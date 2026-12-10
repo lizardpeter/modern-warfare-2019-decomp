@@ -57,7 +57,7 @@ OPos * __thiscall bfx::OPos::operator-=(OPos *this,OPos *__return_storage_ptr__,
 
 // 1429F97B0  IntersectThreePlanes  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:62)
 
-bool __cdecl bfx::IntersectThreePlanes(Plane *param_1,Plane *param_2,Plane *param_3,Vec3 *param_4)
+bool __cdecl bfx::IntersectThreePlanes(Plane *P1,Plane *P2,Plane *P3,Vec3 *P)
 
 {
   float fVar1;
@@ -78,36 +78,34 @@ bool __cdecl bfx::IntersectThreePlanes(Plane *param_1,Plane *param_2,Plane *para
   float fVar16;
   float fVar17;
   
-  fVar17 = (param_1->m_normal).m_z;
-  fVar15 = (param_3->m_normal).m_z;
-  fVar1 = (param_1->m_normal).m_y;
-  fVar2 = (param_2->m_normal).m_y;
-  fVar3 = (param_2->m_normal).m_z;
-  fVar4 = (param_3->m_normal).m_y;
-  fVar5 = (param_3->m_normal).m_x;
+  fVar17 = (P1->m_normal).m_z;
+  fVar15 = (P3->m_normal).m_z;
+  fVar1 = (P1->m_normal).m_y;
+  fVar2 = (P2->m_normal).m_y;
+  fVar3 = (P2->m_normal).m_z;
+  fVar4 = (P3->m_normal).m_y;
+  fVar5 = (P3->m_normal).m_x;
   fVar12 = fVar15 * fVar2 - fVar4 * fVar3;
-  fVar6 = (param_2->m_normal).m_x;
+  fVar6 = (P2->m_normal).m_x;
   fVar13 = fVar5 * fVar3 - fVar6 * fVar15;
   fVar14 = fVar6 * fVar4 - fVar5 * fVar2;
-  fVar16 = fVar1 * fVar13 + fVar12 * (param_1->m_normal).m_x + fVar17 * fVar14;
+  fVar16 = fVar1 * fVar13 + fVar12 * (P1->m_normal).m_x + fVar17 * fVar14;
   if (1.0842022e-19 < ABS(fVar16)) {
-    fVar7 = param_2->m_d;
-    fVar8 = param_1->m_d;
-    fVar9 = param_3->m_d;
+    fVar7 = P2->m_d;
+    fVar8 = P1->m_d;
+    fVar9 = P3->m_d;
     fVar16 = 1.0 / fVar16;
     fVar17 = ((fVar17 * fVar4 - fVar1 * fVar15) * fVar7 + fVar12 * fVar8 +
-             (fVar1 * fVar3 - fVar2 * (param_1->m_normal).m_z) * fVar9) * fVar16;
-    fVar15 = ((fVar15 * (param_1->m_normal).m_x - fVar5 * (param_1->m_normal).m_z) * fVar7 +
-              fVar8 * fVar13 +
-             (fVar6 * (param_1->m_normal).m_z - fVar3 * (param_1->m_normal).m_x) * fVar9) * fVar16;
-    fVar16 = ((fVar5 * (param_1->m_normal).m_y - fVar4 * (param_1->m_normal).m_x) * fVar7 +
-              fVar8 * fVar14 +
-             (fVar2 * (param_1->m_normal).m_x - fVar6 * (param_1->m_normal).m_y) * fVar9) * fVar16;
-    param_4->m_x = fVar17;
+             (fVar1 * fVar3 - fVar2 * (P1->m_normal).m_z) * fVar9) * fVar16;
+    fVar15 = ((fVar15 * (P1->m_normal).m_x - fVar5 * (P1->m_normal).m_z) * fVar7 + fVar8 * fVar13 +
+             (fVar6 * (P1->m_normal).m_z - fVar3 * (P1->m_normal).m_x) * fVar9) * fVar16;
+    fVar16 = ((fVar5 * (P1->m_normal).m_y - fVar4 * (P1->m_normal).m_x) * fVar7 + fVar8 * fVar14 +
+             (fVar2 * (P1->m_normal).m_x - fVar6 * (P1->m_normal).m_y) * fVar9) * fVar16;
+    P->m_x = fVar17;
     fVar17 = ABS(fVar17);
-    param_4->m_y = fVar15;
+    P->m_y = fVar15;
     fVar15 = ABS(fVar15);
-    param_4->m_z = fVar16;
+    P->m_z = fVar16;
     fVar16 = ABS(fVar16);
     auVar10 = vcmpss_avx(ZEXT816(0),ZEXT416((uint)(fVar17 - fVar15)),2);
     auVar10 = vblendvps_avx(ZEXT416((uint)fVar15),ZEXT416((uint)fVar17),auVar10);
@@ -131,8 +129,9 @@ bool __cdecl bfx::IntersectThreePlanes(Plane *param_1,Plane *param_2,Plane *para
 
 void __cdecl
 bfx::CalcFaceIntersectionOfTwoVolumes
-          (Plane *param_1,int param_2,Plane *param_3,int param_4,uint param_5,uint param_6,
-          Plane *param_7,float param_8,Array<bfx::Vec3> *param_9)
+          (Plane *planeSet0,int numPlanes0,Plane *planeSet1,int numPlanes1,uint facePlaneIndex0,
+          uint facePlaneIndex1,Plane *facePlane,float coincidentPointTolerance,
+          Array<bfx::Vec3> *faceVertsOut)
 
 {
   uint uVar1;
@@ -147,100 +146,100 @@ bfx::CalcFaceIntersectionOfTwoVolumes
   int iVar10;
   uint uVar11;
   Plane *pPVar12;
-  uint uVar13;
-  int iVar14;
-  ulonglong uVar15;
-  float fVar16;
-  uint uVar17;
-  float fVar18;
-  uint uVar19;
-  undefined1 auVar20 [8];
-  undefined8 uVar21;
-  undefined8 uVar22;
-  undefined1 auVar23 [64];
+  uint size;
+  int iVar13;
+  ulonglong uVar14;
+  float fVar15;
+  uint uVar16;
+  float fVar17;
+  uint uVar18;
+  undefined1 ptr [8];
+  undefined8 uVar19;
+  undefined8 uVar20;
+  undefined1 auVar21 [64];
   bfxMemTag local_res10;
   undefined1 local_a0 [8];
   undefined8 local_98;
   bfxMemTag local_90;
   
-  uVar15 = 0;
+  uVar14 = 0;
   local_98._4_4_ = 0.0;
   local_90 = (bfxMemTag)(byte)(undefined1)MEM_BFXSYSTEM;
-  uVar13 = param_2 + -2 + param_4;
+  size = numPlanes0 + -2 + numPlanes1;
   local_a0 = (undefined1  [8])0x0;
   local_98 = 0;
-  if (0 < (int)uVar13) {
-    Array<bfx::Plane>::expand_cap((Array<bfx::Plane> *)local_a0,uVar13);
-    uVar15 = local_98 & 0xffffffff;
+  if (0 < (int)size) {
+    Array<bfx::Plane>::expand_cap((Array<bfx::Plane> *)local_a0,size);
+    uVar14 = local_98 & 0xffffffff;
   }
-  uVar17 = 0;
-  auVar20 = local_a0;
-  fVar18 = local_98._4_4_;
-  if (param_2 != 0) {
+  uVar16 = 0;
+  ptr = local_a0;
+  fVar17 = local_98._4_4_;
+  if (numPlanes0 != 0) {
     do {
-      fVar16 = (float)uVar15;
-      if (uVar17 != param_5) {
-        if (fVar18 == fVar16) {
-          iVar14 = (int)fVar18 * 2;
-          uVar21._0_4_ = (param_1->m_normal).m_x;
-          uVar21._4_4_ = (param_1->m_normal).m_y;
-          uVar22 = *(undefined8 *)&(param_1->m_normal).m_z;
-          if (fVar18 == 0.0) {
-            iVar14 = 1;
+      fVar15 = (float)uVar14;
+      if (uVar16 != facePlaneIndex0) {
+        if (fVar17 == fVar15) {
+          iVar13 = (int)fVar17 * 2;
+          uVar19._0_4_ = (planeSet0->m_normal).m_x;
+          uVar19._4_4_ = (planeSet0->m_normal).m_y;
+          uVar20 = *(undefined8 *)&(planeSet0->m_normal).m_z;
+          if (fVar17 == 0.0) {
+            iVar13 = 1;
           }
-          Array<bfx::Plane>::expand_cap((Array<bfx::Plane> *)local_a0,iVar14);
+          Array<bfx::Plane>::expand_cap((Array<bfx::Plane> *)local_a0,iVar13);
           pPVar7 = (Plane *)((longlong)local_a0 + (longlong)(int)(float)local_98 * 0x10);
-          auVar20 = local_a0;
-          fVar18 = local_98._4_4_;
-          fVar16 = (float)local_98;
+          ptr = local_a0;
+          fVar17 = local_98._4_4_;
+          fVar15 = (float)local_98;
           if (pPVar7 != (Plane *)0x0) {
-            (pPVar7->m_normal).m_x = (float)(int)uVar21;
-            (pPVar7->m_normal).m_y = (float)(int)((ulonglong)uVar21 >> 0x20);
-            *(undefined8 *)&(pPVar7->m_normal).m_z = uVar22;
+            (pPVar7->m_normal).m_x = (float)(int)uVar19;
+            (pPVar7->m_normal).m_y = (float)(int)((ulonglong)uVar19 >> 0x20);
+            *(undefined8 *)&(pPVar7->m_normal).m_z = uVar20;
           }
         }
-        else if ((Plane *)((longlong)auVar20 + (longlong)(int)fVar16 * 0x10) != (Plane *)0x0) {
-          *(Plane *)((longlong)auVar20 + (longlong)(int)fVar16 * 0x10) = *param_1;
+        else if ((Plane *)((longlong)ptr + (longlong)(int)fVar15 * 0x10) != (Plane *)0x0) {
+          *(Plane *)((longlong)ptr + (longlong)(int)fVar15 * 0x10) = *planeSet0;
         }
-        uVar15 = (ulonglong)((int)fVar16 + 1U);
-        local_98 = CONCAT44(local_98._4_4_,(int)fVar16 + 1U);
+        uVar14 = (ulonglong)((int)fVar15 + 1U);
+        local_98 = CONCAT44(local_98._4_4_,(int)fVar15 + 1U);
       }
-      uVar17 = uVar17 + 1;
-      param_1 = param_1 + 1;
-    } while (uVar17 < (uint)param_2);
+      uVar16 = uVar16 + 1;
+      planeSet0 = planeSet0 + 1;
+    } while (uVar16 < (uint)numPlanes0);
   }
-  uVar17 = 0;
+  uVar16 = 0;
   bVar9 = local_90;
   local_res10 = local_90;
-  if (param_4 != 0) {
+  if (numPlanes1 != 0) {
     do {
-      if (uVar17 != param_6) {
-        fVar16 = (float)uVar15;
-        if (fVar18 == fVar16) {
-          uVar22._0_4_ = (param_3->m_normal).m_x;
-          uVar22._4_4_ = (param_3->m_normal).m_y;
-          uVar21 = *(undefined8 *)&(param_3->m_normal).m_z;
-          if (fVar18 == 0.0) {
+      if (uVar16 != facePlaneIndex1) {
+        fVar15 = (float)uVar14;
+        if (fVar17 == fVar15) {
+          uVar20._0_4_ = (planeSet1->m_normal).m_x;
+          uVar20._4_4_ = (planeSet1->m_normal).m_y;
+          uVar19 = *(undefined8 *)&(planeSet1->m_normal).m_z;
+          if (fVar17 == 0.0) {
             pPVar7 = MemoryManager::MallocWrapper
                                (g_pCurInstance->m_pMemoryManager,0x10,bVar9 & __MEM_TAG_MAX);
-            if (0 < (int)fVar16) {
+            if (0 < (int)fVar15) {
               pPVar12 = pPVar7;
               do {
                 if (pPVar12 != (Plane *)0x0) {
-                  *pPVar12 = *(Plane *)(((longlong)auVar20 - (longlong)pPVar7) + (longlong)pPVar12);
+                  *pPVar12 = *(Plane *)(((longlong)ptr - (longlong)pPVar7) + (longlong)pPVar12);
                 }
                 pPVar12 = pPVar12 + 1;
-                uVar15 = uVar15 - 1;
-              } while (uVar15 != 0);
+                uVar14 = uVar14 - 1;
+              } while (uVar14 != 0);
             }
-            if (auVar20 != (undefined1  [8])0x0) {
+            if (ptr != (undefined1  [8])0x0) {
               if ((bVar9 >> 8 & 1) == 0) {
                 pMVar2 = g_pCurInstance->m_pMemoryManager;
                 if (pMVar2->m_debugFlags == 0) {
                   (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
                 }
                 else {
-                  MemoryManager::Free(pMVar2,(void *)auVar20);
+                  MemoryManager::Free(pMVar2,(void *)ptr);
                 }
               }
               else {
@@ -248,32 +247,32 @@ bfx::CalcFaceIntersectionOfTwoVolumes
                 local_res10 = bVar9;
               }
             }
-            fVar18 = 1.4013e-45;
+            fVar17 = 1.4013e-45;
           }
           else {
-            fVar18 = (float)((int)fVar18 * 2);
+            fVar17 = (float)((int)fVar17 * 2);
             pPVar7 = MemoryManager::MallocWrapper
-                               (g_pCurInstance->m_pMemoryManager,(longlong)(int)fVar18 << 4,
+                               (g_pCurInstance->m_pMemoryManager,(longlong)(int)fVar17 << 4,
                                 bVar9 & __MEM_TAG_MAX);
-            if (0 < (int)fVar16) {
+            if (0 < (int)fVar15) {
               pPVar12 = pPVar7;
               do {
                 if (pPVar12 != (Plane *)0x0) {
-                  *pPVar12 = *(Plane *)(((longlong)auVar20 - (longlong)pPVar7) + (longlong)pPVar12);
+                  *pPVar12 = *(Plane *)(((longlong)ptr - (longlong)pPVar7) + (longlong)pPVar12);
                 }
                 pPVar12 = pPVar12 + 1;
-                uVar15 = uVar15 - 1;
-              } while (uVar15 != 0);
+                uVar14 = uVar14 - 1;
+              } while (uVar14 != 0);
             }
             bVar9 = local_res10;
-            if (auVar20 != (undefined1  [8])0x0) {
+            if (ptr != (undefined1  [8])0x0) {
               if ((local_res10 >> 8 & 1) == 0) {
                 pMVar2 = g_pCurInstance->m_pMemoryManager;
                 if (pMVar2->m_debugFlags == 0) {
                   (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
                 }
                 else {
-                  MemoryManager::Free(pMVar2,(void *)auVar20);
+                  MemoryManager::Free(pMVar2,(void *)ptr);
                 }
               }
               else {
@@ -282,90 +281,92 @@ bfx::CalcFaceIntersectionOfTwoVolumes
               }
             }
           }
-          pPVar12 = pPVar7 + (int)fVar16;
-          auVar20 = (undefined1  [8])pPVar7;
+          pPVar12 = pPVar7 + (int)fVar15;
+          ptr = (undefined1  [8])pPVar7;
           if (pPVar12 != (Plane *)0x0) {
-            (pPVar12->m_normal).m_x = (float)(int)uVar22;
-            (pPVar12->m_normal).m_y = (float)(int)((ulonglong)uVar22 >> 0x20);
-            *(undefined8 *)&(pPVar12->m_normal).m_z = uVar21;
+            (pPVar12->m_normal).m_x = (float)(int)uVar20;
+            (pPVar12->m_normal).m_y = (float)(int)((ulonglong)uVar20 >> 0x20);
+            *(undefined8 *)&(pPVar12->m_normal).m_z = uVar19;
           }
         }
-        else if ((Plane *)((longlong)auVar20 + (longlong)(int)fVar16 * 0x10) != (Plane *)0x0) {
-          *(Plane *)((longlong)auVar20 + (longlong)(int)fVar16 * 0x10) = *param_3;
+        else if ((Plane *)((longlong)ptr + (longlong)(int)fVar15 * 0x10) != (Plane *)0x0) {
+          *(Plane *)((longlong)ptr + (longlong)(int)fVar15 * 0x10) = *planeSet1;
         }
-        uVar15 = (ulonglong)((int)fVar16 + 1);
+        uVar14 = (ulonglong)((int)fVar15 + 1);
       }
-      uVar17 = uVar17 + 1;
-      param_3 = param_3 + 1;
-    } while (uVar17 < (uint)param_4);
+      uVar16 = uVar16 + 1;
+      planeSet1 = planeSet1 + 1;
+    } while (uVar16 < (uint)numPlanes1);
   }
-  auVar23 = ZEXT464((uint)param_8);
-  fVar18 = param_8 * param_8;
-  if (uVar13 != 0) {
-    fVar16 = 0.0009765625;
-    uVar17 = 0;
+  auVar21 = ZEXT464((uint)coincidentPointTolerance);
+  fVar17 = coincidentPointTolerance * coincidentPointTolerance;
+  if (size != 0) {
+    fVar15 = 0.0009765625;
+    uVar16 = 0;
     do {
-      uVar1 = uVar17 + 1;
-      if (uVar1 < uVar13) {
-        uVar19 = uVar1;
+      uVar1 = uVar16 + 1;
+      if (uVar1 < size) {
+        uVar18 = uVar1;
         do {
           bVar6 = IntersectThreePlanes
-                            ((Plane *)((longlong)auVar20 + (longlong)(int)uVar17 * 0x10),
-                             (Plane *)((longlong)auVar20 + (longlong)(int)uVar19 * 0x10),param_7,
+                            ((Plane *)((longlong)ptr + (longlong)(int)uVar16 * 0x10),
+                             (Plane *)((longlong)ptr + (longlong)(int)uVar18 * 0x10),facePlane,
                              (Vec3 *)local_a0);
           if (bVar6) {
-            iVar14 = param_9->m_size;
+            iVar13 = faceVertsOut->m_size;
             iVar10 = 0;
-            if (0 < iVar14) {
-              pVVar8 = param_9->m_data;
+            if (0 < iVar13) {
+              pVVar8 = faceVertsOut->m_data;
               do {
                 fVar3 = pVVar8->m_x - (float)local_a0._0_4_;
                 fVar4 = pVVar8->m_y - (float)local_a0._4_4_;
                 fVar5 = pVVar8->m_z - (float)local_98;
-                if (fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5 < fVar18) goto LAB_1429f320d;
+                if (fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5 < fVar17) goto LAB_1429f320d;
                 iVar10 = iVar10 + 1;
                 pVVar8 = pVVar8 + 1;
-              } while (iVar10 < iVar14);
+              } while (iVar10 < iVar13);
             }
             uVar11 = 0;
             do {
-              if (((uVar11 != uVar17) && (uVar11 != uVar19)) &&
-                 (pPVar7 = (Plane *)((longlong)auVar20 + (longlong)(int)uVar11 * 0x10),
-                 fVar16 < ((float)local_a0._4_4_ * (pPVar7->m_normal).m_y +
+              if (((uVar11 != uVar16) && (uVar11 != uVar18)) &&
+                 (pPVar7 = (Plane *)((longlong)ptr + (longlong)(int)uVar11 * 0x10),
+                 fVar15 < ((float)local_a0._4_4_ * (pPVar7->m_normal).m_y +
                            (float)local_a0._0_4_ * (pPVar7->m_normal).m_x +
                           (float)local_98 * (pPVar7->m_normal).m_z) - pPVar7->m_d))
               goto LAB_1429f320d;
               uVar11 = uVar11 + 1;
-            } while (uVar11 < uVar13);
-            iVar10 = param_9->m_cap;
-            if (iVar10 == iVar14) {
-              iVar14 = iVar10 * 2;
+            } while (uVar11 < size);
+            iVar10 = faceVertsOut->m_cap;
+            if (iVar10 == iVar13) {
+              iVar13 = iVar10 * 2;
               if (iVar10 == 0) {
-                iVar14 = 1;
+                iVar13 = 1;
               }
-              Array<bfx::Vec3>::expand_cap(param_9,iVar14);
-              iVar14 = param_9->m_size;
+              Array<bfx::Vec3>::expand_cap(faceVertsOut,iVar13);
+              iVar13 = faceVertsOut->m_size;
             }
-            pVVar8 = param_9->m_data + iVar14;
+            pVVar8 = faceVertsOut->m_data + iVar13;
             if (pVVar8 != (Vec3 *)0x0) {
               pVVar8->m_x = (float)local_a0._0_4_;
               pVVar8->m_y = (float)local_a0._4_4_;
               pVVar8->m_z = (float)local_98;
             }
-            param_9->m_size = param_9->m_size + 1;
+            faceVertsOut->m_size = faceVertsOut->m_size + 1;
           }
 LAB_1429f320d:
-          uVar19 = uVar19 + 1;
-        } while (uVar19 < uVar13);
+          uVar18 = uVar18 + 1;
+        } while (uVar18 < size);
       }
-      param_8 = auVar23._0_4_;
-      uVar17 = uVar1;
-    } while (uVar1 < uVar13);
+      coincidentPointTolerance = auVar21._0_4_;
+      uVar16 = uVar1;
+    } while (uVar1 < size);
   }
-  if ((param_9->m_size < 3) || (SortFaceVertsCCW(param_7,param_8,param_9), param_9->m_size < 3)) {
-    Array<bfx::Vec3>::clear(param_9);
+  if ((faceVertsOut->m_size < 3) ||
+     (SortFaceVertsCCW(facePlane,coincidentPointTolerance,faceVertsOut), faceVertsOut->m_size < 3))
+  {
+    Array<bfx::Vec3>::clear(faceVertsOut);
   }
-  if ((auVar20 != (undefined1  [8])0x0) && ((local_res10 >> 8 & 1) == 0)) {
+  if ((ptr != (undefined1  [8])0x0) && ((local_res10 >> 8 & 1) == 0)) {
     pMVar2 = g_pCurInstance->m_pMemoryManager;
     if (pMVar2->m_debugFlags == 0) {
                     /* WARNING: Could not recover jumptable at 0x0001429f32cf. Too many branches */
@@ -373,7 +374,7 @@ LAB_1429f320d:
       (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
       return;
     }
-    MemoryManager::Free(pMVar2,(void *)auVar20);
+    MemoryManager::Free(pMVar2,(void *)ptr);
   }
   return;
 }
@@ -412,28 +413,28 @@ bfx::GetClosestPtOnLineSeg(Vec3 *__return_storage_ptr__,Vec3 *param_1,Vec3 *para
 
 // 1429F0920  Swap<int>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:153)
 
-void __cdecl bfx::Swap<int>(int *param_1,int *param_2)
+void __cdecl bfx::Swap<int>(int *a,int *b)
 
 {
   int iVar1;
   
-  iVar1 = *param_1;
-  *param_1 = *param_2;
-  *param_2 = iVar1;
+  iVar1 = *a;
+  *a = *b;
+  *b = iVar1;
   return;
 }
 
 
 // 1429F0930  Swap<bfx::Vec3_*>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:153)
 
-void __cdecl bfx::Swap<bfx::Vec3_*>(Vec3 **param_1,Vec3 **param_2)
+void __cdecl bfx::Swap<bfx::Vec3_*>(Vec3 **a,Vec3 **b)
 
 {
   Vec3 *pVVar1;
   
-  pVVar1 = *param_1;
-  *param_1 = *param_2;
-  *param_2 = pVVar1;
+  pVVar1 = *a;
+  *a = *b;
+  *b = pVVar1;
   return;
 }
 
@@ -445,7 +446,8 @@ void __cdecl bfx::Swap<bfx::Vec3_*>(Vec3 **param_1,Vec3 **param_2)
 
 ProbeReq * __thiscall
 bfx::ProbeReq::ProbeReq
-          (ProbeReq *this,Space *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4,ulong64 param_5)
+          (ProbeReq *this,Space *pSpace,Vec3 *startPos,Vec3 *endPos,Vec3 *referencePos,
+          ulong64 probeUserData)
 
 {
   uint *puVar1;
@@ -461,11 +463,11 @@ bfx::ProbeReq::ProbeReq
   BlockHeader *pBVar9;
   Node *pNVar10;
   
-  if (param_1 == (Space *)0x0) {
+  if (pSpace == (Space *)0x0) {
     (this->m_space).m_pProxy = (HandleProxy *)0x0;
   }
   else {
-    this_01 = (HandleProxy *)param_1->_padding_;
+    this_01 = (HandleProxy *)pSpace->_padding_;
     if (this_01 == (HandleProxy *)0x0) {
       this_00 = g_pCurInstance->m_pMemoryManager;
       if (this_00->m_debugFlags == 0) {
@@ -488,34 +490,34 @@ bfx::ProbeReq::ProbeReq
       else {
         *(uint *)&this_01->m_refCount = *(uint *)&this_01->m_refCount & 0xc0000000;
         this_01->m_pTarget = (HandleTargetBase *)0x0;
-        HandleProxy::ConnectToTarget(this_01,(HandleTargetBase *)param_1);
+        HandleProxy::ConnectToTarget(this_01,(HandleTargetBase *)pSpace);
       }
     }
     (this->m_space).m_pProxy = this_01;
     uVar2 = *(uint *)&this_01->m_refCount;
     *(uint *)&this_01->m_refCount = (uVar2 + 1 ^ uVar2) & 0xffffff ^ uVar2;
   }
-  pCVar4 = param_1->m_pInstance->m_pColliderManager;
+  pCVar4 = pSpace->m_pInstance->m_pColliderManager;
   this->m_pManager = pCVar4;
-  fVar8 = param_2->m_y;
-  (this->m_startPos).m_x = param_2->m_x;
+  fVar8 = startPos->m_y;
+  (this->m_startPos).m_x = startPos->m_x;
   (this->m_startPos).m_y = fVar8;
-  (this->m_startPos).m_z = param_2->m_z;
-  fVar8 = param_3->m_y;
-  (this->m_endPos).m_x = param_3->m_x;
+  (this->m_startPos).m_z = startPos->m_z;
+  fVar8 = endPos->m_y;
+  (this->m_endPos).m_x = endPos->m_x;
   (this->m_endPos).m_y = fVar8;
-  (this->m_endPos).m_z = param_3->m_z;
-  fVar8 = param_4->m_y;
-  (this->m_referencePos).m_x = param_4->m_x;
+  (this->m_endPos).m_z = endPos->m_z;
+  fVar8 = referencePos->m_y;
+  (this->m_referencePos).m_x = referencePos->m_x;
   (this->m_referencePos).m_y = fVar8;
-  (this->m_referencePos).m_z = param_4->m_z;
-  this->m_probeUserData = param_5;
+  (this->m_referencePos).m_z = referencePos->m_z;
+  this->m_probeUserData = probeUserData;
   this->m_probeResultsValid = false;
   this->m_collided = false;
-  fVar8 = param_3->m_y;
-  (this->m_collidePos).m_x = param_3->m_x;
+  fVar8 = endPos->m_y;
+  (this->m_collidePos).m_x = endPos->m_x;
   (this->m_collidePos).m_y = fVar8;
-  (this->m_collidePos).m_z = param_3->m_z;
+  (this->m_collidePos).m_z = endPos->m_z;
   iVar3 = pCVar4->m_nextRequestID;
   pCVar4->m_nextRequestID = iVar3 + 1;
   this->m_requestID = iVar3;
@@ -576,17 +578,18 @@ void __thiscall bfx::ProbeReq::~ProbeReq(ProbeReq *this)
 
 // 1429F1610  AreBatchProbeRequestsEnabled  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:174)
 
-bool __cdecl bfx::AreBatchProbeRequestsEnabled(SystemInstance *param_1)
+bool __cdecl bfx::AreBatchProbeRequestsEnabled(SystemInstance *pInstance)
 
 {
-  return param_1->m_pColliderManager->m_enableBatchProbeRequests;
+  return pInstance->m_pColliderManager->m_enableBatchProbeRequests;
 }
 
 
 // 1429F5BC0  CreateProbeReq  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:180)
 
 ProbeReq * __cdecl
-bfx::CreateProbeReq(Space *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4,ulong64 param_5)
+bfx::CreateProbeReq(Space *pSpace,Vec3 *startPos,Vec3 *endPos,Vec3 *referencePos,
+                   ulong64 probeUserData)
 
 {
   uint *puVar1;
@@ -594,7 +597,7 @@ bfx::CreateProbeReq(Space *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4,ulo
   BlockHeader *pBVar3;
   ProbeReq *pPVar4;
   
-  pPVar2 = param_1->m_pInstance->m_pColliderManager->m_pProbeRequestPool;
+  pPVar2 = pSpace->m_pInstance->m_pColliderManager->m_pProbeRequestPool;
   pPVar4 = (ProbeReq *)(pPVar2->m_data).m_pUnused;
   if (pPVar4 == (ProbeReq *)0x0) {
     pBVar3 = Pool::AllocBlock((pPVar2->m_data).m_nodeSize,(pPVar2->m_data).m_numNodesPerBlock,
@@ -611,7 +614,7 @@ bfx::CreateProbeReq(Space *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4,ulo
     pPVar4 = (ProbeReq *)0x0;
   }
   else {
-    pPVar4 = ProbeReq::ProbeReq(pPVar4,param_1,param_2,param_3,param_4,param_5);
+    pPVar4 = ProbeReq::ProbeReq(pPVar4,pSpace,startPos,endPos,referencePos,probeUserData);
   }
   return pPVar4;
 }
@@ -619,7 +622,7 @@ bfx::CreateProbeReq(Space *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4,ulo
 
 // 1429F5C90  DestroyProbeReq  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:188)
 
-void __cdecl bfx::DestroyProbeReq(ProbeReq *param_1)
+void __cdecl bfx::DestroyProbeReq(ProbeReq *pProbeReq)
 
 {
   HandleProxy *pHVar1;
@@ -630,14 +633,14 @@ void __cdecl bfx::DestroyProbeReq(ProbeReq *param_1)
   HandleTargetBase *pHVar6;
   List<bfx::ProbeReq_*> *pLVar7;
   
-  if (param_1 != (ProbeReq *)0x0) {
-    pHVar1 = (param_1->m_space).m_pProxy;
+  if (pProbeReq != (ProbeReq *)0x0) {
+    pHVar1 = (pProbeReq->m_space).m_pProxy;
     pHVar6 = (HandleTargetBase *)0x0;
     if (pHVar1 != (HandleProxy *)0x0) {
       pHVar6 = pHVar1->m_pTarget;
     }
-    pCVar2 = param_1->m_pManager;
-    pNVar3 = (param_1->m_pendingRequestIter).m_pCur;
+    pCVar2 = pProbeReq->m_pManager;
+    pNVar3 = (pProbeReq->m_pendingRequestIter).m_pCur;
     pLVar7 = pCVar2->m_pPendingRequests;
     if (pNVar3 != pLVar7->m_pEnd) {
       pNVar3->m_pPrev->m_pNext = pNVar3->m_pNext;
@@ -647,12 +650,12 @@ void __cdecl bfx::DestroyProbeReq(ProbeReq *param_1)
       (pPVar4->m_data).m_pUnused = (Node *)pNVar3;
       pLVar7 = pCVar2->m_pPendingRequests;
     }
-    (param_1->m_pendingRequestIter).m_pCur = pLVar7->m_pEnd;
-    Handle<bfx::Space>::~Handle<bfx::Space>(&param_1->m_space);
+    (pProbeReq->m_pendingRequestIter).m_pCur = pLVar7->m_pEnd;
+    Handle<bfx::Space>::~Handle<bfx::Space>(&pProbeReq->m_space);
     if (pHVar6 != (HandleTargetBase *)0x0) {
       lVar5 = *(longlong *)(*(longlong *)(pHVar6[1]._padding_ + 0x68) + 0x18);
-      (param_1->m_space).m_pProxy = *(HandleProxy **)(lVar5 + 0x18);
-      *(ProbeReq **)(lVar5 + 0x18) = param_1;
+      (pProbeReq->m_space).m_pProxy = *(HandleProxy **)(lVar5 + 0x18);
+      *(ProbeReq **)(lVar5 + 0x18) = pProbeReq;
     }
   }
   return;
@@ -661,11 +664,11 @@ void __cdecl bfx::DestroyProbeReq(ProbeReq *param_1)
 
 // 1429F9CB0  IsColliderSet  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:200)
 
-bool __cdecl bfx::IsColliderSet(SystemInstance *param_1)
+bool __cdecl bfx::IsColliderSet(SystemInstance *pInstance)
 
 {
-  if ((param_1->m_pColliderManager->m_pCollider == (Collider *)0x0) &&
-     (param_1->m_pColliderManager->m_pSpaceCollider == (SpaceCollider *)0x0)) {
+  if ((pInstance->m_pColliderManager->m_pCollider == (Collider *)0x0) &&
+     (pInstance->m_pColliderManager->m_pSpaceCollider == (SpaceCollider *)0x0)) {
     return false;
   }
   return true;
@@ -674,18 +677,19 @@ bool __cdecl bfx::IsColliderSet(SystemInstance *param_1)
 
 // 1429F6430  EnableBatchProbeProcessing  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:206)
 
-void __cdecl bfx::EnableBatchProbeProcessing(Instance *param_1,bool param_2)
+void __cdecl bfx::EnableBatchProbeProcessing(Instance *pInstance,bool enable)
 
 {
-  LogEnableBatchProbeProcessing((SystemInstance *)param_1,param_2);
-  *(bool *)(*(longlong *)(param_1 + 0x68) + 0x10) = param_2;
+  LogEnableBatchProbeProcessing((SystemInstance *)pInstance,enable);
+  *(bool *)(*(longlong *)(pInstance + 0x68) + 0x10) = enable;
   return;
 }
 
 
 // 1429F93B0  GetProbeRequests  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:216)
 
-int __cdecl bfx::GetProbeRequests(Instance *param_1,ProbeRequest *param_2,int param_3)
+int __cdecl
+bfx::GetProbeRequests(Instance *pInstance,ProbeRequest *pProbeRequestArray,int arraySize)
 
 {
   float fVar1;
@@ -702,15 +706,15 @@ int __cdecl bfx::GetProbeRequests(Instance *param_1,ProbeRequest *param_2,int pa
   Vec3 local_40;
   Vec3 local_34;
   
-  LogGetProbeRequests((SystemInstance *)param_1,param_3);
-  if ((param_2 != (ProbeRequest *)0x0) && (0 < param_3)) {
+  LogGetProbeRequests((SystemInstance *)pInstance,arraySize);
+  if ((pProbeRequestArray != (ProbeRequest *)0x0) && (0 < arraySize)) {
     iVar10 = 0;
-    lVar2 = *(longlong *)(*(longlong *)(param_1 + 0x68) + 0x20);
+    lVar2 = *(longlong *)(*(longlong *)(pInstance + 0x68) + 0x20);
     plVar3 = *(longlong **)(lVar2 + 0x10);
     plVar8 = (longlong *)plVar3[1];
     if (plVar8 != plVar3) {
       lVar9 = 0;
-      pVVar7 = &param_2->m_endPos;
+      pVVar7 = &pProbeRequestArray->m_endPos;
       do {
         plVar3 = (longlong *)*plVar8;
         if ((longlong *)*plVar3 == (longlong *)0x0) {
@@ -742,7 +746,7 @@ int __cdecl bfx::GetProbeRequests(Instance *param_1,ProbeRequest *param_2,int pa
         pVVar7[2].m_x = fVar1;
         *(int *)((longlong)(pVVar7 + 2) + 4) = (int)plVar3[10];
         pVVar7 = (Vector3 *)((longlong)(pVVar7 + 4) + 4);
-      } while ((lVar9 != param_3) &&
+      } while ((lVar9 != arraySize) &&
               (plVar8 = (longlong *)plVar8[1], plVar8 != *(longlong **)(lVar2 + 0x10)));
     }
     return iVar10;
@@ -753,7 +757,8 @@ int __cdecl bfx::GetProbeRequests(Instance *param_1,ProbeRequest *param_2,int pa
 
 // 1429FB2D0  SupplyProbeResults  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:250)
 
-void __cdecl bfx::SupplyProbeResults(Instance *param_1,ProbeRequest *param_2,int param_3)
+void __cdecl
+bfx::SupplyProbeResults(Instance *pInstance,ProbeRequest *pProbeRequestArray,int numRequests)
 
 {
   longlong lVar1;
@@ -766,10 +771,10 @@ void __cdecl bfx::SupplyProbeResults(Instance *param_1,ProbeRequest *param_2,int
   Vec3 local_38;
   Vec3 local_2c;
   
-  LogSupplyProbeResults((SystemInstance *)param_1,param_2,param_3);
-  lVar1 = *(longlong *)(param_1 + 0x68);
-  if (0 < param_3) {
-    pfVar6 = &(param_2->m_collidePos).m_z;
+  LogSupplyProbeResults((SystemInstance *)pInstance,pProbeRequestArray,numRequests);
+  lVar1 = *(longlong *)(pInstance + 0x68);
+  if (0 < numRequests) {
+    pfVar6 = &(pProbeRequestArray->m_collidePos).m_z;
     lVar7 = 0;
     do {
       plVar2 = *(longlong **)(*(longlong *)(lVar1 + 0x20) + 0x10);
@@ -807,7 +812,7 @@ void __cdecl bfx::SupplyProbeResults(Instance *param_1,ProbeRequest *param_2,int
       }
       lVar7 = lVar7 + 1;
       pfVar6 = pfVar6 + 0xd;
-    } while (lVar7 < param_3);
+    } while (lVar7 < numRequests);
   }
   return;
 }
@@ -815,7 +820,7 @@ void __cdecl bfx::SupplyProbeResults(Instance *param_1,ProbeRequest *param_2,int
 
 // 1429F9CD0  IsConvexCorner  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:286)
 
-bool __cdecl bfx::IsConvexCorner(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4)
+bool __cdecl bfx::IsConvexCorner(Vec3 *prevPos,Vec3 *cornerPos,Vec3 *nextPos,Vec3 *N)
 
 {
   float fVar1;
@@ -827,15 +832,14 @@ bool __cdecl bfx::IsConvexCorner(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 
   float fVar7;
   bool bVar8;
   
-  fVar2 = param_2->m_x - param_1->m_x;
-  fVar3 = param_2->m_y - param_1->m_y;
-  fVar4 = param_2->m_z - param_1->m_z;
-  fVar5 = param_3->m_x - param_2->m_x;
-  fVar6 = param_3->m_y - param_2->m_y;
-  fVar7 = param_3->m_z - param_2->m_z;
-  fVar1 = (fVar5 * fVar4 - fVar7 * fVar2) * param_4->m_y +
-          (fVar7 * fVar3 - fVar6 * fVar4) * param_4->m_x +
-          (fVar6 * fVar2 - fVar5 * fVar3) * param_4->m_z;
+  fVar2 = cornerPos->m_x - prevPos->m_x;
+  fVar3 = cornerPos->m_y - prevPos->m_y;
+  fVar4 = cornerPos->m_z - prevPos->m_z;
+  fVar5 = nextPos->m_x - cornerPos->m_x;
+  fVar6 = nextPos->m_y - cornerPos->m_y;
+  fVar7 = nextPos->m_z - cornerPos->m_z;
+  fVar1 = (fVar5 * fVar4 - fVar7 * fVar2) * N->m_y + (fVar7 * fVar3 - fVar6 * fVar4) * N->m_x +
+          (fVar6 * fVar2 - fVar5 * fVar3) * N->m_z;
   if ((0.0 < fVar1) ||
      (-0.00017453292 <
       fVar1 / SQRT((fVar6 * fVar6 + fVar5 * fVar5 + fVar7 * fVar7) *
@@ -930,7 +934,7 @@ bfx::GetClosestPtOnLineSeg(Vec3 *__return_storage_ptr__,LineSeg *param_1,Vec3 *p
 
 // 1429F8B60  GetDistPtToLineSeg  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:337)
 
-float __cdecl bfx::GetDistPtToLineSeg(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3)
+float __cdecl bfx::GetDistPtToLineSeg(Vec3 *pos,Vec3 *start,Vec3 *end)
 
 {
   undefined1 auVar1 [16];
@@ -939,26 +943,26 @@ float __cdecl bfx::GetDistPtToLineSeg(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3)
   float fVar4;
   float fVar5;
   
-  fVar2 = param_3->m_y - param_2->m_y;
-  fVar3 = param_3->m_x - param_2->m_x;
-  fVar4 = param_3->m_z - param_2->m_z;
-  auVar1 = vmaxss_avx(ZEXT416((uint)(((param_1->m_y - param_2->m_y) * fVar2 +
-                                      (param_1->m_x - param_2->m_x) * fVar3 +
-                                     (param_1->m_z - param_2->m_z) * fVar4) /
+  fVar2 = end->m_y - start->m_y;
+  fVar3 = end->m_x - start->m_x;
+  fVar4 = end->m_z - start->m_z;
+  auVar1 = vmaxss_avx(ZEXT416((uint)(((pos->m_y - start->m_y) * fVar2 +
+                                      (pos->m_x - start->m_x) * fVar3 +
+                                     (pos->m_z - start->m_z) * fVar4) /
                                     (fVar2 * fVar2 + fVar3 * fVar3 + fVar4 * fVar4 + 1.0842022e-19))
                              ),ZEXT816(0));
   auVar1 = vminss_avx(auVar1,ZEXT416(0x3f800000));
   fVar5 = auVar1._0_4_;
-  fVar2 = param_1->m_y - (fVar5 * fVar2 + param_2->m_y);
-  fVar3 = param_1->m_x - (fVar5 * fVar3 + param_2->m_x);
-  fVar4 = param_1->m_z - (fVar5 * fVar4 + param_2->m_z);
+  fVar2 = pos->m_y - (fVar5 * fVar2 + start->m_y);
+  fVar3 = pos->m_x - (fVar5 * fVar3 + start->m_x);
+  fVar4 = pos->m_z - (fVar5 * fVar4 + start->m_z);
   return SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4);
 }
 
 
 // 1429F8E60  GetDistSqPtToLineSeg  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:345)
 
-float __cdecl bfx::GetDistSqPtToLineSeg(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3)
+float __cdecl bfx::GetDistSqPtToLineSeg(Vec3 *pos,Vec3 *start,Vec3 *end)
 
 {
   undefined1 auVar1 [16];
@@ -967,26 +971,26 @@ float __cdecl bfx::GetDistSqPtToLineSeg(Vec3 *param_1,Vec3 *param_2,Vec3 *param_
   float fVar4;
   float fVar5;
   
-  fVar2 = param_3->m_y - param_2->m_y;
-  fVar3 = param_3->m_x - param_2->m_x;
-  fVar4 = param_3->m_z - param_2->m_z;
-  auVar1 = vmaxss_avx(ZEXT416((uint)(((param_1->m_y - param_2->m_y) * fVar2 +
-                                      (param_1->m_x - param_2->m_x) * fVar3 +
-                                     (param_1->m_z - param_2->m_z) * fVar4) /
+  fVar2 = end->m_y - start->m_y;
+  fVar3 = end->m_x - start->m_x;
+  fVar4 = end->m_z - start->m_z;
+  auVar1 = vmaxss_avx(ZEXT416((uint)(((pos->m_y - start->m_y) * fVar2 +
+                                      (pos->m_x - start->m_x) * fVar3 +
+                                     (pos->m_z - start->m_z) * fVar4) /
                                     (fVar2 * fVar2 + fVar3 * fVar3 + fVar4 * fVar4 + 1.0842022e-19))
                              ),ZEXT816(0));
   auVar1 = vminss_avx(auVar1,ZEXT416(0x3f800000));
   fVar5 = auVar1._0_4_;
-  fVar2 = param_1->m_y - (fVar5 * fVar2 + param_2->m_y);
-  fVar3 = param_1->m_x - (fVar5 * fVar3 + param_2->m_x);
-  fVar4 = param_1->m_z - (fVar5 * fVar4 + param_2->m_z);
+  fVar2 = pos->m_y - (fVar5 * fVar2 + start->m_y);
+  fVar3 = pos->m_x - (fVar5 * fVar3 + start->m_x);
+  fVar4 = pos->m_z - (fVar5 * fVar4 + start->m_z);
   return fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4;
 }
 
 
 // 1429F8CB0  GetDistPtToLineSeg  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:353)
 
-float __cdecl bfx::GetDistPtToLineSeg(Vec3 *param_1,LineSeg *param_2)
+float __cdecl bfx::GetDistPtToLineSeg(Vec3 *pos,LineSeg *seg)
 
 {
   undefined1 auVar1 [16];
@@ -995,19 +999,19 @@ float __cdecl bfx::GetDistPtToLineSeg(Vec3 *param_1,LineSeg *param_2)
   float fVar4;
   float fVar5;
   
-  fVar2 = (param_2->m_v1).m_y - (param_2->m_v0).m_y;
-  fVar3 = (param_2->m_v1).m_x - (param_2->m_v0).m_x;
-  fVar4 = (param_2->m_v1).m_z - (param_2->m_v0).m_z;
-  auVar1 = vmaxss_avx(ZEXT416((uint)(((param_1->m_y - (param_2->m_v0).m_y) * fVar2 +
-                                      (param_1->m_x - (param_2->m_v0).m_x) * fVar3 +
-                                     (param_1->m_z - (param_2->m_v0).m_z) * fVar4) /
+  fVar2 = (seg->m_v1).m_y - (seg->m_v0).m_y;
+  fVar3 = (seg->m_v1).m_x - (seg->m_v0).m_x;
+  fVar4 = (seg->m_v1).m_z - (seg->m_v0).m_z;
+  auVar1 = vmaxss_avx(ZEXT416((uint)(((pos->m_y - (seg->m_v0).m_y) * fVar2 +
+                                      (pos->m_x - (seg->m_v0).m_x) * fVar3 +
+                                     (pos->m_z - (seg->m_v0).m_z) * fVar4) /
                                     (fVar2 * fVar2 + fVar3 * fVar3 + fVar4 * fVar4 + 1.0842022e-19))
                              ),ZEXT816(0));
   auVar1 = vminss_avx(auVar1,ZEXT416(0x3f800000));
   fVar5 = auVar1._0_4_;
-  fVar2 = param_1->m_y - (fVar5 * fVar2 + (param_2->m_v0).m_y);
-  fVar3 = param_1->m_x - (fVar5 * fVar3 + (param_2->m_v0).m_x);
-  fVar4 = param_1->m_z - (fVar5 * fVar4 + (param_2->m_v0).m_z);
+  fVar2 = pos->m_y - (fVar5 * fVar2 + (seg->m_v0).m_y);
+  fVar3 = pos->m_x - (fVar5 * fVar3 + (seg->m_v0).m_x);
+  fVar4 = pos->m_z - (fVar5 * fVar4 + (seg->m_v0).m_z);
   return SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4);
 }
 
@@ -1017,7 +1021,7 @@ float __cdecl bfx::GetDistPtToLineSeg(Vec3 *param_1,LineSeg *param_2)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::Plane>::expand_cap(Array<bfx::Plane> *this,int param_1)
+void __thiscall bfx::Array<bfx::Plane>::expand_cap(Array<bfx::Plane> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -1029,8 +1033,8 @@ void __thiscall bfx::Array<bfx::Plane>::expand_cap(Array<bfx::Plane> *this,int p
   int iVar6;
   
   pPVar4 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,(uint)(byte)this->m_flags
+                     );
   iVar6 = 0;
   pPVar5 = pPVar4;
   if (0 < this->m_size) {
@@ -1061,7 +1065,7 @@ void __thiscall bfx::Array<bfx::Plane>::expand_cap(Array<bfx::Plane> *this,int p
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pPVar4;
   return;
 }
@@ -1072,7 +1076,7 @@ void __thiscall bfx::Array<bfx::Plane>::expand_cap(Array<bfx::Plane> *this,int p
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::Vec3>::expand_cap(Array<bfx::Vec3> *this,int param_1)
+void __thiscall bfx::Array<bfx::Vec3>::expand_cap(Array<bfx::Vec3> *this,int size)
 
 {
   undefined8 uVar1;
@@ -1083,7 +1087,7 @@ void __thiscall bfx::Array<bfx::Vec3>::expand_cap(Array<bfx::Vec3> *this,int par
   int iVar5;
   
   pVVar2 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0xc,
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size * 0xc,
                       (uint)(byte)this->m_flags);
   iVar5 = 0;
   pVVar4 = pVVar2;
@@ -1114,7 +1118,7 @@ void __thiscall bfx::Array<bfx::Vec3>::expand_cap(Array<bfx::Vec3> *this,int par
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pVVar2;
   return;
 }
@@ -1125,7 +1129,7 @@ void __thiscall bfx::Array<bfx::Vec3>::expand_cap(Array<bfx::Vec3> *this,int par
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bool>::expand_cap(Array<bool> *this,int param_1)
+void __thiscall bfx::Array<bool>::expand_cap(Array<bool> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -1134,7 +1138,7 @@ void __thiscall bfx::Array<bool>::expand_cap(Array<bool> *this,int param_1)
   int iVar3;
   
   pbVar1 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1,(uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size,(uint)(byte)this->m_flags);
   iVar3 = 0;
   pbVar2 = pbVar1;
   if (0 < this->m_size) {
@@ -1160,7 +1164,7 @@ void __thiscall bfx::Array<bool>::expand_cap(Array<bool> *this,int param_1)
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pbVar1;
   return;
 }
@@ -1168,7 +1172,7 @@ void __thiscall bfx::Array<bool>::expand_cap(Array<bool> *this,int param_1)
 
 // 1429F8FB0  GetDistSqPtToLineSeg  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:361)
 
-float __cdecl bfx::GetDistSqPtToLineSeg(Vec3 *param_1,LineSeg *param_2)
+float __cdecl bfx::GetDistSqPtToLineSeg(Vec3 *pos,LineSeg *seg)
 
 {
   undefined1 auVar1 [16];
@@ -1177,58 +1181,57 @@ float __cdecl bfx::GetDistSqPtToLineSeg(Vec3 *param_1,LineSeg *param_2)
   float fVar4;
   float fVar5;
   
-  fVar2 = (param_2->m_v1).m_y - (param_2->m_v0).m_y;
-  fVar3 = (param_2->m_v1).m_x - (param_2->m_v0).m_x;
-  fVar4 = (param_2->m_v1).m_z - (param_2->m_v0).m_z;
-  auVar1 = vmaxss_avx(ZEXT416((uint)(((param_1->m_y - (param_2->m_v0).m_y) * fVar2 +
-                                      (param_1->m_x - (param_2->m_v0).m_x) * fVar3 +
-                                     (param_1->m_z - (param_2->m_v0).m_z) * fVar4) /
+  fVar2 = (seg->m_v1).m_y - (seg->m_v0).m_y;
+  fVar3 = (seg->m_v1).m_x - (seg->m_v0).m_x;
+  fVar4 = (seg->m_v1).m_z - (seg->m_v0).m_z;
+  auVar1 = vmaxss_avx(ZEXT416((uint)(((pos->m_y - (seg->m_v0).m_y) * fVar2 +
+                                      (pos->m_x - (seg->m_v0).m_x) * fVar3 +
+                                     (pos->m_z - (seg->m_v0).m_z) * fVar4) /
                                     (fVar2 * fVar2 + fVar3 * fVar3 + fVar4 * fVar4 + 1.0842022e-19))
                              ),ZEXT816(0));
   auVar1 = vminss_avx(auVar1,ZEXT416(0x3f800000));
   fVar5 = auVar1._0_4_;
-  fVar2 = param_1->m_y - (fVar5 * fVar2 + (param_2->m_v0).m_y);
-  fVar3 = param_1->m_x - (fVar5 * fVar3 + (param_2->m_v0).m_x);
-  fVar4 = param_1->m_z - (fVar5 * fVar4 + (param_2->m_v0).m_z);
+  fVar2 = pos->m_y - (fVar5 * fVar2 + (seg->m_v0).m_y);
+  fVar3 = pos->m_x - (fVar5 * fVar3 + (seg->m_v0).m_x);
+  fVar4 = pos->m_z - (fVar5 * fVar4 + (seg->m_v0).m_z);
   return fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4;
 }
 
 
 // 1429F8A70  GetDistPtToLine  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:369)
 
-float __cdecl bfx::GetDistPtToLine(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3)
+float __cdecl bfx::GetDistPtToLine(Vec3 *pos,Vec3 *start,Vec3 *unitVec)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar1 = (param_1->m_y - param_2->m_y) * param_3->m_y +
-          (param_1->m_x - param_2->m_x) * param_3->m_x +
-          (param_1->m_z - param_2->m_z) * param_3->m_z;
-  fVar2 = param_1->m_y - (fVar1 * param_3->m_y + param_2->m_y);
-  fVar3 = param_1->m_x - (fVar1 * param_3->m_x + param_2->m_x);
-  fVar1 = param_1->m_z - (fVar1 * param_3->m_z + param_2->m_z);
+  fVar1 = (pos->m_y - start->m_y) * unitVec->m_y + (pos->m_x - start->m_x) * unitVec->m_x +
+          (pos->m_z - start->m_z) * unitVec->m_z;
+  fVar2 = pos->m_y - (fVar1 * unitVec->m_y + start->m_y);
+  fVar3 = pos->m_x - (fVar1 * unitVec->m_x + start->m_x);
+  fVar1 = pos->m_z - (fVar1 * unitVec->m_z + start->m_z);
   return SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar1 * fVar1);
 }
 
 
 // 1429FBFB0  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::Plane>::shrink(Array<bfx::Plane> *this,int param_1)
+void __thiscall bfx::Array<bfx::Plane>::shrink(Array<bfx::Plane> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 1429FBFC0  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bool>::shrink(Array<bool> *this,int param_1)
+void __thiscall bfx::Array<bool>::shrink(Array<bool> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1534,28 +1537,28 @@ void __thiscall bfx::Array<bool>::~Array<bool>(Array<bool> *this)
 
 // 1429FBFD0  swap  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:477)
 
-void __thiscall bfx::Array<bfx::Vec3>::swap(Array<bfx::Vec3> *this,Array<bfx::Vec3> *param_1)
+void __thiscall bfx::Array<bfx::Vec3>::swap(Array<bfx::Vec3> *this,Array<bfx::Vec3> *rhs)
 
 {
   int iVar1;
   Vec3 *pVVar2;
   
   pVVar2 = this->m_data;
-  this->m_data = param_1->m_data;
-  param_1->m_data = pVVar2;
+  this->m_data = rhs->m_data;
+  rhs->m_data = pVVar2;
   iVar1 = this->m_size;
-  this->m_size = param_1->m_size;
-  param_1->m_size = iVar1;
+  this->m_size = rhs->m_size;
+  rhs->m_size = iVar1;
   iVar1 = this->m_cap;
-  this->m_cap = param_1->m_cap;
-  param_1->m_cap = iVar1;
+  this->m_cap = rhs->m_cap;
+  rhs->m_cap = iVar1;
   return;
 }
 
 
 // 1429F87C0  GetDistBetweenLines  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:499)
 
-float __cdecl bfx::GetDistBetweenLines(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4)
+float __cdecl bfx::GetDistBetweenLines(Vec3 *startA,Vec3 *endA,Vec3 *startB,Vec3 *endB)
 
 {
   float fVar1;
@@ -1572,18 +1575,18 @@ float __cdecl bfx::GetDistBetweenLines(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3
   float fVar12;
   float fVar13;
   
-  fVar1 = param_1->m_x;
-  fVar13 = param_2->m_x - fVar1;
-  fVar2 = param_1->m_y;
-  fVar12 = param_2->m_y - fVar2;
-  fVar3 = param_1->m_z;
-  fVar7 = param_2->m_z - fVar3;
-  fVar4 = param_3->m_x;
-  fVar8 = param_4->m_x - fVar4;
-  fVar5 = param_3->m_y;
-  fVar6 = param_3->m_z;
-  fVar9 = param_4->m_y - fVar5;
-  fVar10 = param_4->m_z - fVar6;
+  fVar1 = startA->m_x;
+  fVar13 = endA->m_x - fVar1;
+  fVar2 = startA->m_y;
+  fVar12 = endA->m_y - fVar2;
+  fVar3 = startA->m_z;
+  fVar7 = endA->m_z - fVar3;
+  fVar4 = startB->m_x;
+  fVar8 = endB->m_x - fVar4;
+  fVar5 = startB->m_y;
+  fVar6 = startB->m_z;
+  fVar9 = endB->m_y - fVar5;
+  fVar10 = endB->m_z - fVar6;
   fVar11 = fVar10 * fVar12 - fVar9 * fVar7;
   fVar7 = fVar8 * fVar7 - fVar10 * fVar13;
   fVar13 = fVar9 * fVar13 - fVar8 * fVar12;
@@ -1613,7 +1616,7 @@ float __cdecl bfx::GetDistBetweenLines(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3
 
 // 1429FB6D0  append  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:502)
 
-void __thiscall bfx::Array<bfx::Plane>::append(Array<bfx::Plane> *this,Array<bfx::Plane> *param_1)
+void __thiscall bfx::Array<bfx::Plane>::append(Array<bfx::Plane> *this,Array<bfx::Plane> *rhs)
 
 {
   Plane *pPVar1;
@@ -1624,13 +1627,13 @@ void __thiscall bfx::Array<bfx::Plane>::append(Array<bfx::Plane> *this,Array<bfx
   undefined8 uVar6;
   undefined8 uVar7;
   
-  iVar2 = param_1->m_size;
+  iVar2 = rhs->m_size;
   iVar3 = this->m_size + iVar2;
   if (this->m_cap < iVar3) {
     expand_cap(this,iVar3);
-    iVar2 = param_1->m_size;
+    iVar2 = rhs->m_size;
   }
-  pPVar4 = param_1->m_data;
+  pPVar4 = rhs->m_data;
   pPVar5 = pPVar4 + iVar2;
   if (pPVar4 != pPVar5) {
     iVar2 = this->m_size;
@@ -1673,7 +1676,7 @@ LAB_1429fb75c:
 
 // 1429F82E0  GetDistBetweenLineSegs  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:517)
 
-float __cdecl bfx::GetDistBetweenLineSegs(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4)
+float __cdecl bfx::GetDistBetweenLineSegs(Vec3 *startA,Vec3 *endA,Vec3 *startB,Vec3 *endB)
 
 {
   float fVar1;
@@ -1709,14 +1712,14 @@ float __cdecl bfx::GetDistBetweenLineSegs(Vec3 *param_1,Vec3 *param_2,Vec3 *para
   undefined1 extraout_var_02 [60];
   
   fVar24 = 3.4028235e+38;
-  fVar17 = param_1->m_x;
-  fVar5 = param_2->m_x - fVar17;
-  fVar6 = param_2->m_z - param_1->m_z;
-  fVar7 = param_4->m_x - param_3->m_x;
-  fVar8 = param_4->m_z - param_3->m_z;
-  fVar1 = param_1->m_y;
-  fVar9 = param_2->m_y - fVar1;
-  fVar10 = param_4->m_y - param_3->m_y;
+  fVar17 = startA->m_x;
+  fVar5 = endA->m_x - fVar17;
+  fVar6 = endA->m_z - startA->m_z;
+  fVar7 = endB->m_x - startB->m_x;
+  fVar8 = endB->m_z - startB->m_z;
+  fVar1 = startA->m_y;
+  fVar9 = endA->m_y - fVar1;
+  fVar10 = endB->m_y - startB->m_y;
   fVar11 = fVar8 * fVar9 - fVar10 * fVar6;
   fVar20 = fVar7 * fVar6 - fVar8 * fVar5;
   fVar12 = fVar10 * fVar5 - fVar7 * fVar9;
@@ -1734,8 +1737,8 @@ float __cdecl bfx::GetDistBetweenLineSegs(Vec3 *param_1,Vec3 *param_2,Vec3 *para
   }
   fVar2 = fVar14 * fVar16 * fVar9 + fVar13 * fVar16 * fVar5 + fVar15 * fVar16 * fVar6;
   if (fVar2 != 0.0) {
-    fVar24 = ((param_3->m_y - fVar1) * fVar14 * fVar16 + (param_3->m_x - fVar17) * fVar13 * fVar16 +
-             (param_3->m_z - param_1->m_z) * fVar15 * fVar16) / fVar2;
+    fVar24 = ((startB->m_y - fVar1) * fVar14 * fVar16 + (startB->m_x - fVar17) * fVar13 * fVar16 +
+             (startB->m_z - startA->m_z) * fVar15 * fVar16) / fVar2;
   }
   fVar13 = fVar6 * fVar20 - fVar9 * fVar12;
   fVar12 = fVar5 * fVar12 - fVar6 * fVar11;
@@ -1749,20 +1752,20 @@ float __cdecl bfx::GetDistBetweenLineSegs(Vec3 *param_1,Vec3 *param_2,Vec3 *para
   }
   fVar14 = fVar12 * fVar20 * fVar10 + fVar13 * fVar20 * fVar7 + fVar11 * fVar20 * fVar8;
   if (fVar14 != 0.0) {
-    fVar22 = ((fVar1 - param_3->m_y) * fVar12 * fVar20 + (fVar17 - param_3->m_x) * fVar13 * fVar20 +
-             (param_1->m_z - param_3->m_z) * fVar11 * fVar20) / fVar14;
+    fVar22 = ((fVar1 - startB->m_y) * fVar12 * fVar20 + (fVar17 - startB->m_x) * fVar13 * fVar20 +
+             (startA->m_z - startB->m_z) * fVar11 * fVar20) / fVar14;
   }
   if ((((fVar24 < 0.0) || (fVar22 < 0.0)) || (1.0 < fVar24)) || (1.0 < fVar22)) {
-    auVar21._0_4_ = GetDistSqPtToLineSeg(param_1,param_3,param_4);
+    auVar21._0_4_ = GetDistSqPtToLineSeg(startA,startB,endB);
     auVar21._4_60_ = extraout_var;
     auVar25 = ZEXT1664(auVar21._0_16_);
-    auVar23._0_4_ = GetDistSqPtToLineSeg(param_2,param_3,param_4);
+    auVar23._0_4_ = GetDistSqPtToLineSeg(endA,startB,endB);
     auVar23._4_60_ = extraout_var_00;
     auVar23 = ZEXT1664(auVar23._0_16_);
-    auVar18._0_4_ = GetDistSqPtToLineSeg(param_3,param_1,param_2);
+    auVar18._0_4_ = GetDistSqPtToLineSeg(startB,startA,endA);
     auVar18._4_60_ = extraout_var_01;
     auVar21 = ZEXT1664(auVar18._0_16_);
-    auVar19._0_4_ = GetDistSqPtToLineSeg(param_4,param_1,param_2);
+    auVar19._0_4_ = GetDistSqPtToLineSeg(endB,startA,endA);
     auVar19._4_60_ = extraout_var_02;
     auVar26 = auVar27._0_16_;
     auVar3 = vcmpss_avx(auVar26,ZEXT416((uint)(auVar21._0_4_ - auVar19._0_4_)),2);
@@ -1774,9 +1777,9 @@ float __cdecl bfx::GetDistBetweenLineSegs(Vec3 *param_1,Vec3 *param_2,Vec3 *para
     fVar17 = auVar3._0_4_;
   }
   else {
-    fVar1 = (fVar9 * fVar24 + fVar1) - (fVar22 * fVar10 + param_3->m_y);
-    fVar17 = (fVar5 * fVar24 + fVar17) - (fVar22 * fVar7 + param_3->m_x);
-    fVar5 = (fVar6 * fVar24 + param_1->m_z) - (fVar22 * fVar8 + param_3->m_z);
+    fVar1 = (fVar9 * fVar24 + fVar1) - (fVar22 * fVar10 + startB->m_y);
+    fVar17 = (fVar5 * fVar24 + fVar17) - (fVar22 * fVar7 + startB->m_x);
+    fVar5 = (fVar6 * fVar24 + startA->m_z) - (fVar22 * fVar8 + startB->m_z);
     fVar17 = fVar17 * fVar17 + fVar1 * fVar1 + fVar5 * fVar5;
   }
   return SQRT(fVar17);
@@ -1785,37 +1788,37 @@ float __cdecl bfx::GetDistBetweenLineSegs(Vec3 *param_1,Vec3 *param_2,Vec3 *para
 
 // 1429FBF60  resize  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:547)
 
-void __thiscall bfx::Array<bfx::Vec3>::resize(Array<bfx::Vec3> *this,int param_1)
+void __thiscall bfx::Array<bfx::Vec3>::resize(Array<bfx::Vec3> *this,int size)
 
 {
-  if (this->m_size < param_1) {
-    if (this->m_cap < param_1) {
-      expand_cap(this,param_1);
-      this->m_size = param_1;
+  if (this->m_size < size) {
+    if (this->m_cap < size) {
+      expand_cap(this,size);
+      this->m_size = size;
       return;
     }
   }
-  else if (this->m_size <= param_1) {
+  else if (this->m_size <= size) {
     return;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 1429F8E00  GetDistPtToPlane  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:559)
 
-float __cdecl bfx::GetDistPtToPlane(Vec3 *param_1,Plane *param_2)
+float __cdecl bfx::GetDistPtToPlane(Vec3 *pos,Plane *plane)
 
 {
-  return (param_1->m_y * (param_2->m_normal).m_y + param_1->m_x * (param_2->m_normal).m_x +
-         param_1->m_z * (param_2->m_normal).m_z) - param_2->m_d;
+  return (pos->m_y * (plane->m_normal).m_y + pos->m_x * (plane->m_normal).m_x +
+         pos->m_z * (plane->m_normal).m_z) - plane->m_d;
 }
 
 
 // 1429F9100  GetDistSqPtToTri  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:567)
 
-float __cdecl bfx::GetDistSqPtToTri(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4)
+float __cdecl bfx::GetDistSqPtToTri(Vec3 *pos,Vec3 *v0,Vec3 *v1,Vec3 *v2)
 
 {
   undefined1 auVar1 [16];
@@ -1839,13 +1842,13 @@ float __cdecl bfx::GetDistSqPtToTri(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Ve
   undefined1 extraout_var_00 [60];
   undefined1 extraout_var_01 [60];
   
-  fVar10 = param_3->m_y - param_2->m_y;
-  fVar5 = param_2->m_x;
-  fVar8 = param_3->m_x - fVar5;
-  fVar3 = param_3->m_z - param_2->m_z;
-  fVar14 = param_4->m_y - param_2->m_y;
-  fVar15 = param_4->m_x - fVar5;
-  fVar13 = param_4->m_z - param_2->m_z;
+  fVar10 = v1->m_y - v0->m_y;
+  fVar5 = v0->m_x;
+  fVar8 = v1->m_x - fVar5;
+  fVar3 = v1->m_z - v0->m_z;
+  fVar14 = v2->m_y - v0->m_y;
+  fVar15 = v2->m_x - fVar5;
+  fVar13 = v2->m_z - v0->m_z;
   fVar16 = fVar13 * fVar10 - fVar14 * fVar3;
   fVar3 = fVar15 * fVar3 - fVar13 * fVar8;
   fVar10 = fVar14 * fVar8 - fVar15 * fVar10;
@@ -1857,33 +1860,33 @@ float __cdecl bfx::GetDistSqPtToTri(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Ve
   else {
     fVar8 = 1.0 / fVar8;
   }
-  fVar14 = param_1->m_x;
-  fVar15 = param_1->m_z;
+  fVar14 = pos->m_x;
+  fVar15 = pos->m_z;
   fVar16 = fVar16 * fVar8;
-  fVar13 = param_1->m_y;
+  fVar13 = pos->m_y;
   fVar3 = fVar3 * fVar8;
   fVar10 = fVar10 * fVar8;
   fVar5 = (fVar13 * fVar3 + fVar14 * fVar16 + fVar15 * fVar10) -
-          (fVar3 * param_2->m_y + fVar16 * fVar5 + fVar10 * param_2->m_z);
+          (fVar3 * v0->m_y + fVar16 * fVar5 + fVar10 * v0->m_z);
   fVar16 = fVar14 - fVar5 * fVar16;
   fVar10 = fVar15 - fVar5 * fVar10;
   fVar5 = fVar13 - fVar5 * fVar3;
   local_88[0].m_x = fVar16;
   local_88[0].m_y = fVar5;
   local_88[0].m_z = fVar10;
-  bVar4 = IsPlanePtInsideTriangleInline(local_88,param_2,param_3,param_4);
+  bVar4 = IsPlanePtInsideTriangleInline(local_88,v0,v1,v2);
   if (bVar4) {
     fVar5 = (fVar14 - fVar16) * (fVar14 - fVar16) + (fVar13 - fVar5) * (fVar13 - fVar5) +
             (fVar15 - fVar10) * (fVar15 - fVar10);
   }
   else {
-    auVar9._0_4_ = GetDistSqPtToLineSeg(param_1,param_2,param_3);
+    auVar9._0_4_ = GetDistSqPtToLineSeg(pos,v0,v1);
     auVar9._4_60_ = extraout_var;
     auVar11 = ZEXT1664(auVar9._0_16_);
-    auVar6._0_4_ = GetDistSqPtToLineSeg(param_1,param_3,param_4);
+    auVar6._0_4_ = GetDistSqPtToLineSeg(pos,v1,v2);
     auVar6._4_60_ = extraout_var_00;
     auVar9 = ZEXT1664(auVar6._0_16_);
-    auVar7._0_4_ = GetDistSqPtToLineSeg(param_1,param_4,param_2);
+    auVar7._0_4_ = GetDistSqPtToLineSeg(pos,v2,v0);
     auVar7._4_60_ = extraout_var_01;
     auVar1 = vcmpss_avx(auVar12._0_16_,ZEXT416((uint)(auVar11._0_4_ - auVar9._0_4_)),2);
     auVar1 = vblendvps_avx(auVar11._0_16_,auVar9._0_16_,auVar1);
@@ -1897,7 +1900,7 @@ float __cdecl bfx::GetDistSqPtToTri(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Ve
 
 // 1429FBCA0  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
-void __thiscall bfx::Array<bfx::LineSeg>::push_back(Array<bfx::LineSeg> *this,LineSeg *param_1)
+void __thiscall bfx::Array<bfx::LineSeg>::push_back(Array<bfx::LineSeg> *this,LineSeg *val)
 
 {
   LineSeg *pLVar1;
@@ -1907,20 +1910,20 @@ void __thiscall bfx::Array<bfx::LineSeg>::push_back(Array<bfx::LineSeg> *this,Li
   float fVar5;
   float fVar6;
   float fVar7;
-  int iVar8;
+  int size;
   
   iVar2 = this->m_cap;
   if (iVar2 == this->m_size) {
-    fVar4 = (param_1->m_v0).m_x;
-    fVar5 = (param_1->m_v0).m_y;
-    uVar3 = *(undefined8 *)&(param_1->m_v0).m_z;
-    fVar6 = (param_1->m_v1).m_y;
-    fVar7 = (param_1->m_v1).m_z;
-    iVar8 = iVar2 * 2;
+    fVar4 = (val->m_v0).m_x;
+    fVar5 = (val->m_v0).m_y;
+    uVar3 = *(undefined8 *)&(val->m_v0).m_z;
+    fVar6 = (val->m_v1).m_y;
+    fVar7 = (val->m_v1).m_z;
+    size = iVar2 * 2;
     if (iVar2 == 0) {
-      iVar8 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar8);
+    expand_cap(this,size);
     pLVar1 = this->m_data + this->m_size;
     if (pLVar1 != (LineSeg *)0x0) {
       (pLVar1->m_v0).m_x = fVar4;
@@ -1935,13 +1938,13 @@ void __thiscall bfx::Array<bfx::LineSeg>::push_back(Array<bfx::LineSeg> *this,Li
   else {
     pLVar1 = this->m_data + this->m_size;
     if (pLVar1 != (LineSeg *)0x0) {
-      fVar4 = (param_1->m_v0).m_y;
-      uVar3 = *(undefined8 *)&(param_1->m_v0).m_z;
-      (pLVar1->m_v0).m_x = (param_1->m_v0).m_x;
+      fVar4 = (val->m_v0).m_y;
+      uVar3 = *(undefined8 *)&(val->m_v0).m_z;
+      (pLVar1->m_v0).m_x = (val->m_v0).m_x;
       (pLVar1->m_v0).m_y = fVar4;
       *(undefined8 *)&(pLVar1->m_v0).m_z = uVar3;
-      fVar4 = (param_1->m_v1).m_z;
-      (pLVar1->m_v1).m_y = (param_1->m_v1).m_y;
+      fVar4 = (val->m_v1).m_z;
+      (pLVar1->m_v1).m_y = (val->m_v1).m_y;
       (pLVar1->m_v1).m_z = fVar4;
     }
   }
@@ -1952,7 +1955,7 @@ void __thiscall bfx::Array<bfx::LineSeg>::push_back(Array<bfx::LineSeg> *this,Li
 
 // 1429FBD70  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
-void __thiscall bfx::Array<bfx::Plane>::push_back(Array<bfx::Plane> *this,Plane *param_1)
+void __thiscall bfx::Array<bfx::Plane>::push_back(Array<bfx::Plane> *this,Plane *val)
 
 {
   int iVar1;
@@ -1960,18 +1963,18 @@ void __thiscall bfx::Array<bfx::Plane>::push_back(Array<bfx::Plane> *this,Plane 
   float fVar3;
   float fVar4;
   Plane *pPVar5;
-  int iVar6;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    fVar3 = (param_1->m_normal).m_x;
-    fVar4 = (param_1->m_normal).m_y;
-    uVar2 = *(undefined8 *)&(param_1->m_normal).m_z;
-    iVar6 = iVar1 * 2;
+    fVar3 = (val->m_normal).m_x;
+    fVar4 = (val->m_normal).m_y;
+    uVar2 = *(undefined8 *)&(val->m_normal).m_z;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar6 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar6);
+    expand_cap(this,size);
     pPVar5 = this->m_data + this->m_size;
     if (pPVar5 != (Plane *)0x0) {
       (pPVar5->m_normal).m_x = fVar3;
@@ -1984,9 +1987,9 @@ void __thiscall bfx::Array<bfx::Plane>::push_back(Array<bfx::Plane> *this,Plane 
   else {
     pPVar5 = this->m_data + this->m_size;
     if (pPVar5 != (Plane *)0x0) {
-      fVar3 = (param_1->m_normal).m_y;
-      uVar2 = *(undefined8 *)&(param_1->m_normal).m_z;
-      (pPVar5->m_normal).m_x = (param_1->m_normal).m_x;
+      fVar3 = (val->m_normal).m_y;
+      uVar2 = *(undefined8 *)&(val->m_normal).m_z;
+      (pPVar5->m_normal).m_x = (val->m_normal).m_x;
       (pPVar5->m_normal).m_y = fVar3;
       *(undefined8 *)&(pPVar5->m_normal).m_z = uVar2;
     }
@@ -1998,7 +2001,7 @@ void __thiscall bfx::Array<bfx::Plane>::push_back(Array<bfx::Plane> *this,Plane 
 
 // 1429FBE00  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
-void __thiscall bfx::Array<bfx::Vec3>::push_back(Array<bfx::Vec3> *this,Vec3 *param_1)
+void __thiscall bfx::Array<bfx::Vec3>::push_back(Array<bfx::Vec3> *this,Vec3 *val)
 
 {
   Vec3 *pVVar1;
@@ -2006,18 +2009,18 @@ void __thiscall bfx::Array<bfx::Vec3>::push_back(Array<bfx::Vec3> *this,Vec3 *pa
   float fVar3;
   float fVar4;
   float fVar5;
-  int iVar6;
+  int size;
   
   iVar2 = this->m_cap;
   if (iVar2 == this->m_size) {
-    fVar3 = param_1->m_z;
-    fVar4 = param_1->m_x;
-    fVar5 = param_1->m_y;
-    iVar6 = iVar2 * 2;
+    fVar3 = val->m_z;
+    fVar4 = val->m_x;
+    fVar5 = val->m_y;
+    size = iVar2 * 2;
     if (iVar2 == 0) {
-      iVar6 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar6);
+    expand_cap(this,size);
     pVVar1 = this->m_data + this->m_size;
     if (pVVar1 != (Vec3 *)0x0) {
       pVVar1->m_x = fVar4;
@@ -2029,10 +2032,10 @@ void __thiscall bfx::Array<bfx::Vec3>::push_back(Array<bfx::Vec3> *this,Vec3 *pa
   }
   pVVar1 = this->m_data + this->m_size;
   if (pVVar1 != (Vec3 *)0x0) {
-    fVar3 = param_1->m_y;
-    pVVar1->m_x = param_1->m_x;
+    fVar3 = val->m_y;
+    pVVar1->m_x = val->m_x;
     pVVar1->m_y = fVar3;
-    pVVar1->m_z = param_1->m_z;
+    pVVar1->m_z = val->m_z;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -2041,21 +2044,21 @@ void __thiscall bfx::Array<bfx::Vec3>::push_back(Array<bfx::Vec3> *this,Vec3 *pa
 
 // 1429FBEC0  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
-void __thiscall bfx::Array<bool>::push_back(Array<bool> *this,bool *param_1)
+void __thiscall bfx::Array<bool>::push_back(Array<bool> *this,bool *val)
 
 {
   bool bVar1;
   int iVar2;
-  int iVar3;
+  int size;
   
   iVar2 = this->m_cap;
   if (iVar2 == this->m_size) {
-    bVar1 = *param_1;
-    iVar3 = iVar2 * 2;
+    bVar1 = *val;
+    size = iVar2 * 2;
     if (iVar2 == 0) {
-      iVar3 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     if (this->m_data + this->m_size != (bool *)0x0) {
       this->m_data[this->m_size] = bVar1;
     }
@@ -2063,7 +2066,7 @@ void __thiscall bfx::Array<bool>::push_back(Array<bool> *this,bool *param_1)
     return;
   }
   if (this->m_data + this->m_size != (bool *)0x0) {
-    this->m_data[this->m_size] = *param_1;
+    this->m_data[this->m_size] = *val;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -2072,12 +2075,12 @@ void __thiscall bfx::Array<bool>::push_back(Array<bool> *this,bool *param_1)
 
 // 1429F8E40  GetDistPtToTri  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:586)
 
-float __cdecl bfx::GetDistPtToTri(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4)
+float __cdecl bfx::GetDistPtToTri(Vec3 *pos,Vec3 *v0,Vec3 *v1,Vec3 *v2)
 
 {
   float fVar1;
   
-  fVar1 = GetDistSqPtToTri(param_1,param_2,param_3,param_4);
+  fVar1 = GetDistSqPtToTri(pos,v0,v1,v2);
   return SQRT(fVar1);
 }
 
@@ -2087,7 +2090,7 @@ float __cdecl bfx::GetDistPtToTri(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec3
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::Plane>::reserve(Array<bfx::Plane> *this,int param_1)
+void __thiscall bfx::Array<bfx::Plane>::reserve(Array<bfx::Plane> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -2098,9 +2101,9 @@ void __thiscall bfx::Array<bfx::Plane>::reserve(Array<bfx::Plane> *this,int para
   Plane *pPVar5;
   int iVar6;
   
-  if (this->m_cap < param_1) {
+  if (this->m_cap < size) {
     pPVar4 = MemoryManager::MallocWrapper
-                       (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
+                       (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,
                         (uint)(byte)this->m_flags);
     iVar6 = 0;
     pPVar5 = pPVar4;
@@ -2132,7 +2135,7 @@ void __thiscall bfx::Array<bfx::Plane>::reserve(Array<bfx::Plane> *this,int para
         this->m_flags = this->m_flags & 0xfffffeff;
       }
     }
-    this->m_cap = param_1;
+    this->m_cap = size;
     this->m_data = pPVar4;
     return;
   }
@@ -2145,7 +2148,7 @@ void __thiscall bfx::Array<bfx::Plane>::reserve(Array<bfx::Plane> *this,int para
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::Vec3>::reserve(Array<bfx::Vec3> *this,int param_1)
+void __thiscall bfx::Array<bfx::Vec3>::reserve(Array<bfx::Vec3> *this,int size)
 
 {
   undefined8 uVar1;
@@ -2155,9 +2158,9 @@ void __thiscall bfx::Array<bfx::Vec3>::reserve(Array<bfx::Vec3> *this,int param_
   Vec3 *pVVar4;
   int iVar5;
   
-  if (this->m_cap < param_1) {
+  if (this->m_cap < size) {
     pVVar2 = MemoryManager::MallocWrapper
-                       (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0xc,
+                       (g_pCurInstance->m_pMemoryManager,(longlong)size * 0xc,
                         (uint)(byte)this->m_flags);
     iVar5 = 0;
     pVVar4 = pVVar2;
@@ -2188,7 +2191,7 @@ void __thiscall bfx::Array<bfx::Vec3>::reserve(Array<bfx::Vec3> *this,int param_
         this->m_flags = this->m_flags & 0xfffffeff;
       }
     }
-    this->m_cap = param_1;
+    this->m_cap = size;
     this->m_data = pVVar2;
     return;
   }
@@ -2198,20 +2201,21 @@ void __thiscall bfx::Array<bfx::Vec3>::reserve(Array<bfx::Vec3> *this,int param_
 
 // 1429F52B0  CollideLineAndCircle  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:592)
 
-float __cdecl bfx::CollideLineAndCircle(Vec2 *param_1,Vec2 *param_2,Vec2 *param_3,float param_4)
+float __cdecl
+bfx::CollideLineAndCircle(Vec2 *lineStart,Vec2 *normalizedLineDir,Vec2 *circlePos,float radius)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar3 = (param_3->m_y - param_1->m_y) * param_2->m_y +
-          (param_3->m_x - param_1->m_x) * param_2->m_x;
-  fVar1 = (fVar3 * param_2->m_y + param_1->m_y) - param_3->m_y;
-  fVar2 = (fVar3 * param_2->m_x + param_1->m_x) - param_3->m_x;
+  fVar3 = (circlePos->m_y - lineStart->m_y) * normalizedLineDir->m_y +
+          (circlePos->m_x - lineStart->m_x) * normalizedLineDir->m_x;
+  fVar1 = (fVar3 * normalizedLineDir->m_y + lineStart->m_y) - circlePos->m_y;
+  fVar2 = (fVar3 * normalizedLineDir->m_x + lineStart->m_x) - circlePos->m_x;
   fVar1 = fVar2 * fVar2 + fVar1 * fVar1;
-  if (SQRT(fVar1) <= param_4) {
-    fVar3 = fVar3 - SQRT(param_4 * param_4 - fVar1);
+  if (SQRT(fVar1) <= radius) {
+    fVar3 = fVar3 - SQRT(radius * radius - fVar1);
   }
   else {
     fVar3 = 3.4028235e+38;
@@ -2222,7 +2226,8 @@ float __cdecl bfx::CollideLineAndCircle(Vec2 *param_1,Vec2 *param_2,Vec2 *param_
 
 // 1429F5650  CollideLineAndSphere  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:608)
 
-float __cdecl bfx::CollideLineAndSphere(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,float param_4)
+float __cdecl
+bfx::CollideLineAndSphere(Vec3 *lineStart,Vec3 *normalizedLineDir,Vec3 *spherePos,float radius)
 
 {
   float fVar1;
@@ -2230,15 +2235,15 @@ float __cdecl bfx::CollideLineAndSphere(Vec3 *param_1,Vec3 *param_2,Vec3 *param_
   float fVar3;
   float fVar4;
   
-  fVar4 = (param_3->m_y - param_1->m_y) * param_2->m_y +
-          (param_3->m_x - param_1->m_x) * param_2->m_x +
-          (param_3->m_z - param_1->m_z) * param_2->m_z;
-  fVar1 = (fVar4 * param_2->m_y + param_1->m_y) - param_3->m_y;
-  fVar2 = (fVar4 * param_2->m_x + param_1->m_x) - param_3->m_x;
-  fVar3 = (fVar4 * param_2->m_z + param_1->m_z) - param_3->m_z;
+  fVar4 = (spherePos->m_y - lineStart->m_y) * normalizedLineDir->m_y +
+          (spherePos->m_x - lineStart->m_x) * normalizedLineDir->m_x +
+          (spherePos->m_z - lineStart->m_z) * normalizedLineDir->m_z;
+  fVar1 = (fVar4 * normalizedLineDir->m_y + lineStart->m_y) - spherePos->m_y;
+  fVar2 = (fVar4 * normalizedLineDir->m_x + lineStart->m_x) - spherePos->m_x;
+  fVar3 = (fVar4 * normalizedLineDir->m_z + lineStart->m_z) - spherePos->m_z;
   fVar1 = fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3;
-  if (SQRT(fVar1) <= param_4) {
-    fVar4 = fVar4 - SQRT(param_4 * param_4 - fVar1);
+  if (SQRT(fVar1) <= radius) {
+    fVar4 = fVar4 - SQRT(radius * radius - fVar1);
   }
   else {
     fVar4 = 3.4028235e+38;
@@ -2249,7 +2254,7 @@ float __cdecl bfx::CollideLineAndSphere(Vec3 *param_1,Vec3 *param_2,Vec3 *param_
 
 // 1429F5510  CollideLineAndPlane  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:625)
 
-bool __cdecl bfx::CollideLineAndPlane(Vec3 *param_1,Vec3 *param_2,Plane *param_3,Vec3 *param_4)
+bool __cdecl bfx::CollideLineAndPlane(Vec3 *v0,Vec3 *v1,Plane *plane,Vec3 *intersectionPosOut)
 
 {
   float fVar1;
@@ -2260,20 +2265,19 @@ bool __cdecl bfx::CollideLineAndPlane(Vec3 *param_1,Vec3 *param_2,Plane *param_3
   float fVar6;
   float fVar7;
   
-  fVar7 = (param_3->m_normal).m_x;
-  fVar1 = param_1->m_y;
-  fVar2 = param_1->m_z;
-  fVar6 = fVar7 * param_1->m_x + fVar1 * (param_3->m_normal).m_y + fVar2 * (param_3->m_normal).m_z;
-  fVar3 = param_2->m_y;
-  fVar4 = param_2->m_z;
-  fVar7 = (fVar3 * (param_3->m_normal).m_y + fVar7 * param_2->m_x + fVar4 * (param_3->m_normal).m_z)
-          - fVar6;
+  fVar7 = (plane->m_normal).m_x;
+  fVar1 = v0->m_y;
+  fVar2 = v0->m_z;
+  fVar6 = fVar7 * v0->m_x + fVar1 * (plane->m_normal).m_y + fVar2 * (plane->m_normal).m_z;
+  fVar3 = v1->m_y;
+  fVar4 = v1->m_z;
+  fVar7 = (fVar3 * (plane->m_normal).m_y + fVar7 * v1->m_x + fVar4 * (plane->m_normal).m_z) - fVar6;
   bVar5 = 1.0842022e-19 <= ABS(fVar7);
   if (bVar5) {
-    fVar7 = (param_3->m_d - fVar6) / fVar7;
-    param_4->m_x = (param_2->m_x - param_1->m_x) * fVar7 + param_1->m_x;
-    param_4->m_y = (fVar3 - fVar1) * fVar7 + fVar1;
-    param_4->m_z = (fVar4 - fVar2) * fVar7 + fVar2;
+    fVar7 = (plane->m_d - fVar6) / fVar7;
+    intersectionPosOut->m_x = (v1->m_x - v0->m_x) * fVar7 + v0->m_x;
+    intersectionPosOut->m_y = (fVar3 - fVar1) * fVar7 + fVar1;
+    intersectionPosOut->m_z = (fVar4 - fVar2) * fVar7 + fVar2;
   }
   return bVar5;
 }
@@ -2321,8 +2325,7 @@ bfx::CollideLineAndPlane(Vec3 *__return_storage_ptr__,Vec3 *param_1,Vec3 *param_
 
 // 1429F9F40  IsPlanePtInsideTriangleInline  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:663)
 
-bool __cdecl
-bfx::IsPlanePtInsideTriangleInline(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4)
+bool __cdecl bfx::IsPlanePtInsideTriangleInline(Vec3 *p,Vec3 *v0,Vec3 *v1,Vec3 *v2)
 
 {
   float fVar1;
@@ -2339,18 +2342,18 @@ bfx::IsPlanePtInsideTriangleInline(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec
   float fVar12;
   bool bVar13;
   
-  fVar1 = param_1->m_x;
-  fVar2 = param_1->m_y;
-  fVar3 = param_1->m_z;
-  fVar4 = param_2->m_y - fVar2;
-  fVar5 = param_2->m_x - fVar1;
-  fVar6 = param_2->m_z - fVar3;
-  fVar7 = param_3->m_y - fVar2;
-  fVar8 = param_4->m_x - fVar1;
-  fVar9 = param_4->m_z - fVar3;
-  fVar1 = param_3->m_x - fVar1;
-  fVar3 = param_3->m_z - fVar3;
-  fVar2 = param_4->m_y - fVar2;
+  fVar1 = p->m_x;
+  fVar2 = p->m_y;
+  fVar3 = p->m_z;
+  fVar4 = v0->m_y - fVar2;
+  fVar5 = v0->m_x - fVar1;
+  fVar6 = v0->m_z - fVar3;
+  fVar7 = v1->m_y - fVar2;
+  fVar8 = v2->m_x - fVar1;
+  fVar9 = v2->m_z - fVar3;
+  fVar1 = v1->m_x - fVar1;
+  fVar3 = v1->m_z - fVar3;
+  fVar2 = v2->m_y - fVar2;
   fVar10 = fVar3 * fVar4 - fVar7 * fVar6;
   fVar11 = fVar1 * fVar6 - fVar3 * fVar5;
   fVar12 = fVar7 * fVar5 - fVar1 * fVar4;
@@ -2369,7 +2372,7 @@ bfx::IsPlanePtInsideTriangleInline(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec
 
 // 1429F9F30  IsPlanePtInsideTriangle  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:689)
 
-bool __cdecl bfx::IsPlanePtInsideTriangle(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4)
+bool __cdecl bfx::IsPlanePtInsideTriangle(Vec3 *p,Vec3 *v0,Vec3 *v1,Vec3 *v2)
 
 {
   float fVar1;
@@ -2386,18 +2389,18 @@ bool __cdecl bfx::IsPlanePtInsideTriangle(Vec3 *param_1,Vec3 *param_2,Vec3 *para
   float fVar12;
   bool bVar13;
   
-  fVar1 = param_1->m_x;
-  fVar2 = param_1->m_y;
-  fVar3 = param_1->m_z;
-  fVar4 = param_2->m_y - fVar2;
-  fVar5 = param_2->m_x - fVar1;
-  fVar6 = param_2->m_z - fVar3;
-  fVar7 = param_3->m_y - fVar2;
-  fVar8 = param_4->m_x - fVar1;
-  fVar9 = param_4->m_z - fVar3;
-  fVar1 = param_3->m_x - fVar1;
-  fVar3 = param_3->m_z - fVar3;
-  fVar2 = param_4->m_y - fVar2;
+  fVar1 = p->m_x;
+  fVar2 = p->m_y;
+  fVar3 = p->m_z;
+  fVar4 = v0->m_y - fVar2;
+  fVar5 = v0->m_x - fVar1;
+  fVar6 = v0->m_z - fVar3;
+  fVar7 = v1->m_y - fVar2;
+  fVar8 = v2->m_x - fVar1;
+  fVar9 = v2->m_z - fVar3;
+  fVar1 = v1->m_x - fVar1;
+  fVar3 = v1->m_z - fVar3;
+  fVar2 = v2->m_y - fVar2;
   fVar10 = fVar3 * fVar4 - fVar7 * fVar6;
   fVar11 = fVar1 * fVar6 - fVar3 * fVar5;
   fVar12 = fVar7 * fVar5 - fVar1 * fVar4;
@@ -2416,8 +2419,7 @@ bool __cdecl bfx::IsPlanePtInsideTriangle(Vec3 *param_1,Vec3 *param_2,Vec3 *para
 
 // 1429F5790  CollideLineSegmentAndTri  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:695)
 
-bool __cdecl
-bfx::CollideLineSegmentAndTri(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4,Vec3 *param_5)
+bool __cdecl bfx::CollideLineSegmentAndTri(Vec3 *lineStart,Vec3 *lineEnd,Vec3 *v0,Vec3 *v1,Vec3 *v2)
 
 {
   float fVar1;
@@ -2435,35 +2437,35 @@ bfx::CollideLineSegmentAndTri(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *pa
   float fVar13;
   Vec3 local_b8 [15];
   
-  fVar1 = param_3->m_y;
-  fVar13 = param_4->m_y - fVar1;
-  fVar2 = param_3->m_z;
-  fVar3 = param_3->m_x;
-  fVar6 = param_4->m_x - fVar3;
-  fVar7 = param_4->m_z - fVar2;
-  local_b8[0].m_z = param_1->m_z;
-  fVar8 = param_5->m_y - fVar1;
-  fVar9 = param_5->m_x - fVar3;
-  fVar10 = param_5->m_z - fVar2;
+  fVar1 = v0->m_y;
+  fVar13 = v1->m_y - fVar1;
+  fVar2 = v0->m_z;
+  fVar3 = v0->m_x;
+  fVar6 = v1->m_x - fVar3;
+  fVar7 = v1->m_z - fVar2;
+  local_b8[0].m_z = lineStart->m_z;
+  fVar8 = v2->m_y - fVar1;
+  fVar9 = v2->m_x - fVar3;
+  fVar10 = v2->m_z - fVar2;
   fVar11 = fVar10 * fVar13 - fVar8 * fVar7;
   fVar7 = fVar9 * fVar7 - fVar10 * fVar6;
-  local_b8[0].m_y = param_1->m_y;
-  local_b8[0].m_x = param_1->m_x;
+  local_b8[0].m_y = lineStart->m_y;
+  local_b8[0].m_x = lineStart->m_x;
   fVar6 = fVar8 * fVar6 - fVar9 * fVar13;
   fVar13 = (fVar1 - local_b8[0].m_y) * fVar7 + (fVar3 - local_b8[0].m_x) * fVar11 +
            (fVar2 - local_b8[0].m_z) * fVar6;
-  fVar1 = (fVar1 - param_2->m_y) * fVar7 + (fVar3 - param_2->m_x) * fVar11 +
-          (fVar2 - param_2->m_z) * fVar6;
+  fVar1 = (fVar1 - lineEnd->m_y) * fVar7 + (fVar3 - lineEnd->m_x) * fVar11 +
+          (fVar2 - lineEnd->m_z) * fVar6;
   auVar4 = vcmpss_avx(ZEXT816(0),ZEXT416((uint)fVar13),2);
   auVar4 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),SUB6416(ZEXT464(0x3f800000),0),auVar4);
   auVar5 = vcmpss_avx(ZEXT816(0),ZEXT416((uint)fVar1),2);
   auVar5 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),SUB6416(ZEXT464(0x3f800000),0),auVar5);
   if ((auVar4._0_4_ != auVar5._0_4_) && (fVar1 = fVar13 - fVar1, 1.0842022e-19 < ABS(fVar1))) {
     fVar13 = fVar13 / fVar1;
-    local_b8[0].m_x = (param_2->m_x - local_b8[0].m_x) * fVar13 + local_b8[0].m_x;
-    local_b8[0].m_y = (param_2->m_y - local_b8[0].m_y) * fVar13 + local_b8[0].m_y;
-    local_b8[0].m_z = (param_2->m_z - local_b8[0].m_z) * fVar13 + local_b8[0].m_z;
-    bVar12 = IsPlanePtInsideTriangleInline(local_b8,param_3,param_4,param_5);
+    local_b8[0].m_x = (lineEnd->m_x - local_b8[0].m_x) * fVar13 + local_b8[0].m_x;
+    local_b8[0].m_y = (lineEnd->m_y - local_b8[0].m_y) * fVar13 + local_b8[0].m_y;
+    local_b8[0].m_z = (lineEnd->m_z - local_b8[0].m_z) * fVar13 + local_b8[0].m_z;
+    bVar12 = IsPlanePtInsideTriangleInline(local_b8,v0,v1,v2);
     if (bVar12) {
       return true;
     }
@@ -2474,13 +2476,13 @@ bfx::CollideLineSegmentAndTri(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *pa
 
 // 1429FA170  IsPosInsideBox  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:729)
 
-bool __cdecl bfx::IsPosInsideBox(Vec3 *param_1,Box *param_2)
+bool __cdecl bfx::IsPosInsideBox(Vec3 *pos,Box *box)
 
 {
-  if (((((param_2->m_min).m_x <= param_1->m_x) && (param_1->m_x <= (param_2->m_max).m_x)) &&
-      ((param_2->m_min).m_y <= param_1->m_y)) &&
-     (((param_1->m_y <= (param_2->m_max).m_y && ((param_2->m_min).m_z <= param_1->m_z)) &&
-      (param_1->m_z <= (param_2->m_max).m_z)))) {
+  if (((((box->m_min).m_x <= pos->m_x) && (pos->m_x <= (box->m_max).m_x)) &&
+      ((box->m_min).m_y <= pos->m_y)) &&
+     (((pos->m_y <= (box->m_max).m_y && ((box->m_min).m_z <= pos->m_z)) &&
+      (pos->m_z <= (box->m_max).m_z)))) {
     return true;
   }
   return false;
@@ -2491,13 +2493,13 @@ bool __cdecl bfx::IsPosInsideBox(Vec3 *param_1,Box *param_2)
 
 void __thiscall
 bfx::Array<bfx::LineSeg>::SetInitialPreallocatedBuffer
-          (Array<bfx::LineSeg> *this,LineSeg *param_1,int param_2)
+          (Array<bfx::LineSeg> *this,LineSeg *pBuffer,int numElems)
 
 {
   if (this->m_data == (LineSeg *)0x0) {
     this->m_flags = this->m_flags | 0x100;
-    this->m_data = param_1;
-    this->m_cap = param_2;
+    this->m_data = pBuffer;
+    this->m_cap = numElems;
   }
   return;
 }
@@ -2507,13 +2509,13 @@ bfx::Array<bfx::LineSeg>::SetInitialPreallocatedBuffer
 
 void __thiscall
 bfx::Array<bfx::Plane>::SetInitialPreallocatedBuffer
-          (Array<bfx::Plane> *this,Plane *param_1,int param_2)
+          (Array<bfx::Plane> *this,Plane *pBuffer,int numElems)
 
 {
   if (this->m_data == (Plane *)0x0) {
     this->m_flags = this->m_flags | 0x100;
-    this->m_data = param_1;
-    this->m_cap = param_2;
+    this->m_data = pBuffer;
+    this->m_cap = numElems;
   }
   return;
 }
@@ -2522,13 +2524,13 @@ bfx::Array<bfx::Plane>::SetInitialPreallocatedBuffer
 // 1429FAEF0  SetInitialPreallocatedBuffer  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:735)
 
 void __thiscall
-bfx::Array<bool>::SetInitialPreallocatedBuffer(Array<bool> *this,bool *param_1,int param_2)
+bfx::Array<bool>::SetInitialPreallocatedBuffer(Array<bool> *this,bool *pBuffer,int numElems)
 
 {
   if (this->m_data == (bool *)0x0) {
     this->m_flags = this->m_flags | 0x100;
-    this->m_data = param_1;
-    this->m_cap = param_2;
+    this->m_data = pBuffer;
+    this->m_cap = numElems;
   }
   return;
 }
@@ -2536,7 +2538,7 @@ bfx::Array<bool>::SetInitialPreallocatedBuffer(Array<bool> *this,bool *param_1,i
 
 // 1429F1620  BuildClipPlanesForRotatedBox  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:745)
 
-void __cdecl bfx::BuildClipPlanesForRotatedBox(Box *param_1,Matrix *param_2,Plane *param_3)
+void __cdecl bfx::BuildClipPlanesForRotatedBox(Box *boxLCoord,Matrix *mat,Plane *pClipPlanesOut)
 
 {
   float fVar1;
@@ -2549,73 +2551,73 @@ void __cdecl bfx::BuildClipPlanesForRotatedBox(Box *param_1,Matrix *param_2,Plan
   uint uVar8;
   Vec3 local_48 [5];
   
-  pVVar6 = Matrix::operator*(param_2,local_48,&param_1->m_min);
-  fVar1 = param_2->m_data[1];
-  fVar2 = param_2->m_data[0];
-  fVar3 = param_2->m_data[2];
+  pVVar6 = Matrix::operator*(mat,local_48,&boxLCoord->m_min);
+  fVar1 = mat->m_data[1];
+  fVar2 = mat->m_data[0];
+  fVar3 = mat->m_data[2];
   fVar4 = pVVar6->m_y;
   fVar5 = pVVar6->m_x;
   fVar7 = pVVar6->m_z;
-  (param_3->m_normal).m_y = fVar1;
-  (param_3->m_normal).m_x = fVar2;
-  (param_3->m_normal).m_z = fVar3;
-  param_3->m_d = fVar1 * fVar4 + fVar2 * fVar5 + fVar3 * fVar7;
-  pVVar6 = Matrix::operator*(param_2,local_48,&param_1->m_max);
-  fVar1 = param_2->m_data[2];
-  fVar2 = param_2->m_data[0];
-  fVar3 = param_2->m_data[1];
+  (pClipPlanesOut->m_normal).m_y = fVar1;
+  (pClipPlanesOut->m_normal).m_x = fVar2;
+  (pClipPlanesOut->m_normal).m_z = fVar3;
+  pClipPlanesOut->m_d = fVar1 * fVar4 + fVar2 * fVar5 + fVar3 * fVar7;
+  pVVar6 = Matrix::operator*(mat,local_48,&boxLCoord->m_max);
+  fVar1 = mat->m_data[2];
+  fVar2 = mat->m_data[0];
+  fVar3 = mat->m_data[1];
   fVar4 = pVVar6->m_z;
   fVar5 = pVVar6->m_x;
   uVar8 = 0x80000000;
   fVar7 = pVVar6->m_y;
-  param_3[1].m_normal.m_x = -fVar2;
-  param_3[1].m_normal.m_y = -fVar3;
-  param_3[1].m_normal.m_z = -fVar1;
-  param_3[1].m_d = -fVar1 * fVar4 - (fVar3 * fVar7 + fVar2 * fVar5);
-  pVVar6 = Matrix::operator*(param_2,local_48,&param_1->m_min);
-  fVar1 = param_2->m_data[5];
-  fVar2 = param_2->m_data[4];
-  fVar3 = param_2->m_data[6];
+  pClipPlanesOut[1].m_normal.m_x = -fVar2;
+  pClipPlanesOut[1].m_normal.m_y = -fVar3;
+  pClipPlanesOut[1].m_normal.m_z = -fVar1;
+  pClipPlanesOut[1].m_d = -fVar1 * fVar4 - (fVar3 * fVar7 + fVar2 * fVar5);
+  pVVar6 = Matrix::operator*(mat,local_48,&boxLCoord->m_min);
+  fVar1 = mat->m_data[5];
+  fVar2 = mat->m_data[4];
+  fVar3 = mat->m_data[6];
   fVar4 = pVVar6->m_y;
   fVar5 = pVVar6->m_x;
   fVar7 = pVVar6->m_z;
-  param_3[2].m_normal.m_y = fVar1;
-  param_3[2].m_normal.m_x = fVar2;
-  param_3[2].m_normal.m_z = fVar3;
-  param_3[2].m_d = fVar1 * fVar4 + fVar2 * fVar5 + fVar3 * fVar7;
-  pVVar6 = Matrix::operator*(param_2,local_48,&param_1->m_max);
-  fVar1 = param_2->m_data[5];
-  fVar2 = param_2->m_data[4];
+  pClipPlanesOut[2].m_normal.m_y = fVar1;
+  pClipPlanesOut[2].m_normal.m_x = fVar2;
+  pClipPlanesOut[2].m_normal.m_z = fVar3;
+  pClipPlanesOut[2].m_d = fVar1 * fVar4 + fVar2 * fVar5 + fVar3 * fVar7;
+  pVVar6 = Matrix::operator*(mat,local_48,&boxLCoord->m_max);
+  fVar1 = mat->m_data[5];
+  fVar2 = mat->m_data[4];
   fVar3 = pVVar6->m_y;
-  fVar7 = (float)((uint)param_2->m_data[6] ^ uVar8);
+  fVar7 = (float)((uint)mat->m_data[6] ^ uVar8);
   fVar4 = pVVar6->m_x;
   fVar5 = pVVar6->m_z;
-  param_3[3].m_normal.m_x = (float)((uint)fVar2 ^ uVar8);
-  param_3[3].m_normal.m_y = (float)((uint)fVar1 ^ uVar8);
-  param_3[3].m_normal.m_z = fVar7;
-  param_3[3].m_d = fVar7 * fVar5 - (fVar1 * fVar3 + fVar2 * fVar4);
-  pVVar6 = Matrix::operator*(param_2,local_48,&param_1->m_min);
-  fVar1 = param_2->m_data[8];
-  fVar2 = param_2->m_data[9];
-  fVar3 = param_2->m_data[10];
+  pClipPlanesOut[3].m_normal.m_x = (float)((uint)fVar2 ^ uVar8);
+  pClipPlanesOut[3].m_normal.m_y = (float)((uint)fVar1 ^ uVar8);
+  pClipPlanesOut[3].m_normal.m_z = fVar7;
+  pClipPlanesOut[3].m_d = fVar7 * fVar5 - (fVar1 * fVar3 + fVar2 * fVar4);
+  pVVar6 = Matrix::operator*(mat,local_48,&boxLCoord->m_min);
+  fVar1 = mat->m_data[8];
+  fVar2 = mat->m_data[9];
+  fVar3 = mat->m_data[10];
   fVar4 = pVVar6->m_y;
   fVar5 = pVVar6->m_x;
   fVar7 = pVVar6->m_z;
-  param_3[4].m_normal.m_x = fVar1;
-  param_3[4].m_normal.m_y = fVar2;
-  param_3[4].m_normal.m_z = fVar3;
-  param_3[4].m_d = fVar2 * fVar4 + fVar1 * fVar5 + fVar3 * fVar7;
-  pVVar6 = Matrix::operator*(param_2,local_48,&param_1->m_max);
-  fVar1 = param_2->m_data[9];
-  fVar2 = param_2->m_data[8];
-  fVar3 = param_2->m_data[10];
+  pClipPlanesOut[4].m_normal.m_x = fVar1;
+  pClipPlanesOut[4].m_normal.m_y = fVar2;
+  pClipPlanesOut[4].m_normal.m_z = fVar3;
+  pClipPlanesOut[4].m_d = fVar2 * fVar4 + fVar1 * fVar5 + fVar3 * fVar7;
+  pVVar6 = Matrix::operator*(mat,local_48,&boxLCoord->m_max);
+  fVar1 = mat->m_data[9];
+  fVar2 = mat->m_data[8];
+  fVar3 = mat->m_data[10];
   fVar4 = pVVar6->m_y;
   fVar5 = pVVar6->m_x;
   fVar7 = pVVar6->m_z;
-  param_3[5].m_normal.m_z = (float)((uint)fVar3 ^ uVar8);
-  param_3[5].m_normal.m_x = (float)((uint)fVar2 ^ uVar8);
-  param_3[5].m_normal.m_y = (float)((uint)fVar1 ^ uVar8);
-  param_3[5].m_d = (float)((uint)(fVar1 * fVar4 + fVar2 * fVar5 + fVar3 * fVar7) ^ uVar8);
+  pClipPlanesOut[5].m_normal.m_z = (float)((uint)fVar3 ^ uVar8);
+  pClipPlanesOut[5].m_normal.m_x = (float)((uint)fVar2 ^ uVar8);
+  pClipPlanesOut[5].m_normal.m_y = (float)((uint)fVar1 ^ uVar8);
+  pClipPlanesOut[5].m_d = (float)((uint)(fVar1 * fVar4 + fVar2 * fVar5 + fVar3 * fVar7) ^ uVar8);
   return;
 }
 
@@ -2674,7 +2676,7 @@ void __thiscall bfx::Array<bool>::FreeData(Array<bool> *this)
 
 bool __cdecl
 bfx::LineSegIntersectsClippingVolume
-          (Vec3 *param_1,Vec3 *param_2,Plane *param_3,int param_4,int param_5)
+          (Vec3 *posA,Vec3 *posB,Plane *pClipPlanes,int numPlanes,int planeIndexToIgnore)
 
 {
   float fVar1;
@@ -2690,15 +2692,14 @@ bfx::LineSegIntersectsClippingVolume
   auVar8._0_12_ = ZEXT812(0);
   auVar8._12_4_ = 0;
   auVar6 = ZEXT1264(ZEXT812(0));
-  if (0 < param_4) {
-    pfVar4 = &param_3->m_d;
+  if (0 < numPlanes) {
+    pfVar4 = &pClipPlanes->m_d;
     lVar3 = 0;
     do {
-      if (lVar3 != param_5) {
+      if (lVar3 != planeIndexToIgnore) {
         fVar1 = (((Plane *)(pfVar4 + -3))->m_normal).m_x;
-        fVar5 = pfVar4[-2] * param_1->m_y + fVar1 * param_1->m_x + pfVar4[-1] * param_1->m_z;
-        fVar1 = (pfVar4[-2] * param_2->m_y + fVar1 * param_2->m_x + pfVar4[-1] * param_2->m_z) -
-                fVar5;
+        fVar5 = pfVar4[-2] * posA->m_y + fVar1 * posA->m_x + pfVar4[-1] * posA->m_z;
+        fVar1 = (pfVar4[-2] * posB->m_y + fVar1 * posB->m_x + pfVar4[-1] * posB->m_z) - fVar5;
         if (ABS(fVar1) <= 1.0842022e-19) {
           if (fVar5 < *pfVar4) {
             return false;
@@ -2723,7 +2724,7 @@ bfx::LineSegIntersectsClippingVolume
       }
       lVar3 = lVar3 + 1;
       pfVar4 = pfVar4 + 4;
-    } while (lVar3 < param_4);
+    } while (lVar3 < numPlanes);
   }
   return true;
 }
@@ -2731,7 +2732,7 @@ bfx::LineSegIntersectsClippingVolume
 
 // 1429FA310  LineSegIntersectsBox  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:799)
 
-bool __cdecl bfx::LineSegIntersectsBox(Vec3 *param_1,Vec3 *param_2,Box *param_3)
+bool __cdecl bfx::LineSegIntersectsBox(Vec3 *posAWCoord,Vec3 *posBWCoord,Box *box)
 
 {
   float fVar1;
@@ -2749,20 +2750,20 @@ bool __cdecl bfx::LineSegIntersectsBox(Vec3 *param_1,Vec3 *param_2,Box *param_3)
   float fVar13;
   undefined1 auVar14 [16];
   
-  fVar1 = (param_3->m_max).m_x;
-  fVar8 = param_2->m_x - param_1->m_x;
-  fVar9 = param_2->m_y - param_1->m_y;
-  fVar10 = param_2->m_z - param_1->m_z;
-  fVar2 = (param_3->m_max).m_y;
-  fVar3 = (param_3->m_max).m_z;
+  fVar1 = (box->m_max).m_x;
+  fVar8 = posBWCoord->m_x - posAWCoord->m_x;
+  fVar9 = posBWCoord->m_y - posAWCoord->m_y;
+  fVar10 = posBWCoord->m_z - posAWCoord->m_z;
+  fVar2 = (box->m_max).m_y;
+  fVar3 = (box->m_max).m_z;
   auVar14._0_12_ = ZEXT812(0);
   auVar14._12_4_ = 0;
-  fVar5 = (fVar1 - (param_3->m_min).m_x) * 0.5;
-  fVar6 = (fVar2 - (param_3->m_min).m_y) * 0.5;
-  fVar7 = (fVar3 - (param_3->m_min).m_z) * 0.5;
-  fVar1 = (param_2->m_x + param_1->m_x) * 0.5 - (fVar1 + (param_3->m_min).m_x) * 0.5;
-  fVar2 = (param_2->m_y + param_1->m_y) * 0.5 - (fVar2 + (param_3->m_min).m_y) * 0.5;
-  fVar3 = (param_2->m_z + param_1->m_z) * 0.5 - (fVar3 + (param_3->m_min).m_z) * 0.5;
+  fVar5 = (fVar1 - (box->m_min).m_x) * 0.5;
+  fVar6 = (fVar2 - (box->m_min).m_y) * 0.5;
+  fVar7 = (fVar3 - (box->m_min).m_z) * 0.5;
+  fVar1 = (posBWCoord->m_x + posAWCoord->m_x) * 0.5 - (fVar1 + (box->m_min).m_x) * 0.5;
+  fVar2 = (posBWCoord->m_y + posAWCoord->m_y) * 0.5 - (fVar2 + (box->m_min).m_y) * 0.5;
+  fVar3 = (posBWCoord->m_z + posAWCoord->m_z) * 0.5 - (fVar3 + (box->m_min).m_z) * 0.5;
   fVar11 = (ABS(fVar3) - ABS(fVar10 * 0.5)) - fVar7;
   fVar12 = (ABS(fVar2) - ABS(fVar9 * 0.5)) - fVar6;
   fVar13 = (ABS(fVar1) - ABS(fVar8 * 0.5)) - fVar5;
@@ -2784,21 +2785,21 @@ bool __cdecl bfx::LineSegIntersectsBox(Vec3 *param_1,Vec3 *param_2,Box *param_3)
 
 // 1429FA7D0  LineSegIntersectsSphere  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:856)
 
-bool __cdecl bfx::LineSegIntersectsSphere(Vec3 *param_1,Vec3 *param_2,Sphere *param_3)
+bool __cdecl bfx::LineSegIntersectsSphere(Vec3 *start,Vec3 *end,Sphere *sphere)
 
 {
   float fVar1;
   float fVar2;
   
-  fVar2 = param_3->m_radius;
-  fVar1 = GetDistSqPtToLineSeg(&param_3->m_pos,param_1,param_2);
+  fVar2 = sphere->m_radius;
+  fVar1 = GetDistSqPtToLineSeg(&sphere->m_pos,start,end);
   return fVar1 <= fVar2 * fVar2;
 }
 
 
 // 1429FB460  TriIntersectsSphere  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:866)
 
-bool __cdecl bfx::TriIntersectsSphere(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Sphere *param_4)
+bool __cdecl bfx::TriIntersectsSphere(Vec3 *v0,Vec3 *v1,Vec3 *v2,Sphere *sphere)
 
 {
   float fVar1;
@@ -2811,12 +2812,12 @@ bool __cdecl bfx::TriIntersectsSphere(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,
   float fVar8;
   Vec3 local_78 [9];
   
-  fVar6 = param_2->m_y - param_1->m_y;
-  fVar7 = param_3->m_x - param_1->m_x;
-  fVar1 = param_3->m_z - param_1->m_z;
-  fVar8 = param_2->m_x - param_1->m_x;
-  fVar2 = param_2->m_z - param_1->m_z;
-  fVar3 = param_3->m_y - param_1->m_y;
+  fVar6 = v1->m_y - v0->m_y;
+  fVar7 = v2->m_x - v0->m_x;
+  fVar1 = v2->m_z - v0->m_z;
+  fVar8 = v1->m_x - v0->m_x;
+  fVar2 = v1->m_z - v0->m_z;
+  fVar3 = v2->m_y - v0->m_y;
   fVar4 = fVar1 * fVar6 - fVar3 * fVar2;
   fVar1 = fVar7 * fVar2 - fVar1 * fVar8;
   fVar6 = fVar3 * fVar8 - fVar7 * fVar6;
@@ -2827,13 +2828,12 @@ bool __cdecl bfx::TriIntersectsSphere(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,
   else {
     fVar7 = 1.0 / fVar7;
   }
-  local_78[0].m_y = (param_4->m_pos).m_y;
-  local_78[0].m_z = (param_4->m_pos).m_z;
-  local_78[0].m_x = (param_4->m_pos).m_x;
-  fVar8 = param_4->m_radius;
-  fVar2 = (local_78[0].m_y - param_1->m_y) * fVar1 * fVar7 +
-          (local_78[0].m_x - param_1->m_x) * fVar4 * fVar7 +
-          (local_78[0].m_z - param_1->m_z) * fVar6 * fVar7;
+  local_78[0].m_y = (sphere->m_pos).m_y;
+  local_78[0].m_z = (sphere->m_pos).m_z;
+  local_78[0].m_x = (sphere->m_pos).m_x;
+  fVar8 = sphere->m_radius;
+  fVar2 = (local_78[0].m_y - v0->m_y) * fVar1 * fVar7 + (local_78[0].m_x - v0->m_x) * fVar4 * fVar7
+          + (local_78[0].m_z - v0->m_z) * fVar6 * fVar7;
   if (fVar8 < ABS(fVar2)) {
 LAB_1429fb614:
     bVar5 = false;
@@ -2842,14 +2842,14 @@ LAB_1429fb614:
     local_78[0].m_x = local_78[0].m_x - fVar4 * fVar7 * fVar2;
     local_78[0].m_y = local_78[0].m_y - fVar1 * fVar7 * fVar2;
     local_78[0].m_z = local_78[0].m_z - fVar6 * fVar7 * fVar2;
-    bVar5 = IsPlanePtInsideTriangleInline(local_78,param_1,param_2,param_3);
+    bVar5 = IsPlanePtInsideTriangleInline(local_78,v0,v1,v2);
     if (!bVar5) {
       fVar8 = fVar8 * fVar8;
-      fVar6 = GetDistSqPtToLineSeg(&param_4->m_pos,param_1,param_2);
+      fVar6 = GetDistSqPtToLineSeg(&sphere->m_pos,v0,v1);
       if (fVar8 < fVar6) {
-        fVar6 = GetDistSqPtToLineSeg(&param_4->m_pos,param_2,param_3);
+        fVar6 = GetDistSqPtToLineSeg(&sphere->m_pos,v1,v2);
         if (fVar8 < fVar6) {
-          fVar6 = GetDistSqPtToLineSeg(&param_4->m_pos,param_3,param_1);
+          fVar6 = GetDistSqPtToLineSeg(&sphere->m_pos,v2,v0);
           if (fVar8 < fVar6) goto LAB_1429fb614;
         }
       }
@@ -2863,7 +2863,7 @@ LAB_1429fb614:
 // 1429F4D60  ClipPolygonAgainstPlane  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:896)
 
 void __cdecl
-bfx::ClipPolygonAgainstPlane(Plane *param_1,Array<bfx::Vec3> *param_2,Array<bfx::Vec3> *param_3)
+bfx::ClipPolygonAgainstPlane(Plane *plane,Array<bfx::Vec3> *ptsIn,Array<bfx::Vec3> *ptsOut)
 
 {
   float fVar1;
@@ -2890,43 +2890,43 @@ bfx::ClipPolygonAgainstPlane(Plane *param_1,Array<bfx::Vec3> *param_2,Array<bfx:
   undefined8 uVar22;
   float fVar23;
   
-  iVar4 = param_2->m_size;
+  iVar4 = ptsIn->m_size;
   lVar16 = (longlong)iVar4;
   if (iVar4 != 0) {
-    pVVar5 = param_2->m_data;
-    fVar19 = pVVar5[lVar16 + -1].m_y * (param_1->m_normal).m_y +
-             pVVar5[lVar16 + -1].m_x * (param_1->m_normal).m_x +
-             pVVar5[lVar16 + -1].m_z * (param_1->m_normal).m_z;
-    bVar6 = param_1->m_d <= fVar19;
+    pVVar5 = ptsIn->m_data;
+    fVar19 = pVVar5[lVar16 + -1].m_y * (plane->m_normal).m_y +
+             pVVar5[lVar16 + -1].m_x * (plane->m_normal).m_x +
+             pVVar5[lVar16 + -1].m_z * (plane->m_normal).m_z;
+    bVar6 = plane->m_d <= fVar19;
     uVar15 = 0;
     uVar18 = uVar15;
     bVar8 = bVar6;
     if (0 < iVar4) {
       do {
-        pVVar5 = param_2->m_data;
+        pVVar5 = ptsIn->m_data;
         fVar1 = *(float *)((longlong)&pVVar5->m_y + uVar15);
         fVar2 = *(float *)((longlong)&pVVar5->m_x + uVar15);
         fVar9 = *(float *)((longlong)&pVVar5->m_z + uVar15);
-        fVar23 = fVar1 * (param_1->m_normal).m_y + fVar2 * (param_1->m_normal).m_x +
-                 fVar9 * (param_1->m_normal).m_z;
+        fVar23 = fVar1 * (plane->m_normal).m_y + fVar2 * (plane->m_normal).m_x +
+                 fVar9 * (plane->m_normal).m_z;
         iVar17 = (int)uVar18;
         bVar7 = bVar6;
         if (iVar17 != iVar4 + -1) {
-          bVar7 = param_1->m_d <= fVar23;
+          bVar7 = plane->m_d <= fVar23;
         }
         if (bVar7) {
           if (bVar8) {
-            iVar12 = param_3->m_cap;
-            if (iVar12 != param_3->m_size) {
-              lVar10 = (longlong)param_3->m_size * 3;
+            iVar12 = ptsOut->m_cap;
+            if (iVar12 != ptsOut->m_size) {
+              lVar10 = (longlong)ptsOut->m_size * 3;
               goto LAB_1429f4f44;
             }
           }
           else {
             iVar11 = (iVar17 + -1 + iVar4) % iVar4;
-            fVar20 = (fVar23 - param_1->m_d) / (fVar23 - fVar19);
-            iVar12 = param_3->m_cap;
-            iVar13 = param_3->m_size;
+            fVar20 = (fVar23 - plane->m_d) / (fVar23 - fVar19);
+            iVar12 = ptsOut->m_cap;
+            iVar13 = ptsOut->m_size;
             fVar19 = pVVar5[iVar11].m_x;
             fVar3 = pVVar5[iVar11].m_y;
             fVar21 = pVVar5[iVar11].m_z;
@@ -2937,23 +2937,23 @@ bfx::ClipPolygonAgainstPlane(Plane *param_1,Array<bfx::Vec3> *param_2,Array<bfx:
               else {
                 iVar12 = iVar12 * 2;
               }
-              Array<bfx::Vec3>::expand_cap(param_3,iVar12);
-              iVar13 = param_3->m_size;
+              Array<bfx::Vec3>::expand_cap(ptsOut,iVar12);
+              iVar13 = ptsOut->m_size;
             }
-            pVVar14 = param_3->m_data + iVar13;
+            pVVar14 = ptsOut->m_data + iVar13;
             if (pVVar14 != (Vec3 *)0x0) {
               pVVar14->m_x = fVar2 - (fVar2 - fVar19) * fVar20;
               pVVar14->m_y = fVar1 - (fVar1 - fVar3) * fVar20;
               pVVar14->m_z = fVar9 - (fVar9 - fVar21) * fVar20;
             }
-            iVar13 = param_3->m_size;
-            iVar12 = param_3->m_cap;
+            iVar13 = ptsOut->m_size;
+            iVar12 = ptsOut->m_cap;
             iVar11 = iVar13 + 1;
-            param_3->m_size = iVar11;
+            ptsOut->m_size = iVar11;
             if (iVar12 != iVar11) {
               lVar10 = (longlong)iVar13 * 3 + 3;
 LAB_1429f4f44:
-              pVVar14 = (Vec3 *)(&param_3->m_data->m_x + lVar10);
+              pVVar14 = (Vec3 *)(&ptsOut->m_data->m_x + lVar10);
               if (pVVar14 != (Vec3 *)0x0) {
                 uVar22 = *(undefined8 *)((longlong)&pVVar5->m_x + uVar15);
                 pVVar14->m_x = (float)(int)uVar22;
@@ -2970,21 +2970,21 @@ LAB_1429f4f44:
           if (iVar12 == 0) {
             iVar13 = 1;
           }
-          Array<bfx::Vec3>::expand_cap(param_3,iVar13);
-          pVVar5 = param_3->m_data + param_3->m_size;
+          Array<bfx::Vec3>::expand_cap(ptsOut,iVar13);
+          pVVar5 = ptsOut->m_data + ptsOut->m_size;
           if (pVVar5 != (Vec3 *)0x0) {
             pVVar5->m_x = (float)(int)uVar22;
             pVVar5->m_y = (float)(int)((ulonglong)uVar22 >> 0x20);
             pVVar5->m_z = fVar19;
           }
 LAB_1429f5023:
-          param_3->m_size = param_3->m_size + 1;
+          ptsOut->m_size = ptsOut->m_size + 1;
         }
         else if (bVar8) {
           iVar11 = (iVar17 + -1 + iVar4) % iVar4;
-          fVar21 = (fVar23 - param_1->m_d) / (fVar23 - fVar19);
-          iVar12 = param_3->m_cap;
-          iVar13 = param_3->m_size;
+          fVar21 = (fVar23 - plane->m_d) / (fVar23 - fVar19);
+          iVar12 = ptsOut->m_cap;
+          iVar13 = ptsOut->m_size;
           fVar19 = pVVar5[iVar11].m_x;
           fVar3 = pVVar5[iVar11].m_y;
           fVar9 = fVar9 - (fVar9 - pVVar5[iVar11].m_z) * fVar21;
@@ -2995,10 +2995,10 @@ LAB_1429f5023:
             else {
               iVar12 = iVar12 * 2;
             }
-            Array<bfx::Vec3>::expand_cap(param_3,iVar12);
-            iVar13 = param_3->m_size;
+            Array<bfx::Vec3>::expand_cap(ptsOut,iVar12);
+            iVar13 = ptsOut->m_size;
           }
-          pVVar14 = param_3->m_data + iVar13;
+          pVVar14 = ptsOut->m_data + iVar13;
           if (pVVar14 != (Vec3 *)0x0) {
             pVVar14->m_x = fVar2 - (fVar2 - fVar19) * fVar21;
             pVVar14->m_y = fVar1 - (fVar1 - fVar3) * fVar21;
@@ -3023,10 +3023,10 @@ LAB_1429f5020:
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::ClipPolygonAgainstPlane(Plane *param_1,Array<bfx::Vec3> *param_2)
+void __cdecl bfx::ClipPolygonAgainstPlane(Plane *plane,Array<bfx::Vec3> *pts)
 
 {
-  Vec3 *pVVar1;
+  Vec3 *ptr;
   MemoryManager *this;
   Array<bfx::Vec3> local_28;
   
@@ -3035,12 +3035,12 @@ void __cdecl bfx::ClipPolygonAgainstPlane(Plane *param_1,Array<bfx::Vec3> *param
   local_28.m_size = 0;
   local_28.m_cap = 0;
   Array<bfx::Vec3>::expand_cap(&local_28,10);
-  ClipPolygonAgainstPlane(param_1,param_2,&local_28);
-  pVVar1 = param_2->m_data;
-  param_2->m_data = local_28.m_data;
-  param_2->m_size = local_28.m_size;
-  param_2->m_cap = local_28.m_cap;
-  if ((pVVar1 != (Vec3 *)0x0) && ((local_28.m_flags >> 8 & 1) == 0)) {
+  ClipPolygonAgainstPlane(plane,pts,&local_28);
+  ptr = pts->m_data;
+  pts->m_data = local_28.m_data;
+  pts->m_size = local_28.m_size;
+  pts->m_cap = local_28.m_cap;
+  if ((ptr != (Vec3 *)0x0) && ((local_28.m_flags >> 8 & 1) == 0)) {
     this = g_pCurInstance->m_pMemoryManager;
     if (this->m_debugFlags == 0) {
                     /* WARNING: Could not recover jumptable at 0x0001429f4d1c. Too many branches */
@@ -3048,7 +3048,7 @@ void __cdecl bfx::ClipPolygonAgainstPlane(Plane *param_1,Array<bfx::Vec3> *param
       (**(code **)((longlong)*this->m_pCustomAllocator + 0x10))();
       return;
     }
-    MemoryManager::Free(this,pVVar1);
+    MemoryManager::Free(this,ptr);
   }
   return;
 }
@@ -3058,7 +3058,7 @@ void __cdecl bfx::ClipPolygonAgainstPlane(Plane *param_1,Array<bfx::Vec3> *param
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::ClipPolygonAgainstVolume(Array<bfx::Plane> *param_1,Array<bfx::Vec3> *param_2)
+void __cdecl bfx::ClipPolygonAgainstVolume(Array<bfx::Plane> *planes,Array<bfx::Vec3> *pts)
 
 {
   Vec3 *pVVar1;
@@ -3072,26 +3072,26 @@ void __cdecl bfx::ClipPolygonAgainstVolume(Array<bfx::Plane> *param_1,Array<bfx:
   local_28.m_flags = 2;
   local_28.m_size = 0;
   local_28.m_cap = 0;
-  iVar2 = param_1->m_size;
+  iVar2 = planes->m_size;
   local_28.m_data = (Vec3 *)0x0;
-  iVar4 = param_2->m_size + iVar2;
+  iVar4 = pts->m_size + iVar2;
   if (0 < iVar4) {
     Array<bfx::Vec3>::expand_cap(&local_28,iVar4);
-    iVar2 = param_1->m_size;
+    iVar2 = planes->m_size;
   }
   if (0 < iVar2) {
     do {
-      ClipPolygonAgainstPlane(param_1->m_data + iVar3,param_2,&local_28);
-      pVVar1 = param_2->m_data;
-      param_2->m_data = local_28.m_data;
-      iVar2 = param_2->m_size;
-      param_2->m_size = local_28.m_size;
-      iVar4 = param_2->m_cap;
-      param_2->m_cap = local_28.m_cap;
+      ClipPolygonAgainstPlane(planes->m_data + iVar3,pts,&local_28);
+      pVVar1 = pts->m_data;
+      pts->m_data = local_28.m_data;
+      iVar2 = pts->m_size;
+      pts->m_size = local_28.m_size;
+      iVar4 = pts->m_cap;
+      pts->m_cap = local_28.m_cap;
       local_28.m_data = pVVar1;
       local_28.m_size = iVar2;
       local_28.m_cap = iVar4;
-      if (param_2->m_size == 0) break;
+      if (pts->m_size == 0) break;
       if (iVar2 < 0) {
         if (iVar4 < 0) {
           Array<bfx::Vec3>::expand_cap(&local_28,0);
@@ -3101,7 +3101,7 @@ LAB_1429f520e:
       }
       else if (0 < iVar2) goto LAB_1429f520e;
       iVar3 = iVar3 + 1;
-    } while (iVar3 < param_1->m_size);
+    } while (iVar3 < planes->m_size);
   }
   if ((local_28.m_data != (Vec3 *)0x0) && ((local_28.m_flags >> 8 & 1) == 0)) {
     this = g_pCurInstance->m_pMemoryManager;
@@ -3119,8 +3119,7 @@ LAB_1429f520e:
 // 1429F4640  ClipLineSegAgainstPlane  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:966)
 
 bool __cdecl
-bfx::ClipLineSegAgainstPlane
-          (Plane *param_1,Vec3 *param_2,Vec3 *param_3,float *param_4,float *param_5)
+bfx::ClipLineSegAgainstPlane(Plane *plane,Vec3 *v0,Vec3 *segVec,float *minS,float *maxS)
 
 {
   float fVar1;
@@ -3130,14 +3129,14 @@ bfx::ClipLineSegAgainstPlane
   undefined1 auVar5 [16];
   float fVar6;
   
-  fVar1 = (param_1->m_normal).m_y;
-  fVar2 = param_1->m_d;
-  fVar3 = (param_1->m_normal).m_x;
-  fVar4 = (param_1->m_normal).m_z;
-  fVar6 = fVar1 * param_3->m_y + fVar3 * param_3->m_x + fVar4 * param_3->m_z;
-  fVar1 = fVar1 * param_2->m_y;
+  fVar1 = (plane->m_normal).m_y;
+  fVar2 = plane->m_d;
+  fVar3 = (plane->m_normal).m_x;
+  fVar4 = (plane->m_normal).m_z;
+  fVar6 = fVar1 * segVec->m_y + fVar3 * segVec->m_x + fVar4 * segVec->m_z;
+  fVar1 = fVar1 * v0->m_y;
   if (-1.0842022e-19 <= fVar6) {
-    fVar1 = param_2->m_x * fVar3 + fVar1 + param_2->m_z * fVar4;
+    fVar1 = v0->m_x * fVar3 + fVar1 + v0->m_z * fVar4;
     if (fVar6 <= 1.0842022e-19) {
       if (fVar1 < fVar2) {
         return false;
@@ -3145,18 +3144,18 @@ bfx::ClipLineSegAgainstPlane
     }
     else {
       fVar6 = (fVar2 - fVar1) / fVar6;
-      auVar5 = vcmpss_avx(ZEXT816(0),ZEXT416((uint)(fVar6 - *param_4)),2);
-      auVar5 = vblendvps_avx(ZEXT416((uint)*param_4),ZEXT416((uint)fVar6),auVar5);
-      *param_4 = auVar5._0_4_;
+      auVar5 = vcmpss_avx(ZEXT816(0),ZEXT416((uint)(fVar6 - *minS)),2);
+      auVar5 = vblendvps_avx(ZEXT416((uint)*minS),ZEXT416((uint)fVar6),auVar5);
+      *minS = auVar5._0_4_;
     }
   }
   else {
-    fVar6 = (fVar2 - (fVar3 * param_2->m_x + fVar1 + fVar4 * param_2->m_z)) / fVar6;
-    auVar5 = vcmpss_avx(ZEXT816(0),ZEXT416((uint)(fVar6 - *param_5)),2);
-    auVar5 = vblendvps_avx(ZEXT416((uint)fVar6),ZEXT416((uint)*param_5),auVar5);
-    *param_5 = auVar5._0_4_;
+    fVar6 = (fVar2 - (fVar3 * v0->m_x + fVar1 + fVar4 * v0->m_z)) / fVar6;
+    auVar5 = vcmpss_avx(ZEXT816(0),ZEXT416((uint)(fVar6 - *maxS)),2);
+    auVar5 = vblendvps_avx(ZEXT416((uint)fVar6),ZEXT416((uint)*maxS),auVar5);
+    *maxS = auVar5._0_4_;
   }
-  if (*param_5 < *param_4) {
+  if (*maxS < *minS) {
     return false;
   }
   return true;
@@ -3165,7 +3164,7 @@ bfx::ClipLineSegAgainstPlane
 
 // 1429F4460  ClipLineSegAgainstPlane  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:994)
 
-bool __cdecl bfx::ClipLineSegAgainstPlane(Plane *param_1,Vec3 *param_2,Vec3 *param_3)
+bool __cdecl bfx::ClipLineSegAgainstPlane(Plane *plane,Vec3 *v0,Vec3 *v1)
 
 {
   float fVar1;
@@ -3182,15 +3181,15 @@ bool __cdecl bfx::ClipLineSegAgainstPlane(Plane *param_1,Vec3 *param_2,Vec3 *par
   float fVar12;
   float fStack_84;
   
-  fVar1 = (param_1->m_normal).m_y;
-  fVar10 = (param_1->m_normal).m_x;
+  fVar1 = (plane->m_normal).m_y;
+  fVar10 = (plane->m_normal).m_x;
   fVar12 = 1.0;
-  fVar6 = param_3->m_x - param_2->m_x;
-  fVar7 = param_3->m_y - param_2->m_y;
-  fVar8 = param_3->m_z - param_2->m_z;
-  fVar5 = fVar7 * fVar1 + fVar6 * fVar10 + fVar8 * (param_1->m_normal).m_z;
-  fVar2 = param_1->m_d;
-  fVar1 = fVar1 * param_2->m_y + fVar10 * param_2->m_x + param_2->m_z * (param_1->m_normal).m_z;
+  fVar6 = v1->m_x - v0->m_x;
+  fVar7 = v1->m_y - v0->m_y;
+  fVar8 = v1->m_z - v0->m_z;
+  fVar5 = fVar7 * fVar1 + fVar6 * fVar10 + fVar8 * (plane->m_normal).m_z;
+  fVar2 = plane->m_d;
+  fVar1 = fVar1 * v0->m_y + fVar10 * v0->m_x + v0->m_z * (plane->m_normal).m_z;
   auVar11._0_12_ = ZEXT812(0);
   auVar11._12_4_ = 0;
   fVar10 = 0.0;
@@ -3215,22 +3214,22 @@ LAB_1429f4539:
   }
   bVar9 = false;
 LAB_1429f453b:
-  uVar3 = param_2->m_x;
-  uVar4 = param_2->m_y;
-  fVar1 = param_2->m_z;
-  param_2->m_x = fVar6 * fVar10 + (float)uVar3;
-  param_2->m_y = fVar7 * fVar10 + (float)uVar4;
-  param_2->m_z = fVar8 * fVar10 + fVar1;
-  param_3->m_x = fVar6 * fVar12 + (float)uVar3;
-  param_3->m_z = fVar8 * fVar12 + fVar1;
-  param_3->m_y = fVar7 * fVar12 + (float)uVar4;
+  uVar3 = v0->m_x;
+  uVar4 = v0->m_y;
+  fVar1 = v0->m_z;
+  v0->m_x = fVar6 * fVar10 + (float)uVar3;
+  v0->m_y = fVar7 * fVar10 + (float)uVar4;
+  v0->m_z = fVar8 * fVar10 + fVar1;
+  v1->m_x = fVar6 * fVar12 + (float)uVar3;
+  v1->m_z = fVar8 * fVar12 + fVar1;
+  v1->m_y = fVar7 * fVar12 + (float)uVar4;
   return bVar9;
 }
 
 
 // 1429F4280  ClipLineSegAgainstPlane  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:1007)
 
-bool __cdecl bfx::ClipLineSegAgainstPlane(Plane *param_1,LineSeg *param_2)
+bool __cdecl bfx::ClipLineSegAgainstPlane(Plane *plane,LineSeg *seg)
 
 {
   float fVar1;
@@ -3248,17 +3247,16 @@ bool __cdecl bfx::ClipLineSegAgainstPlane(Plane *param_1,LineSeg *param_2)
   float fVar13;
   float fStack_84;
   
-  fVar1 = (param_1->m_normal).m_y;
-  fVar11 = (param_1->m_normal).m_x;
-  fVar2 = (param_2->m_v0).m_z;
+  fVar1 = (plane->m_normal).m_y;
+  fVar11 = (plane->m_normal).m_x;
+  fVar2 = (seg->m_v0).m_z;
   fVar13 = 1.0;
-  fVar7 = (param_2->m_v1).m_x - (param_2->m_v0).m_x;
-  fVar8 = (param_2->m_v1).m_y - (param_2->m_v0).m_y;
-  fVar9 = (param_2->m_v1).m_z - fVar2;
-  fVar6 = fVar8 * fVar1 + fVar7 * fVar11 + fVar9 * (param_1->m_normal).m_z;
-  fVar3 = param_1->m_d;
-  fVar1 = fVar1 * (param_2->m_v0).m_y + fVar11 * (param_2->m_v0).m_x +
-          fVar2 * (param_1->m_normal).m_z;
+  fVar7 = (seg->m_v1).m_x - (seg->m_v0).m_x;
+  fVar8 = (seg->m_v1).m_y - (seg->m_v0).m_y;
+  fVar9 = (seg->m_v1).m_z - fVar2;
+  fVar6 = fVar8 * fVar1 + fVar7 * fVar11 + fVar9 * (plane->m_normal).m_z;
+  fVar3 = plane->m_d;
+  fVar1 = fVar1 * (seg->m_v0).m_y + fVar11 * (seg->m_v0).m_x + fVar2 * (plane->m_normal).m_z;
   auVar12._0_12_ = ZEXT812(0);
   auVar12._12_4_ = 0;
   fVar11 = 0.0;
@@ -3283,22 +3281,22 @@ LAB_1429f4357:
   }
   bVar10 = false;
 LAB_1429f4359:
-  uVar4 = (param_2->m_v0).m_x;
-  uVar5 = (param_2->m_v0).m_y;
-  fVar1 = (param_2->m_v0).m_z;
-  (param_2->m_v0).m_x = fVar7 * fVar11 + (float)uVar4;
-  (param_2->m_v0).m_y = fVar8 * fVar11 + (float)uVar5;
-  (param_2->m_v0).m_z = fVar9 * fVar11 + fVar1;
-  (param_2->m_v1).m_x = fVar7 * fVar13 + (float)uVar4;
-  (param_2->m_v1).m_z = fVar9 * fVar13 + fVar1;
-  (param_2->m_v1).m_y = fVar8 * fVar13 + (float)uVar5;
+  uVar4 = (seg->m_v0).m_x;
+  uVar5 = (seg->m_v0).m_y;
+  fVar1 = (seg->m_v0).m_z;
+  (seg->m_v0).m_x = fVar7 * fVar11 + (float)uVar4;
+  (seg->m_v0).m_y = fVar8 * fVar11 + (float)uVar5;
+  (seg->m_v0).m_z = fVar9 * fVar11 + fVar1;
+  (seg->m_v1).m_x = fVar7 * fVar13 + (float)uVar4;
+  (seg->m_v1).m_z = fVar9 * fVar13 + fVar1;
+  (seg->m_v1).m_y = fVar8 * fVar13 + (float)uVar5;
   return bVar10;
 }
 
 
 // 1429F47A0  ClipLineSegAgainstPlanes  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:1013)
 
-bool __cdecl bfx::ClipLineSegAgainstPlanes(Array<bfx::Plane> *param_1,Vec3 *param_2,Vec3 *param_3)
+bool __cdecl bfx::ClipLineSegAgainstPlanes(Array<bfx::Plane> *planes,Vec3 *v0,Vec3 *v1)
 
 {
   float fVar1;
@@ -3319,22 +3317,21 @@ bool __cdecl bfx::ClipLineSegAgainstPlanes(Array<bfx::Plane> *param_1,Vec3 *para
   float fStack_b4;
   
   auVar14 = ZEXT464(0x3f800000);
-  fVar1 = param_2->m_x;
+  fVar1 = v0->m_x;
   iVar10 = 0;
-  fVar6 = param_3->m_x - fVar1;
-  fVar7 = param_3->m_y - param_2->m_y;
-  fVar8 = param_3->m_z - param_2->m_z;
+  fVar6 = v1->m_x - fVar1;
+  fVar7 = v1->m_y - v0->m_y;
+  fVar8 = v1->m_z - v0->m_z;
   auVar15._0_12_ = ZEXT812(0);
   auVar15._12_4_ = 0;
   auVar13 = ZEXT1264(ZEXT812(0));
-  if (0 < param_1->m_size) {
+  if (0 < planes->m_size) {
     do {
-      pPVar9 = param_1->m_data + iVar10;
+      pPVar9 = planes->m_data + iVar10;
       fVar12 = (pPVar9->m_normal).m_z;
       fVar11 = fVar6 * (pPVar9->m_normal).m_x + fVar7 * (pPVar9->m_normal).m_y + fVar8 * fVar12;
       fVar2 = pPVar9->m_d;
-      fVar12 = fVar1 * (pPVar9->m_normal).m_x + param_2->m_y * (pPVar9->m_normal).m_y +
-               fVar12 * param_2->m_z;
+      fVar12 = fVar1 * (pPVar9->m_normal).m_x + v0->m_y * (pPVar9->m_normal).m_y + fVar12 * v0->m_z;
       if (-1.0842022e-19 <= fVar11) {
         if (1.0842022e-19 < fVar11) {
           fVar11 = (fVar2 - fVar12) / fVar11;
@@ -3352,32 +3349,33 @@ bool __cdecl bfx::ClipLineSegAgainstPlanes(Array<bfx::Plane> *param_1,Vec3 *para
       }
       if (auVar14._0_4_ < auVar13._0_4_) {
 LAB_1429f498d:
-        param_3->m_x = fVar1;
-        param_3->m_y = param_2->m_y;
-        param_3->m_z = param_2->m_z;
+        v1->m_x = fVar1;
+        v1->m_y = v0->m_y;
+        v1->m_z = v0->m_z;
         return false;
       }
       iVar10 = iVar10 + 1;
-    } while (iVar10 < param_1->m_size);
+    } while (iVar10 < planes->m_size);
   }
-  uVar3 = param_2->m_x;
-  uVar4 = param_2->m_y;
-  fVar1 = param_2->m_z;
+  uVar3 = v0->m_x;
+  uVar4 = v0->m_y;
+  fVar1 = v0->m_z;
   fVar12 = auVar13._0_4_;
-  param_2->m_x = fVar6 * fVar12 + (float)uVar3;
-  param_2->m_y = fVar7 * fVar12 + (float)uVar4;
-  param_2->m_z = fVar8 * fVar12 + fVar1;
+  v0->m_x = fVar6 * fVar12 + (float)uVar3;
+  v0->m_y = fVar7 * fVar12 + (float)uVar4;
+  v0->m_z = fVar8 * fVar12 + fVar1;
   fVar12 = auVar14._0_4_;
-  param_3->m_x = fVar6 * fVar12 + (float)uVar3;
-  param_3->m_z = fVar8 * fVar12 + fVar1;
-  param_3->m_y = fVar7 * fVar12 + (float)uVar4;
+  v1->m_x = fVar6 * fVar12 + (float)uVar3;
+  v1->m_z = fVar8 * fVar12 + fVar1;
+  v1->m_y = fVar7 * fVar12 + (float)uVar4;
   return true;
 }
 
 
 // 1429F3D70  ClipLineSegAgainstCylinder  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:1040)
 
-bool __cdecl bfx::ClipLineSegAgainstCylinder(LineSeg *param_1,float param_2,LineSeg *param_3)
+bool __cdecl
+bfx::ClipLineSegAgainstCylinder(LineSeg *cylinderAxis,float cylinderRadius,LineSeg *seg)
 
 {
   float fVar1;
@@ -3404,20 +3402,20 @@ bool __cdecl bfx::ClipLineSegAgainstCylinder(LineSeg *param_1,float param_2,Line
   undefined1 auVar22 [16];
   undefined1 auVar23 [16];
   
-  fVar7 = (param_1->m_v1).m_y - (param_1->m_v0).m_y;
-  fVar17 = (param_1->m_v1).m_x - (param_1->m_v0).m_x;
-  fVar8 = (param_1->m_v1).m_z - (param_1->m_v0).m_z;
-  fVar1 = (param_3->m_v0).m_x;
-  fVar9 = fVar1 - (param_1->m_v0).m_x;
-  fVar2 = (param_3->m_v0).m_y;
-  fVar10 = fVar2 - (param_1->m_v0).m_y;
-  fVar3 = (param_3->m_v0).m_z;
-  fVar11 = fVar3 - (param_1->m_v0).m_z;
-  fVar19 = (param_3->m_v1).m_x;
+  fVar7 = (cylinderAxis->m_v1).m_y - (cylinderAxis->m_v0).m_y;
+  fVar17 = (cylinderAxis->m_v1).m_x - (cylinderAxis->m_v0).m_x;
+  fVar8 = (cylinderAxis->m_v1).m_z - (cylinderAxis->m_v0).m_z;
+  fVar1 = (seg->m_v0).m_x;
+  fVar9 = fVar1 - (cylinderAxis->m_v0).m_x;
+  fVar2 = (seg->m_v0).m_y;
+  fVar10 = fVar2 - (cylinderAxis->m_v0).m_y;
+  fVar3 = (seg->m_v0).m_z;
+  fVar11 = fVar3 - (cylinderAxis->m_v0).m_z;
+  fVar19 = (seg->m_v1).m_x;
   fVar12 = fVar19 - fVar1;
-  fVar16 = (param_3->m_v1).m_y;
+  fVar16 = (seg->m_v1).m_y;
   fVar13 = fVar16 - fVar2;
-  fVar21 = (param_3->m_v1).m_z;
+  fVar21 = (seg->m_v1).m_z;
   fVar14 = fVar21 - fVar3;
   fVar4 = fVar10 * fVar7 + fVar9 * fVar17 + fVar11 * fVar8;
   fVar5 = fVar13 * fVar7 + fVar12 * fVar17 + fVar14 * fVar8;
@@ -3429,8 +3427,8 @@ bool __cdecl bfx::ClipLineSegAgainstCylinder(LineSeg *param_1,float param_2,Line
     fVar17 = fVar13 * fVar13 + fVar12 * fVar12 + fVar14 * fVar14;
     fVar8 = fVar13 * fVar10 + fVar12 * fVar9 + fVar14 * fVar11;
     fVar15 = fVar17 * fVar7 - fVar5 * fVar5;
-    fVar9 = ((fVar10 * fVar10 + fVar9 * fVar9 + fVar11 * fVar11) - param_2 * param_2) * fVar7 -
-            fVar4 * fVar4;
+    fVar9 = ((fVar10 * fVar10 + fVar9 * fVar9 + fVar11 * fVar11) - cylinderRadius * cylinderRadius)
+            * fVar7 - fVar4 * fVar4;
     if (0.0009765625 <= ABS(fVar15)) {
       fVar19 = fVar8 * fVar7 - fVar5 * fVar4;
       fVar16 = fVar19 * fVar19 - fVar15 * fVar9;
@@ -3457,13 +3455,13 @@ bool __cdecl bfx::ClipLineSegAgainstCylinder(LineSeg *param_1,float param_2,Line
             auVar23 = vmaxss_avx(auVar20,ZEXT416((uint)fVar21));
             auVar22 = vminss_avx(auVar22,ZEXT416((uint)fVar19));
             fVar19 = auVar23._0_4_;
-            (param_3->m_v0).m_x = fVar12 * fVar19 + fVar1;
-            (param_3->m_v0).m_y = fVar13 * fVar19 + fVar2;
-            (param_3->m_v0).m_z = fVar14 * fVar19 + fVar3;
+            (seg->m_v0).m_x = fVar12 * fVar19 + fVar1;
+            (seg->m_v0).m_y = fVar13 * fVar19 + fVar2;
+            (seg->m_v0).m_z = fVar14 * fVar19 + fVar3;
             fVar19 = auVar22._0_4_;
-            (param_3->m_v1).m_x = fVar12 * fVar19 + fVar1;
-            (param_3->m_v1).m_z = fVar14 * fVar19 + fVar3;
-            (param_3->m_v1).m_y = fVar13 * fVar19 + fVar2;
+            (seg->m_v1).m_x = fVar12 * fVar19 + fVar1;
+            (seg->m_v1).m_z = fVar14 * fVar19 + fVar3;
+            (seg->m_v1).m_y = fVar13 * fVar19 + fVar2;
             return true;
           }
         }
@@ -3484,11 +3482,11 @@ bool __cdecl bfx::ClipLineSegAgainstCylinder(LineSeg *param_1,float param_2,Line
         fVar21 = fVar16 * fVar14 + fVar3;
         fVar16 = fVar16 * fVar13 + fVar2;
       }
-      (param_3->m_v0).m_y = fVar2;
-      (param_3->m_v0).m_z = fVar3;
-      (param_3->m_v1).m_x = fVar19;
-      (param_3->m_v1).m_y = fVar16;
-      (param_3->m_v1).m_z = fVar21;
+      (seg->m_v0).m_y = fVar2;
+      (seg->m_v0).m_z = fVar3;
+      (seg->m_v1).m_x = fVar19;
+      (seg->m_v1).m_y = fVar16;
+      (seg->m_v1).m_z = fVar21;
       return true;
     }
   }
@@ -3512,7 +3510,7 @@ bool __cdecl bfx::ClipLineSegAgainstCylinder(LineSeg *param_1,float param_2,Line
 /* WARNING: Removing unreachable block (ram,0x0001429f602f) */
 /* WARNING: Removing unreachable block (ram,0x0001429f5fac) */
 
-bool __cdecl bfx::DoesPolygonIntersectVolume(Vec3 *param_1,int param_2,Array<bfx::Plane> *param_3)
+bool __cdecl bfx::DoesPolygonIntersectVolume(Vec3 *vertArray,int numVerts,Array<bfx::Plane> *planes)
 
 {
   ulonglong uVar1;
@@ -3545,15 +3543,15 @@ bool __cdecl bfx::DoesPolygonIntersectVolume(Vec3 *param_1,int param_2,Array<bfx
   
   iVar15 = 0;
   local_58 = in_ZMM6._0_16_;
-  lVar14 = (longlong)param_2;
-  if (0 < param_3->m_size) {
+  lVar14 = (longlong)numVerts;
+  if (0 < planes->m_size) {
     do {
       lVar10 = 0;
-      pPVar4 = param_3->m_data + iVar15;
-      if (param_2 < 1) {
+      pPVar4 = planes->m_data + iVar15;
+      if (numVerts < 1) {
         return false;
       }
-      pfVar5 = &param_1->m_z;
+      pfVar5 = &vertArray->m_z;
       while ((pPVar4->m_normal).m_x * ((Vec3 *)(pfVar5 + -2))->m_x +
              (pPVar4->m_normal).m_y * pfVar5[-1] + (pPVar4->m_normal).m_z * *pfVar5 < pPVar4->m_d) {
         lVar10 = lVar10 + 1;
@@ -3563,20 +3561,20 @@ bool __cdecl bfx::DoesPolygonIntersectVolume(Vec3 *param_1,int param_2,Array<bfx
         }
       }
       iVar15 = iVar15 + 1;
-    } while (iVar15 < param_3->m_size);
+    } while (iVar15 < planes->m_size);
   }
-  fVar8 = param_1[lVar14 + -1].m_z;
-  local_88.m_data = *(Vec3 **)(param_1 + lVar14 + -1);
-  if (0 < param_2) {
+  fVar8 = vertArray[lVar14 + -1].m_z;
+  local_88.m_data = *(Vec3 **)(vertArray + lVar14 + -1);
+  if (0 < numVerts) {
     lVar10 = 0;
-    pVVar13 = param_1;
+    pVVar13 = vertArray;
     do {
       local_70._0_8_ = *(undefined8 *)pVVar13;
       local_70._8_4_ = pVVar13->m_z;
       local_70._12_4_ = SUB84(local_88.m_data,0);
       uStack_60 = (uint)((ulonglong)local_88.m_data >> 0x20);
       local_5c = fVar8;
-      bVar3 = ClipLineSegAgainstPlanes(param_3,(Vec3 *)local_70,(Vec3 *)(local_70 + 0xc));
+      bVar3 = ClipLineSegAgainstPlanes(planes,(Vec3 *)local_70,(Vec3 *)(local_70 + 0xc));
       if (bVar3) {
         return true;
       }
@@ -3593,16 +3591,16 @@ bool __cdecl bfx::DoesPolygonIntersectVolume(Vec3 *param_1,int param_2,Array<bfx
   local_70._8_4_ = 0.0;
   local_70._12_4_ = 0.0;
   uStack_60 = 2;
-  if (0 < (int)(param_2 + 10U)) {
+  if (0 < (int)(numVerts + 10U)) {
     local_70._0_8_ =
          MemoryManager::MallocWrapper
                    (g_pCurInstance->m_pMemoryManager,(lVar14 * 3 + 0x1e) * 4,MEM_TEMP);
-    local_70._12_4_ = param_2 + 10U;
+    local_70._12_4_ = numVerts + 10U;
   }
   fVar16 = 0.0;
   pVVar13 = (Vec3 *)local_70._0_8_;
   fVar8 = (float)local_70._12_4_;
-  local_res8 = param_1;
+  local_res8 = vertArray;
   if (0 < lVar14) {
     do {
       iVar15 = (int)uVar12;
@@ -3703,20 +3701,20 @@ bool __cdecl bfx::DoesPolygonIntersectVolume(Vec3 *param_1,int param_2,Array<bfx
   local_88.m_size = 0;
   local_88.m_cap = 0;
   local_88.m_flags = MEM_TEMP;
-  iVar9 = param_3->m_size;
+  iVar9 = planes->m_size;
   iVar15 = iVar9 + (int)fVar16;
   if (0 < iVar15) {
     local_88.m_data =
          MemoryManager::MallocWrapper
                    (g_pCurInstance->m_pMemoryManager,(longlong)iVar15 * 0xc,MEM_TEMP);
     local_88.m_cap = iVar15;
-    iVar9 = param_3->m_size;
+    iVar9 = planes->m_size;
   }
   iVar15 = 0;
   pVVar6 = pVVar13;
   if (0 < iVar9) {
     do {
-      ClipPolygonAgainstPlane(param_3->m_data + iVar15,(Array<bfx::Vec3> *)local_70,&local_88);
+      ClipPolygonAgainstPlane(planes->m_data + iVar15,(Array<bfx::Vec3> *)local_70,&local_88);
       bVar18 = local_88.m_flags;
       uVar19 = local_88._8_8_;
       pVVar13 = local_88.m_data;
@@ -3769,7 +3767,7 @@ LAB_1429f61d5:
       iVar15 = iVar15 + 1;
       pVVar6 = pVVar13;
       fVar8 = (float)iVar9;
-    } while (iVar15 < param_3->m_size);
+    } while (iVar15 < planes->m_size);
   }
   pVVar6 = local_88.m_data;
   if ((local_88.m_data != (Vec3 *)0x0) && ((bVar18 >> 8 & 1) == 0)) {
@@ -3801,23 +3799,23 @@ LAB_1429f6258:
 
 // 1429FA260  IsPosWithinConvexVolume  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:1187)
 
-bool __cdecl bfx::IsPosWithinConvexVolume(Vec3 *param_1,Plane *param_2,int param_3,float param_4)
+bool __cdecl bfx::IsPosWithinConvexVolume(Vec3 *pos,Plane *pPlanes,int numPlanes,float expandDist)
 
 {
   float *pfVar1;
   longlong lVar2;
   
-  if (0 < param_3) {
+  if (0 < numPlanes) {
     lVar2 = 0;
-    pfVar1 = &(param_2->m_normal).m_z;
+    pfVar1 = &(pPlanes->m_normal).m_z;
     do {
-      if ((param_1->m_x * ((Vec3 *)(pfVar1 + -2))->m_x + param_1->m_y * pfVar1[-1] +
-          param_1->m_z * *pfVar1) - pfVar1[1] < -param_4) {
+      if ((pos->m_x * ((Vec3 *)(pfVar1 + -2))->m_x + pos->m_y * pfVar1[-1] + pos->m_z * *pfVar1) -
+          pfVar1[1] < -expandDist) {
         return false;
       }
       lVar2 = lVar2 + 1;
       pfVar1 = pfVar1 + 4;
-    } while (lVar2 < param_3);
+    } while (lVar2 < numPlanes);
   }
   return true;
 }
@@ -3825,23 +3823,23 @@ bool __cdecl bfx::IsPosWithinConvexVolume(Vec3 *param_1,Plane *param_2,int param
 
 // 1429FA1C0  IsPosWithinConvexVolume  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:1202)
 
-bool __cdecl bfx::IsPosWithinConvexVolume(Vec3 *param_1,Array<bfx::Plane> *param_2,float param_3)
+bool __cdecl bfx::IsPosWithinConvexVolume(Vec3 *pos,Array<bfx::Plane> *planes,float expandDist)
 
 {
   Plane *pPVar1;
   longlong lVar2;
   
-  if (0 < param_2->m_size) {
+  if (0 < planes->m_size) {
     lVar2 = 0;
-    pPVar1 = param_2->m_data;
+    pPVar1 = planes->m_data;
     do {
-      if ((param_1->m_y * (pPVar1->m_normal).m_y + param_1->m_x * (pPVar1->m_normal).m_x +
-          param_1->m_z * (pPVar1->m_normal).m_z) - pPVar1->m_d < -param_3) {
+      if ((pos->m_y * (pPVar1->m_normal).m_y + pos->m_x * (pPVar1->m_normal).m_x +
+          pos->m_z * (pPVar1->m_normal).m_z) - pPVar1->m_d < -expandDist) {
         return false;
       }
       lVar2 = lVar2 + 1;
       pPVar1 = pPVar1 + 1;
-    } while (lVar2 < param_2->m_size);
+    } while (lVar2 < planes->m_size);
   }
   return true;
 }
@@ -3849,7 +3847,7 @@ bool __cdecl bfx::IsPosWithinConvexVolume(Vec3 *param_1,Array<bfx::Plane> *param
 
 // 1429F3420  CalcRadiusOfPolygon  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:1208)
 
-float __cdecl bfx::CalcRadiusOfPolygon(Vec3 *param_1,int param_2,Vec3 *param_3)
+float __cdecl bfx::CalcRadiusOfPolygon(Vec3 *vertArray,int numVerts,Vec3 *centerPos)
 
 {
   float fVar1;
@@ -3865,18 +3863,18 @@ float __cdecl bfx::CalcRadiusOfPolygon(Vec3 *param_1,int param_2,Vec3 *param_3)
   undefined1 auVar11 [64];
   undefined1 auVar12 [16];
   
-  lVar9 = (longlong)param_2;
+  lVar9 = (longlong)numVerts;
   lVar8 = 0;
   auVar12._0_12_ = ZEXT812(0);
   auVar12._12_4_ = 0;
   auVar11 = ZEXT1264(ZEXT812(0));
   if (3 < lVar9) {
-    fVar10 = param_3->m_x;
-    fVar1 = param_3->m_y;
-    fVar2 = param_3->m_z;
+    fVar10 = centerPos->m_x;
+    fVar1 = centerPos->m_y;
+    fVar2 = centerPos->m_z;
     lVar6 = (lVar9 - 4U >> 2) + 1;
     lVar8 = lVar6 * 4;
-    pfVar7 = &param_1[1].m_z;
+    pfVar7 = &vertArray[1].m_z;
     do {
       fVar3 = (pfVar7[-4] - fVar1) * (pfVar7[-4] - fVar1) +
               (pfVar7[-5] - fVar10) * (pfVar7[-5] - fVar10) +
@@ -3905,11 +3903,11 @@ float __cdecl bfx::CalcRadiusOfPolygon(Vec3 *param_1,int param_2,Vec3 *param_3)
   }
   if (lVar8 < lVar9) {
     lVar9 = lVar9 - lVar8;
-    pfVar7 = &param_1[lVar8].m_z;
+    pfVar7 = &vertArray[lVar8].m_z;
     while( true ) {
-      fVar10 = ((Vec3 *)(pfVar7 + -2))->m_x - param_3->m_x;
-      fVar1 = pfVar7[-1] - param_3->m_y;
-      fVar2 = *pfVar7 - param_3->m_z;
+      fVar10 = ((Vec3 *)(pfVar7 + -2))->m_x - centerPos->m_x;
+      fVar1 = pfVar7[-1] - centerPos->m_y;
+      fVar2 = *pfVar7 - centerPos->m_z;
       fVar10 = fVar1 * fVar1 + fVar10 * fVar10 + fVar2 * fVar2;
       auVar4 = vcmpss_avx(auVar12,ZEXT416((uint)(fVar10 - auVar11._0_4_)),2);
       auVar4 = vblendvps_avx(auVar11._0_16_,ZEXT416((uint)fVar10),auVar4);
@@ -3929,7 +3927,7 @@ float __cdecl bfx::CalcRadiusOfPolygon(Vec3 *param_1,int param_2,Vec3 *param_3)
 
 // 1429F1930  CalcBasisVert  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:1223)
 
-int __cdecl bfx::CalcBasisVert(Vec3 *param_1,int param_2)
+int __cdecl bfx::CalcBasisVert(Vec3 *vertArray,int numVerts)
 
 {
   float *pfVar1;
@@ -3967,12 +3965,12 @@ int __cdecl bfx::CalcBasisVert(Vec3 *param_1,int param_2)
   float fStack_d4;
   float fStack_c4;
   
-  fVar14 = param_1->m_z;
-  uVar2 = param_1->m_x;
-  uVar8 = param_1->m_y;
-  fVar18 = param_1[1].m_x - (float)uVar2;
-  fVar19 = param_1[1].m_y - (float)uVar8;
-  fVar20 = param_1[1].m_z - fVar14;
+  fVar14 = vertArray->m_z;
+  uVar2 = vertArray->m_x;
+  uVar8 = vertArray->m_y;
+  fVar18 = vertArray[1].m_x - (float)uVar2;
+  fVar19 = vertArray[1].m_y - (float)uVar8;
+  fVar20 = vertArray[1].m_z - fVar14;
   fVar30 = SQRT(fVar19 * fVar19 + fVar18 * fVar18 + fVar20 * fVar20);
   if (fVar30 < 1.0842022e-19) {
     fVar30 = 0.0;
@@ -3986,13 +3984,13 @@ int __cdecl bfx::CalcBasisVert(Vec3 *param_1,int param_2)
   fVar18 = fVar18 * fVar30;
   fVar19 = fVar19 * fVar30;
   fVar20 = fVar20 * fVar30;
-  if (param_2 < 3) {
+  if (numVerts < 3) {
     iVar24 = 0;
   }
   else {
-    if (3 < param_2 + -2) {
+    if (3 < numVerts + -2) {
       iVar27 = 4;
-      pVVar28 = param_1;
+      pVVar28 = vertArray;
       do {
         pVVar29 = pVVar28 + 4;
         uVar3 = pVVar28[2].m_x;
@@ -4051,10 +4049,10 @@ int __cdecl bfx::CalcBasisVert(Vec3 *param_1,int param_2)
         iVar26 = iVar26 + 4;
         iVar27 = iVar27 + 4;
         pVVar28 = pVVar29;
-      } while (iVar26 < param_2 + -3);
+      } while (iVar26 < numVerts + -3);
     }
-    if (iVar26 < param_2) {
-      pVVar28 = param_1 + iVar26;
+    if (iVar26 < numVerts) {
+      pVVar28 = vertArray + iVar26;
       iVar27 = iVar24;
       do {
         uVar7 = pVVar28->m_x;
@@ -4076,7 +4074,7 @@ int __cdecl bfx::CalcBasisVert(Vec3 *param_1,int param_2)
         }
         iVar26 = iVar26 + 1;
         iVar27 = iVar24;
-      } while (iVar26 < param_2);
+      } while (iVar26 < numVerts);
     }
   }
   return iVar24;
@@ -4149,7 +4147,7 @@ void __thiscall bfx::List<bfx::Vec3>::Init(List<bfx::Vec3> *this)
 
 List<bfx::ProbeReq_*> * __thiscall
 bfx::List<bfx::ProbeReq_*>::List<bfx::ProbeReq_*>
-          (List<bfx::ProbeReq_*> *this,uint param_1,bfxMemTag param_2)
+          (List<bfx::ProbeReq_*> *this,uint numNodesPerPoolBlock,bfxMemTag memTag)
 
 {
   uint *puVar1;
@@ -4179,7 +4177,7 @@ bfx::List<bfx::ProbeReq_*>::List<bfx::ProbeReq_*>
     }
   }
   else {
-    pPVar2 = Pool::Pool(this_01,0x18,param_1,param_2);
+    pPVar2 = Pool::Pool(this_01,0x18,numNodesPerPoolBlock,memTag);
   }
   this->m_pPool = pPVar2;
   (this->m_poolAutoPtr).m_data = pPVar2;
@@ -4208,7 +4206,8 @@ bfx::List<bfx::ProbeReq_*>::List<bfx::ProbeReq_*>
 // ptradd PTRSUB 1564a4080 8 1
 
 List<bfx::Vec3> * __thiscall
-bfx::List<bfx::Vec3>::List<bfx::Vec3>(List<bfx::Vec3> *this,uint param_1,bfxMemTag param_2)
+bfx::List<bfx::Vec3>::List<bfx::Vec3>
+          (List<bfx::Vec3> *this,uint numNodesPerPoolBlock,bfxMemTag memTag)
 
 {
   uint *puVar1;
@@ -4238,7 +4237,7 @@ bfx::List<bfx::Vec3>::List<bfx::Vec3>(List<bfx::Vec3> *this,uint param_1,bfxMemT
     }
   }
   else {
-    pPVar2 = Pool::Pool(this_01,0x20,param_1,param_2);
+    pPVar2 = Pool::Pool(this_01,0x20,numNodesPerPoolBlock,memTag);
   }
   this->m_pPool = pPVar2;
   (this->m_poolAutoPtr).m_data = pPVar2;
@@ -4570,7 +4569,7 @@ bfx::CalcCentroidOfConvexPolygon(Vec3 *__return_storage_ptr__,Array<bfx::Vec3> *
 // 1429FBB50  insert  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1285)
 
 void __thiscall
-bfx::List<bfx::ProbeReq_*>::insert(List<bfx::ProbeReq_*> *this,Node *param_1,ProbeReq **param_2)
+bfx::List<bfx::ProbeReq_*>::insert(List<bfx::ProbeReq_*> *this,Node *pNode,ProbeReq **val)
 
 {
   uint *puVar1;
@@ -4592,19 +4591,19 @@ bfx::List<bfx::ProbeReq_*>::insert(List<bfx::ProbeReq_*> *this,Node *param_1,Pro
   }
   (pPVar2->m_data).m_pUnused = (Node *)pNVar4->m_val;
   if (pNVar4 != (Node *)0x0) {
-    pNVar4->m_val = *param_2;
+    pNVar4->m_val = *val;
   }
-  pNVar4->m_pNext = param_1;
-  pNVar4->m_pPrev = param_1->m_pPrev;
-  param_1->m_pPrev->m_pNext = pNVar4;
-  param_1->m_pPrev = pNVar4;
+  pNVar4->m_pNext = pNode;
+  pNVar4->m_pPrev = pNode->m_pPrev;
+  pNode->m_pPrev->m_pNext = pNVar4;
+  pNode->m_pPrev = pNVar4;
   return;
 }
 
 
 // 1429FBBF0  insert  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1285)
 
-void __thiscall bfx::List<bfx::Vec3>::insert(List<bfx::Vec3> *this,Node *param_1,Vec3 *param_2)
+void __thiscall bfx::List<bfx::Vec3>::insert(List<bfx::Vec3> *this,Node *pNode,Vec3 *val)
 
 {
   uint *puVar1;
@@ -4627,15 +4626,15 @@ void __thiscall bfx::List<bfx::Vec3>::insert(List<bfx::Vec3> *this,Node *param_1
   }
   (pPVar2->m_data).m_pUnused = (Node *)*(BlockHeader **)&pNVar5->m_val;
   if (pNVar5 != (Node *)0x0) {
-    fVar3 = param_2->m_y;
-    (pNVar5->m_val).m_x = param_2->m_x;
+    fVar3 = val->m_y;
+    (pNVar5->m_val).m_x = val->m_x;
     (pNVar5->m_val).m_y = fVar3;
-    (pNVar5->m_val).m_z = param_2->m_z;
+    (pNVar5->m_val).m_z = val->m_z;
   }
-  pNVar5->m_pNext = param_1;
-  pNVar5->m_pPrev = param_1->m_pPrev;
-  param_1->m_pPrev->m_pNext = pNVar5;
-  param_1->m_pPrev = pNVar5;
+  pNVar5->m_pNext = pNode;
+  pNVar5->m_pPrev = pNode->m_pPrev;
+  pNode->m_pPrev->m_pNext = pNVar5;
+  pNode->m_pPrev = pNVar5;
   return;
 }
 
@@ -4648,30 +4647,30 @@ bfx::FindFurthestAndCollectVertsInFrontOfPlane
           Array<bfx::Vec3> *param_4)
 
 {
-  Vec3 *pVVar1;
-  int iVar2;
-  longlong lVar3;
+  Vec3 *val;
+  int iVar1;
+  longlong lVar2;
+  float fVar3;
   float fVar4;
-  float fVar5;
   
-  iVar2 = 0;
-  fVar5 = -3.4028235e+38;
+  iVar1 = 0;
+  fVar4 = -3.4028235e+38;
   if (0 < param_2->m_size) {
-    lVar3 = 0;
+    lVar2 = 0;
     do {
-      pVVar1 = (Vec3 *)((longlong)&param_2->m_data->m_x + lVar3);
-      fVar4 = (param_1->m_normal).m_x * pVVar1->m_x + (param_1->m_normal).m_y * pVVar1->m_y +
-              (param_1->m_normal).m_z * pVVar1->m_z;
-      if ((param_3 + param_1->m_d < fVar4) &&
-         (Array<bfx::Vec3>::push_back(param_4,pVVar1), fVar5 < fVar4)) {
-        __return_storage_ptr__->m_x = pVVar1->m_x;
-        __return_storage_ptr__->m_y = pVVar1->m_y;
-        __return_storage_ptr__->m_z = pVVar1->m_z;
-        fVar5 = fVar4;
+      val = (Vec3 *)((longlong)&param_2->m_data->m_x + lVar2);
+      fVar3 = (param_1->m_normal).m_x * val->m_x + (param_1->m_normal).m_y * val->m_y +
+              (param_1->m_normal).m_z * val->m_z;
+      if ((param_3 + param_1->m_d < fVar3) &&
+         (Array<bfx::Vec3>::push_back(param_4,val), fVar4 < fVar3)) {
+        __return_storage_ptr__->m_x = val->m_x;
+        __return_storage_ptr__->m_y = val->m_y;
+        __return_storage_ptr__->m_z = val->m_z;
+        fVar4 = fVar3;
       }
-      iVar2 = iVar2 + 1;
-      lVar3 = lVar3 + 0xc;
-    } while (iVar2 < param_2->m_size);
+      iVar1 = iVar1 + 1;
+      lVar2 = lVar2 + 0xc;
+    } while (iVar1 < param_2->m_size);
   }
   return __return_storage_ptr__;
 }
@@ -4684,8 +4683,8 @@ bfx::FindFurthestAndCollectVertsInFrontOfPlane
 
 void __cdecl
 bfx::RecursivelyFindFurthestVertInFrontOfSegment
-          (Vec3 *param_1,Array<bfx::Vec3> *param_2,float param_3,List<bfx::Vec3> *param_4,
-          iterator *param_5)
+          (Vec3 *vertCloudPlaneNormal,Array<bfx::Vec3> *inputVerts,float threshold,
+          List<bfx::Vec3> *extremeVertsOut,iterator *segmentStartIter)
 
 {
   uint *puVar1;
@@ -4719,10 +4718,10 @@ bfx::RecursivelyFindFurthestVertInFrontOfSegment
   Array<bfx::Vec3> local_f8 [8];
   ulonglong uVar15;
   
-  pNVar9 = param_5->m_pCur;
+  pNVar9 = segmentStartIter->m_pCur;
   pNVar10 = pNVar9->m_pNext;
-  if (pNVar10 == param_4->m_pEnd) {
-    pNVar10 = param_4->m_pEnd->m_pNext;
+  if (pNVar10 == extremeVertsOut->m_pEnd) {
+    pNVar10 = extremeVertsOut->m_pEnd->m_pNext;
   }
   fVar17 = (pNVar9->m_val).m_x;
   fVar19 = (pNVar9->m_val).m_y;
@@ -4730,9 +4729,9 @@ bfx::RecursivelyFindFurthestVertInFrontOfSegment
   fVar23 = (pNVar10->m_val).m_x - fVar17;
   fVar22 = (pNVar10->m_val).m_z - fVar20;
   fVar16 = (pNVar10->m_val).m_y - fVar19;
-  fVar21 = fVar16 * param_1->m_z - fVar22 * param_1->m_y;
-  fVar22 = fVar22 * param_1->m_x - fVar23 * param_1->m_z;
-  fVar23 = fVar23 * param_1->m_y - fVar16 * param_1->m_x;
+  fVar21 = fVar16 * vertCloudPlaneNormal->m_z - fVar22 * vertCloudPlaneNormal->m_y;
+  fVar22 = fVar22 * vertCloudPlaneNormal->m_x - fVar23 * vertCloudPlaneNormal->m_z;
+  fVar23 = fVar23 * vertCloudPlaneNormal->m_y - fVar16 * vertCloudPlaneNormal->m_x;
   fVar16 = SQRT(fVar21 * fVar21 + fVar22 * fVar22 + fVar23 * fVar23);
   if (fVar16 < 1.0842022e-19) {
     fVar16 = 0.0;
@@ -4745,16 +4744,16 @@ bfx::RecursivelyFindFurthestVertInFrontOfSegment
   fVar21 = fVar21 * fVar16;
   fVar22 = fVar16 * fVar22;
   fVar23 = fVar23 * fVar16;
-  iVar7 = param_2->m_size;
+  iVar7 = inputVerts->m_size;
   local_f8[0].m_data = (Vec3 *)0x0;
   local_f8[0].m_size = 0;
   local_f8[0].m_cap = 0;
   fVar17 = fVar19 * fVar22 + fVar17 * fVar21 + fVar20 * fVar23;
   uVar13 = uVar11;
-  local_res18 = param_3;
+  local_res18 = threshold;
   if (0 < iVar7) {
     Array<bfx::Vec3>::expand_cap(local_f8,iVar7);
-    iVar7 = param_2->m_size;
+    iVar7 = inputVerts->m_size;
     uVar13 = local_f8[0]._8_8_ & 0xffffffff;
   }
   iVar12 = (int)uVar13;
@@ -4765,7 +4764,7 @@ bfx::RecursivelyFindFurthestVertInFrontOfSegment
     uVar15 = uVar11;
     do {
       iVar7 = (int)uVar13;
-      pVVar5 = param_2->m_data;
+      pVVar5 = inputVerts->m_data;
       fVar16 = fVar21 * *(float *)((longlong)&pVVar5->m_x + uVar11) +
                fVar22 * *(float *)((longlong)&pVVar5->m_y + uVar11) +
                fVar23 * *(float *)((longlong)&pVVar5->m_z + uVar11);
@@ -4811,10 +4810,10 @@ LAB_1429faa42:
       uVar14 = (int)uVar15 + 1;
       uVar15 = (ulonglong)uVar14;
       uVar11 = uVar11 + 0xc;
-    } while ((int)uVar14 < param_2->m_size);
+    } while ((int)uVar14 < inputVerts->m_size);
   }
   if (iVar12 != 0) {
-    pPVar6 = param_4->m_pPool;
+    pPVar6 = extremeVertsOut->m_pPool;
     pNVar9 = (Node *)(pPVar6->m_data).m_pUnused;
     if (pNVar9 == (Node *)0x0) {
       pBVar8 = Pool::AllocBlock((pPVar6->m_data).m_nodeSize,(pPVar6->m_data).m_numNodesPerBlock,
@@ -4836,8 +4835,10 @@ LAB_1429faa42:
     pNVar10->m_pPrev->m_pNext = pNVar9;
     pNVar10->m_pPrev = pNVar9;
     local_res10.m_pCur = pNVar10->m_pPrev;
-    RecursivelyFindFurthestVertInFrontOfSegment(param_1,local_f8,fVar20,param_4,param_5);
-    RecursivelyFindFurthestVertInFrontOfSegment(param_1,local_f8,fVar20,param_4,&local_res10);
+    RecursivelyFindFurthestVertInFrontOfSegment
+              (vertCloudPlaneNormal,local_f8,fVar20,extremeVertsOut,segmentStartIter);
+    RecursivelyFindFurthestVertInFrontOfSegment
+              (vertCloudPlaneNormal,local_f8,fVar20,extremeVertsOut,&local_res10);
   }
   local_f8[0]._8_8_ = local_f8[0]._8_8_ & 0xffffffff00000000;
   if ((local_f8[0].m_data != (Vec3 *)0x0) && ((local_f8[0].m_flags >> 8 & 1) == 0)) {
@@ -4855,7 +4856,8 @@ LAB_1429faa42:
 
 // 1429F0720  FindMinAndMaxAlongAxis<1>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:1349)
 
-void __cdecl bfx::FindMinAndMaxAlongAxis<1>(Array<bfx::Vec3> *param_1,Vec3 *param_2,Vec3 *param_3)
+void __cdecl
+bfx::FindMinAndMaxAlongAxis<1>(Array<bfx::Vec3> *faceVerts,Vec3 *minPointOut,Vec3 *maxPointOut)
 
 {
   Vec3 *pVVar1;
@@ -4868,27 +4870,27 @@ void __cdecl bfx::FindMinAndMaxAlongAxis<1>(Array<bfx::Vec3> *param_1,Vec3 *para
   fVar5 = 3.4028235e+38;
   fVar6 = -3.4028235e+38;
   iVar3 = 0;
-  if (0 < param_1->m_size) {
+  if (0 < faceVerts->m_size) {
     lVar2 = 0;
     do {
-      pVVar1 = param_1->m_data;
+      pVVar1 = faceVerts->m_data;
       fVar4 = *(float *)((longlong)&pVVar1->m_y + lVar2);
       if (fVar4 < fVar5) {
-        param_2->m_x = *(float *)((longlong)&pVVar1->m_x + lVar2);
-        param_2->m_y = *(float *)((longlong)&pVVar1->m_y + lVar2);
-        param_2->m_z = *(float *)((longlong)&pVVar1->m_z + lVar2);
+        minPointOut->m_x = *(float *)((longlong)&pVVar1->m_x + lVar2);
+        minPointOut->m_y = *(float *)((longlong)&pVVar1->m_y + lVar2);
+        minPointOut->m_z = *(float *)((longlong)&pVVar1->m_z + lVar2);
         fVar4 = *(float *)((longlong)&pVVar1->m_y + lVar2);
         fVar5 = fVar4;
       }
       if (fVar6 < fVar4) {
-        param_3->m_x = *(float *)((longlong)&pVVar1->m_x + lVar2);
-        param_3->m_y = *(float *)((longlong)&pVVar1->m_y + lVar2);
-        param_3->m_z = *(float *)((longlong)&pVVar1->m_z + lVar2);
+        maxPointOut->m_x = *(float *)((longlong)&pVVar1->m_x + lVar2);
+        maxPointOut->m_y = *(float *)((longlong)&pVVar1->m_y + lVar2);
+        maxPointOut->m_z = *(float *)((longlong)&pVVar1->m_z + lVar2);
         fVar6 = *(float *)((longlong)&pVVar1->m_y + lVar2);
       }
       iVar3 = iVar3 + 1;
       lVar2 = lVar2 + 0xc;
-    } while (iVar3 < param_1->m_size);
+    } while (iVar3 < faceVerts->m_size);
   }
   return;
 }
@@ -4896,7 +4898,8 @@ void __cdecl bfx::FindMinAndMaxAlongAxis<1>(Array<bfx::Vec3> *param_1,Vec3 *para
 
 // 1429F07D0  FindMinAndMaxAlongAxis<2>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:1349)
 
-void __cdecl bfx::FindMinAndMaxAlongAxis<2>(Array<bfx::Vec3> *param_1,Vec3 *param_2,Vec3 *param_3)
+void __cdecl
+bfx::FindMinAndMaxAlongAxis<2>(Array<bfx::Vec3> *faceVerts,Vec3 *minPointOut,Vec3 *maxPointOut)
 
 {
   Vec3 *pVVar1;
@@ -4909,27 +4912,27 @@ void __cdecl bfx::FindMinAndMaxAlongAxis<2>(Array<bfx::Vec3> *param_1,Vec3 *para
   fVar5 = 3.4028235e+38;
   fVar6 = -3.4028235e+38;
   iVar3 = 0;
-  if (0 < param_1->m_size) {
+  if (0 < faceVerts->m_size) {
     lVar2 = 0;
     do {
-      pVVar1 = param_1->m_data;
+      pVVar1 = faceVerts->m_data;
       fVar4 = *(float *)((longlong)&pVVar1->m_z + lVar2);
       if (fVar4 < fVar5) {
-        param_2->m_x = *(float *)((longlong)&pVVar1->m_x + lVar2);
-        param_2->m_y = *(float *)((longlong)&pVVar1->m_y + lVar2);
-        param_2->m_z = *(float *)((longlong)&pVVar1->m_z + lVar2);
+        minPointOut->m_x = *(float *)((longlong)&pVVar1->m_x + lVar2);
+        minPointOut->m_y = *(float *)((longlong)&pVVar1->m_y + lVar2);
+        minPointOut->m_z = *(float *)((longlong)&pVVar1->m_z + lVar2);
         fVar4 = *(float *)((longlong)&pVVar1->m_z + lVar2);
         fVar5 = fVar4;
       }
       if (fVar6 < fVar4) {
-        param_3->m_x = *(float *)((longlong)&pVVar1->m_x + lVar2);
-        param_3->m_y = *(float *)((longlong)&pVVar1->m_y + lVar2);
-        param_3->m_z = *(float *)((longlong)&pVVar1->m_z + lVar2);
+        maxPointOut->m_x = *(float *)((longlong)&pVVar1->m_x + lVar2);
+        maxPointOut->m_y = *(float *)((longlong)&pVVar1->m_y + lVar2);
+        maxPointOut->m_z = *(float *)((longlong)&pVVar1->m_z + lVar2);
         fVar6 = *(float *)((longlong)&pVVar1->m_z + lVar2);
       }
       iVar3 = iVar3 + 1;
       lVar2 = lVar2 + 0xc;
-    } while (iVar3 < param_1->m_size);
+    } while (iVar3 < faceVerts->m_size);
   }
   return;
 }
@@ -4937,7 +4940,8 @@ void __cdecl bfx::FindMinAndMaxAlongAxis<2>(Array<bfx::Vec3> *param_1,Vec3 *para
 
 // 1429F0880  FindMinAndMaxAlongAxis<0>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:1349)
 
-void __cdecl bfx::FindMinAndMaxAlongAxis<0>(Array<bfx::Vec3> *param_1,Vec3 *param_2,Vec3 *param_3)
+void __cdecl
+bfx::FindMinAndMaxAlongAxis<0>(Array<bfx::Vec3> *faceVerts,Vec3 *minPointOut,Vec3 *maxPointOut)
 
 {
   Vec3 *pVVar1;
@@ -4950,27 +4954,27 @@ void __cdecl bfx::FindMinAndMaxAlongAxis<0>(Array<bfx::Vec3> *param_1,Vec3 *para
   fVar5 = 3.4028235e+38;
   fVar6 = -3.4028235e+38;
   iVar3 = 0;
-  if (0 < param_1->m_size) {
+  if (0 < faceVerts->m_size) {
     lVar2 = 0;
     do {
-      pVVar1 = param_1->m_data;
+      pVVar1 = faceVerts->m_data;
       fVar4 = *(float *)((longlong)&pVVar1->m_x + lVar2);
       if (fVar4 < fVar5) {
-        param_2->m_x = fVar4;
-        param_2->m_y = *(float *)((longlong)&pVVar1->m_y + lVar2);
-        param_2->m_z = *(float *)((longlong)&pVVar1->m_z + lVar2);
+        minPointOut->m_x = fVar4;
+        minPointOut->m_y = *(float *)((longlong)&pVVar1->m_y + lVar2);
+        minPointOut->m_z = *(float *)((longlong)&pVVar1->m_z + lVar2);
         fVar4 = *(float *)((longlong)&pVVar1->m_x + lVar2);
         fVar5 = fVar4;
       }
       if (fVar6 < fVar4) {
-        param_3->m_x = fVar4;
-        param_3->m_y = *(float *)((longlong)&pVVar1->m_y + lVar2);
-        param_3->m_z = *(float *)((longlong)&pVVar1->m_z + lVar2);
+        maxPointOut->m_x = fVar4;
+        maxPointOut->m_y = *(float *)((longlong)&pVVar1->m_y + lVar2);
+        maxPointOut->m_z = *(float *)((longlong)&pVVar1->m_z + lVar2);
         fVar6 = *(float *)((longlong)&pVVar1->m_x + lVar2);
       }
       iVar3 = iVar3 + 1;
       lVar2 = lVar2 + 0xc;
-    } while (iVar3 < param_1->m_size);
+    } while (iVar3 < faceVerts->m_size);
   }
   return;
 }
@@ -4980,7 +4984,8 @@ void __cdecl bfx::FindMinAndMaxAlongAxis<0>(Array<bfx::Vec3> *param_1,Vec3 *para
 
 void __cdecl
 bfx::CalculateInitialExtremePoints
-          (Plane *param_1,Array<bfx::Vec3> *param_2,Vec3 *param_3,Vec3 *param_4)
+          (Plane *facePlane,Array<bfx::Vec3> *faceVerts,Vec3 *vExtremeFrontOut,Vec3 *vExtremeBackOut
+          )
 
 {
   Vec3 *pVVar1;
@@ -4994,61 +4999,61 @@ bfx::CalculateInitialExtremePoints
   float fVar9;
   float fVar10;
   
-  fVar9 = ABS((param_1->m_normal).m_x);
-  fVar10 = ABS((param_1->m_normal).m_y);
-  fVar7 = ABS((param_1->m_normal).m_z);
+  fVar9 = ABS((facePlane->m_normal).m_x);
+  fVar10 = ABS((facePlane->m_normal).m_y);
+  fVar7 = ABS((facePlane->m_normal).m_z);
   if ((fVar10 <= fVar9) || (fVar7 <= fVar9)) {
     uVar4 = 0;
     fVar9 = -3.4028235e+38;
     fVar8 = 3.4028235e+38;
     if (fVar7 <= fVar10) {
       uVar6 = uVar4;
-      if (0 < param_2->m_size) {
+      if (0 < faceVerts->m_size) {
         do {
-          pVVar1 = param_2->m_data;
+          pVVar1 = faceVerts->m_data;
           fVar7 = *(float *)((longlong)&pVVar1->m_z + uVar6);
           if (fVar7 < fVar8) {
-            param_3->m_x = *(float *)((longlong)&pVVar1->m_x + uVar6);
-            param_3->m_y = *(float *)((longlong)&pVVar1->m_y + uVar6);
-            param_3->m_z = *(float *)((longlong)&pVVar1->m_z + uVar6);
+            vExtremeFrontOut->m_x = *(float *)((longlong)&pVVar1->m_x + uVar6);
+            vExtremeFrontOut->m_y = *(float *)((longlong)&pVVar1->m_y + uVar6);
+            vExtremeFrontOut->m_z = *(float *)((longlong)&pVVar1->m_z + uVar6);
             fVar7 = *(float *)((longlong)&pVVar1->m_z + uVar6);
             fVar8 = fVar7;
           }
           if (fVar9 < fVar7) {
-            param_4->m_x = *(float *)((longlong)&pVVar1->m_x + uVar6);
-            param_4->m_y = *(float *)((longlong)&pVVar1->m_y + uVar6);
-            param_4->m_z = *(float *)((longlong)&pVVar1->m_z + uVar6);
+            vExtremeBackOut->m_x = *(float *)((longlong)&pVVar1->m_x + uVar6);
+            vExtremeBackOut->m_y = *(float *)((longlong)&pVVar1->m_y + uVar6);
+            vExtremeBackOut->m_z = *(float *)((longlong)&pVVar1->m_z + uVar6);
             fVar9 = *(float *)((longlong)&pVVar1->m_z + uVar6);
           }
           uVar3 = (int)uVar4 + 1;
           uVar4 = (ulonglong)uVar3;
           uVar6 = uVar6 + 0xc;
-        } while ((int)uVar3 < param_2->m_size);
+        } while ((int)uVar3 < faceVerts->m_size);
       }
     }
     else {
       uVar6 = uVar4;
-      if (0 < param_2->m_size) {
+      if (0 < faceVerts->m_size) {
         do {
-          pVVar1 = param_2->m_data;
+          pVVar1 = faceVerts->m_data;
           fVar7 = *(float *)((longlong)&pVVar1->m_y + uVar6);
           if (fVar7 < fVar8) {
-            param_3->m_x = *(float *)((longlong)&pVVar1->m_x + uVar6);
-            param_3->m_y = *(float *)((longlong)&pVVar1->m_y + uVar6);
-            param_3->m_z = *(float *)((longlong)&pVVar1->m_z + uVar6);
+            vExtremeFrontOut->m_x = *(float *)((longlong)&pVVar1->m_x + uVar6);
+            vExtremeFrontOut->m_y = *(float *)((longlong)&pVVar1->m_y + uVar6);
+            vExtremeFrontOut->m_z = *(float *)((longlong)&pVVar1->m_z + uVar6);
             fVar7 = *(float *)((longlong)&pVVar1->m_y + uVar6);
             fVar8 = fVar7;
           }
           if (fVar9 < fVar7) {
-            param_4->m_x = *(float *)((longlong)&pVVar1->m_x + uVar6);
-            param_4->m_y = *(float *)((longlong)&pVVar1->m_y + uVar6);
-            param_4->m_z = *(float *)((longlong)&pVVar1->m_z + uVar6);
+            vExtremeBackOut->m_x = *(float *)((longlong)&pVVar1->m_x + uVar6);
+            vExtremeBackOut->m_y = *(float *)((longlong)&pVVar1->m_y + uVar6);
+            vExtremeBackOut->m_z = *(float *)((longlong)&pVVar1->m_z + uVar6);
             fVar9 = *(float *)((longlong)&pVVar1->m_y + uVar6);
           }
           uVar3 = (int)uVar4 + 1;
           uVar4 = (ulonglong)uVar3;
           uVar6 = uVar6 + 0xc;
-        } while ((int)uVar3 < param_2->m_size);
+        } while ((int)uVar3 < faceVerts->m_size);
         return;
       }
     }
@@ -5057,27 +5062,27 @@ bfx::CalculateInitialExtremePoints
     fVar9 = 3.4028235e+38;
     fVar7 = -3.4028235e+38;
     iVar2 = 0;
-    if (0 < param_2->m_size) {
+    if (0 < faceVerts->m_size) {
       lVar5 = 0;
       do {
-        pVVar1 = param_2->m_data;
+        pVVar1 = faceVerts->m_data;
         fVar10 = *(float *)((longlong)&pVVar1->m_x + lVar5);
         if (fVar10 < fVar9) {
-          param_3->m_x = fVar10;
-          param_3->m_y = *(float *)((longlong)&pVVar1->m_y + lVar5);
-          param_3->m_z = *(float *)((longlong)&pVVar1->m_z + lVar5);
+          vExtremeFrontOut->m_x = fVar10;
+          vExtremeFrontOut->m_y = *(float *)((longlong)&pVVar1->m_y + lVar5);
+          vExtremeFrontOut->m_z = *(float *)((longlong)&pVVar1->m_z + lVar5);
           fVar10 = *(float *)((longlong)&pVVar1->m_x + lVar5);
           fVar9 = fVar10;
         }
         if (fVar7 < fVar10) {
-          param_4->m_x = fVar10;
-          param_4->m_y = *(float *)((longlong)&pVVar1->m_y + lVar5);
-          param_4->m_z = *(float *)((longlong)&pVVar1->m_z + lVar5);
+          vExtremeBackOut->m_x = fVar10;
+          vExtremeBackOut->m_y = *(float *)((longlong)&pVVar1->m_y + lVar5);
+          vExtremeBackOut->m_z = *(float *)((longlong)&pVVar1->m_z + lVar5);
           fVar7 = *(float *)((longlong)&pVVar1->m_x + lVar5);
         }
         iVar2 = iVar2 + 1;
         lVar5 = lVar5 + 0xc;
-      } while (iVar2 < param_2->m_size);
+      } while (iVar2 < faceVerts->m_size);
       return;
     }
   }
@@ -5088,7 +5093,8 @@ bfx::CalculateInitialExtremePoints
 // 1429FACE0  RemoveVertIfCollinearWithNeighbors  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:1385)
 
 void __cdecl
-bfx::RemoveVertIfCollinearWithNeighbors(iterator *param_1,float param_2,List<bfx::Vec3> *param_3)
+bfx::RemoveVertIfCollinearWithNeighbors
+          (iterator *curIter,float threshold,List<bfx::Vec3> *convexHullVerts)
 
 {
   float fVar1;
@@ -5106,8 +5112,8 @@ bfx::RemoveVertIfCollinearWithNeighbors(iterator *param_1,float param_2,List<bfx
   Node *pNVar13;
   float fVar14;
   
-  pNVar4 = param_1->m_pCur;
-  pNVar12 = param_3->m_pEnd;
+  pNVar4 = curIter->m_pCur;
+  pNVar12 = convexHullVerts->m_pEnd;
   pNVar5 = pNVar4->m_pNext;
   if (pNVar5 == pNVar12) {
     pNVar13 = pNVar12->m_pNext;
@@ -5137,10 +5143,10 @@ bfx::RemoveVertIfCollinearWithNeighbors(iterator *param_1,float param_2,List<bfx
   fVar1 = fVar1 - (fVar14 * fVar9 + (pNVar12->m_val).m_y);
   fVar2 = fVar2 - (fVar14 * fVar8 + (pNVar12->m_val).m_x);
   fVar3 = fVar3 - (fVar14 * fVar10 + (pNVar12->m_val).m_z);
-  if (SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3) < param_2) {
+  if (SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3) < threshold) {
     pNVar4->m_pPrev->m_pNext = pNVar5;
     pNVar4->m_pNext->m_pPrev = pNVar4->m_pPrev;
-    pPVar6 = param_3->m_pPool;
+    pPVar6 = convexHullVerts->m_pPool;
     *(Node **)&pNVar4->m_val = (pPVar6->m_data).m_pUnused;
     (pPVar6->m_data).m_pUnused = (Node *)pNVar4;
   }
@@ -5154,18 +5160,19 @@ bfx::RemoveVertIfCollinearWithNeighbors(iterator *param_1,float param_2,List<bfx
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::SortFaceVertsCCW(Plane *param_1,float param_2,Array<bfx::Vec3> *param_3)
+void __cdecl
+bfx::SortFaceVertsCCW(Plane *facePlane,float coincidentPointTolerance,Array<bfx::Vec3> *faceVerts)
 
 {
   uint *puVar1;
   MemoryManager *pMVar2;
   Node *pNVar3;
-  bfxMemTag bVar4;
+  bfxMemTag tag;
+  Pool *pPVar4;
+  AutoPtr<bfx::Pool> ptr;
   Pool *pPVar5;
-  AutoPtr<bfx::Pool> AVar6;
-  Pool *pPVar7;
-  BlockHeader *pBVar8;
-  Node *pNVar9;
+  BlockHeader *pBVar6;
+  Node *pNVar7;
   iterator local_res8;
   iterator local_res18;
   Node *local_68;
@@ -5174,17 +5181,17 @@ void __cdecl bfx::SortFaceVertsCCW(Plane *param_1,float param_2,Array<bfx::Vec3>
   float local_50;
   List<bfx::Vec3> local_48 [2];
   
-  CalculateInitialExtremePoints(param_1,param_3,(Vec3 *)&local_58,(Vec3 *)&local_68);
-  bVar4 = MEM_BFXSYSTEM;
+  CalculateInitialExtremePoints(facePlane,faceVerts,(Vec3 *)&local_58,(Vec3 *)&local_68);
+  tag = MEM_BFXSYSTEM;
   local_48[0].m_pPool = (Pool *)0x0;
   pMVar2 = g_pCurInstance->m_pMemoryManager;
   if (pMVar2->m_debugFlags == 0) {
-    pPVar7 = (Pool *)(**(code **)*pMVar2->m_pCustomAllocator)(pMVar2->m_pCustomAllocator,0x28);
+    pPVar5 = (Pool *)(**(code **)*pMVar2->m_pCustomAllocator)(pMVar2->m_pCustomAllocator,0x28);
   }
   else {
-    pPVar7 = MemoryManager::Malloc(pMVar2,0x28,MEM_DEFAULT,8);
+    pPVar5 = MemoryManager::Malloc(pMVar2,0x28,MEM_DEFAULT,8);
   }
-  if (pPVar7 == (Pool *)0x0) {
+  if (pPVar5 == (Pool *)0x0) {
     if (pMVar2->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
       OutOfMemoryCrash();
       local_48[0].m_pPool = (Pool *)0x0;
@@ -5195,95 +5202,95 @@ void __cdecl bfx::SortFaceVertsCCW(Plane *param_1,float param_2,Array<bfx::Vec3>
     }
   }
   else {
-    local_48[0].m_pPool = Pool::Pool(pPVar7,0x20,100,bVar4);
+    local_48[0].m_pPool = Pool::Pool(pPVar5,0x20,100,tag);
   }
-  pPVar7 = local_48[0].m_pPool;
+  pPVar5 = local_48[0].m_pPool;
   local_48[0].m_pEnd = (Node *)((local_48[0].m_pPool)->m_data).m_pUnused;
   local_48[0].m_poolAutoPtr.m_data = local_48[0].m_pPool;
   if (local_48[0].m_pEnd == (Node *)0x0) {
-    pBVar8 = Pool::AllocBlock(((local_48[0].m_pPool)->m_data).m_nodeSize,
-                              ((local_48[0].m_pPool)->m_data).m_numNodesPerBlock,
-                              ((local_48[0].m_pPool)->m_data).m_tag);
-    puVar1 = &(pPVar7->m_data).m_numBlocksAllocated;
-    *puVar1 = *puVar1 + 1;
-    pBVar8->m_pNext = (pPVar7->m_data).m_pHead;
-    (pPVar7->m_data).m_pHead = pBVar8;
-    local_48[0].m_pEnd = (Node *)(pBVar8 + 1);
-    (pPVar7->m_data).m_pUnused = (Node *)local_48[0].m_pEnd;
-  }
-  pPVar5 = local_48[0].m_pPool;
-  (pPVar7->m_data).m_pUnused = *(Node **)&(local_48[0].m_pEnd)->m_val;
-  (local_48[0].m_pEnd)->m_pNext = local_48[0].m_pEnd;
-  (local_48[0].m_pEnd)->m_pPrev = local_48[0].m_pEnd;
-  pNVar9 = (Node *)((local_48[0].m_pPool)->m_data).m_pUnused;
-  pNVar3 = (local_48[0].m_pEnd)->m_pNext;
-  if (pNVar9 == (Node *)0x0) {
-    pBVar8 = Pool::AllocBlock(((local_48[0].m_pPool)->m_data).m_nodeSize,
+    pBVar6 = Pool::AllocBlock(((local_48[0].m_pPool)->m_data).m_nodeSize,
                               ((local_48[0].m_pPool)->m_data).m_numNodesPerBlock,
                               ((local_48[0].m_pPool)->m_data).m_tag);
     puVar1 = &(pPVar5->m_data).m_numBlocksAllocated;
     *puVar1 = *puVar1 + 1;
-    pBVar8->m_pNext = (pPVar5->m_data).m_pHead;
-    pNVar9 = (Node *)(pBVar8 + 1);
-    (pPVar5->m_data).m_pUnused = (Node *)pNVar9;
-    (pPVar5->m_data).m_pHead = pBVar8;
+    pBVar6->m_pNext = (pPVar5->m_data).m_pHead;
+    (pPVar5->m_data).m_pHead = pBVar6;
+    local_48[0].m_pEnd = (Node *)(pBVar6 + 1);
+    (pPVar5->m_data).m_pUnused = (Node *)local_48[0].m_pEnd;
   }
-  pPVar7 = local_48[0].m_pPool;
-  (pPVar5->m_data).m_pUnused = *(Node **)&pNVar9->m_val;
-  if (pNVar9 != (Node *)0x0) {
-    *(Node **)&pNVar9->m_val = local_68;
-    (pNVar9->m_val).m_z = local_60;
-  }
-  pNVar9->m_pNext = pNVar3;
-  pNVar9->m_pPrev = pNVar3->m_pPrev;
-  pNVar3->m_pPrev->m_pNext = pNVar9;
-  pNVar3->m_pPrev = pNVar9;
-  local_res18.m_pCur = (local_48[0].m_pEnd)->m_pNext;
+  pPVar4 = local_48[0].m_pPool;
+  (pPVar5->m_data).m_pUnused = *(Node **)&(local_48[0].m_pEnd)->m_val;
+  (local_48[0].m_pEnd)->m_pNext = local_48[0].m_pEnd;
+  (local_48[0].m_pEnd)->m_pPrev = local_48[0].m_pEnd;
+  pNVar7 = (Node *)((local_48[0].m_pPool)->m_data).m_pUnused;
   pNVar3 = (local_48[0].m_pEnd)->m_pNext;
-  pNVar9 = (Node *)((local_48[0].m_pPool)->m_data).m_pUnused;
-  if (pNVar9 == (Node *)0x0) {
-    pBVar8 = Pool::AllocBlock(((local_48[0].m_pPool)->m_data).m_nodeSize,
+  if (pNVar7 == (Node *)0x0) {
+    pBVar6 = Pool::AllocBlock(((local_48[0].m_pPool)->m_data).m_nodeSize,
                               ((local_48[0].m_pPool)->m_data).m_numNodesPerBlock,
                               ((local_48[0].m_pPool)->m_data).m_tag);
-    puVar1 = &(pPVar7->m_data).m_numBlocksAllocated;
+    puVar1 = &(pPVar4->m_data).m_numBlocksAllocated;
     *puVar1 = *puVar1 + 1;
-    pBVar8->m_pNext = (pPVar7->m_data).m_pHead;
-    pNVar9 = (Node *)(pBVar8 + 1);
-    (pPVar7->m_data).m_pUnused = (Node *)pNVar9;
-    (pPVar7->m_data).m_pHead = pBVar8;
+    pBVar6->m_pNext = (pPVar4->m_data).m_pHead;
+    pNVar7 = (Node *)(pBVar6 + 1);
+    (pPVar4->m_data).m_pUnused = (Node *)pNVar7;
+    (pPVar4->m_data).m_pHead = pBVar6;
   }
-  (pPVar7->m_data).m_pUnused = *(Node **)&pNVar9->m_val;
-  if (pNVar9 != (Node *)0x0) {
-    *(Node **)&pNVar9->m_val = local_58;
-    (pNVar9->m_val).m_z = local_50;
+  pPVar5 = local_48[0].m_pPool;
+  (pPVar4->m_data).m_pUnused = *(Node **)&pNVar7->m_val;
+  if (pNVar7 != (Node *)0x0) {
+    *(Node **)&pNVar7->m_val = local_68;
+    (pNVar7->m_val).m_z = local_60;
   }
-  pNVar9->m_pNext = pNVar3;
-  pNVar9->m_pPrev = pNVar3->m_pPrev;
-  pNVar3->m_pPrev->m_pNext = pNVar9;
-  pNVar3->m_pPrev = pNVar9;
+  pNVar7->m_pNext = pNVar3;
+  pNVar7->m_pPrev = pNVar3->m_pPrev;
+  pNVar3->m_pPrev->m_pNext = pNVar7;
+  pNVar3->m_pPrev = pNVar7;
+  local_res18.m_pCur = (local_48[0].m_pEnd)->m_pNext;
+  pNVar3 = (local_48[0].m_pEnd)->m_pNext;
+  pNVar7 = (Node *)((local_48[0].m_pPool)->m_data).m_pUnused;
+  if (pNVar7 == (Node *)0x0) {
+    pBVar6 = Pool::AllocBlock(((local_48[0].m_pPool)->m_data).m_nodeSize,
+                              ((local_48[0].m_pPool)->m_data).m_numNodesPerBlock,
+                              ((local_48[0].m_pPool)->m_data).m_tag);
+    puVar1 = &(pPVar5->m_data).m_numBlocksAllocated;
+    *puVar1 = *puVar1 + 1;
+    pBVar6->m_pNext = (pPVar5->m_data).m_pHead;
+    pNVar7 = (Node *)(pBVar6 + 1);
+    (pPVar5->m_data).m_pUnused = (Node *)pNVar7;
+    (pPVar5->m_data).m_pHead = pBVar6;
+  }
+  (pPVar5->m_data).m_pUnused = *(Node **)&pNVar7->m_val;
+  if (pNVar7 != (Node *)0x0) {
+    *(Node **)&pNVar7->m_val = local_58;
+    (pNVar7->m_val).m_z = local_50;
+  }
+  pNVar7->m_pNext = pNVar3;
+  pNVar7->m_pPrev = pNVar3->m_pPrev;
+  pNVar3->m_pPrev->m_pNext = pNVar7;
+  pNVar3->m_pPrev = pNVar7;
   local_res8.m_pCur = (local_48[0].m_pEnd)->m_pNext;
   RecursivelyFindFurthestVertInFrontOfSegment
-            (&param_1->m_normal,param_3,param_2,local_48,&local_res8);
+            (&facePlane->m_normal,faceVerts,coincidentPointTolerance,local_48,&local_res8);
   RecursivelyFindFurthestVertInFrontOfSegment
-            (&param_1->m_normal,param_3,param_2,local_48,&local_res18);
-  RemoveVertIfCollinearWithNeighbors(&local_res8,param_2,local_48);
-  RemoveVertIfCollinearWithNeighbors(&local_res18,param_2,local_48);
-  param_3->m_size = 0;
-  pNVar9 = (local_48[0].m_pEnd)->m_pNext;
-  if (pNVar9 != local_48[0].m_pEnd) {
+            (&facePlane->m_normal,faceVerts,coincidentPointTolerance,local_48,&local_res18);
+  RemoveVertIfCollinearWithNeighbors(&local_res8,coincidentPointTolerance,local_48);
+  RemoveVertIfCollinearWithNeighbors(&local_res18,coincidentPointTolerance,local_48);
+  faceVerts->m_size = 0;
+  pNVar7 = (local_48[0].m_pEnd)->m_pNext;
+  if (pNVar7 != local_48[0].m_pEnd) {
     do {
-      Array<bfx::Vec3>::push_back(param_3,&pNVar9->m_val);
-      pNVar9 = pNVar9->m_pNext;
-    } while (pNVar9 != local_48[0].m_pEnd);
+      Array<bfx::Vec3>::push_back(faceVerts,&pNVar7->m_val);
+      pNVar7 = pNVar7->m_pNext;
+    } while (pNVar7 != local_48[0].m_pEnd);
   }
-  AVar6.m_data = local_48[0].m_poolAutoPtr.m_data;
+  ptr.m_data = local_48[0].m_poolAutoPtr.m_data;
   if (local_48[0].m_poolAutoPtr.m_data == (Pool *)0x0) {
     (local_48[0].m_pEnd)->m_pPrev->m_pNext = (Node *)0x0;
     while (local_48[0].m_pEnd != (Node *)0x0) {
-      pNVar9 = (local_48[0].m_pEnd)->m_pNext;
+      pNVar7 = (local_48[0].m_pEnd)->m_pNext;
       *(Node **)&(local_48[0].m_pEnd)->m_val = ((local_48[0].m_pPool)->m_data).m_pUnused;
       ((local_48[0].m_pPool)->m_data).m_pUnused = (Node *)local_48[0].m_pEnd;
-      local_48[0].m_pEnd = pNVar9;
+      local_48[0].m_pEnd = pNVar7;
     }
   }
   else {
@@ -5293,7 +5300,7 @@ void __cdecl bfx::SortFaceVertsCCW(Plane *param_1,float param_2,Array<bfx::Vec3>
       (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
     }
     else {
-      MemoryManager::Free(pMVar2,AVar6.m_data);
+      MemoryManager::Free(pMVar2,ptr.m_data);
     }
   }
   return;
@@ -5302,8 +5309,7 @@ void __cdecl bfx::SortFaceVertsCCW(Plane *param_1,float param_2,Array<bfx::Vec3>
 
 // 1429F5A30  CollideLineSegmentAndWorld  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:1440)
 
-bool __cdecl
-bfx::CollideLineSegmentAndWorld(Space *param_1,CollideData *param_2,Vec3 *param_3,Vec3 *param_4)
+bool __cdecl bfx::CollideLineSegmentAndWorld(Space *pSpace,CollideData *data,Vec3 *start,Vec3 *end)
 
 {
   ColliderManager *pCVar1;
@@ -5320,40 +5326,40 @@ bfx::CollideLineSegmentAndWorld(Space *param_1,CollideData *param_2,Vec3 *param_
   Vec3 local_28;
   Vec3 local_1c;
   
-  pVVar5 = Matrix::operator*(&param_1->m_matSpaceToWorld,&local_1c,param_3);
+  pVVar5 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_1c,start);
   local_30 = pVVar5->m_z;
   local_34 = pVVar5->m_y;
   local_38 = pVVar5->m_x;
-  pVVar5 = Matrix::operator*(&param_1->m_matSpaceToWorld,&local_1c,param_4);
+  pVVar5 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_1c,end);
   uVar4 = 0;
   local_40 = pVVar5->m_z;
   local_44 = pVVar5->m_y;
   local_48 = pVVar5->m_x;
-  pCVar1 = param_1->m_pInstance->m_pColliderManager;
+  pCVar1 = pSpace->m_pInstance->m_pColliderManager;
   pSVar2 = pCVar1->m_pSpaceCollider;
   if (pSVar2 == (SpaceCollider *)0x0) {
     pCVar3 = pCVar1->m_pCollider;
     if (pCVar3 != (Collider *)0x0) {
-      uVar4 = (**(code **)*pCVar3)(pCVar3,param_2,&local_38,&local_48);
+      uVar4 = (**(code **)*pCVar3)(pCVar3,data,&local_38,&local_48);
     }
   }
   else {
-    uVar4 = (**(code **)*pSVar2)(pSVar2,param_2,param_1->m_userData,&local_38,&local_48);
+    uVar4 = (**(code **)*pSVar2)(pSVar2,data,pSpace->m_userData,&local_38,&local_48);
   }
   local_28.m_x = local_48;
   local_28.m_z = local_40;
   local_28.m_y = local_44;
-  Matrix::operator*(&param_1->m_matWorldToSpace,&local_1c,&local_28);
-  param_4->m_x = local_1c.m_x;
-  param_4->m_z = local_1c.m_z;
-  param_4->m_y = local_1c.m_y;
+  Matrix::operator*(&pSpace->m_matWorldToSpace,&local_1c,&local_28);
+  end->m_x = local_1c.m_x;
+  end->m_z = local_1c.m_z;
+  end->m_y = local_1c.m_y;
   return (bool)uVar4;
 }
 
 
 // 1429F9670  IntersectLineAndPlane  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:1458)
 
-bool __cdecl bfx::IntersectLineAndPlane(Line *param_1,Plane *param_2,Vec3 *param_3)
+bool __cdecl bfx::IntersectLineAndPlane(Line *line,Plane *plane,Vec3 *posOut)
 
 {
   float fVar1;
@@ -5368,22 +5374,22 @@ bool __cdecl bfx::IntersectLineAndPlane(Line *param_1,Plane *param_2,Vec3 *param
   bool bVar10;
   float fVar11;
   
-  fVar1 = (param_2->m_normal).m_y;
-  fVar2 = (param_1->m_dir).m_y;
-  fVar3 = (param_1->m_dir).m_x;
-  fVar4 = (param_2->m_normal).m_x;
-  fVar5 = (param_1->m_dir).m_z;
-  fVar6 = (param_2->m_normal).m_z;
+  fVar1 = (plane->m_normal).m_y;
+  fVar2 = (line->m_dir).m_y;
+  fVar3 = (line->m_dir).m_x;
+  fVar4 = (plane->m_normal).m_x;
+  fVar5 = (line->m_dir).m_z;
+  fVar6 = (plane->m_normal).m_z;
   fVar11 = fVar3 * fVar4 + fVar2 * fVar1 + fVar5 * fVar6;
   bVar10 = 1.0842022e-19 <= ABS(fVar11);
   if (bVar10) {
-    fVar7 = (param_1->m_pos).m_y;
-    fVar8 = (param_1->m_pos).m_x;
-    fVar9 = (param_1->m_pos).m_z;
-    fVar11 = ((fVar1 * fVar7 + fVar4 * fVar8 + fVar6 * fVar9) - param_2->m_d) / fVar11;
-    param_3->m_x = fVar8 - fVar3 * fVar11;
-    param_3->m_z = fVar9 - fVar5 * fVar11;
-    param_3->m_y = fVar7 - fVar2 * fVar11;
+    fVar7 = (line->m_pos).m_y;
+    fVar8 = (line->m_pos).m_x;
+    fVar9 = (line->m_pos).m_z;
+    fVar11 = ((fVar1 * fVar7 + fVar4 * fVar8 + fVar6 * fVar9) - plane->m_d) / fVar11;
+    posOut->m_x = fVar8 - fVar3 * fVar11;
+    posOut->m_z = fVar9 - fVar5 * fVar11;
+    posOut->m_y = fVar7 - fVar2 * fVar11;
   }
   return bVar10;
 }
@@ -5391,7 +5397,7 @@ bool __cdecl bfx::IntersectLineAndPlane(Line *param_1,Plane *param_2,Vec3 *param
 
 // 1429F9A70  IntersectTwoPlanes  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:1473)
 
-bool __cdecl bfx::IntersectTwoPlanes(Plane *param_1,Plane *param_2,Line *param_3)
+bool __cdecl bfx::IntersectTwoPlanes(Plane *plane1,Plane *plane2,Line *lineOut)
 
 {
   float fVar1;
@@ -5406,13 +5412,13 @@ bool __cdecl bfx::IntersectTwoPlanes(Plane *param_1,Plane *param_2,Line *param_3
   float fVar10;
   float fVar11;
   
-  fVar1 = (param_1->m_normal).m_z;
-  fVar10 = (param_2->m_normal).m_y;
-  fVar11 = (param_2->m_normal).m_z;
-  fVar2 = (param_1->m_normal).m_y;
+  fVar1 = (plane1->m_normal).m_z;
+  fVar10 = (plane2->m_normal).m_y;
+  fVar11 = (plane2->m_normal).m_z;
+  fVar2 = (plane1->m_normal).m_y;
   fVar7 = fVar2 * fVar11 - fVar1 * fVar10;
-  fVar1 = fVar1 * (param_2->m_normal).m_x - fVar11 * (param_1->m_normal).m_x;
-  fVar10 = fVar10 * (param_1->m_normal).m_x - fVar2 * (param_2->m_normal).m_x;
+  fVar1 = fVar1 * (plane2->m_normal).m_x - fVar11 * (plane1->m_normal).m_x;
+  fVar10 = fVar10 * (plane1->m_normal).m_x - fVar2 * (plane2->m_normal).m_x;
   fVar11 = SQRT(fVar1 * fVar1 + fVar7 * fVar7 + fVar10 * fVar10);
   if (fVar11 < 1.0842022e-19) {
     fVar11 = 0.0;
@@ -5423,27 +5429,27 @@ bool __cdecl bfx::IntersectTwoPlanes(Plane *param_1,Plane *param_2,Line *param_3
   fVar7 = fVar7 * fVar11;
   fVar1 = fVar1 * fVar11;
   fVar10 = fVar10 * fVar11;
-  (param_3->m_dir).m_x = fVar7;
-  (param_3->m_dir).m_y = fVar1;
-  (param_3->m_dir).m_z = fVar10;
+  (lineOut->m_dir).m_x = fVar7;
+  (lineOut->m_dir).m_y = fVar1;
+  (lineOut->m_dir).m_z = fVar10;
   if (((fVar7 != 0.0) || (fVar1 != 0.0)) || (fVar10 != 0.0)) {
-    fVar11 = param_1->m_d;
-    fVar2 = (param_1->m_normal).m_x;
-    fVar3 = (param_1->m_normal).m_y;
-    fVar4 = (param_1->m_normal).m_z;
+    fVar11 = plane1->m_d;
+    fVar2 = (plane1->m_normal).m_x;
+    fVar3 = (plane1->m_normal).m_y;
+    fVar4 = (plane1->m_normal).m_z;
     fVar8 = fVar3 * fVar10 - fVar4 * fVar1;
-    fVar5 = (param_2->m_normal).m_x;
+    fVar5 = (plane2->m_normal).m_x;
     fVar9 = fVar2 * fVar1 - fVar3 * fVar7;
-    fVar1 = (param_2->m_normal).m_y;
-    fVar6 = (param_2->m_normal).m_z;
+    fVar1 = (plane2->m_normal).m_y;
+    fVar6 = (plane2->m_normal).m_z;
     fVar7 = fVar4 * fVar7 - fVar2 * fVar10;
     fVar10 = fVar5 * fVar8 + fVar1 * fVar7 + fVar9 * fVar6;
     if (1.0842022e-19 <= ABS(fVar10)) {
       fVar10 = ((fVar5 * fVar2 * fVar11 + fVar3 * fVar11 * fVar1 + fVar6 * fVar4 * fVar11) -
-               param_2->m_d) / fVar10;
-      (param_3->m_pos).m_x = fVar2 * fVar11 - fVar8 * fVar10;
-      (param_3->m_pos).m_z = fVar4 * fVar11 - fVar9 * fVar10;
-      (param_3->m_pos).m_y = fVar3 * fVar11 - fVar7 * fVar10;
+               plane2->m_d) / fVar10;
+      (lineOut->m_pos).m_x = fVar2 * fVar11 - fVar8 * fVar10;
+      (lineOut->m_pos).m_z = fVar4 * fVar11 - fVar9 * fVar10;
+      (lineOut->m_pos).m_y = fVar3 * fVar11 - fVar7 * fVar10;
       return true;
     }
   }
@@ -5454,7 +5460,7 @@ bool __cdecl bfx::IntersectTwoPlanes(Plane *param_1,Plane *param_2,Line *param_3
 // 1429F4B70  ClipLineSegParameterizedAgainstPlaneWithResults  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:1496)
 
 LineClipResults __cdecl
-bfx::ClipLineSegParameterizedAgainstPlaneWithResults(Plane *param_1,LineSegParameterized *param_2)
+bfx::ClipLineSegParameterizedAgainstPlaneWithResults(Plane *plane,LineSegParameterized *seg)
 
 {
   float fVar1;
@@ -5462,30 +5468,29 @@ bfx::ClipLineSegParameterizedAgainstPlaneWithResults(Plane *param_1,LineSegParam
   float fVar3;
   float fVar4;
   
-  fVar1 = (param_1->m_normal).m_x;
-  fVar2 = (param_1->m_normal).m_y;
-  fVar3 = (param_1->m_normal).m_z;
-  fVar4 = fVar2 * (param_2->m_dir).m_y + fVar1 * (param_2->m_dir).m_x + fVar3 * (param_2->m_dir).m_z
-  ;
-  fVar1 = (fVar2 * (param_2->m_pos).m_y + fVar1 * (param_2->m_pos).m_x +
-          fVar3 * (param_2->m_pos).m_z) - param_1->m_d;
+  fVar1 = (plane->m_normal).m_x;
+  fVar2 = (plane->m_normal).m_y;
+  fVar3 = (plane->m_normal).m_z;
+  fVar4 = fVar2 * (seg->m_dir).m_y + fVar1 * (seg->m_dir).m_x + fVar3 * (seg->m_dir).m_z;
+  fVar1 = (fVar2 * (seg->m_pos).m_y + fVar1 * (seg->m_pos).m_x + fVar3 * (seg->m_pos).m_z) -
+          plane->m_d;
   if (1.0842022e-19 <= ABS(fVar4)) {
     fVar1 = (-1.0 / fVar4) * fVar1;
     if (0.0 <= fVar4) {
-      if (fVar1 <= param_2->m_maxS) {
-        if (fVar1 < param_2->m_minS) {
+      if (fVar1 <= seg->m_maxS) {
+        if (fVar1 < seg->m_minS) {
           return LCR_UNMODIFIED;
         }
-        param_2->m_minS = fVar1;
+        seg->m_minS = fVar1;
         return LCR_STARTING_CLIPPED;
       }
     }
     else {
-      if (param_2->m_maxS < fVar1) {
+      if (seg->m_maxS < fVar1) {
         return LCR_UNMODIFIED;
       }
-      if (param_2->m_minS <= fVar1) {
-        param_2->m_maxS = fVar1;
+      if (seg->m_minS <= fVar1) {
+        seg->m_maxS = fVar1;
         return LCR_ENDING_CLIPPED;
       }
     }
@@ -5494,8 +5499,8 @@ bfx::ClipLineSegParameterizedAgainstPlaneWithResults(Plane *param_1,LineSegParam
     if (0.0 <= fVar1) {
       return LCR_UNMODIFIED;
     }
-    param_2->m_minS = 0.0;
-    param_2->m_maxS = 0.0;
+    seg->m_minS = 0.0;
+    seg->m_maxS = 0.0;
   }
   return LCR_REMOVED_ENTIRE_LINE;
 }
@@ -5503,7 +5508,7 @@ bfx::ClipLineSegParameterizedAgainstPlaneWithResults(Plane *param_1,LineSegParam
 
 // 1429F4A30  ClipLineSegParameterizedAgainstPlane  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:1544)
 
-bool __cdecl bfx::ClipLineSegParameterizedAgainstPlane(Plane *param_1,LineSegParameterized *param_2)
+bool __cdecl bfx::ClipLineSegParameterizedAgainstPlane(Plane *plane,LineSegParameterized *seg)
 
 {
   float fVar1;
@@ -5511,30 +5516,29 @@ bool __cdecl bfx::ClipLineSegParameterizedAgainstPlane(Plane *param_1,LineSegPar
   float fVar3;
   float fVar4;
   
-  fVar1 = (param_1->m_normal).m_x;
-  fVar2 = (param_1->m_normal).m_y;
-  fVar3 = (param_1->m_normal).m_z;
-  fVar4 = fVar2 * (param_2->m_dir).m_y + fVar1 * (param_2->m_dir).m_x + fVar3 * (param_2->m_dir).m_z
-  ;
-  fVar1 = (fVar2 * (param_2->m_pos).m_y + fVar1 * (param_2->m_pos).m_x +
-          fVar3 * (param_2->m_pos).m_z) - param_1->m_d;
+  fVar1 = (plane->m_normal).m_x;
+  fVar2 = (plane->m_normal).m_y;
+  fVar3 = (plane->m_normal).m_z;
+  fVar4 = fVar2 * (seg->m_dir).m_y + fVar1 * (seg->m_dir).m_x + fVar3 * (seg->m_dir).m_z;
+  fVar1 = (fVar2 * (seg->m_pos).m_y + fVar1 * (seg->m_pos).m_x + fVar3 * (seg->m_pos).m_z) -
+          plane->m_d;
   if (1.0842022e-19 <= ABS(fVar4)) {
     fVar1 = (-1.0 / fVar4) * fVar1;
     if (0.0 <= fVar4) {
-      if (fVar1 <= param_2->m_maxS) {
-        if (fVar1 < param_2->m_minS) {
+      if (fVar1 <= seg->m_maxS) {
+        if (fVar1 < seg->m_minS) {
           return true;
         }
-        param_2->m_minS = fVar1;
+        seg->m_minS = fVar1;
         return true;
       }
     }
     else {
-      if (param_2->m_maxS < fVar1) {
+      if (seg->m_maxS < fVar1) {
         return true;
       }
-      if (param_2->m_minS <= fVar1) {
-        param_2->m_maxS = fVar1;
+      if (seg->m_minS <= fVar1) {
+        seg->m_maxS = fVar1;
         return true;
       }
     }
@@ -5543,8 +5547,8 @@ bool __cdecl bfx::ClipLineSegParameterizedAgainstPlane(Plane *param_1,LineSegPar
     if (0.0 <= fVar1) {
       return true;
     }
-    param_2->m_minS = 0.0;
-    param_2->m_maxS = 0.0;
+    seg->m_minS = 0.0;
+    seg->m_maxS = 0.0;
   }
   return false;
 }
@@ -5553,7 +5557,8 @@ bool __cdecl bfx::ClipLineSegParameterizedAgainstPlane(Plane *param_1,LineSegPar
 // 1429F9E30  IsPlaneInArray  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxcollider.cpp:1552)
 
 bool __cdecl
-bfx::IsPlaneInArray(Plane *param_1,Array<bfx::Plane> *param_2,float param_3,float param_4)
+bfx::IsPlaneInArray(Plane *queryPlane,Array<bfx::Plane> *arrayOfPlanes,float planeConstantThreshold,
+                   float angleThresholdRad)
 
 {
   float fVar1;
@@ -5563,18 +5568,18 @@ bfx::IsPlaneInArray(Plane *param_1,Array<bfx::Plane> *param_2,float param_3,floa
   int iVar5;
   
   iVar5 = 0;
-  if (0 < param_2->m_size) {
+  if (0 < arrayOfPlanes->m_size) {
     do {
-      pPVar4 = param_2->m_data + iVar5;
-      if ((ABS(param_1->m_d - pPVar4->m_d) <= param_3) &&
-         (fVar1 = (param_1->m_normal).m_x - (pPVar4->m_normal).m_x,
-         fVar2 = (param_1->m_normal).m_y - (pPVar4->m_normal).m_y,
-         fVar3 = (param_1->m_normal).m_z - (pPVar4->m_normal).m_z,
-         fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3 < param_4 * param_4)) {
+      pPVar4 = arrayOfPlanes->m_data + iVar5;
+      if ((ABS(queryPlane->m_d - pPVar4->m_d) <= planeConstantThreshold) &&
+         (fVar1 = (queryPlane->m_normal).m_x - (pPVar4->m_normal).m_x,
+         fVar2 = (queryPlane->m_normal).m_y - (pPVar4->m_normal).m_y,
+         fVar3 = (queryPlane->m_normal).m_z - (pPVar4->m_normal).m_z,
+         fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3 < angleThresholdRad * angleThresholdRad)) {
         return true;
       }
       iVar5 = iVar5 + 1;
-    } while (iVar5 < param_2->m_size);
+    } while (iVar5 < arrayOfPlanes->m_size);
   }
   return false;
 }
@@ -5597,7 +5602,8 @@ bfx::IsPlaneInArray(Plane *param_1,Array<bfx::Plane> *param_2,float param_3,floa
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::ExtrudeConvexPolyhedron(Array<bfx::Plane> *param_1,float param_2,Vec3 *param_3)
+void __cdecl
+bfx::ExtrudeConvexPolyhedron(Array<bfx::Plane> *planes,float extrusionDistance,Vec3 *direction)
 
 {
   undefined4 *puVar1;
@@ -5695,24 +5701,24 @@ void __cdecl bfx::ExtrudeConvexPolyhedron(Array<bfx::Plane> *param_1,float param
   ulonglong uVar18;
   
   iVar28 = 0x10;
-  iVar19 = param_1->m_size;
+  iVar19 = planes->m_size;
   lVar29 = (longlong)iVar19;
   local_78 = in_ZMM8._0_16_;
   local_448.m_data = local_430;
   local_448.m_flags = MEM_BFXSYSTEM & __MEM_TAG_MAX | 0x100;
   local_448.m_size = 0;
   local_448.m_cap = 0x10;
-  fVar40 = param_2;
+  fVar40 = extrusionDistance;
   local_3b8 = lVar29;
   if (0 < iVar19) {
     lVar23 = 0;
     fVar35 = 0.0;
     lVar30 = lVar29;
     do {
-      pPVar14 = param_1->m_data;
-      bVar10 = fVar35 < *(float *)((longlong)&(pPVar14->m_normal).m_y + lVar23) * param_3->m_y +
-                        param_3->m_x * *(float *)((longlong)&(pPVar14->m_normal).m_x + lVar23) +
-                        *(float *)((longlong)&(pPVar14->m_normal).m_z + lVar23) * param_3->m_z;
+      pPVar14 = planes->m_data;
+      bVar10 = fVar35 < *(float *)((longlong)&(pPVar14->m_normal).m_y + lVar23) * direction->m_y +
+                        direction->m_x * *(float *)((longlong)&(pPVar14->m_normal).m_x + lVar23) +
+                        *(float *)((longlong)&(pPVar14->m_normal).m_z + lVar23) * direction->m_z;
       if (iVar28 == local_448.m_size) {
         if (iVar28 == 0) {
           pbVar11 = MemoryManager::MallocWrapper
@@ -5787,8 +5793,8 @@ void __cdecl bfx::ExtrudeConvexPolyhedron(Array<bfx::Plane> *param_1,float param
       for (; lVar30 < lVar29; lVar30 = lVar30 + 1) {
         local_400 = lVar23;
         if ((local_448.m_data[local_res20] != local_448.m_data[lVar30]) &&
-           (bVar10 = IntersectTwoPlanes(param_1->m_data + iVar28,param_1->m_data + iVar24,&local_418
-                                       ), bVar10)) {
+           (bVar10 = IntersectTwoPlanes(planes->m_data + iVar28,planes->m_data + iVar24,&local_418),
+           bVar10)) {
           iVar22 = 0;
           local_3f8.m_pos.m_z = local_418.m_pos.m_z;
           bVar26 = 1;
@@ -5802,7 +5808,7 @@ void __cdecl bfx::ExtrudeConvexPolyhedron(Array<bfx::Plane> *param_1,float param
           if (0 < iVar19) {
             do {
               if ((iVar22 != iVar28) && (iVar22 != iVar24)) {
-                bVar10 = ClipLineSegParameterizedAgainstPlane(param_1->m_data + iVar22,&local_3f8);
+                bVar10 = ClipLineSegParameterizedAgainstPlane(planes->m_data + iVar22,&local_3f8);
                 bVar26 = bVar26 & bVar10;
                 if (bVar26 == 0) break;
               }
@@ -5986,9 +5992,9 @@ LAB_1429f69b0:
       fVar4 = *(float *)(*local_288 + uVar25 + 0xc) - fVar40;
       fVar5 = *(float *)(local_288[1] + uVar25 + 4) - fVar3;
       fVar6 = *(float *)(local_288[1] + uVar25) - fVar36;
-      fVar7 = fVar6 * param_3->m_z - fVar5 * param_3->m_y;
-      fVar39 = fVar5 * param_3->m_x - fVar4 * param_3->m_z;
-      local_418.m_pos.m_z = fVar4 * param_3->m_y - fVar6 * param_3->m_x;
+      fVar7 = fVar6 * direction->m_z - fVar5 * direction->m_y;
+      fVar39 = fVar5 * direction->m_x - fVar4 * direction->m_z;
+      local_418.m_pos.m_z = fVar4 * direction->m_y - fVar6 * direction->m_x;
       fVar32 = SQRT(fVar39 * fVar39 + fVar7 * fVar7 + local_418.m_pos.m_z * local_418.m_pos.m_z);
       if (fVar32 < 1.0842022e-19) {
         fVar32 = 0.0;
@@ -6000,9 +6006,9 @@ LAB_1429f69b0:
       fVar39 = fVar32 * fVar39;
       fVar32 = fVar32 * fVar7;
       fVar7 = fVar35 * fVar34 - fVar40;
-      if (0.0 < (((float)local_400 - fVar3) * fVar6 - (local_420 - fVar36) * fVar5) * param_3->m_x +
-                (fVar7 * fVar5 - ((float)local_400 - fVar3) * fVar4) * param_3->m_y +
-                ((local_420 - fVar36) * fVar4 - fVar7 * fVar6) * param_3->m_z) {
+      if (0.0 < (((float)local_400 - fVar3) * fVar6 - (local_420 - fVar36) * fVar5) * direction->m_x
+                + (fVar7 * fVar5 - ((float)local_400 - fVar3) * fVar4) * direction->m_y +
+                ((local_420 - fVar36) * fVar4 - fVar7 * fVar6) * direction->m_z) {
         local_418.m_pos.m_z = -local_418.m_pos.m_z;
         fVar32 = -fVar32;
         fVar39 = -fVar39;
@@ -6011,17 +6017,17 @@ LAB_1429f69b0:
       local_418.m_pos._0_8_ = auVar8._0_8_;
       local_418.m_dir.m_x = fVar39 * fVar36 + fVar32 * fVar40 + local_418.m_pos.m_z * fVar3;
       local_3c0 = local_418.m_pos.m_z;
-      if (0 < param_1->m_size) {
+      if (0 < planes->m_size) {
         uVar18 = uVar17;
         do {
-          pPVar15 = param_1->m_data + (int)uVar18;
+          pPVar15 = planes->m_data + (int)uVar18;
           if ((ABS(local_418.m_dir.m_x - pPVar15->m_d) <= SQRT(auVar37._0_4_) * 0.02) &&
              (fVar40 = fVar39 - (pPVar15->m_normal).m_y, fVar36 = fVar32 - (pPVar15->m_normal).m_x,
              fVar3 = local_418.m_pos.m_z - (pPVar15->m_normal).m_z,
              fVar40 * fVar40 + fVar36 * fVar36 + fVar3 * fVar3 < 0.0027415568)) goto LAB_1429f6eed;
           uVar16 = (int)uVar18 + 1;
           uVar18 = (ulonglong)uVar16;
-        } while ((int)uVar16 < param_1->m_size);
+        } while ((int)uVar16 < planes->m_size);
       }
       if (iVar19 == local_3a0) {
         local_3d8 = fVar32;
@@ -6122,42 +6128,42 @@ LAB_1429f6eed:
       uVar16 = (int)uVar31 + 1;
       uVar31 = (ulonglong)uVar16;
       uVar25 = uVar25 + 0x18;
-      fVar40 = param_2;
+      fVar40 = extrusionDistance;
     } while ((int)uVar16 < (int)local_280);
   }
   uVar25 = uVar17;
   if (3 < local_3b8) {
     do {
       if (local_448.m_data[uVar25] == false) {
-        pPVar14 = param_1->m_data;
+        pPVar14 = planes->m_data;
         *(float *)((longlong)&pPVar14->m_d + uVar17) =
-             (*(float *)((longlong)&(pPVar14->m_normal).m_y + uVar17) * param_3->m_y +
-              *(float *)((longlong)&(pPVar14->m_normal).m_x + uVar17) * param_3->m_x +
-             *(float *)((longlong)&(pPVar14->m_normal).m_z + uVar17) * param_3->m_z) * fVar40 +
+             (*(float *)((longlong)&(pPVar14->m_normal).m_y + uVar17) * direction->m_y +
+              *(float *)((longlong)&(pPVar14->m_normal).m_x + uVar17) * direction->m_x +
+             *(float *)((longlong)&(pPVar14->m_normal).m_z + uVar17) * direction->m_z) * fVar40 +
              *(float *)((longlong)&pPVar14->m_d + uVar17);
       }
       if (local_448.m_data[uVar25 + 1] == false) {
-        pPVar14 = param_1->m_data;
+        pPVar14 = planes->m_data;
         *(float *)((longlong)&pPVar14[1].m_d + uVar17) =
-             (*(float *)((longlong)&pPVar14[1].m_normal.m_y + uVar17) * param_3->m_y +
-              *(float *)((longlong)&pPVar14[1].m_normal.m_x + uVar17) * param_3->m_x +
-             *(float *)((longlong)&pPVar14[1].m_normal.m_z + uVar17) * param_3->m_z) * fVar40 +
+             (*(float *)((longlong)&pPVar14[1].m_normal.m_y + uVar17) * direction->m_y +
+              *(float *)((longlong)&pPVar14[1].m_normal.m_x + uVar17) * direction->m_x +
+             *(float *)((longlong)&pPVar14[1].m_normal.m_z + uVar17) * direction->m_z) * fVar40 +
              *(float *)((longlong)&pPVar14[1].m_d + uVar17);
       }
       if (local_448.m_data[uVar25 + 2] == false) {
-        pPVar14 = param_1->m_data;
+        pPVar14 = planes->m_data;
         *(float *)((longlong)&pPVar14[2].m_d + uVar17) =
-             (*(float *)((longlong)&pPVar14[2].m_normal.m_y + uVar17) * param_3->m_y +
-              *(float *)((longlong)&pPVar14[2].m_normal.m_x + uVar17) * param_3->m_x +
-             *(float *)((longlong)&pPVar14[2].m_normal.m_z + uVar17) * param_3->m_z) * fVar40 +
+             (*(float *)((longlong)&pPVar14[2].m_normal.m_y + uVar17) * direction->m_y +
+              *(float *)((longlong)&pPVar14[2].m_normal.m_x + uVar17) * direction->m_x +
+             *(float *)((longlong)&pPVar14[2].m_normal.m_z + uVar17) * direction->m_z) * fVar40 +
              *(float *)((longlong)&pPVar14[2].m_d + uVar17);
       }
       if (local_448.m_data[uVar25 + 3] == false) {
-        pPVar14 = param_1->m_data;
+        pPVar14 = planes->m_data;
         *(float *)((longlong)&pPVar14[3].m_d + uVar17) =
-             (*(float *)((longlong)&pPVar14[3].m_normal.m_y + uVar17) * param_3->m_y +
-              *(float *)((longlong)&pPVar14[3].m_normal.m_x + uVar17) * param_3->m_x +
-             *(float *)((longlong)&pPVar14[3].m_normal.m_z + uVar17) * param_3->m_z) * fVar40 +
+             (*(float *)((longlong)&pPVar14[3].m_normal.m_y + uVar17) * direction->m_y +
+              *(float *)((longlong)&pPVar14[3].m_normal.m_x + uVar17) * direction->m_x +
+             *(float *)((longlong)&pPVar14[3].m_normal.m_z + uVar17) * direction->m_z) * fVar40 +
              *(float *)((longlong)&pPVar14[3].m_d + uVar17);
       }
       uVar25 = uVar25 + 4;
@@ -6169,11 +6175,11 @@ LAB_1429f6eed:
     lVar29 = uVar25 << 4;
     do {
       if (local_448.m_data[uVar25] == false) {
-        pPVar14 = param_1->m_data;
+        pPVar14 = planes->m_data;
         *(float *)((longlong)&pPVar14->m_d + lVar29) =
-             (*(float *)((longlong)&(pPVar14->m_normal).m_y + lVar29) * param_3->m_y +
-              *(float *)((longlong)&(pPVar14->m_normal).m_x + lVar29) * param_3->m_x +
-             *(float *)((longlong)&(pPVar14->m_normal).m_z + lVar29) * param_3->m_z) * fVar40 +
+             (*(float *)((longlong)&(pPVar14->m_normal).m_y + lVar29) * direction->m_y +
+              *(float *)((longlong)&(pPVar14->m_normal).m_x + lVar29) * direction->m_x +
+             *(float *)((longlong)&(pPVar14->m_normal).m_z + lVar29) * direction->m_z) * fVar40 +
              *(float *)((longlong)&pPVar14->m_d + lVar29);
       }
       uVar25 = uVar25 + 1;
@@ -6181,34 +6187,34 @@ LAB_1429f6eed:
       pPVar14 = local_3a8;
     } while ((longlong)uVar25 < local_3b8);
   }
-  iVar19 = local_3a0 + param_1->m_size;
-  if (param_1->m_cap < iVar19) {
-    Array<bfx::Plane>::expand_cap(param_1,iVar19);
+  iVar19 = local_3a0 + planes->m_size;
+  if (planes->m_cap < iVar19) {
+    Array<bfx::Plane>::expand_cap(planes,iVar19);
     pPVar14 = local_3a8;
   }
   pPVar27 = pPVar14 + local_3a0;
   pPVar15 = pPVar14;
   if (pPVar14 != pPVar27) {
-    iVar19 = param_1->m_size;
+    iVar19 = planes->m_size;
     do {
-      iVar28 = param_1->m_cap;
+      iVar28 = planes->m_cap;
       if (iVar28 == iVar19) {
         iVar19 = iVar28 * 2;
         auVar37 = ZEXT1664((undefined1  [16])*pPVar14);
         if (iVar28 == 0) {
           iVar19 = 1;
         }
-        Array<bfx::Plane>::expand_cap(param_1,iVar19);
-        if (param_1->m_data + param_1->m_size != (Plane *)0x0) {
-          param_1->m_data[param_1->m_size] = auVar37._0_16_;
+        Array<bfx::Plane>::expand_cap(planes,iVar19);
+        if (planes->m_data + planes->m_size != (Plane *)0x0) {
+          planes->m_data[planes->m_size] = auVar37._0_16_;
         }
       }
-      else if (param_1->m_data + iVar19 != (Plane *)0x0) {
-        param_1->m_data[iVar19] = *pPVar14;
+      else if (planes->m_data + iVar19 != (Plane *)0x0) {
+        planes->m_data[iVar19] = *pPVar14;
       }
-      param_1->m_size = param_1->m_size + 1;
+      planes->m_size = planes->m_size + 1;
       pPVar14 = pPVar14 + 1;
-      iVar19 = param_1->m_size;
+      iVar19 = planes->m_size;
       pPVar15 = local_3a8;
     } while (pPVar14 != pPVar27);
   }
@@ -6265,8 +6271,8 @@ LAB_1429f6eed:
 
 void __cdecl
 bfx::CalculatePolygonForSpecifiedFaceOfConvexVolume
-          (Plane *param_1,int param_2,int param_3,Vec3 *param_4,float param_5,
-          Array<bfx::Vec3> *param_6)
+          (Plane *pPlanes,int numPlanes,int planeIdxForCalc,Vec3 *centroid,float radius,
+          Array<bfx::Vec3> *polygonOut)
 
 {
   Vec3 *pVVar1;
@@ -6288,7 +6294,7 @@ bfx::CalculatePolygonForSpecifiedFaceOfConvexVolume
   Vec3 local_e8;
   Array<bfx::Vec3> local_d8 [8];
   
-  pPVar3 = param_1 + param_3;
+  pPVar3 = pPlanes + planeIdxForCalc;
   GetNonParallelVec(&local_e8,&pPVar3->m_normal);
   fVar8 = (pPVar3->m_normal).m_y;
   fVar9 = (pPVar3->m_normal).m_z;
@@ -6316,50 +6322,50 @@ bfx::CalculatePolygonForSpecifiedFaceOfConvexVolume
   }
   fVar5 = fVar5 * fVar7;
   fVar12 = fVar12 * fVar7;
-  fVar6 = (fVar10 * param_4->m_x + fVar8 * param_4->m_y + fVar9 * param_4->m_z) - pPVar3->m_d;
-  fVar10 = param_4->m_x - fVar10 * fVar6;
-  fVar11 = param_4->m_y - fVar8 * fVar6;
-  fVar8 = param_5 * 10.0;
-  fVar9 = param_4->m_z - fVar9 * fVar6;
-  if (param_6->m_size < 4) {
-    if (param_6->m_cap < 4) {
-      Array<bfx::Vec3>::expand_cap(param_6,4);
+  fVar6 = (fVar10 * centroid->m_x + fVar8 * centroid->m_y + fVar9 * centroid->m_z) - pPVar3->m_d;
+  fVar10 = centroid->m_x - fVar10 * fVar6;
+  fVar11 = centroid->m_y - fVar8 * fVar6;
+  fVar8 = radius * 10.0;
+  fVar9 = centroid->m_z - fVar9 * fVar6;
+  if (polygonOut->m_size < 4) {
+    if (polygonOut->m_cap < 4) {
+      Array<bfx::Vec3>::expand_cap(polygonOut,4);
     }
   }
-  else if (param_6->m_size < 5) goto LAB_1429f3aed;
-  param_6->m_size = 4;
+  else if (polygonOut->m_size < 5) goto LAB_1429f3aed;
+  polygonOut->m_size = 4;
 LAB_1429f3aed:
-  pVVar1 = param_6->m_data;
+  pVVar1 = polygonOut->m_data;
   iVar4 = 0;
   fVar7 = fVar8 * fVar2 * fVar7;
   pVVar1->m_x = fVar10 + fVar13 * fVar8;
   pVVar1->m_z = fVar9 + fVar15 * fVar8;
   pVVar1->m_y = fVar11 + fVar14 * fVar8;
-  pVVar1 = param_6->m_data;
+  pVVar1 = polygonOut->m_data;
   pVVar1[1].m_x = fVar10 + fVar5 * fVar8;
   pVVar1[1].m_y = fVar11 + fVar7;
   pVVar1[1].m_z = fVar9 + fVar12 * fVar8;
-  pVVar1 = param_6->m_data;
+  pVVar1 = polygonOut->m_data;
   pVVar1[2].m_x = fVar10 - fVar13 * fVar8;
   pVVar1[2].m_y = fVar11 - fVar14 * fVar8;
   pVVar1[2].m_z = fVar9 - fVar15 * fVar8;
-  pVVar1 = param_6->m_data;
+  pVVar1 = polygonOut->m_data;
   pVVar1[3].m_x = fVar10 - fVar5 * fVar8;
   pVVar1[3].m_z = fVar9 - fVar12 * fVar8;
   pVVar1[3].m_y = fVar11 - fVar7;
-  if (0 < param_2) {
+  if (0 < numPlanes) {
     do {
-      if (iVar4 != param_3) {
+      if (iVar4 != planeIdxForCalc) {
         local_d8[0].m_data = (Vec3 *)0x0;
         local_d8[0].m_size = 0;
         local_d8[0].m_cap = 0;
         local_d8[0].m_flags = 2;
         Array<bfx::Vec3>::expand_cap(local_d8,10);
-        ClipPolygonAgainstPlane(param_1,param_6,local_d8);
-        pVVar1 = param_6->m_data;
-        param_6->m_data = local_d8[0].m_data;
-        param_6->m_size = local_d8[0].m_size;
-        param_6->m_cap = local_d8[0].m_cap;
+        ClipPolygonAgainstPlane(pPlanes,polygonOut,local_d8);
+        pVVar1 = polygonOut->m_data;
+        polygonOut->m_data = local_d8[0].m_data;
+        polygonOut->m_size = local_d8[0].m_size;
+        polygonOut->m_cap = local_d8[0].m_cap;
         if ((pVVar1 != (Vec3 *)0x0) && ((local_d8[0].m_flags >> 8 & 1) == 0)) {
           this = g_pCurInstance->m_pMemoryManager;
           if (this->m_debugFlags == 0) {
@@ -6371,8 +6377,8 @@ LAB_1429f3aed:
         }
       }
       iVar4 = iVar4 + 1;
-      param_1 = param_1 + 1;
-    } while (iVar4 < param_2);
+      pPlanes = pPlanes + 1;
+    } while (iVar4 < numPlanes);
   }
   return;
 }
@@ -6382,7 +6388,7 @@ LAB_1429f3aed:
 
 void __cdecl
 bfx::CalcEdgesOfConvexPolyhedron
-          (Plane *param_1,int param_2,bool param_3,Array<bfx::LineSeg> *param_4)
+          (Plane *pPlanes,int numPlanes,bool inwardPlaneNormals,Array<bfx::LineSeg> *edgesOut)
 
 {
   LineSeg *pLVar1;
@@ -6421,18 +6427,18 @@ bfx::CalcEdgesOfConvexPolyhedron
   float local_f4;
   undefined1 local_58 [16];
   
-  if (0 < param_2) {
+  if (0 < numPlanes) {
     local_58 = in_ZMM6._0_16_;
     uVar18 = 0x80000000;
     local_res10 = 0;
     auVar20 = ZEXT1264(ZEXT812(0));
-    pPVar11 = param_1;
+    pPVar11 = pPlanes;
     do {
       iVar9 = local_res10 + 1;
       local_120 = iVar9;
       local_118 = pPVar11;
       local_110 = pPVar11;
-      for (; iVar9 < param_2; iVar9 = iVar9 + 1) {
+      for (; iVar9 < numPlanes; iVar9 = iVar9 + 1) {
         local_110 = local_110 + 1;
         bVar8 = IntersectTwoPlanes(pPVar11,local_110,&local_138);
         if (bVar8) {
@@ -6441,7 +6447,7 @@ bfx::CalcEdgesOfConvexPolyhedron
           auVar17 = ZEXT464(0x7effffff);
           local_158.m_pos.m_z = local_138.m_pos.m_z;
           bVar12 = 1;
-          pfVar13 = &(param_1->m_normal).m_z;
+          pfVar13 = &(pPlanes->m_normal).m_z;
           local_158.m_pos.m_x = local_138.m_pos.m_x;
           local_158.m_pos.m_y = local_138.m_pos.m_y;
           uVar7 = local_158.m_pos._0_8_;
@@ -6451,7 +6457,7 @@ bfx::CalcEdgesOfConvexPolyhedron
           local_158.m_dir.m_z = local_138.m_dir.m_z;
           local_158.m_minS = -1.7014117e+38;
           local_158.m_maxS = 1.7014117e+38;
-          pPVar11 = param_1;
+          pPVar11 = pPlanes;
           fVar24 = local_138.m_pos.m_z;
           fVar25 = local_158.m_pos.m_y;
           fVar22 = local_138.m_dir.m_y;
@@ -6460,7 +6466,7 @@ bfx::CalcEdgesOfConvexPolyhedron
           local_158.m_pos._0_8_ = uVar7;
           do {
             if ((iVar10 != local_res10) && (iVar10 != iVar9)) {
-              if (param_3) {
+              if (inwardPlaneNormals) {
                 bVar8 = ClipLineSegParameterizedAgainstPlane(pPVar11,&local_158);
                 auVar17 = ZEXT464((uint)local_158.m_maxS);
                 auVar16 = ZEXT464((uint)local_158.m_minS);
@@ -6530,17 +6536,17 @@ LAB_1429f2a21:
             iVar10 = iVar10 + 1;
             pPVar11 = pPVar11 + 1;
             pfVar13 = pfVar13 + 4;
-          } while (iVar10 < param_2);
+          } while (iVar10 < numPlanes);
           pPVar11 = local_118;
           if (bVar12 != 0) {
-            iVar10 = param_4->m_cap;
+            iVar10 = edgesOut->m_cap;
             fVar14 = auVar17._0_4_;
             local_138.m_dir.m_z = fVar21 * fVar14 + fVar24;
             fVar15 = auVar16._0_4_;
             auVar3 = vunpcklps_avx(ZEXT416((uint)(fVar23 * fVar15 + local_158.m_pos.m_x)),
                                    ZEXT416((uint)(fVar22 * fVar15 + fVar25)));
             local_138.m_pos.m_z = fVar21 * fVar15 + fVar24;
-            iVar2 = param_4->m_size;
+            iVar2 = edgesOut->m_size;
             local_138.m_pos._0_8_ = auVar3._0_8_;
             auVar3 = vunpcklps_avx(ZEXT416((uint)(fVar23 * fVar14 + local_158.m_pos.m_x)),
                                    ZEXT416((uint)(fVar22 * fVar14 + fVar25)));
@@ -6555,10 +6561,10 @@ LAB_1429f2a21:
               else {
                 iVar10 = iVar10 * 2;
               }
-              Array<bfx::LineSeg>::expand_cap(param_4,iVar10);
-              iVar2 = param_4->m_size;
+              Array<bfx::LineSeg>::expand_cap(edgesOut,iVar10);
+              iVar2 = edgesOut->m_size;
             }
-            pLVar1 = param_4->m_data + iVar2;
+            pLVar1 = edgesOut->m_data + iVar2;
             if (pLVar1 != (LineSeg *)0x0) {
               uVar6 = local_138.m_pos.m_z;
               uVar4 = local_138.m_pos.m_x;
@@ -6570,14 +6576,14 @@ LAB_1429f2a21:
               (pLVar1->m_v1).m_y = local_138.m_dir.m_y;
               (pLVar1->m_v1).m_z = local_138.m_dir.m_z;
             }
-            param_4->m_size = param_4->m_size + 1;
+            edgesOut->m_size = edgesOut->m_size + 1;
             pPVar11 = local_118;
           }
         }
       }
       pPVar11 = pPVar11 + 1;
       local_res10 = local_120;
-    } while (local_120 < param_2);
+    } while (local_120 < numPlanes);
   }
   return;
 }
@@ -6595,14 +6601,14 @@ ColliderManager * __thiscall bfx::ColliderManager::ColliderManager(ColliderManag
 {
   uint *puVar1;
   MemoryManager *pMVar2;
-  bfxMemTag bVar3;
-  Pool *pPVar4;
-  List<bfx::ProbeReq_*> *pLVar5;
-  Pool *pPVar6;
-  BlockHeader *pBVar7;
-  Node *pNVar8;
+  bfxMemTag tag;
+  Pool *pPVar3;
+  List<bfx::ProbeReq_*> *pLVar4;
+  Pool *pPVar5;
+  BlockHeader *pBVar6;
+  Node *pNVar7;
   
-  pPVar6 = (Pool *)0x0;
+  pPVar5 = (Pool *)0x0;
   this->m_pCollider = (Collider *)0x0;
   this->m_pSpaceCollider = (SpaceCollider *)0x0;
   this->m_enableBatchProbeRequests = false;
@@ -6611,13 +6617,13 @@ ColliderManager * __thiscall bfx::ColliderManager::ColliderManager(ColliderManag
   this->m_nextRequestID = 0;
   pMVar2 = g_pCurInstance->m_pMemoryManager;
   if (pMVar2->m_debugFlags == 0) {
-    pPVar4 = (Pool *)(**(code **)*pMVar2->m_pCustomAllocator)(pMVar2->m_pCustomAllocator,0x28);
+    pPVar3 = (Pool *)(**(code **)*pMVar2->m_pCustomAllocator)(pMVar2->m_pCustomAllocator,0x28);
   }
   else {
-    pPVar4 = MemoryManager::Malloc(pMVar2,0x28,MEM_BFXSYSTEM,8);
+    pPVar3 = MemoryManager::Malloc(pMVar2,0x28,MEM_BFXSYSTEM,8);
   }
-  if (pPVar4 == (Pool *)0x0) {
-    pPVar4 = pPVar6;
+  if (pPVar3 == (Pool *)0x0) {
+    pPVar3 = pPVar5;
     if (pMVar2->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
       OutOfMemoryCrash();
     }
@@ -6626,19 +6632,19 @@ ColliderManager * __thiscall bfx::ColliderManager::ColliderManager(ColliderManag
     }
   }
   else {
-    pPVar4 = Pool::Pool(pPVar4,0x60,100,MEM_BFXSYSTEM);
+    pPVar3 = Pool::Pool(pPVar3,0x60,100,MEM_BFXSYSTEM);
   }
-  this->m_pProbeRequestPool = pPVar4;
+  this->m_pProbeRequestPool = pPVar3;
   pMVar2 = g_pCurInstance->m_pMemoryManager;
   if (pMVar2->m_debugFlags == 0) {
-    pLVar5 = (List<bfx::ProbeReq_*> *)
+    pLVar4 = (List<bfx::ProbeReq_*> *)
              (**(code **)*pMVar2->m_pCustomAllocator)(pMVar2->m_pCustomAllocator,0x18);
   }
   else {
-    pLVar5 = MemoryManager::Malloc(pMVar2,0x18,MEM_BFXSYSTEM,8);
+    pLVar4 = MemoryManager::Malloc(pMVar2,0x18,MEM_BFXSYSTEM,8);
   }
-  bVar3 = MEM_BFXSYSTEM;
-  if (pLVar5 == (List<bfx::ProbeReq_*> *)0x0) {
+  tag = MEM_BFXSYSTEM;
+  if (pLVar4 == (List<bfx::ProbeReq_*> *)0x0) {
     if (pMVar2->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
       OutOfMemoryCrash();
       this->m_pPendingRequests = (List<bfx::ProbeReq_*> *)0x0;
@@ -6649,17 +6655,17 @@ ColliderManager * __thiscall bfx::ColliderManager::ColliderManager(ColliderManag
     }
   }
   else {
-    pLVar5->m_pPool = (Pool *)0x0;
-    (pLVar5->m_poolAutoPtr).m_data = (Pool *)0x0;
-    pLVar5->m_pEnd = (Node *)0x0;
+    pLVar4->m_pPool = (Pool *)0x0;
+    (pLVar4->m_poolAutoPtr).m_data = (Pool *)0x0;
+    pLVar4->m_pEnd = (Node *)0x0;
     pMVar2 = g_pCurInstance->m_pMemoryManager;
     if (pMVar2->m_debugFlags == 0) {
-      pPVar4 = (Pool *)(**(code **)*pMVar2->m_pCustomAllocator)(pMVar2->m_pCustomAllocator,0x28);
+      pPVar3 = (Pool *)(**(code **)*pMVar2->m_pCustomAllocator)(pMVar2->m_pCustomAllocator,0x28);
     }
     else {
-      pPVar4 = MemoryManager::Malloc(pMVar2,0x28,MEM_DEFAULT,8);
+      pPVar3 = MemoryManager::Malloc(pMVar2,0x28,MEM_DEFAULT,8);
     }
-    if (pPVar4 == (Pool *)0x0) {
+    if (pPVar3 == (Pool *)0x0) {
       if (pMVar2->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
         OutOfMemoryCrash();
       }
@@ -6668,27 +6674,27 @@ ColliderManager * __thiscall bfx::ColliderManager::ColliderManager(ColliderManag
       }
     }
     else {
-      pPVar6 = Pool::Pool(pPVar4,0x18,100,bVar3);
+      pPVar5 = Pool::Pool(pPVar3,0x18,100,tag);
     }
-    pLVar5->m_pPool = pPVar6;
-    (pLVar5->m_poolAutoPtr).m_data = pPVar6;
-    pPVar6 = pLVar5->m_pPool;
-    pNVar8 = (Node *)(pPVar6->m_data).m_pUnused;
-    if (pNVar8 == (Node *)0x0) {
-      pBVar7 = Pool::AllocBlock((pPVar6->m_data).m_nodeSize,(pPVar6->m_data).m_numNodesPerBlock,
-                                (pPVar6->m_data).m_tag);
-      puVar1 = &(pPVar6->m_data).m_numBlocksAllocated;
+    pLVar4->m_pPool = pPVar5;
+    (pLVar4->m_poolAutoPtr).m_data = pPVar5;
+    pPVar5 = pLVar4->m_pPool;
+    pNVar7 = (Node *)(pPVar5->m_data).m_pUnused;
+    if (pNVar7 == (Node *)0x0) {
+      pBVar6 = Pool::AllocBlock((pPVar5->m_data).m_nodeSize,(pPVar5->m_data).m_numNodesPerBlock,
+                                (pPVar5->m_data).m_tag);
+      puVar1 = &(pPVar5->m_data).m_numBlocksAllocated;
       *puVar1 = *puVar1 + 1;
-      pBVar7->m_pNext = (pPVar6->m_data).m_pHead;
-      (pPVar6->m_data).m_pHead = pBVar7;
-      pNVar8 = (Node *)(pBVar7 + 1);
-      (pPVar6->m_data).m_pUnused = (Node *)pNVar8;
+      pBVar6->m_pNext = (pPVar5->m_data).m_pHead;
+      (pPVar5->m_data).m_pHead = pBVar6;
+      pNVar7 = (Node *)(pBVar6 + 1);
+      (pPVar5->m_data).m_pUnused = (Node *)pNVar7;
     }
-    (pPVar6->m_data).m_pUnused = (Node *)pNVar8->m_val;
-    pLVar5->m_pEnd = pNVar8;
-    pNVar8->m_pNext = pNVar8;
-    pLVar5->m_pEnd->m_pPrev = pLVar5->m_pEnd;
-    this->m_pPendingRequests = pLVar5;
+    (pPVar5->m_data).m_pUnused = (Node *)pNVar7->m_val;
+    pLVar4->m_pEnd = pNVar7;
+    pNVar7->m_pNext = pNVar7;
+    pLVar4->m_pEnd->m_pPrev = pLVar4->m_pEnd;
+    this->m_pPendingRequests = pLVar4;
   }
   return this;
 }
@@ -6705,9 +6711,9 @@ void __thiscall bfx::ColliderManager::~ColliderManager(ColliderManager *this)
 {
   Pool *pPVar1;
   MemoryManager *pMVar2;
-  List<bfx::ProbeReq_*> *pLVar3;
+  List<bfx::ProbeReq_*> *ptr;
+  Node *pNVar3;
   Node *pNVar4;
-  Node *pNVar5;
   
   pPVar1 = this->m_pProbeRequestPool;
   if (pPVar1 != (Pool *)0x0) {
@@ -6720,21 +6726,21 @@ void __thiscall bfx::ColliderManager::~ColliderManager(ColliderManager *this)
       MemoryManager::Free(pMVar2,pPVar1);
     }
   }
-  pLVar3 = this->m_pPendingRequests;
+  ptr = this->m_pPendingRequests;
   this->m_pProbeRequestPool = (Pool *)0x0;
-  if (pLVar3 != (List<bfx::ProbeReq_*> *)0x0) {
-    if ((pLVar3->m_poolAutoPtr).m_data == (Pool *)0x0) {
-      pLVar3->m_pEnd->m_pPrev->m_pNext = (Node *)0x0;
-      pNVar5 = pLVar3->m_pEnd;
-      while (pNVar5 != (Node *)0x0) {
-        pPVar1 = pLVar3->m_pPool;
-        pNVar4 = pNVar5->m_pNext;
-        pNVar5->m_val = (ProbeReq *)(pPVar1->m_data).m_pUnused;
-        (pPVar1->m_data).m_pUnused = (Node *)pNVar5;
-        pNVar5 = pNVar4;
+  if (ptr != (List<bfx::ProbeReq_*> *)0x0) {
+    if ((ptr->m_poolAutoPtr).m_data == (Pool *)0x0) {
+      ptr->m_pEnd->m_pPrev->m_pNext = (Node *)0x0;
+      pNVar4 = ptr->m_pEnd;
+      while (pNVar4 != (Node *)0x0) {
+        pPVar1 = ptr->m_pPool;
+        pNVar3 = pNVar4->m_pNext;
+        pNVar4->m_val = (ProbeReq *)(pPVar1->m_data).m_pUnused;
+        (pPVar1->m_data).m_pUnused = (Node *)pNVar4;
+        pNVar4 = pNVar3;
       }
     }
-    pPVar1 = (pLVar3->m_poolAutoPtr).m_data;
+    pPVar1 = (ptr->m_poolAutoPtr).m_data;
     if (pPVar1 != (Pool *)0x0) {
       Pool::~Pool(pPVar1);
       pMVar2 = g_pCurInstance->m_pMemoryManager;
@@ -6750,7 +6756,7 @@ void __thiscall bfx::ColliderManager::~ColliderManager(ColliderManager *this)
       (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
     }
     else {
-      MemoryManager::Free(pMVar2,pLVar3);
+      MemoryManager::Free(pMVar2,ptr);
     }
   }
   this->m_pPendingRequests = (List<bfx::ProbeReq_*> *)0x0;

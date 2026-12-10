@@ -48,15 +48,15 @@ BgTrajectory * __thiscall BgTrajectory::BgTrajectory(BgTrajectory *this)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __thiscall
-BgTrajectory::EvaluateTrajectories(BgTrajectory *this,int param_1,vec3_t *param_2,vec3_t *param_3)
+BgTrajectory::EvaluateTrajectories(BgTrajectory *this,int atTime,vec3_t *outPos,vec3_t *outAng)
 
 {
   short sVar1;
   int iVar2;
-  LerpEntityState *pLVar3;
-  char cVar4;
-  DObj *pDVar5;
-  uint uVar6;
+  LerpEntityState *tr;
+  char cVar3;
+  DObj *obj;
+  uint uVar4;
   undefined1 auStackY_b8 [32];
   vec3_t local_78;
   vec3_t local_68;
@@ -70,9 +70,9 @@ BgTrajectory::EvaluateTrajectories(BgTrajectory *this,int param_1,vec3_t *param_
   }
   iVar2 = *(int *)&this->m_es->pos;
   if (iVar2 == 0x16) {
-    cVar4 = (**(code **)(this->_padding_ + 0x10))(this);
-    if (cVar4 == '\0') {
-      pDVar5 = GTrajectory::GetDObj((GTrajectory *)this);
+    cVar3 = (**(code **)(this->_padding_ + 0x10))(this);
+    if (cVar3 == '\0') {
+      obj = GTrajectory::GetDObj((GTrajectory *)this);
     }
     else {
       if ((*(byte *)(this[1]._padding_ + 0x288) & 1) == 0) {
@@ -80,8 +80,8 @@ BgTrajectory::EvaluateTrajectories(BgTrajectory *this,int param_1,vec3_t *param_
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trajectory.h",0x3c,
                            ASSERT_TYPE_ASSERT,"(CENextValid( m_cent ))","%s");
       }
-      uVar6 = (uint)*(short *)(this[1]._padding_ + 400);
-      if (0x9e4 < uVar6) {
+      uVar4 = (uint)*(short *)(this[1]._padding_ + 400);
+      if (0x9e4 < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
                            ASSERT_TYPE_ASSERT,
@@ -94,17 +94,17 @@ BgTrajectory::EvaluateTrajectories(BgTrajectory *this,int param_1,vec3_t *param_
                            ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                            "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
       }
-      uVar6 = uVar6 + *(uint *)&this[1].m_es * 0x9e5;
-      if (0x13c9 < uVar6) {
+      uVar4 = uVar4 + *(uint *)&this[1].m_es * 0x9e5;
+      if (0x13c9 < uVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
                            ASSERT_TYPE_ASSERT,
                            "( ( (unsigned)handle < ( sizeof( *array_counter( clientObjMap ) ) + 0 ) ) )"
                            ,"%s\n\t( handle ) = %i");
       }
-      sVar1 = clientObjMap[(int)uVar6];
+      sVar1 = clientObjMap[(int)uVar4];
       if (sVar1 == 0) {
-        pDVar5 = (DObj *)0x0;
+        obj = (DObj *)0x0;
       }
       else {
         if (s_objCount <= (uint)(int)sVar1) {
@@ -114,45 +114,45 @@ BgTrajectory::EvaluateTrajectories(BgTrajectory *this,int param_1,vec3_t *param_
                              "( ( !objIndex || ( (unsigned)objIndex < s_objCount ) ) )",
                              "%s\n\t( objIndex ) = %i");
         }
-        pDVar5 = (DObj *)(s_objBuf + (uint)(int)sVar1);
+        obj = (DObj *)(s_objBuf + (uint)(int)sVar1);
       }
     }
-    pLVar3 = this->m_es;
-    if (pLVar3 == (LerpEntityState *)0x0) {
+    tr = this->m_es;
+    if (tr == (LerpEntityState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.cpp",0x26c,
                          ASSERT_TYPE_ASSERT,"(es)","%s");
     }
-    if (*(int *)&pLVar3->pos == 0x16) {
-      GetAbsoluteAnimMovement(this,pLVar3,pDVar5,param_1,&local_78,&local_68);
+    if (*(int *)&tr->pos == 0x16) {
+      GetAbsoluteAnimMovement(this,tr,obj,atTime,&local_78,&local_68);
     }
     else {
-      EvaluateTrajectoryInternal(this,&pLVar3->pos,param_1,&local_78);
-      EvaluateTrajectoryInternal(this,(trajectory_t_secure *)&pLVar3->apos,param_1,&local_68);
+      EvaluateTrajectoryInternal(this,&tr->pos,atTime,&local_78);
+      EvaluateTrajectoryInternal(this,(trajectory_t_secure *)&tr->apos,atTime,&local_68);
     }
-    if (param_2 != (vec3_t *)0x0) {
-      param_2->v[0] = local_78.v[0];
-      param_2->v[2] = local_78.v[2];
-      param_2->v[1] = local_78.v[1];
+    if (outPos != (vec3_t *)0x0) {
+      outPos->v[0] = local_78.v[0];
+      outPos->v[2] = local_78.v[2];
+      outPos->v[1] = local_78.v[1];
     }
-    if (param_3 != (vec3_t *)0x0) {
-      param_3->v[0] = local_68.v[0];
-      param_3->v[2] = local_68.v[2];
-      param_3->v[1] = local_68.v[1];
+    if (outAng != (vec3_t *)0x0) {
+      outAng->v[0] = local_68.v[0];
+      outAng->v[2] = local_68.v[2];
+      outAng->v[1] = local_68.v[1];
     }
   }
   else {
-    if (param_2 != (vec3_t *)0x0) {
+    if (outPos != (vec3_t *)0x0) {
       if (iVar2 == 10) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.cpp",0x34,
                            ASSERT_TYPE_ASSERT,"(m_es->pos.trType != TR_SLERP)",
                            "%s\n\tTR_SLERP trajectories cannot be used for position.");
       }
-      EvaluateTrajectoryInternal(this,&this->m_es->pos,param_1,param_2);
+      EvaluateTrajectoryInternal(this,&this->m_es->pos,atTime,outPos);
     }
-    if (param_3 != (vec3_t *)0x0) {
-      EvaluateTrajectoryInternal(this,(trajectory_t_secure *)&this->m_es->apos,param_1,param_3);
+    if (outAng != (vec3_t *)0x0) {
+      EvaluateTrajectoryInternal(this,(trajectory_t_secure *)&this->m_es->apos,atTime,outAng);
     }
   }
   return;
@@ -177,7 +177,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __thiscall BgTrajectory::EvaluatePosTrajectory(BgTrajectory *this,int param_1,vec3_t *param_2)
+void __thiscall BgTrajectory::EvaluatePosTrajectory(BgTrajectory *this,int atTime,vec3_t *outPos)
 
 {
   if (this->m_es == (LerpEntityState *)0x0) {
@@ -185,7 +185,7 @@ void __thiscall BgTrajectory::EvaluatePosTrajectory(BgTrajectory *this,int param
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.cpp",0x42,
                        ASSERT_TYPE_ASSERT,"(m_es)","%s");
   }
-  EvaluateTrajectories(this,param_1,param_2,(vec3_t *)0x0);
+  EvaluateTrajectories(this,atTime,outPos,(vec3_t *)0x0);
   return;
 }
 
@@ -194,7 +194,7 @@ void __thiscall BgTrajectory::EvaluatePosTrajectory(BgTrajectory *this,int param
 
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __thiscall BgTrajectory::EvaluateAngTrajectory(BgTrajectory *this,int param_1,vec3_t *param_2)
+void __thiscall BgTrajectory::EvaluateAngTrajectory(BgTrajectory *this,int atTime,vec3_t *outAng)
 
 {
   if (this->m_es == (LerpEntityState *)0x0) {
@@ -202,7 +202,7 @@ void __thiscall BgTrajectory::EvaluateAngTrajectory(BgTrajectory *this,int param
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.cpp",0x4a,
                        ASSERT_TYPE_ASSERT,"(m_es)","%s");
   }
-  EvaluateTrajectories(this,param_1,(vec3_t *)0x0,param_2);
+  EvaluateTrajectories(this,atTime,(vec3_t *)0x0,outAng);
   return;
 }
 
@@ -212,8 +212,7 @@ void __thiscall BgTrajectory::EvaluateAngTrajectory(BgTrajectory *this,int param
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __thiscall
-BgTrajectory::EvaluateTrajectoryDeltas
-          (BgTrajectory *this,int param_1,vec3_t *param_2,vec3_t *param_3)
+BgTrajectory::EvaluateTrajectoryDeltas(BgTrajectory *this,int atTime,vec3_t *outPos,vec3_t *outAng)
 
 {
   if (this->m_es == (LerpEntityState *)0x0) {
@@ -221,11 +220,11 @@ BgTrajectory::EvaluateTrajectoryDeltas
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.cpp",0x52,
                        ASSERT_TYPE_ASSERT,"(m_es)","%s");
   }
-  if (param_2 != (vec3_t *)0x0) {
-    EvaluateTrajectoryDeltaInternal(this,&this->m_es->pos,param_1,param_2);
+  if (outPos != (vec3_t *)0x0) {
+    EvaluateTrajectoryDeltaInternal(this,&this->m_es->pos,atTime,outPos);
   }
-  if (param_3 != (vec3_t *)0x0) {
-    EvaluateTrajectoryDeltaInternal(this,(trajectory_t_secure *)&this->m_es->apos,param_1,param_3);
+  if (outAng != (vec3_t *)0x0) {
+    EvaluateTrajectoryDeltaInternal(this,(trajectory_t_secure *)&this->m_es->apos,atTime,outAng);
   }
   return;
 }
@@ -236,7 +235,7 @@ BgTrajectory::EvaluateTrajectoryDeltas
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __thiscall
-BgTrajectory::EvaluatePosTrajectoryDelta(BgTrajectory *this,int param_1,vec3_t *param_2)
+BgTrajectory::EvaluatePosTrajectoryDelta(BgTrajectory *this,int atTime,vec3_t *outPos)
 
 {
   if (this->m_es == (LerpEntityState *)0x0) {
@@ -244,8 +243,8 @@ BgTrajectory::EvaluatePosTrajectoryDelta(BgTrajectory *this,int param_1,vec3_t *
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.cpp",0x52,
                        ASSERT_TYPE_ASSERT,"(m_es)","%s");
   }
-  if (param_2 != (vec3_t *)0x0) {
-    EvaluateTrajectoryDeltaInternal(this,&this->m_es->pos,param_1,param_2);
+  if (outPos != (vec3_t *)0x0) {
+    EvaluateTrajectoryDeltaInternal(this,&this->m_es->pos,atTime,outPos);
   }
   return;
 }
@@ -256,7 +255,7 @@ BgTrajectory::EvaluatePosTrajectoryDelta(BgTrajectory *this,int param_1,vec3_t *
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __thiscall
-BgTrajectory::EvaluateAngTrajectoryDelta(BgTrajectory *this,int param_1,vec3_t *param_2)
+BgTrajectory::EvaluateAngTrajectoryDelta(BgTrajectory *this,int atTime,vec3_t *outAng)
 
 {
   if (this->m_es == (LerpEntityState *)0x0) {
@@ -264,8 +263,8 @@ BgTrajectory::EvaluateAngTrajectoryDelta(BgTrajectory *this,int param_1,vec3_t *
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.cpp",0x52,
                        ASSERT_TYPE_ASSERT,"(m_es)","%s");
   }
-  if (param_2 != (vec3_t *)0x0) {
-    EvaluateTrajectoryDeltaInternal(this,(trajectory_t_secure *)&this->m_es->apos,param_1,param_2);
+  if (outAng != (vec3_t *)0x0) {
+    EvaluateTrajectoryDeltaInternal(this,(trajectory_t_secure *)&this->m_es->apos,atTime,outAng);
   }
   return;
 }
@@ -276,22 +275,22 @@ BgTrajectory::EvaluateAngTrajectoryDelta(BgTrajectory *this,int param_1,vec3_t *
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __cdecl
-BgTrajectory::LegacyEvaluateTrajectory(trajectory_t_secure *param_1,int param_2,vec3_t *param_3)
+BgTrajectory::LegacyEvaluateTrajectory(trajectory_t_secure *tr,int atTime,vec3_t *result)
 
 {
   BgTrajectory local_28;
   
-  if (*(int *)param_1 == 0x16) {
+  if (*(int *)tr == 0x16) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.cpp",0x6e,
                        ASSERT_TYPE_ASSERT,"(tr->trType != TR_ANIMATED_MOVER)","%s");
   }
-  if (*(int *)param_1 - 0xeU < 6) {
+  if (*(int *)tr - 0xeU < 6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.cpp",0x6f,
                        ASSERT_TYPE_ASSERT,"(!IsTrackingTrajectory( tr ))","%s");
   }
-  if (*(int *)param_1 - 0x14U < 2) {
+  if (*(int *)tr - 0x14U < 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.cpp",0x70,
                        ASSERT_TYPE_ASSERT,
@@ -303,7 +302,7 @@ BgTrajectory::LegacyEvaluateTrajectory(trajectory_t_secure *param_1,int param_2,
   local_28._padding_ =
        (longlong)
        &`BgTrajectory::LegacyEvaluateTrajectory'::`2'::BgTrajectoryLegacySupport::_vftable_;
-  EvaluateTrajectoryInternal(&local_28,param_1,param_2,param_3);
+  EvaluateTrajectoryInternal(&local_28,tr,atTime,result);
   return;
 }
 
@@ -323,7 +322,7 @@ int __thiscall
 
 bool __thiscall
 `BgTrajectory::LegacyEvaluateTrajectory'::__l2::BgTrajectoryLegacySupport::GetTargetPos
-          (void *this,vec3_t *param_1)
+          (void *this,vec3_t *outPos)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -350,7 +349,7 @@ bool __thiscall
 
 void __thiscall
 BgTrajectory::UpdateTrackedTrajectoryDelta
-          (BgTrajectory *this,trajectory_t_secure *param_1,vec3_t *param_2,float param_3)
+          (BgTrajectory *this,trajectory_t_secure *tr,vec3_t *result,float deltaTime)
 
 {
   float fVar1;
@@ -366,16 +365,16 @@ BgTrajectory::UpdateTrackedTrajectoryDelta
   
   local_40 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (0.001 <= param_3) {
-    UpdateTrackedTrajectory(this,param_1,&local_38,param_3);
-    Trajectory_GetTrBase(param_1,&local_50);
-    fVar5 = 1.0 / param_3;
+  if (0.001 <= deltaTime) {
+    UpdateTrackedTrajectory(this,tr,&local_38,deltaTime);
+    Trajectory_GetTrBase(tr,&local_50);
+    fVar5 = 1.0 / deltaTime;
     fVar1 = fVar5 * (local_38.v[0] - local_50.v[0]);
-    param_2->v[0] = fVar1;
+    result->v[0] = fVar1;
     fVar2 = fVar5 * (local_38.v[1] - local_50.v[1]);
-    param_2->v[1] = fVar2;
+    result->v[1] = fVar2;
     fVar5 = fVar5 * (local_38.v[2] - local_50.v[2]);
-    param_2->v[2] = fVar5;
+    result->v[2] = fVar5;
     if (((((uint)fVar1 & 0x7f800000) == 0x7f800000) || (((uint)fVar2 & 0x7f800000) == 0x7f800000))
        || (((uint)fVar5 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
@@ -391,8 +390,8 @@ BgTrajectory::UpdateTrackedTrajectoryDelta
     }
   }
   else {
-    *(undefined8 *)param_2 = 0;
-    param_2->v[2] = 0.0;
+    *(undefined8 *)result = 0;
+    result->v[2] = 0.0;
   }
   return;
 }
@@ -402,10 +401,10 @@ BgTrajectory::UpdateTrackedTrajectoryDelta
 
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __cdecl BgTrajectory::IsTrackingTrajectoryType(trType_t *param_1)
+bool __cdecl BgTrajectory::IsTrackingTrajectoryType(trType_t *type)
 
 {
-  return (uint)(*(undefined4 *)param_1 - TR_FIRST_TRACK_LOCK) < 6;
+  return (uint)(*(undefined4 *)type - TR_FIRST_TRACK_LOCK) < 6;
 }
 
 
@@ -413,10 +412,10 @@ bool __cdecl BgTrajectory::IsTrackingTrajectoryType(trType_t *param_1)
 
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __cdecl BgTrajectory::IsTrackingTrajectory(trajectory_t_secure *param_1)
+bool __cdecl BgTrajectory::IsTrackingTrajectory(trajectory_t_secure *tr)
 
 {
-  return *(int *)param_1 - 0xeU < 6;
+  return *(int *)tr - 0xeU < 6;
 }
 
 
@@ -433,7 +432,7 @@ bool __cdecl BgTrajectory::IsTrackingTrajectory(trajectory_t_secure *param_1)
 
 void __thiscall
 BgTrajectory::UpdateTrackedTrajectory
-          (BgTrajectory *this,trajectory_t_secure *param_1,vec3_t *param_2,float param_3)
+          (BgTrajectory *this,trajectory_t_secure *tr,vec3_t *result,float deltaTime)
 
 {
   undefined1 auVar1 [16];
@@ -470,13 +469,13 @@ BgTrajectory::UpdateTrackedTrajectory
   ulonglong local_b0;
   
   auVar15._4_60_ = in_register_000012c4;
-  auVar15._0_4_ = param_3;
+  auVar15._0_4_ = deltaTime;
   local_e0 = 0xfffffffffffffffe;
   local_b0 = __security_cookie ^ (ulonglong)auStackY_138;
   auVar15 = ZEXT1664(auVar15._0_16_);
   cVar2 = (**(code **)(this->_padding_ + 8))(this,&local_d8);
   if ((cVar2 != '\0') && (fVar14 = 0.0, 0.0 < auVar15._0_4_)) {
-    pvVar5 = &param_1->trDelta;
+    pvVar5 = &tr->trDelta;
     fVar8 = 0.001;
     bVar3 = VecNCompareCustomEpsilon(pvVar5->v,vec3_origin.v,0.001,3);
     if (!bVar3) {
@@ -489,13 +488,13 @@ BgTrajectory::UpdateTrackedTrajectory
       }
       fVar12 = auVar15._0_4_;
       fVar11 = fVar12 * pvVar5->v[0];
-      fVar9 = fVar12 * (param_1->trDelta).v[1];
-      fVar12 = fVar12 * (param_1->trDelta).v[2];
-      Trajectory_GetTrBase(param_1,&local_f0);
+      fVar9 = fVar12 * (tr->trDelta).v[1];
+      fVar12 = fVar12 * (tr->trDelta).v[2];
+      Trajectory_GetTrBase(tr,&local_f0);
       fVar13 = auVar15._0_4_;
-      param_2->v[0] = fVar11 + local_f0.v[0];
-      param_2->v[1] = fVar9 + local_f0.v[1];
-      param_2->v[2] = fVar12 + local_f0.v[2];
+      result->v[0] = fVar11 + local_f0.v[0];
+      result->v[1] = fVar9 + local_f0.v[1];
+      result->v[2] = fVar12 + local_f0.v[2];
       auVar7 = ZEXT416((uint)SQRT(fVar11 * fVar11 + fVar9 * fVar9 + fVar12 * fVar12));
       auVar1 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
       auVar17 = ZEXT464(0x3f800000);
@@ -511,7 +510,7 @@ BgTrajectory::UpdateTrackedTrajectory
         fVar9 = (local_d4 - local_f0.v[1]) - fVar6 * fVar9 * fVar8;
         fVar12 = (local_d0 - local_f0.v[2]) - fVar6 * fVar12 * fVar8;
         auVar10 = ZEXT1664(auVar16);
-        if (*(int *)param_1 != 0x13) {
+        if (*(int *)tr != 0x13) {
           local_c8 = Dvar_GetFloat_Internal_DebugName
                                (DCONST_DVARMPFLT_trackTrajectory1,"trackTrajectory1");
           local_c4 = Dvar_GetFloat_Internal_DebugName
@@ -524,17 +523,17 @@ BgTrajectory::UpdateTrackedTrajectory
                                (DCONST_DVARMPFLT_trackTrajectory5,"trackTrajectory5");
           auVar16 = auVar17._0_16_;
           fVar13 = auVar15._0_4_;
-          if (4 < *(int *)param_1 - 0xeU) {
+          if (4 < *(int *)tr - 0xeU) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.cpp",0xda
                                ,ASSERT_TYPE_ASSERT,"(unsigned)( trackType ) < (unsigned)( 5 )",
                                "trackType doesn\'t index TR_NUM_LOCK_STRENGTHS\n\t%i not in [0, %i)"
                               );
           }
-          auVar10 = ZEXT464(auStack_100[*(int *)param_1]);
+          auVar10 = ZEXT464(auStack_100[*(int *)tr]);
         }
-        fVar6 = SQRT(pvVar5->v[0] * pvVar5->v[0] + (param_1->trDelta).v[1] * (param_1->trDelta).v[1]
-                     + (param_1->trDelta).v[2] * (param_1->trDelta).v[2]);
+        fVar6 = SQRT(pvVar5->v[0] * pvVar5->v[0] + (tr->trDelta).v[1] * (tr->trDelta).v[1] +
+                     (tr->trDelta).v[2] * (tr->trDelta).v[2]);
         if (fVar6 == fVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.cpp",0xe0,
@@ -543,12 +542,12 @@ BgTrajectory::UpdateTrackedTrajectory
         fVar8 = (fVar6 * fVar13) / fVar8;
         fVar8 = I_fclamp(fVar8 * fVar8,0.0,auVar16._0_4_);
         fVar8 = fVar8 * auVar10._0_4_;
-        local_f8 = fVar11 * fVar8 + param_2->v[0];
-        param_2->v[0] = local_f8;
-        fVar14 = fVar9 * fVar8 + param_2->v[1];
-        param_2->v[1] = fVar14;
-        fVar8 = fVar12 * fVar8 + param_2->v[2];
-        param_2->v[2] = fVar8;
+        local_f8 = fVar11 * fVar8 + result->v[0];
+        result->v[0] = local_f8;
+        fVar14 = fVar9 * fVar8 + result->v[1];
+        result->v[1] = fVar14;
+        fVar8 = fVar12 * fVar8 + result->v[2];
+        result->v[2] = fVar8;
         if (((((uint)local_f8 & 0x7f800000) == 0x7f800000) ||
             (local_f8 = fVar14, ((uint)fVar14 & 0x7f800000) == 0x7f800000)) ||
            (local_f8 = fVar8, ((uint)fVar8 & 0x7f800000) == 0x7f800000)) {
@@ -562,11 +561,11 @@ BgTrajectory::UpdateTrackedTrajectory
       goto LAB_140321262;
     }
   }
-  Trajectory_GetTrBase(param_1,&local_f0);
+  Trajectory_GetTrBase(tr,&local_f0);
   fVar14 = auVar15._0_4_;
-  param_2->v[0] = fVar14 * (param_1->trDelta).v[0] + local_f0.v[0];
-  param_2->v[1] = fVar14 * (param_1->trDelta).v[1] + local_f0.v[1];
-  param_2->v[2] = fVar14 * (param_1->trDelta).v[2] + local_f0.v[2];
+  result->v[0] = fVar14 * (tr->trDelta).v[0] + local_f0.v[0];
+  result->v[1] = fVar14 * (tr->trDelta).v[1] + local_f0.v[1];
+  result->v[2] = fVar14 * (tr->trDelta).v[2] + local_f0.v[2];
 LAB_140321262:
   pvVar5 = &local_f0;
   for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
@@ -585,7 +584,7 @@ LAB_140321262:
 
 void __thiscall
 BgTrajectory::UpdateTrackedTrajectoryAngles
-          (BgTrajectory *this,trajectory_t_secure *param_1,vec3_t *param_2,float param_3)
+          (BgTrajectory *this,trajectory_t_secure *tr,vec3_t *result,float deltaTime)
 
 {
   undefined1 auVar1 [16];
@@ -606,12 +605,12 @@ BgTrajectory::UpdateTrackedTrajectoryAngles
   ulonglong local_38;
   
   auVar7._4_60_ = in_register_000012c4;
-  auVar7._0_4_ = param_3;
+  auVar7._0_4_ = deltaTime;
   local_60 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  cVar2 = (**(code **)(this->_padding_ + 8))(this,&local_58,param_2,auVar7._0_8_);
+  cVar2 = (**(code **)(this->_padding_ + 8))(this,&local_58,result,auVar7._0_8_);
   if (cVar2 == '\0') {
-    Trajectory_GetTrBase(param_1,param_2);
+    Trajectory_GetTrBase(tr,result);
   }
   else {
     if (this->m_es == (LerpEntityState *)0x0) {
@@ -630,7 +629,7 @@ BgTrajectory::UpdateTrackedTrajectoryAngles
     local_48.v[0] = local_58 * fVar6;
     local_48.v[1] = local_54 * fVar6;
     local_48.v[2] = local_50 * fVar6;
-    vectoangles(&local_48,param_2);
+    vectoangles(&local_48,result);
     pvVar4 = local_78;
     for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
       *(undefined1 *)pvVar4 = 0;
@@ -647,11 +646,11 @@ BgTrajectory::UpdateTrackedTrajectoryAngles
 
 void __thiscall
 BgTrajectory::UpdateTrackedTrajectoryDeltaAngles
-          (BgTrajectory *this,trajectory_t_secure *param_1,vec3_t *param_2,float param_3)
+          (BgTrajectory *this,trajectory_t_secure *tr,vec3_t *result,float deltaTime)
 
 {
-  *(undefined8 *)param_2 = 0;
-  param_2->v[2] = 0.0;
+  *(undefined8 *)result = 0;
+  result->v[2] = 0.0;
   return;
 }
 
@@ -664,8 +663,7 @@ BgTrajectory::UpdateTrackedTrajectoryDeltaAngles
 
 void __thiscall
 BgTrajectory::UpdateTrajectoryAnglesAlongVelocity
-          (BgTrajectory *this,trajectory_t_secure *param_1,int param_2,vec3_t *param_3,float param_4
-          )
+          (BgTrajectory *this,trajectory_t_secure *tr,int atTime,vec3_t *result,float deltaTime)
 
 {
   undefined1 auVar1 [16];
@@ -686,7 +684,7 @@ BgTrajectory::UpdateTrajectoryAnglesAlongVelocity
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.cpp",0x118,
                        ASSERT_TYPE_ASSERT,"(m_es)","%s");
   }
-  EvaluateTrajectoryDeltaInternal(this,&this->m_es->pos,param_2,&local_58);
+  EvaluateTrajectoryDeltaInternal(this,&this->m_es->pos,atTime,&local_58);
   auVar5 = ZEXT416((uint)SQRT(local_58.v[0] * local_58.v[0] + local_58.v[1] * local_58.v[1] +
                               local_58.v[2] * local_58.v[2]));
   auVar1 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
@@ -697,7 +695,7 @@ BgTrajectory::UpdateTrajectoryAnglesAlongVelocity
   local_58.v[2] = local_58.v[2] * fVar4;
   if (SQRT(local_58.v[1] * local_58.v[1] + local_58.v[0] * local_58.v[0] +
            local_58.v[2] * local_58.v[2]) < 0.001) {
-    Trajectory_GetTrBase(param_1,&local_70);
+    Trajectory_GetTrBase(tr,&local_70);
     AngleVectors(&local_70,&local_58,(vec3_t *)0x0,(vec3_t *)0x0);
     pvVar3 = &local_70;
     for (lVar2 = 0xc; lVar2 != 0; lVar2 = lVar2 + -1) {
@@ -705,7 +703,7 @@ BgTrajectory::UpdateTrajectoryAnglesAlongVelocity
       pvVar3 = (vec3_t *)((longlong)pvVar3 + 1);
     }
   }
-  vectoangles(&local_58,param_3);
+  vectoangles(&local_58,result);
   return;
 }
 
@@ -740,11 +738,11 @@ float __cdecl BG_GetGravity(void)
 
 void __thiscall
 BgTrajectory::UpdateTrajectoryDeltaAnglesAlongVelocity
-          (BgTrajectory *this,trajectory_t_secure *param_1,vec3_t *param_2,float param_3)
+          (BgTrajectory *this,trajectory_t_secure *tr,vec3_t *result,float deltaTime)
 
 {
-  *(undefined8 *)param_2 = 0;
-  param_2->v[2] = 0.0;
+  *(undefined8 *)result = 0;
+  result->v[2] = 0.0;
   return;
 }
 
@@ -771,23 +769,23 @@ BgTrajectory::UpdateTrajectoryDeltaAnglesAlongVelocity
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall BgTrajectory::GetPhysicsGravityDir(BgTrajectory *this,vec3_t *param_1)
+void __thiscall BgTrajectory::GetPhysicsGravityDir(BgTrajectory *this,vec3_t *outGravityDir)
 
 {
   undefined1 auVar1 [16];
   float fVar2;
-  Physics_WorldId PVar3;
-  HavokPhysicsWorld *pHVar4;
-  float fVar5;
-  undefined1 auVar6 [16];
+  Physics_WorldId worldId;
+  HavokPhysicsWorld *pHVar3;
+  float fVar4;
+  undefined1 auVar5 [16];
+  float fVar6;
   float fVar7;
-  float fVar8;
   
-  PVar3 = (**(code **)this->_padding_)();
-  if (PVar3 == PHYSICS_WORLD_ID_INVALID) {
-    fVar8 = -1.0;
-    param_1->v[0] = 0.0;
-    fVar7 = 0.0;
+  worldId = (**(code **)this->_padding_)();
+  if (worldId == PHYSICS_WORLD_ID_INVALID) {
+    fVar7 = -1.0;
+    outGravityDir->v[0] = 0.0;
+    fVar6 = 0.0;
   }
   else {
     if (g_physicsInitialized == false) {
@@ -796,35 +794,35 @@ void __thiscall BgTrajectory::GetPhysicsGravityDir(BgTrajectory *this,vec3_t *pa
                          ,0x2a,ASSERT_TYPE_ASSERT,"(g_physicsInitialized)",
                          "%s\n\tPhysics: Trying to Get Gravity when system is not initialized");
     }
-    if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar3) {
+    if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                          ,0x2b,ASSERT_TYPE_ASSERT,
                          "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                          "%s\n\tPhysics: Trying to Get Gravity with invalid world index %i");
     }
-    pHVar4 = HavokPhysics_GetConstWorld(PVar3);
-    auVar1 = *(undefined1 (*) [16])(pHVar4->world->m_gravity).m_quad.m128_f32;
+    pHVar3 = HavokPhysics_GetConstWorld(worldId);
+    auVar1 = *(undefined1 (*) [16])(pHVar3->world->m_gravity).m_quad.m128_f32;
     fVar2 = auVar1._0_4_ * 32.0;
-    auVar6 = vshufps_avx(auVar1,auVar1,0x55);
-    fVar7 = auVar6._0_4_ * 32.0;
+    auVar5 = vshufps_avx(auVar1,auVar1,0x55);
+    fVar6 = auVar5._0_4_ * 32.0;
     auVar1 = vshufps_avx(auVar1,auVar1,0xaa);
-    fVar8 = auVar1._0_4_ * 32.0;
-    fVar5 = fVar7 * fVar7 + fVar2 * fVar2 + fVar8 * fVar8;
-    param_1->v[0] = fVar2;
-    param_1->v[1] = fVar7;
-    if (0.001 <= fVar5) {
-      auVar6 = ZEXT416((uint)SQRT(fVar5));
-      auVar1 = vcmpss_avx(auVar6,ZEXT416(0x80000000),2);
-      auVar1 = vblendvps_avx(auVar6,SUB6416(ZEXT464(0x3f800000),0),auVar1);
-      fVar5 = 1.0 / auVar1._0_4_;
-      param_1->v[0] = fVar2 * fVar5;
-      fVar8 = fVar8 * fVar5;
-      fVar7 = fVar7 * fVar5;
+    fVar7 = auVar1._0_4_ * 32.0;
+    fVar4 = fVar6 * fVar6 + fVar2 * fVar2 + fVar7 * fVar7;
+    outGravityDir->v[0] = fVar2;
+    outGravityDir->v[1] = fVar6;
+    if (0.001 <= fVar4) {
+      auVar5 = ZEXT416((uint)SQRT(fVar4));
+      auVar1 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
+      auVar1 = vblendvps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+      fVar4 = 1.0 / auVar1._0_4_;
+      outGravityDir->v[0] = fVar2 * fVar4;
+      fVar7 = fVar7 * fVar4;
+      fVar6 = fVar6 * fVar4;
     }
   }
-  param_1->v[1] = fVar7;
-  param_1->v[2] = fVar8;
+  outGravityDir->v[1] = fVar6;
+  outGravityDir->v[2] = fVar7;
   return;
 }
 
@@ -837,8 +835,7 @@ void __thiscall BgTrajectory::GetPhysicsGravityDir(BgTrajectory *this,vec3_t *pa
 
 void __thiscall
 BgTrajectory::UpdateTrajectoryGravity
-          (BgTrajectory *this,trajectory_t_secure *param_1,float param_2,vec3_t *param_3,
-          float param_4)
+          (BgTrajectory *this,trajectory_t_secure *tr,float scale,vec3_t *result,float deltaTime)
 
 {
   float fVar1;
@@ -858,19 +855,19 @@ BgTrajectory::UpdateTrajectoryGravity
   local_68 = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStack_98;
   GetPhysicsGravityDir(this,&local_60);
-  fVar8 = param_2 * 0.5 * param_4 * param_4;
+  fVar8 = scale * 0.5 * deltaTime * deltaTime;
   fVar6 = fVar8 * local_60.v[0];
   fVar7 = fVar8 * local_60.v[1];
   fVar8 = fVar8 * local_60.v[2];
-  Trajectory_GetTrBase(param_1,&local_78);
-  fVar2 = param_4 * (param_1->trDelta).v[0] + local_78.v[0];
-  param_3->v[0] = fVar2;
-  fVar3 = param_4 * (param_1->trDelta).v[1] + local_78.v[1];
-  param_3->v[1] = fVar3;
-  fVar1 = (param_1->trDelta).v[2];
-  param_3->v[0] = fVar2 + fVar6;
-  param_3->v[1] = fVar3 + fVar7;
-  param_3->v[2] = param_4 * fVar1 + local_78.v[2] + fVar8;
+  Trajectory_GetTrBase(tr,&local_78);
+  fVar2 = deltaTime * (tr->trDelta).v[0] + local_78.v[0];
+  result->v[0] = fVar2;
+  fVar3 = deltaTime * (tr->trDelta).v[1] + local_78.v[1];
+  result->v[1] = fVar3;
+  fVar1 = (tr->trDelta).v[2];
+  result->v[0] = fVar2 + fVar6;
+  result->v[1] = fVar3 + fVar7;
+  result->v[2] = deltaTime * fVar1 + local_78.v[2] + fVar8;
   pvVar5 = &local_78;
   for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
     *(undefined1 *)pvVar5 = 0;
@@ -888,8 +885,7 @@ BgTrajectory::UpdateTrajectoryGravity
 
 void __thiscall
 BgTrajectory::UpdateTrajectoryGravityDelta
-          (BgTrajectory *this,trajectory_t_secure *param_1,float param_2,vec3_t *param_3,
-          float param_4)
+          (BgTrajectory *this,trajectory_t_secure *tr,float scale,vec3_t *result,float deltaTime)
 
 {
   float fVar1;
@@ -899,10 +895,10 @@ BgTrajectory::UpdateTrajectoryGravityDelta
   
   local_28 = __security_cookie ^ (ulonglong)auStack_58;
   GetPhysicsGravityDir(this,&local_38);
-  fVar1 = param_2 * param_4;
-  param_3->v[0] = fVar1 * local_38.v[0] + (param_1->trDelta).v[0];
-  param_3->v[1] = fVar1 * local_38.v[1] + (param_1->trDelta).v[1];
-  param_3->v[2] = fVar1 * local_38.v[2] + (param_1->trDelta).v[2];
+  fVar1 = scale * deltaTime;
+  result->v[0] = fVar1 * local_38.v[0] + (tr->trDelta).v[0];
+  result->v[1] = fVar1 * local_38.v[1] + (tr->trDelta).v[1];
+  result->v[2] = fVar1 * local_38.v[2] + (tr->trDelta).v[2];
   return;
 }
 
@@ -916,7 +912,7 @@ BgTrajectory::UpdateTrajectoryGravityDelta
 
 void __thiscall
 BgTrajectory::EvaluateTrajectoryInternal
-          (BgTrajectory *this,trajectory_t_secure *param_1,int param_2,vec3_t *param_3)
+          (BgTrajectory *this,trajectory_t_secure *tr,int atTime,vec3_t *result)
 
 {
   uint uVar1;
@@ -947,12 +943,12 @@ BgTrajectory::EvaluateTrajectoryInternal
   
   local_130 = 0xfffffffffffffffe;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_178;
-  if (0x1c < *(int *)param_1) {
+  if (0x1c < *(int *)tr) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.cpp",0x169,
                        ASSERT_TYPE_ASSERT,"( ( tr->trType < NUM_TRTYPES ) )","( tr->trType ) = %i");
   }
-  if (*(int *)param_1 == 0x16) {
+  if (*(int *)tr == 0x16) {
     bVar3 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
     if (!bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -965,7 +961,7 @@ BgTrajectory::EvaluateTrajectoryInternal
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.cpp",0x16b,
                        ASSERT_TYPE_ASSERT,"(!BgTrajectory::IsAnimatedTrajectory( tr ))","%s");
   }
-  Trajectory_GetTrBase(param_1,&local_140);
+  Trajectory_GetTrBase(tr,&local_140);
   if (((((uint)local_140.v[0] & 0x7f800000) == 0x7f800000) ||
       (((uint)local_140.v[1] & 0x7f800000) == 0x7f800000)) ||
      (((uint)local_140.v[2] & 0x7f800000) == 0x7f800000)) {
@@ -975,16 +971,16 @@ BgTrajectory::EvaluateTrajectoryInternal
                        "( !IS_NAN( ( tmpTrBase )[0] ) && !IS_NAN( ( tmpTrBase )[1] ) && !IS_NAN( ( tmpTrBase )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)(param_1->trDelta).v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)(param_1->trDelta).v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)(param_1->trDelta).v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)(tr->trDelta).v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)(tr->trDelta).v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)(tr->trDelta).v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.cpp",0x171,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( tr->trDelta )[0] ) && !IS_NAN( ( tr->trDelta )[1] ) && !IS_NAN( ( tr->trDelta )[2] ) )"
                        ,"%s");
   }
-  switch(*(int *)param_1) {
+  switch(*(int *)tr) {
   case 0:
   case 1:
   case 0xb:
@@ -992,119 +988,119 @@ BgTrajectory::EvaluateTrajectoryInternal
   case 0xd:
   case 0x1a:
   case 0x1b:
-    param_3->v[0] = local_140.v[0];
-    param_3->v[1] = local_140.v[1];
-    param_3->v[2] = local_140.v[2];
+    result->v[0] = local_140.v[0];
+    result->v[1] = local_140.v[1];
+    result->v[2] = local_140.v[2];
     break;
   case 2:
   case 0x17:
-    fVar17 = (float)(param_2 - param_1->trTime) * 0.001;
-    param_3->v[0] = fVar17 * (param_1->trDelta).v[0] + local_140.v[0];
-    param_3->v[1] = fVar17 * (param_1->trDelta).v[1] + local_140.v[1];
-    param_3->v[2] = fVar17 * (param_1->trDelta).v[2] + local_140.v[2];
+    fVar17 = (float)(atTime - tr->trTime) * 0.001;
+    result->v[0] = fVar17 * (tr->trDelta).v[0] + local_140.v[0];
+    result->v[1] = fVar17 * (tr->trDelta).v[1] + local_140.v[1];
+    result->v[2] = fVar17 * (tr->trDelta).v[2] + local_140.v[2];
     break;
   case 3:
   case 4:
-    iVar5 = param_1->trDuration + param_1->trTime;
-    if (iVar5 < param_2) {
-      param_2 = iVar5;
+    iVar5 = tr->trDuration + tr->trTime;
+    if (iVar5 < atTime) {
+      atTime = iVar5;
     }
     auVar12._0_12_ = ZEXT812(0);
     auVar12._12_4_ = 0;
-    auVar12 = vmaxss_avx(ZEXT416((uint)((float)(param_2 - param_1->trTime) * 0.001)),auVar12);
+    auVar12 = vmaxss_avx(ZEXT416((uint)((float)(atTime - tr->trTime) * 0.001)),auVar12);
     fVar17 = auVar12._0_4_;
-    param_3->v[0] = fVar17 * (param_1->trDelta).v[0] + local_140.v[0];
-    param_3->v[1] = fVar17 * (param_1->trDelta).v[1] + local_140.v[1];
-    param_3->v[2] = fVar17 * (param_1->trDelta).v[2] + local_140.v[2];
+    result->v[0] = fVar17 * (tr->trDelta).v[0] + local_140.v[0];
+    result->v[1] = fVar17 * (tr->trDelta).v[1] + local_140.v[1];
+    result->v[2] = fVar17 * (tr->trDelta).v[2] + local_140.v[2];
     break;
   case 5:
-    auVar12 = vcvtdq2ps_avx(ZEXT416((uint)(param_2 - param_1->trTime)));
-    auVar13 = vcvtdq2ps_avx(ZEXT416((uint)param_1->trDuration));
+    auVar12 = vcvtdq2ps_avx(ZEXT416((uint)(atTime - tr->trTime)));
+    auVar13 = vcvtdq2ps_avx(ZEXT416((uint)tr->trDuration));
     fVar17 = sinf((auVar12._0_4_ / auVar13._0_4_) * 3.1415927 * 2.0);
-    param_3->v[0] = fVar17 * (param_1->trDelta).v[0] + local_140.v[0];
-    param_3->v[1] = fVar17 * (param_1->trDelta).v[1] + local_140.v[1];
-    param_3->v[2] = fVar17 * (param_1->trDelta).v[2] + local_140.v[2];
+    result->v[0] = fVar17 * (tr->trDelta).v[0] + local_140.v[0];
+    result->v[1] = fVar17 * (tr->trDelta).v[1] + local_140.v[1];
+    result->v[2] = fVar17 * (tr->trDelta).v[2] + local_140.v[2];
     break;
   case 6:
   case 0x18:
   case 0x19:
-    fVar17 = (float)(param_2 - param_1->trTime) * 0.001;
+    fVar17 = (float)(atTime - tr->trTime) * 0.001;
     fVar9 = BG_GetGravity();
     goto LAB_14031fc40;
   case 7:
-    fVar17 = (float)(param_2 - param_1->trTime) * 0.001;
+    fVar17 = (float)(atTime - tr->trTime) * 0.001;
     fVar9 = Dvar_GetFloat_Internal_DebugName(DCONST_DVARFLT_bg_lowGravity,"bg_lowGravity");
 LAB_14031fc40:
-    UpdateTrajectoryGravity(this,param_1,fVar9,param_3,fVar17);
+    UpdateTrajectoryGravity(this,tr,fVar9,result,fVar17);
     break;
   case 8:
-    uVar1 = param_1->trDuration;
+    uVar1 = tr->trDuration;
     if (uVar1 == 0) {
-      param_3->v[0] = local_140.v[0];
-      param_3->v[1] = local_140.v[1];
-      param_3->v[2] = local_140.v[2];
+      result->v[0] = local_140.v[0];
+      result->v[1] = local_140.v[1];
+      result->v[2] = local_140.v[2];
     }
     else {
-      iVar5 = uVar1 + param_1->trTime;
-      if (iVar5 < param_2) {
-        param_2 = iVar5;
+      iVar5 = uVar1 + tr->trTime;
+      if (iVar5 < atTime) {
+        atTime = iVar5;
       }
-      auVar12 = vcvtdq2ps_avx(ZEXT416((uint)(param_2 - param_1->trTime)));
+      auVar12 = vcvtdq2ps_avx(ZEXT416((uint)(atTime - tr->trTime)));
       fVar14 = auVar12._0_4_ * 0.001;
-      fVar17 = (param_1->trDelta).v[0];
-      fVar15 = SQRT(fVar17 * fVar17 + (param_1->trDelta).v[1] * (param_1->trDelta).v[1] +
-                    (param_1->trDelta).v[2] * (param_1->trDelta).v[2]);
+      fVar17 = (tr->trDelta).v[0];
+      fVar15 = SQRT(fVar17 * fVar17 + (tr->trDelta).v[1] * (tr->trDelta).v[1] +
+                    (tr->trDelta).v[2] * (tr->trDelta).v[2]);
       auVar12 = vcmpss_avx(ZEXT416((uint)fVar15),ZEXT416(0x80000000),2);
       auVar12 = vblendvps_avx(ZEXT416((uint)fVar15),SUB6416(ZEXT464(0x3f800000),0),auVar12);
       fVar10 = 1.0 / auVar12._0_4_;
-      param_3->v[0] = fVar17 * fVar10;
-      fVar2 = fVar10 * (param_1->trDelta).v[1];
-      param_3->v[1] = fVar2;
-      fVar9 = (param_1->trDelta).v[2];
+      result->v[0] = fVar17 * fVar10;
+      fVar2 = fVar10 * (tr->trDelta).v[1];
+      result->v[1] = fVar2;
+      fVar9 = (tr->trDelta).v[2];
       auVar12 = vcvtdq2ps_avx(ZEXT416(uVar1));
       fVar14 = (499.99997 / auVar12._0_4_) * fVar15 * fVar14 * fVar14;
-      param_3->v[0] = fVar17 * fVar10 * fVar14 + local_140.v[0];
-      param_3->v[1] = fVar2 * fVar14 + local_140.v[1];
-      param_3->v[2] = fVar10 * fVar9 * fVar14 + local_140.v[2];
+      result->v[0] = fVar17 * fVar10 * fVar14 + local_140.v[0];
+      result->v[1] = fVar2 * fVar14 + local_140.v[1];
+      result->v[2] = fVar10 * fVar9 * fVar14 + local_140.v[2];
     }
     break;
   case 9:
-    uVar1 = param_1->trDuration;
+    uVar1 = tr->trDuration;
     if (uVar1 == 0) {
-      param_3->v[0] = local_140.v[0];
-      param_3->v[1] = local_140.v[1];
-      param_3->v[2] = local_140.v[2];
+      result->v[0] = local_140.v[0];
+      result->v[1] = local_140.v[1];
+      result->v[2] = local_140.v[2];
     }
     else {
-      iVar5 = uVar1 + param_1->trTime;
-      if (iVar5 < param_2) {
-        param_2 = iVar5;
+      iVar5 = uVar1 + tr->trTime;
+      if (iVar5 < atTime) {
+        atTime = iVar5;
       }
-      auVar12 = vcvtdq2ps_avx(ZEXT416((uint)(param_2 - param_1->trTime)));
+      auVar12 = vcvtdq2ps_avx(ZEXT416((uint)(atTime - tr->trTime)));
       fVar14 = auVar12._0_4_ * 0.001;
-      fVar17 = (param_1->trDelta).v[0];
-      fVar16 = SQRT(fVar17 * fVar17 + (param_1->trDelta).v[1] * (param_1->trDelta).v[1] +
-                    (param_1->trDelta).v[2] * (param_1->trDelta).v[2]);
+      fVar17 = (tr->trDelta).v[0];
+      fVar16 = SQRT(fVar17 * fVar17 + (tr->trDelta).v[1] * (tr->trDelta).v[1] +
+                    (tr->trDelta).v[2] * (tr->trDelta).v[2]);
       auVar12 = vcmpss_avx(ZEXT416((uint)fVar16),ZEXT416(0x80000000),2);
       auVar12 = vblendvps_avx(ZEXT416((uint)fVar16),SUB6416(ZEXT464(0x3f800000),0),auVar12);
       fVar11 = 1.0 / auVar12._0_4_;
-      param_3->v[0] = fVar17 * fVar11;
-      fVar10 = fVar11 * (param_1->trDelta).v[1];
-      param_3->v[1] = fVar10;
-      fVar15 = fVar11 * (param_1->trDelta).v[2];
-      param_3->v[2] = fVar15;
-      fVar9 = (param_1->trDelta).v[1];
-      fVar2 = (param_1->trDelta).v[2];
+      result->v[0] = fVar17 * fVar11;
+      fVar10 = fVar11 * (tr->trDelta).v[1];
+      result->v[1] = fVar10;
+      fVar15 = fVar11 * (tr->trDelta).v[2];
+      result->v[2] = fVar15;
+      fVar9 = (tr->trDelta).v[1];
+      fVar2 = (tr->trDelta).v[2];
       auVar12 = vcvtdq2ps_avx(ZEXT416(uVar1));
       fVar16 = (-499.99997 / auVar12._0_4_) * fVar16 * fVar14 * fVar14;
-      param_3->v[0] = fVar16 * fVar17 * fVar11 + fVar14 * (param_1->trDelta).v[0] + local_140.v[0];
-      param_3->v[1] = fVar16 * fVar10 + fVar14 * fVar9 + local_140.v[1];
-      param_3->v[2] = fVar16 * fVar15 + fVar14 * fVar2 + local_140.v[2];
+      result->v[0] = fVar16 * fVar17 * fVar11 + fVar14 * (tr->trDelta).v[0] + local_140.v[0];
+      result->v[1] = fVar16 * fVar10 + fVar14 * fVar9 + local_140.v[1];
+      result->v[2] = fVar16 * fVar15 + fVar14 * fVar2 + local_140.v[2];
     }
     break;
   case 10:
     AnglesToQuat(&local_140,&vStack_118);
-    PackedQuatToUnitQuat(&param_1->trDelta,&vStack_108);
+    PackedQuatToUnitQuat(&tr->trDelta,&vStack_108);
     vStack_128.v[0] =
          (vStack_118.v[0] * vStack_108.v[3] + vStack_108.v[0] * vStack_118.v[3] +
          vStack_108.v[1] * vStack_118.v[2]) - vStack_108.v[2] * vStack_118.v[1];
@@ -1117,22 +1113,22 @@ LAB_14031fc40:
     vStack_128.v[3] =
          ((vStack_108.v[3] * vStack_118.v[3] - vStack_118.v[0] * vStack_108.v[0]) -
          vStack_118.v[1] * vStack_108.v[1]) - vStack_108.v[2] * vStack_118.v[2];
-    auVar12 = vcvtdq2ps_avx(ZEXT416((uint)(param_2 - param_1->trTime)));
+    auVar12 = vcvtdq2ps_avx(ZEXT416((uint)(atTime - tr->trTime)));
     QuatSlerp(&vStack_118,&vStack_128,auVar12._0_4_ * 0.02,&vStack_f8);
-    UnitQuatToAngles(&vStack_f8,param_3);
+    UnitQuatToAngles(&vStack_f8,result);
     break;
   default:
-    if (5 < *(int *)param_1 - 0xeU) {
+    if (5 < *(int *)tr - 0xeU) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.cpp",0x1ee,
                          ASSERT_TYPE_ASSERT,"","BG_EvaluateTrajectory: unknown trType: %i");
     }
-    UpdateTrackedTrajectory(this,param_1,param_3,(float)(param_2 - param_1->trTime) * 0.001);
+    UpdateTrackedTrajectory(this,tr,result,(float)(atTime - tr->trTime) * 0.001);
     break;
   case 0x14:
     cVar4 = (**(code **)(this->_padding_ + 8))(this,&vStack_108);
     if (cVar4 == '\0') {
-      Trajectory_GetTrBase(param_1,param_3);
+      Trajectory_GetTrBase(tr,result);
     }
     else {
       if (this->m_es == (LerpEntityState *)0x0) {
@@ -1151,7 +1147,7 @@ LAB_14031fc40:
       vStack_118.v[0] = fVar17 * fVar14;
       vStack_118.v[1] = fVar9 * fVar14;
       vStack_118.v[2] = fVar2 * fVar14;
-      vectoangles(&vStack_118.xyz,param_3);
+      vectoangles(&vStack_118.xyz,result);
       pvVar7 = &vStack_128;
       for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
         *(undefined1 *)pvVar7 = 0;
@@ -1165,7 +1161,7 @@ LAB_14031fc40:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.cpp",0x118,
                          ASSERT_TYPE_ASSERT,"(m_es)","%s");
     }
-    EvaluateTrajectoryDeltaInternal(this,&this->m_es->pos,param_2,&vStack_128.xyz);
+    EvaluateTrajectoryDeltaInternal(this,&this->m_es->pos,atTime,&vStack_128.xyz);
     auVar13 = ZEXT416((uint)SQRT(vStack_128.v[0] * vStack_128.v[0] +
                                  vStack_128.v[1] * vStack_128.v[1] +
                                  vStack_128.v[2] * vStack_128.v[2]));
@@ -1177,7 +1173,7 @@ LAB_14031fc40:
     vStack_128.v[2] = vStack_128.v[2] * fVar17;
     if (SQRT(vStack_128.v[1] * vStack_128.v[1] + vStack_128.v[0] * vStack_128.v[0] +
              vStack_128.v[2] * vStack_128.v[2]) < 0.001) {
-      Trajectory_GetTrBase(param_1,&vStack_118.xyz);
+      Trajectory_GetTrBase(tr,&vStack_118.xyz);
       AngleVectors(&vStack_118.xyz,&vStack_128.xyz,(vec3_t *)0x0,(vec3_t *)0x0);
       pvVar7 = &vStack_118;
       for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
@@ -1185,11 +1181,11 @@ LAB_14031fc40:
         pvVar7 = (vec4_t *)((longlong)&(pvVar7->_s_1).x + 1);
       }
     }
-    vectoangles(&vStack_128.xyz,param_3);
+    vectoangles(&vStack_128.xyz,result);
   }
-  if (((((uint)(param_1->trDelta).v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)(param_1->trDelta).v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)(param_1->trDelta).v[2] & 0x7f800000) != 0x7f800000)) {
+  if (((((uint)(tr->trDelta).v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)(tr->trDelta).v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)(tr->trDelta).v[2] & 0x7f800000) != 0x7f800000)) {
     pvVar8 = &local_140;
     for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
       *(undefined1 *)pvVar8 = 0;
@@ -1214,7 +1210,7 @@ LAB_14031fc40:
 
 void __thiscall
 BgTrajectory::EvaluateTrajectoryDeltaInternal
-          (BgTrajectory *this,trajectory_t_secure *param_1,int param_2,vec3_t *param_3)
+          (BgTrajectory *this,trajectory_t_secure *tr,int atTime,vec3_t *result)
 
 {
   undefined1 auVar1 [16];
@@ -1234,7 +1230,7 @@ BgTrajectory::EvaluateTrajectoryDeltaInternal
   
   local_80 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_c8;
-  Trajectory_GetTrBase(param_1,&local_90);
+  Trajectory_GetTrBase(tr,&local_90);
   if (((((uint)local_90.v[0] & 0x7f800000) == 0x7f800000) ||
       (((uint)local_90.v[1] & 0x7f800000) == 0x7f800000)) ||
      (((uint)local_90.v[2] & 0x7f800000) == 0x7f800000)) {
@@ -1244,16 +1240,16 @@ BgTrajectory::EvaluateTrajectoryDeltaInternal
                        "( !IS_NAN( ( tmpTrBase )[0] ) && !IS_NAN( ( tmpTrBase )[1] ) && !IS_NAN( ( tmpTrBase )[2] ) )"
                        ,"%s");
   }
-  if (((((uint)(param_1->trDelta).v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)(param_1->trDelta).v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)(param_1->trDelta).v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)(tr->trDelta).v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)(tr->trDelta).v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)(tr->trDelta).v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.cpp",0x201,
                        ASSERT_TYPE_SANITY,
                        "( !IS_NAN( ( tr->trDelta )[0] ) && !IS_NAN( ( tr->trDelta )[1] ) && !IS_NAN( ( tr->trDelta )[2] ) )"
                        ,"%s");
   }
-  switch(*(int *)param_1) {
+  switch(*(int *)tr) {
   case 0:
   case 1:
   case 0xd:
@@ -1261,8 +1257,8 @@ BgTrajectory::EvaluateTrajectoryDeltaInternal
   case 0x15:
   case 0x1a:
   case 0x1b:
-    *(undefined8 *)param_3 = 0;
-    param_3->v[2] = 0.0;
+    *(undefined8 *)result = 0;
+    result->v[2] = 0.0;
     break;
   case 2:
   case 0xc:
@@ -1270,63 +1266,63 @@ BgTrajectory::EvaluateTrajectoryDeltaInternal
     goto switchD_14031f24f_caseD_2;
   case 3:
   case 4:
-    if (param_1->trDuration + param_1->trTime < param_2) {
+    if (tr->trDuration + tr->trTime < atTime) {
 LAB_14031f2dd:
-      *(undefined8 *)param_3 = 0;
-      param_3->v[2] = 0.0;
+      *(undefined8 *)result = 0;
+      result->v[2] = 0.0;
       goto LAB_14031f5a0;
     }
     goto switchD_14031f24f_caseD_2;
   case 5:
-    auVar1 = vcvtdq2ps_avx(ZEXT416((uint)(param_2 - param_1->trTime)));
-    auVar2 = vcvtdq2ps_avx(ZEXT416((uint)param_1->trDuration));
+    auVar1 = vcvtdq2ps_avx(ZEXT416((uint)(atTime - tr->trTime)));
+    auVar2 = vcvtdq2ps_avx(ZEXT416((uint)tr->trDuration));
     fVar8 = cosf((auVar1._0_4_ / auVar2._0_4_) * 3.1415927 * 2.0);
     fVar8 = fVar8 * 0.5;
     goto LAB_14031f2b1;
   case 6:
   case 0x18:
   case 0x19:
-    fVar8 = (float)(param_2 - param_1->trTime) * 0.001;
+    fVar8 = (float)(atTime - tr->trTime) * 0.001;
     fVar7 = BG_GetGravity();
     goto LAB_14031f302;
   case 7:
-    fVar8 = (float)(param_2 - param_1->trTime) * 0.001;
+    fVar8 = (float)(atTime - tr->trTime) * 0.001;
     fVar7 = Dvar_GetFloat_Internal_DebugName(DCONST_DVARFLT_bg_lowGravity,"bg_lowGravity");
 LAB_14031f302:
-    UpdateTrajectoryGravityDelta(this,param_1,fVar7,param_3,fVar8);
+    UpdateTrajectoryGravityDelta(this,tr,fVar7,result,fVar8);
     break;
   case 8:
-    if (param_1->trDuration + param_1->trTime < param_2) goto LAB_14031f2dd;
-    fVar8 = (float)(param_2 - param_1->trTime);
+    if (tr->trDuration + tr->trTime < atTime) goto LAB_14031f2dd;
+    fVar8 = (float)(atTime - tr->trTime);
     fVar8 = fVar8 * fVar8 * 1.0000001e-06;
     goto LAB_14031f2b1;
   case 9:
-    if (param_1->trDuration + param_1->trTime < param_2) goto LAB_14031f2dd;
-    fVar8 = (float)(param_2 - param_1->trTime) * 0.001;
+    if (tr->trDuration + tr->trTime < atTime) goto LAB_14031f2dd;
+    fVar8 = (float)(atTime - tr->trTime) * 0.001;
 LAB_14031f2b1:
-    param_3->v[0] = fVar8 * (param_1->trDelta).v[0];
-    param_3->v[1] = fVar8 * (param_1->trDelta).v[1];
-    param_3->v[2] = fVar8 * (param_1->trDelta).v[2];
+    result->v[0] = fVar8 * (tr->trDelta).v[0];
+    result->v[1] = fVar8 * (tr->trDelta).v[1];
+    result->v[2] = fVar8 * (tr->trDelta).v[2];
     break;
   case 10:
-    fVar8 = (float)(param_2 - param_1->trTime) * 0.02;
-    PackedQuatToUnitQuat(&param_1->trDelta,&local_68);
+    fVar8 = (float)(atTime - tr->trTime) * 0.02;
+    PackedQuatToUnitQuat(&tr->trDelta,&local_68);
     QuatSlerp(&quat_identity,&local_68,fVar8,&local_78);
-    UnitQuatToAngles(&local_78,param_3);
+    UnitQuatToAngles(&local_78,result);
     break;
   default:
-    if (*(int *)param_1 - 0xeU < 6) {
-      fVar8 = (float)(param_2 - param_1->trTime) * 0.001;
+    if (*(int *)tr - 0xeU < 6) {
+      fVar8 = (float)(atTime - tr->trTime) * 0.001;
       if (0.001 <= fVar8) {
-        UpdateTrackedTrajectory(this,param_1,&local_68.xyz,fVar8);
-        Trajectory_GetTrBase(param_1,&local_78.xyz);
+        UpdateTrackedTrajectory(this,tr,&local_68.xyz,fVar8);
+        Trajectory_GetTrBase(tr,&local_78.xyz);
         fVar8 = 1.0 / fVar8;
         fVar7 = (local_68.v[0] - local_78.v[0]) * fVar8;
-        param_3->v[0] = fVar7;
+        result->v[0] = fVar7;
         fVar3 = (local_68.v[1] - local_78.v[1]) * fVar8;
-        param_3->v[1] = fVar3;
+        result->v[1] = fVar3;
         fVar8 = (local_68.v[2] - local_78.v[2]) * fVar8;
-        param_3->v[2] = fVar8;
+        result->v[2] = fVar8;
         if (((((uint)fVar7 & 0x7f800000) == 0x7f800000) ||
             (((uint)fVar3 & 0x7f800000) == 0x7f800000)) ||
            (((uint)fVar8 & 0x7f800000) == 0x7f800000)) {
@@ -1343,8 +1339,8 @@ LAB_14031f2b1:
         }
       }
       else {
-        *(undefined8 *)param_3 = 0;
-        param_3->v[2] = 0.0;
+        *(undefined8 *)result = 0;
+        result->v[2] = 0.0;
       }
     }
     else {
@@ -1352,9 +1348,9 @@ LAB_14031f2b1:
     }
   }
 LAB_14031f522:
-  if (((((uint)(param_1->trDelta).v[0] & 0x7f800000) == 0x7f800000) ||
-      (((uint)(param_1->trDelta).v[1] & 0x7f800000) == 0x7f800000)) ||
-     (((uint)(param_1->trDelta).v[2] & 0x7f800000) == 0x7f800000)) {
+  if (((((uint)(tr->trDelta).v[0] & 0x7f800000) == 0x7f800000) ||
+      (((uint)(tr->trDelta).v[1] & 0x7f800000) == 0x7f800000)) ||
+     (((uint)(tr->trDelta).v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.cpp",0x266,
                        ASSERT_TYPE_SANITY,
@@ -1369,9 +1365,9 @@ LAB_14031f5a0:
   }
   return;
 switchD_14031f24f_caseD_2:
-  param_3->v[0] = (param_1->trDelta).v[0];
-  param_3->v[1] = (param_1->trDelta).v[1];
-  param_3->v[2] = (param_1->trDelta).v[2];
+  result->v[0] = (tr->trDelta).v[0];
+  result->v[1] = (tr->trDelta).v[1];
+  result->v[2] = (tr->trDelta).v[2];
   goto LAB_14031f522;
 }
 
@@ -1396,21 +1392,21 @@ switchD_14031f24f_caseD_2:
 
 void __thiscall
 BgTrajectory::EvaluateAdvancedTrajectoryInternal
-          (BgTrajectory *this,LerpEntityState *param_1,DObj *param_2,int param_3,vec3_t *param_4,
-          vec3_t *param_5)
+          (BgTrajectory *this,LerpEntityState *es,DObj *obj,int atTime,vec3_t *outOrigin,
+          vec3_t *outAngles)
 
 {
-  if (param_1 == (LerpEntityState *)0x0) {
+  if (es == (LerpEntityState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.cpp",0x26c,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (*(int *)&param_1->pos == 0x16) {
-    GetAbsoluteAnimMovement(this,param_1,param_2,param_3,param_4,param_5);
+  if (*(int *)&es->pos == 0x16) {
+    GetAbsoluteAnimMovement(this,es,obj,atTime,outOrigin,outAngles);
   }
   else {
-    EvaluateTrajectoryInternal(this,&param_1->pos,param_3,param_4);
-    EvaluateTrajectoryInternal(this,(trajectory_t_secure *)&param_1->apos,param_3,param_5);
+    EvaluateTrajectoryInternal(this,&es->pos,atTime,outOrigin);
+    EvaluateTrajectoryInternal(this,(trajectory_t_secure *)&es->apos,atTime,outAngles);
   }
   return;
 }
@@ -1438,16 +1434,16 @@ BgTrajectory::EvaluateAdvancedTrajectoryInternal
 
 void __thiscall
 BgTrajectory::GetAbsoluteAnimMovement
-          (BgTrajectory *this,LerpEntityState *param_1,DObj *param_2,int param_3,vec3_t *param_4,
-          vec3_t *param_5)
+          (BgTrajectory *this,LerpEntityState *tr,DObj *obj,int atTime,vec3_t *outOrigin,
+          vec3_t *outAngles)
 
 {
   bool bVar1;
   int iVar2;
-  XAnimTree *pXVar3;
-  XAnim_s *pXVar4;
+  XAnimTree *tree;
+  XAnim_s *pXVar3;
+  float fVar4;
   float fVar5;
-  float fVar6;
   undefined1 auStackY_148 [32];
   vec3_t local_108;
   vec4_t local_f8;
@@ -1457,7 +1453,7 @@ BgTrajectory::GetAbsoluteAnimMovement
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_1 == (LerpEntityState *)0x0) {
+  if (tr == (LerpEntityState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.cpp",0x287,
                        ASSERT_TYPE_ASSERT,"(tr)","%s");
@@ -1470,12 +1466,12 @@ BgTrajectory::GetAbsoluteAnimMovement
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::ANIMATED_TRAJECTORIES ))"
                        ,"%s");
   }
-  if (((param_2 == (DObj *)0x0) || (((uint)this->m_flags >> 1 & 1) != 0)) ||
-     (pXVar3 = DObjGetTree(param_2), pXVar3 == (XAnimTree *)0x0)) {
-    Trajectory_GetTrBase(&param_1->pos,param_4);
+  if (((obj == (DObj *)0x0) || (((uint)this->m_flags >> 1 & 1) != 0)) ||
+     (tree = DObjGetTree(obj), tree == (XAnimTree *)0x0)) {
+    Trajectory_GetTrBase(&tr->pos,outOrigin);
   }
   else {
-    iVar2 = XAnimIsSimpleTree(pXVar3);
+    iVar2 = XAnimIsSimpleTree(tree);
     if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_trajectory.cpp",0x29e,
@@ -1483,43 +1479,43 @@ BgTrajectory::GetAbsoluteAnimMovement
                          "Non simple tree used for entity %d, pos trajectory type %d, ang trajectory type %d, quietly and safely handling for ship.\n"
                         );
     }
-    fVar5 = (float)(param_1->pos).trDuration;
-    fVar6 = 0.0;
-    if (fVar5 == 0.0) {
-      fVar5 = 0.0;
+    fVar4 = (float)(tr->pos).trDuration;
+    fVar5 = 0.0;
+    if (fVar4 == 0.0) {
+      fVar4 = 0.0;
     }
     else {
-      fVar5 = (float)(param_3 - (param_1->pos).trTime) / fVar5;
+      fVar4 = (float)(atTime - (tr->pos).trTime) / fVar4;
     }
-    iVar2 = XAnimIsSimpleBlendTree(pXVar3);
-    pXVar4 = XAnimGetAnims(pXVar3);
-    bVar1 = XAnimIsLooped(pXVar4,(iVar2 != 0) + 1);
+    iVar2 = XAnimIsSimpleBlendTree(tree);
+    pXVar3 = XAnimGetAnims(tree);
+    bVar1 = XAnimIsLooped(pXVar3,(iVar2 != 0) + 1);
     if (bVar1) {
-      fVar5 = fmodf(fVar5,1.0);
+      fVar4 = fmodf(fVar4,1.0);
     }
-    fVar5 = I_fclamp(fVar5,0.0,0.999);
-    pXVar4 = XAnimGetAnims(pXVar3);
-    XAnimGetAbsDelta(pXVar4,(iVar2 != 0) + 1,&local_f8,&local_108,fVar5);
-    AnglesToAxis((vec3_t *)&(param_1->apos).field_0xc,(tmat33_t<vec3_t> *)local_e8);
+    fVar4 = I_fclamp(fVar4,0.0,0.999);
+    pXVar3 = XAnimGetAnims(tree);
+    XAnimGetAbsDelta(pXVar3,(iVar2 != 0) + 1,&local_f8,&local_108,fVar4);
+    AnglesToAxis((vec3_t *)&(tr->apos).field_0xc,(tmat33_t<vec3_t> *)local_e8);
     if (local_108.v[0] * local_108.v[0] + local_108.v[1] * local_108.v[1] +
-        local_108.v[2] * local_108.v[2] == fVar6) {
-      Trajectory_GetTrBase(&param_1->pos,param_4);
+        local_108.v[2] * local_108.v[2] == fVar5) {
+      Trajectory_GetTrBase(&tr->pos,outOrigin);
     }
     else {
-      Trajectory_GetTrBase(&param_1->pos,(vec3_t *)(local_e8 + 0x24));
-      MatrixTransformVector43(&local_108,(tmat43_t<vec3_t> *)local_e8,param_4);
+      Trajectory_GetTrBase(&tr->pos,(vec3_t *)(local_e8 + 0x24));
+      MatrixTransformVector43(&local_108,(tmat43_t<vec3_t> *)local_e8,outOrigin);
     }
     if ((local_f8.v[0] * local_f8.v[0] + local_f8.v[1] * local_f8.v[1] +
-         local_f8.v[2] * local_f8.v[2] != fVar6) || (local_f8.v[3] != 1.0)) {
+         local_f8.v[2] * local_f8.v[2] != fVar5) || (local_f8.v[3] != 1.0)) {
       QuatToAxis(&local_f8,&local_b8);
       MatrixMultiply(&local_b8,(tmat33_t<vec3_t> *)local_e8,&local_90);
-      AxisToAngles(&local_90,param_5);
+      AxisToAngles(&local_90,outAngles);
       return;
     }
   }
-  param_5->v[0] = *(float *)&(param_1->apos).field_0xc;
-  param_5->v[1] = *(float *)&(param_1->apos).field_0x10;
-  param_5->v[2] = *(float *)&(param_1->apos).field_0x14;
+  outAngles->v[0] = *(float *)&(tr->apos).field_0xc;
+  outAngles->v[1] = *(float *)&(tr->apos).field_0x10;
+  outAngles->v[2] = *(float *)&(tr->apos).field_0x14;
   return;
 }
 
@@ -1528,10 +1524,10 @@ BgTrajectory::GetAbsoluteAnimMovement
 
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __thiscall BgTrajectory::SetFlags(BgTrajectory *this,int param_1)
+void __thiscall BgTrajectory::SetFlags(BgTrajectory *this,int flags)
 
 {
-  this->m_flags = this->m_flags | param_1;
+  this->m_flags = this->m_flags | flags;
   return;
 }
 

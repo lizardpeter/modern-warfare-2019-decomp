@@ -20,8 +20,8 @@ bdDTLSCookieEcho * __thiscall bdDTLSCookieEcho::bdDTLSCookieEcho(bdDTLSCookieEch
 
 bdDTLSCookieEcho * __thiscall
 bdDTLSCookieEcho::bdDTLSCookieEcho
-          (bdDTLSCookieEcho *this,ushort param_1,bdDTLSInitAck *param_2,
-          bdReference<bdCommonAddr> param_3,bdECCKey *param_4)
+          (bdDTLSCookieEcho *this,ushort vtag,bdDTLSInitAck *cookie,
+          bdReference<bdCommonAddr> localCommonAddr,bdECCKey *ECCKey)
 
 {
   int *piVar1;
@@ -67,54 +67,54 @@ bdDTLSCookieEcho::bdDTLSCookieEcho
   local_130 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_178;
   local_128 = this;
-  local_120 = param_3.m_ptr;
-  bdDTLSHeader::bdDTLSHeader((bdDTLSHeader *)this,BD_DTLS_COOKIE_ECHO,param_1,0);
+  local_120 = localCommonAddr.m_ptr;
+  bdDTLSHeader::bdDTLSHeader((bdDTLSHeader *)this,BD_DTLS_COOKIE_ECHO,vtag,0);
   this->_padding_ = (longlong)&_vftable_;
   local_118 = &this->m_cookie;
   local_118->_padding_ = (longlong)&bdDTLSHeader::_vftable_;
-  *(char *)&(this->m_cookie)._padding_ = (char)param_2->_padding_;
+  *(char *)&(this->m_cookie)._padding_ = (char)cookie->_padding_;
   *(undefined1 *)((longlong)&(this->m_cookie)._padding_ + 1) =
-       *(undefined1 *)((longlong)&param_2->_padding_ + 1);
+       *(undefined1 *)((longlong)&cookie->_padding_ + 1);
   *(undefined2 *)((longlong)&(this->m_cookie)._padding_ + 2) =
-       *(undefined2 *)((longlong)&param_2->_padding_ + 2);
+       *(undefined2 *)((longlong)&cookie->_padding_ + 2);
   *(undefined2 *)((longlong)&(this->m_cookie)._padding_ + 4) =
-       *(undefined2 *)((longlong)&param_2->_padding_ + 4);
+       *(undefined2 *)((longlong)&cookie->_padding_ + 4);
   local_118->_padding_ = (longlong)&bdDTLSInitAck::_vftable_;
-  (this->m_cookie).m_cypherSuite = param_2->m_cypherSuite;
-  (this->m_cookie).m_timestamp = param_2->m_timestamp;
-  uVar4 = *(undefined8 *)(param_2->m_signature + 8);
-  *(undefined8 *)(this->m_cookie).m_signature = *(undefined8 *)param_2->m_signature;
+  (this->m_cookie).m_cypherSuite = cookie->m_cypherSuite;
+  (this->m_cookie).m_timestamp = cookie->m_timestamp;
+  uVar4 = *(undefined8 *)(cookie->m_signature + 8);
+  *(undefined8 *)(this->m_cookie).m_signature = *(undefined8 *)cookie->m_signature;
   *(undefined8 *)((this->m_cookie).m_signature + 8) = uVar4;
-  (this->m_cookie).m_initTag = param_2->m_initTag;
-  (this->m_cookie).m_localTag = param_2->m_localTag;
-  (this->m_cookie).m_peerTag = param_2->m_peerTag;
-  (this->m_cookie).m_localTieTag = param_2->m_localTieTag;
-  (this->m_cookie).m_peerTieTag = param_2->m_peerTieTag;
-  uVar4 = *(undefined8 *)((param_2->m_localRandom).m_dtlsRandom + 8);
-  uVar5 = *(undefined8 *)((param_2->m_localRandom).m_dtlsRandom + 0x10);
-  uVar6 = *(undefined8 *)((param_2->m_localRandom).m_dtlsRandom + 0x18);
+  (this->m_cookie).m_initTag = cookie->m_initTag;
+  (this->m_cookie).m_localTag = cookie->m_localTag;
+  (this->m_cookie).m_peerTag = cookie->m_peerTag;
+  (this->m_cookie).m_localTieTag = cookie->m_localTieTag;
+  (this->m_cookie).m_peerTieTag = cookie->m_peerTieTag;
+  uVar4 = *(undefined8 *)((cookie->m_localRandom).m_dtlsRandom + 8);
+  uVar5 = *(undefined8 *)((cookie->m_localRandom).m_dtlsRandom + 0x10);
+  uVar6 = *(undefined8 *)((cookie->m_localRandom).m_dtlsRandom + 0x18);
   *(undefined8 *)(this->m_cookie).m_localRandom.m_dtlsRandom =
-       *(undefined8 *)(param_2->m_localRandom).m_dtlsRandom;
+       *(undefined8 *)(cookie->m_localRandom).m_dtlsRandom;
   *(undefined8 *)((this->m_cookie).m_localRandom.m_dtlsRandom + 8) = uVar4;
   *(undefined8 *)((this->m_cookie).m_localRandom.m_dtlsRandom + 0x10) = uVar5;
   *(undefined8 *)((this->m_cookie).m_localRandom.m_dtlsRandom + 0x18) = uVar6;
   (this->m_cookie).m_localRandom.m_initialized = true;
-  uVar4 = *(undefined8 *)((param_2->m_peerRandom).m_dtlsRandom + 8);
-  uVar5 = *(undefined8 *)((param_2->m_peerRandom).m_dtlsRandom + 0x10);
-  uVar6 = *(undefined8 *)((param_2->m_peerRandom).m_dtlsRandom + 0x18);
+  uVar4 = *(undefined8 *)((cookie->m_peerRandom).m_dtlsRandom + 8);
+  uVar5 = *(undefined8 *)((cookie->m_peerRandom).m_dtlsRandom + 0x10);
+  uVar6 = *(undefined8 *)((cookie->m_peerRandom).m_dtlsRandom + 0x18);
   *(undefined8 *)(this->m_cookie).m_peerRandom.m_dtlsRandom =
-       *(undefined8 *)(param_2->m_peerRandom).m_dtlsRandom;
+       *(undefined8 *)(cookie->m_peerRandom).m_dtlsRandom;
   *(undefined8 *)((this->m_cookie).m_peerRandom.m_dtlsRandom + 8) = uVar4;
   *(undefined8 *)((this->m_cookie).m_peerRandom.m_dtlsRandom + 0x10) = uVar5;
   *(undefined8 *)((this->m_cookie).m_peerRandom.m_dtlsRandom + 0x18) = uVar6;
   (this->m_cookie).m_peerRandom.m_initialized = true;
-  bdAddr::bdAddr(&(this->m_cookie).m_peerAddr,&param_2->m_peerAddr);
-  bdSecurityID::bdSecurityID(&(this->m_cookie).m_secID,&param_2->m_secID);
+  bdAddr::bdAddr(&(this->m_cookie).m_peerAddr,&cookie->m_peerAddr);
+  bdSecurityID::bdSecurityID(&(this->m_cookie).m_secID,&cookie->m_secID);
   bdSecurityID::bdSecurityID(&local_110);
-  bdDTLSInitAck::getSecID(param_2,&local_110);
-  bdCommonAddr::serialize((bdCommonAddr *)(param_3.m_ptr)->_padding_,(uchar *)&local_108);
+  bdDTLSInitAck::getSecID(cookie,&local_110);
+  bdCommonAddr::serialize((bdCommonAddr *)(localCommonAddr.m_ptr)->_padding_,(uchar *)&local_108);
   local_138[0] = 100;
-  bVar7 = bdECCKey::exportKey(param_4,(uchar *)&local_a8,local_138);
+  bVar7 = bdECCKey::exportKey(ECCKey,(uchar *)&local_a8,local_138);
   if ((!bVar7) || (local_138[0] != 100)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdDTLSCookieEcho",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bdpacket\\bddtlscookieecho.cpp"
@@ -146,18 +146,18 @@ bdDTLSCookieEcho::bdDTLSCookieEcho
   *(undefined8 *)(this->m_ECCKey + 0x58) = uStack_50;
   *(undefined4 *)(this->m_ECCKey + 0x60) = local_48;
   bdSecurityID::~bdSecurityID(&local_110);
-  if ((param_3.m_ptr)->_padding_ != 0) {
+  if ((localCommonAddr.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_3.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((localCommonAddr.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_3.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(localCommonAddr.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_3.m_ptr)->_padding_ = 0;
+      (localCommonAddr.m_ptr)->_padding_ = 0;
     }
   }
   return this;
@@ -182,26 +182,24 @@ void __thiscall bdDTLSCookieEcho::~bdDTLSCookieEcho(bdDTLSCookieEcho *this)
 // 143765630  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bddtls/bdpacket/bddtlscookieecho.cpp:60)
 
 bool __thiscall
-bdDTLSCookieEcho::serialize
-          (bdDTLSCookieEcho *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+bdDTLSCookieEcho::serialize(bdDTLSCookieEcho *this,void *data,uint size,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   char cVar2;
   
-  *param_4 = param_3;
-  bVar1 = bdDTLSHeader::serialize((bdDTLSHeader *)this,param_1,param_2,param_3,param_4);
+  *newOffset = offset;
+  bVar1 = bdDTLSHeader::serialize((bdDTLSHeader *)this,data,size,offset,newOffset);
   if ((((bVar1) &&
        (cVar2 = (**(code **)((this->m_cookie)._padding_ + 8))
-                          (&this->m_cookie,param_1,param_2,*param_4,param_4), cVar2 != '\0')) &&
-      (bVar1 = bdBytePacker::appendBuffer(param_1,param_2,*param_4,param_4,this->m_ca,0x54), bVar1))
-     && ((bVar1 = bdBytePacker::appendBuffer(param_1,param_2,*param_4,param_4,this->m_secID,8),
-         bVar1 && (bVar1 = bdBytePacker::appendBuffer
-                                     (param_1,param_2,*param_4,param_4,this->m_ECCKey,100), bVar1)))
-     ) {
+                          (&this->m_cookie,data,size,*newOffset,newOffset), cVar2 != '\0')) &&
+      (bVar1 = bdBytePacker::appendBuffer(data,size,*newOffset,newOffset,this->m_ca,0x54), bVar1))
+     && ((bVar1 = bdBytePacker::appendBuffer(data,size,*newOffset,newOffset,this->m_secID,8), bVar1
+         && (bVar1 = bdBytePacker::appendBuffer(data,size,*newOffset,newOffset,this->m_ECCKey,100),
+            bVar1)))) {
     return true;
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return false;
 }
 
@@ -210,8 +208,8 @@ bdDTLSCookieEcho::serialize
 
 bool __thiscall
 bdDTLSCookieEcho::deserialize
-          (bdDTLSCookieEcho *this,void *param_1,uint param_2,uint param_3,uint *param_4,
-          ushort param_5)
+          (bdDTLSCookieEcho *this,void *data,uint size,uint offset,uint *newOffset,
+          ushort expectedCypherSuite)
 
 {
   bool bVar1;
@@ -220,20 +218,19 @@ bdDTLSCookieEcho::deserialize
   undefined2 uVar3;
   
   uVar3 = (undefined2)((uint)in_stack_fffffffffffffff0 >> 0x10);
-  *param_4 = param_3;
-  bVar1 = bdDTLSHeader::deserialize((bdDTLSHeader *)this,param_1,param_2,param_3,param_4);
+  *newOffset = offset;
+  bVar1 = bdDTLSHeader::deserialize((bdDTLSHeader *)this,data,size,offset,newOffset);
   if ((((bVar1) &&
        (cVar2 = (**(code **)((this->m_cookie)._padding_ + 0x18))
-                          (&this->m_cookie,param_1,param_2,*param_4,param_4,CONCAT22(uVar3,param_5))
-       , cVar2 != '\0')) &&
-      (bVar1 = bdBytePacker::removeBuffer(param_1,param_2,*param_4,param_4,this->m_ca,0x54), bVar1))
-     && ((bVar1 = bdBytePacker::removeBuffer(param_1,param_2,*param_4,param_4,this->m_secID,8),
-         bVar1 && (bVar1 = bdBytePacker::removeBuffer
-                                     (param_1,param_2,*param_4,param_4,this->m_ECCKey,100), bVar1)))
-     ) {
+                          (&this->m_cookie,data,size,*newOffset,newOffset,
+                           CONCAT22(uVar3,expectedCypherSuite)), cVar2 != '\0')) &&
+      (bVar1 = bdBytePacker::removeBuffer(data,size,*newOffset,newOffset,this->m_ca,0x54), bVar1))
+     && ((bVar1 = bdBytePacker::removeBuffer(data,size,*newOffset,newOffset,this->m_secID,8), bVar1
+         && (bVar1 = bdBytePacker::removeBuffer(data,size,*newOffset,newOffset,this->m_ECCKey,100),
+            bVar1)))) {
     return true;
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return false;
 }
 

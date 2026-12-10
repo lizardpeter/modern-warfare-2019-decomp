@@ -5,14 +5,14 @@
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkResult __cdecl
-hkSingletonUtil::initWith<hkFileSystem,hkWin32FileSystem>(hkRefPtr<hkFileSystem> *param_1)
+hkSingletonUtil::initWith<hkFileSystem,hkWin32FileSystem>(hkRefPtr<hkFileSystem> *ptr)
 
 {
   hkMemoryRouter *phVar1;
   hkFileSystem *phVar2;
   hkFileSystem *phVar3;
   
-  if (param_1->m_ptr != (hkFileSystem *)0x0) {
+  if (ptr->m_ptr != (hkFileSystem *)0x0) {
     return (hkResult)0;
   }
   phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
@@ -37,12 +37,12 @@ hkSingletonUtil::initWith<hkFileSystem,hkWin32FileSystem>(hkRefPtr<hkFileSystem>
     phVar2[1]._padding_ = 0;
     phVar3 = phVar2;
   }
-  phVar2 = param_1->m_ptr;
+  phVar2 = ptr->m_ptr;
   if (phVar3 != phVar2) {
     if (phVar2 != (hkFileSystem *)0x0) {
       hkReferencedObject::removeReference((hkReferencedObject *)phVar2);
     }
-    param_1->m_ptr = phVar3;
+    ptr->m_ptr = phVar3;
   }
   return (hkResult)0;
 }
@@ -50,17 +50,17 @@ hkSingletonUtil::initWith<hkFileSystem,hkWin32FileSystem>(hkRefPtr<hkFileSystem>
 
 // 142BCDB60  set  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/filesystem/hkfilesystem.cpp:20)
 
-void __thiscall hkFileSystem::TimeStamp::set(TimeStamp *this,ulong64 param_1)
+void __thiscall hkFileSystem::TimeStamp::set(TimeStamp *this,ulong64 nsSinceEpoch)
 
 {
-  this->m_time = param_1;
+  this->m_time = nsSinceEpoch;
   return;
 }
 
 
 // 142BCD0B0  hash  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/pointermap/hkmap.h:21)
 
-uint __cdecl hkMapOperations<unsigned___int64>::hash(ulong64 *param_1,uint param_2)
+uint __cdecl hkMapOperations<unsigned___int64>::hash(ulong64 *key,uint mod)
 
 {
   int iVar1;
@@ -68,13 +68,13 @@ uint __cdecl hkMapOperations<unsigned___int64>::hash(ulong64 *param_1,uint param
   uint uVar3;
   uint uVar4;
   
-  iVar1 = (int)*param_1;
+  iVar1 = (int)*key;
   uVar4 = iVar1 * -0x61c8864f;
-  iVar2 = (int)(*param_1 >> 0x20);
+  iVar2 = (int)(*key >> 0x20);
   uVar3 = iVar2 * -0x61c8864f;
   uVar4 = uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 | iVar1 * -0x4f000000;
   uVar3 = uVar3 >> 0x18 | (uVar3 & 0xff0000) >> 8 | (uVar3 & 0xff00) << 8 | iVar2 * -0x4f000000;
-  return ((uVar4 >> 2) + 0x9e3779b9 + uVar3 * 0x40 + uVar4 ^ uVar3) & param_2;
+  return ((uVar4 >> 2) + 0x9e3779b9 + uVar3 * 0x40 + uVar4 ^ uVar3) & mod;
 }
 
 
@@ -101,22 +101,22 @@ hkBool __thiscall hkFileSystem::TimeStamp::isValid(TimeStamp *this)
 
 // 142BCC950  quit<hkFileSystem>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/object/hksingleton.h:36)
 
-hkResult __cdecl hkSingletonUtil::quit<hkFileSystem>(hkRefPtr<hkFileSystem> *param_1)
+hkResult __cdecl hkSingletonUtil::quit<hkFileSystem>(hkRefPtr<hkFileSystem> *ptr)
 
 {
   hkFileSystem *this;
   hkFileSystem *this_00;
   
-  this = param_1->m_ptr;
+  this = ptr->m_ptr;
   this_00 = (hkFileSystem *)0x0;
   if (this != (hkFileSystem *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this);
-    this_00 = param_1->m_ptr;
+    this_00 = ptr->m_ptr;
   }
   if (this_00 != (hkFileSystem *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
-  param_1->m_ptr = (hkFileSystem *)0x0;
+  ptr->m_ptr = (hkFileSystem *)0x0;
   if (this != (hkFileSystem *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this);
   }
@@ -128,15 +128,15 @@ hkResult __cdecl hkSingletonUtil::quit<hkFileSystem>(hkRefPtr<hkFileSystem> *par
 
 /* WARNING: Enum "OpenFlags": Some values do not have unique names */
 
-hkRefNew<hkStreamReader> __thiscall hkFileSystem::Entry::openReader(Entry *this,OpenFlags param_1)
+hkRefNew<hkStreamReader> __thiscall hkFileSystem::Entry::openReader(Entry *this,OpenFlags flags)
 
 {
   undefined4 in_register_00000014;
   
   hkFileSystem::openReader
-            (this->m_fs,(char *)CONCAT44(in_register_00000014,param_1),
+            (this->m_fs,(char *)CONCAT44(in_register_00000014,flags),
              (OpenFlags)(this->m_path).m_stringAndFlag & ~OPEN_BUFFERED);
-  return (hkRefNew<hkStreamReader>)(hkStreamReader *)CONCAT44(in_register_00000014,param_1);
+  return (hkRefNew<hkStreamReader>)(hkStreamReader *)CONCAT44(in_register_00000014,flags);
 }
 
 
@@ -144,15 +144,15 @@ hkRefNew<hkStreamReader> __thiscall hkFileSystem::Entry::openReader(Entry *this,
 
 /* WARNING: Enum "OpenFlags": Some values do not have unique names */
 
-hkRefNew<hkStreamWriter> __thiscall hkFileSystem::Entry::openWriter(Entry *this,OpenFlags param_1)
+hkRefNew<hkStreamWriter> __thiscall hkFileSystem::Entry::openWriter(Entry *this,OpenFlags flags)
 
 {
   undefined4 in_register_00000014;
   
   hkFileSystem::openWriter
-            (this->m_fs,(char *)CONCAT44(in_register_00000014,param_1),
+            (this->m_fs,(char *)CONCAT44(in_register_00000014,flags),
              (OpenFlags)(this->m_path).m_stringAndFlag & ~OPEN_BUFFERED);
-  return (hkRefNew<hkStreamWriter>)(hkStreamWriter *)CONCAT44(in_register_00000014,param_1);
+  return (hkRefNew<hkStreamWriter>)(hkStreamWriter *)CONCAT44(in_register_00000014,flags);
 }
 
 
@@ -161,7 +161,7 @@ hkRefNew<hkStreamWriter> __thiscall hkFileSystem::Entry::openWriter(Entry *this,
 /* WARNING: Enum "OpenFlags": Some values do not have unique names */
 
 hkRefNew<hkStreamReader> __thiscall
-hkFileSystem::openReader(hkFileSystem *this,char *param_1,OpenFlags param_2)
+hkFileSystem::openReader(hkFileSystem *this,char *name,OpenFlags flags)
 
 {
   int iVar1;
@@ -177,32 +177,32 @@ hkFileSystem::openReader(hkFileSystem *this,char *param_1,OpenFlags param_2)
   local_res8 = (hkReferencedObject *)*plVar2;
   *plVar2 = 0;
   if (local_res8 == (hkReferencedObject *)0x0) {
-    param_1[0] = '\0';
-    param_1[1] = '\0';
-    param_1[2] = '\0';
-    param_1[3] = '\0';
-    param_1[4] = '\0';
-    param_1[5] = '\0';
-    param_1[6] = '\0';
-    param_1[7] = '\0';
-    return (hkRefNew<hkStreamReader>)(hkStreamReader *)param_1;
+    name[0] = '\0';
+    name[1] = '\0';
+    name[2] = '\0';
+    name[3] = '\0';
+    name[4] = '\0';
+    name[5] = '\0';
+    name[6] = '\0';
+    name[7] = '\0';
+    return (hkRefNew<hkStreamReader>)(hkStreamReader *)name;
   }
   iVar3 = 0;
   if (0 < *(int *)&(this->m_postOpenReaderCbs).field_0x8) {
     lVar4 = 0;
     do {
       iVar1 = (**(code **)(*(longlong *)&this->m_postOpenReaderCbs + (longlong)iVar3 * 0x18))
-                        (&local_res8,CONCAT44(in_register_00000084,param_2),in_R9D,
+                        (&local_res8,CONCAT44(in_register_00000084,flags),in_R9D,
                          *(undefined8 *)(lVar4 + 0x10 + *(longlong *)&this->m_postOpenReaderCbs));
       if (iVar1 < 0) {
-        param_1[0] = '\0';
-        param_1[1] = '\0';
-        param_1[2] = '\0';
-        param_1[3] = '\0';
-        param_1[4] = '\0';
-        param_1[5] = '\0';
-        param_1[6] = '\0';
-        param_1[7] = '\0';
+        name[0] = '\0';
+        name[1] = '\0';
+        name[2] = '\0';
+        name[3] = '\0';
+        name[4] = '\0';
+        name[5] = '\0';
+        name[6] = '\0';
+        name[7] = '\0';
         goto LAB_142bcd430;
       }
       iVar3 = iVar3 + 1;
@@ -210,12 +210,12 @@ hkFileSystem::openReader(hkFileSystem *this,char *param_1,OpenFlags param_2)
     } while (iVar3 < *(int *)&(this->m_postOpenReaderCbs).field_0x8);
   }
   hkReferencedObject::addReference(local_res8);
-  *(hkReferencedObject **)param_1 = local_res8;
+  *(hkReferencedObject **)name = local_res8;
 LAB_142bcd430:
   if (local_res8 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(local_res8);
   }
-  return (hkRefNew<hkStreamReader>)(hkStreamReader *)param_1;
+  return (hkRefNew<hkStreamReader>)(hkStreamReader *)name;
 }
 
 
@@ -224,7 +224,7 @@ LAB_142bcd430:
 /* WARNING: Enum "OpenFlags": Some values do not have unique names */
 
 hkRefNew<hkStreamWriter> __thiscall
-hkFileSystem::openWriter(hkFileSystem *this,char *param_1,OpenFlags param_2)
+hkFileSystem::openWriter(hkFileSystem *this,char *name,OpenFlags flags)
 
 {
   int iVar1;
@@ -240,32 +240,32 @@ hkFileSystem::openWriter(hkFileSystem *this,char *param_1,OpenFlags param_2)
   local_res8 = (hkReferencedObject *)*plVar2;
   *plVar2 = 0;
   if (local_res8 == (hkReferencedObject *)0x0) {
-    param_1[0] = '\0';
-    param_1[1] = '\0';
-    param_1[2] = '\0';
-    param_1[3] = '\0';
-    param_1[4] = '\0';
-    param_1[5] = '\0';
-    param_1[6] = '\0';
-    param_1[7] = '\0';
-    return (hkRefNew<hkStreamWriter>)(hkStreamWriter *)param_1;
+    name[0] = '\0';
+    name[1] = '\0';
+    name[2] = '\0';
+    name[3] = '\0';
+    name[4] = '\0';
+    name[5] = '\0';
+    name[6] = '\0';
+    name[7] = '\0';
+    return (hkRefNew<hkStreamWriter>)(hkStreamWriter *)name;
   }
   iVar3 = 0;
   if (0 < *(int *)&(this->m_postOpenWriterCbs).field_0x8) {
     lVar4 = 0;
     do {
       iVar1 = (**(code **)(*(longlong *)&this->m_postOpenWriterCbs + (longlong)iVar3 * 0x18))
-                        (&local_res8,CONCAT44(in_register_00000084,param_2),in_R9D,
+                        (&local_res8,CONCAT44(in_register_00000084,flags),in_R9D,
                          *(undefined8 *)(lVar4 + 0x10 + *(longlong *)&this->m_postOpenWriterCbs));
       if (iVar1 < 0) {
-        param_1[0] = '\0';
-        param_1[1] = '\0';
-        param_1[2] = '\0';
-        param_1[3] = '\0';
-        param_1[4] = '\0';
-        param_1[5] = '\0';
-        param_1[6] = '\0';
-        param_1[7] = '\0';
+        name[0] = '\0';
+        name[1] = '\0';
+        name[2] = '\0';
+        name[3] = '\0';
+        name[4] = '\0';
+        name[5] = '\0';
+        name[6] = '\0';
+        name[7] = '\0';
         goto LAB_142bcd580;
       }
       iVar3 = iVar3 + 1;
@@ -273,12 +273,12 @@ hkFileSystem::openWriter(hkFileSystem *this,char *param_1,OpenFlags param_2)
     } while (iVar3 < *(int *)&(this->m_postOpenWriterCbs).field_0x8);
   }
   hkReferencedObject::addReference(local_res8);
-  *(hkReferencedObject **)param_1 = local_res8;
+  *(hkReferencedObject **)name = local_res8;
 LAB_142bcd580:
   if (local_res8 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(local_res8);
   }
-  return (hkRefNew<hkStreamWriter>)(hkStreamWriter *)param_1;
+  return (hkRefNew<hkStreamWriter>)(hkStreamWriter *)name;
 }
 
 
@@ -287,8 +287,7 @@ LAB_142bcd580:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __thiscall
-hkFileSystem::mkdirRecursive(hkFileSystem *this,char *param_1,CreateFlag param_2)
+hkResult __thiscall hkFileSystem::mkdirRecursive(hkFileSystem *this,char *path,CreateFlag flag)
 
 {
   undefined8 *puVar1;
@@ -313,7 +312,7 @@ hkFileSystem::mkdirRecursive(hkFileSystem *this,char *param_1,CreateFlag param_2
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_1c8;
-  hkStringBuf::hkStringBuf(&local_d8,(char *)CONCAT44(in_register_00000084,param_2));
+  hkStringBuf::hkStringBuf(&local_d8,(char *)CONCAT44(in_register_00000084,flag));
   hkStringBuf::pathNormalize(&local_d8);
   hkStringBuf::hkStringBuf(&local_168,&local_d8);
   hkStringBuf::pathDirname(&local_168);
@@ -348,7 +347,7 @@ hkFileSystem::mkdirRecursive(hkFileSystem *this,char *param_1,CreateFlag param_2
                 (this,local_198,*(ulonglong *)((longlong)local_1a8 + lVar5 * 8) & 0xfffffffffffffffe
                  ,in_R9D);
       if (local_198[0] < 0) {
-        *(int *)param_1 = local_198[0];
+        *(int *)path = local_198[0];
         hkStringPtr::~hkStringPtr((hkStringPtr *)(local_190 + 8));
         iVar4 = local_1a0 - 1;
         if (-1 < iVar4) {
@@ -364,7 +363,7 @@ hkFileSystem::mkdirRecursive(hkFileSystem *this,char *param_1,CreateFlag param_2
       lVar5 = lVar5 + -1;
     } while (-1 < lVar5);
   }
-  (**(code **)(this->_padding_ + 0x28))(this,param_1,local_d8.m_string._padding_,in_R9D);
+  (**(code **)(this->_padding_ + 0x28))(this,path,local_d8.m_string._padding_,in_R9D);
   hkStringPtr::~hkStringPtr((hkStringPtr *)(local_190 + 8));
   iVar4 = local_1a0 - 1;
   if (-1 < iVar4) {
@@ -400,7 +399,7 @@ LAB_142bcc175:
                (void *)local_d8.m_string._padding_,1,local_d8.m_string._padding_._4_4_ & 0x3fffffff)
     ;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)path;
 }
 
 
@@ -410,7 +409,7 @@ LAB_142bcc175:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "OpenFlags": Some values do not have unique names */
 
-hkResult __thiscall hkFileSystem::copy(hkFileSystem *this,char *param_1,char *param_2)
+hkResult __thiscall hkFileSystem::copy(hkFileSystem *this,char *srcPath,char *dstPath)
 
 {
   hkReferencedObject *this_00;
@@ -443,9 +442,9 @@ hkResult __thiscall hkFileSystem::copy(hkFileSystem *this,char *param_1,char *pa
   local_190 = 0;
   local_180 = 0;
   local_1a0 = (undefined1  [16])0x0;
-  (**(code **)(this->_padding_ + 0x40))(0,local_1d0,param_2,local_1a0);
+  (**(code **)(this->_padding_ + 0x40))(0,local_1d0,dstPath,local_1a0);
   if (local_1d0[0] < 0) {
-    *(int *)param_1 = local_1d0[0];
+    *(int *)srcPath = local_1d0[0];
     hkStringPtr::~hkStringPtr((hkStringPtr *)(local_1a0 + 8));
     goto LAB_142bcc5aa;
   }
@@ -460,7 +459,7 @@ hkResult __thiscall hkFileSystem::copy(hkFileSystem *this,char *param_1,char *pa
   local_1a8 = 0;
   (**(code **)(this->_padding_ + 0x40))(this,local_1d0,local_168.m_string._padding_,local_1c8);
   if (local_1d0[0] < 0) {
-    *(int *)param_1 = local_1d0[0];
+    *(int *)srcPath = local_1d0[0];
   }
   else {
     hkStringBuf::hkStringBuf(&local_d8,hStack_1c0.m_stringAndFlag & 0xfffffffffffffffe);
@@ -472,10 +471,10 @@ hkResult __thiscall hkFileSystem::copy(hkFileSystem *this,char *param_1,char *pa
     *(undefined8 *)hVar3.m_ptr = 0;
     if (this_00 == (hkReferencedObject *)0x0) {
 LAB_142bcc53f:
-      param_1[0] = '\0';
-      param_1[1] = '\x02';
-      param_1[2] = '\x04';
-      param_1[3] = -0x80;
+      srcPath[0] = '\0';
+      srcPath[1] = '\x02';
+      srcPath[2] = '\x04';
+      srcPath[3] = -0x80;
       if (this_00 != (hkReferencedObject *)0x0) {
 LAB_142bcc54a:
         hkReferencedObject::removeReference(this_00);
@@ -489,10 +488,10 @@ LAB_142bcc54a:
       *(undefined8 *)hVar5.m_ptr = 0;
       if (this_01 == (hkReferencedObject *)0x0) {
 LAB_142bcc522:
-        param_1[0] = '\0';
-        param_1[1] = '\x02';
-        param_1[2] = '\x04';
-        param_1[3] = -0x80;
+        srcPath[0] = '\0';
+        srcPath[1] = '\x02';
+        srcPath[2] = '\x04';
+        srcPath[3] = -0x80;
         if (this_01 != (hkReferencedObject *)0x0) {
           hkReferencedObject::removeReference(this_01);
           hkReferencedObject::removeReference(this_00);
@@ -506,16 +505,16 @@ LAB_142bcc522:
       if (bVar1) {
         hkReferencedObject::removeReference(this_01);
         hkReferencedObject::removeReference(this_00);
-        param_1[0] = '\0';
-        param_1[1] = '\0';
-        param_1[2] = '\0';
-        param_1[3] = '\0';
+        srcPath[0] = '\0';
+        srcPath[1] = '\0';
+        srcPath[2] = '\0';
+        srcPath[3] = '\0';
       }
       else {
-        param_1[0] = '\0';
-        param_1[1] = '\x02';
-        param_1[2] = '\x04';
-        param_1[3] = -0x80;
+        srcPath[0] = '\0';
+        srcPath[1] = '\x02';
+        srcPath[2] = '\x04';
+        srcPath[3] = -0x80;
         hkReferencedObject::removeReference(this_01);
         hkReferencedObject::removeReference(this_00);
       }
@@ -543,46 +542,46 @@ LAB_142bcc4eb:
   local_168.m_string._padding_._4_4_ = 0x80000000;
   hkStringPtr::~hkStringPtr((hkStringPtr *)(local_1a0 + 8));
 LAB_142bcc5aa:
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)srcPath;
 }
 
 
 // 142BCBF90  remove  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/filesystem/hkfilesystem.h:157)
 
-hkResult __thiscall hkFileSystem::remove(hkFileSystem *this,char *param_1)
+hkResult __thiscall hkFileSystem::remove(hkFileSystem *this,char *__formal)
 
 {
-  param_1[0] = 'x';
-  param_1[1] = '\x02';
-  param_1[2] = '\x04';
-  param_1[3] = -0x80;
-  return (hkResult)(int)param_1;
+  __formal[0] = 'x';
+  __formal[1] = '\x02';
+  __formal[2] = '\x04';
+  __formal[3] = -0x80;
+  return (hkResult)(int)__formal;
 }
 
 
 // 142BCBFA0  moveFile  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/filesystem/hkfilesystem.h:167)
 
-hkResult __thiscall hkFileSystem::moveFile(hkFileSystem *this,char *param_1,char *param_2)
+hkResult __thiscall hkFileSystem::moveFile(hkFileSystem *this,char *__formal,char *__formal_2)
 
 {
-  param_1[0] = 'x';
-  param_1[1] = '\x02';
-  param_1[2] = '\x04';
-  param_1[3] = -0x80;
-  return (hkResult)(int)param_1;
+  __formal[0] = 'x';
+  __formal[1] = '\x02';
+  __formal[2] = '\x04';
+  __formal[3] = -0x80;
+  return (hkResult)(int)__formal;
 }
 
 
 // 142BCBFB0  mkdir  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/filesystem/hkfilesystem.h:171)
 
-hkResult __thiscall hkFileSystem::mkdir(hkFileSystem *this,char *param_1,CreateFlag param_2)
+hkResult __thiscall hkFileSystem::mkdir(hkFileSystem *this,char *__formal,CreateFlag __formal_2)
 
 {
-  param_1[0] = 'x';
-  param_1[1] = '\x02';
-  param_1[2] = '\x04';
-  param_1[3] = -0x80;
-  return (hkResult)(int)param_1;
+  __formal[0] = 'x';
+  __formal[1] = '\x02';
+  __formal[2] = '\x04';
+  __formal[3] = -0x80;
+  return (hkResult)(int)__formal;
 }
 
 
@@ -593,8 +592,8 @@ hkResult __thiscall hkFileSystem::mkdir(hkFileSystem *this,char *param_1,CreateF
 bool __thiscall
 hkFileSystem::registerOpenReaderCb
           (hkFileSystem *this,
-          _func___cdecl_hkResult_hkRefPtr<hkStreamReader>_ptr_char_ptr_OpenFlags_void_ptr *param_1,
-          void *param_2,int param_3)
+          _func___cdecl_hkResult_hkRefPtr<hkStreamReader>_ptr_char_ptr_OpenFlags_void_ptr *callback,
+          void *cbData,int priority)
 
 {
   int iVar1;
@@ -603,67 +602,67 @@ hkFileSystem::registerOpenReaderCb
   undefined8 *puVar4;
   undefined8 uVar5;
   undefined8 uVar6;
-  hkMemoryAllocator *phVar7;
-  longlong lVar8;
-  uint uVar9;
-  undefined8 *puVar10;
-  longlong lVar11;
-  undefined8 *puVar12;
-  longlong *plVar13;
+  hkMemoryAllocator *mem;
+  longlong lVar7;
+  uint uVar8;
+  undefined8 *puVar9;
+  longlong lVar10;
+  undefined8 *puVar11;
+  longlong *plVar12;
   undefined8 uStack_20;
   
-  plVar13 = *(longlong **)&this->m_postOpenReaderCbs;
-  plVar2 = plVar13 + (longlong)*(int *)&(this->m_postOpenReaderCbs).field_0x8 * 3;
-  for (; plVar13 != plVar2; plVar13 = plVar13 + 3) {
-    if (((_func___cdecl_hkResult_hkRefPtr<hkStreamReader>_ptr_char_ptr_OpenFlags_void_ptr *)*plVar13
-         == param_1) && ((void *)plVar13[2] == param_2)) {
+  plVar12 = *(longlong **)&this->m_postOpenReaderCbs;
+  plVar2 = plVar12 + (longlong)*(int *)&(this->m_postOpenReaderCbs).field_0x8 * 3;
+  for (; plVar12 != plVar2; plVar12 = plVar12 + 3) {
+    if (((_func___cdecl_hkResult_hkRefPtr<hkStreamReader>_ptr_char_ptr_OpenFlags_void_ptr *)*plVar12
+         == callback) && ((void *)plVar12[2] == cbData)) {
       return false;
     }
   }
-  uStack_20 = CONCAT44(uStack_20._4_4_,param_3);
-  phVar7 = hkMemHeapAllocator();
-  uVar9 = *(uint *)&(this->m_postOpenReaderCbs).field_0x8;
-  if (uVar9 == (*(uint *)&(this->m_postOpenReaderCbs).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar7,&this->m_postOpenReaderCbs,0x18);
-    uVar9 = *(uint *)&(this->m_postOpenReaderCbs).field_0x8;
+  uStack_20 = CONCAT44(uStack_20._4_4_,priority);
+  mem = hkMemHeapAllocator();
+  uVar8 = *(uint *)&(this->m_postOpenReaderCbs).field_0x8;
+  if (uVar8 == (*(uint *)&(this->m_postOpenReaderCbs).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_postOpenReaderCbs,0x18);
+    uVar8 = *(uint *)&(this->m_postOpenReaderCbs).field_0x8;
   }
-  puVar12 = *(undefined8 **)&this->m_postOpenReaderCbs;
-  puVar10 = puVar12 + (longlong)(int)uVar9 * 3;
-  if (puVar10 != (undefined8 *)0x0) {
-    *puVar10 = param_1;
-    puVar10[1] = uStack_20;
-    puVar10[2] = param_2;
-    uVar9 = *(uint *)&(this->m_postOpenReaderCbs).field_0x8;
-    puVar12 = *(undefined8 **)&this->m_postOpenReaderCbs;
+  puVar11 = *(undefined8 **)&this->m_postOpenReaderCbs;
+  puVar9 = puVar11 + (longlong)(int)uVar8 * 3;
+  if (puVar9 != (undefined8 *)0x0) {
+    *puVar9 = callback;
+    puVar9[1] = uStack_20;
+    puVar9[2] = cbData;
+    uVar8 = *(uint *)&(this->m_postOpenReaderCbs).field_0x8;
+    puVar11 = *(undefined8 **)&this->m_postOpenReaderCbs;
   }
-  iVar1 = uVar9 + 1;
+  iVar1 = uVar8 + 1;
   *(int *)&(this->m_postOpenReaderCbs).field_0x8 = iVar1;
   if (0 < (longlong)iVar1) {
-    lVar11 = 0;
-    puVar10 = puVar12;
+    lVar10 = 0;
+    puVar9 = puVar11;
     do {
-      uVar5 = *puVar10;
-      uVar6 = puVar10[1];
-      uVar3 = puVar10[2];
-      lVar8 = lVar11;
-      if (0 < lVar11) {
+      uVar5 = *puVar9;
+      uVar6 = puVar9[1];
+      uVar3 = puVar9[2];
+      lVar7 = lVar10;
+      if (0 < lVar10) {
         uStack_20._0_4_ = (int)uVar6;
-        puVar4 = puVar10;
+        puVar4 = puVar9;
         do {
           if (*(int *)(puVar4 + -2) <= (int)uStack_20) break;
           *puVar4 = puVar4[-3];
           puVar4[1] = puVar4[-2];
           puVar4[2] = puVar4[-1];
-          lVar8 = lVar8 + -1;
+          lVar7 = lVar7 + -1;
           puVar4 = puVar4 + -3;
-        } while (0 < lVar8);
+        } while (0 < lVar7);
       }
-      lVar11 = lVar11 + 1;
-      puVar10 = puVar10 + 3;
-      puVar12[lVar8 * 3] = uVar5;
-      (puVar12 + lVar8 * 3)[1] = uVar6;
-      puVar12[lVar8 * 3 + 2] = uVar3;
-    } while (lVar11 < iVar1);
+      lVar10 = lVar10 + 1;
+      puVar9 = puVar9 + 3;
+      puVar11[lVar7 * 3] = uVar5;
+      (puVar11 + lVar7 * 3)[1] = uVar6;
+      puVar11[lVar7 * 3 + 2] = uVar3;
+    } while (lVar10 < iVar1);
   }
   return true;
 }
@@ -676,8 +675,8 @@ hkFileSystem::registerOpenReaderCb
 bool __thiscall
 hkFileSystem::registerOpenWriterCb
           (hkFileSystem *this,
-          _func___cdecl_hkResult_hkRefPtr<hkStreamWriter>_ptr_char_ptr_OpenFlags_void_ptr *param_1,
-          void *param_2,int param_3)
+          _func___cdecl_hkResult_hkRefPtr<hkStreamWriter>_ptr_char_ptr_OpenFlags_void_ptr *callback,
+          void *cbData,int priority)
 
 {
   int iVar1;
@@ -686,67 +685,67 @@ hkFileSystem::registerOpenWriterCb
   undefined8 *puVar4;
   undefined8 uVar5;
   undefined8 uVar6;
-  hkMemoryAllocator *phVar7;
-  longlong lVar8;
-  uint uVar9;
-  undefined8 *puVar10;
-  longlong lVar11;
-  undefined8 *puVar12;
-  longlong *plVar13;
+  hkMemoryAllocator *mem;
+  longlong lVar7;
+  uint uVar8;
+  undefined8 *puVar9;
+  longlong lVar10;
+  undefined8 *puVar11;
+  longlong *plVar12;
   undefined8 uStack_20;
   
-  plVar13 = *(longlong **)&this->m_postOpenWriterCbs;
-  plVar2 = plVar13 + (longlong)*(int *)&(this->m_postOpenWriterCbs).field_0x8 * 3;
-  for (; plVar13 != plVar2; plVar13 = plVar13 + 3) {
-    if (((_func___cdecl_hkResult_hkRefPtr<hkStreamWriter>_ptr_char_ptr_OpenFlags_void_ptr *)*plVar13
-         == param_1) && ((void *)plVar13[2] == param_2)) {
+  plVar12 = *(longlong **)&this->m_postOpenWriterCbs;
+  plVar2 = plVar12 + (longlong)*(int *)&(this->m_postOpenWriterCbs).field_0x8 * 3;
+  for (; plVar12 != plVar2; plVar12 = plVar12 + 3) {
+    if (((_func___cdecl_hkResult_hkRefPtr<hkStreamWriter>_ptr_char_ptr_OpenFlags_void_ptr *)*plVar12
+         == callback) && ((void *)plVar12[2] == cbData)) {
       return false;
     }
   }
-  uStack_20 = CONCAT44(uStack_20._4_4_,param_3);
-  phVar7 = hkMemHeapAllocator();
-  uVar9 = *(uint *)&(this->m_postOpenWriterCbs).field_0x8;
-  if (uVar9 == (*(uint *)&(this->m_postOpenWriterCbs).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar7,&this->m_postOpenWriterCbs,0x18);
-    uVar9 = *(uint *)&(this->m_postOpenWriterCbs).field_0x8;
+  uStack_20 = CONCAT44(uStack_20._4_4_,priority);
+  mem = hkMemHeapAllocator();
+  uVar8 = *(uint *)&(this->m_postOpenWriterCbs).field_0x8;
+  if (uVar8 == (*(uint *)&(this->m_postOpenWriterCbs).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_postOpenWriterCbs,0x18);
+    uVar8 = *(uint *)&(this->m_postOpenWriterCbs).field_0x8;
   }
-  puVar12 = *(undefined8 **)&this->m_postOpenWriterCbs;
-  puVar10 = puVar12 + (longlong)(int)uVar9 * 3;
-  if (puVar10 != (undefined8 *)0x0) {
-    *puVar10 = param_1;
-    puVar10[1] = uStack_20;
-    puVar10[2] = param_2;
-    uVar9 = *(uint *)&(this->m_postOpenWriterCbs).field_0x8;
-    puVar12 = *(undefined8 **)&this->m_postOpenWriterCbs;
+  puVar11 = *(undefined8 **)&this->m_postOpenWriterCbs;
+  puVar9 = puVar11 + (longlong)(int)uVar8 * 3;
+  if (puVar9 != (undefined8 *)0x0) {
+    *puVar9 = callback;
+    puVar9[1] = uStack_20;
+    puVar9[2] = cbData;
+    uVar8 = *(uint *)&(this->m_postOpenWriterCbs).field_0x8;
+    puVar11 = *(undefined8 **)&this->m_postOpenWriterCbs;
   }
-  iVar1 = uVar9 + 1;
+  iVar1 = uVar8 + 1;
   *(int *)&(this->m_postOpenWriterCbs).field_0x8 = iVar1;
   if (0 < (longlong)iVar1) {
-    lVar11 = 0;
-    puVar10 = puVar12;
+    lVar10 = 0;
+    puVar9 = puVar11;
     do {
-      uVar5 = *puVar10;
-      uVar6 = puVar10[1];
-      uVar3 = puVar10[2];
-      lVar8 = lVar11;
-      if (0 < lVar11) {
+      uVar5 = *puVar9;
+      uVar6 = puVar9[1];
+      uVar3 = puVar9[2];
+      lVar7 = lVar10;
+      if (0 < lVar10) {
         uStack_20._0_4_ = (int)uVar6;
-        puVar4 = puVar10;
+        puVar4 = puVar9;
         do {
           if (*(int *)(puVar4 + -2) <= (int)uStack_20) break;
           *puVar4 = puVar4[-3];
           puVar4[1] = puVar4[-2];
           puVar4[2] = puVar4[-1];
-          lVar8 = lVar8 + -1;
+          lVar7 = lVar7 + -1;
           puVar4 = puVar4 + -3;
-        } while (0 < lVar8);
+        } while (0 < lVar7);
       }
-      lVar11 = lVar11 + 1;
-      puVar10 = puVar10 + 3;
-      puVar12[lVar8 * 3] = uVar5;
-      (puVar12 + lVar8 * 3)[1] = uVar6;
-      puVar12[lVar8 * 3 + 2] = uVar3;
-    } while (lVar11 < iVar1);
+      lVar10 = lVar10 + 1;
+      puVar9 = puVar9 + 3;
+      puVar11[lVar7 * 3] = uVar5;
+      (puVar11 + lVar7 * 3)[1] = uVar6;
+      puVar11[lVar7 * 3 + 2] = uVar3;
+    } while (lVar10 < iVar1);
   }
   return true;
 }
@@ -757,86 +756,86 @@ hkFileSystem::registerOpenWriterCb
 hkResult __thiscall
 hkSet<unsigned___int64,hkContainerHeapAllocator,hkMapOperations<unsigned___int64>_>::resizeTable
           (hkSet<unsigned___int64,hkContainerHeapAllocator,hkMapOperations<unsigned___int64>_> *this
-          ,int param_1)
+          ,int newcap)
 
 {
   int iVar1;
   uint uVar2;
-  void *pvVar3;
-  ulong64 uVar4;
-  undefined1 auVar5 [16];
-  hkResult hVar6;
-  uint uVar7;
-  hkMemoryAllocator *phVar8;
-  longlong lVar9;
+  void *p;
+  ulong64 uVar3;
+  undefined1 auVar4 [16];
+  hkResult hVar5;
+  uint uVar6;
+  hkMemoryAllocator *phVar7;
+  longlong lVar8;
   undefined4 in_register_00000014;
-  int iVar10;
-  longlong lVar11;
+  int iVar9;
+  longlong lVar10;
   uint in_R8D;
-  int iVar12;
+  int iVar11;
   ulong64 local_res8;
   undefined1 local_res18 [16];
   
   iVar1 = *(int *)&(this->m_elem).field_0x8;
-  lVar11 = 0;
-  pvVar3 = *(void **)&this->m_elem;
+  lVar10 = 0;
+  p = *(void **)&this->m_elem;
   uVar2 = *(uint *)&(this->m_elem).field_0xc;
-  auVar5 = vpmaxsd_avx(ZEXT416(in_R8D),ZEXT416(8));
-  iVar12 = auVar5._0_4_;
+  auVar4 = vpmaxsd_avx(ZEXT416(in_R8D),ZEXT416(8));
+  iVar11 = auVar4._0_4_;
   *(undefined8 *)&this->m_elem = 0;
   *(undefined4 *)&(this->m_elem).field_0x8 = 0;
   *(undefined4 *)&(this->m_elem).field_0xc = 0x80000000;
-  phVar8 = hkMemHeapAllocator();
-  if (((int)(*(uint *)&(this->m_elem).field_0xc & 0x3fffffff) < iVar12) &&
-     (hVar6 = hkArrayUtil::_reserve(phVar8,this,iVar12,8), hVar6.m_code < 0)) {
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0x80040200;
-    phVar8 = hkMemHeapAllocator();
+  phVar7 = hkMemHeapAllocator();
+  if (((int)(*(uint *)&(this->m_elem).field_0xc & 0x3fffffff) < iVar11) &&
+     (hVar5 = hkArrayUtil::_reserve(phVar7,this,iVar11,8), hVar5.m_code < 0)) {
+    *(undefined4 *)CONCAT44(in_register_00000014,newcap) = 0x80040200;
+    phVar7 = hkMemHeapAllocator();
   }
   else {
-    *(int *)&(this->m_elem).field_0x8 = iVar12;
-    lVar9 = lVar11;
-    if (0 < iVar12) {
+    *(int *)&(this->m_elem).field_0x8 = iVar11;
+    lVar8 = lVar10;
+    if (0 < iVar11) {
       do {
-        *(undefined8 *)(*(longlong *)&this->m_elem + lVar9 * 8) = 0xffffffffffffffff;
-        lVar9 = lVar9 + 1;
-      } while (lVar9 < iVar12);
+        *(undefined8 *)(*(longlong *)&this->m_elem + lVar8 * 8) = 0xffffffffffffffff;
+        lVar8 = lVar8 + 1;
+      } while (lVar8 < iVar11);
     }
     this->m_numElems = 0;
     if (0 < iVar1) {
       do {
-        uVar4 = *(ulong64 *)((longlong)pvVar3 + lVar11 * 8);
-        if (uVar4 != 0xffffffffffffffff) {
-          iVar12 = *(int *)&(this->m_elem).field_0x8;
-          local_res8 = uVar4;
-          if (iVar12 + -1 < this->m_numElems * 2) {
+        uVar3 = *(ulong64 *)((longlong)p + lVar10 * 8);
+        if (uVar3 != 0xffffffffffffffff) {
+          iVar11 = *(int *)&(this->m_elem).field_0x8;
+          local_res8 = uVar3;
+          if (iVar11 + -1 < this->m_numElems * 2) {
             resizeTable(this,(int)local_res18);
-            iVar12 = *(int *)&(this->m_elem).field_0x8;
+            iVar11 = *(int *)&(this->m_elem).field_0x8;
           }
-          iVar10 = 1;
-          uVar7 = hkMapOperations<unsigned___int64>::hash(&local_res8,iVar12 - 1U);
-          lVar9 = *(longlong *)&this->m_elem;
-          uVar4 = *(ulong64 *)(lVar9 + (longlong)(int)uVar7 * 8);
-          while (uVar4 != 0xffffffffffffffff) {
-            if (uVar4 == local_res8) {
-              iVar10 = 0;
+          iVar9 = 1;
+          uVar6 = hkMapOperations<unsigned___int64>::hash(&local_res8,iVar11 - 1U);
+          lVar8 = *(longlong *)&this->m_elem;
+          uVar3 = *(ulong64 *)(lVar8 + (longlong)(int)uVar6 * 8);
+          while (uVar3 != 0xffffffffffffffff) {
+            if (uVar3 == local_res8) {
+              iVar9 = 0;
               break;
             }
-            uVar7 = uVar7 + 1 & iVar12 - 1U;
-            uVar4 = *(ulong64 *)(lVar9 + (longlong)(int)uVar7 * 8);
+            uVar6 = uVar6 + 1 & iVar11 - 1U;
+            uVar3 = *(ulong64 *)(lVar8 + (longlong)(int)uVar6 * 8);
           }
-          this->m_numElems = this->m_numElems + iVar10;
-          *(ulong64 *)(lVar9 + (longlong)(int)uVar7 * 8) = local_res8;
+          this->m_numElems = this->m_numElems + iVar9;
+          *(ulong64 *)(lVar8 + (longlong)(int)uVar6 * 8) = local_res8;
         }
-        lVar11 = lVar11 + 1;
-      } while (lVar11 < iVar1);
+        lVar10 = lVar10 + 1;
+      } while (lVar10 < iVar1);
     }
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0;
-    phVar8 = hkMemHeapAllocator();
+    *(undefined4 *)CONCAT44(in_register_00000014,newcap) = 0;
+    phVar7 = hkMemHeapAllocator();
   }
   if (-1 < (int)uVar2) {
-    hkMemoryAllocator::bufFree2(phVar8,pvVar3,8,uVar2 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar7,p,8,uVar2 & 0x3fffffff);
   }
-  return (hkResult)param_1;
+  return (hkResult)newcap;
 }
 
 
@@ -847,8 +846,8 @@ hkSet<unsigned___int64,hkContainerHeapAllocator,hkMapOperations<unsigned___int64
 hkResult __thiscall
 hkFileSystem::unregisterOpenReaderCb
           (hkFileSystem *this,
-          _func___cdecl_hkResult_hkRefPtr<hkStreamReader>_ptr_char_ptr_OpenFlags_void_ptr *param_1,
-          void *param_2)
+          _func___cdecl_hkResult_hkRefPtr<hkStreamReader>_ptr_char_ptr_OpenFlags_void_ptr *callback,
+          void *cbData)
 
 {
   undefined1 *puVar1;
@@ -865,7 +864,7 @@ hkFileSystem::unregisterOpenReaderCb
     plVar2 = *(longlong **)&this->m_postOpenReaderCbs;
     lVar5 = 0;
     do {
-      if (((void *)*plVar2 == param_2) && (plVar2[2] == in_R9)) {
+      if (((void *)*plVar2 == cbData) && (plVar2[2] == in_R9)) {
         puVar1 = &(this->m_postOpenReaderCbs).field_0x8;
         *(int *)puVar1 = *(int *)puVar1 + -1;
         iVar4 = 0;
@@ -878,16 +877,16 @@ hkFileSystem::unregisterOpenReaderCb
             puVar3 = puVar3 + 1;
           } while (iVar4 < lVar5);
         }
-        *(undefined4 *)param_1 = 0;
-        return (hkResult)(int)param_1;
+        *(undefined4 *)callback = 0;
+        return (hkResult)(int)callback;
       }
       iVar6 = iVar6 + 1;
       lVar5 = lVar5 + 1;
       plVar2 = plVar2 + 3;
     } while (lVar5 < iVar4);
   }
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)callback = 0x80040200;
+  return (hkResult)(int)callback;
 }
 
 
@@ -898,8 +897,8 @@ hkFileSystem::unregisterOpenReaderCb
 hkResult __thiscall
 hkFileSystem::unregisterOpenWriterCb
           (hkFileSystem *this,
-          _func___cdecl_hkResult_hkRefPtr<hkStreamWriter>_ptr_char_ptr_OpenFlags_void_ptr *param_1,
-          void *param_2)
+          _func___cdecl_hkResult_hkRefPtr<hkStreamWriter>_ptr_char_ptr_OpenFlags_void_ptr *callback,
+          void *cbData)
 
 {
   undefined1 *puVar1;
@@ -916,7 +915,7 @@ hkFileSystem::unregisterOpenWriterCb
     plVar2 = *(longlong **)&this->m_postOpenWriterCbs;
     lVar5 = 0;
     do {
-      if (((void *)*plVar2 == param_2) && (plVar2[2] == in_R9)) {
+      if (((void *)*plVar2 == cbData) && (plVar2[2] == in_R9)) {
         puVar1 = &(this->m_postOpenWriterCbs).field_0x8;
         *(int *)puVar1 = *(int *)puVar1 + -1;
         iVar4 = 0;
@@ -929,16 +928,16 @@ hkFileSystem::unregisterOpenWriterCb
             puVar3 = puVar3 + 1;
           } while (iVar4 < lVar5);
         }
-        *(undefined4 *)param_1 = 0;
-        return (hkResult)(int)param_1;
+        *(undefined4 *)callback = 0;
+        return (hkResult)(int)callback;
       }
       iVar6 = iVar6 + 1;
       lVar5 = lVar5 + 1;
       plVar2 = plVar2 + 3;
     } while (lVar5 < iVar4);
   }
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)callback = 0x80040200;
+  return (hkResult)(int)callback;
 }
 
 
@@ -947,7 +946,7 @@ hkFileSystem::unregisterOpenWriterCb
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkFileSystem::Entry::setPath(Entry *this,hkFileSystem *param_1,char *param_2)
+void __thiscall hkFileSystem::Entry::setPath(Entry *this,hkFileSystem *fs,char *path)
 
 {
   undefined1 auStack_c8 [32];
@@ -955,9 +954,9 @@ void __thiscall hkFileSystem::Entry::setPath(Entry *this,hkFileSystem *param_1,c
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  hkStringBuf::hkStringBuf(&local_a8,param_2);
+  hkStringBuf::hkStringBuf(&local_a8,path);
   hkStringBuf::pathNormalize(&local_a8);
-  this->m_fs = param_1;
+  this->m_fs = fs;
   hkStringPtr::operator=(&this->m_path,&local_a8);
   local_a8.m_string._padding_._0_4_ = 0;
   if (-1 < (int)local_a8.m_string._padding_._4_4_) {
@@ -997,15 +996,14 @@ char * __thiscall hkFileSystem::Entry::getName(Entry *this)
 
 void __thiscall
 hkFileSystem::Entry::setAll
-          (Entry *this,hkFileSystem *param_1,char *param_2,
-          hkFlags<hkFileSystem::Entry::FlagValues,unsigned_int> param_3,TimeStamp param_4,
-          long64 param_5)
+          (Entry *this,hkFileSystem *fs,char *fullPath,
+          hkFlags<hkFileSystem::Entry::FlagValues,unsigned_int> flags,TimeStamp mt,long64 sz)
 
 {
-  setPath(this,param_1,param_2);
-  (this->m_mtime).m_time = param_4.m_time;
-  (this->m_flags).m_storage = param_3.m_storage;
-  this->m_size = param_5;
+  setPath(this,fs,fullPath);
+  (this->m_mtime).m_time = mt.m_time;
+  (this->m_flags).m_storage = flags.m_storage;
+  this->m_size = sz;
   return;
 }
 
@@ -1013,7 +1011,7 @@ hkFileSystem::Entry::setAll
 // 142BCD140  listDirectory  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/filesystem/hkfilesystem.cpp:272)
 
 hkResult __thiscall
-hkFileSystem::listDirectory(hkFileSystem *this,char *param_1,DirectoryListing *param_2)
+hkFileSystem::listDirectory(hkFileSystem *this,char *basePath,DirectoryListing *listingOut)
 
 {
   undefined8 *puVar1;
@@ -1026,7 +1024,7 @@ hkFileSystem::listDirectory(hkFileSystem *this,char *param_1,DirectoryListing *p
   undefined1 local_58 [64];
   hkArray<hkStringPtr,hkContainerHeapAllocator> local_18;
   
-  Iterator::Iterator((Iterator *)local_58,this,(char *)param_2,(char *)0x0);
+  Iterator::Iterator((Iterator *)local_58,this,(char *)listingOut,(char *)0x0);
   in_R9[2] = (longlong)this;
   bVar2 = Iterator::advance((Iterator *)local_58);
   if (bVar2) {
@@ -1050,10 +1048,10 @@ hkFileSystem::listDirectory(hkFileSystem *this,char *param_1,DirectoryListing *p
       bVar2 = Iterator::advance((Iterator *)local_58);
     } while (bVar2);
   }
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
+  basePath[0] = '\0';
+  basePath[1] = '\0';
+  basePath[2] = '\0';
+  basePath[3] = '\0';
   phVar3 = hkMemHeapAllocator();
   iVar5 = local_18._8_4_ + -1;
   if (-1 < iVar5) {
@@ -1077,26 +1075,26 @@ hkFileSystem::listDirectory(hkFileSystem *this,char *param_1,DirectoryListing *p
   if ((hkFileSystem *)local_58._0_8_ != (hkFileSystem *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)local_58._0_8_);
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)basePath;
 }
 
 
 // 142BCC9B0  Iterator  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/filesystem/hkfilesystem.cpp:284)
 
 Iterator * __thiscall
-hkFileSystem::Iterator::Iterator(Iterator *this,hkFileSystem *param_1,char *param_2,char *param_3)
+hkFileSystem::Iterator::Iterator(Iterator *this,hkFileSystem *fs,char *top,char *wildcard)
 
 {
   hkStringPtr *this_00;
-  hkMemoryAllocator *phVar1;
-  uint uVar2;
+  hkMemoryAllocator *mem;
+  uint uVar1;
   hkStringPtr local_res8;
   
-  (this->m_fs).m_ptr = param_1;
-  if (param_1 != (hkFileSystem *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  (this->m_fs).m_ptr = fs;
+  if (fs != (hkFileSystem *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)fs);
   }
-  this->m_wildcard = param_3;
+  this->m_wildcard = wildcard;
   (this->m_impl).m_ptr = (Impl *)0x0;
   (this->m_entry).m_fs = (hkFileSystem *)0x0;
   (this->m_entry).m_path.m_stringAndFlag = (char *)0x0;
@@ -1106,19 +1104,19 @@ hkFileSystem::Iterator::Iterator(Iterator *this,hkFileSystem *param_1,char *para
   *(undefined8 *)&this->m_todo = 0;
   *(undefined4 *)&(this->m_todo).field_0x8 = 0;
   *(undefined4 *)&(this->m_todo).field_0xc = 0x80000000;
-  hkStringPtr::hkStringPtr(&local_res8,param_2);
-  phVar1 = hkMemHeapAllocator();
-  uVar2 = *(uint *)&(this->m_todo).field_0x8;
-  if (uVar2 == (*(uint *)&(this->m_todo).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar1,&this->m_todo,8);
-    uVar2 = *(uint *)&(this->m_todo).field_0x8;
+  hkStringPtr::hkStringPtr(&local_res8,top);
+  mem = hkMemHeapAllocator();
+  uVar1 = *(uint *)&(this->m_todo).field_0x8;
+  if (uVar1 == (*(uint *)&(this->m_todo).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_todo,8);
+    uVar1 = *(uint *)&(this->m_todo).field_0x8;
   }
-  this_00 = (hkStringPtr *)(*(longlong *)&this->m_todo + (longlong)(int)uVar2 * 8);
+  this_00 = (hkStringPtr *)(*(longlong *)&this->m_todo + (longlong)(int)uVar1 * 8);
   if (this_00 != (hkStringPtr *)0x0) {
     hkStringPtr::hkStringPtr(this_00,&local_res8);
-    uVar2 = *(uint *)&(this->m_todo).field_0x8;
+    uVar1 = *(uint *)&(this->m_todo).field_0x8;
   }
-  *(uint *)&(this->m_todo).field_0x8 = uVar2 + 1;
+  *(uint *)&(this->m_todo).field_0x8 = uVar1 + 1;
   hkStringPtr::~hkStringPtr(&local_res8);
   return this;
 }
@@ -1176,18 +1174,17 @@ bool __thiscall hkFileSystem::Iterator::advance(Iterator *this)
 
 // 142BCD330  nameAcceptable  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/filesystem/hkfilesystem.cpp:316)
 
-bool __cdecl hkFileSystem::Iterator::nameAcceptable(char *param_1,char *param_2)
+bool __cdecl hkFileSystem::Iterator::nameAcceptable(char *name,char *wildcard)
 
 {
   bool bVar1;
   
-  if ((*param_1 != '\0') &&
-     ((*param_1 != '.' || ((param_1[1] != '\0' && ((param_1[1] != '.' || (param_1[2] != '\0'))))))))
-  {
-    if (param_2 == (char *)0x0) {
+  if ((*name != '\0') &&
+     ((*name != '.' || ((name[1] != '\0' && ((name[1] != '.' || (name[2] != '\0')))))))) {
+    if (wildcard == (char *)0x0) {
       return true;
     }
-    bVar1 = hkString::endsWith(param_1,param_2 + 1);
+    bVar1 = hkString::endsWith(name,wildcard + 1);
     return bVar1;
   }
   return false;
@@ -1201,13 +1198,13 @@ bool __cdecl hkFileSystem::Iterator::nameAcceptable(char *param_1,char *param_2)
 /* WARNING: Enum "OpenFlags": Some values do not have unique names */
 
 hkStreamReader * __thiscall
-hkFileSystem::_handleFlags(hkFileSystem *this,hkStreamReader *param_1,OpenFlags param_2)
+hkFileSystem::_handleFlags(hkFileSystem *this,hkStreamReader *sr,OpenFlags flags)
 
 {
   hkMemoryRouter *phVar1;
   hkBufferedStreamReader *phVar2;
   
-  if ((param_1 != (hkStreamReader *)0x0) && ((param_2 & OPEN_BUFFERED) != 0)) {
+  if ((sr != (hkStreamReader *)0x0) && ((flags & OPEN_BUFFERED) != 0)) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -1218,12 +1215,12 @@ hkFileSystem::_handleFlags(hkFileSystem *this,hkStreamReader *param_1,OpenFlags 
       phVar2 = (hkBufferedStreamReader *)0x0;
     }
     else {
-      phVar2 = hkBufferedStreamReader::hkBufferedStreamReader(phVar2,param_1,-1);
+      phVar2 = hkBufferedStreamReader::hkBufferedStreamReader(phVar2,sr,-1);
     }
-    hkReferencedObject::removeReference((hkReferencedObject *)param_1);
+    hkReferencedObject::removeReference((hkReferencedObject *)sr);
     return (hkStreamReader *)phVar2;
   }
-  return param_1;
+  return sr;
 }
 
 
@@ -1234,13 +1231,13 @@ hkFileSystem::_handleFlags(hkFileSystem *this,hkStreamReader *param_1,OpenFlags 
 /* WARNING: Enum "OpenFlags": Some values do not have unique names */
 
 hkStreamWriter * __thiscall
-hkFileSystem::_handleFlags(hkFileSystem *this,hkStreamWriter *param_1,OpenFlags param_2)
+hkFileSystem::_handleFlags(hkFileSystem *this,hkStreamWriter *sw,OpenFlags flags)
 
 {
   hkMemoryRouter *phVar1;
   hkBufferedStreamWriter *phVar2;
   
-  if ((param_1 != (hkStreamWriter *)0x0) && ((param_2 & OPEN_BUFFERED) != 0)) {
+  if ((sw != (hkStreamWriter *)0x0) && ((flags & OPEN_BUFFERED) != 0)) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -1251,30 +1248,30 @@ hkFileSystem::_handleFlags(hkFileSystem *this,hkStreamWriter *param_1,OpenFlags 
       phVar2 = (hkBufferedStreamWriter *)0x0;
     }
     else {
-      phVar2 = hkBufferedStreamWriter::hkBufferedStreamWriter(phVar2,param_1,-1);
+      phVar2 = hkBufferedStreamWriter::hkBufferedStreamWriter(phVar2,sw,-1);
     }
-    hkReferencedObject::removeReference((hkReferencedObject *)param_1);
+    hkReferencedObject::removeReference((hkReferencedObject *)sw);
     return (hkStreamWriter *)phVar2;
   }
-  return param_1;
+  return sw;
 }
 
 
 // 142BCC690  createWatcher  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/filesystem/hkfilesystem.cpp:362)
 
 hkRefNew<hkFileSystem::Watcher> __thiscall
-hkFileSystem::createWatcher(hkFileSystem *this,char *param_1)
+hkFileSystem::createWatcher(hkFileSystem *this,char *topDirectory)
 
 {
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  return (hkRefNew<hkFileSystem::Watcher>)(Watcher *)param_1;
+  topDirectory[0] = '\0';
+  topDirectory[1] = '\0';
+  topDirectory[2] = '\0';
+  topDirectory[3] = '\0';
+  topDirectory[4] = '\0';
+  topDirectory[5] = '\0';
+  topDirectory[6] = '\0';
+  topDirectory[7] = '\0';
+  return (hkRefNew<hkFileSystem::Watcher>)(Watcher *)topDirectory;
 }
 
 
@@ -1295,7 +1292,7 @@ ulong64 __thiscall hkFileSystem::Watcher::Change::hash(Change *this)
 
 void __cdecl
 hkFileSystem::Watcher::combineMatchingChanges
-          (hkArray<hkFileSystem::Watcher::Change,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkFileSystem::Watcher::Change,hkContainerHeapAllocator> *changesOut)
 
 {
   ulong64 uVar1;
@@ -1327,23 +1324,23 @@ hkFileSystem::Watcher::combineMatchingChanges
   local_38 = 0;
   uVar10 = uVar9;
   uVar8 = uVar9;
-  if (0 < *(int *)&param_1->field_0x8) {
+  if (0 < *(int *)&changesOut->field_0x8) {
     do {
       iVar11 = (int)uVar8;
       lVar13 = (longlong)iVar11 * 0x18;
-      uVar5 = Change::hash((Change *)(*(longlong *)param_1 + lVar13));
+      uVar5 = Change::hash((Change *)(*(longlong *)changesOut + lVar13));
       if ((local_40 + -1 < local_38 * 2) &&
          (hVar3 = hkSet<unsigned___int64,hkContainerHeapAllocator,hkMapOperations<unsigned___int64>_>
                   ::resizeTable((hkSet<unsigned___int64,hkContainerHeapAllocator,hkMapOperations<unsigned___int64>_>
                                  *)&local_48,(int)local_res8),
          *(int *)CONCAT44(extraout_var,hVar3.m_code) < 0)) {
 LAB_142bccf11:
-        lVar2 = *(longlong *)param_1;
+        lVar2 = *(longlong *)changesOut;
         hkStringPtr::~hkStringPtr((hkStringPtr *)(lVar2 + 0x10 + lVar13));
         hkStringPtr::~hkStringPtr((hkStringPtr *)(lVar2 + 8 + lVar13));
-        *(int *)&param_1->field_0x8 = *(int *)&param_1->field_0x8 + -1;
-        lVar13 = (longlong)(*(int *)&param_1->field_0x8 - iVar11) * 0x18;
-        puVar6 = (undefined8 *)(uVar10 + *(longlong *)param_1);
+        *(int *)&changesOut->field_0x8 = *(int *)&changesOut->field_0x8 + -1;
+        lVar13 = (longlong)(*(int *)&changesOut->field_0x8 - iVar11) * 0x18;
+        puVar6 = (undefined8 *)(uVar10 + *(longlong *)changesOut);
         uVar8 = uVar9;
         if (0 < lVar13) {
           do {
@@ -1381,7 +1378,7 @@ LAB_142bccf11:
       }
       uVar10 = uVar10 + 0x18;
       uVar8 = (ulonglong)(iVar11 + 1U);
-    } while ((int)(iVar11 + 1U) < *(int *)&param_1->field_0x8);
+    } while ((int)(iVar11 + 1U) < *(int *)&changesOut->field_0x8);
   }
   this = hkMemHeapAllocator();
   local_40 = 0;

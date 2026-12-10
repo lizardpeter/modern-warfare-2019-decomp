@@ -2,23 +2,23 @@
 
 // 140AA5320  R_D3D_GetDXGIFormatForPixelFormat  (gfx_d3d/d3d/r_formats_d3d.cpp:6)
 
-DXGI_FORMAT __cdecl R_D3D_GetDXGIFormatForPixelFormat(GfxPixelFormat param_1)
+DXGI_FORMAT __cdecl R_D3D_GetDXGIFormatForPixelFormat(GfxPixelFormat format)
 
 {
-  return s_formatConversion[param_1];
+  return s_formatConversion[format];
 }
 
 
 // 140AA5350  R_D3D_GetPixelFormatForDXGIFormat  (gfx_d3d/d3d/r_formats_d3d.cpp:90)
 
-GfxPixelFormat __cdecl R_D3D_GetPixelFormatForDXGIFormat(DXGI_FORMAT param_1)
+GfxPixelFormat __cdecl R_D3D_GetPixelFormatForDXGIFormat(DXGI_FORMAT format)
 
 {
   PixelFormatConversion *pPVar1;
   
   pPVar1 = s_formatConversion;
   do {
-    if (pPVar1->dxgiFormat == param_1) {
+    if (pPVar1->dxgiFormat == format) {
       return pPVar1->pixelFormat;
     }
     pPVar1 = pPVar1 + 1;
@@ -31,19 +31,19 @@ GfxPixelFormat __cdecl R_D3D_GetPixelFormatForDXGIFormat(DXGI_FORMAT param_1)
 
 // 140AA5330  R_D3D_GetDXGIFormatFromVertexElementFormat  (gfx_d3d/d3d/r_formats_d3d.cpp:174)
 
-DXGI_FORMAT __cdecl R_D3D_GetDXGIFormatFromVertexElementFormat(GfxVertexElementFormat param_1)
+DXGI_FORMAT __cdecl R_D3D_GetDXGIFormatFromVertexElementFormat(GfxVertexElementFormat format)
 
 {
-  return s_formatConversion[(int)param_1];
+  return s_formatConversion[(int)format];
 }
 
 
 // 140AA51A0  R_D3D_GetDXGIFormatBytesPerPixel  (gfx_d3d/d3d/r_formats_d3d.cpp:206)
 
-uint __cdecl R_D3D_GetDXGIFormatBytesPerPixel(DXGI_FORMAT param_1)
+uint __cdecl R_D3D_GetDXGIFormatBytesPerPixel(DXGI_FORMAT format)
 
 {
-  switch(param_1) {
+  switch(format) {
   case DXGI_FORMAT_R32G32B32A32_TYPELESS:
   case DXGI_FORMAT_R32G32B32A32_FLOAT:
   case DXGI_FORMAT_R32G32B32A32_UINT:
@@ -161,24 +161,24 @@ uint __cdecl R_D3D_GetDXGIFormatBytesPerPixel(DXGI_FORMAT param_1)
 
 // 140AA5540  R_D3D_MakeBindableDepthFormat  (gfx_d3d/d3d/r_formats_d3d.cpp:331)
 
-DXGI_FORMAT __cdecl R_D3D_MakeBindableDepthFormat(DXGI_FORMAT param_1)
+DXGI_FORMAT __cdecl R_D3D_MakeBindableDepthFormat(DXGI_FORMAT format)
 
 {
   DXGI_FORMAT DVar1;
   
-  if (param_1 == DXGI_FORMAT_D32_FLOAT_S8X24_UINT) {
+  if (format == DXGI_FORMAT_D32_FLOAT_S8X24_UINT) {
     return DXGI_FORMAT_R32_FLOAT_X8X24_TYPELESS;
   }
-  if (param_1 == DXGI_FORMAT_D32_FLOAT) {
+  if (format == DXGI_FORMAT_D32_FLOAT) {
     return DXGI_FORMAT_R32_FLOAT;
   }
-  if (param_1 == DXGI_FORMAT_D24_UNORM_S8_UINT) {
+  if (format == DXGI_FORMAT_D24_UNORM_S8_UINT) {
     return DXGI_FORMAT_R24_UNORM_X8_TYPELESS;
   }
-  if (param_1 != DXGI_FORMAT_D16_UNORM) {
+  if (format != DXGI_FORMAT_D16_UNORM) {
     DVar1 = DXGI_FORMAT_R16_UNORM_X8_TYPELESS;
-    if (param_1 != DXGI_FORMAT_D16_UNORM_S8_UINT) {
-      DVar1 = param_1;
+    if (format != DXGI_FORMAT_D16_UNORM_S8_UINT) {
+      DVar1 = format;
     }
     return DVar1;
   }
@@ -188,15 +188,15 @@ DXGI_FORMAT __cdecl R_D3D_MakeBindableDepthFormat(DXGI_FORMAT param_1)
 
 // 140AA5590  R_D3D_MakeBindableStencilFormat  (gfx_d3d/d3d/r_formats_d3d.cpp:353)
 
-DXGI_FORMAT __cdecl R_D3D_MakeBindableStencilFormat(DXGI_FORMAT param_1)
+DXGI_FORMAT __cdecl R_D3D_MakeBindableStencilFormat(DXGI_FORMAT format)
 
 {
   DXGI_FORMAT DVar1;
   
-  if (param_1 != DXGI_FORMAT_D32_FLOAT_S8X24_UINT) {
+  if (format != DXGI_FORMAT_D32_FLOAT_S8X24_UINT) {
     DVar1 = DXGI_FORMAT_X24_TYPELESS_G8_UINT;
-    if (param_1 != DXGI_FORMAT_D24_UNORM_S8_UINT) {
-      DVar1 = param_1;
+    if (format != DXGI_FORMAT_D24_UNORM_S8_UINT) {
+      DVar1 = format;
     }
     return DVar1;
   }
@@ -206,16 +206,16 @@ DXGI_FORMAT __cdecl R_D3D_MakeBindableStencilFormat(DXGI_FORMAT param_1)
 
 // 140AA58B0  R_D3D_MakeTypelessFormat  (gfx_d3d/d3d/r_formats_d3d.cpp:367)
 
-DXGI_FORMAT __cdecl R_D3D_MakeTypelessFormat(DXGI_FORMAT param_1)
+DXGI_FORMAT __cdecl R_D3D_MakeTypelessFormat(DXGI_FORMAT format)
 
 {
-  switch(param_1) {
+  switch(format) {
   case DXGI_FORMAT_R32G32B32A32_FLOAT:
   case DXGI_FORMAT_R32G32B32A32_UINT:
   case DXGI_FORMAT_R32G32B32A32_SINT:
     return DXGI_FORMAT_R32G32B32A32_TYPELESS;
   default:
-    return param_1;
+    return format;
   case DXGI_FORMAT_R32G32B32_FLOAT:
   case DXGI_FORMAT_R32G32B32_UINT:
   case DXGI_FORMAT_R32G32B32_SINT:
@@ -299,14 +299,14 @@ DXGI_FORMAT __cdecl R_D3D_MakeTypelessFormat(DXGI_FORMAT param_1)
 
 // 140AA56A0  R_D3D_MakeNonTypelessFormat  (gfx_d3d/d3d/r_formats_d3d.cpp:473)
 
-DXGI_FORMAT __cdecl R_D3D_MakeNonTypelessFormat(DXGI_FORMAT param_1)
+DXGI_FORMAT __cdecl R_D3D_MakeNonTypelessFormat(DXGI_FORMAT format)
 
 {
-  switch(param_1) {
+  switch(format) {
   case DXGI_FORMAT_R32G32_TYPELESS:
     return DXGI_FORMAT_R32G32_FLOAT;
   default:
-    return param_1;
+    return format;
   case DXGI_FORMAT_R8G8B8A8_TYPELESS:
     return DXGI_FORMAT_R8G8B8A8_UNORM;
   case DXGI_FORMAT_R32_TYPELESS:
@@ -331,10 +331,10 @@ DXGI_FORMAT __cdecl R_D3D_MakeNonTypelessFormat(DXGI_FORMAT param_1)
 
 // 140AA57C0  R_D3D_MakeSRGBFormat  (gfx_d3d/d3d/r_formats_d3d.cpp:507)
 
-DXGI_FORMAT __cdecl R_D3D_MakeSRGBFormat(DXGI_FORMAT param_1)
+DXGI_FORMAT __cdecl R_D3D_MakeSRGBFormat(DXGI_FORMAT format)
 
 {
-  switch(param_1) {
+  switch(format) {
   case DXGI_FORMAT_R8G8B8A8_TYPELESS:
   case DXGI_FORMAT_R8G8B8A8_UNORM:
   case DXGI_FORMAT_R8G8B8A8_UINT:
@@ -342,7 +342,7 @@ DXGI_FORMAT __cdecl R_D3D_MakeSRGBFormat(DXGI_FORMAT param_1)
   case DXGI_FORMAT_R8G8B8A8_SINT:
     return DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
   default:
-    return param_1;
+    return format;
   case DXGI_FORMAT_BC1_TYPELESS:
   case DXGI_FORMAT_BC1_UNORM:
     return DXGI_FORMAT_BC1_UNORM_SRGB;
@@ -367,15 +367,15 @@ DXGI_FORMAT __cdecl R_D3D_MakeSRGBFormat(DXGI_FORMAT param_1)
 
 // 140AA55B0  R_D3D_MakeNonSRGBFormat  (gfx_d3d/d3d/r_formats_d3d.cpp:544)
 
-DXGI_FORMAT __cdecl R_D3D_MakeNonSRGBFormat(DXGI_FORMAT param_1)
+DXGI_FORMAT __cdecl R_D3D_MakeNonSRGBFormat(DXGI_FORMAT format)
 
 {
-  switch(param_1) {
+  switch(format) {
   case DXGI_FORMAT_R8G8B8A8_TYPELESS:
   case DXGI_FORMAT_R8G8B8A8_UNORM_SRGB:
     return DXGI_FORMAT_R8G8B8A8_UNORM;
   default:
-    return param_1;
+    return format;
   case DXGI_FORMAT_BC1_TYPELESS:
   case DXGI_FORMAT_BC1_UNORM_SRGB:
     return DXGI_FORMAT_BC1_UNORM;
@@ -400,10 +400,10 @@ DXGI_FORMAT __cdecl R_D3D_MakeNonSRGBFormat(DXGI_FORMAT param_1)
 
 // 140AA53D0  R_D3D_IsSRGBFormat  (gfx_d3d/d3d/r_formats_d3d.cpp:575)
 
-bool __cdecl R_D3D_IsSRGBFormat(DXGI_FORMAT param_1)
+bool __cdecl R_D3D_IsSRGBFormat(DXGI_FORMAT format)
 
 {
-  switch(param_1) {
+  switch(format) {
   case DXGI_FORMAT_R8G8B8A8_UNORM_SRGB:
   case DXGI_FORMAT_BC1_UNORM_SRGB:
   case DXGI_FORMAT_BC2_UNORM_SRGB:
@@ -420,10 +420,10 @@ bool __cdecl R_D3D_IsSRGBFormat(DXGI_FORMAT param_1)
 
 // 140AA5470  R_D3D_IsUnormFormat  (gfx_d3d/d3d/r_formats_d3d.cpp:594)
 
-bool __cdecl R_D3D_IsUnormFormat(DXGI_FORMAT param_1)
+bool __cdecl R_D3D_IsUnormFormat(DXGI_FORMAT format)
 
 {
-  switch(param_1) {
+  switch(format) {
   case DXGI_FORMAT_R16G16B16A16_UNORM:
   case DXGI_FORMAT_R10G10B10A2_UNORM:
   case DXGI_FORMAT_R8G8B8A8_UNORM:
@@ -466,9 +466,9 @@ bool __cdecl R_D3D_IsUnormFormat(DXGI_FORMAT param_1)
 
 // 140AA5180  R_D3D_DXGIFormatFromGfxDataFormat  (gfx_d3d/d3d/r_formats_d3d.cpp:638)
 
-DXGI_FORMAT __cdecl R_D3D_DXGIFormatFromGfxDataFormat(GfxDataFormat param_1)
+DXGI_FORMAT __cdecl R_D3D_DXGIFormatFromGfxDataFormat(GfxDataFormat format)
 
 {
-  return s_formatConversion[(int)param_1];
+  return s_formatConversion[(int)format];
 }
 

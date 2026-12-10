@@ -2,7 +2,7 @@
 
 // 143864D00  initial_setup  (<external>/workspace/iw8/code_source/libs/libjpeg/jcmaster.c:48)
 
-void __cdecl initial_setup(jpeg_compress_struct *param_1)
+void __cdecl initial_setup(jpeg_compress_struct *cinfo)
 
 {
   int iVar1;
@@ -15,40 +15,40 @@ void __cdecl initial_setup(jpeg_compress_struct *param_1)
   int *piVar8;
   jpeg_component_info *pjVar9;
   
-  uVar2 = param_1->image_height;
-  if ((((uVar2 == 0) || (uVar3 = param_1->image_width, uVar3 == 0)) || (param_1->num_components < 1)
-      ) || (param_1->input_components < 1)) {
-    param_1->err->msg_code = 0x20;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
-    uVar2 = param_1->image_height;
-    uVar3 = param_1->image_width;
+  uVar2 = cinfo->image_height;
+  if ((((uVar2 == 0) || (uVar3 = cinfo->image_width, uVar3 == 0)) || (cinfo->num_components < 1)) ||
+     (cinfo->input_components < 1)) {
+    cinfo->err->msg_code = 0x20;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
+    uVar2 = cinfo->image_height;
+    uVar3 = cinfo->image_width;
   }
   if ((0xffdc < (int)uVar2) || (0xffdc < (int)uVar3)) {
-    param_1->err->msg_code = 0x29;
-    (param_1->err->msg_parm).i[0] = 0xffdc;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    cinfo->err->msg_code = 0x29;
+    (cinfo->err->msg_parm).i[0] = 0xffdc;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  if (param_1->data_precision != 8) {
-    param_1->err->msg_code = 0xf;
-    (param_1->err->msg_parm).i[0] = param_1->data_precision;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  if (cinfo->data_precision != 8) {
+    cinfo->err->msg_code = 0xf;
+    (cinfo->err->msg_parm).i[0] = cinfo->data_precision;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  iVar1 = param_1->num_components;
+  iVar1 = cinfo->num_components;
   if (10 < iVar1) {
-    param_1->err->msg_code = 0x1a;
-    (param_1->err->msg_parm).i[0] = param_1->num_components;
-    (param_1->err->msg_parm).i[1] = 10;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
-    iVar1 = param_1->num_components;
+    cinfo->err->msg_code = 0x1a;
+    (cinfo->err->msg_parm).i[0] = cinfo->num_components;
+    (cinfo->err->msg_parm).i[1] = 10;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
+    iVar1 = cinfo->num_components;
   }
-  pjVar9 = param_1->comp_info;
+  pjVar9 = cinfo->comp_info;
   iVar6 = 0;
   iVar5 = 1;
   iVar7 = 0;
-  param_1->max_h_samp_factor = 1;
-  param_1->max_v_samp_factor = 1;
+  cinfo->max_h_samp_factor = 1;
+  cinfo->max_v_samp_factor = 1;
   if (iVar1 < 1) {
-    iVar1 = param_1->num_components;
+    iVar1 = cinfo->num_components;
   }
   else {
     iVar4 = 1;
@@ -56,47 +56,47 @@ void __cdecl initial_setup(jpeg_compress_struct *param_1)
     do {
       iVar1 = piVar8[-1];
       if (((3 < iVar1 - 1U) || (*piVar8 < 1)) || (4 < *piVar8)) {
-        param_1->err->msg_code = 0x12;
-        (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
-        iVar4 = param_1->max_h_samp_factor;
+        cinfo->err->msg_code = 0x12;
+        (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
+        iVar4 = cinfo->max_h_samp_factor;
         iVar1 = piVar8[-1];
-        iVar5 = param_1->max_v_samp_factor;
+        iVar5 = cinfo->max_v_samp_factor;
       }
       if (iVar4 <= iVar1) {
         iVar4 = iVar1;
       }
-      param_1->max_h_samp_factor = iVar4;
+      cinfo->max_h_samp_factor = iVar4;
       if (iVar5 <= *piVar8) {
         iVar5 = *piVar8;
       }
       iVar7 = iVar7 + 1;
-      param_1->max_v_samp_factor = iVar5;
+      cinfo->max_v_samp_factor = iVar5;
       piVar8 = piVar8 + 0x18;
-      iVar1 = param_1->num_components;
+      iVar1 = cinfo->num_components;
     } while (iVar7 < iVar1);
-    pjVar9 = param_1->comp_info;
+    pjVar9 = cinfo->comp_info;
   }
   if (0 < iVar1) {
     piVar8 = &pjVar9->DCT_scaled_size;
     do {
       piVar8[-8] = iVar6;
       *piVar8 = 8;
-      uVar2 = jdiv_round_up(piVar8[-7] * param_1->image_width,param_1->max_h_samp_factor << 3);
+      uVar2 = jdiv_round_up(piVar8[-7] * cinfo->image_width,cinfo->max_h_samp_factor << 3);
       piVar8[-2] = uVar2;
-      uVar2 = jdiv_round_up(piVar8[-6] * param_1->image_height,param_1->max_v_samp_factor << 3);
+      uVar2 = jdiv_round_up(piVar8[-6] * cinfo->image_height,cinfo->max_v_samp_factor << 3);
       piVar8[-1] = uVar2;
-      uVar2 = jdiv_round_up(piVar8[-7] * param_1->image_width,param_1->max_h_samp_factor);
+      uVar2 = jdiv_round_up(piVar8[-7] * cinfo->image_width,cinfo->max_h_samp_factor);
       piVar8[1] = uVar2;
-      uVar2 = jdiv_round_up(piVar8[-6] * param_1->image_height,param_1->max_v_samp_factor);
+      uVar2 = jdiv_round_up(piVar8[-6] * cinfo->image_height,cinfo->max_v_samp_factor);
       piVar8[2] = uVar2;
       iVar6 = iVar6 + 1;
       *(uchar *)(piVar8 + 3) = '\x01';
       piVar8 = piVar8 + 0x18;
-    } while (iVar6 < param_1->num_components);
-    iVar5 = param_1->max_v_samp_factor;
+    } while (iVar6 < cinfo->num_components);
+    iVar5 = cinfo->max_v_samp_factor;
   }
-  uVar2 = jdiv_round_up(param_1->image_height,iVar5 * 8);
-  param_1->total_iMCU_rows = uVar2;
+  uVar2 = jdiv_round_up(cinfo->image_height,iVar5 * 8);
+  cinfo->total_iMCU_rows = uVar2;
   return;
 }
 
@@ -106,7 +106,7 @@ void __cdecl initial_setup(jpeg_compress_struct *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl validate_script(jpeg_compress_struct *param_1)
+void __cdecl validate_script(jpeg_compress_struct *cinfo)
 
 {
   int iVar1;
@@ -135,15 +135,15 @@ void __cdecl validate_script(jpeg_compress_struct *param_1)
   
   local_38 = __security_cookie ^ (ulonglong)auStack_a88;
   uVar6 = 0;
-  if (param_1->num_scans < 1) {
-    param_1->err->msg_code = 0x13;
-    (param_1->err->msg_parm).i[0] = 0;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  if (cinfo->num_scans < 1) {
+    cinfo->err->msg_code = 0x13;
+    (cinfo->err->msg_parm).i[0] = 0;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  local_a60 = param_1->scan_info;
+  local_a60 = cinfo->scan_info;
   if ((local_a60->Ss == 0) && (local_a60->Se == 0x3f)) {
-    iVar14 = param_1->num_components;
-    param_1->progressive_mode = '\0';
+    iVar14 = cinfo->num_components;
+    cinfo->progressive_mode = '\0';
     uVar8 = uVar6;
     if (0 < iVar14) {
       do {
@@ -159,41 +159,41 @@ void __cdecl validate_script(jpeg_compress_struct *param_1)
     }
   }
   else {
-    param_1->progressive_mode = '\x01';
-    if (0 < param_1->num_components) {
+    cinfo->progressive_mode = '\x01';
+    if (0 < cinfo->num_components) {
       puVar10 = local_a48;
-      for (lVar9 = (ulonglong)(uint)param_1->num_components << 6; lVar9 != 0; lVar9 = lVar9 + -1) {
+      for (lVar9 = (ulonglong)(uint)cinfo->num_components << 6; lVar9 != 0; lVar9 = lVar9 + -1) {
         *puVar10 = 0xffffffff;
         puVar10 = puVar10 + 1;
       }
     }
   }
   iVar14 = 1;
-  if (0 < param_1->num_scans) {
+  if (0 < cinfo->num_scans) {
     do {
       pjVar12 = local_a60;
       lVar9 = 0;
       iVar1 = local_a60->comps_in_scan;
       lVar13 = (longlong)iVar1;
       if (3 < iVar1 - 1U) {
-        param_1->err->msg_code = 0x1a;
-        (param_1->err->msg_parm).i[0] = iVar1;
-        (param_1->err->msg_parm).i[1] = 4;
-        (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+        cinfo->err->msg_code = 0x1a;
+        (cinfo->err->msg_parm).i[0] = iVar1;
+        (cinfo->err->msg_parm).i[1] = 4;
+        (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
       }
       pjVar4 = pjVar12;
       if (0 < iVar1) {
         do {
           iVar2 = pjVar4->component_index[0];
-          if ((iVar2 < 0) || (param_1->num_components <= iVar2)) {
-            param_1->err->msg_code = 0x13;
-            (param_1->err->msg_parm).i[0] = iVar14;
-            (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+          if ((iVar2 < 0) || (cinfo->num_components <= iVar2)) {
+            cinfo->err->msg_code = 0x13;
+            (cinfo->err->msg_parm).i[0] = iVar14;
+            (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
           }
           if ((0 < lVar9) && (iVar2 <= pjVar4->comps_in_scan)) {
-            param_1->err->msg_code = 0x13;
-            (param_1->err->msg_parm).i[0] = iVar14;
-            (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+            cinfo->err->msg_code = 0x13;
+            (cinfo->err->msg_parm).i[0] = iVar14;
+            (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
           }
           lVar9 = lVar9 + 1;
           pjVar4 = (jpeg_scan_info *)pjVar4->component_index;
@@ -203,20 +203,20 @@ void __cdecl validate_script(jpeg_compress_struct *param_1)
       iVar2 = pjVar12->Se;
       uVar7 = pjVar12->Ah;
       uVar3 = pjVar12->Al;
-      if (param_1->progressive_mode == '\0') {
+      if (cinfo->progressive_mode == '\0') {
         if ((((local_a68 != 0) || (iVar2 != 0x3f)) || (uVar7 != 0)) || (uVar3 != 0)) {
-          param_1->err->msg_code = 0x11;
-          (param_1->err->msg_parm).i[0] = iVar14;
-          (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+          cinfo->err->msg_code = 0x11;
+          (cinfo->err->msg_parm).i[0] = iVar14;
+          (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
         }
         pjVar4 = pjVar12;
         if (0 < iVar1) {
           do {
             iVar1 = pjVar4->component_index[0];
             if (local_48[iVar1] != '\0') {
-              param_1->err->msg_code = 0x13;
-              (param_1->err->msg_parm).i[0] = iVar14;
-              (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+              cinfo->err->msg_code = 0x13;
+              (cinfo->err->msg_parm).i[0] = iVar14;
+              (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
             }
             local_48[iVar1] = '\x01';
             lVar13 = lVar13 + -1;
@@ -227,9 +227,9 @@ void __cdecl validate_script(jpeg_compress_struct *param_1)
       else {
         if (((0x3f < local_a68) || (iVar2 < (int)local_a68)) ||
            ((0x3f < iVar2 || ((10 < uVar7 || (10 < uVar3)))))) {
-          param_1->err->msg_code = 0x11;
-          (param_1->err->msg_parm).i[0] = iVar14;
-          (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+          cinfo->err->msg_code = 0x11;
+          (cinfo->err->msg_parm).i[0] = iVar14;
+          (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
         }
         if (local_a68 == 0) {
           bVar15 = iVar2 == 0;
@@ -238,9 +238,9 @@ void __cdecl validate_script(jpeg_compress_struct *param_1)
           bVar15 = iVar1 == 1;
         }
         if (!bVar15) {
-          param_1->err->msg_code = 0x11;
-          (param_1->err->msg_parm).i[0] = iVar14;
-          (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+          cinfo->err->msg_code = 0x11;
+          (cinfo->err->msg_parm).i[0] = iVar14;
+          (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
         }
         pjVar12 = local_a60;
         if (0 < iVar1) {
@@ -252,9 +252,9 @@ void __cdecl validate_script(jpeg_compress_struct *param_1)
             lVar5 = lVar9;
             pjVar12 = local_a60;
             if ((local_a68 != 0) && ((int)*puVar10 < 0)) {
-              param_1->err->msg_code = 0x11;
-              (param_1->err->msg_parm).i[0] = iVar14;
-              (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+              cinfo->err->msg_code = 0x11;
+              (cinfo->err->msg_parm).i[0] = iVar14;
+              (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
               lVar5 = local_a58;
               lVar9 = local_a58;
               pjVar12 = local_a60;
@@ -271,9 +271,9 @@ LAB_14386598a:
                   goto LAB_14386598a;
                 }
 LAB_14386598c:
-                param_1->err->msg_code = 0x11;
-                (param_1->err->msg_parm).i[0] = iVar14;
-                (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+                cinfo->err->msg_code = 0x11;
+                (cinfo->err->msg_parm).i[0] = iVar14;
+                (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
               }
               puVar10[lVar5] = uVar3;
               lVar9 = local_a58;
@@ -286,32 +286,32 @@ LAB_14386598c:
       }
       local_a60 = pjVar12 + 1;
       iVar14 = iVar14 + 1;
-    } while (iVar14 <= param_1->num_scans);
+    } while (iVar14 <= cinfo->num_scans);
   }
   iVar14 = 0;
-  if (param_1->progressive_mode == '\0') {
-    if (0 < param_1->num_components) {
+  if (cinfo->progressive_mode == '\0') {
+    if (0 < cinfo->num_components) {
       pcVar11 = local_48;
       do {
         if (*pcVar11 == '\0') {
-          param_1->err->msg_code = 0x2d;
-          (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+          cinfo->err->msg_code = 0x2d;
+          (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
         }
         iVar14 = iVar14 + 1;
         pcVar11 = pcVar11 + 1;
-      } while (iVar14 < param_1->num_components);
+      } while (iVar14 < cinfo->num_components);
     }
   }
-  else if (0 < param_1->num_components) {
+  else if (0 < cinfo->num_components) {
     puVar10 = local_a48;
     do {
       if ((int)*puVar10 < 0) {
-        param_1->err->msg_code = 0x2d;
-        (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+        cinfo->err->msg_code = 0x2d;
+        (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
       }
       iVar14 = iVar14 + 1;
       puVar10 = puVar10 + 0x40;
-    } while (iVar14 < param_1->num_components);
+    } while (iVar14 < cinfo->num_components);
   }
   return;
 }
@@ -319,7 +319,7 @@ LAB_14386598c:
 
 // 143865580  select_scan_parameters  (<external>/workspace/iw8/code_source/libs/libjpeg/jcmaster.c:269)
 
-void __cdecl select_scan_parameters(jpeg_compress_struct *param_1)
+void __cdecl select_scan_parameters(jpeg_compress_struct *cinfo)
 
 {
   jpeg_scan_info *pjVar1;
@@ -329,58 +329,58 @@ void __cdecl select_scan_parameters(jpeg_compress_struct *param_1)
   jpeg_component_info **ppjVar5;
   jpeg_scan_info *pjVar6;
   
-  pjVar6 = param_1->scan_info;
+  pjVar6 = cinfo->scan_info;
   if (pjVar6 != (jpeg_scan_info *)0x0) {
-    iVar2 = *(int *)((longlong)&param_1->master[1].pass_startup + 4);
+    iVar2 = *(int *)((longlong)&cinfo->master[1].pass_startup + 4);
     iVar4 = 0;
     pjVar1 = pjVar6 + iVar2;
-    param_1->comps_in_scan = pjVar6[iVar2].comps_in_scan;
+    cinfo->comps_in_scan = pjVar6[iVar2].comps_in_scan;
     if (0 < pjVar1->comps_in_scan) {
-      ppjVar5 = param_1->cur_comp_info;
+      ppjVar5 = cinfo->cur_comp_info;
       pjVar6 = pjVar1;
       do {
         pjVar6 = (jpeg_scan_info *)pjVar6->component_index;
         iVar4 = iVar4 + 1;
-        *ppjVar5 = param_1->comp_info + *(int *)pjVar6;
+        *ppjVar5 = cinfo->comp_info + *(int *)pjVar6;
         ppjVar5 = ppjVar5 + 1;
       } while (iVar4 < pjVar1->comps_in_scan);
     }
-    param_1->Ss = pjVar1->Ss;
-    param_1->Se = pjVar1->Se;
-    param_1->Ah = pjVar1->Ah;
-    param_1->Al = pjVar1->Al;
+    cinfo->Ss = pjVar1->Ss;
+    cinfo->Se = pjVar1->Se;
+    cinfo->Ah = pjVar1->Ah;
+    cinfo->Al = pjVar1->Al;
     return;
   }
-  iVar2 = param_1->num_components;
+  iVar2 = cinfo->num_components;
   if (4 < iVar2) {
-    param_1->err->msg_code = 0x1a;
-    (param_1->err->msg_parm).i[0] = param_1->num_components;
-    (param_1->err->msg_parm).i[1] = 4;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
-    iVar2 = param_1->num_components;
+    cinfo->err->msg_code = 0x1a;
+    (cinfo->err->msg_parm).i[0] = cinfo->num_components;
+    (cinfo->err->msg_parm).i[1] = 4;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
+    iVar2 = cinfo->num_components;
   }
-  param_1->comps_in_scan = iVar2;
+  cinfo->comps_in_scan = iVar2;
   iVar4 = 0;
   if (0 < iVar2) {
-    ppjVar5 = param_1->cur_comp_info;
+    ppjVar5 = cinfo->cur_comp_info;
     do {
       lVar3 = (longlong)iVar4;
       iVar4 = iVar4 + 1;
-      *ppjVar5 = param_1->comp_info + lVar3;
+      *ppjVar5 = cinfo->comp_info + lVar3;
       ppjVar5 = ppjVar5 + 1;
-    } while (iVar4 < param_1->num_components);
+    } while (iVar4 < cinfo->num_components);
   }
-  param_1->Ss = 0;
-  param_1->Se = 0x3f;
-  param_1->Ah = 0;
-  param_1->Al = 0;
+  cinfo->Ss = 0;
+  cinfo->Se = 0x3f;
+  cinfo->Ah = 0;
+  cinfo->Al = 0;
   return;
 }
 
 
 // 1438650E0  per_scan_setup  (<external>/workspace/iw8/code_source/libs/libjpeg/jcmaster.c:311)
 
-void __cdecl per_scan_setup(jpeg_compress_struct *param_1)
+void __cdecl per_scan_setup(jpeg_compress_struct *cinfo)
 
 {
   jpeg_component_info *pjVar1;
@@ -391,10 +391,10 @@ void __cdecl per_scan_setup(jpeg_compress_struct *param_1)
   int iVar6;
   jpeg_component_info **ppjVar7;
   
-  if (param_1->comps_in_scan == 1) {
-    pjVar1 = param_1->cur_comp_info[0];
-    param_1->MCUs_per_row = pjVar1->width_in_blocks;
-    param_1->MCU_rows_in_scan = pjVar1->height_in_blocks;
+  if (cinfo->comps_in_scan == 1) {
+    pjVar1 = cinfo->cur_comp_info[0];
+    cinfo->MCUs_per_row = pjVar1->width_in_blocks;
+    cinfo->MCU_rows_in_scan = pjVar1->height_in_blocks;
     uVar3 = pjVar1->height_in_blocks % (uint)pjVar1->v_samp_factor;
     pjVar1->MCU_width = 1;
     pjVar1->MCU_height = 1;
@@ -405,24 +405,24 @@ void __cdecl per_scan_setup(jpeg_compress_struct *param_1)
     pjVar1->last_row_height = uVar3;
     pjVar1->MCU_sample_width = 8;
     pjVar1->last_col_width = 1;
-    param_1->blocks_in_MCU = 1;
-    param_1->MCU_membership[0] = 0;
+    cinfo->blocks_in_MCU = 1;
+    cinfo->MCU_membership[0] = 0;
   }
   else {
-    if (3 < param_1->comps_in_scan - 1U) {
-      param_1->err->msg_code = 0x1a;
-      (param_1->err->msg_parm).i[0] = param_1->comps_in_scan;
-      (param_1->err->msg_parm).i[1] = 4;
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    if (3 < cinfo->comps_in_scan - 1U) {
+      cinfo->err->msg_code = 0x1a;
+      (cinfo->err->msg_parm).i[0] = cinfo->comps_in_scan;
+      (cinfo->err->msg_parm).i[1] = 4;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
     }
-    uVar3 = jdiv_round_up(param_1->image_width,param_1->max_h_samp_factor << 3);
-    param_1->MCUs_per_row = uVar3;
-    uVar3 = jdiv_round_up(param_1->image_height,param_1->max_v_samp_factor << 3);
+    uVar3 = jdiv_round_up(cinfo->image_width,cinfo->max_h_samp_factor << 3);
+    cinfo->MCUs_per_row = uVar3;
+    uVar3 = jdiv_round_up(cinfo->image_height,cinfo->max_v_samp_factor << 3);
     iVar5 = 0;
-    param_1->MCU_rows_in_scan = uVar3;
-    param_1->blocks_in_MCU = 0;
-    if (0 < param_1->comps_in_scan) {
-      ppjVar7 = param_1->cur_comp_info;
+    cinfo->MCU_rows_in_scan = uVar3;
+    cinfo->blocks_in_MCU = 0;
+    if (0 < cinfo->comps_in_scan) {
+      ppjVar7 = cinfo->cur_comp_info;
       do {
         pjVar1 = *ppjVar7;
         uVar3 = pjVar1->h_samp_factor;
@@ -442,26 +442,26 @@ void __cdecl per_scan_setup(jpeg_compress_struct *param_1)
           uVar3 = uVar2;
         }
         pjVar1->last_row_height = uVar3;
-        if (10 < param_1->blocks_in_MCU + iVar6) {
-          param_1->err->msg_code = 0xd;
-          (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+        if (10 < cinfo->blocks_in_MCU + iVar6) {
+          cinfo->err->msg_code = 0xd;
+          (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
         }
         for (; 0 < iVar6; iVar6 = iVar6 + -1) {
-          param_1->MCU_membership[param_1->blocks_in_MCU] = iVar5;
-          param_1->blocks_in_MCU = param_1->blocks_in_MCU + 1;
+          cinfo->MCU_membership[cinfo->blocks_in_MCU] = iVar5;
+          cinfo->blocks_in_MCU = cinfo->blocks_in_MCU + 1;
         }
         iVar5 = iVar5 + 1;
         ppjVar7 = ppjVar7 + 1;
-      } while (iVar5 < param_1->comps_in_scan);
+      } while (iVar5 < cinfo->comps_in_scan);
     }
   }
-  if (0 < param_1->restart_in_rows) {
-    uVar2 = param_1->restart_in_rows * param_1->MCUs_per_row;
+  if (0 < cinfo->restart_in_rows) {
+    uVar2 = cinfo->restart_in_rows * cinfo->MCUs_per_row;
     uVar3 = 0xffff;
     if ((int)uVar2 < 0xffff) {
       uVar3 = uVar2;
     }
-    param_1->restart_interval = uVar3;
+    cinfo->restart_interval = uVar3;
   }
   return;
 }
@@ -469,7 +469,7 @@ void __cdecl per_scan_setup(jpeg_compress_struct *param_1)
 
 // 143865340  prepare_for_pass  (<external>/workspace/iw8/code_source/libs/libjpeg/jcmaster.c:402)
 
-void __cdecl prepare_for_pass(jpeg_compress_struct *param_1)
+void __cdecl prepare_for_pass(jpeg_compress_struct *cinfo)
 
 {
   int *piVar1;
@@ -477,33 +477,33 @@ void __cdecl prepare_for_pass(jpeg_compress_struct *param_1)
   jpeg_comp_master *pjVar3;
   J_BUF_MODE JVar4;
   
-  pjVar3 = param_1->master;
+  pjVar3 = cinfo->master;
   iVar2 = *(int *)&pjVar3[1].prepare_for_pass;
   if (iVar2 == 0) {
-    select_scan_parameters(param_1);
-    per_scan_setup(param_1);
-    if (param_1->raw_data_in == '\0') {
-      (*param_1->cconvert->start_pass)(param_1);
-      (*param_1->downsample->start_pass)(param_1);
-      (*param_1->prep->start_pass)(param_1,JBUF_PASS_THRU);
+    select_scan_parameters(cinfo);
+    per_scan_setup(cinfo);
+    if (cinfo->raw_data_in == '\0') {
+      (*cinfo->cconvert->start_pass)(cinfo);
+      (*cinfo->downsample->start_pass)(cinfo);
+      (*cinfo->prep->start_pass)(cinfo,JBUF_PASS_THRU);
     }
-    (*param_1->fdct->start_pass)(param_1);
-    (*param_1->entropy->start_pass)(param_1,param_1->optimize_coding);
+    (*cinfo->fdct->start_pass)(cinfo);
+    (*cinfo->entropy->start_pass)(cinfo,cinfo->optimize_coding);
     JVar4 = JBUF_PASS_THRU;
     if (1 < *(int *)&pjVar3[1].pass_startup) {
       JVar4 = JBUF_SAVE_AND_PASS;
     }
-    (*param_1->coef->start_pass)(param_1,JVar4);
-    (*param_1->main->start_pass)(param_1,JBUF_PASS_THRU);
-    pjVar3->call_pass_startup = param_1->optimize_coding == '\0';
+    (*cinfo->coef->start_pass)(cinfo,JVar4);
+    (*cinfo->main->start_pass)(cinfo,JBUF_PASS_THRU);
+    pjVar3->call_pass_startup = cinfo->optimize_coding == '\0';
   }
   else {
     if (iVar2 == 1) {
-      select_scan_parameters(param_1);
-      per_scan_setup(param_1);
-      if (((param_1->Ss != 0) || (param_1->Ah == 0)) || (param_1->arith_code != '\0')) {
-        (*param_1->entropy->start_pass)(param_1,'\x01');
-        (*param_1->coef->start_pass)(param_1,JBUF_CRANK_DEST);
+      select_scan_parameters(cinfo);
+      per_scan_setup(cinfo);
+      if (((cinfo->Ss != 0) || (cinfo->Ah == 0)) || (cinfo->arith_code != '\0')) {
+        (*cinfo->entropy->start_pass)(cinfo,'\x01');
+        (*cinfo->coef->start_pass)(cinfo,JBUF_CRANK_DEST);
         pjVar3->call_pass_startup = '\0';
         goto LAB_1438654d1;
       }
@@ -512,28 +512,28 @@ void __cdecl prepare_for_pass(jpeg_compress_struct *param_1)
       *(undefined4 *)&pjVar3[1].prepare_for_pass = 2;
     }
     else if (iVar2 != 2) {
-      param_1->err->msg_code = 0x30;
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+      cinfo->err->msg_code = 0x30;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
       goto LAB_1438654d1;
     }
-    if (param_1->optimize_coding == '\0') {
-      select_scan_parameters(param_1);
-      per_scan_setup(param_1);
+    if (cinfo->optimize_coding == '\0') {
+      select_scan_parameters(cinfo);
+      per_scan_setup(cinfo);
     }
-    (*param_1->entropy->start_pass)(param_1,'\0');
-    (*param_1->coef->start_pass)(param_1,JBUF_CRANK_DEST);
+    (*cinfo->entropy->start_pass)(cinfo,'\0');
+    (*cinfo->coef->start_pass)(cinfo,JBUF_CRANK_DEST);
     if (*(int *)((longlong)&pjVar3[1].pass_startup + 4) == 0) {
-      (*param_1->marker->write_frame_header)(param_1);
+      (*cinfo->marker->write_frame_header)(cinfo);
     }
-    (*param_1->marker->write_scan_header)(param_1);
+    (*cinfo->marker->write_scan_header)(cinfo);
     pjVar3->call_pass_startup = '\0';
   }
 LAB_1438654d1:
   iVar2 = *(int *)((longlong)&pjVar3[1].prepare_for_pass + 4);
   pjVar3->is_last_pass = iVar2 == *(int *)&pjVar3[1].pass_startup + -1;
-  if (param_1->progress != (jpeg_progress_mgr *)0x0) {
-    param_1->progress->completed_passes = iVar2;
-    param_1->progress->total_passes = *(int *)&pjVar3[1].pass_startup;
+  if (cinfo->progress != (jpeg_progress_mgr *)0x0) {
+    cinfo->progress->completed_passes = iVar2;
+    cinfo->progress->total_passes = *(int *)&pjVar3[1].pass_startup;
   }
   return;
 }
@@ -541,33 +541,33 @@ LAB_1438654d1:
 
 // 143865090  pass_startup  (<external>/workspace/iw8/code_source/libs/libjpeg/jcmaster.c:490)
 
-void __cdecl pass_startup(jpeg_compress_struct *param_1)
+void __cdecl pass_startup(jpeg_compress_struct *cinfo)
 
 {
-  param_1->master->call_pass_startup = '\0';
-  (*param_1->marker->write_frame_header)(param_1);
+  cinfo->master->call_pass_startup = '\0';
+  (*cinfo->marker->write_frame_header)(cinfo);
                     /* WARNING: Could not recover jumptable at 0x0001438650bd. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_1->marker->write_scan_header)(param_1);
+  (*cinfo->marker->write_scan_header)(cinfo);
   return;
 }
 
 
 // 143864C50  finish_pass_master  (<external>/workspace/iw8/code_source/libs/libjpeg/jcmaster.c:504)
 
-void __cdecl finish_pass_master(jpeg_compress_struct *param_1)
+void __cdecl finish_pass_master(jpeg_compress_struct *cinfo)
 
 {
   int *piVar1;
   int iVar2;
   jpeg_comp_master *pjVar3;
   
-  pjVar3 = param_1->master;
-  (*param_1->entropy->finish_pass)(param_1);
+  pjVar3 = cinfo->master;
+  (*cinfo->entropy->finish_pass)(cinfo);
   iVar2 = *(int *)&pjVar3[1].prepare_for_pass;
   if (iVar2 == 0) {
     *(undefined4 *)&pjVar3[1].prepare_for_pass = 2;
-    if (param_1->optimize_coding != '\0') goto LAB_143864cc4;
+    if (cinfo->optimize_coding != '\0') goto LAB_143864cc4;
   }
   else {
     if (iVar2 == 1) {
@@ -577,7 +577,7 @@ void __cdecl finish_pass_master(jpeg_compress_struct *param_1)
       return;
     }
     if (iVar2 != 2) goto LAB_143864cc4;
-    if (param_1->optimize_coding != '\0') {
+    if (cinfo->optimize_coding != '\0') {
       piVar1 = (int *)((longlong)&pjVar3[1].pass_startup + 4);
       *piVar1 = *piVar1 + 1;
       piVar1 = (int *)((longlong)&pjVar3[1].prepare_for_pass + 4);
@@ -597,41 +597,41 @@ LAB_143864cc4:
 
 // 143864F80  jinit_c_master_control  (<external>/workspace/iw8/code_source/libs/libjpeg/jcmaster.c:544)
 
-void __cdecl jinit_c_master_control(jpeg_compress_struct *param_1,uchar param_2)
+void __cdecl jinit_c_master_control(jpeg_compress_struct *cinfo,uchar transcode_only)
 
 {
   jpeg_comp_master *pjVar1;
   int iVar2;
   
-  pjVar1 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x30);
-  param_1->master = pjVar1;
+  pjVar1 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x30);
+  cinfo->master = pjVar1;
   pjVar1->prepare_for_pass = prepare_for_pass;
   pjVar1->pass_startup = pass_startup;
   pjVar1->finish_pass = finish_pass_master;
   pjVar1->is_last_pass = '\0';
-  initial_setup(param_1);
-  if (param_1->scan_info == (jpeg_scan_info *)0x0) {
-    param_1->progressive_mode = '\0';
-    param_1->num_scans = 1;
+  initial_setup(cinfo);
+  if (cinfo->scan_info == (jpeg_scan_info *)0x0) {
+    cinfo->progressive_mode = '\0';
+    cinfo->num_scans = 1;
   }
   else {
-    validate_script(param_1);
-    if (param_1->progressive_mode != '\0') {
-      param_1->optimize_coding = '\x01';
+    validate_script(cinfo);
+    if (cinfo->progressive_mode != '\0') {
+      cinfo->optimize_coding = '\x01';
     }
   }
-  if (param_2 == '\0') {
+  if (transcode_only == '\0') {
     iVar2 = 0;
   }
   else {
-    iVar2 = 2 - (uint)(param_1->optimize_coding != '\0');
+    iVar2 = 2 - (uint)(cinfo->optimize_coding != '\0');
   }
   *(int *)&pjVar1[1].prepare_for_pass = iVar2;
   *(undefined4 *)((longlong)&pjVar1[1].pass_startup + 4) = 0;
   *(undefined4 *)((longlong)&pjVar1[1].prepare_for_pass + 4) = 0;
-  iVar2 = param_1->num_scans * 2;
-  if (param_1->optimize_coding == '\0') {
-    iVar2 = param_1->num_scans;
+  iVar2 = cinfo->num_scans * 2;
+  if (cinfo->optimize_coding == '\0') {
+    iVar2 = cinfo->num_scans;
   }
   *(int *)&pjVar1[1].pass_startup = iVar2;
   return;

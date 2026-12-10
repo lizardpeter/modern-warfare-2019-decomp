@@ -31,7 +31,8 @@ hknpCompressedMeshShapeCinfo::~hknpCompressedMeshShapeCinfo(hknpCompressedMeshSh
 // 142F98B50  getTriangleShapeTag  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/composite/mesh/compressed/hknpcompressedmeshshapecinfo.h:60)
 
 ushort __thiscall
-hknpCompressedMeshShapeCinfo::getTriangleShapeTag(hknpCompressedMeshShapeCinfo *this,int param_1)
+hknpCompressedMeshShapeCinfo::getTriangleShapeTag
+          (hknpCompressedMeshShapeCinfo *this,int triangleIndex)
 
 {
   return 0xffff;
@@ -46,7 +47,7 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 MemberSlot<hknpLodManager,void_(__cdecl_hknpLodManager::*)(hknpWorld_*,hknpBodyId_const_*,int)>::
 call(MemberSlot<hknpLodManager,void_(__cdecl_hknpLodManager::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-     *this,hknpWorld *param_1,hknpBodyId *param_2,int param_3)
+     *this,hknpWorld *p0,hknpBodyId *p1,int p2)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142f98537. Too many branches */
@@ -62,10 +63,10 @@ uint __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 MemberSlot<hknpLodManager,void_(__cdecl_hknpLodManager::*)(hknpWorld_*,hknpBodyId_const_*,int)>::
 matchMethod(MemberSlot<hknpLodManager,void_(__cdecl_hknpLodManager::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            *this,void *param_1,int param_2)
+            *this,void *methodData,int methodLength)
 
 {
-  if ((param_2 == 8) && (*(pmf_d37b3e1b *)param_1 == this->m_method)) {
+  if ((methodLength == 8) && (*(pmf_d37b3e1b *)methodData == this->m_method)) {
     return 1;
   }
   return 0;
@@ -75,7 +76,7 @@ matchMethod(MemberSlot<hknpLodManager,void_(__cdecl_hknpLodManager::*)(hknpWorld
 // 142F98B00  getConvexShapeTag  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/composite/mesh/compressed/hknpcompressedmeshshapecinfo.h:74)
 
 ushort __thiscall
-hknpCompressedMeshShapeCinfo::getConvexShapeTag(hknpCompressedMeshShapeCinfo *this,int param_1)
+hknpCompressedMeshShapeCinfo::getConvexShapeTag(hknpCompressedMeshShapeCinfo *this,int convexIndex)
 
 {
   return 0xffff;
@@ -90,11 +91,11 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 MemberSlot<hknpLodManager,void_(__cdecl_hknpLodManager::*)(hknpWorld_*,hknpBodyId_const_*,int)>::
 subscribe(MemberSlot<hknpLodManager,void_(__cdecl_hknpLodManager::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-          *this,hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *param_1)
+          *this,hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *signal)
 
 {
   subscribe<hknpLodManager,void_(__cdecl_hknpLodManager::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-            (param_1,(hknpLodManager *)this->_padding_,this->m_method,"Unnamed");
+            (signal,(hknpLodManager *)this->_padding_,this->m_method,"Unnamed");
   return;
 }
 
@@ -105,11 +106,11 @@ void __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 MemberSlot<hknpLodManager,void_(__cdecl_hknpLodManager::*)(hknpWorld_*,hknpBodyId_const_*,int)>::
 getMethod(MemberSlot<hknpLodManager,void_(__cdecl_hknpLodManager::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-          *this,void **param_1,int *param_2)
+          *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 8;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 8;
   return;
 }
 
@@ -123,8 +124,8 @@ getMethod(MemberSlot<hknpLodManager,void_(__cdecl_hknpLodManager::*)(hknpWorld_*
 Slot * __thiscall
 hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
 subscribe<hknpLodManager,void_(__cdecl_hknpLodManager::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-          (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *this,hknpLodManager *param_1,
-          pmf_d37b3e1b param_2,char *param_3)
+          (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *this,hknpLodManager *object,
+          pmf_d37b3e1b method,char *name)
 
 {
   hkMemoryRouter *phVar1;
@@ -138,14 +139,14 @@ subscribe<hknpLodManager,void_(__cdecl_hknpLodManager::*)(hknpWorld_*,hknpBodyId
   if (pSVar2 != (Slot *)0x0) {
     *(undefined ***)pSVar2 = hkSlot::vftable;
     *(ulonglong *)&pSVar2->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpLodManager **)&pSVar2->field_0x10 = param_1;
+    *(hknpLodManager **)&pSVar2->field_0x10 = object;
     *this = (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>)((ulonglong)*this & 3);
     *this = (hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>)((ulonglong)*this | (ulonglong)pSVar2);
     *(undefined ***)pSVar2 =
          hkSignal3<hknpWorld*___ptr64,hknpBodyId_const*___ptr64,int>::
          MemberSlot<hknpLodManager,void_(__cdecl_hknpLodManager::*)(hknpWorld*___ptr64,hknpBodyId_const*___ptr64,int)___ptr64>
          ::vftable;
-    *(pmf_d37b3e1b *)(pSVar2 + 1) = param_2;
+    *(pmf_d37b3e1b *)(pSVar2 + 1) = method;
     return pSVar2;
   }
   return (Slot *)0x0;
@@ -157,7 +158,7 @@ subscribe<hknpLodManager,void_(__cdecl_hknpLodManager::*)(hknpWorld_*,hknpBodyId
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hknpLodManager * __thiscall
-hknpLodManager::hknpLodManager(hknpLodManager *this,hknpWorld *param_1,hknpLodManagerCinfo *param_2)
+hknpLodManager::hknpLodManager(hknpLodManager *this,hknpWorld *world,hknpLodManagerCinfo *info)
 
 {
   hkBool hVar1;
@@ -171,35 +172,35 @@ hknpLodManager::hknpLodManager(hknpLodManager *this,hknpWorld *param_1,hknpLodMa
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   hknpLodManagerCinfo::hknpLodManagerCinfo(&this->m_info);
-  this->m_world = param_1;
-  if (((param_2->m_autoBuildLodOnDynamicBodyAdded).m_bool != '\0') ||
-     ((param_2->m_autoBuildLodOnMeshBodyAdded).m_bool != '\0')) {
+  this->m_world = world;
+  if (((info->m_autoBuildLodOnDynamicBodyAdded).m_bool != '\0') ||
+     ((info->m_autoBuildLodOnMeshBodyAdded).m_bool != '\0')) {
     hkSignal3<hknpWorld_*,hknpBodyId_const_*,int>::
     subscribe<hknpLodManager,void_(__cdecl_hknpLodManager::*)(hknpWorld_*,hknpBodyId_const_*,int)>
-              ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)&(param_1->m_signals).m_bodiesAdded,
+              ((hkSignal3<hknpWorld_*,hknpBodyId_const_*,int> *)&(world->m_signals).m_bodiesAdded,
                this,(pmf_d37b3e1b)0x140003fc1,"hknpLodManager");
   }
-  hVar1.m_bool = (param_2->m_autoBuildLodOnDynamicBodyAdded).m_bool;
-  hVar2.m_bool = (param_2->m_autoBuildLodOnMeshBodyAdded).m_bool;
-  uVar3 = param_2->field_0x3;
-  fVar4 = param_2->m_lodAccuray;
-  fVar5 = param_2->m_slowToFastThreshold;
-  fVar6 = param_2->m_fastToSlowThreshold;
-  (this->m_info).m_registerDefaultConfig = (hkBool)(param_2->m_registerDefaultConfig).m_bool;
+  hVar1.m_bool = (info->m_autoBuildLodOnDynamicBodyAdded).m_bool;
+  hVar2.m_bool = (info->m_autoBuildLodOnMeshBodyAdded).m_bool;
+  uVar3 = info->field_0x3;
+  fVar4 = info->m_lodAccuray;
+  fVar5 = info->m_slowToFastThreshold;
+  fVar6 = info->m_fastToSlowThreshold;
+  (this->m_info).m_registerDefaultConfig = (hkBool)(info->m_registerDefaultConfig).m_bool;
   (this->m_info).m_autoBuildLodOnDynamicBodyAdded = (hkBool)hVar1.m_bool;
   (this->m_info).m_autoBuildLodOnMeshBodyAdded = (hkBool)hVar2.m_bool;
   (this->m_info).field_0x3 = uVar3;
   (this->m_info).m_lodAccuray = fVar4;
   (this->m_info).m_slowToFastThreshold = fVar5;
   (this->m_info).m_fastToSlowThreshold = fVar6;
-  fVar4 = param_2->m_avgVelocityGain;
-  (this->m_info).m_bodyIsBigThreshold = param_2->m_bodyIsBigThreshold;
+  fVar4 = info->m_avgVelocityGain;
+  (this->m_info).m_bodyIsBigThreshold = info->m_bodyIsBigThreshold;
   (this->m_info).m_avgVelocityGain = fVar4;
   registerUsingMasks(this,(hkFlags<hknpLodBodyFlags::Enum,int>)0x0,
                      (hkFlags<hknpLodBodyFlags::Enum,int>)0x0,
                      (hkFlags<hknpLodBodyFlags::Enum,int>)0x0,
                      (hkFlags<hknpLodBodyFlags::Enum,int>)0x0,DEFAULT,DEFAULT);
-  if ((param_2->m_registerDefaultConfig).m_bool != '\0') {
+  if ((info->m_registerDefaultConfig).m_bool != '\0') {
     registerUsingMasks(this,(hkFlags<hknpLodBodyFlags::Enum,int>)0x4,
                        (hkFlags<hknpLodBodyFlags::Enum,int>)0x0,
                        (hkFlags<hknpLodBodyFlags::Enum,int>)0x4,
@@ -240,12 +241,11 @@ void __thiscall hknpLodManager::~hknpLodManager(hknpLodManager *this)
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpLodManager::registerLod
-          (hknpLodManager *this,Enum param_1,Enum param_2,Enum param_3,Enum param_4)
+hknpLodManager::registerLod(hknpLodManager *this,Enum bodyA,Enum bodyB,Enum lodA,Enum lodB)
 
 {
-  this->m_table[(int)param_1][(int)param_2].m_data = (byte)param_3 << 4 | (undefined1)param_4;
-  this->m_table[(int)param_2][(int)param_1].m_data = (undefined1)param_4 << 4 | (byte)param_3;
+  this->m_table[(int)bodyA][(int)bodyB].m_data = (byte)lodA << 4 | (undefined1)lodB;
+  this->m_table[(int)bodyB][(int)bodyA].m_data = (undefined1)lodB << 4 | (byte)lodA;
   return;
 }
 
@@ -256,19 +256,19 @@ hknpLodManager::registerLod
 
 void __thiscall
 hknpLodManager::registerUsingMask
-          (hknpLodManager *this,Enum param_1,hkFlags<hknpLodBodyFlags::Enum,int> param_2,
-          hkFlags<hknpLodBodyFlags::Enum,int> param_3,Enum param_4,Enum param_5)
+          (hknpLodManager *this,Enum bodyA,hkFlags<hknpLodBodyFlags::Enum,int> maskB,
+          hkFlags<hknpLodBodyFlags::Enum,int> valuesB,Enum lodA,Enum lodB)
 
 {
-  Enum EVar1;
+  Enum bodyB;
   
-  EVar1 = 0;
+  bodyB = 0;
   do {
-    if ((EVar1 & param_2.m_storage) == param_3.m_storage) {
-      registerLod(this,param_1,EVar1,param_4,param_5);
+    if ((bodyB & maskB.m_storage) == valuesB.m_storage) {
+      registerLod(this,bodyA,bodyB,lodA,lodB);
     }
-    EVar1 = EVar1 + FAST;
-  } while ((int)EVar1 < 8);
+    bodyB = bodyB + FAST;
+  } while ((int)bodyB < 8);
   return;
 }
 
@@ -279,27 +279,27 @@ hknpLodManager::registerUsingMask
 
 void __thiscall
 hknpLodManager::registerUsingMasks
-          (hknpLodManager *this,hkFlags<hknpLodBodyFlags::Enum,int> param_1,
-          hkFlags<hknpLodBodyFlags::Enum,int> param_2,hkFlags<hknpLodBodyFlags::Enum,int> param_3,
-          hkFlags<hknpLodBodyFlags::Enum,int> param_4,Enum param_5,Enum param_6)
+          (hknpLodManager *this,hkFlags<hknpLodBodyFlags::Enum,int> maskA,
+          hkFlags<hknpLodBodyFlags::Enum,int> valuesA,hkFlags<hknpLodBodyFlags::Enum,int> maskB,
+          hkFlags<hknpLodBodyFlags::Enum,int> valuesB,Enum lodA,Enum lodB)
 
 {
-  Enum EVar1;
-  Enum EVar2;
+  Enum bodyB;
+  Enum bodyA;
   
-  EVar2 = 0;
+  bodyA = 0;
   do {
-    if ((EVar2 & param_1.m_storage) == param_2.m_storage) {
-      EVar1 = 0;
+    if ((bodyA & maskA.m_storage) == valuesA.m_storage) {
+      bodyB = 0;
       do {
-        if ((EVar1 & param_3.m_storage) == param_4.m_storage) {
-          registerLod(this,EVar2,EVar1,param_5,param_6);
+        if ((bodyB & maskB.m_storage) == valuesB.m_storage) {
+          registerLod(this,bodyA,bodyB,lodA,lodB);
         }
-        EVar1 = EVar1 + FAST;
-      } while ((int)EVar1 < 8);
+        bodyB = bodyB + FAST;
+      } while ((int)bodyB < 8);
     }
-    EVar2 = EVar2 + FAST;
-  } while ((int)EVar2 < 8);
+    bodyA = bodyA + FAST;
+  } while ((int)bodyA < 8);
   return;
 }
 
@@ -309,20 +309,20 @@ hknpLodManager::registerUsingMasks
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpLodManager::updateBodyFlags(hknpLodManager *this,hknpBody *param_1,hknpMotion *param_2)
+hknpLodManager::updateBodyFlags(hknpLodManager *this,hknpBody *body,hknpMotion *motion)
 
 {
   byte bVar1;
   
   bVar1 = 4;
-  if (param_2 != (hknpMotion *)0x0) {
+  if (motion != (hknpMotion *)0x0) {
     bVar1 = 0;
   }
   if ((this->m_info).m_bodyIsBigThreshold <
-      (float)((int)(param_1->m_radiusOfComCenteredBoundingSphere).m_value << 0x10)) {
+      (float)((int)(body->m_radiusOfComCenteredBoundingSphere).m_value << 0x10)) {
     bVar1 = bVar1 | 2;
   }
-  (param_1->m_lodFlags).m_storage = (param_1->m_lodFlags).m_storage & 0xf9 | bVar1;
+  (body->m_lodFlags).m_storage = (body->m_lodFlags).m_storage & 0xf9 | bVar1;
   return;
 }
 
@@ -333,7 +333,7 @@ hknpLodManager::updateBodyFlags(hknpLodManager *this,hknpBody *param_1,hknpMotio
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpLodManager::checkBodyInitialVelocity(hknpLodManager *this,hknpBody *param_1,hknpMotion *param_2)
+hknpLodManager::checkBodyInitialVelocity(hknpLodManager *this,hknpBody *body,hknpMotion *motion)
 
 {
   __m128 _Var1;
@@ -343,7 +343,7 @@ hknpLodManager::checkBodyInitialVelocity(hknpLodManager *this,hknpBody *param_1,
   undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   
-  _Var1 = (param_2->m_linearVelocityAndSpeedLimit).m_quad;
+  _Var1 = (motion->m_linearVelocityAndSpeedLimit).m_quad;
   auVar3 = vdpps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x7f);
   auVar5 = vrsqrtps_avx(auVar3);
   auVar2 = vcmpps_avx(auVar3,ZEXT816(0) << 0x20,2);
@@ -355,12 +355,12 @@ hknpLodManager::checkBodyInitialVelocity(hknpLodManager *this,hknpBody *param_1,
   auVar5 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar6);
   if ((this->m_info).m_fastToSlowThreshold <
       (float)(~auVar2._0_4_ & (uint)(auVar5._0_4_ * fVar4 * (float)0x3f000000 * auVar3._0_4_))) {
-    (param_1->m_lodFlags).m_storage = (param_1->m_lodFlags).m_storage | 1;
-    (param_1->m_avgSurfaceVelocity).m_value =
+    (body->m_lodFlags).m_storage = (body->m_lodFlags).m_storage | 1;
+    (body->m_avgSurfaceVelocity).m_value =
          (short)((uint)(this->m_info).m_slowToFastThreshold >> 0x10);
     return;
   }
-  (param_1->m_lodFlags).m_storage = (param_1->m_lodFlags).m_storage & 0xfe;
+  (body->m_lodFlags).m_storage = (body->m_lodFlags).m_storage & 0xfe;
   return;
 }
 
@@ -370,14 +370,14 @@ hknpLodManager::checkBodyInitialVelocity(hknpLodManager *this,hknpBody *param_1,
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hknpLodSelectInfo __thiscall
-hknpLodManager::getLodInfo(hknpLodManager *this,hknpBody *param_1,hknpBody *param_2)
+hknpLodManager::getLodInfo(hknpLodManager *this,hknpBody *bodyA,hknpBody *bodyB)
 
 {
   longlong in_R9;
   
-  *(uchar *)&(param_1->m_transform).m_rotation =
-       this->m_table[(param_2->m_lodFlags).m_storage][*(byte *)(in_R9 + 0x68)].m_data;
-  return (hknpLodSelectInfo)(uchar)param_1;
+  *(uchar *)&(bodyA->m_transform).m_rotation =
+       this->m_table[(bodyB->m_lodFlags).m_storage][*(byte *)(in_R9 + 0x68)].m_data;
+  return (hknpLodSelectInfo)(uchar)bodyA;
 }
 
 
@@ -391,7 +391,7 @@ hknpLodManager::getLodInfo(hknpLodManager *this,hknpBody *param_1,hknpBody *para
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hknpShape * __thiscall
-hknpLodManager::createLodShapeWithMeshShape(hknpLodManager *this,hknpShape *param_1)
+hknpLodManager::createLodShapeWithMeshShape(hknpLodManager *this,hknpShape *shape)
 
 {
   hkMemoryRouter *phVar1;
@@ -449,7 +449,7 @@ hknpLodManager::createLodShapeWithMeshShape(hknpLodManager *this,hknpShape *para
   local_188 = (void *)0x0;
   local_180 = 0;
   local_17c = 0x80000000;
-  (**(code **)(param_1->_padding_ + 0xe8))(param_1,local_1b8);
+  (**(code **)(shape->_padding_ + 0xe8))(shape,local_1b8);
   local_178._48_4_ = 3.1415927;
   local_178._80_16_ = (undefined1  [16])0x0;
   local_110 = 1e-05;
@@ -505,7 +505,7 @@ hknpLodManager::createLodShapeWithMeshShape(hknpLodManager *this,hknpShape *para
   }
   this_02 = (hknpLodShape *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x90);
   if (this_02 != (hknpLodShape *)0x0) {
-    this_03 = hknpLodShape::hknpLodShape(this_02,param_1);
+    this_03 = hknpLodShape::hknpLodShape(this_02,shape);
   }
   hknpLodShape::addLod(this_03,(Enum)local_1b8,(hknpShape *)0x3,(Enum)this_01,false);
   hkReferencedObject::removeReference((hkReferencedObject *)this_01);
@@ -535,8 +535,7 @@ hknpLodManager::createLodShapeWithMeshShape(hknpLodManager *this,hknpShape *para
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpLodManager::ensureLodShape
-          (hknpLodManager *this,hknpWorld *param_1,hknpBodyId *param_2,int param_3)
+hknpLodManager::ensureLodShape(hknpLodManager *this,hknpWorld *world,hknpBodyId *ids,int numBodies)
 
 {
   uchar uVar1;
@@ -544,12 +543,12 @@ hknpLodManager::ensureLodShape
   hknpBody *this_00;
   longlong lVar3;
   
-  if (0 < param_3) {
+  if (0 < numBodies) {
     lVar3 = 0;
     do {
       this_00 = (hknpBody *)
-                ((ulonglong)(param_2[lVar3].m_serialAndIndex & 0xffffff) * 0xb0 +
-                *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects);
+                ((ulonglong)(ids[lVar3].m_serialAndIndex & 0xffffff) * 0xb0 +
+                *(longlong *)&(world->m_bodyManager).m_bodies.m_objects);
       if (((((*(byte *)&this_00->m_flags & 1) != 0) &&
            ((this->m_info).m_autoBuildLodOnMeshBodyAdded.m_bool != '\0')) &&
           (phVar2 = this_00->m_shape, (phVar2->m_dispatchType).m_storage == '\x03')) &&
@@ -559,7 +558,7 @@ hknpLodManager::ensureLodShape
         hknpBody::setShape(this_00,phVar2);
       }
       lVar3 = lVar3 + 1;
-    } while (lVar3 < param_3);
+    } while (lVar3 < numBodies);
   }
   return;
 }

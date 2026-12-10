@@ -2,46 +2,45 @@
 
 // 1437BEAA0  mp_reduce  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_reduce.c:23)
 
-int __cdecl mp_reduce(mp_int *param_1,mp_int *param_2,mp_int *param_3)
+int __cdecl mp_reduce(mp_int *x,mp_int *m,mp_int *mu)
 
 {
-  uint uVar1;
+  uint digs;
+  int iVar1;
   int iVar2;
-  int iVar3;
   mp_int local_28;
   
-  uVar1 = param_2->used;
-  iVar2 = mp_init_copy(&local_28,param_1);
-  if (iVar2 != 0) {
-    return iVar2;
+  digs = m->used;
+  iVar1 = mp_init_copy(&local_28,x);
+  if (iVar1 != 0) {
+    return iVar1;
   }
-  mp_rshd(&local_28,uVar1 - 1);
-  if (uVar1 < 0x8000001) {
-    iVar2 = s_mp_mul_high_digs(&local_28,param_3,&local_28,uVar1);
+  mp_rshd(&local_28,digs - 1);
+  if (digs < 0x8000001) {
+    iVar1 = s_mp_mul_high_digs(&local_28,mu,&local_28,digs);
   }
   else {
-    iVar2 = mp_mul(&local_28,param_3,&local_28);
+    iVar1 = mp_mul(&local_28,mu,&local_28);
   }
-  if (iVar2 == 0) {
-    mp_rshd(&local_28,uVar1 + 1);
-    iVar2 = mp_mod_2d(param_1,(uVar1 + 1) * 0x1c,param_1);
-    if (((iVar2 == 0) && (iVar2 = s_mp_mul_digs(&local_28,param_2,&local_28,uVar1 + 1), iVar2 == 0))
-       && (iVar2 = mp_sub(param_1,&local_28,param_1), iVar2 == 0)) {
-      iVar3 = mp_cmp_d(param_1,0);
-      if (iVar3 == -1) {
+  if (iVar1 == 0) {
+    mp_rshd(&local_28,digs + 1);
+    iVar1 = mp_mod_2d(x,(digs + 1) * 0x1c,x);
+    if (((iVar1 == 0) && (iVar1 = s_mp_mul_digs(&local_28,m,&local_28,digs + 1), iVar1 == 0)) &&
+       (iVar1 = mp_sub(x,&local_28,x), iVar1 == 0)) {
+      iVar2 = mp_cmp_d(x,0);
+      if (iVar2 == -1) {
         mp_set(&local_28,1);
-        iVar2 = mp_lshd(&local_28,uVar1 + 1);
-        if ((iVar2 != 0) || (iVar2 = mp_add(param_1,&local_28,param_1), iVar2 != 0))
-        goto LAB_1437bebf0;
+        iVar1 = mp_lshd(&local_28,digs + 1);
+        if ((iVar1 != 0) || (iVar1 = mp_add(x,&local_28,x), iVar1 != 0)) goto LAB_1437bebf0;
       }
-      iVar3 = mp_cmp(param_1,param_2);
-      while ((iVar3 != -1 && (iVar2 = s_mp_sub(param_1,param_2,param_1), iVar2 == 0))) {
-        iVar3 = mp_cmp(param_1,param_2);
+      iVar2 = mp_cmp(x,m);
+      while ((iVar2 != -1 && (iVar1 = s_mp_sub(x,m,x), iVar1 == 0))) {
+        iVar2 = mp_cmp(x,m);
       }
     }
   }
 LAB_1437bebf0:
   mp_clear(&local_28);
-  return iVar2;
+  return iVar1;
 }
 

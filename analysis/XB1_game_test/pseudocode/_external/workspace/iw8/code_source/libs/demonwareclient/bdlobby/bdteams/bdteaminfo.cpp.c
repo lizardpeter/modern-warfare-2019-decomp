@@ -44,7 +44,7 @@ void __thiscall bdTeamInfo::~bdTeamInfo(bdTeamInfo *this)
 
 // 1435CF580  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdteams/bdteaminfo.cpp:26)
 
-bool __thiscall bdTeamInfo::deserialize(bdTeamInfo *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdTeamInfo::deserialize(bdTeamInfo *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -54,13 +54,13 @@ bool __thiscall bdTeamInfo::deserialize(bdTeamInfo *this,bdReference<bdByteBuffe
   longlong local_res8;
   bdByteBuffer *local_res10;
   
-  local_res10 = param_1.m_ptr;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_teamID);
+  local_res10 = buffer.m_ptr;
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_teamID);
   if (bVar4) {
     bVar4 = bdByteBuffer::readString
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_teamName,0x40);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_teamName,0x40);
     if (bVar4) {
-      local_res8 = (param_1.m_ptr)->_padding_;
+      local_res8 = (buffer.m_ptr)->_padding_;
       if (local_res8 != 0) {
         LOCK();
         *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
@@ -68,8 +68,7 @@ bool __thiscall bdTeamInfo::deserialize(bdTeamInfo *this,bdReference<bdByteBuffe
       }
       bVar4 = ContextSerialization::readUserID((bdByteBuffer *)&local_res8,&this->m_ownerUserID);
       if (bVar4) {
-        bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_status)
-        ;
+        bVar4 = bdByteBuffer::readUByte8((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_status);
         if (bVar4) {
           bVar4 = true;
           goto LAB_1435cf648;
@@ -82,18 +81,18 @@ bool __thiscall bdTeamInfo::deserialize(bdTeamInfo *this,bdReference<bdByteBuffe
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteaminfo.cpp"
                ,"bdTeamInfo::deserialize",0x21,"Deserialization failed");
 LAB_1435cf648:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

@@ -5,8 +5,8 @@
 
 void __thiscall
 hknpVehicleDefaultSuspension::calcSuspension
-          (hknpVehicleDefaultSuspension *this,float param_1,hknpVehicleInstance *param_2,
-          CollisionDetectionWheelOutput *param_3,float *param_4)
+          (hknpVehicleDefaultSuspension *this,float deltaTime,hknpVehicleInstance *vehicle,
+          CollisionDetectionWheelOutput *cdInfo,float *suspensionForceOut)
 
 {
   float fVar1;
@@ -22,10 +22,10 @@ hknpVehicleDefaultSuspension::calcSuspension
   float fVar12;
   ulonglong uVar7;
   
-  lVar3 = (**(code **)((longlong)*param_2->m_world + 0x68))
-                    (param_2->m_world,(int)param_2->_padding_);
-  lVar3 = (**(code **)((longlong)*param_2->m_world + 200))
-                    (param_2->m_world,*(undefined4 *)(lVar3 + 0x40));
+  lVar3 = (**(code **)((longlong)*vehicle->m_world + 0x68))
+                    (vehicle->m_world,(int)vehicle->_padding_);
+  lVar3 = (**(code **)((longlong)*vehicle->m_world + 200))
+                    (vehicle->m_world,*(undefined4 *)(lVar3 + 0x40));
   uVar5 = 0;
   auVar10._8_8_ = 0;
   auVar10._0_8_ = *(ulonglong *)(lVar3 + 0x20);
@@ -39,8 +39,8 @@ hknpVehicleDefaultSuspension::calcSuspension
   auVar10 = vcmpps_avx(auVar10,ZEXT816(0) << 0x20,0);
   auVar11 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar11);
   fVar12 = (float)(~auVar10._0_4_ & (uint)(auVar11._0_4_ * auVar2._0_4_));
-  if ('\0' < param_2->m_data->m_numWheels) {
-    pfVar4 = &param_3->m_currentSuspensionLength;
+  if ('\0' < vehicle->m_data->m_numWheels) {
+    pfVar4 = &cdInfo->m_currentSuspensionLength;
     uVar7 = uVar5;
     uVar8 = uVar5;
     do {
@@ -59,14 +59,14 @@ hknpVehicleDefaultSuspension::calcSuspension
           fVar9 = (fVar1 - *(float *)(uVar5 + 4 + lVar3) * fVar9) * fVar12;
         }
       }
-      *param_4 = fVar9;
+      *suspensionForceOut = fVar9;
       uVar6 = (int)uVar7 + 1;
       uVar7 = (ulonglong)uVar6;
       uVar8 = uVar8 + 0x30;
       pfVar4 = pfVar4 + 0x10;
       uVar5 = uVar5 + 0xc;
-      param_4 = param_4 + 1;
-    } while ((int)uVar6 < (int)param_2->m_data->m_numWheels);
+      suspensionForceOut = suspensionForceOut + 1;
+    } while ((int)uVar6 < (int)vehicle->m_data->m_numWheels);
   }
   return;
 }

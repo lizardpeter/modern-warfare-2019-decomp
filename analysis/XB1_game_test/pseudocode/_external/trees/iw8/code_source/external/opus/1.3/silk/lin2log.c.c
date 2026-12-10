@@ -2,7 +2,7 @@
 
 // 143502F80  silk_lin2log  (<external>/trees/iw8/code_source/external/opus/1.3/silk/lin2log.c:38)
 
-int __cdecl silk_lin2log(int param_1)
+int __cdecl silk_lin2log(int inLin)
 
 {
   byte bVar1;
@@ -10,13 +10,13 @@ int __cdecl silk_lin2log(int param_1)
   uint uVar3;
   int iVar4;
   
-  if (param_1 == 0) {
+  if (inLin == 0) {
     iVar4 = 0x20;
   }
   else {
     iVar4 = 0x1f;
-    if (param_1 != 0) {
-      for (; (uint)param_1 >> iVar4 == 0; iVar4 = iVar4 + -1) {
+    if (inLin != 0) {
+      for (; (uint)inLin >> iVar4 == 0; iVar4 = iVar4 + -1) {
       }
     }
     iVar4 = 0x1f - iVar4;
@@ -25,14 +25,14 @@ int __cdecl silk_lin2log(int param_1)
   if (iVar2 != 0) {
     if (iVar2 < 0) {
       bVar1 = -(byte)iVar2 & 0x1f;
-      param_1 = param_1 << bVar1 | (uint)param_1 >> 0x20 - bVar1;
+      inLin = inLin << bVar1 | (uint)inLin >> 0x20 - bVar1;
     }
     else {
       bVar1 = (byte)iVar2 & 0x1f;
-      param_1 = (uint)param_1 >> bVar1 | param_1 << 0x20 - bVar1;
+      inLin = (uint)inLin >> bVar1 | inLin << 0x20 - bVar1;
     }
   }
-  uVar3 = param_1 & 0x7f;
+  uVar3 = inLin & 0x7f;
   return (int)((ulonglong)((longlong)(int)((0x80 - uVar3) * uVar3) * 0xb3) >> 0x10) + iVar4 * -0x80
          + 0xf80 + uVar3;
 }

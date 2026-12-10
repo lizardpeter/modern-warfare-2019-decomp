@@ -4,13 +4,13 @@
 
 bdClansGetGroupInfosRequest * __thiscall
 bdClansGetGroupInfosRequest::bdClansGetGroupInfosRequest
-          (bdClansGetGroupInfosRequest *this,bdArray<bdClansGroupIdentifier> *param_1)
+          (bdClansGetGroupInfosRequest *this,bdArray<bdClansGroupIdentifier> *groups)
 
 {
-  bdClansGroupIdentifier *pbVar1;
+  bdClansGroupIdentifier *dest;
   int in_R8D;
   
-  pbVar1 = (bdClansGroupIdentifier *)0x0;
+  dest = (bdClansGroupIdentifier *)0x0;
   if (in_R8D != 0) {
     *(undefined1 **)&this->field_0x8 = &_vbtable_;
     *(undefined ***)&this->field_0x20 = &bdReferencable::_vftable_;
@@ -20,19 +20,19 @@ bdClansGetGroupInfosRequest::bdClansGetGroupInfosRequest
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  (this->m_groups).m_capacity = param_1->m_capacity;
-  (this->m_groups).m_size = param_1->m_size;
-  if (param_1->m_capacity != 0) {
-    pbVar1 = bdMemory::allocate((ulonglong)param_1->m_capacity << 6);
+  (this->m_groups).m_capacity = groups->m_capacity;
+  (this->m_groups).m_size = groups->m_size;
+  if (groups->m_capacity != 0) {
+    dest = bdMemory::allocate((ulonglong)groups->m_capacity << 6);
     bdArray<bdClansGroupIdentifier>::copyConstructArrayArray
-              (&this->m_groups,pbVar1,param_1->m_data,param_1->m_size);
+              (&this->m_groups,dest,groups->m_data,groups->m_size);
   }
-  (this->m_groups).m_data = pbVar1;
-  bdArray<bdClansGroupIdentifier>::destruct(param_1,param_1->m_data,param_1->m_size);
-  bdMemory::deallocate(param_1->m_data);
-  param_1->m_data = (bdClansGroupIdentifier *)0x0;
-  param_1->m_capacity = 0;
-  param_1->m_size = 0;
+  (this->m_groups).m_data = dest;
+  bdArray<bdClansGroupIdentifier>::destruct(groups,groups->m_data,groups->m_size);
+  bdMemory::deallocate(groups->m_data);
+  groups->m_data = (bdClansGroupIdentifier *)0x0;
+  groups->m_capacity = 0;
+  groups->m_size = 0;
   return this;
 }
 
@@ -41,15 +41,15 @@ bdClansGetGroupInfosRequest::bdClansGetGroupInfosRequest
 
 void __thiscall
 bdClansGetGroupInfosRequest::setGroups
-          (bdClansGetGroupInfosRequest *this,bdArray<bdClansGroupIdentifier> *param_1)
+          (bdClansGetGroupInfosRequest *this,bdArray<bdClansGroupIdentifier> *groups)
 
 {
-  bdArray<bdClansGroupIdentifier>::operator=(&this->m_groups,param_1);
-  bdArray<bdClansGroupIdentifier>::destruct(param_1,param_1->m_data,param_1->m_size);
-  bdMemory::deallocate(param_1->m_data);
-  param_1->m_data = (bdClansGroupIdentifier *)0x0;
-  param_1->m_capacity = 0;
-  param_1->m_size = 0;
+  bdArray<bdClansGroupIdentifier>::operator=(&this->m_groups,groups);
+  bdArray<bdClansGroupIdentifier>::destruct(groups,groups->m_data,groups->m_size);
+  bdMemory::deallocate(groups->m_data);
+  groups->m_data = (bdClansGroupIdentifier *)0x0;
+  groups->m_capacity = 0;
+  groups->m_size = 0;
   return;
 }
 
@@ -58,7 +58,7 @@ bdClansGetGroupInfosRequest::setGroups
 
 bool __thiscall
 bdClansGetGroupInfosRequest::serialize
-          (bdClansGetGroupInfosRequest *this,bdStructBufferSerializer *param_1)
+          (bdClansGetGroupInfosRequest *this,bdStructBufferSerializer *serializer)
 
 {
   uint uVar1;
@@ -80,8 +80,8 @@ LAB_143679925:
                        ,"bdArray<class bdClansGroupIdentifier>::operator []",0x70,
                        "bdArray<T>::operator[], rangecheck failed");
         bVar2 = bdStructBufferSerializer::writeObject
-                          (param_1,1,(bdStructBufferSerializable *)((this->m_groups).m_data + uVar3)
-                          );
+                          (serializer,1,
+                           (bdStructBufferSerializable *)((this->m_groups).m_data + uVar3));
         if (!bVar2) goto LAB_143679925;
         bVar2 = true;
       }
@@ -96,8 +96,8 @@ LAB_143679925:
 
 bool __thiscall
 bdStructBufferSerializer::writeObjectArray<bdArray<bdClansGroupIdentifier>_>
-          (bdStructBufferSerializer *this,uint param_1,uint param_2,
-          bdArray<bdClansGroupIdentifier> *param_3)
+          (bdStructBufferSerializer *this,uint tag,uint numObjects,
+          bdArray<bdClansGroupIdentifier> *objects)
 
 {
   bool bVar1;
@@ -105,23 +105,23 @@ bdStructBufferSerializer::writeObjectArray<bdArray<bdClansGroupIdentifier>_>
   
   uVar2 = 0;
   bVar1 = true;
-  if (param_2 != 0) {
+  if (numObjects != 0) {
     do {
       if (bVar1 == false) {
 LAB_1436792d2:
         bVar1 = false;
       }
       else {
-        bdHandleAssert(uVar2 < param_3->m_size,"rangeCheck(i)",
+        bdHandleAssert(uVar2 < objects->m_size,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                        ,"bdArray<class bdClansGroupIdentifier>::operator []",0x70,
                        "bdArray<T>::operator[], rangecheck failed");
-        bVar1 = writeObject(this,param_1,(bdStructBufferSerializable *)(param_3->m_data + uVar2));
+        bVar1 = writeObject(this,tag,(bdStructBufferSerializable *)(objects->m_data + uVar2));
         if (!bVar1) goto LAB_1436792d2;
         bVar1 = true;
       }
       uVar2 = uVar2 + 1;
-    } while (uVar2 < param_2);
+    } while (uVar2 < numObjects);
   }
   return bVar1;
 }
@@ -131,7 +131,7 @@ LAB_1436792d2:
 
 bool __thiscall
 bdClansGetGroupInfosRequest::deserialize
-          (bdClansGetGroupInfosRequest *this,bdStructBufferDeserializer *param_1)
+          (bdClansGetGroupInfosRequest *this,bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -145,7 +145,7 @@ bdClansGetGroupInfosRequest::deserialize
 
 void __thiscall
 bdArray<bdClansGroupIdentifier>::operator=
-          (bdArray<bdClansGroupIdentifier> *this,bdArray<bdClansGroupIdentifier> *param_1)
+          (bdArray<bdClansGroupIdentifier> *this,bdArray<bdClansGroupIdentifier> *a)
 
 {
   bdClansGroupIdentifier *pbVar1;
@@ -154,34 +154,34 @@ bdArray<bdClansGroupIdentifier>::operator=
   ulonglong uVar4;
   uint uVar5;
   ulonglong uVar6;
-  uint uVar7;
+  uint n;
   
-  if (this != param_1) {
+  if (this != a) {
     uVar3 = this->m_size;
-    uVar7 = param_1->m_size;
-    if (this->m_capacity < uVar7) {
+    n = a->m_size;
+    if (this->m_capacity < n) {
       destruct(this,this->m_data,uVar3);
       bdMemory::deallocate(this->m_data);
       this->m_data = (bdClansGroupIdentifier *)0x0;
       this->m_capacity = 0;
       this->m_size = 0;
-      pbVar2 = uninitializedCopy(this,param_1);
+      pbVar2 = uninitializedCopy(this,a);
       this->m_data = pbVar2;
-      uVar3 = param_1->m_capacity;
-      this->m_size = uVar7;
+      uVar3 = a->m_capacity;
+      this->m_size = n;
       this->m_capacity = uVar3;
       return;
     }
     uVar4 = 0;
-    if (uVar3 < uVar7) {
+    if (uVar3 < n) {
       uVar5 = 0;
       if (uVar3 != 0) {
         do {
-          bdHandleAssert((uint)uVar4 < param_1->m_size,"rangeCheck(i)",
+          bdHandleAssert((uint)uVar4 < a->m_size,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<class bdClansGroupIdentifier>::operator []",0x70,
                          "bdArray<T>::operator[], rangecheck failed");
-          pbVar2 = param_1->m_data;
+          pbVar2 = a->m_data;
           pbVar1 = this->m_data;
           bdReferencable::operator=
                     ((bdReferencable *)
@@ -198,18 +198,18 @@ bdArray<bdClansGroupIdentifier>::operator=
           uVar4 = (ulonglong)uVar3;
         } while (uVar3 < uVar5);
       }
-      copyConstructArrayArray(this,this->m_data + uVar5,param_1->m_data + uVar5,uVar7 - uVar5);
-      this->m_size = uVar7;
+      copyConstructArrayArray(this,this->m_data + uVar5,a->m_data + uVar5,n - uVar5);
+      this->m_size = n;
     }
     else {
       uVar6 = uVar4;
-      if (uVar7 != 0) {
+      if (n != 0) {
         do {
-          bdHandleAssert((uint)uVar6 < param_1->m_size,"rangeCheck(i)",
+          bdHandleAssert((uint)uVar6 < a->m_size,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<class bdClansGroupIdentifier>::operator []",0x70,
                          "bdArray<T>::operator[], rangecheck failed");
-          pbVar2 = param_1->m_data;
+          pbVar2 = a->m_data;
           pbVar1 = this->m_data;
           bdReferencable::operator=
                     ((bdReferencable *)
@@ -229,22 +229,22 @@ bdArray<bdClansGroupIdentifier>::operator=
                *(undefined8 *)((longlong)&pbVar2->m_rootID + uVar4);
           uVar4 = uVar4 + 0x40;
           uVar6 = (ulonglong)uVar3;
-        } while (uVar3 < uVar7);
+        } while (uVar3 < n);
         uVar3 = this->m_size;
       }
       pbVar2 = (bdClansGroupIdentifier *)0x0;
-      destruct(this,this->m_data + uVar7,uVar3 - uVar7);
+      destruct(this,this->m_data + n,uVar3 - n);
       uVar3 = this->m_capacity;
-      this->m_size = uVar7;
-      if (uVar7 * 4 < uVar3) {
+      this->m_size = n;
+      if (n * 4 < uVar3) {
         uVar3 = uVar3 - (uVar3 >> 1);
         this->m_capacity = uVar3;
         if (uVar3 != 0) {
           pbVar2 = bdMemory::allocate((ulonglong)uVar3 << 6);
           copyConstructArrayArray(this,pbVar2,this->m_data,this->m_size);
-          uVar7 = this->m_size;
+          n = this->m_size;
         }
-        destruct(this,this->m_data,uVar7);
+        destruct(this,this->m_data,n);
         bdMemory::deallocate(this->m_data);
         this->m_data = pbVar2;
       }
@@ -258,15 +258,15 @@ bdArray<bdClansGroupIdentifier>::operator=
 
 bdClansGroupIdentifier * __thiscall
 bdArray<bdClansGroupIdentifier>::uninitializedCopy
-          (bdArray<bdClansGroupIdentifier> *this,bdArray<bdClansGroupIdentifier> *param_1)
+          (bdArray<bdClansGroupIdentifier> *this,bdArray<bdClansGroupIdentifier> *a)
 
 {
-  bdClansGroupIdentifier *pbVar1;
+  bdClansGroupIdentifier *dest;
   
-  if (param_1->m_capacity != 0) {
-    pbVar1 = bdMemory::allocate((ulonglong)param_1->m_capacity << 6);
-    copyConstructArrayArray(this,pbVar1,param_1->m_data,param_1->m_size);
-    return pbVar1;
+  if (a->m_capacity != 0) {
+    dest = bdMemory::allocate((ulonglong)a->m_capacity << 6);
+    copyConstructArrayArray(this,dest,a->m_data,a->m_size);
+    return dest;
   }
   return (bdClansGroupIdentifier *)0x0;
 }

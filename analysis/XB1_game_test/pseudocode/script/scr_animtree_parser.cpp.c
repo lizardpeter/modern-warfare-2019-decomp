@@ -18,26 +18,26 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl Scr_SetStringValue(VariableValue *param_1,uint param_2)
+void __cdecl Scr_SetStringValue(VariableValue *variable,uint stringValue)
 
 {
-  if (param_1 == (VariableValue *)0x0) {
+  if (variable == (VariableValue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_variable.h",0x41,
                        ASSERT_TYPE_ASSERT,"( variable )","%s");
   }
-  if (1 < (byte)(param_1->type - VAR_STRING)) {
+  if (1 < (byte)(variable->type - VAR_STRING)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_variable.h",0x42,
                        ASSERT_TYPE_ASSERT,
                        "( variable->type == VAR_STRING || variable->type == VAR_ISTRING )","%s");
   }
-  if (param_2 == 0) {
+  if (stringValue == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_variable.h",0x43,
                        ASSERT_TYPE_ASSERT,"( stringValue != 0 )","%s");
   }
-  (param_1->u).uintValue = param_2;
+  (variable->u).uintValue = stringValue;
   return;
 }
 
@@ -53,47 +53,47 @@ void __cdecl Scr_SetStringValue(VariableValue *param_1,uint param_2)
 
 void __cdecl
 AnimTreeParser_SetConstStringArrayValue
-          (scrContext_t *param_1,uint param_2,uint param_3,scr_string_t param_4)
+          (scrContext_t *scrContext,uint arrayVar,uint index,scr_string_t stringValue)
 
 {
-  uint uVar1;
+  uint id;
   VariableUnion local_18;
   undefined1 local_10;
   
   local_10 = 2;
-  if (param_4 == 0) {
+  if (stringValue == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_variable.h",0x43,
                        ASSERT_TYPE_ASSERT,"( stringValue != 0 )","%s");
   }
-  local_18.uintValue = param_4;
-  SL_AddRefToString(param_4);
-  uVar1 = GetArrayVariable(param_1,param_2,param_3);
-  SetVariableValue(param_1,uVar1,(VariableValue *)&local_18);
+  local_18.uintValue = stringValue;
+  SL_AddRefToString(stringValue);
+  id = GetArrayVariable(scrContext,arrayVar,index);
+  SetVariableValue(scrContext,id,(VariableValue *)&local_18);
   return;
 }
 
 
 // 141515600  AnimTreeParser_PeekToken  (script/scr_animtree_parser.cpp:262)
 
-char * __cdecl AnimTreeParser_PeekToken(AnimTreeParser_State *param_1)
+char * __cdecl AnimTreeParser_PeekToken(AnimTreeParser_State *p)
 
 {
   char *pcVar1;
   
-  pcVar1 = param_1->nextToken;
+  pcVar1 = p->nextToken;
   if (pcVar1 == (char *)0x0) {
-    if (param_1->pos == (char *)0x0) {
+    if (p->pos == (char *)0x0) {
       return (char *)0x0;
     }
-    pcVar1 = Com_Parse(&param_1->pos);
-    param_1->nextToken = pcVar1;
+    pcVar1 = Com_Parse(&p->pos);
+    p->nextToken = pcVar1;
     if (pcVar1 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",
                          0x110,ASSERT_TYPE_ASSERT,"(p->nextToken != 0)","%s");
     }
-    pcVar1 = param_1->nextToken;
+    pcVar1 = p->nextToken;
   }
   return pcVar1;
 }
@@ -101,23 +101,23 @@ char * __cdecl AnimTreeParser_PeekToken(AnimTreeParser_State *param_1)
 
 // 1415122E0  AnimTreeParser_GetNextToken  (script/scr_animtree_parser.cpp:304)
 
-char * __cdecl AnimTreeParser_GetNextToken(AnimTreeParser_State *param_1)
+char * __cdecl AnimTreeParser_GetNextToken(AnimTreeParser_State *p)
 
 {
   char *pcVar1;
   
-  pcVar1 = param_1->nextToken;
+  pcVar1 = p->nextToken;
   if (pcVar1 != (char *)0x0) {
-    param_1->nextToken = (char *)0x0;
+    p->nextToken = (char *)0x0;
     return pcVar1;
   }
-  pcVar1 = Com_Parse(&param_1->pos);
+  pcVar1 = Com_Parse(&p->pos);
   if (pcVar1 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x135
                        ,ASSERT_TYPE_ASSERT,"(token != 0)","%s");
   }
-  param_1->nextToken = (char *)0x0;
+  p->nextToken = (char *)0x0;
   return pcVar1;
 }
 
@@ -135,7 +135,8 @@ char * __cdecl AnimTreeParser_GetNextToken(AnimTreeParser_State *param_1)
 
 void __cdecl
 AnimTreeParser_ParseError
-          (ComErrorCode param_1,scrContext_t *param_2,AnimTreeParser_State *param_3,char *param_4)
+          (ComErrorCode uniqueErrorCode,scrContext_t *scrContext,AnimTreeParser_State *parser,
+          char *msg)
 
 {
   char *pcVar1;
@@ -145,17 +146,17 @@ AnimTreeParser_ParseError
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_198;
-  Com_vsprintf_truncate(local_138,0x100,0x100,param_4,&stack0x00000028);
+  Com_vsprintf_truncate(local_138,0x100,0x100,msg,&stack0x00000028);
   pcVar1 = Com_GetLastTokenPos();
   Com_EndParseSession();
-  if (pcVar1 < param_3->start) {
+  if (pcVar1 < parser->start) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x14f
                        ,ASSERT_TYPE_ASSERT,"(pos >= parser->start)","%s");
   }
-  uVar2 = (longlong)pcVar1 - (longlong)param_3->start;
+  uVar2 = (longlong)pcVar1 - (longlong)parser->start;
   if ((-1 < (longlong)uVar2) && (uVar2 < 0x100000000)) {
-    CompileError(param_2,(uint)uVar2,"%s");
+    CompileError(scrContext,(uint)uVar2,"%s");
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -173,22 +174,20 @@ AnimTreeParser_ParseError
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl
-AnimTreeParser_MatchToken(scrContext_t *param_1,AnimTreeParser_State *param_2,char *param_3)
+void __cdecl AnimTreeParser_MatchToken(scrContext_t *scrContext,AnimTreeParser_State *p,char *match)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *s0;
   
-  if (param_2->pos == (char *)0x0) {
-    AnimTreeParser_ParseError
-              (COM_ERR_5983,param_1,param_2,"expected \'%s\', but reached end of file");
+  if (p->pos == (char *)0x0) {
+    AnimTreeParser_ParseError(COM_ERR_5983,scrContext,p,"expected \'%s\', but reached end of file");
     return;
   }
-  pcVar2 = AnimTreeParser_GetNextToken(param_2);
-  iVar1 = I_stricmp(pcVar2,param_3);
+  s0 = AnimTreeParser_GetNextToken(p);
+  iVar1 = I_stricmp(s0,match);
   if (iVar1 != 0) {
-    AnimTreeParser_ParseError(COM_ERR_5984,param_1,param_2,"expected \'%s\', found \'%s\' instead");
+    AnimTreeParser_ParseError(COM_ERR_5984,scrContext,p,"expected \'%s\', found \'%s\' instead");
   }
   return;
 }
@@ -196,10 +195,10 @@ AnimTreeParser_MatchToken(scrContext_t *param_1,AnimTreeParser_State *param_2,ch
 
 // 141511420  Core_strncpy_and_fill_zero<256>  (<external>/workspace/iw8/shared/codware/core/core_string.h:373)
 
-void __cdecl Core_strncpy_and_fill_zero<256>(char (*param_1) [256],char *param_2,ulong64 param_3)
+void __cdecl Core_strncpy_and_fill_zero<256>(char (*dest) [256],char *src,ulong64 count)
 
 {
-  Core_strncpy_and_fill_zero(*param_1,0x100,param_2,param_3);
+  Core_strncpy_and_fill_zero(*dest,0x100,src,count);
   return;
 }
 
@@ -213,20 +212,20 @@ void __cdecl Core_strncpy_and_fill_zero<256>(char (*param_1) [256],char *param_2
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-XAnimNodeTypeID __cdecl AnimTreeParser_GetNodeType(scrContext_t *param_1,uint param_2)
+XAnimNodeTypeID __cdecl AnimTreeParser_GetNodeType(scrContext_t *scrContext,uint nodeVar)
 
 {
-  uint uVar1;
-  VariableUnion *pVVar2;
+  uint id;
+  VariableUnion *pVVar1;
   
-  uVar1 = FindArrayVariable(param_1,param_2,1);
-  if (uVar1 == 0) {
+  id = FindArrayVariable(scrContext,nodeVar,1);
+  if (id == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x184
                        ,ASSERT_TYPE_ASSERT,"(nodeTypeVar != 0)","%s");
   }
-  pVVar2 = GetVariableValueAddress(param_1,uVar1);
-  return *(XAnimNodeTypeID *)pVVar2;
+  pVVar1 = GetVariableValueAddress(scrContext,id);
+  return *(XAnimNodeTypeID *)pVVar1;
 }
 
 
@@ -240,18 +239,19 @@ XAnimNodeTypeID __cdecl AnimTreeParser_GetNodeType(scrContext_t *param_1,uint pa
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 XAnimNodeTypeID __cdecl
-AnimTreeParser_GetNodeTypeWithDefault(scrContext_t *param_1,uint param_2,XAnimNodeTypeID param_3)
+AnimTreeParser_GetNodeTypeWithDefault
+          (scrContext_t *scrContext,uint nodeVar,XAnimNodeTypeID defaultIfMissing)
 
 {
-  uint uVar1;
-  VariableUnion *pVVar2;
+  uint id;
+  VariableUnion *pVVar1;
   
-  uVar1 = FindArrayVariable(param_1,param_2,1);
-  if (uVar1 == 0) {
-    return param_3;
+  id = FindArrayVariable(scrContext,nodeVar,1);
+  if (id == 0) {
+    return defaultIfMissing;
   }
-  pVVar2 = GetVariableValueAddress(param_1,uVar1);
-  return *(XAnimNodeTypeID *)pVVar2;
+  pVVar1 = GetVariableValueAddress(scrContext,id);
+  return *(XAnimNodeTypeID *)pVVar1;
 }
 
 
@@ -259,26 +259,26 @@ AnimTreeParser_GetNodeTypeWithDefault(scrContext_t *param_1,uint param_2,XAnimNo
 
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-char * __cdecl AnimTreeParser_GetNodeTypeName(XAnimNodeTypeID param_1)
+char * __cdecl AnimTreeParser_GetNodeTypeName(XAnimNodeTypeID nodeType)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
-  char *pcVar3;
+  scr_string_t stringValue;
+  char *pcVar2;
   
-  bVar1 = XAnimIsCustomNodeType(param_1);
+  bVar1 = XAnimIsCustomNodeType(nodeType);
   if (bVar1) {
-    sVar2 = XAnimGetCustomNodeName(param_1);
-    pcVar3 = SL_ConvertToString(sVar2);
-    return pcVar3;
+    stringValue = XAnimGetCustomNodeName(nodeType);
+    pcVar2 = SL_ConvertToString(stringValue);
+    return pcVar2;
   }
-  if (param_1 == XANIM_NODE_TYPE_BLEND) {
+  if (nodeType == XANIM_NODE_TYPE_BLEND) {
     return "blend";
   }
-  if (param_1 == XANIM_NODE_TYPE_ANIMPARTS) {
+  if (nodeType == XANIM_NODE_TYPE_ANIMPARTS) {
     return "animparts";
   }
-  if (param_1 != XANIM_NODE_TYPE_INVALID) {
+  if (nodeType != XANIM_NODE_TYPE_INVALID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x1a9
                        ,ASSERT_TYPE_ASSERT,"","no name for node type (%d)");
@@ -298,7 +298,8 @@ char * __cdecl AnimTreeParser_GetNodeTypeName(XAnimNodeTypeID param_1)
 
 void __cdecl
 AnimTreeParser_SetNodeType
-          (scrContext_t *param_1,AnimTreeParser_State *param_2,uint param_3,XAnimNodeTypeID param_4)
+          (scrContext_t *scrContext,AnimTreeParser_State *parser,uint nodeArrayVariable,
+          XAnimNodeTypeID nodeType)
 
 {
   uint uVar1;
@@ -306,18 +307,18 @@ AnimTreeParser_SetNodeType
   VariableUnion local_18;
   undefined1 local_10;
   
-  uVar1 = FindArrayVariable(param_1,param_3,1);
+  uVar1 = FindArrayVariable(scrContext,nodeArrayVariable,1);
   if (uVar1 != 0) {
-    pVVar2 = GetVariableValueAddress(param_1,uVar1);
+    pVVar2 = GetVariableValueAddress(scrContext,uVar1);
     AnimTreeParser_GetNodeTypeName(*(XAnimNodeTypeID *)pVVar2);
-    AnimTreeParser_GetNodeTypeName(param_4);
+    AnimTreeParser_GetNodeTypeName(nodeType);
     AnimTreeParser_ParseError
-              (COM_ERR_5985,param_1,param_2,"\'%s\': node type already declared as \'%s\'");
+              (COM_ERR_5985,scrContext,parser,"\'%s\': node type already declared as \'%s\'");
   }
-  local_18.intValue = (int)param_4;
+  local_18.intValue = (int)nodeType;
   local_10 = 6;
-  uVar1 = GetArrayVariable(param_1,param_3,1);
-  SetVariableValue(param_1,uVar1,(VariableValue *)&local_18);
+  uVar1 = GetArrayVariable(scrContext,nodeArrayVariable,1);
+  SetVariableValue(scrContext,uVar1,(VariableValue *)&local_18);
   return;
 }
 
@@ -337,17 +338,17 @@ AnimTreeParser_SetNodeType
 
 void __cdecl
 AnimTreeParser_ParseArrayParameterValues<unsigned_char>
-          (scrContext_t *param_1,AnimTreeParser_State *param_2,char *param_3,XAnimFieldType param_4,
-          VariableValue *param_5)
+          (scrContext_t *scrContext,AnimTreeParser_State *parser,char *parseToken,
+          XAnimFieldType arrayItemFieldType,VariableValue *outValue)
 
 {
   char cVar1;
-  undefined4 uVar2;
-  scr_string_t sVar3;
-  ulonglong uVar4;
-  char *pcVar5;
-  uint uVar6;
-  byte bVar7;
+  undefined4 stringValue;
+  scr_string_t str;
+  ulonglong uVar2;
+  char *pcVar3;
+  uint size;
+  byte bVar4;
   undefined1 auStackY_548 [32];
   VariableUnion local_518 [2];
   int local_508;
@@ -356,81 +357,82 @@ AnimTreeParser_ParseArrayParameterValues<unsigned_char>
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_548;
-  if (param_5 == (VariableValue *)0x0) {
+  if (outValue == (VariableValue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x23d
                        ,ASSERT_TYPE_ASSERT,"(outValue)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (parseToken == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x23e
                        ,ASSERT_TYPE_ASSERT,"(parseToken)","%s");
   }
-  if (param_2 == (AnimTreeParser_State *)0x0) {
+  if (parser == (AnimTreeParser_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x23f
                        ,ASSERT_TYPE_ASSERT,"(parser)","%s");
   }
-  if (SCR_STRING < param_4) {
+  if (SCR_STRING < arrayItemFieldType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x240
                        ,ASSERT_TYPE_ASSERT,"(arrayItemFieldType < XAnimFieldType::FIRST_SCR_ARRAY)",
                        "%s");
   }
-  uVar4 = 0xffffffffffffffff;
+  uVar2 = 0xffffffffffffffff;
   do {
-    uVar4 = uVar4 + 1;
-  } while (param_3[uVar4] != '\0');
-  if (0x3ff < uVar4) {
+    uVar2 = uVar2 + 1;
+  } while (parseToken[uVar2] != '\0');
+  if (0x3ff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x241
                        ,ASSERT_TYPE_ASSERT,"(strlen( parseToken ) < 1024)","%s");
   }
-  uVar4 = 0;
+  uVar2 = 0;
   memset(&local_508,0,0xc4);
-  pcVar5 = local_438;
-  for (; (param_3 != (char *)0x0 && (cVar1 = *param_3, cVar1 != '\0')); param_3 = param_3 + 1) {
+  pcVar3 = local_438;
+  for (; (parseToken != (char *)0x0 && (cVar1 = *parseToken, cVar1 != '\0'));
+      parseToken = parseToken + 1) {
     if (((cVar1 + 0x85U & 0xfd) != 0) && (0x17 < (byte)(cVar1 - 9U))) {
-      *pcVar5 = cVar1;
-      pcVar5 = pcVar5 + 1;
+      *pcVar3 = cVar1;
+      pcVar3 = pcVar3 + 1;
     }
   }
-  *pcVar5 = '\0';
-  pcVar5 = strtok(local_438,",");
-  if (pcVar5 != (char *)0x0) {
+  *pcVar3 = '\0';
+  pcVar3 = strtok(local_438,",");
+  if (pcVar3 != (char *)0x0) {
     do {
-      if (*pcVar5 != '\0') {
+      if (*pcVar3 != '\0') {
         AnimTreeParser_ParseConstantParameterValue
-                  (param_1,param_2,pcVar5,param_4,(VariableValue *)local_518);
-        uVar2 = local_518[0].intValue;
-        auStack_504[uVar4] = (char)local_518[0].intValue;
-        if (param_4 == SCR_STRING) {
+                  (scrContext,parser,pcVar3,arrayItemFieldType,(VariableValue *)local_518);
+        stringValue = local_518[0].intValue;
+        auStack_504[uVar2] = (char)local_518[0].intValue;
+        if (arrayItemFieldType == SCR_STRING) {
           XAnimRegisterConstString(local_518[0].uintValue);
-          SL_RemoveRefToString(uVar2);
+          SL_RemoveRefToString(stringValue);
         }
-        bVar7 = (char)uVar4 + 1;
-        uVar4 = (ulonglong)bVar7;
-        if (0xbf < bVar7) {
+        bVar4 = (char)uVar2 + 1;
+        uVar2 = (ulonglong)bVar4;
+        if (0xbf < bVar4) {
           AnimTreeParser_ParseError
-                    (COM_ERR_5986,param_1,param_2,"\'%s\' exceeded max array size (\'%d\').\n");
+                    (COM_ERR_5986,scrContext,parser,"\'%s\' exceeded max array size (\'%d\').\n");
           return;
         }
       }
-      pcVar5 = strtok((char *)0x0,",");
-    } while (pcVar5 != (char *)0x0);
-    if ((char)uVar4 != '\0') {
-      local_508 = (int)uVar4;
-      uVar6 = local_508 + 4;
-      sVar3 = SL_GetStringOfSize((char *)&local_508,0,(ulonglong)uVar6,4);
-      XAnimRegisterConstString(sVar3,uVar6);
+      pcVar3 = strtok((char *)0x0,",");
+    } while (pcVar3 != (char *)0x0);
+    if ((char)uVar2 != '\0') {
+      local_508 = (int)uVar2;
+      size = local_508 + 4;
+      str = SL_GetStringOfSize((char *)&local_508,0,(ulonglong)size,4);
+      XAnimRegisterConstString(str,size);
       goto LAB_14150f9ca;
     }
   }
-  sVar3 = scr_const._;
+  str = scr_const._;
   SL_AddRefToString(scr_const._);
 LAB_14150f9ca:
-  param_5->type = VAR_STRING;
-  Scr_SetStringValue(param_5,sVar3);
+  outValue->type = VAR_STRING;
+  Scr_SetStringValue(outValue,str);
   return;
 }
 
@@ -450,17 +452,17 @@ LAB_14150f9ca:
 
 void __cdecl
 AnimTreeParser_ParseArrayParameterValues<short>
-          (scrContext_t *param_1,AnimTreeParser_State *param_2,char *param_3,XAnimFieldType param_4,
-          VariableValue *param_5)
+          (scrContext_t *scrContext,AnimTreeParser_State *parser,char *parseToken,
+          XAnimFieldType arrayItemFieldType,VariableValue *outValue)
 
 {
   char cVar1;
-  uint uVar2;
-  undefined4 uVar3;
-  scr_string_t sVar4;
-  ulonglong uVar5;
-  char *pcVar6;
-  byte bVar7;
+  uint size;
+  undefined4 stringValue;
+  scr_string_t str;
+  ulonglong uVar2;
+  char *pcVar3;
+  byte bVar4;
   undefined1 auStackY_608 [32];
   VariableUnion local_5d8 [2];
   int local_5c8;
@@ -469,81 +471,82 @@ AnimTreeParser_ParseArrayParameterValues<short>
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_608;
-  if (param_5 == (VariableValue *)0x0) {
+  if (outValue == (VariableValue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x23d
                        ,ASSERT_TYPE_ASSERT,"(outValue)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (parseToken == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x23e
                        ,ASSERT_TYPE_ASSERT,"(parseToken)","%s");
   }
-  if (param_2 == (AnimTreeParser_State *)0x0) {
+  if (parser == (AnimTreeParser_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x23f
                        ,ASSERT_TYPE_ASSERT,"(parser)","%s");
   }
-  if (SCR_STRING < param_4) {
+  if (SCR_STRING < arrayItemFieldType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x240
                        ,ASSERT_TYPE_ASSERT,"(arrayItemFieldType < XAnimFieldType::FIRST_SCR_ARRAY)",
                        "%s");
   }
-  uVar5 = 0xffffffffffffffff;
+  uVar2 = 0xffffffffffffffff;
   do {
-    uVar5 = uVar5 + 1;
-  } while (param_3[uVar5] != '\0');
-  if (0x3ff < uVar5) {
+    uVar2 = uVar2 + 1;
+  } while (parseToken[uVar2] != '\0');
+  if (0x3ff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x241
                        ,ASSERT_TYPE_ASSERT,"(strlen( parseToken ) < 1024)","%s");
   }
-  uVar5 = 0;
+  uVar2 = 0;
   memset(&local_5c8,0,0x184);
-  pcVar6 = local_438;
-  for (; (param_3 != (char *)0x0 && (cVar1 = *param_3, cVar1 != '\0')); param_3 = param_3 + 1) {
+  pcVar3 = local_438;
+  for (; (parseToken != (char *)0x0 && (cVar1 = *parseToken, cVar1 != '\0'));
+      parseToken = parseToken + 1) {
     if (((cVar1 + 0x85U & 0xfd) != 0) && (0x17 < (byte)(cVar1 - 9U))) {
-      *pcVar6 = cVar1;
-      pcVar6 = pcVar6 + 1;
+      *pcVar3 = cVar1;
+      pcVar3 = pcVar3 + 1;
     }
   }
-  *pcVar6 = '\0';
-  pcVar6 = strtok(local_438,",");
-  if (pcVar6 != (char *)0x0) {
+  *pcVar3 = '\0';
+  pcVar3 = strtok(local_438,",");
+  if (pcVar3 != (char *)0x0) {
     do {
-      if (*pcVar6 != '\0') {
+      if (*pcVar3 != '\0') {
         AnimTreeParser_ParseConstantParameterValue
-                  (param_1,param_2,pcVar6,param_4,(VariableValue *)local_5d8);
-        uVar3 = local_5d8[0].intValue;
-        auStack_5c4[uVar5] = (short)local_5d8[0].intValue;
-        if (param_4 == SCR_STRING) {
+                  (scrContext,parser,pcVar3,arrayItemFieldType,(VariableValue *)local_5d8);
+        stringValue = local_5d8[0].intValue;
+        auStack_5c4[uVar2] = (short)local_5d8[0].intValue;
+        if (arrayItemFieldType == SCR_STRING) {
           XAnimRegisterConstString(local_5d8[0].uintValue);
-          SL_RemoveRefToString(uVar3);
+          SL_RemoveRefToString(stringValue);
         }
-        bVar7 = (char)uVar5 + 1;
-        uVar5 = (ulonglong)bVar7;
-        if (0xbf < bVar7) {
+        bVar4 = (char)uVar2 + 1;
+        uVar2 = (ulonglong)bVar4;
+        if (0xbf < bVar4) {
           AnimTreeParser_ParseError
-                    (COM_ERR_5986,param_1,param_2,"\'%s\' exceeded max array size (\'%d\').\n");
+                    (COM_ERR_5986,scrContext,parser,"\'%s\' exceeded max array size (\'%d\').\n");
           return;
         }
       }
-      pcVar6 = strtok((char *)0x0,",");
-    } while (pcVar6 != (char *)0x0);
-    if ((char)uVar5 != '\0') {
-      local_5c8 = (int)uVar5;
-      uVar2 = local_5c8 * 2 + 4;
-      sVar4 = SL_GetStringOfSize((char *)&local_5c8,0,(ulonglong)uVar2,4);
-      XAnimRegisterConstString(sVar4,uVar2);
+      pcVar3 = strtok((char *)0x0,",");
+    } while (pcVar3 != (char *)0x0);
+    if ((char)uVar2 != '\0') {
+      local_5c8 = (int)uVar2;
+      size = local_5c8 * 2 + 4;
+      str = SL_GetStringOfSize((char *)&local_5c8,0,(ulonglong)size,4);
+      XAnimRegisterConstString(str,size);
       goto LAB_14150fd6c;
     }
   }
-  sVar4 = scr_const._;
+  str = scr_const._;
   SL_AddRefToString(scr_const._);
 LAB_14150fd6c:
-  param_5->type = VAR_STRING;
-  Scr_SetStringValue(param_5,sVar4);
+  outValue->type = VAR_STRING;
+  Scr_SetStringValue(outValue,str);
   return;
 }
 
@@ -563,17 +566,17 @@ LAB_14150fd6c:
 
 void __cdecl
 AnimTreeParser_ParseArrayParameterValues<unsigned_short>
-          (scrContext_t *param_1,AnimTreeParser_State *param_2,char *param_3,XAnimFieldType param_4,
-          VariableValue *param_5)
+          (scrContext_t *scrContext,AnimTreeParser_State *parser,char *parseToken,
+          XAnimFieldType arrayItemFieldType,VariableValue *outValue)
 
 {
   char cVar1;
-  uint uVar2;
-  undefined4 uVar3;
-  scr_string_t sVar4;
-  ulonglong uVar5;
-  char *pcVar6;
-  byte bVar7;
+  uint size;
+  undefined4 stringValue;
+  scr_string_t str;
+  ulonglong uVar2;
+  char *pcVar3;
+  byte bVar4;
   undefined1 auStackY_608 [32];
   VariableUnion local_5d8 [2];
   int local_5c8;
@@ -582,81 +585,82 @@ AnimTreeParser_ParseArrayParameterValues<unsigned_short>
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_608;
-  if (param_5 == (VariableValue *)0x0) {
+  if (outValue == (VariableValue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x23d
                        ,ASSERT_TYPE_ASSERT,"(outValue)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (parseToken == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x23e
                        ,ASSERT_TYPE_ASSERT,"(parseToken)","%s");
   }
-  if (param_2 == (AnimTreeParser_State *)0x0) {
+  if (parser == (AnimTreeParser_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x23f
                        ,ASSERT_TYPE_ASSERT,"(parser)","%s");
   }
-  if (SCR_STRING < param_4) {
+  if (SCR_STRING < arrayItemFieldType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x240
                        ,ASSERT_TYPE_ASSERT,"(arrayItemFieldType < XAnimFieldType::FIRST_SCR_ARRAY)",
                        "%s");
   }
-  uVar5 = 0xffffffffffffffff;
+  uVar2 = 0xffffffffffffffff;
   do {
-    uVar5 = uVar5 + 1;
-  } while (param_3[uVar5] != '\0');
-  if (0x3ff < uVar5) {
+    uVar2 = uVar2 + 1;
+  } while (parseToken[uVar2] != '\0');
+  if (0x3ff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x241
                        ,ASSERT_TYPE_ASSERT,"(strlen( parseToken ) < 1024)","%s");
   }
-  uVar5 = 0;
+  uVar2 = 0;
   memset(&local_5c8,0,0x184);
-  pcVar6 = local_438;
-  for (; (param_3 != (char *)0x0 && (cVar1 = *param_3, cVar1 != '\0')); param_3 = param_3 + 1) {
+  pcVar3 = local_438;
+  for (; (parseToken != (char *)0x0 && (cVar1 = *parseToken, cVar1 != '\0'));
+      parseToken = parseToken + 1) {
     if (((cVar1 + 0x85U & 0xfd) != 0) && (0x17 < (byte)(cVar1 - 9U))) {
-      *pcVar6 = cVar1;
-      pcVar6 = pcVar6 + 1;
+      *pcVar3 = cVar1;
+      pcVar3 = pcVar3 + 1;
     }
   }
-  *pcVar6 = '\0';
-  pcVar6 = strtok(local_438,",");
-  if (pcVar6 != (char *)0x0) {
+  *pcVar3 = '\0';
+  pcVar3 = strtok(local_438,",");
+  if (pcVar3 != (char *)0x0) {
     do {
-      if (*pcVar6 != '\0') {
+      if (*pcVar3 != '\0') {
         AnimTreeParser_ParseConstantParameterValue
-                  (param_1,param_2,pcVar6,param_4,(VariableValue *)local_5d8);
-        uVar3 = local_5d8[0].intValue;
-        auStack_5c4[uVar5] = (short)local_5d8[0].intValue;
-        if (param_4 == SCR_STRING) {
+                  (scrContext,parser,pcVar3,arrayItemFieldType,(VariableValue *)local_5d8);
+        stringValue = local_5d8[0].intValue;
+        auStack_5c4[uVar2] = (short)local_5d8[0].intValue;
+        if (arrayItemFieldType == SCR_STRING) {
           XAnimRegisterConstString(local_5d8[0].uintValue);
-          SL_RemoveRefToString(uVar3);
+          SL_RemoveRefToString(stringValue);
         }
-        bVar7 = (char)uVar5 + 1;
-        uVar5 = (ulonglong)bVar7;
-        if (0xbf < bVar7) {
+        bVar4 = (char)uVar2 + 1;
+        uVar2 = (ulonglong)bVar4;
+        if (0xbf < bVar4) {
           AnimTreeParser_ParseError
-                    (COM_ERR_5986,param_1,param_2,"\'%s\' exceeded max array size (\'%d\').\n");
+                    (COM_ERR_5986,scrContext,parser,"\'%s\' exceeded max array size (\'%d\').\n");
           return;
         }
       }
-      pcVar6 = strtok((char *)0x0,",");
-    } while (pcVar6 != (char *)0x0);
-    if ((char)uVar5 != '\0') {
-      local_5c8 = (int)uVar5;
-      uVar2 = local_5c8 * 2 + 4;
-      sVar4 = SL_GetStringOfSize((char *)&local_5c8,0,(ulonglong)uVar2,4);
-      XAnimRegisterConstString(sVar4,uVar2);
+      pcVar3 = strtok((char *)0x0,",");
+    } while (pcVar3 != (char *)0x0);
+    if ((char)uVar2 != '\0') {
+      local_5c8 = (int)uVar2;
+      size = local_5c8 * 2 + 4;
+      str = SL_GetStringOfSize((char *)&local_5c8,0,(ulonglong)size,4);
+      XAnimRegisterConstString(str,size);
       goto LAB_14151010c;
     }
   }
-  sVar4 = scr_const._;
+  str = scr_const._;
   SL_AddRefToString(scr_const._);
 LAB_14151010c:
-  param_5->type = VAR_STRING;
-  Scr_SetStringValue(param_5,sVar4);
+  outValue->type = VAR_STRING;
+  Scr_SetStringValue(outValue,str);
   return;
 }
 
@@ -676,17 +680,17 @@ LAB_14151010c:
 
 void __cdecl
 AnimTreeParser_ParseArrayParameterValues<int>
-          (scrContext_t *param_1,AnimTreeParser_State *param_2,char *param_3,XAnimFieldType param_4,
-          VariableValue *param_5)
+          (scrContext_t *scrContext,AnimTreeParser_State *parser,char *parseToken,
+          XAnimFieldType arrayItemFieldType,VariableValue *outValue)
 
 {
   char cVar1;
-  undefined4 uVar2;
-  scr_string_t sVar3;
-  ulonglong uVar4;
-  char *pcVar5;
-  uint uVar6;
-  byte bVar7;
+  undefined4 stringValue;
+  scr_string_t str;
+  ulonglong uVar2;
+  char *pcVar3;
+  uint size;
+  byte bVar4;
   undefined1 auStackY_788 [32];
   VariableUnion local_758 [2];
   int local_748;
@@ -695,81 +699,82 @@ AnimTreeParser_ParseArrayParameterValues<int>
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_788;
-  if (param_5 == (VariableValue *)0x0) {
+  if (outValue == (VariableValue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x23d
                        ,ASSERT_TYPE_ASSERT,"(outValue)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (parseToken == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x23e
                        ,ASSERT_TYPE_ASSERT,"(parseToken)","%s");
   }
-  if (param_2 == (AnimTreeParser_State *)0x0) {
+  if (parser == (AnimTreeParser_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x23f
                        ,ASSERT_TYPE_ASSERT,"(parser)","%s");
   }
-  if (SCR_STRING < param_4) {
+  if (SCR_STRING < arrayItemFieldType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x240
                        ,ASSERT_TYPE_ASSERT,"(arrayItemFieldType < XAnimFieldType::FIRST_SCR_ARRAY)",
                        "%s");
   }
-  uVar4 = 0xffffffffffffffff;
+  uVar2 = 0xffffffffffffffff;
   do {
-    uVar4 = uVar4 + 1;
-  } while (param_3[uVar4] != '\0');
-  if (0x3ff < uVar4) {
+    uVar2 = uVar2 + 1;
+  } while (parseToken[uVar2] != '\0');
+  if (0x3ff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x241
                        ,ASSERT_TYPE_ASSERT,"(strlen( parseToken ) < 1024)","%s");
   }
-  uVar4 = 0;
+  uVar2 = 0;
   memset(&local_748,0,0x304);
-  pcVar5 = local_438;
-  for (; (param_3 != (char *)0x0 && (cVar1 = *param_3, cVar1 != '\0')); param_3 = param_3 + 1) {
+  pcVar3 = local_438;
+  for (; (parseToken != (char *)0x0 && (cVar1 = *parseToken, cVar1 != '\0'));
+      parseToken = parseToken + 1) {
     if (((cVar1 + 0x85U & 0xfd) != 0) && (0x17 < (byte)(cVar1 - 9U))) {
-      *pcVar5 = cVar1;
-      pcVar5 = pcVar5 + 1;
+      *pcVar3 = cVar1;
+      pcVar3 = pcVar3 + 1;
     }
   }
-  *pcVar5 = '\0';
-  pcVar5 = strtok(local_438,",");
-  if (pcVar5 != (char *)0x0) {
+  *pcVar3 = '\0';
+  pcVar3 = strtok(local_438,",");
+  if (pcVar3 != (char *)0x0) {
     do {
-      if (*pcVar5 != '\0') {
+      if (*pcVar3 != '\0') {
         AnimTreeParser_ParseConstantParameterValue
-                  (param_1,param_2,pcVar5,param_4,(VariableValue *)local_758);
-        uVar2 = local_758[0].intValue;
-        asStack_744[uVar4] = local_758[0].intValue;
-        if (param_4 == SCR_STRING) {
+                  (scrContext,parser,pcVar3,arrayItemFieldType,(VariableValue *)local_758);
+        stringValue = local_758[0].intValue;
+        asStack_744[uVar2] = local_758[0].intValue;
+        if (arrayItemFieldType == SCR_STRING) {
           XAnimRegisterConstString(local_758[0].uintValue);
-          SL_RemoveRefToString(uVar2);
+          SL_RemoveRefToString(stringValue);
         }
-        bVar7 = (char)uVar4 + 1;
-        uVar4 = (ulonglong)bVar7;
-        if (0xbf < bVar7) {
+        bVar4 = (char)uVar2 + 1;
+        uVar2 = (ulonglong)bVar4;
+        if (0xbf < bVar4) {
           AnimTreeParser_ParseError
-                    (COM_ERR_5986,param_1,param_2,"\'%s\' exceeded max array size (\'%d\').\n");
+                    (COM_ERR_5986,scrContext,parser,"\'%s\' exceeded max array size (\'%d\').\n");
           return;
         }
       }
-      pcVar5 = strtok((char *)0x0,",");
-    } while (pcVar5 != (char *)0x0);
-    if ((char)uVar4 != '\0') {
-      local_748 = (int)uVar4;
-      uVar6 = local_748 * 4 + 4;
-      sVar3 = SL_GetStringOfSize((char *)&local_748,0,(ulonglong)uVar6,4);
-      XAnimRegisterConstString(sVar3,uVar6);
+      pcVar3 = strtok((char *)0x0,",");
+    } while (pcVar3 != (char *)0x0);
+    if ((char)uVar2 != '\0') {
+      local_748 = (int)uVar2;
+      size = local_748 * 4 + 4;
+      str = SL_GetStringOfSize((char *)&local_748,0,(ulonglong)size,4);
+      XAnimRegisterConstString(str,size);
       goto LAB_1415104ae;
     }
   }
-  sVar3 = scr_const._;
+  str = scr_const._;
   SL_AddRefToString(scr_const._);
 LAB_1415104ae:
-  param_5->type = VAR_STRING;
-  Scr_SetStringValue(param_5,sVar3);
+  outValue->type = VAR_STRING;
+  Scr_SetStringValue(outValue,str);
   return;
 }
 
@@ -789,17 +794,17 @@ LAB_1415104ae:
 
 void __cdecl
 AnimTreeParser_ParseArrayParameterValues<unsigned_int>
-          (scrContext_t *param_1,AnimTreeParser_State *param_2,char *param_3,XAnimFieldType param_4,
-          VariableValue *param_5)
+          (scrContext_t *scrContext,AnimTreeParser_State *parser,char *parseToken,
+          XAnimFieldType arrayItemFieldType,VariableValue *outValue)
 
 {
   char cVar1;
-  undefined4 uVar2;
-  scr_string_t sVar3;
-  ulonglong uVar4;
-  char *pcVar5;
-  uint uVar6;
-  byte bVar7;
+  undefined4 stringValue;
+  scr_string_t str;
+  ulonglong uVar2;
+  char *pcVar3;
+  uint size;
+  byte bVar4;
   undefined1 auStackY_788 [32];
   VariableUnion local_758 [2];
   int local_748;
@@ -808,81 +813,82 @@ AnimTreeParser_ParseArrayParameterValues<unsigned_int>
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_788;
-  if (param_5 == (VariableValue *)0x0) {
+  if (outValue == (VariableValue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x23d
                        ,ASSERT_TYPE_ASSERT,"(outValue)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (parseToken == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x23e
                        ,ASSERT_TYPE_ASSERT,"(parseToken)","%s");
   }
-  if (param_2 == (AnimTreeParser_State *)0x0) {
+  if (parser == (AnimTreeParser_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x23f
                        ,ASSERT_TYPE_ASSERT,"(parser)","%s");
   }
-  if (SCR_STRING < param_4) {
+  if (SCR_STRING < arrayItemFieldType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x240
                        ,ASSERT_TYPE_ASSERT,"(arrayItemFieldType < XAnimFieldType::FIRST_SCR_ARRAY)",
                        "%s");
   }
-  uVar4 = 0xffffffffffffffff;
+  uVar2 = 0xffffffffffffffff;
   do {
-    uVar4 = uVar4 + 1;
-  } while (param_3[uVar4] != '\0');
-  if (0x3ff < uVar4) {
+    uVar2 = uVar2 + 1;
+  } while (parseToken[uVar2] != '\0');
+  if (0x3ff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x241
                        ,ASSERT_TYPE_ASSERT,"(strlen( parseToken ) < 1024)","%s");
   }
-  uVar4 = 0;
+  uVar2 = 0;
   memset(&local_748,0,0x304);
-  pcVar5 = local_438;
-  for (; (param_3 != (char *)0x0 && (cVar1 = *param_3, cVar1 != '\0')); param_3 = param_3 + 1) {
+  pcVar3 = local_438;
+  for (; (parseToken != (char *)0x0 && (cVar1 = *parseToken, cVar1 != '\0'));
+      parseToken = parseToken + 1) {
     if (((cVar1 + 0x85U & 0xfd) != 0) && (0x17 < (byte)(cVar1 - 9U))) {
-      *pcVar5 = cVar1;
-      pcVar5 = pcVar5 + 1;
+      *pcVar3 = cVar1;
+      pcVar3 = pcVar3 + 1;
     }
   }
-  *pcVar5 = '\0';
-  pcVar5 = strtok(local_438,",");
-  if (pcVar5 != (char *)0x0) {
+  *pcVar3 = '\0';
+  pcVar3 = strtok(local_438,",");
+  if (pcVar3 != (char *)0x0) {
     do {
-      if (*pcVar5 != '\0') {
+      if (*pcVar3 != '\0') {
         AnimTreeParser_ParseConstantParameterValue
-                  (param_1,param_2,pcVar5,param_4,(VariableValue *)local_758);
-        uVar2 = local_758[0].intValue;
-        asStack_744[uVar4] = local_758[0].intValue;
-        if (param_4 == SCR_STRING) {
+                  (scrContext,parser,pcVar3,arrayItemFieldType,(VariableValue *)local_758);
+        stringValue = local_758[0].intValue;
+        asStack_744[uVar2] = local_758[0].intValue;
+        if (arrayItemFieldType == SCR_STRING) {
           XAnimRegisterConstString(local_758[0].uintValue);
-          SL_RemoveRefToString(uVar2);
+          SL_RemoveRefToString(stringValue);
         }
-        bVar7 = (char)uVar4 + 1;
-        uVar4 = (ulonglong)bVar7;
-        if (0xbf < bVar7) {
+        bVar4 = (char)uVar2 + 1;
+        uVar2 = (ulonglong)bVar4;
+        if (0xbf < bVar4) {
           AnimTreeParser_ParseError
-                    (COM_ERR_5986,param_1,param_2,"\'%s\' exceeded max array size (\'%d\').\n");
+                    (COM_ERR_5986,scrContext,parser,"\'%s\' exceeded max array size (\'%d\').\n");
           return;
         }
       }
-      pcVar5 = strtok((char *)0x0,",");
-    } while (pcVar5 != (char *)0x0);
-    if ((char)uVar4 != '\0') {
-      local_748 = (int)uVar4;
-      uVar6 = local_748 * 4 + 4;
-      sVar3 = SL_GetStringOfSize((char *)&local_748,0,(ulonglong)uVar6,4);
-      XAnimRegisterConstString(sVar3,uVar6);
+      pcVar3 = strtok((char *)0x0,",");
+    } while (pcVar3 != (char *)0x0);
+    if ((char)uVar2 != '\0') {
+      local_748 = (int)uVar2;
+      size = local_748 * 4 + 4;
+      str = SL_GetStringOfSize((char *)&local_748,0,(ulonglong)size,4);
+      XAnimRegisterConstString(str,size);
       goto LAB_14151084e;
     }
   }
-  sVar3 = scr_const._;
+  str = scr_const._;
   SL_AddRefToString(scr_const._);
 LAB_14151084e:
-  param_5->type = VAR_STRING;
-  Scr_SetStringValue(param_5,sVar3);
+  outValue->type = VAR_STRING;
+  Scr_SetStringValue(outValue,str);
   return;
 }
 
@@ -902,17 +908,17 @@ LAB_14151084e:
 
 void __cdecl
 AnimTreeParser_ParseArrayParameterValues<float>
-          (scrContext_t *param_1,AnimTreeParser_State *param_2,char *param_3,XAnimFieldType param_4,
-          VariableValue *param_5)
+          (scrContext_t *scrContext,AnimTreeParser_State *parser,char *parseToken,
+          XAnimFieldType arrayItemFieldType,VariableValue *outValue)
 
 {
   char cVar1;
-  undefined4 uVar2;
-  scr_string_t sVar3;
-  ulonglong uVar4;
-  char *pcVar5;
-  uint uVar6;
-  byte bVar7;
+  undefined4 stringValue;
+  scr_string_t str;
+  ulonglong uVar2;
+  char *pcVar3;
+  uint size;
+  byte bVar4;
   undefined1 auStackY_788 [32];
   VariableUnion local_758 [2];
   int local_748;
@@ -921,81 +927,82 @@ AnimTreeParser_ParseArrayParameterValues<float>
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_788;
-  if (param_5 == (VariableValue *)0x0) {
+  if (outValue == (VariableValue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x23d
                        ,ASSERT_TYPE_ASSERT,"(outValue)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (parseToken == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x23e
                        ,ASSERT_TYPE_ASSERT,"(parseToken)","%s");
   }
-  if (param_2 == (AnimTreeParser_State *)0x0) {
+  if (parser == (AnimTreeParser_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x23f
                        ,ASSERT_TYPE_ASSERT,"(parser)","%s");
   }
-  if (SCR_STRING < param_4) {
+  if (SCR_STRING < arrayItemFieldType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x240
                        ,ASSERT_TYPE_ASSERT,"(arrayItemFieldType < XAnimFieldType::FIRST_SCR_ARRAY)",
                        "%s");
   }
-  uVar4 = 0xffffffffffffffff;
+  uVar2 = 0xffffffffffffffff;
   do {
-    uVar4 = uVar4 + 1;
-  } while (param_3[uVar4] != '\0');
-  if (0x3ff < uVar4) {
+    uVar2 = uVar2 + 1;
+  } while (parseToken[uVar2] != '\0');
+  if (0x3ff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x241
                        ,ASSERT_TYPE_ASSERT,"(strlen( parseToken ) < 1024)","%s");
   }
-  uVar4 = 0;
+  uVar2 = 0;
   memset(&local_748,0,0x304);
-  pcVar5 = local_438;
-  for (; (param_3 != (char *)0x0 && (cVar1 = *param_3, cVar1 != '\0')); param_3 = param_3 + 1) {
+  pcVar3 = local_438;
+  for (; (parseToken != (char *)0x0 && (cVar1 = *parseToken, cVar1 != '\0'));
+      parseToken = parseToken + 1) {
     if (((cVar1 + 0x85U & 0xfd) != 0) && (0x17 < (byte)(cVar1 - 9U))) {
-      *pcVar5 = cVar1;
-      pcVar5 = pcVar5 + 1;
+      *pcVar3 = cVar1;
+      pcVar3 = pcVar3 + 1;
     }
   }
-  *pcVar5 = '\0';
-  pcVar5 = strtok(local_438,",");
-  if (pcVar5 != (char *)0x0) {
+  *pcVar3 = '\0';
+  pcVar3 = strtok(local_438,",");
+  if (pcVar3 != (char *)0x0) {
     do {
-      if (*pcVar5 != '\0') {
+      if (*pcVar3 != '\0') {
         AnimTreeParser_ParseConstantParameterValue
-                  (param_1,param_2,pcVar5,param_4,(VariableValue *)local_758);
-        uVar2 = local_758[0].intValue;
-        asStack_744[uVar4] = local_758[0].intValue;
-        if (param_4 == SCR_STRING) {
+                  (scrContext,parser,pcVar3,arrayItemFieldType,(VariableValue *)local_758);
+        stringValue = local_758[0].intValue;
+        asStack_744[uVar2] = local_758[0].intValue;
+        if (arrayItemFieldType == SCR_STRING) {
           XAnimRegisterConstString(local_758[0].uintValue);
-          SL_RemoveRefToString(uVar2);
+          SL_RemoveRefToString(stringValue);
         }
-        bVar7 = (char)uVar4 + 1;
-        uVar4 = (ulonglong)bVar7;
-        if (0xbf < bVar7) {
+        bVar4 = (char)uVar2 + 1;
+        uVar2 = (ulonglong)bVar4;
+        if (0xbf < bVar4) {
           AnimTreeParser_ParseError
-                    (COM_ERR_5986,param_1,param_2,"\'%s\' exceeded max array size (\'%d\').\n");
+                    (COM_ERR_5986,scrContext,parser,"\'%s\' exceeded max array size (\'%d\').\n");
           return;
         }
       }
-      pcVar5 = strtok((char *)0x0,",");
-    } while (pcVar5 != (char *)0x0);
-    if ((char)uVar4 != '\0') {
-      local_748 = (int)uVar4;
-      uVar6 = local_748 * 4 + 4;
-      sVar3 = SL_GetStringOfSize((char *)&local_748,0,(ulonglong)uVar6,4);
-      XAnimRegisterConstString(sVar3,uVar6);
+      pcVar3 = strtok((char *)0x0,",");
+    } while (pcVar3 != (char *)0x0);
+    if ((char)uVar2 != '\0') {
+      local_748 = (int)uVar2;
+      size = local_748 * 4 + 4;
+      str = SL_GetStringOfSize((char *)&local_748,0,(ulonglong)size,4);
+      XAnimRegisterConstString(str,size);
       goto LAB_141510bee;
     }
   }
-  sVar3 = scr_const._;
+  str = scr_const._;
   SL_AddRefToString(scr_const._);
 LAB_141510bee:
-  param_5->type = VAR_STRING;
-  Scr_SetStringValue(param_5,sVar3);
+  outValue->type = VAR_STRING;
+  Scr_SetStringValue(outValue,str);
   return;
 }
 
@@ -1015,17 +1022,17 @@ LAB_141510bee:
 
 void __cdecl
 AnimTreeParser_ParseArrayParameterValues<enum_scr_string_t>
-          (scrContext_t *param_1,AnimTreeParser_State *param_2,char *param_3,XAnimFieldType param_4,
-          VariableValue *param_5)
+          (scrContext_t *scrContext,AnimTreeParser_State *parser,char *parseToken,
+          XAnimFieldType arrayItemFieldType,VariableValue *outValue)
 
 {
   char cVar1;
-  undefined4 uVar2;
-  scr_string_t sVar3;
-  ulonglong uVar4;
-  char *pcVar5;
-  uint uVar6;
-  byte bVar7;
+  undefined4 stringValue;
+  scr_string_t str;
+  ulonglong uVar2;
+  char *pcVar3;
+  uint size;
+  byte bVar4;
   undefined1 auStackY_788 [32];
   VariableUnion local_758 [2];
   int local_748;
@@ -1034,81 +1041,82 @@ AnimTreeParser_ParseArrayParameterValues<enum_scr_string_t>
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_788;
-  if (param_5 == (VariableValue *)0x0) {
+  if (outValue == (VariableValue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x23d
                        ,ASSERT_TYPE_ASSERT,"(outValue)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (parseToken == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x23e
                        ,ASSERT_TYPE_ASSERT,"(parseToken)","%s");
   }
-  if (param_2 == (AnimTreeParser_State *)0x0) {
+  if (parser == (AnimTreeParser_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x23f
                        ,ASSERT_TYPE_ASSERT,"(parser)","%s");
   }
-  if (SCR_STRING < param_4) {
+  if (SCR_STRING < arrayItemFieldType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x240
                        ,ASSERT_TYPE_ASSERT,"(arrayItemFieldType < XAnimFieldType::FIRST_SCR_ARRAY)",
                        "%s");
   }
-  uVar4 = 0xffffffffffffffff;
+  uVar2 = 0xffffffffffffffff;
   do {
-    uVar4 = uVar4 + 1;
-  } while (param_3[uVar4] != '\0');
-  if (0x3ff < uVar4) {
+    uVar2 = uVar2 + 1;
+  } while (parseToken[uVar2] != '\0');
+  if (0x3ff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x241
                        ,ASSERT_TYPE_ASSERT,"(strlen( parseToken ) < 1024)","%s");
   }
-  uVar4 = 0;
+  uVar2 = 0;
   memset(&local_748,0,0x304);
-  pcVar5 = local_438;
-  for (; (param_3 != (char *)0x0 && (cVar1 = *param_3, cVar1 != '\0')); param_3 = param_3 + 1) {
+  pcVar3 = local_438;
+  for (; (parseToken != (char *)0x0 && (cVar1 = *parseToken, cVar1 != '\0'));
+      parseToken = parseToken + 1) {
     if (((cVar1 + 0x85U & 0xfd) != 0) && (0x17 < (byte)(cVar1 - 9U))) {
-      *pcVar5 = cVar1;
-      pcVar5 = pcVar5 + 1;
+      *pcVar3 = cVar1;
+      pcVar3 = pcVar3 + 1;
     }
   }
-  *pcVar5 = '\0';
-  pcVar5 = strtok(local_438,",");
-  if (pcVar5 != (char *)0x0) {
+  *pcVar3 = '\0';
+  pcVar3 = strtok(local_438,",");
+  if (pcVar3 != (char *)0x0) {
     do {
-      if (*pcVar5 != '\0') {
+      if (*pcVar3 != '\0') {
         AnimTreeParser_ParseConstantParameterValue
-                  (param_1,param_2,pcVar5,param_4,(VariableValue *)local_758);
-        uVar2 = local_758[0].intValue;
-        asStack_744[uVar4] = local_758[0].intValue;
-        if (param_4 == SCR_STRING) {
+                  (scrContext,parser,pcVar3,arrayItemFieldType,(VariableValue *)local_758);
+        stringValue = local_758[0].intValue;
+        asStack_744[uVar2] = local_758[0].intValue;
+        if (arrayItemFieldType == SCR_STRING) {
           XAnimRegisterConstString(local_758[0].uintValue);
-          SL_RemoveRefToString(uVar2);
+          SL_RemoveRefToString(stringValue);
         }
-        bVar7 = (char)uVar4 + 1;
-        uVar4 = (ulonglong)bVar7;
-        if (0xbf < bVar7) {
+        bVar4 = (char)uVar2 + 1;
+        uVar2 = (ulonglong)bVar4;
+        if (0xbf < bVar4) {
           AnimTreeParser_ParseError
-                    (COM_ERR_5986,param_1,param_2,"\'%s\' exceeded max array size (\'%d\').\n");
+                    (COM_ERR_5986,scrContext,parser,"\'%s\' exceeded max array size (\'%d\').\n");
           return;
         }
       }
-      pcVar5 = strtok((char *)0x0,",");
-    } while (pcVar5 != (char *)0x0);
-    if ((char)uVar4 != '\0') {
-      local_748 = (int)uVar4;
-      uVar6 = local_748 * 4 + 4;
-      sVar3 = SL_GetStringOfSize((char *)&local_748,0,(ulonglong)uVar6,4);
-      XAnimRegisterConstString(sVar3,uVar6);
+      pcVar3 = strtok((char *)0x0,",");
+    } while (pcVar3 != (char *)0x0);
+    if ((char)uVar2 != '\0') {
+      local_748 = (int)uVar2;
+      size = local_748 * 4 + 4;
+      str = SL_GetStringOfSize((char *)&local_748,0,(ulonglong)size,4);
+      XAnimRegisterConstString(str,size);
       goto LAB_141510f8e;
     }
   }
-  sVar3 = scr_const._;
+  str = scr_const._;
   SL_AddRefToString(scr_const._);
 LAB_141510f8e:
-  param_5->type = VAR_STRING;
-  Scr_SetStringValue(param_5,sVar3);
+  outValue->type = VAR_STRING;
+  Scr_SetStringValue(outValue,str);
   return;
 }
 
@@ -1128,17 +1136,17 @@ LAB_141510f8e:
 
 void __cdecl
 AnimTreeParser_ParseArrayParameterValues<bool>
-          (scrContext_t *param_1,AnimTreeParser_State *param_2,char *param_3,XAnimFieldType param_4,
-          VariableValue *param_5)
+          (scrContext_t *scrContext,AnimTreeParser_State *parser,char *parseToken,
+          XAnimFieldType arrayItemFieldType,VariableValue *outValue)
 
 {
   char cVar1;
-  undefined4 uVar2;
-  scr_string_t sVar3;
-  ulonglong uVar4;
-  char *pcVar5;
-  uint uVar6;
-  byte bVar7;
+  undefined4 stringValue;
+  scr_string_t str;
+  ulonglong uVar2;
+  char *pcVar3;
+  uint size;
+  byte bVar4;
   undefined1 auStackY_548 [32];
   VariableUnion local_518 [2];
   int local_508;
@@ -1147,81 +1155,82 @@ AnimTreeParser_ParseArrayParameterValues<bool>
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_548;
-  if (param_5 == (VariableValue *)0x0) {
+  if (outValue == (VariableValue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x23d
                        ,ASSERT_TYPE_ASSERT,"(outValue)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (parseToken == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x23e
                        ,ASSERT_TYPE_ASSERT,"(parseToken)","%s");
   }
-  if (param_2 == (AnimTreeParser_State *)0x0) {
+  if (parser == (AnimTreeParser_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x23f
                        ,ASSERT_TYPE_ASSERT,"(parser)","%s");
   }
-  if (SCR_STRING < param_4) {
+  if (SCR_STRING < arrayItemFieldType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x240
                        ,ASSERT_TYPE_ASSERT,"(arrayItemFieldType < XAnimFieldType::FIRST_SCR_ARRAY)",
                        "%s");
   }
-  uVar4 = 0xffffffffffffffff;
+  uVar2 = 0xffffffffffffffff;
   do {
-    uVar4 = uVar4 + 1;
-  } while (param_3[uVar4] != '\0');
-  if (0x3ff < uVar4) {
+    uVar2 = uVar2 + 1;
+  } while (parseToken[uVar2] != '\0');
+  if (0x3ff < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x241
                        ,ASSERT_TYPE_ASSERT,"(strlen( parseToken ) < 1024)","%s");
   }
-  uVar4 = 0;
+  uVar2 = 0;
   memset(&local_508,0,0xc4);
-  pcVar5 = local_438;
-  for (; (param_3 != (char *)0x0 && (cVar1 = *param_3, cVar1 != '\0')); param_3 = param_3 + 1) {
+  pcVar3 = local_438;
+  for (; (parseToken != (char *)0x0 && (cVar1 = *parseToken, cVar1 != '\0'));
+      parseToken = parseToken + 1) {
     if (((cVar1 + 0x85U & 0xfd) != 0) && (0x17 < (byte)(cVar1 - 9U))) {
-      *pcVar5 = cVar1;
-      pcVar5 = pcVar5 + 1;
+      *pcVar3 = cVar1;
+      pcVar3 = pcVar3 + 1;
     }
   }
-  *pcVar5 = '\0';
-  pcVar5 = strtok(local_438,",");
-  if (pcVar5 != (char *)0x0) {
+  *pcVar3 = '\0';
+  pcVar3 = strtok(local_438,",");
+  if (pcVar3 != (char *)0x0) {
     do {
-      if (*pcVar5 != '\0') {
+      if (*pcVar3 != '\0') {
         AnimTreeParser_ParseConstantParameterValue
-                  (param_1,param_2,pcVar5,param_4,(VariableValue *)local_518);
-        uVar2 = local_518[0].intValue;
-        auStack_504[uVar4] = (char)local_518[0].intValue;
-        if (param_4 == SCR_STRING) {
+                  (scrContext,parser,pcVar3,arrayItemFieldType,(VariableValue *)local_518);
+        stringValue = local_518[0].intValue;
+        auStack_504[uVar2] = (char)local_518[0].intValue;
+        if (arrayItemFieldType == SCR_STRING) {
           XAnimRegisterConstString(local_518[0].uintValue);
-          SL_RemoveRefToString(uVar2);
+          SL_RemoveRefToString(stringValue);
         }
-        bVar7 = (char)uVar4 + 1;
-        uVar4 = (ulonglong)bVar7;
-        if (0xbf < bVar7) {
+        bVar4 = (char)uVar2 + 1;
+        uVar2 = (ulonglong)bVar4;
+        if (0xbf < bVar4) {
           AnimTreeParser_ParseError
-                    (COM_ERR_5986,param_1,param_2,"\'%s\' exceeded max array size (\'%d\').\n");
+                    (COM_ERR_5986,scrContext,parser,"\'%s\' exceeded max array size (\'%d\').\n");
           return;
         }
       }
-      pcVar5 = strtok((char *)0x0,",");
-    } while (pcVar5 != (char *)0x0);
-    if ((char)uVar4 != '\0') {
-      local_508 = (int)uVar4;
-      uVar6 = local_508 + 4;
-      sVar3 = SL_GetStringOfSize((char *)&local_508,0,(ulonglong)uVar6,4);
-      XAnimRegisterConstString(sVar3,uVar6);
+      pcVar3 = strtok((char *)0x0,",");
+    } while (pcVar3 != (char *)0x0);
+    if ((char)uVar2 != '\0') {
+      local_508 = (int)uVar2;
+      size = local_508 + 4;
+      str = SL_GetStringOfSize((char *)&local_508,0,(ulonglong)size,4);
+      XAnimRegisterConstString(str,size);
       goto LAB_14151132a;
     }
   }
-  sVar3 = scr_const._;
+  str = scr_const._;
   SL_AddRefToString(scr_const._);
 LAB_14151132a:
-  param_5->type = VAR_STRING;
-  Scr_SetStringValue(param_5,sVar3);
+  outValue->type = VAR_STRING;
+  Scr_SetStringValue(outValue,str);
   return;
 }
 
@@ -1240,17 +1249,17 @@ LAB_14151132a:
 
 bool __cdecl
 AnimTreeParser_ParseConstantParameterValue
-          (scrContext_t *param_1,AnimTreeParser_State *param_2,char *param_3,XAnimFieldType param_4,
-          VariableValue *param_5)
+          (scrContext_t *scrContext,AnimTreeParser_State *parser,char *token,
+          XAnimFieldType nodeParameterType,VariableValue *outValue)
 
 {
   bool bVar1;
   uint uVar2;
   int iVar3;
-  scr_string_t sVar4;
-  float *pfVar5;
-  ComErrorCode CVar6;
-  double dVar7;
+  scr_string_t stringValue;
+  float *pfVar4;
+  ComErrorCode uniqueErrorCode;
+  double dVar5;
   undefined1 auStackY_78 [32];
   float fStack_40;
   uint uStack_3c;
@@ -1258,26 +1267,27 @@ AnimTreeParser_ParseConstantParameterValue
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_5 == (VariableValue *)0x0) {
+  if (outValue == (VariableValue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x28b
                        ,ASSERT_TYPE_ASSERT,"(outValue)","%s");
   }
-  switch(param_4) {
+  switch(nodeParameterType) {
   case BOOL:
-    param_5->type = VAR_INTEGER;
-    iVar3 = I_stricmp(param_3,"true");
+    outValue->type = VAR_INTEGER;
+    iVar3 = I_stricmp(token,"true");
     if (iVar3 == 0) {
-      (param_5->u).intValue = 1;
+      (outValue->u).intValue = 1;
       return true;
     }
-    iVar3 = I_stricmp(param_3,"false");
+    iVar3 = I_stricmp(token,"false");
     if (iVar3 == 0) {
-      (param_5->u).intValue = 0;
+      (outValue->u).intValue = 0;
       return true;
     }
     AnimTreeParser_ParseError
-              (COM_ERR_5987,param_1,param_2,"boolean values must be either \'true\' or \'false\'");
+              (COM_ERR_5987,scrContext,parser,"boolean values must be either \'true\' or \'false\'")
+    ;
   default:
 switchD_1415129b3_caseD_a:
     bVar1 = false;
@@ -1285,28 +1295,28 @@ switchD_1415129b3_caseD_a:
   case BYTE:
   case UINT:
   case USHORT:
-    param_5->type = VAR_INTEGER;
-    uVar2 = I_atoui(param_3);
-    (param_5->u).uintValue = uVar2;
+    outValue->type = VAR_INTEGER;
+    uVar2 = I_atoui(token);
+    (outValue->u).uintValue = uVar2;
     bVar1 = true;
     break;
   case INT:
   case SHORT:
-    param_5->type = VAR_INTEGER;
-    iVar3 = atoi(param_3);
-    (param_5->u).intValue = iVar3;
+    outValue->type = VAR_INTEGER;
+    iVar3 = atoi(token);
+    (outValue->u).intValue = iVar3;
     bVar1 = true;
     break;
   case FLOAT:
-    param_5->type = VAR_END_REF;
-    dVar7 = atof(param_3);
-    (param_5->u).floatValue = (float)dVar7;
+    outValue->type = VAR_END_REF;
+    dVar5 = atof(token);
+    (outValue->u).floatValue = (float)dVar5;
     bVar1 = true;
     break;
   case VEC2:
-    iVar3 = sscanf(param_3,"%f, %f");
+    iVar3 = sscanf(token,"%f, %f");
     if (iVar3 == 2) {
-      param_5->type = VAR_VECTOR;
+      outValue->type = VAR_VECTOR;
       uStack_38 = 0;
       if ((((uint)fStack_40 & 0x7f800000) == 0x7f800000) || ((uStack_3c & 0x7f800000) == 0x7f800000)
          ) {
@@ -1319,16 +1329,16 @@ LAB_141512af3:
                            ,"%s");
       }
 LAB_141512b22:
-      pfVar5 = Scr_AllocVector(param_1,&fStack_40);
-      (param_5->u).vectorValue = pfVar5;
+      pfVar4 = Scr_AllocVector(scrContext,&fStack_40);
+      (outValue->u).vectorValue = pfVar4;
       return true;
     }
-    CVar6 = COM_ERR_5988;
+    uniqueErrorCode = COM_ERR_5988;
     goto LAB_141512a80;
   case VEC3:
-    iVar3 = sscanf(param_3,"%f, %f, %f");
+    iVar3 = sscanf(token,"%f, %f, %f");
     if (iVar3 == 3) {
-      param_5->type = VAR_VECTOR;
+      outValue->type = VAR_VECTOR;
       if (((((uint)fStack_40 & 0x7f800000) == 0x7f800000) ||
           ((uStack_3c & 0x7f800000) == 0x7f800000)) || ((uStack_38 & 0x7f800000) == 0x7f800000)) {
         iVar3 = 0x2c5;
@@ -1336,48 +1346,48 @@ LAB_141512b22:
       }
       goto LAB_141512b22;
     }
-    CVar6 = COM_ERR_5989;
+    uniqueErrorCode = COM_ERR_5989;
 LAB_141512a80:
-    AnimTreeParser_ParseError(CVar6,param_1,param_2,"\'%s\' is not a valid vec3 value");
+    AnimTreeParser_ParseError(uniqueErrorCode,scrContext,parser,"\'%s\' is not a valid vec3 value");
     goto switchD_1415129b3_caseD_a;
   case SCR_STRING:
-    param_5->type = VAR_STRING;
-    sVar4 = SL_GetLowercaseString_(param_3,0,4);
-    Scr_SetStringValue(param_5,sVar4);
+    outValue->type = VAR_STRING;
+    stringValue = SL_GetLowercaseString_(token,0,4);
+    Scr_SetStringValue(outValue,stringValue);
     bVar1 = true;
     break;
   case FIRST_SCR_ARRAY:
-    AnimTreeParser_ParseArrayParameterValues<bool>(param_1,param_2,param_3,BOOL,param_5);
+    AnimTreeParser_ParseArrayParameterValues<bool>(scrContext,parser,token,BOOL,outValue);
     bVar1 = true;
     break;
   case SCR_ARRAY_BYTE:
-    AnimTreeParser_ParseArrayParameterValues<unsigned_char>(param_1,param_2,param_3,BYTE,param_5);
+    AnimTreeParser_ParseArrayParameterValues<unsigned_char>(scrContext,parser,token,BYTE,outValue);
     bVar1 = true;
     break;
   case SCR_ARRAY_UINT:
-    AnimTreeParser_ParseArrayParameterValues<unsigned_int>(param_1,param_2,param_3,UINT,param_5);
+    AnimTreeParser_ParseArrayParameterValues<unsigned_int>(scrContext,parser,token,UINT,outValue);
     bVar1 = true;
     break;
   case SCR_ARRAY_INT:
-    AnimTreeParser_ParseArrayParameterValues<int>(param_1,param_2,param_3,INT,param_5);
+    AnimTreeParser_ParseArrayParameterValues<int>(scrContext,parser,token,INT,outValue);
     bVar1 = true;
     break;
   case SCR_ARRAY_USHORT:
-    AnimTreeParser_ParseArrayParameterValues<unsigned_short>(param_1,param_2,param_3,USHORT,param_5)
-    ;
+    AnimTreeParser_ParseArrayParameterValues<unsigned_short>
+              (scrContext,parser,token,USHORT,outValue);
     bVar1 = true;
     break;
   case SCR_ARRAY_SHORT:
-    AnimTreeParser_ParseArrayParameterValues<short>(param_1,param_2,param_3,SHORT,param_5);
+    AnimTreeParser_ParseArrayParameterValues<short>(scrContext,parser,token,SHORT,outValue);
     bVar1 = true;
     break;
   case SCR_ARRAY_FLOAT:
-    AnimTreeParser_ParseArrayParameterValues<float>(param_1,param_2,param_3,FLOAT,param_5);
+    AnimTreeParser_ParseArrayParameterValues<float>(scrContext,parser,token,FLOAT,outValue);
     bVar1 = true;
     break;
   case SCR_ARRAY_STRING:
     AnimTreeParser_ParseArrayParameterValues<enum_scr_string_t>
-              (param_1,param_2,param_3,SCR_STRING,param_5);
+              (scrContext,parser,token,SCR_STRING,outValue);
     bVar1 = true;
   }
   return bVar1;
@@ -1398,24 +1408,24 @@ LAB_141512a80:
 
 void __cdecl
 AnimTreeParser_ParseCustomNodeParameter
-          (scrContext_t *param_1,AnimTreeParser_State *param_2,uint param_3)
+          (scrContext_t *scrContext,AnimTreeParser_State *parser,uint nodeVariable)
 
 {
   char cVar1;
   byte bVar2;
-  scr_string_t sVar3;
-  XAnimNodeTypeID XVar4;
-  bool bVar5;
-  scr_string_t sVar6;
-  int iVar7;
-  scr_string_t sVar8;
-  char *pcVar9;
-  byte bVar10;
-  ulonglong uVar11;
-  uint uVar12;
-  ulonglong uVar13;
-  byte *pbVar14;
-  ulonglong uVar15;
+  scr_string_t name;
+  XAnimNodeTypeID nodeTypeID;
+  bool bVar3;
+  scr_string_t sVar4;
+  int iVar5;
+  scr_string_t stringValue;
+  char *pcVar6;
+  byte bVar7;
+  ulonglong uVar8;
+  uint uVar9;
+  ulonglong uVar10;
+  byte *pbVar11;
+  ulonglong uVar12;
   undefined1 auStackY_1a8 [32];
   XAnimFieldType local_178 [2];
   scr_string_t local_174;
@@ -1425,33 +1435,33 @@ AnimTreeParser_ParseCustomNodeParameter
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  local_170 = param_3;
-  XVar4 = AnimTreeParser_GetNodeType(param_1,param_3);
-  pcVar9 = AnimTreeParser_GetNextToken(param_2);
-  sVar6 = SL_FindLowercaseString(pcVar9);
-  local_174 = sVar6;
-  bVar5 = XAnimFindCustomNodeParameter(XVar4,sVar6,local_178);
-  if (!bVar5) {
-    AnimTreeParser_ParseError(COM_ERR_5990,param_1,param_2,"unrecognized node parameter \'%s\'");
+  local_170 = nodeVariable;
+  nodeTypeID = AnimTreeParser_GetNodeType(scrContext,nodeVariable);
+  pcVar6 = AnimTreeParser_GetNextToken(parser);
+  sVar4 = SL_FindLowercaseString(pcVar6);
+  local_174 = sVar4;
+  bVar3 = XAnimFindCustomNodeParameter(nodeTypeID,sVar4,local_178);
+  if (!bVar3) {
+    AnimTreeParser_ParseError(COM_ERR_5990,scrContext,parser,"unrecognized node parameter \'%s\'");
   }
-  AnimTreeParser_MatchToken(param_1,param_2,"=");
-  pcVar9 = AnimTreeParser_PeekToken(param_2);
-  if ((pcVar9 == (char *)0x0) || (iVar7 = I_stricmp(pcVar9,"["), iVar7 != 0)) {
-    pcVar9 = AnimTreeParser_GetNextToken(param_2);
-    bVar5 = AnimTreeParser_ParseConstantParameterValue
-                      (param_1,param_2,pcVar9,local_178[0],&local_168);
-    if (!bVar5) {
-      SL_ConvertToString(sVar6);
+  AnimTreeParser_MatchToken(scrContext,parser,"=");
+  pcVar6 = AnimTreeParser_PeekToken(parser);
+  if ((pcVar6 == (char *)0x0) || (iVar5 = I_stricmp(pcVar6,"["), iVar5 != 0)) {
+    pcVar6 = AnimTreeParser_GetNextToken(parser);
+    bVar3 = AnimTreeParser_ParseConstantParameterValue
+                      (scrContext,parser,pcVar6,local_178[0],&local_168);
+    if (!bVar3) {
+      SL_ConvertToString(sVar4);
       AnimTreeParser_ParseError
-                (COM_ERR_5993,param_1,param_2,
+                (COM_ERR_5993,scrContext,parser,
                  "setting of node parameter \'%s\' from script is not supported");
       return;
     }
-    if (sVar6 != 0) {
-      uVar12 = GetArrayVariable(param_1,param_3,2);
-      uVar12 = GetArray(param_1,uVar12);
-      uVar12 = GetVariable(param_1,uVar12,sVar6);
-      SetVariableValue(param_1,uVar12,&local_168);
+    if (sVar4 != 0) {
+      uVar9 = GetArrayVariable(scrContext,nodeVariable,2);
+      uVar9 = GetArray(scrContext,uVar9);
+      uVar9 = GetVariable(scrContext,uVar9,sVar4);
+      SetVariableValue(scrContext,uVar9,&local_168);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -1459,121 +1469,121 @@ AnimTreeParser_ParseCustomNodeParameter
                        ,ASSERT_TYPE_ASSERT,"(paramName != ( static_cast< scr_string_t >( 0 ) ))",
                        "%s");
   }
-  AnimTreeParser_MatchToken(param_1,param_2,"[");
-  pcVar9 = AnimTreeParser_GetNextToken(param_2);
-  uVar13 = 0;
-  if (((byte)(*pcVar9 + 0xbfU) < 0x3a) &&
-     ((0x3ffffff43ffffffU >> ((longlong)(char)(*pcVar9 + 0xbfU) & 0x3fU) & 1) != 0)) {
-    uVar11 = 1;
-    cVar1 = pcVar9[1];
-    while ((iVar7 = (int)uVar11, cVar1 != '\0' && (cVar1 != '.'))) {
+  AnimTreeParser_MatchToken(scrContext,parser,"[");
+  pcVar6 = AnimTreeParser_GetNextToken(parser);
+  uVar10 = 0;
+  if (((byte)(*pcVar6 + 0xbfU) < 0x3a) &&
+     ((0x3ffffff43ffffffU >> ((longlong)(char)(*pcVar6 + 0xbfU) & 0x3fU) & 1) != 0)) {
+    uVar8 = 1;
+    cVar1 = pcVar6[1];
+    while ((iVar5 = (int)uVar8, cVar1 != '\0' && (cVar1 != '.'))) {
       if ((0x19 < (byte)(cVar1 + 0x9fU)) &&
          (((0x19 < (byte)(cVar1 + 0xbfU) && (9 < (byte)(cVar1 - 0x30U))) && (cVar1 != '_'))))
       goto LAB_14151329a;
-      uVar11 = (ulonglong)(iVar7 + 1);
-      cVar1 = pcVar9[uVar11];
+      uVar8 = (ulonglong)(iVar5 + 1);
+      cVar1 = pcVar6[uVar8];
     }
-    if (pcVar9[uVar11] != '\0') {
-      if (pcVar9[uVar11] != '.') {
+    if (pcVar6[uVar8] != '\0') {
+      if (pcVar6[uVar8] != '.') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",
                            0x201,ASSERT_TYPE_ASSERT,"(token[pos] == \'.\')","%s");
       }
-      if ((0x39 < (byte)(pcVar9[iVar7 + 1U] + 0xbfU)) ||
-         ((0x3ffffff43ffffffU >> ((longlong)(char)(pcVar9[iVar7 + 1U] + 0xbfU) & 0x3fU) & 1) == 0))
+      if ((0x39 < (byte)(pcVar6[iVar5 + 1U] + 0xbfU)) ||
+         ((0x3ffffff43ffffffU >> ((longlong)(char)(pcVar6[iVar5 + 1U] + 0xbfU) & 0x3fU) & 1) == 0))
       goto LAB_14151329a;
-      uVar12 = iVar7 + 2;
-      uVar13 = (ulonglong)uVar12;
-      cVar1 = pcVar9[uVar13];
+      uVar9 = iVar5 + 2;
+      uVar10 = (ulonglong)uVar9;
+      cVar1 = pcVar6[uVar10];
       while (cVar1 != '\0') {
         if (((0x19 < (byte)(cVar1 + 0x9fU)) && (0x19 < (byte)(cVar1 + 0xbfU))) &&
            ((9 < (byte)(cVar1 - 0x30U) && (cVar1 != '_')))) goto LAB_14151329a;
-        uVar12 = (int)uVar13 + 1;
-        uVar13 = (ulonglong)uVar12;
-        cVar1 = pcVar9[uVar13];
+        uVar9 = (int)uVar10 + 1;
+        uVar10 = (ulonglong)uVar9;
+        cVar1 = pcVar6[uVar10];
       }
-      uVar13 = (ulonglong)(uVar12 - (iVar7 + 1U));
+      uVar10 = (ulonglong)(uVar9 - (iVar5 + 1U));
     }
-    if (0x100 < iVar7 + 1U) {
+    if (0x100 < iVar5 + 1U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",
                          0xd9,ASSERT_TYPE_ASSERT,"(length + 1 < maxLowerStringSize)","%s");
     }
-    if (iVar7 != 0) {
-      pbVar14 = local_158;
-      uVar15 = uVar11;
+    if (iVar5 != 0) {
+      pbVar11 = local_158;
+      uVar12 = uVar8;
       do {
-        bVar2 = pbVar14[(longlong)pcVar9 - (longlong)local_158];
-        bVar10 = bVar2 | 0x20;
+        bVar2 = pbVar11[(longlong)pcVar6 - (longlong)local_158];
+        bVar7 = bVar2 | 0x20;
         if (0x19 < (int)(char)bVar2 - 0x41U) {
-          bVar10 = bVar2;
+          bVar7 = bVar2;
         }
-        *pbVar14 = bVar10;
-        uVar15 = uVar15 - 1;
-        pbVar14 = pbVar14 + 1;
-      } while (uVar15 != 0);
+        *pbVar11 = bVar7;
+        uVar12 = uVar12 - 1;
+        pbVar11 = pbVar11 + 1;
+      } while (uVar12 != 0);
     }
-    local_158[uVar11] = 0;
-    sVar6 = SL_GetStringOfSize((char *)local_158,0,(ulonglong)(iVar7 + 1U),4);
-    iVar7 = (int)uVar13;
-    if (iVar7 == 0) {
-      sVar8 = 0;
+    local_158[uVar8] = 0;
+    sVar4 = SL_GetStringOfSize((char *)local_158,0,(ulonglong)(iVar5 + 1U),4);
+    iVar5 = (int)uVar10;
+    if (iVar5 == 0) {
+      stringValue = 0;
     }
     else {
-      if (0x100 < iVar7 + 1U) {
+      if (0x100 < iVar5 + 1U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",
                            0xd9,ASSERT_TYPE_ASSERT,"(length + 1 < maxLowerStringSize)","%s");
       }
-      if (iVar7 != 0) {
-        pbVar14 = local_158;
-        uVar15 = uVar13;
+      if (iVar5 != 0) {
+        pbVar11 = local_158;
+        uVar12 = uVar10;
         do {
-          bVar2 = pbVar14[(longlong)(pcVar9 + ((uVar11 + 1) - (longlong)local_158))];
-          bVar10 = bVar2 | 0x20;
+          bVar2 = pbVar11[(longlong)(pcVar6 + ((uVar8 + 1) - (longlong)local_158))];
+          bVar7 = bVar2 | 0x20;
           if (0x19 < (int)(char)bVar2 - 0x41U) {
-            bVar10 = bVar2;
+            bVar7 = bVar2;
           }
-          *pbVar14 = bVar10;
-          uVar15 = uVar15 - 1;
-          pbVar14 = pbVar14 + 1;
-        } while (uVar15 != 0);
+          *pbVar11 = bVar7;
+          uVar12 = uVar12 - 1;
+          pbVar11 = pbVar11 + 1;
+        } while (uVar12 != 0);
       }
-      local_158[uVar13] = 0;
-      sVar8 = SL_FindString((char *)local_158);
-      if (sVar8 == 0) {
+      local_158[uVar10] = 0;
+      stringValue = SL_FindString((char *)local_158);
+      if (stringValue == 0) {
         AnimTreeParser_ParseError
-                  (COM_ERR_5991,param_1,param_2,"Game parameter field \'%*s\' not recognized");
+                  (COM_ERR_5991,scrContext,parser,"Game parameter field \'%*s\' not recognized");
       }
     }
-    sVar3 = local_174;
+    name = local_174;
     if (local_174 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",
                          0x21b,ASSERT_TYPE_ASSERT,
                          "(paramName != ( static_cast< scr_string_t >( 0 ) ))","%s");
     }
-    if (sVar6 == 0) {
+    if (sVar4 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",
                          0x21c,ASSERT_TYPE_ASSERT,
                          "(gameParameterName != ( static_cast< scr_string_t >( 0 ) ))","%s");
     }
-    uVar12 = GetArrayVariable(param_1,local_170,3);
-    uVar12 = GetArray(param_1,uVar12);
-    uVar12 = GetVariable(param_1,uVar12,sVar3);
-    uVar12 = GetArray(param_1,uVar12);
-    AnimTreeParser_SetConstStringArrayValue(param_1,uVar12,0,sVar6);
-    if (sVar8 != 0) {
-      AnimTreeParser_SetConstStringArrayValue(param_1,uVar12,1,sVar8);
+    uVar9 = GetArrayVariable(scrContext,local_170,3);
+    uVar9 = GetArray(scrContext,uVar9);
+    uVar9 = GetVariable(scrContext,uVar9,name);
+    uVar9 = GetArray(scrContext,uVar9);
+    AnimTreeParser_SetConstStringArrayValue(scrContext,uVar9,0,sVar4);
+    if (stringValue != 0) {
+      AnimTreeParser_SetConstStringArrayValue(scrContext,uVar9,1,stringValue);
     }
-    SL_RemoveRefToString(sVar6);
+    SL_RemoveRefToString(sVar4);
   }
   else {
 LAB_14151329a:
-    AnimTreeParser_ParseError(COM_ERR_5992,param_1,param_2,"invalid game parameter \'%s\'");
+    AnimTreeParser_ParseError(COM_ERR_5992,scrContext,parser,"invalid game parameter \'%s\'");
   }
-  AnimTreeParser_MatchToken(param_1,param_2,"]");
+  AnimTreeParser_MatchToken(scrContext,parser,"]");
   return;
 }
 
@@ -1589,8 +1599,8 @@ LAB_14151329a:
 
 XAnimNodeTypeID __cdecl
 AnimTreeParser_ParseNodeTypeAndProperties
-          (scrContext_t *param_1,AnimTreeParser_State *param_2,uint param_3,uint *param_4,
-          XAnimSyncGroupID *param_5,uint *param_6)
+          (scrContext_t *scrContext,AnimTreeParser_State *parser,uint nodeArray,uint *outNodeFlags,
+          XAnimSyncGroupID *outSyncGroup,uint *outLOD)
 
 {
   byte bVar1;
@@ -1600,16 +1610,16 @@ AnimTreeParser_ParseNodeTypeAndProperties
   XAnimNodeTypeID XVar5;
   int iVar6;
   uint uVar7;
-  scr_string_t sVar8;
-  uint uVar9;
+  scr_string_t nodeTypeName;
+  uint uVar8;
+  char *pcVar9;
   char *pcVar10;
-  char *pcVar11;
-  byte *pbVar12;
-  longlong lVar13;
-  ulonglong uVar14;
-  uint uVar15;
-  byte *pbVar16;
-  AnimTreeParser_Property *pAVar17;
+  byte *pbVar11;
+  longlong lVar12;
+  ulonglong uVar13;
+  uint uVar14;
+  byte *pbVar15;
+  AnimTreeParser_Property *pAVar16;
   XAnimSyncGroupID local_res10;
   XAnimNodeTypeID local_68 [4];
   uint local_64;
@@ -1617,117 +1627,117 @@ AnimTreeParser_ParseNodeTypeAndProperties
   VariableUnion local_58;
   undefined1 local_50;
   
-  uVar15 = 0;
+  uVar14 = 0;
   local_64 = 0;
-  if (param_4 == (uint *)0x0) {
+  if (outNodeFlags == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x397
                        ,ASSERT_TYPE_ASSERT,"(outNodeFlags != 0)","%s");
   }
-  if (param_5 == (XAnimSyncGroupID *)0x0) {
+  if (outSyncGroup == (XAnimSyncGroupID *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x398
                        ,ASSERT_TYPE_ASSERT,"(outSyncGroup != 0)","%s");
   }
-  if (param_6 == (uint *)0x0) {
+  if (outLOD == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x399
                        ,ASSERT_TYPE_ASSERT,"(outLOD != 0)","%s");
   }
   local_60 = 5;
-  AnimTreeParser_MatchToken(param_1,param_2,":");
-  pcVar10 = param_2->pos;
+  AnimTreeParser_MatchToken(scrContext,parser,":");
+  pcVar9 = parser->pos;
   XVar3 = COUNT;
   uVar7 = 5;
-  while (pcVar10 != (char *)0x0) {
-    pcVar11 = param_2->nextToken;
-    if (pcVar11 == (char *)0x0) {
-      if (pcVar10 != (char *)0x0) {
-        pcVar10 = Com_Parse(&param_2->pos);
-        param_2->nextToken = pcVar10;
-        if (pcVar10 == (char *)0x0) {
+  while (pcVar9 != (char *)0x0) {
+    pcVar10 = parser->nextToken;
+    if (pcVar10 == (char *)0x0) {
+      if (pcVar9 != (char *)0x0) {
+        pcVar9 = Com_Parse(&parser->pos);
+        parser->nextToken = pcVar9;
+        if (pcVar9 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp"
                              ,0x110,ASSERT_TYPE_ASSERT,"(p->nextToken != 0)","%s");
         }
-        pcVar11 = param_2->nextToken;
+        pcVar10 = parser->nextToken;
         goto LAB_14151497e;
       }
     }
     else {
 LAB_14151497e:
-      if ((pcVar11 != (char *)0x0) && (iVar6 = I_stricmp(pcVar11,"{"), uVar7 = local_60, iVar6 == 0)
+      if ((pcVar10 != (char *)0x0) && (iVar6 = I_stricmp(pcVar10,"{"), uVar7 = local_60, iVar6 == 0)
          ) break;
     }
-    pbVar16 = (byte *)param_2->nextToken;
+    pbVar15 = (byte *)parser->nextToken;
     local_68[0] = XANIM_NODE_TYPE_INVALID;
-    if ((pbVar16 == (byte *)0x0) && (param_2->pos != (char *)0x0)) {
-      pcVar10 = Com_Parse(&param_2->pos);
-      param_2->nextToken = pcVar10;
-      if (pcVar10 == (char *)0x0) {
+    if ((pbVar15 == (byte *)0x0) && (parser->pos != (char *)0x0)) {
+      pcVar9 = Com_Parse(&parser->pos);
+      parser->nextToken = pcVar9;
+      if (pcVar9 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",
                            0x110,ASSERT_TYPE_ASSERT,"(p->nextToken != 0)","%s");
       }
-      pbVar16 = (byte *)param_2->nextToken;
+      pbVar15 = (byte *)parser->nextToken;
     }
-    uVar14 = 0;
-    pAVar17 = s_nodeProperties;
+    uVar13 = 0;
+    pAVar16 = s_nodeProperties;
     do {
-      if (pAVar17->name == (char *)0x0) {
+      if (pAVar16->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      if (pbVar16 == (byte *)0x0) {
+      if (pbVar15 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      pbVar12 = pbVar16;
-      lVar13 = 0x7fffffff;
+      pbVar11 = pbVar15;
+      lVar12 = 0x7fffffff;
 LAB_141514a88:
-      bVar1 = pbVar12[(longlong)pAVar17->name - (longlong)pbVar16];
-      uVar15 = (uint)bVar1;
-      bVar2 = *pbVar12;
-      pbVar12 = pbVar12 + 1;
+      bVar1 = pbVar11[(longlong)pAVar16->name - (longlong)pbVar15];
+      uVar14 = (uint)bVar1;
+      bVar2 = *pbVar11;
+      pbVar11 = pbVar11 + 1;
       local_res10 = XVar3;
-      if (lVar13 == 0) goto LAB_141514acd;
+      if (lVar12 == 0) goto LAB_141514acd;
       if ((uint)bVar1 == (uint)bVar2) {
 LAB_141514ac9:
-        lVar13 = lVar13 + -1;
-        if (uVar15 != 0) goto LAB_141514a88;
+        lVar12 = lVar12 + -1;
+        if (uVar14 != 0) goto LAB_141514a88;
 LAB_141514acd:
-        uVar7 = s_nodeProperties[uVar14].flag;
-        AnimTreeParser_GetNextToken(param_2);
-        uVar15 = local_64 | uVar7;
-        local_64 = uVar15;
+        uVar7 = s_nodeProperties[uVar13].flag;
+        AnimTreeParser_GetNextToken(parser);
+        uVar14 = local_64 | uVar7;
+        local_64 = uVar14;
         if ((uVar7 & 3) != 0) {
-          pcVar10 = param_2->nextToken;
-          if (pcVar10 == (char *)0x0) {
-            if (param_2->pos != (char *)0x0) {
-              pcVar10 = Com_Parse(&param_2->pos);
-              param_2->nextToken = pcVar10;
-              if (pcVar10 == (char *)0x0) {
+          pcVar9 = parser->nextToken;
+          if (pcVar9 == (char *)0x0) {
+            if (parser->pos != (char *)0x0) {
+              pcVar9 = Com_Parse(&parser->pos);
+              parser->nextToken = pcVar9;
+              if (pcVar9 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp"
                                    ,0x110,ASSERT_TYPE_ASSERT,"(p->nextToken != 0)","%s");
               }
-              pcVar10 = param_2->nextToken;
-              if (pcVar10 != (char *)0x0) goto LAB_141514b66;
+              pcVar9 = parser->nextToken;
+              if (pcVar9 != (char *)0x0) goto LAB_141514b66;
             }
           }
           else {
 LAB_141514b66:
-            if ((byte)(*pcVar10 - 0x30U) < 10) {
-              uVar7 = I_atoui(pcVar10);
+            if ((byte)(*pcVar9 - 0x30U) < 10) {
+              uVar7 = I_atoui(pcVar9);
               local_res10 = (XAnimSyncGroupID)uVar7;
               if (3 < uVar7) {
                 AnimTreeParser_ParseError
-                          (COM_ERR_5996,param_1,param_2,
+                          (COM_ERR_5996,scrContext,parser,
                            "invalid sync group number \'%s\'. Valid range is 0..%d");
               }
-              AnimTreeParser_GetNextToken(param_2);
+              AnimTreeParser_GetNextToken(parser);
               goto LAB_1415150a2;
             }
           }
@@ -1739,179 +1749,180 @@ LAB_1415150a2:
         }
         goto LAB_141514fe0;
       }
-      uVar15 = bVar1 + 0x20;
+      uVar14 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
-        uVar15 = (uint)bVar1;
+        uVar14 = (uint)bVar1;
       }
       uVar7 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
         uVar7 = (uint)bVar2;
       }
-      if (uVar15 == uVar7) goto LAB_141514ac9;
-      uVar15 = (int)uVar14 + 1;
-      uVar14 = (ulonglong)uVar15;
-      pAVar17 = pAVar17 + 1;
-    } while (uVar15 < 0xe);
-    pcVar10 = param_2->nextToken;
-    if ((pcVar10 == (char *)0x0) && (param_2->pos != (char *)0x0)) {
-      pcVar10 = Com_Parse(&param_2->pos);
-      param_2->nextToken = pcVar10;
-      if (pcVar10 == (char *)0x0) {
+      if (uVar14 == uVar7) goto LAB_141514ac9;
+      uVar14 = (int)uVar13 + 1;
+      uVar13 = (ulonglong)uVar14;
+      pAVar16 = pAVar16 + 1;
+    } while (uVar14 < 0xe);
+    pcVar9 = parser->nextToken;
+    if ((pcVar9 == (char *)0x0) && (parser->pos != (char *)0x0)) {
+      pcVar9 = Com_Parse(&parser->pos);
+      parser->nextToken = pcVar9;
+      if (pcVar9 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",
                            0x110,ASSERT_TYPE_ASSERT,"(p->nextToken != 0)","%s");
       }
-      pcVar10 = param_2->nextToken;
+      pcVar9 = parser->nextToken;
     }
-    sVar8 = SL_FindLowercaseString(pcVar10);
-    if ((sVar8 == 0) || (bVar4 = XAnimFindNodeTypeByName(sVar8,local_68), !bVar4)) {
-      pcVar10 = param_2->nextToken;
-      if (pcVar10 == (char *)0x0) {
-        if (param_2->pos != (char *)0x0) {
-          pcVar10 = Com_Parse(&param_2->pos);
-          param_2->nextToken = pcVar10;
-          if (pcVar10 == (char *)0x0) {
+    nodeTypeName = SL_FindLowercaseString(pcVar9);
+    if ((nodeTypeName == 0) || (bVar4 = XAnimFindNodeTypeByName(nodeTypeName,local_68), !bVar4)) {
+      pcVar9 = parser->nextToken;
+      if (pcVar9 == (char *)0x0) {
+        if (parser->pos != (char *)0x0) {
+          pcVar9 = Com_Parse(&parser->pos);
+          parser->nextToken = pcVar9;
+          if (pcVar9 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp"
                                ,0x110,ASSERT_TYPE_ASSERT,"(p->nextToken != 0)","%s");
           }
-          pcVar10 = param_2->nextToken;
-          if (pcVar10 != (char *)0x0) goto LAB_141514ef6;
+          pcVar9 = parser->nextToken;
+          if (pcVar9 != (char *)0x0) goto LAB_141514ef6;
         }
       }
       else {
 LAB_141514ef6:
-        iVar6 = I_stricmp(pcVar10,"lod_cull");
+        iVar6 = I_stricmp(pcVar9,"lod_cull");
         if (iVar6 == 0) {
-          AnimTreeParser_GetNextToken(param_2);
-          AnimTreeParser_MatchToken(param_1,param_2,"(");
-          pcVar10 = AnimTreeParser_PeekToken(param_2);
+          AnimTreeParser_GetNextToken(parser);
+          AnimTreeParser_MatchToken(scrContext,parser,"(");
+          pcVar9 = AnimTreeParser_PeekToken(parser);
           local_60 = 4;
-          if ((pcVar10 == (char *)0x0) || (9 < (byte)(*pcVar10 - 0x30U))) {
+          if ((pcVar9 == (char *)0x0) || (9 < (byte)(*pcVar9 - 0x30U))) {
             AnimTreeParser_ParseError
-                      (COM_ERR_5995,param_1,param_2,"expected valid LOD level, found \'%s\' instead"
-                      );
+                      (COM_ERR_5995,scrContext,parser,
+                       "expected valid LOD level, found \'%s\' instead");
           }
           else {
-            uVar15 = I_atoui(pcVar10);
-            local_60 = uVar15;
-            AnimTreeParser_GetNextToken(param_2);
-            if (3 < uVar15) {
+            uVar14 = I_atoui(pcVar9);
+            local_60 = uVar14;
+            AnimTreeParser_GetNextToken(parser);
+            if (3 < uVar14) {
               AnimTreeParser_ParseError
-                        (COM_ERR_5994,param_1,param_2,"LOD level out of range (found %d, max is %d)"
-                        );
+                        (COM_ERR_5994,scrContext,parser,
+                         "LOD level out of range (found %d, max is %d)");
             }
           }
-          AnimTreeParser_MatchToken(param_1,param_2,")");
-          uVar15 = local_64;
+          AnimTreeParser_MatchToken(scrContext,parser,")");
+          uVar14 = local_64;
           goto LAB_141514fe0;
         }
       }
-      AnimTreeParser_GetNextToken(param_2);
-      AnimTreeParser_ParseError(COM_ERR_5997,param_1,param_2,"unrecognized property \'%s\'");
-      uVar15 = local_64;
+      AnimTreeParser_GetNextToken(parser);
+      AnimTreeParser_ParseError(COM_ERR_5997,scrContext,parser,"unrecognized property \'%s\'");
+      uVar14 = local_64;
     }
     else {
-      AnimTreeParser_GetNextToken(param_2);
-      AnimTreeParser_SetNodeType(param_1,param_2,param_3,local_68[0]);
-      pcVar10 = param_2->nextToken;
-      if (pcVar10 == (char *)0x0) {
-        uVar15 = local_64;
-        if (param_2->pos != (char *)0x0) {
-          pcVar10 = Com_Parse(&param_2->pos);
-          param_2->nextToken = pcVar10;
-          if (pcVar10 == (char *)0x0) {
+      AnimTreeParser_GetNextToken(parser);
+      AnimTreeParser_SetNodeType(scrContext,parser,nodeArray,local_68[0]);
+      pcVar9 = parser->nextToken;
+      if (pcVar9 == (char *)0x0) {
+        uVar14 = local_64;
+        if (parser->pos != (char *)0x0) {
+          pcVar9 = Com_Parse(&parser->pos);
+          parser->nextToken = pcVar9;
+          if (pcVar9 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp"
                                ,0x110,ASSERT_TYPE_ASSERT,"(p->nextToken != 0)","%s");
           }
-          pcVar10 = param_2->nextToken;
-          uVar15 = local_64;
-          if (pcVar10 != (char *)0x0) goto LAB_141514c92;
+          pcVar9 = parser->nextToken;
+          uVar14 = local_64;
+          if (pcVar9 != (char *)0x0) goto LAB_141514c92;
         }
       }
       else {
 LAB_141514c92:
-        iVar6 = I_stricmp(pcVar10,"(");
-        uVar15 = local_64;
+        iVar6 = I_stricmp(pcVar9,"(");
+        uVar14 = local_64;
         if (iVar6 == 0) {
-          AnimTreeParser_MatchToken(param_1,param_2,"(");
-          pcVar10 = param_2->pos;
-          while (pcVar10 != (char *)0x0) {
-            pcVar11 = param_2->nextToken;
-            if (pcVar11 == (char *)0x0) {
-              if (pcVar10 != (char *)0x0) {
-                pcVar10 = Com_Parse(&param_2->pos);
-                param_2->nextToken = pcVar10;
-                if (pcVar10 == (char *)0x0) {
+          AnimTreeParser_MatchToken(scrContext,parser,"(");
+          pcVar9 = parser->pos;
+          while (pcVar9 != (char *)0x0) {
+            pcVar10 = parser->nextToken;
+            if (pcVar10 == (char *)0x0) {
+              if (pcVar9 != (char *)0x0) {
+                pcVar9 = Com_Parse(&parser->pos);
+                parser->nextToken = pcVar9;
+                if (pcVar9 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp"
                                      ,0x110,ASSERT_TYPE_ASSERT,"(p->nextToken != 0)","%s");
                 }
-                pcVar11 = param_2->nextToken;
-                if (pcVar11 != (char *)0x0) goto LAB_141514d1f;
+                pcVar10 = parser->nextToken;
+                if (pcVar10 != (char *)0x0) goto LAB_141514d1f;
               }
             }
             else {
 LAB_141514d1f:
-              if ((*pcVar11 == ')') && (pcVar11[1] == '\0')) break;
+              if ((*pcVar10 == ')') && (pcVar10[1] == '\0')) break;
             }
-            AnimTreeParser_ParseCustomNodeParameter(param_1,param_2,param_3);
-            pcVar10 = param_2->nextToken;
-            if (pcVar10 == (char *)0x0) {
-              if (param_2->pos != (char *)0x0) {
-                pcVar10 = Com_Parse(&param_2->pos);
-                param_2->nextToken = pcVar10;
-                if (pcVar10 == (char *)0x0) {
+            AnimTreeParser_ParseCustomNodeParameter(scrContext,parser,nodeArray);
+            pcVar9 = parser->nextToken;
+            if (pcVar9 == (char *)0x0) {
+              if (parser->pos != (char *)0x0) {
+                pcVar9 = Com_Parse(&parser->pos);
+                parser->nextToken = pcVar9;
+                if (pcVar9 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp"
                                      ,0x110,ASSERT_TYPE_ASSERT,"(p->nextToken != 0)","%s");
                 }
-                pcVar10 = param_2->nextToken;
-                if (pcVar10 != (char *)0x0) goto LAB_141514d97;
+                pcVar9 = parser->nextToken;
+                if (pcVar9 != (char *)0x0) goto LAB_141514d97;
                 goto LAB_141514dab;
               }
 LAB_141514db2:
               AnimTreeParser_ParseError
-                        (COM_ERR_5983,param_1,param_2,"expected \'%s\', but reached end of file");
+                        (COM_ERR_5983,scrContext,parser,"expected \'%s\', but reached end of file");
             }
             else {
 LAB_141514d97:
-              iVar6 = I_stricmp(pcVar10,")");
+              iVar6 = I_stricmp(pcVar9,")");
               if (iVar6 != 0) {
 LAB_141514dab:
-                if (param_2->pos == (char *)0x0) goto LAB_141514db2;
-                pcVar10 = AnimTreeParser_GetNextToken(param_2);
-                iVar6 = I_stricmp(pcVar10,",");
+                if (parser->pos == (char *)0x0) goto LAB_141514db2;
+                pcVar9 = AnimTreeParser_GetNextToken(parser);
+                iVar6 = I_stricmp(pcVar9,",");
                 if (iVar6 != 0) {
                   AnimTreeParser_ParseError
-                            (COM_ERR_5984,param_1,param_2,"expected \'%s\', found \'%s\' instead");
+                            (COM_ERR_5984,scrContext,parser,"expected \'%s\', found \'%s\' instead")
+                  ;
                 }
               }
             }
-            pcVar10 = param_2->pos;
+            pcVar9 = parser->pos;
           }
-          AnimTreeParser_MatchToken(param_1,param_2,")");
-          uVar15 = local_64;
+          AnimTreeParser_MatchToken(scrContext,parser,")");
+          uVar14 = local_64;
         }
       }
     }
 LAB_141514fe0:
     XVar3 = local_res10;
     uVar7 = local_60;
-    pcVar10 = param_2->pos;
+    pcVar9 = parser->pos;
   }
-  uVar9 = FindArrayVariable(param_1,param_3,1);
-  if (uVar9 == 0) {
+  uVar8 = FindArrayVariable(scrContext,nodeArray,1);
+  if (uVar8 == 0) {
     local_50 = 6;
-    local_58.uintValue = uVar9;
-    uVar9 = GetArrayVariable(param_1,param_3,1);
-    SetVariableValue(param_1,uVar9,(VariableValue *)&local_58);
+    local_58.uintValue = uVar8;
+    uVar8 = GetArrayVariable(scrContext,nodeArray,1);
+    SetVariableValue(scrContext,uVar8,(VariableValue *)&local_58);
   }
-  *param_4 = uVar15;
-  *param_5 = XVar3;
-  *param_6 = uVar7;
-  XVar5 = AnimTreeParser_GetNodeType(param_1,param_3);
+  *outNodeFlags = uVar14;
+  *outSyncGroup = XVar3;
+  *outLOD = uVar7;
+  XVar5 = AnimTreeParser_GetNodeType(scrContext,nodeArray);
   return XVar5;
 }
 
@@ -1926,19 +1937,19 @@ LAB_141514fe0:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-AnimTreeParser_CreatePlaceholderAnimation(scrContext_t *param_1,uint param_2,bool param_3)
+AnimTreeParser_CreatePlaceholderAnimation(scrContext_t *scrContext,uint parentNode,bool looping)
 
 {
-  scr_string_t sVar1;
-  char *pcVar2;
+  scr_string_t stringValue;
+  char *str;
   
-  pcVar2 = "void";
-  if (param_3) {
-    pcVar2 = "void_loop";
+  str = "void";
+  if (looping) {
+    str = "void_loop";
   }
-  sVar1 = SL_GetString_(pcVar2,0,4);
-  GetVariable(param_1,param_2,sVar1);
-  SL_RemoveRefToString(sVar1);
+  stringValue = SL_GetString_(str,0,4);
+  GetVariable(scrContext,parentNode,stringValue);
+  SL_RemoveRefToString(stringValue);
   return;
 }
 
@@ -1977,8 +1988,9 @@ AnimTreeParser_CreatePlaceholderAnimation(scrContext_t *param_1,uint param_2,boo
 
 bool __cdecl
 AnimTreeParser_ParseNode
-          (scrContext_t *param_1,AnimTreeParser_State *param_2,uint param_3,scr_string_t param_4,
-          uint param_5,XAnimSyncGroupID param_6,char *param_7,uint param_8)
+          (scrContext_t *scrContext,AnimTreeParser_State *parser,uint parentNode,
+          scr_string_t nodeName,uint inheritedFlags,XAnimSyncGroupID inheritedSyncGroup,
+          char *baseAssetName,uint inheritedLOD)
 
 {
   bool bVar1;
@@ -1986,14 +1998,14 @@ AnimTreeParser_ParseNode
   bool bVar3;
   char cVar4;
   uint uVar5;
-  scr_string_t sVar6;
-  int iVar7;
-  uint uVar8;
+  scr_string_t name;
+  int iVar6;
+  uint nodeArray;
+  uint uVar7;
+  char *pcVar8;
   uint uVar9;
-  char *pcVar10;
-  uint uVar11;
-  uint uVar12;
-  XAnimSyncGroupID XVar13;
+  uint uVar10;
+  XAnimSyncGroupID XVar11;
   XAnimSyncGroupID local_res10 [8];
   uint local_res18;
   XAnimNodeTypeID local_58;
@@ -2008,46 +2020,46 @@ AnimTreeParser_ParseNode
   local_4c = 5;
   local_54 = 0;
   local_res10[0] = COUNT;
-  uVar8 = 0;
-  local_res18 = param_3;
-  uVar5 = FindVariable(param_1,param_3,param_4);
+  nodeArray = 0;
+  local_res18 = parentNode;
+  uVar5 = FindVariable(scrContext,parentNode,nodeName);
   if (uVar5 != 0) {
     Com_UngetToken();
-    AnimTreeParser_ParseError(COM_ERR_5998,param_1,param_2,"duplicate animation");
+    AnimTreeParser_ParseError(COM_ERR_5998,scrContext,parser,"duplicate animation");
   }
-  local_50 = GetVariable(param_1,param_3,param_4);
+  local_50 = GetVariable(scrContext,parentNode,nodeName);
   bVar3 = false;
-  uVar5 = FindVariable(param_1,param_2->names,param_4);
-  if ((uVar5 != 0) || (bVar1 = Cloth_XAnimNode_IsClothNodeName(param_4), bVar1)) {
+  uVar5 = FindVariable(scrContext,parser->names,nodeName);
+  if ((uVar5 != 0) || (bVar1 = Cloth_XAnimNode_IsClothNodeName(nodeName), bVar1)) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if (((param_7 != (char *)0x0) && (bVar1 == false)) && (sVar6 = SL_FindString(param_7), sVar6 != 0)
-     ) {
-    uVar5 = FindVariable(param_1,param_2->names,sVar6);
+  if (((baseAssetName != (char *)0x0) && (bVar1 == false)) &&
+     (name = SL_FindString(baseAssetName), name != 0)) {
+    uVar5 = FindVariable(scrContext,parser->names,name);
     bVar1 = uVar5 != 0;
   }
-  if ((param_2->forceIndexMatch != false) &&
+  if ((parser->forceIndexMatch != false) &&
      (bVar2 = Com_GameMode_SupportsFeature(CHECK_MISSING_ATR_XANIMS), bVar2)) {
     bVar3 = true;
     bVar1 = false;
   }
-  pcVar10 = AnimTreeParser_PeekToken(param_2);
-  XVar13 = COUNT;
-  if ((pcVar10 == (char *)0x0) || (iVar7 = I_stricmp(pcVar10,"{"), iVar7 != 0)) {
-    pcVar10 = AnimTreeParser_PeekToken(param_2);
-    if ((pcVar10 == (char *)0x0) || (iVar7 = I_stricmp(pcVar10,":"), iVar7 != 0)) {
+  pcVar8 = AnimTreeParser_PeekToken(parser);
+  XVar11 = COUNT;
+  if ((pcVar8 == (char *)0x0) || (iVar6 = I_stricmp(pcVar8,"{"), iVar6 != 0)) {
+    pcVar8 = AnimTreeParser_PeekToken(parser);
+    if ((pcVar8 == (char *)0x0) || (iVar6 = I_stricmp(pcVar8,":"), iVar6 != 0)) {
       local_58 = XANIM_NODE_TYPE_ANIMPARTS;
       uVar5 = 0;
     }
     else {
-      uVar8 = GetArray(param_1,local_50);
+      nodeArray = GetArray(scrContext,local_50);
       local_58 = AnimTreeParser_ParseNodeTypeAndProperties
-                           (param_1,param_2,uVar8,&local_54,local_res10,&local_4c);
+                           (scrContext,parser,nodeArray,&local_54,local_res10,&local_4c);
       uVar5 = local_54;
-      XVar13 = local_res10[0];
+      XVar11 = local_res10[0];
       if (local_58 == XANIM_NODE_TYPE_INVALID) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",
@@ -2057,41 +2069,41 @@ AnimTreeParser_ParseNode
   }
   else {
     local_58 = XANIM_NODE_TYPE_BLEND;
-    uVar8 = GetArray(param_1,local_50);
-    AnimTreeParser_SetNodeType(param_1,param_2,uVar8,XANIM_NODE_TYPE_BLEND);
+    nodeArray = GetArray(scrContext,local_50);
+    AnimTreeParser_SetNodeType(scrContext,parser,nodeArray,XANIM_NODE_TYPE_BLEND);
     uVar5 = 0;
   }
   local_50 = (uint)bVar1;
   if ((uVar5 >> 0xd & 1) != 0) {
     local_50 = 1;
   }
-  if (((param_6 != COUNT) && (XVar13 != COUNT)) && (param_6 != XVar13)) {
-    SL_ConvertToString(param_4);
+  if (((inheritedSyncGroup != COUNT) && (XVar11 != COUNT)) && (inheritedSyncGroup != XVar11)) {
+    SL_ConvertToString(nodeName);
     AnimTreeParser_ParseError
-              (COM_ERR_5999,param_1,param_2,
+              (COM_ERR_5999,scrContext,parser,
                "Sync group \'%d\' specified by node \'%s\' is different from the inherited sync group \'%d\'."
               );
   }
-  uVar9 = local_4c;
-  if ((local_4c != 5) && (param_8 < local_4c)) {
-    SL_ConvertToString(param_4);
+  uVar7 = local_4c;
+  if ((local_4c != 5) && (inheritedLOD < local_4c)) {
+    SL_ConvertToString(nodeName);
     AnimTreeParser_ParseError
-              (COM_ERR_6000,param_1,param_2,
+              (COM_ERR_6000,scrContext,parser,
                "LOD level \'%d\' for node \'%s\' should be less than inherited LOD level \'%d\'");
   }
   if (local_58 == XANIM_NODE_TYPE_ANIMPARTS) {
     if ((char)local_50 != '\0') {
       return true;
     }
-    if ((param_5 & 8) != 0) {
+    if ((inheritedFlags & 8) != 0) {
       return true;
     }
     if (bVar3) {
-      pcVar10 = SL_ConvertToString(param_4);
-      if (param_7 != (char *)0x0) {
-        pcVar10 = param_7;
+      pcVar8 = SL_ConvertToString(nodeName);
+      if (baseAssetName != (char *)0x0) {
+        pcVar8 = baseAssetName;
       }
-      bVar3 = DB_AssetQuery_Query(ASSET_TYPE_XANIMPARTS,pcVar10,(DBAssetQuery *)&local_48);
+      bVar3 = DB_AssetQuery_Query(ASSET_TYPE_XANIMPARTS,pcVar8,(DBAssetQuery *)&local_48);
       if (bVar3) {
         if (local_3e == '\0') {
           return true;
@@ -2103,7 +2115,7 @@ AnimTreeParser_ParseNode
     }
     goto LAB_141513f0d;
   }
-  if (uVar8 == 0) {
+  if (nodeArray == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x48e
                        ,ASSERT_TYPE_ASSERT,"(newNodeArray != 0)","%s");
@@ -2112,61 +2124,62 @@ AnimTreeParser_ParseNode
   if (bVar3) {
     cVar4 = '\x01';
   }
-  uVar11 = param_5;
-  if (((uVar5 & 8) != 0) && (((param_5 & 8) != 0 || (cVar4 != '\0')))) {
-    uVar11 = param_5 | 8;
+  uVar9 = inheritedFlags;
+  if (((uVar5 & 8) != 0) && (((inheritedFlags & 8) != 0 || (cVar4 != '\0')))) {
+    uVar9 = inheritedFlags | 8;
   }
-  uVar12 = uVar11 | 1;
+  uVar10 = uVar9 | 1;
   if ((uVar5 & 1) == 0) {
-    uVar12 = uVar11;
+    uVar10 = uVar9;
   }
-  if ((param_5 >> 0xf & 1) != 0) {
+  if ((inheritedFlags >> 0xf & 1) != 0) {
     uVar5 = uVar5 | 0x8000;
   }
-  if (uVar9 < param_8) {
-    param_8 = uVar9;
+  if (uVar7 < inheritedLOD) {
+    inheritedLOD = uVar7;
   }
-  uVar11 = GetArraySize(param_1,uVar8);
-  AnimTreeParser_MatchToken(param_1,param_2,"{");
-  uVar9 = uVar12 | 0x8000;
+  uVar9 = GetArraySize(scrContext,nodeArray);
+  AnimTreeParser_MatchToken(scrContext,parser,"{");
+  uVar7 = uVar10 | 0x8000;
   if ((uVar5 & 0x8000) == 0) {
-    uVar9 = uVar12;
+    uVar7 = uVar10;
   }
-  AnimTreeParser_ParseNodeList(param_1,param_2,uVar8,uVar9,local_res10[0],param_8);
-  AnimTreeParser_MatchToken(param_1,param_2,"}");
-  uVar9 = GetArraySize(param_1,uVar8);
+  AnimTreeParser_ParseNodeList(scrContext,parser,nodeArray,uVar7,local_res10[0],inheritedLOD);
+  AnimTreeParser_MatchToken(scrContext,parser,"}");
+  uVar7 = GetArraySize(scrContext,nodeArray);
   if ((uVar5 >> 10 & 1) == 0) {
 LAB_141513efd:
-    if (uVar9 != uVar11) goto LAB_141513f22;
+    if (uVar7 != uVar9) goto LAB_141513f22;
   }
-  else if (uVar9 != uVar11) {
-    SL_ConvertToString(param_4);
+  else if (uVar7 != uVar9) {
+    SL_ConvertToString(nodeName);
     AnimTreeParser_ParseError
-              (COM_ERR_6001,param_1,param_2,"Graft node \'%s\' is expected to be empty.");
+              (COM_ERR_6001,scrContext,parser,"Graft node \'%s\' is expected to be empty.");
     goto LAB_141513efd;
   }
-  if (((param_5 & 8) == 0) && (cVar4 == '\0')) {
+  if (((inheritedFlags & 8) == 0) && (cVar4 == '\0')) {
 LAB_141513f0d:
-    RemoveVariable(param_1,local_res18,param_4);
+    RemoveVariable(scrContext,local_res18,nodeName);
     return false;
   }
 LAB_141513f22:
   local_40 = 6;
   local_48._0_4_ = uVar5;
-  uVar5 = GetArrayVariable(param_1,uVar8,0);
-  SetVariableValue(param_1,uVar5,(VariableValue *)&local_48);
+  uVar5 = GetArrayVariable(scrContext,nodeArray,0);
+  SetVariableValue(scrContext,uVar5,(VariableValue *)&local_48);
   local_48._0_4_ = ZEXT14(local_res10[0]);
   local_40 = 6;
-  uVar5 = GetArrayVariable(param_1,uVar8,4);
-  SetVariableValue(param_1,uVar5,(VariableValue *)&local_48);
-  if (param_8 != 5) {
+  uVar5 = GetArrayVariable(scrContext,nodeArray,4);
+  SetVariableValue(scrContext,uVar5,(VariableValue *)&local_48);
+  if (inheritedLOD != 5) {
     local_40 = 6;
-    local_48._0_4_ = param_8;
-    uVar5 = GetArrayVariable(param_1,uVar8,5);
-    SetVariableValue(param_1,uVar5,(VariableValue *)&local_48);
+    local_48._0_4_ = inheritedLOD;
+    uVar5 = GetArrayVariable(scrContext,nodeArray,5);
+    SetVariableValue(scrContext,uVar5,(VariableValue *)&local_48);
   }
-  if (uVar9 == uVar11) {
-    AnimTreeParser_CreatePlaceholderAnimation(param_1,uVar8,(bool)((byte)param_5 & 1));
+  if (uVar7 == uVar9) {
+    AnimTreeParser_CreatePlaceholderAnimation(scrContext,nodeArray,(bool)((byte)inheritedFlags & 1))
+    ;
   }
   return true;
 }
@@ -2185,180 +2198,182 @@ LAB_141513f22:
 
 void __cdecl
 AnimTreeParser_ParseNodeList
-          (scrContext_t *param_1,AnimTreeParser_State *param_2,uint param_3,uint param_4,
-          XAnimSyncGroupID param_5,uint param_6)
+          (scrContext_t *scrContext,AnimTreeParser_State *parser,uint parentNode,uint inheritedFlags
+          ,XAnimSyncGroupID inheritedSyncGroup,uint inheritedLOD)
 
 {
   bool bVar1;
   scr_string_t sVar2;
   uint uVar3;
+  uint name;
   uint uVar4;
-  uint uVar5;
+  char *pcVar5;
   char *pcVar6;
-  char *pcVar7;
-  ulonglong uVar8;
+  ulonglong uVar7;
   undefined1 auStackY_288 [32];
   char local_248 [256];
   char local_148 [256];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_288;
-  param_2->depth = param_2->depth + 1;
-  pcVar6 = param_2->pos;
-  if (pcVar6 == (char *)0x0) {
-    param_2->depth = param_2->depth + -1;
+  parser->depth = parser->depth + 1;
+  pcVar5 = parser->pos;
+  if (pcVar5 == (char *)0x0) {
+    parser->depth = parser->depth + -1;
   }
   else {
     do {
-      pcVar7 = param_2->nextToken;
-      if (pcVar7 == (char *)0x0) {
-        if (pcVar6 == (char *)0x0) goto LAB_1415141dc;
-        pcVar6 = Com_Parse(&param_2->pos);
-        param_2->nextToken = pcVar6;
-        if (pcVar6 == (char *)0x0) {
+      pcVar6 = parser->nextToken;
+      if (pcVar6 == (char *)0x0) {
+        if (pcVar5 == (char *)0x0) goto LAB_1415141dc;
+        pcVar5 = Com_Parse(&parser->pos);
+        parser->nextToken = pcVar5;
+        if (pcVar5 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp"
                              ,0x110,ASSERT_TYPE_ASSERT,"(p->nextToken != 0)","%s");
         }
-        pcVar7 = param_2->nextToken;
-        if (pcVar7 != (char *)0x0) goto LAB_1415141cd;
+        pcVar6 = parser->nextToken;
+        if (pcVar6 != (char *)0x0) goto LAB_1415141cd;
 LAB_1415141e1:
-        if (param_2->pos == (char *)0x0) {
-          pcVar7 = (char *)0x0;
+        if (parser->pos == (char *)0x0) {
+          pcVar6 = (char *)0x0;
         }
         else {
-          pcVar6 = Com_Parse(&param_2->pos);
-          param_2->nextToken = pcVar6;
-          if (pcVar6 == (char *)0x0) {
+          pcVar5 = Com_Parse(&parser->pos);
+          parser->nextToken = pcVar5;
+          if (pcVar5 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp"
                                ,0x110,ASSERT_TYPE_ASSERT,"(p->nextToken != 0)","%s");
           }
-          pcVar7 = param_2->nextToken;
+          pcVar6 = parser->nextToken;
         }
       }
       else {
 LAB_1415141cd:
-        if ((*pcVar7 == '}') && (pcVar7[1] == '\0')) break;
+        if ((*pcVar6 == '}') && (pcVar6[1] == '\0')) break;
 LAB_1415141dc:
-        if (pcVar7 == (char *)0x0) goto LAB_1415141e1;
+        if (pcVar6 == (char *)0x0) goto LAB_1415141e1;
       }
-      bVar1 = Scr_IsIdentifier(pcVar7);
+      bVar1 = Scr_IsIdentifier(pcVar6);
       if (bVar1) {
-        pcVar6 = (char *)0x0;
+        pcVar5 = (char *)0x0;
         sVar2 = 0;
-        pcVar7 = AnimTreeParser_GetNextToken(param_2);
-        uVar8 = 0xffffffffffffffff;
+        pcVar6 = AnimTreeParser_GetNextToken(parser);
+        uVar7 = 0xffffffffffffffff;
         do {
-          uVar8 = uVar8 + 1;
-        } while (pcVar7[uVar8] != '\0');
-        Core_strncpy_and_fill_zero(local_248,0x100,pcVar7,uVar8 & 0xffffffff);
-        pcVar7 = param_2->nextToken;
-        if (pcVar7 == (char *)0x0) {
-          if (param_2->pos != (char *)0x0) {
-            pcVar7 = Com_Parse(&param_2->pos);
-            param_2->nextToken = pcVar7;
-            if (pcVar7 == (char *)0x0) {
+          uVar7 = uVar7 + 1;
+        } while (pcVar6[uVar7] != '\0');
+        Core_strncpy_and_fill_zero(local_248,0x100,pcVar6,uVar7 & 0xffffffff);
+        pcVar6 = parser->nextToken;
+        if (pcVar6 == (char *)0x0) {
+          if (parser->pos != (char *)0x0) {
+            pcVar6 = Com_Parse(&parser->pos);
+            parser->nextToken = pcVar6;
+            if (pcVar6 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp"
                                  ,0x110,ASSERT_TYPE_ASSERT,"(p->nextToken != 0)","%s");
             }
-            pcVar7 = param_2->nextToken;
-            if (pcVar7 != (char *)0x0) goto LAB_1415142cc;
+            pcVar6 = parser->nextToken;
+            if (pcVar6 != (char *)0x0) goto LAB_1415142cc;
           }
 LAB_1415143b5:
           sVar2 = SL_GetLowercaseString_(local_248,0,4);
         }
         else {
 LAB_1415142cc:
-          if ((*pcVar7 != '@') || (pcVar7[1] != '\0')) goto LAB_1415143b5;
-          AnimTreeParser_GetNextToken(param_2);
-          pcVar7 = param_2->nextToken;
-          if ((pcVar7 == (char *)0x0) && (param_2->pos != (char *)0x0)) {
-            pcVar7 = Com_Parse(&param_2->pos);
-            param_2->nextToken = pcVar7;
-            if (pcVar7 == (char *)0x0) {
-                    /* WARNING: Subroutine does not return */
-              CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp"
-                                 ,0x110,ASSERT_TYPE_ASSERT,"(p->nextToken != 0)","%s");
-            }
-            pcVar7 = param_2->nextToken;
-          }
-          bVar1 = Scr_IsIdentifier(pcVar7);
-          if (bVar1) {
-            AnimTreeParser_GetNextToken(param_2);
-            Com_sprintf_truncate(local_148,0x100,"%s%c%s");
-            sVar2 = SL_GetLowercaseString_(local_148,0,4);
-            pcVar6 = local_248;
-          }
-          else {
-            AnimTreeParser_GetNextToken(param_2);
-            AnimTreeParser_ParseError
-                      (COM_ERR_6003,param_1,param_2,"found \'%s\' but expected alias identifier");
-          }
-        }
-        AnimTreeParser_ParseNode(param_1,param_2,param_3,sVar2,param_4,param_5,pcVar6,param_6);
-        SL_RemoveRefToString(sVar2);
-      }
-      else {
-        pcVar6 = param_2->nextToken;
-        if (pcVar6 == (char *)0x0) {
-          if (param_2->pos != (char *)0x0) {
-            pcVar6 = Com_Parse(&param_2->pos);
-            param_2->nextToken = pcVar6;
+          if ((*pcVar6 != '@') || (pcVar6[1] != '\0')) goto LAB_1415143b5;
+          AnimTreeParser_GetNextToken(parser);
+          pcVar6 = parser->nextToken;
+          if ((pcVar6 == (char *)0x0) && (parser->pos != (char *)0x0)) {
+            pcVar6 = Com_Parse(&parser->pos);
+            parser->nextToken = pcVar6;
             if (pcVar6 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp"
                                  ,0x110,ASSERT_TYPE_ASSERT,"(p->nextToken != 0)","%s");
             }
-            pcVar6 = param_2->nextToken;
-            if (pcVar6 != (char *)0x0) goto LAB_141514468;
+            pcVar6 = parser->nextToken;
+          }
+          bVar1 = Scr_IsIdentifier(pcVar6);
+          if (bVar1) {
+            AnimTreeParser_GetNextToken(parser);
+            Com_sprintf_truncate(local_148,0x100,"%s%c%s");
+            sVar2 = SL_GetLowercaseString_(local_148,0,4);
+            pcVar5 = local_248;
+          }
+          else {
+            AnimTreeParser_GetNextToken(parser);
+            AnimTreeParser_ParseError
+                      (COM_ERR_6003,scrContext,parser,"found \'%s\' but expected alias identifier");
+          }
+        }
+        AnimTreeParser_ParseNode
+                  (scrContext,parser,parentNode,sVar2,inheritedFlags,inheritedSyncGroup,pcVar5,
+                   inheritedLOD);
+        SL_RemoveRefToString(sVar2);
+      }
+      else {
+        pcVar5 = parser->nextToken;
+        if (pcVar5 == (char *)0x0) {
+          if (parser->pos != (char *)0x0) {
+            pcVar5 = Com_Parse(&parser->pos);
+            parser->nextToken = pcVar5;
+            if (pcVar5 == (char *)0x0) {
+                    /* WARNING: Subroutine does not return */
+              CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp"
+                                 ,0x110,ASSERT_TYPE_ASSERT,"(p->nextToken != 0)","%s");
+            }
+            pcVar5 = parser->nextToken;
+            if (pcVar5 != (char *)0x0) goto LAB_141514468;
             goto LAB_141514623;
           }
         }
         else {
 LAB_141514468:
-          if ((*pcVar6 == '#') && (pcVar6[1] == '\0')) {
-            AnimTreeParser_GetNextToken(param_2);
-            pcVar6 = param_2->nextToken;
-            if ((pcVar6 == (char *)0x0) && (param_2->pos != (char *)0x0)) {
-              pcVar6 = Com_Parse(&param_2->pos);
-              param_2->nextToken = pcVar6;
-              if (pcVar6 == (char *)0x0) {
+          if ((*pcVar5 == '#') && (pcVar5[1] == '\0')) {
+            AnimTreeParser_GetNextToken(parser);
+            pcVar5 = parser->nextToken;
+            if ((pcVar5 == (char *)0x0) && (parser->pos != (char *)0x0)) {
+              pcVar5 = Com_Parse(&parser->pos);
+              parser->nextToken = pcVar5;
+              if (pcVar5 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp"
                                    ,0x110,ASSERT_TYPE_ASSERT,"(p->nextToken != 0)","%s");
               }
-              pcVar6 = param_2->nextToken;
+              pcVar5 = parser->nextToken;
             }
-            bVar1 = Scr_IsIdentifier(pcVar6);
-            pcVar6 = AnimTreeParser_GetNextToken(param_2);
+            bVar1 = Scr_IsIdentifier(pcVar5);
+            pcVar5 = AnimTreeParser_GetNextToken(parser);
             if (bVar1) {
-              sVar2 = SL_GetLowercaseString_(pcVar6,0,4);
-              if (param_2->aliasNames == 0) {
+              sVar2 = SL_GetLowercaseString_(pcVar5,0,4);
+              if (parser->aliasNames == 0) {
                 Com_Printf(0x17,"Animtree: Alias names not registered.\n");
               }
               else {
-                uVar3 = FindVariable(param_1,param_2->aliasNames,sVar2);
+                uVar3 = FindVariable(scrContext,parser->aliasNames,sVar2);
                 if (uVar3 == 0) {
                   SL_ConvertToString(sVar2);
                   Com_Printf(0x17,"Animtree: Alias \'%s\' was not registered.\n");
                 }
                 else {
-                  uVar3 = FindObject(param_1,uVar3);
-                  for (uVar3 = FindFirstSibling(param_1,uVar3); uVar3 != 0;
-                      uVar3 = FindNextSibling(param_1,uVar3)) {
-                    uVar4 = GetSiblingName(param_1,uVar3);
-                    if (uVar4 < 0x80000) {
-                      uVar5 = FindVariable(param_1,param_3,uVar4);
-                      if (uVar5 != 0) {
+                  uVar3 = FindObject(scrContext,uVar3);
+                  for (uVar3 = FindFirstSibling(scrContext,uVar3); uVar3 != 0;
+                      uVar3 = FindNextSibling(scrContext,uVar3)) {
+                    name = GetSiblingName(scrContext,uVar3);
+                    if (name < 0x80000) {
+                      uVar4 = FindVariable(scrContext,parentNode,name);
+                      if (uVar4 != 0) {
                         AnimTreeParser_ParseError
-                                  (COM_ERR_6002,param_1,param_2,"duplicate animation");
+                                  (COM_ERR_6002,scrContext,parser,"duplicate animation");
                       }
-                      GetVariable(param_1,param_3,uVar4);
-                      uVar5 = FindVariable(param_1,param_2->names,uVar4);
-                      if ((uVar5 == 0) && ((param_4 & 8) == 0)) {
-                        RemoveVariable(param_1,param_3,uVar4);
+                      GetVariable(scrContext,parentNode,name);
+                      uVar4 = FindVariable(scrContext,parser->names,name);
+                      if ((uVar4 == 0) && ((inheritedFlags & 8) == 0)) {
+                        RemoveVariable(scrContext,parentNode,name);
                       }
                     }
                   }
@@ -2368,23 +2383,24 @@ LAB_141514468:
             }
             else {
               AnimTreeParser_ParseError
-                        (COM_ERR_6004,param_1,param_2,"found \'%s\' but expected alias identifier");
+                        (COM_ERR_6004,scrContext,parser,"found \'%s\' but expected alias identifier"
+                        );
             }
           }
           else {
 LAB_141514623:
-            if (param_2->pos != (char *)0x0) {
-              AnimTreeParser_GetNextToken(param_2);
+            if (parser->pos != (char *)0x0) {
+              AnimTreeParser_GetNextToken(parser);
               AnimTreeParser_ParseError
-                        (COM_ERR_6005,param_1,param_2,
+                        (COM_ERR_6005,scrContext,parser,
                          "found \'%s\' but expected identifier or <parameter>");
             }
           }
         }
       }
-      pcVar6 = param_2->pos;
-    } while (pcVar6 != (char *)0x0);
-    param_2->depth = param_2->depth + -1;
+      pcVar5 = parser->pos;
+    } while (pcVar5 != (char *)0x0);
+    parser->depth = parser->depth + -1;
   }
   return;
 }
@@ -2399,7 +2415,7 @@ LAB_141514623:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AnimTreeParser_ParseLodDistances(scrContext_t *param_1,AnimTreeParser_State *param_2)
+void __cdecl AnimTreeParser_ParseLodDistances(scrContext_t *scrContext,AnimTreeParser_State *parser)
 
 {
   int iVar1;
@@ -2410,39 +2426,39 @@ void __cdecl AnimTreeParser_ParseLodDistances(scrContext_t *param_1,AnimTreePars
   undefined1 auVar4 [64];
   float fVar5;
   
-  param_2->numLods = 0;
-  AnimTreeParser_MatchToken(param_1,param_2,"(");
-  pcVar2 = param_2->pos;
+  parser->numLods = 0;
+  AnimTreeParser_MatchToken(scrContext,parser,"(");
+  pcVar2 = parser->pos;
   if (pcVar2 != (char *)0x0) {
     fVar5 = 0.0;
     do {
-      _String = param_2->nextToken;
+      _String = parser->nextToken;
       if (_String == (char *)0x0) {
         if (pcVar2 == (char *)0x0) goto LAB_14151378c;
-        pcVar2 = Com_Parse(&param_2->pos);
-        param_2->nextToken = pcVar2;
+        pcVar2 = Com_Parse(&parser->pos);
+        parser->nextToken = pcVar2;
         if (pcVar2 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp"
                              ,0x110,ASSERT_TYPE_ASSERT,"(p->nextToken != 0)","%s");
         }
-        _String = param_2->nextToken;
+        _String = parser->nextToken;
         if (_String != (char *)0x0) goto LAB_14151377d;
 LAB_141513791:
-        if (param_2->pos == (char *)0x0) {
+        if (parser->pos == (char *)0x0) {
 LAB_1415137e1:
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp"
                              ,0x56c,ASSERT_TYPE_ASSERT,"(token != nullptr)","%s");
         }
-        pcVar2 = Com_Parse(&param_2->pos);
-        param_2->nextToken = pcVar2;
+        pcVar2 = Com_Parse(&parser->pos);
+        parser->nextToken = pcVar2;
         if (pcVar2 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp"
                              ,0x110,ASSERT_TYPE_ASSERT,"(p->nextToken != 0)","%s");
         }
-        _String = param_2->nextToken;
+        _String = parser->nextToken;
         if (_String == (char *)0x0) goto LAB_1415137e1;
       }
       else {
@@ -2455,19 +2471,19 @@ LAB_14151378c:
         auVar4._0_8_ = atof(_String);
         auVar4._8_56_ = extraout_var;
         auVar4 = ZEXT1664(CONCAT124(auVar4._4_12_,(float)auVar4._0_8_));
-        AnimTreeParser_GetNextToken(param_2);
-        if (3 < param_2->numLods) {
+        AnimTreeParser_GetNextToken(parser);
+        if (3 < parser->numLods) {
           AnimTreeParser_ParseError
-                    (COM_ERR_6006,param_1,param_2,"too many LOD levels (maximum is %d)");
+                    (COM_ERR_6006,scrContext,parser,"too many LOD levels (maximum is %d)");
         }
         fVar3 = auVar4._0_4_;
         if (fVar3 <= fVar5) {
           AnimTreeParser_ParseError
-                    (COM_ERR_6007,param_1,param_2,
+                    (COM_ERR_6007,scrContext,parser,
                      "LOD distance \'%.2f\' must be greater than previous (%.2f)");
           fVar3 = auVar4._0_4_;
         }
-        if (3 < param_2->numLods) {
+        if (3 < parser->numLods) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp"
                              ,0x57d,ASSERT_TYPE_ASSERT,
@@ -2476,50 +2492,50 @@ LAB_14151378c:
                              "parser->numLods doesn\'t index parser->lodDistances\n\t%i not in [0, %i)"
                             );
         }
-        param_2->lodDistances[param_2->numLods] = fVar3;
-        param_2->numLods = param_2->numLods + 1;
+        parser->lodDistances[parser->numLods] = fVar3;
+        parser->numLods = parser->numLods + 1;
       }
       else {
         AnimTreeParser_ParseError
-                  (COM_ERR_6008,param_1,param_2,
+                  (COM_ERR_6008,scrContext,parser,
                    "expected positive LOD distance value, found \'%s\' instead");
       }
-      pcVar2 = param_2->nextToken;
+      pcVar2 = parser->nextToken;
       if (pcVar2 == (char *)0x0) {
-        if (param_2->pos != (char *)0x0) {
-          pcVar2 = Com_Parse(&param_2->pos);
-          param_2->nextToken = pcVar2;
+        if (parser->pos != (char *)0x0) {
+          pcVar2 = Com_Parse(&parser->pos);
+          parser->nextToken = pcVar2;
           if (pcVar2 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp"
                                ,0x110,ASSERT_TYPE_ASSERT,"(p->nextToken != 0)","%s");
           }
-          pcVar2 = param_2->nextToken;
+          pcVar2 = parser->nextToken;
           if (pcVar2 != (char *)0x0) goto LAB_14151393d;
           goto LAB_14151394d;
         }
 LAB_141513954:
         AnimTreeParser_ParseError
-                  (COM_ERR_5983,param_1,param_2,"expected \'%s\', but reached end of file");
+                  (COM_ERR_5983,scrContext,parser,"expected \'%s\', but reached end of file");
       }
       else {
 LAB_14151393d:
         iVar1 = I_stricmp(pcVar2,")");
         if (iVar1 != 0) {
 LAB_14151394d:
-          if (param_2->pos == (char *)0x0) goto LAB_141513954;
-          pcVar2 = AnimTreeParser_GetNextToken(param_2);
+          if (parser->pos == (char *)0x0) goto LAB_141513954;
+          pcVar2 = AnimTreeParser_GetNextToken(parser);
           iVar1 = I_stricmp(pcVar2,",");
           if (iVar1 != 0) {
             AnimTreeParser_ParseError
-                      (COM_ERR_5984,param_1,param_2,"expected \'%s\', found \'%s\' instead");
+                      (COM_ERR_5984,scrContext,parser,"expected \'%s\', found \'%s\' instead");
           }
         }
       }
-      pcVar2 = param_2->pos;
+      pcVar2 = parser->pos;
     } while (pcVar2 != (char *)0x0);
   }
-  AnimTreeParser_MatchToken(param_1,param_2,")");
+  AnimTreeParser_MatchToken(scrContext,parser,")");
   return;
 }
 
@@ -2533,7 +2549,7 @@ LAB_14151394d:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AnimTreeParser_ParseOptions(scrContext_t *param_1,AnimTreeParser_State *param_2)
+void __cdecl AnimTreeParser_ParseOptions(scrContext_t *scrContext,AnimTreeParser_State *parser)
 
 {
   byte bVar1;
@@ -2542,31 +2558,31 @@ void __cdecl AnimTreeParser_ParseOptions(scrContext_t *param_1,AnimTreeParser_St
   uint uVar4;
   int iVar5;
   char *pcVar6;
-  char *pcVar7;
-  uint uVar8;
-  longlong lVar9;
+  char *s0;
+  uint uVar7;
+  longlong lVar8;
   
-  if ((param_2->pos == (char *)0x0) ||
-     (((pcVar6 = AnimTreeParser_PeekToken(param_2), pcVar6 != (char *)0x0 && (*pcVar6 == '}')) &&
+  if ((parser->pos == (char *)0x0) ||
+     (((pcVar6 = AnimTreeParser_PeekToken(parser), pcVar6 != (char *)0x0 && (*pcVar6 == '}')) &&
       (pcVar6[1] == '\0')))) {
     return;
   }
 LAB_141515375:
   do {
     do {
-      pcVar6 = param_2->nextToken;
+      pcVar6 = parser->nextToken;
       if (pcVar6 == (char *)0x0) {
-        if (param_2->pos == (char *)0x0) {
+        if (parser->pos == (char *)0x0) {
           return;
         }
-        pcVar6 = Com_Parse(&param_2->pos);
-        param_2->nextToken = pcVar6;
+        pcVar6 = Com_Parse(&parser->pos);
+        parser->nextToken = pcVar6;
         if (pcVar6 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp"
                              ,0x110,ASSERT_TYPE_ASSERT,"(p->nextToken != 0)","%s");
         }
-        pcVar6 = param_2->nextToken;
+        pcVar6 = parser->nextToken;
         if (pcVar6 == (char *)0x0) {
           return;
         }
@@ -2577,63 +2593,63 @@ LAB_141515375:
       if (pcVar6[1] != '\0') {
         return;
       }
-      AnimTreeParser_GetNextToken(param_2);
-      pcVar6 = param_2->nextToken;
-      if ((pcVar6 == (char *)0x0) && (param_2->pos != (char *)0x0)) {
-        pcVar6 = Com_Parse(&param_2->pos);
-        param_2->nextToken = pcVar6;
+      AnimTreeParser_GetNextToken(parser);
+      pcVar6 = parser->nextToken;
+      if ((pcVar6 == (char *)0x0) && (parser->pos != (char *)0x0)) {
+        pcVar6 = Com_Parse(&parser->pos);
+        parser->nextToken = pcVar6;
         if (pcVar6 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp"
                              ,0x110,ASSERT_TYPE_ASSERT,"(p->nextToken != 0)","%s");
         }
-        pcVar6 = param_2->nextToken;
+        pcVar6 = parser->nextToken;
       }
       bVar3 = Scr_IsIdentifier(pcVar6);
     } while (!bVar3);
-    pcVar7 = AnimTreeParser_PeekToken(param_2);
+    s0 = AnimTreeParser_PeekToken(parser);
     pcVar6 = "force_cs_anim_index_match";
-    if (pcVar7 == (char *)0x0) {
+    if (s0 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    lVar9 = 0x7fffffff;
+    lVar8 = 0x7fffffff;
     do {
-      bVar1 = (pcVar7 + -0x144093bd8)[(longlong)pcVar6];
+      bVar1 = (s0 + -0x144093bd8)[(longlong)pcVar6];
       uVar4 = (uint)bVar1;
       bVar2 = *pcVar6;
       pcVar6 = pcVar6 + 1;
-      if (lVar9 == 0) break;
+      if (lVar8 == 0) break;
       if ((uint)bVar1 != (uint)bVar2) {
         uVar4 = bVar1 + 0x20;
         if (0x19 < bVar1 - 0x41) {
           uVar4 = (uint)bVar1;
         }
-        uVar8 = bVar2 + 0x20;
+        uVar7 = bVar2 + 0x20;
         if (0x19 < bVar2 - 0x41) {
-          uVar8 = (uint)bVar2;
+          uVar7 = (uint)bVar2;
         }
-        if (uVar4 != uVar8) {
-          iVar5 = I_stricmp(pcVar7,"lod_distances");
+        if (uVar4 != uVar7) {
+          iVar5 = I_stricmp(s0,"lod_distances");
           if (iVar5 == 0) {
-            AnimTreeParser_GetNextToken(param_2);
-            AnimTreeParser_ParseLodDistances(param_1,param_2);
+            AnimTreeParser_GetNextToken(parser);
+            AnimTreeParser_ParseLodDistances(scrContext,parser);
           }
           else {
-            AnimTreeParser_GetNextToken(param_2);
+            AnimTreeParser_GetNextToken(parser);
             AnimTreeParser_ParseError
-                      (COM_ERR_6009,param_1,param_2,
+                      (COM_ERR_6009,scrContext,parser,
                        "found \'%s\' but expected \'force_cs_anim_index_match\' or \'lod_distances\'."
                       );
           }
           goto LAB_141515375;
         }
       }
-      lVar9 = lVar9 + -1;
+      lVar8 = lVar8 + -1;
     } while (uVar4 != 0);
-    AnimTreeParser_GetNextToken(param_2);
-    param_2->forceIndexMatch = true;
+    AnimTreeParser_GetNextToken(parser);
+    parser->forceIndexMatch = true;
   } while( true );
 }
 
@@ -2651,13 +2667,14 @@ LAB_141515375:
 
 void __cdecl
 AnimTreeParser_Parse
-          (scrContext_t *param_1,char *param_2,uint param_3,uint param_4,uint param_5,bool param_6)
+          (scrContext_t *scrContext,char *text,uint rootNodeVar,uint existingNamesVar,
+          uint existingAliasNames,bool checkAnimsExist)
 
 {
   uint uVar1;
-  scr_string_t sVar2;
-  uint uVar3;
-  ulonglong uVar4;
+  scr_string_t stringValue;
+  uint uVar2;
+  ulonglong uVar3;
   undefined1 auStackY_a8 [32];
   VariableUnion local_78;
   undefined1 local_70;
@@ -2666,38 +2683,38 @@ AnimTreeParser_Parse
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_a8;
   Com_BeginParseSession("AnimTreeParser_Parse");
-  uVar4 = 0;
+  uVar3 = 0;
   local_68.nextToken = (char *)0x0;
   local_68.depth = 0;
-  local_68.aliasNames = param_5;
+  local_68.aliasNames = existingAliasNames;
   local_68.forceIndexMatch = false;
   local_68.numLods = 0;
-  local_68.start = param_2;
-  local_68.pos = param_2;
-  local_68.names = param_4;
+  local_68.start = text;
+  local_68.pos = text;
+  local_68.names = existingNamesVar;
   Com_SetParseNegativeNumbers(1);
   Com_SetSpaceDelimited(0);
-  AnimTreeParser_ParseOptions(param_1,&local_68);
-  AnimTreeParser_ParseNodeList(param_1,&local_68,param_3,(uint)param_6 << 3,COUNT,5);
-  uVar1 = GetArraySize(param_1,param_3);
+  AnimTreeParser_ParseOptions(scrContext,&local_68);
+  AnimTreeParser_ParseNodeList(scrContext,&local_68,rootNodeVar,(uint)checkAnimsExist << 3,COUNT,5);
+  uVar1 = GetArraySize(scrContext,rootNodeVar);
   if (uVar1 == 0) {
-    sVar2 = SL_GetString_("void",0,4);
-    GetVariable(param_1,param_3,sVar2);
-    SL_RemoveRefToString(sVar2);
+    stringValue = SL_GetString_("void",0,4);
+    GetVariable(scrContext,rootNodeVar,stringValue);
+    SL_RemoveRefToString(stringValue);
   }
-  AnimTreeParser_SetNodeType(param_1,&local_68,param_3,XANIM_NODE_TYPE_BLEND);
+  AnimTreeParser_SetNodeType(scrContext,&local_68,rootNodeVar,XANIM_NODE_TYPE_BLEND);
   if (local_68.numLods != 0) {
-    uVar1 = GetArrayVariable(param_1,param_3,6);
-    uVar1 = GetArray(param_1,uVar1);
+    uVar1 = GetArrayVariable(scrContext,rootNodeVar,6);
+    uVar1 = GetArray(scrContext,uVar1);
     if (local_68.numLods != 0) {
       do {
         local_70 = 5;
-        local_78.intValue = (int)local_68.lodDistances[uVar4];
-        uVar3 = GetArrayVariable(param_1,uVar1,(uint)uVar4);
-        SetVariableValue(param_1,uVar3,(VariableValue *)&local_78);
-        uVar3 = (uint)uVar4 + 1;
-        uVar4 = (ulonglong)uVar3;
-      } while (uVar3 < local_68.numLods);
+        local_78.intValue = (int)local_68.lodDistances[uVar3];
+        uVar2 = GetArrayVariable(scrContext,uVar1,(uint)uVar3);
+        SetVariableValue(scrContext,uVar2,(VariableValue *)&local_78);
+        uVar2 = (uint)uVar3 + 1;
+        uVar3 = (ulonglong)uVar2;
+      } while (uVar2 < local_68.numLods);
     }
   }
   Com_EndParseSession();
@@ -2716,64 +2733,66 @@ AnimTreeParser_Parse
 
 uint __cdecl
 AnimTreeParser_ApplyDynamicBindings
-          (scrContext_t *param_1,XAnim_s *param_2,uint param_3,uint param_4)
+          (scrContext_t *scrContext,XAnim_s *anims,uint animIndex,uint nodeVariable)
 
 {
   uint uVar1;
   uint uVar2;
-  scr_string_t sVar3;
+  scr_string_t nodeParameterName;
+  uint id;
+  VariableUnion *pVVar3;
+  scr_string_t gameParameterFieldName;
+  scr_string_t gameParameterName;
   uint uVar4;
-  VariableUnion *pVVar5;
-  scr_string_t sVar6;
-  scr_string_t sVar7;
-  uint uVar8;
   
-  if (param_2->size <= param_3) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x5f6
                        ,ASSERT_TYPE_ASSERT,"(animIndex < anims->size)","%s");
   }
-  uVar1 = FindArrayVariable(param_1,param_4,3);
-  if ((uVar1 != 0) && (uVar1 = FindObject(param_1,uVar1), uVar1 != 0)) {
-    uVar8 = 0;
-    uVar1 = FindFirstSibling(param_1,uVar1);
+  uVar1 = FindArrayVariable(scrContext,nodeVariable,3);
+  if ((uVar1 != 0) && (uVar1 = FindObject(scrContext,uVar1), uVar1 != 0)) {
+    uVar4 = 0;
+    uVar1 = FindFirstSibling(scrContext,uVar1);
     while( true ) {
       if (uVar1 == 0) {
-        return uVar8;
+        return uVar4;
       }
-      uVar2 = FindObject(param_1,uVar1);
-      sVar3 = GetSiblingName(param_1,uVar1);
-      if (sVar3 == 0) break;
-      uVar4 = FindArrayVariable(param_1,uVar2,0);
-      if (uVar4 == 0) {
-        sVar7 = 0;
+      uVar2 = FindObject(scrContext,uVar1);
+      nodeParameterName = GetSiblingName(scrContext,uVar1);
+      if (nodeParameterName == 0) break;
+      id = FindArrayVariable(scrContext,uVar2,0);
+      if (id == 0) {
+        gameParameterName = 0;
       }
       else {
-        pVVar5 = GetVariableValueAddress(param_1,uVar4);
-        sVar7 = pVVar5->uintValue;
+        pVVar3 = GetVariableValueAddress(scrContext,id);
+        gameParameterName = pVVar3->uintValue;
       }
-      uVar2 = FindArrayVariable(param_1,uVar2,1);
+      uVar2 = FindArrayVariable(scrContext,uVar2,1);
       if (uVar2 == 0) {
-        sVar6 = 0;
+        gameParameterFieldName = 0;
       }
       else {
-        pVVar5 = GetVariableValueAddress(param_1,uVar2);
-        sVar6 = pVVar5->uintValue;
+        pVVar3 = GetVariableValueAddress(scrContext,uVar2);
+        gameParameterFieldName = pVVar3->uintValue;
       }
-      if (sVar7 == 0) {
+      if (gameParameterName == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",
                            0x607,ASSERT_TYPE_ASSERT,
                            "(gameParamName != ( static_cast< scr_string_t >( 0 ) ))","%s");
       }
-      if (sVar6 == 0) {
-        XAnimBindGameParameterToNodeParameterByName(param_2,param_3,sVar7,sVar3);
+      if (gameParameterFieldName == 0) {
+        XAnimBindGameParameterToNodeParameterByName
+                  (anims,animIndex,gameParameterName,nodeParameterName);
       }
       else {
-        XAnimBindGameParameterFieldToNodeParameterByName(param_2,param_3,sVar7,sVar6,sVar3);
+        XAnimBindGameParameterFieldToNodeParameterByName
+                  (anims,animIndex,gameParameterName,gameParameterFieldName,nodeParameterName);
       }
-      uVar8 = uVar8 + 1;
-      uVar1 = FindNextSibling(param_1,uVar1);
+      uVar4 = uVar4 + 1;
+      uVar1 = FindNextSibling(scrContext,uVar1);
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x603
@@ -2796,96 +2815,100 @@ AnimTreeParser_ApplyDynamicBindings
 
 uint __cdecl
 AnimTreeParser_ApplyConstantBindings
-          (scrContext_t *param_1,XAnim_s *param_2,uint param_3,uint param_4)
+          (scrContext_t *scrContext,XAnim_s *anims,uint animIndex,uint nodeVariable)
 
 {
-  XAnimFieldType XVar1;
-  XAnimNodeTypeID XVar2;
-  bool bVar3;
-  ushort uVar4;
+  XAnimFieldType fieldType;
+  XAnimNodeTypeID nodeTypeID;
+  bool bVar1;
+  ushort value;
+  uint uVar2;
+  scr_string_t parameterName;
+  scr_string_t sVar3;
+  VariableUnion *pVVar4;
   uint uVar5;
-  scr_string_t sVar6;
-  scr_string_t sVar7;
-  VariableUnion *pVVar8;
-  uint uVar9;
   XAnimFieldType local_res10 [4];
   XAnimNodeTypeID local_res18;
   
-  if (param_2->size <= param_3) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x61a
                        ,ASSERT_TYPE_ASSERT,"(animIndex < anims->size)","%s");
   }
-  uVar5 = FindArrayVariable(param_1,param_4,2);
-  if ((uVar5 == 0) || (uVar5 = FindObject(param_1,uVar5), uVar5 == 0)) {
-    uVar9 = 0;
+  uVar2 = FindArrayVariable(scrContext,nodeVariable,2);
+  if ((uVar2 == 0) || (uVar2 = FindObject(scrContext,uVar2), uVar2 == 0)) {
+    uVar5 = 0;
   }
   else {
-    XVar2 = AnimTreeParser_GetNodeType(param_1,param_4);
-    uVar9 = 0;
-    local_res18 = XVar2;
-    for (uVar5 = FindFirstSibling(param_1,uVar5); uVar5 != 0; uVar5 = FindNextSibling(param_1,uVar5)
-        ) {
-      sVar6 = GetSiblingName(param_1,uVar5);
-      if (sVar6 == 0) {
+    nodeTypeID = AnimTreeParser_GetNodeType(scrContext,nodeVariable);
+    uVar5 = 0;
+    local_res18 = nodeTypeID;
+    for (uVar2 = FindFirstSibling(scrContext,uVar2); uVar2 != 0;
+        uVar2 = FindNextSibling(scrContext,uVar2)) {
+      parameterName = GetSiblingName(scrContext,uVar2);
+      if (parameterName == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",
                            0x629,ASSERT_TYPE_ASSERT,
                            "(nodeParamName != ( static_cast< scr_string_t >( 0 ) ))","%s");
       }
-      pVVar8 = GetVariableValueAddress(param_1,uVar5);
-      bVar3 = XAnimFindCustomNodeParameter(XVar2,sVar6,local_res10);
-      XVar1 = local_res10[0];
-      if (!bVar3) {
-        SL_ConvertToString(sVar6);
+      pVVar4 = GetVariableValueAddress(scrContext,uVar2);
+      bVar1 = XAnimFindCustomNodeParameter(nodeTypeID,parameterName,local_res10);
+      fieldType = local_res10[0];
+      if (!bVar1) {
+        SL_ConvertToString(parameterName);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",
                            0x671,ASSERT_TYPE_ASSERT,"","cannot find node parameter \'%s\'");
       }
       switch(local_res10[0]) {
       case BOOL:
-        bVar3 = XAnimBindBoolToNodeParameter(param_2,param_3,sVar6,pVVar8->intValue != 0);
+        bVar1 = XAnimBindBoolToNodeParameter(anims,animIndex,parameterName,pVVar4->intValue != 0);
         break;
       case BYTE:
-        if (0xff < pVVar8->uintValue) {
+        if (0xff < pVVar4->uintValue) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        bVar3 = XAnimBindByteToNodeParameter(param_2,param_3,sVar6,(uchar)pVVar8->uintValue);
+        bVar1 = XAnimBindByteToNodeParameter(anims,animIndex,parameterName,(uchar)pVVar4->uintValue)
+        ;
         break;
       case UINT:
-        bVar3 = XAnimBindUInt32ToNodeParameter(param_2,param_3,sVar6,pVVar8->uintValue);
+        bVar1 = XAnimBindUInt32ToNodeParameter(anims,animIndex,parameterName,pVVar4->uintValue);
         break;
       case INT:
-        bVar3 = XAnimBindInt32ToNodeParameter(param_2,param_3,sVar6,pVVar8->intValue);
+        bVar1 = XAnimBindInt32ToNodeParameter(anims,animIndex,parameterName,pVVar4->intValue);
         break;
       case USHORT:
-        uVar4 = truncate_cast<unsigned_short,unsigned_int>(pVVar8->uintValue);
-        bVar3 = XAnimBindUInt16ToNodeParameter(param_2,param_3,sVar6,uVar4);
+        value = truncate_cast<unsigned_short,unsigned_int>(pVVar4->uintValue);
+        bVar1 = XAnimBindUInt16ToNodeParameter(anims,animIndex,parameterName,value);
         break;
       case SHORT:
-        if (0xffff < pVVar8->intValue + 0x8000U) {
+        if (0xffff < pVVar4->intValue + 0x8000U) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        bVar3 = XAnimBindInt16ToNodeParameter(param_2,param_3,sVar6,(short)pVVar8->intValue);
+        bVar1 = XAnimBindInt16ToNodeParameter(anims,animIndex,parameterName,(short)pVVar4->intValue)
+        ;
         break;
       case FLOAT:
-        bVar3 = XAnimBindFloatToNodeParameter(param_2,param_3,sVar6,pVVar8->floatValue);
+        bVar1 = XAnimBindFloatToNodeParameter(anims,animIndex,parameterName,pVVar4->floatValue);
         break;
       case VEC2:
-        bVar3 = XAnimBindVec2ToNodeParameter(param_2,param_3,sVar6,(vec2_t *)pVVar8->vectorValue);
+        bVar1 = XAnimBindVec2ToNodeParameter
+                          (anims,animIndex,parameterName,(vec2_t *)pVVar4->vectorValue);
         break;
       case VEC3:
-        bVar3 = XAnimBindVec3ToNodeParameter(param_2,param_3,sVar6,(vec3_t *)pVVar8->vectorValue);
+        bVar1 = XAnimBindVec3ToNodeParameter
+                          (anims,animIndex,parameterName,(vec3_t *)pVVar4->vectorValue);
         break;
       default:
         goto switchD_14151159b_caseD_a;
       case SCR_STRING:
-        sVar7 = truncate_cast<enum_scr_string_t,unsigned_int>(pVVar8->uintValue);
-        bVar3 = XAnimBindStringToNodeParameter(param_2,param_3,sVar6,sVar7);
+        sVar3 = truncate_cast<enum_scr_string_t,unsigned_int>(pVVar4->uintValue);
+        bVar1 = XAnimBindStringToNodeParameter(anims,animIndex,parameterName,sVar3);
         break;
       case FIRST_SCR_ARRAY:
       case SCR_ARRAY_BYTE:
@@ -2895,22 +2918,22 @@ AnimTreeParser_ApplyConstantBindings
       case SCR_ARRAY_SHORT:
       case SCR_ARRAY_FLOAT:
       case SCR_ARRAY_STRING:
-        sVar7 = truncate_cast<enum_scr_string_t,unsigned_int>(pVVar8->uintValue);
-        bVar3 = XAnimBindArrayToNodeParameter(param_2,param_3,sVar6,sVar7,XVar1);
+        sVar3 = truncate_cast<enum_scr_string_t,unsigned_int>(pVVar4->uintValue);
+        bVar1 = XAnimBindArrayToNodeParameter(anims,animIndex,parameterName,sVar3,fieldType);
       }
-      XVar2 = local_res18;
-      if (bVar3 == false) {
+      nodeTypeID = local_res18;
+      if (bVar1 == false) {
 switchD_14151159b_caseD_a:
-        SL_ConvertToString(sVar6);
+        SL_ConvertToString(parameterName);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",
                            0x66c,ASSERT_TYPE_ASSERT,"",
                            "failed to bind constant value to node parameter \'%s\'");
       }
-      uVar9 = uVar9 + 1;
+      uVar5 = uVar5 + 1;
     }
   }
-  return uVar9;
+  return uVar5;
 }
 
 
@@ -2919,19 +2942,19 @@ switchD_14151159b_caseD_a:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XAnimTreeParser_RunPostParse(XAnim_s *param_1,int param_2)
+bool __cdecl XAnimTreeParser_RunPostParse(XAnim_s *anims,int customNodeIndex)
 
 {
   bool bVar1;
   
-  if (param_1->size <= (uint)param_2) {
+  if (anims->size <= (uint)customNodeIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x67d
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( customNodeIndex ) < (unsigned)( anims->size )",
                        "customNodeIndex doesn\'t index anims->size\n\t%i not in [0, %i)");
   }
-  bVar1 = XAnimCustomNodePostParse(param_1,param_2);
+  bVar1 = XAnimCustomNodePostParse(anims,customNodeIndex);
   return bVar1;
 }
 
@@ -2947,19 +2970,19 @@ bool __cdecl XAnimTreeParser_RunPostParse(XAnim_s *param_1,int param_2)
 
 uint __cdecl
 AnimTreeParser_ApplyNodeParameterBindings
-          (scrContext_t *param_1,XAnim_s *param_2,uint param_3,uint param_4)
+          (scrContext_t *scrContext,XAnim_s *anims,uint animIndex,uint nodeVariable)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (param_2->size <= param_3) {
+  if (anims->size <= animIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x684
                        ,ASSERT_TYPE_ASSERT,"(animIndex < anims->size)","%s");
   }
-  uVar1 = AnimTreeParser_ApplyDynamicBindings(param_1,param_2,param_3,param_4);
-  uVar2 = AnimTreeParser_ApplyConstantBindings(param_1,param_2,param_3,param_4);
+  uVar1 = AnimTreeParser_ApplyDynamicBindings(scrContext,anims,animIndex,nodeVariable);
+  uVar2 = AnimTreeParser_ApplyConstantBindings(scrContext,anims,animIndex,nodeVariable);
   return uVar2 + uVar1;
 }
 
@@ -2975,61 +2998,61 @@ AnimTreeParser_ApplyNodeParameterBindings
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-AnimTreeParser_SummarizeNode(scrContext_t *param_1,uint param_2,AnimTreeParser_Summary *param_3)
+AnimTreeParser_SummarizeNode(scrContext_t *scrContext,uint node,AnimTreeParser_Summary *outSummary)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   uint uVar3;
   uint uVar4;
-  uint uVar5;
-  VariableUnion *pVVar6;
+  uint id;
+  VariableUnion *pVVar5;
   
-  if (param_2 == 0) {
+  if (node == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x694
                        ,ASSERT_TYPE_ASSERT,"(node != 0)","%s");
   }
-  uVar3 = FindArrayVariable(param_1,param_2,0);
-  uVar5 = 0;
+  uVar3 = FindArrayVariable(scrContext,node,0);
+  id = 0;
   if (uVar3 == 0) {
     uVar3 = 0;
   }
   else {
-    pVVar6 = GetVariableValueAddress(param_1,uVar3);
-    uVar3 = pVVar6->uintValue;
+    pVVar5 = GetVariableValueAddress(scrContext,uVar3);
+    uVar3 = pVVar5->uintValue;
   }
   if ((uVar3 >> 0xd & 1) != 0) {
-    param_3->numPublicNodes = param_3->numPublicNodes + 1;
+    outSummary->numPublicNodes = outSummary->numPublicNodes + 1;
   }
-  uVar3 = FindArrayVariable(param_1,param_2,3);
+  uVar3 = FindArrayVariable(scrContext,node,3);
   if (uVar3 == 0) {
     uVar3 = 0;
   }
   else {
-    uVar3 = FindObject(param_1,uVar3);
+    uVar3 = FindObject(scrContext,uVar3);
   }
-  uVar4 = FindArrayVariable(param_1,param_2,2);
+  uVar4 = FindArrayVariable(scrContext,node,2);
   if (uVar4 != 0) {
-    uVar5 = FindObject(param_1,uVar4);
+    id = FindObject(scrContext,uVar4);
   }
   if (uVar3 != 0) {
-    for (uVar3 = FindFirstSibling(param_1,uVar3); uVar3 != 0; uVar3 = FindNextSibling(param_1,uVar3)
-        ) {
-      uVar4 = FindObject(param_1,uVar3);
-      param_3->numParameterBindings = param_3->numParameterBindings + 1;
-      uVar4 = FindArrayVariable(param_1,uVar4,0);
+    for (uVar3 = FindFirstSibling(scrContext,uVar3); uVar3 != 0;
+        uVar3 = FindNextSibling(scrContext,uVar3)) {
+      uVar4 = FindObject(scrContext,uVar3);
+      outSummary->numParameterBindings = outSummary->numParameterBindings + 1;
+      uVar4 = FindArrayVariable(scrContext,uVar4,0);
       if (uVar4 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",
                            0x6aa,ASSERT_TYPE_ASSERT,"(paramNameId)","%s");
       }
-      pVVar6 = GetVariableValueAddress(param_1,uVar4);
-      uVar4 = FindVariable(param_1,param_3->gameParameterNames,pVVar6->uintValue);
+      pVVar5 = GetVariableValueAddress(scrContext,uVar4);
+      uVar4 = FindVariable(scrContext,outSummary->gameParameterNames,pVVar5->uintValue);
       if ((uVar4 == 0) &&
-         (GetVariable(param_1,param_3->gameParameterNames,pVVar6->uintValue),
+         (GetVariable(scrContext,outSummary->gameParameterNames,pVVar5->uintValue),
          pdVar1 = DCONST_DVARBOOL_xanim_silence_parse_parameter_validation,
-         0 < param_3->numSharedParameters)) {
+         0 < outSummary->numSharedParameters)) {
         if (DCONST_DVARBOOL_xanim_silence_parse_parameter_validation == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -3039,23 +3062,23 @@ AnimTreeParser_SummarizeNode(scrContext_t *param_1,uint param_2,AnimTreeParser_S
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_silence_parse_parameter_validation);
         if ((((pdVar1->current).enabled == false) &&
             (bVar2 = Com_GameMode_SupportsFeature(ATR_VALIDATE_FIXED_INDEX_FOR_ANIM_PARAMS), bVar2))
-           && (bVar2 = Scr_IsSharedParameterAIASMTree(param_1,param_3->fileName), bVar2)) {
-          SL_ConvertToString(param_3->fileName);
-          SL_ConvertToString(pVVar6->uintValue);
+           && (bVar2 = Scr_IsSharedParameterAIASMTree(scrContext,outSummary->fileName), bVar2)) {
+          SL_ConvertToString(outSummary->fileName);
+          SL_ConvertToString(pVVar5->uintValue);
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144093f20);
           return;
         }
-        SL_ConvertToString(param_3->fileName);
-        SL_ConvertToString(pVVar6->uintValue);
+        SL_ConvertToString(outSummary->fileName);
+        SL_ConvertToString(pVVar5->uintValue);
         Com_PrintWarning(0x13,
                          "AnimTreeParser_SummarizeNode(): Parameter \'%s\' is not included in list of shared parameters. This will cause issues if this subtree (\'%s\') is grafted into another tree.\n"
                         );
       }
     }
   }
-  if (uVar5 != 0) {
-    uVar3 = GetArraySize(param_1,uVar5);
-    param_3->numParameterBindings = param_3->numParameterBindings + uVar3;
+  if (id != 0) {
+    uVar3 = GetArraySize(scrContext,id);
+    outSummary->numParameterBindings = outSummary->numParameterBindings + uVar3;
   }
   return;
 }
@@ -3072,27 +3095,26 @@ AnimTreeParser_SummarizeNode(scrContext_t *param_1,uint param_2,AnimTreeParser_S
 
 void __cdecl
 AnimTreeParser_GetSummaryRecursive
-          (scrContext_t *param_1,uint param_2,AnimTreeParser_Summary *param_3)
+          (scrContext_t *scrContext,uint node,AnimTreeParser_Summary *outSummary)
 
 {
   VariableType VVar1;
+  uint id;
   uint uVar2;
-  uint uVar3;
   
-  if (param_2 != 0) {
-    param_3->numNodes = param_3->numNodes + 1;
-    AnimTreeParser_SummarizeNode(param_1,param_2,param_3);
-    for (uVar2 = FindFirstSibling(param_1,param_2); uVar2 != 0;
-        uVar2 = FindNextSibling(param_1,uVar2)) {
-      uVar3 = GetSiblingName(param_1,uVar2);
-      if (uVar3 < 0x80000) {
-        VVar1 = GetValueType(param_1,uVar2);
+  if (node != 0) {
+    outSummary->numNodes = outSummary->numNodes + 1;
+    AnimTreeParser_SummarizeNode(scrContext,node,outSummary);
+    for (id = FindFirstSibling(scrContext,node); id != 0; id = FindNextSibling(scrContext,id)) {
+      uVar2 = GetSiblingName(scrContext,id);
+      if (uVar2 < 0x80000) {
+        VVar1 = GetValueType(scrContext,id);
         if (VVar1 == VAR_BEGIN_REF) {
-          uVar3 = FindObject(param_1,uVar2);
-          AnimTreeParser_GetSummaryRecursive(param_1,uVar3,param_3);
+          uVar2 = FindObject(scrContext,id);
+          AnimTreeParser_GetSummaryRecursive(scrContext,uVar2,outSummary);
         }
         else {
-          param_3->numNodes = param_3->numNodes + 1;
+          outSummary->numNodes = outSummary->numNodes + 1;
         }
       }
     }
@@ -3106,13 +3128,13 @@ AnimTreeParser_GetSummaryRecursive
 
 // 141512290  AnimTreeParser_FindAtrSubTreeID  (script/scr_animtree_parser.cpp:1844)
 
-XAnimSubTreeID __cdecl AnimTreeParser_FindAtrSubTreeID(char *param_1)
+XAnimSubTreeID __cdecl AnimTreeParser_FindAtrSubTreeID(char *name)
 
 {
   bool bVar1;
   short local_res10 [12];
   
-  bVar1 = NetConstStrings_GetAtrIndex(param_1,(uint *)local_res10);
+  bVar1 = NetConstStrings_GetAtrIndex(name,(uint *)local_res10);
   if (!bVar1) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144094150);
   }
@@ -3142,25 +3164,25 @@ bool __cdecl AnimTreeParser_ShouldRegisterAtr(void)
 
 XAnim_s * __cdecl
 AnimTreeParser_CreateAnims
-          (scrContext_t *param_1,scr_string_t param_2,uint param_3,
-          _func___cdecl_void_ptr_ulong64 *param_4)
+          (scrContext_t *scrContext,scr_string_t fileName,uint rootNodeVar,
+          _func___cdecl_void_ptr_ulong64 *allocFunction)
 
 {
   float fVar1;
   bool bVar2;
   uint uVar3;
   uint uVar4;
-  scr_string_t sVar5;
-  scr_string_t *psVar6;
-  char *pcVar7;
-  XAnim_s *pXVar8;
-  VariableUnion *pVVar9;
-  int iVar10;
-  uint uVar11;
-  XAnimSubTreeID XVar12;
-  uint uVar13;
-  float *pfVar14;
-  ushort uVar15;
+  scr_string_t str;
+  scr_string_t *psVar5;
+  char *pcVar6;
+  XAnim_s *anims;
+  VariableUnion *pVVar7;
+  int iVar8;
+  uint unsignedValue;
+  XAnimSubTreeID subTreeID;
+  uint uVar9;
+  float *pfVar10;
+  ushort parameterIndex;
   undefined1 auStackY_d8 [32];
   XAnim_s *local_88;
   AnimTreeParser_Summary local_80;
@@ -3168,123 +3190,123 @@ AnimTreeParser_CreateAnims
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_d8;
-  uVar11 = 0;
-  local_88 = (XAnim_s *)CONCAT44(local_88._4_4_,param_3);
+  unsignedValue = 0;
+  local_88 = (XAnim_s *)CONCAT44(local_88._4_4_,rootNodeVar);
   local_80.numGameParameters = 0;
   local_80.numParameterBindings = 0;
   local_80.numNodes = 0;
   local_80.numPublicNodes = 0;
   local_80.numSharedParameters = 0;
-  local_80.fileName = param_2;
-  uVar3 = Scr_AllocArray(param_1);
+  local_80.fileName = fileName;
+  uVar3 = Scr_AllocArray(scrContext);
   local_80.gameParameterNames = uVar3;
   if (uVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x6f1
                        ,ASSERT_TYPE_ASSERT,"(gameParameterNames)","%s");
   }
-  bVar2 = Scr_IsSharedParameterAIASMTree(param_1,param_2);
-  uVar13 = uVar11;
+  bVar2 = Scr_IsSharedParameterAIASMTree(scrContext,fileName);
+  uVar9 = unsignedValue;
   if (bVar2) {
     do {
-      psVar6 = GetAgentAnimParameterNameByIndex(uVar13);
-      if ((*psVar6 != 0) && (uVar4 = FindVariable(param_1,uVar3,*psVar6), uVar4 == 0)) {
-        GetVariable(param_1,uVar3,*psVar6);
+      psVar5 = GetAgentAnimParameterNameByIndex(uVar9);
+      if ((*psVar5 != 0) && (uVar4 = FindVariable(scrContext,uVar3,*psVar5), uVar4 == 0)) {
+        GetVariable(scrContext,uVar3,*psVar5);
         local_80.numSharedParameters = local_80.numSharedParameters + 1;
       }
-      uVar13 = uVar13 + 1;
-    } while (uVar13 < 0x21);
+      uVar9 = uVar9 + 1;
+    } while (uVar9 < 0x21);
   }
-  bVar2 = Scr_IsSharedParameterPlayerTree(param_1,param_2);
-  uVar13 = uVar11;
+  bVar2 = Scr_IsSharedParameterPlayerTree(scrContext,fileName);
+  uVar9 = unsignedValue;
   if (bVar2) {
     do {
-      psVar6 = BG_GetPlayerAnimParameterNameByIndex(uVar13);
-      if ((*psVar6 != 0) && (uVar4 = FindVariable(param_1,uVar3,*psVar6), uVar4 == 0)) {
-        GetVariable(param_1,uVar3,*psVar6);
+      psVar5 = BG_GetPlayerAnimParameterNameByIndex(uVar9);
+      if ((*psVar5 != 0) && (uVar4 = FindVariable(scrContext,uVar3,*psVar5), uVar4 == 0)) {
+        GetVariable(scrContext,uVar3,*psVar5);
         local_80.numSharedParameters = local_80.numSharedParameters + 1;
       }
-      uVar13 = uVar13 + 1;
-    } while (uVar13 < 0x41);
+      uVar9 = uVar9 + 1;
+    } while (uVar9 < 0x41);
   }
   uVar3 = (uint)local_88;
-  AnimTreeParser_GetSummaryRecursive(param_1,(uint)local_88,&local_80);
-  uVar13 = GetArraySize(param_1,local_80.gameParameterNames);
-  local_80.numGameParameters = uVar13;
+  AnimTreeParser_GetSummaryRecursive(scrContext,(uint)local_88,&local_80);
+  uVar9 = GetArraySize(scrContext,local_80.gameParameterNames);
+  local_80.numGameParameters = uVar9;
   if (local_80.numNodes < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",0x759
                        ,ASSERT_TYPE_ASSERT,"( treeInfo.numNodes > 0 )","%s");
   }
-  pcVar7 = SL_ConvertToString(param_2);
-  bVar2 = NetConstStrings_GetAtrIndex(pcVar7,(uint *)&local_88);
+  pcVar6 = SL_ConvertToString(fileName);
+  bVar2 = NetConstStrings_GetAtrIndex(pcVar6,(uint *)&local_88);
   if (!bVar2) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144094150);
   }
-  XVar12 = (short)local_88 + XANIM_SUBTREE_ATR_START;
-  if (XVar12 == XANIM_SUBTREE_DEFAULT) {
-    iVar10 = 0x763;
-    pcVar7 = "(subTreeID != XAnimSubTreeID::XANIM_SUBTREE_DEFAULT)";
+  subTreeID = (short)local_88 + XANIM_SUBTREE_ATR_START;
+  if (subTreeID == XANIM_SUBTREE_DEFAULT) {
+    iVar8 = 0x763;
+    pcVar6 = "(subTreeID != XAnimSubTreeID::XANIM_SUBTREE_DEFAULT)";
   }
   else {
-    if (XVar12 < XANIM_MAX_SUBTREES) {
-      pXVar8 = XAnimCreateAnimsWithParameters
-                         (pcVar7,XVar12,local_80.numNodes,local_80.numGameParameters,
-                          local_80.numParameterBindings,local_80.numPublicNodes,param_4);
-      iVar10 = local_80.numGameParameters;
-      local_88 = pXVar8;
-      if ((iVar10 < 0) || (0xffff < (uint)iVar10)) {
+    if (subTreeID < XANIM_MAX_SUBTREES) {
+      anims = XAnimCreateAnimsWithParameters
+                        (pcVar6,subTreeID,local_80.numNodes,local_80.numGameParameters,
+                         local_80.numParameterBindings,local_80.numPublicNodes,allocFunction);
+      iVar8 = local_80.numGameParameters;
+      local_88 = anims;
+      if ((iVar8 < 0) || (0xffff < (uint)iVar8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      XAnimSetNumGameParameters(pXVar8,(ushort)local_80.numGameParameters);
-      uVar15 = 0;
-      for (uVar13 = FindLastSibling(param_1,local_80.gameParameterNames); uVar13 != 0;
-          uVar13 = FindPrevSibling(param_1,uVar13)) {
-        sVar5 = GetVariableName(param_1,uVar13);
-        psVar6 = XAnimRegisterConstString(sVar5);
-        XAnimSetGameParameterName(pXVar8,uVar15,psVar6);
-        uVar15 = uVar15 + 1;
+      XAnimSetNumGameParameters(anims,(ushort)local_80.numGameParameters);
+      parameterIndex = 0;
+      for (uVar9 = FindLastSibling(scrContext,local_80.gameParameterNames); uVar9 != 0;
+          uVar9 = FindPrevSibling(scrContext,uVar9)) {
+        str = GetVariableName(scrContext,uVar9);
+        psVar5 = XAnimRegisterConstString(str);
+        XAnimSetGameParameterName(anims,parameterIndex,psVar5);
+        parameterIndex = parameterIndex + 1;
       }
-      uVar3 = FindArrayVariable(param_1,uVar3,6);
-      if ((uVar3 != 0) && (uVar3 = FindObject(param_1,uVar3), uVar3 != 0)) {
-        uVar13 = GetArraySize(param_1,uVar3);
-        if (4 < uVar13) {
+      uVar3 = FindArrayVariable(scrContext,uVar3,6);
+      if ((uVar3 != 0) && (uVar3 = FindObject(scrContext,uVar3), uVar3 != 0)) {
+        uVar9 = GetArraySize(scrContext,uVar3);
+        if (4 < uVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp"
                              ,0x77d,ASSERT_TYPE_ASSERT,"( numLods ) <= ( XANIM_LOD_MAX )",
                              "numLods not in [0, XANIM_LOD_MAX]\n\t%u not in [0, %u]");
         }
-        if (uVar13 != 0) {
-          pfVar14 = local_60;
+        if (uVar9 != 0) {
+          pfVar10 = local_60;
           do {
-            uVar4 = GetArrayVariable(param_1,uVar3,uVar11);
-            pVVar9 = GetVariableValueAddressConst(param_1,uVar4);
-            fVar1 = pVVar9->floatValue;
-            *pfVar14 = fVar1;
-            if ((uVar11 != 0) && (fVar1 < local_60[uVar11 - 1])) {
+            uVar4 = GetArrayVariable(scrContext,uVar3,unsignedValue);
+            pVVar7 = GetVariableValueAddressConst(scrContext,uVar4);
+            fVar1 = pVVar7->floatValue;
+            *pfVar10 = fVar1;
+            if ((unsignedValue != 0) && (fVar1 < local_60[unsignedValue - 1])) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp"
                                  ,0x784,ASSERT_TYPE_ASSERT,
                                  "(lodIndex == 0 || lodDistances[lodIndex] >= lodDistances[lodIndex - 1])"
                                  ,"%s");
             }
-            uVar11 = uVar11 + 1;
-            pfVar14 = pfVar14 + 1;
-            pXVar8 = local_88;
-          } while (uVar11 < uVar13);
+            unsignedValue = unsignedValue + 1;
+            pfVar10 = pfVar10 + 1;
+            anims = local_88;
+          } while (unsignedValue < uVar9);
         }
-        XAnimSetupLodDistances(pXVar8,uVar13,local_60);
+        XAnimSetupLodDistances(anims,uVar9,local_60);
       }
-      RemoveRefToObject(param_1,local_80.gameParameterNames);
-      return pXVar8;
+      RemoveRefToObject(scrContext,local_80.gameParameterNames);
+      return anims;
     }
-    iVar10 = 0x764;
-    pcVar7 = "(subTreeID < XAnimSubTreeID::XANIM_MAX_SUBTREES)";
+    iVar8 = 0x764;
+    pcVar6 = "(subTreeID < XAnimSubTreeID::XANIM_MAX_SUBTREES)";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",iVar10,
-                     ASSERT_TYPE_ASSERT,pcVar7,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_animtree_parser.cpp",iVar8,
+                     ASSERT_TYPE_ASSERT,pcVar6,"%s");
 }
 

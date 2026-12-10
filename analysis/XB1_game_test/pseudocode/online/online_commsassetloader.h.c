@@ -42,13 +42,13 @@ Online_CommsAssetLoader * __cdecl Online_CommsAssetLoader::GetInstance(void)
 bool __thiscall Online_CommsAssetLoader::Init(Online_CommsAssetLoader *this)
 
 {
-  CommsAssetCategoryType CVar1;
+  CommsAssetCategoryType categoryType;
   
-  CVar1 = COMMSASSET_MOTD;
+  categoryType = COMMSASSET_MOTD;
   do {
-    CommsAssetCategory::Init(this->m_commsAssetCategory + (int)CVar1,CVar1);
-    CVar1 = CVar1 + COMMSASSET_IGS;
-  } while (CVar1 < COMMSASSET_COUNT);
+    CommsAssetCategory::Init(this->m_commsAssetCategory + (int)categoryType,categoryType);
+    categoryType = categoryType + COMMSASSET_IGS;
+  } while (categoryType < COMMSASSET_COUNT);
   return true;
 }
 
@@ -82,14 +82,15 @@ void __thiscall Online_CommsAssetLoader::Uninit(Online_CommsAssetLoader *this)
 
 // 140BD86B0  ControllerFrame  (online/online_commsassetloader.cpp:31)
 
-void __thiscall Online_CommsAssetLoader::ControllerFrame(Online_CommsAssetLoader *this,int param_1)
+void __thiscall
+Online_CommsAssetLoader::ControllerFrame(Online_CommsAssetLoader *this,int controllerIndex)
 
 {
   uint uVar1;
   
   uVar1 = 0;
   do {
-    CommsAssetCategory::ControllerFrame(this->m_commsAssetCategory + (int)uVar1,param_1);
+    CommsAssetCategory::ControllerFrame(this->m_commsAssetCategory + (int)uVar1,controllerIndex);
     uVar1 = uVar1 + 1;
   } while (uVar1 < 2);
   return;
@@ -109,7 +110,7 @@ void __thiscall Online_CommsAssetLoader::Frame(Online_CommsAssetLoader *this)
 
 void __thiscall
 Online_CommsAssetLoader::OnSignedIn
-          (Online_CommsAssetLoader *this,int param_1,GenericSignInState param_2)
+          (Online_CommsAssetLoader *this,int controllerIndex,GenericSignInState signinState)
 
 {
   return;
@@ -120,7 +121,7 @@ Online_CommsAssetLoader::OnSignedIn
 
 void __thiscall
 Online_CommsAssetLoader::OnSignedOut
-          (Online_CommsAssetLoader *this,int param_1,GenericSignOutState param_2)
+          (Online_CommsAssetLoader *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   return;
@@ -130,7 +131,7 @@ Online_CommsAssetLoader::OnSignedOut
 // 140BD8770  OnDisconnect  (online/online_commsassetloader.h:34)
 
 void __thiscall
-Online_CommsAssetLoader::OnDisconnect(Online_CommsAssetLoader *this,ONLINE_DISCONNECT param_1)
+Online_CommsAssetLoader::OnDisconnect(Online_CommsAssetLoader *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -140,7 +141,7 @@ Online_CommsAssetLoader::OnDisconnect(Online_CommsAssetLoader *this,ONLINE_DISCO
 // 140BD8780  RegisterLuaFunctions  (online/online_commsassetloader.h:36)
 
 void __thiscall
-Online_CommsAssetLoader::RegisterLuaFunctions(Online_CommsAssetLoader *this,lua_State *param_1)
+Online_CommsAssetLoader::RegisterLuaFunctions(Online_CommsAssetLoader *this,lua_State *luaVM)
 
 {
   return;
@@ -150,7 +151,7 @@ Online_CommsAssetLoader::RegisterLuaFunctions(Online_CommsAssetLoader *this,lua_
 // 140BD8790  OutputCurrentState  (online/online_commsassetloader.h:39)
 
 void __thiscall
-Online_CommsAssetLoader::OutputCurrentState(Online_CommsAssetLoader *this,int param_1)
+Online_CommsAssetLoader::OutputCurrentState(Online_CommsAssetLoader *this,int controllerIndex)
 
 {
   return;
@@ -161,13 +162,13 @@ Online_CommsAssetLoader::OutputCurrentState(Online_CommsAssetLoader *this,int pa
 
 bool __thiscall
 Online_CommsAssetLoader::AreCommsAssetsMapped
-          (Online_CommsAssetLoader *this,CommsAssetCategoryType param_1)
+          (Online_CommsAssetLoader *this,CommsAssetCategoryType categoryType)
 
 {
-  if (1 < (int)param_1) {
+  if (1 < (int)categoryType) {
     return false;
   }
-  return this->m_commsAssetCategory[(int)param_1].m_mappingState == LOADED;
+  return this->m_commsAssetCategory[(int)categoryType].m_mappingState == LOADED;
 }
 
 

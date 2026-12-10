@@ -18,7 +18,7 @@ void __cdecl _dynamic_initializer_for__s_pooledStorageRequestTask__(void)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-PooledStorage_FileManager_UploadFileComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+PooledStorage_FileManager_UploadFileComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   longlong *plVar1;
@@ -29,30 +29,30 @@ PooledStorage_FileManager_UploadFileComplete(GenericTask *param_1,eTaskManagerTa
   bdLobbyErrorCode bVar6;
   ulong64 uVar7;
   
-  pvVar2 = param_1->m_appData;
-  if (param_2 == TASKSTATE_SUCCESS) {
+  pvVar2 = pTask->m_appData;
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,
                "PooledStorage_FileManager_UploadFileComplete: File upload successful for controller %d\n"
               );
     (**(code **)((longlong)pvVar2 + 0x4168))
-              (param_1->m_controllerIndex,*(undefined8 *)((longlong)pvVar2 + 0x4138),
+              (pTask->m_controllerIndex,*(undefined8 *)((longlong)pvVar2 + 0x4138),
                *(undefined8 *)((longlong)pvVar2 + 0x4158));
   }
   else {
-    if (4 < param_2 - TASKSTATE_ERROR) {
+    if (4 < taskState - TASKSTATE_ERROR) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\pooled_storage_file_manager.cpp"
                          ,0x1e,ASSERT_TYPE_ASSERT,"","Unhandled task state %d");
     }
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
     Com_Printf(0x19,
                "PooledStorage_FileManager_UploadFileComplete: File upload failed with error code %d\n"
               );
     pcVar3 = *(code **)((longlong)pvVar2 + 0x4170);
     uVar4 = *(undefined8 *)((longlong)pvVar2 + 0x4158);
-    uVar7 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    bVar6 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-    (*pcVar3)(param_1->m_controllerIndex,bVar6,uVar7,uVar4);
+    uVar7 = bdRemoteTask::getTransactionID((pTask->m_remoteDemonwareTask).m_ptr);
+    bVar6 = bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
+    (*pcVar3)(pTask->m_controllerIndex,bVar6,uVar7,uVar4);
   }
   if (s_pooledStorageRequestTask.m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
     LOCK();
@@ -83,7 +83,8 @@ PooledStorage_FileManager_UploadFileComplete(GenericTask *param_1,eTaskManagerTa
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl PooledStorage_FileManager_UploadFile(int param_1,pooledStorageWriteFileInfo *param_2)
+bool __cdecl
+PooledStorage_FileManager_UploadFile(int controllerIndex,pooledStorageWriteFileInfo *fileInfo)
 
 {
   longlong *plVar1;
@@ -117,23 +118,23 @@ bool __cdecl PooledStorage_FileManager_UploadFile(int param_1,pooledStorageWrite
   uVar10 = 0;
   local_38.m_localTaskId = 0;
   local_38.m_task = (GenericTask *)0x0;
-  if (param_2->m_numTags != 0) {
-    puVar6 = &param_2->m_tags[0].m_priTag;
+  if (fileInfo->m_numTags != 0) {
+    puVar6 = &fileInfo->m_tags[0].m_priTag;
     do {
       if (*puVar6 == 4) {
-        uVar10 = (int)param_2 + 0xc;
-        s_pooledStorageRequestTask.m_controllerIndex = param_1;
-        s_pooledStorageRequestTask.m_appData = param_2;
-        if (param_2->m_uploadHandler == (bdUploadInterceptor *)0x0) {
+        uVar10 = (int)fileInfo + 0xc;
+        s_pooledStorageRequestTask.m_controllerIndex = controllerIndex;
+        s_pooledStorageRequestTask.m_appData = fileInfo;
+        if (fileInfo->m_uploadHandler == (bdUploadInterceptor *)0x0) {
           pDVar7 = DWServicesAccess::GetInstance();
-          pDVar8 = DWServicesAccess::GetPooledStorage(pDVar7,param_1);
+          pDVar8 = DWServicesAccess::GetPooledStorage(pDVar7,controllerIndex);
           bVar9 = DWPooledStorage::upload
-                            (pDVar8,&local_res18,(uint)param_2->m_fileData,
-                             (ushort)param_2->m_fileSize,
+                            (pDVar8,&local_res18,(uint)fileInfo->m_fileData,
+                             (ushort)fileInfo->m_fileSize,
                              (char *)CONCAT62((int6)((ulonglong)in_stack_ffffffffffffff98 >> 0x10),
-                                              param_2->m_category),uVar10,
-                             (bdTag *)CONCAT44(uVar12,param_2->m_numTags),
-                             (bdFileID *)param_2->m_tags);
+                                              fileInfo->m_category),uVar10,
+                             (bdTag *)CONCAT44(uVar12,fileInfo->m_numTags),
+                             (bdFileID *)fileInfo->m_tags);
           if (bVar9.m_ptr != (bdRemoteTask *)&s_pooledStorageRequestTask.m_remoteDemonwareTask) {
             if (s_pooledStorageRequestTask.m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
               LOCK();
@@ -165,12 +166,12 @@ bool __cdecl PooledStorage_FileManager_UploadFile(int param_1,pooledStorageWrite
         }
         else {
           pDVar7 = DWServicesAccess::GetInstance();
-          pDVar8 = DWServicesAccess::GetPooledStorage(pDVar7,param_1);
+          pDVar8 = DWServicesAccess::GetPooledStorage(pDVar7,controllerIndex);
           bVar9 = DWPooledStorage::upload
-                            (pDVar8,&local_res10,(ushort)param_2->m_uploadHandler,
-                             (char *)(ulonglong)param_2->m_category,uVar10,
-                             (bdTag *)CONCAT44(uVar11,param_2->m_numTags),
-                             (bdFileID *)param_2->m_tags,(char *)&param_2->m_outFileID);
+                            (pDVar8,&local_res10,(ushort)fileInfo->m_uploadHandler,
+                             (char *)(ulonglong)fileInfo->m_category,uVar10,
+                             (bdTag *)CONCAT44(uVar11,fileInfo->m_numTags),
+                             (bdFileID *)fileInfo->m_tags,(char *)&fileInfo->m_outFileID);
           if (bVar9.m_ptr != (bdRemoteTask *)&s_pooledStorageRequestTask.m_remoteDemonwareTask) {
             if (s_pooledStorageRequestTask.m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
               LOCK();
@@ -219,7 +220,7 @@ LAB_140e6e920:
       }
       uVar10 = uVar10 + 1;
       puVar6 = puVar6 + 8;
-    } while (uVar10 < param_2->m_numTags);
+    } while (uVar10 < fileInfo->m_numTags);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\pooled_storage_file_manager.cpp"

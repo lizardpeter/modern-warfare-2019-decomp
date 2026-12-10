@@ -2,7 +2,7 @@
 
 // 143840400  InGameStore_Lua_FetchCatalog  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_lua.cpp:28)
 
-int __cdecl InGameStore_Lua_FetchCatalog(lua_State *param_1)
+int __cdecl InGameStore_Lua_FetchCatalog(lua_State *L)
 
 {
   bool bVar1;
@@ -10,33 +10,33 @@ int __cdecl InGameStore_Lua_FetchCatalog(lua_State *param_1)
   int iVar3;
   long64 lVar4;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(L);
   if (iVar2 == 3) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(L,1);
     if (iVar2 != 0) {
-      iVar2 = lua_type(param_1,2);
+      iVar2 = lua_type(L,2);
       if (iVar2 == 1) {
-        iVar2 = lua_type(param_1,3);
+        iVar2 = lua_type(L,3);
         if (iVar2 == 1) {
-          iVar2 = lua_gettop(param_1);
+          iVar2 = lua_gettop(L);
           if (iVar2 == 3) {
-            iVar2 = lua_isnumber(param_1,1);
+            iVar2 = lua_isnumber(L,1);
             if (iVar2 != 0) {
-              iVar2 = lua_type(param_1,2);
+              iVar2 = lua_type(L,2);
               if (iVar2 == 1) {
-                iVar2 = lua_type(param_1,3);
+                iVar2 = lua_type(L,3);
                 if (iVar2 == 1) {
-                  lVar4 = lua_tointeger(param_1,1);
-                  iVar2 = lua_toboolean(param_1,2);
-                  iVar3 = lua_toboolean(param_1,3);
+                  lVar4 = lua_tointeger(L,1);
+                  iVar2 = lua_toboolean(L,2);
+                  iVar3 = lua_toboolean(L,3);
                   bVar1 = InGameStore_FetchCatalog((int)lVar4,iVar2 != 0,iVar3 != 0);
-                  lua_pushboolean(param_1,(uint)bVar1);
+                  lua_pushboolean(L,(uint)bVar1);
                   return 1;
                 }
               }
             }
           }
-          lua_pushboolean(param_1,0);
+          lua_pushboolean(L,0);
           return 1;
         }
       }
@@ -52,34 +52,34 @@ int __cdecl InGameStore_Lua_FetchCatalog(lua_State *param_1)
 
 // 143840590  InGameStore_Lua_GetCatalogStatus  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_lua.cpp:46)
 
-int __cdecl InGameStore_Lua_GetCatalogStatus(lua_State *param_1)
+int __cdecl InGameStore_Lua_GetCatalogStatus(lua_State *L)
 
 {
   int iVar1;
   InGameStoreCatalogStatus IVar2;
   long64 lVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(L);
   if (iVar1 != 1) {
-    lua_gettop(param_1);
+    lua_gettop(L);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_lua.cpp"
                        ,0x2f,ASSERT_TYPE_ASSERT,"( lua_gettop( L ) ) == ( 1 )","%s == %s\n\t%i, %i")
     ;
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(L,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_lua.cpp"
                        ,0x30,ASSERT_TYPE_SANITY,"( !!lua_isnumber( L, 1 ) )","%s");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(L);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(L,1);
     if (iVar1 != 0) {
-      lVar3 = lua_tointeger(param_1,1);
+      lVar3 = lua_tointeger(L,1);
       IVar2 = InGameStore_GetCatalogStatus((int)lVar3);
-      lua_pushinteger(param_1,(longlong)(int)IVar2);
+      lua_pushinteger(L,(longlong)(int)IVar2);
       return 1;
     }
   }
@@ -89,7 +89,7 @@ int __cdecl InGameStore_Lua_GetCatalogStatus(lua_State *param_1)
 
 // 1438406E0  InGameStore_Lua_GetCategories  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_lua.cpp:62)
 
-int __cdecl InGameStore_Lua_GetCategories(lua_State *param_1)
+int __cdecl InGameStore_Lua_GetCategories(lua_State *L)
 
 {
   int iVar1;
@@ -97,38 +97,38 @@ int __cdecl InGameStore_Lua_GetCategories(lua_State *param_1)
   InGameStoreCatalog *pIVar3;
   char **ppcVar4;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(L);
   if (iVar1 != 1) {
-    lua_gettop(param_1);
+    lua_gettop(L);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_lua.cpp"
                        ,0x3f,ASSERT_TYPE_ASSERT,"( lua_gettop( L ) ) == ( 1 )","%s == %s\n\t%i, %i")
     ;
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(L,1);
   if (iVar1 != 0) {
-    iVar1 = lua_gettop(param_1);
-    if ((iVar1 == 1) && (iVar1 = lua_isnumber(param_1,1), iVar1 != 0)) {
-      lVar2 = lua_tointeger(param_1,1);
+    iVar1 = lua_gettop(L);
+    if ((iVar1 == 1) && (iVar1 = lua_isnumber(L,1), iVar1 != 0)) {
+      lVar2 = lua_tointeger(L,1);
       pIVar3 = InGameStore_GetCatalog((int)lVar2);
       if (pIVar3 != (InGameStoreCatalog *)0x0) {
-        lua_createtable(param_1,0,0);
+        lua_createtable(L,0,0);
         iVar1 = 0;
         if (0 < pIVar3->categoryCount) {
           ppcVar4 = &pIVar3->categories[0].image;
           do {
             iVar1 = iVar1 + 1;
-            lua_pushinteger(param_1,(longlong)iVar1);
-            lua_createtable(param_1,0,0);
-            lua_pushstring(param_1,((InGameStoreCategory *)(ppcVar4 + -2))->categoryId);
-            lua_setfield(param_1,-2,"categoryId");
-            lua_pushstring(param_1,ppcVar4[-1]);
-            lua_setfield(param_1,-2,"title");
-            lua_pushstring(param_1,*ppcVar4);
-            lua_setfield(param_1,-2,"image");
-            lua_pushstring(param_1,ppcVar4[1]);
-            lua_setfield(param_1,-2,"layout");
-            lua_settable(param_1,-3);
+            lua_pushinteger(L,(longlong)iVar1);
+            lua_createtable(L,0,0);
+            lua_pushstring(L,((InGameStoreCategory *)(ppcVar4 + -2))->categoryId);
+            lua_setfield(L,-2,"categoryId");
+            lua_pushstring(L,ppcVar4[-1]);
+            lua_setfield(L,-2,"title");
+            lua_pushstring(L,*ppcVar4);
+            lua_setfield(L,-2,"image");
+            lua_pushstring(L,ppcVar4[1]);
+            lua_setfield(L,-2,"layout");
+            lua_settable(L,-3);
             ppcVar4 = ppcVar4 + 0x42;
           } while (iVar1 < pIVar3->categoryCount);
         }
@@ -145,91 +145,91 @@ int __cdecl InGameStore_Lua_GetCategories(lua_State *param_1)
 
 // 143840970  InGameStore_Lua_GetCategoryProducts  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_lua.cpp:105)
 
-int __cdecl InGameStore_Lua_GetCategoryProducts(lua_State *param_1)
+int __cdecl InGameStore_Lua_GetCategoryProducts(lua_State *L)
 
 {
   int iVar1;
   int iVar2;
   long64 lVar3;
-  char *pcVar4;
+  char *s0;
+  InGameStoreCatalog *pIVar4;
   InGameStoreCatalog *pIVar5;
-  InGameStoreCatalog *pIVar6;
-  InGameStoreProduct **ppIVar7;
-  InGameStoreCategory *pIVar8;
-  int iVar9;
+  InGameStoreProduct **ppIVar6;
+  InGameStoreCategory *pIVar7;
+  int iVar8;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(L);
   if (iVar1 != 2) {
-    lua_gettop(param_1);
+    lua_gettop(L);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_lua.cpp"
                        ,0x6a,ASSERT_TYPE_ASSERT,"( lua_gettop( L ) ) == ( 2 )","%s == %s\n\t%i, %i")
     ;
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(L,1);
   if (iVar1 != 0) {
-    iVar1 = lua_isstring(param_1,2);
+    iVar1 = lua_isstring(L,2);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_lua.cpp"
                          ,0x6c,ASSERT_TYPE_SANITY,"( lua_isstring( L, 2 ) )","%s");
     }
-    iVar1 = lua_gettop(param_1);
-    if (((iVar1 == 2) && (iVar1 = lua_isnumber(param_1,1), iVar1 != 0)) &&
-       (iVar1 = lua_isstring(param_1,2), iVar1 != 0)) {
-      lVar3 = lua_tointeger(param_1,1);
-      pcVar4 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-      pIVar5 = InGameStore_GetCatalog((int)lVar3);
-      if (pIVar5 != (InGameStoreCatalog *)0x0) {
-        iVar9 = 0;
+    iVar1 = lua_gettop(L);
+    if (((iVar1 == 2) && (iVar1 = lua_isnumber(L,1), iVar1 != 0)) &&
+       (iVar1 = lua_isstring(L,2), iVar1 != 0)) {
+      lVar3 = lua_tointeger(L,1);
+      s0 = lua_tolstring(L,2,(ulong64 *)0x0);
+      pIVar4 = InGameStore_GetCatalog((int)lVar3);
+      if (pIVar4 != (InGameStoreCatalog *)0x0) {
+        iVar8 = 0;
         iVar1 = 0;
-        pIVar6 = pIVar5;
-        if (0 < pIVar5->categoryCount) {
+        pIVar5 = pIVar4;
+        if (0 < pIVar4->categoryCount) {
           do {
-            iVar2 = I_strcmp(pcVar4,pIVar6->categories[0].categoryId);
+            iVar2 = I_strcmp(s0,pIVar5->categories[0].categoryId);
             if (iVar2 == 0) {
-              pIVar8 = pIVar5->categories + iVar1;
-              if (pIVar8 == (InGameStoreCategory *)0x0) {
+              pIVar7 = pIVar4->categories + iVar1;
+              if (pIVar7 == (InGameStoreCategory *)0x0) {
                 return 0;
               }
-              lua_createtable(param_1,0,0);
-              if (0 < pIVar8->productCount) {
-                ppIVar7 = pIVar8->products;
+              lua_createtable(L,0,0);
+              if (0 < pIVar7->productCount) {
+                ppIVar6 = pIVar7->products;
                 do {
-                  iVar9 = iVar9 + 1;
-                  lua_pushinteger(param_1,(longlong)iVar9);
-                  lua_createtable(param_1,0,0);
-                  lua_pushstring(param_1,(*ppIVar7)->productId);
-                  lua_setfield(param_1,-2,"productId");
-                  lua_pushstring(param_1,(*ppIVar7)->image);
-                  lua_setfield(param_1,-2,"image");
-                  lua_pushstring(param_1,(*ppIVar7)->popupImage);
-                  lua_setfield(param_1,-2,"popupImage");
-                  lua_pushstring(param_1,(*ppIVar7)->title);
-                  lua_setfield(param_1,-2,"title");
-                  lua_pushstring(param_1,(*ppIVar7)->contentLong);
-                  lua_setfield(param_1,-2,"contentLong");
-                  lua_pushstring(param_1,(*ppIVar7)->price);
-                  lua_setfield(param_1,-2,"price");
-                  lua_pushinteger(param_1,(ulonglong)(*ppIVar7)->currencyId);
-                  lua_setfield(param_1,-2,"currencyId");
-                  lua_pushinteger(param_1,(longlong)(int)(*ppIVar7)->status);
-                  lua_setfield(param_1,-2,"status");
-                  lua_pushinteger(param_1,(longlong)((int)(*ppIVar7)->bytesDownloaded << 0x14));
-                  lua_setfield(param_1,-2,"bytesDownloaded");
-                  lua_pushinteger(param_1,(longlong)((int)(*ppIVar7)->bytesTotal << 0x14));
-                  lua_setfield(param_1,-2,"bytesTotal");
-                  lua_pushinteger(param_1,(longlong)(int)(*ppIVar7)->skuType);
-                  lua_setfield(param_1,-2,"skuType");
-                  lua_settable(param_1,-3);
-                  ppIVar7 = ppIVar7 + 1;
-                } while (iVar9 < pIVar8->productCount);
+                  iVar8 = iVar8 + 1;
+                  lua_pushinteger(L,(longlong)iVar8);
+                  lua_createtable(L,0,0);
+                  lua_pushstring(L,(*ppIVar6)->productId);
+                  lua_setfield(L,-2,"productId");
+                  lua_pushstring(L,(*ppIVar6)->image);
+                  lua_setfield(L,-2,"image");
+                  lua_pushstring(L,(*ppIVar6)->popupImage);
+                  lua_setfield(L,-2,"popupImage");
+                  lua_pushstring(L,(*ppIVar6)->title);
+                  lua_setfield(L,-2,"title");
+                  lua_pushstring(L,(*ppIVar6)->contentLong);
+                  lua_setfield(L,-2,"contentLong");
+                  lua_pushstring(L,(*ppIVar6)->price);
+                  lua_setfield(L,-2,"price");
+                  lua_pushinteger(L,(ulonglong)(*ppIVar6)->currencyId);
+                  lua_setfield(L,-2,"currencyId");
+                  lua_pushinteger(L,(longlong)(int)(*ppIVar6)->status);
+                  lua_setfield(L,-2,"status");
+                  lua_pushinteger(L,(longlong)((int)(*ppIVar6)->bytesDownloaded << 0x14));
+                  lua_setfield(L,-2,"bytesDownloaded");
+                  lua_pushinteger(L,(longlong)((int)(*ppIVar6)->bytesTotal << 0x14));
+                  lua_setfield(L,-2,"bytesTotal");
+                  lua_pushinteger(L,(longlong)(int)(*ppIVar6)->skuType);
+                  lua_setfield(L,-2,"skuType");
+                  lua_settable(L,-3);
+                  ppIVar6 = ppIVar6 + 1;
+                } while (iVar8 < pIVar7->productCount);
               }
               return 1;
             }
             iVar1 = iVar1 + 1;
-            pIVar6 = (InGameStoreCatalog *)(pIVar6->categories + 1);
-          } while (iVar1 < pIVar5->categoryCount);
+            pIVar5 = (InGameStoreCatalog *)(pIVar5->categories + 1);
+          } while (iVar1 < pIVar4->categoryCount);
         }
       }
     }
@@ -243,75 +243,75 @@ int __cdecl InGameStore_Lua_GetCategoryProducts(lua_State *param_1)
 
 // 143840E20  InGameStore_Lua_GetProduct  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_lua.cpp:185)
 
-int __cdecl InGameStore_Lua_GetProduct(lua_State *param_1)
+int __cdecl InGameStore_Lua_GetProduct(lua_State *L)
 
 {
   int iVar1;
   int iVar2;
   long64 lVar3;
-  char *pcVar4;
-  InGameStoreCatalog *pIVar5;
-  InGameStoreProduct *pIVar6;
+  char *s0;
+  InGameStoreCatalog *pIVar4;
+  InGameStoreProduct *pIVar5;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(L);
   if (iVar1 != 2) {
-    lua_gettop(param_1);
+    lua_gettop(L);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_lua.cpp"
                        ,0xba,ASSERT_TYPE_ASSERT,"( lua_gettop( L ) ) == ( 2 )","%s == %s\n\t%i, %i")
     ;
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(L,1);
   if (iVar1 != 0) {
-    iVar1 = lua_isstring(param_1,2);
+    iVar1 = lua_isstring(L,2);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_lua.cpp"
                          ,0xbc,ASSERT_TYPE_SANITY,"( lua_isstring( L, 2 ) )","%s");
     }
-    iVar1 = lua_gettop(param_1);
-    if (((iVar1 == 2) && (iVar1 = lua_isnumber(param_1,1), iVar1 != 0)) &&
-       (iVar1 = lua_isstring(param_1,2), iVar1 != 0)) {
-      lVar3 = lua_tointeger(param_1,1);
-      pcVar4 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-      pIVar5 = InGameStore_GetCatalog((int)lVar3);
-      if ((pIVar5 != (InGameStoreCatalog *)0x0) && (iVar1 = 0, 0 < pIVar5->productCount)) {
-        pIVar6 = pIVar5->products;
+    iVar1 = lua_gettop(L);
+    if (((iVar1 == 2) && (iVar1 = lua_isnumber(L,1), iVar1 != 0)) &&
+       (iVar1 = lua_isstring(L,2), iVar1 != 0)) {
+      lVar3 = lua_tointeger(L,1);
+      s0 = lua_tolstring(L,2,(ulong64 *)0x0);
+      pIVar4 = InGameStore_GetCatalog((int)lVar3);
+      if ((pIVar4 != (InGameStoreCatalog *)0x0) && (iVar1 = 0, 0 < pIVar4->productCount)) {
+        pIVar5 = pIVar4->products;
         do {
-          iVar2 = I_strcmp(pcVar4,pIVar6->productId);
+          iVar2 = I_strcmp(s0,pIVar5->productId);
           if (iVar2 == 0) {
-            pIVar6 = pIVar5->products + iVar1;
-            if (pIVar6 == (InGameStoreProduct *)0x0) {
+            pIVar5 = pIVar4->products + iVar1;
+            if (pIVar5 == (InGameStoreProduct *)0x0) {
               return 0;
             }
-            lua_createtable(param_1,0,0);
-            lua_pushstring(param_1,pIVar6->productId);
-            lua_setfield(param_1,-2,"productId");
-            lua_pushstring(param_1,pIVar6->image);
-            lua_setfield(param_1,-2,"image");
-            lua_pushstring(param_1,pIVar6->popupImage);
-            lua_setfield(param_1,-2,"popupImage");
-            lua_pushstring(param_1,pIVar6->title);
-            lua_setfield(param_1,-2,"title");
-            lua_pushstring(param_1,pIVar6->contentLong);
-            lua_setfield(param_1,-2,"contentLong");
-            lua_pushstring(param_1,pIVar6->price);
-            lua_setfield(param_1,-2,"price");
-            lua_pushinteger(param_1,(ulonglong)pIVar6->currencyId);
-            lua_setfield(param_1,-2,"currencyId");
-            lua_pushinteger(param_1,(longlong)(int)pIVar6->status);
-            lua_setfield(param_1,-2,"status");
-            lua_pushinteger(param_1,(longlong)((int)pIVar6->bytesDownloaded << 0x14));
-            lua_setfield(param_1,-2,"bytesDownloaded");
-            lua_pushinteger(param_1,(longlong)((int)pIVar6->bytesTotal << 0x14));
-            lua_setfield(param_1,-2,"bytesTotal");
-            lua_pushinteger(param_1,(longlong)(int)pIVar6->skuType);
-            lua_setfield(param_1,-2,"skuType");
+            lua_createtable(L,0,0);
+            lua_pushstring(L,pIVar5->productId);
+            lua_setfield(L,-2,"productId");
+            lua_pushstring(L,pIVar5->image);
+            lua_setfield(L,-2,"image");
+            lua_pushstring(L,pIVar5->popupImage);
+            lua_setfield(L,-2,"popupImage");
+            lua_pushstring(L,pIVar5->title);
+            lua_setfield(L,-2,"title");
+            lua_pushstring(L,pIVar5->contentLong);
+            lua_setfield(L,-2,"contentLong");
+            lua_pushstring(L,pIVar5->price);
+            lua_setfield(L,-2,"price");
+            lua_pushinteger(L,(ulonglong)pIVar5->currencyId);
+            lua_setfield(L,-2,"currencyId");
+            lua_pushinteger(L,(longlong)(int)pIVar5->status);
+            lua_setfield(L,-2,"status");
+            lua_pushinteger(L,(longlong)((int)pIVar5->bytesDownloaded << 0x14));
+            lua_setfield(L,-2,"bytesDownloaded");
+            lua_pushinteger(L,(longlong)((int)pIVar5->bytesTotal << 0x14));
+            lua_setfield(L,-2,"bytesTotal");
+            lua_pushinteger(L,(longlong)(int)pIVar5->skuType);
+            lua_setfield(L,-2,"skuType");
             return 1;
           }
           iVar1 = iVar1 + 1;
-          pIVar6 = pIVar6 + 1;
-        } while (iVar1 < pIVar5->productCount);
+          pIVar5 = pIVar5 + 1;
+        } while (iVar1 < pIVar4->productCount);
       }
     }
     return 0;
@@ -324,57 +324,56 @@ int __cdecl InGameStore_Lua_GetProduct(lua_State *param_1)
 
 // 143841250  InGameStore_Lua_SelectProduct  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_lua.cpp:258)
 
-int __cdecl InGameStore_Lua_SelectProduct(lua_State *param_1)
+int __cdecl InGameStore_Lua_SelectProduct(lua_State *L)
 
 {
   int iVar1;
   long64 lVar2;
-  char *pcVar3;
-  long64 lVar4;
-  InGameStorePurchaseType IVar5;
+  char *productId;
+  long64 lVar3;
+  InGameStorePurchaseType purchaseType;
   
-  iVar1 = lua_gettop(param_1);
-  if ((iVar1 < 2) || (iVar1 = lua_gettop(param_1), 3 < iVar1)) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(L);
+  if ((iVar1 < 2) || (iVar1 = lua_gettop(L), 3 < iVar1)) {
+    lua_gettop(L);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_lua.cpp"
                        ,0x103,ASSERT_TYPE_ASSERT,
                        "( 2 ) <= ( lua_gettop( L ) ) && ( lua_gettop( L ) ) <= ( 3 )",
                        "lua_gettop( L ) not in [2, 3]\n\t%i not in [%i, %i]");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(L,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_lua.cpp"
                        ,0x104,ASSERT_TYPE_SANITY,"( !!lua_isnumber( L, 1 ) )","%s");
   }
-  iVar1 = lua_isstring(param_1,2);
+  iVar1 = lua_isstring(L,2);
   if (iVar1 != 0) {
-    iVar1 = lua_gettop(param_1);
-    if ((((1 < iVar1) && (iVar1 = lua_gettop(param_1), iVar1 < 4)) &&
-        (iVar1 = lua_isnumber(param_1,1), iVar1 != 0)) &&
-       (iVar1 = lua_isstring(param_1,2), iVar1 != 0)) {
-      iVar1 = lua_gettop(param_1);
+    iVar1 = lua_gettop(L);
+    if ((((1 < iVar1) && (iVar1 = lua_gettop(L), iVar1 < 4)) &&
+        (iVar1 = lua_isnumber(L,1), iVar1 != 0)) && (iVar1 = lua_isstring(L,2), iVar1 != 0)) {
+      iVar1 = lua_gettop(L);
       if (iVar1 == 3) {
-        iVar1 = lua_isnumber(param_1,3);
+        iVar1 = lua_isnumber(L,3);
         if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_lua.cpp"
                              ,0x10e,ASSERT_TYPE_SANITY,"( !!lua_isnumber( L, 3 ) )","%s");
         }
-        iVar1 = lua_isnumber(param_1,3);
+        iVar1 = lua_isnumber(L,3);
         if (iVar1 == 0) {
           return 0;
         }
       }
-      IVar5 = INGAMESTORE_PURCHASE_TYPE_CHECKOUT;
-      lVar2 = lua_tointeger(param_1,1);
-      pcVar3 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-      iVar1 = lua_gettop(param_1);
+      purchaseType = INGAMESTORE_PURCHASE_TYPE_CHECKOUT;
+      lVar2 = lua_tointeger(L,1);
+      productId = lua_tolstring(L,2,(ulong64 *)0x0);
+      iVar1 = lua_gettop(L);
       if (iVar1 == 3) {
-        lVar4 = lua_tointeger(param_1,3);
-        IVar5 = (InGameStorePurchaseType)lVar4;
-        if (INGAMESTORE_PURCHASE_TYPE_BROWSE < IVar5) {
+        lVar3 = lua_tointeger(L,3);
+        purchaseType = (InGameStorePurchaseType)lVar3;
+        if (INGAMESTORE_PURCHASE_TYPE_BROWSE < purchaseType) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_lua.cpp"
                              ,0x11c,ASSERT_TYPE_ASSERT,
@@ -384,7 +383,7 @@ int __cdecl InGameStore_Lua_SelectProduct(lua_State *param_1)
                             );
         }
       }
-      InGameStore_SelectProduct((int)lVar2,pcVar3,IVar5);
+      InGameStore_SelectProduct((int)lVar2,productId,purchaseType);
     }
     return 0;
   }
@@ -396,20 +395,20 @@ int __cdecl InGameStore_Lua_SelectProduct(lua_State *param_1)
 
 // 143841540  InGameStore_Lua_EnumerateContent  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_lua.cpp:294)
 
-int __cdecl InGameStore_Lua_EnumerateContent(lua_State *param_1)
+int __cdecl InGameStore_Lua_EnumerateContent(lua_State *L)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(L);
   if (iVar1 != 0) {
-    lua_gettop(param_1);
+    lua_gettop(L);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_lua.cpp"
                        ,0x127,ASSERT_TYPE_ASSERT,"( lua_gettop( L ) ) == ( 0 )","%s == %s\n\t%i, %i"
                       );
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(L);
   if (iVar1 == 0) {
     InGameStore_EnumerateContent();
   }
@@ -419,40 +418,40 @@ int __cdecl InGameStore_Lua_EnumerateContent(lua_State *param_1)
 
 // 1438415F0  InGameStore_Lua_DeleteContent  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_lua.cpp:308)
 
-int __cdecl InGameStore_Lua_DeleteContent(lua_State *param_1)
+int __cdecl InGameStore_Lua_DeleteContent(lua_State *L)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *productId;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(L);
   if (iVar1 != 2) {
-    lua_gettop(param_1);
+    lua_gettop(L);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_lua.cpp"
                        ,0x135,ASSERT_TYPE_ASSERT,"( lua_gettop( L ) ) == ( 2 )","%s == %s\n\t%i, %i"
                       );
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(L,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_lua.cpp"
                        ,0x136,ASSERT_TYPE_SANITY,"( !!lua_isnumber( L, 1 ) )","%s");
   }
-  iVar1 = lua_isstring(param_1,2);
+  iVar1 = lua_isstring(L,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_lua.cpp"
                        ,0x137,ASSERT_TYPE_SANITY,"( lua_isstring( L, 2 ) )","%s");
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(L);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(L,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isstring(param_1,2);
+      iVar1 = lua_isstring(L,2);
       if (iVar1 != 0) {
-        pcVar2 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-        InGameStore_DeleteContent(pcVar2);
+        productId = lua_tolstring(L,2,(ulong64 *)0x0);
+        InGameStore_DeleteContent(productId);
       }
     }
   }
@@ -462,52 +461,51 @@ int __cdecl InGameStore_Lua_DeleteContent(lua_State *param_1)
 
 // 1438417A0  InGameStore_Lua_ShowStoreIcon  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_lua.cpp:326)
 
-int __cdecl InGameStore_Lua_ShowStoreIcon(lua_State *param_1)
+int __cdecl InGameStore_Lua_ShowStoreIcon(lua_State *L)
 
 {
   int iVar1;
   int iVar2;
-  InGameStoreStoreIconPosition IVar3;
-  long64 lVar4;
+  InGameStoreStoreIconPosition position;
+  long64 lVar3;
   
-  iVar1 = lua_gettop(param_1);
-  if ((iVar1 < 1) || (iVar1 = lua_gettop(param_1), 2 < iVar1)) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(L);
+  if ((iVar1 < 1) || (iVar1 = lua_gettop(L), 2 < iVar1)) {
+    lua_gettop(L);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_lua.cpp"
                        ,0x147,ASSERT_TYPE_ASSERT,
                        "( 1 ) <= ( lua_gettop( L ) ) && ( lua_gettop( L ) ) <= ( 2 )",
                        "lua_gettop( L ) not in [1, 2]\n\t%i not in [%i, %i]");
   }
-  iVar1 = lua_type(param_1,1);
+  iVar1 = lua_type(L,1);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_lua.cpp"
                        ,0x148,ASSERT_TYPE_SANITY,"( (lua_type(L, (1)) == 1) )","%s");
   }
-  iVar1 = lua_gettop(param_1);
-  if (((0 < iVar1) && (iVar1 = lua_gettop(param_1), iVar1 < 3)) &&
-     (iVar1 = lua_type(param_1,1), iVar1 == 1)) {
-    iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(L);
+  if (((0 < iVar1) && (iVar1 = lua_gettop(L), iVar1 < 3)) && (iVar1 = lua_type(L,1), iVar1 == 1)) {
+    iVar1 = lua_gettop(L);
     if (iVar1 == 2) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(L,2);
       if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_lua.cpp"
                            ,0x150,ASSERT_TYPE_SANITY,"( !!lua_isnumber( L, 2 ) )","%s");
       }
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(L,2);
       if (iVar1 == 0) {
         return 0;
       }
     }
-    iVar1 = lua_toboolean(param_1,1);
-    IVar3 = INGAMESTORE_STORE_ICON_POSITION_CENTER;
-    iVar2 = lua_gettop(param_1);
+    iVar1 = lua_toboolean(L,1);
+    position = INGAMESTORE_STORE_ICON_POSITION_CENTER;
+    iVar2 = lua_gettop(L);
     if (iVar2 == 2) {
-      lVar4 = lua_tointeger(param_1,2);
-      IVar3 = (InGameStoreStoreIconPosition)lVar4;
-      if (INGAMESTORE_STORE_ICON_POSITION_RIGHT < IVar3) {
+      lVar3 = lua_tointeger(L,2);
+      position = (InGameStoreStoreIconPosition)lVar3;
+      if (INGAMESTORE_STORE_ICON_POSITION_RIGHT < position) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\external\\crm\\src\\ingamestore\\ingamestore_lua.cpp"
                            ,0x15c,ASSERT_TYPE_ASSERT,
@@ -517,7 +515,7 @@ int __cdecl InGameStore_Lua_ShowStoreIcon(lua_State *param_1)
                           );
       }
     }
-    InGameStore_ShowStoreIcon(iVar1 != 0,IVar3);
+    InGameStore_ShowStoreIcon(iVar1 != 0,position);
   }
   return 0;
 }
@@ -525,10 +523,10 @@ int __cdecl InGameStore_Lua_ShowStoreIcon(lua_State *param_1)
 
 // 143841A00  InGameStore_RegisterLua  (<external>/workspace/iw8/code_source/external/crm/src/ingamestore/ingamestore_lua.cpp:372)
 
-void __cdecl InGameStore_RegisterLua(lua_State *param_1)
+void __cdecl InGameStore_RegisterLua(lua_State *L)
 
 {
-  luaL_register(param_1,"InGameStore",InGameStore_methods);
+  luaL_register(L,"InGameStore",InGameStore_methods);
   return;
 }
 

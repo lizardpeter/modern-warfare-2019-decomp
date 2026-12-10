@@ -4,29 +4,32 @@
 
 HavokPhysicsFreeListMemorySystem * __thiscall
 HavokPhysicsFreeListMemorySystem::HavokPhysicsFreeListMemorySystem
-          (HavokPhysicsFreeListMemorySystem *this,hkMemoryAllocator *param_1,
-          hkMemoryAllocator *param_2,ExtendedInterface *param_3,hkMemoryAllocator *param_4,
-          ExtendedInterface *param_5,SetupFlags param_6)
+          (HavokPhysicsFreeListMemorySystem *this,hkMemoryAllocator *systemAllocator,
+          hkMemoryAllocator *generalHeapAllocator,ExtendedInterface *generalHeapExtended,
+          hkMemoryAllocator *mapLocalHeapAllocator,ExtendedInterface *mapLocalHeapExtended,
+          SetupFlags flags)
 
 {
   this->_padding_ = (longlong)&_vftable_;
-  this->m_systemAllocator = param_1;
+  this->m_systemAllocator = systemAllocator;
   hkMemorySystem::FrameInfo::FrameInfo(&this->m_frameInfo,0,0x8000);
-  this->m_generalHeapAllocator = param_2;
-  this->m_mapLocalHeapAllocator = param_4;
-  this->m_generalHeapExtended = param_3;
-  this->m_mapLocalHeapExtended = param_5;
-  hkRecallAllocator::hkRecallAllocator(&this->m_debugAllocator,param_1);
+  this->m_generalHeapAllocator = generalHeapAllocator;
+  this->m_mapLocalHeapAllocator = mapLocalHeapAllocator;
+  this->m_generalHeapExtended = generalHeapExtended;
+  this->m_mapLocalHeapExtended = mapLocalHeapExtended;
+  hkRecallAllocator::hkRecallAllocator(&this->m_debugAllocator,systemAllocator);
   hkMemoryRouter::hkMemoryRouter(&this->m_mainRouter);
   hkSolverAllocator::hkSolverAllocator(&this->m_solverAllocator);
   _eh_vector_constructor_iterator_
             (this->m_threadDatas,0x270,0x1c,ThreadData::ThreadData,ThreadData::~ThreadData);
   hkCriticalSection::hkCriticalSection(&this->m_threadDataLock,0);
-  HavokPhysicsThreadMemory::HavokPhysicsThreadMemory(&this->m_generalThreadMemory,param_2);
-  HavokPhysicsThreadMemory::HavokPhysicsThreadMemory(&this->m_mapLocalThreadMemory,param_4);
+  HavokPhysicsThreadMemory::HavokPhysicsThreadMemory
+            (&this->m_generalThreadMemory,generalHeapAllocator);
+  HavokPhysicsThreadMemory::HavokPhysicsThreadMemory
+            (&this->m_mapLocalThreadMemory,mapLocalHeapAllocator);
   hkMemorySystem::LockedMemoryAllocator::LockedMemoryAllocator
             (&this->m_lockingAllocator,(hkMemoryAllocator *)&this->m_generalThreadMemory);
-  this->m_flags = param_6;
+  this->m_flags = flags;
   this->m_threadDatas[0].m_next = this->m_threadDatas + 1;
   this->m_threadDatas[1].m_next = this->m_threadDatas + 2;
   this->m_threadDatas[2].m_next = this->m_threadDatas + 3;
@@ -90,20 +93,20 @@ HavokPhysicsFreeListMemorySystem::~HavokPhysicsFreeListMemorySystem
 
 hkMemoryRouter * __thiscall
 HavokPhysicsFreeListMemorySystem::mainInit
-          (HavokPhysicsFreeListMemorySystem *this,FrameInfo *param_1,
-          hkFlags<hkMemorySystem::FlagBits,int> param_2)
+          (HavokPhysicsFreeListMemorySystem *this,FrameInfo *info,
+          hkFlags<hkMemorySystem::FlagBits,int> flags)
 
 {
-  void *pvVar1;
+  void *vbuffer;
   
-  this->m_frameInfo = *param_1;
-  if ((param_2.m_storage & 1U) != 0) {
-    (**(code **)(this->_padding_ + 0x18))(this,&this->m_mainRouter,&s_main,param_2.m_storage);
+  this->m_frameInfo = *info;
+  if ((flags.m_storage & 1U) != 0) {
+    (**(code **)(this->_padding_ + 0x18))(this,&this->m_mainRouter,&s_main,flags.m_storage);
   }
-  if (((param_2.m_storage & 2U) != 0) && (param_1->m_physics2012SolverBufferSize != 0)) {
-    pvVar1 = (void *)(**(code **)((longlong)*this->m_systemAllocator + 8))();
+  if (((flags.m_storage & 2U) != 0) && (info->m_physics2012SolverBufferSize != 0)) {
+    vbuffer = (void *)(**(code **)((longlong)*this->m_systemAllocator + 8))();
     hkSolverAllocator::setBuffer
-              (&this->m_solverAllocator,pvVar1,param_1->m_physics2012SolverBufferSize);
+              (&this->m_solverAllocator,vbuffer,info->m_physics2012SolverBufferSize);
   }
   return &this->m_mainRouter;
 }
@@ -112,7 +115,7 @@ HavokPhysicsFreeListMemorySystem::mainInit
 // 141B8C4F0  operator_delete  (physics/private/havok/havokphysicsfreelistmemorysystem.h:66)
 
 void __cdecl
-HavokPhysicsFreeListMemorySystem::ThreadData::operator_delete(void *param_1,void *param_2)
+HavokPhysicsFreeListMemorySystem::ThreadData::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -138,7 +141,7 @@ ThreadData * __thiscall HavokPhysicsFreeListMemorySystem::ThreadData::ThreadData
 
 hkResult __thiscall
 HavokPhysicsFreeListMemorySystem::mainQuit
-          (HavokPhysicsFreeListMemorySystem *this,hkFlags<hkMemorySystem::FlagBits,int> param_1)
+          (HavokPhysicsFreeListMemorySystem *this,hkFlags<hkMemorySystem::FlagBits,int> flags)
 
 {
   ThreadData *pTVar1;
@@ -177,8 +180,8 @@ HavokPhysicsFreeListMemorySystem::mainQuit
     }
   }
   this->m_systemAllocator = (hkMemoryAllocator *)0x0;
-  *(undefined4 *)CONCAT44(in_register_00000014,param_1.m_storage) = 0;
-  return (hkResult)param_1.m_storage;
+  *(undefined4 *)CONCAT44(in_register_00000014,flags.m_storage) = 0;
+  return (hkResult)flags.m_storage;
 }
 
 
@@ -186,18 +189,18 @@ HavokPhysicsFreeListMemorySystem::mainQuit
 
 void __thiscall
 HavokPhysicsFreeListMemorySystem::threadInit
-          (HavokPhysicsFreeListMemorySystem *this,hkMemoryRouter *param_1,char *param_2,
-          hkFlags<hkMemorySystem::FlagBits,int> param_3)
+          (HavokPhysicsFreeListMemorySystem *this,hkMemoryRouter *router,char *name,
+          hkFlags<hkMemorySystem::FlagBits,int> flags)
 
 {
   ThreadData *pTVar1;
   ThreadData *pTVar2;
   ThreadData *pTVar3;
-  hkMemoryRouter *phVar4;
-  hkMemoryAllocator *phVar5;
-  hkMemoryRouter *phVar6;
+  hkMemoryRouter *slabAllocator;
+  hkMemoryAllocator *phVar4;
+  hkMemoryRouter *largeAllocator;
   
-  if ((param_3.m_storage & 1U) != 0) {
+  if ((flags.m_storage & 1U) != 0) {
     EnterCriticalSection((LPCRITICAL_SECTION)&this->m_threadDataLock);
     pTVar2 = this->m_threadDatas;
     pTVar1 = (ThreadData *)0x0;
@@ -218,40 +221,41 @@ HavokPhysicsFreeListMemorySystem::threadInit
 LAB_141b8db0c:
     (pTVar3->m_inUse).m_bool = '\x01';
     LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_threadDataLock);
-    pTVar3->m_name = param_2;
-    pTVar3->m_router = param_1;
+    pTVar3->m_name = name;
+    pTVar3->m_router = router;
     hkThreadMemory::setMemory
               ((hkThreadMemory *)&pTVar3->m_generalHeapThreadMemory,this->m_generalHeapAllocator,8);
     hkThreadMemory::setMemory
               ((hkThreadMemory *)&pTVar3->m_mapLocalHeapThreadMemory,this->m_mapLocalHeapAllocator,8
               );
-    param_1->m_temp = (hkMemoryAllocator *)0x0;
-    phVar5 = (hkMemoryAllocator *)&pTVar3->m_generalHeapThreadMemory;
+    router->m_temp = (hkMemoryAllocator *)0x0;
+    phVar4 = (hkMemoryAllocator *)&pTVar3->m_generalHeapThreadMemory;
     if ((this->m_flags & 4) == 0) {
-      phVar5 = this->m_generalHeapAllocator;
+      phVar4 = this->m_generalHeapAllocator;
     }
-    param_1->m_heap = phVar5;
-    param_1->m_debug = (hkMemoryAllocator *)&this->m_debugAllocator;
-    param_1->m_solver = (hkMemoryAllocator *)0x0;
-    param_1->m_userData = pTVar3;
+    router->m_heap = phVar4;
+    router->m_debug = (hkMemoryAllocator *)&this->m_debugAllocator;
+    router->m_solver = (hkMemoryAllocator *)0x0;
+    router->m_userData = pTVar3;
   }
-  if ((param_3.m_storage & 2U) != 0) {
-    phVar6 = (hkMemoryRouter *)this->m_generalHeapAllocator;
+  if ((flags.m_storage & 2U) != 0) {
+    largeAllocator = (hkMemoryRouter *)this->m_generalHeapAllocator;
     if ((this->m_flags & 4U) != 0) {
-      phVar6 = (hkMemoryRouter *)((longlong)param_1->m_userData + 8);
+      largeAllocator = (hkMemoryRouter *)((longlong)router->m_userData + 8);
     }
-    phVar4 = (hkMemoryRouter *)&this->m_solverAllocator;
+    slabAllocator = (hkMemoryRouter *)&this->m_solverAllocator;
     if ((this->m_flags & 2U) == 0) {
-      phVar4 = phVar6;
+      slabAllocator = largeAllocator;
     }
     hkLifoAllocator::init
-              (&param_1->m_stack,(hkMemoryAllocator *)phVar4,(hkMemoryAllocator *)phVar6,
-               (hkMemoryAllocator *)phVar6,(this->m_frameInfo).m_stackAllocatorSizeHint);
+              (&router->m_stack,(hkMemoryAllocator *)slabAllocator,
+               (hkMemoryAllocator *)largeAllocator,(hkMemoryAllocator *)largeAllocator,
+               (this->m_frameInfo).m_stackAllocatorSizeHint);
     if ((this->m_flags & 1) != 0) {
-      phVar6 = param_1;
+      largeAllocator = router;
     }
-    param_1->m_temp = (hkMemoryAllocator *)phVar6;
-    param_1->m_solver = (hkMemoryAllocator *)&this->m_solverAllocator;
+    router->m_temp = (hkMemoryAllocator *)largeAllocator;
+    router->m_solver = (hkMemoryAllocator *)&this->m_solverAllocator;
   }
   return;
 }
@@ -278,11 +282,11 @@ hkDebugMemorySystem * __thiscall hkMemorySystem::getDebugInterface(hkMemorySyste
 // 141B8CD10  getMemorySnapshot  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/base/memory/system/hkmemorysystem.h:172)
 
 hkResult __thiscall
-hkMemorySystem::getMemorySnapshot(hkMemorySystem *this,hkMemorySnapshot *param_1)
+hkMemorySystem::getMemorySnapshot(hkMemorySystem *this,hkMemorySnapshot *__formal)
 
 {
-  *(undefined4 *)&param_1->m_mem = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&__formal->m_mem = 0x80040200;
+  return (hkResult)(int)__formal;
 }
 
 
@@ -290,17 +294,19 @@ hkMemorySystem::getMemorySnapshot(hkMemorySystem *this,hkMemorySnapshot *param_1
 
 hkResult __thiscall
 hkMemorySystem::getAllocationCallStack
-          (hkMemorySystem *this,void *param_1,ulong64 *param_2,int *param_3,ulong64 *param_4)
+          (hkMemorySystem *this,void *__formal,ulong64 *__formal_2,int *__formal_3,
+          ulong64 *__formal_4)
 
 {
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)__formal = 0x80040200;
+  return (hkResult)(int)__formal;
 }
 
 
 // 141B8DA00  setHeapScrubValues  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/base/memory/system/hkmemorysystem.h:187)
 
-void __thiscall hkMemorySystem::setHeapScrubValues(hkMemorySystem *this,uint param_1,uint param_2)
+void __thiscall
+hkMemorySystem::setHeapScrubValues(hkMemorySystem *this,uint __formal,uint __formal_2)
 
 {
   return;
@@ -329,29 +335,29 @@ ExtendedInterface * __thiscall hkMemoryAllocator::getExtendedInterface(hkMemoryA
 
 void __thiscall
 HavokPhysicsFreeListMemorySystem::threadQuit
-          (HavokPhysicsFreeListMemorySystem *this,hkMemoryRouter *param_1,
-          hkFlags<hkMemorySystem::FlagBits,int> param_2)
+          (HavokPhysicsFreeListMemorySystem *this,hkMemoryRouter *router,
+          hkFlags<hkMemorySystem::FlagBits,int> flags)
 
 {
   undefined8 *puVar1;
   
-  puVar1 = param_1->m_userData;
-  if ((param_2.m_storage & 2U) != 0) {
-    hkLifoAllocator::quit(&param_1->m_stack,(hkMemoryAllocator **)0x0);
+  puVar1 = router->m_userData;
+  if ((flags.m_storage & 2U) != 0) {
+    hkLifoAllocator::quit(&router->m_stack,(hkMemoryAllocator **)0x0);
     *puVar1 = 0;
     (**(code **)(puVar1[1] + 0x78))(puVar1 + 1);
     (**(code **)(puVar1[0x26] + 0x78))();
-    param_1->m_temp = (hkMemoryAllocator *)0x0;
-    param_1->m_solver = (hkMemoryAllocator *)0x0;
+    router->m_temp = (hkMemoryAllocator *)0x0;
+    router->m_solver = (hkMemoryAllocator *)0x0;
   }
-  if ((param_2.m_storage & 1U) != 0) {
+  if ((flags.m_storage & 1U) != 0) {
     *puVar1 = 0;
     (**(code **)(puVar1[1] + 0x78))(puVar1 + 1);
     (**(code **)(puVar1[0x26] + 0x78))();
     puVar1[0x4b] = 0;
     *(undefined1 *)(puVar1 + 0x4c) = 0;
-    param_1->m_heap = (hkMemoryAllocator *)0x0;
-    param_1->m_debug = (hkMemoryAllocator *)0x0;
+    router->m_heap = (hkMemoryAllocator *)0x0;
+    router->m_debug = (hkMemoryAllocator *)0x0;
   }
   return;
 }
@@ -361,7 +367,7 @@ HavokPhysicsFreeListMemorySystem::threadQuit
 
 void __thiscall
 HavokPhysicsFreeListMemorySystem::getMemoryStatistics
-          (HavokPhysicsFreeListMemorySystem *this,MemoryStatistics *param_1)
+          (HavokPhysicsFreeListMemorySystem *this,MemoryStatistics *stats)
 
 {
   hkMemoryAllocator *phVar1;
@@ -383,23 +389,23 @@ HavokPhysicsFreeListMemorySystem::getMemoryStatistics
   longlong local_18;
   longlong lStack_10;
   
-  iVar6 = *(int *)&(param_1->m_entries).field_0x8 + -1;
+  iVar6 = *(int *)&(stats->m_entries).field_0x8 + -1;
   if (-1 < iVar6) {
-    phVar5 = (hkStringPtr *)((longlong)iVar6 * 0x38 + *(longlong *)&param_1->m_entries);
+    phVar5 = (hkStringPtr *)((longlong)iVar6 * 0x38 + *(longlong *)&stats->m_entries);
     do {
       hkStringPtr::~hkStringPtr(phVar5);
       phVar5 = phVar5 + -7;
       iVar6 = iVar6 + -1;
     } while (-1 < iVar6);
   }
-  *(undefined4 *)&(param_1->m_entries).field_0x8 = 0;
+  *(undefined4 *)&(stats->m_entries).field_0x8 = 0;
   phVar1 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(param_1->m_entries).field_0x8;
-  if (uVar3 == (*(uint *)&(param_1->m_entries).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar1,param_1,0x38);
-    uVar3 = *(uint *)&(param_1->m_entries).field_0x8;
+  uVar3 = *(uint *)&(stats->m_entries).field_0x8;
+  if (uVar3 == (*(uint *)&(stats->m_entries).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(phVar1,stats,0x38);
+    uVar3 = *(uint *)&(stats->m_entries).field_0x8;
   }
-  lVar4 = *(longlong *)&param_1->m_entries;
+  lVar4 = *(longlong *)&stats->m_entries;
   puVar2 = (undefined8 *)((longlong)(int)uVar3 * 0x38 + lVar4);
   if (puVar2 != (undefined8 *)0x0) {
     *puVar2 = 0;
@@ -409,20 +415,20 @@ HavokPhysicsFreeListMemorySystem::getMemoryStatistics
     puVar2[4] = 0xffffffffffffffff;
     puVar2[5] = 0xffffffffffffffff;
     puVar2[6] = 0xffffffffffffffff;
-    uVar3 = *(uint *)&(param_1->m_entries).field_0x8;
-    lVar4 = *(longlong *)&param_1->m_entries;
+    uVar3 = *(uint *)&(stats->m_entries).field_0x8;
+    lVar4 = *(longlong *)&stats->m_entries;
   }
   phVar5 = (hkStringPtr *)((longlong)(int)uVar3 * 0x38 + lVar4);
-  *(uint *)&(param_1->m_entries).field_0x8 = uVar3 + 1;
+  *(uint *)&(stats->m_entries).field_0x8 = uVar3 + 1;
   hkStringPtr::operator=(phVar5,"System");
   (**(code **)((longlong)*this->m_systemAllocator + 0x40))(this->m_systemAllocator,phVar5 + 1);
   phVar1 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(param_1->m_entries).field_0x8;
-  if (uVar3 == (*(uint *)&(param_1->m_entries).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar1,param_1,0x38);
-    uVar3 = *(uint *)&(param_1->m_entries).field_0x8;
+  uVar3 = *(uint *)&(stats->m_entries).field_0x8;
+  if (uVar3 == (*(uint *)&(stats->m_entries).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(phVar1,stats,0x38);
+    uVar3 = *(uint *)&(stats->m_entries).field_0x8;
   }
-  lVar4 = *(longlong *)&param_1->m_entries;
+  lVar4 = *(longlong *)&stats->m_entries;
   puVar2 = (undefined8 *)((longlong)(int)uVar3 * 0x38 + lVar4);
   if (puVar2 != (undefined8 *)0x0) {
     *puVar2 = 0;
@@ -432,11 +438,11 @@ HavokPhysicsFreeListMemorySystem::getMemoryStatistics
     puVar2[4] = 0xffffffffffffffff;
     puVar2[5] = 0xffffffffffffffff;
     puVar2[6] = 0xffffffffffffffff;
-    uVar3 = *(uint *)&(param_1->m_entries).field_0x8;
-    lVar4 = *(longlong *)&param_1->m_entries;
+    uVar3 = *(uint *)&(stats->m_entries).field_0x8;
+    lVar4 = *(longlong *)&stats->m_entries;
   }
   phVar5 = (hkStringPtr *)((longlong)(int)uVar3 * 0x38 + lVar4);
-  *(uint *)&(param_1->m_entries).field_0x8 = uVar3 + 1;
+  *(uint *)&(stats->m_entries).field_0x8 = uVar3 + 1;
   hkStringPtr::operator=(phVar5,"Heap");
   local_68 = -1;
   lStack_60 = -1;
@@ -461,12 +467,12 @@ HavokPhysicsFreeListMemorySystem::getMemoryStatistics
   phVar5[5].m_stringAndFlag = (char *)(local_48 + local_18);
   phVar5[6].m_stringAndFlag = (char *)(lStack_40 + lStack_10);
   phVar1 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(param_1->m_entries).field_0x8;
-  if (uVar3 == (*(uint *)&(param_1->m_entries).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar1,param_1,0x38);
-    uVar3 = *(uint *)&(param_1->m_entries).field_0x8;
+  uVar3 = *(uint *)&(stats->m_entries).field_0x8;
+  if (uVar3 == (*(uint *)&(stats->m_entries).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(phVar1,stats,0x38);
+    uVar3 = *(uint *)&(stats->m_entries).field_0x8;
   }
-  lVar4 = *(longlong *)&param_1->m_entries;
+  lVar4 = *(longlong *)&stats->m_entries;
   puVar2 = (undefined8 *)((longlong)(int)uVar3 * 0x38 + lVar4);
   if (puVar2 != (undefined8 *)0x0) {
     *puVar2 = 0;
@@ -476,20 +482,20 @@ HavokPhysicsFreeListMemorySystem::getMemoryStatistics
     puVar2[4] = 0xffffffffffffffff;
     puVar2[5] = 0xffffffffffffffff;
     puVar2[6] = 0xffffffffffffffff;
-    uVar3 = *(uint *)&(param_1->m_entries).field_0x8;
-    lVar4 = *(longlong *)&param_1->m_entries;
+    uVar3 = *(uint *)&(stats->m_entries).field_0x8;
+    lVar4 = *(longlong *)&stats->m_entries;
   }
   phVar5 = (hkStringPtr *)((longlong)(int)uVar3 * 0x38 + lVar4);
-  *(uint *)&(param_1->m_entries).field_0x8 = uVar3 + 1;
+  *(uint *)&(stats->m_entries).field_0x8 = uVar3 + 1;
   hkStringPtr::operator=(phVar5,"Debug");
   (**(code **)((this->m_debugAllocator)._padding_ + 0x40))(&this->m_debugAllocator,phVar5 + 1);
   phVar1 = hkMemHeapAllocator();
-  uVar3 = *(uint *)&(param_1->m_entries).field_0x8;
-  if (uVar3 == (*(uint *)&(param_1->m_entries).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar1,param_1,0x38);
-    uVar3 = *(uint *)&(param_1->m_entries).field_0x8;
+  uVar3 = *(uint *)&(stats->m_entries).field_0x8;
+  if (uVar3 == (*(uint *)&(stats->m_entries).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(phVar1,stats,0x38);
+    uVar3 = *(uint *)&(stats->m_entries).field_0x8;
   }
-  lVar4 = *(longlong *)&param_1->m_entries;
+  lVar4 = *(longlong *)&stats->m_entries;
   puVar2 = (undefined8 *)((longlong)(int)uVar3 * 0x38 + lVar4);
   if (puVar2 != (undefined8 *)0x0) {
     *puVar2 = 0;
@@ -499,11 +505,11 @@ HavokPhysicsFreeListMemorySystem::getMemoryStatistics
     puVar2[4] = 0xffffffffffffffff;
     puVar2[5] = 0xffffffffffffffff;
     puVar2[6] = 0xffffffffffffffff;
-    uVar3 = *(uint *)&(param_1->m_entries).field_0x8;
-    lVar4 = *(longlong *)&param_1->m_entries;
+    uVar3 = *(uint *)&(stats->m_entries).field_0x8;
+    lVar4 = *(longlong *)&stats->m_entries;
   }
   phVar5 = (hkStringPtr *)((longlong)(int)uVar3 * 0x38 + lVar4);
-  *(uint *)&(param_1->m_entries).field_0x8 = uVar3 + 1;
+  *(uint *)&(stats->m_entries).field_0x8 = uVar3 + 1;
   hkStringPtr::operator=(phVar5,"Solver");
   (**(code **)((this->m_solverAllocator)._padding_ + 0x40))(&this->m_solverAllocator,phVar5 + 1);
   return;
@@ -514,7 +520,7 @@ HavokPhysicsFreeListMemorySystem::getMemoryStatistics
 
 void __thiscall
 HavokPhysicsFreeListMemorySystem::printStatistics
-          (HavokPhysicsFreeListMemorySystem *this,hkOstream *param_1)
+          (HavokPhysicsFreeListMemorySystem *this,hkOstream *ostr)
 
 {
   ThreadData *pTVar1;
@@ -556,7 +562,7 @@ HavokPhysicsFreeListMemorySystem::printStatistics
   undefined8 uStack_30;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_threadDataLock);
-  hkOstream::printf(param_1,
+  hkOstream::printf(ostr,
                     "HavokPhysicsFreeListMemorySystem memory overview:\n=======================================\n"
                    );
   local_b8 = 0xffffffffffffffff;
@@ -589,15 +595,15 @@ HavokPhysicsFreeListMemorySystem::printStatistics
   local_c8 = 0xffffffffffffffff;
   uStack_c0 = 0xffffffffffffffff;
   (**(code **)((this->m_debugAllocator)._padding_ + 0x40))(&this->m_debugAllocator,&local_e8);
-  hkOstream::printf(param_1,"\n    Allocation totals:\n\n");
-  hkOstream::printf(param_1,"%20i allocated by general heap\n");
-  hkOstream::printf(param_1,"%20i allocated by map local heap\n");
-  hkOstream::printf(param_1,"%20i allocated by debug\n");
-  hkOstream::printf(param_1,"%20i allocated by solver\n");
-  hkOstream::printf(param_1,"%20s\n");
-  hkOstream::printf(param_1,"%20i computed total\n");
-  hkOstream::printf(param_1,"%20i reported total\n");
-  hkOstream::printf(param_1,"\n    Heap usage:\n\n");
+  hkOstream::printf(ostr,"\n    Allocation totals:\n\n");
+  hkOstream::printf(ostr,"%20i allocated by general heap\n");
+  hkOstream::printf(ostr,"%20i allocated by map local heap\n");
+  hkOstream::printf(ostr,"%20i allocated by debug\n");
+  hkOstream::printf(ostr,"%20i allocated by solver\n");
+  hkOstream::printf(ostr,"%20s\n");
+  hkOstream::printf(ostr,"%20i computed total\n");
+  hkOstream::printf(ostr,"%20i reported total\n");
+  hkOstream::printf(ostr,"\n    Heap usage:\n\n");
   if ((this->m_flags & 4) != 0) {
     for (pTVar1 = this->m_threadDatas; pTVar1 != (ThreadData *)0x0; pTVar1 = pTVar1->m_next) {
       if ((pTVar1->m_inUse).m_bool != '\0') {
@@ -619,24 +625,24 @@ HavokPhysicsFreeListMemorySystem::printStatistics
                   (&pTVar1->m_mapLocalHeapThreadMemory,&local_58);
       }
     }
-    hkOstream::printf(param_1,"%20i (%2i%%) unused in thread local general freelists\n");
-    hkOstream::printf(param_1,"%20i (%2i%%) unused in thread local map local freelists\n");
+    hkOstream::printf(ostr,"%20i (%2i%%) unused in thread local general freelists\n");
+    hkOstream::printf(ostr,"%20i (%2i%%) unused in thread local map local freelists\n");
   }
-  hkOstream::printf(param_1,"%20i (%2i%%) unused in main general heap\n");
-  hkOstream::printf(param_1,"%20i (%2i%%) unused in main map local heap\n");
-  hkOstream::printf(param_1,"%20i (%2i%%) used in main general heap\n");
-  hkOstream::printf(param_1,"%20i (%2i%%) used in main map local heap\n");
-  hkOstream::printf(param_1,"%20s\n");
-  hkOstream::printf(param_1,"%20i allocated by heap\n");
-  hkOstream::printf(param_1,"%20i allocated by heap\n");
-  hkOstream::printf(param_1,"\n    Peak usage:\n\n");
+  hkOstream::printf(ostr,"%20i (%2i%%) unused in main general heap\n");
+  hkOstream::printf(ostr,"%20i (%2i%%) unused in main map local heap\n");
+  hkOstream::printf(ostr,"%20i (%2i%%) used in main general heap\n");
+  hkOstream::printf(ostr,"%20i (%2i%%) used in main map local heap\n");
+  hkOstream::printf(ostr,"%20s\n");
+  hkOstream::printf(ostr,"%20i allocated by heap\n");
+  hkOstream::printf(ostr,"%20i allocated by heap\n");
+  hkOstream::printf(ostr,"\n    Peak usage:\n\n");
   if (lStack_108 != -1) {
-    hkOstream::printf(param_1,"%20i (%2i%%) peak general heap used (versus current)\n");
+    hkOstream::printf(ostr,"%20i (%2i%%) peak general heap used (versus current)\n");
   }
   if (lStack_138 != -1) {
-    hkOstream::printf(param_1,"%20i (%2i%%) peak map local heap used (versus current)\n");
+    hkOstream::printf(ostr,"%20i (%2i%%) peak map local heap used (versus current)\n");
   }
-  hkOstream::printf(param_1,"%20i (%2i%%) peak solver used (versus available)\n");
+  hkOstream::printf(ostr,"%20i (%2i%%) peak solver used (versus available)\n");
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_threadDataLock);
   return;
 }
@@ -646,13 +652,13 @@ HavokPhysicsFreeListMemorySystem::printStatistics
 
 void __thiscall
 HavokPhysicsFreeListMemorySystem::garbageCollectThread
-          (HavokPhysicsFreeListMemorySystem *this,hkMemoryRouter *param_1)
+          (HavokPhysicsFreeListMemorySystem *this,hkMemoryRouter *router)
 
 {
   if ((this->m_flags & 4) != 0) {
                     /* WARNING: Could not recover jumptable at 0x000141b8c920. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)((longlong)*param_1->m_heap + 0x78))();
+    (**(code **)((longlong)*router->m_heap + 0x78))();
     return;
   }
   return;
@@ -682,7 +688,7 @@ HavokPhysicsFreeListMemorySystem::garbageCollectShared(HavokPhysicsFreeListMemor
 
 void __thiscall
 HavokPhysicsFreeListMemorySystem::garbageCollectMapLocal
-          (HavokPhysicsFreeListMemorySystem *this,bool param_1)
+          (HavokPhysicsFreeListMemorySystem *this,bool shouldBeEmpty)
 
 {
   ThreadData *pTVar1;
@@ -692,7 +698,7 @@ HavokPhysicsFreeListMemorySystem::garbageCollectMapLocal
   for (pTVar1 = this->m_threadDatas; pTVar1 != (ThreadData *)0x0; pTVar1 = pTVar1->m_next) {
     (**(code **)(*(longlong *)&pTVar1->m_mapLocalHeapThreadMemory + 0x78))
               (&pTVar1->m_mapLocalHeapThreadMemory);
-    if ((param_1) &&
+    if ((shouldBeEmpty) &&
        (uVar2 = hkThreadMemory::getCachedSizeUnchecked
                           ((hkThreadMemory *)&pTVar1->m_mapLocalHeapThreadMemory), uVar2 != 0)) {
                     /* WARNING: Subroutine does not return */
@@ -704,8 +710,9 @@ HavokPhysicsFreeListMemorySystem::garbageCollectMapLocal
   }
   if (((this->m_mapLocalHeapExtended != (ExtendedInterface *)0x0) &&
       (HavokPhysicsFreeListAllocator::garbageCollectMapLocal
-                 ((HavokPhysicsFreeListAllocator *)(this->m_mapLocalHeapExtended + -1)), param_1))
-     && (lVar3 = (**(code **)((longlong)*this->m_mapLocalHeapExtended + 0x38))(), lVar3 != 0)) {
+                 ((HavokPhysicsFreeListAllocator *)(this->m_mapLocalHeapExtended + -1)),
+      shouldBeEmpty)) &&
+     (lVar3 = (**(code **)((longlong)*this->m_mapLocalHeapExtended + 0x38))(), lVar3 != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfreelistmemorysystem.cpp"
                        ,0x18d,ASSERT_TYPE_ASSERT,
@@ -720,16 +727,16 @@ HavokPhysicsFreeListMemorySystem::garbageCollectMapLocal
 
 void __thiscall
 HavokPhysicsFreeListMemorySystem::SetThreadHeapAllocationGeneral
-          (HavokPhysicsFreeListMemorySystem *this,hkMemoryRouter *param_1)
+          (HavokPhysicsFreeListMemorySystem *this,hkMemoryRouter *router)
 
 {
   hkMemoryAllocator *phVar1;
   
   phVar1 = this->m_generalHeapAllocator;
   if ((this->m_flags & 4) != 0) {
-    phVar1 = (hkMemoryAllocator *)((longlong)param_1->m_userData + 8);
+    phVar1 = (hkMemoryAllocator *)((longlong)router->m_userData + 8);
   }
-  param_1->m_heap = phVar1;
+  router->m_heap = phVar1;
   return;
 }
 
@@ -738,16 +745,16 @@ HavokPhysicsFreeListMemorySystem::SetThreadHeapAllocationGeneral
 
 void __thiscall
 HavokPhysicsFreeListMemorySystem::SetThreadHeapAllocationMapLocal
-          (HavokPhysicsFreeListMemorySystem *this,hkMemoryRouter *param_1)
+          (HavokPhysicsFreeListMemorySystem *this,hkMemoryRouter *router)
 
 {
   hkMemoryAllocator *phVar1;
   
   phVar1 = this->m_mapLocalHeapAllocator;
   if ((this->m_flags & 4) != 0) {
-    phVar1 = (hkMemoryAllocator *)((longlong)param_1->m_userData + 0x130);
+    phVar1 = (hkMemoryAllocator *)((longlong)router->m_userData + 0x130);
   }
-  param_1->m_heap = phVar1;
+  router->m_heap = phVar1;
   return;
 }
 
@@ -756,117 +763,118 @@ HavokPhysicsFreeListMemorySystem::SetThreadHeapAllocationMapLocal
 
 hkResult __thiscall
 HavokPhysicsFreeListMemorySystem::getMemorySnapshot
-          (HavokPhysicsFreeListMemorySystem *this,hkMemorySnapshot *param_1)
+          (HavokPhysicsFreeListMemorySystem *this,hkMemorySnapshot *snapshot)
 
 {
-  void *pvVar1;
-  Header *pHVar2;
-  ThreadData *pTVar3;
+  void *address;
+  Header *address_00;
+  ThreadData *pTVar1;
+  int parent;
+  int id;
+  int id_00;
+  int iVar2;
+  int iVar3;
   int iVar4;
-  int iVar5;
-  int iVar6;
-  int iVar7;
-  int iVar8;
-  int iVar9;
-  undefined4 uVar10;
-  void *pvVar11;
-  int iVar12;
+  undefined4 uVar5;
+  void *pvVar6;
+  int temp;
   hkMemorySnapshot *in_R8;
-  int iVar13;
-  int iVar14;
-  int iVar15;
+  int heap;
+  int stack;
+  int iVar7;
   int local_res8;
   
   hkMemorySnapshot::init(in_R8,(hkMemorySystem *)this);
-  iVar15 = -1;
   iVar7 = -1;
-  iVar4 = hkMemorySnapshot::addProvider(in_R8,"<System>",-1);
-  iVar5 = hkMemorySnapshot::addProvider(in_R8,"hkSolverAllocator(Solver)",iVar4);
+  iVar2 = -1;
+  parent = hkMemorySnapshot::addProvider(in_R8,"<System>",-1);
+  id = hkMemorySnapshot::addProvider(in_R8,"hkSolverAllocator(Solver)",parent);
   hkMemorySnapshot::addItem
-            (in_R8,iVar4,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x1,
+            (in_R8,parent,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x1,
              (this->m_solverAllocator).m_bufferStart,
              (longlong)
              (*(int *)&(this->m_solverAllocator).m_bufferEnd -
              *(int *)&(this->m_solverAllocator).m_bufferStart));
   hkMemorySnapshot::addItem
-            (in_R8,iVar5,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x1,
+            (in_R8,id,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x1,
              (this->m_solverAllocator).m_bufferStart,
              (longlong)
              (*(int *)&(this->m_solverAllocator).m_bufferEnd -
              *(int *)&(this->m_solverAllocator).m_bufferStart));
-  iVar6 = hkMemorySnapshot::addProvider(in_R8,"hkRecallAllocator(Debug)",iVar4);
-  for (pHVar2 = (this->m_debugAllocator).m_head; pHVar2 != (Header *)0x0; pHVar2 = pHVar2->m_next) {
+  id_00 = hkMemorySnapshot::addProvider(in_R8,"hkRecallAllocator(Debug)",parent);
+  for (address_00 = (this->m_debugAllocator).m_head; address_00 != (Header *)0x0;
+      address_00 = address_00->m_next) {
     hkMemorySnapshot::addItem
-              (in_R8,iVar4,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x1,pHVar2,
-               (longlong)pHVar2->m_requestedSize);
+              (in_R8,parent,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x1,address_00,
+               (longlong)address_00->m_requestedSize);
     hkMemorySnapshot::addItem
-              (in_R8,iVar6,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x0,pHVar2,0x10);
+              (in_R8,id_00,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x0,address_00,0x10);
     hkMemorySnapshot::addItem
-              (in_R8,iVar6,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x1,pHVar2 + 1,
-               (longlong)pHVar2->m_payloadSize);
-    pvVar1 = (void *)((longlong)&pHVar2[1].m_next + (longlong)pHVar2->m_payloadSize);
-    pvVar11 = (void *)((longlong)&pHVar2->m_next + (longlong)pHVar2->m_requestedSize);
-    if (pvVar1 != pvVar11) {
+              (in_R8,id_00,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x1,address_00 + 1,
+               (longlong)address_00->m_payloadSize);
+    address = (void *)((longlong)&address_00[1].m_next + (longlong)address_00->m_payloadSize);
+    pvVar6 = (void *)((longlong)&address_00->m_next + (longlong)address_00->m_requestedSize);
+    if (address != pvVar6) {
       hkMemorySnapshot::addItem
-                (in_R8,iVar6,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x0,pvVar1,
-                 (longlong)((int)pvVar11 - (int)pvVar1));
+                (in_R8,id_00,(hkEnum<hkMemorySnapshot::StatusBits,signed_char>)0x0,address,
+                 (longlong)((int)pvVar6 - (int)address));
     }
   }
   local_res8 = -1;
   if (this->m_generalHeapExtended != (ExtendedInterface *)0x0) {
-    iVar7 = (**(code **)((longlong)*this->m_generalHeapExtended + 0x48))();
+    iVar2 = (**(code **)((longlong)*this->m_generalHeapExtended + 0x48))();
   }
   if (this->m_mapLocalHeapExtended != (ExtendedInterface *)0x0) {
     local_res8 = (**(code **)((longlong)*this->m_mapLocalHeapExtended + 0x48))();
   }
-  iVar14 = iVar7;
-  iVar12 = iVar7;
-  iVar13 = iVar7;
+  stack = iVar2;
+  temp = iVar2;
+  heap = iVar2;
   if (in_R8->m_areAllOtherThreadsAssumedToBePaused != false) {
-    iVar14 = -1;
-    for (pTVar3 = this->m_threadDatas; pTVar3 != (ThreadData *)0x0; pTVar3 = pTVar3->m_next) {
-      if ((pTVar3->m_inUse).m_bool != '\0') {
+    stack = -1;
+    for (pTVar1 = this->m_threadDatas; pTVar1 != (ThreadData *)0x0; pTVar1 = pTVar1->m_next) {
+      if ((pTVar1->m_inUse).m_bool != '\0') {
         if ((this->m_flags & 4) != 0) {
-          iVar9 = iVar7;
-          if (iVar7 == -1) {
-            iVar9 = iVar4;
+          iVar4 = iVar2;
+          if (iVar2 == -1) {
+            iVar4 = parent;
           }
-          iVar8 = hkThreadMemory::addToSnapshot
-                            ((hkThreadMemory *)&pTVar3->m_generalHeapThreadMemory,in_R8,iVar9);
-          iVar9 = local_res8;
+          iVar3 = hkThreadMemory::addToSnapshot
+                            ((hkThreadMemory *)&pTVar1->m_generalHeapThreadMemory,in_R8,iVar4);
+          iVar4 = local_res8;
           if (local_res8 == -1) {
-            iVar9 = iVar4;
+            iVar4 = parent;
           }
           hkThreadMemory::addToSnapshot
-                    ((hkThreadMemory *)&pTVar3->m_mapLocalHeapThreadMemory,in_R8,iVar9);
-          if (pTVar3 == this->m_threadDatas) {
-            iVar15 = iVar8;
+                    ((hkThreadMemory *)&pTVar1->m_mapLocalHeapThreadMemory,in_R8,iVar4);
+          if (pTVar1 == this->m_threadDatas) {
+            iVar7 = iVar3;
           }
         }
-        iVar9 = iVar7;
+        iVar4 = iVar2;
         if ((this->m_flags & 2) != 0) {
-          iVar9 = iVar5;
+          iVar4 = id;
         }
-        iVar9 = hkLifoAllocator::addToSnapshot(&pTVar3->m_router->m_stack,in_R8,iVar9);
-        if (pTVar3 == this->m_threadDatas) {
-          iVar14 = iVar9;
+        iVar4 = hkLifoAllocator::addToSnapshot(&pTVar1->m_router->m_stack,in_R8,iVar4);
+        if (pTVar1 == this->m_threadDatas) {
+          stack = iVar4;
         }
       }
     }
     if ((this->m_flags & 1U) != 0) {
-      iVar12 = iVar14;
+      temp = stack;
     }
     if ((this->m_flags & 4U) != 0) {
-      iVar13 = iVar15;
+      heap = iVar7;
     }
   }
-  hkMemorySnapshot::setRouterWiring(in_R8,iVar14,iVar12,iVar13,iVar6,iVar5);
-  uVar10 = 0;
-  if (iVar7 == -1) {
-    uVar10 = 0x80040200;
+  hkMemorySnapshot::setRouterWiring(in_R8,stack,temp,heap,id_00,id);
+  uVar5 = 0;
+  if (iVar2 == -1) {
+    uVar5 = 0x80040200;
   }
-  *(undefined4 *)&param_1->m_mem = uVar10;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&snapshot->m_mem = uVar5;
+  return (hkResult)(int)snapshot;
 }
 
 
@@ -874,7 +882,7 @@ HavokPhysicsFreeListMemorySystem::getMemorySnapshot
 
 hkResult __thiscall
 HavokPhysicsFreeListMemorySystem::setHeapSoftLimit
-          (HavokPhysicsFreeListMemorySystem *this,int param_1)
+          (HavokPhysicsFreeListMemorySystem *this,int nbytes)
 
 {
   ExtendedInterface *pEVar1;
@@ -883,11 +891,11 @@ HavokPhysicsFreeListMemorySystem::setHeapSoftLimit
   
   pEVar1 = this->m_generalHeapExtended;
   if (pEVar1 != (ExtendedInterface *)0x0) {
-    (**(code **)((longlong)*pEVar1 + 0x18))(pEVar1,param_1,(longlong)in_R8D);
-    return (hkResult)param_1;
+    (**(code **)((longlong)*pEVar1 + 0x18))(pEVar1,nbytes,(longlong)in_R8D);
+    return (hkResult)nbytes;
   }
-  *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0;
-  return (hkResult)param_1;
+  *(undefined4 *)CONCAT44(in_register_00000014,nbytes) = 0;
+  return (hkResult)nbytes;
 }
 
 
@@ -913,12 +921,12 @@ HavokPhysicsFreeListMemorySystem::getHeapSoftLimit(HavokPhysicsFreeListMemorySys
 
 bool __thiscall
 HavokPhysicsFreeListMemorySystem::solverCanAllocSingleBlock
-          (HavokPhysicsFreeListMemorySystem *this,int param_1)
+          (HavokPhysicsFreeListMemorySystem *this,int numBytes)
 
 {
   bool bVar1;
   
-  bVar1 = hkSolverAllocator::canAllocSingleBlock(&this->m_solverAllocator,param_1);
+  bVar1 = hkSolverAllocator::canAllocSingleBlock(&this->m_solverAllocator,numBytes);
   return bVar1;
 }
 
@@ -927,7 +935,7 @@ HavokPhysicsFreeListMemorySystem::solverCanAllocSingleBlock
 
 bool __thiscall
 HavokPhysicsFreeListMemorySystem::heapCanAllocTotal
-          (HavokPhysicsFreeListMemorySystem *this,int param_1)
+          (HavokPhysicsFreeListMemorySystem *this,int numBytes)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -951,7 +959,7 @@ HavokPhysicsFreeListMemorySystem::getUncachedLockedHeapAllocator
 
 void __thiscall
 HavokPhysicsFreeListMemorySystem::setHeapScrubValues
-          (HavokPhysicsFreeListMemorySystem *this,uint param_1,uint param_2)
+          (HavokPhysicsFreeListMemorySystem *this,uint allocValue,uint freeValue)
 
 {
   ExtendedInterface *pEVar1;
@@ -961,7 +969,7 @@ HavokPhysicsFreeListMemorySystem::setHeapScrubValues
   }
   pEVar1 = this->m_mapLocalHeapExtended;
   if (pEVar1 != (ExtendedInterface *)0x0) {
-    (**(code **)((longlong)*pEVar1 + 0x40))(pEVar1,param_1,param_2);
+    (**(code **)((longlong)*pEVar1 + 0x40))(pEVar1,allocValue,freeValue);
   }
   return;
 }

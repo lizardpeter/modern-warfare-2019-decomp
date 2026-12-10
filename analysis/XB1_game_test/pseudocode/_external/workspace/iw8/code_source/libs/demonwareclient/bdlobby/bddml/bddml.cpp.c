@@ -4,10 +4,10 @@
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdDML * __thiscall bdDML::bdDML(bdDML *this,bdRemoteTaskManager *param_1)
+bdDML * __thiscall bdDML::bdDML(bdDML *this,bdRemoteTaskManager *remoteTaskManager)
 
 {
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   return this;
 }
 
@@ -27,23 +27,23 @@ void __thiscall bdDML::~bdDML(bdDML *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReference<bdRemoteTask> __thiscall bdDML::recordIP(bdDML *this,uint param_1)
+bdReference<bdRemoteTask> __thiscall bdDML::recordIP(bdDML *this,uint ipAddr)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar4;
+  bdRemoteTask *newTask;
   undefined8 in_R8;
-  undefined7 uVar5;
+  undefined7 uVar4;
   bdTaskParams local_58;
   
-  pbVar4 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar4->_padding_ = 0;
-  uVar5 = (undefined7)((ulonglong)in_R8 >> 8);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,ipAddr);
+  newTask->_padding_ = 0;
+  uVar4 = (undefined7)((ulonglong)in_R8 >> 8);
   bdTaskParams::bdTaskParams(&local_58,'\x1b','\x01',0x400,0xffff);
-  cVar1 = (**(code **)(local_58._padding_ + 8))(&local_58,4,CONCAT71(uVar5,1));
+  cVar1 = (**(code **)(local_58._padding_ + 8))(&local_58,4,CONCAT71(uVar4,1));
   if (cVar1 != '\0') {
     if ((char)local_58._padding_ != '\0') {
       local_58._padding_._4_4_ = local_58._padding_._4_4_ + -1;
@@ -57,14 +57,14 @@ bdReference<bdRemoteTask> __thiscall bdDML::recordIP(bdDML *this,uint param_1)
   }
 LAB_14362006b:
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar4,&local_58);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,&local_58);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","dml",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bddml\\bddml.cpp"
                  ,"bdDML::recordIP",0x2f,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)pbVar4;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -72,13 +72,13 @@ LAB_14362006b:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReference<bdRemoteTask> __thiscall bdDML::getUserData(bdDML *this,bdDMLInfo *param_1)
+bdReference<bdRemoteTask> __thiscall bdDML::getUserData(bdDML *this,bdDMLInfo *info)
 
 {
   bdLobbyErrorCode bVar1;
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)info = 0;
   bdTaskParams::bdTaskParams(&local_58,'\x1b','\x02',0x400,0xffff);
   if ((local_58.m_taskResults == (bdTaskResult *)0x0) &&
      (local_58.m_taskResultRefs == (bdTaskResult **)0x0)) {
@@ -92,14 +92,14 @@ bdReference<bdRemoteTask> __thiscall bdDML::getUserData(bdDML *this,bdDMLInfo *p
     local_58._padding_._0_1_ = 0;
   }
   bVar1 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_58);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)info,&local_58);
   if (bVar1 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","dml",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bddml\\bddml.cpp"
                  ,"bdDML::getUserData",0x47,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)info;
 }
 
 
@@ -108,13 +108,13 @@ bdReference<bdRemoteTask> __thiscall bdDML::getUserData(bdDML *this,bdDMLInfo *p
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdDML::getUserHierarchicalData(bdDML *this,bdDMLHierarchicalInfo *param_1)
+bdDML::getUserHierarchicalData(bdDML *this,bdDMLHierarchicalInfo *info)
 
 {
   bdLobbyErrorCode bVar1;
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)info = 0;
   bdTaskParams::bdTaskParams(&local_58,'\x1b','\x03',0x400,0xffff);
   if ((local_58.m_taskResults == (bdTaskResult *)0x0) &&
      (local_58.m_taskResultRefs == (bdTaskResult **)0x0)) {
@@ -128,14 +128,14 @@ bdDML::getUserHierarchicalData(bdDML *this,bdDMLHierarchicalInfo *param_1)
     local_58._padding_._0_1_ = 0;
   }
   bVar1 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_58);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)info,&local_58);
   if (bVar1 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","dml",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bddml\\bddml.cpp"
                  ,"bdDML::getUserHierarchicalData",0x5f,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)info;
 }
 
 
@@ -144,15 +144,16 @@ bdDML::getUserHierarchicalData(bdDML *this,bdDMLHierarchicalInfo *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdDML::getUsersLastLogonData(bdDML *this,ulong64 *param_1,uint param_2,bdDMLUserLogonInfo *param_3)
+bdDML::getUsersLastLogonData
+          (bdDML *this,ulong64 *userIDs,uint numUsers,bdDMLUserLogonInfo *logonInfo)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
   ulong64 *puVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  uint numElements;
+  ulonglong uVar5;
   undefined4 in_register_00000084;
   undefined1 local_68 [16];
   bool local_58;
@@ -163,13 +164,13 @@ bdDML::getUsersLastLogonData(bdDML *this,ulong64 *param_1,uint param_2,bdDMLUser
   bdTaskResult **local_30;
   uint local_28;
   
-  puVar4 = (ulong64 *)CONCAT44(in_register_00000084,param_2);
-  *param_1 = 0;
+  puVar4 = (ulong64 *)CONCAT44(in_register_00000084,numUsers);
+  *userIDs = 0;
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\x1b','\x04',0x400,0xffff);
-  uVar5 = (uint)param_3;
-  bdBufferParams::arrayStart((bdBufferParams *)local_68,'\n',uVar5,8);
-  if (uVar5 != 0) {
-    uVar6 = (ulonglong)param_3 & 0xffffffff;
+  numElements = (uint)logonInfo;
+  bdBufferParams::arrayStart((bdBufferParams *)local_68,'\n',numElements,8);
+  if (numElements != 0) {
+    uVar5 = (ulonglong)logonInfo & 0xffffffff;
     do {
       cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,8,1);
       if (cVar1 != '\0') {
@@ -185,8 +186,8 @@ bdDML::getUsersLastLogonData(bdDML *this,ulong64 *param_1,uint param_2,bdDMLUser
       }
 LAB_14361fe4e:
       puVar4 = puVar4 + 1;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   bdBufferParams::arrayEnd((bdBufferParams *)local_68);
   if ((local_38 != (bdTaskResult *)0x0) || (local_30 != (bdTaskResult **)0x0)) {
@@ -195,11 +196,11 @@ LAB_14361fe4e:
                  ,"bdTaskParams::bindResults",0x25,
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58 = false;
-    uVar5 = local_28;
+    numElements = local_28;
   }
-  local_28 = uVar5;
+  local_28 = numElements;
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)userIDs,
                      (bdTaskParams *)local_68);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","dml",
@@ -207,7 +208,7 @@ LAB_14361fe4e:
                  ,"bdDML::getUsersLastLogonData",0x81,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userIDs;
 }
 
 

@@ -68,18 +68,18 @@ bdStructFixedSizeArray<bdUserPresenceError,25>::~bdStructFixedSizeArray<bdUserPr
 
 bdUserPresenceError * __thiscall
 bdSubscribeToUsersPresenceResponseV3::getUserError
-          (bdSubscribeToUsersPresenceResponseV3 *this,uint param_1)
+          (bdSubscribeToUsersPresenceResponseV3 *this,uint index)
 
 {
-  bdHandleAssert(param_1 < (this->m_userErrors).m_size,"index < m_userErrors.getSize()",
+  bdHandleAssert(index < (this->m_userErrors).m_size,"index < m_userErrors.getSize()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformpresence\\presence\\bdsubscribetouserspresenceresponsev3.cpp"
                  ,"bdSubscribeToUsersPresenceResponseV3::getUserError",0x1b,
                  "bdSubscribeToUsersPresenceResponseV3::getUserError index out of range");
-  bdHandleAssert(param_1 < (this->m_userErrors).m_size,"i < m_size",
+  bdHandleAssert(index < (this->m_userErrors).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<class bdUserPresenceError,25>::operator []",0x4d,
                  "i is out of range");
-  return (this->m_userErrors).m_elements + param_1;
+  return (this->m_userErrors).m_elements + index;
 }
 
 
@@ -97,18 +97,18 @@ bdSubscribeToUsersPresenceResponseV3::getNumUsers(bdSubscribeToUsersPresenceResp
 
 bdUserPresenceV3 * __thiscall
 bdSubscribeToUsersPresenceResponseV3::getUserPresence
-          (bdSubscribeToUsersPresenceResponseV3 *this,uint param_1)
+          (bdSubscribeToUsersPresenceResponseV3 *this,uint index)
 
 {
-  bdHandleAssert(param_1 < (this->m_usersPresence).m_size,"index < m_usersPresence.getSize()",
+  bdHandleAssert(index < (this->m_usersPresence).m_size,"index < m_usersPresence.getSize()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformpresence\\presence\\bdsubscribetouserspresenceresponsev3.cpp"
                  ,"bdSubscribeToUsersPresenceResponseV3::getUserPresence",0x27,
                  "bdSubscribeToUsersPresenceResponseV3::getUserPresence index out of range");
-  bdHandleAssert(param_1 < (this->m_usersPresence).m_size,"i < m_size",
+  bdHandleAssert(index < (this->m_usersPresence).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<class bdUserPresenceV3,25>::operator []",0x4d,
                  "i is out of range");
-  return (this->m_usersPresence).m_elements + param_1;
+  return (this->m_usersPresence).m_elements + index;
 }
 
 
@@ -135,7 +135,7 @@ bdSubscribeToUsersPresenceResponseV3::reset(bdSubscribeToUsersPresenceResponseV3
 
 bdHandleStatus __thiscall
 bdSubscribeToUsersPresenceResponseV3::handleReplySuccess
-          (bdSubscribeToUsersPresenceResponseV3 *this,bdRESTResponseMessage *param_1)
+          (bdSubscribeToUsersPresenceResponseV3 *this,bdRESTResponseMessage *reply)
 
 {
   undefined1 *puVar1;
@@ -151,10 +151,10 @@ bdSubscribeToUsersPresenceResponseV3::handleReplySuccess
   uint *puVar10;
   bdStructOptionalObject<unsigned___int64> *pbVar11;
   uint uVar12;
-  uint uVar14;
-  ulonglong uVar15;
-  bdUserPresenceV3 *pbVar16;
-  uint uVar17;
+  uint index;
+  ulonglong uVar14;
+  bdUserPresenceV3 *pbVar15;
+  uint uVar16;
   undefined1 auStackY_1538 [32];
   uint local_14f8;
   uint local_14f4;
@@ -185,10 +185,10 @@ bdSubscribeToUsersPresenceResponseV3::handleReplySuccess
   local_48 = __security_cookie ^ (ulonglong)auStackY_1538;
   local_14c0 = this;
   bdJSONDeserializer::bdJSONDeserializer(&local_1438);
-  bdRESTResponseMessage::getBodyAsJSON(param_1,&local_1438);
+  bdRESTResponseMessage::getBodyAsJSON(reply,&local_1438);
   bdJSONDeserializer::bdJSONDeserializer(&local_1458);
   bVar6 = bdJSONDeserializer::getArray(&local_1438,"errorUsers",&local_1458);
-  uVar15 = 0;
+  uVar14 = 0;
   bVar8 = false;
   if (bVar6) {
     uVar12 = 0;
@@ -202,7 +202,7 @@ bdSubscribeToUsersPresenceResponseV3::handleReplySuccess
     }
     if (uVar12 + local_1458.m_count < 0x1a) {
       bVar8 = true;
-      uVar13 = uVar15;
+      uVar13 = uVar14;
       do {
         uVar12 = (uint)uVar13;
         if (local_1458.m_count <= uVar12) break;
@@ -228,10 +228,10 @@ bdSubscribeToUsersPresenceResponseV3::handleReplySuccess
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                          ,"bdStructFixedSizeArray<class bdUserPresenceError,25>::pushBack",0x40,
                          "No more capacity for pushBack");
-          uVar17 = (this->m_userErrors).m_size;
-          if (uVar17 < 0x19) {
-            this_00 = &(this->m_userErrors).m_elements[uVar17].m_user;
-            (this->m_userErrors).m_size = uVar17 + 1;
+          uVar16 = (this->m_userErrors).m_size;
+          if (uVar16 < 0x19) {
+            this_00 = &(this->m_userErrors).m_elements[uVar16].m_user;
+            (this->m_userErrors).m_size = uVar16 + 1;
             bdUserAccountID::operator=(this_00,(bdUserAccountID *)local_1408);
             *(undefined4 *)(this_00 + 1) = local_13d0._16_4_;
           }
@@ -258,11 +258,11 @@ bdSubscribeToUsersPresenceResponseV3::handleReplySuccess
                   );
     }
     local_14f4 = 0;
-    uVar13 = uVar15;
+    uVar13 = uVar14;
     uVar12 = local_1478.m_count;
     if (local_1478.m_count != 0) {
       do {
-        uVar17 = (uint)uVar13;
+        uVar16 = (uint)uVar13;
         bVar6 = true;
         if (bVar8 == false) goto LAB_14368f209;
         bdJSONDeserializer::bdJSONDeserializer(&local_14b8);
@@ -293,7 +293,7 @@ bdSubscribeToUsersPresenceResponseV3::handleReplySuccess
         local_58[0xd] = '\0';
         local_58[0xe] = '\0';
         local_58[0xf] = '\0';
-        bVar8 = bdJSONDeserializer::getObject(&local_1478,uVar17,&local_14b8);
+        bVar8 = bdJSONDeserializer::getObject(&local_1478,uVar16,&local_14b8);
         if (((bVar8) &&
             (bVar8 = bdJSONDeserializer::getUInt64(&local_14b8,"userID",&local_14e8), bVar8)) &&
            ((bVar8 = bdJSONDeserializer::getString(&local_14b8,"accountType",local_68,10), bVar8 &&
@@ -315,15 +315,15 @@ bdSubscribeToUsersPresenceResponseV3::handleReplySuccess
           uVar12 = local_14e0.m_count;
           if (local_14e0.m_count != 0) {
             puVar10 = &local_848[0].m_titleID.m_value;
-            uVar13 = uVar15;
+            uVar13 = uVar14;
             do {
-              uVar14 = (uint)uVar13;
-              if (2 < uVar14) break;
+              index = (uint)uVar13;
+              if (2 < index) break;
               if (bVar8 == false) goto LAB_14368f18e;
               bdJSONDeserializer::bdJSONDeserializer(&local_1498);
               local_14f8 = 0;
               bdUserPresenceInfoV3::bdUserPresenceInfoV3(&local_1378);
-              bVar8 = bdJSONDeserializer::getObject(&local_14e0,uVar14,&local_1498);
+              bVar8 = bdJSONDeserializer::getObject(&local_14e0,index,&local_1498);
               if (((bVar8) &&
                   (bVar8 = bdJSONDeserializer::getUInt32(&local_1498,"titleID",&local_14f8), bVar8))
                  && (bVar8 = bdUserPresenceInfoV3::deserialize(&local_1378,"presence",&local_1498),
@@ -370,9 +370,9 @@ bdSubscribeToUsersPresenceResponseV3::handleReplySuccess
               }
               bdUserPresenceInfoV3::~bdUserPresenceInfoV3(&local_1378);
               bdJSONDeserializer::~bdJSONDeserializer(&local_1498);
-              uVar13 = (ulonglong)(uVar14 + 1);
+              uVar13 = (ulonglong)(index + 1);
               puVar10 = puVar10 + 0xa8;
-            } while (uVar14 + 1 < uVar12);
+            } while (index + 1 < uVar12);
           }
           if ((bVar8 == false) || (0x18 < (this->m_usersPresence).m_size)) {
 LAB_14368f18e:
@@ -386,18 +386,18 @@ LAB_14368f18e:
                            "No more capacity for pushBack");
             uVar12 = (this->m_usersPresence).m_size;
             if (uVar12 < 0x19) {
-              pbVar16 = (this->m_usersPresence).m_elements + uVar12;
+              pbVar15 = (this->m_usersPresence).m_elements + uVar12;
               (this->m_usersPresence).m_size = uVar12 + 1;
-              *(undefined8 *)(pbVar16->m_context).m_buffer = local_10d8.m_context.m_buffer._0_8_;
-              *(undefined8 *)((pbVar16->m_context).m_buffer + 8) =
+              *(undefined8 *)(pbVar15->m_context).m_buffer = local_10d8.m_context.m_buffer._0_8_;
+              *(undefined8 *)((pbVar15->m_context).m_buffer + 8) =
                    local_10d8.m_context.m_buffer._8_8_;
-              (pbVar16->m_context).m_buffer[0x10] = local_10d8.m_context.m_buffer[0x10];
-              if ((&pbVar16->m_presences != &local_10d8.m_presences) &&
-                 ((pbVar16->m_presences).m_size = local_10d8.m_presences.m_size, uVar13 = uVar15,
+              (pbVar15->m_context).m_buffer[0x10] = local_10d8.m_context.m_buffer[0x10];
+              if ((&pbVar15->m_presences != &local_10d8.m_presences) &&
+                 ((pbVar15->m_presences).m_size = local_10d8.m_presences.m_size, uVar13 = uVar14,
                  local_10d8.m_presences.m_size != 0)) {
                 do {
                   lVar9 = uVar13 * 0x2a0;
-                  pbVar4 = (pbVar16->m_presences).m_elements + uVar13;
+                  pbVar4 = (pbVar15->m_presences).m_elements + uVar13;
                   pbVar4->m_online = local_10d8.m_presences.m_elements[uVar13].m_online;
                   puVar1 = (undefined1 *)((longlong)&local_10d8.m_context + lVar9 + 0x19);
                   if (&pbVar4->m_platform !=
@@ -439,11 +439,11 @@ LAB_14368f18e:
                   }
                   uVar12 = (int)uVar13 + 1;
                   uVar13 = (ulonglong)uVar12;
-                } while (uVar12 < (pbVar16->m_presences).m_size);
+                } while (uVar12 < (pbVar15->m_presences).m_size);
               }
-              bdUserDetails::operator=(&pbVar16->m_userDetails,&local_10d8.m_userDetails);
+              bdUserDetails::operator=(&pbVar15->m_userDetails,&local_10d8.m_userDetails);
               this = local_14c0;
-              uVar17 = local_14f4;
+              uVar16 = local_14f4;
             }
           }
           bdJSONDeserializer::~bdJSONDeserializer(&local_14e0);
@@ -455,7 +455,7 @@ LAB_14368f18e:
           uVar12 = local_14f0;
         }
         bdJSONDeserializer::~bdJSONDeserializer(&local_14b8);
-        local_14f4 = uVar17 + 1;
+        local_14f4 = uVar16 + 1;
         uVar13 = (ulonglong)local_14f4;
       } while (local_14f4 < uVar12);
     }

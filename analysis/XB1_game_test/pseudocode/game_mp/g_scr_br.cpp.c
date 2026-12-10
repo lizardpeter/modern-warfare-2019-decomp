@@ -19,7 +19,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl InitDropBagClusterSlots(dropBagClusterInfo_t *param_1,int param_2)
+void __cdecl InitDropBagClusterSlots(dropBagClusterInfo_t *clusterInfo,int spotsPerCluster)
 
 {
   ulonglong uVar1;
@@ -34,11 +34,11 @@ void __cdecl InitDropBagClusterSlots(dropBagClusterInfo_t *param_1,int param_2)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_c8;
-  param_1->numSlotsRemaining = param_2;
+  clusterInfo->numSlotsRemaining = spotsPerCluster;
   uVar4 = 0;
   local_40 = 0;
   uVar6 = uVar4;
-  if (0 < param_2) {
+  if (0 < spotsPerCluster) {
     do {
       if (7 < local_40) {
                     /* WARNING: Subroutine does not return */
@@ -49,10 +49,10 @@ void __cdecl InitDropBagClusterSlots(dropBagClusterInfo_t *param_1,int param_2)
       local_40 = local_40 + 1;
       uVar5 = (int)uVar6 + 1;
       uVar6 = (ulonglong)uVar5;
-    } while ((int)uVar5 < param_2);
+    } while ((int)uVar5 < spotsPerCluster);
   }
   uVar6 = uVar4;
-  if (*(longlong *)&(param_1->slotList).field_0x20 != 0) {
+  if (*(longlong *)&(clusterInfo->slotList).field_0x20 != 0) {
     do {
       if (7 < uVar6) {
                     /* WARNING: Subroutine does not return */
@@ -60,9 +60,9 @@ void __cdecl InitDropBagClusterSlots(dropBagClusterInfo_t *param_1,int param_2)
                            ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
       }
       uVar6 = uVar6 + 1;
-    } while (uVar6 < *(ulonglong *)&(param_1->slotList).field_0x20);
+    } while (uVar6 < *(ulonglong *)&(clusterInfo->slotList).field_0x20);
   }
-  *(undefined8 *)&(param_1->slotList).field_0x20 = 0;
+  *(undefined8 *)&(clusterInfo->slotList).field_0x20 = 0;
   if (local_40 != 0) {
     do {
       uVar4 = local_40;
@@ -112,21 +112,21 @@ void __cdecl InitDropBagClusterSlots(dropBagClusterInfo_t *param_1,int param_2)
                            ASSERT_TYPE_ASSERT,"( !empty() )","Vector is empty, nothing to pop!");
       }
       local_40 = local_40 - 1;
-      if (7 < *(ulonglong *)&(param_1->slotList).field_0x20) {
+      if (7 < *(ulonglong *)&(clusterInfo->slotList).field_0x20) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0xbe,
                            ASSERT_TYPE_ASSERT,"( size() < max_size() )","%s");
       }
-      *(int *)(&(param_1->slotList).field_0x0 + *(longlong *)&(param_1->slotList).field_0x20 * 4) =
-           iVar3;
-      puVar2 = &(param_1->slotList).field_0x20;
+      *(int *)(&(clusterInfo->slotList).field_0x0 +
+              *(longlong *)&(clusterInfo->slotList).field_0x20 * 4) = iVar3;
+      puVar2 = &(clusterInfo->slotList).field_0x20;
       *(longlong *)puVar2 = *(longlong *)puVar2 + 1;
     } while (local_40 != 0);
-    uVar4 = *(ulonglong *)&(param_1->slotList).field_0x20;
+    uVar4 = *(ulonglong *)&(clusterInfo->slotList).field_0x20;
     local_40 = 0;
   }
   uVar6 = 0;
-  if (uVar4 != (longlong)param_2) {
+  if (uVar4 != (longlong)spotsPerCluster) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_scr_br.cpp",0xb8,
                        ASSERT_TYPE_ASSERT,"(clusterInfo->slotList.size() == spotsPerCluster)","%s");
@@ -156,89 +156,89 @@ void __cdecl InitDropBagClusterSlots(dropBagClusterInfo_t *param_1,int param_2)
 
 bool __cdecl
 ComputeDropBagPositions_RetrievePlayerOrigins
-          (scrContext_t *param_1,int param_2,dropBagContext_t *param_3)
+          (scrContext_t *scrContext,int paramIdx,dropBagContext_t *dropBagContext)
 
 {
   float *pfVar1;
   VariableType VVar2;
   bool bVar3;
+  uint id;
   uint uVar4;
-  uint uVar5;
-  uint uVar6;
-  char *pcVar7;
-  VariableUnion *pVVar8;
-  ulonglong uVar9;
-  uint uVar10;
-  dropBagPlayerInfo_t *pdVar11;
+  uint id_00;
+  char *pcVar5;
+  VariableUnion *pVVar6;
+  ulonglong uVar7;
+  uint unsignedValue;
+  dropBagPlayerInfo_t *pdVar8;
   
-  VVar2 = Scr_GetPointerType(param_1,param_2);
+  VVar2 = Scr_GetPointerType(scrContext,paramIdx);
   if (VVar2 != VAR_ARRAY) {
-    Scr_ParamError(COM_ERR_6578,param_1,param_2,"<playerList> must be an array.");
+    Scr_ParamError(COM_ERR_6578,scrContext,paramIdx,"<playerList> must be an array.");
     return false;
   }
-  uVar4 = BGScr_Main_GetArrayObject(param_1,param_2);
-  uVar5 = GetArraySize(param_1,uVar4);
-  if (uVar5 < 0xc9) {
-    uVar10 = 0;
-    param_3->numPlayerInfos = 0;
-    if (uVar5 != 0) {
+  id = BGScr_Main_GetArrayObject(scrContext,paramIdx);
+  uVar4 = GetArraySize(scrContext,id);
+  if (uVar4 < 0xc9) {
+    unsignedValue = 0;
+    dropBagContext->numPlayerInfos = 0;
+    if (uVar4 != 0) {
       do {
-        uVar6 = GetArrayVariable(param_1,uVar4,uVar10);
-        VVar2 = GetValueType(param_1,uVar6);
+        id_00 = GetArrayVariable(scrContext,id,unsignedValue);
+        VVar2 = GetValueType(scrContext,id_00);
         if (VVar2 != VAR_VECTOR) {
-          pcVar7 = va("element %i of <playerList> array is not a vector");
-          Scr_ParamError(COM_ERR_6580,param_1,param_2,pcVar7);
+          pcVar5 = va("element %i of <playerList> array is not a vector");
+          Scr_ParamError(COM_ERR_6580,scrContext,paramIdx,pcVar5);
           return false;
         }
-        pVVar8 = GetVariableValueAddressConst(param_1,uVar6);
-        uVar9 = 0;
-        pdVar11 = param_3->playerInfos + param_3->numPlayerInfos;
-        param_3->numPlayerInfos = param_3->numPlayerInfos + 1;
-        *(undefined8 *)&pdVar11->origin = 0;
-        (pdVar11->origin).v[2] = 0.0;
-        pdVar11->hasChosenSpot = false;
-        (pdVar11->chosenSpot).clusterIndex = -1;
-        (pdVar11->chosenSpot).clusterSlot = -1;
-        (pdVar11->chosenSpot).pairIndex = -1;
-        (pdVar11->chosenSpot).pairSlot = -1;
-        (pdVar11->chosenSpot).stageChoice = -1;
-        *(undefined8 *)&(pdVar11->chosenSpot).origin = 0;
-        (pdVar11->chosenSpot).origin.v[2] = 0.0;
-        if (*(longlong *)&(pdVar11->potentialPartners).field_0x80 != 0) {
+        pVVar6 = GetVariableValueAddressConst(scrContext,id_00);
+        uVar7 = 0;
+        pdVar8 = dropBagContext->playerInfos + dropBagContext->numPlayerInfos;
+        dropBagContext->numPlayerInfos = dropBagContext->numPlayerInfos + 1;
+        *(undefined8 *)&pdVar8->origin = 0;
+        (pdVar8->origin).v[2] = 0.0;
+        pdVar8->hasChosenSpot = false;
+        (pdVar8->chosenSpot).clusterIndex = -1;
+        (pdVar8->chosenSpot).clusterSlot = -1;
+        (pdVar8->chosenSpot).pairIndex = -1;
+        (pdVar8->chosenSpot).pairSlot = -1;
+        (pdVar8->chosenSpot).stageChoice = -1;
+        *(undefined8 *)&(pdVar8->chosenSpot).origin = 0;
+        (pdVar8->chosenSpot).origin.v[2] = 0.0;
+        if (*(longlong *)&(pdVar8->potentialPartners).field_0x80 != 0) {
           do {
-            if (0xf < uVar9) {
+            if (0xf < uVar7) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                                  ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
             }
-            uVar9 = uVar9 + 1;
-          } while (uVar9 < *(ulonglong *)&(pdVar11->potentialPartners).field_0x80);
+            uVar7 = uVar7 + 1;
+          } while (uVar7 < *(ulonglong *)&(pdVar8->potentialPartners).field_0x80);
         }
-        uVar9 = 0;
-        *(undefined8 *)&(pdVar11->potentialPartners).field_0x80 = 0;
-        if (*(longlong *)&(pdVar11->potentialClusters).field_0x100 != 0) {
+        uVar7 = 0;
+        *(undefined8 *)&(pdVar8->potentialPartners).field_0x80 = 0;
+        if (*(longlong *)&(pdVar8->potentialClusters).field_0x100 != 0) {
           do {
-            if (0x1f < uVar9) {
+            if (0x1f < uVar7) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                                  ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
             }
-            uVar9 = uVar9 + 1;
-          } while (uVar9 < *(ulonglong *)&(pdVar11->potentialClusters).field_0x100);
+            uVar7 = uVar7 + 1;
+          } while (uVar7 < *(ulonglong *)&(pdVar8->potentialClusters).field_0x100);
         }
-        uVar10 = uVar10 + 1;
-        *(undefined8 *)&(pdVar11->potentialClusters).field_0x100 = 0;
-        pfVar1 = pVVar8->vectorValue;
-        (pdVar11->origin).v[0] = *pfVar1;
-        (pdVar11->origin).v[1] = pfVar1[1];
-        (pdVar11->origin).v[2] = pfVar1[2];
-      } while (uVar10 < uVar5);
+        unsignedValue = unsignedValue + 1;
+        *(undefined8 *)&(pdVar8->potentialClusters).field_0x100 = 0;
+        pfVar1 = pVVar6->vectorValue;
+        (pdVar8->origin).v[0] = *pfVar1;
+        (pdVar8->origin).v[1] = pfVar1[1];
+        (pdVar8->origin).v[2] = pfVar1[2];
+      } while (unsignedValue < uVar4);
     }
     bVar3 = true;
   }
   else {
-    pcVar7 = va("<playerList> array is too large (%d > %d)");
-    Scr_ParamError(COM_ERR_6579,param_1,param_2,pcVar7);
+    pcVar5 = va("<playerList> array is too large (%d > %d)");
+    Scr_ParamError(COM_ERR_6579,scrContext,paramIdx,pcVar5);
     bVar3 = false;
   }
   return bVar3;
@@ -259,17 +259,17 @@ ComputeDropBagPositions_RetrievePlayerOrigins
 
 bool __cdecl
 ComputeDropBagPositions_RetrieveClusterInfo
-          (scrContext_t *param_1,int param_2,dropBagContext_t *param_3)
+          (scrContext_t *scrContext,int paramIdx,dropBagContext_t *dropBagContext)
 
 {
   VariableType VVar1;
   bool bVar2;
   uint uVar3;
-  uint uVar4;
-  int iVar5;
-  char *pcVar6;
-  ulonglong uVar7;
-  longlong lVar8;
+  uint val;
+  int iVar4;
+  char *pcVar5;
+  ulonglong uVar6;
+  longlong lVar7;
   undefined1 auStackY_898 [32];
   VariableType local_868 [4];
   uint local_864;
@@ -280,88 +280,91 @@ ComputeDropBagPositions_RetrieveClusterInfo
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_898;
-  local_864 = param_2;
-  VVar1 = Scr_GetPointerType(param_1,param_2);
+  local_864 = paramIdx;
+  VVar1 = Scr_GetPointerType(scrContext,paramIdx);
   if (VVar1 == VAR_ARRAY) {
-    uVar3 = BGScr_Main_GetArrayObject(param_1,param_2);
-    uVar4 = GetArraySize(param_1,uVar3);
-    if (uVar4 < 0x201) {
-      iVar5 = Scr_GetObjectArray(param_1,uVar3,0x200,local_848,local_860,local_868);
-      if (iVar5 == 0) {
+    uVar3 = BGScr_Main_GetArrayObject(scrContext,paramIdx);
+    val = GetArraySize(scrContext,uVar3);
+    if (val < 0x201) {
+      iVar4 = Scr_GetObjectArray(scrContext,uVar3,0x200,local_848,local_860,local_868);
+      if (iVar4 == 0) {
         Scr_GetNameForType(local_868[0]);
-        pcVar6 = va("element %i of <clusterList> array: type %s is not an object");
-        Scr_ParamError(COM_ERR_6583,param_1,param_2,pcVar6);
+        pcVar5 = va("element %i of <clusterList> array: type %s is not an object");
+        Scr_ParamError(COM_ERR_6583,scrContext,paramIdx,pcVar5);
         bVar2 = false;
       }
       else {
-        param_3->numClusterInfos = 0;
-        iVar5 = truncate_cast<int,unsigned_int>(uVar4);
-        lVar8 = (longlong)(iVar5 + -1);
-        if (-1 < iVar5 + -1) {
+        dropBagContext->numClusterInfos = 0;
+        iVar4 = truncate_cast<int,unsigned_int>(val);
+        lVar7 = (longlong)(iVar4 + -1);
+        if (-1 < iVar4 + -1) {
           do {
-            uVar7 = 0;
+            uVar6 = 0;
             Scr_FindVariableField_Out
-                      (param_1,local_848[lVar8],
+                      (scrContext,local_848[lVar7],
                        (uint)g_scrCanonicalStringPub.canonicalStringForOrigin,
                        (VariableValue *)&local_858);
             if (local_850 != 4) {
-              RemoveRefToValue(param_1,(uint)local_850,local_858);
-              pcVar6 = va("element %i of <clusterList> array has no origin vector");
-              Scr_ParamError(COM_ERR_6584,param_1,param_2,pcVar6);
+              RemoveRefToValue(scrContext,(uint)local_850,local_858);
+              pcVar5 = va("element %i of <clusterList> array has no origin vector");
+              Scr_ParamError(COM_ERR_6584,scrContext,paramIdx,pcVar5);
               return false;
             }
-            uVar3 = param_3->numClusterInfos;
-            param_3->numClusterInfos = uVar3 + 1;
-            *(undefined8 *)&param_3->clusterInfos[uVar3].origin = 0;
-            param_3->clusterInfos[uVar3].origin.v[2] = 0.0;
-            param_3->clusterInfos[uVar3].invalid = false;
-            if (*(longlong *)&param_3->clusterInfos[uVar3].potentialPlayers.field_0x100 != 0) {
+            uVar3 = dropBagContext->numClusterInfos;
+            dropBagContext->numClusterInfos = uVar3 + 1;
+            *(undefined8 *)&dropBagContext->clusterInfos[uVar3].origin = 0;
+            dropBagContext->clusterInfos[uVar3].origin.v[2] = 0.0;
+            dropBagContext->clusterInfos[uVar3].invalid = false;
+            if (*(longlong *)&dropBagContext->clusterInfos[uVar3].potentialPlayers.field_0x100 != 0)
+            {
               do {
-                if (0x1f < uVar7) {
+                if (0x1f < uVar6) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                                      ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
                 }
-                uVar7 = uVar7 + 1;
-                param_2 = local_864;
-              } while (uVar7 < *(ulonglong *)
-                                &param_3->clusterInfos[uVar3].potentialPlayers.field_0x100);
+                uVar6 = uVar6 + 1;
+                paramIdx = local_864;
+              } while (uVar6 < *(ulonglong *)
+                                &dropBagContext->clusterInfos[uVar3].potentialPlayers.field_0x100);
             }
-            uVar7 = 0;
-            *(undefined8 *)&param_3->clusterInfos[uVar3].potentialPlayers.field_0x100 = 0;
-            param_3->clusterInfos[uVar3].numSlotsInUse = 0;
-            param_3->clusterInfos[uVar3].numSlotsRemaining = 0;
-            if (*(longlong *)&param_3->clusterInfos[uVar3].slotList.field_0x20 != 0) {
+            uVar6 = 0;
+            *(undefined8 *)&dropBagContext->clusterInfos[uVar3].potentialPlayers.field_0x100 = 0;
+            dropBagContext->clusterInfos[uVar3].numSlotsInUse = 0;
+            dropBagContext->clusterInfos[uVar3].numSlotsRemaining = 0;
+            if (*(longlong *)&dropBagContext->clusterInfos[uVar3].slotList.field_0x20 != 0) {
               do {
-                if (7 < uVar7) {
+                if (7 < uVar6) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                                      ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
                 }
-                uVar7 = uVar7 + 1;
-                param_2 = local_864;
-              } while (uVar7 < *(ulonglong *)&param_3->clusterInfos[uVar3].slotList.field_0x20);
+                uVar6 = uVar6 + 1;
+                paramIdx = local_864;
+              } while (uVar6 < *(ulonglong *)
+                                &dropBagContext->clusterInfos[uVar3].slotList.field_0x20);
             }
-            *(undefined8 *)&param_3->clusterInfos[uVar3].slotList.field_0x20 = 0;
-            param_3->clusterInfos[uVar3].origin.v[0] = *local_858.vectorValue;
-            param_3->clusterInfos[uVar3].origin.v[1] =
+            *(undefined8 *)&dropBagContext->clusterInfos[uVar3].slotList.field_0x20 = 0;
+            dropBagContext->clusterInfos[uVar3].origin.v[0] = *local_858.vectorValue;
+            dropBagContext->clusterInfos[uVar3].origin.v[1] =
                  *(float *)((longlong)&((local_858.stackValue)->codePos).field0_0x0 + 4);
-            param_3->clusterInfos[uVar3].origin.v[2] = *(float *)&(local_858.stackValue)->size;
-            RemoveRefToValue(param_1,4,local_858);
-            lVar8 = lVar8 + -1;
-          } while (-1 < lVar8);
+            dropBagContext->clusterInfos[uVar3].origin.v[2] =
+                 *(float *)&(local_858.stackValue)->size;
+            RemoveRefToValue(scrContext,4,local_858);
+            lVar7 = lVar7 + -1;
+          } while (-1 < lVar7);
         }
         bVar2 = true;
       }
     }
     else {
-      pcVar6 = va("<clusterList> array is too large (%d > %d)");
-      Scr_ParamError(COM_ERR_6582,param_1,param_2,pcVar6);
+      pcVar5 = va("<clusterList> array is too large (%d > %d)");
+      Scr_ParamError(COM_ERR_6582,scrContext,paramIdx,pcVar5);
       bVar2 = false;
     }
   }
   else {
-    Scr_ParamError(COM_ERR_6581,param_1,param_2,"<clusterList> must be an array");
+    Scr_ParamError(COM_ERR_6581,scrContext,paramIdx,"<clusterList> must be an array");
     bVar2 = false;
   }
   return bVar2;
@@ -372,16 +375,16 @@ ComputeDropBagPositions_RetrieveClusterInfo
 
 bool __cdecl
 ComputeDropBagPositions_IsPointWithRadiusOutsideCircle
-          (dropBagContext_t *param_1,vec3_t *param_2,float param_3)
+          (dropBagContext_t *dropBagContext,vec3_t *inPos,float radius)
 
 {
   float fVar1;
   float fVar2;
   
-  if (param_1->usingCircleData != false) {
-    fVar1 = param_2->v[1] - (param_1->circleOrigin).v[1];
-    fVar2 = param_2->v[0] - (param_1->circleOrigin).v[0];
-    return param_1->circleRadius < SQRT(fVar1 * fVar1 + fVar2 * fVar2) + param_3;
+  if (dropBagContext->usingCircleData != false) {
+    fVar1 = inPos->v[1] - (dropBagContext->circleOrigin).v[1];
+    fVar2 = inPos->v[0] - (dropBagContext->circleOrigin).v[0];
+    return dropBagContext->circleRadius < SQRT(fVar1 * fVar1 + fVar2 * fVar2) + radius;
   }
   return false;
 }
@@ -393,7 +396,8 @@ ComputeDropBagPositions_IsPointWithRadiusOutsideCircle
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-ComputeDropBagPositions_ValidatePosition(dropBagContext_t *param_1,vec3_t *param_2,vec3_t *param_3)
+ComputeDropBagPositions_ValidatePosition
+          (dropBagContext_t *dropBagContext,vec3_t *inPos,vec3_t *outPos)
 
 {
   bool bVar1;
@@ -403,18 +407,20 @@ ComputeDropBagPositions_ValidatePosition(dropBagContext_t *param_1,vec3_t *param
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
   local_28.v[0] =
-       I_fclamp(param_2->v[0],(param_1->mapBounds).mins.v[0],(param_1->mapBounds).maxs.v[0]);
+       I_fclamp(inPos->v[0],(dropBagContext->mapBounds).mins.v[0],
+                (dropBagContext->mapBounds).maxs.v[0]);
   local_28.v[1] =
-       I_fclamp(param_2->v[1],(param_1->mapBounds).mins.v[1],(param_1->mapBounds).maxs.v[1]);
-  local_28.v[2] = param_2->v[2];
+       I_fclamp(inPos->v[1],(dropBagContext->mapBounds).mins.v[1],
+                (dropBagContext->mapBounds).maxs.v[1]);
+  local_28.v[2] = inPos->v[2];
   bVar1 = Nav_MeshLoaded();
   if (((!bVar1) ||
-      (bVar1 = Nav_GetClosestVerticalPosDefault(&local_28,param_3,(AreaHandle *)0x0), !bVar1)) ||
-     (1e+06 <= (param_3->v[1] - local_28.v[1]) * (param_3->v[1] - local_28.v[1]) +
-               (param_3->v[0] - local_28.v[0]) * (param_3->v[0] - local_28.v[0]))) {
-    param_3->v[2] = local_28.v[2];
-    param_3->v[0] = local_28.v[0];
-    param_3->v[1] = local_28.v[1];
+      (bVar1 = Nav_GetClosestVerticalPosDefault(&local_28,outPos,(AreaHandle *)0x0), !bVar1)) ||
+     (1e+06 <= (outPos->v[1] - local_28.v[1]) * (outPos->v[1] - local_28.v[1]) +
+               (outPos->v[0] - local_28.v[0]) * (outPos->v[0] - local_28.v[0]))) {
+    outPos->v[2] = local_28.v[2];
+    outPos->v[0] = local_28.v[0];
+    outPos->v[1] = local_28.v[1];
   }
   return;
 }
@@ -422,15 +428,15 @@ ComputeDropBagPositions_ValidatePosition(dropBagContext_t *param_1,vec3_t *param
 
 // 140A9B870  truncate_cast<int,unsigned_int>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-int __cdecl truncate_cast<int,unsigned_int>(uint param_1)
+int __cdecl truncate_cast<int,unsigned_int>(uint val)
 
 {
-  if (0x7fffffff < param_1) {
+  if (0x7fffffff < val) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  return param_1;
+  return val;
 }
 
 
@@ -438,8 +444,8 @@ int __cdecl truncate_cast<int,unsigned_int>(uint param_1)
 
 void __cdecl
 ntl::internal::introsort_loop<dropBagClusterInfo_t_*_*,ClusterPotentialPlayersPredicate>
-          (dropBagClusterInfo_t ***param_1,dropBagClusterInfo_t **param_2,ulong64 param_3,
-          ClusterPotentialPlayersPredicate param_4)
+          (dropBagClusterInfo_t ***r_iBegin,dropBagClusterInfo_t **iEnd,ulong64 depthLimit,
+          ClusterPotentialPlayersPredicate predicate)
 
 {
   ulonglong uVar1;
@@ -461,20 +467,20 @@ ntl::internal::introsort_loop<dropBagClusterInfo_t_*_*,ClusterPotentialPlayersPr
   bool bVar17;
   dropBagClusterInfo_t **local_res8;
   
-  ppdVar8 = *param_1;
-  if ((longlong)((longlong)param_2 - (longlong)ppdVar8 & 0xfffffffffffffff8U) < 0x81) {
+  ppdVar8 = *r_iBegin;
+  if ((longlong)((longlong)iEnd - (longlong)ppdVar8 & 0xfffffffffffffff8U) < 0x81) {
     return;
   }
-  while (param_3 != 0) {
-    param_3 = param_3 - 1;
-    lVar9 = (longlong)param_2 - (longlong)ppdVar8 >> 3;
+  while (depthLimit != 0) {
+    depthLimit = depthLimit - 1;
+    lVar9 = (longlong)iEnd - (longlong)ppdVar8 >> 3;
     if (lVar9 < 0) {
       lVar9 = lVar9 + 1;
     }
     pdVar13 = *ppdVar8;
     uVar1 = *(ulonglong *)&(pdVar13->potentialPlayers).field_0x100;
     pdVar2 = ppdVar8[lVar9 >> 1];
-    uVar3 = *(ulonglong *)&(param_2[-1]->potentialPlayers).field_0x100;
+    uVar3 = *(ulonglong *)&(iEnd[-1]->potentialPlayers).field_0x100;
     uVar4 = *(ulonglong *)&(pdVar2->potentialPlayers).field_0x100;
     pdVar14 = pdVar13;
     uVar5 = uVar4;
@@ -484,9 +490,9 @@ ntl::internal::introsort_loop<dropBagClusterInfo_t_*_*,ClusterPotentialPlayersPr
       uVar5 = uVar1;
       uVar1 = uVar4;
     }
-    ppdVar12 = param_2;
+    ppdVar12 = iEnd;
     if ((uVar3 <= uVar1) && (pdVar14 = pdVar2, uVar5 < uVar3)) {
-      pdVar14 = param_2[-1];
+      pdVar14 = iEnd[-1];
     }
     while( true ) {
       uVar3 = *(ulonglong *)&(pdVar14->potentialPlayers).field_0x100;
@@ -511,32 +517,32 @@ ntl::internal::introsort_loop<dropBagClusterInfo_t_*_*,ClusterPotentialPlayersPr
       ppdVar12 = ppdVar10;
     }
     introsort_loop<dropBagClusterInfo_t_*_*,ClusterPotentialPlayersPredicate>
-              (&local_res8,param_2,param_3,param_4);
-    ppdVar8 = *param_1;
-    param_2 = local_res8;
+              (&local_res8,iEnd,depthLimit,predicate);
+    ppdVar8 = *r_iBegin;
+    iEnd = local_res8;
     if ((longlong)((longlong)local_res8 - (longlong)ppdVar8 & 0xfffffffffffffff8U) < 0x81) {
       return;
     }
   }
-  if (param_2 < ppdVar8) {
+  if (iEnd < ppdVar8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\utility\\sort.h",0x79,
                        ASSERT_TYPE_ASSERT,"( r_iBegin <= r_iMid )","%s");
   }
-  ppdVar8 = *param_1;
-  lVar9 = (longlong)param_2 - (longlong)ppdVar8 >> 3;
+  ppdVar8 = *r_iBegin;
+  lVar9 = (longlong)iEnd - (longlong)ppdVar8 >> 3;
   if (1 < lVar9) {
     lVar6 = (lVar9 + -2) / 2;
     lVar16 = lVar6 * 2 + 2;
     do {
-      ppdVar8 = *param_1;
+      ppdVar8 = *r_iBegin;
       pdVar2 = ppdVar8[lVar6];
       lVar15 = lVar6;
       lVar11 = lVar6;
       lVar7 = lVar16;
       if (lVar16 < lVar9) {
         do {
-          ppdVar8 = *param_1;
+          ppdVar8 = *r_iBegin;
           lVar11 = lVar7 + -1;
           if (*(ulonglong *)&(ppdVar8[lVar7 + -1]->potentialPlayers).field_0x100 <=
               *(ulonglong *)&(ppdVar8[lVar7]->potentialPlayers).field_0x100) {
@@ -546,7 +552,7 @@ ntl::internal::introsort_loop<dropBagClusterInfo_t_*_*,ClusterPotentialPlayersPr
           ppdVar8[lVar15] = ppdVar8[lVar11];
           lVar15 = lVar11;
         } while (lVar7 < lVar9);
-        ppdVar8 = *param_1;
+        ppdVar8 = *r_iBegin;
       }
       if (lVar7 == lVar9) {
         ppdVar8[lVar11] = ppdVar8[lVar7 + -1];
@@ -554,13 +560,13 @@ ntl::internal::introsort_loop<dropBagClusterInfo_t_*_*,ClusterPotentialPlayersPr
       }
       while (lVar6 < lVar11) {
         lVar7 = (lVar11 + -1) / 2;
-        pdVar13 = (*param_1)[lVar7];
+        pdVar13 = (*r_iBegin)[lVar7];
         if (*(ulonglong *)&(pdVar2->potentialPlayers).field_0x100 <=
             *(ulonglong *)&(pdVar13->potentialPlayers).field_0x100) break;
-        (*param_1)[lVar11] = pdVar13;
+        (*r_iBegin)[lVar11] = pdVar13;
         lVar11 = lVar7;
       }
-      (*param_1)[lVar11] = pdVar2;
+      (*r_iBegin)[lVar11] = pdVar2;
       if (lVar6 == 0) goto LAB_140a9ac5f;
       lVar6 = lVar6 + -1;
       lVar16 = lVar16 + -2;
@@ -568,26 +574,26 @@ ntl::internal::introsort_loop<dropBagClusterInfo_t_*_*,ClusterPotentialPlayersPr
   }
 LAB_140a9ac62:
   do {
-    if (param_2 <= ppdVar8 + 1) {
+    if (iEnd <= ppdVar8 + 1) {
       return;
     }
-    ppdVar12 = param_2 + -1;
+    ppdVar12 = iEnd + -1;
     pdVar2 = *ppdVar12;
-    if (ppdVar12 < *param_1) {
+    if (ppdVar12 < *r_iBegin) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\utility\\heap_sort.h",
                          0xce,ASSERT_TYPE_ASSERT,"( r_iEnd >= r_iBegin )","%s");
     }
     lVar9 = 0;
     lVar16 = 2;
-    *ppdVar12 = **param_1;
-    ppdVar10 = *param_1;
+    *ppdVar12 = **r_iBegin;
+    ppdVar10 = *r_iBegin;
     lVar11 = (longlong)ppdVar12 - (longlong)ppdVar10 >> 3;
     bVar17 = lVar11 == 2;
     lVar6 = lVar9;
     if (2 < lVar11) {
       do {
-        ppdVar12 = *param_1;
+        ppdVar12 = *r_iBegin;
         lVar9 = lVar16 + -1;
         if (*(ulonglong *)&(ppdVar12[lVar16 + -1]->potentialPlayers).field_0x100 <=
             *(ulonglong *)&(ppdVar12[lVar16]->potentialPlayers).field_0x100) {
@@ -598,7 +604,7 @@ LAB_140a9ac62:
         bVar17 = lVar16 == lVar11;
         lVar6 = lVar9;
       } while (lVar16 < lVar11);
-      ppdVar10 = *param_1;
+      ppdVar10 = *r_iBegin;
     }
     if (bVar17) {
       ppdVar10[lVar9] = ppdVar10[lVar16 + -1];
@@ -606,17 +612,17 @@ LAB_140a9ac62:
     }
     while (0 < lVar9) {
       lVar16 = (lVar9 + -1) / 2;
-      pdVar13 = (*param_1)[lVar16];
+      pdVar13 = (*r_iBegin)[lVar16];
       if (*(ulonglong *)&(pdVar2->potentialPlayers).field_0x100 <=
           *(ulonglong *)&(pdVar13->potentialPlayers).field_0x100) break;
-      (*param_1)[lVar9] = pdVar13;
+      (*r_iBegin)[lVar9] = pdVar13;
       lVar9 = lVar16;
     }
-    (*param_1)[lVar9] = pdVar2;
-    param_2 = param_2 + -1;
+    (*r_iBegin)[lVar9] = pdVar2;
+    iEnd = iEnd + -1;
   } while( true );
 LAB_140a9ac5f:
-  ppdVar8 = *param_1;
+  ppdVar8 = *r_iBegin;
   goto LAB_140a9ac62;
 }
 
@@ -625,8 +631,8 @@ LAB_140a9ac5f:
 
 void __cdecl
 ntl::internal::introsort_loop<dropBagPlayerInfo_t_*_*,PlayerPotentialPartnersPredicate>
-          (dropBagPlayerInfo_t ***param_1,dropBagPlayerInfo_t **param_2,ulong64 param_3,
-          PlayerPotentialPartnersPredicate param_4)
+          (dropBagPlayerInfo_t ***r_iBegin,dropBagPlayerInfo_t **iEnd,ulong64 depthLimit,
+          PlayerPotentialPartnersPredicate predicate)
 
 {
   ulonglong uVar1;
@@ -648,20 +654,20 @@ ntl::internal::introsort_loop<dropBagPlayerInfo_t_*_*,PlayerPotentialPartnersPre
   bool bVar17;
   dropBagPlayerInfo_t **local_res8;
   
-  ppdVar8 = *param_1;
-  if ((longlong)((longlong)param_2 - (longlong)ppdVar8 & 0xfffffffffffffff8U) < 0x81) {
+  ppdVar8 = *r_iBegin;
+  if ((longlong)((longlong)iEnd - (longlong)ppdVar8 & 0xfffffffffffffff8U) < 0x81) {
     return;
   }
-  while (param_3 != 0) {
-    param_3 = param_3 - 1;
-    lVar9 = (longlong)param_2 - (longlong)ppdVar8 >> 3;
+  while (depthLimit != 0) {
+    depthLimit = depthLimit - 1;
+    lVar9 = (longlong)iEnd - (longlong)ppdVar8 >> 3;
     if (lVar9 < 0) {
       lVar9 = lVar9 + 1;
     }
     pdVar13 = *ppdVar8;
     uVar1 = *(ulonglong *)&(pdVar13->potentialPartners).field_0x80;
     pdVar2 = ppdVar8[lVar9 >> 1];
-    uVar3 = *(ulonglong *)&(param_2[-1]->potentialPartners).field_0x80;
+    uVar3 = *(ulonglong *)&(iEnd[-1]->potentialPartners).field_0x80;
     uVar4 = *(ulonglong *)&(pdVar2->potentialPartners).field_0x80;
     pdVar14 = pdVar13;
     uVar5 = uVar4;
@@ -671,9 +677,9 @@ ntl::internal::introsort_loop<dropBagPlayerInfo_t_*_*,PlayerPotentialPartnersPre
       uVar5 = uVar1;
       uVar1 = uVar4;
     }
-    ppdVar12 = param_2;
+    ppdVar12 = iEnd;
     if ((uVar3 <= uVar1) && (pdVar14 = pdVar2, uVar5 < uVar3)) {
-      pdVar14 = param_2[-1];
+      pdVar14 = iEnd[-1];
     }
     while( true ) {
       uVar3 = *(ulonglong *)&(pdVar14->potentialPartners).field_0x80;
@@ -698,32 +704,32 @@ ntl::internal::introsort_loop<dropBagPlayerInfo_t_*_*,PlayerPotentialPartnersPre
       ppdVar12 = ppdVar10;
     }
     introsort_loop<dropBagPlayerInfo_t_*_*,PlayerPotentialPartnersPredicate>
-              (&local_res8,param_2,param_3,param_4);
-    ppdVar8 = *param_1;
-    param_2 = local_res8;
+              (&local_res8,iEnd,depthLimit,predicate);
+    ppdVar8 = *r_iBegin;
+    iEnd = local_res8;
     if ((longlong)((longlong)local_res8 - (longlong)ppdVar8 & 0xfffffffffffffff8U) < 0x81) {
       return;
     }
   }
-  if (param_2 < ppdVar8) {
+  if (iEnd < ppdVar8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\utility\\sort.h",0x79,
                        ASSERT_TYPE_ASSERT,"( r_iBegin <= r_iMid )","%s");
   }
-  ppdVar8 = *param_1;
-  lVar9 = (longlong)param_2 - (longlong)ppdVar8 >> 3;
+  ppdVar8 = *r_iBegin;
+  lVar9 = (longlong)iEnd - (longlong)ppdVar8 >> 3;
   if (1 < lVar9) {
     lVar6 = (lVar9 + -2) / 2;
     lVar16 = lVar6 * 2 + 2;
     do {
-      ppdVar8 = *param_1;
+      ppdVar8 = *r_iBegin;
       pdVar2 = ppdVar8[lVar6];
       lVar15 = lVar6;
       lVar11 = lVar6;
       lVar7 = lVar16;
       if (lVar16 < lVar9) {
         do {
-          ppdVar8 = *param_1;
+          ppdVar8 = *r_iBegin;
           lVar11 = lVar7 + -1;
           if (*(ulonglong *)&(ppdVar8[lVar7 + -1]->potentialPartners).field_0x80 <=
               *(ulonglong *)&(ppdVar8[lVar7]->potentialPartners).field_0x80) {
@@ -733,7 +739,7 @@ ntl::internal::introsort_loop<dropBagPlayerInfo_t_*_*,PlayerPotentialPartnersPre
           ppdVar8[lVar15] = ppdVar8[lVar11];
           lVar15 = lVar11;
         } while (lVar7 < lVar9);
-        ppdVar8 = *param_1;
+        ppdVar8 = *r_iBegin;
       }
       if (lVar7 == lVar9) {
         ppdVar8[lVar11] = ppdVar8[lVar7 + -1];
@@ -741,13 +747,13 @@ ntl::internal::introsort_loop<dropBagPlayerInfo_t_*_*,PlayerPotentialPartnersPre
       }
       while (lVar6 < lVar11) {
         lVar7 = (lVar11 + -1) / 2;
-        pdVar13 = (*param_1)[lVar7];
+        pdVar13 = (*r_iBegin)[lVar7];
         if (*(ulonglong *)&(pdVar2->potentialPartners).field_0x80 <=
             *(ulonglong *)&(pdVar13->potentialPartners).field_0x80) break;
-        (*param_1)[lVar11] = pdVar13;
+        (*r_iBegin)[lVar11] = pdVar13;
         lVar11 = lVar7;
       }
-      (*param_1)[lVar11] = pdVar2;
+      (*r_iBegin)[lVar11] = pdVar2;
       if (lVar6 == 0) goto LAB_140a9b0df;
       lVar6 = lVar6 + -1;
       lVar16 = lVar16 + -2;
@@ -755,26 +761,26 @@ ntl::internal::introsort_loop<dropBagPlayerInfo_t_*_*,PlayerPotentialPartnersPre
   }
 LAB_140a9b0e2:
   do {
-    if (param_2 <= ppdVar8 + 1) {
+    if (iEnd <= ppdVar8 + 1) {
       return;
     }
-    ppdVar12 = param_2 + -1;
+    ppdVar12 = iEnd + -1;
     pdVar2 = *ppdVar12;
-    if (ppdVar12 < *param_1) {
+    if (ppdVar12 < *r_iBegin) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\utility\\heap_sort.h",
                          0xce,ASSERT_TYPE_ASSERT,"( r_iEnd >= r_iBegin )","%s");
     }
     lVar9 = 0;
     lVar16 = 2;
-    *ppdVar12 = **param_1;
-    ppdVar10 = *param_1;
+    *ppdVar12 = **r_iBegin;
+    ppdVar10 = *r_iBegin;
     lVar11 = (longlong)ppdVar12 - (longlong)ppdVar10 >> 3;
     bVar17 = lVar11 == 2;
     lVar6 = lVar9;
     if (2 < lVar11) {
       do {
-        ppdVar12 = *param_1;
+        ppdVar12 = *r_iBegin;
         lVar9 = lVar16 + -1;
         if (*(ulonglong *)&(ppdVar12[lVar16 + -1]->potentialPartners).field_0x80 <=
             *(ulonglong *)&(ppdVar12[lVar16]->potentialPartners).field_0x80) {
@@ -785,7 +791,7 @@ LAB_140a9b0e2:
         bVar17 = lVar16 == lVar11;
         lVar6 = lVar9;
       } while (lVar16 < lVar11);
-      ppdVar10 = *param_1;
+      ppdVar10 = *r_iBegin;
     }
     if (bVar17) {
       ppdVar10[lVar9] = ppdVar10[lVar16 + -1];
@@ -793,17 +799,17 @@ LAB_140a9b0e2:
     }
     while (0 < lVar9) {
       lVar16 = (lVar9 + -1) / 2;
-      pdVar13 = (*param_1)[lVar16];
+      pdVar13 = (*r_iBegin)[lVar16];
       if (*(ulonglong *)&(pdVar2->potentialPartners).field_0x80 <=
           *(ulonglong *)&(pdVar13->potentialPartners).field_0x80) break;
-      (*param_1)[lVar9] = pdVar13;
+      (*r_iBegin)[lVar9] = pdVar13;
       lVar9 = lVar16;
     }
-    (*param_1)[lVar9] = pdVar2;
-    param_2 = param_2 + -1;
+    (*r_iBegin)[lVar9] = pdVar2;
+    iEnd = iEnd + -1;
   } while( true );
 LAB_140a9b0df:
-  ppdVar8 = *param_1;
+  ppdVar8 = *r_iBegin;
   goto LAB_140a9b0e2;
 }
 
@@ -814,7 +820,7 @@ LAB_140a9b0df:
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ComputeDropBagPositions_DoClusterPairsPass(dropBagContext_t *param_1)
+void __cdecl ComputeDropBagPositions_DoClusterPairsPass(dropBagContext_t *dropBagContext)
 
 {
   fixed_vector<dropBagPlayerInfo_t_*,32,0> *pfVar1;
@@ -840,21 +846,21 @@ void __cdecl ComputeDropBagPositions_DoClusterPairsPass(dropBagContext_t *param_
   uVar7 = 0;
   local_48 = 0;
   uVar10 = uVar7;
-  if (param_1->numClusterInfos != 0) {
+  if (dropBagContext->numClusterInfos != 0) {
     do {
-      if (param_1->clusterInfos[uVar10].invalid == false) {
+      if (dropBagContext->clusterInfos[uVar10].invalid == false) {
         if (0x1ff < uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0xbe,ASSERT_TYPE_ASSERT,"( size() < max_size() )","%s");
         }
-        local_1048[uVar7] = param_1->clusterInfos + uVar10;
+        local_1048[uVar7] = dropBagContext->clusterInfos + uVar10;
         uVar7 = local_48 + 1;
         local_48 = uVar7;
       }
       uVar9 = (int)uVar10 + 1;
       uVar10 = (ulonglong)uVar9;
-    } while (uVar9 < param_1->numClusterInfos);
+    } while (uVar9 < dropBagContext->numClusterInfos);
   }
   ntl::sort<dropBagClusterInfo_t_*_*,ClusterPotentialPlayersPredicate>
             (local_1048,local_1048 + uVar7,local_1068,(random_access_iterator_tag)local_1068);
@@ -884,7 +890,7 @@ void __cdecl ComputeDropBagPositions_DoClusterPairsPass(dropBagContext_t *param_
                   *(float *)(lVar3 + 0x24) = (pdVar2->origin).v[0];
                   *(float *)(lVar3 + 0x28) = (pdVar2->origin).v[1];
                   *(float *)(lVar3 + 0x2c) = (pdVar2->origin).v[2];
-                  lVar6 = ((longlong)pdVar2 + (-0x15e08 - (longlong)param_1)) / 0x148;
+                  lVar6 = ((longlong)pdVar2 + (-0x15e08 - (longlong)dropBagContext)) / 0x148;
                   if (0xffffffff < lVar6 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",
@@ -969,7 +975,7 @@ void __cdecl ComputeDropBagPositions_DoClusterPairsPass(dropBagContext_t *param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ComputeDropBagPositions_DoClusterStragglersPass(dropBagContext_t *param_1)
+void __cdecl ComputeDropBagPositions_DoClusterStragglersPass(dropBagContext_t *dropBagContext)
 
 {
   fixed_vector<dropBagPlayerInfo_t_*,32,0> *pfVar1;
@@ -990,9 +996,9 @@ void __cdecl ComputeDropBagPositions_DoClusterStragglersPass(dropBagContext_t *p
   uVar7 = 0;
   local_148._256_8_ = 0;
   local_158 = 0;
-  if (param_1->numClusterInfos != 0) {
+  if (dropBagContext->numClusterInfos != 0) {
     do {
-      pdVar3 = param_1->clusterInfos + local_158;
+      pdVar3 = dropBagContext->clusterInfos + local_158;
       if (((pdVar3->invalid == false) && (pdVar3->numSlotsInUse != 0)) &&
          (pdVar3->numSlotsRemaining != 0)) {
         uVar8 = 0;
@@ -1082,7 +1088,7 @@ void __cdecl ComputeDropBagPositions_DoClusterStragglersPass(dropBagContext_t *p
             *(float *)(lVar4 + 0x24) = (pdVar3->origin).v[0];
             *(float *)(lVar4 + 0x28) = (pdVar3->origin).v[1];
             *(float *)(lVar4 + 0x2c) = (pdVar3->origin).v[2];
-            lVar5 = ((longlong)pdVar3 + (-0x15e08 - (longlong)param_1)) / 0x148;
+            lVar5 = ((longlong)pdVar3 + (-0x15e08 - (longlong)dropBagContext)) / 0x148;
             if (0xffffffff < lVar5 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -1111,7 +1117,7 @@ void __cdecl ComputeDropBagPositions_DoClusterStragglersPass(dropBagContext_t *p
         }
       }
       local_158 = local_158 + 1;
-    } while (local_158 < param_1->numClusterInfos);
+    } while (local_158 < dropBagContext->numClusterInfos);
   }
   ntl::fixed_vector<dropBagPlayerInfo_t_*,32,0>::~fixed_vector<dropBagPlayerInfo_t_*,32,0>
             (&local_148);
@@ -1123,8 +1129,8 @@ void __cdecl ComputeDropBagPositions_DoClusterStragglersPass(dropBagContext_t *p
 
 void __cdecl
 ntl::sort<dropBagClusterInfo_t_*_*,ClusterPotentialPlayersPredicate>
-          (dropBagClusterInfo_t **param_1,dropBagClusterInfo_t **param_2,
-          ClusterPotentialPlayersPredicate param_3,random_access_iterator_tag param_4)
+          (dropBagClusterInfo_t **first,dropBagClusterInfo_t **last,
+          ClusterPotentialPlayersPredicate compare,random_access_iterator_tag __formal)
 
 {
   dropBagClusterInfo_t *pdVar1;
@@ -1138,28 +1144,28 @@ ntl::sort<dropBagClusterInfo_t_*_*,ClusterPotentialPlayersPredicate>
   dropBagClusterInfo_t **ppdVar9;
   dropBagClusterInfo_t **local_res8;
   
-  if (param_1 != param_2) {
-    lVar4 = (longlong)param_2 - (longlong)param_1 >> 3;
+  if (first != last) {
+    lVar4 = (longlong)last - (longlong)first >> 3;
     if (lVar4 == 0) {
       lVar5 = 0;
     }
     else {
       lVar5 = 0x3f - LZCOUNT(lVar4);
     }
-    local_res8 = param_1;
+    local_res8 = first;
     internal::introsort_loop<dropBagClusterInfo_t_*_*,ClusterPotentialPlayersPredicate>
-              (&local_res8,param_2,lVar5 * 2,param_3);
-    ppdVar8 = param_1;
+              (&local_res8,last,lVar5 * 2,compare);
+    ppdVar8 = first;
     if (lVar4 < 0x11) {
-      while (ppdVar7 = ppdVar8 + 1, ppdVar7 != param_2) {
+      while (ppdVar7 = ppdVar8 + 1, ppdVar7 != last) {
         pdVar1 = *ppdVar7;
         uVar2 = *(ulonglong *)&(pdVar1->potentialPlayers).field_0x100;
         ppdVar6 = ppdVar7;
-        if (uVar2 < *(ulonglong *)&((*param_1)->potentialPlayers).field_0x100) {
-          for (; ppdVar6 != param_1; ppdVar6 = ppdVar6 + -1) {
+        if (uVar2 < *(ulonglong *)&((*first)->potentialPlayers).field_0x100) {
+          for (; ppdVar6 != first; ppdVar6 = ppdVar6 + -1) {
             *ppdVar6 = ppdVar6[-1];
           }
-          *param_1 = pdVar1;
+          *first = pdVar1;
           ppdVar8 = ppdVar7;
         }
         else {
@@ -1180,18 +1186,18 @@ ntl::sort<dropBagClusterInfo_t_*_*,ClusterPotentialPlayersPredicate>
       }
     }
     else {
-      ppdVar8 = param_1 + 0x10;
-      ppdVar7 = param_1;
-      if (param_1 != ppdVar8) {
+      ppdVar8 = first + 0x10;
+      ppdVar7 = first;
+      if (first != ppdVar8) {
         while (ppdVar6 = ppdVar7 + 1, ppdVar6 != ppdVar8) {
           pdVar1 = *ppdVar6;
           uVar2 = *(ulonglong *)&(pdVar1->potentialPlayers).field_0x100;
           ppdVar9 = ppdVar6;
-          if (uVar2 < *(ulonglong *)&((*param_1)->potentialPlayers).field_0x100) {
-            for (; ppdVar9 != param_1; ppdVar9 = ppdVar9 + -1) {
+          if (uVar2 < *(ulonglong *)&((*first)->potentialPlayers).field_0x100) {
+            for (; ppdVar9 != first; ppdVar9 = ppdVar9 + -1) {
               *ppdVar9 = ppdVar9[-1];
             }
-            *param_1 = pdVar1;
+            *first = pdVar1;
             ppdVar7 = ppdVar6;
           }
           else {
@@ -1211,7 +1217,7 @@ ntl::sort<dropBagClusterInfo_t_*_*,ClusterPotentialPlayersPredicate>
           }
         }
       }
-      if (ppdVar8 != param_2) {
+      if (ppdVar8 != last) {
         do {
           pdVar3 = ppdVar8[-1];
           pdVar1 = *ppdVar8;
@@ -1229,7 +1235,7 @@ ntl::sort<dropBagClusterInfo_t_*_*,ClusterPotentialPlayersPredicate>
           }
           ppdVar8 = ppdVar8 + 1;
           *ppdVar7 = pdVar1;
-        } while (ppdVar8 != param_2);
+        } while (ppdVar8 != last);
         return;
       }
     }
@@ -1242,8 +1248,8 @@ ntl::sort<dropBagClusterInfo_t_*_*,ClusterPotentialPlayersPredicate>
 
 void __cdecl
 ntl::sort<dropBagPlayerInfo_t_*_*,PlayerPotentialPartnersPredicate>
-          (dropBagPlayerInfo_t **param_1,dropBagPlayerInfo_t **param_2,
-          PlayerPotentialPartnersPredicate param_3,random_access_iterator_tag param_4)
+          (dropBagPlayerInfo_t **first,dropBagPlayerInfo_t **last,
+          PlayerPotentialPartnersPredicate compare,random_access_iterator_tag __formal)
 
 {
   dropBagPlayerInfo_t *pdVar1;
@@ -1257,28 +1263,28 @@ ntl::sort<dropBagPlayerInfo_t_*_*,PlayerPotentialPartnersPredicate>
   dropBagPlayerInfo_t **ppdVar9;
   dropBagPlayerInfo_t **local_res8;
   
-  if (param_1 != param_2) {
-    lVar4 = (longlong)param_2 - (longlong)param_1 >> 3;
+  if (first != last) {
+    lVar4 = (longlong)last - (longlong)first >> 3;
     if (lVar4 == 0) {
       lVar5 = 0;
     }
     else {
       lVar5 = 0x3f - LZCOUNT(lVar4);
     }
-    local_res8 = param_1;
+    local_res8 = first;
     internal::introsort_loop<dropBagPlayerInfo_t_*_*,PlayerPotentialPartnersPredicate>
-              (&local_res8,param_2,lVar5 * 2,param_3);
-    ppdVar8 = param_1;
+              (&local_res8,last,lVar5 * 2,compare);
+    ppdVar8 = first;
     if (lVar4 < 0x11) {
-      while (ppdVar7 = ppdVar8 + 1, ppdVar7 != param_2) {
+      while (ppdVar7 = ppdVar8 + 1, ppdVar7 != last) {
         pdVar1 = *ppdVar7;
         uVar2 = *(ulonglong *)&(pdVar1->potentialPartners).field_0x80;
         ppdVar6 = ppdVar7;
-        if (uVar2 < *(ulonglong *)&((*param_1)->potentialPartners).field_0x80) {
-          for (; ppdVar6 != param_1; ppdVar6 = ppdVar6 + -1) {
+        if (uVar2 < *(ulonglong *)&((*first)->potentialPartners).field_0x80) {
+          for (; ppdVar6 != first; ppdVar6 = ppdVar6 + -1) {
             *ppdVar6 = ppdVar6[-1];
           }
-          *param_1 = pdVar1;
+          *first = pdVar1;
           ppdVar8 = ppdVar7;
         }
         else {
@@ -1299,18 +1305,18 @@ ntl::sort<dropBagPlayerInfo_t_*_*,PlayerPotentialPartnersPredicate>
       }
     }
     else {
-      ppdVar8 = param_1 + 0x10;
-      ppdVar7 = param_1;
-      if (param_1 != ppdVar8) {
+      ppdVar8 = first + 0x10;
+      ppdVar7 = first;
+      if (first != ppdVar8) {
         while (ppdVar6 = ppdVar7 + 1, ppdVar6 != ppdVar8) {
           pdVar1 = *ppdVar6;
           uVar2 = *(ulonglong *)&(pdVar1->potentialPartners).field_0x80;
           ppdVar9 = ppdVar6;
-          if (uVar2 < *(ulonglong *)&((*param_1)->potentialPartners).field_0x80) {
-            for (; ppdVar9 != param_1; ppdVar9 = ppdVar9 + -1) {
+          if (uVar2 < *(ulonglong *)&((*first)->potentialPartners).field_0x80) {
+            for (; ppdVar9 != first; ppdVar9 = ppdVar9 + -1) {
               *ppdVar9 = ppdVar9[-1];
             }
-            *param_1 = pdVar1;
+            *first = pdVar1;
             ppdVar7 = ppdVar6;
           }
           else {
@@ -1330,7 +1336,7 @@ ntl::sort<dropBagPlayerInfo_t_*_*,PlayerPotentialPartnersPredicate>
           }
         }
       }
-      if (ppdVar8 != param_2) {
+      if (ppdVar8 != last) {
         do {
           pdVar3 = ppdVar8[-1];
           pdVar1 = *ppdVar8;
@@ -1348,7 +1354,7 @@ ntl::sort<dropBagPlayerInfo_t_*_*,PlayerPotentialPartnersPredicate>
           }
           ppdVar8 = ppdVar8 + 1;
           *ppdVar7 = pdVar1;
-        } while (ppdVar8 != param_2);
+        } while (ppdVar8 != last);
         return;
       }
     }
@@ -1361,14 +1367,13 @@ ntl::sort<dropBagPlayerInfo_t_*_*,PlayerPotentialPartnersPredicate>
 
 void __cdecl
 ntl::sort<dropBagClusterInfo_t_*_*,ClusterPotentialPlayersPredicate>
-          (dropBagClusterInfo_t **param_1,dropBagClusterInfo_t **param_2,
-          ClusterPotentialPlayersPredicate param_3)
+          (dropBagClusterInfo_t **first,dropBagClusterInfo_t **last,
+          ClusterPotentialPlayersPredicate compare)
 
 {
   undefined1 local_res20;
   
-  sort<dropBagClusterInfo_t_*_*,ClusterPotentialPlayersPredicate>
-            (param_1,param_2,param_3,local_res20);
+  sort<dropBagClusterInfo_t_*_*,ClusterPotentialPlayersPredicate>(first,last,compare,local_res20);
   return;
 }
 
@@ -1377,14 +1382,13 @@ ntl::sort<dropBagClusterInfo_t_*_*,ClusterPotentialPlayersPredicate>
 
 void __cdecl
 ntl::sort<dropBagPlayerInfo_t_*_*,PlayerPotentialPartnersPredicate>
-          (dropBagPlayerInfo_t **param_1,dropBagPlayerInfo_t **param_2,
-          PlayerPotentialPartnersPredicate param_3)
+          (dropBagPlayerInfo_t **first,dropBagPlayerInfo_t **last,
+          PlayerPotentialPartnersPredicate compare)
 
 {
   undefined1 local_res20;
   
-  sort<dropBagPlayerInfo_t_*_*,PlayerPotentialPartnersPredicate>
-            (param_1,param_2,param_3,local_res20);
+  sort<dropBagPlayerInfo_t_*_*,PlayerPotentialPartnersPredicate>(first,last,compare,local_res20);
   return;
 }
 
@@ -1393,8 +1397,8 @@ ntl::sort<dropBagPlayerInfo_t_*_*,PlayerPotentialPartnersPredicate>
 
 bool __cdecl
 ComputeDropBagPosition_AttemptToFindSpotBetweenTwoPlayers
-          (dropBagContext_t *param_1,dropBagPlayerInfo_t *param_2,dropBagPlayerInfo_t *param_3,
-          vec3_t *param_4)
+          (dropBagContext_t *dropBagContext,dropBagPlayerInfo_t *playerInfo1,
+          dropBagPlayerInfo_t *playerInfo2,vec3_t *outPos)
 
 {
   bool bVar1;
@@ -1419,10 +1423,10 @@ ComputeDropBagPosition_AttemptToFindSpotBetweenTwoPlayers
   float local_c0;
   float local_bc [41];
   
-  fVar4 = param_1->minRadius;
+  fVar4 = dropBagContext->minRadius;
   auVar12 = ZEXT464(0x3f800000);
-  fVar5 = (param_3->origin).v[0] - (param_2->origin).v[0];
-  fVar14 = (param_3->origin).v[1] - (param_2->origin).v[1];
+  fVar5 = (playerInfo2->origin).v[0] - (playerInfo1->origin).v[0];
+  fVar14 = (playerInfo2->origin).v[1] - (playerInfo1->origin).v[1];
   auVar17 = ZEXT464(0x80000000);
   fVar7 = SQRT(fVar14 * fVar14 + fVar5 * fVar5);
   fVar2 = fVar7 * 0.5;
@@ -1432,9 +1436,9 @@ ComputeDropBagPosition_AttemptToFindSpotBetweenTwoPlayers
   fVar7 = 1.0 / auVar16._0_4_;
   fVar5 = fVar5 * fVar7;
   fVar14 = fVar14 * fVar7;
-  if (fVar2 < param_1->maxRadius) {
-    fVar7 = fVar14 * fVar2 + (param_2->origin).v[1];
-    fVar15 = fVar5 * fVar2 + (param_2->origin).v[0];
+  if (fVar2 < dropBagContext->maxRadius) {
+    fVar7 = fVar14 * fVar2 + (playerInfo1->origin).v[1];
+    fVar15 = fVar5 * fVar2 + (playerInfo1->origin).v[0];
     fVar13 = 0.0;
     fVar3 = 0.0;
     local_c0 = fVar7;
@@ -1444,12 +1448,12 @@ ComputeDropBagPosition_AttemptToFindSpotBetweenTwoPlayers
       fVar2 = auVar10._0_4_;
       fVar3 = fVar3 * fVar4;
     }
-    fVar4 = param_1->maxRadius;
+    fVar4 = dropBagContext->maxRadius;
     fVar2 = cosf(fVar2 / fVar4);
     local_bc[0] = sinf(fVar2);
     local_bc[0] = local_bc[0] * fVar4;
-    fVar9 = (param_1->circleOrigin).v[0] - fVar15;
-    fVar7 = (param_1->circleOrigin).v[1] - fVar7;
+    fVar9 = (dropBagContext->circleOrigin).v[0] - fVar15;
+    fVar7 = (dropBagContext->circleOrigin).v[1] - fVar7;
     auVar10 = ZEXT464(0x3fc90fdb);
     auVar6 = ZEXT416((uint)SQRT(fVar7 * fVar7 + fVar9 * fVar9));
     auVar16 = vcmpss_avx(auVar6,auVar17._0_16_,2);
@@ -1472,17 +1476,17 @@ ComputeDropBagPosition_AttemptToFindSpotBetweenTwoPlayers
     }
     fVar9 = fVar8 * fVar3 + fVar15;
     local_c4 = fVar8 * local_bc[0] + fVar15;
-    fVar7 = (param_2->origin).v[1];
+    fVar7 = (playerInfo1->origin).v[1];
     fVar3 = fVar4 * fVar3 + local_c0;
-    fVar15 = (param_2->origin).v[0];
+    fVar15 = (playerInfo1->origin).v[0];
     local_c8 = fVar4 * local_bc[0] + local_c0;
-    fVar4 = (param_1->circleOrigin).v[1] - fVar7;
-    fVar8 = (param_1->circleOrigin).v[0] - fVar15;
+    fVar4 = (dropBagContext->circleOrigin).v[1] - fVar7;
+    fVar8 = (dropBagContext->circleOrigin).v[0] - fVar15;
     if (fVar13 <= fVar4 * fVar14 + fVar8 * fVar5) {
-      fVar15 = (param_3->origin).v[0];
-      fVar7 = (param_3->origin).v[1];
-      fVar4 = (param_1->circleOrigin).v[1] - fVar7;
-      fVar8 = (param_1->circleOrigin).v[0] - fVar15;
+      fVar15 = (playerInfo2->origin).v[0];
+      fVar7 = (playerInfo2->origin).v[1];
+      fVar4 = (dropBagContext->circleOrigin).v[1] - fVar7;
+      fVar8 = (dropBagContext->circleOrigin).v[0] - fVar15;
       auVar6 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar8 * fVar8));
       auVar16 = vcmpss_avx(auVar6,auVar16,2);
       auVar16 = vblendvps_avx(auVar6,auVar12._0_16_,auVar16);
@@ -1517,11 +1521,11 @@ ComputeDropBagPosition_AttemptToFindSpotBetweenTwoPlayers
         }
         fVar4 = local_c4;
         fVar2 = G_random();
-        param_4->v[0] = (fVar4 - fVar9) * fVar2 + fVar9;
-        param_4->v[1] = (local_c8 - fVar3) * fVar2 + fVar3;
-        param_4->v[2] = ((param_2->origin).v[2] + (param_3->origin).v[2]) * 0.5;
+        outPos->v[0] = (fVar4 - fVar9) * fVar2 + fVar9;
+        outPos->v[1] = (local_c8 - fVar3) * fVar2 + fVar3;
+        outPos->v[2] = ((playerInfo1->origin).v[2] + (playerInfo2->origin).v[2]) * 0.5;
         bVar1 = ComputeDropBagPositions_IsPointWithRadiusOutsideCircle
-                          (param_1,param_4,param_1->spotDistanceFromCenter);
+                          (dropBagContext,outPos,dropBagContext->spotDistanceFromCenter);
         if (!bVar1) {
           return true;
         }
@@ -1535,7 +1539,7 @@ ComputeDropBagPosition_AttemptToFindSpotBetweenTwoPlayers
 // 140A9BFF0  ComputeDropBagPosition_AddNewPairPosition  (game_mp/g_scr_br.cpp:739)
 
 dropBagPairPosition_t * __cdecl
-ComputeDropBagPosition_AddNewPairPosition(dropBagContext_t *param_1,vec3_t *param_2)
+ComputeDropBagPosition_AddNewPairPosition(dropBagContext_t *dropBagContext,vec3_t *spotBetween)
 
 {
   undefined1 *puVar1;
@@ -1549,22 +1553,22 @@ ComputeDropBagPosition_AddNewPairPosition(dropBagContext_t *param_1,vec3_t *para
   undefined1 auVar9 [64];
   float fVar10;
   
-  if (0xc6 < param_1->numPairPositions) {
+  if (0xc6 < dropBagContext->numPairPositions) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_scr_br.cpp",0x2e4,
                        ASSERT_TYPE_ASSERT,
                        "(dropBagContext.numPairPositions < ( sizeof( *array_counter( dropBagContext.pairPositions ) ) + 0 ) - 1)"
                        ,"%s");
   }
-  if (1 < param_1->spotsPerCluster) {
+  if (1 < dropBagContext->spotsPerCluster) {
     iVar6 = 0;
-    pdVar2 = param_1->pairPositions + param_1->numPairPositions;
-    param_1->numPairPositions = param_1->numPairPositions + 1;
-    (pdVar2->origin).v[0] = param_2->v[0];
-    (pdVar2->origin).v[1] = param_2->v[1];
-    (pdVar2->origin).v[2] = param_2->v[2];
+    pdVar2 = dropBagContext->pairPositions + dropBagContext->numPairPositions;
+    dropBagContext->numPairPositions = dropBagContext->numPairPositions + 1;
+    (pdVar2->origin).v[0] = spotBetween->v[0];
+    (pdVar2->origin).v[1] = spotBetween->v[1];
+    (pdVar2->origin).v[2] = spotBetween->v[2];
     pdVar2->numSlotsInUse = 0;
-    pdVar2->numSlotsRemaining = param_1->spotsPerCluster;
+    pdVar2->numSlotsRemaining = dropBagContext->spotsPerCluster;
     if (7 < *(ulonglong *)&(pdVar2->slotList).field_0x60) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",0xb4,
@@ -1575,10 +1579,10 @@ ComputeDropBagPosition_AddNewPairPosition(dropBagContext_t *param_1,vec3_t *para
     *(undefined4 *)(&(pdVar2->slotList).field_0x8 + lVar4 * 0xc) = 0;
     puVar1 = &(pdVar2->slotList).field_0x60;
     *(longlong *)puVar1 = *(longlong *)puVar1 + 1;
-    *(float *)(&(pdVar2->slotList).field_0x0 + lVar4 * 0xc) = param_2->v[0];
-    *(float *)(&(pdVar2->slotList).field_0x4 + lVar4 * 0xc) = param_2->v[1];
-    *(float *)(&(pdVar2->slotList).field_0x8 + lVar4 * 0xc) = param_2->v[2];
-    iVar7 = param_1->spotsPerCluster - 1;
+    *(float *)(&(pdVar2->slotList).field_0x0 + lVar4 * 0xc) = spotBetween->v[0];
+    *(float *)(&(pdVar2->slotList).field_0x4 + lVar4 * 0xc) = spotBetween->v[1];
+    *(float *)(&(pdVar2->slotList).field_0x8 + lVar4 * 0xc) = spotBetween->v[2];
+    iVar7 = dropBagContext->spotsPerCluster - 1;
     fVar8 = G_random();
     fVar8 = fVar8 * 3.1415927 * 2.0;
     fVar10 = 6.2831855 / (float)iVar7;
@@ -1598,12 +1602,12 @@ ComputeDropBagPosition_AddNewPairPosition(dropBagContext_t *param_1,vec3_t *para
         *(undefined4 *)(&(pdVar2->slotList).field_0x8 + lVar4 * 0xc) = 0;
         puVar1 = &(pdVar2->slotList).field_0x60;
         *(longlong *)puVar1 = *(longlong *)puVar1 + 1;
-        fVar3 = param_1->spotDistanceFromCenter;
+        fVar3 = dropBagContext->spotDistanceFromCenter;
         *(float *)(&(pdVar2->slotList).field_0x0 + lVar4 * 0xc) =
-             auVar5._0_4_ * fVar3 + param_2->v[0];
+             auVar5._0_4_ * fVar3 + spotBetween->v[0];
         *(float *)(&(pdVar2->slotList).field_0x4 + lVar4 * 0xc) =
-             auVar9._0_4_ * fVar3 + param_2->v[1];
-        *(float *)(&(pdVar2->slotList).field_0x8 + lVar4 * 0xc) = param_2->v[2];
+             auVar9._0_4_ * fVar3 + spotBetween->v[1];
+        *(float *)(&(pdVar2->slotList).field_0x8 + lVar4 * 0xc) = spotBetween->v[2];
       } while (iVar6 < iVar7);
     }
     return pdVar2;
@@ -1619,7 +1623,7 @@ ComputeDropBagPosition_AddNewPairPosition(dropBagContext_t *param_1,vec3_t *para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ComputeDropBagPositions_DoNonClusterPairsPass(dropBagContext_t *param_1)
+void __cdecl ComputeDropBagPositions_DoNonClusterPairsPass(dropBagContext_t *dropBagContext)
 
 {
   int *piVar1;
@@ -1627,21 +1631,21 @@ void __cdecl ComputeDropBagPositions_DoNonClusterPairsPass(dropBagContext_t *par
   undefined1 *puVar3;
   longlong *plVar4;
   fixed_vector<dropBagPlayerInfo_t_*,16,0> *pfVar5;
-  dropBagPlayerInfo_t *pdVar6;
-  bool bVar7;
-  int iVar8;
-  dropBagPairPosition_t *pdVar9;
-  ulonglong uVar10;
-  dropBagPlayerInfo_t **ppdVar11;
-  ulonglong uVar12;
-  longlong *plVar13;
+  dropBagPlayerInfo_t *playerInfo2;
+  bool bVar6;
+  int iVar7;
+  dropBagPairPosition_t *pdVar8;
+  ulonglong uVar9;
+  dropBagPlayerInfo_t **ppdVar10;
+  ulonglong uVar11;
+  longlong *plVar12;
+  fixed_vector<dropBagPlayerInfo_t_*,16,0> *pfVar13;
   fixed_vector<dropBagPlayerInfo_t_*,16,0> *pfVar14;
-  fixed_vector<dropBagPlayerInfo_t_*,16,0> *pfVar15;
-  ulonglong uVar16;
-  longlong lVar17;
+  ulonglong uVar15;
+  longlong lVar16;
+  uint uVar17;
   uint uVar18;
-  uint uVar19;
-  dropBagPlayerInfo_t *pdVar20;
+  dropBagPlayerInfo_t *pdVar19;
   undefined1 auStackY_7a8 [32];
   PlayerPotentialPartnersPredicate local_758;
   vec3_t local_730 [2];
@@ -1651,295 +1655,295 @@ void __cdecl ComputeDropBagPositions_DoNonClusterPairsPass(dropBagContext_t *par
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_7a8;
-  uVar12 = 0;
+  uVar11 = 0;
   local_48 = 0;
-  uVar19 = 0;
-  if (param_1->numPlayerInfos != 0) {
+  uVar18 = 0;
+  if (dropBagContext->numPlayerInfos != 0) {
     do {
-      uVar18 = (uint)uVar12;
-      pdVar20 = param_1->playerInfos + uVar12;
-      if (pdVar20->hasChosenSpot == false) {
-        pfVar5 = &pdVar20->potentialPartners;
-        lVar17 = *(longlong *)&(pdVar20->potentialPartners).field_0x80;
-        if (pfVar5 != (fixed_vector<dropBagPlayerInfo_t_*,16,0> *)(&pfVar5->field_0x0 + lVar17 * 8))
+      uVar17 = (uint)uVar11;
+      pdVar19 = dropBagContext->playerInfos + uVar11;
+      if (pdVar19->hasChosenSpot == false) {
+        pfVar5 = &pdVar19->potentialPartners;
+        lVar16 = *(longlong *)&(pdVar19->potentialPartners).field_0x80;
+        if (pfVar5 != (fixed_vector<dropBagPlayerInfo_t_*,16,0> *)(&pfVar5->field_0x0 + lVar16 * 8))
         {
-          pfVar15 = pfVar5;
+          pfVar14 = pfVar5;
           do {
-            if (*(char *)(*(longlong *)pfVar15 + 0xc) == '\0') {
-              pfVar15 = (fixed_vector<dropBagPlayerInfo_t_*,16,0> *)&pfVar15->field_0x8;
+            if (*(char *)(*(longlong *)pfVar14 + 0xc) == '\0') {
+              pfVar14 = (fixed_vector<dropBagPlayerInfo_t_*,16,0> *)&pfVar14->field_0x8;
             }
             else {
-              if (lVar17 == 0) {
+              if (lVar16 == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                    ,0x155,ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
               }
-              if ((pfVar15 < pfVar5) ||
-                 (&pfVar5->field_0x0 + *(longlong *)&(pdVar20->potentialPartners).field_0x80 * 8 <
-                  pfVar15)) {
+              if ((pfVar14 < pfVar5) ||
+                 (&pfVar5->field_0x0 + *(longlong *)&(pdVar19->potentialPartners).field_0x80 * 8 <
+                  pfVar14)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                    ,0x1ee,ASSERT_TYPE_ASSERT,
                                    "( ( iter >= begin()) && ( iter <= end()) )","%s");
               }
-              uVar12 = (longlong)pfVar15 - (longlong)pfVar5;
-              if ((uVar12 & 7) != 0) {
+              uVar11 = (longlong)pfVar14 - (longlong)pfVar5;
+              if ((uVar11 & 7) != 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                    ,0x1ef,ASSERT_TYPE_ASSERT,
                                    "( (( reinterpret_cast< ntl_size_t >( iter ) - reinterpret_cast< ntl_size_t >( begin())) % sizeof( value_type )) == 0 )"
                                    ,"%s");
               }
-              if (pfVar15 ==
+              if (pfVar14 ==
                   (fixed_vector<dropBagPlayerInfo_t_*,16,0> *)
-                  (&pfVar5->field_0x0 + *(longlong *)&(pdVar20->potentialPartners).field_0x80 * 8))
+                  (&pfVar5->field_0x0 + *(longlong *)&(pdVar19->potentialPartners).field_0x80 * 8))
               {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                    ,0x157,ASSERT_TYPE_ASSERT,"( citer != end() )","%s");
               }
-              lVar17 = *(longlong *)&(pdVar20->potentialPartners).field_0x80;
-              pfVar15 = pfVar5;
-              if (lVar17 != 0) {
-                pfVar15 = (fixed_vector<dropBagPlayerInfo_t_*,16,0> *)
-                          (&pfVar5->field_0x0 + ((longlong)uVar12 >> 3) * 8);
+              lVar16 = *(longlong *)&(pdVar19->potentialPartners).field_0x80;
+              pfVar14 = pfVar5;
+              if (lVar16 != 0) {
+                pfVar14 = (fixed_vector<dropBagPlayerInfo_t_*,16,0> *)
+                          (&pfVar5->field_0x0 + ((longlong)uVar11 >> 3) * 8);
               }
-              plVar4 = (longlong *)(&pfVar5->field_0x0 + lVar17 * 8);
-              plVar13 = (longlong *)&pfVar15->field_0x8;
-              if ((fixed_vector<dropBagPlayerInfo_t_*,16,0> *)plVar13 == pfVar15) {
+              plVar4 = (longlong *)(&pfVar5->field_0x0 + lVar16 * 8);
+              plVar12 = (longlong *)&pfVar14->field_0x8;
+              if ((fixed_vector<dropBagPlayerInfo_t_*,16,0> *)plVar12 == pfVar14) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                    ,0x1cc,ASSERT_TYPE_ASSERT,"( first != result )","%s");
               }
-              if ((fixed_vector<dropBagPlayerInfo_t_*,16,0> *)plVar4 == pfVar15) {
+              if ((fixed_vector<dropBagPlayerInfo_t_*,16,0> *)plVar4 == pfVar14) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                    ,0x1cd,ASSERT_TYPE_ASSERT,"( last != result )","%s");
               }
-              if (plVar4 < plVar13) {
+              if (plVar4 < plVar12) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                    ,0x1cf,ASSERT_TYPE_ASSERT,"( last >= first )","%s");
               }
-              uVar12 = (ulonglong)((longlong)plVar4 + (7 - (longlong)plVar13)) >> 3;
-              if (plVar4 < plVar13) {
-                uVar12 = 0;
+              uVar11 = (ulonglong)((longlong)plVar4 + (7 - (longlong)plVar12)) >> 3;
+              if (plVar4 < plVar12) {
+                uVar11 = 0;
               }
-              uVar10 = 0;
-              pfVar14 = pfVar15;
-              if (uVar12 != 0) {
+              uVar9 = 0;
+              pfVar13 = pfVar14;
+              if (uVar11 != 0) {
                 do {
-                  *(longlong *)pfVar14 = *plVar13;
-                  plVar13 = plVar13 + 1;
-                  uVar10 = uVar10 + 1;
-                  pfVar14 = (fixed_vector<dropBagPlayerInfo_t_*,16,0> *)&pfVar14->field_0x8;
-                } while (uVar10 < uVar12);
+                  *(longlong *)pfVar13 = *plVar12;
+                  plVar12 = plVar12 + 1;
+                  uVar9 = uVar9 + 1;
+                  pfVar13 = (fixed_vector<dropBagPlayerInfo_t_*,16,0> *)&pfVar13->field_0x8;
+                } while (uVar9 < uVar11);
               }
-              puVar3 = &(pdVar20->potentialPartners).field_0x80;
+              puVar3 = &(pdVar19->potentialPartners).field_0x80;
               *(longlong *)puVar3 = *(longlong *)puVar3 + -1;
-              lVar17 = *(longlong *)&(pdVar20->potentialPartners).field_0x80;
+              lVar16 = *(longlong *)&(pdVar19->potentialPartners).field_0x80;
             }
-            uVar18 = uVar19;
-          } while (pfVar15 !=
-                   (fixed_vector<dropBagPlayerInfo_t_*,16,0> *)(&pfVar5->field_0x0 + lVar17 * 8));
+            uVar17 = uVar18;
+          } while (pfVar14 !=
+                   (fixed_vector<dropBagPlayerInfo_t_*,16,0> *)(&pfVar5->field_0x0 + lVar16 * 8));
         }
         if (199 < local_48) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0xbe,ASSERT_TYPE_ASSERT,"( size() < max_size() )","%s");
         }
-        local_688[local_48] = pdVar20;
+        local_688[local_48] = pdVar19;
         local_48 = local_48 + 1;
       }
-      uVar19 = uVar18 + 1;
-      uVar12 = (ulonglong)uVar19;
-    } while (uVar19 < param_1->numPlayerInfos);
+      uVar18 = uVar17 + 1;
+      uVar11 = (ulonglong)uVar18;
+    } while (uVar18 < dropBagContext->numPlayerInfos);
   }
-  uVar12 = 0;
+  uVar11 = 0;
   ntl::sort<dropBagPlayerInfo_t_*_*,PlayerPotentialPartnersPredicate>
             (local_688,local_688 + local_48,local_758,(random_access_iterator_tag)local_758);
   local_718._128_8_ = 0;
-  ppdVar11 = local_688;
+  ppdVar10 = local_688;
   if (local_688 != local_688 + local_48) {
     do {
-      uVar10 = 0;
-      pdVar20 = *ppdVar11;
-      if (pdVar20->hasChosenSpot == false) {
-        uVar16 = uVar10;
-        if (uVar12 != 0) {
+      uVar9 = 0;
+      pdVar19 = *ppdVar10;
+      if (pdVar19->hasChosenSpot == false) {
+        uVar15 = uVar9;
+        if (uVar11 != 0) {
           do {
-            if (0xf < uVar16) {
+            if (0xf < uVar15) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                                  ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
             }
-            uVar16 = uVar16 + 1;
-          } while (uVar16 < uVar12);
+            uVar15 = uVar15 + 1;
+          } while (uVar15 < uVar11);
         }
         local_718._128_8_ = 0;
-        pfVar5 = &pdVar20->potentialPartners;
-        uVar12 = uVar10;
-        pfVar15 = pfVar5;
+        pfVar5 = &pdVar19->potentialPartners;
+        uVar11 = uVar9;
+        pfVar14 = pfVar5;
         if (pfVar5 != (fixed_vector<dropBagPlayerInfo_t_*,16,0> *)
                       (&pfVar5->field_0x0 +
-                      *(longlong *)&(pdVar20->potentialPartners).field_0x80 * 8)) {
+                      *(longlong *)&(pdVar19->potentialPartners).field_0x80 * 8)) {
           do {
-            if (*(char *)(*(longlong *)pfVar15 + 0xc) == '\0') {
-              if (0xf < uVar10) {
+            if (*(char *)(*(longlong *)pfVar14 + 0xc) == '\0') {
+              if (0xf < uVar9) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                    ,0xbe,ASSERT_TYPE_ASSERT,"( size() < max_size() )","%s");
               }
-              *(longlong *)(&local_718.field_0x0 + uVar10 * 8) = *(longlong *)pfVar15;
-              uVar10 = local_718._128_8_ + 1;
-              local_718._128_8_ = uVar10;
+              *(longlong *)(&local_718.field_0x0 + uVar9 * 8) = *(longlong *)pfVar14;
+              uVar9 = local_718._128_8_ + 1;
+              local_718._128_8_ = uVar9;
             }
-            pfVar15 = (fixed_vector<dropBagPlayerInfo_t_*,16,0> *)&pfVar15->field_0x8;
-          } while (pfVar15 !=
+            pfVar14 = (fixed_vector<dropBagPlayerInfo_t_*,16,0> *)&pfVar14->field_0x8;
+          } while (pfVar14 !=
                    (fixed_vector<dropBagPlayerInfo_t_*,16,0> *)
-                   (&pfVar5->field_0x0 + *(longlong *)&(pdVar20->potentialPartners).field_0x80 * 8))
+                   (&pfVar5->field_0x0 + *(longlong *)&(pdVar19->potentialPartners).field_0x80 * 8))
           ;
-          uVar12 = 0;
+          uVar11 = 0;
           do {
-            if (uVar10 == 0) goto LAB_140a9e513;
-            if ((0x7fffffffffffffff < uVar10) || (0xffffffff < uVar10 + 0x80000000)) {
+            if (uVar9 == 0) goto LAB_140a9e513;
+            if ((0x7fffffffffffffff < uVar9) || (0xffffffff < uVar9 + 0x80000000)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            iVar8 = G_irand(0,(int)uVar10);
-            uVar12 = (ulonglong)iVar8;
-            if (uVar10 <= uVar12) {
+            iVar7 = G_irand(0,(int)uVar9);
+            uVar11 = (ulonglong)iVar7;
+            if (uVar9 <= uVar11) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                  ,0xf3,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
             }
-            if (0xf < uVar12) {
+            if (0xf < uVar11) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                                  ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
             }
-            pdVar6 = *(dropBagPlayerInfo_t **)(&local_718.field_0x0 + uVar12 * 8);
-            uVar16 = uVar10 - 1;
-            if (uVar10 <= uVar16) {
+            playerInfo2 = *(dropBagPlayerInfo_t **)(&local_718.field_0x0 + uVar11 * 8);
+            uVar15 = uVar9 - 1;
+            if (uVar9 <= uVar15) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                  ,0xf3,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
             }
-            if (0xf < uVar16) {
+            if (0xf < uVar15) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                                  ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
             }
-            if (uVar10 <= uVar12) {
+            if (uVar9 <= uVar11) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                  ,0xf3,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
             }
-            if (0xf < uVar12) {
+            if (0xf < uVar11) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                                  ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
             }
-            *(undefined8 *)(&local_718.field_0x0 + uVar12 * 8) =
-                 *(undefined8 *)((longlong)&local_718 + uVar16 * 8);
+            *(undefined8 *)(&local_718.field_0x0 + uVar11 * 8) =
+                 *(undefined8 *)((longlong)&local_718 + uVar15 * 8);
             if (local_718._128_8_ == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                  ,0xcc,ASSERT_TYPE_ASSERT,"( !empty() )",
                                  "Vector is empty, nothing to pop!");
             }
-            uVar12 = local_718._128_8_ - 1;
-            local_718._128_8_ = uVar12;
-            bVar7 = ComputeDropBagPosition_AttemptToFindSpotBetweenTwoPlayers
-                              (param_1,pdVar20,pdVar6,local_730);
-            uVar10 = uVar12;
-          } while (!bVar7);
-          pdVar9 = ComputeDropBagPosition_AddNewPairPosition(param_1,local_730);
-          if (pdVar9 == (dropBagPairPosition_t *)0x0) {
+            uVar11 = local_718._128_8_ - 1;
+            local_718._128_8_ = uVar11;
+            bVar6 = ComputeDropBagPosition_AttemptToFindSpotBetweenTwoPlayers
+                              (dropBagContext,pdVar19,playerInfo2,local_730);
+            uVar9 = uVar11;
+          } while (!bVar6);
+          pdVar8 = ComputeDropBagPosition_AddNewPairPosition(dropBagContext,local_730);
+          if (pdVar8 == (dropBagPairPosition_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_scr_br.cpp",0x349,
                                ASSERT_TYPE_ASSERT,"(newPairPos)","%s");
           }
-          piVar1 = &pdVar9->numSlotsRemaining;
+          piVar1 = &pdVar8->numSlotsRemaining;
           if (*piVar1 < 2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_scr_br.cpp",0x34a,
                                ASSERT_TYPE_ASSERT,"(newPairPos->numSlotsRemaining >= 2)","%s");
           }
-          pdVar20->hasChosenSpot = true;
-          piVar2 = &pdVar9->numSlotsInUse;
-          uVar10 = (ulonglong)*piVar2;
-          if (*(ulonglong *)&(pdVar9->slotList).field_0x60 <= uVar10) {
+          pdVar19->hasChosenSpot = true;
+          piVar2 = &pdVar8->numSlotsInUse;
+          uVar9 = (ulonglong)*piVar2;
+          if (*(ulonglong *)&(pdVar8->slotList).field_0x60 <= uVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                                0xf3,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
           }
-          if (7 < uVar10) {
+          if (7 < uVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                                ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
           }
           ComputeDropBagPositions_ValidatePosition
-                    (param_1,(vec3_t *)(&(pdVar9->slotList).field_0x0 + uVar10 * 0xc),
-                     &(pdVar20->chosenSpot).origin);
-          lVar17 = (longlong)pdVar9 + (-0x3ee10 - (longlong)param_1) >> 7;
-          if (0xffffffff < lVar17 + 0x80000000U) {
+                    (dropBagContext,(vec3_t *)(&(pdVar8->slotList).field_0x0 + uVar9 * 0xc),
+                     &(pdVar19->chosenSpot).origin);
+          lVar16 = (longlong)pdVar8 + (-0x3ee10 - (longlong)dropBagContext) >> 7;
+          if (0xffffffff < lVar16 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          (pdVar20->chosenSpot).pairIndex = (int)lVar17;
-          (pdVar20->chosenSpot).pairSlot = *piVar2;
+          (pdVar19->chosenSpot).pairIndex = (int)lVar16;
+          (pdVar19->chosenSpot).pairSlot = *piVar2;
           *piVar2 = *piVar2 + 1;
           *piVar1 = *piVar1 + -1;
-          pdVar6->hasChosenSpot = true;
-          uVar10 = (ulonglong)*piVar2;
-          if (*(ulonglong *)&(pdVar9->slotList).field_0x60 <= uVar10) {
+          playerInfo2->hasChosenSpot = true;
+          uVar9 = (ulonglong)*piVar2;
+          if (*(ulonglong *)&(pdVar8->slotList).field_0x60 <= uVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                                0xf3,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
           }
-          if (7 < uVar10) {
+          if (7 < uVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                                ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
           }
           ComputeDropBagPositions_ValidatePosition
-                    (param_1,(vec3_t *)(&(pdVar9->slotList).field_0x0 + uVar10 * 0xc),
-                     &(pdVar6->chosenSpot).origin);
-          if (0xffffffff < lVar17 + 0x80000000U) {
+                    (dropBagContext,(vec3_t *)(&(pdVar8->slotList).field_0x0 + uVar9 * 0xc),
+                     &(playerInfo2->chosenSpot).origin);
+          if (0xffffffff < lVar16 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          (pdVar6->chosenSpot).pairIndex = (int)lVar17;
-          (pdVar6->chosenSpot).pairSlot = *piVar2;
+          (playerInfo2->chosenSpot).pairIndex = (int)lVar16;
+          (playerInfo2->chosenSpot).pairSlot = *piVar2;
           *piVar2 = *piVar2 + 1;
           *piVar1 = *piVar1 + -1;
-          (pdVar20->chosenSpot).stageChoice = 3;
-          (pdVar6->chosenSpot).stageChoice = 3;
+          (pdVar19->chosenSpot).stageChoice = 3;
+          (playerInfo2->chosenSpot).stageChoice = 3;
         }
       }
 LAB_140a9e513:
-      ppdVar11 = ppdVar11 + 1;
-    } while (ppdVar11 != local_688 + local_48);
+      ppdVar10 = ppdVar10 + 1;
+    } while (ppdVar10 != local_688 + local_48);
   }
-  uVar12 = 0;
+  uVar11 = 0;
   ntl::fixed_vector<dropBagPlayerInfo_t_*,16,0>::~fixed_vector<dropBagPlayerInfo_t_*,16,0>
             (&local_718);
   if (local_48 != 0) {
     do {
-      if (199 < uVar12) {
+      if (199 < uVar11) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                            ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
       }
-      uVar12 = uVar12 + 1;
-    } while (uVar12 < local_48);
+      uVar11 = uVar11 + 1;
+    } while (uVar11 < local_48);
   }
   return;
 }
@@ -1947,7 +1951,7 @@ LAB_140a9e513:
 
 // 140A9EC20  ComputeDropBagPositions_DoPairsStragglersPass  (game_mp/g_scr_br.cpp:875)
 
-void __cdecl ComputeDropBagPositions_DoPairsStragglersPass(dropBagContext_t *param_1)
+void __cdecl ComputeDropBagPositions_DoPairsStragglersPass(dropBagContext_t *dropBagContext)
 
 {
   int *piVar1;
@@ -1966,37 +1970,41 @@ void __cdecl ComputeDropBagPositions_DoPairsStragglersPass(dropBagContext_t *par
   float fVar14;
   
   uVar12 = 0;
-  if (param_1->numPairPositions != 0) {
+  if (dropBagContext->numPairPositions != 0) {
     fVar14 = 0.0;
     do {
-      if (0 < param_1->pairPositions[uVar12].numSlotsRemaining) {
-        if (param_1->usingCircleData == false) {
+      if (0 < dropBagContext->pairPositions[uVar12].numSlotsRemaining) {
+        if (dropBagContext->usingCircleData == false) {
           bVar8 = false;
         }
         else {
-          fVar4 = param_1->pairPositions[uVar12].origin.v[1] - (param_1->circleOrigin).v[1];
-          fVar5 = param_1->pairPositions[uVar12].origin.v[0] - (param_1->circleOrigin).v[0];
-          bVar8 = param_1->circleRadiusSq < fVar4 * fVar4 + fVar5 * fVar5;
+          fVar4 = dropBagContext->pairPositions[uVar12].origin.v[1] -
+                  (dropBagContext->circleOrigin).v[1];
+          fVar5 = dropBagContext->pairPositions[uVar12].origin.v[0] -
+                  (dropBagContext->circleOrigin).v[0];
+          bVar8 = dropBagContext->circleRadiusSq < fVar4 * fVar4 + fVar5 * fVar5;
         }
         uVar10 = 0;
-        if (param_1->numPlayerInfos != 0) {
+        if (dropBagContext->numPlayerInfos != 0) {
           do {
-            pdVar11 = param_1->playerInfos + uVar10;
+            pdVar11 = dropBagContext->playerInfos + uVar10;
             if (pdVar11->hasChosenSpot == false) {
               fVar4 = (pdVar11->origin).v[0];
-              fVar5 = param_1->pairPositions[uVar12].origin.v[0];
+              fVar5 = dropBagContext->pairPositions[uVar12].origin.v[0];
               fVar2 = (pdVar11->origin).v[1];
-              fVar3 = param_1->pairPositions[uVar12].origin.v[1];
+              fVar3 = dropBagContext->pairPositions[uVar12].origin.v[1];
               fVar6 = fVar4 - fVar5;
               fVar7 = fVar2 - fVar3;
               fVar6 = fVar7 * fVar7 + fVar6 * fVar6;
-              if (((param_1->minRadiusSq < fVar6) && (fVar6 < param_1->maxRadiusSq)) &&
-                 ((!bVar8 ||
-                  (fVar14 <= ((param_1->circleOrigin).v[1] - fVar2) * (fVar3 - fVar2) +
-                             (fVar5 - fVar4) * ((param_1->circleOrigin).v[0] - fVar4))))) {
+              if (((dropBagContext->minRadiusSq < fVar6) && (fVar6 < dropBagContext->maxRadiusSq))
+                 && ((!bVar8 ||
+                     (fVar14 <= ((dropBagContext->circleOrigin).v[1] - fVar2) * (fVar3 - fVar2) +
+                                (fVar5 - fVar4) * ((dropBagContext->circleOrigin).v[0] - fVar4)))))
+              {
                 pdVar11->hasChosenSpot = true;
-                uVar13 = (ulonglong)param_1->pairPositions[uVar12].numSlotsInUse;
-                if (*(ulonglong *)&param_1->pairPositions[uVar12].slotList.field_0x60 <= uVar13) {
+                uVar13 = (ulonglong)dropBagContext->pairPositions[uVar12].numSlotsInUse;
+                if (*(ulonglong *)&dropBagContext->pairPositions[uVar12].slotList.field_0x60 <=
+                    uVar13) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                      ,0xf3,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
@@ -2007,9 +2015,10 @@ void __cdecl ComputeDropBagPositions_DoPairsStragglersPass(dropBagContext_t *par
                                      ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
                 }
                 ComputeDropBagPositions_ValidatePosition
-                          (param_1,(vec3_t *)
-                                   (&param_1->pairPositions[uVar12].slotList.field_0x0 +
-                                   uVar13 * 0xc),&(pdVar11->chosenSpot).origin);
+                          (dropBagContext,
+                           (vec3_t *)
+                           (&dropBagContext->pairPositions[uVar12].slotList.field_0x0 + uVar13 * 0xc
+                           ),&(pdVar11->chosenSpot).origin);
                 if (0x7fffffff < uVar12) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",
@@ -2017,22 +2026,23 @@ void __cdecl ComputeDropBagPositions_DoPairsStragglersPass(dropBagContext_t *par
                                      "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
                 }
                 (pdVar11->chosenSpot).pairIndex = uVar12;
-                (pdVar11->chosenSpot).pairSlot = param_1->pairPositions[uVar12].numSlotsInUse;
-                piVar1 = &param_1->pairPositions[uVar12].numSlotsInUse;
+                (pdVar11->chosenSpot).pairSlot = dropBagContext->pairPositions[uVar12].numSlotsInUse
+                ;
+                piVar1 = &dropBagContext->pairPositions[uVar12].numSlotsInUse;
                 *piVar1 = *piVar1 + 1;
-                piVar1 = &param_1->pairPositions[uVar12].numSlotsRemaining;
+                piVar1 = &dropBagContext->pairPositions[uVar12].numSlotsRemaining;
                 *piVar1 = *piVar1 + -1;
                 (pdVar11->chosenSpot).stageChoice = 4;
-                if (param_1->pairPositions[uVar12].numSlotsRemaining < 1) break;
+                if (dropBagContext->pairPositions[uVar12].numSlotsRemaining < 1) break;
               }
             }
             uVar9 = (int)uVar10 + 1;
             uVar10 = (ulonglong)uVar9;
-          } while (uVar9 < param_1->numPlayerInfos);
+          } while (uVar9 < dropBagContext->numPlayerInfos);
         }
       }
       uVar12 = uVar12 + 1;
-    } while (uVar12 < param_1->numPairPositions);
+    } while (uVar12 < dropBagContext->numPairPositions);
   }
   return;
 }
@@ -2043,7 +2053,7 @@ void __cdecl ComputeDropBagPositions_DoPairsStragglersPass(dropBagContext_t *par
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ComputeDropBagPositions_DoClusterSinglesPass(dropBagContext_t *param_1)
+void __cdecl ComputeDropBagPositions_DoClusterSinglesPass(dropBagContext_t *dropBagContext)
 
 {
   fixed_vector<dropBagClusterInfo_t_*,32,0> *pfVar1;
@@ -2062,9 +2072,9 @@ void __cdecl ComputeDropBagPositions_DoClusterSinglesPass(dropBagContext_t *para
   uVar5 = 0;
   local_148._256_8_ = 0;
   uVar8 = 0;
-  if (param_1->numPlayerInfos != 0) {
+  if (dropBagContext->numPlayerInfos != 0) {
     do {
-      if (param_1->playerInfos[uVar8].hasChosenSpot == false) {
+      if (dropBagContext->playerInfos[uVar8].hasChosenSpot == false) {
         uVar6 = 0;
         if (uVar5 != 0) {
           do {
@@ -2078,12 +2088,12 @@ void __cdecl ComputeDropBagPositions_DoClusterSinglesPass(dropBagContext_t *para
         }
         uVar5 = 0;
         local_148._256_8_ = 0;
-        pfVar1 = &param_1->playerInfos[uVar8].potentialClusters;
+        pfVar1 = &dropBagContext->playerInfos[uVar8].potentialClusters;
         pfVar7 = pfVar1;
         if (pfVar1 != (fixed_vector<dropBagClusterInfo_t_*,32,0> *)
                       (&pfVar1->field_0x0 +
-                      *(longlong *)&param_1->playerInfos[uVar8].potentialClusters.field_0x100 * 8))
-        {
+                      *(longlong *)&dropBagContext->playerInfos[uVar8].potentialClusters.field_0x100
+                      * 8)) {
           do {
             if (0 < *(int *)(*(longlong *)pfVar7 + 0x144)) {
               if (0x1f < uVar5) {
@@ -2098,8 +2108,9 @@ void __cdecl ComputeDropBagPositions_DoClusterSinglesPass(dropBagContext_t *para
             pfVar7 = (fixed_vector<dropBagClusterInfo_t_*,32,0> *)&pfVar7->field_0x8;
           } while (pfVar7 != (fixed_vector<dropBagClusterInfo_t_*,32,0> *)
                              (&pfVar1->field_0x0 +
-                             *(longlong *)&param_1->playerInfos[uVar8].potentialClusters.field_0x100
-                             * 8));
+                             *(longlong *)
+                              &dropBagContext->playerInfos[uVar8].potentialClusters.field_0x100 * 8)
+                  );
           if (uVar5 != 0) {
             if ((0x7fffffffffffffff < uVar5) || (0xffffffff < uVar5 + 0x80000000)) {
                     /* WARNING: Subroutine does not return */
@@ -2120,18 +2131,18 @@ void __cdecl ComputeDropBagPositions_DoClusterSinglesPass(dropBagContext_t *para
                                  ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
             }
             pfVar2 = *(float **)(&local_148.field_0x0 + uVar6 * 8);
-            param_1->playerInfos[uVar8].hasChosenSpot = true;
-            param_1->playerInfos[uVar8].chosenSpot.origin._s_1.x = *pfVar2;
-            param_1->playerInfos[uVar8].chosenSpot.origin.v[1] = pfVar2[1];
-            param_1->playerInfos[uVar8].chosenSpot.origin.v[2] = pfVar2[2];
-            lVar3 = ((longlong)pfVar2 + (-0x15e08 - (longlong)param_1)) / 0x148;
+            dropBagContext->playerInfos[uVar8].hasChosenSpot = true;
+            dropBagContext->playerInfos[uVar8].chosenSpot.origin._s_1.x = *pfVar2;
+            dropBagContext->playerInfos[uVar8].chosenSpot.origin.v[1] = pfVar2[1];
+            dropBagContext->playerInfos[uVar8].chosenSpot.origin.v[2] = pfVar2[2];
+            lVar3 = ((longlong)pfVar2 + (-0x15e08 - (longlong)dropBagContext)) / 0x148;
             if (0xffffffff < lVar3 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                  ASSERT_TYPE_ASSERT,"",
                                  "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
             }
-            param_1->playerInfos[uVar8].chosenSpot.clusterIndex = (int)lVar3;
+            dropBagContext->playerInfos[uVar8].chosenSpot.clusterIndex = (int)lVar3;
             uVar6 = (ulonglong)(int)pfVar2[0x50];
             if (*(ulonglong *)(pfVar2 + 0x4e) <= uVar6) {
                     /* WARNING: Subroutine does not return */
@@ -2143,15 +2154,15 @@ void __cdecl ComputeDropBagPositions_DoClusterSinglesPass(dropBagContext_t *para
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                                  ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
             }
-            param_1->playerInfos[uVar8].chosenSpot.clusterSlot = (int)pfVar2[uVar6 + 0x46];
+            dropBagContext->playerInfos[uVar8].chosenSpot.clusterSlot = (int)pfVar2[uVar6 + 0x46];
             pfVar2[0x50] = (float)((int)pfVar2[0x50] + 1);
             pfVar2[0x51] = (float)((int)pfVar2[0x51] + -1);
-            param_1->playerInfos[uVar8].chosenSpot.stageChoice = 5;
+            dropBagContext->playerInfos[uVar8].chosenSpot.stageChoice = 5;
           }
         }
       }
       uVar8 = uVar8 + 1;
-    } while (uVar8 < param_1->numPlayerInfos);
+    } while (uVar8 < dropBagContext->numPlayerInfos);
   }
   ntl::fixed_vector<dropBagClusterInfo_t_*,32,0>::~fixed_vector<dropBagClusterInfo_t_*,32,0>
             (&local_148);
@@ -2164,7 +2175,7 @@ void __cdecl ComputeDropBagPositions_DoClusterSinglesPass(dropBagContext_t *para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl ComputeDropBagPositions_DoNonClusterSinglesPass(dropBagContext_t *param_1)
+void __cdecl ComputeDropBagPositions_DoNonClusterSinglesPass(dropBagContext_t *dropBagContext)
 
 {
   undefined1 auVar1 [16];
@@ -2190,22 +2201,22 @@ void __cdecl ComputeDropBagPositions_DoNonClusterSinglesPass(dropBagContext_t *p
   
   local_b0 = __security_cookie ^ (ulonglong)auStack_e8;
   uVar5 = 0;
-  if (param_1->numPlayerInfos != 0) {
+  if (dropBagContext->numPlayerInfos != 0) {
     auVar12 = ZEXT464(0x3f800000);
     fVar13 = 3.1415927;
     fVar14 = 2.0;
     auVar15 = ZEXT464(0x80000000);
     fVar16 = 0.017453292;
     do {
-      pdVar4 = param_1->playerInfos + uVar5;
+      pdVar4 = dropBagContext->playerInfos + uVar5;
       if (pdVar4->hasChosenSpot == false) {
-        if (param_1->usingCircleData == false) {
+        if (dropBagContext->usingCircleData == false) {
           fVar6 = G_random();
           fVar6 = fVar6 * fVar13 * fVar14;
         }
         else {
-          fVar6 = (param_1->circleOrigin).v[0] - (pdVar4->origin).v[0];
-          fVar7 = (param_1->circleOrigin).v[1] - (pdVar4->origin).v[1];
+          fVar6 = (dropBagContext->circleOrigin).v[0] - (pdVar4->origin).v[0];
+          fVar7 = (dropBagContext->circleOrigin).v[1] - (pdVar4->origin).v[1];
           auVar10 = ZEXT416((uint)SQRT(fVar7 * fVar7 + fVar6 * fVar6));
           auVar1 = vcmpss_avx(auVar10,auVar15._0_16_,2);
           auVar1 = vblendvps_avx(auVar10,auVar12._0_16_,auVar1);
@@ -2218,7 +2229,8 @@ void __cdecl ComputeDropBagPositions_DoNonClusterSinglesPass(dropBagContext_t *p
           fVar6 = (fVar7 * fVar13 * 0.5 + fVar6) - 0.7853982;
         }
         fVar7 = G_random();
-        fVar7 = (auVar12._0_4_ - fVar7) * param_1->minRadius + fVar7 * param_1->maxRadius;
+        fVar7 = (auVar12._0_4_ - fVar7) * dropBagContext->minRadius +
+                fVar7 * dropBagContext->maxRadius;
         auVar1._8_8_ = 0;
         auVar1._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
         auVar8 = ZEXT1664(CONCAT124(SUB1612(auVar1 << 0x40,4),fVar6));
@@ -2227,30 +2239,31 @@ void __cdecl ComputeDropBagPositions_DoNonClusterSinglesPass(dropBagContext_t *p
         local_c8.v[0] = auVar1._0_4_ * fVar7 + (pdVar4->origin).v[0];
         local_c8.v[2] = (pdVar4->origin).v[2];
         local_c8.v[1] = auVar8._0_4_ * fVar7 + (pdVar4->origin).v[1];
-        if (param_1->usingCircleData != false) {
-          fVar6 = (param_1->circleOrigin).v[1];
-          fVar7 = (param_1->circleOrigin).v[0];
-          if (param_1->circleRadius <
+        if (dropBagContext->usingCircleData != false) {
+          fVar6 = (dropBagContext->circleOrigin).v[1];
+          fVar7 = (dropBagContext->circleOrigin).v[0];
+          if (dropBagContext->circleRadius <
               SQRT((local_c8.v[1] - fVar6) * (local_c8.v[1] - fVar6) +
                    (local_c8.v[0] - fVar7) * (local_c8.v[0] - fVar7)) +
-              param_1->spotDistanceFromCenter) {
+              dropBagContext->spotDistanceFromCenter) {
             fVar9 = (pdVar4->origin).v[0] - fVar7;
             fVar2 = (pdVar4->origin).v[1] - fVar6;
             auVar10 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar9 * fVar9));
             auVar1 = vcmpss_avx(auVar10,auVar15._0_16_,2);
             auVar1 = vblendvps_avx(auVar10,auVar12._0_16_,auVar1);
             fVar11 = auVar12._0_4_ / auVar1._0_4_;
-            fVar3 = param_1->circleRadius - param_1->spotDistanceFromCenter;
+            fVar3 = dropBagContext->circleRadius - dropBagContext->spotDistanceFromCenter;
             local_c8.v[0] = fVar11 * fVar9 * fVar3 + fVar7;
             local_c8.v[1] = fVar11 * fVar2 * fVar3 + fVar6;
           }
         }
         pdVar4->hasChosenSpot = true;
-        ComputeDropBagPositions_ValidatePosition(param_1,&local_c8,&(pdVar4->chosenSpot).origin);
+        ComputeDropBagPositions_ValidatePosition
+                  (dropBagContext,&local_c8,&(pdVar4->chosenSpot).origin);
         (pdVar4->chosenSpot).stageChoice = 6;
       }
       uVar5 = uVar5 + 1;
-    } while (uVar5 < param_1->numPlayerInfos);
+    } while (uVar5 < dropBagContext->numPlayerInfos);
   }
   return;
 }
@@ -2258,7 +2271,7 @@ void __cdecl ComputeDropBagPositions_DoNonClusterSinglesPass(dropBagContext_t *p
 
 // 140A9F0A0  ComputeDropBagPositions_Log  (game_mp/g_scr_br.cpp:1044)
 
-void __cdecl ComputeDropBagPositions_Log(dropBagContext_t *param_1,int param_2)
+void __cdecl ComputeDropBagPositions_Log(dropBagContext_t *dropBagContext,int elapsedMS)
 
 {
   uint uVar1;
@@ -2269,28 +2282,28 @@ void __cdecl ComputeDropBagPositions_Log(dropBagContext_t *param_1,int param_2)
   Com_Printf(0x18,"ComputeDropBag clusters[%d]\n");
   uVar1 = 0;
   uVar2 = 0;
-  if (param_1->numClusterInfos != 0) {
+  if (dropBagContext->numClusterInfos != 0) {
     do {
       Com_Printf(0x18,"ComputeDropBag cluster[%d] (%.2f,%.2f,%.2f)\n");
       uVar2 = uVar2 + 1;
-    } while (uVar2 < param_1->numClusterInfos);
+    } while (uVar2 < dropBagContext->numClusterInfos);
   }
   Com_Printf(0x18,"ComputeDropBag pairs[%d]\n");
   uVar2 = 0;
-  if (param_1->numPairPositions != 0) {
+  if (dropBagContext->numPairPositions != 0) {
     do {
       Com_Printf(0x18,"ComputeDropBag pair[%d] (%.2f,%.2f,%.2f)\n");
       uVar2 = uVar2 + 1;
-    } while (uVar2 < param_1->numPairPositions);
+    } while (uVar2 < dropBagContext->numPairPositions);
   }
   Com_Printf(0x18,"ComputeDropBag players[%d]\n");
-  if (param_1->numPlayerInfos != 0) {
+  if (dropBagContext->numPlayerInfos != 0) {
     do {
       Com_Printf(0x18,
                  "ComputeDropBag player[%d] (%.2f,%.2f,%.2f) clusterIndex=%d clusterSlot=%d pairIndex=%d pairSlot=%d (%.2f,%.2f,%.2f) stageChoice=%d\n"
                 );
       uVar1 = uVar1 + 1;
-    } while (uVar1 < param_1->numPlayerInfos);
+    } while (uVar1 < dropBagContext->numPlayerInfos);
   }
   Com_Printf(0x18,"ComputeDropBag circle (%.2f,%.2f,%.2f) radius=%.2f\n");
   return;
@@ -2309,7 +2322,7 @@ void __cdecl ComputeDropBagPositions_Log(dropBagContext_t *param_1,int param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl GScr_ComputeDropBagPositions(scrContext_t *param_1)
+void __cdecl GScr_ComputeDropBagPositions(scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -2327,10 +2340,10 @@ void __cdecl GScr_ComputeDropBagPositions(scrContext_t *param_1)
   VariableUnion *pVVar13;
   ulonglong uVar14;
   ulonglong uVar15;
-  ComErrorCode CVar16;
-  char *pcVar17;
-  longlong lVar18;
-  uint uVar19;
+  ComErrorCode uniqueErrorCode;
+  char *error;
+  longlong lVar16;
+  uint uVar17;
   undefined1 auStackY_45328 [32];
   undefined1 auStack_452b8 [16];
   int aiStack_452a8 [5];
@@ -2373,17 +2386,17 @@ void __cdecl GScr_ComputeDropBagPositions(scrContext_t *param_1)
   _eh_vector_constructor_iterator_
             (local_64a8,0x80,200,dropBagPairPosition_t::dropBagPairPosition_t,
              dropBagPairPosition_t::~dropBagPairPosition_t);
-  uVar8 = Scr_GetNumParam(param_1);
+  uVar8 = Scr_GetNumParam(scrContext);
   if ((uVar8 - 8 & 0xfffffffd) == 0) {
     bVar5 = ComputeDropBagPositions_RetrievePlayerOrigins
-                      (param_1,0,(dropBagContext_t *)auStack_452b8);
+                      (scrContext,0,(dropBagContext_t *)auStack_452b8);
     if ((bVar5) &&
        (bVar5 = ComputeDropBagPositions_RetrieveClusterInfo
-                          (param_1,1,(dropBagContext_t *)auStack_452b8), bVar5)) {
-      VVar6 = Scr_GetPointerType(param_1,2);
+                          (scrContext,1,(dropBagContext_t *)auStack_452b8), bVar5)) {
+      VVar6 = Scr_GetPointerType(scrContext,2);
       if (VVar6 == VAR_ARRAY) {
-        uVar9 = BGScr_Main_GetArrayObject(param_1,2);
-        uVar10 = GetArraySize(param_1,uVar9);
+        uVar9 = BGScr_Main_GetArrayObject(scrContext,2);
+        uVar10 = GetArraySize(scrContext,uVar9);
         if (uVar10 == 2) {
           local_a4.v[0] = 3.4028235e+38;
           local_a4.v[1] = 3.4028235e+38;
@@ -2391,16 +2404,16 @@ void __cdecl GScr_ComputeDropBagPositions(scrContext_t *param_1)
           local_98.v[0] = -3.4028235e+38;
           local_98.v[1] = -3.4028235e+38;
           local_98.v[2] = -3.4028235e+38;
-          uVar19 = 0;
+          uVar17 = 0;
           uVar10 = 0;
           do {
-            uVar11 = GetArrayVariable(param_1,uVar9,uVar10);
-            VVar6 = GetValueType(param_1,uVar11);
+            uVar11 = GetArrayVariable(scrContext,uVar9,uVar10);
+            VVar6 = GetValueType(scrContext,uVar11);
             if (VVar6 != VAR_VECTOR) {
-              CVar16 = COM_ERR_6587;
+              uniqueErrorCode = COM_ERR_6587;
               goto LAB_140aa051b;
             }
-            pVVar13 = GetVariableValueAddressConst(param_1,uVar11);
+            pVVar13 = GetVariableValueAddressConst(scrContext,uVar11);
             pVVar2 = pVVar13->stackValue;
             auVar3 = vminss_avx(ZEXT416((uint)local_a4.v[0]),
                                 ZEXT416(*(uint *)&(pVVar2->codePos).field0_0x0));
@@ -2424,15 +2437,15 @@ void __cdecl GScr_ComputeDropBagPositions(scrContext_t *param_1)
             local_98.v[2] = (float)auVar3._0_4_;
             uVar10 = uVar10 + 1;
           } while (uVar10 < 2);
-          local_74 = Scr_GetFloat(param_1,3);
+          local_74 = Scr_GetFloat(scrContext,3);
           local_70 = local_74 * local_74;
           local_6c = local_70 * 4.0;
-          local_68 = Scr_GetFloat(param_1,4);
+          local_68 = Scr_GetFloat(scrContext,4);
           local_64 = local_68 * local_68;
           local_60 = local_64 * 4.0;
-          local_5c = Scr_GetFloat(param_1,5);
+          local_5c = Scr_GetFloat(scrContext,5);
           local_5c = local_5c * local_5c;
-          iVar12 = Scr_GetInt(param_1,6);
+          iVar12 = Scr_GetInt(scrContext,6);
           if (7 < iVar12) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_scr_br.cpp",0x47a,
@@ -2452,8 +2465,8 @@ void __cdecl GScr_ComputeDropBagPositions(scrContext_t *param_1)
               uVar9 = uVar9 + 1;
             } while (uVar9 < local_64b0);
           }
-          local_58 = Scr_GetFloat(param_1,7);
-          if ((uVar8 < 9) || (VVar6 = Scr_GetType(param_1,8), VVar6 == VAR_UNDEFINED)) {
+          local_58 = Scr_GetFloat(scrContext,7);
+          if ((uVar8 < 9) || (VVar6 = Scr_GetType(scrContext,8), VVar6 == VAR_UNDEFINED)) {
             local_8c = false;
             local_88._0_12_ = ZEXT812(0);
             local_88._12_4_ = 0;
@@ -2461,8 +2474,8 @@ void __cdecl GScr_ComputeDropBagPositions(scrContext_t *param_1)
           }
           else {
             local_8c = true;
-            Scr_GetVector(param_1,8,(vec3_t *)local_88);
-            local_78 = Scr_GetFloat(param_1,9);
+            Scr_GetVector(scrContext,8,(vec3_t *)local_88);
+            local_78 = Scr_GetFloat(scrContext,9);
             local_88._12_4_ = local_78;
             local_78 = local_78 * local_78;
           }
@@ -2470,21 +2483,21 @@ void __cdecl GScr_ComputeDropBagPositions(scrContext_t *param_1)
           uVar8 = 0;
           if (local_64b0 != 0) {
             do {
-              lVar18 = (ulonglong)uVar8 * 0x148;
+              lVar16 = (ulonglong)uVar8 * 0x148;
               if (local_8c == false) {
 LAB_140aa01c4:
                 uVar9 = 0;
                 if (uStack_2f4b8 != 0) {
                   do {
                     if ((*(float *)(auStack_452b8 + (ulonglong)uVar9 * 0x1c0 + 4) -
-                        *(float *)(auStack_2f4b0 + lVar18 + 4)) *
+                        *(float *)(auStack_2f4b0 + lVar16 + 4)) *
                         (*(float *)(auStack_452b8 + (ulonglong)uVar9 * 0x1c0 + 4) -
-                        *(float *)(auStack_2f4b0 + lVar18 + 4)) +
+                        *(float *)(auStack_2f4b0 + lVar16 + 4)) +
                         (*(float *)(auStack_452b8 + (ulonglong)uVar9 * 0x1c0) -
-                        *(float *)(auStack_2f4b0 + lVar18)) *
+                        *(float *)(auStack_2f4b0 + lVar16)) *
                         (*(float *)(auStack_452b8 + (ulonglong)uVar9 * 0x1c0) -
-                        *(float *)(auStack_2f4b0 + lVar18)) < local_5c) {
-                      acStack_2f4a4[lVar18] = '\x01';
+                        *(float *)(auStack_2f4b0 + lVar16)) < local_5c) {
+                      acStack_2f4a4[lVar16] = '\x01';
                       break;
                     }
                     uVar9 = uVar9 + 1;
@@ -2492,12 +2505,12 @@ LAB_140aa01c4:
                 }
               }
               else {
-                if (SQRT((*(float *)(auStack_2f4b0 + lVar18 + 4) - (float)local_88._4_4_) *
-                         (*(float *)(auStack_2f4b0 + lVar18 + 4) - (float)local_88._4_4_) +
-                         (*(float *)(auStack_2f4b0 + lVar18) - (float)local_88._0_4_) *
-                         (*(float *)(auStack_2f4b0 + lVar18) - (float)local_88._0_4_)) + local_58 <=
+                if (SQRT((*(float *)(auStack_2f4b0 + lVar16 + 4) - (float)local_88._4_4_) *
+                         (*(float *)(auStack_2f4b0 + lVar16 + 4) - (float)local_88._4_4_) +
+                         (*(float *)(auStack_2f4b0 + lVar16) - (float)local_88._0_4_) *
+                         (*(float *)(auStack_2f4b0 + lVar16) - (float)local_88._0_4_)) + local_58 <=
                     (float)local_88._12_4_) goto LAB_140aa01c4;
-                acStack_2f4a4[lVar18] = '\x01';
+                acStack_2f4a4[lVar16] = '\x01';
               }
               uVar8 = uVar8 + 1;
             } while (uVar8 < local_64b0);
@@ -2539,18 +2552,18 @@ LAB_140aa01c4:
               if (local_64b0 != 0) {
                 do {
                   uVar15 = (ulonglong)uVar8;
-                  lVar18 = uVar15 * 0x148;
-                  if (((acStack_2f4a4[lVar18] == '\0') &&
-                      (fVar4 = *(float *)(auStack_2f4b0 + lVar18) -
+                  lVar16 = uVar15 * 0x148;
+                  if (((acStack_2f4a4[lVar16] == '\0') &&
+                      (fVar4 = *(float *)(auStack_2f4b0 + lVar16) -
                                *(float *)(auStack_452b8 + uVar14 * 0x1c0),
-                      fVar4 = (*(float *)(auStack_2f4b0 + lVar18 + 4) -
+                      fVar4 = (*(float *)(auStack_2f4b0 + lVar16 + 4) -
                               *(float *)(auStack_452b8 + uVar14 * 0x1c0 + 4)) *
-                              (*(float *)(auStack_2f4b0 + lVar18 + 4) -
+                              (*(float *)(auStack_2f4b0 + lVar16 + 4) -
                               *(float *)(auStack_452b8 + uVar14 * 0x1c0 + 4)) + fVar4 * fVar4,
                       local_70 < fVar4)) && (fVar4 < local_64)) {
                     if (auStack_45100[uVar14 * 0x38] < 0x20) {
                       auStack_45208[uVar14 * 0x38 + auStack_45100[uVar14 * 0x38] + 1] =
-                           (ulonglong)(auStack_2f4b0 + lVar18);
+                           (ulonglong)(auStack_2f4b0 + lVar16);
                       auStack_45100[uVar14 * 0x38] = auStack_45100[uVar14 * 0x38] + 1;
                     }
                     if (auStack_2f3a0[uVar15 * 0x29] < 0x20) {
@@ -2572,49 +2585,49 @@ LAB_140aa01c4:
           ComputeDropBagPositions_DoPairsStragglersPass((dropBagContext_t *)auStack_452b8);
           ComputeDropBagPositions_DoClusterSinglesPass((dropBagContext_t *)auStack_452b8);
           ComputeDropBagPositions_DoNonClusterSinglesPass((dropBagContext_t *)auStack_452b8);
-          Scr_MakeArray(param_1);
+          Scr_MakeArray(scrContext);
           if (uStack_2f4b8 != 0) {
             do {
-              uVar14 = (ulonglong)uVar19;
-              Scr_MakeStruct(param_1);
+              uVar14 = (ulonglong)uVar17;
+              Scr_MakeStruct(scrContext);
               if (aiStack_452a8[uVar14 * 0x70] == -1) {
-                Scr_AddUndefined(param_1);
+                Scr_AddUndefined(scrContext);
                 uVar8 = SL_GetCanonicalString("node");
-                Scr_AddStructField(param_1,uVar8);
-                Scr_AddUndefined(param_1);
+                Scr_AddStructField(scrContext,uVar8);
+                Scr_AddUndefined(scrContext);
               }
               else {
-                Scr_AddInt(param_1,aiStack_452a8[uVar14 * 0x70]);
+                Scr_AddInt(scrContext,aiStack_452a8[uVar14 * 0x70]);
                 uVar8 = SL_GetCanonicalString("node");
-                Scr_AddStructField(param_1,uVar8);
-                Scr_AddInt(param_1,aiStack_452a8[uVar14 * 0x70 + 1]);
+                Scr_AddStructField(scrContext,uVar8);
+                Scr_AddInt(scrContext,aiStack_452a8[uVar14 * 0x70 + 1]);
               }
               uVar8 = SL_GetCanonicalString("index");
-              Scr_AddStructField(param_1,uVar8);
-              Scr_AddVector(param_1,afStack_45294 + uVar14 * 0x70);
+              Scr_AddStructField(scrContext,uVar8);
+              Scr_AddVector(scrContext,afStack_45294 + uVar14 * 0x70);
               uVar8 = SL_GetCanonicalString("origin");
-              Scr_AddStructField(param_1,uVar8);
-              Scr_AddArray(param_1);
-              uVar19 = uVar19 + 1;
-            } while (uVar19 < uStack_2f4b8);
+              Scr_AddStructField(scrContext,uVar8);
+              Scr_AddArray(scrContext);
+              uVar17 = uVar17 + 1;
+            } while (uVar17 < uStack_2f4b8);
           }
           iVar12 = Sys_Milliseconds();
           ComputeDropBagPositions_Log((dropBagContext_t *)auStack_452b8,iVar12 - iVar7);
           goto LAB_140aa0531;
         }
-        CVar16 = COM_ERR_6586;
+        uniqueErrorCode = COM_ERR_6586;
 LAB_140aa051b:
-        pcVar17 = "<mapBounds> must be an array of 2 vectors";
+        error = "<mapBounds> must be an array of 2 vectors";
       }
       else {
-        pcVar17 = "<mapBounds> must be an array";
-        CVar16 = COM_ERR_6585;
+        error = "<mapBounds> must be an array";
+        uniqueErrorCode = COM_ERR_6585;
       }
-      Scr_ParamError(CVar16,param_1,2,pcVar17);
+      Scr_ParamError(uniqueErrorCode,scrContext,2,error);
     }
   }
   else {
-    Scr_Error(COM_ERR_6588,param_1,
+    Scr_Error(COM_ERR_6588,scrContext,
               "Usage: ComputeDropBagPositions( <playerList>, <clusterList>, <mapBounds>, <minDist>, <maxDist>, <invalidateRadius>, <spotsPerCluster>, <spotDistanceFromCenter>, [circleOrigin], [circleRadius] );"
              );
   }

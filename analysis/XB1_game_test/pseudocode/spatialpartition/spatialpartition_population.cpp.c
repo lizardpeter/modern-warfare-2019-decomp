@@ -3,8 +3,7 @@
 // 1416FFE90  SpatialPartition_PopulationTree_FindPartition  (spatialpartition/spatialpartition_population.cpp:9)
 
 uint __cdecl
-SpatialPartition_PopulationTree_FindPartition
-          (SpatialPartition_Population_Tree *param_1,vec3_t *param_2)
+SpatialPartition_PopulationTree_FindPartition(SpatialPartition_Population_Tree *tree,vec3_t *pos)
 
 {
   SpatialPartition_Population_Partition *pSVar1;
@@ -12,12 +11,12 @@ SpatialPartition_PopulationTree_FindPartition
   ulonglong uVar3;
   uint uVar4;
   
-  if (param_1 == (SpatialPartition_Population_Tree *)0x0) {
+  if (tree == (SpatialPartition_Population_Tree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,10,ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (param_1->partitionCount == 0) {
+  if (tree->partitionCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0xb,ASSERT_TYPE_ASSERT,"(tree->partitionCount > 0)","%s");
@@ -25,12 +24,12 @@ SpatialPartition_PopulationTree_FindPartition
   uVar3 = 0;
   while( true ) {
     uVar2 = (uint)uVar3;
-    if (param_1->partitionCount <= uVar2) {
+    if (tree->partitionCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                          ,0xf,ASSERT_TYPE_ASSERT,"(partitionIndex < tree->partitionCount)","%s");
     }
-    pSVar1 = param_1->partitions;
+    pSVar1 = tree->partitions;
     if (pSVar1[uVar3].rightChild == 0) {
       return uVar2;
     }
@@ -41,7 +40,7 @@ SpatialPartition_PopulationTree_FindPartition
     }
     uVar4 = pSVar1[uVar3].axis;
     if (2 < uVar4) break;
-    if (pSVar1[uVar3].dist < param_2->v[uVar4]) {
+    if (pSVar1[uVar3].dist < pos->v[uVar4]) {
       uVar3 = pSVar1[uVar3].rightChild;
     }
     else {
@@ -60,15 +59,15 @@ SpatialPartition_PopulationTree_FindPartition
 
 bool __cdecl
 ntl::is_sorted<unsigned_int_*,ntl::less<unsigned_int,unsigned_int>_>
-          (uint *param_1,uint *param_2,less<unsigned_int,unsigned_int> param_3)
+          (uint *first,uint *last,less<unsigned_int,unsigned_int> comp)
 
 {
   uint uVar1;
   uint *puVar2;
   uint uVar3;
   
-  if ((param_1 != param_2) && (puVar2 = param_1 + 1, puVar2 != param_2)) {
-    uVar3 = *param_1;
+  if ((first != last) && (puVar2 = first + 1, puVar2 != last)) {
+    uVar3 = *first;
     do {
       uVar1 = *puVar2;
       if (uVar1 < uVar3) {
@@ -76,7 +75,7 @@ ntl::is_sorted<unsigned_int_*,ntl::less<unsigned_int,unsigned_int>_>
       }
       puVar2 = puVar2 + 1;
       uVar3 = uVar1;
-    } while (puVar2 != param_2);
+    } while (puVar2 != last);
   }
   return true;
 }
@@ -85,7 +84,7 @@ ntl::is_sorted<unsigned_int_*,ntl::less<unsigned_int,unsigned_int>_>
 // 141700A10  SpatialPartition_Population_FindPartition  (spatialpartition/spatialpartition_population.cpp:41)
 
 uint __cdecl
-SpatialPartition_Population_FindPartition(SpatialPartition_Population *param_1,vec3_t *param_2)
+SpatialPartition_Population_FindPartition(SpatialPartition_Population *population,vec3_t *pos)
 
 {
   SpatialPartition_Population_Tree *pSVar1;
@@ -94,7 +93,7 @@ SpatialPartition_Population_FindPartition(SpatialPartition_Population *param_1,v
   ulonglong uVar4;
   uint uVar5;
   
-  pSVar1 = param_1->tree;
+  pSVar1 = population->tree;
   if (pSVar1 == (SpatialPartition_Population_Tree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
@@ -124,7 +123,7 @@ SpatialPartition_Population_FindPartition(SpatialPartition_Population *param_1,v
     }
     uVar5 = pSVar2[uVar4].axis;
     if (2 < uVar5) break;
-    if (pSVar2[uVar4].dist < param_2->v[uVar5]) {
+    if (pSVar2[uVar4].dist < pos->v[uVar5]) {
       uVar4 = pSVar2[uVar4].rightChild;
     }
     else {
@@ -143,39 +142,39 @@ SpatialPartition_Population_FindPartition(SpatialPartition_Population *param_1,v
 
 void __cdecl
 SpatialPartition_Population_AddToList_Common<SpatialPartition_Population>
-          (SpatialPartition_Population *param_1,SpatialPartition_Population_Node *param_2,
-          SpatialPartition_Population_Node *param_3)
+          (SpatialPartition_Population *population,SpatialPartition_Population_Node *newNode,
+          SpatialPartition_Population_Node *listHeadNode)
 
 {
   uint uVar1;
   SpatialPartition_Population_Node *pSVar2;
   
-  if (param_1 == (SpatialPartition_Population *)0x0) {
+  if (population == (SpatialPartition_Population *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x31,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_2 == (SpatialPartition_Population_Node *)0x0) {
+  if (newNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x32,ASSERT_TYPE_ASSERT,"(newNode)","%s");
   }
-  if (param_3 == (SpatialPartition_Population_Node *)0x0) {
+  if (listHeadNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x33,ASSERT_TYPE_ASSERT,"(listHeadNode)","%s");
   }
-  uVar1 = (*param_1->getIndexFromNode)(param_1,param_2);
-  pSVar2 = (*param_1->getNodeFromIndex)(param_1,uVar1);
-  if (pSVar2 != param_2) {
+  uVar1 = (*population->getIndexFromNode)(population,newNode);
+  pSVar2 = (*population->getNodeFromIndex)(population,uVar1);
+  if (pSVar2 != newNode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x36,ASSERT_TYPE_ASSERT,
                        "(population->getNodeFromIndex( population, newNodeIndex ) == newNode)","%s")
     ;
   }
-  param_2->spatialNodeNext = param_3->spatialNodeNext;
-  param_3->spatialNodeNext = uVar1;
+  newNode->spatialNodeNext = listHeadNode->spatialNodeNext;
+  listHeadNode->spatialNodeNext = uVar1;
   return;
 }
 
@@ -184,54 +183,54 @@ SpatialPartition_Population_AddToList_Common<SpatialPartition_Population>
 
 void __cdecl
 SpatialPartition_Population_AddToList_Common<SpatialPartition_TransientPopulation>
-          (SpatialPartition_TransientPopulation *param_1,SpatialPartition_Population_Node *param_2,
-          SpatialPartition_Population_Node *param_3)
+          (SpatialPartition_TransientPopulation *population,
+          SpatialPartition_Population_Node *newNode,SpatialPartition_Population_Node *listHeadNode)
 
 {
   uint uVar1;
   SpatialPartition_Population_Node *pSVar2;
   
-  if (param_1 == (SpatialPartition_TransientPopulation *)0x0) {
+  if (population == (SpatialPartition_TransientPopulation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x31,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_2 == (SpatialPartition_Population_Node *)0x0) {
+  if (newNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x32,ASSERT_TYPE_ASSERT,"(newNode)","%s");
   }
-  if (param_3 == (SpatialPartition_Population_Node *)0x0) {
+  if (listHeadNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x33,ASSERT_TYPE_ASSERT,"(listHeadNode)","%s");
   }
-  uVar1 = (*param_1->getIndexFromNode)(param_1,param_2);
-  pSVar2 = (*param_1->getNodeFromIndex)(param_1,uVar1);
-  if (pSVar2 != param_2) {
+  uVar1 = (*population->getIndexFromNode)(population,newNode);
+  pSVar2 = (*population->getNodeFromIndex)(population,uVar1);
+  if (pSVar2 != newNode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x36,ASSERT_TYPE_ASSERT,
                        "(population->getNodeFromIndex( population, newNodeIndex ) == newNode)","%s")
     ;
   }
-  param_2->spatialNodeNext = param_3->spatialNodeNext;
-  param_3->spatialNodeNext = uVar1;
+  newNode->spatialNodeNext = listHeadNode->spatialNodeNext;
+  listHeadNode->spatialNodeNext = uVar1;
   return;
 }
 
 
 // 1416FFDE0  is_sorted<unsigned_int_*>  (<external>/workspace/iw8/code_source/libs/ntl/ntl/utility/sort.h:61)
 
-bool __cdecl ntl::is_sorted<unsigned_int_*>(uint *param_1,uint *param_2)
+bool __cdecl ntl::is_sorted<unsigned_int_*>(uint *first,uint *last)
 
 {
   uint uVar1;
   uint *puVar2;
   uint uVar3;
   
-  if ((param_1 != param_2) && (puVar2 = param_1 + 1, puVar2 != param_2)) {
-    uVar3 = *param_1;
+  if ((first != last) && (puVar2 = first + 1, puVar2 != last)) {
+    uVar3 = *first;
     do {
       uVar1 = *puVar2;
       if (uVar1 < uVar3) {
@@ -239,7 +238,7 @@ bool __cdecl ntl::is_sorted<unsigned_int_*>(uint *param_1,uint *param_2)
       }
       puVar2 = puVar2 + 1;
       uVar3 = uVar1;
-    } while (puVar2 != param_2);
+    } while (puVar2 != last);
   }
   return true;
 }
@@ -249,39 +248,39 @@ bool __cdecl ntl::is_sorted<unsigned_int_*>(uint *param_1,uint *param_2)
 
 void __cdecl
 SpatialPartition_Population_AddToList
-          (SpatialPartition_Population *param_1,SpatialPartition_Population_Node *param_2,
-          SpatialPartition_Population_Node *param_3)
+          (SpatialPartition_Population *population,SpatialPartition_Population_Node *newNode,
+          SpatialPartition_Population_Node *listHeadNode)
 
 {
   uint uVar1;
   SpatialPartition_Population_Node *pSVar2;
   
-  if (param_1 == (SpatialPartition_Population *)0x0) {
+  if (population == (SpatialPartition_Population *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x31,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_2 == (SpatialPartition_Population_Node *)0x0) {
+  if (newNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x32,ASSERT_TYPE_ASSERT,"(newNode)","%s");
   }
-  if (param_3 == (SpatialPartition_Population_Node *)0x0) {
+  if (listHeadNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x33,ASSERT_TYPE_ASSERT,"(listHeadNode)","%s");
   }
-  uVar1 = (*param_1->getIndexFromNode)(param_1,param_2);
-  pSVar2 = (*param_1->getNodeFromIndex)(param_1,uVar1);
-  if (pSVar2 != param_2) {
+  uVar1 = (*population->getIndexFromNode)(population,newNode);
+  pSVar2 = (*population->getNodeFromIndex)(population,uVar1);
+  if (pSVar2 != newNode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x36,ASSERT_TYPE_ASSERT,
                        "(population->getNodeFromIndex( population, newNodeIndex ) == newNode)","%s")
     ;
   }
-  param_2->spatialNodeNext = param_3->spatialNodeNext;
-  param_3->spatialNodeNext = uVar1;
+  newNode->spatialNodeNext = listHeadNode->spatialNodeNext;
+  listHeadNode->spatialNodeNext = uVar1;
   return;
 }
 
@@ -290,57 +289,58 @@ SpatialPartition_Population_AddToList
 
 void __cdecl
 SpatialPartition_TransientPopulation_AddToList
-          (SpatialPartition_TransientPopulation *param_1,SpatialPartition_Population_Node *param_2,
-          SpatialPartition_Population_Node *param_3,SpatialPartition_Population_Node *param_4)
+          (SpatialPartition_TransientPopulation *population,
+          SpatialPartition_Population_Node *newNode,SpatialPartition_Population_Node *listHeadNode,
+          SpatialPartition_Population_Node *listTailNode)
 
 {
   uint uVar1;
   SpatialPartition_Population_Node *pSVar2;
   
-  if (param_1 == (SpatialPartition_TransientPopulation *)0x0) {
+  if (population == (SpatialPartition_TransientPopulation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x46,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_3 == (SpatialPartition_Population_Node *)0x0) {
+  if (listHeadNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x47,ASSERT_TYPE_ASSERT,"(listHeadNode)","%s");
   }
-  if (param_4 == (SpatialPartition_Population_Node *)0x0) {
+  if (listTailNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x48,ASSERT_TYPE_ASSERT,"(listTailNode)","%s");
   }
-  if (param_1 == (SpatialPartition_TransientPopulation *)0x0) {
+  if (population == (SpatialPartition_TransientPopulation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x31,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_2 == (SpatialPartition_Population_Node *)0x0) {
+  if (newNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x32,ASSERT_TYPE_ASSERT,"(newNode)","%s");
   }
-  if (param_3 == (SpatialPartition_Population_Node *)0x0) {
+  if (listHeadNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x33,ASSERT_TYPE_ASSERT,"(listHeadNode)","%s");
   }
-  uVar1 = (*param_1->getIndexFromNode)(param_1,param_2);
-  pSVar2 = (*param_1->getNodeFromIndex)(param_1,uVar1);
-  if (pSVar2 != param_2) {
+  uVar1 = (*population->getIndexFromNode)(population,newNode);
+  pSVar2 = (*population->getNodeFromIndex)(population,uVar1);
+  if (pSVar2 != newNode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x36,ASSERT_TYPE_ASSERT,
                        "(population->getNodeFromIndex( population, newNodeIndex ) == newNode)","%s")
     ;
   }
-  param_2->spatialNodeNext = param_3->spatialNodeNext;
-  param_3->spatialNodeNext = uVar1;
-  if (param_4->spatialNodeNext == 0xffffffff) {
-    param_4->spatialNodeNext = uVar1;
-    if (param_2->spatialNodeNext != 0xffffffff) {
+  newNode->spatialNodeNext = listHeadNode->spatialNodeNext;
+  listHeadNode->spatialNodeNext = uVar1;
+  if (listTailNode->spatialNodeNext == 0xffffffff) {
+    listTailNode->spatialNodeNext = uVar1;
+    if (newNode->spatialNodeNext != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                          ,0x4d,ASSERT_TYPE_ASSERT,
@@ -356,45 +356,45 @@ SpatialPartition_TransientPopulation_AddToList
 
 SpatialPartition_Population_Node * __cdecl
 SpatialPartition_Population_FindPreviousNode<SpatialPartition_Population>
-          (SpatialPartition_Population *param_1,SpatialPartition_Population_Node *param_2,
-          SpatialPartition_Population_Node *param_3)
+          (SpatialPartition_Population *population,SpatialPartition_Population_Node *targetNode,
+          SpatialPartition_Population_Node *listHeadNode)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (param_1 == (SpatialPartition_Population *)0x0) {
+  if (population == (SpatialPartition_Population *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x55,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_2 == (SpatialPartition_Population_Node *)0x0) {
+  if (targetNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x56,ASSERT_TYPE_ASSERT,"(targetNode)","%s");
   }
-  if (param_3 == (SpatialPartition_Population_Node *)0x0) {
+  if (listHeadNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x57,ASSERT_TYPE_ASSERT,"(listHeadNode)","%s");
   }
-  uVar2 = (*param_1->getIndexFromNode)(param_1,param_2);
-  if (param_3 == (SpatialPartition_Population_Node *)0x0) {
+  uVar2 = (*population->getIndexFromNode)(population,targetNode);
+  if (listHeadNode == (SpatialPartition_Population_Node *)0x0) {
 LAB_1416ff50e:
-    param_3 = (SpatialPartition_Population_Node *)0x0;
+    listHeadNode = (SpatialPartition_Population_Node *)0x0;
   }
   else {
-    while (uVar1 = param_3->spatialNodeNext, uVar1 != uVar2) {
+    while (uVar1 = listHeadNode->spatialNodeNext, uVar1 != uVar2) {
       if (uVar1 == 0xffffffff) goto LAB_1416ff50e;
-      param_3 = (*param_1->getNodeFromIndex)(param_1,uVar1);
-      if (param_3 == (SpatialPartition_Population_Node *)0x0) {
+      listHeadNode = (*population->getNodeFromIndex)(population,uVar1);
+      if (listHeadNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                            ,99,ASSERT_TYPE_ASSERT,"(curNode)","%s");
       }
     }
   }
-  return param_3;
+  return listHeadNode;
 }
 
 
@@ -402,45 +402,46 @@ LAB_1416ff50e:
 
 SpatialPartition_Population_Node * __cdecl
 SpatialPartition_Population_FindPreviousNode<SpatialPartition_TransientPopulation>
-          (SpatialPartition_TransientPopulation *param_1,SpatialPartition_Population_Node *param_2,
-          SpatialPartition_Population_Node *param_3)
+          (SpatialPartition_TransientPopulation *population,
+          SpatialPartition_Population_Node *targetNode,
+          SpatialPartition_Population_Node *listHeadNode)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (param_1 == (SpatialPartition_TransientPopulation *)0x0) {
+  if (population == (SpatialPartition_TransientPopulation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x55,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_2 == (SpatialPartition_Population_Node *)0x0) {
+  if (targetNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x56,ASSERT_TYPE_ASSERT,"(targetNode)","%s");
   }
-  if (param_3 == (SpatialPartition_Population_Node *)0x0) {
+  if (listHeadNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x57,ASSERT_TYPE_ASSERT,"(listHeadNode)","%s");
   }
-  uVar2 = (*param_1->getIndexFromNode)(param_1,param_2);
-  if (param_3 == (SpatialPartition_Population_Node *)0x0) {
+  uVar2 = (*population->getIndexFromNode)(population,targetNode);
+  if (listHeadNode == (SpatialPartition_Population_Node *)0x0) {
 LAB_1416ff69e:
-    param_3 = (SpatialPartition_Population_Node *)0x0;
+    listHeadNode = (SpatialPartition_Population_Node *)0x0;
   }
   else {
-    while (uVar1 = param_3->spatialNodeNext, uVar1 != uVar2) {
+    while (uVar1 = listHeadNode->spatialNodeNext, uVar1 != uVar2) {
       if (uVar1 == 0xffffffff) goto LAB_1416ff69e;
-      param_3 = (*param_1->getNodeFromIndex)(param_1,uVar1);
-      if (param_3 == (SpatialPartition_Population_Node *)0x0) {
+      listHeadNode = (*population->getNodeFromIndex)(population,uVar1);
+      if (listHeadNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                            ,99,ASSERT_TYPE_ASSERT,"(curNode)","%s");
       }
     }
   }
-  return param_3;
+  return listHeadNode;
 }
 
 
@@ -448,48 +449,49 @@ LAB_1416ff69e:
 
 bool __cdecl
 SpatialPartition_Population_RemoveFromList_Common<SpatialPartition_Population>
-          (SpatialPartition_Population *param_1,SpatialPartition_Population_Node *param_2,
-          SpatialPartition_Population_Node *param_3,SpatialPartition_Population_Node *param_4)
+          (SpatialPartition_Population *population,SpatialPartition_Population_Node *targetNode,
+          SpatialPartition_Population_Node *listHeadNode,
+          SpatialPartition_Population_Node *optionalListTailNode)
 
 {
   bool bVar1;
   uint uVar2;
   SpatialPartition_Population_Node *pSVar3;
   
-  if (param_1 == (SpatialPartition_Population *)0x0) {
+  if (population == (SpatialPartition_Population *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x71,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_2 == (SpatialPartition_Population_Node *)0x0) {
+  if (targetNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x72,ASSERT_TYPE_ASSERT,"(targetNode)","%s");
   }
-  if (param_3 == (SpatialPartition_Population_Node *)0x0) {
+  if (listHeadNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x73,ASSERT_TYPE_ASSERT,"(listHeadNode)","%s");
   }
   pSVar3 = SpatialPartition_Population_FindPreviousNode<SpatialPartition_Population>
-                     (param_1,param_2,param_3);
+                     (population,targetNode,listHeadNode);
   bVar1 = false;
   if (pSVar3 != (SpatialPartition_Population_Node *)0x0) {
-    if (param_4 != (SpatialPartition_Population_Node *)0x0) {
-      uVar2 = (*param_1->getIndexFromNode)(param_1,param_2);
-      if (param_4->spatialNodeNext == uVar2) {
-        if (param_2->spatialNodeNext != 0xffffffff) {
+    if (optionalListTailNode != (SpatialPartition_Population_Node *)0x0) {
+      uVar2 = (*population->getIndexFromNode)(population,targetNode);
+      if (optionalListTailNode->spatialNodeNext == uVar2) {
+        if (targetNode->spatialNodeNext != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                              ,0x83,ASSERT_TYPE_ASSERT,
                              "( targetNode->spatialNodeNext ) == ( SPATIAL_PARTITION_POPULATION_NODE_INDEX_NONE )"
                              ,"%s == %s\n\t%u, %u");
         }
-        uVar2 = (*param_1->getIndexFromNode)(param_1,pSVar3);
-        param_4->spatialNodeNext = uVar2;
+        uVar2 = (*population->getIndexFromNode)(population,pSVar3);
+        optionalListTailNode->spatialNodeNext = uVar2;
       }
     }
-    pSVar3->spatialNodeNext = param_2->spatialNodeNext;
+    pSVar3->spatialNodeNext = targetNode->spatialNodeNext;
     bVar1 = true;
   }
   return bVar1;
@@ -500,74 +502,76 @@ SpatialPartition_Population_RemoveFromList_Common<SpatialPartition_Population>
 
 bool __cdecl
 SpatialPartition_Population_RemoveFromList_Common<SpatialPartition_TransientPopulation>
-          (SpatialPartition_TransientPopulation *param_1,SpatialPartition_Population_Node *param_2,
-          SpatialPartition_Population_Node *param_3,SpatialPartition_Population_Node *param_4)
+          (SpatialPartition_TransientPopulation *population,
+          SpatialPartition_Population_Node *targetNode,
+          SpatialPartition_Population_Node *listHeadNode,
+          SpatialPartition_Population_Node *optionalListTailNode)
 
 {
   uint uVar1;
   bool bVar2;
   uint uVar3;
   
-  if (param_1 == (SpatialPartition_TransientPopulation *)0x0) {
+  if (population == (SpatialPartition_TransientPopulation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x71,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_2 == (SpatialPartition_Population_Node *)0x0) {
+  if (targetNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x72,ASSERT_TYPE_ASSERT,"(targetNode)","%s");
   }
-  if (param_3 == (SpatialPartition_Population_Node *)0x0) {
+  if (listHeadNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x73,ASSERT_TYPE_ASSERT,"(listHeadNode)","%s");
   }
-  if (param_1 == (SpatialPartition_TransientPopulation *)0x0) {
+  if (population == (SpatialPartition_TransientPopulation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x55,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_2 == (SpatialPartition_Population_Node *)0x0) {
+  if (targetNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x56,ASSERT_TYPE_ASSERT,"(targetNode)","%s");
   }
-  if (param_3 == (SpatialPartition_Population_Node *)0x0) {
+  if (listHeadNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x57,ASSERT_TYPE_ASSERT,"(listHeadNode)","%s");
   }
-  uVar3 = (*param_1->getIndexFromNode)(param_1,param_2);
-  if (param_3 == (SpatialPartition_Population_Node *)0x0) {
+  uVar3 = (*population->getIndexFromNode)(population,targetNode);
+  if (listHeadNode == (SpatialPartition_Population_Node *)0x0) {
 LAB_1416ffc82:
     bVar2 = false;
   }
   else {
-    while (uVar1 = param_3->spatialNodeNext, uVar1 != uVar3) {
+    while (uVar1 = listHeadNode->spatialNodeNext, uVar1 != uVar3) {
       if (uVar1 == 0xffffffff) goto LAB_1416ffc82;
-      param_3 = (*param_1->getNodeFromIndex)(param_1,uVar1);
-      if (param_3 == (SpatialPartition_Population_Node *)0x0) {
+      listHeadNode = (*population->getNodeFromIndex)(population,uVar1);
+      if (listHeadNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                            ,99,ASSERT_TYPE_ASSERT,"(curNode)","%s");
       }
     }
-    if (param_4 != (SpatialPartition_Population_Node *)0x0) {
-      uVar3 = (*param_1->getIndexFromNode)(param_1,param_2);
-      if (param_4->spatialNodeNext == uVar3) {
-        if (param_2->spatialNodeNext != 0xffffffff) {
+    if (optionalListTailNode != (SpatialPartition_Population_Node *)0x0) {
+      uVar3 = (*population->getIndexFromNode)(population,targetNode);
+      if (optionalListTailNode->spatialNodeNext == uVar3) {
+        if (targetNode->spatialNodeNext != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                              ,0x83,ASSERT_TYPE_ASSERT,
                              "( targetNode->spatialNodeNext ) == ( SPATIAL_PARTITION_POPULATION_NODE_INDEX_NONE )"
                              ,"%s == %s\n\t%u, %u");
         }
-        uVar3 = (*param_1->getIndexFromNode)(param_1,param_3);
-        param_4->spatialNodeNext = uVar3;
+        uVar3 = (*population->getIndexFromNode)(population,listHeadNode);
+        optionalListTailNode->spatialNodeNext = uVar3;
       }
     }
-    param_3->spatialNodeNext = param_2->spatialNodeNext;
+    listHeadNode->spatialNodeNext = targetNode->spatialNodeNext;
     bVar2 = true;
   }
   return bVar2;
@@ -578,31 +582,31 @@ LAB_1416ffc82:
 
 bool __cdecl
 SpatialPartition_Population_RemoveFromList
-          (SpatialPartition_Population *param_1,SpatialPartition_Population_Node *param_2,
-          SpatialPartition_Population_Node *param_3)
+          (SpatialPartition_Population *population,SpatialPartition_Population_Node *targetNode,
+          SpatialPartition_Population_Node *listHeadNode)
 
 {
   SpatialPartition_Population_Node *pSVar1;
   
-  if (param_1 == (SpatialPartition_Population *)0x0) {
+  if (population == (SpatialPartition_Population *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x71,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_2 == (SpatialPartition_Population_Node *)0x0) {
+  if (targetNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x72,ASSERT_TYPE_ASSERT,"(targetNode)","%s");
   }
-  if (param_3 == (SpatialPartition_Population_Node *)0x0) {
+  if (listHeadNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x73,ASSERT_TYPE_ASSERT,"(listHeadNode)","%s");
   }
   pSVar1 = SpatialPartition_Population_FindPreviousNode<SpatialPartition_Population>
-                     (param_1,param_2,param_3);
+                     (population,targetNode,listHeadNode);
   if (pSVar1 != (SpatialPartition_Population_Node *)0x0) {
-    pSVar1->spatialNodeNext = param_2->spatialNodeNext;
+    pSVar1->spatialNodeNext = targetNode->spatialNodeNext;
   }
   return pSVar1 != (SpatialPartition_Population_Node *)0x0;
 }
@@ -612,19 +616,21 @@ SpatialPartition_Population_RemoveFromList
 
 bool __cdecl
 SpatialPartition_TransientPopulation_RemoveFromList
-          (SpatialPartition_TransientPopulation *param_1,SpatialPartition_Population_Node *param_2,
-          SpatialPartition_Population_Node *param_3,SpatialPartition_Population_Node *param_4)
+          (SpatialPartition_TransientPopulation *population,
+          SpatialPartition_Population_Node *targetNode,
+          SpatialPartition_Population_Node *listHeadNode,
+          SpatialPartition_Population_Node *listTailNode)
 
 {
   bool bVar1;
   
-  if (param_4 == (SpatialPartition_Population_Node *)0x0) {
+  if (listTailNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x95,ASSERT_TYPE_ASSERT,"(listTailNode)","%s");
   }
   bVar1 = SpatialPartition_Population_RemoveFromList_Common<SpatialPartition_TransientPopulation>
-                    (param_1,param_2,param_3,param_4);
+                    (population,targetNode,listHeadNode,listTailNode);
   return bVar1;
 }
 
@@ -633,25 +639,25 @@ SpatialPartition_TransientPopulation_RemoveFromList
 
 void __cdecl
 SpatialPartition_Population_RemoveAllFromList_Common<SpatialPartition_Population>
-          (SpatialPartition_Population *param_1,SpatialPartition_Population_Node *param_2)
+          (SpatialPartition_Population *population,SpatialPartition_Population_Node *listHeadNode)
 
 {
   SpatialPartition_Population_Node *pSVar1;
   uint uVar2;
   
-  if (param_1 == (SpatialPartition_Population *)0x0) {
+  if (population == (SpatialPartition_Population *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x9d,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_2 == (SpatialPartition_Population_Node *)0x0) {
+  if (listHeadNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x9e,ASSERT_TYPE_ASSERT,"(listHeadNode)","%s");
   }
-  uVar2 = param_2->spatialNodeNext;
+  uVar2 = listHeadNode->spatialNodeNext;
   while (uVar2 != 0xffffffff) {
-    pSVar1 = (*param_1->getNodeFromIndex)(param_1,uVar2);
+    pSVar1 = (*population->getNodeFromIndex)(population,uVar2);
     pSVar1->spatialNodeNext = 0xffffffff;
     uVar2 = 0xffffffff;
   }
@@ -663,25 +669,26 @@ SpatialPartition_Population_RemoveAllFromList_Common<SpatialPartition_Population
 
 void __cdecl
 SpatialPartition_Population_RemoveAllFromList_Common<SpatialPartition_TransientPopulation>
-          (SpatialPartition_TransientPopulation *param_1,SpatialPartition_Population_Node *param_2)
+          (SpatialPartition_TransientPopulation *population,
+          SpatialPartition_Population_Node *listHeadNode)
 
 {
   SpatialPartition_Population_Node *pSVar1;
   uint uVar2;
   
-  if (param_1 == (SpatialPartition_TransientPopulation *)0x0) {
+  if (population == (SpatialPartition_TransientPopulation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x9d,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_2 == (SpatialPartition_Population_Node *)0x0) {
+  if (listHeadNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x9e,ASSERT_TYPE_ASSERT,"(listHeadNode)","%s");
   }
-  uVar2 = param_2->spatialNodeNext;
+  uVar2 = listHeadNode->spatialNodeNext;
   while (uVar2 != 0xffffffff) {
-    pSVar1 = (*param_1->getNodeFromIndex)(param_1,uVar2);
+    pSVar1 = (*population->getNodeFromIndex)(population,uVar2);
     pSVar1->spatialNodeNext = 0xffffffff;
     uVar2 = 0xffffffff;
   }
@@ -693,25 +700,25 @@ SpatialPartition_Population_RemoveAllFromList_Common<SpatialPartition_TransientP
 
 void __cdecl
 SpatialPartition_Population_RemoveAllFromList
-          (SpatialPartition_Population *param_1,SpatialPartition_Population_Node *param_2)
+          (SpatialPartition_Population *population,SpatialPartition_Population_Node *listHeadNode)
 
 {
   SpatialPartition_Population_Node *pSVar1;
   uint uVar2;
   
-  if (param_1 == (SpatialPartition_Population *)0x0) {
+  if (population == (SpatialPartition_Population *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x9d,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_2 == (SpatialPartition_Population_Node *)0x0) {
+  if (listHeadNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x9e,ASSERT_TYPE_ASSERT,"(listHeadNode)","%s");
   }
-  uVar2 = param_2->spatialNodeNext;
+  uVar2 = listHeadNode->spatialNodeNext;
   while (uVar2 != 0xffffffff) {
-    pSVar1 = (*param_1->getNodeFromIndex)(param_1,uVar2);
+    pSVar1 = (*population->getNodeFromIndex)(population,uVar2);
     pSVar1->spatialNodeNext = 0xffffffff;
     uVar2 = 0xffffffff;
   }
@@ -723,35 +730,36 @@ SpatialPartition_Population_RemoveAllFromList
 
 void __cdecl
 SpatialPartition_TransientPopulation_RemoveAllFromList
-          (SpatialPartition_TransientPopulation *param_1,SpatialPartition_Population_Node *param_2,
-          SpatialPartition_Population_Node *param_3)
+          (SpatialPartition_TransientPopulation *population,
+          SpatialPartition_Population_Node *listHeadNode,
+          SpatialPartition_Population_Node *listTailNode)
 
 {
   SpatialPartition_Population_Node *pSVar1;
   uint uVar2;
   
-  if (param_1 == (SpatialPartition_TransientPopulation *)0x0) {
+  if (population == (SpatialPartition_TransientPopulation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x9d,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_2 == (SpatialPartition_Population_Node *)0x0) {
+  if (listHeadNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x9e,ASSERT_TYPE_ASSERT,"(listHeadNode)","%s");
   }
-  uVar2 = param_2->spatialNodeNext;
+  uVar2 = listHeadNode->spatialNodeNext;
   while (uVar2 != 0xffffffff) {
-    pSVar1 = (*param_1->getNodeFromIndex)(param_1,uVar2);
+    pSVar1 = (*population->getNodeFromIndex)(population,uVar2);
     pSVar1->spatialNodeNext = 0xffffffff;
     uVar2 = 0xffffffff;
   }
-  if (param_3 == (SpatialPartition_Population_Node *)0x0) {
+  if (listTailNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0xb5,ASSERT_TYPE_ASSERT,"(listTailNode)","%s");
   }
-  param_3->spatialNodeNext = 0xffffffff;
+  listTailNode->spatialNodeNext = 0xffffffff;
   return;
 }
 
@@ -760,38 +768,38 @@ SpatialPartition_TransientPopulation_RemoveAllFromList
 
 void __cdecl
 SpatialPartition_Population_Add
-          (SpatialPartition_Population *param_1,SpatialPartition_Population_Node *param_2,
-          uint param_3)
+          (SpatialPartition_Population *population,SpatialPartition_Population_Node *newNode,
+          uint partitionIndex)
 
 {
   SpatialPartition_Population_Node *pSVar1;
   uint uVar2;
   SpatialPartition_Population_Node *pSVar3;
   
-  if (param_1 == (SpatialPartition_Population *)0x0) {
+  if (population == (SpatialPartition_Population *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0xbc,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_2 == (SpatialPartition_Population_Node *)0x0) {
+  if (newNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0xbd,ASSERT_TYPE_ASSERT,"(newNode)","%s");
   }
-  if (param_1->partitionCount <= param_3) {
+  if (population->partitionCount <= partitionIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0xbe,ASSERT_TYPE_ASSERT,"(partitionIndex < population->partitionCount)","%s"
                       );
   }
-  if (param_1->bucketsAreChanging != false) {
+  if (population->bucketsAreChanging != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0xbf,ASSERT_TYPE_ASSERT,"(!population->bucketsAreChanging)","%s");
   }
-  param_1->bucketsAreChanging = true;
-  pSVar1 = param_1->buckets + param_3;
-  if (param_2 == (SpatialPartition_Population_Node *)0x0) {
+  population->bucketsAreChanging = true;
+  pSVar1 = population->buckets + partitionIndex;
+  if (newNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x32,ASSERT_TYPE_ASSERT,"(newNode)","%s");
@@ -801,19 +809,19 @@ SpatialPartition_Population_Add
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x33,ASSERT_TYPE_ASSERT,"(listHeadNode)","%s");
   }
-  uVar2 = (*param_1->getIndexFromNode)(param_1,param_2);
-  pSVar3 = (*param_1->getNodeFromIndex)(param_1,uVar2);
-  if (pSVar3 != param_2) {
+  uVar2 = (*population->getIndexFromNode)(population,newNode);
+  pSVar3 = (*population->getNodeFromIndex)(population,uVar2);
+  if (pSVar3 != newNode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x36,ASSERT_TYPE_ASSERT,
                        "(population->getNodeFromIndex( population, newNodeIndex ) == newNode)","%s")
     ;
   }
-  param_2->spatialNodeNext = pSVar1->spatialNodeNext;
+  newNode->spatialNodeNext = pSVar1->spatialNodeNext;
   pSVar1->spatialNodeNext = uVar2;
-  param_1->currentPopulation = param_1->currentPopulation + 1;
-  param_1->bucketsAreChanging = false;
+  population->currentPopulation = population->currentPopulation + 1;
+  population->bucketsAreChanging = false;
   return;
 }
 
@@ -822,23 +830,23 @@ SpatialPartition_Population_Add
 
 void __cdecl
 SpatialPartition_Population_Remove
-          (SpatialPartition_Population *param_1,SpatialPartition_Population_Node *param_2,
-          uint param_3)
+          (SpatialPartition_Population *population,SpatialPartition_Population_Node *targetNode,
+          uint partitionIndex)
 
 {
   SpatialPartition_Population_Node *pSVar1;
   
-  if (param_1 == (SpatialPartition_Population *)0x0) {
+  if (population == (SpatialPartition_Population *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0xc9,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_2 == (SpatialPartition_Population_Node *)0x0) {
+  if (targetNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0xca,ASSERT_TYPE_ASSERT,"(targetNode)","%s");
   }
-  if (param_1->partitionCount <= param_3) {
+  if (population->partitionCount <= partitionIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0xcb,ASSERT_TYPE_ASSERT,
@@ -846,31 +854,31 @@ SpatialPartition_Population_Remove
                        "partitionIndex doesn\'t index population->partitionCount\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1->bucketsAreChanging != false) {
+  if (population->bucketsAreChanging != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0xcc,ASSERT_TYPE_ASSERT,"(!population->bucketsAreChanging)","%s");
   }
-  param_1->bucketsAreChanging = true;
-  if (param_2 == (SpatialPartition_Population_Node *)0x0) {
+  population->bucketsAreChanging = true;
+  if (targetNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x72,ASSERT_TYPE_ASSERT,"(targetNode)","%s");
   }
-  if (param_1->buckets + param_3 == (SpatialPartition_Population_Node *)0x0) {
+  if (population->buckets + partitionIndex == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x73,ASSERT_TYPE_ASSERT,"(listHeadNode)","%s");
   }
   pSVar1 = SpatialPartition_Population_FindPreviousNode<SpatialPartition_Population>
-                     (param_1,param_2,param_1->buckets + param_3);
+                     (population,targetNode,population->buckets + partitionIndex);
   if (pSVar1 != (SpatialPartition_Population_Node *)0x0) {
-    pSVar1->spatialNodeNext = param_2->spatialNodeNext;
-    param_1->currentPopulation = param_1->currentPopulation - 1;
-    param_1->bucketsAreChanging = false;
+    pSVar1->spatialNodeNext = targetNode->spatialNodeNext;
+    population->currentPopulation = population->currentPopulation - 1;
+    population->bucketsAreChanging = false;
     return;
   }
-  param_1->bucketsAreChanging = false;
+  population->bucketsAreChanging = false;
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                      ,0xd6,ASSERT_TYPE_ASSERT,"","Node was not found to remove!");
@@ -879,43 +887,43 @@ SpatialPartition_Population_Remove
 
 // 141700E90  SpatialPartition_Population_RemoveAll  (spatialpartition/spatialpartition_population.cpp:219)
 
-void __cdecl SpatialPartition_Population_RemoveAll(SpatialPartition_Population *param_1)
+void __cdecl SpatialPartition_Population_RemoveAll(SpatialPartition_Population *population)
 
 {
   SpatialPartition_Population_Node *pSVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  if (param_1 == (SpatialPartition_Population *)0x0) {
+  if (population == (SpatialPartition_Population *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0xdc,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_1->bucketsAreChanging == false) {
+  if (population->bucketsAreChanging == false) {
     uVar3 = 0;
-    param_1->bucketsAreChanging = true;
-    if (param_1->partitionCount == 0) {
-      param_1->currentPopulation = 0;
-      param_1->bucketsAreChanging = false;
+    population->bucketsAreChanging = true;
+    if (population->partitionCount == 0) {
+      population->currentPopulation = 0;
+      population->bucketsAreChanging = false;
       return;
     }
     do {
-      if (param_1->buckets + uVar3 == (SpatialPartition_Population_Node *)0x0) {
+      if (population->buckets + uVar3 == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                            ,0x9e,ASSERT_TYPE_ASSERT,"(listHeadNode)","%s");
       }
-      uVar2 = param_1->buckets[uVar3].spatialNodeNext;
+      uVar2 = population->buckets[uVar3].spatialNodeNext;
       while (uVar2 != 0xffffffff) {
-        pSVar1 = (*param_1->getNodeFromIndex)(param_1,uVar2);
+        pSVar1 = (*population->getNodeFromIndex)(population,uVar2);
         pSVar1->spatialNodeNext = 0xffffffff;
         uVar2 = 0xffffffff;
       }
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
-    } while (uVar2 < param_1->partitionCount);
-    param_1->currentPopulation = 0;
-    param_1->bucketsAreChanging = false;
+    } while (uVar2 < population->partitionCount);
+    population->currentPopulation = 0;
+    population->bucketsAreChanging = false;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -928,7 +936,7 @@ void __cdecl SpatialPartition_Population_RemoveAll(SpatialPartition_Population *
 
 uint __cdecl
 SpatialPartition_TransientPopulation_GetLocalPartitionIndex
-          (SpatialPartition_TransientPopulation *param_1,uint param_2)
+          (SpatialPartition_TransientPopulation *population,uint partitionIndex)
 
 {
   uint uVar1;
@@ -940,14 +948,14 @@ SpatialPartition_TransientPopulation_GetLocalPartitionIndex
   uint *puVar7;
   ulonglong uVar8;
   
-  if (param_1 == (SpatialPartition_TransientPopulation *)0x0) {
+  if (population == (SpatialPartition_TransientPopulation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0xea,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_1->partitionCount != 0) {
-    puVar6 = param_1->partitionIds;
-    puVar4 = puVar6 + param_1->partitionCount;
+  if (population->partitionCount != 0) {
+    puVar6 = population->partitionIds;
+    puVar4 = puVar6 + population->partitionCount;
     if ((puVar6 != puVar4) && (puVar2 = puVar6 + 1, puVar2 != puVar4)) {
       uVar5 = *puVar6;
       do {
@@ -963,8 +971,8 @@ SpatialPartition_TransientPopulation_GetLocalPartitionIndex
         uVar5 = uVar1;
       } while (puVar2 != puVar4);
     }
-    puVar4 = param_1->partitionIds;
-    puVar2 = puVar4 + param_1->partitionCount;
+    puVar4 = population->partitionIds;
+    puVar2 = puVar4 + population->partitionCount;
     puVar6 = puVar2 + -1;
     puVar7 = puVar2;
     if (puVar4 <= puVar6) {
@@ -974,8 +982,8 @@ SpatialPartition_TransientPopulation_GetLocalPartitionIndex
           lVar3 = lVar3 + 1;
         }
         puVar7 = puVar4 + (lVar3 >> 1);
-        if ((int)(param_2 - *puVar7) < 1) {
-          if (-1 < (int)(param_2 - *puVar7)) break;
+        if ((int)(partitionIndex - *puVar7) < 1) {
+          if (-1 < (int)(partitionIndex - *puVar7)) break;
           puVar6 = puVar7 + -1;
         }
         else {
@@ -992,8 +1000,8 @@ SpatialPartition_TransientPopulation_GetLocalPartitionIndex
                            "( bucketIdPtr ) < ( population->partitionIds + population->partitionCount )"
                            ,"%s < %s\n\t%p, %p");
       }
-      if (param_1->partitionIds <= puVar7) {
-        uVar8 = (longlong)puVar7 - (longlong)param_1->partitionIds >> 2;
+      if (population->partitionIds <= puVar7) {
+        uVar8 = (longlong)puVar7 - (longlong)population->partitionIds >> 2;
         if ((-1 < (longlong)uVar8) && (uVar8 < 0x100000000)) {
           return (uint)uVar8;
         }
@@ -1015,29 +1023,30 @@ SpatialPartition_TransientPopulation_GetLocalPartitionIndex
 
 void __cdecl
 SpatialPartition_TransientPopulation_Add
-          (SpatialPartition_TransientPopulation *param_1,SpatialPartition_Population_Node *param_2,
-          uint param_3)
+          (SpatialPartition_TransientPopulation *population,
+          SpatialPartition_Population_Node *newNode,uint partitionLocalIndex)
 
 {
-  if (param_1 == (SpatialPartition_TransientPopulation *)0x0) {
+  if (population == (SpatialPartition_TransientPopulation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0xfe,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_2 == (SpatialPartition_Population_Node *)0x0) {
+  if (newNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0xff,ASSERT_TYPE_ASSERT,"(newNode)","%s");
   }
-  if (param_1->partitionCount <= param_3) {
+  if (population->partitionCount <= partitionLocalIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x100,ASSERT_TYPE_ASSERT,
                        "(partitionLocalIndex < population->partitionCount)","%s");
   }
   SpatialPartition_TransientPopulation_AddToList
-            (param_1,param_2,param_1->buckets + param_3,param_1->bucketTails + param_3);
-  param_1->currentPopulation = param_1->currentPopulation + 1;
+            (population,newNode,population->buckets + partitionLocalIndex,
+             population->bucketTails + partitionLocalIndex);
+  population->currentPopulation = population->currentPopulation + 1;
   return;
 }
 
@@ -1046,23 +1055,23 @@ SpatialPartition_TransientPopulation_Add
 
 void __cdecl
 SpatialPartition_TransientPopulation_Remove
-          (SpatialPartition_TransientPopulation *param_1,SpatialPartition_Population_Node *param_2,
-          uint param_3)
+          (SpatialPartition_TransientPopulation *population,
+          SpatialPartition_Population_Node *targetNode,uint partitionLocalIndex)
 
 {
   bool bVar1;
   
-  if (param_1 == (SpatialPartition_TransientPopulation *)0x0) {
+  if (population == (SpatialPartition_TransientPopulation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x109,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_2 == (SpatialPartition_Population_Node *)0x0) {
+  if (targetNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x10a,ASSERT_TYPE_ASSERT,"(targetNode)","%s");
   }
-  if (param_1->partitionCount <= param_3) {
+  if (population->partitionCount <= partitionLocalIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x10b,ASSERT_TYPE_ASSERT,
@@ -1071,15 +1080,16 @@ SpatialPartition_TransientPopulation_Remove
                        "partitionLocalIndex doesn\'t index population->partitionCount\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1->bucketTails + param_3 == (SpatialPartition_Population_Node *)0x0) {
+  if (population->bucketTails + partitionLocalIndex == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x95,ASSERT_TYPE_ASSERT,"(listTailNode)","%s");
   }
   bVar1 = SpatialPartition_Population_RemoveFromList_Common<SpatialPartition_TransientPopulation>
-                    (param_1,param_2,param_1->buckets + param_3,param_1->bucketTails + param_3);
+                    (population,targetNode,population->buckets + partitionLocalIndex,
+                     population->bucketTails + partitionLocalIndex);
   if (bVar1) {
-    param_1->currentPopulation = param_1->currentPopulation - 1;
+    population->currentPopulation = population->currentPopulation - 1;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1092,18 +1102,18 @@ SpatialPartition_TransientPopulation_Remove
 
 void __cdecl
 SpatialPartition_TransientPopulation_AddByPopulationIndex
-          (SpatialPartition_TransientPopulation *param_1,SpatialPartition_Population_Node *param_2,
-          uint param_3)
+          (SpatialPartition_TransientPopulation *population,SpatialPartition_Population_Node *node,
+          uint partitionIndex)
 
 {
   uint uVar1;
   
-  if (param_1 == (SpatialPartition_TransientPopulation *)0x0) {
+  if (population == (SpatialPartition_TransientPopulation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x118,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  uVar1 = SpatialPartition_TransientPopulation_GetLocalPartitionIndex(param_1,param_3);
+  uVar1 = SpatialPartition_TransientPopulation_GetLocalPartitionIndex(population,partitionIndex);
   if (uVar1 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
@@ -1113,25 +1123,25 @@ SpatialPartition_TransientPopulation_AddByPopulationIndex
                        "%s\n\tTrying to add node to a SpatialPartition_TransientPopulation for partition index %i not found.\n"
                       );
   }
-  if (param_1 == (SpatialPartition_TransientPopulation *)0x0) {
+  if (population == (SpatialPartition_TransientPopulation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0xfe,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_2 == (SpatialPartition_Population_Node *)0x0) {
+  if (node == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0xff,ASSERT_TYPE_ASSERT,"(newNode)","%s");
   }
-  if (param_1->partitionCount <= uVar1) {
+  if (population->partitionCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x100,ASSERT_TYPE_ASSERT,
                        "(partitionLocalIndex < population->partitionCount)","%s");
   }
   SpatialPartition_TransientPopulation_AddToList
-            (param_1,param_2,param_1->buckets + uVar1,param_1->bucketTails + uVar1);
-  param_1->currentPopulation = param_1->currentPopulation + 1;
+            (population,node,population->buckets + uVar1,population->bucketTails + uVar1);
+  population->currentPopulation = population->currentPopulation + 1;
   return;
 }
 
@@ -1140,19 +1150,19 @@ SpatialPartition_TransientPopulation_AddByPopulationIndex
 
 void __cdecl
 SpatialPartition_TransientPopulation_RemoveByPopulationIndex
-          (SpatialPartition_TransientPopulation *param_1,SpatialPartition_Population_Node *param_2,
-          uint param_3)
+          (SpatialPartition_TransientPopulation *population,SpatialPartition_Population_Node *node,
+          uint partitionIndex)
 
 {
   bool bVar1;
   uint uVar2;
   
-  if (param_1 == (SpatialPartition_TransientPopulation *)0x0) {
+  if (population == (SpatialPartition_TransientPopulation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x121,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  uVar2 = SpatialPartition_TransientPopulation_GetLocalPartitionIndex(param_1,param_3);
+  uVar2 = SpatialPartition_TransientPopulation_GetLocalPartitionIndex(population,partitionIndex);
   if (uVar2 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
@@ -1162,17 +1172,17 @@ SpatialPartition_TransientPopulation_RemoveByPopulationIndex
                        "%s\n\tTrying to remove node to a SpatialPartition_TransientPopulation for partition index %i not found.\n"
                       );
   }
-  if (param_1 == (SpatialPartition_TransientPopulation *)0x0) {
+  if (population == (SpatialPartition_TransientPopulation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x109,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_2 == (SpatialPartition_Population_Node *)0x0) {
+  if (node == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x10a,ASSERT_TYPE_ASSERT,"(targetNode)","%s");
   }
-  if (param_1->partitionCount <= uVar2) {
+  if (population->partitionCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x10b,ASSERT_TYPE_ASSERT,
@@ -1181,15 +1191,15 @@ SpatialPartition_TransientPopulation_RemoveByPopulationIndex
                        "partitionLocalIndex doesn\'t index population->partitionCount\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1->bucketTails + uVar2 == (SpatialPartition_Population_Node *)0x0) {
+  if (population->bucketTails + uVar2 == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x95,ASSERT_TYPE_ASSERT,"(listTailNode)","%s");
   }
   bVar1 = SpatialPartition_Population_RemoveFromList_Common<SpatialPartition_TransientPopulation>
-                    (param_1,param_2,param_1->buckets + uVar2,param_1->bucketTails + uVar2);
+                    (population,node,population->buckets + uVar2,population->bucketTails + uVar2);
   if (bVar1) {
-    param_1->currentPopulation = param_1->currentPopulation - 1;
+    population->currentPopulation = population->currentPopulation - 1;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1202,7 +1212,7 @@ SpatialPartition_TransientPopulation_RemoveByPopulationIndex
 
 void __cdecl
 SpatialPartition_Population_AddTransientPopulation
-          (SpatialPartition_Population *param_1,SpatialPartition_TransientPopulation *param_2)
+          (SpatialPartition_Population *population,SpatialPartition_TransientPopulation *subpop)
 
 {
   SpatialPartition_Population_Node *pSVar1;
@@ -1211,41 +1221,41 @@ SpatialPartition_Population_AddTransientPopulation
   uint uVar4;
   ulonglong uVar5;
   
-  if (param_1 == (SpatialPartition_Population *)0x0) {
+  if (population == (SpatialPartition_Population *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x12a,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_2 == (SpatialPartition_TransientPopulation *)0x0) {
+  if (subpop == (SpatialPartition_TransientPopulation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,299,ASSERT_TYPE_ASSERT,"(subpop)","%s");
   }
-  if (param_1->partitionCount < param_2->partitionCount) {
+  if (population->partitionCount < subpop->partitionCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,300,ASSERT_TYPE_ASSERT,
                        "( subpop->partitionCount ) <= ( population->partitionCount )",
                        "%s <= %s\n\t%u, %u");
   }
-  if (param_1->bucketsAreChanging != false) {
+  if (population->bucketsAreChanging != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x12d,ASSERT_TYPE_ASSERT,"(!population->bucketsAreChanging)","%s");
   }
   uVar5 = 0;
-  param_1->bucketsAreChanging = true;
-  if (param_2->partitionCount != 0) {
+  population->bucketsAreChanging = true;
+  if (subpop->partitionCount != 0) {
     do {
-      if (param_2->buckets[uVar5].spatialNodeNext != 0xffffffff) {
-        if (param_2->bucketTails[uVar5].spatialNodeNext == 0xffffffff) {
+      if (subpop->buckets[uVar5].spatialNodeNext != 0xffffffff) {
+        if (subpop->bucketTails[uVar5].spatialNodeNext == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                              ,0x133,ASSERT_TYPE_ASSERT,
                              "( subpop->bucketTails[partitionLocalIndex].spatialNodeNext ) != ( SPATIAL_PARTITION_POPULATION_NODE_INDEX_NONE )"
                              ,"%s != %s\n\t%u, %u");
         }
-        if (param_1->partitionCount <= param_2->partitionIds[uVar5]) {
+        if (population->partitionCount <= subpop->partitionIds[uVar5]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                              ,0x135,ASSERT_TYPE_ASSERT,
@@ -1254,8 +1264,8 @@ SpatialPartition_Population_AddTransientPopulation
                              "partitionIndex doesn\'t index population->partitionCount\n\t%i not in [0, %i)"
                             );
         }
-        pSVar2 = param_2->buckets;
-        pSVar1 = param_1->buckets + param_2->partitionIds[uVar5];
+        pSVar2 = subpop->buckets;
+        pSVar1 = population->buckets + subpop->partitionIds[uVar5];
         if (pSVar1 == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
@@ -1266,21 +1276,21 @@ SpatialPartition_Population_AddTransientPopulation
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                              ,0x15a,ASSERT_TYPE_ASSERT,"(subpopListHeadNode)","%s");
         }
-        if (param_2->bucketTails + uVar5 == (SpatialPartition_Population_Node *)0x0) {
+        if (subpop->bucketTails + uVar5 == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                              ,0x15b,ASSERT_TYPE_ASSERT,"(subpopListTailNode)","%s");
         }
-        pSVar3 = (*param_2->getNodeFromIndex)(param_2,param_2->bucketTails[uVar5].spatialNodeNext);
+        pSVar3 = (*subpop->getNodeFromIndex)(subpop,subpop->bucketTails[uVar5].spatialNodeNext);
         pSVar3->spatialNodeNext = pSVar1->spatialNodeNext;
         pSVar1->spatialNodeNext = pSVar2[uVar5].spatialNodeNext;
       }
       uVar4 = (int)uVar5 + 1;
       uVar5 = (ulonglong)uVar4;
-    } while (uVar4 < param_2->partitionCount);
+    } while (uVar4 < subpop->partitionCount);
   }
-  param_1->currentPopulation = param_1->currentPopulation + param_2->currentPopulation;
-  param_1->bucketsAreChanging = false;
+  population->currentPopulation = population->currentPopulation + subpop->currentPopulation;
+  population->bucketsAreChanging = false;
   return;
 }
 
@@ -1289,48 +1299,48 @@ SpatialPartition_Population_AddTransientPopulation
 
 void __cdecl
 SpatialPartition_Population_RemoveTransientPopulation
-          (SpatialPartition_Population *param_1,SpatialPartition_TransientPopulation *param_2)
+          (SpatialPartition_Population *population,SpatialPartition_TransientPopulation *subpop)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  if (param_1 == (SpatialPartition_Population *)0x0) {
+  if (population == (SpatialPartition_Population *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x140,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_2 == (SpatialPartition_TransientPopulation *)0x0) {
+  if (subpop == (SpatialPartition_TransientPopulation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x141,ASSERT_TYPE_ASSERT,"(subpop)","%s");
   }
-  if (param_1->partitionCount < param_2->partitionCount) {
+  if (population->partitionCount < subpop->partitionCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x142,ASSERT_TYPE_ASSERT,
                        "( subpop->partitionCount ) <= ( population->partitionCount )",
                        "%s <= %s\n\t%u, %u");
   }
-  if (param_2->currentPopulation <= param_1->currentPopulation) {
-    if (param_1->bucketsAreChanging != false) {
+  if (subpop->currentPopulation <= population->currentPopulation) {
+    if (population->bucketsAreChanging != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                          ,0x144,ASSERT_TYPE_ASSERT,"(!population->bucketsAreChanging)","%s");
     }
     uVar2 = 0;
-    param_1->bucketsAreChanging = true;
-    if (param_2->partitionCount != 0) {
+    population->bucketsAreChanging = true;
+    if (subpop->partitionCount != 0) {
       do {
-        if (param_2->buckets[uVar2].spatialNodeNext != 0xffffffff) {
-          if (param_2->bucketTails[uVar2].spatialNodeNext == 0xffffffff) {
+        if (subpop->buckets[uVar2].spatialNodeNext != 0xffffffff) {
+          if (subpop->bucketTails[uVar2].spatialNodeNext == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                                ,0x14b,ASSERT_TYPE_ASSERT,
                                "( subpop->bucketTails[partitionLocalIndex].spatialNodeNext ) != ( SPATIAL_PARTITION_POPULATION_NODE_INDEX_NONE )"
                                ,"%s != %s\n\t%u, %u");
           }
-          if (param_1->partitionCount <= param_2->partitionIds[uVar2]) {
+          if (population->partitionCount <= subpop->partitionIds[uVar2]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                                ,0x14d,ASSERT_TYPE_ASSERT,
@@ -1340,15 +1350,15 @@ SpatialPartition_Population_RemoveTransientPopulation
                               );
           }
           SpatialPartition_Population_RemoveTransientPopulationList
-                    (param_1,param_2,param_1->buckets + param_2->partitionIds[uVar2],
-                     param_2->buckets + uVar2,param_2->bucketTails + uVar2);
+                    (population,subpop,population->buckets + subpop->partitionIds[uVar2],
+                     subpop->buckets + uVar2,subpop->bucketTails + uVar2);
         }
         uVar1 = (int)uVar2 + 1;
         uVar2 = (ulonglong)uVar1;
-      } while (uVar1 < param_2->partitionCount);
+      } while (uVar1 < subpop->partitionCount);
     }
-    param_1->currentPopulation = param_1->currentPopulation - param_2->currentPopulation;
-    param_1->bucketsAreChanging = false;
+    population->currentPopulation = population->currentPopulation - subpop->currentPopulation;
+    population->bucketsAreChanging = false;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1363,36 +1373,37 @@ SpatialPartition_Population_RemoveTransientPopulation
 
 void __cdecl
 SpatialPartition_Population_AddTransientPopulationList
-          (SpatialPartition_Population *param_1,SpatialPartition_TransientPopulation *param_2,
-          SpatialPartition_Population_Node *param_3,SpatialPartition_Population_Node *param_4,
-          SpatialPartition_Population_Node *param_5)
+          (SpatialPartition_Population *__formal,SpatialPartition_TransientPopulation *subpop,
+          SpatialPartition_Population_Node *populationListHeadNode,
+          SpatialPartition_Population_Node *subpopListHeadNode,
+          SpatialPartition_Population_Node *subpopListTailNode)
 
 {
   SpatialPartition_Population_Node *pSVar1;
   
-  if (param_2 == (SpatialPartition_TransientPopulation *)0x0) {
+  if (subpop == (SpatialPartition_TransientPopulation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x158,ASSERT_TYPE_ASSERT,"(subpop)","%s");
   }
-  if (param_3 == (SpatialPartition_Population_Node *)0x0) {
+  if (populationListHeadNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x159,ASSERT_TYPE_ASSERT,"(populationListHeadNode)","%s");
   }
-  if (param_4 == (SpatialPartition_Population_Node *)0x0) {
+  if (subpopListHeadNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x15a,ASSERT_TYPE_ASSERT,"(subpopListHeadNode)","%s");
   }
-  if (param_5 == (SpatialPartition_Population_Node *)0x0) {
+  if (subpopListTailNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x15b,ASSERT_TYPE_ASSERT,"(subpopListTailNode)","%s");
   }
-  pSVar1 = (*param_2->getNodeFromIndex)(param_2,param_5->spatialNodeNext);
-  pSVar1->spatialNodeNext = param_3->spatialNodeNext;
-  param_3->spatialNodeNext = param_4->spatialNodeNext;
+  pSVar1 = (*subpop->getNodeFromIndex)(subpop,subpopListTailNode->spatialNodeNext);
+  pSVar1->spatialNodeNext = populationListHeadNode->spatialNodeNext;
+  populationListHeadNode->spatialNodeNext = subpopListHeadNode->spatialNodeNext;
   return;
 }
 
@@ -1401,53 +1412,54 @@ SpatialPartition_Population_AddTransientPopulationList
 
 void __cdecl
 SpatialPartition_Population_RemoveTransientPopulationList
-          (SpatialPartition_Population *param_1,SpatialPartition_TransientPopulation *param_2,
-          SpatialPartition_Population_Node *param_3,SpatialPartition_Population_Node *param_4,
-          SpatialPartition_Population_Node *param_5)
+          (SpatialPartition_Population *population,SpatialPartition_TransientPopulation *subpop,
+          SpatialPartition_Population_Node *populationListHeadNode,
+          SpatialPartition_Population_Node *subpopListHeadNode,
+          SpatialPartition_Population_Node *subpopListTailNode)
 
 {
   SpatialPartition_Population_Node *pSVar1;
   SpatialPartition_Population_Node *pSVar2;
   
-  if (param_1 == (SpatialPartition_Population *)0x0) {
+  if (population == (SpatialPartition_Population *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x165,ASSERT_TYPE_ASSERT,"(population)","%s");
   }
-  if (param_2 == (SpatialPartition_TransientPopulation *)0x0) {
+  if (subpop == (SpatialPartition_TransientPopulation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x166,ASSERT_TYPE_ASSERT,"(subpop)","%s");
   }
-  if (param_3 == (SpatialPartition_Population_Node *)0x0) {
+  if (populationListHeadNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x167,ASSERT_TYPE_ASSERT,"(populationListHeadNode)","%s");
   }
-  if (param_4 == (SpatialPartition_Population_Node *)0x0) {
+  if (subpopListHeadNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x168,ASSERT_TYPE_ASSERT,"(subpopListHeadNode)","%s");
   }
-  if (param_5 == (SpatialPartition_Population_Node *)0x0) {
+  if (subpopListTailNode == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x169,ASSERT_TYPE_ASSERT,"(subpopListTailNode)","%s");
   }
-  pSVar1 = (*param_2->getNodeFromIndex)(param_2,param_4->spatialNodeNext);
+  pSVar1 = (*subpop->getNodeFromIndex)(subpop,subpopListHeadNode->spatialNodeNext);
   if (pSVar1 == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x16d,ASSERT_TYPE_ASSERT,"(subPopBeginNode)","%s");
   }
-  pSVar2 = (*param_2->getNodeFromIndex)(param_2,param_5->spatialNodeNext);
+  pSVar2 = (*subpop->getNodeFromIndex)(subpop,subpopListTailNode->spatialNodeNext);
   if (pSVar2 == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"
                        ,0x16f,ASSERT_TYPE_ASSERT,"(subpopTailNode)","%s");
   }
   pSVar1 = SpatialPartition_Population_FindPreviousNode<SpatialPartition_Population>
-                     (param_1,pSVar1,param_3);
+                     (population,pSVar1,populationListHeadNode);
   if (pSVar1 == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population.cpp"

@@ -3,10 +3,10 @@
 // 142B5B1D0  hkMemorySnapshot  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/util/hkmemorysnapshot.cpp:30)
 
 hkMemorySnapshot * __thiscall
-hkMemorySnapshot::hkMemorySnapshot(hkMemorySnapshot *this,hkMemoryAllocator *param_1)
+hkMemorySnapshot::hkMemorySnapshot(hkMemorySnapshot *this,hkMemoryAllocator *a)
 
 {
-  this->m_mem = param_1;
+  this->m_mem = a;
   (this->m_allocations).m_data = (Allocation *)0x0;
   (this->m_allocations).m_size = 0;
   (this->m_allocations).m_capacityAndFlags = -0x80000000;
@@ -16,7 +16,7 @@ hkMemorySnapshot::hkMemorySnapshot(hkMemorySnapshot *this,hkMemoryAllocator *par
   (this->m_callTree).m_nodes.m_data = (Node *)0x0;
   (this->m_callTree).m_nodes.m_size = 0;
   (this->m_callTree).m_nodes.m_capacityAndFlags = -0x80000000;
-  (this->m_callTree).m_allocator = param_1;
+  (this->m_callTree).m_allocator = a;
   (this->m_callTree).m_rootNode = -1;
   (this->m_callTree).m_firstFreeNode = -1;
   (this->m_memSysStatistics).m_data = (char *)0x0;
@@ -30,7 +30,7 @@ hkMemorySnapshot::hkMemorySnapshot(hkMemorySnapshot *this,hkMemoryAllocator *par
 // 142B5AEE0  hkMemorySnapshot  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/util/hkmemorysnapshot.cpp:35)
 
 hkMemorySnapshot * __thiscall
-hkMemorySnapshot::hkMemorySnapshot(hkMemorySnapshot *this,hkMemorySnapshot *param_1)
+hkMemorySnapshot::hkMemorySnapshot(hkMemorySnapshot *this,hkMemorySnapshot *rhs)
 
 {
   undefined8 *puVar1;
@@ -52,22 +52,22 @@ hkMemorySnapshot::hkMemorySnapshot(hkMemorySnapshot *this,hkMemorySnapshot *para
   Provider *pPVar17;
   longlong lVar18;
   
-  this->m_mem = param_1->m_mem;
+  this->m_mem = rhs->m_mem;
   (this->m_allocations).m_capacityAndFlags = -0x80000000;
   (this->m_allocations).m_data = (Allocation *)0x0;
   (this->m_allocations).m_size = 0;
   (this->m_providers).m_data = (Provider *)0x0;
   (this->m_providers).m_size = 0;
   (this->m_providers).m_capacityAndFlags = -0x80000000;
-  hkStackTracer::CallTree::CallTree(&this->m_callTree,&param_1->m_callTree);
+  hkStackTracer::CallTree::CallTree(&this->m_callTree,&rhs->m_callTree);
   (this->m_memSysStatistics).m_data = (char *)0x0;
   (this->m_memSysStatistics).m_size = 0;
   (this->m_memSysStatistics).m_capacityAndFlags = -0x80000000;
-  this->m_areAllOtherThreadsAssumedToBePaused = param_1->m_areAllOtherThreadsAssumedToBePaused;
-  iVar14 = (param_1->m_allocations).m_size;
+  this->m_areAllOtherThreadsAssumedToBePaused = rhs->m_areAllOtherThreadsAssumedToBePaused;
+  iVar14 = (rhs->m_allocations).m_size;
   lVar18 = (longlong)iVar14;
   iVar10 = (this->m_allocations).m_size;
-  pAVar2 = (param_1->m_allocations).m_data;
+  pAVar2 = (rhs->m_allocations).m_data;
   uVar6 = (this->m_allocations).m_capacityAndFlags & 0x3fffffff;
   uVar13 = iVar10 + iVar14;
   if ((int)uVar6 < (int)uVar13) {
@@ -103,7 +103,7 @@ hkMemorySnapshot::hkMemorySnapshot(hkMemorySnapshot *this,hkMemorySnapshot *para
   }
   (this->m_allocations).m_size = uVar13;
   iVar14 = 0;
-  if (0 < (param_1->m_providers).m_size) {
+  if (0 < (rhs->m_providers).m_size) {
     lVar18 = 0;
     do {
       uVar6 = (this->m_providers).m_size;
@@ -122,8 +122,8 @@ hkMemorySnapshot::hkMemorySnapshot(hkMemorySnapshot *this,hkMemorySnapshot *para
       }
       pPVar17 = pPVar17 + (int)uVar6;
       (this->m_providers).m_size = uVar6 + 1;
-      hkString::strNcpy(pPVar17->m_name,0x20,(param_1->m_providers).m_data[iVar14].m_name,0x20);
-      pPVar11 = (param_1->m_providers).m_data;
+      hkString::strNcpy(pPVar17->m_name,0x20,(rhs->m_providers).m_data[iVar14].m_name,0x20);
+      pPVar11 = (rhs->m_providers).m_data;
       uVar13 = (pPVar17->m_parentIndices).m_capacityAndFlags & 0x3fffffff;
       iVar10 = *(int *)(pPVar11->m_name + lVar18 + 0x28);
       lVar15 = *(longlong *)(pPVar11->m_name + lVar18 + 0x20);
@@ -154,7 +154,7 @@ hkMemorySnapshot::hkMemorySnapshot(hkMemorySnapshot *this,hkMemorySnapshot *para
       iVar14 = iVar14 + 1;
       (pPVar17->m_parentIndices).m_size = uVar6;
       lVar18 = lVar18 + 0x30;
-    } while (iVar14 < (param_1->m_providers).m_size);
+    } while (iVar14 < (rhs->m_providers).m_size);
   }
   return this;
 }
@@ -162,18 +162,18 @@ hkMemorySnapshot::hkMemorySnapshot(hkMemorySnapshot *this,hkMemorySnapshot *para
 
 // 142B5C000  setAllocator  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/util/hkmemorysnapshot.cpp:46)
 
-void __thiscall hkMemorySnapshot::setAllocator(hkMemorySnapshot *this,hkMemoryAllocator *param_1)
+void __thiscall hkMemorySnapshot::setAllocator(hkMemorySnapshot *this,hkMemoryAllocator *a)
 
 {
-  this->m_mem = param_1;
-  (this->m_callTree).m_allocator = param_1;
+  this->m_mem = a;
+  (this->m_callTree).m_allocator = a;
   return;
 }
 
 
 // 142B5B270  operator==  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/util/hkmemorysnapshot.cpp:52)
 
-hkBool __thiscall hkMemorySnapshot::operator==(hkMemorySnapshot *this,hkMemorySnapshot *param_1)
+hkBool __thiscall hkMemorySnapshot::operator==(hkMemorySnapshot *this,hkMemorySnapshot *rhs)
 
 {
   int iVar1;
@@ -199,18 +199,18 @@ hkBool __thiscall hkMemorySnapshot::operator==(hkMemorySnapshot *this,hkMemorySn
         pAVar2 = pAVar2 + 1;
       } while (lVar5 < iVar1);
     }
-    *(undefined1 *)&param_1->m_mem = 1;
-    return (hkBool)(char)param_1;
+    *(undefined1 *)&rhs->m_mem = 1;
+    return (hkBool)(char)rhs;
   }
 LAB_142b5b2d1:
-  *(undefined1 *)&param_1->m_mem = 0;
-  return (hkBool)(char)param_1;
+  *(undefined1 *)&rhs->m_mem = 0;
+  return (hkBool)(char)rhs;
 }
 
 
 // 142B5BF10  move  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/util/hkmemorysnapshot.cpp:70)
 
-void __thiscall hkMemorySnapshot::move(hkMemorySnapshot *this,hkMemorySnapshot *param_1)
+void __thiscall hkMemorySnapshot::move(hkMemorySnapshot *this,hkMemorySnapshot *rhs)
 
 {
   int iVar1;
@@ -219,35 +219,35 @@ void __thiscall hkMemorySnapshot::move(hkMemorySnapshot *this,hkMemorySnapshot *
   char *pcVar4;
   
   clear(this);
-  this->m_mem = param_1->m_mem;
-  iVar1 = (param_1->m_allocations).m_capacityAndFlags;
-  iVar2 = (param_1->m_allocations).m_size;
-  param_1->m_mem = (hkMemoryAllocator *)0x0;
-  (this->m_allocations).m_data = (param_1->m_allocations).m_data;
+  this->m_mem = rhs->m_mem;
+  iVar1 = (rhs->m_allocations).m_capacityAndFlags;
+  iVar2 = (rhs->m_allocations).m_size;
+  rhs->m_mem = (hkMemoryAllocator *)0x0;
+  (this->m_allocations).m_data = (rhs->m_allocations).m_data;
   (this->m_allocations).m_size = iVar2;
   (this->m_allocations).m_capacityAndFlags = iVar1;
-  (param_1->m_allocations).m_data = (Allocation *)0x0;
-  (param_1->m_allocations).m_size = 0;
-  (param_1->m_allocations).m_capacityAndFlags = -0x80000000;
-  iVar1 = (param_1->m_providers).m_capacityAndFlags;
-  pPVar3 = (param_1->m_providers).m_data;
-  (this->m_providers).m_size = (param_1->m_providers).m_size;
+  (rhs->m_allocations).m_data = (Allocation *)0x0;
+  (rhs->m_allocations).m_size = 0;
+  (rhs->m_allocations).m_capacityAndFlags = -0x80000000;
+  iVar1 = (rhs->m_providers).m_capacityAndFlags;
+  pPVar3 = (rhs->m_providers).m_data;
+  (this->m_providers).m_size = (rhs->m_providers).m_size;
   (this->m_providers).m_capacityAndFlags = iVar1;
   (this->m_providers).m_data = pPVar3;
-  (param_1->m_providers).m_data = (Provider *)0x0;
-  (param_1->m_providers).m_size = 0;
-  (param_1->m_providers).m_capacityAndFlags = -0x80000000;
-  iVar1 = (param_1->m_memSysStatistics).m_capacityAndFlags;
-  pcVar4 = (param_1->m_memSysStatistics).m_data;
-  (this->m_memSysStatistics).m_size = (param_1->m_memSysStatistics).m_size;
+  (rhs->m_providers).m_data = (Provider *)0x0;
+  (rhs->m_providers).m_size = 0;
+  (rhs->m_providers).m_capacityAndFlags = -0x80000000;
+  iVar1 = (rhs->m_memSysStatistics).m_capacityAndFlags;
+  pcVar4 = (rhs->m_memSysStatistics).m_data;
+  (this->m_memSysStatistics).m_size = (rhs->m_memSysStatistics).m_size;
   (this->m_memSysStatistics).m_capacityAndFlags = iVar1;
   (this->m_memSysStatistics).m_data = pcVar4;
-  (param_1->m_memSysStatistics).m_data = (char *)0x0;
-  (param_1->m_memSysStatistics).m_size = 0;
-  (param_1->m_memSysStatistics).m_capacityAndFlags = -0x80000000;
-  hkStackTracer::CallTree::swap(&this->m_callTree,&param_1->m_callTree);
-  hkString::memCpy(this->m_routerWiring,param_1->m_routerWiring,0x14);
-  this->m_areAllOtherThreadsAssumedToBePaused = param_1->m_areAllOtherThreadsAssumedToBePaused;
+  (rhs->m_memSysStatistics).m_data = (char *)0x0;
+  (rhs->m_memSysStatistics).m_size = 0;
+  (rhs->m_memSysStatistics).m_capacityAndFlags = -0x80000000;
+  hkStackTracer::CallTree::swap(&this->m_callTree,&rhs->m_callTree);
+  hkString::memCpy(this->m_routerWiring,rhs->m_routerWiring,0x14);
+  this->m_areAllOtherThreadsAssumedToBePaused = rhs->m_areAllOtherThreadsAssumedToBePaused;
   return;
 }
 
@@ -330,105 +330,104 @@ void __thiscall hkMemorySnapshot::clear(hkMemorySnapshot *this)
 void __cdecl
 hkAlgorithm::
 quickSortRecursive<hkMemorySnapshot::Allocation,unsigned_int_(__cdecl*)(hkMemorySnapshot::Allocation_const_&,hkMemorySnapshot::Allocation_const_&)>
-          (Allocation *param_1,int param_2,int param_3,
-          _func___cdecl_uint_Allocation_ptr_Allocation_ptr *param_4)
+          (Allocation *pArr,int d,int h,_func___cdecl_uint_Allocation_ptr_Allocation_ptr *cmpLess)
 
 {
   Allocation *pAVar1;
   Allocation *pAVar2;
-  int iVar3;
-  long64 lVar4;
-  void *pvVar5;
-  long64 lVar6;
+  int d_00;
+  long64 lVar3;
+  void *pvVar4;
+  long64 lVar5;
+  int iVar6;
   int iVar7;
-  int iVar8;
-  hkEnum<hkMemorySnapshot::StatusBits,signed_char> hVar9;
-  undefined7 uVar10;
+  hkEnum<hkMemorySnapshot::StatusBits,signed_char> hVar8;
+  undefined7 uVar9;
+  int iVar10;
   int iVar11;
-  int iVar12;
-  hkEnum<hkMemorySnapshot::StatusBits,signed_char> hVar13;
-  undefined7 uVar14;
+  hkEnum<hkMemorySnapshot::StatusBits,signed_char> hVar12;
+  undefined7 uVar13;
+  uint uVar14;
   uint uVar15;
-  uint uVar16;
+  ulonglong uVar16;
+  uint h_00;
   ulonglong uVar17;
-  uint uVar18;
-  ulonglong uVar19;
-  longlong lVar20;
+  longlong lVar18;
   Allocation local_48;
   
-  uVar19 = (ulonglong)param_2;
-  uVar17 = uVar19;
+  uVar17 = (ulonglong)d;
+  uVar16 = uVar17;
   do {
-    iVar3 = (int)uVar17;
-    uVar17 = uVar17 & 0xffffffff;
-    pAVar1 = param_1 + ((longlong)(iVar3 + param_3) >> 1);
+    d_00 = (int)uVar16;
+    uVar16 = uVar16 & 0xffffffff;
+    pAVar1 = pArr + ((longlong)(d_00 + h) >> 1);
     local_48.m_start = pAVar1->m_start;
     local_48.m_size = pAVar1->m_size;
     local_48.m_sourceId = pAVar1->m_sourceId;
     local_48.m_traceId = pAVar1->m_traceId;
     local_48.m_status.m_storage = (pAVar1->m_status).m_storage;
     local_48._25_7_ = *(undefined7 *)&pAVar1->field_0x19;
-    lVar20 = (longlong)param_3;
-    uVar18 = param_3;
+    lVar18 = (longlong)h;
+    h_00 = h;
     do {
-      uVar16 = (uint)uVar17;
-      uVar15 = (*param_4)(param_1 + (int)uVar16,&local_48);
-      while (uVar15 != 0) {
-        uVar16 = (int)uVar17 + 1;
-        uVar17 = (ulonglong)uVar16;
-        uVar19 = uVar19 + 1;
-        uVar15 = (*param_4)(param_1 + (int)uVar16,&local_48);
+      uVar15 = (uint)uVar16;
+      uVar14 = (*cmpLess)(pArr + (int)uVar15,&local_48);
+      while (uVar14 != 0) {
+        uVar15 = (int)uVar16 + 1;
+        uVar16 = (ulonglong)uVar15;
+        uVar17 = uVar17 + 1;
+        uVar14 = (*cmpLess)(pArr + (int)uVar15,&local_48);
       }
-      uVar15 = (*param_4)(&local_48,param_1 + (int)uVar18);
-      while (uVar15 != 0) {
-        uVar18 = uVar18 - 1;
-        lVar20 = lVar20 + -1;
-        uVar15 = (*param_4)(&local_48,param_1 + (int)uVar18);
+      uVar14 = (*cmpLess)(&local_48,pArr + (int)h_00);
+      while (uVar14 != 0) {
+        h_00 = h_00 - 1;
+        lVar18 = lVar18 + -1;
+        uVar14 = (*cmpLess)(&local_48,pArr + (int)h_00);
       }
-      if ((int)uVar18 < (int)uVar16) break;
-      if (uVar18 != uVar16) {
-        pAVar1 = param_1 + lVar20;
-        pvVar5 = pAVar1->m_start;
-        lVar6 = pAVar1->m_size;
-        iVar11 = pAVar1->m_sourceId;
-        iVar12 = pAVar1->m_traceId;
-        hVar13.m_storage = (pAVar1->m_status).m_storage;
-        uVar14 = *(undefined7 *)&pAVar1->field_0x19;
-        pAVar1 = param_1 + uVar19;
-        lVar4 = pAVar1->m_size;
-        iVar7 = pAVar1->m_sourceId;
-        iVar8 = pAVar1->m_traceId;
-        hVar9.m_storage = (pAVar1->m_status).m_storage;
-        uVar10 = *(undefined7 *)&pAVar1->field_0x19;
-        pAVar2 = param_1 + lVar20;
+      if ((int)h_00 < (int)uVar15) break;
+      if (h_00 != uVar15) {
+        pAVar1 = pArr + lVar18;
+        pvVar4 = pAVar1->m_start;
+        lVar5 = pAVar1->m_size;
+        iVar10 = pAVar1->m_sourceId;
+        iVar11 = pAVar1->m_traceId;
+        hVar12.m_storage = (pAVar1->m_status).m_storage;
+        uVar13 = *(undefined7 *)&pAVar1->field_0x19;
+        pAVar1 = pArr + uVar17;
+        lVar3 = pAVar1->m_size;
+        iVar6 = pAVar1->m_sourceId;
+        iVar7 = pAVar1->m_traceId;
+        hVar8.m_storage = (pAVar1->m_status).m_storage;
+        uVar9 = *(undefined7 *)&pAVar1->field_0x19;
+        pAVar2 = pArr + lVar18;
         pAVar2->m_start = pAVar1->m_start;
-        pAVar2->m_size = lVar4;
-        pAVar2->m_sourceId = iVar7;
-        pAVar2->m_traceId = iVar8;
-        pAVar2->m_status = (hkEnum<hkMemorySnapshot::StatusBits,signed_char>)hVar9.m_storage;
-        *(undefined7 *)&pAVar2->field_0x19 = uVar10;
-        pAVar1 = param_1 + uVar19;
-        pAVar1->m_start = pvVar5;
-        pAVar1->m_size = lVar6;
-        pAVar1->m_sourceId = iVar11;
-        pAVar1->m_traceId = iVar12;
-        pAVar1->m_status = (hkEnum<hkMemorySnapshot::StatusBits,signed_char>)hVar13.m_storage;
-        *(undefined7 *)&pAVar1->field_0x19 = uVar14;
+        pAVar2->m_size = lVar3;
+        pAVar2->m_sourceId = iVar6;
+        pAVar2->m_traceId = iVar7;
+        pAVar2->m_status = (hkEnum<hkMemorySnapshot::StatusBits,signed_char>)hVar8.m_storage;
+        *(undefined7 *)&pAVar2->field_0x19 = uVar9;
+        pAVar1 = pArr + uVar17;
+        pAVar1->m_start = pvVar4;
+        pAVar1->m_size = lVar5;
+        pAVar1->m_sourceId = iVar10;
+        pAVar1->m_traceId = iVar11;
+        pAVar1->m_status = (hkEnum<hkMemorySnapshot::StatusBits,signed_char>)hVar12.m_storage;
+        *(undefined7 *)&pAVar1->field_0x19 = uVar13;
       }
-      uVar18 = uVar18 - 1;
-      lVar20 = lVar20 + -1;
-      uVar16 = uVar16 + 1;
-      uVar17 = (ulonglong)uVar16;
-      uVar19 = uVar19 + 1;
-    } while ((int)uVar16 <= (int)uVar18);
-    if (iVar3 < (int)uVar18) {
+      h_00 = h_00 - 1;
+      lVar18 = lVar18 + -1;
+      uVar15 = uVar15 + 1;
+      uVar16 = (ulonglong)uVar15;
+      uVar17 = uVar17 + 1;
+    } while ((int)uVar15 <= (int)h_00);
+    if (d_00 < (int)h_00) {
       quickSortRecursive<hkMemorySnapshot::Allocation,unsigned_int_(__cdecl*)(hkMemorySnapshot::Allocation_const_&,hkMemorySnapshot::Allocation_const_&)>
-                (param_1,iVar3,uVar18,param_4);
+                (pArr,d_00,h_00,cmpLess);
     }
-    if (param_3 <= (int)uVar16) {
+    if (h <= (int)uVar15) {
       return;
     }
-    uVar17 = (ulonglong)uVar16;
+    uVar16 = (ulonglong)uVar15;
   } while( true );
 }
 
@@ -446,16 +445,16 @@ void __thiscall hkMemorySnapshot::~hkMemorySnapshot(hkMemorySnapshot *this)
 
 // 142B5BDF0  init  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/util/hkmemorysnapshot.cpp:103)
 
-void __thiscall hkMemorySnapshot::init(hkMemorySnapshot *this,hkMemorySystem *param_1)
+void __thiscall hkMemorySnapshot::init(hkMemorySnapshot *this,hkMemorySystem *memorySystem)
 
 {
   uint uVar1;
-  uint uVar2;
+  uint numElem;
   hkOstream local_68;
   hkArrayStreamWriter local_48;
   
-  if (param_1 == (hkMemorySystem *)0x0) {
-    param_1 = hkMemorySystem::getInstance();
+  if (memorySystem == (hkMemorySystem *)0x0) {
+    memorySystem = hkMemorySystem::getInstance();
   }
   local_48.m_allocator = this->m_mem;
   local_48.m_arr = &this->m_memSysStatistics;
@@ -464,22 +463,22 @@ void __thiscall hkMemorySnapshot::init(hkMemorySnapshot *this,hkMemorySystem *pa
   local_48._padding_ = (longlong)hkArrayStreamWriter::vftable;
   local_48.m_offset = (this->m_memSysStatistics).m_size;
   local_48.m_baseOffset = 0;
-  uVar2 = local_48.m_offset + 1;
+  numElem = local_48.m_offset + 1;
   local_48.m_ownerShip = ARRAY_BORROW;
   uVar1 = (this->m_memSysStatistics).m_capacityAndFlags & 0x3fffffff;
-  if ((int)uVar1 < (int)uVar2) {
+  if ((int)uVar1 < (int)numElem) {
     uVar1 = uVar1 * 2;
     if (0x3ffffffe < uVar1) {
       uVar1 = 0x3ffffffe;
     }
-    if ((int)uVar2 < (int)uVar1) {
-      uVar2 = uVar1;
+    if ((int)numElem < (int)uVar1) {
+      numElem = uVar1;
     }
-    hkArrayUtil::_reserve(local_48.m_allocator,local_48.m_arr,uVar2,1);
+    hkArrayUtil::_reserve(local_48.m_allocator,local_48.m_arr,numElem,1);
   }
   (local_48.m_arr)->m_data[(local_48.m_arr)->m_size] = '\0';
   hkOstream::hkOstream(&local_68,(hkStreamWriter *)&local_48);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,&local_68);
+  (**(code **)((longlong)*memorySystem + 0x48))(memorySystem,&local_68);
   hkOstream::~hkOstream(&local_68);
   hkArrayStreamWriter::~hkArrayStreamWriter(&local_48);
   return;
@@ -488,7 +487,7 @@ void __thiscall hkMemorySnapshot::init(hkMemorySnapshot *this,hkMemorySystem *pa
 
 // 142B5B470  addProvider  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/util/hkmemorysnapshot.cpp:115)
 
-int __thiscall hkMemorySnapshot::addProvider(hkMemorySnapshot *this,char *param_1,int param_2)
+int __thiscall hkMemorySnapshot::addProvider(hkMemorySnapshot *this,char *name,int parent)
 
 {
   int *piVar1;
@@ -514,15 +513,15 @@ int __thiscall hkMemorySnapshot::addProvider(hkMemorySnapshot *this,char *param_
   }
   pPVar4 = pPVar4 + (int)uVar5;
   (this->m_providers).m_size = uVar5 + 1;
-  hkString::strNcpy(pPVar4->m_name,0x20,param_1,0x1f);
+  hkString::strNcpy(pPVar4->m_name,0x20,name,0x1f);
   pPVar4->m_name[0x1f] = '\0';
-  if (param_2 != -1) {
+  if (parent != -1) {
     uVar5 = (pPVar4->m_parentIndices).m_size;
     if (uVar5 == ((pPVar4->m_parentIndices).m_capacityAndFlags & 0x3fffffffU)) {
       hkArrayUtil::_reserveMore(this->m_mem,&pPVar4->m_parentIndices,4);
       uVar5 = (pPVar4->m_parentIndices).m_size;
     }
-    (pPVar4->m_parentIndices).m_data[(int)uVar5] = param_2;
+    (pPVar4->m_parentIndices).m_data[(int)uVar5] = parent;
     piVar1 = &(pPVar4->m_parentIndices).m_size;
     *piVar1 = *piVar1 + 1;
   }
@@ -532,22 +531,22 @@ int __thiscall hkMemorySnapshot::addProvider(hkMemorySnapshot *this,char *param_
 
 // 142B5B3F0  addParentProvider  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/util/hkmemorysnapshot.cpp:126)
 
-void __thiscall hkMemorySnapshot::addParentProvider(hkMemorySnapshot *this,int param_1,int param_2)
+void __thiscall hkMemorySnapshot::addParentProvider(hkMemorySnapshot *this,int provider,int parent)
 
 {
-  hkArrayBase<int> *phVar1;
-  Provider *pPVar2;
-  uint uVar3;
+  hkArrayBase<int> *array;
+  Provider *pPVar1;
+  uint uVar2;
   
-  pPVar2 = (this->m_providers).m_data;
-  phVar1 = &pPVar2[param_1].m_parentIndices;
-  uVar3 = phVar1->m_size;
-  if (uVar3 == (pPVar2[param_1].m_parentIndices.m_capacityAndFlags & 0x3fffffffU)) {
-    hkArrayUtil::_reserveMore(this->m_mem,phVar1,4);
-    uVar3 = phVar1->m_size;
+  pPVar1 = (this->m_providers).m_data;
+  array = &pPVar1[provider].m_parentIndices;
+  uVar2 = array->m_size;
+  if (uVar2 == (pPVar1[provider].m_parentIndices.m_capacityAndFlags & 0x3fffffffU)) {
+    hkArrayUtil::_reserveMore(this->m_mem,array,4);
+    uVar2 = array->m_size;
   }
-  phVar1->m_data[(int)uVar3] = param_2;
-  phVar1->m_size = phVar1->m_size + 1;
+  array->m_data[(int)uVar2] = parent;
+  array->m_size = array->m_size + 1;
   return;
 }
 
@@ -556,8 +555,8 @@ void __thiscall hkMemorySnapshot::addParentProvider(hkMemorySnapshot *this,int p
 
 int __thiscall
 hkMemorySnapshot::addItem
-          (hkMemorySnapshot *this,int param_1,
-          hkEnum<hkMemorySnapshot::StatusBits,signed_char> param_2,void *param_3,long64 param_4)
+          (hkMemorySnapshot *this,int id,hkEnum<hkMemorySnapshot::StatusBits,signed_char> status,
+          void *address,long64 size)
 
 {
   int iVar1;
@@ -572,10 +571,10 @@ hkMemorySnapshot::addItem
   }
   pAVar3 = (this->m_allocations).m_data + (int)uVar2;
   (this->m_allocations).m_size = uVar2 + 1;
-  pAVar3->m_start = param_3;
-  pAVar3->m_sourceId = param_1;
-  (pAVar3->m_status).m_storage = param_2.m_storage;
-  pAVar3->m_size = param_4;
+  pAVar3->m_start = address;
+  pAVar3->m_sourceId = id;
+  (pAVar3->m_status).m_storage = status.m_storage;
+  pAVar3->m_size = size;
   pAVar3->m_traceId = -1;
   return iVar1;
 }
@@ -584,15 +583,15 @@ hkMemorySnapshot::addItem
 // 142B5C010  setCallStack  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/util/hkmemorysnapshot.cpp:144)
 
 void __thiscall
-hkMemorySnapshot::setCallStack(hkMemorySnapshot *this,int param_1,ulong64 *param_2,int param_3)
+hkMemorySnapshot::setCallStack(hkMemorySnapshot *this,int id,ulong64 *addresses,int numAddresses)
 
 {
   Allocation *pAVar1;
   int iVar2;
   
   pAVar1 = (this->m_allocations).m_data;
-  iVar2 = hkStackTracer::CallTree::insertCallStack(&this->m_callTree,param_2,param_3);
-  pAVar1[param_1].m_traceId = iVar2;
+  iVar2 = hkStackTracer::CallTree::insertCallStack(&this->m_callTree,addresses,numAddresses);
+  pAVar1[id].m_traceId = iVar2;
   return;
 }
 
@@ -601,27 +600,27 @@ hkMemorySnapshot::setCallStack(hkMemorySnapshot *this,int param_1,ulong64 *param
 
 void __thiscall
 hkMemorySnapshot::setRouterWiring
-          (hkMemorySnapshot *this,int param_1,int param_2,int param_3,int param_4,int param_5)
+          (hkMemorySnapshot *this,int stack,int temp,int heap,int debug,int solver)
 
 {
-  this->m_routerWiring[3] = param_4;
-  this->m_routerWiring[4] = param_5;
-  this->m_routerWiring[0] = param_1;
-  this->m_routerWiring[1] = param_2;
-  this->m_routerWiring[2] = param_3;
+  this->m_routerWiring[3] = debug;
+  this->m_routerWiring[4] = solver;
+  this->m_routerWiring[0] = stack;
+  this->m_routerWiring[1] = temp;
+  this->m_routerWiring[2] = heap;
   return;
 }
 
 
 // 142B5B300  _compareAllocations  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/util/hkmemorysnapshot.cpp:158)
 
-uint __cdecl _compareAllocations(Allocation *param_1,Allocation *param_2)
+uint __cdecl _compareAllocations(Allocation *a,Allocation *b)
 
 {
-  if ((param_2->m_start <= param_1->m_start) &&
-     ((param_1->m_start != param_2->m_start ||
-      ((param_1->m_size <= param_2->m_size &&
-       ((param_1->m_size != param_2->m_size || (param_2->m_sourceId <= param_1->m_sourceId)))))))) {
+  if ((b->m_start <= a->m_start) &&
+     ((a->m_start != b->m_start ||
+      ((a->m_size <= b->m_size && ((a->m_size != b->m_size || (b->m_sourceId <= a->m_sourceId)))))))
+     ) {
     return 0;
   }
   return 1;
@@ -650,9 +649,9 @@ void __thiscall hkMemorySnapshot::sort(hkMemorySnapshot *this)
 
 void __cdecl
 hkMemorySnapshot::allocationDiff
-          (hkMemorySnapshot *param_1,hkMemorySnapshot *param_2,
-          hkArray<hkMemorySnapshot::Allocation,hkContainerHeapAllocator> *param_3,
-          hkArray<hkMemorySnapshot::Allocation,hkContainerHeapAllocator> *param_4)
+          (hkMemorySnapshot *snapA,hkMemorySnapshot *snapB,
+          hkArray<hkMemorySnapshot::Allocation,hkContainerHeapAllocator> *onlyInA,
+          hkArray<hkMemorySnapshot::Allocation,hkContainerHeapAllocator> *onlyInB)
 
 {
   void *pvVar1;
@@ -668,12 +667,12 @@ hkMemorySnapshot::allocationDiff
   Allocation *pAVar11;
   Allocation *pAVar12;
   
-  *(undefined4 *)&param_3->field_0x8 = 0;
-  *(undefined4 *)&param_4->field_0x8 = 0;
-  pAVar9 = (param_2->m_allocations).m_data;
-  pAVar11 = pAVar9 + (param_2->m_allocations).m_size;
-  pAVar12 = (param_1->m_allocations).m_data;
-  pAVar10 = pAVar12 + (param_1->m_allocations).m_size;
+  *(undefined4 *)&onlyInA->field_0x8 = 0;
+  *(undefined4 *)&onlyInB->field_0x8 = 0;
+  pAVar9 = (snapB->m_allocations).m_data;
+  pAVar11 = pAVar9 + (snapB->m_allocations).m_size;
+  pAVar12 = (snapA->m_allocations).m_data;
+  pAVar10 = pAVar12 + (snapA->m_allocations).m_size;
   while (pAVar12 < pAVar10) {
     if (pAVar11 <= pAVar9) goto joined_r0x000142b5b794;
     pvVar1 = pAVar12->m_start;
@@ -688,12 +687,12 @@ LAB_142b5b782:
     else {
       phVar6 = hkMemHeapAllocator();
       if (pvVar1 == pvVar2) {
-        uVar8 = *(uint *)&param_3->field_0x8;
-        if (uVar8 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar6,param_3,0x20);
-          uVar8 = *(uint *)&param_3->field_0x8;
+        uVar8 = *(uint *)&onlyInA->field_0x8;
+        if (uVar8 == (*(uint *)&onlyInA->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar6,onlyInA,0x20);
+          uVar8 = *(uint *)&onlyInA->field_0x8;
         }
-        puVar7 = (undefined8 *)((longlong)(int)uVar8 * 0x20 + *(longlong *)param_3);
+        puVar7 = (undefined8 *)((longlong)(int)uVar8 * 0x20 + *(longlong *)onlyInA);
         if (puVar7 != (undefined8 *)0x0) {
           lVar3 = pAVar12->m_size;
           uVar4 = *(undefined8 *)&pAVar12->m_sourceId;
@@ -702,16 +701,16 @@ LAB_142b5b782:
           puVar7[1] = lVar3;
           puVar7[2] = uVar4;
           puVar7[3] = uVar5;
-          uVar8 = *(uint *)&param_3->field_0x8;
+          uVar8 = *(uint *)&onlyInA->field_0x8;
         }
-        *(uint *)&param_3->field_0x8 = uVar8 + 1;
+        *(uint *)&onlyInA->field_0x8 = uVar8 + 1;
         phVar6 = hkMemHeapAllocator();
-        uVar8 = *(uint *)&param_4->field_0x8;
-        if (uVar8 == (*(uint *)&param_4->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar6,param_4,0x20);
-          uVar8 = *(uint *)&param_4->field_0x8;
+        uVar8 = *(uint *)&onlyInB->field_0x8;
+        if (uVar8 == (*(uint *)&onlyInB->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar6,onlyInB,0x20);
+          uVar8 = *(uint *)&onlyInB->field_0x8;
         }
-        puVar7 = (undefined8 *)((longlong)(int)uVar8 * 0x20 + *(longlong *)param_4);
+        puVar7 = (undefined8 *)((longlong)(int)uVar8 * 0x20 + *(longlong *)onlyInB);
         if (puVar7 != (undefined8 *)0x0) {
           lVar3 = pAVar9->m_size;
           uVar4 = *(undefined8 *)&pAVar9->m_sourceId;
@@ -720,20 +719,20 @@ LAB_142b5b782:
           puVar7[1] = lVar3;
           puVar7[2] = uVar4;
           puVar7[3] = uVar5;
-          uVar8 = *(uint *)&param_4->field_0x8;
+          uVar8 = *(uint *)&onlyInB->field_0x8;
         }
         pAVar12 = pAVar12 + 1;
 LAB_142b5b77f:
-        *(uint *)&param_4->field_0x8 = uVar8 + 1;
+        *(uint *)&onlyInB->field_0x8 = uVar8 + 1;
         goto LAB_142b5b782;
       }
       if (pvVar2 <= pvVar1) {
-        uVar8 = *(uint *)&param_4->field_0x8;
-        if (uVar8 == (*(uint *)&param_4->field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar6,param_4,0x20);
-          uVar8 = *(uint *)&param_4->field_0x8;
+        uVar8 = *(uint *)&onlyInB->field_0x8;
+        if (uVar8 == (*(uint *)&onlyInB->field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar6,onlyInB,0x20);
+          uVar8 = *(uint *)&onlyInB->field_0x8;
         }
-        puVar7 = (undefined8 *)((longlong)(int)uVar8 * 0x20 + *(longlong *)param_4);
+        puVar7 = (undefined8 *)((longlong)(int)uVar8 * 0x20 + *(longlong *)onlyInB);
         if (puVar7 != (undefined8 *)0x0) {
           lVar3 = pAVar9->m_size;
           uVar4 = *(undefined8 *)&pAVar9->m_sourceId;
@@ -742,16 +741,16 @@ LAB_142b5b77f:
           puVar7[1] = lVar3;
           puVar7[2] = uVar4;
           puVar7[3] = uVar5;
-          uVar8 = *(uint *)&param_4->field_0x8;
+          uVar8 = *(uint *)&onlyInB->field_0x8;
         }
         goto LAB_142b5b77f;
       }
-      uVar8 = *(uint *)&param_3->field_0x8;
-      if (uVar8 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar6,param_3,0x20);
-        uVar8 = *(uint *)&param_3->field_0x8;
+      uVar8 = *(uint *)&onlyInA->field_0x8;
+      if (uVar8 == (*(uint *)&onlyInA->field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar6,onlyInA,0x20);
+        uVar8 = *(uint *)&onlyInA->field_0x8;
       }
-      puVar7 = (undefined8 *)((longlong)(int)uVar8 * 0x20 + *(longlong *)param_3);
+      puVar7 = (undefined8 *)((longlong)(int)uVar8 * 0x20 + *(longlong *)onlyInA);
       if (puVar7 != (undefined8 *)0x0) {
         lVar3 = pAVar12->m_size;
         uVar4 = *(undefined8 *)&pAVar12->m_sourceId;
@@ -760,21 +759,21 @@ LAB_142b5b77f:
         puVar7[1] = lVar3;
         puVar7[2] = uVar4;
         puVar7[3] = uVar5;
-        uVar8 = *(uint *)&param_3->field_0x8;
+        uVar8 = *(uint *)&onlyInA->field_0x8;
       }
       pAVar12 = pAVar12 + 1;
-      *(uint *)&param_3->field_0x8 = uVar8 + 1;
+      *(uint *)&onlyInA->field_0x8 = uVar8 + 1;
     }
   }
 joined_r0x000142b5b80a:
   for (; pAVar9 < pAVar11; pAVar9 = pAVar9 + 1) {
     phVar6 = hkMemHeapAllocator();
-    uVar8 = *(uint *)&param_4->field_0x8;
-    if (uVar8 == (*(uint *)&param_4->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar6,param_4,0x20);
-      uVar8 = *(uint *)&param_4->field_0x8;
+    uVar8 = *(uint *)&onlyInB->field_0x8;
+    if (uVar8 == (*(uint *)&onlyInB->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar6,onlyInB,0x20);
+      uVar8 = *(uint *)&onlyInB->field_0x8;
     }
-    puVar7 = (undefined8 *)((longlong)(int)uVar8 * 0x20 + *(longlong *)param_4);
+    puVar7 = (undefined8 *)((longlong)(int)uVar8 * 0x20 + *(longlong *)onlyInB);
     if (puVar7 != (undefined8 *)0x0) {
       lVar3 = pAVar9->m_size;
       uVar4 = *(undefined8 *)&pAVar9->m_sourceId;
@@ -783,20 +782,20 @@ joined_r0x000142b5b80a:
       puVar7[1] = lVar3;
       puVar7[2] = uVar4;
       puVar7[3] = uVar5;
-      uVar8 = *(uint *)&param_4->field_0x8;
+      uVar8 = *(uint *)&onlyInB->field_0x8;
     }
-    *(uint *)&param_4->field_0x8 = uVar8 + 1;
+    *(uint *)&onlyInB->field_0x8 = uVar8 + 1;
   }
   return;
 joined_r0x000142b5b794:
   for (; pAVar12 < pAVar10; pAVar12 = pAVar12 + 1) {
     phVar6 = hkMemHeapAllocator();
-    uVar8 = *(uint *)&param_3->field_0x8;
-    if (uVar8 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar6,param_3,0x20);
-      uVar8 = *(uint *)&param_3->field_0x8;
+    uVar8 = *(uint *)&onlyInA->field_0x8;
+    if (uVar8 == (*(uint *)&onlyInA->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar6,onlyInA,0x20);
+      uVar8 = *(uint *)&onlyInA->field_0x8;
     }
-    puVar7 = (undefined8 *)((longlong)(int)uVar8 * 0x20 + *(longlong *)param_3);
+    puVar7 = (undefined8 *)((longlong)(int)uVar8 * 0x20 + *(longlong *)onlyInA);
     if (puVar7 != (undefined8 *)0x0) {
       lVar3 = pAVar12->m_size;
       uVar4 = *(undefined8 *)&pAVar12->m_sourceId;
@@ -805,9 +804,9 @@ joined_r0x000142b5b794:
       puVar7[1] = lVar3;
       puVar7[2] = uVar4;
       puVar7[3] = uVar5;
-      uVar8 = *(uint *)&param_3->field_0x8;
+      uVar8 = *(uint *)&onlyInA->field_0x8;
     }
-    *(uint *)&param_3->field_0x8 = uVar8 + 1;
+    *(uint *)&onlyInA->field_0x8 = uVar8 + 1;
   }
   goto joined_r0x000142b5b80a;
 }
@@ -817,43 +816,43 @@ joined_r0x000142b5b794:
 
 void __thiscall
 hkMemorySnapshot::dumpAllocation
-          (hkMemorySnapshot *this,Allocation *param_1,hkOstream *param_2,int param_3)
+          (hkMemorySnapshot *this,Allocation *alloc,hkOstream *stream,int sourceId)
 
 {
   char cVar1;
-  int iVar2;
-  Provider *pPVar3;
-  hkOstream *phVar4;
-  char *pcVar5;
+  int i;
+  Provider *pPVar2;
+  hkOstream *phVar3;
+  char *s;
   
-  if ((param_3 == -1) || (param_1->m_sourceId == param_3)) {
-    hkOstream::operator<<(param_2,"Alloc: ");
-    phVar4 = hkOstream::operator<<(param_2,param_1->m_start);
-    phVar4 = hkOstream::operator<<(phVar4," Size: ");
-    phVar4 = hkOstream::operator<<(phVar4,param_1->m_size);
-    hkOstream::operator<<(phVar4,"\n");
-    iVar2 = param_1->m_sourceId;
-    pPVar3 = (this->m_providers).m_data;
-    phVar4 = hkOstream::operator<<(param_2," Provider: ");
-    phVar4 = hkOstream::operator<<(phVar4,iVar2);
-    phVar4 = hkOstream::operator<<(phVar4,":");
-    phVar4 = hkOstream::operator<<(phVar4,pPVar3[iVar2].m_name);
-    hkOstream::operator<<(phVar4,"\n");
-    cVar1 = (param_1->m_status).m_storage;
+  if ((sourceId == -1) || (alloc->m_sourceId == sourceId)) {
+    hkOstream::operator<<(stream,"Alloc: ");
+    phVar3 = hkOstream::operator<<(stream,alloc->m_start);
+    phVar3 = hkOstream::operator<<(phVar3," Size: ");
+    phVar3 = hkOstream::operator<<(phVar3,alloc->m_size);
+    hkOstream::operator<<(phVar3,"\n");
+    i = alloc->m_sourceId;
+    pPVar2 = (this->m_providers).m_data;
+    phVar3 = hkOstream::operator<<(stream," Provider: ");
+    phVar3 = hkOstream::operator<<(phVar3,i);
+    phVar3 = hkOstream::operator<<(phVar3,":");
+    phVar3 = hkOstream::operator<<(phVar3,pPVar2[i].m_name);
+    hkOstream::operator<<(phVar3,"\n");
+    cVar1 = (alloc->m_status).m_storage;
     if (cVar1 == '\0') {
-      pcVar5 = "overhead";
+      s = "overhead";
     }
     else {
-      pcVar5 = "used";
+      s = "used";
       if (cVar1 != '\x01') {
-        pcVar5 = "unused";
+        s = "unused";
       }
     }
-    phVar4 = hkOstream::operator<<(param_2," Status: ");
-    phVar4 = hkOstream::operator<<(phVar4,pcVar5);
-    hkOstream::operator<<(phVar4,"\n");
-    hkStackTracer::CallTree::dumpTrace(&this->m_callTree,param_1->m_traceId,param_2);
-    hkOstream::operator<<(param_2,"\n");
+    phVar3 = hkOstream::operator<<(stream," Status: ");
+    phVar3 = hkOstream::operator<<(phVar3,s);
+    hkOstream::operator<<(phVar3,"\n");
+    hkStackTracer::CallTree::dumpTrace(&this->m_callTree,alloc->m_traceId,stream);
+    hkOstream::operator<<(stream,"\n");
   }
   return;
 }
@@ -861,51 +860,51 @@ hkMemorySnapshot::dumpAllocation
 
 // 142B5BC40  dumpProviders  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/system/util/hkmemorysnapshot.cpp:259)
 
-void __thiscall hkMemorySnapshot::dumpProviders(hkMemorySnapshot *this,hkOstream *param_1)
+void __thiscall hkMemorySnapshot::dumpProviders(hkMemorySnapshot *this,hkOstream *stream)
 
 {
-  int iVar1;
-  Provider *pPVar2;
-  hkOstream *phVar3;
-  char *pcVar4;
-  int iVar5;
-  int iVar6;
-  longlong lVar7;
+  int i;
+  Provider *pPVar1;
+  hkOstream *phVar2;
+  char *s;
+  int i_00;
+  int iVar3;
+  longlong lVar4;
   longlong local_res8;
   
-  hkOstream::operator<<(param_1,"Providers: \n");
-  iVar5 = 0;
+  hkOstream::operator<<(stream,"Providers: \n");
+  i_00 = 0;
   if (0 < (this->m_providers).m_size) {
     local_res8 = 0;
     do {
-      pcVar4 = ((this->m_providers).m_data)->m_name + local_res8;
-      phVar3 = hkOstream::operator<<(param_1,iVar5);
-      phVar3 = hkOstream::operator<<(phVar3,": ");
-      phVar3 = hkOstream::operator<<(phVar3,pcVar4);
-      hkOstream::operator<<(phVar3,"\n");
-      if (0 < *(int *)(pcVar4 + 0x28)) {
-        hkOstream::operator<<(param_1,"\tParents: \n");
-        iVar6 = 0;
-        if (0 < *(int *)(pcVar4 + 0x28)) {
-          lVar7 = 0;
+      s = ((this->m_providers).m_data)->m_name + local_res8;
+      phVar2 = hkOstream::operator<<(stream,i_00);
+      phVar2 = hkOstream::operator<<(phVar2,": ");
+      phVar2 = hkOstream::operator<<(phVar2,s);
+      hkOstream::operator<<(phVar2,"\n");
+      if (0 < *(int *)(s + 0x28)) {
+        hkOstream::operator<<(stream,"\tParents: \n");
+        iVar3 = 0;
+        if (0 < *(int *)(s + 0x28)) {
+          lVar4 = 0;
           do {
-            iVar1 = *(int *)(lVar7 + (longlong)((hkArrayBase<int> *)(pcVar4 + 0x20))->m_data);
-            pPVar2 = (this->m_providers).m_data;
-            phVar3 = hkOstream::operator<<(param_1,"\t");
-            phVar3 = hkOstream::operator<<(phVar3,iVar1);
-            phVar3 = hkOstream::operator<<(phVar3,": ");
-            phVar3 = hkOstream::operator<<(phVar3,pPVar2[iVar1].m_name);
-            hkOstream::operator<<(phVar3,"\n");
-            iVar6 = iVar6 + 1;
-            lVar7 = lVar7 + 4;
-          } while (iVar6 < *(int *)(pcVar4 + 0x28));
+            i = *(int *)(lVar4 + (longlong)((hkArrayBase<int> *)(s + 0x20))->m_data);
+            pPVar1 = (this->m_providers).m_data;
+            phVar2 = hkOstream::operator<<(stream,"\t");
+            phVar2 = hkOstream::operator<<(phVar2,i);
+            phVar2 = hkOstream::operator<<(phVar2,": ");
+            phVar2 = hkOstream::operator<<(phVar2,pPVar1[i].m_name);
+            hkOstream::operator<<(phVar2,"\n");
+            iVar3 = iVar3 + 1;
+            lVar4 = lVar4 + 4;
+          } while (iVar3 < *(int *)(s + 0x28));
         }
       }
-      iVar5 = iVar5 + 1;
+      i_00 = i_00 + 1;
       local_res8 = local_res8 + 0x30;
-    } while (iVar5 < (this->m_providers).m_size);
+    } while (i_00 < (this->m_providers).m_size);
   }
-  hkOstream::operator<<(param_1,"\n");
+  hkOstream::operator<<(stream,"\n");
   return;
 }
 

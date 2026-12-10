@@ -2,34 +2,32 @@
 
 // 1437BE4A0  mp_mod_2d  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_mod_2d.c:21)
 
-int __cdecl mp_mod_2d(mp_int *param_1,int param_2,mp_int *param_3)
+int __cdecl mp_mod_2d(mp_int *a,int b,mp_int *c)
 
 {
   int iVar1;
   int iVar2;
   longlong lVar3;
   
-  if (param_2 < 1) {
-    mp_zero(param_3);
+  if (b < 1) {
+    mp_zero(c);
     return 0;
   }
-  iVar1 = param_1->used;
-  iVar2 = mp_copy(param_1,param_3);
-  if ((param_2 < iVar1 * 0x1c) && (iVar2 == 0)) {
-    iVar1 = param_2 / 0x1c;
-    iVar2 = (uint)(param_2 != iVar1 * 0x1c) + iVar1;
-    if (iVar2 < param_3->used) {
+  iVar1 = a->used;
+  iVar2 = mp_copy(a,c);
+  if ((b < iVar1 * 0x1c) && (iVar2 == 0)) {
+    iVar1 = b / 0x1c;
+    iVar2 = (uint)(b != iVar1 * 0x1c) + iVar1;
+    if (iVar2 < c->used) {
       lVar3 = (longlong)iVar2 * 4;
       do {
         iVar2 = iVar2 + 1;
-        *(undefined4 *)(lVar3 + (longlong)param_3->dp) = 0;
+        *(undefined4 *)(lVar3 + (longlong)c->dp) = 0;
         lVar3 = lVar3 + 4;
-      } while (iVar2 < param_3->used);
+      } while (iVar2 < c->used);
     }
-    param_3->dp[iVar1] =
-         param_3->dp[iVar1] &
-         (1 << ((char)param_2 + (char)((uint)param_2 / 0x1c) * -0x1c & 0x1fU)) - 1U;
-    mp_clamp(param_3);
+    c->dp[iVar1] = c->dp[iVar1] & (1 << ((char)b + (char)((uint)b / 0x1c) * -0x1c & 0x1fU)) - 1U;
+    mp_clamp(c);
     return 0;
   }
   return iVar2;

@@ -55,15 +55,15 @@ CgDynamicMediaMP * __thiscall CgDynamicMediaMP::CgDynamicMediaMP(CgDynamicMediaM
 
 {
   longlong lVar1;
-  FXRegisteredDef *this_00;
+  FXRegisteredDef *inFxs;
   
-  this_00 = this->m_fxs;
+  inFxs = this->m_fxs;
   lVar1 = 0x200;
-  CgDynamicMedia::CgDynamicMedia((CgDynamicMedia *)this,this_00,0x200);
+  CgDynamicMedia::CgDynamicMedia((CgDynamicMedia *)this,inFxs,0x200);
   this->_padding_ = (longlong)&_vftable_;
   do {
-    FXRegisteredDef::FXRegisteredDef(this_00);
-    this_00 = this_00 + 1;
+    FXRegisteredDef::FXRegisteredDef(inFxs);
+    inFxs = inFxs + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   return this;
@@ -88,13 +88,13 @@ CgDynamicMediaMP * __thiscall CgDynamicMediaMP::CgDynamicMediaMP(CgDynamicMediaM
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CgDynamicMediaMP::RegisterEffectCallback(uint param_1,char *param_2)
+void __cdecl CgDynamicMediaMP::RegisterEffectCallback(uint effectIndex,char *effectName)
 
 {
   CgDynamicMedia *this;
-  FXRegisteredDef *pFVar1;
+  FXRegisteredDef *outDef;
   
-  if (param_1 == 0) {
+  if (effectIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_dynamic_media_mp.cpp",
                        0x17,ASSERT_TYPE_ASSERT,"(effectIndex != 0)",
@@ -107,8 +107,8 @@ void __cdecl CgDynamicMediaMP::RegisterEffectCallback(uint param_1,char *param_2
                        "%s\n\tCgDynamicMedia accessed when not MP type");
   }
   this = CgDynamicMedia::GetCgDynamicMedia();
-  pFVar1 = CgDynamicMedia::GetFx(this,param_1);
-  FX_LoadEffect(param_2,pFVar1);
+  outDef = CgDynamicMedia::GetFx(this,effectIndex);
+  FX_LoadEffect(effectName,outDef);
   return;
 }
 

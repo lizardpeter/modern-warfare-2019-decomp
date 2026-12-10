@@ -8,8 +8,8 @@
 
 int __cdecl
 silk_pitch_analysis_core_FLP
-          (float *param_1,int *param_2,short *param_3,char *param_4,float *param_5,int param_6,
-          float param_7,float param_8,int param_9,int param_10,int param_11,int param_12)
+          (float *frame,int *pitch_out,short *lagIndex,char *contourIndex,float *LTPCorr,int prevLag
+          ,float search_thres1,float search_thres2,int Fs_kHz,int complexity,int nb_subfr,int arch)
 
 {
   short *psVar1;
@@ -115,19 +115,19 @@ silk_pitch_analysis_core_FLP
   
   uStack_48 = 0x14352c8ff;
   local_f8 = __security_cookie ^ (ulonglong)auStackY_2d48;
-  lVar37 = (longlong)param_11;
-  iVar12 = param_11 + 4;
+  lVar37 = (longlong)nb_subfr;
+  iVar12 = nb_subfr + 4;
   iVar24 = iVar12 * 0x28;
-  iVar29 = param_9 * iVar12 * 5;
-  iVar35 = param_9 * 5;
-  iVar7 = param_9 * 2;
-  iVar6 = param_9 * 0x12;
+  iVar29 = Fs_kHz * iVar12 * 5;
+  iVar35 = Fs_kHz * 5;
+  iVar7 = Fs_kHz * 2;
+  iVar6 = Fs_kHz * 0x12;
   iVar11 = iVar6 + -1;
-  if (param_9 == 0x10) {
+  if (Fs_kHz == 0x10) {
     iVar13 = iVar29 + -1;
     if (-1 < iVar13) {
       puVar22 = (undefined2 *)((longlong)local_2178 + (longlong)iVar13 * 2);
-      pfVar18 = param_1 + iVar13;
+      pfVar18 = frame + iVar13;
       do {
         fVar38 = *pfVar18;
         if ((int)ROUND(fVar38) < 0x8000) {
@@ -174,11 +174,11 @@ silk_pitch_analysis_core_FLP
       }
     }
   }
-  else if (param_9 == 0xc) {
+  else if (Fs_kHz == 0xc) {
     iVar13 = iVar29 + -1;
     if (-1 < iVar13) {
       puVar22 = (undefined2 *)((longlong)local_2178 + (longlong)iVar13 * 2);
-      pfVar18 = param_1 + iVar13;
+      pfVar18 = frame + iVar13;
       do {
         fVar38 = *pfVar18;
         if ((int)ROUND(fVar38) < 0x8000) {
@@ -233,7 +233,7 @@ silk_pitch_analysis_core_FLP
     iVar29 = iVar24 + -1;
     if (-1 < iVar29) {
       psVar20 = asStack_4bc + (longlong)iVar29 + 2;
-      pfVar18 = param_1 + iVar29;
+      pfVar18 = frame + iVar29;
       do {
         fVar38 = *pfVar18;
         if ((int)ROUND(fVar38) < 0x8000) {
@@ -301,12 +301,12 @@ silk_pitch_analysis_core_FLP
   memset(local_2ac8,0,lVar37 * 0x254);
   dVar49 = 2.0;
   pfVar18 = local_1598;
-  if (0 < param_11 >> 1) {
+  if (0 < nb_subfr >> 1) {
     dVar42 = 160000.0;
     fVar38 = 2.0;
-    uVar31 = (ulonglong)(uint)(param_11 >> 1);
+    uVar31 = (ulonglong)(uint)(nb_subfr >> 1);
     do {
-      celt_pitch_xcorr_c(pfVar18,pfVar18 + -0x48,local_2bd8,0x28,0x41,param_12);
+      celt_pitch_xcorr_c(pfVar18,pfVar18 + -0x48,local_2bd8,0x28,0x41,arch);
       fVar39 = local_2af8[8];
       dVar40 = silk_energy_FLP(pfVar18 + -8,0x28);
       dVar41 = silk_energy_FLP(pfVar18,0x28);
@@ -363,17 +363,17 @@ silk_pitch_analysis_core_FLP
     *pfVar18 = *pfVar18 - fVar38 * *pfVar18 * 0.00024414062;
     pfVar18 = pfVar18 + -1;
   } while (7 < iVar29);
-  uVar2 = param_10 * 2 + 4;
+  uVar2 = complexity * 2 + 4;
   silk_insertion_sort_decreasing_FLP(local_2ac8 + 8,local_2c80 + 6,0x41,uVar2);
   fVar38 = 0.2;
   if (local_2aa8[0] < 0.2) {
-    memset(param_2,0,lVar37 * 4);
-    *param_5 = 0.0;
-    *param_3 = 0;
-    *param_4 = '\0';
+    memset(pitch_out,0,lVar37 * 4);
+    *LTPCorr = 0.0;
+    *lagIndex = 0;
+    *contourIndex = '\0';
   }
   else {
-    fVar39 = local_2aa8[0] * param_7;
+    fVar39 = local_2aa8[0] * search_thres1;
     iVar29 = 0;
     uVar33 = 0;
     uVar31 = uVar33;
@@ -461,8 +461,8 @@ silk_pitch_analysis_core_FLP
       psVar20 = psVar20 + 1;
     } while (iVar13 < 0x93);
     memset(local_2ac8,0,0x950);
-    if (param_9 == 8) {
-      pfVar18 = param_1 + 0xa0;
+    if (Fs_kHz == 8) {
+      pfVar18 = frame + 0xa0;
     }
     else {
       pfVar18 = local_11d8;
@@ -506,22 +506,22 @@ silk_pitch_analysis_core_FLP
     auVar48 = ZEXT1664(auVar44._0_16_);
     auVar45 = auVar46._0_16_;
     auVar50 = ZEXT1664(auVar45);
-    if (0 < param_6) {
-      if (param_9 == 0xc) {
-        iVar13 = param_6 * 2;
-        param_6 = (int)(((longlong)iVar13 / 3 + ((longlong)iVar13 >> 0x3f) & 0xffffffffU) >> 0x1f) +
+    if (0 < prevLag) {
+      if (Fs_kHz == 0xc) {
+        iVar13 = prevLag * 2;
+        prevLag = (int)(((longlong)iVar13 / 3 + ((longlong)iVar13 >> 0x3f) & 0xffffffffU) >> 0x1f) +
                   iVar13 / 3 + (iVar13 >> 0x1f);
       }
-      else if (param_9 == 0x10) {
-        param_6 = param_6 >> 1;
+      else if (Fs_kHz == 0x10) {
+        prevLag = prevLag >> 1;
       }
-      dVar42 = log10((double)param_6);
+      dVar42 = log10((double)prevLag);
       auVar45 = ZEXT416((uint)(float)(dVar42 * 3.32192809488736));
     }
     auVar51 = ZEXT1664(auVar45);
-    if (param_11 == 4) {
+    if (nb_subfr == 4) {
       pacVar36 = silk_CB_lags_stage2;
-      if ((param_9 == 8) && (0 < param_10)) {
+      if ((Fs_kHz == 8) && (0 < complexity)) {
         lVar16 = 0xb;
         local_2cc0 = 0xb;
       }
@@ -539,7 +539,7 @@ silk_pitch_analysis_core_FLP
     local_b8 = unaff_XMM12_Qa;
     uStack_b0 = unaff_XMM12_Qb;
     if (0 < iVar12) {
-      fVar39 = (float)param_11;
+      fVar39 = (float)nb_subfr;
       fVar38 = fVar39 * fVar38;
       local_2ce0 = 0;
       do {
@@ -551,9 +551,9 @@ silk_pitch_analysis_core_FLP
           do {
             *pfVar18 = 0.0;
             auVar43 = ZEXT1664(auVar46._0_16_);
-            if (0 < param_11) {
+            if (0 < nb_subfr) {
               pcVar23 = *pacVar36 + iVar28;
-              uVar32 = (ulonglong)(uint)param_11;
+              uVar32 = (ulonglong)(uint)nb_subfr;
               uVar31 = uVar33;
               do {
                 cVar3 = *pcVar23;
@@ -587,12 +587,12 @@ silk_pitch_analysis_core_FLP
         } while (iVar15 < (int)lVar16);
         dVar42 = log10((double)iVar13);
         fVar4 = auVar43._0_4_ - (float)(dVar42 * 3.32192809488736) * fVar38;
-        if (0 < param_6) {
+        if (0 < prevLag) {
           fVar5 = (float)(dVar42 * 3.32192809488736) - auVar51._0_4_;
           fVar5 = fVar5 * fVar5;
-          fVar4 = fVar4 - (fVar38 * *param_5 * fVar5) / (fVar5 + 0.5);
+          fVar4 = fVar4 - (fVar38 * *LTPCorr * fVar5) / (fVar5 + 0.5);
         }
-        if ((auVar48._0_4_ < fVar4) && (fVar39 * param_8 < auVar43._0_4_)) {
+        if ((auVar48._0_4_ < fVar4) && (fVar39 * search_thres2 < auVar43._0_4_)) {
           auVar48 = ZEXT464((uint)fVar4);
           auVar50 = ZEXT1664(auVar43._0_16_);
           iVar24 = iVar28;
@@ -601,10 +601,10 @@ silk_pitch_analysis_core_FLP
         local_2ce0 = local_2ce0 + 1;
       } while (local_2ce0 < iVar12);
       if (local_2d08 != -1) {
-        *param_5 = auVar50._0_4_ / fVar39;
-        if (param_9 < 9) {
-          if (0 < param_11) {
-            uVar31 = (ulonglong)(uint)param_11;
+        *LTPCorr = auVar50._0_4_ / fVar39;
+        if (Fs_kHz < 9) {
+          if (0 < nb_subfr) {
+            uVar31 = (ulonglong)(uint)nb_subfr;
             pcVar23 = *pacVar36 + iVar24;
             do {
               iVar29 = *pcVar23 + local_2d08;
@@ -616,16 +616,16 @@ silk_pitch_analysis_core_FLP
               else {
                 iVar29 = 0x90;
               }
-              *param_2 = iVar29;
+              *pitch_out = iVar29;
               pcVar23 = pcVar23 + local_2cc0;
-              param_2 = param_2 + 1;
+              pitch_out = pitch_out + 1;
               uVar31 = uVar31 - 1;
             } while (uVar31 != 0);
           }
           sVar10 = (short)local_2d08 + -0x10;
         }
         else {
-          if (param_9 == 0xc) {
+          if (Fs_kHz == 0xc) {
             uVar2 = (short)local_2d08 * 3;
             local_2d08 = ((int)uVar2 >> 1) + (uVar2 & 1);
           }
@@ -654,22 +654,21 @@ silk_pitch_analysis_core_FLP
             iVar28 = iVar12 + 2;
           }
           silk_P_Ana_calc_corr_st3
-                    ((float (*) [34] [5])local_2178,param_1,iVar13,iVar35,param_11,param_10,param_12
-                    );
+                    ((float (*) [34] [5])local_2178,frame,iVar13,iVar35,nb_subfr,complexity,arch);
           silk_P_Ana_calc_energy_st3
-                    ((float (*) [34] [5])local_f58,param_1,iVar13,iVar35,param_11,param_10);
+                    ((float (*) [34] [5])local_f58,frame,iVar13,iVar35,nb_subfr,complexity);
           fVar38 = 0.05 / (float)iVar12;
-          if (param_11 == 4) {
+          if (nb_subfr == 4) {
             local_2cd8 = silk_CB_lags_stage3;
             local_2ce0 = 0x22;
-            iVar15 = (int)"\x10\x18\""[param_10];
+            iVar15 = (int)"\x10\x18\""[complexity];
           }
           else {
             iVar15 = 0xc;
             local_2cd8 = (char (*) [34])silk_CB_lags_stage3_10_ms;
             local_2ce0 = 0xc;
           }
-          dVar42 = silk_energy_FLP(param_1 + param_9 * 0x14,iVar35 * param_11);
+          dVar42 = silk_energy_FLP(frame + Fs_kHz * 0x14,iVar35 * nb_subfr);
           iVar35 = iVar29;
           uVar31 = uVar33;
           for (; iVar13 <= iVar28; iVar13 = iVar13 + 1) {
@@ -739,9 +738,9 @@ silk_pitch_analysis_core_FLP
             }
             uVar31 = uVar31 + 1;
           }
-          if (0 < param_11) {
+          if (0 < nb_subfr) {
             pcVar23 = *local_2cd8 + iVar35;
-            uVar31 = (ulonglong)(uint)param_11;
+            uVar31 = (ulonglong)(uint)nb_subfr;
             do {
               iVar29 = *pcVar23 + iVar12;
               if (iVar6 < iVar7) {
@@ -756,26 +755,26 @@ silk_pitch_analysis_core_FLP
                   iVar35 = iVar7;
                 }
               }
-              *param_2 = iVar35;
+              *pitch_out = iVar35;
               pcVar23 = pcVar23 + local_2ce0;
-              param_2 = param_2 + 1;
+              pitch_out = pitch_out + 1;
               uVar31 = uVar31 - 1;
             } while (uVar31 != 0);
           }
           sVar10 = (short)iVar12 - (short)iVar7;
         }
-        *param_3 = sVar10;
-        *param_4 = (char)iVar24;
+        *lagIndex = sVar10;
+        *contourIndex = (char)iVar24;
         return 0;
       }
     }
-    param_2[0] = 0;
-    param_2[1] = 0;
-    param_2[2] = 0;
-    param_2[3] = 0;
-    *param_5 = 0.0;
-    *param_3 = 0;
-    *param_4 = '\0';
+    pitch_out[0] = 0;
+    pitch_out[1] = 0;
+    pitch_out[2] = 0;
+    pitch_out[3] = 0;
+    *LTPCorr = 0.0;
+    *lagIndex = 0;
+    *contourIndex = '\0';
   }
   return 1;
 }
@@ -788,8 +787,8 @@ silk_pitch_analysis_core_FLP
 
 void __cdecl
 silk_P_Ana_calc_corr_st3
-          (float (*param_1) [34] [5],float *param_2,int param_3,int param_4,int param_5,int param_6,
-          int param_7)
+          (float (*cross_corr_st3) [34] [5],float *frame,int start_lag,int sf_length,int nb_subfr,
+          int complexity,int arch)
 
 {
   char cVar1;
@@ -805,10 +804,10 @@ silk_P_Ana_calc_corr_st3
   char (*pacVar11) [2];
   longlong lVar12;
   int iVar13;
-  float *pfVar14;
-  char (*pacVar15) [34];
-  int iVar16;
-  float *pfVar17;
+  float *_x;
+  char (*pacVar14) [34];
+  int iVar15;
+  float *pfVar16;
   float afStackY_514 [231];
   undefined1 auStackY_178 [32];
   int local_148;
@@ -818,31 +817,31 @@ silk_P_Ana_calc_corr_st3
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_178;
-  local_140 = (ulonglong)(uint)param_5;
-  if (param_5 == 4) {
+  local_140 = (ulonglong)(uint)nb_subfr;
+  if (nb_subfr == 4) {
     local_148 = 0x22;
-    iVar8 = (int)"\x10\x18\""[param_6];
-    pacVar11 = silk_Lag_range_stage3[param_6];
-    pacVar15 = silk_CB_lags_stage3;
+    iVar8 = (int)"\x10\x18\""[complexity];
+    pacVar11 = silk_Lag_range_stage3[complexity];
+    pacVar14 = silk_CB_lags_stage3;
   }
   else {
     iVar8 = 0xc;
     pacVar11 = silk_Lag_range_stage3_10_ms;
     local_148 = 0xc;
-    pacVar15 = (char (*) [34])silk_CB_lags_stage3_10_ms;
+    pacVar14 = (char (*) [34])silk_CB_lags_stage3_10_ms;
   }
-  pfVar14 = param_2 + param_4 * 4;
-  if (0 < param_5) {
-    iVar16 = 0;
-    pfVar17 = (*param_1)[0] + 2;
+  _x = frame + sf_length * 4;
+  if (0 < nb_subfr) {
+    iVar15 = 0;
+    pfVar16 = (*cross_corr_st3)[0] + 2;
     do {
       cVar1 = (*(char (*) [2])*pacVar11)[1];
       lVar4 = (longlong)cVar1;
       cVar2 = (*(char (*) [2])*pacVar11)[0];
       lVar10 = (longlong)cVar2;
       lVar12 = 0;
-      celt_pitch_xcorr_c(pfVar14,pfVar14 + -(lVar4 + param_3),afStack_c0 + 2,param_4,
-                         ((int)cVar1 - (int)cVar2) + 1,param_7);
+      celt_pitch_xcorr_c(_x,_x + -(lVar4 + start_lag),afStack_c0 + 2,sf_length,
+                         ((int)cVar1 - (int)cVar2) + 1,arch);
       if (lVar10 <= lVar4) {
         lVar5 = lVar4 - lVar10;
         if (3 < lVar5 + 1) {
@@ -873,12 +872,12 @@ silk_P_Ana_calc_corr_st3
         }
       }
       cVar1 = (*(char (*) [2])*pacVar11)[0];
-      pfVar6 = pfVar17;
+      pfVar6 = pfVar16;
       lVar10 = (longlong)iVar8;
-      iVar13 = iVar16;
+      iVar13 = iVar15;
       if (0 < (longlong)iVar8) {
         do {
-          lVar4 = (longlong)((int)(*pacVar15)[iVar13] - (int)cVar1);
+          lVar4 = (longlong)((int)(*pacVar14)[iVar13] - (int)cVar1);
           (*(float (*) [5])(pfVar6 + -2))[0] = afStack_118[lVar4];
           pfVar6[-1] = afStack_118[lVar4 + 1];
           *pfVar6 = afStack_118[lVar4 + 2];
@@ -889,10 +888,10 @@ silk_P_Ana_calc_corr_st3
           iVar13 = iVar13 + 1;
         } while (lVar10 != 0);
       }
-      pfVar14 = pfVar14 + param_4;
+      _x = _x + sf_length;
       pacVar11 = pacVar11 + 1;
-      iVar16 = iVar16 + local_148;
-      pfVar17 = pfVar17 + 0xaa;
+      iVar15 = iVar15 + local_148;
+      pfVar16 = pfVar16 + 0xaa;
       local_140 = local_140 - 1;
     } while (local_140 != 0);
   }
@@ -907,7 +906,8 @@ silk_P_Ana_calc_corr_st3
 
 void __cdecl
 silk_P_Ana_calc_energy_st3
-          (float (*param_1) [34] [5],float *param_2,int param_3,int param_4,int param_5,int param_6)
+          (float (*energies_st3) [34] [5],float *frame,int start_lag,int sf_length,int nb_subfr,
+          int complexity)
 
 {
   float fVar1;
@@ -941,11 +941,11 @@ silk_P_Ana_calc_energy_st3
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_108;
-  uVar17 = (ulonglong)(uint)param_5;
-  if (param_5 == 4) {
+  uVar17 = (ulonglong)(uint)nb_subfr;
+  if (nb_subfr == 4) {
     local_e4 = 0x22;
-    iVar7 = (int)"\x10\x18\""[param_6];
-    pacVar11 = silk_Lag_range_stage3[param_6];
+    iVar7 = (int)"\x10\x18\""[complexity];
+    pacVar11 = silk_Lag_range_stage3[complexity];
     pacVar10 = silk_CB_lags_stage3;
   }
   else {
@@ -954,14 +954,14 @@ silk_P_Ana_calc_energy_st3
     local_e4 = 0xc;
     pacVar10 = (char (*) [34])silk_CB_lags_stage3_10_ms;
   }
-  pfVar19 = param_2 + param_4 * 4;
-  if (0 < param_5) {
+  pfVar19 = frame + sf_length * 4;
+  if (0 < nb_subfr) {
     iVar9 = 0;
-    pfVar18 = (*param_1)[0] + 2;
+    pfVar18 = (*energies_st3)[0] + 2;
     dVar21 = 0.001;
-    local_d8 = (longlong)param_4 * 4;
-    local_e8 = param_4;
-    local_e0 = param_3;
+    local_d8 = (longlong)sf_length * 4;
+    local_e8 = sf_length;
+    local_e0 = start_lag;
     do {
       pfVar13 = pfVar19 + -(longlong)((*(char (*) [2])*pacVar11)[0] + local_e0);
       dVar20 = silk_energy_FLP(pfVar13,local_e8);

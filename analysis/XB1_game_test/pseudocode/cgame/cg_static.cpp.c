@@ -6,7 +6,7 @@
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall CgStatic::IsWeaponWorldModelLoaded(CgStatic *this,Weapon *param_1)
+bool __thiscall CgStatic::IsWeaponWorldModelLoaded(CgStatic *this,Weapon *r_weapon)
 
 {
   LocalClientNum_t LVar1;
@@ -36,7 +36,7 @@ bool __thiscall CgStatic::IsWeaponWorldModelLoaded(CgStatic *this,Weapon *param_
                     /* WARNING: Could not recover jumptable at 0x000141d516ef. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   uVar2 = (**(code **)(CgWeaponSystem::ms_weaponSystemArray[(int)LVar1]->_padding_ + 0xb8))
-                    (CgWeaponSystem::ms_weaponSystemArray[(int)LVar1],param_1);
+                    (CgWeaponSystem::ms_weaponSystemArray[(int)LVar1],r_weapon);
   return (bool)uVar2;
 }
 
@@ -45,7 +45,7 @@ bool __thiscall CgStatic::IsWeaponWorldModelLoaded(CgStatic *this,Weapon *param_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-BgPlayerEvents * __thiscall CgStatic::GetPlayerEvents(CgStatic *this,int param_1)
+BgPlayerEvents * __thiscall CgStatic::GetPlayerEvents(CgStatic *this,int entityIndex)
 
 {
   return (BgPlayerEvents *)0x0;
@@ -82,19 +82,19 @@ BgPlayerEvents * __thiscall CgStatic::GetPlayerEvents(CgStatic *this,int param_1
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __thiscall CgStatic::CreateWeaponPhysics(CgStatic *this,DObj *param_1,Weapon *param_2)
+void __thiscall CgStatic::CreateWeaponPhysics(CgStatic *this,DObj *obj,Weapon *heldWeapon)
 
 {
   ushort uVar1;
   char cVar2;
   CgGlobalsSP *this_00;
   characterInfo_t *pcVar3;
-  uint uVar4;
+  uint characterIndex;
   
-  cVar2 = (**(code **)(this->_padding_ + 0x18))(this,param_1->entnum - 1);
+  cVar2 = (**(code **)(this->_padding_ + 0x18))(this,obj->entnum - 1);
   if (cVar2 != '\0') {
-    uVar1 = param_1->entnum;
-    uVar4 = uVar1 - 1;
+    uVar1 = obj->entnum;
+    characterIndex = uVar1 - 1;
     this_00 = (CgGlobalsSP *)CG_GetLocalClientGlobals(this->m_localClientNum);
     if (this_00 == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -103,11 +103,11 @@ void __thiscall CgStatic::CreateWeaponPhysics(CgStatic *this,DObj *param_1,Weapo
     }
     cVar2 = (**(code **)(*(longlong *)this_00 + 0x50))(this_00);
     if (cVar2 == '\0') {
-      pcVar3 = CgGlobalsSP::GetCharacterInfo(this_00,uVar4);
+      pcVar3 = CgGlobalsSP::GetCharacterInfo(this_00,characterIndex);
     }
     else {
-      if (*(uint *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <= uVar4
-         ) {
+      if (*(uint *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
+          characterIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",
                            0xc,ASSERT_TYPE_ASSERT,

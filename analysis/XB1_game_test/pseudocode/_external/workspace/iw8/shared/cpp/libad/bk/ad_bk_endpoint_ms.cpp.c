@@ -6,11 +6,11 @@
 
 void __cdecl
 AD_SpatialAudioObjectNotifierCallbackImpl
-          (AD_Endpoint *param_1,ISpatialAudioObjectRenderStreamBase *param_2,long64 param_3,
-          uint param_4)
+          (AD_Endpoint *endpoint,ISpatialAudioObjectRenderStreamBase *sender,
+          long64 hnsComplianceDeadlineTime,uint availableDynamicObjectCountChange)
 
 {
-  if (param_1 == (AD_Endpoint *)0x0) {
+  if (endpoint == (AD_Endpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0x18,
                        ASSERT_TYPE_ASSERT,"endpoint != nullptr","endpoint != nullptr");
@@ -23,7 +23,7 @@ AD_SpatialAudioObjectNotifierCallbackImpl
 
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-void __cdecl AD_Unused<AD_Endpoint_*>(AD_Endpoint **param_1)
+void __cdecl AD_Unused<AD_Endpoint_*>(AD_Endpoint **__formal)
 
 {
   return;
@@ -33,7 +33,7 @@ void __cdecl AD_Unused<AD_Endpoint_*>(AD_Endpoint **param_1)
 // 1437EC7C0  AD_Unused<ISpatialAudioObjectRenderStreamBase_*>  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_types.h:26)
 
 void __cdecl
-AD_Unused<ISpatialAudioObjectRenderStreamBase_*>(ISpatialAudioObjectRenderStreamBase **param_1)
+AD_Unused<ISpatialAudioObjectRenderStreamBase_*>(ISpatialAudioObjectRenderStreamBase **__formal)
 
 {
   return;
@@ -42,7 +42,7 @@ AD_Unused<ISpatialAudioObjectRenderStreamBase_*>(ISpatialAudioObjectRenderStream
 
 // 1437EC7D0  AD_Unused<__int64>  (<external>/workspace/iw8/shared/cpp/libad/rt/ad_rt_types.h:26)
 
-void __cdecl AD_Unused<__int64>(long64 *param_1)
+void __cdecl AD_Unused<__int64>(long64 *__formal)
 
 {
   return;
@@ -54,19 +54,18 @@ void __cdecl AD_Unused<__int64>(long64 *param_1)
 /* WARNING: Removing unreachable block (ram,0x0001437f0d70) */
 
 void __thiscall
-AD_StaticSampleBuffer<32768,32>::Init
-          (AD_StaticSampleBuffer<32768,32> *this,uint param_1,uint param_2)
+AD_StaticSampleBuffer<32768,32>::Init(AD_StaticSampleBuffer<32768,32> *this,uint s,uint alignment)
 
 {
   uint uVar1;
   
-  if (0x8000 < param_1) {
+  if (0x8000 < s) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_containers.h",0x1d,
                        ASSERT_TYPE_ASSERT,"s <= T_SIZE","s <= T_SIZE");
   }
-  if (param_2 == 0x20) {
-    uVar1 = param_1 * 4;
+  if (alignment == 0x20) {
+    uVar1 = s * 4;
     if (uVar1 < 0x20001) {
       *(uint *)&this->field_0x20020 = uVar1;
       memset(&this->field_0x20,0,(ulonglong)uVar1);
@@ -103,17 +102,17 @@ AD_Input_Endpoint_Platform * __thiscall AD_Endpoint::GetInputPlatformData(AD_End
 
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-void __cdecl AD_EndpointDestroy_Platform(AD_Endpoint *param_1)
+void __cdecl AD_EndpointDestroy_Platform(AD_Endpoint *endpoint)
 
 {
   AD_Endpoint_Platform *pAVar1;
   
-  (param_1->platformData->currentDeviceId).value[0] = '\0';
-  (param_1->platformData->pendingDeviceId).value[0] = '\0';
-  param_1->platformData->deviceEnumerator = (void *)0x0;
-  param_1->platformData->deviceMixEvent = (void *)0x0;
-  if ((param_1->flow == Output) &&
-     (pAVar1 = param_1->platformData, pAVar1[0x290].currentDeviceId.value[0x2d] != '\0')) {
+  (endpoint->platformData->currentDeviceId).value[0] = '\0';
+  (endpoint->platformData->pendingDeviceId).value[0] = '\0';
+  endpoint->platformData->deviceEnumerator = (void *)0x0;
+  endpoint->platformData->deviceMixEvent = (void *)0x0;
+  if ((endpoint->flow == Output) &&
+     (pAVar1 = endpoint->platformData, pAVar1[0x290].currentDeviceId.value[0x2d] != '\0')) {
     if (*(longlong *)(pAVar1[0x290].currentDeviceId.value + 0x24) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0x2f,
@@ -147,7 +146,7 @@ AD_Output_Endpoint_Platform * __thiscall AD_Endpoint::GetOutputPlatformData(AD_E
 
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-void __cdecl AD_EndpointConfigure_Platform(AD_Endpoint *param_1,AD_EndpointConfig *param_2)
+void __cdecl AD_EndpointConfigure_Platform(AD_Endpoint *endpoint,AD_EndpointConfig *config)
 
 {
   bool bVar1;
@@ -155,33 +154,33 @@ void __cdecl AD_EndpointConfigure_Platform(AD_Endpoint *param_1,AD_EndpointConfi
   AD_EndpointSpatialData *pAVar3;
   longlong lVar4;
   
-  param_1->platformData->pendingEndpointType = param_2->endpointType;
-  if (param_2->deviceEnumerator == (void *)0x0) {
+  endpoint->platformData->pendingEndpointType = config->endpointType;
+  if (config->deviceEnumerator == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0x3f,
                        ASSERT_TYPE_ASSERT,"config->deviceEnumerator != nullptr",
                        "config->deviceEnumerator != nullptr");
   }
-  if (param_2->deviceMixEvent == (void *)0x0) {
+  if (config->deviceMixEvent == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0x40,
                        ASSERT_TYPE_ASSERT,"config->deviceMixEvent != nullptr",
                        "config->deviceMixEvent != nullptr");
   }
-  param_1->platformData->deviceEnumerator = param_2->deviceEnumerator;
-  param_1->platformData->deviceMixEvent = param_2->deviceMixEvent;
-  if (param_1->flow == Output) {
-    pAVar2 = param_1->platformData;
-    pAVar2[0x290].currentDeviceId.value[0x2e] = param_2->restrictBGM;
-    pAVar2[0x290].currentDeviceId.value[0x2c] = param_2->supportSpatialAudio;
-    bVar1 = param_2->supportSpatialAudio;
+  endpoint->platformData->deviceEnumerator = config->deviceEnumerator;
+  endpoint->platformData->deviceMixEvent = config->deviceMixEvent;
+  if (endpoint->flow == Output) {
+    pAVar2 = endpoint->platformData;
+    pAVar2[0x290].currentDeviceId.value[0x2e] = config->restrictBGM;
+    pAVar2[0x290].currentDeviceId.value[0x2c] = config->supportSpatialAudio;
+    bVar1 = config->supportSpatialAudio;
     pAVar2[0x290].currentDeviceId.value[0x2d] = bVar1;
-    pAVar3 = param_2->spatialData;
+    pAVar3 = config->spatialData;
     *(AD_EndpointSpatialData **)(pAVar2[0x290].currentDeviceId.value + 0x24) = pAVar3;
     if (bVar1 != false) {
       if (pAVar3 != (AD_EndpointSpatialData *)0x0) {
         lVar4 = *(longlong *)(pAVar2[0x290].currentDeviceId.value + 0x24);
-        *(AD_Endpoint **)(lVar4 + 0xa0) = param_1;
+        *(AD_Endpoint **)(lVar4 + 0xa0) = endpoint;
         *(code **)(lVar4 + 0xa8) = AD_SpatialAudioObjectNotifierCallbackImpl;
         return;
       }
@@ -190,7 +189,7 @@ void __cdecl AD_EndpointConfigure_Platform(AD_Endpoint *param_1,AD_EndpointConfi
                          ASSERT_TYPE_ASSERT,"outputPlatformData->spatialData != nullptr",
                          "outputPlatformData->spatialData != nullptr");
     }
-    if (param_2->spatialData != (AD_EndpointSpatialData *)0x0) {
+    if (config->spatialData != (AD_EndpointSpatialData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0x55,
                          ASSERT_TYPE_ASSERT,"config->spatialData == nullptr",
@@ -205,7 +204,7 @@ void __cdecl AD_EndpointConfigure_Platform(AD_Endpoint *param_1,AD_EndpointConfi
 
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-void __cdecl AD_EndpointCleanupCOM(AD_Endpoint *param_1)
+void __cdecl AD_EndpointCleanupCOM(AD_Endpoint *endpoint)
 
 {
   AD_Endpoint_Platform *pAVar1;
@@ -218,13 +217,13 @@ void __cdecl AD_EndpointCleanupCOM(AD_Endpoint *param_1)
   longlong lVar8;
   longlong lVar9;
   
-  if (param_1 == (AD_Endpoint *)0x0) {
+  if (endpoint == (AD_Endpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0x5e,
                        ASSERT_TYPE_ASSERT,"endpoint","endpoint");
   }
-  if (param_1->flow == Input) {
-    pAVar1 = param_1->platformData;
+  if (endpoint->flow == Input) {
+    pAVar1 = endpoint->platformData;
     plVar7 = *(longlong **)(pAVar1[0x14].pendingDeviceId.value + 0x34);
     if (plVar7 != (longlong *)0x0) {
       *(undefined8 *)(pAVar1[0x14].pendingDeviceId.value + 0x34) = 0;
@@ -242,13 +241,13 @@ void __cdecl AD_EndpointCleanupCOM(AD_Endpoint *param_1)
     }
   }
   else {
-    if (param_1->flow != Output) {
+    if (endpoint->flow != Output) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.h",0x28,
                          ASSERT_TYPE_ASSERT,"flow == AD_EndpointFlow::Output",
                          "flow == AD_EndpointFlow::Output");
     }
-    pAVar1 = param_1->platformData;
+    pAVar1 = endpoint->platformData;
     plVar7 = *(longlong **)(pAVar1[0x290].currentDeviceId.value + 0x1c);
     if (plVar7 != (longlong *)0x0) {
       pAVar6 = pAVar1 + 0x290;
@@ -313,18 +312,18 @@ void __cdecl AD_EndpointCleanupCOM(AD_Endpoint *param_1)
 
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-uint __cdecl AD_RectifySampleRate(uint param_1)
+uint __cdecl AD_RectifySampleRate(uint rate)
 
 {
   code *pcVar1;
   AD_LogCategory AVar2;
   uint uVar3;
   
-  if (48000 < param_1) {
-    if (param_1 == (param_1 / 0xac44) * 0xac44) {
+  if (48000 < rate) {
+    if (rate == (rate / 0xac44) * 0xac44) {
       return 0xac44;
     }
-    if (param_1 == (param_1 / 48000) * 48000) {
+    if (rate == (rate / 48000) * 48000) {
       return 48000;
     }
     AD_LogFuncf("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp","149",Error,
@@ -336,7 +335,7 @@ uint __cdecl AD_RectifySampleRate(uint param_1)
       return uVar3;
     }
   }
-  return param_1;
+  return rate;
 }
 
 
@@ -346,7 +345,8 @@ uint __cdecl AD_RectifySampleRate(uint param_1)
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
 bool __cdecl
-AD_EndpointOpen_Spatial(AD_Endpoint *param_1,AD_WASAPIDeviceInfo *param_2,AD_EndpointRole param_3)
+AD_EndpointOpen_Spatial
+          (AD_Endpoint *endpoint,AD_WASAPIDeviceInfo *devInfo,AD_EndpointRole endpointRole)
 
 {
   AD_Endpoint_Platform *pAVar1;
@@ -385,24 +385,24 @@ AD_EndpointOpen_Spatial(AD_Endpoint *param_1,AD_WASAPIDeviceInfo *param_2,AD_End
   undefined8 *local_48;
   
   local_88 = 0xfffffffffffffffe;
-  local_res10 = param_2;
-  if (param_1 == (AD_Endpoint *)0x0) {
+  local_res10 = devInfo;
+  if (endpoint == (AD_Endpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0xa1,
                        ASSERT_TYPE_ASSERT,"endpoint","endpoint");
   }
-  if (param_2 == (AD_WASAPIDeviceInfo *)0x0) {
+  if (devInfo == (AD_WASAPIDeviceInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0xa2,
                        ASSERT_TYPE_ASSERT,"devInfo","devInfo");
   }
-  if (param_1->flow != Output) {
+  if (endpoint->flow != Output) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0xa4,
                        ASSERT_TYPE_ASSERT,"endpoint->flow == AD_EndpointFlow::Output",
                        "Spatial audio only supports output devices.");
   }
-  pAVar1 = param_1->platformData;
+  pAVar1 = endpoint->platformData;
   if (pAVar1[0x290].currentDeviceId.value[0x2d] != '\x01') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0xa7,
@@ -577,7 +577,7 @@ AD_EndpointOpen_Spatial(AD_Endpoint *param_1,AD_WASAPIDeviceInfo *param_2,AD_End
       }
     }
   }
-  AD_EndpointCleanupCOM(param_1);
+  AD_EndpointCleanupCOM(endpoint);
   return false;
 }
 
@@ -588,32 +588,34 @@ AD_EndpointOpen_Spatial(AD_Endpoint *param_1,AD_WASAPIDeviceInfo *param_2,AD_End
 
 undefined4 __cdecl
 AD_InitializeAudioClient<IAudioClient2>
-          (IAudioClient2 *param_1,AD_Endpoint *param_2,tWAVEFORMATEX *param_3,int param_4)
+          (IAudioClient2 *audioClient,AD_Endpoint *endpoint,tWAVEFORMATEX *format,
+          int additionalFlags)
 
 {
   undefined4 uVar1;
   undefined8 uVar2;
   
-  if (param_1 == (IAudioClient2 *)0x0) {
+  if (audioClient == (IAudioClient2 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0x125,
                        ASSERT_TYPE_ASSERT,"audioClient","audioClient");
   }
-  if (param_2 == (AD_Endpoint *)0x0) {
+  if (endpoint == (AD_Endpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0x126,
                        ASSERT_TYPE_ASSERT,"endpoint","endpoint");
   }
-  if (param_3 == (tWAVEFORMATEX *)0x0) {
+  if (format == (tWAVEFORMATEX *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0x127,
                        ASSERT_TYPE_ASSERT,"format","format");
   }
   uVar2 = 100000;
-  if (param_2->flow == Input) {
+  if (endpoint->flow == Input) {
     uVar2 = 200000;
   }
-  uVar1 = (**(code **)((longlong)*param_1 + 0x18))(param_1,0,param_4 | 0xc0000,uVar2,0,param_3,0);
+  uVar1 = (**(code **)((longlong)*audioClient + 0x18))
+                    (audioClient,0,additionalFlags | 0xc0000,uVar2,0,format,0);
   return uVar1;
 }
 
@@ -632,8 +634,8 @@ AD_InitializeAudioClient<IAudioClient2>
 
 bool __cdecl
 AD_EndpointOpen_WASAPI_Common<IAudioClient2>
-          (IAudioClient2 *param_1,AD_Endpoint *param_2,AD_WASAPIDeviceInfo *param_3,
-          AD_EndpointRole param_4,T_HRESULT *param_5)
+          (IAudioClient2 *audioClient,AD_Endpoint *endpoint,AD_WASAPIDeviceInfo *devInfo,
+          AD_EndpointRole endpointRole,T_HRESULT *outHr)
 
 {
   IAudioRenderClient *pIVar1;
@@ -679,30 +681,30 @@ AD_EndpointOpen_WASAPI_Common<IAudioClient2>
   AD_Output_Endpoint_Platform *pAVar41;
   AD_Input_Endpoint_Platform *pAVar42;
   
-  if (param_1 == (IAudioClient2 *)0x0) {
+  if (audioClient == (IAudioClient2 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0x13a,
                        ASSERT_TYPE_ASSERT,"audioClient","audioClient");
   }
-  if (param_2 == (AD_Endpoint *)0x0) {
+  if (endpoint == (AD_Endpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0x13b,
                        ASSERT_TYPE_ASSERT,"endpoint","endpoint");
   }
-  if (param_3 == (AD_WASAPIDeviceInfo *)0x0) {
+  if (devInfo == (AD_WASAPIDeviceInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0x13c,
                        ASSERT_TYPE_ASSERT,"devInfo","devInfo");
   }
-  uVar36 = AD_RectifySampleRate((param_3->defaultFormat).Format.nSamplesPerSec);
-  if (uVar36 != (param_3->defaultFormat).Format.nSamplesPerSec) {
-    (param_3->defaultFormat).Format.nSamplesPerSec = uVar36;
-    (param_3->defaultFormat).Format.nAvgBytesPerSec =
-         (param_3->defaultFormat).Format.nChannels * uVar36 * 4;
+  uVar36 = AD_RectifySampleRate((devInfo->defaultFormat).Format.nSamplesPerSec);
+  if (uVar36 != (devInfo->defaultFormat).Format.nSamplesPerSec) {
+    (devInfo->defaultFormat).Format.nSamplesPerSec = uVar36;
+    (devInfo->defaultFormat).Format.nAvgBytesPerSec =
+         (devInfo->defaultFormat).Format.nChannels * uVar36 * 4;
   }
-  iVar37 = (**(code **)((longlong)*param_1 + 0x38))(param_1,0);
-  pTVar34 = param_5;
-  *param_5 = iVar37;
+  iVar37 = (**(code **)((longlong)*audioClient + 0x38))(audioClient,0);
+  pTVar34 = outHr;
+  *outHr = iVar37;
   if (iVar37 == -0x7776fff8) {
     AD_LogFuncf("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp","346",Error,
                 "Audio device %s returned AUDCLNT_E_UNSUPPORTED_FORMAT. This should not happen in shared mode! Attempting to use default format."
@@ -733,87 +735,88 @@ AD_EndpointOpen_WASAPI_Common<IAudioClient2>
     }
   }
   TVar39 = AD_InitializeAudioClient<IAudioClient2>
-                     (param_1,param_2,&(param_3->defaultFormat).Format,0);
+                     (audioClient,endpoint,&(devInfo->defaultFormat).Format,0);
   *pTVar34 = TVar39;
 LAB_1437ec02d:
   if (-1 < (int)*pTVar34) {
-    AVar40 = AD_DetermineMixFormat(&param_3->defaultFormat);
-    param_2->platformData->deviceFormat = AVar40;
-    (**(code **)((longlong)*param_1 + 0x20))(param_1,&param_2->platformData->deviceBufferSize);
-    iVar37 = (**(code **)((longlong)*param_1 + 0x68))(param_1,param_2->platformData->deviceMixEvent)
-    ;
+    AVar40 = AD_DetermineMixFormat(&devInfo->defaultFormat);
+    endpoint->platformData->deviceFormat = AVar40;
+    (**(code **)((longlong)*audioClient + 0x20))
+              (audioClient,&endpoint->platformData->deviceBufferSize);
+    iVar37 = (**(code **)((longlong)*audioClient + 0x68))
+                       (audioClient,endpoint->platformData->deviceMixEvent);
     *pTVar34 = iVar37;
     if (-1 < iVar37) {
-      if (param_2->flow == Output) {
-        pAVar41 = AD_Endpoint::GetOutputPlatformData(param_2);
+      if (endpoint->flow == Output) {
+        pAVar41 = AD_Endpoint::GetOutputPlatformData(endpoint);
         if (pAVar41->restrictBGM != false) {
-          if (param_4 != BGM) {
+          if (endpointRole != BGM) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",
                                0x18b,ASSERT_TYPE_ASSERT,"endpointRole == AD_EndpointRole::BGM",
                                "endpointRole == AD_EndpointRole::BGM");
           }
-          (**(code **)((longlong)*param_1 + 0x88))(param_1);
+          (**(code **)((longlong)*audioClient + 0x88))(audioClient);
         }
         if ((pAVar41->renderClient).instance != (IAudioRenderClient *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_platform_util.h",
                              0x194,ASSERT_TYPE_ASSERT,"instance == nullptr","instance == nullptr");
         }
-        iVar37 = (**(code **)((longlong)*param_1 + 0x70))
-                           (param_1,&_GUID_f294acfc_3146_4483_a7bf_addca7c260e2,
+        iVar37 = (**(code **)((longlong)*audioClient + 0x70))
+                           (audioClient,&_GUID_f294acfc_3146_4483_a7bf_addca7c260e2,
                             &pAVar41->renderClient);
         *pTVar34 = iVar37;
         if (-1 < iVar37) {
-          param_5 = (T_HRESULT *)0x0;
+          outHr = (T_HRESULT *)0x0;
           pIVar1 = (pAVar41->renderClient).instance;
           iVar37 = (**(code **)((longlong)*pIVar1 + 0x18))
-                             (pIVar1,*(undefined4 *)&pAVar41->field_0x20,&param_5);
+                             (pIVar1,*(undefined4 *)&pAVar41->field_0x20,&outHr);
           *pTVar34 = iVar37;
           if (-1 < iVar37) {
             pIVar1 = (pAVar41->renderClient).instance;
             (**(code **)((longlong)*pIVar1 + 0x20))(pIVar1,*(undefined4 *)&pAVar41->field_0x20,2);
-            iVar37 = (**(code **)((longlong)*param_1 + 0x50))(param_1);
+            iVar37 = (**(code **)((longlong)*audioClient + 0x50))(audioClient);
             *pTVar34 = iVar37;
             if (-1 < iVar37) {
               AD_StaticSampleBuffer<32768,32>::Init
                         (&pAVar41->deviceBuffer,
-                         (uint)(param_3->defaultFormat).Format.nChannels *
+                         (uint)(devInfo->defaultFormat).Format.nChannels *
                          *(int *)&pAVar41->field_0x20,0x20);
-              *(uint *)&pAVar41->field_0x18 = (uint)(param_3->defaultFormat).Format.nChannels;
-              *(ulong *)&pAVar41->field_0x1c = (param_3->defaultFormat).Format.nSamplesPerSec;
-              cVar3 = (param_3->deviceId).value[1];
-              cVar4 = (param_3->deviceId).value[2];
-              cVar5 = (param_3->deviceId).value[3];
-              cVar6 = (param_3->deviceId).value[4];
-              cVar7 = (param_3->deviceId).value[5];
-              cVar8 = (param_3->deviceId).value[6];
-              cVar9 = (param_3->deviceId).value[7];
-              cVar10 = (param_3->deviceId).value[8];
-              cVar11 = (param_3->deviceId).value[9];
-              cVar12 = (param_3->deviceId).value[10];
-              cVar13 = (param_3->deviceId).value[0xb];
-              cVar14 = (param_3->deviceId).value[0xc];
-              cVar15 = (param_3->deviceId).value[0xd];
-              cVar16 = (param_3->deviceId).value[0xe];
-              cVar17 = (param_3->deviceId).value[0xf];
-              cVar18 = (param_3->deviceId).value[0x10];
-              cVar19 = (param_3->deviceId).value[0x11];
-              cVar20 = (param_3->deviceId).value[0x12];
-              cVar21 = (param_3->deviceId).value[0x13];
-              cVar22 = (param_3->deviceId).value[0x14];
-              cVar23 = (param_3->deviceId).value[0x15];
-              cVar24 = (param_3->deviceId).value[0x16];
-              cVar25 = (param_3->deviceId).value[0x17];
-              cVar26 = (param_3->deviceId).value[0x18];
-              cVar27 = (param_3->deviceId).value[0x19];
-              cVar28 = (param_3->deviceId).value[0x1a];
-              cVar29 = (param_3->deviceId).value[0x1b];
-              cVar30 = (param_3->deviceId).value[0x1c];
-              cVar31 = (param_3->deviceId).value[0x1d];
-              cVar32 = (param_3->deviceId).value[0x1e];
-              cVar33 = (param_3->deviceId).value[0x1f];
-              pAVar41->field_0x84 = (param_3->deviceId).value[0];
+              *(uint *)&pAVar41->field_0x18 = (uint)(devInfo->defaultFormat).Format.nChannels;
+              *(ulong *)&pAVar41->field_0x1c = (devInfo->defaultFormat).Format.nSamplesPerSec;
+              cVar3 = (devInfo->deviceId).value[1];
+              cVar4 = (devInfo->deviceId).value[2];
+              cVar5 = (devInfo->deviceId).value[3];
+              cVar6 = (devInfo->deviceId).value[4];
+              cVar7 = (devInfo->deviceId).value[5];
+              cVar8 = (devInfo->deviceId).value[6];
+              cVar9 = (devInfo->deviceId).value[7];
+              cVar10 = (devInfo->deviceId).value[8];
+              cVar11 = (devInfo->deviceId).value[9];
+              cVar12 = (devInfo->deviceId).value[10];
+              cVar13 = (devInfo->deviceId).value[0xb];
+              cVar14 = (devInfo->deviceId).value[0xc];
+              cVar15 = (devInfo->deviceId).value[0xd];
+              cVar16 = (devInfo->deviceId).value[0xe];
+              cVar17 = (devInfo->deviceId).value[0xf];
+              cVar18 = (devInfo->deviceId).value[0x10];
+              cVar19 = (devInfo->deviceId).value[0x11];
+              cVar20 = (devInfo->deviceId).value[0x12];
+              cVar21 = (devInfo->deviceId).value[0x13];
+              cVar22 = (devInfo->deviceId).value[0x14];
+              cVar23 = (devInfo->deviceId).value[0x15];
+              cVar24 = (devInfo->deviceId).value[0x16];
+              cVar25 = (devInfo->deviceId).value[0x17];
+              cVar26 = (devInfo->deviceId).value[0x18];
+              cVar27 = (devInfo->deviceId).value[0x19];
+              cVar28 = (devInfo->deviceId).value[0x1a];
+              cVar29 = (devInfo->deviceId).value[0x1b];
+              cVar30 = (devInfo->deviceId).value[0x1c];
+              cVar31 = (devInfo->deviceId).value[0x1d];
+              cVar32 = (devInfo->deviceId).value[0x1e];
+              cVar33 = (devInfo->deviceId).value[0x1f];
+              pAVar41->field_0x84 = (devInfo->deviceId).value[0];
               pAVar41->field_0x85 = cVar3;
               pAVar41->field_0x86 = cVar4;
               pAVar41->field_0x87 = cVar5;
@@ -845,22 +848,22 @@ LAB_1437ec02d:
               pAVar41->field_0xa1 = cVar31;
               pAVar41->field_0xa2 = cVar32;
               pAVar41->field_0xa3 = cVar33;
-              cVar3 = (param_3->deviceId).value[0x21];
-              cVar4 = (param_3->deviceId).value[0x22];
-              cVar5 = (param_3->deviceId).value[0x23];
-              cVar6 = (param_3->deviceId).value[0x24];
-              cVar7 = (param_3->deviceId).value[0x25];
-              cVar8 = (param_3->deviceId).value[0x26];
-              cVar9 = (param_3->deviceId).value[0x27];
-              cVar10 = (param_3->deviceId).value[0x28];
-              cVar11 = (param_3->deviceId).value[0x29];
-              cVar12 = (param_3->deviceId).value[0x2a];
-              cVar13 = (param_3->deviceId).value[0x2b];
-              cVar14 = (param_3->deviceId).value[0x2c];
-              cVar15 = (param_3->deviceId).value[0x2d];
-              cVar16 = (param_3->deviceId).value[0x2e];
-              cVar17 = (param_3->deviceId).value[0x2f];
-              pAVar41->field_0xa4 = (param_3->deviceId).value[0x20];
+              cVar3 = (devInfo->deviceId).value[0x21];
+              cVar4 = (devInfo->deviceId).value[0x22];
+              cVar5 = (devInfo->deviceId).value[0x23];
+              cVar6 = (devInfo->deviceId).value[0x24];
+              cVar7 = (devInfo->deviceId).value[0x25];
+              cVar8 = (devInfo->deviceId).value[0x26];
+              cVar9 = (devInfo->deviceId).value[0x27];
+              cVar10 = (devInfo->deviceId).value[0x28];
+              cVar11 = (devInfo->deviceId).value[0x29];
+              cVar12 = (devInfo->deviceId).value[0x2a];
+              cVar13 = (devInfo->deviceId).value[0x2b];
+              cVar14 = (devInfo->deviceId).value[0x2c];
+              cVar15 = (devInfo->deviceId).value[0x2d];
+              cVar16 = (devInfo->deviceId).value[0x2e];
+              cVar17 = (devInfo->deviceId).value[0x2f];
+              pAVar41->field_0xa4 = (devInfo->deviceId).value[0x20];
               pAVar41->field_0xa5 = cVar3;
               pAVar41->field_0xa6 = cVar4;
               pAVar41->field_0xa7 = cVar5;
@@ -876,14 +879,14 @@ LAB_1437ec02d:
               pAVar41->field_0xb1 = cVar15;
               pAVar41->field_0xb2 = cVar16;
               pAVar41->field_0xb3 = cVar17;
-              cVar3 = (param_3->deviceId).value[0x31];
-              cVar4 = (param_3->deviceId).value[0x32];
-              cVar5 = (param_3->deviceId).value[0x33];
-              cVar6 = (param_3->deviceId).value[0x34];
-              cVar7 = (param_3->deviceId).value[0x35];
-              cVar8 = (param_3->deviceId).value[0x36];
-              cVar9 = (param_3->deviceId).value[0x37];
-              pAVar41->field_0xb4 = (param_3->deviceId).value[0x30];
+              cVar3 = (devInfo->deviceId).value[0x31];
+              cVar4 = (devInfo->deviceId).value[0x32];
+              cVar5 = (devInfo->deviceId).value[0x33];
+              cVar6 = (devInfo->deviceId).value[0x34];
+              cVar7 = (devInfo->deviceId).value[0x35];
+              cVar8 = (devInfo->deviceId).value[0x36];
+              cVar9 = (devInfo->deviceId).value[0x37];
+              pAVar41->field_0xb4 = (devInfo->deviceId).value[0x30];
               pAVar41->field_0xb5 = cVar3;
               pAVar41->field_0xb6 = cVar4;
               pAVar41->field_0xb7 = cVar5;
@@ -892,8 +895,8 @@ LAB_1437ec02d:
               pAVar41->field_0xba = cVar8;
               pAVar41->field_0xbb = cVar9;
               *(__MIDL___MIDL_itf_mmdeviceapi_0000_0000_0003 *)&pAVar41->field_0x48 =
-                   param_3->formFactor;
-              *(ulong *)&pAVar41->field_0x24 = param_3->state;
+                   devInfo->formFactor;
+              *(ulong *)&pAVar41->field_0x24 = devInfo->state;
               AD_LogFuncf("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp","431",
                           Info,"Created WASAPI render device: %s");
               return true;
@@ -902,22 +905,22 @@ LAB_1437ec02d:
         }
       }
       else {
-        if (param_2->flow != Input) {
+        if (endpoint->flow != Input) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",
                              0x1cc,ASSERT_TYPE_ASSERT,"endpoint->flow == AD_EndpointFlow::Input",
                              "endpoint->flow == AD_EndpointFlow::Input");
         }
-        pAVar42 = AD_Endpoint::GetInputPlatformData(param_2);
+        pAVar42 = AD_Endpoint::GetInputPlatformData(endpoint);
         if ((pAVar42->captureClient).instance != (IAudioCaptureClient *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_platform_util.h",
                              0x194,ASSERT_TYPE_ASSERT,"instance == nullptr","instance == nullptr");
         }
-        iVar37 = (**(code **)((longlong)*param_1 + 0x70))(param_1);
+        iVar37 = (**(code **)((longlong)*audioClient + 0x70))(audioClient);
         *pTVar34 = iVar37;
         if (-1 < iVar37) {
-          iVar37 = (**(code **)((longlong)*param_1 + 0x50))(param_1);
+          iVar37 = (**(code **)((longlong)*audioClient + 0x50))(audioClient);
           *pTVar34 = iVar37;
           if (-1 < iVar37) {
             if (0x3c0 < *(uint *)&pAVar42->field_0x20) {
@@ -930,40 +933,40 @@ LAB_1437ec02d:
               *(uint *)&(pAVar42->deviceBuffer).field_0xf20 = uVar36;
               memset(&(pAVar42->deviceBuffer).field_0x20,0,(ulonglong)uVar36);
               pAVar42->deviceInputBufferAvail = 0;
-              *(uint *)&pAVar42->field_0x18 = (uint)(param_3->defaultFormat).Format.nChannels;
-              *(ulong *)&pAVar42->field_0x1c = (param_3->defaultFormat).Format.nSamplesPerSec;
-              cVar3 = (param_3->deviceId).value[1];
-              cVar4 = (param_3->deviceId).value[2];
-              cVar5 = (param_3->deviceId).value[3];
-              cVar6 = (param_3->deviceId).value[4];
-              cVar7 = (param_3->deviceId).value[5];
-              cVar8 = (param_3->deviceId).value[6];
-              cVar9 = (param_3->deviceId).value[7];
-              cVar10 = (param_3->deviceId).value[8];
-              cVar11 = (param_3->deviceId).value[9];
-              cVar12 = (param_3->deviceId).value[10];
-              cVar13 = (param_3->deviceId).value[0xb];
-              cVar14 = (param_3->deviceId).value[0xc];
-              cVar15 = (param_3->deviceId).value[0xd];
-              cVar16 = (param_3->deviceId).value[0xe];
-              cVar17 = (param_3->deviceId).value[0xf];
-              cVar18 = (param_3->deviceId).value[0x10];
-              cVar19 = (param_3->deviceId).value[0x11];
-              cVar20 = (param_3->deviceId).value[0x12];
-              cVar21 = (param_3->deviceId).value[0x13];
-              cVar22 = (param_3->deviceId).value[0x14];
-              cVar23 = (param_3->deviceId).value[0x15];
-              cVar24 = (param_3->deviceId).value[0x16];
-              cVar25 = (param_3->deviceId).value[0x17];
-              cVar26 = (param_3->deviceId).value[0x18];
-              cVar27 = (param_3->deviceId).value[0x19];
-              cVar28 = (param_3->deviceId).value[0x1a];
-              cVar29 = (param_3->deviceId).value[0x1b];
-              cVar30 = (param_3->deviceId).value[0x1c];
-              cVar31 = (param_3->deviceId).value[0x1d];
-              cVar32 = (param_3->deviceId).value[0x1e];
-              cVar33 = (param_3->deviceId).value[0x1f];
-              pAVar42->field_0x84 = (param_3->deviceId).value[0];
+              *(uint *)&pAVar42->field_0x18 = (uint)(devInfo->defaultFormat).Format.nChannels;
+              *(ulong *)&pAVar42->field_0x1c = (devInfo->defaultFormat).Format.nSamplesPerSec;
+              cVar3 = (devInfo->deviceId).value[1];
+              cVar4 = (devInfo->deviceId).value[2];
+              cVar5 = (devInfo->deviceId).value[3];
+              cVar6 = (devInfo->deviceId).value[4];
+              cVar7 = (devInfo->deviceId).value[5];
+              cVar8 = (devInfo->deviceId).value[6];
+              cVar9 = (devInfo->deviceId).value[7];
+              cVar10 = (devInfo->deviceId).value[8];
+              cVar11 = (devInfo->deviceId).value[9];
+              cVar12 = (devInfo->deviceId).value[10];
+              cVar13 = (devInfo->deviceId).value[0xb];
+              cVar14 = (devInfo->deviceId).value[0xc];
+              cVar15 = (devInfo->deviceId).value[0xd];
+              cVar16 = (devInfo->deviceId).value[0xe];
+              cVar17 = (devInfo->deviceId).value[0xf];
+              cVar18 = (devInfo->deviceId).value[0x10];
+              cVar19 = (devInfo->deviceId).value[0x11];
+              cVar20 = (devInfo->deviceId).value[0x12];
+              cVar21 = (devInfo->deviceId).value[0x13];
+              cVar22 = (devInfo->deviceId).value[0x14];
+              cVar23 = (devInfo->deviceId).value[0x15];
+              cVar24 = (devInfo->deviceId).value[0x16];
+              cVar25 = (devInfo->deviceId).value[0x17];
+              cVar26 = (devInfo->deviceId).value[0x18];
+              cVar27 = (devInfo->deviceId).value[0x19];
+              cVar28 = (devInfo->deviceId).value[0x1a];
+              cVar29 = (devInfo->deviceId).value[0x1b];
+              cVar30 = (devInfo->deviceId).value[0x1c];
+              cVar31 = (devInfo->deviceId).value[0x1d];
+              cVar32 = (devInfo->deviceId).value[0x1e];
+              cVar33 = (devInfo->deviceId).value[0x1f];
+              pAVar42->field_0x84 = (devInfo->deviceId).value[0];
               pAVar42->field_0x85 = cVar3;
               pAVar42->field_0x86 = cVar4;
               pAVar42->field_0x87 = cVar5;
@@ -995,22 +998,22 @@ LAB_1437ec02d:
               pAVar42->field_0xa1 = cVar31;
               pAVar42->field_0xa2 = cVar32;
               pAVar42->field_0xa3 = cVar33;
-              cVar3 = (param_3->deviceId).value[0x21];
-              cVar4 = (param_3->deviceId).value[0x22];
-              cVar5 = (param_3->deviceId).value[0x23];
-              cVar6 = (param_3->deviceId).value[0x24];
-              cVar7 = (param_3->deviceId).value[0x25];
-              cVar8 = (param_3->deviceId).value[0x26];
-              cVar9 = (param_3->deviceId).value[0x27];
-              cVar10 = (param_3->deviceId).value[0x28];
-              cVar11 = (param_3->deviceId).value[0x29];
-              cVar12 = (param_3->deviceId).value[0x2a];
-              cVar13 = (param_3->deviceId).value[0x2b];
-              cVar14 = (param_3->deviceId).value[0x2c];
-              cVar15 = (param_3->deviceId).value[0x2d];
-              cVar16 = (param_3->deviceId).value[0x2e];
-              cVar17 = (param_3->deviceId).value[0x2f];
-              pAVar42->field_0xa4 = (param_3->deviceId).value[0x20];
+              cVar3 = (devInfo->deviceId).value[0x21];
+              cVar4 = (devInfo->deviceId).value[0x22];
+              cVar5 = (devInfo->deviceId).value[0x23];
+              cVar6 = (devInfo->deviceId).value[0x24];
+              cVar7 = (devInfo->deviceId).value[0x25];
+              cVar8 = (devInfo->deviceId).value[0x26];
+              cVar9 = (devInfo->deviceId).value[0x27];
+              cVar10 = (devInfo->deviceId).value[0x28];
+              cVar11 = (devInfo->deviceId).value[0x29];
+              cVar12 = (devInfo->deviceId).value[0x2a];
+              cVar13 = (devInfo->deviceId).value[0x2b];
+              cVar14 = (devInfo->deviceId).value[0x2c];
+              cVar15 = (devInfo->deviceId).value[0x2d];
+              cVar16 = (devInfo->deviceId).value[0x2e];
+              cVar17 = (devInfo->deviceId).value[0x2f];
+              pAVar42->field_0xa4 = (devInfo->deviceId).value[0x20];
               pAVar42->field_0xa5 = cVar3;
               pAVar42->field_0xa6 = cVar4;
               pAVar42->field_0xa7 = cVar5;
@@ -1026,14 +1029,14 @@ LAB_1437ec02d:
               pAVar42->field_0xb1 = cVar15;
               pAVar42->field_0xb2 = cVar16;
               pAVar42->field_0xb3 = cVar17;
-              cVar3 = (param_3->deviceId).value[0x31];
-              cVar4 = (param_3->deviceId).value[0x32];
-              cVar5 = (param_3->deviceId).value[0x33];
-              cVar6 = (param_3->deviceId).value[0x34];
-              cVar7 = (param_3->deviceId).value[0x35];
-              cVar8 = (param_3->deviceId).value[0x36];
-              cVar9 = (param_3->deviceId).value[0x37];
-              pAVar42->field_0xb4 = (param_3->deviceId).value[0x30];
+              cVar3 = (devInfo->deviceId).value[0x31];
+              cVar4 = (devInfo->deviceId).value[0x32];
+              cVar5 = (devInfo->deviceId).value[0x33];
+              cVar6 = (devInfo->deviceId).value[0x34];
+              cVar7 = (devInfo->deviceId).value[0x35];
+              cVar8 = (devInfo->deviceId).value[0x36];
+              cVar9 = (devInfo->deviceId).value[0x37];
+              pAVar42->field_0xb4 = (devInfo->deviceId).value[0x30];
               pAVar42->field_0xb5 = cVar3;
               pAVar42->field_0xb6 = cVar4;
               pAVar42->field_0xb7 = cVar5;
@@ -1042,8 +1045,8 @@ LAB_1437ec02d:
               pAVar42->field_0xba = cVar8;
               pAVar42->field_0xbb = cVar9;
               *(__MIDL___MIDL_itf_mmdeviceapi_0000_0000_0003 *)&pAVar42->field_0x48 =
-                   param_3->formFactor;
-              *(ulong *)&pAVar42->field_0x24 = param_3->state;
+                   devInfo->formFactor;
+              *(ulong *)&pAVar42->field_0x24 = devInfo->state;
               AD_LogFuncf("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp","476",
                           Info,"Created WASAPI capture device: %s");
               return true;
@@ -1115,19 +1118,19 @@ AD_COMContainer<IMMDeviceCollection>::~AD_COMContainer<IMMDeviceCollection>
 
 // 1437EC7E0  IID_PPV_ARGS_Helper<IAudioCaptureClient>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/um/combaseapi.h:365)
 
-void ** __cdecl IID_PPV_ARGS_Helper<IAudioCaptureClient>(IAudioCaptureClient **param_1)
+void ** __cdecl IID_PPV_ARGS_Helper<IAudioCaptureClient>(IAudioCaptureClient **pp)
 
 {
-  return param_1;
+  return pp;
 }
 
 
 // 1437EC7F0  IID_PPV_ARGS_Helper<IAudioRenderClient>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/um/combaseapi.h:365)
 
-void ** __cdecl IID_PPV_ARGS_Helper<IAudioRenderClient>(IAudioRenderClient **param_1)
+void ** __cdecl IID_PPV_ARGS_Helper<IAudioRenderClient>(IAudioRenderClient **pp)
 
 {
-  return param_1;
+  return pp;
 }
 
 
@@ -1153,7 +1156,8 @@ IMMDevice ** __thiscall AD_COMContainer<IMMDevice>::GetAddressOf(AD_COMContainer
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
 bool __cdecl
-AD_EndpointOpen_WASAPI(AD_Endpoint *param_1,AD_WASAPIDeviceInfo *param_2,AD_EndpointRole param_3)
+AD_EndpointOpen_WASAPI
+          (AD_Endpoint *endpoint,AD_WASAPIDeviceInfo *devInfo,AD_EndpointRole endpointRole)
 
 {
   IMMDevice *pIVar1;
@@ -1172,24 +1176,24 @@ AD_EndpointOpen_WASAPI(AD_Endpoint *param_1,AD_WASAPIDeviceInfo *param_2,AD_Endp
   
   local_50 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (AD_Endpoint *)0x0) {
+  if (endpoint == (AD_Endpoint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0x1ec,
                        ASSERT_TYPE_ASSERT,"endpoint","endpoint");
   }
-  if (param_2 == (AD_WASAPIDeviceInfo *)0x0) {
+  if (devInfo == (AD_WASAPIDeviceInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0x1ed,
                        ASSERT_TYPE_ASSERT,"devInfo","devInfo");
   }
-  if (param_1->flow != Input) {
-    if (param_1->flow != Output) {
+  if (endpoint->flow != Input) {
+    if (endpoint->flow != Output) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.h",0x28,
                          ASSERT_TYPE_ASSERT,"flow == AD_EndpointFlow::Output",
                          "flow == AD_EndpointFlow::Output");
     }
-    if (param_1->platformData[0x290].currentDeviceId.value[0x2d] != '\0') {
+    if (endpoint->platformData[0x290].currentDeviceId.value[0x2d] != '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0x1f0,
                          ASSERT_TYPE_ASSERT,
@@ -1199,15 +1203,15 @@ AD_EndpointOpen_WASAPI(AD_Endpoint *param_1,AD_WASAPIDeviceInfo *param_2,AD_Endp
                         );
     }
   }
-  if ((param_1->platformData->audioClient1).instance != (IAudioClient *)0x0) {
+  if ((endpoint->platformData->audioClient1).instance != (IAudioClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0x1f2,
                        ASSERT_TYPE_ASSERT,"endpoint->platformData->audioClient1.Peek() == nullptr",
                        "endpoint->platformData->audioClient1.Peek() == nullptr");
   }
-  if ((param_1->platformData->audioClient2).instance == (IAudioClient2 *)0x0) {
-    pIVar1 = (param_1->platformData->device).instance;
-    if ((param_1->platformData->audioClient2).instance != (IAudioClient2 *)0x0) {
+  if ((endpoint->platformData->audioClient2).instance == (IAudioClient2 *)0x0) {
+    pIVar1 = (endpoint->platformData->device).instance;
+    if ((endpoint->platformData->audioClient2).instance != (IAudioClient2 *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_platform_util.h",0x194,
                          ASSERT_TYPE_ASSERT,"instance == nullptr","instance == nullptr");
@@ -1215,16 +1219,16 @@ AD_EndpointOpen_WASAPI(AD_Endpoint *param_1,AD_WASAPIDeviceInfo *param_2,AD_Endp
     iVar6 = (**(code **)((longlong)*pIVar1 + 0x18))(pIVar1,&IID_IAudioClient2,1);
     if (-1 < iVar6) {
       local_48 = 0xc;
-      if (param_1->flow == Input) {
+      if (endpoint->flow == Input) {
         local_40 = 8;
       }
-      else if (param_3 == Communications) {
+      else if (endpointRole == Communications) {
         local_40 = 8;
       }
       else {
-        local_40 = (param_3 == BGM) + 6;
+        local_40 = (endpointRole == BGM) + 6;
       }
-      pIVar2 = (param_1->platformData->audioClient2).instance;
+      pIVar2 = (endpoint->platformData->audioClient2).instance;
       local_58[0] = (**(code **)((longlong)*pIVar2 + 0x80))(pIVar2,&local_48);
       if (local_58[0] < 0) {
         AD_LogFuncf("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp","562",Warn,
@@ -1237,8 +1241,8 @@ AD_EndpointOpen_WASAPI(AD_Endpoint *param_1,AD_WASAPIDeviceInfo *param_2,AD_Endp
         }
       }
       bVar5 = AD_EndpointOpen_WASAPI_Common<IAudioClient2>
-                        ((param_1->platformData->audioClient2).instance,param_1,param_2,param_3,
-                         local_58);
+                        ((endpoint->platformData->audioClient2).instance,endpoint,devInfo,
+                         endpointRole,local_58);
       if (bVar5) {
         return true;
       }
@@ -1247,7 +1251,7 @@ AD_EndpointOpen_WASAPI(AD_Endpoint *param_1,AD_WASAPIDeviceInfo *param_2,AD_Endp
                 "Failed to create wasapi device. HRESULT = 0x%x");
     AVar7 = AD_GetLogBreakLevel();
     if (Warn < AVar7) {
-      AD_EndpointCleanupCOM(param_1);
+      AD_EndpointCleanupCOM(endpoint);
       return false;
     }
     pcVar3 = (code *)swi(3);
@@ -1264,7 +1268,8 @@ AD_EndpointOpen_WASAPI(AD_Endpoint *param_1,AD_WASAPIDeviceInfo *param_2,AD_Endp
 // 1437EFD00  AD_FindMatchingDeviceIndex  (<external>/workspace/iw8/shared/cpp/libad/bk/ad_bk_endpoint_ms.cpp:592)
 
 int __cdecl
-AD_FindMatchingDeviceIndex(AD_COMContainer<IMMDeviceCollection> param_1,wchar_t *param_2)
+AD_FindMatchingDeviceIndex
+          (AD_COMContainer<IMMDeviceCollection> deviceCollectionInterface,wchar_t *targetDeviceId)
 
 {
   IMMDeviceCollection IVar1;
@@ -1280,18 +1285,19 @@ AD_FindMatchingDeviceIndex(AD_COMContainer<IMMDeviceCollection> param_1,wchar_t 
   
   local_38 = 0xfffffffffffffffe;
   local_res18[0] = 0;
-  iVar3 = (**(code **)(*(longlong *)*param_1.instance + 0x18))(*param_1.instance,local_res18);
+  iVar3 = (**(code **)(*(longlong *)*deviceCollectionInterface.instance + 0x18))
+                    (*deviceCollectionInterface.instance,local_res18);
   for (uVar5 = 0; (-1 < iVar3 && (uVar5 < local_res18[0])); uVar5 = uVar5 + 1) {
     local_res20 = (longlong *)0x0;
-    iVar3 = (**(code **)(*(longlong *)*param_1.instance + 0x20))
-                      (*param_1.instance,uVar5,&local_res20);
+    iVar3 = (**(code **)(*(longlong *)*deviceCollectionInterface.instance + 0x20))
+                      (*deviceCollectionInterface.instance,uVar5,&local_res20);
     if (-1 < iVar3) {
       local_48 = (longlong *)0x0;
       iVar3 = (**(code **)*local_res20)(local_res20,&IID_IMMXboxDevice,&local_48);
       if (-1 < iVar3) {
         (**(code **)(*local_48 + 0x38))(local_48,&local_40);
         (**(code **)(*local_48 + 0x10))();
-        iVar4 = _wcsicmp(local_40,param_2);
+        iVar4 = _wcsicmp(local_40,targetDeviceId);
         if (iVar4 == 0) {
           CoTaskMemFree(local_40);
           plVar2 = local_res20;
@@ -1299,9 +1305,9 @@ AD_FindMatchingDeviceIndex(AD_COMContainer<IMMDeviceCollection> param_1,wchar_t 
             local_res20 = (longlong *)0x0;
             (**(code **)(*plVar2 + 0x10))();
           }
-          IVar1 = *param_1.instance;
+          IVar1 = *deviceCollectionInterface.instance;
           if (IVar1 != (IMMDeviceCollection)0x0) {
-            *param_1.instance = (IMMDeviceCollection)0x0;
+            *deviceCollectionInterface.instance = (IMMDeviceCollection)0x0;
             (**(code **)(*(longlong *)IVar1 + 0x10))();
           }
           return uVar5;
@@ -1315,9 +1321,9 @@ AD_FindMatchingDeviceIndex(AD_COMContainer<IMMDeviceCollection> param_1,wchar_t 
       (**(code **)(*plVar2 + 0x10))();
     }
   }
-  IVar1 = *param_1.instance;
+  IVar1 = *deviceCollectionInterface.instance;
   if (IVar1 != (IMMDeviceCollection)0x0) {
-    *param_1.instance = (IMMDeviceCollection)0x0;
+    *deviceCollectionInterface.instance = (IMMDeviceCollection)0x0;
     (**(code **)(*(longlong *)IVar1 + 0x10))();
   }
   return -1;
@@ -1334,23 +1340,23 @@ AD_FindMatchingDeviceIndex(AD_COMContainer<IMMDeviceCollection> param_1,wchar_t 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 IAudioDeviceInfo * __cdecl
-AD_FindMatchingUserDevice(User *param_1,AD_EndpointFlow param_2,AD_EndpointType param_3)
+AD_FindMatchingUserDevice(User *user,AD_EndpointFlow flow,AD_EndpointType endpointType)
 
 {
   IVectorView<Windows::Xbox::System::IAudioDeviceInfo__> *pIVar1;
   int iVar2;
-  int iVar3;
-  IAudioDeviceInfo *pIVar4;
+  int __hrArg;
+  IAudioDeviceInfo *pIVar3;
+  ulonglong uVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
   undefined8 local_res20;
   VectorViewIterator<Windows::Xbox::System::IAudioDeviceInfo__> local_58;
   IVectorView<Windows::Xbox::System::IAudioDeviceInfo__> *local_48;
   ulonglong local_40;
   
-  uVar6 = 0;
+  uVar5 = 0;
   local_res20 = (IVectorView<Windows::Xbox::System::IAudioDeviceInfo__> *)0x0;
-  iVar2 = (**(code **)(*(longlong *)param_1 + 0x38))(param_1,&local_res20);
+  iVar2 = (**(code **)(*(longlong *)user + 0x38))(user,&local_res20);
   pIVar1 = local_res20;
   if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -1372,9 +1378,9 @@ AD_FindMatchingUserDevice(User *param_1,AD_EndpointFlow param_2,AD_EndpointType 
   Windows::Foundation::Collections::end<Windows::Xbox::System::IAudioDeviceInfo__>(&local_58,pIVar1)
   ;
   if (local_58.m_i != 0) {
-    uVar5 = 0;
+    uVar4 = 0;
     do {
-      iVar2 = (**(code **)(*(longlong *)pIVar1 + 0x30))(pIVar1,uVar5);
+      iVar2 = (**(code **)(*(longlong *)pIVar1 + 0x30))(pIVar1,uVar4);
       if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar2);
@@ -1390,7 +1396,7 @@ LAB_1437f001e:
         local_res20 = (IVectorView<Windows::Xbox::System::IAudioDeviceInfo__> *)
                       ((ulonglong)local_res20 & 0xffffffff00000000);
         iVar2 = (**(code **)(_DAT_00000000 + 0x38))(0);
-        if (param_2 == Input) {
+        if (flow == Input) {
           if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
             __abi_WinRTraiseException(iVar2);
@@ -1427,15 +1433,15 @@ LAB_1437f00e0:
           }
           if ((int)local_res20 == 1) {
             iVar2 = 2;
-            if (param_3 == DefaultCommunications) {
+            if (endpointType == DefaultCommunications) {
               iVar2 = 0;
             }
             local_res20 = (IVectorView<Windows::Xbox::System::IAudioDeviceInfo__> *)
                           ((ulonglong)local_res20._4_4_ << 0x20);
-            iVar3 = (**(code **)(_DAT_00000000 + 0x40))(0);
-            if (iVar3 < 0) {
+            __hrArg = (**(code **)(_DAT_00000000 + 0x40))(0);
+            if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-              __abi_WinRTraiseException(iVar3);
+              __abi_WinRTraiseException(__hrArg);
             }
             if ((int)local_res20 == iVar2) goto LAB_1437f00e0;
             (**(code **)(_DAT_00000000 + 0x10))(0);
@@ -1456,10 +1462,10 @@ LAB_1437f00e0:
         if ((int)local_res20 == 1) goto LAB_1437f001e;
         (**(code **)(_DAT_00000000 + 0x10))(0);
       }
-      uVar6 = uVar6 + 1;
-      local_40 = uVar6;
-      if (uVar6 == local_58.m_i) break;
-      uVar5 = uVar6 & 0xffffffff;
+      uVar5 = uVar5 + 1;
+      local_40 = uVar5;
+      if (uVar5 == local_58.m_i) break;
+      uVar4 = uVar5 & 0xffffffff;
     } while( true );
   }
   if (local_58.m_v != (IVectorView<Windows::Xbox::System::IAudioDeviceInfo__> *)0x0) {
@@ -1469,13 +1475,13 @@ LAB_1437f00e0:
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  if ((param_2 == Output) && (param_3 == DefaultCommunications)) {
-    pIVar4 = AD_FindMatchingUserDevice(param_1,Output,DefaultMain);
+  if ((flow == Output) && (endpointType == DefaultCommunications)) {
+    pIVar3 = AD_FindMatchingUserDevice(user,Output,DefaultMain);
   }
   else {
-    pIVar4 = (IAudioDeviceInfo *)0x0;
+    pIVar3 = (IAudioDeviceInfo *)0x0;
   }
-  return pIVar4;
+  return pIVar3;
 }
 
 
@@ -1484,21 +1490,21 @@ LAB_1437f00e0:
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-int __cdecl AD_GetCommunicationsDeviceForUser(AD_Endpoint *param_1)
+int __cdecl AD_GetCommunicationsDeviceForUser(AD_Endpoint *endpoint)
 
 {
   longlong *plVar1;
   IVectorView<Windows::Xbox::System::User__> *pIVar2;
-  long lVar3;
-  int iVar4;
+  long __hrArg;
+  int iVar3;
   wchar_t *_Str;
-  ulonglong uVar5;
-  IVectorView<Windows::Xbox::System::User__> *pIVar6;
-  longlong lVar7;
+  ulonglong uVar4;
+  IVectorView<Windows::Xbox::System::User__> *pIVar5;
+  longlong lVar6;
+  User *pUVar7;
   User *pUVar8;
-  User *pUVar9;
-  User *pUVar10;
-  IVectorView<Windows::Xbox::System::User__> *pIVar11;
+  User *user;
+  IVectorView<Windows::Xbox::System::User__> *pIVar9;
   IVectorView<Windows::Xbox::System::User__> *local_res10;
   User *local_res18;
   IVectorView<Windows::Xbox::System::User__> *local_res20;
@@ -1507,13 +1513,13 @@ int __cdecl AD_GetCommunicationsDeviceForUser(AD_Endpoint *param_1)
   undefined1 *local_50;
   VectorViewIterator<Windows::Xbox::System::User__> local_48;
   
-  if (param_1->role != Communications) {
+  if (endpoint->role != Communications) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0x2ac,
                        ASSERT_TYPE_ASSERT,"endpoint->role == AD_EndpointRole::Communications",
                        "endpoint->role == AD_EndpointRole::Communications");
   }
-  if (DefaultCommunications < param_1->platformData->currentEndpointType) {
+  if (DefaultCommunications < endpoint->platformData->currentEndpointType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0x2ae,
                        ASSERT_TYPE_ASSERT,
@@ -1522,7 +1528,7 @@ int __cdecl AD_GetCommunicationsDeviceForUser(AD_Endpoint *param_1)
                        "endpoint->platformData->currentEndpointType == AD_EndpointType::DefaultMain || endpoint->platformData->currentEndpointType == AD_EndpointType::DefaultCommunications"
                       );
   }
-  pUVar10 = (User *)0x0;
+  user = (User *)0x0;
   local_68.__a = 0xb4f23a93;
   local_68.__b = 0x7fc6;
   local_68.__c = 0x4a50;
@@ -1535,18 +1541,18 @@ int __cdecl AD_GetCommunicationsDeviceForUser(AD_Endpoint *param_1)
   local_68.__j = 0x9e;
   local_68.__k = 'P';
   local_res18 = (User *)0x0;
-  lVar3 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Xbox.System.User",&local_68,&local_res18);
-  if (lVar3 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.System.User",&local_68,&local_res18);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar3);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res10 = (IVectorView<Windows::Xbox::System::User__> *)0x0;
-  iVar4 = (**(code **)(*(longlong *)local_res18 + 0x48))(local_res18,&local_res10);
-  pIVar6 = local_res10;
-  if (iVar4 < 0) {
+  iVar3 = (**(code **)(*(longlong *)local_res18 + 0x48))(local_res18,&local_res10);
+  pIVar5 = local_res10;
+  if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar4);
+    __abi_WinRTraiseException(iVar3);
   }
   if (local_res10 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
     (**(code **)(*(longlong *)local_res10 + 8))();
@@ -1554,37 +1560,37 @@ int __cdecl AD_GetCommunicationsDeviceForUser(AD_Endpoint *param_1)
   if (local_res10 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
     (**(code **)(*(longlong *)local_res10 + 0x10))();
   }
-  local_res20 = pIVar6;
-  if (pIVar6 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
-    (**(code **)(*(longlong *)pIVar6 + 8))(pIVar6);
+  local_res20 = pIVar5;
+  if (pIVar5 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
+    (**(code **)(*(longlong *)pIVar5 + 8))(pIVar5);
   }
-  local_res20 = pIVar6;
-  if (pIVar6 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
-    (**(code **)(*(longlong *)pIVar6 + 0x10))(pIVar6);
-    (**(code **)(*(longlong *)pIVar6 + 8))(pIVar6);
-    (**(code **)(*(longlong *)pIVar6 + 0x10))(pIVar6);
+  local_res20 = pIVar5;
+  if (pIVar5 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
+    (**(code **)(*(longlong *)pIVar5 + 0x10))(pIVar5);
+    (**(code **)(*(longlong *)pIVar5 + 8))(pIVar5);
+    (**(code **)(*(longlong *)pIVar5 + 0x10))(pIVar5);
   }
   if (local_res18 != (User *)0x0) {
     (**(code **)(*(longlong *)local_res18 + 0x10))();
   }
-  local_res20 = pIVar6;
-  if (pIVar6 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
-    (**(code **)(*(longlong *)pIVar6 + 8))(pIVar6);
-    (**(code **)(*(longlong *)pIVar6 + 0x10))(pIVar6);
-    (**(code **)(*(longlong *)pIVar6 + 8))(pIVar6);
+  local_res20 = pIVar5;
+  if (pIVar5 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
+    (**(code **)(*(longlong *)pIVar5 + 8))(pIVar5);
+    (**(code **)(*(longlong *)pIVar5 + 0x10))(pIVar5);
+    (**(code **)(*(longlong *)pIVar5 + 8))(pIVar5);
   }
-  local_58 = pIVar6;
+  local_58 = pIVar5;
   local_50 = (undefined1 *)0x0;
-  Windows::Foundation::Collections::end<Windows::Xbox::System::User__>(&local_48,pIVar6);
-  pUVar8 = pUVar10;
-  pUVar9 = pUVar10;
-  while (pUVar9 != (User *)local_48.m_i) {
+  Windows::Foundation::Collections::end<Windows::Xbox::System::User__>(&local_48,pIVar5);
+  pUVar7 = user;
+  pUVar8 = user;
+  while (pUVar8 != (User *)local_48.m_i) {
     local_res10 = (IVectorView<Windows::Xbox::System::User__> *)0x0;
-    iVar4 = (**(code **)(*(longlong *)pIVar6 + 0x30))(pIVar6,pUVar8,&local_res10);
+    iVar3 = (**(code **)(*(longlong *)pIVar5 + 0x30))(pIVar5,pUVar7,&local_res10);
     pIVar2 = local_res10;
-    if (iVar4 < 0) {
+    if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar4);
+      __abi_WinRTraiseException(iVar3);
     }
     if (local_res10 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
       (**(code **)(*(longlong *)local_res10 + 8))();
@@ -1603,124 +1609,124 @@ int __cdecl AD_GetCommunicationsDeviceForUser(AD_Endpoint *param_1)
       (**(code **)(*(longlong *)pIVar2 + 0x10))(pIVar2);
     }
     local_res18 = (User *)0x0;
-    iVar4 = (**(code **)(*(longlong *)pIVar2 + 0x78))(pIVar2,&local_res18);
-    if (iVar4 < 0) {
+    iVar3 = (**(code **)(*(longlong *)pIVar2 + 0x78))(pIVar2,&local_res18);
+    if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar4);
+      __abi_WinRTraiseException(iVar3);
     }
-    pIVar11 = (IVectorView<Windows::Xbox::System::User__> *)0x0;
+    pIVar9 = (IVectorView<Windows::Xbox::System::User__> *)0x0;
     if ((local_res18 != (User *)0x0) &&
-       (iVar4 = __Platform_WindowsDuplicateString(local_res18,&local_res20), pIVar11 = local_res20,
-       iVar4 < 0)) {
+       (iVar3 = __Platform_WindowsDuplicateString(local_res18,&local_res20), pIVar9 = local_res20,
+       iVar3 < 0)) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar4);
+      __abi_WinRTraiseException(iVar3);
     }
     __Platform_WindowsDeleteString(local_res18);
-    _Str = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pIVar11,0);
-    uVar5 = _wcstoui64(_Str,(wchar_t **)0x0,10);
-    __Platform_WindowsDeleteString(pIVar11);
-    if (uVar5 == (param_1->currentUserInfo).platformId) {
+    _Str = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pIVar9,0);
+    uVar4 = _wcstoui64(_Str,(wchar_t **)0x0,10);
+    __Platform_WindowsDeleteString(pIVar9);
+    if (uVar4 == (endpoint->currentUserInfo).platformId) {
       if (pIVar2 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
         (**(code **)(*(longlong *)pIVar2 + 8))(pIVar2);
-        pUVar10 = (User *)pIVar2;
+        user = (User *)pIVar2;
       }
       (**(code **)(*(longlong *)pIVar2 + 0x10))(pIVar2);
       break;
     }
     (**(code **)(*(longlong *)pIVar2 + 0x10))(pIVar2);
-    pUVar9 = (User *)&pUVar9->field_0x1;
-    pUVar8 = (User *)((ulonglong)pUVar9 & 0xffffffff);
-    local_50 = (undefined1 *)pUVar9;
+    pUVar8 = (User *)&pUVar8->field_0x1;
+    pUVar7 = (User *)((ulonglong)pUVar8 & 0xffffffff);
+    local_50 = (undefined1 *)pUVar8;
   }
   if (local_48.m_v != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
     (**(code **)(*(longlong *)local_48.m_v + 0x10))();
   }
-  if (pIVar6 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
-    (**(code **)(*(longlong *)pIVar6 + 0x10))(pIVar6);
-    (**(code **)(*(longlong *)pIVar6 + 0x10))(pIVar6);
+  if (pIVar5 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
+    (**(code **)(*(longlong *)pIVar5 + 0x10))(pIVar5);
+    (**(code **)(*(longlong *)pIVar5 + 0x10))(pIVar5);
   }
-  if (pUVar10 == (User *)0x0) {
+  if (user == (User *)0x0) {
     AD_LogFuncf("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp","703",Info,
                 "Couldn\'t find user for PlatformId %lu");
     return 0x80070490;
   }
-  pIVar6 = (IVectorView<Windows::Xbox::System::User__> *)
+  pIVar5 = (IVectorView<Windows::Xbox::System::User__> *)
            AD_FindMatchingUserDevice
-                     (pUVar10,param_1->flow,param_1->platformData->currentEndpointType);
-  local_res10 = pIVar6;
-  if (pIVar6 == (IVectorView<Windows::Xbox::System::User__> *)0x0) {
-    local_res20 = pIVar6;
+                     (user,endpoint->flow,endpoint->platformData->currentEndpointType);
+  local_res10 = pIVar5;
+  if (pIVar5 == (IVectorView<Windows::Xbox::System::User__> *)0x0) {
+    local_res20 = pIVar5;
     AD_LogFuncf("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp","710",Info,
                 "Couldn\'t find user audio device for PlatformId %lu");
-    (**(code **)(*(longlong *)pUVar10 + 0x10))(pUVar10);
+    (**(code **)(*(longlong *)user + 0x10))(user);
     return 0x80070490;
   }
-  (**(code **)((longlong)*(IAudioDeviceInfo *)pIVar6 + 8))(pIVar6);
-  local_res20 = pIVar6;
-  (**(code **)((longlong)*(IAudioDeviceInfo *)pIVar6 + 0x10))(pIVar6);
+  (**(code **)((longlong)*(IAudioDeviceInfo *)pIVar5 + 8))(pIVar5);
+  local_res20 = pIVar5;
+  (**(code **)((longlong)*(IAudioDeviceInfo *)pIVar5 + 0x10))(pIVar5);
   local_res10 = (IVectorView<Windows::Xbox::System::User__> *)0x0;
-  iVar4 = (**(code **)((longlong)*(IAudioDeviceInfo *)pIVar6 + 0x30))(pIVar6,&local_res10);
-  if (iVar4 < 0) {
+  iVar3 = (**(code **)((longlong)*(IAudioDeviceInfo *)pIVar5 + 0x30))(pIVar5,&local_res10);
+  if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar4);
+    __abi_WinRTraiseException(iVar3);
   }
-  pUVar8 = (User *)0x0;
+  pUVar7 = (User *)0x0;
   if ((local_res10 != (IVectorView<Windows::Xbox::System::User__> *)0x0) &&
-     (iVar4 = __Platform_WindowsDuplicateString(local_res10,&local_res18), pUVar8 = local_res18,
-     iVar4 < 0)) {
+     (iVar3 = __Platform_WindowsDuplicateString(local_res10,&local_res18), pUVar7 = local_res18,
+     iVar3 < 0)) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar4);
+    __abi_WinRTraiseException(iVar3);
   }
   __Platform_WindowsDeleteString(local_res10);
-  lVar7 = __Platform_WindowsGetStringRawBuffer(pUVar8,0);
-  __Platform_WindowsDeleteString(pUVar8);
-  if (lVar7 != 0) {
-    uVar5 = 0xffffffffffffffff;
+  lVar6 = __Platform_WindowsGetStringRawBuffer(pUVar7,0);
+  __Platform_WindowsDeleteString(pUVar7);
+  if (lVar6 != 0) {
+    uVar4 = 0xffffffffffffffff;
     do {
-      uVar5 = uVar5 + 1;
-    } while (*(short *)(lVar7 + uVar5 * 2) != 0);
-    if ((0x27 < uVar5) && ((wchar_t *)(lVar7 + 0x4e) != (wchar_t *)0x0)) {
+      uVar4 = uVar4 + 1;
+    } while (*(short *)(lVar6 + uVar4 * 2) != 0);
+    if ((0x27 < uVar4) && ((wchar_t *)(lVar6 + 0x4e) != (wchar_t *)0x0)) {
       local_res18 = (User *)0x0;
-      plVar1 = param_1->platformData->deviceEnumerator;
-      iVar4 = (**(code **)(*plVar1 + 0x18))(plVar1,param_1->flow != Output,1,&local_res18);
-      if (-1 < iVar4) {
+      plVar1 = endpoint->platformData->deviceEnumerator;
+      iVar3 = (**(code **)(*plVar1 + 0x18))(plVar1,endpoint->flow != Output,1,&local_res18);
+      if (-1 < iVar3) {
         local_res10 = (IVectorView<Windows::Xbox::System::User__> *)local_res18;
         if (local_res18 != (User *)0x0) {
           (**(code **)(*(longlong *)local_res18 + 8))();
         }
-        iVar4 = AD_FindMatchingDeviceIndex
-                          ((IMMDeviceCollection *)&local_res10,(wchar_t *)(lVar7 + 0x4e));
-        if (iVar4 < 0) {
-          iVar4 = -0x7ff8fb70;
+        iVar3 = AD_FindMatchingDeviceIndex
+                          ((IMMDeviceCollection *)&local_res10,(wchar_t *)(lVar6 + 0x4e));
+        if (iVar3 < 0) {
+          iVar3 = -0x7ff8fb70;
         }
         else {
-          if ((param_1->platformData->device).instance != (IMMDevice *)0x0) {
+          if ((endpoint->platformData->device).instance != (IMMDevice *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_platform_util.h",
                                0x194,ASSERT_TYPE_ASSERT,"instance == nullptr","instance == nullptr")
             ;
           }
-          iVar4 = (**(code **)(*(longlong *)local_res18 + 0x20))
-                            (local_res18,iVar4,&param_1->platformData->device);
+          iVar3 = (**(code **)(*(longlong *)local_res18 + 0x20))
+                            (local_res18,iVar3,&endpoint->platformData->device);
         }
       }
-      pUVar8 = local_res18;
+      pUVar7 = local_res18;
       if (local_res18 != (User *)0x0) {
         local_res18 = (User *)0x0;
-        (**(code **)(*(longlong *)pUVar8 + 0x10))();
+        (**(code **)(*(longlong *)pUVar7 + 0x10))();
       }
       goto LAB_1437f0862;
     }
   }
-  iVar4 = -0x7ff8fb70;
+  iVar3 = -0x7ff8fb70;
 LAB_1437f0862:
-  if (pIVar6 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
-    (**(code **)((longlong)*(IAudioDeviceInfo *)pIVar6 + 0x10))(pIVar6);
+  if (pIVar5 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
+    (**(code **)((longlong)*(IAudioDeviceInfo *)pIVar5 + 0x10))(pIVar5);
   }
-  if (pUVar10 != (User *)0x0) {
-    (**(code **)(*(longlong *)pUVar10 + 0x10))(pUVar10);
+  if (user != (User *)0x0) {
+    (**(code **)(*(longlong *)user + 0x10))(user);
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -1756,7 +1762,7 @@ undefined * `AD_GetCommunicationsDeviceForUser'::__l1::catch_35(void)
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-bool __cdecl AD_EndpointOpen_Platform(AD_Endpoint *param_1)
+bool __cdecl AD_EndpointOpen_Platform(AD_Endpoint *endpoint)
 
 {
   AD_EndpointType AVar1;
@@ -1778,34 +1784,34 @@ bool __cdecl AD_EndpointOpen_Platform(AD_Endpoint *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_258;
-  if ((param_1->platformData->device).instance != (IMMDevice *)0x0) {
+  if ((endpoint->platformData->device).instance != (IMMDevice *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0x318,
                        ASSERT_TYPE_ASSERT,"endpoint->platformData->device.Peek() == nullptr",
                        "endpoint->platformData->device.Peek() == nullptr");
   }
-  if (param_1->platformData->deviceEnumerator == (void *)0x0) {
+  if (endpoint->platformData->deviceEnumerator == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0x31a,
                        ASSERT_TYPE_ASSERT,"endpoint->platformData->deviceEnumerator",
                        "endpoint->platformData->deviceEnumerator");
   }
-  if (param_1->platformData->deviceMixEvent == (void *)0x0) {
+  if (endpoint->platformData->deviceMixEvent == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0x31b,
                        ASSERT_TYPE_ASSERT,"endpoint->platformData->deviceMixEvent",
                        "endpoint->platformData->deviceMixEvent");
   }
   AVar10 = AD_GetTime();
-  (param_1->platformData->lastSubmitTime).v = AVar10.v;
-  param_1->platformData->currentEndpointType = param_1->platformData->pendingEndpointType;
-  bVar6 = AD_EndpointIsForUser(param_1);
+  (endpoint->platformData->lastSubmitTime).v = AVar10.v;
+  endpoint->platformData->currentEndpointType = endpoint->platformData->pendingEndpointType;
+  bVar6 = AD_EndpointIsForUser(endpoint);
   if (((!bVar6) ||
-      (((param_1->currentUserInfo).userId == AD_SystemUser.userId &&
-       ((param_1->currentUserInfo).platformId == AD_SystemUser.platformId)))) &&
-     ((bVar6 = AD_EndpointIsForUser(param_1), bVar6 ||
-      (((param_1->currentUserInfo).userId != AD_SystemUser.userId ||
-       ((param_1->currentUserInfo).platformId != AD_SystemUser.platformId)))))) {
+      (((endpoint->currentUserInfo).userId == AD_SystemUser.userId &&
+       ((endpoint->currentUserInfo).platformId == AD_SystemUser.platformId)))) &&
+     ((bVar6 = AD_EndpointIsForUser(endpoint), bVar6 ||
+      (((endpoint->currentUserInfo).userId != AD_SystemUser.userId ||
+       ((endpoint->currentUserInfo).platformId != AD_SystemUser.platformId)))))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",800,
                        ASSERT_TYPE_ASSERT,
@@ -1814,21 +1820,21 @@ bool __cdecl AD_EndpointOpen_Platform(AD_Endpoint *param_1)
                        "( AD_EndpointIsForUser( endpoint ) && ( endpoint->currentUserInfo != AD_SystemUser ) ) || ( !AD_EndpointIsForUser( endpoint ) && ( endpoint->currentUserInfo == AD_SystemUser ) )"
                       );
   }
-  bVar6 = AD_EndpointIsForUser(param_1);
+  bVar6 = AD_EndpointIsForUser(endpoint);
   if (bVar6) {
 LAB_1437ee083:
-    iVar8 = AD_GetCommunicationsDeviceForUser(param_1);
+    iVar8 = AD_GetCommunicationsDeviceForUser(endpoint);
 LAB_1437ee19e:
     if (iVar8 < 0) goto LAB_1437ee274;
   }
   else {
-    pAVar3 = param_1->platformData;
+    pAVar3 = endpoint->platformData;
     AVar1 = pAVar3->currentEndpointType;
     if (AVar1 == DefaultMain) {
       plVar2 = pAVar3->deviceEnumerator;
       pcVar5 = *(code **)(*plVar2 + 0x20);
       ppIVar11 = AD_COMContainer<IMMDevice>::GetAddressOf(&pAVar3->device);
-      iVar8 = (*pcVar5)(plVar2,param_1->flow != Output,1,ppIVar11);
+      iVar8 = (*pcVar5)(plVar2,endpoint->flow != Output,1,ppIVar11);
       goto LAB_1437ee19e;
     }
     if (AVar1 == DefaultCommunications) goto LAB_1437ee083;
@@ -1844,9 +1850,9 @@ LAB_1437ee19e:
       return (bool)uVar7;
     }
     AD_UTF8ToWChar((pAVar3->pendingDeviceId).value,local_88,0x38);
-    plVar2 = param_1->platformData->deviceEnumerator;
+    plVar2 = endpoint->platformData->deviceEnumerator;
     pcVar5 = *(code **)(*plVar2 + 0x28);
-    ppIVar11 = AD_COMContainer<IMMDevice>::GetAddressOf(&param_1->platformData->device);
+    ppIVar11 = AD_COMContainer<IMMDevice>::GetAddressOf(&endpoint->platformData->device);
     iVar8 = (*pcVar5)(plVar2,local_88,ppIVar11);
     if (iVar8 < 0) {
       AD_LogFuncf("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp","829",Warn,
@@ -1861,13 +1867,14 @@ LAB_1437ee19e:
     }
   }
   local_208.deviceId.value[0] = '\0';
-  bVar6 = AD_GetDeviceInfo(&param_1->platformData->device,&local_208,param_1->flow,param_1->role);
+  bVar6 = AD_GetDeviceInfo(&endpoint->platformData->device,&local_208,endpoint->flow,endpoint->role)
+  ;
   if (bVar6) {
-    if (param_1->flow == Output) {
-      pAVar12 = AD_Endpoint::GetOutputPlatformData(param_1);
+    if (endpoint->flow == Output) {
+      pAVar12 = AD_Endpoint::GetOutputPlatformData(endpoint);
       pAVar12->supportSpatialAudio = pAVar12->trySupportSpatialAudio;
       if (pAVar12->trySupportSpatialAudio != false) {
-        bVar6 = AD_EndpointOpen_Spatial(param_1,&local_208,param_1->role);
+        bVar6 = AD_EndpointOpen_Spatial(endpoint,&local_208,endpoint->role);
         if (bVar6) {
           return true;
         }
@@ -1876,12 +1883,12 @@ LAB_1437ee19e:
         pAVar12->supportSpatialAudio = false;
       }
     }
-    bVar6 = AD_EndpointOpen_WASAPI(param_1,&local_208,param_1->role);
+    bVar6 = AD_EndpointOpen_WASAPI(endpoint,&local_208,endpoint->role);
     if (bVar6) {
       return true;
     }
   }
-  pAVar3 = param_1->platformData;
+  pAVar3 = endpoint->platformData;
   *(ulonglong *)(pAVar3->currentDeviceId).value =
        CONCAT71(local_208.deviceId.value._1_7_,local_208.deviceId.value[0]);
   *(undefined8 *)((pAVar3->currentDeviceId).value + 8) = local_208.deviceId.value._8_8_;
@@ -1891,8 +1898,8 @@ LAB_1437ee19e:
   *(undefined8 *)((pAVar3->currentDeviceId).value + 0x28) = local_208.deviceId.value._40_8_;
   *(undefined8 *)((pAVar3->currentDeviceId).value + 0x30) = local_208.deviceId.value._48_8_;
 LAB_1437ee274:
-  AD_EndpointCleanupCOM(param_1);
-  pAVar13 = &param_1->platformData->device;
+  AD_EndpointCleanupCOM(endpoint);
+  pAVar13 = &endpoint->platformData->device;
   pIVar4 = pAVar13->instance;
   if (pIVar4 != (IMMDevice *)0x0) {
     pAVar13->instance = (IMMDevice *)0x0;
@@ -1906,7 +1913,7 @@ LAB_1437ee274:
 
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-void __cdecl AD_EndpointClose_Platform(AD_Endpoint *param_1)
+void __cdecl AD_EndpointClose_Platform(AD_Endpoint *endpoint)
 
 {
   longlong *plVar1;
@@ -1919,8 +1926,8 @@ void __cdecl AD_EndpointClose_Platform(AD_Endpoint *param_1)
   longlong lVar8;
   longlong lVar9;
   
-  if ((param_1->flow == Output) &&
-     (pAVar7 = param_1->platformData, pAVar7[0x290].currentDeviceId.value[0x2d] != '\0')) {
+  if ((endpoint->flow == Output) &&
+     (pAVar7 = endpoint->platformData, pAVar7[0x290].currentDeviceId.value[0x2d] != '\0')) {
     if (*(longlong *)(pAVar7[0x290].currentDeviceId.value + 0x24) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0x37d,
@@ -1943,24 +1950,24 @@ void __cdecl AD_EndpointClose_Platform(AD_Endpoint *param_1)
       (**(code **)(**(longlong **)(lVar6 + 8) + 0x30))();
     }
   }
-  pAVar7 = param_1->platformData;
+  pAVar7 = endpoint->platformData;
   pIVar2 = (pAVar7->audioClient1).instance;
   if (pIVar2 != (IAudioClient *)0x0) {
     (**(code **)((longlong)*pIVar2 + 0x58))(pIVar2);
-    pAVar7 = param_1->platformData;
+    pAVar7 = endpoint->platformData;
   }
   pIVar3 = (pAVar7->audioClient2).instance;
   if (pIVar3 != (IAudioClient2 *)0x0) {
     (**(code **)((longlong)*pIVar3 + 0x58))();
   }
-  AD_EndpointCleanupCOM(param_1);
-  pIVar4 = (param_1->platformData->device).instance;
+  AD_EndpointCleanupCOM(endpoint);
+  pIVar4 = (endpoint->platformData->device).instance;
   if (pIVar4 != (IMMDevice *)0x0) {
-    (param_1->platformData->device).instance = (IMMDevice *)0x0;
+    (endpoint->platformData->device).instance = (IMMDevice *)0x0;
     (**(code **)((longlong)*pIVar4 + 0x10))();
   }
-  if (param_1->flow == Input) {
-    pAVar7 = param_1->platformData;
+  if (endpoint->flow == Input) {
+    pAVar7 = endpoint->platformData;
     pAVar5 = pAVar7 + 0x14;
     (pAVar5->pendingDeviceId).value[0x14] = '\0';
     (pAVar5->pendingDeviceId).value[0x15] = '\x0f';
@@ -1973,13 +1980,13 @@ void __cdecl AD_EndpointClose_Platform(AD_Endpoint *param_1)
     (pAVar7->currentDeviceId).value[7] = '\0';
   }
   else {
-    if (param_1->flow != Output) {
+    if (endpoint->flow != Output) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.h",0x28,
                          ASSERT_TYPE_ASSERT,"flow == AD_EndpointFlow::Output",
                          "flow == AD_EndpointFlow::Output");
     }
-    pAVar7 = param_1->platformData + 0x290;
+    pAVar7 = endpoint->platformData + 0x290;
     (pAVar7->pendingDeviceId).value[0x34] = '\0';
     (pAVar7->pendingDeviceId).value[0x35] = '\0';
     (pAVar7->pendingDeviceId).value[0x36] = '\x02';
@@ -1993,16 +2000,16 @@ void __cdecl AD_EndpointClose_Platform(AD_Endpoint *param_1)
 
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-float * __cdecl AD_EndpointGetBuffer_Platform(AD_Endpoint *param_1)
+float * __cdecl AD_EndpointGetBuffer_Platform(AD_Endpoint *endpoint)
 
 {
-  if (Input < param_1->flow) {
+  if (Input < endpoint->flow) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.h",0x28,
                        ASSERT_TYPE_ASSERT,"flow == AD_EndpointFlow::Output",
                        "flow == AD_EndpointFlow::Output");
   }
-  return (float *)&param_1->platformData[1].audioClient1;
+  return (float *)&endpoint->platformData[1].audioClient1;
 }
 
 
@@ -2012,7 +2019,7 @@ float * __cdecl AD_EndpointGetBuffer_Platform(AD_Endpoint *param_1)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-void __cdecl AD_EndpointConsumeBuffer(AD_Endpoint *param_1)
+void __cdecl AD_EndpointConsumeBuffer(AD_Endpoint *endpoint)
 
 {
   float *pfVar1;
@@ -2073,13 +2080,13 @@ void __cdecl AD_EndpointConsumeBuffer(AD_Endpoint *param_1)
   longlong local_res20;
   ulonglong uVar16;
   
-  if (param_1->flow != Input) {
+  if (endpoint->flow != Input) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.h",0x22,
                        ASSERT_TYPE_ASSERT,"flow == AD_EndpointFlow::Input",
                        "flow == AD_EndpointFlow::Input");
   }
-  pAVar4 = param_1->platformData;
+  pAVar4 = endpoint->platformData;
   uVar6 = 1;
   auVar39 = ZEXT464(0x3f800000);
   local_res20 = 0;
@@ -2531,7 +2538,7 @@ void __cdecl AD_EndpointConsumeBuffer(AD_Endpoint *param_1)
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 /* WARNING: Enum "AD_LogCategory": Some values do not have unique names */
 
-bool __cdecl AD_EndpointSubmitBuffer(AD_Endpoint *param_1,uint param_2)
+bool __cdecl AD_EndpointSubmitBuffer(AD_Endpoint *endpoint,uint numFrames)
 
 {
   int *piVar1;
@@ -2574,19 +2581,19 @@ bool __cdecl AD_EndpointSubmitBuffer(AD_Endpoint *param_1,uint param_2)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_1->flow != Output) {
+  if (endpoint->flow != Output) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.h",0x28,
                        ASSERT_TYPE_ASSERT,"flow == AD_EndpointFlow::Output",
                        "flow == AD_EndpointFlow::Output");
   }
-  pAVar5 = param_1->platformData;
+  pAVar5 = endpoint->platformData;
   uVar17 = pAVar5->deviceChannelCount;
   if (pAVar5[0x290].currentDeviceId.value[0x2d] == '\0') {
     plVar19 = *(longlong **)(pAVar5[0x290].currentDeviceId.value + 0x1c);
     uVar20 = 0;
     uVar21 = 0;
-    iVar9 = (**(code **)(*plVar19 + 0x18))(plVar19,param_2);
+    iVar9 = (**(code **)(*plVar19 + 0x18))(plVar19,numFrames);
     if (iVar9 < 0) {
       return false;
     }
@@ -2602,7 +2609,7 @@ bool __cdecl AD_EndpointSubmitBuffer(AD_Endpoint *param_1,uint param_2)
                              "size_t(sampleBuffer) % alignof( __m128 ) == 0",
                              "size_t(sampleBuffer) % alignof( __m128 ) == 0");
         }
-        if (param_2 * 2 != 0) {
+        if (numFrames * 2 != 0) {
           do {
             uVar21 = (ulonglong)((int)uVar20 + 1);
             uVar17 = (int)uVar20 + 2;
@@ -2613,11 +2620,11 @@ bool __cdecl AD_EndpointSubmitBuffer(AD_Endpoint *param_1,uint param_2)
                                   *(undefined1 (*) [16])(_Src + uVar21 * 2),0x4e);
             *(undefined1 (*) [16])(uVar21 * 0x10) = auVar26;
             uVar20 = (ulonglong)uVar17;
-          } while (uVar17 < param_2 * 2);
+          } while (uVar17 < numFrames * 2);
         }
       }
       else {
-        memcpy((void *)0x0,_Src,(ulonglong)(param_2 * uVar17 * 4));
+        memcpy((void *)0x0,_Src,(ulonglong)(numFrames * uVar17 * 4));
       }
     }
     else if (AVar4 == I24_Padded) {
@@ -2629,7 +2636,7 @@ bool __cdecl AD_EndpointSubmitBuffer(AD_Endpoint *param_1,uint param_2)
                              "size_t(sampleBuffer) % alignof( __m128i ) == 0",
                              "size_t(sampleBuffer) % alignof( __m128i ) == 0");
         }
-        if (param_2 * 2 != 0) {
+        if (numFrames * 2 != 0) {
           do {
             uVar21 = (ulonglong)((int)uVar20 + 1);
             uVar17 = (int)uVar20 + 2;
@@ -2659,11 +2666,11 @@ bool __cdecl AD_EndpointSubmitBuffer(AD_Endpoint *param_1,uint param_2)
             auVar26 = vpunpcklqdq_avx(auVar26,auVar27);
             *(undefined1 (*) [16])(uVar21 * 0x10) = auVar26;
             uVar20 = (ulonglong)uVar17;
-          } while (uVar17 < param_2 * 2);
+          } while (uVar17 < numFrames * 2);
         }
       }
       else {
-        uVar17 = param_2 * uVar17;
+        uVar17 = numFrames * uVar17;
         if (uVar17 != 0) {
           uVar21 = uVar20;
           if ((7 < uVar17) && (uVar21 = 0, (undefined1 *)((ulonglong)(uVar17 - 1) * 4) < _Src)) {
@@ -2746,7 +2753,7 @@ bool __cdecl AD_EndpointSubmitBuffer(AD_Endpoint *param_1,uint param_2)
                              "size_t(sampleBuffer) % alignof( __m128i ) == 0",
                              "size_t(sampleBuffer) % alignof( __m128i ) == 0");
         }
-        if (param_2 * 2 != 0) {
+        if (numFrames * 2 != 0) {
           do {
             pAVar2 = _Src + uVar20 * 2;
             uVar17 = (int)uVar20 + 1;
@@ -2771,11 +2778,11 @@ bool __cdecl AD_EndpointSubmitBuffer(AD_Endpoint *param_1,uint param_2)
             *(longlong *)(uVar20 * 8) = auVar26._0_8_;
             *(longlong *)((ulonglong)uVar17 * 8) = auVar27._0_8_;
             uVar20 = (ulonglong)uVar11;
-          } while (uVar11 < param_2 * 2);
+          } while (uVar11 < numFrames * 2);
         }
       }
       else {
-        uVar17 = param_2 * uVar17;
+        uVar17 = numFrames * uVar17;
         uVar11 = 0;
         if (3 < uVar17) {
           uVar11 = (uVar17 - 4 >> 2) + 1;
@@ -2815,7 +2822,7 @@ bool __cdecl AD_EndpointSubmitBuffer(AD_Endpoint *param_1,uint param_2)
       uVar22 = 2;
     }
     plVar19 = *(longlong **)(pAVar5[0x290].currentDeviceId.value + 0x1c);
-    iVar9 = (**(code **)(*plVar19 + 0x20))(plVar19,param_2,uVar22);
+    iVar9 = (**(code **)(*plVar19 + 0x20))(plVar19,numFrames,uVar22);
   }
   else {
     if (*(longlong *)(pAVar5[0x290].currentDeviceId.value + 0x24) == 0) {
@@ -2848,7 +2855,7 @@ bool __cdecl AD_EndpointSubmitBuffer(AD_Endpoint *param_1,uint param_2)
     AVar4 = pAVar5->deviceFormat;
     if (AVar4 == F32) {
       uVar20 = uVar21;
-      if (param_2 != 0) {
+      if (numFrames != 0) {
         do {
           uVar17 = (int)uVar21 * 0x10 + 1;
           lVar23 = 4;
@@ -2872,12 +2879,12 @@ bool __cdecl AD_EndpointSubmitBuffer(AD_Endpoint *param_1,uint param_2)
           uVar17 = (int)uVar21 + 1;
           uVar21 = (ulonglong)uVar17;
           uVar20 = uVar20 + 4;
-        } while (uVar17 < param_2);
+        } while (uVar17 < numFrames);
       }
     }
     else if (AVar4 == I24_Padded) {
       uVar20 = uVar21;
-      if (param_2 != 0) {
+      if (numFrames != 0) {
         do {
           uVar17 = (int)uVar21 * 0x10 + 1;
           lVar23 = 4;
@@ -2903,12 +2910,12 @@ bool __cdecl AD_EndpointSubmitBuffer(AD_Endpoint *param_1,uint param_2)
           uVar17 = (int)uVar21 + 1;
           uVar21 = (ulonglong)uVar17;
           uVar20 = uVar20 + 4;
-        } while (uVar17 < param_2);
+        } while (uVar17 < numFrames);
       }
     }
     else if (AVar4 == I16) {
       uVar20 = uVar21;
-      if (param_2 != 0) {
+      if (numFrames != 0) {
         do {
           uVar17 = (int)uVar21 * 0x10 + 1;
           lVar23 = 4;
@@ -2934,11 +2941,11 @@ bool __cdecl AD_EndpointSubmitBuffer(AD_Endpoint *param_1,uint param_2)
           uVar17 = (int)uVar21 + 1;
           uVar21 = (ulonglong)uVar17;
           uVar20 = uVar20 + 2;
-        } while (uVar17 < param_2);
+        } while (uVar17 < numFrames);
       }
     }
     else if (AVar4 == I8) {
-      if (param_2 != 0) {
+      if (numFrames != 0) {
         do {
           uVar17 = (int)uVar21 * 0x10 + 1;
           lVar23 = 4;
@@ -2963,7 +2970,7 @@ bool __cdecl AD_EndpointSubmitBuffer(AD_Endpoint *param_1,uint param_2)
           } while (lVar23 != 0);
           uVar17 = (int)uVar21 + 1;
           uVar21 = (ulonglong)uVar17;
-        } while (uVar17 < param_2);
+        } while (uVar17 < numFrames);
       }
     }
     else {
@@ -2991,7 +2998,7 @@ bool __cdecl AD_EndpointSubmitBuffer(AD_Endpoint *param_1,uint param_2)
 
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-bool __cdecl AD_EndpointGetBufferFramesAvail(AD_Endpoint *param_1,uint *param_2)
+bool __cdecl AD_EndpointGetBufferFramesAvail(AD_Endpoint *endpoint,uint *outFramecount)
 
 {
   AD_Endpoint_Platform *pAVar1;
@@ -3002,17 +3009,17 @@ bool __cdecl AD_EndpointGetBufferFramesAvail(AD_Endpoint *param_1,uint *param_2)
   int local_res8 [2];
   undefined4 local_res10 [2];
   
-  bVar3 = AD_EndpointIsActive(param_1);
+  bVar3 = AD_EndpointIsActive(endpoint);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint_ms.cpp",0x567,
                        ASSERT_TYPE_ASSERT,"AD_EndpointIsActive( endpoint )",
                        "AD_EndpointIsActive( endpoint )");
   }
-  *param_2 = 0;
-  if (param_1->pendingAction != Close) {
-    if (param_1->flow == Output) {
-      pAVar1 = param_1->platformData;
+  *outFramecount = 0;
+  if (endpoint->pendingAction != Close) {
+    if (endpoint->flow == Output) {
+      pAVar1 = endpoint->platformData;
       if (pAVar1[0x290].currentDeviceId.value[0x2d] == '\0') {
         pIVar5 = (pAVar1->audioClient1).instance;
         local_res8[0] = 0;
@@ -3021,7 +3028,7 @@ bool __cdecl AD_EndpointGetBufferFramesAvail(AD_Endpoint *param_1,uint *param_2)
         }
         iVar4 = (**(code **)((longlong)*pIVar5 + 0x30))(pIVar5,local_res8);
         if (-1 < iVar4) {
-          *param_2 = pAVar1->deviceBufferSize - local_res8[0];
+          *outFramecount = pAVar1->deviceBufferSize - local_res8[0];
           return true;
         }
       }
@@ -3034,9 +3041,9 @@ bool __cdecl AD_EndpointGetBufferFramesAvail(AD_Endpoint *param_1,uint *param_2)
         }
         local_res10[0] = 0;
         plVar2 = *(longlong **)(*(longlong *)(pAVar1[0x290].currentDeviceId.value + 0x24) + 8);
-        iVar4 = (**(code **)(*plVar2 + 0x40))(plVar2,local_res10,param_2);
+        iVar4 = (**(code **)(*plVar2 + 0x40))(plVar2,local_res10,outFramecount);
         if (-1 < iVar4) {
-          if (*param_2 != 0) {
+          if (*outFramecount != 0) {
             return true;
           }
           iVar4 = (**(code **)(**(longlong **)
@@ -3050,13 +3057,13 @@ bool __cdecl AD_EndpointGetBufferFramesAvail(AD_Endpoint *param_1,uint *param_2)
       }
       return false;
     }
-    if (param_1->flow != Input) {
+    if (endpoint->flow != Input) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\cpp\\libad\\bk\\ad_bk_endpoint.h",0x22,
                          ASSERT_TYPE_ASSERT,"flow == AD_EndpointFlow::Input",
                          "flow == AD_EndpointFlow::Input");
     }
-    *param_2 = *(uint *)(param_1->platformData[0x14].currentDeviceId.value + 4);
+    *outFramecount = *(uint *)(endpoint->platformData[0x14].currentDeviceId.value + 4);
   }
   return true;
 }
@@ -3070,19 +3077,19 @@ Windows::Foundation::Collections::end<Windows::Xbox::System::IAudioDeviceInfo__>
           IVectorView<Windows::Xbox::System::IAudioDeviceInfo__> *param_1)
 
 {
-  int iVar1;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   uint local_res10 [6];
-  undefined8 uVar2;
+  undefined8 uVar1;
   
-  uVar2 = 0xfffffffffffffffe;
+  uVar1 = 0xfffffffffffffffe;
   if (param_1 != (IVectorView<Windows::Xbox::System::IAudioDeviceInfo__> *)0x0) {
     (**(code **)(*(longlong *)param_1 + 8))(param_1);
   }
-  iVar1 = (**(code **)(*(longlong *)param_1 + 0x38))
-                    (param_1,local_res10,in_R8,in_R9,uVar2,param_1,0);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)param_1 + 0x38))
+                      (param_1,local_res10,in_R8,in_R9,uVar1,param_1,0);
+  if (-1 < __hrArg) {
     (**(code **)(*(longlong *)param_1 + 8))(param_1);
     __return_storage_ptr__->m_v = param_1;
     __return_storage_ptr__->m_i = (ulonglong)local_res10[0];
@@ -3090,7 +3097,7 @@ Windows::Foundation::Collections::end<Windows::Xbox::System::IAudioDeviceInfo__>
     return __return_storage_ptr__;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3102,19 +3109,19 @@ Windows::Foundation::Collections::end<Windows::Xbox::System::User__>
           IVectorView<Windows::Xbox::System::User__> *param_1)
 
 {
-  int iVar1;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   uint local_res10 [6];
-  undefined8 uVar2;
+  undefined8 uVar1;
   
-  uVar2 = 0xfffffffffffffffe;
+  uVar1 = 0xfffffffffffffffe;
   if (param_1 != (IVectorView<Windows::Xbox::System::User__> *)0x0) {
     (**(code **)(*(longlong *)param_1 + 8))(param_1);
   }
-  iVar1 = (**(code **)(*(longlong *)param_1 + 0x38))
-                    (param_1,local_res10,in_R8,in_R9,uVar2,param_1,0);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)param_1 + 0x38))
+                      (param_1,local_res10,in_R8,in_R9,uVar1,param_1,0);
+  if (-1 < __hrArg) {
     (**(code **)(*(longlong *)param_1 + 8))(param_1);
     __return_storage_ptr__->m_v = param_1;
     __return_storage_ptr__->m_i = (ulonglong)local_res10[0];
@@ -3122,7 +3129,7 @@ Windows::Foundation::Collections::end<Windows::Xbox::System::User__>
     return __return_storage_ptr__;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3160,21 +3167,21 @@ Platform::Collections::VectorViewIterator<Windows::Xbox::System::User_^>::
 
 IAudioDeviceInfo * __thiscall
 Windows::Foundation::Collections::IVectorView<Windows::Xbox::System::IAudioDeviceInfo_^>::GetAt
-          (IVectorView<Windows::Xbox::System::IAudioDeviceInfo__> *this,uint param_1)
+          (IVectorView<Windows::Xbox::System::IAudioDeviceInfo__> *this,uint __param0)
 
 {
   IAudioDeviceInfo *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   undefined8 in_R9;
   IAudioDeviceInfo *local_res8 [4];
   
   local_res8[0] = (IAudioDeviceInfo *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                       0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IAudioDeviceInfo *)0x0) {
       (**(code **)((longlong)*local_res8[0] + 8))();
     }
@@ -3184,7 +3191,7 @@ Windows::Foundation::Collections::IVectorView<Windows::Xbox::System::IAudioDevic
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3195,15 +3202,15 @@ Windows::Xbox::System::IUser::AudioDevices::get(void *this)
 
 {
   IVectorView<Windows::Xbox::System::IAudioDeviceInfo__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IVectorView<Windows::Xbox::System::IAudioDeviceInfo__> *local_res8 [4];
   
   local_res8[0] = (IVectorView<Windows::Xbox::System::IAudioDeviceInfo__> *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IVectorView<Windows::Xbox::System::IAudioDeviceInfo__> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -3213,7 +3220,7 @@ Windows::Xbox::System::IUser::AudioDevices::get(void *this)
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3223,16 +3230,16 @@ AudioDeviceCategory __thiscall
 Windows::Xbox::System::IAudioDeviceInfo::DeviceCategory::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   AudioDeviceCategory local_res8 [8];
   
   local_res8[0] = Communications;
-  iVar1 = (**(code **)(*(longlong *)this + 0x48))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x48))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3241,16 +3248,16 @@ Windows::Xbox::System::IAudioDeviceInfo::DeviceCategory::get(void *this)
 AudioDeviceSharing __thiscall Windows::Xbox::System::IAudioDeviceInfo::Sharing::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   AudioDeviceSharing local_res8 [8];
   
   local_res8[0] = Exclusive;
-  iVar1 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3261,15 +3268,15 @@ Windows::Foundation::Collections::IVectorView<Windows::Xbox::System::IAudioDevic
           (void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

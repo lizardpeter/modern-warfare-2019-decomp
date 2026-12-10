@@ -33,8 +33,9 @@ bdUserAchievementEvents::bdUserAchievementEvents(bdUserAchievementEvents *this)
 
 bdUserAchievementEvents * __thiscall
 bdUserAchievementEvents::bdUserAchievementEvents
-          (bdUserAchievementEvents *this,bdUserAccountID *param_1,bdUserAccountID *param_2,
-          bdPlatformID param_3,uint param_4,bdAchievementEvent **param_5)
+          (bdUserAchievementEvents *this,bdUserAccountID *userAccountID,
+          bdUserAccountID *firstPartyUserAccountID,bdPlatformID platform,uint numEvents,
+          bdAchievementEvent **events)
 
 {
   int in_stack_00000038;
@@ -55,21 +56,22 @@ bdUserAchievementEvents::bdUserAchievementEvents
   }
   local_48 = (uint)(in_stack_00000038 != 0);
   local_38 = this;
-  local_30 = param_1;
-  local_28 = param_2;
+  local_30 = userAccountID;
+  local_28 = firstPartyUserAccountID;
   bdStructBufferSerializable::bdStructBufferSerializable((bdStructBufferSerializable *)this);
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  bdStructUserAccountID::bdStructUserAccountID(&this->m_userAccountID,param_1);
-  bdStructUserAccountID::bdStructUserAccountID(&this->m_firstPartyUserAccountID,param_2);
-  this->m_platform = param_3;
-  this->m_numEvents = param_4;
-  this->m_events = param_5;
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_2->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_2->field_0x38);
+  bdStructUserAccountID::bdStructUserAccountID(&this->m_userAccountID,userAccountID);
+  bdStructUserAccountID::bdStructUserAccountID
+            (&this->m_firstPartyUserAccountID,firstPartyUserAccountID);
+  this->m_platform = platform;
+  this->m_numEvents = numEvents;
+  this->m_events = events;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userAccountID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userAccountID->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&firstPartyUserAccountID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&firstPartyUserAccountID->field_0x38);
   return this;
 }
 
@@ -81,8 +83,8 @@ bdUserAchievementEvents::bdUserAchievementEvents
 
 bdUserAchievementEvents * __thiscall
 bdUserAchievementEvents::setUserAccountID
-          (bdUserAchievementEvents *this,bdUserAccountID *param_1,bdUserAccountID *param_2,
-          bdPlatformID param_3)
+          (bdUserAchievementEvents *this,bdUserAccountID *userAccountID,
+          bdUserAccountID *firstPartyUserAccountID,bdPlatformID platform)
 
 {
   bdStructUserAccountID *pbVar1;
@@ -95,9 +97,10 @@ bdUserAchievementEvents::setUserAccountID
   
   local_b8 = 0xfffffffffffffffe;
   local_50._24_8_ = __security_cookie ^ (ulonglong)auStack_d8;
-  local_b0 = param_1;
-  local_a8 = param_2;
-  pbVar1 = bdStructUserAccountID::bdStructUserAccountID((bdStructUserAccountID *)local_98,param_1);
+  local_b0 = userAccountID;
+  local_a8 = firstPartyUserAccountID;
+  pbVar1 = bdStructUserAccountID::bdStructUserAccountID
+                     ((bdStructUserAccountID *)local_98,userAccountID);
   bdUserAccountID::operator=((bdUserAccountID *)&this->m_userAccountID,(bdUserAccountID *)pbVar1);
   bdReferencable::operator=
             ((bdReferencable *)
@@ -109,7 +112,8 @@ bdUserAchievementEvents::setUserAccountID
             ((bdStructBufferSerializable *)(local_98 + 0x48));
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_98 + 0x38));
   bdReferencable::~bdReferencable((bdReferencable *)(local_98 + 0x48));
-  pbVar1 = bdStructUserAccountID::bdStructUserAccountID((bdStructUserAccountID *)local_98,param_2);
+  pbVar1 = bdStructUserAccountID::bdStructUserAccountID
+                     ((bdStructUserAccountID *)local_98,firstPartyUserAccountID);
   bdUserAccountID::operator=
             ((bdUserAccountID *)&this->m_firstPartyUserAccountID,(bdUserAccountID *)pbVar1);
   bdReferencable::operator=
@@ -122,11 +126,11 @@ bdUserAchievementEvents::setUserAccountID
             ((bdStructBufferSerializable *)(local_98 + 0x48));
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_98 + 0x38));
   bdReferencable::~bdReferencable((bdReferencable *)(local_98 + 0x48));
-  this->m_platform = param_3;
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_2->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_2->field_0x38);
+  this->m_platform = platform;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userAccountID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userAccountID->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&firstPartyUserAccountID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&firstPartyUserAccountID->field_0x38);
   return this;
 }
 
@@ -135,11 +139,11 @@ bdUserAchievementEvents::setUserAccountID
 
 bdUserAchievementEvents * __thiscall
 bdUserAchievementEvents::setEvents
-          (bdUserAchievementEvents *this,uint param_1,bdAchievementEvent **param_2)
+          (bdUserAchievementEvents *this,uint numEvents,bdAchievementEvent **events)
 
 {
-  this->m_numEvents = param_1;
-  this->m_events = param_2;
+  this->m_numEvents = numEvents;
+  this->m_events = events;
   return this;
 }
 
@@ -159,7 +163,8 @@ void __thiscall bdUserAchievementEvents::reset(bdUserAchievementEvents *this)
 // 1436FB730  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bduserachievementevents.cpp:60)
 
 bool __thiscall
-bdUserAchievementEvents::serialize(bdUserAchievementEvents *this,bdStructBufferSerializer *param_1)
+bdUserAchievementEvents::serialize
+          (bdUserAchievementEvents *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
@@ -170,13 +175,14 @@ bdUserAchievementEvents::serialize(bdUserAchievementEvents *this,bdStructBufferS
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bduserachievementevents.cpp"
                  ,"bdUserAchievementEvents::serialize",0x3d,"Attempting to serialize 0 events");
   bVar1 = bdStructBufferSerializer::writeObject
-                    (param_1,1,(bdStructBufferSerializable *)&(this->m_userAccountID).field_0x38);
+                    (serializer,1,(bdStructBufferSerializable *)&(this->m_userAccountID).field_0x38)
+  ;
   if (((!bVar1) ||
       (bVar1 = bdStructBufferSerializer::writeObject
-                         (param_1,3,
+                         (serializer,3,
                           (bdStructBufferSerializable *)
                           &(this->m_firstPartyUserAccountID).field_0x38), !bVar1)) ||
-     (bVar1 = bdStructBufferSerializer::writeUByte8(param_1,4,(char)this->m_platform), !bVar1)) {
+     (bVar1 = bdStructBufferSerializer::writeUByte8(serializer,4,(char)this->m_platform), !bVar1)) {
     return false;
   }
   bVar1 = true;
@@ -186,7 +192,7 @@ bdUserAchievementEvents::serialize(bdUserAchievementEvents *this,bdStructBufferS
     do {
       if ((bVar1) &&
          (bVar1 = bdStructBufferSerializer::writeObject
-                            (param_1,2,
+                            (serializer,2,
                              *(bdStructBufferSerializable **)((longlong)this->m_events + lVar2)),
          bVar1)) {
         bVar1 = true;
@@ -209,7 +215,7 @@ bdUserAchievementEvents::serialize(bdUserAchievementEvents *this,bdStructBufferS
 
 bool __thiscall
 bdUserAchievementEvents::deserialize
-          (bdUserAchievementEvents *this,bdStructBufferDeserializer *param_1)
+          (bdUserAchievementEvents *this,bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -221,10 +227,10 @@ bdUserAchievementEvents::deserialize
 
 // 1436FB3C0  bdPlatformIDToString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bduserachievementevents.cpp:78)
 
-char * __cdecl bdPlatformIDToString(bdPlatformID param_1)
+char * __cdecl bdPlatformIDToString(bdPlatformID platform)
 
 {
-  switch(param_1) {
+  switch(platform) {
   case BD_PLATFORM_ID_XBOXONE:
     return "xb1";
   default:
@@ -246,7 +252,7 @@ char * __cdecl bdPlatformIDToString(bdPlatformID param_1)
 // 1436FB4E0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bduserachievementevents.cpp:92)
 
 bool __thiscall
-bdUserAchievementEvents::serialize(bdUserAchievementEvents *this,bdJSONSerializer *param_1)
+bdUserAchievementEvents::serialize(bdUserAchievementEvents *this,bdJSONSerializer *serializer)
 
 {
   bool bVar1;
@@ -258,15 +264,15 @@ bdUserAchievementEvents::serialize(bdUserAchievementEvents *this,bdJSONSerialize
   bdHandleAssert(this->m_numEvents != 0,"m_numEvents > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bduserachievementevents.cpp"
                  ,"bdUserAchievementEvents::serialize",0x5d,"Attempting to serialize 0 events");
-  bVar1 = bdJSONSerializer::writeBeginObject(param_1);
+  bVar1 = bdJSONSerializer::writeBeginObject(serializer);
   pcVar2 = bdUserAccountID::getAccountType((bdUserAccountID *)&this->m_userAccountID);
-  bdJSONSerializer::writeString(param_1,"accountType",pcVar2);
+  bdJSONSerializer::writeString(serializer,"accountType",pcVar2);
   uVar3 = bdUserAccountID::getUserID((bdUserAccountID *)&this->m_userAccountID);
-  bdJSONSerializer::writeUInt64(param_1,"userID",uVar3,false);
+  bdJSONSerializer::writeUInt64(serializer,"userID",uVar3,false);
   pcVar2 = bdUserAccountID::getAccountType((bdUserAccountID *)&this->m_firstPartyUserAccountID);
-  bdJSONSerializer::writeString(param_1,"firstPartyAccountType",pcVar2);
+  bdJSONSerializer::writeString(serializer,"firstPartyAccountType",pcVar2);
   uVar3 = bdUserAccountID::getUserID((bdUserAccountID *)&this->m_firstPartyUserAccountID);
-  bdJSONSerializer::writeUInt64(param_1,"firstPartyUserID",uVar3,false);
+  bdJSONSerializer::writeUInt64(serializer,"firstPartyUserID",uVar3,false);
   switch(this->m_platform) {
   case BD_PLATFORM_ID_XBOXONE:
     pcVar2 = "xb1";
@@ -289,18 +295,18 @@ bdUserAchievementEvents::serialize(bdUserAchievementEvents *this,bdJSONSerialize
   case BD_PLATFORM_ID_WE_GAME:
     pcVar2 = "we";
   }
-  bdJSONSerializer::writeString(param_1,"platform",pcVar2);
-  bdJSONSerializer::writeBeginArray(param_1,"events");
+  bdJSONSerializer::writeString(serializer,"platform",pcVar2);
+  bdJSONSerializer::writeBeginArray(serializer,"events");
   uVar5 = 0;
   if (this->m_numEvents != 0) {
     do {
-      bdAchievementEvent::serialize(this->m_events[uVar5],param_1);
+      bdAchievementEvent::serialize(this->m_events[uVar5],serializer);
       uVar4 = (int)uVar5 + 1;
       uVar5 = (ulonglong)uVar4;
     } while (uVar4 < this->m_numEvents);
   }
-  bdJSONSerializer::writeEndArray(param_1);
-  if ((bVar1) && (bVar1 = bdJSONSerializer::writeEndObject(param_1), bVar1)) {
+  bdJSONSerializer::writeEndArray(serializer);
+  if ((bVar1) && (bVar1 = bdJSONSerializer::writeEndObject(serializer), bVar1)) {
     bVar1 = true;
   }
   else {

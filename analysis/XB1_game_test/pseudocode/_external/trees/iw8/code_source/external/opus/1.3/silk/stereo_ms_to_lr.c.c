@@ -4,8 +4,7 @@
 
 void __cdecl
 silk_stereo_MS_to_LR
-          (stereo_dec_state *param_1,short *param_2,short *param_3,int *param_4,int param_5,
-          int param_6)
+          (stereo_dec_state *state,short *x1,short *x2,int *pred_Q13,int fs_kHz,int frame_length)
 
 {
   undefined1 auVar1 [16];
@@ -29,24 +28,24 @@ silk_stereo_MS_to_LR
   undefined1 auVar19 [16];
   undefined1 auVar20 [16];
   
-  lVar11 = (longlong)param_6;
-  *(undefined4 *)param_2 = *(undefined4 *)param_1->sMid;
-  *(undefined4 *)param_3 = *(undefined4 *)param_1->sSide;
-  *(undefined4 *)param_1->sMid = *(undefined4 *)(param_2 + lVar11);
-  *(undefined4 *)param_1->sSide = *(undefined4 *)(param_3 + lVar11);
-  sVar3 = param_1->pred_prev_Q13[0];
+  lVar11 = (longlong)frame_length;
+  *(undefined4 *)x1 = *(undefined4 *)state->sMid;
+  *(undefined4 *)x2 = *(undefined4 *)state->sSide;
+  *(undefined4 *)state->sMid = *(undefined4 *)(x1 + lVar11);
+  *(undefined4 *)state->sSide = *(undefined4 *)(x2 + lVar11);
+  sVar3 = state->pred_prev_Q13[0];
   iVar6 = (int)sVar3;
-  sVar13 = param_1->pred_prev_Q13[1];
+  sVar13 = state->pred_prev_Q13[1];
   iVar14 = (int)sVar13;
-  iVar15 = param_5 * 8;
+  iVar15 = fs_kHz * 8;
   lVar18 = (longlong)iVar15;
   iVar9 = (int)(short)(0x10000 / (longlong)iVar15);
-  iVar10 = *param_4;
-  iVar2 = param_4[1];
+  iVar10 = *pred_Q13;
+  iVar2 = pred_Q13[1];
   if (0 < iVar15) {
-    lVar4 = (longlong)param_2 - (longlong)param_3;
+    lVar4 = (longlong)x1 - (longlong)x2;
     lVar17 = lVar18;
-    psVar16 = param_3;
+    psVar16 = x2;
     do {
       psVar16 = psVar16 + 1;
       iVar6 = iVar6 + (((short)((short)iVar10 - sVar3) * iVar9 >> 0xf) + 1 >> 1);
@@ -73,18 +72,18 @@ silk_stereo_MS_to_LR
       lVar17 = lVar17 + -1;
     } while (lVar17 != 0);
   }
-  sVar3 = (short)*param_4;
+  sVar3 = (short)*pred_Q13;
   if (lVar18 < lVar11) {
-    iVar15 = param_4[1];
-    psVar16 = param_3 + lVar18 + 1;
+    iVar15 = pred_Q13[1];
+    psVar16 = x2 + lVar18 + 1;
     lVar18 = lVar11 - lVar18;
-    lVar17 = (longlong)param_2 + (2 - (longlong)param_3);
+    lVar17 = (longlong)x1 + (2 - (longlong)x2);
     do {
       iVar10 = (int)*(short *)((longlong)psVar16 + lVar17 + -2);
       iVar10 = ((int)((ulonglong)
                       ((longlong)
-                       (*(short *)((longlong)psVar16 + (longlong)param_2 + (-2 - (longlong)param_3))
-                        * 0x200 + *(short *)((longlong)psVar16 + lVar17) * 0x200 + iVar10 * 0x400) *
+                       (*(short *)((longlong)psVar16 + (longlong)x1 + (-2 - (longlong)x2)) * 0x200 +
+                        *(short *)((longlong)psVar16 + lVar17) * 0x200 + iVar10 * 0x400) *
                       (longlong)sVar3) >> 0x10) +
                 (int)((ulonglong)((longlong)(iVar10 << 0xb) * (longlong)(short)iVar15) >> 0x10) +
                 *psVar16 * 0x100 >> 7) + 1 >> 1;
@@ -101,24 +100,24 @@ silk_stereo_MS_to_LR
       psVar16 = psVar16 + 1;
       lVar18 = lVar18 + -1;
     } while (lVar18 != 0);
-    sVar3 = (short)*param_4;
+    sVar3 = (short)*pred_Q13;
   }
   iVar10 = 0;
   lVar18 = 0;
-  param_1->pred_prev_Q13[0] = sVar3;
-  param_1->pred_prev_Q13[1] = (short)param_4[1];
+  state->pred_prev_Q13[0] = sVar3;
+  state->pred_prev_Q13[1] = (short)pred_Q13[1];
   iVar15 = iVar10;
-  if ((0 < param_6) && (3 < (uint)param_6)) {
-    puVar5 = (ulonglong *)(param_3 + 1);
-    if ((param_2 + lVar11 < puVar5) || (iVar15 = 0, param_3 + lVar11 < param_2 + 1)) {
-      uVar7 = param_6 & 0x80000003;
+  if ((0 < frame_length) && (3 < (uint)frame_length)) {
+    puVar5 = (ulonglong *)(x2 + 1);
+    if ((x1 + lVar11 < puVar5) || (iVar15 = 0, x2 + lVar11 < x1 + 1)) {
+      uVar7 = frame_length & 0x80000003;
       if ((int)uVar7 < 0) {
         uVar7 = (uVar7 - 1 | 0xfffffffc) + 1;
       }
       iVar15 = iVar10;
       do {
         auVar19._8_8_ = 0;
-        auVar19._0_8_ = *(ulonglong *)(((longlong)param_2 - (longlong)param_3) + (longlong)puVar5);
+        auVar19._0_8_ = *(ulonglong *)(((longlong)x1 - (longlong)x2) + (longlong)puVar5);
         auVar19 = vpmovsxwd_avx(auVar19);
         auVar20._8_8_ = 0;
         auVar20._0_8_ = *puVar5;
@@ -133,16 +132,16 @@ silk_stereo_MS_to_LR
         iVar15 = iVar15 + 4;
         lVar18 = lVar18 + 4;
         *puVar5 = auVar19._0_8_;
-        *(longlong *)(((longlong)param_2 - (longlong)param_3) + (longlong)puVar5) = auVar1._0_8_;
+        *(longlong *)(((longlong)x1 - (longlong)x2) + (longlong)puVar5) = auVar1._0_8_;
         puVar5 = puVar5 + 1;
-      } while (lVar18 < (int)(param_6 - uVar7));
+      } while (lVar18 < (int)(frame_length - uVar7));
     }
   }
   lVar18 = (longlong)iVar15;
   if (lVar18 < lVar11) {
-    psVar16 = param_3 + lVar18 + 1;
+    psVar16 = x2 + lVar18 + 1;
     do {
-      iVar10 = (int)*(short *)(((longlong)param_2 - (longlong)param_3) + (longlong)psVar16);
+      iVar10 = (int)*(short *)(((longlong)x1 - (longlong)x2) + (longlong)psVar16);
       iVar15 = iVar10 + *psVar16;
       iVar10 = iVar10 - *psVar16;
       if (iVar15 < 0x8000) {
@@ -154,7 +153,7 @@ silk_stereo_MS_to_LR
       else {
         uVar8 = 0x7fff;
       }
-      *(undefined2 *)(((longlong)param_2 - (longlong)param_3) + (longlong)psVar16) = uVar8;
+      *(undefined2 *)(((longlong)x1 - (longlong)x2) + (longlong)psVar16) = uVar8;
       if (iVar10 < 0x8000) {
         sVar3 = (short)iVar10;
         if (iVar10 < -0x8000) {

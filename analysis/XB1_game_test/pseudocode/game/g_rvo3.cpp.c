@@ -56,7 +56,7 @@ void __cdecl `dynamic_initializer_for_'VelocityObstacle3Manager::obstacles__(voi
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_Rvo3_UpdateObstacleFromEntity(VelocityObstacle3 *param_1)
+void __cdecl G_Rvo3_UpdateObstacleFromEntity(VelocityObstacle3 *obstacle)
 
 {
   ushort uVar1;
@@ -69,7 +69,7 @@ void __cdecl G_Rvo3_UpdateObstacleFromEntity(VelocityObstacle3 *param_1)
   float fVar8;
   float fVar9;
   
-  uVar1 = (param_1->ent).number;
+  uVar1 = (obstacle->ent).number;
   if (uVar1 != 0) {
     if (0x7ff < uVar1 - 1) {
                     /* WARNING: Subroutine does not return */
@@ -96,15 +96,15 @@ void __cdecl G_Rvo3_UpdateObstacleFromEntity(VelocityObstacle3 *param_1)
                          ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                          "%s\n\t( number - 1 ) = %i");
     }
-    if ((param_1->ent).number != 0) {
-      pgVar6 = EntHandle::ent(&param_1->ent);
-      (param_1->origin).v[0] = (pgVar6->r).currentOrigin.v[0];
-      (param_1->origin).v[1] = (pgVar6->r).currentOrigin.v[1];
-      (param_1->origin).v[2] = (pgVar6->r).currentOrigin.v[2];
+    if ((obstacle->ent).number != 0) {
+      pgVar6 = EntHandle::ent(&obstacle->ent);
+      (obstacle->origin).v[0] = (pgVar6->r).currentOrigin.v[0];
+      (obstacle->origin).v[1] = (pgVar6->r).currentOrigin.v[1];
+      (obstacle->origin).v[2] = (pgVar6->r).currentOrigin.v[2];
       eVar2 = (pgVar6->s).eType;
       if (eVar2 == ET_SCRIPTMOVER) {
-        (param_1->velocityDir).v[0] = (pgVar6->s).lerp.pos.trDelta.v[0];
-        (param_1->velocityDir).v[1] = (pgVar6->s).lerp.pos.trDelta.v[1];
+        (obstacle->velocityDir).v[0] = (pgVar6->s).lerp.pos.trDelta.v[0];
+        (obstacle->velocityDir).v[1] = (pgVar6->s).lerp.pos.trDelta.v[1];
         fVar5 = (pgVar6->s).lerp.pos.trDelta.v[2];
       }
       else {
@@ -115,21 +115,21 @@ void __cdecl G_Rvo3_UpdateObstacleFromEntity(VelocityObstacle3 *param_1)
                              "UpdateObstacleFromEntity failed: Invalid obstacle entity type %i");
         }
         pVVar3 = pgVar6->vehicle;
-        (param_1->velocityDir).v[0] = (pVVar3->phys).vel.v[0];
-        (param_1->velocityDir).v[1] = (pVVar3->phys).vel.v[1];
+        (obstacle->velocityDir).v[0] = (pVVar3->phys).vel.v[0];
+        (obstacle->velocityDir).v[1] = (pVVar3->phys).vel.v[1];
         fVar5 = (pVVar3->phys).vel.v[2];
       }
-      (param_1->velocityDir).v[2] = fVar5;
-      fVar5 = (param_1->velocityDir).v[0];
-      fVar9 = SQRT(fVar5 * fVar5 + (param_1->velocityDir).v[1] * (param_1->velocityDir).v[1] +
-                   (param_1->velocityDir).v[2] * (param_1->velocityDir).v[2]);
+      (obstacle->velocityDir).v[2] = fVar5;
+      fVar5 = (obstacle->velocityDir).v[0];
+      fVar9 = SQRT(fVar5 * fVar5 + (obstacle->velocityDir).v[1] * (obstacle->velocityDir).v[1] +
+                   (obstacle->velocityDir).v[2] * (obstacle->velocityDir).v[2]);
       auVar4 = vcmpss_avx(ZEXT416((uint)fVar9),ZEXT416(0x80000000),2);
       auVar4 = vblendvps_avx(ZEXT416((uint)fVar9),SUB6416(ZEXT464(0x3f800000),0),auVar4);
       fVar8 = 1.0 / auVar4._0_4_;
-      (param_1->velocityDir).v[0] = fVar5 * fVar8;
-      (param_1->velocityDir).v[1] = fVar8 * (param_1->velocityDir).v[1];
-      (param_1->velocityDir).v[2] = fVar8 * (param_1->velocityDir).v[2];
-      param_1->speed = fVar9;
+      (obstacle->velocityDir).v[0] = fVar5 * fVar8;
+      (obstacle->velocityDir).v[1] = fVar8 * (obstacle->velocityDir).v[1];
+      (obstacle->velocityDir).v[2] = fVar8 * (obstacle->velocityDir).v[2];
+      obstacle->speed = fVar9;
       if (((uint)fVar9 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_rvo3.cpp",0x31,
@@ -176,23 +176,23 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl VelocityObstacle3Manager::AddObstacle(gentity_s *param_1,float param_2)
+void __cdecl VelocityObstacle3Manager::AddObstacle(gentity_s *entity,float radius)
 
 {
+  undefined8 p_newNode;
   undefined8 uVar1;
-  undefined8 uVar2;
-  longlong lVar3;
-  ulonglong uVar4;
+  longlong lVar2;
+  ulonglong uVar3;
   
-  uVar1 = obstacles._13824_8_;
-  uVar4 = 0;
-  lVar3 = obstacles._13840_8_;
+  p_newNode = obstacles._13824_8_;
+  uVar3 = 0;
+  lVar2 = obstacles._13840_8_;
   if (obstacles._13840_8_ != 0x14a6bade8) {
     do {
-      lVar3 = *(longlong *)(lVar3 + 8);
-      uVar4 = uVar4 + 1;
-    } while (lVar3 != 0x14a6bade8);
-    if (0xbe < uVar4) {
+      lVar2 = *(longlong *)(lVar2 + 8);
+      uVar3 = uVar3 + 1;
+    } while (lVar2 != 0x14a6bade8);
+    if (0xbe < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_rvo3.cpp",0x36,
                          ASSERT_TYPE_ASSERT,"(obstacles.size() < ( 64 + (1 << 7) )-1)","%s");
@@ -205,23 +205,23 @@ void __cdecl VelocityObstacle3Manager::AddObstacle(gentity_s *param_1,float para
                        "This container was memset to zero");
   }
   if (obstacles._13824_8_ != 0x14a6bade0) {
-    uVar2 = *(undefined8 *)obstacles._13824_8_;
+    uVar1 = *(undefined8 *)obstacles._13824_8_;
     *(undefined8 *)obstacles._13824_8_ = 0;
-    obstacles._13824_8_ = uVar2;
-    *(undefined8 *)(uVar1 + 8) = 0;
+    obstacles._13824_8_ = uVar1;
+    *(undefined8 *)(p_newNode + 8) = 0;
     ntl::internal::list_head_base<ntl::internal::list_node<VelocityObstacle3>_>::insert_before
               ((list_head_base<ntl::internal::list_node<VelocityObstacle3>_> *)
                &obstacles.field_0x3608,(list_node<VelocityObstacle3> *)&obstacles.field_0x3608,
-               (list_node<VelocityObstacle3> *)uVar1);
-    EntHandle::entnum((EntHandle *)(uVar1 + 0x3e));
+               (list_node<VelocityObstacle3> *)p_newNode);
+    EntHandle::entnum((EntHandle *)(p_newNode + 0x3e));
     Com_Printf(0x12,"VO3Manager setting ent on enthandle 0x%x\n");
-    for (lVar3 = obstacles._13840_8_; lVar3 != 0x14a6bade8; lVar3 = *(longlong *)(lVar3 + 8)) {
+    for (lVar2 = obstacles._13840_8_; lVar2 != 0x14a6bade8; lVar2 = *(longlong *)(lVar2 + 8)) {
     }
     Com_Printf(0x12,"Sizeof List: %zu size() : %zu\n");
-    EntHandle::setEnt((EntHandle *)(uVar1 + 0x3e),param_1);
-    *(undefined1 *)(uVar1 + 0x3c) = 0;
-    *(float *)(uVar1 + 0x34) = param_2;
-    G_Rvo3_UpdateObstacleFromEntity((VelocityObstacle3 *)(uVar1 + 0x10));
+    EntHandle::setEnt((EntHandle *)(p_newNode + 0x3e),entity);
+    *(undefined1 *)(p_newNode + 0x3c) = 0;
+    *(float *)(p_newNode + 0x34) = radius;
+    G_Rvo3_UpdateObstacleFromEntity((VelocityObstacle3 *)(p_newNode + 0x10));
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -250,23 +250,23 @@ void __cdecl VelocityObstacle3Manager::AddObstacle(gentity_s *param_1,float para
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 VelocityObstacle3 * __cdecl
-VelocityObstacle3Manager::AddReciprocalObstacle(gentity_s *param_1,float param_2)
+VelocityObstacle3Manager::AddReciprocalObstacle(gentity_s *entity,float radius)
 
 {
+  undefined8 p_newNode;
   undefined8 uVar1;
-  undefined8 uVar2;
-  longlong lVar3;
-  ulonglong uVar4;
+  longlong lVar2;
+  ulonglong uVar3;
   
-  uVar1 = obstacles._13824_8_;
-  uVar4 = 0;
-  lVar3 = obstacles._13840_8_;
+  p_newNode = obstacles._13824_8_;
+  uVar3 = 0;
+  lVar2 = obstacles._13840_8_;
   if (obstacles._13840_8_ != 0x14a6bade8) {
     do {
-      lVar3 = *(longlong *)(lVar3 + 8);
-      uVar4 = uVar4 + 1;
-    } while (lVar3 != 0x14a6bade8);
-    if (0xbe < uVar4) {
+      lVar2 = *(longlong *)(lVar2 + 8);
+      uVar3 = uVar3 + 1;
+    } while (lVar2 != 0x14a6bade8);
+    if (0xbe < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_rvo3.cpp",0x42,
                          ASSERT_TYPE_ASSERT,"(obstacles.size() < ( 64 + (1 << 7) )-1)","%s");
@@ -284,19 +284,19 @@ VelocityObstacle3Manager::AddReciprocalObstacle(gentity_s *param_1,float param_2
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  uVar2 = *(undefined8 *)obstacles._13824_8_;
+  uVar1 = *(undefined8 *)obstacles._13824_8_;
   *(undefined8 *)obstacles._13824_8_ = 0;
-  obstacles._13824_8_ = uVar2;
-  *(undefined8 *)(uVar1 + 8) = 0;
+  obstacles._13824_8_ = uVar1;
+  *(undefined8 *)(p_newNode + 8) = 0;
   ntl::internal::list_head_base<ntl::internal::list_node<VelocityObstacle3>_>::insert_before
             ((list_head_base<ntl::internal::list_node<VelocityObstacle3>_> *)&obstacles.field_0x3608
              ,(list_node<VelocityObstacle3> *)&obstacles.field_0x3608,
-             (list_node<VelocityObstacle3> *)uVar1);
-  EntHandle::setEnt((EntHandle *)(uVar1 + 0x3e),param_1);
-  *(float *)(uVar1 + 0x34) = param_2;
-  G_Rvo3_UpdateObstacleFromEntity((VelocityObstacle3 *)(uVar1 + 0x10));
-  *(undefined1 *)(uVar1 + 0x3c) = 1;
-  return (VelocityObstacle3 *)(uVar1 + 0x10);
+             (list_node<VelocityObstacle3> *)p_newNode);
+  EntHandle::setEnt((EntHandle *)(p_newNode + 0x3e),entity);
+  *(float *)(p_newNode + 0x34) = radius;
+  G_Rvo3_UpdateObstacleFromEntity((VelocityObstacle3 *)(p_newNode + 0x10));
+  *(undefined1 *)(p_newNode + 0x3c) = 1;
+  return (VelocityObstacle3 *)(p_newNode + 0x10);
 }
 
 
@@ -318,7 +318,7 @@ VelocityObstacle3Manager::AddReciprocalObstacle(gentity_s *param_1,float param_2
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-VelocityObstacle3 * __cdecl VelocityObstacle3Manager::GetReciprocalObstacle(gentity_s *param_1)
+VelocityObstacle3 * __cdecl VelocityObstacle3Manager::GetReciprocalObstacle(gentity_s *entity)
 
 {
   longlong lVar1;
@@ -326,7 +326,7 @@ VelocityObstacle3 * __cdecl VelocityObstacle3Manager::GetReciprocalObstacle(gent
   gentity_s *pgVar3;
   
   lVar1 = obstacles._13840_8_;
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_rvo3.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"(entity)","%s");
@@ -339,7 +339,7 @@ VelocityObstacle3 * __cdecl VelocityObstacle3Manager::GetReciprocalObstacle(gent
     }
     if (lVar1 == 0) break;
     iVar2 = EntHandle::isDefined((EntHandle *)(lVar1 + 0x3e));
-    if ((iVar2 != 0) && (pgVar3 = EntHandle::ent((EntHandle *)(lVar1 + 0x3e)), pgVar3 == param_1)) {
+    if ((iVar2 != 0) && (pgVar3 = EntHandle::ent((EntHandle *)(lVar1 + 0x3e)), pgVar3 == entity)) {
       if (lVar1 != 0) {
         return (VelocityObstacle3 *)(lVar1 + 0x10);
       }
@@ -378,7 +378,7 @@ VelocityObstacle3 * __cdecl VelocityObstacle3Manager::GetReciprocalObstacle(gent
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl VelocityObstacle3Manager::IsObstacle(gentity_s *param_1)
+bool __cdecl VelocityObstacle3Manager::IsObstacle(gentity_s *entity)
 
 {
   longlong lVar1;
@@ -386,7 +386,7 @@ bool __cdecl VelocityObstacle3Manager::IsObstacle(gentity_s *param_1)
   gentity_s *pgVar3;
   
   lVar1 = obstacles._13840_8_;
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_rvo3.cpp",0x5e,
                        ASSERT_TYPE_ASSERT,"(entity)","%s");
@@ -397,7 +397,7 @@ bool __cdecl VelocityObstacle3Manager::IsObstacle(gentity_s *param_1)
     }
     if (lVar1 == 0) break;
     iVar2 = EntHandle::isDefined((EntHandle *)(lVar1 + 0x3e));
-    if ((iVar2 != 0) && (pgVar3 = EntHandle::ent((EntHandle *)(lVar1 + 0x3e)), pgVar3 == param_1)) {
+    if ((iVar2 != 0) && (pgVar3 = EntHandle::ent((EntHandle *)(lVar1 + 0x3e)), pgVar3 == entity)) {
       return true;
     }
     if (lVar1 == 0) {
@@ -431,37 +431,37 @@ bool __cdecl VelocityObstacle3Manager::IsObstacle(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl VelocityObstacle3Manager::RemoveObstacle(gentity_s *param_1)
+void __cdecl VelocityObstacle3Manager::RemoveObstacle(gentity_s *entity)
 
 {
   longlong *plVar1;
   int iVar2;
   gentity_s *pgVar3;
-  list_node<VelocityObstacle3> *plVar4;
+  list_node<VelocityObstacle3> *p_node;
   
-  plVar4 = (list_node<VelocityObstacle3> *)obstacles._13840_8_;
+  p_node = (list_node<VelocityObstacle3> *)obstacles._13840_8_;
   if (obstacles._13840_8_ != 0x14a6bade8) {
     do {
-      if (plVar4 == (list_node<VelocityObstacle3> *)0x0) {
+      if (p_node == (list_node<VelocityObstacle3> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      iVar2 = EntHandle::isDefined(&(plVar4->m_data).ent);
-      if ((iVar2 != 0) && (pgVar3 = EntHandle::ent(&(plVar4->m_data).ent), pgVar3 == param_1)) {
-        if (plVar4 == (list_node<VelocityObstacle3> *)0x0) {
+      iVar2 = EntHandle::isDefined(&(p_node->m_data).ent);
+      if ((iVar2 != 0) && (pgVar3 = EntHandle::ent(&(p_node->m_data).ent), pgVar3 == entity)) {
+        if (p_node == (list_node<VelocityObstacle3> *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        EntHandle::setEnt(&(plVar4->m_data).ent,(gentity_s *)0x0);
-        if (plVar4 != (list_node<VelocityObstacle3> *)0x0) {
+        EntHandle::setEnt(&(p_node->m_data).ent,(gentity_s *)0x0);
+        if (p_node != (list_node<VelocityObstacle3> *)0x0) {
           ntl::internal::list_head_base<ntl::internal::list_node<VelocityObstacle3>_>::remove
                     ((list_head_base<ntl::internal::list_node<VelocityObstacle3>_> *)
-                     &obstacles.field_0x3608,plVar4);
-          if (plVar4 != (list_node<VelocityObstacle3> *)0x0) {
-            plVar4->_padding_ = obstacles._13824_8_;
-            obstacles._13824_8_ = plVar4;
+                     &obstacles.field_0x3608,p_node);
+          if (p_node != (list_node<VelocityObstacle3> *)0x0) {
+            p_node->_padding_ = obstacles._13824_8_;
+            obstacles._13824_8_ = p_node;
             return;
           }
                     /* WARNING: Subroutine does not return */
@@ -472,13 +472,13 @@ void __cdecl VelocityObstacle3Manager::RemoveObstacle(gentity_s *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x1b7,
                            ASSERT_TYPE_ASSERT,"( pos.mp_node )","%s");
       }
-      if (plVar4 == (list_node<VelocityObstacle3> *)0x0) {
+      if (p_node == (list_node<VelocityObstacle3> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x6d,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      plVar1 = &plVar4->_padding_;
-      plVar4 = (list_node<VelocityObstacle3> *)*plVar1;
+      plVar1 = &p_node->_padding_;
+      p_node = (list_node<VelocityObstacle3> *)*plVar1;
     } while ((list_node<VelocityObstacle3> *)*plVar1 !=
              (list_node<VelocityObstacle3> *)&obstacles.field_0x3608);
   }
@@ -550,7 +550,7 @@ void __cdecl VelocityObstacle3Manager::Shutdown(void)
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<VelocityObstacle3>_>::remove
           (list_head_base<ntl::internal::list_node<VelocityObstacle3>_> *this,
-          list_node<VelocityObstacle3> *param_1)
+          list_node<VelocityObstacle3> *p_node)
 
 {
   list_node_base *plVar1;
@@ -566,33 +566,33 @@ ntl::internal::list_head_base<ntl::internal::list_node<VelocityObstacle3>_>::rem
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x9e,
                        ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
   }
-  if (param_1 == (list_node<VelocityObstacle3> *)this) {
+  if (p_node == (list_node<VelocityObstacle3> *)this) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa1,
                        ASSERT_TYPE_ASSERT,"( p_node != end() )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa5,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev )","%s");
   }
-  if (*(longlong *)(param_1->_padding_ + 8) == 0) {
+  if (*(longlong *)(p_node->_padding_ + 8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa6,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev->mp_next )","%s");
   }
-  *(longlong *)(param_1->_padding_ + 8) = param_1->_padding_;
-  if (param_1->_padding_ == 0) {
+  *(longlong *)(p_node->_padding_ + 8) = p_node->_padding_;
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xaa,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next )","%s");
   }
-  if (*(longlong *)param_1->_padding_ == 0) {
+  if (*(longlong *)p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xab,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next->mp_prev )","%s");
   }
-  *(longlong *)param_1->_padding_ = param_1->_padding_;
+  *(longlong *)p_node->_padding_ = p_node->_padding_;
   return;
 }
 
@@ -602,38 +602,38 @@ ntl::internal::list_head_base<ntl::internal::list_node<VelocityObstacle3>_>::rem
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<VelocityObstacle3>_>::insert_before
           (list_head_base<ntl::internal::list_node<VelocityObstacle3>_> *this,
-          list_node<VelocityObstacle3> *param_1,list_node<VelocityObstacle3> *param_2)
+          list_node<VelocityObstacle3> *p_posNode,list_node<VelocityObstacle3> *p_newNode)
 
 {
-  if (param_2 == (list_node<VelocityObstacle3> *)0x0) {
+  if (p_newNode == (list_node<VelocityObstacle3> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 == (list_node<VelocityObstacle3> *)0x0) {
+  if (p_posNode == (list_node<VelocityObstacle3> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
-  *(list_node<VelocityObstacle3> **)(param_2->_padding_ + 8) = param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
+  *(list_node<VelocityObstacle3> **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
@@ -645,7 +645,8 @@ ntl::internal::list_head_base<ntl::internal::list_node<VelocityObstacle3>_>::ins
 
 bool __cdecl
 CalculateSafeVelocity
-          (fixed_vector<VelocityObstacle3Cone,192,0> *param_1,vec3_t *param_2,vec3_t *param_3)
+          (fixed_vector<VelocityObstacle3Cone,192,0> *obstacleCones,vec3_t *desiredOrigin,
+          vec3_t *outSafeOrigin)
 
 {
   vec3_t *pvVar1;
@@ -655,63 +656,63 @@ CalculateSafeVelocity
   bool bVar5;
   float *pfVar6;
   float *pfVar7;
-  vec3_t *pvVar8;
+  vec3_t *coneTip;
+  float fVar8;
   float fVar9;
-  float fVar10;
-  undefined1 auVar11 [16];
+  undefined1 auVar10 [16];
+  float fVar11;
   float fVar12;
   float fVar13;
   float fVar14;
   float fVar15;
   float fVar16;
   float fVar17;
-  float fVar18;
   undefined1 auStackY_108 [32];
   vec3_t local_d8;
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_108;
-  param_3->v[0] = param_2->v[0];
-  param_3->v[1] = param_2->v[1];
-  param_3->v[2] = param_2->v[2];
-  if (param_1 !=
+  outSafeOrigin->v[0] = desiredOrigin->v[0];
+  outSafeOrigin->v[1] = desiredOrigin->v[1];
+  outSafeOrigin->v[2] = desiredOrigin->v[2];
+  if (obstacleCones !=
       (fixed_vector<VelocityObstacle3Cone,192,0> *)
-      (&param_1->field_0x0 + *(longlong *)&param_1->field_0x1800 * 0x20)) {
-    pfVar7 = (float *)&param_1->field_0x14;
-    pvVar8 = (vec3_t *)param_1;
+      (&obstacleCones->field_0x0 + *(longlong *)&obstacleCones->field_0x1800 * 0x20)) {
+    pfVar7 = (float *)&obstacleCones->field_0x14;
+    coneTip = (vec3_t *)obstacleCones;
     do {
-      bVar5 = PointInsideCone(pvVar8,(vec3_t *)(pfVar7 + -2),pfVar7[1],pfVar7[2],param_3);
+      bVar5 = PointInsideCone(coneTip,(vec3_t *)(pfVar7 + -2),pfVar7[1],pfVar7[2],outSafeOrigin);
       if (bVar5) {
-        fVar17 = param_3->v[1] - pfVar7[-4];
-        fVar18 = param_3->v[0] - pvVar8->v[0];
-        fVar16 = param_3->v[2] - pfVar7[-3];
-        fVar15 = fVar17 * pfVar7[-1] + fVar18 * pfVar7[-2] + fVar16 * *pfVar7;
-        fVar13 = fVar15 * pfVar7[-2];
-        fVar14 = fVar15 * pfVar7[-1];
-        fVar15 = fVar15 * *pfVar7;
-        fVar9 = acosf(pfVar7[1]);
-        fVar9 = tanf(fVar9);
-        fVar10 = fVar18 - fVar13;
-        fVar3 = fVar17 - fVar14;
-        fVar9 = fVar9 * SQRT(fVar14 * fVar14 + fVar13 * fVar13 + fVar15 * fVar15);
-        fVar4 = fVar16 - fVar15;
-        auVar11 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar10 * fVar10 + fVar4 * fVar4));
-        auVar2 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
-        auVar2 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-        fVar12 = 1.0 / auVar2._0_4_;
-        fVar13 = fVar10 * fVar12 * fVar9 + fVar13;
-        fVar14 = fVar3 * fVar12 * fVar9 + fVar14;
-        fVar15 = fVar4 * fVar12 * fVar9 + fVar15;
-        auVar11 = ZEXT416((uint)SQRT(fVar14 * fVar14 + fVar13 * fVar13 + fVar15 * fVar15));
-        auVar2 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
-        auVar2 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-        fVar10 = 1.0 / auVar2._0_4_;
-        fVar9 = fVar18 * fVar10 * fVar13 + fVar17 * fVar10 * fVar14 + fVar16 * fVar10 * fVar15;
-        local_d8.v[0] = fVar9 * fVar10 * fVar13 + pvVar8->v[0];
-        local_d8.v[1] = fVar9 * fVar10 * fVar14 + pfVar7[-4];
-        local_d8.v[2] = fVar9 * fVar10 * fVar15 + pfVar7[-3];
-        if ((vec3_t *)param_1 != pvVar8) {
-          pfVar6 = (float *)&param_1->field_0x18;
+        fVar16 = outSafeOrigin->v[1] - pfVar7[-4];
+        fVar17 = outSafeOrigin->v[0] - coneTip->v[0];
+        fVar15 = outSafeOrigin->v[2] - pfVar7[-3];
+        fVar14 = fVar16 * pfVar7[-1] + fVar17 * pfVar7[-2] + fVar15 * *pfVar7;
+        fVar12 = fVar14 * pfVar7[-2];
+        fVar13 = fVar14 * pfVar7[-1];
+        fVar14 = fVar14 * *pfVar7;
+        fVar8 = acosf(pfVar7[1]);
+        fVar8 = tanf(fVar8);
+        fVar9 = fVar17 - fVar12;
+        fVar3 = fVar16 - fVar13;
+        fVar8 = fVar8 * SQRT(fVar13 * fVar13 + fVar12 * fVar12 + fVar14 * fVar14);
+        fVar4 = fVar15 - fVar14;
+        auVar10 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar9 * fVar9 + fVar4 * fVar4));
+        auVar2 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
+        auVar2 = vblendvps_avx(auVar10,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+        fVar11 = 1.0 / auVar2._0_4_;
+        fVar12 = fVar9 * fVar11 * fVar8 + fVar12;
+        fVar13 = fVar3 * fVar11 * fVar8 + fVar13;
+        fVar14 = fVar4 * fVar11 * fVar8 + fVar14;
+        auVar10 = ZEXT416((uint)SQRT(fVar13 * fVar13 + fVar12 * fVar12 + fVar14 * fVar14));
+        auVar2 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
+        auVar2 = vblendvps_avx(auVar10,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+        fVar9 = 1.0 / auVar2._0_4_;
+        fVar8 = fVar17 * fVar9 * fVar12 + fVar16 * fVar9 * fVar13 + fVar15 * fVar9 * fVar14;
+        local_d8.v[0] = fVar8 * fVar9 * fVar12 + coneTip->v[0];
+        local_d8.v[1] = fVar8 * fVar9 * fVar13 + pfVar7[-4];
+        local_d8.v[2] = fVar8 * fVar9 * fVar14 + pfVar7[-3];
+        if ((vec3_t *)obstacleCones != coneTip) {
+          pfVar6 = (float *)&obstacleCones->field_0x18;
           do {
             bVar5 = PointInsideCone((vec3_t *)(pfVar6 + -6),(vec3_t *)(pfVar6 + -3),*pfVar6,
                                     pfVar6[1],&local_d8);
@@ -720,16 +721,17 @@ CalculateSafeVelocity
             }
             pvVar1 = (vec3_t *)(pfVar6 + 2);
             pfVar6 = pfVar6 + 8;
-          } while (pvVar1 != pvVar8);
+          } while (pvVar1 != coneTip);
         }
-        param_3->v[0] = local_d8.v[0];
-        param_3->v[1] = local_d8.v[1];
-        param_3->v[2] = local_d8.v[2];
+        outSafeOrigin->v[0] = local_d8.v[0];
+        outSafeOrigin->v[1] = local_d8.v[1];
+        outSafeOrigin->v[2] = local_d8.v[2];
       }
-      pvVar8 = (vec3_t *)((longlong)pvVar8 + 0x20);
+      coneTip = (vec3_t *)((longlong)coneTip + 0x20);
       pfVar7 = pfVar7 + 8;
-    } while (pvVar8 != (vec3_t *)(&param_1->field_0x0 + *(longlong *)&param_1->field_0x1800 * 0x20))
-    ;
+    } while (coneTip !=
+             (vec3_t *)
+             (&obstacleCones->field_0x0 + *(longlong *)&obstacleCones->field_0x1800 * 0x20));
   }
   return true;
 }
@@ -781,17 +783,17 @@ void __cdecl VelocityObstacle3Manager::CalculateAllSafeVelocities(void)
   float fVar10;
   dvar_t *pdVar11;
   bool bVar12;
+  list_node<VelocityObstacle3> *p_node;
   list_node<VelocityObstacle3> *plVar13;
-  list_node<VelocityObstacle3> *plVar14;
-  longlong lVar15;
-  float *pfVar16;
-  longlong lVar17;
-  ulonglong uVar18;
+  longlong lVar14;
+  float *pfVar15;
+  longlong lVar16;
+  ulonglong uVar17;
+  float fVar18;
   float fVar19;
   float fVar20;
   float fVar21;
-  float fVar22;
-  undefined1 auVar23 [64];
+  undefined1 auVar22 [64];
   undefined1 auStackY_1978 [32];
   vec3_t local_1928;
   float local_1918;
@@ -812,34 +814,34 @@ void __cdecl VelocityObstacle3Manager::CalculateAllSafeVelocities(void)
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_1978;
   local_e8 = 0;
-  plVar13 = (list_node<VelocityObstacle3> *)obstacles._13840_8_;
+  p_node = (list_node<VelocityObstacle3> *)obstacles._13840_8_;
   if (obstacles._13840_8_ != 0x14a6bade8) {
     do {
-      if (plVar13 == (list_node<VelocityObstacle3> *)0x0) {
+      if (p_node == (list_node<VelocityObstacle3> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      uVar4 = (plVar13->m_data).ent.number;
+      uVar4 = (p_node->m_data).ent.number;
       if (uVar4 == 0) {
 LAB_140cdfe5c:
-        if (plVar13 == (list_node<VelocityObstacle3> *)0x0) {
+        if (p_node == (list_node<VelocityObstacle3> *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        EntHandle::setEnt(&(plVar13->m_data).ent,(gentity_s *)0x0);
-        if (plVar13 == (list_node<VelocityObstacle3> *)0x0) {
+        EntHandle::setEnt(&(p_node->m_data).ent,(gentity_s *)0x0);
+        if (p_node == (list_node<VelocityObstacle3> *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x1b7,
                              ASSERT_TYPE_ASSERT,"( pos.mp_node )","%s");
         }
-        plVar14 = (list_node<VelocityObstacle3> *)plVar13->_padding_;
+        plVar13 = (list_node<VelocityObstacle3> *)p_node->_padding_;
         ntl::internal::list_head_base<ntl::internal::list_node<VelocityObstacle3>_>::remove
                   ((list_head_base<ntl::internal::list_node<VelocityObstacle3>_> *)
-                   &obstacles.field_0x3608,plVar13);
-        plVar13->_padding_ = obstacles._13824_8_;
-        obstacles._13824_8_ = plVar13;
+                   &obstacles.field_0x3608,p_node);
+        p_node->_padding_ = obstacles._13824_8_;
+        obstacles._13824_8_ = p_node;
       }
       else {
         if (0x7ff < uVar4 - 1) {
@@ -853,33 +855,33 @@ LAB_140cdfe5c:
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        lVar17 = (ulonglong)uVar4 - 1;
-        if (g_entities[lVar17].r.isInUse != g_entityIsInUse[lVar17]) {
+        lVar16 = (ulonglong)uVar4 - 1;
+        if (g_entities[lVar16].r.isInUse != g_entityIsInUse[lVar16]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                              ASSERT_TYPE_ASSERT,
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if (g_entityIsInUse[lVar17] == '\0') {
+        if (g_entityIsInUse[lVar16] == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd8,
                              ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                              "%s\n\t( number - 1 ) = %i");
         }
-        if ((plVar13->m_data).ent.number == 0) goto LAB_140cdfe5c;
-        if (plVar13 == (list_node<VelocityObstacle3> *)0x0) {
+        if ((p_node->m_data).ent.number == 0) goto LAB_140cdfe5c;
+        if (p_node == (list_node<VelocityObstacle3> *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        if ((plVar13->m_data).reciprocal == false) {
-          G_Rvo3_UpdateObstacleFromEntity(&plVar13->m_data);
+        if ((p_node->m_data).reciprocal == false) {
+          G_Rvo3_UpdateObstacleFromEntity(&p_node->m_data);
         }
-        plVar14 = (list_node<VelocityObstacle3> *)plVar13->_padding_;
+        plVar13 = (list_node<VelocityObstacle3> *)p_node->_padding_;
       }
-      plVar13 = plVar14;
-    } while (plVar14 != (list_node<VelocityObstacle3> *)&obstacles.field_0x3608);
+      p_node = plVar13;
+    } while (plVar13 != (list_node<VelocityObstacle3> *)&obstacles.field_0x3608);
   }
   pdVar11 = DVARBOOL_ai_showRepulsors3d;
   if (DVARBOOL_ai_showRepulsors3d == (dvar_t *)0x0) {
@@ -888,15 +890,15 @@ LAB_140cdfe5c:
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_ai_showRepulsors3d);
-  lVar17 = obstacles._13840_8_;
+  lVar16 = obstacles._13840_8_;
   if ((pdVar11->current).enabled != false) {
-    for (; lVar17 != 0x14a6bade8; lVar17 = *(longlong *)(lVar17 + 8)) {
-      if (lVar17 == 0) {
+    for (; lVar16 != 0x14a6bade8; lVar16 = *(longlong *)(lVar16 + 8)) {
+      if (lVar16 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      G_DebugSphere((vec3_t *)(lVar17 + 0x10),*(float *)(lVar17 + 0x34),&colorRed,1,1);
+      G_DebugSphere((vec3_t *)(lVar16 + 0x10),*(float *)(lVar16 + 0x34),&colorRed,1,1);
     }
   }
   if (local_e8 != 0) {
@@ -905,101 +907,101 @@ LAB_140cdfe5c:
                        ASSERT_TYPE_ASSERT,"(obstacleCones.size() == 0)","%s");
   }
   if (obstacles._13840_8_ != 0x14a6bade8) {
-    auVar23 = ZEXT464(0x3f800000);
-    fVar22 = 0.1;
-    lVar17 = obstacles._13840_8_;
+    auVar22 = ZEXT464(0x3f800000);
+    fVar21 = 0.1;
+    lVar16 = obstacles._13840_8_;
     do {
-      uVar18 = 0;
-      if (lVar17 == 0) {
+      uVar17 = 0;
+      if (lVar16 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      pfVar16 = (float *)(lVar17 + 0x10);
-      if (*(char *)(lVar17 + 0x3c) != '\0') {
-        fVar20 = *(float *)(lVar17 + 0x38);
-        if (fVar20 == 0.0) {
-          *(undefined8 *)(lVar17 + 0x28) = 0;
-          *(undefined4 *)(lVar17 + 0x30) = 0;
+      pfVar15 = (float *)(lVar16 + 0x10);
+      if (*(char *)(lVar16 + 0x3c) != '\0') {
+        fVar19 = *(float *)(lVar16 + 0x38);
+        if (fVar19 == 0.0) {
+          *(undefined8 *)(lVar16 + 0x28) = 0;
+          *(undefined4 *)(lVar16 + 0x30) = 0;
         }
         else {
-          local_1928.v[0] = fVar20 * *(float *)(lVar17 + 0x1c) + *pfVar16;
-          local_1928.v[1] = fVar20 * *(float *)(lVar17 + 0x20) + *(float *)(lVar17 + 0x14);
-          local_1928.v[2] = fVar20 * *(float *)(lVar17 + 0x24) + *(float *)(lVar17 + 0x18);
+          local_1928.v[0] = fVar19 * *(float *)(lVar16 + 0x1c) + *pfVar15;
+          local_1928.v[1] = fVar19 * *(float *)(lVar16 + 0x20) + *(float *)(lVar16 + 0x14);
+          local_1928.v[2] = fVar19 * *(float *)(lVar16 + 0x24) + *(float *)(lVar16 + 0x18);
           if (local_e8 != 0) {
             do {
-              if (0xbf < uVar18) {
+              if (0xbf < uVar17) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                                    ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
               }
-              uVar18 = uVar18 + 1;
-            } while (uVar18 < local_e8);
+              uVar17 = uVar17 + 1;
+            } while (uVar17 < local_e8);
           }
           local_e8 = 0;
-          uVar18 = local_e8;
-          for (lVar15 = obstacles._13840_8_; local_e8 = uVar18, lVar15 != 0x14a6bade8;
-              lVar15 = *(longlong *)(lVar15 + 8)) {
-            if (lVar15 == 0) {
+          uVar17 = local_e8;
+          for (lVar14 = obstacles._13840_8_; local_e8 = uVar17, lVar14 != 0x14a6bade8;
+              lVar14 = *(longlong *)(lVar14 + 8)) {
+            if (lVar14 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",
                                  0x61,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
             }
-            if (pfVar16 != (float *)(lVar15 + 0x10)) {
-              fVar5 = *(float *)(lVar17 + 0x34) + *(float *)(lVar15 + 0x34);
-              auVar7 = vmaxss_avx(ZEXT416((uint)(fVar5 * 1.830487)),ZEXT416((uint)(fVar20 * 1.5)));
-              fVar21 = *pfVar16;
-              fVar8 = *(float *)(lVar15 + 0x10) - fVar21;
-              fVar2 = *(float *)(lVar17 + 0x14);
-              fVar9 = *(float *)(lVar15 + 0x14) - fVar2;
-              fVar3 = *(float *)(lVar17 + 0x18);
-              fVar10 = *(float *)(lVar15 + 0x18) - fVar3;
+            if (pfVar15 != (float *)(lVar14 + 0x10)) {
+              fVar5 = *(float *)(lVar16 + 0x34) + *(float *)(lVar14 + 0x34);
+              auVar7 = vmaxss_avx(ZEXT416((uint)(fVar5 * 1.830487)),ZEXT416((uint)(fVar19 * 1.5)));
+              fVar20 = *pfVar15;
+              fVar8 = *(float *)(lVar14 + 0x10) - fVar20;
+              fVar2 = *(float *)(lVar16 + 0x14);
+              fVar9 = *(float *)(lVar14 + 0x14) - fVar2;
+              fVar3 = *(float *)(lVar16 + 0x18);
+              fVar10 = *(float *)(lVar14 + 0x18) - fVar3;
               fVar6 = fVar9 * fVar9 + fVar8 * fVar8 + fVar10 * fVar10;
-              fVar19 = auVar7._0_4_;
-              if ((fVar6 <= fVar19 * fVar19) && (0.001 <= fVar6)) {
+              fVar18 = auVar7._0_4_;
+              if ((fVar6 <= fVar18 * fVar18) && (0.001 <= fVar6)) {
                 fStack_1900 = SQRT(fVar6);
                 auVar7 = vcmpss_avx(ZEXT416((uint)fStack_1900),ZEXT416(0x80000000),2);
-                auVar7 = vblendvps_avx(ZEXT416((uint)fStack_1900),auVar23._0_16_,auVar7);
-                fStack_1904 = auVar23._0_4_ / auVar7._0_4_;
+                auVar7 = vblendvps_avx(ZEXT416((uint)fStack_1900),auVar22._0_16_,auVar7);
+                fStack_1904 = auVar22._0_4_ / auVar7._0_4_;
                 fStack_190c = fVar8 * fStack_1904;
                 fStack_1908 = fVar9 * fStack_1904;
                 fStack_1904 = fVar10 * fStack_1904;
                 fStack_1900 = fStack_1900 / SQRT(fVar5 * fVar5 + fVar6);
-                if (*(char *)(lVar15 + 0x3c) == '\0') {
-                  fVar5 = *(float *)(lVar15 + 0x38);
-                  local_1918 = fVar5 * *(float *)(lVar15 + 0x1c) + fVar21;
-                  fStack_1914 = fVar5 * *(float *)(lVar15 + 0x20) + fVar2;
-                  fStack_1910 = fVar5 * *(float *)(lVar15 + 0x24) + fVar3;
+                if (*(char *)(lVar14 + 0x3c) == '\0') {
+                  fVar5 = *(float *)(lVar14 + 0x38);
+                  local_1918 = fVar5 * *(float *)(lVar14 + 0x1c) + fVar20;
+                  fStack_1914 = fVar5 * *(float *)(lVar14 + 0x20) + fVar2;
+                  fStack_1910 = fVar5 * *(float *)(lVar14 + 0x24) + fVar3;
                 }
                 else {
-                  fVar5 = *(float *)(lVar15 + 0x38) * 0.5;
-                  fVar6 = *(float *)(lVar17 + 0x38) * 0.5;
-                  local_1918 = fVar6 * *(float *)(lVar17 + 0x1c) +
-                               fVar5 * *(float *)(lVar15 + 0x1c) + fVar21;
-                  fStack_1914 = fVar6 * *(float *)(lVar17 + 0x20) +
-                                fVar5 * *(float *)(lVar15 + 0x20) + fVar2;
-                  fStack_1910 = fVar6 * *(float *)(lVar17 + 0x24) +
-                                fVar5 * *(float *)(lVar15 + 0x24) + fVar3;
+                  fVar5 = *(float *)(lVar14 + 0x38) * 0.5;
+                  fVar6 = *(float *)(lVar16 + 0x38) * 0.5;
+                  local_1918 = fVar6 * *(float *)(lVar16 + 0x1c) +
+                               fVar5 * *(float *)(lVar14 + 0x1c) + fVar20;
+                  fStack_1914 = fVar6 * *(float *)(lVar16 + 0x20) +
+                                fVar5 * *(float *)(lVar14 + 0x20) + fVar2;
+                  fStack_1910 = fVar6 * *(float *)(lVar16 + 0x24) +
+                                fVar5 * *(float *)(lVar14 + 0x24) + fVar3;
                 }
-                fStack_18fc = fVar19;
-                if (0xbf < uVar18) {
+                fStack_18fc = fVar18;
+                if (0xbf < uVar17) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                      ,0xbe,ASSERT_TYPE_ASSERT,"( size() < max_size() )","%s");
                 }
-                *(ulonglong *)(local_18e8 + uVar18 * 0x20) = CONCAT44(fStack_1914,local_1918);
-                *(ulonglong *)(local_18e0 + uVar18 * 8) = CONCAT44(fStack_190c,fStack_1910);
-                (&local_18d8)[uVar18 * 4] = CONCAT44(fStack_1904,fStack_1908);
-                *(ulonglong *)(local_18d0 + uVar18 * 8) = CONCAT44(fVar19,fStack_1900);
+                *(ulonglong *)(local_18e8 + uVar17 * 0x20) = CONCAT44(fStack_1914,local_1918);
+                *(ulonglong *)(local_18e0 + uVar17 * 8) = CONCAT44(fStack_190c,fStack_1910);
+                (&local_18d8)[uVar17 * 4] = CONCAT44(fStack_1904,fStack_1908);
+                *(ulonglong *)(local_18d0 + uVar17 * 8) = CONCAT44(fVar18,fStack_1900);
                 local_e8 = local_e8 + 1;
               }
             }
-            if (lVar15 == 0) {
+            if (lVar14 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",
                                  0x6d,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
             }
-            uVar18 = local_e8;
+            uVar17 = local_e8;
           }
           bVar12 = CalculateSafeVelocity
                              ((fixed_vector<VelocityObstacle3Cone,192,0> *)local_18e8,&local_1928,
@@ -1007,9 +1009,9 @@ LAB_140cdfe5c:
           if (!bVar12) {
             Com_Printf(0x12,"Warning!  RVO3 avoidance resolution failed.\n");
           }
-          *(float *)(lVar17 + 0x28) = local_1928.v[0] - *pfVar16;
-          *(float *)(lVar17 + 0x2c) = local_1928.v[1] - *(float *)(lVar17 + 0x14);
-          *(float *)(lVar17 + 0x30) = local_1928.v[2] - *(float *)(lVar17 + 0x18);
+          *(float *)(lVar16 + 0x28) = local_1928.v[0] - *pfVar15;
+          *(float *)(lVar16 + 0x2c) = local_1928.v[1] - *(float *)(lVar16 + 0x14);
+          *(float *)(lVar16 + 0x30) = local_1928.v[2] - *(float *)(lVar16 + 0x18);
           pdVar11 = DVARINT_ai_showAvoidance3dOnEnt;
           if (DVARINT_ai_showAvoidance3dOnEnt == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1018,14 +1020,14 @@ LAB_140cdfe5c:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DVARINT_ai_showAvoidance3dOnEnt);
-          if (0x7fe < *(ushort *)(lVar17 + 0x3e) - 1) {
+          if (0x7fe < *(ushort *)(lVar16 + 0x3e) - 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe7,
                                ASSERT_TYPE_ASSERT,
                                "(unsigned)( number - 1 ) < (unsigned)( ENTITYNUM_NONE )",
                                "number - 1 doesn\'t index ENTITYNUM_NONE\n\t%i not in [0, %i)");
           }
-          if (0x7ff < *(ushort *)(lVar17 + 0x3e) - 1) {
+          if (0x7ff < *(ushort *)(lVar16 + 0x3e) - 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                                ASSERT_TYPE_ASSERT,
@@ -1037,62 +1039,62 @@ LAB_140cdfe5c:
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                                ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
           }
-          lVar15 = (ulonglong)*(ushort *)(lVar17 + 0x3e) - 1;
-          if (g_entities[lVar15].r.isInUse != g_entityIsInUse[lVar15]) {
+          lVar14 = (ulonglong)*(ushort *)(lVar16 + 0x3e) - 1;
+          if (g_entities[lVar14].r.isInUse != g_entityIsInUse[lVar14]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                                ASSERT_TYPE_ASSERT,
                                "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                                ,"%s");
           }
-          if (g_entityIsInUse[lVar15] == '\0') {
+          if (g_entityIsInUse[lVar14] == '\0') {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe8,
                                ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( number - 1 ) ) )",
                                "%s\n\t( number - 1 ) = %i");
           }
-          if (((pdVar11->current).integer == (int)(short)(*(short *)(lVar17 + 0x3e) + -1)) &&
+          if (((pdVar11->current).integer == (int)(short)(*(short *)(lVar16 + 0x3e) + -1)) &&
              (local_18e8 != local_18e8 + local_e8 * 0x20)) {
-            pfVar16 = (float *)((longlong)&local_18d8 + 4);
-            fVar20 = fVar22;
+            pfVar15 = (float *)((longlong)&local_18d8 + 4);
+            fVar19 = fVar21;
             do {
-              fVar22 = pfVar16[2];
-              fVar21 = SQRT((fVar22 / pfVar16[1]) * (fVar22 / pfVar16[1]) - fVar22 * fVar22);
-              fVar22 = fVar20;
+              fVar21 = pfVar15[2];
+              fVar20 = SQRT((fVar21 / pfVar15[1]) * (fVar21 / pfVar15[1]) - fVar21 * fVar21);
+              fVar21 = fVar19;
               do {
-                fVar2 = fVar20 * pfVar16[2];
-                local_18f8.v[0] = fVar2 * ((vec3_t *)(pfVar16 + -2))->v[0] + pfVar16[-5];
-                local_18f8.v[1] = fVar2 * pfVar16[-1] + pfVar16[-4];
-                local_18f8.v[2] = fVar2 * *pfVar16 + pfVar16[-3];
-                G_DebugCircleEx(&local_18f8,fVar20 * fVar21,(vec3_t *)(pfVar16 + -2),
+                fVar2 = fVar19 * pfVar15[2];
+                local_18f8.v[0] = fVar2 * ((vec3_t *)(pfVar15 + -2))->v[0] + pfVar15[-5];
+                local_18f8.v[1] = fVar2 * pfVar15[-1] + pfVar15[-4];
+                local_18f8.v[2] = fVar2 * *pfVar15 + pfVar15[-3];
+                G_DebugCircleEx(&local_18f8,fVar19 * fVar20,(vec3_t *)(pfVar15 + -2),
                                 &colorGreenFaded,1,1);
-                fVar20 = fVar20 + fVar22;
-              } while (fVar20 <= auVar23._0_4_);
-              pfVar1 = pfVar16 + 3;
-              pfVar16 = pfVar16 + 8;
-              fVar20 = fVar22;
+                fVar19 = fVar19 + fVar21;
+              } while (fVar19 <= auVar22._0_4_);
+              pfVar1 = pfVar15 + 3;
+              pfVar15 = pfVar15 + 8;
+              fVar19 = fVar21;
             } while (pfVar1 != (float *)(local_18e8 + local_e8 * 0x20));
           }
         }
       }
-      if (lVar17 == 0) {
+      if (lVar16 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x6d,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      lVar17 = *(longlong *)(lVar17 + 8);
-    } while (lVar17 != 0x14a6bade8);
+      lVar16 = *(longlong *)(lVar16 + 8);
+    } while (lVar16 != 0x14a6bade8);
   }
-  uVar18 = 0;
+  uVar17 = 0;
   if (local_e8 != 0) {
     do {
-      if (0xbf < uVar18) {
+      if (0xbf < uVar17) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                            ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
       }
-      uVar18 = uVar18 + 1;
-    } while (uVar18 < local_e8);
+      uVar17 = uVar17 + 1;
+    } while (uVar17 < local_e8);
   }
   return;
 }
@@ -1124,7 +1126,7 @@ LAB_140cdfe5c:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl VelocityObstacle3Manager::Save(MemoryFile *param_1)
+void __cdecl VelocityObstacle3Manager::Save(MemoryFile *memFile)
 
 {
   ushort uVar1;
@@ -1136,7 +1138,7 @@ void __cdecl VelocityObstacle3Manager::Save(MemoryFile *param_1)
   for (lVar2 = obstacles._13840_8_; lVar2 != 0x14a6bade8; lVar2 = *(longlong *)(lVar2 + 8)) {
     local_res10[0] = local_res10[0] + 1;
   }
-  MemFile_WriteData(param_1,4,local_res10);
+  MemFile_WriteData(memFile,4,local_res10);
   lVar2 = obstacles._13840_8_;
   do {
     if (lVar2 == 0x14a6bade8) {
@@ -1147,15 +1149,15 @@ void __cdecl VelocityObstacle3Manager::Save(MemoryFile *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    MemFile_WriteData(param_1,0xc,(void *)(lVar2 + 0x10));
+    MemFile_WriteData(memFile,0xc,(void *)(lVar2 + 0x10));
     if (lVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    MemFile_WriteFloat(param_1,*(float *)(lVar2 + 0x34));
+    MemFile_WriteFloat(memFile,*(float *)(lVar2 + 0x34));
     local_res10[0] = CONCAT31(local_res10[0]._1_3_,*(undefined1 *)(lVar2 + 0x3c));
-    MemFile_WriteData(param_1,1,local_res10);
+    MemFile_WriteData(memFile,1,local_res10);
     uVar1 = *(ushort *)(lVar2 + 0x3e);
     if (uVar1 == 0) {
 LAB_140ce1f07:
@@ -1227,7 +1229,7 @@ LAB_140ce1f07:
       }
       local_res10[0] = (int)(short)(*(short *)(lVar2 + 0x3e) + -1);
     }
-    MemFile_WriteData(param_1,4,local_res10);
+    MemFile_WriteData(memFile,4,local_res10);
     if (lVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x6d,
@@ -1262,22 +1264,22 @@ LAB_140ce1f07:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl VelocityObstacle3Manager::Load(MemoryFile *param_1)
+void __cdecl VelocityObstacle3Manager::Load(MemoryFile *memFile)
 
 {
+  undefined8 p_newNode;
   undefined8 uVar1;
-  undefined8 uVar2;
-  ulonglong uVar3;
-  longlong lVar4;
-  float fVar5;
+  ulonglong uVar2;
+  longlong lVar3;
+  float fVar4;
   uint local_res10 [2];
   uint local_res18 [4];
   
-  MemFile_ReadData(param_1,4,local_res10);
+  MemFile_ReadData(memFile,4,local_res10);
   if (local_res10[0] != 0) {
-    uVar3 = (ulonglong)local_res10[0];
+    uVar2 = (ulonglong)local_res10[0];
     do {
-      uVar1 = obstacles._13824_8_;
+      p_newNode = obstacles._13824_8_;
       if (obstacles._13824_8_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -1290,25 +1292,25 @@ void __cdecl VelocityObstacle3Manager::Load(MemoryFile *param_1)
                            ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                            "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
       }
-      uVar2 = *(undefined8 *)obstacles._13824_8_;
+      uVar1 = *(undefined8 *)obstacles._13824_8_;
       *(undefined8 *)obstacles._13824_8_ = 0;
-      obstacles._13824_8_ = uVar2;
-      *(undefined8 *)(uVar1 + 8) = 0;
+      obstacles._13824_8_ = uVar1;
+      *(undefined8 *)(p_newNode + 8) = 0;
       ntl::internal::list_head_base<ntl::internal::list_node<VelocityObstacle3>_>::insert_before
                 ((list_head_base<ntl::internal::list_node<VelocityObstacle3>_> *)
                  &obstacles.field_0x3608,(list_node<VelocityObstacle3> *)&obstacles.field_0x3608,
-                 (list_node<VelocityObstacle3> *)uVar1);
-      fVar5 = MemFile_ReadFloat(param_1);
-      *(float *)(uVar1 + 0x10) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
-      *(float *)(uVar1 + 0x14) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
-      *(float *)(uVar1 + 0x18) = fVar5;
-      fVar5 = MemFile_ReadFloat(param_1);
-      *(float *)(uVar1 + 0x34) = fVar5;
-      MemFile_ReadData(param_1,1,local_res10);
-      *(undefined1 *)(uVar1 + 0x3c) = (undefined1)local_res10[0];
-      MemFile_ReadData(param_1,4,local_res18);
+                 (list_node<VelocityObstacle3> *)p_newNode);
+      fVar4 = MemFile_ReadFloat(memFile);
+      *(float *)(p_newNode + 0x10) = fVar4;
+      fVar4 = MemFile_ReadFloat(memFile);
+      *(float *)(p_newNode + 0x14) = fVar4;
+      fVar4 = MemFile_ReadFloat(memFile);
+      *(float *)(p_newNode + 0x18) = fVar4;
+      fVar4 = MemFile_ReadFloat(memFile);
+      *(float *)(p_newNode + 0x34) = fVar4;
+      MemFile_ReadData(memFile,1,local_res10);
+      *(undefined1 *)(p_newNode + 0x3c) = (undefined1)local_res10[0];
+      MemFile_ReadData(memFile,4,local_res18);
       if (local_res18[0] != 0x7ff) {
         if (0x7ff < local_res18[0]) {
                     /* WARNING: Subroutine does not return */
@@ -1321,24 +1323,24 @@ void __cdecl VelocityObstacle3Manager::Load(MemoryFile *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        lVar4 = (longlong)(int)local_res18[0];
-        if (g_entities[lVar4].r.isInUse != g_entityIsInUse[lVar4]) {
+        lVar3 = (longlong)(int)local_res18[0];
+        if (g_entities[lVar3].r.isInUse != g_entityIsInUse[lVar3]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                              ASSERT_TYPE_ASSERT,
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if (g_entityIsInUse[lVar4] == '\0') {
+        if (g_entityIsInUse[lVar3] == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_rvo3.cpp",0x177,
                              ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( entNum ) ) )",
                              "%s\n\t( entNum ) = %i");
         }
-        EntHandle::setEnt((EntHandle *)(uVar1 + 0x3e),g_entities + local_res18[0]);
+        EntHandle::setEnt((EntHandle *)(p_newNode + 0x3e),g_entities + local_res18[0]);
       }
-      uVar3 = uVar3 - 1;
-    } while (uVar3 != 0);
+      uVar2 = uVar2 - 1;
+    } while (uVar2 != 0);
   }
   return;
 }
@@ -1367,36 +1369,36 @@ void __cdecl VelocityObstacle3Manager::Load(MemoryFile *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_MakeVelocityObstacle3d(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_MakeVelocityObstacle3d(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   longlong *plVar1;
+  undefined8 p_newNode;
   undefined8 uVar2;
-  undefined8 uVar3;
-  uint uVar4;
-  gentity_s *pgVar5;
-  longlong lVar6;
-  ulonglong uVar7;
-  float fVar8;
+  uint uVar3;
+  gentity_s *ent;
+  longlong lVar4;
+  ulonglong uVar5;
+  float fVar6;
   
-  uVar4 = Scr_GetNumParam(param_1);
-  if (uVar4 != 1) {
+  uVar3 = Scr_GetNumParam(scrContext);
+  if (uVar3 != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_rvo3.cpp",399,
                        ASSERT_TYPE_ASSERT,"(Scr_GetNumParam( scrContext ) == 1)","%s");
   }
-  pgVar5 = GetEntity(param_2);
-  fVar8 = Scr_GetFloat(param_1,0);
-  uVar2 = VelocityObstacle3Manager::obstacles._13824_8_;
-  uVar7 = 0;
-  lVar6 = VelocityObstacle3Manager::obstacles._13840_8_;
+  ent = GetEntity(entref);
+  fVar6 = Scr_GetFloat(scrContext,0);
+  p_newNode = VelocityObstacle3Manager::obstacles._13824_8_;
+  uVar5 = 0;
+  lVar4 = VelocityObstacle3Manager::obstacles._13840_8_;
   if (VelocityObstacle3Manager::obstacles._13840_8_ != 0x14a6bade8) {
     do {
-      plVar1 = (longlong *)(lVar6 + 8);
-      uVar7 = uVar7 + 1;
-      lVar6 = *plVar1;
+      plVar1 = (longlong *)(lVar4 + 8);
+      uVar5 = uVar5 + 1;
+      lVar4 = *plVar1;
     } while (*plVar1 != 0x14a6bade8);
-    if (0xbe < uVar7) {
+    if (0xbe < uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_rvo3.cpp",0x36,
                          ASSERT_TYPE_ASSERT,"(obstacles.size() < ( 64 + (1 << 7) )-1)","%s");
@@ -1414,26 +1416,26 @@ void __cdecl Scr_MakeVelocityObstacle3d(scrContext_t *param_1,scr_entref_t param
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  uVar3 = *(undefined8 *)VelocityObstacle3Manager::obstacles._13824_8_;
+  uVar2 = *(undefined8 *)VelocityObstacle3Manager::obstacles._13824_8_;
   *(undefined8 *)VelocityObstacle3Manager::obstacles._13824_8_ = 0;
-  VelocityObstacle3Manager::obstacles._13824_8_ = uVar3;
-  *(undefined8 *)(uVar2 + 8) = 0;
+  VelocityObstacle3Manager::obstacles._13824_8_ = uVar2;
+  *(undefined8 *)(p_newNode + 8) = 0;
   ntl::internal::list_head_base<ntl::internal::list_node<VelocityObstacle3>_>::insert_before
             ((list_head_base<ntl::internal::list_node<VelocityObstacle3>_> *)
              &VelocityObstacle3Manager::obstacles.field_0x3608,
              (list_node<VelocityObstacle3> *)&VelocityObstacle3Manager::obstacles.field_0x3608,
-             (list_node<VelocityObstacle3> *)uVar2);
-  EntHandle::entnum((EntHandle *)(uVar2 + 0x3e));
+             (list_node<VelocityObstacle3> *)p_newNode);
+  EntHandle::entnum((EntHandle *)(p_newNode + 0x3e));
   Com_Printf(0x12,"VO3Manager setting ent on enthandle 0x%x\n");
-  for (lVar6 = VelocityObstacle3Manager::obstacles._13840_8_; lVar6 != 0x14a6bade8;
-      lVar6 = *(longlong *)(lVar6 + 8)) {
+  for (lVar4 = VelocityObstacle3Manager::obstacles._13840_8_; lVar4 != 0x14a6bade8;
+      lVar4 = *(longlong *)(lVar4 + 8)) {
   }
   Com_Printf(0x12,"Sizeof List: %zu size() : %zu\n");
-  EntHandle::setEnt((EntHandle *)(uVar2 + 0x3e),pgVar5);
-  *(undefined1 *)(uVar2 + 0x3c) = 0;
-  *(float *)(uVar2 + 0x34) = fVar8;
-  G_Rvo3_UpdateObstacleFromEntity((VelocityObstacle3 *)(uVar2 + 0x10));
-  Scr_AddBool(param_1,1);
+  EntHandle::setEnt((EntHandle *)(p_newNode + 0x3e),ent);
+  *(undefined1 *)(p_newNode + 0x3c) = 0;
+  *(float *)(p_newNode + 0x34) = fVar6;
+  G_Rvo3_UpdateObstacleFromEntity((VelocityObstacle3 *)(p_newNode + 0x10));
+  Scr_AddBool(scrContext,1);
   return;
 }
 
@@ -1460,14 +1462,14 @@ void __cdecl Scr_MakeVelocityObstacle3d(scrContext_t *param_1,scr_entref_t param
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_RemoveVelocityObstacle3d(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl Scr_RemoveVelocityObstacle3d(scrContext_t *scrContext,scr_entref_t entref)
 
 {
-  gentity_s *pgVar1;
+  gentity_s *entity;
   
-  pgVar1 = GetEntity(param_2);
-  VelocityObstacle3Manager::RemoveObstacle(pgVar1);
-  Scr_AddBool(param_1,1);
+  entity = GetEntity(entref);
+  VelocityObstacle3Manager::RemoveObstacle(entity);
+  Scr_AddBool(scrContext,1);
   return;
 }
 

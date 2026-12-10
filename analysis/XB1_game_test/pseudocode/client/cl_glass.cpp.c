@@ -4,7 +4,7 @@
 // global cl_maxLocalClients 150ad91b8 HighGlobal int (4)
 // global s_clientGlassPieceChangesSize 148c8db10 HighGlobal uint (4)
 
-void __cdecl CL_Glass_AllocateClientMemory(HunkUser *param_1,uint param_2)
+void __cdecl CL_Glass_AllocateClientMemory(HunkUser *hunkUser,uint initPieceCount)
 
 {
   CG_GlassPieceChangeWithIndex *pCVar1;
@@ -16,13 +16,13 @@ void __cdecl CL_Glass_AllocateClientMemory(HunkUser *param_1,uint param_2)
     ppCVar2 = s_clientGlassPieceChanges;
     do {
       pCVar1 = Mem_HunkUser_AllocInternal
-                         (param_1,(ulonglong)param_2 * 6,2,"CL_Glass_AllocateClientMemory");
+                         (hunkUser,(ulonglong)initPieceCount * 6,2,"CL_Glass_AllocateClientMemory");
       iVar3 = iVar3 + 1;
       *ppCVar2 = pCVar1;
       ppCVar2 = ppCVar2 + 1;
     } while (iVar3 < cl_maxLocalClients);
   }
-  s_clientGlassPieceChangesSize = param_2;
+  s_clientGlassPieceChangesSize = initPieceCount;
   return;
 }
 
@@ -70,15 +70,15 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CG_GlassPieceChangeWithIndex * __cdecl CL_Glass_GetChangesBuffer(LocalClientNum_t param_1)
+CG_GlassPieceChangeWithIndex * __cdecl CL_Glass_GetChangesBuffer(LocalClientNum_t localClientNum)
 
 {
-  if (s_clientGlassPieceChanges[(int)param_1] == (CG_GlassPieceChangeWithIndex *)0x0) {
+  if (s_clientGlassPieceChanges[(int)localClientNum] == (CG_GlassPieceChangeWithIndex *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_glass.cpp",0x29,
                        ASSERT_TYPE_ASSERT,"(s_clientGlassPieceChanges[localClientNum])","%s");
   }
-  return s_clientGlassPieceChanges[(int)param_1];
+  return s_clientGlassPieceChanges[(int)localClientNum];
 }
 
 

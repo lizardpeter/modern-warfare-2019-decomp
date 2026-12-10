@@ -15,12 +15,12 @@ void __cdecl `dynamic_initializer_for_'hkMemoryRouter::s_memoryRouter__(void)
 // 142ADF9D0  replaceInstance  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/router/hkmemoryrouter.cpp:29)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 
-void __cdecl hkMemoryRouter::replaceInstance(hkMemoryRouter *param_1)
+void __cdecl hkMemoryRouter::replaceInstance(hkMemoryRouter *a)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142adf9d9. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  TlsSetValue(s_memoryRouter.m_slotID,param_1);
+  TlsSetValue(s_memoryRouter.m_slotID,a);
   return;
 }
 
@@ -28,10 +28,10 @@ void __cdecl hkMemoryRouter::replaceInstance(hkMemoryRouter *param_1)
 // 142ADF9C0  replaceFallbackInstance  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/router/hkmemoryrouter.cpp:34)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl hkMemoryRouter::replaceFallbackInstance(hkMemoryRouter *param_1)
+void __cdecl hkMemoryRouter::replaceFallbackInstance(hkMemoryRouter *m)
 
 {
-  s_fallbackRouter = param_1;
+  s_fallbackRouter = m;
   return;
 }
 
@@ -52,33 +52,33 @@ hkMemoryRouter * __thiscall hkMemoryRouter::hkMemoryRouter(hkMemoryRouter *this)
 
 // 142ADF5E0  alignedAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/router/hkmemoryrouter.cpp:47)
 
-void * __cdecl hkMemoryRouter::alignedAlloc(hkMemoryAllocator *param_1,int param_2,int param_3)
+void * __cdecl hkMemoryRouter::alignedAlloc(hkMemoryAllocator *b,int nbytes,int alignment)
 
 {
   longlong lVar1;
   void *pvVar2;
   
-  lVar1 = (**(code **)((longlong)*param_1 + 8))(param_1,param_2 + param_3 + 0x10);
-  pvVar2 = (void *)((longlong)param_3 + 0xf + lVar1 & (longlong)-param_3);
-  *(hkMemoryAllocator **)((longlong)pvVar2 + -0x10) = param_1;
+  lVar1 = (**(code **)((longlong)*b + 8))(b,nbytes + alignment + 0x10);
+  pvVar2 = (void *)((longlong)alignment + 0xf + lVar1 & (longlong)-alignment);
+  *(hkMemoryAllocator **)((longlong)pvVar2 + -0x10) = b;
   *(int *)((longlong)pvVar2 + -4) = (int)pvVar2 - (int)lVar1;
-  *(int *)((longlong)pvVar2 + -8) = param_2 + param_3;
+  *(int *)((longlong)pvVar2 + -8) = nbytes + alignment;
   return pvVar2;
 }
 
 
 // 142ADF650  alignedFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/router/hkmemoryrouter.cpp:68)
 
-void __cdecl hkMemoryRouter::alignedFree(hkMemoryAllocator *param_1,void *param_2)
+void __cdecl hkMemoryRouter::alignedFree(hkMemoryAllocator *b,void *p)
 
 {
-  if (param_2 != (void *)0x0) {
-    *(undefined8 *)((longlong)param_2 + -0x10) = 0;
+  if (p != (void *)0x0) {
+    *(undefined8 *)((longlong)p + -0x10) = 0;
                     /* WARNING: Could not recover jumptable at 0x000142adf66f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)((longlong)*param_1 + 0x10))
-              (param_1,(longlong)param_2 - (longlong)*(int *)((longlong)param_2 + -4),
-               *(int *)((longlong)param_2 + -8) + 0x10);
+    (**(code **)((longlong)*b + 0x10))
+              (b,(longlong)p - (longlong)*(int *)((longlong)p + -4),
+               *(int *)((longlong)p + -8) + 0x10);
     return;
   }
   return;
@@ -89,90 +89,88 @@ void __cdecl hkMemoryRouter::alignedFree(hkMemoryAllocator *param_1,void *param_
 
 void * __cdecl
 hkMemoryRouter::alignedRealloc
-          (hkMemoryAllocator *param_1,void *param_2,int param_3,int param_4,int param_5)
+          (hkMemoryAllocator *b,void *pold,int oldSize,int newSize,int alignment)
 
 {
   undefined1 auVar1 [16];
-  void *pvVar2;
+  void *dst;
   
-  pvVar2 = alignedAlloc(param_1,param_4,param_5);
-  if (pvVar2 != (void *)0x0) {
-    auVar1 = vpminsd_avx(ZEXT416((uint)param_3),ZEXT416((uint)param_4));
-    hkMemUtil::memCpy(pvVar2,param_2,(longlong)auVar1._0_4_);
+  dst = alignedAlloc(b,newSize,alignment);
+  if (dst != (void *)0x0) {
+    auVar1 = vpminsd_avx(ZEXT416((uint)oldSize),ZEXT416((uint)newSize));
+    hkMemUtil::memCpy(dst,pold,(longlong)auVar1._0_4_);
   }
-  alignedFree(param_1,param_2);
-  return pvVar2;
+  alignedFree(b,pold);
+  return dst;
 }
 
 
 // 142ADF7A0  getAlignedAllocStartAddress  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/router/hkmemoryrouter.cpp:90)
 
-void * __cdecl hkMemoryRouter::getAlignedAllocStartAddress(hkMemoryAllocator *param_1,void *param_2)
+void * __cdecl hkMemoryRouter::getAlignedAllocStartAddress(hkMemoryAllocator *b,void *p)
 
 {
-  return (void *)((longlong)param_2 - (longlong)*(int *)((longlong)param_2 + -4));
+  return (void *)((longlong)p - (longlong)*(int *)((longlong)p + -4));
 }
 
 
 // 142ADF7B0  getAlignedAllocatedSize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/router/hkmemoryrouter.cpp:97)
 
-int __cdecl
-hkMemoryRouter::getAlignedAllocatedSize(hkMemoryAllocator *param_1,void *param_2,int param_3)
+int __cdecl hkMemoryRouter::getAlignedAllocatedSize(hkMemoryAllocator *a,void *ptr,int nbytes)
 
 {
   int iVar1;
   void *pvVar2;
   
-  pvVar2 = getAlignedAllocStartAddress(param_1,param_2);
-  iVar1 = (**(code **)((longlong)*param_1 + 0x48))(param_1,pvVar2,param_3);
-  return iVar1 + ((int)pvVar2 - (int)param_2);
+  pvVar2 = getAlignedAllocStartAddress(a,ptr);
+  iVar1 = (**(code **)((longlong)*a + 0x48))(a,pvVar2,nbytes);
+  return iVar1 + ((int)pvVar2 - (int)ptr);
 }
 
 
 // 142ADF730  easyAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/router/hkmemoryrouter.cpp:103)
 
-void * __cdecl hkMemoryRouter::easyAlloc(hkMemoryAllocator *param_1,int param_2)
+void * __cdecl hkMemoryRouter::easyAlloc(hkMemoryAllocator *b,int nbytes)
 
 {
   undefined8 *puVar1;
   
-  puVar1 = (undefined8 *)(**(code **)((longlong)*param_1 + 8))(param_1,param_2 + 0x10);
-  *puVar1 = param_1;
-  *(int *)(puVar1 + 1) = param_2;
+  puVar1 = (undefined8 *)(**(code **)((longlong)*b + 8))(b,nbytes + 0x10);
+  *puVar1 = b;
+  *(int *)(puVar1 + 1) = nbytes;
   return puVar1 + 2;
 }
 
 
 // 142ADF820  getEasyAllocSize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/router/hkmemoryrouter.cpp:112)
 
-ulong64 __cdecl hkMemoryRouter::getEasyAllocSize(hkMemoryAllocator *param_1,void *param_2)
+ulong64 __cdecl hkMemoryRouter::getEasyAllocSize(hkMemoryAllocator *b,void *ptr)
 
 {
-  return (longlong)*(int *)((longlong)param_2 + -8);
+  return (longlong)*(int *)((longlong)ptr + -8);
 }
 
 
 // 142ADF830  getEasyAllocStartAddress  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/router/hkmemoryrouter.cpp:118)
 
-void * __cdecl hkMemoryRouter::getEasyAllocStartAddress(hkMemoryAllocator *param_1,void *param_2)
+void * __cdecl hkMemoryRouter::getEasyAllocStartAddress(hkMemoryAllocator *b,void *ptr)
 
 {
-  return (void *)((longlong)param_2 + -0x10);
+  return (void *)((longlong)ptr + -0x10);
 }
 
 
 // 142ADF770  easyFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/router/hkmemoryrouter.cpp:124)
 
-void __cdecl hkMemoryRouter::easyFree(hkMemoryAllocator *param_1,void *param_2)
+void __cdecl hkMemoryRouter::easyFree(hkMemoryAllocator *b,void *p)
 
 {
-  if (param_2 != (void *)0x0) {
-    *(undefined8 *)((longlong)param_2 + -0x10) = 0;
+  if (p != (void *)0x0) {
+    *(undefined8 *)((longlong)p + -0x10) = 0;
                     /* WARNING: Could not recover jumptable at 0x000142adf78b. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)((longlong)*param_1 + 0x10))
-              (param_1,(undefined8 *)((longlong)param_2 + -0x10),
-               *(int *)((longlong)param_2 + -8) + 0x10);
+    (**(code **)((longlong)*b + 0x10))
+              (b,(undefined8 *)((longlong)p + -0x10),*(int *)((longlong)p + -8) + 0x10);
     return;
   }
   return;
@@ -243,7 +241,7 @@ void __thiscall hkMemoryRouter::popFrame(hkMemoryRouter *this)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void * __cdecl hkMemory::heapBlockAlloc(ulong64 param_1)
+void * __cdecl hkMemory::heapBlockAlloc(ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -255,8 +253,7 @@ void * __cdecl hkMemory::heapBlockAlloc(ulong64 param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x000142adf86e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,param_1 & 0xffffffff)
-  ;
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,nbytes & 0xffffffff);
   return pvVar2;
 }
 
@@ -265,7 +262,7 @@ void * __cdecl hkMemory::heapBlockAlloc(ulong64 param_1)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl hkMemory::heapBlockFree(void *param_1,ulong64 param_2)
+void __cdecl hkMemory::heapBlockFree(void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -276,7 +273,7 @@ void __cdecl hkMemory::heapBlockFree(void *param_1,ulong64 param_2)
   }
                     /* WARNING: Could not recover jumptable at 0x000142adf8be. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,param_1,param_2 & 0xffffffff);
+  (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,p,nbytes & 0xffffffff);
   return;
 }
 
@@ -295,7 +292,8 @@ void __cdecl `dynamic_initializer_for_'`anonymous_namespace'::MemDebugAllocator:
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void * __thiscall _anon_45D21DD7::MemDebugAllocator::blockAlloc(MemDebugAllocator *this,int param_1)
+void * __thiscall
+_anon_45D21DD7::MemDebugAllocator::blockAlloc(MemDebugAllocator *this,int numBytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -307,7 +305,7 @@ void * __thiscall _anon_45D21DD7::MemDebugAllocator::blockAlloc(MemDebugAllocato
   }
                     /* WARNING: Could not recover jumptable at 0x000142adf32d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_debug + 8))(phVar1->m_debug,param_1);
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_debug + 8))(phVar1->m_debug,numBytes);
   return pvVar2;
 }
 
@@ -317,7 +315,7 @@ void * __thiscall _anon_45D21DD7::MemDebugAllocator::blockAlloc(MemDebugAllocato
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 void __thiscall
-_anon_45D21DD7::MemDebugAllocator::blockFree(MemDebugAllocator *this,void *param_1,int param_2)
+_anon_45D21DD7::MemDebugAllocator::blockFree(MemDebugAllocator *this,void *p,int numBytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -328,7 +326,7 @@ _anon_45D21DD7::MemDebugAllocator::blockFree(MemDebugAllocator *this,void *param
   }
                     /* WARNING: Could not recover jumptable at 0x000142adf37e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*phVar1->m_debug + 0x10))(phVar1->m_debug,param_1,param_2);
+  (**(code **)((longlong)*phVar1->m_debug + 0x10))(phVar1->m_debug,p,numBytes);
   return;
 }
 
@@ -337,7 +335,8 @@ _anon_45D21DD7::MemDebugAllocator::blockFree(MemDebugAllocator *this,void *param
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void * __thiscall _anon_45D21DD7::MemDebugAllocator::bufAlloc(MemDebugAllocator *this,int *param_1)
+void * __thiscall
+_anon_45D21DD7::MemDebugAllocator::bufAlloc(MemDebugAllocator *this,int *reqNumBytesInOut)
 
 {
   hkMemoryRouter *phVar1;
@@ -349,7 +348,8 @@ void * __thiscall _anon_45D21DD7::MemDebugAllocator::bufAlloc(MemDebugAllocator 
   }
                     /* WARNING: Could not recover jumptable at 0x000142adf3cf. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_debug + 0x18))(phVar1->m_debug,param_1);
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_debug + 0x18))
+                             (phVar1->m_debug,reqNumBytesInOut);
   return pvVar2;
 }
 
@@ -359,7 +359,7 @@ void * __thiscall _anon_45D21DD7::MemDebugAllocator::bufAlloc(MemDebugAllocator 
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 void __thiscall
-_anon_45D21DD7::MemDebugAllocator::bufFree(MemDebugAllocator *this,void *param_1,int param_2)
+_anon_45D21DD7::MemDebugAllocator::bufFree(MemDebugAllocator *this,void *p,int numBytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -370,7 +370,7 @@ _anon_45D21DD7::MemDebugAllocator::bufFree(MemDebugAllocator *this,void *param_1
   }
                     /* WARNING: Could not recover jumptable at 0x000142adf41e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*phVar1->m_debug + 0x20))(phVar1->m_debug,param_1,param_2);
+  (**(code **)((longlong)*phVar1->m_debug + 0x20))(phVar1->m_debug,p,numBytes);
   return;
 }
 
@@ -381,7 +381,7 @@ _anon_45D21DD7::MemDebugAllocator::bufFree(MemDebugAllocator *this,void *param_1
 
 void * __thiscall
 _anon_45D21DD7::MemDebugAllocator::bufRealloc
-          (MemDebugAllocator *this,void *param_1,int param_2,int *param_3)
+          (MemDebugAllocator *this,void *pold,int oldNumBytes,int *reqNumBytesInOut)
 
 {
   hkMemoryRouter *phVar1;
@@ -394,7 +394,7 @@ _anon_45D21DD7::MemDebugAllocator::bufRealloc
                     /* WARNING: Could not recover jumptable at 0x000142adf48e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_debug + 0x28))
-                             (phVar1->m_debug,param_1,param_2,param_3);
+                             (phVar1->m_debug,pold,oldNumBytes,reqNumBytesInOut);
   return pvVar2;
 }
 
@@ -404,8 +404,7 @@ _anon_45D21DD7::MemDebugAllocator::bufRealloc
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 void __thiscall
-_anon_45D21DD7::MemDebugAllocator::getMemoryStatistics
-          (MemDebugAllocator *this,MemoryStatistics *param_1)
+_anon_45D21DD7::MemDebugAllocator::getMemoryStatistics(MemDebugAllocator *this,MemoryStatistics *u)
 
 {
   hkMemoryRouter *phVar1;
@@ -416,7 +415,7 @@ _anon_45D21DD7::MemDebugAllocator::getMemoryStatistics
   }
                     /* WARNING: Could not recover jumptable at 0x000142adf4df. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*phVar1->m_debug + 0x40))(phVar1->m_debug,param_1);
+  (**(code **)((longlong)*phVar1->m_debug + 0x40))(phVar1->m_debug,u);
   return;
 }
 
@@ -426,8 +425,7 @@ _anon_45D21DD7::MemDebugAllocator::getMemoryStatistics
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 int __thiscall
-_anon_45D21DD7::MemDebugAllocator::getAllocatedSize
-          (MemDebugAllocator *this,void *param_1,int param_2)
+_anon_45D21DD7::MemDebugAllocator::getAllocatedSize(MemDebugAllocator *this,void *obj,int nbytes)
 
 {
   int iVar1;
@@ -439,7 +437,7 @@ _anon_45D21DD7::MemDebugAllocator::getAllocatedSize
   }
                     /* WARNING: Could not recover jumptable at 0x000142adf52e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  iVar1 = (**(code **)((longlong)*phVar2->m_debug + 0x48))(phVar2->m_debug,param_1,param_2);
+  iVar1 = (**(code **)((longlong)*phVar2->m_debug + 0x48))(phVar2->m_debug,obj,nbytes);
   return iVar1;
 }
 
@@ -468,7 +466,7 @@ void __cdecl `dynamic_initializer_for_'`anonymous_namespace'::MemSolverAllocator
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 void * __thiscall
-_anon_45D21DD7::MemSolverAllocator::blockAlloc(MemSolverAllocator *this,int param_1)
+_anon_45D21DD7::MemSolverAllocator::blockAlloc(MemSolverAllocator *this,int numBytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -480,7 +478,7 @@ _anon_45D21DD7::MemSolverAllocator::blockAlloc(MemSolverAllocator *this,int para
   }
                     /* WARNING: Could not recover jumptable at 0x000142adeb4d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_solver + 8))(phVar1->m_solver,param_1);
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_solver + 8))(phVar1->m_solver,numBytes);
   return pvVar2;
 }
 
@@ -490,7 +488,7 @@ _anon_45D21DD7::MemSolverAllocator::blockAlloc(MemSolverAllocator *this,int para
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 void __thiscall
-_anon_45D21DD7::MemSolverAllocator::blockFree(MemSolverAllocator *this,void *param_1,int param_2)
+_anon_45D21DD7::MemSolverAllocator::blockFree(MemSolverAllocator *this,void *p,int numBytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -501,7 +499,7 @@ _anon_45D21DD7::MemSolverAllocator::blockFree(MemSolverAllocator *this,void *par
   }
                     /* WARNING: Could not recover jumptable at 0x000142adeb9e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*phVar1->m_solver + 0x10))(phVar1->m_solver,param_1,param_2);
+  (**(code **)((longlong)*phVar1->m_solver + 0x10))(phVar1->m_solver,p,numBytes);
   return;
 }
 
@@ -511,7 +509,7 @@ _anon_45D21DD7::MemSolverAllocator::blockFree(MemSolverAllocator *this,void *par
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 void * __thiscall
-_anon_45D21DD7::MemSolverAllocator::bufAlloc(MemSolverAllocator *this,int *param_1)
+_anon_45D21DD7::MemSolverAllocator::bufAlloc(MemSolverAllocator *this,int *reqNumBytesInOut)
 
 {
   hkMemoryRouter *phVar1;
@@ -523,7 +521,8 @@ _anon_45D21DD7::MemSolverAllocator::bufAlloc(MemSolverAllocator *this,int *param
   }
                     /* WARNING: Could not recover jumptable at 0x000142adebef. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_solver + 0x18))(phVar1->m_solver,param_1);
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_solver + 0x18))
+                             (phVar1->m_solver,reqNumBytesInOut);
   return pvVar2;
 }
 
@@ -533,7 +532,7 @@ _anon_45D21DD7::MemSolverAllocator::bufAlloc(MemSolverAllocator *this,int *param
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 void __thiscall
-_anon_45D21DD7::MemSolverAllocator::bufFree(MemSolverAllocator *this,void *param_1,int param_2)
+_anon_45D21DD7::MemSolverAllocator::bufFree(MemSolverAllocator *this,void *p,int numBytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -544,7 +543,7 @@ _anon_45D21DD7::MemSolverAllocator::bufFree(MemSolverAllocator *this,void *param
   }
                     /* WARNING: Could not recover jumptable at 0x000142adec3e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*phVar1->m_solver + 0x20))(phVar1->m_solver,param_1,param_2);
+  (**(code **)((longlong)*phVar1->m_solver + 0x20))(phVar1->m_solver,p,numBytes);
   return;
 }
 
@@ -555,7 +554,7 @@ _anon_45D21DD7::MemSolverAllocator::bufFree(MemSolverAllocator *this,void *param
 
 void * __thiscall
 _anon_45D21DD7::MemSolverAllocator::bufRealloc
-          (MemSolverAllocator *this,void *param_1,int param_2,int *param_3)
+          (MemSolverAllocator *this,void *pold,int oldNumBytes,int *reqNumBytesInOut)
 
 {
   hkMemoryRouter *phVar1;
@@ -568,7 +567,7 @@ _anon_45D21DD7::MemSolverAllocator::bufRealloc
                     /* WARNING: Could not recover jumptable at 0x000142adecae. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_solver + 0x28))
-                             (phVar1->m_solver,param_1,param_2,param_3);
+                             (phVar1->m_solver,pold,oldNumBytes,reqNumBytesInOut);
   return pvVar2;
 }
 
@@ -579,7 +578,7 @@ _anon_45D21DD7::MemSolverAllocator::bufRealloc
 
 void __thiscall
 _anon_45D21DD7::MemSolverAllocator::getMemoryStatistics
-          (MemSolverAllocator *this,MemoryStatistics *param_1)
+          (MemSolverAllocator *this,MemoryStatistics *u)
 
 {
   hkMemoryRouter *phVar1;
@@ -590,7 +589,7 @@ _anon_45D21DD7::MemSolverAllocator::getMemoryStatistics
   }
                     /* WARNING: Could not recover jumptable at 0x000142adecff. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*phVar1->m_solver + 0x40))(phVar1->m_solver,param_1);
+  (**(code **)((longlong)*phVar1->m_solver + 0x40))(phVar1->m_solver,u);
   return;
 }
 
@@ -600,8 +599,7 @@ _anon_45D21DD7::MemSolverAllocator::getMemoryStatistics
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 int __thiscall
-_anon_45D21DD7::MemSolverAllocator::getAllocatedSize
-          (MemSolverAllocator *this,void *param_1,int param_2)
+_anon_45D21DD7::MemSolverAllocator::getAllocatedSize(MemSolverAllocator *this,void *obj,int nbytes)
 
 {
   int iVar1;
@@ -613,7 +611,7 @@ _anon_45D21DD7::MemSolverAllocator::getAllocatedSize
   }
                     /* WARNING: Could not recover jumptable at 0x000142aded4e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  iVar1 = (**(code **)((longlong)*phVar2->m_solver + 0x48))(phVar2->m_solver,param_1,param_2);
+  iVar1 = (**(code **)((longlong)*phVar2->m_solver + 0x48))(phVar2->m_solver,obj,nbytes);
   return iVar1;
 }
 
@@ -641,7 +639,7 @@ void __cdecl `dynamic_initializer_for_'`anonymous_namespace'::MemHeapAllocator::
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void * __thiscall _anon_45D21DD7::MemHeapAllocator::blockAlloc(MemHeapAllocator *this,int param_1)
+void * __thiscall _anon_45D21DD7::MemHeapAllocator::blockAlloc(MemHeapAllocator *this,int numBytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -653,7 +651,7 @@ void * __thiscall _anon_45D21DD7::MemHeapAllocator::blockAlloc(MemHeapAllocator 
   }
                     /* WARNING: Could not recover jumptable at 0x000142adeded. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,param_1);
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,numBytes);
   return pvVar2;
 }
 
@@ -663,7 +661,7 @@ void * __thiscall _anon_45D21DD7::MemHeapAllocator::blockAlloc(MemHeapAllocator 
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 void __thiscall
-_anon_45D21DD7::MemHeapAllocator::blockFree(MemHeapAllocator *this,void *param_1,int param_2)
+_anon_45D21DD7::MemHeapAllocator::blockFree(MemHeapAllocator *this,void *p,int numBytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -674,7 +672,7 @@ _anon_45D21DD7::MemHeapAllocator::blockFree(MemHeapAllocator *this,void *param_1
   }
                     /* WARNING: Could not recover jumptable at 0x000142adee3e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,param_1,param_2);
+  (**(code **)((longlong)*phVar1->m_heap + 0x10))(phVar1->m_heap,p,numBytes);
   return;
 }
 
@@ -683,7 +681,8 @@ _anon_45D21DD7::MemHeapAllocator::blockFree(MemHeapAllocator *this,void *param_1
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void * __thiscall _anon_45D21DD7::MemHeapAllocator::bufAlloc(MemHeapAllocator *this,int *param_1)
+void * __thiscall
+_anon_45D21DD7::MemHeapAllocator::bufAlloc(MemHeapAllocator *this,int *reqNumBytesInOut)
 
 {
   hkMemoryRouter *phVar1;
@@ -695,7 +694,7 @@ void * __thiscall _anon_45D21DD7::MemHeapAllocator::bufAlloc(MemHeapAllocator *t
   }
                     /* WARNING: Could not recover jumptable at 0x000142adee8f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 0x18))(phVar1->m_heap,param_1);
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 0x18))(phVar1->m_heap,reqNumBytesInOut);
   return pvVar2;
 }
 
@@ -705,7 +704,7 @@ void * __thiscall _anon_45D21DD7::MemHeapAllocator::bufAlloc(MemHeapAllocator *t
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 void __thiscall
-_anon_45D21DD7::MemHeapAllocator::bufFree(MemHeapAllocator *this,void *param_1,int param_2)
+_anon_45D21DD7::MemHeapAllocator::bufFree(MemHeapAllocator *this,void *p,int numBytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -716,7 +715,7 @@ _anon_45D21DD7::MemHeapAllocator::bufFree(MemHeapAllocator *this,void *param_1,i
   }
                     /* WARNING: Could not recover jumptable at 0x000142adeede. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*phVar1->m_heap + 0x20))(phVar1->m_heap,param_1,param_2);
+  (**(code **)((longlong)*phVar1->m_heap + 0x20))(phVar1->m_heap,p,numBytes);
   return;
 }
 
@@ -727,7 +726,7 @@ _anon_45D21DD7::MemHeapAllocator::bufFree(MemHeapAllocator *this,void *param_1,i
 
 void * __thiscall
 _anon_45D21DD7::MemHeapAllocator::bufRealloc
-          (MemHeapAllocator *this,void *param_1,int param_2,int *param_3)
+          (MemHeapAllocator *this,void *pold,int oldNumBytes,int *reqNumBytesInOut)
 
 {
   hkMemoryRouter *phVar1;
@@ -740,7 +739,7 @@ _anon_45D21DD7::MemHeapAllocator::bufRealloc
                     /* WARNING: Could not recover jumptable at 0x000142adef4e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_heap + 0x28))
-                             (phVar1->m_heap,param_1,param_2,param_3);
+                             (phVar1->m_heap,pold,oldNumBytes,reqNumBytesInOut);
   return pvVar2;
 }
 
@@ -750,8 +749,7 @@ _anon_45D21DD7::MemHeapAllocator::bufRealloc
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 void __thiscall
-_anon_45D21DD7::MemHeapAllocator::getMemoryStatistics
-          (MemHeapAllocator *this,MemoryStatistics *param_1)
+_anon_45D21DD7::MemHeapAllocator::getMemoryStatistics(MemHeapAllocator *this,MemoryStatistics *u)
 
 {
   hkMemoryRouter *phVar1;
@@ -762,7 +760,7 @@ _anon_45D21DD7::MemHeapAllocator::getMemoryStatistics
   }
                     /* WARNING: Could not recover jumptable at 0x000142adef9f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*phVar1->m_heap + 0x40))(phVar1->m_heap,param_1);
+  (**(code **)((longlong)*phVar1->m_heap + 0x40))(phVar1->m_heap,u);
   return;
 }
 
@@ -772,7 +770,7 @@ _anon_45D21DD7::MemHeapAllocator::getMemoryStatistics
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 int __thiscall
-_anon_45D21DD7::MemHeapAllocator::getAllocatedSize(MemHeapAllocator *this,void *param_1,int param_2)
+_anon_45D21DD7::MemHeapAllocator::getAllocatedSize(MemHeapAllocator *this,void *obj,int nbytes)
 
 {
   int iVar1;
@@ -784,7 +782,7 @@ _anon_45D21DD7::MemHeapAllocator::getAllocatedSize(MemHeapAllocator *this,void *
   }
                     /* WARNING: Could not recover jumptable at 0x000142adefee. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  iVar1 = (**(code **)((longlong)*phVar2->m_heap + 0x48))(phVar2->m_heap,param_1,param_2);
+  iVar1 = (**(code **)((longlong)*phVar2->m_heap + 0x48))(phVar2->m_heap,obj,nbytes);
   return iVar1;
 }
 
@@ -812,7 +810,7 @@ void __cdecl `dynamic_initializer_for_'`anonymous_namespace'::MemTempAllocator::
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void * __thiscall _anon_45D21DD7::MemTempAllocator::blockAlloc(MemTempAllocator *this,int param_1)
+void * __thiscall _anon_45D21DD7::MemTempAllocator::blockAlloc(MemTempAllocator *this,int numBytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -824,7 +822,7 @@ void * __thiscall _anon_45D21DD7::MemTempAllocator::blockAlloc(MemTempAllocator 
   }
                     /* WARNING: Could not recover jumptable at 0x000142adf08d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_temp + 8))(phVar1->m_temp,param_1);
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_temp + 8))(phVar1->m_temp,numBytes);
   return pvVar2;
 }
 
@@ -834,7 +832,7 @@ void * __thiscall _anon_45D21DD7::MemTempAllocator::blockAlloc(MemTempAllocator 
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 void __thiscall
-_anon_45D21DD7::MemTempAllocator::blockFree(MemTempAllocator *this,void *param_1,int param_2)
+_anon_45D21DD7::MemTempAllocator::blockFree(MemTempAllocator *this,void *p,int numBytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -845,7 +843,7 @@ _anon_45D21DD7::MemTempAllocator::blockFree(MemTempAllocator *this,void *param_1
   }
                     /* WARNING: Could not recover jumptable at 0x000142adf0de. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*phVar1->m_temp + 0x10))(phVar1->m_temp,param_1,param_2);
+  (**(code **)((longlong)*phVar1->m_temp + 0x10))(phVar1->m_temp,p,numBytes);
   return;
 }
 
@@ -854,7 +852,8 @@ _anon_45D21DD7::MemTempAllocator::blockFree(MemTempAllocator *this,void *param_1
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void * __thiscall _anon_45D21DD7::MemTempAllocator::bufAlloc(MemTempAllocator *this,int *param_1)
+void * __thiscall
+_anon_45D21DD7::MemTempAllocator::bufAlloc(MemTempAllocator *this,int *reqNumBytesInOut)
 
 {
   hkMemoryRouter *phVar1;
@@ -866,7 +865,7 @@ void * __thiscall _anon_45D21DD7::MemTempAllocator::bufAlloc(MemTempAllocator *t
   }
                     /* WARNING: Could not recover jumptable at 0x000142adf12f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_temp + 0x18))(phVar1->m_temp,param_1);
+  pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_temp + 0x18))(phVar1->m_temp,reqNumBytesInOut);
   return pvVar2;
 }
 
@@ -876,7 +875,7 @@ void * __thiscall _anon_45D21DD7::MemTempAllocator::bufAlloc(MemTempAllocator *t
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 void __thiscall
-_anon_45D21DD7::MemTempAllocator::bufFree(MemTempAllocator *this,void *param_1,int param_2)
+_anon_45D21DD7::MemTempAllocator::bufFree(MemTempAllocator *this,void *p,int numBytes)
 
 {
   hkMemoryRouter *phVar1;
@@ -887,7 +886,7 @@ _anon_45D21DD7::MemTempAllocator::bufFree(MemTempAllocator *this,void *param_1,i
   }
                     /* WARNING: Could not recover jumptable at 0x000142adf17e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*phVar1->m_temp + 0x20))(phVar1->m_temp,param_1,param_2);
+  (**(code **)((longlong)*phVar1->m_temp + 0x20))(phVar1->m_temp,p,numBytes);
   return;
 }
 
@@ -898,7 +897,7 @@ _anon_45D21DD7::MemTempAllocator::bufFree(MemTempAllocator *this,void *param_1,i
 
 void * __thiscall
 _anon_45D21DD7::MemTempAllocator::bufRealloc
-          (MemTempAllocator *this,void *param_1,int param_2,int *param_3)
+          (MemTempAllocator *this,void *pold,int oldNumBytes,int *reqNumBytesInOut)
 
 {
   hkMemoryRouter *phVar1;
@@ -911,7 +910,7 @@ _anon_45D21DD7::MemTempAllocator::bufRealloc
                     /* WARNING: Could not recover jumptable at 0x000142adf1ee. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   pvVar2 = (void *)(**(code **)((longlong)*phVar1->m_temp + 0x28))
-                             (phVar1->m_temp,param_1,param_2,param_3);
+                             (phVar1->m_temp,pold,oldNumBytes,reqNumBytesInOut);
   return pvVar2;
 }
 
@@ -921,8 +920,7 @@ _anon_45D21DD7::MemTempAllocator::bufRealloc
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 void __thiscall
-_anon_45D21DD7::MemTempAllocator::getMemoryStatistics
-          (MemTempAllocator *this,MemoryStatistics *param_1)
+_anon_45D21DD7::MemTempAllocator::getMemoryStatistics(MemTempAllocator *this,MemoryStatistics *u)
 
 {
   hkMemoryRouter *phVar1;
@@ -933,7 +931,7 @@ _anon_45D21DD7::MemTempAllocator::getMemoryStatistics
   }
                     /* WARNING: Could not recover jumptable at 0x000142adf23f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*phVar1->m_temp + 0x40))(phVar1->m_temp,param_1);
+  (**(code **)((longlong)*phVar1->m_temp + 0x40))(phVar1->m_temp,u);
   return;
 }
 
@@ -943,7 +941,7 @@ _anon_45D21DD7::MemTempAllocator::getMemoryStatistics
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 int __thiscall
-_anon_45D21DD7::MemTempAllocator::getAllocatedSize(MemTempAllocator *this,void *param_1,int param_2)
+_anon_45D21DD7::MemTempAllocator::getAllocatedSize(MemTempAllocator *this,void *obj,int nbytes)
 
 {
   int iVar1;
@@ -955,7 +953,7 @@ _anon_45D21DD7::MemTempAllocator::getAllocatedSize(MemTempAllocator *this,void *
   }
                     /* WARNING: Could not recover jumptable at 0x000142adf28e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  iVar1 = (**(code **)((longlong)*phVar2->m_temp + 0x48))(phVar2->m_temp,param_1,param_2);
+  iVar1 = (**(code **)((longlong)*phVar2->m_temp + 0x48))(phVar2->m_temp,obj,nbytes);
   return iVar1;
 }
 

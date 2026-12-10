@@ -4,7 +4,7 @@
 
 bdAchievementsEngineRestRequest * __thiscall
 bdAchievementsEngineRestRequest::bdAchievementsEngineRestRequest
-          (bdAchievementsEngineRestRequest *this,char *param_1)
+          (bdAchievementsEngineRestRequest *this,char *context)
 
 {
   bdStructFixedSizeString<64> *_Dst;
@@ -16,7 +16,7 @@ bdAchievementsEngineRestRequest::bdAchievementsEngineRestRequest
   
   this->_padding_ = (longlong)&_vftable_;
   this->m_titleID = 0;
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_1);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
   _Dst = &this->m_clientID;
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
@@ -64,7 +64,7 @@ bdAchievementsEngineRestRequest::bdAchievementsEngineRestRequest
 
 bool __thiscall
 bdAchievementsEngineRestRequest::addCommonParams
-          (bdAchievementsEngineRestRequest *this,bdRESTRequestBuilder *param_1)
+          (bdAchievementsEngineRestRequest *this,bdRESTRequestBuilder *builder)
 
 {
   bool bVar1;
@@ -72,7 +72,7 @@ bdAchievementsEngineRestRequest::addCommonParams
   bdRESTHeaders *pbVar3;
   bdRESTURI *pbVar4;
   undefined1 *puVar5;
-  bdStructFixedSizeString<4096> *_Buf;
+  bdStructFixedSizeString<4096> *value;
   
   bdHandleAssert(this->m_titleID != 0,"m_titleID != 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementsenginerestcommon.cpp"
@@ -85,18 +85,18 @@ bdAchievementsEngineRestRequest::addCommonParams
   bdHandleAssert(iVar2 != 0,"m_context != \"\"",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementsenginerestcommon.cpp"
                  ,"bdAchievementsEngineRestRequest::addCommonParams",0x18,"Context must be set.");
-  bVar1 = bdRESTRequestBuilder::setServiceName(param_1,"ae.demonware.net");
+  bVar1 = bdRESTRequestBuilder::setServiceName(builder,"ae.demonware.net");
   if (bVar1) {
-    pbVar3 = bdRESTRequestBuilder::headers(param_1);
+    pbVar3 = bdRESTRequestBuilder::headers(builder);
     bVar1 = bdRESTHeaders::setFieldAccept(pbVar3,BD_MIME_JSON);
     if (bVar1) {
-      pbVar4 = bdRESTRequestBuilder::uri(param_1);
+      pbVar4 = bdRESTRequestBuilder::uri(builder);
       bVar1 = bdRESTURI::addQueryParam(pbVar4,"context",(this->m_context).m_buffer);
       if (bVar1) {
-        pbVar4 = bdRESTRequestBuilder::uri(param_1);
+        pbVar4 = bdRESTRequestBuilder::uri(builder);
         bVar1 = bdRESTURI::addQueryParam(pbVar4,"client",(this->m_clientID).m_buffer);
         if (bVar1) {
-          pbVar4 = bdRESTRequestBuilder::uri(param_1);
+          pbVar4 = bdRESTRequestBuilder::uri(builder);
           bVar1 = bdRESTURI::addQueryParam(pbVar4,"titleID",this->m_titleID);
           if (bVar1) {
             bVar1 = true;
@@ -108,12 +108,12 @@ bdAchievementsEngineRestRequest::addCommonParams
   }
   bVar1 = false;
 LAB_1436b5ccf:
-  _Buf = &this->m_abTestingToken;
-  puVar5 = memchr(_Buf,0,0x1000);
-  if ((puVar5 == (undefined1 *)0x0) || ((bdStructFixedSizeString<4096> *)puVar5 != _Buf)) {
+  value = &this->m_abTestingToken;
+  puVar5 = memchr(value,0,0x1000);
+  if ((puVar5 == (undefined1 *)0x0) || ((bdStructFixedSizeString<4096> *)puVar5 != value)) {
     if (bVar1 != false) {
-      pbVar3 = bdRESTRequestBuilder::headers(param_1);
-      bVar1 = bdRESTHeaders::addField(pbVar3,"DW-ABToken",_Buf->m_buffer);
+      pbVar3 = bdRESTRequestBuilder::headers(builder);
+      bVar1 = bdRESTHeaders::addField(pbVar3,"DW-ABToken",value->m_buffer);
       if (bVar1) {
         return true;
       }
@@ -127,12 +127,12 @@ LAB_1436b5ccf:
 // 1436B59E0  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:36)
 
 bdStructFixedSizeString<64> * __thiscall
-bdStructFixedSizeString<64>::operator=(bdStructFixedSizeString<64> *this,char *param_1)
+bdStructFixedSizeString<64>::operator=(bdStructFixedSizeString<64> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x41);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x41);
   if (0x40 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -150,10 +150,10 @@ bdStructFixedSizeString<64>::operator=(bdStructFixedSizeString<64> *this,char *p
 // 1436B6080  setTitleID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementsenginerestcommon.cpp:44)
 
 void __thiscall
-bdAchievementsEngineRestRequest::setTitleID(bdAchievementsEngineRestRequest *this,uint param_1)
+bdAchievementsEngineRestRequest::setTitleID(bdAchievementsEngineRestRequest *this,uint titleID)
 
 {
-  this->m_titleID = param_1;
+  this->m_titleID = titleID;
   return;
 }
 
@@ -161,10 +161,10 @@ bdAchievementsEngineRestRequest::setTitleID(bdAchievementsEngineRestRequest *thi
 // 1436B6070  setContext  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementsenginerestcommon.cpp:49)
 
 void __thiscall
-bdAchievementsEngineRestRequest::setContext(bdAchievementsEngineRestRequest *this,char *param_1)
+bdAchievementsEngineRestRequest::setContext(bdAchievementsEngineRestRequest *this,char *context)
 
 {
-  bdStructFixedSizeString<16>::copy(&this->m_context,param_1);
+  bdStructFixedSizeString<16>::copy(&this->m_context,context);
   return;
 }
 
@@ -189,12 +189,12 @@ ulong64 __thiscall bdStructFixedSizeString<4096>::getLength(bdStructFixedSizeStr
 // 1436B5FB0  setClientID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementsenginerestcommon.cpp:54)
 
 void __thiscall
-bdAchievementsEngineRestRequest::setClientID(bdAchievementsEngineRestRequest *this,char *param_1)
+bdAchievementsEngineRestRequest::setClientID(bdAchievementsEngineRestRequest *this,char *clientID)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy((this->m_clientID).m_buffer,param_1,0x41);
+  uVar1 = bdStrlcpy((this->m_clientID).m_buffer,clientID,0x41);
   if (0x40 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -213,12 +213,12 @@ bdAchievementsEngineRestRequest::setClientID(bdAchievementsEngineRestRequest *th
 
 void __thiscall
 bdAchievementsEngineRestRequest::setABTestingToken
-          (bdAchievementsEngineRestRequest *this,char *param_1)
+          (bdAchievementsEngineRestRequest *this,char *abTestingToken)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy((this->m_abTestingToken).m_buffer,param_1,0x1001);
+  uVar1 = bdStrlcpy((this->m_abTestingToken).m_buffer,abTestingToken,0x1001);
   if (0x1000 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -256,12 +256,12 @@ bdAchievementsEngineRestResponse::getErrorMap
 
 // 1436B5DB0  copy  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:84)
 
-void __thiscall bdStructFixedSizeString<64>::copy(bdStructFixedSizeString<64> *this,char *param_1)
+void __thiscall bdStructFixedSizeString<64>::copy(bdStructFixedSizeString<64> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x41);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x41);
   if (0x40 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"

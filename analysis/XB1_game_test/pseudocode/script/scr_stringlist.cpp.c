@@ -18,53 +18,53 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // global scrMemTreePub 14d933380 HighGlobal scrMemTreePub_t (8)
 // ptradd PTRADD 14d933380 -1 1
 
-RefString * __cdecl GetRefString(uint param_1)
+RefString * __cdecl GetRefString(uint stringValue)
 
 {
-  if (param_1 == 0) {
+  if (stringValue == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.h",0x9e,
                        ASSERT_TYPE_ASSERT,"( stringValue )","%s");
   }
-  if (0x7fffff < param_1 << 4) {
+  if (0x7fffff < stringValue << 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.h",0x9f,
                        ASSERT_TYPE_ASSERT,"( stringValue * MT_NODE_SIZE < MT_SIZE )","%s");
   }
-  return (RefString *)(scrMemTreePub.mt_buffer + (param_1 << 4));
+  return (RefString *)(scrMemTreePub.mt_buffer + (stringValue << 4));
 }
 
 
 // 141578D10  SL_IsString  (script/scr_stringlist.cpp:202)
 // global scrMemTreePub 14d933380 HighGlobal scrMemTreePub_t (8)
 
-int __cdecl SL_IsString(char *param_1)
+int __cdecl SL_IsString(char *str)
 
 {
-  return (int)((ulonglong)((longlong)param_1 - (longlong)scrMemTreePub.mt_buffer) < 0x800000);
+  return (int)((ulonglong)((longlong)str - (longlong)scrMemTreePub.mt_buffer) < 0x800000);
 }
 
 
 // 1415779A0  SL_ConvertToString  (script/scr_stringlist.cpp:217)
 // global scrStringDebugGlob 14e439d08 HighGlobal scrStringDebugGlob_t * (8)
 
-char * __cdecl SL_ConvertToString(scr_string_t param_1)
+char * __cdecl SL_ConvertToString(scr_string_t stringValue)
 
 {
   RefString *pRVar1;
   
-  if (param_1 == 0) {
+  if (stringValue == 0) {
     return (char *)0x0;
   }
-  if ((scrStringDebugGlob == (scrStringDebugGlob_t *)0x0) && (*(int *)((ulonglong)param_1 * 4) == 0)
-     ) {
+  if ((scrStringDebugGlob == (scrStringDebugGlob_t *)0x0) &&
+     (*(int *)((ulonglong)stringValue * 4) == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,
                        "( ( stringValue == ( static_cast< scr_string_t >( 0 ) ) || scrStringDebugGlob || scrStringDebugGlob->refCount[static_cast<unsigned int>(stringValue)] ) )"
                        ,"%s\n\t( static_cast<unsigned int>(stringValue) ) = %i");
   }
-  pRVar1 = GetRefString(param_1);
+  pRVar1 = GetRefString(stringValue);
   return pRVar1->str;
 }
 
@@ -73,30 +73,30 @@ char * __cdecl SL_ConvertToString(scr_string_t param_1)
 // global scrStringDebugGlob 14e439d08 HighGlobal scrStringDebugGlob_t * (8)
 // ptradd PTRSUB 14e439d08 0 1
 
-char * __cdecl SL_ConvertToStringSafe(scr_string_t param_1)
+char * __cdecl SL_ConvertToStringSafe(scr_string_t stringValue)
 
 {
   RefString *pRVar1;
   
-  if (param_1 == 0) {
+  if (stringValue == 0) {
     return "(NULL)";
   }
   if ((scrStringDebugGlob != (scrStringDebugGlob_t *)0x0) &&
-     (scrStringDebugGlob->refCount[param_1] == 0)) {
+     (scrStringDebugGlob->refCount[stringValue] == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0xe3,
                        ASSERT_TYPE_ASSERT,
                        "( ( stringValue == ( static_cast< scr_string_t >( 0 ) ) || !scrStringDebugGlob || scrStringDebugGlob->refCount[static_cast<unsigned int>(stringValue)] ) )"
                        ,"%s\n\t( static_cast<unsigned int>(stringValue) ) = %i");
   }
-  pRVar1 = GetRefString(param_1);
+  pRVar1 = GetRefString(stringValue);
   return pRVar1->str;
 }
 
 
 // 141577AE0  SL_DebugConvertToString  (script/scr_stringlist.cpp:235)
 
-char * __cdecl SL_DebugConvertToString(scr_string_t param_1)
+char * __cdecl SL_DebugConvertToString(scr_string_t stringValue)
 
 {
   RefString *pRVar1;
@@ -104,10 +104,10 @@ char * __cdecl SL_DebugConvertToString(scr_string_t param_1)
   char *pcVar3;
   uint uVar4;
   
-  if (param_1 == 0) {
+  if (stringValue == 0) {
     return "<NULL>";
   }
-  pRVar1 = GetRefString(param_1);
+  pRVar1 = GetRefString(stringValue);
   uVar2 = *(byte *)((longlong)&pRVar1->data + 3) - 1;
   uVar4 = uVar2 & 0xff;
   if (uVar4 != uVar2) {
@@ -139,14 +139,14 @@ char * __cdecl SL_DebugConvertToString(scr_string_t param_1)
 
 // 141578850  SL_GetStringLen  (script/scr_stringlist.cpp:283)
 
-ulong64 __cdecl SL_GetStringLen(scr_string_t param_1)
+ulong64 __cdecl SL_GetStringLen(scr_string_t stringValue)
 
 {
   char cVar1;
   RefString *pRVar2;
   ulonglong uVar3;
   
-  pRVar2 = GetRefString(param_1);
+  pRVar2 = GetRefString(stringValue);
   uVar3 = (ulonglong)(*(byte *)((longlong)&pRVar2->data + 3) - 1 & 0xff);
   cVar1 = pRVar2->str[uVar3];
   while (cVar1 != '\0') {
@@ -160,40 +160,39 @@ ulong64 __cdecl SL_GetStringLen(scr_string_t param_1)
 // 1415778C0  SL_ConvertFromString  (script/scr_stringlist.cpp:297)
 // global scrMemTreePub 14d933380 HighGlobal scrMemTreePub_t (8)
 
-scr_string_t __cdecl SL_ConvertFromString(char *param_1)
+scr_string_t __cdecl SL_ConvertFromString(char *str)
 
 {
-  if (param_1 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x12a,
                        ASSERT_TYPE_ASSERT,"( str )","%s");
   }
-  if (0x7fffff < (ulonglong)((longlong)param_1 - (longlong)scrMemTreePub.mt_buffer)) {
+  if (0x7fffff < (ulonglong)((longlong)str - (longlong)scrMemTreePub.mt_buffer)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0xd2,
                        ASSERT_TYPE_ASSERT,"( SL_IsString( str ) )","%s");
   }
   return (scr_string_t)
          ((longlong)
-          (param_1 + (-8 - (longlong)scrMemTreePub.mt_buffer) +
-          ((uint)((longlong)(param_1 + (-8 - (longlong)scrMemTreePub.mt_buffer)) >> 0x3f) & 0xf)) >>
-         4);
+          (str + (-8 - (longlong)scrMemTreePub.mt_buffer) +
+          ((uint)((longlong)(str + (-8 - (longlong)scrMemTreePub.mt_buffer)) >> 0x3f) & 0xf)) >> 4);
 }
 
 
 // 141578380  SL_GetHashCode  (script/scr_stringlist.cpp:307)
 
-uint __cdecl SL_GetHashCode(ulong64 param_1,uint param_2)
+uint __cdecl SL_GetHashCode(ulong64 len,uint rawHash)
 
 {
   undefined1 auVar1 [16];
   ulonglong uVar2;
   longlong lVar3;
   
-  if (param_1 < 0x100) {
-    return param_2 % 0x3ffff + 1;
+  if (len < 0x100) {
+    return rawHash % 0x3ffff + 1;
   }
-  uVar2 = param_1 >> 2;
+  uVar2 = len >> 2;
   auVar1._8_8_ = 0;
   auVar1._0_8_ = uVar2;
   lVar3 = SUB168(ZEXT816(0x400010000401) * auVar1,8);
@@ -228,7 +227,7 @@ uint __cdecl SL_GetOpaqueStringCount(void)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl SL_BeginLoadScripts(scrContext_t *param_1)
+void __cdecl SL_BeginLoadScripts(scrContext_t *scrContext)
 
 {
   if (g_scrCanonicalStringPub.canonicalStringLimit == 0) {
@@ -245,9 +244,9 @@ void __cdecl SL_BeginLoadScripts(scrContext_t *param_1)
   }
   g_scrCanonicalStringPub.canonicalStringData =
        Mem_HunkUser_AllocInternal
-                 ((param_1->m_varPub).canonicalStringHunkUser,0x80000,4,"SL_BeginLoadScripts");
+                 ((scrContext->m_varPub).canonicalStringHunkUser,0x80000,4,"SL_BeginLoadScripts");
   memset(g_scrCanonicalStringPub.canonicalStringData,0,0x80000);
-  g_scrCanonicalStringPub.canonicalStringInstance = param_1->m_Instance;
+  g_scrCanonicalStringPub.canonicalStringInstance = scrContext->m_Instance;
   g_scrCanonicalStringPub.canonicalStringBufferSize = 0;
   g_scrCanonicalStringPub.canonicalStringCount = 0;
   return;
@@ -264,14 +263,14 @@ void __cdecl SL_BeginLoadScripts(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl SL_EndLoadScripts(scrContext_t *param_1)
+void __cdecl SL_EndLoadScripts(scrContext_t *scrContext)
 
 {
-  uint uVar1;
+  uint val;
   
-  uVar1 = SL_GetCanonicalString("origin");
-  g_scrCanonicalStringPub.canonicalStringForOrigin =
-       truncate_cast<unsigned_short,unsigned_int>(uVar1);
+  val = SL_GetCanonicalString("origin");
+  g_scrCanonicalStringPub.canonicalStringForOrigin = truncate_cast<unsigned_short,unsigned_int>(val)
+  ;
   if (g_scrCanonicalStringPub.canonicalStringForOrigin == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x166,
@@ -361,8 +360,8 @@ void __cdecl SL_Shutdown(void)
 {
   bool bVar1;
   RefString *pRVar2;
-  scr_string_t sVar3;
-  longlong lVar4;
+  scr_string_t stringValue;
+  longlong lVar3;
   
   if (scrStringGlob.inited) {
     scrStringGlob.inited = false;
@@ -370,12 +369,12 @@ void __cdecl SL_Shutdown(void)
     if ((!bVar1) && (scrStringDebugGlob != (scrStringDebugGlob_t *)0x0)) {
       if (scrStringDebugGlob->ignoreChecks == 0) {
         bVar1 = false;
-        sVar3 = 1;
-        lVar4 = 4;
+        stringValue = 1;
+        lVar3 = 4;
         do {
-          if (*(int *)((longlong)scrStringDebugGlob->refCount + lVar4) != 0) {
+          if (*(int *)((longlong)scrStringDebugGlob->refCount + lVar3) != 0) {
             bVar1 = true;
-            pRVar2 = GetRefString(sVar3);
+            pRVar2 = GetRefString(stringValue);
             if (pRVar2 == (RefString *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",
@@ -383,20 +382,20 @@ void __cdecl SL_Shutdown(void)
                                  "( refStr ) = %p");
             }
             if ((uint)(ushort)pRVar2->data !=
-                *(uint *)((longlong)scrStringDebugGlob->refCount + lVar4)) {
+                *(uint *)((longlong)scrStringDebugGlob->refCount + lVar3)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",
                                  0xbb,ASSERT_TYPE_ASSERT,
                                  "( refStr->refCount ) == ( static_cast<unsigned>(scrStringDebugGlob->refCount[i]) )"
                                  ,"%s == %s\n\t%i, %i");
             }
-            SL_DebugConvertToString(sVar3);
+            SL_DebugConvertToString(stringValue);
             Com_Printf(0x18,"SCR_CHECK_LEAKS: string = \'%s\', refcount = %i, users = %#x, i = %i\n"
                       );
           }
-          sVar3 = sVar3 + 1;
-          lVar4 = lVar4 + 4;
-        } while (sVar3 < 0x80000);
+          stringValue = stringValue + 1;
+          lVar3 = lVar3 + 4;
+        } while (stringValue < 0x80000);
         if (bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0xbf
@@ -423,7 +422,7 @@ void __cdecl SL_Shutdown(void)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __cdecl FindShortStringByHash(uint param_1)
+char * __cdecl FindShortStringByHash(uint hash)
 
 {
   HashEntry *pHVar1;
@@ -432,7 +431,7 @@ char * __cdecl FindShortStringByHash(uint param_1)
   RefString *pRVar4;
   uint uVar5;
   
-  uVar5 = param_1 % 0x3ffff + 1;
+  uVar5 = hash % 0x3ffff + 1;
   if (0x3ffff < uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x1c0,
@@ -447,7 +446,7 @@ char * __cdecl FindShortStringByHash(uint param_1)
   if ((pHVar1->status_next & 0x180000) == 0x100000) {
     pRVar4 = GetRefString(scrStringGlob.hashTable[uVar5].u.prev);
     sVar3 = scrMemTreePub;
-    if (pRVar4->rawHash == param_1) {
+    if (pRVar4->rawHash == hash) {
       if ((pHVar1->status_next & 0x180000) != 0) {
         Sys_LeaveCriticalSection(CRITSECT_SCRIPT_STRING);
         return pRVar4->str;
@@ -487,7 +486,7 @@ char * __cdecl FindShortStringByHash(uint param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.h",0x9f,
                            ASSERT_TYPE_ASSERT,"( stringValue * MT_NODE_SIZE < MT_SIZE )","%s");
       }
-      if (*(uint *)(scrMemTreePub.mt_buffer + (ulonglong)uVar5 + 4) == param_1) {
+      if (*(uint *)(scrMemTreePub.mt_buffer + (ulonglong)uVar5 + 4) == hash) {
         if ((pHVar2->status_next & 0x180000) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",
@@ -526,7 +525,7 @@ char * __cdecl FindShortStringByHash(uint param_1)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-scr_string_t __cdecl FindStringOfSize(char *param_1,ulong64 param_2)
+scr_string_t __cdecl FindStringOfSize(char *str,ulong64 len)
 
 {
   HashEntry *pHVar1;
@@ -544,33 +543,33 @@ scr_string_t __cdecl FindStringOfSize(char *param_1,ulong64 param_2)
   ulonglong uVar13;
   char *pcVar14;
   longlong lVar15;
-  scr_string_t sVar16;
+  scr_string_t stringValue;
   
   Profile_Begin(0x1d4);
-  if (param_1 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x20e,
                        ASSERT_TYPE_ASSERT,"( str )","%s");
   }
-  iVar9 = truncate_cast<int,unsigned___int64>(param_2);
+  iVar9 = truncate_cast<int,unsigned___int64>(len);
   uVar11 = 0;
   uVar12 = uVar11;
-  if ((param_1 != (char *)0x0) && (uVar12 = 0, *param_1 != '\0')) {
-    pcVar14 = param_1;
+  if ((str != (char *)0x0) && (uVar12 = 0, *str != '\0')) {
+    pcVar14 = str;
     do {
       if (((longlong)iVar9 != 0) &&
-         (uVar12 = uVar11, (longlong)iVar9 <= (longlong)pcVar14 - (longlong)param_1)) break;
+         (uVar12 = uVar11, (longlong)iVar9 <= (longlong)pcVar14 - (longlong)str)) break;
       cVar3 = *pcVar14;
       pcVar14 = pcVar14 + 1;
       uVar11 = uVar11 * 0x1f + (int)cVar3;
       uVar12 = uVar11;
     } while (*pcVar14 != '\0');
   }
-  if (param_2 < 0x100) {
+  if (len < 0x100) {
     uVar12 = uVar12 % 0x3ffff;
   }
   else {
-    uVar13 = param_2 >> 2;
+    uVar13 = len >> 2;
     auVar4._8_8_ = 0;
     auVar4._0_8_ = uVar13;
     lVar15 = SUB168(ZEXT816(0x400010000401) * auVar4,8);
@@ -589,10 +588,10 @@ scr_string_t __cdecl FindStringOfSize(char *param_1,ulong64 param_2)
   pHVar1 = scrStringGlob.hashTable + uVar13;
   Sys_EnterCriticalSection(CRITSECT_SCRIPT_STRING);
   if ((pHVar1->status_next & 0x180000) == 0x100000) {
-    uVar12 = (uint)param_2 & 0xff;
+    uVar12 = (uint)len & 0xff;
     pRVar10 = GetRefString(scrStringGlob.hashTable[uVar13].u.prev);
     if (*(byte *)((longlong)&pRVar10->data + 3) == uVar12) {
-      iVar9 = memcmp(pRVar10->str,param_1,param_2);
+      iVar9 = memcmp(pRVar10->str,str,len);
       if (iVar9 == 0) {
         if ((pHVar1->status_next & 0x180000) == 0) {
                     /* WARNING: Subroutine does not return */
@@ -600,13 +599,13 @@ scr_string_t __cdecl FindStringOfSize(char *param_1,ulong64 param_2)
                              0x224,ASSERT_TYPE_ASSERT,
                              "( (entry->status_next & HASH_STAT_MASK) != HASH_STAT_FREE )","%s");
         }
-        sVar16 = scrStringGlob.hashTable[uVar13].u.prev;
-        pcVar14 = SL_ConvertToString(sVar16);
+        stringValue = scrStringGlob.hashTable[uVar13].u.prev;
+        pcVar14 = SL_ConvertToString(stringValue);
         if (pRVar10->str == pcVar14) {
 LAB_1415768da:
           Sys_LeaveCriticalSection(CRITSECT_SCRIPT_STRING);
           Profile_EndInternal((double *)0x0);
-          return sVar16;
+          return stringValue;
         }
         iVar9 = 0x227;
 LAB_1415768bf:
@@ -650,7 +649,7 @@ LAB_1415768bf:
                            ASSERT_TYPE_ASSERT,"( stringValue * MT_NODE_SIZE < MT_SIZE )","%s");
       }
       if (((byte)sVar7.mt_buffer[(ulonglong)uVar11 + 3] == uVar12) &&
-         (iVar9 = memcmp(sVar7.mt_buffer + (ulonglong)uVar11 + 8,param_1,param_2), iVar9 == 0)) {
+         (iVar9 = memcmp(sVar7.mt_buffer + (ulonglong)uVar11 + 8,str,len), iVar9 == 0)) {
         if (0x3ffff < (uint)uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",
@@ -665,9 +664,9 @@ LAB_1415768bf:
         pHVar2->status_next = pHVar1->status_next & 0x7ffff | pHVar2->status_next & 0x180000;
         pHVar1->status_next = pHVar1->status_next & 0x180000;
         pHVar1->status_next = pHVar1->status_next | (uint)uVar5;
-        sVar16 = (pHVar2->u).prev;
+        stringValue = (pHVar2->u).prev;
         pHVar2->u = scrStringGlob.hashTable[uVar13].u;
-        scrStringGlob.hashTable[uVar13].u.prev = sVar16;
+        scrStringGlob.hashTable[uVar13].u.prev = stringValue;
         if ((pHVar2->status_next & 0x180000) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",
@@ -680,7 +679,7 @@ LAB_1415768bf:
                              0x246,ASSERT_TYPE_ASSERT,
                              "( (entry->status_next & HASH_STAT_MASK) != HASH_STAT_FREE )","%s");
         }
-        pcVar14 = SL_ConvertToString(sVar16);
+        pcVar14 = SL_ConvertToString(stringValue);
         if (sVar7.mt_buffer + (ulonglong)uVar11 + 8 == pcVar14) goto LAB_1415768da;
         iVar9 = 0x248;
         goto LAB_1415768bf;
@@ -709,7 +708,7 @@ LAB_1415768bf:
 
 // 141577D30  SL_FindString  (script/scr_stringlist.cpp:611)
 
-scr_string_t __cdecl SL_FindString(char *param_1)
+scr_string_t __cdecl SL_FindString(char *str)
 
 {
   scr_string_t sVar1;
@@ -720,8 +719,8 @@ scr_string_t __cdecl SL_FindString(char *param_1)
   do {
     lVar3 = lVar2;
     lVar2 = lVar3 + 1;
-  } while (param_1[lVar2] != '\0');
-  sVar1 = FindStringOfSize(param_1,lVar3 + 2);
+  } while (str[lVar2] != '\0');
+  sVar1 = FindStringOfSize(str,lVar3 + 2);
   return sVar1;
 }
 
@@ -732,7 +731,7 @@ scr_string_t __cdecl SL_FindString(char *param_1)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-scr_string_t __cdecl SL_FindLowercaseString(char *param_1)
+scr_string_t __cdecl SL_FindLowercaseString(char *str)
 
 {
   byte *pbVar1;
@@ -740,8 +739,8 @@ scr_string_t __cdecl SL_FindLowercaseString(char *param_1)
   scr_string_t sVar3;
   byte bVar4;
   longlong lVar5;
+  ulonglong len;
   ulonglong uVar7;
-  ulonglong uVar8;
   undefined1 auStack_2038 [32];
   byte local_2018 [8192];
   ulonglong local_18;
@@ -755,24 +754,24 @@ scr_string_t __cdecl SL_FindLowercaseString(char *param_1)
   do {
     lVar6 = lVar5;
     lVar5 = lVar6 + 1;
-  } while (param_1[lVar5] != '\0');
-  uVar7 = lVar6 + 2;
-  if (uVar7 < 0x2001) {
-    uVar8 = 0;
-    if (uVar7 != 0) {
+  } while (str[lVar5] != '\0');
+  len = lVar6 + 2;
+  if (len < 0x2001) {
+    uVar7 = 0;
+    if (len != 0) {
       do {
-        pbVar1 = local_2018 + uVar8;
-        bVar2 = pbVar1[(longlong)param_1 - (longlong)local_2018];
+        pbVar1 = local_2018 + uVar7;
+        bVar2 = pbVar1[(longlong)str - (longlong)local_2018];
         bVar4 = bVar2 | 0x20;
         if (0x19 < (int)(char)bVar2 - 0x41U) {
           bVar4 = bVar2;
         }
-        uVar8 = uVar8 + 1;
+        uVar7 = uVar7 + 1;
         *pbVar1 = bVar4;
-      } while (uVar8 < uVar7);
+      } while (uVar7 < len);
     }
     Profile_EndInternal((double *)0x0);
-    sVar3 = FindStringOfSize((char *)local_2018,uVar7);
+    sVar3 = FindStringOfSize((char *)local_2018,len);
   }
   else {
     Profile_EndInternal((double *)0x0);
@@ -784,19 +783,19 @@ scr_string_t __cdecl SL_FindLowercaseString(char *param_1)
 
 // 141578C50  SL_IsLowercaseString  (script/scr_stringlist.cpp:641)
 
-int __cdecl SL_IsLowercaseString(scr_string_t param_1)
+int __cdecl SL_IsLowercaseString(scr_string_t stringValue)
 
 {
   byte bVar1;
   byte *pbVar2;
   byte bVar3;
   
-  if (param_1 == 0) {
+  if (stringValue == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x284,
                        ASSERT_TYPE_ASSERT,"( static_cast<unsigned int>(stringValue) )","%s");
   }
-  pbVar2 = (byte *)SL_ConvertToString(param_1);
+  pbVar2 = (byte *)SL_ConvertToString(stringValue);
   bVar1 = *pbVar2;
   while( true ) {
     if (bVar1 == 0) {
@@ -822,89 +821,89 @@ int __cdecl SL_IsLowercaseString(scr_string_t param_1)
 // ptradd PTRSUB 14e439d08 2097152 1
 // ptradd PTRSUB 14e439d08 0 1
 
-void __cdecl SL_AddUserInternal(RefString *param_1,uint param_2)
+void __cdecl SL_AddUserInternal(RefString *refStr,uint user)
 
 {
   uint uVar1;
   uint uVar2;
-  scr_string_t sVar3;
-  ulonglong uVar4;
-  long *plVar5;
-  bool bVar6;
+  scr_string_t stringValue;
+  ulonglong uVar3;
+  long *plVar4;
+  bool bVar5;
   
-  if (param_2 != 0) {
-    if (((ulonglong)param_1 & 3) != 0) {
+  if (user != 0) {
+    if (((ulonglong)refStr & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                          0x41,ASSERT_TYPE_ASSERT,
                          "( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )","( target ) = %p");
     }
-    uVar2 = param_1->data;
+    uVar2 = refStr->data;
     do {
       LOCK();
-      uVar1 = param_1->data;
-      bVar6 = uVar2 == uVar1;
-      if (bVar6) {
-        param_1->data = uVar2 | param_2 << 0x10;
+      uVar1 = refStr->data;
+      bVar5 = uVar2 == uVar1;
+      if (bVar5) {
+        refStr->data = uVar2 | user << 0x10;
         uVar1 = uVar2;
       }
       uVar2 = uVar1;
       UNLOCK();
-    } while (!bVar6);
-    if ((param_2 << 0x10 & uVar2) != 0) {
+    } while (!bVar5);
+    if ((user << 0x10 & uVar2) != 0) {
       return;
     }
   }
-  if (((ulonglong)param_1 & 3) != 0) {
+  if (((ulonglong)refStr & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x25,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( addend, sizeof( volatile_int32 ) ) ) )",
                        "( addend ) = %p");
   }
   LOCK();
-  param_1->data = param_1->data + 1;
+  refStr->data = refStr->data + 1;
   UNLOCK();
-  uVar4 = (longlong)
-          ((ulonglong)((uint)((longlong)param_1 - (longlong)scrMemTreePub.mt_buffer >> 0x3f) & 0xf)
-          + ((longlong)param_1 - (longlong)scrMemTreePub.mt_buffer)) >> 4;
+  uVar3 = (longlong)
+          ((ulonglong)((uint)((longlong)refStr - (longlong)scrMemTreePub.mt_buffer >> 0x3f) & 0xf) +
+          ((longlong)refStr - (longlong)scrMemTreePub.mt_buffer)) >> 4;
   if (scrStringDebugGlob != (scrStringDebugGlob_t *)0x0) {
-    sVar3 = (scr_string_t)uVar4;
-    uVar4 = uVar4 & 0xffffffff;
-    if (0xffff < scrStringDebugGlob->refCount[uVar4]) {
-      SL_DebugConvertToString(sVar3);
+    stringValue = (scr_string_t)uVar3;
+    uVar3 = uVar3 & 0xffffffff;
+    if (0xffff < scrStringDebugGlob->refCount[uVar3]) {
+      SL_DebugConvertToString(stringValue);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x2a8,
                          ASSERT_TYPE_ASSERT,
                          "( ( scrStringDebugGlob->refCount[static_cast<unsigned int>(str)] < 65536 ) )"
                          ,"%s\n\t( SL_DebugConvertToString( str ) ) = %s");
     }
-    if (scrStringDebugGlob->refCount[uVar4] < 0) {
-      SL_DebugConvertToString(sVar3);
+    if (scrStringDebugGlob->refCount[uVar3] < 0) {
+      SL_DebugConvertToString(stringValue);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x2a9,
                          ASSERT_TYPE_ASSERT,
                          "( ( scrStringDebugGlob->refCount[static_cast<unsigned int>(str)] >= 0 ) )"
                          ,"%s\n\t( SL_DebugConvertToString( str ) ) = %s");
     }
-    plVar5 = &scrStringDebugGlob->totalRefCount;
-    if (((ulonglong)plVar5 & 3) != 0) {
+    plVar4 = &scrStringDebugGlob->totalRefCount;
+    if (((ulonglong)plVar4 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                          0x25,ASSERT_TYPE_ASSERT,
                          "( ( IsAligned( addend, sizeof( volatile_int32 ) ) ) )","( addend ) = %p");
     }
     LOCK();
-    *plVar5 = *plVar5 + 1;
+    *plVar4 = *plVar4 + 1;
     UNLOCK();
-    plVar5 = scrStringDebugGlob->refCount + uVar4;
-    if (((ulonglong)plVar5 & 3) != 0) {
+    plVar4 = scrStringDebugGlob->refCount + uVar3;
+    if (((ulonglong)plVar4 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                          0x25,ASSERT_TYPE_ASSERT,
                          "( ( IsAligned( addend, sizeof( volatile_int32 ) ) ) )","( addend ) = %p");
     }
     LOCK();
-    *plVar5 = *plVar5 + 1;
+    *plVar4 = *plVar4 + 1;
     UNLOCK();
   }
   return;
@@ -913,37 +912,37 @@ void __cdecl SL_AddUserInternal(RefString *param_1,uint param_2)
 
 // 14157A0A0  SL_AddUser  (script/scr_stringlist.cpp:690)
 
-void __cdecl SL_AddUser(scr_string_t param_1,uint param_2)
+void __cdecl SL_AddUser(scr_string_t stringValue,uint user)
 
 {
-  RefString *pRVar1;
+  RefString *refStr;
   
-  pRVar1 = GetRefString(param_1);
-  SL_AddUserInternal(pRVar1,param_2);
+  refStr = GetRefString(stringValue);
+  SL_AddUserInternal(refStr,user);
   return;
 }
 
 
 // 14157B430  SL_GetUser  (script/scr_stringlist.cpp:696)
 
-uint __cdecl SL_GetUser(scr_string_t param_1)
+uint __cdecl SL_GetUser(scr_string_t stringValue)
 
 {
   RefString *pRVar1;
   
-  pRVar1 = GetRefString(param_1);
+  pRVar1 = GetRefString(stringValue);
   return (uint)*(byte *)((longlong)&pRVar1->data + 2);
 }
 
 
 // 14157A3B0  SL_GetRawHash  (script/scr_stringlist.cpp:702)
 
-uint __cdecl SL_GetRawHash(scr_string_t param_1)
+uint __cdecl SL_GetRawHash(scr_string_t stringValue)
 
 {
   RefString *pRVar1;
   
-  pRVar1 = GetRefString(param_1);
+  pRVar1 = GetRefString(stringValue);
   return pRVar1->rawHash;
 }
 
@@ -963,35 +962,35 @@ void __cdecl SL_DumpStringInfo(void)
 
 {
   bool bVar1;
-  scrContext_t *psVar2;
-  uint uVar3;
-  <unnamed_type_u> *p<Var4;
-  uint uVar5;
+  scrContext_t *scrContext;
+  uint uVar2;
+  <unnamed_type_u> *p<Var3;
+  uint uVar4;
   
-  p<Var4 = &scrStringGlob.hashTable[1].u;
-  uVar5 = 1;
+  p<Var3 = &scrStringGlob.hashTable[1].u;
+  uVar4 = 1;
   do {
-    if (p<Var4->prev != 0) {
-      uVar3 = p<Var4->prev << 4;
-      if (0x7fffff < uVar3) {
+    if (p<Var3->prev != 0) {
+      uVar2 = p<Var3->prev << 4;
+      if (0x7fffff < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.h",0x9f,
                            ASSERT_TYPE_ASSERT,"( stringValue * MT_NODE_SIZE < MT_SIZE )","%s");
       }
-      if (scrMemTreePub.mt_buffer[(ulonglong)uVar3 + 8] != '\0') {
+      if (scrMemTreePub.mt_buffer[(ulonglong)uVar2 + 8] != '\0') {
         Com_Printf(0x18,"%6d: %s\n");
       }
     }
-    uVar5 = uVar5 + 1;
-    p<Var4 = p<Var4 + 2;
-  } while (uVar5 < 0x40000);
+    uVar4 = uVar4 + 1;
+    p<Var3 = p<Var3 + 2;
+  } while (uVar4 < 0x40000);
   Com_Printf(0x18,"  %d strings dumped\n");
   bVar1 = Com_IsAnyLocalServerRunning();
   if (bVar1) {
-    for (psVar2 = ScriptContext_GetFirst(); psVar2 != (scrContext_t *)0x0;
-        psVar2 = ScriptContext_GetNext(psVar2)) {
-      Scr_DumpScriptThreads(psVar2,true);
-      Scr_DumpScriptVariablesDefault(psVar2);
+    for (scrContext = ScriptContext_GetFirst(); scrContext != (scrContext_t *)0x0;
+        scrContext = ScriptContext_GetNext(scrContext)) {
+      Scr_DumpScriptThreads(scrContext,true);
+      Scr_DumpScriptVariablesDefault(scrContext);
     }
   }
   return;
@@ -1008,7 +1007,7 @@ void __cdecl SL_DumpStringInfo(void)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-scr_string_t __cdecl SL_GetStringOfSize(char *param_1,uint param_2,ulong64 param_3,int param_4)
+scr_string_t __cdecl SL_GetStringOfSize(char *str,uint user,ulong64 len,int type)
 
 {
   HashEntry *pHVar1;
@@ -1032,30 +1031,30 @@ scr_string_t __cdecl SL_GetStringOfSize(char *param_1,uint param_2,ulong64 param
   HashEntry *pHVar19;
   
   Profile_Begin(0x1d4);
-  if (param_1 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x2f9,
                        ASSERT_TYPE_ASSERT,"( str )","%s");
   }
-  iVar4 = truncate_cast<int,unsigned___int64>(param_3);
+  iVar4 = truncate_cast<int,unsigned___int64>(len);
   uVar16 = 0;
   uVar17 = uVar16;
-  if ((param_1 != (char *)0x0) && (uVar17 = 0, *param_1 != '\0')) {
-    pcVar9 = param_1;
+  if ((str != (char *)0x0) && (uVar17 = 0, *str != '\0')) {
+    pcVar9 = str;
     do {
       if (((longlong)iVar4 != 0) &&
-         (uVar17 = uVar16, (longlong)iVar4 <= (longlong)pcVar9 - (longlong)param_1)) break;
+         (uVar17 = uVar16, (longlong)iVar4 <= (longlong)pcVar9 - (longlong)str)) break;
       cVar2 = *pcVar9;
       pcVar9 = pcVar9 + 1;
       uVar16 = uVar16 * 0x1f + (int)cVar2;
       uVar17 = uVar16;
     } while (*pcVar9 != '\0');
   }
-  if (param_3 < 0x100) {
+  if (len < 0x100) {
     uVar16 = uVar17 % 0x3ffff;
   }
   else {
-    uVar10 = param_3 >> 2;
+    uVar10 = len >> 2;
     auVar3._8_8_ = 0;
     auVar3._0_8_ = uVar10;
     lVar12 = SUB168(ZEXT816(0x400010000401) * auVar3,8);
@@ -1073,16 +1072,16 @@ scr_string_t __cdecl SL_GetStringOfSize(char *param_1,uint param_2,ulong64 param
                       );
   }
   pHVar19 = scrStringGlob.hashTable + uVar10;
-  uVar14 = (uint)param_3 & 0xff;
+  uVar14 = (uint)len & 0xff;
   Sys_EnterCriticalSection(CRITSECT_SCRIPT_STRING);
   uVar13 = scrStringGlob.hashTable[0].status_next;
   uVar5 = pHVar19->status_next & 0x180000;
   if (uVar5 == 0x100000) {
     pRVar7 = GetRefString(scrStringGlob.hashTable[uVar10].u.prev);
     if (*(byte *)((longlong)&pRVar7->data + 3) == uVar14) {
-      iVar4 = memcmp(pRVar7->str,param_1,param_3);
+      iVar4 = memcmp(pRVar7->str,str,len);
       if (iVar4 == 0) {
-        SL_AddUserInternal(pRVar7,param_2);
+        SL_AddUserInternal(pRVar7,user);
         if ((pHVar19->status_next & 0x180000) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",
@@ -1116,7 +1115,7 @@ scr_string_t __cdecl SL_GetStringOfSize(char *param_1,uint param_2,ulong64 param
             SL_DumpStringInfo();
             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1440a50a0);
           }
-          sVar6 = MT_AllocIndex(param_3 + 8,param_4);
+          sVar6 = MT_AllocIndex(len + 8,type);
           if (0x3ffff < uVar13) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",
@@ -1172,7 +1171,7 @@ scr_string_t __cdecl SL_GetStringOfSize(char *param_1,uint param_2,ulong64 param
         }
         pRVar7 = (RefString *)(scrMemTreePub.mt_buffer + uVar13);
         if ((*(byte *)((longlong)&pRVar7->data + 3) == uVar14) &&
-           (iVar4 = memcmp(pRVar7->str,param_1,param_3), iVar4 == 0)) {
+           (iVar4 = memcmp(pRVar7->str,str,len), iVar4 == 0)) {
           if (0x3ffff < (uint)uVar11) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",
@@ -1191,7 +1190,7 @@ scr_string_t __cdecl SL_GetStringOfSize(char *param_1,uint param_2,ulong64 param
           sVar6 = scrStringGlob.hashTable[uVar18].u.prev;
           scrStringGlob.hashTable[uVar18].u = scrStringGlob.hashTable[uVar10].u;
           scrStringGlob.hashTable[uVar10].u.prev = sVar6;
-          SL_AddUserInternal(pRVar7,param_2);
+          SL_AddUserInternal(pRVar7,user);
           if ((pHVar1->status_next & 0x180000) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",
@@ -1234,7 +1233,7 @@ scr_string_t __cdecl SL_GetStringOfSize(char *param_1,uint param_2,ulong64 param
                       );
   }
   if (uVar5 == 0) {
-    sVar6 = MT_AllocIndex(param_3 + 8,param_4);
+    sVar6 = MT_AllocIndex(len + 8,type);
     uVar13 = scrStringGlob.hashTable[uVar10].u.prev;
     uVar14 = pHVar19->status_next & 0x7ffff;
     if (0x3ffff < uVar13) {
@@ -1303,7 +1302,7 @@ scr_string_t __cdecl SL_GetStringOfSize(char *param_1,uint param_2,ulong64 param
       SL_DumpStringInfo();
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1440a50a0);
     }
-    sVar6 = MT_AllocIndex(param_3 + 8,param_4);
+    sVar6 = MT_AllocIndex(len + 8,type);
     if (0x3ffff < uVar13) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x395,
@@ -1360,14 +1359,14 @@ LAB_14157ae80:
   }
   scrStringGlob.hashTable[uVar10].u.prev = sVar6;
   pRVar7 = GetRefString(sVar6);
-  memcpy(pRVar7->str,param_1,param_3);
-  *(char *)((longlong)&pRVar7->data + 2) = (char)param_2;
-  if ((param_2 & 0xff) != param_2) {
+  memcpy(pRVar7->str,str,len);
+  *(char *)((longlong)&pRVar7->data + 2) = (char)user;
+  if ((user & 0xff) != user) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x3b6,
                        ASSERT_TYPE_ASSERT,"( refStr->user == user )","%s");
   }
-  *(char *)((longlong)&pRVar7->data + 3) = (char)param_3;
+  *(char *)((longlong)&pRVar7->data + 3) = (char)len;
   pRVar7->rawHash = uVar17;
   *(undefined2 *)&pRVar7->data = 1;
   if (scrStringDebugGlob != (scrStringDebugGlob_t *)0x0) {
@@ -1428,7 +1427,7 @@ LAB_14157ae80:
 
 // 14157B400  SL_GetString_  (script/scr_stringlist.cpp:977)
 
-scr_string_t __cdecl SL_GetString_(char *param_1,uint param_2,int param_3)
+scr_string_t __cdecl SL_GetString_(char *str,uint user,int type)
 
 {
   longlong lVar1;
@@ -1439,15 +1438,15 @@ scr_string_t __cdecl SL_GetString_(char *param_1,uint param_2,int param_3)
   do {
     lVar1 = lVar3 + 1;
     lVar3 = lVar3 + 1;
-  } while (param_1[lVar1] != '\0');
-  sVar2 = SL_GetStringOfSize(param_1,param_2,(ulonglong)((int)lVar3 + 1),param_3);
+  } while (str[lVar1] != '\0');
+  sVar2 = SL_GetStringOfSize(str,user,(ulonglong)((int)lVar3 + 1),type);
   return sVar2;
 }
 
 
 // 141578600  SL_GetString  (script/scr_stringlist.cpp:983)
 
-scr_string_t __cdecl SL_GetString(char *param_1,uint param_2)
+scr_string_t __cdecl SL_GetString(char *str,uint user)
 
 {
   longlong lVar1;
@@ -1458,8 +1457,8 @@ scr_string_t __cdecl SL_GetString(char *param_1,uint param_2)
   do {
     lVar1 = lVar3 + 1;
     lVar3 = lVar3 + 1;
-  } while (param_1[lVar1] != '\0');
-  sVar2 = SL_GetStringOfSize(param_1,param_2,(ulonglong)((int)lVar3 + 1),7);
+  } while (str[lVar1] != '\0');
+  sVar2 = SL_GetStringOfSize(str,user,(ulonglong)((int)lVar3 + 1),7);
   return sVar2;
 }
 
@@ -1470,8 +1469,7 @@ scr_string_t __cdecl SL_GetString(char *param_1,uint param_2)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-scr_string_t __cdecl
-SL_GetLowercaseStringOfSize(char *param_1,uint param_2,ulong64 param_3,int param_4)
+scr_string_t __cdecl SL_GetLowercaseStringOfSize(char *str,uint user,ulong64 len,int type)
 
 {
   byte bVar1;
@@ -1485,11 +1483,11 @@ SL_GetLowercaseStringOfSize(char *param_1,uint param_2,ulong64 param_3,int param
   
   local_38 = __security_cookie ^ (ulonglong)auStack_2058;
   Profile_Begin(0x1d4);
-  if (param_3 < 0x2001) {
+  if (len < 0x2001) {
     uVar4 = 0;
-    if (param_3 != 0) {
+    if (len != 0) {
       do {
-        bVar1 = param_1[uVar4];
+        bVar1 = str[uVar4];
         bVar3 = bVar1 | 0x20;
         if (0x19 < (int)(char)bVar1 - 0x41U) {
           bVar3 = bVar1;
@@ -1497,10 +1495,10 @@ SL_GetLowercaseStringOfSize(char *param_1,uint param_2,ulong64 param_3,int param
         uVar5 = (ulonglong)((int)uVar4 + 1);
         local_2038[uVar4] = bVar3;
         uVar4 = uVar5;
-      } while (uVar5 < param_3);
+      } while (uVar5 < len);
     }
     Profile_EndInternal((double *)0x0);
-    sVar2 = SL_GetStringOfSize((char *)local_2038,param_2,param_3,param_4);
+    sVar2 = SL_GetStringOfSize((char *)local_2038,user,len,type);
   }
   else {
     Profile_EndInternal((double *)0x0);
@@ -1513,7 +1511,7 @@ SL_GetLowercaseStringOfSize(char *param_1,uint param_2,ulong64 param_3,int param
 
 // 141578560  SL_GetLowercaseString_  (script/scr_stringlist.cpp:1014)
 
-scr_string_t __cdecl SL_GetLowercaseString_(char *param_1,uint param_2,int param_3)
+scr_string_t __cdecl SL_GetLowercaseString_(char *str,uint user,int type)
 
 {
   longlong lVar1;
@@ -1524,15 +1522,15 @@ scr_string_t __cdecl SL_GetLowercaseString_(char *param_1,uint param_2,int param
   do {
     lVar1 = lVar3 + 1;
     lVar3 = lVar3 + 1;
-  } while (param_1[lVar1] != '\0');
-  sVar2 = SL_GetLowercaseStringOfSize(param_1,param_2,(ulonglong)((int)lVar3 + 1),param_3);
+  } while (str[lVar1] != '\0');
+  sVar2 = SL_GetLowercaseStringOfSize(str,user,(ulonglong)((int)lVar3 + 1),type);
   return sVar2;
 }
 
 
 // 141578400  SL_GetLowercaseString  (script/scr_stringlist.cpp:1020)
 
-scr_string_t __cdecl SL_GetLowercaseString(char *param_1,uint param_2)
+scr_string_t __cdecl SL_GetLowercaseString(char *str,uint user)
 
 {
   longlong lVar1;
@@ -1543,8 +1541,8 @@ scr_string_t __cdecl SL_GetLowercaseString(char *param_1,uint param_2)
   do {
     lVar1 = lVar3 + 1;
     lVar3 = lVar3 + 1;
-  } while (param_1[lVar1] != '\0');
-  sVar2 = SL_GetLowercaseStringOfSize(param_1,param_2,(ulonglong)((int)lVar3 + 1),7);
+  } while (str[lVar1] != '\0');
+  sVar2 = SL_GetLowercaseStringOfSize(str,user,(ulonglong)((int)lVar3 + 1),7);
   return sVar2;
 }
 
@@ -1555,7 +1553,7 @@ scr_string_t __cdecl SL_GetLowercaseString(char *param_1,uint param_2)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-scr_string_t __cdecl SL_ConvertToLowercase(scr_string_t param_1,uint param_2,int param_3)
+scr_string_t __cdecl SL_ConvertToLowercase(scr_string_t stringValue,uint user,int type)
 
 {
   byte *pbVar1;
@@ -1573,7 +1571,7 @@ scr_string_t __cdecl SL_ConvertToLowercase(scr_string_t param_1,uint param_2,int
   
   local_38 = __security_cookie ^ (ulonglong)auStack_2058;
   Profile_Begin(0x1d4);
-  pRVar5 = GetRefString(param_1);
+  pRVar5 = GetRefString(stringValue);
   uVar8 = (ulonglong)(*(byte *)((longlong)&pRVar5->data + 3) - 1 & 0xff);
   cVar2 = pRVar5->str[uVar8];
   while (cVar2 != '\0') {
@@ -1582,7 +1580,7 @@ scr_string_t __cdecl SL_ConvertToLowercase(scr_string_t param_1,uint param_2,int
   }
   uVar8 = uVar8 + 1;
   if (uVar8 < 0x2001) {
-    pcVar6 = SL_ConvertToString(param_1);
+    pcVar6 = SL_ConvertToString(stringValue);
     uVar9 = 0;
     if (uVar8 != 0) {
       do {
@@ -1596,13 +1594,13 @@ scr_string_t __cdecl SL_ConvertToLowercase(scr_string_t param_1,uint param_2,int
         *pbVar1 = bVar7;
       } while (uVar9 < uVar8);
     }
-    sVar4 = SL_GetStringOfSize((char *)local_2038,param_2,uVar8,param_3);
-    SL_RemoveRefToString(param_1);
+    sVar4 = SL_GetStringOfSize((char *)local_2038,user,uVar8,type);
+    SL_RemoveRefToString(stringValue);
     Profile_EndInternal((double *)0x0);
   }
   else {
     Profile_EndInternal((double *)0x0);
-    sVar4 = param_1;
+    sVar4 = stringValue;
   }
   return sVar4;
 }
@@ -1614,14 +1612,14 @@ scr_string_t __cdecl SL_ConvertToLowercase(scr_string_t param_1,uint param_2,int
 // ptradd PTRSUB 14e439d08 2097152 1
 // ptradd PTRSUB 14e439d08 0 1
 
-void __cdecl SL_TransferRefToUser(scr_string_t param_1,uint param_2)
+void __cdecl SL_TransferRefToUser(scr_string_t stringValue,uint user)
 
 {
   RefString *pRVar1;
   
   Profile_Begin(0x1d4);
-  pRVar1 = GetRefString(param_1);
-  if ((*(byte *)((longlong)&pRVar1->data + 2) & (byte)param_2) == 0) {
+  pRVar1 = GetRefString(stringValue);
+  if ((*(byte *)((longlong)&pRVar1->data + 2) & (byte)user) == 0) {
     if (((ulonglong)pRVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -1629,20 +1627,20 @@ void __cdecl SL_TransferRefToUser(scr_string_t param_1,uint param_2)
                          "( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )","( target ) = %p");
     }
     LOCK();
-    pRVar1->data = pRVar1->data | param_2 << 0x10;
+    pRVar1->data = pRVar1->data | user << 0x10;
     UNLOCK();
   }
   else {
     if ((ushort)pRVar1->data < 2) {
-      SL_DebugConvertToString(param_1);
+      SL_DebugConvertToString(stringValue);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x428,
                          ASSERT_TYPE_ASSERT,"( ( refStr->refCount > 1 ) )",
                          "%s\n\t( SL_DebugConvertToString( stringValue ) ) = %s");
     }
     if (scrStringDebugGlob != (scrStringDebugGlob_t *)0x0) {
-      if (scrStringDebugGlob->refCount[param_1] == 0) {
-        SL_DebugConvertToString(param_1);
+      if (scrStringDebugGlob->refCount[stringValue] == 0) {
+        SL_DebugConvertToString(stringValue);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x42e,
                            ASSERT_TYPE_ASSERT,
@@ -1650,7 +1648,7 @@ void __cdecl SL_TransferRefToUser(scr_string_t param_1,uint param_2)
                            ,"%s\n\t( SL_DebugConvertToString( stringValue ) ) = %s");
       }
       Sys_InterlockedDecrement(&scrStringDebugGlob->totalRefCount);
-      Sys_InterlockedDecrement(scrStringDebugGlob->refCount + param_1);
+      Sys_InterlockedDecrement(scrStringDebugGlob->refCount + stringValue);
     }
     if (((ulonglong)pRVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -1671,7 +1669,7 @@ void __cdecl SL_TransferRefToUser(scr_string_t param_1,uint param_2)
 // global scrStringDebugGlob 14e439d08 HighGlobal scrStringDebugGlob_t * (8)
 // ptradd PTRSUB 14e439d08 0 1
 
-void __cdecl SL_CheckExists(scr_string_t param_1)
+void __cdecl SL_CheckExists(scr_string_t stringValue)
 
 {
   uint uVar1;
@@ -1681,11 +1679,11 @@ void __cdecl SL_CheckExists(scr_string_t param_1)
   uint uVar5;
   
   if ((scrStringDebugGlob == (scrStringDebugGlob_t *)0x0) ||
-     (scrStringDebugGlob->refCount[param_1] != 0)) {
+     (scrStringDebugGlob->refCount[stringValue] != 0)) {
     return;
   }
-  if (param_1 != 0) {
-    pRVar2 = GetRefString(param_1);
+  if (stringValue != 0) {
+    pRVar2 = GetRefString(stringValue);
     uVar3 = *(byte *)((longlong)&pRVar2->data + 3) - 1;
     uVar5 = uVar3 & 0xff;
     if ((((uVar5 == uVar3) && (pcVar4 = pRVar2->str, pRVar2->str[uVar5] == '\0')) &&
@@ -1712,12 +1710,12 @@ void __cdecl SL_CheckExists(scr_string_t param_1)
 // ptradd PTRSUB 14e439d08 2097152 1
 // ptradd PTRSUB 14e439d08 0 1
 
-void __cdecl SL_AddRefToString(scr_string_t param_1)
+void __cdecl SL_AddRefToString(scr_string_t stringValue)
 
 {
   RefString *pRVar1;
   
-  if (param_1 == 0) {
+  if (stringValue == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x44f,
                        ASSERT_TYPE_ASSERT,"( stringValue != ( static_cast< scr_string_t >( 0 ) ) )",
@@ -1725,16 +1723,16 @@ void __cdecl SL_AddRefToString(scr_string_t param_1)
   }
   Profile_Begin(0x1d4);
   if (scrStringDebugGlob != (scrStringDebugGlob_t *)0x0) {
-    if (scrStringDebugGlob->refCount[param_1] == 0) {
-      SL_DebugConvertToString(param_1);
+    if (scrStringDebugGlob->refCount[stringValue] == 0) {
+      SL_DebugConvertToString(stringValue);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x45c,
                          ASSERT_TYPE_ASSERT,
                          "(scrStringDebugGlob->refCount[static_cast<unsigned int>(stringValue)])",
                          "%s\n\t%d \'%s\'");
     }
-    if (0xffff < scrStringDebugGlob->refCount[param_1]) {
-      SL_DebugConvertToString(param_1);
+    if (0xffff < scrStringDebugGlob->refCount[stringValue]) {
+      SL_DebugConvertToString(stringValue);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x45d,
                          ASSERT_TYPE_ASSERT,
@@ -1742,9 +1740,9 @@ void __cdecl SL_AddRefToString(scr_string_t param_1)
                          ,"%s\n\t( SL_DebugConvertToString( stringValue ) ) = %s");
     }
     Sys_InterlockedIncrement(&scrStringDebugGlob->totalRefCount);
-    Sys_InterlockedIncrement(scrStringDebugGlob->refCount + param_1);
+    Sys_InterlockedIncrement(scrStringDebugGlob->refCount + stringValue);
   }
-  pRVar1 = GetRefString(param_1);
+  pRVar1 = GetRefString(stringValue);
   if (((ulonglong)pRVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x25,
@@ -1755,7 +1753,7 @@ void __cdecl SL_AddRefToString(scr_string_t param_1)
   pRVar1->data = pRVar1->data + 1;
   UNLOCK();
   if ((short)pRVar1->data == 0) {
-    SL_DebugConvertToString(param_1);
+    SL_DebugConvertToString(stringValue);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x467,
                        ASSERT_TYPE_ASSERT,"(refStr->refCount)","%s\n\tstring: \'%s\', refCount: %d")
@@ -1772,7 +1770,7 @@ void __cdecl SL_AddRefToString(scr_string_t param_1)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl SL_FreeString(scr_string_t param_1,RefString *param_2,ulong64 param_3)
+void __cdecl SL_FreeString(scr_string_t stringValue,RefString *refStr,ulong64 len)
 
 {
   char *pcVar1;
@@ -1790,8 +1788,8 @@ void __cdecl SL_FreeString(scr_string_t param_1,RefString *param_2,ulong64 param
   ulonglong uVar13;
   
   Profile_Begin(0x1d4);
-  iVar5 = truncate_cast<int,unsigned___int64>(param_3);
-  pcVar1 = param_2->str;
+  iVar5 = truncate_cast<int,unsigned___int64>(len);
+  pcVar1 = refStr->str;
   uVar11 = 0;
   uVar12 = uVar11;
   if ((pcVar1 != (char *)0x0) && (uVar12 = 0, *pcVar1 != '\0')) {
@@ -1805,11 +1803,11 @@ void __cdecl SL_FreeString(scr_string_t param_1,RefString *param_2,ulong64 param
       uVar12 = uVar11;
     } while (*pcVar6 != '\0');
   }
-  if (param_3 < 0x100) {
+  if (len < 0x100) {
     uVar12 = uVar12 % 0x3ffff;
   }
   else {
-    uVar13 = param_3 >> 2;
+    uVar13 = len >> 2;
     auVar4._8_8_ = 0;
     auVar4._0_8_ = uVar13;
     lVar7 = SUB168(ZEXT816(0x400010000401) * auVar4,8);
@@ -1828,15 +1826,15 @@ void __cdecl SL_FreeString(scr_string_t param_1,RefString *param_2,ulong64 param
   }
   pHVar2 = scrStringGlob.hashTable + uVar13;
   Sys_EnterCriticalSection(CRITSECT_SCRIPT_STRING);
-  if ((param_2->data & 0xffffU) == 0) {
-    if ((char)((uint)param_2->data >> 0x10) != '\0') {
-      SL_DebugConvertToString(param_1);
+  if ((refStr->data & 0xffffU) == 0) {
+    if ((char)((uint)refStr->data >> 0x10) != '\0') {
+      SL_DebugConvertToString(stringValue);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x494,
                          ASSERT_TYPE_ASSERT,"(!refStr->user)","%s\n\t%s: %d");
     }
-    memset(param_2,0,param_3 + 8);
-    MT_FreeIndex(param_1,param_3 + 8);
+    memset(refStr,0,len + 8);
+    MT_FreeIndex(stringValue,len + 8);
     if ((pHVar2->status_next & 0x180000) != 0x100000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x49f,
@@ -1856,7 +1854,7 @@ void __cdecl SL_FreeString(scr_string_t param_1,RefString *param_2,ulong64 param
                         );
     }
     pHVar8 = scrStringGlob.hashTable + uVar10;
-    if (scrStringGlob.hashTable[uVar13].u.prev == param_1) {
+    if (scrStringGlob.hashTable[uVar13].u.prev == stringValue) {
       pHVar9 = pHVar2;
       if (pHVar8 != pHVar2) {
         pHVar2->status_next = pHVar8->status_next & 0x7ffff | 0x100000;
@@ -1882,7 +1880,7 @@ void __cdecl SL_FreeString(scr_string_t param_1,RefString *param_2,ulong64 param
                              "( ( newEntry->status_next & HASH_STAT_MASK ) == HASH_STAT_MOVABLE )",
                              "%s");
         }
-        if ((pHVar8->u).prev == param_1) break;
+        if ((pHVar8->u).prev == stringValue) break;
         uVar12 = pHVar8->status_next & 0x7ffff;
         if (0x3ffff < uVar12) {
                     /* WARNING: Subroutine does not return */
@@ -1954,19 +1952,19 @@ void __cdecl SL_FreeString(scr_string_t param_1,RefString *param_2,ulong64 param
 
 // 141579090  SL_RemoveRefToStringFree  (script/scr_stringlist.cpp:1264)
 
-void __cdecl SL_RemoveRefToStringFree(scr_string_t param_1,RefString *param_2)
+void __cdecl SL_RemoveRefToStringFree(scr_string_t stringValue,RefString *refStr)
 
 {
   char cVar1;
   ulonglong uVar2;
   
-  uVar2 = (ulonglong)(*(byte *)((longlong)&param_2->data + 3) - 1 & 0xff);
-  cVar1 = param_2->str[uVar2];
+  uVar2 = (ulonglong)(*(byte *)((longlong)&refStr->data + 3) - 1 & 0xff);
+  cVar1 = refStr->str[uVar2];
   while (cVar1 != '\0') {
-    cVar1 = param_2[0x16].str[uVar2 - 8];
+    cVar1 = refStr[0x16].str[uVar2 - 8];
     uVar2 = uVar2 + 0x100;
   }
-  SL_FreeString(param_1,param_2,uVar2 + 1);
+  SL_FreeString(stringValue,refStr,uVar2 + 1);
   return;
 }
 
@@ -1979,52 +1977,52 @@ void __cdecl SL_RemoveRefToStringFree(scr_string_t param_1,RefString *param_2)
 // ptradd PTRSUB 14e439d08 2097152 1
 // ptradd PTRSUB 14e439d08 0 1
 
-void __cdecl SL_RemoveRefToString(scr_string_t param_1)
+void __cdecl SL_RemoveRefToString(scr_string_t stringValue)
 
 {
   int iVar1;
   char cVar2;
-  RefString *pRVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  RefString *refStr;
+  uint uVar3;
+  ulonglong uVar4;
   
-  if (param_1 == 0) {
+  if (stringValue == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x4fb,
                        ASSERT_TYPE_ASSERT,"( stringValue != ( static_cast< scr_string_t >( 0 ) ) )",
                        "%s");
   }
   Profile_Begin(0x1d4);
-  pRVar3 = GetRefString(param_1);
-  if (((ulonglong)pRVar3 & 3) == 0) {
+  refStr = GetRefString(stringValue);
+  if (((ulonglong)refStr & 3) == 0) {
     LOCK();
-    iVar1 = pRVar3->data;
-    pRVar3->data = pRVar3->data + -1;
+    iVar1 = refStr->data;
+    refStr->data = refStr->data + -1;
     UNLOCK();
-    uVar4 = iVar1 - 1;
+    uVar3 = iVar1 - 1;
     Profile_EndInternal((double *)0x0);
-    if (uVar4 * 0x10000 < (uint)POPCOUNT((uint)*(byte *)((longlong)&pRVar3->data + 2))) {
+    if (uVar3 * 0x10000 < (uint)POPCOUNT((uint)*(byte *)((longlong)&refStr->data + 2))) {
       CrashReport_TriggerNow();
     }
-    if ((uVar4 & 0xffff) == 0) {
-      if (*(char *)((longlong)&pRVar3->data + 2) != '\0') {
-        SL_DebugConvertToString(param_1);
+    if ((uVar3 & 0xffff) == 0) {
+      if (*(char *)((longlong)&refStr->data + 2) != '\0') {
+        SL_DebugConvertToString(stringValue);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x515,
                            ASSERT_TYPE_ASSERT,"(!refStr->user)","%s\n\t%s: %d");
       }
-      uVar5 = (ulonglong)(*(byte *)((longlong)&pRVar3->data + 3) - 1 & 0xff);
-      cVar2 = pRVar3->str[uVar5];
+      uVar4 = (ulonglong)(*(byte *)((longlong)&refStr->data + 3) - 1 & 0xff);
+      cVar2 = refStr->str[uVar4];
       while (cVar2 != '\0') {
-        cVar2 = pRVar3[0x16].str[uVar5 - 8];
-        uVar5 = uVar5 + 0x100;
+        cVar2 = refStr[0x16].str[uVar4 - 8];
+        uVar4 = uVar4 + 0x100;
       }
-      SL_FreeString(param_1,pRVar3,uVar5 + 1);
+      SL_FreeString(stringValue,refStr,uVar4 + 1);
     }
     if (scrStringDebugGlob != (scrStringDebugGlob_t *)0x0) {
-      if ((scrStringDebugGlob->totalRefCount == 0) || (scrStringDebugGlob->refCount[param_1] == 0))
-      {
-        SL_DebugConvertToString(param_1);
+      if ((scrStringDebugGlob->totalRefCount == 0) ||
+         (scrStringDebugGlob->refCount[stringValue] == 0)) {
+        SL_DebugConvertToString(stringValue);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x528,
                            ASSERT_TYPE_ASSERT,
@@ -2033,8 +2031,8 @@ void __cdecl SL_RemoveRefToString(scr_string_t param_1)
                            "%s\n\tscrStringDebugGlob->totalRefCount: %i, stringValue: %i, scrStringDebugGlob->refCount[stringValue]: %i, string: \'%s\'"
                           );
       }
-      if (scrStringDebugGlob->refCount[param_1] == 0) {
-        SL_DebugConvertToString(param_1);
+      if (scrStringDebugGlob->refCount[stringValue] == 0) {
+        SL_DebugConvertToString(stringValue);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x529,
                            ASSERT_TYPE_ASSERT,
@@ -2042,7 +2040,7 @@ void __cdecl SL_RemoveRefToString(scr_string_t param_1)
                            ,"%s\n\t( SL_DebugConvertToString( stringValue ) ) = %s");
       }
       Sys_InterlockedDecrement(&scrStringDebugGlob->totalRefCount);
-      Sys_InterlockedDecrement(scrStringDebugGlob->refCount + param_1);
+      Sys_InterlockedDecrement(scrStringDebugGlob->refCount + stringValue);
     }
     return;
   }
@@ -2066,29 +2064,29 @@ void __cdecl SL_RemoveRefToString(scr_string_t param_1)
 // ptradd PTRSUB 14e439d08 2097152 1
 // ptradd PTRSUB 14e439d08 0 1
 
-void __cdecl SL_RemoveRefToStringOfSize(scr_string_t param_1,uint param_2)
+void __cdecl SL_RemoveRefToStringOfSize(scr_string_t stringValue,uint len)
 
 {
   int iVar1;
-  RefString *pRVar2;
+  RefString *refStr;
   
   Profile_Begin(0x1d4);
-  pRVar2 = GetRefString(param_1);
-  if (((ulonglong)pRVar2 & 3) != 0) {
+  refStr = GetRefString(stringValue);
+  if (((ulonglong)refStr & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x2c,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( addend, sizeof( volatile_int32 ) ) ) )",
                        "( addend ) = %p");
   }
   LOCK();
-  iVar1 = pRVar2->data;
-  pRVar2->data = pRVar2->data + -1;
+  iVar1 = refStr->data;
+  refStr->data = refStr->data + -1;
   UNLOCK();
   if ((iVar1 - 1U & 0xffff) != 0) {
     if (scrStringDebugGlob != (scrStringDebugGlob_t *)0x0) {
-      if ((scrStringDebugGlob->totalRefCount == 0) || (scrStringDebugGlob->refCount[param_1] == 0))
-      {
-        SL_DebugConvertToString(param_1);
+      if ((scrStringDebugGlob->totalRefCount == 0) ||
+         (scrStringDebugGlob->refCount[stringValue] == 0)) {
+        SL_DebugConvertToString(stringValue);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x542,
                            ASSERT_TYPE_ASSERT,
@@ -2097,8 +2095,8 @@ void __cdecl SL_RemoveRefToStringOfSize(scr_string_t param_1,uint param_2)
                            "%s\n\tscrStringDebugGlob->totalRefCount: %i, stringValue: %i, scrStringDebugGlob->refCount[stringValue]: %i, string: \'%s\'"
                           );
       }
-      if (scrStringDebugGlob->refCount[param_1] == 0) {
-        SL_DebugConvertToString(param_1);
+      if (scrStringDebugGlob->refCount[stringValue] == 0) {
+        SL_DebugConvertToString(stringValue);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x543,
                            ASSERT_TYPE_ASSERT,
@@ -2106,16 +2104,17 @@ void __cdecl SL_RemoveRefToStringOfSize(scr_string_t param_1,uint param_2)
                            ,"%s\n\t( SL_DebugConvertToString( stringValue ) ) = %s");
       }
       Sys_InterlockedDecrement(&scrStringDebugGlob->totalRefCount);
-      Sys_InterlockedDecrement(scrStringDebugGlob->refCount + param_1);
+      Sys_InterlockedDecrement(scrStringDebugGlob->refCount + stringValue);
     }
     Profile_EndInternal((double *)0x0);
     return;
   }
   Profile_EndInternal((double *)0x0);
-  SL_FreeString(param_1,pRVar2,(ulonglong)param_2);
+  SL_FreeString(stringValue,refStr,(ulonglong)len);
   if (scrStringDebugGlob != (scrStringDebugGlob_t *)0x0) {
-    if ((scrStringDebugGlob->totalRefCount == 0) || (scrStringDebugGlob->refCount[param_1] == 0)) {
-      SL_DebugConvertToString(param_1);
+    if ((scrStringDebugGlob->totalRefCount == 0) || (scrStringDebugGlob->refCount[stringValue] == 0)
+       ) {
+      SL_DebugConvertToString(stringValue);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x554,
                          ASSERT_TYPE_ASSERT,
@@ -2124,8 +2123,8 @@ void __cdecl SL_RemoveRefToStringOfSize(scr_string_t param_1,uint param_2)
                          "%s\n\tscrStringDebugGlob->totalRefCount: %i, stringValue: %i, scrStringDebugGlob->refCount[stringValue]: %i, string: \'%s\'"
                         );
     }
-    if (scrStringDebugGlob->refCount[param_1] == 0) {
-      SL_DebugConvertToString(param_1);
+    if (scrStringDebugGlob->refCount[stringValue] == 0) {
+      SL_DebugConvertToString(stringValue);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x555,
                          ASSERT_TYPE_ASSERT,
@@ -2133,7 +2132,7 @@ void __cdecl SL_RemoveRefToStringOfSize(scr_string_t param_1,uint param_2)
                          ,"%s\n\t( SL_DebugConvertToString( stringValue ) ) = %s");
     }
     Sys_InterlockedDecrement(&scrStringDebugGlob->totalRefCount);
-    Sys_InterlockedDecrement(scrStringDebugGlob->refCount + param_1);
+    Sys_InterlockedDecrement(scrStringDebugGlob->refCount + stringValue);
   }
   return;
 }
@@ -2141,53 +2140,53 @@ void __cdecl SL_RemoveRefToStringOfSize(scr_string_t param_1,uint param_2)
 
 // 141579FE0  Scr_SetString  (script/scr_stringlist.cpp:1374)
 
-void __cdecl Scr_SetString(scr_string_t *param_1,scr_string_t param_2)
+void __cdecl Scr_SetString(scr_string_t *to,scr_string_t from)
 
 {
-  if (param_2 != 0) {
-    SL_AddRefToString(param_2);
+  if (from != 0) {
+    SL_AddRefToString(from);
   }
-  if (*param_1 != 0) {
-    SL_RemoveRefToString(*param_1);
+  if (*to != 0) {
+    SL_RemoveRefToString(*to);
   }
-  *param_1 = param_2;
+  *to = from;
   return;
 }
 
 
 // 14157A020  Scr_SetStringFromCharString  (script/scr_stringlist.cpp:1384)
 
-void __cdecl Scr_SetStringFromCharString(scr_string_t *param_1,char *param_2)
+void __cdecl Scr_SetStringFromCharString(scr_string_t *to,char *from)
 
 {
   longlong lVar1;
   scr_string_t sVar2;
   longlong lVar3;
   
-  if (*param_1 != 0) {
-    SL_RemoveRefToString(*param_1);
+  if (*to != 0) {
+    SL_RemoveRefToString(*to);
   }
   lVar3 = -1;
   do {
     lVar1 = lVar3 + 1;
     lVar3 = lVar3 + 1;
-  } while (param_2[lVar1] != '\0');
-  sVar2 = SL_GetStringOfSize(param_2,0,(ulonglong)((int)lVar3 + 1),7);
-  *param_1 = sVar2;
+  } while (from[lVar1] != '\0');
+  sVar2 = SL_GetStringOfSize(from,0,(ulonglong)((int)lVar3 + 1),7);
+  *to = sVar2;
   return;
 }
 
 
 // 141579AE0  Scr_AllocGameString  (script/scr_stringlist.cpp:1393)
 
-scr_string_t __cdecl Scr_AllocGameString(char *param_1,int param_2)
+scr_string_t __cdecl Scr_AllocGameString(char *s,int sys)
 
 {
   longlong lVar1;
   scr_string_t sVar2;
   longlong lVar3;
   
-  if (param_2 != 1) {
+  if (sys != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x572,
                        ASSERT_TYPE_ASSERT,"( sys == SCR_SYS_GAME )","%s");
@@ -2196,15 +2195,15 @@ scr_string_t __cdecl Scr_AllocGameString(char *param_1,int param_2)
   do {
     lVar1 = lVar3 + 1;
     lVar3 = lVar3 + 1;
-  } while (param_1[lVar1] != '\0');
-  sVar2 = SL_GetStringOfSize(param_1,1,(ulonglong)((int)lVar3 + 1),7);
+  } while (s[lVar1] != '\0');
+  sVar2 = SL_GetStringOfSize(s,1,(ulonglong)((int)lVar3 + 1),7);
   return sVar2;
 }
 
 
 // 141579B80  Scr_AllocGlobalString  (script/scr_stringlist.cpp:1401)
 
-scr_string_t __cdecl Scr_AllocGlobalString(char *param_1)
+scr_string_t __cdecl Scr_AllocGlobalString(char *s)
 
 {
   longlong lVar1;
@@ -2215,8 +2214,8 @@ scr_string_t __cdecl Scr_AllocGlobalString(char *param_1)
   do {
     lVar1 = lVar3 + 1;
     lVar3 = lVar3 + 1;
-  } while (param_1[lVar1] != '\0');
-  sVar2 = SL_GetStringOfSize(param_1,0x40,(ulonglong)((int)lVar3 + 1),0x1b);
+  } while (s[lVar1] != '\0');
+  sVar2 = SL_GetStringOfSize(s,0x40,(ulonglong)((int)lVar3 + 1),0x1b);
   return sVar2;
 }
 
@@ -2226,7 +2225,7 @@ scr_string_t __cdecl Scr_AllocGlobalString(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-scr_string_t __cdecl SL_GetStringForFloat(float param_1)
+scr_string_t __cdecl SL_GetStringForFloat(float f)
 
 {
   longlong lVar1;
@@ -2253,7 +2252,7 @@ scr_string_t __cdecl SL_GetStringForFloat(float param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-scr_string_t __cdecl SL_GetStringForInt(int param_1)
+scr_string_t __cdecl SL_GetStringForInt(int i)
 
 {
   longlong lVar1;
@@ -2280,7 +2279,7 @@ scr_string_t __cdecl SL_GetStringForInt(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-scr_string_t __cdecl SL_GetStringForVector(float *param_1)
+scr_string_t __cdecl SL_GetStringForVector(float *v)
 
 {
   longlong lVar1;
@@ -2293,8 +2292,8 @@ scr_string_t __cdecl SL_GetStringForVector(float *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_a0 = (double)param_1[2];
-  local_a8 = (double)param_1[1];
+  local_a0 = (double)v[2];
+  local_a8 = (double)v[1];
   Com_sprintf(local_98,0x80,"(%g, %g, %g)");
   lVar3 = -1;
   do {
@@ -2314,14 +2313,14 @@ scr_string_t __cdecl SL_GetStringForVector(float *param_1)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl SL_ShutdownSystem(uint param_1)
+void __cdecl SL_ShutdownSystem(uint user)
 
 {
   uint uVar1;
   uint uVar2;
   <unnamed_type_u> *p<Var3;
   
-  if (param_1 == 0) {
+  if (user == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x5a0,
                        ASSERT_TYPE_ASSERT,"( user )","%s");
@@ -2343,9 +2342,9 @@ LAB_1415797c1:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.h",0x9f,
                            ASSERT_TYPE_ASSERT,"( stringValue * MT_NODE_SIZE < MT_SIZE )","%s");
       }
-      if ((byte)(scrMemTreePub.mt_buffer[(ulonglong)uVar1 + 2] & (byte)param_1) != 0) {
+      if ((byte)(scrMemTreePub.mt_buffer[(ulonglong)uVar1 + 2] & (byte)user) != 0) {
         scrMemTreePub.mt_buffer[(ulonglong)uVar1 + 2] =
-             scrMemTreePub.mt_buffer[(ulonglong)uVar1 + 2] & ~(byte)param_1;
+             scrMemTreePub.mt_buffer[(ulonglong)uVar1 + 2] & ~(byte)user;
         scrStringGlob.nextFreeEntry = (HashEntry *)0x0;
         SL_RemoveRefToString(p<Var3->prev);
         if (scrStringGlob.nextFreeEntry != (HashEntry *)0x0) goto LAB_1415797c1;
@@ -2367,7 +2366,7 @@ LAB_1415797c1:
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __cdecl SL_GetSystemCount(uint param_1)
+uint __cdecl SL_GetSystemCount(uint user)
 
 {
   HashEntry *pHVar1;
@@ -2375,7 +2374,7 @@ uint __cdecl SL_GetSystemCount(uint param_1)
   longlong lVar3;
   uint uVar4;
   
-  if (param_1 == 0) {
+  if (user == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x5c6,
                        ASSERT_TYPE_ASSERT,"( user )","%s");
@@ -2397,7 +2396,7 @@ uint __cdecl SL_GetSystemCount(uint param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.h",0x9f,
                            ASSERT_TYPE_ASSERT,"( stringValue * MT_NODE_SIZE < MT_SIZE )","%s");
       }
-      if ((byte)(scrMemTreePub.mt_buffer[(ulonglong)uVar2 + 2] & (byte)param_1) != 0) {
+      if ((byte)(scrMemTreePub.mt_buffer[(ulonglong)uVar2 + 2] & (byte)user) != 0) {
         uVar4 = uVar4 + 1;
       }
     }
@@ -2439,19 +2438,19 @@ void __cdecl Scr_ShutdownGlobalStrings(void)
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl SL_TransferSystem(uint param_1,uint param_2)
+void __cdecl SL_TransferSystem(uint from,uint to)
 
 {
   HashEntry *pHVar1;
   uint uVar2;
   longlong lVar3;
   
-  if (param_1 == 0) {
+  if (from == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x5f7,
                        ASSERT_TYPE_ASSERT,"( from )","%s");
   }
-  if (param_2 == 0) {
+  if (to == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x5f8,
                        ASSERT_TYPE_ASSERT,"( to )","%s");
@@ -2472,9 +2471,9 @@ void __cdecl SL_TransferSystem(uint param_1,uint param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.h",0x9f,
                            ASSERT_TYPE_ASSERT,"( stringValue * MT_NODE_SIZE < MT_SIZE )","%s");
       }
-      if ((byte)(scrMemTreePub.mt_buffer[(ulonglong)uVar2 + 2] & (byte)param_1) != 0) {
+      if ((byte)(scrMemTreePub.mt_buffer[(ulonglong)uVar2 + 2] & (byte)from) != 0) {
         scrMemTreePub.mt_buffer[(ulonglong)uVar2 + 2] =
-             scrMemTreePub.mt_buffer[(ulonglong)uVar2 + 2] & ~(byte)param_1 | (byte)param_2;
+             scrMemTreePub.mt_buffer[(ulonglong)uVar2 + 2] & ~(byte)from | (byte)to;
       }
     }
     lVar3 = lVar3 + -1;
@@ -2489,120 +2488,120 @@ void __cdecl SL_TransferSystem(uint param_1,uint param_2)
 
 // 141577340  SL_AllocString_Copy  (script/scr_stringlist.cpp:1558)
 
-char * __cdecl SL_AllocString_Copy(char *param_1)
+char * __cdecl SL_AllocString_Copy(char *in)
 
 {
   longlong lVar1;
-  scr_string_t sVar2;
-  longlong lVar3;
-  char *pcVar4;
+  scr_string_t stringValue;
+  longlong lVar2;
+  char *pcVar3;
   
-  if (param_1 == (char *)0x0) {
+  if (in == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x619,
                        ASSERT_TYPE_ASSERT,"(in)","%s");
   }
-  lVar3 = -1;
+  lVar2 = -1;
   do {
-    lVar1 = lVar3 + 1;
-    lVar3 = lVar3 + 1;
-  } while (param_1[lVar1] != '\0');
-  sVar2 = SL_GetStringOfSize(param_1,0,(ulonglong)((int)lVar3 + 1),0x16);
-  pcVar4 = SL_ConvertToString(sVar2);
-  return pcVar4;
+    lVar1 = lVar2 + 1;
+    lVar2 = lVar2 + 1;
+  } while (in[lVar1] != '\0');
+  stringValue = SL_GetStringOfSize(in,0,(ulonglong)((int)lVar2 + 1),0x16);
+  pcVar3 = SL_ConvertToString(stringValue);
+  return pcVar3;
 }
 
 
 // 1415774C0  SL_AllocString_Replace  (script/scr_stringlist.cpp:1568)
 
-void __cdecl SL_AllocString_Replace(char **param_1,char *param_2)
+void __cdecl SL_AllocString_Replace(char **str,char *in)
 
 {
-  char *pcVar1;
-  scr_string_t sVar2;
-  longlong lVar3;
-  char *pcVar4;
-  longlong lVar5;
+  char *str_00;
+  scr_string_t sVar1;
+  longlong lVar2;
+  char *pcVar3;
+  longlong lVar4;
   
-  if (param_1 == (char **)0x0) {
+  if (str == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x623,
                        ASSERT_TYPE_ASSERT,"(str)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (in == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x624,
                        ASSERT_TYPE_ASSERT,"(in)","%s");
   }
-  lVar3 = -1;
+  lVar2 = -1;
   do {
-    lVar5 = lVar3 + 1;
-    lVar3 = lVar3 + 1;
-  } while (param_2[lVar5] != '\0');
-  sVar2 = SL_GetStringOfSize(param_2,0,(ulonglong)((int)lVar3 + 1),0x16);
-  pcVar4 = SL_ConvertToString(sVar2);
-  pcVar1 = *param_1;
-  lVar3 = -1;
-  if (pcVar1 != (char *)0x0) {
+    lVar4 = lVar2 + 1;
+    lVar2 = lVar2 + 1;
+  } while (in[lVar4] != '\0');
+  sVar1 = SL_GetStringOfSize(in,0,(ulonglong)((int)lVar2 + 1),0x16);
+  pcVar3 = SL_ConvertToString(sVar1);
+  str_00 = *str;
+  lVar2 = -1;
+  if (str_00 != (char *)0x0) {
     do {
-      lVar5 = lVar3;
-      lVar3 = lVar5 + 1;
-    } while (pcVar1[lVar5 + 1] != '\0');
-    sVar2 = FindStringOfSize(pcVar1,lVar5 + 2);
-    if (sVar2 == 0) {
+      lVar4 = lVar2;
+      lVar2 = lVar4 + 1;
+    } while (str_00[lVar4 + 1] != '\0');
+    sVar1 = FindStringOfSize(str_00,lVar4 + 2);
+    if (sVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x633,
                          ASSERT_TYPE_ASSERT,"( out != ( static_cast< scr_string_t >( 0 ) ) )",
                          "Could not find string \'%s\'");
     }
-    SL_RemoveRefToString(sVar2);
+    SL_RemoveRefToString(sVar1);
   }
-  *param_1 = pcVar4;
+  *str = pcVar3;
   return;
 }
 
 
 // 1415773E0  SL_AllocString_Free  (script/scr_stringlist.cpp:1583)
 
-void __cdecl SL_AllocString_Free(char *param_1)
+void __cdecl SL_AllocString_Free(char *str)
 
 {
-  scr_string_t sVar1;
+  scr_string_t stringValue;
+  longlong lVar1;
   longlong lVar2;
-  longlong lVar3;
   
-  if (param_1 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x630,
                        ASSERT_TYPE_ASSERT,"(str)","%s");
   }
-  lVar2 = -1;
+  lVar1 = -1;
   do {
-    lVar3 = lVar2;
-    lVar2 = lVar3 + 1;
-  } while (param_1[lVar2] != '\0');
-  sVar1 = FindStringOfSize(param_1,lVar3 + 2);
-  if (sVar1 == 0) {
+    lVar2 = lVar1;
+    lVar1 = lVar2 + 1;
+  } while (str[lVar1] != '\0');
+  stringValue = FindStringOfSize(str,lVar2 + 2);
+  if (stringValue == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x633,
                        ASSERT_TYPE_ASSERT,"( out != ( static_cast< scr_string_t >( 0 ) ) )",
                        "Could not find string \'%s\'");
   }
-  SL_RemoveRefToString(sVar1);
+  SL_RemoveRefToString(stringValue);
   return;
 }
 
 
 // 141579D60  Scr_CreateCanonicalFilenameInternal  (script/scr_stringlist.cpp:1595)
 
-void __cdecl Scr_CreateCanonicalFilenameInternal(char *param_1,char *param_2,int param_3)
+void __cdecl Scr_CreateCanonicalFilenameInternal(char *newFilename,char *filename,int count)
 
 {
   byte bVar1;
   byte bVar2;
-  errorParm_t eVar3;
+  errorParm_t code;
   
-  if (param_3 == 0) {
+  if (count == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.cpp",0x63c,
                        ASSERT_TYPE_ASSERT,"( count )","%s");
@@ -2610,33 +2609,33 @@ void __cdecl Scr_CreateCanonicalFilenameInternal(char *param_1,char *param_2,int
   do {
     do {
       do {
-        bVar2 = *param_2;
-        param_2 = param_2 + 1;
+        bVar2 = *filename;
+        filename = filename + 1;
       } while (bVar2 == 0x5c);
     } while (bVar2 == 0x2f);
-    while (eVar3 = param_3, '\x1f' < (char)bVar2) {
+    while (code = count, '\x1f' < (char)bVar2) {
       while( true ) {
         bVar1 = bVar2 | 0x20;
         if (0x19 < (int)(char)bVar2 - 0x41U) {
           bVar1 = bVar2;
         }
-        *param_1 = bVar1;
-        param_1 = param_1 + 1;
-        param_3 = eVar3 - ERR_DROP;
-        if (param_3 == ERR_FATAL) {
-          Com_Error_impl(eVar3,(ObfuscateErrorText)0x1440a5ef8);
+        *newFilename = bVar1;
+        newFilename = newFilename + 1;
+        count = code - ERR_DROP;
+        if (count == ERR_FATAL) {
+          Com_Error_impl(code,(ObfuscateErrorText)0x1440a5ef8);
         }
         if (bVar2 == 0x2f) goto LAB_141579e31;
-        bVar2 = *param_2;
-        param_2 = param_2 + 1;
+        bVar2 = *filename;
+        filename = filename + 1;
         if (bVar2 != 0x5c) break;
         bVar2 = 0x2f;
-        eVar3 = param_3;
+        code = count;
       }
     }
 LAB_141579e31:
     if (bVar2 == 0) {
-      *param_1 = 0;
+      *newFilename = 0;
       return;
     }
   } while( true );
@@ -2654,7 +2653,7 @@ LAB_141579e31:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-scr_string_t __cdecl Scr_CreateCanonicalFilename(scrContext_t *param_1,char *param_2)
+scr_string_t __cdecl Scr_CreateCanonicalFilename(scrContext_t *scrContext,char *filename)
 
 {
   ScriptInstanceType SVar1;
@@ -2664,57 +2663,57 @@ scr_string_t __cdecl Scr_CreateCanonicalFilename(scrContext_t *param_1,char *par
   longlong lVar5;
   byte bVar6;
   byte bVar7;
-  char *pcVar8;
-  errorParm_t eVar9;
-  errorParm_t eVar10;
-  byte *pbVar11;
+  char *suffix;
+  errorParm_t code;
+  errorParm_t eVar8;
+  byte *pbVar9;
   undefined1 auStack_468 [32];
   undefined4 local_448;
   byte local_438 [1024];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_468;
-  pbVar11 = local_438;
-  eVar10 = 0x400;
+  pbVar9 = local_438;
+  eVar8 = 0x400;
   do {
     do {
       do {
-        bVar7 = *param_2;
-        param_2 = param_2 + 1;
+        bVar7 = *filename;
+        filename = filename + 1;
       } while (bVar7 == 0x5c);
     } while (bVar7 == 0x2f);
-    while (eVar9 = eVar10, '\x1f' < (char)bVar7) {
+    while (code = eVar8, '\x1f' < (char)bVar7) {
       while( true ) {
         bVar6 = bVar7 | 0x20;
         if (0x19 < (int)(char)bVar7 - 0x41U) {
           bVar6 = bVar7;
         }
-        *pbVar11 = bVar6;
-        pbVar11 = pbVar11 + 1;
-        eVar10 = eVar9 - ERR_DROP;
-        if (eVar10 == ERR_FATAL) {
+        *pbVar9 = bVar6;
+        pbVar9 = pbVar9 + 1;
+        eVar8 = code - ERR_DROP;
+        if (eVar8 == ERR_FATAL) {
           local_448 = 0;
-          Com_Error_impl(eVar9,(ObfuscateErrorText)0x1440a5ef8);
+          Com_Error_impl(code,(ObfuscateErrorText)0x1440a5ef8);
         }
         if (bVar7 == 0x2f) goto LAB_141579c5e;
-        bVar7 = *param_2;
-        param_2 = param_2 + 1;
+        bVar7 = *filename;
+        filename = filename + 1;
         if (bVar7 != 0x5c) break;
         bVar7 = 0x2f;
-        eVar9 = eVar10;
+        code = eVar8;
       }
     }
 LAB_141579c5e:
     if (bVar7 == 0) {
-      SVar1 = param_1->m_Instance;
-      pcVar8 = ".csc";
-      *pbVar11 = 0;
+      SVar1 = scrContext->m_Instance;
+      suffix = ".csc";
+      *pbVar9 = 0;
       if (SVar1 == SCRIPTINSTANCE_SERVER) {
-        pcVar8 = ".gsc";
+        suffix = ".gsc";
       }
-      bVar3 = I_EndsWith((char *)local_438,pcVar8);
+      bVar3 = I_EndsWith((char *)local_438,suffix);
       if (!bVar3) {
-        I_strcat((char *)local_438,0x400,pcVar8);
+        I_strcat((char *)local_438,0x400,suffix);
       }
       lVar5 = -1;
       do {
@@ -2733,7 +2732,7 @@ LAB_141579c5e:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-scr_string_t __cdecl Scr_CreateCanonicalFilenameNoExtension(char *param_1)
+scr_string_t __cdecl Scr_CreateCanonicalFilenameNoExtension(char *filename)
 
 {
   longlong lVar1;
@@ -2741,48 +2740,48 @@ scr_string_t __cdecl Scr_CreateCanonicalFilenameNoExtension(char *param_1)
   longlong lVar3;
   byte bVar4;
   byte bVar5;
+  errorParm_t code;
   errorParm_t eVar6;
-  errorParm_t eVar7;
-  byte *pbVar8;
+  byte *pbVar7;
   undefined1 auStack_458 [32];
   undefined4 local_438;
   byte local_428 [1024];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_458;
-  pbVar8 = local_428;
-  eVar7 = 0x400;
+  pbVar7 = local_428;
+  eVar6 = 0x400;
   do {
     do {
       do {
-        bVar5 = *param_1;
-        param_1 = param_1 + 1;
+        bVar5 = *filename;
+        filename = filename + 1;
       } while (bVar5 == 0x5c);
     } while (bVar5 == 0x2f);
-    while (eVar6 = eVar7, '\x1f' < (char)bVar5) {
+    while (code = eVar6, '\x1f' < (char)bVar5) {
       while( true ) {
         bVar4 = bVar5 | 0x20;
         if (0x19 < (int)(char)bVar5 - 0x41U) {
           bVar4 = bVar5;
         }
-        *pbVar8 = bVar4;
-        pbVar8 = pbVar8 + 1;
-        eVar7 = eVar6 - ERR_DROP;
-        if (eVar7 == ERR_FATAL) {
+        *pbVar7 = bVar4;
+        pbVar7 = pbVar7 + 1;
+        eVar6 = code - ERR_DROP;
+        if (eVar6 == ERR_FATAL) {
           local_438 = 0;
-          Com_Error_impl(eVar6,(ObfuscateErrorText)0x1440a5ef8);
+          Com_Error_impl(code,(ObfuscateErrorText)0x1440a5ef8);
         }
         if (bVar5 == 0x2f) goto LAB_141579f3e;
-        bVar5 = *param_1;
-        param_1 = param_1 + 1;
+        bVar5 = *filename;
+        filename = filename + 1;
         if (bVar5 != 0x5c) break;
         bVar5 = 0x2f;
-        eVar6 = eVar7;
+        code = eVar6;
       }
     }
 LAB_141579f3e:
     if (bVar5 == 0) {
-      *pbVar8 = 0;
+      *pbVar7 = 0;
       lVar3 = -1;
       do {
         lVar1 = lVar3 + 1;

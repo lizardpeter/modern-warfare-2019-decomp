@@ -6,21 +6,21 @@
 
 ATClient_State * __thiscall
 ATClient_State::ATClient_State
-          (ATClient_State *this,_func___cdecl_void_LocalClientNum_t_errorParm_t *param_1,
-          _func___cdecl_void_LocalClientNum_t *param_2,_func___cdecl_void_LocalClientNum_t *param_3,
-          _func___cdecl_void_LocalClientNum_t_int *param_4,
-          _func___cdecl_bool_LocalClientNum_t_uint_ptr *param_5,ATClient_StateMachine *param_6,
-          uint param_7,int param_8)
+          (ATClient_State *this,_func___cdecl_void_LocalClientNum_t_errorParm_t *reset,
+          _func___cdecl_void_LocalClientNum_t *enter,_func___cdecl_void_LocalClientNum_t *exit,
+          _func___cdecl_void_LocalClientNum_t_int *update,
+          _func___cdecl_bool_LocalClientNum_t_uint_ptr *transition,ATClient_StateMachine *children,
+          uint numChildren,int stateID)
 
 {
-  this->m_children = param_6;
-  this->m_numChildren = param_7;
-  this->m_update = param_4;
-  this->m_transition = param_5;
-  this->m_stateID = param_8;
-  this->m_reset = param_1;
-  this->m_enter = param_2;
-  this->m_exit = param_3;
+  this->m_children = children;
+  this->m_numChildren = numChildren;
+  this->m_update = update;
+  this->m_transition = transition;
+  this->m_stateID = stateID;
+  this->m_reset = reset;
+  this->m_enter = enter;
+  this->m_exit = exit;
   this->m_debugPrint = (_func___cdecl_void_LocalClientNum_t *)0x0;
   return this;
 }
@@ -32,36 +32,36 @@ ATClient_State::ATClient_State
 
 ATClient_State * __thiscall
 ATClient_State::ATClient_State
-          (ATClient_State *this,_func___cdecl_void_LocalClientNum_t_errorParm_t *param_1,
-          _func___cdecl_void_LocalClientNum_t *param_2,_func___cdecl_void_LocalClientNum_t *param_3,
-          _func___cdecl_void_LocalClientNum_t_int *param_4,
-          _func___cdecl_bool_LocalClientNum_t_uint_ptr *param_5,
-          _func___cdecl_void_LocalClientNum_t *param_6,ATClient_StateMachine *param_7,uint param_8,
-          int param_9)
+          (ATClient_State *this,_func___cdecl_void_LocalClientNum_t_errorParm_t *reset,
+          _func___cdecl_void_LocalClientNum_t *enter,_func___cdecl_void_LocalClientNum_t *exit,
+          _func___cdecl_void_LocalClientNum_t_int *update,
+          _func___cdecl_bool_LocalClientNum_t_uint_ptr *transition,
+          _func___cdecl_void_LocalClientNum_t *debugPrint,ATClient_StateMachine *children,
+          uint numChildren,int stateID)
 
 {
-  this->m_children = param_7;
-  this->m_numChildren = param_8;
-  this->m_update = param_4;
-  this->m_transition = param_5;
-  this->m_debugPrint = param_6;
-  this->m_stateID = param_9;
-  this->m_reset = param_1;
-  this->m_enter = param_2;
-  this->m_exit = param_3;
+  this->m_children = children;
+  this->m_numChildren = numChildren;
+  this->m_update = update;
+  this->m_transition = transition;
+  this->m_debugPrint = debugPrint;
+  this->m_stateID = stateID;
+  this->m_reset = reset;
+  this->m_enter = enter;
+  this->m_exit = exit;
   return this;
 }
 
 
 // 14021F980  Com_sprintf_truncate  (<external>/workspace/iw8/shared/codware/core/core_string.h:49)
 
-int __cdecl Com_sprintf_truncate(char *param_1,ulong64 param_2,char *param_3)
+int __cdecl Com_sprintf_truncate(char *dest,ulong64 size,char *fmt)
 
 {
   int iVar1;
   char local_res20 [8];
   
-  iVar1 = Com_vsprintf_truncate(param_1,param_2,param_2,param_3,local_res20);
+  iVar1 = Com_vsprintf_truncate(dest,size,size,fmt,local_res20);
   return iVar1;
 }
 
@@ -100,22 +100,22 @@ void __thiscall ATClient_State::~ATClient_State(ATClient_State *this)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ATClient_State::Copy(ATClient_State *this,ATClient_State *param_1)
+void __thiscall ATClient_State::Copy(ATClient_State *this,ATClient_State *other)
 
 {
-  if (this == param_1) {
+  if (this == other) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_state.cpp",0x49,
                        ASSERT_TYPE_ASSERT,"( this ) != ( &other )","%s != %s\n\t%p, %p");
   }
-  this->m_reset = param_1->m_reset;
-  this->m_enter = param_1->m_enter;
-  this->m_exit = param_1->m_exit;
-  this->m_update = param_1->m_update;
-  this->m_transition = param_1->m_transition;
-  this->m_children = param_1->m_children;
-  this->m_numChildren = param_1->m_numChildren;
-  this->m_stateID = param_1->m_stateID;
+  this->m_reset = other->m_reset;
+  this->m_enter = other->m_enter;
+  this->m_exit = other->m_exit;
+  this->m_update = other->m_update;
+  this->m_transition = other->m_transition;
+  this->m_children = other->m_children;
+  this->m_numChildren = other->m_numChildren;
+  this->m_stateID = other->m_stateID;
   return;
 }
 
@@ -125,7 +125,7 @@ void __thiscall ATClient_State::Copy(ATClient_State *this,ATClient_State *param_
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ATClient_State::Reset(ATClient_State *this,LocalClientNum_t param_1,errorParm_t param_2)
+ATClient_State::Reset(ATClient_State *this,LocalClientNum_t localClientNum,errorParm_t errorcode)
 
 {
   if (this->m_reset == (_func___cdecl_void_LocalClientNum_t_errorParm_t *)0x0) {
@@ -133,10 +133,10 @@ ATClient_State::Reset(ATClient_State *this,LocalClientNum_t param_1,errorParm_t 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_state.cpp",0x5a,
                        ASSERT_TYPE_ASSERT,"(m_reset != nullptr)","%s");
   }
-  DebugPrint(this,param_1,"Reset");
+  DebugPrint(this,localClientNum,"Reset");
                     /* WARNING: Could not recover jumptable at 0x00014021ffdd. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*this->m_reset)(param_1,param_2);
+  (*this->m_reset)(localClientNum,errorcode);
   return;
 }
 
@@ -145,7 +145,7 @@ ATClient_State::Reset(ATClient_State *this,LocalClientNum_t param_1,errorParm_t 
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ATClient_State::Enter(ATClient_State *this,LocalClientNum_t param_1)
+void __thiscall ATClient_State::Enter(ATClient_State *this,LocalClientNum_t localClientNum)
 
 {
   if (this->m_enter == (_func___cdecl_void_LocalClientNum_t *)0x0) {
@@ -153,10 +153,10 @@ void __thiscall ATClient_State::Enter(ATClient_State *this,LocalClientNum_t para
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_state.cpp",100,
                        ASSERT_TYPE_ASSERT,"(m_enter != nullptr)","%s");
   }
-  DebugPrint(this,param_1,"Enter");
+  DebugPrint(this,localClientNum,"Enter");
                     /* WARNING: Could not recover jumptable at 0x00014021fcae. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*this->m_enter)(param_1);
+  (*this->m_enter)(localClientNum);
   return;
 }
 
@@ -165,7 +165,7 @@ void __thiscall ATClient_State::Enter(ATClient_State *this,LocalClientNum_t para
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall ATClient_State::Exit(ATClient_State *this,LocalClientNum_t param_1)
+void __thiscall ATClient_State::Exit(ATClient_State *this,LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
@@ -175,12 +175,12 @@ void __thiscall ATClient_State::Exit(ATClient_State *this,LocalClientNum_t param
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_state.cpp",0x6e,
                        ASSERT_TYPE_ASSERT,"(m_exit != nullptr)","%s");
   }
-  DebugPrint(this,param_1,"Exit");
-  (*this->m_exit)(param_1);
+  DebugPrint(this,localClientNum,"Exit");
+  (*this->m_exit)(localClientNum);
   uVar1 = 0;
   if (this->m_numChildren != 0) {
     do {
-      ATClient_StateMachine::Reset(this->m_children + uVar1,param_1,ERR_COUNT);
+      ATClient_StateMachine::Reset(this->m_children + uVar1,localClientNum,ERR_COUNT);
       uVar1 = uVar1 + 1;
     } while (uVar1 < this->m_numChildren);
   }
@@ -192,7 +192,8 @@ void __thiscall ATClient_State::Exit(ATClient_State *this,LocalClientNum_t param
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall ATClient_State::Update(ATClient_State *this,LocalClientNum_t param_1,int param_2)
+bool __thiscall
+ATClient_State::Update(ATClient_State *this,LocalClientNum_t localClientNum,int msec)
 
 {
   bool bVar1;
@@ -204,12 +205,12 @@ bool __thiscall ATClient_State::Update(ATClient_State *this,LocalClientNum_t par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\autotest\\atclient_state.cpp",0x7d,
                        ASSERT_TYPE_ASSERT,"(m_update != nullptr)","%s");
   }
-  (*this->m_update)(param_1,param_2);
+  (*this->m_update)(localClientNum,msec);
   bVar2 = false;
   uVar3 = 0;
   if (this->m_numChildren != 0) {
     do {
-      bVar1 = ATClient_StateMachine::Update(this->m_children + uVar3,param_1,param_2);
+      bVar1 = ATClient_StateMachine::Update(this->m_children + uVar3,localClientNum,msec);
       bVar2 = (bool)(bVar2 | bVar1);
       uVar3 = uVar3 + 1;
     } while (uVar3 < this->m_numChildren);
@@ -223,7 +224,7 @@ bool __thiscall ATClient_State::Update(ATClient_State *this,LocalClientNum_t par
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __thiscall
-ATClient_State::Transition(ATClient_State *this,LocalClientNum_t param_1,uint *param_2)
+ATClient_State::Transition(ATClient_State *this,LocalClientNum_t localClientNum,uint *outNewState)
 
 {
   bool bVar1;
@@ -235,7 +236,7 @@ ATClient_State::Transition(ATClient_State *this,LocalClientNum_t param_1,uint *p
   }
                     /* WARNING: Could not recover jumptable at 0x00014022006e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  bVar1 = (*this->m_transition)(param_1,param_2);
+  bVar1 = (*this->m_transition)(localClientNum,outNewState);
   return bVar1;
 }
 
@@ -247,7 +248,7 @@ ATClient_State::Transition(ATClient_State *this,LocalClientNum_t param_1,uint *p
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ATClient_State::DebugPrint(ATClient_State *this,LocalClientNum_t param_1,char *param_2)
+ATClient_State::DebugPrint(ATClient_State *this,LocalClientNum_t localClientNum,char *message)
 
 {
   uint uVar1;
@@ -282,7 +283,7 @@ ATClient_State::DebugPrint(ATClient_State *this,LocalClientNum_t param_1,char *p
     ATClient_GetStateName(this->m_stateID);
     Com_Printf(0xe,"ATClient_State: %s - %s\n");
     if (this->m_debugPrint != (_func___cdecl_void_LocalClientNum_t *)0x0) {
-      (*this->m_debugPrint)(param_1);
+      (*this->m_debugPrint)(localClientNum);
     }
   }
   return;
@@ -295,49 +296,50 @@ ATClient_State::DebugPrint(ATClient_State *this,LocalClientNum_t param_1,char *p
 
 int __thiscall
 ATClient_State::PrintState
-          (ATClient_State *this,LocalClientNum_t param_1,uint *param_2,char *param_3,int param_4,
-          bool param_5)
+          (ATClient_State *this,LocalClientNum_t localClientNum,uint *outTabCount,char *buffer,
+          int bufferSize,bool useFullNames)
 
 {
   int iVar1;
   int iVar2;
   uint uVar3;
-  char *pcVar4;
+  char *buffer_00;
   
-  if (param_2 != (uint *)0x0) {
+  if (outTabCount != (uint *)0x0) {
     iVar1 = 0;
     uVar3 = 0;
-    if (param_2[(int)param_1] != 0) {
+    if (outTabCount[(int)localClientNum] != 0) {
       do {
-        if (param_3 == (char *)0x0) {
+        if (buffer == (char *)0x0) {
           Com_Printf(0xe,"\t");
         }
         uVar3 = uVar3 + 1;
-      } while (uVar3 < param_2[(int)param_1]);
+      } while (uVar3 < outTabCount[(int)localClientNum]);
     }
-    if (param_3 == (char *)0x0) {
+    if (buffer == (char *)0x0) {
       ATClient_GetStateName(this->m_stateID);
       Com_Printf(0xe,"ATClient_State: %s\n");
     }
-    else if (param_5) {
+    else if (useFullNames) {
       ATClient_GetStateName(this->m_stateID);
-      iVar1 = Com_sprintf_truncate(param_3,(longlong)param_4,"%s;");
+      iVar1 = Com_sprintf_truncate(buffer,(longlong)bufferSize,"%s;");
     }
     else {
-      iVar1 = Com_sprintf_truncate(param_3,(longlong)param_4,"%d;");
+      iVar1 = Com_sprintf_truncate(buffer,(longlong)bufferSize,"%d;");
     }
-    param_2[(int)param_1] = param_2[(int)param_1] + 1;
+    outTabCount[(int)localClientNum] = outTabCount[(int)localClientNum] + 1;
     uVar3 = 0;
     if (this->m_numChildren != 0) {
       do {
-        if (param_3 == (char *)0x0) {
-          pcVar4 = (char *)0x0;
+        if (buffer == (char *)0x0) {
+          buffer_00 = (char *)0x0;
         }
         else {
-          pcVar4 = param_3 + iVar1;
+          buffer_00 = buffer + iVar1;
         }
         iVar2 = ATClient_StateMachine::PrintState
-                          (this->m_children + uVar3,param_1,param_2,pcVar4,param_4 - iVar1,param_5);
+                          (this->m_children + uVar3,localClientNum,outTabCount,buffer_00,
+                           bufferSize - iVar1,useFullNames);
         iVar1 = iVar1 + iVar2;
         uVar3 = uVar3 + 1;
       } while (uVar3 < this->m_numChildren);
@@ -352,7 +354,7 @@ ATClient_State::PrintState
 
 // 14021F870  NOWARN_UNUSED_VARIABLE<char_const_*>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<char_const_*>(char **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<char_const_*>(char **__formal)
 
 {
   return;
@@ -363,7 +365,7 @@ void __cdecl NOWARN_UNUSED_VARIABLE<char_const_*>(char **param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl NOWARN_UNUSED_VARIABLE<enum_LocalClientNum_t>(LocalClientNum_t *param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<enum_LocalClientNum_t>(LocalClientNum_t *__formal)
 
 {
   return;

@@ -41,42 +41,42 @@ bdString * __thiscall bdString::bdString(bdString *this)
 
 // 14358A700  bdString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.cpp:62)
 
-bdString * __thiscall bdString::bdString(bdString *this,bdString *param_1)
+bdString * __thiscall bdString::bdString(bdString *this,bdString *str)
 
 {
-  atomic<int> *paVar1;
-  char *pcVar2;
+  atomic<int> *value;
+  char *pcVar1;
   
-  pcVar2 = param_1->m_string;
-  this->m_string = pcVar2;
-  paVar1 = (atomic<int> *)(pcVar2 + -0x18);
-  bdHandleAssert(((ulonglong)paVar1 & 3) == 0,"(reinterpret_cast<uintptr_t>(&value) & 0x3) == 0",
+  pcVar1 = str->m_string;
+  this->m_string = pcVar1;
+  value = (atomic<int> *)(pcVar1 + -0x18);
+  bdHandleAssert(((ulonglong)value & 3) == 0,"(reinterpret_cast<uintptr_t>(&value) & 0x3) == 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdthread\\bdatomic.h"
                  ,"bdAtomicIncrement",0x12,"atomic 32bit variable not 32bit aligned");
-  bdPlatformAtomic::increment(paVar1);
+  bdPlatformAtomic::increment(value);
   return this;
 }
 
 
 // 14358A780  bdString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.cpp:68)
 
-bdString * __thiscall bdString::bdString(bdString *this,char *param_1)
+bdString * __thiscall bdString::bdString(bdString *this,char *str)
 
 {
-  ulong64 _Size;
+  ulong64 length;
   
-  if (param_1 != (char *)0x0) {
+  if (str != (char *)0x0) {
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
-    _Size = 0xffffffffffffffff;
+    length = 0xffffffffffffffff;
     do {
-      _Size = _Size + 1;
-    } while (param_1[_Size] != '\0');
-    if (_Size != 0) {
-      allocateBuffer(this,_Size);
-      memcpy(this->m_string,param_1,_Size);
-      this->m_string[_Size] = '\0';
+      length = length + 1;
+    } while (str[length] != '\0');
+    if (length != 0) {
+      allocateBuffer(this,length);
+      memcpy(this->m_string,str,length);
+      this->m_string[length] = '\0';
       return this;
     }
   }
@@ -87,20 +87,20 @@ bdString * __thiscall bdString::bdString(bdString *this,char *param_1)
 
 // 14358A860  bdString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.cpp:87)
 
-bdString * __thiscall bdString::bdString(bdString *this,char *param_1,ulong64 param_2)
+bdString * __thiscall bdString::bdString(bdString *this,char *str,ulong64 length)
 
 {
-  if (param_2 == 0) {
+  if (length == 0) {
     initialize(this);
     return this;
   }
-  allocateBuffer(this,param_2);
-  if (param_1 != (char *)0x0) {
-    memcpy(this->m_string,param_1,param_2);
-    this->m_string[param_2] = '\0';
+  allocateBuffer(this,length);
+  if (str != (char *)0x0) {
+    memcpy(this->m_string,str,length);
+    this->m_string[length] = '\0';
     return this;
   }
-  memset(this->m_string,0,param_2);
+  memset(this->m_string,0,length);
   return this;
 }
 
@@ -117,21 +117,21 @@ void __thiscall bdString::~bdString(bdString *this)
 
 // 14358A960  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.cpp:113)
 
-bdString * __thiscall bdString::operator=(bdString *this,bdString *param_1)
+bdString * __thiscall bdString::operator=(bdString *this,bdString *s)
 
 {
-  atomic<int> *paVar1;
-  char *pcVar2;
+  atomic<int> *value;
+  char *pcVar1;
   
-  if (this->m_string != param_1->m_string) {
+  if (this->m_string != s->m_string) {
     removeReference(this,(bdStringData *)(this->m_string + -0x18));
-    pcVar2 = param_1->m_string;
-    this->m_string = pcVar2;
-    paVar1 = (atomic<int> *)(pcVar2 + -0x18);
-    bdHandleAssert(((ulonglong)paVar1 & 3) == 0,"(reinterpret_cast<uintptr_t>(&value) & 0x3) == 0",
+    pcVar1 = s->m_string;
+    this->m_string = pcVar1;
+    value = (atomic<int> *)(pcVar1 + -0x18);
+    bdHandleAssert(((ulonglong)value & 3) == 0,"(reinterpret_cast<uintptr_t>(&value) & 0x3) == 0",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdthread\\bdatomic.h"
                    ,"bdAtomicIncrement",0x12,"atomic 32bit variable not 32bit aligned");
-    bdPlatformAtomic::increment(paVar1);
+    bdPlatformAtomic::increment(value);
   }
   return this;
 }
@@ -139,43 +139,43 @@ bdString * __thiscall bdString::operator=(bdString *this,bdString *param_1)
 
 // 14358AA00  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.cpp:127)
 
-bdString * __thiscall bdString::operator=(bdString *this,char *param_1)
+bdString * __thiscall bdString::operator=(bdString *this,char *s)
 
 {
   char *pcVar1;
   int iVar2;
+  ulong64 length;
   ulong64 uVar3;
-  ulong64 uVar4;
   
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(s != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  uVar3 = 0xffffffffffffffff;
+  length = 0xffffffffffffffff;
   do {
-    uVar4 = uVar3;
-    uVar3 = uVar4 + 1;
-  } while (param_1[uVar3] != '\0');
+    uVar3 = length;
+    length = uVar3 + 1;
+  } while (s[length] != '\0');
   pcVar1 = this->m_string;
   bdHandleAssert(((ulonglong)(pcVar1 + -0x18) & 3) == 0,
                  "(reinterpret_cast<uintptr_t>(&value) & 0x3) == 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdthread\\bdatomic.h"
                  ,"bdAtomicLoad",0x27,"atomic 32bit variable not 32bit aligned");
   iVar2 = bdPlatformAtomic::load((atomic<int> *)(pcVar1 + -0x18));
-  if ((iVar2 < 2) && (uVar4 + 2 <= *(ulonglong *)(this->m_string + -8))) {
-    *(ulong64 *)(this->m_string + -0x10) = uVar3;
+  if ((iVar2 < 2) && (uVar3 + 2 <= *(ulonglong *)(this->m_string + -8))) {
+    *(ulong64 *)(this->m_string + -0x10) = length;
   }
   else {
     removeReference(this,(bdStringData *)(this->m_string + -0x18));
-    allocateBuffer(this,uVar3);
+    allocateBuffer(this,length);
   }
-  memcpy(this->m_string,param_1,uVar4 + 2);
+  memcpy(this->m_string,s,uVar3 + 2);
   return this;
 }
 
 
 // 14358ABA0  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.cpp:148)
 
-bool __thiscall bdString::operator==(bdString *this,bdString *param_1)
+bool __thiscall bdString::operator==(bdString *this,bdString *s)
 
 {
   char cVar1;
@@ -184,7 +184,7 @@ bool __thiscall bdString::operator==(bdString *this,bdString *param_1)
   longlong lVar4;
   
   pcVar3 = this->m_string;
-  lVar4 = (longlong)param_1->m_string - (longlong)pcVar3;
+  lVar4 = (longlong)s->m_string - (longlong)pcVar3;
   do {
     cVar1 = *pcVar3;
     cVar2 = pcVar3[lVar4];
@@ -197,7 +197,7 @@ bool __thiscall bdString::operator==(bdString *this,bdString *param_1)
 
 // 14358ABE0  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.cpp:154)
 
-bool __thiscall bdString::operator==(bdString *this,char *param_1)
+bool __thiscall bdString::operator==(bdString *this,char *s)
 
 {
   char cVar1;
@@ -206,7 +206,7 @@ bool __thiscall bdString::operator==(bdString *this,char *param_1)
   longlong lVar4;
   
   pcVar3 = this->m_string;
-  lVar4 = (longlong)param_1 - (longlong)pcVar3;
+  lVar4 = (longlong)s - (longlong)pcVar3;
   do {
     cVar1 = *pcVar3;
     cVar2 = pcVar3[lVar4];
@@ -219,7 +219,7 @@ bool __thiscall bdString::operator==(bdString *this,char *param_1)
 
 // 14358AB60  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.cpp:160)
 
-bool __cdecl operator==(char *param_1,bdString *param_2)
+bool __cdecl operator==(char *s,bdString *str)
 
 {
   char cVar1;
@@ -227,8 +227,8 @@ bool __cdecl operator==(char *param_1,bdString *param_2)
   char *pcVar3;
   longlong lVar4;
   
-  pcVar3 = param_2->m_string;
-  lVar4 = (longlong)param_1 - (longlong)pcVar3;
+  pcVar3 = str->m_string;
+  lVar4 = (longlong)s - (longlong)pcVar3;
   do {
     cVar1 = *pcVar3;
     cVar2 = pcVar3[lVar4];
@@ -241,7 +241,7 @@ bool __cdecl operator==(char *param_1,bdString *param_2)
 
 // 14358AC60  operator!=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.cpp:165)
 
-bool __thiscall bdString::operator!=(bdString *this,bdString *param_1)
+bool __thiscall bdString::operator!=(bdString *this,bdString *s)
 
 {
   char cVar1;
@@ -250,7 +250,7 @@ bool __thiscall bdString::operator!=(bdString *this,bdString *param_1)
   longlong lVar4;
   
   pcVar3 = this->m_string;
-  lVar4 = (longlong)param_1->m_string - (longlong)pcVar3;
+  lVar4 = (longlong)s->m_string - (longlong)pcVar3;
   do {
     cVar1 = *pcVar3;
     cVar2 = pcVar3[lVar4];
@@ -263,7 +263,7 @@ bool __thiscall bdString::operator!=(bdString *this,bdString *param_1)
 
 // 14358ACA0  operator!=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.cpp:171)
 
-bool __thiscall bdString::operator!=(bdString *this,char *param_1)
+bool __thiscall bdString::operator!=(bdString *this,char *s)
 
 {
   char cVar1;
@@ -272,7 +272,7 @@ bool __thiscall bdString::operator!=(bdString *this,char *param_1)
   longlong lVar4;
   
   pcVar3 = this->m_string;
-  lVar4 = (longlong)param_1 - (longlong)pcVar3;
+  lVar4 = (longlong)s - (longlong)pcVar3;
   do {
     cVar1 = *pcVar3;
     cVar2 = pcVar3[lVar4];
@@ -285,7 +285,7 @@ bool __thiscall bdString::operator!=(bdString *this,char *param_1)
 
 // 14358AC20  operator!=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.cpp:177)
 
-bool __cdecl operator!=(char *param_1,bdString *param_2)
+bool __cdecl operator!=(char *s,bdString *str)
 
 {
   char cVar1;
@@ -293,8 +293,8 @@ bool __cdecl operator!=(char *param_1,bdString *param_2)
   char *pcVar3;
   longlong lVar4;
   
-  pcVar3 = param_2->m_string;
-  lVar4 = (longlong)param_1 - (longlong)pcVar3;
+  pcVar3 = str->m_string;
+  lVar4 = (longlong)s - (longlong)pcVar3;
   do {
     cVar1 = *pcVar3;
     cVar2 = pcVar3[lVar4];
@@ -307,30 +307,30 @@ bool __cdecl operator!=(char *param_1,bdString *param_2)
 
 // 14358ACD0  operator+  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.cpp:182)
 
-bdString __thiscall bdString::operator+(bdString *this,bdString *param_1)
+bdString __thiscall bdString::operator+(bdString *this,bdString *s)
 
 {
-  ulong64 uVar1;
+  ulong64 length;
   size_t _Size;
-  longlong lVar2;
+  longlong lVar1;
   longlong *in_R8;
   
   _Size = *(size_t *)(this->m_string + -0x10);
-  lVar2 = *(longlong *)(*in_R8 + -0x10);
-  uVar1 = lVar2 + _Size;
-  initialize(param_1);
-  if (uVar1 != 0) {
-    allocateBuffer(param_1,uVar1);
-    memcpy(param_1->m_string,this->m_string,_Size);
-    memcpy(param_1->m_string + _Size,(void *)*in_R8,lVar2 + 1);
+  lVar1 = *(longlong *)(*in_R8 + -0x10);
+  length = lVar1 + _Size;
+  initialize(s);
+  if (length != 0) {
+    allocateBuffer(s,length);
+    memcpy(s->m_string,this->m_string,_Size);
+    memcpy(s->m_string + _Size,(void *)*in_R8,lVar1 + 1);
   }
-  return (bdString)(char *)param_1;
+  return (bdString)(char *)s;
 }
 
 
 // 14358ADA0  operator+  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.cpp:201)
 
-bdString __thiscall bdString::operator+(bdString *this,char *param_1)
+bdString __thiscall bdString::operator+(bdString *this,char *s)
 
 {
   longlong lVar1;
@@ -347,47 +347,47 @@ bdString __thiscall bdString::operator+(bdString *this,char *param_1)
     lVar2 = lVar1;
     lVar1 = lVar2 + 1;
   } while (*(char *)((longlong)in_R8 + lVar1) != '\0');
-  initialize((bdString *)param_1);
+  initialize((bdString *)s);
   if (lVar1 + _Size != 0) {
-    allocateBuffer((bdString *)param_1,lVar1 + _Size);
-    memcpy(*(void **)param_1,this->m_string,_Size);
-    memcpy((void *)(*(longlong *)param_1 + _Size),in_R8,lVar2 + 2);
+    allocateBuffer((bdString *)s,lVar1 + _Size);
+    memcpy(*(void **)s,this->m_string,_Size);
+    memcpy((void *)(*(longlong *)s + _Size),in_R8,lVar2 + 2);
   }
-  return (bdString)param_1;
+  return (bdString)s;
 }
 
 
 // 14358AED0  operator+=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.cpp:220)
 
-bdString * __thiscall bdString::operator+=(bdString *this,bdString *param_1)
+bdString * __thiscall bdString::operator+=(bdString *this,bdString *s)
 
 {
-  atomic<int> *paVar1;
-  longlong lVar2;
-  char *pcVar3;
+  atomic<int> *value;
+  longlong lVar1;
+  char *pcVar2;
   size_t _Size;
-  int iVar4;
-  ulong64 uVar5;
+  int iVar3;
+  ulong64 length;
   
-  lVar2 = *(longlong *)(param_1->m_string + -0x10);
-  if (lVar2 != 0) {
-    paVar1 = (atomic<int> *)(this->m_string + -0x18);
-    uVar5 = *(longlong *)(this->m_string + -0x10) + lVar2;
-    bdHandleAssert(((ulonglong)paVar1 & 3) == 0,"(reinterpret_cast<uintptr_t>(&value) & 0x3) == 0",
+  lVar1 = *(longlong *)(s->m_string + -0x10);
+  if (lVar1 != 0) {
+    value = (atomic<int> *)(this->m_string + -0x18);
+    length = *(longlong *)(this->m_string + -0x10) + lVar1;
+    bdHandleAssert(((ulonglong)value & 3) == 0,"(reinterpret_cast<uintptr_t>(&value) & 0x3) == 0",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdthread\\bdatomic.h"
                    ,"bdAtomicLoad",0x27,"atomic 32bit variable not 32bit aligned");
-    iVar4 = bdPlatformAtomic::load(paVar1);
-    if ((iVar4 < 2) && (pcVar3 = this->m_string, uVar5 + 1 <= *(ulonglong *)(pcVar3 + -8))) {
-      memcpy(pcVar3 + *(longlong *)(pcVar3 + -0x10),param_1->m_string,lVar2 + 1);
-      *(longlong *)(this->m_string + -0x10) = *(longlong *)(this->m_string + -0x10) + lVar2;
+    iVar3 = bdPlatformAtomic::load(value);
+    if ((iVar3 < 2) && (pcVar2 = this->m_string, length + 1 <= *(ulonglong *)(pcVar2 + -8))) {
+      memcpy(pcVar2 + *(longlong *)(pcVar2 + -0x10),s->m_string,lVar1 + 1);
+      *(longlong *)(this->m_string + -0x10) = *(longlong *)(this->m_string + -0x10) + lVar1;
     }
     else {
-      pcVar3 = this->m_string;
-      _Size = *(size_t *)(pcVar3 + -0x10);
-      allocateBuffer(this,uVar5);
-      memcpy(this->m_string,pcVar3,_Size);
-      memcpy(this->m_string + _Size,param_1->m_string,lVar2 + 1);
-      removeReference(this,(bdStringData *)(pcVar3 + -0x18));
+      pcVar2 = this->m_string;
+      _Size = *(size_t *)(pcVar2 + -0x10);
+      allocateBuffer(this,length);
+      memcpy(this->m_string,pcVar2,_Size);
+      memcpy(this->m_string + _Size,s->m_string,lVar1 + 1);
+      removeReference(this,(bdStringData *)(pcVar2 + -0x18));
     }
     return this;
   }
@@ -397,43 +397,43 @@ bdString * __thiscall bdString::operator+=(bdString *this,bdString *param_1)
 
 // 14358B220  operator+=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.cpp:252)
 
-bdString * __thiscall bdString::operator+=(bdString *this,char *param_1)
+bdString * __thiscall bdString::operator+=(bdString *this,char *s)
 
 {
-  atomic<int> *paVar1;
-  char *pcVar2;
+  atomic<int> *value;
+  char *pcVar1;
   size_t _Size;
-  int iVar3;
+  int iVar2;
+  longlong lVar3;
+  ulong64 length;
   longlong lVar4;
-  ulong64 uVar6;
-  longlong lVar5;
   
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(s != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  lVar4 = -1;
+  lVar3 = -1;
   do {
-    lVar5 = lVar4;
-    lVar4 = lVar5 + 1;
-  } while (param_1[lVar4] != '\0');
-  if (lVar4 != 0) {
-    paVar1 = (atomic<int> *)(this->m_string + -0x18);
-    uVar6 = *(longlong *)(this->m_string + -0x10) + lVar4;
-    bdHandleAssert(((ulonglong)paVar1 & 3) == 0,"(reinterpret_cast<uintptr_t>(&value) & 0x3) == 0",
+    lVar4 = lVar3;
+    lVar3 = lVar4 + 1;
+  } while (s[lVar3] != '\0');
+  if (lVar3 != 0) {
+    value = (atomic<int> *)(this->m_string + -0x18);
+    length = *(longlong *)(this->m_string + -0x10) + lVar3;
+    bdHandleAssert(((ulonglong)value & 3) == 0,"(reinterpret_cast<uintptr_t>(&value) & 0x3) == 0",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdthread\\bdatomic.h"
                    ,"bdAtomicLoad",0x27,"atomic 32bit variable not 32bit aligned");
-    iVar3 = bdPlatformAtomic::load(paVar1);
-    if ((iVar3 < 2) && (pcVar2 = this->m_string, uVar6 + 1 <= *(ulonglong *)(pcVar2 + -8))) {
-      memcpy(pcVar2 + *(longlong *)(pcVar2 + -0x10),param_1,lVar5 + 2);
-      *(longlong *)(this->m_string + -0x10) = *(longlong *)(this->m_string + -0x10) + lVar4;
+    iVar2 = bdPlatformAtomic::load(value);
+    if ((iVar2 < 2) && (pcVar1 = this->m_string, length + 1 <= *(ulonglong *)(pcVar1 + -8))) {
+      memcpy(pcVar1 + *(longlong *)(pcVar1 + -0x10),s,lVar4 + 2);
+      *(longlong *)(this->m_string + -0x10) = *(longlong *)(this->m_string + -0x10) + lVar3;
     }
     else {
-      pcVar2 = this->m_string;
-      _Size = *(size_t *)(pcVar2 + -0x10);
-      allocateBuffer(this,uVar6);
-      memcpy(this->m_string,pcVar2,_Size);
-      memcpy(this->m_string + _Size,param_1,lVar5 + 2);
-      removeReference(this,(bdStringData *)(pcVar2 + -0x18));
+      pcVar1 = this->m_string;
+      _Size = *(size_t *)(pcVar1 + -0x10);
+      allocateBuffer(this,length);
+      memcpy(this->m_string,pcVar1,_Size);
+      memcpy(this->m_string + _Size,s,lVar4 + 2);
+      removeReference(this,(bdStringData *)(pcVar1 + -0x18));
     }
     return this;
   }
@@ -443,46 +443,46 @@ bdString * __thiscall bdString::operator+=(bdString *this,char *param_1)
 
 // 14358B040  operator+=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.cpp:284)
 
-bdString * __thiscall bdString::operator+=(bdString *this,char param_1)
+bdString * __thiscall bdString::operator+=(bdString *this,char c)
 
 {
-  atomic<int> *paVar1;
-  char *pcVar2;
+  atomic<int> *value;
+  char *pcVar1;
   size_t _Size;
-  int iVar3;
-  longlong lVar4;
-  ulong64 uVar6;
+  int iVar2;
+  longlong lVar3;
+  ulong64 length;
   char local_res10 [8];
-  longlong lVar5;
+  longlong lVar4;
   
   local_res10[1] = 0;
-  local_res10[0] = param_1;
+  local_res10[0] = c;
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  lVar4 = -1;
+  lVar3 = -1;
   do {
-    lVar5 = lVar4;
-    lVar4 = lVar5 + 1;
-  } while (local_res10[lVar5 + 1] != '\0');
-  if (lVar4 != 0) {
-    paVar1 = (atomic<int> *)(this->m_string + -0x18);
-    uVar6 = *(longlong *)(this->m_string + -0x10) + lVar4;
-    bdHandleAssert(((ulonglong)paVar1 & 3) == 0,"(reinterpret_cast<uintptr_t>(&value) & 0x3) == 0",
+    lVar4 = lVar3;
+    lVar3 = lVar4 + 1;
+  } while (local_res10[lVar4 + 1] != '\0');
+  if (lVar3 != 0) {
+    value = (atomic<int> *)(this->m_string + -0x18);
+    length = *(longlong *)(this->m_string + -0x10) + lVar3;
+    bdHandleAssert(((ulonglong)value & 3) == 0,"(reinterpret_cast<uintptr_t>(&value) & 0x3) == 0",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdthread\\bdatomic.h"
                    ,"bdAtomicLoad",0x27,"atomic 32bit variable not 32bit aligned");
-    iVar3 = bdPlatformAtomic::load(paVar1);
-    if ((iVar3 < 2) && (pcVar2 = this->m_string, uVar6 + 1 <= *(ulonglong *)(pcVar2 + -8))) {
-      memcpy(pcVar2 + *(longlong *)(pcVar2 + -0x10),local_res10,lVar5 + 2);
-      *(longlong *)(this->m_string + -0x10) = *(longlong *)(this->m_string + -0x10) + lVar4;
+    iVar2 = bdPlatformAtomic::load(value);
+    if ((iVar2 < 2) && (pcVar1 = this->m_string, length + 1 <= *(ulonglong *)(pcVar1 + -8))) {
+      memcpy(pcVar1 + *(longlong *)(pcVar1 + -0x10),local_res10,lVar4 + 2);
+      *(longlong *)(this->m_string + -0x10) = *(longlong *)(this->m_string + -0x10) + lVar3;
       return this;
     }
-    pcVar2 = this->m_string;
-    _Size = *(size_t *)(pcVar2 + -0x10);
-    allocateBuffer(this,uVar6);
-    memcpy(this->m_string,pcVar2,_Size);
-    memcpy(this->m_string + _Size,local_res10,lVar5 + 2);
-    removeReference(this,(bdStringData *)(pcVar2 + -0x18));
+    pcVar1 = this->m_string;
+    _Size = *(size_t *)(pcVar1 + -0x10);
+    allocateBuffer(this,length);
+    memcpy(this->m_string,pcVar1,_Size);
+    memcpy(this->m_string + _Size,local_res10,lVar4 + 2);
+    removeReference(this,(bdStringData *)(pcVar1 + -0x18));
     return this;
   }
   return this;
@@ -491,7 +491,7 @@ bdString * __thiscall bdString::operator+=(bdString *this,char param_1)
 
 // 14358B540  findFirst  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.cpp:292)
 
-bool __thiscall bdString::findFirst(bdString *this,char param_1,ulong64 *param_2)
+bool __thiscall bdString::findFirst(bdString *this,char c,ulong64 *i)
 
 {
   ulonglong uVar1;
@@ -501,8 +501,8 @@ bool __thiscall bdString::findFirst(bdString *this,char param_1,ulong64 *param_2
   uVar1 = *(ulonglong *)(this->m_string + -0x10);
   if (uVar1 != 0) {
     do {
-      if (this->m_string[uVar2] == param_1) {
-        *param_2 = uVar2;
+      if (this->m_string[uVar2] == c) {
+        *i = uVar2;
         return true;
       }
       uVar2 = uVar2 + 1;
@@ -514,25 +514,25 @@ bool __thiscall bdString::findFirst(bdString *this,char param_1,ulong64 *param_2
 
 // 14358B5D0  getSection  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.cpp:307)
 
-bdString __thiscall bdString::getSection(bdString *this,ulong64 param_1,ulong64 param_2)
+bdString __thiscall bdString::getSection(bdString *this,ulong64 begin,ulong64 end)
 
 {
   ulonglong uVar1;
-  ulong64 _Size;
+  ulong64 length;
   ulonglong in_R9;
   
   uVar1 = *(ulonglong *)(this->m_string + -0x10);
-  initialize((bdString *)param_1);
+  initialize((bdString *)begin);
   if (uVar1 < in_R9) {
     in_R9 = uVar1;
   }
-  if (param_2 < in_R9) {
-    _Size = in_R9 - param_2;
-    allocateBuffer((bdString *)param_1,_Size);
-    memcpy(*(void **)param_1,this->m_string + param_2,_Size);
-    *(undefined1 *)(_Size + *(longlong *)param_1) = 0;
+  if (end < in_R9) {
+    length = in_R9 - end;
+    allocateBuffer((bdString *)begin,length);
+    memcpy(*(void **)begin,this->m_string + end,length);
+    *(undefined1 *)(length + *(longlong *)begin) = 0;
   }
-  return (bdString)(char *)param_1;
+  return (bdString)(char *)begin;
 }
 
 
@@ -581,30 +581,32 @@ void __thiscall bdString::initialize(bdString *this)
 
 // 14358B3E0  addReference  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.cpp:351)
 
-void __thiscall bdString::addReference(bdString *this,bdStringData *param_1)
+void __thiscall bdString::addReference(bdString *this,bdStringData *stringData)
 
 {
-  bdHandleAssert(((ulonglong)param_1 & 3) == 0,"(reinterpret_cast<uintptr_t>(&value) & 0x3) == 0",
+  bdHandleAssert(((ulonglong)stringData & 3) == 0,"(reinterpret_cast<uintptr_t>(&value) & 0x3) == 0"
+                 ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdthread\\bdatomic.h"
                  ,"bdAtomicIncrement",0x12,"atomic 32bit variable not 32bit aligned");
-  bdPlatformAtomic::increment(&param_1->m_referenceCount);
+  bdPlatformAtomic::increment(&stringData->m_referenceCount);
   return;
 }
 
 
 // 14358B720  removeReference  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.cpp:356)
 
-void __thiscall bdString::removeReference(bdString *this,bdStringData *param_1)
+void __thiscall bdString::removeReference(bdString *this,bdStringData *stringData)
 
 {
   int iVar1;
   
-  bdHandleAssert(((ulonglong)param_1 & 3) == 0,"(reinterpret_cast<uintptr_t>(&value) & 0x3) == 0",
+  bdHandleAssert(((ulonglong)stringData & 3) == 0,"(reinterpret_cast<uintptr_t>(&value) & 0x3) == 0"
+                 ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdthread\\bdatomic.h"
                  ,"bdAtomicDecrement",0x19,"atomic 32bit variable not 32bit aligned");
-  iVar1 = bdPlatformAtomic::decrement(&param_1->m_referenceCount);
-  if ((iVar1 == 0) && ((bdEmptyStringStatic *)param_1 != &g_emptyStringData)) {
-    bdMemory::deallocate(param_1);
+  iVar1 = bdPlatformAtomic::decrement(&stringData->m_referenceCount);
+  if ((iVar1 == 0) && ((bdEmptyStringStatic *)stringData != &g_emptyStringData)) {
+    bdMemory::deallocate(stringData);
     return;
   }
   return;
@@ -613,37 +615,37 @@ void __thiscall bdString::removeReference(bdString *this,bdStringData *param_1)
 
 // 14358B440  allocateBuffer  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.cpp:364)
 
-void __thiscall bdString::allocateBuffer(bdString *this,ulong64 param_1)
+void __thiscall bdString::allocateBuffer(bdString *this,ulong64 length)
 
 {
-  atomic<int> *paVar1;
+  atomic<int> *target;
+  ulonglong uVar1;
   ulonglong uVar2;
-  ulonglong uVar3;
   
-  uVar3 = param_1 + 1 >> 6;
-  uVar2 = uVar3 + 1;
-  if ((param_1 + 1 & 0x3f) == 0) {
-    uVar2 = uVar3;
+  uVar2 = length + 1 >> 6;
+  uVar1 = uVar2 + 1;
+  if ((length + 1 & 0x3f) == 0) {
+    uVar1 = uVar2;
   }
-  paVar1 = bdMemory::allocate(uVar2 * 0x40 + 0x18);
-  bdHandleAssert(((ulonglong)paVar1 & 3) == 0,"(reinterpret_cast<uintptr_t>(&target) & 0x3) == 0",
+  target = bdMemory::allocate(uVar1 * 0x40 + 0x18);
+  bdHandleAssert(((ulonglong)target & 3) == 0,"(reinterpret_cast<uintptr_t>(&target) & 0x3) == 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdthread\\bdatomic.h"
                  ,"bdAtomicStore",0x20,"atomic 32bit variable not 32bit aligned");
-  bdPlatformAtomic::store(paVar1,1);
-  *(ulonglong *)(paVar1 + 4) = uVar2 * 0x40;
-  *(ulong64 *)(paVar1 + 2) = param_1;
-  this->m_string = (char *)(paVar1 + 6);
+  bdPlatformAtomic::store(target,1);
+  *(ulonglong *)(target + 4) = uVar1 * 0x40;
+  *(ulong64 *)(target + 2) = length;
+  this->m_string = (char *)(target + 6);
   return;
 }
 
 
 // 14358B570  freeBuffer  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.cpp:388)
 
-void __thiscall bdString::freeBuffer(bdString *this,bdStringData *param_1)
+void __thiscall bdString::freeBuffer(bdString *this,bdStringData *stringData)
 
 {
-  if ((bdEmptyStringStatic *)param_1 != &g_emptyStringData) {
-    bdMemory::deallocate(param_1);
+  if ((bdEmptyStringStatic *)stringData != &g_emptyStringData) {
+    bdMemory::deallocate(stringData);
     return;
   }
   return;
@@ -652,10 +654,10 @@ void __thiscall bdString::freeBuffer(bdString *this,bdStringData *param_1)
 
 // 14358B520  enoughCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdstring/bdstring.cpp:397)
 
-bool __thiscall bdString::enoughCapacity(bdString *this,ulong64 param_1)
+bool __thiscall bdString::enoughCapacity(bdString *this,ulong64 length)
 
 {
-  return param_1 + 1 <= *(ulonglong *)(this->m_string + -8);
+  return length + 1 <= *(ulonglong *)(this->m_string + -8);
 }
 
 

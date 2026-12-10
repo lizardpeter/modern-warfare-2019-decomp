@@ -35,13 +35,13 @@ int __cdecl CL_IsCGameRendering(void)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
   
   if (cls.uiStarted == 0) {
     return 0;
   }
-  LVar2 = CL_GetOnlyLocalClientNum();
-  bVar1 = CL_IsLocalClientConnectionActiveForAnyServer(LVar2);
+  localClientNum = CL_GetOnlyLocalClientNum();
+  bVar1 = CL_IsLocalClientConnectionActiveForAnyServer(localClientNum);
   return (int)bVar1;
 }
 
@@ -66,25 +66,28 @@ DemoType __cdecl CL_ScreenSP_GetDemoType(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CL_ScreenSP_CGameRendering(LocalClientNum_t param_1,Scr_UpdateFrame_State param_2,uint param_3)
+CL_ScreenSP_CGameRendering
+          (LocalClientNum_t localClientNum,Scr_UpdateFrame_State updateState,uint drawType)
 
 {
   LocalClientNum_t LVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].connectionState == CA_ACTIVE) {
+  if (clientUIActives[(int)localClientNum].connectionState == CA_ACTIVE) {
     Profile2_UpdateEntry(0x1d);
     LOCK();
     g_prof2_begin_count[0x1d] = g_prof2_begin_count[0x1d] + 1;
     UNLOCK();
     LVar1 = CL_GetOnlyLocalClientNum();
-    CG_ViewSP_DrawActiveFrame(param_1,(uint)(param_1 == LVar1),param_2,CUBEMAPSHOT_NONE,0,param_3);
+    CG_ViewSP_DrawActiveFrame
+              (localClientNum,(uint)(localClientNum == LVar1),updateState,CUBEMAPSHOT_NONE,0,
+               drawType);
     R_AddCmdEndOfList();
     Profile2_UpdateEntry(0x1d);
     LOCK();
@@ -104,7 +107,7 @@ CL_ScreenSP_CGameRendering(LocalClientNum_t param_1,Scr_UpdateFrame_State param_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_ScreenSP_DrawOverlay(LocalClientNum_t param_1)
+void __cdecl CL_ScreenSP_DrawOverlay(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -120,24 +123,24 @@ void __cdecl CL_ScreenSP_DrawOverlay(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_cg_drawDevOverlays);
   if ((pdVar1->current).enabled != false) {
-    bVar2 = CL_IsLocalClientConnectionActiveForAnyServer(param_1);
+    bVar2 = CL_IsLocalClientConnectionActiveForAnyServer(localClientNum);
     Profile_Begin(0x1df);
     if (bVar2) {
-      CG_DrawDebugSP_DrawFullScreenDebugOverlays(param_1);
+      CG_DrawDebugSP_DrawFullScreenDebugOverlays(localClientNum);
     }
     else {
-      CG_DrawDebugSP_DrawFrontendOverlays(param_1);
+      CG_DrawDebugSP_DrawFrontendOverlays(localClientNum);
     }
     Profile_EndInternal((double *)0x0);
     R_FontCache_DebugDisplay();
     R_DrawRadiantLiveConnectionStatus();
-    Con_DrawConsole(param_1);
+    Con_DrawConsole(localClientNum);
     GamerProfile_DebugDrawFullscreenInfo();
-    DevGui_Draw(param_1);
+    DevGui_Draw(localClientNum);
   }
-  bVar2 = CL_IsLocalClientConnectionActiveForAnyServer(param_1);
+  bVar2 = CL_IsLocalClientConnectionActiveForAnyServer(localClientNum);
   if (bVar2) {
-    CG_DrawWaterMark(param_1);
+    CG_DrawWaterMark(localClientNum);
   }
   return;
 }
@@ -161,39 +164,39 @@ void __cdecl CL_ScreenSP_DrawOverlay(LocalClientNum_t param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_ScreenSP_DrawUI(bool param_1)
+void __cdecl CL_ScreenSP_DrawUI(bool runLUI)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  connstate_t cVar3;
-  int iVar4;
+  LocalClientNum_t localClientNum;
+  connstate_t cVar2;
+  int iVar3;
   
-  LVar2 = CL_GetOnlyLocalClientNum();
+  localClientNum = CL_GetOnlyLocalClientNum();
   bVar1 = DB_IsDoingSPHotLoad();
   if (bVar1) {
     R_AddCmdClearScreen(0xf,'\0');
     UI_DrawConnectScreen();
     return;
   }
-  cVar3 = CL_GetLocalClientAnyConnectionState(LVar2);
-  if (cVar3 == CA_MAP_RESTART) {
+  cVar2 = CL_GetLocalClientAnyConnectionState(localClientNum);
+  if (cVar2 == CA_MAP_RESTART) {
     R_AddCmdClearScreen(0xf,'\0');
     return;
   }
-  UI_UpdateTime(LVar2,cls.realtime);
-  if (cVar3 == CA_DISCONNECTED) {
+  UI_UpdateTime(localClientNum,cls.realtime);
+  if (cVar2 == CA_DISCONNECTED) {
     R_AddCmdClearScreen(0xf,'\0');
   }
   else {
-    if (cVar3 == CA_LOADING) {
+    if (cVar2 == CA_LOADING) {
       R_AddCmdClearScreen(0xf,'\0');
-      if (!param_1) {
+      if (!runLUI) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_scrn_sp.cpp",0xee,
                            ASSERT_TYPE_ASSERT,"(runLUI)","%s");
       }
-      LUI_CoD_RunNoClientFrame(LVar2);
+      LUI_CoD_RunNoClientFrame(localClientNum);
       if (cls.displayScreenShotLoadingScreen != false) {
         UI_DrawScreenShotLoadingScreen();
         return;
@@ -201,11 +204,11 @@ void __cdecl CL_ScreenSP_DrawUI(bool param_1)
       UI_DrawConnectScreen();
       return;
     }
-    if (cVar3 == CA_ACTIVE) {
+    if (cVar2 == CA_ACTIVE) {
       bVar1 = Sys_IsRenderThread();
       if (bVar1) {
-        iVar4 = R_IsInRemoteScreenUpdate();
-        if (iVar4 != 0) {
+        iVar3 = R_IsInRemoteScreenUpdate();
+        if (iVar3 != 0) {
           R_AddCmdClearScreen(0xf,'\0');
           if (cls.startedMainThreadRenderLoop == 0) {
             if (cls.displayScreenShotLoadingScreen == false) {
@@ -222,8 +225,8 @@ void __cdecl CL_ScreenSP_DrawUI(bool param_1)
       Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x14423ce00);
     }
   }
-  if (param_1) {
-    LUI_CoD_RunNoClientFrame(LVar2);
+  if (runLUI) {
+    LUI_CoD_RunNoClientFrame(localClientNum);
   }
   return;
 }
@@ -249,55 +252,56 @@ void __cdecl CL_ScreenSP_DrawUI(bool param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __cdecl CL_ScreenSP_DrawGameScene(Scr_UpdateFrame_State param_1,bool *param_2)
+bool __cdecl CL_ScreenSP_DrawGameScene(Scr_UpdateFrame_State updateState,bool *outFrameToggled)
 
 {
-  int iVar1;
-  int iVar2;
-  bool bVar3;
-  bool bVar4;
-  LocalClientNum_t LVar5;
+  int animFrametime;
+  int serverTime;
+  bool bVar1;
+  bool bVar2;
+  LocalClientNum_t localClientNum;
   
-  LVar5 = CL_GetOnlyLocalClientNum();
-  if (param_2 == (bool *)0x0) {
+  localClientNum = CL_GetOnlyLocalClientNum();
+  if (outFrameToggled == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_scrn_sp.cpp",0x113,
                        ASSERT_TYPE_ASSERT,"(outFrameToggled)","%s");
   }
   R_SetupGlobalRenderingFeatures(1,false);
   Physics_WaitForAllCommandsToFinish();
-  bVar3 = CL_IsLocalClientConnectionActiveForAnyServer(LVar5);
-  if (bVar3) {
-    bVar3 = R_IsSortPending();
-    if (!bVar3) {
-      CL_MainSP_UpdateTransitionSettleBeforeClientFrame(LVar5);
-      iVar2 = com_time;
-      iVar1 = cls.animFrametime;
-      bVar3 = SV_IsDemoPlayingForClient();
-      CG_ViewSP_BeginFrame(LVar5,-(uint)bVar3 & SERVER,param_1,iVar2,iVar1);
-      CG_UpdateSSR(LVar5);
-      bVar3 = CG_PIP_IsActive(LVar5);
-      bVar4 = CG_PIP_IsRenderToTexture(LVar5);
-      CG_BlurScene_EnableCheck(LVar5);
-      if (((bVar4) && (bVar3)) && ((r_disablePIP->current).enabled == false)) {
-        CL_ScreenSP_CGameRendering(LVar5,param_1,1);
+  bVar1 = CL_IsLocalClientConnectionActiveForAnyServer(localClientNum);
+  if (bVar1) {
+    bVar1 = R_IsSortPending();
+    if (!bVar1) {
+      CL_MainSP_UpdateTransitionSettleBeforeClientFrame(localClientNum);
+      serverTime = com_time;
+      animFrametime = cls.animFrametime;
+      bVar1 = SV_IsDemoPlayingForClient();
+      CG_ViewSP_BeginFrame
+                (localClientNum,-(uint)bVar1 & SERVER,updateState,serverTime,animFrametime);
+      CG_UpdateSSR(localClientNum);
+      bVar1 = CG_PIP_IsActive(localClientNum);
+      bVar2 = CG_PIP_IsRenderToTexture(localClientNum);
+      CG_BlurScene_EnableCheck(localClientNum);
+      if (((bVar2) && (bVar1)) && ((r_disablePIP->current).enabled == false)) {
+        CL_ScreenSP_CGameRendering(localClientNum,updateState,1);
         R_IssueRenderCommandsEnd();
-        CG_PIP_DrawActiveFrame(LVar5,param_1,2);
-        CL_MainSP_UpdateTransitionSettleAfterClientFrame(LVar5);
-        bVar3 = true;
+        CG_PIP_DrawActiveFrame(localClientNum,updateState,2);
+        CL_MainSP_UpdateTransitionSettleAfterClientFrame(localClientNum);
+        bVar1 = true;
       }
       else {
-        CL_ScreenSP_CGameRendering(LVar5,param_1,3);
-        CL_MainSP_UpdateTransitionSettleAfterClientFrame(LVar5);
-        bVar3 = true;
+        CL_ScreenSP_CGameRendering(localClientNum,updateState,3);
+        CL_MainSP_UpdateTransitionSettleAfterClientFrame(localClientNum);
+        bVar1 = true;
       }
       goto LAB_141afcdaa;
     }
   }
-  bVar3 = false;
+  bVar1 = false;
 LAB_141afcdaa:
   CL_MainSP_TransientAutoPauseGame();
-  *param_2 = bVar3;
-  return bVar3;
+  *outFrameToggled = bVar1;
+  return bVar1;
 }
 

@@ -5,8 +5,8 @@
 
 hkDisplayPlane * __thiscall
 hkDisplayPlane::hkDisplayPlane
-          (hkDisplayPlane *this,hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,
-          hkVector4f *param_4)
+          (hkDisplayPlane *this,hkVector4f *normal,hkVector4f *perpToNormal,hkVector4f *center,
+          hkVector4f *extent)
 
 {
   ulong64 uVar1;
@@ -22,17 +22,17 @@ hkDisplayPlane::hkDisplayPlane
   *(__m128 *)&this->_padding_ = g_vectorfConstants[0x22];
   *(__m128 *)&this->_padding_ = g_vectorfConstants[0x23];
   this->_padding_ = (longlong)vftable;
-  uVar1 = (param_1->m_quad).m128_u64[1];
-  (this->m_normal).m_quad.m128_u64[0] = (param_1->m_quad).m128_u64[0];
+  uVar1 = (normal->m_quad).m128_u64[1];
+  (this->m_normal).m_quad.m128_u64[0] = (normal->m_quad).m128_u64[0];
   (this->m_normal).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_3->m_quad).m128_u64[1];
-  (this->m_center).m_quad.m128_u64[0] = (param_3->m_quad).m128_u64[0];
+  uVar1 = (center->m_quad).m128_u64[1];
+  (this->m_center).m_quad.m128_u64[0] = (center->m_quad).m128_u64[0];
   (this->m_center).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_2->m_quad).m128_u64[1];
-  (this->m_perpToNormal).m_quad.m128_u64[0] = (param_2->m_quad).m128_u64[0];
+  uVar1 = (perpToNormal->m_quad).m128_u64[1];
+  (this->m_perpToNormal).m_quad.m128_u64[0] = (perpToNormal->m_quad).m128_u64[0];
   (this->m_perpToNormal).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_4->m_quad).m128_u64[1];
-  (this->m_extent).m_quad.m128_u64[0] = (param_4->m_quad).m128_u64[0];
+  uVar1 = (extent->m_quad).m128_u64[1];
+  (this->m_extent).m_quad.m128_u64[0] = (extent->m_quad).m128_u64[0];
   (this->m_extent).m_quad.m128_u64[1] = uVar1;
   return this;
 }
@@ -103,23 +103,23 @@ hkVector4f * __thiscall hkDisplayPlane::getExtents(hkDisplayPlane *this)
 
 void __thiscall
 hkDisplayPlane::setParameters
-          (hkDisplayPlane *this,hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,
-          hkVector4f *param_4)
+          (hkDisplayPlane *this,hkVector4f *normal,hkVector4f *perpToNormal,hkVector4f *center,
+          hkVector4f *extent)
 
 {
   ulong64 uVar1;
   
-  uVar1 = (param_1->m_quad).m128_u64[1];
-  (this->m_normal).m_quad.m128_u64[0] = (param_1->m_quad).m128_u64[0];
+  uVar1 = (normal->m_quad).m128_u64[1];
+  (this->m_normal).m_quad.m128_u64[0] = (normal->m_quad).m128_u64[0];
   (this->m_normal).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_3->m_quad).m128_u64[1];
-  (this->m_center).m_quad.m128_u64[0] = (param_3->m_quad).m128_u64[0];
+  uVar1 = (center->m_quad).m128_u64[1];
+  (this->m_center).m_quad.m128_u64[0] = (center->m_quad).m128_u64[0];
   (this->m_center).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_2->m_quad).m128_u64[1];
-  (this->m_perpToNormal).m_quad.m128_u64[0] = (param_2->m_quad).m128_u64[0];
+  uVar1 = (perpToNormal->m_quad).m128_u64[1];
+  (this->m_perpToNormal).m_quad.m128_u64[0] = (perpToNormal->m_quad).m128_u64[0];
   (this->m_perpToNormal).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_4->m_quad).m128_u64[1];
-  (this->m_extent).m_quad.m128_u64[0] = (param_4->m_quad).m128_u64[0];
+  uVar1 = (extent->m_quad).m128_u64[1];
+  (this->m_extent).m_quad.m128_u64[0] = (extent->m_quad).m128_u64[0];
   (this->m_extent).m_quad.m128_u64[1] = uVar1;
   return;
 }
@@ -133,30 +133,30 @@ void __thiscall hkDisplayPlane::buildGeometry(hkDisplayPlane *this)
 
 {
   hkMemoryRouter *phVar1;
-  hkGeometry *phVar2;
+  hkGeometry *geometryOut;
   
   phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar1 == (hkMemoryRouter *)0x0) {
     phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
-  phVar2 = (hkGeometry *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x38);
-  if (phVar2 != (hkGeometry *)0x0) {
-    phVar2->_padding_ = 0;
-    *(undefined4 *)&phVar2->_padding_ = 0x1ffff;
-    phVar2->_padding_ = (longlong)hkGeometry::vftable;
-    *(undefined8 *)&phVar2->m_vertices = 0;
-    *(undefined4 *)&(phVar2->m_vertices).field_0x8 = 0;
-    *(undefined4 *)&(phVar2->m_vertices).field_0xc = 0x80000000;
-    *(undefined8 *)&phVar2->m_triangles = 0;
-    *(undefined4 *)&(phVar2->m_triangles).field_0x8 = 0;
-    *(undefined4 *)&(phVar2->m_triangles).field_0xc = 0x80000000;
+  geometryOut = (hkGeometry *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x38);
+  if (geometryOut != (hkGeometry *)0x0) {
+    geometryOut->_padding_ = 0;
+    *(undefined4 *)&geometryOut->_padding_ = 0x1ffff;
+    geometryOut->_padding_ = (longlong)hkGeometry::vftable;
+    *(undefined8 *)&geometryOut->m_vertices = 0;
+    *(undefined4 *)&(geometryOut->m_vertices).field_0x8 = 0;
+    *(undefined4 *)&(geometryOut->m_vertices).field_0xc = 0x80000000;
+    *(undefined8 *)&geometryOut->m_triangles = 0;
+    *(undefined4 *)&(geometryOut->m_triangles).field_0x8 = 0;
+    *(undefined4 *)&(geometryOut->m_triangles).field_0xc = 0x80000000;
   }
   if ((hkReferencedObject *)this->_padding_ != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this->_padding_);
   }
-  this->_padding_ = (longlong)phVar2;
+  this->_padding_ = (longlong)geometryOut;
   hkGeometryUtils::appendPlane
-            (&this->m_normal,&this->m_perpToNormal,&this->m_center,&this->m_extent,phVar2);
+            (&this->m_normal,&this->m_perpToNormal,&this->m_center,&this->m_extent,geometryOut);
   return;
 }
 
@@ -165,14 +165,14 @@ void __thiscall hkDisplayPlane::buildGeometry(hkDisplayPlane *this)
 
 void __thiscall
 hkDisplayPlane::getWireframeGeometry
-          (hkDisplayPlane *this,hkArrayBase<hkVector4f> *param_1,hkMemoryAllocator *param_2)
+          (hkDisplayPlane *this,hkArrayBase<hkVector4f> *lines,hkMemoryAllocator *a)
 
 {
   hkVector4f *phVar1;
   ulong64 uVar2;
   uint uVar3;
   hkMemoryAllocator *phVar4;
-  uint uVar5;
+  uint numElem;
   undefined1 local_48 [24];
   ulong64 *local_30;
   undefined4 local_28;
@@ -181,19 +181,19 @@ hkDisplayPlane::getWireframeGeometry
   undefined4 local_18;
   uint local_14;
   
-  uVar3 = param_1->m_capacityAndFlags & 0x3fffffff;
+  uVar3 = lines->m_capacityAndFlags & 0x3fffffff;
   if (uVar3 < 0xc) {
     uVar3 = uVar3 * 2;
     if (0x3ffffffe < uVar3) {
       uVar3 = 0x3ffffffe;
     }
-    uVar5 = 0xc;
+    numElem = 0xc;
     if (0xc < uVar3) {
-      uVar5 = uVar3;
+      numElem = uVar3;
     }
-    hkArrayUtil::_reserve(param_2,param_1,uVar5,0x10);
+    hkArrayUtil::_reserve(a,lines,numElem,0x10);
   }
-  param_1->m_size = 0xc;
+  lines->m_size = 0xc;
   local_48._8_8_ = (hkDefaultPropertyBag *)0x0;
   local_30 = (ulong64 *)0x0;
   local_48._0_8_ = hkGeometry::vftable;
@@ -207,51 +207,51 @@ hkDisplayPlane::getWireframeGeometry
   hkGeometryUtils::appendPlane
             (&this->m_normal,&this->m_perpToNormal,&this->m_center,&this->m_extent,
              (hkGeometry *)local_48);
-  phVar1 = param_1->m_data;
+  phVar1 = lines->m_data;
   uVar2 = local_30[1];
   (phVar1->m_quad).m128_u64[0] = *local_30;
   (phVar1->m_quad).m128_u64[1] = uVar2;
-  phVar1 = param_1->m_data;
+  phVar1 = lines->m_data;
   uVar2 = local_30[3];
   phVar1[1].m_quad.m128_u64[0] = local_30[2];
   phVar1[1].m_quad.m128_u64[1] = uVar2;
-  phVar1 = param_1->m_data;
+  phVar1 = lines->m_data;
   uVar2 = local_30[3];
   phVar1[2].m_quad.m128_u64[0] = local_30[2];
   phVar1[2].m_quad.m128_u64[1] = uVar2;
-  phVar1 = param_1->m_data;
+  phVar1 = lines->m_data;
   uVar2 = local_30[5];
   phVar1[3].m_quad.m128_u64[0] = local_30[4];
   phVar1[3].m_quad.m128_u64[1] = uVar2;
-  phVar1 = param_1->m_data;
+  phVar1 = lines->m_data;
   uVar2 = local_30[5];
   phVar1[4].m_quad.m128_u64[0] = local_30[4];
   phVar1[4].m_quad.m128_u64[1] = uVar2;
-  phVar1 = param_1->m_data;
+  phVar1 = lines->m_data;
   uVar2 = local_30[7];
   phVar1[5].m_quad.m128_u64[0] = local_30[6];
   phVar1[5].m_quad.m128_u64[1] = uVar2;
-  phVar1 = param_1->m_data;
+  phVar1 = lines->m_data;
   uVar2 = local_30[7];
   phVar1[6].m_quad.m128_u64[0] = local_30[6];
   phVar1[6].m_quad.m128_u64[1] = uVar2;
-  phVar1 = param_1->m_data;
+  phVar1 = lines->m_data;
   uVar2 = local_30[1];
   phVar1[7].m_quad.m128_u64[0] = *local_30;
   phVar1[7].m_quad.m128_u64[1] = uVar2;
-  phVar1 = param_1->m_data;
+  phVar1 = lines->m_data;
   uVar2 = local_30[1];
   phVar1[8].m_quad.m128_u64[0] = *local_30;
   phVar1[8].m_quad.m128_u64[1] = uVar2;
-  phVar1 = param_1->m_data;
+  phVar1 = lines->m_data;
   uVar2 = local_30[5];
   phVar1[9].m_quad.m128_u64[0] = local_30[4];
   phVar1[9].m_quad.m128_u64[1] = uVar2;
-  phVar1 = param_1->m_data;
+  phVar1 = lines->m_data;
   uVar2 = local_30[3];
   phVar1[10].m_quad.m128_u64[0] = local_30[2];
   phVar1[10].m_quad.m128_u64[1] = uVar2;
-  phVar1 = param_1->m_data;
+  phVar1 = lines->m_data;
   uVar2 = local_30[7];
   phVar1[0xb].m_quad.m128_u64[0] = local_30[6];
   phVar1[0xb].m_quad.m128_u64[1] = uVar2;

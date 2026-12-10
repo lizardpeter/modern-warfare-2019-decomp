@@ -16,7 +16,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14265BE20  ProcessPlatformBlockList  (online/online_blocklistsystem_xb3.cpp:35)
 
-bool __thiscall Online_BlockList::ProcessPlatformBlockList(Online_BlockList *this,int param_1)
+bool __thiscall
+Online_BlockList::ProcessPlatformBlockList(Online_BlockList *this,int controllerIndex)
 
 {
   int *piVar1;
@@ -51,7 +52,7 @@ bool __thiscall Online_BlockList::ProcessPlatformBlockList(Online_BlockList *thi
   undefined1 local_38 [16];
   
   local_78 = 0xfffffffffffffffe;
-  pXVar7 = Live_GetUsersXboxLiveContext(param_1);
+  pXVar7 = Live_GetUsersXboxLiveContext(controllerIndex);
   local_res18 = (longlong *)0x0;
   local_e8 = pXVar7;
   if (pXVar7 == (XboxLiveContext *)0x0) {
@@ -114,7 +115,7 @@ bool __thiscall Online_BlockList::ProcessPlatformBlockList(Online_BlockList *thi
                 create_task<Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__>__>
                           ((task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
                             *)local_38,pIVar5,(task_options *)local_d8);
-      local_f8.controllerIndex = param_1;
+      local_f8.controllerIndex = controllerIndex;
       local_f8.__this = this;
       Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>::
       then<<lambda_355431da82b1b6cface45a4091ede42a>_>(this_00,(task<void> *)local_48,&local_f8);
@@ -175,7 +176,7 @@ bool __thiscall Online_BlockList::ProcessPlatformBlockList(Online_BlockList *thi
 void __thiscall
 <lambda_355431da82b1b6cface45a4091ede42a>::operator()
           (<lambda_355431da82b1b6cface45a4091ede42a> *this,
-          task<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *param_1)
+          task<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *t)
 
 {
   longlong *plVar1;
@@ -186,9 +187,9 @@ void __thiscall
   int iVar6;
   IVectorView<Platform::String__> *pIVar7;
   exception *this_00;
-  String *pSVar8;
-  uint uVar9;
-  String *pSVar10;
+  String *stringXUID;
+  uint uVar8;
+  String *pSVar9;
   IVectorView<Platform::String__> *local_res18;
   undefined1 local_res20 [8];
   uint local_88 [2];
@@ -200,11 +201,11 @@ void __thiscall
   IVectorView<Platform::String__> *local_58 [4];
   
   local_60 = 0xfffffffffffffffe;
-  if (*(_Task_impl_base **)&param_1->_M_Impl == (_Task_impl_base *)0x0) {
+  if (*(_Task_impl_base **)&t->_M_Impl == (_Task_impl_base *)0x0) {
                     /* WARNING: Subroutine does not return */
     Concurrency::details::_DefaultTaskHelper::_NoCallOnDefaultTask_ErrorImpl();
   }
-  tVar5 = Concurrency::details::_Task_impl_base::_Wait(*(_Task_impl_base **)&param_1->_M_Impl);
+  tVar5 = Concurrency::details::_Task_impl_base::_Wait(*(_Task_impl_base **)&t->_M_Impl);
   if (tVar5 == canceled) {
     this_00 = (exception *)Concurrency::task_canceled::task_canceled((task_canceled *)local_58);
                     /* WARNING: Subroutine does not return */
@@ -212,7 +213,7 @@ void __thiscall
   }
   pIVar7 = Platform::Agile<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^,1>::
            Get((Agile<Windows::Foundation::Collections::IVectorView<Platform::String__>__,1> *)
-               (*(longlong *)&param_1->_M_Impl + 0x170));
+               (*(longlong *)&t->_M_Impl + 0x170));
   local_res18 = pIVar7;
   local_58[0] = pIVar7;
   if (pIVar7 != (IVectorView<Platform::String__> *)0x0) {
@@ -242,20 +243,20 @@ void __thiscall
     Com_Printf(0x19,
                "Retrieved blocklist size (%i) exceeds max blocklist size (%i), truncating list.\n");
   }
-  pSVar10 = (String *)0x0;
+  pSVar9 = (String *)0x0;
   while( true ) {
     iVar6 = (**(code **)(*(longlong *)pIVar7 + 0x38))(pIVar7,local_88);
     if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar6);
     }
-    uVar9 = (uint)pSVar10;
-    if (local_88[0] <= uVar9) {
+    uVar8 = (uint)pSVar9;
+    if (local_88[0] <= uVar8) {
       s_blockedList[this->controllerIndex].fetched = true;
       if (pIVar7 != (IVectorView<Platform::String__> *)0x0) {
         (**(code **)(*(longlong *)pIVar7 + 0x10))(pIVar7);
       }
-      plVar3 = *(longlong **)&(param_1->_M_Impl).field_0x8;
+      plVar3 = *(longlong **)&(t->_M_Impl).field_0x8;
       if (plVar3 != (longlong *)0x0) {
         LOCK();
         plVar1 = plVar3 + 1;
@@ -276,7 +277,7 @@ void __thiscall
       }
       return;
     }
-    if (999 < uVar9) {
+    if (999 < uVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_blocklistsystem_xb3.cpp"
                          ,0x3d,ASSERT_TYPE_ASSERT,"",
@@ -284,22 +285,22 @@ void __thiscall
                         );
     }
     local_80 = 0;
-    iVar6 = (**(code **)(*(longlong *)pIVar7 + 0x30))(pIVar7,pSVar10,&local_80);
+    iVar6 = (**(code **)(*(longlong *)pIVar7 + 0x30))(pIVar7,pSVar9,&local_80);
     if (iVar6 < 0) break;
-    pSVar8 = (String *)0x0;
+    stringXUID = (String *)0x0;
     if ((local_80 != 0) &&
-       (iVar6 = __Platform_WindowsDuplicateString(local_80,&local_78), pSVar8 = local_78, iVar6 < 0)
-       ) {
+       (iVar6 = __Platform_WindowsDuplicateString(local_80,&local_78), stringXUID = local_78,
+       iVar6 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar6);
     }
     __Platform_WindowsDeleteString(local_80);
-    local_68 = pSVar8;
-    ConvertPlatformStringToPlatformId(pSVar8,&local_70);
-    __Platform_WindowsDeleteString(pSVar8);
-    s_blockedList[this->controllerIndex].users[(longlong)pSVar10] = local_70;
+    local_68 = stringXUID;
+    ConvertPlatformStringToPlatformId(stringXUID,&local_70);
+    __Platform_WindowsDeleteString(stringXUID);
+    s_blockedList[this->controllerIndex].users[(longlong)pSVar9] = local_70;
     Online_BlockList::AddPlayerToPlatformList(this->__this,this->controllerIndex,local_70);
-    pSVar10 = (String *)(ulonglong)(uVar9 + 1);
+    pSVar9 = (String *)(ulonglong)(uVar8 + 1);
   }
                     /* WARNING: Subroutine does not return */
   __abi_WinRTraiseException(iVar6);
@@ -308,12 +309,12 @@ void __thiscall
 
 // 14265C450  _Callback  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/pplwin.h:49)
 
-void __cdecl Concurrency::details::_DefaultPPLTaskScheduler::_PPLTaskChore::_Callback(void *param_1)
+void __cdecl Concurrency::details::_DefaultPPLTaskScheduler::_PPLTaskChore::_Callback(void *_Args)
 
 {
-  (**(code **)((longlong)param_1 + 0x18))(*(undefined8 *)((longlong)param_1 + 0x20));
-  _Release_chore(param_1);
-  ::operator_delete(param_1,0x28);
+  (**(code **)((longlong)_Args + 0x18))(*(undefined8 *)((longlong)_Args + 0x20));
+  _Release_chore(_Args);
+  ::operator_delete(_Args,0x28);
   return;
 }
 
@@ -332,7 +333,7 @@ void __thiscall Concurrency::details::_RefCounter::~_RefCounter(_RefCounter *thi
 
 void __thiscall
 Concurrency::details::_DefaultPPLTaskScheduler::schedule
-          (_DefaultPPLTaskScheduler *this,_func___cdecl_void_void_ptr *param_1,void *param_2)
+          (_DefaultPPLTaskScheduler *this,_func___cdecl_void_void_ptr *_Proc,void *_Param)
 
 {
   int iVar1;
@@ -348,8 +349,8 @@ Concurrency::details::_DefaultPPLTaskScheduler::schedule
     (this_00->_M_Chore)._M_work = (void *)0x0;
     (this_00->_M_Chore)._M_callback = _PPLTaskChore::_Callback;
     (this_00->_M_Chore)._M_data = this_00;
-    this_00->_M_proc = param_1;
-    this_00->_M_param = param_2;
+    this_00->_M_proc = _Proc;
+    this_00->_M_param = _Param;
   }
   iVar1 = _Schedule_chore(&this_00->_M_Chore);
   if (iVar1 == 0) {
@@ -417,29 +418,29 @@ void __thiscall Concurrency::details::_RefCounter::_Destroy(_RefCounter *this)
 // 14265BD40  IsBlockedOnPlatform  (online/online_blocklistsystem_xb3.cpp:92)
 
 bool __thiscall
-Online_BlockList::IsBlockedOnPlatform(Online_BlockList *this,int param_1,ulong64 param_2)
+Online_BlockList::IsBlockedOnPlatform(Online_BlockList *this,int controllerIndex,ulong64 platformId)
 
 {
   <unnamed_type_s_blockedList> *p<Var1;
   uint uVar2;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_blocklistsystem_xb3.cpp"
                        ,0x5d,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (s_blockedList[param_1].fetched != false) {
+  if (s_blockedList[controllerIndex].fetched != false) {
     uVar2 = 0;
-    if (s_blockedList[param_1].numBlocked != 0) {
-      p<Var1 = s_blockedList + param_1;
+    if (s_blockedList[controllerIndex].numBlocked != 0) {
+      p<Var1 = s_blockedList + controllerIndex;
       do {
-        if (p<Var1->users[0] == param_2) {
+        if (p<Var1->users[0] == platformId) {
           return true;
         }
         uVar2 = uVar2 + 1;
         p<Var1 = (<unnamed_type_s_blockedList> *)(p<Var1->users + 1);
-      } while (uVar2 < s_blockedList[param_1].numBlocked);
+      } while (uVar2 < s_blockedList[controllerIndex].numBlocked);
     }
   }
   return false;
@@ -495,8 +496,8 @@ shared_ptr<Concurrency::scheduler_interface> * __cdecl Concurrency::get_ambient_
   code *pcVar1;
   bool bVar2;
   int iVar3;
-  exception_ptr *peVar4;
-  shared_ptr<Concurrency::scheduler_interface> *psVar5;
+  exception_ptr *_Ptr;
+  shared_ptr<Concurrency::scheduler_interface> *psVar4;
   undefined1 local_res8 [32];
   exception_ptr local_40;
   exception_ptr *local_30;
@@ -521,14 +522,14 @@ shared_ptr<Concurrency::scheduler_interface> * __cdecl Concurrency::get_ambient_
   }
   bVar2 = __ExceptionPtrToBool(&local_40);
   if (bVar2) {
-    peVar4 = std::exception_ptr::exception_ptr(local_20,&local_40);
+    _Ptr = std::exception_ptr::exception_ptr(local_20,&local_40);
                     /* WARNING: Subroutine does not return */
-    std::rethrow_exception(peVar4);
+    std::rethrow_exception(_Ptr);
   }
   std::_XGetLastError();
   pcVar1 = (code *)swi(3);
-  psVar5 = (shared_ptr<Concurrency::scheduler_interface> *)(*pcVar1)();
-  return psVar5;
+  psVar4 = (shared_ptr<Concurrency::scheduler_interface> *)(*pcVar1)();
+  return psVar4;
 }
 
 
@@ -601,10 +602,10 @@ Concurrency::details::_CancellationTokenRegistration::~_CancellationTokenRegistr
 // 1426591F0  invalid_operation  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/pplinterface.h:144)
 
 invalid_operation * __thiscall
-Concurrency::invalid_operation::invalid_operation(invalid_operation *this,char *param_1)
+Concurrency::invalid_operation::invalid_operation(invalid_operation *this,char *_Message)
 
 {
-  *(char **)&this->field_0x8 = param_1;
+  *(char **)&this->field_0x8 = _Message;
   *(undefined ***)this = vftable;
   return this;
 }
@@ -623,7 +624,7 @@ Concurrency::details::_CancellationTokenRegistration::_Invoke(_CancellationToken
   int iVar5;
   bool bVar6;
   
-  aVar3 = (atomic<long>)platform::GetCurrentThreadId();
+  aVar3 = (atomic<long>)details::platform::GetCurrentThreadId();
   LOCK();
   bVar6 = this->_M_state == (atomic<long>)0x0;
   if (bVar6) {
@@ -683,13 +684,13 @@ void __thiscall Concurrency::details::_TaskProcHandle::~_TaskProcHandle(_TaskPro
 
 // 14265EC60  _RunChoreBridge  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/pplwin.h:159)
 
-void __cdecl Concurrency::details::_TaskProcHandle::_RunChoreBridge(void *param_1)
+void __cdecl Concurrency::details::_TaskProcHandle::_RunChoreBridge(void *_Parameter)
 
 {
-  (**(code **)(*(longlong *)param_1 + 8))();
+  (**(code **)(*(longlong *)_Parameter + 8))();
                     /* WARNING: Could not recover jumptable at 0x00014265ec8e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*(code *)**(undefined8 **)param_1)(param_1,1);
+  (*(code *)**(undefined8 **)_Parameter)(_Parameter,1);
   return;
 }
 
@@ -712,10 +713,10 @@ void __cdecl Concurrency::details::_DefaultTaskHelper::_NoCallOnDefaultTask_Erro
 
 // 142659210  runtime_error  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/stdexcept:170)
 
-runtime_error * __thiscall std::runtime_error::runtime_error(runtime_error *this,char *param_1)
+runtime_error * __thiscall std::runtime_error::runtime_error(runtime_error *this,char *_Message)
 
 {
-  *(char **)&this->field_0x8 = param_1;
+  *(char **)&this->field_0x8 = _Message;
   *(undefined ***)this = vftable;
   return this;
 }
@@ -813,11 +814,11 @@ Platform::Agile<Windows::Foundation::Collections::IVectorView<Platform::String_^
   code *pcVar1;
   IUnknown *pIVar2;
   longlong *plVar3;
-  HRESULT HVar4;
-  long lVar5;
-  int iVar6;
-  void **ppvVar7;
-  IVectorView<Platform::String__> *pIVar8;
+  HRESULT __hrArg;
+  long __hrArg_00;
+  int iVar4;
+  void **ppvVar5;
+  IVectorView<Platform::String__> *pIVar6;
   IVectorView<Platform::String__> *local_res8;
   longlong *local_res10;
   ulong64 local_res18;
@@ -825,34 +826,34 @@ Platform::Agile<Windows::Foundation::Collections::IVectorView<Platform::String_^
   
   if ((this->_agileState == AgilePointer) ||
      (this->_object == (IVectorView<Platform::String__> *)0x0)) {
-    pIVar8 = this->_object;
+    pIVar6 = this->_object;
   }
   else {
-    HVar4 = CoGetContextToken(&local_res18);
-    if (HVar4 < 0) {
+    __hrArg = CoGetContextToken(&local_res18);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(HVar4);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (local_res18 != this->_contextToken) {
       local_res8 = (IVectorView<Platform::String__> *)0x0;
-      lVar5 = Platform::Details::GetProxyImpl
-                        ((IUnknown *)this->_object,
-                         (_GUID *)&
-                                  __uuidof__AU__IVectorView_PE_AAVString_Platform___Collections_Foundation_Windows__
-                         ,(IUnknown *)(this->_contextCallback).ptr_,(IUnknown **)&local_res8);
-      if (lVar5 < 0) {
+      __hrArg_00 = Platform::Details::GetProxyImpl
+                             ((IUnknown *)this->_object,
+                              (_GUID *)&
+                                       __uuidof__AU__IVectorView_PE_AAVString_Platform___Collections_Foundation_Windows__
+                              ,(IUnknown *)(this->_contextCallback).ptr_,(IUnknown **)&local_res8);
+      if (__hrArg_00 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(lVar5);
+        __abi_WinRTraiseException(__hrArg_00);
       }
       if (this->_agileState == Unknown) {
         local_res10 = (longlong *)0x0;
         pcVar1 = (code *)**(undefined8 **)local_res8;
         local_res20 = (ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>)&local_res10;
-        ppvVar7 = Microsoft::WRL::Details::ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>::
+        ppvVar5 = Microsoft::WRL::Details::ComPtrRef<Microsoft::WRL::ComPtr<IAgileObject>_>::
                   operator_void____(&local_res20);
-        iVar6 = (*pcVar1)(local_res8,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,ppvVar7);
+        iVar4 = (*pcVar1)(local_res8,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,ppvVar5);
         plVar3 = local_res10;
-        if (iVar6 == 0) {
+        if (iVar4 == 0) {
           this->_agileState = AgilePointer;
           this->_contextToken = 0;
           pIVar2 = (this->_contextCallback).ptr_;
@@ -860,9 +861,9 @@ Platform::Agile<Windows::Foundation::Collections::IVectorView<Platform::String_^
             (this->_contextCallback).ptr_ = (IUnknown *)0x0;
             (**(code **)((longlong)*pIVar2 + 0x10))();
           }
-          pIVar8 = this->_object;
-          if (pIVar8 != (IVectorView<Platform::String__> *)0x0) {
-            (**(code **)(*(longlong *)pIVar8 + 8))(pIVar8);
+          pIVar6 = this->_object;
+          if (pIVar6 != (IVectorView<Platform::String__> *)0x0) {
+            (**(code **)(*(longlong *)pIVar6 + 8))(pIVar6);
           }
           plVar3 = local_res10;
           if (local_res10 != (longlong *)0x0) {
@@ -870,10 +871,10 @@ Platform::Agile<Windows::Foundation::Collections::IVectorView<Platform::String_^
             (**(code **)(*plVar3 + 0x10))();
           }
           if (local_res8 == (IVectorView<Platform::String__> *)0x0) {
-            return pIVar8;
+            return pIVar6;
           }
           (**(code **)(*(longlong *)local_res8 + 0x10))();
-          return pIVar8;
+          return pIVar6;
         }
         this->_agileState = NonAgilePointer;
         if (local_res10 != (longlong *)0x0) {
@@ -881,22 +882,22 @@ Platform::Agile<Windows::Foundation::Collections::IVectorView<Platform::String_^
           (**(code **)(*plVar3 + 0x10))();
         }
       }
-      pIVar8 = local_res8;
+      pIVar6 = local_res8;
       if (local_res8 != (IVectorView<Platform::String__> *)0x0) {
         (**(code **)(*(longlong *)local_res8 + 8))();
       }
       if (local_res8 == (IVectorView<Platform::String__> *)0x0) {
-        return pIVar8;
+        return pIVar6;
       }
       (**(code **)(*(longlong *)local_res8 + 0x10))();
-      return pIVar8;
+      return pIVar6;
     }
-    pIVar8 = this->_object;
+    pIVar6 = this->_object;
   }
-  if (pIVar8 != (IVectorView<Platform::String__> *)0x0) {
-    (**(code **)(*(longlong *)pIVar8 + 8))(pIVar8);
+  if (pIVar6 != (IVectorView<Platform::String__> *)0x0) {
+    (**(code **)(*(longlong *)pIVar6 + 8))(pIVar6);
   }
-  return pIVar8;
+  return pIVar6;
 }
 
 
@@ -986,37 +987,38 @@ Concurrency::details::_TaskCollectionBaseImpl::_Complete(_TaskCollectionBaseImpl
 // 142658870  atomic_compare_exchange<long>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/pplinterface.h:239)
 
 long __cdecl
-Concurrency::details::atomic_compare_exchange<long>(atomic<long> *param_1,long param_2,long param_3)
+Concurrency::details::atomic_compare_exchange<long>
+          (atomic<long> *_Target,long _Exchange,long _Comparand)
 
 {
   atomic<long> aVar1;
   bool bVar2;
   
   LOCK();
-  aVar1 = *param_1;
-  bVar2 = (atomic<long>)param_3 == aVar1;
+  aVar1 = *_Target;
+  bVar2 = (atomic<long>)_Comparand == aVar1;
   if (bVar2) {
-    *param_1 = (atomic<long>)param_2;
-    aVar1 = (atomic<long>)param_3;
+    *_Target = (atomic<long>)_Exchange;
+    aVar1 = (atomic<long>)_Comparand;
   }
   UNLOCK();
   if (!bVar2) {
-    param_3 = (long)aVar1;
+    _Comparand = (long)aVar1;
   }
-  return param_3;
+  return _Comparand;
 }
 
 
 // 142658890  atomic_exchange<long>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/pplinterface.h:247)
 
-long __cdecl Concurrency::details::atomic_exchange<long>(atomic<long> *param_1,long param_2)
+long __cdecl Concurrency::details::atomic_exchange<long>(atomic<long> *_Target,long _Value)
 
 {
   atomic<long> aVar1;
   
   LOCK();
-  aVar1 = *param_1;
-  *param_1 = (atomic<long>)param_2;
+  aVar1 = *_Target;
+  *_Target = (atomic<long>)_Value;
   UNLOCK();
   return (long)aVar1;
 }
@@ -1035,10 +1037,10 @@ void __thiscall std::exception_ptr::~exception_ptr(exception_ptr *this)
 // 1426591C0  exception_ptr  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/exception:257)
 
 exception_ptr * __thiscall
-std::exception_ptr::exception_ptr(exception_ptr *this,exception_ptr *param_1)
+std::exception_ptr::exception_ptr(exception_ptr *this,exception_ptr *_Rhs)
 
 {
-  __ExceptionPtrCopy(this,param_1);
+  __ExceptionPtrCopy(this,_Rhs);
   return this;
 }
 
@@ -1048,7 +1050,7 @@ std::exception_ptr::exception_ptr(exception_ptr *this,exception_ptr *param_1)
 Agile<Windows::Foundation::Collections::IVectorView<Platform::String__>__,1> * __thiscall
 Platform::Agile<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^,1>::operator=
           (Agile<Windows::Foundation::Collections::IVectorView<Platform::String__>__,1> *this,
-          IVectorView<Platform::String__> *param_1)
+          IVectorView<Platform::String__> *object)
 
 {
   IUnknown IVar1;
@@ -1068,10 +1070,10 @@ Platform::Agile<Windows::Foundation::Collections::IVectorView<Platform::String_^
   local_40._contextToken = 0;
   local_40._agileState = Unknown;
   pIVar3 = local_40._object;
-  if (param_1 != (IVectorView<Platform::String__> *)0x0) {
+  if (object != (IVectorView<Platform::String__> *)0x0) {
     local_res10 = (longlong *)0x0;
-    iVar5 = (*(code *)**(undefined8 **)param_1)
-                      (param_1,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,&local_res10,in_R9,
+    iVar5 = (*(code *)**(undefined8 **)object)
+                      (object,&_GUID_94ea2b94_e9cc_49e0_c0ff_ee64ca8f5b90,&local_res10,in_R9,
                        0xfffffffffffffffe);
     if (iVar5 == 0) {
       local_40._agileState = AgilePointer;
@@ -1106,11 +1108,11 @@ Platform::Agile<Windows::Foundation::Collections::IVectorView<Platform::String_^
       (**(code **)(*plVar2 + 0x10))();
     }
     pIVar3 = local_40._object;
-    if ((param_1 != local_40._object) &&
-       ((**(code **)(*(longlong *)param_1 + 8))(param_1), pIVar3 = param_1,
+    if ((object != local_40._object) &&
+       ((**(code **)(*(longlong *)object + 8))(object), pIVar3 = object,
        local_40._object != (IVectorView<Platform::String__> *)0x0)) {
       (**(code **)(*(longlong *)local_40._object + 0x10))();
-      pIVar3 = param_1;
+      pIVar3 = object;
     }
   }
   local_40._object = pIVar3;
@@ -1157,7 +1159,7 @@ Platform::Agile<Windows::Foundation::Collections::IVectorView<Platform::String_^
 void __thiscall
 Platform::Agile<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^,1>::Swap
           (Agile<Windows::Foundation::Collections::IVectorView<Platform::String__>__,1> *this,
-          Agile<Windows::Foundation::Collections::IVectorView<Platform::String__>__,1> *param_1)
+          Agile<Windows::Foundation::Collections::IVectorView<Platform::String__>__,1> *object)
 
 {
   ComPtr<IUnknown> *pCVar1;
@@ -1178,7 +1180,7 @@ Platform::Agile<Windows::Foundation::Collections::IVectorView<Platform::String_^
     (**(code **)(*(longlong *)pIVar4 + 8))();
     pIVar8 = this->_object;
   }
-  pIVar5 = param_1->_object;
+  pIVar5 = object->_object;
   if (pIVar5 != pIVar8) {
     if (pIVar5 != (IVectorView<Platform::String__> *)0x0) {
       (**(code **)(*(longlong *)pIVar5 + 8))(pIVar5);
@@ -1189,21 +1191,21 @@ Platform::Agile<Windows::Foundation::Collections::IVectorView<Platform::String_^
     }
     this->_object = pIVar5;
   }
-  pIVar8 = param_1->_object;
+  pIVar8 = object->_object;
   if (pIVar4 != pIVar8) {
     if (pIVar4 != (IVectorView<Platform::String__> *)0x0) {
       (**(code **)(*(longlong *)pIVar4 + 8))(pIVar4);
-      pIVar8 = param_1->_object;
+      pIVar8 = object->_object;
     }
     if (pIVar8 != (IVectorView<Platform::String__> *)0x0) {
       (**(code **)(*(longlong *)pIVar8 + 0x10))();
     }
-    param_1->_object = pIVar4;
+    object->_object = pIVar4;
   }
   if (pIVar4 != (IVectorView<Platform::String__> *)0x0) {
     (**(code **)(*(longlong *)pIVar4 + 0x10))(pIVar4);
   }
-  pCVar1 = &param_1->_contextCallback;
+  pCVar1 = &object->_contextCallback;
   pCVar2 = &this->_contextCallback;
   pIVar10 = (IUnknown *)0x0;
   pIVar9 = pIVar10;
@@ -1226,11 +1228,11 @@ Platform::Agile<Windows::Foundation::Collections::IVectorView<Platform::String_^
     (**(code **)((longlong)*pIVar10 + 0x10))();
   }
   uVar7 = this->_contextToken;
-  this->_contextToken = param_1->_contextToken;
-  param_1->_contextToken = uVar7;
+  this->_contextToken = object->_contextToken;
+  object->_contextToken = uVar7;
   AVar3 = this->_agileState;
-  this->_agileState = param_1->_agileState;
-  param_1->_agileState = AVar3;
+  this->_agileState = object->_agileState;
+  object->_agileState = AVar3;
   return;
 }
 
@@ -1258,16 +1260,16 @@ Platform::Agile<Windows::Foundation::Collections::IVectorView<Platform::String_^
 {
   IVectorView<Platform::String__> *This;
   IUnknown *pIVar1;
-  HRESULT HVar2;
+  HRESULT __hrArg;
   ulong64 local_res8;
   
   This = this->_object;
   if (This != (IVectorView<Platform::String__> *)0x0) {
     this->_object = (IVectorView<Platform::String__> *)0x0;
-    HVar2 = CoGetContextToken(&local_res8);
-    if (HVar2 < 0) {
+    __hrArg = CoGetContextToken(&local_res8);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(HVar2);
+      __abi_WinRTraiseException(__hrArg);
     }
     if (((this->_contextToken == 0) ||
         (pIVar1 = (this->_contextCallback).ptr_, pIVar1 == (IUnknown *)0x0)) ||
@@ -1291,11 +1293,11 @@ Platform::Agile<Windows::Foundation::Collections::IVectorView<Platform::String_^
 
 // 14265FF90  rethrow_exception  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/exception:357)
 
-void __cdecl std::rethrow_exception(exception_ptr *param_1)
+void __cdecl std::rethrow_exception(exception_ptr *_Ptr)
 
 {
                     /* WARNING: Subroutine does not return */
-  exception_ptr::_RethrowException(param_1);
+  exception_ptr::_RethrowException(_Ptr);
 }
 
 
@@ -1329,7 +1331,7 @@ std::make_exception_ptr<Platform::Exception__>
 
 void __thiscall
 Concurrency::details::_CancellationTokenState::_RegisterCallback
-          (_CancellationTokenState *this,_CancellationTokenRegistration *param_1)
+          (_CancellationTokenState *this,_CancellationTokenRegistration *_PRegistration)
 
 {
   bool bVar1;
@@ -1337,12 +1339,12 @@ Concurrency::details::_CancellationTokenState::_RegisterCallback
   _Node *p_Var3;
   
   LOCK();
-  param_1->_M_state = (atomic<long>)0x0;
+  _PRegistration->_M_state = (atomic<long>)0x0;
   UNLOCK();
   LOCK();
-  *(int *)&param_1->_padding_ = (int)param_1->_padding_ + 1;
+  *(int *)&_PRegistration->_padding_ = (int)_PRegistration->_padding_ + 1;
   UNLOCK();
-  param_1->_M_pTokenState = this;
+  _PRegistration->_M_pTokenState = this;
   bVar1 = true;
   if (this->_M_stateFlag == (atomic<long>)0x0) {
     iVar2 = _Mtx_lock();
@@ -1356,7 +1358,7 @@ Concurrency::details::_CancellationTokenState::_RegisterCallback
         p_Var3 = (_Node *)0x0;
       }
       else {
-        p_Var3->_M_token = param_1;
+        p_Var3->_M_token = _PRegistration;
         p_Var3->_M_next = (_Node *)0x0;
       }
       if ((this->_M_registrations)._M_begin == (_Node *)0x0) {
@@ -1375,7 +1377,7 @@ Concurrency::details::_CancellationTokenState::_RegisterCallback
       return;
     }
   }
-  _CancellationTokenRegistration::_Invoke(param_1);
+  _CancellationTokenRegistration::_Invoke(_PRegistration);
   return;
 }
 
@@ -1384,7 +1386,7 @@ Concurrency::details::_CancellationTokenState::_RegisterCallback
 
 void __thiscall
 Concurrency::details::_CancellationTokenState::_DeregisterCallback
-          (_CancellationTokenState *this,_CancellationTokenRegistration *param_1)
+          (_CancellationTokenState *this,_CancellationTokenRegistration *_PRegistration)
 
 {
   longlong *plVar1;
@@ -1395,83 +1397,83 @@ Concurrency::details::_CancellationTokenState::_DeregisterCallback
   int iVar6;
   atomic<long> aVar7;
   atomic<long> aVar8;
+  _Node *ptr;
   _Node *p_Var9;
-  _Node *p_Var10;
-  bool bVar11;
+  bool bVar10;
   
-  bVar11 = false;
+  bVar10 = false;
   iVar6 = _Mtx_lock(&this->_M_listLock);
   if (iVar6 != 0) {
     std::_Throw_C_error(iVar6);
   }
   p_Var4 = (this->_M_registrations)._M_begin;
   if (p_Var4 == (_Node *)0x0) {
-    bVar11 = true;
+    bVar10 = true;
   }
   else {
-    p_Var10 = (_Node *)0x0;
+    p_Var9 = (_Node *)0x0;
     do {
-      p_Var9 = p_Var4;
-      if (p_Var9->_M_token == param_1) {
-        if (p_Var10 == (_Node *)0x0) {
-          (this->_M_registrations)._M_begin = p_Var9->_M_next;
+      ptr = p_Var4;
+      if (ptr->_M_token == _PRegistration) {
+        if (p_Var9 == (_Node *)0x0) {
+          (this->_M_registrations)._M_begin = ptr->_M_next;
         }
         else {
-          p_Var10->_M_next = p_Var9->_M_next;
+          p_Var9->_M_next = ptr->_M_next;
         }
-        if (p_Var9->_M_next == (_Node *)0x0) {
-          (this->_M_registrations)._M_last = p_Var10;
+        if (ptr->_M_next == (_Node *)0x0) {
+          (this->_M_registrations)._M_last = p_Var9;
         }
-        ::operator_delete(p_Var9,0x10);
+        ::operator_delete(ptr,0x10);
         break;
       }
-      p_Var4 = p_Var9->_M_next;
-      p_Var10 = p_Var9;
-    } while (p_Var9->_M_next != (_Node *)0x0);
+      p_Var4 = ptr->_M_next;
+      p_Var9 = ptr;
+    } while (ptr->_M_next != (_Node *)0x0);
     LOCK();
-    param_1->_M_state = (atomic<long>)0x2;
+    _PRegistration->_M_state = (atomic<long>)0x2;
     UNLOCK();
     LOCK();
-    plVar1 = &param_1->_padding_;
+    plVar1 = &_PRegistration->_padding_;
     lVar5 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
     if ((int)lVar5 == 1) {
-      (**(code **)(param_1->_padding_ + 8))(param_1);
+      (**(code **)(_PRegistration->_padding_ + 8))(_PRegistration);
     }
   }
   iVar6 = _Mtx_unlock(&this->_M_listLock);
   if (iVar6 != 0) {
     std::_Throw_C_error(iVar6);
   }
-  if (bVar11) {
+  if (bVar10) {
     LOCK();
-    aVar7 = param_1->_M_state;
-    bVar11 = aVar7 == (atomic<long>)0x0;
-    if (bVar11) {
-      param_1->_M_state = (atomic<long>)0x1;
+    aVar7 = _PRegistration->_M_state;
+    bVar10 = aVar7 == (atomic<long>)0x0;
+    if (bVar10) {
+      _PRegistration->_M_state = (atomic<long>)0x1;
       aVar7 = (atomic<long>)0x0;
     }
     UNLOCK();
-    if (((!bVar11) && (2 < (int)aVar7 - 1U)) &&
-       (aVar8 = (atomic<long>)platform::GetCurrentThreadId(), aVar7 != aVar8)) {
+    if (((!bVar10) && (2 < (int)aVar7 - 1U)) &&
+       (aVar8 = (atomic<long>)details::platform::GetCurrentThreadId(), aVar7 != aVar8)) {
       LOCK();
-      aVar7 = param_1->_M_state;
-      param_1->_M_state = (atomic<long>)0x2;
+      aVar7 = _PRegistration->_M_state;
+      _PRegistration->_M_state = (atomic<long>)0x2;
       UNLOCK();
       if (aVar7 != (atomic<long>)0x3) {
-        pmVar2 = &param_1->_M_Mutex;
+        pmVar2 = &_PRegistration->_M_Mutex;
         iVar6 = _Mtx_lock(pmVar2);
         if (iVar6 != 0) {
           std::_Throw_C_error(iVar6);
         }
-        cVar3 = param_1->_M_signaled;
+        cVar3 = _PRegistration->_M_signaled;
         while (cVar3 == '\0') {
-          iVar6 = _Cnd_wait(&param_1->_M_CondVar,pmVar2);
+          iVar6 = _Cnd_wait(&_PRegistration->_M_CondVar,pmVar2);
           if (iVar6 != 0) {
             std::_Throw_C_error(iVar6);
           }
-          cVar3 = param_1->_M_signaled;
+          cVar3 = _PRegistration->_M_signaled;
         }
         iVar6 = _Mtx_unlock(pmVar2);
         if (iVar6 != 0) {
@@ -1489,15 +1491,15 @@ Concurrency::details::_CancellationTokenState::_DeregisterCallback
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
           (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
-           *param_1)
+           *__objArg)
 
 {
-  if (param_1 !=
+  if (__objArg !=
       (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
        *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142658868. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -1506,7 +1508,7 @@ __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::AsyncOperationCompletedHand
 
 // 14265C3D0  _Bridge  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/ppltasks.h:473)
 
-void __cdecl Concurrency::details::_TaskProcThunk::_Bridge(void *param_1)
+void __cdecl Concurrency::details::_TaskProcThunk::_Bridge(void *_PData)
 
 {
   longlong *plVar1;
@@ -1515,14 +1517,14 @@ void __cdecl Concurrency::details::_TaskProcThunk::_Bridge(void *param_1)
   undefined8 uVar2;
   
   uVar2 = 0xfffffffffffffffe;
-  if (*(longlong **)((longlong)param_1 + 0x38) != (longlong *)0x0) {
-    (**(code **)(**(longlong **)((longlong)param_1 + 0x38) + 0x10))();
-    plVar1 = *(longlong **)((longlong)param_1 + 0x38);
+  if (*(longlong **)((longlong)_PData + 0x38) != (longlong *)0x0) {
+    (**(code **)(**(longlong **)((longlong)_PData + 0x38) + 0x10))();
+    plVar1 = *(longlong **)((longlong)_PData + 0x38);
     if (plVar1 != (longlong *)0x0) {
-      (**(code **)(*plVar1 + 0x20))(plVar1,plVar1 != param_1,in_R8,in_R9,uVar2);
-      *(undefined8 *)((longlong)param_1 + 0x38) = 0;
+      (**(code **)(*plVar1 + 0x20))(plVar1,plVar1 != _PData,in_R8,in_R9,uVar2);
+      *(undefined8 *)((longlong)_PData + 0x38) = 0;
     }
-    ::operator_delete(param_1,0x40);
+    ::operator_delete(_PData,0x40);
     return;
   }
   std::_Xbad_function_call();
@@ -1535,17 +1537,17 @@ void __cdecl Concurrency::details::_TaskProcThunk::_Bridge(void *param_1)
 void __thiscall Concurrency::details::_TaskProcThunk::_Holder::~_Holder(_Holder *this)
 
 {
+  _TaskProcThunk *ptr;
   _TaskProcThunk *p_Var1;
-  _TaskProcThunk *p_Var2;
   
-  p_Var1 = this->_M_pThunk;
-  if (p_Var1 != (_TaskProcThunk *)0x0) {
-    p_Var2 = *(_TaskProcThunk **)&(p_Var1->_M_func).field_0x38;
-    if (p_Var2 != (_TaskProcThunk *)0x0) {
-      (**(code **)(*(longlong *)&p_Var2->_M_func + 0x20))(p_Var2,p_Var2 != p_Var1);
-      *(undefined8 *)&(p_Var1->_M_func).field_0x38 = 0;
+  ptr = this->_M_pThunk;
+  if (ptr != (_TaskProcThunk *)0x0) {
+    p_Var1 = *(_TaskProcThunk **)&(ptr->_M_func).field_0x38;
+    if (p_Var1 != (_TaskProcThunk *)0x0) {
+      (**(code **)(*(longlong *)&p_Var1->_M_func + 0x20))(p_Var1,p_Var1 != ptr);
+      *(undefined8 *)&(ptr->_M_func).field_0x38 = 0;
     }
-    ::operator_delete(p_Var1,0x40);
+    ::operator_delete(ptr,0x40);
     return;
   }
   return;
@@ -1557,7 +1559,7 @@ void __thiscall Concurrency::details::_TaskProcThunk::_Holder::~_Holder(_Holder 
 
 void __cdecl
 Concurrency::details::_ScheduleFuncWithAutoInline
-          (function<void___cdecl(void)> *param_1,_TaskInliningMode param_2)
+          (function<void___cdecl(void)> *_Func,_TaskInliningMode _InliningMode)
 
 {
   int *piVar1;
@@ -1582,14 +1584,14 @@ Concurrency::details::_ScheduleFuncWithAutoInline
   }
   else {
     ppuVar6[7] = (undefined *)0x0;
-    puVar4 = *(undefined8 **)&param_1->field_0x38;
+    puVar4 = *(undefined8 **)&_Func->field_0x38;
     local_res20 = ppuVar6;
     if (puVar4 != (undefined8 *)0x0) {
       puVar7 = (undefined *)(**(code **)*puVar4)(puVar4,ppuVar6);
       ppuVar6[7] = puVar7;
     }
   }
-  if (param_2 != _ForceInline) {
+  if (_InliningMode != _ForceInline) {
     psVar8 = get_ambient_scheduler();
     plVar9 = (longlong *)0x0;
     if (*(longlong *)&psVar8->field_0x8 != 0) {
@@ -1662,10 +1664,10 @@ void __thiscall Concurrency::details::_ContextCallback::~_ContextCallback(_Conte
 int __cdecl
 std::
 _Callback_once<std::tuple<<lambda_0e64988457575224279dcb6d61e61bdd>_&&,std::exception_ptr_&>,std::integer_sequence<unsigned___int64,0>,1>
-          (void *param_1,void *param_2,void **param_3)
+          (void *__formal,void *_Pv,void **__formal_2)
 
 {
-  <lambda_0e64988457575224279dcb6d61e61bdd>::operator()(*(void **)((longlong)param_2 + 8));
+  <lambda_0e64988457575224279dcb6d61e61bdd>::operator()(*(void **)((longlong)_Pv + 8));
   return 1;
 }
 
@@ -1702,8 +1704,8 @@ void __thiscall Concurrency::details::_ExceptionHolder::~_ExceptionHolder(_Excep
 {
   void *pvVar1;
   code *pcVar2;
-  void *pvVar3;
-  ulonglong uVar4;
+  void *ptr;
+  ulonglong size;
   
   if (this->_M_exceptionObserved == (atomic<long>)0x0) {
     ReportUnhandledError(this);
@@ -1713,17 +1715,17 @@ void __thiscall Concurrency::details::_ExceptionHolder::~_ExceptionHolder(_Excep
   }
   pvVar1 = *(void **)&(this->_M_stackTrace)._M_frames;
   if (pvVar1 != (void *)0x0) {
-    uVar4 = (*(longlong *)&(this->_M_stackTrace)._M_frames.field_0x10 - (longlong)pvVar1 >> 3) * 8;
-    pvVar3 = pvVar1;
-    if (0xfff < uVar4) {
-      uVar4 = uVar4 + 0x27;
-      pvVar3 = *(void **)((longlong)pvVar1 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar3))) {
+    size = (*(longlong *)&(this->_M_stackTrace)._M_frames.field_0x10 - (longlong)pvVar1 >> 3) * 8;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
     *(undefined8 *)&(this->_M_stackTrace)._M_frames = 0;
     *(undefined8 *)&(this->_M_stackTrace)._M_frames.field_0x8 = 0;
     *(undefined8 *)&(this->_M_stackTrace)._M_frames.field_0x10 = 0;
@@ -1739,15 +1741,15 @@ void __thiscall
 Concurrency::details::_ExceptionHolder::_RethrowUserException(_ExceptionHolder *this)
 
 {
-  exception_ptr *peVar1;
+  exception_ptr *_Ptr;
   exception_ptr local_18;
   
   if (this->_M_exceptionObserved == (atomic<long>)0x0) {
     atomic_exchange<long>(&this->_M_exceptionObserved,1);
   }
-  peVar1 = std::exception_ptr::exception_ptr(&local_18,&this->_M_stdException);
+  _Ptr = std::exception_ptr::exception_ptr(&local_18,&this->_M_stdException);
                     /* WARNING: Subroutine does not return */
-  std::rethrow_exception(peVar1);
+  std::rethrow_exception(_Ptr);
 }
 
 
@@ -1758,11 +1760,11 @@ Platform::Details::
 __abi_FunctorCapture<<lambda_2bace145b5380a540a6a162e8efc7f06>,void,Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>_^,enum_Windows::Foundation::AsyncStatus>
 ::Invoke(void *this,
         IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
-        *param_1,AsyncStatus param_2)
+        *<__args_0>,AsyncStatus <__args_1>)
 
 {
   <lambda_2bace145b5380a540a6a162e8efc7f06>::operator()
-            ((void *)((longlong)this + 8),param_1,param_2);
+            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
   return;
 }
 
@@ -1770,59 +1772,59 @@ __abi_FunctorCapture<<lambda_2bace145b5380a540a6a162e8efc7f06>,void,Windows::Fou
 // 14265FD00  deallocate  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/xmemory0:990)
 
 void __thiscall
-std::allocator<void_*>::deallocate(allocator<void_*> *this,void **param_1,ulong64 param_2)
+std::allocator<void_*>::deallocate(allocator<void_*> *this,void **_Ptr,ulong64 _Count)
 
 {
-  void **ppvVar1;
-  ulonglong uVar2;
+  void **ptr;
+  ulonglong size;
   
-  uVar2 = param_2 * 8;
-  ppvVar1 = param_1;
-  if (0xfff < uVar2) {
-    ppvVar1 = param_1[-1];
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)ppvVar1))) {
+  size = _Count * 8;
+  ptr = _Ptr;
+  if (0xfff < size) {
+    ptr = _Ptr[-1];
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(ppvVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
 
 // 14265FC60  allocate  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/xmemory0:996)
 
-void ** __thiscall std::allocator<void_*>::allocate(allocator<void_*> *this,ulong64 param_1)
+void ** __thiscall std::allocator<void_*>::allocate(allocator<void_*> *this,ulong64 _Count)
 
 {
-  ulonglong uVar1;
-  void *pvVar2;
-  void **ppvVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  void *pvVar1;
+  void **ppvVar2;
+  ulonglong size_00;
   
-  uVar1 = param_1 * 8;
-  if (param_1 < 0x2000000000000000) {
-    if (uVar1 < 0x1000) {
-      if (uVar1 != 0) {
-        ppvVar3 = ::operator_new(uVar1);
-        return ppvVar3;
+  size = _Count * 8;
+  if (_Count < 0x2000000000000000) {
+    if (size < 0x1000) {
+      if (size != 0) {
+        ppvVar2 = ::operator_new(size);
+        return ppvVar2;
       }
       return (void **)0x0;
     }
   }
   else {
-    uVar1 = 0xffffffffffffffff;
+    size = 0xffffffffffffffff;
   }
-  uVar4 = uVar1 + 0x27;
-  if (uVar4 <= uVar1) {
-    uVar4 = 0xffffffffffffffff;
+  size_00 = size + 0x27;
+  if (size_00 <= size) {
+    size_00 = 0xffffffffffffffff;
   }
-  pvVar2 = ::operator_new(uVar4);
-  if (pvVar2 != (void *)0x0) {
-    ppvVar3 = (void **)((longlong)pvVar2 + 0x27U & 0xffffffffffffffe0);
-    ppvVar3[-1] = pvVar2;
-    return ppvVar3;
+  pvVar1 = ::operator_new(size_00);
+  if (pvVar1 != (void *)0x0) {
+    ppvVar2 = (void **)((longlong)pvVar1 + 0x27U & 0xffffffffffffffe0);
+    ppvVar2[-1] = pvVar1;
+    return ppvVar2;
   }
                     /* WARNING: Subroutine does not return */
   _invalid_parameter_noinfo_noreturn();
@@ -1834,8 +1836,8 @@ void ** __thiscall std::allocator<void_*>::allocate(allocator<void_*> *this,ulon
 void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<unsigned_char>,Concurrency::details::_Task_impl<unsigned_char>_>
-          (shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *param_1,
-          _Task_impl<unsigned_char> *param_2,integral_constant<bool,0> param_3)
+          (shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *__formal,
+          _Task_impl<unsigned_char> *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -1848,9 +1850,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<Windows::Foundation::Collections::IVectorView<Platform::String__>__>,Concurrency::details::_Task_impl<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
           (shared_ptr<Concurrency::details::_Task_impl<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
-           *param_1,
-          _Task_impl<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *param_2,
-          integral_constant<bool,0> param_3)
+           *__formal,
+          _Task_impl<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -1862,8 +1864,8 @@ _Enable_shared_from_this1<Concurrency::details::_Task_impl<Windows::Foundation::
 void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_ExceptionHolder,Concurrency::details::_ExceptionHolder>
-          (shared_ptr<Concurrency::details::_ExceptionHolder> *param_1,_ExceptionHolder *param_2,
-          integral_constant<bool,0> param_3)
+          (shared_ptr<Concurrency::details::_ExceptionHolder> *__formal,_ExceptionHolder *__formal_2
+          ,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -1875,8 +1877,8 @@ _Enable_shared_from_this1<Concurrency::details::_ExceptionHolder,Concurrency::de
 void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<unsigned_char>,Concurrency::details::_Task_impl<unsigned_char>_>
-          (shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *param_1,
-          _Task_impl<unsigned_char> *param_2)
+          (shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *_This,
+          _Task_impl<unsigned_char> *_Ptr)
 
 {
   return;
@@ -1889,8 +1891,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<Windows::Foundation::Collections::IVectorView<Platform::String__>__>,Concurrency::details::_Task_impl<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
           (shared_ptr<Concurrency::details::_Task_impl<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
-           *param_1,
-          _Task_impl<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *param_2)
+           *_This,_Task_impl<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
+                  *_Ptr)
 
 {
   return;
@@ -1902,7 +1904,7 @@ _Enable_shared_from_this<Concurrency::details::_Task_impl<Windows::Foundation::C
 void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_ExceptionHolder,Concurrency::details::_ExceptionHolder>
-          (shared_ptr<Concurrency::details::_ExceptionHolder> *param_1,_ExceptionHolder *param_2)
+          (shared_ptr<Concurrency::details::_ExceptionHolder> *_This,_ExceptionHolder *_Ptr)
 
 {
   return;
@@ -1912,11 +1914,11 @@ _Enable_shared_from_this<Concurrency::details::_ExceptionHolder,Concurrency::det
 // 142658590  _Ptr_copy_cat<void_*,void_*>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/xutility:1069)
 
 _Really_trivial_ptr_iterator_tag __cdecl
-std::_Ptr_copy_cat<void_*,void_*>(void ***param_1,void ***param_2)
+std::_Ptr_copy_cat<void_*,void_*>(void ***__formal,void ***__formal_2)
 
 {
-  *(undefined1 *)param_1 = 0;
-  return SUB81(param_1,0);
+  *(undefined1 *)__formal = 0;
+  return SUB81(__formal,0);
 }
 
 
@@ -1927,7 +1929,7 @@ _Func_base<unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVe
 std::
 _Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -1958,20 +1960,20 @@ _Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Conc
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_1327107d9046c0b735c1e7c438bd63b8>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_1327107d9046c0b735c1e7c438bd63b8>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_1327107d9046c0b735c1e7c438bd63b8>,void> *this,void *_Where)
 
 {
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *pIVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   pIVar1 = (this->_Callee)._AsyncOp;
   if (pIVar1 != (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
                  *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
   }
   *(IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__> **)
-   ((longlong)param_1 + 8) = pIVar1;
-  return param_1;
+   ((longlong)_Where + 8) = pIVar1;
+  return _Where;
 }
 
 
@@ -1982,16 +1984,16 @@ _Func_base<void,Concurrency::task<Windows::Foundation::Collections::IVectorView<
 std::
 _Func_impl_no_alloc<<lambda_355431da82b1b6cface45a4091ede42a>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_355431da82b1b6cface45a4091ede42a>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   Online_BlockList *pOVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   pOVar1 = (this->_Callee).__this;
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&this->_Callee;
-  *(Online_BlockList **)((longlong)param_1 + 0x10) = pOVar1;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&this->_Callee;
+  *(Online_BlockList **)((longlong)_Where + 0x10) = pOVar1;
+  return _Where;
 }
 
 
@@ -1999,12 +2001,12 @@ _Func_impl_no_alloc<<lambda_355431da82b1b6cface45a4091ede42a>,void,Concurrency::
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_763529b0c7473cbc215a52d189ac9b18>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_763529b0c7473cbc215a52d189ac9b18>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_763529b0c7473cbc215a52d189ac9b18>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(_Task_impl<unsigned_char> **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  *(_Task_impl<unsigned_char> **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -2012,13 +2014,13 @@ std::_Func_impl_no_alloc<<lambda_763529b0c7473cbc215a52d189ac9b18>,void>::_Copy
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_7c3eb5a2fd0528faef1aaa8f843abd9e>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_7c3eb5a2fd0528faef1aaa8f843abd9e>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_7c3eb5a2fd0528faef1aaa8f843abd9e>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   *(_Task_impl<Windows::Foundation::Collections::IVectorView<Platform::String__>__> **)
-   ((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+   ((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -2026,12 +2028,12 @@ std::_Func_impl_no_alloc<<lambda_7c3eb5a2fd0528faef1aaa8f843abd9e>,void>::_Copy
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_ee2800ccd2b011420c5de0c63356449b>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_ee2800ccd2b011420c5de0c63356449b>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_ee2800ccd2b011420c5de0c63356449b>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  *(_ContinuationTaskHandleBase **)((longlong)param_1 + 8) = (this->_Callee)._PTaskHandle;
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  *(_ContinuationTaskHandleBase **)((longlong)_Where + 8) = (this->_Callee)._PTaskHandle;
+  return _Where;
 }
 
 
@@ -2039,16 +2041,16 @@ std::_Func_impl_no_alloc<<lambda_ee2800ccd2b011420c5de0c63356449b>,void>::_Copy
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_f25c37099038263181b5186a3fa41b37>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_f25c37099038263181b5186a3fa41b37>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_f25c37099038263181b5186a3fa41b37>,void> *this,void *_Where)
 
 {
   int *piVar1;
   longlong lVar2;
   
-  *(undefined ***)param_1 = vftable;
-  *(_ContinuationTaskHandleBase **)((longlong)param_1 + 8) = (this->_Callee)._PTaskHandle;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x18) = 0;
+  *(undefined ***)_Where = vftable;
+  *(_ContinuationTaskHandleBase **)((longlong)_Where + 8) = (this->_Callee)._PTaskHandle;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 0x18) = 0;
   lVar2 = *(longlong *)&(this->_Callee)._TaskImplPtr.field_0x8;
   if (lVar2 != 0) {
     LOCK();
@@ -2056,10 +2058,9 @@ std::_Func_impl_no_alloc<<lambda_f25c37099038263181b5186a3fa41b37>,void>::_Copy
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee)._TaskImplPtr;
-  *(undefined8 *)((longlong)param_1 + 0x18) = *(undefined8 *)&(this->_Callee)._TaskImplPtr.field_0x8
-  ;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee)._TaskImplPtr;
+  *(undefined8 *)((longlong)_Where + 0x18) = *(undefined8 *)&(this->_Callee)._TaskImplPtr.field_0x8;
+  return _Where;
 }
 
 
@@ -2070,7 +2071,7 @@ _Func_base<unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVe
 std::
 _Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>_>
 ::_Move(_Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   undefined8 *puVar1;
@@ -2078,14 +2079,14 @@ _Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Conc
   undefined8 in_R8;
   undefined8 in_R9;
   
-  *(undefined ***)param_1 = &_vftable_;
-  *(undefined8 *)((longlong)param_1 + 0x40) = 0;
+  *(undefined ***)_Where = &_vftable_;
+  *(undefined8 *)((longlong)_Where + 0x40) = 0;
   puVar1 = *(undefined8 **)&(this->_Callee)._Func.field_0x38;
   if (puVar1 != (undefined8 *)0x0) {
-    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)param_1 + 8,in_R8,in_R9,0xfffffffffffffffe);
-    *(undefined8 *)((longlong)param_1 + 0x40) = uVar2;
+    uVar2 = (**(code **)*puVar1)(puVar1,(longlong)_Where + 8,in_R8,in_R9,0xfffffffffffffffe);
+    *(undefined8 *)((longlong)_Where + 0x40) = uVar2;
   }
-  return param_1;
+  return _Where;
 }
 
 
@@ -2093,20 +2094,20 @@ _Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Conc
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_1327107d9046c0b735c1e7c438bd63b8>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_1327107d9046c0b735c1e7c438bd63b8>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_1327107d9046c0b735c1e7c438bd63b8>,void> *this,void *_Where)
 
 {
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *pIVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   pIVar1 = (this->_Callee)._AsyncOp;
   if (pIVar1 != (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
                  *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
   }
   *(IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__> **)
-   ((longlong)param_1 + 8) = pIVar1;
-  return param_1;
+   ((longlong)_Where + 8) = pIVar1;
+  return _Where;
 }
 
 
@@ -2117,16 +2118,16 @@ _Func_base<void,Concurrency::task<Windows::Foundation::Collections::IVectorView<
 std::
 _Func_impl_no_alloc<<lambda_355431da82b1b6cface45a4091ede42a>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>_>
 ::_Move(_Func_impl_no_alloc<<lambda_355431da82b1b6cface45a4091ede42a>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
   Online_BlockList *pOVar1;
   
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   pOVar1 = (this->_Callee).__this;
-  *(undefined8 *)((longlong)param_1 + 8) = *(undefined8 *)&this->_Callee;
-  *(Online_BlockList **)((longlong)param_1 + 0x10) = pOVar1;
-  return param_1;
+  *(undefined8 *)((longlong)_Where + 8) = *(undefined8 *)&this->_Callee;
+  *(Online_BlockList **)((longlong)_Where + 0x10) = pOVar1;
+  return _Where;
 }
 
 
@@ -2134,12 +2135,12 @@ _Func_impl_no_alloc<<lambda_355431da82b1b6cface45a4091ede42a>,void,Concurrency::
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_763529b0c7473cbc215a52d189ac9b18>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_763529b0c7473cbc215a52d189ac9b18>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_763529b0c7473cbc215a52d189ac9b18>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(_Task_impl<unsigned_char> **)((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+  *(undefined ***)_Where = vftable;
+  *(_Task_impl<unsigned_char> **)((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -2147,13 +2148,13 @@ std::_Func_impl_no_alloc<<lambda_763529b0c7473cbc215a52d189ac9b18>,void>::_Move
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_7c3eb5a2fd0528faef1aaa8f843abd9e>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_7c3eb5a2fd0528faef1aaa8f843abd9e>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_7c3eb5a2fd0528faef1aaa8f843abd9e>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
+  *(undefined ***)_Where = &_vftable_;
   *(_Task_impl<Windows::Foundation::Collections::IVectorView<Platform::String__>__> **)
-   ((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+   ((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -2161,12 +2162,12 @@ std::_Func_impl_no_alloc<<lambda_7c3eb5a2fd0528faef1aaa8f843abd9e>,void>::_Move
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_ee2800ccd2b011420c5de0c63356449b>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_ee2800ccd2b011420c5de0c63356449b>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_ee2800ccd2b011420c5de0c63356449b>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = &_vftable_;
-  *(_ContinuationTaskHandleBase **)((longlong)param_1 + 8) = (this->_Callee)._PTaskHandle;
-  return param_1;
+  *(undefined ***)_Where = &_vftable_;
+  *(_ContinuationTaskHandleBase **)((longlong)_Where + 8) = (this->_Callee)._PTaskHandle;
+  return _Where;
 }
 
 
@@ -2174,19 +2175,18 @@ std::_Func_impl_no_alloc<<lambda_ee2800ccd2b011420c5de0c63356449b>,void>::_Move
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_f25c37099038263181b5186a3fa41b37>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_f25c37099038263181b5186a3fa41b37>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_f25c37099038263181b5186a3fa41b37>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(_ContinuationTaskHandleBase **)((longlong)param_1 + 8) = (this->_Callee)._PTaskHandle;
-  *(undefined8 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x18) = 0;
-  *(undefined8 *)((longlong)param_1 + 0x10) = *(undefined8 *)&(this->_Callee)._TaskImplPtr;
-  *(undefined8 *)((longlong)param_1 + 0x18) = *(undefined8 *)&(this->_Callee)._TaskImplPtr.field_0x8
-  ;
+  *(undefined ***)_Where = vftable;
+  *(_ContinuationTaskHandleBase **)((longlong)_Where + 8) = (this->_Callee)._PTaskHandle;
+  *(undefined8 *)((longlong)_Where + 0x10) = 0;
+  *(undefined8 *)((longlong)_Where + 0x18) = 0;
+  *(undefined8 *)((longlong)_Where + 0x10) = *(undefined8 *)&(this->_Callee)._TaskImplPtr;
+  *(undefined8 *)((longlong)_Where + 0x18) = *(undefined8 *)&(this->_Callee)._TaskImplPtr.field_0x8;
   *(undefined8 *)&(this->_Callee)._TaskImplPtr = 0;
   *(undefined8 *)&(this->_Callee)._TaskImplPtr.field_0x8 = 0;
-  return param_1;
+  return _Where;
 }
 
 
@@ -2358,7 +2358,7 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -2372,7 +2372,7 @@ _Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Conc
                               ));
     *(undefined8 *)&(this->_Callee)._Func.field_0x38 = 0;
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x48);
   }
   return;
@@ -2383,7 +2383,7 @@ _Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Conc
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_1327107d9046c0b735c1e7c438bd63b8>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_1327107d9046c0b735c1e7c438bd63b8>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_1327107d9046c0b735c1e7c438bd63b8>,void> *this,bool _Dealloc)
 
 {
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *pIVar1;
@@ -2393,7 +2393,7 @@ std::_Func_impl_no_alloc<<lambda_1327107d9046c0b735c1e7c438bd63b8>,void>::_Delet
                  *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 0x10))();
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
   }
   return;
@@ -2406,10 +2406,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_355431da82b1b6cface45a4091ede42a>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_355431da82b1b6cface45a4091ede42a>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x18);
     return;
   }
@@ -2421,10 +2421,10 @@ _Func_impl_no_alloc<<lambda_355431da82b1b6cface45a4091ede42a>,void,Concurrency::
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_763529b0c7473cbc215a52d189ac9b18>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_763529b0c7473cbc215a52d189ac9b18>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_763529b0c7473cbc215a52d189ac9b18>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -2436,10 +2436,10 @@ std::_Func_impl_no_alloc<<lambda_763529b0c7473cbc215a52d189ac9b18>,void>::_Delet
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_7c3eb5a2fd0528faef1aaa8f843abd9e>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_7c3eb5a2fd0528faef1aaa8f843abd9e>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_7c3eb5a2fd0528faef1aaa8f843abd9e>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -2451,10 +2451,10 @@ std::_Func_impl_no_alloc<<lambda_7c3eb5a2fd0528faef1aaa8f843abd9e>,void>::_Delet
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_ee2800ccd2b011420c5de0c63356449b>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_ee2800ccd2b011420c5de0c63356449b>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_ee2800ccd2b011420c5de0c63356449b>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -2466,7 +2466,7 @@ std::_Func_impl_no_alloc<<lambda_ee2800ccd2b011420c5de0c63356449b>,void>::_Delet
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_f25c37099038263181b5186a3fa41b37>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_f25c37099038263181b5186a3fa41b37>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_f25c37099038263181b5186a3fa41b37>,void> *this,bool _Dealloc)
 
 {
   longlong *plVar1;
@@ -2494,7 +2494,7 @@ std::_Func_impl_no_alloc<<lambda_f25c37099038263181b5186a3fa41b37>,void>::_Delet
       }
     }
   }
-  if (!param_1) {
+  if (!_Dealloc) {
     return;
   }
   ::operator_delete(this,0x20);
@@ -2579,9 +2579,9 @@ _Func_class<void,Concurrency::task<Windows::Foundation::Collections::IVectorView
 
 _ThenImplOptions * __thiscall
 Concurrency::details::_ThenImplOptions::_ThenImplOptions
-          (_ThenImplOptions *this,_CancellationTokenState *param_1,
-          task_continuation_context *param_2,scheduler_ptr *param_3,_TaskCreationCallstack *param_4,
-          _TaskInliningMode param_5)
+          (_ThenImplOptions *this,_CancellationTokenState *_Token_state,
+          task_continuation_context *_Continuation_context,scheduler_ptr *_PScheduler,
+          _TaskCreationCallstack *_Creation_stack,_TaskInliningMode _Inlining_mode)
 
 {
   int *piVar1;
@@ -2590,13 +2590,13 @@ Concurrency::details::_ThenImplOptions::_ThenImplOptions
   longlong lVar4;
   longlong *plVar5;
   void *pvVar6;
-  void *pvVar7;
-  ulong64 uVar8;
+  void *ptr;
+  ulong64 size;
   
-  this->_PTokenState = param_1;
+  this->_PTokenState = _Token_state;
   *(undefined8 *)&(this->_Scheduler)._M_sharedScheduler = 0;
   *(undefined8 *)&(this->_Scheduler)._M_sharedScheduler.field_0x8 = 0;
-  lVar4 = *(longlong *)&(param_3->_M_sharedScheduler).field_0x8;
+  lVar4 = *(longlong *)&(_PScheduler->_M_sharedScheduler).field_0x8;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
@@ -2604,14 +2604,14 @@ Concurrency::details::_ThenImplOptions::_ThenImplOptions
     UNLOCK();
   }
   *(undefined8 *)&(this->_Scheduler)._M_sharedScheduler =
-       *(undefined8 *)&param_3->_M_sharedScheduler;
+       *(undefined8 *)&_PScheduler->_M_sharedScheduler;
   *(undefined8 *)&(this->_Scheduler)._M_sharedScheduler.field_0x8 =
-       *(undefined8 *)&(param_3->_M_sharedScheduler).field_0x8;
-  (this->_Scheduler)._M_scheduler = param_3->_M_scheduler;
-  _TaskCreationCallstack::_TaskCreationCallstack(&this->_CreationStack,param_4);
-  this->_InliningMode = param_5;
-  this->_PContinuationContext = param_2;
-  plVar5 = *(longlong **)&(param_3->_M_sharedScheduler).field_0x8;
+       *(undefined8 *)&(_PScheduler->_M_sharedScheduler).field_0x8;
+  (this->_Scheduler)._M_scheduler = _PScheduler->_M_scheduler;
+  _TaskCreationCallstack::_TaskCreationCallstack(&this->_CreationStack,_Creation_stack);
+  this->_InliningMode = _Inlining_mode;
+  this->_PContinuationContext = _Continuation_context;
+  plVar5 = *(longlong **)&(_PScheduler->_M_sharedScheduler).field_0x8;
   if (plVar5 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar5 + 1;
@@ -2630,22 +2630,23 @@ Concurrency::details::_ThenImplOptions::_ThenImplOptions
       }
     }
   }
-  pvVar6 = *(void **)&param_4->_M_frames;
+  pvVar6 = *(void **)&_Creation_stack->_M_frames;
   if (pvVar6 != (void *)0x0) {
-    uVar8 = *(longlong *)&(param_4->_M_frames).field_0x10 - (longlong)pvVar6 & 0xfffffffffffffff8;
-    pvVar7 = pvVar6;
-    if (0xfff < uVar8) {
-      uVar8 = uVar8 + 0x27;
-      pvVar7 = *(void **)((longlong)pvVar6 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar6 + (-8 - (longlong)pvVar7))) {
+    size = *(longlong *)&(_Creation_stack->_M_frames).field_0x10 - (longlong)pvVar6 &
+           0xfffffffffffffff8;
+    ptr = pvVar6;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)((longlong)pvVar6 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar6 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar8);
-    *(undefined8 *)&param_4->_M_frames = 0;
-    *(undefined8 *)&(param_4->_M_frames).field_0x8 = 0;
-    *(undefined8 *)&(param_4->_M_frames).field_0x10 = 0;
+    ::operator_delete(ptr,size);
+    *(undefined8 *)&_Creation_stack->_M_frames = 0;
+    *(undefined8 *)&(_Creation_stack->_M_frames).field_0x8 = 0;
+    *(undefined8 *)&(_Creation_stack->_M_frames).field_0x10 = 0;
   }
   return this;
 }
@@ -2670,14 +2671,14 @@ Concurrency::details::_ThenImplOptions::_CreateOptions
   bool bVar9;
   longlong lVar10;
   void **ppvVar11;
-  _TaskCreationCallstack *p_Var12;
-  undefined8 *puVar13;
-  void *pvVar14;
+  _TaskCreationCallstack *_Creation_stack;
+  undefined8 *puVar12;
+  void *pvVar13;
   void *_Src;
-  ulonglong uVar15;
-  void **ppvVar16;
+  ulonglong uVar14;
+  void **ppvVar15;
   size_t _Size;
-  bool bVar17;
+  bool bVar16;
   void **local_res10;
   task_continuation_context *local_res18;
   _CancellationTokenState *local_190;
@@ -2713,7 +2714,7 @@ Concurrency::details::_ThenImplOptions::_CreateOptions
   local_118 = 0;
   if (param_1->_M_HasCancellationToken == false) {
     local_188 = (_CancellationTokenState *)0x0;
-    ppvVar16 = ppvVar11;
+    ppvVar15 = ppvVar11;
   }
   else {
     local_190 = (param_1->_M_CancellationToken)._M_Impl;
@@ -2722,14 +2723,14 @@ Concurrency::details::_ThenImplOptions::_CreateOptions
       *(int *)&local_190->_padding_ = (int)local_190->_padding_ + 1;
       UNLOCK();
     }
-    ppvVar16 = (void **)0x1;
+    ppvVar15 = (void **)0x1;
     local_188 = local_190;
     if (local_190 == (_CancellationTokenState *)0x0) {
       local_188 = (_CancellationTokenState *)0x2;
     }
   }
   local_res18 = param_2;
-  if ((ppvVar16 != (void **)0x0) && (local_190 != (_CancellationTokenState *)0x0)) {
+  if ((ppvVar15 != (void **)0x0) && (local_190 != (_CancellationTokenState *)0x0)) {
     LOCK();
     plVar5 = &local_190->_padding_;
     lVar10 = *plVar5;
@@ -2751,9 +2752,9 @@ Concurrency::details::_ThenImplOptions::_CreateOptions
     }
     local_148 = *(undefined8 *)&param_3->_M_sharedScheduler;
     local_138 = param_3->_M_scheduler;
-    puVar13 = &local_148;
+    puVar12 = &local_148;
     bVar8 = false;
-    bVar17 = true;
+    bVar16 = true;
   }
   else {
     lVar10 = *(longlong *)&(param_1->_M_Scheduler)._M_sharedScheduler.field_0x8;
@@ -2767,20 +2768,20 @@ Concurrency::details::_ThenImplOptions::_CreateOptions
     }
     local_130 = *(undefined8 *)&(param_1->_M_Scheduler)._M_sharedScheduler;
     local_120 = (param_1->_M_Scheduler)._M_scheduler;
-    puVar13 = &local_130;
+    puVar12 = &local_130;
     bVar8 = true;
-    bVar17 = false;
+    bVar16 = false;
   }
   plVar3 = local_140;
-  plVar5 = (longlong *)puVar13[1];
+  plVar5 = (longlong *)puVar12[1];
   if (plVar5 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar5 + 1) = (int)plVar5[1] + 1;
     UNLOCK();
   }
-  uVar6 = *puVar13;
-  psVar7 = (scheduler_interface *)puVar13[2];
-  if ((bVar17) && (local_140 != (longlong *)0x0)) {
+  uVar6 = *puVar12;
+  psVar7 = (scheduler_interface *)puVar12[2];
+  if ((bVar16) && (local_140 != (longlong *)0x0)) {
     LOCK();
     plVar2 = local_140 + 1;
     lVar10 = *plVar2;
@@ -2819,7 +2820,7 @@ Concurrency::details::_ThenImplOptions::_CreateOptions
   }
   _ContextCallback::_Assign(&local_a8,(void *)(param_1->_M_ContinuationContext)._padding_);
   local_a0 = (param_1->_M_ContinuationContext)._M_RunInline;
-  bVar17 = (bool)local_a0 != false;
+  bVar16 = (bool)local_a0 != false;
   _ContextCallback::_Reset(&local_a8);
   local_d0 = (param_1->_M_InternalTaskOptions)._M_hasPresetCreationCallstack;
   _TaskCreationCallstack::_TaskCreationCallstack
@@ -2833,71 +2834,72 @@ Concurrency::details::_ThenImplOptions::_CreateOptions
     local_c8._0_8_ = (void *)0x0;
     bVar9 = false;
     bVar8 = true;
-    puVar13 = (undefined8 *)local_90;
+    puVar12 = (undefined8 *)local_90;
   }
   else {
     _Size = local_b8 - local_c8._8_8_;
-    uVar15 = (longlong)_Size >> 3;
+    uVar14 = (longlong)_Size >> 3;
     local_160 = (undefined1  [16])0x0;
     local_150 = (void **)0x0;
-    if (uVar15 == 0) {
+    if (uVar14 == 0) {
       local_160._0_8_ = (void **)0x0;
       bVar9 = true;
       bVar8 = false;
-      puVar13 = (undefined8 *)local_160;
+      puVar12 = (undefined8 *)local_160;
       ppvVar11 = (void **)local_160._0_8_;
     }
     else {
-      if (0x1fffffffffffffff < uVar15) {
+      if (0x1fffffffffffffff < uVar14) {
                     /* WARNING: Subroutine does not return */
         std::vector<void_*,std::allocator<void_*>_>::_Xlength();
       }
-      ppvVar11 = std::allocator<void_*>::allocate((allocator<void_*> *)local_160,uVar15);
+      ppvVar11 = std::allocator<void_*>::allocate((allocator<void_*> *)local_160,uVar14);
       local_160._0_8_ = ppvVar11;
-      local_150 = ppvVar11 + uVar15;
+      local_150 = ppvVar11 + uVar14;
       std::_Ptr_copy_cat<void_*,void_*>(&local_res10,&local_68);
       memmove(ppvVar11,_Src,_Size);
       local_160._8_8_ = _Size + (longlong)ppvVar11;
       bVar9 = true;
       bVar8 = false;
-      puVar13 = (undefined8 *)local_160;
+      puVar12 = (undefined8 *)local_160;
     }
   }
   local_108._0_8_ = local_c8._0_8_;
   local_108._8_8_ = ppvVar11;
-  local_108._16_8_ = puVar13[1];
-  local_f0 = puVar13[2];
-  *puVar13 = 0;
-  puVar13[1] = 0;
-  puVar13[2] = 0;
+  local_108._16_8_ = puVar12[1];
+  local_f0 = puVar12[2];
+  *puVar12 = 0;
+  puVar12[1] = 0;
+  puVar12[2] = 0;
   if ((bVar8) && ((void *)local_90._0_8_ != (void *)0x0)) {
-    uVar15 = (local_80 - local_90._0_8_ >> 3) * 8;
-    pvVar14 = (void *)local_90._0_8_;
-    if (0xfff < uVar15) {
-      uVar15 = uVar15 + 0x27;
-      pvVar14 = *(void **)(local_90._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_90._0_8_ + (-8 - (longlong)pvVar14))) {
+    uVar14 = (local_80 - local_90._0_8_ >> 3) * 8;
+    pvVar13 = (void *)local_90._0_8_;
+    if (0xfff < uVar14) {
+      uVar14 = uVar14 + 0x27;
+      pvVar13 = *(void **)(local_90._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_90._0_8_ + (-8 - (longlong)pvVar13))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar14,uVar15);
+    ::operator_delete(pvVar13,uVar14);
   }
   if ((bVar9) && ((void *)local_160._0_8_ != (void *)0x0)) {
-    uVar15 = ((longlong)local_150 - local_160._0_8_ >> 3) * 8;
-    pvVar14 = (void *)local_160._0_8_;
-    if (0xfff < uVar15) {
-      uVar15 = uVar15 + 0x27;
-      pvVar14 = *(void **)(local_160._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_160._0_8_ + (-8 - (longlong)pvVar14))) {
+    uVar14 = ((longlong)local_150 - local_160._0_8_ >> 3) * 8;
+    pvVar13 = (void *)local_160._0_8_;
+    if (0xfff < uVar14) {
+      uVar14 = uVar14 + 0x27;
+      pvVar13 = *(void **)(local_160._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_160._0_8_ + (-8 - (longlong)pvVar13))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar14,uVar15);
+    ::operator_delete(pvVar13,uVar14);
   }
-  p_Var12 = _TaskCreationCallstack::_TaskCreationCallstack
-                      (&local_60,(_TaskCreationCallstack *)local_108);
+  _Creation_stack =
+       _TaskCreationCallstack::_TaskCreationCallstack(&local_60,(_TaskCreationCallstack *)local_108)
+  ;
   if (plVar5 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar5 + 1) = (int)plVar5[1] + 1;
@@ -2907,33 +2909,33 @@ Concurrency::details::_ThenImplOptions::_CreateOptions
   local_e8._8_8_ = plVar5;
   local_e8._0_8_ = uVar6;
   local_d8 = psVar7;
-  _ThenImplOptions(__return_storage_ptr__,local_188,local_res18,(scheduler_ptr *)local_e8,p_Var12,
-                   -(uint)bVar17);
+  _ThenImplOptions(__return_storage_ptr__,local_188,local_res18,(scheduler_ptr *)local_e8,
+                   _Creation_stack,-(uint)bVar16);
   if ((void **)local_108._8_8_ != (void **)0x0) {
-    uVar15 = (local_f0 - local_108._8_8_ >> 3) * 8;
+    uVar14 = (local_f0 - local_108._8_8_ >> 3) * 8;
     ppvVar11 = (void **)local_108._8_8_;
-    if (0xfff < uVar15) {
-      uVar15 = uVar15 + 0x27;
+    if (0xfff < uVar14) {
+      uVar14 = uVar14 + 0x27;
       ppvVar11 = *(void **)(local_108._8_8_ + -8);
       if (0x1f < (ulonglong)(local_108._8_8_ + (-8 - (longlong)ppvVar11))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(ppvVar11,uVar15);
+    ::operator_delete(ppvVar11,uVar14);
   }
   if (_Src != (void *)0x0) {
-    uVar15 = (local_b0 - (longlong)_Src >> 3) * 8;
-    pvVar14 = _Src;
-    if (0xfff < uVar15) {
-      uVar15 = uVar15 + 0x27;
-      pvVar14 = *(void **)((longlong)_Src + -8);
-      if (0x1f < (ulonglong)((longlong)_Src + (-8 - (longlong)pvVar14))) {
+    uVar14 = (local_b0 - (longlong)_Src >> 3) * 8;
+    pvVar13 = _Src;
+    if (0xfff < uVar14) {
+      uVar14 = uVar14 + 0x27;
+      pvVar13 = *(void **)((longlong)_Src + -8);
+      if (0x1f < (ulonglong)((longlong)_Src + (-8 - (longlong)pvVar13))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar14,uVar15);
+    ::operator_delete(pvVar13,uVar14);
   }
   if (plVar5 != (longlong *)0x0) {
     LOCK();
@@ -2960,27 +2962,27 @@ Concurrency::details::_ThenImplOptions::_CreateOptions
 // 14265EB80  _Reset_move  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/functional:1295)
 
 void __thiscall
-std::_Func_class<void>::_Reset_move(_Func_class<void> *this,_Func_class<void> *param_1)
+std::_Func_class<void>::_Reset_move(_Func_class<void> *this,_Func_class<void> *_Right)
 
 {
   _Func_base<void> *p_Var1;
   
-  p_Var1 = (param_1->_Mystorage)._Ptrs[7];
+  p_Var1 = (_Right->_Mystorage)._Ptrs[7];
   if (p_Var1 != (_Func_base<void> *)0x0) {
-    if (p_Var1 == (_Func_base<void> *)param_1) {
+    if (p_Var1 == (_Func_base<void> *)_Right) {
       p_Var1 = (_Func_base<void> *)(**(code **)(*(longlong *)&p_Var1->field_0x0 + 8))(p_Var1,this);
       (this->_Mystorage)._Ptrs[7] = p_Var1;
-      p_Var1 = (param_1->_Mystorage)._Ptrs[7];
+      p_Var1 = (_Right->_Mystorage)._Ptrs[7];
       if (p_Var1 != (_Func_base<void> *)0x0) {
         (*(code *)((_Storage *)&p_Var1->field_0x0)->_Ptrs[0][4])
-                  (p_Var1,p_Var1 != (_Func_base<void> *)param_1);
-        (param_1->_Mystorage)._Ptrs[7] = (_Func_base<void> *)0x0;
+                  (p_Var1,p_Var1 != (_Func_base<void> *)_Right);
+        (_Right->_Mystorage)._Ptrs[7] = (_Func_base<void> *)0x0;
         return;
       }
     }
     else {
       (this->_Mystorage)._Ptrs[7] = p_Var1;
-      (param_1->_Mystorage)._Ptrs[7] = (_Func_base<void> *)0x0;
+      (_Right->_Mystorage)._Ptrs[7] = (_Func_base<void> *)0x0;
     }
   }
   return;
@@ -2991,8 +2993,8 @@ std::_Func_class<void>::_Reset_move(_Func_class<void> *this,_Func_class<void> *p
 
 void __thiscall
 std::vector<void_*,std::allocator<void_*>_>::_Assign_range<void_*_*>
-          (vector<void_*,std::allocator<void_*>_> *this,void **param_1,void **param_2,
-          forward_iterator_tag param_3)
+          (vector<void_*,std::allocator<void_*>_> *this,void **_First,void **_Last,
+          forward_iterator_tag __formal)
 
 {
   void *pvVar1;
@@ -3000,27 +3002,27 @@ std::vector<void_*,std::allocator<void_*>_>::_Assign_range<void_*_*>
   void **ppvVar3;
   ulonglong uVar4;
   size_t sVar5;
-  ulong64 uVar6;
+  ulong64 _Count;
   void **local_res8;
   
   ppvVar3 = *(void ***)this;
-  sVar5 = (longlong)param_2 - (longlong)param_1;
+  sVar5 = (longlong)_Last - (longlong)_First;
   uVar2 = *(longlong *)&this->field_0x8 - (longlong)ppvVar3 >> 3;
   uVar4 = (longlong)sVar5 >> 3;
-  uVar6 = *(longlong *)&this->field_0x10 - (longlong)ppvVar3 >> 3;
-  if (uVar6 < uVar4) {
+  _Count = *(longlong *)&this->field_0x10 - (longlong)ppvVar3 >> 3;
+  if (_Count < uVar4) {
     if (0x1fffffffffffffff < uVar4) {
 LAB_142658396:
                     /* WARNING: Subroutine does not return */
       _Xlength();
     }
     uVar2 = uVar4;
-    if ((uVar6 <= 0x1fffffffffffffff - (uVar6 >> 1)) &&
-       (uVar2 = (uVar6 >> 1) + uVar6, uVar2 < uVar4)) {
+    if ((_Count <= 0x1fffffffffffffff - (_Count >> 1)) &&
+       (uVar2 = (_Count >> 1) + _Count, uVar2 < uVar4)) {
       uVar2 = uVar4;
     }
     if (ppvVar3 != (void **)0x0) {
-      allocator<void_*>::deallocate((allocator<void_*> *)this,ppvVar3,uVar6);
+      allocator<void_*>::deallocate((allocator<void_*> *)this,ppvVar3,_Count);
     }
     *(undefined8 *)this = 0;
     *(undefined8 *)&this->field_0x8 = 0;
@@ -3034,19 +3036,19 @@ LAB_142658396:
     }
     pvVar1 = *(void **)this;
     _Ptr_copy_cat<void_*,void_*>(&local_res8,&local_res8);
-    memmove(pvVar1,param_1,sVar5);
+    memmove(pvVar1,_First,sVar5);
     ppvVar3 = (void **)((longlong)pvVar1 + sVar5);
   }
   else if (uVar2 < uVar4) {
-    memmove(ppvVar3,param_1,uVar2 * 8);
+    memmove(ppvVar3,_First,uVar2 * 8);
     pvVar1 = *(void **)&this->field_0x8;
     _Ptr_copy_cat<void_*,void_*>(&local_res8,&local_res8);
-    sVar5 = (longlong)param_2 - (longlong)(param_1 + uVar2);
-    memmove(pvVar1,param_1 + uVar2,sVar5);
+    sVar5 = (longlong)_Last - (longlong)(_First + uVar2);
+    memmove(pvVar1,_First + uVar2,sVar5);
     ppvVar3 = (void **)((longlong)pvVar1 + sVar5);
   }
   else {
-    memmove(ppvVar3,param_1,sVar5);
+    memmove(ppvVar3,_First,sVar5);
     ppvVar3 = ppvVar3 + uVar4;
   }
   *(void ***)&this->field_0x8 = ppvVar3;
@@ -3235,7 +3237,7 @@ std::shared_ptr<Concurrency::scheduler_interface>::~shared_ptr<Concurrency::sche
 shared_ptr<Concurrency::details::_ExceptionHolder> * __thiscall
 std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
           (shared_ptr<Concurrency::details::_ExceptionHolder> *this,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_1)
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_Right)
 
 {
   int *piVar1;
@@ -3246,14 +3248,14 @@ std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
   undefined8 uVar6;
   
   uVar6 = 0;
-  if (*(longlong *)&param_1->field_0x8 != 0) {
+  if (*(longlong *)&_Right->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&_Right->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    uVar6 = *(undefined8 *)&param_1->field_0x8;
+    uVar6 = *(undefined8 *)&_Right->field_0x8;
   }
-  *(undefined8 *)this = *(undefined8 *)param_1;
+  *(undefined8 *)this = *(undefined8 *)_Right;
   plVar4 = *(longlong **)&this->field_0x8;
   *(undefined8 *)&this->field_0x8 = uVar6;
   if (plVar4 != (longlong *)0x0) {
@@ -3284,7 +3286,7 @@ std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
 shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> * __thiscall
 std::shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_>::operator=
           (shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *this,
-          shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *param_1)
+          shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_> *_Right)
 
 {
   longlong *plVar1;
@@ -3295,10 +3297,10 @@ std::shared_ptr<Concurrency::details::_Task_impl<unsigned_char>_>::operator=
   longlong *plVar6;
   longlong lVar7;
   
-  uVar4 = *(undefined8 *)&param_1->field_0x8;
-  uVar5 = *(undefined8 *)param_1;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  uVar4 = *(undefined8 *)&_Right->field_0x8;
+  uVar5 = *(undefined8 *)_Right;
+  *(undefined8 *)_Right = 0;
+  *(undefined8 *)&_Right->field_0x8 = 0;
   *(undefined8 *)this = uVar5;
   plVar6 = *(longlong **)&this->field_0x8;
   *(undefined8 *)&this->field_0x8 = uVar4;
@@ -3454,7 +3456,8 @@ _ExceptionHolder_0>(void *this)
 
 _Task_impl_base * __thiscall
 Concurrency::details::_Task_impl_base::_Task_impl_base
-          (_Task_impl_base *this,_CancellationTokenState *param_1,scheduler_ptr *param_2)
+          (_Task_impl_base *this,_CancellationTokenState *_PTokenState,scheduler_ptr *_Scheduler_arg
+          )
 
 {
   int *piVar1;
@@ -3474,17 +3477,17 @@ Concurrency::details::_Task_impl_base::_Task_impl_base
   _Mtx_init_in_situ(&this->_M_ContinuationsCritSec,2);
   this->_M_Continuations = (_ContinuationTaskHandleBase *)0x0;
   this->_M_pRegistration = (_CancellationTokenRegistration *)0x0;
-  lVar4 = *(longlong *)&(param_2->_M_sharedScheduler).field_0x8;
+  lVar4 = *(longlong *)&(_Scheduler_arg->_M_sharedScheduler).field_0x8;
   plVar7 = (longlong *)0x0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar7 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
+    plVar7 = *(longlong **)&(_Scheduler_arg->_M_sharedScheduler).field_0x8;
   }
-  uVar5 = *(undefined8 *)&param_2->_M_sharedScheduler;
-  psVar6 = param_2->_M_scheduler;
+  uVar5 = *(undefined8 *)&_Scheduler_arg->_M_sharedScheduler;
+  psVar6 = _Scheduler_arg->_M_scheduler;
   _Cnd_init_in_situ(&this->_M_TaskCollection);
   _Mtx_init_in_situ(&(this->_M_TaskCollection)._M_Cs,2);
   *(undefined8 *)&(this->_M_TaskCollection)._M_pScheduler._M_sharedScheduler = 0;
@@ -3523,13 +3526,13 @@ Concurrency::details::_Task_impl_base::_Task_impl_base
   (this->_M_taskEventLogger)._M_task = this;
   (this->_M_taskEventLogger)._M_scheduled = false;
   (this->_M_taskEventLogger)._M_taskPostEventStarted = false;
-  this->_M_pTokenState = param_1;
-  if (param_1 != (_CancellationTokenState *)0x2) {
+  this->_M_pTokenState = _PTokenState;
+  if (_PTokenState != (_CancellationTokenState *)0x2) {
     LOCK();
-    *(int *)&param_1->_padding_ = (int)param_1->_padding_ + 1;
+    *(int *)&_PTokenState->_padding_ = (int)_PTokenState->_padding_ + 1;
     UNLOCK();
   }
-  plVar7 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
+  plVar7 = *(longlong **)&(_Scheduler_arg->_M_sharedScheduler).field_0x8;
   if (plVar7 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar7 + 1;
@@ -3564,8 +3567,8 @@ void __thiscall Concurrency::details::_Task_impl_base::~_Task_impl_base(_Task_im
   void *pvVar5;
   longlong *plVar6;
   longlong lVar7;
-  void *pvVar8;
-  ulong64 uVar9;
+  void *ptr;
+  ulong64 size;
   
   this->_padding_ = (longlong)vftable;
   p_Var4 = this->_M_pTokenState;
@@ -3581,18 +3584,18 @@ void __thiscall Concurrency::details::_Task_impl_base::~_Task_impl_base(_Task_im
   }
   pvVar5 = *(void **)&(this->_M_pTaskCreationCallstack)._M_frames;
   if (pvVar5 != (void *)0x0) {
-    uVar9 = *(longlong *)&(this->_M_pTaskCreationCallstack)._M_frames.field_0x10 - (longlong)pvVar5
-            & 0xfffffffffffffff8;
-    pvVar8 = pvVar5;
-    if (0xfff < uVar9) {
-      uVar9 = uVar9 + 0x27;
-      pvVar8 = *(void **)((longlong)pvVar5 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)pvVar8))) {
+    size = *(longlong *)&(this->_M_pTaskCreationCallstack)._M_frames.field_0x10 - (longlong)pvVar5 &
+           0xfffffffffffffff8;
+    ptr = pvVar5;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)((longlong)pvVar5 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar5 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar9);
+    ::operator_delete(ptr,size);
     *(undefined8 *)&(this->_M_pTaskCreationCallstack)._M_frames = 0;
     *(undefined8 *)&(this->_M_pTaskCreationCallstack)._M_frames.field_0x8 = 0;
     *(undefined8 *)&(this->_M_pTaskCreationCallstack)._M_frames.field_0x10 = 0;
@@ -3664,7 +3667,7 @@ task_group_status __thiscall Concurrency::details::_Task_impl_base::_Wait(_Task_
 
 void __thiscall
 std::function<void___cdecl(void)>::swap
-          (function<void___cdecl(void)> *this,function<void___cdecl(void)> *param_1)
+          (function<void___cdecl(void)> *this,function<void___cdecl(void)> *_Right)
 
 {
   undefined8 uVar1;
@@ -3678,10 +3681,10 @@ std::function<void___cdecl(void)>::swap
   local_18 = __security_cookie ^ (ulonglong)auStack_88;
   uVar1 = *(undefined8 *)&this->field_0x38;
   if (((function<void___cdecl(void)> *)uVar1 != this) &&
-     (*(function<void___cdecl(void)> **)&param_1->field_0x38 != param_1)) {
+     (*(function<void___cdecl(void)> **)&_Right->field_0x38 != _Right)) {
     *(function<void___cdecl(void)> **)&this->field_0x38 =
-         *(function<void___cdecl(void)> **)&param_1->field_0x38;
-    *(undefined8 *)&param_1->field_0x38 = uVar1;
+         *(function<void___cdecl(void)> **)&_Right->field_0x38;
+    *(undefined8 *)&_Right->field_0x38 = uVar1;
     return;
   }
   local_58._Mystorage._Ptrs[7] = (_Func_base<void> *)0x0;
@@ -3698,8 +3701,8 @@ std::function<void___cdecl(void)>::swap
     *(undefined8 *)&this->field_0x38 = 0;
   }
 LAB_142660144:
-  _Func_class<void>::_Reset_move((_Func_class<void> *)this,(_Func_class<void> *)param_1);
-  _Func_class<void>::_Reset_move((_Func_class<void> *)param_1,&local_58);
+  _Func_class<void>::_Reset_move((_Func_class<void> *)this,(_Func_class<void> *)_Right);
+  _Func_class<void>::_Reset_move((_Func_class<void> *)_Right,&local_58);
   if ((function<void___cdecl(void)> *)local_58._Mystorage._Ptrs[7] !=
       (function<void___cdecl(void)> *)0x0) {
     (**(code **)((longlong)*local_58._Mystorage._Ptrs[7] + 0x20))
@@ -3716,7 +3719,7 @@ LAB_142660144:
 
 bool __thiscall
 Concurrency::details::_Task_impl_base::_CancelWithException
-          (_Task_impl_base *this,exception_ptr *param_1)
+          (_Task_impl_base *this,exception_ptr *_Exception)
 
 {
   longlong *plVar1;
@@ -3726,8 +3729,8 @@ Concurrency::details::_Task_impl_base::_CancelWithException
   longlong lVar5;
   longlong *plVar6;
   undefined1 uVar7;
-  void *pvVar8;
-  ulong64 uVar9;
+  void *ptr;
+  ulong64 size;
   longlong *local_50;
   longlong *local_48;
   undefined1 local_40 [24];
@@ -3745,7 +3748,7 @@ Concurrency::details::_Task_impl_base::_CancelWithException
     *(undefined4 *)((longlong)local_48 + 0xc) = 1;
     *local_48 = (longlong)std::_Ref_count_obj<Concurrency::details::_ExceptionHolder>::vftable;
     *(undefined4 *)(local_48 + 2) = 0;
-    __ExceptionPtrCopy(local_48 + 3,param_1);
+    __ExceptionPtrCopy(local_48 + 3,_Exception);
     _TaskCreationCallstack::_TaskCreationCallstack
               ((_TaskCreationCallstack *)(local_48 + 5),(_TaskCreationCallstack *)local_40);
   }
@@ -3771,17 +3774,17 @@ Concurrency::details::_Task_impl_base::_CancelWithException
     }
   }
   if ((void *)local_40._8_8_ != (void *)0x0) {
-    uVar9 = local_28 - local_40._8_8_ & 0xfffffffffffffff8;
-    pvVar8 = (void *)local_40._8_8_;
-    if (0xfff < uVar9) {
-      uVar9 = uVar9 + 0x27;
-      pvVar8 = *(void **)(local_40._8_8_ + -8);
-      if (0x1f < (ulonglong)(local_40._8_8_ + (-8 - (longlong)pvVar8))) {
+    size = local_28 - local_40._8_8_ & 0xfffffffffffffff8;
+    ptr = (void *)local_40._8_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_40._8_8_ + -8);
+      if (0x1f < (ulonglong)(local_40._8_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar9);
+    ::operator_delete(ptr,size);
   }
   return (bool)uVar7;
 }
@@ -3791,10 +3794,10 @@ Concurrency::details::_Task_impl_base::_CancelWithException
 
 bool __cdecl
 std::operator!=<Concurrency::details::_Task_impl_base>
-          (shared_ptr<Concurrency::details::_Task_impl_base> *param_1,void *param_2)
+          (shared_ptr<Concurrency::details::_Task_impl_base> *_Left,void *__formal)
 
 {
-  return *(longlong *)param_1 != 0;
+  return *(longlong *)_Left != 0;
 }
 
 
@@ -3802,76 +3805,76 @@ std::operator!=<Concurrency::details::_Task_impl_base>
 
 void __thiscall
 Concurrency::details::_Task_impl_base::_RegisterCancellation
-          (_Task_impl_base *this,weak_ptr<Concurrency::details::_Task_impl_base> *param_1)
+          (_Task_impl_base *this,weak_ptr<Concurrency::details::_Task_impl_base> *_WeakPtr)
 
 {
   int *piVar1;
   int iVar2;
-  _CancellationTokenRegistration *p_Var3;
-  longlong *plVar4;
-  longlong lVar5;
+  _CancellationTokenRegistration *_PRegistration;
+  longlong *plVar3;
+  longlong lVar4;
   undefined8 in_R8;
   undefined8 in_R9;
-  undefined8 uVar6;
-  longlong lVar7;
-  longlong *plVar8;
+  undefined8 uVar5;
+  longlong lVar6;
+  longlong *plVar7;
   
-  uVar6 = 0xfffffffffffffffe;
-  plVar4 = (longlong *)0x0;
-  if (*(longlong *)&param_1->field_0x8 != 0) {
+  uVar5 = 0xfffffffffffffffe;
+  plVar3 = (longlong *)0x0;
+  if (*(longlong *)&_WeakPtr->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 0xc);
+    piVar1 = (int *)(*(longlong *)&_WeakPtr->field_0x8 + 0xc);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar4 = *(longlong **)&param_1->field_0x8;
+    plVar3 = *(longlong **)&_WeakPtr->field_0x8;
   }
-  lVar5 = *(longlong *)param_1;
-  lVar7 = lVar5;
-  plVar8 = plVar4;
-  p_Var3 = ::operator_new(0xd0);
-  if (p_Var3 != (_CancellationTokenRegistration *)0x0) {
-    p_Var3->_padding_ = (longlong)_RefCounter::vftable;
-    *(undefined4 *)&p_Var3->_padding_ = 1;
-    p_Var3->_padding_ = (longlong)_CancellationTokenRegistration::vftable;
-    p_Var3->_M_state = (atomic<long>)0x3;
-    _Cnd_init_in_situ(&p_Var3->_M_CondVar);
-    _Mtx_init_in_situ(&p_Var3->_M_Mutex,2,in_R8,in_R9,uVar6,lVar7,plVar8);
-    p_Var3->_M_signaled = false;
-    p_Var3->_M_pTokenState = (_CancellationTokenState *)0x0;
-    p_Var3->_padding_ =
+  lVar4 = *(longlong *)_WeakPtr;
+  lVar6 = lVar4;
+  plVar7 = plVar3;
+  _PRegistration = ::operator_new(0xd0);
+  if (_PRegistration != (_CancellationTokenRegistration *)0x0) {
+    _PRegistration->_padding_ = (longlong)_RefCounter::vftable;
+    *(undefined4 *)&_PRegistration->_padding_ = 1;
+    _PRegistration->_padding_ = (longlong)_CancellationTokenRegistration::vftable;
+    _PRegistration->_M_state = (atomic<long>)0x3;
+    _Cnd_init_in_situ(&_PRegistration->_M_CondVar);
+    _Mtx_init_in_situ(&_PRegistration->_M_Mutex,2,in_R8,in_R9,uVar5,lVar6,plVar7);
+    _PRegistration->_M_signaled = false;
+    _PRegistration->_M_pTokenState = (_CancellationTokenState *)0x0;
+    _PRegistration->_padding_ =
          (longlong)_CancellationTokenCallback<<lambda_be3e5d9dce35d2c8dbfa8485373731d5>_>::vftable;
-    p_Var3[1]._padding_ = 0;
-    p_Var3[1]._padding_ = 0;
-    if (plVar4 != (longlong *)0x0) {
+    _PRegistration[1]._padding_ = 0;
+    _PRegistration[1]._padding_ = 0;
+    if (plVar3 != (longlong *)0x0) {
       LOCK();
-      *(int *)((longlong)plVar4 + 0xc) = *(int *)((longlong)plVar4 + 0xc) + 1;
+      *(int *)((longlong)plVar3 + 0xc) = *(int *)((longlong)plVar3 + 0xc) + 1;
       UNLOCK();
-      lVar5 = lVar7;
+      lVar4 = lVar6;
     }
-    p_Var3[1]._padding_ = lVar5;
-    p_Var3[1]._padding_ = (longlong)plVar4;
+    _PRegistration[1]._padding_ = lVar4;
+    _PRegistration[1]._padding_ = (longlong)plVar3;
   }
-  this->_M_pRegistration = p_Var3;
-  _CancellationTokenState::_RegisterCallback(this->_M_pTokenState,p_Var3);
-  if (plVar4 != (longlong *)0x0) {
+  this->_M_pRegistration = _PRegistration;
+  _CancellationTokenState::_RegisterCallback(this->_M_pTokenState,_PRegistration);
+  if (plVar3 != (longlong *)0x0) {
     LOCK();
-    piVar1 = (int *)((longlong)plVar4 + 0xc);
+    piVar1 = (int *)((longlong)plVar3 + 0xc);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      (**(code **)(*plVar4 + 8))(plVar4);
+      (**(code **)(*plVar3 + 8))(plVar3);
     }
   }
-  plVar4 = *(longlong **)&param_1->field_0x8;
-  if (plVar4 != (longlong *)0x0) {
+  plVar3 = *(longlong **)&_WeakPtr->field_0x8;
+  if (plVar3 != (longlong *)0x0) {
     LOCK();
-    piVar1 = (int *)((longlong)plVar4 + 0xc);
+    piVar1 = (int *)((longlong)plVar3 + 0xc);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      (**(code **)(*plVar4 + 8))();
+      (**(code **)(*plVar3 + 8))();
     }
   }
   return;
@@ -3883,19 +3886,19 @@ Concurrency::details::_Task_impl_base::_RegisterCancellation
 
 void __thiscall
 Concurrency::details::_Task_impl_base::_ScheduleTask
-          (_Task_impl_base *this,_TaskProcHandle *param_1,_TaskInliningMode param_2)
+          (_Task_impl_base *this,_TaskProcHandle *_PTaskHandle,_TaskInliningMode _InliningMode)
 
 {
   scheduler_interface *psVar1;
   undefined8 in_R9;
   _TaskProcHandle *local_res8 [4];
   
-  if (param_2 == _ForceInline) {
-    local_res8[0] = param_1;
-    (**(code **)((longlong)*param_1 + 8))(param_1);
+  if (_InliningMode == _ForceInline) {
+    local_res8[0] = _PTaskHandle;
+    (**(code **)((longlong)*_PTaskHandle + 8))(_PTaskHandle);
                     /* WARNING: Could not recover jumptable at 0x00014265f2f7. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)*param_1)(param_1,1);
+    (**(code **)*_PTaskHandle)(_PTaskHandle,1);
     return;
   }
   psVar1 = (this->_M_TaskCollection)._M_pScheduler._M_scheduler;
@@ -3907,7 +3910,7 @@ Concurrency::details::_Task_impl_base::_ScheduleTask
   }
   local_res8[0] = (_TaskProcHandle *)_DefaultPPLTaskScheduler::vftable;
   (*(code *)_DefaultPPLTaskScheduler::vftable[0])
-            (local_res8,_TaskProcHandle::_RunChoreBridge,param_1,in_R9,0xfffffffffffffffe);
+            (local_res8,_TaskProcHandle::_RunChoreBridge,_PTaskHandle,in_R9,0xfffffffffffffffe);
   return;
 }
 
@@ -4015,10 +4018,10 @@ std::_Ref_count_obj<Concurrency::details::_ExceptionHolder>::_Delete_this
 
 void __thiscall
 Concurrency::details::_Task_impl_base::_ScheduleContinuationTask
-          (_Task_impl_base *this,_ContinuationTaskHandleBase *param_1)
+          (_Task_impl_base *this,_ContinuationTaskHandleBase *_PTaskHandle)
 
 {
-  _TaskInliningMode _Var1;
+  _TaskInliningMode _InliningMode;
   undefined1 auStack_88 [32];
   undefined8 local_68;
   undefined1 local_58 [56];
@@ -4028,20 +4031,20 @@ Concurrency::details::_Task_impl_base::_ScheduleContinuationTask
   local_68 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_88;
   _TaskEventLogger::_LogScheduleTask(&this->_M_taskEventLogger,true);
-  if ((param_1->_M_continuationContext)._padding_ == 0) {
-    _ScheduleTask(this,(_TaskProcHandle *)param_1,param_1->_M_inliningMode);
+  if ((_PTaskHandle->_M_continuationContext)._padding_ == 0) {
+    _ScheduleTask(this,(_TaskProcHandle *)_PTaskHandle,_PTaskHandle->_M_inliningMode);
   }
   else {
-    _Var1 = param_1->_M_inliningMode;
-    if (_Var1 != _ForceInline) {
-      _Var1 = _DefaultAutoInline;
-      param_1->_M_inliningMode = _DefaultAutoInline;
+    _InliningMode = _PTaskHandle->_M_inliningMode;
+    if (_InliningMode != _ForceInline) {
+      _InliningMode = _DefaultAutoInline;
+      _PTaskHandle->_M_inliningMode = _DefaultAutoInline;
     }
     local_58._0_8_ =
          &std::_Func_impl_no_alloc<<lambda_ee2800ccd2b011420c5de0c63356449b>,void>::_vftable_;
     local_20 = (longlong *)local_58;
-    local_58._8_8_ = param_1;
-    details::_ScheduleFuncWithAutoInline((function<void___cdecl(void)> *)local_58,_Var1);
+    local_58._8_8_ = _PTaskHandle;
+    details::_ScheduleFuncWithAutoInline((function<void___cdecl(void)> *)local_58,_InliningMode);
     if (local_20 != (longlong *)0x0) {
       (**(code **)(*local_20 + 0x20))
                 (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58
@@ -4149,7 +4152,7 @@ void __thiscall
 
 void __thiscall
 Concurrency::details::_Task_impl_base::_ScheduleContinuation
-          (_Task_impl_base *this,_ContinuationTaskHandleBase *param_1)
+          (_Task_impl_base *this,_ContinuationTaskHandleBase *_PTaskHandle)
 
 {
   int *piVar1;
@@ -4171,23 +4174,23 @@ Concurrency::details::_Task_impl_base::_ScheduleContinuation
     std::_Throw_C_error(iVar3);
   }
   if ((this->_M_TaskState == _Completed) ||
-     ((this->_M_TaskState == _Canceled && (param_1->_M_isTaskBasedContinuation != false)))) {
+     ((this->_M_TaskState == _Canceled && (_PTaskHandle->_M_isTaskBasedContinuation != false)))) {
     cVar6 = '\x01';
   }
   else if (this->_M_TaskState == _Canceled) {
     cVar6 = (*(longlong *)&this->_M_exceptionHolder != 0) + '\x02';
   }
   else {
-    param_1->_M_next = this->_M_Continuations;
-    this->_M_Continuations = param_1;
+    _PTaskHandle->_M_next = this->_M_Continuations;
+    this->_M_Continuations = _PTaskHandle;
   }
   iVar3 = _Mtx_unlock(&this->_M_ContinuationsCritSec);
   if (iVar3 != 0) {
     std::_Throw_C_error(iVar3);
   }
   if (cVar6 == '\x01') {
-    puVar4 = (undefined8 *)(**(code **)(param_1->_padding_ + 0x10))(param_1,local_20);
-    _ScheduleContinuationTask((_Task_impl_base *)*puVar4,param_1);
+    puVar4 = (undefined8 *)(**(code **)(_PTaskHandle->_padding_ + 0x10))(_PTaskHandle,local_20);
+    _ScheduleContinuationTask((_Task_impl_base *)*puVar4,_PTaskHandle);
     if (local_18 != (longlong *)0x0) {
       LOCK();
       plVar5 = local_18 + 1;
@@ -4208,7 +4211,7 @@ Concurrency::details::_Task_impl_base::_ScheduleContinuation
     }
   }
   else if (cVar6 == '\x02') {
-    plVar5 = (longlong *)(**(code **)(param_1->_padding_ + 0x10))(param_1,local_30);
+    plVar5 = (longlong *)(**(code **)(_PTaskHandle->_padding_ + 0x10))(_PTaskHandle,local_30);
     plVar5 = (longlong *)*plVar5;
     (**(code **)(*plVar5 + 8))(plVar5,1,0,0,plVar5 + 2);
     if (local_28 != (longlong *)0x0) {
@@ -4229,10 +4232,10 @@ Concurrency::details::_Task_impl_base::_ScheduleContinuation
         }
       }
     }
-    (**(code **)param_1->_padding_)(param_1,1);
+    (**(code **)_PTaskHandle->_padding_)(_PTaskHandle,1);
   }
   else if (cVar6 == '\x03') {
-    puVar4 = (undefined8 *)(**(code **)(param_1->_padding_ + 0x10))(param_1,local_40);
+    puVar4 = (undefined8 *)(**(code **)(_PTaskHandle->_padding_ + 0x10))(_PTaskHandle,local_40);
     (**(code **)(*(longlong *)*puVar4 + 8))((longlong *)*puVar4,1,1,1,&this->_M_exceptionHolder);
     if (local_38 != (longlong *)0x0) {
       LOCK();
@@ -4252,7 +4255,7 @@ Concurrency::details::_Task_impl_base::_ScheduleContinuation
         }
       }
     }
-    (**(code **)param_1->_padding_)(param_1,1);
+    (**(code **)_PTaskHandle->_padding_)(_PTaskHandle,1);
   }
   return;
 }
@@ -4307,51 +4310,51 @@ void __thiscall Concurrency::details::_Task_impl_base::_RunTaskContinuations(_Ta
   longlong *plVar2;
   int *piVar3;
   int iVar4;
+  _ContinuationTaskHandleBase *_PTaskHandle;
   _ContinuationTaskHandleBase *p_Var5;
-  _ContinuationTaskHandleBase *p_Var6;
-  longlong lVar7;
-  longlong *plVar8;
+  longlong lVar6;
+  longlong *plVar7;
   _Task_impl_base *local_20;
   longlong *local_18;
   
-  p_Var5 = this->_M_Continuations;
+  _PTaskHandle = this->_M_Continuations;
   this->_M_Continuations = (_ContinuationTaskHandleBase *)0x0;
-  while (p_Var5 != (_ContinuationTaskHandleBase *)0x0) {
-    p_Var6 = p_Var5->_M_next;
-    (**(code **)(p_Var5->_padding_ + 0x10))(p_Var5,&local_20);
-    if ((this->_M_TaskState == _Canceled) && (p_Var5->_M_isTaskBasedContinuation == false)) {
+  while (_PTaskHandle != (_ContinuationTaskHandleBase *)0x0) {
+    p_Var5 = _PTaskHandle->_M_next;
+    (**(code **)(_PTaskHandle->_padding_ + 0x10))(_PTaskHandle,&local_20);
+    if ((this->_M_TaskState == _Canceled) && (_PTaskHandle->_M_isTaskBasedContinuation == false)) {
       psVar1 = &this->_M_exceptionHolder;
       if (*(longlong *)psVar1 == 0) {
         (**(code **)(local_20->_padding_ + 8))
                   (local_20,CONCAT71((int7)((ulonglong)psVar1 >> 8),1),0,0,
                    &local_20->_M_exceptionHolder);
-        (**(code **)p_Var5->_padding_)(p_Var5,1);
+        (**(code **)_PTaskHandle->_padding_)(_PTaskHandle,1);
       }
       else {
         (**(code **)(local_20->_padding_ + 8))(local_20,1,1,1,psVar1);
-        (**(code **)p_Var5->_padding_)(p_Var5,1);
+        (**(code **)_PTaskHandle->_padding_)(_PTaskHandle,1);
       }
     }
     else {
-      _ScheduleContinuationTask(local_20,p_Var5);
+      _ScheduleContinuationTask(local_20,_PTaskHandle);
     }
-    plVar8 = local_18;
-    p_Var5 = p_Var6;
+    plVar7 = local_18;
+    _PTaskHandle = p_Var5;
     if (local_18 != (longlong *)0x0) {
       LOCK();
       plVar2 = local_18 + 1;
-      lVar7 = *plVar2;
+      lVar6 = *plVar2;
       *(int *)plVar2 = (int)*plVar2 + -1;
       UNLOCK();
-      if ((int)lVar7 == 1) {
+      if ((int)lVar6 == 1) {
         (**(code **)*local_18)(local_18);
         LOCK();
-        piVar3 = (int *)((longlong)plVar8 + 0xc);
+        piVar3 = (int *)((longlong)plVar7 + 0xc);
         iVar4 = *piVar3;
         *piVar3 = *piVar3 + -1;
         UNLOCK();
         if (iVar4 == 1) {
-          (**(code **)(*plVar8 + 8))(plVar8);
+          (**(code **)(*plVar7 + 8))(plVar7);
         }
       }
     }
@@ -4366,7 +4369,7 @@ void __thiscall
 <lambda_2bace145b5380a540a6a162e8efc7f06>::operator()
           (void *this,
           IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
-          *param_1,AsyncStatus param_2)
+          *_Operation,AsyncStatus _Status)
 
 {
   longlong *plVar1;
@@ -4389,17 +4392,17 @@ void __thiscall
   Exception *local_20;
   
   local_28 = 0xfffffffffffffffe;
-  if (param_2 == Canceled) {
+  if (_Status == Canceled) {
     plVar3 = *(longlong **)this;
     (**(code **)(*plVar3 + 8))(plVar3,1,0,0,plVar3 + 2);
   }
-  else if (param_2 == Error) {
+  else if (_Status == Error) {
     p_Var4 = *(_Task_impl_base **)this;
     local_78 = (Exception *)0x0;
-    if ((param_1 !=
+    if ((_Operation !=
          (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *)0x0
-        ) && (iVar7 = (*(code *)**(undefined8 **)param_1)
-                                (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_78),
+        ) && (iVar7 = (*(code *)**(undefined8 **)_Operation)
+                                (_Operation,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_78),
              iVar7 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar7);
@@ -4435,7 +4438,7 @@ void __thiscall
   else {
     p_Var4 = *(_Task_impl_base **)this;
     local_res20 = (Exception *)0x0;
-    iVar7 = (**(code **)(*(longlong *)param_1 + 0x40))(param_1,&local_res20);
+    iVar7 = (**(code **)(*(longlong *)_Operation + 0x40))(_Operation,&local_res20);
     pEVar6 = local_res20;
     if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -4641,8 +4644,9 @@ _Task_impl<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>:
 
 bool __thiscall
 Concurrency::details::_Task_impl<unsigned_char>::_CancelAndRunContinuations
-          (_Task_impl<unsigned_char> *this,bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+          (_Task_impl<unsigned_char> *this,bool _SynchronousCancel,bool _UserException,
+          bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -4663,7 +4667,7 @@ Concurrency::details::_Task_impl<unsigned_char>::_CancelAndRunContinuations
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_14265c541:
       iVar2 = _Mtx_unlock(local_78);
@@ -4673,9 +4677,10 @@ LAB_14265c541:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_14265c514:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -4688,7 +4693,7 @@ LAB_14265c514:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_14265c541;
     if ((int)this->_padding_ != 2) goto LAB_14265c514;
-    if (!param_1) goto LAB_14265c541;
+    if (!_SynchronousCancel) goto LAB_14265c541;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -4733,8 +4738,8 @@ Concurrency::details::
 _Task_impl<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>::
 _CancelAndRunContinuations
           (_Task_impl<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *this,
-          bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+          bool _SynchronousCancel,bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -4755,7 +4760,7 @@ _CancelAndRunContinuations
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_14265c741:
       iVar2 = _Mtx_unlock(local_78);
@@ -4765,9 +4770,10 @@ LAB_14265c741:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_14265c714:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -4780,7 +4786,7 @@ LAB_14265c714:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_14265c741;
     if ((int)this->_padding_ != 2) goto LAB_14265c714;
-    if (!param_1) goto LAB_14265c741;
+    if (!_SynchronousCancel) goto LAB_14265c741;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -4819,12 +4825,12 @@ LAB_14265c79c:
 
 void __thiscall
 Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations
-          (_Task_impl<unsigned_char> *this,uchar param_1)
+          (_Task_impl<unsigned_char> *this,uchar _Result)
 
 {
   int iVar1;
   
-  (this->_M_Result)._Result = param_1;
+  (this->_M_Result)._Result = _Result;
   iVar1 = _Mtx_lock(&this->_padding_);
   if (iVar1 != 0) {
     std::_Throw_C_error(iVar1);
@@ -4884,7 +4890,7 @@ _Task_impl<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>:
 _SetUnwrappedAsyncOp
           (_Task_impl<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *this,
           IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
-          *param_1)
+          *_AsyncOp)
 
 {
   bool bVar1;
@@ -4902,14 +4908,14 @@ _SetUnwrappedAsyncOp
   
   local_68 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_a8;
-  if (param_1 !=
+  if (_AsyncOp !=
       (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *)0x0) {
-    local_78 = param_1;
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+    local_78 = _AsyncOp;
+    (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
   }
   bVar1 = false;
   local_70 = &this->_padding_;
-  local_78 = param_1;
+  local_78 = _AsyncOp;
   iVar3 = _Mtx_lock();
   if (iVar3 != 0) {
     std::_Throw_C_error(iVar3);
@@ -4919,22 +4925,22 @@ _SetUnwrappedAsyncOp
   }
   else if (((int)this->_padding_ != 4) && ((int)this->_padding_ != 3)) {
     *(undefined4 *)&this->_padding_ = 1;
-    if (param_1 !=
+    if (_AsyncOp !=
         (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *)0x0)
     {
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
     }
     local_58._0_8_ =
          &std::_Func_impl_no_alloc<<lambda_1327107d9046c0b735c1e7c438bd63b8>,void>::_vftable_;
     local_20 = (longlong *)local_58;
-    local_58._8_8_ = param_1;
-    if (param_1 !=
+    local_58._8_8_ = _AsyncOp;
+    if (_AsyncOp !=
         (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *)0x0)
     {
-      (**(code **)(*(longlong *)param_1 + 8))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
       local_20 = (longlong *)local_58;
-      (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
     std::function<void___cdecl(void)>::swap
               ((function<void___cdecl(void)> *)local_58,&this->_M_InternalCancellation);
@@ -4943,10 +4949,10 @@ _SetUnwrappedAsyncOp
                 (local_20,CONCAT71((int7)((ulonglong)local_58 >> 8),local_20 != (longlong *)local_58
                                   ));
     }
-    if (param_1 !=
+    if (_AsyncOp !=
         (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *)0x0)
     {
-      (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
   }
   iVar3 = _Mtx_unlock(local_70);
@@ -4955,10 +4961,10 @@ _SetUnwrappedAsyncOp
   }
   if (bVar1) {
     local_88 = (longlong *)0x0;
-    if ((param_1 !=
+    if ((_AsyncOp !=
          (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *)0x0
-        ) && (iVar3 = (*(code *)**(undefined8 **)param_1)
-                                (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_88),
+        ) && (iVar3 = (*(code *)**(undefined8 **)_AsyncOp)
+                                (_AsyncOp,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_88),
              iVar3 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar3);
@@ -4972,9 +4978,9 @@ _SetUnwrappedAsyncOp
     }
     (**(code **)(*plVar2 + 0x10))(plVar2);
   }
-  if (param_1 !=
+  if (_AsyncOp !=
       (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+    (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
   }
   return;
 }
@@ -5018,13 +5024,13 @@ unique_ptr<Concurrency::details::_DefaultPPLTaskScheduler::_PPLTaskChore,std::de
 
 {
   unique_ptr<Concurrency::details::_DefaultPPLTaskScheduler::_PPLTaskChore,std::default_delete<Concurrency::details::_DefaultPPLTaskScheduler::_PPLTaskChore>_>
-  uVar1;
+  ptr;
   
-  uVar1 = *this;
-  if (uVar1 != (unique_ptr<Concurrency::details::_DefaultPPLTaskScheduler::_PPLTaskChore,std::default_delete<Concurrency::details::_DefaultPPLTaskScheduler::_PPLTaskChore>_>
-                )0x0) {
-    Concurrency::details::_Release_chore((_Threadpool_chore *)uVar1);
-    ::operator_delete((void *)uVar1,0x28);
+  ptr = *this;
+  if (ptr != (unique_ptr<Concurrency::details::_DefaultPPLTaskScheduler::_PPLTaskChore,std::default_delete<Concurrency::details::_DefaultPPLTaskScheduler::_PPLTaskChore>_>
+              )0x0) {
+    Concurrency::details::_Release_chore((_Threadpool_chore *)ptr);
+    ::operator_delete((void *)ptr,0x28);
     return;
   }
   return;
@@ -5079,7 +5085,7 @@ void __cdecl
 Concurrency::details::
 _ValidateTaskConstructorArgs<Windows::Foundation::Collections::IVectorView<Platform::String__>__,Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__>__>
           (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
-           **param_1)
+           **_Param)
 
 {
   return;
@@ -5093,7 +5099,7 @@ Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String
 task<Windows::Foundation::Collections::IVectorView<Platform::String__>__><Windows::Foundation::IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__>__>
           (task<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *this,
           IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
-          *param_1,task_options *param_2)
+          *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -5102,14 +5108,14 @@ task<Windows::Foundation::Collections::IVectorView<Platform::String__>__><Window
   longlong lVar3;
   _CancellationTokenState *p_Var4;
   longlong lVar5;
-  int iVar6;
-  _TaskCreationCallstack *p_Var7;
+  int __hrArg;
+  _TaskCreationCallstack *p_Var6;
   AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
-  *pAVar8;
-  void *pvVar9;
-  _CancellationTokenState *p_Var10;
-  ulonglong uVar11;
-  bool bVar12;
+  *pAVar7;
+  void *pvVar8;
+  _CancellationTokenState *_Ct;
+  ulonglong uVar9;
+  bool bVar10;
   void *unaff_retaddr;
   forward_iterator_tag local_res10;
   undefined8 local_b8;
@@ -5125,13 +5131,13 @@ task<Windows::Foundation::Collections::IVectorView<Platform::String__>__><Window
   longlong local_48;
   
   local_70 = 0xfffffffffffffffe;
-  if (param_1 !=
-      (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+  if (_Param != (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
+                 *)0x0) {
+    (**(code **)(*(longlong *)_Param + 8))(_Param);
   }
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar3 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar3 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_a8._M_sharedScheduler._8_8_ = 0;
   if (lVar3 != 0) {
     LOCK();
@@ -5139,21 +5145,22 @@ task<Windows::Foundation::Collections::IVectorView<Platform::String__>__><Window
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_a8._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_a8._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_a8._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var4 = (param_2->_M_CancellationToken)._M_Impl;
+  local_a8._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_a8._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var4 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var4 == (_CancellationTokenState *)0x0) {
-    p_Var10 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var4->_padding_ = (int)p_Var4->_padding_ + 1;
     UNLOCK();
-    p_Var10 = p_Var4;
+    _Ct = p_Var4;
   }
-  _CreateImpl(this,p_Var10,&local_a8);
+  _CreateImpl(this,_Ct,&local_a8);
   if (p_Var4 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar2 = &p_Var4->_padding_;
@@ -5164,53 +5171,53 @@ task<Windows::Foundation::Collections::IVectorView<Platform::String__>__><Window
       (**(code **)(p_Var4->_padding_ + 8))(p_Var4);
     }
   }
-  bVar12 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar12) {
+  bVar10 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar10) {
     local_88 = (undefined1  [16])0x0;
     local_78 = 0;
-    p_Var7 = (_TaskCreationCallstack *)local_90;
+    p_Var6 = (_TaskCreationCallstack *)local_90;
   }
   else {
-    p_Var7 = Concurrency::details::_TaskCreationCallstack::_TaskCreationCallstack
+    p_Var6 = Concurrency::details::_TaskCreationCallstack::_TaskCreationCallstack
                        ((_TaskCreationCallstack *)local_60,
-                        &(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack);
-    unaff_retaddr = p_Var7->_M_SingleFrame;
+                        &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack);
+    unaff_retaddr = p_Var6->_M_SingleFrame;
   }
   lVar5 = local_78;
   lVar3 = *(longlong *)&this->_M_Impl;
   *(void **)(lVar3 + 0x140) = unaff_retaddr;
   this_00 = (vector<void_*,std::allocator<void_*>_> *)(lVar3 + 0x148);
-  if (this_00 != &p_Var7->_M_frames) {
-    local_res10 = SUB81(param_1,0);
+  if (this_00 != &p_Var6->_M_frames) {
+    local_res10 = SUB81(_Param,0);
     std::vector<void_*,std::allocator<void_*>_>::_Assign_range<void_*_*>
-              (this_00,*(void ***)&p_Var7->_M_frames,*(void ***)&(p_Var7->_M_frames).field_0x8,
+              (this_00,*(void ***)&p_Var6->_M_frames,*(void ***)&(p_Var6->_M_frames).field_0x8,
                local_res10);
   }
-  if ((bVar12) && ((void *)local_88._0_8_ != (void *)0x0)) {
-    uVar11 = (lVar5 - local_88._0_8_ >> 3) * 8;
-    pvVar9 = (void *)local_88._0_8_;
-    if (0xfff < uVar11) {
-      uVar11 = uVar11 + 0x27;
-      pvVar9 = *(void **)(local_88._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_88._0_8_ + (-8 - (longlong)pvVar9))) {
+  if ((bVar10) && ((void *)local_88._0_8_ != (void *)0x0)) {
+    uVar9 = (lVar5 - local_88._0_8_ >> 3) * 8;
+    pvVar8 = (void *)local_88._0_8_;
+    if (0xfff < uVar9) {
+      uVar9 = uVar9 + 0x27;
+      pvVar8 = *(void **)(local_88._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_88._0_8_ + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar11);
+    ::operator_delete(pvVar8,uVar9);
   }
-  if ((!bVar12) && ((void *)local_60._8_8_ != (void *)0x0)) {
-    uVar11 = (local_48 - local_60._8_8_ >> 3) * 8;
-    pvVar9 = (void *)local_60._8_8_;
-    if (0xfff < uVar11) {
-      uVar11 = uVar11 + 0x27;
-      pvVar9 = *(void **)(local_60._8_8_ + -8);
-      if (0x1f < (ulonglong)(local_60._8_8_ + (-8 - (longlong)pvVar9))) {
+  if ((!bVar10) && ((void *)local_60._8_8_ != (void *)0x0)) {
+    uVar9 = (local_48 - local_60._8_8_ >> 3) * 8;
+    pvVar8 = (void *)local_60._8_8_;
+    if (0xfff < uVar9) {
+      uVar9 = uVar9 + 0x27;
+      pvVar8 = *(void **)(local_60._8_8_ + -8);
+      if (0x1f < (ulonglong)(local_60._8_8_ + (-8 - (longlong)pvVar8))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar11);
+    ::operator_delete(pvVar8,uVar9);
   }
   *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xc) = 1;
   local_68 = Platform::Details::Heap::Allocate(0x18,0x130);
@@ -5224,26 +5231,26 @@ task<Windows::Foundation::Collections::IVectorView<Platform::String__>__><Window
     uStack_b0 = *(undefined8 *)&(this->_M_Impl).field_0x8;
   }
   local_b8 = *(undefined8 *)&this->_M_Impl;
-  pAVar8 = Windows::Foundation::
+  pAVar7 = Windows::Foundation::
            AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>
            ::
            AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Platform::String__>__><<lambda_2bace145b5380a540a6a162e8efc7f06>_>
                      (local_68,&local_b8,2,0);
-  iVar6 = (**(code **)(*(longlong *)param_1 + 0x30))(param_1,pAVar8);
-  if (iVar6 < 0) {
+  __hrArg = (**(code **)(*(longlong *)_Param + 0x30))(_Param,pAVar7);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar6);
+    __abi_WinRTraiseException(__hrArg);
   }
-  if (pAVar8 != (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
+  if (pAVar7 != (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
                  *)0x0) {
-    (**(code **)(pAVar8->_padding_ + 0x10))(pAVar8);
+    (**(code **)(pAVar7->_padding_ + 0x10))(pAVar7);
   }
   Concurrency::details::
   _Task_impl<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>::
   _SetUnwrappedAsyncOp
             (*(_Task_impl<Windows::Foundation::Collections::IVectorView<Platform::String__>__> **)
-              &this->_M_Impl,param_1);
-  (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+              &this->_M_Impl,_Param);
+  (**(code **)(*(longlong *)_Param + 0x10))(_Param);
   return this;
 }
 
@@ -5266,8 +5273,8 @@ then<<lambda_355431da82b1b6cface45a4091ede42a>_>
   longlong lVar4;
   undefined8 uVar5;
   shared_ptr<Concurrency::scheduler_interface> *psVar6;
-  void *pvVar7;
-  ulonglong uVar8;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_1b8 [32];
   forward_iterator_tag local_198;
   <unnamed_type__M_context> local_190;
@@ -5377,17 +5384,17 @@ then<<lambda_355431da82b1b6cface45a4091ede42a>_>
       local_40 = (longlong *)0x0;
     }
     if (local_a0 != (void *)0x0) {
-      uVar8 = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
-      pvVar7 = local_a0;
-      if (0xfff < uVar8) {
-        uVar8 = uVar8 + 0x27;
-        pvVar7 = *(void **)((longlong)local_a0 + -8);
-        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)pvVar7))) {
+      size = (local_98._8_8_ - (longlong)local_a0 >> 3) * 8;
+      ptr = local_a0;
+      if (0xfff < size) {
+        size = size + 0x27;
+        ptr = *(void **)((longlong)local_a0 + -8);
+        if (0x1f < (ulonglong)((longlong)local_a0 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar7,uVar8);
+      ::operator_delete(ptr,size);
       local_a0 = (void *)0x0;
       local_98 = (undefined1  [16])0x0;
     }
@@ -5493,7 +5500,7 @@ void __thiscall
 Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>::
 _ContinuationTaskHandle<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^,void,std::function<void___cdecl(Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<Windows::Foundation::Collections::IVectorView<Platform::String__>__,void,std::function<void___cdecl(Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -5502,11 +5509,11 @@ _ContinuationTaskHandle<Windows::Foundation::Collections::IVectorView<Platform::
   undefined8 uVar4;
   _Task_impl<unsigned_char> *this_00;
   undefined8 *puVar5;
-  uchar uVar6;
-  longlong *plVar7;
-  longlong lVar8;
+  uchar _Result;
+  longlong *plVar6;
+  longlong lVar7;
   _TaskEventLogger *this_01;
-  longlong *plVar9;
+  longlong *plVar8;
   undefined1 auStack_168 [32];
   _TaskEventLogger *local_148;
   longlong *local_140;
@@ -5526,17 +5533,17 @@ _ContinuationTaskHandle<Windows::Foundation::Collections::IVectorView<Platform::
   
   local_d0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_168;
-  lVar8 = *(longlong *)&(this->_M_ancestorTaskImpl).field_0x8;
-  plVar9 = (longlong *)0x0;
-  if (lVar8 != 0) {
+  lVar7 = *(longlong *)&(this->_M_ancestorTaskImpl).field_0x8;
+  plVar8 = (longlong *)0x0;
+  if (lVar7 != 0) {
     LOCK();
-    piVar1 = (int *)(lVar8 + 8);
+    piVar1 = (int *)(lVar7 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    plVar9 = *(longlong **)&(this->_M_ancestorTaskImpl).field_0x8;
+    plVar8 = *(longlong **)&(this->_M_ancestorTaskImpl).field_0x8;
   }
   uVar4 = *(undefined8 *)&this->_M_ancestorTaskImpl;
-  local_120._8_8_ = plVar9;
+  local_120._8_8_ = plVar8;
   local_120._0_8_ = uVar4;
   this_00 = (_Task_impl<unsigned_char> *)this->_padding_;
   local_148 = (_TaskEventLogger *)local_c0;
@@ -5554,18 +5561,18 @@ _ContinuationTaskHandle<Windows::Foundation::Collections::IVectorView<Platform::
   }
   local_140 = local_110;
   local_40 = (longlong *)0x0;
-  plVar7 = ::operator_new(0x48);
-  *plVar7 = (longlong)
+  plVar6 = ::operator_new(0x48);
+  *plVar6 = (longlong)
             &std::
              _Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>_>
              ::_vftable_;
-  local_138 = plVar7 + 1;
-  plVar7[8] = 0;
+  local_138 = plVar6 + 1;
+  plVar6[8] = 0;
   if (local_d8 != (longlong *)0x0) {
-    lVar8 = (**(code **)*local_d8)(local_d8,local_138);
-    plVar7[8] = lVar8;
+    lVar7 = (**(code **)*local_d8)(local_d8,local_138);
+    plVar6[8] = lVar7;
   }
-  local_40 = plVar7;
+  local_40 = plVar6;
   if (local_d8 != (longlong *)0x0) {
     (**(code **)(*local_d8 + 0x20))
               (local_d8,CONCAT71((int7)((ulonglong)local_110 >> 8),local_d8 != local_110));
@@ -5582,33 +5589,33 @@ _ContinuationTaskHandle<Windows::Foundation::Collections::IVectorView<Platform::
   local_120 = (undefined1  [16])0x0;
   local_138 = &local_130;
   local_130 = uVar4;
-  local_128 = plVar9;
-  uVar6 = (**(code **)(*plVar7 + 0x10))(plVar7,&local_130);
-  plVar9 = local_128;
+  local_128 = plVar8;
+  _Result = (**(code **)(*plVar6 + 0x10))(plVar6,&local_130);
+  plVar8 = local_128;
   if (local_128 != (longlong *)0x0) {
     LOCK();
     plVar2 = local_128 + 1;
-    lVar8 = *plVar2;
+    lVar7 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
     this_01 = local_148;
-    if ((int)lVar8 == 1) {
+    if ((int)lVar7 == 1) {
       (**(code **)*local_128)(local_128);
       LOCK();
-      piVar1 = (int *)((longlong)plVar9 + 0xc);
+      piVar1 = (int *)((longlong)plVar8 + 0xc);
       iVar3 = *piVar1;
       *piVar1 = *piVar1 + -1;
       UNLOCK();
       this_01 = local_148;
       if (iVar3 == 1) {
-        (**(code **)(*plVar9 + 8))(plVar9);
+        (**(code **)(*plVar8 + 8))(plVar8);
         this_01 = local_148;
       }
     }
   }
   Concurrency::details::_TaskEventLogger::_LogWorkItemCompleted(this_01);
-  Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations(this_00,uVar6);
-  (**(code **)(*plVar7 + 0x20))(plVar7,plVar7 != local_78);
+  Concurrency::details::_Task_impl<unsigned_char>::_FinalizeAndRunContinuations(this_00,_Result);
+  (**(code **)(*plVar6 + 0x20))(plVar6,plVar6 != local_78);
   return;
 }
 
@@ -5751,7 +5758,7 @@ _ThenImpl<Windows::Foundation::Collections::IVectorView<Platform::String__>__,st
 
 void __thiscall
 Concurrency::task<void>::_CreateImpl
-          (task<void> *this,_CancellationTokenState *param_1,scheduler_ptr *param_2)
+          (task<void> *this,_CancellationTokenState *_Ct,scheduler_ptr *_Scheduler)
 
 {
   int *piVar1;
@@ -5761,19 +5768,19 @@ Concurrency::task<void>::_CreateImpl
   longlong *plVar5;
   scheduler_ptr local_20;
   
-  lVar4 = *(longlong *)&(param_2->_M_sharedScheduler).field_0x8;
+  lVar4 = *(longlong *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   local_20._M_sharedScheduler._8_8_ = 0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    local_20._M_sharedScheduler._8_8_ = *(undefined8 *)&(param_2->_M_sharedScheduler).field_0x8;
+    local_20._M_sharedScheduler._8_8_ = *(undefined8 *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   }
-  local_20._M_sharedScheduler._0_8_ = *(undefined8 *)&param_2->_M_sharedScheduler;
-  local_20._M_scheduler = param_2->_M_scheduler;
-  task<unsigned_char>::_CreateImpl(&this->_M_unitTask,param_1,&local_20);
-  plVar5 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
+  local_20._M_sharedScheduler._0_8_ = *(undefined8 *)&_Scheduler->_M_sharedScheduler;
+  local_20._M_scheduler = _Scheduler->_M_scheduler;
+  task<unsigned_char>::_CreateImpl(&this->_M_unitTask,_Ct,&local_20);
+  plVar5 = *(longlong **)&(_Scheduler->_M_sharedScheduler).field_0x8;
   if (plVar5 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar5 + 1;
@@ -5939,37 +5946,37 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Pla
 
 _TaskCreationCallstack * __thiscall
 Concurrency::details::_TaskCreationCallstack::_TaskCreationCallstack
-          (_TaskCreationCallstack *this,_TaskCreationCallstack *param_1)
+          (_TaskCreationCallstack *this,_TaskCreationCallstack *__that)
 
 {
   void *_Dst;
   void **ppvVar1;
-  ulonglong uVar2;
+  ulonglong _Count;
   size_t _Size;
   _TaskCreationCallstack *local_res8;
   
-  this->_M_SingleFrame = param_1->_M_SingleFrame;
+  this->_M_SingleFrame = __that->_M_SingleFrame;
   *(undefined8 *)&this->_M_frames = 0;
   *(undefined8 *)&(this->_M_frames).field_0x8 = 0;
   *(undefined8 *)&(this->_M_frames).field_0x10 = 0;
-  uVar2 = *(longlong *)&(param_1->_M_frames).field_0x8 - *(longlong *)&param_1->_M_frames >> 3;
+  _Count = *(longlong *)&(__that->_M_frames).field_0x8 - *(longlong *)&__that->_M_frames >> 3;
   *(undefined8 *)&this->_M_frames = 0;
   *(undefined8 *)&(this->_M_frames).field_0x8 = 0;
   *(undefined8 *)&(this->_M_frames).field_0x10 = 0;
-  if (uVar2 != 0) {
+  if (_Count != 0) {
     local_res8 = this;
-    if (0x1fffffffffffffff < uVar2) {
+    if (0x1fffffffffffffff < _Count) {
                     /* WARNING: Subroutine does not return */
       std::vector<void_*,std::allocator<void_*>_>::_Xlength();
     }
-    ppvVar1 = std::allocator<void_*>::allocate((allocator<void_*> *)&this->_M_frames,uVar2);
+    ppvVar1 = std::allocator<void_*>::allocate((allocator<void_*> *)&this->_M_frames,_Count);
     *(void ***)&this->_M_frames = ppvVar1;
     *(void ***)&(this->_M_frames).field_0x8 = ppvVar1;
-    *(ulonglong *)&(this->_M_frames).field_0x10 = *(longlong *)&this->_M_frames + uVar2 * 8;
+    *(ulonglong *)&(this->_M_frames).field_0x10 = *(longlong *)&this->_M_frames + _Count * 8;
     _Dst = *(void **)&this->_M_frames;
     std::_Ptr_copy_cat<void_*,void_*>((void ***)&local_res8,(void ***)&local_res8);
-    _Size = *(longlong *)&(param_1->_M_frames).field_0x8 - *(longlong *)&param_1->_M_frames;
-    memmove(_Dst,*(void **)&param_1->_M_frames,_Size);
+    _Size = *(longlong *)&(__that->_M_frames).field_0x8 - *(longlong *)&__that->_M_frames;
+    memmove(_Dst,*(void **)&__that->_M_frames,_Size);
     *(size_t *)&(this->_M_frames).field_0x8 = (longlong)_Dst + _Size;
   }
   return this;
@@ -6202,23 +6209,23 @@ Concurrency::details::_Internal_task_options::~_Internal_task_options(_Internal_
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   pvVar1 = *(void **)&(this->_M_presetCreationCallstack)._M_frames;
   if (pvVar1 != (void *)0x0) {
-    uVar3 = *(longlong *)&(this->_M_presetCreationCallstack)._M_frames.field_0x10 - (longlong)pvVar1
-            & 0xfffffffffffffff8;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)&(this->_M_presetCreationCallstack)._M_frames.field_0x10 - (longlong)pvVar1
+           & 0xfffffffffffffff8;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)&(this->_M_presetCreationCallstack)._M_frames = 0;
     *(undefined8 *)&(this->_M_presetCreationCallstack)._M_frames.field_0x8 = 0;
     *(undefined8 *)&(this->_M_presetCreationCallstack)._M_frames.field_0x10 = 0;
@@ -6272,22 +6279,22 @@ Concurrency::details::_TaskCreationCallstack::~_TaskCreationCallstack(_TaskCreat
 
 {
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   pvVar1 = *(void **)&this->_M_frames;
   if (pvVar1 != (void *)0x0) {
-    uVar3 = *(longlong *)&(this->_M_frames).field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff8;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)&(this->_M_frames).field_0x10 - (longlong)pvVar1 & 0xfffffffffffffff8;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
     *(undefined8 *)&this->_M_frames = 0;
     *(undefined8 *)&(this->_M_frames).field_0x8 = 0;
     *(undefined8 *)&(this->_M_frames).field_0x10 = 0;
@@ -6307,23 +6314,23 @@ void __thiscall Concurrency::details::_ThenImplOptions::~_ThenImplOptions(_ThenI
   void *pvVar4;
   longlong *plVar5;
   longlong lVar6;
-  void *pvVar7;
-  ulong64 uVar8;
+  void *ptr;
+  ulong64 size;
   
   pvVar4 = *(void **)&(this->_CreationStack)._M_frames;
   if (pvVar4 != (void *)0x0) {
-    uVar8 = *(longlong *)&(this->_CreationStack)._M_frames.field_0x10 - (longlong)pvVar4 &
-            0xfffffffffffffff8;
-    pvVar7 = pvVar4;
-    if (0xfff < uVar8) {
-      pvVar7 = *(void **)((longlong)pvVar4 + -8);
-      uVar8 = uVar8 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar7))) {
+    size = *(longlong *)&(this->_CreationStack)._M_frames.field_0x10 - (longlong)pvVar4 &
+           0xfffffffffffffff8;
+    ptr = pvVar4;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar4 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar7,uVar8);
+    ::operator_delete(ptr,size);
     *(undefined8 *)&(this->_CreationStack)._M_frames = 0;
     *(undefined8 *)&(this->_CreationStack)._M_frames.field_0x8 = 0;
     *(undefined8 *)&(this->_CreationStack)._M_frames.field_0x10 = 0;
@@ -6438,24 +6445,24 @@ void __thiscall Concurrency::task_options::~task_options(task_options *this)
   _CancellationTokenState *p_Var5;
   longlong *plVar6;
   longlong lVar7;
-  void *pvVar8;
-  ulonglong uVar9;
+  void *ptr;
+  ulonglong size;
   
   pvVar4 = *(void **)&(this->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames;
   if (pvVar4 != (void *)0x0) {
-    uVar9 = (*(longlong *)
-              &(this->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames.field_0x10 -
-             (longlong)pvVar4 >> 3) * 8;
-    pvVar8 = pvVar4;
-    if (0xfff < uVar9) {
-      uVar9 = uVar9 + 0x27;
-      pvVar8 = *(void **)((longlong)pvVar4 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)pvVar8))) {
+    size = (*(longlong *)
+             &(this->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames.field_0x10 -
+            (longlong)pvVar4 >> 3) * 8;
+    ptr = pvVar4;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)((longlong)pvVar4 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar4 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar9);
+    ::operator_delete(ptr,size);
     *(undefined8 *)&(this->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames = 0;
     *(undefined8 *)&(this->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames.field_0x8 =
          0;
@@ -6964,14 +6971,14 @@ Concurrency::task_canceled::_scalar_deleting_destructor_(task_canceled *this,uin
 void __thiscall Windows::Foundation::IAsyncInfo::Cancel(IAsyncInfo *this)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x48))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)((longlong)*this + 0x48))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -6979,7 +6986,7 @@ void __thiscall Windows::Foundation::IAsyncInfo::Cancel(IAsyncInfo *this)
 
 String * __thiscall
 Windows::Foundation::Collections::IVectorView<Platform::String_^>::GetAt
-          (IVectorView<Platform::String__> *this,uint param_1)
+          (IVectorView<Platform::String__> *this,uint __param0)
 
 {
   int iVar1;
@@ -6991,8 +6998,8 @@ Windows::Foundation::Collections::IVectorView<Platform::String_^>::GetAt
   
   local_res8[0] = 0;
   iVar1 = (**(code **)(*(longlong *)this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+                    (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                     0xfffffffffffffffe);
   if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
@@ -7017,7 +7024,7 @@ Microsoft::Xbox::Services::Privacy::__IPrivacyServicePublicNonVirtuals::GetAvoid
 
 {
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
@@ -7025,9 +7032,9 @@ Microsoft::Xbox::Services::Privacy::__IPrivacyServicePublicNonVirtuals::GetAvoid
   
   local_res8[0] =
        (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x30))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] !=
         (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *)0x0)
     {
@@ -7041,7 +7048,7 @@ Microsoft::Xbox::Services::Privacy::__IPrivacyServicePublicNonVirtuals::GetAvoid
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -7055,15 +7062,15 @@ IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String_^
 
 {
   IVectorView<Platform::String__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IVectorView<Platform::String__> *local_res8 [4];
   
   local_res8[0] = (IVectorView<Platform::String__> *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IVectorView<Platform::String__> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -7073,7 +7080,7 @@ IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String_^
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -7084,10 +7091,10 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>
 ::Invoke(AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
          *this,IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
-               *param_1,AsyncStatus param_2)
+               *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Platform::String_^___ptr64>_^___ptr64>
@@ -7097,10 +7104,10 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Pla
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -7114,17 +7121,17 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Pla
 ::__abi_IDelegate::Invoke
           (__abi_IDelegate *this,
           IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
-          *param_1,AsyncStatus param_2)
+          *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -7134,7 +7141,8 @@ uchar __thiscall
 std::
 _Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
-           *this,task<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *param_1)
+           *this,task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
+                 *<_Args_0>)
 
 {
   longlong *plVar1;
@@ -7148,10 +7156,10 @@ _Func_impl_no_alloc<<lambda_0eeaabf1004de2933f5e03f6edf3a766>,unsigned_char,Conc
   undefined8 local_20;
   longlong *plStack_18;
   
-  local_20 = *(undefined8 *)&param_1->_M_Impl;
-  plVar4 = *(longlong **)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20 = *(undefined8 *)&<_Args_0>->_M_Impl;
+  plVar4 = *(longlong **)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;
@@ -7247,15 +7255,16 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_355431da82b1b6cface45a4091ede42a>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>_>
 ::_Do_call(_Func_impl_no_alloc<<lambda_355431da82b1b6cface45a4091ede42a>,void,Concurrency::task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>_>
-           *this,task<Windows::Foundation::Collections::IVectorView<Platform::String__>__> *param_1)
+           *this,task<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
+                 *<_Args_0>)
 
 {
   task<Windows::Foundation::Collections::IVectorView<Platform::String__>__> local_20 [2];
   
-  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&param_1->_M_Impl;
-  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(param_1->_M_Impl).field_0x8;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  local_20[0]._M_Impl._0_8_ = *(undefined8 *)&<_Args_0>->_M_Impl;
+  local_20[0]._M_Impl._8_8_ = *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8;
+  *(undefined8 *)&<_Args_0>->_M_Impl = 0;
+  *(undefined8 *)&(<_Args_0>->_M_Impl).field_0x8 = 0;
   <lambda_355431da82b1b6cface45a4091ede42a>::operator()(&this->_Callee,local_20);
   return;
 }
@@ -7401,7 +7410,7 @@ long __thiscall
 Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>
 ::__abi_GetIids(AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
-                *this,ulong *param_1,Guid **param_2)
+                *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -7421,7 +7430,7 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Pla
   local_28.Data4[5] = 'K';
   local_28.Data4[6] = 0x83;
   local_28.Data4[7] = 0xa5;
-  lVar1 = __winRT::__getIids(1,param_1,&local_28,param_2);
+  lVar1 = __winRT::__getIids(1,__param0,&local_28,__param1);
   return lVar1;
 }
 
@@ -7481,14 +7490,14 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>
 ::__abi_GetRuntimeClassName
           (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
-           *this,HSTRING__ **param_1)
+           *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
                     (L"Windows.Foundation.AsyncOperationCompletedHandler`1<Windows.Foundation.Collections.IVectorView`1<String>>"
-                     ,0x69,param_1);
+                     ,0x69,__param0);
   return lVar1;
 }
 
@@ -7550,10 +7559,10 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>
 ::__abi_GetTrustLevel
           (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
-           *this,__abi_TrustLevel *param_1)
+           *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -7613,7 +7622,7 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>
 ::__abi_QueryInterface
           (AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
-           *this,Guid *param_1,void **param_2)
+           *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -7632,32 +7641,32 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Pla
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0x7c7899be &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x5bf35f2e)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == -0x67521a53 &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x32388d49)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0x7c7899be &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x5bf35f2e)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == -0x67521a53 &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x32388d49)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xfcdcf02c &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x4478e5d8 &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == -0x6fb2a56f)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == -0x5a7cb449)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xfcdcf02c &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x4478e5d8 &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == -0x6fb2a56f)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == -0x5a7cb449)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -7673,7 +7682,7 @@ AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Pla
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -7831,10 +7840,10 @@ long __thiscall
 ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAU__IVectorView_PE_AAVString_Platform___Collections_Foundation_Windows_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___AsyncOperationCompletedHandler_PE_AAU__IVectorView_PE_AAVString_Platform___Collections_Foundation_Windows___Foundation_Windows__234_UE_AAAJPE_AAU__IAsyncOperation_PE_AAU__IVectorView_PE_AAVString_Platform___Collections_Foundation_Windows___34_W4AsyncStatus_34__Z
           (void *this,
           IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
-          *param_1,AsyncStatus param_2)
+          *__param0,AsyncStatus __param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::
@@ -7843,10 +7852,10 @@ ___abi_Windows_Foundation___AsyncOperationCompletedHandler_PE_AAU__IVectorView_P
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;
@@ -7860,15 +7869,15 @@ Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::PrivacyService::
 
 {
   PrivacyService *pPVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   PrivacyService *local_res8 [4];
   
   local_res8[0] = (PrivacyService *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0xa0))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0xa0))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pPVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (PrivacyService *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -7878,7 +7887,7 @@ Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::PrivacyService::
     return pPVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -7888,15 +7897,15 @@ uint __thiscall
 Windows::Foundation::Collections::IVectorView<Platform::String_^>::Size::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -7907,17 +7916,17 @@ Windows::Foundation::
 IAsyncOperation<Windows::Foundation::Collections::IVectorView<Platform::String_^>_^>::Completed::set
           (void *this,
           AsyncOperationCompletedHandler<Windows::Foundation::Collections::IVectorView<Platform::String__>__>
-          *param_1)
+          *__param0)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x30))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

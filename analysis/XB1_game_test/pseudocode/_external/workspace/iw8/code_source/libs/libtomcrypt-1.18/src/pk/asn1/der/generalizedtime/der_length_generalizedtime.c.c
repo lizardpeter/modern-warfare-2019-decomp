@@ -2,27 +2,27 @@
 
 // 1437B4CC0  der_length_generalizedtime  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/generalizedtime/der_length_generalizedtime.c:26)
 
-int __cdecl der_length_generalizedtime(ltc_generalizedtime *param_1,ulong *param_2)
+int __cdecl der_length_generalizedtime(ltc_generalizedtime *gtime,ulong *outlen)
 
 {
   int iVar1;
   int iVar2;
   uint uVar3;
   
-  uVar3 = param_1->fs;
+  uVar3 = gtime->fs;
   iVar2 = 0x11;
   if (uVar3 == 0) {
-    *param_2 = 0x11;
+    *outlen = 0x11;
     return 0;
   }
   do {
     iVar2 = iVar2 + 1;
     uVar3 = uVar3 / 10;
   } while (uVar3 != 0);
-  if ((param_1->off_hh != 0) || (iVar1 = 1, param_1->off_mm != 0)) {
+  if ((gtime->off_hh != 0) || (iVar1 = 1, gtime->off_mm != 0)) {
     iVar1 = 5;
   }
-  *param_2 = iVar1 + iVar2;
+  *outlen = iVar1 + iVar2;
   return 0;
 }
 

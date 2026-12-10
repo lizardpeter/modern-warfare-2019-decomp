@@ -2,7 +2,7 @@
 
 // 1437B5E20  der_encode_octet_string  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/octet/der_encode_octet_string.c:29)
 
-int __cdecl der_encode_octet_string(uchar *param_1,ulong param_2,uchar *param_3,ulong *param_4)
+int __cdecl der_encode_octet_string(uchar *in,ulong inlen,uchar *out,ulong *outlen)
 
 {
   uchar uVar1;
@@ -13,56 +13,56 @@ int __cdecl der_encode_octet_string(uchar *param_1,ulong param_2,uchar *param_3,
   ulonglong uVar6;
   uint local_18 [4];
   
-  uVar6 = (ulonglong)param_2;
-  iVar2 = der_length_octet_string(param_2,local_18);
+  uVar6 = (ulonglong)inlen;
+  iVar2 = der_length_octet_string(inlen,local_18);
   if (iVar2 == 0) {
-    if (*param_4 < local_18[0]) {
-      *param_4 = local_18[0];
+    if (*outlen < local_18[0]) {
+      *outlen = local_18[0];
       iVar2 = 6;
     }
     else {
-      *param_3 = '\x04';
-      uVar5 = (uchar)param_2;
-      if (param_2 < 0x80) {
-        param_3[1] = uVar5;
+      *out = '\x04';
+      uVar5 = (uchar)inlen;
+      if (inlen < 0x80) {
+        out[1] = uVar5;
         uVar4 = 2;
       }
-      else if (param_2 < 0x100) {
-        param_3[1] = 0x81;
+      else if (inlen < 0x100) {
+        out[1] = 0x81;
         uVar4 = 3;
-        param_3[2] = uVar5;
+        out[2] = uVar5;
       }
       else {
-        uVar1 = (uchar)(param_2 >> 8);
-        if (param_2 < 0x10000) {
-          param_3[1] = 0x82;
+        uVar1 = (uchar)(inlen >> 8);
+        if (inlen < 0x10000) {
+          out[1] = 0x82;
           uVar4 = 4;
-          param_3[2] = uVar1;
-          param_3[3] = uVar5;
+          out[2] = uVar1;
+          out[3] = uVar5;
         }
         else {
-          if (0xffffff < param_2) {
+          if (0xffffff < inlen) {
             return 0x10;
           }
-          param_3[1] = 0x83;
+          out[1] = 0x83;
           uVar4 = 5;
-          param_3[2] = (uchar)(param_2 >> 0x10);
-          param_3[3] = uVar1;
-          param_3[4] = uVar5;
+          out[2] = (uchar)(inlen >> 0x10);
+          out[3] = uVar1;
+          out[4] = uVar5;
         }
       }
       uVar3 = (uint)uVar4;
-      if (param_2 != 0) {
+      if (inlen != 0) {
         do {
-          uVar5 = *param_1;
-          param_1 = param_1 + 1;
+          uVar5 = *in;
+          in = in + 1;
           uVar3 = (int)uVar4 + 1;
-          param_3[uVar4] = uVar5;
+          out[uVar4] = uVar5;
           uVar6 = uVar6 - 1;
           uVar4 = (ulonglong)uVar3;
         } while (uVar6 != 0);
       }
-      *param_4 = uVar3;
+      *outlen = uVar3;
       iVar2 = 0;
     }
   }

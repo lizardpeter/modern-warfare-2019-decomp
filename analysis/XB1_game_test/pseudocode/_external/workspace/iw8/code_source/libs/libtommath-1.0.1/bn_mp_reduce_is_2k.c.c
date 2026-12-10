@@ -2,7 +2,7 @@
 
 // 1437BD170  mp_reduce_is_2k  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_reduce_is_2k.c:20)
 
-int __cdecl mp_reduce_is_2k(mp_int *param_1)
+int __cdecl mp_reduce_is_2k(mp_int *a)
 
 {
   uint uVar1;
@@ -12,17 +12,17 @@ int __cdecl mp_reduce_is_2k(mp_int *param_1)
   longlong lVar5;
   int iVar6;
   
-  if (param_1->used == 0) {
+  if (a->used == 0) {
     return 0;
   }
-  if (1 < param_1->used) {
-    iVar2 = mp_count_bits(param_1);
+  if (1 < a->used) {
+    iVar2 = mp_count_bits(a);
     iVar6 = 0x1c;
     uVar3 = 1;
     if (0x1c < iVar2) {
       lVar5 = 1;
       do {
-        if ((param_1->dp[lVar5] & uVar3) == 0) {
+        if ((a->dp[lVar5] & uVar3) == 0) {
           return 0;
         }
         uVar1 = uVar3 * 2;

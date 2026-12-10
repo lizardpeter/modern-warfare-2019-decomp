@@ -17,12 +17,13 @@ multiplayer_peer_to_peer_requirements(multiplayer_peer_to_peer_requirements *thi
 multiplayer_peer_to_peer_requirements * __thiscall
 xbox::services::multiplayer::multiplayer_peer_to_peer_requirements::
 multiplayer_peer_to_peer_requirements
-          (multiplayer_peer_to_peer_requirements *this,duration<__int64,std::ratio<1,1000>_> param_1
-          ,uint param_2)
+          (multiplayer_peer_to_peer_requirements *this,
+          duration<__int64,std::ratio<1,1000>_> latencyMaximum,
+          uint bandwidthMinimumInKilobitsPerSecond)
 
 {
-  this->m_bandwidthMinimumInKilobitsPerSecond = (ulonglong)param_2;
-  (this->m_latencyMaximum)._MyRep = param_1._MyRep;
+  this->m_bandwidthMinimumInKilobitsPerSecond = (ulonglong)bandwidthMinimumInKilobitsPerSecond;
+  (this->m_latencyMaximum)._MyRep = latencyMaximum._MyRep;
   return this;
 }
 
@@ -278,8 +279,8 @@ xbox_live_result<xbox::services::multiplayer::multiplayer_peer_to_peer_requireme
 xbox::services::xbox_live_result<xbox::services::multiplayer::multiplayer_peer_to_peer_requirements>
 ::xbox_live_result<xbox::services::multiplayer::multiplayer_peer_to_peer_requirements>
           (xbox_live_result<xbox::services::multiplayer::multiplayer_peer_to_peer_requirements>
-           *this,multiplayer_peer_to_peer_requirements *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+           *this,multiplayer_peer_to_peer_requirements *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -290,48 +291,48 @@ xbox::services::xbox_live_result<xbox::services::multiplayer::multiplayer_peer_t
   undefined8 uVar6;
   undefined8 uVar7;
   undefined4 uVar8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   
-  lVar3 = (param_1->m_latencyMaximum)._MyRep;
+  lVar3 = (payload->m_latencyMaximum)._MyRep;
   (this->m_payload).m_bandwidthMinimumInKilobitsPerSecond =
-       param_1->m_bandwidthMinimumInKilobitsPerSecond;
+       payload->m_bandwidthMinimumInKilobitsPerSecond;
   (this->m_payload).m_latencyMaximum._MyRep = lVar3;
-  uVar8 = *(undefined4 *)&param_2->field_0x4;
-  peVar4 = param_2->_Mycat;
-  (this->m_errorCode)._Myval = param_2->_Myval;
+  uVar8 = *(undefined4 *)&errorCode->field_0x4;
+  peVar4 = errorCode->_Mycat;
+  (this->m_errorCode)._Myval = errorCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar8;
   (this->m_errorCode)._Mycat = peVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar5 = *(undefined8 *)&param_3->field_0x8;
-  uVar6 = *(undefined8 *)&param_3->field_0x10;
-  uVar7 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar7 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar6;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar7;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_3;
-    uVar10 = uVar1 + 1;
-    pvVar9 = pvVar2;
-    if (0xfff < uVar10) {
-      pvVar9 = *(void **)((longlong)pvVar2 + -8);
-      uVar10 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar9))) {
+    pvVar2 = *(void **)errorMessage;
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 

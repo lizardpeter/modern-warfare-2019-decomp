@@ -19,8 +19,9 @@ multiplayer_transfer_handle_post_request(multiplayer_transfer_handle_post_reques
 multiplayer_transfer_handle_post_request * __thiscall
 xbox::services::multiplayer::multiplayer_transfer_handle_post_request::
 multiplayer_transfer_handle_post_request
-          (multiplayer_transfer_handle_post_request *this,multiplayer_session_reference *param_1,
-          multiplayer_session_reference *param_2,uint param_3)
+          (multiplayer_transfer_handle_post_request *this,
+          multiplayer_session_reference *targetSessionReference,
+          multiplayer_session_reference *originSessionReference,uint version)
 
 {
   undefined8 uVar1;
@@ -29,85 +30,85 @@ multiplayer_transfer_handle_post_request
   
   *(undefined8 *)&(this->m_originSessionReference).m_serviceConfigurationId.field_0x10 = 0;
   *(undefined8 *)&(this->m_originSessionReference).m_serviceConfigurationId.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_2->m_serviceConfigurationId).field_0x8;
-  uVar2 = *(undefined8 *)&(param_2->m_serviceConfigurationId).field_0x10;
-  uVar3 = *(undefined8 *)&(param_2->m_serviceConfigurationId).field_0x18;
+  uVar1 = *(undefined8 *)&(originSessionReference->m_serviceConfigurationId).field_0x8;
+  uVar2 = *(undefined8 *)&(originSessionReference->m_serviceConfigurationId).field_0x10;
+  uVar3 = *(undefined8 *)&(originSessionReference->m_serviceConfigurationId).field_0x18;
   *(undefined8 *)&(this->m_originSessionReference).m_serviceConfigurationId =
-       *(undefined8 *)&param_2->m_serviceConfigurationId;
+       *(undefined8 *)&originSessionReference->m_serviceConfigurationId;
   *(undefined8 *)&(this->m_originSessionReference).m_serviceConfigurationId.field_0x8 = uVar1;
   *(undefined8 *)&(this->m_originSessionReference).m_serviceConfigurationId.field_0x10 = uVar2;
   *(undefined8 *)&(this->m_originSessionReference).m_serviceConfigurationId.field_0x18 = uVar3;
-  *(undefined8 *)&(param_2->m_serviceConfigurationId).field_0x10 = 0;
-  *(undefined8 *)&(param_2->m_serviceConfigurationId).field_0x18 = 7;
-  *(undefined2 *)&param_2->m_serviceConfigurationId = 0;
+  *(undefined8 *)&(originSessionReference->m_serviceConfigurationId).field_0x10 = 0;
+  *(undefined8 *)&(originSessionReference->m_serviceConfigurationId).field_0x18 = 7;
+  *(undefined2 *)&originSessionReference->m_serviceConfigurationId = 0;
   *(undefined8 *)&(this->m_originSessionReference).m_sessionTemplateName.field_0x10 = 0;
   *(undefined8 *)&(this->m_originSessionReference).m_sessionTemplateName.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_2->m_sessionTemplateName).field_0x8;
-  uVar2 = *(undefined8 *)&(param_2->m_sessionTemplateName).field_0x10;
-  uVar3 = *(undefined8 *)&(param_2->m_sessionTemplateName).field_0x18;
+  uVar1 = *(undefined8 *)&(originSessionReference->m_sessionTemplateName).field_0x8;
+  uVar2 = *(undefined8 *)&(originSessionReference->m_sessionTemplateName).field_0x10;
+  uVar3 = *(undefined8 *)&(originSessionReference->m_sessionTemplateName).field_0x18;
   *(undefined8 *)&(this->m_originSessionReference).m_sessionTemplateName =
-       *(undefined8 *)&param_2->m_sessionTemplateName;
+       *(undefined8 *)&originSessionReference->m_sessionTemplateName;
   *(undefined8 *)&(this->m_originSessionReference).m_sessionTemplateName.field_0x8 = uVar1;
   *(undefined8 *)&(this->m_originSessionReference).m_sessionTemplateName.field_0x10 = uVar2;
   *(undefined8 *)&(this->m_originSessionReference).m_sessionTemplateName.field_0x18 = uVar3;
-  *(undefined8 *)&(param_2->m_sessionTemplateName).field_0x10 = 0;
-  *(undefined8 *)&(param_2->m_sessionTemplateName).field_0x18 = 7;
-  *(undefined2 *)&param_2->m_sessionTemplateName = 0;
+  *(undefined8 *)&(originSessionReference->m_sessionTemplateName).field_0x10 = 0;
+  *(undefined8 *)&(originSessionReference->m_sessionTemplateName).field_0x18 = 7;
+  *(undefined2 *)&originSessionReference->m_sessionTemplateName = 0;
   *(undefined8 *)&(this->m_originSessionReference).m_sessionName.field_0x10 = 0;
   *(undefined8 *)&(this->m_originSessionReference).m_sessionName.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_2->m_sessionName).field_0x8;
-  uVar2 = *(undefined8 *)&(param_2->m_sessionName).field_0x10;
-  uVar3 = *(undefined8 *)&(param_2->m_sessionName).field_0x18;
+  uVar1 = *(undefined8 *)&(originSessionReference->m_sessionName).field_0x8;
+  uVar2 = *(undefined8 *)&(originSessionReference->m_sessionName).field_0x10;
+  uVar3 = *(undefined8 *)&(originSessionReference->m_sessionName).field_0x18;
   *(undefined8 *)&(this->m_originSessionReference).m_sessionName =
-       *(undefined8 *)&param_2->m_sessionName;
+       *(undefined8 *)&originSessionReference->m_sessionName;
   *(undefined8 *)&(this->m_originSessionReference).m_sessionName.field_0x8 = uVar1;
   *(undefined8 *)&(this->m_originSessionReference).m_sessionName.field_0x10 = uVar2;
   *(undefined8 *)&(this->m_originSessionReference).m_sessionName.field_0x18 = uVar3;
-  *(undefined8 *)&(param_2->m_sessionName).field_0x10 = 0;
-  *(undefined8 *)&(param_2->m_sessionName).field_0x18 = 7;
-  *(undefined2 *)&param_2->m_sessionName = 0;
+  *(undefined8 *)&(originSessionReference->m_sessionName).field_0x10 = 0;
+  *(undefined8 *)&(originSessionReference->m_sessionName).field_0x18 = 7;
+  *(undefined2 *)&originSessionReference->m_sessionName = 0;
   *(undefined8 *)&(this->m_targetSessionReference).m_serviceConfigurationId.field_0x10 = 0;
   *(undefined8 *)&(this->m_targetSessionReference).m_serviceConfigurationId.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x8;
-  uVar2 = *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x10;
-  uVar3 = *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x18;
+  uVar1 = *(undefined8 *)&(targetSessionReference->m_serviceConfigurationId).field_0x8;
+  uVar2 = *(undefined8 *)&(targetSessionReference->m_serviceConfigurationId).field_0x10;
+  uVar3 = *(undefined8 *)&(targetSessionReference->m_serviceConfigurationId).field_0x18;
   *(undefined8 *)&(this->m_targetSessionReference).m_serviceConfigurationId =
-       *(undefined8 *)&param_1->m_serviceConfigurationId;
+       *(undefined8 *)&targetSessionReference->m_serviceConfigurationId;
   *(undefined8 *)&(this->m_targetSessionReference).m_serviceConfigurationId.field_0x8 = uVar1;
   *(undefined8 *)&(this->m_targetSessionReference).m_serviceConfigurationId.field_0x10 = uVar2;
   *(undefined8 *)&(this->m_targetSessionReference).m_serviceConfigurationId.field_0x18 = uVar3;
-  *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_serviceConfigurationId = 0;
+  *(undefined8 *)&(targetSessionReference->m_serviceConfigurationId).field_0x10 = 0;
+  *(undefined8 *)&(targetSessionReference->m_serviceConfigurationId).field_0x18 = 7;
+  *(undefined2 *)&targetSessionReference->m_serviceConfigurationId = 0;
   *(undefined8 *)&(this->m_targetSessionReference).m_sessionTemplateName.field_0x10 = 0;
   *(undefined8 *)&(this->m_targetSessionReference).m_sessionTemplateName.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_sessionTemplateName).field_0x8;
-  uVar2 = *(undefined8 *)&(param_1->m_sessionTemplateName).field_0x10;
-  uVar3 = *(undefined8 *)&(param_1->m_sessionTemplateName).field_0x18;
+  uVar1 = *(undefined8 *)&(targetSessionReference->m_sessionTemplateName).field_0x8;
+  uVar2 = *(undefined8 *)&(targetSessionReference->m_sessionTemplateName).field_0x10;
+  uVar3 = *(undefined8 *)&(targetSessionReference->m_sessionTemplateName).field_0x18;
   *(undefined8 *)&(this->m_targetSessionReference).m_sessionTemplateName =
-       *(undefined8 *)&param_1->m_sessionTemplateName;
+       *(undefined8 *)&targetSessionReference->m_sessionTemplateName;
   *(undefined8 *)&(this->m_targetSessionReference).m_sessionTemplateName.field_0x8 = uVar1;
   *(undefined8 *)&(this->m_targetSessionReference).m_sessionTemplateName.field_0x10 = uVar2;
   *(undefined8 *)&(this->m_targetSessionReference).m_sessionTemplateName.field_0x18 = uVar3;
-  *(undefined8 *)&(param_1->m_sessionTemplateName).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_sessionTemplateName).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_sessionTemplateName = 0;
+  *(undefined8 *)&(targetSessionReference->m_sessionTemplateName).field_0x10 = 0;
+  *(undefined8 *)&(targetSessionReference->m_sessionTemplateName).field_0x18 = 7;
+  *(undefined2 *)&targetSessionReference->m_sessionTemplateName = 0;
   *(undefined8 *)&(this->m_targetSessionReference).m_sessionName.field_0x10 = 0;
   *(undefined8 *)&(this->m_targetSessionReference).m_sessionName.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_sessionName).field_0x8;
-  uVar2 = *(undefined8 *)&(param_1->m_sessionName).field_0x10;
-  uVar3 = *(undefined8 *)&(param_1->m_sessionName).field_0x18;
+  uVar1 = *(undefined8 *)&(targetSessionReference->m_sessionName).field_0x8;
+  uVar2 = *(undefined8 *)&(targetSessionReference->m_sessionName).field_0x10;
+  uVar3 = *(undefined8 *)&(targetSessionReference->m_sessionName).field_0x18;
   *(undefined8 *)&(this->m_targetSessionReference).m_sessionName =
-       *(undefined8 *)&param_1->m_sessionName;
+       *(undefined8 *)&targetSessionReference->m_sessionName;
   *(undefined8 *)&(this->m_targetSessionReference).m_sessionName.field_0x8 = uVar1;
   *(undefined8 *)&(this->m_targetSessionReference).m_sessionName.field_0x10 = uVar2;
   *(undefined8 *)&(this->m_targetSessionReference).m_sessionName.field_0x18 = uVar3;
-  *(undefined8 *)&(param_1->m_sessionName).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_sessionName).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_sessionName = 0;
-  this->m_version = param_3;
-  multiplayer_session_reference::~multiplayer_session_reference(param_1);
-  multiplayer_session_reference::~multiplayer_session_reference(param_2);
+  *(undefined8 *)&(targetSessionReference->m_sessionName).field_0x10 = 0;
+  *(undefined8 *)&(targetSessionReference->m_sessionName).field_0x18 = 7;
+  *(undefined2 *)&targetSessionReference->m_sessionName = 0;
+  this->m_version = version;
+  multiplayer_session_reference::~multiplayer_session_reference(targetSessionReference);
+  multiplayer_session_reference::~multiplayer_session_reference(originSessionReference);
   return this;
 }
 

@@ -18,35 +18,35 @@
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "PlayerASM_AnimSlot": Some values do not have unique names */
 
-bool __cdecl CG_IsPlayerSliding(characterInfo_t *param_1,centity_t *param_2)
+bool __cdecl CG_IsPlayerSliding(characterInfo_t *ci,centity_t *cent)
 
 {
   bool bVar1;
-  uint uVar2;
-  uint uVar3;
-  int iVar4;
-  SuitAnimType SVar5;
-  entityState_t *peVar6;
+  uint animSet;
+  uint packedAnimIndex;
+  int iVar2;
+  SuitAnimType suitAnimIndex;
+  entityState_t *entityState;
   
-  if (param_1 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_slide.cpp",0x17,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1->usingAnimState == 0) {
-    peVar6 = &param_2->nextState;
+  if (ci->usingAnimState == 0) {
+    entityState = &cent->nextState;
     bVar1 = PlayerASM_IsEnabled();
     if (bVar1) {
-      uVar2 = BG_PlayerASM_GetAnimset(peVar6);
-      uVar3 = BG_PlayerASM_GetAnim(peVar6,PRIMARY);
-      iVar4 = BG_PlayerASM_IsSlideAlias(uVar3,uVar2);
+      animSet = BG_PlayerASM_GetAnimset(entityState);
+      packedAnimIndex = BG_PlayerASM_GetAnim(entityState,PRIMARY);
+      iVar2 = BG_PlayerASM_IsSlideAlias(packedAnimIndex,animSet);
     }
     else {
-      SVar5 = BG_AnimationMP_GetSuitAnimIndex(peVar6);
-      iVar4 = BG_AnimationMP_GetLegsAnimation(peVar6);
-      iVar4 = BG_IsSlideAnim(iVar4,SVar5);
+      suitAnimIndex = BG_AnimationMP_GetSuitAnimIndex(entityState);
+      iVar2 = BG_AnimationMP_GetLegsAnimation(entityState);
+      iVar2 = BG_IsSlideAnim(iVar2,suitAnimIndex);
     }
-    if (iVar4 != 0) {
+    if (iVar2 != 0) {
       return true;
     }
   }
@@ -98,7 +98,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Slide_UpdateClient(LocalClientNum_t param_1)
+void __cdecl CG_Slide_UpdateClient(LocalClientNum_t localClientNum)
 
 {
   RefdefView *pRVar1;
@@ -125,11 +125,11 @@ void __cdecl CG_Slide_UpdateClient(LocalClientNum_t param_1)
   uVar13 = (undefined4)((ulonglong)in_stack_ffffffffffffff90 >> 0x20);
   uVar12 = (undefined4)((ulonglong)in_stack_ffffffffffffff88 >> 0x20);
   uVar14 = 0xfffffffffffffffe;
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
   bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
           TestFlagInternal(&(pcVar7->predictedPlayerState).pm_flags,ACTIVE,0x1d);
   if (bVar4) {
-    this = CgSoundSystem::GetSoundSystem(param_1);
+    this = CgSoundSystem::GetSoundSystem(localClientNum);
     uVar6 = (pcVar7->predictedPlayerState).clientNum;
     if (0xf7 < uVar6) {
                     /* WARNING: Subroutine does not return */
@@ -149,14 +149,14 @@ void __cdecl CG_Slide_UpdateClient(LocalClientNum_t param_1)
                          "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                         );
     }
-    if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+    if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                          "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
     }
-    if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+    if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                          ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
@@ -171,7 +171,7 @@ void __cdecl CG_Slide_UpdateClient(LocalClientNum_t param_1)
                          "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
     }
     fVar11 = CgSoundSystem::GetFootstepVolumeScale
-                       (this,CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities +
+                       (this,CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities +
                              (int)uVar6,3,1);
     pRVar1 = &(pcVar7->refdef).view;
     if (pRVar1 == (RefdefView *)0x0) {
@@ -206,13 +206,13 @@ void __cdecl CG_Slide_UpdateClient(LocalClientNum_t param_1)
           TestFlagInternal(&(pcVar7->predictedPlayerState).pm_flags,ACTIVE,0x1d);
   if (bVar4) {
     if (pcVar7->slideRumblePlaying == false) {
-      CG_Rumble_PlayLoopOnClientSafeNoEntFlagByName(param_1,"slide_loop");
+      CG_Rumble_PlayLoopOnClientSafeNoEntFlagByName(localClientNum,"slide_loop");
       pcVar7->slideRumblePlaying = true;
     }
   }
   else if (pcVar7->slideRumblePlaying != false) {
     pcVar7->slideRumblePlaying = false;
-    CG_Rumble_StopByName(param_1,(pcVar7->predictedPlayerState).clientNum,"slide_loop");
+    CG_Rumble_StopByName(localClientNum,(pcVar7->predictedPlayerState).clientNum,"slide_loop");
   }
   return;
 }
@@ -251,54 +251,54 @@ void __cdecl CG_Slide_UpdateClient(LocalClientNum_t param_1)
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 /* WARNING: Enum "PlayerASM_AnimSlot": Some values do not have unique names */
 
-void __cdecl CG_Slide_UpdateClientEntity(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_Slide_UpdateClientEntity(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   short sVar1;
   undefined1 auVar2 [16];
   bool bVar3;
   char cVar4;
-  uint uVar5;
-  uint uVar6;
-  int iVar7;
-  SuitAnimType SVar8;
-  cg_t *pcVar9;
-  CgStatic *pCVar10;
+  uint animSet;
+  uint packedAnimIndex;
+  int iVar5;
+  SuitAnimType suitAnimIndex;
+  cg_t *pcVar6;
+  CgStatic *pCVar7;
   CgGlobalsSP *this;
-  characterInfo_t *pcVar11;
+  characterInfo_t *ci;
   CgSoundSystem *this_00;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var12;
-  longlong lVar13;
-  vec3_t *pvVar14;
-  float fVar15;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var8;
+  longlong lVar9;
+  vec3_t *pvVar10;
+  float fVar11;
   undefined8 in_stack_ffffffffffffff88;
-  undefined4 uVar16;
+  undefined4 uVar12;
   undefined8 in_stack_ffffffffffffff90;
-  undefined4 uVar17;
+  undefined4 uVar13;
   vec3_t local_50 [3];
   
-  uVar16 = (undefined4)((ulonglong)in_stack_ffffffffffffff88 >> 0x20);
-  uVar17 = (undefined4)((ulonglong)in_stack_ffffffffffffff90 >> 0x20);
+  uVar12 = (undefined4)((ulonglong)in_stack_ffffffffffffff88 >> 0x20);
+  uVar13 = (undefined4)((ulonglong)in_stack_ffffffffffffff90 >> 0x20);
   bVar3 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
   if (!bVar3) {
     return;
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_slide.cpp",0x66,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  pcVar9 = CG_GetLocalClientGlobals(param_1);
-  sVar1 = (param_2->nextState).number;
-  if (pcVar9 == (cg_t *)0xfffffffffffffff8) {
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+  sVar1 = (cent->nextState).number;
+  if (pcVar6 == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_local.h",0x80,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   if ((GameModeFlagValues::ms_mpValue == ACTIVE) &&
      (bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagInternal(&(pcVar9->predictedPlayerState).otherFlags,ACTIVE,0x22), !bVar3)) {
-    if (pcVar9 == (cg_t *)0xfffffffffffffff8) {
+              ::TestFlagInternal(&(pcVar6->predictedPlayerState).otherFlags,ACTIVE,0x22), !bVar3)) {
+    if (pcVar6 == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x904,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -306,26 +306,26 @@ void __cdecl CG_Slide_UpdateClientEntity(LocalClientNum_t param_1,centity_t *par
     bVar3 = Com_GameMode_SupportsFeature(AGENTS);
     if ((!bVar3) ||
        (bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-                ::TestFlagInternal(&(pcVar9->predictedPlayerState).otherFlags,
+                ::TestFlagInternal(&(pcVar6->predictedPlayerState).otherFlags,
                                    GameModeFlagValues::ms_mpValue,0x29), !bVar3)) {
-      if (pcVar9 == (cg_t *)0xfffffffffffffff8) {
+      if (pcVar6 == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x8e3,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
       bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagInternal(&(pcVar9->predictedPlayerState).otherFlags,
+              ::TestFlagInternal(&(pcVar6->predictedPlayerState).otherFlags,
                                  GameModeFlagValues::ms_mpValue,0x21);
       if (!bVar3) goto LAB_1403ed443;
     }
   }
-  if ((int)sVar1 == (pcVar9->predictedPlayerState).clientNum) {
+  if ((int)sVar1 == (pcVar6->predictedPlayerState).clientNum) {
     return;
   }
 LAB_1403ed443:
-  pCVar10 = CgStatic::GetLocalClientStatics(param_1);
-  sVar1 = (param_2->nextState).number;
-  this = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar10->m_localClientNum);
+  pCVar7 = CgStatic::GetLocalClientStatics(localClientNum);
+  sVar1 = (cent->nextState).number;
+  this = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar7->m_localClientNum);
   if (this == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x21,
@@ -333,7 +333,7 @@ LAB_1403ed443:
   }
   cVar4 = (**(code **)(*(longlong *)this + 0x50))(this);
   if (cVar4 == '\0') {
-    pcVar11 = CgGlobalsSP::GetCharacterInfo(this,(int)sVar1);
+    ci = CgGlobalsSP::GetCharacterInfo(this,(int)sVar1);
   }
   else {
     if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
@@ -346,29 +346,29 @@ LAB_1403ed443:
                          "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                         );
     }
-    pcVar11 = (characterInfo_t *)
-              ((longlong)sVar1 * 0x39c8 +
-              *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
+    ci = (characterInfo_t *)
+         ((longlong)sVar1 * 0x39c8 +
+         *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
   }
-  if (pcVar11 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_slide.cpp",0x71,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (pcVar11->usingAnimState == 0) {
+  if (ci->usingAnimState == 0) {
     bVar3 = PlayerASM_IsEnabled();
     if (bVar3) {
-      uVar5 = BG_PlayerASM_GetAnimset(pcVar11);
-      uVar6 = BG_PlayerASM_GetAnim(pcVar11,PRIMARY);
-      iVar7 = BG_PlayerASM_IsSlideAlias(uVar6,uVar5);
+      animSet = BG_PlayerASM_GetAnimset(ci);
+      packedAnimIndex = BG_PlayerASM_GetAnim(ci,PRIMARY);
+      iVar5 = BG_PlayerASM_IsSlideAlias(packedAnimIndex,animSet);
     }
     else {
-      SVar8 = BG_GetSuitAnimIndexFromCharacter(pcVar11);
-      iVar7 = BG_IsSlideAnim((pcVar11->field173_0x39bc).playerAnim.legsAnim,SVar8);
+      suitAnimIndex = BG_GetSuitAnimIndexFromCharacter(ci);
+      iVar5 = BG_IsSlideAnim((ci->field173_0x39bc).playerAnim.legsAnim,suitAnimIndex);
     }
-    if (iVar7 != 0) {
-      this_00 = CgSoundSystem::GetSoundSystem(param_1);
-      if (0xf7 < (ushort)(param_2->nextState).number) {
+    if (iVar5 != 0) {
+      this_00 = CgSoundSystem::GetSoundSystem(localClientNum);
+      if (0xf7 < (ushort)(cent->nextState).number) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_slide.cpp",0x89,
                            ASSERT_TYPE_ASSERT,
@@ -377,22 +377,21 @@ LAB_1403ed443:
                            "es->number doesn\'t index ARRAY_COUNT( cgameGlob->slideSurfaceType )\n\t%i not in [0, %i)"
                           );
       }
-      cVar4 = pcVar9->slideSurfaceType[(param_2->nextState).number];
-      fVar15 = CgSoundSystem::GetFootstepVolumeScale(this_00,param_2,3,1);
-      if (param_2 == (centity_t *)0x0) {
+      cVar4 = pcVar6->slideSurfaceType[(cent->nextState).number];
+      fVar11 = CgSoundSystem::GetFootstepVolumeScale(this_00,cent,3,1);
+      if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17b,
                            ASSERT_TYPE_ASSERT,"(pose)","%s");
       }
-      if ((param_2->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+      if ((cent->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                            ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
       }
-      p_Var12 = ObfuscateGetFunctionPointer_origin((param_2->pose).origin.Get_origin,&param_2->pose)
-      ;
-      (*p_Var12)((vec4_t *)&(param_2->pose).origin.origin,local_50);
-      if ((param_2->pose).isPosePrecise != '\0') {
+      p_Var8 = ObfuscateGetFunctionPointer_origin((cent->pose).origin.Get_origin,&cent->pose);
+      (*p_Var8)((vec4_t *)&(cent->pose).origin.origin,local_50);
+      if ((cent->pose).isPosePrecise != '\0') {
         auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_50[0]._0_4_));
         local_50[0]._0_4_ = (undefined4)(auVar2._0_8_ * 0.000244140625);
         auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_50[0]._4_4_));
@@ -401,12 +400,12 @@ LAB_1403ed443:
         local_50[0]._8_4_ = (undefined4)(auVar2._0_8_ * 0.000244140625);
       }
       (**(code **)(this_00->_padding_ + 0x40))
-                (this_00,(int)(param_2->nextState).number,local_50,cgMedia.slideLoopSound,
-                 CONCAT44(uVar16,(int)cVar4),CONCAT44(uVar17,fVar15),0x3f800000,0);
-      pvVar14 = local_50;
-      for (lVar13 = 0xc; lVar13 != 0; lVar13 = lVar13 + -1) {
-        *(undefined1 *)pvVar14 = 0;
-        pvVar14 = (vec3_t *)((longlong)&(pvVar14->_s_1).x + 1);
+                (this_00,(int)(cent->nextState).number,local_50,cgMedia.slideLoopSound,
+                 CONCAT44(uVar12,(int)cVar4),CONCAT44(uVar13,fVar11),0x3f800000,0);
+      pvVar10 = local_50;
+      for (lVar9 = 0xc; lVar9 != 0; lVar9 = lVar9 + -1) {
+        *(undefined1 *)pvVar10 = 0;
+        pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
       }
     }
   }
@@ -438,15 +437,15 @@ LAB_1403ed443:
 /* WARNING: Enum "PlayerCustomAnimHandlerType": Some values do not have unique names */
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
-FxCombinedDef * __cdecl Slide_GetFootstepVFX(characterInfo_t *param_1,int param_2)
+FxCombinedDef * __cdecl Slide_GetFootstepVFX(characterInfo_t *ci,int playerSurf)
 
 {
   SuitDef *pSVar1;
   
-  if (param_1 != (characterInfo_t *)0x0) {
-    pSVar1 = BG_GetSuitDef(param_1->suitIndex);
+  if (ci != (characterInfo_t *)0x0) {
+    pSVar1 = BG_GetSuitDef(ci->suitIndex);
     if ((pSVar1 != (SuitDef *)0x0) && (pSVar1->footstepvfx_slide != (FootstepVFX *)0x0)) {
-      return pSVar1->footstepvfx_slide->footstepVFX + param_2;
+      return pSVar1->footstepvfx_slide->footstepVFX + playerSurf;
     }
   }
   return (FxCombinedDef *)0x0;
@@ -489,7 +488,7 @@ FxCombinedDef * __cdecl Slide_GetFootstepVFX(characterInfo_t *param_1,int param_
 /* WARNING: Enum "PlayerCustomAnimHandlerType": Some values do not have unique names */
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
-void __cdecl CG_Slide_UpdateClientFX(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_Slide_UpdateClientFX(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   byte bVar1;
@@ -498,31 +497,31 @@ void __cdecl CG_Slide_UpdateClientFX(LocalClientNum_t param_1,centity_t *param_2
   dvar_t *pdVar4;
   bool bVar5;
   char cVar6;
-  uint uVar7;
-  uint uVar8;
-  int iVar9;
-  SuitAnimType SVar10;
-  cg_t *pcVar11;
-  CgStatic *pCVar12;
+  uint animSet;
+  uint packedAnimIndex;
+  int iVar7;
+  SuitAnimType suitAnimIndex;
+  cg_t *pcVar8;
+  CgStatic *pCVar9;
   CgGlobalsSP *this;
-  characterInfo_t *pcVar13;
-  SuitDef *pSVar14;
-  FxCombinedDef *pFVar15;
-  entityState_t *peVar16;
+  characterInfo_t *ci;
+  SuitDef *pSVar10;
+  FxCombinedDef *pFVar11;
+  entityState_t *entityState;
   FXRegisteredDef local_res18 [2];
   
   bVar5 = Com_GameMode_SupportsFeature(PLAYER_ANIMATION);
   if (bVar5) {
-    if (param_2 == (centity_t *)0x0) {
+    if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_slide.cpp",0xaa,
                          ASSERT_TYPE_ASSERT,"(cent)","%s");
     }
-    pcVar11 = CG_GetLocalClientGlobals(param_1);
-    peVar16 = &param_2->nextState;
-    pCVar12 = CgStatic::GetLocalClientStatics(param_1);
-    sVar3 = peVar16->number;
-    this = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar12->m_localClientNum);
+    pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+    entityState = &cent->nextState;
+    pCVar9 = CgStatic::GetLocalClientStatics(localClientNum);
+    sVar3 = entityState->number;
+    this = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar9->m_localClientNum);
     if (this == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x19,
@@ -530,7 +529,7 @@ void __cdecl CG_Slide_UpdateClientFX(LocalClientNum_t param_1,centity_t *param_2
     }
     cVar6 = (**(code **)(*(longlong *)this + 0x50))(this);
     if (cVar6 == '\0') {
-      pcVar13 = CgGlobalsSP::GetCharacterInfo(this,(int)sVar3);
+      ci = CgGlobalsSP::GetCharacterInfo(this,(int)sVar3);
     }
     else {
       if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
@@ -543,12 +542,12 @@ void __cdecl CG_Slide_UpdateClientFX(LocalClientNum_t param_1,centity_t *param_2
                            "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                           );
       }
-      pcVar13 = (characterInfo_t *)
-                ((longlong)sVar3 * 0x39c8 +
-                *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
+      ci = (characterInfo_t *)
+           ((longlong)sVar3 * 0x39c8 +
+           *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
     }
     pdVar4 = DVARBOOL_cg_fx_slide_enable;
-    if (pcVar13 == (characterInfo_t *)0x0) {
+    if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_slide.cpp",0xb1,
                          ASSERT_TYPE_ASSERT,"(ci)","%s");
@@ -560,25 +559,25 @@ void __cdecl CG_Slide_UpdateClientFX(LocalClientNum_t param_1,centity_t *param_2
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_cg_fx_slide_enable);
     if ((pdVar4->current).enabled != false) {
-      if (pcVar13 == (characterInfo_t *)0x0) {
+      if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_slide.cpp",0x17,
                            ASSERT_TYPE_ASSERT,"(ci)","%s");
       }
-      if (pcVar13->usingAnimState == 0) {
+      if (ci->usingAnimState == 0) {
         bVar5 = PlayerASM_IsEnabled();
         if (bVar5) {
-          uVar7 = BG_PlayerASM_GetAnimset(peVar16);
-          uVar8 = BG_PlayerASM_GetAnim(peVar16,PRIMARY);
-          iVar9 = BG_PlayerASM_IsSlideAlias(uVar8,uVar7);
+          animSet = BG_PlayerASM_GetAnimset(entityState);
+          packedAnimIndex = BG_PlayerASM_GetAnim(entityState,PRIMARY);
+          iVar7 = BG_PlayerASM_IsSlideAlias(packedAnimIndex,animSet);
         }
         else {
-          SVar10 = BG_AnimationMP_GetSuitAnimIndex(peVar16);
-          iVar9 = BG_AnimationMP_GetLegsAnimation(peVar16);
-          iVar9 = BG_IsSlideAnim(iVar9,SVar10);
+          suitAnimIndex = BG_AnimationMP_GetSuitAnimIndex(entityState);
+          iVar7 = BG_AnimationMP_GetLegsAnimation(entityState);
+          iVar7 = BG_IsSlideAnim(iVar7,suitAnimIndex);
         }
-        if (iVar9 != 0) {
-          if (0xf7 < (ushort)peVar16->number) {
+        if (iVar7 != 0) {
+          if (0xf7 < (ushort)entityState->number) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_slide.cpp",0xb5,
                                ASSERT_TYPE_ASSERT,
@@ -587,42 +586,45 @@ void __cdecl CG_Slide_UpdateClientFX(LocalClientNum_t param_1,centity_t *param_2
                                "es->number doesn\'t index ARRAY_COUNT( cgameGlob->slideSurfaceType )\n\t%i not in [0, %i)"
                               );
           }
-          bVar1 = pcVar13->slidefxSurfaceType;
-          bVar2 = pcVar11->slideSurfaceType[peVar16->number];
+          bVar1 = ci->slidefxSurfaceType;
+          bVar2 = pcVar8->slideSurfaceType[entityState->number];
           if ((int)(char)bVar2 == (uint)bVar1) {
             return;
           }
           if (((bVar1 != 0) &&
-              (pFVar15 = Slide_GetFootstepVFX(pcVar13,(uint)bVar1), pFVar15 != (FxCombinedDef *)0x0)
-              ) && (pFVar15->particleSystemDef != (ParticleSystemDef *)0x0)) {
-            local_res18[0].m_particleSystemDef = pFVar15->particleSystemDef;
-            CG_StopBoltedEffects(param_1,local_res18,(int)peVar16->number,scr_const.tag_origin);
+              (pFVar11 = Slide_GetFootstepVFX(ci,(uint)bVar1), pFVar11 != (FxCombinedDef *)0x0)) &&
+             (pFVar11->particleSystemDef != (ParticleSystemDef *)0x0)) {
+            local_res18[0].m_particleSystemDef = pFVar11->particleSystemDef;
+            CG_StopBoltedEffects
+                      (localClientNum,local_res18,(int)entityState->number,scr_const.tag_origin);
           }
-          pcVar13->slidefxSurfaceType = bVar2;
-          pFVar15 = Slide_GetFootstepVFX(pcVar13,(uint)bVar2);
-          if (pFVar15 == (FxCombinedDef *)0x0) {
+          ci->slidefxSurfaceType = bVar2;
+          pFVar11 = Slide_GetFootstepVFX(ci,(uint)bVar2);
+          if (pFVar11 == (FxCombinedDef *)0x0) {
             return;
           }
-          local_res18[0].m_particleSystemDef = pFVar15->particleSystemDef;
+          local_res18[0].m_particleSystemDef = pFVar11->particleSystemDef;
           if (local_res18[0].m_particleSystemDef == (ParticleSystemDef *)0x0) {
             return;
           }
-          CG_PlayBoltedEffect(param_1,local_res18,(int)peVar16->number,scr_const.tag_origin);
+          CG_PlayBoltedEffect(localClientNum,local_res18,(int)entityState->number,
+                              scr_const.tag_origin);
           return;
         }
       }
     }
-    bVar1 = pcVar13->slidefxSurfaceType;
+    bVar1 = ci->slidefxSurfaceType;
     if (bVar1 != 0) {
-      pSVar14 = BG_GetSuitDef(pcVar13->suitIndex);
-      if (((pSVar14 != (SuitDef *)0x0) && (pSVar14->footstepvfx_slide != (FootstepVFX *)0x0)) &&
-         ((pFVar15 = pSVar14->footstepvfx_slide->footstepVFX + bVar1,
-          pFVar15 != (FxCombinedDef *)0x0 &&
-          (local_res18[0].m_particleSystemDef = pFVar15->particleSystemDef,
+      pSVar10 = BG_GetSuitDef(ci->suitIndex);
+      if (((pSVar10 != (SuitDef *)0x0) && (pSVar10->footstepvfx_slide != (FootstepVFX *)0x0)) &&
+         ((pFVar11 = pSVar10->footstepvfx_slide->footstepVFX + bVar1,
+          pFVar11 != (FxCombinedDef *)0x0 &&
+          (local_res18[0].m_particleSystemDef = pFVar11->particleSystemDef,
           local_res18[0].m_particleSystemDef != (ParticleSystemDef *)0x0)))) {
-        CG_StopBoltedEffects(param_1,local_res18,(int)peVar16->number,scr_const.tag_origin);
+        CG_StopBoltedEffects
+                  (localClientNum,local_res18,(int)entityState->number,scr_const.tag_origin);
       }
-      pcVar13->slidefxSurfaceType = '\0';
+      ci->slidefxSurfaceType = '\0';
     }
   }
   return;

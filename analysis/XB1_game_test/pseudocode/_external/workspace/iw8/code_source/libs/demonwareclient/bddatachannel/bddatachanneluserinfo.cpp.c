@@ -64,11 +64,11 @@ bdDataChannelUserInfoV1::bdDataChannelUserInfoV1(bdDataChannelUserInfoV1 *this)
 
 bdDataChannelUserInfoV1 * __thiscall
 bdDataChannelUserInfoV1::bdDataChannelUserInfoV1
-          (bdDataChannelUserInfoV1 *this,ulong64 param_1,char *param_2)
+          (bdDataChannelUserInfoV1 *this,ulong64 userId,char *userAcctType)
 
 {
-  char *pcVar1;
-  ulonglong uVar2;
+  char *dst;
+  ulonglong uVar1;
   int in_R9D;
   
   if (in_R9D != 0) {
@@ -86,32 +86,32 @@ bdDataChannelUserInfoV1::bdDataChannelUserInfoV1
    (this->m_userAcctType + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x18) =
        &_vftable__for__bdReferencable__;
   this->m_version = 1;
-  this->m_userId = param_1;
-  bdHandleAssert(param_2 != (char *)0x0,"userAcctType != BD_NULL",
+  this->m_userId = userId;
+  bdHandleAssert(userAcctType != (char *)0x0,"userAcctType != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneluserinfo.cpp"
                  ,"bdDataChannelUserInfoV1::bdDataChannelUserInfoV1",0x1b,
                  "The \'userAcctType\' must not be null.");
-  bdHandleAssert(param_2 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(userAcctType != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  uVar2 = 0xffffffffffffffff;
+  uVar1 = 0xffffffffffffffff;
   do {
-    uVar2 = uVar2 + 1;
-  } while (param_2[uVar2] != '\0');
-  bdHandleAssert(uVar2 < 0x20,"bdStrlen(userAcctType) < BD_DATACHANNEL_MAX_USER_ACCOUNT_TYPE_LENGTH"
+    uVar1 = uVar1 + 1;
+  } while (userAcctType[uVar1] != '\0');
+  bdHandleAssert(uVar1 < 0x20,"bdStrlen(userAcctType) < BD_DATACHANNEL_MAX_USER_ACCOUNT_TYPE_LENGTH"
                  ,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneluserinfo.cpp"
                  ,"bdDataChannelUserInfoV1::bdDataChannelUserInfoV1",0x1d,
                  "The \'userAcctType\' must not be longer than 32 in length.");
-  pcVar1 = this->m_userAcctType;
-  pcVar1[0] = '\0';
-  pcVar1[1] = '\0';
-  pcVar1[2] = '\0';
-  pcVar1[3] = '\0';
-  pcVar1[4] = '\0';
-  pcVar1[5] = '\0';
-  pcVar1[6] = '\0';
-  pcVar1[7] = '\0';
+  dst = this->m_userAcctType;
+  dst[0] = '\0';
+  dst[1] = '\0';
+  dst[2] = '\0';
+  dst[3] = '\0';
+  dst[4] = '\0';
+  dst[5] = '\0';
+  dst[6] = '\0';
+  dst[7] = '\0';
   this->m_userAcctType[8] = '\0';
   this->m_userAcctType[9] = '\0';
   this->m_userAcctType[10] = '\0';
@@ -136,7 +136,7 @@ bdDataChannelUserInfoV1::bdDataChannelUserInfoV1
   this->m_userAcctType[0x1d] = '\0';
   this->m_userAcctType[0x1e] = '\0';
   this->m_userAcctType[0x1f] = '\0';
-  bdStrlcpy(pcVar1,param_2,0x20);
+  bdStrlcpy(dst,userAcctType,0x20);
   return this;
 }
 
@@ -145,12 +145,12 @@ bdDataChannelUserInfoV1::bdDataChannelUserInfoV1
 
 bdDataChannelUserInfoV1 * __thiscall
 bdDataChannelUserInfoV1::bdDataChannelUserInfoV1
-          (bdDataChannelUserInfoV1 *this,bdDataChannelUserInfoV1 *param_1)
+          (bdDataChannelUserInfoV1 *this,bdDataChannelUserInfoV1 *userInfo)
 
 {
-  char *pcVar1;
-  ulonglong uVar2;
-  char *pcVar3;
+  char *dst;
+  ulonglong uVar1;
+  char *src;
   int in_R8D;
   
   if (in_R8D != 0) {
@@ -167,35 +167,35 @@ bdDataChannelUserInfoV1::bdDataChannelUserInfoV1
   *(undefined ***)
    (this->m_userAcctType + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x18) =
        &_vftable__for__bdReferencable__;
-  this->m_version = param_1->m_version;
-  this->m_userId = param_1->m_userId;
-  this->m_userId = param_1->m_userId;
-  pcVar3 = param_1->m_userAcctType;
-  bdHandleAssert(pcVar3 != (char *)0x0,"userInfo.m_userAcctType != BD_NULL",
+  this->m_version = userInfo->m_version;
+  this->m_userId = userInfo->m_userId;
+  this->m_userId = userInfo->m_userId;
+  src = userInfo->m_userAcctType;
+  bdHandleAssert(src != (char *)0x0,"userInfo.m_userAcctType != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneluserinfo.cpp"
                  ,"bdDataChannelUserInfoV1::bdDataChannelUserInfoV1",0x28,
                  "The \'userAcctType\' must not be null.");
-  bdHandleAssert(pcVar3 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(src != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  uVar2 = 0xffffffffffffffff;
+  uVar1 = 0xffffffffffffffff;
   do {
-    uVar2 = uVar2 + 1;
-  } while (pcVar3[uVar2] != '\0');
-  bdHandleAssert(uVar2 < 0x20,
+    uVar1 = uVar1 + 1;
+  } while (src[uVar1] != '\0');
+  bdHandleAssert(uVar1 < 0x20,
                  "bdStrlen(userInfo.m_userAcctType) < BD_DATACHANNEL_MAX_USER_ACCOUNT_TYPE_LENGTH",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneluserinfo.cpp"
                  ,"bdDataChannelUserInfoV1::bdDataChannelUserInfoV1",0x2a,
                  "The \'userAcctType\' must not be longer than 32 in length.");
-  pcVar1 = this->m_userAcctType;
-  pcVar1[0] = '\0';
-  pcVar1[1] = '\0';
-  pcVar1[2] = '\0';
-  pcVar1[3] = '\0';
-  pcVar1[4] = '\0';
-  pcVar1[5] = '\0';
-  pcVar1[6] = '\0';
-  pcVar1[7] = '\0';
+  dst = this->m_userAcctType;
+  dst[0] = '\0';
+  dst[1] = '\0';
+  dst[2] = '\0';
+  dst[3] = '\0';
+  dst[4] = '\0';
+  dst[5] = '\0';
+  dst[6] = '\0';
+  dst[7] = '\0';
   this->m_userAcctType[8] = '\0';
   this->m_userAcctType[9] = '\0';
   this->m_userAcctType[10] = '\0';
@@ -220,17 +220,17 @@ bdDataChannelUserInfoV1::bdDataChannelUserInfoV1
   this->m_userAcctType[0x1d] = '\0';
   this->m_userAcctType[0x1e] = '\0';
   this->m_userAcctType[0x1f] = '\0';
-  bdStrlcpy(pcVar1,pcVar3,0x20);
+  bdStrlcpy(dst,src,0x20);
   return this;
 }
 
 
 // 1435648C0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachanneluserinfo.h:40)
 
-void __cdecl bdDataChannelUserInfoV1::operator_delete(void *param_1)
+void __cdecl bdDataChannelUserInfoV1::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -242,7 +242,7 @@ bdDataChannelUserInfo * __thiscall bdDataChannelUserInfoV1::clone(bdDataChannelU
 {
   bdStructBufferSerializable *this_00;
   ulonglong uVar1;
-  char *pcVar2;
+  char *src;
   
   this_00 = bdMemory::allocate(0x50);
   if (this_00 != (bdStructBufferSerializable *)0x0) {
@@ -259,18 +259,18 @@ bdDataChannelUserInfo * __thiscall bdDataChannelUserInfoV1::clone(bdDataChannelU
     *(uint *)&this_00->field_0x10 = this->m_version;
     *(ulong64 *)&this_00->field_0x18 = this->m_userId;
     *(ulong64 *)&this_00->field_0x18 = this->m_userId;
-    pcVar2 = this->m_userAcctType;
-    bdHandleAssert(pcVar2 != (char *)0x0,"userInfo.m_userAcctType != BD_NULL",
+    src = this->m_userAcctType;
+    bdHandleAssert(src != (char *)0x0,"userInfo.m_userAcctType != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachanneluserinfo.cpp"
                    ,"bdDataChannelUserInfoV1::bdDataChannelUserInfoV1",0x28,
                    "The \'userAcctType\' must not be null.");
-    bdHandleAssert(pcVar2 != (char *)0x0,"s != BD_NULL",
+    bdHandleAssert(src != (char *)0x0,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
     uVar1 = 0xffffffffffffffff;
     do {
       uVar1 = uVar1 + 1;
-    } while (pcVar2[uVar1] != '\0');
+    } while (src[uVar1] != '\0');
     bdHandleAssert(uVar1 < 0x20,
                    "bdStrlen(userInfo.m_userAcctType) < BD_DATACHANNEL_MAX_USER_ACCOUNT_TYPE_LENGTH"
                    ,
@@ -281,7 +281,7 @@ bdDataChannelUserInfo * __thiscall bdDataChannelUserInfoV1::clone(bdDataChannelU
     *(undefined8 *)&this_00[1].field_0x8 = 0;
     *(undefined8 *)&this_00[1].field_0x10 = 0;
     *(undefined8 *)&this_00[1].field_0x18 = 0;
-    bdStrlcpy((char *)(this_00 + 1),pcVar2,0x20);
+    bdStrlcpy((char *)(this_00 + 1),src,0x20);
     return (bdDataChannelUserInfo *)this_00;
   }
   return (bdDataChannelUserInfo *)0x0;
@@ -291,14 +291,15 @@ bdDataChannelUserInfo * __thiscall bdDataChannelUserInfoV1::clone(bdDataChannelU
 // 143565220  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachanneluserinfo.cpp:56)
 
 bool __thiscall
-bdDataChannelUserInfoV1::serialize(bdDataChannelUserInfoV1 *this,bdStructBufferSerializer *param_1)
+bdDataChannelUserInfoV1::serialize
+          (bdDataChannelUserInfoV1 *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,this->m_userAcctType,0x20);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,this->m_userAcctType,0x20);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeUInt64(param_1,2,this->m_userId);
+    bVar1 = bdStructBufferSerializer::writeUInt64(serializer,2,this->m_userId);
     if (bVar1) {
       return true;
     }
@@ -311,14 +312,14 @@ bdDataChannelUserInfoV1::serialize(bdDataChannelUserInfoV1 *this,bdStructBufferS
 
 bool __thiscall
 bdDataChannelUserInfoV1::deserialize
-          (bdDataChannelUserInfoV1 *this,bdStructBufferDeserializer *param_1)
+          (bdDataChannelUserInfoV1 *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readString(param_1,1,this->m_userAcctType,0x20);
+  bVar1 = bdStructBufferDeserializer::readString(deserializer,1,this->m_userAcctType,0x20);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readUInt64(param_1,2,&this->m_userId);
+    bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,2,&this->m_userId);
     if (bVar1) {
       return true;
     }
@@ -329,10 +330,10 @@ bdDataChannelUserInfoV1::deserialize
 
 // 1435648E0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachanneluserinfo.h:81)
 
-void __cdecl bdDataChannelUserInfoV2::operator_delete(void *param_1)
+void __cdecl bdDataChannelUserInfoV2::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -343,7 +344,7 @@ void __cdecl bdDataChannelUserInfoV2::operator_delete(void *param_1)
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 bool __thiscall
-bdDataChannelUserInfoV1::operator==(bdDataChannelUserInfoV1 *this,bdDataChannelUserInfo *param_1)
+bdDataChannelUserInfoV1::operator==(bdDataChannelUserInfoV1 *this,bdDataChannelUserInfo *rhs)
 
 {
   char cVar1;
@@ -351,14 +352,14 @@ bdDataChannelUserInfoV1::operator==(bdDataChannelUserInfoV1 *this,bdDataChannelU
   longlong lVar3;
   char *pcVar4;
   
-  if ((((param_1 != (bdDataChannelUserInfo *)0x0) || (_DAT_00000010 == 1)) &&
-      (this->m_version == *(uint *)&param_1->field_0x10)) &&
-     (this->m_userId == *(ulong64 *)&param_1->field_0x18)) {
+  if ((((rhs != (bdDataChannelUserInfo *)0x0) || (_DAT_00000010 == 1)) &&
+      (this->m_version == *(uint *)&rhs->field_0x10)) &&
+     (this->m_userId == *(ulong64 *)&rhs->field_0x18)) {
     pcVar4 = this->m_userAcctType;
     lVar3 = 0x20 - (longlong)pcVar4;
     do {
       cVar1 = *pcVar4;
-      cVar2 = pcVar4[(longlong)param_1 + lVar3];
+      cVar2 = pcVar4[(longlong)rhs + lVar3];
       if (cVar1 != cVar2) break;
       pcVar4 = pcVar4 + 1;
     } while (cVar2 != '\0');
@@ -424,8 +425,8 @@ bdDataChannelUserInfoV2::bdDataChannelUserInfoV2(bdDataChannelUserInfoV2 *this)
 
 bdDataChannelUserInfoV2 * __thiscall
 bdDataChannelUserInfoV2::bdDataChannelUserInfoV2
-          (bdDataChannelUserInfoV2 *this,bdUserPlatformType param_1,bdUserAccountType param_2,
-          ulong64 param_3,ulong64 param_4)
+          (bdDataChannelUserInfoV2 *this,bdUserPlatformType platform,bdUserAccountType acctType,
+          ulong64 userId,ulong64 unoId)
 
 {
   int in_stack_00000030;
@@ -443,10 +444,10 @@ bdDataChannelUserInfoV2::bdDataChannelUserInfoV2
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
   this->m_version = 2;
-  this->m_platform = param_1;
-  this->m_userAcctType = param_2;
-  this->m_userId = param_3;
-  this->m_unoId = param_4;
+  this->m_platform = platform;
+  this->m_userAcctType = acctType;
+  this->m_userId = userId;
+  this->m_unoId = unoId;
   return this;
 }
 
@@ -455,7 +456,7 @@ bdDataChannelUserInfoV2::bdDataChannelUserInfoV2
 
 bdDataChannelUserInfoV2 * __thiscall
 bdDataChannelUserInfoV2::bdDataChannelUserInfoV2
-          (bdDataChannelUserInfoV2 *this,bdDataChannelUserInfoV2 *param_1)
+          (bdDataChannelUserInfoV2 *this,bdDataChannelUserInfoV2 *userInfo)
 
 {
   int in_R8D;
@@ -472,11 +473,11 @@ bdDataChannelUserInfoV2::bdDataChannelUserInfoV2
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_version = param_1->m_version;
-  this->m_platform = param_1->m_platform;
-  this->m_userAcctType = param_1->m_userAcctType;
-  this->m_userId = param_1->m_userId;
-  this->m_unoId = param_1->m_unoId;
+  this->m_version = userInfo->m_version;
+  this->m_platform = userInfo->m_platform;
+  this->m_userAcctType = userInfo->m_userAcctType;
+  this->m_userId = userInfo->m_userId;
+  this->m_unoId = userInfo->m_unoId;
   return this;
 }
 
@@ -514,18 +515,19 @@ bdDataChannelUserInfo * __thiscall bdDataChannelUserInfoV2::clone(bdDataChannelU
 // 143565290  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachanneluserinfo.cpp:141)
 
 bool __thiscall
-bdDataChannelUserInfoV2::serialize(bdDataChannelUserInfoV2 *this,bdStructBufferSerializer *param_1)
+bdDataChannelUserInfoV2::serialize
+          (bdDataChannelUserInfoV2 *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeUInt64(param_1,3,(longlong)(int)this->m_platform);
+  bVar1 = bdStructBufferSerializer::writeUInt64(serializer,3,(longlong)(int)this->m_platform);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeUInt64(param_1,4,(longlong)(int)this->m_userAcctType);
+    bVar1 = bdStructBufferSerializer::writeUInt64(serializer,4,(longlong)(int)this->m_userAcctType);
     if (bVar1) {
-      bVar1 = bdStructBufferSerializer::writeUInt64(param_1,5,this->m_userId);
+      bVar1 = bdStructBufferSerializer::writeUInt64(serializer,5,this->m_userId);
       if (bVar1) {
-        bVar1 = bdStructBufferSerializer::writeUInt64(param_1,6,this->m_unoId);
+        bVar1 = bdStructBufferSerializer::writeUInt64(serializer,6,this->m_unoId);
         if (bVar1) {
           return true;
         }
@@ -540,7 +542,7 @@ bdDataChannelUserInfoV2::serialize(bdDataChannelUserInfoV2 *this,bdStructBufferS
 
 bool __thiscall
 bdDataChannelUserInfoV2::deserialize
-          (bdDataChannelUserInfoV2 *this,bdStructBufferDeserializer *param_1)
+          (bdDataChannelUserInfoV2 *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
@@ -548,16 +550,17 @@ bdDataChannelUserInfoV2::deserialize
   ulong64 local_res20;
   
   local_res18 = 0;
-  bVar1 = bdStructBufferDeserializer::readUInt64(param_1,3,&local_res18);
+  bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,3,&local_res18);
   if (bVar1) {
     this->m_platform = (bdUserPlatformType)local_res18;
   }
   local_res20 = 0;
-  if ((bVar1) && (bVar1 = bdStructBufferDeserializer::readUInt64(param_1,4,&local_res20), bVar1)) {
+  if ((bVar1) &&
+     (bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,4,&local_res20), bVar1)) {
     this->m_userAcctType = (bdUserAccountType)local_res20;
-    bVar1 = bdStructBufferDeserializer::readUInt64(param_1,5,&this->m_userId);
-    if ((bVar1) && (bVar1 = bdStructBufferDeserializer::readUInt64(param_1,6,&this->m_unoId), bVar1)
-       ) {
+    bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,5,&this->m_userId);
+    if ((bVar1) &&
+       (bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,6,&this->m_unoId), bVar1)) {
       return true;
     }
   }
@@ -571,14 +574,14 @@ bdDataChannelUserInfoV2::deserialize
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 bool __thiscall
-bdDataChannelUserInfoV2::operator==(bdDataChannelUserInfoV2 *this,bdDataChannelUserInfo *param_1)
+bdDataChannelUserInfoV2::operator==(bdDataChannelUserInfoV2 *this,bdDataChannelUserInfo *rhs)
 
 {
-  if ((((param_1 != (bdDataChannelUserInfo *)0x0) || (_DAT_00000010 == 2)) &&
-      (this->m_platform == *(bdUserPlatformType *)&param_1->field_0x14)) &&
-     (((this->m_userAcctType == *(bdUserAccountType *)&param_1->field_0x18 &&
-       (this->m_userId == *(ulong64 *)(param_1 + 1))) &&
-      (this->m_unoId == *(ulong64 *)&param_1[1].field_0x8)))) {
+  if ((((rhs != (bdDataChannelUserInfo *)0x0) || (_DAT_00000010 == 2)) &&
+      (this->m_platform == *(bdUserPlatformType *)&rhs->field_0x14)) &&
+     (((this->m_userAcctType == *(bdUserAccountType *)&rhs->field_0x18 &&
+       (this->m_userId == *(ulong64 *)(rhs + 1))) &&
+      (this->m_unoId == *(ulong64 *)&rhs[1].field_0x8)))) {
     return true;
   }
   return false;

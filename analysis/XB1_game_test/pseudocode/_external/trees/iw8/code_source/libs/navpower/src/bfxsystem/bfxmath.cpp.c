@@ -2,7 +2,7 @@
 
 // 1429DBBE0  Pow  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:26)
 
-float __cdecl bfx::Pow(float param_1,int param_2)
+float __cdecl bfx::Pow(float base,int exp)
 
 {
   int iVar1;
@@ -12,19 +12,19 @@ float __cdecl bfx::Pow(float param_1,int param_2)
   
   iVar1 = 0;
   fVar4 = 1.0;
-  if (7 < param_2) {
-    uVar2 = (param_2 - 8U >> 3) + 1;
+  if (7 < exp) {
+    uVar2 = (exp - 8U >> 3) + 1;
     uVar3 = (ulonglong)uVar2;
     iVar1 = uVar2 * 8;
     do {
-      fVar4 = fVar4 * param_1 * param_1 * param_1 * param_1 * param_1 * param_1 * param_1 * param_1;
+      fVar4 = fVar4 * base * base * base * base * base * base * base * base;
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
-  if (iVar1 < param_2) {
-    uVar3 = (ulonglong)(uint)(param_2 - iVar1);
+  if (iVar1 < exp) {
+    uVar3 = (ulonglong)(uint)(exp - iVar1);
     do {
-      fVar4 = fVar4 * param_1;
+      fVar4 = fVar4 * base;
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
@@ -34,20 +34,20 @@ float __cdecl bfx::Pow(float param_1,int param_2)
 
 // 1429D88D0  Quat  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:37)
 
-Quat * __thiscall bfx::Quat::Quat(Quat *this,Vec3 *param_1,float param_2)
+Quat * __thiscall bfx::Quat::Quat(Quat *this,Vec3 *axis,float angle)
 
 {
   float fVar1;
   undefined1 auVar2 [64];
   
-  auVar2 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),param_2 * 0.5));
+  auVar2 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),angle * 0.5));
   __libm_sse2_sincosf_();
   fVar1 = (float)vextractps_avx(auVar2._0_16_,1);
   this->m_w = fVar1;
   fVar1 = auVar2._0_4_;
-  this->m_x = fVar1 * param_1->m_x;
-  this->m_y = fVar1 * param_1->m_y;
-  this->m_z = fVar1 * param_1->m_z;
+  this->m_x = fVar1 * axis->m_x;
+  this->m_y = fVar1 * axis->m_y;
+  this->m_z = fVar1 * axis->m_z;
   return this;
 }
 
@@ -69,7 +69,7 @@ float __thiscall bfx::Quat::GetAngle(Quat *this)
 
 // 1429D8670  Quat  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:61)
 
-Quat * __thiscall bfx::Quat::Quat(Quat *this,Matrix *param_1)
+Quat * __thiscall bfx::Quat::Quat(Quat *this,Matrix *m)
 
 {
   float fVar1;
@@ -77,17 +77,17 @@ Quat * __thiscall bfx::Quat::Quat(Quat *this,Matrix *param_1)
   float fVar3;
   float fVar4;
   
-  fVar4 = param_1->m_data[0];
-  fVar3 = param_1->m_data[5];
-  fVar1 = param_1->m_data[10];
+  fVar4 = m->m_data[0];
+  fVar3 = m->m_data[5];
+  fVar1 = m->m_data[10];
   fVar2 = fVar4 + fVar3 + fVar1;
   if (((fVar4 < fVar2) && (fVar3 < fVar2)) && (fVar1 < fVar2)) {
     fVar4 = SQRT(fVar2 + 1.0) * 0.5;
     this->m_w = fVar4;
     fVar4 = 0.25 / fVar4;
-    this->m_x = (param_1->m_data[6] - param_1->m_data[9]) * fVar4;
-    this->m_y = (param_1->m_data[8] - param_1->m_data[2]) * fVar4;
-    this->m_z = (param_1->m_data[1] - param_1->m_data[4]) * fVar4;
+    this->m_x = (m->m_data[6] - m->m_data[9]) * fVar4;
+    this->m_y = (m->m_data[8] - m->m_data[2]) * fVar4;
+    this->m_z = (m->m_data[1] - m->m_data[4]) * fVar4;
     Normalize(this);
     return this;
   }
@@ -95,9 +95,9 @@ Quat * __thiscall bfx::Quat::Quat(Quat *this,Matrix *param_1)
     fVar4 = SQRT((1.0 - fVar2) * 0.25 + fVar4 * 0.5);
     this->m_x = fVar4;
     fVar4 = 0.25 / fVar4;
-    this->m_y = (param_1->m_data[4] + param_1->m_data[1]) * fVar4;
-    this->m_z = (param_1->m_data[8] + param_1->m_data[2]) * fVar4;
-    this->m_w = (param_1->m_data[6] - param_1->m_data[9]) * fVar4;
+    this->m_y = (m->m_data[4] + m->m_data[1]) * fVar4;
+    this->m_z = (m->m_data[8] + m->m_data[2]) * fVar4;
+    this->m_w = (m->m_data[6] - m->m_data[9]) * fVar4;
     Normalize(this);
     return this;
   }
@@ -106,17 +106,17 @@ Quat * __thiscall bfx::Quat::Quat(Quat *this,Matrix *param_1)
     fVar3 = SQRT(fVar1 * 0.5 + fVar4);
     this->m_z = fVar3;
     fVar3 = 0.25 / fVar3;
-    this->m_x = (param_1->m_data[8] + param_1->m_data[2]) * fVar3;
-    this->m_y = (param_1->m_data[6] + param_1->m_data[9]) * fVar3;
-    fVar4 = param_1->m_data[1] - param_1->m_data[4];
+    this->m_x = (m->m_data[8] + m->m_data[2]) * fVar3;
+    this->m_y = (m->m_data[6] + m->m_data[9]) * fVar3;
+    fVar4 = m->m_data[1] - m->m_data[4];
   }
   else {
     fVar3 = SQRT(fVar3 * 0.5 + fVar4);
     this->m_y = fVar3;
     fVar3 = 0.25 / fVar3;
-    this->m_x = (param_1->m_data[1] + param_1->m_data[4]) * fVar3;
-    this->m_z = (param_1->m_data[6] + param_1->m_data[9]) * fVar3;
-    fVar4 = param_1->m_data[8] - param_1->m_data[2];
+    this->m_x = (m->m_data[1] + m->m_data[4]) * fVar3;
+    this->m_z = (m->m_data[6] + m->m_data[9]) * fVar3;
+    fVar4 = m->m_data[8] - m->m_data[2];
   }
   this->m_w = fVar4 * fVar3;
   Normalize(this);
@@ -187,7 +187,7 @@ Quat * __thiscall bfx::Quat::operator*(Quat *this,Quat *__return_storage_ptr__,Q
 
 // 1429DB7D0  Init  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:138)
 
-void __thiscall bfx::Slerper::Init(Slerper *this,Quat *param_1,Quat *param_2)
+void __thiscall bfx::Slerper::Init(Slerper *this,Quat *_q1,Quat *_q2)
 
 {
   float fVar1;
@@ -200,24 +200,24 @@ void __thiscall bfx::Slerper::Init(Slerper *this,Quat *param_1,Quat *param_2)
   float fVar8;
   float fVar9;
   
-  fVar8 = param_1->m_w;
+  fVar8 = _q1->m_w;
   (this->m_q1).m_w = fVar8;
-  fVar9 = param_1->m_x;
+  fVar9 = _q1->m_x;
   (this->m_q1).m_x = fVar9;
-  fVar1 = param_1->m_y;
+  fVar1 = _q1->m_y;
   (this->m_q1).m_y = fVar1;
-  fVar2 = param_1->m_z;
+  fVar2 = _q1->m_z;
   (this->m_q1).m_z = fVar2;
-  fVar3 = param_2->m_w;
-  fVar4 = param_2->m_x;
-  fVar5 = param_2->m_y;
-  fVar7 = param_2->m_z;
+  fVar3 = _q2->m_w;
+  fVar4 = _q2->m_x;
+  fVar5 = _q2->m_y;
+  fVar7 = _q2->m_z;
   fVar8 = fVar4 * fVar9 + fVar3 * fVar8 + fVar5 * fVar1 + fVar7 * fVar2;
   if (0.0 <= fVar8) {
     (this->m_q2).m_w = fVar3;
-    (this->m_q2).m_x = param_2->m_x;
-    (this->m_q2).m_y = param_2->m_y;
-    fVar7 = param_2->m_z;
+    (this->m_q2).m_x = _q2->m_x;
+    (this->m_q2).m_y = _q2->m_y;
+    fVar7 = _q2->m_z;
   }
   else {
     (this->m_q2).m_w = -fVar3;
@@ -251,14 +251,14 @@ void __thiscall bfx::Slerper::Init(Slerper *this,Quat *param_1,Quat *param_2)
 
 // 1429D8480  Swap<float>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:153)
 
-void __cdecl bfx::Swap<float>(float *param_1,float *param_2)
+void __cdecl bfx::Swap<float>(float *a,float *b)
 
 {
   float fVar1;
   
-  fVar1 = *param_1;
-  *param_1 = *param_2;
-  *param_2 = fVar1;
+  fVar1 = *a;
+  *a = *b;
+  *b = fVar1;
   return;
 }
 
@@ -302,7 +302,7 @@ Quat * __thiscall bfx::Slerper::Slerp(Slerper *this,Quat *__return_storage_ptr__
 
 // 1429D8FA0  Build  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:186)
 
-void __thiscall bfx::Matrix::Build(Matrix *this,Quat *param_1,Vec3 *param_2)
+void __thiscall bfx::Matrix::Build(Matrix *this,Quat *q,Vec3 *pos)
 
 {
   float fVar1;
@@ -315,15 +315,15 @@ void __thiscall bfx::Matrix::Build(Matrix *this,Quat *param_1,Vec3 *param_2)
   float fVar8;
   float fVar9;
   
-  fVar1 = param_1->m_x;
-  fVar2 = param_1->m_y;
-  fVar3 = param_1->m_z * 2.0;
-  fVar4 = fVar3 * param_1->m_z;
+  fVar1 = q->m_x;
+  fVar2 = q->m_y;
+  fVar3 = q->m_z * 2.0;
+  fVar4 = fVar3 * q->m_z;
   fVar5 = fVar2 * 2.0;
-  fVar6 = fVar1 * 2.0 * param_1->m_w;
+  fVar6 = fVar1 * 2.0 * q->m_w;
   fVar7 = fVar1 * 2.0 * fVar1;
-  fVar8 = fVar5 * param_1->m_w;
-  fVar9 = fVar3 * param_1->m_w;
+  fVar8 = fVar5 * q->m_w;
+  fVar9 = fVar3 * q->m_w;
   this->m_data[0] = 1.0 - (fVar4 + fVar5 * fVar2);
   this->m_data[2] = fVar3 * fVar1 - fVar8;
   this->m_data[1] = fVar9 + fVar5 * fVar1;
@@ -336,9 +336,9 @@ void __thiscall bfx::Matrix::Build(Matrix *this,Quat *param_1,Vec3 *param_2)
   this->m_data[7] = 0.0;
   this->m_data[0xb] = 0.0;
   this->m_data[10] = 1.0 - (fVar5 * fVar2 + fVar7);
-  this->m_data[0xc] = param_2->m_x;
-  this->m_data[0xd] = param_2->m_y;
-  this->m_data[0xe] = param_2->m_z;
+  this->m_data[0xc] = pos->m_x;
+  this->m_data[0xd] = pos->m_y;
+  this->m_data[0xe] = pos->m_z;
   this->m_data[0xf] = 1.0;
   return;
 }
@@ -346,7 +346,7 @@ void __thiscall bfx::Matrix::Build(Matrix *this,Quat *param_1,Vec3 *param_2)
 
 // 1429D8560  Matrix  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:227)
 
-Matrix * __thiscall bfx::Matrix::Matrix(Matrix *this,Euler *param_1,Vec3 *param_2)
+Matrix * __thiscall bfx::Matrix::Matrix(Matrix *this,Euler *rot,Vec3 *pos)
 
 {
   undefined1 auVar1 [16];
@@ -358,13 +358,13 @@ Matrix * __thiscall bfx::Matrix::Matrix(Matrix *this,Euler *param_1,Vec3 *param_
   float fVar7;
   undefined1 auVar8 [64];
   
-  auVar2 = ZEXT464((uint)param_1->m_y);
+  auVar2 = ZEXT464((uint)rot->m_y);
   __libm_sse2_sincosf_();
   auVar1 = auVar2._0_16_;
   auVar6 = ZEXT1664(auVar1);
   auVar1 = vshufps_avx(auVar1,auVar1,1);
   auVar8 = ZEXT1664(auVar1);
-  auVar2 = ZEXT464((uint)param_1->m_z);
+  auVar2 = ZEXT464((uint)rot->m_z);
   __libm_sse2_sincosf_();
   fVar7 = auVar8._0_4_;
   this->m_data[10] = fVar7;
@@ -383,9 +383,9 @@ Matrix * __thiscall bfx::Matrix::Matrix(Matrix *this,Euler *param_1,Vec3 *param_
   this->m_data[9] = fVar4 * fVar5;
   this->m_data[1] = fVar4 * fVar7;
   this->m_data[8] = fVar3 * fVar5;
-  this->m_data[0xc] = param_2->m_x;
-  this->m_data[0xd] = param_2->m_y;
-  this->m_data[0xe] = param_2->m_z;
+  this->m_data[0xc] = pos->m_x;
+  this->m_data[0xd] = pos->m_y;
+  this->m_data[0xe] = pos->m_z;
   this->m_data[0xf] = 1.0;
   return this;
 }
@@ -393,29 +393,28 @@ Matrix * __thiscall bfx::Matrix::Matrix(Matrix *this,Euler *param_1,Vec3 *param_
 
 // 1429D9120  Build  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:254)
 
-void __thiscall
-bfx::Matrix::Build(Matrix *this,Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *param_4)
+void __thiscall bfx::Matrix::Build(Matrix *this,Vec3 *xAxis,Vec3 *yAxis,Vec3 *zAxis,Vec3 *trans)
 
 {
   float fVar1;
   
-  this->m_data[0] = param_1->m_x;
-  this->m_data[1] = param_1->m_y;
-  this->m_data[2] = param_1->m_z;
+  this->m_data[0] = xAxis->m_x;
+  this->m_data[1] = xAxis->m_y;
+  this->m_data[2] = xAxis->m_z;
   this->m_data[3] = 0.0;
-  this->m_data[4] = param_2->m_x;
-  this->m_data[5] = param_2->m_y;
-  fVar1 = param_2->m_z;
+  this->m_data[4] = yAxis->m_x;
+  this->m_data[5] = yAxis->m_y;
+  fVar1 = yAxis->m_z;
   this->m_data[7] = 0.0;
   this->m_data[6] = fVar1;
-  this->m_data[8] = param_3->m_x;
-  this->m_data[9] = param_3->m_y;
-  fVar1 = param_3->m_z;
+  this->m_data[8] = zAxis->m_x;
+  this->m_data[9] = zAxis->m_y;
+  fVar1 = zAxis->m_z;
   this->m_data[0xb] = 0.0;
   this->m_data[10] = fVar1;
-  this->m_data[0xc] = param_4->m_x;
-  this->m_data[0xd] = param_4->m_y;
-  this->m_data[0xe] = param_4->m_z;
+  this->m_data[0xc] = trans->m_x;
+  this->m_data[0xd] = trans->m_y;
+  this->m_data[0xe] = trans->m_z;
   this->m_data[0xf] = 1.0;
   return;
 }
@@ -423,33 +422,33 @@ bfx::Matrix::Build(Matrix *this,Vec3 *param_1,Vec3 *param_2,Vec3 *param_3,Vec3 *
 
 // 1429DC070  Trans  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:266)
 
-void __thiscall bfx::Matrix::Trans(Matrix *this,Vec3 *param_1)
+void __thiscall bfx::Matrix::Trans(Matrix *this,Vec3 *offset)
 
 {
-  this->m_data[0xc] = param_1->m_x + this->m_data[0xc];
-  this->m_data[0xd] = param_1->m_y + this->m_data[0xd];
-  this->m_data[0xe] = param_1->m_z + this->m_data[0xe];
+  this->m_data[0xc] = offset->m_x + this->m_data[0xc];
+  this->m_data[0xd] = offset->m_y + this->m_data[0xd];
+  this->m_data[0xe] = offset->m_z + this->m_data[0xe];
   return;
 }
 
 
 // 1429DBC60  PreTrans  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:276)
 
-void __thiscall bfx::Matrix::PreTrans(Matrix *this,Vec3 *param_1)
+void __thiscall bfx::Matrix::PreTrans(Matrix *this,Vec3 *offset)
 
 {
   this->m_data[0xc] =
-       this->m_data[4] * param_1->m_y + param_1->m_x * this->m_data[0] +
-       this->m_data[8] * param_1->m_z + this->m_data[0xc];
+       this->m_data[4] * offset->m_y + offset->m_x * this->m_data[0] + this->m_data[8] * offset->m_z
+       + this->m_data[0xc];
   this->m_data[0xd] =
-       this->m_data[1] * param_1->m_x + this->m_data[5] * param_1->m_y +
-       this->m_data[9] * param_1->m_z + this->m_data[0xd];
+       this->m_data[1] * offset->m_x + this->m_data[5] * offset->m_y + this->m_data[9] * offset->m_z
+       + this->m_data[0xd];
   this->m_data[0xe] =
-       this->m_data[2] * param_1->m_x + this->m_data[6] * param_1->m_y +
-       this->m_data[10] * param_1->m_z + this->m_data[0xe];
+       this->m_data[2] * offset->m_x + this->m_data[6] * offset->m_y +
+       this->m_data[10] * offset->m_z + this->m_data[0xe];
   this->m_data[0xf] =
-       this->m_data[3] * param_1->m_x + this->m_data[7] * param_1->m_y +
-       this->m_data[0xb] * param_1->m_z + this->m_data[0xf];
+       this->m_data[3] * offset->m_x + this->m_data[7] * offset->m_y +
+       this->m_data[0xb] * offset->m_z + this->m_data[0xf];
   return;
 }
 
@@ -683,7 +682,7 @@ void __thiscall bfx::Matrix::OrthoInvert(Matrix *this)
 
 // 1429DA920  GeneralInvert4x4  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:375)
 
-void __cdecl bfx::GeneralInvert4x4(float *param_1,float *param_2)
+void __cdecl bfx::GeneralInvert4x4(float *mat,float *dst)
 
 {
   float fVar1;
@@ -720,23 +719,23 @@ void __cdecl bfx::GeneralInvert4x4(float *param_1,float *param_2)
   undefined1 auVar30 [16];
   float fVar33;
   
-  fVar29 = *param_1;
-  fVar31 = param_1[5];
-  fVar32 = param_1[1];
-  fVar33 = param_1[4];
-  fVar1 = param_1[3];
-  fVar2 = param_1[2];
-  fVar3 = param_1[6];
-  fVar4 = param_1[7];
-  fVar5 = param_1[9];
-  fVar6 = param_1[8];
-  fVar7 = param_1[10];
-  fVar8 = param_1[0xf];
-  fVar9 = param_1[0xb];
-  fVar10 = param_1[0xe];
-  fVar11 = param_1[0xc];
+  fVar29 = *mat;
+  fVar31 = mat[5];
+  fVar32 = mat[1];
+  fVar33 = mat[4];
+  fVar1 = mat[3];
+  fVar2 = mat[2];
+  fVar3 = mat[6];
+  fVar4 = mat[7];
+  fVar5 = mat[9];
+  fVar6 = mat[8];
+  fVar7 = mat[10];
+  fVar8 = mat[0xf];
+  fVar9 = mat[0xb];
+  fVar10 = mat[0xe];
+  fVar11 = mat[0xc];
   fVar13 = fVar8 * fVar7;
-  fVar12 = param_1[0xd];
+  fVar12 = mat[0xd];
   fVar14 = fVar9 * fVar3;
   fVar15 = fVar9 * fVar10;
   fVar16 = fVar8 * fVar3;
@@ -755,14 +754,14 @@ void __cdecl bfx::GeneralInvert4x4(float *param_1,float *param_2)
            (fVar17 * fVar31 + fVar18 * fVar32 + fVar23 * fVar12);
   fVar28 = (fVar4 * fVar7 * fVar32 + fVar21 * fVar31 + fVar23 * fVar5) -
            (fVar22 * fVar31 + fVar14 * fVar32 + fVar19 * fVar5);
-  param_2[4] = (fVar16 * fVar6 + fVar15 * fVar33 + fVar4 * fVar7 * fVar11) -
-               (fVar18 * fVar6 + fVar13 * fVar33 + fVar14 * fVar11);
-  param_2[5] = (fVar20 * fVar6 + fVar13 * fVar29 + fVar21 * fVar11) -
-               (fVar17 * fVar6 + fVar15 * fVar29 + fVar11 * fVar22);
-  param_2[6] = (fVar29 * fVar18 + fVar33 * fVar17 + fVar11 * fVar23) -
-               (fVar29 * fVar16 + fVar33 * fVar20 + fVar11 * fVar19);
-  param_2[7] = (fVar29 * fVar14 + fVar33 * fVar22 + fVar6 * fVar19) -
-               (fVar29 * fVar4 * fVar7 + fVar33 * fVar21 + fVar6 * fVar23);
+  dst[4] = (fVar16 * fVar6 + fVar15 * fVar33 + fVar4 * fVar7 * fVar11) -
+           (fVar18 * fVar6 + fVar13 * fVar33 + fVar14 * fVar11);
+  dst[5] = (fVar20 * fVar6 + fVar13 * fVar29 + fVar21 * fVar11) -
+           (fVar17 * fVar6 + fVar15 * fVar29 + fVar11 * fVar22);
+  dst[6] = (fVar29 * fVar18 + fVar33 * fVar17 + fVar11 * fVar23) -
+           (fVar29 * fVar16 + fVar33 * fVar20 + fVar11 * fVar19);
+  dst[7] = (fVar29 * fVar14 + fVar33 * fVar22 + fVar6 * fVar19) -
+           (fVar29 * fVar4 * fVar7 + fVar33 * fVar21 + fVar6 * fVar23);
   fVar13 = fVar11 * fVar31;
   fVar14 = fVar33 * fVar12;
   fVar15 = fVar6 * fVar12;
@@ -774,22 +773,22 @@ void __cdecl bfx::GeneralInvert4x4(float *param_1,float *param_2)
   fVar20 = fVar32 * fVar11;
   fVar5 = fVar29 * fVar5;
   fVar32 = fVar32 * fVar33;
-  param_2[8] = (fVar13 * fVar9 + fVar15 * fVar4 + fVar19 * fVar8) -
-               (fVar16 * fVar4 + fVar14 * fVar9 + fVar31 * fVar6 * fVar8);
-  param_2[9] = (fVar16 * fVar1 + fVar12 * fVar9 + fVar17 * fVar8) -
-               (fVar20 * fVar9 + fVar15 * fVar1 + fVar5 * fVar8);
-  param_2[10] = (fVar20 * fVar4 + fVar14 * fVar1 + fVar18 * fVar8) -
-                (fVar13 * fVar1 + fVar12 * fVar4 + fVar32 * fVar8);
-  param_2[0xb] = (fVar31 * fVar6 * fVar1 + fVar5 * fVar4 + fVar32 * fVar9) -
-                 (fVar17 * fVar4 + fVar19 * fVar1 + fVar18 * fVar9);
-  param_2[0xc] = (fVar31 * fVar6 * fVar10 + fVar14 * fVar7 + fVar16 * fVar3) -
-                 (fVar19 * fVar10 + fVar15 * fVar3 + fVar13 * fVar7);
-  param_2[0xd] = (fVar5 * fVar10 + fVar15 * fVar2 + fVar20 * fVar7) -
-                 (fVar17 * fVar10 + fVar12 * fVar7 + fVar16 * fVar2);
-  param_2[0xe] = (fVar32 * fVar10 + fVar12 * fVar3 + fVar2 * fVar13) -
-                 (fVar18 * fVar10 + fVar2 * fVar14 + fVar20 * fVar3);
-  param_2[0xf] = (fVar2 * fVar19 + fVar18 * fVar7 + fVar17 * fVar3) -
-                 (fVar5 * fVar3 + fVar32 * fVar7 + fVar2 * fVar6 * fVar31);
+  dst[8] = (fVar13 * fVar9 + fVar15 * fVar4 + fVar19 * fVar8) -
+           (fVar16 * fVar4 + fVar14 * fVar9 + fVar31 * fVar6 * fVar8);
+  dst[9] = (fVar16 * fVar1 + fVar12 * fVar9 + fVar17 * fVar8) -
+           (fVar20 * fVar9 + fVar15 * fVar1 + fVar5 * fVar8);
+  dst[10] = (fVar20 * fVar4 + fVar14 * fVar1 + fVar18 * fVar8) -
+            (fVar13 * fVar1 + fVar12 * fVar4 + fVar32 * fVar8);
+  dst[0xb] = (fVar31 * fVar6 * fVar1 + fVar5 * fVar4 + fVar32 * fVar9) -
+             (fVar17 * fVar4 + fVar19 * fVar1 + fVar18 * fVar9);
+  dst[0xc] = (fVar31 * fVar6 * fVar10 + fVar14 * fVar7 + fVar16 * fVar3) -
+             (fVar19 * fVar10 + fVar15 * fVar3 + fVar13 * fVar7);
+  dst[0xd] = (fVar5 * fVar10 + fVar15 * fVar2 + fVar20 * fVar7) -
+             (fVar17 * fVar10 + fVar12 * fVar7 + fVar16 * fVar2);
+  dst[0xe] = (fVar32 * fVar10 + fVar12 * fVar3 + fVar2 * fVar13) -
+             (fVar18 * fVar10 + fVar2 * fVar14 + fVar20 * fVar3);
+  dst[0xf] = (fVar2 * fVar19 + fVar18 * fVar7 + fVar17 * fVar3) -
+             (fVar5 * fVar3 + fVar32 * fVar7 + fVar2 * fVar6 * fVar31);
   auVar24 = vshufps_avx(ZEXT416((uint)fVar26),ZEXT416((uint)fVar26),0);
   auVar24 = vinsertps_avx(auVar24,ZEXT416((uint)fVar27),0x20);
   auVar24 = vinsertps_avx(auVar24,ZEXT416((uint)fVar28),0x30);
@@ -800,22 +799,22 @@ void __cdecl bfx::GeneralInvert4x4(float *param_1,float *param_2)
   fVar31 = auVar30._4_4_;
   fVar32 = auVar30._8_4_;
   fVar33 = auVar30._12_4_;
-  *param_2 = fVar29 * fVar25;
-  param_2[1] = fVar31 * auVar24._4_4_;
-  param_2[2] = fVar32 * auVar24._8_4_;
-  param_2[3] = fVar33 * auVar24._12_4_;
-  param_2[4] = fVar29 * param_2[4];
-  param_2[5] = fVar31 * param_2[5];
-  param_2[6] = fVar32 * param_2[6];
-  param_2[7] = fVar33 * param_2[7];
-  param_2[8] = fVar29 * param_2[8];
-  param_2[9] = fVar31 * param_2[9];
-  param_2[10] = fVar32 * param_2[10];
-  param_2[0xb] = fVar33 * param_2[0xb];
-  param_2[0xc] = fVar29 * param_2[0xc];
-  param_2[0xd] = fVar31 * param_2[0xd];
-  param_2[0xe] = fVar32 * param_2[0xe];
-  param_2[0xf] = fVar33 * param_2[0xf];
+  *dst = fVar29 * fVar25;
+  dst[1] = fVar31 * auVar24._4_4_;
+  dst[2] = fVar32 * auVar24._8_4_;
+  dst[3] = fVar33 * auVar24._12_4_;
+  dst[4] = fVar29 * dst[4];
+  dst[5] = fVar31 * dst[5];
+  dst[6] = fVar32 * dst[6];
+  dst[7] = fVar33 * dst[7];
+  dst[8] = fVar29 * dst[8];
+  dst[9] = fVar31 * dst[9];
+  dst[10] = fVar32 * dst[10];
+  dst[0xb] = fVar33 * dst[0xb];
+  dst[0xc] = fVar29 * dst[0xc];
+  dst[0xd] = fVar31 * dst[0xd];
+  dst[0xe] = fVar32 * dst[0xe];
+  dst[0xf] = fVar33 * dst[0xf];
   return;
 }
 
@@ -930,7 +929,7 @@ Matrix * __thiscall bfx::Matrix::DXFrame(Matrix *this,Matrix *__return_storage_p
 
 // 1429D91B0  BuildLookAt  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:518)
 
-void __thiscall bfx::Matrix::BuildLookAt(Matrix *this,Vec3 *param_1,Vec3 *param_2,Vec3 *param_3)
+void __thiscall bfx::Matrix::BuildLookAt(Matrix *this,Vec3 *eye,Vec3 *at,Vec3 *up)
 
 {
   float fVar1;
@@ -943,9 +942,9 @@ void __thiscall bfx::Matrix::BuildLookAt(Matrix *this,Vec3 *param_1,Vec3 *param_
   float fVar8;
   float fVar9;
   
-  fVar1 = param_1->m_x - param_2->m_x;
-  fVar2 = param_1->m_y - param_2->m_y;
-  fVar3 = param_1->m_z - param_2->m_z;
+  fVar1 = eye->m_x - at->m_x;
+  fVar2 = eye->m_y - at->m_y;
+  fVar3 = eye->m_z - at->m_z;
   fVar8 = SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3);
   fVar9 = 0.0;
   if (fVar8 < 1.0842022e-19) {
@@ -957,9 +956,9 @@ void __thiscall bfx::Matrix::BuildLookAt(Matrix *this,Vec3 *param_1,Vec3 *param_
   fVar1 = fVar1 * fVar8;
   fVar2 = fVar2 * fVar8;
   fVar3 = fVar3 * fVar8;
-  fVar8 = fVar3 * param_3->m_y - fVar2 * param_3->m_z;
-  fVar4 = fVar1 * param_3->m_z - fVar3 * param_3->m_x;
-  fVar5 = fVar2 * param_3->m_x - fVar1 * param_3->m_y;
+  fVar8 = fVar3 * up->m_y - fVar2 * up->m_z;
+  fVar4 = fVar1 * up->m_z - fVar3 * up->m_x;
+  fVar5 = fVar2 * up->m_x - fVar1 * up->m_y;
   fVar7 = SQRT(fVar4 * fVar4 + fVar8 * fVar8 + fVar5 * fVar5);
   if (1.0842022e-19 <= fVar7) {
     fVar9 = 1.0 / fVar7;
@@ -982,9 +981,9 @@ void __thiscall bfx::Matrix::BuildLookAt(Matrix *this,Vec3 *param_1,Vec3 *param_
   this->m_data[5] = fVar7;
   fVar6 = fVar4 * fVar1 - fVar8 * fVar2;
   this->m_data[9] = fVar6;
-  this->m_data[0xc] = -(fVar8 * param_1->m_x + fVar4 * param_1->m_y + fVar5 * param_1->m_z);
-  this->m_data[0xd] = -(fVar9 * param_1->m_x + fVar7 * param_1->m_y + fVar6 * param_1->m_z);
-  this->m_data[0xe] = -(fVar1 * param_1->m_x + fVar2 * param_1->m_y + fVar3 * param_1->m_z);
+  this->m_data[0xc] = -(fVar8 * eye->m_x + fVar4 * eye->m_y + fVar5 * eye->m_z);
+  this->m_data[0xd] = -(fVar9 * eye->m_x + fVar7 * eye->m_y + fVar6 * eye->m_z);
+  this->m_data[0xe] = -(fVar1 * eye->m_x + fVar2 * eye->m_y + fVar3 * eye->m_z);
   this->m_data[0xf] = 1.0;
   return;
 }
@@ -992,25 +991,24 @@ void __thiscall bfx::Matrix::BuildLookAt(Matrix *this,Vec3 *param_1,Vec3 *param_
 
 // 1429D9650  BuildOrtho  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:544)
 
-void __thiscall
-bfx::Matrix::BuildOrtho(Matrix *this,float param_1,float param_2,float param_3,float param_4)
+void __thiscall bfx::Matrix::BuildOrtho(Matrix *this,float w,float h,float nearZ,float farZ)
 
 {
   float fVar1;
   
-  fVar1 = 1.0 / (param_3 - param_4);
-  this->m_data[0] = 2.0 / param_1;
+  fVar1 = 1.0 / (nearZ - farZ);
+  this->m_data[0] = 2.0 / w;
   this->m_data[1] = 0.0;
   this->m_data[2] = 0.0;
   this->m_data[3] = 0.0;
   this->m_data[4] = 0.0;
-  this->m_data[5] = 2.0 / param_2;
+  this->m_data[5] = 2.0 / h;
   this->m_data[6] = 0.0;
   this->m_data[7] = 0.0;
   this->m_data[8] = 0.0;
   this->m_data[9] = 0.0;
   this->m_data[10] = fVar1;
-  this->m_data[0xe] = fVar1 * param_3;
+  this->m_data[0xe] = fVar1 * nearZ;
   this->m_data[0xb] = 0.0;
   this->m_data[0xc] = 0.0;
   this->m_data[0xd] = 0.0;
@@ -1022,27 +1020,26 @@ bfx::Matrix::BuildOrtho(Matrix *this,float param_1,float param_2,float param_3,f
 // 1429D96C0  BuildPerspectiveFov  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:568)
 
 void __thiscall
-bfx::Matrix::BuildPerspectiveFov
-          (Matrix *this,float param_1,float param_2,float param_3,float param_4)
+bfx::Matrix::BuildPerspectiveFov(Matrix *this,float fov,float aspect,float nearZ,float farZ)
 
 {
   float fVar1;
   float fVar2;
   
-  fVar1 = tanf(param_1 * 0.5);
-  this->m_data[0] = (1.0 / fVar1) / param_2;
+  fVar1 = tanf(fov * 0.5);
+  this->m_data[0] = (1.0 / fVar1) / aspect;
   this->m_data[1] = 0.0;
   this->m_data[2] = 0.0;
   this->m_data[3] = 0.0;
   this->m_data[4] = 0.0;
-  fVar2 = param_4 / (param_3 - param_4);
+  fVar2 = farZ / (nearZ - farZ);
   this->m_data[5] = 1.0 / fVar1;
   this->m_data[6] = 0.0;
   this->m_data[7] = 0.0;
   this->m_data[8] = 0.0;
   this->m_data[9] = 0.0;
   this->m_data[10] = fVar2;
-  this->m_data[0xe] = fVar2 * param_3;
+  this->m_data[0xe] = fVar2 * nearZ;
   this->m_data[0xb] = -1.0;
   this->m_data[0xc] = 0.0;
   this->m_data[0xd] = 0.0;
@@ -1054,24 +1051,23 @@ bfx::Matrix::BuildPerspectiveFov
 // 1429D9780  BuildScreenTransform  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:597)
 
 void __thiscall
-bfx::Matrix::BuildScreenTransform
-          (Matrix *this,float param_1,float param_2,float param_3,float param_4)
+bfx::Matrix::BuildScreenTransform(Matrix *this,float w,float h,float nearDepth,float farDepth)
 
 {
-  this->m_data[0] = param_1 * 0.5;
+  this->m_data[0] = w * 0.5;
   this->m_data[1] = 0.0;
   this->m_data[2] = 0.0;
   this->m_data[3] = 0.0;
   this->m_data[4] = 0.0;
-  this->m_data[5] = param_2 * 0.5;
+  this->m_data[5] = h * 0.5;
   this->m_data[6] = 0.0;
   this->m_data[7] = 0.0;
   this->m_data[8] = 0.0;
   this->m_data[9] = 0.0;
-  this->m_data[10] = param_4 - param_3;
-  this->m_data[0xc] = param_1 * 0.5;
-  this->m_data[0xd] = param_2 * 0.5;
-  this->m_data[0xe] = param_3;
+  this->m_data[10] = farDepth - nearDepth;
+  this->m_data[0xc] = w * 0.5;
+  this->m_data[0xd] = h * 0.5;
+  this->m_data[0xe] = nearDepth;
   this->m_data[0xb] = 0.0;
   this->m_data[0xf] = 1.0;
   return;
@@ -1080,21 +1076,21 @@ bfx::Matrix::BuildScreenTransform
 
 // 1429DB980  LineSegsMatch  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:619)
 
-bool __cdecl bfx::LineSegsMatch(LineSeg *param_1,LineSeg *param_2,float param_3)
+bool __cdecl bfx::LineSegsMatch(LineSeg *segment1,LineSeg *segment2,float tolerance)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar1 = (param_1->m_v0).m_x - (param_2->m_v0).m_x;
-  fVar2 = (param_1->m_v0).m_z - (param_2->m_v0).m_z;
-  fVar3 = (param_1->m_v0).m_y - (param_2->m_v0).m_y;
-  if ((fVar3 * fVar3 + fVar1 * fVar1 + fVar2 * fVar2 <= param_3 * param_3) &&
-     (fVar1 = (param_1->m_v1).m_x - (param_2->m_v1).m_x,
-     fVar2 = (param_1->m_v1).m_y - (param_2->m_v1).m_y,
-     fVar3 = (param_1->m_v1).m_z - (param_2->m_v1).m_z,
-     fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3 <= param_3 * param_3)) {
+  fVar1 = (segment1->m_v0).m_x - (segment2->m_v0).m_x;
+  fVar2 = (segment1->m_v0).m_z - (segment2->m_v0).m_z;
+  fVar3 = (segment1->m_v0).m_y - (segment2->m_v0).m_y;
+  if ((fVar3 * fVar3 + fVar1 * fVar1 + fVar2 * fVar2 <= tolerance * tolerance) &&
+     (fVar1 = (segment1->m_v1).m_x - (segment2->m_v1).m_x,
+     fVar2 = (segment1->m_v1).m_y - (segment2->m_v1).m_y,
+     fVar3 = (segment1->m_v1).m_z - (segment2->m_v1).m_z,
+     fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3 <= tolerance * tolerance)) {
     return true;
   }
   return false;
@@ -1105,7 +1101,7 @@ bool __cdecl bfx::LineSegsMatch(LineSeg *param_1,LineSeg *param_2,float param_3)
 
 LineSegParameterized * __thiscall
 bfx::LineSegParameterized::LineSegParameterized
-          (LineSegParameterized *this,Vec3 *param_1,Vec3 *param_2)
+          (LineSegParameterized *this,Vec3 *startPos,Vec3 *endPos)
 
 {
   float fVar1;
@@ -1114,12 +1110,12 @@ bfx::LineSegParameterized::LineSegParameterized
   float fVar4;
   float fVar5;
   
-  (this->m_pos).m_x = param_1->m_x;
-  (this->m_pos).m_y = param_1->m_y;
-  (this->m_pos).m_z = param_1->m_z;
-  fVar1 = param_2->m_x - param_1->m_x;
-  fVar2 = param_2->m_y - param_1->m_y;
-  fVar3 = param_2->m_z - param_1->m_z;
+  (this->m_pos).m_x = startPos->m_x;
+  (this->m_pos).m_y = startPos->m_y;
+  (this->m_pos).m_z = startPos->m_z;
+  fVar1 = endPos->m_x - startPos->m_x;
+  fVar2 = endPos->m_y - startPos->m_y;
+  fVar3 = endPos->m_z - startPos->m_z;
   fVar5 = SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3);
   if (fVar5 <= 1.0842022e-19) {
     fVar4 = 0.0;
@@ -1167,8 +1163,7 @@ Box * __thiscall bfx::Sphere::CalcBBox(Sphere *this,Box *__return_storage_ptr__)
 // 1429DC1B0  TransformCoordArray  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:655)
 
 void __cdecl
-bfx::TransformCoordArray
-          (Vec3 *param_1,uint param_2,Vec3 *param_3,uint param_4,Matrix *param_5,uint param_6)
+bfx::TransformCoordArray(Vec3 *pOut,uint strideOut,Vec3 *pIn,uint strideIn,Matrix *M,uint N)
 
 {
   float fVar1;
@@ -1191,47 +1186,47 @@ bfx::TransformCoordArray
   float fVar18;
   
   uVar12 = 0;
-  uVar15 = (ulonglong)param_2;
-  if (3 < param_6) {
-    uVar12 = (param_6 - 4 >> 2) + 1;
+  uVar15 = (ulonglong)strideOut;
+  if (3 < N) {
+    uVar12 = (N - 4 >> 2) + 1;
     uVar14 = (ulonglong)uVar12;
-    uVar16 = (ulonglong)param_4;
+    uVar16 = (ulonglong)strideIn;
     uVar12 = uVar12 * 4;
     do {
-      fVar1 = param_3->m_y;
-      fVar2 = param_3->m_x;
-      fVar3 = param_3->m_z;
-      fVar4 = param_5->m_data[1];
-      fVar18 = 1.0 / (fVar2 * param_5->m_data[3] + fVar1 * param_5->m_data[7] +
-                      fVar3 * param_5->m_data[0xb] + param_5->m_data[0xf]);
-      fVar5 = param_5->m_data[5];
-      fVar6 = param_5->m_data[2];
-      fVar7 = param_5->m_data[9];
-      fVar8 = param_5->m_data[0xd];
-      fVar9 = param_5->m_data[6];
-      fVar10 = param_5->m_data[10];
-      fVar11 = param_5->m_data[0xe];
-      param_1->m_x = (fVar1 * param_5->m_data[4] + fVar2 * param_5->m_data[0] +
-                      fVar3 * param_5->m_data[8] + param_5->m_data[0xc]) * fVar18;
-      param_1->m_y = (fVar2 * fVar4 + fVar1 * fVar5 + fVar3 * fVar7 + fVar8) * fVar18;
-      param_1->m_z = (fVar2 * fVar6 + fVar1 * fVar9 + fVar3 * fVar10 + fVar11) * fVar18;
-      pfVar17 = (float *)((longlong)&param_3->m_x + uVar16);
-      pfVar13 = (float *)((longlong)&param_1->m_x + uVar15);
+      fVar1 = pIn->m_y;
+      fVar2 = pIn->m_x;
+      fVar3 = pIn->m_z;
+      fVar4 = M->m_data[1];
+      fVar18 = 1.0 / (fVar2 * M->m_data[3] + fVar1 * M->m_data[7] + fVar3 * M->m_data[0xb] +
+                     M->m_data[0xf]);
+      fVar5 = M->m_data[5];
+      fVar6 = M->m_data[2];
+      fVar7 = M->m_data[9];
+      fVar8 = M->m_data[0xd];
+      fVar9 = M->m_data[6];
+      fVar10 = M->m_data[10];
+      fVar11 = M->m_data[0xe];
+      pOut->m_x = (fVar1 * M->m_data[4] + fVar2 * M->m_data[0] + fVar3 * M->m_data[8] +
+                  M->m_data[0xc]) * fVar18;
+      pOut->m_y = (fVar2 * fVar4 + fVar1 * fVar5 + fVar3 * fVar7 + fVar8) * fVar18;
+      pOut->m_z = (fVar2 * fVar6 + fVar1 * fVar9 + fVar3 * fVar10 + fVar11) * fVar18;
+      pfVar17 = (float *)((longlong)&pIn->m_x + uVar16);
+      pfVar13 = (float *)((longlong)&pOut->m_x + uVar15);
       fVar1 = pfVar17[1];
       fVar2 = *pfVar17;
       fVar3 = pfVar17[2];
-      fVar4 = param_5->m_data[1];
-      fVar18 = 1.0 / (fVar2 * param_5->m_data[3] + fVar1 * param_5->m_data[7] +
-                      fVar3 * param_5->m_data[0xb] + param_5->m_data[0xf]);
-      fVar5 = param_5->m_data[5];
-      fVar6 = param_5->m_data[9];
-      fVar7 = param_5->m_data[2];
-      fVar8 = param_5->m_data[0xd];
-      fVar9 = param_5->m_data[6];
-      fVar10 = param_5->m_data[10];
-      fVar11 = param_5->m_data[0xe];
-      *pfVar13 = (fVar1 * param_5->m_data[4] + fVar2 * param_5->m_data[0] +
-                  fVar3 * param_5->m_data[8] + param_5->m_data[0xc]) * fVar18;
+      fVar4 = M->m_data[1];
+      fVar18 = 1.0 / (fVar2 * M->m_data[3] + fVar1 * M->m_data[7] + fVar3 * M->m_data[0xb] +
+                     M->m_data[0xf]);
+      fVar5 = M->m_data[5];
+      fVar6 = M->m_data[9];
+      fVar7 = M->m_data[2];
+      fVar8 = M->m_data[0xd];
+      fVar9 = M->m_data[6];
+      fVar10 = M->m_data[10];
+      fVar11 = M->m_data[0xe];
+      *pfVar13 = (fVar1 * M->m_data[4] + fVar2 * M->m_data[0] + fVar3 * M->m_data[8] +
+                 M->m_data[0xc]) * fVar18;
       pfVar13[1] = (fVar2 * fVar4 + fVar1 * fVar5 + fVar3 * fVar6 + fVar8) * fVar18;
       pfVar17 = (float *)((longlong)pfVar17 + uVar16);
       pfVar13[2] = (fVar2 * fVar7 + fVar1 * fVar9 + fVar3 * fVar10 + fVar11) * fVar18;
@@ -1239,18 +1234,18 @@ bfx::TransformCoordArray
       fVar1 = pfVar17[1];
       fVar2 = *pfVar17;
       fVar3 = pfVar17[2];
-      fVar18 = fVar2 * param_5->m_data[3] + fVar1 * param_5->m_data[7] +
-               fVar3 * param_5->m_data[0xb] + param_5->m_data[0xf];
-      fVar4 = param_5->m_data[1];
-      fVar5 = param_5->m_data[5];
-      fVar6 = param_5->m_data[9];
-      fVar7 = param_5->m_data[0xd];
-      fVar8 = param_5->m_data[6];
-      fVar9 = param_5->m_data[2];
-      fVar10 = param_5->m_data[10];
-      fVar11 = param_5->m_data[0xe];
-      *pfVar13 = (fVar1 * param_5->m_data[4] + fVar2 * param_5->m_data[0] +
-                  fVar3 * param_5->m_data[8] + param_5->m_data[0xc]) / fVar18;
+      fVar18 = fVar2 * M->m_data[3] + fVar1 * M->m_data[7] + fVar3 * M->m_data[0xb] + M->m_data[0xf]
+      ;
+      fVar4 = M->m_data[1];
+      fVar5 = M->m_data[5];
+      fVar6 = M->m_data[9];
+      fVar7 = M->m_data[0xd];
+      fVar8 = M->m_data[6];
+      fVar9 = M->m_data[2];
+      fVar10 = M->m_data[10];
+      fVar11 = M->m_data[0xe];
+      *pfVar13 = (fVar1 * M->m_data[4] + fVar2 * M->m_data[0] + fVar3 * M->m_data[8] +
+                 M->m_data[0xc]) / fVar18;
       pfVar13[1] = (fVar2 * fVar4 + fVar1 * fVar5 + fVar3 * fVar6 + fVar7) / fVar18;
       pfVar13[2] = (fVar2 * fVar9 + fVar1 * fVar8 + fVar3 * fVar10 + fVar11) / fVar18;
       pfVar17 = (float *)((longlong)pfVar17 + uVar16);
@@ -1258,47 +1253,47 @@ bfx::TransformCoordArray
       fVar1 = pfVar17[1];
       fVar2 = *pfVar17;
       fVar3 = pfVar17[2];
-      fVar18 = fVar2 * param_5->m_data[3] + fVar1 * param_5->m_data[7] +
-               fVar3 * param_5->m_data[0xb] + param_5->m_data[0xf];
-      fVar4 = param_5->m_data[1];
-      fVar5 = param_5->m_data[5];
-      fVar6 = param_5->m_data[9];
-      fVar7 = param_5->m_data[0xd];
-      fVar8 = param_5->m_data[6];
-      fVar9 = param_5->m_data[2];
-      fVar10 = param_5->m_data[10];
-      fVar11 = param_5->m_data[0xe];
-      *pfVar13 = (fVar1 * param_5->m_data[4] + fVar2 * param_5->m_data[0] +
-                  fVar3 * param_5->m_data[8] + param_5->m_data[0xc]) / fVar18;
+      fVar18 = fVar2 * M->m_data[3] + fVar1 * M->m_data[7] + fVar3 * M->m_data[0xb] + M->m_data[0xf]
+      ;
+      fVar4 = M->m_data[1];
+      fVar5 = M->m_data[5];
+      fVar6 = M->m_data[9];
+      fVar7 = M->m_data[0xd];
+      fVar8 = M->m_data[6];
+      fVar9 = M->m_data[2];
+      fVar10 = M->m_data[10];
+      fVar11 = M->m_data[0xe];
+      *pfVar13 = (fVar1 * M->m_data[4] + fVar2 * M->m_data[0] + fVar3 * M->m_data[8] +
+                 M->m_data[0xc]) / fVar18;
       pfVar13[1] = (fVar2 * fVar4 + fVar1 * fVar5 + fVar3 * fVar6 + fVar7) / fVar18;
       pfVar13[2] = (fVar2 * fVar9 + fVar1 * fVar8 + fVar3 * fVar10 + fVar11) / fVar18;
-      param_1 = (Vec3 *)((longlong)pfVar13 + uVar15);
-      param_3 = (Vec3 *)((longlong)pfVar17 + uVar16);
+      pOut = (Vec3 *)((longlong)pfVar13 + uVar15);
+      pIn = (Vec3 *)((longlong)pfVar17 + uVar16);
       uVar14 = uVar14 - 1;
     } while (uVar14 != 0);
   }
-  if (uVar12 < param_6) {
-    uVar14 = (ulonglong)(param_6 - uVar12);
+  if (uVar12 < N) {
+    uVar14 = (ulonglong)(N - uVar12);
     do {
-      fVar1 = param_3->m_y;
-      fVar2 = param_3->m_x;
-      fVar3 = param_3->m_z;
-      fVar4 = param_5->m_data[1];
-      fVar5 = param_5->m_data[4];
-      fVar18 = 1.0 / (fVar2 * param_5->m_data[3] + fVar1 * param_5->m_data[7] +
-                      fVar3 * param_5->m_data[0xb] + param_5->m_data[0xf]);
-      fVar6 = param_5->m_data[0];
-      fVar7 = param_5->m_data[8];
-      fVar8 = param_5->m_data[0xc];
-      fVar9 = param_5->m_data[5];
-      fVar10 = param_5->m_data[9];
-      fVar11 = param_5->m_data[0xd];
-      param_1->m_z = (fVar2 * param_5->m_data[2] + fVar1 * param_5->m_data[6] +
-                      fVar3 * param_5->m_data[10] + param_5->m_data[0xe]) * fVar18;
-      param_1->m_x = (fVar1 * fVar5 + fVar2 * fVar6 + fVar3 * fVar7 + fVar8) * fVar18;
-      param_1->m_y = (fVar2 * fVar4 + fVar1 * fVar9 + fVar3 * fVar10 + fVar11) * fVar18;
-      param_1 = (Vec3 *)((longlong)&param_1->m_x + uVar15);
-      param_3 = (Vec3 *)((longlong)&param_3->m_x + (ulonglong)param_4);
+      fVar1 = pIn->m_y;
+      fVar2 = pIn->m_x;
+      fVar3 = pIn->m_z;
+      fVar4 = M->m_data[1];
+      fVar5 = M->m_data[4];
+      fVar18 = 1.0 / (fVar2 * M->m_data[3] + fVar1 * M->m_data[7] + fVar3 * M->m_data[0xb] +
+                     M->m_data[0xf]);
+      fVar6 = M->m_data[0];
+      fVar7 = M->m_data[8];
+      fVar8 = M->m_data[0xc];
+      fVar9 = M->m_data[5];
+      fVar10 = M->m_data[9];
+      fVar11 = M->m_data[0xd];
+      pOut->m_z = (fVar2 * M->m_data[2] + fVar1 * M->m_data[6] + fVar3 * M->m_data[10] +
+                  M->m_data[0xe]) * fVar18;
+      pOut->m_x = (fVar1 * fVar5 + fVar2 * fVar6 + fVar3 * fVar7 + fVar8) * fVar18;
+      pOut->m_y = (fVar2 * fVar4 + fVar1 * fVar9 + fVar3 * fVar10 + fVar11) * fVar18;
+      pOut = (Vec3 *)((longlong)&pOut->m_x + uVar15);
+      pIn = (Vec3 *)((longlong)&pIn->m_x + (ulonglong)strideIn);
       uVar14 = uVar14 - 1;
     } while (uVar14 != 0);
   }
@@ -1308,7 +1303,7 @@ bfx::TransformCoordArray
 
 // 1429DB2A0  GetDistPtToBoxSq  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:667)
 
-float __cdecl bfx::GetDistPtToBoxSq(Vec3 *param_1,Box *param_2)
+float __cdecl bfx::GetDistPtToBoxSq(Vec3 *pos,Box *box)
 
 {
   float fVar1;
@@ -1323,20 +1318,20 @@ float __cdecl bfx::GetDistPtToBoxSq(Vec3 *param_1,Box *param_2)
   undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   
-  fVar1 = (param_2->m_min).m_x;
-  fVar2 = (param_2->m_min).m_y;
-  fVar3 = (param_2->m_min).m_z;
-  fVar4 = param_1->m_y;
-  fVar5 = param_1->m_x;
+  fVar1 = (box->m_min).m_x;
+  fVar2 = (box->m_min).m_y;
+  fVar3 = (box->m_min).m_z;
+  fVar4 = pos->m_y;
+  fVar5 = pos->m_x;
   auVar11._0_12_ = ZEXT812(0);
   auVar11._12_4_ = 0;
-  fVar6 = param_1->m_z;
+  fVar6 = pos->m_z;
   auVar7 = vcmpss_avx(auVar11,ZEXT416((uint)(fVar1 - fVar5)),2);
   auVar7 = vblendvps_avx(ZEXT416((uint)fVar5),ZEXT416((uint)fVar1),auVar7);
-  fVar1 = (param_2->m_max).m_y;
+  fVar1 = (box->m_max).m_y;
   auVar8 = vcmpss_avx(auVar11,ZEXT416((uint)(fVar2 - fVar4)),2);
   auVar8 = vblendvps_avx(ZEXT416((uint)fVar4),ZEXT416((uint)fVar2),auVar8);
-  fVar2 = (param_2->m_max).m_x;
+  fVar2 = (box->m_max).m_x;
   auVar9 = vcmpss_avx(auVar11,ZEXT416((uint)(fVar3 - fVar6)),2);
   auVar9 = vblendvps_avx(ZEXT416((uint)fVar6),ZEXT416((uint)fVar3),auVar9);
   auVar10 = vcmpss_avx(auVar11,ZEXT416((uint)(auVar8._0_4_ - fVar1)),2);
@@ -1345,8 +1340,8 @@ float __cdecl bfx::GetDistPtToBoxSq(Vec3 *param_1,Box *param_2)
   auVar8 = vcmpss_avx(auVar11,ZEXT416((uint)(auVar7._0_4_ - fVar2)),2);
   auVar7 = vblendvps_avx(auVar7,ZEXT416((uint)fVar2),auVar8);
   fVar5 = fVar5 - auVar7._0_4_;
-  auVar7 = vcmpss_avx(auVar11,ZEXT416((uint)(auVar9._0_4_ - (param_2->m_max).m_z)),2);
-  auVar7 = vblendvps_avx(auVar9,*(undefined1 (*) [16])&(param_2->m_max).m_z,auVar7);
+  auVar7 = vcmpss_avx(auVar11,ZEXT416((uint)(auVar9._0_4_ - (box->m_max).m_z)),2);
+  auVar7 = vblendvps_avx(auVar9,*(undefined1 (*) [16])&(box->m_max).m_z,auVar7);
   fVar6 = fVar6 - auVar7._0_4_;
   return fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6;
 }
@@ -1354,7 +1349,7 @@ float __cdecl bfx::GetDistPtToBoxSq(Vec3 *param_1,Box *param_2)
 
 // 1429DB150  GetDistPtToBox  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:675)
 
-float __cdecl bfx::GetDistPtToBox(Vec3 *param_1,Box *param_2)
+float __cdecl bfx::GetDistPtToBox(Vec3 *pos,Box *box)
 
 {
   float fVar1;
@@ -1369,20 +1364,20 @@ float __cdecl bfx::GetDistPtToBox(Vec3 *param_1,Box *param_2)
   undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   
-  fVar1 = (param_2->m_min).m_x;
-  fVar2 = (param_2->m_min).m_y;
-  fVar3 = (param_2->m_min).m_z;
-  fVar4 = param_1->m_y;
-  fVar5 = param_1->m_x;
+  fVar1 = (box->m_min).m_x;
+  fVar2 = (box->m_min).m_y;
+  fVar3 = (box->m_min).m_z;
+  fVar4 = pos->m_y;
+  fVar5 = pos->m_x;
   auVar11._0_12_ = ZEXT812(0);
   auVar11._12_4_ = 0;
   auVar7 = vcmpss_avx(auVar11,ZEXT416((uint)(fVar1 - fVar5)),2);
   auVar7 = vblendvps_avx(ZEXT416((uint)fVar5),ZEXT416((uint)fVar1),auVar7);
-  fVar1 = (param_2->m_max).m_y;
-  fVar6 = param_1->m_z;
+  fVar1 = (box->m_max).m_y;
+  fVar6 = pos->m_z;
   auVar8 = vcmpss_avx(auVar11,ZEXT416((uint)(fVar2 - fVar4)),2);
   auVar8 = vblendvps_avx(ZEXT416((uint)fVar4),ZEXT416((uint)fVar2),auVar8);
-  fVar2 = (param_2->m_max).m_x;
+  fVar2 = (box->m_max).m_x;
   auVar9 = vcmpss_avx(auVar11,ZEXT416((uint)(fVar3 - fVar6)),2);
   auVar9 = vblendvps_avx(ZEXT416((uint)fVar6),ZEXT416((uint)fVar3),auVar9);
   auVar10 = vcmpss_avx(auVar11,ZEXT416((uint)(auVar8._0_4_ - fVar1)),2);
@@ -1391,8 +1386,8 @@ float __cdecl bfx::GetDistPtToBox(Vec3 *param_1,Box *param_2)
   auVar8 = vcmpss_avx(auVar11,ZEXT416((uint)(auVar7._0_4_ - fVar2)),2);
   auVar7 = vblendvps_avx(auVar7,ZEXT416((uint)fVar2),auVar8);
   fVar5 = fVar5 - auVar7._0_4_;
-  auVar7 = vcmpss_avx(auVar11,ZEXT416((uint)(auVar9._0_4_ - (param_2->m_max).m_z)),2);
-  auVar7 = vblendvps_avx(auVar9,*(undefined1 (*) [16])&(param_2->m_max).m_z,auVar7);
+  auVar7 = vcmpss_avx(auVar11,ZEXT416((uint)(auVar9._0_4_ - (box->m_max).m_z)),2);
+  auVar7 = vblendvps_avx(auVar9,*(undefined1 (*) [16])&(box->m_max).m_z,auVar7);
   fVar6 = fVar6 - auVar7._0_4_;
   return SQRT(fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6);
 }
@@ -1659,12 +1654,12 @@ Vec3 * __cdecl bfx::GetUpVec(Vec3 *__return_storage_ptr__,UpAxis param_1)
 
 /* WARNING: Enum "Axis": Some values do not have unique names */
 
-Axis __cdecl bfx::UpAxis2Axis(UpAxis param_1)
+Axis __cdecl bfx::UpAxis2Axis(UpAxis upAxis)
 
 {
-  return param_1 + ((int)param_1 / 3 + ((int)param_1 >> 0x1f) +
-                   (int)(((longlong)(int)param_1 / 3 + ((longlong)(int)param_1 >> 0x3f) &
-                         0xffffffffU) >> 0x1f)) * -3;
+  return upAxis + ((int)upAxis / 3 + ((int)upAxis >> 0x1f) +
+                  (int)(((longlong)(int)upAxis / 3 + ((longlong)(int)upAxis >> 0x3f) & 0xffffffffU)
+                       >> 0x1f)) * -3;
 }
 
 
@@ -1809,54 +1804,54 @@ Matrix * __cdecl bfx::GetUpMatrix(Matrix *__return_storage_ptr__,UpAxis param_1)
 
 // 1429DB750  HorizontalLen  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:767)
 
-float __cdecl bfx::HorizontalLen(UpAxis param_1,Vec3 *param_2)
+float __cdecl bfx::HorizontalLen(UpAxis upAxis,Vec3 *vec)
 
 {
   float fVar1;
   int iVar2;
   
-  iVar2 = param_1 + ((int)param_1 / 3 + ((int)param_1 >> 0x1f) +
-                    (int)(((longlong)(int)param_1 / 3 + ((longlong)(int)param_1 >> 0x3f) &
-                          0xffffffffU) >> 0x1f)) * -3;
+  iVar2 = upAxis + ((int)upAxis / 3 + ((int)upAxis >> 0x1f) +
+                   (int)(((longlong)(int)upAxis / 3 + ((longlong)(int)upAxis >> 0x3f) & 0xffffffffU)
+                        >> 0x1f)) * -3;
   if (iVar2 == 0) {
-    fVar1 = param_2->m_y;
+    fVar1 = vec->m_y;
   }
   else {
     if (iVar2 != 1) {
       if (iVar2 != 2) {
         return 0.0;
       }
-      return SQRT(param_2->m_x * param_2->m_x + param_2->m_y * param_2->m_y);
+      return SQRT(vec->m_x * vec->m_x + vec->m_y * vec->m_y);
     }
-    fVar1 = param_2->m_x;
+    fVar1 = vec->m_x;
   }
-  return SQRT(fVar1 * fVar1 + param_2->m_z * param_2->m_z);
+  return SQRT(fVar1 * fVar1 + vec->m_z * vec->m_z);
 }
 
 
 // 1429DB440  GetUpComponent  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:781)
 
-float * __cdecl bfx::GetUpComponent(Vec3 *param_1,UpAxis param_2)
+float * __cdecl bfx::GetUpComponent(Vec3 *vec,UpAxis which)
 
 {
-  if (param_2 == X_UP) {
-    return &param_1->m_x;
+  if (which == X_UP) {
+    return &vec->m_x;
   }
-  if (param_2 != Y_UP) {
-    if (param_2 == NEG_X_UP) {
-      return &param_1->m_x;
+  if (which != Y_UP) {
+    if (which == NEG_X_UP) {
+      return &vec->m_x;
     }
-    if (param_2 != NEG_Y_UP) {
-      return &param_1->m_z;
+    if (which != NEG_Y_UP) {
+      return &vec->m_z;
     }
   }
-  return &param_1->m_y;
+  return &vec->m_y;
 }
 
 
 // 1429DBD50  RandFloat  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:799)
 
-float __cdecl bfx::RandFloat(float param_1,float param_2)
+float __cdecl bfx::RandFloat(float min,float max)
 
 {
   undefined1 auVar1 [16];
@@ -1868,9 +1863,9 @@ float __cdecl bfx::RandFloat(float param_1,float param_2)
   undefined1 auVar5 [64];
   
   auVar3._4_60_ = in_register_00001244;
-  auVar3._0_4_ = param_2;
+  auVar3._0_4_ = max;
   auVar4._4_60_ = in_register_00001204;
-  auVar4._0_4_ = param_1;
+  auVar4._0_4_ = min;
   auVar5 = ZEXT1664(auVar4._0_16_);
   auVar4 = ZEXT1664(auVar3._0_16_);
   uVar2 = ::rand();
@@ -2005,7 +2000,7 @@ Matrix * __cdecl bfx::BuildMatAroundAxis(Matrix *__return_storage_ptr__,Vec3 *pa
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-bool __cdecl bfx::CanStopInTime(float param_1,float param_2,float param_3)
+bool __cdecl bfx::CanStopInTime(float x,float speed,float maxAccel)
 
 {
   undefined1 auVar1 [16];
@@ -2017,20 +2012,20 @@ bool __cdecl bfx::CanStopInTime(float param_1,float param_2,float param_3)
   undefined1 auVar5 [16];
   
   auVar4._4_60_ = in_register_00001244;
-  auVar4._0_4_ = param_2;
+  auVar4._0_4_ = speed;
   auVar3._4_60_ = in_register_00001204;
-  auVar3._0_4_ = param_1;
+  auVar3._0_4_ = x;
   auVar5._0_12_ = ZEXT812(0);
   auVar5._12_4_ = 0;
   auVar1 = vcmpss_avx(auVar5,auVar4._0_16_,2);
   auVar1 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),___real_3f800000,auVar1);
   auVar5 = vcmpss_avx(auVar5,auVar3._0_16_,2);
   auVar5 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),___real_3f800000,auVar5);
-  if ((auVar1._0_4_ != auVar5._0_4_) || (ABS(param_2) < 1.0842022e-19)) {
-    if (ABS(param_1) <= 1.0842022e-19) {
-      if (1.0842022e-19 < ABS(param_2)) goto LAB_1429da840;
+  if ((auVar1._0_4_ != auVar5._0_4_) || (ABS(speed) < 1.0842022e-19)) {
+    if (ABS(x) <= 1.0842022e-19) {
+      if (1.0842022e-19 < ABS(speed)) goto LAB_1429da840;
     }
-    else if (param_3 <= param_2 * param_2 * (0.5 / ABS(param_1))) goto LAB_1429da840;
+    else if (maxAccel <= speed * speed * (0.5 / ABS(x))) goto LAB_1429da840;
     bVar2 = true;
   }
   else {
@@ -2044,7 +2039,8 @@ LAB_1429da840:
 // 1429D9DD0  CalcDecelViaBinarySearch  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:874)
 
 float __cdecl
-bfx::CalcDecelViaBinarySearch(float param_1,float param_2,float param_3,float param_4,float param_5)
+bfx::CalcDecelViaBinarySearch
+          (float x,float speed,float maxAccel,float maxDecelThisFrame,float simTime)
 
 {
   float fVar1;
@@ -2067,16 +2063,16 @@ bfx::CalcDecelViaBinarySearch(float param_1,float param_2,float param_3,float pa
   undefined1 auVar16 [16];
   
   auVar11._4_60_ = in_register_000012c4;
-  auVar11._0_4_ = param_4;
+  auVar11._0_4_ = maxDecelThisFrame;
   auVar9._4_60_ = in_register_00001204;
-  auVar9._0_4_ = param_1;
+  auVar9._0_4_ = x;
   auVar13._0_12_ = ZEXT812(0);
   auVar13._12_4_ = 0;
   auVar2 = vcmpss_avx(auVar13,auVar9._0_16_,2);
   auVar2 = vblendvps_avx(SUB6416(ZEXT464(0xbf000000),0),SUB6416(ZEXT464(0x3f000000),0),auVar2);
   fVar6 = auVar2._0_4_;
-  fVar1 = fVar6 * param_4 * param_5 + param_2;
-  fVar12 = fVar1 * param_5 + param_1;
+  fVar1 = fVar6 * maxDecelThisFrame * simTime + speed;
+  fVar12 = fVar1 * simTime + x;
   auVar2 = vcmpss_avx(auVar13,ZEXT416((uint)fVar1),2);
   auVar10 = SUB6416(ZEXT464(0x3f800000),0);
   auVar2 = vblendvps_avx(SUB6416(ZEXT464(0xbf800000),0),auVar10,auVar2);
@@ -2092,20 +2088,21 @@ bfx::CalcDecelViaBinarySearch(float param_1,float param_2,float param_3,float pa
         goto LAB_1429d9f12;
       }
     }
-    else if (fVar1 * fVar1 * (0.5 / fVar12) < param_3 * 0.8) {
+    else if (fVar1 * fVar1 * (0.5 / fVar12) < maxAccel * 0.8) {
       bVar4 = 1;
       goto LAB_1429d9f12;
     }
   }
-  auVar8 = ZEXT416((uint)(param_4 * 0.5));
+  auVar8 = ZEXT416((uint)(maxDecelThisFrame * 0.5));
   bVar4 = 0;
 LAB_1429d9f12:
   auVar2 = vpcmpeqd_avx(ZEXT116(bVar4),ZEXT416(0));
-  auVar2 = vblendvps_avx(ZEXT416((uint)(param_4 - param_4 * 0.5)),auVar11._0_16_,auVar2);
+  auVar2 = vblendvps_avx(ZEXT416((uint)(maxDecelThisFrame - maxDecelThisFrame * 0.5)),auVar11._0_16_
+                         ,auVar2);
   fVar7 = auVar8._0_4_;
   fVar14 = auVar2._0_4_;
-  fVar1 = (fVar14 + fVar7) * fVar6 * param_5 + param_2;
-  fVar12 = fVar1 * param_5 + param_1;
+  fVar1 = (fVar14 + fVar7) * fVar6 * simTime + speed;
+  fVar12 = fVar1 * simTime + x;
   fVar15 = (fVar14 - fVar7) * 0.5;
   auVar2 = vcmpss_avx(auVar13,ZEXT416((uint)fVar1),2);
   auVar16 = SUB6416(ZEXT464(0xbf800000),0);
@@ -2118,7 +2115,7 @@ LAB_1429d9f12:
       bVar5 = ABS(fVar1) <= 1.0842022e-19;
     }
     else {
-      bVar5 = fVar1 * fVar1 * (0.5 / fVar12) < param_3 * 0.8;
+      bVar5 = fVar1 * fVar1 * (0.5 / fVar12) < maxAccel * 0.8;
     }
   }
   else {
@@ -2130,8 +2127,8 @@ LAB_1429d9f12:
   auVar3 = vblendvps_avx(ZEXT416((uint)(fVar14 - fVar15)),ZEXT416((uint)fVar14),auVar3);
   fVar7 = auVar3._0_4_;
   fVar14 = auVar2._0_4_;
-  fVar1 = (fVar7 + fVar14) * fVar6 * param_5 + param_2;
-  fVar12 = fVar1 * param_5 + param_1;
+  fVar1 = (fVar7 + fVar14) * fVar6 * simTime + speed;
+  fVar12 = fVar1 * simTime + x;
   fVar15 = (fVar7 - fVar14) * 0.5;
   auVar3 = vcmpss_avx(auVar13,ZEXT416((uint)fVar1),2);
   auVar3 = vblendvps_avx(auVar16,auVar10,auVar3);
@@ -2143,7 +2140,7 @@ LAB_1429d9f12:
       bVar5 = ABS(fVar1) <= 1.0842022e-19;
     }
     else {
-      bVar5 = fVar1 * fVar1 * (0.5 / fVar12) < param_3 * 0.8;
+      bVar5 = fVar1 * fVar1 * (0.5 / fVar12) < maxAccel * 0.8;
     }
   }
   else {
@@ -2154,8 +2151,8 @@ LAB_1429d9f12:
   auVar3 = vpcmpeqd_avx(ZEXT116(bVar5),ZEXT416(0));
   auVar3 = vblendvps_avx(ZEXT416((uint)(fVar7 - fVar15)),ZEXT416((uint)fVar7),auVar3);
   fVar15 = auVar3._0_4_;
-  fVar1 = (fVar15 + auVar2._0_4_) * fVar6 * param_5 + param_2;
-  fVar12 = fVar1 * param_5 + param_1;
+  fVar1 = (fVar15 + auVar2._0_4_) * fVar6 * simTime + speed;
+  fVar12 = fVar1 * simTime + x;
   auVar8 = vcmpss_avx(auVar13,ZEXT416((uint)fVar1),2);
   auVar8 = vblendvps_avx(auVar16,SUB6416(ZEXT464(0x3f800000),0),auVar8);
   auVar10 = vcmpss_avx(auVar13,ZEXT416((uint)fVar12),2);
@@ -2166,7 +2163,7 @@ LAB_1429d9f12:
       bVar5 = ABS(fVar1) <= 1.0842022e-19;
     }
     else {
-      bVar5 = fVar1 * fVar1 * (0.5 / fVar12) < param_3 * 0.8;
+      bVar5 = fVar1 * fVar1 * (0.5 / fVar12) < maxAccel * 0.8;
     }
   }
   else {
@@ -2185,100 +2182,100 @@ LAB_1429d9f12:
 
 // 1429D97F0  CalcAccel  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:899)
 
-float __cdecl bfx::CalcAccel(float param_1,float param_2,float param_3,float param_4,float param_5)
+float __cdecl bfx::CalcAccel(float curX,float goalX,float speed,float maxAccel,float simTime)
 
 {
-  float fVar1;
-  bool bVar2;
-  int iVar3;
+  float speed_00;
+  bool bVar1;
+  int iVar2;
+  undefined1 auVar3 [16];
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   undefined1 auVar6 [16];
-  undefined1 auVar7 [16];
   undefined4 in_XMM2_Db;
   uint in_XMM2_Dc;
   uint in_XMM2_Dd;
-  undefined1 auVar8 [16];
+  undefined1 auVar7 [16];
   undefined1 in_register_000012c4 [60];
-  undefined1 auVar9 [16];
-  float fVar10;
-  undefined1 auVar11 [64];
-  float fVar12;
-  undefined1 auVar13 [64];
-  float fVar14;
-  undefined1 auVar15 [16];
-  undefined1 auVar16 [64];
+  undefined1 auVar8 [16];
+  float fVar9;
+  undefined1 auVar10 [64];
+  float fVar11;
+  undefined1 auVar12 [64];
+  float fVar13;
+  undefined1 auVar14 [16];
+  undefined1 auVar15 [64];
   
-  auVar11._4_60_ = in_register_000012c4;
-  auVar11._0_4_ = param_4;
-  auVar13 = ZEXT464((uint)(param_1 - param_2));
-  fVar14 = param_4 * 0.8;
-  auVar11 = ZEXT1664(auVar11._0_16_);
-  bVar2 = CanStopInTime(param_1 - param_2,param_3,fVar14);
-  fVar10 = auVar11._0_4_;
-  if (bVar2) {
-    bVar2 = CanStopInTime(param_3 * param_5 + auVar13._0_4_,param_3,fVar14);
-    if (bVar2) {
-      auVar5._0_8_ = auVar11._0_8_ ^ 0x8000000080000000;
-      auVar5._8_4_ = auVar11._8_4_ ^ 0x80000000;
-      auVar5._12_4_ = auVar11._12_4_ ^ 0x80000000;
-      iVar3 = 0;
-      fVar12 = 0.5;
-      auVar15._0_12_ = ZEXT812(0);
-      auVar15._12_4_ = 0;
-      auVar16 = ZEXT1664(auVar15);
-      auVar7 = vcmpss_avx(auVar15,auVar13._0_16_,2);
-      auVar7 = vblendvps_avx(auVar5,auVar11._0_16_,auVar7);
-      fVar10 = -auVar7._0_4_;
+  auVar10._4_60_ = in_register_000012c4;
+  auVar10._0_4_ = maxAccel;
+  auVar12 = ZEXT464((uint)(curX - goalX));
+  fVar13 = maxAccel * 0.8;
+  auVar10 = ZEXT1664(auVar10._0_16_);
+  bVar1 = CanStopInTime(curX - goalX,speed,fVar13);
+  fVar9 = auVar10._0_4_;
+  if (bVar1) {
+    bVar1 = CanStopInTime(speed * simTime + auVar12._0_4_,speed,fVar13);
+    if (bVar1) {
+      auVar4._0_8_ = auVar10._0_8_ ^ 0x8000000080000000;
+      auVar4._8_4_ = auVar10._8_4_ ^ 0x80000000;
+      auVar4._12_4_ = auVar10._12_4_ ^ 0x80000000;
+      iVar2 = 0;
+      fVar11 = 0.5;
+      auVar14._0_12_ = ZEXT812(0);
+      auVar14._12_4_ = 0;
+      auVar15 = ZEXT1664(auVar14);
+      auVar6 = vcmpss_avx(auVar14,auVar12._0_16_,2);
+      auVar6 = vblendvps_avx(auVar4,auVar10._0_16_,auVar6);
+      fVar9 = -auVar6._0_4_;
       do {
-        fVar1 = fVar10 * param_5 + param_3;
-        bVar2 = CanStopInTime(fVar1 * param_5 + auVar13._0_4_,fVar1,fVar14);
-        if (bVar2) {
-          return fVar10;
+        speed_00 = fVar9 * simTime + speed;
+        bVar1 = CanStopInTime(speed_00 * simTime + auVar12._0_4_,speed_00,fVar13);
+        if (bVar1) {
+          return fVar9;
         }
-        iVar3 = iVar3 + 1;
-        fVar10 = fVar10 * fVar12;
-      } while (iVar3 < 0xc);
-      fVar10 = auVar16._0_4_;
+        iVar2 = iVar2 + 1;
+        fVar9 = fVar9 * fVar11;
+      } while (iVar2 < 0xc);
+      fVar9 = auVar15._0_4_;
     }
     else {
-      if (param_5 <= 1.0842022e-19) {
-        auVar9 = SUB6416(ZEXT464(0x7f7fffff),0);
+      if (simTime <= 1.0842022e-19) {
+        auVar8 = SUB6416(ZEXT464(0x7f7fffff),0);
       }
       else {
-        auVar4._0_8_ = CONCAT44(in_XMM2_Db,param_3) & 0x7fffffff7fffffff;
-        auVar4._8_4_ = in_XMM2_Dc & 0x7fffffff;
-        auVar4._12_4_ = in_XMM2_Dd & 0x7fffffff;
-        auVar9._0_4_ = ABS(param_3) / param_5;
-        auVar9._4_12_ = auVar4._4_12_;
+        auVar3._0_8_ = CONCAT44(in_XMM2_Db,speed) & 0x7fffffff7fffffff;
+        auVar3._8_4_ = in_XMM2_Dc & 0x7fffffff;
+        auVar3._12_4_ = in_XMM2_Dd & 0x7fffffff;
+        auVar8._0_4_ = ABS(speed) / simTime;
+        auVar8._4_12_ = auVar3._4_12_;
       }
-      auVar6._0_12_ = ZEXT812(0);
-      auVar6._12_4_ = 0;
-      auVar7 = vcmpss_avx(auVar6,ZEXT416((uint)(auVar9._0_4_ - auVar11._0_4_)),2);
-      auVar7 = vblendvps_avx(auVar9,auVar11._0_16_,auVar7);
-      fVar10 = CalcDecelViaBinarySearch(auVar13._0_4_,param_3,auVar11._0_4_,auVar7._0_4_,param_5);
+      auVar5._0_12_ = ZEXT812(0);
+      auVar5._12_4_ = 0;
+      auVar6 = vcmpss_avx(auVar5,ZEXT416((uint)(auVar8._0_4_ - auVar10._0_4_)),2);
+      auVar6 = vblendvps_avx(auVar8,auVar10._0_16_,auVar6);
+      fVar9 = CalcDecelViaBinarySearch(auVar12._0_4_,speed,auVar10._0_4_,auVar6._0_4_,simTime);
     }
   }
   else {
-    auVar8._0_8_ = auVar11._0_8_ ^ 0x8000000080000000;
-    auVar8._8_4_ = auVar11._8_4_ ^ 0x80000000;
-    auVar8._12_4_ = auVar11._12_4_ ^ 0x80000000;
-    fVar14 = (-1.0 / param_5) * param_3;
-    auVar7._0_12_ = ZEXT812(0);
-    auVar7._12_4_ = 0;
-    if (0.0 <= fVar10 - fVar14) {
-      auVar7 = vcmpss_avx(auVar7,ZEXT416((uint)(-fVar10 - fVar14)),2);
-      auVar7 = vblendvps_avx(ZEXT416((uint)fVar14),auVar8,auVar7);
-      fVar10 = auVar7._0_4_;
+    auVar7._0_8_ = auVar10._0_8_ ^ 0x8000000080000000;
+    auVar7._8_4_ = auVar10._8_4_ ^ 0x80000000;
+    auVar7._12_4_ = auVar10._12_4_ ^ 0x80000000;
+    fVar13 = (-1.0 / simTime) * speed;
+    auVar6._0_12_ = ZEXT812(0);
+    auVar6._12_4_ = 0;
+    if (0.0 <= fVar9 - fVar13) {
+      auVar6 = vcmpss_avx(auVar6,ZEXT416((uint)(-fVar9 - fVar13)),2);
+      auVar6 = vblendvps_avx(ZEXT416((uint)fVar13),auVar7,auVar6);
+      fVar9 = auVar6._0_4_;
     }
   }
-  return fVar10;
+  return fVar9;
 }
 
 
 // 1429D9A40  CalcAngleBetweenWithObtuseSupport  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:939)
 
-float __cdecl bfx::CalcAngleBetweenWithObtuseSupport(Vec3 *param_1,Vec3 *param_2,Vec3 *param_3)
+float __cdecl bfx::CalcAngleBetweenWithObtuseSupport(Vec3 *v1,Vec3 *v2,Vec3 *vUp)
 
 {
   undefined1 auVar1 [16];
@@ -2294,10 +2291,10 @@ float __cdecl bfx::CalcAngleBetweenWithObtuseSupport(Vec3 *param_1,Vec3 *param_2
   float fVar10;
   undefined1 extraout_var [60];
   
-  fVar9 = param_1->m_y;
-  fVar8 = param_1->m_x;
+  fVar9 = v1->m_y;
+  fVar8 = v1->m_x;
   _X = 1.0;
-  fVar10 = param_1->m_z;
+  fVar10 = v1->m_z;
   fVar2 = SQRT(fVar8 * fVar8 + fVar9 * fVar9 + fVar10 * fVar10);
   auVar5 = ZEXT1264(ZEXT812(0));
   if (fVar2 < 1.0842022e-19) {
@@ -2307,11 +2304,11 @@ float __cdecl bfx::CalcAngleBetweenWithObtuseSupport(Vec3 *param_1,Vec3 *param_2
     fVar2 = 1.0 / fVar2;
   }
   fVar8 = fVar8 * fVar2;
-  fVar7 = param_2->m_y;
+  fVar7 = v2->m_y;
   fVar9 = fVar9 * fVar2;
-  fVar6 = param_2->m_x;
+  fVar6 = v2->m_x;
   fVar10 = fVar10 * fVar2;
-  fVar2 = param_2->m_z;
+  fVar2 = v2->m_z;
   fVar3 = SQRT(fVar6 * fVar6 + fVar7 * fVar7 + fVar2 * fVar2);
   if (fVar3 < 1.0842022e-19) {
     fVar3 = 0.0;
@@ -2329,10 +2326,9 @@ float __cdecl bfx::CalcAngleBetweenWithObtuseSupport(Vec3 *param_1,Vec3 *param_2
   }
   auVar4._0_4_ = acosf(_X);
   auVar4._4_60_ = extraout_var;
-  auVar1 = vcmpss_avx(ZEXT416((uint)((fVar6 * fVar10 - fVar2 * fVar8) * param_3->m_y +
-                                     (fVar2 * fVar9 - fVar7 * fVar10) * param_3->m_x +
-                                    (fVar7 * fVar8 - fVar6 * fVar9) * param_3->m_z)),auVar5._0_16_,1
-                     );
+  auVar1 = vcmpss_avx(ZEXT416((uint)((fVar6 * fVar10 - fVar2 * fVar8) * vUp->m_y +
+                                     (fVar2 * fVar9 - fVar7 * fVar10) * vUp->m_x +
+                                    (fVar7 * fVar8 - fVar6 * fVar9) * vUp->m_z)),auVar5._0_16_,1);
   auVar1 = vblendvps_avx(auVar4._0_16_,ZEXT416((uint)(6.2831855 - auVar4._0_4_)),auVar1);
   return auVar1._0_4_;
 }
@@ -2340,7 +2336,7 @@ float __cdecl bfx::CalcAngleBetweenWithObtuseSupport(Vec3 *param_1,Vec3 *param_2
 
 // 1429DB960  LimitDecelToPreventOvershoot  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.cpp:956)
 
-float __cdecl bfx::LimitDecelToPreventOvershoot(float param_1,float param_2,float param_3)
+float __cdecl bfx::LimitDecelToPreventOvershoot(float decel,float speed,float simTime)
 
 {
   undefined1 in_register_00001204 [60];
@@ -2349,9 +2345,9 @@ float __cdecl bfx::LimitDecelToPreventOvershoot(float param_1,float param_2,floa
   undefined1 in_register_00001244 [60];
   
   auVar1._4_60_ = in_register_00001204;
-  auVar1._0_4_ = param_1;
-  if (1.0842022e-19 < param_3) {
-    auVar2._0_4_ = param_2 / param_3;
+  auVar1._0_4_ = decel;
+  if (1.0842022e-19 < simTime) {
+    auVar2._0_4_ = speed / simTime;
     auVar2._4_12_ = in_register_00001244._0_12_;
     auVar2 = vminss_avx(auVar2,auVar1._0_16_);
     auVar1 = ZEXT1664(auVar2);

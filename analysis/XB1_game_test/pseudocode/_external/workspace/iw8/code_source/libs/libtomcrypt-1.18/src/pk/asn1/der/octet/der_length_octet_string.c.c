@@ -2,23 +2,23 @@
 
 // 1437B3160  der_length_octet_string  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/octet/der_length_octet_string.c:24)
 
-int __cdecl der_length_octet_string(ulong param_1,ulong *param_2)
+int __cdecl der_length_octet_string(ulong noctets,ulong *outlen)
 
 {
-  if (param_1 < 0x80) {
-    *param_2 = param_1 + 2;
+  if (noctets < 0x80) {
+    *outlen = noctets + 2;
     return 0;
   }
-  if (param_1 < 0x100) {
-    *param_2 = param_1 + 3;
+  if (noctets < 0x100) {
+    *outlen = noctets + 3;
     return 0;
   }
-  if (param_1 < 0x10000) {
-    *param_2 = param_1 + 4;
+  if (noctets < 0x10000) {
+    *outlen = noctets + 4;
     return 0;
   }
-  if (param_1 < 0x1000000) {
-    *param_2 = param_1 + 5;
+  if (noctets < 0x1000000) {
+    *outlen = noctets + 5;
     return 0;
   }
   return 0x10;

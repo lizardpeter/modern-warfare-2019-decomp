@@ -4,7 +4,7 @@
 
 void __thiscall
 hkAsyncThreadPoolSimpleSemaphore::acquire
-          (hkAsyncThreadPoolSimpleSemaphore *this,hkAsyncThreadPool *param_1,int param_2)
+          (hkAsyncThreadPoolSimpleSemaphore *this,hkAsyncThreadPool *threadPool,int threadIdx)
 
 {
   int iVar1;
@@ -14,7 +14,7 @@ hkAsyncThreadPoolSimpleSemaphore::acquire
   (this->m_count).m_val = (this->m_count).m_val + -1;
   UNLOCK();
   if (iVar1 + -1 < 0) {
-    hkAsyncThreadPool::acquireThreadSemaphore(param_1);
+    hkAsyncThreadPool::acquireThreadSemaphore(threadPool);
     return;
   }
   return;
@@ -25,7 +25,7 @@ hkAsyncThreadPoolSimpleSemaphore::acquire
 
 void __thiscall
 hkAsyncThreadPoolSimpleSemaphore::release
-          (hkAsyncThreadPoolSimpleSemaphore *this,hkAsyncThreadPool *param_1,int param_2)
+          (hkAsyncThreadPoolSimpleSemaphore *this,hkAsyncThreadPool *threadPool,int threadIdx)
 
 {
   int iVar1;
@@ -35,7 +35,7 @@ hkAsyncThreadPoolSimpleSemaphore::release
   (this->m_count).m_val = (this->m_count).m_val + 1;
   UNLOCK();
   if (iVar1 < 0) {
-    hkAsyncThreadPool::releaseThreadSemaphore(param_1,param_2);
+    hkAsyncThreadPool::releaseThreadSemaphore(threadPool,threadIdx);
     return;
   }
   return;

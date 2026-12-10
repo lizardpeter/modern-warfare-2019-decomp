@@ -36,13 +36,13 @@ void __thiscall bfx::Setting::~Setting(Setting *this)
 
 // 1429FFAF0  Read  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsettings.cpp:42)
 
-void __thiscall bfx::BoolSetting::Read(BoolSetting *this,_iobuf *param_1)
+void __thiscall bfx::BoolSetting::Read(BoolSetting *this,_iobuf *pFile)
 
 {
   int iVar1;
   int local_res18;
   
-  iVar1 = fscanf(param_1,"%d");
+  iVar1 = fscanf(pFile,"%d");
   if (iVar1 == 1) {
     *this->m_targetBool = local_res18 == 1;
   }
@@ -52,23 +52,23 @@ void __thiscall bfx::BoolSetting::Read(BoolSetting *this,_iobuf *param_1)
 
 // 1429FFC20  Write  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsettings.cpp:53)
 
-void __thiscall bfx::BoolSetting::Write(BoolSetting *this,_iobuf *param_1)
+void __thiscall bfx::BoolSetting::Write(BoolSetting *this,_iobuf *pFile)
 
 {
-  fprintf(param_1,"%u;\n");
+  fprintf(pFile,"%u;\n");
   return;
 }
 
 
 // 1429FFB90  Read  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsettings.cpp:60)
 
-void __thiscall bfx::IntSetting::Read(IntSetting *this,_iobuf *param_1)
+void __thiscall bfx::IntSetting::Read(IntSetting *this,_iobuf *pFile)
 
 {
   int iVar1;
   int local_res18;
   
-  iVar1 = fscanf(param_1,"%d");
+  iVar1 = fscanf(pFile,"%d");
   if (iVar1 == 1) {
     *this->m_targetInt = local_res18;
   }
@@ -78,23 +78,23 @@ void __thiscall bfx::IntSetting::Read(IntSetting *this,_iobuf *param_1)
 
 // 1429FFC80  Write  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsettings.cpp:71)
 
-void __thiscall bfx::IntSetting::Write(IntSetting *this,_iobuf *param_1)
+void __thiscall bfx::IntSetting::Write(IntSetting *this,_iobuf *pFile)
 
 {
-  fprintf(param_1,"%d;\n");
+  fprintf(pFile,"%d;\n");
   return;
 }
 
 
 // 1429FFB40  Read  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsettings.cpp:78)
 
-void __thiscall bfx::FloatSetting::Read(FloatSetting *this,_iobuf *param_1)
+void __thiscall bfx::FloatSetting::Read(FloatSetting *this,_iobuf *pFile)
 
 {
   int iVar1;
   float local_res18;
   
-  iVar1 = fscanf(param_1,"%f");
+  iVar1 = fscanf(pFile,"%f");
   if (iVar1 == 1) {
     *this->m_targetFloat = local_res18;
   }
@@ -104,37 +104,37 @@ void __thiscall bfx::FloatSetting::Read(FloatSetting *this,_iobuf *param_1)
 
 // 1429FFC50  Write  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsettings.cpp:89)
 
-void __thiscall bfx::FloatSetting::Write(FloatSetting *this,_iobuf *param_1)
+void __thiscall bfx::FloatSetting::Write(FloatSetting *this,_iobuf *pFile)
 
 {
-  fprintf(param_1,"%f;\n");
+  fprintf(pFile,"%f;\n");
   return;
 }
 
 
 // 1429FFBE0  Read  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsettings.cpp:96)
 
-void __thiscall bfx::VecSetting::Read(VecSetting *this,_iobuf *param_1)
+void __thiscall bfx::VecSetting::Read(VecSetting *this,_iobuf *pFile)
 
 {
-  fscanf(param_1,"x=%f, y=%f, z=%f");
+  fscanf(pFile,"x=%f, y=%f, z=%f");
   return;
 }
 
 
 // 1429FFCA0  Write  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsettings.cpp:104)
 
-void __thiscall bfx::VecSetting::Write(VecSetting *this,_iobuf *param_1)
+void __thiscall bfx::VecSetting::Write(VecSetting *this,_iobuf *pFile)
 
 {
-  fprintf(param_1,"x=%f, y=%f, z=%f;\n");
+  fprintf(pFile,"x=%f, y=%f, z=%f;\n");
   return;
 }
 
 
 // 1429FFD00  fscanf  (<external>/program files (x86)/microsoft durango xdk/180702/xdk/ucrt/inc/stdio.h:1200)
 
-int __cdecl fscanf(_iobuf *param_1,char *param_2)
+int __cdecl fscanf(_iobuf *_Stream,char *_Format)
 
 {
   int iVar1;
@@ -142,7 +142,7 @@ int __cdecl fscanf(_iobuf *param_1,char *param_2)
   undefined1 local_res18 [16];
   
   puVar2 = __local_stdio_scanf_options();
-  iVar1 = __stdio_common_vfscanf(*puVar2,param_1,param_2,0,local_res18);
+  iVar1 = __stdio_common_vfscanf(*puVar2,_Stream,_Format,0,local_res18);
   return iVar1;
 }
 

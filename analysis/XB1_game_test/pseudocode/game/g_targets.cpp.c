@@ -44,8 +44,8 @@ void __cdecl G_Targets_Init(void)
   ushort uVar1;
   bool bVar2;
   longlong lVar3;
-  uint uVar4;
-  GTargetGlobals *pGVar5;
+  uint index;
+  GTargetGlobals *pGVar4;
   
   bVar2 = Com_GameMode_SupportsFeature(TARGET_SYSTEM);
   if (!bVar2) {
@@ -56,10 +56,10 @@ void __cdecl G_Targets_Init(void)
                        "%s");
   }
   s_targGlob.targetCount = 0;
-  pGVar5 = &s_targGlob;
-  uVar4 = 0xfae;
+  pGVar4 = &s_targGlob;
+  index = 0xfae;
   while( true ) {
-    uVar1 = pGVar5->targets[0].ent.number;
+    uVar1 = pGVar4->targets[0].ent.number;
     if (uVar1 != 0) {
       if (0x7ff < uVar1 - 1) {
                     /* WARNING: Subroutine does not return */
@@ -86,7 +86,7 @@ void __cdecl G_Targets_Init(void)
                            ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                            "%s\n\t( number - 1 ) = %i");
       }
-      if (pGVar5->targets[0].ent.number != 0) {
+      if (pGVar4->targets[0].ent.number != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_targets.cpp",0x35,
                            ASSERT_TYPE_ASSERT,"(!s_targGlob.targets[i].ent.isDefined())","%s");
@@ -113,11 +113,11 @@ void __cdecl G_Targets_Init(void)
                          ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                          "%s\n\tAccessing BgDynamicLimits during invalid game mode");
     }
-    if (BgDynamicLimits::ms_data.m_maxConfigStrings <= uVar4) break;
-    SV_SetConfigstring(uVar4,(char *)0x0);
-    uVar4 = uVar4 + 1;
-    pGVar5 = (GTargetGlobals *)(pGVar5->targets + 1);
-    if (0x14a6bc9af < (longlong)pGVar5) {
+    if (BgDynamicLimits::ms_data.m_maxConfigStrings <= index) break;
+    SV_SetConfigstring(index,(char *)0x0);
+    index = index + 1;
+    pGVar4 = (GTargetGlobals *)(pGVar4->targets + 1);
+    if (0x14a6bc9af < (longlong)pGVar4) {
       return;
     }
   }
@@ -170,16 +170,16 @@ void __cdecl G_Targets_Load(void)
   uint uVar2;
   float fVar3;
   char *pcVar4;
-  gentity_s *pgVar5;
-  vec3_t *pvVar6;
-  uint uVar7;
-  double dVar8;
+  gentity_s *ent;
+  vec3_t *pvVar5;
+  uint index;
+  double dVar6;
+  float fVar7;
+  float fVar8;
   float fVar9;
-  float fVar10;
-  float fVar11;
-  undefined1 auVar12 [64];
-  undefined1 auVar13 [64];
-  float fVar14;
+  undefined1 auVar10 [64];
+  undefined1 auVar11 [64];
+  float fVar12;
   undefined1 auStackY_4c8 [32];
   int local_488;
   int local_484;
@@ -201,12 +201,12 @@ void __cdecl G_Targets_Load(void)
                        "( Com_GameMode_SupportsFeature( Com_GameMode_Feature::TARGET_SYSTEM ) )",
                        "%s");
   }
-  auVar13 = ZEXT464(0xbf800000);
-  fVar14 = 0.001;
-  pvVar6 = &s_targGlob.targets[0].offset;
+  auVar11 = ZEXT464(0xbf800000);
+  fVar12 = 0.001;
+  pvVar5 = &s_targGlob.targets[0].offset;
   s_targGlob.targetCount = 0;
-  uVar7 = 0xfae;
-  auVar12 = ZEXT1264(ZEXT812(0));
+  index = 0xfae;
+  auVar10 = ZEXT1264(ZEXT812(0));
   while( true ) {
     bVar1 = BgDynamicLimits::IsValidGameMode();
     if (!bVar1) {
@@ -229,15 +229,15 @@ void __cdecl G_Targets_Load(void)
                          ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                          "%s\n\tAccessing BgDynamicLimits during invalid game mode");
     }
-    if (BgDynamicLimits::ms_data.m_maxConfigStrings <= uVar7) break;
-    SV_GetConfigstring(uVar7,local_468,0x400);
+    if (BgDynamicLimits::ms_data.m_maxConfigStrings <= index) break;
+    SV_GetConfigstring(index,local_468,0x400);
     if (local_468[0] == '\0') {
-      EntHandle::setEnt((EntHandle *)(pvVar6->v + -2),(gentity_s *)0x0);
+      EntHandle::setEnt((EntHandle *)(pvVar5->v + -2),(gentity_s *)0x0);
     }
     else {
       s_targGlob.targetCount = s_targGlob.targetCount + 1;
       pcVar4 = Info_ValueForKey(local_468,"ent");
-      pgVar5 = (gentity_s *)0x0;
+      ent = (gentity_s *)0x0;
       if (*pcVar4 != '\0') {
         uVar2 = atoi(pcVar4);
         if (0x7ff < uVar2) {
@@ -246,13 +246,13 @@ void __cdecl G_Targets_Load(void)
                              ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                              "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
         }
-        pgVar5 = level.gentities + (int)uVar2;
+        ent = level.gentities + (int)uVar2;
       }
-      EntHandle::setEnt((EntHandle *)(pvVar6->v + -2),pgVar5);
+      EntHandle::setEnt((EntHandle *)(pvVar5->v + -2),ent);
       pcVar4 = Info_ValueForKey(local_468,"offs");
-      pvVar6->v[0] = 0.0;
-      *(float *)((longlong)pvVar6->v + 4) = 0.0;
-      *(float *)((longlong)pvVar6->v + 8) = 0.0;
+      pvVar5->v[0] = 0.0;
+      *(float *)((longlong)pvVar5->v + 4) = 0.0;
+      *(float *)((longlong)pvVar5->v + 8) = 0.0;
       if (*pcVar4 != '\0') {
         sscanf(pcVar4,"%f %f %f");
       }
@@ -263,7 +263,7 @@ void __cdecl G_Targets_Load(void)
       else {
         fVar3 = (float)atoi(pcVar4);
       }
-      pvVar6->v[3] = fVar3;
+      pvVar5->v[3] = fVar3;
       pcVar4 = Info_ValueForKey(local_468,"offmat");
       if (*pcVar4 == '\0') {
         fVar3 = -NAN;
@@ -271,16 +271,16 @@ void __cdecl G_Targets_Load(void)
       else {
         fVar3 = (float)atoi(pcVar4);
       }
-      pvVar6->v[4] = fVar3;
+      pvVar5->v[4] = fVar3;
       pcVar4 = Info_ValueForKey(local_468,"entradius");
       if (*pcVar4 == '\0') {
-        fVar3 = auVar13._0_4_;
+        fVar3 = auVar11._0_4_;
       }
       else {
-        dVar8 = atof(pcVar4);
-        fVar3 = (float)dVar8;
+        dVar6 = atof(pcVar4);
+        fVar3 = (float)dVar6;
       }
-      pvVar6->v[5] = fVar3;
+      pvVar5->v[5] = fVar3;
       pcVar4 = Info_ValueForKey(local_468,"minsize");
       if (*pcVar4 == '\0') {
         fVar3 = -NAN;
@@ -288,7 +288,7 @@ void __cdecl G_Targets_Load(void)
       else {
         fVar3 = (float)atoi(pcVar4);
       }
-      pvVar6->v[6] = fVar3;
+      pvVar5->v[6] = fVar3;
       pcVar4 = Info_ValueForKey(local_468,"maxsize");
       if (*pcVar4 == '\0') {
         fVar3 = -NAN;
@@ -296,43 +296,43 @@ void __cdecl G_Targets_Load(void)
       else {
         fVar3 = (float)atoi(pcVar4);
       }
-      pvVar6->v[7] = fVar3;
+      pvVar5->v[7] = fVar3;
       pcVar4 = Info_ValueForKey(local_468,"delay");
       if (*pcVar4 == '\0') {
-        fVar11 = auVar12._0_4_;
-        fVar3 = auVar13._0_4_;
-        fVar10 = fVar11;
-        fVar9 = fVar11;
+        fVar9 = auVar10._0_4_;
+        fVar3 = auVar11._0_4_;
+        fVar8 = fVar9;
+        fVar7 = fVar9;
       }
       else {
         sscanf(pcVar4,"%i %i %i %i");
-        fVar11 = (float)local_480;
-        fVar3 = (float)local_47c * fVar14;
-        fVar10 = (float)local_484;
-        fVar9 = (float)local_488 * fVar14;
+        fVar9 = (float)local_480;
+        fVar3 = (float)local_47c * fVar12;
+        fVar8 = (float)local_484;
+        fVar7 = (float)local_488 * fVar12;
       }
-      pvVar6->v[8] = fVar3;
-      pvVar6->v[10] = fVar11;
-      pvVar6->v[0xb] = fVar10;
-      pvVar6->v[9] = fVar9;
+      pvVar5->v[8] = fVar3;
+      pvVar5->v[10] = fVar9;
+      pvVar5->v[0xb] = fVar8;
+      pvVar5->v[9] = fVar7;
       pcVar4 = Info_ValueForKey(local_468,"color");
       if (*pcVar4 != '\0') {
         sscanf(pcVar4,"%d %d %d %d");
-        *(undefined1 *)(pvVar6->v + 0xc) = local_478;
-        *(uchar *)((longlong)pvVar6 + 0x31) = local_474;
-        *(uchar *)((longlong)pvVar6 + 0x32) = local_470;
-        *(uchar *)((longlong)pvVar6 + 0x33) = local_46c;
+        *(undefined1 *)(pvVar5->v + 0xc) = local_478;
+        *(uchar *)((longlong)pvVar5 + 0x31) = local_474;
+        *(uchar *)((longlong)pvVar5 + 0x32) = local_470;
+        *(uchar *)((longlong)pvVar5 + 0x33) = local_46c;
       }
       pcVar4 = Info_ValueForKey(local_468,"flags");
       fVar3 = 0.0;
       if (*pcVar4 != '\0') {
         fVar3 = (float)atoi(pcVar4);
       }
-      pvVar6->v[0xd] = fVar3;
+      pvVar5->v[0xd] = fVar3;
     }
-    uVar7 = uVar7 + 1;
-    pvVar6 = (vec3_t *)(pvVar6->v + 0x10);
-    if (0x14a6bc9b7 < (longlong)pvVar6) {
+    index = index + 1;
+    pvVar5 = (vec3_t *)(pvVar5->v + 0x10);
+    if (0x14a6bc9b7 < (longlong)pvVar5) {
       return;
     }
   }
@@ -349,7 +349,7 @@ void __cdecl G_Targets_Load(void)
 
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-ConfigString __cdecl BG_ConfigStrings_ConfigStringOffset(uint param_1,int param_2)
+ConfigString __cdecl BG_ConfigStrings_ConfigStringOffset(uint base,int offset)
 
 {
   bool bVar1;
@@ -361,7 +361,7 @@ ConfigString __cdecl BG_ConfigStrings_ConfigStringOffset(uint param_1,int param_
                        ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                        "%s\n\tAccessing BgDynamicLimits during invalid game mode");
   }
-  if (BgDynamicLimits::ms_data.m_maxConfigStrings <= param_1) {
+  if (BgDynamicLimits::ms_data.m_maxConfigStrings <= base) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_configstrings.h",0x44,
                        ASSERT_TYPE_ASSERT,
@@ -375,14 +375,14 @@ ConfigString __cdecl BG_ConfigStrings_ConfigStringOffset(uint param_1,int param_
                        ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                        "%s\n\tAccessing BgDynamicLimits during invalid game mode");
   }
-  if (BgDynamicLimits::ms_data.m_maxConfigStrings <= param_1 + param_2) {
+  if (BgDynamicLimits::ms_data.m_maxConfigStrings <= base + offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_configstrings.h",0x48,
                        ASSERT_TYPE_ASSERT,
                        "(BG_ConfigStrings_IsConfigStringInCount( newIndex, CS_FIRST, BgDynamicLimits::GetMaxConfigStrings() ))"
                        ,"%s\n\tConfigStringOffset gets invalid ConfigString %u");
   }
-  return param_1 + param_2;
+  return base + offset;
 }
 
 
@@ -403,7 +403,7 @@ ConfigString __cdecl BG_ConfigStrings_ConfigStringOffset(uint param_1,int param_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl GetTargetIdx(gentity_s *param_1)
+uint __cdecl GetTargetIdx(gentity_s *ent)
 
 {
   bool bVar1;
@@ -419,12 +419,12 @@ uint __cdecl GetTargetIdx(gentity_s *param_1)
                        "( Com_GameMode_SupportsFeature( Com_GameMode_Feature::TARGET_SYSTEM ) )",
                        "%s");
   }
-  if (param_1 != (gentity_s *)0x0) {
+  if (ent != (gentity_s *)0x0) {
     uVar4 = 0;
     do {
       iVar2 = EntHandle::isDefined(&s_targGlob.targets[uVar4].ent);
-      if ((iVar2 != 0) &&
-         (pgVar3 = EntHandle::ent(&s_targGlob.targets[uVar4].ent), pgVar3 == param_1)) {
+      if ((iVar2 != 0) && (pgVar3 = EntHandle::ent(&s_targGlob.targets[uVar4].ent), pgVar3 == ent))
+      {
         return uVar4;
       }
       uVar4 = uVar4 + 1;
@@ -459,7 +459,7 @@ uint __cdecl GetTargetIdx(gentity_s *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-void __cdecl Scr_Target_SetShader(scrContext_t *param_1)
+void __cdecl Scr_Target_SetShader(scrContext_t *scrContext)
 
 {
   code *pcVar1;
@@ -467,44 +467,44 @@ void __cdecl Scr_Target_SetShader(scrContext_t *param_1)
   uint uVar3;
   int iVar4;
   ConfigString CVar5;
-  gentity_s *pgVar6;
-  char *pcVar7;
+  gentity_s *ent;
+  char *pcVar6;
   undefined1 auStackY_448 [32];
   char local_418 [1024];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_448;
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 < 2) {
-    Scr_Error(COM_ERR_1624,param_1,"Too few arguments\n");
+    Scr_Error(COM_ERR_1624,scrContext,"Too few arguments\n");
   }
-  pgVar6 = GScr_GetEntity(0);
-  uVar3 = GetTargetIdx(pgVar6);
+  ent = GScr_GetEntity(0);
+  uVar3 = GetTargetIdx(ent);
   if (uVar3 == 0x40) {
-    pcVar7 = va("Entity %i is not a target");
-    Scr_Error(COM_ERR_1625,param_1,pcVar7);
+    pcVar6 = va("Entity %i is not a target");
+    Scr_Error(COM_ERR_1625,scrContext,pcVar6);
   }
-  pcVar7 = Scr_GetString(param_1,1);
+  pcVar6 = Scr_GetString(scrContext,1);
   pGVar2 = GConfigStrings::ms_gConfigStrings;
   if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
                        ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
   }
-  if (*pcVar7 == '\0') {
+  if (*pcVar6 == '\0') {
     iVar4 = -1;
   }
   else {
     pcVar1 = *(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x40);
-    pcVar7 = Scr_GetString(param_1,1);
-    iVar4 = (*pcVar1)(pGVar2,pcVar7);
+    pcVar6 = Scr_GetString(scrContext,1);
+    iVar4 = (*pcVar1)(pGVar2,pcVar6);
   }
   s_targGlob.targets[uVar3].materialIndex = iVar4;
   if (s_targGlob.targets[uVar3].delayFlush == false) {
     CVar5 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar3);
     SV_GetConfigstring(CVar5,local_418,0x400);
-    pcVar7 = va("%i");
-    Info_SetValueForKey(local_418,"mat",pcVar7);
+    pcVar6 = va("%i");
+    Info_SetValueForKey(local_418,"mat",pcVar6);
     CVar5 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar3);
     SV_SetConfigstring(CVar5,local_418);
   }
@@ -537,7 +537,7 @@ void __cdecl Scr_Target_SetShader(scrContext_t *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-void __cdecl Scr_Target_SetOffscreenShader(scrContext_t *param_1)
+void __cdecl Scr_Target_SetOffscreenShader(scrContext_t *scrContext)
 
 {
   code *pcVar1;
@@ -545,44 +545,44 @@ void __cdecl Scr_Target_SetOffscreenShader(scrContext_t *param_1)
   uint uVar3;
   int iVar4;
   ConfigString CVar5;
-  gentity_s *pgVar6;
-  char *pcVar7;
+  gentity_s *ent;
+  char *pcVar6;
   undefined1 auStackY_448 [32];
   char local_418 [1024];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_448;
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 < 2) {
-    Scr_Error(COM_ERR_1626,param_1,"Too few arguments\n");
+    Scr_Error(COM_ERR_1626,scrContext,"Too few arguments\n");
   }
-  pgVar6 = GScr_GetEntity(0);
-  uVar3 = GetTargetIdx(pgVar6);
+  ent = GScr_GetEntity(0);
+  uVar3 = GetTargetIdx(ent);
   if (uVar3 == 0x40) {
-    pcVar7 = va("Entity %i is not a target");
-    Scr_Error(COM_ERR_1627,param_1,pcVar7);
+    pcVar6 = va("Entity %i is not a target");
+    Scr_Error(COM_ERR_1627,scrContext,pcVar6);
   }
-  pcVar7 = Scr_GetString(param_1,1);
+  pcVar6 = Scr_GetString(scrContext,1);
   pGVar2 = GConfigStrings::ms_gConfigStrings;
   if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
                        ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
   }
-  if (*pcVar7 == '\0') {
+  if (*pcVar6 == '\0') {
     iVar4 = -1;
   }
   else {
     pcVar1 = *(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x40);
-    pcVar7 = Scr_GetString(param_1,1);
-    iVar4 = (*pcVar1)(pGVar2,pcVar7);
+    pcVar6 = Scr_GetString(scrContext,1);
+    iVar4 = (*pcVar1)(pGVar2,pcVar6);
   }
   s_targGlob.targets[uVar3].offscreenMaterialIndex = iVar4;
   if (s_targGlob.targets[uVar3].delayFlush == false) {
     CVar5 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar3);
     SV_GetConfigstring(CVar5,local_418,0x400);
-    pcVar7 = va("%i");
-    Info_SetValueForKey(local_418,"offmat",pcVar7);
+    pcVar6 = va("%i");
+    Info_SetValueForKey(local_418,"offmat",pcVar6);
     CVar5 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar3);
     SV_SetConfigstring(CVar5,local_418);
   }
@@ -620,7 +620,7 @@ void __cdecl Scr_Target_SetOffscreenShader(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_Target_GetArray(scrContext_t *param_1)
+void __cdecl Scr_Target_GetArray(scrContext_t *scrContext)
 
 {
   ushort uVar1;
@@ -628,7 +628,7 @@ void __cdecl Scr_Target_GetArray(scrContext_t *param_1)
   longlong lVar3;
   GTargetGlobals *pGVar4;
   
-  Scr_MakeArray(param_1);
+  Scr_MakeArray(scrContext);
   pGVar4 = &s_targGlob;
   lVar3 = 0x40;
   do {
@@ -695,7 +695,7 @@ void __cdecl Scr_Target_GetArray(scrContext_t *param_1)
                              "%s\n\t( number - 1 ) = %i");
         }
         GScr_AddEntity(g_entities + ((ulonglong)pGVar4->targets[0].ent.number - 1));
-        Scr_AddArray(param_1);
+        Scr_AddArray(scrContext);
       }
     }
     pGVar4 = (GTargetGlobals *)(pGVar4->targets + 1);
@@ -728,18 +728,18 @@ void __cdecl Scr_Target_GetArray(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_Target_GetTargetAtIndex(scrContext_t *param_1)
+void __cdecl Scr_Target_GetTargetAtIndex(scrContext_t *scrContext)
 
 {
   uint uVar1;
   int iVar2;
-  gentity_s *pgVar3;
+  gentity_s *ent;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 == 0) {
-    Scr_Error(COM_ERR_1628,param_1,"Too few arguments\n");
+    Scr_Error(COM_ERR_1628,scrContext,"Too few arguments\n");
   }
-  uVar1 = Scr_GetInt(param_1,0);
+  uVar1 = Scr_GetInt(scrContext,0);
   if ((int)uVar1 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_targets.cpp",0x129,
@@ -754,11 +754,11 @@ void __cdecl Scr_Target_GetTargetAtIndex(scrContext_t *param_1)
   }
   iVar2 = EntHandle::isDefined(&s_targGlob.targets[(int)uVar1].ent);
   if (iVar2 != 0) {
-    pgVar3 = EntHandle::ent(&s_targGlob.targets[(int)uVar1].ent);
-    GScr_AddEntity(pgVar3);
+    ent = EntHandle::ent(&s_targGlob.targets[(int)uVar1].ent);
+    GScr_AddEntity(ent);
     return;
   }
-  Scr_AddUndefined(param_1);
+  Scr_AddUndefined(scrContext);
   return;
 }
 
@@ -784,22 +784,22 @@ void __cdecl Scr_Target_GetTargetAtIndex(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_Target_GetIndexOfTarget(scrContext_t *param_1)
+void __cdecl Scr_Target_GetIndexOfTarget(scrContext_t *scrContext)
 
 {
   uint uVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 == 0) {
-    Scr_Error(COM_ERR_1629,param_1,"Too few arguments\n");
+    Scr_Error(COM_ERR_1629,scrContext,"Too few arguments\n");
   }
-  pgVar2 = GScr_GetEntity(0);
-  uVar1 = GetTargetIdx(pgVar2);
+  ent = GScr_GetEntity(0);
+  uVar1 = GetTargetIdx(ent);
   if (uVar1 == 0x40) {
     uVar1 = 0xffffffff;
   }
-  Scr_AddInt(param_1,uVar1);
+  Scr_AddInt(scrContext,uVar1);
   return;
 }
 
@@ -825,19 +825,19 @@ void __cdecl Scr_Target_GetIndexOfTarget(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_Target_IsTarget(scrContext_t *param_1)
+void __cdecl Scr_Target_IsTarget(scrContext_t *scrContext)
 
 {
   uint uVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 == 0) {
-    Scr_Error(COM_ERR_1630,param_1,"Too few arguments\n");
+    Scr_Error(COM_ERR_1630,scrContext,"Too few arguments\n");
   }
-  pgVar2 = GScr_GetEntity(0);
-  uVar1 = GetTargetIdx(pgVar2);
-  Scr_AddBool(param_1,(uint)(uVar1 != 0x40));
+  ent = GScr_GetEntity(0);
+  uVar1 = GetTargetIdx(ent);
+  Scr_AddBool(scrContext,(uint)(uVar1 != 0x40));
   return;
 }
 
@@ -870,67 +870,67 @@ void __cdecl Scr_Target_IsTarget(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-uint __cdecl Target_Alloc(scrContext_t *param_1)
+uint __cdecl Target_Alloc(scrContext_t *scrContext)
 
 {
   uint *puVar1;
-  vec3_t *pvVar2;
-  ushort uVar3;
+  vec3_t *vectorValue;
+  ushort uVar2;
+  uint uVar3;
   uint uVar4;
-  uint uVar5;
-  gentity_s *pgVar6;
-  GTargetGlobals *pGVar7;
-  longlong lVar8;
+  gentity_s *ent;
+  GTargetGlobals *pGVar5;
+  longlong lVar6;
   
-  uVar4 = Scr_GetNumParam(param_1);
-  if (uVar4 == 0) {
-    Scr_Error(COM_ERR_1631,param_1,"Too few arguments\n");
+  uVar3 = Scr_GetNumParam(scrContext);
+  if (uVar3 == 0) {
+    Scr_Error(COM_ERR_1631,scrContext,"Too few arguments\n");
   }
-  pgVar6 = GScr_GetEntity(0);
-  uVar4 = GetTargetIdx(pgVar6);
-  if (uVar4 != 0x40) {
+  ent = GScr_GetEntity(0);
+  uVar3 = GetTargetIdx(ent);
+  if (uVar3 != 0x40) {
 LAB_140cefecc:
-    pvVar2 = &s_targGlob.targets[uVar4].offset;
-    uVar5 = Scr_GetNumParam(param_1);
-    if (uVar5 < 2) {
-      *(undefined8 *)pvVar2 = 0;
-      s_targGlob.targets[uVar4].offset.v[2] = 0.0;
-      return uVar4;
+    vectorValue = &s_targGlob.targets[uVar3].offset;
+    uVar4 = Scr_GetNumParam(scrContext);
+    if (uVar4 < 2) {
+      *(undefined8 *)vectorValue = 0;
+      s_targGlob.targets[uVar3].offset.v[2] = 0.0;
+      return uVar3;
     }
-    Scr_GetVector(param_1,1,pvVar2);
-    return uVar4;
+    Scr_GetVector(scrContext,1,vectorValue);
+    return uVar3;
   }
   if (0x3f < s_targGlob.targetCount) {
-    Scr_Error(COM_ERR_1632,param_1,"Maximum number of targets exceeded");
+    Scr_Error(COM_ERR_1632,scrContext,"Maximum number of targets exceeded");
   }
-  pGVar7 = &s_targGlob;
-  uVar4 = 0;
+  pGVar5 = &s_targGlob;
+  uVar3 = 0;
   do {
-    uVar3 = pGVar7->targets[0].ent.number;
-    if (uVar3 == 0) {
+    uVar2 = pGVar5->targets[0].ent.number;
+    if (uVar2 == 0) {
 LAB_140cefe1d:
-      if (uVar4 < 0x40) {
-        EntHandle::setEnt(&s_targGlob.targets[uVar4].ent,pgVar6);
-        puVar1 = (pgVar6->flags).m_flags + 1;
+      if (uVar3 < 0x40) {
+        EntHandle::setEnt(&s_targGlob.targets[uVar3].ent,ent);
+        puVar1 = (ent->flags).m_flags + 1;
         *puVar1 = *puVar1 | GameModeFlagValues::ms_spValue << 5;
-        s_targGlob.targets[uVar4].materialIndex = -1;
-        s_targGlob.targets[uVar4].offscreenMaterialIndex = -1;
-        *(undefined8 *)&s_targGlob.targets[uVar4].offset = 0;
-        s_targGlob.targets[uVar4].offset.v[2] = 0.0;
-        s_targGlob.targets[uVar4].entRadius = -1.0;
-        s_targGlob.targets[uVar4].minSize = -1;
-        s_targGlob.targets[uVar4].maxSize = -1;
-        s_targGlob.targets[uVar4].delay = -1.0;
-        s_targGlob.targets[uVar4].popRadiusInnerWaitTime = 0.0;
-        s_targGlob.targets[uVar4].popRadiusInner = 0.0;
-        s_targGlob.targets[uVar4].popRadiusOuter = 0.0;
-        s_targGlob.targets[uVar4].flags = 0;
+        s_targGlob.targets[uVar3].materialIndex = -1;
+        s_targGlob.targets[uVar3].offscreenMaterialIndex = -1;
+        *(undefined8 *)&s_targGlob.targets[uVar3].offset = 0;
+        s_targGlob.targets[uVar3].offset.v[2] = 0.0;
+        s_targGlob.targets[uVar3].entRadius = -1.0;
+        s_targGlob.targets[uVar3].minSize = -1;
+        s_targGlob.targets[uVar3].maxSize = -1;
+        s_targGlob.targets[uVar3].delay = -1.0;
+        s_targGlob.targets[uVar3].popRadiusInnerWaitTime = 0.0;
+        s_targGlob.targets[uVar3].popRadiusInner = 0.0;
+        s_targGlob.targets[uVar3].popRadiusOuter = 0.0;
+        s_targGlob.targets[uVar3].flags = 0;
         s_targGlob.targetCount = s_targGlob.targetCount + 1;
         goto LAB_140cefecc;
       }
       break;
     }
-    if (0x7ff < uVar3 - 1) {
+    if (0x7ff < uVar2 - 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -941,24 +941,24 @@ LAB_140cefe1d:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    lVar8 = (ulonglong)uVar3 - 1;
-    if (g_entities[lVar8].r.isInUse != g_entityIsInUse[lVar8]) {
+    lVar6 = (ulonglong)uVar2 - 1;
+    if (g_entities[lVar6].r.isInUse != g_entityIsInUse[lVar6]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[lVar8] == '\0') {
+    if (g_entityIsInUse[lVar6] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd8,
                          ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                          "%s\n\t( number - 1 ) = %i");
     }
-    if (pGVar7->targets[0].ent.number == 0) goto LAB_140cefe1d;
-    uVar4 = uVar4 + 1;
-    pGVar7 = (GTargetGlobals *)(pGVar7->targets + 1);
-  } while (uVar4 < 0x40);
+    if (pGVar5->targets[0].ent.number == 0) goto LAB_140cefe1d;
+    uVar3 = uVar3 + 1;
+    pGVar5 = (GTargetGlobals *)(pGVar5->targets + 1);
+  } while (uVar3 < 0x40);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_targets.cpp",0x186,
                      ASSERT_TYPE_ASSERT,"(unsigned)( targetIndex ) < (unsigned)( 64 )",
@@ -994,25 +994,25 @@ LAB_140cefe1d:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-void __cdecl Target_Flush(uint param_1)
+void __cdecl Target_Flush(uint targetIndex)
 
 {
   ushort uVar1;
-  ConfigString CVar2;
-  char *pcVar3;
-  longlong lVar4;
+  ConfigString index;
+  char *pcVar2;
+  longlong lVar3;
   undefined1 auStackY_478 [32];
   char local_438 [1024];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_478;
-  if (0x3f < param_1) {
+  if (0x3f < targetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_targets.cpp",0x1a4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( targetIndex ) < (unsigned)( 64 )",
                        "targetIndex doesn\'t index IW_MAX_TARGETS\n\t%i not in [0, %i)");
   }
-  uVar1 = s_targGlob.targets[param_1].ent.number;
+  uVar1 = s_targGlob.targets[targetIndex].ent.number;
   if (uVar1 != 0) {
     if (0x7ff < uVar1 - 1) {
                     /* WARNING: Subroutine does not return */
@@ -1025,30 +1025,30 @@ void __cdecl Target_Flush(uint param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    lVar4 = (ulonglong)uVar1 - 1;
-    if (g_entities[lVar4].r.isInUse != g_entityIsInUse[lVar4]) {
+    lVar3 = (ulonglong)uVar1 - 1;
+    if (g_entities[lVar3].r.isInUse != g_entityIsInUse[lVar3]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[lVar4] == '\0') {
+    if (g_entityIsInUse[lVar3] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd8,
                          ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                          "%s\n\t( number - 1 ) = %i");
     }
-    if (s_targGlob.targets[param_1].ent.number != 0) {
+    if (s_targGlob.targets[targetIndex].ent.number != 0) {
       local_438[0] = '\0';
-      if (0x7fe < s_targGlob.targets[param_1].ent.number - 1) {
+      if (0x7fe < s_targGlob.targets[targetIndex].ent.number - 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe7,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( number - 1 ) < (unsigned)( ENTITYNUM_NONE )",
                            "number - 1 doesn\'t index ENTITYNUM_NONE\n\t%i not in [0, %i)");
       }
-      uVar1 = s_targGlob.targets[param_1].ent.number;
+      uVar1 = s_targGlob.targets[targetIndex].ent.number;
       if (0x7ff < uVar1 - 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -1060,43 +1060,43 @@ void __cdecl Target_Flush(uint param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      lVar4 = (ulonglong)uVar1 - 1;
-      if (g_entities[lVar4].r.isInUse != g_entityIsInUse[lVar4]) {
+      lVar3 = (ulonglong)uVar1 - 1;
+      if (g_entities[lVar3].r.isInUse != g_entityIsInUse[lVar3]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (g_entityIsInUse[lVar4] == '\0') {
+      if (g_entityIsInUse[lVar3] == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe8,
                            ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( number - 1 ) ) )",
                            "%s\n\t( number - 1 ) = %i");
       }
-      pcVar3 = va("%i");
-      Info_SetValueForKey(local_438,"ent",pcVar3);
-      pcVar3 = va("%i %i %i");
-      Info_SetValueForKey(local_438,"offs",pcVar3);
-      pcVar3 = va("%i");
-      Info_SetValueForKey(local_438,"mat",pcVar3);
-      pcVar3 = va("%i");
-      Info_SetValueForKey(local_438,"offmat",pcVar3);
-      pcVar3 = va("%.2f");
-      Info_SetValueForKey(local_438,"entradius",pcVar3);
-      pcVar3 = va("%i");
-      Info_SetValueForKey(local_438,"minsize",pcVar3);
-      pcVar3 = va("%i");
-      Info_SetValueForKey(local_438,"maxsize",pcVar3);
-      pcVar3 = va("%i %i %i %i");
-      Info_SetValueForKey(local_438,"delay",pcVar3);
-      pcVar3 = va("%i %i %i %i");
-      Info_SetValueForKey(local_438,"color",pcVar3);
-      pcVar3 = va("%i");
-      Info_SetValueForKey(local_438,"flags",pcVar3);
-      CVar2 = BG_ConfigStrings_ConfigStringOffset(0xfae,param_1);
-      SV_SetConfigstring(CVar2,local_438);
-      s_targGlob.targets[param_1].delayFlush = false;
+      pcVar2 = va("%i");
+      Info_SetValueForKey(local_438,"ent",pcVar2);
+      pcVar2 = va("%i %i %i");
+      Info_SetValueForKey(local_438,"offs",pcVar2);
+      pcVar2 = va("%i");
+      Info_SetValueForKey(local_438,"mat",pcVar2);
+      pcVar2 = va("%i");
+      Info_SetValueForKey(local_438,"offmat",pcVar2);
+      pcVar2 = va("%.2f");
+      Info_SetValueForKey(local_438,"entradius",pcVar2);
+      pcVar2 = va("%i");
+      Info_SetValueForKey(local_438,"minsize",pcVar2);
+      pcVar2 = va("%i");
+      Info_SetValueForKey(local_438,"maxsize",pcVar2);
+      pcVar2 = va("%i %i %i %i");
+      Info_SetValueForKey(local_438,"delay",pcVar2);
+      pcVar2 = va("%i %i %i %i");
+      Info_SetValueForKey(local_438,"color",pcVar2);
+      pcVar2 = va("%i");
+      Info_SetValueForKey(local_438,"flags",pcVar2);
+      index = BG_ConfigStrings_ConfigStringOffset(0xfae,targetIndex);
+      SV_SetConfigstring(index,local_438);
+      s_targGlob.targets[targetIndex].delayFlush = false;
       return;
     }
   }
@@ -1116,12 +1116,12 @@ void __cdecl Target_Flush(uint param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Target_Alloc(scrContext_t *param_1)
+void __cdecl Scr_Target_Alloc(scrContext_t *scrContext)
 
 {
   uint uVar1;
   
-  uVar1 = Target_Alloc(param_1);
+  uVar1 = Target_Alloc(scrContext);
   s_targGlob.targets[uVar1].delayFlush = true;
   return;
 }
@@ -1148,22 +1148,22 @@ void __cdecl Scr_Target_Alloc(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_Target_Flush(scrContext_t *param_1)
+void __cdecl Scr_Target_Flush(scrContext_t *scrContext)
 
 {
   uint uVar1;
-  gentity_s *pgVar2;
-  char *pcVar3;
+  gentity_s *ent;
+  char *error;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 == 0) {
-    Scr_Error(COM_ERR_1633,param_1,"Too few arguments\n");
+    Scr_Error(COM_ERR_1633,scrContext,"Too few arguments\n");
   }
-  pgVar2 = GScr_GetEntity(0);
-  uVar1 = GetTargetIdx(pgVar2);
+  ent = GScr_GetEntity(0);
+  uVar1 = GetTargetIdx(ent);
   if (uVar1 == 0x40) {
-    pcVar3 = va("Entity %i is not a target");
-    Scr_Error(COM_ERR_1634,param_1,pcVar3);
+    error = va("Entity %i is not a target");
+    Scr_Error(COM_ERR_1634,scrContext,error);
   }
   Target_Flush(uVar1);
   return;
@@ -1179,13 +1179,13 @@ void __cdecl Scr_Target_Flush(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Target_Set(scrContext_t *param_1)
+void __cdecl Scr_Target_Set(scrContext_t *scrContext)
 
 {
-  uint uVar1;
+  uint targetIndex;
   
-  uVar1 = Target_Alloc(param_1);
-  Target_Flush(uVar1);
+  targetIndex = Target_Alloc(scrContext);
+  Target_Flush(targetIndex);
   return;
 }
 
@@ -1209,30 +1209,30 @@ void __cdecl Scr_Target_Set(scrContext_t *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-bool __cdecl G_Targets_Remove(gentity_s *param_1)
+bool __cdecl G_Targets_Remove(gentity_s *ent)
 
 {
   int iVar1;
-  ConfigString CVar2;
-  gentity_s *pgVar3;
-  uint uVar4;
+  ConfigString index;
+  gentity_s *pgVar2;
+  uint offset;
   EntHandle *this;
   
-  uVar4 = 0;
+  offset = 0;
   while( true ) {
-    this = &s_targGlob.targets[uVar4].ent;
+    this = &s_targGlob.targets[offset].ent;
     iVar1 = EntHandle::isDefined(this);
-    if ((iVar1 != 0) && (pgVar3 = EntHandle::ent(this), pgVar3 == param_1)) break;
-    uVar4 = uVar4 + 1;
-    if (0x3f < uVar4) {
+    if ((iVar1 != 0) && (pgVar2 = EntHandle::ent(this), pgVar2 == ent)) break;
+    offset = offset + 1;
+    if (0x3f < offset) {
       return false;
     }
   }
   EntHandle::setEnt(this,(gentity_s *)0x0);
   s_targGlob.targetCount = s_targGlob.targetCount - 1;
   if (s_targGlob.targetCount < 0x40) {
-    CVar2 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar4);
-    SV_SetConfigstring(CVar2,"");
+    index = BG_ConfigStrings_ConfigStringOffset(0xfae,offset);
+    SV_SetConfigstring(index,"");
     return true;
   }
                     /* WARNING: Subroutine does not return */
@@ -1274,10 +1274,10 @@ void __cdecl G_Targets_RemoveAll(void)
   bool bVar3;
   longlong lVar4;
   GTargetGlobals *pGVar5;
-  uint uVar6;
+  uint index;
   
   pGVar5 = &s_targGlob;
-  uVar6 = 0xfae;
+  index = 0xfae;
   do {
     uVar2 = pGVar5->targets[0].ent.number;
     if (uVar2 != 0) {
@@ -1307,7 +1307,7 @@ void __cdecl G_Targets_RemoveAll(void)
                            "%s\n\t( number - 1 ) = %i");
       }
       if (pGVar5->targets[0].ent.number != 0) {
-        EntHandle::setEnt(&s_targGlob.targets[uVar6 - 0xfae].ent,(gentity_s *)0x0);
+        EntHandle::setEnt(&s_targGlob.targets[index - 0xfae].ent,(gentity_s *)0x0);
         s_targGlob.targetCount = s_targGlob.targetCount - 1;
         if (0x3f < s_targGlob.targetCount) {
                     /* WARNING: Subroutine does not return */
@@ -1338,19 +1338,19 @@ void __cdecl G_Targets_RemoveAll(void)
                              ,ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                              "%s\n\tAccessing BgDynamicLimits during invalid game mode");
         }
-        if (BgDynamicLimits::ms_data.m_maxConfigStrings <= uVar6) {
+        if (BgDynamicLimits::ms_data.m_maxConfigStrings <= index) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_configstrings.h",0x48,
                              ASSERT_TYPE_ASSERT,
                              "(BG_ConfigStrings_IsConfigStringInCount( newIndex, CS_FIRST, BgDynamicLimits::GetMaxConfigStrings() ))"
                              ,"%s\n\tConfigStringOffset gets invalid ConfigString %u");
         }
-        SV_SetConfigstring(uVar6,"");
+        SV_SetConfigstring(index,"");
       }
     }
     pGVar5 = (GTargetGlobals *)(pGVar5->targets + 1);
-    uVar1 = uVar6 - 0xfad;
-    uVar6 = uVar6 + 1;
+    uVar1 = index - 0xfad;
+    index = index + 1;
     if (0x3f < uVar1) {
       return;
     }
@@ -1381,39 +1381,39 @@ void __cdecl G_Targets_RemoveAll(void)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-void __cdecl Scr_Target_Remove(scrContext_t *param_1)
+void __cdecl Scr_Target_Remove(scrContext_t *scrContext)
 
 {
   uint uVar1;
   int iVar2;
-  ConfigString CVar3;
+  ConfigString index;
+  gentity_s *pgVar3;
   gentity_s *pgVar4;
-  gentity_s *pgVar5;
-  char *pcVar6;
+  char *error;
   EntHandle *this;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 == 0) {
-    Scr_Error(COM_ERR_1635,param_1,"Too few arguments\n");
+    Scr_Error(COM_ERR_1635,scrContext,"Too few arguments\n");
   }
-  pgVar4 = GScr_GetEntity(0);
+  pgVar3 = GScr_GetEntity(0);
   uVar1 = 0;
   while( true ) {
     this = &s_targGlob.targets[uVar1].ent;
     iVar2 = EntHandle::isDefined(this);
-    if ((iVar2 != 0) && (pgVar5 = EntHandle::ent(this), pgVar5 == pgVar4)) break;
+    if ((iVar2 != 0) && (pgVar4 = EntHandle::ent(this), pgVar4 == pgVar3)) break;
     uVar1 = uVar1 + 1;
     if (0x3f < uVar1) {
-      pcVar6 = va("Entity %i is not a target");
-      Scr_Error(COM_ERR_1636,param_1,pcVar6);
+      error = va("Entity %i is not a target");
+      Scr_Error(COM_ERR_1636,scrContext,error);
       return;
     }
   }
   EntHandle::setEnt(this,(gentity_s *)0x0);
   s_targGlob.targetCount = s_targGlob.targetCount - 1;
   if (s_targGlob.targetCount < 0x40) {
-    CVar3 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar1);
-    SV_SetConfigstring(CVar3,"");
+    index = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar1);
+    SV_SetConfigstring(index,"");
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1446,96 +1446,96 @@ void __cdecl Scr_Target_Remove(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __cdecl ScrGetTargetScreenPos(scrContext_t *param_1,vec2_t *param_2)
+bool __cdecl ScrGetTargetScreenPos(scrContext_t *scrContext,vec2_t *screenPos)
 
 {
-  vec3_t *pvVar1;
-  bool bVar2;
-  uint uVar3;
+  vec3_t *in1;
+  bool bVar1;
+  uint uVar2;
+  gentity_s *pgVar3;
   gentity_s *pgVar4;
-  gentity_s *pgVar5;
-  char *pcVar6;
+  char *pcVar5;
+  float fVar6;
   float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
   undefined1 auStackY_e8 [32];
   vec3_t local_b8;
   tmat33_t<vec3_t> local_a8;
   ulonglong local_80;
   
   local_80 = __security_cookie ^ (ulonglong)auStackY_e8;
-  uVar3 = Scr_GetNumParam(param_1);
-  if (uVar3 < 2) {
-    Scr_Error(COM_ERR_1637,param_1,"Too few arguments\n");
+  uVar2 = Scr_GetNumParam(scrContext);
+  if (uVar2 < 2) {
+    Scr_Error(COM_ERR_1637,scrContext,"Too few arguments\n");
   }
-  pgVar4 = GScr_GetEntity(0);
-  pgVar5 = GScr_GetEntity(1);
-  if (pgVar5->client == (gclient_s *)0x0) {
-    pcVar6 = va("entity %i is not a player");
-    Scr_ObjectError(COM_ERR_1638,param_1,pcVar6);
+  pgVar3 = GScr_GetEntity(0);
+  pgVar4 = GScr_GetEntity(1);
+  if (pgVar4->client == (gclient_s *)0x0) {
+    pcVar5 = va("entity %i is not a player");
+    Scr_ObjectError(COM_ERR_1638,scrContext,pcVar5);
   }
-  fVar7 = Scr_GetFloat(param_1,2);
-  fVar8 = 0.0;
-  if (fVar7 <= 0.0) {
-    Scr_ParamError(COM_ERR_1639,param_1,2,"FOV must be positive");
+  fVar6 = Scr_GetFloat(scrContext,2);
+  fVar7 = 0.0;
+  if (fVar6 <= 0.0) {
+    Scr_ParamError(COM_ERR_1639,scrContext,2,"FOV must be positive");
   }
-  uVar3 = GetTargetIdx(pgVar4);
-  if (uVar3 == 0x40) {
-    pcVar6 = va("Entity %i is not a target");
-    Scr_Error(COM_ERR_1640,param_1,pcVar6);
+  uVar2 = GetTargetIdx(pgVar3);
+  if (uVar2 == 0x40) {
+    pcVar5 = va("Entity %i is not a target");
+    Scr_Error(COM_ERR_1640,scrContext,pcVar5);
   }
-  pvVar1 = &s_targGlob.targets[uVar3].offset;
-  if ((s_targGlob.targets[uVar3].flags & 0x4000U) == 0) {
-    local_b8.v[0] = pvVar1->v[0];
-    local_b8.v[1] = s_targGlob.targets[uVar3].offset.v[1];
-    local_b8.v[2] = s_targGlob.targets[uVar3].offset.v[2];
+  in1 = &s_targGlob.targets[uVar2].offset;
+  if ((s_targGlob.targets[uVar2].flags & 0x4000U) == 0) {
+    local_b8.v[0] = in1->v[0];
+    local_b8.v[1] = s_targGlob.targets[uVar2].offset.v[1];
+    local_b8.v[2] = s_targGlob.targets[uVar2].offset.v[2];
   }
   else {
-    pgVar4 = EntHandle::ent(&s_targGlob.targets[uVar3].ent);
-    AnglesToAxis(&(pgVar4->r).currentAngles,&local_a8);
-    MatrixTransformVector(pvVar1,&local_a8,&local_b8);
+    pgVar3 = EntHandle::ent(&s_targGlob.targets[uVar2].ent);
+    AnglesToAxis(&(pgVar3->r).currentAngles,&local_a8);
+    MatrixTransformVector(in1,&local_a8,&local_b8);
   }
-  pgVar4 = EntHandle::ent(&s_targGlob.targets[uVar3].ent);
-  fVar11 = (local_b8.v[0] + (pgVar4->r).currentOrigin.v[0]) - (pgVar5->r).currentOrigin.v[0];
-  fVar9 = (local_b8.v[1] + (pgVar4->r).currentOrigin.v[1]) - (pgVar5->r).currentOrigin.v[1];
-  fVar13 = ((local_b8.v[2] + (pgVar4->r).currentOrigin.v[2]) - (pgVar5->r).currentOrigin.v[2]) -
-           (pgVar5->client->ps).viewHeightCurrent;
-  if (fVar7 <= fVar8) {
+  pgVar3 = EntHandle::ent(&s_targGlob.targets[uVar2].ent);
+  fVar10 = (local_b8.v[0] + (pgVar3->r).currentOrigin.v[0]) - (pgVar4->r).currentOrigin.v[0];
+  fVar8 = (local_b8.v[1] + (pgVar3->r).currentOrigin.v[1]) - (pgVar4->r).currentOrigin.v[1];
+  fVar12 = ((local_b8.v[2] + (pgVar3->r).currentOrigin.v[2]) - (pgVar4->r).currentOrigin.v[2]) -
+           (pgVar4->client->ps).viewHeightCurrent;
+  if (fVar6 <= fVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_targets.cpp",0x240,
                        ASSERT_TYPE_ASSERT,"(fov_x > 0)","%s");
   }
-  AnglesToAxis((vec3_t *)&(pgVar5->s).lerp.apos.field_0xc,&local_a8);
-  fVar12 = fVar9 * (float)local_a8._4_4_ + fVar11 * (float)local_a8._0_4_ +
-           fVar13 * (float)local_a8._8_4_;
-  if (fVar8 < fVar12) {
-    fVar10 = (fVar9 * (float)local_a8._16_4_ + fVar11 * (float)local_a8._12_4_ +
-             fVar13 * (float)local_a8._20_4_) / fVar12;
-    fVar12 = (fVar9 * (float)local_a8._28_4_ + fVar11 * (float)local_a8._24_4_ +
-             fVar13 * (float)local_a8._32_4_) / fVar12;
-    fVar7 = tanf(fVar7 * 0.008726646);
-    if (fVar7 <= fVar8) {
+  AnglesToAxis((vec3_t *)&(pgVar4->s).lerp.apos.field_0xc,&local_a8);
+  fVar11 = fVar8 * (float)local_a8._4_4_ + fVar10 * (float)local_a8._0_4_ +
+           fVar12 * (float)local_a8._8_4_;
+  if (fVar7 < fVar11) {
+    fVar9 = (fVar8 * (float)local_a8._16_4_ + fVar10 * (float)local_a8._12_4_ +
+            fVar12 * (float)local_a8._20_4_) / fVar11;
+    fVar11 = (fVar8 * (float)local_a8._28_4_ + fVar10 * (float)local_a8._24_4_ +
+             fVar12 * (float)local_a8._32_4_) / fVar11;
+    fVar6 = tanf(fVar6 * 0.008726646);
+    if (fVar6 <= fVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_targets.cpp",0x24d,
                          ASSERT_TYPE_SANITY,"( tanHalfFovX > 0 )","%s");
     }
-    if (fVar7 * 0.75 <= fVar8) {
+    if (fVar6 * 0.75 <= fVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_targets.cpp",0x24e,
                          ASSERT_TYPE_SANITY,"( tanHalfFovY > 0 )","%s");
     }
-    param_2->v[1] = (fVar12 * -240.0) / (fVar7 * 0.75);
-    param_2->v[0] = (fVar10 * -320.0) / fVar7;
-    bVar2 = true;
+    screenPos->v[1] = (fVar11 * -240.0) / (fVar6 * 0.75);
+    screenPos->v[0] = (fVar9 * -320.0) / fVar6;
+    bVar1 = true;
   }
   else {
-    bVar2 = false;
+    bVar1 = false;
   }
-  return bVar2;
+  return bVar1;
 }
 
 
@@ -1550,24 +1550,24 @@ bool __cdecl ScrGetTargetScreenPos(scrContext_t *param_1,vec2_t *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Target_IsInCircle(scrContext_t *param_1)
+void __cdecl Scr_Target_IsInCircle(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  uint uVar2;
-  float fVar3;
+  uint value;
+  float fVar2;
   undefined1 auStack_48 [32];
   vec2_t local_28;
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_48;
-  fVar3 = Scr_GetFloat(param_1,3);
-  bVar1 = ScrGetTargetScreenPos(param_1,&local_28);
-  uVar2 = 0;
+  fVar2 = Scr_GetFloat(scrContext,3);
+  bVar1 = ScrGetTargetScreenPos(scrContext,&local_28);
+  value = 0;
   if (bVar1) {
-    uVar2 = (uint)(local_28.v[0] * local_28.v[0] + local_28.v[1] * local_28.v[1] < fVar3 * fVar3);
+    value = (uint)(local_28.v[0] * local_28.v[0] + local_28.v[1] * local_28.v[1] < fVar2 * fVar2);
   }
-  Scr_AddBool(param_1,uVar2);
+  Scr_AddBool(scrContext,value);
   return;
 }
 
@@ -1583,28 +1583,28 @@ void __cdecl Scr_Target_IsInCircle(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Target_IsInRect(scrContext_t *param_1)
+void __cdecl Scr_Target_IsInRect(scrContext_t *scrContext)
 
 {
   bool bVar1;
-  int iVar2;
+  int value;
+  float fVar2;
   float fVar3;
-  float fVar4;
   undefined1 auStack_58 [32];
   vec2_t local_38;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStack_58;
-  fVar3 = Scr_GetFloat(param_1,3);
-  fVar4 = Scr_GetFloat(param_1,4);
-  bVar1 = ScrGetTargetScreenPos(param_1,&local_38);
-  if (((!bVar1) || (fVar3 <= ABS(local_38.v[0]))) || (fVar4 <= ABS(local_38.v[1]))) {
-    iVar2 = 0;
+  fVar2 = Scr_GetFloat(scrContext,3);
+  fVar3 = Scr_GetFloat(scrContext,4);
+  bVar1 = ScrGetTargetScreenPos(scrContext,&local_38);
+  if (((!bVar1) || (fVar2 <= ABS(local_38.v[0]))) || (fVar3 <= ABS(local_38.v[1]))) {
+    value = 0;
   }
   else {
-    iVar2 = 1;
+    value = 1;
   }
-  Scr_AddBool(param_1,iVar2);
+  Scr_AddBool(scrContext,value);
   return;
 }
 
@@ -1630,15 +1630,15 @@ void __cdecl Scr_Target_IsInRect(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_Target_StartLockOn(scrContext_t *param_1)
+void __cdecl Scr_Target_StartLockOn(scrContext_t *scrContext)
 
 {
-  char *pcVar1;
+  char *cmd;
   
   GScr_GetEntity(0);
-  Scr_GetFloat(param_1,1);
-  pcVar1 = va("ret_lock_on %i %i");
-  SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  Scr_GetFloat(scrContext,1);
+  cmd = va("ret_lock_on %i %i");
+  SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
   return;
 }
 
@@ -1652,13 +1652,13 @@ void __cdecl Scr_Target_StartLockOn(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Target_ClearLockOn(scrContext_t *param_1)
+void __cdecl Scr_Target_ClearLockOn(scrContext_t *scrContext)
 
 {
-  char *pcVar1;
+  char *cmd;
   
-  pcVar1 = va("ret_lock_on %i %i");
-  SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  cmd = va("ret_lock_on %i %i");
+  SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
   return;
 }
 
@@ -1682,33 +1682,33 @@ void __cdecl Scr_Target_ClearLockOn(scrContext_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_Targets_GetOffset(gentity_s *param_1,vec3_t *param_2)
+bool __cdecl G_Targets_GetOffset(gentity_s *targ,vec3_t *result)
 
 {
-  vec3_t *pvVar1;
-  uint uVar2;
-  gentity_s *pgVar3;
+  vec3_t *in1;
+  uint uVar1;
+  gentity_s *pgVar2;
   undefined1 auStack_58 [32];
   tmat33_t<vec3_t> local_38;
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_58;
-  uVar2 = GetTargetIdx(param_1);
-  if (uVar2 == 0x40) {
-    *(undefined8 *)param_2 = 0;
-    param_2->v[2] = 0.0;
+  uVar1 = GetTargetIdx(targ);
+  if (uVar1 == 0x40) {
+    *(undefined8 *)result = 0;
+    result->v[2] = 0.0;
     return false;
   }
-  pvVar1 = &s_targGlob.targets[uVar2].offset;
-  if ((s_targGlob.targets[uVar2].flags & 0x4000U) == 0) {
-    param_2->v[0] = pvVar1->v[0];
-    param_2->v[1] = s_targGlob.targets[uVar2].offset.v[1];
-    param_2->v[2] = s_targGlob.targets[uVar2].offset.v[2];
+  in1 = &s_targGlob.targets[uVar1].offset;
+  if ((s_targGlob.targets[uVar1].flags & 0x4000U) == 0) {
+    result->v[0] = in1->v[0];
+    result->v[1] = s_targGlob.targets[uVar1].offset.v[1];
+    result->v[2] = s_targGlob.targets[uVar1].offset.v[2];
   }
   else {
-    pgVar3 = EntHandle::ent(&s_targGlob.targets[uVar2].ent);
-    AnglesToAxis(&(pgVar3->r).currentAngles,&local_38);
-    MatrixTransformVector(pvVar1,&local_38,param_2);
+    pgVar2 = EntHandle::ent(&s_targGlob.targets[uVar1].ent);
+    AnglesToAxis(&(pgVar2->r).currentAngles,&local_38);
+    MatrixTransformVector(in1,&local_38,result);
   }
   return true;
 }
@@ -1731,12 +1731,12 @@ bool __cdecl G_Targets_GetOffset(gentity_s *param_1,vec3_t *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_Targets_AttackProfileTop(gentity_s *param_1)
+bool __cdecl G_Targets_AttackProfileTop(gentity_s *ent)
 
 {
   uint uVar1;
   
-  uVar1 = GetTargetIdx(param_1);
+  uVar1 = GetTargetIdx(ent);
   if ((uVar1 != 0x40) && ((s_targGlob.targets[uVar1].flags & 1) != 0)) {
     return true;
   }
@@ -1769,31 +1769,31 @@ bool __cdecl G_Targets_AttackProfileTop(gentity_s *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-void __cdecl Scr_Target_SetAttackMode(scrContext_t *param_1)
+void __cdecl Scr_Target_SetAttackMode(scrContext_t *scrContext)
 
 {
   int *piVar1;
   uint uVar2;
   scr_string_t sVar3;
   ConfigString CVar4;
-  gentity_s *pgVar5;
-  char *pcVar6;
+  gentity_s *ent;
+  char *pcVar5;
   undefined1 auStack_438 [32];
   char local_418 [1024];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_438;
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 < 2) {
-    Scr_Error(COM_ERR_1641,param_1,"Too few arguments\n");
+    Scr_Error(COM_ERR_1641,scrContext,"Too few arguments\n");
   }
-  pgVar5 = GScr_GetEntity(0);
-  uVar2 = GetTargetIdx(pgVar5);
+  ent = GScr_GetEntity(0);
+  uVar2 = GetTargetIdx(ent);
   if (uVar2 == 0x40) {
-    pcVar6 = va("Entity %i is not a target");
-    Scr_Error(COM_ERR_1642,param_1,pcVar6);
+    pcVar5 = va("Entity %i is not a target");
+    Scr_Error(COM_ERR_1642,scrContext,pcVar5);
   }
-  sVar3 = Scr_GetConstString(param_1,1);
+  sVar3 = Scr_GetConstString(scrContext,1);
   if (sVar3 == scr_const.top) {
     piVar1 = &s_targGlob.targets[uVar2].flags;
     *piVar1 = *piVar1 | 1;
@@ -1803,13 +1803,13 @@ void __cdecl Scr_Target_SetAttackMode(scrContext_t *param_1)
     *piVar1 = *piVar1 & 0xfffffffe;
   }
   else {
-    Scr_Error(COM_ERR_1643,param_1,"Incorrect mode name passed to target_setAttackMode().\n");
+    Scr_Error(COM_ERR_1643,scrContext,"Incorrect mode name passed to target_setAttackMode().\n");
   }
   if (s_targGlob.targets[uVar2].delayFlush == false) {
     CVar4 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar2);
     SV_GetConfigstring(CVar4,local_418,0x400);
-    pcVar6 = va("%i");
-    Info_SetValueForKey(local_418,"flags",pcVar6);
+    pcVar5 = va("%i");
+    Info_SetValueForKey(local_418,"flags",pcVar5);
     CVar4 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar2);
     SV_SetConfigstring(CVar4,local_418);
   }
@@ -1841,7 +1841,7 @@ void __cdecl Scr_Target_SetAttackMode(scrContext_t *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-void __cdecl Scr_Target_SetJavelinOnly(scrContext_t *param_1)
+void __cdecl Scr_Target_SetJavelinOnly(scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -1850,24 +1850,24 @@ void __cdecl Scr_Target_SetJavelinOnly(scrContext_t *param_1)
   uint uVar4;
   int iVar5;
   ConfigString CVar6;
-  gentity_s *pgVar7;
-  char *pcVar8;
+  gentity_s *ent;
+  char *pcVar7;
   undefined1 auStack_438 [32];
   char local_418 [1024];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_438;
-  uVar4 = Scr_GetNumParam(param_1);
+  uVar4 = Scr_GetNumParam(scrContext);
   if (uVar4 < 2) {
-    Scr_Error(COM_ERR_1644,param_1,"Too few arguments\n");
+    Scr_Error(COM_ERR_1644,scrContext,"Too few arguments\n");
   }
-  pgVar7 = GScr_GetEntity(0);
-  uVar4 = GetTargetIdx(pgVar7);
+  ent = GScr_GetEntity(0);
+  uVar4 = GetTargetIdx(ent);
   if (uVar4 == 0x40) {
-    pcVar8 = va("Entity %i is not a target");
-    Scr_Error(COM_ERR_1645,param_1,pcVar8);
+    pcVar7 = va("Entity %i is not a target");
+    Scr_Error(COM_ERR_1645,scrContext,pcVar7);
   }
-  iVar5 = Scr_GetInt(param_1,1);
+  iVar5 = Scr_GetInt(scrContext,1);
   uVar2 = s_targGlob.targets[uVar4].flags;
   uVar3 = uVar2 & 0xfffffffd;
   if (iVar5 != 0) {
@@ -1878,8 +1878,8 @@ void __cdecl Scr_Target_SetJavelinOnly(scrContext_t *param_1)
   if (bVar1 == false) {
     CVar6 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar4);
     SV_GetConfigstring(CVar6,local_418,0x400);
-    pcVar8 = va("%i");
-    Info_SetValueForKey(local_418,"flags",pcVar8);
+    pcVar7 = va("%i");
+    Info_SetValueForKey(local_418,"flags",pcVar7);
     CVar6 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar4);
     SV_SetConfigstring(CVar6,local_418);
   }
@@ -1911,7 +1911,7 @@ void __cdecl Scr_Target_SetJavelinOnly(scrContext_t *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-void __cdecl Scr_Target_SetPlayerVisibility(scrContext_t *param_1,bool param_2)
+void __cdecl Scr_Target_SetPlayerVisibility(scrContext_t *scrContext,bool makingVisible)
 
 {
   bool bVar1;
@@ -1928,20 +1928,20 @@ void __cdecl Scr_Target_SetPlayerVisibility(scrContext_t *param_1,bool param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_448;
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 < 2) {
-    Scr_Error(COM_ERR_1646,param_1,"Too few arguments\n");
+    Scr_Error(COM_ERR_1646,scrContext,"Too few arguments\n");
   }
   pgVar8 = GScr_GetEntity(0);
   uVar3 = GetTargetIdx(pgVar8);
   if (uVar3 == 0x40) {
     pcVar9 = va("Entity %i is not a target.");
-    Scr_Error(COM_ERR_1647,param_1,pcVar9);
+    Scr_Error(COM_ERR_1647,scrContext,pcVar9);
   }
   pgVar8 = GScr_GetEntity(1);
   if ((pgVar8->s).eType != ET_PLAYER) {
     pcVar9 = va("Entity %i is not a player entity.");
-    Scr_Error(COM_ERR_1648,param_1,pcVar9);
+    Scr_Error(COM_ERR_1648,scrContext,pcVar9);
   }
   iVar4 = SV_Game_GetClientCount();
   if (4 < iVar4) {
@@ -1970,7 +1970,7 @@ void __cdecl Scr_Target_SetPlayerVisibility(scrContext_t *param_1,bool param_2)
     uVar5 = 4;
   }
   uVar6 = s_targGlob.targets[uVar3].flags;
-  if (param_2) {
+  if (makingVisible) {
     uVar6 = ~uVar5 & uVar6;
   }
   else {
@@ -1999,10 +1999,10 @@ void __cdecl Scr_Target_SetPlayerVisibility(scrContext_t *param_1,bool param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Target_HideFromPlayer(scrContext_t *param_1)
+void __cdecl Scr_Target_HideFromPlayer(scrContext_t *scrContext)
 
 {
-  Scr_Target_SetPlayerVisibility(param_1,false);
+  Scr_Target_SetPlayerVisibility(scrContext,false);
   return;
 }
 
@@ -2016,10 +2016,10 @@ void __cdecl Scr_Target_HideFromPlayer(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_Target_ShowToPlayer(scrContext_t *param_1)
+void __cdecl Scr_Target_ShowToPlayer(scrContext_t *scrContext)
 
 {
-  Scr_Target_SetPlayerVisibility(param_1,true);
+  Scr_Target_SetPlayerVisibility(scrContext,true);
   return;
 }
 
@@ -2048,7 +2048,7 @@ void __cdecl Scr_Target_ShowToPlayer(scrContext_t *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-void __cdecl Scr_Target_SetScaledRenderMode(scrContext_t *param_1)
+void __cdecl Scr_Target_SetScaledRenderMode(scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -2057,24 +2057,24 @@ void __cdecl Scr_Target_SetScaledRenderMode(scrContext_t *param_1)
   uint uVar4;
   int iVar5;
   ConfigString CVar6;
-  gentity_s *pgVar7;
-  char *pcVar8;
+  gentity_s *ent;
+  char *pcVar7;
   undefined1 auStack_438 [32];
   char local_418 [1024];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_438;
-  uVar4 = Scr_GetNumParam(param_1);
+  uVar4 = Scr_GetNumParam(scrContext);
   if (uVar4 < 2) {
-    Scr_Error(COM_ERR_1649,param_1,"Too few arguments\n");
+    Scr_Error(COM_ERR_1649,scrContext,"Too few arguments\n");
   }
-  pgVar7 = GScr_GetEntity(0);
-  uVar4 = GetTargetIdx(pgVar7);
+  ent = GScr_GetEntity(0);
+  uVar4 = GetTargetIdx(ent);
   if (uVar4 == 0x40) {
-    pcVar8 = va("Entity %i is not a target");
-    Scr_Error(COM_ERR_1650,param_1,pcVar8);
+    pcVar7 = va("Entity %i is not a target");
+    Scr_Error(COM_ERR_1650,scrContext,pcVar7);
   }
-  iVar5 = Scr_GetInt(param_1,1);
+  iVar5 = Scr_GetInt(scrContext,1);
   uVar2 = s_targGlob.targets[uVar4].flags;
   uVar3 = uVar2 & 0xffffffbf;
   if (iVar5 != 0) {
@@ -2085,8 +2085,8 @@ void __cdecl Scr_Target_SetScaledRenderMode(scrContext_t *param_1)
   if (bVar1 == false) {
     CVar6 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar4);
     SV_GetConfigstring(CVar6,local_418,0x400);
-    pcVar8 = va("%i");
-    Info_SetValueForKey(local_418,"flags",pcVar8);
+    pcVar7 = va("%i");
+    Info_SetValueForKey(local_418,"flags",pcVar7);
     CVar6 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar4);
     SV_SetConfigstring(CVar6,local_418);
   }
@@ -2118,7 +2118,7 @@ void __cdecl Scr_Target_SetScaledRenderMode(scrContext_t *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-void __cdecl Scr_Target_DrawCornersOnly(scrContext_t *param_1)
+void __cdecl Scr_Target_DrawCornersOnly(scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -2127,24 +2127,24 @@ void __cdecl Scr_Target_DrawCornersOnly(scrContext_t *param_1)
   uint uVar4;
   int iVar5;
   ConfigString CVar6;
-  gentity_s *pgVar7;
-  char *pcVar8;
+  gentity_s *ent;
+  char *pcVar7;
   undefined1 auStack_438 [32];
   char local_418 [1024];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_438;
-  uVar4 = Scr_GetNumParam(param_1);
+  uVar4 = Scr_GetNumParam(scrContext);
   if (uVar4 == 0) {
-    Scr_Error(COM_ERR_1651,param_1,"Too few arguments\n");
+    Scr_Error(COM_ERR_1651,scrContext,"Too few arguments\n");
   }
-  pgVar7 = GScr_GetEntity(0);
-  uVar4 = GetTargetIdx(pgVar7);
+  ent = GScr_GetEntity(0);
+  uVar4 = GetTargetIdx(ent);
   if (uVar4 == 0x40) {
-    pcVar8 = va("Entity %i is not a target");
-    Scr_Error(COM_ERR_1652,param_1,pcVar8);
+    pcVar7 = va("Entity %i is not a target");
+    Scr_Error(COM_ERR_1652,scrContext,pcVar7);
   }
-  iVar5 = Scr_GetInt(param_1,1);
+  iVar5 = Scr_GetInt(scrContext,1);
   uVar2 = s_targGlob.targets[uVar4].flags;
   uVar3 = uVar2 & 0xffffff7f;
   if (iVar5 != 0) {
@@ -2155,8 +2155,8 @@ void __cdecl Scr_Target_DrawCornersOnly(scrContext_t *param_1)
   if (bVar1 == false) {
     CVar6 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar4);
     SV_GetConfigstring(CVar6,local_418,0x400);
-    pcVar8 = va("%i");
-    Info_SetValueForKey(local_418,"flags",pcVar8);
+    pcVar7 = va("%i");
+    Info_SetValueForKey(local_418,"flags",pcVar7);
     CVar6 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar4);
     SV_SetConfigstring(CVar6,local_418);
   }
@@ -2188,48 +2188,48 @@ void __cdecl Scr_Target_DrawCornersOnly(scrContext_t *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-void __cdecl Scr_Target_DrawSquare(scrContext_t *param_1)
+void __cdecl Scr_Target_DrawSquare(scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
   uint uVar3;
   ConfigString CVar4;
-  gentity_s *pgVar5;
-  char *pcVar6;
-  float fVar7;
+  gentity_s *ent;
+  char *pcVar5;
+  float fVar6;
   undefined1 auStack_438 [32];
   char local_418 [1024];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_438;
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 == 0) {
-    Scr_Error(COM_ERR_1653,param_1,"Too few arguments\n");
+    Scr_Error(COM_ERR_1653,scrContext,"Too few arguments\n");
   }
-  pgVar5 = GScr_GetEntity(0);
-  uVar2 = GetTargetIdx(pgVar5);
+  ent = GScr_GetEntity(0);
+  uVar2 = GetTargetIdx(ent);
   if (uVar2 == 0x40) {
-    pcVar6 = va("Entity %i is not a target");
-    Scr_Error(COM_ERR_1654,param_1,pcVar6);
+    pcVar5 = va("Entity %i is not a target");
+    Scr_Error(COM_ERR_1654,scrContext,pcVar5);
   }
   s_targGlob.targets[uVar2].flags = s_targGlob.targets[uVar2].flags & 0xffffffbfU | 0x400;
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 < 2) {
-    fVar7 = -1.0;
+    fVar6 = -1.0;
   }
   else {
-    fVar7 = Scr_GetFloat(param_1,1);
+    fVar6 = Scr_GetFloat(scrContext,1);
   }
   bVar1 = s_targGlob.targets[uVar2].delayFlush;
-  s_targGlob.targets[uVar2].entRadius = fVar7;
+  s_targGlob.targets[uVar2].entRadius = fVar6;
   if (bVar1 == false) {
     CVar4 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar2);
     SV_GetConfigstring(CVar4,local_418,0x400);
-    pcVar6 = va("%i");
-    Info_SetValueForKey(local_418,"flags",pcVar6);
-    pcVar6 = va("%.2f");
-    Info_SetValueForKey(local_418,"entradius",pcVar6);
+    pcVar5 = va("%i");
+    Info_SetValueForKey(local_418,"flags",pcVar5);
+    pcVar5 = va("%.2f");
+    Info_SetValueForKey(local_418,"entradius",pcVar5);
     CVar4 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar2);
     SV_SetConfigstring(CVar4,local_418);
   }
@@ -2261,36 +2261,36 @@ void __cdecl Scr_Target_DrawSquare(scrContext_t *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-void __cdecl Scr_Target_DrawSingle(scrContext_t *param_1)
+void __cdecl Scr_Target_DrawSingle(scrContext_t *scrContext)
 
 {
   int *piVar1;
   uint uVar2;
   ConfigString CVar3;
-  gentity_s *pgVar4;
-  char *pcVar5;
+  gentity_s *ent;
+  char *pcVar4;
   undefined1 auStack_438 [32];
   char local_418 [1024];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_438;
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 == 0) {
-    Scr_Error(COM_ERR_1655,param_1,"Too few arguments\n");
+    Scr_Error(COM_ERR_1655,scrContext,"Too few arguments\n");
   }
-  pgVar4 = GScr_GetEntity(0);
-  uVar2 = GetTargetIdx(pgVar4);
+  ent = GScr_GetEntity(0);
+  uVar2 = GetTargetIdx(ent);
   if (uVar2 == 0x40) {
-    pcVar5 = va("Entity %i is not a target");
-    Scr_Error(COM_ERR_1656,param_1,pcVar5);
+    pcVar4 = va("Entity %i is not a target");
+    Scr_Error(COM_ERR_1656,scrContext,pcVar4);
   }
   piVar1 = &s_targGlob.targets[uVar2].flags;
   *piVar1 = *piVar1 | 0x800;
   if (s_targGlob.targets[uVar2].delayFlush == false) {
     CVar3 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar2);
     SV_GetConfigstring(CVar3,local_418,0x400);
-    pcVar5 = va("%i");
-    Info_SetValueForKey(local_418,"flags",pcVar5);
+    pcVar4 = va("%i");
+    Info_SetValueForKey(local_418,"flags",pcVar4);
     CVar3 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar2);
     SV_SetConfigstring(CVar3,local_418);
   }
@@ -2322,7 +2322,7 @@ void __cdecl Scr_Target_DrawSingle(scrContext_t *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-void __cdecl Scr_Target_SetMinSize(scrContext_t *param_1)
+void __cdecl Scr_Target_SetMinSize(scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -2331,26 +2331,26 @@ void __cdecl Scr_Target_SetMinSize(scrContext_t *param_1)
   uint uVar4;
   int iVar5;
   ConfigString CVar6;
-  gentity_s *pgVar7;
-  char *pcVar8;
+  gentity_s *ent;
+  char *pcVar7;
   undefined1 auStack_438 [32];
   char local_418 [1024];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_438;
-  uVar4 = Scr_GetNumParam(param_1);
+  uVar4 = Scr_GetNumParam(scrContext);
   if (uVar4 < 3) {
-    Scr_Error(COM_ERR_1657,param_1,"Too few arguments\n");
+    Scr_Error(COM_ERR_1657,scrContext,"Too few arguments\n");
   }
-  pgVar7 = GScr_GetEntity(0);
-  uVar4 = GetTargetIdx(pgVar7);
+  ent = GScr_GetEntity(0);
+  uVar4 = GetTargetIdx(ent);
   if (uVar4 == 0x40) {
-    pcVar8 = va("Entity %i is not a target");
-    Scr_Error(COM_ERR_1658,param_1,pcVar8);
+    pcVar7 = va("Entity %i is not a target");
+    Scr_Error(COM_ERR_1658,scrContext,pcVar7);
   }
-  iVar5 = Scr_GetInt(param_1,1);
+  iVar5 = Scr_GetInt(scrContext,1);
   s_targGlob.targets[uVar4].minSize = iVar5;
-  iVar5 = Scr_GetInt(param_1,2);
+  iVar5 = Scr_GetInt(scrContext,2);
   uVar2 = s_targGlob.targets[uVar4].flags;
   uVar3 = uVar2 & 0xfffffeff;
   if (iVar5 != 0) {
@@ -2361,10 +2361,10 @@ void __cdecl Scr_Target_SetMinSize(scrContext_t *param_1)
   if (bVar1 == false) {
     CVar6 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar4);
     SV_GetConfigstring(CVar6,local_418,0x400);
-    pcVar8 = va("%i");
-    Info_SetValueForKey(local_418,"minsize",pcVar8);
-    pcVar8 = va("%i");
-    Info_SetValueForKey(local_418,"flags",pcVar8);
+    pcVar7 = va("%i");
+    Info_SetValueForKey(local_418,"minsize",pcVar7);
+    pcVar7 = va("%i");
+    Info_SetValueForKey(local_418,"flags",pcVar7);
     CVar6 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar4);
     SV_SetConfigstring(CVar6,local_418);
   }
@@ -2396,38 +2396,38 @@ void __cdecl Scr_Target_SetMinSize(scrContext_t *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-void __cdecl Scr_Target_SetMaxSize(scrContext_t *param_1)
+void __cdecl Scr_Target_SetMaxSize(scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
   int iVar3;
   ConfigString CVar4;
-  gentity_s *pgVar5;
-  char *pcVar6;
+  gentity_s *ent;
+  char *pcVar5;
   undefined1 auStack_438 [32];
   char local_418 [1024];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_438;
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 < 2) {
-    Scr_Error(COM_ERR_1659,param_1,"Too few arguments\n");
+    Scr_Error(COM_ERR_1659,scrContext,"Too few arguments\n");
   }
-  pgVar5 = GScr_GetEntity(0);
-  uVar2 = GetTargetIdx(pgVar5);
+  ent = GScr_GetEntity(0);
+  uVar2 = GetTargetIdx(ent);
   if (uVar2 == 0x40) {
-    pcVar6 = va("Entity %i is not a target");
-    Scr_Error(COM_ERR_1660,param_1,pcVar6);
+    pcVar5 = va("Entity %i is not a target");
+    Scr_Error(COM_ERR_1660,scrContext,pcVar5);
   }
-  iVar3 = Scr_GetInt(param_1,1);
+  iVar3 = Scr_GetInt(scrContext,1);
   bVar1 = s_targGlob.targets[uVar2].delayFlush;
   s_targGlob.targets[uVar2].maxSize = iVar3;
   if (bVar1 == false) {
     CVar4 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar2);
     SV_GetConfigstring(CVar4,local_418,0x400);
-    pcVar6 = va("%i");
-    Info_SetValueForKey(local_418,"maxsize",pcVar6);
+    pcVar5 = va("%i");
+    Info_SetValueForKey(local_418,"maxsize",pcVar5);
     CVar4 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar2);
     SV_SetConfigstring(CVar4,local_418);
   }
@@ -2459,7 +2459,7 @@ void __cdecl Scr_Target_SetMaxSize(scrContext_t *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-void __cdecl Scr_Target_SetColor(scrContext_t *param_1)
+void __cdecl Scr_Target_SetColor(scrContext_t *scrContext)
 
 {
   int *piVar1;
@@ -2468,12 +2468,12 @@ void __cdecl Scr_Target_SetColor(scrContext_t *param_1)
   uint uVar4;
   uint uVar5;
   ConfigString CVar6;
-  gentity_s *pgVar7;
-  char *pcVar8;
-  uchar uVar9;
+  gentity_s *ent;
+  char *pcVar7;
+  uchar uVar8;
+  int iVar9;
   int iVar10;
-  int iVar11;
-  undefined1 auVar12 [16];
+  undefined1 auVar11 [16];
   undefined1 auStack_478 [32];
   uint local_458;
   vec3_t local_448;
@@ -2482,74 +2482,74 @@ void __cdecl Scr_Target_SetColor(scrContext_t *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_478;
-  uVar4 = Scr_GetNumParam(param_1);
+  uVar4 = Scr_GetNumParam(scrContext);
   if (uVar4 < 2) {
-    Scr_Error(COM_ERR_1661,param_1,"Too few arguments\n");
+    Scr_Error(COM_ERR_1661,scrContext,"Too few arguments\n");
   }
-  pgVar7 = GScr_GetEntity(0);
-  uVar4 = GetTargetIdx(pgVar7);
+  ent = GScr_GetEntity(0);
+  uVar4 = GetTargetIdx(ent);
   if (uVar4 == 0x40) {
-    pcVar8 = va("Entity %i is not a target");
-    Scr_Error(COM_ERR_1662,param_1,pcVar8);
+    pcVar7 = va("Entity %i is not a target");
+    Scr_Error(COM_ERR_1662,scrContext,pcVar7);
   }
-  Scr_GetVector(param_1,1,&local_448);
+  Scr_GetVector(scrContext,1,&local_448);
   local_43c = 1.0;
-  uVar5 = Scr_GetNumParam(param_1);
+  uVar5 = Scr_GetNumParam(scrContext);
   if (1 < uVar5) {
-    local_43c = Scr_GetFloat(param_1,2);
+    local_43c = Scr_GetFloat(scrContext,2);
   }
-  auVar12._0_12_ = ZEXT812(0);
-  auVar12._12_4_ = 0;
-  auVar2 = vroundss_avx(auVar12,ZEXT416((uint)(local_448.v[0] * 255.0 + 0.5)),1);
-  auVar3 = vroundss_avx(auVar12,ZEXT416((uint)(local_448.v[1] * 255.0 + 0.5)),1);
-  iVar11 = (int)auVar2._0_4_;
+  auVar11._0_12_ = ZEXT812(0);
+  auVar11._12_4_ = 0;
+  auVar2 = vroundss_avx(auVar11,ZEXT416((uint)(local_448.v[0] * 255.0 + 0.5)),1);
+  auVar3 = vroundss_avx(auVar11,ZEXT416((uint)(local_448.v[1] * 255.0 + 0.5)),1);
+  iVar10 = (int)auVar2._0_4_;
   if (0xff < (int)auVar2._0_4_) {
-    iVar11 = 0xff;
+    iVar10 = 0xff;
   }
-  iVar10 = (int)auVar3._0_4_;
-  uVar9 = (uchar)iVar11;
-  if (iVar11 < 0) {
-    uVar9 = '\0';
+  iVar9 = (int)auVar3._0_4_;
+  uVar8 = (uchar)iVar10;
+  if (iVar10 < 0) {
+    uVar8 = '\0';
   }
-  s_targGlob.targets[uVar4].color[0] = uVar9;
+  s_targGlob.targets[uVar4].color[0] = uVar8;
+  if (0xff < iVar9) {
+    iVar9 = 0xff;
+  }
+  uVar8 = (uchar)iVar9;
+  if (iVar9 < 0) {
+    uVar8 = '\0';
+  }
+  s_targGlob.targets[uVar4].color[1] = uVar8;
+  auVar2 = vroundss_avx(auVar11,ZEXT416((uint)(local_448.v[2] * 255.0 + 0.5)),1);
+  iVar10 = (int)auVar2._0_4_;
   if (0xff < iVar10) {
     iVar10 = 0xff;
   }
-  uVar9 = (uchar)iVar10;
+  uVar8 = (uchar)iVar10;
   if (iVar10 < 0) {
-    uVar9 = '\0';
+    uVar8 = '\0';
   }
-  s_targGlob.targets[uVar4].color[1] = uVar9;
-  auVar2 = vroundss_avx(auVar12,ZEXT416((uint)(local_448.v[2] * 255.0 + 0.5)),1);
-  iVar11 = (int)auVar2._0_4_;
-  if (0xff < iVar11) {
-    iVar11 = 0xff;
+  s_targGlob.targets[uVar4].color[2] = uVar8;
+  auVar2 = vroundss_avx(auVar11,ZEXT416((uint)(local_43c * 255.0 + 0.5)),1);
+  iVar10 = (int)auVar2._0_4_;
+  if (0xff < iVar10) {
+    iVar10 = 0xff;
   }
-  uVar9 = (uchar)iVar11;
-  if (iVar11 < 0) {
-    uVar9 = '\0';
+  uVar8 = (uchar)iVar10;
+  if (iVar10 < 0) {
+    uVar8 = '\0';
   }
-  s_targGlob.targets[uVar4].color[2] = uVar9;
-  auVar2 = vroundss_avx(auVar12,ZEXT416((uint)(local_43c * 255.0 + 0.5)),1);
-  iVar11 = (int)auVar2._0_4_;
-  if (0xff < iVar11) {
-    iVar11 = 0xff;
-  }
-  uVar9 = (uchar)iVar11;
-  if (iVar11 < 0) {
-    uVar9 = '\0';
-  }
-  s_targGlob.targets[uVar4].color[3] = uVar9;
+  s_targGlob.targets[uVar4].color[3] = uVar8;
   piVar1 = &s_targGlob.targets[uVar4].flags;
   *piVar1 = *piVar1 | 0x200;
   if (s_targGlob.targets[uVar4].delayFlush == false) {
     CVar6 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar4);
     SV_GetConfigstring(CVar6,local_438,0x400);
     local_458 = (uint)s_targGlob.targets[uVar4].color[3];
-    pcVar8 = va("%i %i %i %i");
-    Info_SetValueForKey(local_438,"color",pcVar8);
-    pcVar8 = va("%i");
-    Info_SetValueForKey(local_438,"flags",pcVar8);
+    pcVar7 = va("%i %i %i %i");
+    Info_SetValueForKey(local_438,"color",pcVar7);
+    pcVar7 = va("%i");
+    Info_SetValueForKey(local_438,"flags",pcVar7);
     CVar6 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar4);
     SV_SetConfigstring(CVar6,local_438);
   }
@@ -2581,88 +2581,88 @@ void __cdecl Scr_Target_SetColor(scrContext_t *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-void __cdecl Scr_Target_SetDelay(scrContext_t *param_1)
+void __cdecl Scr_Target_SetDelay(scrContext_t *scrContext)
 
 {
   uint uVar1;
   uint uVar2;
   ConfigString CVar3;
-  gentity_s *pgVar4;
-  char *pcVar5;
+  gentity_s *ent;
+  char *pcVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
   undefined1 auStack_468 [32];
   int local_448;
   char local_438 [1024];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_468;
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 < 2) {
-    Scr_Error(COM_ERR_1663,param_1,"Too few arguments\n");
+    Scr_Error(COM_ERR_1663,scrContext,"Too few arguments\n");
   }
-  pgVar4 = GScr_GetEntity(0);
-  uVar1 = GetTargetIdx(pgVar4);
+  ent = GScr_GetEntity(0);
+  uVar1 = GetTargetIdx(ent);
   if (uVar1 == 0x40) {
-    pcVar5 = va("Entity %i is not a target");
-    Scr_Error(COM_ERR_1664,param_1,pcVar5);
+    pcVar4 = va("Entity %i is not a target");
+    Scr_Error(COM_ERR_1664,scrContext,pcVar4);
   }
-  fVar6 = Scr_GetFloat(param_1,1);
-  fVar7 = 0.0;
-  s_targGlob.targets[uVar1].delay = fVar6;
-  if ((fVar6 < 0.0) || (1.0 < fVar6)) {
-    pcVar5 = va("Delay value out of range (0 .. 1) %f");
-    Scr_Error(COM_ERR_1665,param_1,pcVar5);
+  fVar5 = Scr_GetFloat(scrContext,1);
+  fVar6 = 0.0;
+  s_targGlob.targets[uVar1].delay = fVar5;
+  if ((fVar5 < 0.0) || (1.0 < fVar5)) {
+    pcVar4 = va("Delay value out of range (0 .. 1) %f");
+    Scr_Error(COM_ERR_1665,scrContext,pcVar4);
   }
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 < 3) {
-    fVar6 = 0.0;
+    fVar5 = 0.0;
   }
   else {
-    fVar6 = Scr_GetFloat(param_1,2);
+    fVar5 = Scr_GetFloat(scrContext,2);
   }
-  fVar8 = 1000.0;
-  s_targGlob.targets[uVar1].popRadiusInner = fVar6;
-  if ((fVar6 < fVar7) || (1000.0 < fVar6)) {
-    pcVar5 = va("Pause inner radius out of range (0 .. 1000) %f");
-    Scr_Error(COM_ERR_1666,param_1,pcVar5);
+  fVar7 = 1000.0;
+  s_targGlob.targets[uVar1].popRadiusInner = fVar5;
+  if ((fVar5 < fVar6) || (1000.0 < fVar5)) {
+    pcVar4 = va("Pause inner radius out of range (0 .. 1000) %f");
+    Scr_Error(COM_ERR_1666,scrContext,pcVar4);
   }
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 < 4) {
-    fVar6 = 0.0;
+    fVar5 = 0.0;
   }
   else {
-    fVar6 = Scr_GetFloat(param_1,3);
+    fVar5 = Scr_GetFloat(scrContext,3);
   }
-  s_targGlob.targets[uVar1].popRadiusOuter = fVar6;
-  if ((fVar6 < fVar7) || (fVar8 < fVar6)) {
-    pcVar5 = va("Pause outer radius out of range (0 .. 1000) %f");
-    Scr_Error(COM_ERR_1667,param_1,pcVar5);
-    fVar6 = s_targGlob.targets[uVar1].popRadiusOuter;
+  s_targGlob.targets[uVar1].popRadiusOuter = fVar5;
+  if ((fVar5 < fVar6) || (fVar7 < fVar5)) {
+    pcVar4 = va("Pause outer radius out of range (0 .. 1000) %f");
+    Scr_Error(COM_ERR_1667,scrContext,pcVar4);
+    fVar5 = s_targGlob.targets[uVar1].popRadiusOuter;
   }
-  if (fVar6 < s_targGlob.targets[uVar1].popRadiusInner) {
-    pcVar5 = va("Pause outer radius must be >= the inner radius (%f < %f)");
-    Scr_Error(COM_ERR_1668,param_1,pcVar5);
+  if (fVar5 < s_targGlob.targets[uVar1].popRadiusInner) {
+    pcVar4 = va("Pause outer radius must be >= the inner radius (%f < %f)");
+    Scr_Error(COM_ERR_1668,scrContext,pcVar4);
   }
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 < 5) {
-    fVar6 = 0.0;
+    fVar5 = 0.0;
   }
   else {
-    fVar6 = Scr_GetFloat(param_1,4);
+    fVar5 = Scr_GetFloat(scrContext,4);
   }
-  s_targGlob.targets[uVar1].popRadiusInnerWaitTime = fVar6;
-  if ((fVar6 < fVar7) || (fVar8 < fVar6)) {
-    pcVar5 = va("Pause inner radius wait time out of range (0 .. 1000) %f");
-    Scr_Error(COM_ERR_1669,param_1,pcVar5);
+  s_targGlob.targets[uVar1].popRadiusInnerWaitTime = fVar5;
+  if ((fVar5 < fVar6) || (fVar7 < fVar5)) {
+    pcVar4 = va("Pause inner radius wait time out of range (0 .. 1000) %f");
+    Scr_Error(COM_ERR_1669,scrContext,pcVar4);
   }
   if (s_targGlob.targets[uVar1].delayFlush == false) {
     CVar3 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar1);
     SV_GetConfigstring(CVar3,local_438,0x400);
-    local_448 = (int)(fVar8 * s_targGlob.targets[uVar1].popRadiusInnerWaitTime);
-    pcVar5 = va("%i %i %i %i");
-    Info_SetValueForKey(local_438,"delay",pcVar5);
+    local_448 = (int)(fVar7 * s_targGlob.targets[uVar1].popRadiusInnerWaitTime);
+    pcVar4 = va("%i %i %i %i");
+    Info_SetValueForKey(local_438,"delay",pcVar4);
     CVar3 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar1);
     SV_SetConfigstring(CVar3,local_438);
   }
@@ -2694,7 +2694,7 @@ void __cdecl Scr_Target_SetDelay(scrContext_t *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-void __cdecl Scr_Target_DrawOnRadar(scrContext_t *param_1)
+void __cdecl Scr_Target_DrawOnRadar(scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -2703,23 +2703,23 @@ void __cdecl Scr_Target_DrawOnRadar(scrContext_t *param_1)
   uint uVar4;
   int iVar5;
   ConfigString CVar6;
-  gentity_s *pgVar7;
-  char *pcVar8;
+  gentity_s *ent;
+  char *pcVar7;
   undefined1 auStack_438 [32];
   char local_418 [1024];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_438;
-  uVar4 = Scr_GetNumParam(param_1);
+  uVar4 = Scr_GetNumParam(scrContext);
   if (uVar4 < 2) {
-    Scr_Error(COM_ERR_1670,param_1,"Too few arguments\n");
+    Scr_Error(COM_ERR_1670,scrContext,"Too few arguments\n");
   }
-  pgVar7 = GScr_GetEntity(0);
-  iVar5 = Scr_GetInt(param_1,1);
-  uVar4 = GetTargetIdx(pgVar7);
+  ent = GScr_GetEntity(0);
+  iVar5 = Scr_GetInt(scrContext,1);
+  uVar4 = GetTargetIdx(ent);
   if (uVar4 == 0x40) {
-    pcVar8 = va("Entity %i is not a target");
-    Scr_Error(COM_ERR_1671,param_1,pcVar8);
+    pcVar7 = va("Entity %i is not a target");
+    Scr_Error(COM_ERR_1671,scrContext,pcVar7);
   }
   uVar2 = s_targGlob.targets[uVar4].flags;
   uVar3 = uVar2 | 0x1000;
@@ -2731,8 +2731,8 @@ void __cdecl Scr_Target_DrawOnRadar(scrContext_t *param_1)
   if (bVar1 == false) {
     CVar6 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar4);
     SV_GetConfigstring(CVar6,local_418,0x400);
-    pcVar8 = va("%i");
-    Info_SetValueForKey(local_418,"flags",pcVar8);
+    pcVar7 = va("%i");
+    Info_SetValueForKey(local_418,"flags",pcVar7);
     CVar6 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar4);
     SV_SetConfigstring(CVar6,local_418);
   }
@@ -2769,42 +2769,42 @@ void __cdecl Scr_Target_DrawOnRadar(scrContext_t *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-void __cdecl Scr_Target_SetRadarCenter(scrContext_t *param_1)
+void __cdecl Scr_Target_SetRadarCenter(scrContext_t *scrContext)
 
 {
   ushort uVar1;
   uint uVar2;
   int iVar3;
   ConfigString CVar4;
-  gentity_s *pgVar5;
-  char *pcVar6;
-  int *piVar7;
-  longlong lVar8;
+  gentity_s *ent;
+  char *pcVar5;
+  int *piVar6;
+  longlong lVar7;
   undefined1 auStackY_488 [32];
   char local_438 [1024];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_488;
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 < 2) {
-    Scr_Error(COM_ERR_1672,param_1,"Too few arguments\n");
+    Scr_Error(COM_ERR_1672,scrContext,"Too few arguments\n");
   }
-  pgVar5 = GScr_GetEntity(0);
-  iVar3 = Scr_GetInt(param_1,1);
-  uVar2 = GetTargetIdx(pgVar5);
+  ent = GScr_GetEntity(0);
+  iVar3 = Scr_GetInt(scrContext,1);
+  uVar2 = GetTargetIdx(ent);
   if (uVar2 == 0x40) {
-    pcVar6 = va("Entity %i is not a target");
-    Scr_Error(COM_ERR_1673,param_1,pcVar6);
+    pcVar5 = va("Entity %i is not a target");
+    Scr_Error(COM_ERR_1673,scrContext,pcVar5);
   }
   if (iVar3 == 0) {
-    piVar7 = &s_targGlob.targets[uVar2].flags;
-    *piVar7 = *piVar7 & 0xffffdfff;
+    piVar6 = &s_targGlob.targets[uVar2].flags;
+    *piVar6 = *piVar6 & 0xffffdfff;
   }
   else {
-    piVar7 = &s_targGlob.targets[0].flags;
+    piVar6 = &s_targGlob.targets[0].flags;
     iVar3 = 0;
     do {
-      uVar1 = (((target_t *)(piVar7 + -0xf))->ent).number;
+      uVar1 = (((target_t *)(piVar6 + -0xf))->ent).number;
       if (uVar1 != 0) {
         if (0x7ff < uVar1 - 1) {
                     /* WARNING: Subroutine does not return */
@@ -2817,42 +2817,42 @@ void __cdecl Scr_Target_SetRadarCenter(scrContext_t *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        lVar8 = (ulonglong)uVar1 - 1;
-        if (g_entities[lVar8].r.isInUse != g_entityIsInUse[lVar8]) {
+        lVar7 = (ulonglong)uVar1 - 1;
+        if (g_entities[lVar7].r.isInUse != g_entityIsInUse[lVar7]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                              ASSERT_TYPE_ASSERT,
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if (g_entityIsInUse[lVar8] == '\0') {
+        if (g_entityIsInUse[lVar7] == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd8,
                              ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                              "%s\n\t( number - 1 ) = %i");
         }
-        if (((((target_t *)(piVar7 + -0xf))->ent).number != 0) && (((uint)*piVar7 >> 0xd & 1) != 0))
+        if (((((target_t *)(piVar6 + -0xf))->ent).number != 0) && (((uint)*piVar6 >> 0xd & 1) != 0))
         {
-          *piVar7 = *piVar7 & 0xffffdfff;
+          *piVar6 = *piVar6 & 0xffffdfff;
           CVar4 = BG_ConfigStrings_ConfigStringOffset(0xfae,iVar3);
           SV_GetConfigstring(CVar4,local_438,0x400);
-          pcVar6 = va("%i");
-          Info_SetValueForKey(local_438,"flags",pcVar6);
+          pcVar5 = va("%i");
+          Info_SetValueForKey(local_438,"flags",pcVar5);
           CVar4 = BG_ConfigStrings_ConfigStringOffset(0xfae,iVar3);
           SV_SetConfigstring(CVar4,local_438);
         }
       }
       iVar3 = iVar3 + 1;
-      piVar7 = piVar7 + 0x10;
+      piVar6 = piVar6 + 0x10;
     } while (iVar3 < 0x40);
-    piVar7 = &s_targGlob.targets[uVar2].flags;
-    *piVar7 = *piVar7 | 0x2000;
+    piVar6 = &s_targGlob.targets[uVar2].flags;
+    *piVar6 = *piVar6 | 0x2000;
   }
   if (s_targGlob.targets[uVar2].delayFlush == false) {
     CVar4 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar2);
     SV_GetConfigstring(CVar4,local_438,0x400);
-    pcVar6 = va("%i");
-    Info_SetValueForKey(local_438,"flags",pcVar6);
+    pcVar5 = va("%i");
+    Info_SetValueForKey(local_438,"flags",pcVar5);
     CVar4 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar2);
     SV_SetConfigstring(CVar4,local_438);
   }
@@ -2884,7 +2884,7 @@ void __cdecl Scr_Target_SetRadarCenter(scrContext_t *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-void __cdecl Scr_Target_OffsetLocalSpace(scrContext_t *param_1)
+void __cdecl Scr_Target_OffsetLocalSpace(scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -2893,23 +2893,23 @@ void __cdecl Scr_Target_OffsetLocalSpace(scrContext_t *param_1)
   uint uVar4;
   int iVar5;
   ConfigString CVar6;
-  gentity_s *pgVar7;
-  char *pcVar8;
+  gentity_s *ent;
+  char *pcVar7;
   undefined1 auStack_438 [32];
   char local_418 [1024];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_438;
-  uVar4 = Scr_GetNumParam(param_1);
+  uVar4 = Scr_GetNumParam(scrContext);
   if (uVar4 < 2) {
-    Scr_Error(COM_ERR_1674,param_1,"Too few arguments\n");
+    Scr_Error(COM_ERR_1674,scrContext,"Too few arguments\n");
   }
-  pgVar7 = GScr_GetEntity(0);
-  iVar5 = Scr_GetInt(param_1,1);
-  uVar4 = GetTargetIdx(pgVar7);
+  ent = GScr_GetEntity(0);
+  iVar5 = Scr_GetInt(scrContext,1);
+  uVar4 = GetTargetIdx(ent);
   if (uVar4 == 0x40) {
-    pcVar8 = va("Entity %i is not a target");
-    Scr_Error(COM_ERR_1675,param_1,pcVar8);
+    pcVar7 = va("Entity %i is not a target");
+    Scr_Error(COM_ERR_1675,scrContext,pcVar7);
   }
   uVar2 = s_targGlob.targets[uVar4].flags;
   uVar3 = uVar2 | 0x4000;
@@ -2921,8 +2921,8 @@ void __cdecl Scr_Target_OffsetLocalSpace(scrContext_t *param_1)
   if (bVar1 == false) {
     CVar6 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar4);
     SV_GetConfigstring(CVar6,local_418,0x400);
-    pcVar8 = va("%i");
-    Info_SetValueForKey(local_418,"flags",pcVar8);
+    pcVar7 = va("%i");
+    Info_SetValueForKey(local_418,"flags",pcVar7);
     CVar6 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar4);
     SV_SetConfigstring(CVar6,local_418);
   }
@@ -2954,7 +2954,7 @@ void __cdecl Scr_Target_OffsetLocalSpace(scrContext_t *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "ConfigString": Some values do not have unique names */
 
-void __cdecl Scr_Target_DrawRotated(scrContext_t *param_1)
+void __cdecl Scr_Target_DrawRotated(scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -2963,23 +2963,23 @@ void __cdecl Scr_Target_DrawRotated(scrContext_t *param_1)
   uint uVar4;
   int iVar5;
   ConfigString CVar6;
-  gentity_s *pgVar7;
-  char *pcVar8;
+  gentity_s *ent;
+  char *pcVar7;
   undefined1 auStack_438 [32];
   char local_418 [1024];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_438;
-  uVar4 = Scr_GetNumParam(param_1);
+  uVar4 = Scr_GetNumParam(scrContext);
   if (uVar4 < 2) {
-    Scr_Error(COM_ERR_1676,param_1,"Too few arguments\n");
+    Scr_Error(COM_ERR_1676,scrContext,"Too few arguments\n");
   }
-  pgVar7 = GScr_GetEntity(0);
-  iVar5 = Scr_GetInt(param_1,1);
-  uVar4 = GetTargetIdx(pgVar7);
+  ent = GScr_GetEntity(0);
+  iVar5 = Scr_GetInt(scrContext,1);
+  uVar4 = GetTargetIdx(ent);
   if (uVar4 == 0x40) {
-    pcVar8 = va("Entity %i is not a target");
-    Scr_Error(COM_ERR_1677,param_1,pcVar8);
+    pcVar7 = va("Entity %i is not a target");
+    Scr_Error(COM_ERR_1677,scrContext,pcVar7);
   }
   uVar2 = s_targGlob.targets[uVar4].flags;
   uVar3 = uVar2 | 0x8000;
@@ -2991,8 +2991,8 @@ void __cdecl Scr_Target_DrawRotated(scrContext_t *param_1)
   if (bVar1 == false) {
     CVar6 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar4);
     SV_GetConfigstring(CVar6,local_418,0x400);
-    pcVar8 = va("%i");
-    Info_SetValueForKey(local_418,"flags",pcVar8);
+    pcVar7 = va("%i");
+    Info_SetValueForKey(local_418,"flags",pcVar7);
     CVar6 = BG_ConfigStrings_ConfigStringOffset(0xfae,uVar4);
     SV_SetConfigstring(CVar6,local_418);
   }

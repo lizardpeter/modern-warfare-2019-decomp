@@ -2,19 +2,19 @@
 
 // 1435190A0  silk_init_encoder  (<external>/trees/iw8/code_source/external/opus/1.3/silk/init_encoder.c:46)
 
-int __cdecl silk_init_encoder(silk_encoder_state_FLP *param_1,int param_2)
+int __cdecl silk_init_encoder(silk_encoder_state_FLP *psEnc,int arch)
 
 {
   int iVar1;
   
-  memset(param_1,0,0x2768);
-  (param_1->sCmn).arch = param_2;
+  memset(psEnc,0,0x2768);
+  (psEnc->sCmn).arch = arch;
   iVar1 = silk_lin2log(0x3c0000);
-  (param_1->sCmn).first_frame_after_reset = 1;
+  (psEnc->sCmn).first_frame_after_reset = 1;
   iVar1 = (iVar1 + -0x800) * 0x100;
-  (param_1->sCmn).variable_HP_smth1_Q15 = iVar1;
-  (param_1->sCmn).variable_HP_smth2_Q15 = iVar1;
-  iVar1 = silk_VAD_Init(&(param_1->sCmn).sVAD);
+  (psEnc->sCmn).variable_HP_smth1_Q15 = iVar1;
+  (psEnc->sCmn).variable_HP_smth2_Q15 = iVar1;
+  iVar1 = silk_VAD_Init(&(psEnc->sCmn).sVAD);
   return iVar1;
 }
 

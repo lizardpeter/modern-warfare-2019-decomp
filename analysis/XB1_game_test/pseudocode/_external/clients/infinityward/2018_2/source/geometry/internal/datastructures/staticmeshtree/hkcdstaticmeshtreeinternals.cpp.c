@@ -4,49 +4,48 @@
 
 TriangleRef * __thiscall
 hkcdStaticMeshTree::BuildStepUtils::TriangleRef::TriangleRef
-          (TriangleRef *this,int param_1,int param_2,int param_3,int param_4)
+          (TriangleRef *this,int a,int b,int c,int i)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_1 < param_2) {
+  if (a < b) {
     iVar2 = 2;
-    if (param_1 < param_3) {
+    if (a < c) {
       iVar2 = 0;
     }
   }
   else {
-    iVar2 = (param_3 <= param_2) + 1;
+    iVar2 = (c <= b) + 1;
   }
-  this->m_index = param_4;
-  for (; iVar1 = param_1, iVar2 != 0; iVar2 = iVar2 + -1) {
-    param_1 = param_2;
-    param_2 = param_3;
-    param_3 = iVar1;
+  this->m_index = i;
+  for (; iVar1 = a, iVar2 != 0; iVar2 = iVar2 + -1) {
+    a = b;
+    b = c;
+    c = iVar1;
   }
   this->m_indices[0] = iVar1;
-  this->m_indices[1] = param_2;
-  this->m_indices[2] = param_3;
-  this->m_hash = param_2 * 0x46de9ab ^ iVar1 * 0x35b61cf ^ param_3 * 0x5843f03;
+  this->m_indices[1] = b;
+  this->m_indices[2] = c;
+  this->m_hash = b * 0x46de9ab ^ iVar1 * 0x35b61cf ^ c * 0x5843f03;
   return this;
 }
 
 
 // 14398F360  compare  (<external>/clients/infinityward/2018_2/source/geometry/internal/datastructures/staticmeshtree/hkcdstaticmeshtreeinternals.cpp:38)
 
-int __thiscall
-hkcdStaticMeshTree::BuildStepUtils::HalfEdge::compare(HalfEdge *this,HalfEdge *param_1)
+int __thiscall hkcdStaticMeshTree::BuildStepUtils::HalfEdge::compare(HalfEdge *this,HalfEdge *other)
 
 {
-  if (this->m_va < param_1->m_va) {
+  if (this->m_va < other->m_va) {
     return -1;
   }
-  if (this->m_va <= param_1->m_va) {
-    if (this->m_vb < param_1->m_vb) {
+  if (this->m_va <= other->m_va) {
+    if (this->m_vb < other->m_vb) {
       return -1;
     }
-    if (this->m_vb <= param_1->m_vb) {
+    if (this->m_vb <= other->m_vb) {
       return 0;
     }
   }
@@ -60,7 +59,7 @@ hkcdStaticMeshTree::BuildStepUtils::HalfEdge::compare(HalfEdge *this,HalfEdge *p
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __thiscall
-hkcdStaticMeshTree::BuildStepUtils::Quad::index(Quad *this,GeometryProvider *param_1,int param_2)
+hkcdStaticMeshTree::BuildStepUtils::Quad::index(Quad *this,GeometryProvider *provider,int i)
 
 {
   EdgeBase EVar1;
@@ -69,22 +68,22 @@ hkcdStaticMeshTree::BuildStepUtils::Quad::index(Quad *this,GeometryProvider *par
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  if (param_2 == 0) {
-    GeometryProvider::getIndices(param_1,this.m_triangle,local_28);
+  if (i == 0) {
+    GeometryProvider::getIndices(provider,this.m_triangle,local_28);
     return local_28[(int)((this->m_sides + 1) % 3)];
   }
-  if (param_2 == 1) {
-    GeometryProvider::getIndices(param_1,this.m_triangle,local_28);
+  if (i == 1) {
+    GeometryProvider::getIndices(provider,this.m_triangle,local_28);
     return local_28[(int)((this->m_sides + 2) % 3)];
   }
-  if (param_2 == 2) {
-    GeometryProvider::getIndices(param_1,this->m_edges[1].m_triangle,local_28);
+  if (i == 2) {
+    GeometryProvider::getIndices(provider,this->m_edges[1].m_triangle,local_28);
     return local_28[(int)(((this->m_edges + 1)->m_sides + 1) % 3)];
   }
-  if (param_2 != 3) {
+  if (i != 3) {
     return -1;
   }
-  GeometryProvider::getIndices(param_1,this->m_edges[1].m_triangle,local_28);
+  GeometryProvider::getIndices(provider,this->m_edges[1].m_triangle,local_28);
   return local_28[(int)(((this->m_edges + 1)->m_sides + 2) % 3)];
 }
 
@@ -109,32 +108,33 @@ hkcdStaticMeshTree::BuildStepUtils::QuantizersInfos::QuantizersInfos(QuantizersI
 
 bool __cdecl
 hkcdStaticMeshTree::BuildStepUtils::fetchPrimitiveIndices
-          (GeometryProvider *param_1,RootToSectionData *param_2,Quad *param_3,int param_4,
-          int param_5,int param_6,int param_7,int param_8,int *param_9,int *param_10)
+          (GeometryProvider *provider,RootToSectionData *rts,Quad *quads,int numQuads,
+          int sectionIndex,int primitiveIndex,int trianglesBase,int customsBase,int *indicesOut,
+          int *primitiveSourceIndicesOut)
 
 {
   int iVar1;
   Quad *this;
   
-  iVar1 = (int)param_2[param_5].m_data.m_data[param_6];
-  if (param_7 <= iVar1) {
-    param_10[1] = -1;
-    *param_10 = iVar1 - param_4;
-    GeometryProvider::getIndices(param_1,iVar1 - param_4,param_9);
-    param_9[3] = param_9[2];
+  iVar1 = (int)rts[sectionIndex].m_data.m_data[primitiveIndex];
+  if (trianglesBase <= iVar1) {
+    primitiveSourceIndicesOut[1] = -1;
+    *primitiveSourceIndicesOut = iVar1 - numQuads;
+    GeometryProvider::getIndices(provider,iVar1 - numQuads,indicesOut);
+    indicesOut[3] = indicesOut[2];
     return false;
   }
-  this = param_3 + iVar1;
-  *param_10 = this.m_triangle;
-  param_10[1] = this->m_edges[1].m_triangle;
-  iVar1 = Quad::index(this,param_1,0);
-  *param_9 = iVar1;
-  iVar1 = Quad::index(this,param_1,1);
-  param_9[1] = iVar1;
-  iVar1 = Quad::index(this,param_1,2);
-  param_9[2] = iVar1;
-  iVar1 = Quad::index(this,param_1,3);
-  param_9[3] = iVar1;
+  this = quads + iVar1;
+  *primitiveSourceIndicesOut = this.m_triangle;
+  primitiveSourceIndicesOut[1] = this->m_edges[1].m_triangle;
+  iVar1 = Quad::index(this,provider,0);
+  *indicesOut = iVar1;
+  iVar1 = Quad::index(this,provider,1);
+  indicesOut[1] = iVar1;
+  iVar1 = Quad::index(this,provider,2);
+  indicesOut[2] = iVar1;
+  iVar1 = Quad::index(this,provider,3);
+  indicesOut[3] = iVar1;
   return (this->m_isFlatConvex).m_bool != '\0';
 }
 

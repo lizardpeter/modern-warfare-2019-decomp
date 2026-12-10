@@ -4,16 +4,16 @@
 
 bool __cdecl
 bdAchievementRelativeTimestampType::deserialize
-          (bdStructBufferDeserializer *param_1,uint param_2,Enum *param_3)
+          (bdStructBufferDeserializer *deserializer,uint tag,Enum *value)
 
 {
   bool bVar1;
   ushort local_res20 [4];
   
   local_res20[0] = 0;
-  bVar1 = bdStructBufferDeserializer::readUInt16(param_1,param_2,local_res20);
+  bVar1 = bdStructBufferDeserializer::readUInt16(deserializer,tag,local_res20);
   if (bVar1) {
-    *param_3 = (uint)local_res20[0];
+    *value = (uint)local_res20[0];
     if ((local_res20[0] != NOW) && (2 < local_res20[0] - 1)) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdAchievementRelativeTimestampType",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementrelativetimestamp.cpp"
@@ -57,8 +57,8 @@ bdAchievementRelativeTimestampPeriodParams::bdAchievementRelativeTimestampPeriod
 
 bdAchievementRelativeTimestampPeriodParams * __thiscall
 bdAchievementRelativeTimestampPeriodParams::bdAchievementRelativeTimestampPeriodParams
-          (bdAchievementRelativeTimestampPeriodParams *this,uint param_1,uint param_2,uint param_3,
-          uint param_4,uint param_5)
+          (bdAchievementRelativeTimestampPeriodParams *this,uint seconds,uint minutes,uint hours,
+          uint days,uint weeks)
 
 {
   int in_stack_00000038;
@@ -72,11 +72,11 @@ bdAchievementRelativeTimestampPeriodParams::bdAchievementRelativeTimestampPeriod
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_seconds = param_1;
-  this->m_minutes = param_2;
-  this->m_hours = param_3;
-  this->m_days = param_4;
-  this->m_weeks = param_5;
+  this->m_seconds = seconds;
+  this->m_minutes = minutes;
+  this->m_hours = hours;
+  this->m_days = days;
+  this->m_weeks = weeks;
   return this;
 }
 
@@ -86,12 +86,12 @@ bdAchievementRelativeTimestampPeriodParams::bdAchievementRelativeTimestampPeriod
 bool __thiscall
 bdAchievementRelativeTimestampPeriodParams::operator==
           (bdAchievementRelativeTimestampPeriodParams *this,
-          bdAchievementRelativeTimestampPeriodParams *param_1)
+          bdAchievementRelativeTimestampPeriodParams *rhs)
 
 {
-  if ((((this->m_seconds == param_1->m_seconds) && (this->m_minutes == param_1->m_minutes)) &&
-      (this->m_hours == param_1->m_hours)) &&
-     ((this->m_days == param_1->m_days && (this->m_weeks == param_1->m_weeks)))) {
+  if ((((this->m_seconds == rhs->m_seconds) && (this->m_minutes == rhs->m_minutes)) &&
+      (this->m_hours == rhs->m_hours)) &&
+     ((this->m_days == rhs->m_days && (this->m_weeks == rhs->m_weeks)))) {
     return true;
   }
   return false;
@@ -103,12 +103,12 @@ bdAchievementRelativeTimestampPeriodParams::operator==
 bool __thiscall
 bdAchievementRelativeTimestampPeriodParams::operator!=
           (bdAchievementRelativeTimestampPeriodParams *this,
-          bdAchievementRelativeTimestampPeriodParams *param_1)
+          bdAchievementRelativeTimestampPeriodParams *rhs)
 
 {
-  if ((((this->m_seconds == param_1->m_seconds) && (this->m_minutes == param_1->m_minutes)) &&
-      (this->m_hours == param_1->m_hours)) &&
-     ((this->m_days == param_1->m_days && (this->m_weeks == param_1->m_weeks)))) {
+  if ((((this->m_seconds == rhs->m_seconds) && (this->m_minutes == rhs->m_minutes)) &&
+      (this->m_hours == rhs->m_hours)) &&
+     ((this->m_days == rhs->m_days && (this->m_weeks == rhs->m_weeks)))) {
     return false;
   }
   return true;
@@ -174,7 +174,7 @@ bdAchievementRelativeTimestampPeriodParams::getWeeks
 
 bool __thiscall
 bdAchievementRelativeTimestampPeriodParams::serialize
-          (bdAchievementRelativeTimestampPeriodParams *this,bdStructBufferSerializer *param_1)
+          (bdAchievementRelativeTimestampPeriodParams *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -188,20 +188,21 @@ bdAchievementRelativeTimestampPeriodParams::serialize
 
 bool __thiscall
 bdAchievementRelativeTimestampPeriodParams::deserialize
-          (bdAchievementRelativeTimestampPeriodParams *this,bdStructBufferDeserializer *param_1)
+          (bdAchievementRelativeTimestampPeriodParams *this,bdStructBufferDeserializer *deserializer
+          )
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readUInt32(param_1,1,&this->m_seconds);
+  bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,1,&this->m_seconds);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readUInt32(param_1,2,&this->m_minutes);
+    bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,2,&this->m_minutes);
     if (bVar1) {
-      bVar1 = bdStructBufferDeserializer::readUInt32(param_1,3,&this->m_hours);
+      bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,3,&this->m_hours);
       if (bVar1) {
-        bVar1 = bdStructBufferDeserializer::readUInt32(param_1,4,&this->m_days);
+        bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,4,&this->m_days);
         if (bVar1) {
-          bVar1 = bdStructBufferDeserializer::readUInt32(param_1,5,&this->m_weeks);
+          bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,5,&this->m_weeks);
           if (bVar1) {
             return true;
           }
@@ -270,7 +271,7 @@ bdAchievementRelativeTimestamp::bdAchievementRelativeTimestamp(bdAchievementRela
 
 bdAchievementRelativeTimestamp * __thiscall
 bdAchievementRelativeTimestamp::bdAchievementRelativeTimestamp
-          (bdAchievementRelativeTimestamp *this,Enum param_1)
+          (bdAchievementRelativeTimestamp *this,Enum type)
 
 {
   bdAchievementRelativeTimestampPeriodParams *this_00;
@@ -285,7 +286,7 @@ bdAchievementRelativeTimestamp::bdAchievementRelativeTimestamp
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_type = param_1;
+  this->m_type = type;
   this_00 = &this->m_periodParams;
   *(undefined1 **)&(this->m_periodParams).field_0x8 =
        &bdAchievementRelativeTimestampPeriodParams::_vbtable_;
@@ -302,8 +303,7 @@ bdAchievementRelativeTimestamp::bdAchievementRelativeTimestamp
   (this->m_periodParams).m_hours = 0;
   (this->m_periodParams).m_days = 0;
   (this->m_periodParams).m_weeks = 0;
-  bdHandleAssert(param_1 != CUSTOM_PERIOD,
-                 "type != bdAchievementRelativeTimestampType::CUSTOM_PERIOD",
+  bdHandleAssert(type != CUSTOM_PERIOD,"type != bdAchievementRelativeTimestampType::CUSTOM_PERIOD",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementrelativetimestamp.cpp"
                  ,"bdAchievementRelativeTimestamp::bdAchievementRelativeTimestamp",0x7b,
                  "CUSTOM_PERIOD must use periodParams constructor");
@@ -315,8 +315,8 @@ bdAchievementRelativeTimestamp::bdAchievementRelativeTimestamp
 
 bdAchievementRelativeTimestamp * __thiscall
 bdAchievementRelativeTimestamp::bdAchievementRelativeTimestamp
-          (bdAchievementRelativeTimestamp *this,Enum param_1,
-          bdAchievementRelativeTimestampPeriodParams *param_2)
+          (bdAchievementRelativeTimestamp *this,Enum type,
+          bdAchievementRelativeTimestampPeriodParams *periodParams)
 
 {
   bdAchievementRelativeTimestampPeriodParams *this_00;
@@ -331,28 +331,27 @@ bdAchievementRelativeTimestamp::bdAchievementRelativeTimestamp
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_type = param_1;
+  this->m_type = type;
   this_00 = &this->m_periodParams;
   *(undefined1 **)&(this->m_periodParams).field_0x8 =
        &bdAchievementRelativeTimestampPeriodParams::_vbtable_;
   bdReferencable::bdReferencable
             ((bdReferencable *)&(this->m_periodParams).field_0x28,
              (bdReferencable *)
-             (&param_2->field_0x8 + *(int *)(*(longlong *)&param_2->field_0x8 + 4)));
+             (&periodParams->field_0x8 + *(int *)(*(longlong *)&periodParams->field_0x8 + 4)));
   bdStructBufferSerializable::bdStructBufferSerializable
-            ((bdStructBufferSerializable *)this_00,(bdStructBufferSerializable *)param_2);
+            ((bdStructBufferSerializable *)this_00,(bdStructBufferSerializable *)periodParams);
   *(undefined ***)this_00 =
        &bdAchievementRelativeTimestampPeriodParams::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)
    (&this_00->field_0x8 + *(int *)(*(longlong *)&(this->m_periodParams).field_0x8 + 4)) =
        &bdAchievementRelativeTimestampPeriodParams::_vftable__for__bdReferencable__;
-  (this->m_periodParams).m_seconds = param_2->m_seconds;
-  (this->m_periodParams).m_minutes = param_2->m_minutes;
-  (this->m_periodParams).m_hours = param_2->m_hours;
-  (this->m_periodParams).m_days = param_2->m_days;
-  (this->m_periodParams).m_weeks = param_2->m_weeks;
-  bdHandleAssert(param_1 == CUSTOM_PERIOD,
-                 "type == bdAchievementRelativeTimestampType::CUSTOM_PERIOD",
+  (this->m_periodParams).m_seconds = periodParams->m_seconds;
+  (this->m_periodParams).m_minutes = periodParams->m_minutes;
+  (this->m_periodParams).m_hours = periodParams->m_hours;
+  (this->m_periodParams).m_days = periodParams->m_days;
+  (this->m_periodParams).m_weeks = periodParams->m_weeks;
+  bdHandleAssert(type == CUSTOM_PERIOD,"type == bdAchievementRelativeTimestampType::CUSTOM_PERIOD",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementrelativetimestamp.cpp"
                  ,"bdAchievementRelativeTimestamp::bdAchievementRelativeTimestamp",0x82,
                  "type does not support periodParams constructor");
@@ -364,15 +363,15 @@ bdAchievementRelativeTimestamp::bdAchievementRelativeTimestamp
 
 bool __thiscall
 bdAchievementRelativeTimestamp::operator==
-          (bdAchievementRelativeTimestamp *this,bdAchievementRelativeTimestamp *param_1)
+          (bdAchievementRelativeTimestamp *this,bdAchievementRelativeTimestamp *rhs)
 
 {
-  if ((((this->m_type == param_1->m_type) &&
-       ((this->m_periodParams).m_seconds == (param_1->m_periodParams).m_seconds)) &&
-      ((this->m_periodParams).m_minutes == (param_1->m_periodParams).m_minutes)) &&
-     ((((this->m_periodParams).m_hours == (param_1->m_periodParams).m_hours &&
-       ((this->m_periodParams).m_days == (param_1->m_periodParams).m_days)) &&
-      ((this->m_periodParams).m_weeks == (param_1->m_periodParams).m_weeks)))) {
+  if ((((this->m_type == rhs->m_type) &&
+       ((this->m_periodParams).m_seconds == (rhs->m_periodParams).m_seconds)) &&
+      ((this->m_periodParams).m_minutes == (rhs->m_periodParams).m_minutes)) &&
+     ((((this->m_periodParams).m_hours == (rhs->m_periodParams).m_hours &&
+       ((this->m_periodParams).m_days == (rhs->m_periodParams).m_days)) &&
+      ((this->m_periodParams).m_weeks == (rhs->m_periodParams).m_weeks)))) {
     return true;
   }
   return false;
@@ -383,15 +382,15 @@ bdAchievementRelativeTimestamp::operator==
 
 bool __thiscall
 bdAchievementRelativeTimestamp::operator!=
-          (bdAchievementRelativeTimestamp *this,bdAchievementRelativeTimestamp *param_1)
+          (bdAchievementRelativeTimestamp *this,bdAchievementRelativeTimestamp *rhs)
 
 {
-  if ((((this->m_type == param_1->m_type) &&
-       ((this->m_periodParams).m_seconds == (param_1->m_periodParams).m_seconds)) &&
-      ((this->m_periodParams).m_minutes == (param_1->m_periodParams).m_minutes)) &&
-     ((((this->m_periodParams).m_hours == (param_1->m_periodParams).m_hours &&
-       ((this->m_periodParams).m_days == (param_1->m_periodParams).m_days)) &&
-      ((this->m_periodParams).m_weeks == (param_1->m_periodParams).m_weeks)))) {
+  if ((((this->m_type == rhs->m_type) &&
+       ((this->m_periodParams).m_seconds == (rhs->m_periodParams).m_seconds)) &&
+      ((this->m_periodParams).m_minutes == (rhs->m_periodParams).m_minutes)) &&
+     ((((this->m_periodParams).m_hours == (rhs->m_periodParams).m_hours &&
+       ((this->m_periodParams).m_days == (rhs->m_periodParams).m_days)) &&
+      ((this->m_periodParams).m_weeks == (rhs->m_periodParams).m_weeks)))) {
     return false;
   }
   return true;
@@ -426,7 +425,7 @@ bdAchievementRelativeTimestamp::getPeriodParams(bdAchievementRelativeTimestamp *
 
 bool __thiscall
 bdAchievementRelativeTimestamp::serialize
-          (bdAchievementRelativeTimestamp *this,bdStructBufferSerializer *param_1)
+          (bdAchievementRelativeTimestamp *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -440,19 +439,19 @@ bdAchievementRelativeTimestamp::serialize
 
 bool __thiscall
 bdAchievementRelativeTimestamp::deserialize
-          (bdAchievementRelativeTimestamp *this,bdStructBufferDeserializer *param_1)
+          (bdAchievementRelativeTimestamp *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   ushort local_res18 [8];
   
   local_res18[0] = 0;
-  bVar1 = bdStructBufferDeserializer::readUInt16(param_1,1,local_res18);
+  bVar1 = bdStructBufferDeserializer::readUInt16(deserializer,1,local_res18);
   if (bVar1) {
     this->m_type = (uint)local_res18[0];
     if ((local_res18[0] == NOW) || (local_res18[0] - 1 < 3)) {
       bVar1 = bdStructBufferDeserializer::readObject
-                        (param_1,2,(bdStructBufferSerializable *)&this->m_periodParams);
+                        (deserializer,2,(bdStructBufferSerializable *)&this->m_periodParams);
       if (bVar1) {
         return true;
       }

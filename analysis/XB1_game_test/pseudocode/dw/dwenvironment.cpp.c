@@ -226,14 +226,14 @@ LAB_1409aec7e:
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __cdecl dwSelectEnvironment(bdEnvironment param_1,DWEnvironmentFlavor param_2)
+void __cdecl dwSelectEnvironment(bdEnvironment environment,DWEnvironmentFlavor flavor)
 
 {
   undefined7 in_register_00000009;
   
-  _s_environment = (int)CONCAT71(in_register_00000009,param_1);
-  s_flavor = param_2;
-  s_environmentConfig = s_dwEnvironments + (int)param_2;
+  _s_environment = (int)CONCAT71(in_register_00000009,environment);
+  s_flavor = flavor;
+  s_environmentConfig = s_dwEnvironments + (int)flavor;
   return;
 }
 
@@ -326,9 +326,9 @@ char * __cdecl dwGetGameId(void)
 
 // 1409AEAB0  dwIsChinaSubmissionZone  (dw/dwenvironment.cpp:276)
 
-bool __cdecl dwIsChinaSubmissionZone(int param_1)
+bool __cdecl dwIsChinaSubmissionZone(int titleId)
 
 {
-  return param_1 == 0x169f;
+  return titleId == 0x169f;
 }
 

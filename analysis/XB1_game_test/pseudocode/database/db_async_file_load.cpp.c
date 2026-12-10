@@ -72,7 +72,7 @@ void __cdecl DB_DynamicHeap_OneTimeInit(void)
 // 14047EE60  DB_DynamicHeap_Commit  (database/db_async_file_load.cpp:51)
 // global DVARINT_db_memoryLoanDeadline 14bcfe0e8 HighGlobal dvar_t * (8)
 
-void __cdecl DB_DynamicHeap_Commit(ulong64 param_1)
+void __cdecl DB_DynamicHeap_Commit(ulong64 size)
 
 {
   int iVar1;
@@ -89,7 +89,7 @@ void __cdecl DB_DynamicHeap_Commit(ulong64 param_1)
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread() || Sys_IsMainThread())","%s");
   }
   Sys_ProfBeginNamedEvent(0xff808080,"DB_DynamicHeap_Commit");
-  Stream_StreamerLoanHeap::Grow(&s_streamAllocator,param_1);
+  Stream_StreamerLoanHeap::Grow(&s_streamAllocator,size);
   bVar3 = Sys_IsMainThread();
   pdVar2 = DVARINT_db_memoryLoanDeadline;
   if (DVARINT_db_memoryLoanDeadline == (dvar_t *)0x0) {
@@ -126,13 +126,13 @@ void __cdecl DB_DynamicHeap_Commit(ulong64 param_1)
 
 // 14047E250  Com_sprintf_truncate<256>  (<external>/workspace/iw8/shared/codware/core/core_string.h:71)
 
-int __cdecl Com_sprintf_truncate<256>(char (*param_1) [256],char *param_2)
+int __cdecl Com_sprintf_truncate<256>(char (*dest) [256],char *fmt)
 
 {
   int iVar1;
   char local_res18 [16];
   
-  iVar1 = Com_vsprintf_truncate(*param_1,0x100,0x100,param_2,local_res18);
+  iVar1 = Com_vsprintf_truncate(*dest,0x100,0x100,fmt,local_res18);
   return iVar1;
 }
 
@@ -149,7 +149,7 @@ void __thiscall ProfLoad_DB_ScopeStruct::~ProfLoad_DB_ScopeStruct(ProfLoad_DB_Sc
 
 // 14047E290  UNUSED_VAR<enum_FileStreamRequestID>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<enum_FileStreamRequestID>(FileStreamRequestID *param_1)
+void __cdecl UNUSED_VAR<enum_FileStreamRequestID>(FileStreamRequestID *__formal)
 
 {
   return;
@@ -158,7 +158,7 @@ void __cdecl UNUSED_VAR<enum_FileStreamRequestID>(FileStreamRequestID *param_1)
 
 // 14047F130  DB_DynamicHeap_Decommit  (database/db_async_file_load.cpp:76)
 
-void __cdecl DB_DynamicHeap_Decommit(ulong64 param_1)
+void __cdecl DB_DynamicHeap_Decommit(ulong64 size)
 
 {
   bool bVar1;
@@ -174,14 +174,14 @@ void __cdecl DB_DynamicHeap_Decommit(ulong64 param_1)
     }
   }
   bVar1 = CL_TransientsMP_HasPendingLoadsAbovePriority(0);
-  Stream_StreamerLoanHeap::Shrink(&s_streamAllocator,param_1,!bVar1);
+  Stream_StreamerLoanHeap::Shrink(&s_streamAllocator,size,!bVar1);
   return;
 }
 
 
 // 14047EDC0  DB_DynamicHeap_Allocate  (database/db_async_file_load.cpp:89)
 
-uchar * __cdecl DB_DynamicHeap_Allocate(ulong64 param_1,ulong64 param_2)
+uchar * __cdecl DB_DynamicHeap_Allocate(ulong64 size,ulong64 alignment)
 
 {
   bool bVar1;
@@ -197,14 +197,14 @@ uchar * __cdecl DB_DynamicHeap_Allocate(ulong64 param_1,ulong64 param_2)
                          "%s");
     }
   }
-  puVar2 = Stream_StreamerLoanHeap::Allocate(&s_streamAllocator,param_1,param_2);
+  puVar2 = Stream_StreamerLoanHeap::Allocate(&s_streamAllocator,size,alignment);
   return puVar2;
 }
 
 
 // 14047F090  DB_DynamicHeap_Deallocate  (database/db_async_file_load.cpp:97)
 
-void __cdecl DB_DynamicHeap_Deallocate(uchar *param_1,ulong64 param_2)
+void __cdecl DB_DynamicHeap_Deallocate(uchar *ptr,ulong64 size)
 
 {
   bool bVar1;
@@ -219,7 +219,7 @@ void __cdecl DB_DynamicHeap_Deallocate(uchar *param_1,ulong64 param_2)
                          "%s");
     }
   }
-  Stream_StreamerLoanHeap::Deallocate(&s_streamAllocator,param_1,param_2);
+  Stream_StreamerLoanHeap::Deallocate(&s_streamAllocator,ptr,size);
   return;
 }
 
@@ -272,7 +272,7 @@ void __thiscall DB_AsyncIWFileLoad::~DB_AsyncIWFileLoad(DB_AsyncIWFileLoad *this
 // 14047EB00  CopyFrom  (database/db_async_file_load.cpp:164)
 
 void __thiscall
-DB_AsyncIWFileLoad::CopyFrom(DB_AsyncIWFileLoad *this,DB_AsyncIWFileLoad *param_1,DBFile *param_2)
+DB_AsyncIWFileLoad::CopyFrom(DB_AsyncIWFileLoad *this,DB_AsyncIWFileLoad *other,DBFile *file)
 
 {
   ReadBuffer *pRVar1;
@@ -281,78 +281,78 @@ DB_AsyncIWFileLoad::CopyFrom(DB_AsyncIWFileLoad *this,DB_AsyncIWFileLoad *param_
   uint uVar4;
   undefined7 uVar5;
   
-  if (this == param_1) {
+  if (this == other) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",0xa5
                        ,ASSERT_TYPE_ASSERT,"( this ) != ( &other )","%s != %s\n\t%p, %p");
   }
-  if (param_1->m_dbFile == param_2) {
+  if (other->m_dbFile == file) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",0xa6
                        ,ASSERT_TYPE_ASSERT,"( other.m_dbFile ) != ( file )","%s != %s\n\t%p, %p");
   }
-  if ((param_1->m_dbFile->dbFileHandle).fileID != (param_2->dbFileHandle).fileID) {
+  if ((other->m_dbFile->dbFileHandle).fileID != (file->dbFileHandle).fileID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",0xa7
                        ,ASSERT_TYPE_ASSERT,
                        "(other.m_dbFile->dbFileHandle.fileID == file->dbFileHandle.fileID)","%s");
   }
-  if ((param_1->m_dbFile->dbFileHandle).dcacheFileID != (param_2->dbFileHandle).dcacheFileID) {
+  if ((other->m_dbFile->dbFileHandle).dcacheFileID != (file->dbFileHandle).dcacheFileID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",0xa9
                        ,ASSERT_TYPE_ASSERT,
                        "(other.m_dbFile->dbFileHandle.dcacheFileID == file->dbFileHandle.dcacheFileID)"
                        ,"%s");
   }
-  pRVar1 = param_1->m_readBuffers[0];
-  this->m_reader = param_1->m_reader;
+  pRVar1 = other->m_readBuffers[0];
+  this->m_reader = other->m_reader;
   this->m_readBuffers[0] = pRVar1;
-  pRVar1 = param_1->m_readBuffers[2];
-  this->m_readBuffers[1] = param_1->m_readBuffers[1];
+  pRVar1 = other->m_readBuffers[2];
+  this->m_readBuffers[1] = other->m_readBuffers[1];
   this->m_readBuffers[2] = pRVar1;
-  pRVar1 = param_1->m_readBuffers[4];
-  this->m_readBuffers[3] = param_1->m_readBuffers[3];
+  pRVar1 = other->m_readBuffers[4];
+  this->m_readBuffers[3] = other->m_readBuffers[3];
   this->m_readBuffers[4] = pRVar1;
-  pRVar1 = param_1->m_readBuffers[6];
-  this->m_readBuffers[5] = param_1->m_readBuffers[5];
+  pRVar1 = other->m_readBuffers[6];
+  this->m_readBuffers[5] = other->m_readBuffers[5];
   this->m_readBuffers[6] = pRVar1;
-  pRVar1 = param_1->m_readBuffers[8];
-  this->m_readBuffers[7] = param_1->m_readBuffers[7];
+  pRVar1 = other->m_readBuffers[8];
+  this->m_readBuffers[7] = other->m_readBuffers[7];
   this->m_readBuffers[8] = pRVar1;
-  pRVar1 = param_1->m_readBuffers[10];
-  this->m_readBuffers[9] = param_1->m_readBuffers[9];
+  pRVar1 = other->m_readBuffers[10];
+  this->m_readBuffers[9] = other->m_readBuffers[9];
   this->m_readBuffers[10] = pRVar1;
-  pRVar1 = param_1->m_readBuffers[0xc];
-  this->m_readBuffers[0xb] = param_1->m_readBuffers[0xb];
+  pRVar1 = other->m_readBuffers[0xc];
+  this->m_readBuffers[0xb] = other->m_readBuffers[0xb];
   this->m_readBuffers[0xc] = pRVar1;
-  pRVar1 = param_1->m_readBuffers[0xe];
-  this->m_readBuffers[0xd] = param_1->m_readBuffers[0xd];
+  pRVar1 = other->m_readBuffers[0xe];
+  this->m_readBuffers[0xd] = other->m_readBuffers[0xd];
   this->m_readBuffers[0xe] = pRVar1;
-  pRVar1 = param_1->m_readBuffers[0x10];
-  this->m_readBuffers[0xf] = param_1->m_readBuffers[0xf];
+  pRVar1 = other->m_readBuffers[0x10];
+  this->m_readBuffers[0xf] = other->m_readBuffers[0xf];
   this->m_readBuffers[0x10] = pRVar1;
-  pRVar1 = param_1->m_readBuffers[0x12];
-  this->m_readBuffers[0x11] = param_1->m_readBuffers[0x11];
+  pRVar1 = other->m_readBuffers[0x12];
+  this->m_readBuffers[0x11] = other->m_readBuffers[0x11];
   this->m_readBuffers[0x12] = pRVar1;
-  uVar3 = param_1->m_bufferCount;
-  uVar4 = param_1->m_currentReadBuffer;
-  this->m_readBuffers[0x13] = param_1->m_readBuffers[0x13];
+  uVar3 = other->m_bufferCount;
+  uVar4 = other->m_currentReadBuffer;
+  this->m_readBuffers[0x13] = other->m_readBuffers[0x13];
   this->m_bufferCount = uVar3;
   this->m_currentReadBuffer = uVar4;
-  uVar2 = param_1->m_sizeRead;
-  this->m_dbFile = param_1->m_dbFile;
+  uVar2 = other->m_sizeRead;
+  this->m_dbFile = other->m_dbFile;
   this->m_sizeRead = uVar2;
-  uVar2 = param_1->m_sizePassedToInflator;
-  this->m_sizeInflated = param_1->m_sizeInflated;
+  uVar2 = other->m_sizePassedToInflator;
+  this->m_sizeInflated = other->m_sizeInflated;
   this->m_sizePassedToInflator = uVar2;
-  uVar2 = param_1->m_committedMemorySize;
-  this->m_fileSize = param_1->m_fileSize;
+  uVar2 = other->m_committedMemorySize;
+  this->m_fileSize = other->m_fileSize;
   this->m_committedMemorySize = uVar2;
-  uVar5 = *(undefined7 *)&param_1->field_0xe1;
-  this->m_isFirstCompressedRead = param_1->m_isFirstCompressedRead;
+  uVar5 = *(undefined7 *)&other->field_0xe1;
+  this->m_isFirstCompressedRead = other->m_isFirstCompressedRead;
   *(undefined7 *)&this->field_0xe1 = uVar5;
-  memset(param_1,0,0xe8);
-  this->m_dbFile = param_2;
+  memset(other,0,0xe8);
+  this->m_dbFile = file;
   return;
 }
 
@@ -373,7 +373,7 @@ void __thiscall DB_AsyncIWFileLoad::Init(DB_AsyncIWFileLoad *this)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __thiscall
-DB_AsyncIWFileLoad::PrepareToRead(DB_AsyncIWFileLoad *this,DBFile *param_1,int param_2)
+DB_AsyncIWFileLoad::PrepareToRead(DB_AsyncIWFileLoad *this,DBFile *file,int maxSizeToRead)
 
 {
   int iVar1;
@@ -389,10 +389,10 @@ DB_AsyncIWFileLoad::PrepareToRead(DB_AsyncIWFileLoad *this,DBFile *param_1,int p
   ReadBuffer *pRVar11;
   uint uVar12;
   ulonglong uVar13;
-  ulong64 uVar14;
+  ulong64 sizeDiff;
   ScopedCriticalSection local_40;
   
-  uVar13 = (ulonglong)param_2;
+  uVar13 = (ulonglong)maxSizeToRead;
   if (this->m_dbFile != (DBFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",0xbb
@@ -403,15 +403,14 @@ DB_AsyncIWFileLoad::PrepareToRead(DB_AsyncIWFileLoad *this,DBFile *param_1,int p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",0xbc
                        ,ASSERT_TYPE_ASSERT,"( m_bufferCount ) == ( 0 )","%s == %s\n\t%u, %u");
   }
-  if ((param_1 == (DBFile *)0x0) || (bVar3 = DB_File_IsDBFileOpen(&param_1->dbFileHandle), !bVar3))
-  {
+  if ((file == (DBFile *)0x0) || (bVar3 = DB_File_IsDBFileOpen(&file->dbFileHandle), !bVar3)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",0xbd
                        ,ASSERT_TYPE_ASSERT,"(DB_IsFileValid( file ))","%s");
   }
-  this->m_dbFile = param_1;
-  uVar7 = DB_File_GetDBFileSize(&param_1->dbFileHandle);
-  if ((param_2 < 1) || (uVar7 <= uVar13)) {
+  this->m_dbFile = file;
+  uVar7 = DB_File_GetDBFileSize(&file->dbFileHandle);
+  if ((maxSizeToRead < 1) || (uVar7 <= uVar13)) {
     this->m_fileSize = uVar7;
   }
   else {
@@ -432,8 +431,8 @@ DB_AsyncIWFileLoad::PrepareToRead(DB_AsyncIWFileLoad *this,DBFile *param_1,int p
       uVar7 = uVar13 & 0xffffffff;
     }
     this->m_bufferCount = (uint)uVar7;
-    uVar14 = uVar7 * 0x80030 + 0x45988;
-    this->m_committedMemorySize = uVar14;
+    sizeDiff = uVar7 * 0x80030 + 0x45988;
+    this->m_committedMemorySize = sizeDiff;
     bVar3 = Sys_IsDatabaseThread();
     if ((!bVar3) && (bVar3 = Sys_IsMainThread(), !bVar3)) {
                     /* WARNING: Subroutine does not return */
@@ -442,7 +441,7 @@ DB_AsyncIWFileLoad::PrepareToRead(DB_AsyncIWFileLoad *this,DBFile *param_1,int p
                          "%s");
     }
     Sys_ProfBeginNamedEvent(0xff808080,"DB_DynamicHeap_Commit");
-    Stream_StreamerLoanHeap::Grow(&s_streamAllocator,uVar14);
+    Stream_StreamerLoanHeap::Grow(&s_streamAllocator,sizeDiff);
     bVar3 = Sys_IsMainThread();
     pdVar2 = DVARINT_db_memoryLoanDeadline;
     if (DVARINT_db_memoryLoanDeadline == (dvar_t *)0x0) {
@@ -546,17 +545,17 @@ void __thiscall DB_AsyncIWFileLoad::Shutdown(DB_AsyncIWFileLoad *this)
 {
   DB_ReadState DVar1;
   ReadBuffer *this_00;
-  uchar *puVar2;
-  DB_AuthLoadReader *pDVar3;
-  ulong64 uVar4;
-  bool bVar5;
-  bool bVar6;
-  ulonglong uVar7;
-  uint uVar8;
+  uchar *addr;
+  DB_AuthLoadReader *addr_00;
+  ulong64 sizeDiff;
+  bool bVar2;
+  bool bVar3;
+  ulonglong uVar4;
+  uint uVar5;
   ScopedCriticalSection local_40;
   
   if (this->m_dbFile != (DBFile *)0x0) {
-    uVar7 = 0;
+    uVar4 = 0;
     if (this->m_fileSize != 0) {
       if (this->m_bufferCount == 0) {
                     /* WARNING: Subroutine does not return */
@@ -567,11 +566,11 @@ void __thiscall DB_AsyncIWFileLoad::Shutdown(DB_AsyncIWFileLoad *this)
                 (&local_40,CRITSECT_FAST_FILE_STREAM_HEAP,SCOPED_CRITSECT_NORMAL);
       if (this->m_bufferCount != 0) {
         do {
-          this_00 = this->m_readBuffers[uVar7];
+          this_00 = this->m_readBuffers[uVar4];
           DVar1 = this_00->m_readState;
           if (DVar1 == AsyncRead) {
-            bVar6 = ReadBuffer::WaitForAsyncCompletion(this_00,this);
-            if (bVar6) {
+            bVar3 = ReadBuffer::WaitForAsyncCompletion(this_00,this);
+            if (bVar3) {
               if (this_00->m_readState != ReadComplete) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp"
@@ -580,7 +579,7 @@ void __thiscall DB_AsyncIWFileLoad::Shutdown(DB_AsyncIWFileLoad *this)
               }
               goto LAB_140481d95;
             }
-            bVar6 = false;
+            bVar3 = false;
           }
           else {
             if (DVar1 - ReadComplete < 2) {
@@ -592,51 +591,51 @@ LAB_140481d95:
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp"
                                  ,0x17e,ASSERT_TYPE_ASSERT,"(!IsActive())","%s");
             }
-            bVar6 = true;
+            bVar3 = true;
           }
           if (this_00->m_readState != None) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp"
                                ,0x187,ASSERT_TYPE_ASSERT,"(!IsActive())","%s");
           }
-          puVar2 = this_00->m_buffer;
-          bVar5 = Sys_IsDatabaseThread();
-          if ((!bVar5) && (bVar5 = Sys_IsMainThread(), !bVar5)) {
+          addr = this_00->m_buffer;
+          bVar2 = Sys_IsDatabaseThread();
+          if ((!bVar2) && (bVar2 = Sys_IsMainThread(), !bVar2)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp"
                                ,0x62,ASSERT_TYPE_ASSERT,
                                "(Sys_IsDatabaseThread() || Sys_IsMainThread())","%s");
           }
-          Stream_StreamerLoanHeap::Deallocate(&s_streamAllocator,puVar2,0x80000);
+          Stream_StreamerLoanHeap::Deallocate(&s_streamAllocator,addr,0x80000);
           this_00->m_buffer = (uchar *)0x0;
-          if (!bVar6) {
-            DirtyDiscError(this,ShutdownTerminateFail,this->m_readBuffers[uVar7]->m_readResult);
+          if (!bVar3) {
+            DirtyDiscError(this,ShutdownTerminateFail,this->m_readBuffers[uVar4]->m_readResult);
           }
-          uVar8 = (int)uVar7 + 1;
-          uVar7 = (ulonglong)uVar8;
-        } while (uVar8 < this->m_bufferCount);
+          uVar5 = (int)uVar4 + 1;
+          uVar4 = (ulonglong)uVar5;
+        } while (uVar5 < this->m_bufferCount);
       }
-      pDVar3 = this->m_reader;
-      bVar6 = Sys_IsDatabaseThread();
-      if ((!bVar6) && (bVar6 = Sys_IsMainThread(), !bVar6)) {
+      addr_00 = this->m_reader;
+      bVar3 = Sys_IsDatabaseThread();
+      if ((!bVar3) && (bVar3 = Sys_IsMainThread(), !bVar3)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",
                            0x62,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread() || Sys_IsMainThread())",
                            "%s");
       }
-      Stream_StreamerLoanHeap::Deallocate(&s_streamAllocator,(uchar *)pDVar3,0x44900);
+      Stream_StreamerLoanHeap::Deallocate(&s_streamAllocator,(uchar *)addr_00,0x44900);
       DB_DynamicHeap_Deallocate
                 ((uchar *)this->m_readBuffers[0],(ulonglong)this->m_bufferCount * 0x30);
-      uVar4 = this->m_committedMemorySize;
-      bVar6 = Sys_IsDatabaseThread();
-      if ((!bVar6) && (bVar6 = Sys_IsMainThread(), !bVar6)) {
+      sizeDiff = this->m_committedMemorySize;
+      bVar3 = Sys_IsDatabaseThread();
+      if ((!bVar3) && (bVar3 = Sys_IsMainThread(), !bVar3)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",
                            0x4d,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread() || Sys_IsMainThread())",
                            "%s");
       }
-      bVar6 = CL_TransientsMP_HasPendingLoadsAbovePriority(0);
-      Stream_StreamerLoanHeap::Shrink(&s_streamAllocator,uVar4,!bVar6);
+      bVar3 = CL_TransientsMP_HasPendingLoadsAbovePriority(0);
+      Stream_StreamerLoanHeap::Shrink(&s_streamAllocator,sizeDiff,!bVar3);
       this->m_bufferCount = 0;
       ScopedCriticalSection::~ScopedCriticalSection(&local_40);
     }
@@ -654,8 +653,7 @@ LAB_140481d95:
 
 // 140481380  ReadHeader  (database/db_async_file_load.cpp:276)
 
-bool __thiscall
-DB_AsyncIWFileLoad::ReadHeader(DB_AsyncIWFileLoad *this,void *param_1,ulong64 param_2)
+bool __thiscall DB_AsyncIWFileLoad::ReadHeader(DB_AsyncIWFileLoad *this,void *pos,ulong64 size)
 
 {
   ReadBuffer *this_00;
@@ -663,7 +661,7 @@ DB_AsyncIWFileLoad::ReadHeader(DB_AsyncIWFileLoad *this,void *param_1,ulong64 pa
   bool bVar2;
   ulong64 _Size;
   
-  if (param_2 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",
                        0x115,ASSERT_TYPE_ASSERT,"( size ) > ( 0 )","%s > %s\n\t%u, %u");
@@ -680,7 +678,7 @@ DB_AsyncIWFileLoad::ReadHeader(DB_AsyncIWFileLoad *this,void *param_1,ulong64 pa
                        0x117,ASSERT_TYPE_ASSERT,"( m_sizePassedToInflator ) == ( 0 )",
                        "%s == %s\n\t%llu, %llu");
   }
-  if (param_2 <= this->m_fileSize) {
+  if (size <= this->m_fileSize) {
     this_00 = this->m_readBuffers[this->m_currentReadBuffer];
     if ((this_00->m_readState != AsyncRead) ||
        (bVar2 = ReadBuffer::WaitForAsyncCompletion(this_00,this), bVar2)) {
@@ -697,17 +695,17 @@ DB_AsyncIWFileLoad::ReadHeader(DB_AsyncIWFileLoad *this,void *param_1,ulong64 pa
                            "%s <= %s\n\t%llu, %llu");
       }
       uVar1 = this_00->m_sizeLeft;
-      _Size = param_2;
-      if (uVar1 < param_2) {
+      _Size = size;
+      if (uVar1 < size) {
         _Size = uVar1;
       }
-      memcpy(param_1,this_00->m_buffer + (this_00->m_requestReadSize - uVar1),_Size);
+      memcpy(pos,this_00->m_buffer + (this_00->m_requestReadSize - uVar1),_Size);
       this_00->m_sizeLeft = this_00->m_sizeLeft - _Size;
-      if (param_2 == _Size) {
-        if (_Size + (longlong)param_1 == (longlong)param_1 + param_2) {
-          this->m_sizePassedToInflator = this->m_sizePassedToInflator + param_2;
-          this->m_sizeInflated = this->m_sizeInflated + param_2;
-          return param_2 == _Size;
+      if (size == _Size) {
+        if (_Size + (longlong)pos == (longlong)pos + size) {
+          this->m_sizePassedToInflator = this->m_sizePassedToInflator + size;
+          this->m_sizeInflated = this->m_sizeInflated + size;
+          return size == _Size;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",
@@ -752,15 +750,15 @@ bool __thiscall DB_AsyncIWFileLoad::IsDoneReading(DB_AsyncIWFileLoad *this)
 
 bool __thiscall
 DB_AsyncIWFileLoad::ReadBuffer::ReadRaw
-          (ReadBuffer *this,DB_AsyncIWFileLoad *param_1,uchar **param_2,ulong64 *param_3)
+          (ReadBuffer *this,DB_AsyncIWFileLoad *owner,uchar **pos,ulong64 *size)
 
 {
   ulonglong uVar1;
   bool bVar2;
   ulonglong _Size;
   
-  if ((this->m_readState == AsyncRead) && (bVar2 = WaitForAsyncCompletion(this,param_1), !bVar2)) {
-    DirtyDiscError(param_1,WaitForAsyncFail1,this->m_readResult);
+  if ((this->m_readState == AsyncRead) && (bVar2 = WaitForAsyncCompletion(this,owner), !bVar2)) {
+    DirtyDiscError(owner,WaitForAsyncFail1,this->m_readResult);
     return false;
   }
   if (this->m_readState != ReadComplete) {
@@ -770,15 +768,15 @@ DB_AsyncIWFileLoad::ReadBuffer::ReadRaw
   }
   if (this->m_sizeLeft <= this->m_requestReadSize) {
     uVar1 = this->m_sizeLeft;
-    _Size = *param_3;
-    if (uVar1 < *param_3) {
+    _Size = *size;
+    if (uVar1 < *size) {
       _Size = uVar1;
     }
-    memcpy(*param_2,this->m_buffer + (this->m_requestReadSize - uVar1),_Size);
+    memcpy(*pos,this->m_buffer + (this->m_requestReadSize - uVar1),_Size);
     this->m_sizeLeft = this->m_sizeLeft - _Size;
-    *param_2 = *param_2 + _Size;
-    *param_3 = *param_3 - _Size;
-    return *param_3 == 0;
+    *pos = *pos + _Size;
+    *size = *size - _Size;
+    return *size == 0;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",0x14a,
@@ -833,7 +831,7 @@ void __thiscall DB_AsyncIWFileLoad::ReadBuffer::Init(ReadBuffer *this)
 // 140482200  Terminate  (database/db_async_file_load.cpp:356)
 
 bool __thiscall
-DB_AsyncIWFileLoad::ReadBuffer::Terminate(ReadBuffer *this,DB_AsyncIWFileLoad *param_1)
+DB_AsyncIWFileLoad::ReadBuffer::Terminate(ReadBuffer *this,DB_AsyncIWFileLoad *owner)
 
 {
   DB_ReadState DVar1;
@@ -841,7 +839,7 @@ DB_AsyncIWFileLoad::ReadBuffer::Terminate(ReadBuffer *this,DB_AsyncIWFileLoad *p
   
   DVar1 = this->m_readState;
   if (DVar1 == AsyncRead) {
-    bVar2 = WaitForAsyncCompletion(this,param_1);
+    bVar2 = WaitForAsyncCompletion(this,owner);
     if (!bVar2) {
       return false;
     }
@@ -867,8 +865,7 @@ DB_AsyncIWFileLoad::ReadBuffer::Terminate(ReadBuffer *this,DB_AsyncIWFileLoad *p
 
 // 1404820A0  Shutdown  (database/db_async_file_load.cpp:388)
 
-bool __thiscall
-DB_AsyncIWFileLoad::ReadBuffer::Shutdown(ReadBuffer *this,DB_AsyncIWFileLoad *param_1)
+bool __thiscall DB_AsyncIWFileLoad::ReadBuffer::Shutdown(ReadBuffer *this,DB_AsyncIWFileLoad *owner)
 
 {
   DB_ReadState DVar1;
@@ -876,7 +873,7 @@ DB_AsyncIWFileLoad::ReadBuffer::Shutdown(ReadBuffer *this,DB_AsyncIWFileLoad *pa
   
   DVar1 = this->m_readState;
   if (DVar1 == AsyncRead) {
-    bVar2 = WaitForAsyncCompletion(this,param_1);
+    bVar2 = WaitForAsyncCompletion(this,owner);
     if (!bVar2) {
       bVar2 = false;
       goto LAB_140482158;
@@ -917,22 +914,23 @@ void __thiscall DB_AsyncIWFileLoad::InflateInit(DB_AsyncIWFileLoad *this)
 
 {
   bool bVar1;
-  DBFile *pDVar2;
-  EncryptionInfo *pEVar3;
+  DBFile *filename;
+  EncryptionInfo *keyserverEncryption;
   
   if (this->m_dbFile != (DBFile *)0x0) {
     bVar1 = DB_File_IsDBFileOpen(&this->m_dbFile->dbFileHandle);
     if (bVar1) {
-      pDVar2 = this->m_dbFile;
-      if (pDVar2->isSecured != false) {
+      filename = this->m_dbFile;
+      if (filename->isSecured != false) {
         DirtyDiscError(this,InflateUnsupportedAuth,0);
-        pDVar2 = this->m_dbFile;
+        filename = this->m_dbFile;
       }
-      pEVar3 = &pDVar2->encryption;
-      if ((pDVar2->encryption).header.isEncrypted == 0) {
-        pEVar3 = (EncryptionInfo *)0x0;
+      keyserverEncryption = &filename->encryption;
+      if ((filename->encryption).header.isEncrypted == 0) {
+        keyserverEncryption = (EncryptionInfo *)0x0;
       }
-      DB_AuthLoad_InflateInit(this->m_reader,(uint)pDVar2->isSecured,pDVar2->name,pEVar3);
+      DB_AuthLoad_InflateInit
+                (this->m_reader,(uint)filename->isSecured,filename->name,keyserverEncryption);
       return;
     }
   }
@@ -947,19 +945,19 @@ void __thiscall DB_AsyncIWFileLoad::InflateInit(DB_AsyncIWFileLoad *this)
 void __thiscall DB_AsyncIWFileLoad::InflateInitForceNoSecure(DB_AsyncIWFileLoad *this)
 
 {
-  DBFile *pDVar1;
-  bool bVar2;
-  EncryptionInfo *pEVar3;
+  DBFile *filename;
+  bool bVar1;
+  EncryptionInfo *keyserverEncryption;
   
   if (this->m_dbFile != (DBFile *)0x0) {
-    bVar2 = DB_File_IsDBFileOpen(&this->m_dbFile->dbFileHandle);
-    if (bVar2) {
-      pDVar1 = this->m_dbFile;
-      pEVar3 = &pDVar1->encryption;
-      if ((pDVar1->encryption).header.isEncrypted == 0) {
-        pEVar3 = (EncryptionInfo *)0x0;
+    bVar1 = DB_File_IsDBFileOpen(&this->m_dbFile->dbFileHandle);
+    if (bVar1) {
+      filename = this->m_dbFile;
+      keyserverEncryption = &filename->encryption;
+      if ((filename->encryption).header.isEncrypted == 0) {
+        keyserverEncryption = (EncryptionInfo *)0x0;
       }
-      DB_AuthLoad_InflateInit(this->m_reader,0,pDVar1->name,pEVar3);
+      DB_AuthLoad_InflateInit(this->m_reader,0,filename->name,keyserverEncryption);
       return;
     }
   }
@@ -994,17 +992,17 @@ void __thiscall DB_AsyncIWFileLoad::InflateShutdown(DB_AsyncIWFileLoad *this)
 
 void __thiscall
 DB_AsyncIWFileLoad::ReadBuffer::BeginAsyncRead
-          (ReadBuffer *this,DB_AsyncIWFileLoad *param_1,ulong64 param_2,uint param_3)
+          (ReadBuffer *this,DB_AsyncIWFileLoad *owner,ulong64 offset,uint readSize)
 
 {
-  uchar *puVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
-  int iVar4;
-  char *pcVar5;
+  uchar *buffer;
+  dvar_t *pdVar1;
+  bool bVar2;
+  int offset_00;
+  char *pcVar3;
   int local_res20 [2];
   
-  if (0x80000 < param_3) {
+  if (0x80000 < readSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",
                        0x1c9,ASSERT_TYPE_ASSERT,"(readSize <= FILE_BUFFER_SIZE)","%s");
@@ -1015,18 +1013,18 @@ DB_AsyncIWFileLoad::ReadBuffer::BeginAsyncRead
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",
                        0x1cd,ASSERT_TYPE_ASSERT,"(GetReadState() == DB_ReadState::None)","%s");
   }
-  if (param_1->m_dbFile != (DBFile *)0x0) {
-    bVar3 = DB_File_IsDBFileOpen(&param_1->m_dbFile->dbFileHandle);
-    if (bVar3) {
-      if (param_3 + param_2 < param_2) {
+  if (owner->m_dbFile != (DBFile *)0x0) {
+    bVar2 = DB_File_IsDBFileOpen(&owner->m_dbFile->dbFileHandle);
+    if (bVar2) {
+      if (readSize + offset < offset) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",
                            0x1d4,ASSERT_TYPE_ASSERT,"( ( offset + readSize ) ) >= ( offset )",
                            "%s >= %s\n\t%zu, %zu");
       }
-      this->m_requestReadSize = (ulonglong)param_3;
-      this->m_requestReadOffset = param_2;
-      if (param_3 == 0) {
+      this->m_requestReadSize = (ulonglong)readSize;
+      this->m_requestReadOffset = offset;
+      if (readSize == 0) {
         this->m_sizeLeft = 0;
         this->m_readResult = FINISHED;
         if (((ulonglong)&this->m_readCompleted & 3) != 0) {
@@ -1042,17 +1040,17 @@ DB_AsyncIWFileLoad::ReadBuffer::BeginAsyncRead
         this->m_readState = ReadComplete;
       }
       else {
-        bVar3 = DB_File_IsFileCacheFileHandle(&param_1->m_dbFile->dbFileHandle);
-        if (bVar3) {
+        bVar2 = DB_File_IsFileCacheFileHandle(&owner->m_dbFile->dbFileHandle);
+        if (bVar2) {
           ProfLoad_DB_Begin("ReadFile-dcache");
-          pcVar5 = va("StartRead-dcache: %s %u");
-          Sys_ProfBeginNamedEvent(0xff008008,pcVar5);
-          puVar1 = this->m_buffer;
-          iVar4 = truncate_cast<int,unsigned___int64>(param_2);
-          bVar3 = DCache_ReadFromCacheByOffset
-                            (DCACHE_TYPE_PERSISTENT,(param_1->m_dbFile->dbFileHandle).dcacheFileID,
-                             DCACHE_LOC_PATCH_MAN,iVar4,param_3,puVar1,local_res20,true);
-          if (!bVar3) {
+          pcVar3 = ::va("StartRead-dcache: %s %u");
+          Sys_ProfBeginNamedEvent(0xff008008,pcVar3);
+          buffer = this->m_buffer;
+          offset_00 = truncate_cast<int,unsigned___int64>(offset);
+          bVar2 = DCache_ReadFromCacheByOffset
+                            (DCACHE_TYPE_PERSISTENT,(owner->m_dbFile->dbFileHandle).dcacheFileID,
+                             DCACHE_LOC_PATCH_MAN,offset_00,readSize,buffer,local_res20,true);
+          if (!bVar2) {
             Sys_Error((ObfuscateErrorText)0x143d1acb0);
           }
           Sys_ProfEndNamedEvent();
@@ -1072,7 +1070,7 @@ DB_AsyncIWFileLoad::ReadBuffer::BeginAsyncRead
           this->m_readState = ReadComplete;
         }
         else {
-          if ((param_1->m_dbFile->dbFileHandle).fileID == INVALID) {
+          if ((owner->m_dbFile->dbFileHandle).fileID == INVALID) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp"
                                ,0x206,ASSERT_TYPE_ASSERT,
@@ -1080,8 +1078,8 @@ DB_AsyncIWFileLoad::ReadBuffer::BeginAsyncRead
                                "%s");
           }
           ProfLoad_DB_Begin("FileStream_AddRequest");
-          pcVar5 = va("FileStream_AddRequest: %s %u");
-          Sys_ProfBeginNamedEvent(0xff008008,pcVar5);
+          pcVar3 = ::va("FileStream_AddRequest: %s %u");
+          Sys_ProfBeginNamedEvent(0xff008008,pcVar3);
           this->m_readResult = QUEUED;
           if (((ulonglong)&this->m_readCompleted & 3) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -1092,7 +1090,7 @@ DB_AsyncIWFileLoad::ReadBuffer::BeginAsyncRead
           }
           LOCK();
           this->m_readCompleted = 0;
-          pdVar2 = DCONST_DVARINT_fileStream_readDeadlineMS_DB;
+          pdVar1 = DCONST_DVARINT_fileStream_readDeadlineMS_DB;
           UNLOCK();
           if (DCONST_DVARINT_fileStream_readDeadlineMS_DB == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1101,18 +1099,18 @@ DB_AsyncIWFileLoad::ReadBuffer::BeginAsyncRead
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARINT_fileStream_readDeadlineMS_DB);
-          bVar3 = FileStream_AddRequest
-                            ((param_1->m_dbFile->dbFileHandle).fileID,param_2,
-                             (ulonglong)(param_3 + 0xfff) & 0xfffff000,this->m_buffer,
-                             (pdVar2->current).integer,HIGH,FileReadCallback,this,
+          bVar2 = FileStream_AddRequest
+                            ((owner->m_dbFile->dbFileHandle).fileID,offset,
+                             (ulonglong)(readSize + 0xfff) & 0xfffff000,this->m_buffer,
+                             (pdVar1->current).integer,HIGH,FileReadCallback,this,
                              (FileStreamRequestID *)0x0,FILE_STREAM_TRACK_FASTFILE);
           Sys_ProfEndNamedEvent();
           ProfLoad_DB_End();
-          if (bVar3) {
+          if (bVar2) {
             this->m_readState = AsyncRead;
           }
           else {
-            DirtyDiscError(param_1,BeginAsyncRead,0);
+            DirtyDiscError(owner,BeginAsyncRead,0);
           }
         }
       }
@@ -1129,7 +1127,7 @@ DB_AsyncIWFileLoad::ReadBuffer::BeginAsyncRead
 // 140482380  WaitForAsyncCompletion  (database/db_async_file_load.cpp:544)
 
 bool __thiscall
-DB_AsyncIWFileLoad::ReadBuffer::WaitForAsyncCompletion(ReadBuffer *this,DB_AsyncIWFileLoad *param_1)
+DB_AsyncIWFileLoad::ReadBuffer::WaitForAsyncCompletion(ReadBuffer *this,DB_AsyncIWFileLoad *owner)
 
 {
   long *plVar1;
@@ -1145,8 +1143,8 @@ DB_AsyncIWFileLoad::ReadBuffer::WaitForAsyncCompletion(ReadBuffer *this,DB_Async
                        "( ( GetReadState() == DB_ReadState::ReadComplete ) )",
                        "( GetReadState() ) = %u");
   }
-  if (param_1->m_dbFile != (DBFile *)0x0) {
-    if ((param_1->m_dbFile->dbFileHandle).fileID == INVALID) {
+  if (owner->m_dbFile != (DBFile *)0x0) {
+    if ((owner->m_dbFile->dbFileHandle).fileID == INVALID) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",
                          0x229,ASSERT_TYPE_ASSERT,
@@ -1219,38 +1217,38 @@ void __thiscall DB_AsyncIWFileLoad::WaitForAsyncCompletion(DB_AsyncIWFileLoad *t
 // global DVARBOOL_db_resetYieldCountDownAfterYielding 14bcfe0e0 HighGlobal dvar_t * (8)
 
 void __thiscall
-DB_AsyncIWFileLoad::ReadDataAuthCmp(DB_AsyncIWFileLoad *this,uchar *param_1,ulong64 param_2)
+DB_AsyncIWFileLoad::ReadDataAuthCmp(DB_AsyncIWFileLoad *this,uchar *pos,ulong64 size)
 
 {
   DB_AuthLoadReader *pDVar1;
   ReadBuffer *pRVar2;
-  DB_AuthLoadReader *pDVar3;
-  ulonglong uVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  DB_AuthLoad_Return DVar7;
-  ulong64 uVar8;
-  ulong64 uVar9;
-  DBDirtyDiscErrorType DVar10;
+  DB_AuthLoadReader *reader;
+  ulonglong uVar3;
+  dvar_t *pdVar4;
+  bool bVar5;
+  DB_AuthLoad_Return param1;
+  ulong64 uVar6;
+  ulong64 uVar7;
+  DBDirtyDiscErrorType type;
   
-  bVar6 = Sys_IsDatabaseThread();
-  if (!bVar6) {
+  bVar5 = Sys_IsDatabaseThread();
+  if (!bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",
                        0x261,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_2 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",
                        0x262,ASSERT_TYPE_ASSERT,"(size)","%s");
   }
-  if (param_1 == (uchar *)0x0) {
+  if (pos == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",
                        0x263,ASSERT_TYPE_ASSERT,"(pos)","%s");
   }
   if ((this->m_dbFile == (DBFile *)0x0) ||
-     (bVar6 = DB_File_IsDBFileOpen(&this->m_dbFile->dbFileHandle), !bVar6)) {
+     (bVar5 = DB_File_IsDBFileOpen(&this->m_dbFile->dbFileHandle), !bVar5)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",
                        0x264,ASSERT_TYPE_ASSERT,"(DB_IsFileValid( m_dbFile ))","%s");
@@ -1273,17 +1271,17 @@ DB_AsyncIWFileLoad::ReadDataAuthCmp(DB_AsyncIWFileLoad *this,uchar *param_1,ulon
               (this->m_readBuffers[this->m_currentReadBuffer],this,&(this->m_reader->state).stream);
     this->m_isFirstCompressedRead = false;
   }
-  (pDVar1->state).stream.next_out = param_1;
-  (pDVar1->state).stream.avail_out = param_2;
+  (pDVar1->state).stream.next_out = pos;
+  (pDVar1->state).stream.avail_out = size;
   while( true ) {
-    bVar6 = Sys_IsDatabaseThread();
-    if (!bVar6) {
+    bVar5 = Sys_IsDatabaseThread();
+    if (!bVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",
                          0x37a,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
     }
-    bVar6 = DB_AuthLoad_HasAvailIn(this->m_reader);
-    if ((!bVar6) && (bVar6 = IsDoneReading(this), !bVar6)) {
+    bVar5 = DB_AuthLoad_HasAvailIn(this->m_reader);
+    if ((!bVar5) && (bVar5 = IsDoneReading(this), !bVar5)) {
       if (0x13 < this->m_currentReadBuffer) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",
@@ -1299,9 +1297,9 @@ DB_AsyncIWFileLoad::ReadDataAuthCmp(DB_AsyncIWFileLoad *this,uchar *param_1,ulon
                            "( m_readBuffers[m_currentReadBuffer]->GetReadState() ) == ( DB_ReadState::None )"
                            ,"%s == %s\n\t%u, %u");
       }
-      uVar4 = (ulonglong)(this->m_currentReadBuffer + 1) % (ulonglong)this->m_bufferCount;
-      this->m_currentReadBuffer = (uint)uVar4;
-      ReadBuffer::SetupDecompressor(this->m_readBuffers[uVar4],this,&(this->m_reader->state).stream)
+      uVar3 = (ulonglong)(this->m_currentReadBuffer + 1) % (ulonglong)this->m_bufferCount;
+      this->m_currentReadBuffer = (uint)uVar3;
+      ReadBuffer::SetupDecompressor(this->m_readBuffers[uVar3],this,&(this->m_reader->state).stream)
       ;
       if ((this->m_sizeRead < this->m_fileSize) &&
          (this->m_readBuffers
@@ -1319,13 +1317,13 @@ DB_AsyncIWFileLoad::ReadDataAuthCmp(DB_AsyncIWFileLoad *this,uchar *param_1,ulon
     }
     pRVar2 = this->m_readBuffers[this->m_currentReadBuffer];
     if ((this->m_dbFile == (DBFile *)0x0) ||
-       (bVar6 = DB_File_IsDBFileOpen(&this->m_dbFile->dbFileHandle), !bVar6)) {
+       (bVar5 = DB_File_IsDBFileOpen(&this->m_dbFile->dbFileHandle), !bVar5)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",
                          0x335,ASSERT_TYPE_ASSERT,"(DB_IsFileValid( owner.m_dbFile ))","%s");
     }
     if ((pRVar2->m_readState != Inflating) ||
-       (bVar6 = DB_AuthLoad_HasAvailIn(this->m_reader), !bVar6)) {
+       (bVar5 = DB_AuthLoad_HasAvailIn(this->m_reader), !bVar5)) {
       if (this->m_fileSize < this->m_sizePassedToInflator) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",
@@ -1341,29 +1339,29 @@ DB_AsyncIWFileLoad::ReadDataAuthCmp(DB_AsyncIWFileLoad *this,uchar *param_1,ulon
       }
     }
     ProfLoad_DB_Begin("DB_AuthLoad_Inflate");
-    DVar7 = DB_AuthLoad_Inflate(this->m_reader);
+    param1 = DB_AuthLoad_Inflate(this->m_reader);
     ProfLoad_DB_End();
-    if (DVar7 != DB_AUTHLOAD_OK) {
-      DirtyDiscError(this,ReadDataAuthCmp_AuthFail,DVar7);
+    if (param1 != DB_AUTHLOAD_OK) {
+      DirtyDiscError(this,ReadDataAuthCmp_AuthFail,param1);
     }
-    pDVar3 = this->m_reader;
-    bVar6 = DB_AuthLoad_HasAvailIn(pDVar3);
-    if (!bVar6) {
+    reader = this->m_reader;
+    bVar5 = DB_AuthLoad_HasAvailIn(reader);
+    if (!bVar5) {
       pRVar2->m_readState = None;
     }
-    bVar6 = DB_AuthLoad_HasAvailIn(this->m_reader);
-    if ((bVar6) && ((pDVar3->state).stream.avail_out != 0)) {
+    bVar5 = DB_AuthLoad_HasAvailIn(this->m_reader);
+    if ((bVar5) && ((reader->state).stream.avail_out != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",
                          0x34a,ASSERT_TYPE_ASSERT,
                          "(!DB_AuthLoad_HasAvailIn( owner.m_reader ) || stream->avail_out == 0)",
                          "%s");
     }
-    uVar8 = Sys_Microseconds();
-    uVar9 = lastYieldTime;
-    if (800 < uVar8 - lastYieldTime) {
+    uVar6 = Sys_Microseconds();
+    uVar7 = lastYieldTime;
+    if (800 < uVar6 - lastYieldTime) {
       Sys_YieldWorkerCmd();
-      pdVar5 = DVARBOOL_db_resetYieldCountDownAfterYielding;
+      pdVar4 = DVARBOOL_db_resetYieldCountDownAfterYielding;
       if (DVARBOOL_db_resetYieldCountDownAfterYielding == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1371,28 +1369,28 @@ DB_AsyncIWFileLoad::ReadDataAuthCmp(DB_AsyncIWFileLoad *this,uchar *param_1,ulon
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_db_resetYieldCountDownAfterYielding);
-      uVar9 = uVar8;
-      if ((pdVar5->current).enabled != false) {
-        uVar9 = Sys_Microseconds();
+      uVar7 = uVar6;
+      if ((pdVar4->current).enabled != false) {
+        uVar7 = Sys_Microseconds();
       }
     }
-    lastYieldTime = uVar9;
+    lastYieldTime = uVar7;
     if ((pDVar1->state).stream.avail_out == 0) goto LAB_1404811b2;
-    bVar6 = DB_AuthLoad_HasAvailIn(this->m_reader);
-    if (bVar6) break;
-    bVar6 = DB_AuthLoad_HasAvailIn(this->m_reader);
-    if ((!bVar6) && (bVar6 = IsDoneReading(this), bVar6)) {
-      DVar10 = ReadDataAuthCmp_EOF;
+    bVar5 = DB_AuthLoad_HasAvailIn(this->m_reader);
+    if (bVar5) break;
+    bVar5 = DB_AuthLoad_HasAvailIn(this->m_reader);
+    if ((!bVar5) && (bVar5 = IsDoneReading(this), bVar5)) {
+      type = ReadDataAuthCmp_EOF;
 LAB_14048119c:
-      DirtyDiscError(this,DVar10,(uint)(pDVar1->state).stream.avail_in);
-      param_2 = param_2 - (pDVar1->state).stream.avail_out;
+      DirtyDiscError(this,type,(uint)(pDVar1->state).stream.avail_in);
+      size = size - (pDVar1->state).stream.avail_out;
 LAB_1404811b2:
-      this->m_sizeInflated = this->m_sizeInflated + param_2;
+      this->m_sizeInflated = this->m_sizeInflated + size;
       ProfLoad_DB_End();
       return;
     }
   }
-  DVar10 = ReadDataAuthCmp_AvailNotZero;
+  type = ReadDataAuthCmp_AvailNotZero;
   goto LAB_14048119c;
 }
 
@@ -1405,14 +1403,13 @@ LAB_1404811b2:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-DB_AsyncIWFileLoad::DirtyDiscError
-          (DB_AsyncIWFileLoad *this,DBDirtyDiscErrorType param_1,uint param_2)
+DB_AsyncIWFileLoad::DirtyDiscError(DB_AsyncIWFileLoad *this,DBDirtyDiscErrorType type,uint param1)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
-  char *pcVar4;
+  char *contextString;
   undefined1 auStackY_208 [32];
   int local_158;
   int local_154 [3];
@@ -1451,11 +1448,11 @@ DB_AsyncIWFileLoad::DirtyDiscError
   iVar3 = Com_sprintf_truncate<256>
                     (&local_148,
                      "%i,%i,%x,%x,%x,%x,%x,%zx,%zx,%zx,%zx,%zx,%zx,%zx,%zx,%zx,%zx,%zx,%s");
-  pcVar4 = local_148;
+  contextString = local_148;
   if (iVar3 < 1) {
-    pcVar4 = "<format error>";
+    contextString = "<format error>";
   }
-  OnlineError_SetSystemStartupError(DISC_READ_ERROR,pcVar4);
+  OnlineError_SetSystemStartupError(DISC_READ_ERROR,contextString);
   if (DVARBOOL_db_discErrorSystemDialog == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1509,33 +1506,32 @@ void __thiscall DB_AsyncIWFileLoad::DumpLoadState(DB_AsyncIWFileLoad *this)
 
 // 14047FDA0  Inflate  (database/db_async_file_load.cpp:820)
 
-void __thiscall
-DB_AsyncIWFileLoad::ReadBuffer::Inflate(ReadBuffer *this,DB_AsyncIWFileLoad *param_1)
+void __thiscall DB_AsyncIWFileLoad::ReadBuffer::Inflate(ReadBuffer *this,DB_AsyncIWFileLoad *owner)
 
 {
-  DB_AuthLoadReader *pDVar1;
-  bool bVar2;
-  DB_AuthLoad_Return DVar3;
+  DB_AuthLoadReader *reader;
+  bool bVar1;
+  DB_AuthLoad_Return param1;
   
-  if (param_1->m_dbFile == (DBFile *)0x0) {
+  if (owner->m_dbFile == (DBFile *)0x0) {
 LAB_14047fdda:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",
                        0x335,ASSERT_TYPE_ASSERT,"(DB_IsFileValid( owner.m_dbFile ))","%s");
   }
-  bVar2 = DB_File_IsDBFileOpen(&param_1->m_dbFile->dbFileHandle);
-  if (!bVar2) goto LAB_14047fdda;
+  bVar1 = DB_File_IsDBFileOpen(&owner->m_dbFile->dbFileHandle);
+  if (!bVar1) goto LAB_14047fdda;
   if (this->m_readState == Inflating) {
-    bVar2 = DB_AuthLoad_HasAvailIn(param_1->m_reader);
-    if (bVar2) goto LAB_14047fec3;
+    bVar1 = DB_AuthLoad_HasAvailIn(owner->m_reader);
+    if (bVar1) goto LAB_14047fec3;
   }
-  if (param_1->m_fileSize < param_1->m_sizePassedToInflator) {
+  if (owner->m_fileSize < owner->m_sizePassedToInflator) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",
                        0x13a,ASSERT_TYPE_ASSERT,"( m_sizePassedToInflator ) <= ( m_fileSize )",
                        "%s <= %s\n\t%llu, %llu");
   }
-  if (param_1->m_sizePassedToInflator != param_1->m_fileSize) {
+  if (owner->m_sizePassedToInflator != owner->m_fileSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",
                        0x336,ASSERT_TYPE_ASSERT,
@@ -1544,18 +1540,18 @@ LAB_14047fdda:
   }
 LAB_14047fec3:
   ProfLoad_DB_Begin("DB_AuthLoad_Inflate");
-  DVar3 = DB_AuthLoad_Inflate(param_1->m_reader);
+  param1 = DB_AuthLoad_Inflate(owner->m_reader);
   ProfLoad_DB_End();
-  if (DVar3 != DB_AUTHLOAD_OK) {
-    DirtyDiscError(param_1,ReadDataAuthCmp_AuthFail,DVar3);
+  if (param1 != DB_AUTHLOAD_OK) {
+    DirtyDiscError(owner,ReadDataAuthCmp_AuthFail,param1);
   }
-  pDVar1 = param_1->m_reader;
-  bVar2 = DB_AuthLoad_HasAvailIn(pDVar1);
-  if (!bVar2) {
+  reader = owner->m_reader;
+  bVar1 = DB_AuthLoad_HasAvailIn(reader);
+  if (!bVar1) {
     this->m_readState = None;
   }
-  bVar2 = DB_AuthLoad_HasAvailIn(param_1->m_reader);
-  if ((bVar2) && ((pDVar1->state).stream.avail_out != 0)) {
+  bVar1 = DB_AuthLoad_HasAvailIn(owner->m_reader);
+  if ((bVar1) && ((reader->state).stream.avail_out != 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",
                        0x34a,ASSERT_TYPE_ASSERT,
@@ -1572,7 +1568,7 @@ void __thiscall DB_AsyncIWFileLoad::BatchRead(DB_AsyncIWFileLoad *this)
 
 {
   ulonglong uVar1;
-  uint uVar2;
+  uint readSize;
   
   if (0x13 < this->m_currentReadBuffer) {
                     /* WARNING: Subroutine does not return */
@@ -1591,12 +1587,12 @@ void __thiscall DB_AsyncIWFileLoad::BatchRead(DB_AsyncIWFileLoad *this)
         if (this->m_readBuffers[uVar1]->m_readState != None) {
           return;
         }
-        uVar2 = (int)this->m_fileSize - (int)this->m_sizeRead;
-        if (0x80000 < uVar2) {
-          uVar2 = 0x80000;
+        readSize = (int)this->m_fileSize - (int)this->m_sizeRead;
+        if (0x80000 < readSize) {
+          readSize = 0x80000;
         }
-        ReadBuffer::BeginAsyncRead(this->m_readBuffers[uVar1],this,this->m_sizeRead,uVar2);
-        this->m_sizeRead = this->m_sizeRead + (ulonglong)uVar2;
+        ReadBuffer::BeginAsyncRead(this->m_readBuffers[uVar1],this,this->m_sizeRead,readSize);
+        this->m_sizeRead = this->m_sizeRead + (ulonglong)readSize;
         uVar1 = (ulonglong)((int)uVar1 + 1) % (ulonglong)this->m_bufferCount;
       } while (this->m_sizeRead < this->m_fileSize);
     }
@@ -1612,7 +1608,7 @@ void __thiscall DB_AsyncIWFileLoad::BatchRead(DB_AsyncIWFileLoad *this)
 
 void __thiscall
 DB_AsyncIWFileLoad::ReadBuffer::SetupDecompressor
-          (ReadBuffer *this,DB_AsyncIWFileLoad *param_1,DB_ReadStream *param_2)
+          (ReadBuffer *this,DB_AsyncIWFileLoad *owner,DB_ReadStream *stream)
 
 {
   ulong64 uVar1;
@@ -1620,9 +1616,9 @@ DB_AsyncIWFileLoad::ReadBuffer::SetupDecompressor
   bool bVar3;
   
   if (this->m_readState == AsyncRead) {
-    bVar3 = WaitForAsyncCompletion(this,param_1);
+    bVar3 = WaitForAsyncCompletion(this,owner);
     if (!bVar3) {
-      DirtyDiscError(param_1,WaitForAsyncFail1,this->m_readResult);
+      DirtyDiscError(owner,WaitForAsyncFail1,this->m_readResult);
       return;
     }
   }
@@ -1643,15 +1639,15 @@ DB_AsyncIWFileLoad::ReadBuffer::SetupDecompressor
   }
   uVar1 = this->m_sizeLeft;
   uVar2 = this->m_requestReadSize;
-  param_1->m_sizePassedToInflator = param_1->m_sizePassedToInflator + uVar1;
-  if (param_1->m_sizeRead < param_1->m_sizePassedToInflator) {
+  owner->m_sizePassedToInflator = owner->m_sizePassedToInflator + uVar1;
+  if (owner->m_sizeRead < owner->m_sizePassedToInflator) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",
                        0x36f,ASSERT_TYPE_ASSERT,"(owner.m_sizePassedToInflator <= owner.m_sizeRead)"
                        ,"%s");
   }
-  param_2->avail_in = this->m_sizeLeft;
-  param_2->next_in = this->m_buffer + (uVar2 - uVar1);
+  stream->avail_in = this->m_sizeLeft;
+  stream->next_in = this->m_buffer + (uVar2 - uVar1);
   this->m_sizeLeft = 0;
   this->m_readState = Inflating;
   return;
@@ -1747,31 +1743,31 @@ EncryptionInfo * __thiscall DB_AsyncIWFileLoad::GetEncryptionInfo(DB_AsyncIWFile
 
 void __cdecl
 DB_AsyncIWFileLoad::ReadBuffer::FileReadCallback
-          (FileStreamRequestID param_1,FileStreamStatus param_2,long64 param_3,void *param_4)
+          (FileStreamRequestID id,FileStreamStatus result,long64 numBytesRead,void *user)
 
 {
   int *piVar1;
   ulonglong uVar2;
   
   Sys_ProfBeginNamedEvent(0xff808080,"DB_AsyncIWFileLoad::ReadBuffer::FileReadCallback");
-  if (*(int *)((longlong)param_4 + 0x28) != 1) {
+  if (*(int *)((longlong)user + 0x28) != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",
                        0x3a9,ASSERT_TYPE_ASSERT,
                        "(readBuffer->m_readResult == FileStreamStatus::QUEUED)","%s");
   }
-  piVar1 = (int *)((longlong)param_4 + 0x2c);
+  piVar1 = (int *)((longlong)user + 0x2c);
   if (*piVar1 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_async_file_load.cpp",
                        0x3aa,ASSERT_TYPE_ASSERT,"(readBuffer->m_readCompleted == 0)","%s");
   }
-  *(FileStreamStatus *)((longlong)param_4 + 0x28) = param_2;
-  uVar2 = *(ulonglong *)((longlong)param_4 + 8);
-  if ((ulonglong)param_3 < *(ulonglong *)((longlong)param_4 + 8)) {
-    uVar2 = param_3;
+  *(FileStreamStatus *)((longlong)user + 0x28) = result;
+  uVar2 = *(ulonglong *)((longlong)user + 8);
+  if ((ulonglong)numBytesRead < *(ulonglong *)((longlong)user + 8)) {
+    uVar2 = numBytesRead;
   }
-  *(ulonglong *)((longlong)param_4 + 0x20) = uVar2;
+  *(ulonglong *)((longlong)user + 0x20) = uVar2;
   if (((ulonglong)piVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x25,

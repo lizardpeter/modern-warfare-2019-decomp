@@ -3,13 +3,13 @@
 // 142A92050  DGraph  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:32)
 // global MEM_BFXPLANNER 1564a4da0 HighGlobal bfxMemTag (4)
 
-DGraph * __thiscall bfx::DGraph::DGraph(DGraph *this,NavLayer *param_1)
+DGraph * __thiscall bfx::DGraph::DGraph(DGraph *this,NavLayer *pNavLayer)
 
 {
   bfxMemTag bVar1;
   
-  this->m_pInstance = param_1->m_pSpace->m_pInstance;
-  this->m_pNavLayer = param_1;
+  this->m_pInstance = pNavLayer->m_pSpace->m_pInstance;
+  this->m_pNavLayer = pNavLayer;
   this->m_pHeadVertNode = (ListNode *)0x0;
   this->m_pPrimaryEdgesHeadNode = (ListNode *)0x0;
   this->m_pSecondaryEdgesHeadNode = (ListNode *)0x0;
@@ -50,7 +50,7 @@ void __thiscall bfx::DGraph::~DGraph(DGraph *this)
 
 // 142A92890  CreateVert  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:47)
 
-DVert * __thiscall bfx::DGraph::CreateVert(DGraph *this,Vec3 *param_1,DEdge *param_2)
+DVert * __thiscall bfx::DGraph::CreateVert(DGraph *this,Vec3 *pos,DEdge *pIncidentEdge)
 
 {
   uint *puVar1;
@@ -76,10 +76,10 @@ DVert * __thiscall bfx::DGraph::CreateVert(DGraph *this,Vec3 *param_1,DEdge *par
   if (pDVar6 != (DVert *)0x0) {
     pDVar6->_padding_ = 0;
     pDVar6->_padding_ = 0;
-    fVar3 = param_1->m_y;
-    (pDVar6->m_pos).m_x = param_1->m_x;
+    fVar3 = pos->m_y;
+    (pDVar6->m_pos).m_x = pos->m_x;
     (pDVar6->m_pos).m_y = fVar3;
-    fVar3 = param_1->m_z;
+    fVar3 = pos->m_z;
     pDVar6->m_outsideObstacleBeingAdded = 0;
     pDVar6->m_deleted = 0;
     pDVar6->m_processed = 0;
@@ -87,7 +87,7 @@ DVert * __thiscall bfx::DGraph::CreateVert(DGraph *this,Vec3 *param_1,DEdge *par
     pDVar6->m_newVertex = 1;
     pDVar6->m_islandNum = 0x3ff;
     (pDVar6->m_pos).m_z = fVar3;
-    pDVar6->m_pIncidentEdge = param_2;
+    pDVar6->m_pIncidentEdge = pIncidentEdge;
   }
   if (this->m_pHeadVertNode != (ListNode *)0x0) {
     pDVar6->_padding_ = (longlong)this->m_pHeadVertNode;
@@ -100,24 +100,24 @@ DVert * __thiscall bfx::DGraph::CreateVert(DGraph *this,Vec3 *param_1,DEdge *par
 
 // 142A92CD0  DestroyVert  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:56)
 
-void __thiscall bfx::DGraph::DestroyVert(DGraph *this,DVert *param_1)
+void __thiscall bfx::DGraph::DestroyVert(DGraph *this,DVert *pVert)
 
 {
   Pool *pPVar1;
   
-  if ((DVert *)this->m_pHeadVertNode == param_1) {
-    this->m_pHeadVertNode = (ListNode *)param_1->_padding_;
+  if ((DVert *)this->m_pHeadVertNode == pVert) {
+    this->m_pHeadVertNode = (ListNode *)pVert->_padding_;
   }
-  if ((longlong *)param_1->_padding_ != (longlong *)0x0) {
-    *(longlong *)param_1->_padding_ = param_1->_padding_;
+  if ((longlong *)pVert->_padding_ != (longlong *)0x0) {
+    *(longlong *)pVert->_padding_ = pVert->_padding_;
   }
-  if (param_1->_padding_ != 0) {
-    *(longlong *)(param_1->_padding_ + 8) = param_1->_padding_;
+  if (pVert->_padding_ != 0) {
+    *(longlong *)(pVert->_padding_ + 8) = pVert->_padding_;
   }
-  param_1->m_deleted = 1;
+  pVert->m_deleted = 1;
   pPVar1 = this->m_pVertPool;
-  param_1->_padding_ = (longlong)(pPVar1->m_data).m_pUnused;
-  (pPVar1->m_data).m_pUnused = (Node *)param_1;
+  pVert->_padding_ = (longlong)(pPVar1->m_data).m_pUnused;
+  (pPVar1->m_data).m_pUnused = (Node *)pVert;
   return;
 }
 
@@ -150,7 +150,7 @@ void __cdecl bfx::_dynamic_initializer_for__COLORIZE_TABLE__(void)
 
 // 142A92600  CreateEdge  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:65)
 
-DEdge * __thiscall bfx::DGraph::CreateEdge(DGraph *this,int param_1,bool param_2)
+DEdge * __thiscall bfx::DGraph::CreateEdge(DGraph *this,int indexOfStaticArea,bool primaryEdge)
 
 {
   uint *puVar1;
@@ -175,11 +175,11 @@ DEdge * __thiscall bfx::DGraph::CreateEdge(DGraph *this,int param_1,bool param_2
     (_Dst->m_inwardsEdgeCursor).m_i = -1;
     memset(_Dst,0,0x80);
     _Dst->m_newEdge = 1;
-    _Dst->m_indexOfStaticArea = param_1;
+    _Dst->m_indexOfStaticArea = indexOfStaticArea;
   }
   _Dst->m_isPrimaryEdge = 0;
-  *(uint *)&_Dst->field_0x78 = *(uint *)&_Dst->field_0x78 | (uint)param_2 << 0x1e;
-  if (param_2) {
+  *(uint *)&_Dst->field_0x78 = *(uint *)&_Dst->field_0x78 | (uint)primaryEdge << 0x1e;
+  if (primaryEdge) {
     if (this->m_pPrimaryEdgesHeadNode != (ListNode *)0x0) {
       _Dst->_padding_ = (longlong)this->m_pPrimaryEdgesHeadNode;
       this->m_pPrimaryEdgesHeadNode->m_pPrevListNode = (ListNode *)_Dst;
@@ -199,29 +199,29 @@ DEdge * __thiscall bfx::DGraph::CreateEdge(DGraph *this,int param_1,bool param_2
 
 // 142A92B20  DestroyEdge  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:78)
 
-void __thiscall bfx::DGraph::DestroyEdge(DGraph *this,DEdge *param_1)
+void __thiscall bfx::DGraph::DestroyEdge(DGraph *this,DEdge *pEdge)
 
 {
   Pool *pPVar1;
   
-  if (param_1->m_isPrimaryEdge == 0) {
-    if ((DEdge *)this->m_pSecondaryEdgesHeadNode == param_1) {
-      this->m_pSecondaryEdgesHeadNode = (ListNode *)param_1->_padding_;
+  if (pEdge->m_isPrimaryEdge == 0) {
+    if ((DEdge *)this->m_pSecondaryEdgesHeadNode == pEdge) {
+      this->m_pSecondaryEdgesHeadNode = (ListNode *)pEdge->_padding_;
     }
   }
-  else if ((DEdge *)this->m_pPrimaryEdgesHeadNode == param_1) {
-    this->m_pPrimaryEdgesHeadNode = (ListNode *)param_1->_padding_;
+  else if ((DEdge *)this->m_pPrimaryEdgesHeadNode == pEdge) {
+    this->m_pPrimaryEdgesHeadNode = (ListNode *)pEdge->_padding_;
   }
-  if ((longlong *)param_1->_padding_ != (longlong *)0x0) {
-    *(longlong *)param_1->_padding_ = param_1->_padding_;
+  if ((longlong *)pEdge->_padding_ != (longlong *)0x0) {
+    *(longlong *)pEdge->_padding_ = pEdge->_padding_;
   }
-  if (param_1->_padding_ != 0) {
-    *(longlong *)(param_1->_padding_ + 8) = param_1->_padding_;
+  if (pEdge->_padding_ != 0) {
+    *(longlong *)(pEdge->_padding_ + 8) = pEdge->_padding_;
   }
-  param_1->m_deleted = 1;
+  pEdge->m_deleted = 1;
   pPVar1 = this->m_pEdgePool;
-  param_1->_padding_ = (longlong)(pPVar1->m_data).m_pUnused;
-  (pPVar1->m_data).m_pUnused = (Node *)param_1;
+  pEdge->_padding_ = (longlong)(pPVar1->m_data).m_pUnused;
+  (pPVar1->m_data).m_pUnused = (Node *)pEdge;
   return;
 }
 
@@ -229,7 +229,7 @@ void __thiscall bfx::DGraph::DestroyEdge(DGraph *this,DEdge *param_1)
 // 142A92730  CreateFace  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:89)
 // global MEM_BFXPLANNER 1564a4da0 HighGlobal bfxMemTag (4)
 
-DFace * __thiscall bfx::DGraph::CreateFace(DGraph *this,DEdge *param_1)
+DFace * __thiscall bfx::DGraph::CreateFace(DGraph *this,DEdge *pOuterEdge)
 
 {
   uint *puVar1;
@@ -261,7 +261,7 @@ DFace * __thiscall bfx::DGraph::CreateFace(DGraph *this,DEdge *param_1)
   if (pDVar10 != (DFace *)0x0) {
     pDVar10->_padding_ = 0;
     pDVar10->_padding_ = 0;
-    pDVar10->m_pOuterEdge = param_1;
+    pDVar10->m_pOuterEdge = pOuterEdge;
     pDVar10->m_pOutputArea = (Area *)0x0;
     pDVar10->m_pInitialObstacles = (Array<bfx::ObstacleImpl_*> *)0x0;
     (pDVar10->m_finalObstacles).m_flags = MEM_BFXPLANNER & __MEM_TAG_MAX;
@@ -278,8 +278,8 @@ DFace * __thiscall bfx::DGraph::CreateFace(DGraph *this,DEdge *param_1)
   }
   this->m_pHeadFaceNode = (ListNode *)pDVar8;
   pSVar6 = (this->m_staticAreaData).m_data;
-  this_00 = &pSVar6[param_1->m_indexOfStaticArea].m_faces;
-  iVar9 = (int)pSVar6[param_1->m_indexOfStaticArea].m_faces._padding_;
+  this_00 = &pSVar6[pOuterEdge->m_indexOfStaticArea].m_faces;
+  iVar9 = (int)pSVar6[pOuterEdge->m_indexOfStaticArea].m_faces._padding_;
   iVar4 = *(int *)((longlong)&this_00->_padding_ + 4);
   if (iVar4 == iVar9) {
     iVar9 = iVar4 * 2;
@@ -305,7 +305,7 @@ DFace * __thiscall bfx::DGraph::CreateFace(DGraph *this,DEdge *param_1)
 
 // 142A92BA0  DestroyFace  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:101)
 
-void __thiscall bfx::DGraph::DestroyFace(DGraph *this,DFace *param_1)
+void __thiscall bfx::DGraph::DestroyFace(DGraph *this,DFace *pFace)
 
 {
   PreAllocArray<bfx::DFace_*,8> *pPVar1;
@@ -318,7 +318,7 @@ void __thiscall bfx::DGraph::DestroyFace(DGraph *this,DFace *param_1)
   ulonglong uVar8;
   longlong *plVar9;
   
-  iVar7 = param_1->m_pOuterEdge->m_indexOfStaticArea;
+  iVar7 = pFace->m_pOuterEdge->m_indexOfStaticArea;
   pSVar2 = (this->m_staticAreaData).m_data;
   pPVar1 = &pSVar2[iVar7].m_faces;
   plVar4 = (longlong *)pSVar2[iVar7].m_faces._padding_;
@@ -327,7 +327,7 @@ void __thiscall bfx::DGraph::DestroyFace(DGraph *this,DFace *param_1)
   if (plVar4 != plVar4 + uVar8) {
     do {
       iVar7 = (int)uVar8;
-      if ((DFace *)*plVar4 == param_1) {
+      if ((DFace *)*plVar4 == pFace) {
         if (plVar4 < plVar6 + (iVar7 + -1)) {
           lVar5 = ((ulonglong)((longlong)(plVar6 + (iVar7 + -1)) + (-1 - (longlong)plVar4)) >> 3) +
                   1;
@@ -348,44 +348,45 @@ void __thiscall bfx::DGraph::DestroyFace(DGraph *this,DFace *param_1)
       }
     } while (plVar4 != plVar6 + (int)uVar8);
   }
-  if ((DFace *)this->m_pHeadFaceNode == param_1) {
-    this->m_pHeadFaceNode = (ListNode *)param_1->_padding_;
+  if ((DFace *)this->m_pHeadFaceNode == pFace) {
+    this->m_pHeadFaceNode = (ListNode *)pFace->_padding_;
   }
-  if ((longlong *)param_1->_padding_ != (longlong *)0x0) {
-    *(longlong *)param_1->_padding_ = param_1->_padding_;
+  if ((longlong *)pFace->_padding_ != (longlong *)0x0) {
+    *(longlong *)pFace->_padding_ = pFace->_padding_;
   }
-  if (param_1->_padding_ != 0) {
-    *(longlong *)(param_1->_padding_ + 8) = param_1->_padding_;
+  if (pFace->_padding_ != 0) {
+    *(longlong *)(pFace->_padding_ + 8) = pFace->_padding_;
   }
-  param_1->m_deleted = 1;
-  Array<bfx::ObstacleImpl_*>::~Array<bfx::ObstacleImpl_*>(&param_1->m_finalObstacles);
+  pFace->m_deleted = 1;
+  Array<bfx::ObstacleImpl_*>::~Array<bfx::ObstacleImpl_*>(&pFace->m_finalObstacles);
   pPVar3 = this->m_pFacePool;
-  param_1->_padding_ = (longlong)(pPVar3->m_data).m_pUnused;
-  (pPVar3->m_data).m_pUnused = (Node *)param_1;
+  pFace->_padding_ = (longlong)(pPVar3->m_data).m_pUnused;
+  (pPVar3->m_data).m_pUnused = (Node *)pFace;
   return;
 }
 
 
 // 142A93CF0  UpdateHoleRecordsForEdgeDeletion  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:112)
 
-void __cdecl bfx::UpdateHoleRecordsForEdgeDeletion(DEdge *param_1,Array<bfx::HoleRecord> *param_2)
+void __cdecl
+bfx::UpdateHoleRecordsForEdgeDeletion(DEdge *pEdgeBeingDeleted,Array<bfx::HoleRecord> *holesCreated)
 
 {
   HoleRecord *pHVar1;
   int iVar2;
   
   iVar2 = 0;
-  if (0 < param_2->m_size) {
+  if (0 < holesCreated->m_size) {
     do {
-      pHVar1 = param_2->m_data + iVar2;
-      if (pHVar1->m_pEdgeA == param_1) {
-        pHVar1->m_pEdgeA = param_1->m_pNext;
+      pHVar1 = holesCreated->m_data + iVar2;
+      if (pHVar1->m_pEdgeA == pEdgeBeingDeleted) {
+        pHVar1->m_pEdgeA = pEdgeBeingDeleted->m_pNext;
       }
-      if (pHVar1->m_pEdgeB == param_1) {
-        pHVar1->m_pEdgeB = param_1->m_pNext;
+      if (pHVar1->m_pEdgeB == pEdgeBeingDeleted) {
+        pHVar1->m_pEdgeB = pEdgeBeingDeleted->m_pNext;
       }
       iVar2 = iVar2 + 1;
-    } while (iVar2 < param_2->m_size);
+    } while (iVar2 < holesCreated->m_size);
   }
   return;
 }
@@ -393,41 +394,41 @@ void __cdecl bfx::UpdateHoleRecordsForEdgeDeletion(DEdge *param_1,Array<bfx::Hol
 
 // 142A93C20  SetFacePtrForEdgeLoop  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:140)
 
-void __cdecl bfx::SetFacePtrForEdgeLoop(DEdge *param_1,DFace *param_2)
+void __cdecl bfx::SetFacePtrForEdgeLoop(DEdge *pEdge,DFace *pFace)
 
 {
   DEdge *pDVar1;
   
-  pDVar1 = param_1;
+  pDVar1 = pEdge;
   do {
-    pDVar1->m_pFace = param_2;
+    pDVar1->m_pFace = pFace;
     pDVar1 = pDVar1->m_pNext;
-  } while (pDVar1 != param_1);
+  } while (pDVar1 != pEdge);
   return;
 }
 
 
 // 142A925E0  CheckAllEdgeLoopFacePtrs  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:152)
 
-bool __cdecl bfx::CheckAllEdgeLoopFacePtrs(DEdge *param_1,DFace *param_2)
+bool __cdecl bfx::CheckAllEdgeLoopFacePtrs(DEdge *pStartEdge,DFace *pFace)
 
 {
   DEdge *pDVar1;
   
-  pDVar1 = param_1;
+  pDVar1 = pStartEdge;
   do {
-    if (pDVar1->m_pFace != param_2) {
+    if (pDVar1->m_pFace != pFace) {
       return false;
     }
     pDVar1 = pDVar1->m_pNext;
-  } while (pDVar1 != param_1);
+  } while (pDVar1 != pStartEdge);
   return true;
 }
 
 
 // 142A93890  NumEdgesWithSameEndpoints  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:168)
 
-int __thiscall bfx::DGraph::NumEdgesWithSameEndpoints(DGraph *this,Vec3 *param_1,Vec3 *param_2)
+int __thiscall bfx::DGraph::NumEdgesWithSameEndpoints(DGraph *this,Vec3 *posA,Vec3 *posB)
 
 {
   ListNode *pLVar1;
@@ -449,27 +450,27 @@ int __thiscall bfx::DGraph::NumEdgesWithSameEndpoints(DGraph *this,Vec3 *param_1
   }
   do {
     pLVar1 = pLVar4[1].m_pNextListNode;
-    if (((*(float *)&pLVar1[1].m_pNextListNode == param_1->m_x) &&
-        (param_1->m_y == *(float *)((longlong)&pLVar1[1].m_pNextListNode + 4))) &&
-       (param_1->m_z == *(float *)&pLVar1[1].m_pPrevListNode)) {
-      fVar6 = param_2->m_x;
+    if (((*(float *)&pLVar1[1].m_pNextListNode == posA->m_x) &&
+        (posA->m_y == *(float *)((longlong)&pLVar1[1].m_pNextListNode + 4))) &&
+       (posA->m_z == *(float *)&pLVar1[1].m_pPrevListNode)) {
+      fVar6 = posB->m_x;
       pLVar2 = pLVar4[1].m_pPrevListNode[1].m_pNextListNode;
       if (((fVar6 != *(float *)&pLVar2[1].m_pNextListNode) ||
-          (param_2->m_y != *(float *)((longlong)&pLVar2[1].m_pNextListNode + 4))) ||
-         (param_2->m_z != *(float *)&pLVar2[1].m_pPrevListNode)) goto LAB_142a93925;
+          (posB->m_y != *(float *)((longlong)&pLVar2[1].m_pNextListNode + 4))) ||
+         (posB->m_z != *(float *)&pLVar2[1].m_pPrevListNode)) goto LAB_142a93925;
 LAB_142a9396e:
       iVar5 = iVar5 + 1;
     }
     else {
-      fVar6 = param_2->m_x;
+      fVar6 = posB->m_x;
 LAB_142a93925:
       if (((*(float *)&pLVar1[1].m_pNextListNode == fVar6) &&
-          (param_2->m_y == *(float *)((longlong)&pLVar1[1].m_pNextListNode + 4))) &&
-         ((param_2->m_z == *(float *)&pLVar1[1].m_pPrevListNode &&
+          (posB->m_y == *(float *)((longlong)&pLVar1[1].m_pNextListNode + 4))) &&
+         ((posB->m_z == *(float *)&pLVar1[1].m_pPrevListNode &&
           (((pLVar1 = pLVar4[1].m_pPrevListNode[1].m_pNextListNode,
-            param_1->m_x == *(float *)&pLVar1[1].m_pNextListNode &&
-            (param_1->m_y == *(float *)((longlong)&pLVar1[1].m_pNextListNode + 4))) &&
-           (param_1->m_z == *(float *)&pLVar1[1].m_pPrevListNode)))))) goto LAB_142a9396e;
+            posA->m_x == *(float *)&pLVar1[1].m_pNextListNode &&
+            (posA->m_y == *(float *)((longlong)&pLVar1[1].m_pNextListNode + 4))) &&
+           (posA->m_z == *(float *)&pLVar1[1].m_pPrevListNode)))))) goto LAB_142a9396e;
     }
     pLVar4 = pLVar4->m_pNextListNode;
     if (pLVar4 == (ListNode *)0x0) {
@@ -485,7 +486,7 @@ LAB_142a93925:
 
 // 142A92D30  Draw  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:185)
 
-void __thiscall bfx::DEdge::Draw(DEdge *this,Space *param_1,Color *param_2)
+void __thiscall bfx::DEdge::Draw(DEdge *this,Space *pSpace,Color *color)
 
 {
   DVert *pDVar1;
@@ -503,14 +504,14 @@ void __thiscall bfx::DEdge::Draw(DEdge *this,Space *param_1,Color *param_2)
   local_1c = (pDVar1->m_pos).m_x;
   local_18 = (pDVar1->m_pos).m_y;
   local_14 = (pDVar1->m_pos).m_z;
-  DrawLineList(param_1,&local_28,2,param_2);
+  DrawLineList(pSpace,&local_28,2,color);
   return;
 }
 
 
 // 142A939E0  Print  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:191)
 
-void __thiscall bfx::DEdge::Print(DEdge *this,char *param_1,PlannerInstance *param_2)
+void __thiscall bfx::DEdge::Print(DEdge *this,char *strHeader,PlannerInstance *pPlannerInstance)
 
 {
   return;
@@ -519,7 +520,7 @@ void __thiscall bfx::DEdge::Print(DEdge *this,char *param_1,PlannerInstance *par
 
 // 142A93120  DrawEdges  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:198)
 
-void __cdecl bfx::DrawEdges(Space *param_1,Array<bfx::DEdge_*> *param_2,Color *param_3)
+void __cdecl bfx::DrawEdges(Space *pSpace,Array<bfx::DEdge_*> *edges,Color *color)
 
 {
   DVert *pDVar1;
@@ -531,19 +532,19 @@ void __cdecl bfx::DrawEdges(Space *param_1,Array<bfx::DEdge_*> *param_2,Color *p
   float local_14;
   
   iVar3 = 0;
-  if (0 < param_2->m_size) {
+  if (0 < edges->m_size) {
     do {
-      pDVar1 = param_2->m_data[iVar3]->m_pTwin->m_pStartVert;
-      pDVar2 = param_2->m_data[iVar3]->m_pStartVert;
+      pDVar1 = edges->m_data[iVar3]->m_pTwin->m_pStartVert;
+      pDVar2 = edges->m_data[iVar3]->m_pStartVert;
       local_28.m_x = (pDVar2->m_pos).m_x;
       local_28.m_y = (pDVar2->m_pos).m_y;
       local_28.m_z = (pDVar2->m_pos).m_z;
       local_1c = (pDVar1->m_pos).m_x;
       local_18 = (pDVar1->m_pos).m_y;
       local_14 = (pDVar1->m_pos).m_z;
-      DrawLineList(param_1,&local_28,2,param_3);
+      DrawLineList(pSpace,&local_28,2,color);
       iVar3 = iVar3 + 1;
-    } while (iVar3 < param_2->m_size);
+    } while (iVar3 < edges->m_size);
   }
   return;
 }
@@ -551,7 +552,7 @@ void __cdecl bfx::DrawEdges(Space *param_1,Array<bfx::DEdge_*> *param_2,Color *p
 
 // 142A93200  DrawFaces  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:209)
 
-void __cdecl bfx::DrawFaces(Space *param_1,Array<bfx::DFace_*> *param_2,Color *param_3)
+void __cdecl bfx::DrawFaces(Space *pSpace,Array<bfx::DFace_*> *faces,Color *color)
 
 {
   DFace *pDVar1;
@@ -565,9 +566,9 @@ void __cdecl bfx::DrawFaces(Space *param_1,Array<bfx::DFace_*> *param_2,Color *p
   float local_24;
   
   iVar5 = 0;
-  if (0 < param_2->m_size) {
+  if (0 < faces->m_size) {
     do {
-      pDVar1 = param_2->m_data[iVar5];
+      pDVar1 = faces->m_data[iVar5];
       pDVar4 = pDVar1->m_pOuterEdge;
       do {
         pDVar2 = pDVar4->m_pTwin->m_pStartVert;
@@ -578,11 +579,11 @@ void __cdecl bfx::DrawFaces(Space *param_1,Array<bfx::DFace_*> *param_2,Color *p
         local_2c = (pDVar2->m_pos).m_x;
         local_28 = (pDVar2->m_pos).m_y;
         local_24 = (pDVar2->m_pos).m_z;
-        DrawLineList(param_1,&local_38,2,param_3);
+        DrawLineList(pSpace,&local_38,2,color);
         pDVar4 = pDVar4->m_pNext;
       } while (pDVar4 != pDVar1->m_pOuterEdge);
       iVar5 = iVar5 + 1;
-    } while (iVar5 < param_2->m_size);
+    } while (iVar5 < faces->m_size);
   }
   return;
 }
@@ -590,7 +591,7 @@ void __cdecl bfx::DrawFaces(Space *param_1,Array<bfx::DFace_*> *param_2,Color *p
 
 // 142A93050  DrawEdgeLoop  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:220)
 
-void __cdecl bfx::DrawEdgeLoop(Space *param_1,DEdge *param_2,Color *param_3)
+void __cdecl bfx::DrawEdgeLoop(Space *pSpace,DEdge *pEdge,Color *color)
 
 {
   DVert *pDVar1;
@@ -601,7 +602,7 @@ void __cdecl bfx::DrawEdgeLoop(Space *param_1,DEdge *param_2,Color *param_3)
   float local_18;
   float local_14;
   
-  pDVar3 = param_2;
+  pDVar3 = pEdge;
   do {
     pDVar1 = pDVar3->m_pTwin->m_pStartVert;
     pDVar2 = pDVar3->m_pStartVert;
@@ -611,16 +612,16 @@ void __cdecl bfx::DrawEdgeLoop(Space *param_1,DEdge *param_2,Color *param_3)
     local_1c = (pDVar1->m_pos).m_x;
     local_18 = (pDVar1->m_pos).m_y;
     local_14 = (pDVar1->m_pos).m_z;
-    DrawLineList(param_1,&local_28,2,param_3);
+    DrawLineList(pSpace,&local_28,2,color);
     pDVar3 = pDVar3->m_pNext;
-  } while (pDVar3 != param_2);
+  } while (pDVar3 != pEdge);
   return;
 }
 
 
 // 142A92DC0  Draw  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:232)
 
-void __thiscall bfx::DFace::Draw(DFace *this,Space *param_1,Color *param_2)
+void __thiscall bfx::DFace::Draw(DFace *this,Space *pSpace,Color *color)
 
 {
   DVert *pDVar1;
@@ -641,7 +642,7 @@ void __thiscall bfx::DFace::Draw(DFace *this,Space *param_1,Color *param_2)
     local_1c = (pDVar1->m_pos).m_x;
     local_18 = (pDVar1->m_pos).m_y;
     local_14 = (pDVar1->m_pos).m_z;
-    DrawLineList(param_1,&local_28,2,param_2);
+    DrawLineList(pSpace,&local_28,2,color);
     pDVar3 = pDVar3->m_pNext;
   } while (pDVar3 != this->m_pOuterEdge);
   return;
@@ -650,7 +651,7 @@ void __thiscall bfx::DFace::Draw(DFace *this,Space *param_1,Color *param_2)
 
 // 142A93300  DrawSolid  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:244)
 
-void __thiscall bfx::DFace::DrawSolid(DFace *this,Space *param_1,Color *param_2)
+void __thiscall bfx::DFace::DrawSolid(DFace *this,Space *pSpace,Color *color)
 
 {
   DEdge *pDVar1;
@@ -677,8 +678,8 @@ void __thiscall bfx::DFace::DrawSolid(DFace *this,Space *param_1,Color *param_2)
       local_38.m_x = (pDVar3->m_pos).m_x;
       local_38.m_y = (pDVar3->m_pos).m_y;
       local_38.m_z = (pDVar3->m_pos).m_z;
-      DrawSolidTri(param_1,&local_18,&local_28,&local_38,param_2);
-      DrawSolidTri(param_1,&local_18,&local_38,&local_28,param_2);
+      DrawSolidTri(pSpace,&local_18,&local_28,&local_38,color);
+      DrawSolidTri(pSpace,&local_18,&local_38,&local_28,color);
       local_28.m_z = local_38.m_z;
       local_28.m_x = local_38.m_x;
       local_28.m_y = local_38.m_y;
@@ -691,7 +692,7 @@ void __thiscall bfx::DFace::DrawSolid(DFace *this,Space *param_1,Color *param_2)
 
 // 142A92E90  Draw  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:270)
 
-void __thiscall bfx::DGraph::Draw(DGraph *this,Space *param_1,Color *param_2)
+void __thiscall bfx::DGraph::Draw(DGraph *this,Space *pSpace,Color *color)
 
 {
   float fVar1;
@@ -718,7 +719,7 @@ void __thiscall bfx::DGraph::Draw(DGraph *this,Space *param_1,Color *param_2)
     local_4c = *(undefined4 *)&pLVar2[1].m_pNextListNode;
     local_48 = *(undefined4 *)((longlong)&pLVar2[1].m_pNextListNode + 4);
     local_44 = *(undefined4 *)&pLVar2[1].m_pPrevListNode;
-    DrawLineList(param_1,&local_58,2,param_2);
+    DrawLineList(pSpace,&local_58,2,color);
   }
   pLVar6 = this->m_pHeadVertNode;
   if (pLVar6 != (ListNode *)0x0) {
@@ -736,7 +737,7 @@ void __thiscall bfx::DGraph::Draw(DGraph *this,Space *param_1,Color *param_2)
       local_40[0].m_min._0_8_ = auVar4._0_8_;
       local_40[0].m_max._0_8_ = auVar5._0_8_;
       local_40[0].m_max.m_z = local_58.m_z;
-      DrawBox(param_1,&IDENTITY,local_40,param_2);
+      DrawBox(pSpace,&IDENTITY,local_40,color);
       pLVar6 = pLVar6->m_pNextListNode;
     } while (pLVar6 != (ListNode *)0x0);
   }
@@ -746,7 +747,7 @@ void __thiscall bfx::DGraph::Draw(DGraph *this,Space *param_1,Color *param_2)
 
 // 142A93560  GetNumConnectionsBetweenFaces  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:341)
 
-int __cdecl bfx::GetNumConnectionsBetweenFaces(DFace *param_1,DFace *param_2)
+int __cdecl bfx::GetNumConnectionsBetweenFaces(DFace *pFace,DFace *pAdjFace)
 
 {
   DEdge **ppDVar1;
@@ -754,18 +755,18 @@ int __cdecl bfx::GetNumConnectionsBetweenFaces(DFace *param_1,DFace *param_2)
   int iVar3;
   DEdge *pDVar4;
   
-  if ((param_1 != (DFace *)0x0) && (param_2 != (DFace *)0x0)) {
+  if ((pFace != (DFace *)0x0) && (pAdjFace != (DFace *)0x0)) {
     iVar3 = 0;
-    pDVar4 = param_1->m_pOuterEdge;
+    pDVar4 = pFace->m_pOuterEdge;
     do {
       ppDVar1 = &pDVar4->m_pTwin;
       pDVar4 = pDVar4->m_pNext;
       iVar2 = iVar3 + 1;
-      if ((*ppDVar1)->m_pFace != param_2) {
+      if ((*ppDVar1)->m_pFace != pAdjFace) {
         iVar2 = iVar3;
       }
       iVar3 = iVar2;
-    } while (pDVar4 != param_1->m_pOuterEdge);
+    } while (pDVar4 != pFace->m_pOuterEdge);
     return iVar3;
   }
   return 0;
@@ -774,7 +775,7 @@ int __cdecl bfx::GetNumConnectionsBetweenFaces(DFace *param_1,DFace *param_2)
 
 // 142A935E0  MaxNumConnectionsToAnyAdjacentFace  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:360)
 
-int __cdecl bfx::MaxNumConnectionsToAnyAdjacentFace(DFace *param_1)
+int __cdecl bfx::MaxNumConnectionsToAnyAdjacentFace(DFace *pFace)
 
 {
   DEdge **ppDVar1;
@@ -786,7 +787,7 @@ int __cdecl bfx::MaxNumConnectionsToAnyAdjacentFace(DFace *param_1)
   DEdge *pDVar7;
   DEdge *pDVar8;
   
-  pDVar2 = param_1->m_pOuterEdge;
+  pDVar2 = pFace->m_pOuterEdge;
   iVar6 = 0;
   pDVar8 = pDVar2;
   do {
@@ -816,10 +817,10 @@ int __cdecl bfx::MaxNumConnectionsToAnyAdjacentFace(DFace *param_1)
 
 // 142A93E90  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::EdgeBuildData>::shrink(Array<bfx::EdgeBuildData> *this,int param_1)
+void __thiscall bfx::Array<bfx::EdgeBuildData>::shrink(Array<bfx::EdgeBuildData> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -835,18 +836,17 @@ void __thiscall bfx::DGraph::Validate(DGraph *this)
 
 // 142A93D80  erase  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:388)
 
-void __thiscall bfx::Array<bfx::DFace_*>::erase(Array<bfx::DFace_*> *this,DFace **param_1)
+void __thiscall bfx::Array<bfx::DFace_*>::erase(Array<bfx::DFace_*> *this,DFace **ptr)
 
 {
   longlong lVar1;
   DFace **ppDVar2;
   
-  if (param_1 < this->m_data + (this->m_size + -1)) {
-    ppDVar2 = param_1;
-    for (lVar1 = ((ulonglong)
-                  ((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)param_1)) >> 3)
-                 + 1; param_1 = param_1 + 1, lVar1 != 0; lVar1 = lVar1 + -1) {
-      *ppDVar2 = *param_1;
+  if (ptr < this->m_data + (this->m_size + -1)) {
+    ppDVar2 = ptr;
+    for (lVar1 = ((ulonglong)((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)ptr))
+                 >> 3) + 1; ptr = ptr + 1, lVar1 != 0; lVar1 = lVar1 + -1) {
+      *ppDVar2 = *ptr;
       ppDVar2 = ppDVar2 + 1;
     }
     this->m_size = this->m_size + -1;
@@ -949,19 +949,19 @@ bfx::Array<bfx::StaticAreaData>::~Array<bfx::StaticAreaData>(Array<bfx::StaticAr
 
 // 142A93C40  UnlinkEdgePair  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:503)
 
-void __thiscall bfx::DGraph::UnlinkEdgePair(DGraph *this,DEdge *param_1)
+void __thiscall bfx::DGraph::UnlinkEdgePair(DGraph *this,DEdge *pEdge)
 
 {
   DEdge *pDVar1;
   DEdge *pDVar2;
   
-  pDVar1 = param_1->m_pTwin;
-  if (param_1->m_pStartVert->m_pIncidentEdge == param_1) {
-    pDVar2 = param_1->m_pPrev->m_pTwin;
-    if (pDVar2 == param_1) {
+  pDVar1 = pEdge->m_pTwin;
+  if (pEdge->m_pStartVert->m_pIncidentEdge == pEdge) {
+    pDVar2 = pEdge->m_pPrev->m_pTwin;
+    if (pDVar2 == pEdge) {
       pDVar2 = (DEdge *)0x0;
     }
-    param_1->m_pStartVert->m_pIncidentEdge = pDVar2;
+    pEdge->m_pStartVert->m_pIncidentEdge = pDVar2;
   }
   if (pDVar1->m_pStartVert->m_pIncidentEdge == pDVar1) {
     pDVar2 = pDVar1->m_pPrev->m_pTwin;
@@ -970,30 +970,30 @@ void __thiscall bfx::DGraph::UnlinkEdgePair(DGraph *this,DEdge *param_1)
     }
     pDVar1->m_pStartVert->m_pIncidentEdge = pDVar2;
   }
-  param_1->m_pPrev->m_pNext = param_1->m_pTwin->m_pNext;
-  param_1->m_pNext->m_pPrev = param_1->m_pTwin->m_pPrev;
-  param_1->m_pTwin->m_pPrev->m_pNext = param_1->m_pNext;
-  param_1->m_pTwin->m_pNext->m_pPrev = param_1->m_pPrev;
+  pEdge->m_pPrev->m_pNext = pEdge->m_pTwin->m_pNext;
+  pEdge->m_pNext->m_pPrev = pEdge->m_pTwin->m_pPrev;
+  pEdge->m_pTwin->m_pPrev->m_pNext = pEdge->m_pNext;
+  pEdge->m_pTwin->m_pNext->m_pPrev = pEdge->m_pPrev;
   return;
 }
 
 
 // 142A92980  DeleteEdgePair  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:523)
 
-void __thiscall bfx::DGraph::DeleteEdgePair(DGraph *this,DEdge *param_1)
+void __thiscall bfx::DGraph::DeleteEdgePair(DGraph *this,DEdge *pEdge)
 
 {
   DEdge *pDVar1;
   Pool *pPVar2;
   DEdge *pDVar3;
   
-  pDVar1 = param_1->m_pTwin;
-  if (param_1->m_pStartVert->m_pIncidentEdge == param_1) {
-    pDVar3 = param_1->m_pPrev->m_pTwin;
-    if (pDVar3 == param_1) {
+  pDVar1 = pEdge->m_pTwin;
+  if (pEdge->m_pStartVert->m_pIncidentEdge == pEdge) {
+    pDVar3 = pEdge->m_pPrev->m_pTwin;
+    if (pDVar3 == pEdge) {
       pDVar3 = (DEdge *)0x0;
     }
-    param_1->m_pStartVert->m_pIncidentEdge = pDVar3;
+    pEdge->m_pStartVert->m_pIncidentEdge = pDVar3;
   }
   if (pDVar1->m_pStartVert->m_pIncidentEdge == pDVar1) {
     pDVar3 = pDVar1->m_pPrev->m_pTwin;
@@ -1002,28 +1002,28 @@ void __thiscall bfx::DGraph::DeleteEdgePair(DGraph *this,DEdge *param_1)
     }
     pDVar1->m_pStartVert->m_pIncidentEdge = pDVar3;
   }
-  param_1->m_pPrev->m_pNext = param_1->m_pTwin->m_pNext;
-  param_1->m_pNext->m_pPrev = param_1->m_pTwin->m_pPrev;
-  param_1->m_pTwin->m_pPrev->m_pNext = param_1->m_pNext;
-  param_1->m_pTwin->m_pNext->m_pPrev = param_1->m_pPrev;
-  if (param_1->m_isPrimaryEdge == 0) {
-    if ((DEdge *)this->m_pSecondaryEdgesHeadNode == param_1) {
-      this->m_pSecondaryEdgesHeadNode = (ListNode *)param_1->_padding_;
+  pEdge->m_pPrev->m_pNext = pEdge->m_pTwin->m_pNext;
+  pEdge->m_pNext->m_pPrev = pEdge->m_pTwin->m_pPrev;
+  pEdge->m_pTwin->m_pPrev->m_pNext = pEdge->m_pNext;
+  pEdge->m_pTwin->m_pNext->m_pPrev = pEdge->m_pPrev;
+  if (pEdge->m_isPrimaryEdge == 0) {
+    if ((DEdge *)this->m_pSecondaryEdgesHeadNode == pEdge) {
+      this->m_pSecondaryEdgesHeadNode = (ListNode *)pEdge->_padding_;
     }
   }
-  else if ((DEdge *)this->m_pPrimaryEdgesHeadNode == param_1) {
-    this->m_pPrimaryEdgesHeadNode = (ListNode *)param_1->_padding_;
+  else if ((DEdge *)this->m_pPrimaryEdgesHeadNode == pEdge) {
+    this->m_pPrimaryEdgesHeadNode = (ListNode *)pEdge->_padding_;
   }
-  if ((longlong *)param_1->_padding_ != (longlong *)0x0) {
-    *(longlong *)param_1->_padding_ = param_1->_padding_;
+  if ((longlong *)pEdge->_padding_ != (longlong *)0x0) {
+    *(longlong *)pEdge->_padding_ = pEdge->_padding_;
   }
-  if (param_1->_padding_ != 0) {
-    *(longlong *)(param_1->_padding_ + 8) = param_1->_padding_;
+  if (pEdge->_padding_ != 0) {
+    *(longlong *)(pEdge->_padding_ + 8) = pEdge->_padding_;
   }
-  param_1->m_deleted = 1;
+  pEdge->m_deleted = 1;
   pPVar2 = this->m_pEdgePool;
-  param_1->_padding_ = (longlong)(pPVar2->m_data).m_pUnused;
-  (pPVar2->m_data).m_pUnused = (Node *)param_1;
+  pEdge->_padding_ = (longlong)(pPVar2->m_data).m_pUnused;
+  (pPVar2->m_data).m_pUnused = (Node *)pEdge;
   if (pDVar1->m_isPrimaryEdge == 0) {
     if ((DEdge *)this->m_pSecondaryEdgesHeadNode == pDVar1) {
       this->m_pSecondaryEdgesHeadNode = (ListNode *)pDVar1->_padding_;
@@ -1048,7 +1048,8 @@ void __thiscall bfx::DGraph::DeleteEdgePair(DGraph *this,DEdge *param_1)
 
 // 142A93A00  RemoveVertAndEdgePair  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:535)
 
-void __thiscall bfx::DGraph::RemoveVertAndEdgePair(DGraph *this,DVert *param_1,DEdge *param_2)
+void __thiscall
+bfx::DGraph::RemoveVertAndEdgePair(DGraph *this,DVert *pDeleteMeVert,DEdge *pIncidentEdge)
 
 {
   DEdge *pDVar1;
@@ -1057,26 +1058,26 @@ void __thiscall bfx::DGraph::RemoveVertAndEdgePair(DGraph *this,DVert *param_1,D
   Pool *pPVar4;
   DEdge *pDVar5;
   
-  pDVar1 = param_2->m_pTwin;
-  pDVar2 = param_2->m_pFace;
-  if ((pDVar2 != (DFace *)0x0) && (pDVar2->m_pOuterEdge == param_2)) {
-    pDVar2->m_pOuterEdge = param_2->m_pNext;
+  pDVar1 = pIncidentEdge->m_pTwin;
+  pDVar2 = pIncidentEdge->m_pFace;
+  if ((pDVar2 != (DFace *)0x0) && (pDVar2->m_pOuterEdge == pIncidentEdge)) {
+    pDVar2->m_pOuterEdge = pIncidentEdge->m_pNext;
   }
   pDVar2 = pDVar1->m_pFace;
   if ((pDVar2 != (DFace *)0x0) && (pDVar2->m_pOuterEdge == pDVar1)) {
     pDVar2->m_pOuterEdge = pDVar1->m_pNext;
   }
   pDVar3 = pDVar1->m_pStartVert;
-  pDVar5 = param_1->m_pIncidentEdge;
+  pDVar5 = pDeleteMeVert->m_pIncidentEdge;
   do {
     pDVar5->m_pStartVert = pDVar3;
     pDVar5 = pDVar5->m_pTwin->m_pNext;
-  } while (pDVar5 != param_1->m_pIncidentEdge);
+  } while (pDVar5 != pDeleteMeVert->m_pIncidentEdge);
   if (pDVar3->m_pIncidentEdge == pDVar1) {
     pDVar5 = pDVar1->m_pPrev->m_pTwin;
     if (pDVar5 == pDVar1) {
       pDVar5 = (DEdge *)0x0;
-      if (pDVar1->m_pNext != param_2) {
+      if (pDVar1->m_pNext != pIncidentEdge) {
         pDVar5 = pDVar1->m_pNext;
       }
       pDVar3->m_pIncidentEdge = pDVar5;
@@ -1085,28 +1086,28 @@ void __thiscall bfx::DGraph::RemoveVertAndEdgePair(DGraph *this,DVert *param_1,D
       pDVar3->m_pIncidentEdge = pDVar5;
     }
   }
-  param_2->m_pPrev->m_pNext = param_2->m_pNext;
-  param_2->m_pNext->m_pPrev = param_2->m_pPrev;
+  pIncidentEdge->m_pPrev->m_pNext = pIncidentEdge->m_pNext;
+  pIncidentEdge->m_pNext->m_pPrev = pIncidentEdge->m_pPrev;
   pDVar1->m_pPrev->m_pNext = pDVar1->m_pNext;
   pDVar1->m_pNext->m_pPrev = pDVar1->m_pPrev;
-  if (param_2->m_isPrimaryEdge == 0) {
-    if ((DEdge *)this->m_pSecondaryEdgesHeadNode == param_2) {
-      this->m_pSecondaryEdgesHeadNode = (ListNode *)param_2->_padding_;
+  if (pIncidentEdge->m_isPrimaryEdge == 0) {
+    if ((DEdge *)this->m_pSecondaryEdgesHeadNode == pIncidentEdge) {
+      this->m_pSecondaryEdgesHeadNode = (ListNode *)pIncidentEdge->_padding_;
     }
   }
-  else if ((DEdge *)this->m_pPrimaryEdgesHeadNode == param_2) {
-    this->m_pPrimaryEdgesHeadNode = (ListNode *)param_2->_padding_;
+  else if ((DEdge *)this->m_pPrimaryEdgesHeadNode == pIncidentEdge) {
+    this->m_pPrimaryEdgesHeadNode = (ListNode *)pIncidentEdge->_padding_;
   }
-  if ((longlong *)param_2->_padding_ != (longlong *)0x0) {
-    *(longlong *)param_2->_padding_ = param_2->_padding_;
+  if ((longlong *)pIncidentEdge->_padding_ != (longlong *)0x0) {
+    *(longlong *)pIncidentEdge->_padding_ = pIncidentEdge->_padding_;
   }
-  if (param_2->_padding_ != 0) {
-    *(longlong *)(param_2->_padding_ + 8) = param_2->_padding_;
+  if (pIncidentEdge->_padding_ != 0) {
+    *(longlong *)(pIncidentEdge->_padding_ + 8) = pIncidentEdge->_padding_;
   }
-  param_2->m_deleted = 1;
+  pIncidentEdge->m_deleted = 1;
   pPVar4 = this->m_pEdgePool;
-  param_2->_padding_ = (longlong)(pPVar4->m_data).m_pUnused;
-  (pPVar4->m_data).m_pUnused = (Node *)param_2;
+  pIncidentEdge->_padding_ = (longlong)(pPVar4->m_data).m_pUnused;
+  (pPVar4->m_data).m_pUnused = (Node *)pIncidentEdge;
   if (pDVar1->m_isPrimaryEdge == 0) {
     if ((DEdge *)this->m_pSecondaryEdgesHeadNode == pDVar1) {
       this->m_pSecondaryEdgesHeadNode = (ListNode *)pDVar1->_padding_;
@@ -1125,35 +1126,35 @@ void __thiscall bfx::DGraph::RemoveVertAndEdgePair(DGraph *this,DVert *param_1,D
   pPVar4 = this->m_pEdgePool;
   pDVar1->_padding_ = (longlong)(pPVar4->m_data).m_pUnused;
   (pPVar4->m_data).m_pUnused = (Node *)pDVar1;
-  if ((DVert *)this->m_pHeadVertNode == param_1) {
-    this->m_pHeadVertNode = (ListNode *)param_1->_padding_;
+  if ((DVert *)this->m_pHeadVertNode == pDeleteMeVert) {
+    this->m_pHeadVertNode = (ListNode *)pDeleteMeVert->_padding_;
   }
-  if ((longlong *)param_1->_padding_ != (longlong *)0x0) {
-    *(longlong *)param_1->_padding_ = param_1->_padding_;
+  if ((longlong *)pDeleteMeVert->_padding_ != (longlong *)0x0) {
+    *(longlong *)pDeleteMeVert->_padding_ = pDeleteMeVert->_padding_;
   }
-  if (param_1->_padding_ != 0) {
-    *(longlong *)(param_1->_padding_ + 8) = param_1->_padding_;
+  if (pDeleteMeVert->_padding_ != 0) {
+    *(longlong *)(pDeleteMeVert->_padding_ + 8) = pDeleteMeVert->_padding_;
   }
-  param_1->m_deleted = 1;
+  pDeleteMeVert->m_deleted = 1;
   pPVar4 = this->m_pVertPool;
-  param_1->_padding_ = (longlong)(pPVar4->m_data).m_pUnused;
-  (pPVar4->m_data).m_pUnused = (Node *)param_1;
+  pDeleteMeVert->_padding_ = (longlong)(pPVar4->m_data).m_pUnused;
+  (pPVar4->m_data).m_pUnused = (Node *)pDeleteMeVert;
   return;
 }
 
 
 // 142A93540  GetEdgeAroundLoopWithValidStaticAreaIndex  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:588)
 
-DEdge * __cdecl bfx::GetEdgeAroundLoopWithValidStaticAreaIndex(DEdge *param_1)
+DEdge * __cdecl bfx::GetEdgeAroundLoopWithValidStaticAreaIndex(DEdge *pEdge)
 
 {
-  return param_1;
+  return pEdge;
 }
 
 
 // 142A93DF0  remove  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:610)
 
-void __thiscall bfx::Array<bfx::DFace_*>::remove(Array<bfx::DFace_*> *this,DFace **param_1)
+void __thiscall bfx::Array<bfx::DFace_*>::remove(Array<bfx::DFace_*> *this,DFace **val)
 
 {
   DFace **ppDVar1;
@@ -1169,7 +1170,7 @@ void __thiscall bfx::Array<bfx::DFace_*>::remove(Array<bfx::DFace_*> *this,DFace
   if (ppDVar1 != ppDVar1 + uVar5) {
     do {
       iVar4 = (int)uVar5;
-      if (*ppDVar1 == *param_1) {
+      if (*ppDVar1 == *val) {
         if (ppDVar1 < ppDVar3 + (iVar4 + -1)) {
           lVar2 = ((ulonglong)((longlong)(ppDVar3 + (iVar4 + -1)) + (-1 - (longlong)ppDVar1)) >> 3)
                   + 1;
@@ -1196,7 +1197,8 @@ void __thiscall bfx::Array<bfx::DFace_*>::remove(Array<bfx::DFace_*> *this,DFace
 
 // 142A93D70  ValidateObstacleListsIdenticalAroundEdgeLoops  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:639)
 
-void __thiscall bfx::DGraph::ValidateObstacleListsIdenticalAroundEdgeLoops(DGraph *this,int param_1)
+void __thiscall
+bfx::DGraph::ValidateObstacleListsIdenticalAroundEdgeLoops(DGraph *this,int obstacleBeingRemovedID)
 
 {
   return;
@@ -1205,27 +1207,27 @@ void __thiscall bfx::DGraph::ValidateObstacleListsIdenticalAroundEdgeLoops(DGrap
 
 // 142A935C0  GetObstacleListForEdgeLoop  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:675)
 
-Array<bfx::ObstacleImpl_*> * __cdecl bfx::GetObstacleListForEdgeLoop(DEdge *param_1)
+Array<bfx::ObstacleImpl_*> * __cdecl bfx::GetObstacleListForEdgeLoop(DEdge *pEdge)
 
 {
   Array<bfx::ObstacleImpl_*> *pAVar1;
   DEdge *pDVar2;
   
-  pDVar2 = param_1;
+  pDVar2 = pEdge;
   do {
     pAVar1 = pDVar2->m_pInitialObstacles;
     if (pDVar2->m_pInitialObstacles != (Array<bfx::ObstacleImpl_*> *)0x0) {
       return pAVar1;
     }
     pDVar2 = pDVar2->m_pNext;
-  } while (pDVar2 != param_1);
+  } while (pDVar2 != pEdge);
   return pAVar1;
 }
 
 
 // 142A93D50  Validate  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:694)
 
-void __cdecl bfx::Validate(Array<bfx::HoleRecord> *param_1)
+void __cdecl bfx::Validate(Array<bfx::HoleRecord> *holes)
 
 {
   return;
@@ -1235,7 +1237,8 @@ void __cdecl bfx::Validate(Array<bfx::HoleRecord> *param_1)
 // 142A93490  GetClosestEdgesBetweenPolylines  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:713)
 
 void __cdecl
-bfx::GetClosestEdgesBetweenPolylines(DEdge *param_1,DEdge *param_2,DEdge **param_3,DEdge **param_4)
+bfx::GetClosestEdgesBetweenPolylines
+          (DEdge *pStartEdgeA,DEdge *pStartEdgeB,DEdge **pClosestEdgeA,DEdge **pClosestEdgeB)
 
 {
   DEdge **ppDVar1;
@@ -1249,8 +1252,8 @@ bfx::GetClosestEdgesBetweenPolylines(DEdge *param_1,DEdge *param_2,DEdge **param
   float fVar9;
   
   fVar9 = 3.4028235e+38;
-  pDVar7 = param_2;
-  pDVar8 = param_1;
+  pDVar7 = pStartEdgeB;
+  pDVar8 = pStartEdgeA;
   do {
     pDVar2 = pDVar8->m_pStartVert;
     pDVar3 = pDVar7->m_pStartVert;
@@ -1259,14 +1262,14 @@ bfx::GetClosestEdgesBetweenPolylines(DEdge *param_1,DEdge *param_2,DEdge **param
     fVar6 = (pDVar2->m_pos).m_z - (pDVar3->m_pos).m_z;
     fVar4 = fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6;
     if (fVar4 < fVar9) {
-      *param_3 = pDVar8;
-      *param_4 = pDVar7;
+      *pClosestEdgeA = pDVar8;
+      *pClosestEdgeB = pDVar7;
       fVar9 = fVar4;
     }
     ppDVar1 = &pDVar7->m_pNext;
     pDVar7 = *ppDVar1;
-  } while ((*ppDVar1 != param_2) || (pDVar8 = pDVar8->m_pNext, pDVar7 = param_2, pDVar8 != param_1))
-  ;
+  } while ((*ppDVar1 != pStartEdgeB) ||
+          (pDVar8 = pDVar8->m_pNext, pDVar7 = pStartEdgeB, pDVar8 != pStartEdgeA));
   return;
 }
 
@@ -1274,7 +1277,8 @@ bfx::GetClosestEdgesBetweenPolylines(DEdge *param_1,DEdge *param_2,DEdge **param
 // 142A93650  MergeHoles  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:737)
 
 void __thiscall
-bfx::DGraph::MergeHoles(DGraph *this,Array<bfx::HoleRecord> *param_1,Array<bfx::DEdge_*> *param_2)
+bfx::DGraph::MergeHoles
+          (DGraph *this,Array<bfx::HoleRecord> *holesCreated,Array<bfx::DEdge_*> *diagonalsAdded)
 
 {
   DEdge **ppDVar1;
@@ -1287,75 +1291,75 @@ bfx::DGraph::MergeHoles(DGraph *this,Array<bfx::HoleRecord> *param_1,Array<bfx::
   float fVar8;
   float fVar9;
   float fVar10;
+  DEdge *pEdgeA;
   DEdge *pDVar11;
+  int size;
   DEdge *pDVar12;
   int iVar13;
   DEdge *pDVar14;
-  int iVar15;
-  DEdge *pDVar16;
-  DEdge *pDVar17;
-  undefined1 auVar18 [64];
-  undefined1 auVar19 [64];
+  DEdge *pEdgeB;
+  undefined1 auVar15 [64];
+  undefined1 auVar16 [64];
   DEdge *local_res10;
   DEdge *local_res20;
   
-  iVar15 = 0;
-  if (0 < param_1->m_size) {
-    auVar19 = ZEXT464(0x7f7fffff);
+  iVar13 = 0;
+  if (0 < holesCreated->m_size) {
+    auVar16 = ZEXT464(0x7f7fffff);
     do {
-      pDVar11 = (DEdge *)0x0;
-      pDVar17 = (DEdge *)0x0;
-      auVar18 = ZEXT1664(auVar19._0_16_);
-      pDVar3 = param_1->m_data[iVar15].m_pEdgeA;
-      pDVar4 = param_1->m_data[iVar15].m_pEdgeB;
-      pDVar12 = pDVar3;
+      pEdgeA = (DEdge *)0x0;
+      pEdgeB = (DEdge *)0x0;
+      auVar15 = ZEXT1664(auVar16._0_16_);
+      pDVar3 = holesCreated->m_data[iVar13].m_pEdgeA;
+      pDVar4 = holesCreated->m_data[iVar13].m_pEdgeB;
+      pDVar11 = pDVar3;
       do {
-        pDVar5 = pDVar12->m_pStartVert;
-        pDVar14 = pDVar4;
-        pDVar16 = pDVar11;
+        pDVar5 = pDVar11->m_pStartVert;
+        pDVar12 = pDVar4;
+        pDVar14 = pEdgeA;
         do {
-          pDVar6 = pDVar14->m_pStartVert;
+          pDVar6 = pDVar12->m_pStartVert;
           fVar8 = (pDVar5->m_pos).m_y - (pDVar6->m_pos).m_y;
           fVar9 = (pDVar5->m_pos).m_x - (pDVar6->m_pos).m_x;
           fVar10 = (pDVar5->m_pos).m_z - (pDVar6->m_pos).m_z;
-          ppDVar1 = &pDVar14->m_pNext;
+          ppDVar1 = &pDVar12->m_pNext;
           fVar8 = fVar8 * fVar8 + fVar9 * fVar9 + fVar10 * fVar10;
-          auVar7 = vminss_avx(ZEXT416((uint)fVar8),auVar18._0_16_);
-          pDVar11 = pDVar12;
-          if (auVar18._0_4_ <= fVar8) {
-            pDVar11 = pDVar16;
-            pDVar14 = pDVar17;
+          auVar7 = vminss_avx(ZEXT416((uint)fVar8),auVar15._0_16_);
+          pEdgeA = pDVar11;
+          if (auVar15._0_4_ <= fVar8) {
+            pEdgeA = pDVar14;
+            pDVar12 = pEdgeB;
           }
-          pDVar17 = pDVar14;
-          auVar18 = ZEXT1664(auVar7);
-          pDVar14 = *ppDVar1;
-          pDVar16 = pDVar11;
+          pEdgeB = pDVar12;
+          auVar15 = ZEXT1664(auVar7);
+          pDVar12 = *ppDVar1;
+          pDVar14 = pEdgeA;
         } while (*ppDVar1 != pDVar4);
-        pDVar12 = pDVar12->m_pNext;
-      } while (pDVar12 != pDVar3);
-      SpliceBetweenEdges(this,pDVar11,pDVar17,&local_res10,&local_res20);
+        pDVar11 = pDVar11->m_pNext;
+      } while (pDVar11 != pDVar3);
+      SpliceBetweenEdges(this,pEdgeA,pEdgeB,&local_res10,&local_res20);
       pDVar4 = local_res10;
       local_res10->m_partition = 1;
       local_res20->m_partition = 1;
       local_res10->m_pFace = pDVar3->m_pFace;
       local_res20->m_pFace = pDVar3->m_pFace;
-      iVar2 = param_2->m_cap;
-      if (iVar2 == param_2->m_size) {
-        iVar13 = iVar2 * 2;
+      iVar2 = diagonalsAdded->m_cap;
+      if (iVar2 == diagonalsAdded->m_size) {
+        size = iVar2 * 2;
         if (iVar2 == 0) {
-          iVar13 = 1;
+          size = 1;
         }
-        Array<bfx::DEdge_*>::expand_cap(param_2,iVar13);
-        if (param_2->m_data + param_2->m_size != (DEdge **)0x0) {
-          param_2->m_data[param_2->m_size] = pDVar4;
+        Array<bfx::DEdge_*>::expand_cap(diagonalsAdded,size);
+        if (diagonalsAdded->m_data + diagonalsAdded->m_size != (DEdge **)0x0) {
+          diagonalsAdded->m_data[diagonalsAdded->m_size] = pDVar4;
         }
       }
-      else if (param_2->m_data + param_2->m_size != (DEdge **)0x0) {
-        param_2->m_data[param_2->m_size] = local_res10;
+      else if (diagonalsAdded->m_data + diagonalsAdded->m_size != (DEdge **)0x0) {
+        diagonalsAdded->m_data[diagonalsAdded->m_size] = local_res10;
       }
-      param_2->m_size = param_2->m_size + 1;
-      iVar15 = iVar15 + 1;
-    } while (iVar15 < param_1->m_size);
+      diagonalsAdded->m_size = diagonalsAdded->m_size + 1;
+      iVar13 = iVar13 + 1;
+    } while (iVar13 < holesCreated->m_size);
   }
   return;
 }
@@ -1389,7 +1393,7 @@ void __thiscall bfx::Array<bfx::EdgeBuildData>::FreeData(Array<bfx::EdgeBuildDat
 // 142A92380  BuildFaces  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:771)
 // global MEM_BFXPLANNER 1564a4da0 HighGlobal bfxMemTag (4)
 
-void __thiscall bfx::DGraph::BuildFaces(DGraph *this,Array<bfx::DFace_*> *param_1)
+void __thiscall bfx::DGraph::BuildFaces(DGraph *this,Array<bfx::DFace_*> *pFacesOut)
 
 {
   uint *puVar1;
@@ -1484,21 +1488,21 @@ void __thiscall bfx::DGraph::BuildFaces(DGraph *this,Array<bfx::DFace_*> *param_
         pDVar13 = (DFace *)0x0;
       } while (*ppDVar3 != pDVar14);
       pDVar15->m_pInitialObstacles = (Array<bfx::ObstacleImpl_*> *)pDVar13;
-      if (param_1 != (Array<bfx::DFace_*> *)0x0) {
-        iVar12 = param_1->m_size;
-        iVar5 = param_1->m_cap;
+      if (pFacesOut != (Array<bfx::DFace_*> *)0x0) {
+        iVar12 = pFacesOut->m_size;
+        iVar5 = pFacesOut->m_cap;
         if (iVar5 == iVar12) {
           iVar12 = iVar5 * 2;
           if (iVar5 == 0) {
             iVar12 = 1;
           }
-          Array<bfx::DFace_*>::expand_cap(param_1,iVar12);
-          iVar12 = param_1->m_size;
+          Array<bfx::DFace_*>::expand_cap(pFacesOut,iVar12);
+          iVar12 = pFacesOut->m_size;
         }
-        if (param_1->m_data + iVar12 != (DFace **)0x0) {
-          param_1->m_data[iVar12] = pDVar15;
+        if (pFacesOut->m_data + iVar12 != (DFace **)0x0) {
+          pFacesOut->m_data[iVar12] = pDVar15;
         }
-        param_1->m_size = param_1->m_size + 1;
+        pFacesOut->m_size = pFacesOut->m_size + 1;
       }
     }
     pDVar14 = (DEdge *)pDVar14->_padding_;
@@ -1515,7 +1519,7 @@ void __thiscall bfx::DGraph::BuildFaces(DGraph *this,Array<bfx::DFace_*> *param_
 
 // 142A939F0  PrintEdges  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxdgraph.cpp:789)
 
-void __thiscall bfx::DGraph::PrintEdges(DGraph *this,char *param_1)
+void __thiscall bfx::DGraph::PrintEdges(DGraph *this,char *strHeader)
 
 {
   return;

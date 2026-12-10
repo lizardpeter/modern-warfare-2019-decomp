@@ -20,24 +20,24 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_ServerCmd_ParseSunLight(LocalClientNum_t param_1)
+void __cdecl CG_ServerCmd_ParseSunLight(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *_Buffer;
   undefined1 auStackY_58 [32];
   float local_28;
   vec3_t local_20;
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_58;
-  pcVar2 = CL_GetConfigString(0);
-  if (*pcVar2 == '\0') {
+  _Buffer = CL_GetConfigString(0);
+  if (*_Buffer == '\0') {
     R_ResetSunColorOverride();
     R_ResetSunIntensityOverride();
     return;
   }
-  iVar1 = sscanf(pcVar2,"%g %g %g %g");
+  iVar1 = sscanf(_Buffer,"%g %g %g %g");
   if (iVar1 != 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_servercmds.cpp",0x30,
@@ -55,22 +55,22 @@ void __cdecl CG_ServerCmd_ParseSunLight(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_ServerCmd_AudioZone(LocalClientNum_t param_1)
+void __cdecl CG_ServerCmd_AudioZone(LocalClientNum_t localClientNum)
 
 {
   char cVar1;
   int iVar2;
   ulong uVar3;
-  ulong uVar4;
-  CTAudOverrideType CVar5;
-  uint uVar6;
-  char *pcVar7;
-  char *pcVar8;
-  float fVar9;
+  ulong state;
+  CTAudOverrideType CVar4;
+  uint trigIndex;
+  char *pcVar5;
+  char *p_zoneNameB;
+  float fVar6;
   
   iVar2 = Cmd_Argc();
-  pcVar7 = Cmd_Argv(1);
-  if (((iVar2 < 2) || (pcVar7 == (char *)0x0)) || (cVar1 = *pcVar7, cVar1 == '\0')) {
+  pcVar5 = Cmd_Argv(1);
+  if (((iVar2 < 2) || (pcVar5 == (char *)0x0)) || (cVar1 = *pcVar5, cVar1 == '\0')) {
     Com_PrintError(0xe,"ERROR: CG_ServerCmd_AudioZone bad params\n");
     return;
   }
@@ -79,93 +79,93 @@ void __cdecl CG_ServerCmd_AudioZone(LocalClientNum_t param_1)
       Com_PrintError(0xe,"ERROR: CG_ServerCmd_AudioZone - SetAudioTriggerState bad params\n");
       return;
     }
-    pcVar7 = Cmd_Argv(2);
-    uVar3 = strtoul(pcVar7,(char **)0x0,0x10);
-    pcVar7 = Cmd_Argv(3);
-    uVar4 = strtoul(pcVar7,(char **)0x0,0x10);
-    fVar9 = 0.0;
+    pcVar5 = Cmd_Argv(2);
+    uVar3 = strtoul(pcVar5,(char **)0x0,0x10);
+    pcVar5 = Cmd_Argv(3);
+    state = strtoul(pcVar5,(char **)0x0,0x10);
+    fVar6 = 0.0;
     if (iVar2 == 5) {
-      fVar9 = Cmd_ArgFloat(4);
+      fVar6 = Cmd_ArgFloat(4);
     }
-    CG_SetAudioTriggerState(uVar3,uVar4,fVar9);
+    CG_SetAudioTriggerState(uVar3,state,fVar6);
     return;
   }
   if (cVar1 == 'b') {
     if (iVar2 == 5) {
-      pcVar7 = Cmd_Argv(2);
-      fVar9 = Cmd_ArgFloat(4);
+      pcVar5 = Cmd_Argv(2);
+      fVar6 = Cmd_ArgFloat(4);
     }
     else {
       if (iVar2 != 4) {
-        pcVar7 = "ERROR: CG_ServerCmd_AudioZone - SetClientTriggerAudio bad params\n";
+        pcVar5 = "ERROR: CG_ServerCmd_AudioZone - SetClientTriggerAudio bad params\n";
         goto LAB_141d47e8a;
       }
-      pcVar7 = Cmd_Argv(2);
-      fVar9 = 0.0;
+      pcVar5 = Cmd_Argv(2);
+      fVar6 = 0.0;
     }
-    CVar5 = Cmd_ArgInt(3);
-    CG_SetAudioOverride(param_1,pcVar7,CVar5,fVar9,0x7ff);
+    CVar4 = Cmd_ArgInt(3);
+    CG_SetAudioOverride(localClientNum,pcVar5,CVar4,fVar6,0x7ff);
     return;
   }
   if (cVar1 == 'c') {
     if (iVar2 == 5) {
-      pcVar7 = Cmd_Argv(2);
-      pcVar8 = Cmd_Argv(3);
-      fVar9 = Cmd_ArgFloat(4);
-      CG_SetAudioLerpOverride(param_1,pcVar7,pcVar8,CTAUD_OVERRIDE_SCRIPT,fVar9,0x7ff);
+      pcVar5 = Cmd_Argv(2);
+      p_zoneNameB = Cmd_Argv(3);
+      fVar6 = Cmd_ArgFloat(4);
+      CG_SetAudioLerpOverride(localClientNum,pcVar5,p_zoneNameB,CTAUD_OVERRIDE_SCRIPT,fVar6,0x7ff);
       return;
     }
-    pcVar7 = "ERROR: CG_ServerCmd_AudioZone - CG_SetClientTriggerAudioLerp bad params\n";
+    pcVar5 = "ERROR: CG_ServerCmd_AudioZone - CG_SetClientTriggerAudioLerp bad params\n";
   }
   else if (cVar1 == 'd') {
     if (iVar2 == 6) {
-      pcVar7 = Cmd_Argv(2);
-      CVar5 = Cmd_ArgInt(3);
+      pcVar5 = Cmd_Argv(2);
+      CVar4 = Cmd_ArgInt(3);
       iVar2 = Cmd_ArgInt(4);
-      fVar9 = Cmd_ArgFloat(5);
-      CG_SetAudioOverride(param_1,pcVar7,CVar5,fVar9,iVar2);
+      fVar6 = Cmd_ArgFloat(5);
+      CG_SetAudioOverride(localClientNum,pcVar5,CVar4,fVar6,iVar2);
       return;
     }
-    pcVar7 = "ERROR: CG_ServerCmd_AudioZone - SetClientTriggerAudioPartial bad params\n";
+    pcVar5 = "ERROR: CG_ServerCmd_AudioZone - SetClientTriggerAudioPartial bad params\n";
   }
   else {
     if (cVar1 == 'e') {
       if (iVar2 == 4) {
-        fVar9 = Cmd_ArgFloat(3);
+        fVar6 = Cmd_ArgFloat(3);
       }
       else {
         if (iVar2 != 3) {
-          pcVar7 = "ERROR: CG_ServerCmd_AudioZone - CG_ClearCGTrigger bad params\n";
+          pcVar5 = "ERROR: CG_ServerCmd_AudioZone - CG_ClearCGTrigger bad params\n";
           goto LAB_141d47e8a;
         }
-        fVar9 = 0.0;
+        fVar6 = 0.0;
       }
-      CVar5 = Cmd_ArgInt(2);
-      CG_ClearAudioOverride(param_1,CVar5,fVar9);
+      CVar4 = Cmd_ArgInt(2);
+      CG_ClearAudioOverride(localClientNum,CVar4,fVar6);
       return;
     }
     if (cVar1 == 'f') {
       if (iVar2 == 4) {
-        pcVar7 = Cmd_Argv(2);
-        uVar3 = strtoul(pcVar7,(char **)0x0,0x10);
-        pcVar7 = Cmd_Argv(3);
-        if (pcVar7 != (char *)0x0) {
-          CG_EnableAudioTriggerByState(uVar3,*pcVar7 != '0');
+        pcVar5 = Cmd_Argv(2);
+        uVar3 = strtoul(pcVar5,(char **)0x0,0x10);
+        pcVar5 = Cmd_Argv(3);
+        if (pcVar5 != (char *)0x0) {
+          CG_EnableAudioTriggerByState(uVar3,*pcVar5 != '0');
           return;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_servercmds.cpp",0xce,
                            ASSERT_TYPE_ASSERT,"(enabledChar)","%s");
       }
-      pcVar7 = "ERROR: CG_ServerCmd_AudioZone - CG_EnableAudioTriggerByState bad params\n";
+      pcVar5 = "ERROR: CG_ServerCmd_AudioZone - CG_EnableAudioTriggerByState bad params\n";
     }
     else {
       if (cVar1 != 'g') {
         return;
       }
       if (iVar2 == 4) {
-        uVar6 = Cmd_ArgInt(2);
-        if (0x3fff < uVar6) {
+        trigIndex = Cmd_ArgInt(2);
+        if (0x3fff < trigIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_servercmds.cpp",0xdb,
                              ASSERT_TYPE_ASSERT,
@@ -173,20 +173,20 @@ void __cdecl CG_ServerCmd_AudioZone(LocalClientNum_t param_1)
                              "triggerIndex doesn\'t index MAX_CLIENT_TRIGGERS\n\t%i not in [0, %i)")
           ;
         }
-        pcVar7 = Cmd_Argv(3);
-        if (pcVar7 != (char *)0x0) {
-          CG_EnableAudioTriggerByIndex(uVar6,*pcVar7 != '0');
+        pcVar5 = Cmd_Argv(3);
+        if (pcVar5 != (char *)0x0) {
+          CG_EnableAudioTriggerByIndex(trigIndex,*pcVar5 != '0');
           return;
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_servercmds.cpp",0xdd,
                            ASSERT_TYPE_ASSERT,"(enabledChar)","%s");
       }
-      pcVar7 = "ERROR: CG_ServerCmd_AudioZone - CG_EnableAudioTriggerByIndex bad params\n";
+      pcVar5 = "ERROR: CG_ServerCmd_AudioZone - CG_EnableAudioTriggerByIndex bad params\n";
     }
   }
 LAB_141d47e8a:
-  Com_PrintError(0xe,pcVar7);
+  Com_PrintError(0xe,pcVar5);
   return;
 }
 
@@ -195,28 +195,28 @@ LAB_141d47e8a:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_ServerCmd_SoundSubmix(LocalClientNum_t param_1)
+void __cdecl CG_ServerCmd_SoundSubmix(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  char *pcVar4;
-  longlong lVar5;
-  double dVar6;
+  uint id;
+  char *pcVar3;
+  longlong lVar4;
+  double dVar5;
   undefined1 extraout_var [56];
-  undefined1 auVar7 [64];
+  undefined1 auVar6 [64];
   undefined1 extraout_var_01 [56];
-  undefined1 auVar8 [64];
-  float fVar9;
+  undefined1 auVar7 [64];
+  float fVar8;
+  undefined1 auVar9 [64];
+  float scale;
   undefined1 auVar10 [64];
   float fVar11;
   undefined1 auVar12 [64];
   float fVar13;
-  undefined1 auVar14 [64];
-  float fVar15;
-  float fVar16;
-  undefined1 auVar17 [64];
+  float fVar14;
+  undefined1 auVar15 [64];
   undefined1 extraout_var_00 [56];
   undefined1 extraout_var_02 [56];
   
@@ -225,37 +225,37 @@ void __cdecl CG_ServerCmd_SoundSubmix(LocalClientNum_t param_1)
     Com_PrintError(0xe,"ERROR: CG_ServerCmd_SoundSubmix bad (%d) params, expecting 2-5\n");
     return;
   }
-  pcVar4 = Cmd_Argv(1);
-  lVar5 = -1;
+  pcVar3 = Cmd_Argv(1);
+  lVar4 = -1;
   do {
-    lVar5 = lVar5 + 1;
-  } while (pcVar4[lVar5] != '\0');
-  if (lVar5 != 1) {
+    lVar4 = lVar4 + 1;
+  } while (pcVar3[lVar4] != '\0');
+  if (lVar4 != 1) {
     Com_PrintError(0xe,"ERROR: CG_ServerCmd_SoundSubmix invalid subcmd (%s)\n");
     return;
   }
-  auVar17 = ZEXT464(0xbf800000);
-  auVar14 = ZEXT464(0x3f800000);
-  fVar9 = -1.0;
-  auVar10 = ZEXT1664(auVar17._0_16_);
-  auVar12 = ZEXT1664(auVar14._0_16_);
-  fVar15 = 0.0;
-  switch(*pcVar4) {
+  auVar15 = ZEXT464(0xbf800000);
+  auVar12 = ZEXT464(0x3f800000);
+  fVar8 = -1.0;
+  auVar9 = ZEXT1664(auVar15._0_16_);
+  auVar10 = ZEXT1664(auVar12._0_16_);
+  fVar13 = 0.0;
+  switch(*pcVar3) {
   case '2':
     if (iVar2 != 5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_servercmds.cpp",0x18e,
                          ASSERT_TYPE_ASSERT,"(argc == 5)","%s");
     }
-    pcVar4 = Cmd_Argv(4);
-    auVar10._0_8_ = atof(pcVar4);
-    auVar10._8_56_ = extraout_var;
-    fVar9 = (float)auVar10._0_8_;
-    auVar12 = ZEXT1664(CONCAT124(auVar10._4_12_,fVar9));
-    if ((fVar9 < fVar15) || (auVar14._0_4_ < fVar9)) {
+    pcVar3 = Cmd_Argv(4);
+    auVar9._0_8_ = atof(pcVar3);
+    auVar9._8_56_ = extraout_var;
+    fVar8 = (float)auVar9._0_8_;
+    auVar10 = ZEXT1664(CONCAT124(auVar9._4_12_,fVar8));
+    if ((fVar8 < fVar13) || (auVar12._0_4_ < fVar8)) {
       Cmd_Argv(5);
       Com_PrintError(0xe,"ERROR: CG_ServerCmd_SoundSubmix invalid Set scale (%s)\n");
-      auVar12 = ZEXT1664(auVar14._0_16_);
+      auVar10 = ZEXT1664(auVar12._0_16_);
     }
   case '1':
     if (iVar2 < 4) {
@@ -263,14 +263,14 @@ void __cdecl CG_ServerCmd_SoundSubmix(LocalClientNum_t param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_servercmds.cpp",0x196,
                          ASSERT_TYPE_ASSERT,"(argc >= 4)","%s");
     }
-    pcVar4 = Cmd_Argv(3);
-    auVar7._0_8_ = atof(pcVar4);
-    auVar7._8_56_ = extraout_var_00;
-    auVar10 = ZEXT1664(CONCAT124(auVar7._4_12_,(float)auVar7._0_8_));
-    if ((float)auVar7._0_8_ < fVar15) {
+    pcVar3 = Cmd_Argv(3);
+    auVar6._0_8_ = atof(pcVar3);
+    auVar6._8_56_ = extraout_var_00;
+    auVar9 = ZEXT1664(CONCAT124(auVar6._4_12_,(float)auVar6._0_8_));
+    if ((float)auVar6._0_8_ < fVar13) {
       Cmd_Argv(3);
       Com_PrintError(0xe,"ERROR: CG_ServerCmd_SoundSubmix invalid Set fadeTime (%s)\n");
-      auVar10 = ZEXT1664(auVar17._0_16_);
+      auVar9 = ZEXT1664(auVar15._0_16_);
     }
   case '0':
     if (iVar2 < 3) {
@@ -285,16 +285,16 @@ void __cdecl CG_ServerCmd_SoundSubmix(LocalClientNum_t param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_servercmds.cpp",0x1a4,
                          ASSERT_TYPE_ASSERT,"(argc == 4)","%s");
     }
-    auVar10 = ZEXT464(0) << 0x40;
-    pcVar4 = Cmd_Argv(3);
-    auVar12._0_8_ = atof(pcVar4);
-    auVar12._8_56_ = extraout_var_01;
-    fVar9 = (float)auVar12._0_8_;
-    auVar12 = ZEXT1664(CONCAT124(auVar12._4_12_,fVar9));
-    if ((fVar9 < fVar15) || (auVar14._0_4_ < fVar9)) {
+    auVar9 = ZEXT464(0) << 0x40;
+    pcVar3 = Cmd_Argv(3);
+    auVar10._0_8_ = atof(pcVar3);
+    auVar10._8_56_ = extraout_var_01;
+    fVar8 = (float)auVar10._0_8_;
+    auVar10 = ZEXT1664(CONCAT124(auVar10._4_12_,fVar8));
+    if ((fVar8 < fVar13) || (auVar12._0_4_ < fVar8)) {
       Cmd_Argv(3);
       Com_PrintError(0xe,"ERROR: CG_ServerCmd_SoundSubmix invalid Scale argument (%s)\n");
-      auVar12 = ZEXT1664(auVar14._0_16_);
+      auVar10 = ZEXT1664(auVar12._0_16_);
     }
     break;
   case '6':
@@ -303,16 +303,16 @@ void __cdecl CG_ServerCmd_SoundSubmix(LocalClientNum_t param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_servercmds.cpp",0x181,
                          ASSERT_TYPE_ASSERT,"(argc == 3)","%s");
     }
-    pcVar4 = Cmd_Argv(2);
-    dVar6 = atof(pcVar4);
-    fVar9 = (float)dVar6;
-    if (fVar9 < 0.0) {
+    pcVar3 = Cmd_Argv(2);
+    dVar5 = atof(pcVar3);
+    fVar8 = (float)dVar5;
+    if (fVar8 < 0.0) {
       Cmd_Argv(2);
       Com_PrintError(0xe,"ERROR: CG_ServerCmd_SoundSubmix invalid ClearAll fadeTime (%s)\n");
-      fVar9 = auVar17._0_4_;
+      fVar8 = auVar15._0_4_;
     }
   case '5':
-    SND_SubmixClearAllFromSource(SND_SUBMIX_TYPE_SCRIPT,fVar9);
+    SND_SubmixClearAllFromSource(SND_SUBMIX_TYPE_SCRIPT,fVar8);
     return;
   case '7':
     if (iVar2 != 4) {
@@ -320,14 +320,14 @@ void __cdecl CG_ServerCmd_SoundSubmix(LocalClientNum_t param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_servercmds.cpp",0x1b1,
                          ASSERT_TYPE_ASSERT,"(argc == 4)","%s");
     }
-    pcVar4 = Cmd_Argv(3);
-    auVar8._0_8_ = atof(pcVar4);
-    auVar8._8_56_ = extraout_var_02;
-    auVar10 = ZEXT1664(CONCAT124(auVar8._4_12_,(float)auVar8._0_8_));
-    if ((float)auVar8._0_8_ < fVar15) {
+    pcVar3 = Cmd_Argv(3);
+    auVar7._0_8_ = atof(pcVar3);
+    auVar7._8_56_ = extraout_var_02;
+    auVar9 = ZEXT1664(CONCAT124(auVar7._4_12_,(float)auVar7._0_8_));
+    if ((float)auVar7._0_8_ < fVar13) {
       Cmd_Argv(3);
       Com_PrintError(0xe,"ERROR: CG_ServerCmd_SoundSubmix invalid Clear fadeTime (%s)\n");
-      auVar10 = ZEXT1664(auVar17._0_16_);
+      auVar9 = ZEXT1664(auVar15._0_16_);
     }
   case '4':
     if (iVar2 < 3) {
@@ -335,48 +335,48 @@ void __cdecl CG_ServerCmd_SoundSubmix(LocalClientNum_t param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_servercmds.cpp",0x1b9,
                          ASSERT_TYPE_ASSERT,"(argc >= 3)","%s");
     }
-    pcVar4 = Cmd_Argv(2);
-    uVar3 = strtoul(pcVar4,(char **)0x0,0x10);
-    fVar16 = auVar17._0_4_;
-    fVar9 = auVar10._0_4_;
-    fVar13 = auVar14._0_4_;
+    pcVar3 = Cmd_Argv(2);
+    id = strtoul(pcVar3,(char **)0x0,0x10);
+    fVar14 = auVar15._0_4_;
+    fVar8 = auVar9._0_4_;
     fVar11 = auVar12._0_4_;
+    scale = auVar10._0_4_;
     bVar1 = false;
     goto LAB_141d49f0c;
   default:
     Com_PrintError(0xe,"ERROR: CG_ServerCmd_SoundSubmix invalid subcmd (%c)\n");
     return;
   }
-  pcVar4 = Cmd_Argv(2);
-  uVar3 = strtoul(pcVar4,(char **)0x0,0x10);
-  fVar16 = auVar17._0_4_;
-  fVar9 = auVar10._0_4_;
-  fVar13 = auVar14._0_4_;
+  pcVar3 = Cmd_Argv(2);
+  id = strtoul(pcVar3,(char **)0x0,0x10);
+  fVar14 = auVar15._0_4_;
+  fVar8 = auVar9._0_4_;
   fVar11 = auVar12._0_4_;
+  scale = auVar10._0_4_;
   bVar1 = true;
 LAB_141d49f0c:
-  if (uVar3 == 0) {
+  if (id == 0) {
     Cmd_Argv(2);
     Com_PrintError(0xe,"ERROR: CG_ServerCmd_SoundSubmix invalid %s submix hash (%s)\n");
   }
   else {
-    if ((fVar11 < fVar15) || (fVar13 < fVar11)) {
+    if ((scale < fVar13) || (fVar11 < scale)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_servercmds.cpp",0x1c5,
                          ASSERT_TYPE_ASSERT,"( (0.0f) ) <= ( scale ) && ( scale ) <= ( (1.0f) )",
                          "scale not in [SND_SUBMIX_SCALE_MIN, SND_SUBMIX_SCALE_MAX]\n\t%g not in [%g, %g]"
                         );
     }
-    if ((fVar9 < fVar15) && (fVar9 != fVar16)) {
+    if ((fVar8 < fVar13) && (fVar8 != fVar14)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_servercmds.cpp",0x1c6,
                          ASSERT_TYPE_ASSERT,"(fadeTimeSec >= 0.0f || fadeTimeSec == (-1.0f))","%s");
     }
     if (bVar1) {
-      SND_SubmixAddFromSource(SND_SUBMIX_TYPE_SCRIPT,uVar3,fVar9,fVar11);
+      SND_SubmixAddFromSource(SND_SUBMIX_TYPE_SCRIPT,id,fVar8,scale);
     }
     else {
-      SND_SubmixClearFromSource(SND_SUBMIX_TYPE_SCRIPT,uVar3,fVar9);
+      SND_SubmixClearFromSource(SND_SUBMIX_TYPE_SCRIPT,id,fVar8);
     }
   }
   return;
@@ -413,35 +413,37 @@ LAB_141d49f0c:
 /* WARNING: Enum "visionSetCodeLeafType_t": Some values do not have unique names */
 
 void __cdecl
-CG_ServerCmd_VisionSetAlternate(LocalClientNum_t param_1,int param_2,int param_3,int param_4)
+CG_ServerCmd_VisionSetAlternate
+          (LocalClientNum_t localClientNum,int stagedVisionStateTo,int duration,
+          int overrideVisionStateTo)
 
 {
   bool bVar1;
   cg_t *pcVar2;
-  int iVar3;
+  int forward;
   char (*local_18 [2]) [64];
   
   local_18[0] = (char (*) [64])0x143c190d7;
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  if (param_2 < 0) {
-    iVar3 = 0;
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  if (stagedVisionStateTo < 0) {
+    forward = 0;
   }
   else {
-    if (param_4 < 0) {
-      if (param_2 != (pcVar2->cvsData).archived.stagedVisionStateTo) {
-        (pcVar2->cvsData).archived.stagedVisionStateTo = param_2;
-        (pcVar2->cvsData).archived.stagedVisionDuration = param_3;
+    if (overrideVisionStateTo < 0) {
+      if (stagedVisionStateTo != (pcVar2->cvsData).archived.stagedVisionStateTo) {
+        (pcVar2->cvsData).archived.stagedVisionStateTo = stagedVisionStateTo;
+        (pcVar2->cvsData).archived.stagedVisionDuration = duration;
         (pcVar2->cvsData).archived.stagedVisionStart = pcVar2->time;
-        if (param_2 < (pcVar2->cvsData).transitory.numDefaultAlternates) {
-          local_18[0] = (pcVar2->cvsData).transitory.defaultAlternates + param_2;
+        if (stagedVisionStateTo < (pcVar2->cvsData).transitory.numDefaultAlternates) {
+          local_18[0] = (pcVar2->cvsData).transitory.defaultAlternates + stagedVisionStateTo;
         }
       }
     }
     else {
-      (pcVar2->cvsData).archived.stagedVisionStateTo = param_4;
-      (pcVar2->cvsData).archived.stagedVisionDuration = param_3;
+      (pcVar2->cvsData).archived.stagedVisionStateTo = overrideVisionStateTo;
+      (pcVar2->cvsData).archived.stagedVisionDuration = duration;
       (pcVar2->cvsData).archived.stagedVisionStart = pcVar2->time;
-      bVar1 = NetConstStrings_GetVisionSetName(param_4,(char **)local_18);
+      bVar1 = NetConstStrings_GetVisionSetName(overrideVisionStateTo,(char **)local_18);
       if (!bVar1) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442c6b78);
         return;
@@ -455,11 +457,11 @@ CG_ServerCmd_VisionSetAlternate(LocalClientNum_t param_1,int param_2,int param_3
               (&pcVar2->cvsData,pcVar2->time,VISIONSET_BLENDTYPE_DEFAULT,
                VISIONSET_LEAFTYPE_WORLDSPAWN_FROM);
     CG_VisionSetRegisterLeafByFile(&pcVar2->cvsData,VISIONSET_LEAFTYPE_WORLDSPAWN_TO,*local_18[0]);
-    iVar3 = 1;
+    forward = 1;
   }
   CG_VisionSetRegisterBlendStart
             (&pcVar2->cvsData,VISIONSET_BLENDTYPE_LAST,(pcVar2->cvsData).archived.stagedVisionStart,
-             (pcVar2->cvsData).archived.stagedVisionDuration,iVar3,VISIONSETLERP_SMOOTH);
+             (pcVar2->cvsData).archived.stagedVisionDuration,forward,VISIONSETLERP_SMOOTH);
   return;
 }
 
@@ -469,7 +471,7 @@ CG_ServerCmd_VisionSetAlternate(LocalClientNum_t param_1,int param_2,int param_3
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "visionSetCodeLeafType_t": Some values do not have unique names */
 
-void __cdecl CG_ServerCmd_VisionSetAllConfigStrings(LocalClientNum_t param_1)
+void __cdecl CG_ServerCmd_VisionSetAllConfigStrings(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -493,7 +495,8 @@ void __cdecl CG_ServerCmd_VisionSetAllConfigStrings(LocalClientNum_t param_1)
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442c6bc8);
       }
     }
-    CG_VisionSetFromScript(param_1,VISIONSET_NIGHT,VISIONSET_LEAFTYPE_NIGHTVISION,local_res10,0);
+    CG_VisionSetFromScript
+              (localClientNum,VISIONSET_NIGHT,VISIONSET_LEAFTYPE_NIGHTVISION,local_res10,0);
   }
   uVar2 = NetConstStrings_GetVisionSetStringCount();
   if (uVar2 != 0) {
@@ -509,7 +512,8 @@ void __cdecl CG_ServerCmd_VisionSetAllConfigStrings(LocalClientNum_t param_1)
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442c6bc8);
       }
     }
-    CG_VisionSetFromScript(param_1,VISIONSET_MISSILECAM,VISIONSET_LEAFTYPE_PREDATOR,local_res10,0);
+    CG_VisionSetFromScript
+              (localClientNum,VISIONSET_MISSILECAM,VISIONSET_LEAFTYPE_PREDATOR,local_res10,0);
   }
   uVar2 = NetConstStrings_GetVisionSetStringCount();
   if (uVar2 != 0) {
@@ -525,7 +529,8 @@ void __cdecl CG_ServerCmd_VisionSetAllConfigStrings(LocalClientNum_t param_1)
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442c6bc8);
       }
     }
-    CG_VisionSetFromScript(param_1,VISIONSET_THERMAL,VISIONSET_LEAFTYPE_THERMAL,local_res10,0);
+    CG_VisionSetFromScript
+              (localClientNum,VISIONSET_THERMAL,VISIONSET_LEAFTYPE_THERMAL,local_res10,0);
   }
   uVar2 = NetConstStrings_GetVisionSetStringCount();
   if (uVar2 != 0) {
@@ -541,7 +546,7 @@ void __cdecl CG_ServerCmd_VisionSetAllConfigStrings(LocalClientNum_t param_1)
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442c6bc8);
       }
     }
-    CG_VisionSetFromScript(param_1,VISIONSET_PAIN,VISIONSET_LEAFTYPE_PAIN,local_res10,0);
+    CG_VisionSetFromScript(localClientNum,VISIONSET_PAIN,VISIONSET_LEAFTYPE_PAIN,local_res10,0);
   }
   uVar2 = NetConstStrings_GetVisionSetStringCount();
   if (uVar2 != 0) {
@@ -559,7 +564,8 @@ void __cdecl CG_ServerCmd_VisionSetAllConfigStrings(LocalClientNum_t param_1)
     }
     pcVar4 = Com_Parse(&local_res10);
     iVar3 = atoi(pcVar4);
-    CG_VisionSetFromScript(param_1,VISIONSET_SCRIPT,VISIONSET_LEAFTYPE_LAST,local_res18,iVar3);
+    CG_VisionSetFromScript
+              (localClientNum,VISIONSET_SCRIPT,VISIONSET_LEAFTYPE_LAST,local_res18,iVar3);
   }
   uVar2 = NetConstStrings_GetVisionSetStringCount();
   if (uVar2 != 0) {
@@ -578,7 +584,8 @@ void __cdecl CG_ServerCmd_VisionSetAllConfigStrings(LocalClientNum_t param_1)
     pcVar4 = Com_Parse(&local_res10);
     iVar3 = atoi(pcVar4);
     CG_VisionSetFromScript
-              (param_1,VISIONSET_FADE_TO_BLACK,VISIONSET_LEAFTYPE_FADE_BLACK,local_res18,iVar3);
+              (localClientNum,VISIONSET_FADE_TO_BLACK,VISIONSET_LEAFTYPE_FADE_BLACK,local_res18,
+               iVar3);
   }
   uVar2 = NetConstStrings_GetVisionSetStringCount();
   if (uVar2 != 0) {
@@ -595,7 +602,8 @@ void __cdecl CG_ServerCmd_VisionSetAllConfigStrings(LocalClientNum_t param_1)
       }
     }
     CG_VisionSetFromScript
-              (param_1,VISIONSET_KILLCAM,VISIONSET_LEAFTYPE_KILLCAM_THIRDPERSON,local_res10,0);
+              (localClientNum,VISIONSET_KILLCAM,VISIONSET_LEAFTYPE_KILLCAM_THIRDPERSON,local_res10,0
+              );
   }
   return;
 }
@@ -606,26 +614,27 @@ void __cdecl CG_ServerCmd_VisionSetAllConfigStrings(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "visionSetCodeLeafType_t": Some values do not have unique names */
 
-bool __cdecl CG_ServerCmd_ConfigStringModifiedInternal(LocalClientNum_t param_1,int param_2)
+bool __cdecl
+CG_ServerCmd_ConfigStringModifiedInternal(LocalClientNum_t localClientNum,int stringIndex)
 
 {
   bool bVar1;
   uint uVar2;
   int iVar3;
-  int iVar4;
-  int iVar5;
-  char *pcVar6;
+  int duration;
+  int overrideVisionStateTo;
+  char *pcVar4;
   char *local_res18;
   char *local_res20;
   char *local_28 [2];
   
-  local_res18 = CL_GetConfigString(param_2);
-  if (param_2 == 1) {
+  local_res18 = CL_GetConfigString(stringIndex);
+  if (stringIndex == 1) {
     uVar2 = NetConstStrings_GetVisionSetStringCount();
     if (uVar2 != 0) {
       local_res20 = CL_GetConfigString(1);
-      pcVar6 = Com_Parse(&local_res20);
-      uVar2 = atoi(pcVar6);
+      pcVar4 = Com_Parse(&local_res20);
+      uVar2 = atoi(pcVar4);
       if (uVar2 == 0) {
         local_28[0] = "";
       }
@@ -635,18 +644,19 @@ bool __cdecl CG_ServerCmd_ConfigStringModifiedInternal(LocalClientNum_t param_1,
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442c6bc8);
         }
       }
-      pcVar6 = Com_Parse(&local_res20);
-      iVar3 = atoi(pcVar6);
-      CG_VisionSetFromScript(param_1,VISIONSET_SCRIPT,VISIONSET_LEAFTYPE_LAST,local_28[0],iVar3);
+      pcVar4 = Com_Parse(&local_res20);
+      iVar3 = atoi(pcVar4);
+      CG_VisionSetFromScript
+                (localClientNum,VISIONSET_SCRIPT,VISIONSET_LEAFTYPE_LAST,local_28[0],iVar3);
       return true;
     }
   }
-  else if (param_2 == 2) {
+  else if (stringIndex == 2) {
     uVar2 = NetConstStrings_GetVisionSetStringCount();
     if (uVar2 != 0) {
       local_28[0] = CL_GetConfigString(2);
-      pcVar6 = Com_Parse(local_28);
-      uVar2 = atoi(pcVar6);
+      pcVar4 = Com_Parse(local_28);
+      uVar2 = atoi(pcVar4);
       if (uVar2 == 0) {
         local_res20 = "";
       }
@@ -656,16 +666,17 @@ bool __cdecl CG_ServerCmd_ConfigStringModifiedInternal(LocalClientNum_t param_1,
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442c6bc8);
         }
       }
-      CG_VisionSetFromScript(param_1,VISIONSET_NIGHT,VISIONSET_LEAFTYPE_NIGHTVISION,local_res20,0);
+      CG_VisionSetFromScript
+                (localClientNum,VISIONSET_NIGHT,VISIONSET_LEAFTYPE_NIGHTVISION,local_res20,0);
       return true;
     }
   }
-  else if (param_2 == 3) {
+  else if (stringIndex == 3) {
     uVar2 = NetConstStrings_GetVisionSetStringCount();
     if (uVar2 != 0) {
       local_28[0] = CL_GetConfigString(3);
-      pcVar6 = Com_Parse(local_28);
-      uVar2 = atoi(pcVar6);
+      pcVar4 = Com_Parse(local_28);
+      uVar2 = atoi(pcVar4);
       if (uVar2 == 0) {
         local_res20 = "";
       }
@@ -675,17 +686,17 @@ bool __cdecl CG_ServerCmd_ConfigStringModifiedInternal(LocalClientNum_t param_1,
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442c6bc8);
         }
       }
-      CG_VisionSetFromScript(param_1,VISIONSET_MISSILECAM,VISIONSET_LEAFTYPE_PREDATOR,local_res20,0)
-      ;
+      CG_VisionSetFromScript
+                (localClientNum,VISIONSET_MISSILECAM,VISIONSET_LEAFTYPE_PREDATOR,local_res20,0);
       return true;
     }
   }
-  else if (param_2 == 4) {
+  else if (stringIndex == 4) {
     uVar2 = NetConstStrings_GetVisionSetStringCount();
     if (uVar2 != 0) {
       local_28[0] = CL_GetConfigString(4);
-      pcVar6 = Com_Parse(local_28);
-      uVar2 = atoi(pcVar6);
+      pcVar4 = Com_Parse(local_28);
+      uVar2 = atoi(pcVar4);
       if (uVar2 == 0) {
         local_res20 = "";
       }
@@ -695,16 +706,17 @@ bool __cdecl CG_ServerCmd_ConfigStringModifiedInternal(LocalClientNum_t param_1,
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442c6bc8);
         }
       }
-      CG_VisionSetFromScript(param_1,VISIONSET_THERMAL,VISIONSET_LEAFTYPE_THERMAL,local_res20,0);
+      CG_VisionSetFromScript
+                (localClientNum,VISIONSET_THERMAL,VISIONSET_LEAFTYPE_THERMAL,local_res20,0);
       return true;
     }
   }
-  else if (param_2 == 5) {
+  else if (stringIndex == 5) {
     uVar2 = NetConstStrings_GetVisionSetStringCount();
     if (uVar2 != 0) {
       local_28[0] = CL_GetConfigString(5);
-      pcVar6 = Com_Parse(local_28);
-      uVar2 = atoi(pcVar6);
+      pcVar4 = Com_Parse(local_28);
+      uVar2 = atoi(pcVar4);
       if (uVar2 == 0) {
         local_res20 = "";
       }
@@ -714,16 +726,16 @@ bool __cdecl CG_ServerCmd_ConfigStringModifiedInternal(LocalClientNum_t param_1,
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442c6bc8);
         }
       }
-      CG_VisionSetFromScript(param_1,VISIONSET_PAIN,VISIONSET_LEAFTYPE_PAIN,local_res20,0);
+      CG_VisionSetFromScript(localClientNum,VISIONSET_PAIN,VISIONSET_LEAFTYPE_PAIN,local_res20,0);
       return true;
     }
   }
-  else if (param_2 == 6) {
+  else if (stringIndex == 6) {
     uVar2 = NetConstStrings_GetVisionSetStringCount();
     if (uVar2 != 0) {
       local_res20 = CL_GetConfigString(6);
-      pcVar6 = Com_Parse(&local_res20);
-      uVar2 = atoi(pcVar6);
+      pcVar4 = Com_Parse(&local_res20);
+      uVar2 = atoi(pcVar4);
       if (uVar2 == 0) {
         local_28[0] = "";
       }
@@ -733,19 +745,20 @@ bool __cdecl CG_ServerCmd_ConfigStringModifiedInternal(LocalClientNum_t param_1,
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442c6bc8);
         }
       }
-      pcVar6 = Com_Parse(&local_res20);
-      iVar3 = atoi(pcVar6);
+      pcVar4 = Com_Parse(&local_res20);
+      iVar3 = atoi(pcVar4);
       CG_VisionSetFromScript
-                (param_1,VISIONSET_FADE_TO_BLACK,VISIONSET_LEAFTYPE_FADE_BLACK,local_28[0],iVar3);
+                (localClientNum,VISIONSET_FADE_TO_BLACK,VISIONSET_LEAFTYPE_FADE_BLACK,local_28[0],
+                 iVar3);
       return true;
     }
   }
-  else if (param_2 == 7) {
+  else if (stringIndex == 7) {
     uVar2 = NetConstStrings_GetVisionSetStringCount();
     if (uVar2 != 0) {
       local_28[0] = CL_GetConfigString(7);
-      pcVar6 = Com_Parse(local_28);
-      uVar2 = atoi(pcVar6);
+      pcVar4 = Com_Parse(local_28);
+      uVar2 = atoi(pcVar4);
       if (uVar2 == 0) {
         local_res20 = "";
       }
@@ -756,21 +769,22 @@ bool __cdecl CG_ServerCmd_ConfigStringModifiedInternal(LocalClientNum_t param_1,
         }
       }
       CG_VisionSetFromScript
-                (param_1,VISIONSET_KILLCAM,VISIONSET_LEAFTYPE_KILLCAM_THIRDPERSON,local_res20,0);
+                (localClientNum,VISIONSET_KILLCAM,VISIONSET_LEAFTYPE_KILLCAM_THIRDPERSON,local_res20
+                 ,0);
       return true;
     }
   }
   else {
-    if (param_2 != 8) {
+    if (stringIndex != 8) {
       return false;
     }
-    pcVar6 = Com_Parse(&local_res18);
-    iVar3 = atoi(pcVar6);
-    pcVar6 = Com_Parse(&local_res18);
-    iVar4 = atoi(pcVar6);
-    pcVar6 = Com_Parse(&local_res18);
-    iVar5 = atoi(pcVar6);
-    CG_ServerCmd_VisionSetAlternate(param_1,iVar3,iVar4,iVar5);
+    pcVar4 = Com_Parse(&local_res18);
+    iVar3 = atoi(pcVar4);
+    pcVar4 = Com_Parse(&local_res18);
+    duration = atoi(pcVar4);
+    pcVar4 = Com_Parse(&local_res18);
+    overrideVisionStateTo = atoi(pcVar4);
+    CG_ServerCmd_VisionSetAlternate(localClientNum,iVar3,duration,overrideVisionStateTo);
   }
   return true;
 }
@@ -809,89 +823,89 @@ bool __cdecl CG_ServerCmd_ConfigStringModifiedInternal(LocalClientNum_t param_1,
 /* WARNING: Enum "visionSetCodeLeafType_t": Some values do not have unique names */
 /* WARNING: Enum "visionSetCodeBlendType_t": Some values do not have unique names */
 
-bool __cdecl CG_ServerCmd_SingleCharacterCmd(LocalClientNum_t param_1,char param_2)
+bool __cdecl CG_ServerCmd_SingleCharacterCmd(LocalClientNum_t localClientNum,char cmd)
 
 {
   char cVar1;
   dvar_t *pdVar2;
   bool bVar3;
   int iVar4;
-  int iVar5;
+  int stagedVisionStateTo;
+  ulong uVar5;
   ulong uVar6;
   ulong uVar7;
-  ulong uVar8;
-  int iVar9;
-  cg_t *pcVar10;
-  ulong64 uVar11;
-  char *pcVar12;
-  FxImpactTable *pFVar13;
+  int iVar8;
+  cg_t *pcVar9;
+  ulong64 handle;
+  char *pcVar10;
+  FxImpactTable *pFVar11;
   char *_Str;
-  Material *pMVar14;
-  LocalClientNum_t LVar15;
-  longlong lVar16;
-  uint uVar17;
-  float fVar18;
+  Material *material;
+  LocalClientNum_t localClientNum_00;
+  longlong lVar12;
+  uint uVar13;
+  float fVar14;
   undefined1 auStackY_218 [32];
   char *apcStack_1c8 [2];
   uint auStack_1b8 [96];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_218;
-  pcVar10 = CG_GetLocalClientGlobals(param_1);
-  switch(param_2) {
+  pcVar9 = CG_GetLocalClientGlobals(localClientNum);
+  switch(cmd) {
   case '\0':
     goto switchD_141d48ce5_caseD_0;
   default:
     return false;
   case '!':
-    pcVar10 = CG_GetLocalClientGlobals(param_1);
-    if (pcVar10 == (cg_t *)0x0) {
+    pcVar9 = CG_GetLocalClientGlobals(localClientNum);
+    if (pcVar9 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_servercmds.cpp",0x2ae,
                          ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    (pcVar10->nvgInfo).activateBlindNow = true;
+    (pcVar9->nvgInfo).activateBlindNow = true;
     break;
   case '$':
-    fVar18 = Cmd_ArgFloat(1);
-    pcVar10 = CG_GetLocalClientGlobals(param_1);
-    if (pcVar10 == (cg_t *)0x0) {
+    fVar14 = Cmd_ArgFloat(1);
+    pcVar9 = CG_GetLocalClientGlobals(localClientNum);
+    if (pcVar9 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_servercmds.cpp",0x2b6,
                          ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    fVar18 = I_fclamp(fVar18,0.0,1.0);
-    (pcVar10->nvgInfo).weightedBlind.scriptGoalWeight = fVar18;
+    fVar14 = I_fclamp(fVar14,0.0,1.0);
+    (pcVar9->nvgInfo).weightedBlind.scriptGoalWeight = fVar14;
     break;
   case '0':
-    iVar9 = Cmd_ArgInt(3);
+    iVar8 = Cmd_ArgInt(3);
     iVar4 = Cmd_ArgInt(2);
-    iVar5 = Cmd_ArgInt(1);
-    CG_ServerCmd_VisionSetAlternate(param_1,iVar5,iVar4,iVar9);
+    stagedVisionStateTo = Cmd_ArgInt(1);
+    CG_ServerCmd_VisionSetAlternate(localClientNum,stagedVisionStateTo,iVar4,iVar8);
     break;
   case '6':
-    pcVar12 = Cmd_Argv(2);
-    iVar9 = Cmd_ArgInt(1);
-    CG_VisionSetParamCmd(param_1,iVar9,pcVar12);
+    pcVar10 = Cmd_Argv(2);
+    iVar8 = Cmd_ArgInt(1);
+    CG_VisionSetParamCmd(localClientNum,iVar8,pcVar10);
     break;
   case '7':
-    iVar9 = Cmd_ArgInt(1);
-    pcVar12 = CG_VisionSets_GetVisionName(iVar9);
-    iVar9 = Cmd_ArgInt(2);
-    cVar1 = *pcVar12;
+    iVar8 = Cmd_ArgInt(1);
+    pcVar10 = CG_VisionSets_GetVisionName(iVar8);
+    iVar8 = Cmd_ArgInt(2);
+    cVar1 = *pcVar10;
     if (cVar1 != '\0') {
-      CG_VisionSetRegisterLeafByFile(&pcVar10->cvsData,VISIONSET_LEAFTYPE_FADE_BLACK,pcVar12);
+      CG_VisionSetRegisterLeafByFile(&pcVar9->cvsData,VISIONSET_LEAFTYPE_FADE_BLACK,pcVar10);
     }
     CG_VisionSetRegisterBlendStart
-              (&pcVar10->cvsData,VISIONSET_BLENDTYPE_FADE_BLACK,pcVar10->time,iVar9,
+              (&pcVar9->cvsData,VISIONSET_BLENDTYPE_FADE_BLACK,pcVar9->time,iVar8,
                (uint)(cVar1 != '\0'),VISIONSETLERP_SMOOTH);
     break;
   case '<':
-    CG_Glass_Reset(param_1);
+    CG_Glass_Reset(localClientNum);
     break;
   case '>':
-    fVar18 = Cmd_ArgFloat(1);
-    iVar9 = Cmd_ArgInt(2);
+    fVar14 = Cmd_ArgFloat(1);
+    iVar8 = Cmd_ArgInt(2);
     pdVar2 = DVARFLT_com_fovUserScaleFactor;
     if (DVARFLT_com_fovUserScaleFactor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -899,220 +913,220 @@ bool __cdecl CG_ServerCmd_SingleCharacterCmd(LocalClientNum_t param_1,char param
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_com_fovUserScaleFactor);
-    pcVar10->fovScaleLerpBase = (float)(pdVar2->current).integer;
+    pcVar9->fovScaleLerpBase = (float)(pdVar2->current).integer;
     iVar4 = 1;
-    if (1 < iVar9) {
-      iVar4 = iVar9;
+    if (1 < iVar8) {
+      iVar4 = iVar8;
     }
-    pcVar10->fovScaleLerpTimer = iVar4;
-    pcVar10->fovScaleLerpDuration = iVar4;
-    pcVar10->fovScaleLerpTarget = fVar18;
+    pcVar9->fovScaleLerpTimer = iVar4;
+    pcVar9->fovScaleLerpDuration = iVar4;
+    pcVar9->fovScaleLerpTarget = fVar14;
     break;
   case 'B':
-    pcVar12 = Cmd_Argv(1);
-    pFVar13 = CG_RegisterImpactEffects(pcVar12);
+    pcVar10 = Cmd_Argv(1);
+    pFVar11 = CG_RegisterImpactEffects(pcVar10);
     if (cgMedia.impactFx == (FxImpactTable *)0x0) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442c6c00);
       return false;
     }
-    cgMedia.impactFx = pFVar13;
+    cgMedia.impactFx = pFVar11;
     return true;
   case 'E':
-    iVar9 = Cmd_Argc();
-    if (iVar9 == 2) {
-      iVar9 = Cmd_ArgInt(1);
-      pcVar10 = CG_GetLocalClientGlobals(param_1);
-      (pcVar10->nvgInfo).nvgIntent = DISABLE - (iVar9 != 0);
+    iVar8 = Cmd_Argc();
+    if (iVar8 == 2) {
+      iVar8 = Cmd_ArgInt(1);
+      pcVar9 = CG_GetLocalClientGlobals(localClientNum);
+      (pcVar9->nvgInfo).nvgIntent = DISABLE - (iVar8 != 0);
     }
     else {
       Com_PrintError(0xe,"ERROR: CG_ServerCmd_NightVisionSetState bad params\n");
     }
     break;
   case 'J':
-    uVar17 = Cmd_ArgInt(1);
-    if (uVar17 == 0) {
+    uVar13 = Cmd_ArgInt(1);
+    if (uVar13 == 0) {
       apcStack_1c8[0] = "";
     }
     else {
-      bVar3 = NetConstStrings_GetVisionSetName(uVar17,apcStack_1c8);
+      bVar3 = NetConstStrings_GetVisionSetName(uVar13,apcStack_1c8);
       if (!bVar3) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442c6bc8);
       }
     }
-    iVar9 = Cmd_ArgInt(2);
+    iVar8 = Cmd_ArgInt(2);
     if (*apcStack_1c8[0] != '\0') {
-      CG_VisionSetUpdateToNode(&pcVar10->cvsData,pcVar10->time,VISIONSET_BLENDTYPE_CT_B);
-      CG_VisionSetClearScriptBlendInUseIfNeeded(&pcVar10->cvsData,pcVar10->time);
+      CG_VisionSetUpdateToNode(&pcVar9->cvsData,pcVar9->time,VISIONSET_BLENDTYPE_CT_B);
+      CG_VisionSetClearScriptBlendInUseIfNeeded(&pcVar9->cvsData,pcVar9->time);
       CG_VisionSetMergeBlendToLeaf
-                (&pcVar10->cvsData,pcVar10->time,VISIONSET_BLENDTYPE_SCRIPT_BLEND,
+                (&pcVar9->cvsData,pcVar9->time,VISIONSET_BLENDTYPE_SCRIPT_BLEND,
                  VISIONSET_LEAFTYPE_SCRIPT_FROM);
-      CG_VisionSetRegisterLeafByFile(&pcVar10->cvsData,VISIONSET_LEAFTYPE_LAST,apcStack_1c8[0]);
+      CG_VisionSetRegisterLeafByFile(&pcVar9->cvsData,VISIONSET_LEAFTYPE_LAST,apcStack_1c8[0]);
       CG_VisionSetRegisterBlendStart
-                (&pcVar10->cvsData,VISIONSET_BLENDTYPE_SCRIPT_BLEND,pcVar10->time,iVar9,1,
+                (&pcVar9->cvsData,VISIONSET_BLENDTYPE_SCRIPT_BLEND,pcVar9->time,iVar8,1,
                  VISIONSETLERP_SMOOTH);
     }
-    CG_VisionSetScriptOverride(&pcVar10->cvsData,apcStack_1c8[0],pcVar10->time,iVar9);
+    CG_VisionSetScriptOverride(&pcVar9->cvsData,apcStack_1c8[0],pcVar9->time,iVar8);
     break;
   case 'K':
-    iVar9 = Cmd_ArgInt(1);
-    pcVar12 = CG_VisionSets_GetVisionName(iVar9);
-    CG_VisionSetRegisterLeafByFile(&pcVar10->cvsData,VISIONSET_LEAFTYPE_NIGHTVISION,pcVar12);
+    iVar8 = Cmd_ArgInt(1);
+    pcVar10 = CG_VisionSets_GetVisionName(iVar8);
+    CG_VisionSetRegisterLeafByFile(&pcVar9->cvsData,VISIONSET_LEAFTYPE_NIGHTVISION,pcVar10);
     break;
   case 'L':
-    iVar9 = Cmd_ArgInt(1);
-    pcVar12 = CG_VisionSets_GetVisionName(iVar9);
-    CG_VisionSetRegisterLeafByFile(&pcVar10->cvsData,VISIONSET_LEAFTYPE_PREDATOR,pcVar12);
+    iVar8 = Cmd_ArgInt(1);
+    pcVar10 = CG_VisionSets_GetVisionName(iVar8);
+    CG_VisionSetRegisterLeafByFile(&pcVar9->cvsData,VISIONSET_LEAFTYPE_PREDATOR,pcVar10);
     break;
   case 'M':
-    iVar9 = Cmd_ArgInt(1);
-    pcVar12 = CG_VisionSets_GetVisionName(iVar9);
-    CG_VisionSetRegisterLeafByFile(&pcVar10->cvsData,VISIONSET_LEAFTYPE_THERMAL,pcVar12);
+    iVar8 = Cmd_ArgInt(1);
+    pcVar10 = CG_VisionSets_GetVisionName(iVar8);
+    CG_VisionSetRegisterLeafByFile(&pcVar9->cvsData,VISIONSET_LEAFTYPE_THERMAL,pcVar10);
     break;
   case 'N':
-    iVar9 = Cmd_ArgInt(1);
-    pcVar12 = CG_VisionSets_GetVisionName(iVar9);
-    CG_VisionSetRegisterLeafByFile(&pcVar10->cvsData,VISIONSET_LEAFTYPE_PAIN,pcVar12);
+    iVar8 = Cmd_ArgInt(1);
+    pcVar10 = CG_VisionSets_GetVisionName(iVar8);
+    CG_VisionSetRegisterLeafByFile(&pcVar9->cvsData,VISIONSET_LEAFTYPE_PAIN,pcVar10);
     break;
   case 'P':
-    iVar9 = Cmd_ArgInt(2);
+    iVar8 = Cmd_ArgInt(2);
     iVar4 = Cmd_ArgInt(1);
     if (iVar4 == 0) {
-      CG_View_StopWaterSheetFX(param_1);
+      CG_View_StopWaterSheetFX(localClientNum);
     }
     else {
-      CG_View_StartWaterSheetFX(param_1,iVar9);
+      CG_View_StartWaterSheetFX(localClientNum,iVar8);
     }
     break;
   case 'R':
-    iVar9 = Cmd_Argc();
-    if (iVar9 != 3) {
+    iVar8 = Cmd_Argc();
+    if (iVar8 != 3) {
       Com_PrintError(0xe,"ERROR: CG_ServerCmd_OpenMenu bad params\n");
       return true;
     }
-    pcVar12 = Cmd_Argv(1);
+    pcVar10 = Cmd_Argv(1);
     _Str = Cmd_Argv(2);
-    iVar9 = atoi(_Str);
-    if (pcVar12 == (char *)0x0) {
+    iVar8 = atoi(_Str);
+    if (pcVar10 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_servercmds.cpp",0x264,
                          ASSERT_TYPE_ASSERT,"(menu)","%s");
     }
-    if (iVar9 < -1) {
+    if (iVar8 < -1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_servercmds.cpp",0x265,
                          ASSERT_TYPE_ASSERT,"(clientNum >= -1)","%s");
     }
-    if (*pcVar12 != '\0') {
-      LVar15 = LOCAL_CLIENT_0;
+    if (*pcVar10 != '\0') {
+      localClientNum_00 = LOCAL_CLIENT_0;
       iVar4 = CL_GetLocalClientActiveCount();
       if (0 < iVar4) {
         do {
-          pcVar10 = CG_GetLocalClientGlobals(LVar15);
-          if (pcVar10->clientNum == iVar9) {
-            LUI_OpenMenu(LVar15,pcVar12,0,0,1);
+          pcVar9 = CG_GetLocalClientGlobals(localClientNum_00);
+          if (pcVar9->clientNum == iVar8) {
+            LUI_OpenMenu(localClientNum_00,pcVar10,0,0,1);
             return true;
           }
-          LVar15 = LVar15 + LOCAL_CLIENT_1;
+          localClientNum_00 = localClientNum_00 + LOCAL_CLIENT_1;
           iVar4 = CL_GetLocalClientActiveCount();
-        } while ((int)LVar15 < iVar4);
+        } while ((int)localClientNum_00 < iVar4);
         return true;
       }
     }
     goto switchD_141d48ce5_caseD_0;
   case 'Z':
-    CG_ServerCmd_SoundSubmix(param_1);
+    CG_ServerCmd_SoundSubmix(localClientNum);
     break;
   case 'b':
-    iVar9 = Cmd_Argc();
-    if (iVar9 != 2) {
+    iVar8 = Cmd_Argc();
+    if (iVar8 != 2) {
       Com_PrintError(0xe,
                      "ERROR: CG_ServerCmds_ManualStreamMaterial expected a parameter (material index)\n"
                     );
       return true;
     }
-    pcVar12 = Cmd_Argv(1);
-    iVar9 = atoi(pcVar12);
-    pMVar14 = CG_Draw_MaterialHandleForIndex(param_1,iVar9);
-    if (pMVar14 != (Material *)0x0) {
-      Stream_SetMaterialTouchedUntilLoaded(pMVar14);
+    pcVar10 = Cmd_Argv(1);
+    iVar8 = atoi(pcVar10);
+    material = CG_Draw_MaterialHandleForIndex(localClientNum,iVar8);
+    if (material != (Material *)0x0) {
+      Stream_SetMaterialTouchedUntilLoaded(material);
       return true;
     }
     Com_PrintError(0xe,"ERROR: CG_ServerCmds_ManualStreamMaterial invalid material %u\n");
     goto switchD_141d48ce5_caseD_0;
   case 'i':
-    iVar9 = Cmd_Argc();
-    if (((1 < iVar9) && (pcVar12 = Cmd_Argv(1), pcVar12 != (char *)0x0)) &&
-       (cVar1 = *pcVar12, cVar1 != '\0')) {
+    iVar8 = Cmd_Argc();
+    if (((1 < iVar8) && (pcVar10 = Cmd_Argv(1), pcVar10 != (char *)0x0)) &&
+       (cVar1 = *pcVar10, cVar1 != '\0')) {
       if (cVar1 == 'a') {
-        if (iVar9 - 5U < 2) {
+        if (iVar8 - 5U < 2) {
           iVar4 = Cmd_ArgInt(2);
-          uVar11 = CG_GenerateSndEntHandle(param_1,iVar4);
-          pcVar12 = Cmd_Argv(3);
-          uVar8 = strtoul(pcVar12,(char **)0x0,0x10);
-          pcVar12 = Cmd_Argv(4);
-          uVar6 = strtoul(pcVar12,(char **)0x0,0x10);
-          if (iVar9 == 6) {
-            fVar18 = Cmd_ArgFloat(5);
+          handle = CG_GenerateSndEntHandle(localClientNum,iVar4);
+          pcVar10 = Cmd_Argv(3);
+          uVar7 = strtoul(pcVar10,(char **)0x0,0x10);
+          pcVar10 = Cmd_Argv(4);
+          uVar5 = strtoul(pcVar10,(char **)0x0,0x10);
+          if (iVar8 == 6) {
+            fVar14 = Cmd_ArgFloat(5);
           }
           else {
-            fVar18 = 0.0;
+            fVar14 = 0.0;
           }
-          SND_SetEntContext(uVar11,uVar8,uVar6,fVar18);
+          SND_SetEntContext(handle,uVar7,uVar5,fVar14);
           return true;
         }
       }
-      else if ((cVar1 == 'b') && (iVar9 - 4U < 2)) {
-        pcVar12 = Cmd_Argv(2);
-        uVar8 = strtoul(pcVar12,(char **)0x0,0x10);
-        pcVar12 = Cmd_Argv(3);
-        uVar6 = strtoul(pcVar12,(char **)0x0,0x10);
-        if (iVar9 != 5) {
-          SND_SetContext(uVar8,uVar6,0.0);
+      else if ((cVar1 == 'b') && (iVar8 - 4U < 2)) {
+        pcVar10 = Cmd_Argv(2);
+        uVar7 = strtoul(pcVar10,(char **)0x0,0x10);
+        pcVar10 = Cmd_Argv(3);
+        uVar5 = strtoul(pcVar10,(char **)0x0,0x10);
+        if (iVar8 != 5) {
+          SND_SetContext(uVar7,uVar5,0.0);
           return true;
         }
-        fVar18 = Cmd_ArgFloat(4);
-        SND_SetContext(uVar8,uVar6,fVar18);
+        fVar14 = Cmd_ArgFloat(4);
+        SND_SetContext(uVar7,uVar5,fVar14);
         return true;
       }
     }
     Com_PrintError(0xe,"ERROR: CG_ServerCmd_SoundContext bad params\n");
     break;
   case 'm':
-    CG_ServerCmd_AudioZone(param_1);
+    CG_ServerCmd_AudioZone(localClientNum);
     break;
   case 'p':
-    iVar9 = Cmd_Argc();
-    if (iVar9 < 3) {
+    iVar8 = Cmd_Argc();
+    if (iVar8 < 3) {
       Com_PrintError(0xe,"ERROR: CG_ServerCmd_MusicState bad params\n");
     }
     else {
-      pcVar12 = Cmd_Argv(1);
-      uVar8 = strtoul(pcVar12,(char **)0x0,0x10);
-      pcVar12 = Cmd_Argv(2);
-      uVar6 = strtoul(pcVar12,(char **)0x0,0x10);
-      if (0x7fffffff < uVar6) {
+      pcVar10 = Cmd_Argv(1);
+      uVar7 = strtoul(pcVar10,(char **)0x0,0x10);
+      pcVar10 = Cmd_Argv(2);
+      uVar5 = strtoul(pcVar10,(char **)0x0,0x10);
+      if (0x7fffffff < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      uVar17 = iVar9 - 3;
-      if ((int)uVar17 < 0x61) {
-        if (0 < (int)uVar17) {
-          lVar16 = 0;
-          iVar9 = 3;
+      uVar13 = iVar8 - 3;
+      if ((int)uVar13 < 0x61) {
+        if (0 < (int)uVar13) {
+          lVar12 = 0;
+          iVar8 = 3;
           do {
-            pcVar12 = Cmd_Argv(iVar9);
-            uVar7 = strtoul(pcVar12,(char **)0x0,0x10);
-            auStack_1b8[lVar16] = uVar7;
-            iVar9 = iVar9 + 1;
-            lVar16 = lVar16 + 1;
-          } while (lVar16 < (int)uVar17);
+            pcVar10 = Cmd_Argv(iVar8);
+            uVar6 = strtoul(pcVar10,(char **)0x0,0x10);
+            auStack_1b8[lVar12] = uVar6;
+            iVar8 = iVar8 + 1;
+            lVar12 = lVar12 + 1;
+          } while (lVar12 < (int)uVar13);
         }
-        if (uVar6 == 0) {
-          SND_SetMusicState(uVar8,auStack_1b8,uVar17);
+        if (uVar5 == 0) {
+          SND_SetMusicState(uVar7,auStack_1b8,uVar13);
         }
         else {
-          SND_StopMusicState(uVar8);
+          SND_StopMusicState(uVar7);
         }
       }
       else {
@@ -1121,22 +1135,22 @@ bool __cdecl CG_ServerCmd_SingleCharacterCmd(LocalClientNum_t param_1,char param
     }
     break;
   case 's':
-    iVar9 = Cmd_ArgInt(1);
-    fVar18 = Cmd_ArgFloat(2);
-    SND_SetTimeScaleLerp(iVar9,fVar18);
+    iVar8 = Cmd_ArgInt(1);
+    fVar14 = Cmd_ArgFloat(2);
+    SND_SetTimeScaleLerp(iVar8,fVar14);
     break;
   case 't':
-    iVar9 = Cmd_Argc();
-    if (iVar9 != 2) {
+    iVar8 = Cmd_Argc();
+    if (iVar8 != 2) {
       Com_PrintError(0xe,"ERROR: CG_ServerCmd_SoundTimeScaleTableCmd called with %i args\n");
       return true;
     }
-    pcVar12 = Cmd_Argv(1);
+    pcVar10 = Cmd_Argv(1);
     bVar3 = Com_GameMode_SupportsFeature(SOUND_MULTIPLAYER);
     if (!bVar3) {
       SND_ResetTimeScaleDefaults();
     }
-    bVar3 = CG_SetTimeScaleByPreset(pcVar12);
+    bVar3 = CG_SetTimeScaleByPreset(pcVar10);
     if (!bVar3) {
       Com_PrintError(0xe,
                      "CG_ServerCmd_SoundTimeScaleTableCmd did not find an entry for preset with name %s"
@@ -1146,22 +1160,22 @@ bool __cdecl CG_ServerCmd_SingleCharacterCmd(LocalClientNum_t param_1,char param
 switchD_141d48ce5_caseD_0:
     break;
   case 'x':
-    iVar9 = Cmd_Argc();
-    if (iVar9 == 3) {
-      pcVar12 = Cmd_Argv(1);
-      uVar8 = strtoul(pcVar12,(char **)0x0,0x10);
-      iVar9 = Cmd_ArgInt(2);
-      SND_EnablePASpeaker(uVar8,iVar9 == 1);
+    iVar8 = Cmd_Argc();
+    if (iVar8 == 3) {
+      pcVar10 = Cmd_Argv(1);
+      uVar7 = strtoul(pcVar10,(char **)0x0,0x10);
+      iVar8 = Cmd_ArgInt(2);
+      SND_EnablePASpeaker(uVar7,iVar8 == 1);
     }
     else {
       Com_PrintError(0xe,"ERROR: CG_ServerCmd_EnablePASpeaker bad params\n");
     }
     break;
   case 'y':
-    iVar9 = Cmd_Argc();
-    if (iVar9 == 2) {
-      iVar9 = Cmd_ArgInt(1);
-      CG_SND_PlayerBreathsEnable(param_1,iVar9 == 1);
+    iVar8 = Cmd_Argc();
+    if (iVar8 == 2) {
+      iVar8 = Cmd_ArgInt(1);
+      CG_SND_PlayerBreathsEnable(localClientNum,iVar8 == 1);
     }
     else {
       Com_PrintError(0xe,"ERROR: CG_ServerCmd_PlayerBreathsEnable bad params\n");
@@ -1199,19 +1213,20 @@ switchD_141d48ce5_caseD_0:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_ServerCmd_RegisterServerMaterial(LocalClientNum_t param_1,uint param_2,char *param_3)
+CG_ServerCmd_RegisterServerMaterial
+          (LocalClientNum_t localClientNum,uint materialIndex,char *materialName)
 
 {
   cg_t *pcVar1;
   Material *pMVar2;
   
-  if (param_3 == (char *)0x0) {
+  if (materialName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_servercmds.cpp",0x44f,
                        ASSERT_TYPE_ASSERT,"(materialName)","%s");
   }
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  if (0x15d < param_2) {
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  if (0x15d < materialIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_servercmds.cpp",0x453,
                        ASSERT_TYPE_ASSERT,
@@ -1220,12 +1235,12 @@ CG_ServerCmd_RegisterServerMaterial(LocalClientNum_t param_1,uint param_2,char *
                        "materialIndex doesn\'t index ARRAY_COUNT( cgameGlob->serverMaterialCache )\n\t%i not in [0, %i)"
                       );
   }
-  if (*param_3 != '\0') {
-    pMVar2 = Material_RegisterHandle(param_3,IMAGE_TRACK_HUD);
-    pcVar1->serverMaterialCache[param_2] = pMVar2;
+  if (*materialName != '\0') {
+    pMVar2 = Material_RegisterHandle(materialName,IMAGE_TRACK_HUD);
+    pcVar1->serverMaterialCache[materialIndex] = pMVar2;
     return;
   }
-  pcVar1->serverMaterialCache[param_2] = (Material *)0x0;
+  pcVar1->serverMaterialCache[materialIndex] = (Material *)0x0;
   return;
 }
 
@@ -1258,19 +1273,20 @@ CG_ServerCmd_RegisterServerMaterial(LocalClientNum_t param_1,uint param_2,char *
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_ServerCmd_RegisterServerStickerMaterial(LocalClientNum_t param_1,uint param_2,char *param_3)
+CG_ServerCmd_RegisterServerStickerMaterial
+          (LocalClientNum_t localClientNum,uint stickerMaterialIndex,char *stickerMaterialName)
 
 {
   cg_t *pcVar1;
   Material *pMVar2;
   
-  if (param_3 == (char *)0x0) {
+  if (stickerMaterialName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_servercmds.cpp",0x462,
                        ASSERT_TYPE_ASSERT,"(stickerMaterialName)","%s");
   }
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  if (0x1ff < param_2) {
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  if (0x1ff < stickerMaterialIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_servercmds.cpp",0x466,
                        ASSERT_TYPE_ASSERT,
@@ -1279,12 +1295,12 @@ CG_ServerCmd_RegisterServerStickerMaterial(LocalClientNum_t param_1,uint param_2
                        "stickerMaterialIndex doesn\'t index ARRAY_COUNT( cgameGlob->serverStickerMaterialCache )\n\t%i not in [0, %i)"
                       );
   }
-  if (*param_3 != '\0') {
-    pMVar2 = Material_RegisterHandle(param_3,IMAGE_TRACK_MODEL);
-    pcVar1->serverStickerMaterialCache[param_2] = pMVar2;
+  if (*stickerMaterialName != '\0') {
+    pMVar2 = Material_RegisterHandle(stickerMaterialName,IMAGE_TRACK_MODEL);
+    pcVar1->serverStickerMaterialCache[stickerMaterialIndex] = pMVar2;
     return;
   }
-  pcVar1->serverStickerMaterialCache[param_2] = (Material *)0x0;
+  pcVar1->serverStickerMaterialCache[stickerMaterialIndex] = (Material *)0x0;
   return;
 }
 
@@ -1305,40 +1321,41 @@ CG_ServerCmd_RegisterServerStickerMaterial(LocalClientNum_t param_1,uint param_2
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CG_ServerCmd_NotifyServer(LocalClientNum_t param_1,char *param_2,int param_3)
+void __cdecl
+CG_ServerCmd_NotifyServer(LocalClientNum_t localClientNum,char *channelName,int notifyData)
 
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
+  char *text;
   uint local_res8 [2];
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].connectionState != CA_ACTIVE) {
+  if (clientUIActives[(int)localClientNum].connectionState != CA_ACTIVE) {
     Com_PrintWarning(0xd,"LUI_NotifyServer: Not connected to a server\n");
   }
   bVar1 = LUI_CoD_InFrontend();
   if (!bVar1) {
     bVar1 = Com_GameMode_SupportsFeature(UI_MULTIPLAYER);
     if (bVar1) {
-      iVar2 = NetConstStrings_GetLuiStringIndex(param_2,local_res8);
+      iVar2 = NetConstStrings_GetLuiStringIndex(channelName,local_res8);
       if (iVar2 == 0) {
         Com_PrintWarning(0xd,"LUI_NotifyServer: could not find NetConstString index for %s\n");
         return;
       }
-      pcVar3 = va("cmd lui %i %i %i\n");
+      text = va("cmd lui %i %i %i\n");
       goto LAB_141d488d4;
     }
   }
-  pcVar3 = va("cmd lui %s %i\n");
+  text = va("cmd lui %s %i\n");
 LAB_141d488d4:
-  Cbuf_AddText(param_1,pcVar3);
+  Cbuf_AddText(localClientNum,text);
   return;
 }
 

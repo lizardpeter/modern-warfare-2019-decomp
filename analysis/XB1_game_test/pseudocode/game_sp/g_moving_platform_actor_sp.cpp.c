@@ -7,7 +7,8 @@
 
 void __cdecl
 UpdateMovingPlatformPoint
-          (tmat33_t<vec3_t> *param_1,int param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5)
+          (tmat33_t<vec3_t> *rotMtx,int anglesValid,vec3_t *prevOrigin,vec3_t *origin,
+          vec3_t *inOutPoint)
 
 {
   undefined1 auStack_58 [32];
@@ -16,20 +17,20 @@ UpdateMovingPlatformPoint
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  if (((param_5->v[0] != 0.0) || (param_5->v[1] != 0.0)) || (param_5->v[2] != 0.0)) {
-    local_38.v[0] = param_5->v[0] - param_3->v[0];
-    local_38.v[2] = param_5->v[2] - param_3->v[2];
-    local_38.v[1] = param_5->v[1] - param_3->v[1];
-    if (param_2 == 0) {
-      param_5->v[0] = local_38.v[0] + param_4->v[0];
-      param_5->v[1] = local_38.v[1] + param_4->v[1];
-      param_5->v[2] = local_38.v[2] + param_4->v[2];
+  if (((inOutPoint->v[0] != 0.0) || (inOutPoint->v[1] != 0.0)) || (inOutPoint->v[2] != 0.0)) {
+    local_38.v[0] = inOutPoint->v[0] - prevOrigin->v[0];
+    local_38.v[2] = inOutPoint->v[2] - prevOrigin->v[2];
+    local_38.v[1] = inOutPoint->v[1] - prevOrigin->v[1];
+    if (anglesValid == 0) {
+      inOutPoint->v[0] = local_38.v[0] + origin->v[0];
+      inOutPoint->v[1] = local_38.v[1] + origin->v[1];
+      inOutPoint->v[2] = local_38.v[2] + origin->v[2];
     }
     else {
-      MatrixTransformVector(&local_38,param_1,&local_28);
-      param_5->v[0] = local_28.v[0] + param_4->v[0];
-      param_5->v[1] = local_28.v[1] + param_4->v[1];
-      param_5->v[2] = local_28.v[2] + param_4->v[2];
+      MatrixTransformVector(&local_38,rotMtx,&local_28);
+      inOutPoint->v[0] = local_28.v[0] + origin->v[0];
+      inOutPoint->v[1] = local_28.v[1] + origin->v[1];
+      inOutPoint->v[2] = local_28.v[2] + origin->v[2];
     }
   }
   return;
@@ -55,7 +56,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl UpdateMovingPlatformQuat(tmat33_t<vec3_t> *param_1,int param_2,vec4_t *param_3)
+void __cdecl UpdateMovingPlatformQuat(tmat33_t<vec3_t> *rotMtx,int anglesValid,vec4_t *inOutQuat)
 
 {
   undefined1 auStack_58 [32];
@@ -63,12 +64,12 @@ void __cdecl UpdateMovingPlatformQuat(tmat33_t<vec3_t> *param_1,int param_2,vec4
   vec4_t local_28;
   ulonglong local_18;
   
-  if (param_2 != 0) {
+  if (anglesValid != 0) {
     local_18 = __security_cookie ^ (ulonglong)auStack_58;
-    local_38._0_8_ = *(undefined8 *)param_3;
-    local_38._8_8_ = *(undefined8 *)(param_3->v + 2);
-    AxisToQuat(param_1,&local_28);
-    QuatMultiply(&local_38,&local_28,param_3);
+    local_38._0_8_ = *(undefined8 *)inOutQuat;
+    local_38._8_8_ = *(undefined8 *)(inOutQuat->v + 2);
+    AxisToQuat(rotMtx,&local_28);
+    QuatMultiply(&local_38,&local_28,inOutQuat);
   }
   return;
 }
@@ -79,7 +80,7 @@ void __cdecl UpdateMovingPlatformQuat(tmat33_t<vec3_t> *param_1,int param_2,vec4
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl UpdateMovingPlatformDirection2D(vec2_t *param_1,float param_2)
+void __cdecl UpdateMovingPlatformDirection2D(vec2_t *inOutDir,float yaw)
 
 {
   undefined1 auStackY_68 [32];
@@ -89,16 +90,16 @@ void __cdecl UpdateMovingPlatformDirection2D(vec2_t *param_1,float param_2)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_68;
-  if ((param_1->v[0] != 0.0) || (param_1->v[1] != 0.0)) {
-    local_30 = (vec2_t)*(vec2_t *)&param_1->_s_1;
-    if (&local_30 == param_1) {
+  if ((inOutDir->v[0] != 0.0) || (inOutDir->v[1] != 0.0)) {
+    local_30 = (vec2_t)*(vec2_t *)&inOutDir->_s_1;
+    if (&local_30 == inOutDir) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x377,
                          ASSERT_TYPE_SANITY,"( &in != &out )","%s");
     }
-    FastSinCos(param_2,&local_34,&local_38);
-    param_1->v[0] = local_30.v[0] * local_38 - local_30.v[1] * local_34;
-    param_1->v[1] = local_30.v[1] * local_38 + local_30.v[0] * local_34;
+    FastSinCos(yaw,&local_34,&local_38);
+    inOutDir->v[0] = local_30.v[0] * local_38 - local_30.v[1] * local_34;
+    inOutDir->v[1] = local_30.v[1] * local_38 + local_30.v[0] * local_34;
   }
   return;
 }
@@ -109,7 +110,7 @@ void __cdecl UpdateMovingPlatformDirection2D(vec2_t *param_1,float param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl UpdateMovingPlatformDirection(tmat33_t<vec3_t> *param_1,vec3_t *param_2)
+void __cdecl UpdateMovingPlatformDirection(tmat33_t<vec3_t> *rotMtx,vec3_t *inOutDir)
 
 {
   undefined1 auStack_48 [32];
@@ -117,11 +118,11 @@ void __cdecl UpdateMovingPlatformDirection(tmat33_t<vec3_t> *param_1,vec3_t *par
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_28.v[0] = param_2->v[0];
-  if (((local_28.v[0] != 0.0) || (param_2->v[1] != 0.0)) || (param_2->v[2] != 0.0)) {
-    local_28.v[1] = param_2->v[1];
-    local_28.v[2] = param_2->v[2];
-    MatrixTransformVector(&local_28,param_1,param_2);
+  local_28.v[0] = inOutDir->v[0];
+  if (((local_28.v[0] != 0.0) || (inOutDir->v[1] != 0.0)) || (inOutDir->v[2] != 0.0)) {
+    local_28.v[1] = inOutDir->v[1];
+    local_28.v[2] = inOutDir->v[2];
+    MatrixTransformVector(&local_28,rotMtx,inOutDir);
   }
   return;
 }
@@ -216,11 +217,12 @@ void __thiscall AIScriptedInterface::Physics_UpdateTransformForGroundEnt(AIScrip
   longlong lVar11;
   ulonglong uVar12;
   ulonglong uVar13;
-  int iVar14;
-  ulonglong uVar15;
-  uint uVar16;
-  gentity_s *pgVar17;
-  bool bVar18;
+  int anglesValid;
+  ulonglong uVar14;
+  uint uVar15;
+  gentity_s *pgVar16;
+  bool bVar17;
+  float fVar18;
   float fVar19;
   float fVar20;
   float fVar21;
@@ -228,7 +230,6 @@ void __thiscall AIScriptedInterface::Physics_UpdateTransformForGroundEnt(AIScrip
   float fVar23;
   float fVar24;
   float fVar25;
-  float fVar26;
   undefined1 auStackY_258 [32];
   longlong local_210;
   tmat33_t<vec3_t> local_208;
@@ -261,7 +262,7 @@ void __thiscall AIScriptedInterface::Physics_UpdateTransformForGroundEnt(AIScrip
   if (cVar5 == '\0') {
     return;
   }
-  iVar14 = 0;
+  anglesValid = 0;
   if ((*(longlong *)(this->m_pAI->_padding_ + 0x2c0) == 0) ||
      (iVar6 = EntHandle::isDefined((EntHandle *)(this->m_pAI->_padding_ + 0x44)), iVar6 != 0)) {
     bVar3 = false;
@@ -270,38 +271,38 @@ void __thiscall AIScriptedInterface::Physics_UpdateTransformForGroundEnt(AIScrip
     bVar3 = true;
     ResetMoveHistoryToEntForward(this);
   }
-  pgVar17 = g_entities + (paVar2->Physics).groundEntNum;
-  local_1e0 = pgVar17;
-  if (pgVar17 == (gentity_s *)0x0) {
+  pgVar16 = g_entities + (paVar2->Physics).groundEntNum;
+  local_1e0 = pgVar16;
+  if (pgVar16 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_moving_platform_actor_sp.cpp"
                        ,0x70,ASSERT_TYPE_ASSERT,"( pGroundEnt )","%s");
   }
-  pvVar8 = &(pgVar17->r).currentAngles;
+  pvVar8 = &(pgVar16->r).currentAngles;
   local_1c0 = pvVar8;
   AnglesToAxis(pvVar8,(tmat33_t<vec3_t> *)local_180);
   this_00 = _local_1d0;
   pgVar4 = local_1e0;
-  fVar23 = -1.0;
+  fVar22 = -1.0;
   pfVar10 = (float *)(local_180 + 8);
   (paVar2->Physics).movingPlatformUp.v[0] = (float)local_180._24_4_;
   (paVar2->Physics).movingPlatformUp.v[2] = (float)local_180._32_4_;
   (paVar2->Physics).movingPlatformUp.v[1] = (float)local_180._28_4_;
   local_210 = 3;
-  bVar18 = true;
-  fVar25 = 0.0;
+  bVar17 = true;
+  fVar24 = 0.0;
   uVar12 = uVar13;
   do {
-    if (!bVar18) {
+    if (!bVar17) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x146,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( m ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( m )\n\t%i not in [0, %i)");
     }
-    fVar26 = pfVar10[-2] * 0.0 + pfVar10[-1] * 0.0 + *pfVar10 * 1.0;
-    fVar21 = ABS(fVar26);
-    if (fVar23 < fVar21) {
+    fVar25 = pfVar10[-2] * 0.0 + pfVar10[-1] * 0.0 + *pfVar10 * 1.0;
+    fVar20 = ABS(fVar25);
+    if (fVar22 < fVar20) {
       if (2 < (uint)uVar12) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x146,
@@ -309,45 +310,45 @@ void __thiscall AIScriptedInterface::Physics_UpdateTransformForGroundEnt(AIScrip
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( m ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( m )\n\t%i not in [0, %i)");
       }
-      fVar24 = pfVar10[-2];
-      fVar20 = pfVar10[-1];
-      fVar22 = *pfVar10;
-      (paVar2->Physics).movingPlatformUp.v[0] = fVar24;
-      (paVar2->Physics).movingPlatformUp.v[1] = fVar20;
-      (paVar2->Physics).movingPlatformUp.v[2] = fVar22;
-      fVar23 = fVar21;
-      if (fVar26 < 0.0) {
-        (paVar2->Physics).movingPlatformUp.v[0] = -fVar24;
-        (paVar2->Physics).movingPlatformUp.v[2] = -fVar22;
-        (paVar2->Physics).movingPlatformUp.v[1] = -fVar20;
+      fVar23 = pfVar10[-2];
+      fVar19 = pfVar10[-1];
+      fVar21 = *pfVar10;
+      (paVar2->Physics).movingPlatformUp.v[0] = fVar23;
+      (paVar2->Physics).movingPlatformUp.v[1] = fVar19;
+      (paVar2->Physics).movingPlatformUp.v[2] = fVar21;
+      fVar22 = fVar20;
+      if (fVar25 < 0.0) {
+        (paVar2->Physics).movingPlatformUp.v[0] = -fVar23;
+        (paVar2->Physics).movingPlatformUp.v[2] = -fVar21;
+        (paVar2->Physics).movingPlatformUp.v[1] = -fVar19;
       }
     }
-    uVar16 = (uint)uVar12 + 1;
-    uVar12 = (ulonglong)uVar16;
+    uVar15 = (uint)uVar12 + 1;
+    uVar12 = (ulonglong)uVar15;
     pfVar10 = pfVar10 + 3;
-    bVar18 = uVar16 < 3;
-  } while ((int)uVar16 < 3);
+    bVar17 = uVar15 < 3;
+  } while ((int)uVar15 < 3);
   if (((pvVar8->v[0] != (paVar2->Physics).vPrevGroundAngles.v[0]) ||
-      ((pgVar17->r).currentAngles.v[1] != (paVar2->Physics).vPrevGroundAngles.v[1])) ||
-     ((pgVar17->r).currentAngles.v[2] != (paVar2->Physics).vPrevGroundAngles.v[2])) {
-    iVar14 = 1;
+      ((pgVar16->r).currentAngles.v[1] != (paVar2->Physics).vPrevGroundAngles.v[1])) ||
+     ((pgVar16->r).currentAngles.v[2] != (paVar2->Physics).vPrevGroundAngles.v[2])) {
+    anglesValid = 1;
   }
   if ((((local_1e0->r).currentOrigin.v[0] == (paVar2->Physics).vPrevGroundOrigin.v[0]) &&
       ((local_1e0->r).currentOrigin.v[1] == (paVar2->Physics).vPrevGroundOrigin.v[1])) &&
      ((local_1e0->r).currentOrigin.v[2] == (paVar2->Physics).vPrevGroundOrigin.v[2])) {
-    bVar18 = true;
+    bVar17 = true;
   }
   else {
-    bVar18 = false;
+    bVar17 = false;
   }
-  if ((iVar14 == 0) && (bVar18)) {
+  if ((anglesValid == 0) && (bVar17)) {
     return;
   }
   lVar11 = (*(ai_scripted_t **)(_local_1d0 + 0x10))->_padding_;
-  fVar23 = *(float *)(lVar11 + 0x130);
-  fVar26 = *(float *)(lVar11 + 0x134);
-  fVar21 = *(float *)(lVar11 + 0x138);
-  if (iVar14 == 0) {
+  fVar22 = *(float *)(lVar11 + 0x130);
+  fVar25 = *(float *)(lVar11 + 0x134);
+  fVar20 = *(float *)(lVar11 + 0x138);
+  if (anglesValid == 0) {
     MatrixIdentity33(&local_208);
     if (bVar3) goto LAB_1420509dc;
   }
@@ -357,12 +358,12 @@ void __thiscall AIScriptedInterface::Physics_UpdateTransformForGroundEnt(AIScrip
     AnglesToAxis(local_1c0,&local_158);
     MatrixMultiply(&local_130,&local_158,&local_208);
     if (bVar3) goto LAB_1420509dc;
-    fVar24 = (pgVar4->r).currentAngles.v[1] - (paVar2->Physics).vPrevGroundAngles.v[1];
+    fVar23 = (pgVar4->r).currentAngles.v[1] - (paVar2->Physics).vPrevGroundAngles.v[1];
     cVar5 = (**(code **)(*(longlong *)this_00 + 0x18))(this_00);
     paVar7 = *(ai_scripted_t **)(this_00 + 0x10);
     if (cVar5 == '\0') {
       if ((paVar7->Physics).bTrackMoverUp == false) {
-        ForcePitchAndYawDeltas((AIScriptedInterface *)this_00,fVar25,fVar24);
+        ForcePitchAndYawDeltas((AIScriptedInterface *)this_00,fVar24,fVar23);
       }
       else {
         AnglesToAxis((vec3_t *)(paVar7->_padding_ + 0x13c),&local_108);
@@ -376,40 +377,40 @@ void __thiscall AIScriptedInterface::Physics_UpdateTransformForGroundEnt(AIScrip
       }
     }
     else {
-      fVar20 = (pgVar4->r).currentAngles.v[2] - (paVar2->Physics).vPrevGroundAngles.v[2];
-      local_1b8 = fVar20 + (paVar7->CodeOrient).vDesiredAngles.v[2];
-      fVar22 = local_1c0->v[0] - (paVar2->Physics).vPrevGroundAngles.v[0];
+      fVar19 = (pgVar4->r).currentAngles.v[2] - (paVar2->Physics).vPrevGroundAngles.v[2];
+      local_1b8 = fVar19 + (paVar7->CodeOrient).vDesiredAngles.v[2];
+      fVar21 = local_1c0->v[0] - (paVar2->Physics).vPrevGroundAngles.v[0];
       local_1c0 = (vec3_t *)
-                  CONCAT44(fVar24 + (paVar7->CodeOrient).vDesiredAngles.v[1],
-                           fVar22 + (paVar7->CodeOrient).fDesiredLookPitch);
+                  CONCAT44(fVar23 + (paVar7->CodeOrient).vDesiredAngles.v[1],
+                           fVar21 + (paVar7->CodeOrient).fDesiredLookPitch);
       (**(code **)(*(longlong *)this_00 + 0x440))(this_00,&paVar7->CodeOrient,&local_1c0,1);
       paVar7 = *(ai_scripted_t **)(this_00 + 0x10);
-      local_1d8 = fVar20 + (paVar7->ScriptOrient).vDesiredAngles.v[2];
+      local_1d8 = fVar19 + (paVar7->ScriptOrient).vDesiredAngles.v[2];
       local_1e0 = (gentity_s *)
-                  CONCAT44(fVar24 + (paVar7->ScriptOrient).vDesiredAngles.v[1],
-                           fVar22 + (paVar7->ScriptOrient).fDesiredLookPitch);
+                  CONCAT44(fVar23 + (paVar7->ScriptOrient).vDesiredAngles.v[1],
+                           fVar21 + (paVar7->ScriptOrient).fDesiredLookPitch);
       (**(code **)(*(longlong *)this_00 + 0x440))(this_00,&paVar7->ScriptOrient,&local_1e0,1);
-      fVar19 = AngleNormalize360(fVar22 + *(float *)((*(ai_scripted_t **)(this_00 + 0x10))->
+      fVar18 = AngleNormalize360(fVar21 + *(float *)((*(ai_scripted_t **)(this_00 + 0x10))->
                                                      _padding_ + 0x13c));
       lVar11 = (*(ai_scripted_t **)(this_00 + 0x10))->_padding_;
-      *(float *)(lVar11 + 0x13c) = fVar19;
-      fVar19 = AngleNormalize360(fVar24 + *(float *)(lVar11 + 0x140));
+      *(float *)(lVar11 + 0x13c) = fVar18;
+      fVar18 = AngleNormalize360(fVar23 + *(float *)(lVar11 + 0x140));
       lVar11 = (*(ai_scripted_t **)(this_00 + 0x10))->_padding_;
-      *(float *)(lVar11 + 0x140) = fVar19;
-      fVar20 = AngleNormalize360(fVar20 + *(float *)(lVar11 + 0x144));
+      *(float *)(lVar11 + 0x140) = fVar18;
+      fVar19 = AngleNormalize360(fVar19 + *(float *)(lVar11 + 0x144));
       paVar7 = *(ai_scripted_t **)(this_00 + 0x10);
-      *(float *)(paVar7->_padding_ + 0x144) = fVar20;
-      SetLookAngles((AIScriptedInterface *)this_00,fVar22 + *(float *)&paVar7->_padding_,
-                    fVar24 + *(float *)((longlong)&paVar7->_padding_ + 4));
+      *(float *)(paVar7->_padding_ + 0x144) = fVar19;
+      SetLookAngles((AIScriptedInterface *)this_00,fVar21 + *(float *)&paVar7->_padding_,
+                    fVar23 + *(float *)((longlong)&paVar7->_padding_ + 4));
     }
     paVar7 = *(ai_scripted_t **)(this_00 + 0x10);
-    fVar20 = AngleNormalize360(fVar24 + *(float *)&paVar7->_padding_);
+    fVar19 = AngleNormalize360(fVar23 + *(float *)&paVar7->_padding_);
     paVar9 = *(ai_scripted_t **)(this_00 + 0x10);
-    *(float *)&paVar7->_padding_ = fVar20;
-    UpdateMovingPlatformDirection2D((vec2_t *)&paVar9->_padding_,fVar24);
-    UpdateMovingPlatformDirection2D(&(*(ai_scripted_t **)(this_00 + 0x10))->prevMoveDir2D,fVar24);
+    *(float *)&paVar7->_padding_ = fVar19;
+    UpdateMovingPlatformDirection2D((vec2_t *)&paVar9->_padding_,fVar23);
+    UpdateMovingPlatformDirection2D(&(*(ai_scripted_t **)(this_00 + 0x10))->prevMoveDir2D,fVar23);
     UpdateMovingPlatformDirection2D
-              ((vec2_t *)&((*(ai_scripted_t **)(this_00 + 0x10))->Physics).vHitNormal,fVar24);
+              ((vec2_t *)&((*(ai_scripted_t **)(this_00 + 0x10))->Physics).vHitNormal,fVar23);
     UpdateMovingPlatformDirection
               (&local_208,&((*(ai_scripted_t **)(this_00 + 0x10))->Physics).vVelocity);
     UpdateMovingPlatformDirection
@@ -417,132 +418,133 @@ void __thiscall AIScriptedInterface::Physics_UpdateTransformForGroundEnt(AIScrip
     lVar11 = 0x9b4;
     do {
       paVar7 = *(ai_scripted_t **)(this_00 + 0x10);
-      fVar24 = *(float *)((longlong)&paVar7->_padding_ + lVar11);
+      fVar23 = *(float *)((longlong)&paVar7->_padding_ + lVar11);
       pvVar8 = (vec3_t *)((longlong)&paVar7->_padding_ + lVar11);
-      if (((fVar24 != 0.0) || (pvVar8->v[1] != 0.0)) || (pvVar8->v[2] != 0.0)) {
+      if (((fVar23 != 0.0) || (pvVar8->v[1] != 0.0)) || (pvVar8->v[2] != 0.0)) {
         local_1a0.v[2] = pvVar8->v[2];
         local_1a0.v[1] = pvVar8->v[1];
-        local_1a0.v[0] = fVar24;
+        local_1a0.v[0] = fVar23;
         MatrixTransformVector(&local_1a0,&local_208,pvVar8);
         paVar7 = *(ai_scripted_t **)(this_00 + 0x10);
       }
       lVar11 = lVar11 + 0xc;
     } while (lVar11 < 0xa2c);
     pvVar8 = &(paVar7->arrivalInfo).offsetIncrement;
-    fVar24 = pvVar8->v[0];
-    if (((fVar24 != 0.0) || ((paVar7->arrivalInfo).offsetIncrement.v[1] != 0.0)) ||
+    fVar23 = pvVar8->v[0];
+    if (((fVar23 != 0.0) || ((paVar7->arrivalInfo).offsetIncrement.v[1] != 0.0)) ||
        ((paVar7->arrivalInfo).offsetIncrement.v[2] != 0.0)) {
       local_190.v[2] = (paVar7->arrivalInfo).offsetIncrement.v[2];
       local_190.v[1] = (paVar7->arrivalInfo).offsetIncrement.v[1];
-      local_190.v[0] = fVar24;
+      local_190.v[0] = fVar23;
       MatrixTransformVector(&local_190,&local_208,pvVar8);
     }
   }
   paVar7 = *(ai_scripted_t **)(this_00 + 0x10);
-  fVar24 = (paVar7->Physics).vHitOrigin.v[0];
-  if ((fVar24 != fVar25) || (fVar25 != (paVar7->Physics).vHitOrigin.v[1])) {
+  fVar23 = (paVar7->Physics).vHitOrigin.v[0];
+  if ((fVar23 != fVar24) || (fVar24 != (paVar7->Physics).vHitOrigin.v[1])) {
     fStack_1cc = (paVar7->Physics).vHitOrigin.v[1];
-    local_1d0 = fVar24;
+    local_1d0 = fVar23;
     local_1c8 = *(float *)(paVar7->_padding_ + 0x138);
     UpdateMovingPlatformPoint
-              (&local_208,iVar14,&(paVar2->Physics).vPrevGroundOrigin,&(pgVar4->r).currentOrigin,
-               (vec3_t *)&local_1d0);
+              (&local_208,anglesValid,&(paVar2->Physics).vPrevGroundOrigin,
+               &(pgVar4->r).currentOrigin,(vec3_t *)&local_1d0);
     (paVar7->Physics).vHitOrigin.v[0] = local_1d0;
     (paVar7->Physics).vHitOrigin.v[1] = fStack_1cc;
     paVar7 = *(ai_scripted_t **)(this_00 + 0x10);
   }
   UpdateMovingPlatformPoint
-            (&local_208,iVar14,&(paVar2->Physics).vPrevGroundOrigin,&(pgVar4->r).currentOrigin,
+            (&local_208,anglesValid,&(paVar2->Physics).vPrevGroundOrigin,&(pgVar4->r).currentOrigin,
              (vec3_t *)&paVar7->_padding_);
   UpdateMovingPlatformPoint
-            (&local_208,iVar14,&(paVar2->Physics).vPrevGroundOrigin,&(pgVar4->r).currentOrigin,
+            (&local_208,anglesValid,&(paVar2->Physics).vPrevGroundOrigin,&(pgVar4->r).currentOrigin,
              (vec3_t *)((longlong)&(*(ai_scripted_t **)(this_00 + 0x10))->_padding_ + 4));
   pvVar8 = GetLookAtPos((AIScriptedInterface *)this_00);
   UpdateMovingPlatformPoint
-            (&local_208,iVar14,&(paVar2->Physics).vPrevGroundOrigin,&(pgVar4->r).currentOrigin,
+            (&local_208,anglesValid,&(paVar2->Physics).vPrevGroundOrigin,&(pgVar4->r).currentOrigin,
              pvVar8);
   UpdateMovingPlatformPoint
-            (&local_208,iVar14,&(paVar2->Physics).vPrevGroundOrigin,&(pgVar4->r).currentOrigin,
+            (&local_208,anglesValid,&(paVar2->Physics).vPrevGroundOrigin,&(pgVar4->r).currentOrigin,
              &((*(ai_scripted_t **)(this_00 + 0x10))->Physics).vOrigin);
   UpdateMovingPlatformPoint
-            (&local_208,iVar14,&(paVar2->Physics).vPrevGroundOrigin,&(pgVar4->r).currentOrigin,
+            (&local_208,anglesValid,&(paVar2->Physics).vPrevGroundOrigin,&(pgVar4->r).currentOrigin,
              (vec3_t *)((*(ai_scripted_t **)(this_00 + 0x10))->_padding_ + 0x130));
   G_PhysicsCharacterProxy_Teleport
             ((gentity_s *)(*(ai_scripted_t **)(this_00 + 0x10))->_padding_,true);
 LAB_1420509dc:
   UpdateMovingPlatformPoint
-            (&local_208,iVar14,&(paVar2->Physics).vPrevGroundOrigin,&(pgVar4->r).currentOrigin,
+            (&local_208,anglesValid,&(paVar2->Physics).vPrevGroundOrigin,&(pgVar4->r).currentOrigin,
              &((*(ai_scripted_t **)(this_00 + 0x10))->codeGoal).pos);
   UpdateMovingPlatformPoint
-            (&local_208,iVar14,&(paVar2->Physics).vPrevGroundOrigin,&(pgVar4->r).currentOrigin,
+            (&local_208,anglesValid,&(paVar2->Physics).vPrevGroundOrigin,&(pgVar4->r).currentOrigin,
              (vec3_t *)&(*(ai_scripted_t **)(this_00 + 0x10))->scriptGoal);
   paVar7 = *(ai_scripted_t **)(this_00 + 0x10);
   uVar12 = uVar13;
-  uVar15 = uVar13;
+  uVar14 = uVar13;
   if ((paVar7->scriptGoalPath).numPoints != '\0') {
     do {
       UpdateMovingPlatformPoint
-                (&local_208,iVar14,&(paVar2->Physics).vPrevGroundOrigin,&(pgVar4->r).currentOrigin,
-                 (paVar7->scriptGoalPath).path + (int)uVar12);
+                (&local_208,anglesValid,&(paVar2->Physics).vPrevGroundOrigin,
+                 &(pgVar4->r).currentOrigin,(paVar7->scriptGoalPath).path + (int)uVar12);
       paVar7 = *(ai_scripted_t **)(this_00 + 0x10);
-      uVar16 = (int)uVar12 + 1;
-      uVar12 = (ulonglong)uVar16;
-    } while ((int)uVar16 < (int)(uint)(paVar7->scriptGoalPath).numPoints);
+      uVar15 = (int)uVar12 + 1;
+      uVar12 = (ulonglong)uVar15;
+    } while ((int)uVar15 < (int)(uint)(paVar7->scriptGoalPath).numPoints);
   }
   do {
     paVar9 = paVar7;
-    if ((&paVar9->btGoals[0].bValid)[uVar15] == false) {
+    if ((&paVar9->btGoals[0].bValid)[uVar14] == false) {
       paVar7 = *(ai_scripted_t **)(this_00 + 0x10);
     }
     else {
       UpdateMovingPlatformPoint
-                (&local_208,iVar14,&(paVar2->Physics).vPrevGroundOrigin,&(pgVar4->r).currentOrigin,
+                (&local_208,anglesValid,&(paVar2->Physics).vPrevGroundOrigin,
+                 &(pgVar4->r).currentOrigin,
                  (vec3_t *)((longlong)&paVar9->btGoals[0]._padding_ + uVar13));
       paVar9 = *(ai_scripted_t **)(this_00 + 0x10);
       paVar7 = paVar9;
     }
     uVar13 = uVar13 + 0x38;
     local_210 = local_210 + -1;
-    uVar15 = uVar15 + 0x38;
+    uVar14 = uVar14 + 0x38;
   } while (local_210 != 0);
   G_MotionWarp_MovingPlatformUpdate
-            (&local_208,iVar14,&(paVar2->Physics).vPrevGroundOrigin,&(pgVar4->r).currentOrigin,
+            (&local_208,anglesValid,&(paVar2->Physics).vPrevGroundOrigin,&(pgVar4->r).currentOrigin,
              (int)*(short *)paVar9->_padding_);
   lVar11 = (*(ai_scripted_t **)(this_00 + 0x10))->_padding_;
   if (bVar3) {
-    fVar24 = *(float *)(lVar11 + 0x130);
-    fVar20 = *(float *)(lVar11 + 0x134);
-    fVar25 = *(float *)(lVar11 + 0x138);
-    if (((fVar24 != 0.0) || (fVar20 != 0.0)) || (fVar25 != 0.0)) {
-      fVar22 = (paVar2->Physics).vPrevGroundOrigin.v[0];
-      fVar19 = (paVar2->Physics).vPrevGroundOrigin.v[1];
+    fVar23 = *(float *)(lVar11 + 0x130);
+    fVar19 = *(float *)(lVar11 + 0x134);
+    fVar24 = *(float *)(lVar11 + 0x138);
+    if (((fVar23 != 0.0) || (fVar19 != 0.0)) || (fVar24 != 0.0)) {
+      fVar21 = (paVar2->Physics).vPrevGroundOrigin.v[0];
+      fVar18 = (paVar2->Physics).vPrevGroundOrigin.v[1];
       fVar1 = (paVar2->Physics).vPrevGroundOrigin.v[2];
-      if (iVar14 == 0) {
-        fVar24 = (fVar24 - fVar22) + (pgVar4->r).currentOrigin.v[0];
-        fVar25 = (fVar25 - fVar1) + (pgVar4->r).currentOrigin.v[2];
-        fVar20 = (fVar20 - fVar19) + (pgVar4->r).currentOrigin.v[1];
+      if (anglesValid == 0) {
+        fVar23 = (fVar23 - fVar21) + (pgVar4->r).currentOrigin.v[0];
+        fVar24 = (fVar24 - fVar1) + (pgVar4->r).currentOrigin.v[2];
+        fVar19 = (fVar19 - fVar18) + (pgVar4->r).currentOrigin.v[1];
       }
       else {
-        fVar25 = fVar25 - fVar1;
-        fVar19 = fVar20 - fVar19;
-        fVar22 = fVar24 - fVar22;
-        fVar24 = fVar19 * (float)local_208._12_4_ + fVar22 * (float)local_208._0_4_ +
-                 fVar25 * (float)local_208._24_4_ + (pgVar4->r).currentOrigin.v[0];
-        fVar20 = fVar19 * (float)local_208._16_4_ + fVar22 * (float)local_208._4_4_ +
-                 fVar25 * (float)local_208._28_4_ + (pgVar4->r).currentOrigin.v[1];
-        fVar25 = fVar19 * (float)local_208._20_4_ + fVar22 * (float)local_208._8_4_ +
-                 fVar25 * (float)local_208._32_4_ + (pgVar4->r).currentOrigin.v[2];
+        fVar24 = fVar24 - fVar1;
+        fVar18 = fVar19 - fVar18;
+        fVar21 = fVar23 - fVar21;
+        fVar23 = fVar18 * (float)local_208._12_4_ + fVar21 * (float)local_208._0_4_ +
+                 fVar24 * (float)local_208._24_4_ + (pgVar4->r).currentOrigin.v[0];
+        fVar19 = fVar18 * (float)local_208._16_4_ + fVar21 * (float)local_208._4_4_ +
+                 fVar24 * (float)local_208._28_4_ + (pgVar4->r).currentOrigin.v[1];
+        fVar24 = fVar18 * (float)local_208._20_4_ + fVar21 * (float)local_208._8_4_ +
+                 fVar24 * (float)local_208._32_4_ + (pgVar4->r).currentOrigin.v[2];
       }
     }
-    (paVar2->Physics).appliedGroundDelta.v[0] = fVar24 - fVar23;
-    (paVar2->Physics).appliedGroundDelta.v[1] = fVar20 - fVar26;
+    (paVar2->Physics).appliedGroundDelta.v[0] = fVar23 - fVar22;
+    (paVar2->Physics).appliedGroundDelta.v[1] = fVar19 - fVar25;
   }
   else {
-    (paVar2->Physics).appliedGroundDelta.v[0] = *(float *)(lVar11 + 0x130) - fVar23;
-    (paVar2->Physics).appliedGroundDelta.v[1] = *(float *)(lVar11 + 0x134) - fVar26;
-    fVar25 = *(float *)(lVar11 + 0x138);
+    (paVar2->Physics).appliedGroundDelta.v[0] = *(float *)(lVar11 + 0x130) - fVar22;
+    (paVar2->Physics).appliedGroundDelta.v[1] = *(float *)(lVar11 + 0x134) - fVar25;
+    fVar24 = *(float *)(lVar11 + 0x138);
   }
-  (paVar2->Physics).appliedGroundDelta.v[2] = fVar25 - fVar21;
+  (paVar2->Physics).appliedGroundDelta.v[2] = fVar24 - fVar20;
   SV_LinkEntity((gentity_s *)(*(ai_scripted_t **)(this_00 + 0x10))->_padding_);
   return;
 }

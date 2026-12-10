@@ -18,8 +18,8 @@ OnlineBinPacker<256,256>::OnlineBinPacker<256,256>(OnlineBinPacker<256,256> *thi
 
 bool __thiscall
 OnlineBinPacker<256,256>::Pack
-          (OnlineBinPacker<256,256> *this,int param_1,int param_2,bool param_3,bool param_4,
-          PackedBin *param_5)
+          (OnlineBinPacker<256,256> *this,int width,int height,bool allowRotation,bool commit,
+          PackedBin *out)
 
 {
   int iVar1;
@@ -39,12 +39,12 @@ OnlineBinPacker<256,256>::Pack
   ulonglong uVar15;
   BestPackingInfo local_58;
   
-  if (param_1 < 1) {
+  if (width < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\binpack.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(width > 0)","%s");
   }
-  if (param_2 < 1) {
+  if (height < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\binpack.h",0x7b,
                        ASSERT_TYPE_ASSERT,"(height > 0)","%s");
@@ -68,12 +68,12 @@ OnlineBinPacker<256,256>::Pack
     do {
       iVar1 = ((SkylineSegment *)(piVar11 + -2))->X;
       iVar14 = (int)uVar15;
-      if (iVar1 + param_1 < 0x100) {
+      if (iVar1 + width < 0x100) {
         iVar4 = piVar11[-1];
-        if (0 < param_1) {
+        if (0 < width) {
           piVar5 = piVar11;
           uVar9 = uVar13;
-          iVar10 = param_1;
+          iVar10 = width;
           iVar3 = iVar4;
           do {
             if ((longlong)this->SkylineSegmentCount < (longlong)uVar9) goto LAB_1422bb2e0;
@@ -81,14 +81,14 @@ OnlineBinPacker<256,256>::Pack
             if (piVar5[-1] <= iVar3) {
               iVar4 = iVar3;
             }
-            if (0xff < iVar4 + param_2) goto LAB_1422bb2e0;
+            if (0xff < iVar4 + height) goto LAB_1422bb2e0;
             iVar10 = iVar10 - *piVar5;
             uVar9 = uVar9 + 1;
             piVar5 = piVar5 + 3;
             iVar3 = iVar4;
           } while (0 < iVar10);
         }
-        iVar10 = iVar4 + param_2;
+        iVar10 = iVar4 + height;
         if ((iVar10 < iVar6) || ((iVar10 == iVar6 && (*piVar11 < iVar7)))) {
           iVar7 = *piVar11;
           local_58.bestPack._8_4_ = local_58.bestPack._8_4_ & 0xffffff00;
@@ -103,12 +103,12 @@ OnlineBinPacker<256,256>::Pack
       }
 LAB_1422bb2e0:
       cVar2 = local_58.bestPack.rotated;
-      if ((param_3) && (iVar1 + param_2 < 0x100)) {
+      if ((allowRotation) && (iVar1 + height < 0x100)) {
         iVar4 = piVar11[-1];
-        if (0 < param_2) {
+        if (0 < height) {
           piVar5 = piVar11;
           uVar9 = uVar13;
-          iVar10 = param_2;
+          iVar10 = height;
           do {
             if ((longlong)iVar8 < (longlong)uVar9) goto LAB_1422bb37d;
             iVar3 = piVar5[-1];
@@ -116,13 +116,13 @@ LAB_1422bb2e0:
               iVar3 = iVar4;
             }
             iVar4 = iVar3;
-            if (0xff < iVar4 + param_1) goto LAB_1422bb37d;
+            if (0xff < iVar4 + width) goto LAB_1422bb37d;
             iVar10 = iVar10 - *piVar5;
             uVar9 = uVar9 + 1;
             piVar5 = piVar5 + 3;
           } while (0 < iVar10);
         }
-        iVar10 = iVar4 + param_1;
+        iVar10 = iVar4 + width;
         if ((iVar10 < iVar6) || ((iVar10 == iVar6 && (*piVar11 < iVar7)))) {
           iVar7 = *piVar11;
           local_58.bestPack.rotated = true;
@@ -142,17 +142,17 @@ LAB_1422bb37d:
       piVar11 = piVar11 + 3;
     } while ((int)(iVar14 + 1U) < iVar8);
     if (-1 < (int)uVar12) {
-      if (param_4) {
-        iVar8 = param_2;
+      if (commit) {
+        iVar8 = height;
         if (cVar2 != '\0') {
-          iVar8 = param_1;
-          param_1 = param_2;
+          iVar8 = width;
+          width = height;
         }
-        UpdateSkyline(this,&local_58,param_1,iVar8);
-        param_5->x = local_58.bestPack.x;
-        param_5->y = local_58.bestPack.y;
-        param_5->rotated = local_58.bestPack.rotated;
-        *(undefined3 *)&param_5->field_0x9 = local_58.bestPack._9_3_;
+        UpdateSkyline(this,&local_58,width,iVar8);
+        out->x = local_58.bestPack.x;
+        out->y = local_58.bestPack.y;
+        out->rotated = local_58.bestPack.rotated;
+        *(undefined3 *)&out->field_0x9 = local_58.bestPack._9_3_;
       }
       return true;
     }
@@ -187,7 +187,7 @@ void __cdecl _dynamic_initializer_for__s_fcGlob__(void)
 
 void __thiscall
 OnlineBinPacker<256,256>::UpdateSkyline
-          (OnlineBinPacker<256,256> *this,BestPackingInfo *param_1,int param_2,int param_3)
+          (OnlineBinPacker<256,256> *this,BestPackingInfo *bestPackInfo,int width,int height)
 
 {
   SkylineSegment *pSVar1;
@@ -202,14 +202,14 @@ OnlineBinPacker<256,256>::UpdateSkyline
   int iVar10;
   int iVar11;
   
-  iVar9 = param_1->skylineSegmentIndex;
-  iVar8 = (param_1->bestPack).y + param_3;
+  iVar9 = bestPackInfo->skylineSegmentIndex;
+  iVar8 = (bestPackInfo->bestPack).y + height;
   iVar10 = iVar9 + -1;
   if (0 < iVar10) {
     piVar3 = &this->Skyline[iVar10].Width;
     do {
       if (piVar3[-1] != iVar8) break;
-      param_2 = param_2 + *piVar3;
+      width = width + *piVar3;
       iVar11 = iVar10 + -1;
       piVar3 = piVar3 + -3;
       iVar9 = iVar10;
@@ -220,12 +220,12 @@ OnlineBinPacker<256,256>::UpdateSkyline
   if (iVar9 < iVar10) {
     piVar3 = &this->Skyline[iVar9].Y;
     iVar11 = iVar9;
-    iVar5 = param_2;
+    iVar5 = width;
     do {
       iVar2 = piVar3[1];
       if (iVar5 < iVar2) {
         if (*piVar3 != iVar8) break;
-        param_2 = param_2 + iVar2;
+        width = width + iVar2;
       }
       iVar5 = iVar5 - iVar2;
       iVar11 = iVar11 + 1;
@@ -275,10 +275,10 @@ OnlineBinPacker<256,256>::UpdateSkyline
   this->SkylineSegmentCount = iVar10 + 1;
 LAB_1422bb66b:
   pSVar4 = this->Skyline + iVar9;
-  pSVar4->Width = param_2;
+  pSVar4->Width = width;
   pSVar1 = this->Skyline + (longlong)iVar9 + 1;
   pSVar4->Y = iVar8;
-  iVar10 = (param_2 - pSVar1->X) + pSVar4->X;
+  iVar10 = (width - pSVar1->X) + pSVar4->X;
   pSVar1->Width = pSVar1->Width - iVar10;
   pSVar1->X = pSVar1->X + iVar10;
   return;
@@ -316,7 +316,7 @@ void __cdecl _dynamic_initializer_for__s_ftHeap__(void)
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-void __cdecl NOWARN_UNUSED_VARIABLE<CmdBufState_*>(CmdBufState **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<CmdBufState_*>(CmdBufState **__formal)
 
 {
   return;
@@ -325,51 +325,51 @@ void __cdecl NOWARN_UNUSED_VARIABLE<CmdBufState_*>(CmdBufState **param_1)
 
 // 1422B6910  FontCache_FT_Alloc  (gfx_d3d/r_fontcache.cpp:249)
 
-void * __cdecl FontCache_FT_Alloc(FT_MemoryRec_ *param_1,long param_2)
+void * __cdecl FontCache_FT_Alloc(FT_MemoryRec_ *__formal,long size)
 
 {
   void *pvVar1;
   
-  pvVar1 = ntl::nxheap::allocate((nxheap *)&s_ftHeap,(longlong)param_2,8,true);
+  pvVar1 = ntl::nxheap::allocate((nxheap *)&s_ftHeap,(longlong)size,8,true);
   return pvVar1;
 }
 
 
 // 1422B6930  FontCache_FT_Free  (gfx_d3d/r_fontcache.cpp:255)
 
-void __cdecl FontCache_FT_Free(FT_MemoryRec_ *param_1,void *param_2)
+void __cdecl FontCache_FT_Free(FT_MemoryRec_ *__formal,void *block)
 
 {
-  ntl::nxheap::free((nxheap *)&s_ftHeap,param_2);
+  ntl::nxheap::free((nxheap *)&s_ftHeap,block);
   return;
 }
 
 
 // 1422B6940  FontCache_FT_Realloc  (gfx_d3d/r_fontcache.cpp:261)
 
-void * __cdecl FontCache_FT_Realloc(FT_MemoryRec_ *param_1,long param_2,long param_3,void *param_4)
+void * __cdecl FontCache_FT_Realloc(FT_MemoryRec_ *__formal,long curSize,long newSize,void *block)
 
 {
   void *_Dst;
   
-  if (param_3 == 0) {
-    if (param_4 != (void *)0x0) {
-      ntl::nxheap::free((nxheap *)&s_ftHeap,param_4);
+  if (newSize == 0) {
+    if (block != (void *)0x0) {
+      ntl::nxheap::free((nxheap *)&s_ftHeap,block);
     }
     return (void *)0x0;
   }
-  _Dst = ntl::nxheap::allocate((nxheap *)&s_ftHeap,(longlong)param_3,8,true);
+  _Dst = ntl::nxheap::allocate((nxheap *)&s_ftHeap,(longlong)newSize,8,true);
   if (_Dst == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x110,
                        ASSERT_TYPE_ASSERT,"(newBlock)","%s");
   }
-  if (param_4 != (void *)0x0) {
-    if (param_2 < param_3) {
-      param_3 = param_2;
+  if (block != (void *)0x0) {
+    if (curSize < newSize) {
+      newSize = curSize;
     }
-    memcpy(_Dst,param_4,(longlong)param_3);
-    ntl::nxheap::free((nxheap *)&s_ftHeap,param_4);
+    memcpy(_Dst,block,(longlong)newSize);
+    ntl::nxheap::free((nxheap *)&s_ftHeap,block);
   }
   return _Dst;
 }
@@ -421,11 +421,11 @@ void __cdecl FontCache_Unlock(void)
 
 // 1422B5EC0  truncate_cast<unsigned_char,enum_FontCacheFXFlags>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-uchar __cdecl truncate_cast<unsigned_char,enum_FontCacheFXFlags>(FontCacheFXFlags param_1)
+uchar __cdecl truncate_cast<unsigned_char,enum_FontCacheFXFlags>(FontCacheFXFlags val)
 
 {
-  if ((-1 < (int)param_1) && (param_1 < 0x100)) {
-    return (uchar)param_1;
+  if ((-1 < (int)val) && (val < 0x100)) {
+    return (uchar)val;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -435,15 +435,15 @@ uchar __cdecl truncate_cast<unsigned_char,enum_FontCacheFXFlags>(FontCacheFXFlag
 
 // 1422B5F60  truncate_cast<short,long>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:394)
 
-short __cdecl truncate_cast<short,long>(long param_1)
+short __cdecl truncate_cast<short,long>(long val)
 
 {
-  if (0xffff < param_1 + 0x8000U) {
+  if (0xffff < val + 0x8000U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  return (short)param_1;
+  return (short)val;
 }
 
 
@@ -458,7 +458,7 @@ short __cdecl truncate_cast<short,long>(long param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl FontCache_FlushDeferredGlyphs(CmdBufState *param_1)
+void __cdecl FontCache_FlushDeferredGlyphs(CmdBufState *state)
 
 {
   FontCache_Lock();
@@ -485,7 +485,7 @@ void __cdecl FontCache_FlushDeferredGlyphs(CmdBufState *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl FontCache_GetPixels(void **param_1,uint *param_2)
+void __cdecl FontCache_GetPixels(void **pixels,uint *pitch)
 
 {
   if (s_fcGlob.fontCacheIsLocked != 1) {
@@ -494,7 +494,7 @@ void __cdecl FontCache_GetPixels(void **param_1,uint *param_2)
                        ASSERT_TYPE_ASSERT,"( ( s_fcGlob.fontCacheIsLocked == 1 ) )",
                        "( s_fcGlob.fontCacheIsLocked ) = %i");
   }
-  if (param_1 == (void **)0x0) {
+  if (pixels == (void **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x1d6,
                        ASSERT_TYPE_ASSERT,"(pixels)","%s");
@@ -509,15 +509,15 @@ void __cdecl FontCache_GetPixels(void **param_1,uint *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_db.h",0x218,
                        ASSERT_TYPE_ASSERT,"(!R_IsStreamedImage( image ))","%s");
   }
-  *param_1 = (void *)(s_fcGlob.fontcacheImage)->pixels;
-  *param_2 = (uint)(s_fcGlob.fontcacheImage)->width;
+  *pixels = (void *)(s_fcGlob.fontcacheImage)->pixels;
+  *pitch = (uint)(s_fcGlob.fontcacheImage)->width;
   return;
 }
 
 
 // 1422B7D40  FontCache_GetHash  (gfx_d3d/r_fontcache.cpp:488)
 
-uint __cdecl FontCache_GetHash(void *param_1,ushort param_2,ushort param_3,uchar param_4)
+uint __cdecl FontCache_GetHash(void *font,ushort height,ushort charCode,uchar fxFlags)
 
 {
   uint uVar1;
@@ -525,22 +525,22 @@ uint __cdecl FontCache_GetHash(void *param_1,ushort param_2,ushort param_3,uchar
   byte bStackX_19;
   
   uVar1 = g_crc32Table
-          [(ulonglong)((g_crc32Table[(ulonglong)param_1 & 0xff ^ 0xfa] ^ 0xffffea) & 0xff) ^
-           (ulonglong)param_1 >> 8 & 0xff] ^
-          (g_crc32Table[(ulonglong)param_1 & 0xff ^ 0xfa] ^ 0xffffea) >> 8;
-  uVar1 = g_crc32Table[(ulonglong)(uVar1 & 0xff) ^ (ulonglong)param_1 >> 0x10 & 0xff] ^ uVar1 >> 8;
-  uVar1 = g_crc32Table[(ulonglong)(uVar1 & 0xff) ^ (ulonglong)param_1 >> 0x18 & 0xff] ^ uVar1 >> 8;
-  uVar1 = g_crc32Table[(ulonglong)(uVar1 & 0xff) ^ (ulonglong)param_1 >> 0x20 & 0xff] ^ uVar1 >> 8;
-  uVar1 = g_crc32Table[(ulonglong)(uVar1 & 0xff) ^ (ulonglong)param_1 >> 0x28 & 0xff] ^ uVar1 >> 8;
-  uVar1 = g_crc32Table[(ulonglong)(uVar1 & 0xff) ^ (ulonglong)param_1 >> 0x30 & 0xff] ^ uVar1 >> 8;
-  uVar1 = g_crc32Table[(ulonglong)(uVar1 & 0xff) ^ (ulonglong)param_1 >> 0x38] ^ uVar1 >> 8;
-  bStackX_11 = (byte)(param_2 >> 8);
-  uVar1 = g_crc32Table[(ulonglong)(uVar1 & 0xff) ^ (ulonglong)(byte)param_2] ^ uVar1 >> 8;
+          [(ulonglong)((g_crc32Table[(ulonglong)font & 0xff ^ 0xfa] ^ 0xffffea) & 0xff) ^
+           (ulonglong)font >> 8 & 0xff] ^
+          (g_crc32Table[(ulonglong)font & 0xff ^ 0xfa] ^ 0xffffea) >> 8;
+  uVar1 = g_crc32Table[(ulonglong)(uVar1 & 0xff) ^ (ulonglong)font >> 0x10 & 0xff] ^ uVar1 >> 8;
+  uVar1 = g_crc32Table[(ulonglong)(uVar1 & 0xff) ^ (ulonglong)font >> 0x18 & 0xff] ^ uVar1 >> 8;
+  uVar1 = g_crc32Table[(ulonglong)(uVar1 & 0xff) ^ (ulonglong)font >> 0x20 & 0xff] ^ uVar1 >> 8;
+  uVar1 = g_crc32Table[(ulonglong)(uVar1 & 0xff) ^ (ulonglong)font >> 0x28 & 0xff] ^ uVar1 >> 8;
+  uVar1 = g_crc32Table[(ulonglong)(uVar1 & 0xff) ^ (ulonglong)font >> 0x30 & 0xff] ^ uVar1 >> 8;
+  uVar1 = g_crc32Table[(ulonglong)(uVar1 & 0xff) ^ (ulonglong)font >> 0x38] ^ uVar1 >> 8;
+  bStackX_11 = (byte)(height >> 8);
+  uVar1 = g_crc32Table[(ulonglong)(uVar1 & 0xff) ^ (ulonglong)(byte)height] ^ uVar1 >> 8;
   uVar1 = g_crc32Table[(ulonglong)(uVar1 & 0xff) ^ (ulonglong)bStackX_11] ^ uVar1 >> 8;
-  bStackX_19 = (byte)(param_3 >> 8);
-  uVar1 = g_crc32Table[(ulonglong)(uVar1 & 0xff) ^ (ulonglong)(byte)param_3] ^ uVar1 >> 8;
+  bStackX_19 = (byte)(charCode >> 8);
+  uVar1 = g_crc32Table[(ulonglong)(uVar1 & 0xff) ^ (ulonglong)(byte)charCode] ^ uVar1 >> 8;
   uVar1 = g_crc32Table[(ulonglong)(uVar1 & 0xff) ^ (ulonglong)bStackX_19] ^ uVar1 >> 8;
-  return ~(g_crc32Table[(ulonglong)(uVar1 & 0xff) ^ (ulonglong)param_4] ^ uVar1 >> 8) % 0x9000;
+  return ~(g_crc32Table[(ulonglong)(uVar1 & 0xff) ^ (ulonglong)fxFlags] ^ uVar1 >> 8) % 0x9000;
 }
 
 
@@ -551,7 +551,7 @@ uint __cdecl FontCache_GetHash(void *param_1,ushort param_2,ushort param_3,uchar
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uint __cdecl FontCache_TileDeleteGlyphs(ushort param_1)
+uint __cdecl FontCache_TileDeleteGlyphs(ushort tile)
 
 {
   CachedGlyph *pCVar1;
@@ -584,7 +584,7 @@ uint __cdecl FontCache_TileDeleteGlyphs(ushort param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x261,
                        ASSERT_TYPE_ASSERT,"(s_fcGlob.nextFreeGlyphIndex < MAX_GLYPHS)","%s");
   }
-  if (0x3f < param_1) {
+  if (0x3f < tile) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x262,
                        ASSERT_TYPE_ASSERT,"(tile < FONTCACHE_TILE_COUNT)","%s");
@@ -600,7 +600,7 @@ uint __cdecl FontCache_TileDeleteGlyphs(ushort param_1)
   if (1 < s_fcGlob.nextFreeGlyphIndex) {
     do {
       uVar22 = (ushort)uVar23;
-      if (s_fcGlob.cachedGlyphs[uVar23].tile == param_1) {
+      if (s_fcGlob.cachedGlyphs[uVar23].tile == tile) {
         uVar18 = (short)uVar20 - 1;
         pCVar1 = s_fcGlob.cachedGlyphs + uVar23;
         pCVar21 = s_fcGlob.cachedGlyphs + uVar18;
@@ -699,7 +699,7 @@ LAB_1422bab67:
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl FontCache_TileFree(ushort param_1)
+bool __cdecl FontCache_TileFree(ushort tile)
 
 {
   ushort uVar1;
@@ -714,12 +714,12 @@ bool __cdecl FontCache_TileFree(ushort param_1)
                        ASSERT_TYPE_ASSERT,"( ( s_fcGlob.fontCacheIsLocked == 1 ) )",
                        "( s_fcGlob.fontCacheIsLocked ) = %i");
   }
-  if (param_1 == 0xffff) {
+  if (tile == 0xffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x2b3,
                        ASSERT_TYPE_ASSERT,"(tile != FONTCACHE_INVALID_TILE_INDEX)","%s");
   }
-  if (s_fcGlob.frameIndex - s_fcGlob.tileArray[param_1].frameIndex < 3) {
+  if (s_fcGlob.frameIndex - s_fcGlob.tileArray[tile].frameIndex < 3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x2b4,
                        ASSERT_TYPE_ASSERT,
@@ -727,14 +727,14 @@ bool __cdecl FontCache_TileFree(ushort param_1)
                        "Trying to free a glyph tile in use.  Possibly need to increase MAX_GLYPHS?")
     ;
   }
-  uVar3 = FontCache_TileDeleteGlyphs(param_1);
-  s_fcGlob.tilePacker[param_1].Skyline[0].X = 0;
-  s_fcGlob.tilePacker[param_1].Skyline[0].Y = 0;
-  s_fcGlob.tilePacker[param_1].Skyline[0].Width = 0x100;
-  s_fcGlob.tilePacker[param_1].SkylineSegmentCount = 1;
-  s_fcGlob.tileArray[param_1].full = false;
+  uVar3 = FontCache_TileDeleteGlyphs(tile);
+  s_fcGlob.tilePacker[tile].Skyline[0].X = 0;
+  s_fcGlob.tilePacker[tile].Skyline[0].Y = 0;
+  s_fcGlob.tilePacker[tile].Skyline[0].Width = 0x100;
+  s_fcGlob.tilePacker[tile].SkylineSegmentCount = 1;
+  s_fcGlob.tileArray[tile].full = false;
   if (s_fcGlob.fontCacheIsLocked == 1) {
-    uVar4 = (uint)(param_1 >> 3) * 0x100;
+    uVar4 = (uint)(tile >> 3) * 0x100;
     if (0x800 < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x292,
@@ -748,7 +748,7 @@ bool __cdecl FontCache_TileFree(ushort param_1)
         puVar2 = ((s_fcGlob.fontcacheImage)->pixels).residentData;
         uVar1 = (s_fcGlob.fontcacheImage)->width;
         do {
-          memset(puVar2 + (uVar4 * uVar1 + (param_1 & 7) * 0x100),0,0x100);
+          memset(puVar2 + (uVar4 * uVar1 + (tile & 7) * 0x100),0,0x100);
           uVar4 = uVar4 + 1;
         } while ((int)uVar4 < iVar5);
         return uVar3 != 0;
@@ -810,17 +810,17 @@ ushort __cdecl FontCache_TileGetLRU(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl FontCache_TileUpdateLRU(ushort param_1)
+void __cdecl FontCache_TileUpdateLRU(ushort tileIndex)
 
 {
-  if (0x3f < param_1) {
+  if (0x3f < tileIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x2e1,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( tileIndex ) && ( tileIndex ) <= ( FONTCACHE_TILE_COUNT - 1 )",
                        "tileIndex not in [0, FONTCACHE_TILE_COUNT - 1]\n\t%i not in [%i, %i]");
   }
-  s_fcGlob.tileArray[param_1].frameIndex = s_fcGlob.frameIndex;
+  s_fcGlob.tileArray[tileIndex].frameIndex = s_fcGlob.frameIndex;
   return;
 }
 
@@ -832,24 +832,24 @@ void __cdecl FontCache_TileUpdateLRU(ushort param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-ushort __cdecl FontCache_PackGlyph(int param_1,int param_2,PackedBin *param_3)
+ushort __cdecl FontCache_PackGlyph(int width,int height,PackedBin *packedBinOut)
 
 {
   ushort uVar1;
   bool bVar2;
   ulonglong uVar3;
-  ushort uVar4;
-  ulonglong uVar5;
-  ushort uVar6;
+  ushort tile;
+  ulonglong uVar4;
+  ushort uVar5;
   
-  if (0x100 < (uint)param_1) {
+  if (0x100 < (uint)width) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x2ea,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( width ) && ( width ) <= ( FONTCACHE_TILE_SIZE )",
                        "width not in [0, FONTCACHE_TILE_SIZE]\n\t%i not in [%i, %i]");
   }
-  if (0x100 < (uint)param_2) {
+  if (0x100 < (uint)height) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x2eb,
                        ASSERT_TYPE_ASSERT,
@@ -862,46 +862,46 @@ ushort __cdecl FontCache_PackGlyph(int param_1,int param_2,PackedBin *param_3)
                        ASSERT_TYPE_ASSERT,"( ( s_fcGlob.fontCacheIsLocked == 1 ) )",
                        "( s_fcGlob.fontCacheIsLocked ) = %i");
   }
-  uVar6 = 0;
-  uVar4 = uVar6;
+  uVar5 = 0;
+  tile = uVar5;
   do {
-    if (s_fcGlob.tileArray[uVar4].full == false) {
+    if (s_fcGlob.tileArray[tile].full == false) {
       bVar2 = OnlineBinPacker<256,256>::Pack
-                        (s_fcGlob.tilePacker + uVar4,param_1,param_2,false,true,param_3);
+                        (s_fcGlob.tilePacker + tile,width,height,false,true,packedBinOut);
       if (bVar2) goto LAB_1422b9cb6;
-      if ((param_1 < 0x20) && (param_2 < 0x20)) {
-        s_fcGlob.tileArray[uVar4].full = true;
+      if ((width < 0x20) && (height < 0x20)) {
+        s_fcGlob.tileArray[tile].full = true;
       }
     }
-    uVar4 = uVar4 + 1;
-  } while (uVar4 < 0x40);
-  uVar4 = 0xffff;
-  uVar5 = 0xffffffffffffffff;
+    tile = tile + 1;
+  } while (tile < 0x40);
+  tile = 0xffff;
+  uVar4 = 0xffffffffffffffff;
   do {
-    uVar3 = s_fcGlob.tileArray[uVar6].frameIndex;
-    uVar1 = uVar6;
-    if (uVar5 <= uVar3) {
-      uVar3 = uVar5;
-      uVar1 = uVar4;
+    uVar3 = s_fcGlob.tileArray[uVar5].frameIndex;
+    uVar1 = uVar5;
+    if (uVar4 <= uVar3) {
+      uVar3 = uVar4;
+      uVar1 = tile;
     }
-    uVar4 = uVar1;
-    uVar6 = uVar6 + 1;
-    uVar5 = uVar3;
-  } while (uVar6 < 0x40);
-  FontCache_TileFree(uVar4);
+    tile = uVar1;
+    uVar5 = uVar5 + 1;
+    uVar4 = uVar3;
+  } while (uVar5 < 0x40);
+  FontCache_TileFree(tile);
   bVar2 = OnlineBinPacker<256,256>::Pack
-                    (s_fcGlob.tilePacker + uVar4,param_1,param_2,false,true,param_3);
+                    (s_fcGlob.tilePacker + tile,width,height,false,true,packedBinOut);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x312,
                        ASSERT_TYPE_ASSERT,"(packingSucceeded)","%s");
   }
 LAB_1422b9cb6:
-  if (uVar4 < 0x40) {
-    s_fcGlob.tileArray[uVar4].frameIndex = s_fcGlob.frameIndex;
-    param_3->x = param_3->x + (uVar4 & 7) * 0x100;
-    param_3->y = param_3->y + (uint)(uVar4 >> 3) * 0x100;
-    return uVar4;
+  if (tile < 0x40) {
+    s_fcGlob.tileArray[tile].frameIndex = s_fcGlob.frameIndex;
+    packedBinOut->x = packedBinOut->x + (tile & 7) * 0x100;
+    packedBinOut->y = packedBinOut->y + (uint)(tile >> 3) * 0x100;
+    return tile;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x2e1,
@@ -1005,7 +1005,7 @@ void __cdecl FontCache_Clear(void)
 
 // 1422B9830  FontCache_OutlineSpanCallback  (gfx_d3d/r_fontcache.cpp:877)
 
-void __cdecl FontCache_OutlineSpanCallback(int param_1,int param_2,FT_Span_ *param_3,void *param_4)
+void __cdecl FontCache_OutlineSpanCallback(int y,int count,FT_Span_ *spans,void *user)
 
 {
   int iVar1;
@@ -1018,45 +1018,45 @@ void __cdecl FontCache_OutlineSpanCallback(int param_1,int param_2,FT_Span_ *par
   longlong lVar8;
   longlong lVar9;
   
-  lVar8 = (longlong)param_2;
-  if (param_3 == (FT_Span_ *)0x0) {
+  lVar8 = (longlong)count;
+  if (spans == (FT_Span_ *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x370,
                        ASSERT_TYPE_ASSERT,"(spans != 0)","%s");
   }
-  if (param_4 == (void *)0x0) {
+  if (user == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x371,
                        ASSERT_TYPE_ASSERT,"(userData != 0)","%s");
   }
-  if (*(longlong *)((longlong)param_4 + 0x10) == 0) {
+  if (*(longlong *)((longlong)user + 0x10) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x372,
                        ASSERT_TYPE_ASSERT,"(userData->pixels != 0)","%s");
   }
-  if (*(longlong *)param_4 != 0) {
-    if (*(uint *)((longlong)param_4 + 0x18) < 0x800) {
+  if (*(longlong *)user != 0) {
+    if (*(uint *)((longlong)user + 0x18) < 0x800) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x374,
                          ASSERT_TYPE_ASSERT,
                          "(userData->pitch >= GLYPH_CACHE_WIDTH * GLYPH_CACHE_CHANNELS)","%s");
     }
-    iVar1 = (*(int **)param_4)[1];
-    iVar2 = *(int *)((longlong)param_4 + 0x20);
-    iVar3 = *(int *)((longlong)param_4 + 0x18);
-    iVar4 = **(int **)param_4;
-    lVar5 = *(longlong *)((longlong)param_4 + 0x10);
-    if (0 < param_2) {
-      puVar7 = &param_3->len;
+    iVar1 = (*(int **)user)[1];
+    iVar2 = *(int *)((longlong)user + 0x20);
+    iVar3 = *(int *)((longlong)user + 0x18);
+    iVar4 = **(int **)user;
+    lVar5 = *(longlong *)((longlong)user + 0x10);
+    if (0 < count) {
+      puVar7 = &spans->len;
       do {
         iVar6 = 0;
-        lVar9 = (longlong)((int)((FT_Span_ *)(puVar7 + -1))->x - *(int *)((longlong)param_4 + 0x1c))
-                + (ulonglong)(uint)((((iVar1 + iVar2) - param_1) + -1) * iVar3 + iVar4) + lVar5;
+        lVar9 = (longlong)((int)((FT_Span_ *)(puVar7 + -1))->x - *(int *)((longlong)user + 0x1c)) +
+                (ulonglong)(uint)((((iVar1 + iVar2) - y) + -1) * iVar3 + iVar4) + lVar5;
         if (*puVar7 != 0) {
           do {
-            if ((longlong)(ulonglong)(uint)(*(int *)((longlong)param_4 + 0x18) << 0xb) <=
-                ((longlong)*(int *)((longlong)param_4 + 0x2c) -
-                *(longlong *)((longlong)param_4 + 0x10)) + lVar9) {
+            if ((longlong)(ulonglong)(uint)(*(int *)((longlong)user + 0x18) << 0xb) <=
+                ((longlong)*(int *)((longlong)user + 0x2c) - *(longlong *)((longlong)user + 0x10)) +
+                lVar9) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",
                                  0x380,ASSERT_TYPE_ASSERT,
@@ -1064,7 +1064,7 @@ void __cdecl FontCache_OutlineSpanCallback(int param_1,int param_2,FT_Span_ *par
                                  ,"%s");
             }
             iVar6 = iVar6 + 1;
-            *(uchar *)(*(int *)((longlong)param_4 + 0x2c) + lVar9) = *(uchar *)(puVar7 + 1);
+            *(uchar *)(*(int *)((longlong)user + 0x2c) + lVar9) = *(uchar *)(puVar7 + 1);
             lVar9 = lVar9 + 1;
           } while (iVar6 < (int)(uint)*puVar7);
         }
@@ -1082,8 +1082,7 @@ void __cdecl FontCache_OutlineSpanCallback(int param_1,int param_2,FT_Span_ *par
 
 // 1422B6840  FontCache_DistFieldOutlineSpanCallback  (gfx_d3d/r_fontcache.cpp:929)
 
-void __cdecl
-FontCache_DistFieldOutlineSpanCallback(int param_1,int param_2,FT_Span_ *param_3,void *param_4)
+void __cdecl FontCache_DistFieldOutlineSpanCallback(int y,int count,FT_Span_ *spans,void *user)
 
 {
   int iVar1;
@@ -1096,24 +1095,24 @@ FontCache_DistFieldOutlineSpanCallback(int param_1,int param_2,FT_Span_ *param_3
   int iVar8;
   longlong lVar9;
   
-  lVar9 = (longlong)param_2;
-  iVar1 = (*(int **)param_4)[1];
-  iVar2 = *(int *)((longlong)param_4 + 0x20);
-  iVar3 = *(int *)((longlong)param_4 + 0x18);
-  iVar4 = **(int **)param_4;
-  lVar5 = *(longlong *)((longlong)param_4 + 0x10);
-  if (0 < param_2) {
-    puVar7 = &param_3->len;
+  lVar9 = (longlong)count;
+  iVar1 = (*(int **)user)[1];
+  iVar2 = *(int *)((longlong)user + 0x20);
+  iVar3 = *(int *)((longlong)user + 0x18);
+  iVar4 = **(int **)user;
+  lVar5 = *(longlong *)((longlong)user + 0x10);
+  if (0 < count) {
+    puVar7 = &spans->len;
     do {
       iVar8 = 0;
       lVar6 = (longlong)
-              (((int)((FT_Span_ *)(puVar7 + -1))->x - *(int *)((longlong)param_4 + 0x1c)) + 0x10) +
-              (ulonglong)(uint)((((iVar1 + iVar2) - param_1) + 0xf) * iVar3 + iVar4) + lVar5;
+              (((int)((FT_Span_ *)(puVar7 + -1))->x - *(int *)((longlong)user + 0x1c)) + 0x10) +
+              (ulonglong)(uint)((((iVar1 + iVar2) - y) + 0xf) * iVar3 + iVar4) + lVar5;
       if (*puVar7 != 0) {
         do {
           lVar6 = lVar6 + 1;
           iVar8 = iVar8 + 1;
-          *(uchar *)((longlong)*(int *)((longlong)param_4 + 0x2c) + -1 + lVar6) =
+          *(uchar *)((longlong)*(int *)((longlong)user + 0x2c) + -1 + lVar6) =
                *(uchar *)(puVar7 + 1);
         } while (iVar8 < (int)(uint)*puVar7);
       }
@@ -1130,27 +1129,26 @@ FontCache_DistFieldOutlineSpanCallback(int param_1,int param_2,FT_Span_ *param_3
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void Float8x2IntersectLine(float8x2 *param_1,float8x2 *param_2,__m256 *param_3)
+void Float8x2IntersectLine(float8x2 *p0,float8x2 *p1,__m256 *result)
 
 {
   __m256 _Var1;
   undefined1 auVar2 [32];
   undefined1 auVar3 [32];
   
-  auVar3 = vsubps_avx((undefined1  [32])param_1->y,(undefined1  [32])param_2->y);
+  auVar3 = vsubps_avx((undefined1  [32])p0->y,(undefined1  [32])p1->y);
   auVar2 = vcmpps_avx(auVar3,ZEXT1232(ZEXT812(0)),0xc);
-  auVar3 = vdivps_avx((undefined1  [32])param_1->y,auVar3);
+  auVar3 = vdivps_avx((undefined1  [32])p0->y,auVar3);
   _Var1 = (__m256)vblendvps_avx(___ymm_bf800000bf800000bf800000bf800000bf800000bf800000bf800000bf800000
                                 ,auVar3,auVar2);
-  *param_3 = _Var1;
+  *result = _Var1;
   return;
 }
 
 
 // 1422BB720  Vec2CubicBezierSplitHalf  (universal/com_vector.h:969)
 
-void __cdecl
-Vec2CubicBezierSplitHalf(CubicBezierVec2 *param_1,CubicBezierVec2 *param_2,CubicBezierVec2 *param_3)
+void __cdecl Vec2CubicBezierSplitHalf(CubicBezierVec2 *input,CubicBezierVec2 *a,CubicBezierVec2 *b)
 
 {
   float fVar1;
@@ -1161,36 +1159,36 @@ Vec2CubicBezierSplitHalf(CubicBezierVec2 *param_1,CubicBezierVec2 *param_2,Cubic
   float fVar6;
   float fVar7;
   
-  fVar3 = param_1->p[2].v[0] + param_1->p[3].v[0];
-  fVar4 = param_1->p[2].v[0] + param_1->p[1].v[0];
-  fVar1 = *(float *)((longlong)param_1->p + 0xc);
-  fVar2 = *(float *)((longlong)param_1->p + 0x14);
-  fVar5 = fVar2 + *(float *)((longlong)param_1->p + 0x1c);
-  fVar6 = fVar1 + param_1->p[0].v[1];
-  fVar7 = param_1->p[0].v[0] + param_1->p[1].v[0];
-  param_2->p[0].v[0] = param_1->p[0].v[0];
-  param_2->p[0].v[1] = param_1->p[0].v[1];
+  fVar3 = input->p[2].v[0] + input->p[3].v[0];
+  fVar4 = input->p[2].v[0] + input->p[1].v[0];
+  fVar1 = *(float *)((longlong)input->p + 0xc);
+  fVar2 = *(float *)((longlong)input->p + 0x14);
+  fVar5 = fVar2 + *(float *)((longlong)input->p + 0x1c);
+  fVar6 = fVar1 + input->p[0].v[1];
+  fVar7 = input->p[0].v[0] + input->p[1].v[0];
+  a->p[0].v[0] = input->p[0].v[0];
+  a->p[0].v[1] = input->p[0].v[1];
   fVar1 = fVar1 + fVar2;
   fVar2 = (fVar7 + fVar4) * 0.25;
-  param_2->p[1].v[0] = fVar7 * 0.5;
+  a->p[1].v[0] = fVar7 * 0.5;
   fVar7 = (fVar6 + fVar1) * 0.25;
-  *(float *)((longlong)param_2->p + 0xc) = fVar6 * 0.5;
-  param_2->p[2].v[0] = fVar2;
-  *(float *)((longlong)param_2->p + 0x14) = fVar7;
+  *(float *)((longlong)a->p + 0xc) = fVar6 * 0.5;
+  a->p[2].v[0] = fVar2;
+  *(float *)((longlong)a->p + 0x14) = fVar7;
   fVar4 = (fVar4 + fVar3) * 0.25;
   fVar1 = (fVar1 + fVar5) * 0.25;
   fVar2 = (fVar2 + fVar4) * 0.5;
-  param_2->p[3].v[0] = fVar2;
+  a->p[3].v[0] = fVar2;
   fVar6 = (fVar1 + fVar7) * 0.5;
-  *(float *)((longlong)param_2->p + 0x1c) = fVar6;
-  param_3->p[0].v[0] = fVar2;
-  param_3->p[0].v[1] = fVar6;
-  param_3->p[1].v[0] = fVar4;
-  *(float *)((longlong)param_3->p + 0xc) = fVar1;
-  param_3->p[2].v[0] = fVar3 * 0.5;
-  *(float *)((longlong)param_3->p + 0x14) = fVar5 * 0.5;
-  param_3->p[3].v[0] = param_1->p[3].v[0];
-  *(undefined4 *)((longlong)param_3->p + 0x1c) = *(undefined4 *)((longlong)param_1->p + 0x1c);
+  *(float *)((longlong)a->p + 0x1c) = fVar6;
+  b->p[0].v[0] = fVar2;
+  b->p[0].v[1] = fVar6;
+  b->p[1].v[0] = fVar4;
+  *(float *)((longlong)b->p + 0xc) = fVar1;
+  b->p[2].v[0] = fVar3 * 0.5;
+  *(float *)((longlong)b->p + 0x14) = fVar5 * 0.5;
+  b->p[3].v[0] = input->p[3].v[0];
+  *(undefined4 *)((longlong)b->p + 0x1c) = *(undefined4 *)((longlong)input->p + 0x1c);
   return;
 }
 
@@ -1201,7 +1199,7 @@ Vec2CubicBezierSplitHalf(CubicBezierVec2 *param_1,CubicBezierVec2 *param_2,Cubic
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void Float8x2IntersectLineCount(float8x2 *param_1,float8x2 *param_2,__m256 *param_3)
+void Float8x2IntersectLineCount(float8x2 *p0,float8x2 *p1,__m256 *result)
 
 {
   undefined1 auVar1 [32];
@@ -1209,34 +1207,34 @@ void Float8x2IntersectLineCount(float8x2 *param_1,float8x2 *param_2,__m256 *para
   undefined1 auVar3 [32];
   undefined1 auVar4 [16];
   
-  auVar2 = vsubps_avx((undefined1  [32])param_1->y,(undefined1  [32])param_2->y);
-  auVar1 = vdivps_avx((undefined1  [32])param_1->y,auVar2);
+  auVar2 = vsubps_avx((undefined1  [32])p0->y,(undefined1  [32])p1->y);
+  auVar1 = vdivps_avx((undefined1  [32])p0->y,auVar2);
   auVar4._0_12_ = ZEXT812(0);
   auVar4._12_4_ = 0;
   auVar2 = vcmpps_avx(auVar2,ZEXT1632(auVar4),0xc);
   auVar2 = vblendvps_avx(___ymm_bf800000bf800000bf800000bf800000bf800000bf800000bf800000bf800000,
                          auVar1,auVar2);
-  auVar1 = vsubps_avx((undefined1  [32])param_2->x,(undefined1  [32])param_1->x);
-  auVar3._0_4_ = auVar1._0_4_ * auVar2._0_4_ + (param_1->x).m256_f32[0];
-  auVar3._4_4_ = auVar1._4_4_ * auVar2._4_4_ + (param_1->x).m256_f32[1];
-  auVar3._8_4_ = auVar1._8_4_ * auVar2._8_4_ + (param_1->x).m256_f32[2];
-  auVar3._12_4_ = auVar1._12_4_ * auVar2._12_4_ + (param_1->x).m256_f32[3];
-  auVar3._16_4_ = auVar1._16_4_ * auVar2._16_4_ + (param_1->x).m256_f32[4];
-  auVar3._20_4_ = auVar1._20_4_ * auVar2._20_4_ + (param_1->x).m256_f32[5];
-  auVar3._24_4_ = auVar1._24_4_ * auVar2._24_4_ + (param_1->x).m256_f32[6];
-  auVar3._28_4_ = auVar1._28_4_ * auVar2._28_4_ + (param_1->x).m256_f32[7];
+  auVar1 = vsubps_avx((undefined1  [32])p1->x,(undefined1  [32])p0->x);
+  auVar3._0_4_ = auVar1._0_4_ * auVar2._0_4_ + (p0->x).m256_f32[0];
+  auVar3._4_4_ = auVar1._4_4_ * auVar2._4_4_ + (p0->x).m256_f32[1];
+  auVar3._8_4_ = auVar1._8_4_ * auVar2._8_4_ + (p0->x).m256_f32[2];
+  auVar3._12_4_ = auVar1._12_4_ * auVar2._12_4_ + (p0->x).m256_f32[3];
+  auVar3._16_4_ = auVar1._16_4_ * auVar2._16_4_ + (p0->x).m256_f32[4];
+  auVar3._20_4_ = auVar1._20_4_ * auVar2._20_4_ + (p0->x).m256_f32[5];
+  auVar3._24_4_ = auVar1._24_4_ * auVar2._24_4_ + (p0->x).m256_f32[6];
+  auVar3._28_4_ = auVar1._28_4_ * auVar2._28_4_ + (p0->x).m256_f32[7];
   auVar1 = vcmpps_avx(auVar2,___ymm_3f8000003f8000003f8000003f8000003f8000003f8000003f8000003f800000
                       ,0x11);
   auVar2 = vcmpps_avx(auVar2,ZEXT1632(auVar4),0x1d);
   auVar3 = vcmpps_avx(auVar3,ZEXT1632(auVar4),0x1d);
-  param_3->m256_f32[0] = (float)(auVar3._0_4_ & auVar2._0_4_ & auVar1._0_4_ & 0x3f800000);
-  param_3->m256_f32[1] = (float)(auVar3._4_4_ & auVar2._4_4_ & auVar1._4_4_ & 0x3f800000);
-  param_3->m256_f32[2] = (float)(auVar3._8_4_ & auVar2._8_4_ & auVar1._8_4_ & 0x3f800000);
-  param_3->m256_f32[3] = (float)(auVar3._12_4_ & auVar2._12_4_ & auVar1._12_4_ & 0x3f800000);
-  param_3->m256_f32[4] = (float)(auVar3._16_4_ & auVar2._16_4_ & auVar1._16_4_ & 0x3f800000);
-  param_3->m256_f32[5] = (float)(auVar3._20_4_ & auVar2._20_4_ & auVar1._20_4_ & 0x3f800000);
-  param_3->m256_f32[6] = (float)(auVar3._24_4_ & auVar2._24_4_ & auVar1._24_4_ & 0x3f800000);
-  param_3->m256_f32[7] = (float)(auVar3._28_4_ & auVar2._28_4_ & auVar1._28_4_ & 0x3f800000);
+  result->m256_f32[0] = (float)(auVar3._0_4_ & auVar2._0_4_ & auVar1._0_4_ & 0x3f800000);
+  result->m256_f32[1] = (float)(auVar3._4_4_ & auVar2._4_4_ & auVar1._4_4_ & 0x3f800000);
+  result->m256_f32[2] = (float)(auVar3._8_4_ & auVar2._8_4_ & auVar1._8_4_ & 0x3f800000);
+  result->m256_f32[3] = (float)(auVar3._12_4_ & auVar2._12_4_ & auVar1._12_4_ & 0x3f800000);
+  result->m256_f32[4] = (float)(auVar3._16_4_ & auVar2._16_4_ & auVar1._16_4_ & 0x3f800000);
+  result->m256_f32[5] = (float)(auVar3._20_4_ & auVar2._20_4_ & auVar1._20_4_ & 0x3f800000);
+  result->m256_f32[6] = (float)(auVar3._24_4_ & auVar2._24_4_ & auVar1._24_4_ & 0x3f800000);
+  result->m256_f32[7] = (float)(auVar3._28_4_ & auVar2._28_4_ & auVar1._28_4_ & 0x3f800000);
   return;
 }
 
@@ -1248,8 +1246,7 @@ void Float8x2IntersectLineCount(float8x2 *param_1,float8x2 *param_2,__m256 *para
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void Float8x2IntersectQuadraticBezierCount
-               (float8x2 *param_1,float8x2 *param_2,float8x2 *param_3,__m256 *param_4)
+void Float8x2IntersectQuadraticBezierCount(float8x2 *b0,float8x2 *b1,float8x2 *b2,__m256 *result)
 
 {
   undefined1 auVar1 [32];
@@ -1288,8 +1285,8 @@ void Float8x2IntersectQuadraticBezierCount
   undefined1 auVar34 [32];
   undefined1 auVar35 [16];
   
-  auVar9 = *(undefined1 (*) [32])(param_2->y).m256_f32;
-  auVar5 = *(undefined1 (*) [32])(param_1->y).m256_f32;
+  auVar9 = *(undefined1 (*) [32])(b1->y).m256_f32;
+  auVar5 = *(undefined1 (*) [32])(b0->y).m256_f32;
   auVar3 = vsubps_avx(auVar5,auVar9);
   auVar32._0_4_ = auVar3._0_4_ + auVar3._0_4_;
   auVar32._4_4_ = auVar3._4_4_ + auVar3._4_4_;
@@ -1300,8 +1297,8 @@ void Float8x2IntersectQuadraticBezierCount
   auVar32._24_4_ = auVar3._24_4_ + auVar3._24_4_;
   auVar32._28_4_ = auVar3._28_4_ + auVar3._28_4_;
   auVar4 = vsubps_avx(auVar9,auVar5);
-  auVar3 = *(undefined1 (*) [32])(param_1->x).m256_f32;
-  auVar1 = *(undefined1 (*) [32])(param_3->x).m256_f32;
+  auVar3 = *(undefined1 (*) [32])(b0->x).m256_f32;
+  auVar1 = *(undefined1 (*) [32])(b2->x).m256_f32;
   fVar15 = auVar4._0_4_ *
            (float)__ymm_4000000040000000400000004000000040000000400000004000000040000000;
   fVar16 = auVar4._4_4_ *
@@ -1327,15 +1324,15 @@ void Float8x2IntersectQuadraticBezierCount
   auVar4._24_4_ = auVar9._24_4_ + auVar9._24_4_;
   auVar4._28_4_ = auVar9._28_4_ + auVar9._28_4_;
   auVar9 = vsubps_avx(auVar5,auVar4);
-  fVar23 = auVar9._0_4_ + (param_3->y).m256_f32[0];
-  fVar25 = auVar9._4_4_ + (param_3->y).m256_f32[1];
-  fVar26 = auVar9._8_4_ + (param_3->y).m256_f32[2];
-  fVar27 = auVar9._12_4_ + (param_3->y).m256_f32[3];
-  fVar28 = auVar9._16_4_ + (param_3->y).m256_f32[4];
-  fVar29 = auVar9._20_4_ + (param_3->y).m256_f32[5];
-  fVar30 = auVar9._24_4_ + (param_3->y).m256_f32[6];
-  fVar31 = auVar9._28_4_ + (param_3->y).m256_f32[7];
-  auVar9 = vsubps_avx(auVar5,(undefined1  [32])param_3->y);
+  fVar23 = auVar9._0_4_ + (b2->y).m256_f32[0];
+  fVar25 = auVar9._4_4_ + (b2->y).m256_f32[1];
+  fVar26 = auVar9._8_4_ + (b2->y).m256_f32[2];
+  fVar27 = auVar9._12_4_ + (b2->y).m256_f32[3];
+  fVar28 = auVar9._16_4_ + (b2->y).m256_f32[4];
+  fVar29 = auVar9._20_4_ + (b2->y).m256_f32[5];
+  fVar30 = auVar9._24_4_ + (b2->y).m256_f32[6];
+  fVar31 = auVar9._28_4_ + (b2->y).m256_f32[7];
+  auVar9 = vsubps_avx(auVar5,(undefined1  [32])b2->y);
   auVar8._0_4_ = fVar15 * fVar15;
   auVar8._4_4_ = fVar16 * fVar16;
   auVar8._8_4_ = fVar17 * fVar17;
@@ -1454,35 +1451,35 @@ void Float8x2IntersectQuadraticBezierCount
   auVar3 = vsubps_avx(auVar24,
                       ___ymm_4000000040000000400000004000000040000000400000004000000040000000);
   auVar10._0_4_ =
-       auVar9._0_4_ * auVar24._0_4_ * (param_2->x).m256_f32[0] +
+       auVar9._0_4_ * auVar24._0_4_ * (b1->x).m256_f32[0] +
        (auVar3._0_4_ * auVar24._0_4_ + fVar23) * fVar15 +
        auVar24._0_4_ * auVar24._0_4_ * auVar1._0_4_;
   auVar10._4_4_ =
-       auVar9._4_4_ * auVar24._4_4_ * (param_2->x).m256_f32[1] +
+       auVar9._4_4_ * auVar24._4_4_ * (b1->x).m256_f32[1] +
        (auVar3._4_4_ * auVar24._4_4_ + fVar25) * fVar16 +
        auVar24._4_4_ * auVar24._4_4_ * auVar1._4_4_;
   auVar10._8_4_ =
-       auVar9._8_4_ * auVar24._8_4_ * (param_2->x).m256_f32[2] +
+       auVar9._8_4_ * auVar24._8_4_ * (b1->x).m256_f32[2] +
        (auVar3._8_4_ * auVar24._8_4_ + fVar26) * fVar17 +
        auVar24._8_4_ * auVar24._8_4_ * auVar1._8_4_;
   auVar10._12_4_ =
-       auVar9._12_4_ * auVar24._12_4_ * (param_2->x).m256_f32[3] +
+       auVar9._12_4_ * auVar24._12_4_ * (b1->x).m256_f32[3] +
        (auVar3._12_4_ * auVar24._12_4_ + fVar27) * fVar18 +
        auVar24._12_4_ * auVar24._12_4_ * auVar1._12_4_;
   auVar10._16_4_ =
-       auVar9._16_4_ * auVar24._16_4_ * (param_2->x).m256_f32[4] +
+       auVar9._16_4_ * auVar24._16_4_ * (b1->x).m256_f32[4] +
        (auVar3._16_4_ * auVar24._16_4_ + fVar28) * fVar19 +
        auVar24._16_4_ * auVar24._16_4_ * auVar1._16_4_;
   auVar10._20_4_ =
-       auVar9._20_4_ * auVar24._20_4_ * (param_2->x).m256_f32[5] +
+       auVar9._20_4_ * auVar24._20_4_ * (b1->x).m256_f32[5] +
        (auVar3._20_4_ * auVar24._20_4_ + fVar29) * fVar20 +
        auVar24._20_4_ * auVar24._20_4_ * auVar1._20_4_;
   auVar10._24_4_ =
-       auVar9._24_4_ * auVar24._24_4_ * (param_2->x).m256_f32[6] +
+       auVar9._24_4_ * auVar24._24_4_ * (b1->x).m256_f32[6] +
        (auVar3._24_4_ * auVar24._24_4_ + fVar30) * fVar21 +
        auVar24._24_4_ * auVar24._24_4_ * auVar1._24_4_;
   auVar10._28_4_ =
-       auVar9._28_4_ * auVar24._28_4_ * (param_2->x).m256_f32[7] +
+       auVar9._28_4_ * auVar24._28_4_ * (b1->x).m256_f32[7] +
        (auVar3._28_4_ * auVar24._28_4_ + fVar31) * fVar22 +
        auVar24._28_4_ * auVar24._28_4_ * auVar1._28_4_;
   auVar9 = vcmpps_avx(auVar10,auVar7,0x1d);
@@ -1503,35 +1500,35 @@ void Float8x2IntersectQuadraticBezierCount
   auVar7 = vsubps_avx(auVar34,
                       ___ymm_4000000040000000400000004000000040000000400000004000000040000000);
   auVar11._0_4_ =
-       auVar6._0_4_ * auVar34._0_4_ * (param_2->x).m256_f32[0] +
+       auVar6._0_4_ * auVar34._0_4_ * (b1->x).m256_f32[0] +
        (auVar7._0_4_ * auVar34._0_4_ + fVar23) * fVar15 +
        auVar34._0_4_ * auVar34._0_4_ * auVar1._0_4_;
   auVar11._4_4_ =
-       auVar6._4_4_ * auVar34._4_4_ * (param_2->x).m256_f32[1] +
+       auVar6._4_4_ * auVar34._4_4_ * (b1->x).m256_f32[1] +
        (auVar7._4_4_ * auVar34._4_4_ + fVar25) * fVar16 +
        auVar34._4_4_ * auVar34._4_4_ * auVar1._4_4_;
   auVar11._8_4_ =
-       auVar6._8_4_ * auVar34._8_4_ * (param_2->x).m256_f32[2] +
+       auVar6._8_4_ * auVar34._8_4_ * (b1->x).m256_f32[2] +
        (auVar7._8_4_ * auVar34._8_4_ + fVar26) * fVar17 +
        auVar34._8_4_ * auVar34._8_4_ * auVar1._8_4_;
   auVar11._12_4_ =
-       auVar6._12_4_ * auVar34._12_4_ * (param_2->x).m256_f32[3] +
+       auVar6._12_4_ * auVar34._12_4_ * (b1->x).m256_f32[3] +
        (auVar7._12_4_ * auVar34._12_4_ + fVar27) * fVar18 +
        auVar34._12_4_ * auVar34._12_4_ * auVar1._12_4_;
   auVar11._16_4_ =
-       auVar6._16_4_ * auVar34._16_4_ * (param_2->x).m256_f32[4] +
+       auVar6._16_4_ * auVar34._16_4_ * (b1->x).m256_f32[4] +
        (auVar7._16_4_ * auVar34._16_4_ + fVar28) * fVar19 +
        auVar34._16_4_ * auVar34._16_4_ * auVar1._16_4_;
   auVar11._20_4_ =
-       auVar6._20_4_ * auVar34._20_4_ * (param_2->x).m256_f32[5] +
+       auVar6._20_4_ * auVar34._20_4_ * (b1->x).m256_f32[5] +
        (auVar7._20_4_ * auVar34._20_4_ + fVar29) * fVar20 +
        auVar34._20_4_ * auVar34._20_4_ * auVar1._20_4_;
   auVar11._24_4_ =
-       auVar6._24_4_ * auVar34._24_4_ * (param_2->x).m256_f32[6] +
+       auVar6._24_4_ * auVar34._24_4_ * (b1->x).m256_f32[6] +
        (auVar7._24_4_ * auVar34._24_4_ + fVar30) * fVar21 +
        auVar34._24_4_ * auVar34._24_4_ * auVar1._24_4_;
   auVar11._28_4_ =
-       auVar6._28_4_ * auVar34._28_4_ * (param_2->x).m256_f32[7] +
+       auVar6._28_4_ * auVar34._28_4_ * (b1->x).m256_f32[7] +
        (auVar7._28_4_ * auVar34._28_4_ + fVar31) * fVar22 +
        auVar34._28_4_ * auVar34._28_4_ * auVar1._28_4_;
   auVar1 = vcmpps_avx(auVar11,auVar10,0x1d);
@@ -1563,14 +1560,14 @@ void Float8x2IntersectQuadraticBezierCount
        (float)(auVar9._28_4_ & auVar3._28_4_ & auVar8._28_4_ & (uint)fVar31) +
        (float)(auVar1._28_4_ & auVar6._28_4_ & auVar7._28_4_ & (uint)fVar31);
   _Var2 = (__m256)vblendvps_avx(auVar14,auVar33,auVar4 | auVar5);
-  *param_4 = _Var2;
+  *result = _Var2;
   return;
 }
 
 
 // 1422B97A0  FontCache_OutlineDecompose_MoveTo  (gfx_d3d/r_fontcache.cpp:1134)
 
-int __cdecl FontCache_OutlineDecompose_MoveTo(FT_Vector_ *param_1,void *param_2)
+int __cdecl FontCache_OutlineDecompose_MoveTo(FT_Vector_ *to,void *user)
 
 {
   undefined1 auVar1 [16];
@@ -1579,15 +1576,14 @@ int __cdecl FontCache_OutlineDecompose_MoveTo(FT_Vector_ *param_1,void *param_2)
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   
-  auVar1 = vcvtdq2ps_avx(ZEXT416((uint)param_1->y));
-  auVar2 = vcvtdq2ps_avx(ZEXT416(*(int *)((longlong)param_2 + 0x18) -
-                                 *(uint *)((longlong)param_2 + 0x1c)));
-  auVar3 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)param_2 + 0x1c)));
-  auVar4 = vcvtdq2ps_avx(ZEXT416((uint)param_1->x));
-  auVar5 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)param_2 + 0x14)));
-  *(float *)param_2 = (auVar4._0_4_ * 0.015625 - auVar5._0_4_) + 15.5;
-  *(float *)((longlong)param_2 + 4) =
-       (auVar2._0_4_ - (auVar1._0_4_ * 0.015625 - auVar3._0_4_)) + 15.5;
+  auVar1 = vcvtdq2ps_avx(ZEXT416((uint)to->y));
+  auVar2 = vcvtdq2ps_avx(ZEXT416(*(int *)((longlong)user + 0x18) - *(uint *)((longlong)user + 0x1c))
+                        );
+  auVar3 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)user + 0x1c)));
+  auVar4 = vcvtdq2ps_avx(ZEXT416((uint)to->x));
+  auVar5 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)user + 0x14)));
+  *(float *)user = (auVar4._0_4_ * 0.015625 - auVar5._0_4_) + 15.5;
+  *(float *)((longlong)user + 4) = (auVar2._0_4_ - (auVar1._0_4_ * 0.015625 - auVar3._0_4_)) + 15.5;
   return 0;
 }
 
@@ -1597,7 +1593,7 @@ int __cdecl FontCache_OutlineDecompose_MoveTo(FT_Vector_ *param_1,void *param_2)
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __cdecl FontCache_OutlineDecompose_Line(vec2_t *param_1,vec2_t *param_2,DecomposeData *param_3)
+void __cdecl FontCache_OutlineDecompose_Line(vec2_t *fA,vec2_t *fB,DecomposeData *data)
 
 {
   uint uVar1;
@@ -1652,14 +1648,14 @@ void __cdecl FontCache_OutlineDecompose_Line(vec2_t *param_1,vec2_t *param_2,Dec
   undefined1 auVar50 [32];
   undefined1 auVar51 [32];
   
-  uVar1 = *(uint *)param_2;
-  pfVar2 = param_3->dist;
-  auVar35 = ZEXT416((uint)param_2->v[1]);
-  auVar36 = ZEXT416((uint)param_1->v[1]);
+  uVar1 = *(uint *)fB;
+  pfVar2 = data->dist;
+  auVar35 = ZEXT416((uint)fB->v[1]);
+  auVar36 = ZEXT416((uint)fA->v[1]);
   auVar14 = vmaxss_avx(auVar35,auVar36);
-  auVar3 = vminss_avx(ZEXT416((uint)(auVar14._0_4_ + 16.0)),
-                      ZEXT416((uint)(float)param_3->pixelHeight));
-  auVar46 = ZEXT416(*(uint *)param_1);
+  auVar3 = vminss_avx(ZEXT416((uint)(auVar14._0_4_ + 16.0)),ZEXT416((uint)(float)data->pixelHeight))
+  ;
+  auVar46 = ZEXT416(*(uint *)fA);
   auVar14 = vminss_avx(ZEXT416(uVar1),auVar46);
   auVar27._0_12_ = ZEXT812(0);
   auVar27._12_4_ = 0;
@@ -1676,12 +1672,12 @@ void __cdecl FontCache_OutlineDecompose_Line(vec2_t *param_1,vec2_t *param_2,Dec
   auVar47._20_4_ = auVar14._4_4_ + 5.0;
   auVar47._24_4_ = auVar14._8_4_ + 6.0;
   auVar47._28_4_ = auVar14._12_4_ + 7.0;
-  auVar14 = vminss_avx(ZEXT416((uint)param_2->v[1]),ZEXT416((uint)param_1->v[1]));
+  auVar14 = vminss_avx(ZEXT416((uint)fB->v[1]),ZEXT416((uint)fA->v[1]));
   auVar14 = vmaxss_avx(ZEXT416((uint)(auVar14._0_4_ - 16.0)),auVar27);
   iVar10 = (int)auVar14._0_4_;
-  auVar14 = vmaxss_avx(ZEXT416(uVar1),ZEXT416(*(uint *)param_1));
-  auVar14 = vminss_avx(ZEXT416((uint)(auVar14._0_4_ + 16.0)),
-                       ZEXT416((uint)(float)param_3->pixelWidth));
+  auVar14 = vmaxss_avx(ZEXT416(uVar1),ZEXT416(*(uint *)fA));
+  auVar14 = vminss_avx(ZEXT416((uint)(auVar14._0_4_ + 16.0)),ZEXT416((uint)(float)data->pixelWidth))
+  ;
   iVar6 = (int)auVar14._0_4_ + 7;
   lVar12 = (longlong)((int)(iVar6 + (iVar6 >> 0x1f & 7U)) >> 3);
   auVar14 = vshufps_avx(auVar36,auVar36,0);
@@ -1697,7 +1693,7 @@ void __cdecl FontCache_OutlineDecompose_Line(vec2_t *param_1,vec2_t *param_2,Dec
   auVar51._16_16_ = auVar14;
   auVar51._0_16_ = auVar14;
   if (iVar10 < (int)auVar3._0_4_) {
-    iVar6 = param_3->stride;
+    iVar6 = data->stride;
     iVar11 = iVar6 * iVar10;
     do {
       auVar5 = ___ymm_3f8000003f8000003f8000003f8000003f8000003f8000003f8000003f800000;
@@ -1808,7 +1804,7 @@ void __cdecl FontCache_OutlineDecompose_Line(vec2_t *param_1,vec2_t *param_2,Dec
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl FontCache_OutlineDecompose_LineTo(FT_Vector_ *param_1,void *param_2)
+int __cdecl FontCache_OutlineDecompose_LineTo(FT_Vector_ *to,void *user)
 
 {
   float fVar1;
@@ -1819,16 +1815,16 @@ int __cdecl FontCache_OutlineDecompose_LineTo(FT_Vector_ *param_1,void *param_2)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_68;
-  local_40.v[0] = (float)*(undefined4 *)param_2;
-  local_40.v[1] = *(float *)((longlong)param_2 + 4);
-  fVar2 = ((float)(*(int *)((longlong)param_2 + 0x18) - *(int *)((longlong)param_2 + 0x1c)) -
-          ((float)param_1->y * 0.015625 - (float)*(int *)((longlong)param_2 + 0x1c))) + 15.5;
-  fVar1 = ((float)param_1->x * 0.015625 - (float)*(int *)((longlong)param_2 + 0x14)) + 15.5;
+  local_40.v[0] = (float)*(undefined4 *)user;
+  local_40.v[1] = *(float *)((longlong)user + 4);
+  fVar2 = ((float)(*(int *)((longlong)user + 0x18) - *(int *)((longlong)user + 0x1c)) -
+          ((float)to->y * 0.015625 - (float)*(int *)((longlong)user + 0x1c))) + 15.5;
+  fVar1 = ((float)to->x * 0.015625 - (float)*(int *)((longlong)user + 0x14)) + 15.5;
   local_48.v[0] = fVar1;
   local_48.v[1] = fVar2;
-  FontCache_OutlineDecompose_Line(&local_40,&local_48,param_2);
-  *(float *)param_2 = fVar1;
-  *(float *)((longlong)param_2 + 4) = fVar2;
+  FontCache_OutlineDecompose_Line(&local_40,&local_48,user);
+  *(float *)user = fVar1;
+  *(float *)((longlong)user + 4) = fVar2;
   return 0;
 }
 
@@ -1838,9 +1834,7 @@ int __cdecl FontCache_OutlineDecompose_LineTo(FT_Vector_ *param_1,void *param_2)
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __cdecl
-FontCache_OutlineDecompose_Conic
-          (vec2_t *param_1,vec2_t *param_2,vec2_t *param_3,DecomposeData *param_4)
+void __cdecl FontCache_OutlineDecompose_Conic(vec2_t *fA,vec2_t *fB,vec2_t *fC,DecomposeData *data)
 
 {
   float *pfVar1;
@@ -2009,12 +2003,12 @@ FontCache_OutlineDecompose_Conic
   float fStack_1e8;
   float fStack_1e4;
   
-  fVar16 = param_1->v[1];
-  fVar27 = param_1->v[0];
-  fVar28 = param_3->v[1];
-  fVar29 = param_3->v[0];
-  fVar30 = param_2->v[0];
-  fVar31 = param_2->v[1];
+  fVar16 = fA->v[1];
+  fVar27 = fA->v[0];
+  fVar28 = fC->v[1];
+  fVar29 = fC->v[0];
+  fVar30 = fB->v[0];
+  fVar31 = fB->v[1];
   fVar32 = fVar27 - fVar30;
   fVar33 = fVar16 - fVar31;
   auVar133._0_12_ = ZEXT812(0);
@@ -2032,14 +2026,14 @@ FontCache_OutlineDecompose_Conic
     fVar33 = auVar17._0_4_ * fVar70 + fVar33;
   }
   if (0.1 < SQRT(fVar33 * fVar33 + fVar32 * fVar32)) {
-    pfVar1 = param_4->dist;
+    pfVar1 = data->dist;
     auVar105 = ZEXT416((uint)fVar16);
     auVar122 = ZEXT416((uint)fVar31);
     auVar17 = vmaxss_avx(auVar122,auVar105);
     auVar125 = ZEXT416((uint)fVar28);
     auVar17 = vmaxss_avx(auVar17,auVar125);
     auVar2 = vminss_avx(ZEXT416((uint)(auVar17._0_4_ + 16.0)),
-                        ZEXT416((uint)(float)param_4->pixelHeight));
+                        ZEXT416((uint)(float)data->pixelHeight));
     auVar18 = ZEXT416((uint)fVar27);
     auVar114 = ZEXT416((uint)fVar30);
     auVar17 = vminss_avx(auVar114,auVar18);
@@ -2060,7 +2054,7 @@ FontCache_OutlineDecompose_Conic
     auVar133 = vmaxss_avx(auVar114,auVar18);
     auVar133 = vmaxss_avx(auVar133,auVar123);
     auVar133 = vminss_avx(ZEXT416((uint)(auVar133._0_4_ + 16.0)),
-                          ZEXT416((uint)(float)param_4->pixelWidth));
+                          ZEXT416((uint)(float)data->pixelWidth));
     iVar9 = (int)auVar133._0_4_ + 7;
     lVar15 = (longlong)((int)(iVar9 + (iVar9 >> 0x1f & 7U)) >> 3);
     auVar133 = vshufps_avx(auVar18,auVar18,0);
@@ -2079,7 +2073,7 @@ FontCache_OutlineDecompose_Conic
     auVar85._16_16_ = auVar114;
     auVar85._0_16_ = auVar114;
     if (iVar13 < (int)auVar2._0_4_) {
-      iVar9 = param_4->stride;
+      iVar9 = data->stride;
       iVar14 = iVar9 * iVar13;
       do {
         auVar39._4_4_ = auVar3._4_4_ + 1.0;
@@ -2482,7 +2476,7 @@ FontCache_OutlineDecompose_Conic
     }
   }
   else {
-    FontCache_OutlineDecompose_Line(param_1,param_3,param_4);
+    FontCache_OutlineDecompose_Line(fA,fC,data);
   }
   return;
 }
@@ -2493,8 +2487,7 @@ FontCache_OutlineDecompose_Conic
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl
-FontCache_OutlineDecompose_ConicTo(FT_Vector_ *param_1,FT_Vector_ *param_2,void *param_3)
+int __cdecl FontCache_OutlineDecompose_ConicTo(FT_Vector_ *control,FT_Vector_ *to,void *user)
 
 {
   float fVar1;
@@ -2505,18 +2498,18 @@ FontCache_OutlineDecompose_ConicTo(FT_Vector_ *param_1,FT_Vector_ *param_2,void 
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStack_78;
-  local_48.v[0] = (float)*(undefined4 *)param_3;
-  local_48.v[1] = *(float *)((longlong)param_3 + 4);
-  fVar1 = (float)(*(int *)((longlong)param_3 + 0x18) - *(int *)((longlong)param_3 + 0x1c));
+  local_48.v[0] = (float)*(undefined4 *)user;
+  local_48.v[1] = *(float *)((longlong)user + 4);
+  fVar1 = (float)(*(int *)((longlong)user + 0x18) - *(int *)((longlong)user + 0x1c));
   local_50.v[1] =
-       (fVar1 - ((float)param_1->y * 0.015625 - (float)*(int *)((longlong)param_3 + 0x1c))) + 15.5;
-  local_50.v[0] = ((float)param_1->x * 0.015625 - (float)*(int *)((longlong)param_3 + 0x14)) + 15.5;
+       (fVar1 - ((float)control->y * 0.015625 - (float)*(int *)((longlong)user + 0x1c))) + 15.5;
+  local_50.v[0] = ((float)control->x * 0.015625 - (float)*(int *)((longlong)user + 0x14)) + 15.5;
   local_58.v[1] =
-       (fVar1 - ((float)param_2->y * 0.015625 - (float)*(int *)((longlong)param_3 + 0x1c))) + 15.5;
-  local_58.v[0] = ((float)param_2->x * 0.015625 - (float)*(int *)((longlong)param_3 + 0x14)) + 15.5;
-  FontCache_OutlineDecompose_Conic(&local_48,&local_50,&local_58,param_3);
-  *(float *)param_3 = local_58.v[0];
-  *(float *)((longlong)param_3 + 4) = local_58.v[1];
+       (fVar1 - ((float)to->y * 0.015625 - (float)*(int *)((longlong)user + 0x1c))) + 15.5;
+  local_58.v[0] = ((float)to->x * 0.015625 - (float)*(int *)((longlong)user + 0x14)) + 15.5;
+  FontCache_OutlineDecompose_Conic(&local_48,&local_50,&local_58,user);
+  *(float *)user = local_58.v[0];
+  *(float *)((longlong)user + 4) = local_58.v[1];
   return 0;
 }
 
@@ -2528,7 +2521,7 @@ FontCache_OutlineDecompose_ConicTo(FT_Vector_ *param_1,FT_Vector_ *param_2,void 
 
 int __cdecl
 FontCache_OutlineDecompose_CubicTo
-          (FT_Vector_ *param_1,FT_Vector_ *param_2,FT_Vector_ *param_3,void *param_4)
+          (FT_Vector_ *control1,FT_Vector_ *control2,FT_Vector_ *to,void *user)
 
 {
   float fVar1;
@@ -2567,24 +2560,24 @@ FontCache_OutlineDecompose_CubicTo
   
   local_c8 = __security_cookie ^ (ulonglong)auStack_198;
   fVar18 = 3.0;
-  local_170.v[0] = (float)*(undefined4 *)param_4;
-  local_170.v[1] = *(float *)((longlong)param_4 + 4);
-  auVar4 = vcvtdq2ps_avx(ZEXT416((uint)param_1->y));
-  auVar5 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)param_4 + 0x14)));
-  auVar6 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)param_4 + 0x1c)));
+  local_170.v[0] = (float)*(undefined4 *)user;
+  local_170.v[1] = *(float *)((longlong)user + 4);
+  auVar4 = vcvtdq2ps_avx(ZEXT416((uint)control1->y));
+  auVar5 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)user + 0x14)));
+  auVar6 = vcvtdq2ps_avx(ZEXT416(*(uint *)((longlong)user + 0x1c)));
   fVar16 = auVar6._0_4_;
-  auVar6 = vcvtdq2ps_avx(ZEXT416((uint)param_1->x));
-  auVar7 = vcvtdq2ps_avx(ZEXT416(*(int *)((longlong)param_4 + 0x18) -
-                                 *(uint *)((longlong)param_4 + 0x1c)));
+  auVar6 = vcvtdq2ps_avx(ZEXT416((uint)control1->x));
+  auVar7 = vcvtdq2ps_avx(ZEXT416(*(int *)((longlong)user + 0x18) - *(uint *)((longlong)user + 0x1c))
+                        );
   fVar17 = auVar7._0_4_;
   local_168.v[1] = (fVar17 - (auVar4._0_4_ * 0.015625 - fVar16)) + 15.5;
-  auVar4 = vcvtdq2ps_avx(ZEXT416((uint)param_2->y));
+  auVar4 = vcvtdq2ps_avx(ZEXT416((uint)control2->y));
   fVar15 = auVar5._0_4_;
   local_168.v[0] = (auVar6._0_4_ * 0.015625 - fVar15) + 15.5;
-  auVar5 = vcvtdq2ps_avx(ZEXT416((uint)param_2->x));
+  auVar5 = vcvtdq2ps_avx(ZEXT416((uint)control2->x));
   local_160.v[0] = (auVar5._0_4_ * 0.015625 - fVar15) + 15.5;
-  auVar5 = vcvtdq2ps_avx(ZEXT416((uint)param_3->y));
-  auVar6 = vcvtdq2ps_avx(ZEXT416((uint)param_3->x));
+  auVar5 = vcvtdq2ps_avx(ZEXT416((uint)to->y));
+  auVar6 = vcvtdq2ps_avx(ZEXT416((uint)to->x));
   local_160.v[1] = (fVar17 - (auVar4._0_4_ * 0.015625 - fVar16)) + 15.5;
   local_178 = (fVar17 - (auVar5._0_4_ * 0.015625 - fVar16)) + 15.5;
   local_174 = (auVar6._0_4_ * 0.015625 - fVar15) + 15.5;
@@ -2621,7 +2614,7 @@ FontCache_OutlineDecompose_CubicTo
                (pfVar10[-1] + pfVar10[1]) * fVar15 - (local_170.v[0] + local_160.v[0]) * fVar16;
           local_168.v[1] =
                (pfVar10[2] + *pfVar10) * fVar15 - (local_170.v[1] + local_160.v[1]) * fVar16;
-          FontCache_OutlineDecompose_Conic(&local_170,&local_168,&local_160,param_4);
+          FontCache_OutlineDecompose_Conic(&local_170,&local_168,&local_160,user);
           pfVar10 = pfVar10 + 8;
           lVar11 = lVar11 + -1;
         } while (lVar11 != 0);
@@ -2633,7 +2626,7 @@ FontCache_OutlineDecompose_CubicTo
         local_170.v[1] = fVar3;
         local_160.v[0] = fVar17;
         local_160.v[1] = fVar2;
-        FontCache_OutlineDecompose_Conic(&local_170,&local_168,&local_160,param_4);
+        FontCache_OutlineDecompose_Conic(&local_170,&local_168,&local_160,user);
       }
       uVar13 = (int)uVar14 + 1;
       uVar14 = (ulonglong)uVar13;
@@ -2646,10 +2639,10 @@ FontCache_OutlineDecompose_CubicTo
          local_178 * -0.25 + local_160.v[1] * 0.75 + local_168.v[1] * 0.75 + local_170.v[1] * -0.25;
     local_160.v[0] = local_174;
     local_160.v[1] = local_178;
-    FontCache_OutlineDecompose_Conic(&local_170,&local_168,&local_160,param_4);
+    FontCache_OutlineDecompose_Conic(&local_170,&local_168,&local_160,user);
   }
-  *(float *)param_4 = local_174;
-  *(float *)((longlong)param_4 + 4) = local_178;
+  *(float *)user = local_174;
+  *(float *)((longlong)user + 4) = local_178;
   return 0;
 }
 
@@ -2661,7 +2654,7 @@ FontCache_OutlineDecompose_CubicTo
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-CachedGlyph * __cdecl FontCache_CommitGlyph(CachedGlyph *param_1,uint param_2)
+CachedGlyph * __cdecl FontCache_CommitGlyph(CachedGlyph *glyph,uint hash)
 
 {
   ushort uVar1;
@@ -2696,28 +2689,28 @@ CachedGlyph * __cdecl FontCache_CommitGlyph(CachedGlyph *param_1,uint param_2)
                        ASSERT_TYPE_ASSERT,"(s_fcGlob.nextFreeGlyphIndex <= MAX_GLYPHS)","%s");
   }
   uVar18 = (ulonglong)s_fcGlob.nextFreeGlyphIndex;
-  fVar3 = param_1->s0;
-  fVar4 = param_1->t0;
-  fVar5 = param_1->s1;
-  fVar6 = param_1->t1;
-  iVar7 = param_1->glyphIndex;
-  uVar8 = param_1->hash;
-  s_fcGlob.cachedGlyphs[uVar18].font = param_1->font;
+  fVar3 = glyph->s0;
+  fVar4 = glyph->t0;
+  fVar5 = glyph->s1;
+  fVar6 = glyph->t1;
+  iVar7 = glyph->glyphIndex;
+  uVar8 = glyph->hash;
+  s_fcGlob.cachedGlyphs[uVar18].font = glyph->font;
   s_fcGlob.cachedGlyphs[uVar18].s0 = fVar3;
   s_fcGlob.cachedGlyphs[uVar18].t0 = fVar4;
   s_fcGlob.cachedGlyphs[uVar18].s1 = fVar5;
   s_fcGlob.cachedGlyphs[uVar18].t1 = fVar6;
   s_fcGlob.cachedGlyphs[uVar18].glyphIndex = iVar7;
   s_fcGlob.cachedGlyphs[uVar18].hash = uVar8;
-  uVar1 = param_1->tile;
-  uVar9 = param_1->letter;
-  uVar10 = param_1->fontHeight;
-  sVar11 = param_1->x0;
-  sVar12 = param_1->y0;
-  uVar13 = param_1->pixelWidth;
-  uVar14 = param_1->pixelHeight;
+  uVar1 = glyph->tile;
+  uVar9 = glyph->letter;
+  uVar10 = glyph->fontHeight;
+  sVar11 = glyph->x0;
+  sVar12 = glyph->y0;
+  uVar13 = glyph->pixelWidth;
+  uVar14 = glyph->pixelHeight;
   pCVar2 = s_fcGlob.cachedGlyphs + uVar18;
-  pCVar2->next = param_1->next;
+  pCVar2->next = glyph->next;
   pCVar2->tile = uVar1;
   pCVar2->letter = uVar9;
   pCVar2->fontHeight = uVar10;
@@ -2726,15 +2719,15 @@ CachedGlyph * __cdecl FontCache_CommitGlyph(CachedGlyph *param_1,uint param_2)
   pCVar2->y0 = sVar12;
   pCVar2->pixelWidth = uVar13;
   pCVar2->pixelHeight = uVar14;
-  uVar15 = param_1->fxFlags;
-  uVar16 = *(undefined5 *)&param_1->field_0x33;
+  uVar15 = glyph->fxFlags;
+  uVar16 = *(undefined5 *)&glyph->field_0x33;
   pCVar2 = s_fcGlob.cachedGlyphs + uVar18;
-  pCVar2->dx = param_1->dx;
+  pCVar2->dx = glyph->dx;
   pCVar2->fxFlags = uVar15;
   *(undefined5 *)&pCVar2->field_0x33 = uVar16;
-  uVar1 = s_fcGlob.glyphHashEntries[param_2];
+  uVar1 = s_fcGlob.glyphHashEntries[hash];
   if (uVar1 == 0) {
-    s_fcGlob.glyphHashEntries[param_2] = uVar17;
+    s_fcGlob.glyphHashEntries[hash] = uVar17;
   }
   else {
     s_fcGlob.cachedGlyphs[uVar18].next = s_fcGlob.cachedGlyphs[uVar1].next;
@@ -2761,7 +2754,7 @@ CachedGlyph * __cdecl FontCache_CommitGlyph(CachedGlyph *param_1,uint param_2)
 
 CachedGlyph * __cdecl
 FontCache_GetCachedGlyph_Internal_Actual
-          (void *param_1,int param_2,int param_3,FontCacheFXFlags param_4,bool param_5)
+          (void *font,int height,int charCode,FontCacheFXFlags fxFlags,bool allowMissingGlyph)
 
 {
   undefined1 auVar1 [16];
@@ -2770,26 +2763,26 @@ FontCache_GetCachedGlyph_Internal_Actual
   ushort uVar4;
   short sVar5;
   ushort uVar6;
+  uint hash;
   uint uVar7;
-  uint uVar8;
-  int iVar9;
-  CachedGlyph *pCVar10;
-  undefined4 *puVar11;
+  int iVar8;
+  CachedGlyph *pCVar9;
+  undefined4 *puVar10;
+  int iVar11;
   int iVar12;
-  int iVar13;
-  byte *pbVar14;
-  short sVar15;
-  uint uVar16;
-  float *pfVar17;
-  longlong lVar18;
-  int iVar19;
+  byte *pbVar13;
+  short sVar14;
+  uint uVar15;
+  float *pfVar16;
+  longlong lVar17;
+  int iVar18;
+  longlong lVar19;
   longlong lVar20;
-  longlong lVar21;
-  undefined1 auVar22 [16];
-  float fVar23;
+  undefined1 auVar21 [16];
+  float fVar22;
+  undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
-  undefined1 auVar26 [16];
   undefined1 auStackY_208 [32];
   byte local_1b8;
   CachedGlyph local_1a8;
@@ -2829,18 +2822,18 @@ FontCache_GetCachedGlyph_Internal_Actual
                        ASSERT_TYPE_ASSERT,"(s_fcGlob.nextFreeGlyphIndex <= MAX_GLYPHS)","%s");
   }
   local_1b8 = 0;
-  if (param_1 == (void *)0x0) {
+  if (font == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x606,
                        ASSERT_TYPE_ASSERT,"(font)","%s");
   }
-  if ((0x3f < param_2) || ((param_4 & FONT_CACHE_FX_DISTANCE_FIELD) != FONT_CACHE_FX_NONE)) {
+  if ((0x3f < height) || ((fxFlags & FONT_CACHE_FX_DISTANCE_FIELD) != FONT_CACHE_FX_NONE)) {
     local_1b8 = 1;
-    param_4 = FONT_CACHE_FX_DISTANCE_FIELD;
+    fxFlags = FONT_CACHE_FX_DISTANCE_FIELD;
   }
-  uVar2 = truncate_cast<unsigned_char,enum_FontCacheFXFlags>(param_4);
-  uVar7 = FontCache_GetHash(param_1,(ushort)param_2,(ushort)param_3,uVar2);
-  if (0x8fff < uVar7) {
+  uVar2 = truncate_cast<unsigned_char,enum_FontCacheFXFlags>(fxFlags);
+  hash = FontCache_GetHash(font,(ushort)height,(ushort)charCode,uVar2);
+  if (0x8fff < hash) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x610,
                        ASSERT_TYPE_ASSERT,
@@ -2848,31 +2841,31 @@ FontCache_GetCachedGlyph_Internal_Actual
                        "hash doesn\'t index MAX_GLYPH_CACHE_HASHTABLE_ENTRIES\n\t%i not in [0, %i)")
     ;
   }
-  uVar4 = s_fcGlob.glyphHashEntries[uVar7];
+  uVar4 = s_fcGlob.glyphHashEntries[hash];
   if (0x2400 < s_fcGlob.nextFreeGlyphIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x615,
                        ASSERT_TYPE_ASSERT,"(s_fcGlob.nextFreeGlyphIndex <= MAX_GLYPHS)","%s");
   }
   for (; uVar4 != 0; uVar4 = s_fcGlob.cachedGlyphs[uVar4].next) {
-    if (((((uint)s_fcGlob.cachedGlyphs[uVar4].letter == param_3) &&
-         ((uint)s_fcGlob.cachedGlyphs[uVar4].fontHeight == param_2)) &&
-        (s_fcGlob.cachedGlyphs[uVar4].font == param_1)) &&
-       (s_fcGlob.cachedGlyphs[uVar4].fxFlags == param_4)) {
+    if (((((uint)s_fcGlob.cachedGlyphs[uVar4].letter == charCode) &&
+         ((uint)s_fcGlob.cachedGlyphs[uVar4].fontHeight == height)) &&
+        (s_fcGlob.cachedGlyphs[uVar4].font == font)) &&
+       (s_fcGlob.cachedGlyphs[uVar4].fxFlags == fxFlags)) {
       FontCache_TileUpdateLRU(s_fcGlob.cachedGlyphs[uVar4].tile);
       return s_fcGlob.cachedGlyphs + uVar4;
     }
   }
-  uVar8 = FT_Get_Char_Index(param_1,param_3);
-  if (uVar8 == 0) {
-    if (!param_5) {
+  uVar7 = FT_Get_Char_Index(font,charCode);
+  if (uVar7 == 0) {
+    if (!allowMissingGlyph) {
       return (CachedGlyph *)0x0;
     }
-    uVar8 = FT_Get_Char_Index(param_1,0x25a1);
+    uVar7 = FT_Get_Char_Index(font,0x25a1);
   }
-  uVar16 = 0;
+  uVar15 = 0;
   while (0x23fd < s_fcGlob.nextFreeGlyphIndex) {
-    if (99 < uVar16) {
+    if (99 < uVar15) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x63e,
                          ASSERT_TYPE_ASSERT,"",
@@ -2881,7 +2874,7 @@ FontCache_GetCachedGlyph_Internal_Actual
     uVar4 = FontCache_TileGetLRU();
     bVar3 = FontCache_TileFree(uVar4);
     if (!bVar3) {
-      uVar16 = uVar16 + 1;
+      uVar15 = uVar15 + 1;
     }
     if (0x3f < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -2892,76 +2885,76 @@ FontCache_GetCachedGlyph_Internal_Actual
     }
     s_fcGlob.tileArray[uVar4].frameIndex = s_fcGlob.frameIndex;
   }
-  if ((local_1b8 == 0) || (param_2 == 0x40)) {
+  if ((local_1b8 == 0) || (height == 0x40)) {
     local_b0.type = FT_SIZE_REQUEST_TYPE_REAL_DIM;
     local_b0.width = 0;
-    local_b0.height = param_2 << 6;
+    local_b0.height = height << 6;
     local_b0.horiResolution = 0;
     local_b0.vertResolution = 0;
-    FT_Request_Size(param_1,&local_b0);
-    iVar9 = 0x28;
-    if (((*(byte *)((longlong)param_1 + 8) & 4) != 0) || (local_1b8 != 0)) {
-      iVar9 = 8;
+    FT_Request_Size(font,&local_b0);
+    iVar8 = 0x28;
+    if (((*(byte *)((longlong)font + 8) & 4) != 0) || (local_1b8 != 0)) {
+      iVar8 = 8;
     }
-    iVar9 = FT_Load_Glyph(param_1,uVar8,iVar9);
-    if (iVar9 == 0) {
-      lVar21 = *(longlong *)((longlong)param_1 + 0x78);
-      local_14c = *(int *)(lVar21 + 0x38) >> 6;
-      iVar13 = *(int *)(lVar21 + 0x30) >> 6;
-      local_144 = local_14c + iVar13;
-      local_148 = *(int *)(lVar21 + 0x3c) >> 6;
-      iVar12 = *(int *)(lVar21 + 0x34) >> 6;
-      local_140 = local_148 - iVar12;
+    iVar8 = FT_Load_Glyph(font,uVar7,iVar8);
+    if (iVar8 == 0) {
+      lVar20 = *(longlong *)((longlong)font + 0x78);
+      local_14c = *(int *)(lVar20 + 0x38) >> 6;
+      iVar12 = *(int *)(lVar20 + 0x30) >> 6;
+      local_144 = local_14c + iVar12;
+      local_148 = *(int *)(lVar20 + 0x3c) >> 6;
+      iVar11 = *(int *)(lVar20 + 0x34) >> 6;
+      local_140 = local_148 - iVar11;
       local_168[0] = &local_138;
       local_13c = 0;
-      iVar9 = iVar13 + 0x20;
-      local_170 = iVar12 + 0x20;
+      iVar8 = iVar12 + 0x20;
+      local_170 = iVar11 + 0x20;
       if (local_1b8 == 0) {
-        iVar9 = iVar13;
-        local_170 = iVar12;
+        iVar8 = iVar12;
+        local_170 = iVar11;
       }
-      local_16c = iVar9;
-      uVar4 = FontCache_PackGlyph(iVar9 + 4,local_170 + 4,&local_138);
+      local_16c = iVar8;
+      uVar4 = FontCache_PackGlyph(iVar8 + 4,local_170 + 4,&local_138);
       local_138.x = local_138.x + 2;
       local_138.y = local_138.y + 2;
-      uVar16 = local_1b8 ^ 1;
-      iVar13 = uVar16 * 2;
-      iVar12 = *(int *)(*(longlong *)((longlong)param_1 + 0x78) + 0x58);
-      sVar5 = truncate_cast<short,long>((int)((iVar12 >> 0x1f & 0x3fU) + iVar12) >> 6);
+      uVar15 = local_1b8 ^ 1;
+      iVar12 = uVar15 * 2;
+      iVar11 = *(int *)(*(longlong *)((longlong)font + 0x78) + 0x58);
+      sVar5 = truncate_cast<short,long>((int)((iVar11 >> 0x1f & 0x3fU) + iVar11) >> 6);
       local_1a8.dx = sVar5;
-      uVar6 = truncate_cast<unsigned_short,int>(param_2);
+      uVar6 = truncate_cast<unsigned_short,int>(height);
       local_1a8.fontHeight = uVar6;
-      uVar2 = truncate_cast<unsigned_char,enum_FontCacheFXFlags>(param_4);
+      uVar2 = truncate_cast<unsigned_char,enum_FontCacheFXFlags>(fxFlags);
       local_1a8.fxFlags = uVar2;
-      uVar6 = truncate_cast<unsigned_short,int>(param_3);
-      iVar12 = local_170;
-      lVar21 = (longlong)local_170;
+      uVar6 = truncate_cast<unsigned_short,int>(charCode);
+      iVar11 = local_170;
+      lVar20 = (longlong)local_170;
       local_1a8.letter = uVar6;
-      local_1a8.glyphIndex = uVar8;
+      local_1a8.glyphIndex = uVar7;
       local_1a8._32_8_ = local_1a8._32_8_ & 0xffffffffffff0000;
-      uVar6 = truncate_cast<unsigned_short,int>(local_170 + uVar16 * 4);
+      uVar6 = truncate_cast<unsigned_short,int>(local_170 + uVar15 * 4);
       local_1a8.pixelHeight = uVar6;
-      uVar6 = truncate_cast<unsigned_short,int>(iVar9 + uVar16 * 4);
+      uVar6 = truncate_cast<unsigned_short,int>(iVar8 + uVar15 * 4);
       local_1a8.pixelWidth = uVar6;
-      iVar19 = local_14c + uVar16 * -2;
-      local_1a8.t0 = (float)(int)(local_138.y + uVar16 * -2) * 0.00048828125;
-      local_1a8.s0 = (float)(int)(local_138.x + uVar16 * -2) * 0.00048828125;
-      local_1a8.t1 = (float)(local_138.y + iVar13 + iVar12) * 0.00048828125;
-      local_1a8.s1 = (float)(local_138.x + iVar13 + iVar9) * 0.00048828125;
-      sVar5 = (short)iVar19;
-      local_1a8.font = param_1;
-      if (0xffff < iVar19 + 0x8000U) {
+      iVar18 = local_14c + uVar15 * -2;
+      local_1a8.t0 = (float)(int)(local_138.y + uVar15 * -2) * 0.00048828125;
+      local_1a8.s0 = (float)(int)(local_138.x + uVar15 * -2) * 0.00048828125;
+      local_1a8.t1 = (float)(local_138.y + iVar12 + iVar11) * 0.00048828125;
+      local_1a8.s1 = (float)(local_138.x + iVar12 + iVar8) * 0.00048828125;
+      sVar5 = (short)iVar18;
+      local_1a8.font = font;
+      if (0xffff < iVar18 + 0x8000U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      iVar9 = *(int *)(*(longlong *)((longlong)param_1 + 0x80) + 0x24);
+      iVar8 = *(int *)(*(longlong *)((longlong)font + 0x80) + 0x24);
       local_1a8.tile = uVar4;
-      sVar15 = (((short)((int)((iVar9 >> 0x1f & 0x3fU) + iVar9) >> 6) - (short)iVar13) -
-               (ushort)param_2) - (short)local_148;
-      local_1a8.y0 = sVar15;
+      sVar14 = (((short)((int)((iVar8 >> 0x1f & 0x3fU) + iVar8) >> 6) - (short)iVar12) -
+               (ushort)height) - (short)local_148;
+      local_1a8.y0 = sVar14;
       local_1a8.x0 = sVar5;
-      local_1a8.hash = uVar7;
+      local_1a8.hash = hash;
       FontCache_GetPixels(&local_158,&local_150);
       if (local_158 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2989,22 +2982,22 @@ FontCache_GetCachedGlyph_Internal_Actual
       local_dc = local_148;
       local_f0 = local_168;
       local_108 = (undefined1  [16])0x0;
-      if (*(int *)(*(longlong *)((longlong)param_1 + 0x78) + 0x60) != 0x6f75746c) {
+      if (*(int *)(*(longlong *)((longlong)font + 0x78) + 0x60) != 0x6f75746c) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x6ec,
                            ASSERT_TYPE_ASSERT,"(face->glyph->format == FT_GLYPH_FORMAT_OUTLINE)",
                            "%s");
       }
-      FT_Outline_Render(s_ftLibrary,(FT_Outline_ *)(*(longlong *)((longlong)param_1 + 0x78) + 0x98),
+      FT_Outline_Render(s_ftLibrary,(FT_Outline_ *)(*(longlong *)((longlong)font + 0x78) + 0x98),
                         (FT_Raster_Params_ *)local_128);
       if (local_1b8 != 0) {
         local_d8.shift = 0;
         local_d8.delta = 0;
-        lVar20 = (longlong)local_16c;
+        lVar19 = (longlong)local_16c;
         local_d8.move_to = FontCache_OutlineDecompose_MoveTo;
         local_d8.line_to._0_4_ = 0x422b9680;
         local_d8.line_to._4_4_ = 1;
-        local_128._12_4_ = iVar12;
+        local_128._12_4_ = iVar11;
         local_128._8_4_ = local_16c;
         local_d8.conic_to._0_4_ = 0x422b8b40;
         local_d8.conic_to._4_4_ = 1;
@@ -3013,165 +3006,165 @@ FontCache_GetCachedGlyph_Internal_Actual
         local_128._16_4_ = local_144;
         local_128._28_4_ = local_140;
         local_128._24_4_ = local_148;
-        uVar8 = local_16c + 7U & 0xfffffff8;
-        local_108._0_4_ = uVar8;
-        puVar11 = ntl::nxheap::allocate((nxheap *)&s_ftHeap,(int)uVar8 * lVar21 * 4,0x20,true);
-        auVar25 = local_108;
-        local_108._8_8_ = puVar11;
-        auVar22 = local_108;
-        if ((undefined4 *)((longlong)puVar11 + 0x1fU & 0xffffffffffffffe0) != puVar11) {
+        uVar7 = local_16c + 7U & 0xfffffff8;
+        local_108._0_4_ = uVar7;
+        puVar10 = ntl::nxheap::allocate((nxheap *)&s_ftHeap,(int)uVar7 * lVar20 * 4,0x20,true);
+        auVar24 = local_108;
+        local_108._8_8_ = puVar10;
+        auVar21 = local_108;
+        if ((undefined4 *)((longlong)puVar10 + 0x1fU & 0xffffffffffffffe0) != puVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x709,
                              ASSERT_TYPE_ASSERT,
                              "(( ( ( reinterpret_cast<uintptr_t>( decomposeData.dist ) ) + ( 32 ) - 1 ) & ( ~( ( 32 ) - 1 ) ) ) == reinterpret_cast<uintptr_t>( decomposeData.dist ))"
                              ,"%s");
         }
-        if ((undefined4 *)((longlong)puVar11 + 0x1fU & 0xffffffffffffffe0) != puVar11) {
+        if ((undefined4 *)((longlong)puVar10 + 0x1fU & 0xffffffffffffffe0) != puVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x70e,
                              ASSERT_TYPE_ASSERT,
                              "(( ( ( reinterpret_cast<uintptr_t>( decomposeData.dist ) ) + ( 32 ) - 1 ) & ( ~( ( 32 ) - 1 ) ) ) == reinterpret_cast<uintptr_t>( decomposeData.dist ))"
                              ,"%s");
         }
-        local_108._0_4_ = auVar25._0_4_;
-        if (0 < local_108._0_4_ * iVar12) {
-          for (lVar21 = (longlong)(local_108._0_4_ * iVar12); lVar21 != 0; lVar21 = lVar21 + -1) {
-            *puVar11 = 0x45000000;
-            puVar11 = puVar11 + 1;
+        local_108._0_4_ = auVar24._0_4_;
+        if (0 < local_108._0_4_ * iVar11) {
+          for (lVar20 = (longlong)(local_108._0_4_ * iVar11); lVar20 != 0; lVar20 = lVar20 + -1) {
+            *puVar10 = 0x45000000;
+            puVar10 = puVar10 + 1;
           }
         }
-        local_108 = auVar22;
+        local_108 = auVar21;
         FT_Outline_Decompose
-                  ((FT_Outline_ *)(*(longlong *)((longlong)param_1 + 0x78) + 0x98),&local_d8,
-                   local_128);
-        if (local_138.y < local_138.y + iVar12) {
-          auVar25._0_12_ = ZEXT812(0);
-          auVar25._12_4_ = 0;
-          iVar9 = local_138.y;
+                  ((FT_Outline_ *)(*(longlong *)((longlong)font + 0x78) + 0x98),&local_d8,local_128)
+        ;
+        if (local_138.y < local_138.y + iVar11) {
+          auVar24._0_12_ = ZEXT812(0);
+          auVar24._12_4_ = 0;
+          iVar8 = local_138.y;
           do {
-            iVar13 = (iVar9 - local_138.y) * local_108._0_4_;
-            uVar8 = iVar9 * local_150 + local_138.x;
-            auVar22 = SUB6416(ZEXT464(0x41000000),0);
-            auVar26 = SUB6416(ZEXT464(0xc1000000),0);
-            auVar24 = SUB6416(ZEXT464(0x437f0000),0);
-            lVar21 = 0;
-            if (3 < lVar20) {
-              pfVar17 = (float *)(local_108._8_8_ + (longlong)iVar13 * 4 + 8);
+            iVar12 = (iVar8 - local_138.y) * local_108._0_4_;
+            uVar7 = iVar8 * local_150 + local_138.x;
+            auVar21 = SUB6416(ZEXT464(0x41000000),0);
+            auVar25 = SUB6416(ZEXT464(0xc1000000),0);
+            auVar23 = SUB6416(ZEXT464(0x437f0000),0);
+            lVar20 = 0;
+            if (3 < lVar19) {
+              pfVar16 = (float *)(local_108._8_8_ + (longlong)iVar12 * 4 + 8);
               do {
                 auVar1 = vpcmpgtd_avx(ZEXT416(0x80),
                                       ZEXT116(*(byte *)((longlong)local_158 +
-                                                       lVar21 + (ulonglong)uVar8)));
-                auVar1 = vblendvps_avx(auVar22,auVar26,auVar1);
-                auVar1 = vminss_avx(ZEXT416((uint)(auVar1._0_4_ * pfVar17[-2] + 128.0)),auVar24);
-                auVar1 = vmaxss_avx(auVar1,auVar25);
-                *(char *)((longlong)local_158 + lVar21 + (ulonglong)uVar8) = (char)(int)auVar1._0_4_
+                                                       lVar20 + (ulonglong)uVar7)));
+                auVar1 = vblendvps_avx(auVar21,auVar25,auVar1);
+                auVar1 = vminss_avx(ZEXT416((uint)(auVar1._0_4_ * pfVar16[-2] + 128.0)),auVar23);
+                auVar1 = vmaxss_avx(auVar1,auVar24);
+                *(char *)((longlong)local_158 + lVar20 + (ulonglong)uVar7) = (char)(int)auVar1._0_4_
                 ;
                 auVar1 = vpcmpgtd_avx(ZEXT416(0x80),
                                       ZEXT116(*(byte *)((longlong)local_158 +
-                                                       lVar21 + (ulonglong)uVar8 + 1)));
-                auVar1 = vblendvps_avx(auVar22,auVar26,auVar1);
-                auVar1 = vminss_avx(ZEXT416((uint)(auVar1._0_4_ * pfVar17[-1] + 128.0)),auVar24);
-                auVar1 = vmaxss_avx(auVar1,auVar25);
-                *(char *)((longlong)local_158 + lVar21 + (ulonglong)uVar8 + 1) =
+                                                       lVar20 + (ulonglong)uVar7 + 1)));
+                auVar1 = vblendvps_avx(auVar21,auVar25,auVar1);
+                auVar1 = vminss_avx(ZEXT416((uint)(auVar1._0_4_ * pfVar16[-1] + 128.0)),auVar23);
+                auVar1 = vmaxss_avx(auVar1,auVar24);
+                *(char *)((longlong)local_158 + lVar20 + (ulonglong)uVar7 + 1) =
                      (char)(int)auVar1._0_4_;
                 auVar1 = vpcmpgtd_avx(ZEXT416(0x80),
                                       ZEXT116(*(byte *)((longlong)local_158 +
-                                                       lVar21 + (ulonglong)uVar8 + 2)));
-                auVar1 = vblendvps_avx(ZEXT416((uint)(*pfVar17 * 8.0)),
-                                       ZEXT416((uint)-(*pfVar17 * 8.0)),auVar1);
-                auVar1 = vminss_avx(ZEXT416((uint)(auVar1._0_4_ + 128.0)),auVar24);
-                auVar1 = vmaxss_avx(auVar1,auVar25);
-                *(char *)((longlong)local_158 + lVar21 + (ulonglong)uVar8 + 2) =
+                                                       lVar20 + (ulonglong)uVar7 + 2)));
+                auVar1 = vblendvps_avx(ZEXT416((uint)(*pfVar16 * 8.0)),
+                                       ZEXT416((uint)-(*pfVar16 * 8.0)),auVar1);
+                auVar1 = vminss_avx(ZEXT416((uint)(auVar1._0_4_ + 128.0)),auVar23);
+                auVar1 = vmaxss_avx(auVar1,auVar24);
+                *(char *)((longlong)local_158 + lVar20 + (ulonglong)uVar7 + 2) =
                      (char)(int)auVar1._0_4_;
                 auVar1 = vpcmpgtd_avx(ZEXT416(0x80),
                                       ZEXT116(*(byte *)((longlong)local_158 +
-                                                       lVar21 + (ulonglong)uVar8 + 3)));
-                auVar1 = vblendvps_avx(ZEXT416((uint)(pfVar17[1] * 8.0)),
-                                       ZEXT416((uint)-(pfVar17[1] * 8.0)),auVar1);
-                auVar1 = vminss_avx(ZEXT416((uint)(auVar1._0_4_ + 128.0)),auVar24);
-                auVar1 = vmaxss_avx(auVar1,auVar25);
-                *(char *)((longlong)local_158 + lVar21 + (ulonglong)uVar8 + 3) =
+                                                       lVar20 + (ulonglong)uVar7 + 3)));
+                auVar1 = vblendvps_avx(ZEXT416((uint)(pfVar16[1] * 8.0)),
+                                       ZEXT416((uint)-(pfVar16[1] * 8.0)),auVar1);
+                auVar1 = vminss_avx(ZEXT416((uint)(auVar1._0_4_ + 128.0)),auVar23);
+                auVar1 = vmaxss_avx(auVar1,auVar24);
+                *(char *)((longlong)local_158 + lVar20 + (ulonglong)uVar7 + 3) =
                      (char)(int)auVar1._0_4_;
-                lVar21 = lVar21 + 4;
-                pfVar17 = pfVar17 + 4;
-              } while (lVar21 < lVar20 + -3);
+                lVar20 = lVar20 + 4;
+                pfVar16 = pfVar16 + 4;
+              } while (lVar20 < lVar19 + -3);
             }
-            if (lVar21 < lVar20) {
-              lVar18 = lVar20 - lVar21;
-              pbVar14 = (byte *)((longlong)local_158 + lVar21 + (ulonglong)uVar8);
-              pfVar17 = (float *)(local_108._8_8_ + lVar21 * 4 + (longlong)iVar13 * 4);
+            if (lVar20 < lVar19) {
+              lVar17 = lVar19 - lVar20;
+              pbVar13 = (byte *)((longlong)local_158 + lVar20 + (ulonglong)uVar7);
+              pfVar16 = (float *)(local_108._8_8_ + lVar20 * 4 + (longlong)iVar12 * 4);
               do {
-                auVar1 = vpcmpgtd_avx(ZEXT416(0x80),ZEXT116(*pbVar14));
-                auVar1 = vblendvps_avx(auVar22,auVar26,auVar1);
-                auVar1 = vminss_avx(ZEXT416((uint)(auVar1._0_4_ * *pfVar17 + 128.0)),auVar24);
-                auVar1 = vmaxss_avx(auVar1,auVar25);
-                *pbVar14 = (byte)(int)auVar1._0_4_;
-                lVar18 = lVar18 + -1;
-                pbVar14 = pbVar14 + 1;
-                pfVar17 = pfVar17 + 1;
-              } while (lVar18 != 0);
+                auVar1 = vpcmpgtd_avx(ZEXT416(0x80),ZEXT116(*pbVar13));
+                auVar1 = vblendvps_avx(auVar21,auVar25,auVar1);
+                auVar1 = vminss_avx(ZEXT416((uint)(auVar1._0_4_ * *pfVar16 + 128.0)),auVar23);
+                auVar1 = vmaxss_avx(auVar1,auVar24);
+                *pbVar13 = (byte)(int)auVar1._0_4_;
+                lVar17 = lVar17 + -1;
+                pbVar13 = pbVar13 + 1;
+                pfVar16 = pfVar16 + 1;
+              } while (lVar17 != 0);
             }
-            iVar9 = iVar9 + 1;
-          } while (iVar9 < local_138.y + iVar12);
+            iVar8 = iVar8 + 1;
+          } while (iVar8 < local_138.y + iVar11);
         }
         ntl::nxheap::free((nxheap *)&s_ftHeap,(void *)local_108._8_8_);
-        local_1a8.y0 = sVar15 + -0x10;
+        local_1a8.y0 = sVar14 + -0x10;
         local_1a8.x0 = sVar5 + -0x10;
       }
       goto LAB_1422b7a04;
     }
   }
   else {
-    if (param_3 == 0xa0) {
-      param_3 = 0x20;
+    if (charCode == 0xa0) {
+      charCode = 0x20;
     }
-    pCVar10 = FontCache_GetCachedGlyph_Internal_Actual
-                        (param_1,0x40,param_3,FONT_CACHE_FX_DISTANCE_FIELD,true);
-    local_1a8.font = pCVar10->font;
-    local_1a8.s0 = pCVar10->s0;
-    local_1a8.t0 = pCVar10->t0;
-    local_1a8.s1 = pCVar10->s1;
-    local_1a8.t1 = pCVar10->t1;
-    local_1a8.glyphIndex = pCVar10->glyphIndex;
-    local_1a8.hash = pCVar10->hash;
-    local_1a8.next = pCVar10->next;
-    local_1a8.tile = pCVar10->tile;
-    local_1a8.letter = pCVar10->letter;
-    local_1a8.fontHeight = pCVar10->fontHeight;
-    local_1a8.x0 = pCVar10->x0;
-    local_1a8.y0 = pCVar10->y0;
-    local_1a8.pixelWidth = pCVar10->pixelWidth;
-    local_1a8.pixelHeight = pCVar10->pixelHeight;
-    local_1a8.dx = pCVar10->dx;
-    local_1a8.fxFlags = pCVar10->fxFlags;
-    local_1a8._51_5_ = *(undefined5 *)&pCVar10->field_0x33;
+    pCVar9 = FontCache_GetCachedGlyph_Internal_Actual
+                       (font,0x40,charCode,FONT_CACHE_FX_DISTANCE_FIELD,true);
+    local_1a8.font = pCVar9->font;
+    local_1a8.s0 = pCVar9->s0;
+    local_1a8.t0 = pCVar9->t0;
+    local_1a8.s1 = pCVar9->s1;
+    local_1a8.t1 = pCVar9->t1;
+    local_1a8.glyphIndex = pCVar9->glyphIndex;
+    local_1a8.hash = pCVar9->hash;
+    local_1a8.next = pCVar9->next;
+    local_1a8.tile = pCVar9->tile;
+    local_1a8.letter = pCVar9->letter;
+    local_1a8.fontHeight = pCVar9->fontHeight;
+    local_1a8.x0 = pCVar9->x0;
+    local_1a8.y0 = pCVar9->y0;
+    local_1a8.pixelWidth = pCVar9->pixelWidth;
+    local_1a8.pixelHeight = pCVar9->pixelHeight;
+    local_1a8.dx = pCVar9->dx;
+    local_1a8.fxFlags = pCVar9->fxFlags;
+    local_1a8._51_5_ = *(undefined5 *)&pCVar9->field_0x33;
     local_d8.move_to = (_func___cdecl_int_FT_Vector__ptr_void_ptr *)0x1;
-    local_d8.line_to._0_4_ = param_2 << 6;
+    local_d8.line_to._0_4_ = height << 6;
     local_d8.line_to._4_4_ = 0;
     local_d8.conic_to._0_4_ = 0;
-    FT_Request_Size(param_1,(FT_Size_RequestRec_ *)&local_d8);
-    iVar9 = FT_Load_Glyph(param_1,uVar8,~(*(int *)((longlong)param_1 + 8) << 3) & 0x20U | 8);
-    if (iVar9 == 0) {
-      fVar23 = (float)param_2;
-      uVar4 = truncate_cast<unsigned_short,int>(param_2);
+    FT_Request_Size(font,(FT_Size_RequestRec_ *)&local_d8);
+    iVar8 = FT_Load_Glyph(font,uVar7,~(*(int *)((longlong)font + 8) << 3) & 0x20U | 8);
+    if (iVar8 == 0) {
+      fVar22 = (float)height;
+      uVar4 = truncate_cast<unsigned_short,int>(height);
       local_1a8.fontHeight = uVar4;
-      iVar9 = *(int *)(*(longlong *)((longlong)param_1 + 0x78) + 0x58);
-      sVar5 = truncate_cast<short,long>((int)((iVar9 >> 0x1f & 0x3fU) + iVar9) >> 6);
-      lVar21 = *(longlong *)((longlong)param_1 + 0x78);
+      iVar8 = *(int *)(*(longlong *)((longlong)font + 0x78) + 0x58);
+      sVar5 = truncate_cast<short,long>((int)((iVar8 >> 0x1f & 0x3fU) + iVar8) >> 6);
+      lVar20 = *(longlong *)((longlong)font + 0x78);
       local_1a8.dx = sVar5;
-      local_1a8.pixelHeight = (ushort)(int)((float)(*(int *)(lVar21 + 0x34) >> 6) + fVar23 * 0.5);
-      local_1a8.pixelWidth = (ushort)(int)((float)(*(int *)(lVar21 + 0x30) >> 6) + fVar23 * 0.5);
-      iVar9 = *(int *)(*(longlong *)((longlong)param_1 + 0x80) + 0x24);
+      local_1a8.pixelHeight = (ushort)(int)((float)(*(int *)(lVar20 + 0x34) >> 6) + fVar22 * 0.5);
+      local_1a8.pixelWidth = (ushort)(int)((float)(*(int *)(lVar20 + 0x30) >> 6) + fVar22 * 0.5);
+      iVar8 = *(int *)(*(longlong *)((longlong)font + 0x80) + 0x24);
       local_1a8._32_8_ = local_1a8._32_8_ & 0xffffffffffff0000;
-      local_1a8.hash = uVar7;
-      local_1a8.glyphIndex = uVar8;
-      local_1a8.y0 = (short)(int)((float)((((int)(iVar9 + (iVar9 >> 0x1f & 0x3fU)) >> 6) -
-                                          (*(int *)(lVar21 + 0x3c) >> 6)) - param_2) - fVar23 * 0.25
-                                 );
-      local_1a8.x0 = (short)(int)((float)(*(int *)(lVar21 + 0x38) >> 6) - fVar23 * 0.25);
+      local_1a8.hash = hash;
+      local_1a8.glyphIndex = uVar7;
+      local_1a8.y0 = (short)(int)((float)((((int)(iVar8 + (iVar8 >> 0x1f & 0x3fU)) >> 6) -
+                                          (*(int *)(lVar20 + 0x3c) >> 6)) - height) - fVar22 * 0.25)
+      ;
+      local_1a8.x0 = (short)(int)((float)(*(int *)(lVar20 + 0x38) >> 6) - fVar22 * 0.25);
 LAB_1422b7a04:
-      pCVar10 = FontCache_CommitGlyph(&local_1a8,uVar7);
-      return pCVar10;
+      pCVar9 = FontCache_CommitGlyph(&local_1a8,hash);
+      return pCVar9;
     }
   }
   return (CachedGlyph *)0x0;
@@ -3197,8 +3190,8 @@ LAB_1422b7a04:
 
 bool __cdecl
 FontCache_GetCachedGlyph
-          (TTFDef *param_1,int param_2,int param_3,FontCacheFXFlags param_4,bool param_5,
-          CachedGlyph *param_6)
+          (TTFDef *ttf,int height,int charCode,FontCacheFXFlags fontCacheFXFlags,
+          bool allowMissingGlyph,CachedGlyph *glyphOut)
 
 {
   float fVar1;
@@ -3221,20 +3214,20 @@ FontCache_GetCachedGlyph
   undefined8 uVar18;
   int iVar19;
   CachedGlyph *pCVar20;
-  FT_FaceRec_ *pFVar21;
-  bool bVar22;
+  FT_FaceRec_ *font;
+  bool bVar21;
   FT_FaceRec_ *local_res8;
   
-  if (param_1 == (TTFDef *)0x0) {
+  if (ttf == (TTFDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x79f,
                        ASSERT_TYPE_ASSERT,"(ttf)","%s");
   }
   FontCache_Lock();
   pCVar20 = (CachedGlyph *)0x0;
-  bVar22 = false;
-  pFVar21 = param_1->ftFace;
-  if (param_1->ftFace == (FT_FaceRec_ *)0x0) {
+  bVar21 = false;
+  font = ttf->ftFace;
+  if (ttf->ftFace == (FT_FaceRec_ *)0x0) {
     if (s_ftLibrary == (FT_LibraryRec_ *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x810,
@@ -3246,13 +3239,13 @@ FontCache_GetCachedGlyph
                          ASSERT_TYPE_ASSERT,"( ( s_fcGlob.fontCacheIsLocked == 1 ) )",
                          "( s_fcGlob.fontCacheIsLocked ) = %i");
     }
-    pFVar21 = param_1->ftFace;
-    if (param_1->ftFace != (FT_FaceRec_ *)0x0) goto LAB_1422b6c1c;
-    iVar19 = FT_New_Memory_Face(s_ftLibrary,(uchar *)param_1->file,param_1->fileLen,0,&local_res8);
+    font = ttf->ftFace;
+    if (ttf->ftFace != (FT_FaceRec_ *)0x0) goto LAB_1422b6c1c;
+    iVar19 = FT_New_Memory_Face(s_ftLibrary,(uchar *)ttf->file,ttf->fileLen,0,&local_res8);
     if (iVar19 == 0) {
       if ((local_res8->face_flags & 1) != 0) {
-        param_1->ftFace = local_res8;
-        pFVar21 = local_res8;
+        ttf->ftFace = local_res8;
+        font = local_res8;
         goto LAB_1422b6c1c;
       }
       FT_Done_Face(local_res8);
@@ -3260,25 +3253,26 @@ FontCache_GetCachedGlyph
   }
   else {
 LAB_1422b6c1c:
-    if (param_3 == 0xa0) {
-      param_3 = 0x20;
+    if (charCode == 0xa0) {
+      charCode = 0x20;
     }
-    pCVar20 = FontCache_GetCachedGlyph_Internal_Actual(pFVar21,param_2,param_3,param_4,param_5);
+    pCVar20 = FontCache_GetCachedGlyph_Internal_Actual
+                        (font,height,charCode,fontCacheFXFlags,allowMissingGlyph);
     if (pCVar20 != (CachedGlyph *)0x0) {
-      if (param_6 != (CachedGlyph *)0x0) {
+      if (glyphOut != (CachedGlyph *)0x0) {
         fVar1 = pCVar20->s0;
         fVar2 = pCVar20->t0;
         fVar3 = pCVar20->s1;
         fVar4 = pCVar20->t1;
         iVar19 = pCVar20->glyphIndex;
         uVar5 = pCVar20->hash;
-        param_6->font = pCVar20->font;
-        param_6->s0 = fVar1;
-        param_6->t0 = fVar2;
-        param_6->s1 = fVar3;
-        param_6->t1 = fVar4;
-        param_6->glyphIndex = iVar19;
-        param_6->hash = uVar5;
+        glyphOut->font = pCVar20->font;
+        glyphOut->s0 = fVar1;
+        glyphOut->t0 = fVar2;
+        glyphOut->s1 = fVar3;
+        glyphOut->t1 = fVar4;
+        glyphOut->glyphIndex = iVar19;
+        glyphOut->hash = uVar5;
         uVar6 = pCVar20->tile;
         uVar7 = pCVar20->letter;
         uVar8 = pCVar20->fontHeight;
@@ -3286,65 +3280,65 @@ LAB_1422b6c1c:
         sVar10 = pCVar20->y0;
         uVar11 = pCVar20->pixelWidth;
         uVar12 = pCVar20->pixelHeight;
-        param_6->next = pCVar20->next;
-        param_6->tile = uVar6;
-        param_6->letter = uVar7;
-        param_6->fontHeight = uVar8;
-        param_6->x0 = sVar9;
-        param_6->y0 = sVar10;
-        param_6->pixelWidth = uVar11;
-        param_6->pixelHeight = uVar12;
+        glyphOut->next = pCVar20->next;
+        glyphOut->tile = uVar6;
+        glyphOut->letter = uVar7;
+        glyphOut->fontHeight = uVar8;
+        glyphOut->x0 = sVar9;
+        glyphOut->y0 = sVar10;
+        glyphOut->pixelWidth = uVar11;
+        glyphOut->pixelHeight = uVar12;
         uVar13 = pCVar20->fxFlags;
         uVar14 = *(undefined5 *)&pCVar20->field_0x33;
-        param_6->dx = pCVar20->dx;
-        param_6->fxFlags = uVar13;
-        *(undefined5 *)&param_6->field_0x33 = uVar14;
+        glyphOut->dx = pCVar20->dx;
+        glyphOut->fxFlags = uVar13;
+        *(undefined5 *)&glyphOut->field_0x33 = uVar14;
       }
-      bVar22 = true;
+      bVar21 = true;
       goto LAB_1422b6cec;
     }
   }
   uVar15 = s_fcGlob.cachedGlyphs[1]._24_8_;
   uVar18 = s_fcGlob.cachedGlyphs[1]._16_8_;
   uVar17 = s_fcGlob.cachedGlyphs[1]._8_8_;
-  if (param_5) {
+  if (allowMissingGlyph) {
     if (s_fcGlob.nextFreeGlyphIndex < 2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x7ba,
                          ASSERT_TYPE_ASSERT,"(s_fcGlob.nextFreeGlyphIndex > 1)","%s");
     }
-    if (param_6 != (CachedGlyph *)0x0) {
-      param_6->font = s_fcGlob.cachedGlyphs[1].font;
+    if (glyphOut != (CachedGlyph *)0x0) {
+      glyphOut->font = s_fcGlob.cachedGlyphs[1].font;
       uVar16 = s_fcGlob.cachedGlyphs[1]._8_8_;
       s_fcGlob.cachedGlyphs[1].s0 = (float)uVar17;
       s_fcGlob.cachedGlyphs[1].t0 = SUB84(uVar17,4);
       fVar1 = s_fcGlob.cachedGlyphs[1].t0;
-      param_6->s0 = s_fcGlob.cachedGlyphs[1].s0;
+      glyphOut->s0 = s_fcGlob.cachedGlyphs[1].s0;
       s_fcGlob.cachedGlyphs[1]._8_8_ = uVar16;
       uVar17 = s_fcGlob.cachedGlyphs[1]._16_8_;
-      param_6->t0 = fVar1;
+      glyphOut->t0 = fVar1;
       s_fcGlob.cachedGlyphs[1].s1 = (float)uVar18;
       s_fcGlob.cachedGlyphs[1].t1 = SUB84(uVar18,4);
       fVar1 = s_fcGlob.cachedGlyphs[1].t1;
-      param_6->s1 = s_fcGlob.cachedGlyphs[1].s1;
+      glyphOut->s1 = s_fcGlob.cachedGlyphs[1].s1;
       s_fcGlob.cachedGlyphs[1]._16_8_ = uVar17;
       uVar17 = s_fcGlob.cachedGlyphs[1]._24_8_;
-      param_6->t1 = fVar1;
+      glyphOut->t1 = fVar1;
       s_fcGlob.cachedGlyphs[1].glyphIndex = (int)uVar15;
       s_fcGlob.cachedGlyphs[1].hash = SUB84(uVar15,4);
       uVar5 = s_fcGlob.cachedGlyphs[1].hash;
-      param_6->glyphIndex = s_fcGlob.cachedGlyphs[1].glyphIndex;
+      glyphOut->glyphIndex = s_fcGlob.cachedGlyphs[1].glyphIndex;
       s_fcGlob.cachedGlyphs[1]._24_8_ = uVar17;
       uVar17 = s_fcGlob.cachedGlyphs[1]._40_8_;
-      param_6->hash = uVar5;
+      glyphOut->hash = uVar5;
       uVar6 = s_fcGlob.cachedGlyphs[1].tile;
       uVar7 = s_fcGlob.cachedGlyphs[1].letter;
       uVar8 = s_fcGlob.cachedGlyphs[1].fontHeight;
-      param_6->next = s_fcGlob.cachedGlyphs[1].next;
+      glyphOut->next = s_fcGlob.cachedGlyphs[1].next;
       uVar18 = s_fcGlob.cachedGlyphs[1]._40_8_;
-      param_6->tile = uVar6;
-      param_6->letter = uVar7;
-      param_6->fontHeight = uVar8;
+      glyphOut->tile = uVar6;
+      glyphOut->letter = uVar7;
+      glyphOut->fontHeight = uVar8;
       s_fcGlob.cachedGlyphs[1].x0 = (short)uVar17;
       s_fcGlob.cachedGlyphs[1].y0 = SUB82(uVar17,2);
       sVar9 = s_fcGlob.cachedGlyphs[1].y0;
@@ -3352,16 +3346,16 @@ LAB_1422b6c1c:
       uVar6 = s_fcGlob.cachedGlyphs[1].pixelWidth;
       s_fcGlob.cachedGlyphs[1].pixelHeight = SUB82(uVar17,6);
       uVar7 = s_fcGlob.cachedGlyphs[1].pixelHeight;
-      param_6->x0 = s_fcGlob.cachedGlyphs[1].x0;
+      glyphOut->x0 = s_fcGlob.cachedGlyphs[1].x0;
       s_fcGlob.cachedGlyphs[1]._40_8_ = uVar18;
-      param_6->y0 = sVar9;
-      param_6->pixelWidth = uVar6;
-      param_6->pixelHeight = uVar7;
+      glyphOut->y0 = sVar9;
+      glyphOut->pixelWidth = uVar6;
+      glyphOut->pixelHeight = uVar7;
       uVar13 = s_fcGlob.cachedGlyphs[1].fxFlags;
       uVar14 = s_fcGlob.cachedGlyphs[1]._51_5_;
-      param_6->dx = s_fcGlob.cachedGlyphs[1].dx;
-      param_6->fxFlags = uVar13;
-      *(undefined5 *)&param_6->field_0x33 = uVar14;
+      glyphOut->dx = s_fcGlob.cachedGlyphs[1].dx;
+      glyphOut->fxFlags = uVar13;
+      *(undefined5 *)&glyphOut->field_0x33 = uVar14;
     }
   }
 LAB_1422b6cec:
@@ -3373,8 +3367,8 @@ LAB_1422b6cec:
   }
   s_fcGlob.fontCacheIsLocked = 0;
   Sys_LeaveCriticalSection(CRITSECT_FONT_CACHE);
-  if ((bVar22 == false) && (param_5)) {
-    if (param_1->ftFace == (void *)0x0) {
+  if ((bVar21 == false) && (allowMissingGlyph)) {
+    if (ttf->ftFace == (void *)0x0) {
       Com_PrintError(8,"Error loading font: %s. Using placeholder glyph so expect text corruption\n"
                     );
     }
@@ -3384,7 +3378,7 @@ LAB_1422b6cec:
                     );
     }
   }
-  return bVar22;
+  return bVar21;
 }
 
 
@@ -3395,49 +3389,49 @@ LAB_1422b6cec:
 /* WARNING: Enum "FT_Encoding_": Some values do not have unique names */
 
 int __cdecl
-FontCache_GetKerningAmount(TTFDef *param_1,int param_2,CachedGlyph *param_3,CachedGlyph *param_4)
+FontCache_GetKerningAmount(TTFDef *ttf,int height,CachedGlyph *prevGlyph,CachedGlyph *nextGlyph)
 
 {
-  FT_FaceRec_ *pFVar1;
+  FT_FaceRec_ *face;
+  int iVar1;
   int iVar2;
-  int iVar3;
   undefined1 auStackY_98 [32];
   FT_Vector_ local_68;
   FT_Size_RequestRec_ local_60;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
-  iVar3 = 0;
-  if (param_1 == (TTFDef *)0x0) {
+  iVar2 = 0;
+  if (ttf == (TTFDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x7db,
                        ASSERT_TYPE_ASSERT,"(ttf)","%s");
   }
-  if (param_1->ftFace == (void *)0x0) {
+  if (ttf->ftFace == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x7dc,
                        ASSERT_TYPE_ASSERT,"(ttf->ftFace)","%s");
   }
   FontCache_Lock();
-  pFVar1 = param_1->ftFace;
-  local_60.height = param_2 << 6;
+  face = ttf->ftFace;
+  local_60.height = height << 6;
   local_60.type = FT_SIZE_REQUEST_TYPE_REAL_DIM;
   local_60.width = 0;
   local_60.horiResolution = 0;
   local_60.vertResolution = 0;
-  FT_Request_Size(pFVar1,&local_60);
-  iVar2 = 0;
-  if ((param_3 != (CachedGlyph *)0x0) && (param_4 != (CachedGlyph *)0x0)) {
-    iVar2 = FT_Get_Kerning(pFVar1,param_3->glyphIndex,param_4->glyphIndex,0,&local_68);
-    if (iVar2 == 0) {
-      iVar3 = (int)((local_68.x >> 0x1f & 0x3fU) + local_68.x) >> 6;
+  FT_Request_Size(face,&local_60);
+  iVar1 = 0;
+  if ((prevGlyph != (CachedGlyph *)0x0) && (nextGlyph != (CachedGlyph *)0x0)) {
+    iVar1 = FT_Get_Kerning(face,prevGlyph->glyphIndex,nextGlyph->glyphIndex,0,&local_68);
+    if (iVar1 == 0) {
+      iVar2 = (int)((local_68.x >> 0x1f & 0x3fU) + local_68.x) >> 6;
     }
   }
   FontCache_Unlock();
-  if (iVar2 != 0) {
+  if (iVar1 != 0) {
     Com_PrintError(8,"Failed to load kerning from font!\n");
   }
-  return iVar3;
+  return iVar2;
 }
 
 
@@ -3447,20 +3441,20 @@ FontCache_GetKerningAmount(TTFDef *param_1,int param_2,CachedGlyph *param_3,Cach
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl FontCache_SetCacheClearCallback(_func___cdecl_void *param_1)
+void __cdecl FontCache_SetCacheClearCallback(_func___cdecl_void *callback)
 
 {
-  s_fcGlob.fontCacheClearCallback = param_1;
+  s_fcGlob.fontCacheClearCallback = callback;
   return;
 }
 
 
 // 1422B6900  FontCache_DoesGlyphUseDistanceField  (gfx_d3d/r_fontcache.cpp:2100)
 
-bool __cdecl FontCache_DoesGlyphUseDistanceField(int param_1)
+bool __cdecl FontCache_DoesGlyphUseDistanceField(int height)
 
 {
-  return 0x3f < param_1;
+  return 0x3f < height;
 }
 
 
@@ -3626,11 +3620,11 @@ void __cdecl FontCache_RenderDebug(void)
 {
   uint uVar1;
   bool *pbVar2;
+  float s0;
   float fVar3;
-  float fVar4;
-  float fVar5;
-  undefined1 auVar6 [64];
-  undefined1 auVar7 [64];
+  float s1;
+  undefined1 auVar4 [64];
+  undefined1 auVar5 [64];
   undefined1 auStackY_e8 [32];
   vec4_t local_98;
   vec4_t local_88;
@@ -3647,25 +3641,25 @@ void __cdecl FontCache_RenderDebug(void)
   if ((r_font_cache_debug_display->current).enabled != false) {
     local_98._0_8_ = 0;
     local_98._8_8_ = 0x3f80000000000000;
-    fVar5 = 1.0;
-    fVar4 = ((float)(s_fcGlob.fontcacheImage)->width / (float)(s_fcGlob.fontcacheImage)->height) *
+    s1 = 1.0;
+    fVar3 = ((float)(s_fcGlob.fontcacheImage)->width / (float)(s_fcGlob.fontcacheImage)->height) *
             512.0;
-    auVar6 = ZEXT464((uint)fVar4);
-    auVar7 = ZEXT464(0x43480000);
-    fVar3 = 0.0;
-    R_AddCmdDrawStretchPic(200.0,200.0,fVar4,512.0,0.0,0.0,1.0,1.0,&local_98,rgp.whiteMaterial);
+    auVar4 = ZEXT464((uint)fVar3);
+    auVar5 = ZEXT464(0x43480000);
+    s0 = 0.0;
+    R_AddCmdDrawStretchPic(200.0,200.0,fVar3,512.0,0.0,0.0,1.0,1.0,&local_98,rgp.whiteMaterial);
     R_AddCmdDrawStretchPic
-              (auVar7._0_4_,auVar7._0_4_,auVar6._0_4_,512.0,fVar3,fVar3,fVar5,fVar5,&colorWhite,
+              (auVar5._0_4_,auVar5._0_4_,auVar4._0_4_,512.0,s0,s0,s1,s1,&colorWhite,
                rgp.fontMaterial[0]);
-    fVar4 = 64.0;
+    fVar3 = 64.0;
     pbVar2 = &s_fcGlob.tileArray[0].full;
     uVar1 = 0;
     do {
       if (*pbVar2 != false) {
-        local_78.v[0] = (float)(uVar1 & 7) * fVar4 + auVar7._0_4_;
-        local_78.v[1] = (float)(uVar1 >> 3) * fVar4 + auVar7._0_4_;
-        local_64 = local_78.v[1] + fVar4;
-        local_70 = local_78.v[0] + fVar4;
+        local_78.v[0] = (float)(uVar1 & 7) * fVar3 + auVar5._0_4_;
+        local_78.v[1] = (float)(uVar1 >> 3) * fVar3 + auVar5._0_4_;
+        local_64 = local_78.v[1] + fVar3;
+        local_70 = local_78.v[0] + fVar3;
         local_88 = ___xmm_3e99999a00000000000000003f800000;
         local_6c = local_78.v[1];
         local_68 = local_70;
@@ -3690,7 +3684,7 @@ void __cdecl FontCache_RenderDebug(void)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl FontCache_PreCacheGlyphs(GfxFont *param_1,int param_2,char *param_3)
+bool __cdecl FontCache_PreCacheGlyphs(GfxFont *font,int height,char *chars)
 
 {
   byte bVar1;
@@ -3699,14 +3693,14 @@ bool __cdecl FontCache_PreCacheGlyphs(GfxFont *param_1,int param_2,char *param_3
   int iVar4;
   uint uVar5;
   
-  if (param_3 == (char *)0x0) {
+  if (chars == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_fontcache.cpp",0x8f6,
                        ASSERT_TYPE_ASSERT,"(chars)","%s");
   }
   pcVar3 = (char *)0x0;
   FontCache_Lock();
-  bVar1 = *param_3;
+  bVar1 = *chars;
   do {
     if (bVar1 == 0) {
 LAB_1422ba4c9:
@@ -3726,12 +3720,12 @@ LAB_1422ba4c9:
     }
     if ((char)bVar1 < '\0') {
       if ((bVar1 & 0xe0) == 0xc0) {
-        uVar2 = (bVar1 & 0x1f) << 6 | (byte)param_3[1] & 0x7f;
+        uVar2 = (bVar1 & 0x1f) << 6 | (byte)chars[1] & 0x7f;
         if (uVar2 < 0x80) goto LAB_1422ba4b3;
         iVar4 = 2;
       }
       else if ((bVar1 & 0xf0) == 0xe0) {
-        uVar2 = ((bVar1 & 0xf) << 6 | (byte)param_3[1] & 0x7f) << 6 | (byte)param_3[2] & 0x7f;
+        uVar2 = ((bVar1 & 0xf) << 6 | (byte)chars[1] & 0x7f) << 6 | (byte)chars[2] & 0x7f;
         if ((0xcfff < uVar2 - 0x800) && (uVar2 < 0xe000)) {
 LAB_1422ba4b3:
           pcVar3 = 
@@ -3742,8 +3736,8 @@ LAB_1422ba4b3:
       }
       else {
         if (((bVar1 & 0xf8) != 0xf0) ||
-           (uVar2 = (((bVar1 & 7) << 6 | (byte)param_3[1] & 0x7f) << 6 | (byte)param_3[2] & 0x7f) <<
-                    6 | (byte)param_3[3] & 0x7f, 0xffffe < uVar2 - 0x10000)) goto LAB_1422ba4b3;
+           (uVar2 = (((bVar1 & 7) << 6 | (byte)chars[1] & 0x7f) << 6 | (byte)chars[2] & 0x7f) << 6 |
+                    (byte)chars[3] & 0x7f, 0xffffe < uVar2 - 0x10000)) goto LAB_1422ba4b3;
         iVar4 = 4;
       }
     }
@@ -3785,11 +3779,11 @@ LAB_1422ba4b3:
                          ASSERT_TYPE_ASSERT,"(this->size > 0)","%s");
     }
     uVar5 = ((s_fcGlob.precacheQueue.start - 1) + (uint)s_fcGlob.precacheQueue.size) % 0xc00;
-    s_fcGlob.precacheQueue.entries[uVar5].font = param_1;
-    ((FontCacheQueueItem *)(s_fcGlob.cachedGlyphs + 0x2401))[uVar5].pixelHeight = param_2;
+    s_fcGlob.precacheQueue.entries[uVar5].font = font;
+    ((FontCacheQueueItem *)(s_fcGlob.cachedGlyphs + 0x2401))[uVar5].pixelHeight = height;
     ((FontCacheQueueItem *)(s_fcGlob.cachedGlyphs + 0x2401))[uVar5].charCode = uVar2;
-    param_3 = param_3 + iVar4;
-    bVar1 = *param_3;
+    chars = chars + iVar4;
+    bVar1 = *chars;
   } while( true );
 }
 
@@ -3833,7 +3827,7 @@ void __cdecl FontCache_CancelPreCacheGlyphs(void)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl FontCache_PreCacheFlush(uint param_1)
+void __cdecl FontCache_PreCacheFlush(uint requestedItemCount)
 
 {
   undefined8 uVar1;
@@ -3847,8 +3841,8 @@ void __cdecl FontCache_PreCacheFlush(uint param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_168;
-  uVar5 = (ulonglong)param_1;
-  if (0x10 < param_1) {
+  uVar5 = (ulonglong)requestedItemCount;
+  if (0x10 < requestedItemCount) {
     uVar5 = 0x10;
     Com_PrintError(8,
                    "Trying to flush too many glyphs per frame from precache, max %d, requested %d\n"

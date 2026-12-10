@@ -30,13 +30,13 @@ void __cdecl _dynamic_initializer_for__g_verified__(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl XB3_ProfanityFilter_IsBadWord(int param_1,char *param_2)
+bool __cdecl XB3_ProfanityFilter_IsBadWord(int controllerIndex,char *testString)
 
 {
   bool bVar1;
   bool bVar2;
-  Vector<Platform::String__,std::equal_to<Platform::String__>,1> *this;
-  String *pSVar3;
+  Vector<Platform::String__,std::equal_to<Platform::String__>,1> *stringsToVerify;
+  String *item;
   undefined1 auStack_478 [32];
   bool local_458 [8];
   String *local_450;
@@ -48,50 +48,53 @@ bool __cdecl XB3_ProfanityFilter_IsBadWord(int param_1,char *param_2)
   
   local_440 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_478;
-  bVar1 = Live_IsUserSignedInToLive(param_1);
+  bVar1 = Live_IsUserSignedInToLive(controllerIndex);
   if (!bVar1) {
     Com_PrintError(0x10,"Profanity filter check may not be performed when not on line!");
     return true;
   }
-  if ((param_2 != (char *)0x0) && (*param_2 != '\0')) {
+  if ((testString != (char *)0x0) && (*testString != '\0')) {
     local_448 = Platform::Details::Heap::Allocate(0x68,0x90);
-    this = Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::
-           Vector<Platform::String__,std::equal_to<Platform::String__>,1>(local_448);
+    stringsToVerify =
+         Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::
+         Vector<Platform::String__,std::equal_to<Platform::String__>,1>(local_448);
     local_450 = (String *)0x0;
-    local_438 = this;
-    bVar1 = ConvertCharArrayToWideCharArray(param_2,local_428,0x200);
+    local_438 = stringsToVerify;
+    bVar1 = ConvertCharArrayToWideCharArray(testString,local_428,0x200);
     if (!bVar1) {
       Com_PrintError(0xd,
                      "XB3_ProfanityFilter_IsBadWord: Unable to convert wide char to multi byte\n");
       __Platform_WindowsDeleteString(0);
-      if (this != (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
-        (**(code **)(this->_padding_ + 0x10))(this);
+      if (stringsToVerify != (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0)
+      {
+        (**(code **)(stringsToVerify->_padding_ + 0x10))(stringsToVerify);
       }
       return true;
     }
     local_448 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0;
-    pSVar3 = Platform::String::String((String *)0x0,local_428);
-    local_448 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)pSVar3;
+    item = Platform::String::String((String *)0x0,local_428);
+    local_448 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)item;
     __Platform_WindowsDeleteString(0);
     local_448 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0;
-    local_450 = pSVar3;
+    local_450 = item;
     __Platform_WindowsDeleteString(0);
     Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Windows
-    ::Foundation::Collections::IVector<Platform::String_^>]::Append(this,pSVar3);
+    ::Foundation::Collections::IVector<Platform::String_^>]::Append(stringsToVerify,item);
     local_458[0] = false;
-    bVar2 = Live_XB3ProfanityFilter_CheckStrings(param_1,this,local_458);
+    bVar2 = Live_XB3ProfanityFilter_CheckStrings(controllerIndex,stringsToVerify,local_458);
     bVar1 = local_458[0];
     if (bVar2) {
-      __Platform_WindowsDeleteString(pSVar3);
-      if (this == (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
+      __Platform_WindowsDeleteString(item);
+      if (stringsToVerify == (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0)
+      {
         return bVar1;
       }
-      (**(code **)(this->_padding_ + 0x10))(this);
+      (**(code **)(stringsToVerify->_padding_ + 0x10))(stringsToVerify);
       return bVar1;
     }
-    __Platform_WindowsDeleteString(pSVar3);
-    if (this != (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
-      (**(code **)(this->_padding_ + 0x10))(this);
+    __Platform_WindowsDeleteString(item);
+    if (stringsToVerify != (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
+      (**(code **)(stringsToVerify->_padding_ + 0x10))(stringsToVerify);
     }
   }
   return false;
@@ -103,8 +106,8 @@ bool __cdecl XB3_ProfanityFilter_IsBadWord(int param_1,char *param_2)
 void __cdecl
 Platform::Collections::Details::
 Init<std::vector<Platform::String__,std::allocator<Platform::String__>_>_>
-          (shared_ptr<unsigned_int> *param_1,
-          shared_ptr<std::vector<Platform::String__,std::allocator<Platform::String__>_>_> *param_2)
+          (shared_ptr<unsigned_int> *ctr,
+          shared_ptr<std::vector<Platform::String__,std::allocator<Platform::String__>_>_> *sp)
 
 {
   longlong *plVar1;
@@ -124,7 +127,7 @@ Init<std::vector<Platform::String__,std::allocator<Platform::String__>_>_>
     *(undefined4 *)(local_18 + 2) = 0;
   }
   local_20 = local_18 + 2;
-  std::shared_ptr<unsigned_int>::operator=(param_1,(shared_ptr<unsigned_int> *)&local_20);
+  std::shared_ptr<unsigned_int>::operator=(ctr,(shared_ptr<unsigned_int> *)&local_20);
   plVar4 = local_18;
   if (local_18 != (longlong *)0x0) {
     LOCK();
@@ -155,9 +158,9 @@ Init<std::vector<Platform::String__,std::allocator<Platform::String__>_>_>
     puVar6[3] = 0;
     puVar6[4] = 0;
   }
-  *(undefined8 **)param_2 = puVar6 + 2;
-  plVar4 = *(longlong **)&param_2->field_0x8;
-  *(undefined8 **)&param_2->field_0x8 = puVar6;
+  *(undefined8 **)sp = puVar6 + 2;
+  plVar4 = *(longlong **)&sp->field_0x8;
+  *(undefined8 **)&sp->field_0x8 = puVar6;
   if (plVar4 != (longlong *)0x0) {
     LOCK();
     plVar1 = plVar4 + 1;
@@ -188,15 +191,15 @@ void `Platform::Collections::Details::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x70) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x70) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x20) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x70) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x20) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x20),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -211,15 +214,15 @@ void `Platform::Collections::Details::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x70) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x70) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x70) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -260,13 +263,13 @@ std::_Uninitialized_backout_al<Platform::String_^_*,std::allocator<Platform::Str
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl ProfanityFilter_IsBadWord(int param_1,char *param_2)
+bool __cdecl ProfanityFilter_IsBadWord(int controllerIndex,char *testString)
 
 {
   bool bVar1;
   bool bVar2;
-  Vector<Platform::String__,std::equal_to<Platform::String__>,1> *this;
-  String *pSVar3;
+  Vector<Platform::String__,std::equal_to<Platform::String__>,1> *stringsToVerify;
+  String *item;
   undefined1 auStack_478 [32];
   bool abStack_458 [8];
   String *pSStack_450;
@@ -278,50 +281,53 @@ bool __cdecl ProfanityFilter_IsBadWord(int param_1,char *param_2)
   
   uStack_440 = 0xfffffffffffffffe;
   uStack_28 = __security_cookie ^ (ulonglong)auStack_478;
-  bVar1 = Live_IsUserSignedInToLive(param_1);
+  bVar1 = Live_IsUserSignedInToLive(controllerIndex);
   if (!bVar1) {
     Com_PrintError(0x10,"Profanity filter check may not be performed when not on line!");
     return true;
   }
-  if ((param_2 != (char *)0x0) && (*param_2 != '\0')) {
+  if ((testString != (char *)0x0) && (*testString != '\0')) {
     pVStack_448 = Platform::Details::Heap::Allocate(0x68,0x90);
-    this = Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::
-           Vector<Platform::String__,std::equal_to<Platform::String__>,1>(pVStack_448);
+    stringsToVerify =
+         Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::
+         Vector<Platform::String__,std::equal_to<Platform::String__>,1>(pVStack_448);
     pSStack_450 = (String *)0x0;
-    pVStack_438 = this;
-    bVar1 = ConvertCharArrayToWideCharArray(param_2,awStack_428,0x200);
+    pVStack_438 = stringsToVerify;
+    bVar1 = ConvertCharArrayToWideCharArray(testString,awStack_428,0x200);
     if (!bVar1) {
       Com_PrintError(0xd,
                      "XB3_ProfanityFilter_IsBadWord: Unable to convert wide char to multi byte\n");
       __Platform_WindowsDeleteString(0);
-      if (this != (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
-        (**(code **)(this->_padding_ + 0x10))(this);
+      if (stringsToVerify != (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0)
+      {
+        (**(code **)(stringsToVerify->_padding_ + 0x10))(stringsToVerify);
       }
       return true;
     }
     pVStack_448 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0;
-    pSVar3 = Platform::String::String((String *)0x0,awStack_428);
-    pVStack_448 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)pSVar3;
+    item = Platform::String::String((String *)0x0,awStack_428);
+    pVStack_448 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)item;
     __Platform_WindowsDeleteString(0);
     pVStack_448 = (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0;
-    pSStack_450 = pSVar3;
+    pSStack_450 = item;
     __Platform_WindowsDeleteString(0);
     Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Windows
-    ::Foundation::Collections::IVector<Platform::String_^>]::Append(this,pSVar3);
+    ::Foundation::Collections::IVector<Platform::String_^>]::Append(stringsToVerify,item);
     abStack_458[0] = false;
-    bVar2 = Live_XB3ProfanityFilter_CheckStrings(param_1,this,abStack_458);
+    bVar2 = Live_XB3ProfanityFilter_CheckStrings(controllerIndex,stringsToVerify,abStack_458);
     bVar1 = abStack_458[0];
     if (bVar2) {
-      __Platform_WindowsDeleteString(pSVar3);
-      if (this == (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
+      __Platform_WindowsDeleteString(item);
+      if (stringsToVerify == (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0)
+      {
         return bVar1;
       }
-      (**(code **)(this->_padding_ + 0x10))(this);
+      (**(code **)(stringsToVerify->_padding_ + 0x10))(stringsToVerify);
       return bVar1;
     }
-    __Platform_WindowsDeleteString(pSVar3);
-    if (this != (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
-      (**(code **)(this->_padding_ + 0x10))(this);
+    __Platform_WindowsDeleteString(item);
+    if (stringsToVerify != (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
+      (**(code **)(stringsToVerify->_padding_ + 0x10))(stringsToVerify);
     }
   }
   return false;
@@ -333,32 +339,31 @@ bool __cdecl ProfanityFilter_IsBadWord(int param_1,char *param_2)
 String ** __cdecl
 std::
 _Uninitialized_move<Platform::String___*,Platform::String___*,std::allocator<Platform::String__>_>
-          (String **param_1,String **param_2,String **param_3,allocator<Platform::String__> *param_4
-          )
+          (String **_First,String **_Last,String **_Dest,allocator<Platform::String__> *_Al)
 
 {
-  int iVar1;
-  String *pSVar2;
+  int __hrArg;
+  String *pSVar1;
   String *local_res8;
   
   do {
-    if (param_1 == param_2) {
-      return param_3;
+    if (_First == _Last) {
+      return _Dest;
     }
-    if (*param_1 == (String *)0x0) {
-      pSVar2 = (String *)0x0;
+    if (*_First == (String *)0x0) {
+      pSVar1 = (String *)0x0;
     }
     else {
-      iVar1 = __Platform_WindowsDuplicateString(*param_1,&local_res8);
-      pSVar2 = local_res8;
-      if (iVar1 < 0) {
+      __hrArg = __Platform_WindowsDuplicateString(*_First,&local_res8);
+      pSVar1 = local_res8;
+      if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar1);
+        __abi_WinRTraiseException(__hrArg);
       }
     }
-    *param_3 = pSVar2;
-    param_3 = param_3 + 1;
-    param_1 = param_1 + 1;
+    *_Dest = pSVar1;
+    _Dest = _Dest + 1;
+    _First = _First + 1;
   } while( true );
 }
 
@@ -367,43 +372,42 @@ _Uninitialized_move<Platform::String___*,Platform::String___*,std::allocator<Pla
 
 bool __cdecl
 Platform::Collections::Details::VectorIndexOf<Platform::String__,std::equal_to<Platform::String__>_>
-          (vector<Platform::String__,std::allocator<Platform::String__>_> *param_1,String *param_2,
-          uint *param_3)
+          (vector<Platform::String__,std::allocator<Platform::String__>_> *v,String *value,
+          uint *index)
 
 {
   undefined8 *puVar1;
   longlong lVar2;
   longlong lVar3;
-  int iVar4;
-  undefined8 uVar5;
-  undefined8 *puVar6;
-  ulonglong uVar7;
+  int __hrArg;
+  undefined8 uVar4;
+  undefined8 *puVar5;
+  ulonglong uVar6;
   undefined8 in_R9;
   int local_res20;
   undefined4 uStackX_24;
   
-  uVar5 = 0;
-  if (param_2 != (String *)0x0) {
-    iVar4 = __Platform_WindowsDuplicateString(param_2,&local_res20,param_3,in_R9,0xfffffffffffffffe)
-    ;
-    if (iVar4 < 0) {
+  uVar4 = 0;
+  if (value != (String *)0x0) {
+    __hrArg = __Platform_WindowsDuplicateString(value,&local_res20,index,in_R9,0xfffffffffffffffe);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar4);
+      __abi_WinRTraiseException(__hrArg);
     }
-    uVar5 = CONCAT44(uStackX_24,local_res20);
+    uVar4 = CONCAT44(uStackX_24,local_res20);
   }
-  puVar1 = *(undefined8 **)&param_1->field_0x8;
-  for (puVar6 = *(undefined8 **)param_1; puVar6 != puVar1; puVar6 = puVar6 + 1) {
+  puVar1 = *(undefined8 **)&v->field_0x8;
+  for (puVar5 = *(undefined8 **)v; puVar5 != puVar1; puVar5 = puVar5 + 1) {
     local_res20 = 0;
-    __Platform_WindowsCompareStringOrdinal(*puVar6,uVar5,&local_res20);
+    __Platform_WindowsCompareStringOrdinal(*puVar5,uVar4,&local_res20);
     if (local_res20 == 0) break;
   }
-  uVar7 = (longlong)puVar6 - *(longlong *)param_1 >> 3;
-  *param_3 = (uint)uVar7;
-  lVar2 = *(longlong *)&param_1->field_0x8;
-  lVar3 = *(longlong *)param_1;
-  __Platform_WindowsDeleteString(uVar5);
-  return (uVar7 & 0xffffffff) < (ulonglong)(lVar2 - lVar3 >> 3);
+  uVar6 = (longlong)puVar5 - *(longlong *)v >> 3;
+  *index = (uint)uVar6;
+  lVar2 = *(longlong *)&v->field_0x8;
+  lVar3 = *(longlong *)v;
+  __Platform_WindowsDeleteString(uVar4);
+  return (uVar6 & 0xffffffff) < (ulonglong)(lVar2 - lVar3 >> 3);
 }
 
 
@@ -411,58 +415,58 @@ Platform::Collections::Details::VectorIndexOf<Platform::String__,std::equal_to<P
 
 uint __cdecl
 Platform::Collections::Details::VectorGetMany<Platform::String__>
-          (vector<Platform::String__,std::allocator<Platform::String__>_> *param_1,uint param_2,
-          WriteOnlyArray<Platform::String__,1> *param_3)
+          (vector<Platform::String__,std::allocator<Platform::String__>_> *v,uint startIndex,
+          WriteOnlyArray<Platform::String__,1> *dest)
 
 {
   String **ppSVar1;
   String *pSVar2;
   code *pcVar3;
   uint uVar4;
-  int iVar5;
-  uint uVar6;
+  int __hrArg;
+  uint uVar5;
   String *local_res8;
   
-  uVar4 = (int)(*(longlong *)&param_1->field_0x8 - *(longlong *)param_1 >> 3) - param_2;
-  uVar6 = param_3->__size;
-  if (uVar4 <= param_3->__size) {
-    uVar6 = uVar4;
+  uVar4 = (int)(*(longlong *)&v->field_0x8 - *(longlong *)v >> 3) - startIndex;
+  uVar5 = dest->__size;
+  if (uVar4 <= dest->__size) {
+    uVar5 = uVar4;
   }
   uVar4 = 0;
-  if (uVar6 != 0) {
+  if (uVar5 != 0) {
     do {
-      ppSVar1 = param_3->__data;
+      ppSVar1 = dest->__data;
       if (ppSVar1 == (String **)0x0) {
         __abi_WinRTraiseNullReferenceException();
         pcVar3 = (code *)swi(3);
-        uVar6 = (*pcVar3)();
-        return uVar6;
+        uVar5 = (*pcVar3)();
+        return uVar5;
       }
-      if (param_3->__size <= uVar4) {
+      if (dest->__size <= uVar4) {
         __abi_WinRTraiseOutOfBoundsException();
         pcVar3 = (code *)swi(3);
-        uVar6 = (*pcVar3)();
-        return uVar6;
+        uVar5 = (*pcVar3)();
+        return uVar5;
       }
-      pSVar2 = *(String **)(*(longlong *)param_1 + (ulonglong)(uVar4 + param_2) * 8);
+      pSVar2 = *(String **)(*(longlong *)v + (ulonglong)(uVar4 + startIndex) * 8);
       if (ppSVar1[uVar4] != pSVar2) {
         if (ppSVar1[uVar4] != (String *)0x0) {
           __Platform_WindowsDeleteString();
         }
         ppSVar1[uVar4] = (String *)0x0;
         if (pSVar2 != (String *)0x0) {
-          iVar5 = __Platform_WindowsDuplicateString(pSVar2,&local_res8);
-          if (iVar5 < 0) {
+          __hrArg = __Platform_WindowsDuplicateString(pSVar2,&local_res8);
+          if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-            __abi_WinRTraiseException(iVar5);
+            __abi_WinRTraiseException(__hrArg);
           }
           ppSVar1[uVar4] = local_res8;
         }
       }
       uVar4 = uVar4 + 1;
-    } while (uVar4 < uVar6);
+    } while (uVar4 < uVar5);
   }
-  return uVar6;
+  return uVar5;
 }
 
 
@@ -472,8 +476,8 @@ Platform::Collections::Details::VectorGetMany<Platform::String__>
 IteratorForVectorView<Platform::String__> * __thiscall
 Platform::Collections::Details::IteratorForVectorView<Platform::String_^>::
 IteratorForVectorView<Platform::String__>
-          (IteratorForVectorView<Platform::String__> *this,shared_ptr<unsigned_int> *param_1,
-          shared_ptr<std::vector<Platform::String__,std::allocator<Platform::String__>_>_> *param_2)
+          (IteratorForVectorView<Platform::String__> *this,shared_ptr<unsigned_int> *ctr,
+          shared_ptr<std::vector<Platform::String__,std::allocator<Platform::String__>_>_> *vec)
 
 {
   int *piVar1;
@@ -504,25 +508,25 @@ IteratorForVectorView<Platform::String__>
   }
   *(undefined8 *)&this->m_ctr = 0;
   *(undefined8 *)&(this->m_ctr).field_0x8 = 0;
-  if (*(longlong *)&param_1->field_0x8 != 0) {
+  if (*(longlong *)&ctr->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&ctr->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_ctr = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_ctr).field_0x8 = *(undefined8 *)&param_1->field_0x8;
+  *(undefined8 *)&this->m_ctr = *(undefined8 *)ctr;
+  *(undefined8 *)&(this->m_ctr).field_0x8 = *(undefined8 *)&ctr->field_0x8;
   *(undefined8 *)&this->m_vec = 0;
   *(undefined8 *)&(this->m_vec).field_0x8 = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&vec->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&vec->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_vec = *(undefined8 *)param_2;
-  *(undefined8 *)&(this->m_vec).field_0x8 = *(undefined8 *)&param_2->field_0x8;
-  this->m_good_ctr = **(uint **)param_1;
+  *(undefined8 *)&this->m_vec = *(undefined8 *)vec;
+  *(undefined8 *)&(this->m_vec).field_0x8 = *(undefined8 *)&vec->field_0x8;
+  this->m_good_ctr = **(uint **)ctr;
   this->m_index = 0;
   return this;
 }
@@ -536,8 +540,8 @@ Foundation::Collections::IIterator<Platform::String_^>::Current]::get(void *this
 
 {
   longlong lVar1;
-  int iVar2;
-  ulonglong uVar3;
+  int __hrArg;
+  ulonglong uVar2;
   undefined8 in_R9;
   String *local_res8;
   ChangedStateException *local_res10;
@@ -551,8 +555,8 @@ Foundation::Collections::IIterator<Platform::String_^>::Current]::get(void *this
     _CxxThrowException(&local_res8,(ThrowInfo *)&_TI11PE_AAVChangedStateException_Platform__);
   }
   lVar1 = **(longlong **)((longlong)this + 0x38);
-  uVar3 = (ulonglong)*(uint *)((longlong)this + 0x4c);
-  if ((ulonglong)((*(longlong **)((longlong)this + 0x38))[1] - lVar1 >> 3) <= uVar3) {
+  uVar2 = (ulonglong)*(uint *)((longlong)this + 0x4c);
+  if ((ulonglong)((*(longlong **)((longlong)this + 0x38))[1] - lVar1 >> 3) <= uVar2) {
     local_res10 = Platform::Details::Heap::AllocateException(0x68,0x90);
     local_res10 = (ChangedStateException *)
                   OutOfBoundsException::OutOfBoundsException((OutOfBoundsException *)local_res10);
@@ -560,16 +564,16 @@ Foundation::Collections::IIterator<Platform::String_^>::Current]::get(void *this
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_res8,(ThrowInfo *)&_TI11PE_AAVOutOfBoundsException_Platform__);
   }
-  lVar1 = *(longlong *)(lVar1 + uVar3 * 8);
+  lVar1 = *(longlong *)(lVar1 + uVar2 * 8);
   if (lVar1 == 0) {
     return (String *)0x0;
   }
-  iVar2 = __Platform_WindowsDuplicateString(lVar1,&local_res8,uVar3,in_R9,0xfffffffffffffffe);
-  if (-1 < iVar2) {
+  __hrArg = __Platform_WindowsDuplicateString(lVar1,&local_res8,uVar2,in_R9,0xfffffffffffffffe);
+  if (-1 < __hrArg) {
     return local_res8;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -637,7 +641,7 @@ Collections::IIterator<Platform::String_^>]::MoveNext(void *this)
 uint __thiscall
 Platform::Collections::Details::IteratorForVectorView<Platform::String_^>::[Windows::Foundation::
 Collections::IIterator<Platform::String_^>]::GetMany
-          (void *this,WriteOnlyArray<Platform::String__,1> *param_1)
+          (void *this,WriteOnlyArray<Platform::String__,1> *dest)
 
 {
   uint uVar1;
@@ -647,7 +651,7 @@ Collections::IIterator<Platform::String_^>]::GetMany
   if (**(int **)((longlong)this + 0x28) == *(int *)((longlong)this + 0x48)) {
     uVar1 = VectorGetMany<Platform::String__>
                       (*(vector<Platform::String__,std::allocator<Platform::String__>_> **)
-                        ((longlong)this + 0x38),*(uint *)((longlong)this + 0x4c),param_1);
+                        ((longlong)this + 0x38),*(uint *)((longlong)this + 0x4c),dest);
     *(int *)((longlong)this + 0x4c) = *(int *)((longlong)this + 0x4c) + uVar1;
     return uVar1;
   }
@@ -663,13 +667,13 @@ Collections::IIterator<Platform::String_^>]::GetMany
 
 void __cdecl
 __abi_winrt_ptrto_delegate_dtor<Windows::Foundation::Collections::VectorChangedEventHandler<Platform::String__>_>
-          (VectorChangedEventHandler<Platform::String__> *param_1)
+          (VectorChangedEventHandler<Platform::String__> *__objArg)
 
 {
-  if (param_1 != (VectorChangedEventHandler<Platform::String__> *)0x0) {
+  if (__objArg != (VectorChangedEventHandler<Platform::String__> *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000141ae80f8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(param_1->_padding_ + 0x10))();
+    (**(code **)(__objArg->_padding_ + 0x10))();
     return;
   }
   return;
@@ -708,16 +712,16 @@ Platform::Collections::VectorView<Platform::String_^,std::equal_to<Platform::Str
 
 String * __thiscall
 Platform::Collections::VectorView<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Windows
-::Foundation::Collections::IVectorView<Platform::String_^>]::GetAt(void *this,uint param_1)
+::Foundation::Collections::IVectorView<Platform::String_^>]::GetAt(void *this,uint index)
 
 {
   longlong lVar1;
-  int iVar2;
-  ulonglong uVar3;
+  int __hrArg;
+  ulonglong uVar2;
   String *local_res8 [2];
   ChangedStateException *local_res18;
   
-  uVar3 = (ulonglong)param_1;
+  uVar2 = (ulonglong)index;
   if (**(int **)((longlong)this + 0x30) != *(int *)((longlong)this + 0x50)) {
     local_res18 = Platform::Details::Heap::AllocateException(0x68,0x90);
     local_res18 = (ChangedStateException *)ChangedStateException::ChangedStateException(local_res18)
@@ -727,7 +731,7 @@ Platform::Collections::VectorView<Platform::String_^,std::equal_to<Platform::Str
     _CxxThrowException(local_res8,(ThrowInfo *)&_TI11PE_AAVChangedStateException_Platform__);
   }
   lVar1 = **(longlong **)((longlong)this + 0x40);
-  if ((ulonglong)((*(longlong **)((longlong)this + 0x40))[1] - lVar1 >> 3) <= uVar3) {
+  if ((ulonglong)((*(longlong **)((longlong)this + 0x40))[1] - lVar1 >> 3) <= uVar2) {
     local_res18 = Platform::Details::Heap::AllocateException(0x68,0x90);
     local_res18 = (ChangedStateException *)
                   OutOfBoundsException::OutOfBoundsException((OutOfBoundsException *)local_res18);
@@ -735,17 +739,17 @@ Platform::Collections::VectorView<Platform::String_^,std::equal_to<Platform::Str
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(local_res8,(ThrowInfo *)&_TI11PE_AAVOutOfBoundsException_Platform__);
   }
-  lVar1 = *(longlong *)(lVar1 + uVar3 * 8);
+  lVar1 = *(longlong *)(lVar1 + uVar2 * 8);
   if (lVar1 == 0) {
     return (String *)0x0;
   }
-  iVar2 = __Platform_WindowsDuplicateString
-                    (lVar1,local_res8,*(int *)((longlong)this + 0x50),uVar3,0xfffffffffffffffe);
-  if (-1 < iVar2) {
+  __hrArg = __Platform_WindowsDuplicateString
+                      (lVar1,local_res8,*(int *)((longlong)this + 0x50),uVar2,0xfffffffffffffffe);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -776,19 +780,19 @@ Platform::Collections::VectorView<Platform::String_^,std::equal_to<Platform::Str
 bool __thiscall
 Platform::Collections::VectorView<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Windows
 ::Foundation::Collections::IVectorView<Platform::String_^>]::IndexOf
-          (void *this,String *param_1,uint *param_2)
+          (void *this,String *value,uint *index)
 
 {
   bool bVar1;
   void *local_res8 [2];
   ChangedStateException *local_res18;
   
-  *param_2 = 0;
+  *index = 0;
   if (**(int **)((longlong)this + 0x30) == *(int *)((longlong)this + 0x50)) {
     bVar1 = Collections::Details::
             VectorIndexOf<Platform::String__,std::equal_to<Platform::String__>_>
                       (*(vector<Platform::String__,std::allocator<Platform::String__>_> **)
-                        ((longlong)this + 0x40),param_1,param_2);
+                        ((longlong)this + 0x40),value,index);
     return bVar1;
   }
   local_res18 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -804,11 +808,11 @@ Platform::Collections::VectorView<Platform::String_^,std::equal_to<Platform::Str
 uint __thiscall
 Platform::Collections::VectorView<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Windows
 ::Foundation::Collections::IVectorView<Platform::String_^>]::GetMany
-          (void *this,uint param_1,WriteOnlyArray<Platform::String__,1> *param_2)
+          (void *this,uint startIndex,WriteOnlyArray<Platform::String__,1> *dest)
 
 {
-  vector<Platform::String__,std::allocator<Platform::String__>_> *pvVar1;
-  uint uVar2;
+  vector<Platform::String__,std::allocator<Platform::String__>_> *v;
+  uint uVar1;
   void *local_res8 [3];
   OutOfBoundsException *local_res20;
   
@@ -821,12 +825,10 @@ Platform::Collections::VectorView<Platform::String_^,std::equal_to<Platform::Str
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(local_res8,(ThrowInfo *)&_TI11PE_AAVChangedStateException_Platform__);
   }
-  pvVar1 = *(vector<Platform::String__,std::allocator<Platform::String__>_> **)
-            ((longlong)this + 0x40);
-  if ((ulonglong)param_1 <= (ulonglong)(*(longlong *)&pvVar1->field_0x8 - *(longlong *)pvVar1 >> 3))
-  {
-    uVar2 = Collections::Details::VectorGetMany<Platform::String__>(pvVar1,param_1,param_2);
-    return uVar2;
+  v = *(vector<Platform::String__,std::allocator<Platform::String__>_> **)((longlong)this + 0x40);
+  if ((ulonglong)startIndex <= (ulonglong)(*(longlong *)&v->field_0x8 - *(longlong *)v >> 3)) {
+    uVar1 = Collections::Details::VectorGetMany<Platform::String__>(v,startIndex,dest);
+    return uVar1;
   }
   local_res20 = Platform::Details::Heap::AllocateException(0x68,0x90);
   local_res20 = (OutOfBoundsException *)OutOfBoundsException::OutOfBoundsException(local_res20);
@@ -843,8 +845,8 @@ VectorView<Platform::String__,std::equal_to<Platform::String__>,1> * __thiscall
 Platform::Collections::VectorView<Platform::String_^,std::equal_to<Platform::String_^>,1>::
 VectorView<Platform::String__,std::equal_to<Platform::String__>,1>
           (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *this,
-          shared_ptr<unsigned_int> *param_1,
-          shared_ptr<std::vector<Platform::String__,std::allocator<Platform::String__>_>_> *param_2)
+          shared_ptr<unsigned_int> *ctr,
+          shared_ptr<std::vector<Platform::String__,std::allocator<Platform::String__>_>_> *vec)
 
 {
   int *piVar1;
@@ -882,25 +884,25 @@ VectorView<Platform::String__,std::equal_to<Platform::String__>,1>
   }
   *(undefined8 *)&this->m_ctr = 0;
   *(undefined8 *)&(this->m_ctr).field_0x8 = 0;
-  if (*(longlong *)&param_1->field_0x8 != 0) {
+  if (*(longlong *)&ctr->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&ctr->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_ctr = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_ctr).field_0x8 = *(undefined8 *)&param_1->field_0x8;
+  *(undefined8 *)&this->m_ctr = *(undefined8 *)ctr;
+  *(undefined8 *)&(this->m_ctr).field_0x8 = *(undefined8 *)&ctr->field_0x8;
   *(undefined8 *)&this->m_vec = 0;
   *(undefined8 *)&(this->m_vec).field_0x8 = 0;
-  if (*(longlong *)&param_2->field_0x8 != 0) {
+  if (*(longlong *)&vec->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_2->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&vec->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
   }
-  *(undefined8 *)&this->m_vec = *(undefined8 *)param_2;
-  *(undefined8 *)&(this->m_vec).field_0x8 = *(undefined8 *)&param_2->field_0x8;
-  this->m_good_ctr = **(uint **)param_1;
+  *(undefined8 *)&this->m_vec = *(undefined8 *)vec;
+  *(undefined8 *)&(this->m_vec).field_0x8 = *(undefined8 *)&vec->field_0x8;
+  this->m_good_ctr = **(uint **)ctr;
   return this;
 }
 
@@ -985,32 +987,32 @@ Foundation::Collections::IIterable<Platform::String_^>]::First(void *this)
 
 String * __thiscall
 Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Windows::
-Foundation::Collections::IVector<Platform::String_^>]::GetAt(void *this,uint param_1)
+Foundation::Collections::IVector<Platform::String_^>]::GetAt(void *this,uint index)
 
 {
   longlong lVar1;
   longlong lVar2;
-  int iVar3;
+  int __hrArg;
   undefined8 in_R9;
   String *local_res8 [2];
   OutOfBoundsException *local_res18;
   
   lVar1 = **(longlong **)((longlong)this + 0x48);
-  if ((ulonglong)((*(longlong **)((longlong)this + 0x48))[1] - lVar1 >> 3) <= (ulonglong)param_1) {
+  if ((ulonglong)((*(longlong **)((longlong)this + 0x48))[1] - lVar1 >> 3) <= (ulonglong)index) {
     local_res18 = Platform::Details::Heap::AllocateException(0x68,0x90);
     local_res18 = (OutOfBoundsException *)OutOfBoundsException::OutOfBoundsException(local_res18);
     local_res8[0] = __abi_winrt_ptr_ctor((Object *)local_res18);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(local_res8,(ThrowInfo *)&_TI11PE_AAVOutOfBoundsException_Platform__);
   }
-  lVar2 = *(longlong *)(lVar1 + (ulonglong)param_1 * 8);
+  lVar2 = *(longlong *)(lVar1 + (ulonglong)index * 8);
   if (lVar2 != 0) {
-    iVar3 = __Platform_WindowsDuplicateString(lVar2,local_res8,lVar1,in_R9,0xfffffffffffffffe);
-    if (-1 < iVar3) {
+    __hrArg = __Platform_WindowsDuplicateString(lVar2,local_res8,lVar1,in_R9,0xfffffffffffffffe);
+    if (-1 < __hrArg) {
       return local_res8[0];
     }
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar3);
+    __abi_WinRTraiseException(__hrArg);
   }
   return (String *)0x0;
 }
@@ -1032,16 +1034,15 @@ Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_
 
 bool __thiscall
 Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Windows::
-Foundation::Collections::IVector<Platform::String_^>]::IndexOf
-          (void *this,String *param_1,uint *param_2)
+Foundation::Collections::IVector<Platform::String_^>]::IndexOf(void *this,String *value,uint *index)
 
 {
   bool bVar1;
   
-  *param_2 = 0;
+  *index = 0;
   bVar1 = Collections::Details::VectorIndexOf<Platform::String__,std::equal_to<Platform::String__>_>
                     (*(vector<Platform::String__,std::allocator<Platform::String__>_> **)
-                      ((longlong)this + 0x48),param_1,param_2);
+                      ((longlong)this + 0x48),value,index);
   return bVar1;
 }
 
@@ -1051,20 +1052,18 @@ Foundation::Collections::IVector<Platform::String_^>]::IndexOf
 uint __thiscall
 Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Windows::
 Foundation::Collections::IVector<Platform::String_^>]::GetMany
-          (void *this,uint param_1,WriteOnlyArray<Platform::String__,1> *param_2)
+          (void *this,uint startIndex,WriteOnlyArray<Platform::String__,1> *dest)
 
 {
-  vector<Platform::String__,std::allocator<Platform::String__>_> *pvVar1;
-  uint uVar2;
+  vector<Platform::String__,std::allocator<Platform::String__>_> *v;
+  uint uVar1;
   void *local_res8 [3];
   OutOfBoundsException *local_res20;
   
-  pvVar1 = *(vector<Platform::String__,std::allocator<Platform::String__>_> **)
-            ((longlong)this + 0x48);
-  if ((ulonglong)param_1 <= (ulonglong)(*(longlong *)&pvVar1->field_0x8 - *(longlong *)pvVar1 >> 3))
-  {
-    uVar2 = Collections::Details::VectorGetMany<Platform::String__>(pvVar1,param_1,param_2);
-    return uVar2;
+  v = *(vector<Platform::String__,std::allocator<Platform::String__>_> **)((longlong)this + 0x48);
+  if ((ulonglong)startIndex <= (ulonglong)(*(longlong *)&v->field_0x8 - *(longlong *)v >> 3)) {
+    uVar1 = Collections::Details::VectorGetMany<Platform::String__>(v,startIndex,dest);
+    return uVar1;
   }
   local_res20 = Platform::Details::Heap::AllocateException(0x68,0x90);
   local_res20 = (OutOfBoundsException *)OutOfBoundsException::OutOfBoundsException(local_res20);
@@ -1097,45 +1096,44 @@ Foundation::Collections::IVector<Platform::String_^>]::GetView(void *this)
 
 void __thiscall
 Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Windows::
-Foundation::Collections::IVector<Platform::String_^>]::SetAt
-          (void *this,uint param_1,String *param_2)
+Foundation::Collections::IVector<Platform::String_^>]::SetAt(void *this,uint index,String *item)
 
 {
   longlong lVar1;
   String *pSVar2;
-  int iVar3;
-  ulonglong uVar4;
+  int __hrArg;
+  ulonglong uVar3;
   OutOfBoundsException *local_res8;
   void *local_38 [3];
   undefined8 local_20;
   
   local_20 = 0xfffffffffffffffe;
-  uVar4 = (ulonglong)param_1;
+  uVar3 = (ulonglong)index;
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
   lVar1 = **(longlong **)((longlong)this + 0x48);
-  if ((ulonglong)((*(longlong **)((longlong)this + 0x48))[1] - lVar1 >> 3) <= uVar4) {
+  if ((ulonglong)((*(longlong **)((longlong)this + 0x48))[1] - lVar1 >> 3) <= uVar3) {
     local_res8 = Platform::Details::Heap::AllocateException(0x68,0x90);
     local_res8 = (OutOfBoundsException *)OutOfBoundsException::OutOfBoundsException(local_res8);
     local_38[0] = __abi_winrt_ptr_ctor((Object *)local_res8);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(local_38,(ThrowInfo *)&_TI11PE_AAVOutOfBoundsException_Platform__);
   }
-  pSVar2 = *(String **)(lVar1 + uVar4 * 8);
-  if (pSVar2 != param_2) {
+  pSVar2 = *(String **)(lVar1 + uVar3 * 8);
+  if (pSVar2 != item) {
     if (pSVar2 != (String *)0x0) {
       __Platform_WindowsDeleteString();
     }
-    *(undefined8 *)(lVar1 + uVar4 * 8) = 0;
-    if (param_2 != (String *)0x0) {
-      iVar3 = __Platform_WindowsDuplicateString(param_2,&local_res8);
-      if (iVar3 < 0) {
+    *(undefined8 *)(lVar1 + uVar3 * 8) = 0;
+    if (item != (String *)0x0) {
+      __hrArg = __Platform_WindowsDuplicateString(item,&local_res8);
+      if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar3);
+        __abi_WinRTraiseException(__hrArg);
       }
-      *(OutOfBoundsException **)(lVar1 + uVar4 * 8) = local_res8;
+      *(OutOfBoundsException **)(lVar1 + uVar3 * 8) = local_res8;
     }
   }
-  Notify(this,ItemChanged,param_1);
+  Notify(this,ItemChanged,index);
   return;
 }
 
@@ -1149,15 +1147,15 @@ void `Platform::IVector<Platform::String_^>::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -1173,15 +1171,15 @@ void `Platform::IVector<Platform::String_^>::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -1191,43 +1189,42 @@ void `Platform::IVector<Platform::String_^>::
 
 void __thiscall
 Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Windows::
-Foundation::Collections::IVector<Platform::String_^>]::InsertAt
-          (void *this,uint param_1,String *param_2)
+Foundation::Collections::IVector<Platform::String_^>]::InsertAt(void *this,uint index,String *item)
 
 {
   vector<Platform::String__,std::allocator<Platform::String__>_> *this_00;
-  int iVar1;
-  OutOfBoundsException *pOVar2;
-  ulonglong uVar3;
+  int __hrArg;
+  OutOfBoundsException *pOVar1;
+  ulonglong uVar2;
   OutOfBoundsException *local_res20;
   void *local_38;
   void *local_30 [3];
   undefined8 local_18;
   
   local_18 = 0xfffffffffffffffe;
-  if (param_2 == (String *)0x0) {
-    pOVar2 = (OutOfBoundsException *)0x0;
+  if (item == (String *)0x0) {
+    pOVar1 = (OutOfBoundsException *)0x0;
   }
   else {
-    iVar1 = __Platform_WindowsDuplicateString(param_2,&local_res20);
-    pOVar2 = local_res20;
-    if (iVar1 < 0) {
+    __hrArg = __Platform_WindowsDuplicateString(item,&local_res20);
+    pOVar1 = local_res20;
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
   this_00 = *(vector<Platform::String__,std::allocator<Platform::String__>_> **)
              ((longlong)this + 0x48);
-  uVar3 = *(longlong *)&this_00->field_0x8 - *(longlong *)this_00 >> 3;
-  if (uVar3 < param_1) {
+  uVar2 = *(longlong *)&this_00->field_0x8 - *(longlong *)this_00 >> 3;
+  if (uVar2 < index) {
     local_res20 = Platform::Details::Heap::AllocateException(0x68,0x90);
     local_res20 = (OutOfBoundsException *)OutOfBoundsException::OutOfBoundsException(local_res20);
     local_38 = __abi_winrt_ptr_ctor((Object *)local_res20);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_38,(ThrowInfo *)&_TI11PE_AAVOutOfBoundsException_Platform__);
   }
-  if (0x7fffffff < uVar3 + 1) {
+  if (0x7fffffff < uVar2 + 1) {
     local_res20 = Platform::Details::Heap::AllocateException(0x68,0x90);
     local_res20 = (OutOfBoundsException *)
                   OutOfMemoryException::OutOfMemoryException((OutOfMemoryException *)local_res20);
@@ -1237,9 +1234,9 @@ Foundation::Collections::IVector<Platform::String_^>]::InsertAt
   }
   std::vector<Platform::String_^,std::allocator<Platform::String_^>_>::emplace<Platform::String___&>
             (this_00,(_Vector_const_iterator<std::_Vector_val<std::_Simple_types<Platform::String__>_>_>
-                      )&local_res20,(String **)(*(longlong *)this_00 + (ulonglong)param_1 * 8));
-  Notify(this,ItemInserted,param_1);
-  __Platform_WindowsDeleteString(pOVar2);
+                      )&local_res20,(String **)(*(longlong *)this_00 + (ulonglong)index * 8));
+  Notify(this,ItemInserted,index);
+  __Platform_WindowsDeleteString(pOVar1);
   return;
 }
 
@@ -1253,15 +1250,15 @@ void `Platform::IVector<Platform::String_^>::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x78) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x78) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x78) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -1277,15 +1274,15 @@ void `Platform::IVector<Platform::String_^>::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x78) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x78) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x38) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x78) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x38) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x38),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -1295,40 +1292,40 @@ void `Platform::IVector<Platform::String_^>::
 
 void __thiscall
 Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Windows::
-Foundation::Collections::IVector<Platform::String_^>]::Append(void *this,String *param_1)
+Foundation::Collections::IVector<Platform::String_^>]::Append(void *this,String *item)
 
 {
   vector<Platform::String__,std::allocator<Platform::String__>_> *this_00;
-  String **ppSVar1;
-  int iVar2;
+  String **_Whereptr;
+  int iVar1;
+  OutOfMemoryException *pOVar2;
   OutOfMemoryException *pOVar3;
-  OutOfMemoryException *pOVar4;
-  longlong lVar5;
+  longlong lVar4;
   OutOfMemoryException *local_res10;
   OutOfMemoryException *local_res18 [2];
   void *local_48 [3];
   undefined8 local_30;
   
   local_30 = 0xfffffffffffffffe;
-  if (param_1 == (String *)0x0) {
-    pOVar3 = (OutOfMemoryException *)0x0;
+  if (item == (String *)0x0) {
+    pOVar2 = (OutOfMemoryException *)0x0;
   }
   else {
-    local_res10 = (OutOfMemoryException *)param_1;
-    iVar2 = __Platform_WindowsDuplicateString(param_1,local_res18);
-    pOVar3 = local_res18[0];
-    if (iVar2 < 0) {
+    local_res10 = (OutOfMemoryException *)item;
+    iVar1 = __Platform_WindowsDuplicateString(item,local_res18);
+    pOVar2 = local_res18[0];
+    if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(iVar1);
     }
   }
-  local_res10 = pOVar3;
+  local_res10 = pOVar2;
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
   this_00 = *(vector<Platform::String__,std::allocator<Platform::String__>_> **)
              ((longlong)this + 0x48);
-  ppSVar1 = *(String ***)&this_00->field_0x8;
-  lVar5 = (longlong)ppSVar1 - *(longlong *)this_00 >> 3;
-  if (0x7fffffff < lVar5 + 1U) {
+  _Whereptr = *(String ***)&this_00->field_0x8;
+  lVar4 = (longlong)_Whereptr - *(longlong *)this_00 >> 3;
+  if (0x7fffffff < lVar4 + 1U) {
     local_res18[0] = Platform::Details::Heap::AllocateException(0x68,0x90);
     local_res18[0] =
          (OutOfMemoryException *)OutOfMemoryException::OutOfMemoryException(local_res18[0]);
@@ -1336,24 +1333,24 @@ Foundation::Collections::IVector<Platform::String_^>]::Append(void *this,String 
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(local_48,(ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
   }
-  if (*(String ***)&this_00->field_0x10 == ppSVar1) {
+  if (*(String ***)&this_00->field_0x10 == _Whereptr) {
     std::vector<Platform::String_^,std::allocator<Platform::String_^>_>::
-    _Emplace_reallocate<Platform::String___&>(this_00,ppSVar1,(String **)&local_res10);
-    pOVar3 = local_res10;
+    _Emplace_reallocate<Platform::String___&>(this_00,_Whereptr,(String **)&local_res10);
+    pOVar2 = local_res10;
   }
   else {
-    pOVar4 = (OutOfMemoryException *)0x0;
-    if ((pOVar3 != (OutOfMemoryException *)0x0) &&
-       (iVar2 = __Platform_WindowsDuplicateString(pOVar3,local_res18), pOVar4 = local_res18[0],
-       iVar2 < 0)) {
+    pOVar3 = (OutOfMemoryException *)0x0;
+    if ((pOVar2 != (OutOfMemoryException *)0x0) &&
+       (iVar1 = __Platform_WindowsDuplicateString(pOVar2,local_res18), pOVar3 = local_res18[0],
+       iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar2);
+      __abi_WinRTraiseException(iVar1);
     }
-    *ppSVar1 = (String *)pOVar4;
+    *_Whereptr = (String *)pOVar3;
     *(longlong *)&this_00->field_0x8 = *(longlong *)&this_00->field_0x8 + 8;
   }
-  Notify(this,ItemInserted,(uint)lVar5);
-  __Platform_WindowsDeleteString(pOVar3);
+  Notify(this,ItemInserted,(uint)lVar4);
+  __Platform_WindowsDeleteString(pOVar2);
   return;
 }
 
@@ -1367,15 +1364,15 @@ void `Platform::IVector<Platform::String_^>::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x80) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x80) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x80) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -1391,15 +1388,15 @@ void `Platform::IVector<Platform::String_^>::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x80) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x80) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x80) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -1409,15 +1406,15 @@ void `Platform::IVector<Platform::String_^>::
 
 void __thiscall
 Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Windows::
-Foundation::Collections::IVector<Platform::String_^>]::RemoveAt(void *this,uint param_1)
+Foundation::Collections::IVector<Platform::String_^>]::RemoveAt(void *this,uint index)
 
 {
   longlong *plVar1;
   longlong *plVar2;
   longlong lVar3;
-  int iVar4;
+  int __hrArg;
+  longlong *plVar4;
   longlong *plVar5;
-  longlong *plVar6;
   OutOfBoundsException *local_res8;
   void *local_48 [3];
   undefined8 local_30;
@@ -1426,39 +1423,39 @@ Foundation::Collections::IVector<Platform::String_^>]::RemoveAt(void *this,uint 
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
   plVar1 = *(longlong **)((longlong)this + 0x48);
   plVar2 = (longlong *)plVar1[1];
-  if ((ulonglong)((longlong)plVar2 - *plVar1 >> 3) <= (ulonglong)param_1) {
+  if ((ulonglong)((longlong)plVar2 - *plVar1 >> 3) <= (ulonglong)index) {
     local_res8 = Platform::Details::Heap::AllocateException(0x68,0x90);
     local_res8 = (OutOfBoundsException *)OutOfBoundsException::OutOfBoundsException(local_res8);
     local_48[0] = __abi_winrt_ptr_ctor((Object *)local_res8);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(local_48,(ThrowInfo *)&_TI11PE_AAVOutOfBoundsException_Platform__);
   }
-  plVar5 = (longlong *)(*plVar1 + (ulonglong)param_1 * 8);
-  plVar6 = plVar5;
+  plVar4 = (longlong *)(*plVar1 + (ulonglong)index * 8);
+  plVar5 = plVar4;
   do {
-    plVar6 = plVar6 + 1;
-    if (plVar6 == plVar2) {
+    plVar5 = plVar5 + 1;
+    if (plVar5 == plVar2) {
       __Platform_WindowsDeleteString(*(undefined8 *)(plVar1[1] + -8));
       plVar1[1] = plVar1[1] + -8;
-      Notify(this,ItemRemoved,param_1);
+      Notify(this,ItemRemoved,index);
       return;
     }
-    lVar3 = *plVar6;
-    if (*plVar5 != lVar3) {
-      if (*plVar5 != 0) {
+    lVar3 = *plVar5;
+    if (*plVar4 != lVar3) {
+      if (*plVar4 != 0) {
         __Platform_WindowsDeleteString();
       }
-      *plVar5 = 0;
+      *plVar4 = 0;
       if (lVar3 != 0) {
-        iVar4 = __Platform_WindowsDuplicateString(lVar3,&local_res8);
-        if (iVar4 < 0) {
+        __hrArg = __Platform_WindowsDuplicateString(lVar3,&local_res8);
+        if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar4);
+          __abi_WinRTraiseException(__hrArg);
         }
-        *plVar5 = (longlong)local_res8;
+        *plVar4 = (longlong)local_res8;
       }
     }
-    plVar5 = plVar5 + 1;
+    plVar4 = plVar4 + 1;
   } while( true );
 }
 
@@ -1472,15 +1469,15 @@ void `Platform::IVector<Platform::String_^>::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x70) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x70) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x70) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -1496,15 +1493,15 @@ void `Platform::IVector<Platform::String_^>::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x70) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x70) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x70) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -1519,7 +1516,7 @@ Foundation::Collections::IVector<Platform::String_^>]::RemoveAtEnd(void *this)
 {
   longlong *plVar1;
   OutOfBoundsException *this_00;
-  Object *pOVar2;
+  Object *__objArg;
   void *local_28 [3];
   undefined8 local_10;
   
@@ -1535,8 +1532,8 @@ Foundation::Collections::IVector<Platform::String_^>]::RemoveAtEnd(void *this)
     return;
   }
   this_00 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar2 = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
-  local_28[0] = __abi_winrt_ptr_ctor(pOVar2);
+  __objArg = (Object *)OutOfBoundsException::OutOfBoundsException(this_00);
+  local_28[0] = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(local_28,(ThrowInfo *)&_TI11PE_AAVOutOfBoundsException_Platform__);
 }
@@ -1551,15 +1548,15 @@ void `Platform::IVector<Platform::String_^>::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x50) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x50) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x50) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -1575,15 +1572,15 @@ void `Platform::IVector<Platform::String_^>::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x50) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x50) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x50) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -1632,15 +1629,15 @@ void `Platform::IVector<Platform::String_^>::
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x20) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x20) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x20),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -1656,15 +1653,15 @@ void `Platform::IVector<Platform::String_^>::
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -1675,7 +1672,7 @@ void `Platform::IVector<Platform::String_^>::
 void __thiscall
 Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Windows::
 Foundation::Collections::IVector<Platform::String_^>]::ReplaceAll
-          (void *this,Array<Platform::String__,1> *param_1)
+          (void *this,Array<Platform::String__,1> *arr)
 
 {
   uint uVar1;
@@ -1684,51 +1681,51 @@ Foundation::Collections::IVector<Platform::String_^>]::ReplaceAll
   String **ppSVar3;
   String **ppSVar4;
   OutOfMemoryException *this_01;
-  Object *pOVar5;
-  ulonglong uVar6;
-  ulonglong uVar7;
-  String **ppSVar8;
+  Object *__objArg;
+  ulonglong uVar5;
+  ulonglong _Count;
+  String **_Last;
   void *local_38 [3];
   undefined8 local_20;
   
   local_20 = 0xfffffffffffffffe;
   Collections::Details::IncrementCounter((shared_ptr<unsigned_int> *)((longlong)this + 0x38));
-  uVar1 = (uint)param_1->_padding_;
+  uVar1 = (uint)arr->_padding_;
   if (0x7fffffff < uVar1) {
     this_01 = Platform::Details::Heap::AllocateException(0x68,0x90);
-    pOVar5 = (Object *)OutOfMemoryException::OutOfMemoryException(this_01);
-    local_38[0] = __abi_winrt_ptr_ctor(pOVar5);
+    __objArg = (Object *)OutOfMemoryException::OutOfMemoryException(this_01);
+    local_38[0] = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(local_38,(ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
   }
   this_00 = *(vector<Platform::String__,std::allocator<Platform::String__>_> **)
              ((longlong)this + 0x48);
-  ppSVar4 = (String **)param_1->_padding_;
+  ppSVar4 = (String **)arr->_padding_;
   if (ppSVar4 == (String **)0x0) {
-    ppSVar8 = (String **)0x0;
+    _Last = (String **)0x0;
   }
   else {
-    ppSVar8 = ppSVar4 + uVar1;
+    _Last = ppSVar4 + uVar1;
   }
-  uVar6 = (longlong)ppSVar8 - (longlong)ppSVar4 >> 3;
+  uVar5 = (longlong)_Last - (longlong)ppSVar4 >> 3;
   ppSVar3 = *(String ***)this_00;
   uVar2 = (longlong)*(String ***)&this_00->field_0x8 - (longlong)ppSVar3 >> 3;
-  uVar7 = *(longlong *)&this_00->field_0x10 - (longlong)ppSVar3 >> 3;
-  if (uVar7 < uVar6) {
-    if (0x1fffffffffffffff < uVar6) {
+  _Count = *(longlong *)&this_00->field_0x10 - (longlong)ppSVar3 >> 3;
+  if (_Count < uVar5) {
+    if (0x1fffffffffffffff < uVar5) {
                     /* WARNING: Subroutine does not return */
       std::vector<Platform::String_^,std::allocator<Platform::String_^>_>::_Xlength();
     }
-    uVar2 = uVar6;
-    if ((uVar7 <= 0x1fffffffffffffff - (uVar7 >> 1)) &&
-       (uVar2 = (uVar7 >> 1) + uVar7, uVar2 < uVar6)) {
-      uVar2 = uVar6;
+    uVar2 = uVar5;
+    if ((_Count <= 0x1fffffffffffffff - (_Count >> 1)) &&
+       (uVar2 = (_Count >> 1) + _Count, uVar2 < uVar5)) {
+      uVar2 = uVar5;
     }
     if (ppSVar3 != (String **)0x0) {
       std::vector<Platform::String_^,std::allocator<Platform::String_^>_>::_Destroy
                 (this_00,ppSVar3,*(String ***)&this_00->field_0x8);
       std::allocator<Platform::String_^>::deallocate
-                ((allocator<Platform::String__> *)this_00,*(String ***)this_00,uVar7);
+                ((allocator<Platform::String__> *)this_00,*(String ***)this_00,_Count);
     }
     *(undefined8 *)this_00 = 0;
     *(undefined8 *)&this_00->field_0x8 = 0;
@@ -1745,22 +1742,22 @@ Foundation::Collections::IVector<Platform::String_^>]::ReplaceAll
       *(ulonglong *)&this_00->field_0x10 = *(longlong *)this_00 + uVar2 * 8;
     }
     ppSVar4 = std::vector<Platform::String_^,std::allocator<Platform::String_^>_>::
-              _Ucopy<Platform::String___*>(this_00,ppSVar4,ppSVar8,*(String ***)this_00);
+              _Ucopy<Platform::String___*>(this_00,ppSVar4,_Last,*(String ***)this_00);
     *(String ***)&this_00->field_0x8 = ppSVar4;
   }
-  else if (uVar2 < uVar6) {
+  else if (uVar2 < uVar5) {
     std::_Copy_unchecked<Platform::String___*,Platform::String___*>(ppSVar4,ppSVar4 + uVar2,ppSVar3)
     ;
     ppSVar4 = std::vector<Platform::String_^,std::allocator<Platform::String_^>_>::
               _Ucopy<Platform::String___*>
-                        (this_00,ppSVar4 + uVar2,ppSVar8,*(String ***)&this_00->field_0x8);
+                        (this_00,ppSVar4 + uVar2,_Last,*(String ***)&this_00->field_0x8);
     *(String ***)&this_00->field_0x8 = ppSVar4;
   }
   else {
-    std::_Copy_unchecked<Platform::String___*,Platform::String___*>(ppSVar4,ppSVar8,ppSVar3);
+    std::_Copy_unchecked<Platform::String___*,Platform::String___*>(ppSVar4,_Last,ppSVar3);
     std::vector<Platform::String_^,std::allocator<Platform::String_^>_>::_Destroy
-              (this_00,ppSVar3 + uVar6,*(String ***)&this_00->field_0x8);
-    *(String ***)&this_00->field_0x8 = ppSVar3 + uVar6;
+              (this_00,ppSVar3 + uVar5,*(String ***)&this_00->field_0x8);
+    *(String ***)&this_00->field_0x8 = ppSVar3 + uVar5;
   }
   Notify(this,Reset,0);
   return;
@@ -1777,15 +1774,15 @@ void Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::Array<Platf
 
 {
   OutOfMemoryException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(OutOfMemoryException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x28) = pvVar2;
+  __objArg = (Object *)Platform::OutOfMemoryException::OutOfMemoryException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x28) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x28),
                      (ThrowInfo *)&_TI11PE_AAVOutOfMemoryException_Platform__);
@@ -1802,15 +1799,15 @@ void Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::Array<Platf
 
 {
   FailureException *this;
-  Object *pOVar1;
-  void *pvVar2;
+  Object *__objArg;
+  void *pvVar1;
   
   this = Platform::Details::Heap::AllocateException(0x68,0x90);
   *(FailureException **)(param_2 + 0x60) = this;
-  pOVar1 = (Object *)Platform::FailureException::FailureException(this);
-  *(Object **)(param_2 + 0x60) = pOVar1;
-  pvVar2 = __abi_winrt_ptr_ctor(pOVar1);
-  *(void **)(param_2 + 0x30) = pvVar2;
+  __objArg = (Object *)Platform::FailureException::FailureException(this);
+  *(Object **)(param_2 + 0x60) = __objArg;
+  pvVar1 = __abi_winrt_ptr_ctor(__objArg);
+  *(void **)(param_2 + 0x30) = pvVar1;
                     /* WARNING: Subroutine does not return */
   _CxxThrowException((void *)(param_2 + 0x30),(ThrowInfo *)&_TI11PE_AAVFailureException_Platform__);
 }
@@ -1821,7 +1818,7 @@ void Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::Array<Platf
 EventRegistrationToken __thiscall
 Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::VectorChanged
 ::[Windows::Foundation::Collections::IObservableVector<Platform::String_^>::VectorChanged]::add
-          (void *this,VectorChangedEventHandler<Platform::String__> *param_1)
+          (void *this,VectorChangedEventHandler<Platform::String__> *e)
 
 {
   EventRegistrationToken EVar1;
@@ -1830,8 +1827,8 @@ Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_
   *(undefined1 *)((longlong)this + 0x58) = 1;
   EVar1 = Platform::Details::EventSourceAdd
                     ((void **)((longlong)this + 0x60),(EventLock *)((longlong)this + 0x78),in_R8);
-  param_1->_padding_ = EVar1.Value;
-  return (EventRegistrationToken)(long64)param_1;
+  e->_padding_ = EVar1.Value;
+  return (EventRegistrationToken)(long64)e;
 }
 
 
@@ -1840,13 +1837,13 @@ Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_
 void __thiscall
 Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::VectorChanged
 ::[Windows::Foundation::Collections::IObservableVector<Platform::String_^>::VectorChanged]::remove
-          (void *this,EventRegistrationToken param_1)
+          (void *this,EventRegistrationToken t)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000141aee28b. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   Platform::Details::EventSourceRemove
-            ((void **)((longlong)this + 0x60),(EventLock *)((longlong)this + 0x78),param_1);
+            ((void **)((longlong)this + 0x60),(EventLock *)((longlong)this + 0x78),t);
   return;
 }
 
@@ -1856,7 +1853,7 @@ Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_
 void __thiscall
 Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::Notify
           (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *this,
-          CollectionChange param_1,uint param_2)
+          CollectionChange change,uint index)
 
 {
   VectorChangedEventArgs *pVVar1;
@@ -1866,7 +1863,7 @@ Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_
   if (this->m_observed != false) {
     pVVar1 = Platform::Details::Heap::Allocate(0x30,0x40);
     pVVar1 = Collections::Details::VectorChangedEventArgs::VectorChangedEventArgs
-                       (pVVar1,param_1,param_2);
+                       (pVVar1,change,index);
     if (pVVar1 != (VectorChangedEventArgs *)0x0) {
       (**(code **)(pVVar1->_padding_ + 8))(pVVar1);
       (**(code **)(pVVar1->_padding_ + 0x10))(pVVar1);
@@ -1899,94 +1896,94 @@ Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_
 String ** __thiscall
 std::vector<Platform::String_^,std::allocator<Platform::String_^>_>::
 _Emplace_reallocate<Platform::String___&>
-          (vector<Platform::String__,std::allocator<Platform::String__>_> *this,String **param_1,
-          String **param_2)
+          (vector<Platform::String__,std::allocator<Platform::String__>_> *this,String **_Whereptr,
+          String **<_Val_0>)
 
 {
   ulonglong uVar1;
   longlong lVar2;
-  int iVar3;
-  longlong lVar4;
-  ulonglong uVar5;
-  String **ppSVar6;
-  String *pSVar7;
-  String **ppSVar8;
-  String **ppSVar9;
-  ulong64 uVar10;
-  longlong lVar11;
-  undefined8 *puVar12;
-  undefined8 *puVar13;
-  String *pSVar14;
-  String **ppSVar15;
-  ulonglong uVar16;
+  int __hrArg;
+  longlong lVar3;
+  ulonglong uVar4;
+  String **_Dest;
+  String *pSVar5;
+  String **_First;
+  String **_Last;
+  ulong64 size;
+  longlong lVar6;
+  undefined8 *puVar7;
+  undefined8 *ptr;
+  String *pSVar8;
+  String **_Dest_00;
+  ulonglong _Count;
   String *local_res8;
   
   lVar2 = *(longlong *)this;
-  lVar11 = (longlong)param_1 - lVar2 >> 3;
-  lVar4 = *(longlong *)&this->field_0x8 - lVar2 >> 3;
-  if (lVar4 == 0x1fffffffffffffff) {
+  lVar6 = (longlong)_Whereptr - lVar2 >> 3;
+  lVar3 = *(longlong *)&this->field_0x8 - lVar2 >> 3;
+  if (lVar3 == 0x1fffffffffffffff) {
                     /* WARNING: Subroutine does not return */
     _Xlength();
   }
-  uVar1 = lVar4 + 1;
-  uVar5 = *(longlong *)&this->field_0x10 - lVar2 >> 3;
-  uVar16 = uVar1;
-  if ((uVar5 <= 0x1fffffffffffffff - (uVar5 >> 1)) &&
-     (uVar16 = (uVar5 >> 1) + uVar5, uVar16 < uVar1)) {
-    uVar16 = uVar1;
+  uVar1 = lVar3 + 1;
+  uVar4 = *(longlong *)&this->field_0x10 - lVar2 >> 3;
+  _Count = uVar1;
+  if ((uVar4 <= 0x1fffffffffffffff - (uVar4 >> 1)) &&
+     (_Count = (uVar4 >> 1) + uVar4, _Count < uVar1)) {
+    _Count = uVar1;
   }
-  ppSVar6 = allocator<Platform::String_^>::allocate((allocator<Platform::String__> *)this,uVar16);
-  pSVar14 = (String *)0x0;
-  pSVar7 = pSVar14;
-  if ((*param_2 != (String *)0x0) &&
-     (iVar3 = __Platform_WindowsDuplicateString(*param_2,&local_res8), pSVar7 = local_res8,
-     iVar3 < 0)) {
+  _Dest = allocator<Platform::String_^>::allocate((allocator<Platform::String__> *)this,_Count);
+  pSVar8 = (String *)0x0;
+  pSVar5 = pSVar8;
+  if ((*<_Val_0> != (String *)0x0) &&
+     (__hrArg = __Platform_WindowsDuplicateString(*<_Val_0>,&local_res8), pSVar5 = local_res8,
+     __hrArg < 0)) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar3);
+    __abi_WinRTraiseException(__hrArg);
   }
-  ppSVar6[lVar11] = pSVar7;
-  ppSVar9 = *(String ***)&this->field_0x8;
-  ppSVar8 = *(String ***)this;
-  ppSVar15 = ppSVar6;
-  if (param_1 != ppSVar9) {
+  _Dest[lVar6] = pSVar5;
+  _Last = *(String ***)&this->field_0x8;
+  _First = *(String ***)this;
+  _Dest_00 = _Dest;
+  if (_Whereptr != _Last) {
     _Uninitialized_move<Platform::String___*,Platform::String___*,std::allocator<Platform::String__>_>
-              (*(String ***)this,param_1,ppSVar6,(allocator<Platform::String__> *)this);
-    ppSVar9 = *(String ***)&this->field_0x8;
-    ppSVar15 = ppSVar6 + lVar11 + 1;
-    ppSVar8 = param_1;
+              (*(String ***)this,_Whereptr,_Dest,(allocator<Platform::String__> *)this);
+    _Last = *(String ***)&this->field_0x8;
+    _Dest_00 = _Dest + lVar6 + 1;
+    _First = _Whereptr;
   }
   _Uninitialized_move<Platform::String___*,Platform::String___*,std::allocator<Platform::String__>_>
-            (ppSVar8,ppSVar9,ppSVar15,(allocator<Platform::String__> *)this);
-  puVar12 = *(undefined8 **)this;
-  if (puVar12 != (undefined8 *)0x0) {
-    pSVar7 = (String *)((*(longlong *)&this->field_0x8 - (longlong)puVar12) + 7U >> 3);
-    if (*(undefined8 **)&this->field_0x8 < puVar12) {
-      pSVar7 = pSVar14;
+            (_First,_Last,_Dest_00,(allocator<Platform::String__> *)this);
+  puVar7 = *(undefined8 **)this;
+  if (puVar7 != (undefined8 *)0x0) {
+    pSVar5 = (String *)((*(longlong *)&this->field_0x8 - (longlong)puVar7) + 7U >> 3);
+    if (*(undefined8 **)&this->field_0x8 < puVar7) {
+      pSVar5 = pSVar8;
     }
-    if (pSVar7 != (String *)0x0) {
+    if (pSVar5 != (String *)0x0) {
       do {
-        __Platform_WindowsDeleteString(*puVar12);
-        pSVar14 = (String *)((longlong)&pSVar14->_padding_ + 1);
-        puVar12 = puVar12 + 1;
-      } while (pSVar14 != pSVar7);
-      puVar12 = *(undefined8 **)this;
+        __Platform_WindowsDeleteString(*puVar7);
+        pSVar8 = (String *)((longlong)&pSVar8->_padding_ + 1);
+        puVar7 = puVar7 + 1;
+      } while (pSVar8 != pSVar5);
+      puVar7 = *(undefined8 **)this;
     }
-    uVar10 = *(longlong *)&this->field_0x10 - (longlong)puVar12 & 0xfffffffffffffff8;
-    puVar13 = puVar12;
-    if (0xfff < uVar10) {
-      puVar13 = (undefined8 *)puVar12[-1];
-      uVar10 = uVar10 + 0x27;
-      if (0x1f < (ulonglong)((longlong)puVar12 + (-8 - (longlong)puVar13))) {
+    size = *(longlong *)&this->field_0x10 - (longlong)puVar7 & 0xfffffffffffffff8;
+    ptr = puVar7;
+    if (0xfff < size) {
+      ptr = (undefined8 *)puVar7[-1];
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)puVar7 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(puVar13,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(String ***)this = ppSVar6;
-  *(String ***)&this->field_0x8 = ppSVar6 + uVar1;
-  *(String ***)&this->field_0x10 = ppSVar6 + uVar16;
-  return (String **)(*(longlong *)this + lVar11 * 8);
+  *(String ***)this = _Dest;
+  *(String ***)&this->field_0x8 = _Dest + uVar1;
+  *(String ***)&this->field_0x10 = _Dest + _Count;
+  return (String **)(*(longlong *)this + lVar6 * 8);
 }
 
 
@@ -1995,8 +1992,8 @@ _Emplace_reallocate<Platform::String___&>
 _Vector_iterator<std::_Vector_val<std::_Simple_types<Platform::String__>_>_> __thiscall
 std::vector<Platform::String_^,std::allocator<Platform::String_^>_>::emplace<Platform::String___&>
           (vector<Platform::String__,std::allocator<Platform::String__>_> *this,
-          _Vector_const_iterator<std::_Vector_val<std::_Simple_types<Platform::String__>_>_> param_1
-          ,String **param_2)
+          _Vector_const_iterator<std::_Vector_val<std::_Simple_types<Platform::String__>_>_> _Where,
+          String **<_Val_0>)
 
 {
   String **ppSVar1;
@@ -2005,40 +2002,40 @@ std::vector<Platform::String_^,std::allocator<Platform::String_^>_>::emplace<Pla
   String **ppSVar4;
   String **in_R9;
   String **ppSVar5;
-  String *pSVar6;
+  String *__pSourceArg;
   String *local_res8;
   
   ppSVar4 = *(String ***)&this->field_0x8;
   if (*(String ***)&this->field_0x10 == ppSVar4) {
-    pSVar3 = (String *)_Emplace_reallocate<Platform::String___&>(this,param_2,in_R9);
-    *param_1._Ptr = pSVar3;
+    pSVar3 = (String *)_Emplace_reallocate<Platform::String___&>(this,<_Val_0>,in_R9);
+    *_Where._Ptr = pSVar3;
   }
   else {
     pSVar3 = *in_R9;
-    if (param_2 == ppSVar4) {
+    if (<_Val_0> == ppSVar4) {
       if (pSVar3 == (String *)0x0) {
         *ppSVar4 = (String *)0x0;
         *(longlong *)&this->field_0x8 = *(longlong *)&this->field_0x8 + 8;
-        *param_1._Ptr = (String *)param_2;
+        *_Where._Ptr = (String *)<_Val_0>;
       }
       else {
         iVar2 = __Platform_WindowsDuplicateString
-                          (pSVar3,&local_res8,param_2,in_R9,0xfffffffffffffffe);
+                          (pSVar3,&local_res8,<_Val_0>,in_R9,0xfffffffffffffffe);
         if (iVar2 < 0) {
                     /* WARNING: Subroutine does not return */
           __abi_WinRTraiseException(iVar2);
         }
         *ppSVar4 = local_res8;
         *(longlong *)&this->field_0x8 = *(longlong *)&this->field_0x8 + 8;
-        *param_1._Ptr = (String *)param_2;
+        *_Where._Ptr = (String *)<_Val_0>;
       }
     }
     else {
-      pSVar6 = (String *)0x0;
+      __pSourceArg = (String *)0x0;
       if ((pSVar3 != (String *)0x0) &&
          (iVar2 = __Platform_WindowsDuplicateString
-                            (pSVar3,&local_res8,param_2,in_R9,0xfffffffffffffffe),
-         pSVar6 = local_res8, iVar2 < 0)) {
+                            (pSVar3,&local_res8,<_Val_0>,in_R9,0xfffffffffffffffe),
+         __pSourceArg = local_res8, iVar2 < 0)) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar2);
       }
@@ -2052,7 +2049,7 @@ std::vector<Platform::String_^,std::allocator<Platform::String_^>_>::emplace<Pla
       }
       *ppSVar4 = pSVar3;
       *(longlong *)&this->field_0x8 = *(longlong *)&this->field_0x8 + 8;
-      while (param_2 != ppSVar5) {
+      while (<_Val_0> != ppSVar5) {
         ppSVar1 = ppSVar4 + -1;
         ppSVar5 = ppSVar4 + -2;
         pSVar3 = *ppSVar5;
@@ -2072,12 +2069,12 @@ std::vector<Platform::String_^,std::allocator<Platform::String_^>_>::emplace<Pla
           }
         }
       }
-      __abi_winrt_ptrto_string_assign(param_2,pSVar6);
-      __Platform_WindowsDeleteString(pSVar6);
-      *param_1._Ptr = (String *)param_2;
+      __abi_winrt_ptrto_string_assign(<_Val_0>,__pSourceArg);
+      __Platform_WindowsDeleteString(__pSourceArg);
+      *_Where._Ptr = (String *)<_Val_0>;
     }
   }
-  return (_Vector_iterator<std::_Vector_val<std::_Simple_types<Platform::String__>_>_>)param_1._Ptr;
+  return (_Vector_iterator<std::_Vector_val<std::_Simple_types<Platform::String__>_>_>)_Where._Ptr;
 }
 
 
@@ -2085,23 +2082,23 @@ std::vector<Platform::String_^,std::allocator<Platform::String_^>_>::emplace<Pla
 
 void __thiscall
 std::allocator<Platform::String_^>::deallocate
-          (allocator<Platform::String__> *this,String **param_1,ulong64 param_2)
+          (allocator<Platform::String__> *this,String **_Ptr,ulong64 _Count)
 
 {
-  String *pSVar1;
-  ulonglong uVar2;
+  String *ptr;
+  ulonglong size;
   
-  uVar2 = param_2 * 8;
-  pSVar1 = (String *)param_1;
-  if (0xfff < uVar2) {
-    pSVar1 = param_1[-1];
-    uVar2 = uVar2 + 0x27;
-    if (0x1f < (ulonglong)((longlong)param_1 + (-8 - (longlong)pSVar1))) {
+  size = _Count * 8;
+  ptr = (String *)_Ptr;
+  if (0xfff < size) {
+    ptr = _Ptr[-1];
+    size = size + 0x27;
+    if (0x1f < (ulonglong)((longlong)_Ptr + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
       _invalid_parameter_noinfo_noreturn();
     }
   }
-  ::operator_delete(pSVar1,uVar2);
+  ::operator_delete(ptr,size);
   return;
 }
 
@@ -2109,38 +2106,38 @@ std::allocator<Platform::String_^>::deallocate
 // 141AEDE90  allocate  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/xmemory0:996)
 
 String ** __thiscall
-std::allocator<Platform::String_^>::allocate(allocator<Platform::String__> *this,ulong64 param_1)
+std::allocator<Platform::String_^>::allocate(allocator<Platform::String__> *this,ulong64 _Count)
 
 {
-  ulonglong uVar1;
-  String *pSVar2;
-  String **ppSVar3;
-  ulonglong uVar4;
+  ulonglong size;
+  String *pSVar1;
+  String **ppSVar2;
+  ulonglong size_00;
   
-  uVar1 = param_1 * 8;
-  if (param_1 < 0x2000000000000000) {
-    if (uVar1 < 0x1000) {
-      if (uVar1 != 0) {
-        ppSVar3 = ::operator_new(uVar1);
-        return ppSVar3;
+  size = _Count * 8;
+  if (_Count < 0x2000000000000000) {
+    if (size < 0x1000) {
+      if (size != 0) {
+        ppSVar2 = ::operator_new(size);
+        return ppSVar2;
       }
       return (String **)0x0;
     }
   }
   else {
-    uVar1 = 0xffffffffffffffff;
+    size = 0xffffffffffffffff;
   }
-  uVar4 = uVar1 + 0x27;
-  if (uVar4 <= uVar1) {
-    uVar4 = 0xffffffffffffffff;
+  size_00 = size + 0x27;
+  if (size_00 <= size) {
+    size_00 = 0xffffffffffffffff;
   }
-  pSVar2 = ::operator_new(uVar4);
-  if (pSVar2 != (String *)0x0) {
-    ppSVar3 = (String **)
-              ((ulonglong)((longlong)&(pSVar2->__abi_reference_count).__weakRefSource + 7U) &
+  pSVar1 = ::operator_new(size_00);
+  if (pSVar1 != (String *)0x0) {
+    ppSVar2 = (String **)
+              ((ulonglong)((longlong)&(pSVar1->__abi_reference_count).__weakRefSource + 7U) &
               0xffffffffffffffe0);
-    ppSVar3[-1] = pSVar2;
-    return ppSVar3;
+    ppSVar2[-1] = pSVar1;
+    return ppSVar2;
   }
                     /* WARNING: Subroutine does not return */
   _invalid_parameter_noinfo_noreturn();
@@ -2192,9 +2189,9 @@ Platform::Array<Platform::String_^,1>::~Array<Platform::String__,1>
 void __cdecl
 std::
 _Enable_shared_from_this1<std::vector<Platform::String__,std::allocator<Platform::String__>_>,std::vector<Platform::String__,std::allocator<Platform::String__>_>_>
-          (shared_ptr<std::vector<Platform::String__,std::allocator<Platform::String__>_>_> *param_1
-          ,vector<Platform::String__,std::allocator<Platform::String__>_> *param_2,
-          integral_constant<bool,0> param_3)
+          (shared_ptr<std::vector<Platform::String__,std::allocator<Platform::String__>_>_>
+           *__formal,vector<Platform::String__,std::allocator<Platform::String__>_> *__formal_2,
+          integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -2206,8 +2203,8 @@ _Enable_shared_from_this1<std::vector<Platform::String__,std::allocator<Platform
 void __cdecl
 std::
 _Enable_shared_from_this<std::vector<Platform::String__,std::allocator<Platform::String__>_>,std::vector<Platform::String__,std::allocator<Platform::String__>_>_>
-          (shared_ptr<std::vector<Platform::String__,std::allocator<Platform::String__>_>_> *param_1
-          ,vector<Platform::String__,std::allocator<Platform::String__>_> *param_2)
+          (shared_ptr<std::vector<Platform::String__,std::allocator<Platform::String__>_>_> *_This,
+          vector<Platform::String__,std::allocator<Platform::String__>_> *_Ptr)
 
 {
   return;
@@ -2216,31 +2213,31 @@ _Enable_shared_from_this<std::vector<Platform::String__,std::allocator<Platform:
 
 // 141AEDDE0  __abi_winrt_ptrto_string_assign  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/vccorlib.h:1357)
 
-void * __cdecl __abi_winrt_ptrto_string_assign(void **param_1,String *param_2)
+void * __cdecl __abi_winrt_ptrto_string_assign(void **__ppTargetArg,String *__pSourceArg)
 
 {
-  int iVar1;
-  String *pSVar2;
+  int __hrArg;
+  String *pSVar1;
   String *local_res8;
   
-  pSVar2 = *param_1;
-  if (pSVar2 != param_2) {
-    if (pSVar2 != (String *)0x0) {
-      __Platform_WindowsDeleteString(pSVar2);
+  pSVar1 = *__ppTargetArg;
+  if (pSVar1 != __pSourceArg) {
+    if (pSVar1 != (String *)0x0) {
+      __Platform_WindowsDeleteString(pSVar1);
     }
-    *param_1 = (void *)0x0;
-    pSVar2 = (String *)0x0;
-    if (param_2 != (String *)0x0) {
-      iVar1 = __Platform_WindowsDuplicateString(param_2,&local_res8);
-      if (iVar1 < 0) {
+    *__ppTargetArg = (void *)0x0;
+    pSVar1 = (String *)0x0;
+    if (__pSourceArg != (String *)0x0) {
+      __hrArg = __Platform_WindowsDuplicateString(__pSourceArg,&local_res8);
+      if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar1);
+        __abi_WinRTraiseException(__hrArg);
       }
-      *param_1 = local_res8;
-      pSVar2 = local_res8;
+      *__ppTargetArg = local_res8;
+      pSVar1 = local_res8;
     }
   }
-  return pSVar2;
+  return pSVar1;
 }
 
 
@@ -2289,38 +2286,38 @@ std::_Ref_count_obj<std::vector<Platform::String_^,std::allocator<Platform::Stri
            *this)
 
 {
-  ulong64 uVar1;
-  undefined8 *puVar2;
-  undefined8 *puVar3;
-  ulonglong uVar4;
-  ulonglong uVar5;
+  ulong64 size;
+  undefined8 *puVar1;
+  undefined8 *ptr;
+  ulonglong uVar2;
+  ulonglong uVar3;
   
-  puVar2 = *(undefined8 **)&this->_Storage;
-  if (puVar2 != (undefined8 *)0x0) {
-    uVar5 = 0;
-    uVar4 = (*(longlong *)((longlong)&this->_Storage + 8) - (longlong)puVar2) + 7U >> 3;
-    if (*(undefined8 **)((longlong)&this->_Storage + 8) < puVar2) {
-      uVar4 = uVar5;
+  puVar1 = *(undefined8 **)&this->_Storage;
+  if (puVar1 != (undefined8 *)0x0) {
+    uVar3 = 0;
+    uVar2 = (*(longlong *)((longlong)&this->_Storage + 8) - (longlong)puVar1) + 7U >> 3;
+    if (*(undefined8 **)((longlong)&this->_Storage + 8) < puVar1) {
+      uVar2 = uVar3;
     }
-    if (uVar4 != 0) {
+    if (uVar2 != 0) {
       do {
-        __Platform_WindowsDeleteString(*puVar2);
-        uVar5 = uVar5 + 1;
-        puVar2 = puVar2 + 1;
-      } while (uVar5 != uVar4);
-      puVar2 = *(undefined8 **)&this->_Storage;
+        __Platform_WindowsDeleteString(*puVar1);
+        uVar3 = uVar3 + 1;
+        puVar1 = puVar1 + 1;
+      } while (uVar3 != uVar2);
+      puVar1 = *(undefined8 **)&this->_Storage;
     }
-    uVar1 = *(longlong *)((longlong)&this->_Storage + 0x10) - (longlong)puVar2 & 0xfffffffffffffff8;
-    puVar3 = puVar2;
-    if (0xfff < uVar1) {
-      puVar3 = (undefined8 *)puVar2[-1];
-      uVar1 = uVar1 + 0x27;
-      if (0x1f < (ulonglong)((longlong)puVar2 + (-8 - (longlong)puVar3))) {
+    size = *(longlong *)((longlong)&this->_Storage + 0x10) - (longlong)puVar1 & 0xfffffffffffffff8;
+    ptr = puVar1;
+    if (0xfff < size) {
+      ptr = (undefined8 *)puVar1[-1];
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)puVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(puVar3,uVar1);
+    ::operator_delete(ptr,size);
     (this->_Storage)._Val = 0.0;
     *(undefined8 *)((longlong)&this->_Storage + 8) = 0;
     *(undefined8 *)((longlong)&this->_Storage + 0x10) = 0;
@@ -2352,56 +2349,56 @@ _Delete_this(_Ref_count_obj<std::vector<Platform::String__,std::allocator<Platfo
 
 String ** __thiscall
 std::vector<Platform::String_^,std::allocator<Platform::String_^>_>::_Ucopy<Platform::String___*>
-          (vector<Platform::String__,std::allocator<Platform::String__>_> *this,String **param_1,
-          String **param_2,String **param_3)
+          (vector<Platform::String__,std::allocator<Platform::String__>_> *this,String **_First,
+          String **_Last,String **_Dest)
 
 {
-  int iVar1;
-  String *pSVar2;
+  int __hrArg;
+  String *pSVar1;
   String *local_res8;
   
   do {
-    if (param_1 == param_2) {
-      return param_3;
+    if (_First == _Last) {
+      return _Dest;
     }
-    if (*param_1 == (String *)0x0) {
-      pSVar2 = (String *)0x0;
+    if (*_First == (String *)0x0) {
+      pSVar1 = (String *)0x0;
     }
     else {
-      iVar1 = __Platform_WindowsDuplicateString(*param_1,&local_res8);
-      pSVar2 = local_res8;
-      if (iVar1 < 0) {
+      __hrArg = __Platform_WindowsDuplicateString(*_First,&local_res8);
+      pSVar1 = local_res8;
+      if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar1);
+        __abi_WinRTraiseException(__hrArg);
       }
     }
-    *param_3 = pSVar2;
-    param_3 = param_3 + 1;
-    param_1 = param_1 + 1;
+    *_Dest = pSVar1;
+    _Dest = _Dest + 1;
+    _First = _First + 1;
   } while( true );
 }
 
 
 // 141AE8970  String  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/VS2017/vc/include/vccorlib.h:1846)
 
-String * __thiscall Platform::String::String(String *this,wchar_t *param_1)
+String * __thiscall Platform::String::String(String *this,wchar_t *__strArg)
 
 {
-  int iVar1;
-  size_t sVar2;
+  int __hrArg;
+  size_t sVar1;
   String *local_res10 [3];
   
-  if (param_1 == (wchar_t *)0x0) {
+  if (__strArg == (wchar_t *)0x0) {
     return (String *)0x0;
   }
   local_res10[0] = (String *)0x0;
-  sVar2 = __Platform_wcslen(param_1);
-  iVar1 = __Platform_WindowsCreateString(param_1,sVar2 & 0xffffffff,local_res10);
-  if (-1 < iVar1) {
+  sVar1 = __Platform_wcslen(__strArg);
+  __hrArg = __Platform_WindowsCreateString(__strArg,sVar1 & 0xffffffff,local_res10);
+  if (-1 < __hrArg) {
     return local_res10[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -2409,23 +2406,23 @@ String * __thiscall Platform::String::String(String *this,wchar_t *param_1)
 
 void __thiscall
 std::vector<Platform::String_^,std::allocator<Platform::String_^>_>::_Destroy
-          (vector<Platform::String__,std::allocator<Platform::String__>_> *this,String **param_1,
-          String **param_2)
+          (vector<Platform::String__,std::allocator<Platform::String__>_> *this,String **_First,
+          String **_Last)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   
   uVar2 = 0;
-  uVar1 = (ulonglong)((longlong)param_2 + (7 - (longlong)param_1)) >> 3;
-  if (param_2 < param_1) {
+  uVar1 = (ulonglong)((longlong)_Last + (7 - (longlong)_First)) >> 3;
+  if (_Last < _First) {
     uVar1 = uVar2;
   }
   if (uVar1 != 0) {
     do {
-      __Platform_WindowsDeleteString(*param_1);
+      __Platform_WindowsDeleteString(*_First);
       uVar2 = uVar2 + 1;
-      param_1 = param_1 + 1;
+      _First = _First + 1;
     } while (uVar2 != uVar1);
   }
   return;
@@ -2446,7 +2443,8 @@ void __cdecl std::vector<Platform::String_^,std::allocator<Platform::String_^>_>
 
 ArrayReference<Platform::String__,1> * __thiscall
 Platform::ArrayReference<Platform::String_^,1>::ArrayReference<Platform::String__,1>
-          (ArrayReference<Platform::String__,1> *this,String **param_1,uint param_2,bool param_3)
+          (ArrayReference<Platform::String__,1> *this,String **__dataArg,uint __sizeArg,
+          bool __needsInitArg)
 
 {
   code *pcVar1;
@@ -2481,18 +2479,18 @@ Platform::ArrayReference<Platform::String_^,1>::ArrayReference<Platform::String_
   *(undefined ***)(this->__data + 0x78) =
        Array<Platform::String_^___ptr64,1>::
        vftable_for_Platform__Objects_Platform__Details__IWeakReferenceSource_;
-  if (param_3) {
-    if (0x1fffffff < param_2) {
+  if (__needsInitArg) {
+    if (0x1fffffff < __sizeArg) {
       __abi_WinRTraiseInvalidArgumentException();
       pcVar1 = (code *)swi(3);
       pAVar2 = (ArrayReference<Platform::String__,1> *)(*pcVar1)();
       return pAVar2;
     }
-    memset(param_1,0,(ulonglong)param_2 << 3);
+    memset(__dataArg,0,(ulonglong)__sizeArg << 3);
   }
   if ((*(int *)(this->__data + 0x48) == 0) && (*(longlong *)(this->__data + 0x50) == 0)) {
-    *(uint *)(this->__data + 0x48) = param_2;
-    *(String ***)(this->__data + 0x50) = param_1;
+    *(uint *)(this->__data + 0x48) = __sizeArg;
+    *(String ***)(this->__data + 0x50) = __dataArg;
     this->__data[0x4c] = '\x01';
     return this;
   }
@@ -2508,7 +2506,7 @@ Platform::ArrayReference<Platform::String_^,1>::ArrayReference<Platform::String_
 
 WriteOnlyArray<Platform::String__,1> * __thiscall
 Platform::WriteOnlyArray<Platform::String_^,1>::WriteOnlyArray<Platform::String__,1>
-          (WriteOnlyArray<Platform::String__,1> *this,String **param_1,uint param_2)
+          (WriteOnlyArray<Platform::String__,1> *this,String **__dataArg,uint __sizeArg)
 
 {
   String **ppSVar1;
@@ -2532,10 +2530,10 @@ Platform::WriteOnlyArray<Platform::String_^,1>::WriteOnlyArray<Platform::String_
   this->__size = 0;
   this->__fastpassflag = false;
   this->__data = (String **)0x0;
-  if (param_2 != 0) {
-    ppSVar1 = AllocateAndCopyElements(param_1,param_2);
+  if (__sizeArg != 0) {
+    ppSVar1 = AllocateAndCopyElements(__dataArg,__sizeArg);
     this->__data = ppSVar1;
-    this->__size = param_2;
+    this->__size = __sizeArg;
   }
   return this;
 }
@@ -2575,60 +2573,60 @@ Platform::WriteOnlyArray<Platform::String_^,1>::~WriteOnlyArray<Platform::String
 
 String ** __cdecl
 Platform::WriteOnlyArray<Platform::String_^,1>::AllocateAndCopyElements
-          (String **param_1,uint param_2)
+          (String **__srcArg,uint __countArg)
 
 {
   String *pSVar1;
   code *pcVar2;
-  int iVar3;
+  int __hrArg;
+  String **ppSVar3;
   String **ppSVar4;
-  String **ppSVar5;
-  uint uVar6;
+  uint uVar5;
   String *local_res18;
   
-  if (param_2 == 0) {
-    ppSVar4 = (String **)0x0;
+  if (__countArg == 0) {
+    ppSVar3 = (String **)0x0;
   }
   else {
-    if (0x1fffffff < param_2) {
+    if (0x1fffffff < __countArg) {
       __abi_WinRTraiseInvalidCastException();
       pcVar2 = (code *)swi(3);
-      ppSVar4 = (String **)(*pcVar2)();
-      return ppSVar4;
+      ppSVar3 = (String **)(*pcVar2)();
+      return ppSVar3;
     }
-    ppSVar4 = __Platform_CoTaskMemAlloc((ulonglong)param_2 << 3);
-    if (ppSVar4 == (String **)0x0) {
+    ppSVar3 = __Platform_CoTaskMemAlloc((ulonglong)__countArg << 3);
+    if (ppSVar3 == (String **)0x0) {
       __abi_WinRTraiseOutOfMemoryException();
       pcVar2 = (code *)swi(3);
-      ppSVar4 = (String **)(*pcVar2)();
-      return ppSVar4;
+      ppSVar3 = (String **)(*pcVar2)();
+      return ppSVar3;
     }
-    memset(ppSVar4,0,(ulonglong)param_2 << 3);
-    uVar6 = 0;
-    if (param_2 != 0) {
-      ppSVar5 = ppSVar4;
+    memset(ppSVar3,0,(ulonglong)__countArg << 3);
+    uVar5 = 0;
+    if (__countArg != 0) {
+      ppSVar4 = ppSVar3;
       do {
-        pSVar1 = *(String **)(((longlong)param_1 - (longlong)ppSVar4) + (longlong)ppSVar5);
-        if (*ppSVar5 != pSVar1) {
-          if (*ppSVar5 != (String *)0x0) {
+        pSVar1 = *(String **)(((longlong)__srcArg - (longlong)ppSVar3) + (longlong)ppSVar4);
+        if (*ppSVar4 != pSVar1) {
+          if (*ppSVar4 != (String *)0x0) {
             __Platform_WindowsDeleteString();
           }
-          *ppSVar5 = (String *)0x0;
+          *ppSVar4 = (String *)0x0;
           if (pSVar1 != (String *)0x0) {
-            iVar3 = __Platform_WindowsDuplicateString(pSVar1,&local_res18);
-            if (iVar3 < 0) {
+            __hrArg = __Platform_WindowsDuplicateString(pSVar1,&local_res18);
+            if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-              __abi_WinRTraiseException(iVar3);
+              __abi_WinRTraiseException(__hrArg);
             }
-            *ppSVar5 = local_res18;
+            *ppSVar4 = local_res18;
           }
         }
-        uVar6 = uVar6 + 1;
-        ppSVar5 = ppSVar5 + 1;
-      } while (uVar6 < param_2);
+        uVar5 = uVar5 + 1;
+        ppSVar4 = ppSVar4 + 1;
+      } while (uVar5 < __countArg);
     }
   }
-  return ppSVar4;
+  return ppSVar3;
 }
 
 
@@ -2636,13 +2634,13 @@ Platform::WriteOnlyArray<Platform::String_^,1>::AllocateAndCopyElements
 
 Array<Platform::String__,1> * __thiscall
 Platform::Array<Platform::String_^,1>::Array<Platform::String__,1>
-          (Array<Platform::String__,1> *this,String **param_1,uint param_2)
+          (Array<Platform::String__,1> *this,String **__dataArg,uint __sizeArg)
 
 {
   void *pvVar1;
   
   WriteOnlyArray<Platform::String_^,1>::WriteOnlyArray<Platform::String__,1>
-            ((WriteOnlyArray<Platform::String__,1> *)&this->_padding_,param_1,param_2);
+            ((WriteOnlyArray<Platform::String__,1> *)&this->_padding_,__dataArg,__sizeArg);
   this->_padding_ =
        (longlong)
        Array<Platform::String_^___ptr64,1>::
@@ -2711,36 +2709,36 @@ Platform::Array<Platform::String_^,1>::Value::[Platform::IBoxArray<Platform::Str
 
 String ** __cdecl
 std::_Copy_unchecked<Platform::String___*,Platform::String___*>
-          (String **param_1,String **param_2,String **param_3)
+          (String **_First,String **_Last,String **_Dest)
 
 {
   String *pSVar1;
-  int iVar2;
-  longlong lVar3;
+  int __hrArg;
+  longlong lVar2;
   String *local_res8;
   
-  if (param_1 != param_2) {
-    lVar3 = (longlong)param_1 - (longlong)param_3;
+  if (_First != _Last) {
+    lVar2 = (longlong)_First - (longlong)_Dest;
     do {
-      pSVar1 = *(String **)(lVar3 + (longlong)param_3);
-      if (*param_3 != pSVar1) {
-        if (*param_3 != (String *)0x0) {
+      pSVar1 = *(String **)(lVar2 + (longlong)_Dest);
+      if (*_Dest != pSVar1) {
+        if (*_Dest != (String *)0x0) {
           __Platform_WindowsDeleteString();
         }
-        *param_3 = (String *)0x0;
+        *_Dest = (String *)0x0;
         if (pSVar1 != (String *)0x0) {
-          iVar2 = __Platform_WindowsDuplicateString(pSVar1,&local_res8);
-          if (iVar2 < 0) {
+          __hrArg = __Platform_WindowsDuplicateString(pSVar1,&local_res8);
+          if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-            __abi_WinRTraiseException(iVar2);
+            __abi_WinRTraiseException(__hrArg);
           }
-          *param_3 = local_res8;
+          *_Dest = local_res8;
         }
       }
-      param_3 = param_3 + 1;
-    } while ((String **)(lVar3 + (longlong)param_3) != param_2);
+      _Dest = _Dest + 1;
+    } while ((String **)(lVar2 + (longlong)_Dest) != _Last);
   }
-  return param_3;
+  return _Dest;
 }
 
 
@@ -2749,14 +2747,14 @@ std::_Copy_unchecked<Platform::String___*,Platform::String___*>
 void __thiscall
 Platform::EventSource::
 DoInvokeVoid<Windows::Foundation::Collections::VectorChangedEventHandler<Platform::String__>,<lambda_1a95cd8d85b7d6b9081cf9c6b51ab708>_>
-          (EventSource *this,PSRWLOCK param_1,longlong *param_3)
+          (EventSource *this,PSRWLOCK __lockArg,longlong *param_3)
 
 {
   uint uVar1;
-  int iVar2;
+  int __hrArg;
+  longlong *plVar2;
   longlong *plVar3;
-  longlong *plVar4;
-  uint uVar5;
+  uint uVar4;
   __int64 local_80;
   longlong *local_78;
   longlong *local_70;
@@ -2764,42 +2762,42 @@ DoInvokeVoid<Windows::Foundation::Collections::VectorChangedEventHandler<Platfor
   EventLock local_50;
   
   local_60 = 0xfffffffffffffffe;
-  uVar5 = 0;
+  uVar4 = 0;
   local_78 = (longlong *)0x0;
   local_50.__targetsLock = (void *)0x0;
   local_50.__addRemoveLock = (void *)0x0;
-  __Platform_AcquireSRWLockShared(param_1);
-  plVar3 = Platform::Details::EventSourceGetTargetArray(this->__targets,&local_50);
-  __Platform_ReleaseSRWLockShared(param_1);
-  local_78 = plVar3;
-  if (plVar3 != (longlong *)0x0) {
-    uVar1 = Platform::Details::EventSourceGetTargetArraySize(plVar3);
-    for (; uVar5 < uVar1; uVar5 = uVar5 + 1) {
+  __Platform_AcquireSRWLockShared(__lockArg);
+  plVar2 = Platform::Details::EventSourceGetTargetArray(this->__targets,&local_50);
+  __Platform_ReleaseSRWLockShared(__lockArg);
+  local_78 = plVar2;
+  if (plVar2 != (longlong *)0x0) {
+    uVar1 = Platform::Details::EventSourceGetTargetArraySize(plVar2);
+    for (; uVar4 < uVar1; uVar4 = uVar4 + 1) {
       local_80 = 0;
       local_70 = (longlong *)0x0;
-      plVar4 = Platform::Details::EventSourceGetTargetArrayEvent
-                         (plVar3,uVar5,
+      plVar3 = Platform::Details::EventSourceGetTargetArrayEvent
+                         (plVar2,uVar4,
                           &
                           __uuidof__AV__VectorChangedEventHandler_PE_AAVString_Platform___Collections_Foundation_Windows__
                           ,&local_80);
-      local_70 = plVar4;
-      if ((undefined **)*plVar4 ==
+      local_70 = plVar3;
+      if ((undefined **)*plVar3 ==
           &Windows::Foundation::Collections::VectorChangedEventHandler<Platform::String_^___ptr64>::
            _vftable__for____abi_IUnknown__) {
-        (**(code **)(*(longlong *)plVar4[0x25] + 8))();
+        (**(code **)(*(longlong *)plVar3[0x25] + 8))();
       }
       else {
-        iVar2 = (*(code *)((undefined **)*plVar4)[3])(plVar4,*param_3,param_3[1]);
-        if (iVar2 < 0) {
+        __hrArg = (*(code *)((undefined **)*plVar3)[3])(plVar3,*param_3,param_3[1]);
+        if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar2);
+          __abi_WinRTraiseException(__hrArg);
         }
       }
-      (**(code **)(*plVar4 + 0x10))(plVar4);
+      (**(code **)(*plVar3 + 0x10))(plVar3);
     }
   }
-  if (plVar3 != (longlong *)0x0) {
-    (**(code **)(*plVar3 + 0x10))(plVar3);
+  if (plVar2 != (longlong *)0x0) {
+    (**(code **)(*plVar2 + 0x10))(plVar2);
   }
   if ((longlong *)param_3[1] != (longlong *)0x0) {
     (**(code **)(*(longlong *)param_3[1] + 0x10))();
@@ -3403,10 +3401,10 @@ Vector<Platform::String_^___ptr64,std::equal_to<Platform::String_^___ptr64>,1>::
 void __thiscall
 Windows::Foundation::Collections::VectorChangedEventHandler<Platform::String_^>::Invoke
           (VectorChangedEventHandler<Platform::String__> *this,
-          IObservableVector<Platform::String__> *param_1,IVectorChangedEventArgs *param_2)
+          IObservableVector<Platform::String__> *__param0,IVectorChangedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if ((undefined **)this->_padding_ ==
       &VectorChangedEventHandler<Platform::String_^___ptr64>::_vftable__for____abi_IUnknown__) {
@@ -3415,10 +3413,10 @@ Windows::Foundation::Collections::VectorChangedEventHandler<Platform::String_^>:
     (**(code **)((longlong)*(this->__capture).ptr + 8))();
     return;
   }
-  iVar1 = (*(code *)((undefined **)this->_padding_)[3])();
-  if (iVar1 < 0) {
+  __hrArg = (*(code *)((undefined **)this->_padding_)[3])();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return;
 }
@@ -3428,18 +3426,18 @@ Windows::Foundation::Collections::VectorChangedEventHandler<Platform::String_^>:
 
 void __thiscall
 Windows::Foundation::Collections::VectorChangedEventHandler<Platform::String_^>::__abi_IDelegate::
-Invoke(__abi_IDelegate *this,IObservableVector<Platform::String__> *param_1,
-      IVectorChangedEventArgs *param_2)
+Invoke(__abi_IDelegate *this,IObservableVector<Platform::String__> *__param0,
+      IVectorChangedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x18))();
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x18))();
+  if (-1 < __hrArg) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4199,7 +4197,7 @@ __abi_AddRef_adjustor_32__(_Platform__Object_ *this)
 
 long __thiscall
 Platform::Array<Platform::String_^,1>::[Platform::Object]::__abi_GetIids
-          (void *this,ulong *param_1,Guid **param_2)
+          (void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -4241,7 +4239,7 @@ Platform::Array<Platform::String_^,1>::[Platform::Object]::__abi_GetIids
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(4,param_1,&local_58,param_2);
+  lVar1 = __winRT::__getIids(4,__param0,&local_58,__param1);
   return lVar1;
 }
 
@@ -4404,7 +4402,7 @@ Platform::Array<Platform::String_^___ptr64,1>::[Platform::Object]::__abi_GetIids
 
 long __thiscall
 Platform::Collections::Details::IteratorForVectorView<Platform::String_^>::[Platform::Object]::
-__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -4438,7 +4436,7 @@ __abi_GetIids(void *this,ulong *param_1,Guid **param_2)
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -4510,7 +4508,7 @@ Platform::Collections::Details::IteratorForVectorView<Platform::String_^___ptr64
 
 long __thiscall
 Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Platform::
-Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+Object]::__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -4544,7 +4542,7 @@ Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -4661,7 +4659,7 @@ __abi_GetIids_adjustor_48__(_Platform__Object_ *this,ulong *param_1,Guid **param
 
 long __thiscall
 Platform::Collections::VectorView<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Platform
-::Object]::__abi_GetIids(void *this,ulong *param_1,Guid **param_2)
+::Object]::__abi_GetIids(void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -4695,7 +4693,7 @@ Platform::Collections::VectorView<Platform::String_^,std::equal_to<Platform::Str
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -4795,7 +4793,7 @@ VectorView<Platform::String_^___ptr64,std::equal_to<Platform::String_^___ptr64>,
 
 long __thiscall
 Platform::WriteOnlyArray<Platform::String_^,1>::[Platform::Object]::__abi_GetIids
-          (void *this,ulong *param_1,Guid **param_2)
+          (void *this,ulong *__param0,Guid **__param1)
 
 {
   long lVar1;
@@ -4829,7 +4827,7 @@ Platform::WriteOnlyArray<Platform::String_^,1>::[Platform::Object]::__abi_GetIid
   local_28 = 0x38;
   local_20 = 0xc0;
   local_1c = 0x46000000;
-  lVar1 = __winRT::__getIids(3,param_1,&local_48,param_2);
+  lVar1 = __winRT::__getIids(3,__param0,&local_48,__param1);
   return lVar1;
 }
 
@@ -4895,13 +4893,13 @@ __abi_GetIids_adjustor_32__(_Platform__Object_ *this,ulong *param_1,Guid **param
 
 long __thiscall
 Platform::Array<Platform::String_^,1>::[Platform::Object]::__abi_GetRuntimeClassName
-          (void *this,HSTRING__ **param_1)
+          (void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
-                    (L"Windows.Foundation.IReferenceArray`1<String>",0x2c,param_1);
+                    (L"Windows.Foundation.IReferenceArray`1<String>",0x2c,__param0);
   return lVar1;
 }
 
@@ -5062,13 +5060,13 @@ __abi_GetRuntimeClassName_adjustor_120__(_Platform__Object_ *this,HSTRING__ **pa
 
 long __thiscall
 Platform::Collections::Details::IteratorForVectorView<Platform::String_^>::[Platform::Object]::
-__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
-                    (L"Windows.Foundation.Collections.IIterator`1<String>",0x32,param_1);
+                    (L"Windows.Foundation.Collections.IIterator`1<String>",0x32,__param0);
   return lVar1;
 }
 
@@ -5137,13 +5135,13 @@ Platform::Collections::Details::IteratorForVectorView<Platform::String_^___ptr64
 
 long __thiscall
 Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Platform::
-Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
-                    (L"Windows.Foundation.Collections.IObservableVector`1<String>",0x3a,param_1);
+                    (L"Windows.Foundation.Collections.IObservableVector`1<String>",0x3a,__param0);
   return lVar1;
 }
 
@@ -5257,13 +5255,13 @@ __abi_GetRuntimeClassName_adjustor_48__(_Platform__Object_ *this,HSTRING__ **par
 
 long __thiscall
 Platform::Collections::VectorView<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Platform
-::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **param_1)
+::Object]::__abi_GetRuntimeClassName(void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
-                    (L"Windows.Foundation.Collections.IVectorView`1<String>",0x34,param_1);
+                    (L"Windows.Foundation.Collections.IVectorView`1<String>",0x34,__param0);
   return lVar1;
 }
 
@@ -5360,13 +5358,13 @@ VectorView<Platform::String_^___ptr64,std::equal_to<Platform::String_^___ptr64>,
 
 long __thiscall
 Platform::WriteOnlyArray<Platform::String_^,1>::[Platform::Object]::__abi_GetRuntimeClassName
-          (void *this,HSTRING__ **param_1)
+          (void *this,HSTRING__ **__param0)
 
 {
   long lVar1;
   
   lVar1 = __winRT::__windowsCreateString
-                    (L"Platform.?$WriteOnlyArray@PE$AAVString@Platform@@$00",0x34,param_1);
+                    (L"Platform.?$WriteOnlyArray@PE$AAVString@Platform@@$00",0x34,__param0);
   return lVar1;
 }
 
@@ -5432,10 +5430,10 @@ __abi_GetRuntimeClassName_adjustor_32__(_Platform__Object_ *this,HSTRING__ **par
 
 long __thiscall
 Platform::Array<Platform::String_^,1>::[Platform::Object]::__abi_GetTrustLevel
-          (void *this,__abi_TrustLevel *param_1)
+          (void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -5595,10 +5593,10 @@ __abi_GetTrustLevel_adjustor_120__(_Platform__Object_ *this,__abi_TrustLevel *pa
 
 long __thiscall
 Platform::Collections::Details::IteratorForVectorView<Platform::String_^>::[Platform::Object]::
-__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -5667,10 +5665,10 @@ Platform::Collections::Details::IteratorForVectorView<Platform::String_^___ptr64
 
 long __thiscall
 Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Platform::
-Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -5784,10 +5782,10 @@ __abi_GetTrustLevel_adjustor_48__(_Platform__Object_ *this,__abi_TrustLevel *par
 
 long __thiscall
 Platform::Collections::VectorView<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Platform
-::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *param_1)
+::Object]::__abi_GetTrustLevel(void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -5884,10 +5882,10 @@ VectorView<Platform::String_^___ptr64,std::equal_to<Platform::String_^___ptr64>,
 
 long __thiscall
 Platform::WriteOnlyArray<Platform::String_^,1>::[Platform::Object]::__abi_GetTrustLevel
-          (void *this,__abi_TrustLevel *param_1)
+          (void *this,__abi_TrustLevel *__param0)
 
 {
-  *param_1 = __abi_BaseTrust;
+  *__param0 = __abi_BaseTrust;
   return 0;
 }
 
@@ -5953,7 +5951,7 @@ __abi_GetTrustLevel_adjustor_32__(_Platform__Object_ *this,__abi_TrustLevel *par
 
 long __thiscall
 ___abi_Platform___IBoxArray_PE_AAVString_Platform______abi_get_Value__Q__IBoxArray_PE_AAVString_Platform___Platform____Array_PE_AAVString_Platform___00_2_UE_AAAJPEAIPEAPEAPE_AAVString_2__Z
-          (void *this,uint *param_1,String ***param_2)
+          (void *this,uint *__abi_returnValue_length,String ***__abi_returnValue)
 
 {
   code *pcVar1;
@@ -5969,17 +5967,17 @@ ___abi_Platform___IBoxArray_PE_AAVString_Platform______abi_get_Value__Q__IBoxArr
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = 0;
-  *param_2 = (String **)0x0;
+  *__abi_returnValue_length = 0;
+  *__abi_returnValue = (String **)0x0;
   plVar3 = (longlong *)(**(code **)(*(longlong *)this + 0x38))();
   if (plVar3 == (longlong *)0x0) {
-    *param_2 = (String **)0x0;
-    *param_1 = 0;
+    *__abi_returnValue = (String **)0x0;
+    *__abi_returnValue_length = 0;
   }
   else {
     if ((int)plVar3[9] == 0) {
-      *param_2 = (String **)0x0;
-      *param_1 = 0;
+      *__abi_returnValue = (String **)0x0;
+      *__abi_returnValue_length = 0;
     }
     else {
       plVar4 = plVar3;
@@ -5989,8 +5987,8 @@ ___abi_Platform___IBoxArray_PE_AAVString_Platform______abi_get_Value__Q__IBoxArr
       }
       if (((*(char *)((longlong)plVar4 + 0x4c) == '\0') && (plVar4[0xb] != 0)) &&
          (*(int *)(plVar3[0xb] + 0xc) == 1)) {
-        *param_2 = (String **)plVar3[10];
-        *param_1 = *(uint *)(plVar3 + 9);
+        *__abi_returnValue = (String **)plVar3[10];
+        *__abi_returnValue_length = *(uint *)(plVar3 + 9);
         *(undefined4 *)(plVar3 + 9) = 0;
         *(undefined1 *)((longlong)plVar3 + 0x4c) = 0;
         plVar3[10] = 0;
@@ -6002,8 +6000,8 @@ ___abi_Platform___IBoxArray_PE_AAVString_Platform______abi_get_Value__Q__IBoxArr
         }
         ppSVar5 = Platform::WriteOnlyArray<Platform::String_^,1>::AllocateAndCopyElements
                             ((String **)plVar3[10],*(uint *)(plVar3 + 9));
-        *param_2 = ppSVar5;
-        *param_1 = *(uint *)(plVar3 + 9);
+        *__abi_returnValue = ppSVar5;
+        *__abi_returnValue_length = *(uint *)(plVar3 + 9);
       }
     }
     (**(code **)(*plVar3 + 0x10))(plVar3);
@@ -6017,7 +6015,7 @@ ___abi_Platform___IBoxArray_PE_AAVString_Platform______abi_get_Value__Q__IBoxArr
 long __thiscall
 Platform::Array<Platform::String_^,1>::[Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -6030,14 +6028,14 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x58);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -6087,7 +6085,7 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference_adjustor_112
 long __thiscall
 Platform::Collections::Details::IteratorForVectorView<Platform::String_^>::[Platform::Details::
 IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -6100,14 +6098,14 @@ IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____abi_GetWea
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x50);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -6139,7 +6137,7 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference_adjustor_24_
 long __thiscall
 Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Platform::
 Details::IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -6152,14 +6150,14 @@ Details::IWeakReferenceSource]::__abi_Platform_Details_IWeakReferenceSource____a
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x68);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -6194,7 +6192,7 @@ long __thiscall
 Platform::Collections::VectorView<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Platform
 ::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   IWeakReference *pIVar1;
@@ -6207,14 +6205,14 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar1 = *(IWeakReference **)((longlong)this + 0x58);
   if (pIVar1 != (IWeakReference *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
     (**(code **)(*(longlong *)pIVar1 + 0x10))(pIVar1);
   }
-  *param_1 = pIVar1;
+  *__abi_returnValue = pIVar1;
   return 0;
 }
 
@@ -6248,7 +6246,7 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference_adjustor_32_
 long __thiscall
 Platform::WriteOnlyArray<Platform::String_^,1>::[Platform::Details::IWeakReferenceSource]::
 __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
-          (void *this,IWeakReference **param_1)
+          (void *this,IWeakReference **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -6261,9 +6259,9 @@ __abi_Platform_Details_IWeakReferenceSource____abi_GetWeakReference
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (IWeakReference *)0x0;
+  *__abi_returnValue = (IWeakReference *)0x0;
   pIVar3 = (IWeakReference *)(**(code **)(*(longlong *)((longlong)this + 0x18) + 0x20))();
-  *param_1 = pIVar3;
+  *__abi_returnValue = pIVar3;
   return 0;
 }
 
@@ -6380,7 +6378,7 @@ __abi_Platform_IDisposable____abi_<Dispose>_adjustor_8__(_Platform__IDisposable_
 long __thiscall
 Windows::Foundation::Collections::VectorChangedEventHandler<Platform::String_^>::
 __abi_QueryInterface
-          (VectorChangedEventHandler<Platform::String__> *this,Guid *param_1,void **param_2)
+          (VectorChangedEventHandler<Platform::String__> *this,Guid *__param0,void **__param1)
 
 {
   long *plVar1;
@@ -6399,32 +6397,32 @@ __abi_QueryInterface
   long lVar14;
   __abi_FTMWeakRefData *this_00;
   
-  if (((((((param_1->__a == 0) &&
-          (iVar2._0_2_ = param_1->__b, iVar2._2_2_ = param_1->__c, iVar2 == 0)) &&
-         (iVar3._0_1_ = param_1->__d, iVar3._1_1_ = param_1->__e, iVar3._2_1_ = param_1->__f,
-         iVar3._3_1_ = param_1->__g, iVar3 == 0xc0)) &&
-        (iVar4._0_1_ = param_1->__h, iVar4._1_1_ = param_1->__i, iVar4._2_1_ = param_1->__j,
-        iVar4._3_1_ = param_1->__k, iVar4 == 0x46000000)) ||
-       (((param_1->__a == 0xcb6c396f &&
-         (iVar5._0_2_ = param_1->__b, iVar5._2_2_ = param_1->__c, iVar5 == 0x52964861)) &&
-        ((iVar6._0_1_ = param_1->__d, iVar6._1_1_ = param_1->__e, iVar6._2_1_ = param_1->__f,
-         iVar6._3_1_ = param_1->__g, iVar6 == -0x6f42b44f &&
-         (iVar7._0_1_ = param_1->__h, iVar7._1_1_ = param_1->__i, iVar7._2_1_ = param_1->__j,
-         iVar7._3_1_ = param_1->__k, iVar7 == -0x1f5cbe47)))))) ||
+  if (((((((__param0->__a == 0) &&
+          (iVar2._0_2_ = __param0->__b, iVar2._2_2_ = __param0->__c, iVar2 == 0)) &&
+         (iVar3._0_1_ = __param0->__d, iVar3._1_1_ = __param0->__e, iVar3._2_1_ = __param0->__f,
+         iVar3._3_1_ = __param0->__g, iVar3 == 0xc0)) &&
+        (iVar4._0_1_ = __param0->__h, iVar4._1_1_ = __param0->__i, iVar4._2_1_ = __param0->__j,
+        iVar4._3_1_ = __param0->__k, iVar4 == 0x46000000)) ||
+       (((__param0->__a == 0xcb6c396f &&
+         (iVar5._0_2_ = __param0->__b, iVar5._2_2_ = __param0->__c, iVar5 == 0x52964861)) &&
+        ((iVar6._0_1_ = __param0->__d, iVar6._1_1_ = __param0->__e, iVar6._2_1_ = __param0->__f,
+         iVar6._3_1_ = __param0->__g, iVar6 == -0x6f42b44f &&
+         (iVar7._0_1_ = __param0->__h, iVar7._1_1_ = __param0->__i, iVar7._2_1_ = __param0->__j,
+         iVar7._3_1_ = __param0->__k, iVar7 == -0x1f5cbe47)))))) ||
       ((((this->__abi_reference_count).__pUnkMarshal != (__abi_IUnknown *)0x0 &&
-        (param_1->__a == 0x94ea2b94)) &&
-       ((iVar8._0_2_ = param_1->__b, iVar8._2_2_ = param_1->__c, iVar8 == 0x49e0e9cc &&
-        ((iVar9._0_1_ = param_1->__d, iVar9._1_1_ = param_1->__e, iVar9._2_1_ = param_1->__f,
-         iVar9._3_1_ = param_1->__g, iVar9 == 0x64eeffc0 &&
-         (iVar10._0_1_ = param_1->__h, iVar10._1_1_ = param_1->__i, iVar10._2_1_ = param_1->__j,
-         iVar10._3_1_ = param_1->__k, iVar10 == -0x6fa47036)))))))) ||
-     ((param_1->__a == 0xc051752 &&
-      (((iVar11._0_2_ = param_1->__b, iVar11._2_2_ = param_1->__c, iVar11 == 0x4c709fbf &&
-        (iVar12._0_1_ = param_1->__d, iVar12._1_1_ = param_1->__e, iVar12._2_1_ = param_1->__f,
-        iVar12._3_1_ = param_1->__g, iVar12 == 0x4c0e0caa)) &&
-       (iVar13._0_1_ = param_1->__h, iVar13._1_1_ = param_1->__i, iVar13._2_1_ = param_1->__j,
-       iVar13._3_1_ = param_1->__k, iVar13 == 0x61a7d982)))))) {
-    *param_2 = this;
+        (__param0->__a == 0x94ea2b94)) &&
+       ((iVar8._0_2_ = __param0->__b, iVar8._2_2_ = __param0->__c, iVar8 == 0x49e0e9cc &&
+        ((iVar9._0_1_ = __param0->__d, iVar9._1_1_ = __param0->__e, iVar9._2_1_ = __param0->__f,
+         iVar9._3_1_ = __param0->__g, iVar9 == 0x64eeffc0 &&
+         (iVar10._0_1_ = __param0->__h, iVar10._1_1_ = __param0->__i, iVar10._2_1_ = __param0->__j,
+         iVar10._3_1_ = __param0->__k, iVar10 == -0x6fa47036)))))))) ||
+     ((__param0->__a == 0xc051752 &&
+      (((iVar11._0_2_ = __param0->__b, iVar11._2_2_ = __param0->__c, iVar11 == 0x4c709fbf &&
+        (iVar12._0_1_ = __param0->__d, iVar12._1_1_ = __param0->__e, iVar12._2_1_ = __param0->__f,
+        iVar12._3_1_ = __param0->__g, iVar12 == 0x4c0e0caa)) &&
+       (iVar13._0_1_ = __param0->__h, iVar13._1_1_ = __param0->__i, iVar13._2_1_ = __param0->__j,
+       iVar13._3_1_ = __param0->__k, iVar13 == 0x61a7d982)))))) {
+    *__param1 = this;
     if (((this->__abi_reference_count).__weakRefSource != (ControlBlock *)0x0) &&
        (-1 < ((this->__abi_reference_count).__weakRefSource)->__strongRefCount)) {
       LOCK();
@@ -6440,7 +6438,7 @@ __abi_QueryInterface
     if ((this->__abi_reference_count).__pUnkMarshal == (__abi_IUnknown *)0x0) {
       this_00 = (__abi_FTMWeakRefData *)0x0;
     }
-    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+    lVar14 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
     if (lVar14 == 0) {
       return 0;
     }
@@ -6453,7 +6451,7 @@ __abi_QueryInterface
 
 long __thiscall
 Platform::Array<Platform::String_^,1>::[Platform::Object]::__abi_QueryInterface
-          (void *this,Guid *param_1,void **param_2)
+          (void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -6489,32 +6487,32 @@ Platform::Array<Platform::String_^,1>::[Platform::Object]::__abi_QueryInterface
   void *pvVar31;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if ((((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-        (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-        iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-       (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-       iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if ((((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+        (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+        iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+       (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+       iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
       ((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0x385688e &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x5c5ee3c7)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == 0x245589a3 &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == -0xeb61c13)))))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x5c5ee3c7)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == 0x245589a3 &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == -0xeb61c13)))))))) ||
      ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x58),
-        *(longlong *)((longlong)this + 0x60) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-      ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-       iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-       (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-       iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))) {
-    *param_2 = this;
+        *(longlong *)((longlong)this + 0x60) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+      ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+       iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+       (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+       iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x58) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x58) + 0xc))) {
       LOCK();
@@ -6525,66 +6523,66 @@ Platform::Array<Platform::String_^,1>::[Platform::Object]::__abi_QueryInterface
     }
   }
   else {
-    uVar2 = param_1->__a;
+    uVar2 = __param0->__a;
     if (((uVar2 != 0x4bd682dd) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0x40e97554)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0x65829b9a ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != 0x627ede4e)))) {
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0x40e97554)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0x65829b9a ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x627ede4e)))) {
       if ((((uVar2 == 0x30d5a829) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x40267fa4)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0x5bd7bb83)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == -0x6156b152)) {
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x40267fa4)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0x5bd7bb83)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == -0x6156b152)) {
         pvVar31 = (void *)((longlong)this + 0x18);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0x38) &&
-          (iVar21._0_2_ = param_1->__b, iVar21._2_2_ = param_1->__c, iVar21 == 0)) &&
-         ((iVar22._0_1_ = param_1->__d, iVar22._1_1_ = param_1->__e, iVar22._2_1_ = param_1->__f,
-          iVar22._3_1_ = param_1->__g, iVar22 == 0xc0 &&
-          (iVar23._0_1_ = param_1->__h, iVar23._1_1_ = param_1->__i, iVar23._2_1_ = param_1->__j,
-          iVar23._3_1_ = param_1->__k, iVar23 == 0x46000000)))) {
+          (iVar21._0_2_ = __param0->__b, iVar21._2_2_ = __param0->__c, iVar21 == 0)) &&
+         ((iVar22._0_1_ = __param0->__d, iVar22._1_1_ = __param0->__e, iVar22._2_1_ = __param0->__f,
+          iVar22._3_1_ = __param0->__g, iVar22 == 0xc0 &&
+          (iVar23._0_1_ = __param0->__h, iVar23._1_1_ = __param0->__i, iVar23._2_1_ = __param0->__j,
+          iVar23._3_1_ = __param0->__k, iVar23 == 0x46000000)))) {
         pvVar31 = (void *)((longlong)this + 0x70);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0x2e375963) &&
-          (iVar24._0_2_ = param_1->__b, iVar24._2_2_ = param_1->__c, iVar24 == 0x3e0780fe)) &&
-         ((iVar25._0_1_ = param_1->__d, iVar25._1_1_ = param_1->__e, iVar25._2_1_ = param_1->__f,
-          iVar25._3_1_ = param_1->__g, iVar25 == -0x4aab4067 &&
-          (iVar26._0_1_ = param_1->__h, iVar26._1_1_ = param_1->__i, iVar26._2_1_ = param_1->__j,
-          iVar26._3_1_ = param_1->__k, iVar26 == 0x38b4e7bd)))) {
+          (iVar24._0_2_ = __param0->__b, iVar24._2_2_ = __param0->__c, iVar24 == 0x3e0780fe)) &&
+         ((iVar25._0_1_ = __param0->__d, iVar25._1_1_ = __param0->__e, iVar25._2_1_ = __param0->__f,
+          iVar25._3_1_ = __param0->__g, iVar25 == -0x4aab4067 &&
+          (iVar26._0_1_ = __param0->__h, iVar26._1_1_ = __param0->__i, iVar26._2_1_ = __param0->__j,
+          iVar26._3_1_ = __param0->__k, iVar26 == 0x38b4e7bd)))) {
         pvVar31 = (void *)((longlong)this + 0x20);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if ((((uVar2 == 0x81982344) &&
-           (iVar27._0_2_ = param_1->__b, iVar27._2_2_ = param_1->__c, iVar27 == 0x352013f5)) &&
-          (iVar28._0_1_ = param_1->__d, iVar28._1_1_ = param_1->__e, iVar28._2_1_ = param_1->__f,
-          iVar28._3_1_ = param_1->__g, iVar28 == -0x1631e473)) &&
-         (iVar29._0_1_ = param_1->__h, iVar29._1_1_ = param_1->__i, iVar29._2_1_ = param_1->__j,
-         iVar29._3_1_ = param_1->__k, iVar29 == 0x6aa6e6e8)) {
+           (iVar27._0_2_ = __param0->__b, iVar27._2_2_ = __param0->__c, iVar27 == 0x352013f5)) &&
+          (iVar28._0_1_ = __param0->__d, iVar28._1_1_ = __param0->__e, iVar28._2_1_ = __param0->__f,
+          iVar28._3_1_ = __param0->__g, iVar28 == -0x1631e473)) &&
+         (iVar29._0_1_ = __param0->__h, iVar29._1_1_ = __param0->__i, iVar29._2_1_ = __param0->__j,
+         iVar29._3_1_ = __param0->__k, iVar29 == 0x6aa6e6e8)) {
         pvVar31 = (void *)((longlong)this + 0x10);
         if (this == (void *)0x0) {
           pvVar31 = (void *)0x0;
         }
-        *param_2 = pvVar31;
+        *__param1 = pvVar31;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -6592,20 +6590,20 @@ Platform::Array<Platform::String_^,1>::[Platform::Object]::__abi_QueryInterface
         if (*(longlong *)((longlong)this + 0x60) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar30 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar30 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar30 == 0) {
           return 0;
         }
       }
       lVar30 = WriteOnlyArray<Platform::String_^,1>::[Platform::Object]::__abi_QueryInterface
-                         ((void *)((longlong)this + 0x20),param_1,param_2);
+                         ((void *)((longlong)this + 0x20),__param0,__param1);
       return lVar30;
     }
     pvVar31 = (void *)((longlong)this + 8);
     if (this == (void *)0x0) {
       pvVar31 = (void *)0x0;
     }
-    *param_2 = pvVar31;
+    *__param1 = pvVar31;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -6806,7 +6804,7 @@ __abi_QueryInterface_adjustor_120__(_Platform__Object_ *this,Guid *param_1,void 
 
 long __thiscall
 Platform::Collections::Details::IteratorForVectorView<Platform::String_^>::[Platform::Object]::
-__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -6833,32 +6831,32 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
   void *pvVar22;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-       (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-       iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-      (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-      iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+       (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+       iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+      (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+      iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
      (((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0x8c304ebb &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x50a46615)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == -0x6178d678 &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == 0x363244cd)))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x50a46615)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == -0x6178d678 &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == 0x363244cd)))))) ||
       ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x50),
-         *(longlong *)((longlong)this + 0x58) != 0 && (param_1->__a == 0x94ea2b94)) &&
-        (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-       ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-        iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-        (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-        iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))))) {
-    *param_2 = this;
+         *(longlong *)((longlong)this + 0x58) != 0 && (__param0->__a == 0x94ea2b94)) &&
+        (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+       ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+        iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+        (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+        iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x50) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x50) + 0xc))) {
       LOCK();
@@ -6869,23 +6867,23 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
     }
   }
   else {
-    if (((param_1->__a != 0x38) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0xc0 ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != 0x46000000)))) {
-      if ((((param_1->__a == 0x1c3847d5) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x30be495f)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == -0x27a5257e)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == -0x223dfe3)) {
+    if (((__param0->__a != 0x38) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0xc0 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x46000000)))) {
+      if ((((__param0->__a == 0x1c3847d5) &&
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x30be495f)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == -0x27a5257e)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == -0x223dfe3)) {
         pvVar22 = (void *)((longlong)this + 8);
         if (this == (void *)0x0) {
           pvVar22 = (void *)0x0;
         }
-        *param_2 = pvVar22;
+        *__param1 = pvVar22;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -6893,7 +6891,7 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
         if (*(longlong *)((longlong)this + 0x58) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar21 == 0) {
           return 0;
         }
@@ -6904,7 +6902,7 @@ __abi_QueryInterface(void *this,Guid *param_1,void **param_2)
     if (this == (void *)0x0) {
       pvVar22 = (void *)0x0;
     }
-    *param_2 = pvVar22;
+    *__param1 = pvVar22;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -6995,7 +6993,7 @@ Platform::Collections::Details::IteratorForVectorView<Platform::String_^___ptr64
 
 long __thiscall
 Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Platform::
-Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+Object]::__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -7028,32 +7026,32 @@ Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
   void *pvVar28;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-         (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-         iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-        (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-        iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0))
+         && (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+            iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+        (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+        iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
        (((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))))) ||
       (((uVar2 == 0x37500595 &&
-        (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x5d27dcf0)) &&
-       ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-        iVar10._3_1_ = param_1->__g, iVar10 == 0x38cfc4b8 &&
-        (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-        iVar11._3_1_ = param_1->__k, iVar11 == -0x17b2c872)))))) ||
+        (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x5d27dcf0)) &&
+       ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+        iVar10._3_1_ = __param0->__g, iVar10 == 0x38cfc4b8 &&
+        (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+        iVar11._3_1_ = __param0->__k, iVar11 == -0x17b2c872)))))) ||
      ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x68),
-        *(longlong *)((longlong)this + 0x70) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-      ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-       iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-       (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-       iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))) {
-    *param_2 = this;
+        *(longlong *)((longlong)this + 0x70) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+      ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+       iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+       (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+       iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x68) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x68) + 0xc))) {
       LOCK();
@@ -7064,51 +7062,52 @@ Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
     }
   }
   else {
-    uVar2 = param_1->__a;
-    if (((uVar2 != 0x38) || (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0))
-       || ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-           iVar16._3_1_ = param_1->__g, iVar16 != 0xc0 ||
-           (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-           iVar17._3_1_ = param_1->__k, iVar17 != 0x46000000)))) {
+    uVar2 = __param0->__a;
+    if (((uVar2 != 0x38) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0xc0 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x46000000)))) {
       if ((((uVar2 == 0x98b9acc1) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x532e4b56)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == -0x2afc8c54)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == -0x6f35e3d7)) {
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x532e4b56)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == -0x2afc8c54)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == -0x6f35e3d7)) {
         pvVar28 = (void *)((longlong)this + 8);
         if (this == (void *)0x0) {
           pvVar28 = (void *)0x0;
         }
-        *param_2 = pvVar28;
+        *__param1 = pvVar28;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0xe2fcc7c1) &&
-          (iVar21._0_2_ = param_1->__b, iVar21._2_2_ = param_1->__c, iVar21 == 0x5a0b3bfc)) &&
-         ((iVar22._0_1_ = param_1->__d, iVar22._1_1_ = param_1->__e, iVar22._2_1_ = param_1->__f,
-          iVar22._3_1_ = param_1->__g, iVar22 == -0x188d4f4e &&
-          (iVar23._0_1_ = param_1->__h, iVar23._1_1_ = param_1->__i, iVar23._2_1_ = param_1->__j,
-          iVar23._3_1_ = param_1->__k, iVar23 == 0x7ecbd169)))) {
+          (iVar21._0_2_ = __param0->__b, iVar21._2_2_ = __param0->__c, iVar21 == 0x5a0b3bfc)) &&
+         ((iVar22._0_1_ = __param0->__d, iVar22._1_1_ = __param0->__e, iVar22._2_1_ = __param0->__f,
+          iVar22._3_1_ = __param0->__g, iVar22 == -0x188d4f4e &&
+          (iVar23._0_1_ = __param0->__h, iVar23._1_1_ = __param0->__i, iVar23._2_1_ = __param0->__j,
+          iVar23._3_1_ = __param0->__k, iVar23 == 0x7ecbd169)))) {
         pvVar28 = (void *)((longlong)this + 0x10);
         if (this == (void *)0x0) {
           pvVar28 = (void *)0x0;
         }
-        *param_2 = pvVar28;
+        *__param1 = pvVar28;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0xff98027c) &&
-          (iVar24._0_2_ = param_1->__b, iVar24._2_2_ = param_1->__c, iVar24 == 0x32b062da)) &&
-         ((iVar25._0_1_ = param_1->__d, iVar25._1_1_ = param_1->__e, iVar25._2_1_ = param_1->__f,
-          iVar25._3_1_ = param_1->__g, iVar25 == 0x76471dbd &&
-          (iVar26._0_1_ = param_1->__h, iVar26._1_1_ = param_1->__i, iVar26._2_1_ = param_1->__j,
-          iVar26._3_1_ = param_1->__k, iVar26 == -0x68bc1a95)))) {
+          (iVar24._0_2_ = __param0->__b, iVar24._2_2_ = __param0->__c, iVar24 == 0x32b062da)) &&
+         ((iVar25._0_1_ = __param0->__d, iVar25._1_1_ = __param0->__e, iVar25._2_1_ = __param0->__f,
+          iVar25._3_1_ = __param0->__g, iVar25 == 0x76471dbd &&
+          (iVar26._0_1_ = __param0->__h, iVar26._1_1_ = __param0->__i, iVar26._2_1_ = __param0->__j,
+          iVar26._3_1_ = __param0->__k, iVar26 == -0x68bc1a95)))) {
         pvVar28 = (void *)((longlong)this + 0x18);
         if (this == (void *)0x0) {
           pvVar28 = (void *)0x0;
         }
-        *param_2 = pvVar28;
+        *__param1 = pvVar28;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -7116,7 +7115,7 @@ Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
         if (*(longlong *)((longlong)this + 0x70) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar27 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar27 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar27 == 0) {
           return 0;
         }
@@ -7127,7 +7126,7 @@ Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
     if (this == (void *)0x0) {
       pvVar28 = (void *)0x0;
     }
-    *param_2 = pvVar28;
+    *__param1 = pvVar28;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -7264,7 +7263,7 @@ __abi_QueryInterface_adjustor_48__(_Platform__Object_ *this,Guid *param_1,void *
 
 long __thiscall
 Platform::Collections::VectorView<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Platform
-::Object]::__abi_QueryInterface(void *this,Guid *param_1,void **param_2)
+::Object]::__abi_QueryInterface(void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -7294,32 +7293,32 @@ Platform::Collections::VectorView<Platform::String_^,std::equal_to<Platform::Str
   void *pvVar25;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-         (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-         iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-        (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-        iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0))
+         && (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+            iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+        (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+        iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
        (((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))))) ||
       (((uVar2 == 0x2f13c006 &&
-        (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x5f69a03a)) &&
-       ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-        iVar10._3_1_ = param_1->__g, iVar10 == -0x5b8a6f50 &&
-        (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-        iVar11._3_1_ = param_1->__k, iVar11 == 0x3e42333e)))))) ||
+        (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x5f69a03a)) &&
+       ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+        iVar10._3_1_ = __param0->__g, iVar10 == -0x5b8a6f50 &&
+        (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+        iVar11._3_1_ = __param0->__k, iVar11 == 0x3e42333e)))))) ||
      ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x58),
-        *(longlong *)((longlong)this + 0x60) != 0 && (param_1->__a == 0x94ea2b94)) &&
-       (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-      ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-       iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-       (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-       iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))) {
-    *param_2 = this;
+        *(longlong *)((longlong)this + 0x60) != 0 && (__param0->__a == 0x94ea2b94)) &&
+       (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+      ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+       iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+       (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+       iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x58) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x58) + 0xc))) {
       LOCK();
@@ -7330,37 +7329,38 @@ Platform::Collections::VectorView<Platform::String_^,std::equal_to<Platform::Str
     }
   }
   else {
-    uVar2 = param_1->__a;
-    if (((uVar2 != 0x38) || (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0))
-       || ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-           iVar16._3_1_ = param_1->__g, iVar16 != 0xc0 ||
-           (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-           iVar17._3_1_ = param_1->__k, iVar17 != 0x46000000)))) {
+    uVar2 = __param0->__a;
+    if (((uVar2 != 0x38) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0xc0 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != 0x46000000)))) {
       if ((((uVar2 == 0xe2fcc7c1) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0x5a0b3bfc)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == -0x188d4f4e)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == 0x7ecbd169)) {
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0x5a0b3bfc)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == -0x188d4f4e)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == 0x7ecbd169)) {
         pvVar25 = (void *)((longlong)this + 8);
         if (this == (void *)0x0) {
           pvVar25 = (void *)0x0;
         }
-        *param_2 = pvVar25;
+        *__param1 = pvVar25;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
       if (((uVar2 == 0xe8434a2) &&
-          (iVar21._0_2_ = param_1->__b, iVar21._2_2_ = param_1->__c, iVar21 == 0x366da745)) &&
-         ((iVar22._0_1_ = param_1->__d, iVar22._1_1_ = param_1->__e, iVar22._2_1_ = param_1->__f,
-          iVar22._3_1_ = param_1->__g, iVar22 == 0x4713d096 &&
-          (iVar23._0_1_ = param_1->__h, iVar23._1_1_ = param_1->__i, iVar23._2_1_ = param_1->__j,
-          iVar23._3_1_ = param_1->__k, iVar23 == 0x4b2099fb)))) {
+          (iVar21._0_2_ = __param0->__b, iVar21._2_2_ = __param0->__c, iVar21 == 0x366da745)) &&
+         ((iVar22._0_1_ = __param0->__d, iVar22._1_1_ = __param0->__e, iVar22._2_1_ = __param0->__f,
+          iVar22._3_1_ = __param0->__g, iVar22 == 0x4713d096 &&
+          (iVar23._0_1_ = __param0->__h, iVar23._1_1_ = __param0->__i, iVar23._2_1_ = __param0->__j,
+          iVar23._3_1_ = __param0->__k, iVar23 == 0x4b2099fb)))) {
         pvVar25 = (void *)((longlong)this + 0x10);
         if (this == (void *)0x0) {
           pvVar25 = (void *)0x0;
         }
-        *param_2 = pvVar25;
+        *__param1 = pvVar25;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -7368,7 +7368,7 @@ Platform::Collections::VectorView<Platform::String_^,std::equal_to<Platform::Str
         if (*(longlong *)((longlong)this + 0x60) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar24 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar24 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar24 == 0) {
           return 0;
         }
@@ -7379,7 +7379,7 @@ Platform::Collections::VectorView<Platform::String_^,std::equal_to<Platform::Str
     if (this == (void *)0x0) {
       pvVar25 = (void *)0x0;
     }
-    *param_2 = pvVar25;
+    *__param1 = pvVar25;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -7500,7 +7500,7 @@ VectorView<Platform::String_^___ptr64,std::equal_to<Platform::String_^___ptr64>,
 
 long __thiscall
 Platform::WriteOnlyArray<Platform::String_^,1>::[Platform::Object]::__abi_QueryInterface
-          (void *this,Guid *param_1,void **param_2)
+          (void *this,Guid *__param0,void **__param1)
 
 {
   int *piVar1;
@@ -7527,32 +7527,32 @@ Platform::WriteOnlyArray<Platform::String_^,1>::[Platform::Object]::__abi_QueryI
   void *pvVar22;
   __abi_FTMWeakRefData *this_00;
   
-  uVar2 = param_1->__a;
-  if (((((uVar2 == 0) && (iVar3._0_2_ = param_1->__b, iVar3._2_2_ = param_1->__c, iVar3 == 0)) &&
-       (iVar4._0_1_ = param_1->__d, iVar4._1_1_ = param_1->__e, iVar4._2_1_ = param_1->__f,
-       iVar4._3_1_ = param_1->__g, iVar4 == 0xc0)) &&
-      (iVar5._0_1_ = param_1->__h, iVar5._1_1_ = param_1->__i, iVar5._2_1_ = param_1->__j,
-      iVar5._3_1_ = param_1->__k, iVar5 == 0x46000000)) ||
+  uVar2 = __param0->__a;
+  if (((((uVar2 == 0) && (iVar3._0_2_ = __param0->__b, iVar3._2_2_ = __param0->__c, iVar3 == 0)) &&
+       (iVar4._0_1_ = __param0->__d, iVar4._1_1_ = __param0->__e, iVar4._2_1_ = __param0->__f,
+       iVar4._3_1_ = __param0->__g, iVar4 == 0xc0)) &&
+      (iVar5._0_1_ = __param0->__h, iVar5._1_1_ = __param0->__i, iVar5._2_1_ = __param0->__j,
+      iVar5._3_1_ = __param0->__k, iVar5 == 0x46000000)) ||
      (((((uVar2 == 0xaf86e2e0 &&
-         (iVar6._0_2_ = param_1->__b, iVar6._2_2_ = param_1->__c, iVar6 == 0x4c6ab12d)) &&
-        ((iVar7._0_1_ = param_1->__d, iVar7._1_1_ = param_1->__e, iVar7._2_1_ = param_1->__f,
-         iVar7._3_1_ = param_1->__g, iVar7 == -0x5528a564 &&
-         (iVar8._0_1_ = param_1->__h, iVar8._1_1_ = param_1->__i, iVar8._2_1_ = param_1->__j,
-         iVar8._3_1_ = param_1->__k, iVar8 == -0x6fe1ef9b)))) ||
+         (iVar6._0_2_ = __param0->__b, iVar6._2_2_ = __param0->__c, iVar6 == 0x4c6ab12d)) &&
+        ((iVar7._0_1_ = __param0->__d, iVar7._1_1_ = __param0->__e, iVar7._2_1_ = __param0->__f,
+         iVar7._3_1_ = __param0->__g, iVar7 == -0x5528a564 &&
+         (iVar8._0_1_ = __param0->__h, iVar8._1_1_ = __param0->__i, iVar8._2_1_ = __param0->__j,
+         iVar8._3_1_ = __param0->__k, iVar8 == -0x6fe1ef9b)))) ||
        (((uVar2 == 0x2e375963 &&
-         (iVar9._0_2_ = param_1->__b, iVar9._2_2_ = param_1->__c, iVar9 == 0x3e0780fe)) &&
-        ((iVar10._0_1_ = param_1->__d, iVar10._1_1_ = param_1->__e, iVar10._2_1_ = param_1->__f,
-         iVar10._3_1_ = param_1->__g, iVar10 == -0x4aab4067 &&
-         (iVar11._0_1_ = param_1->__h, iVar11._1_1_ = param_1->__i, iVar11._2_1_ = param_1->__j,
-         iVar11._3_1_ = param_1->__k, iVar11 == 0x38b4e7bd)))))) ||
+         (iVar9._0_2_ = __param0->__b, iVar9._2_2_ = __param0->__c, iVar9 == 0x3e0780fe)) &&
+        ((iVar10._0_1_ = __param0->__d, iVar10._1_1_ = __param0->__e, iVar10._2_1_ = __param0->__f,
+         iVar10._3_1_ = __param0->__g, iVar10 == -0x4aab4067 &&
+         (iVar11._0_1_ = __param0->__h, iVar11._1_1_ = __param0->__i, iVar11._2_1_ = __param0->__j,
+         iVar11._3_1_ = __param0->__k, iVar11 == 0x38b4e7bd)))))) ||
       ((((this_00 = (__abi_FTMWeakRefData *)((longlong)this + 0x38),
-         *(longlong *)((longlong)this + 0x40) != 0 && (param_1->__a == 0x94ea2b94)) &&
-        (iVar12._0_2_ = param_1->__b, iVar12._2_2_ = param_1->__c, iVar12 == 0x49e0e9cc)) &&
-       ((iVar13._0_1_ = param_1->__d, iVar13._1_1_ = param_1->__e, iVar13._2_1_ = param_1->__f,
-        iVar13._3_1_ = param_1->__g, iVar13 == 0x64eeffc0 &&
-        (iVar14._0_1_ = param_1->__h, iVar14._1_1_ = param_1->__i, iVar14._2_1_ = param_1->__j,
-        iVar14._3_1_ = param_1->__k, iVar14 == -0x6fa47036)))))))) {
-    *param_2 = this;
+         *(longlong *)((longlong)this + 0x40) != 0 && (__param0->__a == 0x94ea2b94)) &&
+        (iVar12._0_2_ = __param0->__b, iVar12._2_2_ = __param0->__c, iVar12 == 0x49e0e9cc)) &&
+       ((iVar13._0_1_ = __param0->__d, iVar13._1_1_ = __param0->__e, iVar13._2_1_ = __param0->__f,
+        iVar13._3_1_ = __param0->__g, iVar13 == 0x64eeffc0 &&
+        (iVar14._0_1_ = __param0->__h, iVar14._1_1_ = __param0->__i, iVar14._2_1_ = __param0->__j,
+        iVar14._3_1_ = __param0->__k, iVar14 == -0x6fa47036)))))))) {
+    *__param1 = this;
     if ((*(longlong *)((longlong)this + 0x38) != 0) &&
        (-1 < *(int *)(*(longlong *)((longlong)this + 0x38) + 0xc))) {
       LOCK();
@@ -7563,23 +7563,23 @@ Platform::WriteOnlyArray<Platform::String_^,1>::[Platform::Object]::__abi_QueryI
     }
   }
   else {
-    if (((param_1->__a != 0x30d5a829) ||
-        (iVar15._0_2_ = param_1->__b, iVar15._2_2_ = param_1->__c, iVar15 != 0x40267fa4)) ||
-       ((iVar16._0_1_ = param_1->__d, iVar16._1_1_ = param_1->__e, iVar16._2_1_ = param_1->__f,
-        iVar16._3_1_ = param_1->__g, iVar16 != 0x5bd7bb83 ||
-        (iVar17._0_1_ = param_1->__h, iVar17._1_1_ = param_1->__i, iVar17._2_1_ = param_1->__j,
-        iVar17._3_1_ = param_1->__k, iVar17 != -0x6156b152)))) {
-      if ((((param_1->__a == 0x38) &&
-           (iVar18._0_2_ = param_1->__b, iVar18._2_2_ = param_1->__c, iVar18 == 0)) &&
-          (iVar19._0_1_ = param_1->__d, iVar19._1_1_ = param_1->__e, iVar19._2_1_ = param_1->__f,
-          iVar19._3_1_ = param_1->__g, iVar19 == 0xc0)) &&
-         (iVar20._0_1_ = param_1->__h, iVar20._1_1_ = param_1->__i, iVar20._2_1_ = param_1->__j,
-         iVar20._3_1_ = param_1->__k, iVar20 == 0x46000000)) {
+    if (((__param0->__a != 0x30d5a829) ||
+        (iVar15._0_2_ = __param0->__b, iVar15._2_2_ = __param0->__c, iVar15 != 0x40267fa4)) ||
+       ((iVar16._0_1_ = __param0->__d, iVar16._1_1_ = __param0->__e, iVar16._2_1_ = __param0->__f,
+        iVar16._3_1_ = __param0->__g, iVar16 != 0x5bd7bb83 ||
+        (iVar17._0_1_ = __param0->__h, iVar17._1_1_ = __param0->__i, iVar17._2_1_ = __param0->__j,
+        iVar17._3_1_ = __param0->__k, iVar17 != -0x6156b152)))) {
+      if ((((__param0->__a == 0x38) &&
+           (iVar18._0_2_ = __param0->__b, iVar18._2_2_ = __param0->__c, iVar18 == 0)) &&
+          (iVar19._0_1_ = __param0->__d, iVar19._1_1_ = __param0->__e, iVar19._2_1_ = __param0->__f,
+          iVar19._3_1_ = __param0->__g, iVar19 == 0xc0)) &&
+         (iVar20._0_1_ = __param0->__h, iVar20._1_1_ = __param0->__i, iVar20._2_1_ = __param0->__j,
+         iVar20._3_1_ = __param0->__k, iVar20 == 0x46000000)) {
         pvVar22 = (void *)((longlong)this + 0x18);
         if (this == (void *)0x0) {
           pvVar22 = (void *)0x0;
         }
-        *param_2 = pvVar22;
+        *__param1 = pvVar22;
         __abi_FTMWeakRefData::Increment(this_00);
         return 0;
       }
@@ -7587,7 +7587,7 @@ Platform::WriteOnlyArray<Platform::String_^,1>::[Platform::Object]::__abi_QueryI
         if (*(longlong *)((longlong)this + 0x40) == 0) {
           this_00 = (__abi_FTMWeakRefData *)0x0;
         }
-        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,param_1,param_2);
+        lVar21 = __abi_FTMWeakRefData::__abi_QueryInterface(this_00,__param0,__param1);
         if (lVar21 == 0) {
           return 0;
         }
@@ -7598,7 +7598,7 @@ Platform::WriteOnlyArray<Platform::String_^,1>::[Platform::Object]::__abi_QueryI
     if (this == (void *)0x0) {
       pvVar22 = (void *)0x0;
     }
-    *param_2 = pvVar22;
+    *__param1 = pvVar22;
     __abi_FTMWeakRefData::Increment(this_00);
   }
   return 0;
@@ -8576,7 +8576,7 @@ __abi_Release_adjustor_32__(_Platform__Object_ *this)
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterable_PE_AAVString_Platform______abi_First__Q__IIterable_PE_AAVString_Platform___Collections_Foundation_Windows____Vector_PE_AAVString_Platform__U__equal_to_PE_AAVString_Platform___std___00_2Platform__UE_AAAJPEAPE_AAU__IIterator_PE_AAVString_Platform___234__Z
-          (void *this,IIterator<Platform::String__> **param_1)
+          (void *this,IIterator<Platform::String__> **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -8584,7 +8584,7 @@ ___abi_Windows_Foundation_Collections___IIterable_PE_AAVString_Platform______abi
   IteratorForVectorView<Platform::String__> *pIVar3;
   
   if (*(char *)((longlong)this + 0x88) == '\0') {
-    *param_1 = (IIterator<Platform::String__> *)0x0;
+    *__abi_returnValue = (IIterator<Platform::String__> *)0x0;
     pIVar3 = Platform::Details::Heap::Allocate(0x50,0x68);
     pIVar3 = Platform::Collections::Details::IteratorForVectorView<Platform::String_^>::
              IteratorForVectorView<Platform::String__>
@@ -8595,7 +8595,7 @@ ___abi_Windows_Foundation_Collections___IIterable_PE_AAVString_Platform______abi
       (**(code **)(pIVar3->_padding_ + 8))(pIVar3);
       (**(code **)(pIVar3->_padding_ + 0x10))(pIVar3);
     }
-    *param_1 = (IIterator<Platform::String__> *)pIVar3;
+    *__abi_returnValue = (IIterator<Platform::String__> *)pIVar3;
     return 0;
   }
   __abi_WinRTraiseObjectDisposedException();
@@ -8621,7 +8621,7 @@ void ___abi_Windows_Foundation_Collections___IIterable_PE_AAVString_Platform____
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterable_PE_AAVString_Platform______abi_First__Q__IIterable_PE_AAVString_Platform___Collections_Foundation_Windows____VectorView_PE_AAVString_Platform__U__equal_to_PE_AAVString_Platform___std___00_2Platform__UE_AAAJPEAPE_AAU__IIterator_PE_AAVString_Platform___234__Z
-          (void *this,IIterator<Platform::String__> **param_1)
+          (void *this,IIterator<Platform::String__> **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -8634,10 +8634,10 @@ ___abi_Windows_Foundation_Collections___IIterable_PE_AAVString_Platform______abi
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (IIterator<Platform::String__> *)0x0;
+  *__abi_returnValue = (IIterator<Platform::String__> *)0x0;
   pIVar3 = Platform::Collections::VectorView<Platform::String_^,std::equal_to<Platform::String_^>,1>
            ::[Windows::Foundation::Collections::IIterable<Platform::String_^>]::First(this);
-  *param_1 = pIVar3;
+  *__abi_returnValue = pIVar3;
   return 0;
 }
 
@@ -8661,7 +8661,7 @@ void ___abi_Windows_Foundation_Collections___IIterable_PE_AAVString_Platform____
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterator_PE_AAVString_Platform______abi_GetMany__Q__IIterator_PE_AAVString_Platform___Collections_Foundation_Windows____IteratorForVectorView_PE_AAVString_Platform___Details_2Platform__UE_AAAJIPEAPE_AAVString_7_PEAI_Z
-          (void *this,uint param_1,String **param_2,uint *param_3)
+          (void *this,uint __param_length0,String **__param0,uint *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -8682,16 +8682,16 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVString_Platform______abi
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_3 = 0;
+  *__abi_returnValue = 0;
   Platform::ArrayReference<Platform::String_^,1>::ArrayReference<Platform::String__,1>
-            ((ArrayReference<Platform::String__,1> *)local_b8,param_2,param_1,true);
+            ((ArrayReference<Platform::String__,1> *)local_b8,__param0,__param_length0,true);
   if (**(int **)((longlong)this + 0x28) == *(int *)((longlong)this + 0x48)) {
     uVar3 = Platform::Collections::Details::VectorGetMany<Platform::String__>
                       (*(vector<Platform::String__,std::allocator<Platform::String__>_> **)
                         ((longlong)this + 0x38),*(uint *)((longlong)this + 0x4c),
                        (WriteOnlyArray<Platform::String__,1> *)(local_b8 + 0x20));
     *(int *)((longlong)this + 0x4c) = *(int *)((longlong)this + 0x4c) + uVar3;
-    *param_3 = uVar3;
+    *__abi_returnValue = uVar3;
     return 0;
   }
   local_d8 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -8707,7 +8707,7 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVString_Platform______abi
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterator_PE_AAVString_Platform______abi_MoveNext__Q__IIterator_PE_AAVString_Platform___Collections_Foundation_Windows____IteratorForVectorView_PE_AAVString_Platform___Details_2Platform__UE_AAAJPEA_N_Z
-          (void *this,bool *param_1)
+          (void *this,bool *__abi_returnValue)
 
 {
   longlong *plVar1;
@@ -8728,13 +8728,13 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVString_Platform______abi
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_1 = false;
+  *__abi_returnValue = false;
   if (**(int **)((longlong)this + 0x28) == *(int *)((longlong)this + 0x48)) {
     plVar1 = *(longlong **)((longlong)this + 0x38);
     if ((ulonglong)*(uint *)((longlong)this + 0x4c) < (ulonglong)(plVar1[1] - *plVar1 >> 3)) {
       uVar4 = *(uint *)((longlong)this + 0x4c) + 1;
       *(uint *)((longlong)this + 0x4c) = uVar4;
-      *param_1 = (ulonglong)uVar4 < (ulonglong)(plVar1[1] - *plVar1 >> 3);
+      *__abi_returnValue = (ulonglong)uVar4 < (ulonglong)(plVar1[1] - *plVar1 >> 3);
       return 0;
     }
     this_01 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -8755,7 +8755,7 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVString_Platform______abi
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterator_PE_AAVString_Platform______abi_get_Current__Q__IIterator_PE_AAVString_Platform___Collections_Foundation_Windows____IteratorForVectorView_PE_AAVString_Platform___Details_2Platform__UE_AAAJPEAPE_AAVString_7__Z
-          (void *this,String **param_1)
+          (void *this,String **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -8768,9 +8768,9 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVString_Platform______abi
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = (String *)0x0;
+  *__abi_returnValue = (String *)0x0;
   pSVar3 = (String *)(**(code **)(*(longlong *)this + 0x50))();
-  *param_1 = pSVar3;
+  *__abi_returnValue = pSVar3;
   return 0;
 }
 
@@ -8779,7 +8779,7 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVString_Platform______abi
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IIterator_PE_AAVString_Platform______abi_get_HasCurrent__Q__IIterator_PE_AAVString_Platform___Collections_Foundation_Windows____IteratorForVectorView_PE_AAVString_Platform___Details_2Platform__UE_AAAJPEA_N_Z
-          (void *this,bool *param_1)
+          (void *this,bool *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -8792,9 +8792,9 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVString_Platform______abi
     lVar3 = (*pcVar1)();
     return lVar3;
   }
-  *param_1 = false;
+  *__abi_returnValue = false;
   bVar2 = (bool)(**(code **)(*(longlong *)this + 0x58))();
-  *param_1 = bVar2;
+  *__abi_returnValue = bVar2;
   return 0;
 }
 
@@ -8806,8 +8806,8 @@ ___abi_Windows_Foundation_Collections___IIterator_PE_AAVString_Platform______abi
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAVString_Platform______abi_add_VectorChanged__Q__IObservableVector_PE_AAVString_Platform___Collections_Foundation_Windows____Vector_PE_AAVString_Platform__U__equal_to_PE_AAVString_Platform___std___00_2Platform__UE_AAAJPE_AAV__VectorChangedEventHandler_PE_AAVString_Platform___234_PEAVEventRegistrationToken_34__Z
-          (void *this,VectorChangedEventHandler<Platform::String__> *param_1,
-          EventRegistrationToken *param_2)
+          (void *this,VectorChangedEventHandler<Platform::String__> *__param0,
+          EventRegistrationToken *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -8826,9 +8826,9 @@ ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAVString_Platform_
     return lVar2;
   }
   memset(&local_30,0,8);
-  param_2->Value = (long64)local_30;
-  (**(code **)(*(longlong *)this + 0x40))(this,&local_30,param_1);
-  param_2->Value = (long64)local_30;
+  __abi_returnValue->Value = (long64)local_30;
+  (**(code **)(*(longlong *)this + 0x40))(this,&local_30,__param0);
+  __abi_returnValue->Value = (long64)local_30;
   return 0;
 }
 
@@ -8837,7 +8837,7 @@ ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAVString_Platform_
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAVString_Platform______abi_remove_VectorChanged__Q__IObservableVector_PE_AAVString_Platform___Collections_Foundation_Windows____Vector_PE_AAVString_Platform__U__equal_to_PE_AAVString_Platform___std___00_2Platform__UE_AAAJVEventRegistrationToken_34__Z
-          (void *this,EventRegistrationToken param_1)
+          (void *this,EventRegistrationToken __param0)
 
 {
   code *pcVar1;
@@ -8858,7 +8858,7 @@ ___abi_Windows_Foundation_Collections___IObservableVector_PE_AAVString_Platform_
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______abi_Append__Q__IVector_PE_AAVString_Platform___Collections_Foundation_Windows____Vector_PE_AAVString_Platform__U__equal_to_PE_AAVString_Platform___std___00_2Platform__UE_AAAJPE_AAVString_6__Z
-          (void *this,String *param_1)
+          (void *this,String *__param0)
 
 {
   code *pcVar1;
@@ -8871,7 +8871,7 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______abi_A
     return lVar2;
   }
   Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Windows::
-  Foundation::Collections::IVector<Platform::String_^>]::Append(this,param_1);
+  Foundation::Collections::IVector<Platform::String_^>]::Append(this,__param0);
   return 0;
 }
 
@@ -8926,7 +8926,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______abi_GetAt__Q__IVector_PE_AAVString_Platform___Collections_Foundation_Windows____Vector_PE_AAVString_Platform__U__equal_to_PE_AAVString_Platform___std___00_2Platform__UE_AAAJIPEAPE_AAVString_6__Z
-          (void *this,uint param_1,String **param_2)
+          (void *this,uint __param0,String **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -8939,10 +8939,10 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______abi_G
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_2 = (String *)0x0;
+  *__abi_returnValue = (String *)0x0;
   pSVar3 = Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::
-           [Windows::Foundation::Collections::IVector<Platform::String_^>]::GetAt(this,param_1);
-  *param_2 = pSVar3;
+           [Windows::Foundation::Collections::IVector<Platform::String_^>]::GetAt(this,__param0);
+  *__abi_returnValue = pSVar3;
   return 0;
 }
 
@@ -8966,7 +8966,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______abi_GetMany__Q__IVector_PE_AAVString_Platform___Collections_Foundation_Windows____Vector_PE_AAVString_Platform__U__equal_to_PE_AAVString_Platform___std___00_2Platform__UE_AAAJIIPEAPE_AAVString_6_PEAI_Z
-          (void *this,uint param_1,uint param_2,String **param_3,uint *param_4)
+          (void *this,uint __param0,uint __param_length1,String **__param1,uint *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -8985,13 +8985,13 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______abi_G
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_4 = 0;
+  *__abi_returnValue = 0;
   Platform::ArrayReference<Platform::String_^,1>::ArrayReference<Platform::String__,1>
-            ((ArrayReference<Platform::String__,1> *)local_c8,param_3,param_2,true);
+            ((ArrayReference<Platform::String__,1> *)local_c8,__param1,__param_length1,true);
   uVar3 = Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::
           [Windows::Foundation::Collections::IVector<Platform::String_^>]::GetMany
-                    (this,param_1,(WriteOnlyArray<Platform::String__,1> *)(local_c8 + 0x20));
-  *param_4 = uVar3;
+                    (this,__param0,(WriteOnlyArray<Platform::String__,1> *)(local_c8 + 0x20));
+  *__abi_returnValue = uVar3;
   return 0;
 }
 
@@ -9012,7 +9012,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______abi_GetView__Q__IVector_PE_AAVString_Platform___Collections_Foundation_Windows____Vector_PE_AAVString_Platform__U__equal_to_PE_AAVString_Platform___std___00_2Platform__UE_AAAJPEAPE_AAU__IVectorView_PE_AAVString_Platform___234__Z
-          (void *this,IVectorView<Platform::String__> **param_1)
+          (void *this,IVectorView<Platform::String__> **__abi_returnValue)
 
 {
   code *pcVar1;
@@ -9020,7 +9020,7 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______abi_G
   VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *pVVar3;
   
   if (*(char *)((longlong)this + 0x88) == '\0') {
-    *param_1 = (IVectorView<Platform::String__> *)0x0;
+    *__abi_returnValue = (IVectorView<Platform::String__> *)0x0;
     pVVar3 = Platform::Details::Heap::Allocate(0x58,0x70);
     pVVar3 = Platform::Collections::
              VectorView<Platform::String_^,std::equal_to<Platform::String_^>,1>::
@@ -9032,7 +9032,7 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______abi_G
       (**(code **)(pVVar3->_padding_ + 8))(pVVar3);
       (**(code **)(pVVar3->_padding_ + 0x10))(pVVar3);
     }
-    *param_1 = (IVectorView<Platform::String__> *)pVVar3;
+    *__abi_returnValue = (IVectorView<Platform::String__> *)pVVar3;
     return 0;
   }
   __abi_WinRTraiseObjectDisposedException();
@@ -9058,7 +9058,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______abi_IndexOf__Q__IVector_PE_AAVString_Platform___Collections_Foundation_Windows____Vector_PE_AAVString_Platform__U__equal_to_PE_AAVString_Platform___std___00_2Platform__UE_AAAJPE_AAVString_6_PEAIPEA_N_Z
-          (void *this,String *param_1,uint *param_2,bool *param_3)
+          (void *this,String *__param0,uint *__param1,bool *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -9071,13 +9071,13 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______abi_I
     lVar3 = (*pcVar1)();
     return lVar3;
   }
-  *param_3 = false;
-  *param_2 = 0;
+  *__abi_returnValue = false;
+  *__param1 = 0;
   bVar2 = Platform::Collections::Details::
           VectorIndexOf<Platform::String__,std::equal_to<Platform::String__>_>
                     (*(vector<Platform::String__,std::allocator<Platform::String__>_> **)
-                      ((longlong)this + 0x48),param_1,param_2);
-  *param_3 = bVar2;
+                      ((longlong)this + 0x48),__param0,__param1);
+  *__abi_returnValue = bVar2;
   return 0;
 }
 
@@ -9098,7 +9098,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______abi_InsertAt__Q__IVector_PE_AAVString_Platform___Collections_Foundation_Windows____Vector_PE_AAVString_Platform__U__equal_to_PE_AAVString_Platform___std___00_2Platform__UE_AAAJIPE_AAVString_6__Z
-          (void *this,uint param_1,String *param_2)
+          (void *this,uint __param0,String *__param1)
 
 {
   code *pcVar1;
@@ -9111,7 +9111,7 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______abi_I
     return lVar2;
   }
   Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Windows::
-  Foundation::Collections::IVector<Platform::String_^>]::InsertAt(this,param_1,param_2);
+  Foundation::Collections::IVector<Platform::String_^>]::InsertAt(this,__param0,__param1);
   return 0;
 }
 
@@ -9132,7 +9132,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______abi_RemoveAt__Q__IVector_PE_AAVString_Platform___Collections_Foundation_Windows____Vector_PE_AAVString_Platform__U__equal_to_PE_AAVString_Platform___std___00_2Platform__UE_AAAJI_Z
-          (void *this,uint param_1)
+          (void *this,uint __param0)
 
 {
   code *pcVar1;
@@ -9145,7 +9145,7 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______abi_R
     return lVar2;
   }
   Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Windows::
-  Foundation::Collections::IVector<Platform::String_^>]::RemoveAt(this,param_1);
+  Foundation::Collections::IVector<Platform::String_^>]::RemoveAt(this,__param0);
   return 0;
 }
 
@@ -9203,7 +9203,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______abi_ReplaceAll__Q__IVector_PE_AAVString_Platform___Collections_Foundation_Windows____Vector_PE_AAVString_Platform__U__equal_to_PE_AAVString_Platform___std___00_2Platform__UE_AAAJIPEAPE_AAVString_6__Z
-          (void *this,uint param_1,String **param_2)
+          (void *this,uint __param_length0,String **__param0)
 
 {
   code *pcVar1;
@@ -9260,8 +9260,8 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______abi_R
        vftable_for_Platform__Objects_Platform__Details__IWeakReferenceSource_;
   if (((uint)local_b8._padding_ == 0) && (local_b8._padding_ == 0)) {
     local_b8._padding_._4_1_ = 1;
-    local_b8._padding_._0_4_ = param_1;
-    local_b8._padding_ = (longlong)param_2;
+    local_b8._padding_._0_4_ = __param_length0;
+    local_b8._padding_ = (longlong)__param0;
     Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Windows
     ::Foundation::Collections::IVector<Platform::String_^>]::ReplaceAll(this,&local_b8);
     local_c8 = 0;
@@ -9289,7 +9289,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______abi_SetAt__Q__IVector_PE_AAVString_Platform___Collections_Foundation_Windows____Vector_PE_AAVString_Platform__U__equal_to_PE_AAVString_Platform___std___00_2Platform__UE_AAAJIPE_AAVString_6__Z
-          (void *this,uint param_1,String *param_2)
+          (void *this,uint __param0,String *__param1)
 
 {
   code *pcVar1;
@@ -9302,7 +9302,7 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______abi_S
     return lVar2;
   }
   Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::[Windows::
-  Foundation::Collections::IVector<Platform::String_^>]::SetAt(this,param_1,param_2);
+  Foundation::Collections::IVector<Platform::String_^>]::SetAt(this,__param0,__param1);
   return 0;
 }
 
@@ -9323,7 +9323,7 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______abi_get_Size__Q__IVector_PE_AAVString_Platform___Collections_Foundation_Windows____Vector_PE_AAVString_Platform__U__equal_to_PE_AAVString_Platform___std___00_2Platform__UE_AAAJPEAI_Z
-          (void *this,uint *param_1)
+          (void *this,uint *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -9336,9 +9336,9 @@ ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______abi_g
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = 0;
+  *__abi_returnValue = 0;
   uVar3 = (**(code **)(*(longlong *)((longlong)this + 8) + 0x90))();
-  *param_1 = uVar3;
+  *__abi_returnValue = uVar3;
   return 0;
 }
 
@@ -9359,14 +9359,14 @@ void ___abi_Windows_Foundation_Collections___IVector_PE_AAVString_Platform______
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVString_Platform______abi_GetAt__Q__IVectorView_PE_AAVString_Platform___Collections_Foundation_Windows____VectorView_PE_AAVString_Platform__U__equal_to_PE_AAVString_Platform___std___00_2Platform__UE_AAAJIPEAPE_AAVString_6__Z
-          (void *this,uint param_1,String **param_2)
+          (void *this,uint __param0,String **__abi_returnValue)
 
 {
   longlong lVar1;
   code *pcVar2;
   long lVar3;
-  int iVar4;
-  ChangedStateException *pCVar5;
+  int __hrArg;
+  ChangedStateException *pCVar4;
   ChangedStateException *local_res8;
   void *local_28;
   void *local_20;
@@ -9379,7 +9379,7 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVString_Platform______a
     lVar3 = (*pcVar2)();
     return lVar3;
   }
-  *param_2 = (String *)0x0;
+  *__abi_returnValue = (String *)0x0;
   if (**(int **)((longlong)this + 0x30) != *(int *)((longlong)this + 0x50)) {
     local_res8 = Platform::Details::Heap::AllocateException(0x68,0x90);
     local_res8 = (ChangedStateException *)
@@ -9389,7 +9389,7 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVString_Platform______a
     _CxxThrowException(&local_28,(ThrowInfo *)&_TI11PE_AAVChangedStateException_Platform__);
   }
   lVar1 = **(longlong **)((longlong)this + 0x40);
-  if ((ulonglong)((*(longlong **)((longlong)this + 0x40))[1] - lVar1 >> 3) <= (ulonglong)param_1) {
+  if ((ulonglong)((*(longlong **)((longlong)this + 0x40))[1] - lVar1 >> 3) <= (ulonglong)__param0) {
     local_res8 = Platform::Details::Heap::AllocateException(0x68,0x90);
     local_res8 = (ChangedStateException *)
                  Platform::OutOfBoundsException::OutOfBoundsException
@@ -9398,15 +9398,15 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVString_Platform______a
                     /* WARNING: Subroutine does not return */
     _CxxThrowException(&local_20,(ThrowInfo *)&_TI11PE_AAVOutOfBoundsException_Platform__);
   }
-  lVar1 = *(longlong *)(lVar1 + (ulonglong)param_1 * 8);
-  pCVar5 = (ChangedStateException *)0x0;
+  lVar1 = *(longlong *)(lVar1 + (ulonglong)__param0 * 8);
+  pCVar4 = (ChangedStateException *)0x0;
   if ((lVar1 != 0) &&
-     (iVar4 = __Platform_WindowsDuplicateString(lVar1,&local_res8), pCVar5 = local_res8, iVar4 < 0))
-  {
+     (__hrArg = __Platform_WindowsDuplicateString(lVar1,&local_res8), pCVar4 = local_res8,
+     __hrArg < 0)) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar4);
+    __abi_WinRTraiseException(__hrArg);
   }
-  *param_2 = (String *)pCVar5;
+  *__abi_returnValue = (String *)pCVar4;
   return 0;
 }
 
@@ -9418,13 +9418,13 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVString_Platform______a
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVString_Platform______abi_GetMany__Q__IVectorView_PE_AAVString_Platform___Collections_Foundation_Windows____VectorView_PE_AAVString_Platform__U__equal_to_PE_AAVString_Platform___std___00_2Platform__UE_AAAJIIPEAPE_AAVString_6_PEAI_Z
-          (void *this,uint param_1,uint param_2,String **param_3,uint *param_4)
+          (void *this,uint __param0,uint __param_length1,String **__param1,uint *__abi_returnValue)
 
 {
-  vector<Platform::String__,std::allocator<Platform::String__>_> *pvVar1;
-  code *pcVar2;
-  long lVar3;
-  uint uVar4;
+  vector<Platform::String__,std::allocator<Platform::String__>_> *v;
+  code *pcVar1;
+  long lVar2;
+  uint uVar3;
   undefined1 auStack_108 [32];
   ChangedStateException *local_e8;
   void *local_e0;
@@ -9437,21 +9437,19 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVString_Platform______a
   local_38 = __security_cookie ^ (ulonglong)auStack_108;
   if (*(char *)((longlong)this + 0x68) != '\0') {
     __abi_WinRTraiseObjectDisposedException();
-    pcVar2 = (code *)swi(3);
-    lVar3 = (*pcVar2)();
-    return lVar3;
+    pcVar1 = (code *)swi(3);
+    lVar2 = (*pcVar1)();
+    return lVar2;
   }
-  *param_4 = 0;
+  *__abi_returnValue = 0;
   Platform::ArrayReference<Platform::String_^,1>::ArrayReference<Platform::String__,1>
-            ((ArrayReference<Platform::String__,1> *)local_c8,param_3,param_2,true);
+            ((ArrayReference<Platform::String__,1> *)local_c8,__param1,__param_length1,true);
   if (**(int **)((longlong)this + 0x30) == *(int *)((longlong)this + 0x50)) {
-    pvVar1 = *(vector<Platform::String__,std::allocator<Platform::String__>_> **)
-              ((longlong)this + 0x40);
-    if ((ulonglong)param_1 <=
-        (ulonglong)(*(longlong *)&pvVar1->field_0x8 - *(longlong *)pvVar1 >> 3)) {
-      uVar4 = Platform::Collections::Details::VectorGetMany<Platform::String__>
-                        (pvVar1,param_1,(WriteOnlyArray<Platform::String__,1> *)(local_c8 + 0x20));
-      *param_4 = uVar4;
+    v = *(vector<Platform::String__,std::allocator<Platform::String__>_> **)((longlong)this + 0x40);
+    if ((ulonglong)__param0 <= (ulonglong)(*(longlong *)&v->field_0x8 - *(longlong *)v >> 3)) {
+      uVar3 = Platform::Collections::Details::VectorGetMany<Platform::String__>
+                        (v,__param0,(WriteOnlyArray<Platform::String__,1> *)(local_c8 + 0x20));
+      *__abi_returnValue = uVar3;
       return 0;
     }
     local_e8 = Platform::Details::Heap::AllocateException(0x68,0x90);
@@ -9475,14 +9473,14 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVString_Platform______a
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVString_Platform______abi_IndexOf__Q__IVectorView_PE_AAVString_Platform___Collections_Foundation_Windows____VectorView_PE_AAVString_Platform__U__equal_to_PE_AAVString_Platform___std___00_2Platform__UE_AAAJPE_AAVString_6_PEAIPEA_N_Z
-          (void *this,String *param_1,uint *param_2,bool *param_3)
+          (void *this,String *__param0,uint *__param1,bool *__abi_returnValue)
 
 {
   code *pcVar1;
   bool bVar2;
   long lVar3;
   ChangedStateException *this_00;
-  Object *pOVar4;
+  Object *__objArg;
   void *local_18;
   undefined8 local_10;
   
@@ -9493,19 +9491,19 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVString_Platform______a
     lVar3 = (*pcVar1)();
     return lVar3;
   }
-  *param_3 = false;
-  *param_2 = 0;
+  *__abi_returnValue = false;
+  *__param1 = 0;
   if (**(int **)((longlong)this + 0x30) == *(int *)((longlong)this + 0x50)) {
     bVar2 = Platform::Collections::Details::
             VectorIndexOf<Platform::String__,std::equal_to<Platform::String__>_>
                       (*(vector<Platform::String__,std::allocator<Platform::String__>_> **)
-                        ((longlong)this + 0x40),param_1,param_2);
-    *param_3 = bVar2;
+                        ((longlong)this + 0x40),__param0,__param1);
+    *__abi_returnValue = bVar2;
     return 0;
   }
   this_00 = Platform::Details::Heap::AllocateException(0x68,0x90);
-  pOVar4 = (Object *)Platform::ChangedStateException::ChangedStateException(this_00);
-  local_18 = __abi_winrt_ptr_ctor(pOVar4);
+  __objArg = (Object *)Platform::ChangedStateException::ChangedStateException(this_00);
+  local_18 = __abi_winrt_ptr_ctor(__objArg);
                     /* WARNING: Subroutine does not return */
   _CxxThrowException(&local_18,(ThrowInfo *)&_TI11PE_AAVChangedStateException_Platform__);
 }
@@ -9515,7 +9513,7 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVString_Platform______a
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVString_Platform______abi_get_Size__Q__IVectorView_PE_AAVString_Platform___Collections_Foundation_Windows____VectorView_PE_AAVString_Platform__U__equal_to_PE_AAVString_Platform___std___00_2Platform__UE_AAAJPEAI_Z
-          (void *this,uint *param_1)
+          (void *this,uint *__abi_returnValue)
 
 {
   code *pcVar1;
@@ -9528,9 +9526,9 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVString_Platform______a
     lVar2 = (*pcVar1)();
     return lVar2;
   }
-  *param_1 = 0;
+  *__abi_returnValue = 0;
   uVar3 = (**(code **)(*(longlong *)this + 0x50))();
-  *param_1 = uVar3;
+  *__abi_returnValue = uVar3;
   return 0;
 }
 
@@ -9539,11 +9537,11 @@ ___abi_Windows_Foundation_Collections___IVectorView_PE_AAVString_Platform______a
 
 long __thiscall
 ___abi_Windows_Foundation_Collections___VectorChangedEventHandler_PE_AAVString_Platform_____abi_IDelegate____abi_Invoke__Q__abi_IDelegate___VectorChangedEventHandler_PE_AAVString_Platform___Collections_Foundation_Windows__2345_UE_AAAJPE_AAU__IObservableVector_PE_AAVString_Platform___345_PE_AAUIVectorChangedEventArgs_345__Z
-          (void *this,IObservableVector<Platform::String__> *param_1,
-          IVectorChangedEventArgs *param_2)
+          (void *this,IObservableVector<Platform::String__> *__param0,
+          IVectorChangedEventArgs *__param1)
 
 {
-  int iVar1;
+  int __hrArg;
   
   if (*(undefined ***)this ==
       &Windows::Foundation::Collections::VectorChangedEventHandler<Platform::String_^___ptr64>::
@@ -9551,10 +9549,10 @@ ___abi_Windows_Foundation_Collections___VectorChangedEventHandler_PE_AAVString_P
     (**(code **)(**(longlong **)((longlong)this + 0x128) + 8))();
   }
   else {
-    iVar1 = (*(code *)(*(undefined ***)this)[3])();
-    if (iVar1 < 0) {
+    __hrArg = (*(code *)(*(undefined ***)this)[3])();
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
   }
   return 0;

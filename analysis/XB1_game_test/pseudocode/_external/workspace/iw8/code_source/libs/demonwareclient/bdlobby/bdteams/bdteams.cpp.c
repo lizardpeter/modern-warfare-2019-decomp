@@ -4,12 +4,13 @@
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdTeams * __thiscall bdTeams::bdTeams(bdTeams *this,bdRemoteTaskManager *param_1,char *param_2)
+bdTeams * __thiscall
+bdTeams::bdTeams(bdTeams *this,bdRemoteTaskManager *remoteTaskManager,char *context)
 
 {
   this->_padding_ = (longlong)&_vftable_;
-  this->m_remoteTaskManager = param_1;
-  bdStrlcpy(this->m_context,param_2,0x10);
+  this->m_remoteTaskManager = remoteTaskManager;
+  bdStrlcpy(this->m_context,context,0x10);
   return this;
 }
 
@@ -33,7 +34,7 @@ void __thiscall bdTeams::~bdTeams(bdTeams *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::createTeam(bdTeams *this,char *param_1,bdTeamInfo *param_2,bdUserAccountID *param_3)
+bdTeams::createTeam(bdTeams *this,char *teamName,bdTeamInfo *teamInfo,bdUserAccountID *userID)
 
 {
   bdUserAccountID *in_stack_00000028;
@@ -48,33 +49,33 @@ bdTeams::createTeam(bdTeams *this,char *param_1,bdTeamInfo *param_2,bdUserAccoun
   
   local_48 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_e8;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_40 = param_1;
-  if (param_2 == (bdTeamInfo *)0x0) {
+  teamName[0] = '\0';
+  teamName[1] = '\0';
+  teamName[2] = '\0';
+  teamName[3] = '\0';
+  teamName[4] = '\0';
+  teamName[5] = '\0';
+  teamName[6] = '\0';
+  teamName[7] = '\0';
+  local_40 = teamName;
+  if (teamInfo == (bdTeamInfo *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::createTeam",0x39,"Calling createTeam() with a NULL teamName");
   }
-  if (param_3 == (bdUserAccountID *)0x0) {
+  if (userID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::createTeam",0x3d,"Calling createTeam() with a NULL teamInfo");
   }
-  if ((param_2 != (bdTeamInfo *)0x0) && (param_3 != (bdUserAccountID *)0x0)) {
+  if ((teamInfo != (bdTeamInfo *)0x0) && (userID != (bdUserAccountID *)0x0)) {
     bdTaskParams::bdTaskParams((bdTaskParams *)local_98,'\x03','\x1e',0x400,0xffff);
     bdTaskParams::addContext((bdTaskParams *)local_98,this->m_context);
-    bdBufferParams::addString((bdBufferParams *)local_98,(char *)param_2,0x40);
+    bdBufferParams::addString((bdBufferParams *)local_98,(char *)teamInfo,0x40);
     bdTaskParams::addContextUser((bdTaskParams *)local_98,in_stack_00000028);
     if ((local_68 == (bdUserAccountID *)0x0) && (local_60 == (bdTaskResult **)0x0)) {
       local_58 = 1;
-      local_68 = param_3;
+      local_68 = userID;
     }
     else {
       bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -84,13 +85,13 @@ bdTeams::createTeam(bdTeams *this,char *param_1,bdTeamInfo *param_2,bdUserAccoun
       local_98[0x10] = false;
     }
     bdRemoteTaskManager::startTask
-              (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+              (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamName,
                (bdTaskParams *)local_98);
     bdTaskParams::~bdTaskParams((bdTaskParams *)local_98);
   }
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_stack_00000028->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_stack_00000028->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamName;
 }
 
 
@@ -102,12 +103,13 @@ bdTeams::createTeam(bdTeams *this,char *param_1,bdTeamInfo *param_2,bdUserAccoun
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::createTeamV2
-          (bdTeams *this,char *param_1,bdTeamInfoV2 *param_2,bdUserAccountID *param_3,bool param_4)
+          (bdTeams *this,char *teamName,bdTeamInfoV2 *teamInfo,bdUserAccountID *userID,
+          bool autoJoinEnabled)
 
 {
-  bdUserAccountID *pbVar1;
-  char cVar2;
-  bool bVar3;
+  bdUserAccountID *userID_00;
+  char cVar1;
+  bool bVar2;
   undefined7 in_stack_00000029;
   bool in_stack_00000030;
   undefined1 auStackY_f8 [32];
@@ -126,48 +128,48 @@ bdTeams::createTeamV2
   
   local_58 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pbVar1 = (bdUserAccountID *)CONCAT71(in_stack_00000029,param_4);
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_50 = param_1;
-  local_48 = pbVar1;
-  if (param_2 == (bdTeamInfoV2 *)0x0) {
+  userID_00 = (bdUserAccountID *)CONCAT71(in_stack_00000029,autoJoinEnabled);
+  teamName[0] = '\0';
+  teamName[1] = '\0';
+  teamName[2] = '\0';
+  teamName[3] = '\0';
+  teamName[4] = '\0';
+  teamName[5] = '\0';
+  teamName[6] = '\0';
+  teamName[7] = '\0';
+  local_50 = teamName;
+  local_48 = userID_00;
+  if (teamInfo == (bdTeamInfoV2 *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::createTeamV2",0x5d,"Calling createTeamV2() with a NULL teamName");
   }
-  if (param_3 == (bdUserAccountID *)0x0) {
+  if (userID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::createTeamV2",0x61,"Calling createTeamV2() with a NULL teamInfo");
   }
-  if ((param_2 == (bdTeamInfoV2 *)0x0) || (param_3 == (bdUserAccountID *)0x0)) goto LAB_143622fd3;
+  if ((teamInfo == (bdTeamInfoV2 *)0x0) || (userID == (bdUserAccountID *)0x0)) goto LAB_143622fd3;
   bdTaskParams::bdTaskParams((bdTaskParams *)local_a8,'\x03','z',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_a8,this->m_context);
-  bdBufferParams::addString((bdBufferParams *)local_a8,(char *)param_2,0x40);
-  bdTaskParams::addContextUser((bdTaskParams *)local_a8,pbVar1);
-  cVar2 = (**(code **)(local_a8._0_8_ + 8))(local_a8,1,1);
-  if (cVar2 != '\0') {
+  bdBufferParams::addString((bdBufferParams *)local_a8,(char *)teamInfo,0x40);
+  bdTaskParams::addContextUser((bdTaskParams *)local_a8,userID_00);
+  cVar1 = (**(code **)(local_a8._0_8_ + 8))(local_a8,1,1);
+  if (cVar1 != '\0') {
     if (local_88 != false) {
       local_84 = local_84 + -1;
     }
     if (local_98 != false) {
-      bVar3 = bdByteBuffer::writeBool(local_90.m_ptr,in_stack_00000030);
+      bVar2 = bdByteBuffer::writeBool(local_90.m_ptr,in_stack_00000030);
       local_98 = true;
-      if (bVar3) goto LAB_143622f5a;
+      if (bVar2) goto LAB_143622f5a;
     }
     local_98 = false;
   }
 LAB_143622f5a:
   if ((local_78 == (bdUserAccountID *)0x0) && (local_70 == (bdTaskResult **)0x0)) {
     local_68 = 1;
-    local_78 = param_3;
+    local_78 = userID;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -177,13 +179,13 @@ LAB_143622f5a:
     local_98 = false;
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_a8
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamName,
+             (bdTaskParams *)local_a8);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_a8);
 LAB_143622fd3:
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&pbVar1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&pbVar1->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userID_00->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userID_00->field_0x38);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamName;
 }
 
 
@@ -195,8 +197,8 @@ LAB_143622fd3:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::createTeamWithProfiles
-          (bdTeams *this,char *param_1,bdTeamProfile *param_2,bdTeamProfile *param_3,
-          bdTeamInfo *param_4,bdUserAccountID *param_5)
+          (bdTeams *this,char *teamName,bdTeamProfile *publicProfile,bdTeamProfile *privateProfile,
+          bdTeamInfo *teamInfo,bdUserAccountID *userID)
 
 {
   bdUserAccountID *in_stack_00000038;
@@ -211,51 +213,51 @@ bdTeams::createTeamWithProfiles
   
   local_68 = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStackY_108;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_60 = param_1;
-  if (param_2 == (bdTeamProfile *)0x0) {
+  teamName[0] = '\0';
+  teamName[1] = '\0';
+  teamName[2] = '\0';
+  teamName[3] = '\0';
+  teamName[4] = '\0';
+  teamName[5] = '\0';
+  teamName[6] = '\0';
+  teamName[7] = '\0';
+  local_60 = teamName;
+  if (publicProfile == (bdTeamProfile *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::createTeamWithProfiles",0x83,
                  "Calling createTeamWithProfiles() with a NULL teamName");
   }
-  if (param_3 == (bdTeamProfile *)0x0) {
+  if (privateProfile == (bdTeamProfile *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::createTeamWithProfiles",0x87,
                  "Calling createTeamWithProfiles() with a NULL publicProfile");
   }
-  if (param_4 == (bdTeamInfo *)0x0) {
+  if (teamInfo == (bdTeamInfo *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::createTeamWithProfiles",0x8b,
                  "Calling createTeamWithProfile() with a NULL privateProfile");
   }
-  if (param_5 == (bdUserAccountID *)0x0) {
+  if (userID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::createTeamWithProfiles",0x8f,
                  "Calling createTeamWithProfiles() with a NULL teamInfo");
   }
-  if ((((param_2 != (bdTeamProfile *)0x0) && (param_3 != (bdTeamProfile *)0x0)) &&
-      (param_4 != (bdTeamInfo *)0x0)) && (param_5 != (bdUserAccountID *)0x0)) {
+  if ((((publicProfile != (bdTeamProfile *)0x0) && (privateProfile != (bdTeamProfile *)0x0)) &&
+      (teamInfo != (bdTeamInfo *)0x0)) && (userID != (bdUserAccountID *)0x0)) {
     bdTaskParams::bdTaskParams((bdTaskParams *)local_b8,'\x03','F',0x400,0xffff);
     bdTaskParams::addContext((bdTaskParams *)local_b8,this->m_context);
-    bdBufferParams::addString((bdBufferParams *)local_b8,(char *)param_2,0x40);
+    bdBufferParams::addString((bdBufferParams *)local_b8,(char *)publicProfile,0x40);
     bdTaskParams::addContextUser((bdTaskParams *)local_b8,in_stack_00000038);
     bdBufferParams::addSerializable
-              ((bdBufferParams *)local_b8,(bdSerializable *)&param_3->field_0x10);
-    bdBufferParams::addSerializable((bdBufferParams *)local_b8,(bdSerializable *)&param_4->m_teamID)
-    ;
+              ((bdBufferParams *)local_b8,(bdSerializable *)&privateProfile->field_0x10);
+    bdBufferParams::addSerializable
+              ((bdBufferParams *)local_b8,(bdSerializable *)&teamInfo->m_teamID);
     if ((local_88 == (bdUserAccountID *)0x0) && (local_80 == (bdTaskResult **)0x0)) {
-      local_88 = param_5;
+      local_88 = userID;
       local_78 = 1;
     }
     else {
@@ -266,13 +268,13 @@ bdTeams::createTeamWithProfiles
       local_b8[0x10] = false;
     }
     bdRemoteTaskManager::startTask
-              (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+              (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamName,
                (bdTaskParams *)local_b8);
     bdTaskParams::~bdTaskParams((bdTaskParams *)local_b8);
   }
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_stack_00000038->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_stack_00000038->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamName;
 }
 
 
@@ -284,13 +286,13 @@ bdTeams::createTeamWithProfiles
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::createTeamWithProfilesV2
-          (bdTeams *this,char *param_1,bdTeamProfile *param_2,bdTeamProfile *param_3,
-          bdTeamInfoV2 *param_4,bdUserAccountID *param_5,bool param_6)
+          (bdTeams *this,char *teamName,bdTeamProfile *publicProfile,bdTeamProfile *privateProfile,
+          bdTeamInfoV2 *teamInfo,bdUserAccountID *userID,bool autoJoinEnabled)
 
 {
-  bdUserAccountID *pbVar1;
-  char cVar2;
-  bool bVar3;
+  bdUserAccountID *userID_00;
+  char cVar1;
+  bool bVar2;
   undefined7 in_stack_00000039;
   bool in_stack_00000040;
   undefined1 auStackY_108 [32];
@@ -309,65 +311,65 @@ bdTeams::createTeamWithProfilesV2
   
   local_68 = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStackY_108;
-  pbVar1 = (bdUserAccountID *)CONCAT71(in_stack_00000039,param_6);
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_60 = param_1;
-  local_58 = pbVar1;
-  if (param_2 == (bdTeamProfile *)0x0) {
+  userID_00 = (bdUserAccountID *)CONCAT71(in_stack_00000039,autoJoinEnabled);
+  teamName[0] = '\0';
+  teamName[1] = '\0';
+  teamName[2] = '\0';
+  teamName[3] = '\0';
+  teamName[4] = '\0';
+  teamName[5] = '\0';
+  teamName[6] = '\0';
+  teamName[7] = '\0';
+  local_60 = teamName;
+  local_58 = userID_00;
+  if (publicProfile == (bdTeamProfile *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::createTeamWithProfilesV2",0xaf,
                  "Calling createTeamWithProfilesV2() with a NULL teamName");
   }
-  if (param_3 == (bdTeamProfile *)0x0) {
+  if (privateProfile == (bdTeamProfile *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::createTeamWithProfilesV2",0xb3,
                  "Calling createTeamWithProfilesV2() with a NULL publicProfile");
   }
-  if (param_4 == (bdTeamInfoV2 *)0x0) {
+  if (teamInfo == (bdTeamInfoV2 *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::createTeamWithProfilesV2",0xb7,
                  "Calling createTeamWithProfilesV2() with a NULL privateProfile");
   }
-  if (param_5 == (bdUserAccountID *)0x0) {
+  if (userID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::createTeamWithProfilesV2",0xbb,
                  "Calling createTeamWithProfilesV2() with a NULL teamInfo");
   }
-  if ((((param_2 == (bdTeamProfile *)0x0) || (param_3 == (bdTeamProfile *)0x0)) ||
-      (param_4 == (bdTeamInfoV2 *)0x0)) || (param_5 == (bdUserAccountID *)0x0)) goto LAB_143623e3f;
+  if ((((publicProfile == (bdTeamProfile *)0x0) || (privateProfile == (bdTeamProfile *)0x0)) ||
+      (teamInfo == (bdTeamInfoV2 *)0x0)) || (userID == (bdUserAccountID *)0x0)) goto LAB_143623e3f;
   bdTaskParams::bdTaskParams((bdTaskParams *)local_b8,'\x03','{',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_b8,this->m_context);
-  bdBufferParams::addString((bdBufferParams *)local_b8,(char *)param_2,0x40);
-  bdTaskParams::addContextUser((bdTaskParams *)local_b8,pbVar1);
-  cVar2 = (**(code **)(local_b8._0_8_ + 8))(local_b8,1,1);
-  if (cVar2 != '\0') {
+  bdBufferParams::addString((bdBufferParams *)local_b8,(char *)publicProfile,0x40);
+  bdTaskParams::addContextUser((bdTaskParams *)local_b8,userID_00);
+  cVar1 = (**(code **)(local_b8._0_8_ + 8))(local_b8,1,1);
+  if (cVar1 != '\0') {
     if (local_98 != false) {
       local_94 = local_94 + -1;
     }
     if (local_a8 != false) {
-      bVar3 = bdByteBuffer::writeBool(local_a0.m_ptr,in_stack_00000040);
+      bVar2 = bdByteBuffer::writeBool(local_a0.m_ptr,in_stack_00000040);
       local_a8 = true;
-      if (bVar3) goto LAB_143623dab;
+      if (bVar2) goto LAB_143623dab;
     }
     local_a8 = false;
   }
 LAB_143623dab:
-  bdBufferParams::addSerializable((bdBufferParams *)local_b8,(bdSerializable *)&param_3->field_0x10)
-  ;
-  bdBufferParams::addSerializable((bdBufferParams *)local_b8,(bdSerializable *)&param_4->m_teamID);
+  bdBufferParams::addSerializable
+            ((bdBufferParams *)local_b8,(bdSerializable *)&privateProfile->field_0x10);
+  bdBufferParams::addSerializable((bdBufferParams *)local_b8,(bdSerializable *)&teamInfo->m_teamID);
   if ((local_88 == (bdUserAccountID *)0x0) && (local_80 == (bdTaskResult **)0x0)) {
-    local_88 = param_5;
+    local_88 = userID;
     local_78 = 1;
   }
   else {
@@ -378,13 +380,13 @@ LAB_143623dab:
     local_a8 = false;
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_b8
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamName,
+             (bdTaskParams *)local_b8);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_b8);
 LAB_143623e3f:
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&pbVar1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&pbVar1->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userID_00->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userID_00->field_0x38);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamName;
 }
 
 
@@ -396,8 +398,8 @@ LAB_143623e3f:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::createTeamWithProfilesAndTeamType
-          (bdTeams *this,char *param_1,bdTeamProfile *param_2,bdTeamProfile *param_3,
-          bdTeamInfoAndType *param_4,bdUserAccountID *param_5,uchar *param_6)
+          (bdTeams *this,char *teamName,bdTeamProfile *publicProfile,bdTeamProfile *privateProfile,
+          bdTeamInfoAndType *teamInfo,bdUserAccountID *userID,uchar *teamType)
 
 {
   char cVar1;
@@ -420,48 +422,48 @@ bdTeams::createTeamWithProfilesAndTeamType
   
   local_70 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  local_60 = param_6;
+  local_60 = teamType;
   local_78 = in_stack_00000040;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_68 = param_1;
-  if (param_2 == (bdTeamProfile *)0x0) {
+  teamName[0] = '\0';
+  teamName[1] = '\0';
+  teamName[2] = '\0';
+  teamName[3] = '\0';
+  teamName[4] = '\0';
+  teamName[5] = '\0';
+  teamName[6] = '\0';
+  teamName[7] = '\0';
+  local_68 = teamName;
+  if (publicProfile == (bdTeamProfile *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::createTeamWithProfilesAndTeamType",0xda,
                  "Calling createTeamWithProfilesAndTeamType() with a NULL teamName");
   }
-  if (param_3 == (bdTeamProfile *)0x0) {
+  if (privateProfile == (bdTeamProfile *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::createTeamWithProfilesAndTeamType",0xde,
                  "Calling createTeamWithProfilesAndTeamType() with a NULL publicProfile");
   }
-  if (param_4 == (bdTeamInfoAndType *)0x0) {
+  if (teamInfo == (bdTeamInfoAndType *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::createTeamWithProfilesAndTeamType",0xe2,
                  "Calling createTeamWithProfilesAndTeamType() with a NULL privateProfile");
   }
-  if (param_5 == (bdUserAccountID *)0x0) {
+  if (userID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::createTeamWithProfilesAndTeamType",0xe6,
                  "Calling createTeamWithProfilesAndTeamType() with a NULL teamInfo");
   }
-  if ((((param_2 == (bdTeamProfile *)0x0) || (param_3 == (bdTeamProfile *)0x0)) ||
-      (param_4 == (bdTeamInfoAndType *)0x0)) || (param_5 == (bdUserAccountID *)0x0))
+  if ((((publicProfile == (bdTeamProfile *)0x0) || (privateProfile == (bdTeamProfile *)0x0)) ||
+      (teamInfo == (bdTeamInfoAndType *)0x0)) || (userID == (bdUserAccountID *)0x0))
   goto LAB_1436236a4;
   bdTaskParams::bdTaskParams((bdTaskParams *)local_c8,'\x03','V',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_c8,this->m_context);
-  bdBufferParams::addString((bdBufferParams *)local_c8,(char *)param_2,0x40);
-  bdTaskParams::addContextUser((bdTaskParams *)local_c8,(bdUserAccountID *)param_6);
+  bdBufferParams::addString((bdBufferParams *)local_c8,(char *)publicProfile,0x40);
+  bdTaskParams::addContextUser((bdTaskParams *)local_c8,(bdUserAccountID *)teamType);
   cVar1 = (**(code **)(local_c8._0_8_ + 8))(local_c8,1,1);
   if (cVar1 != '\0') {
     if (local_a8 != false) {
@@ -475,12 +477,12 @@ bdTeams::createTeamWithProfilesAndTeamType
     local_b8 = false;
   }
 LAB_14362360c:
-  bdBufferParams::addSerializable((bdBufferParams *)local_c8,(bdSerializable *)&param_3->field_0x10)
-  ;
-  bdBufferParams::addSerializable((bdBufferParams *)local_c8,(bdSerializable *)&param_4->field_0x10)
-  ;
+  bdBufferParams::addSerializable
+            ((bdBufferParams *)local_c8,(bdSerializable *)&privateProfile->field_0x10);
+  bdBufferParams::addSerializable
+            ((bdBufferParams *)local_c8,(bdSerializable *)&teamInfo->field_0x10);
   if ((local_98 == (bdUserAccountID *)0x0) && (local_90 == (bdTaskResult **)0x0)) {
-    local_98 = param_5;
+    local_98 = userID;
     local_88 = 1;
   }
   else {
@@ -491,13 +493,13 @@ LAB_14362360c:
     local_b8 = false;
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_c8
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamName,
+             (bdTaskParams *)local_c8);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_c8);
 LAB_1436236a4:
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(param_6 + 0x38));
-  bdReferencable::~bdReferencable((bdReferencable *)(param_6 + 0x38));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(teamType + 0x38));
+  bdReferencable::~bdReferencable((bdReferencable *)(teamType + 0x38));
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamName;
 }
 
 
@@ -509,8 +511,8 @@ LAB_1436236a4:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::createTeamWithProfilesAndTeamTypeV2
-          (bdTeams *this,char *param_1,bdTeamProfile *param_2,bdTeamProfile *param_3,
-          bdTeamInfoV2 *param_4,bdUserAccountID *param_5,uchar *param_6,bool param_7)
+          (bdTeams *this,char *teamName,bdTeamProfile *publicProfile,bdTeamProfile *privateProfile,
+          bdTeamInfoV2 *teamInfo,bdUserAccountID *userID,uchar *teamType,bool autoJoinEnabled)
 
 {
   char cVar1;
@@ -534,47 +536,47 @@ bdTeams::createTeamWithProfilesAndTeamTypeV2
   
   local_70 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  local_60 = param_6;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  local_60 = teamType;
+  teamName[0] = '\0';
+  teamName[1] = '\0';
+  teamName[2] = '\0';
+  teamName[3] = '\0';
+  teamName[4] = '\0';
+  teamName[5] = '\0';
+  teamName[6] = '\0';
+  teamName[7] = '\0';
   local_78 = this;
-  local_68 = param_1;
-  if (param_2 == (bdTeamProfile *)0x0) {
+  local_68 = teamName;
+  if (publicProfile == (bdTeamProfile *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::createTeamWithProfilesAndTeamTypeV2",0x108,
                  "Calling createTeamWithProfilesAndTeamTypeV2() with a NULL teamName");
   }
-  if (param_3 == (bdTeamProfile *)0x0) {
+  if (privateProfile == (bdTeamProfile *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::createTeamWithProfilesAndTeamTypeV2",0x10c,
                  "Calling createTeamWithProfilesAndTeamTypeV2() with a NULL publicProfile");
   }
-  if (param_4 == (bdTeamInfoV2 *)0x0) {
+  if (teamInfo == (bdTeamInfoV2 *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::createTeamWithProfilesAndTeamTypeV2",0x110,
                  "Calling createTeamWithProfilesAndTeamTypeV2() with a NULL privateProfile");
   }
-  if (param_5 == (bdUserAccountID *)0x0) {
+  if (userID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::createTeamWithProfilesAndTeamTypeV2",0x114,
                  "Calling createTeamWithProfilesAndTeamTypeV2() with a NULL teamInfo");
   }
-  if ((((param_2 == (bdTeamProfile *)0x0) || (param_3 == (bdTeamProfile *)0x0)) ||
-      (param_4 == (bdTeamInfoV2 *)0x0)) || (param_5 == (bdUserAccountID *)0x0)) goto LAB_143623a99;
+  if ((((publicProfile == (bdTeamProfile *)0x0) || (privateProfile == (bdTeamProfile *)0x0)) ||
+      (teamInfo == (bdTeamInfoV2 *)0x0)) || (userID == (bdUserAccountID *)0x0)) goto LAB_143623a99;
   bdTaskParams::bdTaskParams((bdTaskParams *)local_c8,'\x03','u',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_c8,local_78->m_context);
-  bdBufferParams::addString((bdBufferParams *)local_c8,(char *)param_2,0x40);
-  bdTaskParams::addContextUser((bdTaskParams *)local_c8,(bdUserAccountID *)param_6);
+  bdBufferParams::addString((bdBufferParams *)local_c8,(char *)publicProfile,0x40);
+  bdTaskParams::addContextUser((bdTaskParams *)local_c8,(bdUserAccountID *)teamType);
   cVar1 = (**(code **)(local_c8._0_8_ + 8))(local_c8,1,1);
   if (cVar1 != '\0') {
     if (local_a8 != false) {
@@ -582,7 +584,7 @@ bdTeams::createTeamWithProfilesAndTeamTypeV2
     }
     if (local_b8 != false) {
       bVar2 = bdByteBuffer::writeUByte8
-                        (local_b0.m_ptr,*(uchar *)CONCAT71(in_stack_00000041,param_7));
+                        (local_b0.m_ptr,*(uchar *)CONCAT71(in_stack_00000041,autoJoinEnabled));
       local_b8 = true;
       if (bVar2) goto LAB_1436239ba;
     }
@@ -602,11 +604,11 @@ LAB_1436239ba:
     local_b8 = false;
   }
 LAB_1436239fe:
-  bdBufferParams::addSerializable((bdBufferParams *)local_c8,(bdSerializable *)&param_3->field_0x10)
-  ;
-  bdBufferParams::addSerializable((bdBufferParams *)local_c8,(bdSerializable *)&param_4->m_teamID);
+  bdBufferParams::addSerializable
+            ((bdBufferParams *)local_c8,(bdSerializable *)&privateProfile->field_0x10);
+  bdBufferParams::addSerializable((bdBufferParams *)local_c8,(bdSerializable *)&teamInfo->m_teamID);
   if ((local_98 == (bdUserAccountID *)0x0) && (local_90 == (bdTaskResult **)0x0)) {
-    local_98 = param_5;
+    local_98 = userID;
     local_88 = 1;
   }
   else {
@@ -617,13 +619,13 @@ LAB_1436239fe:
     local_b8 = false;
   }
   bdRemoteTaskManager::startTask
-            (local_78->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+            (local_78->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamName,
              (bdTaskParams *)local_c8);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_c8);
 LAB_143623a99:
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(param_6 + 0x38));
-  bdReferencable::~bdReferencable((bdReferencable *)(param_6 + 0x38));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(teamType + 0x38));
+  bdReferencable::~bdReferencable((bdReferencable *)(teamType + 0x38));
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamName;
 }
 
 
@@ -634,7 +636,7 @@ LAB_143623a99:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::getTeamInfo(bdTeams *this,char *param_1,bdTeamInfo *param_2,bdUserAccountID *param_3)
+bdTeams::getTeamInfo(bdTeams *this,char *teamName,bdTeamInfo *teamInfo,bdUserAccountID *userID)
 
 {
   bdUserAccountID *in_stack_00000028;
@@ -649,33 +651,33 @@ bdTeams::getTeamInfo(bdTeams *this,char *param_1,bdTeamInfo *param_2,bdUserAccou
   
   local_48 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_e8;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_40 = param_1;
-  if (param_2 == (bdTeamInfo *)0x0) {
+  teamName[0] = '\0';
+  teamName[1] = '\0';
+  teamName[2] = '\0';
+  teamName[3] = '\0';
+  teamName[4] = '\0';
+  teamName[5] = '\0';
+  teamName[6] = '\0';
+  teamName[7] = '\0';
+  local_40 = teamName;
+  if (teamInfo == (bdTeamInfo *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getTeamInfo",0x132,"Calling getTeamInfo() with a NULL teamName");
   }
-  if (param_3 == (bdUserAccountID *)0x0) {
+  if (userID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getTeamInfo",0x136,"Calling getTeamInfo() with a NULL teamInfo");
   }
-  if ((param_2 != (bdTeamInfo *)0x0) && (param_3 != (bdUserAccountID *)0x0)) {
+  if ((teamInfo != (bdTeamInfo *)0x0) && (userID != (bdUserAccountID *)0x0)) {
     bdTaskParams::bdTaskParams((bdTaskParams *)local_98,'\x03','4',0x400,0xffff);
     bdTaskParams::addContext((bdTaskParams *)local_98,this->m_context);
-    bdBufferParams::addString((bdBufferParams *)local_98,(char *)param_2,0x40);
+    bdBufferParams::addString((bdBufferParams *)local_98,(char *)teamInfo,0x40);
     bdTaskParams::addContextUser((bdTaskParams *)local_98,in_stack_00000028);
     if ((local_68 == (bdUserAccountID *)0x0) && (local_60 == (bdTaskResult **)0x0)) {
       local_58 = 1;
-      local_68 = param_3;
+      local_68 = userID;
     }
     else {
       bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -685,13 +687,13 @@ bdTeams::getTeamInfo(bdTeams *this,char *param_1,bdTeamInfo *param_2,bdUserAccou
       local_98[0x10] = false;
     }
     bdRemoteTaskManager::startTask
-              (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+              (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamName,
                (bdTaskParams *)local_98);
     bdTaskParams::~bdTaskParams((bdTaskParams *)local_98);
   }
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_stack_00000028->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_stack_00000028->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamName;
 }
 
 
@@ -702,7 +704,7 @@ bdTeams::getTeamInfo(bdTeams *this,char *param_1,bdTeamInfo *param_2,bdUserAccou
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::getTeamInfoV2(bdTeams *this,char *param_1,bdTeamInfoV2 *param_2,bdUserAccountID *param_3)
+bdTeams::getTeamInfoV2(bdTeams *this,char *teamName,bdTeamInfoV2 *teamInfo,bdUserAccountID *userID)
 
 {
   bdUserAccountID *in_stack_00000028;
@@ -717,33 +719,33 @@ bdTeams::getTeamInfoV2(bdTeams *this,char *param_1,bdTeamInfoV2 *param_2,bdUserA
   
   local_48 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_e8;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_40 = param_1;
-  if (param_2 == (bdTeamInfoV2 *)0x0) {
+  teamName[0] = '\0';
+  teamName[1] = '\0';
+  teamName[2] = '\0';
+  teamName[3] = '\0';
+  teamName[4] = '\0';
+  teamName[5] = '\0';
+  teamName[6] = '\0';
+  teamName[7] = '\0';
+  local_40 = teamName;
+  if (teamInfo == (bdTeamInfoV2 *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getTeamInfoV2",0x14e,"Calling getTeamInfoV2() with a NULL teamName");
   }
-  if (param_3 == (bdUserAccountID *)0x0) {
+  if (userID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getTeamInfoV2",0x152,"Calling getTeamInfoV2() with a NULL teamInfo");
   }
-  if ((param_2 != (bdTeamInfoV2 *)0x0) && (param_3 != (bdUserAccountID *)0x0)) {
+  if ((teamInfo != (bdTeamInfoV2 *)0x0) && (userID != (bdUserAccountID *)0x0)) {
     bdTaskParams::bdTaskParams((bdTaskParams *)local_98,'\x03','~',0x400,0xffff);
     bdTaskParams::addContext((bdTaskParams *)local_98,this->m_context);
-    bdBufferParams::addString((bdBufferParams *)local_98,(char *)param_2,0x40);
+    bdBufferParams::addString((bdBufferParams *)local_98,(char *)teamInfo,0x40);
     bdTaskParams::addContextUser((bdTaskParams *)local_98,in_stack_00000028);
     if ((local_68 == (bdUserAccountID *)0x0) && (local_60 == (bdTaskResult **)0x0)) {
       local_58 = 1;
-      local_68 = param_3;
+      local_68 = userID;
     }
     else {
       bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -753,13 +755,13 @@ bdTeams::getTeamInfoV2(bdTeams *this,char *param_1,bdTeamInfoV2 *param_2,bdUserA
       local_98[0x10] = false;
     }
     bdRemoteTaskManager::startTask
-              (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+              (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamName,
                (bdTaskParams *)local_98);
     bdTaskParams::~bdTaskParams((bdTaskParams *)local_98);
   }
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_stack_00000028->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_stack_00000028->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamName;
 }
 
 
@@ -771,7 +773,7 @@ bdTeams::getTeamInfoV2(bdTeams *this,char *param_1,bdTeamInfoV2 *param_2,bdUserA
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::getTeamInfoWithTeamType
-          (bdTeams *this,char *param_1,bdTeamInfoAndType *param_2,bdUserAccountID *param_3)
+          (bdTeams *this,char *teamName,bdTeamInfoAndType *teamInfo,bdUserAccountID *userID)
 
 {
   bdUserAccountID *in_stack_00000028;
@@ -786,35 +788,35 @@ bdTeams::getTeamInfoWithTeamType
   
   local_48 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_e8;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_40 = param_1;
-  if (param_2 == (bdTeamInfoAndType *)0x0) {
+  teamName[0] = '\0';
+  teamName[1] = '\0';
+  teamName[2] = '\0';
+  teamName[3] = '\0';
+  teamName[4] = '\0';
+  teamName[5] = '\0';
+  teamName[6] = '\0';
+  teamName[7] = '\0';
+  local_40 = teamName;
+  if (teamInfo == (bdTeamInfoAndType *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getTeamInfoWithTeamType",0x16a,
                  "Calling getTeamInfoWithTeamType() with a NULL teamName");
   }
-  if (param_3 == (bdUserAccountID *)0x0) {
+  if (userID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getTeamInfoWithTeamType",0x16e,
                  "Calling getTeamInfoWithTeamType() with a NULL teamInfo");
   }
-  if ((param_2 != (bdTeamInfoAndType *)0x0) && (param_3 != (bdUserAccountID *)0x0)) {
+  if ((teamInfo != (bdTeamInfoAndType *)0x0) && (userID != (bdUserAccountID *)0x0)) {
     bdTaskParams::bdTaskParams((bdTaskParams *)local_98,'\x03','Y',0x400,0xffff);
     bdTaskParams::addContext((bdTaskParams *)local_98,this->m_context);
-    bdBufferParams::addString((bdBufferParams *)local_98,(char *)param_2,0x40);
+    bdBufferParams::addString((bdBufferParams *)local_98,(char *)teamInfo,0x40);
     bdTaskParams::addContextUser((bdTaskParams *)local_98,in_stack_00000028);
     if ((local_68 == (bdUserAccountID *)0x0) && (local_60 == (bdTaskResult **)0x0)) {
       local_58 = 1;
-      local_68 = param_3;
+      local_68 = userID;
     }
     else {
       bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -824,13 +826,13 @@ bdTeams::getTeamInfoWithTeamType
       local_98[0x10] = false;
     }
     bdRemoteTaskManager::startTask
-              (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+              (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamName,
                (bdTaskParams *)local_98);
     bdTaskParams::~bdTaskParams((bdTaskParams *)local_98);
   }
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_stack_00000028->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_stack_00000028->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamName;
 }
 
 
@@ -842,7 +844,7 @@ bdTeams::getTeamInfoWithTeamType
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::getTeamInfoWithAutoJoin
-          (bdTeams *this,char *param_1,bdTeamInfoWithAutoJoin *param_2,bdUserAccountID *param_3)
+          (bdTeams *this,char *teamName,bdTeamInfoWithAutoJoin *teamInfo,bdUserAccountID *userID)
 
 {
   bdUserAccountID *in_stack_00000028;
@@ -857,35 +859,35 @@ bdTeams::getTeamInfoWithAutoJoin
   
   local_48 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_e8;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  local_40 = param_1;
-  if (param_2 == (bdTeamInfoWithAutoJoin *)0x0) {
+  teamName[0] = '\0';
+  teamName[1] = '\0';
+  teamName[2] = '\0';
+  teamName[3] = '\0';
+  teamName[4] = '\0';
+  teamName[5] = '\0';
+  teamName[6] = '\0';
+  teamName[7] = '\0';
+  local_40 = teamName;
+  if (teamInfo == (bdTeamInfoWithAutoJoin *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getTeamInfoWithAutoJoin",0x187,
                  "Calling getTeamInfoWithAutoJoin() with a NULL teamName");
   }
-  if (param_3 == (bdUserAccountID *)0x0) {
+  if (userID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getTeamInfoWithAutoJoin",0x18b,
                  "Calling getTeamInfoWithAutoJoin() with a NULL teamInfo");
   }
-  if ((param_2 != (bdTeamInfoWithAutoJoin *)0x0) && (param_3 != (bdUserAccountID *)0x0)) {
+  if ((teamInfo != (bdTeamInfoWithAutoJoin *)0x0) && (userID != (bdUserAccountID *)0x0)) {
     bdTaskParams::bdTaskParams((bdTaskParams *)local_98,'\x03','c',0x400,0xffff);
     bdTaskParams::addContext((bdTaskParams *)local_98,this->m_context);
-    bdBufferParams::addString((bdBufferParams *)local_98,(char *)param_2,0x40);
+    bdBufferParams::addString((bdBufferParams *)local_98,(char *)teamInfo,0x40);
     bdTaskParams::addContextUser((bdTaskParams *)local_98,in_stack_00000028);
     if ((local_68 == (bdUserAccountID *)0x0) && (local_60 == (bdTaskResult **)0x0)) {
       local_58 = 1;
-      local_68 = param_3;
+      local_68 = userID;
     }
     else {
       bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -895,13 +897,13 @@ bdTeams::getTeamInfoWithAutoJoin
       local_98[0x10] = false;
     }
     bdRemoteTaskManager::startTask
-              (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+              (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamName,
                (bdTaskParams *)local_98);
     bdTaskParams::~bdTaskParams((bdTaskParams *)local_98);
   }
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_stack_00000028->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_stack_00000028->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamName;
 }
 
 
@@ -912,7 +914,7 @@ bdTeams::getTeamInfoWithAutoJoin
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::updateTeamName(bdTeams *this,ulong64 param_1,char *param_2,bdUserAccountID *param_3)
+bdTeams::updateTeamName(bdTeams *this,ulong64 teamID,char *teamName,bdUserAccountID *userID)
 
 {
   char cVar1;
@@ -932,22 +934,22 @@ bdTeams::updateTeamName(bdTeams *this,ulong64 param_1,char *param_2,bdUserAccoun
   
   local_58 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_f8;
-  *(undefined8 *)param_1 = 0;
-  pcVar3 = param_2;
-  local_50 = param_1;
-  if (param_3 == (bdUserAccountID *)0x0) {
+  *(undefined8 *)teamID = 0;
+  pcVar3 = teamName;
+  local_50 = teamID;
+  if (userID == (bdUserAccountID *)0x0) {
     pcVar3 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::updateTeamName",0x1a4,"Calling updateTeamName() with a NULL teamName");
   }
-  if (param_2 == (char *)0x0) {
+  if (teamName == (char *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::updateTeamName",0x1a8,"Calling updateTeamName() with a NULL teamID");
     goto LAB_14362d923;
   }
-  if (param_3 == (bdUserAccountID *)0x0) goto LAB_14362d923;
+  if (userID == (bdUserAccountID *)0x0) goto LAB_14362d923;
   uVar4 = (undefined7)((ulonglong)pcVar3 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_a8,'\x03','\x1f',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_a8,this->m_context);
@@ -957,23 +959,23 @@ bdTeams::updateTeamName(bdTeams *this,ulong64 param_1,char *param_2,bdUserAccoun
       local_84 = local_84 + -1;
     }
     if (local_98 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_90.m_ptr,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64(local_90.m_ptr,(ulong64)teamName);
       local_98 = true;
       if (bVar2) goto LAB_14362d8e6;
     }
     local_98 = false;
   }
 LAB_14362d8e6:
-  bdBufferParams::addString((bdBufferParams *)local_a8,(char *)param_3,0x40);
+  bdBufferParams::addString((bdBufferParams *)local_a8,(char *)userID,0x40);
   bdTaskParams::addContextUser((bdTaskParams *)local_a8,in_stack_00000028);
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_a8
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,(bdTaskParams *)local_a8)
+  ;
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_a8);
 LAB_14362d923:
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_stack_00000028->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_stack_00000028->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -984,13 +986,13 @@ LAB_14362d923:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::updateTeamType(bdTeams *this,ulong64 param_1,uchar param_2,bdUserAccountID *param_3)
+bdTeams::updateTeamType(bdTeams *this,ulong64 teamID,uchar teamType,bdUserAccountID *userID)
 
 {
   char cVar1;
   bool bVar2;
   undefined7 in_register_00000081;
-  ulong64 uVar3;
+  ulong64 u;
   bdUserAccountID *in_stack_00000028;
   undefined1 auStackY_f8 [32];
   bdTaskParams local_a8;
@@ -998,12 +1000,12 @@ bdTeams::updateTeamType(bdTeams *this,ulong64 param_1,uchar param_2,bdUserAccoun
   ulong64 local_50;
   ulonglong local_40;
   
-  uVar3 = CONCAT71(in_register_00000081,param_2);
+  u = CONCAT71(in_register_00000081,teamType);
   local_58 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_f8;
-  *(undefined8 *)param_1 = 0;
-  local_50 = param_1;
-  if (uVar3 == 0) {
+  *(undefined8 *)teamID = 0;
+  local_50 = teamID;
+  if (u == 0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::updateTeamType",0x1cd,"Calling updateTeamType() with a NULL teamID");
@@ -1017,7 +1019,7 @@ bdTeams::updateTeamType(bdTeams *this,ulong64 param_1,uchar param_2,bdUserAccoun
       local_a8._padding_._4_4_ = local_a8._padding_._4_4_ + -1;
     }
     if ((char)local_a8._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_a8._padding_,uVar3);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_a8._padding_,u);
       local_a8._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_14362da94;
     }
@@ -1030,7 +1032,7 @@ LAB_14362da94:
       local_a8._padding_._4_4_ = local_a8._padding_._4_4_ + -1;
     }
     if ((char)local_a8._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUByte8((bdByteBuffer *)local_a8._padding_,(uchar)param_3);
+      bVar2 = bdByteBuffer::writeUByte8((bdByteBuffer *)local_a8._padding_,(uchar)userID);
       local_a8._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_14362dad3;
     }
@@ -1039,12 +1041,12 @@ LAB_14362da94:
 LAB_14362dad3:
   bdTaskParams::addContextUser(&local_a8,in_stack_00000028);
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_a8);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_a8);
   bdTaskParams::~bdTaskParams(&local_a8);
 LAB_14362db3b:
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_stack_00000028->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_stack_00000028->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -1055,7 +1057,7 @@ LAB_14362db3b:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::promoteMember(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
+bdTeams::promoteMember(bdTeams *this,ulong64 teamID,bdUserAccountID *userID)
 
 {
   bool bVar1;
@@ -1071,10 +1073,10 @@ bdTeams::promoteMember(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
   
   local_d0[1] = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   bVar3 = false;
-  local_d0[2] = param_1;
-  if (param_2 == (bdUserAccountID *)0x0) {
+  local_d0[2] = teamID;
+  if (userID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::promoteMember",0x1d8,"Calling promoteMember() with a NULL teamID");
@@ -1091,7 +1093,7 @@ bdTeams::promoteMember(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::promoteMember",0x1dc,"Calling promoteMember() with a NULL userID");
   }
-  if (param_2 == (bdUserAccountID *)0x0) {
+  if (userID == (bdUserAccountID *)0x0) {
 LAB_143629716:
     bVar1 = false;
   }
@@ -1118,7 +1120,7 @@ LAB_143629716:
       local_a8._36_4_ = local_a8._36_4_ + -1;
     }
     if (local_a8[0x10] != '\0') {
-      bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_a8._24_8_,(ulong64)param_2);
+      bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_a8._24_8_,(ulong64)userID);
       local_a8[0x10] = '\x01';
       if (bVar3) goto LAB_1436297a6;
     }
@@ -1127,13 +1129,13 @@ LAB_143629716:
 LAB_1436297a6:
   bdTaskParams::addContextUser((bdTaskParams *)local_a8,in_R9);
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_a8
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,(bdTaskParams *)local_a8)
+  ;
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_a8);
 LAB_1436297cd:
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_R9->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_R9->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -1144,7 +1146,7 @@ LAB_1436297cd:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::promoteMember(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2,uint param_3)
+bdTeams::promoteMember(bdTeams *this,ulong64 teamID,bdUserAccountID *userID,uint privileges)
 
 {
   bool bVar1;
@@ -1161,14 +1163,14 @@ bdTeams::promoteMember(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2,ui
   undefined1 local_a8 [80];
   ulonglong local_58;
   
-  this_00 = (bdUserAccountID *)CONCAT44(in_register_0000008c,param_3);
+  this_00 = (bdUserAccountID *)CONCAT44(in_register_0000008c,privileges);
   local_d0[1] = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   bVar3 = false;
-  local_d0[2] = param_1;
+  local_d0[2] = teamID;
   local_b8 = this_00;
-  if (param_2 == (bdUserAccountID *)0x0) {
+  if (userID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::promoteMember",0x1f1,"Calling promoteMember() with a NULL teamID");
@@ -1185,7 +1187,7 @@ bdTeams::promoteMember(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2,ui
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::promoteMember",0x1f5,"Calling promoteMember() with a NULL userID");
   }
-  if (param_2 == (bdUserAccountID *)0x0) {
+  if (userID == (bdUserAccountID *)0x0) {
 LAB_1436299d9:
     bVar1 = false;
   }
@@ -1212,7 +1214,7 @@ LAB_1436299d9:
       local_a8._36_4_ = local_a8._36_4_ + -1;
     }
     if (local_a8[0x10] != '\0') {
-      bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_a8._24_8_,(ulong64)param_2);
+      bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_a8._24_8_,(ulong64)userID);
       local_a8[0x10] = '\x01';
       if (bVar3) goto LAB_143629a6a;
     }
@@ -1234,13 +1236,13 @@ LAB_143629a6a:
   }
 LAB_143629ab4:
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_a8
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,(bdTaskParams *)local_a8)
+  ;
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_a8);
 LAB_143629acf:
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&this_00->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&this_00->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -1251,7 +1253,7 @@ LAB_143629acf:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::promoteMemberToOwner(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
+bdTeams::promoteMemberToOwner(bdTeams *this,ulong64 teamID,bdUserAccountID *userID)
 
 {
   bool bVar1;
@@ -1267,10 +1269,10 @@ bdTeams::promoteMemberToOwner(bdTeams *this,ulong64 param_1,bdUserAccountID *par
   
   local_d0[1] = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   bVar3 = false;
-  local_d0[2] = param_1;
-  if (param_2 == (bdUserAccountID *)0x0) {
+  local_d0[2] = teamID;
+  if (userID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::promoteMemberToOwner",0x20d,
@@ -1289,7 +1291,7 @@ bdTeams::promoteMemberToOwner(bdTeams *this,ulong64 param_1,bdUserAccountID *par
                  ,"bdTeams::promoteMemberToOwner",0x211,
                  "Calling promoteMemberToOwner() with a NULL userID");
   }
-  if (param_2 == (bdUserAccountID *)0x0) {
+  if (userID == (bdUserAccountID *)0x0) {
 LAB_143629cf6:
     bVar1 = false;
   }
@@ -1316,7 +1318,7 @@ LAB_143629cf6:
       local_a8._36_4_ = local_a8._36_4_ + -1;
     }
     if (local_a8[0x10] != '\0') {
-      bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_a8._24_8_,(ulong64)param_2);
+      bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_a8._24_8_,(ulong64)userID);
       local_a8[0x10] = '\x01';
       if (bVar3) goto LAB_143629d86;
     }
@@ -1325,13 +1327,13 @@ LAB_143629cf6:
 LAB_143629d86:
   bdTaskParams::addContextUser((bdTaskParams *)local_a8,in_R9);
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_a8
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,(bdTaskParams *)local_a8)
+  ;
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_a8);
 LAB_143629dad:
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_R9->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_R9->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -1343,7 +1345,8 @@ LAB_143629dad:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::promoteMemberToOwnerV2
-          (bdTeams *this,ulong64 param_1,bdUserAccountID *param_2,bool param_3,uint param_4)
+          (bdTeams *this,ulong64 teamID,bdUserAccountID *userID,bool demoteOwnerToAdmin,
+          uint privileges)
 
 {
   bool bVar1;
@@ -1360,14 +1363,14 @@ bdTeams::promoteMemberToOwnerV2
   undefined1 local_a8 [80];
   ulonglong local_58;
   
-  this_00 = (bdUserAccountID *)CONCAT71(in_register_00000089,param_3);
+  this_00 = (bdUserAccountID *)CONCAT71(in_register_00000089,demoteOwnerToAdmin);
   local_d0[1] = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   bVar3 = false;
-  local_d0[2] = param_1;
+  local_d0[2] = teamID;
   local_b8 = this_00;
-  if (param_2 == (bdUserAccountID *)0x0) {
+  if (userID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::promoteMemberToOwnerV2",0x22a,
@@ -1386,7 +1389,7 @@ bdTeams::promoteMemberToOwnerV2
                  ,"bdTeams::promoteMemberToOwnerV2",0x22e,
                  "Calling promoteMemberToOwnerV2() with a NULL userID");
   }
-  if (param_2 == (bdUserAccountID *)0x0) {
+  if (userID == (bdUserAccountID *)0x0) {
 LAB_143629fc0:
     bVar1 = false;
   }
@@ -1413,7 +1416,7 @@ LAB_143629fc0:
       local_a8._36_4_ = local_a8._36_4_ + -1;
     }
     if (local_a8[0x10] != '\0') {
-      bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_a8._24_8_,(ulong64)param_2);
+      bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_a8._24_8_,(ulong64)userID);
       local_a8[0x10] = '\x01';
       if (bVar3) goto LAB_14362a051;
     }
@@ -1427,7 +1430,7 @@ LAB_14362a051:
       local_a8._36_4_ = local_a8._36_4_ + -1;
     }
     if (local_a8[0x10] != '\0') {
-      bVar3 = bdByteBuffer::writeBool((bdByteBuffer *)local_a8._24_8_,param_4._0_1_);
+      bVar3 = bdByteBuffer::writeBool((bdByteBuffer *)local_a8._24_8_,privileges._0_1_);
       local_a8[0x10] = '\x01';
       if (bVar3) goto LAB_14362a09c;
     }
@@ -1448,13 +1451,13 @@ LAB_14362a09c:
   }
 LAB_14362a0da:
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_a8
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,(bdTaskParams *)local_a8)
+  ;
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_a8);
 LAB_14362a0f5:
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&this_00->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&this_00->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -1465,7 +1468,7 @@ LAB_14362a0f5:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::demoteMember(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
+bdTeams::demoteMember(bdTeams *this,ulong64 teamID,bdUserAccountID *userID)
 
 {
   bool bVar1;
@@ -1481,10 +1484,10 @@ bdTeams::demoteMember(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
   
   local_d0[1] = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   bVar3 = false;
-  local_d0[2] = param_1;
-  if (param_2 == (bdUserAccountID *)0x0) {
+  local_d0[2] = teamID;
+  if (userID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::demoteMember",0x247,"Calling demoteMember() with a NULL teamID");
@@ -1501,7 +1504,7 @@ bdTeams::demoteMember(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::demoteMember",0x24b,"Calling demoteMember() with a NULL userID");
   }
-  if (param_2 == (bdUserAccountID *)0x0) {
+  if (userID == (bdUserAccountID *)0x0) {
 LAB_143624186:
     bVar1 = false;
   }
@@ -1528,7 +1531,7 @@ LAB_143624186:
       local_a8._36_4_ = local_a8._36_4_ + -1;
     }
     if (local_a8[0x10] != '\0') {
-      bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_a8._24_8_,(ulong64)param_2);
+      bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_a8._24_8_,(ulong64)userID);
       local_a8[0x10] = '\x01';
       if (bVar3) goto LAB_143624216;
     }
@@ -1537,13 +1540,13 @@ LAB_143624186:
 LAB_143624216:
   bdTaskParams::addContextUser((bdTaskParams *)local_a8,in_R9);
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_a8
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,(bdTaskParams *)local_a8)
+  ;
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_a8);
 LAB_14362423d:
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_R9->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_R9->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -1554,7 +1557,7 @@ LAB_14362423d:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::kickMember(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
+bdTeams::kickMember(bdTeams *this,ulong64 teamID,bdUserAccountID *userID)
 
 {
   bool bVar1;
@@ -1570,10 +1573,10 @@ bdTeams::kickMember(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
   
   local_d0[1] = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   bVar3 = false;
-  local_d0[2] = param_1;
-  if (param_2 == (bdUserAccountID *)0x0) {
+  local_d0[2] = teamID;
+  if (userID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::kickMember",0x262,"Calling kickMember() with a NULL teamID");
@@ -1590,7 +1593,7 @@ bdTeams::kickMember(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::kickMember",0x266,"Calling kickMember() with a NULL userID");
   }
-  if (param_2 == (bdUserAccountID *)0x0) {
+  if (userID == (bdUserAccountID *)0x0) {
 LAB_143629296:
     bVar1 = false;
   }
@@ -1617,7 +1620,7 @@ LAB_143629296:
       local_a8._36_4_ = local_a8._36_4_ + -1;
     }
     if (local_a8[0x10] != '\0') {
-      bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_a8._24_8_,(ulong64)param_2);
+      bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_a8._24_8_,(ulong64)userID);
       local_a8[0x10] = '\x01';
       if (bVar3) goto LAB_143629326;
     }
@@ -1626,13 +1629,13 @@ LAB_143629296:
 LAB_143629326:
   bdTaskParams::addContextUser((bdTaskParams *)local_a8,in_R9);
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_a8
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,(bdTaskParams *)local_a8)
+  ;
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_a8);
 LAB_14362934d:
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_R9->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_R9->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -1643,7 +1646,7 @@ LAB_14362934d:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::leaveTeam(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
+bdTeams::leaveTeam(bdTeams *this,ulong64 teamID,bdUserAccountID *newOwnerID)
 
 {
   char cVar1;
@@ -1658,15 +1661,15 @@ bdTeams::leaveTeam(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
   
   local_48 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_e8;
-  *(undefined8 *)param_1 = 0;
-  local_40 = param_1;
-  if (param_2 == (bdUserAccountID *)0x0) {
+  *(undefined8 *)teamID = 0;
+  local_40 = teamID;
+  if (newOwnerID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::leaveTeam",0x27d,"Calling leaveTeam() with a NULL teamID");
     goto LAB_143629540;
   }
-  uVar3 = (undefined7)((ulonglong)param_2 >> 8);
+  uVar3 = (undefined7)((ulonglong)newOwnerID >> 8);
   bdTaskParams::bdTaskParams(&local_98,'\x03','\"',0x400,0xffff);
   bdTaskParams::addContext(&local_98,this->m_context);
   cVar1 = (**(code **)(local_98._padding_ + 8))(&local_98,8,CONCAT71(uVar3,1));
@@ -1675,7 +1678,7 @@ bdTeams::leaveTeam(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
       local_98._padding_._4_4_ = local_98._padding_._4_4_ + -1;
     }
     if ((char)local_98._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_98._padding_,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_98._padding_,(ulong64)newOwnerID);
       local_98._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_143629516;
     }
@@ -1684,12 +1687,12 @@ bdTeams::leaveTeam(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
 LAB_143629516:
   bdTaskParams::addContextUser(&local_98,in_R9);
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_98);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_98);
   bdTaskParams::~bdTaskParams(&local_98);
 LAB_143629540:
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_R9->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_R9->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -1701,15 +1704,16 @@ LAB_143629540:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::proposeMembership
-          (bdTeams *this,ulong64 param_1,bdUserAccountID *param_2,void *param_3,uint param_4)
+          (bdTeams *this,ulong64 teamID,bdUserAccountID *newUserID,void *attachment,
+          uint attachmentSize)
 
 {
   bool bVar1;
   char cVar2;
   bool bVar3;
-  uint uVar4;
-  char *pcVar5;
-  undefined7 uVar6;
+  uint length;
+  char *pcVar4;
+  undefined7 uVar5;
   undefined4 in_stack_0000002c;
   uint in_stack_00000030;
   undefined1 auStackY_118 [32];
@@ -1725,39 +1729,39 @@ bdTeams::proposeMembership
   
   local_d0[1] = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   bVar3 = false;
-  local_d0[2] = param_1;
-  local_b8 = param_3;
-  if (param_2 == (bdUserAccountID *)0x0) {
+  local_d0[2] = teamID;
+  local_b8 = attachment;
+  if (newUserID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::proposeMembership",0x296,
                  "Calling proposeMembership() with a NULL teamID");
   }
   local_d0[0] = 0;
-  pcVar5 = (char *)0x0;
+  pcVar4 = (char *)0x0;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_a8,local_d0);
-  bVar1 = bdUserAccountID::operator==(param_3,(bdUserAccountID *)local_a8);
+  bVar1 = bdUserAccountID::operator==(attachment,(bdUserAccountID *)local_a8);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&local_70);
   bdReferencable::~bdReferencable(&local_70);
   if (bVar1) {
-    pcVar5 = "teams";
+    pcVar4 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::proposeMembership",0x29a,
                  "Calling proposeMembership() with a NULL newUserID");
   }
-  if (param_2 == (bdUserAccountID *)0x0) {
+  if (newUserID == (bdUserAccountID *)0x0) {
 LAB_14362a333:
     bVar1 = false;
   }
   else {
     local_d0[0] = 0;
-    pcVar5 = (char *)0x0;
+    pcVar4 = (char *)0x0;
     bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_a8,local_d0);
     bVar3 = true;
-    bVar1 = bdUserAccountID::operator!=(param_3,(bdUserAccountID *)local_a8);
+    bVar1 = bdUserAccountID::operator!=(attachment,(bdUserAccountID *)local_a8);
     if (!bVar1) goto LAB_14362a333;
     bVar1 = true;
   }
@@ -1766,39 +1770,40 @@ LAB_14362a333:
     bdReferencable::~bdReferencable(&local_70);
   }
   if (!bVar1) goto LAB_14362a40b;
-  uVar6 = (undefined7)((ulonglong)pcVar5 >> 8);
+  uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_a8,'\x03','#',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_a8,this->m_context);
-  cVar2 = (**(code **)(local_a8._0_8_ + 8))(local_a8,8,CONCAT71(uVar6,1));
+  cVar2 = (**(code **)(local_a8._0_8_ + 8))(local_a8,8,CONCAT71(uVar5,1));
   if (cVar2 != '\0') {
     if (local_88 != false) {
       local_84 = local_84 + -1;
     }
     if (local_98 != false) {
-      bVar3 = bdByteBuffer::writeUInt64(local_90.m_ptr,(ulong64)param_2);
+      bVar3 = bdByteBuffer::writeUInt64(local_90.m_ptr,(ulong64)newUserID);
       local_98 = true;
       if (bVar3) goto LAB_14362a3c4;
     }
     local_98 = false;
   }
 LAB_14362a3c4:
-  bdTaskParams::addContextUser((bdTaskParams *)local_a8,param_3);
-  if ((void *)CONCAT44(in_stack_0000002c,param_4) != (void *)0x0) {
-    uVar4 = 0x20;
+  bdTaskParams::addContextUser((bdTaskParams *)local_a8,attachment);
+  if ((void *)CONCAT44(in_stack_0000002c,attachmentSize) != (void *)0x0) {
+    length = 0x20;
     if (in_stack_00000030 < 0x20) {
-      uVar4 = in_stack_00000030;
+      length = in_stack_00000030;
     }
     bdBufferParams::addBlob
-              ((bdBufferParams *)local_a8,(void *)CONCAT44(in_stack_0000002c,param_4),uVar4);
+              ((bdBufferParams *)local_a8,(void *)CONCAT44(in_stack_0000002c,attachmentSize),length)
+    ;
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_a8
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,(bdTaskParams *)local_a8)
+  ;
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_a8);
 LAB_14362a40b:
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)((longlong)param_3 + 0x38));
-  bdReferencable::~bdReferencable((bdReferencable *)((longlong)param_3 + 0x38));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)((longlong)attachment + 0x38));
+  bdReferencable::~bdReferencable((bdReferencable *)((longlong)attachment + 0x38));
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -1808,18 +1813,18 @@ LAB_14362a40b:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::proposeMultipleMemberships
-          (bdTeams *this,bdTeamFailedProposal *param_1,ulong64 param_2,uint param_3,
-          bdUserAccountID *param_4,void *param_5,uint param_6)
+          (bdTeams *this,bdTeamFailedProposal *proposalFailures,ulong64 teamID,uint numUsers,
+          bdUserAccountID *newUserIDs,void *attachment,uint attachmentSize)
 
 {
   char cVar1;
   bool bVar2;
   ulonglong uVar3;
-  uint uVar4;
-  char *pcVar5;
-  undefined7 uVar6;
+  uint length;
+  char *pcVar4;
+  undefined7 uVar5;
   undefined4 in_register_0000008c;
-  ulong64 uVar7;
+  ulong64 u;
   undefined4 in_stack_0000003c;
   uint in_stack_00000040;
   undefined1 local_78 [16];
@@ -1831,39 +1836,39 @@ bdTeams::proposeMultipleMemberships
   bdTaskResult **local_40;
   uint local_38;
   
-  uVar7 = CONCAT44(in_register_0000008c,param_3);
-  *(undefined8 *)param_1 = 0;
-  pcVar5 = (char *)param_2;
-  if (uVar7 == 0) {
-    pcVar5 = "teams";
-    bdLogMessage(param_3 + BD_LOG_ERROR,"err/","teams",
+  u = CONCAT44(in_register_0000008c,numUsers);
+  *(undefined8 *)proposalFailures = 0;
+  pcVar4 = (char *)teamID;
+  if (u == 0) {
+    pcVar4 = "teams";
+    bdLogMessage(numUsers + BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::proposeMultipleMemberships",0x2ba,
                  "Calling proposeMultipleMemberships() with a NULL teamID");
   }
-  if (param_5 == (void *)0x0) {
-    pcVar5 = "teams";
+  if (attachment == (void *)0x0) {
+    pcVar4 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::proposeMultipleMemberships",0x2be,
                  "Calling proposeMultipleMemberships() with a NULL newUserIDs");
   }
-  if (uVar7 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (u == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)proposalFailures;
   }
-  if (param_5 == (void *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (attachment == (void *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)proposalFailures;
   }
-  uVar6 = (undefined7)((ulonglong)pcVar5 >> 8);
+  uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_78,'\x03','Z',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_78,this->m_context);
-  cVar1 = (**(code **)(local_78._0_8_ + 8))(local_78,8,CONCAT71(uVar6,1));
+  cVar1 = (**(code **)(local_78._0_8_ + 8))(local_78,8,CONCAT71(uVar5,1));
   if (cVar1 != '\0') {
     if (local_58 != false) {
       local_54 = local_54 + -1;
     }
     if (local_68 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_60.m_ptr,uVar7);
+      bVar2 = bdByteBuffer::writeUInt64(local_60.m_ptr,u);
       local_68 = true;
       if (bVar2) goto LAB_14362a620;
     }
@@ -1871,37 +1876,38 @@ bdTeams::proposeMultipleMemberships
   }
 LAB_14362a620:
   cVar1 = (**(code **)(local_78._0_8_ + 8))(local_78,4,1);
-  uVar3 = (ulonglong)param_4 & 0xffffffff;
+  uVar3 = (ulonglong)newUserIDs & 0xffffffff;
   if (cVar1 != '\0') {
     if (local_58 != false) {
       local_54 = local_54 + -1;
     }
     if (local_68 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_60.m_ptr,(uint)param_4);
+      bVar2 = bdByteBuffer::writeUInt32(local_60.m_ptr,(uint)newUserIDs);
       local_68 = true;
       if (bVar2) goto LAB_14362a662;
     }
     local_68 = false;
   }
 LAB_14362a662:
-  if ((uint)param_4 != 0) {
+  if ((uint)newUserIDs != 0) {
     do {
-      bdTaskParams::addContextUser((bdTaskParams *)local_78,param_5);
-      param_5 = (void *)((longlong)param_5 + 0x48);
+      bdTaskParams::addContextUser((bdTaskParams *)local_78,attachment);
+      attachment = (void *)((longlong)attachment + 0x48);
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
-  if ((void *)CONCAT44(in_stack_0000003c,param_6) != (void *)0x0) {
-    uVar4 = 0x20;
+  if ((void *)CONCAT44(in_stack_0000003c,attachmentSize) != (void *)0x0) {
+    length = 0x20;
     if (in_stack_00000040 < 0x20) {
-      uVar4 = in_stack_00000040;
+      length = in_stack_00000040;
     }
     bdBufferParams::addBlob
-              ((bdBufferParams *)local_78,(void *)CONCAT44(in_stack_0000003c,param_6),uVar4);
+              ((bdBufferParams *)local_78,(void *)CONCAT44(in_stack_0000003c,attachmentSize),length)
+    ;
   }
   if ((local_48 == (bdTaskResult *)0x0) && (local_40 == (bdTaskResult **)0x0)) {
-    local_38 = (uint)param_4;
-    local_48 = (bdTaskResult *)param_2;
+    local_38 = (uint)newUserIDs;
+    local_48 = (bdTaskResult *)teamID;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -1911,10 +1917,10 @@ LAB_14362a662:
     local_68 = false;
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_78
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)proposalFailures,
+             (bdTaskParams *)local_78);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)proposalFailures;
 }
 
 
@@ -1925,7 +1931,7 @@ LAB_14362a662:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::withdrawProposal(bdTeams *this,bdUserAccountID *param_1,ulong64 param_2)
+bdTeams::withdrawProposal(bdTeams *this,bdUserAccountID *userID,ulong64 teamID)
 
 {
   bool bVar1;
@@ -1942,12 +1948,12 @@ bdTeams::withdrawProposal(bdTeams *this,bdUserAccountID *param_1,ulong64 param_2
   
   local_d0[1] = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)userID = 0;
   local_d0[0] = 0;
-  local_c0 = param_1;
-  local_b8 = param_2;
+  local_c0 = userID;
+  local_b8 = teamID;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_a8,local_d0);
-  bVar1 = bdUserAccountID::operator==((bdUserAccountID *)param_2,(bdUserAccountID *)local_a8);
+  bVar1 = bdUserAccountID::operator==((bdUserAccountID *)teamID,(bdUserAccountID *)local_a8);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_a8 + 0x38));
   bdReferencable::~bdReferencable((bdReferencable *)(local_a8 + 0x38));
   if (bVar1) {
@@ -1965,7 +1971,7 @@ bdTeams::withdrawProposal(bdTeams *this,bdUserAccountID *param_1,ulong64 param_2
   local_d0[0] = 0;
   uVar3 = 0;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_a8,local_d0);
-  bVar1 = bdUserAccountID::operator!=((bdUserAccountID *)param_2,(bdUserAccountID *)local_a8);
+  bVar1 = bdUserAccountID::operator!=((bdUserAccountID *)teamID,(bdUserAccountID *)local_a8);
   if ((bVar1) && (in_R9 != 0)) {
     bVar1 = true;
   }
@@ -1978,7 +1984,7 @@ bdTeams::withdrawProposal(bdTeams *this,bdUserAccountID *param_1,ulong64 param_2
   uVar4 = (undefined7)((ulonglong)uVar3 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_a8,'\x03','1',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_a8,this->m_context);
-  bdTaskParams::addContextUser((bdTaskParams *)local_a8,(bdUserAccountID *)param_2);
+  bdTaskParams::addContextUser((bdTaskParams *)local_a8,(bdUserAccountID *)teamID);
   cVar2 = (**(code **)(local_a8._0_8_ + 8))(local_a8,8,CONCAT71(uVar4,1));
   if (cVar2 != '\0') {
     if (local_a8[0x20] != '\0') {
@@ -1993,13 +1999,13 @@ bdTeams::withdrawProposal(bdTeams *this,bdUserAccountID *param_1,ulong64 param_2
   }
 LAB_14362ddb7:
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_a8
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)userID,(bdTaskParams *)local_a8)
+  ;
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_a8);
 LAB_14362ddd2:
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(param_2 + 0x38));
-  bdReferencable::~bdReferencable((bdReferencable *)(param_2 + 0x38));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(teamID + 0x38));
+  bdReferencable::~bdReferencable((bdReferencable *)(teamID + 0x38));
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userID;
 }
 
 
@@ -2010,7 +2016,7 @@ LAB_14362ddd2:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::rejectMembership(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
+bdTeams::rejectMembership(bdTeams *this,ulong64 teamID,bdUserAccountID *userID)
 
 {
   char cVar1;
@@ -2025,16 +2031,16 @@ bdTeams::rejectMembership(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2
   
   local_48 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_e8;
-  *(undefined8 *)param_1 = 0;
-  local_40 = param_1;
-  if (param_2 == (bdUserAccountID *)0x0) {
+  *(undefined8 *)teamID = 0;
+  local_40 = teamID;
+  if (userID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::rejectMembership",0x2fb,"Calling rejectMembership() with a NULL teamID")
     ;
     goto LAB_14362ade0;
   }
-  uVar3 = (undefined7)((ulonglong)param_2 >> 8);
+  uVar3 = (undefined7)((ulonglong)userID >> 8);
   bdTaskParams::bdTaskParams(&local_98,'\x03','$',0x400,0xffff);
   bdTaskParams::addContext(&local_98,this->m_context);
   cVar1 = (**(code **)(local_98._padding_ + 8))(&local_98,8,CONCAT71(uVar3,1));
@@ -2043,7 +2049,7 @@ bdTeams::rejectMembership(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2
       local_98._padding_._4_4_ = local_98._padding_._4_4_ + -1;
     }
     if ((char)local_98._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_98._padding_,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_98._padding_,(ulong64)userID);
       local_98._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_14362adb6;
     }
@@ -2052,12 +2058,12 @@ bdTeams::rejectMembership(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2
 LAB_14362adb6:
   bdTaskParams::addContextUser(&local_98,in_R9);
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_98);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_98);
   bdTaskParams::~bdTaskParams(&local_98);
 LAB_14362ade0:
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_R9->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_R9->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -2069,8 +2075,8 @@ LAB_14362ade0:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::rejectMemberships
-          (bdTeams *this,ulong64 *param_1,bdTeamFailedHandleMembership *param_2,uint param_3,
-          bdUserAccountID *param_4)
+          (bdTeams *this,ulong64 *teamIDs,bdTeamFailedHandleMembership *failures,uint numTeams,
+          bdUserAccountID *userID)
 
 {
   char cVar1;
@@ -2088,25 +2094,25 @@ bdTeams::rejectMemberships
   
   local_58 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_f8;
-  *param_1 = 0;
-  pcVar4 = (char *)param_2;
-  local_50 = param_1;
-  if (param_2 == (bdTeamFailedHandleMembership *)0x0) {
+  *teamIDs = 0;
+  pcVar4 = (char *)failures;
+  local_50 = teamIDs;
+  if (failures == (bdTeamFailedHandleMembership *)0x0) {
     pcVar4 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::rejectMemberships",0x314,
                  "Calling rejectMemberships() with a NULL teamIDs");
   }
-  uVar3 = (ulonglong)param_4 & 0xffffffff;
-  if ((uint)param_4 == 0) {
+  uVar3 = (ulonglong)userID & 0xffffffff;
+  if ((uint)userID == 0) {
     pcVar4 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::rejectMemberships",0x318,
                  "Calling rejectMemberships() with a zero numTeams");
   }
-  if ((param_2 == (bdTeamFailedHandleMembership *)0x0) || ((uint)param_4 == 0)) goto LAB_14362b094;
+  if ((failures == (bdTeamFailedHandleMembership *)0x0) || ((uint)userID == 0)) goto LAB_14362b094;
   uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
   bdTaskParams::bdTaskParams(&local_a8,'\x03','o',0x400,0xffff);
   bdTaskParams::addContext(&local_a8,this->m_context);
@@ -2116,14 +2122,14 @@ bdTeams::rejectMemberships
       local_a8._padding_._4_4_ = local_a8._padding_._4_4_ + -1;
     }
     if ((char)local_a8._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_a8._padding_,(uint)param_4);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_a8._padding_,(uint)userID);
       local_a8._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_14362afc4;
     }
     local_a8._padding_._0_1_ = '\0';
   }
 LAB_14362afc4:
-  if ((uint)param_4 != 0) {
+  if ((uint)userID != 0) {
     do {
       cVar1 = (**(code **)(local_a8._padding_ + 8))(&local_a8,8,1);
       if (cVar1 != '\0') {
@@ -2131,22 +2137,23 @@ LAB_14362afc4:
           local_a8._padding_._4_4_ = local_a8._padding_._4_4_ + -1;
         }
         if ((char)local_a8._padding_ != '\0') {
-          bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_a8._padding_,*(ulong64 *)param_2);
+          bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_a8._padding_,*(ulong64 *)failures)
+          ;
           local_a8._padding_._0_1_ = '\x01';
           if (bVar2) goto LAB_14362b009;
         }
         local_a8._padding_._0_1_ = '\0';
       }
 LAB_14362b009:
-      param_2 = (bdTeamFailedHandleMembership *)&param_2->field_0x8;
+      failures = (bdTeamFailedHandleMembership *)&failures->field_0x8;
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
   bdTaskParams::addContextUser(&local_a8,in_stack_00000030);
   if ((local_a8.m_taskResults == (bdTaskResult *)0x0) &&
      (local_a8.m_taskResultRefs == (bdTaskResult **)0x0)) {
-    local_a8.m_maxResults = (uint)param_4;
-    local_a8.m_taskResults = (bdTaskResult *)CONCAT44(in_register_0000008c,param_3);
+    local_a8.m_maxResults = (uint)userID;
+    local_a8.m_taskResults = (bdTaskResult *)CONCAT44(in_register_0000008c,numTeams);
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -2156,12 +2163,12 @@ LAB_14362b009:
     local_a8._padding_._0_1_ = '\0';
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_a8);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamIDs,&local_a8);
   bdTaskParams::~bdTaskParams(&local_a8);
 LAB_14362b094:
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_stack_00000030->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_stack_00000030->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamIDs;
 }
 
 
@@ -2172,7 +2179,7 @@ LAB_14362b094:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::acceptMembership(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
+bdTeams::acceptMembership(bdTeams *this,ulong64 teamID,bdUserAccountID *userID)
 
 {
   char cVar1;
@@ -2187,16 +2194,16 @@ bdTeams::acceptMembership(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2
   
   local_48 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_e8;
-  *(undefined8 *)param_1 = 0;
-  local_40 = param_1;
-  if (param_2 == (bdUserAccountID *)0x0) {
+  *(undefined8 *)teamID = 0;
+  local_40 = teamID;
+  if (userID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::acceptMembership",0x334,"Calling acceptMembership() with a NULL teamID")
     ;
     goto LAB_143621f50;
   }
-  uVar3 = (undefined7)((ulonglong)param_2 >> 8);
+  uVar3 = (undefined7)((ulonglong)userID >> 8);
   bdTaskParams::bdTaskParams(&local_98,'\x03','%',0x400,0xffff);
   bdTaskParams::addContext(&local_98,this->m_context);
   cVar1 = (**(code **)(local_98._padding_ + 8))(&local_98,8,CONCAT71(uVar3,1));
@@ -2205,7 +2212,7 @@ bdTeams::acceptMembership(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2
       local_98._padding_._4_4_ = local_98._padding_._4_4_ + -1;
     }
     if ((char)local_98._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_98._padding_,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_98._padding_,(ulong64)userID);
       local_98._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_143621f26;
     }
@@ -2214,12 +2221,12 @@ bdTeams::acceptMembership(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2
 LAB_143621f26:
   bdTaskParams::addContextUser(&local_98,in_R9);
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_98);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_98);
   bdTaskParams::~bdTaskParams(&local_98);
 LAB_143621f50:
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_R9->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_R9->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -2231,8 +2238,8 @@ LAB_143621f50:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::acceptMemberships
-          (bdTeams *this,ulong64 *param_1,bdTeamFailedHandleMembership *param_2,uint param_3,
-          bdUserAccountID *param_4)
+          (bdTeams *this,ulong64 *teamIDs,bdTeamFailedHandleMembership *failures,uint numTeams,
+          bdUserAccountID *userID)
 
 {
   char cVar1;
@@ -2250,25 +2257,25 @@ bdTeams::acceptMemberships
   
   local_58 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_f8;
-  *param_1 = 0;
-  pcVar4 = (char *)param_2;
-  local_50 = param_1;
-  if (param_2 == (bdTeamFailedHandleMembership *)0x0) {
+  *teamIDs = 0;
+  pcVar4 = (char *)failures;
+  local_50 = teamIDs;
+  if (failures == (bdTeamFailedHandleMembership *)0x0) {
     pcVar4 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::acceptMemberships",0x34d,
                  "Calling acceptMemberships() with a NULL teamIDs");
   }
-  uVar3 = (ulonglong)param_4 & 0xffffffff;
-  if ((uint)param_4 == 0) {
+  uVar3 = (ulonglong)userID & 0xffffffff;
+  if ((uint)userID == 0) {
     pcVar4 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::acceptMemberships",0x351,
                  "Calling acceptMemberships() with a zero numTeams");
   }
-  if ((param_2 == (bdTeamFailedHandleMembership *)0x0) || ((uint)param_4 == 0)) goto LAB_143622204;
+  if ((failures == (bdTeamFailedHandleMembership *)0x0) || ((uint)userID == 0)) goto LAB_143622204;
   uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
   bdTaskParams::bdTaskParams(&local_a8,'\x03','n',0x400,0xffff);
   bdTaskParams::addContext(&local_a8,this->m_context);
@@ -2278,14 +2285,14 @@ bdTeams::acceptMemberships
       local_a8._padding_._4_4_ = local_a8._padding_._4_4_ + -1;
     }
     if ((char)local_a8._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_a8._padding_,(uint)param_4);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_a8._padding_,(uint)userID);
       local_a8._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_143622134;
     }
     local_a8._padding_._0_1_ = '\0';
   }
 LAB_143622134:
-  if ((uint)param_4 != 0) {
+  if ((uint)userID != 0) {
     do {
       cVar1 = (**(code **)(local_a8._padding_ + 8))(&local_a8,8,1);
       if (cVar1 != '\0') {
@@ -2293,22 +2300,23 @@ LAB_143622134:
           local_a8._padding_._4_4_ = local_a8._padding_._4_4_ + -1;
         }
         if ((char)local_a8._padding_ != '\0') {
-          bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_a8._padding_,*(ulong64 *)param_2);
+          bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_a8._padding_,*(ulong64 *)failures)
+          ;
           local_a8._padding_._0_1_ = '\x01';
           if (bVar2) goto LAB_143622179;
         }
         local_a8._padding_._0_1_ = '\0';
       }
 LAB_143622179:
-      param_2 = (bdTeamFailedHandleMembership *)&param_2->field_0x8;
+      failures = (bdTeamFailedHandleMembership *)&failures->field_0x8;
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
   bdTaskParams::addContextUser(&local_a8,in_stack_00000030);
   if ((local_a8.m_taskResults == (bdTaskResult *)0x0) &&
      (local_a8.m_taskResultRefs == (bdTaskResult **)0x0)) {
-    local_a8.m_maxResults = (uint)param_4;
-    local_a8.m_taskResults = (bdTaskResult *)CONCAT44(in_register_0000008c,param_3);
+    local_a8.m_maxResults = (uint)userID;
+    local_a8.m_taskResults = (bdTaskResult *)CONCAT44(in_register_0000008c,numTeams);
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -2318,12 +2326,12 @@ LAB_143622179:
     local_a8._padding_._0_1_ = '\0';
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_a8);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamIDs,&local_a8);
   bdTaskParams::~bdTaskParams(&local_a8);
 LAB_143622204:
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_stack_00000030->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_stack_00000030->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamIDs;
 }
 
 
@@ -2335,19 +2343,19 @@ LAB_143622204:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::getOutgoingProposals
-          (bdTeams *this,bdTeamProposal *param_1,uint param_2,bdUserAccountID *param_3,uint param_4,
-          ulong64 *param_5,uint param_6)
+          (bdTeams *this,bdTeamProposal *teamProposals,uint maxNumProposals,bdUserAccountID *userID,
+          uint offset,ulong64 *filterByUsers,uint numUsers)
 
 {
-  bdUserAccountID *pbVar1;
-  bdTaskResult *pbVar2;
-  char cVar3;
-  bool bVar4;
-  ulong64 *puVar5;
-  ulonglong uVar6;
+  bdUserAccountID *userID_00;
+  bdTaskResult *pbVar1;
+  char cVar2;
+  bool bVar3;
+  ulong64 *puVar4;
+  ulonglong uVar5;
   undefined4 in_register_00000084;
-  undefined7 uVar7;
-  uint uVar8;
+  undefined7 uVar6;
+  uint u;
   undefined4 in_stack_0000002c;
   undefined4 in_stack_0000003c;
   uint in_stack_00000040;
@@ -2361,103 +2369,103 @@ bdTeams::getOutgoingProposals
   
   local_60 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_f8;
-  uVar8 = (uint)param_3;
-  pbVar1 = (bdUserAccountID *)CONCAT44(in_stack_0000002c,param_4);
-  puVar5 = (ulong64 *)CONCAT44(in_stack_0000003c,param_6);
-  *(undefined8 *)param_1 = 0;
+  u = (uint)userID;
+  userID_00 = (bdUserAccountID *)CONCAT44(in_stack_0000002c,offset);
+  puVar4 = (ulong64 *)CONCAT44(in_stack_0000003c,numUsers);
+  *(undefined8 *)teamProposals = 0;
   local_68 = 1;
-  local_58 = param_1;
-  local_50 = pbVar1;
-  if (uVar8 == 0) {
+  local_58 = teamProposals;
+  local_50 = userID_00;
+  if (u == 0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getOutgoingProposals",0x386,
                  "Calling getOutgoingProposals() with a zero maxNumProposals");
     goto LAB_143627574;
   }
-  uVar7 = (undefined7)(CONCAT44(in_register_00000084,param_2) >> 8);
+  uVar6 = (undefined7)(CONCAT44(in_register_00000084,maxNumProposals) >> 8);
   bdTaskParams::bdTaskParams(&local_b8,'\x03','0',0x400,0xffff);
   bdTaskParams::addContext(&local_b8,this->m_context);
-  bdTaskParams::addContextUser(&local_b8,pbVar1);
-  cVar3 = (**(code **)(local_b8._padding_ + 8))(&local_b8,4,CONCAT71(uVar7,1));
-  if (cVar3 != '\0') {
+  bdTaskParams::addContextUser(&local_b8,userID_00);
+  cVar2 = (**(code **)(local_b8._padding_ + 8))(&local_b8,4,CONCAT71(uVar6,1));
+  if (cVar2 != '\0') {
     if ((char)local_b8._padding_ != '\0') {
       local_b8._padding_._4_4_ = local_b8._padding_._4_4_ + -1;
     }
     if ((char)local_b8._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_b8._padding_,(uint)param_5);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_b8._padding_,(uint)filterByUsers);
       local_b8._padding_._0_1_ = '\x01';
-      if (bVar4) goto LAB_1436273ee;
+      if (bVar3) goto LAB_1436273ee;
     }
     local_b8._padding_._0_1_ = '\0';
   }
 LAB_1436273ee:
-  cVar3 = (**(code **)(local_b8._padding_ + 8))(&local_b8,4,1);
-  if (cVar3 != '\0') {
+  cVar2 = (**(code **)(local_b8._padding_ + 8))(&local_b8,4,1);
+  if (cVar2 != '\0') {
     if ((char)local_b8._padding_ != '\0') {
       local_b8._padding_._4_4_ = local_b8._padding_._4_4_ + -1;
     }
     if ((char)local_b8._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_b8._padding_,uVar8);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_b8._padding_,u);
       local_b8._padding_._0_1_ = '\x01';
-      if (bVar4) goto LAB_14362742c;
+      if (bVar3) goto LAB_14362742c;
     }
     local_b8._padding_._0_1_ = '\0';
   }
 LAB_14362742c:
-  cVar3 = (**(code **)(local_b8._padding_ + 8))(&local_b8,4,1);
-  uVar6 = (ulonglong)in_stack_00000040;
-  if (cVar3 != '\0') {
+  cVar2 = (**(code **)(local_b8._padding_ + 8))(&local_b8,4,1);
+  uVar5 = (ulonglong)in_stack_00000040;
+  if (cVar2 != '\0') {
     if ((char)local_b8._padding_ != '\0') {
       local_b8._padding_._4_4_ = local_b8._padding_._4_4_ + -1;
     }
     if ((char)local_b8._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_b8._padding_,in_stack_00000040);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_b8._padding_,in_stack_00000040);
       local_b8._padding_._0_1_ = '\x01';
-      if (bVar4) goto LAB_14362746c;
+      if (bVar3) goto LAB_14362746c;
     }
     local_b8._padding_._0_1_ = '\0';
   }
 LAB_14362746c:
-  if ((puVar5 != (ulong64 *)0x0) && (in_stack_00000040 != 0)) {
+  if ((puVar4 != (ulong64 *)0x0) && (in_stack_00000040 != 0)) {
     do {
-      cVar3 = (**(code **)(local_b8._padding_ + 8))(&local_b8,8,1);
-      if (cVar3 != '\0') {
+      cVar2 = (**(code **)(local_b8._padding_ + 8))(&local_b8,8,1);
+      if (cVar2 != '\0') {
         if ((char)local_b8._padding_ != '\0') {
           local_b8._padding_._4_4_ = local_b8._padding_._4_4_ + -1;
         }
         if ((char)local_b8._padding_ != '\0') {
-          bVar4 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_b8._padding_,*puVar5);
+          bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_b8._padding_,*puVar4);
           local_b8._padding_._0_1_ = '\x01';
-          if (bVar4) goto LAB_1436274b3;
+          if (bVar3) goto LAB_1436274b3;
         }
         local_b8._padding_._0_1_ = '\0';
       }
 LAB_1436274b3:
-      puVar5 = puVar5 + 1;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      puVar4 = puVar4 + 1;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   if ((local_b8.m_taskResults != (bdTaskResult *)0x0) ||
-     (pbVar2 = (bdTaskResult *)CONCAT44(in_register_00000084,param_2),
+     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_00000084,maxNumProposals),
      local_b8.m_taskResultRefs != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
                  ,"bdTaskParams::bindResults",0x25,
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_b8._padding_._0_1_ = '\0';
-    pbVar2 = local_b8.m_taskResults;
-    uVar8 = local_b8.m_maxResults;
+    pbVar1 = local_b8.m_taskResults;
+    u = local_b8.m_maxResults;
   }
-  local_b8.m_maxResults = uVar8;
-  local_b8.m_taskResults = pbVar2;
+  local_b8.m_maxResults = u;
+  local_b8.m_taskResults = pbVar1;
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_b8);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamProposals,&local_b8);
   bdTaskParams::~bdTaskParams(&local_b8);
 LAB_143627574:
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&pbVar1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&pbVar1->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userID_00->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userID_00->field_0x38);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamProposals;
 }
 
 
@@ -2469,7 +2477,7 @@ LAB_143627574:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::getIncomingProposals
-          (bdTeams *this,bdTeamProposal *param_1,uint param_2,bdUserAccountID *param_3)
+          (bdTeams *this,bdTeamProposal *teamProposals,uint maxNumProposals,bdUserAccountID *userID)
 
 {
   bdTaskResult *pbVar1;
@@ -2477,7 +2485,7 @@ bdTeams::getIncomingProposals
   bool bVar3;
   undefined4 in_register_00000084;
   undefined7 uVar4;
-  uint uVar5;
+  uint u;
   bdUserAccountID *in_stack_00000028;
   undefined1 auStackY_e8 [32];
   bdTaskParams local_98;
@@ -2487,17 +2495,17 @@ bdTeams::getIncomingProposals
   
   local_48 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_e8;
-  uVar5 = (uint)param_3;
-  *(undefined8 *)param_1 = 0;
-  local_40 = param_1;
-  if (uVar5 == 0) {
+  u = (uint)userID;
+  *(undefined8 *)teamProposals = 0;
+  local_40 = teamProposals;
+  if (u == 0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getIncomingProposals",0x39f,
                  "Calling getIncomingProposals() with a zero maxNumProposals");
     goto LAB_14362505b;
   }
-  uVar4 = (undefined7)(CONCAT44(in_register_00000084,param_2) >> 8);
+  uVar4 = (undefined7)(CONCAT44(in_register_00000084,maxNumProposals) >> 8);
   bdTaskParams::bdTaskParams(&local_98,'\x03','5',0x400,0xffff);
   bdTaskParams::addContext(&local_98,this->m_context);
   cVar2 = (**(code **)(local_98._padding_ + 8))(&local_98,4,CONCAT71(uVar4,1));
@@ -2506,7 +2514,7 @@ bdTeams::getIncomingProposals
       local_98._padding_._4_4_ = local_98._padding_._4_4_ + -1;
     }
     if ((char)local_98._padding_ != '\0') {
-      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._padding_,uVar5);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._padding_,u);
       local_98._padding_._0_1_ = '\x01';
       if (bVar3) goto LAB_143624f99;
     }
@@ -2515,7 +2523,7 @@ bdTeams::getIncomingProposals
 LAB_143624f99:
   bdTaskParams::addContextUser(&local_98,in_stack_00000028);
   if ((local_98.m_taskResults != (bdTaskResult *)0x0) ||
-     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_00000084,param_2),
+     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_00000084,maxNumProposals),
      local_98.m_taskResultRefs != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
@@ -2523,17 +2531,17 @@ LAB_143624f99:
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_98._padding_._0_1_ = '\0';
     pbVar1 = local_98.m_taskResults;
-    uVar5 = local_98.m_maxResults;
+    u = local_98.m_maxResults;
   }
-  local_98.m_maxResults = uVar5;
+  local_98.m_maxResults = u;
   local_98.m_taskResults = pbVar1;
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_98);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamProposals,&local_98);
   bdTaskParams::~bdTaskParams(&local_98);
 LAB_14362505b:
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_stack_00000028->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_stack_00000028->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamProposals;
 }
 
 
@@ -2545,16 +2553,17 @@ LAB_14362505b:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::getIncomingProposalsV2
-          (bdTeams *this,bdTeamProposal *param_1,uint param_2,bdUserAccountID *param_3,uint param_4)
+          (bdTeams *this,bdTeamProposal *teamProposals,uint maxNumProposals,bdUserAccountID *userID,
+          uint offset)
 
 {
-  bdUserAccountID *pbVar1;
-  bdTaskResult *pbVar2;
-  char cVar3;
-  bool bVar4;
+  bdUserAccountID *userID_00;
+  bdTaskResult *pbVar1;
+  char cVar2;
+  bool bVar3;
   undefined4 in_register_00000084;
-  undefined7 uVar5;
-  uint uVar6;
+  undefined7 uVar4;
+  uint u;
   undefined4 in_stack_0000002c;
   uint in_stack_00000030;
   undefined1 auStackY_e8 [32];
@@ -2566,68 +2575,68 @@ bdTeams::getIncomingProposalsV2
   
   local_48 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_e8;
-  uVar6 = (uint)param_3;
-  pbVar1 = (bdUserAccountID *)CONCAT44(in_stack_0000002c,param_4);
-  *(undefined8 *)param_1 = 0;
-  local_40 = param_1;
-  local_38 = pbVar1;
-  if (uVar6 == 0) {
+  u = (uint)userID;
+  userID_00 = (bdUserAccountID *)CONCAT44(in_stack_0000002c,offset);
+  *(undefined8 *)teamProposals = 0;
+  local_40 = teamProposals;
+  local_38 = userID_00;
+  if (u == 0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getIncomingProposalsV2",0x3ba,
                  "Calling getIncomingProposalsV2() with a zero maxNumProposals");
     goto LAB_1436252d9;
   }
-  uVar5 = (undefined7)(CONCAT44(in_register_00000084,param_2) >> 8);
+  uVar4 = (undefined7)(CONCAT44(in_register_00000084,maxNumProposals) >> 8);
   bdTaskParams::bdTaskParams(&local_98,'\x03','w',0x400,0xffff);
   bdTaskParams::addContext(&local_98,this->m_context);
-  cVar3 = (**(code **)(local_98._padding_ + 8))(&local_98,4,CONCAT71(uVar5,1));
-  if (cVar3 != '\0') {
+  cVar2 = (**(code **)(local_98._padding_ + 8))(&local_98,4,CONCAT71(uVar4,1));
+  if (cVar2 != '\0') {
     if ((char)local_98._padding_ != '\0') {
       local_98._padding_._4_4_ = local_98._padding_._4_4_ + -1;
     }
     if ((char)local_98._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._padding_,uVar6);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._padding_,u);
       local_98._padding_._0_1_ = '\x01';
-      if (bVar4) goto LAB_1436251d9;
+      if (bVar3) goto LAB_1436251d9;
     }
     local_98._padding_._0_1_ = '\0';
   }
 LAB_1436251d9:
-  bdTaskParams::addContextUser(&local_98,pbVar1);
-  cVar3 = (**(code **)(local_98._padding_ + 8))(&local_98,4,1);
-  if (cVar3 != '\0') {
+  bdTaskParams::addContextUser(&local_98,userID_00);
+  cVar2 = (**(code **)(local_98._padding_ + 8))(&local_98,4,1);
+  if (cVar2 != '\0') {
     if ((char)local_98._padding_ != '\0') {
       local_98._padding_._4_4_ = local_98._padding_._4_4_ + -1;
     }
     if ((char)local_98._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._padding_,in_stack_00000030);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._padding_,in_stack_00000030);
       local_98._padding_._0_1_ = '\x01';
-      if (bVar4) goto LAB_143625223;
+      if (bVar3) goto LAB_143625223;
     }
     local_98._padding_._0_1_ = '\0';
   }
 LAB_143625223:
   if ((local_98.m_taskResults != (bdTaskResult *)0x0) ||
-     (pbVar2 = (bdTaskResult *)CONCAT44(in_register_00000084,param_2),
+     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_00000084,maxNumProposals),
      local_98.m_taskResultRefs != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
                  ,"bdTaskParams::bindResults",0x25,
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_98._padding_._0_1_ = '\0';
-    pbVar2 = local_98.m_taskResults;
-    uVar6 = local_98.m_maxResults;
+    pbVar1 = local_98.m_taskResults;
+    u = local_98.m_maxResults;
   }
-  local_98.m_maxResults = uVar6;
-  local_98.m_taskResults = pbVar2;
+  local_98.m_maxResults = u;
+  local_98.m_taskResults = pbVar1;
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_98);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamProposals,&local_98);
   bdTaskParams::~bdTaskParams(&local_98);
 LAB_1436252d9:
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&pbVar1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&pbVar1->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userID_00->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userID_00->field_0x38);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamProposals;
 }
 
 
@@ -2636,7 +2645,8 @@ LAB_1436252d9:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::getPublicProfiles(bdTeams *this,ulong64 *param_1,bdTeamProfile *param_2,uint param_3)
+bdTeams::getPublicProfiles
+          (bdTeams *this,ulong64 *teamIDs,bdTeamProfile *publicProfiles,uint numTeams)
 
 {
   bdTaskResult *pbVar1;
@@ -2647,8 +2657,8 @@ bdTeams::getPublicProfiles(bdTeams *this,ulong64 *param_1,bdTeamProfile *param_2
   uint in_stack_00000028;
   bdTaskParams local_68;
   
-  *param_1 = 0;
-  if (param_2 == (bdTeamProfile *)0x0) {
+  *teamIDs = 0;
+  if (publicProfiles == (bdTeamProfile *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getPublicProfiles",0x3c7,
@@ -2661,7 +2671,7 @@ bdTeams::getPublicProfiles(bdTeams *this,ulong64 *param_1,bdTeamProfile *param_2
                  ,"bdTeams::getPublicProfiles",0x3cb,
                  "Calling getPublicProfiles() with a zero numTeams");
   }
-  if ((param_2 != (bdTeamProfile *)0x0) && (in_stack_00000028 != 0)) {
+  if ((publicProfiles != (bdTeamProfile *)0x0) && (in_stack_00000028 != 0)) {
     bdTaskParams::bdTaskParams(&local_68,'\x03','&',0x400,0xffff);
     bdTaskParams::addContext(&local_68,this->m_context);
     do {
@@ -2671,18 +2681,19 @@ bdTeams::getPublicProfiles(bdTeams *this,ulong64 *param_1,bdTeamProfile *param_2
           local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
         }
         if ((char)local_68._padding_ != '\0') {
-          bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,*(ulong64 *)param_2);
+          bVar3 = bdByteBuffer::writeUInt64
+                            ((bdByteBuffer *)local_68._padding_,*(ulong64 *)publicProfiles);
           local_68._padding_._0_1_ = '\x01';
           if (bVar3) goto LAB_143627eed;
         }
         local_68._padding_._0_1_ = '\0';
       }
 LAB_143627eed:
-      param_2 = (bdTeamProfile *)&param_2->field_0x8;
+      publicProfiles = (bdTeamProfile *)&publicProfiles->field_0x8;
       uVar4 = uVar4 - 1;
     } while (uVar4 != 0);
     if ((local_68.m_taskResults != (bdTaskResult *)0x0) ||
-       (pbVar1 = (bdTaskResult *)CONCAT44(in_register_0000008c,param_3),
+       (pbVar1 = (bdTaskResult *)CONCAT44(in_register_0000008c,numTeams),
        local_68.m_taskResultRefs != (bdTaskResult **)0x0)) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
@@ -2693,10 +2704,10 @@ LAB_143627eed:
     }
     local_68.m_taskResults = pbVar1;
     bdRemoteTaskManager::startTask
-              (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_68);
+              (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamIDs,&local_68);
     bdTaskParams::~bdTaskParams(&local_68);
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamIDs;
 }
 
 
@@ -2705,7 +2716,8 @@ LAB_143627eed:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::getPublicProfilesV2(bdTeams *this,ulong64 *param_1,bdTeamProfile *param_2,uint param_3)
+bdTeams::getPublicProfilesV2
+          (bdTeams *this,ulong64 *teamIDs,bdTeamProfile *publicProfiles,uint numTeams)
 
 {
   bdTaskResult *pbVar1;
@@ -2716,8 +2728,8 @@ bdTeams::getPublicProfilesV2(bdTeams *this,ulong64 *param_1,bdTeamProfile *param
   uint in_stack_00000028;
   bdTaskParams local_68;
   
-  *param_1 = 0;
-  if (param_2 == (bdTeamProfile *)0x0) {
+  *teamIDs = 0;
+  if (publicProfiles == (bdTeamProfile *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getPublicProfilesV2",0x3e6,
@@ -2730,7 +2742,7 @@ bdTeams::getPublicProfilesV2(bdTeams *this,ulong64 *param_1,bdTeamProfile *param
                  ,"bdTeams::getPublicProfilesV2",0x3ea,
                  "Calling getPublicProfilesV2() with a zero numTeams");
   }
-  if ((param_2 != (bdTeamProfile *)0x0) && (in_stack_00000028 != 0)) {
+  if ((publicProfiles != (bdTeamProfile *)0x0) && (in_stack_00000028 != 0)) {
     bdTaskParams::bdTaskParams(&local_68,'\x03',0x81,0x400,0xffff);
     bdTaskParams::addContext(&local_68,this->m_context);
     do {
@@ -2740,18 +2752,19 @@ bdTeams::getPublicProfilesV2(bdTeams *this,ulong64 *param_1,bdTeamProfile *param
           local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
         }
         if ((char)local_68._padding_ != '\0') {
-          bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,*(ulong64 *)param_2);
+          bVar3 = bdByteBuffer::writeUInt64
+                            ((bdByteBuffer *)local_68._padding_,*(ulong64 *)publicProfiles);
           local_68._padding_._0_1_ = '\x01';
           if (bVar3) goto LAB_14362816d;
         }
         local_68._padding_._0_1_ = '\0';
       }
 LAB_14362816d:
-      param_2 = (bdTeamProfile *)&param_2->field_0x8;
+      publicProfiles = (bdTeamProfile *)&publicProfiles->field_0x8;
       uVar4 = uVar4 - 1;
     } while (uVar4 != 0);
     if ((local_68.m_taskResults != (bdTaskResult *)0x0) ||
-       (pbVar1 = (bdTaskResult *)CONCAT44(in_register_0000008c,param_3),
+       (pbVar1 = (bdTaskResult *)CONCAT44(in_register_0000008c,numTeams),
        local_68.m_taskResultRefs != (bdTaskResult **)0x0)) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
@@ -2762,10 +2775,10 @@ LAB_14362816d:
     }
     local_68.m_taskResults = pbVar1;
     bdRemoteTaskManager::startTask
-              (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_68);
+              (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamIDs,&local_68);
     bdTaskParams::~bdTaskParams(&local_68);
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamIDs;
 }
 
 
@@ -2774,7 +2787,7 @@ LAB_14362816d:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::getPrivateProfile(bdTeams *this,ulong64 param_1,bdTeamProfile *param_2)
+bdTeams::getPrivateProfile(bdTeams *this,ulong64 teamID,bdTeamProfile *privateProfile)
 
 {
   char cVar1;
@@ -2784,9 +2797,9 @@ bdTeams::getPrivateProfile(bdTeams *this,ulong64 param_1,bdTeamProfile *param_2)
   longlong in_R9;
   bdTaskParams local_68;
   
-  *(undefined8 *)param_1 = 0;
-  pcVar3 = (char *)param_2;
-  if (param_2 == (bdTeamProfile *)0x0) {
+  *(undefined8 *)teamID = 0;
+  pcVar3 = (char *)privateProfile;
+  if (privateProfile == (bdTeamProfile *)0x0) {
     pcVar3 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
@@ -2800,11 +2813,11 @@ bdTeams::getPrivateProfile(bdTeams *this,ulong64 param_1,bdTeamProfile *param_2)
                  ,"bdTeams::getPrivateProfile",0x40b,
                  "Calling getPrivateProfile() with a NULL privateProfile");
   }
-  if (param_2 == (bdTeamProfile *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (privateProfile == (bdTeamProfile *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
   if (in_R9 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
   uVar4 = (undefined7)((ulonglong)pcVar3 >> 8);
   bdTaskParams::bdTaskParams(&local_68,'\x03','\'',0x400,0xffff);
@@ -2815,7 +2828,7 @@ bdTeams::getPrivateProfile(bdTeams *this,ulong64 param_1,bdTeamProfile *param_2)
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,(ulong64)privateProfile);
       local_68._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_143627a10;
     }
@@ -2834,9 +2847,9 @@ LAB_143627a10:
     local_68._padding_._0_1_ = '\0';
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_68);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_68);
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -2845,7 +2858,7 @@ LAB_143627a10:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::setPublicProfile(bdTeams *this,ulong64 param_1,bdTeamProfile *param_2)
+bdTeams::setPublicProfile(bdTeams *this,ulong64 teamID,bdTeamProfile *publicProfile)
 
 {
   char cVar1;
@@ -2859,9 +2872,9 @@ bdTeams::setPublicProfile(bdTeams *this,ulong64 param_1,bdTeamProfile *param_2)
   bool local_48;
   int local_44;
   
-  *(undefined8 *)param_1 = 0;
-  pcVar3 = (char *)param_2;
-  if (param_2 == (bdTeamProfile *)0x0) {
+  *(undefined8 *)teamID = 0;
+  pcVar3 = (char *)publicProfile;
+  if (publicProfile == (bdTeamProfile *)0x0) {
     pcVar3 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
@@ -2875,11 +2888,11 @@ bdTeams::setPublicProfile(bdTeams *this,ulong64 param_1,bdTeamProfile *param_2)
                  ,"bdTeams::setPublicProfile",0x426,
                  "Calling setPublicProfile() with a NULL publicProfile");
   }
-  if (param_2 == (bdTeamProfile *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (publicProfile == (bdTeamProfile *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
   if (in_R9 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
   uVar4 = (undefined7)((ulonglong)pcVar3 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\x03','*',0x400,0xffff);
@@ -2890,7 +2903,7 @@ bdTeams::setPublicProfile(bdTeams *this,ulong64 param_1,bdTeamProfile *param_2)
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)publicProfile);
       local_58 = true;
       if (bVar2) goto LAB_14362cf70;
     }
@@ -2899,10 +2912,10 @@ bdTeams::setPublicProfile(bdTeams *this,ulong64 param_1,bdTeamProfile *param_2)
 LAB_14362cf70:
   bdBufferParams::addSerializable((bdBufferParams *)local_68,(bdSerializable *)(in_R9 + 0x10));
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_68
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,(bdTaskParams *)local_68)
+  ;
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -2911,7 +2924,7 @@ LAB_14362cf70:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::setPrivateProfile(bdTeams *this,ulong64 param_1,bdTeamProfile *param_2)
+bdTeams::setPrivateProfile(bdTeams *this,ulong64 teamID,bdTeamProfile *privateProfile)
 
 {
   char cVar1;
@@ -2925,9 +2938,9 @@ bdTeams::setPrivateProfile(bdTeams *this,ulong64 param_1,bdTeamProfile *param_2)
   bool local_48;
   int local_44;
   
-  *(undefined8 *)param_1 = 0;
-  pcVar3 = (char *)param_2;
-  if (param_2 == (bdTeamProfile *)0x0) {
+  *(undefined8 *)teamID = 0;
+  pcVar3 = (char *)privateProfile;
+  if (privateProfile == (bdTeamProfile *)0x0) {
     pcVar3 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
@@ -2941,11 +2954,11 @@ bdTeams::setPrivateProfile(bdTeams *this,ulong64 param_1,bdTeamProfile *param_2)
                  ,"bdTeams::setPrivateProfile",0x441,
                  "Calling setPrivateProfile() with a NULL privateProfile");
   }
-  if (param_2 == (bdTeamProfile *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (privateProfile == (bdTeamProfile *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
   if (in_R9 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
   uVar4 = (undefined7)((ulonglong)pcVar3 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\x03','+',0x400,0xffff);
@@ -2956,7 +2969,7 @@ bdTeams::setPrivateProfile(bdTeams *this,ulong64 param_1,bdTeamProfile *param_2)
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)privateProfile);
       local_58 = true;
       if (bVar2) goto LAB_14362cb90;
     }
@@ -2965,10 +2978,10 @@ bdTeams::setPrivateProfile(bdTeams *this,ulong64 param_1,bdTeamProfile *param_2)
 LAB_14362cb90:
   bdBufferParams::addSerializable((bdBufferParams *)local_68,(bdSerializable *)(in_R9 + 0x10));
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_68
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,(bdTaskParams *)local_68)
+  ;
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -2977,7 +2990,7 @@ LAB_14362cb90:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::setPublicMemberProfile(bdTeams *this,ulong64 param_1,bdTeamMemberProfile *param_2)
+bdTeams::setPublicMemberProfile(bdTeams *this,ulong64 teamID,bdTeamMemberProfile *teamMemberProfile)
 
 {
   char cVar1;
@@ -2991,9 +3004,9 @@ bdTeams::setPublicMemberProfile(bdTeams *this,ulong64 param_1,bdTeamMemberProfil
   bool local_48;
   int local_44;
   
-  *(undefined8 *)param_1 = 0;
-  pcVar3 = (char *)param_2;
-  if (param_2 == (bdTeamMemberProfile *)0x0) {
+  *(undefined8 *)teamID = 0;
+  pcVar3 = (char *)teamMemberProfile;
+  if (teamMemberProfile == (bdTeamMemberProfile *)0x0) {
     pcVar3 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
@@ -3007,11 +3020,11 @@ bdTeams::setPublicMemberProfile(bdTeams *this,ulong64 param_1,bdTeamMemberProfil
                  ,"bdTeams::setPublicMemberProfile",0x45c,
                  "Calling setPublicMemberProfile() with a NULL teamMemberProfile");
   }
-  if (param_2 == (bdTeamMemberProfile *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (teamMemberProfile == (bdTeamMemberProfile *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
   if (in_R9 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
   uVar4 = (undefined7)((ulonglong)pcVar3 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\x03',',',0x400,0xffff);
@@ -3022,7 +3035,7 @@ bdTeams::setPublicMemberProfile(bdTeams *this,ulong64 param_1,bdTeamMemberProfil
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)teamMemberProfile);
       local_58 = true;
       if (bVar2) goto LAB_14362cd80;
     }
@@ -3031,10 +3044,10 @@ bdTeams::setPublicMemberProfile(bdTeams *this,ulong64 param_1,bdTeamMemberProfil
 LAB_14362cd80:
   bdBufferParams::addSerializable((bdBufferParams *)local_68,(bdSerializable *)(in_R9 + 0x10));
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_68
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,(bdTaskParams *)local_68)
+  ;
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -3043,7 +3056,8 @@ LAB_14362cd80:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::setPrivateMemberProfile(bdTeams *this,ulong64 param_1,bdTeamMemberProfile *param_2)
+bdTeams::setPrivateMemberProfile
+          (bdTeams *this,ulong64 teamID,bdTeamMemberProfile *teamMemberProfile)
 
 {
   char cVar1;
@@ -3057,9 +3071,9 @@ bdTeams::setPrivateMemberProfile(bdTeams *this,ulong64 param_1,bdTeamMemberProfi
   bool local_48;
   int local_44;
   
-  *(undefined8 *)param_1 = 0;
-  pcVar3 = (char *)param_2;
-  if (param_2 == (bdTeamMemberProfile *)0x0) {
+  *(undefined8 *)teamID = 0;
+  pcVar3 = (char *)teamMemberProfile;
+  if (teamMemberProfile == (bdTeamMemberProfile *)0x0) {
     pcVar3 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
@@ -3073,11 +3087,11 @@ bdTeams::setPrivateMemberProfile(bdTeams *this,ulong64 param_1,bdTeamMemberProfi
                  ,"bdTeams::setPrivateMemberProfile",0x477,
                  "Calling setPrivateMemberProfile() with a NULL teamMemberProfile");
   }
-  if (param_2 == (bdTeamMemberProfile *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (teamMemberProfile == (bdTeamMemberProfile *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
   if (in_R9 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
   uVar4 = (undefined7)((ulonglong)pcVar3 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\x03','-',0x400,0xffff);
@@ -3088,7 +3102,7 @@ bdTeams::setPrivateMemberProfile(bdTeams *this,ulong64 param_1,bdTeamMemberProfi
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)teamMemberProfile);
       local_58 = true;
       if (bVar2) goto LAB_14362c9a0;
     }
@@ -3097,10 +3111,10 @@ bdTeams::setPrivateMemberProfile(bdTeams *this,ulong64 param_1,bdTeamMemberProfi
 LAB_14362c9a0:
   bdBufferParams::addSerializable((bdBufferParams *)local_68,(bdSerializable *)(in_R9 + 0x10));
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_68
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,(bdTaskParams *)local_68)
+  ;
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -3110,7 +3124,8 @@ LAB_14362c9a0:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::getPublicMemberProfiles
-          (bdTeams *this,ulong64 param_1,bdTeamMemberProfile *param_2,uint param_3)
+          (bdTeams *this,ulong64 teamID,bdTeamMemberProfile *publicMemberProfiles,
+          uint numTeamMembers)
 
 {
   bdTaskResult *pbVar1;
@@ -3122,9 +3137,9 @@ bdTeams::getPublicMemberProfiles
   int in_stack_00000028;
   bdTaskParams local_68;
   
-  *(undefined8 *)param_1 = 0;
-  pcVar4 = (char *)param_2;
-  if (param_2 == (bdTeamMemberProfile *)0x0) {
+  *(undefined8 *)teamID = 0;
+  pcVar4 = (char *)publicMemberProfiles;
+  if (publicMemberProfiles == (bdTeamMemberProfile *)0x0) {
     pcVar4 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
@@ -3138,11 +3153,11 @@ bdTeams::getPublicMemberProfiles
                  ,"bdTeams::getPublicMemberProfiles",0x495,
                  "Calling getPublicMemberProfiles() with a zero numTeamMembers");
   }
-  if (param_2 == (bdTeamMemberProfile *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (publicMemberProfiles == (bdTeamMemberProfile *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
   if (in_stack_00000028 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
   uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
   bdTaskParams::bdTaskParams(&local_68,'\x03','(',0x400,0xffff);
@@ -3153,7 +3168,8 @@ bdTeams::getPublicMemberProfiles
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,(ulong64)param_2);
+      bVar3 = bdByteBuffer::writeUInt64
+                        ((bdByteBuffer *)local_68._padding_,(ulong64)publicMemberProfiles);
       local_68._padding_._0_1_ = '\x01';
       if (bVar3) goto LAB_143627c7a;
     }
@@ -3161,7 +3177,7 @@ bdTeams::getPublicMemberProfiles
   }
 LAB_143627c7a:
   if ((local_68.m_taskResults != (bdTaskResult *)0x0) ||
-     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_0000008c,param_3),
+     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_0000008c,numTeamMembers),
      local_68.m_taskResultRefs != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
@@ -3172,9 +3188,9 @@ LAB_143627c7a:
   }
   local_68.m_taskResults = pbVar1;
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_68);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_68);
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -3184,7 +3200,8 @@ LAB_143627c7a:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::getPrivateMemberProfiles
-          (bdTeams *this,ulong64 param_1,bdTeamMemberProfile *param_2,uint param_3)
+          (bdTeams *this,ulong64 teamID,bdTeamMemberProfile *privateMemberProfiles,
+          uint numTeamMembers)
 
 {
   bdTaskResult *pbVar1;
@@ -3196,9 +3213,9 @@ bdTeams::getPrivateMemberProfiles
   int in_stack_00000028;
   bdTaskParams local_68;
   
-  *(undefined8 *)param_1 = 0;
-  pcVar4 = (char *)param_2;
-  if (param_2 == (bdTeamMemberProfile *)0x0) {
+  *(undefined8 *)teamID = 0;
+  pcVar4 = (char *)privateMemberProfiles;
+  if (privateMemberProfiles == (bdTeamMemberProfile *)0x0) {
     pcVar4 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
@@ -3212,11 +3229,11 @@ bdTeams::getPrivateMemberProfiles
                  ,"bdTeams::getPrivateMemberProfiles",0x4b2,
                  "Calling getPrivateMemberProfiles() with a zero numTeamMembers");
   }
-  if (param_2 == (bdTeamMemberProfile *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (privateMemberProfiles == (bdTeamMemberProfile *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
   if (in_stack_00000028 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
   uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
   bdTaskParams::bdTaskParams(&local_68,'\x03',')',0x400,0xffff);
@@ -3227,7 +3244,8 @@ bdTeams::getPrivateMemberProfiles
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,(ulong64)param_2);
+      bVar3 = bdByteBuffer::writeUInt64
+                        ((bdByteBuffer *)local_68._padding_,(ulong64)privateMemberProfiles);
       local_68._padding_._0_1_ = '\x01';
       if (bVar3) goto LAB_1436277aa;
     }
@@ -3235,7 +3253,7 @@ bdTeams::getPrivateMemberProfiles
   }
 LAB_1436277aa:
   if ((local_68.m_taskResults != (bdTaskResult *)0x0) ||
-     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_0000008c,param_3),
+     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_0000008c,numTeamMembers),
      local_68.m_taskResultRefs != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
@@ -3246,9 +3264,9 @@ LAB_1436277aa:
   }
   local_68.m_taskResults = pbVar1;
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_68);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_68);
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -3260,8 +3278,8 @@ LAB_1436277aa:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::getMembershipsWithCounts
-          (bdTeams *this,bdTeamInfoAndCounts *param_1,uint param_2,uint param_3,
-          bdUserAccountID *param_4)
+          (bdTeams *this,bdTeamInfoAndCounts *teamInfos,uint maxNumTeams,uint startTeamID,
+          bdUserAccountID *userID)
 
 {
   bdTaskResult *pbVar1;
@@ -3279,16 +3297,16 @@ bdTeams::getMembershipsWithCounts
   
   local_48 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_e8;
-  *(undefined8 *)param_1 = 0;
-  local_40 = param_1;
-  if (param_3 == 0) {
+  *(undefined8 *)teamInfos = 0;
+  local_40 = teamInfos;
+  if (startTeamID == 0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getMembershipsWithCounts",0x4d8,
                  "Calling getMembershipsWithCounts() with zero maxNumTeams");
     goto LAB_143626dd9;
   }
-  uVar5 = (undefined7)(CONCAT44(in_register_00000084,param_2) >> 8);
+  uVar5 = (undefined7)(CONCAT44(in_register_00000084,maxNumTeams) >> 8);
   bdTaskParams::bdTaskParams(&local_98,'\x03','S',0x400,0xffff);
   bdTaskParams::addContext(&local_98,this->m_context);
   bdTaskParams::addContextUser(&local_98,in_stack_00000030);
@@ -3298,7 +3316,7 @@ bdTeams::getMembershipsWithCounts
       local_98._padding_._4_4_ = local_98._padding_._4_4_ + -1;
     }
     if ((char)local_98._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._padding_,param_3);
+      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._padding_,startTeamID);
       local_98._padding_._0_1_ = '\x01';
       if (bVar4) goto LAB_143626ce5;
     }
@@ -3311,7 +3329,7 @@ LAB_143626ce5:
       local_98._padding_._4_4_ = local_98._padding_._4_4_ + -1;
     }
     if ((char)local_98._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._padding_,(uint)param_4);
+      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._padding_,(uint)userID);
       local_98._padding_._0_1_ = '\x01';
       if (bVar4) goto LAB_143626d23;
     }
@@ -3319,7 +3337,7 @@ LAB_143626ce5:
   }
 LAB_143626d23:
   if ((local_98.m_taskResults != (bdTaskResult *)0x0) ||
-     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_00000084,param_2), uVar2 = param_3,
+     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_00000084,maxNumTeams), uVar2 = startTeamID,
      local_98.m_taskResultRefs != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
@@ -3332,12 +3350,12 @@ LAB_143626d23:
   local_98.m_maxResults = uVar2;
   local_98.m_taskResults = pbVar1;
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_98);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamInfos,&local_98);
   bdTaskParams::~bdTaskParams(&local_98);
 LAB_143626dd9:
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_stack_00000030->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_stack_00000030->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamInfos;
 }
 
 
@@ -3349,8 +3367,8 @@ LAB_143626dd9:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::getMembershipsWithCountsAndTeamType
-          (bdTeams *this,bdTeamInfoAndTypeAndCounts *param_1,uint param_2,uint param_3,
-          bdUserAccountID *param_4)
+          (bdTeams *this,bdTeamInfoAndTypeAndCounts *teamInfos,uint maxNumTeams,uint startTeamID,
+          bdUserAccountID *userID)
 
 {
   bdTaskResult *pbVar1;
@@ -3368,16 +3386,16 @@ bdTeams::getMembershipsWithCountsAndTeamType
   
   local_48 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_e8;
-  *(undefined8 *)param_1 = 0;
-  local_40 = param_1;
-  if (param_3 == 0) {
+  *(undefined8 *)teamInfos = 0;
+  local_40 = teamInfos;
+  if (startTeamID == 0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getMembershipsWithCountsAndTeamType",0x4f3,
                  "Calling getMembershipsWithCountsAndTeamType() with zero maxNumTeams");
     goto LAB_143627069;
   }
-  uVar5 = (undefined7)(CONCAT44(in_register_00000084,param_2) >> 8);
+  uVar5 = (undefined7)(CONCAT44(in_register_00000084,maxNumTeams) >> 8);
   bdTaskParams::bdTaskParams(&local_98,'\x03','X',0x400,0xffff);
   bdTaskParams::addContext(&local_98,this->m_context);
   bdTaskParams::addContextUser(&local_98,in_stack_00000030);
@@ -3387,7 +3405,7 @@ bdTeams::getMembershipsWithCountsAndTeamType
       local_98._padding_._4_4_ = local_98._padding_._4_4_ + -1;
     }
     if ((char)local_98._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._padding_,param_3);
+      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._padding_,startTeamID);
       local_98._padding_._0_1_ = '\x01';
       if (bVar4) goto LAB_143626f75;
     }
@@ -3400,7 +3418,7 @@ LAB_143626f75:
       local_98._padding_._4_4_ = local_98._padding_._4_4_ + -1;
     }
     if ((char)local_98._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._padding_,(uint)param_4);
+      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._padding_,(uint)userID);
       local_98._padding_._0_1_ = '\x01';
       if (bVar4) goto LAB_143626fb3;
     }
@@ -3408,7 +3426,7 @@ LAB_143626f75:
   }
 LAB_143626fb3:
   if ((local_98.m_taskResults != (bdTaskResult *)0x0) ||
-     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_00000084,param_2), uVar2 = param_3,
+     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_00000084,maxNumTeams), uVar2 = startTeamID,
      local_98.m_taskResultRefs != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
@@ -3421,12 +3439,12 @@ LAB_143626fb3:
   local_98.m_maxResults = uVar2;
   local_98.m_taskResults = pbVar1;
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_98);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamInfos,&local_98);
   bdTaskParams::~bdTaskParams(&local_98);
 LAB_143627069:
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_stack_00000030->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_stack_00000030->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamInfos;
 }
 
 
@@ -3438,7 +3456,8 @@ LAB_143627069:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::getMemberships
-          (bdTeams *this,bdTeamInfo *param_1,uint param_2,uint param_3,bdUserAccountID *param_4)
+          (bdTeams *this,bdTeamInfo *teamInfos,uint maxNumTeams,uint startTeamID,
+          bdUserAccountID *userID)
 
 {
   bdTaskResult *pbVar1;
@@ -3456,15 +3475,15 @@ bdTeams::getMemberships
   
   local_48 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_e8;
-  *(undefined8 *)param_1 = 0;
-  local_40 = param_1;
-  if (param_3 == 0) {
+  *(undefined8 *)teamInfos = 0;
+  local_40 = teamInfos;
+  if (startTeamID == 0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getMemberships",0x50e,"Calling getMemberships() with zero maxNumTeams");
     goto LAB_143626529;
   }
-  uVar5 = (undefined7)(CONCAT44(in_register_00000084,param_2) >> 8);
+  uVar5 = (undefined7)(CONCAT44(in_register_00000084,maxNumTeams) >> 8);
   bdTaskParams::bdTaskParams(&local_98,'\x03','.',0x400,0xffff);
   bdTaskParams::addContext(&local_98,this->m_context);
   bdTaskParams::addContextUser(&local_98,in_stack_00000030);
@@ -3474,7 +3493,7 @@ bdTeams::getMemberships
       local_98._padding_._4_4_ = local_98._padding_._4_4_ + -1;
     }
     if ((char)local_98._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._padding_,param_3);
+      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._padding_,startTeamID);
       local_98._padding_._0_1_ = '\x01';
       if (bVar4) goto LAB_143626435;
     }
@@ -3487,7 +3506,7 @@ LAB_143626435:
       local_98._padding_._4_4_ = local_98._padding_._4_4_ + -1;
     }
     if ((char)local_98._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._padding_,(uint)param_4);
+      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._padding_,(uint)userID);
       local_98._padding_._0_1_ = '\x01';
       if (bVar4) goto LAB_143626473;
     }
@@ -3495,7 +3514,7 @@ LAB_143626435:
   }
 LAB_143626473:
   if ((local_98.m_taskResults != (bdTaskResult *)0x0) ||
-     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_00000084,param_2), uVar2 = param_3,
+     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_00000084,maxNumTeams), uVar2 = startTeamID,
      local_98.m_taskResultRefs != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
@@ -3508,12 +3527,12 @@ LAB_143626473:
   local_98.m_maxResults = uVar2;
   local_98.m_taskResults = pbVar1;
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_98);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamInfos,&local_98);
   bdTaskParams::~bdTaskParams(&local_98);
 LAB_143626529:
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_stack_00000030->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_stack_00000030->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamInfos;
 }
 
 
@@ -3525,7 +3544,8 @@ LAB_143626529:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::getMembershipsV2
-          (bdTeams *this,bdTeamInfoV2 *param_1,uint param_2,uint param_3,bdUserAccountID *param_4)
+          (bdTeams *this,bdTeamInfoV2 *teamInfos,uint maxNumTeams,uint startTeamID,
+          bdUserAccountID *userID)
 
 {
   bdTaskResult *pbVar1;
@@ -3543,16 +3563,16 @@ bdTeams::getMembershipsV2
   
   local_48 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_e8;
-  *(undefined8 *)param_1 = 0;
-  local_40 = param_1;
-  if (param_3 == 0) {
+  *(undefined8 *)teamInfos = 0;
+  local_40 = teamInfos;
+  if (startTeamID == 0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getMembershipsV2",0x528,
                  "Calling getMembershipsV2() with zero maxNumTeams");
     goto LAB_143626b49;
   }
-  uVar5 = (undefined7)(CONCAT44(in_register_00000084,param_2) >> 8);
+  uVar5 = (undefined7)(CONCAT44(in_register_00000084,maxNumTeams) >> 8);
   bdTaskParams::bdTaskParams(&local_98,'\x03','|',0x400,0xffff);
   bdTaskParams::addContext(&local_98,this->m_context);
   bdTaskParams::addContextUser(&local_98,in_stack_00000030);
@@ -3562,7 +3582,7 @@ bdTeams::getMembershipsV2
       local_98._padding_._4_4_ = local_98._padding_._4_4_ + -1;
     }
     if ((char)local_98._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._padding_,param_3);
+      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._padding_,startTeamID);
       local_98._padding_._0_1_ = '\x01';
       if (bVar4) goto LAB_143626a55;
     }
@@ -3575,7 +3595,7 @@ LAB_143626a55:
       local_98._padding_._4_4_ = local_98._padding_._4_4_ + -1;
     }
     if ((char)local_98._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._padding_,(uint)param_4);
+      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._padding_,(uint)userID);
       local_98._padding_._0_1_ = '\x01';
       if (bVar4) goto LAB_143626a93;
     }
@@ -3583,7 +3603,7 @@ LAB_143626a55:
   }
 LAB_143626a93:
   if ((local_98.m_taskResults != (bdTaskResult *)0x0) ||
-     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_00000084,param_2), uVar2 = param_3,
+     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_00000084,maxNumTeams), uVar2 = startTeamID,
      local_98.m_taskResultRefs != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
@@ -3596,12 +3616,12 @@ LAB_143626a93:
   local_98.m_maxResults = uVar2;
   local_98.m_taskResults = pbVar1;
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_98);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamInfos,&local_98);
   bdTaskParams::~bdTaskParams(&local_98);
 LAB_143626b49:
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_stack_00000030->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_stack_00000030->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamInfos;
 }
 
 
@@ -3613,7 +3633,8 @@ LAB_143626b49:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::getMembershipsUser
-          (bdTeams *this,bdUserAccountID *param_1,bdTeamInfo *param_2,uint param_3,uint param_4)
+          (bdTeams *this,bdUserAccountID *userID,bdTeamInfo *teamInfos,uint maxNumTeams,
+          uint startTeamID)
 
 {
   bool bVar1;
@@ -3632,12 +3653,12 @@ bdTeams::getMembershipsUser
   
   local_c0[1] = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)userID = 0;
   local_c0[0] = 0;
-  local_b0 = param_1;
-  local_a8 = param_2;
+  local_b0 = userID;
+  local_a8 = teamInfos;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_98,local_c0);
-  bVar1 = bdUserAccountID::operator==((bdUserAccountID *)param_2,(bdUserAccountID *)local_98);
+  bVar1 = bdUserAccountID::operator==((bdUserAccountID *)teamInfos,(bdUserAccountID *)local_98);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_98 + 0x38));
   bdReferencable::~bdReferencable((bdReferencable *)(local_98 + 0x38));
   if (bVar1) {
@@ -3646,7 +3667,7 @@ bdTeams::getMembershipsUser
                  ,"bdTeams::getMembershipsUser",0x536,
                  "Calling getMembershipsUser() with a NULL userID");
   }
-  if (param_4 == 0) {
+  if (startTeamID == 0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getMembershipsUser",0x53a,
@@ -3655,8 +3676,8 @@ bdTeams::getMembershipsUser
   local_c0[0] = 0;
   uVar3 = 0;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_98,local_c0);
-  bVar1 = bdUserAccountID::operator!=((bdUserAccountID *)param_2,(bdUserAccountID *)local_98);
-  if ((bVar1) && (param_4 != 0)) {
+  bVar1 = bdUserAccountID::operator!=((bdUserAccountID *)teamInfos,(bdUserAccountID *)local_98);
+  if ((bVar1) && (startTeamID != 0)) {
     bVar1 = true;
   }
   else {
@@ -3668,14 +3689,14 @@ bdTeams::getMembershipsUser
   uVar4 = (undefined7)((ulonglong)uVar3 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_98,'\x03','8',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_98,this->m_context);
-  bdTaskParams::addContextUser((bdTaskParams *)local_98,(bdUserAccountID *)param_2);
+  bdTaskParams::addContextUser((bdTaskParams *)local_98,(bdUserAccountID *)teamInfos);
   cVar2 = (**(code **)(local_98._0_8_ + 8))(local_98,4,CONCAT71(uVar4,1));
   if (cVar2 != '\0') {
     if (local_98[0x20] != '\0') {
       local_98._36_4_ = local_98._36_4_ + -1;
     }
     if (local_98[0x10] != '\0') {
-      bVar1 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._24_8_,param_4);
+      bVar1 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_98._24_8_,startTeamID);
       local_98[0x10] = '\x01';
       if (bVar1) goto LAB_1436267d1;
     }
@@ -3697,8 +3718,8 @@ LAB_1436267d1:
 LAB_14362680f:
   if (((bdTaskResult *)local_98._48_8_ == (bdTaskResult *)0x0) &&
      ((bdTaskResult **)local_98._56_8_ == (bdTaskResult **)0x0)) {
-    local_58 = param_4;
-    local_98._48_8_ = (bdTaskResult *)CONCAT44(in_register_0000008c,param_3);
+    local_58 = startTeamID;
+    local_98._48_8_ = (bdTaskResult *)CONCAT44(in_register_0000008c,maxNumTeams);
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -3708,13 +3729,13 @@ LAB_14362680f:
     local_98[0x10] = '\0';
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_98
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)userID,(bdTaskParams *)local_98)
+  ;
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_98);
 LAB_143626884:
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(param_2->m_ownerUserID).m_accountType);
-  bdReferencable::~bdReferencable((bdReferencable *)(param_2->m_ownerUserID).m_accountType);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(teamInfos->m_ownerUserID).m_accountType);
+  bdReferencable::~bdReferencable((bdReferencable *)(teamInfos->m_ownerUserID).m_accountType);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userID;
 }
 
 
@@ -3723,7 +3744,8 @@ LAB_143626884:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::getMembers(bdTeams *this,ulong64 param_1,bdTeamMember *param_2,uint param_3,uint param_4)
+bdTeams::getMembers(bdTeams *this,ulong64 teamID,bdTeamMember *teamMembers,uint maxNumTeamMembers,
+                   uint offset)
 
 {
   char cVar1;
@@ -3734,25 +3756,25 @@ bdTeams::getMembers(bdTeams *this,ulong64 param_1,bdTeamMember *param_2,uint par
   uint in_stack_00000030;
   bdTaskParams local_78;
   
-  *(undefined8 *)param_1 = 0;
-  pcVar3 = (char *)param_2;
-  if (param_2 == (bdTeamMember *)0x0) {
+  *(undefined8 *)teamID = 0;
+  pcVar3 = (char *)teamMembers;
+  if (teamMembers == (bdTeamMember *)0x0) {
     pcVar3 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getMembers",0x555,"Calling getMembers() with a NULL teamID");
   }
-  if (param_4 == 0) {
+  if (offset == 0) {
     pcVar3 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getMembers",0x559,"Calling getMembers() with zero maxNumTeamMembers");
   }
-  if (param_2 == (bdTeamMember *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (teamMembers == (bdTeamMember *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
-  if (param_4 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (offset == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
   uVar4 = (undefined7)((ulonglong)pcVar3 >> 8);
   bdTaskParams::bdTaskParams(&local_78,'\x03','/',0x400,0xffff);
@@ -3763,7 +3785,7 @@ bdTeams::getMembers(bdTeams *this,ulong64 param_1,bdTeamMember *param_2,uint par
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_78._padding_,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_78._padding_,(ulong64)teamMembers);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_1436254dd;
     }
@@ -3789,7 +3811,7 @@ LAB_14362551b:
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,param_4);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,offset);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_143625558;
     }
@@ -3798,8 +3820,8 @@ LAB_14362551b:
 LAB_143625558:
   if ((local_78.m_taskResults == (bdTaskResult *)0x0) &&
      (local_78.m_taskResultRefs == (bdTaskResult **)0x0)) {
-    local_78.m_maxResults = param_4;
-    local_78.m_taskResults = (bdTaskResult *)CONCAT44(in_register_0000008c,param_3);
+    local_78.m_maxResults = offset;
+    local_78.m_taskResults = (bdTaskResult *)CONCAT44(in_register_0000008c,maxNumTeamMembers);
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -3809,9 +3831,9 @@ LAB_143625558:
     local_78._padding_._0_1_ = '\0';
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_78);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_78);
   bdTaskParams::~bdTaskParams(&local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -3821,8 +3843,8 @@ LAB_143625558:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::getMembersV2
-          (bdTeams *this,ulong64 param_1,bdTeamMember *param_2,uint param_3,uint param_4,
-          bool param_5)
+          (bdTeams *this,ulong64 teamID,bdTeamMember *teamMembers,uint maxNumTeamMembers,uint offset
+          ,bool getOnlineFirst)
 
 {
   char cVar1;
@@ -3834,26 +3856,26 @@ bdTeams::getMembersV2
   bool in_stack_00000038;
   bdTaskParams local_78;
   
-  *(undefined8 *)param_1 = 0;
-  pcVar3 = (char *)param_2;
-  if (param_2 == (bdTeamMember *)0x0) {
+  *(undefined8 *)teamID = 0;
+  pcVar3 = (char *)teamMembers;
+  if (teamMembers == (bdTeamMember *)0x0) {
     pcVar3 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getMembersV2",0x575,"Calling getMembersV2() with a NULL teamID");
   }
-  if (param_4 == 0) {
+  if (offset == 0) {
     pcVar3 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getMembersV2",0x579,"Calling getMembersV2() with zero maxNumTeamMembers"
                 );
   }
-  if (param_2 == (bdTeamMember *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (teamMembers == (bdTeamMember *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
-  if (param_4 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (offset == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
   uVar4 = (undefined7)((ulonglong)pcVar3 >> 8);
   bdTaskParams::bdTaskParams(&local_78,'\x03','/',0x400,0xffff);
@@ -3864,7 +3886,7 @@ bdTeams::getMembersV2
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_78._padding_,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_78._padding_,(ulong64)teamMembers);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_143625ddd;
     }
@@ -3877,7 +3899,7 @@ LAB_143625ddd:
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,_param_5);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,_getOnlineFirst);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_143625e1b;
     }
@@ -3890,7 +3912,7 @@ LAB_143625e1b:
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,param_4);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,offset);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_143625e58;
     }
@@ -3912,8 +3934,8 @@ LAB_143625e58:
 LAB_143625e97:
   if ((local_78.m_taskResults == (bdTaskResult *)0x0) &&
      (local_78.m_taskResultRefs == (bdTaskResult **)0x0)) {
-    local_78.m_maxResults = param_4;
-    local_78.m_taskResults = (bdTaskResult *)CONCAT44(in_register_0000008c,param_3);
+    local_78.m_maxResults = offset;
+    local_78.m_taskResults = (bdTaskResult *)CONCAT44(in_register_0000008c,maxNumTeamMembers);
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -3923,9 +3945,9 @@ LAB_143625e97:
     local_78._padding_._0_1_ = '\0';
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_78);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_78);
   bdTaskParams::~bdTaskParams(&local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -3935,8 +3957,8 @@ LAB_143625e97:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::getMembersAndPrivileges
-          (bdTeams *this,ulong64 param_1,bdTeamMemberAndPrivileges *param_2,uint param_3,
-          uint param_4)
+          (bdTeams *this,ulong64 teamID,bdTeamMemberAndPrivileges *teamMembers,
+          uint maxNumTeamMembers,uint offset)
 
 {
   char cVar1;
@@ -3947,27 +3969,27 @@ bdTeams::getMembersAndPrivileges
   uint in_stack_00000030;
   bdTaskParams local_78;
   
-  *(undefined8 *)param_1 = 0;
-  pcVar3 = (char *)param_2;
-  if (param_2 == (bdTeamMemberAndPrivileges *)0x0) {
+  *(undefined8 *)teamID = 0;
+  pcVar3 = (char *)teamMembers;
+  if (teamMembers == (bdTeamMemberAndPrivileges *)0x0) {
     pcVar3 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getMembersAndPrivileges",0x595,
                  "Calling getMembersAndPrivileges() with a NULL teamID");
   }
-  if (param_4 == 0) {
+  if (offset == 0) {
     pcVar3 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getMembersAndPrivileges",0x599,
                  "Calling getMembersAndPrivileges() with zero maxNumTeamMembers");
   }
-  if (param_2 == (bdTeamMemberAndPrivileges *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (teamMembers == (bdTeamMemberAndPrivileges *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
-  if (param_4 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (offset == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
   uVar4 = (undefined7)((ulonglong)pcVar3 >> 8);
   bdTaskParams::bdTaskParams(&local_78,'\x03','^',0x400,0xffff);
@@ -3978,7 +4000,7 @@ bdTeams::getMembersAndPrivileges
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_78._padding_,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_78._padding_,(ulong64)teamMembers);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_1436257bd;
     }
@@ -4004,7 +4026,7 @@ LAB_1436257fb:
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,param_4);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,offset);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_143625838;
     }
@@ -4013,8 +4035,8 @@ LAB_1436257fb:
 LAB_143625838:
   if ((local_78.m_taskResults == (bdTaskResult *)0x0) &&
      (local_78.m_taskResultRefs == (bdTaskResult **)0x0)) {
-    local_78.m_maxResults = param_4;
-    local_78.m_taskResults = (bdTaskResult *)CONCAT44(in_register_0000008c,param_3);
+    local_78.m_maxResults = offset;
+    local_78.m_taskResults = (bdTaskResult *)CONCAT44(in_register_0000008c,maxNumTeamMembers);
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -4024,9 +4046,9 @@ LAB_143625838:
     local_78._padding_._0_1_ = '\0';
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_78);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_78);
   bdTaskParams::~bdTaskParams(&local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -4036,54 +4058,54 @@ LAB_143625838:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::getMembersWithPrivilegesByRole
-          (bdTeams *this,ulong64 param_1,uchar param_2,bdTeamMemberWithPrivileges *param_3,
-          uint param_4,uint param_5,bool param_6)
+          (bdTeams *this,ulong64 teamID,uchar memberRole,bdTeamMemberWithPrivileges *teamMembers,
+          uint maxNumTeamMembers,uint offset,bool getOnlineFirst)
 
 {
   char cVar1;
   bool bVar2;
   undefined7 in_register_00000081;
+  char *u;
   char *pcVar3;
-  char *pcVar4;
-  undefined7 uVar5;
+  undefined7 uVar4;
   undefined4 in_stack_0000002c;
   undefined3 in_stack_00000039;
   bool in_stack_00000040;
   bdTaskParams local_78;
   
-  pcVar3 = (char *)CONCAT71(in_register_00000081,param_2);
-  *(undefined8 *)param_1 = 0;
-  pcVar4 = pcVar3;
-  if (pcVar3 == (char *)0x0) {
-    pcVar4 = "teams";
+  u = (char *)CONCAT71(in_register_00000081,memberRole);
+  *(undefined8 *)teamID = 0;
+  pcVar3 = u;
+  if (u == (char *)0x0) {
+    pcVar3 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getMembersWithPrivilegesByRole",0x5b6,
                  "Calling getMembersWithPrivilegesByRole() with a NULL teamID");
   }
-  if (param_5 == 0) {
-    pcVar4 = "teams";
+  if (offset == 0) {
+    pcVar3 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getMembersWithPrivilegesByRole",0x5ba,
                  "Calling getMembersWithPrivilegesByRole() with zero maxNumTeamMembers");
   }
-  if (pcVar3 == (char *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (u == (char *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
-  if (param_5 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (offset == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
-  uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
+  uVar4 = (undefined7)((ulonglong)pcVar3 >> 8);
   bdTaskParams::bdTaskParams(&local_78,'\x03','g',0x400,0xffff);
   bdTaskParams::addContext(&local_78,this->m_context);
-  cVar1 = (**(code **)(local_78._padding_ + 8))(&local_78,8,CONCAT71(uVar5,1));
+  cVar1 = (**(code **)(local_78._padding_ + 8))(&local_78,8,CONCAT71(uVar4,1));
   if (cVar1 != '\0') {
     if ((char)local_78._padding_ != '\0') {
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_78._padding_,(ulong64)pcVar3);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_78._padding_,(ulong64)u);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_14362610e;
     }
@@ -4096,7 +4118,7 @@ LAB_14362610e:
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUByte8((bdByteBuffer *)local_78._padding_,(uchar)param_3);
+      bVar2 = bdByteBuffer::writeUByte8((bdByteBuffer *)local_78._padding_,(uchar)teamMembers);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_14362614d;
     }
@@ -4109,7 +4131,7 @@ LAB_14362614d:
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,_param_6);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,_getOnlineFirst);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_14362618b;
     }
@@ -4122,7 +4144,7 @@ LAB_14362618b:
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,param_5);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,offset);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_1436261c8;
     }
@@ -4144,8 +4166,8 @@ LAB_1436261c8:
 LAB_143626207:
   if ((local_78.m_taskResults == (bdTaskResult *)0x0) &&
      (local_78.m_taskResultRefs == (bdTaskResult **)0x0)) {
-    local_78.m_taskResults = (bdTaskResult *)CONCAT44(in_stack_0000002c,param_4);
-    local_78.m_maxResults = param_5;
+    local_78.m_taskResults = (bdTaskResult *)CONCAT44(in_stack_0000002c,maxNumTeamMembers);
+    local_78.m_maxResults = offset;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -4155,9 +4177,9 @@ LAB_143626207:
     local_78._padding_._0_1_ = '\0';
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_78);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_78);
   bdTaskParams::~bdTaskParams(&local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -4167,53 +4189,53 @@ LAB_143626207:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::getMembersByOnlineStatus
-          (bdTeams *this,ulong64 param_1,bool param_2,bdTeamMember *param_3,uint param_4,
-          uint param_5)
+          (bdTeams *this,ulong64 teamID,bool onlineStatus,bdTeamMember *teamMembers,
+          uint maxNumTeamMembers,uint offset)
 
 {
   char cVar1;
   bool bVar2;
   undefined7 in_register_00000081;
+  char *u;
   char *pcVar3;
-  char *pcVar4;
-  undefined7 uVar5;
+  undefined7 uVar4;
   undefined4 in_stack_0000002c;
   uint in_stack_00000038;
   bdTaskParams local_78;
   
-  pcVar3 = (char *)CONCAT71(in_register_00000081,param_2);
-  *(undefined8 *)param_1 = 0;
-  pcVar4 = pcVar3;
-  if (pcVar3 == (char *)0x0) {
-    pcVar4 = "teams";
+  u = (char *)CONCAT71(in_register_00000081,onlineStatus);
+  *(undefined8 *)teamID = 0;
+  pcVar3 = u;
+  if (u == (char *)0x0) {
+    pcVar3 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getMembersByOnlineStatus",0x5d8,
                  "Calling getMembersByOnlineStatus() with a NULL teamID");
   }
-  if (param_5 == 0) {
-    pcVar4 = "teams";
+  if (offset == 0) {
+    pcVar3 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getMembersByOnlineStatus",0x5dc,
                  "Calling getMembersByOnlineStatus() with zero maxNumTeamMembers");
   }
-  if (pcVar3 == (char *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (u == (char *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
-  if (param_5 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (offset == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
-  uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
+  uVar4 = (undefined7)((ulonglong)pcVar3 >> 8);
   bdTaskParams::bdTaskParams(&local_78,'\x03','q',0x400,0xffff);
   bdTaskParams::addContext(&local_78,this->m_context);
-  cVar1 = (**(code **)(local_78._padding_ + 8))(&local_78,8,CONCAT71(uVar5,1));
+  cVar1 = (**(code **)(local_78._padding_ + 8))(&local_78,8,CONCAT71(uVar4,1));
   if (cVar1 != '\0') {
     if ((char)local_78._padding_ != '\0') {
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_78._padding_,(ulong64)pcVar3);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_78._padding_,(ulong64)u);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_143625a9e;
     }
@@ -4226,7 +4248,7 @@ LAB_143625a9e:
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeBool((bdByteBuffer *)local_78._padding_,SUB81(param_3,0));
+      bVar2 = bdByteBuffer::writeBool((bdByteBuffer *)local_78._padding_,SUB81(teamMembers,0));
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_143625add;
     }
@@ -4252,7 +4274,7 @@ LAB_143625b1b:
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,param_5);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,offset);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_143625b58;
     }
@@ -4261,8 +4283,8 @@ LAB_143625b1b:
 LAB_143625b58:
   if ((local_78.m_taskResults == (bdTaskResult *)0x0) &&
      (local_78.m_taskResultRefs == (bdTaskResult **)0x0)) {
-    local_78.m_taskResults = (bdTaskResult *)CONCAT44(in_stack_0000002c,param_4);
-    local_78.m_maxResults = param_5;
+    local_78.m_taskResults = (bdTaskResult *)CONCAT44(in_stack_0000002c,maxNumTeamMembers);
+    local_78.m_maxResults = offset;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -4272,9 +4294,9 @@ LAB_143625b58:
     local_78._padding_._0_1_ = '\0';
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_78);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_78);
   bdTaskParams::~bdTaskParams(&local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -4284,7 +4306,7 @@ LAB_143625b58:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReference<bdRemoteTask> __thiscall bdTeams::setOnline(bdTeams *this,bdUserAccountID *param_1)
+bdReference<bdRemoteTask> __thiscall bdTeams::setOnline(bdTeams *this,bdUserAccountID *userID)
 
 {
   bdUserAccountID *in_R8;
@@ -4293,16 +4315,16 @@ bdReference<bdRemoteTask> __thiscall bdTeams::setOnline(bdTeams *this,bdUserAcco
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_c8;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)userID = 0;
   bdTaskParams::bdTaskParams(&local_78,'\x03','R',0x400,0xffff);
   bdTaskParams::addContext(&local_78,this->m_context);
   bdTaskParams::addContextUser(&local_78,in_R8);
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_78);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)userID,&local_78);
   bdTaskParams::~bdTaskParams(&local_78);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_R8->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_R8->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userID;
 }
 
 
@@ -4313,13 +4335,13 @@ bdReference<bdRemoteTask> __thiscall bdTeams::setOnline(bdTeams *this,bdUserAcco
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::sendInstantMessage(bdTeams *this,bdUserAccountID *param_1,void *param_2,uint param_3)
+bdTeams::sendInstantMessage(bdTeams *this,bdUserAccountID *teamMemberUID,void *message,uint msgSize)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint length;
   undefined4 in_register_0000008c;
-  void *pvVar3;
+  void *data;
   uint in_stack_00000028;
   undefined1 auStackY_118 [32];
   ulong64 local_d0 [2];
@@ -4328,15 +4350,15 @@ bdTeams::sendInstantMessage(bdTeams *this,bdUserAccountID *param_1,void *param_2
   undefined1 local_a8 [80];
   ulonglong local_58;
   
-  pvVar3 = (void *)CONCAT44(in_register_0000008c,param_3);
+  data = (void *)CONCAT44(in_register_0000008c,msgSize);
   local_d0[1] = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamMemberUID = 0;
   local_d0[0] = 0;
-  local_c0 = param_1;
-  local_b8 = param_2;
+  local_c0 = teamMemberUID;
+  local_b8 = message;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_a8,local_d0);
-  bVar1 = bdUserAccountID::operator==(param_2,(bdUserAccountID *)local_a8);
+  bVar1 = bdUserAccountID::operator==(message,(bdUserAccountID *)local_a8);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_a8 + 0x38));
   bdReferencable::~bdReferencable((bdReferencable *)(local_a8 + 0x38));
   if (bVar1) {
@@ -4345,16 +4367,16 @@ bdTeams::sendInstantMessage(bdTeams *this,bdUserAccountID *param_1,void *param_2
                  ,"bdTeams::sendInstantMessage",0x601,
                  "Calling sendInstanceMessage() with a NULL teamMemberUID");
   }
-  if (pvVar3 == (void *)0x0) {
-    bdLogMessage(param_3 + BD_LOG_ERROR,"err/","teams",
+  if (data == (void *)0x0) {
+    bdLogMessage(msgSize + BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::sendInstantMessage",0x605,
                  "Calling sendInstanceMessage() with a NULL message");
   }
   local_d0[0] = 0;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_a8,local_d0);
-  bVar1 = bdUserAccountID::operator!=(param_2,(bdUserAccountID *)local_a8);
-  if ((bVar1) && (pvVar3 != (void *)0x0)) {
+  bVar1 = bdUserAccountID::operator!=(message,(bdUserAccountID *)local_a8);
+  if ((bVar1) && (data != (void *)0x0)) {
     bVar1 = true;
   }
   else {
@@ -4364,27 +4386,27 @@ bdTeams::sendInstantMessage(bdTeams *this,bdUserAccountID *param_1,void *param_2
   bdReferencable::~bdReferencable((bdReferencable *)(local_a8 + 0x38));
   if (bVar1) {
     bdTaskParams::bdTaskParams((bdTaskParams *)local_a8,'\x03','6',0x400,0xffff);
-    uVar2 = 0x400;
+    length = 0x400;
     if (in_stack_00000028 < 0x400) {
-      uVar2 = in_stack_00000028;
+      length = in_stack_00000028;
     }
-    if (uVar2 < in_stack_00000028) {
+    if (length < in_stack_00000028) {
       bdLogMessage(BD_LOG_ERROR,"err/","teams",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                    ,"bdTeams::sendInstantMessage",0x60f,
                    "Exceeded maximum message size, message will be truncated.");
     }
     bdTaskParams::addContext((bdTaskParams *)local_a8,this->m_context);
-    bdTaskParams::addContextUser((bdTaskParams *)local_a8,param_2);
-    bdBufferParams::addBlob((bdBufferParams *)local_a8,pvVar3,uVar2);
+    bdTaskParams::addContextUser((bdTaskParams *)local_a8,message);
+    bdBufferParams::addBlob((bdBufferParams *)local_a8,data,length);
     bdRemoteTaskManager::startTask
-              (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+              (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamMemberUID,
                (bdTaskParams *)local_a8);
     bdTaskParams::~bdTaskParams((bdTaskParams *)local_a8);
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)((longlong)param_2 + 0x38));
-  bdReferencable::~bdReferencable((bdReferencable *)((longlong)param_2 + 0x38));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)((longlong)message + 0x38));
+  bdReferencable::~bdReferencable((bdReferencable *)((longlong)message + 0x38));
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamMemberUID;
 }
 
 
@@ -4393,7 +4415,7 @@ bdTeams::sendInstantMessage(bdTeams *this,bdUserAccountID *param_1,void *param_2
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::setRichPresence(bdTeams *this,ulong64 param_1,void *param_2,uint param_3)
+bdTeams::setRichPresence(bdTeams *this,ulong64 teamID,void *data,uint dataSize)
 
 {
   bdLogMessage(BD_LOG_ERROR,"err/","teams",
@@ -4401,8 +4423,8 @@ bdTeams::setRichPresence(bdTeams *this,ulong64 param_1,void *param_2,uint param_
                ,"bdTeams::setRichPresence",0x620,
                "bdTeams::setRichPresence is deprecated, use bdRichPresenceService::setInfo instead")
   ;
-  *(undefined8 *)param_1 = 0;
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  *(undefined8 *)teamID = 0;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -4411,14 +4433,14 @@ bdTeams::setRichPresence(bdTeams *this,ulong64 param_1,void *param_2,uint param_
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::sendInstantMessageToTeam(bdTeams *this,ulong64 param_1,void *param_2,uint param_3)
+bdTeams::sendInstantMessageToTeam(bdTeams *this,ulong64 teamID,void *message,uint msgSize)
 
 {
   char cVar1;
   bool bVar2;
-  uint uVar3;
+  uint length;
   undefined4 in_register_0000008c;
-  void *pvVar4;
+  void *data;
   uint in_stack_00000028;
   undefined1 local_68 [16];
   bool local_58;
@@ -4426,32 +4448,32 @@ bdTeams::sendInstantMessageToTeam(bdTeams *this,ulong64 param_1,void *param_2,ui
   bool local_48;
   int local_44;
   
-  pvVar4 = (void *)CONCAT44(in_register_0000008c,param_3);
-  *(undefined8 *)param_1 = 0;
-  if (param_2 == (void *)0x0) {
+  data = (void *)CONCAT44(in_register_0000008c,msgSize);
+  *(undefined8 *)teamID = 0;
+  if (message == (void *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::sendInstantMessageToTeam",0x62f,
                  "Calling sendInstantMessageToTeam() with a NULL teamID");
   }
-  if (pvVar4 == (void *)0x0) {
-    bdLogMessage(param_3 + BD_LOG_ERROR,"err/","teams",
+  if (data == (void *)0x0) {
+    bdLogMessage(msgSize + BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::sendInstantMessageToTeam",0x633,
                  "Calling sendInstantMessageToTeam() with a NULL message");
   }
-  if (param_2 == (void *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (message == (void *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
-  if (pvVar4 == (void *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (data == (void *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'\x03','9',0x400,0xffff);
-  uVar3 = 0x400;
+  length = 0x400;
   if (in_stack_00000028 < 0x400) {
-    uVar3 = in_stack_00000028;
+    length = in_stack_00000028;
   }
-  if (uVar3 < in_stack_00000028) {
+  if (length < in_stack_00000028) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::sendInstantMessageToTeam",0x63d,
@@ -4464,19 +4486,19 @@ bdTeams::sendInstantMessageToTeam(bdTeams *this,ulong64 param_1,void *param_2,ui
       local_44 = local_44 + -1;
     }
     if (local_58 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64(local_50.m_ptr,(ulong64)message);
       local_58 = true;
       if (bVar2) goto LAB_14362c67f;
     }
     local_58 = false;
   }
 LAB_14362c67f:
-  bdBufferParams::addBlob((bdBufferParams *)local_68,pvVar4,uVar3);
+  bdBufferParams::addBlob((bdBufferParams *)local_68,data,length);
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_68
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,(bdTaskParams *)local_68)
+  ;
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -4486,18 +4508,18 @@ LAB_14362c67f:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::searchPublicTeamProfiles
-          (bdTeams *this,uint param_1,uint param_2,bdTeamProfileSearchParams *param_3,
-          bdTeamProfile *param_4)
+          (bdTeams *this,uint queryID,uint maxNumResults,bdTeamProfileSearchParams *searchParams,
+          bdTeamProfile *publicProfiles)
 
 {
   char cVar1;
   bool bVar2;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar3;
-  uint uVar4;
+  bdRemoteTask *newTask;
+  uint u;
   undefined4 in_register_00000084;
-  char *pcVar5;
-  undefined7 uVar6;
+  char *pcVar3;
+  undefined7 uVar4;
   longlong in_stack_00000030;
   undefined1 local_78 [16];
   bool local_68;
@@ -4508,60 +4530,60 @@ bdTeams::searchPublicTeamProfiles
   bdTaskResult **local_40;
   uint local_38;
   
-  pcVar5 = (char *)CONCAT44(in_register_00000084,param_2);
-  pbVar3 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar3->_padding_ = 0;
-  if (param_2 == 0) {
-    pcVar5 = "teams";
+  pcVar3 = (char *)CONCAT44(in_register_00000084,maxNumResults);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,queryID);
+  newTask->_padding_ = 0;
+  if (maxNumResults == 0) {
+    pcVar3 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::searchPublicTeamProfiles",0x652,
                  "Calling searchPublicTeamProfiles() with a NULL queryID");
   }
-  uVar4 = (uint)param_3;
-  if (uVar4 == 0) {
-    pcVar5 = "teams";
+  u = (uint)searchParams;
+  if (u == 0) {
+    pcVar3 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::searchPublicTeamProfiles",0x656,
                  "Calling searchPublicTeamProfiles() with zero maxNumResults");
   }
-  if (param_4 == (bdTeamProfile *)0x0) {
-    pcVar5 = "teams";
+  if (publicProfiles == (bdTeamProfile *)0x0) {
+    pcVar3 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::searchPublicTeamProfiles",0x65a,
                  "Calling searchPublicTeamProfiles() with a NULL searchParams");
   }
   if (in_stack_00000030 == 0) {
-    pcVar5 = "teams";
+    pcVar3 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::searchPublicTeamProfiles",0x65e,
                  "Calling searchPublicTeamProfiles() with a NULL publicProfiles");
   }
-  if (param_2 == 0) {
-    return (bdReference<bdRemoteTask>)pbVar3;
+  if (maxNumResults == 0) {
+    return (bdReference<bdRemoteTask>)newTask;
   }
-  if (uVar4 == 0) {
-    return (bdReference<bdRemoteTask>)pbVar3;
+  if (u == 0) {
+    return (bdReference<bdRemoteTask>)newTask;
   }
-  if (param_4 == (bdTeamProfile *)0x0) {
-    return (bdReference<bdRemoteTask>)pbVar3;
+  if (publicProfiles == (bdTeamProfile *)0x0) {
+    return (bdReference<bdRemoteTask>)newTask;
   }
   if (in_stack_00000030 == 0) {
-    return (bdReference<bdRemoteTask>)pbVar3;
+    return (bdReference<bdRemoteTask>)newTask;
   }
-  uVar6 = (undefined7)((ulonglong)pcVar5 >> 8);
+  uVar4 = (undefined7)((ulonglong)pcVar3 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_78,'\x03',':',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_78,this->m_context);
-  cVar1 = (**(code **)(local_78._0_8_ + 8))(local_78,4,CONCAT71(uVar6,1));
+  cVar1 = (**(code **)(local_78._0_8_ + 8))(local_78,4,CONCAT71(uVar4,1));
   if (cVar1 != '\0') {
     if (local_58 != false) {
       local_54 = local_54 + -1;
     }
     if (local_68 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_60.m_ptr,param_2);
+      bVar2 = bdByteBuffer::writeUInt32(local_60.m_ptr,maxNumResults);
       local_68 = true;
       if (bVar2) goto LAB_14362b33d;
     }
@@ -4574,28 +4596,28 @@ LAB_14362b33d:
       local_54 = local_54 + -1;
     }
     if (local_68 != false) {
-      bVar2 = bdByteBuffer::writeUInt32(local_60.m_ptr,uVar4);
+      bVar2 = bdByteBuffer::writeUInt32(local_60.m_ptr,u);
       local_68 = true;
       if (bVar2) goto LAB_14362b37a;
     }
     local_68 = false;
   }
 LAB_14362b37a:
-  bdBufferParams::addSerializable((bdBufferParams *)local_78,(bdSerializable *)param_4);
+  bdBufferParams::addSerializable((bdBufferParams *)local_78,(bdSerializable *)publicProfiles);
   if ((local_48 != (bdTaskResult *)0x0) || (local_40 != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
                  ,"bdTaskParams::bindResults",0x25,
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_68 = false;
-    uVar4 = local_38;
+    u = local_38;
   }
-  local_38 = uVar4;
+  local_38 = u;
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar3,(bdTaskParams *)local_78)
-  ;
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,(bdTaskParams *)local_78
+            );
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_78);
-  return (bdReference<bdRemoteTask>)pbVar3;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -4607,14 +4629,14 @@ LAB_14362b37a:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::addApplication
-          (bdTeams *this,ulong64 param_1,ulong64 param_2,bdUserAccountID *param_3,void *param_4,
-          uint param_5)
+          (bdTeams *this,ulong64 teamID,ulong64 replacesTeamID,bdUserAccountID *userID,
+          void *attachment,uint attachmentSize)
 
 {
   char cVar1;
   bool bVar2;
-  uint uVar3;
-  undefined7 uVar4;
+  uint length;
+  undefined7 uVar3;
   undefined4 in_stack_00000034;
   uint in_stack_00000038;
   undefined1 auStackY_f8 [32];
@@ -4630,25 +4652,25 @@ bdTeams::addApplication
   
   local_58 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_f8;
-  local_48 = param_4;
-  *(undefined8 *)param_1 = 0;
-  local_50 = param_1;
-  if (param_2 == 0) {
+  local_48 = attachment;
+  *(undefined8 *)teamID = 0;
+  local_50 = teamID;
+  if (replacesTeamID == 0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::addApplication",0x67a,"Calling addApplication() with a NULL teamID");
     goto LAB_14362246d;
   }
-  uVar4 = (undefined7)(param_2 >> 8);
+  uVar3 = (undefined7)(replacesTeamID >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_a8,'\x03','?',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_a8,this->m_context);
-  cVar1 = (**(code **)(local_a8._0_8_ + 8))(local_a8,8,CONCAT71(uVar4,1));
+  cVar1 = (**(code **)(local_a8._0_8_ + 8))(local_a8,8,CONCAT71(uVar3,1));
   if (cVar1 != '\0') {
     if (local_88 != false) {
       local_84 = local_84 + -1;
     }
     if (local_98 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_90.m_ptr,param_2);
+      bVar2 = bdByteBuffer::writeUInt64(local_90.m_ptr,replacesTeamID);
       local_98 = true;
       if (bVar2) goto LAB_1436223e8;
     }
@@ -4661,30 +4683,31 @@ LAB_1436223e8:
       local_84 = local_84 + -1;
     }
     if (local_98 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_90.m_ptr,(ulong64)param_3);
+      bVar2 = bdByteBuffer::writeUInt64(local_90.m_ptr,(ulong64)userID);
       local_98 = true;
       if (bVar2) goto LAB_143622426;
     }
     local_98 = false;
   }
 LAB_143622426:
-  bdTaskParams::addContextUser((bdTaskParams *)local_a8,param_4);
-  if ((void *)CONCAT44(in_stack_00000034,param_5) != (void *)0x0) {
-    uVar3 = 0x20;
+  bdTaskParams::addContextUser((bdTaskParams *)local_a8,attachment);
+  if ((void *)CONCAT44(in_stack_00000034,attachmentSize) != (void *)0x0) {
+    length = 0x20;
     if (in_stack_00000038 < 0x20) {
-      uVar3 = in_stack_00000038;
+      length = in_stack_00000038;
     }
     bdBufferParams::addBlob
-              ((bdBufferParams *)local_a8,(void *)CONCAT44(in_stack_00000034,param_5),uVar3);
+              ((bdBufferParams *)local_a8,(void *)CONCAT44(in_stack_00000034,attachmentSize),length)
+    ;
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_a8
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,(bdTaskParams *)local_a8)
+  ;
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_a8);
 LAB_14362246d:
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)((longlong)param_4 + 0x38));
-  bdReferencable::~bdReferencable((bdReferencable *)((longlong)param_4 + 0x38));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)((longlong)attachment + 0x38));
+  bdReferencable::~bdReferencable((bdReferencable *)((longlong)attachment + 0x38));
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -4694,147 +4717,149 @@ LAB_14362246d:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::getApplicationsByTeam
-          (bdTeams *this,ulong64 param_1,bdTeamApplication *param_2,uint param_3,uint param_4,
-          bool param_5,bool param_6,bool param_7)
+          (bdTeams *this,ulong64 teamID,bdTeamApplication *applications,uint maxApplications,
+          uint offset,bool retrieveRejected,bool retrieveWithdrawn,bool retrievePending)
 
 {
   uint uVar1;
-  uint uVar2;
-  char cVar3;
-  bool bVar4;
-  char *pcVar5;
-  undefined7 uVar6;
+  uint u;
+  char cVar2;
+  bool bVar3;
+  char *pcVar4;
+  undefined7 uVar5;
   undefined4 in_register_0000008c;
   undefined3 in_stack_00000031;
   char in_stack_00000048;
   bdTaskParams local_78;
   
-  *(undefined8 *)param_1 = 0;
-  pcVar5 = (char *)param_2;
-  if (param_2 == (bdTeamApplication *)0x0) {
-    pcVar5 = "teams";
+  *(undefined8 *)teamID = 0;
+  pcVar4 = (char *)applications;
+  if (applications == (bdTeamApplication *)0x0) {
+    pcVar4 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getApplicationsByTeam",0x69c,
                  "Calling getApplicationsByTeam() with a NULL teamID");
   }
-  if (param_4 == 0) {
-    pcVar5 = "teams";
+  if (offset == 0) {
+    pcVar4 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getApplicationsByTeam",0x6a0,
                  "Calling getApplicationsByTeam() with zero maxApplications");
   }
-  uVar1 = param_6 + 1;
-  if (!param_7) {
-    uVar1 = (uint)param_6;
+  uVar1 = retrieveWithdrawn + 1;
+  if (!retrievePending) {
+    uVar1 = (uint)retrieveWithdrawn;
   }
-  uVar2 = uVar1 + 1;
+  u = uVar1 + 1;
   if (in_stack_00000048 == '\0') {
-    uVar2 = uVar1;
+    u = uVar1;
   }
-  if (param_2 == (bdTeamApplication *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (applications == (bdTeamApplication *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
-  if (param_4 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (offset == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
-  uVar6 = (undefined7)((ulonglong)pcVar5 >> 8);
+  uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
   bdTaskParams::bdTaskParams(&local_78,'\x03','@',0x400,0xffff);
   bdTaskParams::addContext(&local_78,this->m_context);
-  cVar3 = (**(code **)(local_78._padding_ + 8))(&local_78,8,CONCAT71(uVar6,1));
-  if (cVar3 != '\0') {
+  cVar2 = (**(code **)(local_78._padding_ + 8))(&local_78,8,CONCAT71(uVar5,1));
+  if (cVar2 != '\0') {
     if ((char)local_78._padding_ != '\0') {
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_78._padding_,(ulong64)param_2);
+      bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_78._padding_,(ulong64)applications);
       local_78._padding_._0_1_ = '\x01';
-      if (bVar4) goto LAB_143624454;
+      if (bVar3) goto LAB_143624454;
     }
     local_78._padding_._0_1_ = '\0';
   }
 LAB_143624454:
-  cVar3 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1);
-  if (cVar3 != '\0') {
+  cVar2 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1);
+  if (cVar2 != '\0') {
     if ((char)local_78._padding_ != '\0') {
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,_param_5);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,_retrieveRejected);
       local_78._padding_._0_1_ = '\x01';
-      if (bVar4) goto LAB_143624492;
+      if (bVar3) goto LAB_143624492;
     }
     local_78._padding_._0_1_ = '\0';
   }
 LAB_143624492:
-  cVar3 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1);
-  if (cVar3 != '\0') {
+  cVar2 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1);
+  if (cVar2 != '\0') {
     if ((char)local_78._padding_ != '\0') {
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,param_4);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,offset);
       local_78._padding_._0_1_ = '\x01';
-      if (bVar4) goto LAB_1436244cf;
+      if (bVar3) goto LAB_1436244cf;
     }
     local_78._padding_._0_1_ = '\0';
   }
 LAB_1436244cf:
-  cVar3 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1);
-  if (cVar3 != '\0') {
+  cVar2 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1);
+  if (cVar2 != '\0') {
     if ((char)local_78._padding_ != '\0') {
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,uVar2);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,u);
       local_78._padding_._0_1_ = '\x01';
-      if (bVar4) goto LAB_14362450d;
+      if (bVar3) goto LAB_14362450d;
     }
     local_78._padding_._0_1_ = '\0';
   }
 LAB_14362450d:
-  if ((param_6) && (cVar3 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1), cVar3 != '\0')) {
+  if ((retrieveWithdrawn) &&
+     (cVar2 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1), cVar2 != '\0')) {
     if ((char)local_78._padding_ != '\0') {
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,1);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,1);
       local_78._padding_._0_1_ = '\x01';
-      if (bVar4) goto LAB_143624553;
+      if (bVar3) goto LAB_143624553;
     }
     local_78._padding_._0_1_ = '\0';
   }
 LAB_143624553:
-  if ((param_7) && (cVar3 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1), cVar3 != '\0')) {
+  if ((retrievePending) &&
+     (cVar2 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1), cVar2 != '\0')) {
     if ((char)local_78._padding_ != '\0') {
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,2);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,2);
       local_78._padding_._0_1_ = '\x01';
-      if (bVar4) goto LAB_143624599;
+      if (bVar3) goto LAB_143624599;
     }
     local_78._padding_._0_1_ = '\0';
   }
 LAB_143624599:
   if ((in_stack_00000048 != '\0') &&
-     (cVar3 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1), cVar3 != '\0')) {
+     (cVar2 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1), cVar2 != '\0')) {
     if ((char)local_78._padding_ != '\0') {
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,0);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,0);
       local_78._padding_._0_1_ = '\x01';
-      if (bVar4) goto LAB_1436245dc;
+      if (bVar3) goto LAB_1436245dc;
     }
     local_78._padding_._0_1_ = '\0';
   }
 LAB_1436245dc:
   if ((local_78.m_taskResults == (bdTaskResult *)0x0) &&
      (local_78.m_taskResultRefs == (bdTaskResult **)0x0)) {
-    local_78.m_maxResults = param_4;
-    local_78.m_taskResults = (bdTaskResult *)CONCAT44(in_register_0000008c,param_3);
+    local_78.m_maxResults = offset;
+    local_78.m_taskResults = (bdTaskResult *)CONCAT44(in_register_0000008c,maxApplications);
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -4844,9 +4869,9 @@ LAB_1436245dc:
     local_78._padding_._0_1_ = '\0';
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_78);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_78);
   bdTaskParams::~bdTaskParams(&local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -4856,168 +4881,171 @@ LAB_1436245dc:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::getApplicationsByTeamPaginated
-          (bdTeams *this,ulong64 *param_1,uint param_2,bdTeamApplicationWithTeamID *param_3,
-          uint param_4,uint param_5,bool param_6,bool param_7,bool param_8)
+          (bdTeams *this,ulong64 *teamIDs,uint numOfTeams,bdTeamApplicationWithTeamID *applications,
+          uint maxApplications,uint offset,bool retrieveRejected,bool retrieveWithdrawn,
+          bool retrievePending)
 
 {
   uint uVar1;
-  uint uVar2;
-  char cVar3;
-  bool bVar4;
-  ulong64 *puVar5;
-  ulonglong uVar6;
+  uint u;
+  char cVar2;
+  bool bVar3;
+  ulong64 *puVar4;
+  ulonglong uVar5;
   undefined4 in_register_00000084;
-  char *pcVar7;
-  undefined7 uVar8;
+  char *pcVar6;
+  undefined7 uVar7;
   undefined4 in_stack_0000002c;
   undefined3 in_stack_00000039;
   char in_stack_00000050;
   bdTaskParams local_78;
   
-  puVar5 = (ulong64 *)CONCAT44(in_register_00000084,param_2);
-  uVar6 = (ulonglong)param_3 & 0xffffffff;
-  *param_1 = 0;
-  pcVar7 = (char *)puVar5;
-  if (puVar5 == (ulong64 *)0x0) {
-    pcVar7 = "teams";
-    bdLogMessage(param_2 + BD_LOG_ERROR,"err/","teams",
+  puVar4 = (ulong64 *)CONCAT44(in_register_00000084,numOfTeams);
+  uVar5 = (ulonglong)applications & 0xffffffff;
+  *teamIDs = 0;
+  pcVar6 = (char *)puVar4;
+  if (puVar4 == (ulong64 *)0x0) {
+    pcVar6 = "teams";
+    bdLogMessage(numOfTeams + BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getApplicationsByTeamPaginated",0x6d9,
                  "Calling getApplicationsByTeamPaginated() with a NULL teamIDs");
   }
-  if (param_5 == 0) {
-    pcVar7 = "teams";
+  if (offset == 0) {
+    pcVar6 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getApplicationsByTeamPaginated",0x6dd,
                  "Calling getApplicationsByTeamPaginated() with zero maxApplications");
   }
-  uVar1 = param_7 + 1;
-  if (!param_8) {
-    uVar1 = (uint)param_7;
+  uVar1 = retrieveWithdrawn + 1;
+  if (!retrievePending) {
+    uVar1 = (uint)retrieveWithdrawn;
   }
-  uVar2 = uVar1 + 1;
+  u = uVar1 + 1;
   if (in_stack_00000050 == '\0') {
-    uVar2 = uVar1;
+    u = uVar1;
   }
-  if (param_5 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (offset == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamIDs;
   }
-  uVar8 = (undefined7)((ulonglong)pcVar7 >> 8);
+  uVar7 = (undefined7)((ulonglong)pcVar6 >> 8);
   bdTaskParams::bdTaskParams(&local_78,'\x03',']',0x400,0xffff);
   bdTaskParams::addContext(&local_78,this->m_context);
-  cVar3 = (**(code **)(local_78._padding_ + 8))(&local_78,4,CONCAT71(uVar8,1));
-  if (cVar3 != '\0') {
+  cVar2 = (**(code **)(local_78._padding_ + 8))(&local_78,4,CONCAT71(uVar7,1));
+  if (cVar2 != '\0') {
     if ((char)local_78._padding_ != '\0') {
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,(uint)param_3);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,(uint)applications);
       local_78._padding_._0_1_ = '\x01';
-      if (bVar4) goto LAB_1436248a1;
+      if (bVar3) goto LAB_1436248a1;
     }
     local_78._padding_._0_1_ = '\0';
   }
 LAB_1436248a1:
-  if ((uint)param_3 != 0) {
+  if ((uint)applications != 0) {
     do {
-      cVar3 = (**(code **)(local_78._padding_ + 8))(&local_78,8,1);
-      if (cVar3 != '\0') {
+      cVar2 = (**(code **)(local_78._padding_ + 8))(&local_78,8,1);
+      if (cVar2 != '\0') {
         if ((char)local_78._padding_ != '\0') {
           local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
         }
         if ((char)local_78._padding_ != '\0') {
-          bVar4 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_78._padding_,*puVar5);
+          bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_78._padding_,*puVar4);
           local_78._padding_._0_1_ = '\x01';
-          if (bVar4) goto LAB_1436248e3;
+          if (bVar3) goto LAB_1436248e3;
         }
         local_78._padding_._0_1_ = '\0';
       }
 LAB_1436248e3:
-      puVar5 = puVar5 + 1;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
+      puVar4 = puVar4 + 1;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
-  cVar3 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1);
-  if (cVar3 != '\0') {
+  cVar2 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1);
+  if (cVar2 != '\0') {
     if ((char)local_78._padding_ != '\0') {
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,_param_6);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,_retrieveRejected);
       local_78._padding_._0_1_ = '\x01';
-      if (bVar4) goto LAB_14362492b;
+      if (bVar3) goto LAB_14362492b;
     }
     local_78._padding_._0_1_ = '\0';
   }
 LAB_14362492b:
-  cVar3 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1);
-  if (cVar3 != '\0') {
+  cVar2 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1);
+  if (cVar2 != '\0') {
     if ((char)local_78._padding_ != '\0') {
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,param_5);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,offset);
       local_78._padding_._0_1_ = '\x01';
-      if (bVar4) goto LAB_143624969;
+      if (bVar3) goto LAB_143624969;
     }
     local_78._padding_._0_1_ = '\0';
   }
 LAB_143624969:
-  cVar3 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1);
-  if (cVar3 != '\0') {
+  cVar2 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1);
+  if (cVar2 != '\0') {
     if ((char)local_78._padding_ != '\0') {
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,uVar2);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,u);
       local_78._padding_._0_1_ = '\x01';
-      if (bVar4) goto LAB_1436249a7;
+      if (bVar3) goto LAB_1436249a7;
     }
     local_78._padding_._0_1_ = '\0';
   }
 LAB_1436249a7:
-  if ((param_7) && (cVar3 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1), cVar3 != '\0')) {
+  if ((retrieveWithdrawn) &&
+     (cVar2 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1), cVar2 != '\0')) {
     if ((char)local_78._padding_ != '\0') {
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,1);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,1);
       local_78._padding_._0_1_ = '\x01';
-      if (bVar4) goto LAB_1436249ed;
+      if (bVar3) goto LAB_1436249ed;
     }
     local_78._padding_._0_1_ = '\0';
   }
 LAB_1436249ed:
-  if ((param_8) && (cVar3 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1), cVar3 != '\0')) {
+  if ((retrievePending) &&
+     (cVar2 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1), cVar2 != '\0')) {
     if ((char)local_78._padding_ != '\0') {
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,2);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,2);
       local_78._padding_._0_1_ = '\x01';
-      if (bVar4) goto LAB_143624a33;
+      if (bVar3) goto LAB_143624a33;
     }
     local_78._padding_._0_1_ = '\0';
   }
 LAB_143624a33:
   if ((in_stack_00000050 != '\0') &&
-     (cVar3 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1), cVar3 != '\0')) {
+     (cVar2 = (**(code **)(local_78._padding_ + 8))(&local_78,4,1), cVar2 != '\0')) {
     if ((char)local_78._padding_ != '\0') {
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,0);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,0);
       local_78._padding_._0_1_ = '\x01';
-      if (bVar4) goto LAB_143624a76;
+      if (bVar3) goto LAB_143624a76;
     }
     local_78._padding_._0_1_ = '\0';
   }
 LAB_143624a76:
   if ((local_78.m_taskResults == (bdTaskResult *)0x0) &&
      (local_78.m_taskResultRefs == (bdTaskResult **)0x0)) {
-    local_78.m_taskResults = (bdTaskResult *)CONCAT44(in_stack_0000002c,param_4);
-    local_78.m_maxResults = param_5;
+    local_78.m_taskResults = (bdTaskResult *)CONCAT44(in_stack_0000002c,maxApplications);
+    local_78.m_maxResults = offset;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -5027,9 +5055,9 @@ LAB_143624a76:
     local_78._padding_._0_1_ = '\0';
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_78);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamIDs,&local_78);
   bdTaskParams::~bdTaskParams(&local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamIDs;
 }
 
 
@@ -5040,7 +5068,7 @@ LAB_143624a76:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::acceptApplication(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
+bdTeams::acceptApplication(bdTeams *this,ulong64 teamID,bdUserAccountID *applicantID)
 
 {
   bool bVar1;
@@ -5056,10 +5084,10 @@ bdTeams::acceptApplication(bdTeams *this,ulong64 param_1,bdUserAccountID *param_
   
   local_d0[1] = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   bVar3 = false;
-  local_d0[2] = param_1;
-  if (param_2 == (bdUserAccountID *)0x0) {
+  local_d0[2] = teamID;
+  if (applicantID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::acceptApplication",0x716,
@@ -5078,7 +5106,7 @@ bdTeams::acceptApplication(bdTeams *this,ulong64 param_1,bdUserAccountID *param_
                  ,"bdTeams::acceptApplication",0x71a,
                  "Calling acceptApplication() with a NULL applicantID");
   }
-  if (param_2 == (bdUserAccountID *)0x0) {
+  if (applicantID == (bdUserAccountID *)0x0) {
 LAB_143621ca6:
     bVar1 = false;
   }
@@ -5105,7 +5133,7 @@ LAB_143621ca6:
       local_a8._36_4_ = local_a8._36_4_ + -1;
     }
     if (local_a8[0x10] != '\0') {
-      bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_a8._24_8_,(ulong64)param_2);
+      bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_a8._24_8_,(ulong64)applicantID);
       local_a8[0x10] = '\x01';
       if (bVar3) goto LAB_143621d36;
     }
@@ -5114,13 +5142,13 @@ LAB_143621ca6:
 LAB_143621d36:
   bdTaskParams::addContextUser((bdTaskParams *)local_a8,in_R9);
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_a8
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,(bdTaskParams *)local_a8)
+  ;
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_a8);
 LAB_143621d5d:
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_R9->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_R9->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -5131,7 +5159,7 @@ LAB_143621d5d:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::autoJoinTeam(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
+bdTeams::autoJoinTeam(bdTeams *this,ulong64 teamID,bdUserAccountID *userID)
 
 {
   char cVar1;
@@ -5146,15 +5174,15 @@ bdTeams::autoJoinTeam(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
   
   local_48 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_e8;
-  *(undefined8 *)param_1 = 0;
-  local_40 = param_1;
-  if (param_2 == (bdUserAccountID *)0x0) {
+  *(undefined8 *)teamID = 0;
+  local_40 = teamID;
+  if (userID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::autoJoinTeam",0x731,"Calling autoJoinTeam() with a NULL teamID");
     goto LAB_143622650;
   }
-  uVar3 = (undefined7)((ulonglong)param_2 >> 8);
+  uVar3 = (undefined7)((ulonglong)userID >> 8);
   bdTaskParams::bdTaskParams(&local_98,'\x03','D',0x400,0xffff);
   bdTaskParams::addContext(&local_98,this->m_context);
   cVar1 = (**(code **)(local_98._padding_ + 8))(&local_98,8,CONCAT71(uVar3,1));
@@ -5163,7 +5191,7 @@ bdTeams::autoJoinTeam(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
       local_98._padding_._4_4_ = local_98._padding_._4_4_ + -1;
     }
     if ((char)local_98._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_98._padding_,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_98._padding_,(ulong64)userID);
       local_98._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_143622626;
     }
@@ -5172,12 +5200,12 @@ bdTeams::autoJoinTeam(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
 LAB_143622626:
   bdTaskParams::addContextUser(&local_98,in_R9);
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_98);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_98);
   bdTaskParams::~bdTaskParams(&local_98);
 LAB_143622650:
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_R9->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_R9->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -5188,7 +5216,7 @@ LAB_143622650:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::rejectApplication(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
+bdTeams::rejectApplication(bdTeams *this,ulong64 teamID,bdUserAccountID *applicantID)
 
 {
   bool bVar1;
@@ -5204,10 +5232,10 @@ bdTeams::rejectApplication(bdTeams *this,ulong64 param_1,bdUserAccountID *param_
   
   local_d0[1] = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   bVar3 = false;
-  local_d0[2] = param_1;
-  if (param_2 == (bdUserAccountID *)0x0) {
+  local_d0[2] = teamID;
+  if (applicantID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::rejectApplication",0x748,
@@ -5226,7 +5254,7 @@ bdTeams::rejectApplication(bdTeams *this,ulong64 param_1,bdUserAccountID *param_
                  ,"bdTeams::rejectApplication",0x74c,
                  "Calling rejectApplication() with zero applicantID");
   }
-  if (param_2 == (bdUserAccountID *)0x0) {
+  if (applicantID == (bdUserAccountID *)0x0) {
 LAB_14362ab36:
     bVar1 = false;
   }
@@ -5253,7 +5281,7 @@ LAB_14362ab36:
       local_a8._36_4_ = local_a8._36_4_ + -1;
     }
     if (local_a8[0x10] != '\0') {
-      bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_a8._24_8_,(ulong64)param_2);
+      bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_a8._24_8_,(ulong64)applicantID);
       local_a8[0x10] = '\x01';
       if (bVar3) goto LAB_14362abc6;
     }
@@ -5262,13 +5290,13 @@ LAB_14362ab36:
 LAB_14362abc6:
   bdTaskParams::addContextUser((bdTaskParams *)local_a8,in_R9);
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_a8
-            );
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,(bdTaskParams *)local_a8)
+  ;
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_a8);
 LAB_14362abed:
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_R9->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_R9->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -5279,15 +5307,15 @@ LAB_14362abed:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::banMember(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2,void *param_3,uint param_4
-                  )
+bdTeams::banMember(bdTeams *this,ulong64 teamID,bdUserAccountID *bannedUserID,void *attachment,
+                  uint attachmentSize)
 
 {
   bool bVar1;
   char cVar2;
-  uint uVar3;
-  char *pcVar4;
-  undefined7 uVar5;
+  uint length;
+  char *pcVar3;
+  undefined7 uVar4;
   undefined4 in_stack_0000002c;
   uint in_stack_00000030;
   undefined1 auStackY_168 [32];
@@ -5305,58 +5333,59 @@ bdTeams::banMember(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2,void *
   
   local_c8 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_168;
-  *(undefined8 *)param_1 = 0;
-  local_c0 = param_1;
-  local_b8 = param_3;
-  if (param_2 == (bdUserAccountID *)0x0) {
+  *(undefined8 *)teamID = 0;
+  local_c0 = teamID;
+  local_b8 = attachment;
+  if (bannedUserID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::banMember",0x765,"Calling banMember() with a NULL teamID");
   }
   local_120 = 0;
-  pcVar4 = (char *)0x0;
+  pcVar3 = (char *)0x0;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_a8,&local_120);
-  bVar1 = bdUserAccountID::operator==(param_3,(bdUserAccountID *)local_a8);
+  bVar1 = bdUserAccountID::operator==(attachment,(bdUserAccountID *)local_a8);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_a8 + 0x38));
   bdReferencable::~bdReferencable((bdReferencable *)(local_a8 + 0x38));
   if (bVar1) {
-    pcVar4 = "teams";
+    pcVar3 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::banMember",0x769,"Calling banMember() with a NULL bannedUserID");
   }
-  uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
+  uVar4 = (undefined7)((ulonglong)pcVar3 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_118,'\x03','I',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_118,this->m_context);
-  cVar2 = (**(code **)(local_118._0_8_ + 8))(local_118,8,CONCAT71(uVar5,1));
+  cVar2 = (**(code **)(local_118._0_8_ + 8))(local_118,8,CONCAT71(uVar4,1));
   if (cVar2 != '\0') {
     if (local_f8 != false) {
       local_f4 = local_f4 + -1;
     }
     if (local_108 != false) {
-      bVar1 = bdByteBuffer::writeUInt64(local_100.m_ptr,(ulong64)param_2);
+      bVar1 = bdByteBuffer::writeUInt64(local_100.m_ptr,(ulong64)bannedUserID);
       local_108 = true;
       if (bVar1) goto LAB_143622866;
     }
     local_108 = false;
   }
 LAB_143622866:
-  bdTaskParams::addContextUser((bdTaskParams *)local_118,param_3);
-  if ((void *)CONCAT44(in_stack_0000002c,param_4) != (void *)0x0) {
-    uVar3 = 0x20;
+  bdTaskParams::addContextUser((bdTaskParams *)local_118,attachment);
+  if ((void *)CONCAT44(in_stack_0000002c,attachmentSize) != (void *)0x0) {
+    length = 0x20;
     if (in_stack_00000030 < 0x20) {
-      uVar3 = in_stack_00000030;
+      length = in_stack_00000030;
     }
     bdBufferParams::addBlob
-              ((bdBufferParams *)local_118,(void *)CONCAT44(in_stack_0000002c,param_4),uVar3);
+              ((bdBufferParams *)local_118,(void *)CONCAT44(in_stack_0000002c,attachmentSize),length
+              );
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
-             (bdTaskParams *)local_118);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,(bdTaskParams *)local_118
+            );
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_118);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)((longlong)param_3 + 0x38));
-  bdReferencable::~bdReferencable((bdReferencable *)((longlong)param_3 + 0x38));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)((longlong)attachment + 0x38));
+  bdReferencable::~bdReferencable((bdReferencable *)((longlong)attachment + 0x38));
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -5367,7 +5396,7 @@ LAB_143622866:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::unbanMember(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
+bdTeams::unbanMember(bdTeams *this,ulong64 teamID,bdUserAccountID *unbannedUserID)
 
 {
   bool bVar1;
@@ -5385,9 +5414,9 @@ bdTeams::unbanMember(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
   
   local_b8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_158;
-  *(undefined8 *)param_1 = 0;
-  local_b0 = param_1;
-  if (param_2 == (bdUserAccountID *)0x0) {
+  *(undefined8 *)teamID = 0;
+  local_b0 = teamID;
+  if (unbannedUserID == (bdUserAccountID *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::unbanMember",0x782,"Calling unbanMember() with a NULL teamID");
@@ -5413,7 +5442,8 @@ bdTeams::unbanMember(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
       local_108._padding_._4_4_ = local_108._padding_._4_4_ + -1;
     }
     if ((char)local_108._padding_ != '\0') {
-      bVar1 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_108._padding_,(ulong64)param_2);
+      bVar1 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_108._padding_,(ulong64)unbannedUserID)
+      ;
       local_108._padding_._0_1_ = '\x01';
       if (bVar1) goto LAB_14362d4dd;
     }
@@ -5422,11 +5452,11 @@ bdTeams::unbanMember(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
 LAB_14362d4dd:
   bdTaskParams::addContextUser(&local_108,in_R9);
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_108);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_108);
   bdTaskParams::~bdTaskParams(&local_108);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_R9->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_R9->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -5436,7 +5466,8 @@ LAB_14362d4dd:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::getBannedMembers
-          (bdTeams *this,ulong64 param_1,bdTeamBannedMember *param_2,uint param_3,uint param_4)
+          (bdTeams *this,ulong64 teamID,bdTeamBannedMember *bannedMembers,uint offset,
+          uint maxResults)
 
 {
   bdTaskResult *pbVar1;
@@ -5448,16 +5479,16 @@ bdTeams::getBannedMembers
   uint in_stack_00000030;
   bdTaskParams local_68;
   
-  *(undefined8 *)param_1 = 0;
-  pcVar4 = (char *)param_2;
-  if ((bdTaskResult *)CONCAT44(in_register_0000008c,param_3) == (bdTaskResult *)0x0) {
+  *(undefined8 *)teamID = 0;
+  pcVar4 = (char *)bannedMembers;
+  if ((bdTaskResult *)CONCAT44(in_register_0000008c,offset) == (bdTaskResult *)0x0) {
     pcVar4 = "teams";
-    bdLogMessage(param_3 + BD_LOG_ERROR,"err/","teams",
+    bdLogMessage(offset + BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getBannedMembers",0x79c,
                  "Calling getBannedMembers() with a NULL bannedMembers");
   }
-  if (param_2 == (bdTeamBannedMember *)0x0) {
+  if (bannedMembers == (bdTeamBannedMember *)0x0) {
     pcVar4 = "teams";
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
@@ -5473,7 +5504,7 @@ bdTeams::getBannedMembers
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,(ulong64)param_2);
+      bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,(ulong64)bannedMembers);
       local_68._padding_._0_1_ = '\x01';
       if (bVar3) goto LAB_143624d2b;
     }
@@ -5486,7 +5517,7 @@ LAB_143624d2b:
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,param_4);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,maxResults);
       local_68._padding_._0_1_ = '\x01';
       if (bVar3) goto LAB_143624d69;
     }
@@ -5507,7 +5538,7 @@ LAB_143624d69:
   }
 LAB_143624da9:
   if ((local_68.m_taskResults != (bdTaskResult *)0x0) ||
-     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_0000008c,param_3),
+     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_0000008c,offset),
      local_68.m_taskResultRefs != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
@@ -5518,9 +5549,9 @@ LAB_143624da9:
   }
   local_68.m_taskResults = pbVar1;
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_68);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_68);
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -5531,14 +5562,14 @@ LAB_143624da9:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::blockApplication(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2,uint param_3)
+bdTeams::blockApplication(bdTeams *this,ulong64 teamID,bdUserAccountID *applicantID,uint blockUntil)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
   undefined4 in_register_0000008c;
-  bdUserAccountID *pbVar4;
+  bdUserAccountID *userID;
   uint in_stack_00000028;
   undefined1 auStackY_e8 [32];
   undefined1 local_98 [16];
@@ -5551,12 +5582,12 @@ bdTeams::blockApplication(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2
   bdUserAccountID *local_38;
   ulonglong local_30;
   
-  pbVar4 = (bdUserAccountID *)CONCAT44(in_register_0000008c,param_3);
+  userID = (bdUserAccountID *)CONCAT44(in_register_0000008c,blockUntil);
   local_48 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_e8;
-  *(undefined8 *)param_1 = 0;
-  local_40 = param_1;
-  local_38 = pbVar4;
+  *(undefined8 *)teamID = 0;
+  local_40 = teamID;
+  local_38 = userID;
   bdTaskParams::bdTaskParams((bdTaskParams *)local_98,'\x03','L',0x400,0xffff);
   bdBufferParams::addString((bdBufferParams *)local_98,this->m_context,0x10);
   cVar1 = (**(code **)(local_98._0_8_ + 8))(local_98,8,1);
@@ -5565,14 +5596,14 @@ bdTeams::blockApplication(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2
       local_74 = local_74 + -1;
     }
     if (local_88 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_80.m_ptr,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64(local_80.m_ptr,(ulong64)applicantID);
       local_88 = true;
       if (bVar2) goto LAB_143622a2a;
     }
     local_88 = false;
   }
 LAB_143622a2a:
-  bdTaskParams::addContextUser((bdTaskParams *)local_98,pbVar4);
+  bdTaskParams::addContextUser((bdTaskParams *)local_98,userID);
   cVar1 = (**(code **)(local_98._0_8_ + 8))(local_98,4,1);
   if (cVar1 != '\0') {
     if (local_78 != false) {
@@ -5587,7 +5618,7 @@ LAB_143622a2a:
   }
 LAB_143622a74:
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,
                      (bdTaskParams *)local_98);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","teams",
@@ -5595,9 +5626,9 @@ LAB_143622a74:
                  ,"bdTeams::blockApplication",0x7be,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_98);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&pbVar4->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&pbVar4->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userID->field_0x38);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -5608,7 +5639,7 @@ LAB_143622a74:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::unblockApplication(bdTeams *this,ulong64 param_1,bdUserAccountID *param_2)
+bdTeams::unblockApplication(bdTeams *this,ulong64 teamID,bdUserAccountID *applicantID)
 
 {
   char cVar1;
@@ -5627,8 +5658,8 @@ bdTeams::unblockApplication(bdTeams *this,ulong64 param_1,bdUserAccountID *param
   
   local_48 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_e8;
-  *(undefined8 *)param_1 = 0;
-  local_40 = param_1;
+  *(undefined8 *)teamID = 0;
+  local_40 = teamID;
   bdTaskParams::bdTaskParams((bdTaskParams *)local_98,'\x03','N',0x400,0xffff);
   bdBufferParams::addString((bdBufferParams *)local_98,this->m_context,0x10);
   cVar1 = (**(code **)(local_98._0_8_ + 8))(local_98,8,1);
@@ -5637,7 +5668,7 @@ bdTeams::unblockApplication(bdTeams *this,ulong64 param_1,bdUserAccountID *param
       local_74 = local_74 + -1;
     }
     if (local_88 != false) {
-      bVar2 = bdByteBuffer::writeUInt64(local_80.m_ptr,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64(local_80.m_ptr,(ulong64)applicantID);
       local_88 = true;
       if (bVar2) goto LAB_14362d685;
     }
@@ -5646,7 +5677,7 @@ bdTeams::unblockApplication(bdTeams *this,ulong64 param_1,bdUserAccountID *param
 LAB_14362d685:
   bdTaskParams::addContextUser((bdTaskParams *)local_98,in_R9);
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,
                      (bdTaskParams *)local_98);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","teams",
@@ -5656,7 +5687,7 @@ LAB_14362d685:
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_98);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&in_R9->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&in_R9->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -5668,9 +5699,10 @@ LAB_14362d685:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::searchTeamsV2
-          (bdTeams *this,bdTeamInfoV2 *param_1,bdUserAccountID *param_2,uint param_3,uint param_4,
-          uint param_5,ulong64 *param_6,bdTeamSearchFilter *param_7,bdTeamSearchFilter *param_8,
-          uint param_9,uint param_10,char *param_11,char *param_12,bool param_13)
+          (bdTeams *this,bdTeamInfoV2 *teamInfos,bdUserAccountID *searchingUserID,uint numOtherUsers
+          ,uint numProfileFilters,uint numTeamsFilter,ulong64 *otherUsers,
+          bdTeamSearchFilter *publicProfileFilter,bdTeamSearchFilter *teamsFilter,uint offset,
+          uint maxResults,char *orderByColumn,char *sortOrder,bool getCurrentTeams)
 
 {
   bool bVar1;
@@ -5702,15 +5734,15 @@ bdTeams::searchTeamsV2
   bdReferencable local_60;
   ulonglong local_48;
   
-  this_00 = (bdUserAccountID *)CONCAT44(in_register_0000008c,param_3);
+  this_00 = (bdUserAccountID *)CONCAT44(in_register_0000008c,numOtherUsers);
   local_b8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_128;
-  local_c8 = CONCAT44(in_stack_00000054,param_9);
-  *(undefined8 *)param_1 = 0;
+  local_c8 = CONCAT44(in_stack_00000054,offset);
+  *(undefined8 *)teamInfos = 0;
   local_d8 = 0;
   local_d0 = this;
-  local_c0 = param_2;
-  local_b0 = param_1;
+  local_c0 = searchingUserID;
+  local_b0 = teamInfos;
   local_a8 = this_00;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_98,&local_d8);
   bVar1 = bdUserAccountID::operator==(this_00,(bdUserAccountID *)local_98);
@@ -5722,7 +5754,7 @@ bdTeams::searchTeamsV2
                  ,"bdTeams::searchTeamsV2",0x7ea,
                  " Calling searchTeamsV2() with a NULL searchingUserID");
   }
-  if (param_11._0_4_ == (atomic<int>)0x0) {
+  if (orderByColumn._0_4_ == (atomic<int>)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::searchTeamsV2",0x7ee,"Calling searchTeamsV2() with a zero maxResults");
@@ -5731,7 +5763,7 @@ bdTeams::searchTeamsV2
   uVar6 = 0;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_98,&local_d8);
   bVar1 = bdUserAccountID::operator!=(this_00,(bdUserAccountID *)local_98);
-  if ((bVar1) && (param_11._0_4_ != (atomic<int>)0x0)) {
+  if ((bVar1) && (orderByColumn._0_4_ != (atomic<int>)0x0)) {
     bVar1 = true;
   }
   else {
@@ -5755,7 +5787,7 @@ bdTeams::searchTeamsV2
       local_74 = local_74 + -1;
     }
     if (local_88 != false) {
-      bVar1 = bdByteBuffer::writeUInt32(local_80.m_ptr,param_10);
+      bVar1 = bdByteBuffer::writeUInt32(local_80.m_ptr,maxResults);
       local_88 = true;
       if (bVar1) goto LAB_14362b702;
     }
@@ -5768,16 +5800,16 @@ LAB_14362b702:
       local_74 = local_74 + -1;
     }
     if (local_88 != false) {
-      bVar1 = bdByteBuffer::writeUInt32(local_80.m_ptr,(uint)param_11._0_4_);
+      bVar1 = bdByteBuffer::writeUInt32(local_80.m_ptr,(uint)orderByColumn._0_4_);
       local_88 = true;
       if (bVar1) goto LAB_14362b740;
     }
     local_88 = false;
   }
 LAB_14362b740:
-  bdBufferParams::addString((bdBufferParams *)local_98,param_12,0x40);
+  bdBufferParams::addString((bdBufferParams *)local_98,sortOrder,0x40);
   bdBufferParams::addString
-            ((bdBufferParams *)local_98,(char *)CONCAT71(in_stack_00000071,param_13),5);
+            ((bdBufferParams *)local_98,(char *)CONCAT71(in_stack_00000071,getCurrentTeams),5);
   cVar2 = (**(code **)(local_98._0_8_ + 8))(local_98,1,1);
   if (cVar2 != '\0') {
     if (local_78 != false) {
@@ -5792,20 +5824,20 @@ LAB_14362b740:
   }
 LAB_14362b7a6:
   cVar2 = (**(code **)(local_98._0_8_ + 8))(local_98,4,1);
-  uVar4 = (ulonglong)param_4;
+  uVar4 = (ulonglong)numProfileFilters;
   if (cVar2 != '\0') {
     if (local_78 != false) {
       local_74 = local_74 + -1;
     }
     if (local_88 != false) {
-      bVar1 = bdByteBuffer::writeUInt32(local_80.m_ptr,param_4);
+      bVar1 = bdByteBuffer::writeUInt32(local_80.m_ptr,numProfileFilters);
       local_88 = true;
       if (bVar1) goto LAB_14362b7e6;
     }
     local_88 = false;
   }
 LAB_14362b7e6:
-  if (param_4 != 0) {
+  if (numProfileFilters != 0) {
     do {
       cVar2 = (**(code **)(local_98._0_8_ + 8))(local_98,8,1);
       if (cVar2 != '\0') {
@@ -5813,33 +5845,33 @@ LAB_14362b7e6:
           local_74 = local_74 + -1;
         }
         if (local_88 != false) {
-          bVar1 = bdByteBuffer::writeUInt64(local_80.m_ptr,*(ulong64 *)param_7);
+          bVar1 = bdByteBuffer::writeUInt64(local_80.m_ptr,*(ulong64 *)publicProfileFilter);
           local_88 = true;
           if (bVar1) goto LAB_14362b828;
         }
         local_88 = false;
       }
 LAB_14362b828:
-      param_7 = (bdTeamSearchFilter *)&param_7->field_0x8;
+      publicProfileFilter = (bdTeamSearchFilter *)&publicProfileFilter->field_0x8;
       uVar4 = uVar4 - 1;
     } while (uVar4 != 0);
   }
   cVar2 = (**(code **)(local_98._0_8_ + 8))(local_98,4,1);
-  uVar4 = (ulonglong)param_5;
+  uVar4 = (ulonglong)numTeamsFilter;
   if (cVar2 != '\0') {
     if (local_78 != false) {
       local_74 = local_74 + -1;
     }
     if (local_88 != false) {
-      bVar1 = bdByteBuffer::writeUInt32(local_80.m_ptr,param_5);
+      bVar1 = bdByteBuffer::writeUInt32(local_80.m_ptr,numTeamsFilter);
       local_88 = true;
       if (bVar1) goto LAB_14362b872;
     }
     local_88 = false;
   }
 LAB_14362b872:
-  if (param_5 != 0) {
-    pbVar5 = (bdSerializable *)&param_8->field_0x10;
+  if (numTeamsFilter != 0) {
+    pbVar5 = (bdSerializable *)&teamsFilter->field_0x10;
     do {
       bdBufferParams::addSerializable((bdBufferParams *)local_98,pbVar5);
       pbVar5 = pbVar5 + 6;
@@ -5847,20 +5879,20 @@ LAB_14362b872:
     } while (uVar4 != 0);
   }
   cVar2 = (**(code **)(local_98._0_8_ + 8))(local_98,4,1);
-  uVar4 = (ulonglong)param_6 & 0xffffffff;
+  uVar4 = (ulonglong)otherUsers & 0xffffffff;
   if (cVar2 != '\0') {
     if (local_78 != false) {
       local_74 = local_74 + -1;
     }
     if (local_88 != false) {
-      bVar1 = bdByteBuffer::writeUInt32(local_80.m_ptr,(uint)param_6);
+      bVar1 = bdByteBuffer::writeUInt32(local_80.m_ptr,(uint)otherUsers);
       local_88 = true;
       if (bVar1) goto LAB_14362b8d3;
     }
     local_88 = false;
   }
 LAB_14362b8d3:
-  if ((uint)param_6 != 0) {
+  if ((uint)otherUsers != 0) {
     pbVar5 = (bdSerializable *)(local_c8 + 0x10);
     do {
       bdBufferParams::addSerializable((bdBufferParams *)local_98,pbVar5);
@@ -5871,7 +5903,7 @@ LAB_14362b8d3:
   if ((local_68 == (bdUserAccountID *)0x0) &&
      ((bdTaskResult **)local_60._padding_ == (bdTaskResult **)0x0)) {
     local_68 = local_c0;
-    local_60.m_refCount.m_value = param_11._0_4_;
+    local_60.m_refCount.m_value = orderByColumn._0_4_;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -5881,7 +5913,7 @@ LAB_14362b8d3:
     local_88 = false;
   }
   bVar3 = bdRemoteTaskManager::startTask
-                    (local_d0->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+                    (local_d0->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamInfos,
                      (bdTaskParams *)local_98);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","teams",
@@ -5892,7 +5924,7 @@ LAB_14362b8d3:
 LAB_14362ba01:
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&this_00->field_0x38);
   bdReferencable::~bdReferencable((bdReferencable *)&this_00->field_0x38);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamInfos;
 }
 
 
@@ -5904,10 +5936,10 @@ LAB_14362ba01:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::searchTeamsV3
-          (bdTeams *this,bdTeamInfoV2 *param_1,bdUserAccountID *param_2,ulong64 *param_3,
-          uint param_4,bdTeamSearchFilter *param_5,uint param_6,bdTeamSearchFilter *param_7,
-          uint param_8,bdTeamSearchOrdering *param_9,uint param_10,uint param_11,uint param_12,
-          bool param_13)
+          (bdTeams *this,bdTeamInfoV2 *results,bdUserAccountID *searchingUserID,ulong64 *otherUsers,
+          uint numOtherUsers,bdTeamSearchFilter *publicProfileFilter,uint numProfileFilters,
+          bdTeamSearchFilter *teamsFilter,uint numTeamsFilter,bdTeamSearchOrdering *orderBy,
+          uint numOrderBy,uint offset,uint maxResults,bool getCurrentTeams)
 
 {
   bool bVar1;
@@ -5946,17 +5978,17 @@ bdTeams::searchTeamsV3
   
   local_b0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  puVar6 = (ulong64 *)CONCAT44(in_stack_0000002c,param_4);
-  local_c8 = CONCAT44(in_stack_0000004c,param_8);
-  *(undefined8 *)param_1 = 0;
+  puVar6 = (ulong64 *)CONCAT44(in_stack_0000002c,numOtherUsers);
+  local_c8 = CONCAT44(in_stack_0000004c,numTeamsFilter);
+  *(undefined8 *)results = 0;
   local_d8 = 1;
   local_d0 = 0;
-  local_c0 = param_2;
+  local_c0 = searchingUserID;
   local_b8 = this;
-  local_a8 = param_1;
-  local_a0 = param_3;
+  local_a8 = results;
+  local_a0 = otherUsers;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_98,&local_d0);
-  bVar1 = bdUserAccountID::operator!=((bdUserAccountID *)param_3,(bdUserAccountID *)local_98);
+  bVar1 = bdUserAccountID::operator!=((bdUserAccountID *)otherUsers,(bdUserAccountID *)local_98);
   bdHandleAssert(bVar1,"(searchingUserID != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::searchTeamsV3",0x830,
@@ -5964,21 +5996,21 @@ bdTeams::searchTeamsV3
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_98 + 0x38));
   bdReferencable::~bdReferencable((bdReferencable *)(local_98 + 0x38));
   pcVar7 = "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp";
-  bdHandleAssert(_param_13 != 0,"(maxResults > 0)",
+  bdHandleAssert(_getCurrentTeams != 0,"(maxResults > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::searchTeamsV3",0x831,"Cannot call searchTeams() with a zero maxResults")
   ;
   uVar8 = (undefined7)((ulonglong)pcVar7 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_128,'\x03',0x80,0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_128,this->m_context);
-  bdTaskParams::addContextUser((bdTaskParams *)local_128,(bdUserAccountID *)param_3);
+  bdTaskParams::addContextUser((bdTaskParams *)local_128,(bdUserAccountID *)otherUsers);
   cVar2 = (**(code **)(local_128._0_8_ + 8))(local_128,4,CONCAT71(uVar8,1));
   if (cVar2 != '\0') {
     if (local_108 != false) {
       local_104 = local_104 + -1;
     }
     if (local_118 != false) {
-      bVar1 = bdByteBuffer::writeUInt32(local_110.m_ptr,param_12);
+      bVar1 = bdByteBuffer::writeUInt32(local_110.m_ptr,maxResults);
       local_118 = true;
       if (bVar1) goto LAB_14362bd44;
     }
@@ -5991,7 +6023,7 @@ LAB_14362bd44:
       local_104 = local_104 + -1;
     }
     if (local_118 != false) {
-      bVar1 = bdByteBuffer::writeUInt32(local_110.m_ptr,_param_13);
+      bVar1 = bdByteBuffer::writeUInt32(local_110.m_ptr,_getCurrentTeams);
       local_118 = true;
       if (bVar1) goto LAB_14362bd8a;
     }
@@ -5999,21 +6031,21 @@ LAB_14362bd44:
   }
 LAB_14362bd8a:
   cVar2 = (**(code **)(local_128._0_8_ + 8))(local_128,4,1);
-  uVar5 = (ulonglong)param_11;
+  uVar5 = (ulonglong)offset;
   if (cVar2 != '\0') {
     if (local_108 != false) {
       local_104 = local_104 + -1;
     }
     if (local_118 != false) {
-      bVar1 = bdByteBuffer::writeUInt32(local_110.m_ptr,param_11);
+      bVar1 = bdByteBuffer::writeUInt32(local_110.m_ptr,offset);
       local_118 = true;
       if (bVar1) goto LAB_14362bdd5;
     }
     local_118 = false;
   }
 LAB_14362bdd5:
-  if (param_11 != 0) {
-    pbVar4 = (bdSerializable *)(CONCAT44(in_stack_0000005c,param_10) + 0x10);
+  if (offset != 0) {
+    pbVar4 = (bdSerializable *)(CONCAT44(in_stack_0000005c,numOrderBy) + 0x10);
     do {
       bdBufferParams::addSerializable((bdBufferParams *)local_128,pbVar4);
       pbVar4 = (bdSerializable *)&pbVar4[3].field_0x18;
@@ -6034,20 +6066,20 @@ LAB_14362bdd5:
   }
 LAB_14362be3e:
   cVar2 = (**(code **)(local_128._0_8_ + 8))(local_128,4,1);
-  uVar5 = (ulonglong)param_5 & 0xffffffff;
+  uVar5 = (ulonglong)publicProfileFilter & 0xffffffff;
   if (cVar2 != '\0') {
     if (local_108 != false) {
       local_104 = local_104 + -1;
     }
     if (local_118 != false) {
-      bVar1 = bdByteBuffer::writeUInt32(local_110.m_ptr,(uint)param_5);
+      bVar1 = bdByteBuffer::writeUInt32(local_110.m_ptr,(uint)publicProfileFilter);
       local_118 = true;
       if (bVar1) goto LAB_14362be89;
     }
     local_118 = false;
   }
 LAB_14362be89:
-  if ((uint)param_5 != 0) {
+  if ((uint)publicProfileFilter != 0) {
     do {
       cVar2 = (**(code **)(local_128._0_8_ + 8))(local_128,8,1);
       if (cVar2 != '\0') {
@@ -6067,21 +6099,21 @@ LAB_14362bed3:
     } while (uVar5 != 0);
   }
   cVar2 = (**(code **)(local_128._0_8_ + 8))(local_128,4,1);
-  uVar5 = (ulonglong)param_7 & 0xffffffff;
+  uVar5 = (ulonglong)teamsFilter & 0xffffffff;
   if (cVar2 != '\0') {
     if (local_108 != false) {
       local_104 = local_104 + -1;
     }
     if (local_118 != false) {
-      bVar1 = bdByteBuffer::writeUInt32(local_110.m_ptr,(uint)param_7);
+      bVar1 = bdByteBuffer::writeUInt32(local_110.m_ptr,(uint)teamsFilter);
       local_118 = true;
       if (bVar1) goto LAB_14362bf28;
     }
     local_118 = false;
   }
 LAB_14362bf28:
-  if ((uint)param_7 != 0) {
-    pbVar4 = (bdSerializable *)(CONCAT44(in_stack_0000003c,param_6) + 0x10);
+  if ((uint)teamsFilter != 0) {
+    pbVar4 = (bdSerializable *)(CONCAT44(in_stack_0000003c,numProfileFilters) + 0x10);
     do {
       bdBufferParams::addSerializable((bdBufferParams *)local_128,pbVar4);
       pbVar4 = pbVar4 + 6;
@@ -6089,20 +6121,20 @@ LAB_14362bf28:
     } while (uVar5 != 0);
   }
   cVar2 = (**(code **)(local_128._0_8_ + 8))(local_128,4,1);
-  uVar5 = (ulonglong)param_9 & 0xffffffff;
+  uVar5 = (ulonglong)orderBy & 0xffffffff;
   if (cVar2 != '\0') {
     if (local_108 != false) {
       local_104 = local_104 + -1;
     }
     if (local_118 != false) {
-      bVar1 = bdByteBuffer::writeUInt32(local_110.m_ptr,(uint)param_9);
+      bVar1 = bdByteBuffer::writeUInt32(local_110.m_ptr,(uint)orderBy);
       local_118 = true;
       if (bVar1) goto LAB_14362bf95;
     }
     local_118 = false;
   }
 LAB_14362bf95:
-  if ((uint)param_9 != 0) {
+  if ((uint)orderBy != 0) {
     pbVar4 = (bdSerializable *)(local_c8 + 0x10);
     do {
       bdBufferParams::addSerializable((bdBufferParams *)local_128,pbVar4);
@@ -6112,7 +6144,7 @@ LAB_14362bf95:
   }
   if ((local_f8 == (bdUserAccountID *)0x0) && (local_f0 == (bdTaskResult **)0x0)) {
     local_f8 = local_c0;
-    local_e8 = _param_13;
+    local_e8 = _getCurrentTeams;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -6122,7 +6154,7 @@ LAB_14362bf95:
     local_118 = false;
   }
   bVar3 = bdRemoteTaskManager::startTask
-                    (local_b8->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+                    (local_b8->m_remoteTaskManager,(bdReference<bdRemoteTask> *)results,
                      (bdTaskParams *)local_128);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","teams",
@@ -6130,9 +6162,9 @@ LAB_14362bf95:
                  ,"bdTeams::searchTeamsV3",0x858,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_128);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(param_3 + 7));
-  bdReferencable::~bdReferencable((bdReferencable *)(param_3 + 7));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(otherUsers + 7));
+  bdReferencable::~bdReferencable((bdReferencable *)(otherUsers + 7));
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
 }
 
 
@@ -6141,18 +6173,18 @@ LAB_14362bf95:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::setTeamAutoJoin(bdTeams *this,ulong64 param_1,bool param_2)
+bdTeams::setTeamAutoJoin(bdTeams *this,ulong64 teamID,bool enableTeamAutoJoin)
 
 {
   char cVar1;
   bool bVar2;
   undefined7 in_register_00000081;
-  ulong64 uVar3;
+  ulong64 u;
   bool in_R9B;
   bdTaskParams local_68;
   
-  uVar3 = CONCAT71(in_register_00000081,param_2);
-  *(undefined8 *)param_1 = 0;
+  u = CONCAT71(in_register_00000081,enableTeamAutoJoin);
+  *(undefined8 *)teamID = 0;
   bdTaskParams::bdTaskParams(&local_68,'\x03','[',0x400,0xffff);
   bdTaskParams::addContext(&local_68,this->m_context);
   cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,8,CONCAT71(in_register_00000081,1));
@@ -6161,7 +6193,7 @@ bdTeams::setTeamAutoJoin(bdTeams *this,ulong64 param_1,bool param_2)
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,uVar3);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,u);
       local_68._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_14362d13a;
     }
@@ -6182,9 +6214,9 @@ LAB_14362d13a:
   }
 LAB_14362d179:
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_68);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_68);
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -6193,7 +6225,7 @@ LAB_14362d179:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::getTeamAutoJoin(bdTeams *this,ulong64 param_1,bdTeamAutoJoinInfo *param_2)
+bdTeams::getTeamAutoJoin(bdTeams *this,ulong64 teamID,bdTeamAutoJoinInfo *autoJoinEnabled)
 
 {
   char cVar1;
@@ -6202,15 +6234,15 @@ bdTeams::getTeamAutoJoin(bdTeams *this,ulong64 param_1,bdTeamAutoJoinInfo *param
   longlong in_R9;
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   if (in_R9 == 0) {
     bdLogMessage(BD_LOG_ERROR,"err/","teams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getTeamAutoJoin",0x874,
                  "Calling getTeamAutoJoin() with a NULL autoJoinEnabled");
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
-  uVar3 = (undefined7)((ulonglong)param_2 >> 8);
+  uVar3 = (undefined7)((ulonglong)autoJoinEnabled >> 8);
   bdTaskParams::bdTaskParams(&local_58,'\x03','\\',0x400,0xffff);
   bdTaskParams::addContext(&local_58,this->m_context);
   cVar1 = (**(code **)(local_58._padding_ + 8))(&local_58,8,CONCAT71(uVar3,1));
@@ -6219,7 +6251,8 @@ bdTeams::getTeamAutoJoin(bdTeams *this,ulong64 param_1,bdTeamAutoJoinInfo *param
       local_58._padding_._4_4_ = local_58._padding_._4_4_ + -1;
     }
     if ((char)local_58._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_58._padding_,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_58._padding_,(ulong64)autoJoinEnabled)
+      ;
       local_58._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_143628398;
     }
@@ -6238,9 +6271,9 @@ LAB_143628398:
     local_58._padding_._0_1_ = '\0';
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_58);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -6249,7 +6282,7 @@ LAB_143628398:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTeams::setTeamLeaderboard(bdTeams *this,ulong64 param_1,uint param_2)
+bdTeams::setTeamLeaderboard(bdTeams *this,ulong64 teamID,uint leaderboardID)
 
 {
   char cVar1;
@@ -6259,8 +6292,8 @@ bdTeams::setTeamLeaderboard(bdTeams *this,ulong64 param_1,uint param_2)
   uint in_R9D;
   bdTaskParams local_68;
   
-  *(undefined8 *)param_1 = 0;
-  uVar3 = (undefined7)(CONCAT44(in_register_00000084,param_2) >> 8);
+  *(undefined8 *)teamID = 0;
+  uVar3 = (undefined7)(CONCAT44(in_register_00000084,leaderboardID) >> 8);
   bdTaskParams::bdTaskParams(&local_68,'\x03','d',0x400,0xffff);
   cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,8,CONCAT71(uVar3,1));
   if (cVar1 != '\0') {
@@ -6269,7 +6302,8 @@ bdTeams::setTeamLeaderboard(bdTeams *this,ulong64 param_1,uint param_2)
     }
     if ((char)local_68._padding_ != '\0') {
       bVar2 = bdByteBuffer::writeUInt64
-                        ((bdByteBuffer *)local_68._padding_,CONCAT44(in_register_00000084,param_2));
+                        ((bdByteBuffer *)local_68._padding_,
+                         CONCAT44(in_register_00000084,leaderboardID));
       local_68._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_14362d29c;
     }
@@ -6290,9 +6324,9 @@ LAB_14362d29c:
   }
 LAB_14362d2d9:
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_68);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_68);
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -6300,7 +6334,7 @@ LAB_14362d2d9:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReference<bdRemoteTask> __thiscall bdTeams::deleteTeamLeaderboard(bdTeams *this,ulong64 param_1)
+bdReference<bdRemoteTask> __thiscall bdTeams::deleteTeamLeaderboard(bdTeams *this,ulong64 teamID)
 
 {
   char cVar1;
@@ -6309,7 +6343,7 @@ bdReference<bdRemoteTask> __thiscall bdTeams::deleteTeamLeaderboard(bdTeams *thi
   undefined7 uVar3;
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)teamID = 0;
   uVar3 = (undefined7)(in_R8 >> 8);
   bdTaskParams::bdTaskParams(&local_58,'\x03','e',0x400,0xffff);
   cVar1 = (**(code **)(local_58._padding_ + 8))(&local_58,8,CONCAT71(uVar3,1));
@@ -6326,9 +6360,9 @@ bdReference<bdRemoteTask> __thiscall bdTeams::deleteTeamLeaderboard(bdTeams *thi
   }
 LAB_143623fcc:
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_58);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -6338,7 +6372,7 @@ LAB_143623fcc:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::readTeamLeaderboard
-          (bdTeams *this,ulong64 param_1,ulong64 param_2,bdStatsInfo *param_3,uint param_4)
+          (bdTeams *this,ulong64 teamID,ulong64 firstRank,bdStatsInfo *statsResults,uint maxResults)
 
 {
   char cVar1;
@@ -6348,8 +6382,8 @@ bdTeams::readTeamLeaderboard
   uint in_stack_00000030;
   bdTaskParams local_68;
   
-  *(undefined8 *)param_1 = 0;
-  uVar3 = (undefined7)(param_2 >> 8);
+  *(undefined8 *)teamID = 0;
+  uVar3 = (undefined7)(firstRank >> 8);
   bdTaskParams::bdTaskParams(&local_68,'\x03','f',0x400,0xffff);
   cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,8,CONCAT71(uVar3,1));
   if (cVar1 != '\0') {
@@ -6357,7 +6391,7 @@ bdTeams::readTeamLeaderboard
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,param_2);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,firstRank);
       local_68._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_14362a86c;
     }
@@ -6370,7 +6404,7 @@ LAB_14362a86c:
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,(ulong64)param_3);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_68._padding_,(ulong64)statsResults);
       local_68._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_14362a8aa;
     }
@@ -6392,7 +6426,7 @@ LAB_14362a8aa:
 LAB_14362a8ea:
   if ((local_68.m_taskResults == (bdTaskResult *)0x0) &&
      (local_68.m_taskResultRefs == (bdTaskResult **)0x0)) {
-    local_68.m_taskResults = (bdTaskResult *)CONCAT44(in_stack_0000002c,param_4);
+    local_68.m_taskResults = (bdTaskResult *)CONCAT44(in_stack_0000002c,maxResults);
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -6402,9 +6436,9 @@ LAB_14362a8ea:
     local_68._padding_._0_1_ = '\0';
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_68);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_68);
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 
@@ -6414,7 +6448,7 @@ LAB_14362a8ea:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::getMostPopularTeams
-          (bdTeams *this,bdTeamInfoWithAutoJoin *param_1,uint param_2,uint param_3)
+          (bdTeams *this,bdTeamInfoWithAutoJoin *teamInfos,uint maxResults,uint offset)
 
 {
   bdTaskResult *pbVar1;
@@ -6426,8 +6460,8 @@ bdTeams::getMostPopularTeams
   uint in_stack_00000028;
   bdTaskParams local_68;
   
-  *(undefined8 *)param_1 = 0;
-  uVar5 = (undefined7)(CONCAT44(in_register_00000084,param_2) >> 8);
+  *(undefined8 *)teamInfos = 0;
+  uVar5 = (undefined7)(CONCAT44(in_register_00000084,maxResults) >> 8);
   bdTaskParams::bdTaskParams(&local_68,'\x03','h',0x400,0xffff);
   bdTaskParams::addContext(&local_68,this->m_context);
   cVar3 = (**(code **)(local_68._padding_ + 8))(&local_68,4,CONCAT71(uVar5,1));
@@ -6436,7 +6470,7 @@ bdTeams::getMostPopularTeams
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,param_3);
+      bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,offset);
       local_68._padding_._0_1_ = '\x01';
       if (bVar4) goto LAB_1436271d8;
     }
@@ -6457,7 +6491,7 @@ LAB_1436271d8:
   }
 LAB_143627216:
   if ((local_68.m_taskResults != (bdTaskResult *)0x0) ||
-     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_00000084,param_2), uVar2 = param_3,
+     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_00000084,maxResults), uVar2 = offset,
      local_68.m_taskResultRefs != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
@@ -6470,9 +6504,9 @@ LAB_143627216:
   local_68.m_maxResults = uVar2;
   local_68.m_taskResults = pbVar1;
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_68);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamInfos,&local_68);
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamInfos;
 }
 
 
@@ -6482,45 +6516,45 @@ LAB_143627216:
 
 bdReference<bdRemoteTask> __thiscall
 bdTeams::getTeamMembersFromUserList
-          (bdTeams *this,ulong64 param_1,bdUserAccountID *param_2,uint param_3,bdTeamMember *param_4
-          )
+          (bdTeams *this,ulong64 teamID,bdUserAccountID *userIDs,uint numberOfUserIDs,
+          bdTeamMember *teamMemberResults)
 
 {
   char cVar1;
   bool bVar2;
-  bdUserAccountID *pbVar3;
-  ulonglong uVar4;
-  char *pcVar5;
-  undefined7 uVar6;
+  bdUserAccountID *userID;
+  ulonglong uVar3;
+  char *pcVar4;
+  undefined7 uVar5;
   undefined4 in_register_0000008c;
   longlong in_stack_00000030;
   bdTaskParams local_78;
   
-  pbVar3 = (bdUserAccountID *)CONCAT44(in_register_0000008c,param_3);
-  *(undefined8 *)param_1 = 0;
-  bdHandleAssert(pbVar3 != (bdUserAccountID *)0x0,"(userIDs != BD_NULL)",
+  userID = (bdUserAccountID *)CONCAT44(in_register_0000008c,numberOfUserIDs);
+  *(undefined8 *)teamID = 0;
+  bdHandleAssert(userID != (bdUserAccountID *)0x0,"(userIDs != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getTeamMembersFromUserList",0x8cb,
                  "Cannot call getTeamMembersFromUserList() with a NULL userIDs");
-  pcVar5 = "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp";
+  pcVar4 = "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp";
   bdHandleAssert(in_stack_00000030 != 0,"(teamMemberResults != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdteams\\bdteams.cpp"
                  ,"bdTeams::getTeamMembersFromUserList",0x8cc,
                  "Cannot call getTeamMembersFromUserList() with a NULL teamMemberResults");
-  uVar4 = (ulonglong)param_4 & 0xffffffff;
-  if ((uint)param_4 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  uVar3 = (ulonglong)teamMemberResults & 0xffffffff;
+  if ((uint)teamMemberResults == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
   }
-  uVar6 = (undefined7)((ulonglong)pcVar5 >> 8);
+  uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
   bdTaskParams::bdTaskParams(&local_78,'\x03','\x7f',0x400,0xffff);
   bdTaskParams::addContext(&local_78,this->m_context);
-  cVar1 = (**(code **)(local_78._padding_ + 8))(&local_78,8,CONCAT71(uVar6,1));
+  cVar1 = (**(code **)(local_78._padding_ + 8))(&local_78,8,CONCAT71(uVar5,1));
   if (cVar1 != '\0') {
     if ((char)local_78._padding_ != '\0') {
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_78._padding_,(ulong64)param_2);
+      bVar2 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_78._padding_,(ulong64)userIDs);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_143628fda;
     }
@@ -6533,23 +6567,23 @@ LAB_143628fda:
       local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
     }
     if ((char)local_78._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,(uint)param_4);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_78._padding_,(uint)teamMemberResults);
       local_78._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_143629017;
     }
     local_78._padding_._0_1_ = '\0';
   }
 LAB_143629017:
-  if ((uint)param_4 != 0) {
+  if ((uint)teamMemberResults != 0) {
     do {
-      bdTaskParams::addContextUser(&local_78,pbVar3);
-      pbVar3 = pbVar3 + 1;
-      uVar4 = uVar4 - 1;
-    } while (uVar4 != 0);
+      bdTaskParams::addContextUser(&local_78,userID);
+      userID = userID + 1;
+      uVar3 = uVar3 - 1;
+    } while (uVar3 != 0);
   }
   if ((local_78.m_taskResults == (bdTaskResult *)0x0) &&
      (local_78.m_taskResultRefs == (bdTaskResult **)0x0)) {
-    local_78.m_maxResults = (uint)param_4;
+    local_78.m_maxResults = (uint)teamMemberResults;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -6559,9 +6593,9 @@ LAB_143629017:
     local_78._padding_._0_1_ = '\0';
   }
   bdRemoteTaskManager::startTask
-            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_78);
+            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)teamID,&local_78);
   bdTaskParams::~bdTaskParams(&local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)teamID;
 }
 
 

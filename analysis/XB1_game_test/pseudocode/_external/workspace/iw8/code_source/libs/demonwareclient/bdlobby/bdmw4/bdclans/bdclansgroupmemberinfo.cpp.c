@@ -30,72 +30,70 @@ bdClansGroupMemberInfo::bdClansGroupMemberInfo(bdClansGroupMemberInfo *this)
 
 bool __thiscall
 bdStructBufferDeserializer::readObjectArray<bdClansGroupMembershipInfo>
-          (bdStructBufferDeserializer *this,uint param_1,
-          bdArray<bdClansGroupMembershipInfo> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,bdArray<bdClansGroupMembershipInfo> *objects)
 
 {
   uint uVar1;
   bool bVar2;
   bool bVar3;
   bdReadResult bVar4;
-  bdClansGroupMembershipInfo *pbVar5;
-  uint uVar6;
-  uint uVar7;
+  bdClansGroupMembershipInfo *dest;
+  uint n;
+  uint uVar5;
   undefined1 local_a8 [40];
   bdStructBufferSerializable local_80;
   bdReferencable local_60;
   bdReferencable local_48;
   
   bVar3 = true;
-  bdArray<bdClansGroupMembershipInfo>::destruct(param_2,param_2->m_data,param_2->m_size);
-  bdMemory::deallocate(param_2->m_data);
-  param_2->m_data = (bdClansGroupMembershipInfo *)0x0;
-  param_2->m_capacity = 0;
-  param_2->m_size = 0;
+  bdArray<bdClansGroupMembershipInfo>::destruct(objects,objects->m_data,objects->m_size);
+  bdMemory::deallocate(objects->m_data);
+  objects->m_data = (bdClansGroupMembershipInfo *)0x0;
+  objects->m_capacity = 0;
+  objects->m_size = 0;
   bVar2 = false;
   do {
     if (bVar2) {
       return bVar3;
     }
     bdClansGroupMembershipInfo::bdClansGroupMembershipInfo((bdClansGroupMembershipInfo *)local_a8);
-    if ((bVar3) && (bVar3 = readObject(this,param_1,(bdStructBufferSerializable *)local_a8), bVar3))
-    {
+    if ((bVar3) && (bVar3 = readObject(this,tag,(bdStructBufferSerializable *)local_a8), bVar3)) {
       bVar3 = true;
       bVar4 = getLastReadResult(this);
       if (bVar4 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar2 = true;
       }
       else {
-        uVar6 = param_2->m_size;
-        uVar1 = param_2->m_capacity;
-        if (uVar6 == uVar1) {
-          uVar7 = uVar1;
+        n = objects->m_size;
+        uVar1 = objects->m_capacity;
+        if (n == uVar1) {
+          uVar5 = uVar1;
           if (uVar1 == 0) {
-            uVar7 = 1;
+            uVar5 = 1;
           }
-          pbVar5 = (bdClansGroupMembershipInfo *)0x0;
-          uVar7 = uVar7 + uVar1;
-          if (uVar7 != 0) {
-            pbVar5 = bdMemory::allocate((ulonglong)uVar7 * 0x70);
+          dest = (bdClansGroupMembershipInfo *)0x0;
+          uVar5 = uVar5 + uVar1;
+          if (uVar5 != 0) {
+            dest = bdMemory::allocate((ulonglong)uVar5 * 0x70);
             bdArray<bdClansGroupMembershipInfo>::copyConstructArrayArray
-                      (param_2,pbVar5,param_2->m_data,param_2->m_size);
-            uVar6 = param_2->m_size;
+                      (objects,dest,objects->m_data,objects->m_size);
+            n = objects->m_size;
           }
-          bdArray<bdClansGroupMembershipInfo>::destruct(param_2,param_2->m_data,uVar6);
-          bdMemory::deallocate(param_2->m_data);
-          param_2->m_data = pbVar5;
-          param_2->m_capacity = uVar7;
-          uVar6 = param_2->m_size;
+          bdArray<bdClansGroupMembershipInfo>::destruct(objects,objects->m_data,n);
+          bdMemory::deallocate(objects->m_data);
+          objects->m_data = dest;
+          objects->m_capacity = uVar5;
+          n = objects->m_size;
         }
         else {
-          pbVar5 = param_2->m_data;
+          dest = objects->m_data;
         }
-        if (pbVar5 + uVar6 != (bdClansGroupMembershipInfo *)0x0) {
+        if (dest + n != (bdClansGroupMembershipInfo *)0x0) {
           bdClansGroupMembershipInfo::bdClansGroupMembershipInfo
-                    (pbVar5 + uVar6,(bdClansGroupMembershipInfo *)local_a8);
-          uVar6 = param_2->m_size;
+                    (dest + n,(bdClansGroupMembershipInfo *)local_a8);
+          n = objects->m_size;
         }
-        param_2->m_size = uVar6 + 1;
+        objects->m_size = n + 1;
       }
     }
     else {
@@ -118,13 +116,13 @@ bdClansGroupMemberInfo::getUser
           (bdClansGroupMemberInfo *this,bdUserAccountID *__return_storage_ptr__)
 
 {
-  char *pcVar1;
+  char *accountType;
   bdUserAccountID *local_res10;
   
   local_res10 = __return_storage_ptr__;
-  pcVar1 = bdUserDetails::getAccountType((bdUserDetails *)&this->m_user);
+  accountType = bdUserDetails::getAccountType((bdUserDetails *)&this->m_user);
   local_res10 = (bdUserAccountID *)bdUserDetails::getUserID((bdUserDetails *)&this->m_user);
-  bdUserAccountID::bdUserAccountID(__return_storage_ptr__,(ulong64 *)&local_res10,pcVar1);
+  bdUserAccountID::bdUserAccountID(__return_storage_ptr__,(ulong64 *)&local_res10,accountType);
   return __return_storage_ptr__;
 }
 
@@ -149,17 +147,17 @@ bdClansGroupMemberInfo::getMemberships
 
 {
   uint uVar1;
-  bdClansGroupMembershipInfo *pbVar2;
+  bdClansGroupMembershipInfo *dest;
   
   __return_storage_ptr__->m_capacity = (this->m_memberships).m_capacity;
   __return_storage_ptr__->m_size = (this->m_memberships).m_size;
   uVar1 = (this->m_memberships).m_capacity;
   if (uVar1 != 0) {
-    pbVar2 = bdMemory::allocate((ulonglong)uVar1 * 0x70);
+    dest = bdMemory::allocate((ulonglong)uVar1 * 0x70);
     bdArray<bdClansGroupMembershipInfo>::copyConstructArrayArray
-              (__return_storage_ptr__,pbVar2,(this->m_memberships).m_data,
-               (this->m_memberships).m_size);
-    __return_storage_ptr__->m_data = pbVar2;
+              (__return_storage_ptr__,dest,(this->m_memberships).m_data,(this->m_memberships).m_size
+              );
+    __return_storage_ptr__->m_data = dest;
     return __return_storage_ptr__;
   }
   __return_storage_ptr__->m_data = (bdClansGroupMembershipInfo *)0x0;
@@ -179,7 +177,7 @@ uchar __thiscall bdClansGroupMemberInfo::getOnlineStatus(bdClansGroupMemberInfo 
 // 1435C1C50  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmw4/bdclans/bdclansgroupmemberinfo.cpp:39)
 
 bool __thiscall
-bdClansGroupMemberInfo::serialize(bdClansGroupMemberInfo *this,bdStructBufferSerializer *param_1)
+bdClansGroupMemberInfo::serialize(bdClansGroupMemberInfo *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -193,18 +191,18 @@ bdClansGroupMemberInfo::serialize(bdClansGroupMemberInfo *this,bdStructBufferSer
 
 bool __thiscall
 bdClansGroupMemberInfo::deserialize
-          (bdClansGroupMemberInfo *this,bdStructBufferDeserializer *param_1)
+          (bdClansGroupMemberInfo *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
   bVar1 = bdStructBufferDeserializer::readObject
-                    (param_1,1,(bdStructBufferSerializable *)&(this->m_user).field_0x80);
+                    (deserializer,1,(bdStructBufferSerializable *)&(this->m_user).field_0x80);
   if (bVar1) {
     bVar1 = bdStructBufferDeserializer::readObjectArray<bdClansGroupMembershipInfo>
-                      (param_1,2,&this->m_memberships);
+                      (deserializer,2,&this->m_memberships);
     if (bVar1) {
-      bVar1 = bdStructBufferDeserializer::readUByte8(param_1,3,&this->m_onlineStatus);
+      bVar1 = bdStructBufferDeserializer::readUByte8(deserializer,3,&this->m_onlineStatus);
       if (bVar1) {
         return true;
       }
@@ -218,7 +216,7 @@ bdClansGroupMemberInfo::deserialize
 
 bdClansGroupMembershipInfo * __thiscall
 bdClansGroupMembershipInfo::bdClansGroupMembershipInfo
-          (bdClansGroupMembershipInfo *this,bdClansGroupMembershipInfo *param_1)
+          (bdClansGroupMembershipInfo *this,bdClansGroupMembershipInfo *__that)
 
 {
   bdClansGroupIdentifier *this_00;
@@ -229,31 +227,31 @@ bdClansGroupMembershipInfo::bdClansGroupMembershipInfo
     bdReferencable::bdReferencable
               ((bdReferencable *)&this->field_0x60,
                (bdReferencable *)
-               (&param_1->field_0x8 + *(int *)(*(longlong *)&param_1->field_0x8 + 4)));
+               (&__that->field_0x8 + *(int *)(*(longlong *)&__that->field_0x8 + 4)));
   }
   bdStructBufferSerializable::bdStructBufferSerializable
-            ((bdStructBufferSerializable *)this,(bdStructBufferSerializable *)param_1);
+            ((bdStructBufferSerializable *)this,(bdStructBufferSerializable *)__that);
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_role = param_1->m_role;
+  this->m_role = __that->m_role;
   this_00 = &this->m_group;
   *(undefined1 **)&(this->m_group).field_0x8 = &bdClansGroupIdentifier::_vbtable_;
   bdReferencable::bdReferencable
             ((bdReferencable *)&(this->m_group).field_0x30,
              (bdReferencable *)
-             (&(param_1->m_group).field_0x8 +
-             *(int *)(*(longlong *)&(param_1->m_group).field_0x8 + 4)));
+             (&(__that->m_group).field_0x8 + *(int *)(*(longlong *)&(__that->m_group).field_0x8 + 4)
+             ));
   bdStructBufferSerializable::bdStructBufferSerializable
-            ((bdStructBufferSerializable *)this_00,(bdStructBufferSerializable *)&param_1->m_group);
+            ((bdStructBufferSerializable *)this_00,(bdStructBufferSerializable *)&__that->m_group);
   *(undefined ***)this_00 = &bdClansGroupIdentifier::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this_00->field_0x8 + *(int *)(*(longlong *)&(this->m_group).field_0x8 + 4)) =
        &bdClansGroupIdentifier::_vftable__for__bdReferencable__;
-  (this->m_group).m_kind = (param_1->m_group).m_kind;
-  (this->m_group).m_id = (param_1->m_group).m_id;
-  (this->m_group).m_rootKind = (param_1->m_group).m_rootKind;
-  (this->m_group).m_rootID = (param_1->m_group).m_rootID;
-  this->m_isActiveGroup = param_1->m_isActiveGroup;
+  (this->m_group).m_kind = (__that->m_group).m_kind;
+  (this->m_group).m_id = (__that->m_group).m_id;
+  (this->m_group).m_rootKind = (__that->m_group).m_rootKind;
+  (this->m_group).m_rootID = (__that->m_group).m_rootID;
+  this->m_isActiveGroup = __that->m_isActiveGroup;
   return this;
 }
 

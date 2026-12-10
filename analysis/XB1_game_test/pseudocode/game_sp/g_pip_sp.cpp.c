@@ -35,21 +35,21 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl PIP_SetX(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetX(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
+  char *cmd;
+  SvClient *pSVar1;
   
-  pcVar1 = va("%s %f");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  cmd = va("%s %f");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x0001420513cc. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -75,21 +75,21 @@ void __cdecl PIP_SetX(scrContext_t *param_1,PipElement *param_2,int param_3)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PIP_SetY(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetY(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
+  char *cmd;
+  SvClient *pSVar1;
   
-  pcVar1 = va("%s %f");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  cmd = va("%s %f");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x00014205145c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -115,21 +115,21 @@ void __cdecl PIP_SetY(scrContext_t *param_1,PipElement *param_2,int param_3)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PIP_SetWidth(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetWidth(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
+  char *cmd;
+  SvClient *pSVar1;
   
-  pcVar1 = va("%s %f");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  cmd = va("%s %f");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x0001420514ec. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -155,21 +155,21 @@ void __cdecl PIP_SetWidth(scrContext_t *param_1,PipElement *param_2,int param_3)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl PIP_SetHeight(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetHeight(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
+  char *cmd;
+  SvClient *pSVar1;
   
-  pcVar1 = va("%s %f");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  cmd = va("%s %f");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x00014205157c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -195,21 +195,21 @@ void __cdecl PIP_SetHeight(scrContext_t *param_1,PipElement *param_2,int param_3
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PIP_SetPipEnabled(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetPipEnabled(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
+  char *cmd;
+  SvClient *pSVar1;
   
-  pcVar1 = va("%s %i");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  cmd = va("%s %i");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x000142051602. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -235,21 +235,21 @@ void __cdecl PIP_SetPipEnabled(scrContext_t *param_1,PipElement *param_2,int par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PIP_SetPipFreeCamera(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetPipFreeCamera(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
+  char *cmd;
+  SvClient *pSVar1;
   
-  pcVar1 = va("%s %i");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  cmd = va("%s %i");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x000142051682. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -275,21 +275,21 @@ void __cdecl PIP_SetPipFreeCamera(scrContext_t *param_1,PipElement *param_2,int 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl PIP_SetPipRenderToTexture(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetPipRenderToTexture(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
+  char *cmd;
+  SvClient *pSVar1;
   
-  pcVar1 = va("%s %i");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  cmd = va("%s %i");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x000142051702. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -315,21 +315,21 @@ void __cdecl PIP_SetPipRenderToTexture(scrContext_t *param_1,PipElement *param_2
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl PIP_SetOrigin(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetOrigin(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
+  char *cmd;
+  SvClient *pSVar1;
   
-  pcVar1 = va("%s %f %f %f");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  cmd = va("%s %f %f %f");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x0001420517a9. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -355,21 +355,21 @@ void __cdecl PIP_SetOrigin(scrContext_t *param_1,PipElement *param_2,int param_3
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PIP_SetOriginOffset(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetOriginOffset(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
+  char *cmd;
+  SvClient *pSVar1;
   
-  pcVar1 = va("%s %f %f %f");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  cmd = va("%s %f %f %f");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x000142051859. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -395,21 +395,21 @@ void __cdecl PIP_SetOriginOffset(scrContext_t *param_1,PipElement *param_2,int p
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PIP_SetAnglesOffset(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetAnglesOffset(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
+  char *cmd;
+  SvClient *pSVar1;
   
-  pcVar1 = va("%s %f %f %f");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  cmd = va("%s %f %f %f");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x000142051909. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -435,24 +435,24 @@ void __cdecl PIP_SetAnglesOffset(scrContext_t *param_1,PipElement *param_2,int p
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PIP_SetFov(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetFov(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
+  char *cmd;
+  SvClient *pSVar1;
   
-  if ((param_2->fov < 1.0) || (179.0 < param_2->fov)) {
-    Scr_Error(COM_ERR_2953,param_1,"1 >= pip fov <= 179");
+  if ((pipElem->fov < 1.0) || (179.0 < pipElem->fov)) {
+    Scr_Error(COM_ERR_2953,scrContext,"1 >= pip fov <= 179");
   }
-  pcVar1 = va("%s %f");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  cmd = va("%s %f");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x0001420519c9. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -478,7 +478,7 @@ void __cdecl PIP_SetFov(scrContext_t *param_1,PipElement *param_2,int param_3)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PIP_SetDofNear(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetDofNear(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
   Com_PrintWarning(0x18,
@@ -509,7 +509,7 @@ void __cdecl PIP_SetDofNear(scrContext_t *param_1,PipElement *param_2,int param_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PIP_SetDofFar(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetDofFar(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
   Com_PrintWarning(0x18,
@@ -540,27 +540,27 @@ void __cdecl PIP_SetDofFar(scrContext_t *param_1,PipElement *param_2,int param_3
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl PIP_SetLook(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetLook(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
+  char *cmd;
+  SvClient *pSVar1;
   
-  if ((((uint)(param_2->look).v[0] & 0x7f800000) != 0x7f800000) &&
-     (((uint)(param_2->look).v[1] & 0x7f800000) != 0x7f800000)) {
-    if (((uint)(param_2->look).v[2] & 0x7f800000) != 0x7f800000) goto LAB_142051ac1;
+  if ((((uint)(pipElem->look).v[0] & 0x7f800000) != 0x7f800000) &&
+     (((uint)(pipElem->look).v[1] & 0x7f800000) != 0x7f800000)) {
+    if (((uint)(pipElem->look).v[2] & 0x7f800000) != 0x7f800000) goto LAB_142051ac1;
   }
-  Scr_Error(COM_ERR_2960,param_1,"PIP look direction being set to NANs.");
+  Scr_Error(COM_ERR_2960,scrContext,"PIP look direction being set to NANs.");
 LAB_142051ac1:
-  pcVar1 = va("%s %f %f %f");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  cmd = va("%s %f %f %f");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x000142051b2e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -586,27 +586,27 @@ LAB_142051ac1:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PIP_SetUp(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetUp(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
+  char *cmd;
+  SvClient *pSVar1;
   
-  if ((((uint)(param_2->up).v[0] & 0x7f800000) != 0x7f800000) &&
-     (((uint)(param_2->up).v[1] & 0x7f800000) != 0x7f800000)) {
-    if (((uint)(param_2->up).v[2] & 0x7f800000) != 0x7f800000) goto LAB_142051bf1;
+  if ((((uint)(pipElem->up).v[0] & 0x7f800000) != 0x7f800000) &&
+     (((uint)(pipElem->up).v[1] & 0x7f800000) != 0x7f800000)) {
+    if (((uint)(pipElem->up).v[2] & 0x7f800000) != 0x7f800000) goto LAB_142051bf1;
   }
-  Scr_Error(COM_ERR_2961,param_1,"PIP up direction being set to NANs.");
+  Scr_Error(COM_ERR_2961,scrContext,"PIP up direction being set to NANs.");
 LAB_142051bf1:
-  pcVar1 = va("%s %f %f %f");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  cmd = va("%s %f %f %f");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x000142051c5e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -632,27 +632,27 @@ LAB_142051bf1:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PIP_SetRight(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetRight(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
+  char *cmd;
+  SvClient *pSVar1;
   
-  if ((((uint)(param_2->right).v[0] & 0x7f800000) != 0x7f800000) &&
-     (((uint)(param_2->right).v[1] & 0x7f800000) != 0x7f800000)) {
-    if (((uint)(param_2->right).v[2] & 0x7f800000) != 0x7f800000) goto LAB_142051d27;
+  if ((((uint)(pipElem->right).v[0] & 0x7f800000) != 0x7f800000) &&
+     (((uint)(pipElem->right).v[1] & 0x7f800000) != 0x7f800000)) {
+    if (((uint)(pipElem->right).v[2] & 0x7f800000) != 0x7f800000) goto LAB_142051d27;
   }
-  Scr_Error(COM_ERR_2962,param_1,"PIP right direction being set to NANs.");
+  Scr_Error(COM_ERR_2962,scrContext,"PIP right direction being set to NANs.");
 LAB_142051d27:
-  pcVar1 = va("%s %f %f %f");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  cmd = va("%s %f %f %f");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x000142051d94. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -678,22 +678,22 @@ LAB_142051d27:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl PIP_SetThermalBodyMaterialName(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetThermalBodyMaterialName(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
+  char *cmd;
+  SvClient *pSVar1;
   
-  SL_ConvertToString(param_2->thermalBodyMaterialName);
-  pcVar1 = va("%s %s");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  SL_ConvertToString(pipElem->thermalBodyMaterialName);
+  cmd = va("%s %s");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x000142051e4c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -719,32 +719,32 @@ void __cdecl PIP_SetThermalBodyMaterialName(scrContext_t *param_1,PipElement *pa
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl PIP_SetEntity(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetEntity(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
+  char *cmd;
+  SvClient *pSVar1;
   
-  if (param_2->attachedEntity == (gentity_s *)0x0) {
-    if (param_2->clientNum == 0xffffffff) {
+  if (pipElem->attachedEntity == (gentity_s *)0x0) {
+    if (pipElem->clientNum == 0xffffffff) {
       SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,"pip_unlink");
       return;
     }
-    pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+    pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x000142051f1c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,"pip_unlink");
+    (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,"pip_unlink");
     return;
   }
-  pcVar1 = va("%s %i");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  cmd = va("%s %i");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x000142051edf. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -771,14 +771,14 @@ void __cdecl PIP_SetEntity(scrContext_t *param_1,PipElement *param_2,int param_3
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PIP_SetTagname(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetTagname(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
   int iVar1;
   char *pcVar2;
   SvClient *pSVar3;
   
-  pcVar2 = SL_ConvertToString(param_2->attachedTagname);
+  pcVar2 = SL_ConvertToString(pipElem->attachedTagname);
   if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",0x47,
@@ -788,11 +788,11 @@ void __cdecl PIP_SetTagname(scrContext_t *param_1,PipElement *param_2,int param_
                     (GConfigStrings::ms_gConfigStrings,pcVar2);
   if (0 < iVar1) {
     pcVar2 = va("%s %i");
-    if (param_2->clientNum == 0xffffffff) {
+    if (pipElem->clientNum == 0xffffffff) {
       SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar2);
       return;
     }
-    pSVar3 = SvClient::GetCommonClient(param_2->clientNum);
+    pSVar3 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x000142052014. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     (**(code **)(pSVar3->_padding_ + 8))(pSVar3,2,pcVar2);
@@ -824,24 +824,24 @@ void __cdecl PIP_SetTagname(scrContext_t *param_1,PipElement *param_2,int param_
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PIP_SetNearZ(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetNearZ(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
+  char *cmd;
+  SvClient *pSVar1;
   
-  if (param_2->nearZ < 0.0) {
-    Scr_Error(COM_ERR_2963,param_1,"pip near z must be >= 0");
+  if (pipElem->nearZ < 0.0) {
+    Scr_Error(COM_ERR_2963,scrContext,"pip near z must be >= 0");
   }
-  pcVar1 = va("%s %f");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  cmd = va("%s %f");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x000142052105. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -867,24 +867,24 @@ void __cdecl PIP_SetNearZ(scrContext_t *param_1,PipElement *param_2,int param_3)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PIP_SetBlurRadius(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetBlurRadius(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
+  char *cmd;
+  SvClient *pSVar1;
   
-  if (param_2->blurRadius < 0.0) {
-    Scr_Error(COM_ERR_2964,param_1,"pip blur radius must be >= 0");
+  if (pipElem->blurRadius < 0.0) {
+    Scr_Error(COM_ERR_2964,scrContext,"pip blur radius must be >= 0");
   }
-  pcVar1 = va("%s %f");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  cmd = va("%s %f");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x0001420521c5. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -910,29 +910,29 @@ void __cdecl PIP_SetBlurRadius(scrContext_t *param_1,PipElement *param_2,int par
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PIP_SetLOD(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetLOD(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
   char *pcVar1;
   SvClient *pSVar2;
   float fVar3;
   
-  fVar3 = param_2->lod;
+  fVar3 = pipElem->lod;
   if (fVar3 < 1.0) {
     pcVar1 = va("LOD over-ride must be >= %f");
-    Scr_Error(COM_ERR_2965,param_1,pcVar1);
-    fVar3 = param_2->lod;
+    Scr_Error(COM_ERR_2965,scrContext,pcVar1);
+    fVar3 = pipElem->lod;
   }
   if (2048.0 < fVar3) {
     pcVar1 = va("LOD over-ride must be <= %f");
-    Scr_Error(COM_ERR_2966,param_1,pcVar1);
+    Scr_Error(COM_ERR_2966,scrContext,pcVar1);
   }
   pcVar1 = va("%s %f");
-  if (param_2->clientNum == 0xffffffff) {
+  if (pipElem->clientNum == 0xffffffff) {
     SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar2 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x0001420522d8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
@@ -961,29 +961,29 @@ void __cdecl PIP_SetLOD(scrContext_t *param_1,PipElement *param_2,int param_3)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl PIP_SetAspectRatio(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetAspectRatio(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
   char *pcVar1;
   SvClient *pSVar2;
   float fVar3;
   
-  fVar3 = param_2->aspectRatio;
+  fVar3 = pipElem->aspectRatio;
   if (fVar3 < 0.1) {
     pcVar1 = va("PIP aspect ratio must be >= %f");
-    Scr_Error(COM_ERR_2967,param_1,pcVar1);
-    fVar3 = param_2->aspectRatio;
+    Scr_Error(COM_ERR_2967,scrContext,pcVar1);
+    fVar3 = pipElem->aspectRatio;
   }
   if (20.0 < fVar3) {
     pcVar1 = va("PIP aspect ratio must be <= %f");
-    Scr_Error(COM_ERR_2968,param_1,pcVar1);
+    Scr_Error(COM_ERR_2968,scrContext,pcVar1);
   }
   pcVar1 = va("%s %f");
-  if (param_2->clientNum == 0xffffffff) {
+  if (pipElem->clientNum == 0xffffffff) {
     SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar2 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x000142052408. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
@@ -1012,24 +1012,24 @@ void __cdecl PIP_SetAspectRatio(scrContext_t *param_1,PipElement *param_2,int pa
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl PIP_SetCullDist(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetCullDist(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
+  char *cmd;
+  SvClient *pSVar1;
   
-  if (param_2->cullDistance < 0.0) {
-    Scr_Error(COM_ERR_2969,param_1,"pip cull distance must be >= 0");
+  if (pipElem->cullDistance < 0.0) {
+    Scr_Error(COM_ERR_2969,scrContext,"pip cull distance must be >= 0");
   }
-  pcVar1 = va("%s %f");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  cmd = va("%s %f");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x0001420524e5. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -1055,21 +1055,21 @@ void __cdecl PIP_SetCullDist(scrContext_t *param_1,PipElement *param_2,int param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl PIP_SetShadowMapsEnabled(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetShadowMapsEnabled(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
+  char *cmd;
+  SvClient *pSVar1;
   
-  pcVar1 = va("%s %i");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  cmd = va("%s %i");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x000142052575. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -1095,25 +1095,25 @@ void __cdecl PIP_SetShadowMapsEnabled(scrContext_t *param_1,PipElement *param_2,
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PIP_SetVisionSetNaked(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetVisionSetNaked(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
-  float fVar3;
+  char *cmd;
+  SvClient *pSVar1;
+  float fVar2;
   
-  fVar3 = param_2->visionSetNakedDuration;
-  SL_ConvertToString(param_2->visionSetNaked);
-  vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar3 * 1000.0 + 0.5)),1);
-  pcVar1 = va("%s %s %i");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  fVar2 = pipElem->visionSetNakedDuration;
+  SL_ConvertToString(pipElem->visionSetNaked);
+  vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar2 * 1000.0 + 0.5)),1);
+  cmd = va("%s %s %i");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x000142052644. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -1139,25 +1139,25 @@ void __cdecl PIP_SetVisionSetNaked(scrContext_t *param_1,PipElement *param_2,int
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl PIP_SetVisionSetNight(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetVisionSetNight(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
-  float fVar3;
+  char *cmd;
+  SvClient *pSVar1;
+  float fVar2;
   
-  fVar3 = param_2->visionSetNightDuration;
-  SL_ConvertToString(param_2->visionSetNight);
-  vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar3 * 1000.0 + 0.5)),1);
-  pcVar1 = va("%s %s %i");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  fVar2 = pipElem->visionSetNightDuration;
+  SL_ConvertToString(pipElem->visionSetNight);
+  vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar2 * 1000.0 + 0.5)),1);
+  cmd = va("%s %s %i");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x000142052724. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -1183,25 +1183,25 @@ void __cdecl PIP_SetVisionSetNight(scrContext_t *param_1,PipElement *param_2,int
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl PIP_SetVisionSetMissileCam(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetVisionSetMissileCam(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
-  float fVar3;
+  char *cmd;
+  SvClient *pSVar1;
+  float fVar2;
   
-  fVar3 = param_2->visionSetMissileCamDuration;
-  SL_ConvertToString(param_2->visionSetMissileCam);
-  vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar3 * 1000.0 + 0.5)),1);
-  pcVar1 = va("%s %s %i");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  fVar2 = pipElem->visionSetMissileCamDuration;
+  SL_ConvertToString(pipElem->visionSetMissileCam);
+  vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar2 * 1000.0 + 0.5)),1);
+  cmd = va("%s %s %i");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x000142052804. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -1227,25 +1227,25 @@ void __cdecl PIP_SetVisionSetMissileCam(scrContext_t *param_1,PipElement *param_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl PIP_SetVisionSetThermal(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetVisionSetThermal(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
-  float fVar3;
+  char *cmd;
+  SvClient *pSVar1;
+  float fVar2;
   
-  fVar3 = param_2->visionSetThermalDuration;
-  SL_ConvertToString(param_2->visionSetThermal);
-  vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar3 * 1000.0 + 0.5)),1);
-  pcVar1 = va("%s %s %i");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  fVar2 = pipElem->visionSetThermalDuration;
+  SL_ConvertToString(pipElem->visionSetThermal);
+  vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar2 * 1000.0 + 0.5)),1);
+  cmd = va("%s %s %i");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x0001420528e4. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -1271,25 +1271,25 @@ void __cdecl PIP_SetVisionSetThermal(scrContext_t *param_1,PipElement *param_2,i
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PIP_SetVisionSetPain(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetVisionSetPain(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
-  float fVar3;
+  char *cmd;
+  SvClient *pSVar1;
+  float fVar2;
   
-  fVar3 = param_2->visionSetPainDuration;
-  SL_ConvertToString(param_2->visionSetPain);
-  vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar3 * 1000.0 + 0.5)),1);
-  pcVar1 = va("%s %s %i");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  fVar2 = pipElem->visionSetPainDuration;
+  SL_ConvertToString(pipElem->visionSetPain);
+  vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar2 * 1000.0 + 0.5)),1);
+  cmd = va("%s %s %i");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x0001420529c4. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -1315,22 +1315,22 @@ void __cdecl PIP_SetVisionSetPain(scrContext_t *param_1,PipElement *param_2,int 
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl PIP_SetActiveVisionSet(scrContext_t *param_1,PipElement *param_2,int param_3)
+void __cdecl PIP_SetActiveVisionSet(scrContext_t *scrContext,PipElement *pipElem,int offset)
 
 {
-  char *pcVar1;
-  SvClient *pSVar2;
+  char *cmd;
+  SvClient *pSVar1;
   
-  SL_ConvertToString(param_2->activeVisionSet);
-  pcVar1 = va("pip_enable_visionset_%s %f");
-  if (param_2->clientNum == 0xffffffff) {
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar1);
+  SL_ConvertToString(pipElem->activeVisionSet);
+  cmd = va("pip_enable_visionset_%s %f");
+  if (pipElem->clientNum == 0xffffffff) {
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_2->clientNum);
+  pSVar1 = SvClient::GetCommonClient(pipElem->clientNum);
                     /* WARNING: Could not recover jumptable at 0x000142052a8c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar2->_padding_ + 8))(pSVar2,2,pcVar1);
+  (**(code **)(pSVar1->_padding_ + 8))(pSVar1,2,cmd);
   return;
 }
 
@@ -1357,7 +1357,7 @@ void __cdecl PIP_SetActiveVisionSet(scrContext_t *param_1,PipElement *param_2,in
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GScr_AddFieldsForPIPElems(scrContext_t *param_1)
+void __cdecl GScr_AddFieldsForPIPElems(scrContext_t *scrContext)
 
 {
   longlong lVar1;
@@ -1375,7 +1375,7 @@ void __cdecl GScr_AddFieldsForPIPElems(scrContext_t *param_1)
                          "%s");
     }
     if (uVar2 != (uVar2 & 0xffff)) break;
-    Scr_AddClassField(param_1,ENTITY_CLASS_PIP,*ppVar3->name,ppVar3->canonicalString,
+    Scr_AddClassField(scrContext,ENTITY_CLASS_PIP,*ppVar3->name,ppVar3->canonicalString,
                       (uint)(uVar2 & 0xffff));
     ppVar3 = ppVar3 + 1;
     if (ppVar3->name == (scr_string_t *)0x0) {
@@ -1405,65 +1405,65 @@ void __cdecl GScr_AddFieldsForPIPElems(scrContext_t *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl PIP_SetDefaults(PipElement *param_1)
+void __cdecl PIP_SetDefaults(PipElement *pip)
 
 {
   float fVar1;
   
-  param_1->width = 100.0;
-  param_1->thermalBodyMaterialName = 0;
-  param_1->attachedTagname = 0;
-  param_1->attachedEntity = (gentity_s *)0x0;
-  param_1->x = 0.0;
-  param_1->y = 0.0;
-  param_1->pipFreeCamera = 0;
-  param_1->pipRenderToTexture = 0;
-  param_1->height = 50.0;
-  param_1->pipEnabled = 0;
-  (param_1->origin).v[0] = 0.0;
-  (param_1->origin).v[1] = 0.0;
-  (param_1->origin).v[2] = 0.0;
-  (param_1->originOffset).v[0] = 0.0;
-  (param_1->originOffset).v[1] = 0.0;
-  (param_1->originOffset).v[2] = 0.0;
-  (param_1->anglesOffset).v[0] = 0.0;
-  (param_1->anglesOffset).v[1] = 0.0;
-  (param_1->anglesOffset).v[2] = 0.0;
-  (param_1->right).v[0] = 1.0;
-  (param_1->right).v[1] = 0.0;
-  (param_1->right).v[2] = 0.0;
-  (param_1->look).v[0] = 0.0;
-  (param_1->look).v[1] = 1.0;
-  (param_1->look).v[2] = 0.0;
-  (param_1->up).v[0] = 0.0;
-  (param_1->up).v[1] = 0.0;
-  (param_1->up).v[2] = 1.0;
-  *(undefined8 *)&param_1->fov = 0x42820000;
-  *(undefined8 *)((longlong)&param_1->dofNear + 4) = 0;
-  *(undefined8 *)&param_1->dofFar = 0;
-  (param_1->dofFar).v[2] = 0.0;
-  param_1->thermalBodyMaterialName = 0;
-  param_1->attachedTagname = 0;
-  param_1->attachedEntity = (gentity_s *)0x0;
-  param_1->nearZ = 0.0;
-  param_1->blurRadius = 0.0;
-  param_1->lod = 1.0;
-  param_1->aspectRatio = 1.0;
+  pip->width = 100.0;
+  pip->thermalBodyMaterialName = 0;
+  pip->attachedTagname = 0;
+  pip->attachedEntity = (gentity_s *)0x0;
+  pip->x = 0.0;
+  pip->y = 0.0;
+  pip->pipFreeCamera = 0;
+  pip->pipRenderToTexture = 0;
+  pip->height = 50.0;
+  pip->pipEnabled = 0;
+  (pip->origin).v[0] = 0.0;
+  (pip->origin).v[1] = 0.0;
+  (pip->origin).v[2] = 0.0;
+  (pip->originOffset).v[0] = 0.0;
+  (pip->originOffset).v[1] = 0.0;
+  (pip->originOffset).v[2] = 0.0;
+  (pip->anglesOffset).v[0] = 0.0;
+  (pip->anglesOffset).v[1] = 0.0;
+  (pip->anglesOffset).v[2] = 0.0;
+  (pip->right).v[0] = 1.0;
+  (pip->right).v[1] = 0.0;
+  (pip->right).v[2] = 0.0;
+  (pip->look).v[0] = 0.0;
+  (pip->look).v[1] = 1.0;
+  (pip->look).v[2] = 0.0;
+  (pip->up).v[0] = 0.0;
+  (pip->up).v[1] = 0.0;
+  (pip->up).v[2] = 1.0;
+  *(undefined8 *)&pip->fov = 0x42820000;
+  *(undefined8 *)((longlong)&pip->dofNear + 4) = 0;
+  *(undefined8 *)&pip->dofFar = 0;
+  (pip->dofFar).v[2] = 0.0;
+  pip->thermalBodyMaterialName = 0;
+  pip->attachedTagname = 0;
+  pip->attachedEntity = (gentity_s *)0x0;
+  pip->nearZ = 0.0;
+  pip->blurRadius = 0.0;
+  pip->lod = 1.0;
+  pip->aspectRatio = 1.0;
   fVar1 = R_GetFarPlaneDist();
-  param_1->cullDistance = fVar1;
-  param_1->shadowMapsEnabled = 1;
-  param_1->visionSetNakedDuration = 1.0;
-  param_1->visionSetNightDuration = 1.0;
-  param_1->visionSetMissileCamDuration = 1.0;
-  param_1->visionSetThermalDuration = 1.0;
-  param_1->visionSetPainDuration = 1.0;
-  param_1->visionSetNaked = 0;
-  param_1->visionSetNight = 0;
-  param_1->visionSetMissileCam = 0;
-  param_1->visionSetThermal = 0;
-  param_1->visionSetPain = 0;
-  param_1->activeVisionSet = 0;
-  param_1->activeVisionSetDuration = 1.0;
+  pip->cullDistance = fVar1;
+  pip->shadowMapsEnabled = 1;
+  pip->visionSetNakedDuration = 1.0;
+  pip->visionSetNightDuration = 1.0;
+  pip->visionSetMissileCamDuration = 1.0;
+  pip->visionSetThermalDuration = 1.0;
+  pip->visionSetPainDuration = 1.0;
+  pip->visionSetNaked = 0;
+  pip->visionSetNight = 0;
+  pip->visionSetMissileCam = 0;
+  pip->visionSetThermal = 0;
+  pip->visionSetPain = 0;
+  pip->activeVisionSet = 0;
+  pip->activeVisionSetDuration = 1.0;
   return;
 }
 
@@ -1572,23 +1572,23 @@ void __cdecl PIP_InitAll(void)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_GetPIPElemField(scrContext_t *param_1,int param_2,int param_3)
+void __cdecl Scr_GetPIPElemField(scrContext_t *scrContext,int entnum,int offset)
 
 {
-  if (0x24 < (uint)param_3) {
+  if (0x24 < (uint)offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_pip_sp.cpp",0x36a,
                        ASSERT_TYPE_ASSERT,
                        "((unsigned)offset < ( sizeof( *array_counter( fields ) ) + 0 ) - 1)","%s");
   }
-  if (param_2 != 0) {
+  if (entnum != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_pip_sp.cpp",0x36b,
                        ASSERT_TYPE_ASSERT,"((unsigned)entnum < 1)","%s");
   }
-  Scr_GetGenericField(param_1,(uchar *)g_pipParams,fields[param_3].type,fields[param_3].ofs);
-  if (fields[param_3].getter != (_func___cdecl_void_scrContext_t_ptr_PipElement_ptr_int *)0x0) {
-    (*fields[param_3].getter)(param_1,g_pipParams,param_3);
+  Scr_GetGenericField(scrContext,(uchar *)g_pipParams,fields[offset].type,fields[offset].ofs);
+  if (fields[offset].getter != (_func___cdecl_void_scrContext_t_ptr_PipElement_ptr_int *)0x0) {
+    (*fields[offset].getter)(scrContext,g_pipParams,offset);
   }
   return;
 }
@@ -1615,23 +1615,23 @@ void __cdecl Scr_GetPIPElemField(scrContext_t *param_1,int param_2,int param_3)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_SetPIPElemField(scrContext_t *param_1,int param_2,int param_3)
+void __cdecl Scr_SetPIPElemField(scrContext_t *scrContext,int entnum,int offset)
 
 {
-  if (0x24 < (uint)param_3) {
+  if (0x24 < (uint)offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_pip_sp.cpp",0x37d,
                        ASSERT_TYPE_ASSERT,
                        "((unsigned)offset < ( sizeof( *array_counter( fields ) ) + 0 ) - 1)","%s");
   }
-  if (param_2 != 0) {
+  if (entnum != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_pip_sp.cpp",0x37e,
                        ASSERT_TYPE_ASSERT,"((unsigned)entnum < 1)","%s");
   }
-  Scr_SetGenericField(param_1,(uchar *)g_pipParams,fields[param_3].type,fields[param_3].ofs);
-  if (fields[param_3].setter != (_func___cdecl_void_scrContext_t_ptr_PipElement_ptr_int *)0x0) {
-    (*fields[param_3].setter)(param_1,g_pipParams,param_3);
+  Scr_SetGenericField(scrContext,(uchar *)g_pipParams,fields[offset].type,fields[offset].ofs);
+  if (fields[offset].setter != (_func___cdecl_void_scrContext_t_ptr_PipElement_ptr_int *)0x0) {
+    (*fields[offset].setter)(scrContext,g_pipParams,offset);
   }
   return;
 }
@@ -1658,7 +1658,7 @@ void __cdecl Scr_SetPIPElemField(scrContext_t *param_1,int param_2,int param_3)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_FreePIPConstStrings(PipElement *param_1)
+void __cdecl Scr_FreePIPConstStrings(PipElement *pip)
 
 {
   longlong *plVar1;
@@ -1667,7 +1667,7 @@ void __cdecl Scr_FreePIPConstStrings(PipElement *param_1)
   plVar2 = &fields[0].ofs;
   do {
     if (*(fieldtype_t *)(plVar2 + 1) == F_STRING) {
-      Scr_SetString((scr_string_t *)((longlong)&param_1->clientNum + *plVar2),0);
+      Scr_SetString((scr_string_t *)((longlong)&pip->clientNum + *plVar2),0);
     }
     plVar1 = plVar2 + 4;
     plVar2 = plVar2 + 6;
@@ -1700,41 +1700,41 @@ void __cdecl Scr_FreePIPConstStrings(PipElement *param_1)
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Scr_FreePIP(PipElement *param_1)
+void __cdecl Scr_FreePIP(PipElement *pip)
 
 {
   longlong *plVar1;
-  scrContext_t *psVar2;
-  long64 *plVar3;
+  scrContext_t *scrContext;
+  long64 *plVar2;
   
-  if (param_1 == (PipElement *)0x0) {
+  if (pip == (PipElement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_pip_sp.cpp",0x39b,
                        ASSERT_TYPE_ASSERT,"(pip)","%s");
   }
-  if ((int)((longlong)&param_1[-0x181e645].activeVisionSetDuration / 0xe0) != 0) {
+  if ((int)((longlong)&pip[-0x181e645].activeVisionSetDuration / 0xe0) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_pip_sp.cpp",0x39c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pip - g_pipParams ) < (unsigned)( 1 )",
                        "pip - g_pipParams doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
-  if (param_1->clientNum < 0) {
+  if (pip->clientNum < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_pip_sp.cpp",0x39d,
                        ASSERT_TYPE_ASSERT,"(pip->clientNum >= 0)","%s");
   }
-  psVar2 = ScriptContext_Server();
-  Scr_NotifyNum(psVar2,0,ENTITY_CLASS_PIP,scr_const.death,0,LOCAL_CLIENT_0);
-  Scr_NotifyNum(psVar2,0,ENTITY_CLASS_PIP,scr_const.death_or_disconnect,0,LOCAL_CLIENT_0);
-  plVar3 = &fields[0].ofs;
+  scrContext = ScriptContext_Server();
+  Scr_NotifyNum(scrContext,0,ENTITY_CLASS_PIP,scr_const.death,0,LOCAL_CLIENT_0);
+  Scr_NotifyNum(scrContext,0,ENTITY_CLASS_PIP,scr_const.death_or_disconnect,0,LOCAL_CLIENT_0);
+  plVar2 = &fields[0].ofs;
   do {
-    if (*(fieldtype_t *)(plVar3 + 1) == F_STRING) {
-      Scr_SetString((scr_string_t *)((longlong)&param_1->clientNum + *plVar3),0);
+    if (*(fieldtype_t *)(plVar2 + 1) == F_STRING) {
+      Scr_SetString((scr_string_t *)((longlong)&pip->clientNum + *plVar2),0);
     }
-    plVar1 = plVar3 + 4;
-    plVar3 = plVar3 + 6;
+    plVar1 = plVar2 + 4;
+    plVar2 = plVar2 + 6;
   } while (*plVar1 != 0);
-  Scr_FreeEntityNum(psVar2,0,ENTITY_CLASS_PIP);
+  Scr_FreeEntityNum(scrContext,0,ENTITY_CLASS_PIP);
   return;
 }
 
@@ -1761,26 +1761,26 @@ void __cdecl Scr_FreePIP(PipElement *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_AddPIP(scrContext_t *param_1,PipElement *param_2)
+void __cdecl Scr_AddPIP(scrContext_t *scrContext,PipElement *pip)
 
 {
-  if (param_2 == (PipElement *)0x0) {
+  if (pip == (PipElement *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_pip_sp.cpp",0x3ac,
                        ASSERT_TYPE_ASSERT,"(pip)","%s");
   }
-  if ((int)((longlong)&param_2[-0x181e645].activeVisionSetDuration / 0xe0) != 0) {
+  if ((int)((longlong)&pip[-0x181e645].activeVisionSetDuration / 0xe0) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_pip_sp.cpp",0x3ad,
                        ASSERT_TYPE_ASSERT,"(unsigned)( pip - g_pipParams ) < (unsigned)( 1 )",
                        "pip - g_pipParams doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
   }
-  if (param_2->clientNum < 0) {
+  if (pip->clientNum < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_pip_sp.cpp",0x3ae,
                        ASSERT_TYPE_ASSERT,"(pip->clientNum >= 0)","%s");
   }
-  Scr_AddEntityNum(param_1,0,ENTITY_CLASS_PIP);
+  Scr_AddEntityNum(scrContext,0,ENTITY_CLASS_PIP);
   return;
 }
 
@@ -1814,22 +1814,22 @@ void __cdecl PIP_DestroyAll(void)
 
 {
   longlong *plVar1;
-  scrContext_t *psVar2;
-  long64 *plVar3;
+  scrContext_t *scrContext;
+  long64 *plVar2;
   
   if (-1 < g_pipParams[0].clientNum) {
-    psVar2 = ScriptContext_Server();
-    Scr_NotifyNum(psVar2,0,ENTITY_CLASS_PIP,scr_const.death,0,LOCAL_CLIENT_0);
-    Scr_NotifyNum(psVar2,0,ENTITY_CLASS_PIP,scr_const.death_or_disconnect,0,LOCAL_CLIENT_0);
-    plVar3 = &fields[0].ofs;
+    scrContext = ScriptContext_Server();
+    Scr_NotifyNum(scrContext,0,ENTITY_CLASS_PIP,scr_const.death,0,LOCAL_CLIENT_0);
+    Scr_NotifyNum(scrContext,0,ENTITY_CLASS_PIP,scr_const.death_or_disconnect,0,LOCAL_CLIENT_0);
+    plVar2 = &fields[0].ofs;
     do {
-      if (*(fieldtype_t *)(plVar3 + 1) == F_STRING) {
-        Scr_SetString((scr_string_t *)((longlong)&g_pipParams[0].clientNum + *plVar3),0);
+      if (*(fieldtype_t *)(plVar2 + 1) == F_STRING) {
+        Scr_SetString((scr_string_t *)((longlong)&g_pipParams[0].clientNum + *plVar2),0);
       }
-      plVar1 = plVar3 + 4;
-      plVar3 = plVar3 + 6;
+      plVar1 = plVar2 + 4;
+      plVar2 = plVar2 + 6;
     } while (*plVar1 != 0);
-    Scr_FreeEntityNum(psVar2,0,ENTITY_CLASS_PIP);
+    Scr_FreeEntityNum(scrContext,0,ENTITY_CLASS_PIP);
     g_pipParams[0].clientNum = -1;
   }
   return;
@@ -1860,52 +1860,52 @@ void __cdecl PIP_DestroyAll(void)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_PIPSP_CreateNew(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_PIPSP_CreateNew(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
   scr_string_t sVar2;
-  char *pcVar3;
-  PipElement *pPVar4;
-  uint uVar5;
-  gentity_s *pgVar7;
+  char *error;
+  PipElement *pPVar3;
+  uint uVar4;
   gentity_s *pgVar6;
+  gentity_s *pgVar5;
   
-  pgVar6 = (gentity_s *)0x0;
-  if (param_2.entclass == ENTITY_CLASS_GENTITY) {
-    if (0x7ff < param_2.entnum) {
+  pgVar5 = (gentity_s *)0x0;
+  if (entref.entclass == ENTITY_CLASS_GENTITY) {
+    if (0x7ff < entref.entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_pip_sp.cpp",0x3d8,
                          ASSERT_TYPE_ASSERT,"(entref.entnum < ( 2048 ))","%s");
     }
-    pgVar7 = g_entities + ((ulonglong)param_2 & 0xffffffff);
-    if (pgVar7->client == (gclient_s *)0x0) {
-      pcVar3 = va("entity %i is not a player");
-      Scr_ObjectError(COM_ERR_3680,param_1,pcVar3);
+    pgVar6 = g_entities + ((ulonglong)entref & 0xffffffff);
+    if (pgVar6->client == (gclient_s *)0x0) {
+      error = va("entity %i is not a player");
+      Scr_ObjectError(COM_ERR_3680,scrContext,error);
     }
   }
   else {
-    Scr_ObjectError(COM_ERR_3681,param_1,"not an entity");
-    pgVar7 = pgVar6;
+    Scr_ObjectError(COM_ERR_3681,scrContext,"not an entity");
+    pgVar6 = pgVar5;
   }
-  sVar1 = (pgVar7->s).number;
-  pPVar4 = g_pipParams;
+  sVar1 = (pgVar6->s).number;
+  pPVar3 = g_pipParams;
   do {
-    if (pPVar4->clientNum < 0) {
-      pPVar4 = g_pipParams + (longlong)pgVar6;
-      PIP_SetDefaults(pPVar4);
+    if (pPVar3->clientNum < 0) {
+      pPVar3 = g_pipParams + (longlong)pgVar5;
+      PIP_SetDefaults(pPVar3);
       sVar2 = SL_GetString("naked",0);
-      g_pipParams[(longlong)pgVar6].activeVisionSet = sVar2;
-      pPVar4->clientNum = (int)sVar1;
-      if (pPVar4 != (PipElement *)0x0) {
-        if ((int)((ulonglong)((longlong)pgVar6 * 0xe0) / 0xe0) != 0) {
+      g_pipParams[(longlong)pgVar5].activeVisionSet = sVar2;
+      pPVar3->clientNum = (int)sVar1;
+      if (pPVar3 != (PipElement *)0x0) {
+        if ((int)((ulonglong)((longlong)pgVar5 * 0xe0) / 0xe0) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_pip_sp.cpp",0x3ad,
                              ASSERT_TYPE_ASSERT,"(unsigned)( pip - g_pipParams ) < (unsigned)( 1 )",
                              "pip - g_pipParams doesn\'t index MAX_PIP_VIEWS\n\t%i not in [0, %i)");
         }
-        if (-1 < pPVar4->clientNum) {
-          Scr_AddEntityNum(param_1,0,ENTITY_CLASS_PIP);
+        if (-1 < pPVar3->clientNum) {
+          Scr_AddEntityNum(scrContext,0,ENTITY_CLASS_PIP);
           return;
         }
                     /* WARNING: Subroutine does not return */
@@ -1914,11 +1914,11 @@ void __cdecl GScr_PIPSP_CreateNew(scrContext_t *param_1,scr_entref_t param_2)
       }
       break;
     }
-    uVar5 = (int)pgVar6 + 1;
-    pgVar6 = (gentity_s *)(ulonglong)uVar5;
-    pPVar4 = pPVar4 + 1;
-  } while (uVar5 == 0);
-  Scr_Error(COM_ERR_2970,param_1,"Pip already allocated for this client");
+    uVar4 = (int)pgVar5 + 1;
+    pgVar5 = (gentity_s *)(ulonglong)uVar4;
+    pPVar3 = pPVar3 + 1;
+  } while (uVar4 == 0);
+  Scr_Error(COM_ERR_2970,scrContext,"Pip already allocated for this client");
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_pip_sp.cpp",0x3ac,
                      ASSERT_TYPE_ASSERT,"(pip)","%s");
@@ -1946,7 +1946,7 @@ void __cdecl GScr_PIPSP_CreateNew(scrContext_t *param_1,scr_entref_t param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_PIP_Write(MemoryFile *param_1)
+void __cdecl G_PIP_Write(MemoryFile *memFile)
 
 {
   undefined1 auStackY_128 [32];
@@ -1954,7 +1954,7 @@ void __cdecl G_PIP_Write(MemoryFile *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_pip_sp.cpp",0x3e6,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
@@ -1987,7 +1987,7 @@ void __cdecl G_PIP_Write(MemoryFile *param_1)
   local_f8._200_8_ = g_pipParams[0]._200_8_;
   local_f8._208_8_ = g_pipParams[0]._208_8_;
   local_f8._216_8_ = g_pipParams[0]._216_8_;
-  G_SaveFieldSP_WriteStruct(saveFields,(uchar *)g_pipParams,(uchar *)&local_f8,0xe0,param_1);
+  G_SaveFieldSP_WriteStruct(saveFields,(uchar *)g_pipParams,(uchar *)&local_f8,0xe0,memFile);
   return;
 }
 
@@ -2009,15 +2009,15 @@ void __cdecl G_PIP_Write(MemoryFile *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_PIP_Read(SaveGame *param_1)
+void __cdecl G_PIP_Read(SaveGame *save)
 
 {
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_pip_sp.cpp",0x3f3,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  G_SaveFieldSP_ReadStruct(saveFields,(uchar *)g_pipParams,0xe0,param_1);
+  G_SaveFieldSP_ReadStruct(saveFields,(uchar *)g_pipParams,0xe0,save);
   return;
 }
 

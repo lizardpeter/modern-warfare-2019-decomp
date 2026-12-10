@@ -4,11 +4,11 @@
 
 bool __thiscall
 HavokPhysicsXModelLOD::XModelCollisionTagData::Matches
-          (XModelCollisionTagData *this,XModelCollisionTagData *param_1)
+          (XModelCollisionTagData *this,XModelCollisionTagData *other)
 
 {
-  if ((param_1->m_surfaceFlags == this->m_surfaceFlags) &&
-     (param_1->m_collisionFilterInfo == this->m_collisionFilterInfo)) {
+  if ((other->m_surfaceFlags == this->m_surfaceFlags) &&
+     (other->m_collisionFilterInfo == this->m_collisionFilterInfo)) {
     return true;
   }
   return false;

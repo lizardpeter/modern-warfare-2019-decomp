@@ -16,20 +16,20 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1426BBA60  MSG_AreFloatsEqual  (qcommon_sp/msg_sp.cpp:112)
 
-bool __cdecl MSG_AreFloatsEqual(float *param_1,float *param_2)
+bool __cdecl MSG_AreFloatsEqual(float *from,float *inOutTo)
 
 {
-  if (param_1 == (float *)0x0) {
+  if (from == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_sp\\msg_sp.cpp",0x71,
                        ASSERT_TYPE_ASSERT,"(from)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (inOutTo == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_sp\\msg_sp.cpp",0x72,
                        ASSERT_TYPE_ASSERT,"(inOutTo)","%s");
   }
-  if (*param_2 == *param_1) {
+  if (*inOutTo == *from) {
     return true;
   }
   return false;
@@ -40,24 +40,27 @@ bool __cdecl MSG_AreFloatsEqual(float *param_1,float *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_WriteDeltaUsercmd(msg_t *param_1,usercmd_s *param_2,usercmd_s *param_3)
+void __cdecl MSG_WriteDeltaUsercmd(msg_t *msg,usercmd_s *from,usercmd_s *to)
 
 {
-  float *pfVar1;
-  float *pfVar2;
-  float *pfVar3;
-  ushort uVar4;
-  ushort uVar5;
-  short sVar6;
-  short sVar7;
-  UserCommandStateFlags UVar8;
-  UserCommandStateFlags UVar9;
-  ulong64 uVar10;
-  ulong64 uVar11;
-  bool bVar12;
+  float *inOutTo;
+  float *inOutTo_00;
+  float *inOutTo_01;
+  ushort uVar1;
+  ushort uVar2;
+  short sVar3;
+  short sVar4;
+  UserCommandStateFlags UVar5;
+  UserCommandStateFlags UVar6;
+  ulong64 uVar7;
+  ulong64 uVar8;
+  bool bVar9;
+  bool bVar10;
+  byte bVar11;
+  byte bVar12;
   bool bVar13;
-  byte bVar14;
-  byte bVar15;
+  bool bVar14;
+  bool bVar15;
   bool bVar16;
   bool bVar17;
   bool bVar18;
@@ -66,454 +69,447 @@ void __cdecl MSG_WriteDeltaUsercmd(msg_t *param_1,usercmd_s *param_2,usercmd_s *
   bool bVar21;
   bool bVar22;
   bool bVar23;
-  bool bVar24;
-  bool bVar25;
-  bool bVar26;
-  int iVar27;
-  ulonglong uVar28;
-  long64 lVar29;
-  uint uVar30;
-  byte bVar31;
-  float fVar32;
-  float fVar33;
+  int iVar24;
+  ulonglong uVar25;
+  long64 lVar26;
+  uint uVar27;
+  byte bVar28;
+  float fVar29;
+  float fVar30;
   
-  if ((uint)(param_3->commandTime - param_2->commandTime) < 0x100) {
-    MSG_WriteBit1(param_1);
-    MSG_WriteByte(param_1,(longlong)(param_3->commandTime - param_2->commandTime));
+  if ((uint)(to->commandTime - from->commandTime) < 0x100) {
+    MSG_WriteBit1(msg);
+    MSG_WriteByte(msg,(longlong)(to->commandTime - from->commandTime));
   }
   else {
-    MSG_WriteBit0(param_1);
-    MSG_WriteLong(param_1,param_3->commandTime);
+    MSG_WriteBit0(msg);
+    MSG_WriteLong(msg,to->commandTime);
   }
-  iVar27 = param_3->serverTime - param_2->serverTime;
-  if (iVar27 < 0x100) {
-    if (iVar27 < 0) {
+  iVar24 = to->serverTime - from->serverTime;
+  if (iVar24 < 0x100) {
+    if (iVar24 < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_sp\\msg_sp.cpp",0xfd,
                          ASSERT_TYPE_ASSERT,"(to->serverTime - from->serverTime >= 0)",
                          "%s\n\t%i - %i >= 0\n");
     }
-    MSG_WriteBit1(param_1);
-    MSG_WriteByte(param_1,(longlong)(param_3->serverTime - param_2->serverTime));
+    MSG_WriteBit1(msg);
+    MSG_WriteByte(msg,(longlong)(to->serverTime - from->serverTime));
   }
   else {
-    MSG_WriteBit0(param_1);
-    MSG_WriteLong(param_1,param_3->serverTime);
+    MSG_WriteBit0(msg);
+    MSG_WriteLong(msg,to->serverTime);
   }
-  if (param_3->inputTime - param_2->inputTime < 0x100) {
-    MSG_WriteBit1(param_1);
-    MSG_WriteByte(param_1,(longlong)(param_3->inputTime - param_2->inputTime));
-  }
-  else {
-    MSG_WriteBit0(param_1);
-    MSG_WriteLong(param_1,param_3->inputTime);
-  }
-  if ((((param_2->angles).v[0] == (param_3->angles).v[0]) &&
-      ((param_2->angles).v[1] == (param_3->angles).v[1])) &&
-     ((param_2->angles).v[2] == (param_3->angles).v[2])) {
-    bVar12 = true;
+  if (to->inputTime - from->inputTime < 0x100) {
+    MSG_WriteBit1(msg);
+    MSG_WriteByte(msg,(longlong)(to->inputTime - from->inputTime));
   }
   else {
-    bVar12 = false;
+    MSG_WriteBit0(msg);
+    MSG_WriteLong(msg,to->inputTime);
   }
-  if ((((param_2->forwardmove == param_3->forwardmove) && (param_2->rightmove == param_3->rightmove)
-       ) && ((param_2->upmove == param_3->upmove &&
-             ((param_2->downmove == param_3->downmove && (param_2->pitchmove == param_3->pitchmove))
-             )))) && (param_2->yawmove == param_3->yawmove)) {
-    bVar13 = true;
+  if ((((from->angles).v[0] == (to->angles).v[0]) && ((from->angles).v[1] == (to->angles).v[1])) &&
+     ((from->angles).v[2] == (to->angles).v[2])) {
+    bVar9 = true;
   }
   else {
-    bVar13 = false;
+    bVar9 = false;
   }
-  uVar10 = param_2->buttons;
-  uVar11 = param_3->buttons;
-  UVar8 = param_2->stateFlags;
-  UVar9 = param_3->stateFlags;
-  iVar27 = memcmp(&param_2->weapon,&param_3->weapon,0x3c);
-  if (iVar27 == 0) {
-    iVar27 = memcmp(&param_2->offHand,&param_3->offHand,0x3c);
-    if ((iVar27 == 0) && (bVar16 = true, param_2->isAlternate == param_3->isAlternate))
-    goto LAB_1426bcbf5;
+  if ((((from->forwardmove == to->forwardmove) && (from->rightmove == to->rightmove)) &&
+      ((from->upmove == to->upmove &&
+       ((from->downmove == to->downmove && (from->pitchmove == to->pitchmove)))))) &&
+     (from->yawmove == to->yawmove)) {
+    bVar10 = true;
   }
-  bVar16 = false;
+  else {
+    bVar10 = false;
+  }
+  uVar7 = from->buttons;
+  uVar8 = to->buttons;
+  UVar5 = from->stateFlags;
+  UVar6 = to->stateFlags;
+  iVar24 = memcmp(&from->weapon,&to->weapon,0x3c);
+  if (iVar24 == 0) {
+    iVar24 = memcmp(&from->offHand,&to->offHand,0x3c);
+    if ((iVar24 == 0) && (bVar13 = true, from->isAlternate == to->isAlternate)) goto LAB_1426bcbf5;
+  }
+  bVar13 = false;
 LAB_1426bcbf5:
-  bVar17 = MSG_AreFloatsEqual(&param_2->gunPitch,&param_3->gunPitch);
-  bVar18 = MSG_AreFloatsEqual(&param_2->gunYaw,&param_3->gunYaw);
-  bVar19 = MSG_AreFloatsEqual(&param_2->gunXOfs,&param_3->gunXOfs);
-  bVar20 = MSG_AreFloatsEqual(&param_2->gunYOfs,&param_3->gunYOfs);
-  bVar21 = MSG_AreFloatsEqual(&param_2->gunZOfs,&param_3->gunZOfs);
-  if ((param_2->remoteControlAngles[0] == param_3->remoteControlAngles[0]) &&
-     (param_2->remoteControlAngles[1] == param_3->remoteControlAngles[1])) {
-    bVar15 = 1;
+  bVar14 = MSG_AreFloatsEqual(&from->gunPitch,&to->gunPitch);
+  bVar15 = MSG_AreFloatsEqual(&from->gunYaw,&to->gunYaw);
+  bVar16 = MSG_AreFloatsEqual(&from->gunXOfs,&to->gunXOfs);
+  bVar17 = MSG_AreFloatsEqual(&from->gunYOfs,&to->gunYOfs);
+  bVar18 = MSG_AreFloatsEqual(&from->gunZOfs,&to->gunZOfs);
+  if ((from->remoteControlAngles[0] == to->remoteControlAngles[0]) &&
+     (from->remoteControlAngles[1] == to->remoteControlAngles[1])) {
+    bVar12 = 1;
   }
   else {
-    bVar15 = 0;
+    bVar12 = 0;
   }
-  if (((param_2->remoteControlMove[0] == param_3->remoteControlMove[0]) &&
-      (param_2->remoteControlMove[1] == param_3->remoteControlMove[1])) &&
-     (param_2->remoteControlMove[2] == param_3->remoteControlMove[2])) {
-    bVar14 = 1;
-  }
-  else {
-    bVar14 = 0;
-  }
-  uVar4 = param_2->meleeChargeEnt;
-  uVar5 = param_3->meleeChargeEnt;
-  sVar6 = param_2->scriptedMeleeTarget;
-  sVar7 = param_3->scriptedMeleeTarget;
-  if (((param_2->vehAngles[0] == param_3->vehAngles[0]) &&
-      (param_2->vehAngles[1] == param_3->vehAngles[1])) &&
-     (param_2->vehAngles[2] == param_3->vehAngles[2])) {
-    bVar31 = 1;
+  if (((from->remoteControlMove[0] == to->remoteControlMove[0]) &&
+      (from->remoteControlMove[1] == to->remoteControlMove[1])) &&
+     (from->remoteControlMove[2] == to->remoteControlMove[2])) {
+    bVar11 = 1;
   }
   else {
-    bVar31 = 0;
+    bVar11 = 0;
   }
-  pfVar1 = &param_3->vehOrgX;
-  bVar22 = MSG_AreFloatsEqual(&param_2->vehOrgX,pfVar1);
-  pfVar2 = &param_3->vehOrgY;
-  bVar23 = MSG_AreFloatsEqual(&param_2->vehOrgY,pfVar2);
-  pfVar3 = &param_3->vehOrgZ;
-  bVar24 = MSG_AreFloatsEqual(&param_2->vehOrgZ,pfVar3);
-  bVar25 = MSG_AreFloatsEqual(&param_2->rollSensitivity,&param_3->rollSensitivity);
-  bVar26 = CG_LightSampler_DataChanged(param_2,param_3);
-  if ((((!bVar12) || (!bVar13)) ||
-      ((((uVar10 != uVar11 ||
-         ((((UVar8 != UVar9 || (!bVar16)) ||
-           ((((!bVar17 || !bVar18) || !bVar19) || !bVar20) || !bVar21)) ||
-          ((uVar4 != uVar5 || (sVar6 != sVar7)))))) || (!(bool)(bVar15 & bVar14))) ||
-       ((!bVar25 || (bVar26)))))) || ((bVar31 & bVar22 & bVar23 & bVar24) == 0)) {
-    MSG_WriteBit1(param_1);
-    lVar29 = (long64)(param_3->angles).v[0];
-    if ((param_2->angles).v[0] == lVar29) {
-      lVar29 = 0;
-      uVar30 = 1;
-    }
-    else {
-      MSG_WriteBits(param_1,1,1);
-      uVar30 = 0x14;
-    }
-    MSG_WriteBits(param_1,lVar29,uVar30);
-    lVar29 = (long64)(param_3->angles).v[1];
-    if ((param_2->angles).v[1] == lVar29) {
-      lVar29 = 0;
-      uVar30 = 1;
-    }
-    else {
-      MSG_WriteBits(param_1,1,1);
-      uVar30 = 0x14;
-    }
-    MSG_WriteBits(param_1,lVar29,uVar30);
-    lVar29 = (long64)(param_3->angles).v[2];
-    if ((param_2->angles).v[2] == lVar29) {
-      lVar29 = 0;
-      uVar30 = 1;
-    }
-    else {
-      MSG_WriteBits(param_1,1,1);
-      uVar30 = 0x14;
-    }
-    MSG_WriteBits(param_1,lVar29,uVar30);
-    lVar29 = (long64)param_3->forwardmove;
-    if (param_2->forwardmove == lVar29) {
-      lVar29 = 0;
-      uVar30 = 1;
-    }
-    else {
-      MSG_WriteBits(param_1,1,1);
-      uVar30 = 8;
-    }
-    MSG_WriteBits(param_1,lVar29,uVar30);
-    lVar29 = (long64)param_3->rightmove;
-    if (param_2->rightmove == lVar29) {
-      lVar29 = 0;
-      uVar30 = 1;
-    }
-    else {
-      MSG_WriteBits(param_1,1,1);
-      uVar30 = 8;
-    }
-    MSG_WriteBits(param_1,lVar29,uVar30);
-    uVar28 = (ulonglong)param_3->upmove;
-    if (param_2->upmove == uVar28) {
-      uVar28 = 0;
-      uVar30 = 1;
-    }
-    else {
-      MSG_WriteBits(param_1,1,1);
-      uVar30 = 7;
-    }
-    MSG_WriteBits(param_1,uVar28,uVar30);
-    uVar28 = (ulonglong)param_3->downmove;
-    if (param_2->downmove == uVar28) {
-      uVar28 = 0;
-      uVar30 = 1;
-    }
-    else {
-      MSG_WriteBits(param_1,1,1);
-      uVar30 = 7;
-    }
-    MSG_WriteBits(param_1,uVar28,uVar30);
-    lVar29 = (long64)param_3->pitchmove;
-    if (param_2->pitchmove == lVar29) {
-      lVar29 = 0;
-      uVar30 = 1;
-    }
-    else {
-      MSG_WriteBits(param_1,1,1);
-      uVar30 = 8;
-    }
-    MSG_WriteBits(param_1,lVar29,uVar30);
-    lVar29 = (long64)param_3->yawmove;
-    if (param_2->yawmove == lVar29) {
-      lVar29 = 0;
-      uVar30 = 1;
-    }
-    else {
-      MSG_WriteBits(param_1,1,1);
-      uVar30 = 8;
-    }
-    MSG_WriteBits(param_1,lVar29,uVar30);
-    uVar10 = param_3->buttons;
-    if (param_2->buttons == uVar10) {
-      MSG_WriteBits(param_1,0,1);
-    }
-    else {
-      MSG_WriteBits(param_1,1,1);
-      MSG_WriteInt64(param_1,uVar10);
-    }
-    uVar28 = (ulonglong)param_3->stateFlags;
-    if (param_2->stateFlags == uVar28) {
-      uVar28 = 0;
-      uVar30 = 1;
-    }
-    else {
-      MSG_WriteBits(param_1,1,1);
-      uVar30 = 5;
-    }
-    MSG_WriteBits(param_1,uVar28,uVar30);
-    MSG_WriteDeltaPrimaryWeapon
-              (param_1,&param_2->weapon,param_2->isAlternate,&param_3->weapon,param_3->isAlternate);
-    MSG_WriteDeltaWeapon(param_1,&param_2->offHand,&param_3->offHand);
-    fVar33 = param_3->gunPitch;
-    if (fVar33 == param_2->gunPitch) {
-      MSG_WriteBits(param_1,0,1);
-    }
-    else {
-      fVar32 = fVar33;
-      MSG_WriteBits(param_1,1,1);
-      MSG_WriteLong(param_1,(int)fVar33);
-      fVar33 = fVar32;
-    }
-    param_3->gunPitch = fVar33;
-    fVar33 = param_3->gunYaw;
-    if (fVar33 == param_2->gunYaw) {
-      MSG_WriteBits(param_1,0,1);
-    }
-    else {
-      fVar32 = fVar33;
-      MSG_WriteBits(param_1,1,1);
-      MSG_WriteLong(param_1,(int)fVar33);
-      fVar33 = fVar32;
-    }
-    param_3->gunYaw = fVar33;
-    fVar33 = param_3->gunXOfs;
-    if (fVar33 == param_2->gunXOfs) {
-      MSG_WriteBits(param_1,0,1);
-    }
-    else {
-      fVar32 = fVar33;
-      MSG_WriteBits(param_1,1,1);
-      MSG_WriteLong(param_1,(int)fVar33);
-      fVar33 = fVar32;
-    }
-    param_3->gunXOfs = fVar33;
-    fVar33 = param_3->gunYOfs;
-    if (fVar33 == param_2->gunYOfs) {
-      MSG_WriteBits(param_1,0,1);
-    }
-    else {
-      fVar32 = fVar33;
-      MSG_WriteBits(param_1,1,1);
-      MSG_WriteLong(param_1,(int)fVar33);
-      fVar33 = fVar32;
-    }
-    param_3->gunYOfs = fVar33;
-    fVar33 = param_3->gunZOfs;
-    if (fVar33 == param_2->gunZOfs) {
-      MSG_WriteBits(param_1,0,1);
-    }
-    else {
-      fVar32 = fVar33;
-      MSG_WriteBits(param_1,1,1);
-      MSG_WriteLong(param_1,(int)fVar33);
-      fVar33 = fVar32;
-    }
-    param_3->gunZOfs = fVar33;
-    fVar33 = param_3->rollSensitivity;
-    if (fVar33 == param_2->rollSensitivity) {
-      MSG_WriteBits(param_1,0,1);
-    }
-    else {
-      fVar32 = fVar33;
-      MSG_WriteBits(param_1,1,1);
-      MSG_WriteLong(param_1,(int)fVar33);
-      fVar33 = fVar32;
-    }
-    uVar28 = (ulonglong)param_3->meleeChargeEnt;
-    param_3->rollSensitivity = fVar33;
-    if (param_2->meleeChargeEnt == uVar28) {
-      uVar28 = 0;
-      uVar30 = 1;
-    }
-    else {
-      MSG_WriteBits(param_1,1,1);
-      uVar30 = 0xb;
-    }
-    MSG_WriteBits(param_1,uVar28,uVar30);
-    lVar29 = (long64)param_3->scriptedMeleeTarget;
-    if (param_2->scriptedMeleeTarget == lVar29) {
-      lVar29 = 0;
-      uVar30 = 1;
-    }
-    else {
-      MSG_WriteBits(param_1,1,1);
-      uVar30 = 0xb;
-    }
-    MSG_WriteBits(param_1,lVar29,uVar30);
-    uVar28 = (ulonglong)param_3->packedControllerAim;
-    if (param_2->packedControllerAim == uVar28) {
-      uVar28 = 0;
-      uVar30 = 1;
-    }
-    else {
-      MSG_WriteBits(param_1,1,1);
-      uVar30 = 8;
-    }
-    MSG_WriteBits(param_1,uVar28,uVar30);
-    lVar29 = (long64)param_3->remoteControlAngles[0];
-    if (param_2->remoteControlAngles[0] == lVar29) {
-      lVar29 = 0;
-      uVar30 = 1;
-    }
-    else {
-      MSG_WriteBits(param_1,1,1);
-      uVar30 = 8;
-    }
-    MSG_WriteBits(param_1,lVar29,uVar30);
-    lVar29 = (long64)param_3->remoteControlAngles[1];
-    if (param_2->remoteControlAngles[1] == lVar29) {
-      lVar29 = 0;
-      uVar30 = 1;
-    }
-    else {
-      MSG_WriteBits(param_1,1,1);
-      uVar30 = 8;
-    }
-    MSG_WriteBits(param_1,lVar29,uVar30);
-    lVar29 = (long64)param_3->remoteControlMove[0];
-    if (param_2->remoteControlMove[0] == lVar29) {
-      lVar29 = 0;
-      uVar30 = 1;
-    }
-    else {
-      MSG_WriteBits(param_1,1,1);
-      uVar30 = 8;
-    }
-    MSG_WriteBits(param_1,lVar29,uVar30);
-    lVar29 = (long64)param_3->remoteControlMove[1];
-    if (param_2->remoteControlMove[1] == lVar29) {
-      lVar29 = 0;
-      uVar30 = 1;
-    }
-    else {
-      MSG_WriteBits(param_1,1,1);
-      uVar30 = 8;
-    }
-    MSG_WriteBits(param_1,lVar29,uVar30);
-    lVar29 = (long64)param_3->remoteControlMove[2];
-    if (param_2->remoteControlMove[2] == lVar29) {
-      lVar29 = 0;
-      uVar30 = 1;
-    }
-    else {
-      MSG_WriteBits(param_1,1,1);
-      uVar30 = 8;
-    }
-    MSG_WriteBits(param_1,lVar29,uVar30);
-    if ((param_3->lightSample).bValid == false) {
-      MSG_WriteBit0(param_1);
-    }
-    else {
-      MSG_WriteBit1(param_1);
-      MSG_WriteBits(param_1,(ulonglong)(param_3->lightSample).value,3);
-    }
-    lVar29 = (long64)param_3->vehAngles[0];
-    if (param_2->vehAngles[0] == lVar29) {
-      lVar29 = 0;
-      uVar30 = 1;
-    }
-    else {
-      MSG_WriteBits(param_1,1,1);
-      uVar30 = 0x14;
-    }
-    MSG_WriteBits(param_1,lVar29,uVar30);
-    lVar29 = (long64)param_3->vehAngles[1];
-    if (param_2->vehAngles[1] == lVar29) {
-      lVar29 = 0;
-      uVar30 = 1;
-    }
-    else {
-      MSG_WriteBits(param_1,1,1);
-      uVar30 = 0x14;
-    }
-    MSG_WriteBits(param_1,lVar29,uVar30);
-    lVar29 = (long64)param_3->vehAngles[2];
-    if (param_2->vehAngles[2] == lVar29) {
-      lVar29 = 0;
-      uVar30 = 1;
-    }
-    else {
-      MSG_WriteBits(param_1,1,1);
-      uVar30 = 0x14;
-    }
-    MSG_WriteBits(param_1,lVar29,uVar30);
-    fVar33 = *pfVar1;
-    if (fVar33 == param_2->vehOrgX) {
-      MSG_WriteBits(param_1,0,1);
-    }
-    else {
-      fVar32 = fVar33;
-      MSG_WriteBits(param_1,1,1);
-      MSG_WriteLong(param_1,(int)fVar33);
-      fVar33 = fVar32;
-    }
-    *pfVar1 = fVar33;
-    fVar33 = *pfVar2;
-    if (fVar33 == param_2->vehOrgY) {
-      MSG_WriteBits(param_1,0,1);
-    }
-    else {
-      fVar32 = fVar33;
-      MSG_WriteBits(param_1,1,1);
-      MSG_WriteLong(param_1,(int)fVar33);
-      fVar33 = fVar32;
-    }
-    *pfVar2 = fVar33;
-    fVar33 = *pfVar3;
-    if (fVar33 == param_2->vehOrgZ) {
-      MSG_WriteBits(param_1,0,1);
-    }
-    else {
-      fVar32 = fVar33;
-      MSG_WriteBits(param_1,1,1);
-      MSG_WriteLong(param_1,(int)fVar33);
-      fVar33 = fVar32;
-    }
-    *pfVar3 = fVar33;
+  uVar1 = from->meleeChargeEnt;
+  uVar2 = to->meleeChargeEnt;
+  sVar3 = from->scriptedMeleeTarget;
+  sVar4 = to->scriptedMeleeTarget;
+  if (((from->vehAngles[0] == to->vehAngles[0]) && (from->vehAngles[1] == to->vehAngles[1])) &&
+     (from->vehAngles[2] == to->vehAngles[2])) {
+    bVar28 = 1;
   }
   else {
-    MSG_WriteBit0(param_1);
+    bVar28 = 0;
+  }
+  inOutTo = &to->vehOrgX;
+  bVar19 = MSG_AreFloatsEqual(&from->vehOrgX,inOutTo);
+  inOutTo_00 = &to->vehOrgY;
+  bVar20 = MSG_AreFloatsEqual(&from->vehOrgY,inOutTo_00);
+  inOutTo_01 = &to->vehOrgZ;
+  bVar21 = MSG_AreFloatsEqual(&from->vehOrgZ,inOutTo_01);
+  bVar22 = MSG_AreFloatsEqual(&from->rollSensitivity,&to->rollSensitivity);
+  bVar23 = CG_LightSampler_DataChanged(from,to);
+  if ((((!bVar9) || (!bVar10)) ||
+      ((((uVar7 != uVar8 ||
+         ((((UVar5 != UVar6 || (!bVar13)) ||
+           ((((!bVar14 || !bVar15) || !bVar16) || !bVar17) || !bVar18)) ||
+          ((uVar1 != uVar2 || (sVar3 != sVar4)))))) || (!(bool)(bVar12 & bVar11))) ||
+       ((!bVar22 || (bVar23)))))) || ((bVar28 & bVar19 & bVar20 & bVar21) == 0)) {
+    MSG_WriteBit1(msg);
+    lVar26 = (long64)(to->angles).v[0];
+    if ((from->angles).v[0] == lVar26) {
+      lVar26 = 0;
+      uVar27 = 1;
+    }
+    else {
+      MSG_WriteBits(msg,1,1);
+      uVar27 = 0x14;
+    }
+    MSG_WriteBits(msg,lVar26,uVar27);
+    lVar26 = (long64)(to->angles).v[1];
+    if ((from->angles).v[1] == lVar26) {
+      lVar26 = 0;
+      uVar27 = 1;
+    }
+    else {
+      MSG_WriteBits(msg,1,1);
+      uVar27 = 0x14;
+    }
+    MSG_WriteBits(msg,lVar26,uVar27);
+    lVar26 = (long64)(to->angles).v[2];
+    if ((from->angles).v[2] == lVar26) {
+      lVar26 = 0;
+      uVar27 = 1;
+    }
+    else {
+      MSG_WriteBits(msg,1,1);
+      uVar27 = 0x14;
+    }
+    MSG_WriteBits(msg,lVar26,uVar27);
+    lVar26 = (long64)to->forwardmove;
+    if (from->forwardmove == lVar26) {
+      lVar26 = 0;
+      uVar27 = 1;
+    }
+    else {
+      MSG_WriteBits(msg,1,1);
+      uVar27 = 8;
+    }
+    MSG_WriteBits(msg,lVar26,uVar27);
+    lVar26 = (long64)to->rightmove;
+    if (from->rightmove == lVar26) {
+      lVar26 = 0;
+      uVar27 = 1;
+    }
+    else {
+      MSG_WriteBits(msg,1,1);
+      uVar27 = 8;
+    }
+    MSG_WriteBits(msg,lVar26,uVar27);
+    uVar25 = (ulonglong)to->upmove;
+    if (from->upmove == uVar25) {
+      uVar25 = 0;
+      uVar27 = 1;
+    }
+    else {
+      MSG_WriteBits(msg,1,1);
+      uVar27 = 7;
+    }
+    MSG_WriteBits(msg,uVar25,uVar27);
+    uVar25 = (ulonglong)to->downmove;
+    if (from->downmove == uVar25) {
+      uVar25 = 0;
+      uVar27 = 1;
+    }
+    else {
+      MSG_WriteBits(msg,1,1);
+      uVar27 = 7;
+    }
+    MSG_WriteBits(msg,uVar25,uVar27);
+    lVar26 = (long64)to->pitchmove;
+    if (from->pitchmove == lVar26) {
+      lVar26 = 0;
+      uVar27 = 1;
+    }
+    else {
+      MSG_WriteBits(msg,1,1);
+      uVar27 = 8;
+    }
+    MSG_WriteBits(msg,lVar26,uVar27);
+    lVar26 = (long64)to->yawmove;
+    if (from->yawmove == lVar26) {
+      lVar26 = 0;
+      uVar27 = 1;
+    }
+    else {
+      MSG_WriteBits(msg,1,1);
+      uVar27 = 8;
+    }
+    MSG_WriteBits(msg,lVar26,uVar27);
+    uVar7 = to->buttons;
+    if (from->buttons == uVar7) {
+      MSG_WriteBits(msg,0,1);
+    }
+    else {
+      MSG_WriteBits(msg,1,1);
+      MSG_WriteInt64(msg,uVar7);
+    }
+    uVar25 = (ulonglong)to->stateFlags;
+    if (from->stateFlags == uVar25) {
+      uVar25 = 0;
+      uVar27 = 1;
+    }
+    else {
+      MSG_WriteBits(msg,1,1);
+      uVar27 = 5;
+    }
+    MSG_WriteBits(msg,uVar25,uVar27);
+    MSG_WriteDeltaPrimaryWeapon(msg,&from->weapon,from->isAlternate,&to->weapon,to->isAlternate);
+    MSG_WriteDeltaWeapon(msg,&from->offHand,&to->offHand);
+    fVar30 = to->gunPitch;
+    if (fVar30 == from->gunPitch) {
+      MSG_WriteBits(msg,0,1);
+    }
+    else {
+      fVar29 = fVar30;
+      MSG_WriteBits(msg,1,1);
+      MSG_WriteLong(msg,(int)fVar30);
+      fVar30 = fVar29;
+    }
+    to->gunPitch = fVar30;
+    fVar30 = to->gunYaw;
+    if (fVar30 == from->gunYaw) {
+      MSG_WriteBits(msg,0,1);
+    }
+    else {
+      fVar29 = fVar30;
+      MSG_WriteBits(msg,1,1);
+      MSG_WriteLong(msg,(int)fVar30);
+      fVar30 = fVar29;
+    }
+    to->gunYaw = fVar30;
+    fVar30 = to->gunXOfs;
+    if (fVar30 == from->gunXOfs) {
+      MSG_WriteBits(msg,0,1);
+    }
+    else {
+      fVar29 = fVar30;
+      MSG_WriteBits(msg,1,1);
+      MSG_WriteLong(msg,(int)fVar30);
+      fVar30 = fVar29;
+    }
+    to->gunXOfs = fVar30;
+    fVar30 = to->gunYOfs;
+    if (fVar30 == from->gunYOfs) {
+      MSG_WriteBits(msg,0,1);
+    }
+    else {
+      fVar29 = fVar30;
+      MSG_WriteBits(msg,1,1);
+      MSG_WriteLong(msg,(int)fVar30);
+      fVar30 = fVar29;
+    }
+    to->gunYOfs = fVar30;
+    fVar30 = to->gunZOfs;
+    if (fVar30 == from->gunZOfs) {
+      MSG_WriteBits(msg,0,1);
+    }
+    else {
+      fVar29 = fVar30;
+      MSG_WriteBits(msg,1,1);
+      MSG_WriteLong(msg,(int)fVar30);
+      fVar30 = fVar29;
+    }
+    to->gunZOfs = fVar30;
+    fVar30 = to->rollSensitivity;
+    if (fVar30 == from->rollSensitivity) {
+      MSG_WriteBits(msg,0,1);
+    }
+    else {
+      fVar29 = fVar30;
+      MSG_WriteBits(msg,1,1);
+      MSG_WriteLong(msg,(int)fVar30);
+      fVar30 = fVar29;
+    }
+    uVar25 = (ulonglong)to->meleeChargeEnt;
+    to->rollSensitivity = fVar30;
+    if (from->meleeChargeEnt == uVar25) {
+      uVar25 = 0;
+      uVar27 = 1;
+    }
+    else {
+      MSG_WriteBits(msg,1,1);
+      uVar27 = 0xb;
+    }
+    MSG_WriteBits(msg,uVar25,uVar27);
+    lVar26 = (long64)to->scriptedMeleeTarget;
+    if (from->scriptedMeleeTarget == lVar26) {
+      lVar26 = 0;
+      uVar27 = 1;
+    }
+    else {
+      MSG_WriteBits(msg,1,1);
+      uVar27 = 0xb;
+    }
+    MSG_WriteBits(msg,lVar26,uVar27);
+    uVar25 = (ulonglong)to->packedControllerAim;
+    if (from->packedControllerAim == uVar25) {
+      uVar25 = 0;
+      uVar27 = 1;
+    }
+    else {
+      MSG_WriteBits(msg,1,1);
+      uVar27 = 8;
+    }
+    MSG_WriteBits(msg,uVar25,uVar27);
+    lVar26 = (long64)to->remoteControlAngles[0];
+    if (from->remoteControlAngles[0] == lVar26) {
+      lVar26 = 0;
+      uVar27 = 1;
+    }
+    else {
+      MSG_WriteBits(msg,1,1);
+      uVar27 = 8;
+    }
+    MSG_WriteBits(msg,lVar26,uVar27);
+    lVar26 = (long64)to->remoteControlAngles[1];
+    if (from->remoteControlAngles[1] == lVar26) {
+      lVar26 = 0;
+      uVar27 = 1;
+    }
+    else {
+      MSG_WriteBits(msg,1,1);
+      uVar27 = 8;
+    }
+    MSG_WriteBits(msg,lVar26,uVar27);
+    lVar26 = (long64)to->remoteControlMove[0];
+    if (from->remoteControlMove[0] == lVar26) {
+      lVar26 = 0;
+      uVar27 = 1;
+    }
+    else {
+      MSG_WriteBits(msg,1,1);
+      uVar27 = 8;
+    }
+    MSG_WriteBits(msg,lVar26,uVar27);
+    lVar26 = (long64)to->remoteControlMove[1];
+    if (from->remoteControlMove[1] == lVar26) {
+      lVar26 = 0;
+      uVar27 = 1;
+    }
+    else {
+      MSG_WriteBits(msg,1,1);
+      uVar27 = 8;
+    }
+    MSG_WriteBits(msg,lVar26,uVar27);
+    lVar26 = (long64)to->remoteControlMove[2];
+    if (from->remoteControlMove[2] == lVar26) {
+      lVar26 = 0;
+      uVar27 = 1;
+    }
+    else {
+      MSG_WriteBits(msg,1,1);
+      uVar27 = 8;
+    }
+    MSG_WriteBits(msg,lVar26,uVar27);
+    if ((to->lightSample).bValid == false) {
+      MSG_WriteBit0(msg);
+    }
+    else {
+      MSG_WriteBit1(msg);
+      MSG_WriteBits(msg,(ulonglong)(to->lightSample).value,3);
+    }
+    lVar26 = (long64)to->vehAngles[0];
+    if (from->vehAngles[0] == lVar26) {
+      lVar26 = 0;
+      uVar27 = 1;
+    }
+    else {
+      MSG_WriteBits(msg,1,1);
+      uVar27 = 0x14;
+    }
+    MSG_WriteBits(msg,lVar26,uVar27);
+    lVar26 = (long64)to->vehAngles[1];
+    if (from->vehAngles[1] == lVar26) {
+      lVar26 = 0;
+      uVar27 = 1;
+    }
+    else {
+      MSG_WriteBits(msg,1,1);
+      uVar27 = 0x14;
+    }
+    MSG_WriteBits(msg,lVar26,uVar27);
+    lVar26 = (long64)to->vehAngles[2];
+    if (from->vehAngles[2] == lVar26) {
+      lVar26 = 0;
+      uVar27 = 1;
+    }
+    else {
+      MSG_WriteBits(msg,1,1);
+      uVar27 = 0x14;
+    }
+    MSG_WriteBits(msg,lVar26,uVar27);
+    fVar30 = *inOutTo;
+    if (fVar30 == from->vehOrgX) {
+      MSG_WriteBits(msg,0,1);
+    }
+    else {
+      fVar29 = fVar30;
+      MSG_WriteBits(msg,1,1);
+      MSG_WriteLong(msg,(int)fVar30);
+      fVar30 = fVar29;
+    }
+    *inOutTo = fVar30;
+    fVar30 = *inOutTo_00;
+    if (fVar30 == from->vehOrgY) {
+      MSG_WriteBits(msg,0,1);
+    }
+    else {
+      fVar29 = fVar30;
+      MSG_WriteBits(msg,1,1);
+      MSG_WriteLong(msg,(int)fVar30);
+      fVar30 = fVar29;
+    }
+    *inOutTo_00 = fVar30;
+    fVar30 = *inOutTo_01;
+    if (fVar30 == from->vehOrgZ) {
+      MSG_WriteBits(msg,0,1);
+    }
+    else {
+      fVar29 = fVar30;
+      MSG_WriteBits(msg,1,1);
+      MSG_WriteLong(msg,(int)fVar30);
+      fVar30 = fVar29;
+    }
+    *inOutTo_01 = fVar30;
+  }
+  else {
+    MSG_WriteBit0(msg);
   }
   return;
 }
@@ -523,7 +519,7 @@ LAB_1426bcbf5:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl MSG_ReadDeltaUsercmd(msg_t *param_1,usercmd_s *param_2,usercmd_s *param_3)
+void __cdecl MSG_ReadDeltaUsercmd(msg_t *msg,usercmd_s *from,usercmd_s *to)
 
 {
   undefined8 uVar1;
@@ -551,201 +547,199 @@ void __cdecl MSG_ReadDeltaUsercmd(msg_t *param_1,usercmd_s *param_2,usercmd_s *p
   UserCommandStateFlags UVar23;
   Weapon local_58;
   
-  iVar13 = MSG_ReadBit(param_1);
+  iVar13 = MSG_ReadBit(msg);
   if (iVar13 == 0) {
-    iVar13 = MSG_ReadLong(param_1);
+    iVar13 = MSG_ReadLong(msg);
   }
   else {
-    iVar13 = MSG_ReadByte(param_1);
-    iVar13 = iVar13 + param_2->commandTime;
+    iVar13 = MSG_ReadByte(msg);
+    iVar13 = iVar13 + from->commandTime;
   }
-  param_3->commandTime = iVar13;
-  iVar13 = MSG_ReadBit(param_1);
+  to->commandTime = iVar13;
+  iVar13 = MSG_ReadBit(msg);
   if (iVar13 == 0) {
-    iVar13 = MSG_ReadLong(param_1);
+    iVar13 = MSG_ReadLong(msg);
   }
   else {
-    iVar13 = MSG_ReadByte(param_1);
-    iVar13 = iVar13 + param_2->serverTime;
+    iVar13 = MSG_ReadByte(msg);
+    iVar13 = iVar13 + from->serverTime;
   }
-  param_3->serverTime = iVar13;
-  iVar13 = MSG_ReadBit(param_1);
+  to->serverTime = iVar13;
+  iVar13 = MSG_ReadBit(msg);
   if (iVar13 == 0) {
-    iVar13 = MSG_ReadLong(param_1);
+    iVar13 = MSG_ReadLong(msg);
   }
   else {
-    iVar13 = MSG_ReadByte(param_1);
-    iVar13 = iVar13 + param_2->inputTime;
+    iVar13 = MSG_ReadByte(msg);
+    iVar13 = iVar13 + from->inputTime;
   }
-  param_3->inputTime = iVar13;
-  iVar14 = MSG_ReadBit(param_1);
-  iVar13 = (param_2->angles).v[0];
+  to->inputTime = iVar13;
+  iVar14 = MSG_ReadBit(msg);
+  iVar13 = (from->angles).v[0];
   if (iVar14 == 0) {
-    (param_3->angles).v[0] = iVar13;
-    (param_3->angles).v[1] = (param_2->angles).v[1];
-    (param_3->angles).v[2] = (param_2->angles).v[2];
-    param_3->forwardmove = param_2->forwardmove;
-    param_3->rightmove = param_2->rightmove;
-    param_3->upmove = param_2->upmove;
-    param_3->downmove = param_2->downmove;
-    param_3->pitchmove = param_2->pitchmove;
-    param_3->yawmove = param_2->yawmove;
-    param_3->buttons = param_2->buttons;
-    uVar21 = (param_2->weapon).stickerIndices[0];
-    uVar7 = (param_2->weapon).stickerIndices[1];
-    uVar8 = (param_2->weapon).stickerIndices[2];
-    uVar1 = *(undefined8 *)((param_2->weapon).stickerIndices + 3);
-    uVar2 = *(undefined8 *)((param_2->weapon).weaponAttachments + 2);
-    uVar3 = *(undefined8 *)((param_2->weapon).weaponAttachments + 10);
-    (param_3->weapon).weaponIdx = (param_2->weapon).weaponIdx;
-    (param_3->weapon).stickerIndices[0] = uVar21;
-    (param_3->weapon).stickerIndices[1] = uVar7;
-    (param_3->weapon).stickerIndices[2] = uVar8;
-    *(undefined8 *)((param_3->weapon).stickerIndices + 3) = uVar1;
-    *(undefined8 *)((param_3->weapon).weaponAttachments + 2) = uVar2;
-    *(undefined8 *)((param_3->weapon).weaponAttachments + 10) = uVar3;
-    uVar1 = *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0xd);
-    *(undefined8 *)((param_3->weapon).attachmentVariationIndices + 5) =
-         *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 5);
-    *(undefined8 *)((param_3->weapon).attachmentVariationIndices + 0xd) = uVar1;
-    *(undefined8 *)((param_3->weapon).attachmentVariationIndices + 0x15) =
-         *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0x15);
-    uVar20 = (param_2->weapon).weaponLootId;
-    uVar9 = (param_2->weapon).scopeVariation;
-    uVar10 = (param_2->weapon).visualAttachmentHighAddr;
-    (param_3->weapon).weaponCamo = (param_2->weapon).weaponCamo;
-    (param_3->weapon).weaponLootId = uVar20;
-    (param_3->weapon).scopeVariation = uVar9;
-    (param_3->weapon).visualAttachmentHighAddr = uVar10;
-    param_3->isAlternate = param_2->isAlternate;
-    uVar21 = (param_2->offHand).stickerIndices[0];
-    uVar7 = (param_2->offHand).stickerIndices[1];
-    uVar8 = (param_2->offHand).stickerIndices[2];
-    uVar1 = *(undefined8 *)((param_2->offHand).stickerIndices + 3);
-    uVar2 = *(undefined8 *)((param_2->offHand).weaponAttachments + 2);
-    uVar3 = *(undefined8 *)((param_2->offHand).weaponAttachments + 10);
-    (param_3->offHand).weaponIdx = (param_2->offHand).weaponIdx;
-    (param_3->offHand).stickerIndices[0] = uVar21;
-    (param_3->offHand).stickerIndices[1] = uVar7;
-    (param_3->offHand).stickerIndices[2] = uVar8;
-    *(undefined8 *)((param_3->offHand).stickerIndices + 3) = uVar1;
-    *(undefined8 *)((param_3->offHand).weaponAttachments + 2) = uVar2;
-    *(undefined8 *)((param_3->offHand).weaponAttachments + 10) = uVar3;
-    uVar1 = *(undefined8 *)((param_2->offHand).attachmentVariationIndices + 0xd);
-    *(undefined8 *)((param_3->offHand).attachmentVariationIndices + 5) =
-         *(undefined8 *)((param_2->offHand).attachmentVariationIndices + 5);
-    *(undefined8 *)((param_3->offHand).attachmentVariationIndices + 0xd) = uVar1;
-    *(undefined8 *)((param_3->offHand).attachmentVariationIndices + 0x15) =
-         *(undefined8 *)((param_2->offHand).attachmentVariationIndices + 0x15);
-    uVar20 = (param_2->offHand).weaponLootId;
-    uVar9 = (param_2->offHand).scopeVariation;
-    uVar10 = (param_2->offHand).visualAttachmentHighAddr;
-    (param_3->offHand).weaponCamo = (param_2->offHand).weaponCamo;
-    (param_3->offHand).weaponLootId = uVar20;
-    (param_3->offHand).scopeVariation = uVar9;
-    (param_3->offHand).visualAttachmentHighAddr = uVar10;
-    param_3->gunPitch = param_2->gunPitch;
-    param_3->gunYaw = param_2->gunYaw;
-    param_3->gunXOfs = param_2->gunXOfs;
-    param_3->gunYOfs = param_2->gunYOfs;
-    param_3->gunZOfs = param_2->gunZOfs;
-    param_3->rollSensitivity = param_2->rollSensitivity;
-    param_3->meleeChargeEnt = param_2->meleeChargeEnt;
-    param_3->scriptedMeleeTarget = param_2->scriptedMeleeTarget;
-    param_3->remoteControlAngles[0] = param_2->remoteControlAngles[0];
-    param_3->remoteControlAngles[1] = param_2->remoteControlAngles[1];
-    param_3->remoteControlMove[0] = param_2->remoteControlMove[0];
-    param_3->remoteControlMove[1] = param_2->remoteControlMove[1];
-    param_3->remoteControlMove[2] = param_2->remoteControlMove[2];
-    (param_3->lightSample).bValid = (param_2->lightSample).bValid;
-    (param_3->lightSample).value = (param_2->lightSample).value;
-    param_3->vehAngles[0] = param_2->vehAngles[0];
-    param_3->vehAngles[1] = param_2->vehAngles[1];
-    param_3->vehAngles[2] = param_2->vehAngles[2];
-    param_3->vehOrgX = param_2->vehOrgX;
-    param_3->vehOrgY = param_2->vehOrgY;
-    param_3->vehOrgZ = param_2->vehOrgZ;
+    (to->angles).v[0] = iVar13;
+    (to->angles).v[1] = (from->angles).v[1];
+    (to->angles).v[2] = (from->angles).v[2];
+    to->forwardmove = from->forwardmove;
+    to->rightmove = from->rightmove;
+    to->upmove = from->upmove;
+    to->downmove = from->downmove;
+    to->pitchmove = from->pitchmove;
+    to->yawmove = from->yawmove;
+    to->buttons = from->buttons;
+    uVar21 = (from->weapon).stickerIndices[0];
+    uVar7 = (from->weapon).stickerIndices[1];
+    uVar8 = (from->weapon).stickerIndices[2];
+    uVar1 = *(undefined8 *)((from->weapon).stickerIndices + 3);
+    uVar2 = *(undefined8 *)((from->weapon).weaponAttachments + 2);
+    uVar3 = *(undefined8 *)((from->weapon).weaponAttachments + 10);
+    (to->weapon).weaponIdx = (from->weapon).weaponIdx;
+    (to->weapon).stickerIndices[0] = uVar21;
+    (to->weapon).stickerIndices[1] = uVar7;
+    (to->weapon).stickerIndices[2] = uVar8;
+    *(undefined8 *)((to->weapon).stickerIndices + 3) = uVar1;
+    *(undefined8 *)((to->weapon).weaponAttachments + 2) = uVar2;
+    *(undefined8 *)((to->weapon).weaponAttachments + 10) = uVar3;
+    uVar1 = *(undefined8 *)((from->weapon).attachmentVariationIndices + 0xd);
+    *(undefined8 *)((to->weapon).attachmentVariationIndices + 5) =
+         *(undefined8 *)((from->weapon).attachmentVariationIndices + 5);
+    *(undefined8 *)((to->weapon).attachmentVariationIndices + 0xd) = uVar1;
+    *(undefined8 *)((to->weapon).attachmentVariationIndices + 0x15) =
+         *(undefined8 *)((from->weapon).attachmentVariationIndices + 0x15);
+    uVar20 = (from->weapon).weaponLootId;
+    uVar9 = (from->weapon).scopeVariation;
+    uVar10 = (from->weapon).visualAttachmentHighAddr;
+    (to->weapon).weaponCamo = (from->weapon).weaponCamo;
+    (to->weapon).weaponLootId = uVar20;
+    (to->weapon).scopeVariation = uVar9;
+    (to->weapon).visualAttachmentHighAddr = uVar10;
+    to->isAlternate = from->isAlternate;
+    uVar21 = (from->offHand).stickerIndices[0];
+    uVar7 = (from->offHand).stickerIndices[1];
+    uVar8 = (from->offHand).stickerIndices[2];
+    uVar1 = *(undefined8 *)((from->offHand).stickerIndices + 3);
+    uVar2 = *(undefined8 *)((from->offHand).weaponAttachments + 2);
+    uVar3 = *(undefined8 *)((from->offHand).weaponAttachments + 10);
+    (to->offHand).weaponIdx = (from->offHand).weaponIdx;
+    (to->offHand).stickerIndices[0] = uVar21;
+    (to->offHand).stickerIndices[1] = uVar7;
+    (to->offHand).stickerIndices[2] = uVar8;
+    *(undefined8 *)((to->offHand).stickerIndices + 3) = uVar1;
+    *(undefined8 *)((to->offHand).weaponAttachments + 2) = uVar2;
+    *(undefined8 *)((to->offHand).weaponAttachments + 10) = uVar3;
+    uVar1 = *(undefined8 *)((from->offHand).attachmentVariationIndices + 0xd);
+    *(undefined8 *)((to->offHand).attachmentVariationIndices + 5) =
+         *(undefined8 *)((from->offHand).attachmentVariationIndices + 5);
+    *(undefined8 *)((to->offHand).attachmentVariationIndices + 0xd) = uVar1;
+    *(undefined8 *)((to->offHand).attachmentVariationIndices + 0x15) =
+         *(undefined8 *)((from->offHand).attachmentVariationIndices + 0x15);
+    uVar20 = (from->offHand).weaponLootId;
+    uVar9 = (from->offHand).scopeVariation;
+    uVar10 = (from->offHand).visualAttachmentHighAddr;
+    (to->offHand).weaponCamo = (from->offHand).weaponCamo;
+    (to->offHand).weaponLootId = uVar20;
+    (to->offHand).scopeVariation = uVar9;
+    (to->offHand).visualAttachmentHighAddr = uVar10;
+    to->gunPitch = from->gunPitch;
+    to->gunYaw = from->gunYaw;
+    to->gunXOfs = from->gunXOfs;
+    to->gunYOfs = from->gunYOfs;
+    to->gunZOfs = from->gunZOfs;
+    to->rollSensitivity = from->rollSensitivity;
+    to->meleeChargeEnt = from->meleeChargeEnt;
+    to->scriptedMeleeTarget = from->scriptedMeleeTarget;
+    to->remoteControlAngles[0] = from->remoteControlAngles[0];
+    to->remoteControlAngles[1] = from->remoteControlAngles[1];
+    to->remoteControlMove[0] = from->remoteControlMove[0];
+    to->remoteControlMove[1] = from->remoteControlMove[1];
+    to->remoteControlMove[2] = from->remoteControlMove[2];
+    (to->lightSample).bValid = (from->lightSample).bValid;
+    (to->lightSample).value = (from->lightSample).value;
+    to->vehAngles[0] = from->vehAngles[0];
+    to->vehAngles[1] = from->vehAngles[1];
+    to->vehAngles[2] = from->vehAngles[2];
+    to->vehOrgX = from->vehOrgX;
+    to->vehOrgY = from->vehOrgY;
+    to->vehOrgZ = from->vehOrgZ;
   }
   else {
-    lVar16 = MSG_ReadBits(param_1,1);
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      lVar16 = MSG_ReadBits(param_1,0x14);
+      lVar16 = MSG_ReadBits(msg,0x14);
       iVar13 = (int)lVar16;
     }
-    (param_3->angles).v[0] = iVar13;
-    iVar13 = (param_2->angles).v[1];
-    lVar16 = MSG_ReadBits(param_1,1);
+    (to->angles).v[0] = iVar13;
+    iVar13 = (from->angles).v[1];
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      lVar16 = MSG_ReadBits(param_1,0x14);
+      lVar16 = MSG_ReadBits(msg,0x14);
       iVar13 = (int)lVar16;
     }
-    (param_3->angles).v[1] = iVar13;
-    iVar13 = (param_2->angles).v[2];
-    lVar16 = MSG_ReadBits(param_1,1);
+    (to->angles).v[1] = iVar13;
+    iVar13 = (from->angles).v[2];
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      lVar16 = MSG_ReadBits(param_1,0x14);
+      lVar16 = MSG_ReadBits(msg,0x14);
       iVar13 = (int)lVar16;
     }
-    (param_3->angles).v[2] = iVar13;
-    sVar19 = param_2->forwardmove;
-    lVar16 = MSG_ReadBits(param_1,1);
+    (to->angles).v[2] = iVar13;
+    sVar19 = from->forwardmove;
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      lVar16 = MSG_ReadBits(param_1,8);
+      lVar16 = MSG_ReadBits(msg,8);
       sVar19 = (schar)lVar16;
     }
-    param_3->forwardmove = sVar19;
-    sVar19 = param_2->rightmove;
-    lVar16 = MSG_ReadBits(param_1,1);
+    to->forwardmove = sVar19;
+    sVar19 = from->rightmove;
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      lVar16 = MSG_ReadBits(param_1,8);
+      lVar16 = MSG_ReadBits(msg,8);
       sVar19 = (schar)lVar16;
     }
-    param_3->rightmove = sVar19;
-    uVar20 = param_2->upmove;
-    lVar16 = MSG_ReadBits(param_1,1);
+    to->rightmove = sVar19;
+    uVar20 = from->upmove;
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      lVar16 = MSG_ReadBits(param_1,7);
+      lVar16 = MSG_ReadBits(msg,7);
       uVar20 = (uchar)lVar16;
     }
-    param_3->upmove = uVar20;
-    uVar20 = param_2->downmove;
-    lVar16 = MSG_ReadBits(param_1,1);
+    to->upmove = uVar20;
+    uVar20 = from->downmove;
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      lVar16 = MSG_ReadBits(param_1,7);
+      lVar16 = MSG_ReadBits(msg,7);
       uVar20 = (uchar)lVar16;
     }
-    param_3->downmove = uVar20;
-    sVar19 = param_2->pitchmove;
-    lVar16 = MSG_ReadBits(param_1,1);
+    to->downmove = uVar20;
+    sVar19 = from->pitchmove;
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      lVar16 = MSG_ReadBits(param_1,8);
+      lVar16 = MSG_ReadBits(msg,8);
       sVar19 = (schar)lVar16;
     }
-    param_3->pitchmove = sVar19;
-    sVar19 = param_2->yawmove;
-    lVar16 = MSG_ReadBits(param_1,1);
+    to->pitchmove = sVar19;
+    sVar19 = from->yawmove;
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      lVar16 = MSG_ReadBits(param_1,8);
+      lVar16 = MSG_ReadBits(msg,8);
       sVar19 = (schar)lVar16;
     }
-    param_3->yawmove = sVar19;
-    uVar17 = param_2->buttons;
-    lVar16 = MSG_ReadBits(param_1,1);
+    to->yawmove = sVar19;
+    uVar17 = from->buttons;
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      uVar17 = MSG_ReadInt64(param_1);
+      uVar17 = MSG_ReadInt64(msg);
     }
-    param_3->buttons = uVar17;
-    UVar23 = param_2->stateFlags;
-    lVar16 = MSG_ReadBits(param_1,1);
+    to->buttons = uVar17;
+    UVar23 = from->stateFlags;
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      lVar16 = MSG_ReadBits(param_1,5);
+      lVar16 = MSG_ReadBits(msg,5);
       UVar23 = (UserCommandStateFlags)lVar16;
     }
-    param_3->stateFlags = UVar23;
-    MSG_ReadDeltaPrimaryWeapon
-              (param_1,&param_2->weapon,param_2->isAlternate,&param_3->weapon,&param_3->isAlternate)
-    ;
-    pWVar18 = MSG_ReadDeltaWeapon(&local_58,param_1,&param_2->offHand);
+    to->stateFlags = UVar23;
+    MSG_ReadDeltaPrimaryWeapon(msg,&from->weapon,from->isAlternate,&to->weapon,&to->isAlternate);
+    pWVar18 = MSG_ReadDeltaWeapon(&local_58,msg,&from->offHand);
     uVar20 = pWVar18->weaponCamo;
     uVar9 = pWVar18->weaponLootId;
     uVar10 = pWVar18->scopeVariation;
@@ -759,198 +753,198 @@ void __cdecl MSG_ReadDeltaUsercmd(msg_t *param_1,usercmd_s *param_2,usercmd_s *p
     uVar2 = *(undefined8 *)(pWVar18->attachmentVariationIndices + 5);
     uVar3 = *(undefined8 *)(pWVar18->attachmentVariationIndices + 0xd);
     uVar1 = *(undefined8 *)(pWVar18->attachmentVariationIndices + 0x15);
-    (param_3->offHand).weaponIdx = pWVar18->weaponIdx;
-    (param_3->offHand).stickerIndices[0] = uVar21;
-    (param_3->offHand).stickerIndices[1] = uVar7;
-    (param_3->offHand).stickerIndices[2] = uVar8;
-    *(undefined8 *)((param_3->offHand).stickerIndices + 3) = uVar4;
-    *(undefined8 *)((param_3->offHand).weaponAttachments + 2) = uVar5;
-    *(undefined8 *)((param_3->offHand).weaponAttachments + 10) = uVar6;
-    *(undefined8 *)((param_3->offHand).attachmentVariationIndices + 5) = uVar2;
-    *(undefined8 *)((param_3->offHand).attachmentVariationIndices + 0xd) = uVar3;
-    *(undefined8 *)((param_3->offHand).attachmentVariationIndices + 0x15) = uVar1;
-    (param_3->offHand).weaponCamo = uVar20;
-    (param_3->offHand).weaponLootId = uVar9;
-    (param_3->offHand).scopeVariation = uVar10;
-    (param_3->offHand).visualAttachmentHighAddr = uVar11;
-    fVar15 = param_2->gunPitch;
-    lVar16 = MSG_ReadBits(param_1,1);
+    (to->offHand).weaponIdx = pWVar18->weaponIdx;
+    (to->offHand).stickerIndices[0] = uVar21;
+    (to->offHand).stickerIndices[1] = uVar7;
+    (to->offHand).stickerIndices[2] = uVar8;
+    *(undefined8 *)((to->offHand).stickerIndices + 3) = uVar4;
+    *(undefined8 *)((to->offHand).weaponAttachments + 2) = uVar5;
+    *(undefined8 *)((to->offHand).weaponAttachments + 10) = uVar6;
+    *(undefined8 *)((to->offHand).attachmentVariationIndices + 5) = uVar2;
+    *(undefined8 *)((to->offHand).attachmentVariationIndices + 0xd) = uVar3;
+    *(undefined8 *)((to->offHand).attachmentVariationIndices + 0x15) = uVar1;
+    (to->offHand).weaponCamo = uVar20;
+    (to->offHand).weaponLootId = uVar9;
+    (to->offHand).scopeVariation = uVar10;
+    (to->offHand).visualAttachmentHighAddr = uVar11;
+    fVar15 = from->gunPitch;
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      fVar15 = (float)MSG_ReadLong(param_1);
+      fVar15 = (float)MSG_ReadLong(msg);
     }
-    param_3->gunPitch = fVar15;
-    fVar15 = param_2->gunYaw;
-    lVar16 = MSG_ReadBits(param_1,1);
+    to->gunPitch = fVar15;
+    fVar15 = from->gunYaw;
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      fVar15 = (float)MSG_ReadLong(param_1);
+      fVar15 = (float)MSG_ReadLong(msg);
     }
-    param_3->gunYaw = fVar15;
-    fVar15 = param_2->gunXOfs;
-    lVar16 = MSG_ReadBits(param_1,1);
+    to->gunYaw = fVar15;
+    fVar15 = from->gunXOfs;
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      fVar15 = (float)MSG_ReadLong(param_1);
+      fVar15 = (float)MSG_ReadLong(msg);
     }
-    param_3->gunXOfs = fVar15;
-    fVar15 = param_2->gunYOfs;
-    lVar16 = MSG_ReadBits(param_1,1);
+    to->gunXOfs = fVar15;
+    fVar15 = from->gunYOfs;
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      fVar15 = (float)MSG_ReadLong(param_1);
+      fVar15 = (float)MSG_ReadLong(msg);
     }
-    param_3->gunYOfs = fVar15;
-    fVar15 = param_2->gunZOfs;
-    lVar16 = MSG_ReadBits(param_1,1);
+    to->gunYOfs = fVar15;
+    fVar15 = from->gunZOfs;
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      fVar15 = (float)MSG_ReadLong(param_1);
+      fVar15 = (float)MSG_ReadLong(msg);
     }
-    param_3->gunZOfs = fVar15;
-    fVar15 = param_2->rollSensitivity;
-    lVar16 = MSG_ReadBits(param_1,1);
+    to->gunZOfs = fVar15;
+    fVar15 = from->rollSensitivity;
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      fVar15 = (float)MSG_ReadLong(param_1);
+      fVar15 = (float)MSG_ReadLong(msg);
     }
-    param_3->rollSensitivity = fVar15;
-    if (((uint)param_3->gunPitch & 0x7f800000) == 0x7f800000) {
+    to->rollSensitivity = fVar15;
+    if (((uint)to->gunPitch & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_sp\\msg_sp.cpp",0x1ac,
                          ASSERT_TYPE_SANITY,"( !IS_NAN( to->gunPitch ) )","%s");
     }
-    if (((uint)param_3->gunYaw & 0x7f800000) == 0x7f800000) {
+    if (((uint)to->gunYaw & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_sp\\msg_sp.cpp",0x1ad,
                          ASSERT_TYPE_SANITY,"( !IS_NAN( to->gunYaw ) )","%s");
     }
-    if (((uint)param_3->gunXOfs & 0x7f800000) == 0x7f800000) {
+    if (((uint)to->gunXOfs & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_sp\\msg_sp.cpp",0x1ae,
                          ASSERT_TYPE_SANITY,"( !IS_NAN( to->gunXOfs ) )","%s");
     }
-    if (((uint)param_3->gunYOfs & 0x7f800000) == 0x7f800000) {
+    if (((uint)to->gunYOfs & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_sp\\msg_sp.cpp",0x1af,
                          ASSERT_TYPE_SANITY,"( !IS_NAN( to->gunYOfs ) )","%s");
     }
-    if (((uint)param_3->gunZOfs & 0x7f800000) == 0x7f800000) {
+    if (((uint)to->gunZOfs & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_sp\\msg_sp.cpp",0x1b0,
                          ASSERT_TYPE_SANITY,"( !IS_NAN( to->gunZOfs ) )","%s");
     }
-    if (((uint)param_3->rollSensitivity & 0x7f800000) == 0x7f800000) {
+    if (((uint)to->rollSensitivity & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon_sp\\msg_sp.cpp",0x1b4,
                          ASSERT_TYPE_SANITY,"( !IS_NAN( to->rollSensitivity ) )","%s");
     }
-    uVar21 = param_2->meleeChargeEnt;
-    lVar16 = MSG_ReadBits(param_1,1);
+    uVar21 = from->meleeChargeEnt;
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      lVar16 = MSG_ReadBits(param_1,0xb);
+      lVar16 = MSG_ReadBits(msg,0xb);
       uVar21 = (ushort)lVar16;
     }
-    param_3->meleeChargeEnt = uVar21;
-    sVar22 = param_2->scriptedMeleeTarget;
-    lVar16 = MSG_ReadBits(param_1,1);
+    to->meleeChargeEnt = uVar21;
+    sVar22 = from->scriptedMeleeTarget;
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      lVar16 = MSG_ReadBits(param_1,0xb);
+      lVar16 = MSG_ReadBits(msg,0xb);
       sVar22 = (short)lVar16;
     }
-    param_3->scriptedMeleeTarget = sVar22;
-    uVar20 = param_2->packedControllerAim;
-    lVar16 = MSG_ReadBits(param_1,1);
+    to->scriptedMeleeTarget = sVar22;
+    uVar20 = from->packedControllerAim;
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      lVar16 = MSG_ReadBits(param_1,8);
+      lVar16 = MSG_ReadBits(msg,8);
       uVar20 = (uchar)lVar16;
     }
-    param_3->packedControllerAim = uVar20;
-    sVar19 = param_2->remoteControlAngles[0];
-    lVar16 = MSG_ReadBits(param_1,1);
+    to->packedControllerAim = uVar20;
+    sVar19 = from->remoteControlAngles[0];
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      lVar16 = MSG_ReadBits(param_1,8);
+      lVar16 = MSG_ReadBits(msg,8);
       sVar19 = (schar)lVar16;
     }
-    param_3->remoteControlAngles[0] = sVar19;
-    sVar19 = param_2->remoteControlAngles[1];
-    lVar16 = MSG_ReadBits(param_1,1);
+    to->remoteControlAngles[0] = sVar19;
+    sVar19 = from->remoteControlAngles[1];
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      lVar16 = MSG_ReadBits(param_1,8);
+      lVar16 = MSG_ReadBits(msg,8);
       sVar19 = (schar)lVar16;
     }
-    param_3->remoteControlAngles[1] = sVar19;
-    sVar19 = param_2->remoteControlMove[0];
-    lVar16 = MSG_ReadBits(param_1,1);
+    to->remoteControlAngles[1] = sVar19;
+    sVar19 = from->remoteControlMove[0];
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      lVar16 = MSG_ReadBits(param_1,8);
+      lVar16 = MSG_ReadBits(msg,8);
       sVar19 = (schar)lVar16;
     }
-    param_3->remoteControlMove[0] = sVar19;
-    sVar19 = param_2->remoteControlMove[1];
-    lVar16 = MSG_ReadBits(param_1,1);
+    to->remoteControlMove[0] = sVar19;
+    sVar19 = from->remoteControlMove[1];
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      lVar16 = MSG_ReadBits(param_1,8);
+      lVar16 = MSG_ReadBits(msg,8);
       sVar19 = (schar)lVar16;
     }
-    param_3->remoteControlMove[1] = sVar19;
-    sVar19 = param_2->remoteControlMove[2];
-    lVar16 = MSG_ReadBits(param_1,1);
+    to->remoteControlMove[1] = sVar19;
+    sVar19 = from->remoteControlMove[2];
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      lVar16 = MSG_ReadBits(param_1,8);
+      lVar16 = MSG_ReadBits(msg,8);
       sVar19 = (schar)lVar16;
     }
-    param_3->remoteControlMove[2] = sVar19;
-    iVar13 = MSG_ReadBit(param_1);
-    (param_3->lightSample).bValid = iVar13 != 0;
+    to->remoteControlMove[2] = sVar19;
+    iVar13 = MSG_ReadBit(msg);
+    (to->lightSample).bValid = iVar13 != 0;
     if (iVar13 != 0) {
-      lVar16 = MSG_ReadBits(param_1,3);
-      (param_3->lightSample).value = (uchar)lVar16;
+      lVar16 = MSG_ReadBits(msg,3);
+      (to->lightSample).value = (uchar)lVar16;
     }
-    sVar22 = param_2->vehAngles[0];
-    lVar16 = MSG_ReadBits(param_1,1);
+    sVar22 = from->vehAngles[0];
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      lVar16 = MSG_ReadBits(param_1,0x14);
+      lVar16 = MSG_ReadBits(msg,0x14);
       sVar22 = (short)lVar16;
     }
-    param_3->vehAngles[0] = sVar22;
-    sVar22 = param_2->vehAngles[1];
-    lVar16 = MSG_ReadBits(param_1,1);
+    to->vehAngles[0] = sVar22;
+    sVar22 = from->vehAngles[1];
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      lVar16 = MSG_ReadBits(param_1,0x14);
+      lVar16 = MSG_ReadBits(msg,0x14);
       sVar22 = (short)lVar16;
     }
-    param_3->vehAngles[1] = sVar22;
-    sVar22 = param_2->vehAngles[2];
-    lVar16 = MSG_ReadBits(param_1,1);
+    to->vehAngles[1] = sVar22;
+    sVar22 = from->vehAngles[2];
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      lVar16 = MSG_ReadBits(param_1,0x14);
+      lVar16 = MSG_ReadBits(msg,0x14);
       sVar22 = (short)lVar16;
     }
-    param_3->vehAngles[2] = sVar22;
-    fVar15 = param_2->vehOrgX;
-    lVar16 = MSG_ReadBits(param_1,1);
+    to->vehAngles[2] = sVar22;
+    fVar15 = from->vehOrgX;
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      fVar15 = (float)MSG_ReadLong(param_1);
+      fVar15 = (float)MSG_ReadLong(msg);
     }
-    param_3->vehOrgX = fVar15;
-    fVar15 = param_2->vehOrgY;
-    lVar16 = MSG_ReadBits(param_1,1);
+    to->vehOrgX = fVar15;
+    fVar15 = from->vehOrgY;
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      fVar15 = (float)MSG_ReadLong(param_1);
+      fVar15 = (float)MSG_ReadLong(msg);
     }
-    param_3->vehOrgY = fVar15;
-    fVar15 = param_2->vehOrgZ;
-    lVar16 = MSG_ReadBits(param_1,1);
+    to->vehOrgY = fVar15;
+    fVar15 = from->vehOrgZ;
+    lVar16 = MSG_ReadBits(msg,1);
     if (lVar16 != 0) {
-      fVar15 = (float)MSG_ReadLong(param_1);
+      fVar15 = (float)MSG_ReadLong(msg);
     }
-    param_3->vehOrgZ = fVar15;
+    to->vehOrgZ = fVar15;
   }
   bVar12 = Com_GameMode_SupportsFeature(WEAPON_AIRBURST);
   if (!bVar12) {
-    param_3->airburstMarkDistance = 0;
-    (param_3->sightedClientsMask).data[0] = 0;
-    (param_3->sightedClientsMask).data[1] = 0;
-    (param_3->sightedClientsMask).data[2] = 0;
-    (param_3->sightedClientsMask).data[3] = 0;
-    (param_3->sightedClientsMask).data[4] = 0;
-    (param_3->sightedClientsMask).data[5] = 0;
-    *(undefined8 *)((param_3->sightedClientsMask).data + 6) = 0;
+    to->airburstMarkDistance = 0;
+    (to->sightedClientsMask).data[0] = 0;
+    (to->sightedClientsMask).data[1] = 0;
+    (to->sightedClientsMask).data[2] = 0;
+    (to->sightedClientsMask).data[3] = 0;
+    (to->sightedClientsMask).data[4] = 0;
+    (to->sightedClientsMask).data[5] = 0;
+    *(undefined8 *)((to->sightedClientsMask).data + 6) = 0;
     return;
   }
                     /* WARNING: Subroutine does not return */

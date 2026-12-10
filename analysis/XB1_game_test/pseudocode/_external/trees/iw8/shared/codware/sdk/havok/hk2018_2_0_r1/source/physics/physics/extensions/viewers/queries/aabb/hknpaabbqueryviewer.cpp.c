@@ -3,19 +3,19 @@
 // 143013620  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/queries/aabb/hknpaabbqueryviewer.cpp:18)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hknpAabbQueryViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hknpAabbQueryViewer::registerViewer(hkProcessFactory *factory)
 
 {
-  Var *pVVar1;
+  Var *options;
   Options local_res10 [3];
   Var local_28;
   
   local_res10[0].m_colorBasedOnTime = false;
   local_res10[0].m_maxTimeMs = 0.1;
-  pVVar1 = hkReflect::Var::Var<hknpWorldQueryViewer::Options>(&local_28,local_res10,(UnusedType)0x0)
-  ;
+  options = hkReflect::Var::Var<hknpWorldQueryViewer::Options>
+                      (&local_28,local_res10,(UnusedType)0x0);
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Physics/Queries/Aabb Queries",create,pVVar1,
+                    (factory,"Physics/Queries/Aabb Queries",create,options,
                      (hkProcessRegisterFlags)0x0);
   return;
 }
@@ -27,66 +27,66 @@ void __cdecl hknpAabbQueryViewer::registerViewer(hkProcessFactory *param_1)
 
 hkProcess * __cdecl
 hknpAabbQueryViewer::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,Var *param_2)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,Var *initialOptions)
 
 {
-  Options *pOVar1;
-  hkMemoryRouter *phVar2;
+  Options *options;
+  hkMemoryRouter *phVar1;
+  hknpAabbQueryViewer *phVar2;
   hknpAabbQueryViewer *phVar3;
-  hknpAabbQueryViewer *phVar4;
+  hknpViewer *phVar4;
   hknpViewer *phVar5;
-  hknpViewer *phVar6;
   uint local_res10;
   hkArrayView<hkProcessContext_*> local_28;
   
-  pOVar1 = hkReflect::upCast<hknpWorldQueryViewer::Options,void>
-                     (param_2->m_addr,(param_2->m_type).m_type);
-  if (pOVar1 == (Options *)0x0) {
-    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar2 == (hkMemoryRouter *)0x0) {
-      phVar2 = hkMemoryRouter::s_fallbackRouter;
+  options = hkReflect::upCast<hknpWorldQueryViewer::Options,void>
+                      (initialOptions->m_addr,(initialOptions->m_type).m_type);
+  if (options == (Options *)0x0) {
+    phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar1 == (hkMemoryRouter *)0x0) {
+      phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    phVar5 = (hknpViewer *)(**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,0x78);
-    phVar6 = (hknpViewer *)0x0;
-    if (phVar5 != (hknpViewer *)0x0) {
-      local_28.m_begin = *(hkProcessContext ***)param_1;
-      local_28.m_end = local_28.m_begin + *(int *)&param_1->field_0x8;
+    phVar4 = (hknpViewer *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x78);
+    phVar5 = (hknpViewer *)0x0;
+    if (phVar4 != (hknpViewer *)0x0) {
+      local_28.m_begin = *(hkProcessContext ***)contexts;
+      local_28.m_end = local_28.m_begin + *(int *)&contexts->field_0x8;
       local_res10 = local_res10 & 0xffffff00;
-      hknpViewer::hknpViewer(phVar5,&local_28);
-      phVar5[1]._padding_ = CONCAT44(0x3dcccccd,local_res10);
-      phVar5->_padding_ = (longlong)vftable_for_hkReferencedObject_;
-      phVar5->_padding_ = (longlong)vftable_for_hkProcess_;
-      phVar5[1]._padding_ = (longlong)vftable;
-      phVar6 = phVar5;
+      hknpViewer::hknpViewer(phVar4,&local_28);
+      phVar4[1]._padding_ = CONCAT44(0x3dcccccd,local_res10);
+      phVar4->_padding_ = (longlong)vftable_for_hkReferencedObject_;
+      phVar4->_padding_ = (longlong)vftable_for_hkProcess_;
+      phVar4[1]._padding_ = (longlong)vftable;
+      phVar5 = phVar4;
     }
-    phVar5 = (hknpViewer *)&phVar6->_padding_;
-    if (phVar6 == (hknpViewer *)0x0) {
-      phVar5 = (hknpViewer *)0x0;
+    phVar4 = (hknpViewer *)&phVar5->_padding_;
+    if (phVar5 == (hknpViewer *)0x0) {
+      phVar4 = (hknpViewer *)0x0;
     }
-    if ((*(byte *)&param_2->m_impl & 1) != 0) {
+    if ((*(byte *)&initialOptions->m_impl & 1) != 0) {
       hkReflect::Detail::Impl::removeReference
-                ((Impl *)((ulonglong)param_2->m_impl & 0xfffffffffffffffe));
+                ((Impl *)((ulonglong)initialOptions->m_impl & 0xfffffffffffffffe));
     }
-    return (hkProcess *)phVar5;
+    return (hkProcess *)phVar4;
   }
-  phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar2 == (hkMemoryRouter *)0x0) {
-    phVar2 = hkMemoryRouter::s_fallbackRouter;
+  phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar1 == (hkMemoryRouter *)0x0) {
+    phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
-  phVar3 = (hknpAabbQueryViewer *)(**(code **)((longlong)*phVar2->m_heap + 8))(phVar2->m_heap,0x78);
-  phVar4 = (hknpAabbQueryViewer *)0x0;
-  if (phVar3 != (hknpAabbQueryViewer *)0x0) {
-    phVar4 = hknpAabbQueryViewer(phVar3,param_1,pOVar1);
+  phVar2 = (hknpAabbQueryViewer *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x78);
+  phVar3 = (hknpAabbQueryViewer *)0x0;
+  if (phVar2 != (hknpAabbQueryViewer *)0x0) {
+    phVar3 = hknpAabbQueryViewer(phVar2,contexts,options);
   }
-  phVar3 = (hknpAabbQueryViewer *)&phVar4->field_0x18;
-  if (phVar4 == (hknpAabbQueryViewer *)0x0) {
-    phVar3 = (hknpAabbQueryViewer *)0x0;
+  phVar2 = (hknpAabbQueryViewer *)&phVar3->field_0x18;
+  if (phVar3 == (hknpAabbQueryViewer *)0x0) {
+    phVar2 = (hknpAabbQueryViewer *)0x0;
   }
-  if ((*(byte *)&param_2->m_impl & 1) != 0) {
+  if ((*(byte *)&initialOptions->m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
-              ((Impl *)((ulonglong)param_2->m_impl & 0xfffffffffffffffe));
+              ((Impl *)((ulonglong)initialOptions->m_impl & 0xfffffffffffffffe));
   }
-  return (hkProcess *)phVar3;
+  return (hkProcess *)phVar2;
 }
 
 
@@ -104,23 +104,23 @@ int __thiscall hknpAabbQueryViewer::getProcessTag(hknpAabbQueryViewer *this)
 
 hknpAabbQueryViewer * __thiscall
 hknpAabbQueryViewer::hknpAabbQueryViewer
-          (hknpAabbQueryViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,
-          Options *param_2)
+          (hknpAabbQueryViewer *this,hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,
+          Options *options)
 
 {
   undefined3 uVar1;
   float fVar2;
   hkArrayView<hkProcessContext_*> local_18;
   
-  local_18.m_begin = *(hkProcessContext ***)param_1;
-  local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+  local_18.m_begin = *(hkProcessContext ***)contexts;
+  local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
   hknpViewer::hknpViewer((hknpViewer *)this,&local_18);
   *(undefined ***)this = hknpWorldQueryViewer::vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = hknpWorldQueryViewer::vftable_for_hkProcess_;
   *(undefined ***)&this->field_0x68 = hknpWorldQueryViewer::vftable;
-  uVar1 = *(undefined3 *)&param_2->field_0x1;
-  fVar2 = param_2->m_maxTimeMs;
-  this->field_0x70 = param_2->m_colorBasedOnTime;
+  uVar1 = *(undefined3 *)&options->field_0x1;
+  fVar2 = options->m_maxTimeMs;
+  this->field_0x70 = options->m_colorBasedOnTime;
   *(undefined3 *)&this->field_0x71 = uVar1;
   *(float *)&this->field_0x74 = fVar2;
   *(undefined ***)this = vftable_for_hkReferencedObject_;
@@ -140,8 +140,8 @@ hknpAabbQueryViewer::hknpAabbQueryViewer
 
 void __thiscall
 hknpAabbQueryViewer::onAabbQuery
-          (hknpAabbQueryViewer *this,hkAabb *param_1,AabbQuery *param_2,
-          hkArray<hknpBodyId,hkContainerHeapAllocator> *param_3,float param_4)
+          (hknpAabbQueryViewer *this,hkAabb *aabb,AabbQuery *query,
+          hkArray<hknpBodyId,hkContainerHeapAllocator> *hits,float timeTaken)
 
 {
   longlong lVar1;
@@ -171,11 +171,11 @@ hknpAabbQueryViewer::onAabbQuery
     hkMonitorStream::timerBegin(this_00,"TthknpAabbQueryViewer");
   }
   auVar2 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
-  local_78 = (param_2->m_filterData).m_materialId;
-  local_74 = (param_2->m_filterData).m_collisionFilterInfo;
-  local_70 = (param_2->m_filterData).m_userData;
+  local_78 = (query->m_filterData).m_materialId;
+  local_74 = (query->m_filterData).m_collisionFilterInfo;
+  local_70 = (query->m_filterData).m_userData;
   auVar2 = vpshufd_avx(auVar2,0);
-  local_64 = param_2->m_broadPhaseFilterMask;
+  local_64 = query->m_broadPhaseFilterMask;
   local_48._0_4_ = g_vectorfConstants[0x24].m128_u32[0] ^ auVar2._0_4_;
   local_48._4_4_ = g_vectorfConstants[0x24].m128_u32[1] ^ auVar2._4_4_;
   local_48._8_4_ = g_vectorfConstants[0x24].m128_u32[2] ^ auVar2._8_4_;
@@ -198,17 +198,17 @@ hknpAabbQueryViewer::onAabbQuery
   }
   else {
     local_90[0] = *(float *)&this->field_0xc;
-    auVar2 = vminss_avx(ZEXT416((uint)(param_4 * 1000.0)),ZEXT416((uint)local_90[0]));
+    auVar2 = vminss_avx(ZEXT416((uint)(timeTaken * 1000.0)),ZEXT416((uint)local_90[0]));
     local_98[0] = hkColor::getSpectrumColor(auVar2._0_4_ / (local_90[0] + 1.1920929e-07));
   }
   uVar3 = local_98[0];
-  if (*(int *)&param_3->field_0x8 == 0) {
+  if (*(int *)&hits->field_0x8 == 0) {
     uVar3 = local_98[0] >> 1 & 0x7f000000 | local_98[0] & 0xffffff;
   }
   local_a0 = s_tag;
   local_a8 = (uint *)CONCAT44(local_a8._4_4_,uVar3);
   (**(code **)(**(longlong **)&this[-1].field_0x40 + 0x148))
-            (*(longlong **)&this[-1].field_0x40,local_90,0,param_1);
+            (*(longlong **)&this[-1].field_0x40,local_90,0,aabb);
 LAB_143013574:
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");

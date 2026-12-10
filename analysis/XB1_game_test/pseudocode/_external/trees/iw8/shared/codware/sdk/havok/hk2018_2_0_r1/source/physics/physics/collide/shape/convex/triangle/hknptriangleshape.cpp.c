@@ -18,23 +18,24 @@ void __thiscall hknpTriangleShape::afterReflectNew(hknpTriangleShape *this)
 
 void __thiscall
 hknpTriangleShape::buildMassProperties
-          (hknpTriangleShape *this,MassConfig *param_1,hkDiagonalizedMassProperties *param_2)
+          (hknpTriangleShape *this,MassConfig *massConfig,
+          hkDiagonalizedMassProperties *massPropertiesOut)
 
 {
   hkResult hVar1;
-  hkVector4f *phVar2;
+  hkVector4f *vertices;
   
-  phVar2 = (hkVector4f *)(&this->field_0x3a + *(ushort *)&this->field_0x3c);
+  vertices = (hkVector4f *)(&this->field_0x3a + *(ushort *)&this->field_0x3c);
   if (*(ushort *)&this->field_0x3a < 4) {
     hVar1 = hknpShapeUtil::buildTriangleMassProperties
-                      (param_1,phVar2,*(float *)&this->field_0x20,param_2);
+                      (massConfig,vertices,*(float *)&this->field_0x20,massPropertiesOut);
   }
   else {
     hVar1 = hknpShapeUtil::buildQuadMassProperties
-                      (param_1,phVar2,*(float *)&this->field_0x20,param_2);
+                      (massConfig,vertices,*(float *)&this->field_0x20,massPropertiesOut);
   }
   if (hVar1.m_code < 0) {
-    hknpShape::buildMassProperties((hknpShape *)this,param_1,param_2);
+    hknpShape::buildMassProperties((hknpShape *)this,massConfig,massPropertiesOut);
   }
   return;
 }
@@ -48,8 +49,8 @@ hknpTriangleShape::buildMassProperties
 
 hkResult __thiscall
 hknpTriangleShape::buildSurfaceGeometry
-          (hknpTriangleShape *this,BuildSurfaceGeometryConfig *param_1,hkGeometry *param_2,
-          hkArray<hkVector4f,hkContainerHeapAllocator> *param_3)
+          (hknpTriangleShape *this,BuildSurfaceGeometryConfig *config,hkGeometry *geometryOut,
+          hkArray<hkVector4f,hkContainerHeapAllocator> *edgesOut)
 
 {
   float *pfVar1;
@@ -88,12 +89,12 @@ hknpTriangleShape::buildSurfaceGeometry
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_e8;
-  if ((*(float *)&this->field_0x20 == 0.0) || ((int)param_2->_padding_ == 0)) {
+  if ((*(float *)&this->field_0x20 == 0.0) || ((int)geometryOut->_padding_ == 0)) {
     uVar19 = (3 < *(ushort *)&this->field_0x3a) + 3;
     phVar14 = hkMemHeapAllocator();
-    iVar16 = *(int *)(param_3 + 2);
+    iVar16 = *(int *)(edgesOut + 2);
     lVar25 = (longlong)iVar16;
-    uVar13 = *(uint *)&param_3[2].field_0x4 & 0x3fffffff;
+    uVar13 = *(uint *)&edgesOut[2].field_0x4 & 0x3fffffff;
     uVar21 = iVar16 + uVar19;
     if ((int)uVar13 < (int)uVar21) {
       uVar13 = uVar13 * 2;
@@ -103,14 +104,14 @@ hknpTriangleShape::buildSurfaceGeometry
       if ((int)uVar21 < (int)uVar13) {
         uVar21 = uVar13;
       }
-      hkArrayUtil::_reserve(phVar14,&param_3[1].field_0x8,uVar21,0x10);
-      iVar16 = *(int *)(param_3 + 2);
+      hkArrayUtil::_reserve(phVar14,&edgesOut[1].field_0x8,uVar21,0x10);
+      iVar16 = *(int *)(edgesOut + 2);
     }
     uVar26 = (ulonglong)uVar19;
-    *(uint *)(param_3 + 2) = iVar16 + uVar19;
+    *(uint *)(edgesOut + 2) = iVar16 + uVar19;
     lVar18 = 0;
     uVar22 = (ulonglong)uVar19;
-    pfVar17 = (float *)(lVar25 * 0x10 + *(longlong *)&param_3[1].field_0x8);
+    pfVar17 = (float *)(lVar25 * 0x10 + *(longlong *)&edgesOut[1].field_0x8);
     do {
       lVar25 = (ulonglong)*(ushort *)&this->field_0x3c + lVar18;
       lVar18 = lVar18 + 0x10;
@@ -118,14 +119,14 @@ hknpTriangleShape::buildSurfaceGeometry
       fVar3 = pfVar1[1];
       fVar4 = pfVar1[2];
       fVar5 = pfVar1[3];
-      fVar6 = *(float *)&(param_2->m_vertices).field_0xc;
-      fVar7 = *(float *)&param_2->m_triangles;
-      fVar8 = *(float *)&(param_2->m_triangles).field_0x4;
-      fVar9 = *(float *)((longlong)&param_2[1]._padding_ + 4);
-      fVar10 = *(float *)&param_2[1]._padding_;
-      fVar11 = *(float *)((longlong)&param_2[1]._padding_ + 4);
-      *pfVar17 = *pfVar1 * *(float *)&(param_2->m_vertices).field_0x8 +
-                 *(float *)&param_2[1]._padding_;
+      fVar6 = *(float *)&(geometryOut->m_vertices).field_0xc;
+      fVar7 = *(float *)&geometryOut->m_triangles;
+      fVar8 = *(float *)&(geometryOut->m_triangles).field_0x4;
+      fVar9 = *(float *)((longlong)&geometryOut[1]._padding_ + 4);
+      fVar10 = *(float *)&geometryOut[1]._padding_;
+      fVar11 = *(float *)((longlong)&geometryOut[1]._padding_ + 4);
+      *pfVar17 = *pfVar1 * *(float *)&(geometryOut->m_vertices).field_0x8 +
+                 *(float *)&geometryOut[1]._padding_;
       pfVar17[1] = fVar3 * fVar6 + fVar9;
       pfVar17[2] = fVar4 * fVar7 + fVar10;
       pfVar17[3] = fVar5 * fVar8 + fVar11;
@@ -134,8 +135,8 @@ hknpTriangleShape::buildSurfaceGeometry
     } while (uVar22 != 0);
     iVar24 = (3 < *(ushort *)&this->field_0x3a) + 1;
     phVar14 = hkMemHeapAllocator();
-    iVar16 = *(int *)(param_3 + 3);
-    uVar21 = *(uint *)&param_3[3].field_0x4 & 0x3fffffff;
+    iVar16 = *(int *)(edgesOut + 3);
+    uVar21 = *(uint *)&edgesOut[3].field_0x4 & 0x3fffffff;
     uVar13 = iVar16 + iVar24;
     local_b8 = iVar16;
     if ((int)uVar21 < (int)uVar13) {
@@ -146,13 +147,13 @@ hknpTriangleShape::buildSurfaceGeometry
       if ((int)uVar13 < (int)uVar21) {
         uVar13 = uVar21;
       }
-      hkArrayUtil::_reserve(phVar14,&param_3[2].field_0x8,uVar13,0x10);
-      iVar16 = *(int *)(param_3 + 3);
+      hkArrayUtil::_reserve(phVar14,&edgesOut[2].field_0x8,uVar13,0x10);
+      iVar16 = *(int *)(edgesOut + 3);
     }
-    *(int *)(param_3 + 3) = iVar16 + iVar24;
-    puVar23 = (uint *)((longlong)local_b8 * 0x10 + *(longlong *)&param_3[2].field_0x8);
+    *(int *)(edgesOut + 3) = iVar16 + iVar24;
+    puVar23 = (uint *)((longlong)local_b8 * 0x10 + *(longlong *)&edgesOut[2].field_0x8);
     uVar13 = 0xffff;
-    if (*(char *)((longlong)&param_2->_padding_ + 5) != '\0') {
+    if (*(char *)((longlong)&geometryOut->_padding_ + 5) != '\0') {
       uVar13 = 0xffffffff;
     }
     *puVar23 = (uint)(byte)(&this->field_0x48)
@@ -184,7 +185,7 @@ hknpTriangleShape::buildSurfaceGeometry
       puVar23[7] = uVar13;
     }
     lVar25 = 0;
-    if (*(char *)((longlong)&param_2->_padding_ + 4) != '\0') {
+    if (*(char *)((longlong)&geometryOut->_padding_ + 4) != '\0') {
       local_a8 = local_98;
       local_a0 = 0;
       local_9c = 0x80000004;
@@ -208,15 +209,15 @@ hknpTriangleShape::buildSurfaceGeometry
         fVar3 = pfVar1[1];
         fVar4 = pfVar1[2];
         fVar5 = pfVar1[3];
-        fVar6 = *(float *)&(param_2->m_vertices).field_0xc;
-        fVar7 = *(float *)&param_2->m_triangles;
-        fVar8 = *(float *)&(param_2->m_triangles).field_0x4;
-        fVar9 = *(float *)((longlong)&param_2[1]._padding_ + 4);
-        fVar10 = *(float *)&param_2[1]._padding_;
-        fVar11 = *(float *)((longlong)&param_2[1]._padding_ + 4);
+        fVar6 = *(float *)&(geometryOut->m_vertices).field_0xc;
+        fVar7 = *(float *)&geometryOut->m_triangles;
+        fVar8 = *(float *)&(geometryOut->m_triangles).field_0x4;
+        fVar9 = *(float *)((longlong)&geometryOut[1]._padding_ + 4);
+        fVar10 = *(float *)&geometryOut[1]._padding_;
+        fVar11 = *(float *)((longlong)&geometryOut[1]._padding_ + 4);
         pfVar17 = (float *)(lVar25 + (longlong)puVar20);
-        *pfVar17 = *pfVar1 * *(float *)&(param_2->m_vertices).field_0x8 +
-                   *(float *)&param_2[1]._padding_;
+        *pfVar17 = *pfVar1 * *(float *)&(geometryOut->m_vertices).field_0x8 +
+                   *(float *)&geometryOut[1]._padding_;
         pfVar17[1] = fVar3 * fVar6 + fVar9;
         pfVar17[2] = fVar4 * fVar7 + fVar10;
         pfVar17[3] = fVar5 * fVar8 + fVar11;
@@ -308,19 +309,19 @@ hknpTriangleShape::buildSurfaceGeometry
         hkMemoryAllocator::bufFree2(phVar14,local_a8,0x10,local_9c & 0x3fffffff);
       }
     }
-    param_1->m_radiusMode = CONVEX_RADIUS_DISPLAY_NONE;
+    config->m_radiusMode = CONVEX_RADIUS_DISPLAY_NONE;
   }
   else {
-    hknpConvexShape::buildSurfaceGeometry((hknpConvexShape *)this,param_1,param_2,param_3);
+    hknpConvexShape::buildSurfaceGeometry((hknpConvexShape *)this,config,geometryOut,edgesOut);
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)config;
 }
 
 
 // 142FC8E70  calcInnerSphere  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/shape/convex/triangle/hknptriangleshape.cpp:127)
 // global g_vectorfConstants 1486eced0 HighGlobal __m128 (16)
 
-void __thiscall hknpTriangleShape::calcInnerSphere(hknpTriangleShape *this,hkSphere *param_1)
+void __thiscall hknpTriangleShape::calcInnerSphere(hknpTriangleShape *this,hkSphere *sphereOut)
 
 {
   undefined4 uVar1;
@@ -362,7 +363,7 @@ void __thiscall hknpTriangleShape::calcInnerSphere(hknpTriangleShape *this,hkSph
   auVar5._8_4_ = auVar6._8_4_ * _Var8.m128_f32[2];
   auVar5._12_4_ = auVar6._12_4_ * _Var8.m128_f32[3];
   _Var8 = (__m128)vblendps_avx(auVar5,auVar7,8);
-  (param_1->m_pos).m_quad = _Var8;
+  (sphereOut->m_pos).m_quad = _Var8;
   return;
 }
 
@@ -372,7 +373,7 @@ void __thiscall hknpTriangleShape::calcInnerSphere(hknpTriangleShape *this,hkSph
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 // global singleton 1564c1f98 HighGlobal RefPtrNoDtor<hknpGlobals> (8)
 
-hknpTriangleShape * __cdecl hknpTriangleShape::createEmptyTriangleShape(float param_1)
+hknpTriangleShape * __cdecl hknpTriangleShape::createEmptyTriangleShape(float radius)
 
 {
   undefined8 uVar1;
@@ -383,7 +384,7 @@ hknpTriangleShape * __cdecl hknpTriangleShape::createEmptyTriangleShape(float pa
   undefined1 auVar5 [64];
   
   auVar5._4_60_ = in_register_00001204;
-  auVar5._0_4_ = param_1;
+  auVar5._0_4_ = radius;
   auVar5 = ZEXT1664(auVar5._0_16_);
   phVar3 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar3 == (hkMemoryRouter *)0x0) {
@@ -448,8 +449,7 @@ hknpTriangleShape * __cdecl hknpTriangleShape::createEmptyTriangleShape(float pa
 // global hkSse_floatThree 144575c60 HighGlobal uint[4] (16)
 
 void __thiscall
-hknpTriangleShape::setVertices
-          (hknpTriangleShape *this,hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3)
+hknpTriangleShape::setVertices(hknpTriangleShape *this,hkVector4f *a,hkVector4f *b,hkVector4f *c)
 
 {
   __m128 _Var1;
@@ -472,9 +472,9 @@ hknpTriangleShape::setVertices
   auVar6 = hkMath::hkSse_floatThree;
   p_Var8 = (__m128 *)(&this->field_0x3a + *(ushort *)&this->field_0x3c);
   pfVar7 = (float *)(&this->field_0x40 + *(ushort *)&this->field_0x42);
-  _Var1 = param_1->m_quad;
-  auVar9 = vsubps_avx((undefined1  [16])param_2->m_quad,(undefined1  [16])_Var1);
-  auVar4 = vsubps_avx((undefined1  [16])param_3->m_quad,(undefined1  [16])_Var1);
+  _Var1 = a->m_quad;
+  auVar9 = vsubps_avx((undefined1  [16])b->m_quad,(undefined1  [16])_Var1);
+  auVar4 = vsubps_avx((undefined1  [16])c->m_quad,(undefined1  [16])_Var1);
   auVar3 = vshufps_avx(auVar4,auVar4,0xc9);
   auVar12._0_4_ = auVar3._0_4_ * auVar9._0_4_;
   auVar12._4_4_ = auVar3._4_4_ * auVar9._4_4_;
@@ -505,14 +505,14 @@ hknpTriangleShape::setVertices
   auVar3 = vdpps_avx(auVar4,(undefined1  [16])_Var1,0x7f);
   auVar3 = vsubps_avx(auVar16,auVar3);
   auVar3 = vblendps_avx(auVar4,auVar3,8);
-  uVar5 = (param_2->m_quad).m128_u64[1];
-  p_Var8[1].m128_u64[0] = (param_2->m_quad).m128_u64[0];
+  uVar5 = (b->m_quad).m128_u64[1];
+  p_Var8[1].m128_u64[0] = (b->m_quad).m128_u64[0];
   *(ulong64 *)((longlong)p_Var8 + 0x18) = uVar5;
-  uVar5 = (param_3->m_quad).m128_u64[1];
-  p_Var8[2].m128_u64[0] = (param_3->m_quad).m128_u64[0];
+  uVar5 = (c->m_quad).m128_u64[1];
+  p_Var8[2].m128_u64[0] = (c->m_quad).m128_u64[0];
   *(ulong64 *)((longlong)p_Var8 + 0x28) = uVar5;
-  uVar5 = (param_3->m_quad).m128_u64[1];
-  p_Var8[3].m128_u64[0] = (param_3->m_quad).m128_u64[0];
+  uVar5 = (c->m_quad).m128_u64[1];
+  p_Var8[3].m128_u64[0] = (c->m_quad).m128_u64[0];
   *(ulong64 *)((longlong)p_Var8 + 0x38) = uVar5;
   p_Var8->m128_i32[3] = 0x3f000000;
   *(undefined4 *)((longlong)p_Var8 + 0x1c) = 0x3f000001;
@@ -557,8 +557,7 @@ hknpTriangleShape::setVertices
 
 void __thiscall
 hknpTriangleShape::setVertices
-          (hknpTriangleShape *this,hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,
-          hkVector4f *param_4)
+          (hknpTriangleShape *this,hkVector4f *a,hkVector4f *b,hkVector4f *c,hkVector4f *d)
 
 {
   __m128 _Var1;
@@ -581,9 +580,9 @@ hknpTriangleShape::setVertices
   auVar6 = hkMath::hkSse_floatThree;
   p_Var8 = (__m128 *)(&this->field_0x3a + *(ushort *)&this->field_0x3c);
   pfVar7 = (float *)(&this->field_0x40 + *(ushort *)&this->field_0x42);
-  _Var1 = param_1->m_quad;
-  auVar9 = vsubps_avx((undefined1  [16])param_2->m_quad,(undefined1  [16])_Var1);
-  auVar4 = vsubps_avx((undefined1  [16])param_3->m_quad,(undefined1  [16])_Var1);
+  _Var1 = a->m_quad;
+  auVar9 = vsubps_avx((undefined1  [16])b->m_quad,(undefined1  [16])_Var1);
+  auVar4 = vsubps_avx((undefined1  [16])c->m_quad,(undefined1  [16])_Var1);
   auVar3 = vshufps_avx(auVar4,auVar4,0xc9);
   auVar12._0_4_ = auVar3._0_4_ * auVar9._0_4_;
   auVar12._4_4_ = auVar3._4_4_ * auVar9._4_4_;
@@ -614,14 +613,14 @@ hknpTriangleShape::setVertices
   auVar3 = vdpps_avx(auVar4,(undefined1  [16])_Var1,0x7f);
   auVar3 = vsubps_avx(auVar16,auVar3);
   auVar3 = vblendps_avx(auVar4,auVar3,8);
-  uVar5 = (param_2->m_quad).m128_u64[1];
-  p_Var8[1].m128_u64[0] = (param_2->m_quad).m128_u64[0];
+  uVar5 = (b->m_quad).m128_u64[1];
+  p_Var8[1].m128_u64[0] = (b->m_quad).m128_u64[0];
   *(ulong64 *)((longlong)p_Var8 + 0x18) = uVar5;
-  uVar5 = (param_3->m_quad).m128_u64[1];
-  p_Var8[2].m128_u64[0] = (param_3->m_quad).m128_u64[0];
+  uVar5 = (c->m_quad).m128_u64[1];
+  p_Var8[2].m128_u64[0] = (c->m_quad).m128_u64[0];
   *(ulong64 *)((longlong)p_Var8 + 0x28) = uVar5;
-  uVar5 = (param_4->m_quad).m128_u64[1];
-  p_Var8[3].m128_u64[0] = (param_4->m_quad).m128_u64[0];
+  uVar5 = (d->m_quad).m128_u64[1];
+  p_Var8[3].m128_u64[0] = (d->m_quad).m128_u64[0];
   *(ulong64 *)((longlong)p_Var8 + 0x38) = uVar5;
   p_Var8->m128_i32[3] = 0x3f000000;
   *(undefined4 *)((longlong)p_Var8 + 0x1c) = 0x3f000001;
@@ -667,7 +666,7 @@ hknpTriangleShape::setVertices
 
 void __thiscall
 hknpTriangleShape::getSupportingVertex
-          (hknpTriangleShape *this,hkVector4f *param_1,hkcdVertex *param_2)
+          (hknpTriangleShape *this,hkVector4f *direction,hkcdVertex *vertexOut)
 
 {
   undefined1 (*pauVar1) [16];
@@ -690,7 +689,7 @@ hknpTriangleShape::getSupportingVertex
   undefined1 auStack_b8 [16];
   undefined1 auVar16 [64];
   
-  auVar15 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
+  auVar15 = *(undefined1 (*) [16])(direction->m_quad).m128_f32;
   uVar2 = *(ushort *)&this->field_0x3a;
   uVar12 = uVar2 & 3;
   pauVar1 = (undefined1 (*) [16])(&this->field_0x3a + *(ushort *)&this->field_0x3c);
@@ -739,7 +738,7 @@ LAB_142ed3ff1:
         auVar15 = vcmpps_avx(auVar6,auVar5,1);
         auVar15 = vblendvps_avx(pauVar1[1],*pauVar1,auVar15);
         hVar3 = (hkcdVertex)vblendvps_avx(pauVar1[2],auVar15,auVar4);
-        *param_2 = hVar3;
+        *vertexOut = hVar3;
         return;
       }
       uVar12 = 0xffffffff;
@@ -811,8 +810,8 @@ LAB_142ed4046:
   auVar5 = vpshufd_avx(auVar4,0xaa);
   auVar15 = vpblendvb_avx(auVar4,auVar5,auVar15);
   uVar9 = *(undefined8 *)(pauVar1[auVar15._0_4_] + 8);
-  *(undefined8 *)param_2 = *(undefined8 *)pauVar1[auVar15._0_4_];
-  *(undefined8 *)&param_2->field_0x8 = uVar9;
+  *(undefined8 *)vertexOut = *(undefined8 *)pauVar1[auVar15._0_4_];
+  *(undefined8 *)&vertexOut->field_0x8 = uVar9;
                     /* WARNING: Read-only address (ram,0x00014457ee00) is written */
   return;
 }
@@ -822,8 +821,8 @@ LAB_142ed4046:
 
 int __thiscall
 hknpTriangleShape::getSupportingFace
-          (hknpTriangleShape *this,hkVector4f *param_1,hkVector4f *param_2,Cache *param_3,
-          bool param_4,uint param_5,hkVector4f *param_6,hknpAngularTimType *param_7)
+          (hknpTriangleShape *this,hkVector4f *direction,hkVector4f *surfacePoint,Cache *gskCache,
+          bool useB,uint prevFaceId,hkVector4f *planeOut,hknpAngularTimType *minAngleOut)
 
 {
   undefined1 auVar1 [16];
@@ -831,17 +830,17 @@ hknpTriangleShape::getSupportingFace
   undefined1 (*pauVar3) [16];
   
   pauVar3 = (undefined1 (*) [16])(&this->field_0x40 + *(ushort *)&this->field_0x42);
-  auVar1 = vdpps_avx(*pauVar3,(undefined1  [16])param_1->m_quad,0x7f);
-  param_7->m_value = 0x7f00;
+  auVar1 = vdpps_avx(*pauVar3,(undefined1  [16])direction->m_quad,0x7f);
+  minAngleOut->m_value = 0x7f00;
   if (auVar1._0_4_ < 0.0) {
     uVar2 = *(ulong64 *)(*pauVar3 + 8);
-    (param_6->m_quad).m128_u64[0] = *(ulong64 *)*pauVar3;
-    (param_6->m_quad).m128_u64[1] = uVar2;
+    (planeOut->m_quad).m128_u64[0] = *(ulong64 *)*pauVar3;
+    (planeOut->m_quad).m128_u64[1] = uVar2;
     return 0;
   }
   uVar2 = *(ulong64 *)(pauVar3[1] + 8);
-  (param_6->m_quad).m128_u64[0] = *(ulong64 *)pauVar3[1];
-  (param_6->m_quad).m128_u64[1] = uVar2;
+  (planeOut->m_quad).m128_u64[0] = *(ulong64 *)pauVar3[1];
+  (planeOut->m_quad).m128_u64[1] = uVar2;
   return 1;
 }
 
@@ -855,9 +854,9 @@ hknpTriangleShape::getSupportingFace
 
 void __thiscall
 hknpTriangleShape::castRayImpl
-          (hknpTriangleShape *this,hknpCollisionQueryContext *param_1,hknpRayCastQuery *param_2,
-          hknpQueryFilterData *param_3,hknpShapeQueryInfo *param_4,
-          hknpCollisionQueryCollector *param_5)
+          (hknpTriangleShape *this,hknpCollisionQueryContext *queryContext,hknpRayCastQuery *query,
+          hknpQueryFilterData *targetShapeFilterData,hknpShapeQueryInfo *targetShapeInfo,
+          hknpCollisionQueryCollector *collector)
 
 {
   undefined1 auVar1 [16];
@@ -869,15 +868,15 @@ hknpTriangleShape::castRayImpl
   hkcdRayCastResult hVar7;
   undefined4 extraout_var;
   undefined4 uVar8;
-  hkVector4f *phVar9;
-  undefined1 auVar10 [16];
+  hkVector4f *vB;
+  undefined1 auVar9 [16];
+  float fVar10;
   float fVar11;
   float fVar12;
   float fVar13;
-  float fVar14;
+  ulong64 uVar14;
   ulong64 uVar15;
-  ulong64 uVar16;
-  undefined1 auVar17 [64];
+  undefined1 auVar16 [64];
   undefined1 auStackY_158 [32];
   undefined4 in_stack_fffffffffffffed4;
   undefined1 local_118 [16];
@@ -904,34 +903,33 @@ hknpTriangleShape::castRayImpl
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_158;
-  phVar9 = (hkVector4f *)(&this->field_0x3a + *(ushort *)&this->field_0x3c);
-  local_118._8_8_ = param_4;
-  uVar15 = *(ulong64 *)&(param_5->m_earlyOutThreshold).m_real;
-  uVar16 = *(ulong64 *)((longlong)&(param_5->m_earlyOutThreshold).m_real + 8);
+  vB = (hkVector4f *)(&this->field_0x3a + *(ushort *)&this->field_0x3c);
+  local_118._8_8_ = targetShapeInfo;
+  uVar14 = *(ulong64 *)&(collector->m_earlyOutThreshold).m_real;
+  uVar15 = *(ulong64 *)((longlong)&(collector->m_earlyOutThreshold).m_real + 8);
   _local_108 = ZEXT812(0);
   fStack_fc = 0.0;
-  auVar17 = ZEXT1664((undefined1  [16])_local_108);
-  local_f8.m128_u64[0] = uVar15;
-  local_f8.m128_u64[1] = uVar16;
+  auVar16 = ZEXT1664((undefined1  [16])_local_108);
+  local_f8.m128_u64[0] = uVar14;
+  local_f8.m128_u64[1] = uVar15;
   hkcdRayCastTriangle::safeUsingDynamicTolerance
-            ((hkcdRay *)local_118,&(param_2->m_ray).m_origin,phVar9,phVar9 + 1,
-             (hkFlags<hkcdRayQueryFlags::Enum,unsigned_int>)(uint)(phVar9 + 2),
-             (hkSimdFloat32 *)CONCAT44(in_stack_fffffffffffffed4,(param_2->m_flags).m_storage),
+            ((hkcdRay *)local_118,&(query->m_ray).m_origin,vB,vB + 1,
+             (hkFlags<hkcdRayQueryFlags::Enum,unsigned_int>)(uint)(vB + 2),
+             (hkSimdFloat32 *)CONCAT44(in_stack_fffffffffffffed4,(query->m_flags).m_storage),
              (hkVector4f *)&local_f8);
-  local_e8 = auVar17._0_16_;
+  local_e8 = auVar16._0_16_;
   if (local_118._0_4_ == 0) {
     if (*(ushort *)&this->field_0x3a < 4) {
       return;
     }
-    local_f8.m128_u64[0] = uVar15;
-    local_f8.m128_u64[1] = uVar16;
+    local_f8.m128_u64[0] = uVar14;
+    local_f8.m128_u64[1] = uVar15;
     hVar7 = hkcdRayCastTriangle::safeUsingDynamicTolerance
-                      ((hkcdRay *)(local_118 + 4),&(param_2->m_ray).m_origin,phVar9,phVar9 + 2,
-                       (int)phVar9 + 0x30,
+                      ((hkcdRay *)(local_118 + 4),&(query->m_ray).m_origin,vB,vB + 2,(int)vB + 0x30,
                        (hkSimdFloat32 *)
-                       CONCAT44(in_stack_fffffffffffffed4,(param_2->m_flags).m_storage),
+                       CONCAT44(in_stack_fffffffffffffed4,(query->m_flags).m_storage),
                        (hkVector4f *)&local_f8);
-    local_e8 = auVar17._0_16_;
+    local_e8 = auVar16._0_16_;
     local_118._0_4_ = *(float *)CONCAT44(extraout_var,hVar7.m_value);
     if ((float)local_118._0_4_ == 0.0) {
       return;
@@ -940,32 +938,32 @@ hknpTriangleShape::castRayImpl
   uVar6 = local_118._8_8_;
   local_bc = 0xffffffffffffffff;
   auVar2 = vdpps_avx((undefined1  [16])_local_108,(undefined1  [16])_local_108,0x7f);
-  auVar10 = vrsqrtps_avx(auVar2);
+  auVar9 = vrsqrtps_avx(auVar2);
   auVar1 = vcmpps_avx(auVar2,(undefined1  [16])local_e8,2);
-  fVar11 = auVar10._0_4_;
-  fVar12 = auVar10._4_4_;
-  fVar13 = auVar10._8_4_;
-  fVar14 = auVar10._12_4_;
-  auVar10._0_4_ = fVar11 * auVar2._0_4_ * fVar11;
-  auVar10._4_4_ = fVar12 * auVar2._4_4_ * fVar12;
-  auVar10._8_4_ = fVar13 * auVar2._8_4_ * fVar13;
-  auVar10._12_4_ = fVar14 * auVar2._12_4_ * fVar14;
-  auVar2 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar10);
+  fVar10 = auVar9._0_4_;
+  fVar11 = auVar9._4_4_;
+  fVar12 = auVar9._8_4_;
+  fVar13 = auVar9._12_4_;
+  auVar9._0_4_ = fVar10 * auVar2._0_4_ * fVar10;
+  auVar9._4_4_ = fVar11 * auVar2._4_4_ * fVar11;
+  auVar9._8_4_ = fVar12 * auVar2._8_4_ * fVar12;
+  auVar9._12_4_ = fVar13 * auVar2._12_4_ * fVar13;
+  auVar2 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar9);
   fVar3 = local_108._0_4_;
   fVar4 = local_108._8_4_;
   fVar5 = local_108._12_4_;
   local_78.m128_f32[0] =
-       local_f8.m128_f32[0] * (param_2->m_ray).m_direction.m_quad.m128_f32[0] +
-       (param_2->m_ray).m_origin.m_quad.m128_f32[0];
+       local_f8.m128_f32[0] * (query->m_ray).m_direction.m_quad.m128_f32[0] +
+       (query->m_ray).m_origin.m_quad.m128_f32[0];
   local_78.m128_f32[1] =
-       local_f8.m128_f32[1] * (param_2->m_ray).m_direction.m_quad.m128_f32[1] +
-       (param_2->m_ray).m_origin.m_quad.m128_f32[1];
+       local_f8.m128_f32[1] * (query->m_ray).m_direction.m_quad.m128_f32[1] +
+       (query->m_ray).m_origin.m_quad.m128_f32[1];
   local_78.m128_f32[2] =
-       local_f8.m128_f32[2] * (param_2->m_ray).m_direction.m_quad.m128_f32[2] +
-       (param_2->m_ray).m_origin.m_quad.m128_f32[2];
+       local_f8.m128_f32[2] * (query->m_ray).m_direction.m_quad.m128_f32[2] +
+       (query->m_ray).m_origin.m_quad.m128_f32[2];
   local_78.m128_f32[3] =
-       local_f8.m128_f32[3] * (param_2->m_ray).m_direction.m_quad.m128_f32[3] +
-       (param_2->m_ray).m_origin.m_quad.m128_f32[3];
+       local_f8.m128_f32[3] * (query->m_ray).m_direction.m_quad.m128_f32[3] +
+       (query->m_ray).m_origin.m_quad.m128_f32[3];
   local_ac = 0;
   uVar8 = 0xffffff;
   local_b0 = 0xffff;
@@ -975,11 +973,11 @@ hknpTriangleShape::castRayImpl
   local_88 = 0;
   local_c8 = 0x7f7fffee;
   local_108._4_4_ =
-       (float)(~auVar1._4_4_ & (uint)(auVar2._4_4_ * fVar12 * (float)0x3f000000)) * local_108._4_4_;
+       (float)(~auVar1._4_4_ & (uint)(auVar2._4_4_ * fVar11 * (float)0x3f000000)) * local_108._4_4_;
   local_108._0_4_ =
-       (float)(~auVar1._0_4_ & (uint)(auVar2._0_4_ * fVar11 * (float)0x3f000000)) * fVar3;
-  fStack_100 = (float)(~auVar1._8_4_ & (uint)(auVar2._8_4_ * fVar13 * (float)0x3f000000)) * fVar4;
-  fStack_fc = (float)(~auVar1._12_4_ & (uint)(auVar2._12_4_ * fVar14 * (float)0x3f000000)) * fVar5;
+       (float)(~auVar1._0_4_ & (uint)(auVar2._0_4_ * fVar10 * (float)0x3f000000)) * fVar3;
+  fStack_100 = (float)(~auVar1._8_4_ & (uint)(auVar2._8_4_ * fVar12 * (float)0x3f000000)) * fVar4;
+  fStack_fc = (float)(~auVar1._12_4_ & (uint)(auVar2._12_4_ * fVar13 * (float)0x3f000000)) * fVar5;
   local_c0 = 0xffffff;
   local_a0 = 0xffffff;
   local_9c = 0xffffffffffffffff;
@@ -992,20 +990,20 @@ hknpTriangleShape::castRayImpl
              (hkVector4f *)local_108);
   hkVector4f::setTransformedPos
             ((hkVector4f *)&local_e8,*(hkTransformf **)(uVar6 + 0x20),(hkVector4f *)&local_78);
-  local_b0 = *(undefined2 *)&param_2->field_0x10;
-  local_ac = *(undefined4 *)&param_2->field_0x14;
-  local_a8 = *(undefined8 *)&param_2->field_0x18;
+  local_b0 = *(undefined2 *)&query->field_0x10;
+  local_ac = *(undefined4 *)&query->field_0x14;
+  local_a8 = *(undefined8 *)&query->field_0x18;
   local_c8 = (undefined4)local_f8.m128_u64[0];
   if (*(longlong *)uVar6 != 0) {
     uVar8 = *(undefined4 *)(*(longlong *)uVar6 + 0x70);
   }
-  local_90 = param_3->m_materialId;
-  local_8c = param_3->m_collisionFilterInfo;
-  local_88 = param_3->m_userData;
-  local_9c = CONCAT44(*(undefined4 *)&param_2->field_0x20,
+  local_90 = targetShapeFilterData->m_materialId;
+  local_8c = targetShapeFilterData->m_collisionFilterInfo;
+  local_88 = targetShapeFilterData->m_userData;
+  local_9c = CONCAT44(*(undefined4 *)&query->field_0x20,
                       (((hknpShapeKeyPath *)(uVar6 + 0x18))->m_key).m_value);
   local_a0 = uVar8;
-  (**(code **)(*(longlong *)param_5 + 0x20))(param_5,&local_e8);
+  (**(code **)(*(longlong *)collector + 0x20))(collector,&local_e8);
                     /* WARNING: Read-only address (ram,0x000144575c60) is written */
   return;
 }

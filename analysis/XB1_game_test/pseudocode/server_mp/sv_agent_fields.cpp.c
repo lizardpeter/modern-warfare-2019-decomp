@@ -31,14 +31,14 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl AgentScr_ReadOnly(scrContext_t *param_1,gagent_s *param_2,agent_fields_s *param_3)
+void __cdecl AgentScr_ReadOnly(scrContext_t *scrContext,gagent_s *pSelf,agent_fields_s *pField)
 
 {
-  char *pcVar1;
+  char *error;
   
-  SL_ConvertToString(*param_3->name);
-  pcVar1 = va("agent field %s is read only.");
-  Scr_Error(COM_ERR_3536,param_1,pcVar1);
+  SL_ConvertToString(*pField->name);
+  error = va("agent field %s is read only.");
+  Scr_Error(COM_ERR_3536,scrContext,error);
   return;
 }
 
@@ -68,40 +68,40 @@ void __cdecl AgentScr_ReadOnly(scrContext_t *param_1,gagent_s *param_2,agent_fie
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl AgentScr_SetMaxHealth(scrContext_t *param_1,gagent_s *param_2,agent_fields_s *param_3)
+void __cdecl AgentScr_SetMaxHealth(scrContext_t *scrContext,gagent_s *pSelf,agent_fields_s *pField)
 
 {
   int iVar1;
   
-  if (param_2 == (gagent_s *)0x0) {
+  if (pSelf == (gagent_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_fields.cpp",0x6a,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  iVar1 = Scr_GetInt(param_1,0);
-  param_2->maxHealth = iVar1;
+  iVar1 = Scr_GetInt(scrContext,0);
+  pSelf->maxHealth = iVar1;
   if (iVar1 < 1) {
     iVar1 = 1;
-    param_2->maxHealth = 1;
+    pSelf->maxHealth = 1;
   }
-  if (iVar1 < (param_2->playerState).stats[0]) {
-    (param_2->playerState).stats[0] = iVar1;
+  if (iVar1 < (pSelf->playerState).stats[0]) {
+    (pSelf->playerState).stats[0] = iVar1;
   }
   if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0xa8,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  if ((int)ComCharacterLimits::ms_gameData.m_clientCount <= (int)(param_2->agentState).entityNum) {
+  if ((int)ComCharacterLimits::ms_gameData.m_clientCount <= (int)(pSelf->agentState).entityNum) {
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    if ((int)(param_2->agentState).entityNum <=
+    if ((int)(pSelf->agentState).entityNum <=
         (int)(ComCharacterLimits::ms_gameData.m_characterCount - 1)) {
-      g_entities[(param_2->agentState).entityNum].health = (param_2->playerState).stats[0];
-      (param_2->playerState).stats[2] = param_2->maxHealth;
+      g_entities[(pSelf->agentState).entityNum].health = (pSelf->playerState).stats[0];
+      (pSelf->playerState).stats[2] = pSelf->maxHealth;
       return;
     }
   }
@@ -161,44 +161,44 @@ void __cdecl AgentScr_SetMaxHealth(scrContext_t *param_1,gagent_s *param_2,agent
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl AgentScr_SetTeam(scrContext_t *param_1,gagent_s *param_2,agent_fields_s *param_3)
+void __cdecl AgentScr_SetTeam(scrContext_t *scrContext,gagent_s *pSelf,agent_fields_s *pField)
 
 {
   GStatic *pGVar1;
   bool bVar2;
-  scr_string_t sVar3;
-  int iVar4;
-  char *pcVar5;
-  scr_string_t **ppsVar6;
-  longlong lVar7;
-  uint uVar8;
-  uint uVar9;
+  scr_string_t stringValue;
+  int iVar3;
+  char *error;
+  scr_string_t **ppsVar4;
+  longlong lVar5;
+  uint uVar6;
+  uint uVar7;
   
-  if (param_2 == (gagent_s *)0x0) {
+  if (pSelf == (gagent_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_fields.cpp",0x83,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  sVar3 = Scr_GetConstString(param_1,0);
+  stringValue = Scr_GetConstString(scrContext,0);
   bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
   if (bVar2) {
-    uVar8 = 1;
-    ppsVar6 = S_TEAMS_SP_SCR_STRINGS;
+    uVar6 = 1;
+    ppsVar4 = S_TEAMS_SP_SCR_STRINGS;
     do {
-      ppsVar6 = ppsVar6 + 1;
-      if (sVar3 == **ppsVar6) goto LAB_1415ca145;
-      uVar8 = uVar8 + 1;
-    } while (uVar8 < 5);
-    if (sVar3 != scr_const.only_sky) {
+      ppsVar4 = ppsVar4 + 1;
+      if (stringValue == **ppsVar4) goto LAB_1415ca145;
+      uVar6 = uVar6 + 1;
+    } while (uVar6 < 5);
+    if (stringValue != scr_const.only_sky) {
 LAB_1415ca118:
-      SL_ConvertToString(sVar3);
-      pcVar5 = va("unknown team \'%s\'");
-      Scr_Error(COM_ERR_3537,param_1,pcVar5);
+      SL_ConvertToString(stringValue);
+      error = va("unknown team \'%s\'");
+      Scr_Error(COM_ERR_3537,scrContext,error);
       return;
     }
-    uVar8 = 0;
+    uVar6 = 0;
   }
-  else if (sVar3 == scr_const.freelook) {
+  else if (stringValue == scr_const.freelook) {
     bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
     if (bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -207,49 +207,49 @@ LAB_1415ca118:
                          "(!Com_GameMode_SupportsFeature( Com_GameMode_Feature::TEAMS_SINGLEPLAYER ))"
                          ,"%s\n\tFreeLook is MP only");
     }
-    uVar8 = 0xcb;
+    uVar6 = 0xcb;
   }
   else {
-    uVar9 = 0;
-    ppsVar6 = S_TEAMS_MP_SCR_STRINGS;
-    uVar8 = 0;
+    uVar7 = 0;
+    ppsVar4 = S_TEAMS_MP_SCR_STRINGS;
+    uVar6 = 0;
     do {
-      if (sVar3 == **ppsVar6) goto LAB_1415ca145;
-      uVar8 = uVar8 + 1;
-      ppsVar6 = ppsVar6 + 1;
-    } while (uVar8 < 0xcb);
-    uVar8 = uVar9;
-    if (((sVar3 != scr_const.none) && (sVar3 != scr_const.neutral)) && (sVar3 != scr_const.only_sky)
-       ) goto LAB_1415ca118;
+      if (stringValue == **ppsVar4) goto LAB_1415ca145;
+      uVar6 = uVar6 + 1;
+      ppsVar4 = ppsVar4 + 1;
+    } while (uVar6 < 0xcb);
+    uVar6 = uVar7;
+    if (((stringValue != scr_const.none) && (stringValue != scr_const.neutral)) &&
+       (stringValue != scr_const.only_sky)) goto LAB_1415ca118;
   }
 LAB_1415ca145:
-  lVar7 = SUB168(SEXT816(-0x6a132e0bdbfb9b8f) * SEXT816((longlong)param_2 - (longlong)level.agents),
-                 8) + ((longlong)param_2 - (longlong)level.agents);
-  lVar7 = (lVar7 >> 0xf) - (lVar7 >> 0x3f);
-  if (lVar7 < level.maxagents) {
-    iVar4 = ComCharacterLimits::GetEntityIndexFromAgentIndex((int)lVar7);
+  lVar5 = SUB168(SEXT816(-0x6a132e0bdbfb9b8f) * SEXT816((longlong)pSelf - (longlong)level.agents),8)
+          + ((longlong)pSelf - (longlong)level.agents);
+  lVar5 = (lVar5 >> 0xf) - (lVar5 >> 0x3f);
+  if (lVar5 < level.maxagents) {
+    iVar3 = ComCharacterLimits::GetEntityIndexFromAgentIndex((int)lVar5);
     pGVar1 = GStatic::ms_gameStatics;
-    if ((param_2->agentState).entityNum == iVar4) {
+    if ((pSelf->agentState).entityNum == iVar3) {
       if (GStatic::ms_gameStatics == (GStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_static.h",0x40,
                            ASSERT_TYPE_ASSERT,"( ms_gameStatics )","%s");
       }
-      *(uint *)&(param_2->agentState).team = uVar8;
-      lVar7 = (**(code **)((longlong)*pGVar1 + 0xe0))(pGVar1,(int)(param_2->agentState).entityNum);
-      if (lVar7 == 0) {
+      *(uint *)&(pSelf->agentState).team = uVar6;
+      lVar5 = (**(code **)((longlong)*pGVar1 + 0xe0))(pGVar1,(int)(pSelf->agentState).entityNum);
+      if (lVar5 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_fields.cpp",
                            0x9d,ASSERT_TYPE_ASSERT,"( characterInfo )","%s");
       }
-      *(uint *)(lVar7 + 0xc) = uVar8;
+      *(uint *)(lVar5 + 0xc) = uVar6;
     }
     else {
-      Scr_Error(COM_ERR_3539,param_1,"agent is not initialized");
+      Scr_Error(COM_ERR_3539,scrContext,"agent is not initialized");
     }
   }
   else {
-    Scr_Error(COM_ERR_3538,param_1,"agent is not pointing to the level.agents array");
+    Scr_Error(COM_ERR_3538,scrContext,"agent is not pointing to the level.agents array");
   }
   return;
 }
@@ -273,23 +273,23 @@ LAB_1415ca145:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl AgentScr_GetTeam(scrContext_t *param_1,gagent_s *param_2,agent_fields_s *param_3)
+void __cdecl AgentScr_GetTeam(scrContext_t *scrContext,gagent_s *pSelf,agent_fields_s *pField)
 
 {
   uint uVar1;
   scr_string_t **ppsVar2;
   bool bVar3;
-  int iVar4;
-  char *pcVar5;
+  int line;
+  char *expr;
   
-  if (param_2 == (gagent_s *)0x0) {
+  if (pSelf == (gagent_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_fields.cpp",0xa8,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  uVar1 = *(uint *)&(param_2->agentState).team;
+  uVar1 = *(uint *)&(pSelf->agentState).team;
   if (uVar1 == 0) {
-    Scr_AddConstString(param_1,scr_const.none);
+    Scr_AddConstString(scrContext,scr_const.none);
     return;
   }
   bVar3 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
@@ -304,11 +304,11 @@ void __cdecl AgentScr_GetTeam(scrContext_t *param_1,gagent_s *param_2,agent_fiel
     ppsVar2 = S_TEAMS_SP_SCR_STRINGS;
     if (S_TEAMS_SP_SCR_STRINGS[(int)uVar1] != (scr_string_t *)0x0) {
 LAB_1415ca475:
-      Scr_AddConstString(param_1,*ppsVar2[(int)uVar1]);
+      Scr_AddConstString(scrContext,*ppsVar2[(int)uVar1]);
       return;
     }
-    pcVar5 = "( ( S_TEAMS_SP_SCR_STRINGS[team] ) )";
-    iVar4 = 0x113;
+    expr = "( ( S_TEAMS_SP_SCR_STRINGS[team] ) )";
+    line = 0x113;
   }
   else {
     if (((int)uVar1 < 0) || (0xca < uVar1)) {
@@ -320,12 +320,12 @@ LAB_1415ca475:
     }
     ppsVar2 = S_TEAMS_MP_SCR_STRINGS;
     if (S_TEAMS_MP_SCR_STRINGS[(int)uVar1] != (scr_string_t *)0x0) goto LAB_1415ca475;
-    pcVar5 = "( ( S_TEAMS_MP_SCR_STRINGS[team] ) )";
-    iVar4 = 0x11c;
+    expr = "( ( S_TEAMS_MP_SCR_STRINGS[team] ) )";
+    line = 0x11c;
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",iVar4,
-                     ASSERT_TYPE_ASSERT,pcVar5,"( team ) = %i");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",line,
+                     ASSERT_TYPE_ASSERT,expr,"( team ) = %i");
 }
 
 
@@ -363,51 +363,51 @@ LAB_1415ca475:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl AgentScr_SetName(scrContext_t *param_1,gagent_s *param_2,agent_fields_s *param_3)
+void __cdecl AgentScr_SetName(scrContext_t *scrContext,gagent_s *pSelf,agent_fields_s *pField)
 
 {
   code *pcVar1;
   VariableType VVar2;
   int iVar3;
-  scr_string_t sVar4;
-  uint uVar5;
-  GConfigStrings *pGVar6;
-  char *pcVar7;
-  longlong lVar8;
+  scr_string_t stringValue;
+  uint uVar4;
+  GConfigStrings *pGVar5;
+  char *pcVar6;
+  longlong lVar7;
   
-  if (param_2 == (gagent_s *)0x0) {
+  if (pSelf == (gagent_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_fields.cpp",0xb9,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  lVar8 = SUB168(SEXT816(-0x6a132e0bdbfb9b8f) * SEXT816((longlong)param_2 - (longlong)level.agents),
-                 8) + ((longlong)param_2 - (longlong)level.agents);
-  lVar8 = (lVar8 >> 0xf) - (lVar8 >> 0x3f);
-  if (level.maxagents <= lVar8) {
-    Scr_Error(COM_ERR_3540,param_1,"agent is not pointing to the level.agents array");
+  lVar7 = SUB168(SEXT816(-0x6a132e0bdbfb9b8f) * SEXT816((longlong)pSelf - (longlong)level.agents),8)
+          + ((longlong)pSelf - (longlong)level.agents);
+  lVar7 = (lVar7 >> 0xf) - (lVar7 >> 0x3f);
+  if (level.maxagents <= lVar7) {
+    Scr_Error(COM_ERR_3540,scrContext,"agent is not pointing to the level.agents array");
     return;
   }
-  iVar3 = ComCharacterLimits::GetEntityIndexFromAgentIndex((int)lVar8);
-  if ((param_2->agentState).entityNum != iVar3) {
-    Scr_Error(COM_ERR_3541,param_1,"agent is not initialized");
+  iVar3 = ComCharacterLimits::GetEntityIndexFromAgentIndex((int)lVar7);
+  if ((pSelf->agentState).entityNum != iVar3) {
+    Scr_Error(COM_ERR_3541,scrContext,"agent is not initialized");
     return;
   }
-  VVar2 = Scr_GetType(param_1,0);
+  VVar2 = Scr_GetType(scrContext,0);
   if (VVar2 == VAR_UNDEFINED) {
-    (param_2->agentState).name = 0;
+    (pSelf->agentState).name = 0;
     return;
   }
-  VVar2 = Scr_GetType(param_1,0);
+  VVar2 = Scr_GetType(scrContext,0);
   if (VVar2 != VAR_ISTRING) {
-    Scr_Error(COM_ERR_3542,param_1,"agentname must be a localized string or undefined");
+    Scr_Error(COM_ERR_3542,scrContext,"agentname must be a localized string or undefined");
     return;
   }
-  pGVar6 = GConfigStrings::GetConfigStringSystem();
-  pcVar1 = *(code **)((longlong)*pGVar6 + 8);
-  sVar4 = Scr_GetConstIString(param_1,0);
-  pcVar7 = SL_ConvertToString(sVar4);
-  uVar5 = (*pcVar1)(pGVar6,pcVar7);
-  (param_2->agentState).name = uVar5;
+  pGVar5 = GConfigStrings::GetConfigStringSystem();
+  pcVar1 = *(code **)((longlong)*pGVar5 + 8);
+  stringValue = Scr_GetConstIString(scrContext,0);
+  pcVar6 = SL_ConvertToString(stringValue);
+  uVar4 = (*pcVar1)(pGVar5,pcVar6);
+  (pSelf->agentState).name = uVar4;
   return;
 }
 
@@ -416,7 +416,7 @@ void __cdecl AgentScr_SetName(scrContext_t *param_1,gagent_s *param_2,agent_fiel
 // global ms_isGameDataValid 14b88f984 HighGlobal bool (1)
 // global ms_gameData 14b88f994 HighGlobal uint (4)
 
-int __cdecl ComCharacterLimits::GetEntityIndexFromAgentIndex(int param_1)
+int __cdecl ComCharacterLimits::GetEntityIndexFromAgentIndex(int agentIndex)
 
 {
   if (!ms_isGameDataValid) {
@@ -424,7 +424,7 @@ int __cdecl ComCharacterLimits::GetEntityIndexFromAgentIndex(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x74,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  if (ms_gameData.m_agentCount <= (uint)param_1) {
+  if (ms_gameData.m_agentCount <= (uint)agentIndex) {
     if (!ms_isGameDataValid) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
@@ -443,7 +443,7 @@ int __cdecl ComCharacterLimits::GetEntityIndexFromAgentIndex(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0xa8,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  return ms_gameData.m_clientCount + param_1;
+  return ms_gameData.m_clientCount + agentIndex;
 }
 
 
@@ -483,7 +483,7 @@ int __cdecl ComCharacterLimits::GetEntityIndexFromAgentIndex(int param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl AgentScr_GetName(scrContext_t *param_1,gagent_s *param_2,agent_fields_s *param_3)
+void __cdecl AgentScr_GetName(scrContext_t *scrContext,gagent_s *pSelf,agent_fields_s *pField)
 
 {
   int iVar1;
@@ -494,32 +494,32 @@ void __cdecl AgentScr_GetName(scrContext_t *param_1,gagent_s *param_2,agent_fiel
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_448;
-  if (param_2 == (gagent_s *)0x0) {
+  if (pSelf == (gagent_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_fields.cpp",0xdf,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  lVar3 = SUB168(SEXT816(-0x6a132e0bdbfb9b8f) * SEXT816((longlong)param_2 - (longlong)level.agents),
-                 8) + ((longlong)param_2 - (longlong)level.agents);
+  lVar3 = SUB168(SEXT816(-0x6a132e0bdbfb9b8f) * SEXT816((longlong)pSelf - (longlong)level.agents),8)
+          + ((longlong)pSelf - (longlong)level.agents);
   lVar3 = (lVar3 >> 0xf) - (lVar3 >> 0x3f);
   if (lVar3 < level.maxagents) {
     iVar1 = ComCharacterLimits::GetEntityIndexFromAgentIndex((int)lVar3);
-    if ((param_2->agentState).entityNum == iVar1) {
-      if ((param_2->agentState).name == 0) {
-        Scr_AddUndefined(param_1);
+    if ((pSelf->agentState).entityNum == iVar1) {
+      if ((pSelf->agentState).name == 0) {
+        Scr_AddUndefined(scrContext);
       }
       else {
         pGVar2 = GConfigStrings::GetConfigStringSystem();
-        (**(code **)((longlong)*pGVar2 + 0x10))(pGVar2,(param_2->agentState).name,local_418,0x400);
-        Scr_AddIString(param_1,local_418);
+        (**(code **)((longlong)*pGVar2 + 0x10))(pGVar2,(pSelf->agentState).name,local_418,0x400);
+        Scr_AddIString(scrContext,local_418);
       }
     }
     else {
-      Scr_Error(COM_ERR_3544,param_1,"agent is not initialized");
+      Scr_Error(COM_ERR_3544,scrContext,"agent is not initialized");
     }
   }
   else {
-    Scr_Error(COM_ERR_3543,param_1,"agent is not pointing to the level.agents array");
+    Scr_Error(COM_ERR_3543,scrContext,"agent is not pointing to the level.agents array");
   }
   return;
 }
@@ -560,7 +560,7 @@ void __cdecl AgentScr_GetName(scrContext_t *param_1,gagent_s *param_2,agent_fiel
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl AgentScr_SetLookTarget(scrContext_t *param_1,gagent_s *param_2,agent_fields_s *param_3)
+void __cdecl AgentScr_SetLookTarget(scrContext_t *scrContext,gagent_s *pSelf,agent_fields_s *pField)
 
 {
   agentState_s *paVar1;
@@ -572,15 +572,15 @@ void __cdecl AgentScr_SetLookTarget(scrContext_t *param_1,gagent_s *param_2,agen
   gentity_s *pgVar7;
   longlong lVar8;
   
-  if (param_2 == (gagent_s *)0x0) {
+  if (pSelf == (gagent_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_fields.cpp",0x274,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  paVar1 = &param_2->agentState;
+  paVar1 = &pSelf->agentState;
   sVar2 = paVar1->entityNum;
-  lVar8 = SUB168(SEXT816(-0x6a132e0bdbfb9b8f) * SEXT816((longlong)param_2 - (longlong)level.agents),
-                 8) + ((longlong)param_2 - (longlong)level.agents);
+  lVar8 = SUB168(SEXT816(-0x6a132e0bdbfb9b8f) * SEXT816((longlong)pSelf - (longlong)level.agents),8)
+          + ((longlong)pSelf - (longlong)level.agents);
   iVar5 = ComCharacterLimits::GetEntityIndexFromAgentIndex
                     ((int)(lVar8 >> 0xf) - (int)(lVar8 >> 0x3f));
   if (sVar2 == iVar5) {
@@ -588,8 +588,8 @@ void __cdecl AgentScr_SetLookTarget(scrContext_t *param_1,gagent_s *param_2,agen
     if (iVar5 != 0) {
       uVar3 = paVar1->entityNum;
       lVar8 = SUB168(SEXT816(-0x6a132e0bdbfb9b8f) *
-                     SEXT816((longlong)param_2 - (longlong)level.agents),8) +
-              ((longlong)param_2 - (longlong)level.agents);
+                     SEXT816((longlong)pSelf - (longlong)level.agents),8) +
+              ((longlong)pSelf - (longlong)level.agents);
       iVar5 = ComCharacterLimits::GetEntityIndexFromAgentIndex
                         ((int)(lVar8 >> 0xf) - (int)(lVar8 >> 0x3f));
       if ((short)uVar3 == iVar5) {
@@ -602,14 +602,14 @@ void __cdecl AgentScr_SetLookTarget(scrContext_t *param_1,gagent_s *param_2,agen
                             );
         }
         paVar6 = Agent_GetScriptedAgentInfo(g_entities + paVar1->entityNum);
-        VVar4 = Scr_GetType(param_1,0);
+        VVar4 = Scr_GetType(scrContext,0);
         if (VVar4 == VAR_UNDEFINED) {
           *(undefined4 *)((longlong)&paVar6->_padding_ + 4) = 0x7ff;
         }
         else {
-          VVar4 = Scr_GetType(param_1,0);
+          VVar4 = Scr_GetType(scrContext,0);
           if ((VVar4 != VAR_BEGIN_REF) ||
-             (VVar4 = Scr_GetPointerType(param_1,0), VVar4 != VAR_ENTITY)) {
+             (VVar4 = Scr_GetPointerType(scrContext,0), VVar4 != VAR_ENTITY)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_fields.cpp"
                                ,0x27d,ASSERT_TYPE_ASSERT,
@@ -621,12 +621,12 @@ void __cdecl AgentScr_SetLookTarget(scrContext_t *param_1,gagent_s *param_2,agen
         }
       }
       else {
-        Scr_Error(COM_ERR_3534,param_1,"agent is not initialized");
+        Scr_Error(COM_ERR_3534,scrContext,"agent is not initialized");
       }
     }
   }
   else {
-    Scr_Error(COM_ERR_3535,param_1,"agent is not initialized");
+    Scr_Error(COM_ERR_3535,scrContext,"agent is not initialized");
   }
   return;
 }
@@ -668,7 +668,7 @@ void __cdecl AgentScr_SetLookTarget(scrContext_t *param_1,gagent_s *param_2,agen
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl AgentScr_GetLookTarget(scrContext_t *param_1,gagent_s *param_2,agent_fields_s *param_3)
+void __cdecl AgentScr_GetLookTarget(scrContext_t *scrContext,gagent_s *pSelf,agent_fields_s *pField)
 
 {
   agentState_s *paVar1;
@@ -679,15 +679,15 @@ void __cdecl AgentScr_GetLookTarget(scrContext_t *param_1,gagent_s *param_2,agen
   ai_agent_t *paVar6;
   longlong lVar7;
   
-  if (param_2 == (gagent_s *)0x0) {
+  if (pSelf == (gagent_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_fields.cpp",0x28a,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  paVar1 = &param_2->agentState;
+  paVar1 = &pSelf->agentState;
   sVar2 = paVar1->entityNum;
-  lVar7 = SUB168(SEXT816(-0x6a132e0bdbfb9b8f) * SEXT816((longlong)param_2 - (longlong)level.agents),
-                 8) + ((longlong)param_2 - (longlong)level.agents);
+  lVar7 = SUB168(SEXT816(-0x6a132e0bdbfb9b8f) * SEXT816((longlong)pSelf - (longlong)level.agents),8)
+          + ((longlong)pSelf - (longlong)level.agents);
   iVar5 = ComCharacterLimits::GetEntityIndexFromAgentIndex
                     ((int)(lVar7 >> 0xf) - (int)(lVar7 >> 0x3f));
   if (sVar2 == iVar5) {
@@ -695,8 +695,8 @@ void __cdecl AgentScr_GetLookTarget(scrContext_t *param_1,gagent_s *param_2,agen
     if (iVar5 != 0) {
       uVar3 = paVar1->entityNum;
       lVar7 = SUB168(SEXT816(-0x6a132e0bdbfb9b8f) *
-                     SEXT816((longlong)param_2 - (longlong)level.agents),8) +
-              ((longlong)param_2 - (longlong)level.agents);
+                     SEXT816((longlong)pSelf - (longlong)level.agents),8) +
+              ((longlong)pSelf - (longlong)level.agents);
       iVar5 = ComCharacterLimits::GetEntityIndexFromAgentIndex
                         ((int)(lVar7 >> 0xf) - (int)(lVar7 >> 0x3f));
       if ((short)uVar3 == iVar5) {
@@ -727,12 +727,12 @@ void __cdecl AgentScr_GetLookTarget(scrContext_t *param_1,gagent_s *param_2,agen
         }
       }
       else {
-        Scr_Error(COM_ERR_3534,param_1,"agent is not initialized");
+        Scr_Error(COM_ERR_3534,scrContext,"agent is not initialized");
       }
     }
   }
   else {
-    Scr_Error(COM_ERR_3535,param_1,"agent is not initialized");
+    Scr_Error(COM_ERR_3535,scrContext,"agent is not initialized");
   }
   return;
 }
@@ -774,40 +774,40 @@ void __cdecl AgentScr_GetLookTarget(scrContext_t *param_1,gagent_s *param_2,agen
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-AgentScr_GetLookPosition(scrContext_t *param_1,gagent_s *param_2,agent_fields_s *param_3)
+AgentScr_GetLookPosition(scrContext_t *scrContext,gagent_s *pSelf,agent_fields_s *pField)
 
 {
   agentState_s *paVar1;
-  float *pfVar2;
-  short sVar3;
-  ushort uVar4;
-  bool bVar5;
-  int iVar6;
-  ai_agent_t *paVar7;
-  longlong lVar8;
+  float *v0;
+  short sVar2;
+  ushort uVar3;
+  bool bVar4;
+  int iVar5;
+  ai_agent_t *paVar6;
+  longlong lVar7;
   
-  if (param_2 == (gagent_s *)0x0) {
+  if (pSelf == (gagent_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_fields.cpp",0x298,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  paVar1 = &param_2->agentState;
-  sVar3 = paVar1->entityNum;
-  lVar8 = SUB168(SEXT816(-0x6a132e0bdbfb9b8f) * SEXT816((longlong)param_2 - (longlong)level.agents),
-                 8) + ((longlong)param_2 - (longlong)level.agents);
-  iVar6 = ComCharacterLimits::GetEntityIndexFromAgentIndex
-                    ((int)(lVar8 >> 0xf) - (int)(lVar8 >> 0x3f));
-  if (sVar3 == iVar6) {
-    iVar6 = SV_Agent_IsScripted((int)sVar3);
-    if (iVar6 != 0) {
-      uVar4 = paVar1->entityNum;
-      lVar8 = SUB168(SEXT816(-0x6a132e0bdbfb9b8f) *
-                     SEXT816((longlong)param_2 - (longlong)level.agents),8) +
-              ((longlong)param_2 - (longlong)level.agents);
-      iVar6 = ComCharacterLimits::GetEntityIndexFromAgentIndex
-                        ((int)(lVar8 >> 0xf) - (int)(lVar8 >> 0x3f));
-      if ((short)uVar4 == iVar6) {
-        if (0x7ff < uVar4) {
+  paVar1 = &pSelf->agentState;
+  sVar2 = paVar1->entityNum;
+  lVar7 = SUB168(SEXT816(-0x6a132e0bdbfb9b8f) * SEXT816((longlong)pSelf - (longlong)level.agents),8)
+          + ((longlong)pSelf - (longlong)level.agents);
+  iVar5 = ComCharacterLimits::GetEntityIndexFromAgentIndex
+                    ((int)(lVar7 >> 0xf) - (int)(lVar7 >> 0x3f));
+  if (sVar2 == iVar5) {
+    iVar5 = SV_Agent_IsScripted((int)sVar2);
+    if (iVar5 != 0) {
+      uVar3 = paVar1->entityNum;
+      lVar7 = SUB168(SEXT816(-0x6a132e0bdbfb9b8f) *
+                     SEXT816((longlong)pSelf - (longlong)level.agents),8) +
+              ((longlong)pSelf - (longlong)level.agents);
+      iVar5 = ComCharacterLimits::GetEntityIndexFromAgentIndex
+                        ((int)(lVar7 >> 0xf) - (int)(lVar7 >> 0x3f));
+      if ((short)uVar3 == iVar5) {
+        if (0x7ff < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_fields.cpp",
                              0x29a,ASSERT_TYPE_ASSERT,
@@ -815,20 +815,20 @@ AgentScr_GetLookPosition(scrContext_t *param_1,gagent_s *param_2,agent_fields_s 
                              "pSelf->agentState.entityNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)"
                             );
         }
-        paVar7 = Agent_GetScriptedAgentInfo(g_entities + paVar1->entityNum);
-        pfVar2 = (float *)((longlong)&paVar7->_padding_ + 4);
-        bVar5 = VecNCompareCustomEpsilon(pfVar2,ZERO_VEC.v,0.001,3);
-        if (!bVar5) {
-          Scr_AddVector(param_1,pfVar2);
+        paVar6 = Agent_GetScriptedAgentInfo(g_entities + paVar1->entityNum);
+        v0 = (float *)((longlong)&paVar6->_padding_ + 4);
+        bVar4 = VecNCompareCustomEpsilon(v0,ZERO_VEC.v,0.001,3);
+        if (!bVar4) {
+          Scr_AddVector(scrContext,v0);
         }
       }
       else {
-        Scr_Error(COM_ERR_3534,param_1,"agent is not initialized");
+        Scr_Error(COM_ERR_3534,scrContext,"agent is not initialized");
       }
     }
   }
   else {
-    Scr_Error(COM_ERR_3535,param_1,"agent is not initialized");
+    Scr_Error(COM_ERR_3535,scrContext,"agent is not initialized");
   }
   return;
 }
@@ -872,7 +872,7 @@ AgentScr_GetLookPosition(scrContext_t *param_1,gagent_s *param_2,agent_fields_s 
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-AgentScr_SetLookPosition(scrContext_t *param_1,gagent_s *param_2,agent_fields_s *param_3)
+AgentScr_SetLookPosition(scrContext_t *scrContext,gagent_s *pSelf,agent_fields_s *pField)
 
 {
   agentState_s *paVar1;
@@ -887,15 +887,15 @@ AgentScr_SetLookPosition(scrContext_t *param_1,gagent_s *param_2,agent_fields_s 
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_2 == (gagent_s *)0x0) {
+  if (pSelf == (gagent_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_fields.cpp",0x2a5,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  paVar1 = &param_2->agentState;
+  paVar1 = &pSelf->agentState;
   sVar2 = paVar1->entityNum;
-  lVar7 = SUB168(SEXT816(-0x6a132e0bdbfb9b8f) * SEXT816((longlong)param_2 - (longlong)level.agents),
-                 8) + ((longlong)param_2 - (longlong)level.agents);
+  lVar7 = SUB168(SEXT816(-0x6a132e0bdbfb9b8f) * SEXT816((longlong)pSelf - (longlong)level.agents),8)
+          + ((longlong)pSelf - (longlong)level.agents);
   iVar5 = ComCharacterLimits::GetEntityIndexFromAgentIndex
                     ((int)(lVar7 >> 0xf) - (int)(lVar7 >> 0x3f));
   if (sVar2 == iVar5) {
@@ -903,8 +903,8 @@ AgentScr_SetLookPosition(scrContext_t *param_1,gagent_s *param_2,agent_fields_s 
     if (iVar5 != 0) {
       uVar3 = paVar1->entityNum;
       lVar7 = SUB168(SEXT816(-0x6a132e0bdbfb9b8f) *
-                     SEXT816((longlong)param_2 - (longlong)level.agents),8) +
-              ((longlong)param_2 - (longlong)level.agents);
+                     SEXT816((longlong)pSelf - (longlong)level.agents),8) +
+              ((longlong)pSelf - (longlong)level.agents);
       iVar5 = ComCharacterLimits::GetEntityIndexFromAgentIndex
                         ((int)(lVar7 >> 0xf) - (int)(lVar7 >> 0x3f));
       if ((short)uVar3 == iVar5) {
@@ -917,25 +917,25 @@ AgentScr_SetLookPosition(scrContext_t *param_1,gagent_s *param_2,agent_fields_s 
                             );
         }
         paVar6 = Agent_GetScriptedAgentInfo(g_entities + paVar1->entityNum);
-        VVar4 = Scr_GetType(param_1,0);
+        VVar4 = Scr_GetType(scrContext,0);
         if (VVar4 == VAR_UNDEFINED) {
           *(undefined8 *)((longlong)&paVar6->_padding_ + 4) = 0;
           *(undefined4 *)((longlong)&paVar6->_padding_ + 4) = 0;
         }
         else {
-          Scr_GetVector(param_1,0,&local_48);
+          Scr_GetVector(scrContext,0,&local_48);
           *(float *)((longlong)&paVar6->_padding_ + 4) = local_48.v[0];
           *(float *)&paVar6->_padding_ = local_48.v[1];
           *(float *)((longlong)&paVar6->_padding_ + 4) = local_48.v[2];
         }
       }
       else {
-        Scr_Error(COM_ERR_3534,param_1,"agent is not initialized");
+        Scr_Error(COM_ERR_3534,scrContext,"agent is not initialized");
       }
     }
   }
   else {
-    Scr_Error(COM_ERR_3535,param_1,"agent is not initialized");
+    Scr_Error(COM_ERR_3535,scrContext,"agent is not initialized");
   }
   return;
 }
@@ -977,30 +977,30 @@ AgentScr_SetLookPosition(scrContext_t *param_1,gagent_s *param_2,agent_fields_s 
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-AgentScr_GetControllingPlayer(scrContext_t *param_1,gagent_s *param_2,agent_fields_s *param_3)
+AgentScr_GetControllingPlayer(scrContext_t *scrContext,gagent_s *pSelf,agent_fields_s *pField)
 
 {
   bool bVar1;
   int iVar2;
   longlong lVar3;
-  int iVar4;
+  int entityNum;
   int local_res10 [6];
   
-  iVar4 = (int)(param_2->agentState).entityNum;
-  lVar3 = SUB168(SEXT816(-0x6a132e0bdbfb9b8f) * SEXT816((longlong)param_2 - (longlong)level.agents),
-                 8) + ((longlong)param_2 - (longlong)level.agents);
+  entityNum = (int)(pSelf->agentState).entityNum;
+  lVar3 = SUB168(SEXT816(-0x6a132e0bdbfb9b8f) * SEXT816((longlong)pSelf - (longlong)level.agents),8)
+          + ((longlong)pSelf - (longlong)level.agents);
   iVar2 = ComCharacterLimits::GetEntityIndexFromAgentIndex
                     ((int)(lVar3 >> 0xf) - (int)(lVar3 >> 0x3f));
-  if (iVar4 != iVar2) {
-    Scr_Error(COM_ERR_3545,param_1,"agent is not initialized");
+  if (entityNum != iVar2) {
+    Scr_Error(COM_ERR_3545,scrContext,"agent is not initialized");
     return;
   }
-  bVar1 = SV_GetAgentControlledByPlayerNum(iVar4,local_res10);
+  bVar1 = SV_GetAgentControlledByPlayerNum(entityNum,local_res10);
   if (bVar1) {
     GScr_AddEntity(level.gentities + local_res10[0]);
     return;
   }
-  Scr_AddUndefined(param_1);
+  Scr_AddUndefined(scrContext);
   return;
 }
 
@@ -1023,7 +1023,7 @@ AgentScr_GetControllingPlayer(scrContext_t *param_1,gagent_s *param_2,agent_fiel
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GScr_AddFieldsForAgent(scrContext_t *param_1)
+void __cdecl GScr_AddFieldsForAgent(scrContext_t *scrContext)
 
 {
   ulonglong uVar1;
@@ -1038,7 +1038,7 @@ void __cdecl GScr_AddFieldsForAgent(scrContext_t *param_1)
                          0x409,ASSERT_TYPE_ASSERT,"(!((f - fields) & ENTFIELD_MASK))","%s");
     }
     if (uVar1 != (uVar1 & 0xffff)) break;
-    Scr_AddClassField(param_1,ENTITY_CLASS_GENTITY,*paVar2->name,paVar2->canonicalString,
+    Scr_AddClassField(scrContext,ENTITY_CLASS_GENTITY,*paVar2->name,paVar2->canonicalString,
                       (uint)(uVar1 & 0xffff) | 0xa000);
     paVar2 = paVar2 + 1;
     if (paVar2->name == (scr_string_t *)0x0) {
@@ -1068,38 +1068,37 @@ void __cdecl GScr_AddFieldsForAgent(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_SetAgentField(scrContext_t *param_1,gagent_s *param_2,int param_3)
+void __cdecl Scr_SetAgentField(scrContext_t *scrContext,gagent_s *agent,int offset)
 
 {
-  if (param_2 == (gagent_s *)0x0) {
+  if (agent == (gagent_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_fields.cpp",0x417,
                        ASSERT_TYPE_ASSERT,"(agent)","%s");
   }
-  if (5 < (uint)param_3) {
+  if (5 < (uint)offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_fields.cpp",0x418,
                        ASSERT_TYPE_ASSERT,
                        "(static_cast<unsigned int>( offset ) < ( sizeof( *array_counter( fields ) ) + 0 ) - 1)"
                        ,"%s");
   }
-  if (param_3 < 0) {
+  if (offset < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_fields.cpp",0x419,
                        ASSERT_TYPE_ASSERT,"(offset >= 0)","%s");
   }
-  if (fields[param_3].setter ==
+  if (fields[offset].setter ==
       (_func___cdecl_void_scrContext_t_ptr_gagent_s_ptr_agent_fields_s_ptr *)0x0) {
-    if (fields[param_3].ofs == 0) {
+    if (fields[offset].ofs == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_fields.cpp",
                          0x423,ASSERT_TYPE_ASSERT,"(f->ofs)","%s");
     }
-    Scr_SetGenericField(param_1,(uchar *)param_2,fields[param_3].type,(longlong)fields[param_3].ofs)
-    ;
+    Scr_SetGenericField(scrContext,(uchar *)agent,fields[offset].type,(longlong)fields[offset].ofs);
   }
   else {
-    (*fields[param_3].setter)(param_1,param_2,fields + param_3);
+    (*fields[offset].setter)(scrContext,agent,fields + offset);
   }
   return;
 }
@@ -1122,38 +1121,37 @@ void __cdecl Scr_SetAgentField(scrContext_t *param_1,gagent_s *param_2,int param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_GetAgentField(scrContext_t *param_1,gagent_s *param_2,int param_3)
+void __cdecl Scr_GetAgentField(scrContext_t *scrContext,gagent_s *agent,int offset)
 
 {
-  if (param_2 == (gagent_s *)0x0) {
+  if (agent == (gagent_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_fields.cpp",0x42f,
                        ASSERT_TYPE_ASSERT,"(agent)","%s");
   }
-  if (5 < (uint)param_3) {
+  if (5 < (uint)offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_fields.cpp",0x430,
                        ASSERT_TYPE_ASSERT,
                        "(static_cast<unsigned int>( offset ) < ( sizeof( *array_counter( fields ) ) + 0 ) - 1)"
                        ,"%s");
   }
-  if (param_3 < 0) {
+  if (offset < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_fields.cpp",0x431,
                        ASSERT_TYPE_ASSERT,"(offset >= 0)","%s");
   }
-  if (fields[param_3].getter ==
+  if (fields[offset].getter ==
       (_func___cdecl_void_scrContext_t_ptr_gagent_s_ptr_agent_fields_s_ptr *)0x0) {
-    if (fields[param_3].ofs == 0) {
+    if (fields[offset].ofs == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_agent_fields.cpp",
                          0x43b,ASSERT_TYPE_ASSERT,"(f->ofs)","%s");
     }
-    Scr_GetGenericField(param_1,(uchar *)param_2,fields[param_3].type,(longlong)fields[param_3].ofs)
-    ;
+    Scr_GetGenericField(scrContext,(uchar *)agent,fields[offset].type,(longlong)fields[offset].ofs);
   }
   else {
-    (*fields[param_3].getter)(param_1,param_2,fields + param_3);
+    (*fields[offset].getter)(scrContext,agent,fields + offset);
   }
   return;
 }

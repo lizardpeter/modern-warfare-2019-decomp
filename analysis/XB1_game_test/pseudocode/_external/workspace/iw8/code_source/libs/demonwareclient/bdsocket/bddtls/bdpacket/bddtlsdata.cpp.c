@@ -22,10 +22,10 @@ bdDTLSData * __thiscall bdDTLSData::bdDTLSData(bdDTLSData *this)
 
 // 143765770  bdDTLSData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bddtls/bdpacket/bddtlsdata.cpp:27)
 
-bdDTLSData * __thiscall bdDTLSData::bdDTLSData(bdDTLSData *this,ushort param_1,ushort param_2)
+bdDTLSData * __thiscall bdDTLSData::bdDTLSData(bdDTLSData *this,ushort vtag,ushort counter)
 
 {
-  bdDTLSHeader::bdDTLSHeader((bdDTLSHeader *)this,BD_DTLS_DATA,param_1,param_2);
+  bdDTLSHeader::bdDTLSHeader((bdDTLSHeader *)this,BD_DTLS_DATA,vtag,counter);
   this->_padding_ = (longlong)&_vftable_;
   *(undefined8 *)(this->m_mac + 8) = 0;
   this->m_mac[0] = '\0';
@@ -54,19 +54,19 @@ void __thiscall bdDTLSData::~bdDTLSData(bdDTLSData *this)
 // 143766C20  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bddtls/bdpacket/bddtlsdata.cpp:39)
 
 bool __thiscall
-bdDTLSData::serialize(bdDTLSData *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+bdDTLSData::serialize(bdDTLSData *this,void *data,uint size,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   
-  *param_4 = param_3;
-  bVar1 = bdDTLSHeader::serialize((bdDTLSHeader *)this,param_1,param_2,param_3,param_4);
+  *newOffset = offset;
+  bVar1 = bdDTLSHeader::serialize((bdDTLSHeader *)this,data,size,offset,newOffset);
   if ((bVar1) &&
-     (bVar1 = bdBytePacker::appendBuffer
-                        (param_1,param_2,*param_4,param_4,this->m_mac,this->m_macSize), bVar1)) {
+     (bVar1 = bdBytePacker::appendBuffer(data,size,*newOffset,newOffset,this->m_mac,this->m_macSize)
+     , bVar1)) {
     return true;
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return false;
 }
 
@@ -74,19 +74,19 @@ bdDTLSData::serialize(bdDTLSData *this,void *param_1,uint param_2,uint param_3,u
 // 1437658B0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bddtls/bdpacket/bddtlsdata.cpp:58)
 
 bool __thiscall
-bdDTLSData::deserialize(bdDTLSData *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+bdDTLSData::deserialize(bdDTLSData *this,void *data,uint size,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   
-  *param_4 = param_3;
-  bVar1 = bdDTLSHeader::deserialize((bdDTLSHeader *)this,param_1,param_2,param_3,param_4);
+  *newOffset = offset;
+  bVar1 = bdDTLSHeader::deserialize((bdDTLSHeader *)this,data,size,offset,newOffset);
   if ((bVar1) &&
-     (bVar1 = bdBytePacker::removeBuffer
-                        (param_1,param_2,*param_4,param_4,this->m_mac,this->m_macSize), bVar1)) {
+     (bVar1 = bdBytePacker::removeBuffer(data,size,*newOffset,newOffset,this->m_mac,this->m_macSize)
+     , bVar1)) {
     return true;
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return false;
 }
 
@@ -98,9 +98,9 @@ bdDTLSData::deserialize(bdDTLSData *this,void *param_1,uint param_2,uint param_3
 
 bool __thiscall
 bdDTLSData::serialize
-          (bdDTLSData *this,void *param_1,uint param_2,uint param_3,uint *param_4,
-          bdSequenceNumber *param_5,uchar (*param_6) [32],uchar *param_7,uint param_8,
-          bdCypher *param_9,bdHash *param_10,ushort param_11)
+          (bdDTLSData *this,void *outData,uint outDataSize,uint outDataOffset,uint *outDataNewOffset
+          ,bdSequenceNumber *lastSequenceNumber,uchar (*keyingMaterials) [32],uchar *inData,
+          uint inDataSize,bdCypher *cypher,bdHash *hash,ushort cypherSuite)
 
 {
   bdDTLSData *this_00;
@@ -109,10 +109,10 @@ bdDTLSData::serialize
   uint uVar3;
   int iVar4;
   uint uVar5;
-  uint uVar6;
+  uint plainDataSize;
   undefined1 auStackY_638 [32];
-  uint uVar7;
-  char *pcVar8;
+  uint uVar6;
+  char *format;
   ushort local_5e6;
   uchar *local_5e0;
   uchar *local_5d8;
@@ -131,33 +131,34 @@ bdDTLSData::serialize
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_638;
-  local_590 = param_5;
-  local_5a0 = param_6;
-  local_5b8 = param_9;
-  local_598 = param_10;
-  local_5e0 = param_7;
+  local_590 = lastSequenceNumber;
+  local_5a0 = keyingMaterials;
+  local_5b8 = cypher;
+  local_598 = hash;
+  local_5e0 = inData;
   local_5e6 = 0;
   local_5a8 = this;
-  if (param_7 != (uchar *)0x0) {
-    if (param_8 < 2) {
+  if (inData != (uchar *)0x0) {
+    if (inDataSize < 2) {
       bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.");
     }
     else {
-      local_5e6 = *(ushort *)param_7;
+      local_5e6 = *(ushort *)inData;
     }
   }
-  if ((((param_8 < 2) && (param_7 != (uchar *)0x0)) || (bVar1 = setMACSize(this,param_11), !bVar1))
-     || (bVar1 = serialize(this,param_1,param_2,param_3,param_4), !bVar1)) {
+  if ((((inDataSize < 2) && (inData != (uchar *)0x0)) ||
+      (bVar1 = setMACSize(this,cypherSuite), !bVar1)) ||
+     (bVar1 = serialize(this,outData,outDataSize,outDataOffset,outDataNewOffset), !bVar1)) {
 LAB_143766e8c:
     bVar1 = false;
   }
   else {
-    uVar3 = *param_4;
-    uVar7 = uVar3 + 2;
-    *param_4 = uVar7;
-    if ((param_2 < uVar7) && (param_1 != (void *)0x0)) {
+    uVar3 = *outDataNewOffset;
+    uVar6 = uVar3 + 2;
+    *outDataNewOffset = uVar6;
+    if ((outDataSize < uVar6) && (outData != (void *)0x0)) {
       bVar1 = false;
     }
     else {
@@ -166,44 +167,44 @@ LAB_143766e8c:
     bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-    if (param_1 == (void *)0x0) {
+    if (outData == (void *)0x0) {
 LAB_143766e7b:
-      if (param_2 < uVar7) goto LAB_143766e80;
+      if (outDataSize < uVar6) goto LAB_143766e80;
     }
     else {
-      if (uVar7 <= param_2) {
-        *(ushort *)((ulonglong)uVar3 + (longlong)param_1) = local_5e6;
+      if (uVar6 <= outDataSize) {
+        *(ushort *)((ulonglong)uVar3 + (longlong)outData) = local_5e6;
         goto LAB_143766e7b;
       }
 LAB_143766e80:
-      if (param_1 != (void *)0x0) goto LAB_143766e8c;
+      if (outData != (void *)0x0) goto LAB_143766e8c;
     }
     bVar1 = true;
   }
   local_5c8 = (ulonglong)local_5e6;
-  local_5b0 = param_7 + 2;
+  local_5b0 = inData + 2;
   local_5c0 = local_5b0 + (uint)local_5e6;
-  uVar6 = (param_8 - local_5e6) - 2;
-  uVar3 = getPaddedDataSize(this,param_11,(uint)local_5e6);
-  uVar7 = *param_4;
+  plainDataSize = (inDataSize - local_5e6) - 2;
+  uVar3 = getPaddedDataSize(this,cypherSuite,(uint)local_5e6);
+  uVar6 = *outDataNewOffset;
   local_5d0 = uVar3 - local_5e6;
-  local_5d8 = (uchar *)((longlong)param_1 + (ulonglong)uVar7);
+  local_5d8 = (uchar *)((longlong)outData + (ulonglong)uVar6);
   local_588 = local_5d8 + uVar3;
-  uVar5 = uVar7 + uVar3 + uVar6;
-  if (((param_8 < (uint)((int)local_5b0 - (int)local_5e0)) ||
-      (param_8 < (uint)((int)local_5c0 - (int)local_5e0))) ||
-     (((ulonglong)param_8 < local_5c8 + 2 || ((ulonglong)param_8 < (ulonglong)uVar6 + 2 + local_5c8)
-      ))) {
-    pcVar8 = "Packet format is invalid.";
-    uVar7 = 0x78;
+  uVar5 = uVar6 + uVar3 + plainDataSize;
+  if (((inDataSize < (uint)((int)local_5b0 - (int)local_5e0)) ||
+      (inDataSize < (uint)((int)local_5c0 - (int)local_5e0))) ||
+     (((ulonglong)inDataSize < local_5c8 + 2 ||
+      ((ulonglong)inDataSize < (ulonglong)plainDataSize + 2 + local_5c8)))) {
+    format = "Packet format is invalid.";
+    uVar6 = 0x78;
   }
   else {
-    if ((bVar1) && ((uVar7 - param_3) + uVar3 + uVar6 <= param_2)) {
+    if ((bVar1) && ((uVar6 - outDataOffset) + uVar3 + plainDataSize <= outDataSize)) {
       local_5e0 = (uchar *)((ulonglong)local_5e0 & 0xffffffff00000000);
-      bVar1 = generateIVNonce(local_5a8,param_11,local_590,local_5a0,(uchar (*) [16])local_580,
+      bVar1 = generateIVNonce(local_5a8,cypherSuite,local_590,local_5a0,(uchar (*) [16])local_580,
                               (uint *)&local_5e0,local_598);
       iVar4 = 0x10;
-      if (param_11 == 0xbd02) {
+      if (cypherSuite == 0xbd02) {
         iVar4 = 0xc;
       }
       bdHandleAssert((int)local_5e0 == iVar4,
@@ -213,36 +214,37 @@ LAB_143766e80:
                      ,"bdDTLSData::serialize",0x89,"IV / Nonce size mismatch from cypherSuite");
       memcpy(local_5d8,local_5b0,local_5c8);
       memset(local_5d8 + local_5c8,local_5d0 & 0xff,(ulonglong)local_5d0);
-      memcpy(local_588,local_5c0,(ulonglong)uVar6);
+      memcpy(local_588,local_5c0,(ulonglong)plainDataSize);
       this_00 = local_5a8;
       if ((((bVar1) &&
            (bVar1 = setAdditionalAuthData
-                              (local_5a8,param_11,local_5b8,(uchar (*) [1288])local_568,local_5e6,
-                               uVar6,local_5c0), bVar1)) &&
+                              (local_5a8,cypherSuite,local_5b8,(uchar (*) [1288])local_568,local_5e6
+                               ,plainDataSize,local_5c0), bVar1)) &&
           (cVar2 = (**(code **)(local_5b8->_padding_ + 0x10))(local_5b8,local_580,local_5d8),
           cVar2 != '\0')) &&
          ((bVar1 = generateMessageAuthCode
-                             (this_00,param_11,local_5b8,local_5a0,uVar6,uVar3,param_3,param_4,
-                              param_1,local_5d8), bVar1 &&
-          (bVar1 = serialize(this_00,param_1,param_2,param_3,param_4), bVar1)))) {
-        *param_4 = uVar5;
-        bdHandleAssert((uVar5 - param_3) - param_8 < 0x13,
+                             (this_00,cypherSuite,local_5b8,local_5a0,plainDataSize,uVar3,
+                              outDataOffset,outDataNewOffset,outData,local_5d8), bVar1 &&
+          (bVar1 = serialize(this_00,outData,outDataSize,outDataOffset,outDataNewOffset), bVar1))))
+      {
+        *outDataNewOffset = uVar5;
+        bdHandleAssert((uVar5 - outDataOffset) - inDataSize < 0x13,
                        "(outDataNewOffset - outDataOffset - inDataSize) <= BD_MAX_DTLS_DATA_PACKET_OVERHEAD"
                        ,
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bdpacket\\bddtlsdata.cpp"
                        ,"bdDTLSData::serialize",0xb5,"Overheads didn\'t match the define.");
         return true;
       }
-      *param_4 = param_3;
+      *outDataNewOffset = outDataOffset;
       return false;
     }
-    pcVar8 = "Insufficient space in the destination buffer.";
-    uVar7 = 0x80;
+    format = "Insufficient space in the destination buffer.";
+    uVar6 = 0x80;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdDTLSData",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bdpacket\\bddtlsdata.cpp"
-               ,"bdDTLSData::serialize",uVar7,pcVar8);
-  *param_4 = param_3;
+               ,"bdDTLSData::serialize",uVar6,format);
+  *outDataNewOffset = outDataOffset;
   return false;
 }
 
@@ -254,9 +256,9 @@ LAB_143766e80:
 
 bool __thiscall
 bdDTLSData::deserialize
-          (bdDTLSData *this,void *param_1,uint param_2,uint param_3,uint *param_4,
-          bdSequenceNumber *param_5,uchar (*param_6) [32],uchar *param_7,uint param_8,uint *param_9,
-          bdCypher *param_10,bdHash *param_11,ushort param_12)
+          (bdDTLSData *this,void *inData,uint inDataSize,uint inDataOffset,uint *inDataNewOffset,
+          bdSequenceNumber *lastSequenceNumber,uchar (*keyingMaterials) [32],uchar *outData,
+          uint outDataMaxSize,uint *outDataSize,bdCypher *cypher,bdHash *hash,ushort cypherSuite)
 
 {
   ushort uVar1;
@@ -266,7 +268,7 @@ bdDTLSData::deserialize
   uint *puVar5;
   undefined1 auStackY_638 [32];
   uint uVar6;
-  char *pcVar7;
+  char *format;
   ushort local_5f8 [2];
   uint local_5f4;
   uint *local_5f0;
@@ -288,47 +290,50 @@ bdDTLSData::deserialize
   
   local_598 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_638;
-  local_570 = param_5;
-  local_5d8 = param_6;
-  local_5f0 = param_9;
-  local_5e0 = (bdCypherAESGCM *)param_10;
-  local_5c0 = param_11;
-  bdHandleAssert(param_1 != param_7,"(inData != outData)",
+  local_570 = lastSequenceNumber;
+  local_5d8 = keyingMaterials;
+  local_5f0 = outDataSize;
+  local_5e0 = (bdCypherAESGCM *)cypher;
+  local_5c0 = hash;
+  bdHandleAssert(inData != outData,"(inData != outData)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bdpacket\\bddtlsdata.cpp"
                  ,"bdDTLSData::deserialize",200,"bdDTLSData: overwriting input data buffer");
   local_5f8[0] = 0;
-  bVar2 = setMACSize(this,param_12);
+  bVar2 = setMACSize(this,cypherSuite);
   if (bVar2) {
-    *param_4 = param_3;
-    bVar2 = bdDTLSHeader::deserialize((bdDTLSHeader *)this,param_1,param_2,param_3,param_4);
+    *inDataNewOffset = inDataOffset;
+    bVar2 = bdDTLSHeader::deserialize
+                      ((bdDTLSHeader *)this,inData,inDataSize,inDataOffset,inDataNewOffset);
     if ((bVar2) &&
        (bVar2 = bdBytePacker::removeBuffer
-                          (param_1,param_2,*param_4,param_4,this->m_mac,this->m_macSize), bVar2)) {
+                          (inData,inDataSize,*inDataNewOffset,inDataNewOffset,this->m_mac,
+                           this->m_macSize), bVar2)) {
       bVar2 = bdBytePacker::removeBasicType<unsigned_short>
-                        (param_1,param_2,*param_4,param_4,local_5f8);
+                        (inData,inDataSize,*inDataNewOffset,inDataNewOffset,local_5f8);
       if (bVar2) {
-        local_5e4 = getPaddedDataSize(this,param_12,(uint)local_5f8[0]);
-        uVar6 = *param_4;
-        if (param_2 < uVar6 + local_5e4) {
-          pcVar7 = "Truncated packet.";
+        local_5e4 = getPaddedDataSize(this,cypherSuite,(uint)local_5f8[0]);
+        uVar6 = *inDataNewOffset;
+        if (inDataSize < uVar6 + local_5e4) {
+          format = "Truncated packet.";
           uVar6 = 0xe1;
           goto LAB_143765ee5;
         }
-        local_5e8 = (param_2 - uVar6) - local_5e4;
-        local_5d0 = (longlong)param_1 + (ulonglong)uVar6;
+        local_5e8 = (inDataSize - uVar6) - local_5e4;
+        local_5d0 = (longlong)inData + (ulonglong)uVar6;
         local_5c8 = (uchar *)(local_5d0 + (ulonglong)local_5e4);
-        local_5b8 = param_7 + (ulonglong)local_5f8[0] + 2;
+        local_5b8 = outData + (ulonglong)local_5f8[0] + 2;
         uVar4 = local_5f8[0] + 2 + local_5e8;
-        *param_9 = uVar4;
-        if (param_8 < uVar4 + 0x10) {
-          pcVar7 = "Insufficient space in the destination buffer.";
+        *outDataSize = uVar4;
+        if (outDataMaxSize < uVar4 + 0x10) {
+          format = "Insufficient space in the destination buffer.";
           uVar6 = 0xf2;
           goto LAB_143765ee5;
         }
         local_5f4 = 0;
-        bVar2 = generateIVNonce(this,param_12,local_570,local_5d8,&local_568,&local_5f4,local_5c0);
+        bVar2 = generateIVNonce(this,cypherSuite,local_570,local_5d8,&local_568,&local_5f4,local_5c0
+                               );
         uVar4 = 0x10;
-        if (param_12 == 0xbd02) {
+        if (cypherSuite == 0xbd02) {
           uVar4 = 0xc;
         }
         bdHandleAssert(local_5f4 == uVar4,
@@ -338,14 +343,14 @@ bdDTLSData::deserialize
                        ,"bdDTLSData::deserialize",0xfc,"IV / Nonce size mismatch from cypherSuite");
         puVar5 = local_5f0;
         if (!bVar2) goto LAB_143765e74;
-        if (param_12 == 0xbd02) {
+        if (cypherSuite == 0xbd02) {
           bdAuthenticationTag::bdAuthenticationTag(&local_590,this->m_mac,(uchar)this->m_macSize);
           bVar2 = bdCypherAESGCM::setAuthenticationTag(local_5e0,&local_590);
           bdAuthenticationTag::~bdAuthenticationTag(&local_590);
           puVar5 = local_5f0;
         }
         else {
-          if (param_12 != 0xbd01) {
+          if (cypherSuite != 0xbd01) {
             bdLogMessage(BD_LOG_ERROR,"err/","bdDTLSData",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bdpacket\\bddtlsdata.cpp"
                          ,"bdDTLSData::processMessageAuthCode",0x205,
@@ -355,11 +360,11 @@ bdDTLSData::deserialize
           }
           bdHMacSHA256::bdHMacSHA256(&local_5b0,*local_5d8,0x18);
           uVar4 = bdDTLSHeader::getSerializedSize((bdDTLSHeader *)this);
-          bVar2 = bdHMacSHA256::process(&local_5b0,param_1,uVar4);
+          bVar2 = bdHMacSHA256::process(&local_5b0,inData,uVar4);
           if ((bVar2) &&
              (bVar2 = bdHMacSHA256::process
-                                (&local_5b0,(uchar *)(local_5d0 + -2),(param_2 - uVar6) + 2), bVar2)
-             ) {
+                                (&local_5b0,(uchar *)(local_5d0 + -2),(inDataSize - uVar6) + 2),
+             bVar2)) {
             bVar2 = true;
           }
           else {
@@ -378,7 +383,7 @@ bdDTLSData::deserialize
           }
           else {
             bVar2 = false;
-            *param_4 = param_3;
+            *inDataNewOffset = inDataOffset;
             *local_5f0 = 0;
           }
           puVar5 = local_5f0;
@@ -388,13 +393,13 @@ bdDTLSData::deserialize
         uVar1 = local_5f8[0];
         if (((!bVar2) ||
             (bVar2 = setAdditionalAuthData
-                               (this,param_12,(bdCypher *)local_5e0,(uchar (*) [1288])local_558,
+                               (this,cypherSuite,(bdCypher *)local_5e0,(uchar (*) [1288])local_558,
                                 local_5f8[0],local_5e8,local_5c8), !bVar2)) ||
            (cVar3 = (**(code **)(local_5e0->_padding_ + 0x18))
-                              (local_5e0,local_568,local_5d0,param_7 + 2), cVar3 == '\0'))
+                              (local_5e0,local_568,local_5d0,outData + 2), cVar3 == '\0'))
         goto LAB_143765e74;
         memcpy(local_5b8,local_5c8,(ulonglong)uVar6);
-        if ((param_8 < 2) && (param_7 != (uchar *)0x0)) {
+        if ((outDataMaxSize < 2) && (outData != (uchar *)0x0)) {
           bVar2 = false;
         }
         else {
@@ -404,47 +409,47 @@ bdDTLSData::deserialize
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                        ,"bdBytePacker::appendBasicType",0x37,
                        "Not enough room left to write %u bytes.");
-        if (param_7 == (uchar *)0x0) {
+        if (outData == (uchar *)0x0) {
 LAB_143765e1c:
-          if (1 < param_8) {
+          if (1 < outDataMaxSize) {
             return true;
           }
         }
-        else if (1 < param_8) {
-          *(ushort *)param_7 = uVar1;
+        else if (1 < outDataMaxSize) {
+          *(ushort *)outData = uVar1;
           goto LAB_143765e1c;
         }
-        if (param_7 == (uchar *)0x0) {
+        if (outData == (uchar *)0x0) {
           return true;
         }
 LAB_143765e74:
         bdLogMessage(BD_LOG_WARNING,"warn/","bdDTLSData",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bdpacket\\bddtlsdata.cpp"
                      ,"bdDTLSData::deserialize",0x11d,"Decryption failed.");
-        *param_4 = param_3;
+        *inDataNewOffset = inDataOffset;
         *puVar5 = 0;
         return false;
       }
     }
     else {
-      *param_4 = param_3;
+      *inDataNewOffset = inDataOffset;
     }
   }
-  pcVar7 = "Failed to deserialize header.";
+  format = "Failed to deserialize header.";
   uVar6 = 0xd5;
 LAB_143765ee5:
   bdLogMessage(BD_LOG_WARNING,"warn/","bdDTLSData",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bdpacket\\bddtlsdata.cpp"
-               ,"bdDTLSData::deserialize",uVar6,pcVar7);
-  *param_4 = param_3;
-  *param_9 = 0;
+               ,"bdDTLSData::deserialize",uVar6,format);
+  *inDataNewOffset = inDataOffset;
+  *outDataSize = 0;
   return false;
 }
 
 
 // 143767550  setMACSize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bddtls/bdpacket/bddtlsdata.cpp:296)
 
-bool __thiscall bdDTLSData::setMACSize(bdDTLSData *this,ushort param_1)
+bool __thiscall bdDTLSData::setMACSize(bdDTLSData *this,ushort cypherSuite)
 
 {
   this->m_mac[0] = '\0';
@@ -459,11 +464,11 @@ bool __thiscall bdDTLSData::setMACSize(bdDTLSData *this,ushort param_1)
   this->m_mac[9] = '\0';
   this->m_mac[10] = '\0';
   this->m_mac[0xb] = '\0';
-  if (param_1 == 0xbd01) {
+  if (cypherSuite == 0xbd01) {
     this->m_macSize = 8;
     return true;
   }
-  if (param_1 != 0xbd02) {
+  if (cypherSuite != 0xbd02) {
     bdHandleAssert(false,"\"false\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bdpacket\\bddtlsdata.cpp"
                    ,"bdDTLSData::setMACSize",0x134,"Invalid Cypher Suite [%d] for setMACSize()");
@@ -479,13 +484,14 @@ bool __thiscall bdDTLSData::setMACSize(bdDTLSData *this,ushort param_1)
 
 // 143766890  getPaddedDataSize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bddtls/bdpacket/bddtlsdata.cpp:318)
 
-uint __thiscall bdDTLSData::getPaddedDataSize(bdDTLSData *this,ushort param_1,uint param_2)
+uint __thiscall
+bdDTLSData::getPaddedDataSize(bdDTLSData *this,ushort cypherSuite,uint encryptedDataSize)
 
 {
-  if (param_1 == 0xbd01) {
-    return param_2 + 0xf & 0xfffffff0;
+  if (cypherSuite == 0xbd01) {
+    return encryptedDataSize + 0xf & 0xfffffff0;
   }
-  if (param_1 != 0xbd02) {
+  if (cypherSuite != 0xbd02) {
     bdHandleAssert(false,"\"false\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bdpacket\\bddtlsdata.cpp"
                    ,"bdDTLSData::getPaddedDataSize",0x14b,
@@ -494,9 +500,9 @@ uint __thiscall bdDTLSData::getPaddedDataSize(bdDTLSData *this,ushort param_1,ui
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bdpacket\\bddtlsdata.cpp"
                  ,"bdDTLSData::getPaddedDataSize",0x14b,
                  "Invalid Cypher Suite [%d] for getPaddedDataSize()");
-    return param_2;
+    return encryptedDataSize;
   }
-  return param_2;
+  return encryptedDataSize;
 }
 
 
@@ -507,8 +513,8 @@ uint __thiscall bdDTLSData::getPaddedDataSize(bdDTLSData *this,ushort param_1,ui
 
 bool __thiscall
 bdDTLSData::generateIVNonce
-          (bdDTLSData *this,ushort param_1,bdSequenceNumber *param_2,uchar (*param_3) [32],
-          uchar (*param_4) [16],uint *param_5,bdHash *param_6)
+          (bdDTLSData *this,ushort cypherSuite,bdSequenceNumber *lastSequenceNumber,
+          uchar (*keyingMaterials) [32],uchar (*iv) [16],uint *ivNonceSize,bdHash *hash)
 
 {
   bdHashAlgorithms bVar1;
@@ -526,15 +532,16 @@ bdDTLSData::generateIVNonce
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_c8;
-  *param_5 = 0;
-  local_80 = param_3;
-  if (param_1 == 0xbd01) {
-    bdHandleAssert(param_6->m_type == BD_HASH_SHA256,"hash->m_type == BD_HASH_SHA256",
+  *ivNonceSize = 0;
+  local_80 = keyingMaterials;
+  if (cypherSuite == 0xbd01) {
+    bdHandleAssert(hash->m_type == BD_HASH_SHA256,"hash->m_type == BD_HASH_SHA256",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bdpacket\\bddtlsdata.cpp"
                    ,"bdDTLSData::generateIVNonce",0x17c,"Invalid bdHash function for CypherSuite");
-    bVar1 = param_6->m_type;
+    bVar1 = hash->m_type;
     pbVar5 = bdSequenceNumber::bdSequenceNumber
-                       (&local_84,param_2,(uint)*(ushort *)((longlong)&this->_padding_ + 4),0x10);
+                       (&local_84,lastSequenceNumber,
+                        (uint)*(ushort *)((longlong)&this->_padding_ + 4),0x10);
     iVar4 = bdSequenceNumber::getValue(pbVar5);
     if (bVar1 == BD_HASH_SHA256) {
       bdHandleAssert(true,"ok || (buffer == BD_NULL)",
@@ -549,17 +556,17 @@ bdDTLSData::generateIVNonce
       local_80._0_6_ =
            CONCAT24(*(undefined2 *)((longlong)&this->_padding_ + 2),(undefined4)local_80);
       local_88.m_seqNum = 0x20;
-      cVar3 = (**(code **)(param_6->_padding_ + 8))(param_6,&local_80,6,&local_78);
+      cVar3 = (**(code **)(hash->_padding_ + 8))(hash,&local_80,6,&local_78);
       if ((cVar3 != '\0') && (0xf < (uint)local_88.m_seqNum)) {
-        *(undefined8 *)*param_4 = local_78;
-        *(undefined8 *)(*param_4 + 8) = uStack_70;
-        *param_5 = 0x10;
+        *(undefined8 *)*iv = local_78;
+        *(undefined8 *)(*iv + 8) = uStack_70;
+        *ivNonceSize = 0x10;
         return true;
       }
     }
     goto LAB_143766183;
   }
-  if (param_1 != 0xbd02) {
+  if (cypherSuite != 0xbd02) {
     bdHandleAssert(false,"\"false\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bdpacket\\bddtlsdata.cpp"
                    ,"bdDTLSData::generateIVNonce",0x19b,
@@ -570,12 +577,13 @@ bdDTLSData::generateIVNonce
                  "Invalid Cypher Suite [%d] for generateIVNonce()");
     goto LAB_143766183;
   }
-  bdHandleAssert(param_6->m_type == BD_HASH_SHA256,"hash->m_type == BD_HASH_SHA256",
+  bdHandleAssert(hash->m_type == BD_HASH_SHA256,"hash->m_type == BD_HASH_SHA256",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bdpacket\\bddtlsdata.cpp"
                  ,"bdDTLSData::generateIVNonce",0x161,"Invalid bdHash function for CypherSuite");
-  bVar1 = param_6->m_type;
+  bVar1 = hash->m_type;
   pbVar5 = bdSequenceNumber::bdSequenceNumber
-                     (&local_88,param_2,(uint)*(ushort *)((longlong)&this->_padding_ + 4),0x10);
+                     (&local_88,lastSequenceNumber,(uint)*(ushort *)((longlong)&this->_padding_ + 4)
+                      ,0x10);
   iVar4 = bdSequenceNumber::getValue(pbVar5);
   bVar6.m_seqNum = 0;
   if (bVar1 == BD_HASH_SHA256) {
@@ -583,11 +591,11 @@ bdDTLSData::generateIVNonce
     bdHandleAssert(true,"ok || (buffer == BD_NULL)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-    if (param_4 != (uchar (*) [16])0x0) {
-      *(int *)*param_4 = iVar4;
+    if (iv != (uchar (*) [16])0x0) {
+      *(int *)*iv = iVar4;
     }
     bVar2 = bdBytePacker::appendBasicType<unsigned_short>
-                      (param_4,0xc,4,(uint *)&local_88,(ushort *)((longlong)&this->_padding_ + 2));
+                      (iv,0xc,4,(uint *)&local_88,(ushort *)((longlong)&this->_padding_ + 2));
     bVar6.m_seqNum = local_88.m_seqNum;
     if ((!bVar2) || (0xb < (uint)local_88.m_seqNum)) goto LAB_1437662d2;
     bVar2 = true;
@@ -601,8 +609,8 @@ LAB_1437662d2:
                  ,"bdDTLSData::generateIVNonce",0x16d,
                  "BD_AES_GCM_NONCE_SIZE too small for GCM nonce derivation");
   if (bVar2 != false) {
-    memcpy(*param_4 + (uint)bVar6.m_seqNum,local_80,(ulonglong)(0xc - bVar6.m_seqNum));
-    *param_5 = 0xc;
+    memcpy(*iv + (uint)bVar6.m_seqNum,local_80,(ulonglong)(0xc - bVar6.m_seqNum));
+    *ivNonceSize = 0xc;
     return bVar2;
   }
 LAB_143766183:
@@ -623,23 +631,24 @@ LAB_143766183:
 
 bool __thiscall
 bdDTLSData::generateMessageAuthCode
-          (bdDTLSData *this,ushort param_1,bdCypher *param_2,uchar (*param_3) [32],uint param_4,
-          uint param_5,uint param_6,uint *param_7,void *param_8,uchar *param_9)
+          (bdDTLSData *this,ushort cypherSuite,bdCypher *cypher,uchar (*keyingMaterials) [32],
+          uint plainDataSize,uint encryptedPaddedDataSize,uint outDataOffset,uint *outDataNewOffset,
+          void *outData,uchar *outPayloadStart)
 
 {
   bool bVar1;
   byte bVar2;
   bool bVar3;
-  uint uVar4;
+  uint length;
   uchar *_Src;
   undefined1 auStackY_98 [32];
   bdAuthenticationTag local_50;
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_1 == 0xbd02) {
+  if (cypherSuite == 0xbd02) {
     bdAuthenticationTag::bdAuthenticationTag(&local_50);
-    bVar1 = bdCypherAESGCM::getAuthenticationTag((bdCypherAESGCM *)param_2,&local_50,'\f');
+    bVar1 = bdCypherAESGCM::getAuthenticationTag((bdCypherAESGCM *)cypher,&local_50,'\f');
     bVar2 = bdAuthenticationTag::getTagLength(&local_50);
     bdHandleAssert(bVar2 < 0xd,"sizeof(m_mac) >= authTag.getTagLength()",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bdpacket\\bddtlsdata.cpp"
@@ -650,13 +659,14 @@ bdDTLSData::generateMessageAuthCode
     memcpy(this->m_mac,_Src,(ulonglong)(uint)bVar2);
     bdAuthenticationTag::~bdAuthenticationTag(&local_50);
   }
-  else if (param_1 == 0xbd01) {
-    bdHMacSHA256::bdHMacSHA256((bdHMacSHA256 *)&local_50,*param_3,0x18);
-    uVar4 = bdDTLSHeader::getSerializedSize((bdDTLSHeader *)this);
-    bVar1 = bdHMacSHA256::process((bdHMacSHA256 *)&local_50,param_8,uVar4);
+  else if (cypherSuite == 0xbd01) {
+    bdHMacSHA256::bdHMacSHA256((bdHMacSHA256 *)&local_50,*keyingMaterials,0x18);
+    length = bdDTLSHeader::getSerializedSize((bdDTLSHeader *)this);
+    bVar1 = bdHMacSHA256::process((bdHMacSHA256 *)&local_50,outData,length);
     if ((bVar1) &&
-       (bVar1 = bdHMacSHA256::process((bdHMacSHA256 *)&local_50,param_9 + -2,param_4 + 2 + param_5),
-       bVar1)) {
+       (bVar1 = bdHMacSHA256::process
+                          ((bdHMacSHA256 *)&local_50,outPayloadStart + -2,
+                           plainDataSize + 2 + encryptedPaddedDataSize), bVar1)) {
       bVar1 = true;
     }
     else {
@@ -677,7 +687,7 @@ bdDTLSData::generateMessageAuthCode
       bdLogMessage(BD_LOG_WARNING,"warn/","bdDTLSData",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bdpacket\\bddtlsdata.cpp"
                    ,"bdDTLSData::generateMessageAuthCode",0x1c9,"Failed to get HMAC!");
-      *param_7 = param_6;
+      *outDataNewOffset = outDataOffset;
       bdHMacSHA256::~bdHMacSHA256((bdHMacSHA256 *)&local_50);
       bVar1 = false;
     }
@@ -700,12 +710,13 @@ bdDTLSData::generateMessageAuthCode
 
 bool __thiscall
 bdDTLSData::processMessageAuthCode
-          (bdDTLSData *this,ushort param_1,bdCypher *param_2,uchar (*param_3) [32],uint param_4,
-          uint param_5,uint param_6,uint *param_7,uint *param_8,void *param_9,uchar *param_10)
+          (bdDTLSData *this,ushort cypherSuite,bdCypher *cypher,uchar (*keyingMaterials) [32],
+          uint plainDataSize,uint paddedEncryptedDataSize,uint inDataOffset,uint *inDataNewOffset,
+          uint *outDataSize,void *inData,uchar *inPayloadStart)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint length;
   undefined1 auStackY_a8 [32];
   uint local_68 [2];
   undefined8 local_60;
@@ -715,19 +726,20 @@ bdDTLSData::processMessageAuthCode
   
   local_60 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_1 == 0xbd02) {
+  if (cypherSuite == 0xbd02) {
     bdAuthenticationTag::bdAuthenticationTag(&local_58,this->m_mac,(uchar)this->m_macSize);
-    bVar1 = bdCypherAESGCM::setAuthenticationTag((bdCypherAESGCM *)param_2,&local_58);
+    bVar1 = bdCypherAESGCM::setAuthenticationTag((bdCypherAESGCM *)cypher,&local_58);
     bdAuthenticationTag::~bdAuthenticationTag(&local_58);
     return bVar1;
   }
-  if (param_1 == 0xbd01) {
-    bdHMacSHA256::bdHMacSHA256((bdHMacSHA256 *)&local_58,*param_3,0x18);
-    uVar2 = bdDTLSHeader::getSerializedSize((bdDTLSHeader *)this);
-    bVar1 = bdHMacSHA256::process((bdHMacSHA256 *)&local_58,param_9,uVar2);
+  if (cypherSuite == 0xbd01) {
+    bdHMacSHA256::bdHMacSHA256((bdHMacSHA256 *)&local_58,*keyingMaterials,0x18);
+    length = bdDTLSHeader::getSerializedSize((bdDTLSHeader *)this);
+    bVar1 = bdHMacSHA256::process((bdHMacSHA256 *)&local_58,inData,length);
     if ((bVar1) &&
-       (bVar1 = bdHMacSHA256::process((bdHMacSHA256 *)&local_58,param_10 + -2,param_4 + 2 + param_5)
-       , bVar1)) {
+       (bVar1 = bdHMacSHA256::process
+                          ((bdHMacSHA256 *)&local_58,inPayloadStart + -2,
+                           plainDataSize + 2 + paddedEncryptedDataSize), bVar1)) {
       bVar1 = true;
     }
     else {
@@ -746,8 +758,8 @@ bdDTLSData::processMessageAuthCode
     }
     else {
       bVar1 = false;
-      *param_7 = param_6;
-      *param_8 = 0;
+      *inDataNewOffset = inDataOffset;
+      *outDataSize = 0;
     }
     bdHMacSHA256::~bdHMacSHA256((bdHMacSHA256 *)&local_58);
     return bVar1;
@@ -764,8 +776,8 @@ bdDTLSData::processMessageAuthCode
 
 bool __thiscall
 bdDTLSData::setAdditionalAuthData
-          (bdDTLSData *this,ushort param_1,bdCypher *param_2,uchar (*param_3) [1288],ushort param_4,
-          uint param_5,uchar *param_6)
+          (bdDTLSData *this,ushort cypherSuite,bdCypher *cypher,uchar (*aadBuffer) [1288],
+          ushort encryptedDataSize,uint plainDataSize,uchar *plainData)
 
 {
   bool bVar1;
@@ -773,8 +785,8 @@ bdDTLSData::setAdditionalAuthData
   uint uVar3;
   uint local_res10 [2];
   
-  if (param_1 != 0xbd02) {
-    if (param_1 != 0xbd01) {
+  if (cypherSuite != 0xbd02) {
+    if (cypherSuite != 0xbd01) {
       bdLogMessage(BD_LOG_ERROR,"err/","bdDTLSData",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bdpacket\\bddtlsdata.cpp"
                    ,"bdDTLSData::setAdditionalAuthData",0x223,"Invalid CypherSuite for setAAD()");
@@ -783,13 +795,13 @@ bdDTLSData::setAdditionalAuthData
     return true;
   }
   local_res10[0] = 0;
-  bVar1 = bdDTLSHeader::serialize((bdDTLSHeader *)this,param_3,0x508,0,local_res10);
+  bVar1 = bdDTLSHeader::serialize((bdDTLSHeader *)this,aadBuffer,0x508,0,local_res10);
   if (!bVar1) {
     return false;
   }
   uVar2 = (ulonglong)local_res10[0];
   uVar3 = local_res10[0] + 2;
-  if ((uVar3 < 0x509) || (param_3 == (uchar (*) [1288])0x0)) {
+  if ((uVar3 < 0x509) || (aadBuffer == (uchar (*) [1288])0x0)) {
     bVar1 = true;
   }
   else {
@@ -799,21 +811,22 @@ bdDTLSData::setAdditionalAuthData
   bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_3 == (uchar (*) [1288])0x0) {
+  if (aadBuffer == (uchar (*) [1288])0x0) {
 LAB_143767414:
     if (uVar3 < 0x509) goto LAB_143767421;
   }
   else if (uVar3 < 0x509) {
-    *(ushort *)(*param_3 + uVar2) = param_4;
+    *(ushort *)(*aadBuffer + uVar2) = encryptedDataSize;
     goto LAB_143767414;
   }
-  if (param_3 != (uchar (*) [1288])0x0) {
+  if (aadBuffer != (uchar (*) [1288])0x0) {
     return false;
   }
 LAB_143767421:
-  bVar1 = bdBytePacker::appendBuffer(param_3,0x508,local_res10[0],local_res10,param_6,param_5);
+  bVar1 = bdBytePacker::appendBuffer
+                    (aadBuffer,0x508,local_res10[0],local_res10,plainData,plainDataSize);
   if ((bVar1) &&
-     (bVar1 = bdCypherAESGCM::setAAD((bdCypherAESGCM *)param_2,*param_3,local_res10[0]), bVar1)) {
+     (bVar1 = bdCypherAESGCM::setAAD((bdCypherAESGCM *)cypher,*aadBuffer,local_res10[0]), bVar1)) {
     return true;
   }
   return false;

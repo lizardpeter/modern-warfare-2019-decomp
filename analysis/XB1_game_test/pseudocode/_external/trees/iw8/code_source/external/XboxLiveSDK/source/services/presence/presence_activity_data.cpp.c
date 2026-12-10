@@ -21,7 +21,8 @@ xbox::services::presence::presence_activity_data::presence_activity_data
 
 presence_activity_data * __thiscall
 xbox::services::presence::presence_activity_data::presence_activity_data
-          (presence_activity_data *this,presence_data *param_1,media_presence_data *param_2)
+          (presence_activity_data *this,presence_data *presenceData,
+          media_presence_data *mediaPresenceData)
 
 {
   void *pvVar1;
@@ -31,8 +32,8 @@ xbox::services::presence::presence_activity_data::presence_activity_data
   undefined8 uVar5;
   bool bVar6;
   bool bVar7;
-  void *pvVar8;
-  ulonglong uVar9;
+  void *ptr;
+  ulonglong uVar8;
   undefined1 auStack_78 [32];
   undefined8 local_58;
   presence_activity_data *local_50;
@@ -44,59 +45,60 @@ xbox::services::presence::presence_activity_data::presence_activity_data
   local_38 = __security_cookie ^ (ulonglong)auStack_78;
   *(undefined8 *)&(this->m_presenceData).m_serviceConfigurationId.field_0x10 = 0;
   *(undefined8 *)&(this->m_presenceData).m_serviceConfigurationId.field_0x18 = 0;
-  uVar3 = *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x8;
-  uVar4 = *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x10;
-  uVar5 = *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x18;
+  uVar3 = *(undefined8 *)&(presenceData->m_serviceConfigurationId).field_0x8;
+  uVar4 = *(undefined8 *)&(presenceData->m_serviceConfigurationId).field_0x10;
+  uVar5 = *(undefined8 *)&(presenceData->m_serviceConfigurationId).field_0x18;
   *(undefined8 *)&(this->m_presenceData).m_serviceConfigurationId =
-       *(undefined8 *)&param_1->m_serviceConfigurationId;
+       *(undefined8 *)&presenceData->m_serviceConfigurationId;
   *(undefined8 *)&(this->m_presenceData).m_serviceConfigurationId.field_0x8 = uVar3;
   *(undefined8 *)&(this->m_presenceData).m_serviceConfigurationId.field_0x10 = uVar4;
   *(undefined8 *)&(this->m_presenceData).m_serviceConfigurationId.field_0x18 = uVar5;
-  *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_serviceConfigurationId).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_serviceConfigurationId = 0;
+  *(undefined8 *)&(presenceData->m_serviceConfigurationId).field_0x10 = 0;
+  *(undefined8 *)&(presenceData->m_serviceConfigurationId).field_0x18 = 7;
+  *(undefined2 *)&presenceData->m_serviceConfigurationId = 0;
   *(undefined8 *)&(this->m_presenceData).m_presenceId.field_0x10 = 0;
   *(undefined8 *)&(this->m_presenceData).m_presenceId.field_0x18 = 0;
-  uVar3 = *(undefined8 *)&(param_1->m_presenceId).field_0x8;
-  uVar4 = *(undefined8 *)&(param_1->m_presenceId).field_0x10;
-  uVar5 = *(undefined8 *)&(param_1->m_presenceId).field_0x18;
-  *(undefined8 *)&(this->m_presenceData).m_presenceId = *(undefined8 *)&param_1->m_presenceId;
+  uVar3 = *(undefined8 *)&(presenceData->m_presenceId).field_0x8;
+  uVar4 = *(undefined8 *)&(presenceData->m_presenceId).field_0x10;
+  uVar5 = *(undefined8 *)&(presenceData->m_presenceId).field_0x18;
+  *(undefined8 *)&(this->m_presenceData).m_presenceId = *(undefined8 *)&presenceData->m_presenceId;
   *(undefined8 *)&(this->m_presenceData).m_presenceId.field_0x8 = uVar3;
   *(undefined8 *)&(this->m_presenceData).m_presenceId.field_0x10 = uVar4;
   *(undefined8 *)&(this->m_presenceData).m_presenceId.field_0x18 = uVar5;
-  *(undefined8 *)&(param_1->m_presenceId).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_presenceId).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_presenceId = 0;
-  (this->m_presenceData).m_shouldSerialize = param_1->m_shouldSerialize;
+  *(undefined8 *)&(presenceData->m_presenceId).field_0x10 = 0;
+  *(undefined8 *)&(presenceData->m_presenceId).field_0x18 = 7;
+  *(undefined2 *)&presenceData->m_presenceId = 0;
+  (this->m_presenceData).m_shouldSerialize = presenceData->m_shouldSerialize;
   *(undefined8 *)&(this->m_presenceData).m_presenceTokenIds = 0;
   *(undefined8 *)&(this->m_presenceData).m_presenceTokenIds.field_0x8 = 0;
   *(undefined8 *)&(this->m_presenceData).m_presenceTokenIds.field_0x10 = 0;
   *(undefined8 *)&(this->m_presenceData).m_presenceTokenIds =
-       *(undefined8 *)&param_1->m_presenceTokenIds;
+       *(undefined8 *)&presenceData->m_presenceTokenIds;
   *(undefined8 *)&(this->m_presenceData).m_presenceTokenIds.field_0x8 =
-       *(undefined8 *)&(param_1->m_presenceTokenIds).field_0x8;
+       *(undefined8 *)&(presenceData->m_presenceTokenIds).field_0x8;
   *(undefined8 *)&(this->m_presenceData).m_presenceTokenIds.field_0x10 =
-       *(undefined8 *)&(param_1->m_presenceTokenIds).field_0x10;
-  *(undefined8 *)&param_1->m_presenceTokenIds = 0;
-  *(undefined8 *)&(param_1->m_presenceTokenIds).field_0x8 = 0;
-  *(undefined8 *)&(param_1->m_presenceTokenIds).field_0x10 = 0;
+       *(undefined8 *)&(presenceData->m_presenceTokenIds).field_0x10;
+  *(undefined8 *)&presenceData->m_presenceTokenIds = 0;
+  *(undefined8 *)&(presenceData->m_presenceTokenIds).field_0x8 = 0;
+  *(undefined8 *)&(presenceData->m_presenceTokenIds).field_0x10 = 0;
   *(undefined8 *)&(this->m_mediaPresenceData).m_mediaId.field_0x10 = 0;
   *(undefined8 *)&(this->m_mediaPresenceData).m_mediaId.field_0x18 = 0;
-  uVar3 = *(undefined8 *)&(param_2->m_mediaId).field_0x8;
-  uVar4 = *(undefined8 *)&(param_2->m_mediaId).field_0x10;
-  uVar5 = *(undefined8 *)&(param_2->m_mediaId).field_0x18;
-  *(undefined8 *)&(this->m_mediaPresenceData).m_mediaId = *(undefined8 *)&param_2->m_mediaId;
+  uVar3 = *(undefined8 *)&(mediaPresenceData->m_mediaId).field_0x8;
+  uVar4 = *(undefined8 *)&(mediaPresenceData->m_mediaId).field_0x10;
+  uVar5 = *(undefined8 *)&(mediaPresenceData->m_mediaId).field_0x18;
+  *(undefined8 *)&(this->m_mediaPresenceData).m_mediaId =
+       *(undefined8 *)&mediaPresenceData->m_mediaId;
   *(undefined8 *)&(this->m_mediaPresenceData).m_mediaId.field_0x8 = uVar3;
   *(undefined8 *)&(this->m_mediaPresenceData).m_mediaId.field_0x10 = uVar4;
   *(undefined8 *)&(this->m_mediaPresenceData).m_mediaId.field_0x18 = uVar5;
-  *(undefined8 *)&(param_2->m_mediaId).field_0x10 = 0;
-  *(undefined8 *)&(param_2->m_mediaId).field_0x18 = 7;
-  *(undefined2 *)&param_2->m_mediaId = 0;
-  (this->m_mediaPresenceData).m_presenceMediaIdType = param_2->m_presenceMediaIdType;
-  (this->m_mediaPresenceData).m_shouldSerialize = param_2->m_shouldSerialize;
+  *(undefined8 *)&(mediaPresenceData->m_mediaId).field_0x10 = 0;
+  *(undefined8 *)&(mediaPresenceData->m_mediaId).field_0x18 = 7;
+  *(undefined2 *)&mediaPresenceData->m_mediaId = 0;
+  (this->m_mediaPresenceData).m_presenceMediaIdType = mediaPresenceData->m_presenceMediaIdType;
+  (this->m_mediaPresenceData).m_shouldSerialize = mediaPresenceData->m_shouldSerialize;
   local_50 = this;
-  local_48 = param_1;
-  local_40 = param_2;
+  local_48 = presenceData;
+  local_40 = mediaPresenceData;
   bVar6 = presence_data::_Should_serialize(&this->m_presenceData);
   if ((bVar6) ||
      (bVar7 = media_presence_data::should_serialize(&this->m_mediaPresenceData), bVar6 = false,
@@ -104,26 +106,26 @@ xbox::services::presence::presence_activity_data::presence_activity_data
     bVar6 = true;
   }
   this->m_shouldSerialize = bVar6;
-  presence_data::~presence_data(param_1);
-  uVar9 = *(ulonglong *)&(param_2->m_mediaId).field_0x18;
-  if (7 < uVar9) {
-    lVar2 = uVar9 * 2;
-    uVar9 = lVar2 + 2;
-    pvVar1 = *(void **)&param_2->m_mediaId;
-    pvVar8 = pvVar1;
-    if (0xfff < uVar9) {
-      uVar9 = lVar2 + 0x29;
-      pvVar8 = *(void **)((longlong)pvVar1 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar8))) {
+  presence_data::~presence_data(presenceData);
+  uVar8 = *(ulonglong *)&(mediaPresenceData->m_mediaId).field_0x18;
+  if (7 < uVar8) {
+    lVar2 = uVar8 * 2;
+    uVar8 = lVar2 + 2;
+    pvVar1 = *(void **)&mediaPresenceData->m_mediaId;
+    ptr = pvVar1;
+    if (0xfff < uVar8) {
+      uVar8 = lVar2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar9);
+    ::operator_delete(ptr,uVar8);
   }
-  *(undefined8 *)&(param_2->m_mediaId).field_0x10 = 0;
-  *(undefined8 *)&(param_2->m_mediaId).field_0x18 = 7;
-  *(undefined2 *)&param_2->m_mediaId = 0;
+  *(undefined8 *)&(mediaPresenceData->m_mediaId).field_0x10 = 0;
+  *(undefined8 *)&(mediaPresenceData->m_mediaId).field_0x18 = 7;
+  *(undefined2 *)&mediaPresenceData->m_mediaId = 0;
   return this;
 }
 

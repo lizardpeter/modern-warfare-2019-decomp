@@ -7,7 +7,7 @@
 // ptradd PTRADD 148741590 -1 1
 // ptradd PTRADD 148741590 -1 1
 
-int __cdecl mp_read_radix(mp_int *param_1,char *param_2,int param_3)
+int __cdecl mp_read_radix(mp_int *a,char *str,int radix)
 
 {
   char *pcVar1;
@@ -15,59 +15,59 @@ int __cdecl mp_read_radix(mp_int *param_1,char *param_2,int param_3)
   int iVar3;
   longlong lVar4;
   char cVar5;
-  uint uVar6;
-  char *pcVar7;
+  uint b;
+  char *pcVar6;
   
-  mp_zero(param_1);
-  if (0x3e < param_3 - 2U) {
+  mp_zero(a);
+  if (0x3e < radix - 2U) {
     return -3;
   }
-  cVar2 = *param_2;
-  pcVar7 = param_2 + 1;
+  cVar2 = *str;
+  pcVar6 = str + 1;
   if (cVar2 != '-') {
-    pcVar7 = param_2;
+    pcVar6 = str;
   }
-  mp_zero(param_1);
-  cVar5 = *pcVar7;
+  mp_zero(a);
+  cVar5 = *pcVar6;
   while (cVar5 != '\0') {
-    if (param_3 < 0x25) {
+    if (radix < 0x25) {
       iVar3 = toupper((int)cVar5);
       cVar5 = (char)iVar3;
     }
-    uVar6 = 0;
+    b = 0;
     lVar4 = 0;
     do {
       if (cVar5 == mp_s_rmap[lVar4]) break;
       if (cVar5 == mp_s_rmap[lVar4 + 1]) {
-        uVar6 = uVar6 + 1;
+        b = b + 1;
         break;
       }
       if (cVar5 == mp_s_rmap[lVar4 + 2]) {
-        uVar6 = uVar6 + 2;
+        b = b + 2;
         break;
       }
       if (cVar5 == mp_s_rmap[lVar4 + 3]) {
-        uVar6 = uVar6 + 3;
+        b = b + 3;
         break;
       }
       lVar4 = lVar4 + 4;
-      uVar6 = uVar6 + 4;
+      b = b + 4;
     } while (lVar4 < 0x40);
-    if (param_3 <= (int)uVar6) break;
-    iVar3 = mp_mul_d(param_1,param_3,param_1);
+    if (radix <= (int)b) break;
+    iVar3 = mp_mul_d(a,radix,a);
     if (iVar3 != 0) {
       return iVar3;
     }
-    iVar3 = mp_add_d(param_1,uVar6,param_1);
+    iVar3 = mp_add_d(a,b,a);
     if (iVar3 != 0) {
       return iVar3;
     }
-    pcVar1 = pcVar7 + 1;
-    pcVar7 = pcVar7 + 1;
+    pcVar1 = pcVar6 + 1;
+    pcVar6 = pcVar6 + 1;
     cVar5 = *pcVar1;
   }
-  if (param_1->used != 0) {
-    param_1->sign = (uint)(cVar2 == '-');
+  if (a->used != 0) {
+    a->sign = (uint)(cVar2 == '-');
   }
   return 0;
 }

@@ -17,7 +17,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // 140DF5EC0  Init  (online/online_devmap.cpp:56)
 // global DVARINT_playlist 14cdca270 HighGlobal dvar_t * (8)
 
-bool __thiscall OnlineDevMap::Init(OnlineDevMap *this,char *param_1,uint param_2)
+bool __thiscall OnlineDevMap::Init(OnlineDevMap *this,char *map,uint character_class)
 
 {
   longlong lVar1;
@@ -28,20 +28,20 @@ bool __thiscall OnlineDevMap::Init(OnlineDevMap *this,char *param_1,uint param_2
   uVar2 = 0xffffffffffffffff;
   do {
     uVar2 = uVar2 + 1;
-  } while (param_1[uVar2] != '\0');
+  } while (map[uVar2] != '\0');
   _Size = 0x3f;
   if (uVar2 < 0x3f) {
     _Size = uVar2;
   }
-  memcpy(this->m_mapName,param_1,_Size);
+  memcpy(this->m_mapName,map,_Size);
   lVar1 = -1;
   do {
     lVar3 = lVar1;
     lVar1 = lVar3 + 1;
-  } while (param_1[lVar3 + 1] != '\0');
+  } while (map[lVar3 + 1] != '\0');
   this->m_mapName[lVar3 + 1] = '\0';
   this->m_state = Starting;
-  this->m_characterClass = param_2;
+  this->m_characterClass = character_class;
   Dvar_SetInt_Internal(DVARINT_playlist,0);
   return true;
 }
@@ -60,27 +60,27 @@ void __thiscall OnlineDevMap::Starting(OnlineDevMap *this)
 {
   undefined4 uVar1;
   longlong lVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  ulonglong uVar5;
-  LocalClientNum_t LVar6;
+  dvar_t *dvar;
+  bool bVar3;
+  ulonglong uVar4;
+  LocalClientNum_t localClientNum;
   
-  pdVar3 = DVARBOOL_onlinegame;
-  uVar5 = (ulonglong)_tls_index;
-  lVar2 = *(longlong *)((longlong)ThreadLocalStoragePointer + uVar5 * 8);
+  dvar = DVARBOOL_onlinegame;
+  uVar4 = (ulonglong)_tls_index;
+  lVar2 = *(longlong *)((longlong)ThreadLocalStoragePointer + uVar4 * 8);
   uVar1 = *(undefined4 *)(lVar2 + 0x41c);
   *(undefined4 *)(lVar2 + 0x41c) = 0xffffedff;
-  Dvar_SetBool_Internal(pdVar3,true);
-  *(undefined4 *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar5 * 8) + 0x41c) = uVar1;
-  LVar6 = LOCAL_CLIENT_0;
+  Dvar_SetBool_Internal(dvar,true);
+  *(undefined4 *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar4 * 8) + 0x41c) = uVar1;
+  localClientNum = LOCAL_CLIENT_0;
   if (0 < cl_maxLocalClients) {
     do {
-      bVar4 = CL_IsLocalClientActive(LVar6);
-      if (bVar4) {
-        LiveStorage_EndGame(LVar6);
+      bVar3 = CL_IsLocalClientActive(localClientNum);
+      if (bVar3) {
+        LiveStorage_EndGame(localClientNum);
       }
-      LVar6 = LVar6 + LOCAL_CLIENT_1;
-    } while ((int)LVar6 < cl_maxLocalClients);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while ((int)localClientNum < cl_maxLocalClients);
   }
   this->m_state = WaitingForDemonware;
   return;
@@ -101,24 +101,24 @@ void __thiscall OnlineDevMap::WaitingForDemonware(OnlineDevMap *this)
   bool bVar5;
   int iVar6;
   DWServicesAccess *this_00;
-  int iVar7;
+  int controllerIndex;
   
   bVar1 = NET_IsStarted();
   if (bVar1) {
-    iVar7 = 0;
+    controllerIndex = 0;
     do {
-      iVar6 = Live_SyncOnlineDataFrame(iVar7);
-      bVar1 = LiveStorage_DoWeHaveStats(iVar7);
-      bVar2 = Live_IsUserSignedInToLive(iVar7);
-      bVar3 = Live_IsSignedIn(iVar7);
-      bVar4 = Live_IsUserSignedInToDemonware(iVar7);
+      iVar6 = Live_SyncOnlineDataFrame(controllerIndex);
+      bVar1 = LiveStorage_DoWeHaveStats(controllerIndex);
+      bVar2 = Live_IsUserSignedInToLive(controllerIndex);
+      bVar3 = Live_IsSignedIn(controllerIndex);
+      bVar4 = Live_IsUserSignedInToDemonware(controllerIndex);
       this_00 = DWServicesAccess::GetInstance();
-      bVar5 = DWServicesAccess::isReady(this_00,iVar7);
+      bVar5 = DWServicesAccess::isReady(this_00,controllerIndex);
       if ((((bVar5) && (bVar2)) && (bVar3)) && (((bVar4 && (iVar6 == 0)) && (bVar1)))) {
-        StartMatchmaking(this,iVar7);
+        StartMatchmaking(this,controllerIndex);
       }
-      iVar7 = iVar7 + 1;
-    } while (iVar7 < 8);
+      controllerIndex = controllerIndex + 1;
+    } while (controllerIndex < 8);
   }
   return;
 }
@@ -132,10 +132,10 @@ void __thiscall OnlineDevMap::WaitingForDemonware(OnlineDevMap *this)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall OnlineDevMap::StartMatchmaking(OnlineDevMap *this,int param_1)
+void __thiscall OnlineDevMap::StartMatchmaking(OnlineDevMap *this,int controllerIndex)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
   
   if (matchmakingStartState == eStepOne) {
     matchmakingStartState = eStepTwo;
@@ -143,11 +143,11 @@ void __thiscall OnlineDevMap::StartMatchmaking(OnlineDevMap *this,int param_1)
     Dvar_SetInt_Internal(DVARINT_ui_maxclients,200);
     Dvar_SetInt_Internal(DVARINT_playlist,0);
     NET_SetNatType(1);
-    LVar1 = CL_Mgr_GetClientFromController(param_1);
-    CL_SetLocalClientActive(LVar1,true);
-    Cbuf_ExecuteBufferInternal(LVar1,param_1,"xstartprivateparty",false,false);
+    localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+    CL_SetLocalClientActive(localClientNum,true);
+    Cbuf_ExecuteBufferInternal(localClientNum,controllerIndex,"xstartprivateparty",false,false);
     Dvar_SetInt_Internal(DVARINT_playlist,0);
-    Cbuf_ExecuteBufferInternal(LVar1,param_1,"xstartlobby",false,false);
+    Cbuf_ExecuteBufferInternal(localClientNum,controllerIndex,"xstartlobby",false,false);
   }
   else {
     if (matchmakingStartState == eStepTwo) {
@@ -175,10 +175,10 @@ void __thiscall OnlineDevMap::WaitingForMatchmaking(OnlineDevMap *this)
 
 {
   int iVar1;
-  PartyData *pPVar2;
+  PartyData *party;
   
-  pPVar2 = Lobby_GetPartyData();
-  iVar1 = Party_IsServerDedicated(pPVar2);
+  party = Lobby_GetPartyData();
+  iVar1 = Party_IsServerDedicated(party);
   if (iVar1 != 0) {
     Sys_Print("OnlineAutoTest::Dedicated Server Acquired.\n");
     this->m_state = StartGame;
@@ -235,70 +235,70 @@ void __thiscall OnlineDevMap::InGame(OnlineDevMap *this)
 void __thiscall OnlineDevMap::Pump(OnlineDevMap *this)
 
 {
+  char *value;
   char *pcVar1;
-  char *pcVar2;
-  char cVar3;
-  undefined4 uVar4;
-  dvar_t *pdVar5;
+  char cVar2;
+  undefined4 uVar3;
+  dvar_t *pdVar4;
+  bool bVar5;
   bool bVar6;
   bool bVar7;
   bool bVar8;
   bool bVar9;
-  bool bVar10;
+  int iVar10;
   int iVar11;
-  int iVar12;
-  ulonglong uVar13;
+  ulonglong uVar12;
   DWServicesAccess *this_00;
-  PartyData *pPVar14;
-  LocalClientNum_t LVar15;
-  char *pcVar16;
-  longlong lVar17;
+  PartyData *party;
+  LocalClientNum_t localClientNum;
+  char *pcVar13;
+  longlong lVar14;
   
-  pdVar5 = DVARSTR_ui_mapname;
+  pdVar4 = DVARSTR_ui_mapname;
   switch(this->m_state) {
   case Starting:
-    uVar13 = (ulonglong)_tls_index;
-    lVar17 = *(longlong *)((longlong)ThreadLocalStoragePointer + uVar13 * 8);
-    uVar4 = *(undefined4 *)(lVar17 + 0x41c);
-    *(undefined4 *)(lVar17 + 0x41c) = 0xffffedff;
+    uVar12 = (ulonglong)_tls_index;
+    lVar14 = *(longlong *)((longlong)ThreadLocalStoragePointer + uVar12 * 8);
+    uVar3 = *(undefined4 *)(lVar14 + 0x41c);
+    *(undefined4 *)(lVar14 + 0x41c) = 0xffffedff;
     Dvar_SetBool_Internal(DVARBOOL_onlinegame,true);
-    *(undefined4 *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar13 * 8) + 0x41c) = uVar4
+    *(undefined4 *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar12 * 8) + 0x41c) = uVar3
     ;
-    LVar15 = LOCAL_CLIENT_0;
+    localClientNum = LOCAL_CLIENT_0;
     if (0 < cl_maxLocalClients) {
       do {
-        bVar10 = CL_IsLocalClientActive(LVar15);
-        if (bVar10) {
-          LiveStorage_EndGame(LVar15);
+        bVar9 = CL_IsLocalClientActive(localClientNum);
+        if (bVar9) {
+          LiveStorage_EndGame(localClientNum);
         }
-        LVar15 = LVar15 + LOCAL_CLIENT_1;
-      } while ((int)LVar15 < cl_maxLocalClients);
+        localClientNum = localClientNum + LOCAL_CLIENT_1;
+      } while ((int)localClientNum < cl_maxLocalClients);
     }
     this->m_state = WaitingForDemonware;
     break;
   case WaitingForDemonware:
-    bVar10 = NET_IsStarted();
-    if (bVar10) {
-      iVar12 = 0;
+    bVar9 = NET_IsStarted();
+    if (bVar9) {
+      iVar11 = 0;
       do {
-        iVar11 = Live_SyncOnlineDataFrame(iVar12);
-        bVar10 = LiveStorage_DoWeHaveStats(iVar12);
-        bVar6 = Live_IsUserSignedInToLive(iVar12);
-        bVar7 = Live_IsSignedIn(iVar12);
-        bVar8 = Live_IsUserSignedInToDemonware(iVar12);
+        iVar10 = Live_SyncOnlineDataFrame(iVar11);
+        bVar9 = LiveStorage_DoWeHaveStats(iVar11);
+        bVar5 = Live_IsUserSignedInToLive(iVar11);
+        bVar6 = Live_IsSignedIn(iVar11);
+        bVar7 = Live_IsUserSignedInToDemonware(iVar11);
         this_00 = DWServicesAccess::GetInstance();
-        bVar9 = DWServicesAccess::isReady(this_00,iVar12);
-        if ((((bVar9) && (bVar6)) && (bVar7)) && (((bVar8 && (iVar11 == 0)) && (bVar10)))) {
-          StartMatchmaking(this,iVar12);
+        bVar8 = DWServicesAccess::isReady(this_00,iVar11);
+        if ((((bVar8) && (bVar5)) && (bVar6)) && (((bVar7 && (iVar10 == 0)) && (bVar9)))) {
+          StartMatchmaking(this,iVar11);
         }
-        iVar12 = iVar12 + 1;
-      } while (iVar12 < 8);
+        iVar11 = iVar11 + 1;
+      } while (iVar11 < 8);
     }
     break;
   case WaitingForMMing:
-    pPVar14 = Lobby_GetPartyData();
-    iVar12 = Party_IsServerDedicated(pPVar14);
-    if (iVar12 != 0) {
+    party = Lobby_GetPartyData();
+    iVar11 = Party_IsServerDedicated(party);
+    if (iVar11 != 0) {
       Sys_Print("OnlineAutoTest::Dedicated Server Acquired.\n");
       this->m_state = StartGame;
     }
@@ -307,8 +307,8 @@ void __thiscall OnlineDevMap::Pump(OnlineDevMap *this)
     Dvar_SetString_Internal(DVARSTR_ui_mapname,this->m_mapName);
     Dvar_SetBool_Internal(DVARBOOL_party_startHosting,true);
     this->m_state = None;
-    bVar10 = CL_IsLocalClientActive(LOCAL_CLIENT_1);
-    if (bVar10) {
+    bVar9 = CL_IsLocalClientActive(LOCAL_CLIENT_1);
+    if (bVar9) {
       CL_SetLocalClientActive(LOCAL_CLIENT_1,false);
     }
     break;
@@ -321,30 +321,30 @@ void __thiscall OnlineDevMap::Pump(OnlineDevMap *this)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARSTR_ui_mapname);
-    pcVar1 = this->m_mapName;
-    if ((pdVar5->current).string == (char *)0x0) {
+    value = this->m_mapName;
+    if ((pdVar4->current).string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    if (pcVar1 == (char *)0x0) {
+    if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    pcVar16 = pcVar1;
-    lVar17 = 0x7fffffff;
+    pcVar13 = value;
+    lVar14 = 0x7fffffff;
     do {
-      pcVar2 = pcVar16 + ((longlong)(pdVar5->current).string - (longlong)pcVar1);
-      cVar3 = *pcVar16;
-      pcVar16 = pcVar16 + 1;
-      if (lVar17 == 0) break;
-      if (*pcVar2 != cVar3) {
-        Dvar_SetString_Internal(DVARSTR_ui_mapname,pcVar1);
+      pcVar1 = pcVar13 + ((longlong)(pdVar4->current).string - (longlong)value);
+      cVar2 = *pcVar13;
+      pcVar13 = pcVar13 + 1;
+      if (lVar14 == 0) break;
+      if (*pcVar1 != cVar2) {
+        Dvar_SetString_Internal(DVARSTR_ui_mapname,value);
         break;
       }
-      lVar17 = lVar17 + -1;
-    } while (*pcVar2 != '\0');
+      lVar14 = lVar14 + -1;
+    } while (*pcVar1 != '\0');
     break;
   default:
     goto switchD_140df5fdd_default;
@@ -398,18 +398,18 @@ void __cdecl OnlineAutoTest::InGameSucceeded(void)
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
-  PartyData *pPVar4;
-  char *pcVar5;
+  PartyData *party;
+  char *msg;
   
   if (0 < (int)OnlineDevMap::ms_instance.m_state) {
     OnlineDevMap::ms_instance.m_state = InGame;
-    pPVar4 = Lobby_GetPartyData();
-    iVar3 = Party_IsServerDedicated(pPVar4);
-    pcVar5 = "OnlineAutoTest:: Map load success. Server is dedicated.\n";
+    party = Lobby_GetPartyData();
+    iVar3 = Party_IsServerDedicated(party);
+    msg = "OnlineAutoTest:: Map load success. Server is dedicated.\n";
     if (iVar3 == 0) {
-      pcVar5 = "OnlineAutoTest:: Map load success. Server is listen.\n";
+      msg = "OnlineAutoTest:: Map load success. Server is listen.\n";
     }
-    Sys_Print(pcVar5);
+    Sys_Print(msg);
     Compass_Print("Ready for Compass\n");
     return;
   }

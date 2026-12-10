@@ -2,81 +2,81 @@
 
 // 142421C50  LuaShared_LuaCall_DataModel_CreateModel  (luashared/luashared_datamodel.cpp:21)
 
-int __cdecl LuaShared_LuaCall_DataModel_CreateModel(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_DataModel_CreateModel(lua_State *luaVM)
 
 {
   ushort uVar1;
   int iVar2;
   void *pvVar3;
-  char *pcVar4;
-  int iVar5;
+  char *path;
+  int iVar4;
   
-  iVar2 = lua_gettop(param_1);
-  iVar5 = 1;
+  iVar2 = lua_gettop(luaVM);
+  iVar4 = 1;
   if (iVar2 != 2) {
 LAB_142421c89:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: DataModel.CreateModel( <parent_model>, <model_name> )");
+    luaL_error(luaVM,"USAGE: DataModel.CreateModel( <parent_model>, <model_name> )");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) goto LAB_142421c89;
-  iVar2 = lua_isstring(param_1,2);
+  iVar2 = lua_isstring(luaVM,2);
   if (iVar2 == 0) goto LAB_142421c89;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_isuserdata(param_1,1);
+    iVar2 = lua_isuserdata(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isstring(param_1,2);
+      iVar2 = lua_isstring(luaVM,2);
       if (iVar2 != 0) {
-        pvVar3 = lua_touserdata(param_1,1);
-        pcVar4 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-        uVar1 = LUI_Model_CreateModelFromPath((ushort)pvVar3,pcVar4);
+        pvVar3 = lua_touserdata(luaVM,1);
+        path = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+        uVar1 = LUI_Model_CreateModelFromPath((ushort)pvVar3,path);
         if (uVar1 != 0) {
-          lua_pushlightuserdata(param_1,(void *)(ulonglong)uVar1);
+          lua_pushlightuserdata(luaVM,(void *)(ulonglong)uVar1);
           goto LAB_142421d09;
         }
       }
     }
   }
-  iVar5 = 0;
+  iVar4 = 0;
 LAB_142421d09:
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < iVar5) {
-    lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < iVar4) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar5;
+  return iVar4;
 }
 
 
 // 142421D80  LuaShared_LuaCall_DataModel_UnsubscribeAndFreeModel  (luashared/luashared_datamodel.cpp:55)
 
-int __cdecl LuaShared_LuaCall_DataModel_UnsubscribeAndFreeModel(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_DataModel_UnsubscribeAndFreeModel(lua_State *luaVM)
 
 {
   int iVar1;
   void *pvVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isuserdata(param_1,1);
+        iVar1 = lua_isuserdata(luaVM,1);
         if (iVar1 != 0) {
-          pvVar2 = lua_touserdata(param_1,1);
+          pvVar2 = lua_touserdata(luaVM,1);
           LUI_Model_UnsubscribeAndFreeModel((ushort)pvVar2);
         }
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -84,40 +84,40 @@ int __cdecl LuaShared_LuaCall_DataModel_UnsubscribeAndFreeModel(lua_State *param
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: DataModel.UnsubscribeAndFreeModel( <model> )");
+  luaL_error(luaVM,"USAGE: DataModel.UnsubscribeAndFreeModel( <model> )");
 }
 
 
 // 142421E40  LuaShared_LuaCall_DataModel_GetGlobalModel  (luashared/luashared_datamodel.cpp:79)
 
-int __cdecl LuaShared_LuaCall_DataModel_GetGlobalModel(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_DataModel_GetGlobalModel(lua_State *luaVM)
 
 {
   ushort uVar1;
   int iVar2;
   int iVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: DataModel.GetGlobalModel()");
+    luaL_error(luaVM,"USAGE: DataModel.GetGlobalModel()");
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 0) {
     uVar1 = LUI_Model_GetGlobalModel();
     if (uVar1 != 0) {
-      lua_pushlightuserdata(param_1,(void *)(ulonglong)uVar1);
+      lua_pushlightuserdata(luaVM,(void *)(ulonglong)uVar1);
       iVar2 = 1;
       goto LAB_142421e8f;
     }
   }
   iVar2 = 0;
 LAB_142421e8f:
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 < iVar2) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -127,93 +127,93 @@ LAB_142421e8f:
 
 // 142421EF0  LuaShared_LuaCall_DataModel_GetModel  (luashared/luashared_datamodel.cpp:106)
 
-int __cdecl LuaShared_LuaCall_DataModel_GetModel(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_DataModel_GetModel(lua_State *luaVM)
 
 {
   ushort uVar1;
   int iVar2;
   void *pvVar3;
-  char *pcVar4;
-  int iVar5;
+  char *path;
+  int iVar4;
   
-  iVar2 = lua_gettop(param_1);
-  iVar5 = 1;
+  iVar2 = lua_gettop(luaVM);
+  iVar4 = 1;
   if (iVar2 != 2) {
 LAB_142421f29:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: DataModel.GetModel( <parent_model>, <model_name> )");
+    luaL_error(luaVM,"USAGE: DataModel.GetModel( <parent_model>, <model_name> )");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) goto LAB_142421f29;
-  iVar2 = lua_isstring(param_1,2);
+  iVar2 = lua_isstring(luaVM,2);
   if (iVar2 == 0) goto LAB_142421f29;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_isuserdata(param_1,1);
+    iVar2 = lua_isuserdata(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isstring(param_1,2);
+      iVar2 = lua_isstring(luaVM,2);
       if (iVar2 != 0) {
-        pvVar3 = lua_touserdata(param_1,1);
-        pcVar4 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-        uVar1 = LUI_Model_GetModelFromPath((ushort)pvVar3,pcVar4);
+        pvVar3 = lua_touserdata(luaVM,1);
+        path = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+        uVar1 = LUI_Model_GetModelFromPath((ushort)pvVar3,path);
         if (uVar1 != 0) {
-          lua_pushlightuserdata(param_1,(void *)(ulonglong)uVar1);
+          lua_pushlightuserdata(luaVM,(void *)(ulonglong)uVar1);
           goto LAB_142421fa9;
         }
       }
     }
   }
-  iVar5 = 0;
+  iVar4 = 0;
 LAB_142421fa9:
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < iVar5) {
-    lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < iVar4) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar5;
+  return iVar4;
 }
 
 
 // 142422020  LuaShared_LuaCall_DataModel_GetModelForController  (luashared/luashared_datamodel.cpp:140)
 
-int __cdecl LuaShared_LuaCall_DataModel_GetModelForController(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_DataModel_GetModelForController(lua_State *luaVM)
 
 {
   ushort uVar1;
   int iVar2;
   int iVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   iVar3 = 1;
   if (iVar2 != 1) {
 LAB_142422049:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: DataModel.GetModelForController( <controller> )");
+    luaL_error(luaVM,"USAGE: DataModel.GetModelForController( <controller> )");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) goto LAB_142422049;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lua_isnumber(param_1,1);
+    iVar2 = lua_isnumber(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_tointeger32(param_1,1);
+      iVar2 = lua_tointeger32(luaVM,1);
       uVar1 = LUI_Model_GetModelForController(iVar2);
       if (uVar1 != 0) {
-        lua_pushlightuserdata(param_1,(void *)(ulonglong)uVar1);
+        lua_pushlightuserdata(luaVM,(void *)(ulonglong)uVar1);
         goto LAB_142422097;
       }
     }
   }
   iVar3 = 0;
 LAB_142422097:
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar3) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -223,185 +223,185 @@ LAB_142422097:
 
 // 142422100  LuaShared_LuaCall_DataModel_GetModelForOmnvar  (luashared/luashared_datamodel.cpp:173)
 
-int __cdecl LuaShared_LuaCall_DataModel_GetModelForOmnvar(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_DataModel_GetModelForOmnvar(lua_State *luaVM)
 
 {
   ushort uVar1;
   int iVar2;
-  uint uVar3;
-  char *pcVar4;
-  OmnvarDef *pOVar5;
-  int iVar6;
+  uint idx;
+  char *name;
+  OmnvarDef *omnvarDef;
+  int iVar3;
   
-  iVar2 = lua_gettop(param_1);
-  iVar6 = 1;
+  iVar2 = lua_gettop(luaVM);
+  iVar3 = 1;
   if (iVar2 != 2) {
 LAB_142422139:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: DataModel.GetModelForOmnvar( <omnvar_name>, <controller_index> )");
+    luaL_error(luaVM,"USAGE: DataModel.GetModelForOmnvar( <omnvar_name>, <controller_index> )");
   }
-  iVar2 = lua_isstring(param_1,1);
+  iVar2 = lua_isstring(luaVM,1);
   if (iVar2 == 0) goto LAB_142422139;
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) goto LAB_142422139;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_isstring(param_1,1);
+    iVar2 = lua_isstring(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        pcVar4 = lua_tolstring(param_1,1,(ulong64 *)0x0);
-        iVar2 = lua_tointeger32(param_1,2);
-        uVar3 = BG_Omnvar_GetIndexByName(pcVar4);
-        if (uVar3 != 0xffffffff) {
-          pOVar5 = BG_Omnvar_GetDef(uVar3);
-          uVar1 = LUI_Model_GetModelFromOmnvar(iVar2,pOVar5);
+        name = lua_tolstring(luaVM,1,(ulong64 *)0x0);
+        iVar2 = lua_tointeger32(luaVM,2);
+        idx = BG_Omnvar_GetIndexByName(name);
+        if (idx != 0xffffffff) {
+          omnvarDef = BG_Omnvar_GetDef(idx);
+          uVar1 = LUI_Model_GetModelFromOmnvar(iVar2,omnvarDef);
           if (uVar1 != 0) {
-            lua_pushlightuserdata(param_1,(void *)(ulonglong)uVar1);
+            lua_pushlightuserdata(luaVM,(void *)(ulonglong)uVar1);
             goto LAB_1424221d4;
           }
         }
       }
     }
   }
-  iVar6 = 0;
+  iVar3 = 0;
 LAB_1424221d4:
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < iVar6) {
-    lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar6;
+  return iVar3;
 }
 
 
 // 142422260  LuaShared_LuaCall_DataModel_GetModelValue  (luashared/luashared_datamodel.cpp:210)
 
-int __cdecl LuaShared_LuaCall_DataModel_GetModelValue(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_DataModel_GetModelValue(lua_State *luaVM)
 
 {
   bool bVar1;
-  ushort uVar2;
-  int iVar3;
-  LUIModelDataType LVar4;
-  void *pvVar5;
-  char *pcVar6;
-  int iVar7;
-  float fVar8;
+  ushort model;
+  int iVar2;
+  LUIModelDataType LVar3;
+  void *pvVar4;
+  char *str;
+  int iVar5;
+  float fVar6;
   
-  iVar3 = lua_gettop(param_1);
-  iVar7 = 1;
-  if (iVar3 != 1) {
+  iVar2 = lua_gettop(luaVM);
+  iVar5 = 1;
+  if (iVar2 != 1) {
 LAB_142422289:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: DataModel.GetModelValue( <model> )");
+    luaL_error(luaVM,"USAGE: DataModel.GetModelValue( <model> )");
   }
-  iVar3 = lua_isuserdata(param_1,1);
-  if (iVar3 == 0) goto LAB_142422289;
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 == 1) {
-    iVar3 = lua_isuserdata(param_1,1);
-    if (iVar3 != 0) {
-      pvVar5 = lua_touserdata(param_1,1);
-      uVar2 = (ushort)pvVar5;
-      if (uVar2 == 0) {
-        lua_pushnil(param_1);
+  iVar2 = lua_isuserdata(luaVM,1);
+  if (iVar2 == 0) goto LAB_142422289;
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 == 1) {
+    iVar2 = lua_isuserdata(luaVM,1);
+    if (iVar2 != 0) {
+      pvVar4 = lua_touserdata(luaVM,1);
+      model = (ushort)pvVar4;
+      if (model == 0) {
+        lua_pushnil(luaVM);
       }
       else {
-        LVar4 = LUI_Model_GetDataType(uVar2);
-        if (LVar4 == LUI_MODEL_DT_BOOL) {
-          bVar1 = LUI_Model_GetBool(uVar2);
-          lua_pushboolean(param_1,(uint)bVar1);
+        LVar3 = LUI_Model_GetDataType(model);
+        if (LVar3 == LUI_MODEL_DT_BOOL) {
+          bVar1 = LUI_Model_GetBool(model);
+          lua_pushboolean(luaVM,(uint)bVar1);
         }
-        else if (LVar4 == LUI_MODEL_DT_INT) {
-          iVar3 = LUI_Model_GetInt(uVar2);
-          lua_pushinteger(param_1,(longlong)iVar3);
+        else if (LVar3 == LUI_MODEL_DT_INT) {
+          iVar2 = LUI_Model_GetInt(model);
+          lua_pushinteger(luaVM,(longlong)iVar2);
         }
-        else if (LVar4 == LUI_MODEL_DT_REAL) {
-          fVar8 = LUI_Model_GetReal(uVar2);
-          lua_pushnumber(param_1,(double)fVar8);
+        else if (LVar3 == LUI_MODEL_DT_REAL) {
+          fVar6 = LUI_Model_GetReal(model);
+          lua_pushnumber(luaVM,(double)fVar6);
         }
-        else if (LVar4 == LUI_MODEL_DT_STRING) {
-          pcVar6 = LUI_Model_GetString(uVar2);
-          lua_pushstring(param_1,pcVar6);
+        else if (LVar3 == LUI_MODEL_DT_STRING) {
+          str = LUI_Model_GetString(model);
+          lua_pushstring(luaVM,str);
         }
         else {
-          lua_pushnil(param_1);
+          lua_pushnil(luaVM);
         }
       }
       goto LAB_142422375;
     }
   }
-  iVar7 = 0;
+  iVar5 = 0;
 LAB_142422375:
-  iVar3 = lua_gettop(param_1);
-  if (iVar3 < iVar7) {
-    lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < iVar5) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar7;
+  return iVar5;
 }
 
 
 // 142422400  LuaShared_LuaCall_DataModel_SetModelValue  (luashared/luashared_datamodel.cpp:267)
 
-int __cdecl LuaShared_LuaCall_DataModel_SetModelValue(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_DataModel_SetModelValue(lua_State *luaVM)
 
 {
   int iVar1;
   void *pvVar2;
-  char *pcVar3;
-  ushort uVar4;
-  float fVar5;
+  char *newValue;
+  ushort nodeIndex;
+  float newValue_00;
   
-  iVar1 = lua_gettop(param_1);
-  if ((iVar1 != 2) || (iVar1 = lua_isuserdata(param_1,1), iVar1 == 0)) {
+  iVar1 = lua_gettop(luaVM);
+  if ((iVar1 != 2) || (iVar1 = lua_isuserdata(luaVM,1), iVar1 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: DataModel.SetModelValue( <model>, <value> )");
+    luaL_error(luaVM,"USAGE: DataModel.SetModelValue( <model>, <value> )");
   }
-  iVar1 = lua_gettop(param_1);
-  if ((iVar1 == 2) && (iVar1 = lua_isuserdata(param_1,1), iVar1 != 0)) {
-    pvVar2 = lua_touserdata(param_1,1);
-    iVar1 = lua_type(param_1,2);
-    uVar4 = (ushort)pvVar2;
+  iVar1 = lua_gettop(luaVM);
+  if ((iVar1 == 2) && (iVar1 = lua_isuserdata(luaVM,1), iVar1 != 0)) {
+    pvVar2 = lua_touserdata(luaVM,1);
+    iVar1 = lua_type(luaVM,2);
+    nodeIndex = (ushort)pvVar2;
     if (iVar1 == 3) {
-      iVar1 = lua_tointeger32(param_1,2);
-      fVar5 = lua_tonumber32(param_1,2);
-      if (0.001 < ABS(fVar5 - (float)iVar1)) {
-        LUI_Model_SetReal(uVar4,fVar5);
+      iVar1 = lua_tointeger32(luaVM,2);
+      newValue_00 = lua_tonumber32(luaVM,2);
+      if (0.001 < ABS(newValue_00 - (float)iVar1)) {
+        LUI_Model_SetReal(nodeIndex,newValue_00);
       }
       else {
-        LUI_Model_SetInt(uVar4,iVar1);
+        LUI_Model_SetInt(nodeIndex,iVar1);
       }
     }
     else {
-      iVar1 = lua_type(param_1,2);
+      iVar1 = lua_type(luaVM,2);
       if (iVar1 == 1) {
-        iVar1 = lua_toboolean(param_1,2);
-        LUI_Model_SetBool(uVar4,iVar1 != 0);
+        iVar1 = lua_toboolean(luaVM,2);
+        LUI_Model_SetBool(nodeIndex,iVar1 != 0);
       }
       else {
-        iVar1 = lua_isstring(param_1,2);
+        iVar1 = lua_isstring(luaVM,2);
         if (iVar1 != 0) {
-          pcVar3 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-          LUI_Model_SetString(uVar4,pcVar3);
+          newValue = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+          LUI_Model_SetString(nodeIndex,newValue);
         }
       }
     }
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (-1 < iVar1) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -409,11 +409,11 @@ int __cdecl LuaShared_LuaCall_DataModel_SetModelValue(lua_State *param_1)
 
 // 1424225B0  LuaShared_RegisterDataModelFunctions  (luashared/luashared_datamodel.cpp:318)
 
-void __cdecl LuaShared_RegisterDataModelFunctions(lua_State *param_1)
+void __cdecl LuaShared_RegisterDataModelFunctions(lua_State *luaVM)
 
 {
-  luaL_register(param_1,"DataModel",s_dataModelFunctions);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"DataModel",s_dataModelFunctions);
+  lua_settop(luaVM,-2);
   return;
 }
 

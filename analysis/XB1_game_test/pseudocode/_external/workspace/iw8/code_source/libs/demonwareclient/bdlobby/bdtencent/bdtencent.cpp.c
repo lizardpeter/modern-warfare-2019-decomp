@@ -4,12 +4,12 @@
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdTencent * __thiscall bdTencent::bdTencent(bdTencent *this,bdRemoteTaskManager *param_1)
+bdTencent * __thiscall bdTencent::bdTencent(bdTencent *this,bdRemoteTaskManager *remoteTaskManager)
 
 {
   uint uVar1;
   
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   this->m_antibotSendInterval = 0x1e;
   uVar1 = bdPlatformTiming::getLoResTimeStamp();
   this->m_antibotLastMessageTime = uVar1;
@@ -35,13 +35,13 @@ void __thiscall bdTencent::~bdTencent(bdTencent *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTencent::verifyString(bdTencent *this,char *param_1,uint param_2,bdVerifyString *param_3)
+bdTencent::verifyString(bdTencent *this,char *str,uint length,bdVerifyString *verified)
 
 {
   bdLobbyErrorCode bVar1;
   undefined4 in_register_00000084;
-  uint uVar2;
-  char *pcVar3;
+  uint line;
+  char *format;
   undefined1 local_58 [16];
   bool local_48;
   bdReference<bdByteBuffer> local_40;
@@ -51,14 +51,14 @@ bdTencent::verifyString(bdTencent *this,char *param_1,uint param_2,bdVerifyStrin
   bdTaskResult **local_20;
   uint local_18;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  str[0] = '\0';
+  str[1] = '\0';
+  str[2] = '\0';
+  str[3] = '\0';
+  str[4] = '\0';
+  str[5] = '\0';
+  str[6] = '\0';
+  str[7] = '\0';
   bdTaskParams::bdTaskParams((bdTaskParams *)local_58,'G','\x01',0x400,0xffff);
   if ((local_28 == (bdTaskResult *)0x0) && (local_20 == (bdTaskResult **)0x0)) {
     local_18 = 1;
@@ -71,18 +71,18 @@ bdTencent::verifyString(bdTencent *this,char *param_1,uint param_2,bdVerifyStrin
     local_48 = false;
   }
   bdBufferParams::addString
-            ((bdBufferParams *)local_58,(char *)CONCAT44(in_register_00000084,param_2),
-             (ulonglong)param_3 & 0xffffffff);
+            ((bdBufferParams *)local_58,(char *)CONCAT44(in_register_00000084,length),
+             (ulonglong)verified & 0xffffffff);
   if ((local_38 == false) && (local_34 == 0)) {
 LAB_1436d8bd4:
     if (((local_48 == false) || (local_40.m_ptr == (bdByteBuffer *)0x0)) ||
        ((local_40.m_ptr)->m_data == (uchar *)0x0)) goto LAB_1436d8c1e;
     bVar1 = bdRemoteTaskManager::startTask
-                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)str,
                        (bdTaskParams *)local_58);
     if (bVar1 == BD_NO_ERROR) goto LAB_1436d8c63;
-    pcVar3 = "Failed to start task: Error %i";
-    uVar2 = 0x36;
+    format = "Failed to start task: Error %i";
+    line = 0x36;
   }
   else {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdLobbyCommon/bdBufferParams",
@@ -91,15 +91,15 @@ LAB_1436d8bd4:
                  "Did you forget to call arrayEnd() at the correct time (remaining = %u)?");
     if ((local_38 == false) && (local_34 == 0)) goto LAB_1436d8bd4;
 LAB_1436d8c1e:
-    pcVar3 = "Failed to write string %s into buffer";
-    uVar2 = 0x3b;
+    format = "Failed to write string %s into buffer";
+    line = 0x3b;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdTencent",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdtencent\\bdtencent.cpp"
-               ,"bdTencent::verifyString",uVar2,pcVar3);
+               ,"bdTencent::verifyString",line,format);
 LAB_1436d8c63:
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)str;
 }
 
 
@@ -108,13 +108,13 @@ LAB_1436d8c63:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTencent::sanitizeString(bdTencent *this,char *param_1,uint param_2,bdSanitizedString *param_3)
+bdTencent::sanitizeString(bdTencent *this,char *str,uint length,bdSanitizedString *verified)
 
 {
   bdLobbyErrorCode bVar1;
   undefined4 in_register_00000084;
-  uint uVar2;
-  char *pcVar3;
+  uint line;
+  char *format;
   undefined1 local_58 [16];
   bool local_48;
   bdReference<bdByteBuffer> local_40;
@@ -124,14 +124,14 @@ bdTencent::sanitizeString(bdTencent *this,char *param_1,uint param_2,bdSanitized
   bdTaskResult **local_20;
   uint local_18;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  str[0] = '\0';
+  str[1] = '\0';
+  str[2] = '\0';
+  str[3] = '\0';
+  str[4] = '\0';
+  str[5] = '\0';
+  str[6] = '\0';
+  str[7] = '\0';
   bdTaskParams::bdTaskParams((bdTaskParams *)local_58,'G','\x02',0x400,0xffff);
   if ((local_28 == (bdTaskResult *)0x0) && (local_20 == (bdTaskResult **)0x0)) {
     local_18 = 1;
@@ -144,18 +144,18 @@ bdTencent::sanitizeString(bdTencent *this,char *param_1,uint param_2,bdSanitized
     local_48 = false;
   }
   bdBufferParams::addString
-            ((bdBufferParams *)local_58,(char *)CONCAT44(in_register_00000084,param_2),
-             (ulonglong)param_3 & 0xffffffff);
+            ((bdBufferParams *)local_58,(char *)CONCAT44(in_register_00000084,length),
+             (ulonglong)verified & 0xffffffff);
   if ((local_38 == false) && (local_34 == 0)) {
 LAB_1436d84d4:
     if (((local_48 == false) || (local_40.m_ptr == (bdByteBuffer *)0x0)) ||
        ((local_40.m_ptr)->m_data == (uchar *)0x0)) goto LAB_1436d851e;
     bVar1 = bdRemoteTaskManager::startTask
-                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)str,
                        (bdTaskParams *)local_58);
     if (bVar1 == BD_NO_ERROR) goto LAB_1436d8563;
-    pcVar3 = "Failed to start task: Error %i";
-    uVar2 = 0x4f;
+    format = "Failed to start task: Error %i";
+    line = 0x4f;
   }
   else {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdLobbyCommon/bdBufferParams",
@@ -164,15 +164,15 @@ LAB_1436d84d4:
                  "Did you forget to call arrayEnd() at the correct time (remaining = %u)?");
     if ((local_38 == false) && (local_34 == 0)) goto LAB_1436d84d4;
 LAB_1436d851e:
-    pcVar3 = "Failed to write string %s into buffer";
-    uVar2 = 0x54;
+    format = "Failed to write string %s into buffer";
+    line = 0x54;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdTencent",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdtencent\\bdtencent.cpp"
-               ,"bdTencent::sanitizeString",uVar2,pcVar3);
+               ,"bdTencent::sanitizeString",line,format);
 LAB_1436d8563:
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)str;
 }
 
 
@@ -181,13 +181,13 @@ LAB_1436d8563:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTencent::getAASRecord(bdTencent *this,bdTencentAASRecord *param_1)
+bdTencent::getAASRecord(bdTencent *this,bdTencentAASRecord *result)
 
 {
   bdLobbyErrorCode bVar1;
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)result = 0;
   bdTaskParams::bdTaskParams(&local_58,'G','\x05',0x400,0xffff);
   if ((local_58.m_taskResults == (bdTaskResult *)0x0) &&
      (local_58.m_taskResultRefs == (bdTaskResult **)0x0)) {
@@ -201,14 +201,14 @@ bdTencent::getAASRecord(bdTencent *this,bdTencentAASRecord *param_1)
     local_58._padding_._0_1_ = 0;
   }
   bVar1 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_58);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)result,&local_58);
   if (bVar1 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdTencent",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdtencent\\bdtencent.cpp"
                  ,"bdTencent::getAASRecord",0x62,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)result;
 }
 
 
@@ -218,7 +218,7 @@ bdTencent::getAASRecord(bdTencent *this,bdTencentAASRecord *param_1)
 
 bdReference<bdRemoteTask> __thiscall
 bdTencent::getAASRecordsByUserID
-          (bdTencent *this,ulong64 *param_1,uint param_2,bdTencentAASRecord *param_3)
+          (bdTencent *this,ulong64 *userIDs,uint numUserIDs,bdTencentAASRecord *results)
 
 {
   uint uVar1;
@@ -226,18 +226,18 @@ bdTencent::getAASRecordsByUserID
   bool bVar3;
   bdLobbyErrorCode bVar4;
   ulong64 *puVar5;
-  uint uVar6;
-  ulonglong uVar7;
+  uint u;
+  ulonglong uVar6;
   undefined4 in_register_00000084;
   bdTaskParams local_68;
   
-  puVar5 = (ulong64 *)CONCAT44(in_register_00000084,param_2);
-  uVar7 = (ulonglong)param_3 & 0xffffffff;
-  *param_1 = 0;
+  puVar5 = (ulong64 *)CONCAT44(in_register_00000084,numUserIDs);
+  uVar6 = (ulonglong)results & 0xffffffff;
+  *userIDs = 0;
   bdTaskParams::bdTaskParams(&local_68,'G','\x06',0x400,0xffff);
-  uVar6 = (uint)param_3;
+  u = (uint)results;
   if ((local_68.m_taskResults != (bdTaskResult *)0x0) ||
-     (uVar1 = uVar6, local_68.m_taskResultRefs != (bdTaskResult **)0x0)) {
+     (uVar1 = u, local_68.m_taskResultRefs != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
                  ,"bdTaskParams::bindResults",0x25,
@@ -252,14 +252,14 @@ bdTencent::getAASRecordsByUserID
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,uVar6);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,u);
       local_68._padding_._0_1_ = '\x01';
       if (bVar3) goto LAB_1436d72a9;
     }
     local_68._padding_._0_1_ = '\0';
   }
 LAB_1436d72a9:
-  if (uVar6 != 0) {
+  if (u != 0) {
     do {
       cVar2 = (**(code **)(local_68._padding_ + 8))(&local_68,8,1);
       if (cVar2 != '\0') {
@@ -275,18 +275,18 @@ LAB_1436d72a9:
       }
 LAB_1436d72eb:
       puVar5 = puVar5 + 1;
-      uVar7 = uVar7 - 1;
-    } while (uVar7 != 0);
+      uVar6 = uVar6 - 1;
+    } while (uVar6 != 0);
   }
   bVar4 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_68);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)userIDs,&local_68);
   if (bVar4 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdTencent",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdtencent\\bdtencent.cpp"
                  ,"bdTencent::getAASRecordsByUserID",0x78,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userIDs;
 }
 
 
@@ -296,8 +296,8 @@ LAB_1436d72eb:
 
 bdReference<bdRemoteTask> __thiscall
 bdTencent::registerCodoID
-          (bdTencent *this,uchar *param_1,uchar *param_2,uint param_3,uchar *param_4,uint param_5,
-          uchar *param_6,uint param_7,char *param_8)
+          (bdTencent *this,uchar *codoID,uchar *codoIDSignature,uint clientVersion,uchar *extraData,
+          uint extraDataLen,uchar *loginSignature,uint loginSignatureLen,char *macAddr)
 
 {
   longlong *plVar1;
@@ -310,7 +310,7 @@ bdTencent::registerCodoID
   undefined4 in_stack_00000044;
   char *in_stack_00000050;
   uint uVar6;
-  char *pcVar7;
+  char *format;
   bdReference<bdRemoteTask> local_78;
   undefined8 local_70;
   undefined1 local_68 [16];
@@ -322,13 +322,14 @@ bdTencent::registerCodoID
   local_70 = 0xfffffffffffffffe;
   local_78.m_ptr = (bdRemoteTask *)0x0;
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'G','\x04',0x400,0xffff);
-  bdBufferParams::addBlob((bdBufferParams *)local_68,param_2,0x10);
+  bdBufferParams::addBlob((bdBufferParams *)local_68,codoIDSignature,0x10);
   if ((local_48 == false) && (local_44 == 0)) {
 LAB_1436d802a:
     if (((local_58 == false) || (local_50.m_ptr == (bdByteBuffer *)0x0)) ||
        ((local_50.m_ptr)->m_data == (uchar *)0x0)) goto LAB_1436d8208;
     bdBufferParams::addBlob
-              ((bdBufferParams *)local_68,(void *)CONCAT44(in_register_0000008c,param_3),0x10);
+              ((bdBufferParams *)local_68,(void *)CONCAT44(in_register_0000008c,clientVersion),0x10)
+    ;
     bVar3 = bdBufferParams::serializedOk((bdBufferParams *)local_68);
     if (bVar3) {
       cVar4 = (**(code **)(local_68._0_8_ + 8))(local_68,4,1);
@@ -337,7 +338,7 @@ LAB_1436d802a:
           local_44 = local_44 + -1;
         }
         if (local_58 != false) {
-          bVar3 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_4);
+          bVar3 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)extraData);
           local_58 = true;
           if (bVar3) goto LAB_1436d80c2;
         }
@@ -347,19 +348,21 @@ LAB_1436d80c2:
       bVar3 = bdBufferParams::serializedOk((bdBufferParams *)local_68);
       if (bVar3) {
         uVar6 = 0;
-        if ((uint)param_6 != 0) {
-          uVar6 = (uint)param_6;
+        if ((uint)loginSignature != 0) {
+          uVar6 = (uint)loginSignature;
         }
         bdBufferParams::addBlob
-                  ((bdBufferParams *)local_68,(void *)CONCAT44(in_stack_00000034,param_5),uVar6);
+                  ((bdBufferParams *)local_68,(void *)CONCAT44(in_stack_00000034,extraDataLen),uVar6
+                  );
         bVar3 = bdBufferParams::serializedOk((bdBufferParams *)local_68);
         if (bVar3) {
           uVar6 = 0;
-          if ((uint)param_8 != 0) {
-            uVar6 = (uint)param_8;
+          if ((uint)macAddr != 0) {
+            uVar6 = (uint)macAddr;
           }
           bdBufferParams::addBlob
-                    ((bdBufferParams *)local_68,(void *)CONCAT44(in_stack_00000044,param_7),uVar6);
+                    ((bdBufferParams *)local_68,
+                     (void *)CONCAT44(in_stack_00000044,loginSignatureLen),uVar6);
           bVar3 = bdBufferParams::serializedOk((bdBufferParams *)local_68);
           if (bVar3) {
             if (in_stack_00000050 == (char *)0x0) {
@@ -378,26 +381,26 @@ LAB_1436d80c2:
               }
               goto LAB_1436d8247;
             }
-            pcVar7 = "Could not write MAC Address to registerCodoID data";
+            format = "Could not write MAC Address to registerCodoID data";
             uVar6 = 0xb9;
           }
           else {
-            pcVar7 = "Could not write login signature to registerCodoID data";
+            format = "Could not write login signature to registerCodoID data";
             uVar6 = 0xaa;
           }
         }
         else {
-          pcVar7 = "Could not write extra registerCodoID data";
+          format = "Could not write extra registerCodoID data";
           uVar6 = 0xa3;
         }
       }
       else {
-        pcVar7 = "Could not write client version to task buffer";
+        format = "Could not write client version to task buffer";
         uVar6 = 0x9a;
       }
     }
     else {
-      pcVar7 = "Could not write codoID signature to task buffer";
+      format = "Could not write codoID signature to task buffer";
       uVar6 = 0x93;
     }
   }
@@ -408,14 +411,14 @@ LAB_1436d80c2:
                  "Did you forget to call arrayEnd() at the correct time (remaining = %u)?");
     if ((local_48 == false) && (local_44 == 0)) goto LAB_1436d802a;
 LAB_1436d8208:
-    pcVar7 = "Could not write codoID to task buffer";
+    format = "Could not write codoID to task buffer";
     uVar6 = 0x8c;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdTencent",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdtencent\\bdtencent.cpp"
-               ,"bdTencent::registerCodoID",uVar6,pcVar7);
+               ,"bdTencent::registerCodoID",uVar6,format);
 LAB_1436d8247:
-  *(bdRemoteTask **)param_1 = local_78.m_ptr;
+  *(bdRemoteTask **)codoID = local_78.m_ptr;
   if (local_78.m_ptr != (bdRemoteTask *)0x0) {
     LOCK();
     *(int *)&(local_78.m_ptr)->_padding_ = (int)(local_78.m_ptr)->_padding_ + 1;
@@ -432,7 +435,7 @@ LAB_1436d8247:
       (**(code **)(local_78.m_ptr)->_padding_)(local_78.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)codoID;
 }
 
 
@@ -440,13 +443,13 @@ LAB_1436d8247:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReference<bdRemoteTask> __thiscall bdTencent::tLog(bdTencent *this,char *param_1,uint param_2)
+bdReference<bdRemoteTask> __thiscall bdTencent::tLog(bdTencent *this,char *str,uint length)
 
 {
   bool in_R9B;
   
-  sendTLog(this,param_1,param_2,in_R9B);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  sendTLog(this,str,length,in_R9B);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)str;
 }
 
 
@@ -454,14 +457,13 @@ bdReference<bdRemoteTask> __thiscall bdTencent::tLog(bdTencent *this,char *param
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReference<bdRemoteTask> __thiscall
-bdTencent::tLogBatchSend(bdTencent *this,char *param_1,uint param_2)
+bdReference<bdRemoteTask> __thiscall bdTencent::tLogBatchSend(bdTencent *this,char *str,uint length)
 
 {
   bool in_R9B;
   
-  sendTLog(this,param_1,param_2,in_R9B);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  sendTLog(this,str,length,in_R9B);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)str;
 }
 
 
@@ -470,7 +472,7 @@ bdTencent::tLogBatchSend(bdTencent *this,char *param_1,uint param_2)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTencent::tlogBatchSendCompressed(bdTencent *this,uchar *param_1,uint param_2)
+bdTencent::tlogBatchSendCompressed(bdTencent *this,uchar *compressedStr,uint length)
 
 {
   bdLobbyErrorCode bVar1;
@@ -481,23 +483,23 @@ bdTencent::tlogBatchSendCompressed(bdTencent *this,uchar *param_1,uint param_2)
   bool local_38;
   int local_34;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  compressedStr[0] = '\0';
+  compressedStr[1] = '\0';
+  compressedStr[2] = '\0';
+  compressedStr[3] = '\0';
+  compressedStr[4] = '\0';
+  compressedStr[5] = '\0';
+  compressedStr[6] = '\0';
+  compressedStr[7] = '\0';
   bdTaskParams::bdTaskParams((bdTaskParams *)local_58,'G','\x0f',0x400,0xffff);
   bdBufferParams::addBlob
-            ((bdBufferParams *)local_58,(void *)CONCAT44(in_register_00000084,param_2),in_R9D);
+            ((bdBufferParams *)local_58,(void *)CONCAT44(in_register_00000084,length),in_R9D);
   if ((local_38 == false) && (local_34 == 0)) {
 LAB_1436d8941:
     if (((local_58[0x10] != false) && (local_40.m_ptr != (bdByteBuffer *)0x0)) &&
        ((local_40.m_ptr)->m_data != (uchar *)0x0)) {
       bVar1 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)compressedStr,
                          (bdTaskParams *)local_58);
       if (bVar1 != BD_NO_ERROR) {
         bdLogMessage(BD_LOG_WARNING,"warn/","bdTencent",
@@ -520,7 +522,7 @@ LAB_1436d8941:
                "Could not write compressed TLogs to buffer");
 LAB_1436d89fa:
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)compressedStr;
 }
 
 
@@ -529,7 +531,7 @@ LAB_1436d89fa:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTencent::sendTLog(bdTencent *this,char *param_1,uint param_2,bool param_3)
+bdTencent::sendTLog(bdTencent *this,char *str,uint length,bool batched)
 
 {
   bool bVar1;
@@ -538,48 +540,48 @@ bdTencent::sendTLog(bdTencent *this,char *param_1,uint param_2,bool param_3)
   undefined7 in_register_00000089;
   byte in_stack_00000028;
   uint uVar3;
-  char *pcVar4;
+  char *format;
   bdTaskParams local_58;
   
-  uVar3 = (uint)CONCAT71(in_register_00000089,param_3);
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  uVar3 = (uint)CONCAT71(in_register_00000089,batched);
+  str[0] = '\0';
+  str[1] = '\0';
+  str[2] = '\0';
+  str[3] = '\0';
+  str[4] = '\0';
+  str[5] = '\0';
+  str[6] = '\0';
+  str[7] = '\0';
   if (0x2000 < uVar3) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdTencent",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdtencent\\bdtencent.cpp"
                  ,"bdTencent::sendTLog",0x116,
                  "Failed to send message to TLog: string length (%u) exceeds BD_TENCENT_TLOG_MAX_LENGTH (%u)"
                 );
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)str;
   }
   bdTaskParams::bdTaskParams(&local_58,'G',(in_stack_00000028 ^ 1) * '\x04' + '\x03',0x400,0xffff);
   bdBufferParams::addString
-            ((bdBufferParams *)&local_58,(char *)CONCAT44(in_register_00000084,param_2),
+            ((bdBufferParams *)&local_58,(char *)CONCAT44(in_register_00000084,length),
              (ulonglong)(uVar3 + 1));
   bVar1 = bdBufferParams::serializedOk((bdBufferParams *)&local_58);
   if (bVar1) {
     bVar2 = bdRemoteTaskManager::startTask
-                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_58);
+                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)str,&local_58);
     if (bVar2 == BD_NO_ERROR) goto LAB_1436d8723;
-    pcVar4 = "Failed to start task: Error %i";
+    format = "Failed to start task: Error %i";
     uVar3 = 0x109;
   }
   else {
-    pcVar4 = "Failed to write string %s into buffer";
+    format = "Failed to write string %s into buffer";
     uVar3 = 0x10e;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdTencent",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdtencent\\bdtencent.cpp"
-               ,"bdTencent::sendTLog",uVar3,pcVar4);
+               ,"bdTencent::sendTLog",uVar3,format);
 LAB_1436d8723:
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)str;
 }
 
 
@@ -591,7 +593,7 @@ LAB_1436d8723:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTencent::antibotSendData(bdTencent *this,char *param_1,uint param_2)
+bdTencent::antibotSendData(bdTencent *this,char *data,uint length)
 
 {
   longlong *plVar1;
@@ -627,19 +629,19 @@ bdTencent::antibotSendData(bdTencent *this,char *param_1,uint param_2)
   local_ab78.m_ptr = (bdRemoteTask *)0x0;
   if (this->m_antibotSendInterval == 0) {
     this->m_antibotBatchTotalSize = 0;
-    param_1[0] = '\0';
-    param_1[1] = '\0';
-    param_1[2] = '\0';
-    param_1[3] = '\0';
-    param_1[4] = '\0';
-    param_1[5] = '\0';
-    param_1[6] = '\0';
-    param_1[7] = '\0';
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    data[0] = '\0';
+    data[1] = '\0';
+    data[2] = '\0';
+    data[3] = '\0';
+    data[4] = '\0';
+    data[5] = '\0';
+    data[6] = '\0';
+    data[7] = '\0';
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)data;
   }
-  local_ab70 = (bdFinishedTask *)param_1;
+  local_ab70 = (bdFinishedTask *)data;
   if (in_R9D < 0x8001) {
-    bdBase64::encode((schar *)CONCAT44(in_register_00000084,param_2),in_R9D,local_ab08,0xaaad);
+    bdBase64::encode((schar *)CONCAT44(in_register_00000084,length),in_R9D,local_ab08,0xaaad);
     bdHandleAssert(true,"s != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                    ,"bdStrlen",0x110,"null ptr in bdStrlen");
@@ -750,9 +752,9 @@ bdTencent::antibotSendData(bdTencent *this,char *param_1,uint param_2)
           *(int *)&pbVar8->_padding_ = (int)pbVar8->_padding_ + 1;
           UNLOCK();
         }
-        *(bdRemoteTask **)param_1 = pbVar8;
+        *(bdRemoteTask **)data = pbVar8;
         if (pbVar8 == (bdRemoteTask *)0x0) {
-          return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+          return (bdReference<bdRemoteTask>)(bdRemoteTask *)data;
         }
         LOCK();
         *(int *)&pbVar8->_padding_ = (int)pbVar8->_padding_ + 1;
@@ -788,7 +790,7 @@ bdTencent::antibotSendData(bdTencent *this,char *param_1,uint param_2)
                      ,"bdTencent::antibotSendData",0x179,"Failed to write antibot data into buffer")
         ;
       }
-      *(bdRemoteTask **)param_1 = local_ab78.m_ptr;
+      *(bdRemoteTask **)data = local_ab78.m_ptr;
       if (local_ab78.m_ptr != (bdRemoteTask *)0x0) {
         LOCK();
         *(int *)&(local_ab78.m_ptr)->_padding_ = (int)(local_ab78.m_ptr)->_padding_ + 1;
@@ -801,31 +803,31 @@ bdTencent::antibotSendData(bdTencent *this,char *param_1,uint param_2)
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdtencent\\bdtencent.cpp"
                    ,"bdTencent::antibotSendData",0x147,"Tencent antibot data batch buffer overflow."
                   );
-      param_1[0] = '\0';
-      param_1[1] = '\0';
-      param_1[2] = '\0';
-      param_1[3] = '\0';
-      param_1[4] = '\0';
-      param_1[5] = '\0';
-      param_1[6] = '\0';
-      param_1[7] = '\0';
+      data[0] = '\0';
+      data[1] = '\0';
+      data[2] = '\0';
+      data[3] = '\0';
+      data[4] = '\0';
+      data[5] = '\0';
+      data[6] = '\0';
+      data[7] = '\0';
     }
   }
   else {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdTencent",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdtencent\\bdtencent.cpp"
                  ,"bdTencent::antibotSendData",0x139,"Tencent antibot data too large.");
-    param_1[0] = '\0';
-    param_1[1] = '\0';
-    param_1[2] = '\0';
-    param_1[3] = '\0';
-    param_1[4] = '\0';
-    param_1[5] = '\0';
-    param_1[6] = '\0';
-    param_1[7] = '\0';
+    data[0] = '\0';
+    data[1] = '\0';
+    data[2] = '\0';
+    data[3] = '\0';
+    data[4] = '\0';
+    data[5] = '\0';
+    data[6] = '\0';
+    data[7] = '\0';
   }
   if (local_ab78.m_ptr == (bdRemoteTask *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)data;
   }
   LOCK();
   plVar1 = &(local_ab78.m_ptr)->_padding_;
@@ -836,7 +838,7 @@ LAB_1436d6687:
   if ((iVar12 == 1) && (local_ab78.m_ptr != (bdRemoteTask *)0x0)) {
     (**(code **)(local_ab78.m_ptr)->_padding_)(local_ab78.m_ptr,1);
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)data;
 }
 
 
@@ -845,18 +847,18 @@ LAB_1436d6687:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTencent::antibotSendDataImmediately(bdTencent *this,char *param_1,uint param_2)
+bdTencent::antibotSendDataImmediately(bdTencent *this,char *data,uint length)
 
 {
   uint uVar1;
   
   uVar1 = this->m_antibotLastMessageTime;
   this->m_antibotLastMessageTime = 0;
-  antibotSendData(this,param_1,param_2);
-  if (*(longlong *)param_1 == 0) {
+  antibotSendData(this,data,length);
+  if (*(longlong *)data == 0) {
     this->m_antibotLastMessageTime = uVar1;
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)data;
 }
 
 
@@ -864,23 +866,23 @@ bdTencent::antibotSendDataImmediately(bdTencent *this,char *param_1,uint param_2
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReference<bdRemoteTask> __thiscall bdTencent::doLogoff(bdTencent *this,uint param_1)
+bdReference<bdRemoteTask> __thiscall bdTencent::doLogoff(bdTencent *this,uint offlineReason)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar4;
+  bdRemoteTask *newTask;
   undefined8 in_R8;
-  undefined7 uVar5;
+  undefined7 uVar4;
   bdTaskParams local_58;
   
-  pbVar4 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar4->_padding_ = 0;
-  uVar5 = (undefined7)((ulonglong)in_R8 >> 8);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,offlineReason);
+  newTask->_padding_ = 0;
+  uVar4 = (undefined7)((ulonglong)in_R8 >> 8);
   bdTaskParams::bdTaskParams(&local_58,'G','\t',0x400,0xffff);
-  cVar1 = (**(code **)(local_58._padding_ + 8))(&local_58,4,CONCAT71(uVar5,1));
+  cVar1 = (**(code **)(local_58._padding_ + 8))(&local_58,4,CONCAT71(uVar4,1));
   if (cVar1 != '\0') {
     if ((char)local_58._padding_ != '\0') {
       local_58._padding_._4_4_ = local_58._padding_._4_4_ + -1;
@@ -899,7 +901,7 @@ LAB_1436d6eb2:
         ((bdByteBuffer *)local_58._padding_ != (bdByteBuffer *)0x0)) &&
        (*(uchar **)(local_58._padding_ + 0x18) != (uchar *)0x0)) {
       bVar3 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar4,&local_58);
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,&local_58);
       if (bVar3 != BD_NO_ERROR) {
         bdLogMessage(BD_LOG_WARNING,"warn/","bdTencent",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdtencent\\bdtencent.cpp"
@@ -920,7 +922,7 @@ LAB_1436d6eb2:
                ,"bdTencent::doLogoff",0x1a4,"Failed to serialize the task buffer.");
 LAB_1436d6f6b:
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)pbVar4;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -930,8 +932,8 @@ LAB_1436d6f6b:
 
 bdReference<bdRemoteTask> __thiscall
 bdTencent::getClientDecidedRewards
-          (bdTencent *this,bdTencentClientDecidedRewardRequest *param_1,
-          bdTencentClientDecidedRewardResponse *param_2)
+          (bdTencent *this,bdTencentClientDecidedRewardRequest *request,
+          bdTencentClientDecidedRewardResponse *response)
 
 {
   longlong *plVar1;
@@ -943,14 +945,14 @@ bdTencent::getClientDecidedRewards
   local_res10[0].m_ptr = (bdStructBufferTask *)0x0;
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,local_res10,'G','\x11',
-                     (bdStructBufferSerializable *)param_2,in_R9,(bdLobbyService *)0x0);
+                     (bdStructBufferSerializable *)response,in_R9,(bdLobbyService *)0x0);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdTencent",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdtencent\\bdtencent.cpp"
                  ,"bdTencent::getClientDecidedRewards",0x1b7,
                  "Failed to start getClientDecidedRewards task: Error %d");
   }
-  *(bdStructBufferTask **)param_1 = local_res10[0].m_ptr;
+  *(bdStructBufferTask **)request = local_res10[0].m_ptr;
   if (local_res10[0].m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10[0].m_ptr)->_padding_ = (int)(local_res10[0].m_ptr)->_padding_ + 1;
@@ -964,7 +966,7 @@ bdTencent::getClientDecidedRewards
       (**(code **)(local_res10[0].m_ptr)->_padding_)(local_res10[0].m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -998,7 +1000,7 @@ bdReference<bdRemoteTask> __thiscall bdTencent::claimRewards(bdTencent *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTencent::claimClientDecidedRewards(bdTencent *this,char **param_1,uint param_2)
+bdTencent::claimClientDecidedRewards(bdTencent *this,char **eventCode,uint numRewards)
 
 {
   longlong *plVar1;
@@ -1019,7 +1021,7 @@ bdTencent::claimClientDecidedRewards(bdTencent *this,char **param_1,uint param_2
   bool local_38;
   int local_34;
   
-  puVar6 = (undefined8 *)CONCAT44(in_register_00000084,param_2);
+  puVar6 = (undefined8 *)CONCAT44(in_register_00000084,numRewards);
   local_60 = 0xfffffffffffffffe;
   uVar7 = (ulonglong)in_R9D;
   uVar8 = (undefined7)((ulonglong)puVar6 >> 8);
@@ -1060,7 +1062,7 @@ LAB_1436d692d:
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdtencent\\bdtencent.cpp"
                    ,"bdTencent::claimClientDecidedRewards",0x1db,"Failed to start task: Error %i");
     }
-    *param_1 = (char *)local_68.m_ptr;
+    *eventCode = (char *)local_68.m_ptr;
     if (local_68.m_ptr != (bdRemoteTask *)0x0) {
       LOCK();
       *(int *)&(local_68.m_ptr)->_padding_ = (int)(local_68.m_ptr)->_padding_ + 1;
@@ -1083,10 +1085,10 @@ LAB_1436d692d:
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdtencent\\bdtencent.cpp"
                  ,"bdTencent::claimClientDecidedRewards",0x1e1,
                  "Failed to serialize the task buffer.");
-    *param_1 = (char *)0x0;
+    *eventCode = (char *)0x0;
   }
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)eventCode;
 }
 
 
@@ -1095,7 +1097,8 @@ LAB_1436d692d:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTencent::getCumulativeRewards(bdTencent *this,bdTencentCumulativeReward *param_1,uint param_2)
+bdTencent::getCumulativeRewards
+          (bdTencent *this,bdTencentCumulativeReward *results,uint maxNumResults)
 
 {
   bdTaskResult *pbVar1;
@@ -1107,8 +1110,8 @@ bdTencent::getCumulativeRewards(bdTencent *this,bdTencentCumulativeReward *param
   uint in_R9D;
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
-  uVar5 = (undefined7)(CONCAT44(in_register_00000084,param_2) >> 8);
+  *(undefined8 *)results = 0;
+  uVar5 = (undefined7)(CONCAT44(in_register_00000084,maxNumResults) >> 8);
   bdTaskParams::bdTaskParams(&local_58,'G','\r',0x400,0xffff);
   cVar2 = (**(code **)(local_58._padding_ + 8))(&local_58,4,CONCAT71(uVar5,1));
   if (cVar2 != '\0') {
@@ -1124,7 +1127,7 @@ bdTencent::getCumulativeRewards(bdTencent *this,bdTencentCumulativeReward *param
   }
 LAB_1436d75a2:
   if ((local_58.m_taskResults != (bdTaskResult *)0x0) ||
-     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_00000084,param_2),
+     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_00000084,maxNumResults),
      local_58.m_taskResultRefs != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
@@ -1135,14 +1138,14 @@ LAB_1436d75a2:
   }
   local_58.m_taskResults = pbVar1;
   bVar4 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_58);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)results,&local_58);
   if (bVar4 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdTencent",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdtencent\\bdtencent.cpp"
                  ,"bdTencent::getCumulativeRewards",0x1f6,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)results;
 }
 
 
@@ -1150,32 +1153,33 @@ LAB_1436d75a2:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdReference<bdRemoteTask> __thiscall bdTencent::claimCumulativeReward(bdTencent *this,char *param_1)
+bdReference<bdRemoteTask> __thiscall
+bdTencent::claimCumulativeReward(bdTencent *this,char *eventCode)
 
 {
   bdLobbyErrorCode bVar1;
   char *in_R8;
   bdTaskParams local_58;
   
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  eventCode[0] = '\0';
+  eventCode[1] = '\0';
+  eventCode[2] = '\0';
+  eventCode[3] = '\0';
+  eventCode[4] = '\0';
+  eventCode[5] = '\0';
+  eventCode[6] = '\0';
+  eventCode[7] = '\0';
   bdTaskParams::bdTaskParams(&local_58,'G','\x0e',0x400,0xffff);
   bdBufferParams::addString((bdBufferParams *)&local_58,in_R8,0x2d);
   bVar1 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_58);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)eventCode,&local_58);
   if (bVar1 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdTencent",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdtencent\\bdtencent.cpp"
                  ,"bdTencent::claimCumulativeReward",0x209,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)eventCode;
 }
 
 
@@ -1183,10 +1187,10 @@ bdReference<bdRemoteTask> __thiscall bdTencent::claimCumulativeReward(bdTencent 
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall bdTencent::setAntibotSendDataInterval(bdTencent *this,uint param_1)
+void __thiscall bdTencent::setAntibotSendDataInterval(bdTencent *this,uint interval)
 
 {
-  this->m_antibotSendInterval = param_1;
+  this->m_antibotSendInterval = interval;
   return;
 }
 
@@ -1196,7 +1200,7 @@ void __thiscall bdTencent::setAntibotSendDataInterval(bdTencent *this,uint param
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTencent::redeemNameChange(bdTencent *this,uint param_1,char *param_2,uint param_3)
+bdTencent::redeemNameChange(bdTencent *this,uint itemID,char *desiredName,uint desiredNameLength)
 
 {
   longlong *plVar1;
@@ -1209,28 +1213,28 @@ bdTencent::redeemNameChange(bdTencent *this,uint param_1,char *param_2,uint para
   char *pcVar7;
   undefined7 uVar8;
   undefined4 in_register_0000008c;
-  char *pcVar9;
+  char *str;
   bdReference<bdRemoteTask> local_res20;
   int in_stack_00000028;
-  uint uVar10;
+  uint line;
   undefined1 local_68 [16];
   bool local_58;
   bdReference<bdByteBuffer> local_50;
   bool local_48;
   int local_44;
   
-  pcVar9 = (char *)CONCAT44(in_register_0000008c,param_3);
-  pbVar6 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  str = (char *)CONCAT44(in_register_0000008c,desiredNameLength);
+  pbVar6 = (bdRemoteTask *)CONCAT44(in_register_00000014,itemID);
   pcVar7 = 
   "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
   ;
-  bdHandleAssert(pcVar9 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(str != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   lVar5 = -1;
   do {
     lVar5 = lVar5 + 1;
-  } while (pcVar9[lVar5] != '\0');
+  } while (str[lVar5] != '\0');
   if (in_stack_00000028 == (int)lVar5) {
     if ((int)lVar5 - 1U < 0x40) {
       uVar8 = (undefined7)((ulonglong)pcVar7 >> 8);
@@ -1241,14 +1245,14 @@ bdTencent::redeemNameChange(bdTencent *this,uint param_1,char *param_2,uint para
           local_44 = local_44 + -1;
         }
         if (local_58 != false) {
-          bVar3 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)param_2);
+          bVar3 = bdByteBuffer::writeUInt32(local_50.m_ptr,(uint)desiredName);
           local_58 = true;
           if (bVar3) goto LAB_1436d7c04;
         }
         local_58 = false;
       }
 LAB_1436d7c04:
-      bdBufferParams::addString((bdBufferParams *)local_68,pcVar9,0x40);
+      bdBufferParams::addString((bdBufferParams *)local_68,str,0x40);
       bVar3 = bdBufferParams::serializedOk((bdBufferParams *)local_68);
       if (bVar3) {
         local_res20.m_ptr = (bdRemoteTask *)0x0;
@@ -1287,15 +1291,15 @@ LAB_1436d7c04:
       return (bdReference<bdRemoteTask>)pbVar6;
     }
     pcVar7 = "Desired name for name change is an invalid length.";
-    uVar10 = 0x223;
+    line = 0x223;
   }
   else {
     pcVar7 = "Desired Name actual and provided lengths do not match.";
-    uVar10 = 0x21d;
+    line = 0x21d;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdTencent",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdtencent\\bdtencent.cpp"
-               ,"bdTencent::redeemNameChange",uVar10,pcVar7);
+               ,"bdTencent::redeemNameChange",line,pcVar7);
   pbVar6->_padding_ = 0;
   return (bdReference<bdRemoteTask>)pbVar6;
 }
@@ -1306,7 +1310,7 @@ LAB_1436d7c04:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTencent::redeemTeamNameChange(bdTencent *this,bdTencentRedeemTeamNameChangeRequest *param_1)
+bdTencent::redeemTeamNameChange(bdTencent *this,bdTencentRedeemTeamNameChangeRequest *request)
 
 {
   longlong *plVar1;
@@ -1325,7 +1329,7 @@ bdTencent::redeemTeamNameChange(bdTencent *this,bdTencentRedeemTeamNameChangeReq
                  ,"bdTencent::redeemTeamNameChange",0x247,
                  "Failed to start team name change task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_res10[0].m_ptr;
+  *(bdStructBufferTask **)request = local_res10[0].m_ptr;
   if (local_res10[0].m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10[0].m_ptr)->_padding_ = (int)(local_res10[0].m_ptr)->_padding_ + 1;
@@ -1339,7 +1343,7 @@ bdTencent::redeemTeamNameChange(bdTencent *this,bdTencentRedeemTeamNameChangeReq
       (**(code **)(local_res10[0].m_ptr)->_padding_)(local_res10[0].m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -1348,30 +1352,30 @@ bdTencent::redeemTeamNameChange(bdTencent *this,bdTencentRedeemTeamNameChangeReq
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdTencent::makeTSSQuery(bdTencent *this,bdTSSQueryType param_1,uint param_2)
+bdTencent::makeTSSQuery(bdTencent *this,bdTSSQueryType queryType,uint clientVersion)
 
 {
   char cVar1;
   bool bVar2;
   bdLobbyErrorCode bVar3;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar4;
+  bdRemoteTask *newTask;
   undefined4 in_register_00000084;
-  undefined7 uVar5;
+  undefined7 uVar4;
   uint in_R9D;
   bdTaskParams local_68;
   
-  pbVar4 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
-  pbVar4->_padding_ = 0;
-  uVar5 = (undefined7)(CONCAT44(in_register_00000084,param_2) >> 8);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,queryType);
+  newTask->_padding_ = 0;
+  uVar4 = (undefined7)(CONCAT44(in_register_00000084,clientVersion) >> 8);
   bdTaskParams::bdTaskParams(&local_68,'G','\x12',0x400,0xffff);
-  cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,4,CONCAT71(uVar5,1));
+  cVar1 = (**(code **)(local_68._padding_ + 8))(&local_68,4,CONCAT71(uVar4,1));
   if (cVar1 != '\0') {
     if ((char)local_68._padding_ != '\0') {
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,param_2);
+      bVar2 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,clientVersion);
       local_68._padding_._0_1_ = '\x01';
       if (bVar2) goto LAB_1436d79eb;
     }
@@ -1392,14 +1396,14 @@ LAB_1436d79eb:
   }
 LAB_1436d7a28:
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar4,&local_68);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,&local_68);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdTencent",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdtencent\\bdtencent.cpp"
                  ,"bdTencent::makeTSSQuery",0x259,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)pbVar4;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -1409,7 +1413,7 @@ LAB_1436d7a28:
 
 bdReference<bdRemoteTask> __thiscall
 bdTencent::getZoneIDsForUserIDs
-          (bdTencent *this,ulong64 *param_1,bdTencentUserIDZoneID *param_2,uint param_3)
+          (bdTencent *this,ulong64 *userIDs,bdTencentUserIDZoneID *results,uint numUserIDs)
 
 {
   bdTaskResult *pbVar1;
@@ -1422,8 +1426,8 @@ bdTencent::getZoneIDsForUserIDs
   uint in_stack_00000028;
   bdTaskParams local_78;
   
-  *param_1 = 0;
-  uVar6 = (undefined7)((ulonglong)param_2 >> 8);
+  *userIDs = 0;
+  uVar6 = (undefined7)((ulonglong)results >> 8);
   bdTaskParams::bdTaskParams(&local_78,'G','\x13',0x400,0xffff);
   cVar2 = (**(code **)(local_78._padding_ + 8))(&local_78,4,CONCAT71(uVar6,1));
   uVar5 = (ulonglong)in_stack_00000028;
@@ -1447,19 +1451,19 @@ LAB_1436d77a2:
           local_78._padding_._4_4_ = local_78._padding_._4_4_ + -1;
         }
         if ((char)local_78._padding_ != '\0') {
-          bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_78._padding_,*(ulong64 *)param_2);
+          bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_78._padding_,*(ulong64 *)results);
           local_78._padding_._0_1_ = '\x01';
           if (bVar3) goto LAB_1436d77e7;
         }
         local_78._padding_._0_1_ = '\0';
       }
 LAB_1436d77e7:
-      param_2 = (bdTencentUserIDZoneID *)&param_2->field_0x8;
+      results = (bdTencentUserIDZoneID *)&results->field_0x8;
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
   if ((local_78.m_taskResults != (bdTaskResult *)0x0) ||
-     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_0000008c,param_3),
+     (pbVar1 = (bdTaskResult *)CONCAT44(in_register_0000008c,numUserIDs),
      local_78.m_taskResultRefs != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
@@ -1470,14 +1474,14 @@ LAB_1436d77e7:
   }
   local_78.m_taskResults = pbVar1;
   bVar4 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_78);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)userIDs,&local_78);
   if (bVar4 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdTencent",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdtencent\\bdtencent.cpp"
                  ,"bdTencent::getZoneIDsForUserIDs",0x26e,"Failed to start task: Error %i");
   }
   bdTaskParams::~bdTaskParams(&local_78);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userIDs;
 }
 
 

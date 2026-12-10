@@ -42,19 +42,19 @@ bdLoginStatus * __thiscall bdLoginStatus::bdLoginStatus(bdLoginStatus *this)
 // 1436515D0  bdLoginStatus  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginstatus.cpp:19)
 
 bdLoginStatus * __thiscall
-bdLoginStatus::bdLoginStatus(bdLoginStatus *this,char *param_1,bdLoginStatusCode *param_2)
+bdLoginStatus::bdLoginStatus(bdLoginStatus *this,char *messageInfo,bdLoginStatusCode *code)
 
 {
   this->_padding_ = (longlong)&_vftable_;
   bdStopwatch::bdStopwatch(&this->m_loginTimer);
   bdLoginQueueRecord::bdLoginQueueRecord(&this->m_loginQueueInfo);
   this->m_finishedFlow = false;
-  updateLoginStatusCode(this,*param_2);
+  updateLoginStatusCode(this,*code);
   bdHandleAssert(this->m_loginStatusMessage != (char *)0x0,"(m_loginStatusMessage != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginstatus.cpp"
                  ,"bdLoginStatus::bdLoginStatus",0x15,
                  "Attempted bdLoginStatus instantiation with invalid message.");
-  bdStrlcpy(this->m_loginStatusMessage,param_1,0x400);
+  bdStrlcpy(this->m_loginStatusMessage,messageInfo,0x400);
   return this;
 }
 
@@ -117,10 +117,10 @@ bool __thiscall bdLoginStatus::finishedFlow(bdLoginStatus *this)
 
 // 1436518E0  setFinishedFlow  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginstatus.cpp:55)
 
-void __thiscall bdLoginStatus::setFinishedFlow(bdLoginStatus *this,bool param_1)
+void __thiscall bdLoginStatus::setFinishedFlow(bdLoginStatus *this,bool finished)
 
 {
-  this->m_finishedFlow = param_1;
+  this->m_finishedFlow = finished;
   return;
 }
 
@@ -138,37 +138,37 @@ void __thiscall bdLoginStatus::startLoginTimer(bdLoginStatus *this)
 // 143651900  updateLoginStatus  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginstatus.cpp:65)
 
 void __thiscall
-bdLoginStatus::updateLoginStatus(bdLoginStatus *this,char *param_1,bdLoginStatusCode param_2)
+bdLoginStatus::updateLoginStatus(bdLoginStatus *this,char *messageInfo,bdLoginStatusCode code)
 
 {
-  bdHandleAssert(param_1 != (char *)0x0,"(messageInfo != BD_NULL)",
+  bdHandleAssert(messageInfo != (char *)0x0,"(messageInfo != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginstatus.cpp"
                  ,"bdLoginStatus::updateLoginStatus",0x42,
                  "Must provide valid message to update login status!");
-  updateLoginStatusCode(this,param_2);
-  bdStrlcpy(this->m_loginStatusMessage,param_1,0x400);
+  updateLoginStatusCode(this,code);
+  bdStrlcpy(this->m_loginStatusMessage,messageInfo,0x400);
   return;
 }
 
 
 // 143651A30  updateLoginStatusMessage  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginstatus.cpp:72)
 
-void __thiscall bdLoginStatus::updateLoginStatusMessage(bdLoginStatus *this,char *param_1)
+void __thiscall bdLoginStatus::updateLoginStatusMessage(bdLoginStatus *this,char *messageInfo)
 
 {
-  bdStrlcpy(this->m_loginStatusMessage,param_1,0x400);
+  bdStrlcpy(this->m_loginStatusMessage,messageInfo,0x400);
   return;
 }
 
 
 // 1436519A0  updateLoginStatusCode  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdloginstatus.cpp:82)
 
-void __thiscall bdLoginStatus::updateLoginStatusCode(bdLoginStatus *this,bdLoginStatusCode param_1)
+void __thiscall bdLoginStatus::updateLoginStatusCode(bdLoginStatus *this,bdLoginStatusCode code)
 
 {
   this->m_lastSuccesfulCode = this->m_loginStatusCode;
-  this->m_loginStatusCode = param_1;
-  if (param_1 - FAILED < 2) {
+  this->m_loginStatusCode = code;
+  if (code - FAILED < 2) {
     bdStopwatch::getElapsedTimeInSeconds(&this->m_loginTimer);
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdloginstatus.cpp"

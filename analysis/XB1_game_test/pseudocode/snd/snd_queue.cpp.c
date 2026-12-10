@@ -2,172 +2,171 @@
 
 // 1427637B0  SND_QueueBuffersInit  (snd/snd_queue.cpp:13)
 
-void __cdecl SND_QueueBuffersInit(SndQueueBuffers *param_1)
+void __cdecl SND_QueueBuffersInit(SndQueueBuffers *buffers)
 
 {
   int iVar1;
-  void *pvVar2;
-  int iVar3;
-  SndQueueBuffers **ppSVar4;
+  void *mutex;
+  int iVar2;
+  SndQueueBuffers **ppSVar3;
   
-  memset(param_1,0,0x101010);
-  pvVar2 = NewMutex();
-  param_1->mutex = pvVar2;
-  LockMutex(pvVar2);
-  ppSVar4 = &param_1->buffers[1].buffers;
-  iVar3 = 2;
+  memset(buffers,0,0x101010);
+  mutex = NewMutex();
+  buffers->mutex = mutex;
+  LockMutex(mutex);
+  ppSVar3 = &buffers->buffers[1].buffers;
+  iVar2 = 2;
   do {
-    ppSVar4[-0x405] = (SndQueueBuffers *)param_1->freeList;
-    param_1->freeList = param_1->buffers + (iVar3 + -2);
-    ppSVar4[-0x404] = param_1;
-    memset(param_1->buffers[iVar3 + -2].data,0x11111111,0x2000);
-    ppSVar4[-1] = (SndQueueBuffers *)param_1->freeList;
-    param_1->freeList = param_1->buffers + (iVar3 + -1);
-    *ppSVar4 = param_1;
-    memset(param_1->buffers[iVar3 + -1].data,0x11111111,0x2000);
-    ppSVar4[0x403] = (SndQueueBuffers *)param_1->freeList;
-    param_1->freeList = param_1->buffers + iVar3;
-    ppSVar4[0x404] = param_1;
-    memset(param_1->buffers[iVar3].data,0x11111111,0x2000);
-    ppSVar4[0x807] = (SndQueueBuffers *)param_1->freeList;
-    param_1->freeList = param_1->buffers + (iVar3 + 1);
-    ppSVar4[0x808] = param_1;
-    memset(param_1->buffers[iVar3 + 1].data,0x11111111,0x2000);
-    ppSVar4[0xc0b] = (SndQueueBuffers *)param_1->freeList;
-    param_1->freeList = param_1->buffers + (iVar3 + 2);
-    ppSVar4[0xc0c] = param_1;
-    memset(param_1->buffers[iVar3 + 2].data,0x11111111,0x2000);
-    ppSVar4[0x100f] = (SndQueueBuffers *)param_1->freeList;
-    param_1->freeList = param_1->buffers + (iVar3 + 3);
-    ppSVar4[0x1010] = param_1;
-    memset(param_1->buffers[iVar3 + 3].data,0x11111111,0x2000);
-    ppSVar4[0x1413] = (SndQueueBuffers *)param_1->freeList;
-    param_1->freeList = param_1->buffers + (iVar3 + 4);
-    ppSVar4[0x1414] = param_1;
-    memset(param_1->buffers[iVar3 + 4].data,0x11111111,0x2000);
-    ppSVar4[0x1817] = (SndQueueBuffers *)param_1->freeList;
-    param_1->freeList = param_1->buffers + (iVar3 + 5);
-    ppSVar4[0x1818] = param_1;
-    memset(param_1->buffers[iVar3 + 5].data,0x11111111,0x2000);
-    ppSVar4[0x1c1b] = (SndQueueBuffers *)param_1->freeList;
-    param_1->freeList = param_1->buffers + (iVar3 + 6);
-    ppSVar4[0x1c1c] = param_1;
-    memset(param_1->buffers[iVar3 + 6].data,0x11111111,0x2000);
-    ppSVar4[0x201f] = (SndQueueBuffers *)param_1->freeList;
-    param_1->freeList = param_1->buffers + (iVar3 + 7);
-    ppSVar4[0x2020] = param_1;
-    memset(param_1->buffers[iVar3 + 7].data,0x11111111,0x2000);
-    ppSVar4[0x2423] = (SndQueueBuffers *)param_1->freeList;
-    param_1->freeList = param_1->buffers + (iVar3 + 8);
-    ppSVar4[0x2424] = param_1;
-    memset(param_1->buffers[iVar3 + 8].data,0x11111111,0x2000);
-    ppSVar4[0x2827] = (SndQueueBuffers *)param_1->freeList;
-    param_1->freeList = param_1->buffers + (iVar3 + 9);
-    ppSVar4[0x2828] = param_1;
-    memset(param_1->buffers[iVar3 + 9].data,0x11111111,0x2000);
-    ppSVar4[0x2c2b] = (SndQueueBuffers *)param_1->freeList;
-    param_1->freeList = param_1->buffers + (iVar3 + 10);
-    ppSVar4[0x2c2c] = param_1;
-    memset(param_1->buffers[iVar3 + 10].data,0x11111111,0x2000);
-    ppSVar4[0x302f] = (SndQueueBuffers *)param_1->freeList;
-    param_1->freeList = param_1->buffers + (iVar3 + 0xb);
-    ppSVar4[0x3030] = param_1;
-    memset(param_1->buffers[iVar3 + 0xb].data,0x11111111,0x2000);
-    ppSVar4[0x3433] = (SndQueueBuffers *)param_1->freeList;
-    param_1->freeList = param_1->buffers + (iVar3 + 0xc);
-    ppSVar4[0x3434] = param_1;
-    memset(param_1->buffers[iVar3 + 0xc].data,0x11111111,0x2000);
-    ppSVar4[0x3837] = (SndQueueBuffers *)param_1->freeList;
-    param_1->freeList = param_1->buffers + (iVar3 + 0xd);
-    ppSVar4[0x3838] = param_1;
-    memset(param_1->buffers[iVar3 + 0xd].data,0x11111111,0x2000);
-    ppSVar4 = ppSVar4 + 0x4040;
-    iVar1 = iVar3 + 0xe;
-    iVar3 = iVar3 + 0x10;
+    ppSVar3[-0x405] = (SndQueueBuffers *)buffers->freeList;
+    buffers->freeList = buffers->buffers + (iVar2 + -2);
+    ppSVar3[-0x404] = buffers;
+    memset(buffers->buffers[iVar2 + -2].data,0x11111111,0x2000);
+    ppSVar3[-1] = (SndQueueBuffers *)buffers->freeList;
+    buffers->freeList = buffers->buffers + (iVar2 + -1);
+    *ppSVar3 = buffers;
+    memset(buffers->buffers[iVar2 + -1].data,0x11111111,0x2000);
+    ppSVar3[0x403] = (SndQueueBuffers *)buffers->freeList;
+    buffers->freeList = buffers->buffers + iVar2;
+    ppSVar3[0x404] = buffers;
+    memset(buffers->buffers[iVar2].data,0x11111111,0x2000);
+    ppSVar3[0x807] = (SndQueueBuffers *)buffers->freeList;
+    buffers->freeList = buffers->buffers + (iVar2 + 1);
+    ppSVar3[0x808] = buffers;
+    memset(buffers->buffers[iVar2 + 1].data,0x11111111,0x2000);
+    ppSVar3[0xc0b] = (SndQueueBuffers *)buffers->freeList;
+    buffers->freeList = buffers->buffers + (iVar2 + 2);
+    ppSVar3[0xc0c] = buffers;
+    memset(buffers->buffers[iVar2 + 2].data,0x11111111,0x2000);
+    ppSVar3[0x100f] = (SndQueueBuffers *)buffers->freeList;
+    buffers->freeList = buffers->buffers + (iVar2 + 3);
+    ppSVar3[0x1010] = buffers;
+    memset(buffers->buffers[iVar2 + 3].data,0x11111111,0x2000);
+    ppSVar3[0x1413] = (SndQueueBuffers *)buffers->freeList;
+    buffers->freeList = buffers->buffers + (iVar2 + 4);
+    ppSVar3[0x1414] = buffers;
+    memset(buffers->buffers[iVar2 + 4].data,0x11111111,0x2000);
+    ppSVar3[0x1817] = (SndQueueBuffers *)buffers->freeList;
+    buffers->freeList = buffers->buffers + (iVar2 + 5);
+    ppSVar3[0x1818] = buffers;
+    memset(buffers->buffers[iVar2 + 5].data,0x11111111,0x2000);
+    ppSVar3[0x1c1b] = (SndQueueBuffers *)buffers->freeList;
+    buffers->freeList = buffers->buffers + (iVar2 + 6);
+    ppSVar3[0x1c1c] = buffers;
+    memset(buffers->buffers[iVar2 + 6].data,0x11111111,0x2000);
+    ppSVar3[0x201f] = (SndQueueBuffers *)buffers->freeList;
+    buffers->freeList = buffers->buffers + (iVar2 + 7);
+    ppSVar3[0x2020] = buffers;
+    memset(buffers->buffers[iVar2 + 7].data,0x11111111,0x2000);
+    ppSVar3[0x2423] = (SndQueueBuffers *)buffers->freeList;
+    buffers->freeList = buffers->buffers + (iVar2 + 8);
+    ppSVar3[0x2424] = buffers;
+    memset(buffers->buffers[iVar2 + 8].data,0x11111111,0x2000);
+    ppSVar3[0x2827] = (SndQueueBuffers *)buffers->freeList;
+    buffers->freeList = buffers->buffers + (iVar2 + 9);
+    ppSVar3[0x2828] = buffers;
+    memset(buffers->buffers[iVar2 + 9].data,0x11111111,0x2000);
+    ppSVar3[0x2c2b] = (SndQueueBuffers *)buffers->freeList;
+    buffers->freeList = buffers->buffers + (iVar2 + 10);
+    ppSVar3[0x2c2c] = buffers;
+    memset(buffers->buffers[iVar2 + 10].data,0x11111111,0x2000);
+    ppSVar3[0x302f] = (SndQueueBuffers *)buffers->freeList;
+    buffers->freeList = buffers->buffers + (iVar2 + 0xb);
+    ppSVar3[0x3030] = buffers;
+    memset(buffers->buffers[iVar2 + 0xb].data,0x11111111,0x2000);
+    ppSVar3[0x3433] = (SndQueueBuffers *)buffers->freeList;
+    buffers->freeList = buffers->buffers + (iVar2 + 0xc);
+    ppSVar3[0x3434] = buffers;
+    memset(buffers->buffers[iVar2 + 0xc].data,0x11111111,0x2000);
+    ppSVar3[0x3837] = (SndQueueBuffers *)buffers->freeList;
+    buffers->freeList = buffers->buffers + (iVar2 + 0xd);
+    ppSVar3[0x3838] = buffers;
+    memset(buffers->buffers[iVar2 + 0xd].data,0x11111111,0x2000);
+    ppSVar3 = ppSVar3 + 0x4040;
+    iVar1 = iVar2 + 0xe;
+    iVar2 = iVar2 + 0x10;
   } while (iVar1 < 0x80);
-  UnlockMutex(param_1->mutex);
+  UnlockMutex(buffers->mutex);
   return;
 }
 
 
 // 142763EF0  SND_QueueInit  (snd/snd_queue.cpp:33)
 
-void __cdecl SND_QueueInit(SndQueue *param_1,SndQueueBuffers *param_2)
+void __cdecl SND_QueueInit(SndQueue *queue,SndQueueBuffers *buffers)
 
 {
-  void *pvVar1;
+  void *mutex;
   
-  param_1->mutex = (void *)0x0;
-  param_1->active = (SndCommandBuffer *)0x0;
-  param_1->submitted = (SndCommandBuffer *)0x0;
-  param_1->buffers = (SndQueueBuffers *)0x0;
-  param_1->processNotify = (_func___cdecl_void_SndQueue_ptr *)0x0;
-  pvVar1 = NewMutex();
-  param_1->mutex = pvVar1;
-  LockMutex(pvVar1);
-  param_1->buffers = param_2;
-  UnlockMutex(param_1->mutex);
-  SND_QueueAdd(param_1,0,0,(void *)0x0);
+  queue->mutex = (void *)0x0;
+  queue->active = (SndCommandBuffer *)0x0;
+  queue->submitted = (SndCommandBuffer *)0x0;
+  queue->buffers = (SndQueueBuffers *)0x0;
+  queue->processNotify = (_func___cdecl_void_SndQueue_ptr *)0x0;
+  mutex = NewMutex();
+  queue->mutex = mutex;
+  LockMutex(mutex);
+  queue->buffers = buffers;
+  UnlockMutex(queue->mutex);
+  SND_QueueAdd(queue,0,0,(void *)0x0);
   return;
 }
 
 
 // 142763F70  SND_QueuePutFreeBuffer  (snd/snd_queue.cpp:84)
 
-SndCommandBuffer * __cdecl
-SND_QueuePutFreeBuffer(SndQueueBuffers *param_1,SndCommandBuffer *param_2)
+SndCommandBuffer * __cdecl SND_QueuePutFreeBuffer(SndQueueBuffers *buffers,SndCommandBuffer *buffer)
 
 {
-  if (param_1 == (SndQueueBuffers *)0x0) {
+  if (buffers == (SndQueueBuffers *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_queue.cpp",0x55,
                        ASSERT_TYPE_ASSERT,"(buffers)","%s");
   }
-  if (param_2 == (SndCommandBuffer *)0x0) {
+  if (buffer == (SndCommandBuffer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_queue.cpp",0x56,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  LockMutex(param_1->mutex);
-  param_2->next = param_1->freeList;
-  param_1->freeList = param_2;
-  memset(param_2->data,0x22222222,0x2000);
-  param_2->sequence = 0;
-  param_2->used = 0;
-  UnlockMutex(param_1->mutex);
-  return param_2;
+  LockMutex(buffers->mutex);
+  buffer->next = buffers->freeList;
+  buffers->freeList = buffer;
+  memset(buffer->data,0x22222222,0x2000);
+  buffer->sequence = 0;
+  buffer->used = 0;
+  UnlockMutex(buffers->mutex);
+  return buffer;
 }
 
 
 // 142763D80  SND_QueueFlush  (snd/snd_queue.cpp:128)
 
-void __cdecl SND_QueueFlush(SndQueue *param_1,bool param_2)
+void __cdecl SND_QueueFlush(SndQueue *queue,bool shouldLockMutex)
 
 {
   SndCommandBuffer *pSVar1;
   bool bVar2;
   
-  if (param_1 == (SndQueue *)0x0) {
+  if (queue == (SndQueue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_queue.cpp",0x81,
                        ASSERT_TYPE_ASSERT,"(queue)","%s");
   }
   bVar2 = false;
-  if (param_2) {
-    LockMutex(param_1->mutex);
+  if (shouldLockMutex) {
+    LockMutex(queue->mutex);
   }
-  pSVar1 = param_1->active;
+  pSVar1 = queue->active;
   if ((pSVar1 != (SndCommandBuffer *)0x0) && (pSVar1->used != 0)) {
     bVar2 = true;
-    pSVar1->next = param_1->submitted;
-    param_1->submitted = param_1->active;
-    param_1->active = (SndCommandBuffer *)0x0;
+    pSVar1->next = queue->submitted;
+    queue->submitted = queue->active;
+    queue->active = (SndCommandBuffer *)0x0;
   }
-  if (param_2) {
-    UnlockMutex(param_1->mutex);
+  if (shouldLockMutex) {
+    UnlockMutex(queue->mutex);
   }
-  if ((bVar2) && (param_1->processNotify != (_func___cdecl_void_SndQueue_ptr *)0x0)) {
-    (*param_1->processNotify)(param_1);
+  if ((bVar2) && (queue->processNotify != (_func___cdecl_void_SndQueue_ptr *)0x0)) {
+    (*queue->processNotify)(queue);
   }
   return;
 }
@@ -175,7 +174,7 @@ void __cdecl SND_QueueFlush(SndQueue *param_1,bool param_2)
 
 // 142763420  SND_QueueAdd  (snd/snd_queue.cpp:191)
 
-void __cdecl SND_QueueAdd(SndQueue *param_1,int param_2,int param_3,void *param_4)
+void __cdecl SND_QueueAdd(SndQueue *queue,int cmd,int size,void *data)
 
 {
   int iVar1;
@@ -186,35 +185,35 @@ void __cdecl SND_QueueAdd(SndQueue *param_1,int param_2,int param_3,void *param_
   SndCommandBuffer *pSVar6;
   int iVar7;
   
-  if (param_1 == (SndQueue *)0x0) {
+  if (queue == (SndQueue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_queue.cpp",0xc0,
                        ASSERT_TYPE_ASSERT,"(queue)","%s");
   }
   iVar7 = 0;
   do {
-    if (param_1 == (SndQueue *)0x0) {
+    if (queue == (SndQueue *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_queue.cpp",0xa1,
                          ASSERT_TYPE_ASSERT,"(queue)","%s");
     }
     bVar4 = false;
-    LockMutex(param_1->mutex);
-    pSVar6 = param_1->active;
-    if ((pSVar6 != (SndCommandBuffer *)0x0) && (0x2000 < (longlong)(pSVar6->used + param_3) + 8U)) {
+    LockMutex(queue->mutex);
+    pSVar6 = queue->active;
+    if ((pSVar6 != (SndCommandBuffer *)0x0) && (0x2000 < (longlong)(pSVar6->used + size) + 8U)) {
       if (pSVar6->used != 0) {
-        pSVar6->next = param_1->submitted;
-        param_1->submitted = param_1->active;
-        param_1->active = (SndCommandBuffer *)0x0;
-        if (param_1->processNotify != (_func___cdecl_void_SndQueue_ptr *)0x0) {
-          (*param_1->processNotify)(param_1);
+        pSVar6->next = queue->submitted;
+        queue->submitted = queue->active;
+        queue->active = (SndCommandBuffer *)0x0;
+        if (queue->processNotify != (_func___cdecl_void_SndQueue_ptr *)0x0) {
+          (*queue->processNotify)(queue);
         }
       }
-      param_1->active = (SndCommandBuffer *)0x0;
+      queue->active = (SndCommandBuffer *)0x0;
       pSVar6 = (SndCommandBuffer *)0x0;
     }
     if (pSVar6 == (SndCommandBuffer *)0x0) {
-      pSVar2 = param_1->buffers;
+      pSVar2 = queue->buffers;
       if (pSVar2 == (SndQueueBuffers *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_queue.cpp",0x33,
@@ -228,19 +227,19 @@ void __cdecl SND_QueueAdd(SndQueue *param_1,int param_2,int param_3,void *param_
         memset(pSVar3->data,0x33333333,0x2000);
         pSVar6 = pSVar3;
       }
-      param_1->active = pSVar6;
+      queue->active = pSVar6;
       if (pSVar6 != (SndCommandBuffer *)0x0) goto LAB_1427635b3;
     }
     else {
 LAB_1427635b3:
       SND_ErrorIfSoundGlobalsTrashed();
-      if (0x2000 < (longlong)(pSVar6->used + param_3) + 8U) {
+      if (0x2000 < (longlong)(pSVar6->used + size) + 8U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_queue.cpp",0x6f,
                            ASSERT_TYPE_ASSERT,
                            "(buffer->used+size+sizeof(SndCommandHeader) <= (8*1024))","%s");
       }
-      uVar5 = param_3 & 0x80000003;
+      uVar5 = size & 0x80000003;
       if ((int)uVar5 < 0) {
         uVar5 = (uVar5 - 1 | 0xfffffffc) + 1;
       }
@@ -255,13 +254,13 @@ LAB_1427635b3:
       pSVar6->sequence = pSVar6->sequence + 1;
       (pSVar6->data + (longlong)iVar1 + 2)[0] = '9';
       (pSVar6->data + (longlong)iVar1 + 2)[1] = '\x15';
-      *(short *)(pSVar6->data + (longlong)iVar1 + 4) = (short)param_2;
-      *(short *)(pSVar6->data + (longlong)iVar1 + 6) = (short)param_3;
-      memcpy(pSVar6->data + pSVar6->used,param_4,(longlong)param_3);
-      pSVar6->used = pSVar6->used + param_3;
+      *(short *)(pSVar6->data + (longlong)iVar1 + 4) = (short)cmd;
+      *(short *)(pSVar6->data + (longlong)iVar1 + 6) = (short)size;
+      memcpy(pSVar6->data + pSVar6->used,data,(longlong)size);
+      pSVar6->used = pSVar6->used + size;
       bVar4 = true;
     }
-    UnlockMutex(param_1->mutex);
+    UnlockMutex(queue->mutex);
     if (bVar4) {
       return;
     }
@@ -277,7 +276,7 @@ LAB_1427635b3:
 
 // 142763E80  SND_QueueGetProcessBuffer  (snd/snd_queue.cpp:209)
 
-SndCommandBuffer * __cdecl SND_QueueGetProcessBuffer(SndQueue *param_1)
+SndCommandBuffer * __cdecl SND_QueueGetProcessBuffer(SndQueue *q)
 
 {
   SndCommandBuffer *pSVar1;
@@ -285,10 +284,10 @@ SndCommandBuffer * __cdecl SND_QueueGetProcessBuffer(SndQueue *param_1)
   SndCommandBuffer **ppSVar3;
   SndCommandBuffer *pSVar4;
   
-  LockMutex(param_1->mutex);
-  pSVar4 = param_1->submitted;
+  LockMutex(q->mutex);
+  pSVar4 = q->submitted;
   pSVar2 = pSVar4;
-  pSVar1 = (SndCommandBuffer *)param_1;
+  pSVar1 = (SndCommandBuffer *)q;
   if (pSVar4 != (SndCommandBuffer *)0x0) {
     do {
       pSVar4 = pSVar2;
@@ -300,7 +299,7 @@ SndCommandBuffer * __cdecl SND_QueueGetProcessBuffer(SndQueue *param_1)
       *ppSVar3 = (SndCommandBuffer *)0x0;
     }
   }
-  UnlockMutex(param_1->mutex);
+  UnlockMutex(q->mutex);
   return pSVar4;
 }
 

@@ -6,32 +6,32 @@
 
 hkBufferedStreamWriter * __thiscall
 hkBufferedStreamWriter::hkBufferedStreamWriter
-          (hkBufferedStreamWriter *this,hkStreamWriter *param_1,int param_2)
+          (hkBufferedStreamWriter *this,hkStreamWriter *s,int bufSize)
 
 {
   hkMemoryRouter *phVar1;
   char *pcVar2;
-  int iVar3;
+  int nbytes;
   
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
-  this->m_stream = param_1;
+  this->m_stream = s;
   (this->m_ownBuffer).m_bool = '\x01';
-  if (param_1 != (hkStreamWriter *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if (s != (hkStreamWriter *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)s);
   }
-  iVar3 = 0x10000;
-  if (-1 < param_2) {
-    iVar3 = param_2;
+  nbytes = 0x10000;
+  if (-1 < bufSize) {
+    nbytes = bufSize;
   }
   phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar1 == (hkMemoryRouter *)0x0) {
     phVar1 = hkMemoryRouter::s_fallbackRouter;
   }
-  pcVar2 = hkMemoryRouter::alignedAlloc(phVar1->m_heap,iVar3,0x40);
+  pcVar2 = hkMemoryRouter::alignedAlloc(phVar1->m_heap,nbytes,0x40);
   this->m_buf = pcVar2;
-  this->m_bufCapacity = iVar3;
+  this->m_bufCapacity = nbytes;
   this->m_bufSize = 0;
   return this;
 }
@@ -41,25 +41,25 @@ hkBufferedStreamWriter::hkBufferedStreamWriter
 
 hkBufferedStreamWriter * __thiscall
 hkBufferedStreamWriter::hkBufferedStreamWriter
-          (hkBufferedStreamWriter *this,void *param_1,int param_2,hkBool param_3)
+          (hkBufferedStreamWriter *this,void *mem,int memSize,hkBool memoryIsString)
 
 {
   int iVar1;
   
   this->_padding_ = 0;
   this->_padding_ = (longlong)vftable;
-  iVar1 = param_2 + -1;
-  if (param_3.m_bool == '\0') {
-    iVar1 = param_2;
+  iVar1 = memSize + -1;
+  if (memoryIsString.m_bool == '\0') {
+    iVar1 = memSize;
   }
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->m_bufCapacity = iVar1;
   this->m_stream = (hkStreamWriter *)0x0;
-  this->m_buf = param_1;
+  this->m_buf = mem;
   this->m_bufSize = 0;
   (this->m_ownBuffer).m_bool = '\0';
-  if (param_3.m_bool != '\0') {
-    hkString::memSet(param_1,0,param_2);
+  if (memoryIsString.m_bool != '\0') {
+    hkString::memSet(mem,0,memSize);
   }
   return this;
 }
@@ -72,8 +72,8 @@ hkBufferedStreamWriter::hkBufferedStreamWriter
 void __thiscall hkBufferedStreamWriter::~hkBufferedStreamWriter(hkBufferedStreamWriter *this)
 
 {
-  char *pcVar1;
-  hkMemoryRouter *phVar2;
+  char *p;
+  hkMemoryRouter *phVar1;
   
   this->_padding_ = (longlong)vftable;
   flushBuffer(this);
@@ -81,12 +81,12 @@ void __thiscall hkBufferedStreamWriter::~hkBufferedStreamWriter(hkBufferedStream
     hkReferencedObject::removeReference((hkReferencedObject *)this->m_stream);
   }
   if ((this->m_ownBuffer).m_bool != '\0') {
-    pcVar1 = this->m_buf;
-    phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar2 == (hkMemoryRouter *)0x0) {
-      phVar2 = hkMemoryRouter::s_fallbackRouter;
+    p = this->m_buf;
+    phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar1 == (hkMemoryRouter *)0x0) {
+      phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
-    hkMemoryRouter::alignedFree(phVar2->m_heap,pcVar1);
+    hkMemoryRouter::alignedFree(phVar1->m_heap,p);
   }
   hkReferencedObject::~hkReferencedObject((hkReferencedObject *)this);
   return;
@@ -124,34 +124,34 @@ int __thiscall hkBufferedStreamWriter::flushBuffer(hkBufferedStreamWriter *this)
 
 // 142BCF1F0  write  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/writer/buffered/hkbufferedstreamwriter.cpp:85)
 
-int __thiscall hkBufferedStreamWriter::write(hkBufferedStreamWriter *this,void *param_1,int param_2)
+int __thiscall hkBufferedStreamWriter::write(hkBufferedStreamWriter *this,void *mem,int memSize)
 
 {
   int iVar1;
   int iVar2;
-  int iVar3;
+  int n;
   
   iVar1 = this->m_bufSize;
   iVar2 = this->m_bufCapacity - iVar1;
-  iVar3 = param_2;
-  if (iVar2 < param_2) {
+  n = memSize;
+  if (iVar2 < memSize) {
     do {
-      hkString::memCpy(this->m_buf + iVar1,param_1,iVar2);
+      hkString::memCpy(this->m_buf + iVar1,mem,iVar2);
       this->m_bufSize = this->m_bufSize + iVar2;
       iVar1 = this->m_bufSize;
-      iVar3 = iVar3 - iVar2;
-      param_1 = (void *)((longlong)param_1 + (longlong)iVar2);
+      n = n - iVar2;
+      mem = (void *)((longlong)mem + (longlong)iVar2);
       iVar2 = flushBuffer(this);
       if (iVar2 != iVar1) {
-        return param_2 - iVar3;
+        return memSize - n;
       }
       iVar1 = this->m_bufSize;
       iVar2 = this->m_bufCapacity - iVar1;
-    } while (iVar2 < iVar3);
+    } while (iVar2 < n);
   }
-  hkString::memCpy(this->m_buf + iVar1,param_1,iVar3);
-  this->m_bufSize = this->m_bufSize + iVar3;
-  return param_2;
+  hkString::memCpy(this->m_buf + iVar1,mem,n);
+  this->m_bufSize = this->m_bufSize + n;
+  return memSize;
 }
 
 
@@ -216,7 +216,7 @@ hkBool __thiscall hkBufferedStreamWriter::seekTellSupported(hkBufferedStreamWrit
 // 142BCF080  seek  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/writer/buffered/hkbufferedstreamwriter.cpp:136)
 
 hkResult __thiscall
-hkBufferedStreamWriter::seek(hkBufferedStreamWriter *this,int param_1,SeekWhence param_2)
+hkBufferedStreamWriter::seek(hkBufferedStreamWriter *this,int relOffset,SeekWhence whence)
 
 {
   SeekWhence SVar1;
@@ -228,18 +228,18 @@ hkBufferedStreamWriter::seek(hkBufferedStreamWriter *this,int param_1,SeekWhence
   if (this->m_stream != (hkStreamWriter *)0x0) {
     flushBuffer(this);
     (**(code **)(*(longlong *)this->m_stream + 0x38))
-              (this->m_stream,(undefined4 *)CONCAT44(in_register_00000014,param_1),param_2,in_R9D);
-    return (hkResult)param_1;
+              (this->m_stream,(undefined4 *)CONCAT44(in_register_00000014,relOffset),whence,in_R9D);
+    return (hkResult)relOffset;
   }
-  SVar3 = param_2;
+  SVar3 = whence;
   if (in_R9D != 0) {
     if (in_R9D == 1) {
-      SVar3 = this->m_bufSize + param_2;
+      SVar3 = this->m_bufSize + whence;
     }
     else {
       SVar3 = ~STREAM_SET;
       if (in_R9D == 2) {
-        SVar3 = this->m_bufSize - param_2;
+        SVar3 = this->m_bufSize - whence;
       }
     }
   }
@@ -255,8 +255,8 @@ hkBufferedStreamWriter::seek(hkBufferedStreamWriter *this,int param_1,SeekWhence
   uVar2 = 0x80040200;
 LAB_142bcf0fd:
   this->m_bufSize = SVar3;
-  *(undefined4 *)CONCAT44(in_register_00000014,param_1) = uVar2;
-  return (hkResult)param_1;
+  *(undefined4 *)CONCAT44(in_register_00000014,relOffset) = uVar2;
+  return (hkResult)relOffset;
 }
 
 

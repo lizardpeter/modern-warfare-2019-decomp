@@ -2,30 +2,29 @@
 
 // 14189A090  Com_vsprintfPos_truncate  (universal/q_string.cpp:8)
 
-int __cdecl
-Com_vsprintfPos_truncate(char *param_1,ulong64 param_2,int *param_3,char *param_4,char *param_5)
+int __cdecl Com_vsprintfPos_truncate(char *dest,ulong64 destSize,int *destPos,char *fmt,char *args)
 
 {
   int iVar1;
   int iVar2;
   ulonglong uVar3;
-  ulong64 uVar4;
+  ulong64 size;
   
-  uVar3 = (ulonglong)*param_3;
-  if (uVar3 < param_2 - 1) {
-    uVar4 = param_2 - uVar3;
-    iVar1 = Com_vsprintf_truncate(param_1 + uVar3,uVar4,uVar4,param_4,param_5);
-    param_1[param_2 - 1] = '\0';
-    if (((longlong)iVar1 == uVar4) || (iVar1 == -1)) {
-      iVar2 = truncate_cast<int,unsigned___int64>(param_2 - 1);
-      *param_3 = iVar2;
+  uVar3 = (ulonglong)*destPos;
+  if (uVar3 < destSize - 1) {
+    size = destSize - uVar3;
+    iVar1 = Com_vsprintf_truncate(dest + uVar3,size,size,fmt,args);
+    dest[destSize - 1] = '\0';
+    if (((longlong)iVar1 == size) || (iVar1 == -1)) {
+      iVar2 = truncate_cast<int,unsigned___int64>(destSize - 1);
+      *destPos = iVar2;
     }
     else {
-      *param_3 = *param_3 + iVar1;
+      *destPos = *destPos + iVar1;
     }
   }
   else {
-    param_1[param_2 - 1] = '\0';
+    dest[destSize - 1] = '\0';
     iVar1 = -1;
   }
   return iVar1;
@@ -34,33 +33,33 @@ Com_vsprintfPos_truncate(char *param_1,ulong64 param_2,int *param_3,char *param_
 
 // 141899F50  Com_vsprintfPos  (universal/q_string.cpp:36)
 
-int __cdecl Com_vsprintfPos(char *param_1,ulong64 param_2,int *param_3,char *param_4,char *param_5)
+int __cdecl Com_vsprintfPos(char *dest,ulong64 destSize,int *destPos,char *fmt,char *args)
 
 {
   int iVar1;
   int iVar2;
-  ulong64 uVar3;
+  ulong64 size;
   
-  if (*param_3 < 0) {
+  if (*destPos < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_string.cpp",0x25,
                        ASSERT_TYPE_ASSERT,"(*destPos >= 0)","%s");
   }
-  if ((int)param_2 - 1U <= (uint)*param_3) {
+  if ((int)destSize - 1U <= (uint)*destPos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_string.cpp",0x26,
                        ASSERT_TYPE_ASSERT,"(unsigned)( *destPos ) < (unsigned)( destSize - 1 )",
                        "*destPos doesn\'t index destSize - 1\n\t%i not in [0, %i)");
   }
-  uVar3 = param_2 - (longlong)*param_3;
-  iVar1 = Com_vsprintf(param_1 + *param_3,uVar3,param_4,param_5);
-  param_1[param_2 - 1] = '\0';
-  if (((longlong)iVar1 == uVar3) || (iVar1 == -1)) {
-    iVar2 = truncate_cast<int,unsigned___int64>(param_2 - 1);
-    *param_3 = iVar2;
+  size = destSize - (longlong)*destPos;
+  iVar1 = Com_vsprintf(dest + *destPos,size,fmt,args);
+  dest[destSize - 1] = '\0';
+  if (((longlong)iVar1 == size) || (iVar1 == -1)) {
+    iVar2 = truncate_cast<int,unsigned___int64>(destSize - 1);
+    *destPos = iVar2;
   }
   else {
-    *param_3 = *param_3 + iVar1;
+    *destPos = *destPos + iVar1;
   }
   return iVar1;
 }
@@ -68,79 +67,79 @@ int __cdecl Com_vsprintfPos(char *param_1,ulong64 param_2,int *param_3,char *par
 
 // 141899E90  Com_sprintfPos_truncate  (universal/q_string.cpp:60)
 
-int __cdecl Com_sprintfPos_truncate(char *param_1,ulong64 param_2,int *param_3,char *param_4)
+int __cdecl Com_sprintfPos_truncate(char *dest,ulong64 destSize,int *destPos,char *fmt)
 
 {
   int iVar1;
   int iVar2;
   ulonglong uVar3;
-  ulong64 uVar4;
+  ulong64 size;
   
-  uVar3 = (ulonglong)*param_3;
-  if (param_2 - 1 <= uVar3) {
-    param_1[param_2 - 1] = '\0';
+  uVar3 = (ulonglong)*destPos;
+  if (destSize - 1 <= uVar3) {
+    dest[destSize - 1] = '\0';
     return -1;
   }
-  uVar4 = param_2 - uVar3;
-  iVar1 = Com_vsprintf_truncate(param_1 + uVar3,uVar4,uVar4,param_4,&stack0x00000028);
-  param_1[param_2 - 1] = '\0';
-  if (((longlong)iVar1 != uVar4) && (iVar1 != -1)) {
-    *param_3 = *param_3 + iVar1;
+  size = destSize - uVar3;
+  iVar1 = Com_vsprintf_truncate(dest + uVar3,size,size,fmt,&stack0x00000028);
+  dest[destSize - 1] = '\0';
+  if (((longlong)iVar1 != size) && (iVar1 != -1)) {
+    *destPos = *destPos + iVar1;
     return iVar1;
   }
-  iVar2 = truncate_cast<int,unsigned___int64>(param_2 - 1);
-  *param_3 = iVar2;
+  iVar2 = truncate_cast<int,unsigned___int64>(destSize - 1);
+  *destPos = iVar2;
   return iVar1;
 }
 
 
 // 141899D50  Com_sprintfPos  (universal/q_string.cpp:70)
 
-int __cdecl Com_sprintfPos(char *param_1,ulong64 param_2,int *param_3,char *param_4)
+int __cdecl Com_sprintfPos(char *dest,ulong64 destSize,int *destPos,char *fmt)
 
 {
   int iVar1;
   int iVar2;
-  ulong64 uVar3;
+  ulong64 size;
   
-  if (*param_3 < 0) {
+  if (*destPos < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_string.cpp",0x25,
                        ASSERT_TYPE_ASSERT,"(*destPos >= 0)","%s");
   }
-  if ((int)param_2 - 1U <= (uint)*param_3) {
+  if ((int)destSize - 1U <= (uint)*destPos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_string.cpp",0x26,
                        ASSERT_TYPE_ASSERT,"(unsigned)( *destPos ) < (unsigned)( destSize - 1 )",
                        "*destPos doesn\'t index destSize - 1\n\t%i not in [0, %i)");
   }
-  uVar3 = param_2 - (longlong)*param_3;
-  iVar1 = Com_vsprintf(param_1 + *param_3,uVar3,param_4,&stack0x00000028);
-  param_1[param_2 - 1] = '\0';
-  if (((longlong)iVar1 != uVar3) && (iVar1 != -1)) {
-    *param_3 = *param_3 + iVar1;
+  size = destSize - (longlong)*destPos;
+  iVar1 = Com_vsprintf(dest + *destPos,size,fmt,&stack0x00000028);
+  dest[destSize - 1] = '\0';
+  if (((longlong)iVar1 != size) && (iVar1 != -1)) {
+    *destPos = *destPos + iVar1;
     return iVar1;
   }
-  iVar2 = truncate_cast<int,unsigned___int64>(param_2 - 1);
-  *param_3 = iVar2;
+  iVar2 = truncate_cast<int,unsigned___int64>(destSize - 1);
+  *destPos = iVar2;
   return iVar1;
 }
 
 
 // 14189A3E0  I_StartsWith  (universal/q_string.cpp:80)
 
-bool __cdecl I_StartsWith(char *param_1,char *param_2)
+bool __cdecl I_StartsWith(char *str,char *prefix)
 
 {
   int iVar1;
   longlong lVar2;
   
-  if ((param_1 != (char *)0x0) && (param_2 != (char *)0x0)) {
+  if ((str != (char *)0x0) && (prefix != (char *)0x0)) {
     lVar2 = -1;
     do {
       lVar2 = lVar2 + 1;
-    } while (param_2[lVar2] != '\0');
-    iVar1 = I_strncmp(param_1,param_2,(longlong)(int)lVar2);
+    } while (prefix[lVar2] != '\0');
+    iVar1 = I_strncmp(str,prefix,(longlong)(int)lVar2);
     return iVar1 == 0;
   }
   return false;
@@ -149,18 +148,18 @@ bool __cdecl I_StartsWith(char *param_1,char *param_2)
 
 // 14189A430  I_StartsWithi  (universal/q_string.cpp:89)
 
-bool __cdecl I_StartsWithi(char *param_1,char *param_2)
+bool __cdecl I_StartsWithi(char *str,char *prefix)
 
 {
   int iVar1;
   longlong lVar2;
   
-  if ((param_1 != (char *)0x0) && (param_2 != (char *)0x0)) {
+  if ((str != (char *)0x0) && (prefix != (char *)0x0)) {
     lVar2 = -1;
     do {
       lVar2 = lVar2 + 1;
-    } while (param_2[lVar2] != '\0');
-    iVar1 = I_strnicmp(param_1,param_2,(longlong)(int)lVar2);
+    } while (prefix[lVar2] != '\0');
+    iVar1 = I_strnicmp(str,prefix,(longlong)(int)lVar2);
     return iVar1 == 0;
   }
   return false;
@@ -169,25 +168,25 @@ bool __cdecl I_StartsWithi(char *param_1,char *param_2)
 
 // 14189A160  I_EndsWith  (universal/q_string.cpp:98)
 
-bool __cdecl I_EndsWith(char *param_1,char *param_2)
+bool __cdecl I_EndsWith(char *str,char *suffix)
 
 {
   int iVar1;
   longlong lVar2;
   longlong lVar3;
   
-  if ((param_1 != (char *)0x0) && (param_2 != (char *)0x0)) {
+  if ((str != (char *)0x0) && (suffix != (char *)0x0)) {
     lVar2 = -1;
     lVar3 = -1;
     do {
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar3] != '\0');
+    } while (str[lVar3] != '\0');
     do {
       lVar2 = lVar2 + 1;
-    } while (param_2[lVar2] != '\0');
+    } while (suffix[lVar2] != '\0');
     iVar1 = (int)lVar2;
     if (iVar1 <= (int)lVar3) {
-      iVar1 = I_strncmp(param_1 + ((longlong)(int)lVar3 - (longlong)iVar1),param_2,(longlong)iVar1);
+      iVar1 = I_strncmp(str + ((longlong)(int)lVar3 - (longlong)iVar1),suffix,(longlong)iVar1);
       return iVar1 == 0;
     }
   }
@@ -197,26 +196,25 @@ bool __cdecl I_EndsWith(char *param_1,char *param_2)
 
 // 14189A1E0  I_EndsWithi  (universal/q_string.cpp:110)
 
-bool __cdecl I_EndsWithi(char *param_1,char *param_2)
+bool __cdecl I_EndsWithi(char *str,char *suffix)
 
 {
   int iVar1;
   longlong lVar2;
   longlong lVar3;
   
-  if ((param_1 != (char *)0x0) && (param_2 != (char *)0x0)) {
+  if ((str != (char *)0x0) && (suffix != (char *)0x0)) {
     lVar2 = -1;
     lVar3 = -1;
     do {
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar3] != '\0');
+    } while (str[lVar3] != '\0');
     do {
       lVar2 = lVar2 + 1;
-    } while (param_2[lVar2] != '\0');
+    } while (suffix[lVar2] != '\0');
     iVar1 = (int)lVar2;
     if (iVar1 <= (int)lVar3) {
-      iVar1 = I_strnicmp(param_1 + ((longlong)(int)lVar3 - (longlong)iVar1),param_2,(longlong)iVar1)
-      ;
+      iVar1 = I_strnicmp(str + ((longlong)(int)lVar3 - (longlong)iVar1),suffix,(longlong)iVar1);
       return iVar1 == 0;
     }
   }
@@ -226,32 +224,31 @@ bool __cdecl I_EndsWithi(char *param_1,char *param_2)
 
 // 14189A260  I_StartsAndEndsWith  (universal/q_string.cpp:122)
 
-bool __cdecl I_StartsAndEndsWith(char *param_1,char *param_2,char *param_3)
+bool __cdecl I_StartsAndEndsWith(char *str,char *prefix,char *suffix)
 
 {
   int iVar1;
   longlong lVar2;
   longlong lVar3;
   
-  if ((param_1 != (char *)0x0) && (param_2 != (char *)0x0)) {
+  if ((str != (char *)0x0) && (prefix != (char *)0x0)) {
     lVar3 = -1;
     lVar2 = -1;
     do {
       lVar2 = lVar2 + 1;
-    } while (param_2[lVar2] != '\0');
-    iVar1 = I_strncmp(param_1,param_2,(longlong)(int)lVar2);
-    if ((iVar1 == 0) && (param_3 != (char *)0x0)) {
+    } while (prefix[lVar2] != '\0');
+    iVar1 = I_strncmp(str,prefix,(longlong)(int)lVar2);
+    if ((iVar1 == 0) && (suffix != (char *)0x0)) {
       lVar2 = -1;
       do {
         lVar2 = lVar2 + 1;
-      } while (param_1[lVar2] != '\0');
+      } while (str[lVar2] != '\0');
       do {
         lVar3 = lVar3 + 1;
-      } while (param_3[lVar3] != '\0');
+      } while (suffix[lVar3] != '\0');
       iVar1 = (int)lVar3;
       if (iVar1 <= (int)lVar2) {
-        iVar1 = I_strncmp(param_1 + ((longlong)(int)lVar2 - (longlong)iVar1),param_3,(longlong)iVar1
-                         );
+        iVar1 = I_strncmp(str + ((longlong)(int)lVar2 - (longlong)iVar1),suffix,(longlong)iVar1);
         if (iVar1 == 0) {
           return true;
         }
@@ -264,32 +261,31 @@ bool __cdecl I_StartsAndEndsWith(char *param_1,char *param_2,char *param_3)
 
 // 14189A320  I_StartsAndEndsWithi  (universal/q_string.cpp:128)
 
-bool __cdecl I_StartsAndEndsWithi(char *param_1,char *param_2,char *param_3)
+bool __cdecl I_StartsAndEndsWithi(char *str,char *prefix,char *suffix)
 
 {
   int iVar1;
   longlong lVar2;
   longlong lVar3;
   
-  if ((param_1 != (char *)0x0) && (param_2 != (char *)0x0)) {
+  if ((str != (char *)0x0) && (prefix != (char *)0x0)) {
     lVar3 = -1;
     lVar2 = -1;
     do {
       lVar2 = lVar2 + 1;
-    } while (param_2[lVar2] != '\0');
-    iVar1 = I_strnicmp(param_1,param_2,(longlong)(int)lVar2);
-    if ((iVar1 == 0) && (param_3 != (char *)0x0)) {
+    } while (prefix[lVar2] != '\0');
+    iVar1 = I_strnicmp(str,prefix,(longlong)(int)lVar2);
+    if ((iVar1 == 0) && (suffix != (char *)0x0)) {
       lVar2 = -1;
       do {
         lVar2 = lVar2 + 1;
-      } while (param_1[lVar2] != '\0');
+      } while (str[lVar2] != '\0');
       do {
         lVar3 = lVar3 + 1;
-      } while (param_3[lVar3] != '\0');
+      } while (suffix[lVar3] != '\0');
       iVar1 = (int)lVar3;
       if (iVar1 <= (int)lVar2) {
-        iVar1 = I_strnicmp(param_1 + ((longlong)(int)lVar2 - (longlong)iVar1),param_3,
-                           (longlong)iVar1);
+        iVar1 = I_strnicmp(str + ((longlong)(int)lVar2 - (longlong)iVar1),suffix,(longlong)iVar1);
         if (iVar1 == 0) {
           return true;
         }
@@ -304,42 +300,42 @@ bool __cdecl I_StartsAndEndsWithi(char *param_1,char *param_2,char *param_3)
 
 /* __int64 __cdecl I_atoi64(char const * __ptr64) */
 
-long64 __cdecl I_atoi64(char *param_1)
+long64 __cdecl I_atoi64(char *str)
 
 {
   longlong lVar1;
   
                     /* WARNING: Could not recover jumptable at 0x00014189a480. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  lVar1 = _atoi64(param_1);
+  lVar1 = _atoi64(str);
   return lVar1;
 }
 
 
 // 14189A490  I_atoui64  (universal/q_string.cpp:144)
 
-ulong64 __cdecl I_atoui64(char *param_1)
+ulong64 __cdecl I_atoui64(char *str)
 
 {
   ulonglong uVar1;
   
                     /* WARNING: Could not recover jumptable at 0x00014189a496. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = _strtoui64(param_1,(char **)0x0,10);
+  uVar1 = _strtoui64(str,(char **)0x0,10);
   return uVar1;
 }
 
 
 // 14189A4A0  I_atoui64_hex  (universal/q_string.cpp:154)
 
-ulong64 __cdecl I_atoui64_hex(char *param_1)
+ulong64 __cdecl I_atoui64_hex(char *str)
 
 {
   ulonglong uVar1;
   
                     /* WARNING: Could not recover jumptable at 0x00014189a4a6. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = _strtoui64(param_1,(char **)0x0,0x10);
+  uVar1 = _strtoui64(str,(char **)0x0,0x10);
   return uVar1;
 }
 

@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -124,7 +124,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl BG_GameInterface_OnPmoveTick(pmove_t *param_1)
+void __cdecl BG_GameInterface_OnPmoveTick(pmove_t *pm)
 
 {
   return;
@@ -154,10 +154,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 BG_GameInterface_AddContributionToPlayerEye
-          (playerState_s *param_1,BgHandler *param_2,vec3_t *param_3,WorldUpReferenceFrame *param_4)
+          (playerState_s *ps,BgHandler *handler,vec3_t *outOrigin,WorldUpReferenceFrame *refFrame)
 
 {
-  WorldUpReferenceFrame::AddUpContribution(param_4,param_1->viewHeightCurrent,param_3);
+  WorldUpReferenceFrame::AddUpContribution(refFrame,ps->viewHeightCurrent,outOrigin);
   return;
 }
 
@@ -169,17 +169,17 @@ BG_GameInterface_AddContributionToPlayerEye
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_GameInterface_HasPerk_SuperSprintEnhanced(playerState_s *param_1)
+bool __cdecl BG_GameInterface_HasPerk_SuperSprintEnhanced(playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\igame_iw8\\bgame\\bg_gameinterface.cpp"
                        ,0x30,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar1 = BG_HasPerk(&param_1->perks,0x42);
+  bVar1 = BG_HasPerk(&ps->perks,0x42);
   return bVar1;
 }
 
@@ -229,17 +229,17 @@ float __cdecl BG_GameInterface_SuperSprint_Enhanced_GetRechargeScale(void)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __cdecl BG_GameInterface_HasPerk_FastCrouch(playerState_s *param_1)
+bool __cdecl BG_GameInterface_HasPerk_FastCrouch(playerState_s *ps)
 
 {
   bool bVar1;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\igame_iw8\\bgame\\bg_gameinterface.cpp"
                        ,0x44,ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar1 = BG_HasPerk(&param_1->perks,0x43);
+  bVar1 = BG_HasPerk(&ps->perks,0x43);
   return bVar1;
 }
 
@@ -273,12 +273,11 @@ float __cdecl BG_GameInterface_FastCrouch_GetSpeedScale(void)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 short __cdecl
-BG_GameInterface_GetRemoteControlledVehicleEntityNumFromType
-          (playerState_s *param_1,entityState_t *param_2)
+BG_GameInterface_GetRemoteControlledVehicleEntityNumFromType(playerState_s *ps,entityState_t *es)
 
 {
-  if (param_2->eType == ET_VEHICLE) {
-    return param_1->remoteControlEnt;
+  if (es->eType == ET_VEHICLE) {
+    return ps->remoteControlEnt;
   }
   return 0x7ff;
 }
@@ -302,7 +301,7 @@ BG_GameInterface_GetRemoteControlledVehicleEntityNumFromType
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-uchar __cdecl BG_GameInterface_VehicleGetBoneIndex_TagBody(DObj *param_1)
+uchar __cdecl BG_GameInterface_VehicleGetBoneIndex_TagBody(DObj *vehicleObj)
 
 {
   int iVar1;
@@ -310,10 +309,10 @@ uchar __cdecl BG_GameInterface_VehicleGetBoneIndex_TagBody(DObj *param_1)
   int local_res18 [4];
   
   local_res10[0] = 0xfe;
-  iVar1 = DObjGetBoneIndexInternal(param_1,scr_const.tag_body_animate,local_res10,local_res18);
+  iVar1 = DObjGetBoneIndexInternal(vehicleObj,scr_const.tag_body_animate,local_res10,local_res18);
   if ((iVar1 == 0) || (0xfd < local_res10[0])) {
     local_res10[0] = 0xfe;
-    DObjGetBoneIndexInternal(param_1,scr_const.body_animate_jnt,local_res10,local_res18);
+    DObjGetBoneIndexInternal(vehicleObj,scr_const.body_animate_jnt,local_res10,local_res18);
   }
   return local_res10[0];
 }
@@ -321,12 +320,12 @@ uchar __cdecl BG_GameInterface_VehicleGetBoneIndex_TagBody(DObj *param_1)
 
 // 140B28280  BG_HasPerk  (bgame/bg_perks.h:114)
 
-bool __cdecl BG_HasPerk(bitarray<64> *param_1,uint param_2)
+bool __cdecl BG_HasPerk(bitarray<64> *r_perks,uint perkIndex)
 
 {
   uint uVar1;
   
-  uVar1 = BG_GetPerkNetworkPriorityIndex(param_2);
+  uVar1 = BG_GetPerkNetworkPriorityIndex(perkIndex);
   if ((int)uVar1 < 0) {
     return false;
   }
@@ -336,6 +335,6 @@ bool __cdecl BG_HasPerk(bitarray<64> *param_1,uint param_2)
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  return (param_1->array[uVar1 >> 5] & 0x80000000U >> ((byte)uVar1 & 0x1f)) != 0;
+  return (r_perks->array[uVar1 >> 5] & 0x80000000U >> ((byte)uVar1 & 0x1f)) != 0;
 }
 

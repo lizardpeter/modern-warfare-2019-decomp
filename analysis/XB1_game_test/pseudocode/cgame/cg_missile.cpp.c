@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -164,7 +164,7 @@ void __cdecl _dynamic_initializer_for__s_predictedMissileDebugEntList__(void)
 // 141D17E70  CG_Missile_HasPredictedMissileForTime  (cgame/cg_missile.cpp:54)
 // global s_predictedMissileDebugEntList 151157ae0 HighGlobal undefined8 (8)
 
-bool __cdecl CG_Missile_HasPredictedMissileForTime(int param_1)
+bool __cdecl CG_Missile_HasPredictedMissileForTime(int serverTime)
 
 {
   longlong lVar1;
@@ -175,7 +175,7 @@ bool __cdecl CG_Missile_HasPredictedMissileForTime(int param_1)
       return false;
     }
     if (lVar1 == 0) break;
-    if (*(int *)(lVar1 + 0x14) == param_1) {
+    if (*(int *)(lVar1 + 0x14) == serverTime) {
       return true;
     }
     lVar1 = *(longlong *)(lVar1 + 8);
@@ -192,7 +192,7 @@ bool __cdecl CG_Missile_HasPredictedMissileForTime(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CgMissile * __cdecl CgMissile::GetSystem(LocalClientNum_t param_1)
+CgMissile * __cdecl CgMissile::GetSystem(LocalClientNum_t localClientNum)
 
 {
   if (ms_allocatedType == NONE) {
@@ -202,20 +202,20 @@ CgMissile * __cdecl CgMissile::GetSystem(LocalClientNum_t param_1)
                        "%s\n\tTrying to access the missile system for localClientNum %d but the missile system type is not known\n"
                       );
   }
-  if ((uint)ms_allocatedCount <= param_1) {
+  if ((uint)ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x48,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (ms_systemsArray[(int)param_1] == (CgMissile *)0x0) {
+  if (ms_systemsArray[(int)localClientNum] == (CgMissile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x49,
                        ASSERT_TYPE_ASSERT,"(ms_systemsArray[localClientNum])",
                        "%s\n\tTrying to access unallocated missile system for localClientNum %d\n");
   }
-  return ms_systemsArray[(int)param_1];
+  return ms_systemsArray[(int)localClientNum];
 }
 
 
@@ -227,18 +227,18 @@ CgMissile * __cdecl CgMissile::GetSystem(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall CgMissile::IsEntityClient(CgMissile *this,int param_1)
+bool __thiscall CgMissile::IsEntityClient(CgMissile *this,int entNum)
 
 {
   centity_t *pcVar1;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x51,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pcVar1 = CG_GetEntity(this->m_localClientNum,param_1);
+  pcVar1 = CG_GetEntity(this->m_localClientNum,entNum);
   if (pcVar1 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x54,
@@ -259,19 +259,19 @@ bool __thiscall CgMissile::IsEntityClient(CgMissile *this,int param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall CgMissile::IsEntityClientOrActorOrAgent(CgMissile *this,int param_1)
+bool __thiscall CgMissile::IsEntityClientOrActorOrAgent(CgMissile *this,int entNum)
 
 {
   entityType_s eVar1;
   centity_t *pcVar2;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x5c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pcVar2 = CG_GetEntity(this->m_localClientNum,param_1);
+  pcVar2 = CG_GetEntity(this->m_localClientNum,entNum);
   if (pcVar2 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x5f,
@@ -290,12 +290,12 @@ bool __thiscall CgMissile::IsEntityClientOrActorOrAgent(CgMissile *this,int para
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall CgMissile::IsScriptableEntity(CgMissile *this,int param_1)
+bool __thiscall CgMissile::IsScriptableEntity(CgMissile *this,int entNum)
 
 {
   int iVar1;
   
-  iVar1 = ScriptableCl_IsScriptableEntityByNum(this->m_localClientNum,param_1);
+  iVar1 = ScriptableCl_IsScriptableEntityByNum(this->m_localClientNum,entNum);
   return iVar1 != 0;
 }
 
@@ -308,18 +308,18 @@ bool __thiscall CgMissile::IsScriptableEntity(CgMissile *this,int param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall CgMissile::IsEntityValid(CgMissile *this,int param_1)
+bool __thiscall CgMissile::IsEntityValid(CgMissile *this,int entNum)
 
 {
   centity_t *pcVar1;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x71,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pcVar1 = CG_GetEntity(this->m_localClientNum,param_1);
+  pcVar1 = CG_GetEntity(this->m_localClientNum,entNum);
   if (pcVar1 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x74,
@@ -356,7 +356,7 @@ bool __thiscall CgMissile::IsEntityValid(CgMissile *this,int param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __thiscall CgMissile::EntityHasRemoteEyes(CgMissile *this,int param_1)
+bool __thiscall CgMissile::EntityHasRemoteEyes(CgMissile *this,int entNum)
 
 {
   bool bVar1;
@@ -368,7 +368,7 @@ bool __thiscall CgMissile::EntityHasRemoteEyes(CgMissile *this,int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x7d,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if ((pcVar2->predictedPlayerState).clientNum == param_1) {
+  if ((pcVar2->predictedPlayerState).clientNum == entNum) {
     bVar1 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
             TestFlagInternal(&(pcVar2->predictedPlayerState).otherFlags,ACTIVE,1);
     return bVar1;
@@ -384,11 +384,11 @@ bool __thiscall CgMissile::EntityHasRemoteEyes(CgMissile *this,int param_1)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgMissile::FreeEntity(CgMissile *this,BgEntityData *param_1)
+void __thiscall CgMissile::FreeEntity(CgMissile *this,BgEntityData *entityData)
 
 {
   CgPredictedEntitySystem *this_00;
-  CgPredictedEntity *pCVar1;
+  CgPredictedEntity *entToFree;
   
   this_00 = CgPredictedEntitySystem::GetSystem(this->m_localClientNum);
   if (this_00 == (CgPredictedEntitySystem *)0x0) {
@@ -396,8 +396,8 @@ void __thiscall CgMissile::FreeEntity(CgMissile *this,BgEntityData *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x8f,
                        ASSERT_TYPE_ASSERT,"(predictedEntitySystem)","%s");
   }
-  pCVar1 = CgEntityData::GetEntity((CgEntityData *)param_1);
-  CgPredictedEntitySystem::FreePredictedEntity(this_00,pCVar1);
+  entToFree = CgEntityData::GetEntity((CgEntityData *)entityData);
+  CgPredictedEntitySystem::FreePredictedEntity(this_00,entToFree);
   return;
 }
 
@@ -409,12 +409,12 @@ void __thiscall CgMissile::FreeEntity(CgMissile *this,BgEntityData *param_1)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgMissile::FreeEntityAfterEvent(CgMissile *this,BgEntityData *param_1)
+void __thiscall CgMissile::FreeEntityAfterEvent(CgMissile *this,BgEntityData *entityData)
 
 {
   CgPredictedEntity *pCVar1;
   
-  pCVar1 = CgEntityData::GetEntity((CgEntityData *)param_1);
+  pCVar1 = CgEntityData::GetEntity((CgEntityData *)entityData);
   if (pCVar1 == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x9a,
@@ -430,7 +430,7 @@ void __thiscall CgMissile::FreeEntityAfterEvent(CgMissile *this,BgEntityData *pa
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<PredictedMissileDebugEnt>_>::remove
           (list_head_base<ntl::internal::list_node<PredictedMissileDebugEnt>_> *this,
-          list_node<PredictedMissileDebugEnt> *param_1)
+          list_node<PredictedMissileDebugEnt> *p_node)
 
 {
   list_node_base *plVar1;
@@ -446,33 +446,33 @@ ntl::internal::list_head_base<ntl::internal::list_node<PredictedMissileDebugEnt>
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x9e,
                        ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
   }
-  if (param_1 == (list_node<PredictedMissileDebugEnt> *)this) {
+  if (p_node == (list_node<PredictedMissileDebugEnt> *)this) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa1,
                        ASSERT_TYPE_ASSERT,"( p_node != end() )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa5,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev )","%s");
   }
-  if (*(longlong *)(param_1->_padding_ + 8) == 0) {
+  if (*(longlong *)(p_node->_padding_ + 8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa6,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev->mp_next )","%s");
   }
-  *(longlong *)(param_1->_padding_ + 8) = param_1->_padding_;
-  if (param_1->_padding_ == 0) {
+  *(longlong *)(p_node->_padding_ + 8) = p_node->_padding_;
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xaa,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next )","%s");
   }
-  if (*(longlong *)param_1->_padding_ == 0) {
+  if (*(longlong *)p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xab,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next->mp_prev )","%s");
   }
-  *(longlong *)param_1->_padding_ = param_1->_padding_;
+  *(longlong *)p_node->_padding_ = p_node->_padding_;
   return;
 }
 
@@ -504,26 +504,27 @@ ntl::internal::list_head_base<ntl::internal::list_node<PredictedMissileDebugEnt>
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-void __thiscall CgMissile::AddEvent(CgMissile *this,BgEntityData *param_1,uint param_2,uint param_3)
+void __thiscall
+CgMissile::AddEvent(CgMissile *this,BgEntityData *entityData,uint event,uint eventParm)
 
 {
-  int iVar1;
-  cg_t *pcVar2;
-  CgPredictedEntity *pCVar3;
-  BgWeaponMap *pBVar4;
+  int eventTime;
+  cg_t *pcVar1;
+  CgPredictedEntity *es;
+  BgWeaponMap *weaponMap;
   
-  pcVar2 = CG_GetLocalClientGlobals(this->m_localClientNum);
-  pCVar3 = CgEntityData::GetEntity((CgEntityData *)param_1);
-  if (pCVar3 == (CgPredictedEntity *)0x0) {
+  pcVar1 = CG_GetLocalClientGlobals(this->m_localClientNum);
+  es = CgEntityData::GetEntity((CgEntityData *)entityData);
+  if (es == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0xa7,
                        ASSERT_TYPE_ASSERT,"(predictedEntity)","%s");
   }
-  if (pCVar3->predictionState != CLIENT_TRAJECTORY_ENTITY) {
-    iVar1 = pcVar2->time;
-    pBVar4 = (BgWeaponMap *)CgWeaponMap::GetInstance(this->m_localClientNum);
-    BG_AddEventToEntityState(param_2,param_3,pBVar4,&pCVar3->s,iVar1,false);
-    (pCVar3->eventInfo).eventTime = pcVar2->time;
+  if (es->predictionState != CLIENT_TRAJECTORY_ENTITY) {
+    eventTime = pcVar1->time;
+    weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(this->m_localClientNum);
+    BG_AddEventToEntityState(event,eventParm,weaponMap,&es->s,eventTime,false);
+    (es->eventInfo).eventTime = pcVar1->time;
   }
   return;
 }
@@ -534,38 +535,39 @@ void __thiscall CgMissile::AddEvent(CgMissile *this,BgEntityData *param_1,uint p
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<PredictedMissileDebugEnt>_>::insert_before
           (list_head_base<ntl::internal::list_node<PredictedMissileDebugEnt>_> *this,
-          list_node<PredictedMissileDebugEnt> *param_1,list_node<PredictedMissileDebugEnt> *param_2)
+          list_node<PredictedMissileDebugEnt> *p_posNode,
+          list_node<PredictedMissileDebugEnt> *p_newNode)
 
 {
-  if (param_2 == (list_node<PredictedMissileDebugEnt> *)0x0) {
+  if (p_newNode == (list_node<PredictedMissileDebugEnt> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 == (list_node<PredictedMissileDebugEnt> *)0x0) {
+  if (p_posNode == (list_node<PredictedMissileDebugEnt> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
-  *(list_node<PredictedMissileDebugEnt> **)(param_2->_padding_ + 8) = param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
+  *(list_node<PredictedMissileDebugEnt> **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
@@ -580,25 +582,25 @@ ntl::internal::list_head_base<ntl::internal::list_node<PredictedMissileDebugEnt>
 
 void __thiscall
 CgMissile::AddImpactEvent
-          (CgMissile *this,BgEntityData *param_1,trace_t *param_2,uint param_3,uint param_4,
-          int param_5)
+          (CgMissile *this,BgEntityData *entityData,trace_t *trace,uint event,uint eventParm,
+          int createTempEnt)
 
 {
   CgPredictedEntity *pCVar1;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0xb7,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pCVar1 = CgEntityData::GetEntity((CgEntityData *)param_1);
+  pCVar1 = CgEntityData::GetEntity((CgEntityData *)entityData);
   if (pCVar1 == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0xbb,
                        ASSERT_TYPE_ASSERT,"(predictedEntity)","%s");
   }
   if (pCVar1->predictionState != CLIENT_TRAJECTORY_ENTITY) {
-    (**(code **)(this->_padding_ + 0x128))(this,param_1,param_3,param_4);
+    (**(code **)(this->_padding_ + 0x128))(this,entityData,event,eventParm);
   }
   return;
 }
@@ -617,48 +619,48 @@ CgMissile::AddImpactEvent
 
 void __thiscall
 CgMissile::LinkedSimulate
-          (CgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,int param_3,int param_4,
-          int param_5)
+          (CgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData,int lastSimulationTime,
+          int simulationTime,int timeDeltaMsec)
 
 {
   bool bVar1;
-  CgPredictedEntity *pCVar2;
-  centity_t *pcVar3;
+  CgPredictedEntity *ent;
+  centity_t *pcVar2;
   CgPredictedEntitySystem *this_00;
   undefined1 auStackY_78 [32];
   undefined1 local_48 [48];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_2 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0xee,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pCVar2 = CgEntityData::GetEntity((CgEntityData *)param_2);
-  if (pCVar2 == (CgPredictedEntity *)0x0) {
+  ent = CgEntityData::GetEntity((CgEntityData *)entityData);
+  if (ent == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0xf2,
                        ASSERT_TYPE_ASSERT,"(predictedEntity)","%s");
   }
-  if ((pCVar2->linkInfo).parentEntNum == 0x7ff) {
+  if ((ent->linkInfo).parentEntNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0xf4,
                        ASSERT_TYPE_ASSERT,
                        "(predictedEntity->linkInfo.parentEntNum != ENTITYNUM_NONE)","%s");
   }
-  pcVar3 = CG_GetEntity(this->m_localClientNum,(pCVar2->linkInfo).parentEntNum);
-  if ((pcVar3->flags & 1) != 0) {
+  pcVar2 = CG_GetEntity(this->m_localClientNum,(ent->linkInfo).parentEntNum);
+  if ((pcVar2->flags & 1) != 0) {
     this_00 = CgPredictedEntitySystem::GetSystem(this->m_localClientNum);
     if (this_00 == (CgPredictedEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0xfe,
                          ASSERT_TYPE_ASSERT,"(predictedEntitySystem)","%s");
     }
-    bVar1 = CgPredictedEntitySystem::GetParentAxis(this_00,pCVar2,(tmat43_t<vec3_t> *)local_48);
+    bVar1 = CgPredictedEntitySystem::GetParentAxis(this_00,ent,(tmat43_t<vec3_t> *)local_48);
     if (bVar1) {
-      CG_SetPoseOrigin(&pCVar2->pose,(vec3_t *)(local_48 + 0x24));
-      AxisToAngles((tmat33_t<vec3_t> *)local_48,&(pCVar2->pose).angles);
+      CG_SetPoseOrigin(&ent->pose,(vec3_t *)(local_48 + 0x24));
+      AxisToAngles((tmat33_t<vec3_t> *)local_48,&(ent->pose).angles);
     }
   }
   return;
@@ -673,24 +675,24 @@ CgMissile::LinkedSimulate
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-entityState_t * __thiscall CgMissile::GetEntityState(CgMissile *this,int param_1)
+entityState_t * __thiscall CgMissile::GetEntityState(CgMissile *this,int entNum)
 
 {
   bool bVar1;
   centity_t *pcVar2;
   entityState_t *peVar3;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x10b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (param_1 == 0x7ff) {
+  if (entNum == 0x7ff) {
     return (entityState_t *)0x0;
   }
-  pcVar2 = CG_GetEntity(this->m_localClientNum,param_1);
-  if ((pcVar2 == (centity_t *)0x0) || ((param_1 != 0x7fe && ((pcVar2->flags & 1) == 0)))) {
+  pcVar2 = CG_GetEntity(this->m_localClientNum,entNum);
+  if ((pcVar2 == (centity_t *)0x0) || ((entNum != 0x7fe && ((pcVar2->flags & 1) == 0)))) {
     bVar1 = false;
   }
   else {
@@ -709,18 +711,18 @@ entityState_t * __thiscall CgMissile::GetEntityState(CgMissile *this,int param_1
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __thiscall
-CgMissile::GetEntityTransform(CgMissile *this,int param_1,vec3_t *param_2,vec3_t *param_3)
+CgMissile::GetEntityTransform(CgMissile *this,int entNum,vec3_t *outOrigin,vec3_t *outAngles)
 
 {
-  cpose_t *pcVar1;
+  cpose_t *pose;
   
-  if ((uint)param_1 < 0x800) {
-    pcVar1 = CG_GetPoseExtended(this->m_localClientNum,param_1,1);
-    if (pcVar1 != (cpose_t *)0x0) {
-      CG_GetPoseOrigin(pcVar1,param_2);
-      param_3->v[0] = (pcVar1->angles).v[0];
-      param_3->v[1] = (pcVar1->angles).v[1];
-      param_3->v[2] = (pcVar1->angles).v[2];
+  if ((uint)entNum < 0x800) {
+    pose = CG_GetPoseExtended(this->m_localClientNum,entNum,1);
+    if (pose != (cpose_t *)0x0) {
+      CG_GetPoseOrigin(pose,outOrigin);
+      outAngles->v[0] = (pose->angles).v[0];
+      outAngles->v[1] = (pose->angles).v[1];
+      outAngles->v[2] = (pose->angles).v[2];
       return true;
     }
   }
@@ -732,7 +734,7 @@ CgMissile::GetEntityTransform(CgMissile *this,int param_1,vec3_t *param_2,vec3_t
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall CgMissile::TestEntityFlag(CgMissile *this,int param_1,BgEntityFlagsCommon param_2)
+bool __thiscall CgMissile::TestEntityFlag(CgMissile *this,int entNum,BgEntityFlagsCommon flag)
 
 {
   return false;
@@ -743,7 +745,7 @@ bool __thiscall CgMissile::TestEntityFlag(CgMissile *this,int param_1,BgEntityFl
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall CgMissile::TestEntityFlag(CgMissile *this,int param_1,BgEntityFlagsSP param_2)
+bool __thiscall CgMissile::TestEntityFlag(CgMissile *this,int entNum,BgEntityFlagsSP flag)
 
 {
   return false;
@@ -754,7 +756,7 @@ bool __thiscall CgMissile::TestEntityFlag(CgMissile *this,int param_1,BgEntityFl
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall CgMissile::TestEntityFlag(CgMissile *this,int param_1,BgEntityFlagsMP param_2)
+bool __thiscall CgMissile::TestEntityFlag(CgMissile *this,int entNum,BgEntityFlagsMP flag)
 
 {
   return false;
@@ -765,7 +767,7 @@ bool __thiscall CgMissile::TestEntityFlag(CgMissile *this,int param_1,BgEntityFl
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall CgMissile::SetEntityFlag(CgMissile *this,int param_1,BgEntityFlagsCommon param_2)
+void __thiscall CgMissile::SetEntityFlag(CgMissile *this,int entNum,BgEntityFlagsCommon flag)
 
 {
   return;
@@ -776,7 +778,7 @@ void __thiscall CgMissile::SetEntityFlag(CgMissile *this,int param_1,BgEntityFla
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall CgMissile::SetEntityFlag(CgMissile *this,int param_1,BgEntityFlagsSP param_2)
+void __thiscall CgMissile::SetEntityFlag(CgMissile *this,int entNum,BgEntityFlagsSP flag)
 
 {
   return;
@@ -787,7 +789,7 @@ void __thiscall CgMissile::SetEntityFlag(CgMissile *this,int param_1,BgEntityFla
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall CgMissile::SetEntityFlag(CgMissile *this,int param_1,BgEntityFlagsMP param_2)
+void __thiscall CgMissile::SetEntityFlag(CgMissile *this,int entNum,BgEntityFlagsMP flag)
 
 {
   return;
@@ -801,12 +803,12 @@ void __thiscall CgMissile::SetEntityFlag(CgMissile *this,int param_1,BgEntityFla
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-meansOfDeath_t __thiscall CgMissile::GetMeansOfDeath(CgMissile *this,BgEntityData *param_1)
+meansOfDeath_t __thiscall CgMissile::GetMeansOfDeath(CgMissile *this,BgEntityData *entityData)
 
 {
   CgPredictedEntity *pCVar1;
   
-  pCVar1 = CgEntityData::GetEntity((CgEntityData *)param_1);
+  pCVar1 = CgEntityData::GetEntity((CgEntityData *)entityData);
   if (pCVar1 == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x15a,
@@ -831,12 +833,13 @@ meansOfDeath_t __thiscall CgMissile::GetMeansOfDeath(CgMissile *this,BgEntityDat
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-meansOfDeath_t __thiscall CgMissile::GetSplashMethodOfDeath(CgMissile *this,BgEntityData *param_1)
+meansOfDeath_t __thiscall
+CgMissile::GetSplashMethodOfDeath(CgMissile *this,BgEntityData *entityData)
 
 {
   CgPredictedEntity *pCVar1;
   
-  pCVar1 = CgEntityData::GetEntity((CgEntityData *)param_1);
+  pCVar1 = CgEntityData::GetEntity((CgEntityData *)entityData);
   if (pCVar1 == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x172,
@@ -861,7 +864,7 @@ meansOfDeath_t __thiscall CgMissile::GetSplashMethodOfDeath(CgMissile *this,BgEn
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgMissile::ApplyAttractorsRepulsors(CgMissile *this,BgEntityData *param_1)
+void __thiscall CgMissile::ApplyAttractorsRepulsors(CgMissile *this,BgEntityData *entityData)
 
 {
   return;
@@ -877,7 +880,7 @@ void __thiscall CgMissile::ApplyAttractorsRepulsors(CgMissile *this,BgEntityData
 
 void __thiscall
 CgMissile::VehicleTrophyTestMissile
-          (CgMissile *this,BgEntityData *param_1,vec3_t *param_2,vec3_t *param_3)
+          (CgMissile *this,BgEntityData *entityData,vec3_t *start,vec3_t *end)
 
 {
   return;
@@ -891,7 +894,7 @@ CgMissile::VehicleTrophyTestMissile
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgMissile::RunThink(CgMissile *this,BgEntityData *param_1)
+void __thiscall CgMissile::RunThink(CgMissile *this,BgEntityData *entityData)
 
 {
   return;
@@ -905,7 +908,7 @@ void __thiscall CgMissile::RunThink(CgMissile *this,BgEntityData *param_1)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgMissile::Explode(CgMissile *this,BgEntityData *param_1)
+void __thiscall CgMissile::Explode(CgMissile *this,BgEntityData *entityData)
 
 {
   return;
@@ -921,7 +924,7 @@ void __thiscall CgMissile::Explode(CgMissile *this,BgEntityData *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CgMissile::CreateWaterSplash(CgMissile *this,BgEntityData *param_1,trace_t *param_2,vec3_t *param_3)
+CgMissile::CreateWaterSplash(CgMissile *this,BgEntityData *entityData,trace_t *trace,vec3_t *endPos)
 
 {
   return;
@@ -932,7 +935,7 @@ CgMissile::CreateWaterSplash(CgMissile *this,BgEntityData *param_1,trace_t *para
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ushort __thiscall CgMissile::GlassTempDestroyPiece(CgMissile *this,uint param_1)
+ushort __thiscall CgMissile::GlassTempDestroyPiece(CgMissile *this,uint pieceIndex)
 
 {
   return 0;
@@ -944,7 +947,7 @@ ushort __thiscall CgMissile::GlassTempDestroyPiece(CgMissile *this,uint param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-CgMissile::GlassDestroyPiece(CgMissile *this,uint param_1,vec3_t *param_2,vec3_t *param_3)
+CgMissile::GlassDestroyPiece(CgMissile *this,uint pieceIndex,vec3_t *damagePos,vec3_t *damageDir)
 
 {
   return;
@@ -955,7 +958,7 @@ CgMissile::GlassDestroyPiece(CgMissile *this,uint param_1,vec3_t *param_2,vec3_t
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall CgMissile::GlassRestorePiece(CgMissile *this,uint param_1,ushort param_2)
+void __thiscall CgMissile::GlassRestorePiece(CgMissile *this,uint pieceIndex,ushort health)
 
 {
   return;
@@ -1018,23 +1021,23 @@ Physics_WorldId __thiscall CgMissile::GetPhysicsDetailWorldId(CgMissile *this)
 
 CgPredictedEntity * __thiscall
 CgMissile::SpawnClientTrajectoryEnt
-          (CgMissile *this,CgPredictedEntity *param_1,BgWeaponParms *param_2,PlayerHandIndex param_3
-          ,vec3_t *param_4,bool param_5)
+          (CgMissile *this,CgPredictedEntity *parentEnt,BgWeaponParms *wp,PlayerHandIndex hand,
+          vec3_t *vTossVel,bool isRocket)
 
 {
-  Weapon *pWVar1;
-  playerState_s *ppVar2;
-  WeaponHand *pWVar3;
-  scr_string_t sVar4;
-  bool bVar5;
-  weapType_t wVar6;
-  int iVar7;
+  Weapon *r_weapon;
+  playerState_s *ps;
+  WeaponHand *pWVar1;
+  scr_string_t sVar2;
+  bool bVar3;
+  weapType_t wVar4;
+  int iVar5;
   cg_t *this_00;
   CgPredictedEntitySystem *this_01;
-  CgPredictedEntity *pCVar8;
-  WeaponHand *pWVar9;
-  cpose_t *pcVar10;
-  scr_string_t sVar11;
+  CgPredictedEntity *ent;
+  WeaponHand *pWVar6;
+  cpose_t *pose;
+  scr_string_t tagName;
   undefined1 auStackY_168 [32];
   byte local_128 [4];
   scr_string_t local_124;
@@ -1054,13 +1057,13 @@ CgMissile::SpawnClientTrajectoryEnt
   local_120[0x16] = 0xff;
   local_120[0x17] = 0xff;
   local_50 = __security_cookie ^ (ulonglong)auStackY_168;
-  local_120._8_8_ = param_4;
-  if (param_2 == (BgWeaponParms *)0x0) {
+  local_120._8_8_ = vTossVel;
+  if (wp == (BgWeaponParms *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x1cc,
                        ASSERT_TYPE_ASSERT,"(wp)","%s");
   }
-  if (param_1 == (CgPredictedEntity *)0x0) {
+  if (parentEnt == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x1cd,
                        ASSERT_TYPE_ASSERT,"(parentEnt)","%s");
@@ -1073,86 +1076,85 @@ CgMissile::SpawnClientTrajectoryEnt
   }
   this_01 = CgPredictedEntitySystem::GetSystem(this->m_localClientNum);
   if (this_01 != (CgPredictedEntitySystem *)0x0) {
-    pCVar8 = CgPredictedEntitySystem::SpawnClientTrajectoryEntity(this_01,param_1);
-    if (pCVar8 != (CgPredictedEntity *)0x0) {
-      pWVar9 = cg_t::GetViewModelHand(this_00,param_3);
-      if ((pWVar9 == (WeaponHand *)0x0) || (pWVar9->viewModelDObj == (DObj *)0x0)) {
+    ent = CgPredictedEntitySystem::SpawnClientTrajectoryEntity(this_01,parentEnt);
+    if (ent != (CgPredictedEntity *)0x0) {
+      pWVar6 = cg_t::GetViewModelHand(this_00,hand);
+      if ((pWVar6 == (WeaponHand *)0x0) || (pWVar6->viewModelDObj == (DObj *)0x0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x1dd,
                            ASSERT_TYPE_ASSERT,"(weapHand && weapHand->viewModelDObj)","%s");
       }
-      pcVar10 = CG_GetViewModelPoseForHand(this->m_localClientNum,param_3);
-      if (pcVar10 == (cpose_t *)0x0) {
+      pose = CG_GetViewModelPoseForHand(this->m_localClientNum,hand);
+      if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x1e0,
                            ASSERT_TYPE_ASSERT,"(weapHandPose)","%s");
       }
-      pWVar1 = &param_2->weapon;
-      wVar6 = BG_GetWeaponType(pWVar1,param_2->isAlternate);
-      if (wVar6 == WEAPTYPE_GRENADE) {
-        ppVar2 = &this_00->predictedPlayerState;
-        iVar7 = BG_WeaponDoesNotFullyAnimateViewmodelPlayerState(ppVar2,pWVar1,param_2->isAlternate)
-        ;
-        sVar4 = scr_const.tag_accessory_left;
-        sVar11 = scr_const.tag_weapon;
-        if (iVar7 != 0) {
-          if (ppVar2 == (playerState_s *)0x0) {
+      r_weapon = &wp->weapon;
+      wVar4 = BG_GetWeaponType(r_weapon,wp->isAlternate);
+      if (wVar4 == WEAPTYPE_GRENADE) {
+        ps = &this_00->predictedPlayerState;
+        iVar5 = BG_WeaponDoesNotFullyAnimateViewmodelPlayerState(ps,r_weapon,wp->isAlternate);
+        sVar2 = scr_const.tag_accessory_left;
+        tagName = scr_const.tag_weapon;
+        if (iVar5 != 0) {
+          if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",
                                0x556,ASSERT_TYPE_ASSERT,"(ps)","%s");
           }
-          bVar5 = BG_Skydive_IsSkydiving(ppVar2);
-          sVar11 = sVar4;
-          if ((((!bVar5) && (bVar5 = BG_Ladder_IsDualWieldingAllowed(ppVar2), bVar5)) &&
+          bVar3 = BG_Skydive_IsSkydiving(ps);
+          tagName = sVar2;
+          if ((((!bVar3) && (bVar3 = BG_Ladder_IsDualWieldingAllowed(ps), bVar3)) &&
               ((this_00->predictedPlayerState).weapCommon.lastWeaponHand == WEAPON_HAND_LEFT)) &&
-             (((pWVar3 = this_00->m_weaponHand + 1, pWVar3 != (WeaponHand *)0x0 &&
-               (pWVar3->viewModelDObj != (DObj *)0x0)) &&
-              (pcVar10 = CG_GetViewModelPoseForHand(this->m_localClientNum,WEAPON_HAND_LEFT),
-              pWVar9 = pWVar3, pcVar10 == (cpose_t *)0x0)))) {
+             (((pWVar1 = this_00->m_weaponHand + 1, pWVar1 != (WeaponHand *)0x0 &&
+               (pWVar1->viewModelDObj != (DObj *)0x0)) &&
+              (pose = CG_GetViewModelPoseForHand(this->m_localClientNum,WEAPON_HAND_LEFT),
+              pWVar6 = pWVar1, pose == (cpose_t *)0x0)))) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x1fc,
                                ASSERT_TYPE_ASSERT,"(weapHandPose)","%s");
           }
         }
-        iVar7 = CG_DObjGetWorldTagMatrix(pcVar10,pWVar9->viewModelDObj,sVar11,&local_78,&local_88);
+        iVar5 = CG_DObjGetWorldTagMatrix(pose,pWVar6->viewModelDObj,tagName,&local_78,&local_88);
       }
       else {
-        if (wVar6 != WEAPTYPE_PROJECTILE) {
+        if (wVar4 != WEAPTYPE_PROJECTILE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x209,
                              ASSERT_TYPE_ASSERT,"(weaponType == WEAPTYPE_PROJECTILE)","%s");
         }
-        BG_GetWeaponFlashTagname((Weapon *)local_120,SUB81(pWVar1,0),(uint)param_2->isAlternate);
-        bVar5 = TagPair::GetTagNameAndBoneIndex
-                          ((TagPair *)local_120,pWVar9->viewModelDObj,&local_124,local_128);
-        if (!bVar5) {
-          return pCVar8;
+        BG_GetWeaponFlashTagname((Weapon *)local_120,SUB81(r_weapon,0),(uint)wp->isAlternate);
+        bVar3 = TagPair::GetTagNameAndBoneIndex
+                          ((TagPair *)local_120,pWVar6->viewModelDObj,&local_124,local_128);
+        if (!bVar3) {
+          return ent;
         }
-        iVar7 = CG_DObjGetWorldBoneMatrix
-                          (pcVar10,pWVar9->viewModelDObj,(uint)local_128[0],&local_78,&local_88);
+        iVar5 = CG_DObjGetWorldBoneMatrix
+                          (pose,pWVar6->viewModelDObj,(uint)local_128[0],&local_78,&local_88);
       }
-      if (iVar7 != 0) {
-        (pCVar8->currentOrigin).v[0] = local_88.v[0];
-        (pCVar8->currentOrigin).v[1] = local_88.v[1];
-        (pCVar8->currentOrigin).v[2] = local_88.v[2];
-        AxisToAngles(&local_78,&pCVar8->currentAngles);
-        if (param_5) {
-          Trajectory_SetTrBase(&(pCVar8->s).lerp.pos,&pCVar8->currentOrigin);
+      if (iVar5 != 0) {
+        (ent->currentOrigin).v[0] = local_88.v[0];
+        (ent->currentOrigin).v[1] = local_88.v[1];
+        (ent->currentOrigin).v[2] = local_88.v[2];
+        AxisToAngles(&local_78,&ent->currentAngles);
+        if (isRocket) {
+          Trajectory_SetTrBase(&(ent->s).lerp.pos,&ent->currentOrigin);
         }
         else {
           CgEntityMissileComponentData::CgEntityMissileComponentData
-                    ((CgEntityMissileComponentData *)(local_120 + 0x18),pCVar8);
-          CgEntityData::CgEntityData(&local_e8,pCVar8,(BgEntityComponentData *)(local_120 + 0x18));
+                    ((CgEntityMissileComponentData *)(local_120 + 0x18),ent);
+          CgEntityData::CgEntityData(&local_e8,ent,(BgEntityComponentData *)(local_120 + 0x18));
           BgMissile::InitGrenadeMovement
                     ((BgMissile *)this,(BgEntityData *)&local_e8,&local_88,(vec3_t *)local_120._8_8_
-                     ,pWVar1,true,this_00->time);
-          *(float *)&(pCVar8->s).lerp.apos.field_0xc = (pCVar8->currentAngles).v[0];
-          *(float *)&(pCVar8->s).lerp.apos.field_0x10 = (pCVar8->currentAngles).v[1];
-          *(float *)&(pCVar8->s).lerp.apos.field_0x14 = (pCVar8->currentAngles).v[2];
+                     ,r_weapon,true,this_00->time);
+          *(float *)&(ent->s).lerp.apos.field_0xc = (ent->currentAngles).v[0];
+          *(float *)&(ent->s).lerp.apos.field_0x10 = (ent->currentAngles).v[1];
+          *(float *)&(ent->s).lerp.apos.field_0x14 = (ent->currentAngles).v[2];
         }
       }
     }
-    return pCVar8;
+    return ent;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x1d3,
@@ -1190,52 +1192,52 @@ CgMissile::SpawnClientTrajectoryEnt
 
 void __thiscall
 CgMissile::AddVelocityForMoverClient
-          (CgMissile *this,cg_t *param_1,int param_2,vec3_t *param_3,vec3_t *param_4)
+          (CgMissile *this,cg_t *cgameGlob,int gameTime,vec3_t *dir,vec3_t *inOutVel)
 
 {
-  playerState_s *ppVar1;
-  short sVar2;
-  dvar_t *pdVar3;
-  int iVar4;
-  CgAntiLag *pCVar5;
-  centity_t *pcVar6;
+  playerState_s *ps;
+  short sVar1;
+  dvar_t *pdVar2;
+  int iVar3;
+  CgAntiLag *antiLag;
+  centity_t *pcVar4;
   
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x230,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  ppVar1 = &param_1->predictedPlayerState;
-  pCVar5 = CgAntiLag::GetInstance(this->m_localClientNum);
-  pdVar3 = DVARBOOL_addlinkedmovervelocitytomissile;
-  if (pCVar5 != (CgAntiLag *)0x0) {
+  ps = &cgameGlob->predictedPlayerState;
+  antiLag = CgAntiLag::GetInstance(this->m_localClientNum);
+  pdVar2 = DVARBOOL_addlinkedmovervelocitytomissile;
+  if (antiLag != (CgAntiLag *)0x0) {
     if (DVARBOOL_addlinkedmovervelocitytomissile == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_addlinkedmovervelocitytomissile);
-    if ((((pdVar3->current).enabled != false) &&
-        (sVar2 = (param_1->predictedPlayerState).linkEnt, sVar2 != 0x7ff)) &&
-       (pcVar6 = CG_GetEntity(param_1->localClientNum,(int)sVar2), (pcVar6->flags & 1) != 0)) {
-      pcVar6 = CG_Entity_GetRootParent(param_1->localClientNum,pcVar6);
-      if (pcVar6 != (centity_t *)0x0) {
+    if ((((pdVar2->current).enabled != false) &&
+        (sVar1 = (cgameGlob->predictedPlayerState).linkEnt, sVar1 != 0x7ff)) &&
+       (pcVar4 = CG_GetEntity(cgameGlob->localClientNum,(int)sVar1), (pcVar4->flags & 1) != 0)) {
+      pcVar4 = CG_Entity_GetRootParent(cgameGlob->localClientNum,pcVar4);
+      if (pcVar4 != (centity_t *)0x0) {
         BgMissile::AddVelocityForLinkedMover
-                  ((BgMissile *)this,(BgAntiLag *)pCVar5,ppVar1,&pcVar6->nextState,param_2,param_3,
-                   param_4);
+                  ((BgMissile *)this,(BgAntiLag *)antiLag,ps,&pcVar4->nextState,gameTime,dir,
+                   inOutVel);
         return;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x244,
                          ASSERT_TYPE_ASSERT,"(rootParent)","%s");
     }
-    iVar4 = BGMovingPlatforms::IsOnMovingPlatform(ppVar1);
-    if ((iVar4 != 0) &&
-       (pcVar6 = CG_GetEntity(param_1->localClientNum,
-                              (param_1->predictedPlayerState).movingPlatforms.m_movingPlatformEntity
-                             ), (pcVar6->flags & 1) != 0)) {
+    iVar3 = BGMovingPlatforms::IsOnMovingPlatform(ps);
+    if ((iVar3 != 0) &&
+       (pcVar4 = CG_GetEntity(cgameGlob->localClientNum,
+                              (cgameGlob->predictedPlayerState).movingPlatforms.
+                              m_movingPlatformEntity), (pcVar4->flags & 1) != 0)) {
       BgMissile::AddVelocityForMover
-                ((BgMissile *)this,(BgAntiLag *)pCVar5,ppVar1,&pcVar6->nextState,param_2,param_4);
+                ((BgMissile *)this,(BgAntiLag *)antiLag,ps,&pcVar4->nextState,gameTime,inOutVel);
     }
   }
   return;
@@ -1272,25 +1274,25 @@ CgMissile::AddVelocityForMoverClient
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CgMissile::ThrowGrenade(CgMissile *this,int param_1,int param_2,BgWeaponParms *param_3)
+CgMissile::ThrowGrenade(CgMissile *this,int creatorEntNum,int gameTime,BgWeaponParms *wp)
 
 {
-  Weapon *pWVar1;
+  Weapon *r_weapon;
+  float fVar1;
   float fVar2;
-  float fVar3;
-  undefined1 auVar4 [16];
-  bool bVar5;
-  int iVar6;
-  cg_t *pcVar7;
-  cg_t *pcVar8;
-  CgPredictedEntity *pCVar9;
-  CgPredictedEntity *pCVar10;
+  undefined1 auVar3 [16];
+  bool bVar4;
+  int fuseTime;
+  cg_t *pcVar5;
+  cg_t *cgameGlob;
+  CgPredictedEntity *parentEnt;
+  CgPredictedEntity *pCVar6;
   CgPredictedEntitySystem *this_00;
-  float fVar11;
-  float fVar12;
-  undefined1 auVar13 [16];
-  undefined1 auVar14 [64];
-  undefined1 auVar15 [64];
+  float fVar7;
+  float fVar8;
+  undefined1 auVar9 [16];
+  undefined1 auVar10 [64];
+  undefined1 auVar11 [64];
   undefined1 auStackY_1a8 [32];
   int local_130;
   int local_12c;
@@ -1301,58 +1303,58 @@ CgMissile::ThrowGrenade(CgMissile *this,int param_1,int param_2,BgWeaponParms *p
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  if (param_3 == (BgWeaponParms *)0x0) {
+  if (wp == (BgWeaponParms *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x25a,
                        ASSERT_TYPE_ASSERT,"(wp)","%s");
   }
-  pcVar7 = CG_GetLocalClientGlobals(this->m_localClientNum);
-  if ((pcVar7->predictedPlayerState).clientNum != param_1) {
+  pcVar5 = CG_GetLocalClientGlobals(this->m_localClientNum);
+  if ((pcVar5->predictedPlayerState).clientNum != creatorEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x25d,
                        ASSERT_TYPE_ASSERT,"( ps->clientNum ) == ( creatorEntNum )",
                        "%s == %s\n\t%i, %i");
   }
-  pWVar1 = &param_3->weapon;
-  (**(code **)(this->_padding_ + 0x40))(this,param_1,pWVar1,param_3->isAlternate);
-  fVar11 = (float)local_130;
-  fVar12 = (param_3->forward).v[0];
-  local_a8.v[0] = fVar12 * fVar11;
-  fVar2 = (param_3->forward).v[1];
-  local_a8.v[1] = fVar2 * fVar11;
-  local_a8.v[2] = (float)local_12c + fVar11 * (param_3->forward).v[2];
-  if (param_3->weapDef->iProjectileSpeedForward != 0) {
-    fVar11 = fVar12 * fVar12 + fVar2 * fVar2;
-    if (fVar11 <= 0.0) {
+  r_weapon = &wp->weapon;
+  (**(code **)(this->_padding_ + 0x40))(this,creatorEntNum,r_weapon,wp->isAlternate);
+  fVar7 = (float)local_130;
+  fVar8 = (wp->forward).v[0];
+  local_a8.v[0] = fVar8 * fVar7;
+  fVar1 = (wp->forward).v[1];
+  local_a8.v[1] = fVar1 * fVar7;
+  local_a8.v[2] = (float)local_12c + fVar7 * (wp->forward).v[2];
+  if (wp->weapDef->iProjectileSpeedForward != 0) {
+    fVar7 = fVar8 * fVar8 + fVar1 * fVar1;
+    if (fVar7 <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x27f,
                          ASSERT_TYPE_SANITY,"( val > 0 )","%s");
     }
-    auVar13 = vrsqrtss_avx(ZEXT416((uint)fVar11),ZEXT416((uint)fVar11));
-    auVar4 = vcvtdq2ps_avx(ZEXT416((uint)param_3->weapDef->iProjectileSpeedForward));
-    local_a8.v[0] = fVar12 * auVar13._0_4_ * auVar4._0_4_ + local_a8.v[0];
-    local_a8.v[1] = fVar2 * auVar13._0_4_ * auVar4._0_4_ + local_a8.v[1];
+    auVar9 = vrsqrtss_avx(ZEXT416((uint)fVar7),ZEXT416((uint)fVar7));
+    auVar3 = vcvtdq2ps_avx(ZEXT416((uint)wp->weapDef->iProjectileSpeedForward));
+    local_a8.v[0] = fVar8 * auVar9._0_4_ * auVar3._0_4_ + local_a8.v[0];
+    local_a8.v[1] = fVar1 * auVar9._0_4_ * auVar3._0_4_ + local_a8.v[1];
   }
-  pcVar8 = CG_GetLocalClientGlobals(this->m_localClientNum);
-  if (pcVar8 == (cg_t *)0x0) {
+  cgameGlob = CG_GetLocalClientGlobals(this->m_localClientNum);
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x273,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  auVar13 = ZEXT416((uint)SQRT(local_a8.v[1] * local_a8.v[1] + local_a8.v[0] * local_a8.v[0] +
-                               local_a8.v[2] * local_a8.v[2]));
-  auVar15 = ZEXT464(0x80000000);
-  auVar4 = vcmpss_avx(auVar13,auVar15._0_16_,2);
-  auVar14 = ZEXT464(0x3f800000);
-  auVar4 = vblendvps_avx(auVar13,auVar14._0_16_,auVar4);
-  fVar12 = 1.0 / auVar4._0_4_;
-  local_98.v[0] = local_a8.v[0] * fVar12;
-  local_98.v[1] = local_a8.v[1] * fVar12;
-  local_98.v[2] = local_a8.v[2] * fVar12;
-  AddVelocityForMoverClient(this,pcVar8,param_2,&local_98,&local_a8);
+  auVar9 = ZEXT416((uint)SQRT(local_a8.v[1] * local_a8.v[1] + local_a8.v[0] * local_a8.v[0] +
+                              local_a8.v[2] * local_a8.v[2]));
+  auVar11 = ZEXT464(0x80000000);
+  auVar3 = vcmpss_avx(auVar9,auVar11._0_16_,2);
+  auVar10 = ZEXT464(0x3f800000);
+  auVar3 = vblendvps_avx(auVar9,auVar10._0_16_,auVar3);
+  fVar8 = 1.0 / auVar3._0_4_;
+  local_98.v[0] = local_a8.v[0] * fVar8;
+  local_98.v[1] = local_a8.v[1] * fVar8;
+  local_98.v[2] = local_a8.v[2] * fVar8;
+  AddVelocityForMoverClient(this,cgameGlob,gameTime,&local_98,&local_a8);
   CgEntityData::CgEntityData(&local_108);
   CgEntityMissileComponentData::CgEntityMissileComponentData(&local_120);
-  iVar6 = BG_WeaponFuseTime(pWVar1,param_3->isAlternate);
+  fuseTime = BG_WeaponFuseTime(r_weapon,wp->isAlternate);
   if (CgWeaponMap::ms_instance[(int)this->m_localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
@@ -1360,65 +1362,65 @@ CgMissile::ThrowGrenade(CgMissile *this,int param_1,int param_2,BgWeaponParms *p
   }
   BgMissile::FireGrenade
             ((BgMissile *)this,(BgWeaponMap *)CgWeaponMap::ms_instance[(int)this->m_localClientNum],
-             param_1,&param_3->muzzleTrace,&local_a8,pWVar1,param_3->isAlternate,WEAPON_HAND_DEFAULT
-             ,true,pcVar8->time,iVar6,false,(BgEntityData *)&local_108,
+             creatorEntNum,&wp->muzzleTrace,&local_a8,r_weapon,wp->isAlternate,WEAPON_HAND_DEFAULT,
+             true,cgameGlob->time,fuseTime,false,(BgEntityData *)&local_108,
              (BgEntityComponentData *)&local_120);
-  bVar5 = CgEntityData::IsEmpty(&local_108);
-  if (bVar5) {
+  bVar4 = CgEntityData::IsEmpty(&local_108);
+  if (bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x27c,
                        ASSERT_TYPE_ASSERT,"(!entityData.IsEmpty())","%s");
   }
-  pCVar9 = CgEntityData::GetEntity(&local_108);
-  if (pCVar9 == (CgPredictedEntity *)0x0) {
+  parentEnt = CgEntityData::GetEntity(&local_108);
+  if (parentEnt == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x27f,
                        ASSERT_TYPE_ASSERT,"(missileEnt)","%s");
   }
-  pCVar10 = SpawnClientTrajectoryEnt(this,pCVar9,param_3,WEAPON_HAND_DEFAULT,&local_a8,false);
-  if (pCVar10 == (CgPredictedEntity *)0x0) {
+  pCVar6 = SpawnClientTrajectoryEnt(this,parentEnt,wp,WEAPON_HAND_DEFAULT,&local_a8,false);
+  if (pCVar6 == (CgPredictedEntity *)0x0) {
     this_00 = CgPredictedEntitySystem::GetSystem(this->m_localClientNum);
     if (this_00 == (CgPredictedEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x289,
                          ASSERT_TYPE_ASSERT,"(predictedEntitySystem)","%s");
     }
-    CgPredictedEntitySystem::FreePredictedEntity(this_00,pCVar9);
+    CgPredictedEntitySystem::FreePredictedEntity(this_00,parentEnt);
   }
   else {
-    auVar13 = ZEXT416((uint)SQRT(local_a8.v[1] * local_a8.v[1] + local_a8.v[0] * local_a8.v[0] +
-                                 local_a8.v[2] * local_a8.v[2]));
-    auVar4 = vcmpss_avx(auVar13,auVar15._0_16_,2);
-    auVar4 = vblendvps_avx(auVar13,auVar14._0_16_,auVar4);
-    fVar12 = auVar14._0_4_ / auVar4._0_4_;
-    local_a8.v[0] = local_a8.v[0] * fVar12;
-    local_a8.v[1] = local_a8.v[1] * fVar12;
-    local_a8.v[2] = local_a8.v[2] * fVar12;
-    fVar12 = local_a8.v[1] * (pcVar7->predictedPlayerState).velocity.v[1] +
-             local_a8.v[0] * (pcVar7->predictedPlayerState).velocity.v[0] +
-             local_a8.v[2] * (pcVar7->predictedPlayerState).velocity.v[2];
-    fVar2 = local_a8.v[0] * fVar12 + (pCVar9->s).lerp.pos.trDelta.v[0];
-    (pCVar9->s).lerp.pos.trDelta.v[0] = fVar2;
-    fVar11 = fVar12 * local_a8.v[1] + (pCVar9->s).lerp.pos.trDelta.v[1];
-    (pCVar9->s).lerp.pos.trDelta.v[1] = fVar11;
-    fVar3 = fVar12 * local_a8.v[2] + (pCVar9->s).lerp.pos.trDelta.v[2];
-    (pCVar9->s).lerp.pos.trDelta.v[2] = fVar3;
-    if (((((uint)fVar2 & 0x7f800000) == 0x7f800000) || (((uint)fVar11 & 0x7f800000) == 0x7f800000))
-       || (((uint)fVar3 & 0x7f800000) == 0x7f800000)) {
+    auVar9 = ZEXT416((uint)SQRT(local_a8.v[1] * local_a8.v[1] + local_a8.v[0] * local_a8.v[0] +
+                                local_a8.v[2] * local_a8.v[2]));
+    auVar3 = vcmpss_avx(auVar9,auVar11._0_16_,2);
+    auVar3 = vblendvps_avx(auVar9,auVar10._0_16_,auVar3);
+    fVar8 = auVar10._0_4_ / auVar3._0_4_;
+    local_a8.v[0] = local_a8.v[0] * fVar8;
+    local_a8.v[1] = local_a8.v[1] * fVar8;
+    local_a8.v[2] = local_a8.v[2] * fVar8;
+    fVar8 = local_a8.v[1] * (pcVar5->predictedPlayerState).velocity.v[1] +
+            local_a8.v[0] * (pcVar5->predictedPlayerState).velocity.v[0] +
+            local_a8.v[2] * (pcVar5->predictedPlayerState).velocity.v[2];
+    fVar1 = local_a8.v[0] * fVar8 + (parentEnt->s).lerp.pos.trDelta.v[0];
+    (parentEnt->s).lerp.pos.trDelta.v[0] = fVar1;
+    fVar7 = fVar8 * local_a8.v[1] + (parentEnt->s).lerp.pos.trDelta.v[1];
+    (parentEnt->s).lerp.pos.trDelta.v[1] = fVar7;
+    fVar2 = fVar8 * local_a8.v[2] + (parentEnt->s).lerp.pos.trDelta.v[2];
+    (parentEnt->s).lerp.pos.trDelta.v[2] = fVar2;
+    if (((((uint)fVar1 & 0x7f800000) == 0x7f800000) || (((uint)fVar7 & 0x7f800000) == 0x7f800000))
+       || (((uint)fVar2 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x293,
                          ASSERT_TYPE_SANITY,
                          "( !IS_NAN( ( missileEnt->s.lerp.pos.trDelta )[0] ) && !IS_NAN( ( missileEnt->s.lerp.pos.trDelta )[1] ) && !IS_NAN( ( missileEnt->s.lerp.pos.trDelta )[2] ) )"
                          ,"%s");
     }
-    fVar2 = fVar12 * local_a8.v[0] + (pCVar10->s).lerp.pos.trDelta.v[0];
-    (pCVar10->s).lerp.pos.trDelta.v[0] = fVar2;
-    fVar11 = fVar12 * local_a8.v[1] + (pCVar10->s).lerp.pos.trDelta.v[1];
-    (pCVar10->s).lerp.pos.trDelta.v[1] = fVar11;
-    fVar12 = fVar12 * local_a8.v[2] + (pCVar10->s).lerp.pos.trDelta.v[2];
-    (pCVar10->s).lerp.pos.trDelta.v[2] = fVar12;
-    if (((((uint)fVar2 & 0x7f800000) == 0x7f800000) || (((uint)fVar11 & 0x7f800000) == 0x7f800000))
-       || (((uint)fVar12 & 0x7f800000) == 0x7f800000)) {
+    fVar1 = fVar8 * local_a8.v[0] + (pCVar6->s).lerp.pos.trDelta.v[0];
+    (pCVar6->s).lerp.pos.trDelta.v[0] = fVar1;
+    fVar7 = fVar8 * local_a8.v[1] + (pCVar6->s).lerp.pos.trDelta.v[1];
+    (pCVar6->s).lerp.pos.trDelta.v[1] = fVar7;
+    fVar8 = fVar8 * local_a8.v[2] + (pCVar6->s).lerp.pos.trDelta.v[2];
+    (pCVar6->s).lerp.pos.trDelta.v[2] = fVar8;
+    if (((((uint)fVar1 & 0x7f800000) == 0x7f800000) || (((uint)fVar7 & 0x7f800000) == 0x7f800000))
+       || (((uint)fVar8 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x296,
                          ASSERT_TYPE_SANITY,
@@ -1461,25 +1463,25 @@ CgMissile::ThrowGrenade(CgMissile *this,int param_1,int param_2,BgWeaponParms *p
 
 void __thiscall
 CgMissile::GrenadeLauncherFire
-          (CgMissile *this,int param_1,int param_2,Weapon *param_3,PlayerHandIndex param_4,
-          BgWeaponParms *param_5)
+          (CgMissile *this,int creatorEntNum,int gameTime,Weapon *r_grenade,PlayerHandIndex hand,
+          BgWeaponParms *wp)
 
 {
-  Weapon *pWVar1;
+  Weapon *r_weapon;
+  float fVar1;
   float fVar2;
   float fVar3;
-  float fVar4;
-  undefined1 auVar5 [16];
-  bool bVar6;
-  int iVar7;
-  cg_t *pcVar8;
-  CgPredictedEntity *pCVar9;
-  CgPredictedEntity *pCVar10;
+  undefined1 auVar4 [16];
+  bool bVar5;
+  int fuseTime;
+  cg_t *cgameGlob;
+  CgPredictedEntity *parentEnt;
+  CgPredictedEntity *pCVar6;
   CgPredictedEntitySystem *this_00;
-  longlong lVar11;
-  float fVar12;
-  undefined1 auVar13 [16];
-  undefined1 auVar14 [64];
+  longlong lVar7;
+  float fVar8;
+  undefined1 auVar9 [16];
+  undefined1 auVar10 [64];
   undefined1 auStackY_188 [32];
   int local_110;
   int local_10c;
@@ -1490,36 +1492,36 @@ CgMissile::GrenadeLauncherFire
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_188;
-  if (param_5 == (BgWeaponParms *)0x0) {
+  if (wp == (BgWeaponParms *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x29c,
                        ASSERT_TYPE_ASSERT,"(wp)","%s");
   }
-  pWVar1 = &param_5->weapon;
-  (**(code **)(this->_padding_ + 0x40))(this,param_1,pWVar1,param_5->isAlternate);
-  fVar12 = (float)local_110;
-  local_88.v[0] = fVar12 * (param_5->forward).v[0];
-  local_88.v[1] = fVar12 * (param_5->forward).v[1];
-  local_88.v[2] = (float)local_10c + fVar12 * (param_5->forward).v[2];
-  pcVar8 = CG_GetLocalClientGlobals(this->m_localClientNum);
-  if (pcVar8 == (cg_t *)0x0) {
+  r_weapon = &wp->weapon;
+  (**(code **)(this->_padding_ + 0x40))(this,creatorEntNum,r_weapon,wp->isAlternate);
+  fVar8 = (float)local_110;
+  local_88.v[0] = fVar8 * (wp->forward).v[0];
+  local_88.v[1] = fVar8 * (wp->forward).v[1];
+  local_88.v[2] = (float)local_10c + fVar8 * (wp->forward).v[2];
+  cgameGlob = CG_GetLocalClientGlobals(this->m_localClientNum);
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x2a8,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  auVar13 = ZEXT416((uint)SQRT(local_88.v[1] * local_88.v[1] + local_88.v[0] * local_88.v[0] +
-                               local_88.v[2] * local_88.v[2]));
-  auVar5 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
-  auVar14 = ZEXT464(0x3f800000);
-  auVar5 = vblendvps_avx(auVar13,auVar14._0_16_,auVar5);
-  fVar12 = 1.0 / auVar5._0_4_;
-  local_78.v[0] = local_88.v[0] * fVar12;
-  local_78.v[1] = local_88.v[1] * fVar12;
-  local_78.v[2] = local_88.v[2] * fVar12;
-  AddVelocityForMoverClient(this,pcVar8,param_2,&local_78,&local_88);
+  auVar9 = ZEXT416((uint)SQRT(local_88.v[1] * local_88.v[1] + local_88.v[0] * local_88.v[0] +
+                              local_88.v[2] * local_88.v[2]));
+  auVar4 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
+  auVar10 = ZEXT464(0x3f800000);
+  auVar4 = vblendvps_avx(auVar9,auVar10._0_16_,auVar4);
+  fVar8 = 1.0 / auVar4._0_4_;
+  local_78.v[0] = local_88.v[0] * fVar8;
+  local_78.v[1] = local_88.v[1] * fVar8;
+  local_78.v[2] = local_88.v[2] * fVar8;
+  AddVelocityForMoverClient(this,cgameGlob,gameTime,&local_78,&local_88);
   CgEntityData::CgEntityData(&local_e8);
   CgEntityMissileComponentData::CgEntityMissileComponentData(&local_100);
-  iVar7 = BG_WeaponFuseTime(pWVar1,param_5->isAlternate);
+  fuseTime = BG_WeaponFuseTime(r_weapon,wp->isAlternate);
   if (CgWeaponMap::ms_instance[(int)this->m_localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
@@ -1527,71 +1529,71 @@ CgMissile::GrenadeLauncherFire
   }
   BgMissile::FireGrenade
             ((BgMissile *)this,(BgWeaponMap *)CgWeaponMap::ms_instance[(int)this->m_localClientNum],
-             param_1,&param_5->muzzleTrace,&local_88,pWVar1,param_5->isAlternate,param_4,false,
-             pcVar8->time,iVar7,false,(BgEntityData *)&local_e8,(BgEntityComponentData *)&local_100)
-  ;
-  bVar6 = CgEntityData::IsEmpty(&local_e8);
-  if (bVar6) {
+             creatorEntNum,&wp->muzzleTrace,&local_88,r_weapon,wp->isAlternate,hand,false,
+             cgameGlob->time,fuseTime,false,(BgEntityData *)&local_e8,
+             (BgEntityComponentData *)&local_100);
+  bVar5 = CgEntityData::IsEmpty(&local_e8);
+  if (bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x2b1,
                        ASSERT_TYPE_ASSERT,"(!entityData.IsEmpty())","%s");
   }
-  pCVar9 = CgEntityData::GetEntity(&local_e8);
-  if (pCVar9 == (CgPredictedEntity *)0x0) {
+  parentEnt = CgEntityData::GetEntity(&local_e8);
+  if (parentEnt == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x2b4,
                        ASSERT_TYPE_ASSERT,"(missileEnt)","%s");
   }
-  (pCVar9->flags).m_flags[0] = (pCVar9->flags).m_flags[0] | 0x4000;
-  pCVar10 = SpawnClientTrajectoryEnt(this,pCVar9,param_5,param_4,&local_88,false);
-  if (pCVar10 == (CgPredictedEntity *)0x0) {
+  (parentEnt->flags).m_flags[0] = (parentEnt->flags).m_flags[0] | 0x4000;
+  pCVar6 = SpawnClientTrajectoryEnt(this,parentEnt,wp,hand,&local_88,false);
+  if (pCVar6 == (CgPredictedEntity *)0x0) {
     this_00 = CgPredictedEntitySystem::GetSystem(this->m_localClientNum);
     if (this_00 == (CgPredictedEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x2be,
                          ASSERT_TYPE_ASSERT,"(predictedEntitySystem)","%s");
     }
-    CgPredictedEntitySystem::FreePredictedEntity(this_00,pCVar9);
+    CgPredictedEntitySystem::FreePredictedEntity(this_00,parentEnt);
   }
   else {
-    lVar11 = (**(code **)(this->_padding_ + 0x290))(this,param_1);
-    if (lVar11 == 0) {
+    lVar7 = (**(code **)(this->_padding_ + 0x290))(this,creatorEntNum);
+    if (lVar7 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x2c4,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    auVar13 = ZEXT416((uint)SQRT(local_88.v[1] * local_88.v[1] + local_88.v[0] * local_88.v[0] +
-                                 local_88.v[2] * local_88.v[2]));
-    auVar5 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
-    auVar5 = vblendvps_avx(auVar13,auVar14._0_16_,auVar5);
-    fVar12 = auVar14._0_4_ / auVar5._0_4_;
-    local_88.v[0] = local_88.v[0] * fVar12;
-    local_88.v[1] = local_88.v[1] * fVar12;
-    local_88.v[2] = local_88.v[2] * fVar12;
-    fVar12 = local_88.v[1] * *(float *)(lVar11 + 0x40) + local_88.v[0] * *(float *)(lVar11 + 0x3c) +
-             local_88.v[2] * *(float *)(lVar11 + 0x44);
-    fVar2 = local_88.v[0] * fVar12 + (pCVar9->s).lerp.pos.trDelta.v[0];
-    (pCVar9->s).lerp.pos.trDelta.v[0] = fVar2;
-    fVar3 = fVar12 * local_88.v[1] + (pCVar9->s).lerp.pos.trDelta.v[1];
-    (pCVar9->s).lerp.pos.trDelta.v[1] = fVar3;
-    fVar4 = fVar12 * local_88.v[2] + (pCVar9->s).lerp.pos.trDelta.v[2];
-    (pCVar9->s).lerp.pos.trDelta.v[2] = fVar4;
-    if (((((uint)fVar2 & 0x7f800000) == 0x7f800000) || (((uint)fVar3 & 0x7f800000) == 0x7f800000))
-       || (((uint)fVar4 & 0x7f800000) == 0x7f800000)) {
+    auVar9 = ZEXT416((uint)SQRT(local_88.v[1] * local_88.v[1] + local_88.v[0] * local_88.v[0] +
+                                local_88.v[2] * local_88.v[2]));
+    auVar4 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
+    auVar4 = vblendvps_avx(auVar9,auVar10._0_16_,auVar4);
+    fVar8 = auVar10._0_4_ / auVar4._0_4_;
+    local_88.v[0] = local_88.v[0] * fVar8;
+    local_88.v[1] = local_88.v[1] * fVar8;
+    local_88.v[2] = local_88.v[2] * fVar8;
+    fVar8 = local_88.v[1] * *(float *)(lVar7 + 0x40) + local_88.v[0] * *(float *)(lVar7 + 0x3c) +
+            local_88.v[2] * *(float *)(lVar7 + 0x44);
+    fVar1 = local_88.v[0] * fVar8 + (parentEnt->s).lerp.pos.trDelta.v[0];
+    (parentEnt->s).lerp.pos.trDelta.v[0] = fVar1;
+    fVar2 = fVar8 * local_88.v[1] + (parentEnt->s).lerp.pos.trDelta.v[1];
+    (parentEnt->s).lerp.pos.trDelta.v[1] = fVar2;
+    fVar3 = fVar8 * local_88.v[2] + (parentEnt->s).lerp.pos.trDelta.v[2];
+    (parentEnt->s).lerp.pos.trDelta.v[2] = fVar3;
+    if (((((uint)fVar1 & 0x7f800000) == 0x7f800000) || (((uint)fVar2 & 0x7f800000) == 0x7f800000))
+       || (((uint)fVar3 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x2cb,
                          ASSERT_TYPE_SANITY,
                          "( !IS_NAN( ( missileEnt->s.lerp.pos.trDelta )[0] ) && !IS_NAN( ( missileEnt->s.lerp.pos.trDelta )[1] ) && !IS_NAN( ( missileEnt->s.lerp.pos.trDelta )[2] ) )"
                          ,"%s");
     }
-    fVar2 = fVar12 * local_88.v[0] + (pCVar10->s).lerp.pos.trDelta.v[0];
-    (pCVar10->s).lerp.pos.trDelta.v[0] = fVar2;
-    fVar3 = fVar12 * local_88.v[1] + (pCVar10->s).lerp.pos.trDelta.v[1];
-    (pCVar10->s).lerp.pos.trDelta.v[1] = fVar3;
-    fVar12 = fVar12 * local_88.v[2] + (pCVar10->s).lerp.pos.trDelta.v[2];
-    (pCVar10->s).lerp.pos.trDelta.v[2] = fVar12;
-    if (((((uint)fVar2 & 0x7f800000) == 0x7f800000) || (((uint)fVar3 & 0x7f800000) == 0x7f800000))
-       || (((uint)fVar12 & 0x7f800000) == 0x7f800000)) {
+    fVar1 = fVar8 * local_88.v[0] + (pCVar6->s).lerp.pos.trDelta.v[0];
+    (pCVar6->s).lerp.pos.trDelta.v[0] = fVar1;
+    fVar2 = fVar8 * local_88.v[1] + (pCVar6->s).lerp.pos.trDelta.v[1];
+    (pCVar6->s).lerp.pos.trDelta.v[1] = fVar2;
+    fVar8 = fVar8 * local_88.v[2] + (pCVar6->s).lerp.pos.trDelta.v[2];
+    (pCVar6->s).lerp.pos.trDelta.v[2] = fVar8;
+    if (((((uint)fVar1 & 0x7f800000) == 0x7f800000) || (((uint)fVar2 & 0x7f800000) == 0x7f800000))
+       || (((uint)fVar8 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x2ce,
                          ASSERT_TYPE_SANITY,
@@ -1634,16 +1636,16 @@ CgMissile::GrenadeLauncherFire
 
 void __thiscall
 CgMissile::RocketLauncherFire
-          (CgMissile *this,int param_1,int param_2,Weapon *param_3,bool param_4,
-          PlayerHandIndex param_5,float param_6,BgWeaponParms *param_7,vec3_t *param_8,
-          BgMissileFireParms *param_9,bool param_10)
+          (CgMissile *this,int creatorEntNum,int gameTime,Weapon *r_weapon,bool isAlternate,
+          PlayerHandIndex hand,float spread,BgWeaponParms *wp,vec3_t *gunVel,
+          BgMissileFireParms *fireParms,bool magicBullet)
 
 {
   bool bVar1;
   longlong lVar2;
-  cg_t *pcVar3;
-  CgPredictedEntity *pCVar4;
-  CgPredictedEntity *pCVar5;
+  cg_t *cgameGlob;
+  CgPredictedEntity *parentEnt;
+  CgPredictedEntity *pCVar3;
   CgPredictedEntitySystem *this_00;
   undefined1 auStackY_188 [32];
   CgEntityMissileComponentData local_108;
@@ -1654,34 +1656,34 @@ CgMissile::RocketLauncherFire
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_188;
-  if (param_1 == 0x7ff) {
+  if (creatorEntNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x2d8,
                        ASSERT_TYPE_ASSERT,"(creatorEntNum != ENTITYNUM_NONE)","%s");
   }
-  if (param_7 == (BgWeaponParms *)0x0) {
+  if (wp == (BgWeaponParms *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x2d9,
                        ASSERT_TYPE_ASSERT,"(wp)","%s");
   }
-  lVar2 = (**(code **)(this->_padding_ + 0x290))(this,param_1);
+  lVar2 = (**(code **)(this->_padding_ + 0x290))(this,creatorEntNum);
   if (lVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x2dc,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pcVar3 = CG_GetLocalClientGlobals(this->m_localClientNum);
-  if (pcVar3 == (cg_t *)0x0) {
+  cgameGlob = CG_GetLocalClientGlobals(this->m_localClientNum);
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x2df,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
   BgMissile::CalculateRocketLaunchTransform
-            ((BgMissile *)this,param_7,*(int *)(lVar2 + 4),param_6,&local_68,&local_78);
-  local_88.v[0] = param_8->v[0];
-  local_88.v[1] = param_8->v[1];
-  local_88.v[2] = param_8->v[2];
-  AddVelocityForMoverClient(this,pcVar3,param_2,&local_78,&local_88);
+            ((BgMissile *)this,wp,*(int *)(lVar2 + 4),spread,&local_68,&local_78);
+  local_88.v[0] = gunVel->v[0];
+  local_88.v[1] = gunVel->v[1];
+  local_88.v[2] = gunVel->v[2];
+  AddVelocityForMoverClient(this,cgameGlob,gameTime,&local_78,&local_88);
   CgEntityData::CgEntityData(&local_e8);
   CgEntityMissileComponentData::CgEntityMissileComponentData(&local_108);
   if (CgWeaponMap::ms_instance[(int)this->m_localClientNum] == (CgWeaponMap *)0x0) {
@@ -1691,29 +1693,30 @@ CgMissile::RocketLauncherFire
   }
   BgMissile::FireRocket
             ((BgMissile *)this,(BgWeaponMap *)CgWeaponMap::ms_instance[(int)this->m_localClientNum],
-             param_1,param_3,param_4,param_5,&local_68,&local_78,&local_88,param_9,param_10,
-             pcVar3->time,(BgEntityData *)&local_e8,(BgEntityComponentData *)&local_108);
+             creatorEntNum,r_weapon,isAlternate,hand,&local_68,&local_78,&local_88,fireParms,
+             magicBullet,cgameGlob->time,(BgEntityData *)&local_e8,
+             (BgEntityComponentData *)&local_108);
   bVar1 = CgEntityData::IsEmpty(&local_e8);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x2ea,
                        ASSERT_TYPE_ASSERT,"(!entityData.IsEmpty())","%s");
   }
-  pCVar4 = CgEntityData::GetEntity(&local_e8);
-  if (pCVar4 == (CgPredictedEntity *)0x0) {
+  parentEnt = CgEntityData::GetEntity(&local_e8);
+  if (parentEnt == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x2f1,
                        ASSERT_TYPE_ASSERT,"(rocketEnt)","%s");
   }
-  pCVar5 = SpawnClientTrajectoryEnt(this,pCVar4,param_7,param_5,&local_88,true);
-  if (pCVar5 == (CgPredictedEntity *)0x0) {
+  pCVar3 = SpawnClientTrajectoryEnt(this,parentEnt,wp,hand,&local_88,true);
+  if (pCVar3 == (CgPredictedEntity *)0x0) {
     this_00 = CgPredictedEntitySystem::GetSystem(this->m_localClientNum);
     if (this_00 == (CgPredictedEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x2f7,
                          ASSERT_TYPE_ASSERT,"(predictedEntitySystem)","%s");
     }
-    CgPredictedEntitySystem::FreePredictedEntity(this_00,pCVar4);
+    CgPredictedEntitySystem::FreePredictedEntity(this_00,parentEnt);
   }
   return;
 }
@@ -1737,12 +1740,12 @@ CgMissile::RocketLauncherFire
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-void __thiscall CgMissile::GetMuzzleOrientation(CgMissile *this,int param_1,BgWeaponParms *param_2)
+void __thiscall CgMissile::GetMuzzleOrientation(CgMissile *this,int entNum,BgWeaponParms *outWP)
 
 {
   float local_res20 [2];
   
-  GetMuzzleOrientation(this,param_1,param_2,local_res20);
+  GetMuzzleOrientation(this,entNum,outWP,local_res20);
   return;
 }
 
@@ -1772,7 +1775,7 @@ void __thiscall CgMissile::GetMuzzleOrientation(CgMissile *this,int param_1,BgWe
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
 void __thiscall
-CgMissile::GetMuzzleOrientation(CgMissile *this,int param_1,BgWeaponParms *param_2,float *param_3)
+CgMissile::GetMuzzleOrientation(CgMissile *this,int entNum,BgWeaponParms *outWP,float *outSpread)
 
 {
   LocalClientNum_t LVar1;
@@ -1793,23 +1796,23 @@ CgMissile::GetMuzzleOrientation(CgMissile *this,int param_1,BgWeaponParms *param
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_2 == (BgWeaponParms *)0x0) {
+  if (outWP == (BgWeaponParms *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x306,
                        ASSERT_TYPE_ASSERT,"(outWP)","%s");
   }
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x307,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (param_3 == (float *)0x0) {
+  if (outSpread == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x308,
                        ASSERT_TYPE_ASSERT,"(outSpread)","%s");
   }
-  pcVar5 = CG_GetEntity(this->m_localClientNum,param_1);
+  pcVar5 = CG_GetEntity(this->m_localClientNum,entNum);
   LVar1 = this->m_localClientNum;
   if (CgWeaponSystem::ms_allocatedType == WEAPONS_TYPE_NONE) {
                     /* WARNING: Subroutine does not return */
@@ -1839,20 +1842,20 @@ CgMissile::GetMuzzleOrientation(CgMissile *this,int param_1,BgWeaponParms *param
   }
   pcVar3 = *(code **)(pCVar2->_padding_ + 200);
   TagPair::TagPair(&local_88);
-  cVar4 = (*pcVar3)(pCVar2,pcVar5,&param_2->weapon,param_2->isAlternate);
+  cVar4 = (*pcVar3)(pCVar2,pcVar5,&outWP->weapon,outWP->isAlternate);
   if (cVar4 == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x316,
                        ASSERT_TYPE_ASSERT,"(fireOrientationFound)","%s");
   }
-  (param_2->muzzleTrace).v[1] = local_7c;
-  (param_2->muzzleTrace).v[0] = local_80;
-  (param_2->muzzleTrace).v[2] = local_78;
-  *(undefined8 *)&param_2->forward = local_74;
-  *(undefined8 *)((longlong)&param_2->forward + 8) = uStack_6c;
-  *(undefined8 *)((longlong)&param_2->right + 4) = uStack_64;
-  *(undefined8 *)&param_2->up = uStack_5c;
-  (param_2->up).v[2] = local_54;
+  (outWP->muzzleTrace).v[1] = local_7c;
+  (outWP->muzzleTrace).v[0] = local_80;
+  (outWP->muzzleTrace).v[2] = local_78;
+  *(undefined8 *)&outWP->forward = local_74;
+  *(undefined8 *)((longlong)&outWP->forward + 8) = uStack_6c;
+  *(undefined8 *)((longlong)&outWP->right + 4) = uStack_64;
+  *(undefined8 *)&outWP->up = uStack_5c;
+  (outWP->up).v[2] = local_54;
   return;
 }
 
@@ -1863,10 +1866,11 @@ CgMissile::GetMuzzleOrientation(CgMissile *this,int param_1,BgWeaponParms *param
 
 void __thiscall
 CgMissile::GetScaledProjectileSpeed
-          (CgMissile *this,int param_1,Weapon *param_2,bool param_3,int *param_4,int *param_5)
+          (CgMissile *this,int attackerEntNum,Weapon *r_weapon,bool isAlternate,int *outSpeed,
+          int *outSpeedUp)
 
 {
-  BG_GetProjectileSpeed(param_2,param_3,param_4,param_5);
+  BG_GetProjectileSpeed(r_weapon,isAlternate,outSpeed,outSpeedUp);
   return;
 }
 
@@ -1904,8 +1908,8 @@ CgMissile::GetScaledProjectileSpeed
 
 void __thiscall
 CgMissile::OnWeaponFire
-          (CgMissile *this,centity_t *param_1,int param_2,TagPair param_3,Weapon *param_4,
-          bool param_5,PlayerHandIndex param_6,bool param_7)
+          (CgMissile *this,centity_t *cent,int event,TagPair weaponFlashTagPair,Weapon *r_weapon,
+          bool isAlternate,PlayerHandIndex hand,bool isPlayerView)
 
 {
   GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32> *this_00;
@@ -1918,11 +1922,11 @@ CgMissile::OnWeaponFire
   weapClass_t wVar7;
   cg_t *this_01;
   WeaponHand *pWVar8;
-  playerState_s *ppVar9;
+  playerState_s *ps;
   CgPredictedEntitySystem *this_02;
-  centity_t *pcVar10;
-  WeaponDef *pWVar11;
-  float fVar12;
+  centity_t *pcVar9;
+  WeaponDef *pWVar10;
+  float fVar11;
   undefined1 auStackY_178 [32];
   float local_110 [2];
   BgWeaponMap *local_108;
@@ -1935,17 +1939,17 @@ CgMissile::OnWeaponFire
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_178;
-  if (!param_7) {
+  if (!isPlayerView) {
     return;
   }
-  local_100 = param_1;
+  local_100 = cent;
   this_01 = CG_GetLocalClientGlobals(this->m_localClientNum);
   if (this_01 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x333,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  pWVar8 = cg_t::GetViewModelHand(this_01,param_6);
+  pWVar8 = cg_t::GetViewModelHand(this_01,hand);
   if (pWVar8 == (WeaponHand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x336,
@@ -1964,12 +1968,11 @@ CgMissile::OnWeaponFire
     return;
   }
   local_108 = (BgWeaponMap *)CgWeaponMap::GetInstance(this->m_localClientNum);
-  ppVar9 = (playerState_s *)
-           (**(code **)(this->_padding_ + 0x290))(this,(int)(param_1->nextState).number);
-  if (ppVar9 == (playerState_s *)0x0) {
+  ps = (playerState_s *)(**(code **)(this->_padding_ + 0x290))(this,(int)(cent->nextState).number);
+  if (ps == (playerState_s *)0x0) {
     return;
   }
-  this_00 = &ppVar9->eFlags;
+  this_00 = &ps->eFlags;
   if (this_00 ==
       (GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32> *)0x0)
   {
@@ -2005,11 +2008,11 @@ CgMissile::OnWeaponFire
   if (bVar5) {
     return;
   }
-  wVar6 = BG_GetWeaponType(param_4,param_5);
+  wVar6 = BG_GetWeaponType(r_weapon,isAlternate);
   if (1 < wVar6 - WEAPTYPE_GRENADE) {
     return;
   }
-  bVar5 = BgMissile::ShouldBePredicted(local_108,ppVar9,param_4,param_5);
+  bVar5 = BgMissile::ShouldBePredicted(local_108,ps,r_weapon,isAlternate);
   if (!bVar5) {
     return;
   }
@@ -2023,25 +2026,25 @@ CgMissile::OnWeaponFire
   if (!bVar5) {
     return;
   }
-  local_f8.weapon.weaponIdx = param_4->weaponIdx;
-  local_f8.weapon.stickerIndices[0] = param_4->stickerIndices[0];
-  local_f8.weapon.stickerIndices[1] = param_4->stickerIndices[1];
-  local_f8.weapon.stickerIndices[2] = param_4->stickerIndices[2];
-  local_f8.weapon._8_8_ = *(undefined8 *)(param_4->stickerIndices + 3);
-  local_f8.weapon.weaponAttachments._2_8_ = *(undefined8 *)(param_4->weaponAttachments + 2);
-  local_f8.weapon._24_8_ = *(undefined8 *)(param_4->weaponAttachments + 10);
+  local_f8.weapon.weaponIdx = r_weapon->weaponIdx;
+  local_f8.weapon.stickerIndices[0] = r_weapon->stickerIndices[0];
+  local_f8.weapon.stickerIndices[1] = r_weapon->stickerIndices[1];
+  local_f8.weapon.stickerIndices[2] = r_weapon->stickerIndices[2];
+  local_f8.weapon._8_8_ = *(undefined8 *)(r_weapon->stickerIndices + 3);
+  local_f8.weapon.weaponAttachments._2_8_ = *(undefined8 *)(r_weapon->weaponAttachments + 2);
+  local_f8.weapon._24_8_ = *(undefined8 *)(r_weapon->weaponAttachments + 10);
   local_f8.weapon.attachmentVariationIndices._5_8_ =
-       *(undefined8 *)(param_4->attachmentVariationIndices + 5);
+       *(undefined8 *)(r_weapon->attachmentVariationIndices + 5);
   local_f8.weapon.attachmentVariationIndices._13_8_ =
-       *(undefined8 *)(param_4->attachmentVariationIndices + 0xd);
-  local_f8.weapon.weaponCamo = param_4->weaponCamo;
-  local_f8.weapon.weaponLootId = param_4->weaponLootId;
-  local_f8.weapon.scopeVariation = param_4->scopeVariation;
-  local_f8.weapon.visualAttachmentHighAddr = param_4->visualAttachmentHighAddr;
+       *(undefined8 *)(r_weapon->attachmentVariationIndices + 0xd);
+  local_f8.weapon.weaponCamo = r_weapon->weaponCamo;
+  local_f8.weapon.weaponLootId = r_weapon->weaponLootId;
+  local_f8.weapon.scopeVariation = r_weapon->scopeVariation;
+  local_f8.weapon.visualAttachmentHighAddr = r_weapon->visualAttachmentHighAddr;
   local_f8.weapon.attachmentVariationIndices._21_8_ =
-       *(undefined8 *)(param_4->attachmentVariationIndices + 0x15);
-  local_f8.isAlternate = param_5;
-  local_f8.weapDef = BG_WeaponDef(param_4,param_5);
+       *(undefined8 *)(r_weapon->attachmentVariationIndices + 0x15);
+  local_f8.isAlternate = isAlternate;
+  local_f8.weapDef = BG_WeaponDef(r_weapon,isAlternate);
   pcVar4 = local_100;
   GetMuzzleOrientation(this,(int)(local_100->nextState).number,&local_f8,local_110);
   iVar1 = this_01->time;
@@ -2058,16 +2061,16 @@ CgMissile::OnWeaponFire
   if ((wVar7 == WEAPCLASS_GRENADE) || (wVar7 == WEAPCLASS_THROWINGKNIFE)) {
     pcVar3 = *(code **)(this->_padding_ + 0x30);
     if (local_f8.isAlternate != false) {
-      param_4 = BG_GetAltWeapon(param_4);
+      r_weapon = BG_GetAltWeapon(r_weapon);
     }
-    (*pcVar3)(this,(int)(pcVar4->nextState).number,iVar1,param_4);
+    (*pcVar3)(this,(int)(pcVar4->nextState).number,iVar1,r_weapon);
     return;
   }
-  uVar2 = (ppVar9->weapCommon).weapLockFlags;
+  uVar2 = (ps->weapCommon).weapLockFlags;
   if ((uVar2 & 2) == 0) {
-    if ((((ppVar9->airburstMarkDistance != 0) && (0.0 < (float)(local_f8.weapDef)->iProjectileSpeed)
-         ) && (bVar5 = Com_GameMode_SupportsFeature(WEAPON_AIRBURST), bVar5)) &&
-       (pWVar11 = BG_WeaponDef(param_4,false), pWVar11->isAirburstWeapon != false)) {
+    if ((((ps->airburstMarkDistance != 0) && (0.0 < (float)(local_f8.weapDef)->iProjectileSpeed)) &&
+        (bVar5 = Com_GameMode_SupportsFeature(WEAPON_AIRBURST), bVar5)) &&
+       (pWVar10 = BG_WeaponDef(r_weapon,false), pWVar10->isAirburstWeapon != false)) {
       bVar5 = Com_GameMode_SupportsFeature(WEAPON_AIRBURST);
       if (!bVar5) {
                     /* WARNING: Subroutine does not return */
@@ -2080,10 +2083,10 @@ CgMissile::OnWeaponFire
       local_60 = 0;
       local_58 = 0;
       local_50 = 0;
-      fVar12 = Dvar_GetFloat_Internal_DebugName
+      fVar11 = Dvar_GetFloat_Internal_DebugName
                          (DCONST_DVARFLT_airburstAdjustDistance,"airburstAdjustDistance");
       local_58 = CONCAT44(local_58._4_4_,
-                          ((float)ppVar9->airburstMarkDistance + fVar12) /
+                          ((float)ps->airburstMarkDistance + fVar11) /
                           (float)(local_f8.weapDef)->iProjectileSpeed);
     }
     goto LAB_141d1b0db;
@@ -2093,21 +2096,21 @@ CgMissile::OnWeaponFire
   local_60 = 0;
   local_58 = 0;
   if ((uVar2 & 0x40) == 0) {
-    pcVar10 = CG_GetEntity(this->m_localClientNum,(ppVar9->weapCommon).weapLockedEntnum);
-    if ((pcVar10->flags & 1) == 0) goto LAB_141d1afd2;
-    local_68 = CONCAT44(local_68._4_4_,(ppVar9->weapCommon).weapLockedEntnum);
+    pcVar9 = CG_GetEntity(this->m_localClientNum,(ps->weapCommon).weapLockedEntnum);
+    if ((pcVar9->flags & 1) == 0) goto LAB_141d1afd2;
+    local_68 = CONCAT44(local_68._4_4_,(ps->weapCommon).weapLockedEntnum);
   }
   else {
-    local_68 = (ulonglong)(uint)(ppVar9->weapCommon).weapLockedPos.v[0] << 0x20;
-    local_60 = *(undefined8 *)((longlong)&(ppVar9->weapCommon).weapLockedPos + 4);
+    local_68 = (ulonglong)(uint)(ps->weapCommon).weapLockedPos.v[0] << 0x20;
+    local_60 = *(undefined8 *)((longlong)&(ps->weapCommon).weapLockedPos + 4);
 LAB_141d1afd2:
     local_68 = CONCAT44(local_68._4_4_,0x7ff);
   }
-  if (((ppVar9->weapCommon).weapLockFlags & 4) != 0) {
+  if (((ps->weapCommon).weapLockFlags & 4) != 0) {
     local_50._0_2_ = CONCAT11(1,(undefined1)local_50);
   }
 LAB_141d1b0db:
-  (**(code **)(this->_padding_ + 0x38))(this,(int)(pcVar4->nextState).number,iVar1,param_4);
+  (**(code **)(this->_padding_ + 0x38))(this,(int)(pcVar4->nextState).number,iVar1,r_weapon);
   return;
 }
 
@@ -2141,26 +2144,26 @@ LAB_141d1b0db:
 
 void __thiscall
 CgMissile::UpdateMissilePrediction
-          (CgMissile *this,CgPredictedEntity *param_1,int param_2,int param_3,int param_4)
+          (CgMissile *this,CgPredictedEntity *ent,int prevUpdateTime,int updateTime,int timeElapsed)
 
 {
   float fVar1;
   CgPredictedEntity *pCVar2;
   undefined1 auVar3 [16];
   bool bVar4;
-  uint uVar5;
-  DObj *pDVar6;
+  uint renderFlags;
+  DObj *missileObj;
   CgPredictedEntitySystem *this_00;
-  centity_t *pcVar7;
-  BgWeaponMap *pBVar8;
-  CgEntitySystem *pCVar9;
-  cpose_t *pcVar10;
-  GfxSceneEntityMutableShaderData *pGVar11;
-  longlong lVar12;
-  vec4_t *pvVar13;
-  float fVar14;
-  float fVar15;
-  undefined1 auVar16 [64];
+  centity_t *pcVar5;
+  BgWeaponMap *weaponMap;
+  CgEntitySystem *pCVar6;
+  cpose_t *pose;
+  GfxSceneEntityMutableShaderData *pGVar7;
+  longlong lVar8;
+  vec4_t *pvVar9;
+  float fVar10;
+  float fVar11;
+  undefined1 auVar12 [64];
   undefined1 auStackY_3b8 [32];
   CgEntityMissileComponentData local_360;
   GfxSceneHudOutlineInfo local_348;
@@ -2180,14 +2183,14 @@ CgMissile::UpdateMissilePrediction
   ulonglong local_b8;
   
   local_b8 = __security_cookie ^ (ulonglong)auStackY_3b8;
-  if (param_1 == (CgPredictedEntity *)0x0) {
+  if (ent == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x3c1,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
   Sys_ProfBeginNamedEvent(0xff808000,"CgMissile::UpdateMissilePrediction");
-  if ((param_1->predictionState == CLIENT_TRAJECTORY_ENTITY) ||
-     (pDVar6 = GetMissileDObj(this,param_1), pDVar6 == (DObj *)0x0)) {
+  if ((ent->predictionState == CLIENT_TRAJECTORY_ENTITY) ||
+     (missileObj = GetMissileDObj(this,ent), missileObj == (DObj *)0x0)) {
     Sys_ProfEndNamedEvent();
     return;
   }
@@ -2197,117 +2200,118 @@ CgMissile::UpdateMissilePrediction
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x3d5,
                        ASSERT_TYPE_ASSERT,"(predictedEntitySystem)","%s");
   }
-  pcVar7 = (centity_t *)0x0;
-  if ((param_1->serverEntNum != 0x7ff) &&
-     (pcVar7 = CG_GetEntity(this->m_localClientNum,param_1->serverEntNum), (pcVar7->flags & 1) == 0)
-     ) {
+  pcVar5 = (centity_t *)0x0;
+  if ((ent->serverEntNum != 0x7ff) &&
+     (pcVar5 = CG_GetEntity(this->m_localClientNum,ent->serverEntNum), (pcVar5->flags & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x3db,
                        ASSERT_TYPE_ASSERT,"(CENextValid( serverEnt ))","%s");
   }
-  CgEntityMissileComponentData::CgEntityMissileComponentData(&local_360,param_1);
-  CgEntityData::CgEntityData(&local_318,param_1,(BgEntityComponentData *)&local_360);
-  pBVar8 = (BgWeaponMap *)CgWeaponMap::GetInstance(this->m_localClientNum);
-  if (pBVar8 == (BgWeaponMap *)0x0) {
+  CgEntityMissileComponentData::CgEntityMissileComponentData(&local_360,ent);
+  CgEntityData::CgEntityData(&local_318,ent,(BgEntityComponentData *)&local_360);
+  weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(this->m_localClientNum);
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x3e2,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  BgMissile::Tick((BgMissile *)this,pBVar8,(BgEntityData *)&local_318,param_2,param_3,param_4);
-  pCVar2 = param_1->clientTrajectoryEntity;
-  if (param_1->isInUse != false) {
+  BgMissile::Tick((BgMissile *)this,weaponMap,(BgEntityData *)&local_318,prevUpdateTime,updateTime,
+                  timeElapsed);
+  pCVar2 = ent->clientTrajectoryEntity;
+  if (ent->isInUse != false) {
     if (pCVar2 != (CgPredictedEntity *)0x0) {
       CgEntityMissileComponentData::CgEntityMissileComponentData
                 ((CgEntityMissileComponentData *)local_1b8,pCVar2);
       CgEntityData::CgEntityData
-                ((CgEntityData *)&local_2b8,param_1->clientTrajectoryEntity,
+                ((CgEntityData *)&local_2b8,ent->clientTrajectoryEntity,
                  (BgEntityComponentData *)&local_360);
-      BgMissile::Tick((BgMissile *)this,pBVar8,(BgEntityData *)&local_2b8,param_2,param_3,param_4);
+      BgMissile::Tick((BgMissile *)this,weaponMap,(BgEntityData *)&local_2b8,prevUpdateTime,
+                      updateTime,timeElapsed);
       local_1b8._0_8_ = &BgEntityComponentData::_vftable_;
     }
-    bVar4 = CG_Entity_IsNoDraw(this->m_localClientNum,&param_1->s,(playerState_s *)0x0);
+    bVar4 = CG_Entity_IsNoDraw(this->m_localClientNum,&ent->s,(playerState_s *)0x0);
     if (bVar4) {
       return;
     }
-    pCVar9 = CgEntitySystem::GetEntitySystem(this->m_localClientNum);
-    if (pCVar9 == (CgEntitySystem *)0x0) {
+    pCVar6 = CgEntitySystem::GetEntitySystem(this->m_localClientNum);
+    if (pCVar6 == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x400,
                          ASSERT_TYPE_ASSERT,"(entitySystem)","%s");
     }
-    uVar5 = (**(code **)(pCVar9->_padding_ + 0x38))(pCVar9,param_1);
-    fVar14 = Dvar_GetFloat_Internal_DebugName
+    renderFlags = (**(code **)(pCVar6->_padding_ + 0x38))(pCVar6,ent);
+    fVar10 = Dvar_GetFloat_Internal_DebugName
                        (DCONST_DVARFLT_cg_missileRotationBlendScale,"cg_missileRotationBlendScale");
-    auVar16 = ZEXT464(0x3f800000);
-    if ((param_1->u).missile.clientTrajectoryBlendOutRatio == 1.0) {
-      local_208.v[0] = (param_1->currentOrigin).v[0];
-      local_208.v[1] = (param_1->currentOrigin).v[1];
-      local_208.v[2] = (param_1->currentOrigin).v[2];
-      AnglesToQuat(&param_1->currentAngles,&local_1d8);
+    auVar12 = ZEXT464(0x3f800000);
+    if ((ent->u).missile.clientTrajectoryBlendOutRatio == 1.0) {
+      local_208.v[0] = (ent->currentOrigin).v[0];
+      local_208.v[1] = (ent->currentOrigin).v[1];
+      local_208.v[2] = (ent->currentOrigin).v[2];
+      AnglesToQuat(&ent->currentAngles,&local_1d8);
     }
     else {
-      if (param_1->clientTrajectoryEntity == (CgPredictedEntity *)0x0) {
+      if (ent->clientTrajectoryEntity == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x417,
                            ASSERT_TYPE_ASSERT,"(ent->clientTrajectoryEntity)","%s");
       }
-      fVar15 = (param_1->u).missile.clientTrajectoryBlendOutRatio;
-      pCVar2 = param_1->clientTrajectoryEntity;
+      fVar11 = (ent->u).missile.clientTrajectoryBlendOutRatio;
+      pCVar2 = ent->clientTrajectoryEntity;
       local_208.v[0] =
-           ((param_1->currentOrigin).v[0] - (pCVar2->currentOrigin).v[0]) * fVar15 +
+           ((ent->currentOrigin).v[0] - (pCVar2->currentOrigin).v[0]) * fVar11 +
            (pCVar2->currentOrigin).v[0];
       local_208.v[1] =
-           ((param_1->currentOrigin).v[1] - (pCVar2->currentOrigin).v[1]) * fVar15 +
+           ((ent->currentOrigin).v[1] - (pCVar2->currentOrigin).v[1]) * fVar11 +
            (pCVar2->currentOrigin).v[1];
       local_208.v[2] =
-           ((param_1->currentOrigin).v[2] - (pCVar2->currentOrigin).v[2]) * fVar15 +
+           ((ent->currentOrigin).v[2] - (pCVar2->currentOrigin).v[2]) * fVar11 +
            (pCVar2->currentOrigin).v[2];
-      AnglesToQuat(&param_1->currentAngles,&local_1f8);
-      AnglesToQuat(&param_1->clientTrajectoryEntity->currentAngles,&local_1c8);
-      auVar3 = vminss_avx(ZEXT416((uint)(fVar14 * (param_1->u).missile.clientTrajectoryBlendOutRatio
-                                        )),auVar16._0_16_);
+      AnglesToQuat(&ent->currentAngles,&local_1f8);
+      AnglesToQuat(&ent->clientTrajectoryEntity->currentAngles,&local_1c8);
+      auVar3 = vminss_avx(ZEXT416((uint)(fVar10 * (ent->u).missile.clientTrajectoryBlendOutRatio)),
+                          auVar12._0_16_);
       QuatLerp(&local_1c8,&local_1f8,auVar3._0_4_,&local_1d8);
     }
-    fVar15 = 0.0;
-    if (0.0 < (param_1->u).missile.serverTrajectoryBlendInRatio) {
-      if (pcVar7 == (centity_t *)0x0) {
+    fVar11 = 0.0;
+    if (0.0 < (ent->u).missile.serverTrajectoryBlendInRatio) {
+      if (pcVar5 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x427,
                            ASSERT_TYPE_ASSERT,"(serverEnt)","%s");
       }
-      pcVar10 = CG_GetPoseExtended(this->m_localClientNum,param_1->serverEntNum,0);
-      CG_GetPoseOrigin(pcVar10,&local_1f8.xyz);
-      fVar1 = (param_1->u).missile.serverTrajectoryBlendInRatio;
+      pose = CG_GetPoseExtended(this->m_localClientNum,ent->serverEntNum,0);
+      CG_GetPoseOrigin(pose,&local_1f8.xyz);
+      fVar1 = (ent->u).missile.serverTrajectoryBlendInRatio;
       local_208.v[0] = (local_1f8.v[0] - local_208.v[0]) * fVar1 + local_208.v[0];
       local_208.v[1] = (local_1f8.v[1] - local_208.v[1]) * fVar1 + local_208.v[1];
       local_208.v[2] = (local_1f8.v[2] - local_208.v[2]) * fVar1 + local_208.v[2];
       local_1b8._0_8_ = local_1d8._0_8_;
       local_1b8._8_8_ = local_1d8._8_8_;
-      AnglesToQuat(&pcVar10->angles,&local_1c8);
-      auVar3 = vminss_avx(ZEXT416((uint)(fVar14 * (param_1->u).missile.serverTrajectoryBlendInRatio)
-                                 ),auVar16._0_16_);
+      AnglesToQuat(&pose->angles,&local_1c8);
+      auVar3 = vminss_avx(ZEXT416((uint)(fVar10 * (ent->u).missile.serverTrajectoryBlendInRatio)),
+                          auVar12._0_16_);
       QuatLerp((vec4_t *)local_1b8,&local_1c8,auVar3._0_4_,&local_1d8);
-      pvVar13 = &local_1f8;
-      for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
-        *(undefined1 *)pvVar13 = 0;
-        pvVar13 = (vec4_t *)((longlong)&(pvVar13->_s_1).x + 1);
+      pvVar9 = &local_1f8;
+      for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+        *(undefined1 *)pvVar9 = 0;
+        pvVar9 = (vec4_t *)((longlong)&(pvVar9->_s_1).x + 1);
       }
     }
     QuatToAngles(&local_1d8,&local_188);
-    CG_GetPoseOrigin(&param_1->pose,&local_1e8);
-    CgPredictedEntitySystem::UpdatePose(this_00,param_1,&local_208,&local_188);
-    if (((local_1e8.v[0] == fVar15) && (local_1e8.v[1] == fVar15)) && (local_1e8.v[2] == fVar15)) {
-      CG_GetPoseOrigin(&param_1->pose,&local_1e8);
+    CG_GetPoseOrigin(&ent->pose,&local_1e8);
+    CgPredictedEntitySystem::UpdatePose(this_00,ent,&local_208,&local_188);
+    if (((local_1e8.v[0] == fVar11) && (local_1e8.v[1] == fVar11)) && (local_1e8.v[2] == fVar11)) {
+      CG_GetPoseOrigin(&ent->pose,&local_1e8);
     }
-    CG_GetPoseOrigin(&param_1->pose,&local_1f8.xyz);
+    CG_GetPoseOrigin(&ent->pose,&local_1f8.xyz);
     (**(code **)(this->_padding_ + 0x68))(this,&local_318,&local_1e8);
-    pvVar13 = &local_1f8;
-    for (lVar12 = 0xc; lVar12 != 0; lVar12 = lVar12 + -1) {
-      *(undefined1 *)pvVar13 = 0;
-      pvVar13 = (vec4_t *)((longlong)&(pvVar13->_s_1).x + 1);
+    pvVar9 = &local_1f8;
+    for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+      *(undefined1 *)pvVar9 = 0;
+      pvVar9 = (vec4_t *)((longlong)&(pvVar9->_s_1).x + 1);
     }
-    UpdateCosmetics(this,pDVar6,param_1);
-    CG_Entity_CalcLightingOrigin(&param_1->pose,pDVar6,&local_178);
+    UpdateCosmetics(this,missileObj,ent);
+    CG_Entity_CalcLightingOrigin(&ent->pose,missileObj,&local_178);
     local_1b8._0_4_ = 0.0;
     local_1b8._4_4_ = 0.0;
     local_1b8._8_4_ = 0.0;
@@ -2333,102 +2337,93 @@ CgMissile::UpdateMissilePrediction
     local_348.temperatureBase = 0.0;
     local_348.temperatureScale = 0.0;
     local_348.characterEVOffset = 0.0;
-    pGVar11 = CG_Entity_GetMutableShaderData
-                        (&local_2b8,this->m_localClientNum,pDVar6,0,&local_348,
-                         (shaderOverride_t *)local_1b8,fVar15);
-    local_168.dataCount = pGVar11->dataCount;
-    local_168._1_7_ = *(undefined7 *)&pGVar11->field_0x1;
-    local_168.modelShaderData[0].camoAsset = pGVar11->modelShaderData[0].camoAsset;
-    local_168.modelShaderData[0].transitionFactor = pGVar11->modelShaderData[0].transitionFactor;
+    pGVar7 = CG_Entity_GetMutableShaderData
+                       (&local_2b8,this->m_localClientNum,missileObj,0,&local_348,
+                        (shaderOverride_t *)local_1b8,fVar11);
+    local_168.dataCount = pGVar7->dataCount;
+    local_168._1_7_ = *(undefined7 *)&pGVar7->field_0x1;
+    local_168.modelShaderData[0].camoAsset = pGVar7->modelShaderData[0].camoAsset;
+    local_168.modelShaderData[0].transitionFactor = pGVar7->modelShaderData[0].transitionFactor;
     local_168.modelShaderData[0].prevFlagAmplitudeScale =
-         pGVar11->modelShaderData[0].prevFlagAmplitudeScale;
-    local_168.modelShaderData[0].flagAmplitudeScale = pGVar11->modelShaderData[0].flagAmplitudeScale
-    ;
-    local_168.modelShaderData[0]._11_1_ = pGVar11->modelShaderData[0].field_0xb;
+         pGVar7->modelShaderData[0].prevFlagAmplitudeScale;
+    local_168.modelShaderData[0].flagAmplitudeScale = pGVar7->modelShaderData[0].flagAmplitudeScale;
+    local_168.modelShaderData[0]._11_1_ = pGVar7->modelShaderData[0].field_0xb;
     local_168.modelShaderData[0].baseEmissiveAndTransitionFactor =
-         pGVar11->modelShaderData[0].baseEmissiveAndTransitionFactor;
-    local_168.modelShaderData[1].camoAsset = pGVar11->modelShaderData[1].camoAsset;
-    local_168.modelShaderData[1].transitionFactor = pGVar11->modelShaderData[1].transitionFactor;
+         pGVar7->modelShaderData[0].baseEmissiveAndTransitionFactor;
+    local_168.modelShaderData[1].camoAsset = pGVar7->modelShaderData[1].camoAsset;
+    local_168.modelShaderData[1].transitionFactor = pGVar7->modelShaderData[1].transitionFactor;
     local_168.modelShaderData[1].prevFlagAmplitudeScale =
-         pGVar11->modelShaderData[1].prevFlagAmplitudeScale;
-    local_168.modelShaderData[1].flagAmplitudeScale = pGVar11->modelShaderData[1].flagAmplitudeScale
-    ;
-    local_168.modelShaderData[1]._11_1_ = pGVar11->modelShaderData[1].field_0xb;
+         pGVar7->modelShaderData[1].prevFlagAmplitudeScale;
+    local_168.modelShaderData[1].flagAmplitudeScale = pGVar7->modelShaderData[1].flagAmplitudeScale;
+    local_168.modelShaderData[1]._11_1_ = pGVar7->modelShaderData[1].field_0xb;
     local_168.modelShaderData[1].baseEmissiveAndTransitionFactor =
-         pGVar11->modelShaderData[1].baseEmissiveAndTransitionFactor;
-    local_168.modelShaderData[2].camoAsset = pGVar11->modelShaderData[2].camoAsset;
-    local_168.modelShaderData[2].transitionFactor = pGVar11->modelShaderData[2].transitionFactor;
+         pGVar7->modelShaderData[1].baseEmissiveAndTransitionFactor;
+    local_168.modelShaderData[2].camoAsset = pGVar7->modelShaderData[2].camoAsset;
+    local_168.modelShaderData[2].transitionFactor = pGVar7->modelShaderData[2].transitionFactor;
     local_168.modelShaderData[2].prevFlagAmplitudeScale =
-         pGVar11->modelShaderData[2].prevFlagAmplitudeScale;
-    local_168.modelShaderData[2].flagAmplitudeScale = pGVar11->modelShaderData[2].flagAmplitudeScale
-    ;
-    local_168.modelShaderData[2]._11_1_ = pGVar11->modelShaderData[2].field_0xb;
+         pGVar7->modelShaderData[2].prevFlagAmplitudeScale;
+    local_168.modelShaderData[2].flagAmplitudeScale = pGVar7->modelShaderData[2].flagAmplitudeScale;
+    local_168.modelShaderData[2]._11_1_ = pGVar7->modelShaderData[2].field_0xb;
     local_168.modelShaderData[2].baseEmissiveAndTransitionFactor =
-         pGVar11->modelShaderData[2].baseEmissiveAndTransitionFactor;
-    local_168.modelShaderData[3].camoAsset = pGVar11->modelShaderData[3].camoAsset;
-    local_168.modelShaderData[3].transitionFactor = pGVar11->modelShaderData[3].transitionFactor;
+         pGVar7->modelShaderData[2].baseEmissiveAndTransitionFactor;
+    local_168.modelShaderData[3].camoAsset = pGVar7->modelShaderData[3].camoAsset;
+    local_168.modelShaderData[3].transitionFactor = pGVar7->modelShaderData[3].transitionFactor;
     local_168.modelShaderData[3].prevFlagAmplitudeScale =
-         pGVar11->modelShaderData[3].prevFlagAmplitudeScale;
-    local_168.modelShaderData[3].flagAmplitudeScale = pGVar11->modelShaderData[3].flagAmplitudeScale
-    ;
-    local_168.modelShaderData[3]._11_1_ = pGVar11->modelShaderData[3].field_0xb;
+         pGVar7->modelShaderData[3].prevFlagAmplitudeScale;
+    local_168.modelShaderData[3].flagAmplitudeScale = pGVar7->modelShaderData[3].flagAmplitudeScale;
+    local_168.modelShaderData[3]._11_1_ = pGVar7->modelShaderData[3].field_0xb;
     local_168.modelShaderData[3].baseEmissiveAndTransitionFactor =
-         pGVar11->modelShaderData[3].baseEmissiveAndTransitionFactor;
-    local_168.modelShaderData[4].camoAsset = pGVar11->modelShaderData[4].camoAsset;
-    local_168.modelShaderData[4].transitionFactor = pGVar11->modelShaderData[4].transitionFactor;
+         pGVar7->modelShaderData[3].baseEmissiveAndTransitionFactor;
+    local_168.modelShaderData[4].camoAsset = pGVar7->modelShaderData[4].camoAsset;
+    local_168.modelShaderData[4].transitionFactor = pGVar7->modelShaderData[4].transitionFactor;
     local_168.modelShaderData[4].prevFlagAmplitudeScale =
-         pGVar11->modelShaderData[4].prevFlagAmplitudeScale;
-    local_168.modelShaderData[4].flagAmplitudeScale = pGVar11->modelShaderData[4].flagAmplitudeScale
-    ;
-    local_168.modelShaderData[4]._11_1_ = pGVar11->modelShaderData[4].field_0xb;
+         pGVar7->modelShaderData[4].prevFlagAmplitudeScale;
+    local_168.modelShaderData[4].flagAmplitudeScale = pGVar7->modelShaderData[4].flagAmplitudeScale;
+    local_168.modelShaderData[4]._11_1_ = pGVar7->modelShaderData[4].field_0xb;
     local_168.modelShaderData[4].baseEmissiveAndTransitionFactor =
-         pGVar11->modelShaderData[4].baseEmissiveAndTransitionFactor;
-    local_168.modelShaderData[5].camoAsset = pGVar11->modelShaderData[5].camoAsset;
-    local_168.modelShaderData[5].transitionFactor = pGVar11->modelShaderData[5].transitionFactor;
+         pGVar7->modelShaderData[4].baseEmissiveAndTransitionFactor;
+    local_168.modelShaderData[5].camoAsset = pGVar7->modelShaderData[5].camoAsset;
+    local_168.modelShaderData[5].transitionFactor = pGVar7->modelShaderData[5].transitionFactor;
     local_168.modelShaderData[5].prevFlagAmplitudeScale =
-         pGVar11->modelShaderData[5].prevFlagAmplitudeScale;
-    local_168.modelShaderData[5].flagAmplitudeScale = pGVar11->modelShaderData[5].flagAmplitudeScale
-    ;
-    local_168.modelShaderData[5]._11_1_ = pGVar11->modelShaderData[5].field_0xb;
+         pGVar7->modelShaderData[5].prevFlagAmplitudeScale;
+    local_168.modelShaderData[5].flagAmplitudeScale = pGVar7->modelShaderData[5].flagAmplitudeScale;
+    local_168.modelShaderData[5]._11_1_ = pGVar7->modelShaderData[5].field_0xb;
     local_168.modelShaderData[5].baseEmissiveAndTransitionFactor =
-         pGVar11->modelShaderData[5].baseEmissiveAndTransitionFactor;
-    local_168.modelShaderData[6].camoAsset = pGVar11->modelShaderData[6].camoAsset;
-    local_168.modelShaderData[6].transitionFactor = pGVar11->modelShaderData[6].transitionFactor;
+         pGVar7->modelShaderData[5].baseEmissiveAndTransitionFactor;
+    local_168.modelShaderData[6].camoAsset = pGVar7->modelShaderData[6].camoAsset;
+    local_168.modelShaderData[6].transitionFactor = pGVar7->modelShaderData[6].transitionFactor;
     local_168.modelShaderData[6].prevFlagAmplitudeScale =
-         pGVar11->modelShaderData[6].prevFlagAmplitudeScale;
-    local_168.modelShaderData[6].flagAmplitudeScale = pGVar11->modelShaderData[6].flagAmplitudeScale
-    ;
-    local_168.modelShaderData[6]._11_1_ = pGVar11->modelShaderData[6].field_0xb;
+         pGVar7->modelShaderData[6].prevFlagAmplitudeScale;
+    local_168.modelShaderData[6].flagAmplitudeScale = pGVar7->modelShaderData[6].flagAmplitudeScale;
+    local_168.modelShaderData[6]._11_1_ = pGVar7->modelShaderData[6].field_0xb;
     local_168.modelShaderData[6].baseEmissiveAndTransitionFactor =
-         pGVar11->modelShaderData[6].baseEmissiveAndTransitionFactor;
-    local_168.modelShaderData[7].camoAsset = pGVar11->modelShaderData[7].camoAsset;
-    local_168.modelShaderData[7].transitionFactor = pGVar11->modelShaderData[7].transitionFactor;
+         pGVar7->modelShaderData[6].baseEmissiveAndTransitionFactor;
+    local_168.modelShaderData[7].camoAsset = pGVar7->modelShaderData[7].camoAsset;
+    local_168.modelShaderData[7].transitionFactor = pGVar7->modelShaderData[7].transitionFactor;
     local_168.modelShaderData[7].prevFlagAmplitudeScale =
-         pGVar11->modelShaderData[7].prevFlagAmplitudeScale;
-    local_168.modelShaderData[7].flagAmplitudeScale = pGVar11->modelShaderData[7].flagAmplitudeScale
-    ;
-    local_168.modelShaderData[7]._11_1_ = pGVar11->modelShaderData[7].field_0xb;
+         pGVar7->modelShaderData[7].prevFlagAmplitudeScale;
+    local_168.modelShaderData[7].flagAmplitudeScale = pGVar7->modelShaderData[7].flagAmplitudeScale;
+    local_168.modelShaderData[7]._11_1_ = pGVar7->modelShaderData[7].field_0xb;
     local_168.modelShaderData[7].baseEmissiveAndTransitionFactor =
-         pGVar11->modelShaderData[7].baseEmissiveAndTransitionFactor;
-    local_168.hudOutlineInfo.color = (pGVar11->hudOutlineInfo).color;
-    local_168.hudOutlineInfo.scopeStencil = (pGVar11->hudOutlineInfo).scopeStencil;
-    local_168.hudOutlineInfo.drawOccludedPixels = (pGVar11->hudOutlineInfo).drawOccludedPixels;
-    local_168.hudOutlineInfo.drawNonOccludedPixels = (pGVar11->hudOutlineInfo).drawNonOccludedPixels
-    ;
-    local_168.hudOutlineInfo.fill = (pGVar11->hudOutlineInfo).fill;
-    local_168.hudOutlineInfo.useAlternateColor = (pGVar11->hudOutlineInfo).useAlternateColor;
-    local_168.hudOutlineInfo.forSpectator = (pGVar11->hudOutlineInfo).forSpectator;
-    local_168.hudOutlineInfo.specialActive = (pGVar11->hudOutlineInfo).specialActive;
-    local_168.hudOutlineInfo.renderMode = (pGVar11->hudOutlineInfo).renderMode;
-    local_168.hudOutlineInfo.lineWidth = (pGVar11->hudOutlineInfo).lineWidth;
-    local_168.hudOutlineInfo.temperatureSet = (pGVar11->hudOutlineInfo).temperatureSet;
-    local_168.hudOutlineInfo._17_3_ = *(undefined3 *)&(pGVar11->hudOutlineInfo).field_0x11;
-    local_168.hudOutlineInfo.mapEntLookup = (pGVar11->hudOutlineInfo).mapEntLookup;
-    local_168.hudOutlineInfo.temperatureBase = (pGVar11->hudOutlineInfo).temperatureBase;
-    local_168.hudOutlineInfo.temperatureScale = (pGVar11->hudOutlineInfo).temperatureScale;
-    local_168._168_8_ = *(undefined8 *)&(pGVar11->hudOutlineInfo).characterEVOffset;
-    R_AddDObjToScene(pDVar6,&param_1->pose,(int)(param_1->s).number,uVar5,&local_168,&local_178,
-                     fVar15);
+         pGVar7->modelShaderData[7].baseEmissiveAndTransitionFactor;
+    local_168.hudOutlineInfo.color = (pGVar7->hudOutlineInfo).color;
+    local_168.hudOutlineInfo.scopeStencil = (pGVar7->hudOutlineInfo).scopeStencil;
+    local_168.hudOutlineInfo.drawOccludedPixels = (pGVar7->hudOutlineInfo).drawOccludedPixels;
+    local_168.hudOutlineInfo.drawNonOccludedPixels = (pGVar7->hudOutlineInfo).drawNonOccludedPixels;
+    local_168.hudOutlineInfo.fill = (pGVar7->hudOutlineInfo).fill;
+    local_168.hudOutlineInfo.useAlternateColor = (pGVar7->hudOutlineInfo).useAlternateColor;
+    local_168.hudOutlineInfo.forSpectator = (pGVar7->hudOutlineInfo).forSpectator;
+    local_168.hudOutlineInfo.specialActive = (pGVar7->hudOutlineInfo).specialActive;
+    local_168.hudOutlineInfo.renderMode = (pGVar7->hudOutlineInfo).renderMode;
+    local_168.hudOutlineInfo.lineWidth = (pGVar7->hudOutlineInfo).lineWidth;
+    local_168.hudOutlineInfo.temperatureSet = (pGVar7->hudOutlineInfo).temperatureSet;
+    local_168.hudOutlineInfo._17_3_ = *(undefined3 *)&(pGVar7->hudOutlineInfo).field_0x11;
+    local_168.hudOutlineInfo.mapEntLookup = (pGVar7->hudOutlineInfo).mapEntLookup;
+    local_168.hudOutlineInfo.temperatureBase = (pGVar7->hudOutlineInfo).temperatureBase;
+    local_168.hudOutlineInfo.temperatureScale = (pGVar7->hudOutlineInfo).temperatureScale;
+    local_168._168_8_ = *(undefined8 *)&(pGVar7->hudOutlineInfo).characterEVOffset;
+    R_AddDObjToScene(missileObj,&ent->pose,(int)(ent->s).number,renderFlags,&local_168,&local_178,
+                     fVar11);
     Sys_ProfEndNamedEvent();
     return;
   }
@@ -2452,7 +2447,7 @@ CgMissile::UpdateMissilePrediction
 
 void __thiscall
 CgMissile::SetEntityWeapon
-          (CgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,Weapon *param_3)
+          (CgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData,Weapon *weapon)
 
 {
   undefined8 uVar1;
@@ -2466,51 +2461,51 @@ CgMissile::SetEntityWeapon
   uchar uVar9;
   CgPredictedEntity *pCVar10;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x463,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x464,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  BgMissile::SetEntityWeapon((BgMissile *)this,param_1,param_2,param_3);
-  if (param_2 == (BgEntityData *)0x0) {
+  BgMissile::SetEntityWeapon((BgMissile *)this,weaponMap,entityData,weapon);
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x468,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pCVar10 = CgEntityData::GetEntity((CgEntityData *)param_2);
+  pCVar10 = CgEntityData::GetEntity((CgEntityData *)entityData);
   if (pCVar10 == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x46c,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  uVar4 = param_3->stickerIndices[0];
-  uVar5 = param_3->stickerIndices[1];
-  uVar6 = param_3->stickerIndices[2];
-  uVar1 = *(undefined8 *)(param_3->stickerIndices + 3);
-  uVar2 = *(undefined8 *)(param_3->weaponAttachments + 2);
-  uVar3 = *(undefined8 *)(param_3->weaponAttachments + 10);
-  (pCVar10->entityWeapon).weaponIdx = param_3->weaponIdx;
+  uVar4 = weapon->stickerIndices[0];
+  uVar5 = weapon->stickerIndices[1];
+  uVar6 = weapon->stickerIndices[2];
+  uVar1 = *(undefined8 *)(weapon->stickerIndices + 3);
+  uVar2 = *(undefined8 *)(weapon->weaponAttachments + 2);
+  uVar3 = *(undefined8 *)(weapon->weaponAttachments + 10);
+  (pCVar10->entityWeapon).weaponIdx = weapon->weaponIdx;
   (pCVar10->entityWeapon).stickerIndices[0] = uVar4;
   (pCVar10->entityWeapon).stickerIndices[1] = uVar5;
   (pCVar10->entityWeapon).stickerIndices[2] = uVar6;
   *(undefined8 *)((pCVar10->entityWeapon).stickerIndices + 3) = uVar1;
   *(undefined8 *)((pCVar10->entityWeapon).weaponAttachments + 2) = uVar2;
   *(undefined8 *)((pCVar10->entityWeapon).weaponAttachments + 10) = uVar3;
-  uVar1 = *(undefined8 *)(param_3->attachmentVariationIndices + 0xd);
+  uVar1 = *(undefined8 *)(weapon->attachmentVariationIndices + 0xd);
   *(undefined8 *)((pCVar10->entityWeapon).attachmentVariationIndices + 5) =
-       *(undefined8 *)(param_3->attachmentVariationIndices + 5);
+       *(undefined8 *)(weapon->attachmentVariationIndices + 5);
   *(undefined8 *)((pCVar10->entityWeapon).attachmentVariationIndices + 0xd) = uVar1;
   *(undefined8 *)((pCVar10->entityWeapon).attachmentVariationIndices + 0x15) =
-       *(undefined8 *)(param_3->attachmentVariationIndices + 0x15);
-  uVar7 = param_3->weaponLootId;
-  uVar8 = param_3->scopeVariation;
-  uVar9 = param_3->visualAttachmentHighAddr;
-  (pCVar10->entityWeapon).weaponCamo = param_3->weaponCamo;
+       *(undefined8 *)(weapon->attachmentVariationIndices + 0x15);
+  uVar7 = weapon->weaponLootId;
+  uVar8 = weapon->scopeVariation;
+  uVar9 = weapon->visualAttachmentHighAddr;
+  (pCVar10->entityWeapon).weaponCamo = weapon->weaponCamo;
   (pCVar10->entityWeapon).weaponLootId = uVar7;
   (pCVar10->entityWeapon).scopeVariation = uVar8;
   (pCVar10->entityWeapon).visualAttachmentHighAddr = uVar9;
@@ -2526,31 +2521,31 @@ CgMissile::SetEntityWeapon
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CgMissile::CopyEntityData(CgMissile *this,BgEntityData *param_1,BgEntityData *param_2)
+CgMissile::CopyEntityData(CgMissile *this,BgEntityData *entityDataDest,BgEntityData *entityDataSrc)
 
 {
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityDataDest == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x474,
                        ASSERT_TYPE_ASSERT,"(entityDataDest)","%s");
   }
-  if (param_2 == (BgEntityData *)0x0) {
+  if (entityDataSrc == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x475,
                        ASSERT_TYPE_ASSERT,"(entityDataSrc)","%s");
   }
-  param_1->m_origin = param_2->m_origin;
-  param_1->m_angles = param_2->m_angles;
-  param_1->m_box = param_2->m_box;
-  param_1->m_clipMask = param_2->m_clipMask;
-  param_1->m_parentEntNum = param_2->m_parentEntNum;
-  param_1->m_ownerEntNum = param_2->m_ownerEntNum;
-  param_1->m_entityState = param_2->m_entityState;
-  param_1->m_flags = param_2->m_flags;
-  param_1->m_components = param_2->m_components;
-  param_1->m_componentData = param_2->m_componentData;
-  param_1->m_handler = param_2->m_handler;
-  param_1[1]._padding_ = param_2[1]._padding_;
+  entityDataDest->m_origin = entityDataSrc->m_origin;
+  entityDataDest->m_angles = entityDataSrc->m_angles;
+  entityDataDest->m_box = entityDataSrc->m_box;
+  entityDataDest->m_clipMask = entityDataSrc->m_clipMask;
+  entityDataDest->m_parentEntNum = entityDataSrc->m_parentEntNum;
+  entityDataDest->m_ownerEntNum = entityDataSrc->m_ownerEntNum;
+  entityDataDest->m_entityState = entityDataSrc->m_entityState;
+  entityDataDest->m_flags = entityDataSrc->m_flags;
+  entityDataDest->m_components = entityDataSrc->m_components;
+  entityDataDest->m_componentData = entityDataSrc->m_componentData;
+  entityDataDest->m_handler = entityDataSrc->m_handler;
+  entityDataDest[1]._padding_ = entityDataSrc[1]._padding_;
   return;
 }
 
@@ -2567,8 +2562,8 @@ CgMissile::CopyEntityData(CgMissile *this,BgEntityData *param_1,BgEntityData *pa
 
 void __thiscall
 CgMissile::UpdatePredictionBlendRatios
-          (CgMissile *this,CgPredictedEntity *param_1,int param_2,int param_3,int param_4,
-          Weapon *param_5,bool param_6,int param_7,centity_t *param_8)
+          (CgMissile *this,CgPredictedEntity *ent,int prevUpdateTime,int updateTime,int timeElapsed,
+          Weapon *r_weapon,bool isAlternate,int creationServerTime,centity_t *serverEnt)
 
 {
   CgPredictedEntity *pCVar1;
@@ -2581,23 +2576,23 @@ CgMissile::UpdatePredictionBlendRatios
   undefined1 auVar8 [16];
   undefined1 auVar9 [64];
   
-  if (param_1 == (CgPredictedEntity *)0x0) {
+  if (ent == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x47f,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (-1 < param_4) {
+  if (-1 < timeElapsed) {
     auVar9 = ZEXT464(0x3f800000);
-    if ((param_1->u).missile.clientTrajectoryBlendOutRatio < 1.0) {
-      iVar5 = BG_PredictionGetClientTrajectoryBlendOutTime(param_5,param_6);
+    if ((ent->u).missile.clientTrajectoryBlendOutRatio < 1.0) {
+      iVar5 = BG_PredictionGetClientTrajectoryBlendOutTime(r_weapon,isAlternate);
       pdVar4 = DCONST_DVARINT_cg_missileQuickServerEntBlendInTimeMs;
-      if (((param_1->u).missile.hasImpact == false) && (*(int *)&(param_1->s).lerp.pos != 0)) {
+      if (((ent->u).missile.hasImpact == false) && (*(int *)&(ent->s).lerp.pos != 0)) {
         bVar2 = false;
       }
       else {
         bVar2 = true;
       }
-      pCVar1 = param_1->clientTrajectoryEntity;
+      pCVar1 = ent->clientTrajectoryEntity;
       if ((pCVar1 == (CgPredictedEntity *)0x0) ||
          (((pCVar1->u).missile.hasImpact == false && (*(int *)&(pCVar1->s).lerp.pos != 0)))) {
         bVar3 = false;
@@ -2619,32 +2614,32 @@ CgMissile::UpdatePredictionBlendRatios
         }
       }
       if (iVar7 < 1) {
-        (param_1->u).missile.clientTrajectoryBlendOutRatio = 1.0;
+        (ent->u).missile.clientTrajectoryBlendOutRatio = 1.0;
       }
       else {
-        auVar8 = vminss_avx(ZEXT416((uint)((float)param_4 / (float)iVar7 +
-                                          (param_1->u).missile.clientTrajectoryBlendOutRatio)),
+        auVar8 = vminss_avx(ZEXT416((uint)((float)timeElapsed / (float)iVar7 +
+                                          (ent->u).missile.clientTrajectoryBlendOutRatio)),
                             auVar9._0_16_);
-        (param_1->u).missile.clientTrajectoryBlendOutRatio = auVar8._0_4_;
+        (ent->u).missile.clientTrajectoryBlendOutRatio = auVar8._0_4_;
       }
     }
-    if ((param_1->u).missile.serverTrajectoryBlendInRatio < auVar9._0_4_) {
-      if (param_1->serverEntNum == 0x7ff) {
-        (param_1->u).missile.serverTrajectoryBlendInRatio = 0.0;
+    if ((ent->u).missile.serverTrajectoryBlendInRatio < auVar9._0_4_) {
+      if (ent->serverEntNum == 0x7ff) {
+        (ent->u).missile.serverTrajectoryBlendInRatio = 0.0;
       }
       else {
-        if (param_8 == (centity_t *)0x0) {
+        if (serverEnt == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x4a1,
                              ASSERT_TYPE_ASSERT,"(serverEnt)","%s");
         }
-        iVar5 = BG_PredictionGetServerTrajectoryBlendInTime(param_5,param_6);
-        iVar5 = (param_7 - param_1->serverEntTime) + iVar5;
-        pcVar6 = CG_Entity_GetLinkToParent(this->m_localClientNum,param_8);
+        iVar5 = BG_PredictionGetServerTrajectoryBlendInTime(r_weapon,isAlternate);
+        iVar5 = (creationServerTime - ent->serverEntTime) + iVar5;
+        pcVar6 = CG_Entity_GetLinkToParent(this->m_localClientNum,serverEnt);
         pdVar4 = DCONST_DVARINT_cg_missileQuickServerEntBlendInTimeMs;
         auVar8 = auVar9._0_16_;
         if ((pcVar6 != (centity_t *)0x0) ||
-           (iVar7 = iVar5, *(int *)&(param_8->nextState).lerp.pos == 0)) {
+           (iVar7 = iVar5, *(int *)&(serverEnt->nextState).lerp.pos == 0)) {
           if (DCONST_DVARINT_cg_missileQuickServerEntBlendInTimeMs == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -2659,13 +2654,12 @@ CgMissile::UpdatePredictionBlendRatios
           }
         }
         if (iVar7 < 1) {
-          (param_1->u).missile.serverTrajectoryBlendInRatio = 1.0;
+          (ent->u).missile.serverTrajectoryBlendInRatio = 1.0;
         }
         else {
-          auVar8 = vminss_avx(ZEXT416((uint)((float)param_4 / (float)iVar7 +
-                                            (param_1->u).missile.serverTrajectoryBlendInRatio)),
-                              auVar8);
-          (param_1->u).missile.serverTrajectoryBlendInRatio = auVar8._0_4_;
+          auVar8 = vminss_avx(ZEXT416((uint)((float)timeElapsed / (float)iVar7 +
+                                            (ent->u).missile.serverTrajectoryBlendInRatio)),auVar8);
+          (ent->u).missile.serverTrajectoryBlendInRatio = auVar8._0_4_;
         }
       }
     }
@@ -2707,81 +2701,83 @@ CgMissile::UpdatePredictionBlendRatios
 
 void __thiscall
 CgMissile::PreAddPacketEntitiesUpdateMissile
-          (CgMissile *this,CgPredictedEntity *param_1,int param_2,int param_3,int param_4)
+          (CgMissile *this,CgPredictedEntity *ent,int prevUpdateTime,int updateTime,int timeElapsed)
 
 {
-  CgPredictedEntity *pCVar1;
-  bool bVar2;
-  int iVar3;
+  CgPredictedEntity *entToFree;
+  bool bVar1;
+  int creationServerTime;
   CgPredictedEntitySystem *this_00;
-  centity_t *pcVar4;
-  cg_t *pcVar5;
-  BgWeaponMap *pBVar6;
-  Weapon *pWVar7;
-  float fVar8;
+  centity_t *serverEnt;
+  cg_t *pcVar2;
+  BgWeaponMap *weaponMap;
+  Weapon *r_weapon;
+  float fVar3;
   
-  if (param_1 == (CgPredictedEntity *)0x0) {
+  if (ent == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x4c1,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_4 < 0) {
+  if (timeElapsed < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x4c2,
                        ASSERT_TYPE_ASSERT,"(timeElapsed >= 0)","%s");
   }
   Sys_ProfBeginNamedEvent(0xff808000,"CgMissile::PreAddPacketEntitiesUpdateMissile");
-  if (param_1->predictionState == CLIENT_TRAJECTORY_ENTITY) goto LAB_141d1b668;
+  if (ent->predictionState == CLIENT_TRAJECTORY_ENTITY) goto LAB_141d1b668;
   this_00 = CgPredictedEntitySystem::GetSystem(this->m_localClientNum);
   if (this_00 == (CgPredictedEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x4cd,
                        ASSERT_TYPE_ASSERT,"(predictedEntitySystem)","%s");
   }
-  pcVar4 = (centity_t *)0x0;
-  if (param_1->serverEntNum == 0x7ff) {
+  serverEnt = (centity_t *)0x0;
+  if (ent->serverEntNum == 0x7ff) {
 LAB_141d1b458:
-    if ((param_1->serverEntTime == 0) || (pcVar4 != (centity_t *)0x0)) {
-      iVar3 = BgPredictedEntitySystem::GetServerTimeFromPredictionKey((uint *)&(param_1->s).lerp.u);
-      if (((param_1->eventInfo).freeAfterEvent == false) && ((uint)(param_3 - iVar3) < 0x2711)) {
-        pcVar5 = CG_GetLocalClientGlobals(this->m_localClientNum);
-        if (pcVar5 == (cg_t *)0x0) {
+    if ((ent->serverEntTime == 0) || (serverEnt != (centity_t *)0x0)) {
+      creationServerTime =
+           BgPredictedEntitySystem::GetServerTimeFromPredictionKey((uint *)&(ent->s).lerp.u);
+      if (((ent->eventInfo).freeAfterEvent == false) &&
+         ((uint)(updateTime - creationServerTime) < 0x2711)) {
+        pcVar2 = CG_GetLocalClientGlobals(this->m_localClientNum);
+        if (pcVar2 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x4f6,
                              ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
         }
-        if (((DELETE_ENTITIES_WITH_NO_SERVER_VERSION == false) || (pcVar5->time < iVar3 + 400)) ||
-           (param_1->serverEntNum != 0x7ff)) {
-          if (param_1->clientTrajectoryEntity != (CgPredictedEntity *)0x0) {
-            bVar2 = CG_Entity_IsNoDraw(this->m_localClientNum,&param_1->clientTrajectoryEntity->s,
+        if (((DELETE_ENTITIES_WITH_NO_SERVER_VERSION == false) ||
+            (pcVar2->time < creationServerTime + 400)) || (ent->serverEntNum != 0x7ff)) {
+          if (ent->clientTrajectoryEntity != (CgPredictedEntity *)0x0) {
+            bVar1 = CG_Entity_IsNoDraw(this->m_localClientNum,&ent->clientTrajectoryEntity->s,
                                        (playerState_s *)0x0);
-            if (bVar2) {
-              (param_1->u).missile.clientTrajectoryBlendOutRatio = 1.0;
+            if (bVar1) {
+              (ent->u).missile.clientTrajectoryBlendOutRatio = 1.0;
             }
           }
-          bVar2 = CG_Entity_IsNoDraw(this->m_localClientNum,&param_1->s,(playerState_s *)0x0);
-          if (bVar2) goto LAB_141d1b649;
-          pBVar6 = (BgWeaponMap *)CgWeaponMap::GetInstance(this->m_localClientNum);
-          if (pBVar6 == (BgWeaponMap *)0x0) {
+          bVar1 = CG_Entity_IsNoDraw(this->m_localClientNum,&ent->s,(playerState_s *)0x0);
+          if (bVar1) goto LAB_141d1b649;
+          weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(this->m_localClientNum);
+          if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x51b,
                                ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
           }
-          pWVar7 = BG_GetWeaponForEntity(pBVar6,&param_1->s);
+          r_weapon = BG_GetWeaponForEntity(weaponMap,&ent->s);
           UpdatePredictionBlendRatios
-                    (this,param_1,param_2,param_3,param_4,pWVar7,(param_1->s).inAltWeaponMode,iVar3,
-                     pcVar4);
-          pCVar1 = param_1->clientTrajectoryEntity;
-          fVar8 = 1.0;
-          if ((pCVar1 != (CgPredictedEntity *)0x0) &&
-             (1.0 <= (param_1->u).missile.clientTrajectoryBlendOutRatio)) {
-            (param_1->u).missile.clientTrajectoryBlendOutRatio = 1.0;
-            fVar8 = 1.0;
-            CgPredictedEntitySystem::FreePredictedEntity(this_00,pCVar1);
-            param_1->clientTrajectoryEntity = (CgPredictedEntity *)0x0;
+                    (this,ent,prevUpdateTime,updateTime,timeElapsed,r_weapon,
+                     (ent->s).inAltWeaponMode,creationServerTime,serverEnt);
+          entToFree = ent->clientTrajectoryEntity;
+          fVar3 = 1.0;
+          if ((entToFree != (CgPredictedEntity *)0x0) &&
+             (1.0 <= (ent->u).missile.clientTrajectoryBlendOutRatio)) {
+            (ent->u).missile.clientTrajectoryBlendOutRatio = 1.0;
+            fVar3 = 1.0;
+            CgPredictedEntitySystem::FreePredictedEntity(this_00,entToFree);
+            ent->clientTrajectoryEntity = (CgPredictedEntity *)0x0;
           }
-          if ((param_1->u).missile.serverTrajectoryBlendInRatio < fVar8) goto LAB_141d1b668;
-          if (pcVar4 == (centity_t *)0x0) {
+          if ((ent->u).missile.serverTrajectoryBlendInRatio < fVar3) goto LAB_141d1b668;
+          if (serverEnt == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x52b,
                                ASSERT_TYPE_ASSERT,"(serverEnt)","%s");
@@ -2791,18 +2787,18 @@ LAB_141d1b458:
       }
       else {
 LAB_141d1b649:
-        if (pcVar4 != (centity_t *)0x0) {
+        if (serverEnt != (centity_t *)0x0) {
 LAB_141d1b64e:
-          ServerEntHandOff(this,param_1,pcVar4);
+          ServerEntHandOff(this,ent,serverEnt);
         }
       }
     }
   }
   else {
-    pcVar4 = CG_GetEntity(this->m_localClientNum,param_1->serverEntNum);
-    if ((pcVar4->flags & 1) != 0) goto LAB_141d1b458;
+    serverEnt = CG_GetEntity(this->m_localClientNum,ent->serverEntNum);
+    if ((serverEnt->flags & 1) != 0) goto LAB_141d1b458;
   }
-  CgPredictedEntitySystem::FreePredictedEntity(this_00,param_1);
+  CgPredictedEntitySystem::FreePredictedEntity(this_00,ent);
 LAB_141d1b668:
   Sys_ProfEndNamedEvent();
   return;
@@ -2831,17 +2827,17 @@ LAB_141d1b668:
 
 void __thiscall
 CgMissile::BlendPredictedMissileTrajectoryForRemoteViewer
-          (CgMissile *this,centity_t *param_1,WeaponDef *param_2)
+          (CgMissile *this,centity_t *cent,WeaponDef *weapDef)
 
 {
   bool bVar1;
   
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x538,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  bVar1 = BgPredictedEntitySystem::IsEmptyPredictionKey((uint *)&(param_1->nextState).lerp.u);
+  bVar1 = BgPredictedEntitySystem::IsEmptyPredictionKey((uint *)&(cent->nextState).lerp.u);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x539,
@@ -2849,7 +2845,7 @@ CgMissile::BlendPredictedMissileTrajectoryForRemoteViewer
                        "(!BgPredictedEntitySystem::IsEmptyPredictionKey( cent->nextState.lerp.u.missile.predictionKey ))"
                        ,"%s");
   }
-  if (param_2 == (WeaponDef *)0x0) {
+  if (weapDef == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x53a,
                        ASSERT_TYPE_ASSERT,"(weapDef)","%s");
@@ -2882,15 +2878,15 @@ CgMissile::BlendPredictedMissileTrajectoryForRemoteViewer
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "PlayerHandIndex": Some values do not have unique names */
 
-DObj * __thiscall CgMissile::GetMissileDObj(CgMissile *this,CgPredictedEntity *param_1)
+DObj * __thiscall CgMissile::GetMissileDObj(CgMissile *this,CgPredictedEntity *ent)
 
 {
   bool bVar1;
-  Weapon *pWVar2;
+  Weapon *r_weapon;
   CgPredictedEntitySystem *this_00;
-  DObjCamoParams *pDVar3;
-  XModel *pXVar4;
-  DObj *pDVar5;
+  DObjCamoParams *camoParams;
+  XModel *pXVar2;
+  DObj *pDVar3;
   undefined1 auStackY_e8 [32];
   bool local_a8 [8];
   DObjCamoParams local_a0;
@@ -2898,12 +2894,12 @@ DObj * __thiscall CgMissile::GetMissileDObj(CgMissile *this,CgPredictedEntity *p
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1 == (CgPredictedEntity *)0x0) {
+  if (ent == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x541,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_1->initialSpawnType != ET_MISSILE) {
+  if (ent->initialSpawnType != ET_MISSILE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x542,
                        ASSERT_TYPE_ASSERT,"(ent->initialSpawnType == ET_MISSILE)","%s");
@@ -2913,31 +2909,31 @@ DObj * __thiscall CgMissile::GetMissileDObj(CgMissile *this,CgPredictedEntity *p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pWVar2 = BG_GetWeaponForEntity
-                     ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)this->m_localClientNum],
-                      &param_1->s);
+  r_weapon = BG_GetWeaponForEntity
+                       ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)this->m_localClientNum],&ent->s
+                       );
   this_00 = CgPredictedEntitySystem::GetSystem(this->m_localClientNum);
   if (this_00 != (CgPredictedEntitySystem *)0x0) {
-    bVar1 = BG_WeaponIsUsingCamo(pWVar2);
-    if ((bVar1) && (bVar1 = BG_IsThrowingAxe(pWVar2), bVar1)) {
-      pDVar3 = BG_Camo_GetWeaponDObjCamoParams(pWVar2,false,&local_a0);
-      pXVar4 = BG_GetWeaponModels(WEAPON_HAND_DEFAULT,pWVar2,false,false,false,false,false);
-      if (pXVar4 == (XModel *)0x0) {
+    bVar1 = BG_WeaponIsUsingCamo(r_weapon);
+    if ((bVar1) && (bVar1 = BG_IsThrowingAxe(r_weapon), bVar1)) {
+      camoParams = BG_Camo_GetWeaponDObjCamoParams(r_weapon,false,&local_a0);
+      pXVar2 = BG_GetWeaponModels(WEAPON_HAND_DEFAULT,r_weapon,false,false,false,false,false);
+      if (pXVar2 == (XModel *)0x0) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442bf770);
       }
     }
     else {
-      pXVar4 = BG_ProjectileModel(pWVar2,(param_1->s).inAltWeaponMode);
-      if (pXVar4 == (XModel *)0x0) {
+      pXVar2 = BG_ProjectileModel(r_weapon,(ent->s).inAltWeaponMode);
+      if (pXVar2 == (XModel *)0x0) {
         return (DObj *)0x0;
       }
-      pXVar4 = BG_ProjectileModel(pWVar2,(param_1->s).inAltWeaponMode);
-      pDVar3 = (DObjCamoParams *)0x0;
+      pXVar2 = BG_ProjectileModel(r_weapon,(ent->s).inAltWeaponMode);
+      camoParams = (DObjCamoParams *)0x0;
     }
-    DObjInitModel(pXVar4,0,true,false,pDVar3,&local_78);
+    DObjInitModel(pXVar2,0,true,false,camoParams,&local_78);
     local_a8[0] = false;
-    pDVar5 = CgPredictedEntitySystem::GetDObj(this_00,param_1,&local_78,1,local_a8);
-    return pDVar5;
+    pDVar3 = CgPredictedEntitySystem::GetDObj(this_00,ent,&local_78,1,local_a8);
+    return pDVar3;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x547,
@@ -2973,21 +2969,22 @@ DObj * __thiscall CgMissile::GetMissileDObj(CgMissile *this,CgPredictedEntity *p
 /* WARNING: Enum "weapAnimFiles_t": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-void __thiscall CgMissile::UpdateCosmetics(CgMissile *this,DObj *param_1,CgPredictedEntity *param_2)
+void __thiscall
+CgMissile::UpdateCosmetics(CgMissile *this,DObj *missileObj,CgPredictedEntity *missileEnt)
 
 {
   bool bVar1;
   bool bVar2;
   int iVar3;
   cg_t *pcVar4;
-  Weapon *pWVar5;
-  ulong64 uVar6;
-  FxCombinedDef FVar7;
-  longlong lVar8;
-  uint uVar9;
-  vec3_t *pvVar10;
-  bool bVar11;
-  float fVar12;
+  Weapon *r_weapon;
+  ulong64 uVar5;
+  FxCombinedDef FVar6;
+  longlong lVar7;
+  uint uVar8;
+  vec3_t *pvVar9;
+  bool bVar10;
+  float volumeScale;
   byte local_res8 [8];
   FXRegisteredDef local_res18;
   FXRegisteredDef local_res20;
@@ -2996,7 +2993,7 @@ void __thiscall CgMissile::UpdateCosmetics(CgMissile *this,DObj *param_1,CgPredi
   vec3_t local_60 [3];
   
   local_68 = 0xfffffffffffffffe;
-  if (param_2 == (CgPredictedEntity *)0x0) {
+  if (missileEnt == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x571,
                        ASSERT_TYPE_ASSERT,"(missileEnt)","%s");
@@ -3015,91 +3012,93 @@ void __thiscall CgMissile::UpdateCosmetics(CgMissile *this,DObj *param_1,CgPredi
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pWVar5 = BG_GetWeaponForEntity
-                     ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)this->m_localClientNum],
-                      &param_2->s);
-  bVar1 = (param_2->s).inAltWeaponMode;
-  if (((param_2->s).lerp.u.sound.transientSoundbankBits2 & 0x200) != 0) {
-    param_2->centFlags = param_2->centFlags | 0x200;
+  r_weapon = BG_GetWeaponForEntity
+                       ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)this->m_localClientNum],
+                        &missileEnt->s);
+  bVar1 = (missileEnt->s).inAltWeaponMode;
+  if (((missileEnt->s).lerp.u.sound.transientSoundbankBits2 & 0x200) != 0) {
+    missileEnt->centFlags = missileEnt->centFlags | 0x200;
   }
   local_res8[0] = 0xfe;
-  iVar3 = ::DObjGetBoneIndexInternal(param_1,scr_const.tag_fx,local_res8,(int *)&local_res18);
-  bVar11 = iVar3 != 0;
-  local_res20.m_particleSystemDef = (ParticleSystemDef *)BG_ProjTrailEffect(pWVar5,bVar1);
-  uVar9 = param_2->centFlags;
-  if ((uVar9 & 0x202) == 0) {
-    bVar2 = JavelinSoftLaunch(this,pWVar5,&param_2->s,pcVar4->time);
+  iVar3 = ::DObjGetBoneIndexInternal(missileObj,scr_const.tag_fx,local_res8,(int *)&local_res18);
+  bVar10 = iVar3 != 0;
+  local_res20.m_particleSystemDef = (ParticleSystemDef *)BG_ProjTrailEffect(r_weapon,bVar1);
+  uVar8 = missileEnt->centFlags;
+  if ((uVar8 & 0x202) == 0) {
+    bVar2 = JavelinSoftLaunch(this,r_weapon,&missileEnt->s,pcVar4->time);
     if (!bVar2) {
-      param_2->centFlags = param_2->centFlags | 2;
-      if ((local_res20.m_particleSystemDef != (ParticleSystemDef *)0x0) && (bVar11)) {
+      missileEnt->centFlags = missileEnt->centFlags | 2;
+      if ((local_res20.m_particleSystemDef != (ParticleSystemDef *)0x0) && (bVar10)) {
         FX_PlayBoltedToPredictedEnt
-                  (this->m_localClientNum,&local_res20,pcVar4->time,(int)(param_2->s).number,
+                  (this->m_localClientNum,&local_res20,pcVar4->time,(int)(missileEnt->s).number,
                    (uint)local_res8[0],0);
       }
       goto LAB_141d1df13;
     }
-    uVar9 = param_2->centFlags;
+    uVar8 = missileEnt->centFlags;
   }
-  if ((((uVar9 & 0x202) == 0x202) &&
-      (param_2->centFlags = uVar9 & 0xfffffffd,
-      local_res20.m_particleSystemDef != (ParticleSystemDef *)0x0)) && (bVar11)) {
+  if ((((uVar8 & 0x202) == 0x202) &&
+      (missileEnt->centFlags = uVar8 & 0xfffffffd,
+      local_res20.m_particleSystemDef != (ParticleSystemDef *)0x0)) && (bVar10)) {
     FX_StopBoltedEffects
-              (this->m_localClientNum,&local_res20,(int)(param_2->s).number,(uint)local_res8[0]);
+              (this->m_localClientNum,&local_res20,(int)(missileEnt->s).number,(uint)local_res8[0]);
   }
 LAB_141d1df13:
   local_res18.m_particleSystemDef =
-       (ParticleSystemDef *)BG_GetWeaponSoundWithFallback(pWVar5,bVar1,0x28);
-  fVar12 = 1.0;
+       (ParticleSystemDef *)BG_GetWeaponSoundWithFallback(r_weapon,bVar1,0x28);
+  volumeScale = 1.0;
   if (local_res18.m_particleSystemDef != (ParticleSystemDef *)0x0) {
-    uVar6 = CG_GeneratePredictedEntSndEntHandle(this->m_localClientNum,param_2->predictedEntNum);
-    CG_GetPoseOrigin(&param_2->pose,&local_78);
+    uVar5 = CG_GeneratePredictedEntSndEntHandle(this->m_localClientNum,missileEnt->predictedEntNum);
+    CG_GetPoseOrigin(&missileEnt->pose,&local_78);
     SND_PlayScaledSoundAlias
-              ((SndAliasList *)local_res18.m_particleSystemDef,uVar6,fVar12,fVar12,&local_78,0,
-               SASYS_CGAME);
-    pvVar10 = &local_78;
-    for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-      *(undefined1 *)pvVar10 = 0;
-      pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
+              ((SndAliasList *)local_res18.m_particleSystemDef,uVar5,volumeScale,volumeScale,
+               &local_78,0,SASYS_CGAME);
+    pvVar9 = &local_78;
+    for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+      *(undefined1 *)pvVar9 = 0;
+      pvVar9 = (vec3_t *)((longlong)&(pvVar9->_s_1).x + 1);
     }
   }
-  if (((param_2->centFlags & 0x800U) == 0) &&
-     (bVar2 = JavelinSoftLaunch(this,pWVar5,&param_2->s,pcVar4->time), !bVar2)) {
-    param_2->centFlags = param_2->centFlags | 0x800;
-    local_res18.m_particleSystemDef = (ParticleSystemDef *)BG_ProjIgnitionEffect(pWVar5,bVar1);
-    if ((local_res18.m_particleSystemDef != (ParticleSystemDef *)0x0) && (bVar11)) {
+  if (((missileEnt->centFlags & 0x800U) == 0) &&
+     (bVar2 = JavelinSoftLaunch(this,r_weapon,&missileEnt->s,pcVar4->time), !bVar2)) {
+    missileEnt->centFlags = missileEnt->centFlags | 0x800;
+    local_res18.m_particleSystemDef = (ParticleSystemDef *)BG_ProjIgnitionEffect(r_weapon,bVar1);
+    if ((local_res18.m_particleSystemDef != (ParticleSystemDef *)0x0) && (bVar10)) {
       FX_PlayBoltedToPredictedEnt
-                (this->m_localClientNum,&local_res18,pcVar4->time,(int)(param_2->s).number,
+                (this->m_localClientNum,&local_res18,pcVar4->time,(int)(missileEnt->s).number,
                  (uint)local_res8[0],0);
     }
-    local_78._0_8_ = BG_ProjIgnitionSound(pWVar5,bVar1);
+    local_78._0_8_ = BG_ProjIgnitionSound(r_weapon,bVar1);
     if ((SndAliasList *)local_78._0_8_ != (SndAliasList *)0x0) {
-      uVar6 = CG_GeneratePredictedEntSndEntHandle(this->m_localClientNum,param_2->predictedEntNum);
-      CG_GetPoseOrigin(&param_2->pose,local_60);
+      uVar5 = CG_GeneratePredictedEntSndEntHandle
+                        (this->m_localClientNum,missileEnt->predictedEntNum);
+      CG_GetPoseOrigin(&missileEnt->pose,local_60);
       SND_PlayScaledSoundAlias
-                ((SndAliasList *)local_78._0_8_,uVar6,fVar12,fVar12,local_60,0,SASYS_CGAME);
-      pvVar10 = local_60;
-      for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-        *(undefined1 *)pvVar10 = 0;
-        pvVar10 = (vec3_t *)((longlong)pvVar10 + 1);
+                ((SndAliasList *)local_78._0_8_,uVar5,volumeScale,volumeScale,local_60,0,SASYS_CGAME
+                );
+      pvVar9 = local_60;
+      for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+        *(undefined1 *)pvVar9 = 0;
+        pvVar9 = (vec3_t *)((longlong)pvVar9 + 1);
       }
     }
   }
-  if (((uint)param_2->centFlags >> 10 & 1) == 0) {
-    param_2->centFlags = param_2->centFlags | 0x400;
-    FVar7 = BG_ProjBeaconEffect(pWVar5,bVar1);
-    if ((FVar7.particleSystemDef != (ParticleSystemDef *)0x0) && (bVar11)) {
-      local_res18.m_particleSystemDef = FVar7.particleSystemDef;
+  if (((uint)missileEnt->centFlags >> 10 & 1) == 0) {
+    missileEnt->centFlags = missileEnt->centFlags | 0x400;
+    FVar6 = BG_ProjBeaconEffect(r_weapon,bVar1);
+    if ((FVar6.particleSystemDef != (ParticleSystemDef *)0x0) && (bVar10)) {
+      local_res18.m_particleSystemDef = FVar6.particleSystemDef;
       FX_PlayBoltedToPredictedEnt
-                (this->m_localClientNum,&local_res18,pcVar4->time,(int)(param_2->s).number,
+                (this->m_localClientNum,&local_res18,pcVar4->time,(int)(missileEnt->s).number,
                  (uint)local_res8[0],0);
     }
   }
-  if (((uint)param_2->centFlags >> 0x12 & 1) == 0) {
-    param_2->centFlags = param_2->centFlags | 0x40000;
-    local_res18.m_particleSystemDef = (ParticleSystemDef *)BG_ProjBodyEffect(pWVar5,false);
-    if ((local_res18.m_particleSystemDef != (ParticleSystemDef *)0x0) && (bVar11)) {
+  if (((uint)missileEnt->centFlags >> 0x12 & 1) == 0) {
+    missileEnt->centFlags = missileEnt->centFlags | 0x40000;
+    local_res18.m_particleSystemDef = (ParticleSystemDef *)BG_ProjBodyEffect(r_weapon,false);
+    if ((local_res18.m_particleSystemDef != (ParticleSystemDef *)0x0) && (bVar10)) {
       FX_PlayBoltedToPredictedEnt
-                (this->m_localClientNum,&local_res18,pcVar4->time,(int)(param_2->s).number,
+                (this->m_localClientNum,&local_res18,pcVar4->time,(int)(missileEnt->s).number,
                  (uint)local_res8[0],0);
     }
   }
@@ -3130,68 +3129,72 @@ LAB_141d1df13:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __thiscall
-CgMissile::ServerEntHandOff(CgMissile *this,CgPredictedEntity *param_1,centity_t *param_2)
+CgMissile::ServerEntHandOff(CgMissile *this,CgPredictedEntity *missileEnt,centity_t *serverEnt)
 
 {
   bool bVar1;
   bool bVar2;
   int iVar3;
-  DObj *pDVar4;
-  BgWeaponMap *pBVar5;
-  Weapon *pWVar6;
-  FxCombinedDef FVar7;
+  DObj *obj;
+  BgWeaponMap *weaponMap;
+  Weapon *r_weapon;
+  FxCombinedDef FVar4;
   byte local_res10 [16];
   int local_res20 [2];
   
-  if (param_1 == (CgPredictedEntity *)0x0) {
+  if (missileEnt == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x5de,
                        ASSERT_TYPE_ASSERT,"(missileEnt)","%s");
   }
-  pDVar4 = GetMissileDObj(this,param_1);
-  if (pDVar4 != (DObj *)0x0) {
-    if (param_2 == (centity_t *)0x0) {
+  obj = GetMissileDObj(this,missileEnt);
+  if (obj != (DObj *)0x0) {
+    if (serverEnt == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x5e6,
                          ASSERT_TYPE_ASSERT,"(serverEnt)","%s");
     }
-    pBVar5 = (BgWeaponMap *)CgWeaponMap::GetInstance(this->m_localClientNum);
-    pWVar6 = BG_GetWeaponForEntity(pBVar5,&param_1->s);
-    bVar2 = (param_1->s).inAltWeaponMode;
+    weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(this->m_localClientNum);
+    r_weapon = BG_GetWeaponForEntity(weaponMap,&missileEnt->s);
+    bVar2 = (missileEnt->s).inAltWeaponMode;
     local_res10[0] = 0xfe;
-    iVar3 = ::DObjGetBoneIndexInternal(pDVar4,scr_const.tag_fx,local_res10,local_res20);
+    iVar3 = ::DObjGetBoneIndexInternal(obj,scr_const.tag_fx,local_res10,local_res20);
     if (iVar3 != 0) {
-      FVar7 = BG_ProjTrailEffect(pWVar6,bVar2);
-      if (((FVar7.particleSystemDef != (ParticleSystemDef *)0x0) && ((param_1->centFlags & 2) != 0))
-         && (bVar1 = FX_TransferBoltFromPredictedEntToCEnt
-                               (this->m_localClientNum,FVar7.particleSystemDef,
-                                (int)(param_1->s).number,(uint)local_res10[0],
-                                (int)(param_2->nextState).number), bVar1)) {
-        param_2->flags = param_2->flags | 2;
-      }
-      FVar7 = BG_ProjIgnitionEffect(pWVar6,bVar2);
-      if (((FVar7.particleSystemDef != (ParticleSystemDef *)0x0) &&
-          ((param_1->centFlags & 0x800U) != 0)) &&
+      FVar4 = BG_ProjTrailEffect(r_weapon,bVar2);
+      if (((FVar4.particleSystemDef != (ParticleSystemDef *)0x0) &&
+          ((missileEnt->centFlags & 2) != 0)) &&
          (bVar1 = FX_TransferBoltFromPredictedEntToCEnt
-                            (this->m_localClientNum,FVar7.particleSystemDef,(int)(param_1->s).number
-                             ,(uint)local_res10[0],(int)(param_2->nextState).number), bVar1)) {
-        param_2->flags = param_2->flags | 0x800;
+                            (this->m_localClientNum,FVar4.particleSystemDef,
+                             (int)(missileEnt->s).number,(uint)local_res10[0],
+                             (int)(serverEnt->nextState).number), bVar1)) {
+        serverEnt->flags = serverEnt->flags | 2;
       }
-      FVar7 = BG_ProjBeaconEffect(pWVar6,bVar2);
-      if (((FVar7.particleSystemDef != (ParticleSystemDef *)0x0) &&
-          ((param_1->centFlags & 0x400U) != 0)) &&
-         (bVar2 = FX_TransferBoltFromPredictedEntToCEnt
-                            (this->m_localClientNum,FVar7.particleSystemDef,(int)(param_1->s).number
-                             ,(uint)local_res10[0],(int)(param_2->nextState).number), bVar2)) {
-        param_2->flags = param_2->flags | 0x400;
+      FVar4 = BG_ProjIgnitionEffect(r_weapon,bVar2);
+      if (((FVar4.particleSystemDef != (ParticleSystemDef *)0x0) &&
+          ((missileEnt->centFlags & 0x800U) != 0)) &&
+         (bVar1 = FX_TransferBoltFromPredictedEntToCEnt
+                            (this->m_localClientNum,FVar4.particleSystemDef,
+                             (int)(missileEnt->s).number,(uint)local_res10[0],
+                             (int)(serverEnt->nextState).number), bVar1)) {
+        serverEnt->flags = serverEnt->flags | 0x800;
       }
-      FVar7 = BG_ProjBodyEffect(pWVar6,false);
-      if (((FVar7.particleSystemDef != (ParticleSystemDef *)0x0) &&
-          ((param_1->centFlags & 0x40000U) != 0)) &&
+      FVar4 = BG_ProjBeaconEffect(r_weapon,bVar2);
+      if (((FVar4.particleSystemDef != (ParticleSystemDef *)0x0) &&
+          ((missileEnt->centFlags & 0x400U) != 0)) &&
          (bVar2 = FX_TransferBoltFromPredictedEntToCEnt
-                            (this->m_localClientNum,FVar7.particleSystemDef,(int)(param_1->s).number
-                             ,(uint)local_res10[0],(int)(param_2->nextState).number), bVar2)) {
-        param_2->flags = param_2->flags | 0x40000;
+                            (this->m_localClientNum,FVar4.particleSystemDef,
+                             (int)(missileEnt->s).number,(uint)local_res10[0],
+                             (int)(serverEnt->nextState).number), bVar2)) {
+        serverEnt->flags = serverEnt->flags | 0x400;
+      }
+      FVar4 = BG_ProjBodyEffect(r_weapon,false);
+      if (((FVar4.particleSystemDef != (ParticleSystemDef *)0x0) &&
+          ((missileEnt->centFlags & 0x40000U) != 0)) &&
+         (bVar2 = FX_TransferBoltFromPredictedEntToCEnt
+                            (this->m_localClientNum,FVar4.particleSystemDef,
+                             (int)(missileEnt->s).number,(uint)local_res10[0],
+                             (int)(serverEnt->nextState).number), bVar2)) {
+        serverEnt->flags = serverEnt->flags | 0x40000;
       }
     }
   }
@@ -3207,20 +3210,20 @@ CgMissile::ServerEntHandOff(CgMissile *this,CgPredictedEntity *param_1,centity_t
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CgMissile::EvaluatePosTrajectory(CgMissile *this,BgEntityData *param_1,int param_2,vec3_t *param_3)
+CgMissile::EvaluatePosTrajectory(CgMissile *this,BgEntityData *entityData,int atTime,vec3_t *outPos)
 
 {
-  CgPredictedEntity *pCVar1;
+  CgPredictedEntity *ent;
   CgPredictedEntityTrajectory local_38;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x62a,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pCVar1 = CgEntityData::GetEntity((CgEntityData *)param_1);
-  CgPredictedEntityTrajectory::CgPredictedEntityTrajectory(&local_38,this->m_localClientNum,pCVar1);
-  BgTrajectory::EvaluatePosTrajectory((BgTrajectory *)&local_38,param_2,param_3);
+  ent = CgEntityData::GetEntity((CgEntityData *)entityData);
+  CgPredictedEntityTrajectory::CgPredictedEntityTrajectory(&local_38,this->m_localClientNum,ent);
+  BgTrajectory::EvaluatePosTrajectory((BgTrajectory *)&local_38,atTime,outPos);
   return;
 }
 
@@ -3234,20 +3237,20 @@ CgMissile::EvaluatePosTrajectory(CgMissile *this,BgEntityData *param_1,int param
 
 void __thiscall
 CgMissile::EvaluatePosTrajectoryDelta
-          (CgMissile *this,BgEntityData *param_1,int param_2,vec3_t *param_3)
+          (CgMissile *this,BgEntityData *entityData,int atTime,vec3_t *outPos)
 
 {
-  CgPredictedEntity *pCVar1;
+  CgPredictedEntity *ent;
   CgPredictedEntityTrajectory local_38;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x636,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pCVar1 = CgEntityData::GetEntity((CgEntityData *)param_1);
-  CgPredictedEntityTrajectory::CgPredictedEntityTrajectory(&local_38,this->m_localClientNum,pCVar1);
-  BgTrajectory::EvaluatePosTrajectoryDelta((BgTrajectory *)&local_38,param_2,param_3);
+  ent = CgEntityData::GetEntity((CgEntityData *)entityData);
+  CgPredictedEntityTrajectory::CgPredictedEntityTrajectory(&local_38,this->m_localClientNum,ent);
+  BgTrajectory::EvaluatePosTrajectoryDelta((BgTrajectory *)&local_38,atTime,outPos);
   return;
 }
 
@@ -3260,20 +3263,20 @@ CgMissile::EvaluatePosTrajectoryDelta
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CgMissile::EvaluateAngTrajectory(CgMissile *this,BgEntityData *param_1,int param_2,vec3_t *param_3)
+CgMissile::EvaluateAngTrajectory(CgMissile *this,BgEntityData *entityData,int atTime,vec3_t *outAng)
 
 {
-  CgPredictedEntity *pCVar1;
+  CgPredictedEntity *ent;
   CgPredictedEntityTrajectory local_38;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x642,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pCVar1 = CgEntityData::GetEntity((CgEntityData *)param_1);
-  CgPredictedEntityTrajectory::CgPredictedEntityTrajectory(&local_38,this->m_localClientNum,pCVar1);
-  BgTrajectory::EvaluateAngTrajectory((BgTrajectory *)&local_38,param_2,param_3);
+  ent = CgEntityData::GetEntity((CgEntityData *)entityData);
+  CgPredictedEntityTrajectory::CgPredictedEntityTrajectory(&local_38,this->m_localClientNum,ent);
+  BgTrajectory::EvaluateAngTrajectory((BgTrajectory *)&local_38,atTime,outAng);
   return;
 }
 
@@ -3287,8 +3290,8 @@ CgMissile::EvaluateAngTrajectory(CgMissile *this,BgEntityData *param_1,int param
 
 void __thiscall
 CgMissile::MissileTrajectoryClientControlled
-          (CgMissile *this,BgWeaponMap *param_1,int param_2,int param_3,BgEntityData *param_4,
-          vec3_t *param_5)
+          (CgMissile *this,BgWeaponMap *weaponMap,int simulationTime,int timeDeltaMsec,
+          BgEntityData *entityData,vec3_t *result)
 
 {
   return;
@@ -3302,7 +3305,8 @@ CgMissile::MissileTrajectoryClientControlled
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgMissile::SetEntityNextThink(CgMissile *this,BgEntityData *param_1,int param_2)
+void __thiscall
+CgMissile::SetEntityNextThink(CgMissile *this,BgEntityData *entityData,int nextThinkTime)
 
 {
   return;
@@ -3318,34 +3322,35 @@ void __thiscall CgMissile::SetEntityNextThink(CgMissile *this,BgEntityData *para
 
 bool __thiscall
 CgMissile::SetEntityOrigin
-          (CgMissile *this,BgEntityData *param_1,vec3_t *param_2,bool param_3,bool param_4)
+          (CgMissile *this,BgEntityData *entityData,vec3_t *origin,bool warpPhysics,
+          bool updateBroadphase)
 
 {
   bool bVar1;
   CgPredictedEntity *pCVar2;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x65a,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pCVar2 = CgEntityData::GetEntity((CgEntityData *)param_1);
+  pCVar2 = CgEntityData::GetEntity((CgEntityData *)entityData);
   if (pCVar2 == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x65e,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
   if (*(int *)&(pCVar2->s).lerp.pos != 0x16) {
-    Trajectory_SetTrBase(&(pCVar2->s).lerp.pos,param_2);
+    Trajectory_SetTrBase(&(pCVar2->s).lerp.pos,origin);
     (pCVar2->s).lerp.pos.trType = TR_STATIONARY;
     *(undefined3 *)&(pCVar2->s).lerp.pos.field_0x1 = 0;
     (pCVar2->s).lerp.pos.trTime = 0;
     (pCVar2->s).lerp.pos.trDuration = 0;
     *(undefined8 *)&(pCVar2->s).lerp.pos.trDelta = 0;
     (pCVar2->s).lerp.pos.trDelta.v[2] = 0.0;
-    (pCVar2->currentOrigin).v[0] = param_2->v[0];
-    (pCVar2->currentOrigin).v[1] = param_2->v[1];
-    (pCVar2->currentOrigin).v[2] = param_2->v[2];
+    (pCVar2->currentOrigin).v[0] = origin->v[0];
+    (pCVar2->currentOrigin).v[1] = origin->v[1];
+    (pCVar2->currentOrigin).v[2] = origin->v[2];
     return false;
   }
   bVar1 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
@@ -3372,34 +3377,35 @@ CgMissile::SetEntityOrigin
 
 bool __thiscall
 CgMissile::SetEntityAngles
-          (CgMissile *this,BgEntityData *param_1,vec3_t *param_2,bool param_3,bool param_4)
+          (CgMissile *this,BgEntityData *entityData,vec3_t *angles,bool warpPhysics,
+          bool updateBroadphase)
 
 {
   bool bVar1;
   CgPredictedEntity *pCVar2;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x672,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pCVar2 = CgEntityData::GetEntity((CgEntityData *)param_1);
+  pCVar2 = CgEntityData::GetEntity((CgEntityData *)entityData);
   if (pCVar2 == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x676,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
   if (*(int *)&(pCVar2->s).lerp.apos != 0x16) {
-    *(float *)&(pCVar2->s).lerp.apos.field_0xc = param_2->v[0];
-    *(float *)&(pCVar2->s).lerp.apos.field_0x10 = param_2->v[1];
-    *(float *)&(pCVar2->s).lerp.apos.field_0x14 = param_2->v[2];
+    *(float *)&(pCVar2->s).lerp.apos.field_0xc = angles->v[0];
+    *(float *)&(pCVar2->s).lerp.apos.field_0x10 = angles->v[1];
+    *(float *)&(pCVar2->s).lerp.apos.field_0x14 = angles->v[2];
     *(undefined8 *)&(pCVar2->s).lerp.apos = 0;
     *(undefined4 *)&(pCVar2->s).lerp.apos.field_0x8 = 0;
     *(undefined8 *)&(pCVar2->s).lerp.apos.field_0x18 = 0;
     *(undefined4 *)&(pCVar2->s).lerp.apos.field_0x20 = 0;
-    (pCVar2->currentAngles).v[0] = param_2->v[0];
-    (pCVar2->currentAngles).v[1] = param_2->v[1];
-    (pCVar2->currentAngles).v[2] = param_2->v[2];
+    (pCVar2->currentAngles).v[0] = angles->v[0];
+    (pCVar2->currentAngles).v[1] = angles->v[1];
+    (pCVar2->currentAngles).v[2] = angles->v[2];
     return false;
   }
   bVar1 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
@@ -3426,19 +3432,19 @@ CgMissile::SetEntityAngles
 
 bool __thiscall
 CgMissile::SetEntityOriginAndAngles
-          (CgMissile *this,BgEntityData *param_1,vec3_t *param_2,vec3_t *param_3,bool param_4,
-          bool param_5)
+          (CgMissile *this,BgEntityData *entityData,vec3_t *origin,vec3_t *angles,bool warpPhysics,
+          bool updateBroadphase)
 
 {
   bool bVar1;
   CgPredictedEntity *pCVar2;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x68a,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pCVar2 = CgEntityData::GetEntity((CgEntityData *)param_1);
+  pCVar2 = CgEntityData::GetEntity((CgEntityData *)entityData);
   if (pCVar2 == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x68e,
@@ -3458,27 +3464,27 @@ CgMissile::SetEntityOriginAndAngles
                        ASSERT_TYPE_ASSERT,
                        "(!BgTrajectory::IsAnimatedTrajectory( &ent->s.lerp.pos ))","%s");
   }
-  Trajectory_SetTrBase(&(pCVar2->s).lerp.pos,param_2);
+  Trajectory_SetTrBase(&(pCVar2->s).lerp.pos,origin);
   (pCVar2->s).lerp.pos.trType = TR_STATIONARY;
   *(undefined3 *)&(pCVar2->s).lerp.pos.field_0x1 = 0;
   (pCVar2->s).lerp.pos.trTime = 0;
   (pCVar2->s).lerp.pos.trDuration = 0;
   *(undefined8 *)&(pCVar2->s).lerp.pos.trDelta = 0;
   (pCVar2->s).lerp.pos.trDelta.v[2] = 0.0;
-  (pCVar2->currentOrigin).v[0] = param_2->v[0];
-  (pCVar2->currentOrigin).v[1] = param_2->v[1];
-  (pCVar2->currentOrigin).v[2] = param_2->v[2];
+  (pCVar2->currentOrigin).v[0] = origin->v[0];
+  (pCVar2->currentOrigin).v[1] = origin->v[1];
+  (pCVar2->currentOrigin).v[2] = origin->v[2];
   if (*(int *)&(pCVar2->s).lerp.apos != 0x16) {
-    *(float *)&(pCVar2->s).lerp.apos.field_0xc = param_3->v[0];
-    *(float *)&(pCVar2->s).lerp.apos.field_0x10 = param_3->v[1];
-    *(float *)&(pCVar2->s).lerp.apos.field_0x14 = param_3->v[2];
+    *(float *)&(pCVar2->s).lerp.apos.field_0xc = angles->v[0];
+    *(float *)&(pCVar2->s).lerp.apos.field_0x10 = angles->v[1];
+    *(float *)&(pCVar2->s).lerp.apos.field_0x14 = angles->v[2];
     *(undefined8 *)&(pCVar2->s).lerp.apos = 0;
     *(undefined4 *)&(pCVar2->s).lerp.apos.field_0x8 = 0;
     *(undefined8 *)&(pCVar2->s).lerp.apos.field_0x18 = 0;
     *(undefined4 *)&(pCVar2->s).lerp.apos.field_0x20 = 0;
-    (pCVar2->currentAngles).v[0] = param_3->v[0];
-    (pCVar2->currentAngles).v[1] = param_3->v[1];
-    (pCVar2->currentAngles).v[2] = param_3->v[2];
+    (pCVar2->currentAngles).v[0] = angles->v[0];
+    (pCVar2->currentAngles).v[1] = angles->v[1];
+    (pCVar2->currentAngles).v[2] = angles->v[2];
     return false;
   }
   bVar1 = Com_GameMode_SupportsFeature(ANIMATED_TRAJECTORIES);
@@ -3504,30 +3510,30 @@ CgMissile::SetEntityOriginAndAngles
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __thiscall
-CgMissile::LinkTo(CgMissile *this,BgEntityData *param_1,int param_2,scr_string_t param_3,int param_4
-                 ,char *param_5)
+CgMissile::LinkTo(CgMissile *this,BgEntityData *entityData,int parentEntNum,scr_string_t tagName,
+                 int errorMessageSize,char *outErrorMessage)
 
 {
   CgPredictedEntity *pCVar1;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x6ac,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pCVar1 = CgEntityData::GetEntity((CgEntityData *)param_1);
+  pCVar1 = CgEntityData::GetEntity((CgEntityData *)entityData);
   if (pCVar1 == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x6b0,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_2 == 0x7ff) {
+  if (parentEntNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x6b2,
                        ASSERT_TYPE_ASSERT,"(parentEntNum != ENTITYNUM_NONE)","%s");
   }
-  (pCVar1->linkInfo).tagName = param_3;
-  (pCVar1->linkInfo).parentEntNum = param_2;
+  (pCVar1->linkInfo).tagName = tagName;
+  (pCVar1->linkInfo).parentEntNum = parentEntNum;
   return true;
 }
 
@@ -3559,13 +3565,13 @@ CgMissile::LinkTo(CgMissile *this,BgEntityData *param_1,int param_2,scr_string_t
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-playerState_s * __thiscall CgMissile::GetPlayerState(CgMissile *this,int param_1)
+playerState_s * __thiscall CgMissile::GetPlayerState(CgMissile *this,int entNum)
 
 {
   cg_t *pcVar1;
   playerState_s *ppVar2;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x6be,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
@@ -3578,7 +3584,7 @@ playerState_s * __thiscall CgMissile::GetPlayerState(CgMissile *this,int param_1
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   ppVar2 = (playerState_s *)0x0;
-  if ((pcVar1->predictedPlayerState).clientNum == param_1) {
+  if ((pcVar1->predictedPlayerState).clientNum == entNum) {
     ppVar2 = &pcVar1->predictedPlayerState;
   }
   return ppVar2;
@@ -3601,43 +3607,43 @@ playerState_s * __thiscall CgMissile::GetPlayerState(CgMissile *this,int param_1
 
 void __thiscall
 CgMissile::SpawnMissileEntity
-          (CgMissile *this,int param_1,Weapon *param_2,bool param_3,bool param_4,int param_5,
-          BgEntityData *param_6,BgEntityComponentData *param_7)
+          (CgMissile *this,int parentEntNum,Weapon *r_grenadeWeapon,bool isAlternate,bool isRocket,
+          int serverTime,BgEntityData *outEntityData,BgEntityComponentData *outComponentData)
 
 {
   dvar_t *pdVar1;
   undefined8 uVar2;
   undefined8 uVar3;
   bool bVar4;
-  playerState_s *ppVar5;
+  playerState_s *ps;
   CgPredictedEntitySystem *this_00;
-  CgPredictedEntity *pCVar6;
-  longlong lVar7;
-  ulonglong uVar8;
+  CgPredictedEntity *ent;
+  longlong lVar5;
+  ulonglong uVar6;
   CgEntityMissileComponentData local_b8;
   CgEntityData local_98;
   undefined8 local_38;
   
   local_38 = 0xfffffffffffffffe;
-  if (param_6 == (BgEntityData *)0x0) {
+  if (outEntityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x6ce,
                        ASSERT_TYPE_ASSERT,"(outEntityData)","%s");
   }
-  if (param_7 == (BgEntityComponentData *)0x0) {
+  if (outComponentData == (BgEntityComponentData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x6cf,
                        ASSERT_TYPE_ASSERT,"(outComponentData)","%s");
   }
-  bVar4 = BG_IsPredictedProjectileWeapon(param_2,param_3);
+  bVar4 = BG_IsPredictedProjectileWeapon(r_grenadeWeapon,isAlternate);
   if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x6d0,
                        ASSERT_TYPE_ASSERT,
                        "(BG_IsPredictedProjectileWeapon( r_grenadeWeapon, isAlternate ))","%s");
   }
-  ppVar5 = (playerState_s *)(**(code **)(this->_padding_ + 0x290))(this,param_1);
-  if (ppVar5 == (playerState_s *)0x0) {
+  ps = (playerState_s *)(**(code **)(this->_padding_ + 0x290))(this,parentEntNum);
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x6d3,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -3648,16 +3654,15 @@ CgMissile::SpawnMissileEntity
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x6d8,
                        ASSERT_TYPE_ASSERT,"(predictedEntitySystem)","%s");
   }
-  pCVar6 = CgPredictedEntitySystem::SpawnPredictedEntity(this_00);
-  if (pCVar6 == (CgPredictedEntity *)0x0) {
+  ent = CgPredictedEntitySystem::SpawnPredictedEntity(this_00);
+  if (ent == (CgPredictedEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x6db,
                        ASSERT_TYPE_ASSERT,"(predictedEntity)","%s");
   }
-  pCVar6->initialSpawnType = ET_MISSILE;
+  ent->initialSpawnType = ET_MISSILE;
   BgPredictedEntitySystem::SetPredictionKey
-            ((BgPredictedEntitySystem *)this_00,ppVar5,ppVar5->serverTime,
-             (uint *)&(pCVar6->s).lerp.u);
+            ((BgPredictedEntitySystem *)this_00,ps,ps->serverTime,(uint *)&(ent->s).lerp.u);
   pdVar1 = DCONST_DVARBOOL_bg_missileDebugDraw;
   if (DCONST_DVARBOOL_bg_missileDebugDraw == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3677,14 +3682,14 @@ CgMissile::SpawnMissileEntity
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cg_predictedMissileDebug);
   uVar2 = s_predictedMissileDebugEntList._4104_8_;
   if ((pdVar1->current).enabled != false) {
-    uVar8 = 0;
-    lVar7 = s_predictedMissileDebugEntList._4112_8_;
+    uVar6 = 0;
+    lVar5 = s_predictedMissileDebugEntList._4112_8_;
     if (s_predictedMissileDebugEntList._4112_8_ != 0x151157ad8) {
       do {
-        uVar8 = uVar8 + 1;
-        lVar7 = *(longlong *)(lVar7 + 8);
-      } while (lVar7 != 0x151157ad8);
-      if (0x7f < uVar8) {
+        uVar6 = uVar6 + 1;
+        lVar5 = *(longlong *)(lVar5 + 8);
+      } while (lVar5 != 0x151157ad8);
+      if (0x7f < uVar6) {
         if (s_predictedMissileDebugEntList._4112_8_ == 0x151157ad8) {
           if (s_predictedMissileDebugEntList._4104_8_ != 0x151157ad8) {
                     /* WARNING: Subroutine does not return */
@@ -3736,29 +3741,29 @@ CgMissile::SpawnMissileEntity
                   &s_predictedMissileDebugEntList.field_0x1008,
                   (list_node<PredictedMissileDebugEnt> *)s_predictedMissileDebugEntList._4112_8_,
                   (list_node<PredictedMissileDebugEnt> *)uVar2);
-    *(int *)(uVar2 + 0x10) = (int)(pCVar6->s).number;
-    *(int *)(uVar2 + 0x14) = param_5;
-    *(int *)(uVar2 + 0x18) = ppVar5->commandTime;
+    *(int *)(uVar2 + 0x10) = (int)(ent->s).number;
+    *(int *)(uVar2 + 0x14) = serverTime;
+    *(int *)(uVar2 + 0x18) = ps->commandTime;
   }
-  CgEntityMissileComponentData::CgEntityMissileComponentData(&local_b8,pCVar6);
-  CgEntityData::CgEntityData(&local_98,pCVar6,(BgEntityComponentData *)&local_b8);
-  param_6->m_origin = (vec3_t *)local_98._padding_;
-  param_6->m_angles = (vec3_t *)local_98._padding_;
-  param_6->m_box = (Bounds *)local_98._padding_;
-  param_6->m_clipMask = (int *)local_98._padding_;
-  param_6->m_parentEntNum = (int)local_98._padding_;
-  param_6->m_ownerEntNum = local_98._padding_._4_4_;
-  param_6->m_entityState = (entityState_t *)local_98._padding_;
-  param_6->m_flags =
+  CgEntityMissileComponentData::CgEntityMissileComponentData(&local_b8,ent);
+  CgEntityData::CgEntityData(&local_98,ent,(BgEntityComponentData *)&local_b8);
+  outEntityData->m_origin = (vec3_t *)local_98._padding_;
+  outEntityData->m_angles = (vec3_t *)local_98._padding_;
+  outEntityData->m_box = (Bounds *)local_98._padding_;
+  outEntityData->m_clipMask = (int *)local_98._padding_;
+  outEntityData->m_parentEntNum = (int)local_98._padding_;
+  outEntityData->m_ownerEntNum = local_98._padding_._4_4_;
+  outEntityData->m_entityState = (entityState_t *)local_98._padding_;
+  outEntityData->m_flags =
        (GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *)
        local_98._padding_;
-  param_6->m_components = (BgEntityComponents *)local_98._padding_;
-  param_6->m_componentData = (BgEntityComponentData *)local_98._padding_;
-  param_6->m_handler = (uchar *)local_98._padding_;
-  param_6[1]._padding_ = (longlong)local_98.m_ent;
-  *(undefined4 *)(param_7 + 1) = (undefined4)local_b8._padding_;
-  param_7[2] = (BgEntityComponentData)local_b8.m_ent;
-  BgEntityData::SetComponentData(param_6,param_7);
+  outEntityData->m_components = (BgEntityComponents *)local_98._padding_;
+  outEntityData->m_componentData = (BgEntityComponentData *)local_98._padding_;
+  outEntityData->m_handler = (uchar *)local_98._padding_;
+  outEntityData[1]._padding_ = (longlong)local_98.m_ent;
+  *(undefined4 *)(outComponentData + 1) = (undefined4)local_b8._padding_;
+  outComponentData[2] = (BgEntityComponentData)local_b8.m_ent;
+  BgEntityData::SetComponentData(outEntityData,outComponentData);
   return;
 }
 
@@ -3772,8 +3777,8 @@ CgMissile::SpawnMissileEntity
 
 void __thiscall
 CgMissile::InitGrenadeTimer
-          (CgMissile *this,BgEntityData *param_1,int param_2,Weapon *param_3,bool param_4,
-          int param_5,int param_6)
+          (CgMissile *this,BgEntityData *entityData,int parentEntNum,Weapon *r_weapon,
+          bool isAlternate,int serverTime,int time)
 
 {
   return;
@@ -3804,29 +3809,29 @@ CgMissile::InitGrenadeTimer
 
 void __thiscall
 CgMissile::FinalizeGrenadeThrow
-          (CgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,Weapon *param_3,bool param_4,
-          PlayerHandIndex param_5,int param_6,float param_7,XModel *param_8,bool param_9,
-          BgEntityData *param_10)
+          (CgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData,Weapon *r_grenadeWeapon,
+          bool isAlternate,PlayerHandIndex hand,int parentEntNum,float cookPercentage,
+          XModel *projectileModel,bool hasActivationDistance,BgEntityData *rethrowEntityData)
 
 {
   bool bVar1;
   BgEntityComponents *pBVar2;
   longlong lVar3;
   
-  if (param_2 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x70b,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pBVar2 = BgEntityData::GetComponents(param_2);
+  pBVar2 = BgEntityData::GetComponents(entityData);
   if (pBVar2 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x70e,
                        ASSERT_TYPE_ASSERT,"(c)","%s");
   }
-  lVar3 = (**(code **)(this->_padding_ + 0x290))(this,param_6);
-  if ((lVar3 != 0) && (*(int *)(lVar3 + 0x570 + (longlong)(int)param_5 * 0x50) != 0)) {
-    bVar1 = BG_IsChargeShotWeapon(param_3,param_4);
+  lVar3 = (**(code **)(this->_padding_ + 0x290))(this,parentEntNum);
+  if ((lVar3 != 0) && (*(int *)(lVar3 + 0x570 + (longlong)(int)hand * 0x50) != 0)) {
+    bVar1 = BG_IsChargeShotWeapon(r_grenadeWeapon,isAlternate);
     if (bVar1) {
       (pBVar2->missile).flags = (pBVar2->missile).flags | 0x1000;
     }
@@ -3859,25 +3864,26 @@ CgMissile::FinalizeGrenadeThrow
 
 void __thiscall
 CgMissile::FinalizeRocketFire
-          (CgMissile *this,BgWeaponMap *param_1,BgEntityData *param_2,int param_3,Weapon *param_4,
-          bool param_5,PlayerHandIndex param_6,BgMissileFireParms *param_7,XModel *param_8)
+          (CgMissile *this,BgWeaponMap *weaponMap,BgEntityData *entityData,int parentEntNum,
+          Weapon *r_weapon,bool isAlternate,PlayerHandIndex hand,BgMissileFireParms *fireParms,
+          XModel *projectileModel)
 
 {
   BgEntityComponents *pBVar1;
   CgHandler *this_00;
   
-  if (param_2 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x71b,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pBVar1 = BgEntityData::GetComponents(param_2);
+  pBVar1 = BgEntityData::GetComponents(entityData);
   if (pBVar1 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x71e,
                        ASSERT_TYPE_ASSERT,"(boltComps)","%s");
   }
-  if (param_3 == 0x7ff) {
+  if (parentEntNum == 0x7ff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x720,
                        ASSERT_TYPE_ASSERT,"(parentEntNum != ENTITYNUM_NONE)","%s");
@@ -3888,7 +3894,7 @@ CgMissile::FinalizeRocketFire
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x723,
                        ASSERT_TYPE_ASSERT,"(cgHandler)","%s");
   }
-  CgHandler::GetPlayerTeam(this_00,param_3,&(pBVar1->missile).team);
+  CgHandler::GetPlayerTeam(this_00,parentEntNum,&(pBVar1->missile).team);
   return;
 }
 
@@ -3900,17 +3906,17 @@ CgMissile::FinalizeRocketFire
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __thiscall CgMissile::GetExtraSkipEntityForTraces(CgMissile *this,BgEntityData *param_1)
+int __thiscall CgMissile::GetExtraSkipEntityForTraces(CgMissile *this,BgEntityData *entityData)
 
 {
   CgPredictedEntity *pCVar1;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x72b,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pCVar1 = CgEntityData::GetEntity((CgEntityData *)param_1);
+  pCVar1 = CgEntityData::GetEntity((CgEntityData *)entityData);
   return pCVar1->serverEntNum;
 }
 
@@ -3936,21 +3942,21 @@ int __thiscall CgMissile::GetExtraSkipEntityForTraces(CgMissile *this,BgEntityDa
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
 bool __thiscall
-CgMissile::JavelinSoftLaunch(CgMissile *this,Weapon *param_1,entityState_t *param_2,int param_3)
+CgMissile::JavelinSoftLaunch(CgMissile *this,Weapon *r_weapon,entityState_t *es,int time)
 
 {
   int iVar1;
   WeaponDef *pWVar2;
   
-  if (param_2 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x737,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  pWVar2 = BG_WeaponDef(param_1,false);
+  pWVar2 = BG_WeaponDef(r_weapon,false);
   if (pWVar2->guidedMissileType == MISSILE_GUIDANCE_JAVELIN) {
-    iVar1 = BG_ProjIgnitionDelay(param_1,false);
-    if (param_3 - (param_2->lerp).u.anonymous.data[2] <= iVar1) {
+    iVar1 = BG_ProjIgnitionDelay(r_weapon,false);
+    if (time - (es->lerp).u.anonymous.data[2] <= iVar1) {
       return true;
     }
   }
@@ -3962,7 +3968,7 @@ CgMissile::JavelinSoftLaunch(CgMissile *this,Weapon *param_1,entityState_t *para
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall CgMissile::LinkEntity(CgMissile *this,int param_1)
+void __thiscall CgMissile::LinkEntity(CgMissile *this,int entNum)
 
 {
   return;
@@ -3976,7 +3982,7 @@ void __thiscall CgMissile::LinkEntity(CgMissile *this,int param_1)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgMissile::UpdatePlatformTracking(CgMissile *this,BgEntityData *param_1)
+void __thiscall CgMissile::UpdatePlatformTracking(CgMissile *this,BgEntityData *entityData)
 
 {
   return;
@@ -3992,7 +3998,8 @@ void __thiscall CgMissile::UpdatePlatformTracking(CgMissile *this,BgEntityData *
 /* WARNING: Enum "TraceHitType": Some values do not have unique names */
 
 void __thiscall
-CgMissile::MovingPlatformAttemptGrenadeLink(CgMissile *this,BgEntityData *param_1,trace_t *param_2)
+CgMissile::MovingPlatformAttemptGrenadeLink
+          (CgMissile *this,BgEntityData *entityData,trace_t *impact)
 
 {
   return;
@@ -4006,7 +4013,7 @@ CgMissile::MovingPlatformAttemptGrenadeLink(CgMissile *this,BgEntityData *param_
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgMissile::BroadcastActorEvents(CgMissile *this,BgEntityData *param_1)
+void __thiscall CgMissile::BroadcastActorEvents(CgMissile *this,BgEntityData *entityData)
 
 {
   return;
@@ -4020,7 +4027,7 @@ void __thiscall CgMissile::BroadcastActorEvents(CgMissile *this,BgEntityData *pa
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgMissile::DissociateGrenadeFromAI(CgMissile *this,BgEntityData *param_1)
+void __thiscall CgMissile::DissociateGrenadeFromAI(CgMissile *this,BgEntityData *entityData)
 
 {
   return;
@@ -4034,7 +4041,7 @@ void __thiscall CgMissile::DissociateGrenadeFromAI(CgMissile *this,BgEntityData 
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgMissile::AIGrenadeBounced(CgMissile *this,BgEntityData *param_1,int param_2)
+void __thiscall CgMissile::AIGrenadeBounced(CgMissile *this,BgEntityData *entityData,int hitEntNum)
 
 {
   return;
@@ -4062,18 +4069,18 @@ void __thiscall CgMissile::AIGrenadeBounced(CgMissile *this,BgEntityData *param_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __thiscall CgMissile::GetDoorAngle(CgMissile *this,BgEntityData *param_1)
+float __thiscall CgMissile::GetDoorAngle(CgMissile *this,BgEntityData *entityData)
 
 {
   BgEntityComponents *pBVar1;
   ScriptableInstanceContextSecure *pSVar2;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x76f,
                        ASSERT_TYPE_ASSERT,"( entityData )","%s");
   }
-  pBVar1 = BgEntityData::GetComponents(param_1);
+  pBVar1 = BgEntityData::GetComponents(entityData);
   if (pBVar1 == (BgEntityComponents *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x772,
@@ -4089,12 +4096,12 @@ float __thiscall CgMissile::GetDoorAngle(CgMissile *this,BgEntityData *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall CgMissile::ScriptableIsDoor(CgMissile *this,uint param_1)
+bool __thiscall CgMissile::ScriptableIsDoor(CgMissile *this,uint scriptableIndex)
 
 {
   bool bVar1;
   
-  bVar1 = CG_Door_ScriptableIsDoor(this->m_localClientNum,param_1);
+  bVar1 = CG_Door_ScriptableIsDoor(this->m_localClientNum,scriptableIndex);
   return bVar1;
 }
 
@@ -4103,7 +4110,7 @@ bool __thiscall CgMissile::ScriptableIsDoor(CgMissile *this,uint param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall CgMissile::KeepPointInPlayableBounds(CgMissile *this,vec3_t *param_1)
+void __thiscall CgMissile::KeepPointInPlayableBounds(CgMissile *this,vec3_t *origin)
 
 {
   return;
@@ -4117,9 +4124,10 @@ void __thiscall CgMissile::KeepPointInPlayableBounds(CgMissile *this,vec3_t *par
 
 damageReturnCode_t __thiscall
 CgMissile::ApplyDamage
-          (CgMissile *this,int param_1,int param_2,int param_3,vec3_t *param_4,vec3_t *param_5,
-          int param_6,int param_7,int param_8,Weapon *param_9,bool param_10,hitLocation_t param_11,
-          uint param_12,scr_string_t param_13,int param_14,vec3_t *param_15)
+          (CgMissile *this,int targetEntNum,int inflictorEntNum,int attackerEntNum,vec3_t *dir,
+          vec3_t *point,int damage,int dflags,int mod,Weapon *r_weapon,bool isAlternate,
+          hitLocation_t hitLoc,uint modelIndex,scr_string_t partName,int timeOffset,
+          vec3_t *surfaceNormal)
 
 {
   return DAMAGE_RETURNCODE_INVALID;
@@ -4132,7 +4140,8 @@ CgMissile::ApplyDamage
 
 void __thiscall
 CgMissile::NotifyRadiusDamage
-          (CgMissile *this,vec3_t *param_1,float param_2,int param_3,Weapon *param_4,bool param_5)
+          (CgMissile *this,vec3_t *damageOrigin,float damageRadius,int attackerEntNum,
+          Weapon *r_weapon,bool isAlternate)
 
 {
   return;
@@ -4145,9 +4154,9 @@ CgMissile::NotifyRadiusDamage
 
 void __thiscall
 CgMissile::RadiusDamage
-          (CgMissile *this,vec3_t *param_1,int param_2,int param_3,
-          BgExplosionDamageRangeInfo *param_4,float param_5,vec3_t *param_6,int param_7,
-          meansOfDeath_t param_8,Weapon *param_9,bool param_10)
+          (CgMissile *this,vec3_t *origin,int inflictorEntNum,int attackerEntNum,
+          BgExplosionDamageRangeInfo *damageRangeInfo,float coneAngleCos,vec3_t *coneDirection,
+          int ignoreEntNum,meansOfDeath_t mod,Weapon *r_weapon,bool isAlternate)
 
 {
   return;
@@ -4179,17 +4188,18 @@ CgMissile::RadiusDamage
 
 void __thiscall
 CgMissile::DirectImpactDamage
-          (CgMissile *this,BgEntityData *param_1,int param_2,hitLocation_t param_3,
-          meansOfDeath_t param_4,vec3_t *param_5,int param_6,WeaponDef *param_7,bool param_8,
-          int param_9,trace_t *param_10,vec3_t *param_11,bool *param_12)
+          (CgMissile *this,BgEntityData *entityData,int hitEntNum,hitLocation_t hitLocation,
+          meansOfDeath_t methodOfDeath,vec3_t *hitVelocity,int damage,WeaponDef *weapDef,
+          bool shouldExplode,int explodeOnImpact,trace_t *trace,vec3_t *dir,
+          bool *outShouldTakeRadiusDamage)
 
 {
-  if (param_12 == (bool *)0x0) {
+  if (outShouldTakeRadiusDamage == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x79b,
                        ASSERT_TYPE_ASSERT,"(outShouldTakeRadiusDamage)","%s");
   }
-  *param_12 = false;
+  *outShouldTakeRadiusDamage = false;
   return;
 }
 
@@ -4200,8 +4210,8 @@ CgMissile::DirectImpactDamage
 
 void __thiscall
 CgMissile::BroadcastActorProjectileEvents
-          (CgMissile *this,int param_1,Weapon *param_2,bool param_3,meansOfDeath_t param_4,
-          vec3_t *param_5,vec3_t *param_6)
+          (CgMissile *this,int originatorEntNum,Weapon *weapon,bool isAlternate,
+          meansOfDeath_t meansOfDeath,vec3_t *vStart,vec3_t *vEnd)
 
 {
   return;
@@ -4214,7 +4224,7 @@ CgMissile::BroadcastActorProjectileEvents
 
 void __thiscall
 CgMissile::TriggerDamageGrenadeTouch
-          (CgMissile *this,int param_1,vec3_t *param_2,vec3_t *param_3,int param_4)
+          (CgMissile *this,int activatorEntNum,vec3_t *vStart,vec3_t *vEnd,int iDamage)
 
 {
   return;
@@ -4227,8 +4237,8 @@ CgMissile::TriggerDamageGrenadeTouch
 
 void __thiscall
 CgMissile::TriggerDamageCheckHit
-          (CgMissile *this,int param_1,bool param_2,vec3_t *param_3,vec3_t *param_4,int param_5,
-          int param_6)
+          (CgMissile *this,int activatorEntNum,bool isFirstTrace,vec3_t *vStart,vec3_t *vEnd,
+          int iDamage,int iMOD)
 
 {
   return;
@@ -4240,8 +4250,7 @@ CgMissile::TriggerDamageCheckHit
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-CgMissile::ProjectileImpactRemoteEyesNotify
-          (CgMissile *this,int param_1,Weapon *param_2,vec3_t *param_3)
+CgMissile::ProjectileImpactRemoteEyesNotify(CgMissile *this,int entNum,Weapon *weapon,vec3_t *pos)
 
 {
   return;
@@ -4254,7 +4263,7 @@ CgMissile::ProjectileImpactRemoteEyesNotify
 
 void __thiscall
 CgMissile::ProjectileImpactSplashNotify
-          (CgMissile *this,int param_1,Weapon *param_2,vec3_t *param_3,int param_4,int param_5)
+          (CgMissile *this,int entNum,Weapon *weapon,vec3_t *pos,int explosionRadius,int hitEntNum)
 
 {
   return;
@@ -4268,17 +4277,17 @@ CgMissile::ProjectileImpactSplashNotify
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgMissile::OnImpact(CgMissile *this,BgEntityData *param_1,int param_2)
+void __thiscall CgMissile::OnImpact(CgMissile *this,BgEntityData *entityData,int hitEntNum)
 
 {
   CgPredictedEntity *pCVar1;
   
-  if (param_1 == (BgEntityData *)0x0) {
+  if (entityData == (BgEntityData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_missile.cpp",0x7c8,
                        ASSERT_TYPE_ASSERT,"(entityData)","%s");
   }
-  pCVar1 = CgEntityData::GetEntity((CgEntityData *)param_1);
+  pCVar1 = CgEntityData::GetEntity((CgEntityData *)entityData);
   (pCVar1->u).missile.hasImpact = true;
   return;
 }
@@ -4291,7 +4300,7 @@ void __thiscall CgMissile::OnImpact(CgMissile *this,BgEntityData *param_1,int pa
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgMissile::DeathNotify(CgMissile *this,BgEntityData *param_1)
+void __thiscall CgMissile::DeathNotify(CgMissile *this,BgEntityData *entityData)
 
 {
   return;
@@ -4307,8 +4316,8 @@ void __thiscall CgMissile::DeathNotify(CgMissile *this,BgEntityData *param_1)
 
 void __thiscall
 CgMissile::ExplodeNotify
-          (CgMissile *this,BgEntityData *param_1,int param_2,vec3_t *param_3,vec3_t *param_4,
-          vec3_t *param_5)
+          (CgMissile *this,BgEntityData *entityData,int otherEntNum,vec3_t *vel,vec3_t *pos,
+          vec3_t *normal)
 
 {
   return;
@@ -4324,8 +4333,8 @@ CgMissile::ExplodeNotify
 
 void __thiscall
 CgMissile::StuckNotify
-          (CgMissile *this,BgEntityData *param_1,int param_2,scr_string_t param_3,uint param_4,
-          vec3_t *param_5,vec3_t *param_6,vec3_t *param_7)
+          (CgMissile *this,BgEntityData *entityData,int hitEntNum,scr_string_t partName,
+          uint surfaceFlags,vec3_t *vel,vec3_t *pos,vec3_t *normal)
 
 {
   return;
@@ -4339,7 +4348,7 @@ CgMissile::StuckNotify
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __thiscall CgMissile::CheckGrenadeDanger(CgMissile *this,BgEntityData *param_1)
+void __thiscall CgMissile::CheckGrenadeDanger(CgMissile *this,BgEntityData *entityData)
 
 {
   return;
@@ -4355,7 +4364,7 @@ void __thiscall CgMissile::CheckGrenadeDanger(CgMissile *this,BgEntityData *para
 
 void __thiscall
 CgMissile::InitGrenadeSetAntiLagOffset
-          (CgMissile *this,BgEntityData *param_1,int param_2,int param_3)
+          (CgMissile *this,BgEntityData *entityData,int parentEntNum,int serverTime)
 
 {
   return;
@@ -4370,7 +4379,7 @@ CgMissile::InitGrenadeSetAntiLagOffset
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-CgMissile::InitGrenadePlatformTracking(CgMissile *this,BgEntityData *param_1,int param_2)
+CgMissile::InitGrenadePlatformTracking(CgMissile *this,BgEntityData *entityData,int parentEntNum)
 
 {
   return;
@@ -4400,7 +4409,7 @@ CgMissile::InitGrenadePlatformTracking(CgMissile *this,BgEntityData *param_1,int
 
 void __thiscall
 CgMissile::FinalizeGrenadeSpawn
-          (CgMissile *this,BgEntityData *param_1,int param_2,WeaponDef *param_3)
+          (CgMissile *this,BgEntityData *entityData,int parentEntNum,WeaponDef *weapDef)
 
 {
   return;
@@ -4432,10 +4441,10 @@ bool __thiscall CgMissile::IsDebugTextEnabled(CgMissile *this)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall CgMissile::DebugText(CgMissile *this,char *param_1)
+void __thiscall CgMissile::DebugText(CgMissile *this,char *fmt)
 
 {
-  Com_Printf(0xe,param_1);
+  Com_Printf(0xe,fmt);
   return;
 }
 
@@ -4453,8 +4462,8 @@ void __thiscall CgMissile::DebugText(CgMissile *this,char *param_1)
 
 void __thiscall
 CgMissile::DebugLineWithDuration
-          (CgMissile *this,BgEntityData *param_1,vec3_t *param_2,vec3_t *param_3,vec4_t *param_4,
-          int param_5,int param_6)
+          (CgMissile *this,BgEntityData *entityData,vec3_t *start,vec3_t *end,vec4_t *color,
+          int depthTest,int duration)
 
 {
   CgPredictedEntity *pCVar1;
@@ -4463,14 +4472,14 @@ CgMissile::DebugLineWithDuration
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_68;
-  pCVar1 = CgEntityData::GetEntity((CgEntityData *)param_1);
+  pCVar1 = CgEntityData::GetEntity((CgEntityData *)entityData);
   if (pCVar1 != (CgPredictedEntity *)0x0) {
-    local_38 = *param_4;
-    if ((param_4 != &colorCyan) &&
+    local_38 = *color;
+    if ((color != &colorCyan) &&
        (local_38 = colorMagenta, pCVar1->predictionState == CLIENT_TRAJECTORY_ENTITY)) {
       local_38 = colorYellow;
     }
-    CG_DebugLine(param_2,param_3,&local_38,param_5,param_6);
+    CG_DebugLine(start,end,&local_38,depthTest,duration);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -4490,7 +4499,7 @@ CgMissile::DebugLineWithDuration
 
 void __thiscall
 CgMissile::DrawMissileDebug
-          (CgMissile *this,BgEntityData *param_1,vec3_t *param_2,vec3_t *param_3,vec4_t *param_4)
+          (CgMissile *this,BgEntityData *entityData,vec3_t *start,vec3_t *end,vec4_t *color)
 
 {
   dvar_t *pdVar1;
@@ -4510,8 +4519,7 @@ CgMissile::DrawMissileDebug
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_bg_missileDebugDraw);
   if ((pdVar1->current).enabled != false) {
     (**(code **)(this->_padding_ + 0x60))
-              (this,param_1,param_2,param_3,param_4,CONCAT44(uVar2,1),
-               CONCAT44(uVar3,DEBUG_DRAW_TIME));
+              (this,entityData,start,end,color,CONCAT44(uVar2,1),CONCAT44(uVar3,DEBUG_DRAW_TIME));
   }
   return;
 }

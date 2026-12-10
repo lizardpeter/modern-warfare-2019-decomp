@@ -6,7 +6,7 @@
 // ptradd PTRSUB 14791ed70 0 1
 // ptradd PTRSUB 14791ed70 8 1
 
-void __cdecl Com_DevhostError(char *param_1)
+void __cdecl Com_DevhostError(char *__formal)
 
 {
   (*(g_devhost.m_harness)->EnterCriticalSection)();

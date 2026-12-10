@@ -27,8 +27,9 @@ hknpVehicleDefaultEngine::hknpVehicleDefaultEngine(hknpVehicleDefaultEngine *thi
 
 void __thiscall
 hknpVehicleDefaultEngine::calcEngineInfo
-          (hknpVehicleDefaultEngine *this,float param_1,hknpVehicleInstance *param_2,
-          FilteredDriverInputOutput *param_3,TransmissionOutput *param_4,EngineOutput *param_5)
+          (hknpVehicleDefaultEngine *this,float deltaTime,hknpVehicleInstance *vehicle,
+          FilteredDriverInputOutput *filteredDriverInputInfo,TransmissionOutput *transmissionInfo,
+          EngineOutput *engineOutput)
 
 {
   float fVar1;
@@ -38,10 +39,10 @@ hknpVehicleDefaultEngine::calcEngineInfo
   float fVar5;
   float fVar6;
   
-  fVar3 = param_4->m_transmissionRPM;
-  param_5->m_rpm = fVar3;
+  fVar3 = transmissionInfo->m_transmissionRPM;
+  engineOutput->m_rpm = fVar3;
   fVar6 = this->m_minRPM;
-  fVar1 = param_3->m_acceleratorPedalInput;
+  fVar1 = filteredDriverInputInfo->m_acceleratorPedalInput;
   if (fVar3 < fVar6) {
     fVar5 = fVar6 * 0.5;
     fVar4 = fVar1 * this->m_clutchSlipRPM;
@@ -49,7 +50,7 @@ hknpVehicleDefaultEngine::calcEngineInfo
       fVar4 = ((fVar3 - fVar5) * fVar4) / (fVar6 - fVar5);
     }
     fVar3 = fVar6 + fVar4;
-    param_5->m_rpm = fVar3;
+    engineOutput->m_rpm = fVar3;
   }
   fVar6 = this->m_optRPM;
   fVar4 = fVar3 - fVar6;
@@ -57,7 +58,7 @@ hknpVehicleDefaultEngine::calcEngineInfo
   if (0.0 <= fVar4) {
     fVar2 = this->m_maxRPM;
     if (fVar2 <= fVar3) {
-      param_5->m_rpm = fVar2;
+      engineOutput->m_rpm = fVar2;
       fVar3 = this->m_resistanceFactorAtMaxRPM * this->m_maxTorque;
     }
     else {
@@ -75,11 +76,11 @@ hknpVehicleDefaultEngine::calcEngineInfo
             this->m_resistanceFactorAtOptRPM) * this->m_maxTorque;
     fVar5 = ((this->m_torqueFactorAtMinRPM - 1.0) * fVar6 * fVar6 * fVar4 * fVar4 + 1.0) *
             this->m_maxTorque;
-    if (param_4->m_transmissionRPM < fVar2) {
-      fVar3 = fVar3 * (param_4->m_transmissionRPM / fVar2);
+    if (transmissionInfo->m_transmissionRPM < fVar2) {
+      fVar3 = fVar3 * (transmissionInfo->m_transmissionRPM / fVar2);
     }
   }
-  param_5->m_torque = fVar5 * fVar1 - fVar3;
+  engineOutput->m_torque = fVar5 * fVar1 - fVar3;
   return;
 }
 

@@ -44,8 +44,7 @@ void __thiscall bdSessionInvite::~bdSessionInvite(bdSessionInvite *this)
 
 // 1436CAE00  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmatchmaking/bdsessioninvite.cpp:24)
 
-bool __thiscall
-bdSessionInvite::deserialize(bdSessionInvite *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdSessionInvite::deserialize(bdSessionInvite *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -55,16 +54,16 @@ bdSessionInvite::deserialize(bdSessionInvite *this,bdReference<bdByteBuffer> par
   uint local_res8 [2];
   bdByteBuffer *local_res10;
   
-  local_res10 = param_1.m_ptr;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_senderID);
+  local_res10 = buffer.m_ptr;
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_senderID);
   if (bVar4) {
     bVar4 = bdByteBuffer::readString
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_senderName,0x40);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_senderName,0x40);
     if (!bVar4) goto LAB_1436cae65;
     local_res8[0] = 8;
     bVar4 = bdByteBuffer::readBlob
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,(this->m_sessionID).m_sessionID.ab
-                       ,local_res8);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,(this->m_sessionID).m_sessionID.ab,
+                       local_res8);
     if (!bVar4) goto LAB_1436cae6d;
     bVar4 = true;
   }
@@ -77,7 +76,7 @@ LAB_1436cae6d:
   this->m_attachmentSize = 0x400;
   if (bVar4) {
     bVar4 = bdByteBuffer::readBlob
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_attachment,
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_attachment,
                        &this->m_attachmentSize);
     if (bVar4) {
       bVar4 = true;
@@ -89,18 +88,18 @@ LAB_1436cae6d:
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmatchmaking\\bdsessioninvite.cpp"
                ,"bdSessionInvite::deserialize",0x27,"Deserialization failed");
 LAB_1436caedc:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

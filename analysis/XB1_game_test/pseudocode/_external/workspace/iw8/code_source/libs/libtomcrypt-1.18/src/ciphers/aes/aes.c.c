@@ -2,7 +2,7 @@
 
 // 14379FE90  _rijndael_setup  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/ciphers/aes/aes.c:128)
 
-int __cdecl _rijndael_setup(uchar *param_1,int param_2,int param_3,Symmetric_key *param_4)
+int __cdecl _rijndael_setup(uchar *key,int keylen,int num_rounds,Symmetric_key *skey)
 
 {
   int iVar1;
@@ -14,366 +14,366 @@ int __cdecl _rijndael_setup(uchar *param_1,int param_2,int param_3,Symmetric_key
   uint *puVar7;
   uint *puVar8;
   
-  if (((param_2 - 0x10U & 0xffffffe7) != 0) || (param_2 == 0x28)) {
+  if (((keylen - 0x10U & 0xffffffe7) != 0) || (keylen == 0x28)) {
     return 3;
   }
-  if ((param_3 != 0) && (param_3 != ((int)(param_2 + (param_2 >> 0x1f & 7U)) >> 3) * 2 + 6)) {
+  if ((num_rounds != 0) && (num_rounds != ((int)(keylen + (keylen >> 0x1f & 7U)) >> 3) * 2 + 6)) {
     return 4;
   }
-  (param_4->des3).dk[0][0x18] = ((int)(param_2 + (param_2 >> 0x1f & 7U)) >> 3) * 2 + 6;
-  uVar6 = *(uint *)param_1;
+  (skey->des3).dk[0][0x18] = ((int)(keylen + (keylen >> 0x1f & 7U)) >> 3) * 2 + 6;
+  uVar6 = *(uint *)key;
   uVar5 = uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 | uVar6 << 0x18;
-  (param_4->des).ek[0] = uVar5;
-  uVar6 = *(uint *)(param_1 + 4);
-  (param_4->des).ek[1] =
+  (skey->des).ek[0] = uVar5;
+  uVar6 = *(uint *)(key + 4);
+  (skey->des).ek[1] =
        uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 | uVar6 << 0x18;
-  uVar6 = *(uint *)(param_1 + 8);
-  (param_4->des).ek[2] =
+  uVar6 = *(uint *)(key + 8);
+  (skey->des).ek[2] =
        uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 | uVar6 << 0x18;
-  uVar6 = *(uint *)(param_1 + 0xc);
+  uVar6 = *(uint *)(key + 0xc);
   uVar4 = uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 | uVar6 << 0x18;
-  (param_4->des).ek[3] = uVar4;
-  if (param_2 == 0x10) {
+  (skey->des).ek[3] = uVar4;
+  if (keylen == 0x10) {
     uVar5 = Te4_0[uVar6 & 0xff] ^ Te4_3[(uVar6 & 0xff00) >> 8] ^ Te4_2[(uVar6 & 0xff0000) >> 0x10] ^
             Te4_1[uVar6 >> 0x18] ^ uVar5 ^ 0x1000000;
-    (param_4->des).ek[4] = uVar5;
-    uVar6 = uVar5 ^ (param_4->des).ek[1];
-    (param_4->des).ek[5] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[2];
-    (param_4->des).ek[6] = uVar6;
+    (skey->des).ek[4] = uVar5;
+    uVar6 = uVar5 ^ (skey->des).ek[1];
+    (skey->des).ek[5] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[2];
+    (skey->des).ek[6] = uVar6;
     uVar6 = uVar6 ^ uVar4;
-    (param_4->des).ek[7] = uVar6;
+    (skey->des).ek[7] = uVar6;
     uVar6 = Te4_0[uVar6 >> 0x18] ^ Te4_3[uVar6 >> 0x10 & 0xff] ^ Te4_2[uVar6 >> 8 & 0xff] ^
             Te4_1[uVar6 & 0xff] ^ uVar5 ^ 0x2000000;
-    (param_4->des).ek[8] = uVar6;
-    uVar6 = (param_4->des).ek[5] ^ uVar6;
-    (param_4->des).ek[9] = uVar6;
-    uVar6 = (param_4->des).ek[6] ^ uVar6;
-    (param_4->des).ek[10] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[7];
-    (param_4->des).ek[0xb] = uVar6;
+    (skey->des).ek[8] = uVar6;
+    uVar6 = (skey->des).ek[5] ^ uVar6;
+    (skey->des).ek[9] = uVar6;
+    uVar6 = (skey->des).ek[6] ^ uVar6;
+    (skey->des).ek[10] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[7];
+    (skey->des).ek[0xb] = uVar6;
     uVar6 = Te4_0[uVar6 >> 0x18] ^ Te4_3[uVar6 >> 0x10 & 0xff] ^ Te4_2[uVar6 >> 8 & 0xff] ^
-            Te4_1[uVar6 & 0xff] ^ (param_4->des).ek[8] ^ 0x4000000;
-    (param_4->des).ek[0xc] = uVar6;
-    uVar6 = (param_4->des).ek[9] ^ uVar6;
-    (param_4->des).ek[0xd] = uVar6;
-    uVar6 = (param_4->des).ek[10] ^ uVar6;
-    (param_4->des).ek[0xe] = uVar6;
-    uVar6 = (param_4->des).ek[0xb] ^ uVar6;
-    (param_4->des).ek[0xf] = uVar6;
+            Te4_1[uVar6 & 0xff] ^ (skey->des).ek[8] ^ 0x4000000;
+    (skey->des).ek[0xc] = uVar6;
+    uVar6 = (skey->des).ek[9] ^ uVar6;
+    (skey->des).ek[0xd] = uVar6;
+    uVar6 = (skey->des).ek[10] ^ uVar6;
+    (skey->des).ek[0xe] = uVar6;
+    uVar6 = (skey->des).ek[0xb] ^ uVar6;
+    (skey->des).ek[0xf] = uVar6;
     uVar6 = Te4_0[uVar6 >> 0x18] ^ Te4_3[uVar6 >> 0x10 & 0xff] ^ Te4_2[uVar6 >> 8 & 0xff] ^
-            Te4_1[uVar6 & 0xff] ^ (param_4->des).ek[0xc] ^ 0x8000000;
-    (param_4->des).ek[0x10] = uVar6;
-    uVar6 = (param_4->des).ek[0xd] ^ uVar6;
-    (param_4->des).ek[0x11] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0xe];
-    (param_4->des).ek[0x12] = uVar6;
-    uVar6 = (param_4->des).ek[0xf] ^ uVar6;
-    (param_4->des).ek[0x13] = uVar6;
+            Te4_1[uVar6 & 0xff] ^ (skey->des).ek[0xc] ^ 0x8000000;
+    (skey->des).ek[0x10] = uVar6;
+    uVar6 = (skey->des).ek[0xd] ^ uVar6;
+    (skey->des).ek[0x11] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0xe];
+    (skey->des).ek[0x12] = uVar6;
+    uVar6 = (skey->des).ek[0xf] ^ uVar6;
+    (skey->des).ek[0x13] = uVar6;
     uVar6 = Te4_0[uVar6 >> 0x18] ^ Te4_3[uVar6 >> 0x10 & 0xff] ^ Te4_2[uVar6 >> 8 & 0xff] ^
-            Te4_1[uVar6 & 0xff] ^ (param_4->des).ek[0x10] ^ 0x10000000;
-    (param_4->des).ek[0x14] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0x11];
-    (param_4->des).ek[0x15] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0x12];
-    (param_4->des).ek[0x16] = uVar6;
-    uVar6 = (param_4->des).ek[0x13] ^ uVar6;
-    (param_4->des).ek[0x17] = uVar6;
+            Te4_1[uVar6 & 0xff] ^ (skey->des).ek[0x10] ^ 0x10000000;
+    (skey->des).ek[0x14] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0x11];
+    (skey->des).ek[0x15] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0x12];
+    (skey->des).ek[0x16] = uVar6;
+    uVar6 = (skey->des).ek[0x13] ^ uVar6;
+    (skey->des).ek[0x17] = uVar6;
     uVar6 = Te4_0[uVar6 >> 0x18] ^ Te4_3[uVar6 >> 0x10 & 0xff] ^ Te4_2[uVar6 >> 8 & 0xff] ^
-            Te4_1[uVar6 & 0xff] ^ (param_4->des).ek[0x14] ^ 0x20000000;
-    (param_4->des).ek[0x18] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0x15];
-    (param_4->des).ek[0x19] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0x16];
-    (param_4->des).ek[0x1a] = uVar6;
-    uVar6 = (param_4->des).ek[0x17] ^ uVar6;
-    (param_4->des).ek[0x1b] = uVar6;
+            Te4_1[uVar6 & 0xff] ^ (skey->des).ek[0x14] ^ 0x20000000;
+    (skey->des).ek[0x18] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0x15];
+    (skey->des).ek[0x19] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0x16];
+    (skey->des).ek[0x1a] = uVar6;
+    uVar6 = (skey->des).ek[0x17] ^ uVar6;
+    (skey->des).ek[0x1b] = uVar6;
     uVar6 = Te4_0[uVar6 >> 0x18] ^ Te4_3[uVar6 >> 0x10 & 0xff] ^ Te4_2[uVar6 >> 8 & 0xff] ^
-            Te4_1[uVar6 & 0xff] ^ (param_4->des).ek[0x18] ^ 0x40000000;
-    (param_4->des).ek[0x1c] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0x19];
-    (param_4->des).ek[0x1d] = uVar6;
-    uVar6 = (param_4->des).ek[0x1a] ^ uVar6;
-    (param_4->des).ek[0x1e] = uVar6;
-    uVar6 = (param_4->des).ek[0x1b] ^ uVar6;
-    (param_4->des).ek[0x1f] = uVar6;
+            Te4_1[uVar6 & 0xff] ^ (skey->des).ek[0x18] ^ 0x40000000;
+    (skey->des).ek[0x1c] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0x19];
+    (skey->des).ek[0x1d] = uVar6;
+    uVar6 = (skey->des).ek[0x1a] ^ uVar6;
+    (skey->des).ek[0x1e] = uVar6;
+    uVar6 = (skey->des).ek[0x1b] ^ uVar6;
+    (skey->des).ek[0x1f] = uVar6;
     uVar6 = Te4_0[uVar6 >> 0x18] ^ Te4_3[uVar6 >> 0x10 & 0xff] ^ Te4_2[uVar6 >> 8 & 0xff] ^
-            Te4_1[uVar6 & 0xff] ^ (param_4->des).ek[0x1c] ^ 0x80000000;
-    (param_4->des).dk[0] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0x1d];
-    (param_4->des).dk[1] = uVar6;
-    uVar6 = (param_4->des).ek[0x1e] ^ uVar6;
-    (param_4->des).dk[2] = uVar6;
-    uVar6 = (param_4->des).ek[0x1f] ^ uVar6;
-    (param_4->des).dk[3] = uVar6;
+            Te4_1[uVar6 & 0xff] ^ (skey->des).ek[0x1c] ^ 0x80000000;
+    (skey->des).dk[0] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0x1d];
+    (skey->des).dk[1] = uVar6;
+    uVar6 = (skey->des).ek[0x1e] ^ uVar6;
+    (skey->des).dk[2] = uVar6;
+    uVar6 = (skey->des).ek[0x1f] ^ uVar6;
+    (skey->des).dk[3] = uVar6;
     uVar6 = Te4_0[uVar6 >> 0x18] ^ Te4_3[uVar6 >> 0x10 & 0xff] ^ Te4_2[uVar6 >> 8 & 0xff] ^
-            Te4_1[uVar6 & 0xff] ^ (param_4->des).dk[0] ^ 0x1b000000;
-    (param_4->des).dk[4] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).dk[1];
-    (param_4->des).dk[5] = uVar6;
-    uVar6 = (param_4->des).dk[2] ^ uVar6;
-    (param_4->des).dk[6] = uVar6;
-    uVar6 = (param_4->des).dk[3] ^ uVar6;
-    (param_4->des).dk[7] = uVar6;
+            Te4_1[uVar6 & 0xff] ^ (skey->des).dk[0] ^ 0x1b000000;
+    (skey->des).dk[4] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).dk[1];
+    (skey->des).dk[5] = uVar6;
+    uVar6 = (skey->des).dk[2] ^ uVar6;
+    (skey->des).dk[6] = uVar6;
+    uVar6 = (skey->des).dk[3] ^ uVar6;
+    (skey->des).dk[7] = uVar6;
     uVar6 = Te4_0[uVar6 >> 0x18] ^ Te4_3[uVar6 >> 0x10 & 0xff] ^ Te4_2[uVar6 >> 8 & 0xff] ^
-            Te4_1[uVar6 & 0xff] ^ (param_4->des).dk[4] ^ 0x36000000;
-    (param_4->des).dk[8] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).dk[5];
-    (param_4->des).dk[9] = uVar6;
-    uVar6 = (param_4->des).dk[6] ^ uVar6;
-    (param_4->des).dk[10] = uVar6;
-    (param_4->des).dk[0xb] = (param_4->des).dk[7] ^ uVar6;
+            Te4_1[uVar6 & 0xff] ^ (skey->des).dk[4] ^ 0x36000000;
+    (skey->des).dk[8] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).dk[5];
+    (skey->des).dk[9] = uVar6;
+    uVar6 = (skey->des).dk[6] ^ uVar6;
+    (skey->des).dk[10] = uVar6;
+    (skey->des).dk[0xb] = (skey->des).dk[7] ^ uVar6;
   }
-  else if (param_2 == 0x18) {
-    uVar6 = *(uint *)(param_1 + 0x10);
-    (param_4->des).ek[4] =
+  else if (keylen == 0x18) {
+    uVar6 = *(uint *)(key + 0x10);
+    (skey->des).ek[4] =
          uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 | uVar6 << 0x18;
-    uVar6 = *(uint *)(param_1 + 0x14);
-    (param_4->des).ek[5] =
+    uVar6 = *(uint *)(key + 0x14);
+    (skey->des).ek[5] =
          uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 | uVar6 << 0x18;
     uVar5 = Te4_0[uVar6 & 0xff] ^ Te4_3[(uVar6 & 0xff00) >> 8] ^ Te4_2[(uVar6 & 0xff0000) >> 0x10] ^
             Te4_1[uVar6 >> 0x18] ^ uVar5 ^ 0x1000000;
-    (param_4->des).ek[6] = uVar5;
-    uVar6 = uVar5 ^ (param_4->des).ek[1];
-    (param_4->des).ek[7] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[2];
-    uVar4 = (param_4->des).ek[3] ^ uVar6;
-    (param_4->des).ek[8] = uVar6;
-    (param_4->des).ek[9] = uVar4;
-    uVar4 = uVar4 ^ (param_4->des).ek[4];
-    uVar6 = (param_4->des).ek[5] ^ uVar4;
-    (param_4->des).ek[10] = uVar4;
-    (param_4->des).ek[0xb] = uVar6;
+    (skey->des).ek[6] = uVar5;
+    uVar6 = uVar5 ^ (skey->des).ek[1];
+    (skey->des).ek[7] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[2];
+    uVar4 = (skey->des).ek[3] ^ uVar6;
+    (skey->des).ek[8] = uVar6;
+    (skey->des).ek[9] = uVar4;
+    uVar4 = uVar4 ^ (skey->des).ek[4];
+    uVar6 = (skey->des).ek[5] ^ uVar4;
+    (skey->des).ek[10] = uVar4;
+    (skey->des).ek[0xb] = uVar6;
     uVar6 = Te4_0[uVar6 >> 0x18] ^ Te4_3[uVar6 >> 0x10 & 0xff] ^ Te4_2[uVar6 >> 8 & 0xff] ^
             Te4_1[uVar6 & 0xff] ^ uVar5 ^ 0x2000000;
-    (param_4->des).ek[0xc] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[7];
-    (param_4->des).ek[0xd] = uVar6;
-    uVar6 = (param_4->des).ek[8] ^ uVar6;
-    (param_4->des).ek[0xe] = uVar6;
-    uVar6 = (param_4->des).ek[9] ^ uVar6;
-    (param_4->des).ek[0xf] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[10];
-    uVar4 = (param_4->des).ek[0xb] ^ uVar6;
-    (param_4->des).ek[0x10] = uVar6;
-    (param_4->des).ek[0x11] = uVar4;
+    (skey->des).ek[0xc] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[7];
+    (skey->des).ek[0xd] = uVar6;
+    uVar6 = (skey->des).ek[8] ^ uVar6;
+    (skey->des).ek[0xe] = uVar6;
+    uVar6 = (skey->des).ek[9] ^ uVar6;
+    (skey->des).ek[0xf] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[10];
+    uVar4 = (skey->des).ek[0xb] ^ uVar6;
+    (skey->des).ek[0x10] = uVar6;
+    (skey->des).ek[0x11] = uVar4;
     uVar6 = Te4_0[uVar4 >> 0x18] ^ Te4_3[uVar4 >> 0x10 & 0xff] ^ Te4_2[uVar4 >> 8 & 0xff] ^
-            Te4_1[uVar4 & 0xff] ^ (param_4->des).ek[0xc] ^ 0x4000000;
-    (param_4->des).ek[0x12] = uVar6;
-    uVar6 = (param_4->des).ek[0xd] ^ uVar6;
-    (param_4->des).ek[0x13] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0xe];
-    (param_4->des).ek[0x14] = uVar6;
-    uVar6 = (param_4->des).ek[0xf] ^ uVar6;
-    (param_4->des).ek[0x15] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0x10];
-    (param_4->des).ek[0x16] = uVar6;
-    uVar6 = (param_4->des).ek[0x11] ^ uVar6;
-    (param_4->des).ek[0x17] = uVar6;
+            Te4_1[uVar4 & 0xff] ^ (skey->des).ek[0xc] ^ 0x4000000;
+    (skey->des).ek[0x12] = uVar6;
+    uVar6 = (skey->des).ek[0xd] ^ uVar6;
+    (skey->des).ek[0x13] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0xe];
+    (skey->des).ek[0x14] = uVar6;
+    uVar6 = (skey->des).ek[0xf] ^ uVar6;
+    (skey->des).ek[0x15] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0x10];
+    (skey->des).ek[0x16] = uVar6;
+    uVar6 = (skey->des).ek[0x11] ^ uVar6;
+    (skey->des).ek[0x17] = uVar6;
     uVar6 = Te4_0[uVar6 >> 0x18] ^ Te4_3[uVar6 >> 0x10 & 0xff] ^ Te4_2[uVar6 >> 8 & 0xff] ^
-            Te4_1[uVar6 & 0xff] ^ (param_4->des).ek[0x12] ^ 0x8000000;
-    (param_4->des).ek[0x18] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0x13];
-    (param_4->des).ek[0x19] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0x14];
-    (param_4->des).ek[0x1a] = uVar6;
-    uVar6 = (param_4->des).ek[0x15] ^ uVar6;
-    (param_4->des).ek[0x1b] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0x16];
-    (param_4->des).ek[0x1c] = uVar6;
-    uVar6 = (param_4->des).ek[0x17] ^ uVar6;
-    (param_4->des).ek[0x1d] = uVar6;
+            Te4_1[uVar6 & 0xff] ^ (skey->des).ek[0x12] ^ 0x8000000;
+    (skey->des).ek[0x18] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0x13];
+    (skey->des).ek[0x19] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0x14];
+    (skey->des).ek[0x1a] = uVar6;
+    uVar6 = (skey->des).ek[0x15] ^ uVar6;
+    (skey->des).ek[0x1b] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0x16];
+    (skey->des).ek[0x1c] = uVar6;
+    uVar6 = (skey->des).ek[0x17] ^ uVar6;
+    (skey->des).ek[0x1d] = uVar6;
     uVar6 = Te4_0[uVar6 >> 0x18] ^ Te4_3[uVar6 >> 0x10 & 0xff] ^ Te4_2[uVar6 >> 8 & 0xff] ^
-            Te4_1[uVar6 & 0xff] ^ (param_4->des).ek[0x18] ^ 0x10000000;
-    (param_4->des).ek[0x1e] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0x19];
-    (param_4->des).ek[0x1f] = uVar6;
-    uVar6 = (param_4->des).ek[0x1a] ^ uVar6;
-    (param_4->des).dk[0] = uVar6;
-    uVar6 = (param_4->des).ek[0x1b] ^ uVar6;
-    (param_4->des).dk[1] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0x1c];
-    (param_4->des).dk[2] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0x1d];
-    (param_4->des).dk[3] = uVar6;
+            Te4_1[uVar6 & 0xff] ^ (skey->des).ek[0x18] ^ 0x10000000;
+    (skey->des).ek[0x1e] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0x19];
+    (skey->des).ek[0x1f] = uVar6;
+    uVar6 = (skey->des).ek[0x1a] ^ uVar6;
+    (skey->des).dk[0] = uVar6;
+    uVar6 = (skey->des).ek[0x1b] ^ uVar6;
+    (skey->des).dk[1] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0x1c];
+    (skey->des).dk[2] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0x1d];
+    (skey->des).dk[3] = uVar6;
     uVar6 = Te4_0[uVar6 >> 0x18] ^ Te4_3[uVar6 >> 0x10 & 0xff] ^ Te4_2[uVar6 >> 8 & 0xff] ^
-            Te4_1[uVar6 & 0xff] ^ (param_4->des).ek[0x1e] ^ 0x20000000;
-    (param_4->des).dk[4] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0x1f];
-    (param_4->des).dk[5] = uVar6;
-    uVar6 = (param_4->des).dk[0] ^ uVar6;
-    (param_4->des).dk[6] = uVar6;
-    uVar6 = (param_4->des).dk[1] ^ uVar6;
-    (param_4->des).dk[7] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).dk[2];
-    (param_4->des).dk[8] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).dk[3];
-    (param_4->des).dk[9] = uVar6;
+            Te4_1[uVar6 & 0xff] ^ (skey->des).ek[0x1e] ^ 0x20000000;
+    (skey->des).dk[4] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0x1f];
+    (skey->des).dk[5] = uVar6;
+    uVar6 = (skey->des).dk[0] ^ uVar6;
+    (skey->des).dk[6] = uVar6;
+    uVar6 = (skey->des).dk[1] ^ uVar6;
+    (skey->des).dk[7] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).dk[2];
+    (skey->des).dk[8] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).dk[3];
+    (skey->des).dk[9] = uVar6;
     uVar6 = Te4_0[uVar6 >> 0x18] ^ Te4_3[uVar6 >> 0x10 & 0xff] ^ Te4_2[uVar6 >> 8 & 0xff] ^
-            Te4_1[uVar6 & 0xff] ^ (param_4->des).dk[4] ^ 0x40000000;
-    (param_4->des).dk[10] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).dk[5];
-    (param_4->des).dk[0xb] = uVar6;
-    uVar6 = (param_4->des).dk[6] ^ uVar6;
-    (param_4->des).dk[0xc] = uVar6;
-    uVar6 = (param_4->des).dk[7] ^ uVar6;
-    (param_4->des).dk[0xd] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).dk[8];
-    (param_4->des).dk[0xe] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).dk[9];
-    (param_4->des).dk[0xf] = uVar6;
+            Te4_1[uVar6 & 0xff] ^ (skey->des).dk[4] ^ 0x40000000;
+    (skey->des).dk[10] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).dk[5];
+    (skey->des).dk[0xb] = uVar6;
+    uVar6 = (skey->des).dk[6] ^ uVar6;
+    (skey->des).dk[0xc] = uVar6;
+    uVar6 = (skey->des).dk[7] ^ uVar6;
+    (skey->des).dk[0xd] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).dk[8];
+    (skey->des).dk[0xe] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).dk[9];
+    (skey->des).dk[0xf] = uVar6;
     uVar6 = Te4_0[uVar6 >> 0x18] ^ Te4_3[uVar6 >> 0x10 & 0xff] ^ Te4_2[uVar6 >> 8 & 0xff] ^
-            Te4_1[uVar6 & 0xff] ^ (param_4->des).dk[10] ^ 0x80000000;
-    (param_4->des).dk[0x10] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).dk[0xb];
-    (param_4->des).dk[0x11] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).dk[0xc];
-    (param_4->des).dk[0x12] = uVar6;
-    (param_4->des).dk[0x13] = (param_4->des).dk[0xd] ^ uVar6;
+            Te4_1[uVar6 & 0xff] ^ (skey->des).dk[10] ^ 0x80000000;
+    (skey->des).dk[0x10] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).dk[0xb];
+    (skey->des).dk[0x11] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).dk[0xc];
+    (skey->des).dk[0x12] = uVar6;
+    (skey->des).dk[0x13] = (skey->des).dk[0xd] ^ uVar6;
   }
   else {
-    if (param_2 != 0x20) {
+    if (keylen != 0x20) {
       return 1;
     }
-    uVar6 = *(uint *)(param_1 + 0x10);
-    (param_4->des).ek[4] =
+    uVar6 = *(uint *)(key + 0x10);
+    (skey->des).ek[4] =
          uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 | uVar6 << 0x18;
-    uVar6 = *(uint *)(param_1 + 0x14);
-    (param_4->des).ek[5] =
+    uVar6 = *(uint *)(key + 0x14);
+    (skey->des).ek[5] =
          uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 | uVar6 << 0x18;
-    uVar6 = *(uint *)(param_1 + 0x18);
-    (param_4->des).ek[6] =
+    uVar6 = *(uint *)(key + 0x18);
+    (skey->des).ek[6] =
          uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 | uVar6 << 0x18;
-    uVar6 = *(uint *)(param_1 + 0x1c);
-    (param_4->des).ek[7] =
+    uVar6 = *(uint *)(key + 0x1c);
+    (skey->des).ek[7] =
          uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 | uVar6 << 0x18;
     uVar4 = Te4_0[uVar6 & 0xff] ^ Te4_3[(uVar6 & 0xff00) >> 8] ^ Te4_2[(uVar6 & 0xff0000) >> 0x10] ^
             Te4_1[uVar6 >> 0x18] ^ uVar5 ^ 0x1000000;
-    (param_4->des).ek[8] = uVar4;
-    uVar6 = uVar4 ^ (param_4->des).ek[1];
-    (param_4->des).ek[9] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[2];
-    (param_4->des).ek[10] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[3];
-    (param_4->des).ek[0xb] = uVar6;
+    (skey->des).ek[8] = uVar4;
+    uVar6 = uVar4 ^ (skey->des).ek[1];
+    (skey->des).ek[9] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[2];
+    (skey->des).ek[10] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[3];
+    (skey->des).ek[0xb] = uVar6;
     uVar6 = Te4_0[uVar6 & 0xff] ^ Te4_3[uVar6 >> 0x18] ^ Te4_2[(uVar6 >> 8 & 0xff00) >> 8] ^
-            Te4_1[uVar6 >> 8 & 0xff] ^ (param_4->des).ek[4];
-    (param_4->des).ek[0xc] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[5];
-    (param_4->des).ek[0xd] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[6];
-    (param_4->des).ek[0xe] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[7];
-    (param_4->des).ek[0xf] = uVar6;
+            Te4_1[uVar6 >> 8 & 0xff] ^ (skey->des).ek[4];
+    (skey->des).ek[0xc] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[5];
+    (skey->des).ek[0xd] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[6];
+    (skey->des).ek[0xe] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[7];
+    (skey->des).ek[0xf] = uVar6;
     uVar6 = Te4_0[uVar6 >> 0x18] ^ Te4_3[uVar6 >> 0x10 & 0xff] ^ Te4_2[uVar6 >> 8 & 0xff] ^
             Te4_1[uVar6 & 0xff] ^ uVar4 ^ 0x2000000;
-    (param_4->des).ek[0x10] = uVar6;
-    uVar6 = (param_4->des).ek[9] ^ uVar6;
-    (param_4->des).ek[0x11] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[10];
-    (param_4->des).ek[0x12] = uVar6;
-    uVar6 = (param_4->des).ek[0xb] ^ uVar6;
-    (param_4->des).ek[0x13] = uVar6;
+    (skey->des).ek[0x10] = uVar6;
+    uVar6 = (skey->des).ek[9] ^ uVar6;
+    (skey->des).ek[0x11] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[10];
+    (skey->des).ek[0x12] = uVar6;
+    uVar6 = (skey->des).ek[0xb] ^ uVar6;
+    (skey->des).ek[0x13] = uVar6;
     uVar6 = Te4_0[uVar6 & 0xff] ^ Te4_3[uVar6 >> 0x18] ^ Te4_2[(uVar6 >> 8 & 0xff00) >> 8] ^
-            Te4_1[uVar6 >> 8 & 0xff] ^ (param_4->des).ek[0xc];
-    (param_4->des).ek[0x14] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0xd];
-    (param_4->des).ek[0x15] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0xe];
-    (param_4->des).ek[0x16] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0xf];
-    (param_4->des).ek[0x17] = uVar6;
+            Te4_1[uVar6 >> 8 & 0xff] ^ (skey->des).ek[0xc];
+    (skey->des).ek[0x14] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0xd];
+    (skey->des).ek[0x15] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0xe];
+    (skey->des).ek[0x16] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0xf];
+    (skey->des).ek[0x17] = uVar6;
     uVar6 = Te4_0[uVar6 >> 0x18] ^ Te4_3[uVar6 >> 0x10 & 0xff] ^ Te4_2[uVar6 >> 8 & 0xff] ^
-            Te4_1[uVar6 & 0xff] ^ (param_4->des).ek[0x10] ^ 0x4000000;
-    (param_4->des).ek[0x18] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0x11];
-    (param_4->des).ek[0x19] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0x12];
-    (param_4->des).ek[0x1a] = uVar6;
-    uVar6 = (param_4->des).ek[0x13] ^ uVar6;
-    (param_4->des).ek[0x1b] = uVar6;
+            Te4_1[uVar6 & 0xff] ^ (skey->des).ek[0x10] ^ 0x4000000;
+    (skey->des).ek[0x18] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0x11];
+    (skey->des).ek[0x19] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0x12];
+    (skey->des).ek[0x1a] = uVar6;
+    uVar6 = (skey->des).ek[0x13] ^ uVar6;
+    (skey->des).ek[0x1b] = uVar6;
     uVar6 = Te4_0[uVar6 & 0xff] ^ Te4_3[uVar6 >> 0x18] ^ Te4_2[(uVar6 >> 8 & 0xff00) >> 8] ^
-            Te4_1[uVar6 >> 8 & 0xff] ^ (param_4->des).ek[0x14];
-    (param_4->des).ek[0x1c] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0x15];
-    (param_4->des).ek[0x1d] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0x16];
-    (param_4->des).ek[0x1e] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0x17];
-    (param_4->des).ek[0x1f] = uVar6;
+            Te4_1[uVar6 >> 8 & 0xff] ^ (skey->des).ek[0x14];
+    (skey->des).ek[0x1c] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0x15];
+    (skey->des).ek[0x1d] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0x16];
+    (skey->des).ek[0x1e] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0x17];
+    (skey->des).ek[0x1f] = uVar6;
     uVar6 = Te4_0[uVar6 >> 0x18] ^ Te4_3[uVar6 >> 0x10 & 0xff] ^ Te4_2[uVar6 >> 8 & 0xff] ^
-            Te4_1[uVar6 & 0xff] ^ (param_4->des).ek[0x18] ^ 0x8000000;
-    (param_4->des).dk[0] = uVar6;
-    uVar6 = (param_4->des).ek[0x19] ^ uVar6;
-    (param_4->des).dk[1] = uVar6;
-    uVar6 = (param_4->des).ek[0x1a] ^ uVar6;
-    (param_4->des).dk[2] = uVar6;
-    uVar6 = (param_4->des).ek[0x1b] ^ uVar6;
-    (param_4->des).dk[3] = uVar6;
+            Te4_1[uVar6 & 0xff] ^ (skey->des).ek[0x18] ^ 0x8000000;
+    (skey->des).dk[0] = uVar6;
+    uVar6 = (skey->des).ek[0x19] ^ uVar6;
+    (skey->des).dk[1] = uVar6;
+    uVar6 = (skey->des).ek[0x1a] ^ uVar6;
+    (skey->des).dk[2] = uVar6;
+    uVar6 = (skey->des).ek[0x1b] ^ uVar6;
+    (skey->des).dk[3] = uVar6;
     uVar6 = Te4_0[uVar6 & 0xff] ^ Te4_3[uVar6 >> 0x18] ^ Te4_2[(uVar6 >> 8 & 0xff00) >> 8] ^
-            Te4_1[uVar6 >> 8 & 0xff] ^ (param_4->des).ek[0x1c];
-    (param_4->des).dk[4] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0x1d];
-    (param_4->des).dk[5] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0x1e];
-    (param_4->des).dk[6] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).ek[0x1f];
-    (param_4->des).dk[7] = uVar6;
+            Te4_1[uVar6 >> 8 & 0xff] ^ (skey->des).ek[0x1c];
+    (skey->des).dk[4] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0x1d];
+    (skey->des).dk[5] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0x1e];
+    (skey->des).dk[6] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).ek[0x1f];
+    (skey->des).dk[7] = uVar6;
     uVar6 = Te4_0[uVar6 >> 0x18] ^ Te4_3[uVar6 >> 0x10 & 0xff] ^ Te4_2[uVar6 >> 8 & 0xff] ^
-            Te4_1[uVar6 & 0xff] ^ (param_4->des).dk[0] ^ 0x10000000;
-    (param_4->des).dk[8] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).dk[1];
-    (param_4->des).dk[9] = uVar6;
-    uVar6 = (param_4->des).dk[2] ^ uVar6;
-    (param_4->des).dk[10] = uVar6;
-    uVar6 = (param_4->des).dk[3] ^ uVar6;
-    (param_4->des).dk[0xb] = uVar6;
+            Te4_1[uVar6 & 0xff] ^ (skey->des).dk[0] ^ 0x10000000;
+    (skey->des).dk[8] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).dk[1];
+    (skey->des).dk[9] = uVar6;
+    uVar6 = (skey->des).dk[2] ^ uVar6;
+    (skey->des).dk[10] = uVar6;
+    uVar6 = (skey->des).dk[3] ^ uVar6;
+    (skey->des).dk[0xb] = uVar6;
     uVar5 = Te4_0[uVar6 & 0xff] ^ Te4_3[uVar6 >> 0x18] ^ Te4_2[(uVar6 >> 8 & 0xff00) >> 8] ^
-            Te4_1[uVar6 >> 8 & 0xff] ^ (param_4->des).dk[4];
-    uVar6 = (param_4->des).dk[5] ^ uVar5;
-    uVar4 = (param_4->des).dk[6] ^ uVar6;
-    (param_4->des).dk[0xc] = uVar5;
-    (param_4->des).dk[0xe] = uVar4;
-    (param_4->des).dk[0xd] = uVar6;
-    uVar4 = (param_4->des).dk[7] ^ uVar4;
-    (param_4->des).dk[0xf] = uVar4;
+            Te4_1[uVar6 >> 8 & 0xff] ^ (skey->des).dk[4];
+    uVar6 = (skey->des).dk[5] ^ uVar5;
+    uVar4 = (skey->des).dk[6] ^ uVar6;
+    (skey->des).dk[0xc] = uVar5;
+    (skey->des).dk[0xe] = uVar4;
+    (skey->des).dk[0xd] = uVar6;
+    uVar4 = (skey->des).dk[7] ^ uVar4;
+    (skey->des).dk[0xf] = uVar4;
     uVar6 = Te4_0[uVar4 >> 0x18] ^ Te4_3[uVar4 >> 0x10 & 0xff] ^ Te4_2[uVar4 >> 8 & 0xff] ^
-            Te4_1[uVar4 & 0xff] ^ (param_4->des).dk[8] ^ 0x20000000;
-    (param_4->des).dk[0x10] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).dk[9];
-    (param_4->des).dk[0x11] = uVar6;
-    uVar6 = (param_4->des).dk[10] ^ uVar6;
-    (param_4->des).dk[0x12] = uVar6;
-    uVar6 = (param_4->des).dk[0xb] ^ uVar6;
-    (param_4->des).dk[0x13] = uVar6;
+            Te4_1[uVar4 & 0xff] ^ (skey->des).dk[8] ^ 0x20000000;
+    (skey->des).dk[0x10] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).dk[9];
+    (skey->des).dk[0x11] = uVar6;
+    uVar6 = (skey->des).dk[10] ^ uVar6;
+    (skey->des).dk[0x12] = uVar6;
+    uVar6 = (skey->des).dk[0xb] ^ uVar6;
+    (skey->des).dk[0x13] = uVar6;
     uVar4 = Te4_0[uVar6 & 0xff] ^ Te4_3[uVar6 >> 0x18] ^ Te4_2[(uVar6 >> 8 & 0xff00) >> 8] ^
-            Te4_1[uVar6 >> 8 & 0xff] ^ (param_4->des).dk[0xc];
-    uVar6 = (param_4->des).dk[0xd] ^ uVar4;
-    (param_4->des).dk[0x15] = uVar6;
-    uVar6 = (param_4->des).dk[0xe] ^ uVar6;
-    (param_4->des).dk[0x14] = uVar4;
-    (param_4->des).dk[0x16] = uVar6;
-    uVar6 = (param_4->des).dk[0xf] ^ uVar6;
-    (param_4->des).dk[0x17] = uVar6;
+            Te4_1[uVar6 >> 8 & 0xff] ^ (skey->des).dk[0xc];
+    uVar6 = (skey->des).dk[0xd] ^ uVar4;
+    (skey->des).dk[0x15] = uVar6;
+    uVar6 = (skey->des).dk[0xe] ^ uVar6;
+    (skey->des).dk[0x14] = uVar4;
+    (skey->des).dk[0x16] = uVar6;
+    uVar6 = (skey->des).dk[0xf] ^ uVar6;
+    (skey->des).dk[0x17] = uVar6;
     uVar6 = Te4_0[uVar6 >> 0x18] ^ Te4_3[uVar6 >> 0x10 & 0xff] ^ Te4_2[uVar6 >> 8 & 0xff] ^
-            Te4_1[uVar6 & 0xff] ^ (param_4->des).dk[0x10] ^ 0x40000000;
-    (param_4->des).dk[0x18] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).dk[0x11];
-    (param_4->des).dk[0x19] = uVar6;
-    uVar6 = uVar6 ^ (param_4->des).dk[0x12];
-    (param_4->des).dk[0x1a] = uVar6;
-    (param_4->des).dk[0x1b] = uVar6 ^ (param_4->des).dk[0x13];
+            Te4_1[uVar6 & 0xff] ^ (skey->des).dk[0x10] ^ 0x40000000;
+    (skey->des).dk[0x18] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).dk[0x11];
+    (skey->des).dk[0x19] = uVar6;
+    uVar6 = uVar6 ^ (skey->des).dk[0x12];
+    (skey->des).dk[0x1a] = uVar6;
+    (skey->des).dk[0x1b] = uVar6 ^ (skey->des).dk[0x13];
   }
-  lVar3 = (longlong)param_4 + (longlong)param_2 * 4 + 0x60;
-  (param_4->des).dk[0x1c] = *(uint *)((longlong)param_4 + (longlong)param_2 * 4 + 0x60);
-  puVar8 = (param_4->des3).ek[1] + 0x1c;
+  lVar3 = (longlong)skey + (longlong)keylen * 4 + 0x60;
+  (skey->des).dk[0x1c] = *(uint *)((longlong)skey + (longlong)keylen * 4 + 0x60);
+  puVar8 = (skey->des3).ek[1] + 0x1c;
   iVar1 = 1;
-  (param_4->des).dk[0x1d] = *(uint *)(lVar3 + 4);
-  (param_4->des).dk[0x1e] = *(uint *)(lVar3 + 8);
-  (param_4->des).dk[0x1f] = *(uint *)(lVar3 + 0xc);
+  (skey->des).dk[0x1d] = *(uint *)(lVar3 + 4);
+  (skey->des).dk[0x1e] = *(uint *)(lVar3 + 8);
+  (skey->des).dk[0x1f] = *(uint *)(lVar3 + 0xc);
   lVar2 = lVar3;
   puVar7 = puVar8;
-  if (1 < (param_4->rijndael).Nr) {
+  if (1 < (skey->rijndael).Nr) {
     do {
       uVar6 = *(uint *)(lVar2 + -0x10);
       lVar3 = lVar2 + -0x10;
@@ -392,7 +392,7 @@ int __cdecl _rijndael_setup(uchar *param_1,int param_2,int param_3,Symmetric_key
                   Tks3[uVar6 & 0xff];
       lVar2 = lVar3;
       puVar7 = puVar8;
-    } while (iVar1 < (param_4->rijndael).Nr);
+    } while (iVar1 < (skey->rijndael).Nr);
   }
   puVar8[4] = *(uint *)(lVar3 + -0x10);
   puVar8[5] = *(uint *)(lVar3 + -0xc);
@@ -404,20 +404,20 @@ int __cdecl _rijndael_setup(uchar *param_1,int param_2,int param_3,Symmetric_key
 
 // 14379F060  rijndael_setup  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/ciphers/aes/aes.c:286)
 
-int __cdecl rijndael_setup(uchar *param_1,int param_2,int param_3,Symmetric_key *param_4)
+int __cdecl rijndael_setup(uchar *key,int keylen,int num_rounds,Symmetric_key *skey)
 
 {
   int iVar1;
   
-  if (((param_2 - 0x10U & 0xffffffe7) == 0) && (param_2 != 0x28)) {
-    if ((param_3 == 0) || (param_3 == ((int)(param_2 + (param_2 >> 0x1f & 7U)) >> 3) * 2 + 6)) {
-      (param_4->des3).dk[0][0x18] = ((int)(param_2 + (param_2 >> 0x1f & 7U)) >> 3) * 2 + 6;
+  if (((keylen - 0x10U & 0xffffffe7) == 0) && (keylen != 0x28)) {
+    if ((num_rounds == 0) || (num_rounds == ((int)(keylen + (keylen >> 0x1f & 7U)) >> 3) * 2 + 6)) {
+      (skey->des3).dk[0][0x18] = ((int)(keylen + (keylen >> 0x1f & 7U)) >> 3) * 2 + 6;
       iVar1 = aesni_supported();
       if (iVar1 == 0) {
-        iVar1 = aes_ni_setup(param_1,param_2,param_3,param_4);
+        iVar1 = aes_ni_setup(key,keylen,num_rounds,skey);
       }
       else {
-        iVar1 = _rijndael_setup(param_1,param_2,param_3,param_4);
+        iVar1 = _rijndael_setup(key,keylen,num_rounds,skey);
       }
     }
     else {
@@ -433,7 +433,7 @@ int __cdecl rijndael_setup(uchar *param_1,int param_2,int param_3,Symmetric_key 
 
 // 14379F8D0  __rijndael_ecb_encrypt  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/ciphers/aes/aes.c:330)
 
-int __cdecl __rijndael_ecb_encrypt(uchar *param_1,uchar *param_2,Symmetric_key *param_3)
+int __cdecl __rijndael_ecb_encrypt(uchar *pt,uchar *ct,Symmetric_key *skey)
 
 {
   Symmetric_key *pSVar1;
@@ -446,65 +446,64 @@ int __cdecl __rijndael_ecb_encrypt(uchar *param_1,uchar *param_2,Symmetric_key *
   uint uVar8;
   uint uVar9;
   
-  uVar5 = *(uint *)(param_1 + 8);
-  uVar2 = *(uint *)(param_1 + 4);
-  uVar4 = *(uint *)param_1;
+  uVar5 = *(uint *)(pt + 8);
+  uVar2 = *(uint *)(pt + 4);
+  uVar4 = *(uint *)pt;
   uVar7 = (uVar2 >> 0x18 | (uVar2 & 0xff0000) >> 8 | (uVar2 & 0xff00) << 8 | uVar2 << 0x18) ^
-          (param_3->des).ek[1];
+          (skey->des).ek[1];
   uVar9 = (uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 | uVar4 << 0x18) ^
-          (param_3->des).ek[0];
+          (skey->des).ek[0];
   uVar8 = (uVar5 >> 0x18 | (uVar5 & 0xff0000) >> 8 | (uVar5 & 0xff00) << 8 | uVar5 << 0x18) ^
-          (param_3->des).ek[2];
-  uVar5 = *(uint *)(param_1 + 0xc);
+          (skey->des).ek[2];
+  uVar5 = *(uint *)(pt + 0xc);
   uVar6 = (uVar5 >> 0x18 | (uVar5 & 0xff0000) >> 8 | (uVar5 & 0xff00) << 8 | uVar5 << 0x18) ^
-          (param_3->des).ek[3];
+          (skey->des).ek[3];
   uVar5 = TE2[uVar8 >> 8 & 0xff] ^ TE1[uVar7 >> 0x10 & 0xff] ^ TE0[uVar9 >> 0x18] ^
-          TE3[uVar6 & 0xff] ^ (param_3->des).ek[4];
+          TE3[uVar6 & 0xff] ^ (skey->des).ek[4];
   uVar2 = TE2[uVar6 >> 8 & 0xff] ^ TE1[uVar8 >> 0x10 & 0xff] ^ TE0[uVar7 >> 0x18] ^
-          TE3[uVar9 & 0xff] ^ (param_3->des).ek[5];
+          TE3[uVar9 & 0xff] ^ (skey->des).ek[5];
   uVar4 = TE1[uVar6 >> 0x10 & 0xff] ^ TE0[uVar8 >> 0x18] ^ TE2[uVar9 >> 8 & 0xff] ^
-          TE3[uVar7 & 0xff] ^ (param_3->des).ek[6];
+          TE3[uVar7 & 0xff] ^ (skey->des).ek[6];
   uVar6 = TE0[uVar6 >> 0x18] ^ TE2[uVar7 >> 8 & 0xff] ^ TE1[uVar9 >> 0x10 & 0xff] ^
-          TE3[uVar8 & 0xff] ^ (param_3->des).ek[7];
-  iVar3 = (param_3->rijndael).Nr >> 1;
+          TE3[uVar8 & 0xff] ^ (skey->des).ek[7];
+  iVar3 = (skey->rijndael).Nr >> 1;
   while( true ) {
     iVar3 = iVar3 + -1;
-    pSVar1 = (Symmetric_key *)((param_3->des).ek + 8);
+    pSVar1 = (Symmetric_key *)((skey->des).ek + 8);
     if (iVar3 == 0) break;
     uVar9 = TE2[uVar4 >> 8 & 0xff] ^ TE1[uVar2 >> 0x10 & 0xff] ^ TE0[uVar5 >> 0x18] ^
             TE3[uVar6 & 0xff] ^ (pSVar1->des).ek[0];
     uVar8 = TE2[uVar6 >> 8 & 0xff] ^ TE1[uVar4 >> 0x10 & 0xff] ^ TE0[uVar2 >> 0x18] ^
-            TE3[uVar5 & 0xff] ^ (param_3->des).ek[9];
+            TE3[uVar5 & 0xff] ^ (skey->des).ek[9];
     uVar7 = TE1[uVar6 >> 0x10 & 0xff] ^ TE0[uVar4 >> 0x18] ^ TE2[uVar5 >> 8 & 0xff] ^
-            TE3[uVar2 & 0xff] ^ (param_3->des).ek[10];
+            TE3[uVar2 & 0xff] ^ (skey->des).ek[10];
     uVar6 = TE0[uVar6 >> 0x18] ^ TE2[uVar2 >> 8 & 0xff] ^ TE1[uVar5 >> 0x10 & 0xff] ^
-            TE3[uVar4 & 0xff] ^ (param_3->des).ek[0xb];
+            TE3[uVar4 & 0xff] ^ (skey->des).ek[0xb];
     uVar5 = TE2[uVar7 >> 8 & 0xff] ^ TE1[uVar8 >> 0x10 & 0xff] ^ TE0[uVar9 >> 0x18] ^
-            TE3[uVar6 & 0xff] ^ (param_3->des).ek[0xc];
+            TE3[uVar6 & 0xff] ^ (skey->des).ek[0xc];
     uVar2 = TE2[uVar6 >> 8 & 0xff] ^ TE1[uVar7 >> 0x10 & 0xff] ^ TE0[uVar8 >> 0x18] ^
-            TE3[uVar9 & 0xff] ^ (param_3->des).ek[0xd];
+            TE3[uVar9 & 0xff] ^ (skey->des).ek[0xd];
     uVar4 = TE1[uVar6 >> 0x10 & 0xff] ^ TE0[uVar7 >> 0x18] ^ TE2[uVar9 >> 8 & 0xff] ^
-            TE3[uVar8 & 0xff] ^ (param_3->des).ek[0xe];
+            TE3[uVar8 & 0xff] ^ (skey->des).ek[0xe];
     uVar6 = TE0[uVar6 >> 0x18] ^ TE2[uVar8 >> 8 & 0xff] ^ TE1[uVar9 >> 0x10 & 0xff] ^
-            TE3[uVar7 & 0xff] ^ (param_3->des).ek[0xf];
-    param_3 = pSVar1;
+            TE3[uVar7 & 0xff] ^ (skey->des).ek[0xf];
+    skey = pSVar1;
   }
   uVar7 = Te4_1[uVar4 >> 8 & 0xff] ^ Te4_2[uVar2 >> 0x10 & 0xff] ^ Te4_3[uVar5 >> 0x18] ^
           Te4_0[uVar6 & 0xff] ^ (pSVar1->des).ek[0];
-  *(uint *)param_2 = uVar7 >> 0x18 | (uVar7 & 0xff0000) >> 8 | (uVar7 & 0xff00) << 8 | uVar7 << 0x18
-  ;
+  *(uint *)ct = uVar7 >> 0x18 | (uVar7 & 0xff0000) >> 8 | (uVar7 & 0xff00) << 8 | uVar7 << 0x18;
   uVar8 = Te4_1[uVar6 >> 8 & 0xff] ^ Te4_2[uVar4 >> 0x10 & 0xff] ^ Te4_3[uVar2 >> 0x18] ^
-          Te4_0[uVar5 & 0xff] ^ (param_3->des).ek[9];
+          Te4_0[uVar5 & 0xff] ^ (skey->des).ek[9];
   uVar7 = Te4_2[uVar6 >> 0x10 & 0xff];
-  *(uint *)(param_2 + 4) =
+  *(uint *)(ct + 4) =
        uVar8 >> 0x18 | (uVar8 & 0xff0000) >> 8 | (uVar8 & 0xff00) << 8 | uVar8 << 0x18;
   uVar7 = uVar7 ^ Te4_3[uVar4 >> 0x18] ^ Te4_1[uVar5 >> 8 & 0xff] ^ Te4_0[uVar2 & 0xff] ^
-          (param_3->des).ek[10];
-  *(uint *)(param_2 + 8) =
+          (skey->des).ek[10];
+  *(uint *)(ct + 8) =
        uVar7 >> 0x18 | (uVar7 & 0xff0000) >> 8 | (uVar7 & 0xff00) << 8 | uVar7 << 0x18;
   uVar5 = Te4_3[uVar6 >> 0x18] ^ Te4_1[uVar2 >> 8 & 0xff] ^ Te4_2[uVar5 >> 0x10 & 0xff] ^
-          Te4_0[uVar4 & 0xff] ^ (param_3->des).ek[0xb];
-  *(uint *)(param_2 + 0xc) =
+          Te4_0[uVar4 & 0xff] ^ (skey->des).ek[0xb];
+  *(uint *)(ct + 0xc) =
        uVar5 >> 0x18 | (uVar5 & 0xff0000) >> 8 | (uVar5 & 0xff00) << 8 | uVar5 << 0x18;
   return 0;
 }
@@ -512,24 +511,24 @@ int __cdecl __rijndael_ecb_encrypt(uchar *param_1,uchar *param_2,Symmetric_key *
 
 // 14379F130  rijndael_ecb_encrypt  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/ciphers/aes/aes.c:493)
 
-int __cdecl rijndael_ecb_encrypt(uchar *param_1,uchar *param_2,Symmetric_key *param_3)
+int __cdecl rijndael_ecb_encrypt(uchar *pt,uchar *ct,Symmetric_key *skey)
 
 {
   int iVar1;
   
   iVar1 = aesni_supported();
   if (iVar1 == 0) {
-    iVar1 = aes_ni_ecb_encrypt(param_1,param_2,param_3);
+    iVar1 = aes_ni_ecb_encrypt(pt,ct,skey);
     return iVar1;
   }
-  iVar1 = __rijndael_ecb_encrypt(param_1,param_2,param_3);
+  iVar1 = __rijndael_ecb_encrypt(pt,ct,skey);
   return iVar1;
 }
 
 
 // 14379F270  __rijndael_ecb_decrypt  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/ciphers/aes/aes.c:538)
 
-int __cdecl __rijndael_ecb_decrypt(uchar *param_1,uchar *param_2,Symmetric_key *param_3)
+int __cdecl __rijndael_ecb_decrypt(uchar *ct,uchar *pt,Symmetric_key *skey)
 
 {
   uint *puVar1;
@@ -542,28 +541,28 @@ int __cdecl __rijndael_ecb_decrypt(uchar *param_1,uchar *param_2,Symmetric_key *
   uint uVar8;
   uint uVar9;
   
-  uVar9 = *(uint *)(param_1 + 0xc);
-  uVar4 = *(uint *)param_1;
-  uVar3 = *(uint *)(param_1 + 4);
-  uVar2 = *(uint *)(param_1 + 8);
+  uVar9 = *(uint *)(ct + 0xc);
+  uVar4 = *(uint *)ct;
+  uVar3 = *(uint *)(ct + 4);
+  uVar2 = *(uint *)(ct + 8);
   uVar6 = (uVar9 >> 0x18 | (uVar9 & 0xff0000) >> 8 | (uVar9 & 0xff00) << 8 | uVar9 << 0x18) ^
-          (param_3->des).dk[0x1f];
-  iVar5 = (param_3->rijndael).Nr >> 1;
+          (skey->des).dk[0x1f];
+  iVar5 = (skey->rijndael).Nr >> 1;
   uVar7 = (uVar2 >> 0x18 | (uVar2 & 0xff0000) >> 8 | (uVar2 & 0xff00) << 8 | uVar2 << 0x18) ^
-          (param_3->des).dk[0x1e];
+          (skey->des).dk[0x1e];
   uVar8 = (uVar3 >> 0x18 | (uVar3 & 0xff0000) >> 8 | (uVar3 & 0xff00) << 8 | uVar3 << 0x18) ^
-          (param_3->des).dk[0x1d];
+          (skey->des).dk[0x1d];
   uVar2 = (uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 | uVar4 << 0x18) ^
-          (param_3->des).dk[0x1c];
+          (skey->des).dk[0x1c];
   uVar9 = TD1[uVar6 >> 0x10 & 0xff] ^ TD2[uVar7 >> 8 & 0xff] ^ TD0[uVar2 >> 0x18] ^
-          TD3[uVar8 & 0xff] ^ (param_3->des3).ek[2][0];
+          TD3[uVar8 & 0xff] ^ (skey->des3).ek[2][0];
   uVar4 = TD2[uVar6 >> 8 & 0xff] ^ TD0[uVar8 >> 0x18] ^ TD1[uVar2 >> 0x10 & 0xff] ^
-          TD3[uVar7 & 0xff] ^ (param_3->des3).ek[2][1];
+          TD3[uVar7 & 0xff] ^ (skey->des3).ek[2][1];
   uVar3 = TD0[uVar7 >> 0x18] ^ TD1[uVar8 >> 0x10 & 0xff] ^ TD2[uVar2 >> 8 & 0xff] ^
-          TD3[uVar6 & 0xff] ^ (param_3->des3).ek[2][2];
+          TD3[uVar6 & 0xff] ^ (skey->des3).ek[2][2];
   uVar2 = TD0[uVar6 >> 0x18] ^ TD1[uVar7 >> 0x10 & 0xff] ^ TD2[uVar8 >> 8 & 0xff] ^
-          TD3[uVar2 & 0xff] ^ (param_3->des3).ek[2][3];
-  puVar1 = (param_3->des3).ek[2] + 4;
+          TD3[uVar2 & 0xff] ^ (skey->des3).ek[2][3];
+  puVar1 = (skey->des3).ek[2] + 4;
   while (iVar5 = iVar5 + -1, iVar5 != 0) {
     uVar6 = TD1[uVar2 >> 0x10 & 0xff] ^ TD2[uVar3 >> 8 & 0xff] ^ TD0[uVar9 >> 0x18] ^
             TD3[uVar4 & 0xff] ^ *puVar1;
@@ -585,19 +584,18 @@ int __cdecl __rijndael_ecb_decrypt(uchar *param_1,uchar *param_2,Symmetric_key *
   }
   uVar6 = Td4[uVar2 >> 0x10 & 0xff] & 0xff0000 ^ Td4[uVar3 >> 8 & 0xff] & 0xff00 ^
           Td4[uVar9 >> 0x18] & 0xff000000 ^ (uint)(byte)Td4[uVar4 & 0xff] ^ *puVar1;
-  *(uint *)param_2 = uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 | uVar6 << 0x18
-  ;
+  *(uint *)pt = uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 | uVar6 << 0x18;
   uVar6 = Td4[uVar9 >> 0x10 & 0xff] & 0xff0000 ^ Td4[uVar2 >> 8 & 0xff] & 0xff00 ^
           Td4[uVar4 >> 0x18] & 0xff000000 ^ (uint)(byte)Td4[uVar3 & 0xff] ^ puVar1[1];
-  *(uint *)(param_2 + 4) =
+  *(uint *)(pt + 4) =
        uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 | uVar6 << 0x18;
   uVar6 = Td4[uVar4 >> 0x10 & 0xff] & 0xff0000 ^ Td4[uVar3 >> 0x18] & 0xff000000 ^
           Td4[uVar9 >> 8 & 0xff] & 0xff00 ^ (uint)(byte)Td4[uVar2 & 0xff] ^ puVar1[2];
-  *(uint *)(param_2 + 8) =
+  *(uint *)(pt + 8) =
        uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 | uVar6 << 0x18;
   uVar9 = Td4[uVar3 >> 0x10 & 0xff] & 0xff0000 ^ Td4[uVar2 >> 0x18] & 0xff000000 ^
           Td4[uVar4 >> 8 & 0xff] & 0xff00 ^ (uint)(byte)Td4[uVar9 & 0xff] ^ puVar1[3];
-  *(uint *)(param_2 + 0xc) =
+  *(uint *)(pt + 0xc) =
        uVar9 >> 0x18 | (uVar9 & 0xff0000) >> 8 | (uVar9 & 0xff00) << 8 | uVar9 << 0x18;
   return 0;
 }
@@ -605,17 +603,17 @@ int __cdecl __rijndael_ecb_decrypt(uchar *param_1,uchar *param_2,Symmetric_key *
 
 // 14379F1A0  rijndael_ecb_decrypt  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/ciphers/aes/aes.c:701)
 
-int __cdecl rijndael_ecb_decrypt(uchar *param_1,uchar *param_2,Symmetric_key *param_3)
+int __cdecl rijndael_ecb_decrypt(uchar *ct,uchar *pt,Symmetric_key *skey)
 
 {
   int iVar1;
   
   iVar1 = aesni_supported();
   if (iVar1 == 0) {
-    iVar1 = aes_ni_ecb_decrypt(param_1,param_2,param_3);
+    iVar1 = aes_ni_ecb_decrypt(ct,pt,skey);
     return iVar1;
   }
-  iVar1 = __rijndael_ecb_decrypt(param_1,param_2,param_3);
+  iVar1 = __rijndael_ecb_decrypt(ct,pt,skey);
   return iVar1;
 }
 
@@ -631,7 +629,7 @@ int __cdecl rijndael_test(void)
 
 // 14379F220  rijndael_done  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/ciphers/aes/aes.c:803)
 
-void __cdecl rijndael_done(Symmetric_key *param_1)
+void __cdecl rijndael_done(Symmetric_key *skey)
 
 {
   return;
@@ -640,24 +638,24 @@ void __cdecl rijndael_done(Symmetric_key *param_1)
 
 // 14379F230  rijndael_keysize  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/ciphers/aes/aes.c:814)
 
-int __cdecl rijndael_keysize(int *param_1)
+int __cdecl rijndael_keysize(int *keysize)
 
 {
   int iVar1;
   
-  iVar1 = *param_1;
+  iVar1 = *keysize;
   if (iVar1 < 0x10) {
     return 3;
   }
   if (iVar1 < 0x18) {
-    *param_1 = 0x10;
+    *keysize = 0x10;
     return 0;
   }
   if (iVar1 < 0x20) {
-    *param_1 = 0x18;
+    *keysize = 0x18;
     return 0;
   }
-  *param_1 = 0x20;
+  *keysize = 0x20;
   return 0;
 }
 

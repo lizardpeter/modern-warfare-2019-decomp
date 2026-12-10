@@ -40,21 +40,21 @@ hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsign
 
 void __cdecl
 hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
-::operator_delete(void *param_1,ulong64 param_2)
+::operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryRouter *phVar1;
   undefined8 in_R9;
   undefined8 uVar2;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     uVar2 = 0xfffffffffffffffe;
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
     }
     (**(code **)((longlong)*phVar1->m_heap + 0x10))
-              (phVar1->m_heap,param_1,param_2 & 0xffffffff,in_R9,uVar2);
+              (phVar1->m_heap,p,nbytes & 0xffffffff,in_R9,uVar2);
   }
   return;
 }
@@ -66,7 +66,7 @@ hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsign
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl HavokPhysics_SimpleCollisionCallback_InitForWorld(Physics_WorldId param_1)
+void __cdecl HavokPhysics_SimpleCollisionCallback_InitForWorld(Physics_WorldId worldId)
 
 {
   hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
@@ -78,7 +78,7 @@ void __cdecl HavokPhysics_SimpleCollisionCallback_InitForWorld(Physics_WorldId p
   Pair *pPVar5;
   longlong lVar6;
   
-  pphVar1 = s_callbackMaps + (int)param_1;
+  pphVar1 = s_callbackMaps + (int)worldId;
   if (*pphVar1 !=
       (hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
        *)0x0) {
@@ -122,7 +122,7 @@ void __cdecl HavokPhysics_SimpleCollisionCallback_InitForWorld(Physics_WorldId p
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl HavokPhysics_SimpleCollisionCallback_ShutdownForWorld(Physics_WorldId param_1)
+void __cdecl HavokPhysics_SimpleCollisionCallback_ShutdownForWorld(Physics_WorldId worldId)
 
 {
   hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
@@ -132,7 +132,7 @@ void __cdecl HavokPhysics_SimpleCollisionCallback_ShutdownForWorld(Physics_World
   hkMemoryAllocator *phVar3;
   hkMemoryRouter *phVar4;
   
-  pphVar1 = s_callbackMaps + (int)param_1;
+  pphVar1 = s_callbackMaps + (int)worldId;
   if (*pphVar1 ==
       (hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
        *)0x0) {
@@ -170,7 +170,7 @@ void __cdecl HavokPhysics_SimpleCollisionCallback_ShutdownForWorld(Physics_World
 
 void __cdecl
 HavokPhysics_SimpleCollisionCallback_OnContactImpulseEvent
-          (hknpEventHandlerInput *param_1,hknpEvent *param_2)
+          (hknpEventHandlerInput *input,hknpEvent *event)
 
 {
   float fVar1;
@@ -191,20 +191,20 @@ HavokPhysics_SimpleCollisionCallback_OnContactImpulseEvent
   uint uVar16;
   undefined1 *puVar17;
   float *pfVar18;
-  uint uVar19;
-  ulonglong uVar20;
+  uint key;
+  ulonglong uVar19;
   hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
-  *phVar21;
-  uint *puVar22;
-  longlong lVar23;
+  *phVar20;
+  uint *puVar21;
+  longlong lVar22;
+  undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
-  undefined1 auVar26 [16];
+  float fVar26;
   float fVar27;
   float fVar28;
   float fVar29;
   float fVar30;
-  float fVar31;
   undefined1 auStackY_f78 [32];
   float local_f28;
   float local_f24;
@@ -239,34 +239,34 @@ HavokPhysics_SimpleCollisionCallback_OnContactImpulseEvent
   
   local_e98 = 0xfffffffffffffffe;
   local_78 = __security_cookie ^ (ulonglong)auStackY_f78;
-  if (*(char *)(param_2 + 4) != '\x01') {
+  if (*(char *)(event + 4) != '\x01') {
     return;
   }
-  local_ee8 = param_1;
-  local_ec8 = (hknpContactSolverEvent *)param_2;
-  local_f28 = (float)HavokPhysics_GetWorldId(param_1->m_world);
-  lVar23 = (longlong)(int)local_f28;
-  uVar19 = *(uint *)(&param_2[1].field_0x2 + (ulonglong)param_1->m_bodiesAreReversed * 4);
-  uVar16 = *(uint *)(&param_2[1].field_0x2 + (ulonglong)(1 - param_1->m_bodiesAreReversed) * 4);
-  puVar17 = &param_1->m_world->field_0x20;
-  local_f10 = uVar19;
-  lVar8 = (**(code **)(*(longlong *)puVar17 + 0x68))(puVar17,*(undefined4 *)&param_2[1].field_0x2);
-  puVar17 = &param_1->m_world->field_0x20;
-  lVar9 = (**(code **)(*(longlong *)puVar17 + 0x68))(puVar17,*(undefined4 *)(param_2 + 2));
+  local_ee8 = input;
+  local_ec8 = (hknpContactSolverEvent *)event;
+  local_f28 = (float)HavokPhysics_GetWorldId(input->m_world);
+  lVar22 = (longlong)(int)local_f28;
+  key = *(uint *)(&event[1].field_0x2 + (ulonglong)input->m_bodiesAreReversed * 4);
+  uVar16 = *(uint *)(&event[1].field_0x2 + (ulonglong)(1 - input->m_bodiesAreReversed) * 4);
+  puVar17 = &input->m_world->field_0x20;
+  local_f10 = key;
+  lVar8 = (**(code **)(*(longlong *)puVar17 + 0x68))(puVar17,*(undefined4 *)&event[1].field_0x2);
+  puVar17 = &input->m_world->field_0x20;
+  lVar9 = (**(code **)(*(longlong *)puVar17 + 0x68))(puVar17,*(undefined4 *)(event + 2));
   local_f00 = *(longlong **)(lVar8 + 0x60);
   local_ef8 = *(longlong **)(lVar9 + 0x60);
   local_ef0 = lVar9;
-  if (*(hknpStreamContactJacobian **)&param_2[2].field_0x4 == (hknpStreamContactJacobian *)0x0) {
+  if (*(hknpStreamContactJacobian **)&event[2].field_0x4 == (hknpStreamContactJacobian *)0x0) {
     local_f18 = -NAN;
   }
   else {
     pJVar10 = hknpStreamContactJacobianUtil::getJacModHdr
-                        (*(hknpStreamContactJacobian **)&param_2[2].field_0x4);
+                        (*(hknpStreamContactJacobian **)&event[2].field_0x4);
     pJVar11 = hknpStreamContactJacobianUtil::getJacModMfoldData(pJVar10);
     local_f18 = (float)(pJVar11->m_shapeKeyA).m_value;
-    if (*(hknpStreamContactJacobian **)&param_2[2].field_0x4 != (hknpStreamContactJacobian *)0x0) {
+    if (*(hknpStreamContactJacobian **)&event[2].field_0x4 != (hknpStreamContactJacobian *)0x0) {
       pJVar10 = hknpStreamContactJacobianUtil::getJacModHdr
-                          (*(hknpStreamContactJacobian **)&param_2[2].field_0x4);
+                          (*(hknpStreamContactJacobian **)&event[2].field_0x4);
       pJVar11 = hknpStreamContactJacobianUtil::getJacModMfoldData(pJVar10);
       local_f14 = (pJVar11->m_shapeKeyB).m_value;
       goto LAB_141ba32f9;
@@ -274,18 +274,18 @@ HavokPhysics_SimpleCollisionCallback_OnContactImpulseEvent
   }
   local_f14 = 0xffffffff;
 LAB_141ba32f9:
-  phVar21 = s_callbackMaps[lVar23];
-  local_ea0 = lVar23;
+  phVar20 = s_callbackMaps[lVar22];
+  local_ea0 = lVar22;
   pDVar12 = hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
-            ::findKey(phVar21,uVar19);
+            ::findKey(phVar20,key);
   local_ed0 = pDVar12;
-  if (phVar21->m_hashMod < (int)pDVar12) {
+  if (phVar20->m_hashMod < (int)pDVar12) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicssimplecollisioncallback.cpp"
                        ,0x62,ASSERT_TYPE_ASSERT,"( s_callbackMaps[worldId]->isValid( it ) )","%s");
   }
   local_228.worldId = (Physics_WorldId)local_f28;
-  local_228.bodyIds[0] = uVar19;
+  local_228.bodyIds[0] = key;
   local_228.bodyIds[1] = uVar16;
   hknpInplaceTriangleShape::hknpInplaceTriangleShape(&local_178,0.015);
   local_e88.m_internal.m_shapeBuffer._padding_ = 0;
@@ -308,7 +308,7 @@ LAB_141ba32f9:
   local_e88.m_transform.m_translation.m_quad.m128_u64[0] = g_vectorfConstants[0x23].m128_u64[0];
   local_e88.m_transform.m_translation.m_quad.m128_u64[1] = g_vectorfConstants[0x23].m128_u64[1];
   local_e88.m_internal.m_scale.m_quad = g_vectorfConstants[6];
-  fVar27 = 1.1920929e-07;
+  fVar26 = 1.1920929e-07;
   local_f28 = 1.1920929e-07;
   bVar7 = hkMatrix3Impl<float>::isApproximatelyEqual
                     ((hkMatrix3Impl<float> *)(g_vectorfConstants + 0x20),
@@ -320,14 +320,14 @@ LAB_141ba32f9:
     auVar4._8_8_ = g_vectorfConstants[0x23].m128_u64[1];
     auVar4._0_8_ = g_vectorfConstants[0x23].m128_u64[0];
     auVar4 = vsubps_avx(auVar4,(undefined1  [16])g_vectorfConstants[5]);
-    auVar24._0_8_ = auVar4._0_8_ & 0x7fffffff7fffffff;
-    auVar24._8_4_ = auVar4._8_4_ & 0x7fffffff;
-    auVar24._12_4_ = auVar4._12_4_ & 0x7fffffff;
-    auVar24 = vcmpps_avx(auVar24,(undefined1  [16])g_vectorfConstants[0x26],2);
+    auVar23._0_8_ = auVar4._0_8_ & 0x7fffffff7fffffff;
+    auVar23._8_4_ = auVar4._8_4_ & 0x7fffffff;
+    auVar23._12_4_ = auVar4._12_4_ & 0x7fffffff;
+    auVar23 = vcmpps_avx(auVar23,(undefined1  [16])g_vectorfConstants[0x26],2);
     auVar4 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
     auVar4 = vblendps_avx(ZEXT816(0) << 0x20,auVar4,7);
-    auVar24 = vpand_avx(auVar24,auVar4);
-    if ((auVar4 & ~auVar24) == (undefined1  [16])0x0) {
+    auVar23 = vpand_avx(auVar23,auVar4);
+    if ((auVar4 & ~auVar23) == (undefined1  [16])0x0) {
       local_e88.m_internal._0_8_ = uVar6 | 5;
     }
   }
@@ -346,20 +346,20 @@ LAB_141ba32f9:
     local_f28 = (float)CONCAT22(local_f28._2_2_,local_e88.m_internal.m_shapeTags[0]);
     local_238.m128_u64[0] = (ulong64)local_e88.m_parentShape;
     local_f20 = 0;
-    lVar23 = (longlong)local_e88.m_shapeTagPath.m_size;
+    lVar22 = (longlong)local_e88.m_shapeTagPath.m_size;
     local_ed8 = plVar13;
-    if (0 < lVar23) {
-      puVar22 = &local_e88.m_shapeTagPath.m_data[0].m_instanceId;
+    if (0 < lVar22) {
+      puVar21 = &local_e88.m_shapeTagPath.m_data[0].m_instanceId;
       do {
         (**(code **)(*plVar13 + 0x20))
-                  (plVar13,((hknpShapeTagPathEntry *)(puVar22 + -4))->m_shapeTag,5,lVar8);
-        puVar22 = puVar22 + 8;
-        lVar23 = lVar23 + -1;
+                  (plVar13,((hknpShapeTagPathEntry *)(puVar21 + -4))->m_shapeTag,5,lVar8);
+        puVar21 = puVar21 + 8;
+        lVar22 = lVar22 + -1;
         lVar9 = local_ef0;
-        param_2 = (hknpEvent *)local_ec8;
+        event = (hknpEvent *)local_ec8;
         pDVar12 = local_ed0;
-        uVar19 = local_f10;
-      } while (lVar23 != 0);
+        key = local_f10;
+      } while (lVar22 != 0);
     }
     (**(code **)(*local_ed8 + 0x20))(local_ed8,local_f28._0_2_,5,lVar8);
   }
@@ -378,7 +378,7 @@ LAB_141ba32f9:
   local_e88.m_transform.m_translation.m_quad.m128_u64[0] = g_vectorfConstants[0x23].m128_u64[0];
   local_e88.m_transform.m_translation.m_quad.m128_u64[1] = g_vectorfConstants[0x23].m128_u64[1];
   local_e88.m_internal.m_scale.m_quad = g_vectorfConstants[6];
-  local_f24 = fVar27;
+  local_f24 = fVar26;
   bVar7 = hkMatrix3Impl<float>::isApproximatelyEqual
                     ((hkMatrix3Impl<float> *)(g_vectorfConstants + 0x20),
                      (hkMatrix3Impl<float> *)(g_vectorfConstants + 0x20),&local_f24);
@@ -388,14 +388,14 @@ LAB_141ba32f9:
     auVar5._8_8_ = g_vectorfConstants[0x23].m128_u64[1];
     auVar5._0_8_ = g_vectorfConstants[0x23].m128_u64[0];
     auVar4 = vsubps_avx(auVar5,(undefined1  [16])g_vectorfConstants[5]);
-    auVar25._0_8_ = auVar4._0_8_ & 0x7fffffff7fffffff;
-    auVar25._8_4_ = auVar4._8_4_ & 0x7fffffff;
-    auVar25._12_4_ = auVar4._12_4_ & 0x7fffffff;
-    auVar24 = vcmpps_avx(auVar25,(undefined1  [16])g_vectorfConstants[0x26],2);
+    auVar24._0_8_ = auVar4._0_8_ & 0x7fffffff7fffffff;
+    auVar24._8_4_ = auVar4._8_4_ & 0x7fffffff;
+    auVar24._12_4_ = auVar4._12_4_ & 0x7fffffff;
+    auVar23 = vcmpps_avx(auVar24,(undefined1  [16])g_vectorfConstants[0x26],2);
     auVar4 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
     auVar4 = vblendps_avx(ZEXT816(0) << 0x20,auVar4,7);
-    auVar24 = vpand_avx(auVar24,auVar4);
-    if ((auVar4 & ~auVar24) == (undefined1  [16])0x0) {
+    auVar23 = vpand_avx(auVar23,auVar4);
+    if ((auVar4 & ~auVar23) == (undefined1  [16])0x0) {
       local_e88.m_internal._0_8_ = uVar6 | 5;
     }
   }
@@ -418,76 +418,76 @@ LAB_141ba32f9:
     local_f24 = 0.0;
     lVar8 = (longlong)local_e88.m_shapeTagPath.m_size;
     if (0 < lVar8) {
-      puVar22 = &local_e88.m_shapeTagPath.m_data[0].m_instanceId;
+      puVar21 = &local_e88.m_shapeTagPath.m_data[0].m_instanceId;
       do {
         (**(code **)(*plVar13 + 0x20))
-                  (plVar13,((hknpShapeTagPathEntry *)(puVar22 + -4))->m_shapeTag,5,lVar9);
-        puVar22 = puVar22 + 8;
+                  (plVar13,((hknpShapeTagPathEntry *)(puVar21 + -4))->m_shapeTag,5,lVar9);
+        puVar21 = puVar21 + 8;
         lVar8 = lVar8 + -1;
-        param_2 = (hknpEvent *)local_ec8;
+        event = (hknpEvent *)local_ec8;
         pDVar12 = local_ed0;
-        uVar19 = local_f10;
+        key = local_f10;
       } while (lVar8 != 0);
     }
     (**(code **)(*plVar13 + 0x20))(plVar13,local_f28._0_2_,5,local_ef0);
   }
   local_228.surfaceFlagData[1] = Physics_GetSurfaceFlagsFromUserData(local_ea8);
   hknpContactSolverEvent::calculateManifold
-            ((hknpContactSolverEvent *)param_2,local_ee8->m_world,(hkcdManifold4 *)local_1f8);
+            ((hknpContactSolverEvent *)event,local_ee8->m_world,(hkcdManifold4 *)local_1f8);
   lVar9 = local_ea0;
   local_228.normal.v[0] = (float)local_1f8._16_4_;
   local_228.normal.v[1] = (float)local_1f8._20_4_;
   local_228.normal.v[2] = (float)local_1f8._24_4_;
+  fVar26 = 0.0;
   fVar27 = 0.0;
   fVar28 = 0.0;
   fVar29 = 0.0;
   fVar30 = 0.0;
-  fVar31 = 0.0;
-  if ((((hknpContactSolverEvent *)param_2)->m_contactJacobian == (hknpStreamContactJacobian *)0x0)
-     || (bVar2 = (((hknpContactSolverEvent *)param_2)->m_contactJacobian->m_info).m_data.m_numPoints
-        , uVar20 = (ulonglong)bVar2, bVar2 == 0)) {
+  if ((((hknpContactSolverEvent *)event)->m_contactJacobian == (hknpStreamContactJacobian *)0x0) ||
+     (bVar2 = (((hknpContactSolverEvent *)event)->m_contactJacobian->m_info).m_data.m_numPoints,
+     uVar19 = (ulonglong)bVar2, bVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicssimplecollisioncallback.cpp"
                        ,0xa4,ASSERT_TYPE_ASSERT,"(numContactPoints > 0)","%s");
   }
-  if (uVar20 != 0) {
+  if (uVar19 != 0) {
     pfVar18 = local_1b8;
-    plVar13 = &((hknpContactSolverEvent *)((longlong)param_2 + 0x18))->_padding_;
+    plVar13 = &((hknpContactSolverEvent *)((longlong)event + 0x18))->_padding_;
     do {
       fVar1 = *(float *)plVar13;
       auVar4 = vshufps_avx(ZEXT416((uint)fVar1),ZEXT416((uint)fVar1),0);
-      fVar28 = auVar4._0_4_ * *pfVar18 + fVar28;
-      fVar29 = auVar4._4_4_ * pfVar18[1] + fVar29;
-      fVar30 = auVar4._8_4_ * pfVar18[2] + fVar30;
-      fVar31 = auVar4._12_4_ * pfVar18[3] + fVar31;
-      fVar27 = fVar27 + fVar1;
+      fVar27 = auVar4._0_4_ * *pfVar18 + fVar27;
+      fVar28 = auVar4._4_4_ * pfVar18[1] + fVar28;
+      fVar29 = auVar4._8_4_ * pfVar18[2] + fVar29;
+      fVar30 = auVar4._12_4_ * pfVar18[3] + fVar30;
+      fVar26 = fVar26 + fVar1;
       plVar13 = (longlong *)((longlong)plVar13 + 4);
       pfVar18 = pfVar18 + 4;
-      uVar20 = uVar20 - 1;
-    } while (uVar20 != 0);
-    if (0.0 < fVar27) {
-      auVar4 = vshufps_avx(ZEXT416((uint)(1.0 / fVar27)),ZEXT416((uint)(1.0 / fVar27)),0);
-      auVar26._0_4_ = fVar28 * auVar4._0_4_;
-      auVar26._4_4_ = fVar29 * auVar4._4_4_;
-      auVar26._8_4_ = fVar30 * auVar4._8_4_;
-      auVar26._12_4_ = fVar31 * auVar4._12_4_;
-      local_228.position.v[0] = auVar26._0_4_ * 32.0;
-      auVar4 = vshufps_avx(auVar26,auVar26,0x55);
+      uVar19 = uVar19 - 1;
+    } while (uVar19 != 0);
+    if (0.0 < fVar26) {
+      auVar4 = vshufps_avx(ZEXT416((uint)(1.0 / fVar26)),ZEXT416((uint)(1.0 / fVar26)),0);
+      auVar25._0_4_ = fVar27 * auVar4._0_4_;
+      auVar25._4_4_ = fVar28 * auVar4._4_4_;
+      auVar25._8_4_ = fVar29 * auVar4._8_4_;
+      auVar25._12_4_ = fVar30 * auVar4._12_4_;
+      local_228.position.v[0] = auVar25._0_4_ * 32.0;
+      auVar4 = vshufps_avx(auVar25,auVar25,0x55);
       local_228.position.v[1] = auVar4._0_4_ * 32.0;
-      auVar4 = vshufps_avx(auVar26,auVar26,0xaa);
+      auVar4 = vshufps_avx(auVar25,auVar25,0xaa);
       local_228.position.v[2] = auVar4._0_4_ * 32.0;
-      phVar21 = s_callbackMaps[local_ea0];
-      local_228.impulse = fVar27;
-      if ((int)pDVar12 <= phVar21->m_hashMod) {
+      phVar20 = s_callbackMaps[local_ea0];
+      local_228.impulse = fVar26;
+      if ((int)pDVar12 <= phVar20->m_hashMod) {
 LAB_141ba3a45:
-        (*phVar21->m_elem[(int)pDVar12].val.callback)(&local_228);
-        phVar21 = s_callbackMaps[lVar9];
+        (*phVar20->m_elem[(int)pDVar12].val.callback)(&local_228);
+        phVar20 = s_callbackMaps[lVar9];
         uVar16 = (int)pDVar12 + 1;
-        iVar3 = phVar21->m_hashMod;
+        iVar3 = phVar20->m_hashMod;
         lVar8 = (longlong)(int)uVar16;
         do {
           if ((int)uVar16 <= iVar3) {
-            pPVar15 = phVar21->m_elem + lVar8;
+            pPVar15 = phVar20->m_elem + lVar8;
             do {
               if (pPVar15->key == 0xffffffff) {
                 uVar16 = iVar3 + 1;
@@ -496,7 +496,7 @@ LAB_141ba3aa1:
                 if ((int)uVar16 <= iVar3) goto LAB_141ba3a45;
                 goto LAB_141ba3aa9;
               }
-              if (pPVar15->key == uVar19) goto LAB_141ba3aa1;
+              if (pPVar15->key == key) goto LAB_141ba3aa1;
               uVar16 = uVar16 + 1;
               pPVar15 = pPVar15 + 1;
             } while ((int)uVar16 <= iVar3);
@@ -578,7 +578,7 @@ hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsign
 void __thiscall
 hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
 ::insert(hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
-         *this,uint param_1,SimpleCollisionCallbackEntry param_2)
+         *this,uint key,SimpleCollisionCallbackEntry val)
 
 {
   int iVar1;
@@ -634,15 +634,15 @@ hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsign
     }
   }
   pPVar6 = this->m_elem;
-  uVar7 = (param_1 >> 4) * -0x61c8864f & this->m_hashMod;
+  uVar7 = (key >> 4) * -0x61c8864f & this->m_hashMod;
   uVar5 = pPVar6[uVar7].key;
   while (uVar5 != 0xffffffff) {
     uVar7 = uVar7 + 1 & this->m_hashMod;
     uVar5 = pPVar6[uVar7].key;
   }
   this->m_numElems = this->m_numElems + 1;
-  pPVar6[uVar7].key = param_1;
-  this->m_elem[uVar7].val.callback = param_2.callback;
+  pPVar6[uVar7].key = key;
+  this->m_elem[uVar7].val.callback = val.callback;
   return;
 }
 
@@ -654,25 +654,25 @@ hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsign
 
 void __cdecl
 HavokPhysics_SimpleCollisionCallback_RegisterBody
-          (Physics_WorldId param_1,hknpBodyId param_2,
-          _func___cdecl_void_Physics_SimpleCollisionCallback_Data_ptr *param_3)
+          (Physics_WorldId worldId,hknpBodyId bodyId,
+          _func___cdecl_void_Physics_SimpleCollisionCallback_Data_ptr *callback)
 
 {
   hknpWorld *phVar1;
   
   hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
-  ::insert(s_callbackMaps[(int)param_1],param_2.m_serialAndIndex,
-           (SimpleCollisionCallbackEntry)param_3);
-  phVar1 = HavokPhysics_GetWorld(param_1);
+  ::insert(s_callbackMaps[(int)worldId],bodyId.m_serialAndIndex,
+           (SimpleCollisionCallbackEntry)callback);
+  phVar1 = HavokPhysics_GetWorld(worldId);
   if (phVar1 == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicssimplecollisioncallback.cpp"
                        ,0xd6,ASSERT_TYPE_ASSERT,"( world )","%s");
   }
   (**(code **)(*(longlong *)&phVar1->field_0x18 + 0x150))
-            (&phVar1->field_0x18,param_2.m_serialAndIndex,0x80,0);
+            (&phVar1->field_0x18,bodyId.m_serialAndIndex,0x80,0);
   HavokPhysics_SubscribeToEvent
-            (param_1,CONTACT_IMPULSE,param_2,
+            (worldId,CONTACT_IMPULSE,bodyId,
              HavokPhysics_SimpleCollisionCallback_OnContactImpulseEvent,"SimpleCollisionCallback");
   return;
 }
@@ -685,8 +685,8 @@ HavokPhysics_SimpleCollisionCallback_RegisterBody
 
 void __cdecl
 HavokPhysics_SimpleCollisionCallback_UnregisterBody
-          (Physics_WorldId param_1,hknpBodyId param_2,
-          _func___cdecl_void_Physics_SimpleCollisionCallback_Data_ptr *param_3,bool param_4)
+          (Physics_WorldId worldId,hknpBodyId bodyId,
+          _func___cdecl_void_Physics_SimpleCollisionCallback_Data_ptr *callback,bool allowCantFind)
 
 {
   int iVar1;
@@ -705,20 +705,20 @@ HavokPhysics_SimpleCollisionCallback_UnregisterBody
   uint uVar13;
   ulonglong uVar14;
   
-  phVar2 = s_callbackMaps[(int)param_1];
+  phVar2 = s_callbackMaps[(int)worldId];
   pDVar3 = hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
-           ::findKey(phVar2,param_2.m_serialAndIndex);
-  if ((!param_4) && (phVar2->m_hashMod < (int)pDVar3)) {
+           ::findKey(phVar2,bodyId.m_serialAndIndex);
+  if ((!allowCantFind) && (phVar2->m_hashMod < (int)pDVar3)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicssimplecollisioncallback.cpp"
                        ,0xe5,ASSERT_TYPE_ASSERT,
                        "( allowCantFind || s_callbackMaps[worldId]->isValid( it ) )","%s");
   }
-  phVar2 = s_callbackMaps[(int)param_1];
+  phVar2 = s_callbackMaps[(int)worldId];
   iVar1 = phVar2->m_hashMod;
   if (iVar1 < (int)pDVar3) {
 LAB_141ba4027:
-    if (!param_4) {
+    if (!allowCantFind) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicssimplecollisioncallback.cpp"
                          ,0xf8,ASSERT_TYPE_ASSERT,"(allowCantFind)","%s\n\tFailed to find entry");
@@ -728,7 +728,7 @@ LAB_141ba4027:
     pPVar6 = phVar2->m_elem;
 LAB_141ba3fd5:
     iVar11 = (int)pDVar3;
-    if (pPVar6[iVar11].val.callback != param_3) {
+    if (pPVar6[iVar11].val.callback != callback) {
       uVar7 = iVar11 + 1;
       lVar4 = (longlong)(int)uVar7;
       do {
@@ -742,7 +742,7 @@ LAB_141ba4020:
               if ((int)uVar7 <= iVar1) goto LAB_141ba3fd5;
               goto LAB_141ba4027;
             }
-            if (pPVar5->key == param_2.m_serialAndIndex) goto LAB_141ba4020;
+            if (pPVar5->key == bodyId.m_serialAndIndex) goto LAB_141ba4020;
             uVar7 = uVar7 + 1;
             pPVar5 = pPVar5 + 1;
           } while ((int)uVar7 <= iVar1);
@@ -752,9 +752,9 @@ LAB_141ba4020:
       } while( true );
     }
     HavokPhysics_UnsubscribeFromEvent
-              (param_1,CONTACT_IMPULSE,param_2,
+              (worldId,CONTACT_IMPULSE,bodyId,
                HavokPhysics_SimpleCollisionCallback_OnContactImpulseEvent);
-    phVar2 = s_callbackMaps[(int)param_1];
+    phVar2 = s_callbackMaps[(int)worldId];
     phVar2->m_numElems = phVar2->m_numElems + -1;
     phVar2->m_elem[(ulonglong)pDVar3 & 0xffffffff].key = 0xffffffff;
     uVar8 = phVar2->m_hashMod;
@@ -799,7 +799,7 @@ LAB_141ba4020:
 Dummy * __thiscall
 hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
 ::findKey(hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
-          *this,uint param_1)
+          *this,uint key)
 
 {
   uint uVar1;
@@ -807,13 +807,13 @@ hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsign
   uint uVar3;
   
   uVar1 = this->m_hashMod;
-  uVar3 = (param_1 >> 4) * -0x61c8864f & uVar1;
+  uVar3 = (key >> 4) * -0x61c8864f & uVar1;
   uVar2 = this->m_elem[uVar3].key;
   while( true ) {
     if (uVar2 == 0xffffffff) {
       return (Dummy *)(longlong)(int)(uVar1 + 1);
     }
-    if (uVar2 == param_1) break;
+    if (uVar2 == key) break;
     uVar3 = uVar3 + 1 & uVar1;
     uVar2 = this->m_elem[uVar3].key;
   }
@@ -828,7 +828,7 @@ hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsign
 void __thiscall
 hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
 ::remove(hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
-         *this,Dummy *param_1)
+         *this,Dummy *it)
 
 {
   uint uVar1;
@@ -841,27 +841,27 @@ hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsign
   uint uVar8;
   
   this->m_numElems = this->m_numElems + -1;
-  this->m_elem[(ulonglong)param_1 & 0xffffffff].key = 0xffffffff;
+  this->m_elem[(ulonglong)it & 0xffffffff].key = 0xffffffff;
   uVar1 = this->m_hashMod;
   pPVar2 = this->m_elem;
-  uVar6 = uVar1 + (int)param_1 & uVar1;
+  uVar6 = uVar1 + (int)it & uVar1;
   uVar3 = pPVar2[uVar6].key;
   while (uVar3 != 0xffffffff) {
     uVar6 = uVar6 + uVar1 & uVar1;
     uVar3 = pPVar2[uVar6].key;
   }
   uVar5 = uVar6 + 1 & uVar1;
-  uVar6 = (int)param_1 + 1U & uVar1;
+  uVar6 = (int)it + 1U & uVar1;
   uVar7 = (ulonglong)uVar6;
   uVar3 = pPVar2[uVar7].key;
   while (uVar3 != 0xffffffff) {
     uVar3 = (pPVar2[uVar7].key >> 4) * -0x61c8864f & uVar1;
-    uVar8 = (uint)param_1;
+    uVar8 = (uint)it;
     if ((((uVar6 < uVar5) || (uVar3 <= uVar8)) &&
         ((uVar8 <= uVar6 || ((uVar3 <= uVar8 && (uVar6 < uVar3)))))) &&
        ((uVar3 <= uVar8 || (uVar5 <= uVar3)))) {
-      uVar4 = (ulonglong)param_1 & 0xffffffff;
-      param_1 = (Dummy *)(ulonglong)uVar6;
+      uVar4 = (ulonglong)it & 0xffffffff;
+      it = (Dummy *)(ulonglong)uVar6;
       pPVar2[uVar4].key = pPVar2[uVar7].key;
       this->m_elem[uVar4].val.callback = this->m_elem[uVar7].val.callback;
       this->m_elem[uVar7].key = 0xffffffff;
@@ -883,7 +883,7 @@ hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsign
 hkResult __thiscall
 hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
 ::resizeTable(hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsigned_int>,hkContainerHeapAllocator>
-              *this,int param_1)
+              *this,int newcap)
 
 {
   int iVar1;
@@ -904,7 +904,7 @@ hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsign
   phVar3 = hkMemHeapAllocator();
   pPVar4 = (Pair *)(**(code **)((longlong)*phVar3 + 8))(phVar3,in_R8D << 4);
   if (pPVar4 == (Pair *)0x0) {
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0x80040200;
+    *(undefined4 *)CONCAT44(in_register_00000014,newcap) = 0x80040200;
   }
   else {
     uVar7 = 0;
@@ -934,9 +934,9 @@ hkMultiMap<unsigned_int,SimpleCollisionCallbackEntry,hkMultiMapOperations<unsign
     if (-1 < iVar1) {
       (**(code **)((longlong)*phVar3 + 0x10))(phVar3,pPVar2,iVar8 * 0x10);
     }
-    *(undefined4 *)CONCAT44(in_register_00000014,param_1) = 0;
+    *(undefined4 *)CONCAT44(in_register_00000014,newcap) = 0;
   }
-  return (hkResult)param_1;
+  return (hkResult)newcap;
 }
 
 

@@ -30,7 +30,7 @@ bool __cdecl CG_ClientNetPerf_IsSystemEnabled(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_ClientNetPerf_Reset(LocalClientNum_t param_1)
+void __cdecl CG_ClientNetPerf_Reset(LocalClientNum_t localClientNum)
 
 {
   memset(s_clientNetPerfInfo,0,0x408);
@@ -79,19 +79,19 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_ClientNetPerf_AddFrameInfo(cg_t *param_1)
+void __cdecl CG_ClientNetPerf_AddFrameInfo(cg_t *cgameGlob)
 
 {
   bool bVar1;
   
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_net_perf_mp.cpp",
                        0x24,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
   bVar1 = CG_ClientNetPerf_IsSystemEnabled();
   if (bVar1) {
-    if (LOCAL_CLIENT_1 < param_1->localClientNum) {
+    if (LOCAL_CLIENT_1 < cgameGlob->localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_net_perf_mp.cpp"
                          ,0x2a,ASSERT_TYPE_ASSERT,
@@ -99,11 +99,11 @@ void __cdecl CG_ClientNetPerf_AddFrameInfo(cg_t *param_1)
                          "cgameGlob->localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    s_clientNetPerfInfo[(int)param_1->localClientNum].frameSamples
-    [s_clientNetPerfInfo[(int)param_1->localClientNum].frameCount & 0x7f] =
-         param_1->time - param_1->latestSnapshotTime;
-    s_clientNetPerfInfo[(int)param_1->localClientNum].frameCount =
-         s_clientNetPerfInfo[(int)param_1->localClientNum].frameCount + 1;
+    s_clientNetPerfInfo[(int)cgameGlob->localClientNum].frameSamples
+    [s_clientNetPerfInfo[(int)cgameGlob->localClientNum].frameCount & 0x7f] =
+         cgameGlob->time - cgameGlob->latestSnapshotTime;
+    s_clientNetPerfInfo[(int)cgameGlob->localClientNum].frameCount =
+         s_clientNetPerfInfo[(int)cgameGlob->localClientNum].frameCount + 1;
   }
   return;
 }
@@ -113,7 +113,9 @@ void __cdecl CG_ClientNetPerf_AddFrameInfo(cg_t *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CG_ClientNetPerf_GetData(LocalClientNum_t param_1,ushort *param_2,ushort *param_3)
+bool __cdecl
+CG_ClientNetPerf_GetData
+          (LocalClientNum_t localClientNum,ushort *outExtrapolationMax,ushort *outInterpolationMax)
 
 {
   bool bVar1;
@@ -124,13 +126,13 @@ bool __cdecl CG_ClientNetPerf_GetData(LocalClientNum_t param_1,ushort *param_2,u
   uint uVar6;
   uint uVar7;
   
-  if (param_2 == (ushort *)0x0) {
+  if (outExtrapolationMax == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_net_perf_mp.cpp",
                        0x34,ASSERT_TYPE_ASSERT,"(outExtrapolationMax)","%s");
   }
-  if (param_3 != (ushort *)0x0) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (outInterpolationMax != (ushort *)0x0) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_net_perf_mp.cpp"
                          ,0x36,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -138,12 +140,12 @@ bool __cdecl CG_ClientNetPerf_GetData(LocalClientNum_t param_1,ushort *param_2,u
                         );
     }
     iVar5 = 0;
-    *param_2 = 0;
-    *param_3 = 0;
-    uVar6 = (uint)*param_2;
+    *outExtrapolationMax = 0;
+    *outInterpolationMax = 0;
+    uVar6 = (uint)*outExtrapolationMax;
     bVar1 = CG_ClientNetPerf_IsSystemEnabled();
-    if ((bVar1) && (0x7f < s_clientNetPerfInfo[(int)param_1].frameCount)) {
-      piVar2 = s_clientNetPerfInfo[(int)param_1].frameSamples + 1;
+    if ((bVar1) && (0x7f < s_clientNetPerfInfo[(int)localClientNum].frameCount)) {
+      piVar2 = s_clientNetPerfInfo[(int)localClientNum].frameSamples + 1;
       lVar4 = 8;
       do {
         uVar7 = ((ClientNetPerfInfo *)(piVar2 + -1))->frameSamples[0];
@@ -229,9 +231,9 @@ bool __cdecl CG_ClientNetPerf_GetData(LocalClientNum_t param_1,ushort *param_2,u
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_net_perf_mp.cpp"
                            ,0x60,ASSERT_TYPE_ASSERT,"(interpolationMax >= 0)","%s");
       }
-      *param_2 = (ushort)uVar6;
+      *outExtrapolationMax = (ushort)uVar6;
       bVar1 = true;
-      *param_3 = (ushort)iVar5;
+      *outInterpolationMax = (ushort)iVar5;
     }
     else {
       bVar1 = false;

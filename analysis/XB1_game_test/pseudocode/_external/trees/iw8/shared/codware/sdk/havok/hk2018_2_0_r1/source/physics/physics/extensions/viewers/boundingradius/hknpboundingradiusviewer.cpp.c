@@ -3,11 +3,11 @@
 // 142FF2200  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/boundingradius/hknpboundingradiusviewer.cpp:20)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hknpBoundingRadiusViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hknpBoundingRadiusViewer::registerViewer(hkProcessFactory *factory)
 
 {
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Physics/Rigid Bodies/Advanced/Bounding Spheres",create,
+                    (factory,"Physics/Rigid Bodies/Advanced/Bounding Spheres",create,
                      (hkProcessRegisterFlags)0x0);
   return;
 }
@@ -18,7 +18,7 @@ void __cdecl hknpBoundingRadiusViewer::registerViewer(hkProcessFactory *param_1)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkProcess * __cdecl
-hknpBoundingRadiusViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+hknpBoundingRadiusViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -33,7 +33,7 @@ hknpBoundingRadiusViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAlloc
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x68);
   phVar3 = (hknpBoundingRadiusViewer *)0x0;
   if (phVar2 != (hknpBoundingRadiusViewer *)0x0) {
-    phVar3 = hknpBoundingRadiusViewer(phVar2,param_1);
+    phVar3 = hknpBoundingRadiusViewer(phVar2,contexts);
   }
   phVar2 = (hknpBoundingRadiusViewer *)&phVar3->field_0x18;
   if (phVar3 == (hknpBoundingRadiusViewer *)0x0) {
@@ -48,13 +48,13 @@ hknpBoundingRadiusViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAlloc
 hknpBoundingRadiusViewer * __thiscall
 hknpBoundingRadiusViewer::hknpBoundingRadiusViewer
           (hknpBoundingRadiusViewer *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkArrayView<hkProcessContext_*> local_18;
   
-  local_18.m_begin = *(hkProcessContext ***)param_1;
-  local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+  local_18.m_begin = *(hkProcessContext ***)contexts;
+  local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
   hknpViewer::hknpViewer((hknpViewer *)this,&local_18);
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = vftable_for_hkProcess_;
@@ -78,7 +78,7 @@ int __thiscall hknpBoundingRadiusViewer::getProcessTag(hknpBoundingRadiusViewer 
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hknpBoundingRadiusViewer::step(hknpBoundingRadiusViewer *this,float param_1)
+void __thiscall hknpBoundingRadiusViewer::step(hknpBoundingRadiusViewer *this,float deltaTime)
 
 {
   longlong lVar1;
@@ -95,8 +95,8 @@ void __thiscall hknpBoundingRadiusViewer::step(hknpBoundingRadiusViewer *this,fl
   longlong lVar11;
   undefined1 auVar12 [16];
   undefined1 in_register_00001244 [60];
-  float fVar13;
-  undefined1 auVar14 [64];
+  float deltaTime_00;
+  undefined1 auVar13 [64];
   undefined1 auStackY_178 [32];
   uint local_138;
   uint local_134;
@@ -108,19 +108,19 @@ void __thiscall hknpBoundingRadiusViewer::step(hknpBoundingRadiusViewer *this,fl
   hkDisplaySphere local_f8;
   ulonglong local_58;
   
-  auVar14._4_60_ = in_register_00001244;
-  auVar14._0_4_ = param_1;
+  auVar13._4_60_ = in_register_00001244;
+  auVar13._0_4_ = deltaTime;
   local_58 = __security_cookie ^ (ulonglong)auStackY_178;
-  auVar14 = ZEXT1664(auVar14._0_16_);
+  auVar13 = ZEXT1664(auVar13._0_16_);
   local_120 = this;
   this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  fVar13 = auVar14._0_4_;
+  deltaTime_00 = auVar13._0_4_;
   local_130 = this_00;
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TtBoundingRadiusViewer");
-    fVar13 = auVar14._0_4_;
+    deltaTime_00 = auVar13._0_4_;
   }
-  hknpViewer::step((hknpViewer *)this,fVar13);
+  hknpViewer::step((hknpViewer *)this,deltaTime_00);
   lVar11 = *(longlong *)&this->field_0x40;
   local_118 = lVar11;
   if (lVar11 != 0) {

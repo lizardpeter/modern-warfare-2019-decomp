@@ -2,10 +2,11 @@
 
 // 1422E4BF0  R_GetConstantLayoutName  (gfx_d3d/r_material_consts.cpp:961)
 
-char * __cdecl R_GetConstantLayoutName(MaterialConstantLayout param_1)
+char * __cdecl R_GetConstantLayoutName(MaterialConstantLayout precompiledIndex)
 
 {
-  if (MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_COMBINED_CUTOUT_LMAP_TESS_VERT_LAYER_MASK < param_1) {
+  if (MTL_CONSTANT_LAYOUT_SUPERTERRAIN_GPUGEN_COMBINED_CUTOUT_LMAP_TESS_VERT_LAYER_MASK <
+      precompiledIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_consts.cpp",0x3c2,
                        ASSERT_TYPE_ASSERT,
@@ -14,16 +15,16 @@ char * __cdecl R_GetConstantLayoutName(MaterialConstantLayout param_1)
                        "precompiledIndex doesn\'t index ARRAY_COUNT( s_precompiledIndexNames )\n\t%i not in [0, %i)"
                       );
   }
-  return s_precompiledIndexNames[param_1];
+  return s_precompiledIndexNames[precompiledIndex];
 }
 
 
 // 1422E4B80  R_GetConstantBufferName  (gfx_d3d/r_material_consts.cpp:968)
 
-char * __cdecl R_GetConstantBufferName(uint param_1)
+char * __cdecl R_GetConstantBufferName(uint constantBuffer)
 
 {
-  if (2 < param_1) {
+  if (2 < constantBuffer) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_consts.cpp",0x3c9,
                        ASSERT_TYPE_ASSERT,
@@ -32,16 +33,16 @@ char * __cdecl R_GetConstantBufferName(uint param_1)
                        "constantBuffer doesn\'t index ARRAY_COUNT( s_constantBufferName )\n\t%i not in [0, %i)"
                       );
   }
-  return s_constantBufferName[param_1];
+  return s_constantBufferName[constantBuffer];
 }
 
 
 // 1422E4770  R_GetCodeConstantName  (gfx_d3d/r_material_consts.cpp:975)
 
-char * __cdecl R_GetCodeConstantName(uint param_1)
+char * __cdecl R_GetCodeConstantName(uint codeConstant)
 
 {
-  if (0xad < param_1) {
+  if (0xad < codeConstant) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_consts.cpp",0x3d0,
                        ASSERT_TYPE_ASSERT,
@@ -50,16 +51,16 @@ char * __cdecl R_GetCodeConstantName(uint param_1)
                        "codeConstant doesn\'t index ARRAY_COUNT( s_codeConstantName )\n\t%i not in [0, %i)"
                       );
   }
-  return s_codeConstantName[param_1];
+  return s_codeConstantName[codeConstant];
 }
 
 
 // 1422E4B10  R_GetCodeTextureName  (gfx_d3d/r_material_consts.cpp:982)
 
-char * __cdecl R_GetCodeTextureName(uint param_1)
+char * __cdecl R_GetCodeTextureName(uint codeTexture)
 
 {
-  if (0x55 < param_1) {
+  if (0x55 < codeTexture) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_consts.cpp",0x3d7,
                        ASSERT_TYPE_ASSERT,
@@ -68,16 +69,16 @@ char * __cdecl R_GetCodeTextureName(uint param_1)
                        "codeTexture doesn\'t index ARRAY_COUNT( s_codeTextureName )\n\t%i not in [0, %i)"
                       );
   }
-  return s_codeTextureName[param_1];
+  return s_codeTextureName[codeTexture];
 }
 
 
 // 1422E48C0  R_GetCodePersistentTextureName  (gfx_d3d/r_material_consts.cpp:989)
 
-char * __cdecl R_GetCodePersistentTextureName(uint param_1)
+char * __cdecl R_GetCodePersistentTextureName(uint codePersistentTexture)
 
 {
-  if (0x29 < param_1) {
+  if (0x29 < codePersistentTexture) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_consts.cpp",0x3de,
                        ASSERT_TYPE_ASSERT,
@@ -86,16 +87,16 @@ char * __cdecl R_GetCodePersistentTextureName(uint param_1)
                        "codePersistentTexture doesn\'t index ARRAY_COUNT( s_codePersistentTextureName )\n\t%i not in [0, %i)"
                       );
   }
-  return s_codePersistentTextureName[param_1];
+  return s_codePersistentTextureName[codePersistentTexture];
 }
 
 
 // 1422E4700  R_GetCodeBufferName  (gfx_d3d/r_material_consts.cpp:996)
 
-char * __cdecl R_GetCodeBufferName(uint param_1)
+char * __cdecl R_GetCodeBufferName(uint codeBuffer)
 
 {
-  if (0x33 < param_1) {
+  if (0x33 < codeBuffer) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_consts.cpp",0x3e5,
                        ASSERT_TYPE_ASSERT,
@@ -104,16 +105,16 @@ char * __cdecl R_GetCodeBufferName(uint param_1)
                        "codeBuffer doesn\'t index ARRAY_COUNT( s_codeBufferName )\n\t%i not in [0, %i)"
                       );
   }
-  return s_codeBufferName[param_1];
+  return s_codeBufferName[codeBuffer];
 }
 
 
 // 1422E4850  R_GetCodePersistentBufferName  (gfx_d3d/r_material_consts.cpp:1003)
 
-char * __cdecl R_GetCodePersistentBufferName(uint param_1)
+char * __cdecl R_GetCodePersistentBufferName(uint codePersistentBuffer)
 
 {
-  if (0x28 < param_1) {
+  if (0x28 < codePersistentBuffer) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_consts.cpp",0x3ec,
                        ASSERT_TYPE_ASSERT,
@@ -122,17 +123,17 @@ char * __cdecl R_GetCodePersistentBufferName(uint param_1)
                        "codePersistentBuffer doesn\'t index ARRAY_COUNT( s_codePersistentBufferName )\n\t%i not in [0, %i)"
                       );
   }
-  return s_codePersistentBufferName[param_1];
+  return s_codePersistentBufferName[codePersistentBuffer];
 }
 
 
 // 1422E4930  R_GetCodeRWBufferName  (gfx_d3d/r_material_consts.cpp:1010)
 // global s_codeRWBufferName 148002758 HighGlobal char *[1] (8)
 
-char * __cdecl R_GetCodeRWBufferName(uint param_1)
+char * __cdecl R_GetCodeRWBufferName(uint codeRWBuffer)
 
 {
-  if (param_1 != 0) {
+  if (codeRWBuffer != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_consts.cpp",0x3f3,
                        ASSERT_TYPE_ASSERT,
@@ -148,10 +149,10 @@ char * __cdecl R_GetCodeRWBufferName(uint param_1)
 // 1422E47E0  R_GetCodeDescriptorTableName  (gfx_d3d/r_material_consts.cpp:1018)
 // global s_codeTextureDescriptorArrayName 1480031f8 HighGlobal char *[1] (8)
 
-char * __cdecl R_GetCodeDescriptorTableName(uint param_1)
+char * __cdecl R_GetCodeDescriptorTableName(uint descriptorArrayIndex)
 
 {
-  if (param_1 != 0) {
+  if (descriptorArrayIndex != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_consts.cpp",0x3fb,
                        ASSERT_TYPE_ASSERT,
@@ -166,10 +167,10 @@ char * __cdecl R_GetCodeDescriptorTableName(uint param_1)
 
 // 1422E4C70  R_GetCustomBufferName  (gfx_d3d/r_material_consts.cpp:1026)
 
-char * __cdecl R_GetCustomBufferName(uint param_1)
+char * __cdecl R_GetCustomBufferName(uint customBuffer)
 
 {
-  if (0x11 < param_1) {
+  if (0x11 < customBuffer) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_consts.cpp",0x403,
                        ASSERT_TYPE_ASSERT,
@@ -178,16 +179,16 @@ char * __cdecl R_GetCustomBufferName(uint param_1)
                        "customBuffer doesn\'t index ARRAY_COUNT( s_customBufferName )\n\t%i not in [0, %i)"
                       );
   }
-  return s_customBufferName[param_1];
+  return s_customBufferName[customBuffer];
 }
 
 
 // 1422E4CE0  R_GetCustomSamplerName  (gfx_d3d/r_material_consts.cpp:1033)
 
-char * __cdecl R_GetCustomSamplerName(uint param_1)
+char * __cdecl R_GetCustomSamplerName(uint customSampler)
 
 {
-  if (10 < param_1) {
+  if (10 < customSampler) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_consts.cpp",0x40a,
                        ASSERT_TYPE_ASSERT,
@@ -196,16 +197,16 @@ char * __cdecl R_GetCustomSamplerName(uint param_1)
                        "customSampler doesn\'t index ARRAY_COUNT( s_customSamplerName )\n\t%i not in [0, %i)"
                       );
   }
-  return s_customSamplerName[param_1];
+  return s_customSamplerName[customSampler];
 }
 
 
 // 1422E4D50  R_GetStreamSourceName  (gfx_d3d/r_material_consts.cpp:1040)
 
-char * __cdecl R_GetStreamSourceName(MaterialStreamSource param_1)
+char * __cdecl R_GetStreamSourceName(MaterialStreamSource streamSource)
 
 {
-  if (STREAM_SRC_MAYHEM_CHANNELS < param_1) {
+  if (STREAM_SRC_MAYHEM_CHANNELS < streamSource) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_consts.cpp",0x411,
                        ASSERT_TYPE_ASSERT,
@@ -214,16 +215,16 @@ char * __cdecl R_GetStreamSourceName(MaterialStreamSource param_1)
                        "streamSource doesn\'t index ARRAY_COUNT( s_streamSrcDesc )\n\t%i not in [0, %i)"
                       );
   }
-  return s_streamSrcDesc[param_1].name;
+  return s_streamSrcDesc[streamSource].name;
 }
 
 
 // 1422E4E50  R_GetStreamSourceSemanticName  (gfx_d3d/r_material_consts.cpp:1047)
 
-char * __cdecl R_GetStreamSourceSemanticName(MaterialStreamSource param_1)
+char * __cdecl R_GetStreamSourceSemanticName(MaterialStreamSource streamSource)
 
 {
-  if (STREAM_SRC_MAYHEM_CHANNELS < param_1) {
+  if (STREAM_SRC_MAYHEM_CHANNELS < streamSource) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_consts.cpp",0x418,
                        ASSERT_TYPE_ASSERT,
@@ -232,16 +233,16 @@ char * __cdecl R_GetStreamSourceSemanticName(MaterialStreamSource param_1)
                        "streamSource doesn\'t index ARRAY_COUNT( s_streamSrcDesc )\n\t%i not in [0, %i)"
                       );
   }
-  return s_streamSrcDesc[param_1].semantic;
+  return s_streamSrcDesc[streamSource].semantic;
 }
 
 
 // 1422E4DD0  R_GetStreamSourceSemanticIndex  (gfx_d3d/r_material_consts.cpp:1054)
 
-uint __cdecl R_GetStreamSourceSemanticIndex(MaterialStreamSource param_1)
+uint __cdecl R_GetStreamSourceSemanticIndex(MaterialStreamSource streamSource)
 
 {
-  if (STREAM_SRC_MAYHEM_CHANNELS < param_1) {
+  if (STREAM_SRC_MAYHEM_CHANNELS < streamSource) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material_consts.cpp",0x41f,
                        ASSERT_TYPE_ASSERT,
@@ -250,7 +251,7 @@ uint __cdecl R_GetStreamSourceSemanticIndex(MaterialStreamSource param_1)
                        "streamSource doesn\'t index ARRAY_COUNT( s_streamSrcDesc )\n\t%i not in [0, %i)"
                       );
   }
-  return s_streamSrcDesc[param_1].index;
+  return s_streamSrcDesc[streamSource].index;
 }
 
 
@@ -258,7 +259,7 @@ uint __cdecl R_GetStreamSourceSemanticIndex(MaterialStreamSource param_1)
 
 /* WARNING: Enum "MaterialCodeTexture": Some values do not have unique names */
 
-MaterialCodeTexture __cdecl R_GetCodeTextureIndexFromName(char *param_1)
+MaterialCodeTexture __cdecl R_GetCodeTextureIndexFromName(char *name)
 
 {
   byte bVar1;
@@ -273,7 +274,7 @@ MaterialCodeTexture __cdecl R_GetCodeTextureIndexFromName(char *param_1)
   uVar6 = 0;
 LAB_1422e49dd:
   pbVar4 = (byte *)s_codeTextureName[uVar6];
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -283,7 +284,7 @@ LAB_1422e49dd:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar8 = (longlong)param_1 - (longlong)pbVar4;
+  lVar8 = (longlong)name - (longlong)pbVar4;
   lVar7 = 0x7fffffff;
   do {
     bVar1 = pbVar4[lVar8];

@@ -11,8 +11,7 @@
 
 void __cdecl
 RB_TG_IssueTaskTransitionBarriers
-          (CmdBufState *param_1,GfxTaskInfo *param_2,uint param_3,uint param_4,ulong64 *param_5,
-          uint param_6)
+          (CmdBufState *state,GfxTaskInfo *task,uint begin,uint end,ulong64 *labels,uint taskIndex)
 
 {
   D3D12_RESOURCE_STATES *pDVar1;
@@ -31,12 +30,12 @@ RB_TG_IssueTaskTransitionBarriers
   undefined4 uVar14;
   R_RT_Handle local_48;
   
-  if (param_3 < param_4) {
-    uVar6 = (ulonglong)(param_4 - param_3);
-    lVar5 = (ulonglong)param_3 * 0x14;
+  if (begin < end) {
+    uVar6 = (ulonglong)(end - begin);
+    lVar5 = (ulonglong)begin * 0x14;
     do {
-      pDVar1 = (D3D12_RESOURCE_STATES *)((longlong)&param_2->barriers->field0_0x0 + lVar5);
-      RVar4 = (&param_2->barriers->type)[lVar5];
+      pDVar1 = (D3D12_RESOURCE_STATES *)((longlong)&task->barriers->field0_0x0 + lVar5);
+      RVar4 = (&task->barriers->type)[lVar5];
       if (RVar4 == R_TG_BarrierType_None) {
         local_48._0_4_ = local_48._0_4_ & 0xffff0000;
         uVar9 = 0;
@@ -53,7 +52,7 @@ RB_TG_IssueTaskTransitionBarriers
         uVar14 = local_48.m_tracking.m_location._4_4_;
       }
       else if (RVar4 == R_TG_BarrierType_Color) {
-        pRVar3 = (param_2->rtGroup).m_colorRts + *(byte *)((longlong)pDVar1 + 9);
+        pRVar3 = (task->rtGroup).m_colorRts + *(byte *)((longlong)pDVar1 + 9);
         uVar7 = *(uint *)pRVar3;
         uVar8 = *(undefined4 *)&pRVar3->field_0x4;
         uVar9 = *(uint *)&pRVar3->field_0x8;
@@ -64,17 +63,17 @@ RB_TG_IssueTaskTransitionBarriers
         uVar14 = *(undefined4 *)&pRVar3->field_0x1c;
       }
       else if (RVar4 == R_TG_BarrierType_Depth) {
-        uVar7 = *(uint *)&(param_2->rtGroup).m_depthRt;
-        uVar8 = *(undefined4 *)&(param_2->rtGroup).m_depthRt.field_0x4;
-        uVar9 = *(uint *)&(param_2->rtGroup).m_depthRt.field_0x8;
-        uVar10 = *(undefined4 *)&(param_2->rtGroup).m_depthRt.field_0xc;
-        uVar11 = *(undefined4 *)&(param_2->rtGroup).m_depthRt.field_0x10;
-        uVar12 = *(undefined4 *)&(param_2->rtGroup).m_depthRt.field_0x14;
-        uVar13 = *(undefined4 *)&(param_2->rtGroup).m_depthRt.field_0x18;
-        uVar14 = *(undefined4 *)&(param_2->rtGroup).m_depthRt.field_0x1c;
+        uVar7 = *(uint *)&(task->rtGroup).m_depthRt;
+        uVar8 = *(undefined4 *)&(task->rtGroup).m_depthRt.field_0x4;
+        uVar9 = *(uint *)&(task->rtGroup).m_depthRt.field_0x8;
+        uVar10 = *(undefined4 *)&(task->rtGroup).m_depthRt.field_0xc;
+        uVar11 = *(undefined4 *)&(task->rtGroup).m_depthRt.field_0x10;
+        uVar12 = *(undefined4 *)&(task->rtGroup).m_depthRt.field_0x14;
+        uVar13 = *(undefined4 *)&(task->rtGroup).m_depthRt.field_0x18;
+        uVar14 = *(undefined4 *)&(task->rtGroup).m_depthRt.field_0x1c;
       }
       else {
-        pRVar2 = param_2->attachments + *(byte *)((longlong)pDVar1 + 9);
+        pRVar2 = task->attachments + *(byte *)((longlong)pDVar1 + 9);
         uVar7 = *(uint *)pRVar2;
         uVar8 = *(undefined4 *)&pRVar2->field_0x4;
         uVar9 = (pRVar2->m_tracking).m_allocCounter;
@@ -107,7 +106,7 @@ RB_TG_IssueTaskTransitionBarriers
         local_48._4_4_ = uVar8;
         local_48.m_tracking.m_allocCounter = uVar9;
         local_48.m_tracking._4_4_ = uVar10;
-        R_HW_AddResourceTransition(param_1,&local_48,pDVar1[3],*pDVar1,pDVar1[1],pDVar1[4]);
+        R_HW_AddResourceTransition(state,&local_48,pDVar1[3],*pDVar1,pDVar1[1],pDVar1[4]);
       }
       lVar5 = lVar5 + 0x14;
       uVar6 = uVar6 - 1;
@@ -133,7 +132,7 @@ RB_TG_IssueTaskTransitionBarriers
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl RB_TG_GetConditions(GfxTaskGraph *param_1,GfxViewInfo *param_2,uint param_3)
+uint __cdecl RB_TG_GetConditions(GfxTaskGraph *taskGraph,GfxViewInfo *viewInfo,uint type)
 
 {
   bool bVar1;
@@ -142,14 +141,14 @@ uint __cdecl RB_TG_GetConditions(GfxTaskGraph *param_1,GfxViewInfo *param_2,uint
   
   uVar3 = 0;
   uVar2 = 0;
-  if (param_1->conditionCount[param_3] != 0) {
+  if (taskGraph->conditionCount[type] != 0) {
     do {
-      bVar1 = (*param_1->conditions[param_3][uVar2])(param_2);
+      bVar1 = (*taskGraph->conditions[type][uVar2])(viewInfo);
       if (!bVar1) {
         uVar3 = uVar3 | 1 << ((byte)uVar2 & 0x1f);
       }
       uVar2 = uVar2 + 1;
-    } while (uVar2 < param_1->conditionCount[param_3]);
+    } while (uVar2 < taskGraph->conditionCount[type]);
   }
   return uVar3;
 }
@@ -178,8 +177,8 @@ uint __cdecl RB_TG_GetConditions(GfxTaskGraph *param_1,GfxViewInfo *param_2,uint
 
 void __cdecl
 RB_TG_IssueEndBarriers
-          (CmdBufState *param_1,GfxTaskGraph *param_2,uint param_3,uint param_4,
-          GfxTaskGraphViewInfo *param_5)
+          (CmdBufState *state,GfxTaskGraph *taskGraph,uint permutationIndex,uint conditionDisable,
+          GfxTaskGraphViewInfo *viewInfo)
 
 {
   R_TG_AttachmentFlags RVar1;
@@ -205,7 +204,7 @@ RB_TG_IssueEndBarriers
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_28c8;
-  if (param_2->permutationCount <= param_3) {
+  if (taskGraph->permutationCount <= permutationIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_render_barriers.cpp.h"
                        ,0xa9,ASSERT_TYPE_ASSERT,
@@ -213,8 +212,8 @@ RB_TG_IssueEndBarriers
                        "permutationIndex doesn\'t index taskGraph.permutationCount\n\t%i not in [0, %i)"
                       );
   }
-  uVar9 = param_2->permutations[param_3].endBarrierEnd;
-  uVar3 = param_2->permutations[param_3].endBarrierBegin;
+  uVar9 = taskGraph->permutations[permutationIndex].endBarrierEnd;
+  uVar3 = taskGraph->permutations[permutationIndex].endBarrierBegin;
   uVar12 = uVar9 - uVar3;
   if (0x13f < uVar12) {
                     /* WARNING: Subroutine does not return */
@@ -228,11 +227,11 @@ RB_TG_IssueEndBarriers
   if (uVar9 != uVar3) {
     pRVar11 = local_2848;
     do {
-      uVar6 = param_2->permutations[param_3].endBarrierBegin + uVar10;
-      uVar2 = param_2->endBarrierAttachments[uVar6].resourceIndex;
-      RVar1 = param_2->endBarrierAttachments[uVar6].flags;
+      uVar6 = taskGraph->permutations[permutationIndex].endBarrierBegin + uVar10;
+      uVar2 = taskGraph->endBarrierAttachments[uVar6].resourceIndex;
+      RVar1 = taskGraph->endBarrierAttachments[uVar6].flags;
       if ((RVar1 & R_TG_AttachmentFlag_Array) == R_TG_AttachmentFlag_None) {
-        pRVar7 = param_2->resources[uVar2].handle + param_5->stepIndex;
+        pRVar7 = taskGraph->resources[uVar2].handle + viewInfo->stepIndex;
         uVar13 = *(undefined8 *)pRVar7;
         uVar14 = *(undefined8 *)&pRVar7->m_tracking;
         pcVar15 = (pRVar7->m_tracking).m_name;
@@ -240,21 +239,21 @@ RB_TG_IssueEndBarriers
       }
       else {
         pRVar7 = R_TG_GetRotatedHandle
-                           ((R_RT_Handle *)local_2868,param_2,param_5,(uint)uVar2,RVar1,
-                            (uint)param_2->endBarrierAttachments[uVar6].temporalIndex,
-                            (uint)param_2->endBarrierAttachments[uVar6].pingPongIndex);
+                           ((R_RT_Handle *)local_2868,taskGraph,viewInfo,(uint)uVar2,RVar1,
+                            (uint)taskGraph->endBarrierAttachments[uVar6].temporalIndex,
+                            (uint)taskGraph->endBarrierAttachments[uVar6].pingPongIndex);
         uVar13 = *(undefined8 *)pRVar7;
         uVar14 = *(undefined8 *)&pRVar7->m_tracking;
         pcVar15 = (pRVar7->m_tracking).m_name;
         pcVar16 = (pRVar7->m_tracking).m_location;
       }
-      eVar4 = param_2->resources[uVar2].desc.conditionType;
+      eVar4 = taskGraph->resources[uVar2].desc.conditionType;
       *(undefined8 *)pRVar11 = uVar13;
       *(undefined8 *)&pRVar11->m_tracking = uVar14;
       (pRVar11->m_tracking).m_name = pcVar15;
       (pRVar11->m_tracking).m_location = pcVar16;
       if ((eVar4 == eCondition_RenderTime) &&
-         ((param_2->resources[uVar2].desc.conditionFlag & param_4) != 0)) {
+         ((taskGraph->resources[uVar2].desc.conditionFlag & conditionDisable) != 0)) {
         bVar5 = true;
       }
       else {
@@ -275,9 +274,9 @@ RB_TG_IssueEndBarriers
     if (uVar9 != uVar3) {
       pRVar11 = local_2848;
       do {
-        uVar9 = param_2->permutations[param_3].endBarrierBegin + uVar8;
-        if (param_1->resourceTransitionCount == 0x20) {
-          R_HW_FlushResourceTransitions(param_1);
+        uVar9 = taskGraph->permutations[permutationIndex].endBarrierBegin + uVar8;
+        if (state->resourceTransitionCount == 0x20) {
+          R_HW_FlushResourceTransitions(state);
         }
         uVar2 = pRVar11->m_surfaceID;
         if (uVar2 == 0) {
@@ -296,18 +295,18 @@ RB_TG_IssueEndBarriers
           auStack_2858._0_8_ = (pRVar11->m_tracking).m_name;
           auStack_2858._8_8_ = (pRVar11->m_tracking).m_location;
           R_HW_AddResourceTransition
-                    (param_1,(R_RT_Handle *)local_2868,param_2->endBarriers[uVar9].subresource,
-                     param_2->endBarriers[uVar9].field0_0x0._s_0.stateBefore,
-                     param_2->endBarriers[uVar9].field0_0x0._s_0.stateAfter,
-                     param_2->endBarriers[uVar9].flag);
+                    (state,(R_RT_Handle *)local_2868,taskGraph->endBarriers[uVar9].subresource,
+                     taskGraph->endBarriers[uVar9].field0_0x0._s_0.stateBefore,
+                     taskGraph->endBarriers[uVar9].field0_0x0._s_0.stateAfter,
+                     taskGraph->endBarriers[uVar9].flag);
         }
         uVar8 = uVar8 + 1;
         pRVar11 = pRVar11 + 1;
       } while (uVar8 < uVar12);
     }
   }
-  R_HW_FlushResourceTransitions(param_1);
-  R_GPULabel_Set(param_1,param_2->taskLabels + 0x150,0xffffffff,false);
+  R_HW_FlushResourceTransitions(state);
+  R_GPULabel_Set(state,taskGraph->taskLabels + 0x150,0xffffffff,false);
   return;
 }
 
@@ -333,86 +332,85 @@ RB_TG_IssueEndBarriers
 
 void __cdecl
 RB_TG_IssueTaskBeginBarriers
-          (CmdBufState *param_1,GfxTaskGraph *param_2,GfxTaskInfo *param_3,uint param_4,bool param_5
-          )
+          (CmdBufState *state,GfxTaskGraph *taskGraph,GfxTaskInfo *task,uint renderIndex,
+          bool finished)
 
 {
   bool bVar1;
   uint uVar2;
   uint uVar3;
   ulonglong uVar4;
-  GfxTaskInfo *pGVar5;
-  ushort uVar6;
+  GfxTaskInfo *task_00;
+  ushort uVar5;
   
-  bVar1 = R_IsLockedIfGfxImmediateContext(param_1->device);
+  bVar1 = R_IsLockedIfGfxImmediateContext(state->device);
   if (bVar1) {
-    if ((param_3->flags & R_TG_TaskInfoFlags_AsyncFirst) != R_TG_TaskInfoFlags_None) {
-      R_GPULabel_Set(param_1,param_2->taskLabels +
-                             (*(int *)((longlong)&param_3->_padding_ + 4) + 0x150),
-                     param_3->taskPackedIndex | 0x80000000,false);
-      R_ProfBeginNamedEvent(param_1,"AsyncWaitFrameStart");
-      R_GPULabel_Wait(param_1,param_2->taskLabels + 0x152,param_4,GFX_LABEL_COMPARE_FUNC_EQUAL);
-      R_ProfEndNamedEvent(param_1);
+    if ((task->flags & R_TG_TaskInfoFlags_AsyncFirst) != R_TG_TaskInfoFlags_None) {
+      R_GPULabel_Set(state,taskGraph->taskLabels +
+                           (*(int *)((longlong)&task->_padding_ + 4) + 0x150),
+                     task->taskPackedIndex | 0x80000000,false);
+      R_ProfBeginNamedEvent(state,"AsyncWaitFrameStart");
+      R_GPULabel_Wait(state,taskGraph->taskLabels + 0x152,renderIndex,GFX_LABEL_COMPARE_FUNC_EQUAL);
+      R_ProfEndNamedEvent(state);
     }
-    uVar6 = 0xffff;
-    if (param_3->taskDependencyAsyncPrevIndex != 0xffff) {
-      R_GPULabel_Set(param_1,param_2->taskLabels +
-                             (*(int *)((longlong)&param_3->_padding_ + 4) + 0x150),
-                     param_3->taskPackedIndex | 0x40000000,false);
-      R_ProfBeginNamedEvent(param_1,"AsyncWaitDependency");
-      R_GPULabel_Wait(param_1,param_2->taskLabels + param_3->taskDependencyAsyncPrevIndex,param_4,
+    uVar5 = 0xffff;
+    if (task->taskDependencyAsyncPrevIndex != 0xffff) {
+      R_GPULabel_Set(state,taskGraph->taskLabels +
+                           (*(int *)((longlong)&task->_padding_ + 4) + 0x150),
+                     task->taskPackedIndex | 0x40000000,false);
+      R_ProfBeginNamedEvent(state,"AsyncWaitDependency");
+      R_GPULabel_Wait(state,taskGraph->taskLabels + task->taskDependencyAsyncPrevIndex,renderIndex,
                       GFX_LABEL_COMPARE_FUNC_EQUAL);
-      R_ProfEndNamedEvent(param_1);
+      R_ProfEndNamedEvent(state);
     }
-    R_GPULabel_Set(param_1,param_2->taskLabels +
-                           (*(int *)((longlong)&param_3->_padding_ + 4) + 0x150),
-                   param_3->taskPackedIndex | 0x20000000,false);
-    if (param_3->barrierBatchCount == 1) {
-      if (param_3->barrierAliasing != false) {
-        R_HW_AddResourceAlias(param_1);
+    R_GPULabel_Set(state,taskGraph->taskLabels + (*(int *)((longlong)&task->_padding_ + 4) + 0x150),
+                   task->taskPackedIndex | 0x20000000,false);
+    if (task->barrierBatchCount == 1) {
+      if (task->barrierAliasing != false) {
+        R_HW_AddResourceAlias(state);
       }
-      if (param_2->allowSplitBarriers != false) {
-        uVar6 = param_3->taskDependencyPrevIndex;
+      if (taskGraph->allowSplitBarriers != false) {
+        uVar5 = task->taskDependencyPrevIndex;
       }
       RB_TG_IssueTaskTransitionBarriers
-                (param_1,param_3,0,param_3->barrierEndOffset,param_2->taskLabels,(uint)uVar6);
+                (state,task,0,task->barrierEndOffset,taskGraph->taskLabels,(uint)uVar5);
     }
     else {
       uVar4 = 0;
-      if (param_3->barrierBatchCount != 0) {
+      if (task->barrierBatchCount != 0) {
         do {
-          pGVar5 = param_3 + uVar4;
-          if (*(int *)((longlong)&pGVar5->_padding_ + 4) == 0) {
-            if (pGVar5->barrierAliasing != false) {
-              R_HW_AddResourceAlias(param_1);
+          task_00 = task + uVar4;
+          if (*(int *)((longlong)&task_00->_padding_ + 4) == 0) {
+            if (task_00->barrierAliasing != false) {
+              R_HW_AddResourceAlias(state);
             }
-            if (param_2->allowSplitBarriers == false) {
-              uVar6 = 0xffff;
+            if (taskGraph->allowSplitBarriers == false) {
+              uVar5 = 0xffff;
             }
             else {
-              uVar6 = pGVar5->taskDependencyPrevIndex;
+              uVar5 = task_00->taskDependencyPrevIndex;
             }
             RB_TG_IssueTaskTransitionBarriers
-                      (param_1,pGVar5,0,pGVar5->barrierEndOffset,param_2->taskLabels,(uint)uVar6);
+                      (state,task_00,0,task_00->barrierEndOffset,taskGraph->taskLabels,(uint)uVar5);
           }
           uVar3 = (int)uVar4 + 1;
           uVar4 = (ulonglong)uVar3;
-        } while (uVar3 < param_3->barrierBatchCount);
+        } while (uVar3 < task->barrierBatchCount);
       }
     }
-    R_HW_FlushResourceTransitions(param_1);
-    if (param_5) {
-      R_GPULabel_Set(param_1,param_2->taskLabels +
-                             (*(int *)((longlong)&param_3->_padding_ + 4) + 0x150),
-                     param_3->taskPackedIndex,false);
+    R_HW_FlushResourceTransitions(state);
+    if (finished) {
+      R_GPULabel_Set(state,taskGraph->taskLabels +
+                           (*(int *)((longlong)&task->_padding_ + 4) + 0x150),task->taskPackedIndex,
+                     false);
     }
     uVar3 = (r_tgRenderHangTask->current).integer;
     if ((-1 < (int)uVar3) &&
        (((uVar3 == 0x150 &&
-         (uVar2 = rand(), uVar2 % param_2->taskSharedCount == (uint)param_3->taskSharedIndex)) ||
-        (uVar3 == param_3->taskSharedIndex)))) {
-      param_2->gpuStatusTesting = true;
-      R_GPULabel_Wait(param_1,param_2->taskLabels + 0x152,0,GFX_LABEL_COMPARE_FUNC_EQUAL);
+         (uVar2 = rand(), uVar2 % taskGraph->taskSharedCount == (uint)task->taskSharedIndex)) ||
+        (uVar3 == task->taskSharedIndex)))) {
+      taskGraph->gpuStatusTesting = true;
+      R_GPULabel_Wait(state,taskGraph->taskLabels + 0x152,0,GFX_LABEL_COMPARE_FUNC_EQUAL);
       Dvar_SetInt_Internal(r_tgRenderHangTask,-1);
     }
     return;
@@ -654,18 +652,18 @@ R_TG_GetRotatedHandle
 
 void __cdecl
 RB_TG_IssueTaskBeginBarriers
-          (GfxCmdBufContext *param_1,GfxTaskGraph *param_2,GfxTaskInfo *param_3,
-          GfxTaskGraphViewInfo *param_4,uint param_5)
+          (GfxCmdBufContext *cmdBufContext,GfxTaskGraph *taskGraph,GfxTaskInfo *task,
+          GfxTaskGraphViewInfo *viewInfo,uint renderIndex)
 
 {
   R_RT_Surface *pRVar1;
-  int iVar2;
-  GfxCmdBufState *pGVar3;
-  char *pcVar4;
+  int line;
+  GfxCmdBufState *gfxState;
+  char *expr;
   R_RT_Handle local_28;
   
-  if ((param_3->flags & R_TG_TaskInfoFlags_DisplayRt) == R_TG_TaskInfoFlags_None) {
-    pGVar3 = param_1->state;
+  if ((task->flags & R_TG_TaskInfoFlags_DisplayRt) == R_TG_TaskInfoFlags_None) {
+    gfxState = cmdBufContext->state;
   }
   else {
     if (g_R_RT_globals[0].m_surfaceID == 0) {
@@ -689,12 +687,12 @@ RB_TG_IssueTaskBeginBarriers
     local_28.m_tracking.m_location = g_R_RT_globals[0].m_tracking.m_location;
     if (g_R_RT_globals[0].m_surfaceID == 0) {
       if (g_R_RT_globals[0].m_tracking.m_allocCounter != 0) {
-        pcVar4 = "(!this->m_tracking.m_allocCounter)";
-        iVar2 = 100;
+        expr = "(!this->m_tracking.m_allocCounter)";
+        line = 100;
 LAB_14213cca9:
                     /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",iVar2,
-                           ASSERT_TYPE_ASSERT,pcVar4,"%s");
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",line,
+                           ASSERT_TYPE_ASSERT,expr,"%s");
       }
     }
     else {
@@ -702,26 +700,26 @@ LAB_14213cca9:
       pRVar1 = R_RT_Handle::GetSurface(&local_28);
       if ((pRVar1->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) !=
           R_RT_FlagInternal_None) {
-        iVar2 = 0xd9;
-        pcVar4 = "(!unionHandle.IsValid() || unionHandle.IsColor())";
+        line = 0xd9;
+        expr = "(!unionHandle.IsValid() || unionHandle.IsColor())";
         goto LAB_14213cca9;
       }
     }
-    if (((*(uint *)(param_3->rtGroup).m_colorRts & 0xffff ^ (uint)local_28.m_surfaceID) & 0xffff7fff
-        ) != 0) {
+    if (((*(uint *)(task->rtGroup).m_colorRts & 0xffff ^ (uint)local_28.m_surfaceID) & 0xffff7fff)
+        != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_render_barriers.cpp.h"
                          ,0x102,ASSERT_TYPE_ASSERT,
                          "(task->rtGroup.m_colorRts[0] == R_RT_GetGlobalColor( R_RENDERTARGET_DISPLAY_BUFFER ))"
                          ,"%s");
     }
-    pGVar3 = param_1->state;
-    RB_SetWaitFlipOncePerFrame(pGVar3);
+    gfxState = cmdBufContext->state;
+    RB_SetWaitFlipOncePerFrame(gfxState);
   }
-  RB_TG_IssueTaskBeginBarriers((CmdBufState *)pGVar3,param_2,param_3,param_5,false);
-  R_GPULabel_Set((CmdBufState *)pGVar3,
-                 param_2->taskLabels + (*(int *)((longlong)&param_3->_padding_ + 4) + 0x150),
-                 param_3->taskPackedIndex,false);
+  RB_TG_IssueTaskBeginBarriers((CmdBufState *)gfxState,taskGraph,task,renderIndex,false);
+  R_GPULabel_Set((CmdBufState *)gfxState,
+                 taskGraph->taskLabels + (*(int *)((longlong)&task->_padding_ + 4) + 0x150),
+                 task->taskPackedIndex,false);
   return;
 }
 
@@ -745,18 +743,18 @@ LAB_14213cca9:
 
 void __cdecl
 RB_TG_IssueTaskEndBarriers
-          (CmdBufState *param_1,GfxTaskGraph *param_2,GfxTaskInfo *param_3,uint param_4)
+          (CmdBufState *state,GfxTaskGraph *taskGraph,GfxTaskInfo *task,uint renderIndex)
 
 {
   RB_TG_IssueTaskTransitionBarriers
-            (param_1,param_3,param_3->barrierEndOffset,param_3->barrierCount,param_2->taskLabels,
-             (uint)param_3->taskSharedIndex);
-  R_HW_FlushResourceTransitions(param_1);
-  if (param_3->taskDependencyAsyncNextIndex != 0xffff) {
-    R_GPULabel_Signal(param_1,param_2->taskLabels + param_3->taskSharedIndex,param_4);
+            (state,task,task->barrierEndOffset,task->barrierCount,taskGraph->taskLabels,
+             (uint)task->taskSharedIndex);
+  R_HW_FlushResourceTransitions(state);
+  if (task->taskDependencyAsyncNextIndex != 0xffff) {
+    R_GPULabel_Signal(state,taskGraph->taskLabels + task->taskSharedIndex,renderIndex);
   }
-  if ((param_3->flags & R_TG_TaskInfoFlags_AsyncLast) != R_TG_TaskInfoFlags_None) {
-    R_GPULabel_Set(param_1,param_2->taskLabels + 0x151,0xffffffff,false);
+  if ((task->flags & R_TG_TaskInfoFlags_AsyncLast) != R_TG_TaskInfoFlags_None) {
+    R_GPULabel_Set(state,taskGraph->taskLabels + 0x151,0xffffffff,false);
   }
   return;
 }
@@ -765,7 +763,7 @@ RB_TG_IssueTaskEndBarriers
 // 14213E8B0  RB_TG_WaitPhaseIndex  (gfx_d3d/r_taskgraph_render.cpp:274)
 // global g_R_TG_smpData 151f58510 HighGlobal uint (4)
 
-bool __cdecl RB_TG_WaitPhaseIndex(void *param_1)
+bool __cdecl RB_TG_WaitPhaseIndex(void *__formal)
 
 {
   return g_R_TG_smpData.phaseComplete[g_R_TG_smpData.waitSmpFrame][g_R_TG_smpData.waitPhase] != 0;
@@ -799,8 +797,9 @@ bool __cdecl RB_TG_WaitPhaseIndex(void *param_1)
 
 void __cdecl
 RB_TG_RenderPrologue
-          (GfxCmdBufContext *param_1,GfxTaskGraph *param_2,GfxTaskInfo *param_3,GfxViewInfo *param_4
-          ,uint param_5,R_TG_AsyncComputeState *param_6,ComputeCmdBufState **param_7)
+          (GfxCmdBufContext *cmdBufContext,GfxTaskGraph *taskGraph,GfxTaskInfo *task,
+          GfxViewInfo *viewInfo,uint renderIndex,R_TG_AsyncComputeState *asyncState,
+          ComputeCmdBufState **computeState)
 
 {
   R_RT_ColorHandle *pRVar1;
@@ -808,15 +807,15 @@ RB_TG_RenderPrologue
   ushort uVar3;
   GPUTimerId GVar4;
   GfxCmdBufState *pGVar5;
-  GfxCmdBufSourceState *pGVar6;
-  ComputeCmdBufState *pCVar7;
-  undefined1 *puVar8;
-  bool bVar9;
-  uint uVar10;
-  GfxCmdBufContext *pGVar11;
-  R_RT_Surface *pRVar12;
-  int iVar13;
-  char *pcVar14;
+  GfxCmdBufSourceState *source;
+  ComputeCmdBufState *state;
+  undefined1 *puVar6;
+  bool bVar7;
+  uint uVar8;
+  GfxCmdBufContext *pGVar9;
+  R_RT_Surface *pRVar10;
+  int iVar11;
+  char *expr;
   undefined1 auStackY_e8 [32];
   undefined1 local_b8 [16];
   undefined8 uStack_a8;
@@ -838,105 +837,106 @@ RB_TG_RenderPrologue
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_3->type == R_TG_TaskType_Other) {
-    pGVar5 = param_1->state;
+  if (task->type == R_TG_TaskType_Other) {
+    pGVar5 = cmdBufContext->state;
     R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar5->field_0x550);
-    RB_TG_IssueTaskBeginBarriers((CmdBufState *)pGVar5,param_2,param_3,param_5,true);
+    RB_TG_IssueTaskBeginBarriers((CmdBufState *)pGVar5,taskGraph,task,renderIndex,true);
     R_UnlockIfGfxImmediateContext(*(GfxDevice **)&pGVar5->field_0x550);
-    *param_7 = (ComputeCmdBufState *)pGVar5;
+    *computeState = (ComputeCmdBufState *)pGVar5;
     goto LAB_14213e1a7;
   }
-  if (param_3->type != R_TG_TaskType_Graphics) {
-    if (*(int *)((longlong)&param_3->_padding_ + 4) == 0) {
-      pGVar5 = param_1->state;
-      *param_7 = (ComputeCmdBufState *)pGVar5;
+  if (task->type != R_TG_TaskType_Graphics) {
+    if (*(int *)((longlong)&task->_padding_ + 4) == 0) {
+      pGVar5 = cmdBufContext->state;
+      *computeState = (ComputeCmdBufState *)pGVar5;
       R_LockGfxImmediateContext();
-      R_InitGfxComputeCmdBufState(*param_7,pGVar5);
+      R_InitGfxComputeCmdBufState(*computeState,pGVar5);
     }
     else {
-      *param_7 = &param_6->computeState;
-      uVar10 = param_6->taskCount;
-      if (uVar10 == 0) {
+      *computeState = &asyncState->computeState;
+      uVar8 = asyncState->taskCount;
+      if (uVar8 == 0) {
         R_InitComputeCmdBufState
-                  (&param_6->computeState,(param_4->input).data,COMPUTE_CONTEXT_TYPE_ASYNC_BACKEND);
-        uVar10 = param_6->taskCount;
+                  (&asyncState->computeState,(viewInfo->input).data,
+                   COMPUTE_CONTEXT_TYPE_ASYNC_BACKEND);
+        uVar8 = asyncState->taskCount;
       }
-      param_6->taskCount = uVar10 + 1;
+      asyncState->taskCount = uVar8 + 1;
     }
-    R_ProfBeginNamedEvent((CmdBufState *)*param_7,(char *)param_3->_padding_);
-    Sys_ProfBeginNamedEvent(0xff4169e1,(char *)param_3->_padding_);
-    R_ClearDescriptorCBVs((GfxDescriptorState *)(*param_7)->_padding_);
-    GVar4 = (GPUTimerId)param_3->_padding_;
+    R_ProfBeginNamedEvent((CmdBufState *)*computeState,(char *)task->_padding_);
+    Sys_ProfBeginNamedEvent(0xff4169e1,(char *)task->_padding_);
+    R_ClearDescriptorCBVs((GfxDescriptorState *)(*computeState)->_padding_);
+    GVar4 = (GPUTimerId)task->_padding_;
     if (GVar4 != GPU_TIMER_COUNT) {
       R_GPU_BeginTimer(GVar4);
     }
-    RB_TG_IssueTaskBeginBarriers((CmdBufState *)*param_7,param_2,param_3,param_5,true);
+    RB_TG_IssueTaskBeginBarriers((CmdBufState *)*computeState,taskGraph,task,renderIndex,true);
     goto LAB_14213e1a7;
   }
-  pGVar6 = param_1->source;
-  R_BeginViewInternal(pGVar6,&param_4->sceneDef,(GfxViewParms *)param_4,
-                      &(param_4->field0_0x0)._s_1.prevFrameViewParms);
-  pGVar5 = param_1->state;
-  if ((pGVar6->input).cmdBufWorker) {
+  source = cmdBufContext->source;
+  R_BeginViewInternal(source,&viewInfo->sceneDef,(GfxViewParms *)viewInfo,
+                      &(viewInfo->field0_0x0)._s_1.prevFrameViewParms);
+  pGVar5 = cmdBufContext->state;
+  if ((source->input).cmdBufWorker) {
     R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar5->field_0x550);
     R_InitCmdBufState(pGVar5);
   }
   else {
     R_LockGfxImmediateContext();
-    pGVar11 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_b8);
-    if (pGVar5 != pGVar11->state) {
-      GfxCmdBufState::Copy(pGVar5,pGVar11->state);
+    pGVar9 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_b8);
+    if (pGVar5 != pGVar9->state) {
+      GfxCmdBufState::Copy(pGVar5,pGVar9->state);
     }
   }
   memset(pGVar5->perPrimConstantState,0xff,0x140);
   memset(pGVar5->perObjectConstantState,0xff,0x80);
   memset(pGVar5->stableConstantState,0xff,0x118);
-  *(GfxBackEndData **)&pGVar5->field_0x9c8 = (pGVar6->input).data;
-  R_ProfBeginNamedEvent((CmdBufState *)pGVar5,(char *)param_3->_padding_);
-  Sys_ProfBeginNamedEvent(0xff4169e1,(char *)param_3->_padding_);
-  *param_7 = (ComputeCmdBufState *)pGVar5;
+  *(GfxBackEndData **)&pGVar5->field_0x9c8 = (source->input).data;
+  R_ProfBeginNamedEvent((CmdBufState *)pGVar5,(char *)task->_padding_);
+  Sys_ProfBeginNamedEvent(0xff4169e1,(char *)task->_padding_);
+  *computeState = (ComputeCmdBufState *)pGVar5;
   R_ClearDescriptorCBVs(*(GfxDescriptorState **)&pGVar5->field_0x9b0);
   memset(&pGVar5->field_0x10,0,0x540);
-  GVar4 = (GPUTimerId)param_3->_padding_;
+  GVar4 = (GPUTimerId)task->_padding_;
   if (GVar4 != GPU_TIMER_COUNT) {
     R_GPU_BeginTimer(GVar4);
   }
-  local_78 = param_1->source;
-  pGStack_70 = param_1->state;
+  local_78 = cmdBufContext->source;
+  pGStack_70 = cmdBufContext->state;
   RB_TG_IssueTaskBeginBarriers
-            ((GfxCmdBufContext *)&local_78,param_2,param_3,&param_4->taskGraphViewInfo,param_5);
-  if (param_3->validFunc == false) goto LAB_14213e1a7;
-  if (g_R_TG_defs[(uint)param_3->_padding_].pSetupFunc ==
+            ((GfxCmdBufContext *)&local_78,taskGraph,task,&viewInfo->taskGraphViewInfo,renderIndex);
+  if (task->validFunc == false) goto LAB_14213e1a7;
+  if (g_R_TG_defs[(uint)task->_padding_].pSetupFunc ==
       (_func___cdecl_void_GfxTaskInfo_ptr_GfxViewInfo_ptr *)0x0) {
-    if ((param_3->rtGroup).m_colorRtCount == '\0') {
-      pRVar2 = &(param_3->rtGroup).m_depthRt;
+    if ((task->rtGroup).m_colorRtCount == '\0') {
+      pRVar2 = &(task->rtGroup).m_depthRt;
       local_98 = *(uint *)pRVar2;
-      uStack_94 = *(undefined4 *)&(param_3->rtGroup).m_depthRt.field_0x4;
+      uStack_94 = *(undefined4 *)&(task->rtGroup).m_depthRt.field_0x4;
       local_b8._0_8_ = *(undefined8 *)pRVar2;
       local_78 = *(GfxCmdBufSourceState **)pRVar2;
-      puVar8 = &(param_3->rtGroup).m_depthRt.field_0x8;
-      iVar13 = *(int *)puVar8;
-      uStack_8c = *(undefined4 *)&(param_3->rtGroup).m_depthRt.field_0xc;
-      local_b8._8_8_ = *(undefined8 *)puVar8;
-      pGStack_70 = *(GfxCmdBufState **)puVar8;
-      puVar8 = &(param_3->rtGroup).m_depthRt.field_0x10;
-      uStack_88 = *(undefined4 *)puVar8;
-      uStack_84 = *(undefined4 *)&(param_3->rtGroup).m_depthRt.field_0x14;
-      uStack_a8 = *(char **)puVar8;
-      puVar8 = &(param_3->rtGroup).m_depthRt.field_0x18;
-      uStack_80 = *(undefined4 *)puVar8;
-      uStack_7c = *(undefined4 *)&(param_3->rtGroup).m_depthRt.field_0x1c;
-      uStack_a0 = *(char **)puVar8;
+      puVar6 = &(task->rtGroup).m_depthRt.field_0x8;
+      iVar11 = *(int *)puVar6;
+      uStack_8c = *(undefined4 *)&(task->rtGroup).m_depthRt.field_0xc;
+      local_b8._8_8_ = *(undefined8 *)puVar6;
+      pGStack_70 = *(GfxCmdBufState **)puVar6;
+      puVar6 = &(task->rtGroup).m_depthRt.field_0x10;
+      uStack_88 = *(undefined4 *)puVar6;
+      uStack_84 = *(undefined4 *)&(task->rtGroup).m_depthRt.field_0x14;
+      uStack_a8 = *(char **)puVar6;
+      puVar6 = &(task->rtGroup).m_depthRt.field_0x18;
+      uStack_80 = *(undefined4 *)puVar6;
+      uStack_7c = *(undefined4 *)&(task->rtGroup).m_depthRt.field_0x1c;
+      uStack_a0 = *(char **)puVar6;
       if ((local_98 & 0xffff) != 0) {
         uStack_68 = uStack_88;
         uStack_64 = uStack_84;
         uStack_60 = uStack_80;
         uStack_5c = uStack_7c;
         R_RT_Handle::GetSurface((R_RT_Handle *)local_b8);
-        pRVar12 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b8);
-        if ((pRVar12->m_rtFlagsInternal >> 4 & 1) == 0) {
-          iVar13 = 0x193;
-          pcVar14 = "(!depthRt.IsValid() || depthRt.IsDepth())";
+        pRVar10 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b8);
+        if ((pRVar10->m_rtFlagsInternal >> 4 & 1) == 0) {
+          iVar11 = 0x193;
+          expr = "(!depthRt.IsValid() || depthRt.IsDepth())";
           goto LAB_14213dfe2;
         }
         goto LAB_14213e00e;
@@ -947,46 +947,46 @@ LAB_14213df66:
       uStack_64 = uStack_84;
       uStack_60 = uStack_80;
       uStack_5c = uStack_7c;
-      if (iVar13 != 0) {
+      if (iVar11 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
                            ASSERT_TYPE_ASSERT,"(!this->m_tracking.m_allocCounter)","%s");
       }
     }
     else {
-      pRVar1 = (param_3->rtGroup).m_colorRts;
+      pRVar1 = (task->rtGroup).m_colorRts;
       local_98 = *(uint *)pRVar1;
-      uStack_94 = *(undefined4 *)&(param_3->rtGroup).m_colorRts[0].field_0x4;
+      uStack_94 = *(undefined4 *)&(task->rtGroup).m_colorRts[0].field_0x4;
       local_b8._0_8_ = *(undefined8 *)pRVar1;
       local_78 = *(GfxCmdBufSourceState **)pRVar1;
-      puVar8 = &(param_3->rtGroup).m_colorRts[0].field_0x8;
-      iVar13 = *(int *)puVar8;
-      uStack_8c = *(undefined4 *)&(param_3->rtGroup).m_colorRts[0].field_0xc;
-      local_b8._8_8_ = *(undefined8 *)puVar8;
-      pGStack_70 = *(GfxCmdBufState **)puVar8;
-      puVar8 = &(param_3->rtGroup).m_colorRts[0].field_0x10;
-      uStack_88 = *(undefined4 *)puVar8;
-      uStack_84 = *(undefined4 *)&(param_3->rtGroup).m_colorRts[0].field_0x14;
-      uStack_a8 = *(char **)puVar8;
-      puVar8 = &(param_3->rtGroup).m_colorRts[0].field_0x18;
-      uStack_80 = *(undefined4 *)puVar8;
-      uStack_7c = *(undefined4 *)&(param_3->rtGroup).m_colorRts[0].field_0x1c;
-      uStack_a0 = *(char **)puVar8;
+      puVar6 = &(task->rtGroup).m_colorRts[0].field_0x8;
+      iVar11 = *(int *)puVar6;
+      uStack_8c = *(undefined4 *)&(task->rtGroup).m_colorRts[0].field_0xc;
+      local_b8._8_8_ = *(undefined8 *)puVar6;
+      pGStack_70 = *(GfxCmdBufState **)puVar6;
+      puVar6 = &(task->rtGroup).m_colorRts[0].field_0x10;
+      uStack_88 = *(undefined4 *)puVar6;
+      uStack_84 = *(undefined4 *)&(task->rtGroup).m_colorRts[0].field_0x14;
+      uStack_a8 = *(char **)puVar6;
+      puVar6 = &(task->rtGroup).m_colorRts[0].field_0x18;
+      uStack_80 = *(undefined4 *)puVar6;
+      uStack_7c = *(undefined4 *)&(task->rtGroup).m_colorRts[0].field_0x1c;
+      uStack_a0 = *(char **)puVar6;
       if ((local_98 & 0xffff) == 0) goto LAB_14213df66;
       uStack_68 = uStack_88;
       uStack_64 = uStack_84;
       uStack_60 = uStack_80;
       uStack_5c = uStack_7c;
       R_RT_Handle::GetSurface((R_RT_Handle *)local_b8);
-      pRVar12 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b8);
-      if ((pRVar12->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) !=
+      pRVar10 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b8);
+      if ((pRVar10->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) !=
           R_RT_FlagInternal_None) {
-        iVar13 = 0x18c;
-        pcVar14 = "(!colorRt.IsValid() || colorRt.IsColor())";
+        iVar11 = 0x18c;
+        expr = "(!colorRt.IsValid() || colorRt.IsColor())";
 LAB_14213dfe2:
                     /* WARNING: Subroutine does not return */
-        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",iVar13,
-                           ASSERT_TYPE_ASSERT,pcVar14,"%s");
+        CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",iVar11,
+                           ASSERT_TYPE_ASSERT,expr,"%s");
       }
 LAB_14213e00e:
       local_98 = local_b8._0_4_;
@@ -1002,86 +1002,85 @@ LAB_14213e00e:
     local_b8._8_8_ = CONCAT44(uStack_8c,uStack_90);
     uStack_a8 = (char *)CONCAT44(uStack_84,uStack_88);
     uStack_a0 = (char *)CONCAT44(uStack_7c,uStack_80);
-    bVar9 = R_RT_Handle::IsValid((R_RT_Handle *)local_b8);
-    if (bVar9) {
-      if ((param_3->flags & R_TG_TaskInfoFlags_DisplayRt) == R_TG_TaskInfoFlags_None) {
+    bVar7 = R_RT_Handle::IsValid((R_RT_Handle *)local_b8);
+    if (bVar7) {
+      if ((task->flags & R_TG_TaskInfoFlags_DisplayRt) == R_TG_TaskInfoFlags_None) {
         local_78 = (GfxCmdBufSourceState *)0x0;
-        pRVar12 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b8);
+        pRVar10 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b8);
         pGStack_70 = (GfxCmdBufState *)
-                     CONCAT44(pGStack_70._4_4_,(uint)(pRVar12->m_image).m_base.width);
-        pRVar12 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b8);
+                     CONCAT44(pGStack_70._4_4_,(uint)(pRVar10->m_image).m_base.width);
+        pRVar10 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b8);
         pGStack_70 = (GfxCmdBufState *)
-                     (ulonglong)CONCAT24((pRVar12->m_image).m_base.height,(uint)pGStack_70);
+                     (ulonglong)CONCAT24((pRVar10->m_image).m_base.height,(uint)pGStack_70);
       }
       else {
-        local_78 = *(GfxCmdBufSourceState **)&param_4->displayViewport;
-        pGStack_70 = *(GfxCmdBufState **)&(param_4->displayViewport).width;
+        local_78 = *(GfxCmdBufSourceState **)&viewInfo->displayViewport;
+        pGStack_70 = *(GfxCmdBufState **)&(viewInfo->displayViewport).width;
       }
       local_b8._0_8_ = CONCAT44(uStack_94,local_98);
       local_b8._8_8_ = CONCAT44(uStack_8c,uStack_90);
       uStack_a8 = (char *)CONCAT44(uStack_84,uStack_88);
       uStack_a0 = (char *)CONCAT44(uStack_7c,uStack_80);
-      pRVar12 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b8);
-      uVar3 = (pRVar12->m_image).m_base.height;
-      pRVar12 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b8);
+      pRVar10 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b8);
+      uVar3 = (pRVar10->m_image).m_base.height;
+      pRVar10 = R_RT_Handle::GetSurface((R_RT_Handle *)local_b8);
       R_SetRenderTargetSize
-                (pGVar6,(uint)(pRVar12->m_image).m_base.width,(uint)uVar3,GFX_USE_VIEWPORT_FOR_VIEW)
+                (source,(uint)(pRVar10->m_image).m_base.width,(uint)uVar3,GFX_USE_VIEWPORT_FOR_VIEW)
       ;
-      local_b8._0_8_ = param_1->source;
-      local_b8._8_8_ = param_1->state;
+      local_b8._0_8_ = cmdBufContext->source;
+      local_b8._8_8_ = cmdBufContext->state;
       R_SetRenderTargetsInternal
-                ((GfxCmdBufContext *)local_b8,&param_3->rtGroup,
+                ((GfxCmdBufContext *)local_b8,&task->rtGroup,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_render.cpp(369)");
-      R_SetViewportStruct(pGVar6,(GfxViewport *)&local_78);
+      R_SetViewportStruct(source,(GfxViewport *)&local_78);
       R_SetViewportAndScissorSeparate
-                (param_1->state,(GfxViewport *)&local_78,(GfxViewport *)&local_78);
+                (cmdBufContext->state,(GfxViewport *)&local_78,(GfxViewport *)&local_78);
     }
     else {
-      local_b8._0_8_ = param_1->source;
-      local_b8._8_8_ = param_1->state;
+      local_b8._0_8_ = cmdBufContext->source;
+      local_b8._8_8_ = cmdBufContext->state;
       R_SetRenderTargetsInternal_None
                 ((GfxCmdBufContext *)local_b8,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_render.cpp(374)");
     }
   }
-  if (param_3->discardFlags != '\0') {
-    R_DiscardRtGroup(param_1->state,&param_3->rtGroup,param_3->discardFlags);
+  if (task->discardFlags != '\0') {
+    R_DiscardRtGroup(cmdBufContext->state,&task->rtGroup,task->discardFlags);
   }
-  if (param_3->clearFlags != '\0') {
-    if ((int)param_3->_padding_ != 0x81) {
+  if (task->clearFlags != '\0') {
+    if ((int)task->_padding_ != 0x81) {
       R_GPU_EndTimer();
     }
     R_GPU_BeginTimer(GPU_TIMER_CLEAR_SCREEN);
-    R_ClearRtGroup(param_1->state,&param_3->rtGroup,param_3->clearFlags,'\0',PIPE_FLUSH_FULL);
+    R_ClearRtGroup(cmdBufContext->state,&task->rtGroup,task->clearFlags,'\0',PIPE_FLUSH_FULL);
     R_GPU_EndTimer();
-    GVar4 = (GPUTimerId)param_3->_padding_;
+    GVar4 = (GPUTimerId)task->_padding_;
     if (GVar4 != GPU_TIMER_COUNT) {
       R_GPU_BeginTimer(GVar4);
     }
   }
-  if ((param_3->flags & R_TG_TaskInfoFlags_VrsRt) != R_TG_TaskInfoFlags_None) {
-    pGVar6->isVrs = true;
-    local_b8._0_8_ = param_1->source;
-    local_b8._8_8_ = param_1->state;
-    R_HW_EnableMultiSample((GfxCmdBufContext *)local_b8,((param_4->input).data)->frameCount);
+  if ((task->flags & R_TG_TaskInfoFlags_VrsRt) != R_TG_TaskInfoFlags_None) {
+    source->isVrs = true;
+    local_b8._0_8_ = cmdBufContext->source;
+    local_b8._8_8_ = cmdBufContext->state;
+    R_HW_EnableMultiSample((GfxCmdBufContext *)local_b8,((viewInfo->input).data)->frameCount);
   }
 LAB_14213e1a7:
   if ((r_tgRenderBarrierSafeModeBeginIndex->current).integer <
       (r_tgRenderBarrierSafeModeEndIndex->current).integer) {
-    pCVar7 = *param_7;
-    if (((r_tgRenderBarrierSafeModeBeginIndex->current).integer <=
-         (int)(uint)param_3->taskSharedIndex) &&
-       ((int)(uint)param_3->taskSharedIndex < (r_tgRenderBarrierSafeModeEndIndex->current).integer))
+    state = *computeState;
+    if (((r_tgRenderBarrierSafeModeBeginIndex->current).integer <= (int)(uint)task->taskSharedIndex)
+       && ((int)(uint)task->taskSharedIndex < (r_tgRenderBarrierSafeModeEndIndex->current).integer))
     {
-      if (*(int *)((longlong)&param_3->_padding_ + 4) == 0) {
+      if (*(int *)((longlong)&task->_padding_ + 4) == 0) {
         R_LockGfxImmediateContext();
-        R_HW_AddResourceAlias((CmdBufState *)pCVar7);
-        R_HW_FlushResourceTransitions((CmdBufState *)pCVar7);
+        R_HW_AddResourceAlias((CmdBufState *)state);
+        R_HW_FlushResourceTransitions((CmdBufState *)state);
         R_UnlockGfxImmediateContext();
       }
       else {
-        R_HW_AddResourceAlias((CmdBufState *)pCVar7);
-        R_HW_FlushResourceTransitions((CmdBufState *)pCVar7);
+        R_HW_AddResourceAlias((CmdBufState *)state);
+        R_HW_FlushResourceTransitions((CmdBufState *)state);
       }
     }
   }
@@ -1112,8 +1111,9 @@ LAB_14213e1a7:
 
 void __cdecl
 RB_TG_RenderEpilogue
-          (GfxCmdBufContext *param_1,ComputeCmdBufState *param_2,GfxTaskGraph *param_3,
-          GfxTaskInfo *param_4,GfxViewInfo *param_5,uint param_6,R_TG_AsyncComputeState *param_7)
+          (GfxCmdBufContext *cmdBufContext,ComputeCmdBufState *computeState,GfxTaskGraph *taskGraph,
+          GfxTaskInfo *task,GfxViewInfo *viewInfo,uint renderIndex,
+          R_TG_AsyncComputeState *asyncState)
 
 {
   bool bVar1;
@@ -1125,26 +1125,26 @@ RB_TG_RenderEpilogue
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_4->type == R_TG_TaskType_Other) {
-    pGVar3 = param_1->state;
+  if (task->type == R_TG_TaskType_Other) {
+    pGVar3 = cmdBufContext->state;
     R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar3->field_0x550);
-    RB_TG_IssueTaskEndBarriers((CmdBufState *)pGVar3,param_3,param_4,param_6);
+    RB_TG_IssueTaskEndBarriers((CmdBufState *)pGVar3,taskGraph,task,renderIndex);
     R_UnlockIfGfxImmediateContext(*(GfxDevice **)&pGVar3->field_0x550);
   }
   else {
-    pGVar3 = (GfxCmdBufState *)param_2;
-    if (param_4->type == R_TG_TaskType_Graphics) {
-      pGVar3 = param_1->state;
+    pGVar3 = (GfxCmdBufState *)computeState;
+    if (task->type == R_TG_TaskType_Graphics) {
+      pGVar3 = cmdBufContext->state;
     }
-    RB_TG_IssueTaskEndBarriers((CmdBufState *)pGVar3,param_3,param_4,param_6);
-    if ((int)param_4->_padding_ != 0x81) {
+    RB_TG_IssueTaskEndBarriers((CmdBufState *)pGVar3,taskGraph,task,renderIndex);
+    if ((int)task->_padding_ != 0x81) {
       R_GPU_EndTimer();
     }
     R_ProfEndNamedEvent((CmdBufState *)pGVar3);
     Sys_ProfEndNamedEvent();
-    if (param_4->type == R_TG_TaskType_Graphics) {
-      if ((param_4->flags & R_TG_TaskInfoFlags_VrsRt) != R_TG_TaskInfoFlags_None) {
-        pGVar3 = param_1->state;
+    if (task->type == R_TG_TaskType_Graphics) {
+      if ((task->flags & R_TG_TaskInfoFlags_VrsRt) != R_TG_TaskInfoFlags_None) {
+        pGVar3 = cmdBufContext->state;
         bVar1 = R_IsLockedIfGfxImmediateContext(*(GfxDevice **)&pGVar3->field_0x550);
         if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1161,9 +1161,9 @@ RB_TG_RenderEpilogue
         (**(code **)(**(longlong **)&pGVar3->field_0x550 + 0x200))
                   (*(longlong **)&pGVar3->field_0x550,0);
       }
-      pGVar3 = param_1->state;
+      pGVar3 = cmdBufContext->state;
       R_ResetRenderTargets(pGVar3);
-      if ((param_1->source->input).cmdBufWorker) {
+      if ((cmdBufContext->source->input).cmdBufWorker) {
         R_ShutdownCmdBufState(pGVar3);
         R_UnlockIfGfxImmediateContext(*(GfxDevice **)&pGVar3->field_0x550);
       }
@@ -1176,19 +1176,19 @@ RB_TG_RenderEpilogue
         R_UnlockGfxImmediateContext();
       }
     }
-    else if (*(int *)((longlong)&param_4->_padding_ + 4) == 0) {
-      R_ShutdownGfxComputeCmdBufState(param_2);
+    else if (*(int *)((longlong)&task->_padding_ + 4) == 0) {
+      R_ShutdownGfxComputeCmdBufState(computeState);
       R_UnlockGfxImmediateContext();
     }
-    else if (param_7->taskCount == param_7->taskLimit) {
-      if ((R_TG_AsyncComputeState *)param_2 != param_7) {
+    else if (asyncState->taskCount == asyncState->taskLimit) {
+      if ((R_TG_AsyncComputeState *)computeState != asyncState) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_render.cpp",
                            0x5f,ASSERT_TYPE_ASSERT,"(computeState == &asyncState->computeState)",
                            "%s");
       }
-      R_ShutdownComputeCmdBufState(param_2);
-      param_7->taskCount = 0;
+      R_ShutdownComputeCmdBufState(computeState);
+      asyncState->taskCount = 0;
     }
   }
   if ((r_tgRenderFinishGpu->current).enabled != false) {
@@ -1360,9 +1360,9 @@ R_TG_GetHandleForAttachment
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-R_TG_UnpackTaskInfo(GfxTaskGraph *param_1,uint param_2,GfxTaskGraphViewInfo *param_3,
-                   GfxRenderTargetId param_4,uint param_5,R_RT_Handle *param_6,uint *param_7,
-                   GfxTaskInfo *param_8)
+R_TG_UnpackTaskInfo(GfxTaskGraph *taskGraph,uint taskIndex,GfxTaskGraphViewInfo *viewInfo,
+                   GfxRenderTargetId displayBuffer,uint conditionDisable,R_RT_Handle *attachments,
+                   uint *attachmentCount,GfxTaskInfo *taskInfo)
 
 {
   bool *pbVar1;
@@ -1390,49 +1390,49 @@ R_TG_UnpackTaskInfo(GfxTaskGraph *param_1,uint param_2,GfxTaskGraphViewInfo *par
   R_RT_Handle local_78;
   R_RT_Handle local_58;
   
-  if (param_1->taskCount <= param_2) {
+  if (taskGraph->taskCount <= taskIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_render.cpp",0x216
                        ,ASSERT_TYPE_ASSERT,"(taskIndex < taskGraph.taskCount)","%s");
   }
-  pGVar2 = param_1->tasksPacked + param_2;
+  pGVar2 = taskGraph->tasksPacked + taskIndex;
   uVar6 = pGVar2->taskIndex;
-  param_8->taskPackedIndex = param_2;
-  param_8->taskSharedIndex = pGVar2->taskIndex;
-  param_8->barrierCount = (uint)pGVar2->barrierCount;
-  param_8->barrierBatchCount = (uint)pGVar2->barrierBatchCount;
-  param_8->barrierEndOffset = (uint)pGVar2->barrierEndOffset;
-  if ((param_1->taskShared[uVar6].renderTimeConditionFlag & param_5) == 0) {
-    pGVar3 = param_1->taskShared + uVar6;
+  taskInfo->taskPackedIndex = taskIndex;
+  taskInfo->taskSharedIndex = pGVar2->taskIndex;
+  taskInfo->barrierCount = (uint)pGVar2->barrierCount;
+  taskInfo->barrierBatchCount = (uint)pGVar2->barrierBatchCount;
+  taskInfo->barrierEndOffset = (uint)pGVar2->barrierEndOffset;
+  if ((taskGraph->taskShared[uVar6].renderTimeConditionFlag & conditionDisable) == 0) {
+    pGVar3 = taskGraph->taskShared + uVar6;
     lVar4 = *(longlong *)&pGVar3->typeIndex;
     lVar7 = *(longlong *)&pGVar3->gpuTimer;
     puVar8 = pGVar3->pTaskData;
-    param_8->_padding_ = (longlong)pGVar3->pName;
-    param_8->_padding_ = lVar4;
-    param_8->_padding_ = lVar7;
-    param_8->_padding_ = (longlong)puVar8;
-    lVar4 = *(longlong *)&param_1->taskShared[uVar6].taskDataCount;
-    param_8->pGraphInfo = &param_1->info;
+    taskInfo->_padding_ = (longlong)pGVar3->pName;
+    taskInfo->_padding_ = lVar4;
+    taskInfo->_padding_ = lVar7;
+    taskInfo->_padding_ = (longlong)puVar8;
+    lVar4 = *(longlong *)&taskGraph->taskShared[uVar6].taskDataCount;
+    taskInfo->pGraphInfo = &taskGraph->info;
     uVar18 = 0;
-    param_8->_padding_ = lVar4;
-    param_8->validTask = true;
-    pbVar1 = &param_8->validFunc;
+    taskInfo->_padding_ = lVar4;
+    taskInfo->validTask = true;
+    pbVar1 = &taskInfo->validFunc;
     *pbVar1 = true;
     bVar19 = pGVar2->attachmentCount;
-    param_8->attachmentCount = (uint)bVar19;
-    param_8->attachments = param_6 + *param_7;
+    taskInfo->attachmentCount = (uint)bVar19;
+    taskInfo->attachments = attachments + *attachmentCount;
     if (bVar19 != 0) {
       do {
         pRVar13 = R_TG_GetHandleForAttachment
-                            (&local_78,param_1,(uint)pGVar2->handleOffset + (int)uVar18,param_3,
-                             param_4,param_5,pbVar1);
+                            (&local_78,taskGraph,(uint)pGVar2->handleOffset + (int)uVar18,viewInfo,
+                             displayBuffer,conditionDisable,pbVar1);
         uVar20 = (int)uVar18 + 1;
         uVar11 = *(undefined6 *)&pRVar13->field_0x2;
         uVar17 = (pRVar13->m_tracking).m_allocCounter;
         uVar12 = *(undefined4 *)&(pRVar13->m_tracking).field_0x4;
         pcVar9 = (pRVar13->m_tracking).m_name;
         pcVar10 = (pRVar13->m_tracking).m_location;
-        pRVar14 = param_8->attachments + uVar18;
+        pRVar14 = taskInfo->attachments + uVar18;
         pRVar14->m_surfaceID = pRVar13->m_surfaceID;
         *(undefined6 *)&pRVar14->field_0x2 = uVar11;
         (pRVar14->m_tracking).m_allocCounter = uVar17;
@@ -1440,35 +1440,35 @@ R_TG_UnpackTaskInfo(GfxTaskGraph *param_1,uint param_2,GfxTaskGraphViewInfo *par
         (pRVar14->m_tracking).m_name = pcVar9;
         (pRVar14->m_tracking).m_location = pcVar10;
         uVar18 = (ulonglong)uVar20;
-      } while (uVar20 < param_8->attachmentCount);
+      } while (uVar20 < taskInfo->attachmentCount);
     }
     uVar17 = 0;
-    param_8->clearFlags = pGVar2->clearFlags;
-    param_8->discardFlags = pGVar2->discardFlags;
+    taskInfo->clearFlags = pGVar2->clearFlags;
+    taskInfo->discardFlags = pGVar2->discardFlags;
     RVar5 = pGVar2->flags;
-    param_8->flags = RVar5;
+    taskInfo->flags = RVar5;
     RVar16 = R_TG_TaskType_Graphics;
     if ((RVar5 & R_TG_TaskInfoFlags_GfxDecompress) == R_TG_TaskInfoFlags_None) {
-      RVar16 = g_R_TG_defs[(uint)param_8->_padding_].type;
+      RVar16 = g_R_TG_defs[(uint)taskInfo->_padding_].type;
     }
-    param_8->type = RVar16;
-    (param_8->rtGroup).m_colorRtCount = '\0';
-    *(undefined2 *)&(param_8->rtGroup).m_depthRt = 0;
-    *(undefined4 *)&(param_8->rtGroup).m_depthRt.field_0x8 = 0;
-    *(undefined8 *)&(param_8->rtGroup).m_depthRt.field_0x10 = 0;
-    *(undefined8 *)&(param_8->rtGroup).m_depthRt.field_0x18 = 0;
-    *(undefined2 *)&(param_8->rtGroup).m_vrsRt = 0;
-    *(undefined4 *)&(param_8->rtGroup).m_vrsRt.field_0x8 = 0;
-    *(undefined8 *)&(param_8->rtGroup).m_vrsRt.field_0x10 = 0;
-    *(undefined8 *)&(param_8->rtGroup).m_vrsRt.field_0x18 = 0;
+    taskInfo->type = RVar16;
+    (taskInfo->rtGroup).m_colorRtCount = '\0';
+    *(undefined2 *)&(taskInfo->rtGroup).m_depthRt = 0;
+    *(undefined4 *)&(taskInfo->rtGroup).m_depthRt.field_0x8 = 0;
+    *(undefined8 *)&(taskInfo->rtGroup).m_depthRt.field_0x10 = 0;
+    *(undefined8 *)&(taskInfo->rtGroup).m_depthRt.field_0x18 = 0;
+    *(undefined2 *)&(taskInfo->rtGroup).m_vrsRt = 0;
+    *(undefined4 *)&(taskInfo->rtGroup).m_vrsRt.field_0x8 = 0;
+    *(undefined8 *)&(taskInfo->rtGroup).m_vrsRt.field_0x10 = 0;
+    *(undefined8 *)&(taskInfo->rtGroup).m_vrsRt.field_0x18 = 0;
     bVar19 = pGVar2->rtCount;
     if (bVar19 != 0) {
       if ((pGVar2->flags & R_TG_TaskInfoFlags_DepthRt) != R_TG_TaskInfoFlags_None) {
         bVar19 = bVar19 - 1;
         pRVar14 = R_TG_GetHandleForAttachment
-                            (&local_58,param_1,
+                            (&local_58,taskGraph,
                              (uint)pGVar2->handleOffset + (uint)pGVar2->attachmentCount +
-                             (uint)bVar19,param_3,param_4,param_5,pbVar1);
+                             (uint)bVar19,viewInfo,displayBuffer,conditionDisable,pbVar1);
         local_98._0_4_ = *(undefined4 *)pRVar14;
         local_98._4_4_ = *(undefined4 *)&pRVar14->field_0x4;
         local_98.m_tracking.m_allocCounter = (pRVar14->m_tracking).m_allocCounter;
@@ -1504,25 +1504,25 @@ R_TG_UnpackTaskInfo(GfxTaskGraph *param_1,uint param_2,GfxTaskGraphViewInfo *par
                                "(!unionHandle.IsValid() || unionHandle.IsDepth())","%s");
           }
         }
-        *(ushort *)&(param_8->rtGroup).m_depthRt.field_0x0 = local_98.m_surfaceID;
-        *(undefined2 *)&(param_8->rtGroup).m_depthRt.field_0x2 = local_98._2_2_;
-        *(undefined4 *)&(param_8->rtGroup).m_depthRt.field_0x4 = local_98._4_4_;
-        *(uint *)&(param_8->rtGroup).m_depthRt.field_0x8 = local_98.m_tracking.m_allocCounter;
-        *(undefined4 *)&(param_8->rtGroup).m_depthRt.field_0xc = local_98.m_tracking._4_4_;
-        *(undefined4 *)&(param_8->rtGroup).m_depthRt.field_0x10 = local_98.m_tracking.m_name._0_4_;
-        *(undefined4 *)&(param_8->rtGroup).m_depthRt.field_0x14 = local_98.m_tracking.m_name._4_4_;
-        *(undefined4 *)&(param_8->rtGroup).m_depthRt.field_0x18 =
+        *(ushort *)&(taskInfo->rtGroup).m_depthRt.field_0x0 = local_98.m_surfaceID;
+        *(undefined2 *)&(taskInfo->rtGroup).m_depthRt.field_0x2 = local_98._2_2_;
+        *(undefined4 *)&(taskInfo->rtGroup).m_depthRt.field_0x4 = local_98._4_4_;
+        *(uint *)&(taskInfo->rtGroup).m_depthRt.field_0x8 = local_98.m_tracking.m_allocCounter;
+        *(undefined4 *)&(taskInfo->rtGroup).m_depthRt.field_0xc = local_98.m_tracking._4_4_;
+        *(undefined4 *)&(taskInfo->rtGroup).m_depthRt.field_0x10 = local_98.m_tracking.m_name._0_4_;
+        *(undefined4 *)&(taskInfo->rtGroup).m_depthRt.field_0x14 = local_98.m_tracking.m_name._4_4_;
+        *(undefined4 *)&(taskInfo->rtGroup).m_depthRt.field_0x18 =
              local_98.m_tracking.m_location._0_4_;
-        *(undefined4 *)&(param_8->rtGroup).m_depthRt.field_0x1c =
+        *(undefined4 *)&(taskInfo->rtGroup).m_depthRt.field_0x1c =
              local_98.m_tracking.m_location._4_4_;
       }
       if (bVar19 != 0) {
-        pRVar21 = (param_8->rtGroup).m_colorRts;
+        pRVar21 = (taskInfo->rtGroup).m_colorRts;
         do {
           pRVar14 = R_TG_GetHandleForAttachment
-                              (&local_58,param_1,
-                               (uint)pGVar2->handleOffset + pGVar2->attachmentCount + uVar17,param_3
-                               ,param_4,param_5,pbVar1);
+                              (&local_58,taskGraph,
+                               (uint)pGVar2->handleOffset + pGVar2->attachmentCount + uVar17,
+                               viewInfo,displayBuffer,conditionDisable,pbVar1);
           local_98._0_4_ = *(undefined4 *)pRVar14;
           local_98._4_4_ = *(undefined4 *)&pRVar14->field_0x4;
           local_98.m_tracking.m_allocCounter = (pRVar14->m_tracking).m_allocCounter;
@@ -1572,10 +1572,10 @@ R_TG_UnpackTaskInfo(GfxTaskGraph *param_1,uint param_2,GfxTaskGraphViewInfo *par
           uVar17 = uVar17 + 1;
         } while (uVar17 < bVar19);
       }
-      (param_8->rtGroup).m_colorRtCount = bVar19;
+      (taskInfo->rtGroup).m_colorRtCount = bVar19;
     }
     if (pGVar2->vrsMaskIndex != 0xff) {
-      pRVar14 = param_8->attachments + pGVar2->vrsMaskIndex;
+      pRVar14 = taskInfo->attachments + pGVar2->vrsMaskIndex;
       local_98._0_4_ = *(undefined4 *)pRVar14;
       local_98._4_4_ = *(undefined4 *)&pRVar14->field_0x4;
       local_98.m_tracking.m_allocCounter = (pRVar14->m_tracking).m_allocCounter;
@@ -1612,27 +1612,27 @@ R_TG_UnpackTaskInfo(GfxTaskGraph *param_1,uint param_2,GfxTaskGraphViewInfo *par
                              "%s");
         }
       }
-      *(undefined4 *)&(param_8->rtGroup).m_vrsRt = local_98._0_4_;
-      *(undefined4 *)&(param_8->rtGroup).m_vrsRt.field_0x4 = local_98._4_4_;
-      *(uint *)&(param_8->rtGroup).m_vrsRt.field_0x8 = local_98.m_tracking.m_allocCounter;
-      *(undefined4 *)&(param_8->rtGroup).m_vrsRt.field_0xc = local_98.m_tracking._4_4_;
-      *(undefined4 *)&(param_8->rtGroup).m_vrsRt.field_0x10 = local_98.m_tracking.m_name._0_4_;
-      *(undefined4 *)&(param_8->rtGroup).m_vrsRt.field_0x14 = local_98.m_tracking.m_name._4_4_;
-      *(undefined4 *)&(param_8->rtGroup).m_vrsRt.field_0x18 = local_98.m_tracking.m_location._0_4_;
-      *(undefined4 *)&(param_8->rtGroup).m_vrsRt.field_0x1c = local_98.m_tracking.m_location._4_4_;
+      *(undefined4 *)&(taskInfo->rtGroup).m_vrsRt = local_98._0_4_;
+      *(undefined4 *)&(taskInfo->rtGroup).m_vrsRt.field_0x4 = local_98._4_4_;
+      *(uint *)&(taskInfo->rtGroup).m_vrsRt.field_0x8 = local_98.m_tracking.m_allocCounter;
+      *(undefined4 *)&(taskInfo->rtGroup).m_vrsRt.field_0xc = local_98.m_tracking._4_4_;
+      *(undefined4 *)&(taskInfo->rtGroup).m_vrsRt.field_0x10 = local_98.m_tracking.m_name._0_4_;
+      *(undefined4 *)&(taskInfo->rtGroup).m_vrsRt.field_0x14 = local_98.m_tracking.m_name._4_4_;
+      *(undefined4 *)&(taskInfo->rtGroup).m_vrsRt.field_0x18 = local_98.m_tracking.m_location._0_4_;
+      *(undefined4 *)&(taskInfo->rtGroup).m_vrsRt.field_0x1c = local_98.m_tracking.m_location._4_4_;
     }
-    param_8->barrierDecompressBeginFirst = pGVar2->barrierDecompressBeginFirst;
-    param_8->barrierDecompressBeginLast = pGVar2->barrierDecompressBeginLast;
-    param_8->taskDependencyAsyncPrevIndex = pGVar2->taskDependencyAsyncPrevIndex;
-    param_8->taskDependencyAsyncNextIndex = pGVar2->taskDependencyAsyncNextIndex;
-    param_8->taskDependencyPrevIndex = pGVar2->taskDependencyPrevIndex;
-    param_8->taskDependencyNextIndex = pGVar2->taskDependencyNextIndex;
-    param_8->barrierAliasing = pGVar2->taskDependencyAliasing != 0xffff;
-    param_8->barriers = param_1->taskBarriers + pGVar2->barrierOffset;
-    *param_7 = *param_7 + (uint)pGVar2->attachmentCount + (uint)pGVar2->rtCount;
+    taskInfo->barrierDecompressBeginFirst = pGVar2->barrierDecompressBeginFirst;
+    taskInfo->barrierDecompressBeginLast = pGVar2->barrierDecompressBeginLast;
+    taskInfo->taskDependencyAsyncPrevIndex = pGVar2->taskDependencyAsyncPrevIndex;
+    taskInfo->taskDependencyAsyncNextIndex = pGVar2->taskDependencyAsyncNextIndex;
+    taskInfo->taskDependencyPrevIndex = pGVar2->taskDependencyPrevIndex;
+    taskInfo->taskDependencyNextIndex = pGVar2->taskDependencyNextIndex;
+    taskInfo->barrierAliasing = pGVar2->taskDependencyAliasing != 0xffff;
+    taskInfo->barriers = taskGraph->taskBarriers + pGVar2->barrierOffset;
+    *attachmentCount = *attachmentCount + (uint)pGVar2->attachmentCount + (uint)pGVar2->rtCount;
     return;
   }
-  param_8->validTask = false;
+  taskInfo->validTask = false;
   return;
 }
 
@@ -1658,7 +1658,7 @@ R_TG_UnpackTaskInfo(GfxTaskGraph *param_1,uint param_2,GfxTaskGraphViewInfo *par
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-void __cdecl RB_TG_ClearOnce(GfxCmdBufState *param_1,GfxTaskGraph *param_2,uint param_3)
+void __cdecl RB_TG_ClearOnce(GfxCmdBufState *cmdBufState,GfxTaskGraph *taskGraph,uint viewIndex)
 
 {
   uint *puVar1;
@@ -1728,31 +1728,31 @@ void __cdecl RB_TG_ClearOnce(GfxCmdBufState *param_1,GfxTaskGraph *param_2,uint 
   pGVar13 = (GfxCmdBufState *)0x0;
   local_798 = 0;
   pGVar21 = pGVar13;
-  local_728 = param_3;
-  local_720 = param_1;
-  local_718 = param_2;
-  if (param_2->resourceCount != 0) {
+  local_728 = viewIndex;
+  local_720 = cmdBufState;
+  local_718 = taskGraph;
+  if (taskGraph->resourceCount != 0) {
     do {
-      pGVar15 = param_2;
-      if ((param_2->resources[(longlong)pGVar13].desc.displayFlags & 0x200) != 0) {
-        if (param_2->resources[(longlong)pGVar13].isAliased != false) {
+      pGVar15 = taskGraph;
+      if ((taskGraph->resources[(longlong)pGVar13].desc.displayFlags & 0x200) != 0) {
+        if (taskGraph->resources[(longlong)pGVar13].isAliased != false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_render.cpp"
                              ,0x290,ASSERT_TYPE_ASSERT,"(!res.isAliased)","%s");
         }
-        if ((param_2->resources[(longlong)pGVar13].desc.resourceFlags >> 0x11 & 1) == 0) {
-          if (param_2->resources[(longlong)pGVar13].desc.count < param_2->viewCount) {
+        if ((taskGraph->resources[(longlong)pGVar13].desc.resourceFlags >> 0x11 & 1) == 0) {
+          if (taskGraph->resources[(longlong)pGVar13].desc.count < taskGraph->viewCount) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_render.cpp"
                                ,0x2a2,ASSERT_TYPE_ASSERT,"(res.desc.count >= taskGraph.viewCount)",
                                "%s");
           }
-          uVar10 = param_2->resources[(longlong)pGVar13].desc.count / param_2->viewCount;
-          iVar20 = uVar10 * param_3;
+          uVar10 = taskGraph->resources[(longlong)pGVar13].desc.count / taskGraph->viewCount;
+          iVar20 = uVar10 * viewIndex;
         }
         else {
-          if (param_3 != 0) goto LAB_14213ba0d;
-          uVar10 = param_2->resources[(longlong)pGVar13].desc.count;
+          if (viewIndex != 0) goto LAB_14213ba0d;
+          uVar10 = taskGraph->resources[(longlong)pGVar13].desc.count;
           iVar20 = 0;
         }
         if (uVar10 != 0) {
@@ -1765,11 +1765,11 @@ void __cdecl RB_TG_ClearOnce(GfxCmdBufState *param_1,GfxTaskGraph *param_2,uint 
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_render.cpp"
                                  ,0x2a9,ASSERT_TYPE_ASSERT,"(resourceCount < 32)","%s");
             }
-            uVar5 = *(ulonglong *)param_2->resources[(longlong)pGVar13].handle;
-            uVar6 = *(ulonglong *)&param_2->resources[(longlong)pGVar13].handle[0].m_tracking;
-            pcVar7 = param_2->resources[(longlong)pGVar13].handle[0].m_tracking.m_name;
-            pcVar8 = param_2->resources[(longlong)pGVar13].handle[0].m_tracking.m_location;
-            if (1 < param_2->resources[(longlong)pGVar13].desc.count) {
+            uVar5 = *(ulonglong *)taskGraph->resources[(longlong)pGVar13].handle;
+            uVar6 = *(ulonglong *)&taskGraph->resources[(longlong)pGVar13].handle[0].m_tracking;
+            pcVar7 = taskGraph->resources[(longlong)pGVar13].handle[0].m_tracking.m_name;
+            pcVar8 = taskGraph->resources[(longlong)pGVar13].handle[0].m_tracking.m_location;
+            if (1 < taskGraph->resources[(longlong)pGVar13].desc.count) {
               local_768._0_8_ = uVar5;
               local_768.m_tracking._0_8_ = uVar6;
               local_768.m_tracking.m_name = pcVar7;
@@ -1821,7 +1821,7 @@ void __cdecl RB_TG_ClearOnce(GfxCmdBufState *param_1,GfxTaskGraph *param_2,uint 
               pcVar7 = *(char **)(puVar1 + 4);
               pcVar8 = *(char **)(puVar1 + 6);
             }
-            eVar2 = param_2->resources[(longlong)pGVar13].desc.type;
+            eVar2 = taskGraph->resources[(longlong)pGVar13].desc.type;
             local_448[(longlong)pGVar17 * 4] = uVar5;
             local_448[(longlong)pGVar17 * 4 + 1] = uVar6;
             local_448[(longlong)pGVar17 * 4 + 2] = (ulonglong)pcVar7;
@@ -1837,10 +1837,10 @@ void __cdecl RB_TG_ClearOnce(GfxCmdBufState *param_1,GfxTaskGraph *param_2,uint 
               local_548[(longlong)pGVar17] = DVar11;
             }
             pGVar21 = (GfxCmdBufState *)(ulonglong)(uVar22 + 1);
-            aDStack_4c8[(longlong)pGVar17] = param_2->resources[(longlong)pGVar13].initialState;
+            aDStack_4c8[(longlong)pGVar17] = taskGraph->resources[(longlong)pGVar13].initialState;
             pGVar15 = local_718;
             pGVar17 = pGVar21;
-            param_3 = local_728;
+            viewIndex = local_728;
           } while ((iVar23 - iVar20) + uVar22 + 1 < uVar10);
         }
       }
@@ -1848,7 +1848,7 @@ LAB_14213ba0d:
       lVar16 = 0;
       local_798 = local_798 + 1;
       pGVar13 = (GfxCmdBufState *)(ulonglong)local_798;
-      param_2 = pGVar15;
+      taskGraph = pGVar15;
     } while (local_798 < pGVar15->resourceCount);
     iVar20 = (int)pGVar21;
     if (iVar20 != 0) {
@@ -2150,132 +2150,130 @@ LAB_14213be88:
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-void __cdecl RB_TG_RenderTasks_Internal(RB_TG_RenderTasksInfo *param_1)
+void __cdecl RB_TG_RenderTasks_Internal(RB_TG_RenderTasksInfo *executeTasksInfo)
 
 {
   uint uVar1;
+  uint renderIndex;
   uint uVar2;
-  uint uVar3;
-  GfxCmdBufContext *pGVar4;
-  GfxTaskGraph *pGVar5;
-  GfxBackEndData *pGVar6;
-  GfxViewInfo *pGVar7;
-  uint uVar8;
-  undefined8 uVar9;
+  GfxCmdBufContext *pGVar3;
+  GfxTaskGraph *taskGraph;
+  GfxBackEndData *pGVar4;
+  GfxViewInfo *viewInfo;
+  uint uVar5;
+  undefined8 computeState;
   _func___cdecl_void_ComputeCmdBufState_ptr_GfxTaskInfo_ptr_GfxViewInfo_ptr_GfxBackEndData_ptr
-  *p_Var10;
-  ComputeCmdBufState *pCVar11;
-  uint uVar12;
-  bool *pbVar13;
-  ulonglong uVar14;
+  *p_Var6;
+  ComputeCmdBufState *pCVar7;
+  uint uVar8;
+  bool *pbVar9;
+  ulonglong uVar10;
   undefined1 auStackY_aa8 [32];
   undefined1 local_a58 [32];
   R_TG_AsyncComputeState local_a38;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_aa8;
-  if (param_1 == (RB_TG_RenderTasksInfo *)0x0) {
+  if (executeTasksInfo == (RB_TG_RenderTasksInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_render.cpp",0x2f9
                        ,ASSERT_TYPE_ASSERT,"(executeTasksInfo != nullptr)","%s");
   }
-  uVar1 = param_1->queueMask;
-  pGVar4 = param_1->cmdBufContext;
-  pGVar5 = param_1->taskGraph;
-  pGVar6 = param_1->data;
-  pGVar7 = param_1->viewInfo;
-  uVar14 = (ulonglong)param_1->taskCount;
-  uVar2 = param_1->renderIndex;
+  uVar1 = executeTasksInfo->queueMask;
+  pGVar3 = executeTasksInfo->cmdBufContext;
+  taskGraph = executeTasksInfo->taskGraph;
+  pGVar4 = executeTasksInfo->data;
+  viewInfo = executeTasksInfo->viewInfo;
+  uVar10 = (ulonglong)executeTasksInfo->taskCount;
+  renderIndex = executeTasksInfo->renderIndex;
   local_a38.taskLimit = 1;
   if ((r_tgRenderAsyncBatchSubmit->current).enabled != false) {
     local_a38.taskLimit = 0xffffffff;
   }
   local_a38.taskCount = 0;
-  if (pGVar4 == (GfxCmdBufContext *)0x0) {
+  if (pGVar3 == (GfxCmdBufContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_render.cpp",0x306
                        ,ASSERT_TYPE_ASSERT,"(cmdBufContext != nullptr)","%s");
   }
-  if (param_1->taskInfos == (R_TG_TaskInfos *)0x0) {
+  if (executeTasksInfo->taskInfos == (R_TG_TaskInfos *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_render.cpp",0x307
                        ,ASSERT_TYPE_ASSERT,"(taskInfos != nullptr)","%s");
   }
-  if (pGVar5 == (GfxTaskGraph *)0x0) {
+  if (taskGraph == (GfxTaskGraph *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_render.cpp",0x308
                        ,ASSERT_TYPE_ASSERT,"(taskGraph != nullptr)","%s");
   }
-  if (pGVar6 == (GfxBackEndData *)0x0) {
+  if (pGVar4 == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_render.cpp",0x309
                        ,ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
   }
-  if (pGVar7 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_render.cpp",0x30a
                        ,ASSERT_TYPE_ASSERT,"(viewInfo != nullptr)","%s");
   }
-  if (param_1->taskCount != 0) {
-    pbVar13 = &param_1->taskInfos->infos[0].validTask;
+  if (executeTasksInfo->taskCount != 0) {
+    pbVar9 = &executeTasksInfo->taskInfos->infos[0].validTask;
     do {
-      if (((uVar1 >> (*(uint *)(pbVar13 + -0xee) & 0x1f) & 1) != 0) && (*pbVar13 != false)) {
-        uVar12 = g_R_TG_defs[(uint)*(longlong *)(pbVar13 + -0xf2)].waitPhase;
-        uVar3 = (r_tgRenderForceWaitPhase->current).unsignedInt;
-        if (uVar3 != 0xffffffff) {
-          uVar8 = uVar12;
-          if (uVar12 == 0xffffffff) {
-            uVar8 = 0;
+      if (((uVar1 >> (*(uint *)(pbVar9 + -0xee) & 0x1f) & 1) != 0) && (*pbVar9 != false)) {
+        uVar8 = g_R_TG_defs[(uint)*(longlong *)(pbVar9 + -0xf2)].waitPhase;
+        uVar2 = (r_tgRenderForceWaitPhase->current).unsignedInt;
+        if (uVar2 != 0xffffffff) {
+          uVar5 = uVar8;
+          if (uVar8 == 0xffffffff) {
+            uVar5 = 0;
           }
-          uVar12 = uVar3;
-          if ((int)uVar3 < (int)uVar8) {
-            uVar12 = uVar8;
+          uVar8 = uVar2;
+          if ((int)uVar2 < (int)uVar5) {
+            uVar8 = uVar5;
           }
         }
-        if (uVar12 != 0xffffffff) {
-          g_R_TG_smpData.waitSmpFrame = pGVar6->smpFrame;
-          g_R_TG_smpData.waitPhase = uVar12;
+        if (uVar8 != 0xffffffff) {
+          g_R_TG_smpData.waitSmpFrame = pGVar4->smpFrame;
+          g_R_TG_smpData.waitPhase = uVar8;
           Sys_ProfBeginNamedEvent(0xffffa500,"wait phase ready");
           Sys_ProcessWorkerCmdsWithTimeout(RB_TG_WaitPhaseIndex,(void *)0x0);
           Sys_ProfEndNamedEvent();
         }
-        local_a58._0_8_ = pGVar4->source;
-        local_a58._8_8_ = pGVar4->state;
+        local_a58._0_8_ = pGVar3->source;
+        local_a58._8_8_ = pGVar3->state;
         RB_TG_RenderPrologue
-                  ((GfxCmdBufContext *)local_a58,pGVar5,(GfxTaskInfo *)(pbVar13 + -0xfa),pGVar7,
-                   uVar2,(R_TG_AsyncComputeState *)(local_a58 + 0x20),
+                  ((GfxCmdBufContext *)local_a58,taskGraph,(GfxTaskInfo *)(pbVar9 + -0xfa),viewInfo,
+                   renderIndex,(R_TG_AsyncComputeState *)(local_a58 + 0x20),
                    (ComputeCmdBufState **)(local_a58 + 0x10));
-        uVar9 = local_a58._16_8_;
-        if (pbVar13[1] != false) {
-          p_Var10 = (_func___cdecl_void_ComputeCmdBufState_ptr_GfxTaskInfo_ptr_GfxViewInfo_ptr_GfxBackEndData_ptr
-                     *)g_R_TG_defs[(uint)*(longlong *)(pbVar13 + -0xf2)].pGfxFunc;
-          if (p_Var10 ==
-              (_func___cdecl_void_ComputeCmdBufState_ptr_GfxTaskInfo_ptr_GfxViewInfo_ptr_GfxBackEndData_ptr
-               *)0x0) {
-            p_Var10 = g_R_TG_defs[(uint)*(longlong *)(pbVar13 + -0xf2)].pComputeFunc;
-            pCVar11 = (ComputeCmdBufState *)local_a58._16_8_;
-            if (p_Var10 ==
-                (_func___cdecl_void_ComputeCmdBufState_ptr_GfxTaskInfo_ptr_GfxViewInfo_ptr_GfxBackEndData_ptr
-                 *)0x0) goto LAB_14213e727;
+        computeState = local_a58._16_8_;
+        if (pbVar9[1] != false) {
+          p_Var6 = (_func___cdecl_void_ComputeCmdBufState_ptr_GfxTaskInfo_ptr_GfxViewInfo_ptr_GfxBackEndData_ptr
+                    *)g_R_TG_defs[(uint)*(longlong *)(pbVar9 + -0xf2)].pGfxFunc;
+          if (p_Var6 == (_func___cdecl_void_ComputeCmdBufState_ptr_GfxTaskInfo_ptr_GfxViewInfo_ptr_GfxBackEndData_ptr
+                         *)0x0) {
+            p_Var6 = g_R_TG_defs[(uint)*(longlong *)(pbVar9 + -0xf2)].pComputeFunc;
+            pCVar7 = (ComputeCmdBufState *)local_a58._16_8_;
+            if (p_Var6 == (_func___cdecl_void_ComputeCmdBufState_ptr_GfxTaskInfo_ptr_GfxViewInfo_ptr_GfxBackEndData_ptr
+                           *)0x0) goto LAB_14213e727;
           }
           else {
-            local_a58._0_8_ = pGVar4->source;
-            local_a58._8_8_ = pGVar4->state;
-            pCVar11 = (ComputeCmdBufState *)local_a58;
+            local_a58._0_8_ = pGVar3->source;
+            local_a58._8_8_ = pGVar3->state;
+            pCVar7 = (ComputeCmdBufState *)local_a58;
           }
-          (*p_Var10)(pCVar11,(GfxTaskInfo *)(pbVar13 + -0xfa),pGVar7,pGVar6);
+          (*p_Var6)(pCVar7,(GfxTaskInfo *)(pbVar9 + -0xfa),viewInfo,pGVar4);
         }
 LAB_14213e727:
-        local_a58._0_8_ = pGVar4->source;
-        local_a58._8_8_ = pGVar4->state;
+        local_a58._0_8_ = pGVar3->source;
+        local_a58._8_8_ = pGVar3->state;
         RB_TG_RenderEpilogue
-                  ((GfxCmdBufContext *)local_a58,(ComputeCmdBufState *)uVar9,pGVar5,
-                   (GfxTaskInfo *)(pbVar13 + -0xfa),pGVar7,uVar2,
+                  ((GfxCmdBufContext *)local_a58,(ComputeCmdBufState *)computeState,taskGraph,
+                   (GfxTaskInfo *)(pbVar9 + -0xfa),viewInfo,renderIndex,
                    (R_TG_AsyncComputeState *)(local_a58 + 0x20));
       }
-      pbVar13 = pbVar13 + 0x140;
-      uVar14 = uVar14 - 1;
-    } while (uVar14 != 0);
+      pbVar9 = pbVar9 + 0x140;
+      uVar10 = uVar10 - 1;
+    } while (uVar10 != 0);
   }
   if (local_a38.taskCount != 0) {
     R_ShutdownComputeCmdBufState((ComputeCmdBufState *)(local_a58 + 0x20));
@@ -2309,22 +2307,22 @@ LAB_14213e727:
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
 void __cdecl
-RB_TG_Render(GfxCmdBufContext *param_1,GfxTaskGraph *param_2,GfxViewInfo *param_3,
-            GfxBackEndData *param_4)
+RB_TG_Render(GfxCmdBufContext *cmdBufContext,GfxTaskGraph *taskGraph,GfxViewInfo *viewInfo,
+            GfxBackEndData *data)
 
 {
   long *plVar1;
-  GfxTaskGraphViewInfo *pGVar2;
-  int iVar3;
-  bool bVar4;
-  GfxCmdBufState *pGVar5;
-  GfxBackEndData *pGVar6;
+  GfxTaskGraphViewInfo *viewInfo_00;
+  int iVar2;
+  bool bVar3;
+  GfxCmdBufState *cmdBufState;
+  GfxBackEndData *pGVar4;
+  uint uVar5;
+  ulong64 uVar6;
   uint uVar7;
-  ulong64 uVar8;
-  uint uVar9;
-  uint uVar10;
-  uint uVar11;
-  ulonglong uVar12;
+  uint value;
+  uint uVar8;
+  ulonglong uVar9;
   uint uStack_2f4d8;
   uint uStack_2f4d4;
   uint uStack_2f4d0;
@@ -2336,44 +2334,44 @@ RB_TG_Render(GfxCmdBufContext *param_1,GfxTaskGraph *param_2,GfxViewInfo *param_
   GfxCmdBufContext GStack_2f468;
   R_TG_TaskInfos RStack_2f458;
   
-  g_R_TG_smpData.waitSmpFrame = param_4->smpFrame;
+  g_R_TG_smpData.waitSmpFrame = data->smpFrame;
   g_R_TG_smpData.waitPhase = 3;
-  pGStack_2f4c8 = param_3;
-  pGStack_2f4c0 = param_1;
-  pGStack_2f4b8 = param_4;
+  pGStack_2f4c8 = viewInfo;
+  pGStack_2f4c0 = cmdBufContext;
+  pGStack_2f4b8 = data;
   Sys_ProfBeginNamedEvent(0xffffa500,"wait phase ready");
   Sys_ProcessWorkerCmdsWithTimeout(RB_TG_WaitPhaseIndex,(void *)0x0);
   Sys_ProfEndNamedEvent();
-  uVar7 = (param_3->viewportFeatures).m_taskGraphPermutation;
-  uVar9 = (param_3->taskGraphViewInfo).permutationMask;
-  if (uVar7 == 0xffffffff) {
-    uVar7 = RB_TG_GetConditions(param_2,param_3,0);
-    uVar9 = uVar7 & uVar9;
+  uVar5 = (viewInfo->viewportFeatures).m_taskGraphPermutation;
+  uVar7 = (viewInfo->taskGraphViewInfo).permutationMask;
+  if (uVar5 == 0xffffffff) {
+    uVar5 = RB_TG_GetConditions(taskGraph,viewInfo,0);
+    uVar7 = uVar5 & uVar7;
   }
   else {
-    uVar9 = param_2->permutationCount - 1;
-    if (uVar7 < uVar9) {
-      uVar9 = uVar7;
+    uVar7 = taskGraph->permutationCount - 1;
+    if (uVar5 < uVar7) {
+      uVar7 = uVar5;
     }
   }
-  uStack_2f4d4 = RB_TG_GetConditions(param_2,param_3,1);
-  plVar1 = &param_2->renderIndex;
+  uStack_2f4d4 = RB_TG_GetConditions(taskGraph,viewInfo,1);
+  plVar1 = &taskGraph->renderIndex;
   if (((ulonglong)plVar1 & 3) == 0) {
     LOCK();
-    iVar3 = *plVar1;
+    iVar2 = *plVar1;
     *plVar1 = *plVar1 + 1;
     UNLOCK();
-    uVar10 = iVar3 + 1;
-    g_R_TG_taskGraph.renderHistory[uVar10 & 3].permutationIndex = uVar9;
-    uStack_2f4d0 = uVar10;
+    value = iVar2 + 1;
+    g_R_TG_taskGraph.renderHistory[value & 3].permutationIndex = uVar7;
+    uStack_2f4d0 = value;
     uStack_2f4b0 = Sys_Microseconds();
-    R_InitCmdBufSourceState(param_1->source,&param_3->input);
-    memset(RStack_2f458.infos,0,(ulonglong)param_2->permutations[uVar9].taskCount * 0x140);
-    uVar7 = uStack_2f4d4;
-    uVar12 = 0;
+    R_InitCmdBufSourceState(cmdBufContext->source,&viewInfo->input);
+    memset(RStack_2f458.infos,0,(ulonglong)taskGraph->permutations[uVar7].taskCount * 0x140);
+    uVar5 = uStack_2f4d4;
+    uVar9 = 0;
     uStack_2f4d8 = 0;
-    if (param_2->permutations[uVar9].taskCount != 0) {
-      pGVar2 = &param_3->taskGraphViewInfo;
+    if (taskGraph->permutations[uVar7].taskCount != 0) {
+      viewInfo_00 = &viewInfo->taskGraphViewInfo;
       do {
         if (0xa61 < uStack_2f4d8) {
                     /* WARNING: Subroutine does not return */
@@ -2382,34 +2380,34 @@ RB_TG_Render(GfxCmdBufContext *param_1,GfxTaskGraph *param_2,GfxViewInfo *param_
                              "(attachmentCount < renderData.attachmentLimit - g_R_TG_attachLimit)",
                              "%s");
         }
-        R_TG_UnpackTaskInfo(param_2,param_2->permutations[uVar9].taskBegin + (int)uVar12,pGVar2,
-                            R_RENDERTARGET_DISPLAY_BUFFER,uVar7,RStack_2f458.attachments,
-                            &uStack_2f4d8,RStack_2f458.infos + uVar12);
-        uVar11 = (int)uVar12 + 1;
-        uVar12 = (ulonglong)uVar11;
-        param_3 = pGStack_2f4c8;
-        param_1 = pGStack_2f4c0;
-        uVar10 = uStack_2f4d0;
-      } while (uVar11 < param_2->permutations[uVar9].taskCount);
+        R_TG_UnpackTaskInfo(taskGraph,taskGraph->permutations[uVar7].taskBegin + (int)uVar9,
+                            viewInfo_00,R_RENDERTARGET_DISPLAY_BUFFER,uVar5,RStack_2f458.attachments
+                            ,&uStack_2f4d8,RStack_2f458.infos + uVar9);
+        uVar8 = (int)uVar9 + 1;
+        uVar9 = (ulonglong)uVar8;
+        viewInfo = pGStack_2f4c8;
+        cmdBufContext = pGStack_2f4c0;
+        value = uStack_2f4d0;
+      } while (uVar8 < taskGraph->permutations[uVar7].taskCount);
     }
-    pGVar5 = param_1->state;
-    if ((param_3->taskGraphViewInfo).temporalFrameIndex == 0) {
-      RB_TG_ClearOnce(pGVar5,param_2,param_3->clientIndex);
+    cmdBufState = cmdBufContext->state;
+    if ((viewInfo->taskGraphViewInfo).temporalFrameIndex == 0) {
+      RB_TG_ClearOnce(cmdBufState,taskGraph,viewInfo->clientIndex);
     }
     R_LockGfxImmediateContext();
-    R_GPULabel_Set((CmdBufState *)pGVar5,param_2->taskLabels + 0x152,uVar10,true);
+    R_GPULabel_Set((CmdBufState *)cmdBufState,taskGraph->taskLabels + 0x152,value,true);
     R_UnlockGfxImmediateContext();
-    pGVar6 = pGStack_2f4b8;
+    pGVar4 = pGStack_2f4b8;
     RStack_2f4a8.taskInfos = &RStack_2f458;
     RStack_2f4a8._52_4_ = 0;
     RStack_2f4a8.data = pGStack_2f4b8;
-    RStack_2f4a8.taskCount = param_2->permutations[uVar9].taskCount;
-    bVar4 = (r_tgRenderAsyncWorkerCmd->current).enabled;
-    RStack_2f4a8.cmdBufContext = param_1;
-    RStack_2f4a8.taskGraph = param_2;
-    RStack_2f4a8.viewInfo = param_3;
-    RStack_2f4a8.renderIndex = uVar10;
-    if (bVar4 == false) {
+    RStack_2f4a8.taskCount = taskGraph->permutations[uVar7].taskCount;
+    bVar3 = (r_tgRenderAsyncWorkerCmd->current).enabled;
+    RStack_2f4a8.cmdBufContext = cmdBufContext;
+    RStack_2f4a8.taskGraph = taskGraph;
+    RStack_2f4a8.viewInfo = viewInfo;
+    RStack_2f4a8.renderIndex = value;
+    if (bVar3 == false) {
       RStack_2f4a8.queueMask = 3;
     }
     else {
@@ -2418,27 +2416,27 @@ RB_TG_Render(GfxCmdBufContext *param_1,GfxTaskGraph *param_2,GfxViewInfo *param_
       RStack_2f4a8.queueMask = 1;
     }
     RB_TG_RenderTasks_Internal(&RStack_2f4a8);
-    if (bVar4 != false) {
+    if (bVar3 != false) {
       Sys_WaitWorkerCmdsOfType(WRKCMD_TG_RENDER_TASKS);
     }
     R_LockGfxImmediateContext();
-    GStack_2f468.source = param_1->source;
-    GStack_2f468.state = param_1->state;
+    GStack_2f468.source = cmdBufContext->source;
+    GStack_2f468.state = cmdBufContext->state;
     R_SetRenderTargetsInternal_None
               (&GStack_2f468,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_render.cpp(876)");
     RB_TG_IssueEndBarriers
-              ((CmdBufState *)param_1->state,param_2,uVar9,uStack_2f4d4,&param_3->taskGraphViewInfo)
-    ;
-    uVar8 = R_FlushImmediateContext();
-    pGVar6->endFence = uVar8;
+              ((CmdBufState *)cmdBufContext->state,taskGraph,uVar7,uStack_2f4d4,
+               &viewInfo->taskGraphViewInfo);
+    uVar6 = R_FlushImmediateContext();
+    pGVar4->endFence = uVar6;
     R_UnlockGfxImmediateContext();
-    if ((uVar10 & 0xf) == 0) {
-      uVar8 = Sys_Microseconds();
-      g_R_TG_taskGraph.renderCpuTimeUs = (int)uVar8 - (int)uStack_2f4b0;
+    if ((value & 0xf) == 0) {
+      uVar6 = Sys_Microseconds();
+      g_R_TG_taskGraph.renderCpuTimeUs = (int)uVar6 - (int)uStack_2f4b0;
     }
-    uVar7 = RB_TG_GetConditions(param_2,param_3,0);
-    g_R_TG_taskGraphViewInfo[(int)param_3->clientIndex].permutationMask = uVar7;
+    uVar5 = RB_TG_GetConditions(taskGraph,viewInfo,0);
+    g_R_TG_taskGraphViewInfo[(int)viewInfo->clientIndex].permutationMask = uVar5;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2464,15 +2462,16 @@ RB_TG_Render(GfxCmdBufContext *param_1,GfxTaskGraph *param_2,GfxViewInfo *param_
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_TG_UpdateFrameCount(GfxTaskGraph *param_1,GfxViewInfo *param_2,uint param_3)
+void __cdecl
+R_TG_UpdateFrameCount(GfxTaskGraph *taskGraph,GfxViewInfo *viewInfo,uint permutationIndex)
 
 {
   uint *puVar1;
   LocalClientNum_t LVar2;
   uint uVar3;
   
-  LVar2 = param_2->clientIndex;
-  if (param_1->permutationCount <= param_3) {
+  LVar2 = viewInfo->clientIndex;
+  if (taskGraph->permutationCount <= permutationIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_render.cpp",0xab,
                        ASSERT_TYPE_ASSERT,
@@ -2481,17 +2480,18 @@ void __cdecl R_TG_UpdateFrameCount(GfxTaskGraph *param_1,GfxViewInfo *param_2,ui
                       );
   }
   uVar3 = 0;
-  if (param_1->temporalResourceCount != 0) {
+  if (taskGraph->temporalResourceCount != 0) {
     do {
       puVar1 = g_R_TG_taskGraphViewInfo[(int)LVar2].resourceFrameIndices + uVar3;
-      if ((param_1->permutations[param_3].temporalResourceBits >> (uVar3 & 0x1f) & 1) == 0) {
+      if ((taskGraph->permutations[permutationIndex].temporalResourceBits >> (uVar3 & 0x1f) & 1) ==
+          0) {
         *puVar1 = 0;
       }
       else {
         *puVar1 = *puVar1 + 1;
       }
       uVar3 = uVar3 + 1;
-    } while (uVar3 < param_1->temporalResourceCount);
+    } while (uVar3 < taskGraph->temporalResourceCount);
   }
   g_R_TG_taskGraphViewInfo[(int)LVar2].temporalFrameIndex =
        g_R_TG_taskGraphViewInfo[(int)LVar2].temporalFrameIndex + 1;
@@ -2523,7 +2523,7 @@ void __cdecl R_TG_UpdateFrameCount(GfxTaskGraph *param_1,GfxViewInfo *param_2,ui
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-void __cdecl R_TG_SetupPhase(GfxTaskGraph *param_1,GfxViewInfo *param_2,uint param_3,uint param_4)
+void __cdecl R_TG_SetupPhase(GfxTaskGraph *taskGraph,GfxViewInfo *viewInfo,uint smpFrame,uint phase)
 
 {
   Permutation *pPVar1;
@@ -2545,34 +2545,34 @@ void __cdecl R_TG_SetupPhase(GfxTaskGraph *param_1,GfxViewInfo *param_2,uint par
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_598;
-  uVar9 = (param_2->viewportFeatures).m_taskGraphPermutation;
+  uVar9 = (viewInfo->viewportFeatures).m_taskGraphPermutation;
   if (uVar9 == 0xffffffff) {
-    uVar10 = RB_TG_GetConditions(param_1,param_2,0);
+    uVar10 = RB_TG_GetConditions(taskGraph,viewInfo,0);
   }
   else {
-    uVar10 = param_1->permutationCount - 1;
+    uVar10 = taskGraph->permutationCount - 1;
     if (uVar9 < uVar10) {
       uVar10 = uVar9;
     }
   }
-  pPVar1 = param_1->permutations + uVar10;
-  uVar9 = RB_TG_GetConditions(param_1,param_2,1);
-  if (param_4 == 5) {
-    lVar11 = (longlong)(int)param_2->clientIndex;
+  pPVar1 = taskGraph->permutations + uVar10;
+  uVar9 = RB_TG_GetConditions(taskGraph,viewInfo,1);
+  if (phase == 5) {
+    lVar11 = (longlong)(int)viewInfo->clientIndex;
     uVar10 = 0;
     bVar12 = rg.sceneResDynamic == false;
-    g_R_TG_taskGraphViewInfo[lVar11].viewIndex = param_2->clientIndex;
+    g_R_TG_taskGraphViewInfo[lVar11].viewIndex = viewInfo->clientIndex;
     if (bVar12) {
       g_R_TG_taskGraphViewInfo[lVar11].stepIndex = 0;
     }
     else {
-      GVar2 = (param_2->input).resolution.step;
+      GVar2 = (viewInfo->input).resolution.step;
       uVar10 = 0;
       if (GVar2 != GFX_RESOLUTION_STEP_NONE) {
         uVar10 = (uint)GVar2;
       }
       g_R_TG_taskGraphViewInfo[lVar11].stepIndex = uVar10;
-      if (param_1->dynamicResolutionCount <= uVar10) {
+      if (taskGraph->dynamicResolutionCount <= uVar10) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_render.cpp",
                            0xc4,ASSERT_TYPE_ASSERT,
@@ -2582,106 +2582,106 @@ void __cdecl R_TG_SetupPhase(GfxTaskGraph *param_1,GfxViewInfo *param_2,uint par
     }
     *(uint *)(lVar11 * 200 + 0x15212b4e8 +
              (ulonglong)(g_R_TG_taskGraphViewInfo[lVar11].temporalFrameIndex & 3) * 4) = uVar10;
-    if (param_2->teleported != false || (r_tgRenderClearTemporal->current).enabled != false) {
+    if (viewInfo->teleported != false || (r_tgRenderClearTemporal->current).enabled != false) {
       g_R_TG_taskGraphViewInfo[lVar11].temporalFrameIndex = 0;
       g_R_TG_taskGraphViewInfo[lVar11].permutationMask = 0xffffffff;
       memset(g_R_TG_taskGraphViewInfo + lVar11,0,0x80);
     }
     uVar4 = *(undefined8 *)(g_R_TG_taskGraphViewInfo[lVar11].resourceFrameIndices + 2);
-    *(undefined8 *)(param_2->taskGraphViewInfo).resourceFrameIndices =
+    *(undefined8 *)(viewInfo->taskGraphViewInfo).resourceFrameIndices =
          *(undefined8 *)g_R_TG_taskGraphViewInfo[lVar11].resourceFrameIndices;
-    *(undefined8 *)((param_2->taskGraphViewInfo).resourceFrameIndices + 2) = uVar4;
+    *(undefined8 *)((viewInfo->taskGraphViewInfo).resourceFrameIndices + 2) = uVar4;
     uVar4 = *(undefined8 *)(g_R_TG_taskGraphViewInfo[lVar11].resourceFrameIndices + 6);
-    *(undefined8 *)((param_2->taskGraphViewInfo).resourceFrameIndices + 4) =
+    *(undefined8 *)((viewInfo->taskGraphViewInfo).resourceFrameIndices + 4) =
          *(undefined8 *)(g_R_TG_taskGraphViewInfo[lVar11].resourceFrameIndices + 4);
-    *(undefined8 *)((param_2->taskGraphViewInfo).resourceFrameIndices + 6) = uVar4;
+    *(undefined8 *)((viewInfo->taskGraphViewInfo).resourceFrameIndices + 6) = uVar4;
     uVar4 = *(undefined8 *)(g_R_TG_taskGraphViewInfo[lVar11].resourceFrameIndices + 10);
-    *(undefined8 *)((param_2->taskGraphViewInfo).resourceFrameIndices + 8) =
+    *(undefined8 *)((viewInfo->taskGraphViewInfo).resourceFrameIndices + 8) =
          *(undefined8 *)(g_R_TG_taskGraphViewInfo[lVar11].resourceFrameIndices + 8);
-    *(undefined8 *)((param_2->taskGraphViewInfo).resourceFrameIndices + 10) = uVar4;
+    *(undefined8 *)((viewInfo->taskGraphViewInfo).resourceFrameIndices + 10) = uVar4;
     uVar4 = *(undefined8 *)(g_R_TG_taskGraphViewInfo[lVar11].resourceFrameIndices + 0xe);
-    *(undefined8 *)((param_2->taskGraphViewInfo).resourceFrameIndices + 0xc) =
+    *(undefined8 *)((viewInfo->taskGraphViewInfo).resourceFrameIndices + 0xc) =
          *(undefined8 *)(g_R_TG_taskGraphViewInfo[lVar11].resourceFrameIndices + 0xc);
-    *(undefined8 *)((param_2->taskGraphViewInfo).resourceFrameIndices + 0xe) = uVar4;
+    *(undefined8 *)((viewInfo->taskGraphViewInfo).resourceFrameIndices + 0xe) = uVar4;
     uVar4 = *(undefined8 *)(g_R_TG_taskGraphViewInfo[lVar11].resourceFrameIndices + 0x12);
-    *(undefined8 *)((param_2->taskGraphViewInfo).resourceFrameIndices + 0x10) =
+    *(undefined8 *)((viewInfo->taskGraphViewInfo).resourceFrameIndices + 0x10) =
          *(undefined8 *)(g_R_TG_taskGraphViewInfo[lVar11].resourceFrameIndices + 0x10);
-    *(undefined8 *)((param_2->taskGraphViewInfo).resourceFrameIndices + 0x12) = uVar4;
+    *(undefined8 *)((viewInfo->taskGraphViewInfo).resourceFrameIndices + 0x12) = uVar4;
     uVar4 = *(undefined8 *)(g_R_TG_taskGraphViewInfo[lVar11].resourceFrameIndices + 0x16);
-    *(undefined8 *)((param_2->taskGraphViewInfo).resourceFrameIndices + 0x14) =
+    *(undefined8 *)((viewInfo->taskGraphViewInfo).resourceFrameIndices + 0x14) =
          *(undefined8 *)(g_R_TG_taskGraphViewInfo[lVar11].resourceFrameIndices + 0x14);
-    *(undefined8 *)((param_2->taskGraphViewInfo).resourceFrameIndices + 0x16) = uVar4;
+    *(undefined8 *)((viewInfo->taskGraphViewInfo).resourceFrameIndices + 0x16) = uVar4;
     uVar4 = *(undefined8 *)(g_R_TG_taskGraphViewInfo[lVar11].resourceFrameIndices + 0x1a);
-    *(undefined8 *)((param_2->taskGraphViewInfo).resourceFrameIndices + 0x18) =
+    *(undefined8 *)((viewInfo->taskGraphViewInfo).resourceFrameIndices + 0x18) =
          *(undefined8 *)(g_R_TG_taskGraphViewInfo[lVar11].resourceFrameIndices + 0x18);
-    *(undefined8 *)((param_2->taskGraphViewInfo).resourceFrameIndices + 0x1a) = uVar4;
+    *(undefined8 *)((viewInfo->taskGraphViewInfo).resourceFrameIndices + 0x1a) = uVar4;
     uVar4 = *(undefined8 *)(g_R_TG_taskGraphViewInfo[lVar11].resourceFrameIndices + 0x1e);
-    *(undefined8 *)((param_2->taskGraphViewInfo).resourceFrameIndices + 0x1c) =
+    *(undefined8 *)((viewInfo->taskGraphViewInfo).resourceFrameIndices + 0x1c) =
          *(undefined8 *)(g_R_TG_taskGraphViewInfo[lVar11].resourceFrameIndices + 0x1c);
-    *(undefined8 *)((param_2->taskGraphViewInfo).resourceFrameIndices + 0x1e) = uVar4;
+    *(undefined8 *)((viewInfo->taskGraphViewInfo).resourceFrameIndices + 0x1e) = uVar4;
     uVar10 = g_R_TG_taskGraphViewInfo[lVar11].frameCount;
     uVar3 = g_R_TG_taskGraphViewInfo[lVar11].viewIndex;
     uVar6 = g_R_TG_taskGraphViewInfo[lVar11].permutationMask;
-    (param_2->taskGraphViewInfo).temporalFrameIndex =
+    (viewInfo->taskGraphViewInfo).temporalFrameIndex =
          g_R_TG_taskGraphViewInfo[lVar11].temporalFrameIndex;
-    (param_2->taskGraphViewInfo).frameCount = uVar10;
-    (param_2->taskGraphViewInfo).viewIndex = uVar3;
-    (param_2->taskGraphViewInfo).permutationMask = uVar6;
+    (viewInfo->taskGraphViewInfo).frameCount = uVar10;
+    (viewInfo->taskGraphViewInfo).viewIndex = uVar3;
+    (viewInfo->taskGraphViewInfo).permutationMask = uVar6;
     uVar7 = *(undefined6 *)&g_R_TG_taskGraphViewInfo[lVar11].compressedHandle.field_0x2;
     uVar10 = g_R_TG_taskGraphViewInfo[lVar11].compressedHandle.m_tracking.m_allocCounter;
     uVar8 = *(undefined4 *)&g_R_TG_taskGraphViewInfo[lVar11].compressedHandle.m_tracking.field_0x4;
-    (param_2->taskGraphViewInfo).compressedHandle.m_surfaceID =
+    (viewInfo->taskGraphViewInfo).compressedHandle.m_surfaceID =
          g_R_TG_taskGraphViewInfo[lVar11].compressedHandle.m_surfaceID;
-    *(undefined6 *)&(param_2->taskGraphViewInfo).compressedHandle.field_0x2 = uVar7;
-    (param_2->taskGraphViewInfo).compressedHandle.m_tracking.m_allocCounter = uVar10;
-    *(undefined4 *)&(param_2->taskGraphViewInfo).compressedHandle.m_tracking.field_0x4 = uVar8;
+    *(undefined6 *)&(viewInfo->taskGraphViewInfo).compressedHandle.field_0x2 = uVar7;
+    (viewInfo->taskGraphViewInfo).compressedHandle.m_tracking.m_allocCounter = uVar10;
+    *(undefined4 *)&(viewInfo->taskGraphViewInfo).compressedHandle.m_tracking.field_0x4 = uVar8;
     pcVar5 = g_R_TG_taskGraphViewInfo[lVar11].compressedHandle.m_tracking.m_location;
-    (param_2->taskGraphViewInfo).compressedHandle.m_tracking.m_name =
+    (viewInfo->taskGraphViewInfo).compressedHandle.m_tracking.m_name =
          g_R_TG_taskGraphViewInfo[lVar11].compressedHandle.m_tracking.m_name;
-    (param_2->taskGraphViewInfo).compressedHandle.m_tracking.m_location = pcVar5;
+    (viewInfo->taskGraphViewInfo).compressedHandle.m_tracking.m_location = pcVar5;
     uVar10 = g_R_TG_taskGraphViewInfo[lVar11].stepIndex;
     uVar4 = *(undefined8 *)g_R_TG_taskGraphViewInfo[lVar11].stepIndexHistory;
-    (param_2->taskGraphViewInfo).compressedSubresourceCount =
+    (viewInfo->taskGraphViewInfo).compressedSubresourceCount =
          g_R_TG_taskGraphViewInfo[lVar11].compressedSubresourceCount;
-    (param_2->taskGraphViewInfo).stepIndex = uVar10;
-    *(undefined8 *)(param_2->taskGraphViewInfo).stepIndexHistory = uVar4;
-    *(undefined8 *)((param_2->taskGraphViewInfo).stepIndexHistory + 2) =
+    (viewInfo->taskGraphViewInfo).stepIndex = uVar10;
+    *(undefined8 *)(viewInfo->taskGraphViewInfo).stepIndexHistory = uVar4;
+    *(undefined8 *)((viewInfo->taskGraphViewInfo).stepIndexHistory + 2) =
          *(undefined8 *)(g_R_TG_taskGraphViewInfo[lVar11].stepIndexHistory + 2);
   }
-  else if (param_4 == 6) {
-    R_TG_UpdateFrameCount(param_1,param_2,uVar10);
+  else if (phase == 6) {
+    R_TG_UpdateFrameCount(taskGraph,viewInfo,uVar10);
   }
   uVar10 = pPVar1->taskBegin;
   if (uVar10 < pPVar1->taskEnd) {
     do {
-      uVar3 = param_1->taskShared[param_1->tasksPacked[uVar10].taskIndex].typeIndex;
+      uVar3 = taskGraph->taskShared[taskGraph->tasksPacked[uVar10].taskIndex].typeIndex;
       if ((g_R_TG_defs[uVar3].pSetupFunc !=
            (_func___cdecl_void_GfxTaskInfo_ptr_GfxViewInfo_ptr *)0x0) &&
-         (param_4 == g_R_TG_defs[uVar3].setupPhase)) {
+         (phase == g_R_TG_defs[uVar3].setupPhase)) {
         local_558[0] = 0;
         memset(&local_548,0,0x140);
-        R_TG_UnpackTaskInfo(param_1,uVar10,&param_2->taskGraphViewInfo,
+        R_TG_UnpackTaskInfo(taskGraph,uVar10,&viewInfo->taskGraphViewInfo,
                             R_RENDERTARGET_DISPLAY_BUFFER_FRONTEND,uVar9,local_408,local_558,
                             &local_548);
-        (*g_R_TG_defs[(uint)local_548._padding_].pSetupFunc)(&local_548,param_2);
+        (*g_R_TG_defs[(uint)local_548._padding_].pSetupFunc)(&local_548,viewInfo);
       }
       uVar10 = uVar10 + 1;
     } while (uVar10 < pPVar1->taskEnd);
   }
-  g_R_TG_smpData.phaseComplete[param_3][param_4] = 1;
+  g_R_TG_smpData.phaseComplete[smpFrame][phase] = 1;
   return;
 }
 
 
 // 14213EBA0  R_TG_BeginSmpFrame  (gfx_d3d/r_taskgraph_render.cpp:940)
 
-void __cdecl R_TG_BeginSmpFrame(uint param_1)
+void __cdecl R_TG_BeginSmpFrame(uint frame)
 
 {
   int (*paiVar1) [7];
   longlong lVar2;
   
-  paiVar1 = g_R_TG_smpData.phaseComplete + param_1;
+  paiVar1 = g_R_TG_smpData.phaseComplete + frame;
   lVar2 = 7;
   do {
     (*paiVar1)[0] = 0;
@@ -2709,14 +2709,14 @@ void __cdecl R_TG_BeginSmpFrame(uint param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl R_TG_UpdateFrameCount(GfxViewInfo *param_1)
+void __cdecl R_TG_UpdateFrameCount(GfxViewInfo *viewInfo)
 
 {
   uint uVar1;
-  uint uVar2;
+  uint permutationIndex;
   
-  if (((param_1->viewportFeatures).m_useTaskGraphRender != 0) &&
-     (uVar1 = (param_1->viewportFeatures).m_taskGraphIndex, uVar1 != 0xffffffff)) {
+  if (((viewInfo->viewportFeatures).m_useTaskGraphRender != 0) &&
+     (uVar1 = (viewInfo->viewportFeatures).m_taskGraphIndex, uVar1 != 0xffffffff)) {
     if (1 < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_render.cpp",
@@ -2727,17 +2727,17 @@ void __cdecl R_TG_UpdateFrameCount(GfxViewInfo *param_1)
                         );
     }
     if (g_R_TG_taskGraph.taskCount != 0) {
-      uVar1 = (param_1->viewportFeatures).m_taskGraphPermutation;
+      uVar1 = (viewInfo->viewportFeatures).m_taskGraphPermutation;
       if (uVar1 == 0xffffffff) {
-        uVar2 = RB_TG_GetConditions(&g_R_TG_taskGraph,param_1,0);
+        permutationIndex = RB_TG_GetConditions(&g_R_TG_taskGraph,viewInfo,0);
       }
       else {
-        uVar2 = g_R_TG_taskGraph.permutationCount - 1;
+        permutationIndex = g_R_TG_taskGraph.permutationCount - 1;
         if (uVar1 < g_R_TG_taskGraph.permutationCount - 1) {
-          uVar2 = uVar1;
+          permutationIndex = uVar1;
         }
       }
-      R_TG_UpdateFrameCount(&g_R_TG_taskGraph,param_1,uVar2);
+      R_TG_UpdateFrameCount(&g_R_TG_taskGraph,viewInfo,permutationIndex);
       return;
     }
   }
@@ -2762,13 +2762,13 @@ void __cdecl R_TG_UpdateFrameCount(GfxViewInfo *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl R_TG_SetupPhase(GfxViewInfo *param_1,uint param_2,uint param_3)
+void __cdecl R_TG_SetupPhase(GfxViewInfo *viewInfo,uint smpFrame,uint phase)
 
 {
   uint uVar1;
   
-  if (((param_1->viewportFeatures).m_useTaskGraphRender != 0) &&
-     (uVar1 = (param_1->viewportFeatures).m_taskGraphIndex, uVar1 != 0xffffffff)) {
+  if (((viewInfo->viewportFeatures).m_useTaskGraphRender != 0) &&
+     (uVar1 = (viewInfo->viewportFeatures).m_taskGraphIndex, uVar1 != 0xffffffff)) {
     if (1 < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_render.cpp",
@@ -2779,7 +2779,7 @@ void __cdecl R_TG_SetupPhase(GfxViewInfo *param_1,uint param_2,uint param_3)
                         );
     }
     if (g_R_TG_taskGraph.taskCount != 0) {
-      R_TG_SetupPhase(&g_R_TG_taskGraph,param_1,param_2,param_3);
+      R_TG_SetupPhase(&g_R_TG_taskGraph,viewInfo,smpFrame,phase);
     }
   }
   return;
@@ -2804,7 +2804,8 @@ void __cdecl R_TG_SetupPhase(GfxViewInfo *param_1,uint param_2,uint param_3)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl RB_TG_Render(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3)
+void __cdecl
+RB_TG_Render(GfxCmdBufContext *cmdBufContext,GfxViewInfo *viewInfo,GfxBackEndData *data)
 
 {
   uint *puVar1;
@@ -2812,12 +2813,12 @@ void __cdecl RB_TG_Render(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBack
   uint uVar3;
   undefined8 uVar4;
   bool bVar5;
-  ThreadContext TVar6;
-  void *pvVar7;
+  ThreadContext threadContext;
+  void *pvVar6;
   GfxCmdBufContext local_38 [2];
   
-  pvVar7 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar7 + 0x13e8);
+  pvVar6 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar6 + 0x13e8);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -2838,8 +2839,8 @@ void __cdecl RB_TG_Render(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBack
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar7 + 0x828);
-  if (*puVar2 < (longlong)pvVar7 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar6 + 0x828);
+  if (*puVar2 < (longlong)pvVar6 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -2853,23 +2854,23 @@ void __cdecl RB_TG_Render(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBack
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar7 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar6 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
   uVar4 = rdtsc();
-  *(int *)((longlong)pvVar7 + (longlong)(int)*puVar1 * 4 + 0x13f0) = (int)uVar4;
+  *(int *)((longlong)pvVar6 + (longlong)(int)*puVar1 * 4 + 0x13f0) = (int)uVar4;
   bVar5 = Sys_HasValidCurrentThreadContext();
   if (bVar5) {
-    TVar6 = Sys_GetCurrentThreadContext();
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar6 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar6,0x4b,(char *)0x0,0);
-  if (1 < (param_2->viewportFeatures).m_taskGraphIndex) {
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x4b,(char *)0x0,0);
+  if (1 < (viewInfo->viewportFeatures).m_taskGraphIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_render.cpp",0x3d5
                        ,ASSERT_TYPE_ASSERT,
@@ -2879,9 +2880,9 @@ void __cdecl RB_TG_Render(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBack
                       );
   }
   if (g_R_TG_taskGraph.taskCount != 0) {
-    local_38[0].source = param_1->source;
-    local_38[0].state = param_1->state;
-    RB_TG_Render(local_38,&g_R_TG_taskGraph,param_2,param_3);
+    local_38[0].source = cmdBufContext->source;
+    local_38[0].state = cmdBufContext->state;
+    RB_TG_Render(local_38,&g_R_TG_taskGraph,viewInfo,data);
   }
   Profile_EndInternal((double *)0x0);
   return;
@@ -2905,10 +2906,11 @@ void __cdecl RB_TG_Render(GfxCmdBufContext *param_1,GfxViewInfo *param_2,GfxBack
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uint __cdecl R_TG_GetFlags(GfxViewportFeatures *param_1)
+uint __cdecl R_TG_GetFlags(GfxViewportFeatures *viewportFeatures)
 
 {
-  if ((param_1->m_useTaskGraphRender != 0) && (param_1->m_taskGraphIndex != 0xffffffff)) {
+  if ((viewportFeatures->m_useTaskGraphRender != 0) &&
+     (viewportFeatures->m_taskGraphIndex != 0xffffffff)) {
     return g_R_TG_taskGraph.info.taskFlags;
   }
   return 0;
@@ -2932,11 +2934,12 @@ uint __cdecl R_TG_GetFlags(GfxViewportFeatures *param_1)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl R_TG_GetFlagsEnabled(GfxViewportFeatures *param_1,uint param_2)
+bool __cdecl R_TG_GetFlagsEnabled(GfxViewportFeatures *viewportFeatures,uint flags)
 
 {
-  if ((param_1->m_useTaskGraphRender != 0) && (param_1->m_taskGraphIndex != 0xffffffff)) {
-    return (param_2 & g_R_TG_taskGraph.info.taskFlags) != 0;
+  if ((viewportFeatures->m_useTaskGraphRender != 0) &&
+     (viewportFeatures->m_taskGraphIndex != 0xffffffff)) {
+    return (flags & g_R_TG_taskGraph.info.taskFlags) != 0;
   }
   return false;
 }
@@ -2958,15 +2961,15 @@ bool __cdecl R_TG_GetFlagsEnabled(GfxViewportFeatures *param_1,uint param_2)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl RB_TG_RenderTasksCmd(void *param_1)
+void __cdecl RB_TG_RenderTasksCmd(void *data)
 
 {
-  if (param_1 == (void *)0x0) {
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_render.cpp",0x3ea
                        ,ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
   }
-  RB_TG_RenderTasks_Internal(param_1);
+  RB_TG_RenderTasks_Internal(data);
   return;
 }
 
@@ -2995,7 +2998,7 @@ void __cdecl RB_TG_RenderTasksCmd(void *param_1)
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_HW_EnableMultiSample(GfxCmdBufContext *param_1,uint param_2)
+void __cdecl R_HW_EnableMultiSample(GfxCmdBufContext *context,uint frameCount)
 
 {
   undefined1 uVar1;
@@ -3018,7 +3021,7 @@ void __cdecl R_HW_EnableMultiSample(GfxCmdBufContext *param_1,uint param_2)
   ulonglong uVar9;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_118;
-  pGVar3 = param_1->state;
+  pGVar3 = context->state;
   bVar6 = R_IsLockedIfGfxImmediateContext(*(GfxDevice **)&pGVar3->field_0x550);
   if (!bVar6) {
                     /* WARNING: Subroutine does not return */
@@ -3031,7 +3034,7 @@ void __cdecl R_HW_EnableMultiSample(GfxCmdBufContext *param_1,uint param_2)
   local_44 = 0x40404fc;
   uVar9 = uVar7;
   do {
-    uVar4 = param_2 & 3;
+    uVar4 = frameCount & 3;
     if ((r_vrsDebugFrameSamplePattern->current).integer != -1) {
       uVar4 = (r_vrsDebugFrameSamplePattern->current).unsignedInt;
     }

@@ -20,7 +20,7 @@ hknpDisableCollisionFilter::hknpDisableCollisionFilter(hknpDisableCollisionFilte
 
 int __thiscall
 hknpDisableCollisionFilter::filterBodyPairs
-          (hknpDisableCollisionFilter *this,hknpWorld *param_1,hknpBodyIdPair *param_2,int param_3)
+          (hknpDisableCollisionFilter *this,hknpWorld *world,hknpBodyIdPair *pairs,int numPairs)
 
 {
   return 0;
@@ -31,7 +31,7 @@ hknpDisableCollisionFilter::filterBodyPairs
 
 bool __thiscall
 hknpDisableCollisionFilter::isCollisionEnabled
-          (hknpDisableCollisionFilter *this,Enum param_1,uchar param_2,ulong64 param_3)
+          (hknpDisableCollisionFilter *this,Enum queryType,uchar layerIndex,ulong64 userData)
 
 {
   return false;
@@ -42,7 +42,7 @@ hknpDisableCollisionFilter::isCollisionEnabled
 
 bool __thiscall
 hknpDisableCollisionFilter::isCollisionEnabled
-          (hknpDisableCollisionFilter *this,Enum param_1,hknpBodyId param_2,hknpBodyId param_3)
+          (hknpDisableCollisionFilter *this,Enum queryType,hknpBodyId bodyIdA,hknpBodyId bodyIdB)
 
 {
   return false;
@@ -53,8 +53,8 @@ hknpDisableCollisionFilter::isCollisionEnabled
 
 bool __thiscall
 hknpDisableCollisionFilter::isCollisionEnabled
-          (hknpDisableCollisionFilter *this,Enum param_1,hknpQueryFilterData *param_2,
-          hknpBody *param_3)
+          (hknpDisableCollisionFilter *this,Enum queryType,hknpQueryFilterData *queryFilterData,
+          hknpBody *body)
 
 {
   return false;
@@ -65,8 +65,8 @@ hknpDisableCollisionFilter::isCollisionEnabled
 
 bool __thiscall
 hknpDisableCollisionFilter::isCollisionEnabled
-          (hknpDisableCollisionFilter *this,Enum param_1,bool param_2,FilterInput *param_3,
-          FilterInput *param_4)
+          (hknpDisableCollisionFilter *this,Enum queryType,bool targetShapeIsB,
+          FilterInput *shapeInputA,FilterInput *shapeInputB)
 
 {
   return false;

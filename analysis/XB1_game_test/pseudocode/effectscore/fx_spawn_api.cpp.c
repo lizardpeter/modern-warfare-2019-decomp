@@ -21,23 +21,26 @@
 
 ParticleSystemHandle __cdecl
 FX_PlayOrientedEffectWithViewmodelInfo
-          (LocalClientNum_t param_1,FXRegisteredDef *param_2,int param_3,vec3_t *param_4,
-          tmat33_t<vec3_t> *param_5,ushort param_6,uint param_7,bool param_8,bool param_9,
-          int param_10,uchar param_11,int param_12,int param_13,Material *param_14)
+          (LocalClientNum_t localClientNum,FXRegisteredDef *def,int msecBegin,vec3_t *origin,
+          tmat33_t<vec3_t> *axis,ushort spawnFlags,uint markEntnum,bool markGivenModelsOnly,
+          bool markViewmodel,int markViewmodelClientIndex,uchar markBoneIndex,int dynamicBoltEnt,
+          int applyDynamicBoltRotation,Material *markMaterialOverride)
 
 {
   ParticleSystemHandle PVar1;
-  FxSystem *pFVar2;
+  FxSystem *localSystem;
   
-  if (param_10 != 0) {
+  if (markViewmodelClientIndex != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn_api.cpp",0x14,
                        ASSERT_TYPE_ASSERT,"(markViewmodelClientIndex == 0)","%s");
   }
-  pFVar2 = FX_GetSystem(param_1);
-  PVar1 = FX_InitSpawnCmd(pFVar2,0,0xffffffff,0xffffffff,0xffffffff,-1,-1,1,param_2,param_3,param_4,
-                          param_5,param_12,0xffff,&orIdentity,0xffffffff,param_7,param_8,param_9,0,
-                          param_11,param_6 | -(ushort)(param_13 != 0) & 0x40,param_14);
+  localSystem = FX_GetSystem(localClientNum);
+  PVar1 = FX_InitSpawnCmd(localSystem,0,0xffffffff,0xffffffff,0xffffffff,-1,-1,1,def,msecBegin,
+                          origin,axis,dynamicBoltEnt,0xffff,&orIdentity,0xffffffff,markEntnum,
+                          markGivenModelsOnly,markViewmodel,0,markBoneIndex,
+                          spawnFlags | -(ushort)(applyDynamicBoltRotation != 0) & 0x40,
+                          markMaterialOverride);
   return PVar1;
 }
 
@@ -64,20 +67,20 @@ FX_PlayOrientedEffectWithViewmodelInfo
 
 ParticleSystemHandle __cdecl
 FX_PlayOrientedEffect
-          (LocalClientNum_t param_1,FXRegisteredDef *param_2,int param_3,vec3_t *param_4,
-          tmat33_t<vec3_t> *param_5)
+          (LocalClientNum_t localClientNum,FXRegisteredDef *def,int startMsec,vec3_t *origin,
+          tmat33_t<vec3_t> *axis)
 
 {
-  Material *pMVar1;
-  ParticleSystemHandle PVar2;
-  FxSystem *pFVar3;
+  Material *markMaterialOverride;
+  ParticleSystemHandle PVar1;
+  FxSystem *localSystem;
   
-  pMVar1 = MARK_MATERIAL_OVERRIDE_NONE;
-  pFVar3 = FX_GetSystem(param_1);
-  PVar2 = FX_InitSpawnCmd(pFVar3,0,0xffffffff,0xffffffff,0xffffffff,-1,-1,1,param_2,param_3,param_4,
-                          param_5,0xfff,0xffff,&orIdentity,0xffffffff,0x7ff,false,false,0,0xfe,0,
-                          pMVar1);
-  return PVar2;
+  markMaterialOverride = MARK_MATERIAL_OVERRIDE_NONE;
+  localSystem = FX_GetSystem(localClientNum);
+  PVar1 = FX_InitSpawnCmd(localSystem,0,0xffffffff,0xffffffff,0xffffffff,-1,-1,1,def,startMsec,
+                          origin,axis,0xfff,0xffff,&orIdentity,0xffffffff,0x7ff,false,false,0,0xfe,0
+                          ,markMaterialOverride);
+  return PVar1;
 }
 
 
@@ -118,14 +121,15 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 ParticleSystemHandle __cdecl
 FX_SpawnOrientedEffectForCEntity
-          (LocalClientNum_t param_1,FXRegisteredDef *param_2,int param_3,vec3_t *param_4,
-          tmat33_t<vec3_t> *param_5,int param_6,int param_7,centity_t *param_8,Material *param_9)
+          (LocalClientNum_t localClientNum,FXRegisteredDef *def,int msecBegin,vec3_t *origin,
+          tmat33_t<vec3_t> *axis,int fxEntNum,int timeValue,centity_t *cent,
+          Material *markMaterialOverride)
 
 {
   uint uVar1;
   bool bVar2;
   ParticleSystemHandle PVar3;
-  FxSystem *pFVar4;
+  FxSystem *localSystem;
   
   bVar2 = Com_GameMode_SupportsFeature(FX_ENTITIES);
   if (bVar2) {
@@ -135,11 +139,11 @@ FX_SpawnOrientedEffectForCEntity
                        "(!Com_GameMode_SupportsFeature( Com_GameMode_Feature::FX_ENTITIES ))",
                        "%s\n\tUse FX_SpawnOrientedEffectForClientEffect instead");
   }
-  uVar1 = (param_8->nextState).staticState.turret.carrierEntNum;
-  pFVar4 = FX_GetSystem(param_1);
-  PVar3 = FX_InitSpawnCmd(pFVar4,0,0xffffffff,0xffffffff,0xffffffff,param_6,param_7,0,param_2,
-                          param_3,param_4,param_5,0xfff,0xffff,&orIdentity,0xffffffff,0x7ff,false,
-                          false,0,0xfe,-(ushort)(uVar1 != 0) & 0x200,param_9);
+  uVar1 = (cent->nextState).staticState.turret.carrierEntNum;
+  localSystem = FX_GetSystem(localClientNum);
+  PVar3 = FX_InitSpawnCmd(localSystem,0,0xffffffff,0xffffffff,0xffffffff,fxEntNum,timeValue,0,def,
+                          msecBegin,origin,axis,0xfff,0xffff,&orIdentity,0xffffffff,0x7ff,false,
+                          false,0,0xfe,-(ushort)(uVar1 != 0) & 0x200,markMaterialOverride);
   return PVar3;
 }
 
@@ -165,13 +169,13 @@ FX_SpawnOrientedEffectForCEntity
 
 ParticleSystemHandle __cdecl
 FX_SpawnOrientedEffectForClientEffect
-          (LocalClientNum_t param_1,FXRegisteredDef *param_2,int param_3,vec3_t *param_4,
-          tmat33_t<vec3_t> *param_5,int param_6,int param_7,Material *param_8)
+          (LocalClientNum_t localClientNum,FXRegisteredDef *def,int msecBegin,vec3_t *origin,
+          tmat33_t<vec3_t> *axis,int fxEntNum,int timeValue,Material *markMaterialOverride)
 
 {
   bool bVar1;
   ParticleSystemHandle PVar2;
-  FxSystem *pFVar3;
+  FxSystem *localSystem;
   
   bVar1 = Com_GameMode_SupportsFeature(FX_ENTITIES);
   if (!bVar1) {
@@ -181,10 +185,10 @@ FX_SpawnOrientedEffectForClientEffect
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::FX_ENTITIES ))",
                        "%s\n\tUse FX_SpawnOrientedEffectForCEntity instead");
   }
-  pFVar3 = FX_GetSystem(param_1);
-  PVar2 = FX_InitSpawnCmd(pFVar3,0,0xffffffff,0xffffffff,0xffffffff,param_6,param_7,0,param_2,
-                          param_3,param_4,param_5,0xfff,0xffff,&orIdentity,0xffffffff,0x7ff,false,
-                          false,0,0xfe,0,param_8);
+  localSystem = FX_GetSystem(localClientNum);
+  PVar2 = FX_InitSpawnCmd(localSystem,0,0xffffffff,0xffffffff,0xffffffff,fxEntNum,timeValue,0,def,
+                          msecBegin,origin,axis,0xfff,0xffff,&orIdentity,0xffffffff,0x7ff,false,
+                          false,0,0xfe,0,markMaterialOverride);
   return PVar2;
 }
 
@@ -210,18 +214,19 @@ FX_SpawnOrientedEffectForClientEffect
 
 ParticleSystemHandle __cdecl
 FX_PlayOrientedEffectWithMarkEntity
-          (LocalClientNum_t param_1,FXRegisteredDef *param_2,int param_3,vec3_t *param_4,
-          tmat33_t<vec3_t> *param_5,ushort param_6,uint param_7,bool param_8,uchar param_9,
-          Material *param_10)
+          (LocalClientNum_t localClientNum,FXRegisteredDef *def,int startMsec,vec3_t *origin,
+          tmat33_t<vec3_t> *axis,ushort spawnFlags,uint markEntnum,bool markGivenModelsOnly,
+          uchar markBoneIndex,Material *markMaterialOverride)
 
 {
   ParticleSystemHandle PVar1;
-  FxSystem *pFVar2;
+  FxSystem *localSystem;
   
-  pFVar2 = FX_GetSystem(param_1);
-  PVar1 = FX_InitSpawnCmd(pFVar2,0,0xffffffff,0xffffffff,0xffffffff,-1,-1,1,param_2,param_3,param_4,
-                          param_5,0xfff,0xffff,&orIdentity,0xffffffff,param_7,param_8,false,0,
-                          param_9,param_6,param_10);
+  localSystem = FX_GetSystem(localClientNum);
+  PVar1 = FX_InitSpawnCmd(localSystem,0,0xffffffff,0xffffffff,0xffffffff,-1,-1,1,def,startMsec,
+                          origin,axis,0xfff,0xffff,&orIdentity,0xffffffff,markEntnum,
+                          markGivenModelsOnly,false,0,markBoneIndex,spawnFlags,markMaterialOverride)
+  ;
   return PVar1;
 }
 
@@ -247,17 +252,17 @@ FX_PlayOrientedEffectWithMarkEntity
 
 ParticleSystemHandle __cdecl
 FX_PlayOrientedEffectWithMarkViewmodel
-          (LocalClientNum_t param_1,FXRegisteredDef *param_2,int param_3,vec3_t *param_4,
-          tmat33_t<vec3_t> *param_5,uchar param_6,Material *param_7)
+          (LocalClientNum_t localClientNum,FXRegisteredDef *def,int startMsec,vec3_t *origin,
+          tmat33_t<vec3_t> *axis,uchar markBoneIndex,Material *markMaterialOverride)
 
 {
   ParticleSystemHandle PVar1;
-  FxSystem *pFVar2;
+  FxSystem *localSystem;
   
-  pFVar2 = FX_GetSystem(param_1);
-  PVar1 = FX_InitSpawnCmd(pFVar2,0,0xffffffff,0xffffffff,0xffffffff,-1,-1,1,param_2,param_3,param_4,
-                          param_5,0xfff,0xffff,&orIdentity,0xffffffff,0x7ff,true,true,0,param_6,0,
-                          param_7);
+  localSystem = FX_GetSystem(localClientNum);
+  PVar1 = FX_InitSpawnCmd(localSystem,0,0xffffffff,0xffffffff,0xffffffff,-1,-1,1,def,startMsec,
+                          origin,axis,0xfff,0xffff,&orIdentity,0xffffffff,0x7ff,true,true,0,
+                          markBoneIndex,0,markMaterialOverride);
   return PVar1;
 }
 
@@ -282,20 +287,21 @@ FX_PlayOrientedEffectWithMarkViewmodel
 
 ParticleSystemHandle __cdecl
 FX_PlayDynamicBoltedEffect
-          (LocalClientNum_t param_1,FXRegisteredDef *param_2,int param_3,int param_4,vec3_t *param_5
-          ,tmat33_t<vec3_t> *param_6,uint param_7,int param_8,ushort param_9,Material *param_10)
+          (LocalClientNum_t localClientNum,FXRegisteredDef *def,int msecBegin,int entityNum,
+          vec3_t *origin,tmat33_t<vec3_t> *axis,uint markEntnum,int applyDynamicBoltRotation,
+          ushort spawnFlags,Material *markMaterialOverride)
 
 {
   ParticleSystemHandle PVar1;
   
-  if (0xffe < param_4) {
+  if (0xffe < entityNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn_api.cpp",0x49,
                        ASSERT_TYPE_ASSERT,"(entityNum < ((1 << 12) - 1))","%s");
   }
   PVar1 = FX_PlayOrientedEffectWithViewmodelInfo
-                    (param_1,param_2,param_3,param_5,param_6,param_9,param_7,false,false,0,0xfe,
-                     param_4,param_8,param_10);
+                    (localClientNum,def,msecBegin,origin,axis,spawnFlags,markEntnum,false,false,0,
+                     0xfe,entityNum,applyDynamicBoltRotation,markMaterialOverride);
   return PVar1;
 }
 
@@ -323,43 +329,44 @@ FX_PlayDynamicBoltedEffect
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 ParticleSystemHandle __cdecl
-FX_PlayBoltedEffect(LocalClientNum_t param_1,FXRegisteredDef *param_2,int param_3,int param_4,
-                   int param_5,ushort param_6)
+FX_PlayBoltedEffect(LocalClientNum_t localClientNum,FXRegisteredDef *def,int msecBegin,
+                   int dobjHandle,int boneIndex,ushort spawnFlags)
 
 {
-  Material *pMVar1;
-  bool bVar2;
-  ParticleSystemHandle PVar3;
-  FxSystem *pFVar4;
+  Material *markMaterialOverride;
+  bool bVar1;
+  ParticleSystemHandle PVar2;
+  FxSystem *localSystem;
   undefined1 auStackY_138 [32];
   vec3_t local_78;
   tmat33_t<vec3_t> local_6c;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_138;
-  bVar2 = FX_GetBoneOrientation(param_1,param_4,param_5,(orientation_t *)&local_78._s_1);
-  pMVar1 = MARK_MATERIAL_OVERRIDE_NONE;
-  if (bVar2) {
-    if (0xffe < (uint)param_4) {
+  bVar1 = FX_GetBoneOrientation(localClientNum,dobjHandle,boneIndex,(orientation_t *)&local_78._s_1)
+  ;
+  markMaterialOverride = MARK_MATERIAL_OVERRIDE_NONE;
+  if (bVar1) {
+    if (0xffe < (uint)dobjHandle) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn_api.cpp",0x5b,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( dobjHandle ) < (unsigned)( ((1 << 12) - 1) )",
                          "dobjHandle doesn\'t index FX_DOBJ_HANDLE_NONE\n\t%i not in [0, %i)");
     }
-    if (0xfffe < (uint)param_5) {
+    if (0xfffe < (uint)boneIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn_api.cpp",0x5c,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( boneIndex ) < (unsigned)( ((1 << 16) - 1) )",
                          "boneIndex doesn\'t index FX_BONE_INDEX_NONE\n\t%i not in [0, %i)");
     }
-    if ((((uint)param_5 >> 0xf & 1) == 0) || (0x7ff < param_4)) {
-      pFVar4 = FX_GetSystem(param_1);
-      PVar3 = FX_InitSpawnCmd(pFVar4,0,0xffffffff,0xffffffff,0xffffffff,-1,-1,1,param_2,param_3,
-                              &local_78,&local_6c,param_4,param_5,&orIdentity,0xffffffff,0x7ff,false
-                              ,false,0,0xfe,param_6,pMVar1);
-      return PVar3;
+    if ((((uint)boneIndex >> 0xf & 1) == 0) || (0x7ff < dobjHandle)) {
+      localSystem = FX_GetSystem(localClientNum);
+      PVar2 = FX_InitSpawnCmd(localSystem,0,0xffffffff,0xffffffff,0xffffffff,-1,-1,1,def,msecBegin,
+                              &local_78,&local_6c,dobjHandle,boneIndex,&orIdentity,0xffffffff,0x7ff,
+                              false,false,0,0xfe,spawnFlags,markMaterialOverride);
+      return PVar2;
     }
     Com_PrintWarning(0x15,
                      "Trying to play bolted effect on client-only bone (%d) on a non-client-only entity (%d).  This is not currently supported.\n"
@@ -393,43 +400,46 @@ FX_PlayBoltedEffect(LocalClientNum_t param_1,FXRegisteredDef *param_2,int param_
 
 ParticleSystemHandle __cdecl
 FX_PlayBoltedEffectWithMarkEntity
-          (LocalClientNum_t param_1,FXRegisteredDef *param_2,int param_3,int param_4,int param_5,
-          ushort param_6,uint param_7,bool param_8,uchar param_9)
+          (LocalClientNum_t localClientNum,FXRegisteredDef *def,int msecBegin,int dobjHandle,
+          int boneIndex,ushort spawnFlags,uint markEntnum,bool markGivenModelsOnly,
+          uchar markBoneIndex)
 
 {
-  Material *pMVar1;
-  bool bVar2;
-  ParticleSystemHandle PVar3;
-  FxSystem *pFVar4;
+  Material *markMaterialOverride;
+  bool bVar1;
+  ParticleSystemHandle PVar2;
+  FxSystem *localSystem;
   undefined1 auStackY_138 [32];
   vec3_t local_78;
   tmat33_t<vec3_t> local_6c;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_138;
-  bVar2 = FX_GetBoneOrientation(param_1,param_4,param_5,(orientation_t *)&local_78._s_1);
-  pMVar1 = MARK_MATERIAL_OVERRIDE_NONE;
-  if (bVar2) {
-    if (0xffe < (uint)param_4) {
+  bVar1 = FX_GetBoneOrientation(localClientNum,dobjHandle,boneIndex,(orientation_t *)&local_78._s_1)
+  ;
+  markMaterialOverride = MARK_MATERIAL_OVERRIDE_NONE;
+  if (bVar1) {
+    if (0xffe < (uint)dobjHandle) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn_api.cpp",0x5b,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( dobjHandle ) < (unsigned)( ((1 << 12) - 1) )",
                          "dobjHandle doesn\'t index FX_DOBJ_HANDLE_NONE\n\t%i not in [0, %i)");
     }
-    if (0xfffe < (uint)param_5) {
+    if (0xfffe < (uint)boneIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn_api.cpp",0x5c,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( boneIndex ) < (unsigned)( ((1 << 16) - 1) )",
                          "boneIndex doesn\'t index FX_BONE_INDEX_NONE\n\t%i not in [0, %i)");
     }
-    if ((((uint)param_5 >> 0xf & 1) == 0) || (0x7ff < param_4)) {
-      pFVar4 = FX_GetSystem(param_1);
-      PVar3 = FX_InitSpawnCmd(pFVar4,0,0xffffffff,0xffffffff,0xffffffff,-1,-1,1,param_2,param_3,
-                              &local_78,&local_6c,param_4,param_5,&orIdentity,0xffffffff,param_7,
-                              param_8,false,0,0xfe,param_6,pMVar1);
-      return PVar3;
+    if ((((uint)boneIndex >> 0xf & 1) == 0) || (0x7ff < dobjHandle)) {
+      localSystem = FX_GetSystem(localClientNum);
+      PVar2 = FX_InitSpawnCmd(localSystem,0,0xffffffff,0xffffffff,0xffffffff,-1,-1,1,def,msecBegin,
+                              &local_78,&local_6c,dobjHandle,boneIndex,&orIdentity,0xffffffff,
+                              markEntnum,markGivenModelsOnly,false,0,0xfe,spawnFlags,
+                              markMaterialOverride);
+      return PVar2;
     }
     Com_PrintWarning(0x15,
                      "Trying to play bolted effect on client-only bone (%d) on a non-client-only entity (%d).  This is not currently supported.\n"
@@ -462,14 +472,15 @@ FX_PlayBoltedEffectWithMarkEntity
 
 ParticleSystemHandle __cdecl
 FX_PlayBoltedOffsetEffectWithMarkEntity
-          (LocalClientNum_t param_1,FXRegisteredDef *param_2,int param_3,int param_4,int param_5,
-          vec3_t *param_6,tmat33_t<vec3_t> *param_7,ushort param_8,uint param_9,bool param_10,
-          uchar param_11,Material *param_12)
+          (LocalClientNum_t localClientNum,FXRegisteredDef *def,int msecBegin,int dobjHandle,
+          int boneIndex,vec3_t *worldOrigin,tmat33_t<vec3_t> *worldAxis,ushort spawnFlags,
+          uint markEntnum,bool markGivenModelsOnly,uchar markBoneIndex,
+          Material *markMaterialOverride)
 
 {
   bool bVar1;
   ParticleSystemHandle PVar2;
-  FxSystem *pFVar3;
+  FxSystem *localSystem;
   undefined1 auStackY_1d8 [32];
   vec3_t local_118;
   undefined8 local_10c;
@@ -483,36 +494,37 @@ FX_PlayBoltedOffsetEffectWithMarkEntity
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  bVar1 = FX_GetBoneOrientation(param_1,param_4,param_5,&local_e8);
+  bVar1 = FX_GetBoneOrientation(localClientNum,dobjHandle,boneIndex,&local_e8);
   if (bVar1) {
-    if (0xffe < (uint)param_4) {
+    if (0xffe < (uint)dobjHandle) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn_api.cpp",0x6f,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( dobjHandle ) < (unsigned)( ((1 << 12) - 1) )",
                          "dobjHandle doesn\'t index FX_DOBJ_HANDLE_NONE\n\t%i not in [0, %i)");
     }
-    if (0xfffe < (uint)param_5) {
+    if (0xfffe < (uint)boneIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn_api.cpp",0x70,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( boneIndex ) < (unsigned)( ((1 << 16) - 1) )",
                          "boneIndex doesn\'t index FX_BONE_INDEX_NONE\n\t%i not in [0, %i)");
     }
-    local_118.v[1] = param_6->v[1];
-    local_118.v[0] = param_6->v[0];
-    local_10c = *(undefined8 *)param_7;
-    uStack_104 = *(undefined8 *)((longlong)&(param_7->_s_1).row0 + 8);
-    uStack_fc = *(undefined8 *)((longlong)&(param_7->_s_1).row1 + 4);
-    uStack_f4 = *(undefined8 *)(param_7->m + 2);
-    local_ec = (param_7->_s_1).row2.v[2];
-    local_118.v[2] = param_6->v[2];
+    local_118.v[1] = worldOrigin->v[1];
+    local_118.v[0] = worldOrigin->v[0];
+    local_10c = *(undefined8 *)worldAxis;
+    uStack_104 = *(undefined8 *)((longlong)&(worldAxis->_s_1).row0 + 8);
+    uStack_fc = *(undefined8 *)((longlong)&(worldAxis->_s_1).row1 + 4);
+    uStack_f4 = *(undefined8 *)(worldAxis->m + 2);
+    local_ec = (worldAxis->_s_1).row2.v[2];
+    local_118.v[2] = worldOrigin->v[2];
     OrientationInvert(&local_e8,&local_b8);
     OrientationConcatenate((orientation_t *)&local_118._s_1,&local_b8,&local_88);
-    pFVar3 = FX_GetSystem(param_1);
-    PVar2 = FX_InitSpawnCmd(pFVar3,0,0xffffffff,0xffffffff,0xffffffff,-1,-1,1,param_2,param_3,
-                            param_6,param_7,param_4,param_5,&local_88,0xffffffff,param_9,param_10,
-                            false,0,param_11,param_8,param_12);
+    localSystem = FX_GetSystem(localClientNum);
+    PVar2 = FX_InitSpawnCmd(localSystem,0,0xffffffff,0xffffffff,0xffffffff,-1,-1,1,def,msecBegin,
+                            worldOrigin,worldAxis,dobjHandle,boneIndex,&local_88,0xffffffff,
+                            markEntnum,markGivenModelsOnly,false,0,markBoneIndex,spawnFlags,
+                            markMaterialOverride);
   }
   else {
     PVar2 = PARTICLE_SYSTEM_INVALID_HANDLE;
@@ -548,15 +560,15 @@ FX_PlayBoltedOffsetEffectWithMarkEntity
 
 ParticleSystemHandle __cdecl
 FX_PlayBoltedToPredictedEnt
-          (LocalClientNum_t param_1,FXRegisteredDef *param_2,int param_3,int param_4,int param_5,
-          ushort param_6)
+          (LocalClientNum_t localClientNum,FXRegisteredDef *def,int msecBegin,int predictedEntIdx,
+          int boneIndex,ushort spawnFlags)
 
 {
-  Material *pMVar1;
-  bool bVar2;
-  ParticleSystemHandle PVar3;
+  Material *markMaterialOverride;
+  bool bVar1;
+  ParticleSystemHandle PVar2;
   CgPredictedEntitySystem *this;
-  FxSystem *pFVar4;
+  FxSystem *localSystem;
   undefined1 auStackY_178 [32];
   bool local_b8 [8];
   vec3_t local_b0;
@@ -566,8 +578,8 @@ FX_PlayBoltedToPredictedEnt
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_178;
-  FXRegisteredDef::GetName(param_2);
-  this = CgPredictedEntitySystem::GetSystem(param_1);
+  FXRegisteredDef::GetName(def);
+  this = CgPredictedEntitySystem::GetSystem(localClientNum);
   if (this == (CgPredictedEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleutil.h",0x1ee,
@@ -577,21 +589,21 @@ FX_PlayBoltedToPredictedEnt
   local_b0.v[1] = 0.0;
   local_b0.v[2] = 0.0;
   local_a0 = quat_identity;
-  bVar2 = CgPredictedEntitySystem::IsPredictedEntityInUse(this,param_4 + -0x9c5);
-  if (bVar2) {
-    bVar2 = CgPredictedEntitySystem::GetBoneTransform
-                      (this,param_4 + -0x9c5,(uchar)param_5,&local_b0,&local_90,local_b8);
-    if (bVar2) {
+  bVar1 = CgPredictedEntitySystem::IsPredictedEntityInUse(this,predictedEntIdx + -0x9c5);
+  if (bVar1) {
+    bVar1 = CgPredictedEntitySystem::GetBoneTransform
+                      (this,predictedEntIdx + -0x9c5,(uchar)boneIndex,&local_b0,&local_90,local_b8);
+    if (bVar1) {
       AxisToQuat(&local_90,&local_a0);
     }
   }
   QuatToAxis(&local_a0,&local_68);
-  pMVar1 = MARK_MATERIAL_OVERRIDE_NONE;
-  pFVar4 = FX_GetSystem(param_1);
-  PVar3 = FX_InitSpawnCmd(pFVar4,0,0xffffffff,0xffffffff,0xffffffff,-1,-1,1,param_2,param_3,
-                          &local_b0,&local_68,param_4,param_5,&orIdentity,0xffffffff,0x7ff,false,
-                          false,0,0xfe,param_6 | 4,pMVar1);
-  return PVar3;
+  markMaterialOverride = MARK_MATERIAL_OVERRIDE_NONE;
+  localSystem = FX_GetSystem(localClientNum);
+  PVar2 = FX_InitSpawnCmd(localSystem,0,0xffffffff,0xffffffff,0xffffffff,-1,-1,1,def,msecBegin,
+                          &local_b0,&local_68,predictedEntIdx,boneIndex,&orIdentity,0xffffffff,0x7ff
+                          ,false,false,0,0xfe,spawnFlags | 4,markMaterialOverride);
+  return PVar2;
 }
 
 
@@ -618,30 +630,32 @@ FX_PlayBoltedToPredictedEnt
 
 bool __cdecl
 FX_TransferBoltFromPredictedEntToCEnt
-          (LocalClientNum_t param_1,ParticleSystemDef *param_2,int param_3,int param_4,int param_5)
+          (LocalClientNum_t localClientNum,ParticleSystemDef *pSystemDef,int predictedEntIdx,
+          int boneIndex,int centNum)
 
 {
   bool bVar1;
   
-  if (param_2 == (ParticleSystemDef *)0x0) {
+  if (pSystemDef == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn_api.cpp",0x94,
                        ASSERT_TYPE_ASSERT,"(pSystemDef)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemanager.h",
                        0x362,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (g_particleManager + (int)param_1 == (ParticleManager *)0x0) {
+  if (g_particleManager + (int)localClientNum == (ParticleManager *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn_api.cpp",0x96,
                        ASSERT_TYPE_ASSERT,"(particleManager)","%s");
   }
   bVar1 = ParticleManager::TransferBoltFromPredictedEntToCEnt
-                    (g_particleManager + (int)param_1,param_2,param_3,param_4,param_5);
+                    (g_particleManager + (int)localClientNum,pSystemDef,predictedEntIdx,boneIndex,
+                     centNum);
   return bVar1;
 }
 
@@ -670,18 +684,18 @@ FX_TransferBoltFromPredictedEntToCEnt
 
 ParticleSystemHandle __cdecl
 FX_PlayBoltedToDynEntEffect
-          (LocalClientNum_t param_1,FXRegisteredDef *param_2,int param_3,uint param_4,uint param_5,
-          ushort param_6)
+          (LocalClientNum_t localClientNum,FXRegisteredDef *def,int msecBegin,uint dynEntId,
+          uint partIndex,ushort spawnFlags)
 
 {
   ushort uVar1;
-  Material *pMVar2;
-  bool bVar3;
-  uchar uVar4;
-  ParticleSystemHandle PVar5;
-  char *pcVar6;
-  FxSystem *pFVar7;
-  uint uVar8;
+  Material *markMaterialOverride;
+  bool bVar2;
+  uchar markBoneIndex;
+  ParticleSystemHandle PVar3;
+  char *pcVar4;
+  FxSystem *localSystem;
+  uint markEntnum;
   undefined1 auStackY_168 [32];
   vec3_t local_a0;
   vec4_t local_90;
@@ -689,31 +703,31 @@ FX_PlayBoltedToDynEntEffect
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_168;
-  pcVar6 = FXRegisteredDef::GetName(param_2);
-  bVar3 = Particle_GetDynEntTransform(param_1,param_4,param_5,&local_a0,&local_90,pcVar6);
-  if (bVar3) {
+  pcVar4 = FXRegisteredDef::GetName(def);
+  bVar2 = Particle_GetDynEntTransform(localClientNum,dynEntId,partIndex,&local_a0,&local_90,pcVar4);
+  if (bVar2) {
     QuatToAxis(&local_90,&local_80);
-    pMVar2 = MARK_MATERIAL_OVERRIDE_NONE;
-    uVar1 = param_6 & 2;
+    markMaterialOverride = MARK_MATERIAL_OVERRIDE_NONE;
+    uVar1 = spawnFlags & 2;
     if (uVar1 == 0) {
-      uVar4 = 0xfe;
+      markBoneIndex = 0xfe;
     }
     else {
-      uVar4 = truncate_cast<unsigned_char,unsigned_int>(param_5);
+      markBoneIndex = truncate_cast<unsigned_char,unsigned_int>(partIndex);
     }
-    pFVar7 = FX_GetSystem(param_1);
-    uVar8 = 0x7ff;
+    localSystem = FX_GetSystem(localClientNum);
+    markEntnum = 0x7ff;
     if (uVar1 != 0) {
-      uVar8 = param_4;
+      markEntnum = dynEntId;
     }
-    PVar5 = FX_InitSpawnCmd(pFVar7,0,0xffffffff,0xffffffff,0xffffffff,-1,-1,1,param_2,param_3,
-                            &local_a0,&local_80,param_4,param_5,&orIdentity,0xffffffff,uVar8,
-                            uVar1 != 0,false,0,uVar4,param_6 | 8,pMVar2);
-    return PVar5;
+    PVar3 = FX_InitSpawnCmd(localSystem,0,0xffffffff,0xffffffff,0xffffffff,-1,-1,1,def,msecBegin,
+                            &local_a0,&local_80,dynEntId,partIndex,&orIdentity,0xffffffff,markEntnum
+                            ,uVar1 != 0,false,0,markBoneIndex,spawnFlags | 8,markMaterialOverride);
+    return PVar3;
   }
-  pcVar6 = FXRegisteredDef::GetName(param_2);
-  if (pcVar6 != (char *)0x0) {
-    FXRegisteredDef::GetName(param_2);
+  pcVar4 = FXRegisteredDef::GetName(def);
+  if (pcVar4 != (char *)0x0) {
+    FXRegisteredDef::GetName(def);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn_api.cpp",0xa5,
@@ -746,16 +760,16 @@ FX_PlayBoltedToDynEntEffect
 
 ParticleSystemHandle __cdecl
 FX_PlayBoltedOffsetToDynEntEffectWithMarkEntity
-          (LocalClientNum_t param_1,FXRegisteredDef *param_2,int param_3,uint param_4,uint param_5,
-          vec3_t *param_6,tmat33_t<vec3_t> *param_7)
+          (LocalClientNum_t localClientNum,FXRegisteredDef *def,int msecBegin,uint dynEntId,
+          uint partIndex,vec3_t *worldOrigin,tmat33_t<vec3_t> *worldAxis)
 
 {
-  Material *pMVar1;
-  bool bVar2;
-  uchar uVar3;
-  ParticleSystemHandle PVar4;
-  char *pcVar5;
-  FxSystem *pFVar6;
+  Material *markMaterialOverride;
+  bool bVar1;
+  uchar markBoneIndex;
+  ParticleSystemHandle PVar2;
+  char *pcVar3;
+  FxSystem *localSystem;
   undefined1 auStackY_228 [32];
   vec3_t local_158;
   tmat33_t<vec3_t> local_148;
@@ -777,9 +791,10 @@ FX_PlayBoltedOffsetToDynEntEffectWithMarkEntity
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_228;
-  pcVar5 = FXRegisteredDef::GetName(param_2);
-  bVar2 = Particle_GetDynEntTransform(param_1,param_4,param_5,&local_158,&local_c0,pcVar5);
-  if (bVar2) {
+  pcVar3 = FXRegisteredDef::GetName(def);
+  bVar1 = Particle_GetDynEntTransform(localClientNum,dynEntId,partIndex,&local_158,&local_c0,pcVar3)
+  ;
+  if (bVar1) {
     QuatToAxis(&local_c0,&local_148);
     local_120.v[1] = local_158.v[1];
     local_114 = local_148._0_8_;
@@ -787,29 +802,29 @@ FX_PlayBoltedOffsetToDynEntEffectWithMarkEntity
     uStack_104 = local_148._16_8_;
     uStack_fc = local_148._24_8_;
     local_f4 = local_148._32_4_;
-    local_f0.v[1] = param_6->v[1];
+    local_f0.v[1] = worldOrigin->v[1];
     local_120.v[0] = local_158.v[0];
-    local_e4 = *(undefined8 *)param_7;
-    uStack_dc = *(undefined8 *)((longlong)&(param_7->_s_1).row0 + 8);
-    uStack_d4 = *(undefined8 *)((longlong)&(param_7->_s_1).row1 + 4);
-    uStack_cc = *(undefined8 *)(param_7->m + 2);
+    local_e4 = *(undefined8 *)worldAxis;
+    uStack_dc = *(undefined8 *)((longlong)&(worldAxis->_s_1).row0 + 8);
+    uStack_d4 = *(undefined8 *)((longlong)&(worldAxis->_s_1).row1 + 4);
+    uStack_cc = *(undefined8 *)(worldAxis->m + 2);
     local_120.v[2] = local_158.v[2];
-    local_f0.v[0] = param_6->v[0];
-    local_c4 = (param_7->_s_1).row2.v[2];
-    local_f0.v[2] = param_6->v[2];
+    local_f0.v[0] = worldOrigin->v[0];
+    local_c4 = (worldAxis->_s_1).row2.v[2];
+    local_f0.v[2] = worldOrigin->v[2];
     OrientationInvert((orientation_t *)&local_120._s_1,&local_b0);
     OrientationConcatenate((orientation_t *)&local_f0._s_1,&local_b0,&local_80);
-    pMVar1 = MARK_MATERIAL_OVERRIDE_NONE;
-    uVar3 = truncate_cast<unsigned_char,unsigned_int>(param_5);
-    pFVar6 = FX_GetSystem(param_1);
-    PVar4 = FX_InitSpawnCmd(pFVar6,0,0xffffffff,0xffffffff,0xffffffff,-1,-1,1,param_2,param_3,
-                            param_6,param_7,param_4,param_5,&local_80,0xffffffff,param_4,true,false,
-                            0,uVar3,10,pMVar1);
-    return PVar4;
+    markMaterialOverride = MARK_MATERIAL_OVERRIDE_NONE;
+    markBoneIndex = truncate_cast<unsigned_char,unsigned_int>(partIndex);
+    localSystem = FX_GetSystem(localClientNum);
+    PVar2 = FX_InitSpawnCmd(localSystem,0,0xffffffff,0xffffffff,0xffffffff,-1,-1,1,def,msecBegin,
+                            worldOrigin,worldAxis,dynEntId,partIndex,&local_80,0xffffffff,dynEntId,
+                            true,false,0,markBoneIndex,10,markMaterialOverride);
+    return PVar2;
   }
-  pcVar5 = FXRegisteredDef::GetName(param_2);
-  if (pcVar5 != (char *)0x0) {
-    FXRegisteredDef::GetName(param_2);
+  pcVar3 = FXRegisteredDef::GetName(def);
+  if (pcVar3 != (char *)0x0) {
+    FXRegisteredDef::GetName(def);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\effectscore\\fx_spawn_api.cpp",0xbd,
@@ -839,40 +854,41 @@ FX_PlayBoltedOffsetToDynEntEffectWithMarkEntity
 
 bool __cdecl
 Particle_GetDynEntTransform
-          (LocalClientNum_t param_1,uint param_2,uint param_3,vec3_t *param_4,vec4_t *param_5,
-          char *param_6)
+          (LocalClientNum_t localClientNum,uint dynEntId,uint partIndex,vec3_t *outOrigin,
+          vec4_t *outQuat,char *pVFXName)
 
 {
   byte bVar1;
   DynEntityDef *pDVar2;
   DynEntityPose *pDVar3;
   
-  if (param_6 == (char *)0x0) {
+  if (pVFXName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleutil.h",0x20d,
                        ASSERT_TYPE_ASSERT,"(pVFXName)","%s");
   }
-  pDVar2 = DynEnt_GetDef(param_2,DYNENT_BASIS_MODEL);
+  pDVar2 = DynEnt_GetDef(dynEntId,DYNENT_BASIS_MODEL);
   if (pDVar2 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0xcc,
                        ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
   }
-  if ((pDVar2->clientId[(int)param_1] == 0xffff) ||
-     (pDVar3 = DynEnt_GetPoseFromClientId(param_1,pDVar2->clientId[(int)param_1],DYNENT_BASIS_MODEL)
-     , pDVar3 == (DynEntityPose *)0x0)) {
+  if ((pDVar2->clientId[(int)localClientNum] == 0xffff) ||
+     (pDVar3 = DynEnt_GetPoseFromClientId
+                         (localClientNum,pDVar2->clientId[(int)localClientNum],DYNENT_BASIS_MODEL),
+     pDVar3 == (DynEntityPose *)0x0)) {
     return false;
   }
-  if (pDVar3->numParts <= param_3) {
+  if (pDVar3->numParts <= partIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particleutil.h",0x216,
                        ASSERT_TYPE_ASSERT,"(partIndex < dynEntPose->numParts)",
                        "%s\n\tpartIndex %d is an invalid for number of parts %d in effect: %s");
   }
-  bVar1 = truncate_cast<unsigned_char,unsigned_int>(param_3);
+  bVar1 = truncate_cast<unsigned_char,unsigned_int>(partIndex);
   if (bVar1 < pDVar3->numParts) {
     if (bVar1 != 0) {
-      if (g_dynEntExtraPosePartsAllocCount[(int)param_1] <=
+      if (g_dynEntExtraPosePartsAllocCount[(int)localClientNum] <=
           (pDVar3->posePart1FirstIndex - 1) + (uint)bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
@@ -883,17 +899,17 @@ Particle_GetDynEntTransform
                           );
       }
       pDVar3 = (DynEntityPose *)
-               (g_dynEntPoseExtraParts[(int)param_1] +
+               (g_dynEntPoseExtraParts[(int)localClientNum] +
                ((pDVar3->posePart1FirstIndex - 1) + (uint)bVar1));
     }
     if (pDVar3 != (DynEntityPose *)0x0) {
-      param_4->v[0] = *(float *)((longlong)&pDVar3->posePart0 + 0x10);
-      param_4->v[1] = *(float *)((longlong)&pDVar3->posePart0 + 0x14);
-      param_4->v[2] = *(float *)((longlong)&pDVar3->posePart0 + 0x18);
-      param_5->v[0] = (float)((DynEnt_ExtraPosePart_u_0 *)&pDVar3->posePart0)->nextFreeIndex;
-      param_5->v[1] = *(float *)((longlong)&pDVar3->posePart0 + 4);
-      param_5->v[2] = *(float *)((longlong)&pDVar3->posePart0 + 8);
-      param_5->v[3] = *(float *)((longlong)&pDVar3->posePart0 + 0xc);
+      outOrigin->v[0] = *(float *)((longlong)&pDVar3->posePart0 + 0x10);
+      outOrigin->v[1] = *(float *)((longlong)&pDVar3->posePart0 + 0x14);
+      outOrigin->v[2] = *(float *)((longlong)&pDVar3->posePart0 + 0x18);
+      outQuat->v[0] = (float)((DynEnt_ExtraPosePart_u_0 *)&pDVar3->posePart0)->nextFreeIndex;
+      outQuat->v[1] = *(float *)((longlong)&pDVar3->posePart0 + 4);
+      outQuat->v[2] = *(float *)((longlong)&pDVar3->posePart0 + 8);
+      outQuat->v[3] = *(float *)((longlong)&pDVar3->posePart0 + 0xc);
       return true;
     }
                     /* WARNING: Subroutine does not return */

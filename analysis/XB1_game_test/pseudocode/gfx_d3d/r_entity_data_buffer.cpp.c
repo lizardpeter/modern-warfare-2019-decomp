@@ -7,18 +7,18 @@
 void __cdecl R_InitEntityDataBuffer(void)
 
 {
-  GfxWrappedBuffer *pGVar1;
-  longlong lVar2;
+  GfxWrappedBuffer *buffer;
+  longlong lVar1;
   
-  lVar2 = 2;
-  pGVar1 = deviceGlobals.entityDataBuffer;
+  lVar1 = 2;
+  buffer = deviceGlobals.entityDataBuffer;
   do {
     R_CreateGfxWrappedBuffer
-              (pGVar1,GfxWrappedBuffer_Structured,0xb8,0x180,GFX_DATA_FORMAT_R32_UINT,10,
+              (buffer,GfxWrappedBuffer_Structured,0xb8,0x180,GFX_DATA_FORMAT_R32_UINT,10,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,"entityDataBuffer");
-    pGVar1 = pGVar1 + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
+    buffer = buffer + 1;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
   return;
 }
 
@@ -28,16 +28,16 @@ void __cdecl R_InitEntityDataBuffer(void)
 void __cdecl R_ShutdownEntityDataBuffer(void)
 
 {
-  GfxWrappedBuffer *pGVar1;
-  longlong lVar2;
+  GfxWrappedBuffer *buffer;
+  longlong lVar1;
   
-  pGVar1 = deviceGlobals.entityDataBuffer;
-  lVar2 = 2;
+  buffer = deviceGlobals.entityDataBuffer;
+  lVar1 = 2;
   do {
-    R_ShutdownGfxWrappedBuffer(pGVar1);
-    pGVar1 = pGVar1 + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
+    R_ShutdownGfxWrappedBuffer(buffer);
+    buffer = buffer + 1;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
   return;
 }
 
@@ -58,11 +58,11 @@ void __cdecl R_ShutdownEntityDataBuffer(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl RB_UpdateEntityDataBuffer(GfxViewInfo *param_1,GfxBackEndData *param_2)
+void __cdecl RB_UpdateEntityDataBuffer(GfxViewInfo *viewInfo,GfxBackEndData *data)
 
 {
   R_UpdateGfxWrappedBuffer
-            (param_2->entityDataBuffer,param_2->packedEntityData,param_2->packedEntityCount * 0xb8);
+            (data->entityDataBuffer,data->packedEntityData,data->packedEntityCount * 0xb8);
   return;
 }
 

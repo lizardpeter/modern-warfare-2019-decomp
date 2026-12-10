@@ -14,7 +14,7 @@ ResourceTracker * __thiscall tg::ResourceTracker::ResourceTracker(ResourceTracke
 
 uint __thiscall
 tg::ResourceTracker::AddLogicalResource
-          (ResourceTracker *this,char *param_1,uint param_2,eResourceType param_3,bool param_4)
+          (ResourceTracker *this,char *pName,uint nameHash,eResourceType type,bool addRef)
 
 {
   uint *puVar1;
@@ -27,13 +27,13 @@ tg::ResourceTracker::AddLogicalResource
   if (this->m_logicalResourceInfoCount != 0) {
     do {
       uVar4 = (uint)uVar3;
-      if (this->m_logicalResourceInfos[uVar3].nameHash == param_2) {
-        if (param_4) {
-          if ((param_3 & eResourceUsage_Surface) != eResourceType_Unknown) {
+      if (this->m_logicalResourceInfos[uVar3].nameHash == nameHash) {
+        if (addRef) {
+          if ((type & eResourceUsage_Surface) != eResourceType_Unknown) {
             puVar1 = &this->m_logicalResourceInfos[uVar3].surfaceRef;
             *puVar1 = *puVar1 + 1;
           }
-          if ((param_3 & eResourceUsage_Texture) != eResourceType_Unknown) {
+          if ((type & eResourceUsage_Texture) != eResourceType_Unknown) {
             puVar1 = &this->m_logicalResourceInfos[uVar3].textureRef;
             *puVar1 = *puVar1 + 1;
           }
@@ -61,14 +61,14 @@ tg::ResourceTracker::AddLogicalResource
   if (uVar4 != uVar2) {
     return uVar4;
   }
-  this->m_logicalResourceInfos[uVar2].pName = param_1;
-  this->m_logicalResourceInfos[this->m_logicalResourceInfoCount].nameHash = param_2;
-  if (param_4) {
-    if ((param_3 & eResourceUsage_Surface) != eResourceType_Unknown) {
+  this->m_logicalResourceInfos[uVar2].pName = pName;
+  this->m_logicalResourceInfos[this->m_logicalResourceInfoCount].nameHash = nameHash;
+  if (addRef) {
+    if ((type & eResourceUsage_Surface) != eResourceType_Unknown) {
       puVar1 = &this->m_logicalResourceInfos[uVar2].surfaceRef;
       *puVar1 = *puVar1 + 1;
     }
-    if ((param_3 & eResourceUsage_Texture) != eResourceType_Unknown) {
+    if ((type & eResourceUsage_Texture) != eResourceType_Unknown) {
       puVar1 = &this->m_logicalResourceInfos[uVar2].textureRef;
       *puVar1 = *puVar1 + 1;
     }
@@ -82,7 +82,7 @@ tg::ResourceTracker::AddLogicalResource
 
 // 143835BE0  AddLogicalResources  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/resourcetracker.cpp:59)
 
-void __thiscall tg::ResourceTracker::AddLogicalResources(ResourceTracker *this,Task *param_1)
+void __thiscall tg::ResourceTracker::AddLogicalResources(ResourceTracker *this,Task *pTask)
 
 {
   uint *puVar1;
@@ -98,9 +98,9 @@ void __thiscall tg::ResourceTracker::AddLogicalResources(ResourceTracker *this,T
   
   uVar10 = 0;
   uVar6 = uVar10;
-  if (param_1->m_attachmentCount != 0) {
+  if (pTask->m_attachmentCount != 0) {
     do {
-      pRVar4 = param_1->m_attachments;
+      pRVar4 = pTask->m_attachments;
       eVar2 = pRVar4[uVar6].type;
       uVar8 = pRVar4[uVar6].nameHashInput;
       pcVar5 = pRVar4[uVar6].pNameInput;
@@ -195,7 +195,7 @@ void __thiscall tg::ResourceTracker::AddLogicalResources(ResourceTracker *this,T
       uVar7 = (int)uVar6 + 1;
       pRVar4[uVar6].globalLogicalIndex[1] = uVar8;
       uVar6 = (ulonglong)uVar7;
-    } while (uVar7 < param_1->m_attachmentCount);
+    } while (uVar7 < pTask->m_attachmentCount);
   }
   return;
 }
@@ -204,7 +204,7 @@ void __thiscall tg::ResourceTracker::AddLogicalResources(ResourceTracker *this,T
 // 143836780  UpdateLogicalResource  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/resourcetracker.cpp:72)
 
 uint __thiscall
-tg::ResourceTracker::UpdateLogicalResource(ResourceTracker *this,uint param_1,uint param_2)
+tg::ResourceTracker::UpdateLogicalResource(ResourceTracker *this,uint nameHash,uint physicalIndex)
 
 {
   uint uVar1;
@@ -215,10 +215,11 @@ tg::ResourceTracker::UpdateLogicalResource(ResourceTracker *this,uint param_1,ui
   if (this->m_logicalResourceInfoCount != 0) {
     puVar3 = &this->m_logicalResourceInfos[0].nameHash;
     do {
-      if (*puVar3 == param_1) {
-        uVar1 = 1 << ((byte)param_2 & 0x1f);
-        if ((this->m_logicalResourceInfos[uVar2].physicalBits.bits[param_2 >> 5] & uVar1) == 0) {
-          puVar3 = this->m_logicalResourceInfos[uVar2].physicalBits.bits + (param_2 >> 5);
+      if (*puVar3 == nameHash) {
+        uVar1 = 1 << ((byte)physicalIndex & 0x1f);
+        if ((this->m_logicalResourceInfos[uVar2].physicalBits.bits[physicalIndex >> 5] & uVar1) == 0
+           ) {
+          puVar3 = this->m_logicalResourceInfos[uVar2].physicalBits.bits + (physicalIndex >> 5);
           *puVar3 = *puVar3 | uVar1;
           puVar3 = &this->m_logicalResourceInfos[uVar2].physicalCount;
           *puVar3 = *puVar3 + 1;
@@ -239,7 +240,7 @@ LAB_1438367b2:
 
 // 143836510  RemoveLogicalResources  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/resourcetracker.cpp:89)
 
-void __thiscall tg::ResourceTracker::RemoveLogicalResources(ResourceTracker *this,Task *param_1)
+void __thiscall tg::ResourceTracker::RemoveLogicalResources(ResourceTracker *this,Task *pTask)
 
 {
   uint *puVar1;
@@ -248,23 +249,23 @@ void __thiscall tg::ResourceTracker::RemoveLogicalResources(ResourceTracker *thi
   ResourceAttachment *pRVar4;
   
   uVar3 = 0;
-  if (param_1->m_attachmentCount != 0) {
+  if (pTask->m_attachmentCount != 0) {
     do {
-      uVar2 = param_1->m_attachments[uVar3].globalLogicalIndex[0];
+      uVar2 = pTask->m_attachments[uVar3].globalLogicalIndex[0];
       puVar1 = &this->m_logicalResourceInfos[uVar2].ref;
       *puVar1 = *puVar1 - 1;
-      pRVar4 = param_1->m_attachments;
+      pRVar4 = pTask->m_attachments;
       if ((pRVar4[uVar3].type & eResourceUsage_Surface) != eResourceType_Unknown) {
         puVar1 = &this->m_logicalResourceInfos[uVar2].surfaceRef;
         *puVar1 = *puVar1 - 1;
-        pRVar4 = param_1->m_attachments;
+        pRVar4 = pTask->m_attachments;
       }
       if ((pRVar4[uVar3].type & eResourceUsage_Texture) != eResourceType_Unknown) {
         puVar1 = &this->m_logicalResourceInfos[uVar2].textureRef;
         *puVar1 = *puVar1 - 1;
       }
       uVar3 = uVar3 + 1;
-    } while (uVar3 < param_1->m_attachmentCount);
+    } while (uVar3 < pTask->m_attachmentCount);
   }
   return;
 }
@@ -272,23 +273,23 @@ void __thiscall tg::ResourceTracker::RemoveLogicalResources(ResourceTracker *thi
 
 // 1438364A0  HasPendingReleaseResources  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/resourcetracker.cpp:110)
 
-bool __thiscall tg::ResourceTracker::HasPendingReleaseResources(ResourceTracker *this,Task *param_1)
+bool __thiscall tg::ResourceTracker::HasPendingReleaseResources(ResourceTracker *this,Task *pTask)
 
 {
   uint uVar1;
   uint uVar2;
   
   uVar2 = 0;
-  if (param_1->m_attachmentCount != 0) {
+  if (pTask->m_attachmentCount != 0) {
     do {
-      uVar1 = param_1->m_attachments[uVar2].globalLogicalIndex[1];
+      uVar1 = pTask->m_attachments[uVar2].globalLogicalIndex[1];
       if (((uVar1 == 0xffffffff) || (this->m_logicalResourceInfos[uVar1].ref == 0)) &&
-         (this->m_logicalResourceInfos[param_1->m_attachments[uVar2].globalLogicalIndex[0]].ref < 2)
-         ) {
+         (this->m_logicalResourceInfos[pTask->m_attachments[uVar2].globalLogicalIndex[0]].ref < 2))
+      {
         return true;
       }
       uVar2 = uVar2 + 1;
-    } while (uVar2 < param_1->m_attachmentCount);
+    } while (uVar2 < pTask->m_attachmentCount);
   }
   return false;
 }
@@ -298,7 +299,7 @@ bool __thiscall tg::ResourceTracker::HasPendingReleaseResources(ResourceTracker 
 
 void __thiscall
 tg::ResourceTracker::AssignPhysicalResourceToLogicalResource
-          (ResourceTracker *this,char *param_1,uint param_2,uint param_3)
+          (ResourceTracker *this,char *pDebugName,uint nameHash,uint resourceIndex)
 
 {
   uint uVar1;
@@ -310,10 +311,11 @@ tg::ResourceTracker::AssignPhysicalResourceToLogicalResource
   if (this->m_logicalResourceInfoCount != 0) {
     puVar2 = &this->m_logicalResourceInfos[0].nameHash;
     do {
-      if (*puVar2 == param_2) {
-        uVar3 = 1 << ((byte)param_3 & 0x1f);
-        if ((this->m_logicalResourceInfos[uVar4].physicalBits.bits[param_3 >> 5] & uVar3) == 0) {
-          puVar2 = this->m_logicalResourceInfos[uVar4].physicalBits.bits + (param_3 >> 5);
+      if (*puVar2 == nameHash) {
+        uVar3 = 1 << ((byte)resourceIndex & 0x1f);
+        if ((this->m_logicalResourceInfos[uVar4].physicalBits.bits[resourceIndex >> 5] & uVar3) == 0
+           ) {
+          puVar2 = this->m_logicalResourceInfos[uVar4].physicalBits.bits + (resourceIndex >> 5);
           *puVar2 = *puVar2 | uVar3;
           puVar2 = &this->m_logicalResourceInfos[uVar4].physicalCount;
           *puVar2 = *puVar2 + 1;
@@ -328,14 +330,14 @@ tg::ResourceTracker::AssignPhysicalResourceToLogicalResource
   uVar4 = 0;
 LAB_143835f14:
   uVar3 = 1 << ((byte)uVar4 & 0x1f);
-  if ((this->m_physicalResourceInfos[param_3].logicalBits.bits[uVar4 >> 5] & uVar3) == 0) {
-    uVar1 = this->m_physicalResourceInfos[param_3].logicalCount;
+  if ((this->m_physicalResourceInfos[resourceIndex].logicalBits.bits[uVar4 >> 5] & uVar3) == 0) {
+    uVar1 = this->m_physicalResourceInfos[resourceIndex].logicalCount;
     if (uVar1 < 8) {
-      this->m_physicalResourceInfos[param_3].pNames[uVar1] = param_1;
+      this->m_physicalResourceInfos[resourceIndex].pNames[uVar1] = pDebugName;
     }
-    puVar2 = this->m_physicalResourceInfos[param_3].logicalBits.bits + (uVar4 >> 5);
+    puVar2 = this->m_physicalResourceInfos[resourceIndex].logicalBits.bits + (uVar4 >> 5);
     *puVar2 = *puVar2 | uVar3;
-    puVar2 = &this->m_physicalResourceInfos[param_3].logicalCount;
+    puVar2 = &this->m_physicalResourceInfos[resourceIndex].logicalCount;
     *puVar2 = *puVar2 + 1;
   }
   return;
@@ -345,27 +347,29 @@ LAB_143835f14:
 // 143836240  GetConditionFlag  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/resourcetracker.cpp:143)
 
 uint __thiscall
-tg::ResourceTracker::GetConditionFlag(ResourceTracker *this,eCondition param_1,uint param_2)
+tg::ResourceTracker::GetConditionFlag
+          (ResourceTracker *this,eCondition conditionType,uint conditionIndex)
 
 {
   uint *puVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  if (param_2 == 0xffffffff) {
+  if (conditionIndex == 0xffffffff) {
     return 0;
   }
-  this->m_conditionalTaskCount[(int)param_1] = this->m_conditionalTaskCount[(int)param_1] + 1;
-  puVar1 = this->m_conditionCount + (int)param_1;
+  this->m_conditionalTaskCount[(int)conditionType] =
+       this->m_conditionalTaskCount[(int)conditionType] + 1;
+  puVar1 = this->m_conditionCount + (int)conditionType;
   uVar3 = 0;
   if (*puVar1 != 0) {
     do {
-      if (this->m_conditions[(int)param_1][uVar3] == param_2) goto LAB_1438362a9;
+      if (this->m_conditions[(int)conditionType][uVar3] == conditionIndex) goto LAB_1438362a9;
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
     } while (uVar2 < *puVar1);
   }
-  this->m_conditions[(int)param_1][uVar3] = param_2;
+  this->m_conditions[(int)conditionType][uVar3] = conditionIndex;
   *puVar1 = *puVar1 + 1;
 LAB_1438362a9:
   return 1 << ((byte)uVar3 & 0x1f);
@@ -376,7 +380,7 @@ LAB_1438362a9:
 
 uint __thiscall
 tg::ResourceTracker::GetPhysicalResourceInfo
-          (ResourceTracker *this,ResourceAttachment *param_1,ushort param_2)
+          (ResourceTracker *this,ResourceAttachment *pPhysical,ushort cmdIndex)
 
 {
   uint *puVar1;
@@ -392,15 +396,15 @@ tg::ResourceTracker::GetPhysicalResourceInfo
   if (uVar2 != 0) {
     do {
       uVar4 = (uint)uVar5;
-      if (this->m_physicalResourceInfos[uVar5].pDesc == param_1->pDesc) break;
+      if (this->m_physicalResourceInfos[uVar5].pDesc == pPhysical->pDesc) break;
       uVar4 = uVar4 + 1;
       uVar5 = (ulonglong)uVar4;
     } while (uVar4 < uVar2);
   }
   if (uVar4 == uVar2) {
-    this->m_physicalResourceInfos[uVar2].pDesc = param_1->pDesc;
+    this->m_physicalResourceInfos[uVar2].pDesc = pPhysical->pDesc;
     this->m_physicalResourceInfos[uVar2].access = 0;
-    this->m_physicalResourceInfos[uVar2].type = param_1->type;
+    this->m_physicalResourceInfos[uVar2].type = pPhysical->type;
     this->m_physicalResourceInfos[uVar2].transitions = 0;
     this->m_physicalResourceInfos[uVar2].seenCmdBits.bits[0] = 0;
     this->m_physicalResourceInfos[uVar2].seenCmdBits.bits[1] = 0;
@@ -420,38 +424,38 @@ tg::ResourceTracker::GetPhysicalResourceInfo
     pPVar3->seenCmdIndexTypeFirst[1] = 0xffff;
     pPVar3->seenCmdIndexTypeLast[0] = 0xffff;
     pPVar3->seenCmdIndexTypeLast[1] = 0xffff;
-    this->m_physicalResourceInfos[uVar2].seenCmdIndexFirst[0] = param_2;
-    this->m_physicalResourceInfos[uVar2].seenCmdIndexLast = param_2;
+    this->m_physicalResourceInfos[uVar2].seenCmdIndexFirst[0] = cmdIndex;
+    this->m_physicalResourceInfos[uVar2].seenCmdIndexLast = cmdIndex;
     this->m_physicalResourceInfos[uVar2].seenCmdIndexFirst[1] = 0xffff;
     this->m_physicalResourceInfos[uVar2].seenCmdBufFlags = 0;
     this->m_physicalResourceInfos[uVar2].logicalCount = 0;
-    this->m_physicalResourceInfos[uVar2].pFirstInfo = param_1;
+    this->m_physicalResourceInfos[uVar2].pFirstInfo = pPhysical;
     this->m_physicalResourceInfos[uVar2].pLastInfo = (ResourceAttachment *)0x0;
-    param_1->transitions = 0;
-    param_1->flags =
-         param_1->flags | (this->m_physicalResourceInfos[uVar2].pDesc)->resourceFlags & 2 | 4;
+    pPhysical->transitions = 0;
+    pPhysical->flags =
+         pPhysical->flags | (this->m_physicalResourceInfos[uVar2].pDesc)->resourceFlags & 2 | 4;
     this->m_physicalResourceInfoCount = this->m_physicalResourceInfoCount + 1;
-    param_1->cmdIndex = param_2;
-    param_1->resourceIndex = uVar4;
+    pPhysical->cmdIndex = cmdIndex;
+    pPhysical->resourceIndex = uVar4;
     return uVar4;
   }
-  if (((param_1->flags & 0x10) != 0) &&
+  if (((pPhysical->flags & 0x10) != 0) &&
      (this->m_physicalResourceInfos[uVar4].seenCmdIndexFirst[1] == 0xffff)) {
-    this->m_physicalResourceInfos[uVar4].seenCmdIndexFirst[1] = param_2;
+    this->m_physicalResourceInfos[uVar4].seenCmdIndexFirst[1] = cmdIndex;
   }
-  eVar6 = param_1->state;
+  eVar6 = pPhysical->state;
   if (eVar6 == eResourceState_Unknown) {
     eVar6 = this->m_physicalResourceInfos[uVar4].state;
-    param_1->state = eVar6;
-    param_1->access = this->m_physicalResourceInfos[uVar4].access;
+    pPhysical->state = eVar6;
+    pPhysical->access = this->m_physicalResourceInfos[uVar4].access;
   }
   if (this->m_physicalResourceInfos[uVar4].state != eVar6) {
     puVar1 = &this->m_physicalResourceInfos[uVar4].transitions;
     *puVar1 = *puVar1 + 1;
-    param_1->transitions = this->m_physicalResourceInfos[uVar4].transitions;
+    pPhysical->transitions = this->m_physicalResourceInfos[uVar4].transitions;
   }
-  param_1->cmdIndex = param_2;
-  param_1->resourceIndex = uVar4;
+  pPhysical->cmdIndex = cmdIndex;
+  pPhysical->resourceIndex = uVar4;
   return uVar4;
 }
 
@@ -460,7 +464,7 @@ tg::ResourceTracker::GetPhysicalResourceInfo
 
 void __thiscall
 tg::ResourceTracker::UpdatePhysicalResource
-          (ResourceTracker *this,ResourceAttachment *param_1,ushort param_2)
+          (ResourceTracker *this,ResourceAttachment *pPhysical,ushort cmdIndex)
 
 {
   uint *puVar1;
@@ -469,25 +473,25 @@ tg::ResourceTracker::UpdatePhysicalResource
   PhysicalResourceInfo *pPVar4;
   eResourceType eVar5;
   eResourceState eVar6;
-  uint uVar7;
-  ulonglong uVar8;
+  uint resourceIndex;
+  ulonglong uVar7;
   
-  if (param_1->state != eResourceState_Reference) {
+  if (pPhysical->state != eResourceState_Reference) {
     uVar2 = this->m_physicalResourceInfoCount;
-    uVar8 = 0;
     uVar7 = 0;
+    resourceIndex = 0;
     if (uVar2 != 0) {
       do {
-        uVar7 = (uint)uVar8;
-        if (this->m_physicalResourceInfos[uVar8].pDesc == param_1->pDesc) break;
-        uVar7 = uVar7 + 1;
-        uVar8 = (ulonglong)uVar7;
-      } while (uVar7 < uVar2);
+        resourceIndex = (uint)uVar7;
+        if (this->m_physicalResourceInfos[uVar7].pDesc == pPhysical->pDesc) break;
+        resourceIndex = resourceIndex + 1;
+        uVar7 = (ulonglong)resourceIndex;
+      } while (resourceIndex < uVar2);
     }
-    if (uVar7 == uVar2) {
-      this->m_physicalResourceInfos[uVar2].pDesc = param_1->pDesc;
+    if (resourceIndex == uVar2) {
+      this->m_physicalResourceInfos[uVar2].pDesc = pPhysical->pDesc;
       this->m_physicalResourceInfos[uVar2].access = 0;
-      this->m_physicalResourceInfos[uVar2].type = param_1->type;
+      this->m_physicalResourceInfos[uVar2].type = pPhysical->type;
       this->m_physicalResourceInfos[uVar2].transitions = 0;
       this->m_physicalResourceInfos[uVar2].seenCmdBits.bits[0] = 0;
       this->m_physicalResourceInfos[uVar2].seenCmdBits.bits[1] = 0;
@@ -507,79 +511,80 @@ tg::ResourceTracker::UpdatePhysicalResource
       pPVar4->seenCmdIndexTypeFirst[1] = 0xffff;
       pPVar4->seenCmdIndexTypeLast[0] = 0xffff;
       pPVar4->seenCmdIndexTypeLast[1] = 0xffff;
-      this->m_physicalResourceInfos[uVar2].seenCmdIndexFirst[0] = param_2;
-      this->m_physicalResourceInfos[uVar2].seenCmdIndexLast = param_2;
+      this->m_physicalResourceInfos[uVar2].seenCmdIndexFirst[0] = cmdIndex;
+      this->m_physicalResourceInfos[uVar2].seenCmdIndexLast = cmdIndex;
       this->m_physicalResourceInfos[uVar2].seenCmdIndexFirst[1] = 0xffff;
       this->m_physicalResourceInfos[uVar2].seenCmdBufFlags = 0;
       this->m_physicalResourceInfos[uVar2].logicalCount = 0;
-      this->m_physicalResourceInfos[uVar2].pFirstInfo = param_1;
+      this->m_physicalResourceInfos[uVar2].pFirstInfo = pPhysical;
       this->m_physicalResourceInfos[uVar2].pLastInfo = (ResourceAttachment *)0x0;
-      param_1->transitions = 0;
-      param_1->flags =
-           param_1->flags | (this->m_physicalResourceInfos[uVar2].pDesc)->resourceFlags & 2 | 4;
+      pPhysical->transitions = 0;
+      pPhysical->flags =
+           pPhysical->flags | (this->m_physicalResourceInfos[uVar2].pDesc)->resourceFlags & 2 | 4;
       this->m_physicalResourceInfoCount = this->m_physicalResourceInfoCount + 1;
     }
     else {
-      if (((param_1->flags & 0x10) != 0) &&
-         (this->m_physicalResourceInfos[uVar7].seenCmdIndexFirst[1] == 0xffff)) {
-        this->m_physicalResourceInfos[uVar7].seenCmdIndexFirst[1] = param_2;
+      if (((pPhysical->flags & 0x10) != 0) &&
+         (this->m_physicalResourceInfos[resourceIndex].seenCmdIndexFirst[1] == 0xffff)) {
+        this->m_physicalResourceInfos[resourceIndex].seenCmdIndexFirst[1] = cmdIndex;
       }
-      eVar6 = param_1->state;
+      eVar6 = pPhysical->state;
       if (eVar6 == eResourceState_Unknown) {
-        eVar6 = this->m_physicalResourceInfos[uVar7].state;
-        param_1->state = eVar6;
-        param_1->access = this->m_physicalResourceInfos[uVar7].access;
+        eVar6 = this->m_physicalResourceInfos[resourceIndex].state;
+        pPhysical->state = eVar6;
+        pPhysical->access = this->m_physicalResourceInfos[resourceIndex].access;
       }
-      if (this->m_physicalResourceInfos[uVar7].state != eVar6) {
-        puVar1 = &this->m_physicalResourceInfos[uVar7].transitions;
+      if (this->m_physicalResourceInfos[resourceIndex].state != eVar6) {
+        puVar1 = &this->m_physicalResourceInfos[resourceIndex].transitions;
         *puVar1 = *puVar1 + 1;
-        param_1->transitions = this->m_physicalResourceInfos[uVar7].transitions;
+        pPhysical->transitions = this->m_physicalResourceInfos[resourceIndex].transitions;
       }
     }
-    param_1->cmdIndex = param_2;
-    param_1->resourceIndex = uVar7;
-    AssignPhysicalResourceToLogicalResource(this,param_1->pNameInput,param_1->nameHashInput,uVar7);
-    if (param_1->nameHashOutput != param_1->nameHashInput) {
+    pPhysical->cmdIndex = cmdIndex;
+    pPhysical->resourceIndex = resourceIndex;
+    AssignPhysicalResourceToLogicalResource
+              (this,pPhysical->pNameInput,pPhysical->nameHashInput,resourceIndex);
+    if (pPhysical->nameHashOutput != pPhysical->nameHashInput) {
       AssignPhysicalResourceToLogicalResource
-                (this,param_1->pNameOutput,param_1->nameHashOutput,uVar7);
+                (this,pPhysical->pNameOutput,pPhysical->nameHashOutput,resourceIndex);
     }
-    pRVar3 = this->m_physicalResourceInfos[uVar7].pLastInfo;
+    pRVar3 = this->m_physicalResourceInfos[resourceIndex].pLastInfo;
     if (pRVar3 != (ResourceAttachment *)0x0) {
-      pRVar3->pNext = param_1;
-      param_1->pPrev = this->m_physicalResourceInfos[uVar7].pLastInfo;
+      pRVar3->pNext = pPhysical;
+      pPhysical->pPrev = this->m_physicalResourceInfos[resourceIndex].pLastInfo;
     }
-    eVar5 = param_1->type;
+    eVar5 = pPhysical->type;
     if (((eVar5 - eResourceType_ColorTarget & 0xffffffdf) == 0) ||
        (eVar5 == eResourceType_RenderTexture)) {
-      this->m_physicalResourceInfos[uVar7].seenRopReadWrite = true;
-      puVar1 = this->m_physicalResourceInfos[uVar7].seenCmdTypeFlags;
-      *puVar1 = *puVar1 | param_1->type;
-      if (this->m_physicalResourceInfos[uVar7].seenCmdIndexTypeFirst[0] == 0xffff) {
-        this->m_physicalResourceInfos[uVar7].seenCmdIndexTypeFirst[0] = param_2;
+      this->m_physicalResourceInfos[resourceIndex].seenRopReadWrite = true;
+      puVar1 = this->m_physicalResourceInfos[resourceIndex].seenCmdTypeFlags;
+      *puVar1 = *puVar1 | pPhysical->type;
+      if (this->m_physicalResourceInfos[resourceIndex].seenCmdIndexTypeFirst[0] == 0xffff) {
+        this->m_physicalResourceInfos[resourceIndex].seenCmdIndexTypeFirst[0] = cmdIndex;
       }
-      this->m_physicalResourceInfos[uVar7].seenCmdIndexTypeLast[0] = param_2;
-      eVar5 = param_1->type;
+      this->m_physicalResourceInfos[resourceIndex].seenCmdIndexTypeLast[0] = cmdIndex;
+      eVar5 = pPhysical->type;
     }
     if (((eVar5 - eResourceType_Texture & 0xffffff7f) == 0) || (eVar5 == eResourceType_Buffer)) {
-      puVar1 = this->m_physicalResourceInfos[uVar7].seenCmdTypeFlags + 1;
+      puVar1 = this->m_physicalResourceInfos[resourceIndex].seenCmdTypeFlags + 1;
       *puVar1 = *puVar1 | eVar5;
-      if (this->m_physicalResourceInfos[uVar7].seenCmdIndexTypeFirst[1] == 0xffff) {
-        this->m_physicalResourceInfos[uVar7].seenCmdIndexTypeFirst[1] = param_2;
+      if (this->m_physicalResourceInfos[resourceIndex].seenCmdIndexTypeFirst[1] == 0xffff) {
+        this->m_physicalResourceInfos[resourceIndex].seenCmdIndexTypeFirst[1] = cmdIndex;
       }
-      this->m_physicalResourceInfos[uVar7].seenCmdIndexTypeLast[1] = param_2;
-      eVar5 = param_1->type;
+      this->m_physicalResourceInfos[resourceIndex].seenCmdIndexTypeLast[1] = cmdIndex;
+      eVar5 = pPhysical->type;
     }
     if (((eVar5 == eResourceType_Texture) || (eVar5 == eResourceType_Buffer)) &&
-       (param_1->state == eResourceState_Write)) {
-      this->m_physicalResourceInfos[uVar7].seenShaderWrite = true;
+       (pPhysical->state == eResourceState_Write)) {
+      this->m_physicalResourceInfos[resourceIndex].seenShaderWrite = true;
     }
-    puVar1 = this->m_physicalResourceInfos[uVar7].seenCmdBits.bits + (param_2 >> 5);
-    *puVar1 = *puVar1 | 1 << ((byte)param_2 & 0x1f);
-    this->m_physicalResourceInfos[uVar7].seenCmdIndexLast = param_2;
-    this->m_physicalResourceInfos[uVar7].state = param_1->state;
-    this->m_physicalResourceInfos[uVar7].access = param_1->access;
-    this->m_physicalResourceInfos[uVar7].type = param_1->type;
-    this->m_physicalResourceInfos[uVar7].pLastInfo = param_1;
+    puVar1 = this->m_physicalResourceInfos[resourceIndex].seenCmdBits.bits + (cmdIndex >> 5);
+    *puVar1 = *puVar1 | 1 << ((byte)cmdIndex & 0x1f);
+    this->m_physicalResourceInfos[resourceIndex].seenCmdIndexLast = cmdIndex;
+    this->m_physicalResourceInfos[resourceIndex].state = pPhysical->state;
+    this->m_physicalResourceInfos[resourceIndex].access = pPhysical->access;
+    this->m_physicalResourceInfos[resourceIndex].type = pPhysical->type;
+    this->m_physicalResourceInfos[resourceIndex].pLastInfo = pPhysical;
   }
   return;
 }
@@ -587,7 +592,7 @@ tg::ResourceTracker::UpdatePhysicalResource
 
 // 143836620  UpdateConditions  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/resourcetracker.cpp:273)
 
-void __thiscall tg::ResourceTracker::UpdateConditions(ResourceTracker *this,Task *param_1)
+void __thiscall tg::ResourceTracker::UpdateConditions(ResourceTracker *this,Task *pTask)
 
 {
   uint *puVar1;
@@ -597,13 +602,13 @@ void __thiscall tg::ResourceTracker::UpdateConditions(ResourceTracker *this,Task
   uint uVar6;
   ulonglong uVar4;
   
-  uVar6 = param_1->m_conditionIndex;
+  uVar6 = pTask->m_conditionIndex;
   uVar5 = 0;
   if (uVar6 == 0xffffffff) {
     uVar6 = 0;
   }
   else {
-    eVar2 = param_1->m_conditionType;
+    eVar2 = pTask->m_conditionType;
     this->m_conditionalTaskCount[(int)eVar2] = this->m_conditionalTaskCount[(int)eVar2] + 1;
     puVar1 = this->m_conditionCount + (int)eVar2;
     uVar4 = uVar5;
@@ -619,22 +624,22 @@ void __thiscall tg::ResourceTracker::UpdateConditions(ResourceTracker *this,Task
 LAB_143836698:
     uVar6 = 1 << ((byte)uVar4 & 0x1f);
   }
-  param_1->m_conditionFlag = uVar6;
-  if ((param_1->m_conditionType == eCondition_CompileTime) &&
-     (uVar4 = uVar5, param_1->m_attachmentCount != 0)) {
+  pTask->m_conditionFlag = uVar6;
+  if ((pTask->m_conditionType == eCondition_CompileTime) &&
+     (uVar4 = uVar5, pTask->m_attachmentCount != 0)) {
     do {
       uVar6 = (int)uVar4 + 1;
-      param_1->m_attachments[uVar4].conditionFlag = param_1->m_conditionFlag;
+      pTask->m_attachments[uVar4].conditionFlag = pTask->m_conditionFlag;
       uVar4 = (ulonglong)uVar6;
-    } while (uVar6 < param_1->m_attachmentCount);
+    } while (uVar6 < pTask->m_attachmentCount);
   }
-  if (param_1->m_descCount != 0) {
+  if (pTask->m_descCount != 0) {
     do {
       uVar6 = (int)uVar5 + 1;
-      param_1->m_descs[uVar5].conditionType = param_1->m_conditionType;
-      param_1->m_descs[uVar5].conditionFlag = param_1->m_conditionFlag;
+      pTask->m_descs[uVar5].conditionType = pTask->m_conditionType;
+      pTask->m_descs[uVar5].conditionFlag = pTask->m_conditionFlag;
       uVar5 = (ulonglong)uVar6;
-    } while (uVar6 < param_1->m_descCount);
+    } while (uVar6 < pTask->m_descCount);
   }
   return;
 }
@@ -643,7 +648,7 @@ LAB_143836698:
 // 143836B60  UpdatePhysicalResources  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/resourcetracker.cpp:289)
 
 bool __thiscall
-tg::ResourceTracker::UpdatePhysicalResources(ResourceTracker *this,Task *param_1,ushort param_2)
+tg::ResourceTracker::UpdatePhysicalResources(ResourceTracker *this,Task *pTask,ushort cmdIndex)
 
 {
   uint *puVar1;
@@ -658,20 +663,20 @@ tg::ResourceTracker::UpdatePhysicalResources(ResourceTracker *this,Task *param_1
   bool local_res10 [8];
   uint local_res20 [2];
   
-  uVar6 = param_1->m_queueIndex;
+  uVar6 = pTask->m_queueIndex;
   local_res8[0] = false;
   local_res20[0] = 0;
-  EvaluateTask(this,param_1,uVar6,local_res8,local_res10,local_res20);
+  EvaluateTask(this,pTask,uVar6,local_res8,local_res10,local_res20);
   if (local_res8[0] == false) {
     memset(&this->m_renderPass,0,0x80);
-    uVar6 = param_1->m_queueIndex;
+    uVar6 = pTask->m_queueIndex;
   }
   uVar7 = 0;
-  this->m_pPrevTask[uVar6] = param_1;
-  if (param_1->m_attachmentCount != 0) {
+  this->m_pPrevTask[uVar6] = pTask;
+  if (pTask->m_attachmentCount != 0) {
     do {
-      if (param_1->m_queueIndex == 0) {
-        pRVar4 = param_1->m_attachments + uVar7;
+      if (pTask->m_queueIndex == 0) {
+        pRVar4 = pTask->m_attachments + uVar7;
         if (pRVar4->pPrev == (ResourceAttachment *)0x0) {
           eVar8 = eResourceState_Initial;
         }
@@ -705,9 +710,9 @@ tg::ResourceTracker::UpdatePhysicalResources(ResourceTracker *this,Task *param_1
         (this->m_renderPass).active = true;
       }
 LAB_143836c81:
-      UpdatePhysicalResource(this,param_1->m_attachments + uVar7,param_2);
+      UpdatePhysicalResource(this,pTask->m_attachments + uVar7,cmdIndex);
       uVar7 = uVar7 + 1;
-    } while (uVar7 < param_1->m_attachmentCount);
+    } while (uVar7 < pTask->m_attachmentCount);
   }
   return true;
 }
@@ -717,7 +722,7 @@ LAB_143836c81:
 
 void __thiscall
 tg::ResourceTracker::SetRenderPassColourSurface
-          (ResourceTracker *this,ResourceDesc *param_1,eResourceState param_2)
+          (ResourceTracker *this,ResourceDesc *pDesc,eResourceState state)
 
 {
   uint *puVar1;
@@ -729,16 +734,16 @@ tg::ResourceTracker::SetRenderPassColourSurface
   uVar4 = 0;
   if (uVar2 != 0) {
     do {
-      if ((this->m_renderPass).pColourSurfaces[uVar4] == param_1) {
-        (this->m_renderPass).colourState[uVar4] = param_2;
+      if ((this->m_renderPass).pColourSurfaces[uVar4] == pDesc) {
+        (this->m_renderPass).colourState[uVar4] = state;
         return;
       }
       uVar3 = (int)uVar4 + 1;
       uVar4 = (ulonglong)uVar3;
     } while (uVar3 < uVar2);
   }
-  (this->m_renderPass).colourState[uVar2] = param_2;
-  (this->m_renderPass).pColourSurfaces[(this->m_renderPass).colourCount] = param_1;
+  (this->m_renderPass).colourState[uVar2] = state;
+  (this->m_renderPass).pColourSurfaces[(this->m_renderPass).colourCount] = pDesc;
   puVar1 = &(this->m_renderPass).colourCount;
   *puVar1 = *puVar1 + 1;
   (this->m_renderPass).active = true;
@@ -750,11 +755,11 @@ tg::ResourceTracker::SetRenderPassColourSurface
 
 void __thiscall
 tg::ResourceTracker::SetRenderPassDepthSurface
-          (ResourceTracker *this,ResourceDesc *param_1,eResourceState param_2)
+          (ResourceTracker *this,ResourceDesc *pDesc,eResourceState state)
 
 {
-  (this->m_renderPass).pDepthSurface = param_1;
-  (this->m_renderPass).depthState = param_2;
+  (this->m_renderPass).pDepthSurface = pDesc;
+  (this->m_renderPass).depthState = state;
   (this->m_renderPass).active = true;
   return;
 }
@@ -764,8 +769,8 @@ tg::ResourceTracker::SetRenderPassDepthSurface
 
 void __thiscall
 tg::ResourceTracker::EvaluateTask
-          (ResourceTracker *this,Task *param_1,uint param_2,bool *param_3,bool *param_4,
-          uint *param_5)
+          (ResourceTracker *this,Task *pTask,uint queueIndex,bool *renderPassCompatible,
+          bool *renderTextureCompatible,uint *pipelineBarrierCount)
 
 {
   Task **ppTVar1;
@@ -779,8 +784,8 @@ tg::ResourceTracker::EvaluateTask
   ulonglong uVar9;
   uint uVar10;
   
-  *param_4 = false;
-  if (param_2 == 0) {
+  *renderTextureCompatible = false;
+  if (queueIndex == 0) {
     if (((this->m_renderPass).colourCount == 0) &&
        ((this->m_renderPass).pDepthSurface == (ResourceDesc *)0x0)) {
       bVar4 = true;
@@ -788,36 +793,35 @@ tg::ResourceTracker::EvaluateTask
     else {
       bVar4 = false;
     }
-    *param_3 = bVar4;
-    if (param_1->m_depthSurfaceIndex != 0xffffffff) {
+    *renderPassCompatible = bVar4;
+    if (pTask->m_depthSurfaceIndex != 0xffffffff) {
       pRVar3 = (this->m_renderPass).pDepthSurface;
       if (pRVar3 == (ResourceDesc *)0x0) {
-        *param_3 = true;
+        *renderPassCompatible = true;
       }
-      else if (param_1->m_attachments[param_1->m_depthSurfaceIndex].pDesc == pRVar3) {
-        *param_3 = true;
+      else if (pTask->m_attachments[pTask->m_depthSurfaceIndex].pDesc == pRVar3) {
+        *renderPassCompatible = true;
         eVar2 = (this->m_renderPass).depthState;
         if ((eVar2 != eResourceState_Initial) &&
-           (param_1->m_attachments[param_1->m_depthSurfaceIndex].state != eVar2)) {
-          *param_5 = *param_5 + 1;
+           (pTask->m_attachments[pTask->m_depthSurfaceIndex].state != eVar2)) {
+          *pipelineBarrierCount = *pipelineBarrierCount + 1;
         }
       }
     }
     uVar9 = 0;
-    if (param_1->m_colourSurfaceCount != 0) {
+    if (pTask->m_colourSurfaceCount != 0) {
       do {
-        uVar10 = param_1->m_colourSurfaceIndices[uVar9];
+        uVar10 = pTask->m_colourSurfaceIndices[uVar9];
         uVar6 = 0;
         if ((this->m_renderPass).colourCount != 0) {
           do {
-            if (param_1->m_attachments[uVar10].pDesc == (this->m_renderPass).pColourSurfaces[uVar6])
-            {
+            if (pTask->m_attachments[uVar10].pDesc == (this->m_renderPass).pColourSurfaces[uVar6]) {
               eVar2 = (this->m_renderPass).colourState[uVar6];
-              if ((eVar2 != eResourceState_Initial) &&
-                 (param_1->m_attachments[uVar10].state != eVar2)) {
-                *param_5 = *param_5 + 1;
+              if ((eVar2 != eResourceState_Initial) && (pTask->m_attachments[uVar10].state != eVar2)
+                 ) {
+                *pipelineBarrierCount = *pipelineBarrierCount + 1;
               }
-              *param_3 = true;
+              *renderPassCompatible = true;
             }
             uVar5 = (int)uVar6 + 1;
             uVar6 = (ulonglong)uVar5;
@@ -825,32 +829,32 @@ tg::ResourceTracker::EvaluateTask
         }
         uVar10 = (int)uVar9 + 1;
         uVar9 = (ulonglong)uVar10;
-      } while (uVar10 < param_1->m_colourSurfaceCount);
+      } while (uVar10 < pTask->m_colourSurfaceCount);
     }
   }
-  ppTVar1 = this->m_pPrevTask + param_2;
+  ppTVar1 = this->m_pPrevTask + queueIndex;
   pTVar7 = *ppTVar1;
   if ((pTVar7 != (Task *)0x0) && (uVar10 = 0, pTVar7->m_attachmentCount != 0)) {
     do {
       if (pTVar7->m_attachments[uVar10].state == eResourceState_Write) {
         uVar5 = pTVar7->m_attachments[uVar10].nameHashOutput;
         uVar9 = 0;
-        if (param_1->m_attachmentCount != 0) {
+        if (pTask->m_attachmentCount != 0) {
           do {
-            if (param_1->m_attachments[uVar9].nameHashInput == uVar5) {
+            if (pTask->m_attachments[uVar9].nameHashInput == uVar5) {
               pTVar7 = *ppTVar1;
-              if (pTVar7->m_attachments[uVar10].state != param_1->m_attachments[uVar9].state) {
-                *param_5 = *param_5 + 1;
+              if (pTVar7->m_attachments[uVar10].state != pTask->m_attachments[uVar9].state) {
+                *pipelineBarrierCount = *pipelineBarrierCount + 1;
                 pTVar7 = *ppTVar1;
               }
               if ((pTVar7->m_attachments[uVar10].type == eResourceType_RenderTexture) &&
-                 (param_1->m_attachments[uVar9].type == eResourceType_RenderTexture)) {
-                *param_4 = true;
+                 (pTask->m_attachments[uVar9].type == eResourceType_RenderTexture)) {
+                *renderTextureCompatible = true;
               }
             }
             uVar8 = (int)uVar9 + 1;
             uVar9 = (ulonglong)uVar8;
-          } while (uVar8 < param_1->m_attachmentCount);
+          } while (uVar8 < pTask->m_attachmentCount);
           pTVar7 = *ppTVar1;
         }
       }

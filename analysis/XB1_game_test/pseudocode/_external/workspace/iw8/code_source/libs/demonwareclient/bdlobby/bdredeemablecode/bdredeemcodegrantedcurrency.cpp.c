@@ -28,7 +28,7 @@ bdRedeemCodeGrantedCurrency::bdRedeemCodeGrantedCurrency(bdRedeemCodeGrantedCurr
 
 bdRedeemCodeGrantedCurrency * __thiscall
 bdRedeemCodeGrantedCurrency::bdRedeemCodeGrantedCurrency
-          (bdRedeemCodeGrantedCurrency *this,bdRedeemCodeGrantedCurrency *param_1)
+          (bdRedeemCodeGrantedCurrency *this,bdRedeemCodeGrantedCurrency *copy)
 
 {
   int in_R8D;
@@ -42,9 +42,9 @@ bdRedeemCodeGrantedCurrency::bdRedeemCodeGrantedCurrency
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  this->m_currencyId = param_1->m_currencyId;
-  this->m_balanceBefore = param_1->m_balanceBefore;
-  this->m_balanceDelta = param_1->m_balanceDelta;
+  this->m_currencyId = copy->m_currencyId;
+  this->m_balanceBefore = copy->m_balanceBefore;
+  this->m_balanceDelta = copy->m_balanceDelta;
   return this;
 }
 
@@ -53,13 +53,13 @@ bdRedeemCodeGrantedCurrency::bdRedeemCodeGrantedCurrency
 
 bdRedeemCodeGrantedCurrency * __thiscall
 bdRedeemCodeGrantedCurrency::operator=
-          (bdRedeemCodeGrantedCurrency *this,bdRedeemCodeGrantedCurrency *param_1)
+          (bdRedeemCodeGrantedCurrency *this,bdRedeemCodeGrantedCurrency *copy)
 
 {
-  if (this != param_1) {
-    this->m_currencyId = param_1->m_currencyId;
-    this->m_balanceBefore = param_1->m_balanceBefore;
-    this->m_balanceDelta = param_1->m_balanceDelta;
+  if (this != copy) {
+    this->m_currencyId = copy->m_currencyId;
+    this->m_balanceBefore = copy->m_balanceBefore;
+    this->m_balanceDelta = copy->m_balanceDelta;
   }
   return this;
 }
@@ -69,7 +69,7 @@ bdRedeemCodeGrantedCurrency::operator=
 
 bool __thiscall
 bdRedeemCodeGrantedCurrency::serialize
-          (bdRedeemCodeGrantedCurrency *this,bdStructBufferSerializer *param_1)
+          (bdRedeemCodeGrantedCurrency *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -83,16 +83,16 @@ bdRedeemCodeGrantedCurrency::serialize
 
 bool __thiscall
 bdRedeemCodeGrantedCurrency::deserialize
-          (bdRedeemCodeGrantedCurrency *this,bdStructBufferDeserializer *param_1)
+          (bdRedeemCodeGrantedCurrency *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readUInt32(param_1,1,&this->m_currencyId);
+  bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,1,&this->m_currencyId);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readUInt32(param_1,2,&this->m_balanceBefore);
+    bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,2,&this->m_balanceBefore);
     if (bVar1) {
-      bVar1 = bdStructBufferDeserializer::readUInt32(param_1,3,&this->m_balanceDelta);
+      bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,3,&this->m_balanceDelta);
       if (bVar1) {
         return true;
       }
@@ -118,12 +118,12 @@ void __thiscall bdRedeemCodeGrantedCurrency::reset(bdRedeemCodeGrantedCurrency *
 
 void __thiscall
 bdRedeemCodeGrantedCurrency::copyFrom
-          (bdRedeemCodeGrantedCurrency *this,bdRedeemCodeGrantedCurrency *param_1)
+          (bdRedeemCodeGrantedCurrency *this,bdRedeemCodeGrantedCurrency *copy)
 
 {
-  this->m_currencyId = param_1->m_currencyId;
-  this->m_balanceBefore = param_1->m_balanceBefore;
-  this->m_balanceDelta = param_1->m_balanceDelta;
+  this->m_currencyId = copy->m_currencyId;
+  this->m_balanceBefore = copy->m_balanceBefore;
+  this->m_balanceDelta = copy->m_balanceDelta;
   return;
 }
 

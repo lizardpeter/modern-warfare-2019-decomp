@@ -60,18 +60,18 @@ void __cdecl _dynamic_initializer_for__g_enemySelectorMap__(void)
 // global g_enemySelectorMap 14c8a3df8 HighGlobal undefined8 (8)
 // global g_enemySelectorMap 14c8a3de8 HighGlobal undefined4 (4)
 
-void __cdecl EnemySelector_Add(EnemySelector *param_1)
+void __cdecl EnemySelector_Add(EnemySelector *pEnemySelector)
 
 {
-  undefined8 uVar1;
-  undefined4 uVar2;
-  undefined8 uVar3;
+  undefined8 p_node;
+  undefined4 uVar1;
+  undefined8 uVar2;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
+  EnemySelector *pEVar5;
   EnemySelector *pEVar6;
-  EnemySelector *pEVar7;
-  longlong lVar8;
-  bool bVar9;
+  longlong lVar7;
+  bool bVar8;
   scr_string_t local_58;
   undefined4 uStack_54;
   EnemySelector *pEStack_50;
@@ -80,42 +80,42 @@ void __cdecl EnemySelector_Add(EnemySelector *param_1)
   EnemySelector *pEStack_40;
   undefined1 auStack_38 [16];
   
-  lVar8 = 0x14c8a3df0;
+  lVar7 = 0x14c8a3df0;
   if (g_enemySelectorMap._3088_8_ != 0) {
-    lVar4 = g_enemySelectorMap._3088_8_;
+    lVar3 = g_enemySelectorMap._3088_8_;
     do {
-      if (*(int *)(lVar4 + 0x20) < (int)param_1->scrName) {
-        lVar5 = *(longlong *)(lVar4 + 0x18);
+      if (*(int *)(lVar3 + 0x20) < (int)pEnemySelector->scrName) {
+        lVar4 = *(longlong *)(lVar3 + 0x18);
       }
       else {
-        lVar5 = *(longlong *)(lVar4 + 0x10);
-        lVar8 = lVar4;
+        lVar4 = *(longlong *)(lVar3 + 0x10);
+        lVar7 = lVar3;
       }
-      lVar4 = lVar5;
-    } while (lVar5 != 0);
-    if (((lVar8 != 0x14c8a3df0) && (*(int *)(lVar8 + 0x20) <= (int)param_1->scrName)) &&
-       (*(EnemySelector **)(lVar8 + 0x28) != param_1)) {
-      EnemySelector_Remove(param_1);
+      lVar3 = lVar4;
+    } while (lVar4 != 0);
+    if (((lVar7 != 0x14c8a3df0) && (*(int *)(lVar7 + 0x20) <= (int)pEnemySelector->scrName)) &&
+       (*(EnemySelector **)(lVar7 + 0x28) != pEnemySelector)) {
+      EnemySelector_Remove(pEnemySelector);
     }
   }
-  uVar1 = g_enemySelectorMap._3072_8_;
-  local_58 = param_1->scrName;
-  bVar9 = true;
+  p_node = g_enemySelectorMap._3072_8_;
+  local_58 = pEnemySelector->scrName;
+  bVar8 = true;
   pEStack_40 = (EnemySelector *)&g_enemySelectorMap.field_0xc08;
-  pEVar7 = (EnemySelector *)g_enemySelectorMap._3088_8_;
-  while (pEVar7 != (EnemySelector *)0x0) {
-    bVar9 = (int)local_58 < pEVar7->threatScarinessMax;
-    pEStack_40 = pEVar7;
-    if ((int)local_58 < pEVar7->threatScarinessMax) {
-      pEVar7 = *(EnemySelector **)&pEVar7->threatFullyAware;
+  pEVar6 = (EnemySelector *)g_enemySelectorMap._3088_8_;
+  while (pEVar6 != (EnemySelector *)0x0) {
+    bVar8 = (int)local_58 < pEVar6->threatScarinessMax;
+    pEStack_40 = pEVar6;
+    if ((int)local_58 < pEVar6->threatScarinessMax) {
+      pEVar6 = *(EnemySelector **)&pEVar6->threatFullyAware;
     }
     else {
-      pEVar7 = *(EnemySelector **)&pEVar7->threatScarinessScale;
+      pEVar6 = *(EnemySelector **)&pEVar6->threatScarinessScale;
     }
   }
-  pEVar7 = pEStack_40;
-  pEStack_50 = param_1;
-  if (bVar9) {
+  pEVar6 = pEStack_40;
+  pEStack_50 = pEnemySelector;
+  if (bVar8) {
     if (pEStack_40 == (EnemySelector *)g_enemySelectorMap._3096_8_) {
       ntl::
       red_black_tree<enum_scr_string_t,ntl::pair<enum_scr_string_t,EnemySelector_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<enum_scr_string_t,EnemySelector_*>_>,64,8>,ntl::return_pair_first<enum_scr_string_t,EnemySelector_*>,ntl::less<enum_scr_string_t,enum_scr_string_t>_>
@@ -132,36 +132,36 @@ void __cdecl EnemySelector_Add(EnemySelector *param_1)
        ((EnemySelector *)
         *(pair<scr_string_t,EnemySelector_*> **)&(*(EnemySelector **)&pEStack_40->scrName)->scrName
         == pEStack_40)) {
-      pEVar7 = *(EnemySelector **)&pEStack_40->threatScarinessScale;
+      pEVar6 = *(EnemySelector **)&pEStack_40->threatScarinessScale;
     }
     else {
-      pEVar7 = *(EnemySelector **)&pEStack_40->threatFullyAware;
-      if (pEVar7 == (EnemySelector *)0x0) {
-        pEVar7 = *(EnemySelector **)&pEStack_40->scrName;
-        pEVar6 = pEVar7;
-        if (pEStack_40 == *(EnemySelector **)&pEVar7->threatFullyAware) {
+      pEVar6 = *(EnemySelector **)&pEStack_40->threatFullyAware;
+      if (pEVar6 == (EnemySelector *)0x0) {
+        pEVar6 = *(EnemySelector **)&pEStack_40->scrName;
+        pEVar5 = pEVar6;
+        if (pEStack_40 == *(EnemySelector **)&pEVar6->threatFullyAware) {
           do {
-            pEVar7 = *(EnemySelector **)&pEVar6->scrName;
-            bVar9 = pEVar6 == *(EnemySelector **)&pEVar7->threatFullyAware;
-            pEVar6 = pEVar7;
-          } while (bVar9);
+            pEVar6 = *(EnemySelector **)&pEVar5->scrName;
+            bVar8 = pEVar5 == *(EnemySelector **)&pEVar6->threatFullyAware;
+            pEVar5 = pEVar6;
+          } while (bVar8);
         }
       }
       else {
-        for (pEVar6 = *(EnemySelector **)&pEVar7->threatScarinessScale;
-            pEVar6 != (EnemySelector *)0x0;
-            pEVar6 = *(EnemySelector **)&pEVar6->threatScarinessScale) {
-          pEVar7 = pEVar6;
+        for (pEVar5 = *(EnemySelector **)&pEVar6->threatScarinessScale;
+            pEVar5 != (EnemySelector *)0x0;
+            pEVar5 = *(EnemySelector **)&pEVar5->threatScarinessScale) {
+          pEVar6 = pEVar5;
         }
       }
     }
   }
-  if (pEVar7 == (EnemySelector *)0x0) {
+  if (pEVar6 == (EnemySelector *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x51,
                        ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
-  if (pEVar7->threatScarinessMax < (int)local_58) {
+  if (pEVar6->threatScarinessMax < (int)local_58) {
     if (pEStack_40 == (EnemySelector *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
@@ -181,44 +181,44 @@ void __cdecl EnemySelector_Add(EnemySelector *param_1)
     }
     local_48 = 0;
     auStack_38 = (undefined1  [16])0x0;
-    uVar3 = *(undefined8 *)g_enemySelectorMap._3072_8_;
+    uVar2 = *(undefined8 *)g_enemySelectorMap._3072_8_;
     *(ulonglong *)g_enemySelectorMap._3072_8_ = (ulonglong)uStack_44 << 0x20;
-    g_enemySelectorMap._3072_8_ = uVar3;
-    *(EnemySelector **)(uVar1 + 8) = pEStack_40;
-    *(undefined8 *)(uVar1 + 0x10) = 0;
-    *(undefined8 *)(uVar1 + 0x18) = 0;
-    *(ulonglong *)(uVar1 + 0x20) = CONCAT44(uStack_54,local_58);
-    *(EnemySelector **)(uVar1 + 0x28) = param_1;
-    uVar3 = g_enemySelectorMap._3072_8_;
+    g_enemySelectorMap._3072_8_ = uVar2;
+    *(EnemySelector **)(p_node + 8) = pEStack_40;
+    *(undefined8 *)(p_node + 0x10) = 0;
+    *(undefined8 *)(p_node + 0x18) = 0;
+    *(ulonglong *)(p_node + 0x20) = CONCAT44(uStack_54,local_58);
+    *(EnemySelector **)(p_node + 0x28) = pEnemySelector;
+    uVar2 = g_enemySelectorMap._3072_8_;
     if (pEStack_40 == (EnemySelector *)&g_enemySelectorMap.field_0xc08) {
-      g_enemySelectorMap._3096_8_ = uVar1;
-      g_enemySelectorMap._3088_8_ = uVar1;
-      g_enemySelectorMap._3104_8_ = uVar1;
+      g_enemySelectorMap._3096_8_ = p_node;
+      g_enemySelectorMap._3088_8_ = p_node;
+      g_enemySelectorMap._3104_8_ = p_node;
     }
     else if ((int)local_58 < pEStack_40->threatScarinessMax) {
-      g_enemySelectorMap._3072_4_ = SUB84(uVar1,0);
-      g_enemySelectorMap._3076_4_ = SUB84(uVar1,4);
-      uVar2 = g_enemySelectorMap._3076_4_;
+      g_enemySelectorMap._3072_4_ = SUB84(p_node,0);
+      g_enemySelectorMap._3076_4_ = SUB84(p_node,4);
+      uVar1 = g_enemySelectorMap._3076_4_;
       pEStack_40->threatFullyAware = g_enemySelectorMap._3072_4_;
-      g_enemySelectorMap._3072_8_ = uVar3;
-      pEStack_40->threatFriendlyTimingOutOnEnemy = uVar2;
+      g_enemySelectorMap._3072_8_ = uVar2;
+      pEStack_40->threatFriendlyTimingOutOnEnemy = uVar1;
       if (pEStack_40 == (EnemySelector *)g_enemySelectorMap._3096_8_) {
-        g_enemySelectorMap._3096_8_ = uVar1;
+        g_enemySelectorMap._3096_8_ = p_node;
       }
     }
     else {
-      g_enemySelectorMap._3072_4_ = SUB84(uVar1,0);
-      g_enemySelectorMap._3076_4_ = SUB84(uVar1,4);
-      uVar2 = g_enemySelectorMap._3076_4_;
+      g_enemySelectorMap._3072_4_ = SUB84(p_node,0);
+      g_enemySelectorMap._3076_4_ = SUB84(p_node,4);
+      uVar1 = g_enemySelectorMap._3076_4_;
       pEStack_40->threatScarinessScale = g_enemySelectorMap._3072_4_;
-      g_enemySelectorMap._3072_8_ = uVar3;
-      pEStack_40->threatScarinessMin = uVar2;
+      g_enemySelectorMap._3072_8_ = uVar2;
+      pEStack_40->threatScarinessMin = uVar1;
       if (pEStack_40 == (EnemySelector *)g_enemySelectorMap._3104_8_) {
-        g_enemySelectorMap._3104_8_ = uVar1;
+        g_enemySelectorMap._3104_8_ = p_node;
       }
     }
     ntl::red_black_tree_node_base::rebalance
-              ((red_black_tree_node_base *)uVar1,
+              ((red_black_tree_node_base *)p_node,
                (red_black_tree_node_base **)&g_enemySelectorMap.field_0xc10);
     g_enemySelectorMap._3112_8_ = g_enemySelectorMap._3112_8_ + 1;
   }
@@ -230,7 +230,7 @@ void __cdecl EnemySelector_Add(EnemySelector *param_1)
 // global g_enemySelectorMap 14c8a3df8 HighGlobal undefined8 (8)
 // global g_enemySelectorMap 14c8a3de8 HighGlobal undefined4 (4)
 
-void __cdecl EnemySelector_Remove(EnemySelector *param_1)
+void __cdecl EnemySelector_Remove(EnemySelector *pEnemySelector)
 
 {
   longlong lVar1;
@@ -245,7 +245,7 @@ void __cdecl EnemySelector_Remove(EnemySelector *param_1)
   if (g_enemySelectorMap._3088_8_ != 0) {
     lVar1 = g_enemySelectorMap._3088_8_;
     do {
-      if (*(int *)(lVar1 + 0x20) < (int)param_1->scrName) {
+      if (*(int *)(lVar1 + 0x20) < (int)pEnemySelector->scrName) {
         lVar2 = *(longlong *)(lVar1 + 0x18);
       }
       else {
@@ -258,7 +258,7 @@ void __cdecl EnemySelector_Remove(EnemySelector *param_1)
       return;
     }
     lVar1 = 0x14c8a3df0;
-    if (*(int *)(lVar5 + 0x20) <= (int)param_1->scrName) {
+    if (*(int *)(lVar5 + 0x20) <= (int)pEnemySelector->scrName) {
       lVar1 = lVar5;
     }
   }
@@ -267,7 +267,7 @@ void __cdecl EnemySelector_Remove(EnemySelector *param_1)
      g_enemySelectorMap._3088_8_ != 0)) {
     prVar3 = (red_black_tree_node_base *)g_enemySelectorMap._3088_8_;
     do {
-      if ((int)prVar3[1].m_color < (int)param_1->scrName) {
+      if ((int)prVar3[1].m_color < (int)pEnemySelector->scrName) {
         prVar4 = prVar3->mp_right;
       }
       else {
@@ -277,7 +277,7 @@ void __cdecl EnemySelector_Remove(EnemySelector *param_1)
       prVar3 = prVar4;
     } while (prVar4 != (red_black_tree_node_base *)0x0);
     if ((this != (red_black_tree_node_base *)&g_enemySelectorMap.field_0xc08) &&
-       ((int)this[1].m_color <= (int)param_1->scrName)) {
+       ((int)this[1].m_color <= (int)pEnemySelector->scrName)) {
       if (g_enemySelectorMap._3112_8_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x209,
@@ -321,7 +321,7 @@ void __cdecl EnemySelector_Remove(EnemySelector *param_1)
 // 1411E2FE0  EnemySelector_Get  (game/actor_threat.cpp:101)
 // global g_enemySelectorMap 14c8a3df8 HighGlobal undefined8 (8)
 
-EnemySelector * __cdecl EnemySelector_Get(scr_string_t param_1)
+EnemySelector * __cdecl EnemySelector_Get(scr_string_t name)
 
 {
   longlong lVar1;
@@ -332,7 +332,7 @@ EnemySelector * __cdecl EnemySelector_Get(scr_string_t param_1)
   lVar1 = g_enemySelectorMap._3088_8_;
   if (g_enemySelectorMap._3088_8_ != 0) {
     do {
-      if (*(int *)(lVar1 + 0x20) < (int)param_1) {
+      if (*(int *)(lVar1 + 0x20) < (int)name) {
         lVar2 = *(longlong *)(lVar1 + 0x18);
       }
       else {
@@ -341,7 +341,7 @@ EnemySelector * __cdecl EnemySelector_Get(scr_string_t param_1)
       }
       lVar1 = lVar2;
     } while (lVar2 != 0);
-    if ((lVar3 != 0x14c8a3df0) && (*(int *)(lVar3 + 0x20) <= (int)param_1)) {
+    if ((lVar3 != 0x14c8a3df0) && (*(int *)(lVar3 + 0x20) <= (int)name)) {
       return *(EnemySelector **)(lVar3 + 0x28);
     }
   }
@@ -351,16 +351,16 @@ EnemySelector * __cdecl EnemySelector_Get(scr_string_t param_1)
 
 // 1411E3040  EnemySelector_GetMaxThreat  (game/actor_threat.cpp:112)
 
-int __cdecl EnemySelector_GetMaxThreat(EnemySelector *param_1)
+int __cdecl EnemySelector_GetMaxThreat(EnemySelector *enemySelector)
 
 {
-  if (param_1 == (EnemySelector *)0x0) {
+  if (enemySelector == (EnemySelector *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x71,
                        ASSERT_TYPE_ASSERT,"(enemySelector)","%s");
   }
-  return (int)param_1->threatDistanceMaxThreat + param_1->threatScarinessMax +
-         param_1->threatVisible;
+  return (int)enemySelector->threatDistanceMaxThreat + enemySelector->threatScarinessMax +
+         enemySelector->threatVisible;
 }
 
 
@@ -382,7 +382,7 @@ int __cdecl EnemySelector_GetMaxThreat(EnemySelector *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 int __thiscall
-AICommonInterface::CheckIgnore(AICommonInterface *this,sentient_s *param_1,int *param_2)
+AICommonInterface::CheckIgnore(AICommonInterface *this,sentient_s *enemy,int *outIgnoreReason)
 
 {
   int iVar1;
@@ -394,18 +394,18 @@ AICommonInterface::CheckIgnore(AICommonInterface *this,sentient_s *param_1,int *
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x7b,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (enemy == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"(enemy)","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (enemy->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x7d,
                        ASSERT_TYPE_ASSERT,"(enemy->ent)","%s");
   }
-  if ((param_1->bIgnoreMe == false) && (((param_1->ent->flags).m_flags[0] >> 2 & 1) == 0)) {
-    iVar1 = GetThreatBias(param_1->iThreatBiasGroupIndex,*(int *)(lVar2 + 0x18));
+  if ((enemy->bIgnoreMe == false) && (((enemy->ent->flags).m_flags[0] >> 2 & 1) == 0)) {
+    iVar1 = GetThreatBias(enemy->iThreatBiasGroupIndex,*(int *)(lVar2 + 0x18));
     if (iVar1 != -0x80000000) {
       return 0;
     }
@@ -431,14 +431,14 @@ AICommonInterface::CheckIgnore(AICommonInterface *this,sentient_s *param_1,int *
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-int __thiscall AICommonInterface::CheckIgnore(AICommonInterface *this,sentient_s *param_1)
+int __thiscall AICommonInterface::CheckIgnore(AICommonInterface *this,sentient_s *enemy)
 
 {
   int iVar1;
   
                     /* WARNING: Could not recover jumptable at 0x0001411e15e6. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  iVar1 = (**(code **)(this->_padding_ + 0x128))(this,param_1,0);
+  iVar1 = (**(code **)(this->_padding_ + 0x128))(this,enemy,0);
   return iVar1;
 }
 
@@ -462,16 +462,16 @@ void __cdecl AICommonInterface::ClearThreatBiasGroups(void)
 {
   threat_bias_t *ptVar1;
   longlong lVar2;
-  threat_bias_t *ptVar3;
+  threat_bias_t *to;
   
   ptVar1 = &g_threatBias;
   lVar2 = 0x18;
-  ptVar3 = &g_threatBias;
+  to = &g_threatBias;
   do {
     if (ptVar1->groupName[0] != 0) {
-      Scr_SetString(ptVar3->groupName,0);
+      Scr_SetString(to->groupName,0);
     }
-    ptVar3 = (threat_bias_t *)(ptVar3->groupName + 1);
+    to = (threat_bias_t *)(to->groupName + 1);
     ptVar1 = (threat_bias_t *)(ptVar1->groupName + 1);
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
@@ -483,13 +483,13 @@ void __cdecl AICommonInterface::ClearThreatBiasGroups(void)
 // 1411E3470  FindThreatBiasGroupIndex  (game/actor_threat.cpp:205)
 // global g_threatBias 14c8a31e0 HighGlobal int (4)
 
-int __cdecl AICommonInterface::FindThreatBiasGroupIndex(scr_string_t param_1)
+int __cdecl AICommonInterface::FindThreatBiasGroupIndex(scr_string_t name)
 
 {
   int iVar1;
   threat_bias_t *ptVar2;
   
-  if (param_1 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0xce,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
@@ -498,7 +498,7 @@ int __cdecl AICommonInterface::FindThreatBiasGroupIndex(scr_string_t param_1)
   if (0 < g_threatBias.threatGroupCount) {
     ptVar2 = &g_threatBias;
     do {
-      if (ptVar2->groupName[0] == param_1) {
+      if (ptVar2->groupName[0] == name) {
         return iVar1;
       }
       iVar1 = iVar1 + 1;
@@ -512,23 +512,23 @@ int __cdecl AICommonInterface::FindThreatBiasGroupIndex(scr_string_t param_1)
 // 1411E17E0  CreateThreatBiasGroup  (game/actor_threat.cpp:225)
 // global g_threatBias 14c8a31e0 HighGlobal int (4)
 
-void __cdecl AICommonInterface::CreateThreatBiasGroup(scr_string_t param_1)
+void __cdecl AICommonInterface::CreateThreatBiasGroup(scr_string_t name)
 
 {
   int iVar1;
   threat_bias_t *ptVar2;
   
-  if (param_1 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0xe2,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
   if (0x17 < g_threatBias.threatGroupCount) {
-    SL_ConvertToString(param_1);
+    SL_ConvertToString(name);
     Com_PrintWarning(0x12,"Too many threat groups, can\'t create \'%s\'\n");
     return;
   }
-  if (param_1 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0xce,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
@@ -537,7 +537,7 @@ void __cdecl AICommonInterface::CreateThreatBiasGroup(scr_string_t param_1)
   if (0 < g_threatBias.threatGroupCount) {
     ptVar2 = &g_threatBias;
     do {
-      if (ptVar2->groupName[0] == param_1) {
+      if (ptVar2->groupName[0] == name) {
         if (-1 < iVar1) {
           return;
         }
@@ -547,7 +547,7 @@ void __cdecl AICommonInterface::CreateThreatBiasGroup(scr_string_t param_1)
       ptVar2 = (threat_bias_t *)(ptVar2->groupName + 1);
     } while (iVar1 < g_threatBias.threatGroupCount);
   }
-  Scr_SetString(g_threatBias.groupName + g_threatBias.threatGroupCount,param_1);
+  Scr_SetString(g_threatBias.groupName + g_threatBias.threatGroupCount,name);
   g_threatBias.threatGroupCount = g_threatBias.threatGroupCount + 1;
   return;
 }
@@ -570,7 +570,7 @@ void __cdecl AICommonInterface::CreateThreatBiasGroup(scr_string_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __thiscall EntHandle::isDefinedAndMatchesEnt(EntHandle *this,gentity_s *param_1)
+int __thiscall EntHandle::isDefinedAndMatchesEnt(EntHandle *this,gentity_s *ent)
 
 {
   int iVar1;
@@ -578,8 +578,8 @@ int __thiscall EntHandle::isDefinedAndMatchesEnt(EntHandle *this,gentity_s *para
   
   iVar1 = isDefined(this);
   if (iVar1 != 0) {
-    pgVar2 = ent(this);
-    if (pgVar2 == param_1) {
+    pgVar2 = EntHandle::ent(this);
+    if (pgVar2 == ent) {
       return 1;
     }
   }
@@ -590,34 +590,34 @@ int __thiscall EntHandle::isDefinedAndMatchesEnt(EntHandle *this,gentity_s *para
 // 1411E4FD0  SetThreatBiasEntireGroup  (game/actor_threat.cpp:250)
 // global g_threatBias 14c8a31e0 HighGlobal int (4)
 
-void __cdecl AICommonInterface::SetThreatBiasEntireGroup(int param_1,int param_2)
+void __cdecl AICommonInterface::SetThreatBiasEntireGroup(int group,int threatBias)
 
 {
-  if ((-1 < param_1) && (param_1 < g_threatBias.threatGroupCount)) {
-    g_threatBias.threatTable[param_1][0] = param_2;
-    g_threatBias.threatTable[param_1][1] = param_2;
-    g_threatBias.threatTable[param_1][2] = param_2;
-    g_threatBias.threatTable[param_1][3] = param_2;
-    g_threatBias.threatTable[param_1][4] = param_2;
-    g_threatBias.threatTable[param_1][5] = param_2;
-    g_threatBias.threatTable[param_1][6] = param_2;
-    g_threatBias.threatTable[param_1][7] = param_2;
-    g_threatBias.threatTable[param_1][8] = param_2;
-    g_threatBias.threatTable[param_1][9] = param_2;
-    g_threatBias.threatTable[param_1][10] = param_2;
-    g_threatBias.threatTable[param_1][0xb] = param_2;
-    g_threatBias.threatTable[param_1][0xc] = param_2;
-    g_threatBias.threatTable[param_1][0xd] = param_2;
-    g_threatBias.threatTable[param_1][0xe] = param_2;
-    g_threatBias.threatTable[param_1][0xf] = param_2;
-    g_threatBias.threatTable[param_1][0x10] = param_2;
-    g_threatBias.threatTable[param_1][0x11] = param_2;
-    g_threatBias.threatTable[param_1][0x12] = param_2;
-    g_threatBias.threatTable[param_1][0x13] = param_2;
-    g_threatBias.threatTable[param_1][0x14] = param_2;
-    g_threatBias.threatTable[param_1][0x15] = param_2;
-    g_threatBias.threatTable[param_1][0x16] = param_2;
-    g_threatBias.threatTable[param_1][0x17] = param_2;
+  if ((-1 < group) && (group < g_threatBias.threatGroupCount)) {
+    g_threatBias.threatTable[group][0] = threatBias;
+    g_threatBias.threatTable[group][1] = threatBias;
+    g_threatBias.threatTable[group][2] = threatBias;
+    g_threatBias.threatTable[group][3] = threatBias;
+    g_threatBias.threatTable[group][4] = threatBias;
+    g_threatBias.threatTable[group][5] = threatBias;
+    g_threatBias.threatTable[group][6] = threatBias;
+    g_threatBias.threatTable[group][7] = threatBias;
+    g_threatBias.threatTable[group][8] = threatBias;
+    g_threatBias.threatTable[group][9] = threatBias;
+    g_threatBias.threatTable[group][10] = threatBias;
+    g_threatBias.threatTable[group][0xb] = threatBias;
+    g_threatBias.threatTable[group][0xc] = threatBias;
+    g_threatBias.threatTable[group][0xd] = threatBias;
+    g_threatBias.threatTable[group][0xe] = threatBias;
+    g_threatBias.threatTable[group][0xf] = threatBias;
+    g_threatBias.threatTable[group][0x10] = threatBias;
+    g_threatBias.threatTable[group][0x11] = threatBias;
+    g_threatBias.threatTable[group][0x12] = threatBias;
+    g_threatBias.threatTable[group][0x13] = threatBias;
+    g_threatBias.threatTable[group][0x14] = threatBias;
+    g_threatBias.threatTable[group][0x15] = threatBias;
+    g_threatBias.threatTable[group][0x16] = threatBias;
+    g_threatBias.threatTable[group][0x17] = threatBias;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -630,17 +630,17 @@ void __cdecl AICommonInterface::SetThreatBiasEntireGroup(int param_1,int param_2
 // 1411E4ED0  SetThreatBias  (game/actor_threat.cpp:267)
 // global g_threatBias 14c8a31e0 HighGlobal int (4)
 
-void __cdecl AICommonInterface::SetThreatBias(int param_1,int param_2,int param_3)
+void __cdecl AICommonInterface::SetThreatBias(int groupSelf,int groupEnemy,int threatBias)
 
 {
-  if ((param_1 < 0) || (g_threatBias.threatGroupCount <= param_1)) {
+  if ((groupSelf < 0) || (g_threatBias.threatGroupCount <= groupSelf)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x10c,
                        ASSERT_TYPE_ASSERT,
                        "(groupSelf >= 0 && groupSelf < g_threatBias.threatGroupCount)","%s");
   }
-  if ((-1 < param_2) && (param_2 < g_threatBias.threatGroupCount)) {
-    g_threatBias.threatTable[param_1][param_2] = param_3;
+  if ((-1 < groupEnemy) && (groupEnemy < g_threatBias.threatGroupCount)) {
+    g_threatBias.threatTable[groupSelf][groupEnemy] = threatBias;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -653,17 +653,17 @@ void __cdecl AICommonInterface::SetThreatBias(int param_1,int param_2,int param_
 // 1411E4D90  SetIgnoreMeGroup  (game/actor_threat.cpp:283)
 // global g_threatBias 14c8a31e0 HighGlobal int (4)
 
-void __cdecl AICommonInterface::SetIgnoreMeGroup(int param_1,int param_2)
+void __cdecl AICommonInterface::SetIgnoreMeGroup(int groupSelf,int groupIgnoreMe)
 
 {
-  if ((param_1 < 0) || (g_threatBias.threatGroupCount <= param_1)) {
+  if ((groupSelf < 0) || (g_threatBias.threatGroupCount <= groupSelf)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x11c,
                        ASSERT_TYPE_ASSERT,
                        "(groupSelf >= 0 && groupSelf < g_threatBias.threatGroupCount)","%s");
   }
-  if ((-1 < param_2) && (param_2 < g_threatBias.threatGroupCount)) {
-    g_threatBias.threatTable[param_1][param_2] = -0x80000000;
+  if ((-1 < groupIgnoreMe) && (groupIgnoreMe < g_threatBias.threatGroupCount)) {
+    g_threatBias.threatTable[groupSelf][groupIgnoreMe] = -0x80000000;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -676,17 +676,17 @@ void __cdecl AICommonInterface::SetIgnoreMeGroup(int param_1,int param_2)
 // 1411E4310  GetThreatBias  (game/actor_threat.cpp:299)
 // global g_threatBias 14c8a31e0 HighGlobal int (4)
 
-int __cdecl AICommonInterface::GetThreatBias(int param_1,int param_2)
+int __cdecl AICommonInterface::GetThreatBias(int groupSelf,int groupEnemy)
 
 {
-  if ((param_1 < 0) || (g_threatBias.threatGroupCount <= param_1)) {
+  if ((groupSelf < 0) || (g_threatBias.threatGroupCount <= groupSelf)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",300,
                        ASSERT_TYPE_ASSERT,
                        "(groupSelf >= 0 && groupSelf < g_threatBias.threatGroupCount)","%s");
   }
-  if ((-1 < param_2) && (param_2 < g_threatBias.threatGroupCount)) {
-    return g_threatBias.threatTable[param_1][param_2];
+  if ((-1 < groupEnemy) && (groupEnemy < g_threatBias.threatGroupCount)) {
+    return g_threatBias.threatTable[groupSelf][groupEnemy];
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x12d,
@@ -756,10 +756,10 @@ void __thiscall AIScriptedInterface::FlagEnemyUnattackable(AIScriptedInterface *
   if ((psVar2 != (sentient_s *)0x0) &&
      (paVar1 = this->m_pAI, paVar1->eState[paVar1->stateLevel] == AIS_BEHAVE)) {
     lVar3 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                   SEXT816((longlong)psVar2 - (longlong)level.sentients),8) +
-            ((longlong)psVar2 - (longlong)level.sentients);
-    *(int *)(((lVar3 >> 7) - (lVar3 >> 0x3f)) * 0x40 + 0x18 + paVar1->_padding_) = level.time + 5000
-    ;
+                   SEXT816((longlong)psVar2 - (longlong)::level.sentients),8) +
+            ((longlong)psVar2 - (longlong)::level.sentients);
+    *(int *)(((lVar3 >> 7) - (lVar3 >> 0x3f)) * 0x40 + 0x18 + paVar1->_padding_) =
+         ::level.time + 5000;
     SetSubState(this,STATE_EXPOSED_NONCOMBAT);
   }
   return;
@@ -796,13 +796,13 @@ void __thiscall AIScriptedInterface::FlagEnemyUnattackable(AIScriptedInterface *
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __thiscall AICommonInterface::CaresAboutInfo(AICommonInterface *this,sentient_s *param_1)
+int __thiscall AICommonInterface::CaresAboutInfo(AICommonInterface *this,sentient_s *other)
 
 {
   int iVar1;
   longlong lVar2;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (other == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x15a,
                        ASSERT_TYPE_ASSERT,"( other )","%s");
@@ -818,10 +818,10 @@ int __thiscall AICommonInterface::CaresAboutInfo(AICommonInterface *this,sentien
                        ASSERT_TYPE_ASSERT,"( m_pAI->sentientInfo )","%s");
   }
   lVar2 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                 SEXT816((longlong)param_1 - (longlong)level.sentients),8) +
-          ((longlong)param_1 - (longlong)level.sentients);
+                 SEXT816((longlong)other - (longlong)::level.sentients),8) +
+          ((longlong)other - (longlong)::level.sentients);
   iVar1 = this->m_pAI->sentientInfo[(lVar2 >> 7) - (lVar2 >> 0x3f)].lastKnownPosTime;
-  if ((0 < iVar1) && (level.time - iVar1 < 2000)) {
+  if ((0 < iVar1) && (::level.time - iVar1 < 2000)) {
     return 0;
   }
   return 1;
@@ -883,7 +883,7 @@ int __thiscall AICommonInterface::GetThreatUpdateInterval(AICommonInterface *thi
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl DebugLastKnownEnemyPositions(ai_common_t *param_1)
+void __cdecl DebugLastKnownEnemyPositions(ai_common_t *self)
 
 {
   dvar_t *pdVar1;
@@ -891,12 +891,12 @@ void __cdecl DebugLastKnownEnemyPositions(ai_common_t *param_1)
   AICommonInterface *this;
   uint *puVar3;
   sentient_s *psVar4;
-  sentient_s *psVar5;
-  sentient_info_t *psVar6;
-  char *pcVar7;
-  uint uVar8;
-  vec4_t *pvVar9;
-  undefined1 auVar10 [64];
+  sentient_s *enemy;
+  sentient_info_t *pInfo;
+  char *text;
+  uint uVar5;
+  vec4_t *color;
+  undefined1 auVar6 [64];
   undefined1 auStackY_148 [32];
   undefined1 local_108 [32];
   AIAgentInterface local_e8;
@@ -909,7 +909,7 @@ void __cdecl DebugLastKnownEnemyPositions(ai_common_t *param_1)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_1 == (ai_common_t *)0x0) {
+  if (self == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x176,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
@@ -920,11 +920,11 @@ void __cdecl DebugLastKnownEnemyPositions(ai_common_t *param_1)
   AICommonInterface::AICommonInterface(&local_c8);
   local_c8._padding_ = (longlong)&AIBotInterface::_vftable_;
   AICommonInterface::AICommonInterface(&local_b0);
-  uVar8 = 0;
+  uVar5 = 0;
   local_b0._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
   local_98 = (AICommonInterface *)0x0;
-  if (param_1 != (ai_common_t *)0x0) {
-    AICommonWrapper::Setup((AICommonWrapper *)local_108,param_1->ent);
+  if (self != (ai_common_t *)0x0) {
+    AICommonWrapper::Setup((AICommonWrapper *)local_108,self->ent);
   }
   this = local_98;
   pdVar1 = DVARBOOL_ai_showLastKnownEnemyPos;
@@ -956,40 +956,40 @@ void __cdecl DebugLastKnownEnemyPositions(ai_common_t *param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_ai_debugEntIndex);
-      if ((pdVar1->current).integer != (int)(param_1->ent->s).number) {
+      if ((pdVar1->current).integer != (int)(self->ent->s).number) {
         return;
       }
     }
-    Sentient_EnemyTeamFlags(&local_68,(team_t)*(undefined4 *)&param_1->sentient->eTeam);
+    Sentient_EnemyTeamFlags(&local_68,(team_t)*(undefined4 *)&self->sentient->eTeam);
     puVar3 = local_68.array;
     do {
       if (*puVar3 != 0) {
         psVar4 = AICommonInterface::GetTargetSentient(this);
-        Sentient_GetDebugEyePosition(param_1->sentient,&local_78);
-        psVar5 = Sentient_FirstSentient(&local_68);
-        if (psVar5 == (sentient_s *)0x0) {
+        Sentient_GetDebugEyePosition(self->sentient,&local_78);
+        enemy = Sentient_FirstSentient(&local_68);
+        if (enemy == (sentient_s *)0x0) {
           return;
         }
-        auVar10 = ZEXT464(0x3f000000);
+        auVar6 = ZEXT464(0x3f000000);
         do {
-          psVar6 = Sentient_GetSentientInfo(param_1->sentient,psVar5);
-          if (0 < psVar6->lastKnownPosTime) {
-            pvVar9 = &colorMdGrey;
-            if (psVar5 == psVar4) {
-              pvVar9 = &colorWhite;
+          pInfo = Sentient_GetSentientInfo(self->sentient,enemy);
+          if (0 < pInfo->lastKnownPosTime) {
+            color = &colorMdGrey;
+            if (enemy == psVar4) {
+              color = &colorWhite;
             }
-            SentientInfo_GetLastKnownPos(psVar6,&local_88);
-            pcVar7 = va("%d");
-            G_Main_AddDebugString(&local_88,pvVar9,auVar10._0_4_,pcVar7);
-            G_DebugLine(&local_78,&local_88,pvVar9,1);
+            SentientInfo_GetLastKnownPos(pInfo,&local_88);
+            text = va("%d");
+            G_Main_AddDebugString(&local_88,color,auVar6._0_4_,text);
+            G_DebugLine(&local_78,&local_88,color,1);
           }
-          psVar5 = Sentient_NextSentient(psVar5,&local_68);
-        } while (psVar5 != (sentient_s *)0x0);
+          enemy = Sentient_NextSentient(enemy,&local_68);
+        } while (enemy != (sentient_s *)0x0);
         return;
       }
-      uVar8 = uVar8 + 1;
+      uVar5 = uVar5 + 1;
       puVar3 = puVar3 + 1;
-    } while (uVar8 < 7);
+    } while (uVar5 < 7);
   }
   return;
 }
@@ -1024,7 +1024,7 @@ void __cdecl DebugLastKnownEnemyPositions(ai_common_t *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl DebugThreatInfoDuration(ai_common_t *param_1)
+int __cdecl DebugThreatInfoDuration(ai_common_t *self)
 
 {
   int iVar1;
@@ -1043,8 +1043,8 @@ int __cdecl DebugThreatInfoDuration(ai_common_t *param_1)
   AICommonInterface::AICommonInterface(&local_30);
   local_30._padding_ = (longlong)&AIBotAgentInterface::_vftable_;
   local_18 = (AICommonInterface *)0x0;
-  if (param_1 != (ai_common_t *)0x0) {
-    AICommonWrapper::Setup((AICommonWrapper *)local_88,param_1->ent);
+  if (self != (ai_common_t *)0x0) {
+    AICommonWrapper::Setup((AICommonWrapper *)local_88,self->ent);
   }
   iVar1 = level.frameDuration;
   if (local_18 == (AICommonInterface *)0x0) {
@@ -1066,15 +1066,15 @@ int __cdecl DebugThreatInfoDuration(ai_common_t *param_1)
 // 1411E2250  DebugSetThreatString  (game/actor_threat.cpp:432)
 // global g_skipDebugString 14c8a31e4 HighGlobal int (4)
 
-void __cdecl DebugSetThreatString(ThreatDebugStringCategory param_1,int param_2)
+void __cdecl DebugSetThreatString(ThreatDebugStringCategory category,int threat)
 
 {
   if (g_skipDebugString == 0) {
-    if (param_2 != 0) {
-      Com_sprintf(g_threatDebugStrings[(int)param_1],0x40,"%s %d");
+    if (threat != 0) {
+      Com_sprintf(g_threatDebugStrings[(int)category],0x40,"%s %d");
       return;
     }
-    g_threatDebugStrings[(int)param_1][0] = '\0';
+    g_threatDebugStrings[(int)category][0] = '\0';
   }
   return;
 }
@@ -1083,15 +1083,15 @@ void __cdecl DebugSetThreatString(ThreatDebugStringCategory param_1,int param_2)
 // 1411E22C0  DebugSetThreatStringFromString  (game/actor_threat.cpp:444)
 // global g_skipDebugString 14c8a31e4 HighGlobal int (4)
 
-void __cdecl DebugSetThreatStringFromString(ThreatDebugStringCategory param_1,char *param_2)
+void __cdecl DebugSetThreatStringFromString(ThreatDebugStringCategory category,char *string)
 
 {
   if (g_skipDebugString == 0) {
-    if (param_2 != (char *)0x0) {
-      Com_sprintf(g_threatDebugStrings[(int)param_1],0x40,"%s %s");
+    if (string != (char *)0x0) {
+      Com_sprintf(g_threatDebugStrings[(int)category],0x40,"%s %s");
       return;
     }
-    g_threatDebugStrings[(int)param_1][0] = '\0';
+    g_threatDebugStrings[(int)category][0] = '\0';
   }
   return;
 }
@@ -1119,7 +1119,7 @@ void __cdecl DebugSetThreatStringFromString(ThreatDebugStringCategory param_1,ch
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl DebugThreatStringAll(ai_common_t *param_1,sentient_s *param_2,int param_3)
+void __cdecl DebugThreatStringAll(ai_common_t *self,sentient_s *pEnemy,int threat)
 
 {
   scr_string_t sVar1;
@@ -1128,14 +1128,14 @@ void __cdecl DebugThreatStringAll(ai_common_t *param_1,sentient_s *param_2,int p
   int iVar4;
   longlong lVar5;
   longlong lVar6;
-  EnemySelector *pEVar7;
-  char (*pacVar8) [64];
-  longlong lVar9;
-  char (*pacVar10) [64];
+  EnemySelector *enemySelector;
+  char (*pacVar7) [64];
+  longlong lVar8;
+  char (*text) [64];
+  float fVar9;
+  float fVar10;
   float fVar11;
-  float fVar12;
-  float fVar13;
-  undefined1 auVar14 [64];
+  undefined1 auVar12 [64];
   undefined1 auStackY_d8 [32];
   vec3_t local_98;
   vec4_t local_88;
@@ -1144,7 +1144,7 @@ void __cdecl DebugThreatStringAll(ai_common_t *param_1,sentient_s *param_2,int p
   
   pdVar2 = DVARINT_ai_debugThreatSelection;
   local_68 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 == (ai_common_t *)0x0) {
+  if (self == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x1cf,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
@@ -1165,64 +1165,64 @@ void __cdecl DebugThreatStringAll(ai_common_t *param_1,sentient_s *param_2,int p
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_ai_debugEntIndex);
-  if ((pdVar3->current).integer != (int)(param_1->ent->s).number) {
+  if ((pdVar3->current).integer != (int)(self->ent->s).number) {
     return;
   }
-  if (param_2 == (sentient_s *)0x0) {
+  if (pEnemy == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x1d4,
                        ASSERT_TYPE_ASSERT,"(pEnemy)","%s");
   }
   lVar6 = 0x14c8a3df0;
-  sVar1 = param_1->sentient->enemySelector;
-  lVar9 = g_enemySelectorMap._3088_8_;
+  sVar1 = self->sentient->enemySelector;
+  lVar8 = g_enemySelectorMap._3088_8_;
   if (g_enemySelectorMap._3088_8_ != 0) {
     do {
-      if (*(int *)(lVar9 + 0x20) < (int)sVar1) {
-        lVar5 = *(longlong *)(lVar9 + 0x18);
+      if (*(int *)(lVar8 + 0x20) < (int)sVar1) {
+        lVar5 = *(longlong *)(lVar8 + 0x18);
       }
       else {
-        lVar5 = *(longlong *)(lVar9 + 0x10);
-        lVar6 = lVar9;
+        lVar5 = *(longlong *)(lVar8 + 0x10);
+        lVar6 = lVar8;
       }
-      lVar9 = lVar5;
+      lVar8 = lVar5;
     } while (lVar5 != 0);
     if ((lVar6 != 0x14c8a3df0) && (*(int *)(lVar6 + 0x20) <= (int)sVar1)) {
-      pEVar7 = *(EnemySelector **)(lVar6 + 0x28);
+      enemySelector = *(EnemySelector **)(lVar6 + 0x28);
       goto LAB_1411e2689;
     }
   }
-  pEVar7 = (EnemySelector *)0x0;
+  enemySelector = (EnemySelector *)0x0;
 LAB_1411e2689:
-  fVar11 = (float)param_3;
-  iVar4 = EnemySelector_GetMaxThreat(pEVar7);
-  fVar13 = 1.0;
-  fVar12 = 0.0;
-  fVar11 = I_fclamp(fVar11 / (float)iVar4,0.0,1.0);
-  auVar14 = ZEXT464(0x3f000000);
-  local_88.v[0] = (fVar11 + fVar13) * 0.5;
+  fVar9 = (float)threat;
+  iVar4 = EnemySelector_GetMaxThreat(enemySelector);
+  fVar11 = 1.0;
+  fVar10 = 0.0;
+  fVar9 = I_fclamp(fVar9 / (float)iVar4,0.0,1.0);
+  auVar12 = ZEXT464(0x3f000000);
+  local_88.v[0] = (fVar9 + fVar11) * 0.5;
   local_88.v[1] = local_88.v[0];
-  local_88.v[2] = fVar12;
-  local_88.v[3] = fVar13;
-  Sentient_GetDebugEyePosition(param_1->sentient,&local_78);
-  Sentient_GetDebugEyePosition(param_2,&local_98);
-  iVar4 = DebugThreatInfoDuration(param_1);
+  local_88.v[2] = fVar10;
+  local_88.v[3] = fVar11;
+  Sentient_GetDebugEyePosition(self->sentient,&local_78);
+  Sentient_GetDebugEyePosition(pEnemy,&local_98);
+  iVar4 = DebugThreatInfoDuration(self);
   G_DebugLineWithDuration(&local_78,&local_98,&local_88,0,iVar4);
   local_98.v[2] = local_98.v[2] + 32.0;
-  fVar11 = 8.0;
-  pacVar8 = g_threatDebugStrings;
-  pacVar10 = g_threatDebugStrings;
-  lVar9 = 0xf;
+  fVar9 = 8.0;
+  pacVar7 = g_threatDebugStrings;
+  text = g_threatDebugStrings;
+  lVar8 = 0xf;
   do {
-    if ((*pacVar8)[0] != '\0') {
-      iVar4 = DebugThreatInfoDuration(param_1);
-      G_Main_AddDebugStringWithDuration(&local_98,&local_88,auVar14._0_4_,*pacVar10,iVar4);
+    if ((*pacVar7)[0] != '\0') {
+      iVar4 = DebugThreatInfoDuration(self);
+      G_Main_AddDebugStringWithDuration(&local_98,&local_88,auVar12._0_4_,*text,iVar4);
     }
-    pacVar10 = pacVar10 + 1;
-    pacVar8 = pacVar8 + 1;
-    local_98.v[2] = local_98.v[2] + fVar11;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
+    text = text + 1;
+    pacVar7 = pacVar7 + 1;
+    local_98.v[2] = local_98.v[2] + fVar9;
+    lVar8 = lVar8 + -1;
+  } while (lVar8 != 0);
   return;
 }
 
@@ -1248,8 +1248,7 @@ LAB_1411e2689:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl
-DebugThreatStringSimple(ai_common_t *param_1,gentity_s *param_2,char *param_3,vec4_t *param_4)
+void __cdecl DebugThreatStringSimple(ai_common_t *self,gentity_s *pEnemy,char *string,vec4_t *color)
 
 {
   dvar_t *pdVar1;
@@ -1262,7 +1261,7 @@ DebugThreatStringSimple(ai_common_t *param_1,gentity_s *param_2,char *param_3,ve
   
   pdVar1 = DVARINT_ai_debugThreatSelection;
   local_58 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (ai_common_t *)0x0) {
+  if (self == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",499,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
@@ -1281,31 +1280,31 @@ DebugThreatStringSimple(ai_common_t *param_1,gentity_s *param_2,char *param_3,ve
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_ai_debugEntIndex);
-    if ((pdVar2->current).integer == (int)(param_1->ent->s).number) {
-      if (param_2 == (gentity_s *)0x0) {
+    if ((pdVar2->current).integer == (int)(self->ent->s).number) {
+      if (pEnemy == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x1f7,
                            ASSERT_TYPE_ASSERT,"(pEnemy)","%s");
       }
-      if (param_3 == (char *)0x0) {
+      if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x1f8,
                            ASSERT_TYPE_ASSERT,"(string)","%s");
       }
-      Sentient_GetDebugEyePosition(param_1->sentient,&local_68);
-      if (param_2->sentient == (sentient_s *)0x0) {
-        local_78.v[0] = (param_2->r).currentOrigin.v[0];
-        local_78.v[1] = (param_2->r).currentOrigin.v[1];
-        local_78.v[2] = (param_2->r).currentOrigin.v[2];
+      Sentient_GetDebugEyePosition(self->sentient,&local_68);
+      if (pEnemy->sentient == (sentient_s *)0x0) {
+        local_78.v[0] = (pEnemy->r).currentOrigin.v[0];
+        local_78.v[1] = (pEnemy->r).currentOrigin.v[1];
+        local_78.v[2] = (pEnemy->r).currentOrigin.v[2];
       }
       else {
-        Sentient_GetDebugEyePosition(param_2->sentient,&local_78);
+        Sentient_GetDebugEyePosition(pEnemy->sentient,&local_78);
       }
-      iVar3 = DebugThreatInfoDuration(param_1);
-      G_DebugLineWithDuration(&local_68,&local_78,param_4,0,iVar3);
+      iVar3 = DebugThreatInfoDuration(self);
+      G_DebugLineWithDuration(&local_68,&local_78,color,0,iVar3);
       local_78.v[2] = local_78.v[2] + 16.0;
-      iVar3 = DebugThreatInfoDuration(param_1);
-      G_Main_AddDebugStringWithDuration(&local_78,param_4,1.0,param_3,iVar3);
+      iVar3 = DebugThreatInfoDuration(self);
+      G_Main_AddDebugStringWithDuration(&local_78,color,1.0,string,iVar3);
     }
   }
   return;
@@ -1449,13 +1448,13 @@ void __thiscall AIScriptedInterface::DebugDrawTargets(AIScriptedInterface *this)
 // global g_skipDebugString 14c8a31e4 HighGlobal int (4)
 // global g_threatDebugStrings 14c8a4070 HighGlobal char (1)
 
-int __cdecl AICommonInterface::ThreatFromScariness(float param_1,EnemySelector *param_2)
+int __cdecl AICommonInterface::ThreatFromScariness(float fScariness,EnemySelector *enemySelector)
 
 {
   int iVar1;
   
-  iVar1 = I_clamp((int)((float)param_2->threatScarinessScale * param_1),param_2->threatScarinessMin,
-                  param_2->threatScarinessMax);
+  iVar1 = I_clamp((int)((float)enemySelector->threatScarinessScale * fScariness),
+                  enemySelector->threatScarinessMin,enemySelector->threatScarinessMax);
   if (g_skipDebugString == 0) {
     if (iVar1 != 0) {
       Com_sprintf(g_threatDebugStrings[9],0x40,"%s %d");
@@ -1493,14 +1492,14 @@ int __cdecl AICommonInterface::ThreatFromScariness(float param_1,EnemySelector *
 
 int __thiscall
 AIScriptedInterface::ThreatFromCover
-          (AIScriptedInterface *this,sentient_s *param_1,float param_2,EnemySelector *param_3)
+          (AIScriptedInterface *this,sentient_s *enemy,float distance,EnemySelector *enemySelector)
 
 {
   gclient_s *pgVar1;
   bool bVar2;
   pathnode_t *this_00;
-  tacpoint_t *ptVar3;
-  float fVar4;
+  tacpoint_t *pPoint;
+  float bufferSq;
   undefined1 auStackY_78 [32];
   vec3_t local_48;
   ulonglong local_38;
@@ -1511,26 +1510,26 @@ AIScriptedInterface::ThreatFromCover
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x252,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (enemy == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x253,
                        ASSERT_TYPE_ASSERT,"(enemy)","%s");
   }
-  if (param_3->threatDistanceMaxRange <= param_2) {
+  if (enemySelector->threatDistanceMaxRange <= distance) {
     return 0;
   }
-  pgVar1 = param_1->ent->client;
+  pgVar1 = enemy->ent->client;
   if ((pgVar1 != (gclient_s *)0x0) && ((pgVar1->ps).groundEntityNum == 0x7ff)) {
-    DebugSetThreatString(TDS_JUMPING,param_3->threatNoCover);
-    return param_3->threatNoCover;
+    DebugSetThreatString(TDS_JUMPING,enemySelector->threatNoCover);
+    return enemySelector->threatNoCover;
   }
-  fVar4 = 1406.25;
+  bufferSq = 1406.25;
   this_00 = *(pathnode_t **)(this->m_pAI->_padding_ + 0x70);
   if (this_00 != (pathnode_t *)0x0) {
     pathnode_t::GetPos(this_00,&local_48);
     bVar2 = AICommonInterface::PointNearPointSqDist
                       ((AICommonInterface *)this,(vec3_t *)(this->m_pAI->_padding_ + 0x130),
-                       &local_48,fVar4);
+                       &local_48,bufferSq);
     if (bVar2) goto LAB_1411e5b05;
   }
   this_00 = GetCoverNode(this);
@@ -1539,11 +1538,11 @@ LAB_1411e5b05:
     pathnode_t::GetPos(this_00,&local_48);
     bVar2 = AICommonInterface::PointNearPointSqDist
                       ((AICommonInterface *)this,(vec3_t *)(this->m_pAI->_padding_ + 0x130),
-                       &local_48,fVar4);
-    if (((bVar2) && (ptVar3 = Sentient_NearestTacPoint(param_1), ptVar3 != (tacpoint_t *)0x0)) &&
-       (bVar2 = Path_NodeSafeFrom(this_00,ptVar3), !bVar2)) {
-      DebugSetThreatString(TDS_NO_COVER,param_3->threatNoCover);
-      return param_3->threatNoCover;
+                       &local_48,bufferSq);
+    if (((bVar2) && (pPoint = Sentient_NearestTacPoint(enemy), pPoint != (tacpoint_t *)0x0)) &&
+       (bVar2 = Path_NodeSafeFrom(this_00,pPoint), !bVar2)) {
+      DebugSetThreatString(TDS_NO_COVER,enemySelector->threatNoCover);
+      return enemySelector->threatNoCover;
     }
   }
   return 0;
@@ -1554,27 +1553,28 @@ LAB_1411e5b05:
 // global g_skipDebugString 14c8a31e4 HighGlobal int (4)
 // global g_threatDebugStrings 14c8a4030 HighGlobal char (1)
 
-int __cdecl AICommonInterface::ThreatFromDistance(float param_1,EnemySelector *param_2)
+int __cdecl AICommonInterface::ThreatFromDistance(float fDistance,EnemySelector *enemySelector)
 
 {
   float fVar1;
   char *pcVar2;
   undefined1 auVar3 [16];
   
-  if (param_1 < 0.0) {
+  if (fDistance < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x280,
                        ASSERT_TYPE_ASSERT,"(fDistance >= 0)","%s");
   }
-  fVar1 = param_2->threatDistanceMaxRange;
-  if (fVar1 <= param_1) {
+  fVar1 = enemySelector->threatDistanceMaxRange;
+  if (fVar1 <= fDistance) {
     return 0;
   }
   auVar3._0_12_ = ZEXT812(0);
   auVar3._12_4_ = 0;
-  auVar3 = vroundss_avx(auVar3,ZEXT416((uint)((param_2->threatDistanceMaxThreat / (fVar1 * fVar1)) *
-                                              (fVar1 - param_1) * (fVar1 - param_1) + 0.5)),1);
-  pcVar2 = va("%d (%0.1f)");
+  auVar3 = vroundss_avx(auVar3,ZEXT416((uint)((enemySelector->threatDistanceMaxThreat /
+                                              (fVar1 * fVar1)) * (fVar1 - fDistance) *
+                                              (fVar1 - fDistance) + 0.5)),1);
+  pcVar2 = ::va("%d (%0.1f)");
   if (g_skipDebugString == 0) {
     if (pcVar2 != (char *)0x0) {
       Com_sprintf(g_threatDebugStrings[8],0x40,"%s %s");
@@ -1610,40 +1610,41 @@ int __cdecl AICommonInterface::ThreatFromDistance(float param_1,EnemySelector *p
 
 int __thiscall
 AIScriptedInterface::ThreatBehindEnemyLines
-          (AIScriptedInterface *this,sentient_s *param_1,vec3_t *param_2,vec3_t *param_3,
-          EnemySelector *param_4)
+          (AIScriptedInterface *this,sentient_s *enemy,vec3_t *combatLinePos,
+          vec3_t *combatLineAllyDir,EnemySelector *enemySelector)
 
 {
-  uint uVar1;
-  gentity_s *pgVar2;
-  bool bVar3;
-  int iVar4;
+  uint pos;
+  gentity_s *pgVar1;
+  bool bVar2;
+  int iVar3;
   bitarray_base<bitarray<224>_> *this_00;
-  char *pcVar5;
-  float fVar6;
+  char *string;
+  float fVar4;
   
-  uVar1 = *(uint *)(this->m_pAI->_padding_ + 0x10);
-  bVar3 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
-  if (bVar3) {
+  pos = *(uint *)(this->m_pAI->_padding_ + 0x10);
+  bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
+  if (bVar2) {
     this_00 = (bitarray_base<bitarray<224>_> *)Com_TeamsSP_GetBadGuyTeamFlags();
   }
   else {
     this_00 = (bitarray_base<bitarray<224>_> *)Com_TeamsMP_GetBadGuyTeamFlags();
   }
-  bVar3 = bitarray_base<bitarray<224>_>::testBit(this_00,uVar1);
-  if ((bVar3) && (param_1->ent->client != (gclient_s *)0x0)) {
-    iVar4 = AI_IsAlliedSentient((sentient_s *)this->m_pAI->_padding_,param_1);
-    if (iVar4 == 0) {
-      pgVar2 = param_1->ent;
-      fVar6 = ((pgVar2->r).currentOrigin.v[1] - param_2->v[1]) * param_3->v[1] +
-              ((pgVar2->r).currentOrigin.v[0] - param_2->v[0]) * param_3->v[0] +
-              ((pgVar2->r).currentOrigin.v[2] - param_2->v[2]) * param_3->v[2];
-      if (fVar6 < 0.0) {
-        fVar6 = I_fclamp(SQRT(-fVar6) * (1.0 / (float)param_4->threatBehindEnemyLinesDist),0.0,1.0);
-        iVar4 = param_4->threatBehindEnemyLinesMax;
-        pcVar5 = va("%d");
-        DebugSetThreatStringFromString(TDS_ENEMYLINES,pcVar5);
-        return (int)(fVar6 * (float)iVar4);
+  bVar2 = bitarray_base<bitarray<224>_>::testBit(this_00,pos);
+  if ((bVar2) && (enemy->ent->client != (gclient_s *)0x0)) {
+    iVar3 = AI_IsAlliedSentient((sentient_s *)this->m_pAI->_padding_,enemy);
+    if (iVar3 == 0) {
+      pgVar1 = enemy->ent;
+      fVar4 = ((pgVar1->r).currentOrigin.v[1] - combatLinePos->v[1]) * combatLineAllyDir->v[1] +
+              ((pgVar1->r).currentOrigin.v[0] - combatLinePos->v[0]) * combatLineAllyDir->v[0] +
+              ((pgVar1->r).currentOrigin.v[2] - combatLinePos->v[2]) * combatLineAllyDir->v[2];
+      if (fVar4 < 0.0) {
+        fVar4 = I_fclamp(SQRT(-fVar4) * (1.0 / (float)enemySelector->threatBehindEnemyLinesDist),0.0
+                         ,1.0);
+        iVar3 = enemySelector->threatBehindEnemyLinesMax;
+        string = ::va("%d");
+        DebugSetThreatStringFromString(TDS_ENEMYLINES,string);
+        return (int)(fVar4 * (float)iVar3);
       }
     }
   }
@@ -1657,23 +1658,24 @@ red_black_tree_iterator<scr_string_t,ntl::red_black_tree_node<ntl::pair<scr_stri
  __thiscall
 ntl::
 red_black_tree<enum_scr_string_t,ntl::pair<enum_scr_string_t,EnemySelector_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<enum_scr_string_t,EnemySelector_*>_>,64,8>,ntl::return_pair_first<enum_scr_string_t,EnemySelector_*>,ntl::less<enum_scr_string_t,enum_scr_string_t>_>
-::insert_node(void *this,red_black_tree_node_base *param_1,
-             pair<scr_string_t,EnemySelector_*> *param_2,bool param_3,bool param_4)
+::insert_node(void *this,red_black_tree_node_base *p_insert,
+             pair<scr_string_t,EnemySelector_*> *r_element,bool hintElementLessInsert,
+             bool hintInsertLessElement)
 
 {
   longlong *plVar1;
-  EnemySelector *pEVar2;
+  EnemySelector *p_node;
+  int iVar2;
   int iVar3;
   int iVar4;
   int iVar5;
-  int iVar6;
   undefined7 in_register_00000089;
-  int *piVar7;
+  int *piVar6;
   char in_stack_00000030;
   uint uStack_44;
   
-  piVar7 = (int *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (pair<scr_string_t,EnemySelector_*> *)0x0) {
+  piVar6 = (int *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (pair<scr_string_t,EnemySelector_*> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -1691,45 +1693,46 @@ red_black_tree<enum_scr_string_t,ntl::pair<enum_scr_string_t,EnemySelector_*>,nt
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  pEVar2 = (EnemySelector *)*plVar1;
-  *plVar1 = (longlong)pEVar2->name;
-  iVar3 = piVar7[0];
-  iVar4 = piVar7[1];
-  iVar5 = piVar7[2];
-  iVar6 = piVar7[3];
-  pEVar2->name = (char *)((ulonglong)uStack_44 << 0x20);
-  *(pair<scr_string_t,EnemySelector_*> **)&pEVar2->scrName = param_2;
-  *(red_black_tree_node_base **)&pEVar2->threatFullyAware = (red_black_tree_node_base *)0x0;
-  *(red_black_tree_node_base **)&pEVar2->threatScarinessScale = (red_black_tree_node_base *)0x0;
-  pEVar2->threatScarinessMax = iVar3;
-  pEVar2->threatSharedEnemy = iVar4;
-  pEVar2->threatSharedEnemyCap = iVar5;
-  pEVar2->threatSharedMeleeEnemy = iVar6;
-  if (param_2 == (pair<scr_string_t,EnemySelector_*> *)((longlong)this + 0xc08)) {
-    *(EnemySelector **)((longlong)this + 0xc18) = pEVar2;
-    *(EnemySelector **)((longlong)this + 0xc10) = pEVar2;
+  p_node = (EnemySelector *)*plVar1;
+  *plVar1 = (longlong)p_node->name;
+  iVar2 = piVar6[0];
+  iVar3 = piVar6[1];
+  iVar4 = piVar6[2];
+  iVar5 = piVar6[3];
+  p_node->name = (char *)((ulonglong)uStack_44 << 0x20);
+  *(pair<scr_string_t,EnemySelector_*> **)&p_node->scrName = r_element;
+  *(red_black_tree_node_base **)&p_node->threatFullyAware = (red_black_tree_node_base *)0x0;
+  *(red_black_tree_node_base **)&p_node->threatScarinessScale = (red_black_tree_node_base *)0x0;
+  p_node->threatScarinessMax = iVar2;
+  p_node->threatSharedEnemy = iVar3;
+  p_node->threatSharedEnemyCap = iVar4;
+  p_node->threatSharedMeleeEnemy = iVar5;
+  if (r_element == (pair<scr_string_t,EnemySelector_*> *)((longlong)this + 0xc08)) {
+    *(EnemySelector **)((longlong)this + 0xc18) = p_node;
+    *(EnemySelector **)((longlong)this + 0xc10) = p_node;
   }
   else {
-    if ((in_stack_00000030 == '\0') && ((param_4 || (*piVar7 < (int)param_2[2].first)))) {
-      *(EnemySelector **)(param_2 + 1) = pEVar2;
-      if (param_2 == *(pair<scr_string_t,EnemySelector_*> **)((longlong)this + 0xc18)) {
-        *(EnemySelector **)((longlong)this + 0xc18) = pEVar2;
+    if ((in_stack_00000030 == '\0') &&
+       ((hintInsertLessElement || (*piVar6 < (int)r_element[2].first)))) {
+      *(EnemySelector **)(r_element + 1) = p_node;
+      if (r_element == *(pair<scr_string_t,EnemySelector_*> **)((longlong)this + 0xc18)) {
+        *(EnemySelector **)((longlong)this + 0xc18) = p_node;
       }
       goto LAB_1411e9109;
     }
-    param_2[1].second = pEVar2;
-    if (param_2 != *(pair<scr_string_t,EnemySelector_*> **)((longlong)this + 0xc20))
+    r_element[1].second = p_node;
+    if (r_element != *(pair<scr_string_t,EnemySelector_*> **)((longlong)this + 0xc20))
     goto LAB_1411e9109;
   }
-  *(EnemySelector **)((longlong)this + 0xc20) = pEVar2;
+  *(EnemySelector **)((longlong)this + 0xc20) = p_node;
 LAB_1411e9109:
   red_black_tree_node_base::rebalance
-            ((red_black_tree_node_base *)pEVar2,
+            ((red_black_tree_node_base *)p_node,
              (red_black_tree_node_base **)((longlong)this + 0xc10));
   *(longlong *)((longlong)this + 0xc28) = *(longlong *)((longlong)this + 0xc28) + 1;
-  *(EnemySelector **)param_1 = pEVar2;
+  *(EnemySelector **)p_insert = p_node;
   return (red_black_tree_iterator<scr_string_t,ntl::red_black_tree_node<ntl::pair<scr_string_t,EnemySelector_*>_>,ntl::pair<scr_string_t,EnemySelector_*>_*,ntl::pair<scr_string_t,EnemySelector_*>_&>
-          )(red_black_tree_node<ntl::pair<scr_string_t,EnemySelector_*>_> *)param_1;
+          )(red_black_tree_node<ntl::pair<scr_string_t,EnemySelector_*>_> *)p_insert;
 }
 
 
@@ -1739,27 +1742,27 @@ LAB_1411e9109:
 
 int __cdecl
 AICommonInterface::ThreatFromVisibilityAndAwareness
-          (int param_1,int param_2,int param_3,EnemySelector *param_4)
+          (int isVisible,int isFullyAware,int friendlyTimingOut,EnemySelector *enemySelector)
 
 {
   char *pcVar1;
   int iVar2;
   
-  if (param_4->threatVisible < param_4->threatFullyAware) {
+  if (enemySelector->threatVisible < enemySelector->threatFullyAware) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x2d1,
                        ASSERT_TYPE_ASSERT,
                        "(enemySelector->threatVisible >= enemySelector->threatFullyAware)","%s");
   }
   iVar2 = 0;
-  if (param_1 == 0) {
-    if (param_2 == 0) {
-      if (param_3 != 0) {
-        iVar2 = param_4->threatFriendlyTimingOutOnEnemy;
+  if (isVisible == 0) {
+    if (isFullyAware == 0) {
+      if (friendlyTimingOut != 0) {
+        iVar2 = enemySelector->threatFriendlyTimingOutOnEnemy;
       }
     }
     else {
-      iVar2 = param_4->threatFullyAware;
+      iVar2 = enemySelector->threatFullyAware;
     }
     if (g_skipDebugString != 0) {
       return iVar2;
@@ -1771,8 +1774,8 @@ AICommonInterface::ThreatFromVisibilityAndAwareness
     pcVar1 = "%s %d";
   }
   else {
-    iVar2 = param_4->threatVisible;
-    pcVar1 = va("%d (visible)");
+    iVar2 = enemySelector->threatVisible;
+    pcVar1 = ::va("%d (visible)");
     if (g_skipDebugString != 0) {
       return iVar2;
     }
@@ -1843,19 +1846,19 @@ int __thiscall AICommonInterface::GetThreatSharedEnemy(AICommonInterface *this)
 void __thiscall
 ntl::
 red_black_tree<enum_scr_string_t,ntl::pair<enum_scr_string_t,EnemySelector_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<enum_scr_string_t,EnemySelector_*>_>,64,8>,ntl::return_pair_first<enum_scr_string_t,EnemySelector_*>,ntl::less<enum_scr_string_t,enum_scr_string_t>_>
-::erase_tree(void *this,red_black_tree_node<ntl::pair<scr_string_t,EnemySelector_*>_> *param_1)
+::erase_tree(void *this,red_black_tree_node<ntl::pair<scr_string_t,EnemySelector_*>_> *p_node)
 
 {
   red_black_tree_node<ntl::pair<scr_string_t,EnemySelector_*>_> *prVar1;
   
-  while (param_1 != (red_black_tree_node<ntl::pair<scr_string_t,EnemySelector_*>_> *)0x0) {
+  while (p_node != (red_black_tree_node<ntl::pair<scr_string_t,EnemySelector_*>_> *)0x0) {
     erase_tree(this,(red_black_tree_node<ntl::pair<scr_string_t,EnemySelector_*>_> *)
-                    param_1->_padding_);
-    prVar1 = (red_black_tree_node<ntl::pair<scr_string_t,EnemySelector_*>_> *)param_1->_padding_;
-    param_1->_padding_ = *(longlong *)((longlong)this + 0xc00);
+                    p_node->_padding_);
+    prVar1 = (red_black_tree_node<ntl::pair<scr_string_t,EnemySelector_*>_> *)p_node->_padding_;
+    p_node->_padding_ = *(longlong *)((longlong)this + 0xc00);
     *(red_black_tree_node<ntl::pair<scr_string_t,EnemySelector_*>_> **)((longlong)this + 0xc00) =
-         param_1;
-    param_1 = prVar1;
+         p_node;
+    p_node = prVar1;
   }
   return;
 }
@@ -1933,7 +1936,8 @@ int __thiscall AICommonInterface::GetThreatSharedEnemyCap(AICommonInterface *thi
 
 int __thiscall
 AICommonInterface::ThreatFromAttackerCount
-          (AICommonInterface *this,sentient_s *param_1,int param_2,EnemySelector *param_3)
+          (AICommonInterface *this,sentient_s *enemy,int isCurrentEnemy,EnemySelector *enemySelector
+          )
 
 {
   gentity_s *pgVar1;
@@ -1945,30 +1949,30 @@ AICommonInterface::ThreatFromAttackerCount
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x2fb,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (enemy == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x2fc,
                        ASSERT_TYPE_ASSERT,"(enemy)","%s");
   }
-  if (-1 < param_3->threatSharedEnemy) {
+  if (-1 < enemySelector->threatSharedEnemy) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x2fd,
                        ASSERT_TYPE_ASSERT,"(enemySelector->threatSharedEnemy < 0)","%s");
   }
-  iVar2 = param_1->attackerCount + -1;
-  if (param_2 == 0) {
-    iVar2 = param_1->attackerCount;
+  iVar2 = enemy->attackerCount + -1;
+  if (isCurrentEnemy == 0) {
+    iVar2 = enemy->attackerCount;
   }
-  iVar2 = iVar2 * param_3->threatSharedEnemy;
-  iVar3 = param_3->threatSharedEnemyCap;
-  if (param_3->threatSharedEnemyCap < iVar2) {
+  iVar2 = iVar2 * enemySelector->threatSharedEnemy;
+  iVar3 = enemySelector->threatSharedEnemyCap;
+  if (enemySelector->threatSharedEnemyCap < iVar2) {
     iVar3 = iVar2;
   }
-  iVar2 = EntHandle::isDefined(&param_1->syncedMeleeEnt);
+  iVar2 = EntHandle::isDefined(&enemy->syncedMeleeEnt);
   if (iVar2 != 0) {
-    pgVar1 = EntHandle::ent(&param_1->syncedMeleeEnt);
+    pgVar1 = EntHandle::ent(&enemy->syncedMeleeEnt);
     if (this->m_pAI->ent != pgVar1) {
-      iVar3 = iVar3 + param_3->threatSharedMeleeEnemy;
+      iVar3 = iVar3 + enemySelector->threatSharedMeleeEnemy;
     }
   }
   if (g_skipDebugString == 0) {
@@ -1989,26 +1993,27 @@ AICommonInterface::ThreatFromAttackerCount
 
 int __cdecl
 AICommonInterface::ThreatBonusForCurrentEnemy
-          (int param_1,int param_2,int param_3,int param_4,int param_5,EnemySelector *param_6)
+          (int isCurrentEnemy,int isFullyAware,int friendlyTimingOut,int isPlayer,int isDamaged,
+          EnemySelector *enemySelector)
 
 {
   int iVar1;
   
   iVar1 = 0;
-  if (param_1 != 0) {
-    if (param_2 == 0) {
-      if (param_3 == 0) {
-        iVar1 = param_6->threatCurrentEnemy;
+  if (isCurrentEnemy != 0) {
+    if (isFullyAware == 0) {
+      if (friendlyTimingOut == 0) {
+        iVar1 = enemySelector->threatCurrentEnemy;
       }
       else {
-        iVar1 = param_6->threatFriendliesTimeoutEnemy;
+        iVar1 = enemySelector->threatFriendliesTimeoutEnemy;
       }
     }
-    else if ((param_4 == 0) || (param_5 == 0)) {
-      iVar1 = param_6->threatFriendliesCurrentEnemy;
+    else if ((isPlayer == 0) || (isDamaged == 0)) {
+      iVar1 = enemySelector->threatFriendliesCurrentEnemy;
     }
     else {
-      iVar1 = param_6->threatCurrentEnemyPlayerDamaged;
+      iVar1 = enemySelector->threatCurrentEnemyPlayerDamaged;
     }
   }
   if (g_skipDebugString == 0) {
@@ -2050,7 +2055,7 @@ AICommonInterface::ThreatBonusForCurrentEnemy
 
 int __thiscall
 AIScriptedInterface::ThreatCoveringFire
-          (AIScriptedInterface *this,sentient_s *param_1,EnemySelector *param_2)
+          (AIScriptedInterface *this,sentient_s *enemy,EnemySelector *enemySelector)
 
 {
   pathnode_t *this_00;
@@ -2072,14 +2077,14 @@ AIScriptedInterface::ThreatCoveringFire
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x32f,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (enemy == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x330,
                        ASSERT_TYPE_ASSERT,"(enemy)","%s");
   }
   if (((this->m_pAI->combat).provideCoveringFire != false) &&
      (cVar1 = (**(code **)(this->_padding_ + 0x428))(this), cVar1 == '\0')) {
-    AIWrapper::AIWrapper(&local_b8,param_1->ent);
+    AIWrapper::AIWrapper(&local_b8,enemy->ent);
     if ((local_b8.m_pAI == (AIScriptedInterface *)0x0) ||
        (((lVar5 = (**(code **)(local_b8.m_pAI)->_padding_)(local_b8.m_pAI),
          *(int *)(lVar5 + 0x528) != 0 ||
@@ -2087,16 +2092,16 @@ AIScriptedInterface::ThreatCoveringFire
          ) || (cVar1 = (**(code **)((local_b8.m_pAI)->_padding_ + 0x4b0))(local_b8.m_pAI),
               cVar1 != '\0')))) {
       if (g_skipDebugString == 0) {
-        if (param_2->threatCoveringFire != 0) {
+        if (enemySelector->threatCoveringFire != 0) {
           Com_sprintf(g_threatDebugStrings[2],0x40,"%s %d");
-          return param_2->threatCoveringFire;
+          return enemySelector->threatCoveringFire;
         }
         g_threatDebugStrings[2][0] = '\0';
       }
-      return param_2->threatCoveringFire;
+      return enemySelector->threatCoveringFire;
     }
-    if (param_2->threatMinSuppression < *(float *)(lVar5 + 0x53c)) {
-      this_00 = param_1->pClaimedNode;
+    if (enemySelector->threatMinSuppression < *(float *)(lVar5 + 0x53c)) {
+      this_00 = enemy->pClaimedNode;
       if ((this_00 != (pathnode_t *)0x0) && (bVar2 = ShouldKeepClaimedNode(local_b8.m_pAI), bVar2))
       {
         pathnode_t::GetPos(this_00,&local_68);
@@ -2113,11 +2118,11 @@ AIScriptedInterface::ThreatCoveringFire
       if ((iVar3 != 0) ||
          (cVar1 = (**(code **)((local_b8.m_pAI)->_padding_ + 0x428))(local_b8.m_pAI), cVar1 == '\0')
          ) {
-        iVar3 = param_2->threatCoveringFire;
+        iVar3 = enemySelector->threatCoveringFire;
         iVar4 = EntHandle::isDefinedAndMatchesEnt
-                          ((EntHandle *)(this->m_pAI->_padding_ + 0x48),param_1->ent);
+                          ((EntHandle *)(this->m_pAI->_padding_ + 0x48),enemy->ent);
         if (iVar4 != 0) {
-          iVar3 = param_2->threatCoverFireCurTarget;
+          iVar3 = enemySelector->threatCoverFireCurTarget;
         }
         DebugSetThreatString(TDS_SUPPRESSED,iVar3);
         return iVar3;
@@ -2153,42 +2158,43 @@ AIScriptedInterface::ThreatCoveringFire
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __thiscall
-AICommonInterface::ThreatFlashed(AICommonInterface *this,sentient_s *param_1,EnemySelector *param_2)
+AICommonInterface::ThreatFlashed
+          (AICommonInterface *this,sentient_s *enemy,EnemySelector *enemySelector)
 
 {
-  gclient_s *pgVar1;
-  byte bVar2;
-  uint uVar3;
+  gclient_s *ps;
+  byte bVar1;
+  uint uVar2;
   AIWrapper local_58;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (enemy == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x371,
                        ASSERT_TYPE_ASSERT,"(enemy)","%s");
   }
-  AIWrapper::AIWrapper(&local_58,param_1->ent);
+  AIWrapper::AIWrapper(&local_58,enemy->ent);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
-    pgVar1 = param_1->ent->client;
-    if (pgVar1 == (gclient_s *)0x0) {
+    ps = enemy->ent->client;
+    if (ps == (gclient_s *)0x0) {
       return 0;
     }
-    uVar3 = G_Combat_IsClientFlashbanged(&pgVar1->ps);
+    uVar2 = G_Combat_IsClientFlashbanged(&ps->ps);
   }
   else {
-    bVar2 = (**(code **)((local_58.m_pAI)->_padding_ + 0x30))();
-    uVar3 = (uint)bVar2;
+    bVar1 = (**(code **)((local_58.m_pAI)->_padding_ + 0x30))();
+    uVar2 = (uint)bVar1;
   }
-  if (uVar3 == 0) {
+  if (uVar2 == 0) {
     return 0;
   }
   if (g_skipDebugString == 0) {
-    if (param_2->threatFlashedEnemy != 0) {
+    if (enemySelector->threatFlashedEnemy != 0) {
       Com_sprintf(g_threatDebugStrings[1],0x40,"%s %d");
-      return param_2->threatFlashedEnemy;
+      return enemySelector->threatFlashedEnemy;
     }
     g_threatDebugStrings[1][0] = '\0';
   }
-  return param_2->threatFlashedEnemy;
+  return enemySelector->threatFlashedEnemy;
 }
 
 
@@ -2230,7 +2236,8 @@ AICommonInterface::ThreatFlashed(AICommonInterface *this,sentient_s *param_1,Ene
 
 int __thiscall
 AIScriptedInterface::ThreatFromPlayerAttackedMeRecently
-          (AIScriptedInterface *this,sentient_s *param_1,int param_2,EnemySelector *param_3)
+          (AIScriptedInterface *this,sentient_s *enemy,int lastAttackedTime,
+          EnemySelector *enemySelector)
 
 {
   int iVar1;
@@ -2240,24 +2247,24 @@ AIScriptedInterface::ThreatFromPlayerAttackedMeRecently
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x38e,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 != (sentient_s *)0x0) {
-    if (param_1->ent == (gentity_s *)0x0) {
+  if (enemy != (sentient_s *)0x0) {
+    if (enemy->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x390,
                          ASSERT_TYPE_ASSERT,"(enemy->ent)","%s");
     }
-    if ((param_1->ent->client == (gclient_s *)0x0) || (5000 < level.time - param_2)) {
+    if ((enemy->ent->client == (gclient_s *)0x0) || (5000 < ::level.time - lastAttackedTime)) {
       iVar1 = 0;
     }
     else {
       if (g_skipDebugString == 0) {
-        if (param_3->threatPlayerAttackedMeRecently != 0) {
+        if (enemySelector->threatPlayerAttackedMeRecently != 0) {
           Com_sprintf(g_threatDebugStrings[0xb],0x40,"%s %d");
-          return param_3->threatPlayerAttackedMeRecently;
+          return enemySelector->threatPlayerAttackedMeRecently;
         }
         g_threatDebugStrings[0xb][0] = '\0';
       }
-      iVar1 = param_3->threatPlayerAttackedMeRecently;
+      iVar1 = enemySelector->threatPlayerAttackedMeRecently;
     }
     return iVar1;
   }
@@ -2305,7 +2312,7 @@ AIScriptedInterface::ThreatFromPlayerAttackedMeRecently
 
 int __thiscall
 AIScriptedInterface::ThreatFromKilledNearbyTeammate
-          (AIScriptedInterface *this,sentient_s *param_1,EnemySelector *param_2)
+          (AIScriptedInterface *this,sentient_s *enemy,EnemySelector *enemySelector)
 
 {
   ai_scripted_t *paVar1;
@@ -2318,29 +2325,29 @@ AIScriptedInterface::ThreatFromKilledNearbyTeammate
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x39e,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (enemy == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x39f,
                        ASSERT_TYPE_ASSERT,"(enemy)","%s");
   }
-  if (param_1->ent == (gentity_s *)0x0) {
+  if (enemy->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x3a0,
                        ASSERT_TYPE_ASSERT,"(enemy->ent)","%s");
   }
   paVar1 = this->m_pAI;
-  pgVar2 = param_1->ent;
+  pgVar2 = enemy->ent;
   iVar3 = EntHandle::isDefined(&paVar1->lastTeamKillerEnemy);
   if (((iVar3 != 0) && (pgVar4 = EntHandle::ent(&paVar1->lastTeamKillerEnemy), pgVar4 == pgVar2)) &&
-     (level.time - this->m_pAI->lastNearbyTeammateKilledTime < 0x1771)) {
+     (::level.time - this->m_pAI->lastNearbyTeammateKilledTime < 0x1771)) {
     if (g_skipDebugString == 0) {
-      if (param_2->threatKilledTeammateRecently != 0) {
+      if (enemySelector->threatKilledTeammateRecently != 0) {
         Com_sprintf(g_threatDebugStrings[0xe],0x40,"%s %d");
-        return param_2->threatKilledTeammateRecently;
+        return enemySelector->threatKilledTeammateRecently;
       }
       g_threatDebugStrings[0xe][0] = '\0';
     }
-    return param_2->threatKilledTeammateRecently;
+    return enemySelector->threatKilledTeammateRecently;
   }
   return 0;
 }
@@ -2389,42 +2396,43 @@ AIScriptedInterface::ThreatFromKilledNearbyTeammate
 
 int __thiscall
 AICommonInterface::UpdateSingleThreat
-          (AICommonInterface *this,sentient_s *param_1,float param_2,bool param_3,vec3_t *param_4,
-          vec3_t *param_5,int param_6,EnemySelector *param_7)
+          (AICommonInterface *this,sentient_s *enemy,float enemyDist,bool useCombatLine,
+          vec3_t *combatLinePos,vec3_t *combatLineAllyDir,int updateDebug,
+          EnemySelector *enemySelector)
 
 {
   ai_common_t *paVar1;
-  gclient_s *pgVar2;
-  bool bVar3;
+  gclient_s *ps;
+  bool bVar2;
+  dvar_t *pdVar3;
   dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  byte bVar7;
+  bool bVar5;
+  byte bVar6;
+  int iVar7;
   int iVar8;
   int iVar9;
   int iVar10;
-  int iVar11;
-  uint uVar12;
+  uint uVar11;
+  int iVar12;
   int iVar13;
   int iVar14;
-  int iVar15;
-  sentient_info_t *psVar16;
-  sentient_s *psVar17;
-  sentient_info_t *psVar18;
-  char *pcVar19;
-  gentity_s *pgVar20;
+  sentient_info_t *psVar15;
+  sentient_s *psVar16;
+  sentient_info_t *pInfo;
+  char *pcVar17;
+  gentity_s *pgVar18;
+  int iVar19;
+  int iVar20;
   int iVar21;
-  int iVar22;
+  char cVar22;
   int iVar23;
-  char cVar24;
-  int iVar25;
-  bool bVar26;
-  float fVar27;
-  float fVar28;
-  undefined1 auVar29 [16];
+  bool bVar24;
+  float fVar25;
+  float fVar26;
+  undefined1 auVar27 [16];
   undefined1 in_register_00001284 [60];
-  float fVar30;
-  undefined1 auVar31 [64];
+  float fVar28;
+  undefined1 auVar29 [64];
   undefined1 auStackY_158 [32];
   int local_114;
   int local_104;
@@ -2432,10 +2440,10 @@ AICommonInterface::UpdateSingleThreat
   vec3_t local_88;
   ulonglong local_78;
   
-  auVar31._4_60_ = in_register_00001284;
-  auVar31._0_4_ = param_2;
+  auVar29._4_60_ = in_register_00001284;
+  auVar29._0_4_ = enemyDist;
   local_78 = __security_cookie ^ (ulonglong)auStackY_158;
-  auVar31 = ZEXT1664(auVar31._0_16_);
+  auVar29 = ZEXT1664(auVar29._0_16_);
   if (this->m_pAI == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x3b5,
@@ -2446,38 +2454,38 @@ AICommonInterface::UpdateSingleThreat
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x3b6,
                        ASSERT_TYPE_ASSERT,"(m_pAI->sentient)","%s");
   }
-  if (param_1 == (sentient_s *)0x0) {
+  if (enemy == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x3b7,
                        ASSERT_TYPE_ASSERT,"(enemy)","%s");
   }
-  iVar22 = 0;
-  iVar25 = 0;
-  bVar3 = false;
-  psVar16 = Sentient_GetSentientInfo(this->m_pAI->sentient,param_1);
+  iVar20 = 0;
+  iVar23 = 0;
+  bVar2 = false;
+  psVar15 = Sentient_GetSentientInfo(this->m_pAI->sentient,enemy);
   paVar1 = this->m_pAI;
   if (((paVar1->threat).bPacifist != false) &&
-     ((psVar16->iLastAttackMeTime == 0 ||
-      ((paVar1->threat).iPacifistWait <= level.time - psVar16->iLastAttackMeTime)))) {
-    if (param_6 == 0) {
+     ((psVar15->iLastAttackMeTime == 0 ||
+      ((paVar1->threat).iPacifistWait <= ::level.time - psVar15->iLastAttackMeTime)))) {
+    if (updateDebug == 0) {
       return -0x80000000;
     }
-    DebugThreatStringSimple(paVar1,param_1->ent,"ignoreme pacifist",&colorRed);
+    DebugThreatStringSimple(paVar1,enemy->ent,"ignoreme pacifist",&colorRed);
     return -0x80000000;
   }
-  iVar8 = GetThreatBias(param_1->iThreatBiasGroupIndex,paVar1->sentient->iThreatBiasGroupIndex);
-  if (iVar8 == -0x80000000) {
+  iVar7 = GetThreatBias(enemy->iThreatBiasGroupIndex,paVar1->sentient->iThreatBiasGroupIndex);
+  if (iVar7 == -0x80000000) {
     return -0x80000000;
   }
-  psVar17 = GetTargetSentient(this);
-  cVar24 = (psVar16->VisCache).bVisible;
-  bVar26 = param_1 == psVar17;
-  bVar6 = Com_GameMode_SupportsFeature(BOTS);
-  if ((bVar6) && (iVar9 = SV_BotIsBotEnt(this->m_pAI->ent), iVar9 != 0)) {
-    if (((bool)cVar24 != false) ||
-       ((iVar9 = SV_BotCanAlwaysSeeEnt(this->m_pAI,param_1->ent), cVar24 = '\0', iVar9 != 0 &&
-        (iVar9 = SV_BotEntInCurrentFOV(this->m_pAI,param_1->ent), iVar9 != 0)))) {
-      cVar24 = '\x01';
+  psVar16 = GetTargetSentient(this);
+  cVar22 = (psVar15->VisCache).bVisible;
+  bVar24 = enemy == psVar16;
+  bVar5 = Com_GameMode_SupportsFeature(BOTS);
+  if ((bVar5) && (iVar8 = SV_BotIsBotEnt(this->m_pAI->ent), iVar8 != 0)) {
+    if (((bool)cVar22 != false) ||
+       ((iVar8 = SV_BotCanAlwaysSeeEnt(this->m_pAI,enemy->ent), cVar22 = '\0', iVar8 != 0 &&
+        (iVar8 = SV_BotEntInCurrentFOV(this->m_pAI,enemy->ent), iVar8 != 0)))) {
+      cVar22 = '\x01';
       goto LAB_1411e6c8f;
     }
 LAB_1411e6b74:
@@ -2492,46 +2500,46 @@ LAB_1411e6b74:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x2b2,
                          ASSERT_TYPE_ASSERT,"(self->sentient)","%s");
     }
-    psVar18 = Sentient_GetSentientInfo(paVar1->sentient,param_1);
-    iVar9 = level.time - psVar18->lastKnownPosTime;
-    if (bVar26) {
-      if (9999 < iVar9) {
-        SentientInfo_GetLastKnownPos(psVar18,&local_88);
-        pgVar20 = param_1->ent;
-        fVar30 = (pgVar20->r).currentOrigin.v[0] - local_88.v[0];
-        fVar27 = (pgVar20->r).currentOrigin.v[1] - local_88.v[1];
-        fVar28 = (pgVar20->r).currentOrigin.v[2] - local_88.v[2];
-        if ((4096.0 <= fVar27 * fVar27 + fVar30 * fVar30 + fVar28 * fVar28) ||
-           (bVar6 = Sentient_HasDecentVis(paVar1->sentient,param_1), !bVar6)) goto LAB_1411e6c84;
+    pInfo = Sentient_GetSentientInfo(paVar1->sentient,enemy);
+    iVar8 = ::level.time - pInfo->lastKnownPosTime;
+    if (bVar24) {
+      if (9999 < iVar8) {
+        SentientInfo_GetLastKnownPos(pInfo,&local_88);
+        pgVar18 = enemy->ent;
+        fVar28 = (pgVar18->r).currentOrigin.v[0] - local_88.v[0];
+        fVar25 = (pgVar18->r).currentOrigin.v[1] - local_88.v[1];
+        fVar26 = (pgVar18->r).currentOrigin.v[2] - local_88.v[2];
+        if ((4096.0 <= fVar25 * fVar25 + fVar28 * fVar28 + fVar26 * fVar26) ||
+           (bVar5 = Sentient_HasDecentVis(paVar1->sentient,enemy), !bVar5)) goto LAB_1411e6c84;
       }
       goto LAB_1411e6c8f;
     }
 LAB_1411e6c84:
-    iVar13 = iVar22;
-    if (iVar9 < 10000) goto LAB_1411e6c8f;
+    iVar12 = iVar20;
+    if (iVar8 < 10000) goto LAB_1411e6c8f;
   }
   else {
-    if ((bool)cVar24 == false) goto LAB_1411e6b74;
+    if ((bool)cVar22 == false) goto LAB_1411e6b74;
 LAB_1411e6c8f:
-    iVar13 = 1;
+    iVar12 = 1;
   }
-  pgVar20 = param_1->ent;
-  iVar9 = pgVar20->maxHealth;
-  iVar14 = pgVar20->health;
-  local_88._0_8_ = pgVar20->client;
-  fVar30 = 0.0;
-  if ((iVar13 != 0) ||
-     ((bVar26 &&
-      (iVar10 = level.time - psVar16->lastKnownPosTime, bVar3 = iVar10 < 10000, iVar10 < 10000)))) {
-    fVar27 = Sentient_GetScarinessForDistance(this->m_pAI->sentient,param_1,auVar31._0_4_);
-    fVar28 = Sentient_GetScarinessForDistance(param_1,this->m_pAI->sentient,auVar31._0_4_);
-    fVar27 = fVar27 - fVar28;
+  pgVar18 = enemy->ent;
+  iVar8 = pgVar18->maxHealth;
+  iVar13 = pgVar18->health;
+  local_88._0_8_ = pgVar18->client;
+  fVar28 = 0.0;
+  if ((iVar12 != 0) ||
+     ((bVar24 &&
+      (iVar9 = ::level.time - psVar15->lastKnownPosTime, bVar2 = iVar9 < 10000, iVar9 < 10000)))) {
+    fVar25 = Sentient_GetScarinessForDistance(this->m_pAI->sentient,enemy,auVar29._0_4_);
+    fVar26 = Sentient_GetScarinessForDistance(enemy,this->m_pAI->sentient,auVar29._0_4_);
+    fVar25 = fVar25 - fVar26;
   }
   else {
-    fVar27 = 0.0;
+    fVar25 = 0.0;
   }
-  pdVar4 = DVARINT_ai_debugThreatSelection;
-  if (param_6 != 0) {
+  pdVar3 = DVARINT_ai_debugThreatSelection;
+  if (updateDebug != 0) {
     paVar1 = this->m_pAI;
     if (paVar1 == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2544,8 +2552,8 @@ LAB_1411e6c8f:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_ai_debugThreatSelection);
-    pdVar5 = DVARINT_ai_debugEntIndex;
-    if ((pdVar4->current).integer == 1) {
+    pdVar4 = DVARINT_ai_debugEntIndex;
+    if ((pdVar3->current).integer == 1) {
       if (DVARINT_ai_debugEntIndex == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -2553,7 +2561,7 @@ LAB_1411e6c8f:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_ai_debugEntIndex);
-      if ((pdVar5->current).integer != (int)(paVar1->ent->s).number) goto LAB_1411e6ec8;
+      if ((pdVar4->current).integer != (int)(paVar1->ent->s).number) goto LAB_1411e6ec8;
       g_skipDebugString = 0;
       g_threatDebugStrings[0][0] = '\0';
       g_threatDebugStrings[1][0] = '\0';
@@ -2575,29 +2583,29 @@ LAB_1411e6c8f:
 LAB_1411e6ec8:
       g_skipDebugString = 1;
     }
-    DebugSetThreatString(TDS_THREATBIAS_GROUP,iVar8);
-    DebugSetThreatString(TDS_THREATBIAS,param_1->iThreatBias);
+    DebugSetThreatString(TDS_THREATBIAS_GROUP,iVar7);
+    DebugSetThreatString(TDS_THREATBIAS,enemy->iThreatBias);
   }
-  iVar10 = param_1->iThreatBias;
-  if (param_7->threatVisible < param_7->threatFullyAware) {
+  iVar9 = enemy->iThreatBias;
+  if (enemySelector->threatVisible < enemySelector->threatFullyAware) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x2d1,
                        ASSERT_TYPE_ASSERT,
                        "(enemySelector->threatVisible >= enemySelector->threatFullyAware)","%s");
   }
   local_114 = 0;
-  if (cVar24 == '\0') {
-    if (iVar13 == 0) {
-      if (bVar3) {
-        local_114 = param_7->threatFriendlyTimingOutOnEnemy;
+  if (cVar22 == '\0') {
+    if (iVar12 == 0) {
+      if (bVar2) {
+        local_114 = enemySelector->threatFriendlyTimingOutOnEnemy;
       }
     }
     else {
-      local_114 = param_7->threatFullyAware;
+      local_114 = enemySelector->threatFullyAware;
     }
     if (g_skipDebugString == 0) {
       if (local_114 != 0) {
-        pcVar19 = "%s %d";
+        pcVar17 = "%s %d";
         goto LAB_1411e6fa3;
       }
 LAB_1411e6fbd:
@@ -2605,42 +2613,42 @@ LAB_1411e6fbd:
     }
   }
   else {
-    local_114 = param_7->threatVisible;
-    pcVar19 = va("%d (visible)");
+    local_114 = enemySelector->threatVisible;
+    pcVar17 = ::va("%d (visible)");
     if (g_skipDebugString == 0) {
-      if (pcVar19 == (char *)0x0) goto LAB_1411e6fbd;
-      pcVar19 = "%s %s";
+      if (pcVar17 == (char *)0x0) goto LAB_1411e6fbd;
+      pcVar17 = "%s %s";
 LAB_1411e6fa3:
-      Com_sprintf(g_threatDebugStrings[7],0x40,pcVar19);
+      Com_sprintf(g_threatDebugStrings[7],0x40,pcVar17);
     }
   }
-  iVar11 = I_clamp((int)((float)param_7->threatScarinessScale * fVar27),param_7->threatScarinessMin,
-                   param_7->threatScarinessMax);
+  iVar10 = I_clamp((int)((float)enemySelector->threatScarinessScale * fVar25),
+                   enemySelector->threatScarinessMin,enemySelector->threatScarinessMax);
   if (g_skipDebugString == 0) {
-    if (iVar11 == 0) {
+    if (iVar10 == 0) {
       g_threatDebugStrings[9][0] = '\0';
     }
     else {
       Com_sprintf(g_threatDebugStrings[9],0x40,"%s %d");
     }
   }
-  fVar27 = auVar31._0_4_;
-  if (fVar27 < fVar30) {
+  fVar25 = auVar29._0_4_;
+  if (fVar25 < fVar28) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x280,
                        ASSERT_TYPE_ASSERT,"(fDistance >= 0)","%s");
   }
-  fVar30 = param_7->threatDistanceMaxRange;
-  if (fVar27 < fVar30) {
-    auVar29._0_12_ = ZEXT812(0);
-    auVar29._12_4_ = 0;
-    auVar29 = vroundss_avx(auVar29,ZEXT416((uint)((param_7->threatDistanceMaxThreat /
-                                                  (fVar30 * fVar30)) * (fVar30 - fVar27) *
-                                                  (fVar30 - fVar27) + 0.5)),1);
-    local_104 = (int)auVar29._0_4_;
-    pcVar19 = va("%d (%0.1f)");
+  fVar28 = enemySelector->threatDistanceMaxRange;
+  if (fVar25 < fVar28) {
+    auVar27._0_12_ = ZEXT812(0);
+    auVar27._12_4_ = 0;
+    auVar27 = vroundss_avx(auVar27,ZEXT416((uint)((enemySelector->threatDistanceMaxThreat /
+                                                  (fVar28 * fVar28)) * (fVar28 - fVar25) *
+                                                  (fVar28 - fVar25) + 0.5)),1);
+    local_104 = (int)auVar27._0_4_;
+    pcVar17 = ::va("%d (%0.1f)");
     if (g_skipDebugString == 0) {
-      if (pcVar19 == (char *)0x0) {
+      if (pcVar17 == (char *)0x0) {
         g_threatDebugStrings[8][0] = '\0';
       }
       else {
@@ -2656,103 +2664,104 @@ LAB_1411e6fa3:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x2fb,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (-1 < param_7->threatSharedEnemy) {
+  if (-1 < enemySelector->threatSharedEnemy) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x2fd,
                        ASSERT_TYPE_ASSERT,"(enemySelector->threatSharedEnemy < 0)","%s");
   }
-  iVar21 = param_1->attackerCount + -1;
-  if (!bVar26) {
-    iVar21 = param_1->attackerCount;
+  iVar19 = enemy->attackerCount + -1;
+  if (!bVar24) {
+    iVar19 = enemy->attackerCount;
   }
-  iVar21 = iVar21 * param_7->threatSharedEnemy;
-  iVar23 = param_7->threatSharedEnemyCap;
-  if (param_7->threatSharedEnemyCap < iVar21) {
-    iVar23 = iVar21;
+  iVar19 = iVar19 * enemySelector->threatSharedEnemy;
+  iVar21 = enemySelector->threatSharedEnemyCap;
+  if (enemySelector->threatSharedEnemyCap < iVar19) {
+    iVar21 = iVar19;
   }
-  iVar21 = EntHandle::isDefined(&param_1->syncedMeleeEnt);
-  if ((iVar21 != 0) &&
-     (pgVar20 = EntHandle::ent(&param_1->syncedMeleeEnt), this->m_pAI->ent != pgVar20)) {
-    iVar23 = iVar23 + param_7->threatSharedMeleeEnemy;
+  iVar19 = EntHandle::isDefined(&enemy->syncedMeleeEnt);
+  if ((iVar19 != 0) &&
+     (pgVar18 = EntHandle::ent(&enemy->syncedMeleeEnt), this->m_pAI->ent != pgVar18)) {
+    iVar21 = iVar21 + enemySelector->threatSharedMeleeEnemy;
   }
   if (g_skipDebugString == 0) {
-    if (iVar23 == 0) {
+    if (iVar21 == 0) {
       g_threatDebugStrings[5][0] = '\0';
     }
     else {
       Com_sprintf(g_threatDebugStrings[5],0x40,"%s %d");
     }
   }
-  if (bVar26) {
-    if (iVar13 == 0) {
-      if (bVar3) {
-        iVar22 = param_7->threatFriendliesTimeoutEnemy;
+  if (bVar24) {
+    if (iVar12 == 0) {
+      if (bVar2) {
+        iVar20 = enemySelector->threatFriendliesTimeoutEnemy;
       }
       else {
-        iVar22 = param_7->threatCurrentEnemy;
+        iVar20 = enemySelector->threatCurrentEnemy;
       }
     }
     else if (((gclient_s *)local_88._0_8_ == (gclient_s *)0x0) ||
-            ((double)iVar9 * 0.8 <= (double)iVar14)) {
-      iVar22 = param_7->threatFriendliesCurrentEnemy;
+            ((double)iVar8 * 0.8 <= (double)iVar13)) {
+      iVar20 = enemySelector->threatFriendliesCurrentEnemy;
     }
     else {
-      iVar22 = param_7->threatCurrentEnemyPlayerDamaged;
+      iVar20 = enemySelector->threatCurrentEnemyPlayerDamaged;
     }
   }
   if (g_skipDebugString == 0) {
-    if (iVar22 == 0) {
+    if (iVar20 == 0) {
       g_threatDebugStrings[6][0] = '\0';
     }
     else {
       Com_sprintf(g_threatDebugStrings[6],0x40,"%s %d");
     }
   }
-  AIWrapper::AIWrapper(&local_d8,param_1->ent);
+  AIWrapper::AIWrapper(&local_d8,enemy->ent);
   if (local_d8.m_pAI == (AIScriptedInterface *)0x0) {
-    pgVar2 = param_1->ent->client;
-    if (pgVar2 == (gclient_s *)0x0) goto LAB_1411e72e5;
-    uVar12 = G_Combat_IsClientFlashbanged(&pgVar2->ps);
+    ps = enemy->ent->client;
+    if (ps == (gclient_s *)0x0) goto LAB_1411e72e5;
+    uVar11 = G_Combat_IsClientFlashbanged(&ps->ps);
   }
   else {
-    bVar7 = (**(code **)((local_d8.m_pAI)->_padding_ + 0x30))();
-    uVar12 = (uint)bVar7;
+    bVar6 = (**(code **)((local_d8.m_pAI)->_padding_ + 0x30))();
+    uVar11 = (uint)bVar6;
   }
-  if (uVar12 != 0) {
+  if (uVar11 != 0) {
     if (g_skipDebugString == 0) {
-      if (param_7->threatFlashedEnemy != 0) {
+      if (enemySelector->threatFlashedEnemy != 0) {
         Com_sprintf(g_threatDebugStrings[1],0x40,"%s %d");
-        iVar25 = param_7->threatFlashedEnemy;
+        iVar23 = enemySelector->threatFlashedEnemy;
         goto LAB_1411e72e5;
       }
       g_threatDebugStrings[1][0] = '\0';
     }
-    iVar25 = param_7->threatFlashedEnemy;
+    iVar23 = enemySelector->threatFlashedEnemy;
   }
 LAB_1411e72e5:
-  iVar9 = (**(code **)(this->_padding_ + 0x160))(this,param_1,auVar31._0_8_,param_7);
-  iVar13 = (**(code **)(this->_padding_ + 0x168))(this,param_1,psVar16->iLastAttackMeTime,param_7);
-  iVar14 = (**(code **)(this->_padding_ + 0x170))(this,param_1,param_7);
-  fVar30 = auVar31._0_4_;
-  iVar21 = 0;
-  if (param_3) {
-    iVar21 = (**(code **)(this->_padding_ + 0x158))(this,param_1,param_4,param_5);
-    fVar30 = auVar31._0_4_;
+  iVar8 = (**(code **)(this->_padding_ + 0x160))(this,enemy,auVar29._0_8_,enemySelector);
+  iVar12 = (**(code **)(this->_padding_ + 0x168))
+                     (this,enemy,psVar15->iLastAttackMeTime,enemySelector);
+  iVar13 = (**(code **)(this->_padding_ + 0x170))(this,enemy,enemySelector);
+  fVar28 = auVar29._0_4_;
+  iVar19 = 0;
+  if (useCombatLine) {
+    iVar19 = (**(code **)(this->_padding_ + 0x158))(this,enemy,combatLinePos,combatLineAllyDir);
+    fVar28 = auVar29._0_4_;
   }
-  iVar15 = 0;
-  if (param_7->threatMinDistToIgnore < fVar30) {
-    iVar15 = (**(code **)(this->_padding_ + 0x140))(this,param_1,param_7);
+  iVar14 = 0;
+  if (enemySelector->threatMinDistToIgnore < fVar28) {
+    iVar14 = (**(code **)(this->_padding_ + 0x140))(this,enemy,enemySelector);
   }
-  iVar8 = iVar22 + iVar23 + local_114 + iVar11 + iVar21 + iVar15 + iVar14 + iVar13 + iVar9 + iVar25
-          + local_104 + iVar10 + iVar8;
-  if (param_6 != 0) {
-    EnemySelector_GetMaxThreat(param_7);
-    pcVar19 = va("%d (%0.3f)");
-    DebugSetThreatStringFromString(TDS_TOTAL_THREAT,pcVar19);
-    DebugThreatStringAll(this->m_pAI,param_1,iVar8);
-    return iVar8;
+  iVar7 = iVar20 + iVar21 + local_114 + iVar10 + iVar19 + iVar14 + iVar13 + iVar12 + iVar8 + iVar23
+          + local_104 + iVar9 + iVar7;
+  if (updateDebug != 0) {
+    EnemySelector_GetMaxThreat(enemySelector);
+    pcVar17 = ::va("%d (%0.3f)");
+    DebugSetThreatStringFromString(TDS_TOTAL_THREAT,pcVar17);
+    DebugThreatStringAll(this->m_pAI,enemy,iVar7);
+    return iVar7;
   }
-  return iVar8;
+  return iVar7;
 }
 
 
@@ -2798,7 +2807,7 @@ void __thiscall AICommonInterface::InitThreatUpdateInterval(AICommonInterface *t
   }
   iVar2 = (**(code **)(this->_padding_ + 0x108))(this);
   if (iVar2 != 0) {
-    (this->m_pAI->threat).threatUpdateTime = (level.time / iVar2) * iVar2;
+    (this->m_pAI->threat).threatUpdateTime = (::level.time / iVar2) * iVar2;
     iVar2 = G_irand(0,iVar2);
     piVar1 = &(this->m_pAI->threat).threatUpdateTime;
     *piVar1 = *piVar1 - iVar2;
@@ -2866,13 +2875,13 @@ void __thiscall AICommonInterface::IncrementThreatTime(AICommonInterface *this)
   *piVar1 = *piVar1 + iVar3;
   paVar4 = this->m_pAI;
   iVar2 = (paVar4->threat).threatUpdateTime;
-  if (iVar2 <= level.time) {
+  if (iVar2 <= ::level.time) {
     (paVar4->threat).threatUpdateTime = iVar2 % iVar3;
     piVar1 = &(this->m_pAI->threat).threatUpdateTime;
-    *piVar1 = *piVar1 + (level.time / iVar3 + 1) * iVar3;
+    *piVar1 = *piVar1 + (::level.time / iVar3 + 1) * iVar3;
     paVar4 = this->m_pAI;
   }
-  if ((paVar4->threat).threatUpdateTime <= level.time) {
+  if ((paVar4->threat).threatUpdateTime <= ::level.time) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x482,
                        ASSERT_TYPE_ASSERT,"(level.time < m_pAI->threat.threatUpdateTime)","%s");
@@ -2900,7 +2909,7 @@ void __thiscall AICommonInterface::IncrementThreatTime(AICommonInterface *this)
 
 void __cdecl
 AICommonInterface::InitPotentialTarget
-          (PotentialTargetData *param_1,gentity_s *param_2,float param_3,vec3_t *param_4)
+          (PotentialTargetData *potentialTarget,gentity_s *entity,float dist,vec3_t *dirToEnemy)
 
 {
   float fVar1;
@@ -2909,32 +2918,32 @@ AICommonInterface::InitPotentialTarget
   float fVar4;
   undefined1 auVar5 [16];
   
-  if (param_1 == (PotentialTargetData *)0x0) {
+  if (potentialTarget == (PotentialTargetData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x488,
                        ASSERT_TYPE_ASSERT,"(potentialTarget)","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x489,
                        ASSERT_TYPE_ASSERT,"(entity)","%s");
   }
-  param_1->distToEnt = param_3;
-  param_1->entity = param_2;
-  param_1->threat = 0;
-  fVar1 = param_4->v[0];
-  (param_1->dirToEnt).v[0] = fVar1;
-  fVar4 = param_4->v[1];
-  (param_1->dirToEnt).v[1] = fVar4;
-  fVar2 = param_4->v[2];
-  (param_1->dirToEnt).v[2] = fVar2;
+  potentialTarget->distToEnt = dist;
+  potentialTarget->entity = entity;
+  potentialTarget->threat = 0;
+  fVar1 = dirToEnemy->v[0];
+  (potentialTarget->dirToEnt).v[0] = fVar1;
+  fVar4 = dirToEnemy->v[1];
+  (potentialTarget->dirToEnt).v[1] = fVar4;
+  fVar2 = dirToEnemy->v[2];
+  (potentialTarget->dirToEnt).v[2] = fVar2;
   auVar5 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar1 * fVar1 + fVar2 * fVar2));
   auVar3 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
   auVar3 = vblendvps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),auVar3);
   fVar4 = 1.0 / auVar3._0_4_;
-  (param_1->dirToEnt).v[0] = fVar1 * fVar4;
-  (param_1->dirToEnt).v[1] = fVar4 * (param_1->dirToEnt).v[1];
-  (param_1->dirToEnt).v[2] = fVar4 * (param_1->dirToEnt).v[2];
+  (potentialTarget->dirToEnt).v[0] = fVar1 * fVar4;
+  (potentialTarget->dirToEnt).v[1] = fVar4 * (potentialTarget->dirToEnt).v[1];
+  (potentialTarget->dirToEnt).v[2] = fVar4 * (potentialTarget->dirToEnt).v[2];
   return;
 }
 
@@ -2958,39 +2967,40 @@ AICommonInterface::InitPotentialTarget
 
 void __thiscall
 AICommonInterface::InitSecondaryTarget
-          (AICommonInterface *this,AISecondaryTarget *param_1,PotentialTargetData *param_2)
+          (AICommonInterface *this,AISecondaryTarget *secondary,PotentialTargetData *potentialTarget
+          )
 
 {
-  sentient_s *psVar1;
-  sentient_info_t *psVar2;
+  sentient_s *enemy;
+  sentient_info_t *psVar1;
   
   if (this->m_pAI == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x495,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  if (param_1 == (AISecondaryTarget *)0x0) {
+  if (secondary == (AISecondaryTarget *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x496,
                        ASSERT_TYPE_ASSERT,"(secondary)","%s");
   }
-  if (param_2 == (PotentialTargetData *)0x0) {
+  if (potentialTarget == (PotentialTargetData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x497,
                        ASSERT_TYPE_ASSERT,"(potentialTarget)","%s");
   }
-  EntHandle::setEnt(&param_1->entity,param_2->entity);
-  param_1->distToEnt = param_2->distToEnt;
-  (param_1->dirToEnt).v[0] = (param_2->dirToEnt).v[0];
-  (param_1->dirToEnt).v[1] = (param_2->dirToEnt).v[1];
-  (param_1->dirToEnt).v[2] = (param_2->dirToEnt).v[2];
-  psVar1 = param_2->entity->sentient;
-  if (psVar1 == (sentient_s *)0x0) {
-    tacpoint_ref_t::SetPoint(&param_1->tacpoint,(tacpoint_t *)0x0);
+  EntHandle::setEnt(&secondary->entity,potentialTarget->entity);
+  secondary->distToEnt = potentialTarget->distToEnt;
+  (secondary->dirToEnt).v[0] = (potentialTarget->dirToEnt).v[0];
+  (secondary->dirToEnt).v[1] = (potentialTarget->dirToEnt).v[1];
+  (secondary->dirToEnt).v[2] = (potentialTarget->dirToEnt).v[2];
+  enemy = potentialTarget->entity->sentient;
+  if (enemy == (sentient_s *)0x0) {
+    tacpoint_ref_t::SetPoint(&secondary->tacpoint,(tacpoint_t *)0x0);
   }
   else {
-    psVar2 = Sentient_GetSentientInfo(this->m_pAI->sentient,psVar1);
-    param_1->tacpoint = psVar2->lastKnownTacPoint;
+    psVar1 = Sentient_GetSentientInfo(this->m_pAI->sentient,enemy);
+    secondary->tacpoint = psVar1->lastKnownTacPoint;
   }
   return;
 }
@@ -2999,12 +3009,13 @@ AICommonInterface::InitSecondaryTarget
 // 1411E4BD0  IsSimilarTarget  (game/actor_threat.cpp:1194)
 
 bool __cdecl
-AICommonInterface::IsSimilarTarget(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4)
+AICommonInterface::IsSimilarTarget
+          (vec3_t *dirToFirst,vec3_t *dirToSecond,float distToFirst,float distToSecond)
 
 {
-  if (((0.866 <= param_1->v[1] * param_2->v[1] + param_1->v[0] * param_2->v[0] +
-                 param_1->v[2] * param_2->v[2]) && (0.7 < param_3 / param_4)) &&
-     (param_3 / param_4 < 1.4285715)) {
+  if (((0.866 <= dirToFirst->v[1] * dirToSecond->v[1] + dirToFirst->v[0] * dirToSecond->v[0] +
+                 dirToFirst->v[2] * dirToSecond->v[2]) && (0.7 < distToFirst / distToSecond)) &&
+     (distToFirst / distToSecond < 1.4285715)) {
     return true;
   }
   return false;
@@ -3030,7 +3041,7 @@ AICommonInterface::IsSimilarTarget(vec3_t *param_1,vec3_t *param_2,float param_3
 
 int __thiscall
 AICommonInterface::GetClosestDirectionSecondary
-          (AICommonInterface *this,PotentialTargetData *param_1)
+          (AICommonInterface *this,PotentialTargetData *potential)
 
 {
   float *pfVar1;
@@ -3062,9 +3073,9 @@ AICommonInterface::GetClosestDirectionSecondary
     if (3 < iVar7) {
       iVar16 = 2;
       pfVar17 = (paVar8->threat).secondaryTargets[0].dirToEnt.v + 2;
-      fVar4 = (param_1->dirToEnt).v[1];
-      fVar5 = (param_1->dirToEnt).v[0];
-      fVar6 = (param_1->dirToEnt).v[2];
+      fVar4 = (potential->dirToEnt).v[1];
+      fVar5 = (potential->dirToEnt).v[0];
+      fVar6 = (potential->dirToEnt).v[2];
       do {
         fVar9 = fVar4 * pfVar17[-1] + fVar5 * pfVar17[-2] + fVar6 * *pfVar17;
         fVar10 = fVar4 * pfVar17[5] + fVar5 * pfVar17[4] + fVar6 * pfVar17[6];
@@ -3102,8 +3113,8 @@ AICommonInterface::GetClosestDirectionSecondary
     if (iVar15 < iVar7) {
       pfVar17 = (paVar8->threat).secondaryTargets[iVar15].dirToEnt.v + 2;
       do {
-        fVar4 = (param_1->dirToEnt).v[0] * pfVar17[-2] + (param_1->dirToEnt).v[1] * pfVar17[-1] +
-                (param_1->dirToEnt).v[2] * *pfVar17;
+        fVar4 = (potential->dirToEnt).v[0] * pfVar17[-2] + (potential->dirToEnt).v[1] * pfVar17[-1]
+                + (potential->dirToEnt).v[2] * *pfVar17;
         pfVar17 = pfVar17 + 6;
         iVar16 = iVar15;
         if (fVar4 <= auVar19._0_4_) {
@@ -3142,105 +3153,105 @@ AICommonInterface::GetClosestDirectionSecondary
 
 void __thiscall
 AICommonInterface::UpdateSecondaryTargets
-          (AICommonInterface *this,PotentialTargetData *param_1,int param_2)
+          (AICommonInterface *this,PotentialTargetData *potentialTargets,int numPotentialTargets)
 
 {
   int *piVar1;
-  AISecondaryTarget *pAVar2;
-  gentity_s *pgVar3;
-  undefined1 auVar4 [16];
+  AISecondaryTarget *secondary;
+  gentity_s *pgVar2;
+  undefined1 auVar3 [16];
+  float fVar4;
   float fVar5;
   float fVar6;
-  float fVar7;
-  bool bVar8;
-  uint uVar9;
-  gentity_s *pgVar10;
-  longlong lVar11;
-  float *pfVar12;
+  bool bVar7;
+  uint uVar8;
+  gentity_s *pgVar9;
+  longlong lVar10;
+  float *pfVar11;
+  float fVar12;
   float fVar13;
-  float fVar14;
-  undefined1 auVar15 [16];
+  undefined1 auVar14 [16];
+  float fVar15;
   float fVar16;
   float fVar17;
   float fVar18;
   float fVar19;
-  float fVar20;
-  undefined1 auVar21 [64];
-  float fVar22;
-  uint uVar23;
-  float fVar24;
-  undefined1 auVar25 [64];
+  undefined1 auVar20 [64];
+  float fVar21;
+  uint uVar22;
+  float fVar23;
+  undefined1 auVar24 [64];
   float local_e8 [44];
   
-  lVar11 = (longlong)param_2;
+  lVar10 = (longlong)numPotentialTargets;
   if (this->m_pAI == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x4d7,
                        ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
   if (this->m_pAI->sentient != (sentient_s *)0x0) {
-    if (param_1 == (PotentialTargetData *)0x0) {
+    if (potentialTargets == (PotentialTargetData *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x4d9,
                          ASSERT_TYPE_ASSERT,"(potentialTargets)","%s");
     }
     (this->m_pAI->threat).numSecondaryTarget = 0;
     (this->m_pAI->threat).allEnemiesInSimilarDir = true;
-    pgVar10 = GetTargetEntity(this);
-    if (pgVar10 != (gentity_s *)0x0) {
-      pgVar3 = this->m_pAI->ent;
-      auVar25 = ZEXT464(0x3f800000);
-      fVar5 = (pgVar10->r).currentOrigin.v[0] - (pgVar3->r).currentOrigin.v[0];
-      fVar6 = (pgVar10->r).currentOrigin.v[1] - (pgVar3->r).currentOrigin.v[1];
-      fVar7 = (pgVar10->r).currentOrigin.v[2] - (pgVar3->r).currentOrigin.v[2];
-      auVar15 = ZEXT416((uint)SQRT(fVar6 * fVar6 + fVar5 * fVar5 + fVar7 * fVar7));
-      auVar21 = ZEXT1664(auVar15);
-      auVar4 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
-      auVar4 = vblendvps_avx(auVar15,auVar25._0_16_,auVar4);
-      fVar14 = 1.0 / auVar4._0_4_;
-      fVar5 = fVar5 * fVar14;
-      fVar6 = fVar6 * fVar14;
-      fVar7 = fVar7 * fVar14;
-      auVar15 = ZEXT416((uint)SQRT(fVar6 * fVar6 + fVar5 * fVar5 + fVar7 * fVar7));
-      auVar4 = vcmpss_avx(auVar15,ZEXT416(0x80000000),2);
-      auVar4 = vblendvps_avx(auVar15,auVar25._0_16_,auVar4);
-      fVar14 = 1.0 / auVar4._0_4_;
-      if (0 < param_2) {
-        fVar17 = 2048.0;
-        fVar18 = 15.0;
-        pfVar12 = (param_1->dirToEnt).v + 2;
-        fVar19 = 0.7;
-        fVar20 = 1.4285715;
-        fVar22 = 0.866;
-        uVar23 = 0x7fffffff;
-        fVar24 = 0.002;
-        fVar16 = 0.0;
+    pgVar9 = GetTargetEntity(this);
+    if (pgVar9 != (gentity_s *)0x0) {
+      pgVar2 = this->m_pAI->ent;
+      auVar24 = ZEXT464(0x3f800000);
+      fVar4 = (pgVar9->r).currentOrigin.v[0] - (pgVar2->r).currentOrigin.v[0];
+      fVar5 = (pgVar9->r).currentOrigin.v[1] - (pgVar2->r).currentOrigin.v[1];
+      fVar6 = (pgVar9->r).currentOrigin.v[2] - (pgVar2->r).currentOrigin.v[2];
+      auVar14 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6));
+      auVar20 = ZEXT1664(auVar14);
+      auVar3 = vcmpss_avx(auVar14,ZEXT416(0x80000000),2);
+      auVar3 = vblendvps_avx(auVar14,auVar24._0_16_,auVar3);
+      fVar13 = 1.0 / auVar3._0_4_;
+      fVar4 = fVar4 * fVar13;
+      fVar5 = fVar5 * fVar13;
+      fVar6 = fVar6 * fVar13;
+      auVar14 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6));
+      auVar3 = vcmpss_avx(auVar14,ZEXT416(0x80000000),2);
+      auVar3 = vblendvps_avx(auVar14,auVar24._0_16_,auVar3);
+      fVar13 = 1.0 / auVar3._0_4_;
+      if (0 < numPotentialTargets) {
+        fVar16 = 2048.0;
+        fVar17 = 15.0;
+        pfVar11 = (potentialTargets->dirToEnt).v + 2;
+        fVar18 = 0.7;
+        fVar19 = 1.4285715;
+        fVar21 = 0.866;
+        uVar22 = 0x7fffffff;
+        fVar23 = 0.002;
+        fVar15 = 0.0;
         do {
-          if ((((*(gentity_s **)(pfVar12 + -6) != pgVar10) && (pfVar12[-3] <= fVar17)) &&
-              (fVar18 <= pfVar12[-3])) &&
-             (((fVar13 = pfVar12[-2], fVar13 != fVar16 || (fVar16 != pfVar12[-1])) ||
-              (fVar16 != *pfVar12)))) {
-            if (fVar24 <= (float)((uint)((fVar13 * fVar13 + pfVar12[-1] * pfVar12[-1] +
-                                         *pfVar12 * *pfVar12) - auVar25._0_4_) & uVar23)) {
+          if ((((*(gentity_s **)(pfVar11 + -6) != pgVar9) && (pfVar11[-3] <= fVar16)) &&
+              (fVar17 <= pfVar11[-3])) &&
+             (((fVar12 = pfVar11[-2], fVar12 != fVar15 || (fVar15 != pfVar11[-1])) ||
+              (fVar15 != *pfVar11)))) {
+            if (fVar23 <= (float)((uint)((fVar12 * fVar12 + pfVar11[-1] * pfVar11[-1] +
+                                         *pfVar11 * *pfVar11) - auVar24._0_4_) & uVar22)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",
                                  0x501,ASSERT_TYPE_ASSERT,
                                  "( Vec3IsNormalized( potential->dirToEnt ) )","(%g, %g, %g) len %g"
                                 );
             }
-            if (((fVar6 * fVar14 * pfVar12[-1] + fVar5 * fVar14 * pfVar12[-2] +
-                  fVar7 * fVar14 * *pfVar12 < fVar22) ||
-                (fVar13 = auVar21._0_4_ / pfVar12[-3], fVar13 <= fVar19)) || (fVar20 <= fVar13)) {
+            if (((fVar5 * fVar13 * pfVar11[-1] + fVar4 * fVar13 * pfVar11[-2] +
+                  fVar6 * fVar13 * *pfVar11 < fVar21) ||
+                (fVar12 = auVar20._0_4_ / pfVar11[-3], fVar12 <= fVar18)) || (fVar19 <= fVar12)) {
               if ((this->m_pAI->threat).numSecondaryTarget == 0) {
                 InitSecondaryTarget(this,(this->m_pAI->threat).secondaryTargets,
-                                    (PotentialTargetData *)(pfVar12 + -6));
-                local_e8[0] = pfVar12[-4];
+                                    (PotentialTargetData *)(pfVar11 + -6));
+                local_e8[0] = pfVar11[-4];
                 piVar1 = &(this->m_pAI->threat).numSecondaryTarget;
                 *piVar1 = *piVar1 + 1;
               }
               else {
-                uVar9 = GetClosestDirectionSecondary(this,(PotentialTargetData *)(pfVar12 + -6));
-                if (1 < uVar9) {
+                uVar8 = GetClosestDirectionSecondary(this,(PotentialTargetData *)(pfVar11 + -6));
+                if (1 < uVar8) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",
                                      0x510,ASSERT_TYPE_ASSERT,
@@ -3248,18 +3259,18 @@ AICommonInterface::UpdateSecondaryTargets
                                      "closestSecondaryIndex doesn\'t index NUM_SECONDARY_TARGET\n\t%i not in [0, %i)"
                                     );
                 }
-                pAVar2 = (this->m_pAI->threat).secondaryTargets + (int)uVar9;
+                secondary = (this->m_pAI->threat).secondaryTargets + (int)uVar8;
                 if (((this->m_pAI->threat).numSecondaryTarget == 2) ||
-                   (bVar8 = IsSimilarTarget(&pAVar2->dirToEnt,(vec3_t *)(pfVar12 + -2),
-                                            pAVar2->distToEnt,pfVar12[-3]), bVar8)) {
-                  if ((int)local_e8[(int)uVar9] < (int)pfVar12[-4]) {
-                    InitSecondaryTarget(this,pAVar2,(PotentialTargetData *)(pfVar12 + -6));
-                    local_e8[(int)uVar9] = pfVar12[-4];
+                   (bVar7 = IsSimilarTarget(&secondary->dirToEnt,(vec3_t *)(pfVar11 + -2),
+                                            secondary->distToEnt,pfVar11[-3]), bVar7)) {
+                  if ((int)local_e8[(int)uVar8] < (int)pfVar11[-4]) {
+                    InitSecondaryTarget(this,secondary,(PotentialTargetData *)(pfVar11 + -6));
+                    local_e8[(int)uVar8] = pfVar11[-4];
                   }
                 }
                 else {
-                  uVar9 = (this->m_pAI->threat).numSecondaryTarget;
-                  if (1 < uVar9) {
+                  uVar8 = (this->m_pAI->threat).numSecondaryTarget;
+                  if (1 < uVar8) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp"
                                        ,0x521,ASSERT_TYPE_ASSERT,
@@ -3267,21 +3278,21 @@ AICommonInterface::UpdateSecondaryTargets
                                        "secondaryIndex doesn\'t index NUM_SECONDARY_TARGET\n\t%i not in [0, %i)"
                                       );
                   }
-                  InitSecondaryTarget(this,(this->m_pAI->threat).secondaryTargets + (int)uVar9,
-                                      (PotentialTargetData *)(pfVar12 + -6));
-                  local_e8[(int)uVar9] = pfVar12[-4];
+                  InitSecondaryTarget(this,(this->m_pAI->threat).secondaryTargets + (int)uVar8,
+                                      (PotentialTargetData *)(pfVar11 + -6));
+                  local_e8[(int)uVar8] = pfVar11[-4];
                   piVar1 = &(this->m_pAI->threat).numSecondaryTarget;
                   *piVar1 = *piVar1 + 1;
                 }
               }
             }
           }
-          pfVar12 = pfVar12 + 8;
-          lVar11 = lVar11 + -1;
-        } while (lVar11 != 0);
+          pfVar11 = pfVar11 + 8;
+          lVar10 = lVar10 + -1;
+        } while (lVar10 != 0);
       }
-      bVar8 = AllSecondaryTargetsForward(this);
-      (this->m_pAI->threat).allEnemiesInSimilarDir = bVar8;
+      bVar7 = AllSecondaryTargetsForward(this);
+      (this->m_pAI->threat).allEnemiesInSimilarDir = bVar7;
     }
     return;
   }
@@ -3313,22 +3324,22 @@ AICommonInterface::UpdateSecondaryTargets
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl AI_GetOwnerEntNum(gentity_s *param_1)
+int __cdecl AI_GetOwnerEntNum(gentity_s *ent)
 
 {
   EntHandle *this;
   int iVar1;
   longlong lVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x52f,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  this = &(param_1->r).ownerNum;
+  this = &(ent->r).ownerNum;
   iVar1 = EntHandle::isDefined(this);
   if (iVar1 == 0) {
-    return (int)(param_1->s).otherEntityNum;
+    return (int)(ent->s).otherEntityNum;
   }
   if (0x7fe < this->number - 1) {
                     /* WARNING: Subroutine does not return */
@@ -3396,7 +3407,7 @@ int __cdecl AI_GetOwnerEntNum(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl AI_IsAlliedSentient(sentient_s *param_1,sentient_s *param_2)
+int __cdecl AI_IsAlliedSentient(sentient_s *thisSentient,sentient_s *otherSentient)
 
 {
   uint uVar1;
@@ -3411,12 +3422,12 @@ int __cdecl AI_IsAlliedSentient(sentient_s *param_1,sentient_s *param_2)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (sentient_s *)0x0) {
+  if (thisSentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x53e,
                        ASSERT_TYPE_ASSERT,"(thisSentient)","%s");
   }
-  if (param_2 == (sentient_s *)0x0) {
+  if (otherSentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x53f,
                        ASSERT_TYPE_ASSERT,"(otherSentient)","%s");
@@ -3441,10 +3452,10 @@ int __cdecl AI_IsAlliedSentient(sentient_s *param_1,sentient_s *param_2)
     local_48.array._0_8_ = *(undefined8 *)pbVar7->array;
   }
   else {
-    Com_Teams_GetEnemyTeamFlags(&local_48,(team_t)*(undefined4 *)&param_1->eTeam);
+    Com_Teams_GetEnemyTeamFlags(&local_48,(team_t)*(undefined4 *)&thisSentient->eTeam);
     uVar4 = local_48.array[0];
   }
-  uVar1 = *(uint *)&param_2->eTeam;
+  uVar1 = *(uint *)&otherSentient->eTeam;
   local_48.array[3] = ~local_48.array[3];
   local_48.array[2] = ~local_48.array[2];
   local_48.array[5] = ~local_48.array[5];
@@ -3459,22 +3470,22 @@ int __cdecl AI_IsAlliedSentient(sentient_s *param_1,sentient_s *param_2)
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
   if (((local_48.array[uVar1 >> 5] & 0x80000000U >> ((byte)uVar1 & 0x1f)) == 0) &&
-     (param_1 != param_2)) {
-    if (param_1->ent == (gentity_s *)0x0) {
+     (thisSentient != otherSentient)) {
+    if (thisSentient->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x54d,
                          ASSERT_TYPE_ASSERT,"( thisSentient->ent )","%s");
     }
-    if (param_2->ent == (gentity_s *)0x0) {
+    if (otherSentient->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x54e,
                          ASSERT_TYPE_ASSERT,"( otherSentient->ent )","%s");
     }
-    iVar5 = AI_GetOwnerEntNum(param_1->ent);
-    iVar6 = AI_GetOwnerEntNum(param_2->ent);
-    if (((iVar6 == 0x7ff) || (iVar6 != (param_1->ent->s).number)) &&
+    iVar5 = AI_GetOwnerEntNum(thisSentient->ent);
+    iVar6 = AI_GetOwnerEntNum(otherSentient->ent);
+    if (((iVar6 == 0x7ff) || (iVar6 != (thisSentient->ent->s).number)) &&
        ((iVar5 == 0x7ff ||
-        ((iVar5 != (param_2->ent->s).number && ((iVar6 == 0x7ff || (iVar5 != iVar6)))))))) {
+        ((iVar5 != (otherSentient->ent->s).number && ((iVar6 == 0x7ff || (iVar5 != iVar6)))))))) {
       return 0;
     }
   }
@@ -3520,7 +3531,8 @@ int __cdecl AI_IsAlliedSentient(sentient_s *param_1,sentient_s *param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 bool __thiscall
-AICommonInterface::GetCombatLine(AICommonInterface *this,vec3_t *param_1,vec3_t *param_2)
+AICommonInterface::GetCombatLine
+          (AICommonInterface *this,vec3_t *outCombatLinePos,vec3_t *outCombatLineAllyDir)
 
 {
   ushort uVar1;
@@ -3529,11 +3541,13 @@ AICommonInterface::GetCombatLine(AICommonInterface *this,vec3_t *param_1,vec3_t 
   bool bVar4;
   int iVar5;
   bitarray<224> *pbVar6;
-  sentient_s *psVar7;
-  ai_agent_t *paVar8;
-  gentity_s *pgVar9;
-  sentient_info_t *psVar10;
-  longlong lVar11;
+  sentient_s *self;
+  ai_agent_t *pAI;
+  gentity_s *pgVar7;
+  sentient_info_t *psVar8;
+  longlong lVar9;
+  float fVar10;
+  float fVar11;
   float fVar12;
   float fVar13;
   float fVar14;
@@ -3541,8 +3555,6 @@ AICommonInterface::GetCombatLine(AICommonInterface *this,vec3_t *param_1,vec3_t 
   float fVar16;
   float fVar17;
   float fVar18;
-  float fVar19;
-  float fVar20;
   undefined1 auStackY_1d8 [32];
   AIActorInterface local_188;
   AIActorInterface local_168;
@@ -3593,58 +3605,58 @@ AICommonInterface::GetCombatLine(AICommonInterface *this,vec3_t *param_1,vec3_t 
     local_138[5] = 0;
     local_138[6] = 0;
     local_138[0] = 0x20000000;
-    fVar12 = 0.0;
-    fVar17 = 0.0;
-    fVar14 = 0.0;
+    fVar10 = 0.0;
     fVar15 = 0.0;
+    fVar12 = 0.0;
+    fVar13 = 0.0;
+    fVar14 = 0.0;
     fVar16 = 0.0;
+    fVar17 = 0.0;
     fVar18 = 0.0;
-    fVar19 = 0.0;
-    fVar20 = 0.0;
-    psVar7 = Sentient_FirstSentient(&local_118);
-    if (psVar7 != (sentient_s *)0x0) {
-      fVar13 = 1.0;
+    self = Sentient_FirstSentient(&local_118);
+    if (self != (sentient_s *)0x0) {
+      fVar11 = 1.0;
       do {
-        pgVar9 = psVar7->ent;
+        pgVar7 = self->ent;
         AIActorInterface::AIActorInterface(&local_188);
         AIAgentInterface::AIAgentInterface((AIAgentInterface *)&local_168);
         local_168._padding_ = (longlong)&AINewAgentInterface::_vftable_;
         local_148 = (AIActorInterface *)0x0;
-        if (pgVar9 == (gentity_s *)0x0) {
+        if (pgVar7 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x4f,
                              ASSERT_TYPE_ASSERT,"( ent )","%s");
         }
-        if ((pgVar9->agent == (gagent_s *)0x0) ||
-           (iVar5 = SV_Agent_IsScripted((int)(pgVar9->s).number), iVar5 == 0)) {
-          if (pgVar9->actor != (actor_s *)0x0) {
-            if (pgVar9->actor->_padding_ == 0) {
+        if ((pgVar7->agent == (gagent_s *)0x0) ||
+           (iVar5 = SV_Agent_IsScripted((int)(pgVar7->s).number), iVar5 == 0)) {
+          if (pgVar7->actor != (actor_s *)0x0) {
+            if (pgVar7->actor->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x69
                                  ,ASSERT_TYPE_ASSERT,"( ent->actor->sentientInfo )","%s");
             }
-            AIActorInterface::SetActor(&local_188,pgVar9->actor);
+            AIActorInterface::SetActor(&local_188,pgVar7->actor);
             local_148 = &local_188;
             goto LAB_1411e3cf4;
           }
           if (local_148 != (AIActorInterface *)0x0) goto LAB_1411e3cf4;
         }
         else {
-          paVar8 = AIAgentInterface::GetScriptedAgentInfo(pgVar9);
-          if (paVar8 == (ai_agent_t *)0x0) {
+          pAI = AIAgentInterface::GetScriptedAgentInfo(pgVar7);
+          if (pAI == (ai_agent_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x61,
                                ASSERT_TYPE_ASSERT,"( pInfo )","%s");
           }
-          if (paVar8->_padding_ == 0) {
+          if (pAI->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x62,
                                ASSERT_TYPE_ASSERT,"( pInfo->sentientInfo )","%s");
           }
-          AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_168,paVar8);
+          AINewAgentInterface::SetAgent((AINewAgentInterface *)&local_168,pAI);
           local_148 = &local_168;
 LAB_1411e3cf4:
-          uVar1 = (psVar7->targetEnt).number;
+          uVar1 = (self->targetEnt).number;
           if (uVar1 != 0) {
             if (0x7ff < uVar1 - 1) {
                     /* WARNING: Subroutine does not return */
@@ -3658,29 +3670,29 @@ LAB_1411e3cf4:
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                                  ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
             }
-            lVar11 = (ulonglong)uVar1 - 1;
-            if (g_entities[lVar11].r.isInUse != g_entityIsInUse[lVar11]) {
+            lVar9 = (ulonglong)uVar1 - 1;
+            if (g_entities[lVar9].r.isInUse != g_entityIsInUse[lVar9]) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                                  ASSERT_TYPE_ASSERT,
                                  "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                                  ,"%s");
             }
-            if (g_entityIsInUse[lVar11] == '\0') {
+            if (g_entityIsInUse[lVar9] == '\0') {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd8,
                                  ASSERT_TYPE_ASSERT,
                                  "( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                                  "%s\n\t( number - 1 ) = %i");
             }
-            if (((psVar7->targetEnt).number != 0) && (0 < psVar7->ent->health)) {
-              pgVar9 = EntHandle::ent(&psVar7->targetEnt);
-              if (pgVar9->sentient != (sentient_s *)0x0) {
-                pgVar9 = EntHandle::ent(&psVar7->targetEnt);
-                psVar10 = Sentient_GetSentientInfo(psVar7,pgVar9->sentient);
-                if (10000 < level.time - psVar10->lastKnownPosTime) goto LAB_1411e3f06;
+            if (((self->targetEnt).number != 0) && (0 < self->ent->health)) {
+              pgVar7 = EntHandle::ent(&self->targetEnt);
+              if (pgVar7->sentient != (sentient_s *)0x0) {
+                pgVar7 = EntHandle::ent(&self->targetEnt);
+                psVar8 = Sentient_GetSentientInfo(self,pgVar7->sentient);
+                if (10000 < ::level.time - psVar8->lastKnownPosTime) goto LAB_1411e3f06;
               }
-              uVar2 = *(uint *)&psVar7->eTeam;
+              uVar2 = *(uint *)&self->eTeam;
               if (0xdf < uVar2) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101
@@ -3689,7 +3701,7 @@ LAB_1411e3cf4:
               }
               if ((*(uint *)((longlong)&local_f8 + (ulonglong)(uVar2 >> 5) * 4) &
                   0x80000000U >> ((byte)uVar2 & 0x1f)) == 0) {
-                uVar2 = *(uint *)&psVar7->eTeam;
+                uVar2 = *(uint *)&self->eTeam;
                 if (0xdf < uVar2) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
@@ -3697,43 +3709,43 @@ LAB_1411e3cf4:
                                      "pos < impl()->getBitCount()\n\t%i, %i");
                 }
                 if ((local_138[uVar2 >> 5] & 0x80000000U >> ((byte)uVar2 & 0x1f)) != 0) {
-                  pgVar9 = psVar7->ent;
-                  fVar12 = fVar12 + fVar13;
-                  fVar14 = fVar14 + (pgVar9->r).currentOrigin.v[0];
-                  fVar15 = fVar15 + (pgVar9->r).currentOrigin.v[1];
-                  fVar16 = fVar16 + (pgVar9->r).currentOrigin.v[2];
+                  pgVar7 = self->ent;
+                  fVar10 = fVar10 + fVar11;
+                  fVar12 = fVar12 + (pgVar7->r).currentOrigin.v[0];
+                  fVar13 = fVar13 + (pgVar7->r).currentOrigin.v[1];
+                  fVar14 = fVar14 + (pgVar7->r).currentOrigin.v[2];
                 }
               }
               else {
-                pgVar9 = psVar7->ent;
-                fVar17 = fVar17 + fVar13;
-                fVar18 = fVar18 + (pgVar9->r).currentOrigin.v[0];
-                fVar19 = fVar19 + (pgVar9->r).currentOrigin.v[1];
-                fVar20 = fVar20 + (pgVar9->r).currentOrigin.v[2];
+                pgVar7 = self->ent;
+                fVar15 = fVar15 + fVar11;
+                fVar16 = fVar16 + (pgVar7->r).currentOrigin.v[0];
+                fVar17 = fVar17 + (pgVar7->r).currentOrigin.v[1];
+                fVar18 = fVar18 + (pgVar7->r).currentOrigin.v[2];
               }
             }
           }
         }
 LAB_1411e3f06:
-        psVar7 = Sentient_NextSentient(psVar7,&local_118);
-      } while (psVar7 != (sentient_s *)0x0);
-      if ((2.0 < fVar12) && (5.0 < fVar17)) {
-        fVar12 = fVar13 / fVar12;
-        fVar14 = fVar14 * fVar12;
-        fVar16 = fVar16 * fVar12;
-        fVar15 = fVar15 * fVar12;
-        fVar13 = fVar13 / fVar17;
-        fVar17 = (fVar18 * fVar13 - fVar14) * 0.5 + fVar14;
-        param_1->v[0] = fVar17;
-        param_1->v[1] = (fVar19 * fVar13 - fVar15) * 0.5 + fVar15;
-        param_1->v[2] = (fVar20 * fVar13 - fVar16) * 0.5 + fVar16;
-        fVar14 = fVar14 - fVar17;
-        param_2->v[0] = fVar14;
-        fVar15 = fVar15 - param_1->v[1];
-        param_2->v[1] = fVar15;
-        fVar16 = fVar16 - param_1->v[2];
-        param_2->v[2] = fVar16;
-        if (48400.0 <= fVar14 * fVar14 + fVar15 * fVar15 + fVar16 * fVar16) {
+        self = Sentient_NextSentient(self,&local_118);
+      } while (self != (sentient_s *)0x0);
+      if ((2.0 < fVar10) && (5.0 < fVar15)) {
+        fVar10 = fVar11 / fVar10;
+        fVar12 = fVar12 * fVar10;
+        fVar14 = fVar14 * fVar10;
+        fVar13 = fVar13 * fVar10;
+        fVar11 = fVar11 / fVar15;
+        fVar15 = (fVar16 * fVar11 - fVar12) * 0.5 + fVar12;
+        outCombatLinePos->v[0] = fVar15;
+        outCombatLinePos->v[1] = (fVar17 * fVar11 - fVar13) * 0.5 + fVar13;
+        outCombatLinePos->v[2] = (fVar18 * fVar11 - fVar14) * 0.5 + fVar14;
+        fVar12 = fVar12 - fVar15;
+        outCombatLineAllyDir->v[0] = fVar12;
+        fVar13 = fVar13 - outCombatLinePos->v[1];
+        outCombatLineAllyDir->v[1] = fVar13;
+        fVar14 = fVar14 - outCombatLinePos->v[2];
+        outCombatLineAllyDir->v[2] = fVar14;
+        if (48400.0 <= fVar12 * fVar12 + fVar13 * fVar13 + fVar14 * fVar14) {
           return true;
         }
       }
@@ -3768,11 +3780,11 @@ LAB_1411e3f06:
 void __thiscall AIScriptedInterface::UpdateThreat(AIScriptedInterface *this)
 
 {
-  AITask_ThreatUpdate *pAVar1;
+  AITask_ThreatUpdate *pTask;
   
-  pAVar1 = &this->m_pAI->threatUpdateTask;
-  if (pAVar1->field_0x0 != '\x01') {
-    AIScheduler::AddThreatTask((AITask *)pAVar1);
+  pTask = &this->m_pAI->threatUpdateTask;
+  if (pTask->field_0x0 != '\x01') {
+    AIScheduler::AddThreatTask((AITask *)pTask);
     DebugLastKnownEnemyPositions((ai_common_t *)this->m_pAI);
     return;
   }
@@ -3819,7 +3831,7 @@ void __thiscall AICommonInterface::UpdateThreat(AICommonInterface *this)
   
   iVar3 = (**(code **)(this->_padding_ + 0x108))();
   if (iVar3 != 0) {
-    if (level.time < (this->m_pAI->threat).threatUpdateTime) {
+    if (::level.time < (this->m_pAI->threat).threatUpdateTime) {
       return;
     }
     if (this->m_pAI == (ai_common_t *)0x0) {
@@ -3842,13 +3854,13 @@ void __thiscall AICommonInterface::UpdateThreat(AICommonInterface *this)
     *piVar1 = *piVar1 + iVar3;
     paVar4 = this->m_pAI;
     iVar2 = (paVar4->threat).threatUpdateTime;
-    if (iVar2 <= level.time) {
+    if (iVar2 <= ::level.time) {
       (paVar4->threat).threatUpdateTime = iVar2 % iVar3;
       piVar1 = &(this->m_pAI->threat).threatUpdateTime;
-      *piVar1 = *piVar1 + (level.time / iVar3 + 1) * iVar3;
+      *piVar1 = *piVar1 + (::level.time / iVar3 + 1) * iVar3;
       paVar4 = this->m_pAI;
     }
-    if ((paVar4->threat).threatUpdateTime <= level.time) {
+    if ((paVar4->threat).threatUpdateTime <= ::level.time) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x482,
                          ASSERT_TYPE_ASSERT,"(level.time < m_pAI->threat.threatUpdateTime)","%s");
@@ -3897,13 +3909,13 @@ void __thiscall AICommonInterface::UpdateThreat(AICommonInterface *this)
 void __thiscall AIScriptedInterface::UpdateThreatImmediate(AIScriptedInterface *this)
 
 {
-  AITask_ThreatUpdate *pAVar1;
+  AITask_ThreatUpdate *pTask;
   
-  *(int *)((longlong)&this->m_pAI->_padding_ + 4) = level.time;
+  *(int *)((longlong)&this->m_pAI->_padding_ + 4) = ::level.time;
   AICommonInterface::UpdateThreat_Internal((AICommonInterface *)this);
-  pAVar1 = &this->m_pAI->threatUpdateTask;
-  if (pAVar1->field_0x0 == '\x01') {
-    AIScheduler::RemoveThreatTask((AITask *)pAVar1);
+  pTask = &this->m_pAI->threatUpdateTask;
+  if (pTask->field_0x0 == '\x01') {
+    AIScheduler::RemoveThreatTask((AITask *)pTask);
     AIScheduler::AddThreatTask((AITask *)&this->m_pAI->threatUpdateTask);
     return;
   }
@@ -3982,30 +3994,30 @@ void __thiscall AICommonInterface::UpdateThreat_Internal(AICommonInterface *this
   uint *puVar21;
   undefined8 uVar22;
   sentient_s *psVar23;
-  sentient_info_t *psVar24;
-  tacpoint_t *ptVar25;
-  PotentialTargetData *pPVar26;
-  sentient_s *psVar27;
-  gentity_s *pgVar28;
-  int *piVar29;
-  uint uVar30;
-  ai_common_t *paVar31;
-  longlong lVar32;
-  ulonglong uVar33;
-  vec4_t *pvVar34;
-  bool bVar35;
-  bool bVar36;
-  float fVar37;
+  sentient_info_t *pInfo;
+  tacpoint_t *pPoint2;
+  PotentialTargetData *pPVar24;
+  sentient_s *psVar25;
+  gentity_s *pgVar26;
+  int *piVar27;
+  uint uVar28;
+  ai_common_t *paVar29;
+  longlong lVar30;
+  ulonglong uVar31;
+  vec4_t *color;
+  bool bVar32;
+  bool bVar33;
+  float fVar34;
   undefined1 extraout_var [60];
-  float fVar38;
-  undefined1 auVar39 [16];
-  float fVar40;
+  float fVar35;
+  undefined1 auVar36 [16];
+  float fVar37;
   undefined1 in_ZMM7 [64];
+  undefined1 auVar38 [64];
+  float fVar39;
+  undefined1 auVar40 [64];
   undefined1 auVar41 [64];
   float fVar42;
-  undefined1 auVar43 [64];
-  undefined1 auVar44 [64];
-  float fVar45;
   undefined1 auStackY_2448 [32];
   bool local_23e8;
   int local_23e4;
@@ -4067,7 +4079,7 @@ void __thiscall AICommonInterface::UpdateThreat_Internal(AICommonInterface *this
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_ai_showPotentialThreatDir);
-  auVar43 = ZEXT464(0x3f800000);
+  auVar40 = ZEXT464(0x3f800000);
   if ((pdVar7->current).enabled != false) {
     if (this->m_pAI->ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4077,20 +4089,20 @@ void __thiscall AICommonInterface::UpdateThreat_Internal(AICommonInterface *this
     cVar8 = (**(code **)(this->_padding_ + 0x18))(this);
     if (cVar8 == '\0') {
       Sentient_GetDebugEyePosition(this->m_pAI->sentient,(vec3_t *)&local_2338);
-      paVar31 = this->m_pAI;
-      if ((paVar31->threat).potentialThreat.isEnabled == false) {
-        G_Main_AddDebugString((vec3_t *)&local_2338,&colorWhite,auVar43._0_4_,"No Threat");
+      paVar29 = this->m_pAI;
+      if ((paVar29->threat).potentialThreat.isEnabled == false) {
+        G_Main_AddDebugString((vec3_t *)&local_2338,&colorWhite,auVar40._0_4_,"No Threat");
       }
       else {
-        fStack_2324 = (paVar31->threat).potentialThreat.direction.v[1] * 32.0 + fStack_2334;
-        local_2328 = (paVar31->threat).potentialThreat.direction.v[0] * 32.0 + local_2338;
+        fStack_2324 = (paVar29->threat).potentialThreat.direction.v[1] * 32.0 + fStack_2334;
+        local_2328 = (paVar29->threat).potentialThreat.direction.v[0] * 32.0 + local_2338;
         local_2320 = local_2330;
         G_DebugLine((vec3_t *)&local_2338,(vec3_t *)&local_2328,&colorRed,0);
       }
     }
   }
   (this->m_pAI->threat).hasThreateningEnemy = false;
-  if (level.teammode == TEAMMODE_FFA) {
+  if (::level.teammode == TEAMMODE_FFA) {
     local_2308.array[0] = 0;
     local_2308.array[1] = 0;
     local_2308.array[2] = 0;
@@ -4120,9 +4132,9 @@ void __thiscall AICommonInterface::UpdateThreat_Internal(AICommonInterface *this
   psVar23 = this->m_pAI->sentient;
   if (psVar23->bIgnoreAll == false) {
     iVar15 = EntHandle::isDefined(&psVar23->scriptTargetEnt);
-    if ((iVar15 == 0) || (auVar43._0_4_ != this->m_pAI->sentient->entityTargetThreat)) {
+    if ((iVar15 == 0) || (auVar40._0_4_ != this->m_pAI->sentient->entityTargetThreat)) {
       puVar21 = local_2308.array;
-      pgVar28 = pgVar19;
+      pgVar26 = pgVar19;
       do {
         if (*puVar21 != 0) {
           iVar15 = -0x7fffffff;
@@ -4145,14 +4157,14 @@ LAB_1411e7e5c:
             }
             Dvar_CheckFrontendServerThread(DVARBOOL_ai_debugCombatLine);
             if ((pdVar7->current).enabled != false) {
-              paVar31 = this->m_pAI;
+              paVar29 = this->m_pAI;
               goto LAB_1411e7eb7;
             }
           }
           else {
-            paVar31 = this->m_pAI;
+            paVar29 = this->m_pAI;
             iVar16 = Dvar_GetInt_Internal_DebugName(DVARINT_ai_debugEntIndex,"ai_debugEntIndex");
-            if (iVar16 != (paVar31->ent->s).number) goto LAB_1411e7e5c;
+            if (iVar16 != (paVar29->ent->s).number) goto LAB_1411e7e5c;
 LAB_1411e7eb7:
             fStack_2324 = local_22e4 + local_22c8;
             local_2328 = -local_22c4 + local_22e8;
@@ -4160,7 +4172,7 @@ LAB_1411e7eb7:
             fStack_2334 = local_22e4 - local_22c8;
             local_2338 = local_22e8 - -local_22c4;
             local_2330 = local_22e0;
-            iVar16 = DebugThreatInfoDuration(paVar31);
+            iVar16 = DebugThreatInfoDuration(paVar29);
             G_DebugLineWithDuration
                       ((vec3_t *)&local_2328,(vec3_t *)&local_2338,&colorYellowHeat,0,iVar16);
           }
@@ -4173,22 +4185,22 @@ LAB_1411e7eb7:
                                ASSERT_TYPE_ASSERT,"(enemySelector)","%s");
           }
           psVar23 = Sentient_FirstSentient(&local_2308);
-          bVar35 = bVar10;
+          bVar32 = bVar10;
           if (psVar23 == (sentient_s *)0x0) goto LAB_1411e80c7;
           local_23b8 = local_22b8;
-          auVar44 = ZEXT464(0x80000000);
-          fVar40 = 512.0;
-          fVar45 = 262144.0;
+          auVar41 = ZEXT464(0x80000000);
+          fVar37 = 512.0;
+          fVar42 = 262144.0;
           local_23e8 = bVar10;
           goto LAB_1411e7fd7;
         }
-        uVar30 = (int)pgVar28 + 1;
-        pgVar28 = (gentity_s *)(ulonglong)uVar30;
+        uVar28 = (int)pgVar26 + 1;
+        pgVar26 = (gentity_s *)(ulonglong)uVar28;
         puVar21 = puVar21 + 1;
-      } while (uVar30 < 7);
+      } while (uVar28 < 7);
     }
     else {
-      pcVar20 = va("enemy (%0.3f)");
+      pcVar20 = ::va("enemy (%0.3f)");
       pgVar19 = EntHandle::ent(&this->m_pAI->sentient->scriptTargetEnt);
       DebugThreatStringSimple(this->m_pAI,pgVar19,pcVar20,&colorGreen);
       pgVar19 = EntHandle::ent(&this->m_pAI->sentient->scriptTargetEnt);
@@ -4205,30 +4217,30 @@ LAB_1411e7eb7:
 LAB_1411e7fd7:
   do {
     bVar11 = Com_GameMode_SupportsFeature(BOTS);
-    pPVar26 = local_23b8;
+    pPVar24 = local_23b8;
     if ((bVar11) && (iVar16 = AI_IsAlliedSentient(this->m_pAI->sentient,psVar23), iVar16 != 0))
     goto LAB_1411e80ab;
-    pgVar28 = psVar23->ent;
-    if ((pgVar28->health < 1) &&
-       ((((pgVar28->client != (gclient_s *)0x0 || (pgVar28->actor != (actor_s *)0x0)) ||
-         (pgVar28->agent != (gagent_s *)0x0)) || (pgVar28->vehicle != (Vehicle *)0x0)))) {
-      pvVar34 = &colorBlack;
+    pgVar26 = psVar23->ent;
+    if ((pgVar26->health < 1) &&
+       ((((pgVar26->client != (gclient_s *)0x0 || (pgVar26->actor != (actor_s *)0x0)) ||
+         (pgVar26->agent != (gagent_s *)0x0)) || (pgVar26->vehicle != (Vehicle *)0x0)))) {
+      color = &colorBlack;
       pcVar20 = "dead";
 LAB_1411e80a0:
-      DebugThreatStringSimple(this->m_pAI,pgVar28,pcVar20,pvVar34);
+      DebugThreatStringSimple(this->m_pAI,pgVar26,pcVar20,color);
     }
     else {
       cVar12 = (**(code **)(this->_padding_ + 0xa8))(this);
       if (cVar12 == '\0') goto LAB_1411e80ab;
       (**(code **)(this->_padding_ + 0x118))(this,psVar23);
-      psVar24 = Sentient_GetSentientInfo(this->m_pAI->sentient,psVar23);
-      bVar11 = psVar24->surprised;
-      psVar24->surprised = false;
-      if (psVar24->lastKnownPosTime < 1) {
+      pInfo = Sentient_GetSentientInfo(this->m_pAI->sentient,psVar23);
+      bVar11 = pInfo->surprised;
+      pInfo->surprised = false;
+      if (pInfo->lastKnownPosTime < 1) {
         pcVar20 = "unaware";
 LAB_1411e809d:
-        pvVar34 = &colorRed;
-        pgVar28 = psVar23->ent;
+        color = &colorRed;
+        pgVar26 = psVar23->ent;
         goto LAB_1411e80a0;
       }
       iVar16 = (**(code **)(this->_padding_ + 0x120))(this,psVar23);
@@ -4236,75 +4248,75 @@ LAB_1411e809d:
         pcVar20 = "ignoreme";
         goto LAB_1411e809d;
       }
-      if ((psVar24->iLastAttackMeTime == 0) || (9999 < level.time - psVar24->iLastAttackMeTime)) {
-        bVar36 = false;
+      if ((pInfo->iLastAttackMeTime == 0) || (9999 < ::level.time - pInfo->iLastAttackMeTime)) {
+        bVar33 = false;
       }
       else {
-        bVar36 = true;
+        bVar33 = true;
       }
       bVar13 = Dvar_GetBool_Internal_DebugName(DVARBOOL_ai_threatSight,"ai_threatSight");
       iVar15 = local_23e4;
       if (((!bVar13) || ((this->m_pAI->threat).threatSight == false)) ||
-         ((auVar43._0_4_ <= psVar24->threatSight || (bVar36)))) {
+         ((auVar40._0_4_ <= pInfo->threatSight || (bVar33)))) {
         if ((bVar10) ||
-           ((iVar16 = (psVar24->VisCache).iLastVisTime, iVar16 != 0 && (level.time - iVar16 < 10000)
+           ((iVar16 = (pInfo->VisCache).iLastVisTime, iVar16 != 0 && (::level.time - iVar16 < 10000)
             ))) {
-          bVar35 = true;
+          bVar32 = true;
         }
         else {
-          bVar35 = false;
+          bVar32 = false;
         }
-        SentientInfo_GetLastKnownPos(psVar24,&local_22d8);
+        SentientInfo_GetLastKnownPos(pInfo,&local_22d8);
         iVar16 = SV_BotIsBotEnt(this->m_pAI->ent);
         if (iVar16 == 0) {
-          paVar31 = this->m_pAI;
-          pgVar19 = paVar31->ent;
+          paVar29 = this->m_pAI;
+          pgVar19 = paVar29->ent;
           local_2318 = (pgVar19->r).currentOrigin.v[0];
           local_2314 = (pgVar19->r).currentOrigin.v[1];
           local_2310 = (pgVar19->r).currentOrigin.v[2];
         }
         else {
           (**(code **)(this->_padding_ + 0x88))(this,&local_2318);
-          paVar31 = this->m_pAI;
+          paVar29 = this->m_pAI;
         }
         bVar14 = false;
         bVar13 = false;
-        fVar42 = local_22d8.v[0] - local_2318;
-        fVar38 = local_22d8.v[1] - local_2314;
+        fVar39 = local_22d8.v[0] - local_2318;
+        fVar35 = local_22d8.v[1] - local_2314;
         fVar2 = local_22d8.v[2] - local_2310;
-        auVar39 = ZEXT416((uint)SQRT(fVar38 * fVar38 + fVar42 * fVar42 + fVar2 * fVar2));
-        auVar41 = ZEXT1664(auVar39);
-        auVar1 = vcmpss_avx(auVar39,auVar44._0_16_,2);
-        auVar1 = vblendvps_avx(auVar39,auVar43._0_16_,auVar1);
-        fVar37 = auVar43._0_4_ / auVar1._0_4_;
-        fVar42 = fVar37 * fVar42;
-        fVar38 = fVar37 * fVar38;
-        fVar37 = fVar37 * fVar2;
-        iVar16 = SV_BotIsBotEnt(paVar31->ent);
+        auVar36 = ZEXT416((uint)SQRT(fVar35 * fVar35 + fVar39 * fVar39 + fVar2 * fVar2));
+        auVar38 = ZEXT1664(auVar36);
+        auVar1 = vcmpss_avx(auVar36,auVar41._0_16_,2);
+        auVar1 = vblendvps_avx(auVar36,auVar40._0_16_,auVar1);
+        fVar34 = auVar40._0_4_ / auVar1._0_4_;
+        fVar39 = fVar34 * fVar39;
+        fVar35 = fVar34 * fVar35;
+        fVar34 = fVar34 * fVar2;
+        iVar16 = SV_BotIsBotEnt(paVar29->ent);
         if (iVar16 != 0) {
-          auVar41._0_4_ =
-               SV_BotGetAdjustedEnemyDistForThreat(this->m_pAI->sentient,psVar23,auVar41._0_4_);
-          auVar41._4_60_ = extraout_var;
-          auVar41 = ZEXT1664(auVar41._0_16_);
+          auVar38._0_4_ =
+               SV_BotGetAdjustedEnemyDistForThreat(this->m_pAI->sentient,psVar23,auVar38._0_4_);
+          auVar38._4_60_ = extraout_var;
+          auVar38 = ZEXT1664(auVar38._0_16_);
         }
         bVar6 = false;
-        if ((fVar40 <= auVar41._0_4_) || (9999 < level.time - psVar24->lastKnownPosTime)) {
+        if ((fVar37 <= auVar38._0_4_) || (9999 < ::level.time - pInfo->lastKnownPosTime)) {
           bVar5 = false;
           if (((this->m_pAI->threat).bCanAcquireNearbyTacVisEnemies != false) &&
              (pgVar19 = psVar23->ent, fVar2 = local_2318 - (pgVar19->r).currentOrigin.v[0],
              fVar3 = local_2314 - (pgVar19->r).currentOrigin.v[1],
              fVar4 = local_2310 - (pgVar19->r).currentOrigin.v[2],
-             fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4 < fVar45)) {
-            if (level.time - psVar24->lastKnownPosTime < 10000) {
+             fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4 < fVar42)) {
+            if (::level.time - pInfo->lastKnownPosTime < 10000) {
               bVar5 = true;
             }
             else {
-              ptVar25 = Sentient_NearestTacPoint(psVar23);
+              pPoint2 = Sentient_NearestTacPoint(psVar23);
               bVar5 = bVar6;
               bVar13 = bVar14;
               if ((((tacpoint_t *)_local_2338 != (tacpoint_t *)0x0) &&
-                  (ptVar25 != (tacpoint_t *)0x0)) &&
-                 (bVar14 = TacVisGraph_HasVis((tacpoint_t *)_local_2338,ptVar25), bVar14)) {
+                  (pPoint2 != (tacpoint_t *)0x0)) &&
+                 (bVar14 = TacVisGraph_HasVis((tacpoint_t *)_local_2338,pPoint2), bVar14)) {
                 bVar5 = true;
                 bVar13 = true;
               }
@@ -4314,11 +4326,11 @@ LAB_1411e809d:
         else {
           bVar5 = true;
         }
-        if ((((bVar35) || (bVar36)) || (bVar5)) && (psVar24->attackTime <= level.time)) {
-          bVar36 = true;
+        if ((((bVar32) || (bVar33)) || (bVar5)) && (pInfo->attackTime <= ::level.time)) {
+          bVar33 = true;
         }
         else {
-          bVar36 = false;
+          bVar33 = false;
         }
         if (0x10f < local_23d0) {
                     /* WARNING: Subroutine does not return */
@@ -4330,7 +4342,7 @@ LAB_1411e809d:
                             );
         }
         local_23d0 = local_23d0 + 1;
-        pPVar26 = local_23b8 + 1;
+        pPVar24 = local_23b8 + 1;
         if (local_23b8 == (PotentialTargetData *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\actor_threat.cpp",0x488,
@@ -4342,28 +4354,28 @@ LAB_1411e809d:
                              ASSERT_TYPE_ASSERT,"(entity)","%s");
         }
         local_23b8->entity = psVar23->ent;
-        local_23b8->distToEnt = auVar41._0_4_;
+        local_23b8->distToEnt = auVar38._0_4_;
         local_23b8->threat = 0;
-        (local_23b8->dirToEnt).v[1] = fVar38;
-        (local_23b8->dirToEnt).v[2] = fVar37;
-        auVar39 = ZEXT416((uint)SQRT(fVar42 * fVar42 + fVar38 * fVar38 + fVar37 * fVar37));
-        auVar1 = vcmpss_avx(auVar39,auVar44._0_16_,2);
-        auVar1 = vblendvps_avx(auVar39,auVar43._0_16_,auVar1);
-        fVar38 = auVar43._0_4_ / auVar1._0_4_;
-        (local_23b8->dirToEnt).v[0] = fVar38 * fVar42;
-        (local_23b8->dirToEnt).v[1] = fVar38 * (local_23b8->dirToEnt).v[1];
-        (local_23b8->dirToEnt).v[2] = fVar38 * (local_23b8->dirToEnt).v[2];
+        (local_23b8->dirToEnt).v[1] = fVar35;
+        (local_23b8->dirToEnt).v[2] = fVar34;
+        auVar36 = ZEXT416((uint)SQRT(fVar39 * fVar39 + fVar35 * fVar35 + fVar34 * fVar34));
+        auVar1 = vcmpss_avx(auVar36,auVar41._0_16_,2);
+        auVar1 = vblendvps_avx(auVar36,auVar40._0_16_,auVar1);
+        fVar35 = auVar40._0_4_ / auVar1._0_4_;
+        (local_23b8->dirToEnt).v[0] = fVar35 * fVar39;
+        (local_23b8->dirToEnt).v[1] = fVar35 * (local_23b8->dirToEnt).v[1];
+        (local_23b8->dirToEnt).v[2] = fVar35 * (local_23b8->dirToEnt).v[2];
         cVar12 = (**(code **)(this->_padding_ + 0x148))(this,psVar23);
         pgVar19 = local_23d8;
-        bVar35 = local_23e8;
+        bVar32 = local_23e8;
         if (cVar12 == '\0') {
-          if ((bVar36 == false) && (local_23e8 != false)) {
+          if ((bVar33 == false) && (local_23e8 != false)) {
             pcVar20 = "goodOnly";
-            paVar31 = this->m_pAI;
+            paVar29 = this->m_pAI;
           }
           else {
             AIWrapper::AIWrapper(&local_2388,psVar23->ent);
-            uVar22 = auVar41._0_8_;
+            uVar22 = auVar38._0_8_;
             if (local_2388.m_pAI == (AIScriptedInterface *)0x0) {
 LAB_1411e85ab:
               iVar16 = (**(code **)(this->_padding_ + 0x150))(this,psVar23,uVar22,cVar8);
@@ -4372,45 +4384,45 @@ LAB_1411e85ab:
               if (iVar16 == -0x80000000) {
                 DebugThreatStringSimple(this->m_pAI,psVar23->ent,"ignoreme",&colorRed);
               }
-              else if (((local_23e4 < iVar16) || ((local_23e8 == false && (bVar36 != false)))) ||
+              else if (((local_23e4 < iVar16) || ((local_23e8 == false && (bVar33 != false)))) ||
                       ((iVar17 = SentientHandle::isDefined(&(this->m_pAI->threat).pFavoriteEnemy),
                        iVar17 != 0 &&
-                       (psVar27 = SentientHandle::sentient(&(this->m_pAI->threat).pFavoriteEnemy),
-                       psVar23 == psVar27)))) {
+                       (psVar25 = SentientHandle::sentient(&(this->m_pAI->threat).pFavoriteEnemy),
+                       psVar23 == psVar25)))) {
                 iVar15 = SentientHandle::isDefined(&(this->m_pAI->threat).pFavoriteEnemy);
                 if (iVar15 == 0) {
 LAB_1411e869f:
                   local_23e4 = iVar16;
                 }
                 else {
-                  psVar27 = SentientHandle::sentient(&(this->m_pAI->threat).pFavoriteEnemy);
+                  psVar25 = SentientHandle::sentient(&(this->m_pAI->threat).pFavoriteEnemy);
                   local_23e4 = 0x7ffffffe;
-                  if (psVar23 != psVar27) goto LAB_1411e869f;
+                  if (psVar23 != psVar25) goto LAB_1411e869f;
                 }
                 pgVar19 = psVar23->ent;
                 (this->m_pAI->threat).newEnemyReaction = bVar11;
-                bVar35 = bVar36;
-                local_23e8 = bVar36;
+                bVar32 = bVar33;
+                local_23e8 = bVar33;
                 local_23d8 = pgVar19;
                 iVar15 = local_23e4;
                 bVar9 = bVar13;
                 if ((this->m_pAI->threat).newEnemyReaction != false) {
-                  (this->m_pAI->threat).newEnemyReactionTime = level.time;
+                  (this->m_pAI->threat).newEnemyReactionTime = ::level.time;
                 }
               }
               goto LAB_1411e80ab;
             }
-            paVar31 = this->m_pAI;
-            if (((paVar31->turret).pTurret == (gentity_s *)0x0) ||
+            paVar29 = this->m_pAI;
+            if (((paVar29->turret).pTurret == (gentity_s *)0x0) ||
                (psVar23->turretInvulnerability == false)) {
               bVar14 = AIScriptedInterface::ShouldIgnorePain(local_2388.m_pAI);
-              uVar22 = auVar41._0_8_;
+              uVar22 = auVar38._0_8_;
               if (!bVar14) goto LAB_1411e85ab;
-              paVar31 = this->m_pAI;
+              paVar29 = this->m_pAI;
             }
             pcVar20 = "turret invul";
           }
-          DebugThreatStringSimple(paVar31,psVar23->ent,pcVar20,&colorRed);
+          DebugThreatStringSimple(paVar29,psVar23->ent,pcVar20,&colorRed);
         }
       }
       else {
@@ -4418,13 +4430,13 @@ LAB_1411e869f:
       }
     }
 LAB_1411e80ab:
-    local_23b8 = pPVar26;
+    local_23b8 = pPVar24;
     psVar23 = Sentient_NextSentient(psVar23,&local_2308);
     uVar22 = _local_2328;
   } while (psVar23 != (sentient_s *)0x0);
 LAB_1411e80c7:
-  uVar33 = 0;
-  (this->m_pAI->threat).hasThreateningEnemy = bVar35;
+  uVar31 = 0;
+  (this->m_pAI->threat).hasThreateningEnemy = bVar32;
   if ((pgVar19 != (gentity_s *)0x0) &&
      (cVar8 = (**(code **)(this->_padding_ + 0x178))(this,iVar15), cVar8 != '\0'))
   goto LAB_1411e8a63;
@@ -4438,16 +4450,16 @@ LAB_1411e8731:
   }
   else {
     psVar23 = this->m_pAI->sentient;
-    fVar40 = (float)iVar15;
+    fVar37 = (float)iVar15;
     iVar15 = EnemySelector_GetMaxThreat((EnemySelector *)uVar22);
-    if (psVar23->entityTargetThreat <= fVar40 / (float)iVar15) {
-      pcVar20 = va("enemy (%0.3f)");
-      pgVar28 = EntHandle::ent(&this->m_pAI->sentient->scriptTargetEnt);
-      DebugThreatStringSimple(this->m_pAI,pgVar28,pcVar20,&colorYellow);
+    if (psVar23->entityTargetThreat <= fVar37 / (float)iVar15) {
+      pcVar20 = ::va("enemy (%0.3f)");
+      pgVar26 = EntHandle::ent(&this->m_pAI->sentient->scriptTargetEnt);
+      DebugThreatStringSimple(this->m_pAI,pgVar26,pcVar20,&colorYellow);
       goto LAB_1411e8731;
     }
     pgVar19 = EntHandle::ent(&this->m_pAI->sentient->scriptTargetEnt);
-    pcVar20 = va("enemy (%0.3f)");
+    pcVar20 = ::va("enemy (%0.3f)");
     local_23d8 = pgVar19;
 LAB_1411e873d:
     DebugThreatStringSimple(this->m_pAI,pgVar19,pcVar20,&colorGreen);
@@ -4459,20 +4471,20 @@ LAB_1411e873d:
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_ai_debugTargetChange);
-  if (((pdVar7->current).enabled != false) && (pgVar28 = GetTargetEntity(this), pgVar28 != pgVar19))
+  if (((pdVar7->current).enabled != false) && (pgVar26 = GetTargetEntity(this), pgVar26 != pgVar19))
   {
-    lVar32 = (longlong)(int)local_23d0;
-    if (0 < lVar32) {
-      piVar29 = &local_22b8[0].threat;
+    lVar30 = (longlong)(int)local_23d0;
+    if (0 < lVar30) {
+      piVar27 = &local_22b8[0].threat;
       do {
-        if ((pgVar28 != (gentity_s *)0x0) &&
-           (((PotentialTargetData *)(piVar29 + -2))->entity == pgVar28)) {
-          uVar33 = (ulonglong)(uint)*piVar29;
+        if ((pgVar26 != (gentity_s *)0x0) &&
+           (((PotentialTargetData *)(piVar27 + -2))->entity == pgVar26)) {
+          uVar31 = (ulonglong)(uint)*piVar27;
         }
-        piVar29 = piVar29 + 8;
-        lVar32 = lVar32 + -1;
-      } while (lVar32 != 0);
-      local_23a8._0_8_ = uVar33;
+        piVar27 = piVar27 + 8;
+        lVar30 = lVar30 + -1;
+      } while (lVar30 != 0);
+      local_23a8._0_8_ = uVar31;
     }
     Com_GameMode_SupportsFeature(BOTS);
     Com_Printf(0x12,
@@ -4481,12 +4493,12 @@ LAB_1411e873d:
     iVar15 = SV_BotIsBotEnt(this->m_pAI->ent);
     pgVar19 = local_23d8;
     if (iVar15 != 0) {
-      pcVar20 = va("TGT %i -> %i <+%i>");
-      pgVar28 = this->m_pAI->ent;
+      pcVar20 = ::va("TGT %i -> %i <+%i>");
+      pgVar26 = this->m_pAI->ent;
       local_23a8 = colorRedFaded;
-      _local_2338 = *(undefined8 *)&(pgVar28->r).currentOrigin;
-      local_2330 = (pgVar28->r).currentOrigin.v[2];
-      SV_BotDebugStringEnt(pgVar28,(vec3_t *)&local_2338,&local_23a8,auVar43._0_4_,pcVar20,200);
+      _local_2338 = *(undefined8 *)&(pgVar26->r).currentOrigin;
+      local_2330 = (pgVar26->r).currentOrigin.v[2];
+      SV_BotDebugStringEnt(pgVar26,(vec3_t *)&local_2338,&local_23a8,auVar40._0_4_,pcVar20,200);
     }
   }
   Sentient_SetEnemy(this->m_pAI->sentient,pgVar19,1,1);
@@ -4545,9 +4557,9 @@ void __thiscall AIScriptedInterface::CanAttackAll(AIScriptedInterface *this)
   bool bVar3;
   bitarray<224> *pbVar4;
   uint *puVar5;
-  sentient_s *psVar6;
-  uint uVar7;
-  longlong lVar8;
+  sentient_s *pPrevSentient;
+  uint uVar6;
+  longlong lVar7;
   undefined1 auStackY_68 [32];
   bitarray<224> local_38;
   ulonglong local_18;
@@ -4559,7 +4571,7 @@ void __thiscall AIScriptedInterface::CanAttackAll(AIScriptedInterface *this)
                        ASSERT_TYPE_ASSERT,"( m_pAI )","%s");
   }
   if (this->m_pAI->_padding_ != 0) {
-    if (level.teammode == TEAMMODE_FFA) {
+    if (::level.teammode == TEAMMODE_FFA) {
       bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
       bVar3 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
       if (bVar3) {
@@ -4582,22 +4594,22 @@ void __thiscall AIScriptedInterface::CanAttackAll(AIScriptedInterface *this)
       Com_Teams_GetEnemyTeamFlags(&local_38,(team_t)*(undefined4 *)(this->m_pAI->_padding_ + 0x10));
     }
     puVar5 = local_38.array;
-    uVar7 = 0;
+    uVar6 = 0;
     do {
       if (*puVar5 != 0) {
-        for (psVar6 = Sentient_FirstSentient(&local_38); psVar6 != (sentient_s *)0x0;
-            psVar6 = Sentient_NextSentient(psVar6,&local_38)) {
-          lVar8 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
-                         SEXT816((longlong)psVar6 - (longlong)level.sentients),8) +
-                  ((longlong)psVar6 - (longlong)level.sentients);
-          *(undefined4 *)(((lVar8 >> 7) - (lVar8 >> 0x3f)) * 0x40 + 0x18 + this->m_pAI->_padding_) =
+        for (pPrevSentient = Sentient_FirstSentient(&local_38); pPrevSentient != (sentient_s *)0x0;
+            pPrevSentient = Sentient_NextSentient(pPrevSentient,&local_38)) {
+          lVar7 = SUB168(SEXT816(-0x4de9bd37a6f4de9b) *
+                         SEXT816((longlong)pPrevSentient - (longlong)::level.sentients),8) +
+                  ((longlong)pPrevSentient - (longlong)::level.sentients);
+          *(undefined4 *)(((lVar7 >> 7) - (lVar7 >> 0x3f)) * 0x40 + 0x18 + this->m_pAI->_padding_) =
                0;
         }
         return;
       }
-      uVar7 = uVar7 + 1;
+      uVar6 = uVar6 + 1;
       puVar5 = puVar5 + 1;
-    } while (uVar7 < 7);
+    } while (uVar6 < 7);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -4643,13 +4655,13 @@ void __thiscall AIScriptedInterface::CanAttackAll(AIScriptedInterface *this)
 int __thiscall AIScriptedInterface::FullyAwareOfEnemy(AIScriptedInterface *this)
 
 {
-  sentient_s *psVar1;
-  sentient_info_t *psVar2;
+  sentient_s *enemy;
+  sentient_info_t *psVar1;
   
-  psVar1 = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
-  if (psVar1 != (sentient_s *)0x0) {
-    psVar2 = Sentient_GetSentientInfo((sentient_s *)this->m_pAI->_padding_,psVar1);
-    if ((psVar2->lastKnownPosTime != 0) && (level.time - psVar2->lastKnownPosTime < 10000)) {
+  enemy = AICommonInterface::GetTargetSentient((AICommonInterface *)this);
+  if (enemy != (sentient_s *)0x0) {
+    psVar1 = Sentient_GetSentientInfo((sentient_s *)this->m_pAI->_padding_,enemy);
+    if ((psVar1->lastKnownPosTime != 0) && (::level.time - psVar1->lastKnownPosTime < 10000)) {
       return 1;
     }
   }
@@ -4679,14 +4691,14 @@ int __thiscall AIScriptedInterface::FullyAwareOfEnemy(AIScriptedInterface *this)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::SetPotentialThreat(AIScriptedInterface *this,float param_1)
+void __thiscall AIScriptedInterface::SetPotentialThreat(AIScriptedInterface *this,float yaw)
 
 {
   undefined4 uVar1;
   ai_scripted_t *paVar2;
   undefined1 auVar3 [64];
   
-  auVar3 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),param_1 * 0.017453292));
+  auVar3 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),yaw * 0.017453292));
   *(undefined1 *)&this->m_pAI->_padding_ = 1;
   __libm_sse2_sincosf_();
   paVar2 = this->m_pAI;
@@ -4749,7 +4761,8 @@ void __thiscall AIScriptedInterface::ClearPotentialThreat(AIScriptedInterface *t
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __thiscall AIScriptedInterface::GetPotentialThreat(AIScriptedInterface *this,vec2_t *param_1)
+bool __thiscall
+AIScriptedInterface::GetPotentialThreat(AIScriptedInterface *this,vec2_t *potentialThreatDir)
 
 {
   ai_scripted_t *paVar1;
@@ -4758,8 +4771,8 @@ bool __thiscall AIScriptedInterface::GetPotentialThreat(AIScriptedInterface *thi
   paVar1 = this->m_pAI;
   uVar2 = 0;
   if ((char)paVar1->_padding_ != '\0') {
-    param_1->v[0] = *(float *)((longlong)&paVar1->_padding_ + 4);
-    param_1->v[1] = *(float *)&paVar1->_padding_;
+    potentialThreatDir->v[0] = *(float *)((longlong)&paVar1->_padding_ + 4);
+    potentialThreatDir->v[1] = *(float *)&paVar1->_padding_;
     uVar2 = (undefined1)paVar1->_padding_;
   }
   return (bool)uVar2;

@@ -64,7 +64,7 @@ FoliageCharSoundQueryParams::~FoliageCharSoundQueryParams(FoliageCharSoundQueryP
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-CG_Foliage_PlayCharacterSound(cg_t *param_1,centity_t *param_2,bool param_3,int param_4)
+CG_Foliage_PlayCharacterSound(cg_t *cgameGlob,centity_t *cent,bool isPlayerView,int surfaceType)
 
 {
   dvar_t *pdVar1;
@@ -86,42 +86,42 @@ CG_Foliage_PlayCharacterSound(cg_t *param_1,centity_t *param_2,bool param_3,int 
   
   local_80 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0x4e,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0x4f,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (0x3f < (uint)param_4) {
+  if (0x3f < (uint)surfaceType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0x50,
                        ASSERT_TYPE_ASSERT,"(unsigned)( surfaceType ) < (unsigned)( 64 )",
                        "surfaceType doesn\'t index SURF_TYPECOUNT\n\t%i not in [0, %i)");
   }
-  pCVar2 = CgSoundSystem::GetSoundSystem(param_1->localClientNum);
+  pCVar2 = CgSoundSystem::GetSoundSystem(cgameGlob->localClientNum);
   pdVar1 = DVARSTR_cg_foliagesnd_alias;
   if (DVARSTR_cg_foliagesnd_alias != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARSTR_cg_foliagesnd_alias);
     pSVar3 = SND_FindAlias((pdVar1->current).string);
-    if (param_3) {
-      AnglesToAxis(&(param_2->pose).angles,&local_68);
-      ptVar5 = &(param_2->nextState).lerp.pos;
+    if (isPlayerView) {
+      AnglesToAxis(&(cent->pose).angles,&local_68);
+      ptVar5 = &(cent->nextState).lerp.pos;
       if (ptVar5 == (trajectory_t_secure *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\q_shared_inline.h",
-                           (int)param_2 + 0x20b,ASSERT_TYPE_ASSERT,"(traj)","%s");
+                           (int)cent + 0x20b,ASSERT_TYPE_ASSERT,"(traj)","%s");
       }
       if (*(int *)ptVar5 == 4) {
         local_88 = &local_98;
-        local_90 = (float)(s_trbase_aab_Z ^ (uint)(param_2->nextState).lerp.pos.trBase.v[2] ^
-                          (uint)(param_2->nextState).lerp.pos.trBase.v[1]);
-        local_94 = (float)(s_trbase_aab_Y ^ (uint)(param_2->nextState).lerp.pos.trBase.v[1] ^
-                          (uint)(param_2->nextState).lerp.pos.trBase.v[0]);
-        local_98 = (float)(~s_trbase_aab_X ^ (uint)(param_2->nextState).lerp.pos.trBase.v[0]);
+        local_90 = (float)(s_trbase_aab_Z ^ (uint)(cent->nextState).lerp.pos.trBase.v[2] ^
+                          (uint)(cent->nextState).lerp.pos.trBase.v[1]);
+        local_94 = (float)(s_trbase_aab_Y ^ (uint)(cent->nextState).lerp.pos.trBase.v[1] ^
+                          (uint)(cent->nextState).lerp.pos.trBase.v[0]);
+        local_98 = (float)(~s_trbase_aab_X ^ (uint)(cent->nextState).lerp.pos.trBase.v[0]);
         ppfVar6 = &local_88;
         for (lVar4 = 8; lVar4 != 0; lVar4 = lVar4 + -1) {
           *(undefined1 *)ppfVar6 = 0;
@@ -141,9 +141,9 @@ CG_Foliage_PlayCharacterSound(cg_t *param_1,centity_t *param_2,bool param_3,int 
         }
       }
       else {
-        local_98 = (param_2->nextState).lerp.pos.trBase.v[0];
-        local_94 = (param_2->nextState).lerp.pos.trBase.v[1];
-        local_90 = (param_2->nextState).lerp.pos.trBase.v[2];
+        local_98 = (cent->nextState).lerp.pos.trBase.v[0];
+        local_94 = (cent->nextState).lerp.pos.trBase.v[1];
+        local_90 = (cent->nextState).lerp.pos.trBase.v[2];
       }
       local_78.v[0] = (float)local_68._0_4_ * 50.0 + local_98;
       local_78.v[1] = (float)local_68._4_4_ * 50.0 + local_94;
@@ -156,9 +156,9 @@ CG_Foliage_PlayCharacterSound(cg_t *param_1,centity_t *param_2,bool param_3,int 
       }
     }
     else {
-      CG_GetPoseOrigin(&param_2->pose,&local_78);
-      (**(code **)(pCVar2->_padding_ + 0x48))
-                (pCVar2,(int)(param_2->nextState).number,&local_78,pSVar3);
+      CG_GetPoseOrigin(&cent->pose,&local_78);
+      (**(code **)(pCVar2->_padding_ + 0x48))(pCVar2,(int)(cent->nextState).number,&local_78,pSVar3)
+      ;
     }
     return;
   }
@@ -178,7 +178,8 @@ CG_Foliage_PlayCharacterSound(cg_t *param_1,centity_t *param_2,bool param_3,int 
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-CG_Foliage_PlayBulletSound(LocalClientNum_t param_1,centity_t *param_2,vec3_t *param_3,int param_4)
+CG_Foliage_PlayBulletSound
+          (LocalClientNum_t localClientNum,centity_t *cent,vec3_t *foliagePos,int surfaceType)
 
 {
   dvar_t *pdVar1;
@@ -194,14 +195,14 @@ CG_Foliage_PlayBulletSound(LocalClientNum_t param_1,centity_t *param_2,vec3_t *p
   uVar4 = (undefined4)((ulonglong)in_stack_ffffffffffffffd8 >> 0x20);
   uVar5 = (undefined4)((ulonglong)in_stack_ffffffffffffffe0 >> 0x20);
   uVar6 = (undefined4)((ulonglong)in_stack_ffffffffffffffe8 >> 0x20);
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0x6c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pCVar2 = CgSoundSystem::GetSoundSystem(param_1);
+  pCVar2 = CgSoundSystem::GetSoundSystem(localClientNum);
   pdVar1 = DVARSTR_cg_foliagebulletsnd_alias;
   if (DVARSTR_cg_foliagebulletsnd_alias == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -211,7 +212,7 @@ CG_Foliage_PlayBulletSound(LocalClientNum_t param_1,centity_t *param_2,vec3_t *p
   Dvar_CheckFrontendServerThread(DVARSTR_cg_foliagebulletsnd_alias);
   pSVar3 = SND_FindAlias((pdVar1->current).string);
   (**(code **)(pCVar2->_padding_ + 0x40))
-            (pCVar2,(int)(param_2->nextState).number,param_3,pSVar3,CONCAT44(uVar4,param_4),
+            (pCVar2,(int)(cent->nextState).number,foliagePos,pSVar3,CONCAT44(uVar4,surfaceType),
              CONCAT44(uVar5,0x3f800000),CONCAT44(uVar6,0x3f800000),0);
   return;
 }
@@ -231,7 +232,8 @@ CG_Foliage_PlayBulletSound(LocalClientNum_t param_1,centity_t *param_2,vec3_t *p
 // global DCONST_DVARINT_bg_foliagesnd_fastinterval 14bb30568 HighGlobal dvar_t * (8)
 // global DCONST_DVARINT_bg_foliagesnd_slowinterval 14bb30560 HighGlobal dvar_t * (8)
 
-void __cdecl CG_Foliage_GetFoliageSndSettings(bool param_1,FoliageCharSoundSettings *param_2)
+void __cdecl
+CG_Foliage_GetFoliageSndSettings(bool isOnVehicle,FoliageCharSoundSettings *outFolSndSettings)
 
 {
   dvar_t *pdVar1;
@@ -239,14 +241,14 @@ void __cdecl CG_Foliage_GetFoliageSndSettings(bool param_1,FoliageCharSoundSetti
   
   pdVar2 = DCONST_DVARFLT_bg_foliagesnd_radius_veh;
   pdVar1 = DCONST_DVARFLT_bg_foliagesnd_radius;
-  if (param_1) {
+  if (isOnVehicle) {
     if (DCONST_DVARFLT_bg_foliagesnd_radius_veh == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_foliagesnd_radius_veh);
-    param_2->radius = (float)(pdVar2->current).integer;
+    outFolSndSettings->radius = (float)(pdVar2->current).integer;
     pdVar1 = DCONST_DVARINT_bg_foliagesnd_resetinterval_veh;
     if (DCONST_DVARINT_bg_foliagesnd_resetinterval_veh == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -254,7 +256,7 @@ void __cdecl CG_Foliage_GetFoliageSndSettings(bool param_1,FoliageCharSoundSetti
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_foliagesnd_resetinterval_veh);
-    param_2->resetInterval = (pdVar1->current).integer;
+    outFolSndSettings->resetInterval = (pdVar1->current).integer;
     pdVar1 = DCONST_DVARFLT_bg_foliagesnd_minspeed_veh;
     if (DCONST_DVARFLT_bg_foliagesnd_minspeed_veh == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -262,7 +264,7 @@ void __cdecl CG_Foliage_GetFoliageSndSettings(bool param_1,FoliageCharSoundSetti
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_foliagesnd_minspeed_veh);
-    param_2->minSpeed = (float)(pdVar1->current).integer;
+    outFolSndSettings->minSpeed = (float)(pdVar1->current).integer;
     pdVar1 = DCONST_DVARFLT_bg_foliagesnd_maxspeed_veh;
     if (DCONST_DVARFLT_bg_foliagesnd_maxspeed_veh == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -270,7 +272,7 @@ void __cdecl CG_Foliage_GetFoliageSndSettings(bool param_1,FoliageCharSoundSetti
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_foliagesnd_maxspeed_veh);
-    param_2->maxSpeed = (float)(pdVar1->current).integer;
+    outFolSndSettings->maxSpeed = (float)(pdVar1->current).integer;
     pdVar1 = DCONST_DVARINT_bg_foliagesnd_fastinterval_veh;
     if (DCONST_DVARINT_bg_foliagesnd_fastinterval_veh == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -278,7 +280,7 @@ void __cdecl CG_Foliage_GetFoliageSndSettings(bool param_1,FoliageCharSoundSetti
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_foliagesnd_fastinterval_veh);
-    param_2->fastInterval = (pdVar1->current).integer;
+    outFolSndSettings->fastInterval = (pdVar1->current).integer;
     pdVar1 = DCONST_DVARINT_bg_foliagesnd_slowinterval_veh;
   }
   else {
@@ -288,7 +290,7 @@ void __cdecl CG_Foliage_GetFoliageSndSettings(bool param_1,FoliageCharSoundSetti
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_foliagesnd_radius);
-    param_2->radius = (float)(pdVar1->current).integer;
+    outFolSndSettings->radius = (float)(pdVar1->current).integer;
     pdVar1 = DCONST_DVARINT_bg_foliagesnd_resetinterval;
     if (DCONST_DVARINT_bg_foliagesnd_resetinterval == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -296,7 +298,7 @@ void __cdecl CG_Foliage_GetFoliageSndSettings(bool param_1,FoliageCharSoundSetti
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_foliagesnd_resetinterval);
-    param_2->resetInterval = (pdVar1->current).integer;
+    outFolSndSettings->resetInterval = (pdVar1->current).integer;
     pdVar1 = DCONST_DVARFLT_bg_foliagesnd_minspeed;
     if (DCONST_DVARFLT_bg_foliagesnd_minspeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -304,7 +306,7 @@ void __cdecl CG_Foliage_GetFoliageSndSettings(bool param_1,FoliageCharSoundSetti
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_foliagesnd_minspeed);
-    param_2->minSpeed = (float)(pdVar1->current).integer;
+    outFolSndSettings->minSpeed = (float)(pdVar1->current).integer;
     pdVar1 = DCONST_DVARFLT_bg_foliagesnd_maxspeed;
     if (DCONST_DVARFLT_bg_foliagesnd_maxspeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -312,7 +314,7 @@ void __cdecl CG_Foliage_GetFoliageSndSettings(bool param_1,FoliageCharSoundSetti
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_foliagesnd_maxspeed);
-    param_2->maxSpeed = (float)(pdVar1->current).integer;
+    outFolSndSettings->maxSpeed = (float)(pdVar1->current).integer;
     pdVar1 = DCONST_DVARINT_bg_foliagesnd_fastinterval;
     if (DCONST_DVARINT_bg_foliagesnd_fastinterval == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -320,7 +322,7 @@ void __cdecl CG_Foliage_GetFoliageSndSettings(bool param_1,FoliageCharSoundSetti
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_foliagesnd_fastinterval);
-    param_2->fastInterval = (pdVar1->current).integer;
+    outFolSndSettings->fastInterval = (pdVar1->current).integer;
     pdVar1 = DCONST_DVARINT_bg_foliagesnd_slowinterval;
   }
   if (pdVar1 == (dvar_t *)0x0) {
@@ -329,7 +331,7 @@ void __cdecl CG_Foliage_GetFoliageSndSettings(bool param_1,FoliageCharSoundSetti
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(pdVar1);
-  param_2->slowInterval = (pdVar1->current).integer;
+  outFolSndSettings->slowInterval = (pdVar1->current).integer;
   return;
 }
 
@@ -340,7 +342,7 @@ void __cdecl CG_Foliage_GetFoliageSndSettings(bool param_1,FoliageCharSoundSetti
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CgSoundSystem * __cdecl CgSoundSystem::GetSoundSystem(LocalClientNum_t param_1)
+CgSoundSystem * __cdecl CgSoundSystem::GetSoundSystem(LocalClientNum_t localClientNum)
 
 {
   if (ms_allocatedType == NONE) {
@@ -350,20 +352,20 @@ CgSoundSystem * __cdecl CgSoundSystem::GetSoundSystem(LocalClientNum_t param_1)
                        "%s\n\tTrying to access the sound system for localClientNum %d but the sound system type is not known\n"
                       );
   }
-  if ((uint)ms_allocatedCount <= param_1) {
+  if ((uint)ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_sound.h",0xb4,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (ms_soundSystemArray[(int)param_1] == (CgSoundSystem *)0x0) {
+  if (ms_soundSystemArray[(int)localClientNum] == (CgSoundSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_sound.h",0xb5,
                        ASSERT_TYPE_ASSERT,"(ms_soundSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated sound system for localClientNum %d\n");
   }
-  return ms_soundSystemArray[(int)param_1];
+  return ms_soundSystemArray[(int)localClientNum];
 }
 
 
@@ -395,52 +397,52 @@ CgSoundSystem * __cdecl CgSoundSystem::GetSoundSystem(LocalClientNum_t param_1)
 
 void __cdecl
 CG_Foliage_GetCharacterOrigin
-          (LocalClientNum_t param_1,playerState_s *param_2,centity_t *param_3,bool param_4,
-          characterInfo_t *param_5,int param_6,vec3_t *param_7)
+          (LocalClientNum_t localClientNum,playerState_s *ps,centity_t *cent,bool isLocalPlayer,
+          characterInfo_t *ci,int vehEntNum,vec3_t *outOrigin)
 
 {
   bool bVar1;
-  uint uVar2;
-  CgVehicleSystem *pCVar3;
+  uint bodyId;
+  CgVehicleSystem *pCVar2;
   BgVehiclePhysics *this;
   undefined1 auStackY_78 [32];
   vec4_t local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_3 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0xd4,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (param_5 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0xd5,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0xd6,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_6 == 0x7ff) {
-    if (param_4) {
-      param_7->v[0] = (param_2->origin).v[0];
-      param_7->v[1] = (param_2->origin).v[1];
-      param_7->v[2] = (param_2->origin).v[2];
+  if (vehEntNum == 0x7ff) {
+    if (isLocalPlayer) {
+      outOrigin->v[0] = (ps->origin).v[0];
+      outOrigin->v[1] = (ps->origin).v[1];
+      outOrigin->v[2] = (ps->origin).v[2];
     }
     else {
-      CG_GetPoseOrigin(&param_3->pose,param_7);
+      CG_GetPoseOrigin(&cent->pose,outOrigin);
     }
   }
   else {
-    pCVar3 = CgVehicleSystem::GetVehicleSystem(param_1);
-    if (pCVar3 == (CgVehicleSystem *)0x0) {
+    pCVar2 = CgVehicleSystem::GetVehicleSystem(localClientNum);
+    if (pCVar2 == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0xdb,
                          ASSERT_TYPE_ASSERT,"(vehicleSystem)","%s");
     }
-    this = (BgVehiclePhysics *)(**(code **)(pCVar3->_padding_ + 0x158))(pCVar3,param_6);
+    this = (BgVehiclePhysics *)(**(code **)(pCVar2->_padding_ + 0x158))(pCVar2,vehEntNum);
     if (this == (BgVehiclePhysics *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0xde,
@@ -448,8 +450,8 @@ CG_Foliage_GetCharacterOrigin
     }
     bVar1 = BgVehiclePhysics::IsPhysicsBodyIdValid(this);
     if (bVar1) {
-      uVar2 = BgVehiclePhysics::GetPhysicsBodyId(this);
-      Physics_GetRigidBodyTransform(this->m_worldId,uVar2,param_7,&local_48);
+      bodyId = BgVehiclePhysics::GetPhysicsBodyId(this);
+      Physics_GetRigidBodyTransform(this->m_worldId,bodyId,outOrigin,&local_48);
     }
   }
   return;
@@ -492,213 +494,214 @@ CG_Foliage_GetCharacterOrigin
 
 bool __cdecl
 CG_Foliage_GetCharacterQueryParams
-          (cg_t *param_1,centity_t *param_2,characterInfo_t *param_3,CgCharacterInfo *param_4,
-          FoliageCharSoundQueryParams *param_5)
+          (cg_t *cgameGlob,centity_t *cent,characterInfo_t *ci,CgCharacterInfo *clientCi,
+          FoliageCharSoundQueryParams *outParams)
 
 {
   vec3_t *pvVar1;
   undefined8 uVar2;
   int iVar3;
-  LocalClientNum_t LVar4;
-  undefined1 auVar5 [16];
-  float fVar6;
-  vec3_t_s_1 vVar7;
+  LocalClientNum_t _localClientNum;
+  undefined1 auVar4 [16];
+  float fVar5;
+  vec3_t_s_1 vVar6;
+  bool bVar7;
   bool bVar8;
-  bool bVar9;
-  int iVar10;
-  uint uVar11;
-  EffectiveStance EVar12;
-  CgHandler *pCVar13;
-  entityState_t *peVar14;
-  CgVehicleSystem *pCVar15;
-  BgVehiclePhysics *pBVar16;
-  hknpShape *phVar17;
+  int iVar9;
+  uint uVar10;
+  EffectiveStance effStance;
+  CgHandler *bgHandler;
+  entityState_t *peVar11;
+  CgVehicleSystem *pCVar12;
+  BgVehiclePhysics *pBVar13;
+  hknpShape *phVar14;
   CgEntitySystem *this;
-  Bounds *pBVar18;
-  int iVar19;
-  int iVar20;
-  int iVar21;
-  float fVar22;
-  float fVar23;
+  Bounds *pBVar15;
+  int iVar16;
+  int iVar17;
+  int vehEntNum;
+  float fVar18;
+  float fVar19;
   undefined1 auStackY_108 [32];
   FoliageCharSoundSettings local_b0;
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0xf3,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0xf4,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (param_3 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0xf5,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_4 == (CgCharacterInfo *)0x0) {
+  if (clientCi == (CgCharacterInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0xf6,
                        ASSERT_TYPE_ASSERT,"(clientCi)","%s");
   }
-  iVar19 = (param_1->predictedPlayerState).clientNum;
-  iVar21 = 0x7ff;
-  iVar3 = param_1->time;
-  LVar4 = param_1->localClientNum;
-  iVar10 = (int)(param_2->nextState).number;
-  bVar8 = BG_IsPlayingVehicleOccupancyAnims(param_3);
-  if ((bVar8) && (iVar20 = param_3->linkedEntNum, 0 < iVar20)) {
-    pCVar13 = CgHandler::getHandler(LVar4);
-    if (pCVar13 == (CgHandler *)0x0) {
+  iVar16 = (cgameGlob->predictedPlayerState).clientNum;
+  vehEntNum = 0x7ff;
+  iVar3 = cgameGlob->time;
+  _localClientNum = cgameGlob->localClientNum;
+  iVar9 = (int)(cent->nextState).number;
+  bVar7 = BG_IsPlayingVehicleOccupancyAnims(ci);
+  if ((bVar7) && (iVar17 = ci->linkedEntNum, 0 < iVar17)) {
+    bgHandler = CgHandler::getHandler(_localClientNum);
+    if (bgHandler == (CgHandler *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0x83,
                          ASSERT_TYPE_ASSERT,"(handler)","%s");
     }
-    peVar14 = BG_GetEntityState((BgHandler *)pCVar13,iVar20 + -1);
-    uVar11 = (peVar14->clientLinkInfo).parentId;
-    if ((uVar11 == 0) ||
-       (peVar14 = BG_GetEntityState((BgHandler *)pCVar13,uVar11 - 1), peVar14->eType != ET_VEHICLE))
-    goto LAB_1403e69f4;
-    iVar21 = (int)peVar14->number;
-    bVar8 = true;
+    peVar11 = BG_GetEntityState((BgHandler *)bgHandler,iVar17 + -1);
+    uVar10 = (peVar11->clientLinkInfo).parentId;
+    if ((uVar10 == 0) ||
+       (peVar11 = BG_GetEntityState((BgHandler *)bgHandler,uVar10 - 1), peVar11->eType != ET_VEHICLE
+       )) goto LAB_1403e69f4;
+    vehEntNum = (int)peVar11->number;
+    bVar7 = true;
   }
   else {
 LAB_1403e69f4:
-    bVar8 = false;
+    bVar7 = false;
   }
-  if (param_3 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0xb5,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (iVar21 == 0x7ff) {
-    iVar20 = param_3->speed;
+  if (vehEntNum == 0x7ff) {
+    iVar17 = ci->speed;
   }
   else {
-    pCVar15 = CgVehicleSystem::GetVehicleSystem(param_1->localClientNum);
-    if (pCVar15 == (CgVehicleSystem *)0x0) {
+    pCVar12 = CgVehicleSystem::GetVehicleSystem(cgameGlob->localClientNum);
+    if (pCVar12 == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0xbd,
                          ASSERT_TYPE_ASSERT,"(vehicleSystem)","%s");
     }
-    pBVar16 = (BgVehiclePhysics *)(**(code **)(pCVar15->_padding_ + 0x158))(pCVar15,iVar21);
-    if (pBVar16 == (BgVehiclePhysics *)0x0) {
+    pBVar13 = (BgVehiclePhysics *)(**(code **)(pCVar12->_padding_ + 0x158))(pCVar12,vehEntNum);
+    if (pBVar13 == (BgVehiclePhysics *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0xc0,
                          ASSERT_TYPE_ASSERT,"(vehObj)","%s");
     }
-    bVar9 = BgVehiclePhysics::IsDynamic(pBVar16);
-    auVar5 = (undefined1  [16])local_b0._0_16_;
-    if (bVar9) {
-      fVar23 = (pBVar16->m_linearVelocityWs).v[0] * (pBVar16->m_linearVelocityWs).v[0] +
-               (pBVar16->m_linearVelocityWs).v[1] * (pBVar16->m_linearVelocityWs).v[1] +
-               (pBVar16->m_linearVelocityWs).v[2] * (pBVar16->m_linearVelocityWs).v[2];
+    bVar8 = BgVehiclePhysics::IsDynamic(pBVar13);
+    auVar4 = (undefined1  [16])local_b0._0_16_;
+    if (bVar8) {
+      fVar19 = (pBVar13->m_linearVelocityWs).v[0] * (pBVar13->m_linearVelocityWs).v[0] +
+               (pBVar13->m_linearVelocityWs).v[1] * (pBVar13->m_linearVelocityWs).v[1] +
+               (pBVar13->m_linearVelocityWs).v[2] * (pBVar13->m_linearVelocityWs).v[2];
     }
     else {
-      pvVar1 = &(pBVar16->m_history).m_lastLinearVel;
+      pvVar1 = &(pBVar13->m_history).m_lastLinearVel;
       uVar2 = *(undefined8 *)pvVar1;
-      vVar7 = pvVar1->_s_1;
-      fVar22 = (float)uVar2;
+      vVar6 = pvVar1->_s_1;
+      fVar18 = (float)uVar2;
       local_b0.minSpeed = (float)((ulonglong)uVar2 >> 0x20);
-      fVar23 = local_b0.minSpeed * local_b0.minSpeed;
-      local_b0.slowInterval = auVar5._12_4_;
-      local_b0.radius = vVar7.x;
-      local_b0.minSpeed = vVar7.y;
-      local_b0.maxSpeed = vVar7.z;
-      auVar5 = (undefined1  [16])local_b0._0_16_;
-      local_b0.maxSpeed = vVar7.z;
-      fVar23 = fVar22 * fVar22 + fVar23 + local_b0.maxSpeed * local_b0.maxSpeed;
-      local_b0._0_16_ = auVar5;
+      fVar19 = local_b0.minSpeed * local_b0.minSpeed;
+      local_b0.slowInterval = auVar4._12_4_;
+      local_b0.radius = vVar6.x;
+      local_b0.minSpeed = vVar6.y;
+      local_b0.maxSpeed = vVar6.z;
+      auVar4 = (undefined1  [16])local_b0._0_16_;
+      local_b0.maxSpeed = vVar6.z;
+      fVar19 = fVar18 * fVar18 + fVar19 + local_b0.maxSpeed * local_b0.maxSpeed;
+      local_b0._0_16_ = auVar4;
     }
-    iVar20 = (int)SQRT(fVar23);
+    iVar17 = (int)SQRT(fVar19);
   }
-  CG_Foliage_GetFoliageSndSettings(bVar8,&local_b0);
+  CG_Foliage_GetFoliageSndSettings(bVar7,&local_b0);
   CG_Foliage_GetCharacterOrigin
-            (param_1->localClientNum,&param_1->predictedPlayerState,param_2,iVar10 == iVar19,param_3
-             ,iVar21,&param_5->origin);
-  if ((iVar10 == iVar19) ||
-     (fVar23 = (param_1->predictedPlayerState).origin.v[0] - (param_5->origin).v[0],
-     fVar22 = (param_1->predictedPlayerState).origin.v[1] - (param_5->origin).v[1],
-     fVar6 = (param_1->predictedPlayerState).origin.v[2] - (param_5->origin).v[2],
-     fVar22 * fVar22 + fVar23 * fVar23 + fVar6 * fVar6 <= local_b0.radius * local_b0.radius)) {
-    if (local_b0.minSpeed <= (float)iVar20) {
+            (cgameGlob->localClientNum,&cgameGlob->predictedPlayerState,cent,iVar9 == iVar16,ci,
+             vehEntNum,&outParams->origin);
+  if ((iVar9 == iVar16) ||
+     (fVar19 = (cgameGlob->predictedPlayerState).origin.v[0] - (outParams->origin).v[0],
+     fVar18 = (cgameGlob->predictedPlayerState).origin.v[1] - (outParams->origin).v[1],
+     fVar5 = (cgameGlob->predictedPlayerState).origin.v[2] - (outParams->origin).v[2],
+     fVar18 * fVar18 + fVar19 * fVar19 + fVar5 * fVar5 <= local_b0.radius * local_b0.radius)) {
+    if (local_b0.minSpeed <= (float)iVar17) {
       if (local_b0.maxSpeed - local_b0.minSpeed <= 0.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0x115,
                            ASSERT_TYPE_SANITY,
                            "( folSndSettings.maxSpeed - folSndSettings.minSpeed > 0 )","%s");
       }
-      fVar23 = I_fclamp(((float)iVar20 - local_b0.minSpeed) /
+      fVar19 = I_fclamp(((float)iVar17 - local_b0.minSpeed) /
                         (local_b0.maxSpeed - local_b0.minSpeed),0.0,1.0);
-      if ((int)(fVar23 * (float)(local_b0.fastInterval - local_b0.slowInterval) +
-               (float)local_b0.slowInterval) + (param_4->foliageInfo).foliageSoundTime < iVar3) {
-        param_5->shape = (hknpShape *)0x0;
-        param_5->physicsWorld = param_1->localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
-        if ((bVar8 != false) && (iVar21 != 0x7ff)) {
-          pCVar15 = CgVehicleSystem::GetVehicleSystem(param_1->localClientNum);
-          if (pCVar15 == (CgVehicleSystem *)0x0) {
+      if ((int)(fVar19 * (float)(local_b0.fastInterval - local_b0.slowInterval) +
+               (float)local_b0.slowInterval) + (clientCi->foliageInfo).foliageSoundTime < iVar3) {
+        outParams->shape = (hknpShape *)0x0;
+        outParams->physicsWorld = cgameGlob->localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_FIRST;
+        if ((bVar7 != false) && (vehEntNum != 0x7ff)) {
+          pCVar12 = CgVehicleSystem::GetVehicleSystem(cgameGlob->localClientNum);
+          if (pCVar12 == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0x128,
                                ASSERT_TYPE_ASSERT,"(vehicleSystem)","%s");
           }
-          pBVar16 = (BgVehiclePhysics *)(**(code **)(pCVar15->_padding_ + 0x158))(pCVar15,iVar21);
-          if (pBVar16 == (BgVehiclePhysics *)0x0) {
+          pBVar13 = (BgVehiclePhysics *)(**(code **)(pCVar12->_padding_ + 0x158))(pCVar12,vehEntNum)
+          ;
+          if (pBVar13 == (BgVehiclePhysics *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0x12a,
                                ASSERT_TYPE_ASSERT,"(vehObj)","%s");
           }
-          uVar11 = BgVehiclePhysics::GetPhysicsBodyId(pBVar16);
-          phVar17 = Physics_GetShape(param_5->physicsWorld,uVar11);
-          param_5->shape = phVar17;
-          param_5->localStorageShape = false;
-          if (phVar17 != (hknpShape *)0x0) {
+          uVar10 = BgVehiclePhysics::GetPhysicsBodyId(pBVar13);
+          phVar14 = Physics_GetShape(outParams->physicsWorld,uVar10);
+          outParams->shape = phVar14;
+          outParams->localStorageShape = false;
+          if (phVar14 != (hknpShape *)0x0) {
             return true;
           }
         }
-        this = CgEntitySystem::GetEntitySystem(param_1->localClientNum);
+        this = CgEntitySystem::GetEntitySystem(cgameGlob->localClientNum);
         if (this == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0x133,
                              ASSERT_TYPE_ASSERT,"(entitySystem)","%s");
         }
-        EVar12 = CgEntitySystem::GetEffectiveStance(this,&param_2->nextState);
-        if (iVar10 == iVar19) {
-          iVar19 = (param_1->predictedPlayerState).suitIndex;
+        effStance = CgEntitySystem::GetEffectiveStance(this,&cent->nextState);
+        if (iVar9 == iVar16) {
+          iVar16 = (cgameGlob->predictedPlayerState).suitIndex;
         }
         else {
-          iVar19 = param_3->suitIndex;
+          iVar16 = ci->suitIndex;
         }
-        pBVar18 = BG_Suit_GetBounds(iVar19,EVar12);
-        local_b0._0_16_ = *(undefined1 (*) [16])pBVar18;
-        local_b0._16_8_ = *(undefined8 *)((longlong)&pBVar18->halfSize + 4);
-        auVar5 = vshufps_avx((undefined1  [16])local_b0._0_16_,(undefined1  [16])local_b0._0_16_,
+        pBVar15 = BG_Suit_GetBounds(iVar16,effStance);
+        local_b0._0_16_ = *(undefined1 (*) [16])pBVar15;
+        local_b0._16_8_ = *(undefined8 *)((longlong)&pBVar15->halfSize + 4);
+        auVar4 = vshufps_avx((undefined1  [16])local_b0._0_16_,(undefined1  [16])local_b0._0_16_,
                              0xff);
-        if ((1e-06 < auVar5._0_4_) && (1e-06 < (float)local_b0.resetInterval)) {
-          phVar17 = Physics_CreateShapeCylinder
-                              ((vec3_t *)&local_b0,(float)local_b0.resetInterval,auVar5._0_4_,0x10,
+        if ((1e-06 < auVar4._0_4_) && (1e-06 < (float)local_b0.resetInterval)) {
+          phVar14 = Physics_CreateShapeCylinder
+                              ((vec3_t *)&local_b0,(float)local_b0.resetInterval,auVar4._0_4_,0x10,
                                true);
-          param_5->shape = phVar17;
-          param_5->localStorageShape = true;
+          outParams->shape = phVar14;
+          outParams->localStorageShape = true;
           return true;
         }
       }
       goto LAB_1403e6e9f;
     }
   }
-  if ((param_4->foliageInfo).foliageSoundTime + local_b0.resetInterval < iVar3) {
-    (param_4->foliageInfo).foliageSoundTime = 0;
+  if ((clientCi->foliageInfo).foliageSoundTime + local_b0.resetInterval < iVar3) {
+    (clientCi->foliageInfo).foliageSoundTime = 0;
   }
 LAB_1403e6e9f:
-  *(undefined8 *)&param_5->origin = 0;
-  (param_5->origin).v[2] = 0.0;
-  param_5->physicsWorld = PHYSICS_WORLD_ID_INVALID;
-  param_5->shape = (hknpShape *)0x0;
-  param_5->isLocalPlayer = false;
-  param_5->localStorageShape = false;
+  *(undefined8 *)&outParams->origin = 0;
+  (outParams->origin).v[2] = 0.0;
+  outParams->physicsWorld = PHYSICS_WORLD_ID_INVALID;
+  outParams->shape = (hknpShape *)0x0;
+  outParams->isLocalPlayer = false;
+  outParams->localStorageShape = false;
   return false;
 }
 
@@ -739,13 +742,13 @@ LAB_1403e6e9f:
 
 void __cdecl
 CG_Foliage_ProcessCharacterEntitySounds
-          (cg_t *param_1,centity_t *param_2,characterInfo_t *param_3,CgCharacterInfo *param_4)
+          (cg_t *cgameGlob,centity_t *cent,characterInfo_t *ci,CgCharacterInfo *clientCi)
 
 {
   bool bVar1;
   uint uVar2;
   HavokPhysics_CollisionQueryResult *this;
-  float fVar3;
+  float maxDistance;
   undefined1 auStackY_e8 [32];
   Physics_GetClosestPointsExtendedData local_a8;
   undefined8 local_80;
@@ -757,27 +760,27 @@ CG_Foliage_ProcessCharacterEntitySounds
   
   local_80 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1 == (cg_t *)0x0) {
+  if (cgameGlob == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0x14c,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0x14d,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (param_3 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0x14e,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_4 == (CgCharacterInfo *)0x0) {
+  if (clientCi == (CgCharacterInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0x14f,
                        ASSERT_TYPE_ASSERT,"(clientCi)","%s");
   }
-  fVar3 = 0.0;
+  maxDistance = 0.0;
   local_78.v[0] = 0.0;
   local_78.v[1] = 0.0;
   local_78.v[2] = 0.0;
@@ -786,7 +789,7 @@ CG_Foliage_ProcessCharacterEntitySounds
   local_68 = (hknpShape *)0x0;
   local_60 = 0;
   bVar1 = CG_Foliage_GetCharacterQueryParams
-                    (param_1,param_2,param_3,param_4,(FoliageCharSoundQueryParams *)&local_78._s_1);
+                    (cgameGlob,cent,ci,clientCi,(FoliageCharSoundQueryParams *)&local_78._s_1);
   if (bVar1) {
     Sys_ProfBeginNamedEvent(0xffff00ff,"CG_Foliage Physics Query");
     local_a8.simplify = false;
@@ -794,7 +797,7 @@ CG_Foliage_ProcessCharacterEntitySounds
     local_a8.nonBrushShape = (hknpShape *)0x0;
     local_a8.phaseSelection = All;
     local_a8.contents = 2;
-    local_a8.collisionBuffer = fVar3;
+    local_a8.collisionBuffer = maxDistance;
     this = PhysicsQuery_GetAnyResult(local_6c);
     HavokPhysics_CollisionQueryResult::Reset(this,true);
     if ((char)local_60 == '\0') {
@@ -812,7 +815,7 @@ CG_Foliage_ProcessCharacterEntitySounds
                          "(sndQueryParams.physicsWorld >= PHYSICS_WORLD_ID_FIRST && sndQueryParams.physicsWorld <= PHYSICS_WORLD_ID_LAST)"
                          ,"%s");
     }
-    Physics_GetClosestPoints(local_6c,local_68,&local_78,&quat_identity,fVar3,&local_a8,this);
+    Physics_GetClosestPoints(local_6c,local_68,&local_78,&quat_identity,maxDistance,&local_a8,this);
     bVar1 = HavokPhysics_CollisionQueryResult::HasHit(this);
     if (bVar1) {
       uVar2 = HavokPhysics_CollisionQueryResult::GetClosestPointHitHitSurfFlags(this,0);
@@ -821,8 +824,8 @@ CG_Foliage_ProcessCharacterEntitySounds
       CG_EntityWorkers_ReleaseReadLock_Physics(BASE);
     }
     if (bVar1) {
-      CG_Foliage_PlayCharacterSound(param_1,param_2,(bool)(char)local_60,uVar2 >> 0x13 & 0x3f);
-      (param_4->foliageInfo).foliageSoundTime = param_1->time;
+      CG_Foliage_PlayCharacterSound(cgameGlob,cent,(bool)(char)local_60,uVar2 >> 0x13 & 0x3f);
+      (clientCi->foliageInfo).foliageSoundTime = cgameGlob->time;
     }
     Sys_ProfEndNamedEvent();
   }
@@ -864,17 +867,17 @@ CG_Foliage_ProcessCharacterEntitySounds
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_Foliage_ProcessCharacterEntity(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_Foliage_ProcessCharacterEntity(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   short sVar1;
   char cVar2;
   CgGlobalsSP *this;
-  characterInfo_t *pcVar3;
-  CgCharacterInfo *pCVar4;
-  uint uVar5;
+  characterInfo_t *ci;
+  CgCharacterInfo *clientCi;
+  uint characterIndex;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0x184,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -882,9 +885,9 @@ void __cdecl CG_Foliage_ProcessCharacterEntity(LocalClientNum_t param_1,centity_
                       );
   }
   Profile_Begin(0x174);
-  if ((param_2->flags & 1) != 0) {
-    sVar1 = (param_2->nextState).number;
-    this = (CgGlobalsSP *)CG_GetLocalClientGlobals(param_1);
+  if ((cent->flags & 1) != 0) {
+    sVar1 = (cent->nextState).number;
+    this = (CgGlobalsSP *)CG_GetLocalClientGlobals(localClientNum);
     if (this == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0x192,
@@ -903,12 +906,13 @@ void __cdecl CG_Foliage_ProcessCharacterEntity(LocalClientNum_t param_1,centity_
                          ASSERT_TYPE_ASSERT,"(cgameGlob->HasCgCharacterInfo( entNum ))","%s");
     }
     cVar2 = (**(code **)(*(longlong *)this + 0x50))(this);
-    uVar5 = (uint)sVar1;
+    characterIndex = (uint)sVar1;
     if (cVar2 == '\0') {
-      pcVar3 = CgGlobalsSP::GetCharacterInfo(this,uVar5);
+      ci = CgGlobalsSP::GetCharacterInfo(this,characterIndex);
     }
     else {
-      if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <= uVar5) {
+      if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
+          characterIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",
                            0xc,ASSERT_TYPE_ASSERT,
@@ -917,12 +921,12 @@ void __cdecl CG_Foliage_ProcessCharacterEntity(LocalClientNum_t param_1,centity_
                            "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                           );
       }
-      pcVar3 = (characterInfo_t *)
-               ((longlong)sVar1 * 0x39c8 +
-               *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
+      ci = (characterInfo_t *)
+           ((longlong)sVar1 * 0x39c8 +
+           *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
     }
-    pCVar4 = (CgCharacterInfo *)(**(code **)(*(longlong *)this + 0x60))(this,uVar5);
-    CG_Foliage_ProcessCharacterEntitySounds((cg_t *)this,param_2,pcVar3,pCVar4);
+    clientCi = (CgCharacterInfo *)(**(code **)(*(longlong *)this + 0x60))(this,characterIndex);
+    CG_Foliage_ProcessCharacterEntitySounds((cg_t *)this,cent,ci,clientCi);
   }
   Profile_EndInternal((double *)0x0);
   return;
@@ -939,7 +943,8 @@ void __cdecl CG_Foliage_ProcessCharacterEntity(LocalClientNum_t param_1,centity_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl CG_Foliage_QueueProcessCharacterEntityCmd(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl
+CG_Foliage_QueueProcessCharacterEntityCmd(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   ulonglong uVar1;
@@ -948,8 +953,8 @@ void __cdecl CG_Foliage_QueueProcessCharacterEntityCmd(LocalClientNum_t param_1,
   if (s_foliageQueuedDataCount < 0x14) {
     uVar1 = (ulonglong)s_foliageQueuedDataCount;
     s_foliageQueuedDataCount = s_foliageQueuedDataCount + 1;
-    s_foliageQueuedData[uVar1].localClientNum = param_1;
-    s_foliageQueuedData[uVar1].cent = param_2;
+    s_foliageQueuedData[uVar1].localClientNum = localClientNum;
+    s_foliageQueuedData[uVar1].cent = cent;
   }
   Sys_LeaveCriticalSection(CRITSECT_FOLIAGE);
   return;
@@ -1042,25 +1047,25 @@ void __cdecl CG_Foliage_StartProcessCharacterEntityCmds(void)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_Foliage_ProcessCharacterEntityCmd(void *param_1)
+void __cdecl CG_Foliage_ProcessCharacterEntityCmd(void *cmdData)
 
 {
   short sVar1;
-  LocalClientNum_t LVar2;
-  centity_t *pcVar3;
-  char cVar4;
+  LocalClientNum_t localClientNum;
+  centity_t *cent;
+  char cVar2;
   CgGlobalsSP *this;
-  characterInfo_t *pcVar5;
-  CgCharacterInfo *pCVar6;
-  uint uVar7;
-  uint uVar8;
+  characterInfo_t *ci;
+  CgCharacterInfo *clientCi;
+  uint uVar3;
+  uint characterIndex;
   
-  uVar7 = 0;
-  if (*(int *)((longlong)param_1 + 0x30) != 0) {
+  uVar3 = 0;
+  if (*(int *)((longlong)cmdData + 0x30) != 0) {
     do {
-      LVar2 = *(LocalClientNum_t *)((longlong)param_1 + (ulonglong)uVar7 * 0x10);
-      pcVar3 = *(centity_t **)((longlong)param_1 + (ulonglong)uVar7 * 0x10 + 8);
-      if (LOCAL_CLIENT_1 < LVar2) {
+      localClientNum = *(LocalClientNum_t *)((longlong)cmdData + (ulonglong)uVar3 * 0x10);
+      cent = *(centity_t **)((longlong)cmdData + (ulonglong)uVar3 * 0x10 + 8);
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0x184,
                            ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
@@ -1068,34 +1073,34 @@ void __cdecl CG_Foliage_ProcessCharacterEntityCmd(void *param_1)
                           );
       }
       Profile_Begin(0x174);
-      if ((pcVar3->flags & 1) != 0) {
-        sVar1 = (pcVar3->nextState).number;
-        this = (CgGlobalsSP *)CG_GetLocalClientGlobals(LVar2);
+      if ((cent->flags & 1) != 0) {
+        sVar1 = (cent->nextState).number;
+        this = (CgGlobalsSP *)CG_GetLocalClientGlobals(localClientNum);
         if (this == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0x192,
                              ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
         }
-        cVar4 = (**(code **)(*(longlong *)this + 0x48))(this,(longlong)sVar1 & 0xffffffff);
-        if (cVar4 == '\0') {
+        cVar2 = (**(code **)(*(longlong *)this + 0x48))(this,(longlong)sVar1 & 0xffffffff);
+        if (cVar2 == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0x194,
                              ASSERT_TYPE_ASSERT,"(cgameGlob->HasCharacterInfo( entNum ))","%s");
         }
-        cVar4 = (**(code **)(*(longlong *)this + 0x68))(this,(int)sVar1);
-        if (cVar4 == '\0') {
+        cVar2 = (**(code **)(*(longlong *)this + 0x68))(this,(int)sVar1);
+        if (cVar2 == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0x195,
                              ASSERT_TYPE_ASSERT,"(cgameGlob->HasCgCharacterInfo( entNum ))","%s");
         }
-        cVar4 = (**(code **)(*(longlong *)this + 0x50))(this);
-        uVar8 = (uint)sVar1;
-        if (cVar4 == '\0') {
-          pcVar5 = CgGlobalsSP::GetCharacterInfo(this,uVar8);
+        cVar2 = (**(code **)(*(longlong *)this + 0x50))(this);
+        characterIndex = (uint)sVar1;
+        if (cVar2 == '\0') {
+          ci = CgGlobalsSP::GetCharacterInfo(this,characterIndex);
         }
         else {
           if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-              uVar8) {
+              characterIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                                ,0xc,ASSERT_TYPE_ASSERT,
@@ -1104,17 +1109,16 @@ void __cdecl CG_Foliage_ProcessCharacterEntityCmd(void *param_1)
                                "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                               );
           }
-          pcVar5 = (characterInfo_t *)
-                   ((longlong)sVar1 * 0x39c8 +
-                   *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc)
-                   );
+          ci = (characterInfo_t *)
+               ((longlong)sVar1 * 0x39c8 +
+               *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
         }
-        pCVar6 = (CgCharacterInfo *)(**(code **)(*(longlong *)this + 0x60))(this,uVar8);
-        CG_Foliage_ProcessCharacterEntitySounds((cg_t *)this,pcVar3,pcVar5,pCVar6);
+        clientCi = (CgCharacterInfo *)(**(code **)(*(longlong *)this + 0x60))(this,characterIndex);
+        CG_Foliage_ProcessCharacterEntitySounds((cg_t *)this,cent,ci,clientCi);
       }
       Profile_EndInternal((double *)0x0);
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < *(uint *)((longlong)param_1 + 0x30));
+      uVar3 = uVar3 + 1;
+    } while (uVar3 < *(uint *)((longlong)cmdData + 0x30));
   }
   return;
 }
@@ -1159,28 +1163,28 @@ void __cdecl CG_Foliage_WaitForProcessCharacterEntityCmds(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Foliage_ProcessLocalCharacterEntity(LocalClientNum_t param_1)
+void __cdecl CG_Foliage_ProcessLocalCharacterEntity(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
-  centity_t *pcVar2;
+  centity_t *cent;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0x1ea,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar1 == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0x1ed,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pcVar2 = CG_GetEntity(param_1,(pcVar1->predictedPlayerState).clientNum);
-  if ((pcVar2->flags & 1) != 0) {
-    CG_Foliage_ProcessCharacterEntity(param_1,pcVar2);
+  cent = CG_GetEntity(localClientNum,(pcVar1->predictedPlayerState).clientNum);
+  if ((cent->flags & 1) != 0) {
+    CG_Foliage_ProcessCharacterEntity(localClientNum,cent);
   }
   return;
 }
@@ -1220,58 +1224,59 @@ void __cdecl CG_Foliage_ProcessLocalCharacterEntity(LocalClientNum_t param_1)
 
 bool __cdecl
 CG_Foliage_BulletTrace
-          (LocalClientNum_t param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,uchar *param_5)
+          (LocalClientNum_t localClientNum,vec3_t *bulletStart,vec3_t *bulletEnd,vec3_t *outHitPos,
+          uchar *outHitSurfaceTypeId)
 
 {
-  Physics_WorldId PVar1;
-  undefined1 auVar2 [16];
+  Physics_WorldId worldId;
+  undefined1 auVar1 [16];
+  float fVar2;
   float fVar3;
   float fVar4;
-  float fVar5;
-  dvar_t *pdVar6;
-  bool bVar7;
-  uint uVar8;
-  cg_t *pcVar9;
+  dvar_t *pdVar5;
+  bool bVar6;
+  uint uVar7;
+  cg_t *pcVar8;
   HavokPhysics_CollisionQueryResult *this;
-  uchar *puVar10;
-  float fVar11;
-  float fVar12;
+  uchar *detailPriorityMap;
+  float fVar9;
+  float fVar10;
   undefined1 auStackY_f8 [32];
   float local_b8 [2];
   Physics_RaycastExtendedData local_b0;
   vec3_t local_88;
   vec3_t local_78;
   ulonglong local_68;
-  undefined1 auVar13 [16];
-  undefined1 auVar14 [64];
+  undefined1 auVar11 [16];
+  undefined1 auVar12 [64];
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_foliage.cpp",0x1fc,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  pcVar9 = CG_GetLocalClientGlobals(param_1);
-  pdVar6 = DCONST_DVARFLT_bg_foliagesnd_radius;
-  if (pcVar9 != (cg_t *)0xfffffffffffffff8) {
-    local_88.v[0] = (pcVar9->predictedPlayerState).origin.v[0];
-    local_88.v[1] = (pcVar9->predictedPlayerState).origin.v[1];
-    local_88.v[2] = (pcVar9->predictedPlayerState).origin.v[2];
-    fVar3 = param_3->v[0] - param_2->v[0];
-    fVar4 = param_3->v[2] - param_2->v[2];
-    fVar5 = param_3->v[1] - param_2->v[1];
-    fVar12 = SQRT(fVar5 * fVar5 + fVar3 * fVar3 + fVar4 * fVar4);
-    auVar13 = ZEXT416((uint)fVar12);
-    auVar14 = ZEXT1664(auVar13);
-    auVar2 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
-    auVar2 = vblendvps_avx(auVar13,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-    fVar11 = 1.0 / auVar2._0_4_;
-    local_78.v[1] = fVar5 * fVar11;
-    local_78.v[0] = fVar3 * fVar11;
-    local_78.v[2] = fVar4 * fVar11;
-    if (1e-06 < fVar12) {
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+  pdVar5 = DCONST_DVARFLT_bg_foliagesnd_radius;
+  if (pcVar8 != (cg_t *)0xfffffffffffffff8) {
+    local_88.v[0] = (pcVar8->predictedPlayerState).origin.v[0];
+    local_88.v[1] = (pcVar8->predictedPlayerState).origin.v[1];
+    local_88.v[2] = (pcVar8->predictedPlayerState).origin.v[2];
+    fVar2 = bulletEnd->v[0] - bulletStart->v[0];
+    fVar3 = bulletEnd->v[2] - bulletStart->v[2];
+    fVar4 = bulletEnd->v[1] - bulletStart->v[1];
+    fVar10 = SQRT(fVar4 * fVar4 + fVar2 * fVar2 + fVar3 * fVar3);
+    auVar11 = ZEXT416((uint)fVar10);
+    auVar12 = ZEXT1664(auVar11);
+    auVar1 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+    auVar1 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+    fVar9 = 1.0 / auVar1._0_4_;
+    local_78.v[1] = fVar4 * fVar9;
+    local_78.v[0] = fVar2 * fVar9;
+    local_78.v[2] = fVar3 * fVar9;
+    if (1e-06 < fVar10) {
       local_b8[0] = -3.4028235e+38;
       if (DCONST_DVARFLT_bg_foliagesnd_radius == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1280,10 +1285,10 @@ CG_Foliage_BulletTrace
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_foliagesnd_radius);
-      bVar7 = IntersectRaySphere(param_2,&local_78,&local_88,(pdVar6->current).value,local_b8);
-      if (((bVar7) && (0.0 <= local_b8[0])) && (local_b8[0] <= auVar14._0_4_)) {
+      bVar6 = IntersectRaySphere(bulletStart,&local_78,&local_88,(pdVar5->current).value,local_b8);
+      if (((bVar6) && (0.0 <= local_b8[0])) && (local_b8[0] <= auVar12._0_4_)) {
         local_b0.insideHitType = Physics_RaycastInsideHitType_InsideHits;
-        PVar1 = param_1 * 3 + PHYSICS_WORLD_ID_CLIENT0_DETAIL;
+        worldId = localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_DETAIL;
         local_b0.ignoreBodies = (HavokPhysics_IgnoreBodies *)0x0;
         local_b0.phaseSelection = All;
         local_b0.collisionBuffer = 0.0;
@@ -1291,16 +1296,16 @@ CG_Foliage_BulletTrace
         local_b0.disableBackFacingTriangleHits = true;
         local_b0.contents = 2;
         local_b0.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_DETAIL;
-        this = PhysicsQuery_GetClosestResult(PVar1);
+        this = PhysicsQuery_GetClosestResult(worldId);
         HavokPhysics_CollisionQueryResult::Reset(this,true);
-        puVar10 = BG_GetWeaponPriorityMap(&NULL_WEAPON,false);
-        Physics_AddDetailTrace(this,puVar10);
-        Physics_Raycast(PVar1,param_2,param_3,&local_b0,this);
-        bVar7 = HavokPhysics_CollisionQueryResult::HasHit(this);
-        if (bVar7) {
-          uVar8 = HavokPhysics_CollisionQueryResult::GetRaycastHitSurfFlags(this,0);
-          *param_5 = (byte)(uVar8 >> 0x13) & 0x3f;
-          HavokPhysics_CollisionQueryResult::GetRaycastHitPosition(this,0,param_4);
+        detailPriorityMap = BG_GetWeaponPriorityMap(&NULL_WEAPON,false);
+        Physics_AddDetailTrace(this,detailPriorityMap);
+        Physics_Raycast(worldId,bulletStart,bulletEnd,&local_b0,this);
+        bVar6 = HavokPhysics_CollisionQueryResult::HasHit(this);
+        if (bVar6) {
+          uVar7 = HavokPhysics_CollisionQueryResult::GetRaycastHitSurfFlags(this,0);
+          *outHitSurfaceTypeId = (byte)(uVar7 >> 0x13) & 0x3f;
+          HavokPhysics_CollisionQueryResult::GetRaycastHitPosition(this,0,outHitPos);
           return true;
         }
       }

@@ -24,34 +24,34 @@
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptSPCmd_OrientTo(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptSPCmd_OrientTo(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   gentity_s *pgVar1;
-  char *pcVar2;
-  float fVar3;
-  float fVar4;
+  char *error;
+  float tgtAngleSpeed;
+  float tgtSpeed;
   undefined1 auStackY_78 [32];
   vec3_t local_48;
   vec3_t local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  pgVar1 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+  pgVar1 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
   if (pgVar1 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_script_sp.cpp",0x22
                        ,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
   if (pgVar1->vehicle == (Vehicle *)0x0) {
-    pcVar2 = va("Orient to is only for vehicles.");
-    Scr_Error(COM_ERR_5130,param_1,pcVar2);
+    error = va("Orient to is only for vehicles.");
+    Scr_Error(COM_ERR_5130,scrContext,error);
   }
-  Scr_GetVector(param_1,0,&local_38);
-  Scr_GetVector(param_1,1,&local_48);
-  fVar3 = Scr_GetFloat(param_1,3);
-  fVar4 = Scr_GetFloat(param_1,2);
-  G_VehicleSP_OrientTo_Init(pgVar1->vehicle,&local_38,&local_48,fVar4,fVar3);
+  Scr_GetVector(scrContext,0,&local_38);
+  Scr_GetVector(scrContext,1,&local_48);
+  tgtAngleSpeed = Scr_GetFloat(scrContext,3);
+  tgtSpeed = Scr_GetFloat(scrContext,2);
+  G_VehicleSP_OrientTo_Init(pgVar1->vehicle,&local_38,&local_48,tgtSpeed,tgtAngleSpeed);
   return;
 }
 
@@ -92,16 +92,16 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptSPCmd_SetWaitNode(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptSPCmd_SetWaitNode(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   Vehicle *pVVar1;
   short sVar2;
   gentity_s *pgVar3;
   
-  pgVar3 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
+  pgVar3 = G_VehicleScript_GetVehicleEntity(scrContext,entref);
   pVVar1 = pgVar3->vehicle;
-  sVar2 = G_VehiclePathScr_GetNodeIndex(param_1,0);
+  sVar2 = G_VehiclePathScr_GetNodeIndex(scrContext,0);
   pVVar1->waitNode = sVar2;
   Com_PrintWarning(0,
                    "SetWaitNode() is obsolete, use \'node waittillmatch( \"trigger\", <vehicle> )\' instead.\n"
@@ -137,15 +137,15 @@ void __cdecl G_VehicleScriptSPCmd_SetWaitNode(scrContext_t *param_1,scr_entref_t
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl G_VehicleScriptSPCmd_ReturnPlayerControl(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl G_VehicleScriptSPCmd_ReturnPlayerControl(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   ushort uVar1;
-  gentity_s *pgVar2;
-  longlong lVar3;
+  gentity_s *ent;
+  longlong lVar2;
   
-  pgVar2 = G_VehicleScript_GetVehicleEntity(param_1,param_2);
-  uVar1 = (pgVar2->r).ownerNum.number;
+  ent = G_VehicleScript_GetVehicleEntity(scrContext,entref);
+  uVar1 = (ent->r).ownerNum.number;
   if (uVar1 != 0) {
     if (0x7ff < uVar1 - 1) {
                     /* WARNING: Subroutine does not return */
@@ -158,31 +158,31 @@ void __cdecl G_VehicleScriptSPCmd_ReturnPlayerControl(scrContext_t *param_1,scr_
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    lVar3 = (ulonglong)uVar1 - 1;
-    if (g_entities[lVar3].r.isInUse != g_entityIsInUse[lVar3]) {
+    lVar2 = (ulonglong)uVar1 - 1;
+    if (g_entities[lVar2].r.isInUse != g_entityIsInUse[lVar2]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[lVar3] == '\0') {
+    if (g_entityIsInUse[lVar2] == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd8,
                          ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                          "%s\n\t( number - 1 ) = %i");
     }
-    if ((pgVar2->r).ownerNum.number != 0) goto LAB_14209ae61;
+    if ((ent->r).ownerNum.number != 0) goto LAB_14209ae61;
   }
-  Scr_Error(COM_ERR_5131,param_1,"This vehicle is not being used by a player");
+  Scr_Error(COM_ERR_5131,scrContext,"This vehicle is not being used by a player");
 LAB_14209ae61:
-  G_VehicleSP_CancelAIMove(pgVar2);
-  if (pgVar2->vehicle == (Vehicle *)0x0) {
+  G_VehicleSP_CancelAIMove(ent);
+  if (ent->vehicle == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_vehicle_script_sp.cpp",0x4e
                        ,ASSERT_TYPE_ASSERT,"(ent->vehicle)","%s");
   }
-  pgVar2->vehicle->drivingState = VEH_DRIVE_PLAYER;
+  ent->vehicle->drivingState = VEH_DRIVE_PLAYER;
   return;
 }
 

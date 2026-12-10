@@ -2,7 +2,7 @@
 
 // 142B762F0  getDebugAttributes  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/thread/taskqueue/hktask.cpp:14)
 
-void __thiscall hkTask::getDebugAttributes(hkTask *this,DebugAttributes *param_1)
+void __thiscall hkTask::getDebugAttributes(hkTask *this,DebugAttributes *attributesOut)
 
 {
   return;

@@ -13,7 +13,7 @@ SystemInstance * __cdecl bfx::GetGlobalInstanceforLegacyFunctions(void)
 // 1429D5440  GetDefaultSpaceHandleWithWarningCheck  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:25)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-SpaceHandle * __cdecl bfx::GetDefaultSpaceHandleWithWarningCheck(char *param_1)
+SpaceHandle * __cdecl bfx::GetDefaultSpaceHandleWithWarningCheck(char *functionName)
 
 {
   bool bVar1;
@@ -31,12 +31,12 @@ SpaceHandle * __cdecl bfx::GetDefaultSpaceHandleWithWarningCheck(char *param_1)
 // 1429D5490  GetGlobalDebugFlag  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:33)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-bool __cdecl bfx::GetGlobalDebugFlag(SystemDebugFlag param_1)
+bool __cdecl bfx::GetGlobalDebugFlag(SystemDebugFlag flag)
 
 {
   bool bVar1;
   
-  bVar1 = GetGlobalDebugFlag((Instance *)g_pCurInstance,param_1);
+  bVar1 = GetGlobalDebugFlag((Instance *)g_pCurInstance,flag);
   return bVar1;
 }
 
@@ -44,10 +44,10 @@ bool __cdecl bfx::GetGlobalDebugFlag(SystemDebugFlag param_1)
 // 1429D5630  SetGlobalDebugFlag  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:34)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-void __cdecl bfx::SetGlobalDebugFlag(SystemDebugFlag param_1,bool param_2)
+void __cdecl bfx::SetGlobalDebugFlag(SystemDebugFlag flag,bool enable)
 
 {
-  SetGlobalDebugFlag((Instance *)g_pCurInstance,param_1,param_2);
+  SetGlobalDebugFlag((Instance *)g_pCurInstance,flag,enable);
   return;
 }
 
@@ -55,10 +55,10 @@ void __cdecl bfx::SetGlobalDebugFlag(SystemDebugFlag param_1,bool param_2)
 // 1429D5670  SetRenderer  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:35)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-void __cdecl bfx::SetRenderer(Renderer *param_1)
+void __cdecl bfx::SetRenderer(Renderer *pRenderer)
 
 {
-  SetRenderer((Instance *)g_pCurInstance,param_1);
+  SetRenderer((Instance *)g_pCurInstance,pRenderer);
   return;
 }
 
@@ -66,10 +66,10 @@ void __cdecl bfx::SetRenderer(Renderer *param_1)
 // 1429D56B0  SetWarningLog  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:36)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-void __cdecl bfx::SetWarningLog(LogDevice *param_1)
+void __cdecl bfx::SetWarningLog(LogDevice *pLogDevice)
 
 {
-  SetWarningLog((Instance *)g_pCurInstance,param_1);
+  SetWarningLog((Instance *)g_pCurInstance,pLogDevice);
   return;
 }
 
@@ -77,10 +77,10 @@ void __cdecl bfx::SetWarningLog(LogDevice *param_1)
 // 1429D5610  SetCollider  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:37)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-void __cdecl bfx::SetCollider(Collider *param_1)
+void __cdecl bfx::SetCollider(Collider *pCollider)
 
 {
-  SetCollider((Instance *)g_pCurInstance,param_1);
+  SetCollider((Instance *)g_pCurInstance,pCollider);
   return;
 }
 
@@ -88,10 +88,10 @@ void __cdecl bfx::SetCollider(Collider *param_1)
 // 1429D53F0  EnableBatchProbeProcessing  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:38)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-void __cdecl bfx::EnableBatchProbeProcessing(bool param_1)
+void __cdecl bfx::EnableBatchProbeProcessing(bool enable)
 
 {
-  EnableBatchProbeProcessing((Instance *)g_pCurInstance,param_1);
+  EnableBatchProbeProcessing((Instance *)g_pCurInstance,enable);
   return;
 }
 
@@ -99,12 +99,12 @@ void __cdecl bfx::EnableBatchProbeProcessing(bool param_1)
 // 1429D54E0  GetProbeRequests  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:39)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-int __cdecl bfx::GetProbeRequests(ProbeRequest *param_1,int param_2)
+int __cdecl bfx::GetProbeRequests(ProbeRequest *pProbeRequestArray,int arraySize)
 
 {
   int iVar1;
   
-  iVar1 = GetProbeRequests((Instance *)g_pCurInstance,param_1,param_2);
+  iVar1 = GetProbeRequests((Instance *)g_pCurInstance,pProbeRequestArray,arraySize);
   return iVar1;
 }
 
@@ -112,10 +112,10 @@ int __cdecl bfx::GetProbeRequests(ProbeRequest *param_1,int param_2)
 // 1429D56D0  SupplyProbeResults  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:40)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-void __cdecl bfx::SupplyProbeResults(ProbeRequest *param_1,int param_2)
+void __cdecl bfx::SupplyProbeResults(ProbeRequest *pProbeRequestArray,int numRequests)
 
 {
-  SupplyProbeResults((Instance *)g_pCurInstance,param_1,param_2);
+  SupplyProbeResults((Instance *)g_pCurInstance,pProbeRequestArray,numRequests);
   return;
 }
 
@@ -123,10 +123,10 @@ void __cdecl bfx::SupplyProbeResults(ProbeRequest *param_1,int param_2)
 // 1429D5500  RelocateWorld  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:41)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-void __cdecl bfx::RelocateWorld(Vector3 *param_1)
+void __cdecl bfx::RelocateWorld(Vector3 *deltaPos)
 
 {
-  RelocateWorld((Instance *)g_pCurInstance,param_1);
+  RelocateWorld((Instance *)g_pCurInstance,deltaPos);
   return;
 }
 
@@ -134,10 +134,10 @@ void __cdecl bfx::RelocateWorld(Vector3 *param_1)
 // 1429D5270  AddInformationalReplayString  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:42)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-void __cdecl bfx::AddInformationalReplayString(char *param_1)
+void __cdecl bfx::AddInformationalReplayString(char *informationalString)
 
 {
-  AddInformationalReplayString((Instance *)g_pCurInstance,param_1);
+  AddInformationalReplayString((Instance *)g_pCurInstance,informationalString);
   return;
 }
 
@@ -145,10 +145,10 @@ void __cdecl bfx::AddInformationalReplayString(char *param_1)
 // 1429D57A0  WriteTimingStatsToLog  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:43)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-void __cdecl bfx::WriteTimingStatsToLog(LogDevice *param_1)
+void __cdecl bfx::WriteTimingStatsToLog(LogDevice *pLogDevice)
 
 {
-  WriteTimingStatsToLog((Instance *)g_pCurInstance,param_1);
+  WriteTimingStatsToLog((Instance *)g_pCurInstance,pLogDevice);
   return;
 }
 
@@ -189,10 +189,10 @@ void __cdecl bfx::SystemStart(void)
 // 1429D5760  SystemStart  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:47)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-void __cdecl bfx::SystemStart(ReplaySpec *param_1)
+void __cdecl bfx::SystemStart(ReplaySpec *replaySpec)
 
 {
-  SystemStart((Instance *)g_pCurInstance,param_1);
+  SystemStart((Instance *)g_pCurInstance,replaySpec);
   return;
 }
 
@@ -200,10 +200,10 @@ void __cdecl bfx::SystemStart(ReplaySpec *param_1)
 // 1429D5720  SystemSimulate  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:48)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-void __cdecl bfx::SystemSimulate(float param_1)
+void __cdecl bfx::SystemSimulate(float simTime)
 
 {
-  SystemSimulate((Instance *)g_pCurInstance,param_1);
+  SystemSimulate((Instance *)g_pCurInstance,simTime);
   return;
 }
 
@@ -211,10 +211,10 @@ void __cdecl bfx::SystemSimulate(float param_1)
 // 1429D5700  SystemDraw  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:49)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-void __cdecl bfx::SystemDraw(DrawCullParams *param_1)
+void __cdecl bfx::SystemDraw(DrawCullParams *pDrawCullParams)
 
 {
-  SystemDraw((Instance *)g_pCurInstance,param_1);
+  SystemDraw((Instance *)g_pCurInstance,pDrawCullParams);
   return;
 }
 
@@ -244,10 +244,10 @@ void __cdecl bfx::SystemDestroy(void)
 // 1429D55F0  SetAsyncSimulationDoneCallback  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:52)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-void __cdecl bfx::SetAsyncSimulationDoneCallback(_func___cdecl_void *param_1)
+void __cdecl bfx::SetAsyncSimulationDoneCallback(_func___cdecl_void *pCallbackFunction)
 
 {
-  SetAsyncSimulationDoneCallback((Instance *)g_pCurInstance,param_1);
+  SetAsyncSimulationDoneCallback((Instance *)g_pCurInstance,pCallbackFunction);
   return;
 }
 
@@ -255,10 +255,10 @@ void __cdecl bfx::SetAsyncSimulationDoneCallback(_func___cdecl_void *param_1)
 // 1429D53D0  EnableAsyncSimulation  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:53)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-void __cdecl bfx::EnableAsyncSimulation(bool param_1)
+void __cdecl bfx::EnableAsyncSimulation(bool enable)
 
 {
-  EnableAsyncSimulation((Instance *)g_pCurInstance,param_1);
+  EnableAsyncSimulation((Instance *)g_pCurInstance,enable);
   return;
 }
 
@@ -266,10 +266,10 @@ void __cdecl bfx::EnableAsyncSimulation(bool param_1)
 // 1429D5740  SystemSimulateAsync  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:54)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-void __cdecl bfx::SystemSimulateAsync(float param_1,AsyncSimSpec *param_2)
+void __cdecl bfx::SystemSimulateAsync(float simTime,AsyncSimSpec *spec)
 
 {
-  SystemSimulateAsync((Instance *)g_pCurInstance,param_1,param_2);
+  SystemSimulateAsync((Instance *)g_pCurInstance,simTime,spec);
   return;
 }
 
@@ -277,12 +277,12 @@ void __cdecl bfx::SystemSimulateAsync(float param_1,AsyncSimSpec *param_2)
 // 1429D54B0  GetGlobalDebugFlag  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:55)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-bool __cdecl bfx::GetGlobalDebugFlag(SystemSpaceDebugFlag param_1)
+bool __cdecl bfx::GetGlobalDebugFlag(SystemSpaceDebugFlag flag)
 
 {
   bool bVar1;
   
-  bVar1 = GetGlobalDebugFlag((Instance *)g_pCurInstance,param_1);
+  bVar1 = GetGlobalDebugFlag((Instance *)g_pCurInstance,flag);
   return bVar1;
 }
 
@@ -290,10 +290,10 @@ bool __cdecl bfx::GetGlobalDebugFlag(SystemSpaceDebugFlag param_1)
 // 1429D5650  SetGlobalDebugFlag  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:56)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-void __cdecl bfx::SetGlobalDebugFlag(SystemSpaceDebugFlag param_1,bool param_2)
+void __cdecl bfx::SetGlobalDebugFlag(SystemSpaceDebugFlag flag,bool enable)
 
 {
-  SetGlobalDebugFlag((Instance *)g_pCurInstance,param_1,param_2);
+  SetGlobalDebugFlag((Instance *)g_pCurInstance,flag,enable);
   return;
 }
 
@@ -313,10 +313,10 @@ SpaceHandle __cdecl bfx::CreateSpace(void)
 // 1429D5690  SetSpaceCollider  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:58)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-void __cdecl bfx::SetSpaceCollider(SpaceCollider *param_1)
+void __cdecl bfx::SetSpaceCollider(SpaceCollider *pCollider)
 
 {
-  SetSpaceCollider((Instance *)g_pCurInstance,param_1);
+  SetSpaceCollider((Instance *)g_pCurInstance,pCollider);
   return;
 }
 
@@ -347,18 +347,18 @@ void __cdecl bfx::DisableDefaultSpace(void)
 // 1429D5290  AddResource  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:63)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-void __cdecl bfx::AddResource(char *param_1,ResourceOffset *param_2)
+void __cdecl bfx::AddResource(char *pBinaryImage,ResourceOffset *offset)
 
 {
   bool bVar1;
-  SpaceHandle *pSVar2;
+  SpaceHandle *spaceHandle;
   
   bVar1 = SystemInstance::IsDefaultSpaceDisabled(g_pCurInstance);
   if (bVar1) {
     InternalWarning("%s called on the default space after the default space was disabled\n");
   }
-  pSVar2 = SystemInstance::GetDefaultSpaceHandle(g_pCurInstance);
-  AddResource(pSVar2,param_1,param_2);
+  spaceHandle = SystemInstance::GetDefaultSpaceHandle(g_pCurInstance);
+  AddResource(spaceHandle,pBinaryImage,offset);
   return;
 }
 
@@ -366,37 +366,37 @@ void __cdecl bfx::AddResource(char *param_1,ResourceOffset *param_2)
 // 1429D5300  AddResourceAsync  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:64)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-ResourceHandle __cdecl bfx::AddResourceAsync(char *param_1,ResourceOffset *param_2)
+ResourceHandle __cdecl bfx::AddResourceAsync(char *pBinaryImage,ResourceOffset *offset)
 
 {
   bool bVar1;
-  SpaceHandle *pSVar2;
+  SpaceHandle *pBinaryImage_00;
   
   bVar1 = SystemInstance::IsDefaultSpaceDisabled(g_pCurInstance);
   if (bVar1) {
     InternalWarning("%s called on the default space after the default space was disabled\n");
   }
-  pSVar2 = SystemInstance::GetDefaultSpaceHandle(g_pCurInstance);
-  AddResourceAsync((SpaceHandle *)param_1,(char *)pSVar2,param_2);
-  return (ResourceHandle)param_1;
+  pBinaryImage_00 = SystemInstance::GetDefaultSpaceHandle(g_pCurInstance);
+  AddResourceAsync((SpaceHandle *)pBinaryImage,(char *)pBinaryImage_00,offset);
+  return (ResourceHandle)pBinaryImage;
 }
 
 
 // 1429D5580  RemoveResource  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:65)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-void __cdecl bfx::RemoveResource(char *param_1)
+void __cdecl bfx::RemoveResource(char *pBinaryImage)
 
 {
   bool bVar1;
-  SpaceHandle *pSVar2;
+  SpaceHandle *spaceHandle;
   
   bVar1 = SystemInstance::IsDefaultSpaceDisabled(g_pCurInstance);
   if (bVar1) {
     InternalWarning("%s called on the default space after the default space was disabled\n");
   }
-  pSVar2 = SystemInstance::GetDefaultSpaceHandle(g_pCurInstance);
-  RemoveResource(pSVar2,param_1);
+  spaceHandle = SystemInstance::GetDefaultSpaceHandle(g_pCurInstance);
+  RemoveResource(spaceHandle,pBinaryImage);
   return;
 }
 
@@ -404,18 +404,18 @@ void __cdecl bfx::RemoveResource(char *param_1)
 // 1429D5520  RemoveResource  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemspace.cpp:66)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 
-void __cdecl bfx::RemoveResource(ResourceHandle *param_1)
+void __cdecl bfx::RemoveResource(ResourceHandle *resource)
 
 {
   bool bVar1;
-  SpaceHandle *pSVar2;
+  SpaceHandle *space;
   
   bVar1 = SystemInstance::IsDefaultSpaceDisabled(g_pCurInstance);
   if (bVar1) {
     InternalWarning("%s called on the default space after the default space was disabled\n");
   }
-  pSVar2 = SystemInstance::GetDefaultSpaceHandle(g_pCurInstance);
-  RemoveResource(pSVar2,param_1);
+  space = SystemInstance::GetDefaultSpaceHandle(g_pCurInstance);
+  RemoveResource(space,resource);
   return;
 }
 

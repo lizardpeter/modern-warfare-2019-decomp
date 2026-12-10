@@ -32,7 +32,7 @@ bdClansGroupFile * __thiscall bdClansGroupFile::bdClansGroupFile(bdClansGroupFil
 
 bdClansGroupFile * __thiscall
 bdClansGroupFile::bdClansGroupFile
-          (bdClansGroupFile *this,bdClansGroupIdentifier *param_1,char *param_2)
+          (bdClansGroupFile *this,bdClansGroupIdentifier *group,char *fileName)
 
 {
   int in_R9D;
@@ -47,8 +47,8 @@ bdClansGroupFile::bdClansGroupFile
   *(undefined ***)
    ((this->m_fileName).m_buffer + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x48) =
        &_vftable__for__bdReferencable__;
-  bdClansGroupIdentifier::bdClansGroupIdentifier(&this->m_group,param_1);
-  bdStructFixedSizeString<255>::copy(&this->m_fileName,param_2);
+  bdClansGroupIdentifier::bdClansGroupIdentifier(&this->m_group,group);
+  bdStructFixedSizeString<255>::copy(&this->m_fileName,fileName);
   this->m_fileData = (uchar *)0x0;
   this->m_fileSize = 0;
   this->m_collisionField = 0;
@@ -62,8 +62,8 @@ bdClansGroupFile::bdClansGroupFile
 
 bdClansGroupFile * __thiscall
 bdClansGroupFile::bdClansGroupFile
-          (bdClansGroupFile *this,bdClansGroupIdentifier *param_1,char *param_2,uchar *param_3,
-          uint param_4,uint param_5)
+          (bdClansGroupFile *this,bdClansGroupIdentifier *group,char *fileName,uchar *fileData,
+          uint fileSize,uint collisionField)
 
 {
   int in_stack_00000038;
@@ -78,11 +78,11 @@ bdClansGroupFile::bdClansGroupFile
   *(undefined ***)
    ((this->m_fileName).m_buffer + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x48) =
        &_vftable__for__bdReferencable__;
-  bdClansGroupIdentifier::bdClansGroupIdentifier(&this->m_group,param_1);
-  bdStructFixedSizeString<255>::copy(&this->m_fileName,param_2);
-  this->m_fileData = param_3;
-  this->m_fileSize = param_4;
-  this->m_collisionField = param_5;
+  bdClansGroupIdentifier::bdClansGroupIdentifier(&this->m_group,group);
+  bdStructFixedSizeString<255>::copy(&this->m_fileName,fileName);
+  this->m_fileData = fileData;
+  this->m_fileSize = fileSize;
+  this->m_collisionField = collisionField;
   this->m_createdTimestamp = 0;
   this->m_updatedTimestamp = 0;
   return this;
@@ -92,7 +92,7 @@ bdClansGroupFile::bdClansGroupFile
 // 14367E4B0  bdClansGroupFile  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmw4/bdclans/bdclansgroupfile.cpp:58)
 
 bdClansGroupFile * __thiscall
-bdClansGroupFile::bdClansGroupFile(bdClansGroupFile *this,uchar *param_1,uint param_2)
+bdClansGroupFile::bdClansGroupFile(bdClansGroupFile *this,uchar *fileData,uint fileSize)
 
 {
   int in_R9D;
@@ -109,8 +109,8 @@ bdClansGroupFile::bdClansGroupFile(bdClansGroupFile *this,uchar *param_1,uint pa
        &_vftable__for__bdReferencable__;
   bdClansGroupIdentifier::bdClansGroupIdentifier(&this->m_group);
   bdStructFixedSizeString<255>::bdStructFixedSizeString<255>(&this->m_fileName);
-  this->m_fileData = param_1;
-  this->m_fileSize = param_2;
+  this->m_fileData = fileData;
+  this->m_fileSize = fileSize;
   this->m_collisionField = 0;
   this->m_createdTimestamp = 0;
   this->m_updatedTimestamp = 0;
@@ -131,19 +131,18 @@ bdClansGroupFile::getGroup(bdClansGroupFile *this,bdClansGroupIdentifier *__retu
 
 // 14367E9F0  setGroup  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmw4/bdclans/bdclansgroupfile.cpp:67)
 
-void __thiscall bdClansGroupFile::setGroup(bdClansGroupFile *this,bdClansGroupIdentifier *param_1)
+void __thiscall bdClansGroupFile::setGroup(bdClansGroupFile *this,bdClansGroupIdentifier *group)
 
 {
   bdReferencable::operator=
             ((bdReferencable *)
              ((this->m_fileName).m_buffer +
              (longlong)*(int *)(*(longlong *)&(this->m_group).field_0x8 + 4) + -0x38),
-             (bdReferencable *)
-             (&param_1->field_0x8 + *(int *)(*(longlong *)&param_1->field_0x8 + 4)));
-  (this->m_group).m_kind = param_1->m_kind;
-  (this->m_group).m_id = param_1->m_id;
-  (this->m_group).m_rootKind = param_1->m_rootKind;
-  (this->m_group).m_rootID = param_1->m_rootID;
+             (bdReferencable *)(&group->field_0x8 + *(int *)(*(longlong *)&group->field_0x8 + 4)));
+  (this->m_group).m_kind = group->m_kind;
+  (this->m_group).m_id = group->m_id;
+  (this->m_group).m_rootKind = group->m_rootKind;
+  (this->m_group).m_rootID = group->m_rootID;
   return;
 }
 
@@ -159,21 +158,21 @@ char * __thiscall bdClansGroupFile::getFileName(bdClansGroupFile *this)
 
 // 14367E9E0  setFileName  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmw4/bdclans/bdclansgroupfile.cpp:77)
 
-void __thiscall bdClansGroupFile::setFileName(bdClansGroupFile *this,char *param_1)
+void __thiscall bdClansGroupFile::setFileName(bdClansGroupFile *this,char *fileName)
 
 {
-  bdStructFixedSizeString<255>::copy(&this->m_fileName,param_1);
+  bdStructFixedSizeString<255>::copy(&this->m_fileName,fileName);
   return;
 }
 
 
 // 14367E9C0  setFileData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmw4/bdclans/bdclansgroupfile.cpp:82)
 
-void __thiscall bdClansGroupFile::setFileData(bdClansGroupFile *this,uchar *param_1,uint param_2)
+void __thiscall bdClansGroupFile::setFileData(bdClansGroupFile *this,uchar *fileData,uint fileSize)
 
 {
-  this->m_fileSize = param_2;
-  this->m_fileData = param_1;
+  this->m_fileSize = fileSize;
+  this->m_fileData = fileData;
   return;
 }
 
@@ -198,10 +197,10 @@ uint __thiscall bdClansGroupFile::getFileSize(bdClansGroupFile *this)
 
 // 14367E9B0  setCollisionField  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmw4/bdclans/bdclansgroupfile.cpp:98)
 
-void __thiscall bdClansGroupFile::setCollisionField(bdClansGroupFile *this,uint param_1)
+void __thiscall bdClansGroupFile::setCollisionField(bdClansGroupFile *this,uint collisionField)
 
 {
-  this->m_collisionField = param_1;
+  this->m_collisionField = collisionField;
   return;
 }
 
@@ -252,28 +251,28 @@ void __thiscall bdClansGroupFile::reset(bdClansGroupFile *this)
 // 14367E8B0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmw4/bdclans/bdclansgroupfile.cpp:129)
 
 bool __thiscall
-bdClansGroupFile::serialize(bdClansGroupFile *this,bdStructBufferSerializer *param_1)
+bdClansGroupFile::serialize(bdClansGroupFile *this,bdStructBufferSerializer *serializer)
 
 {
-  bdStructFixedSizeString<255> *_Buf;
+  bdStructFixedSizeString<255> *value;
   bool bVar1;
   void *pvVar2;
-  uint uVar3;
+  uint size;
   
   bVar1 = bdStructBufferSerializer::writeObject
-                    (param_1,1,(bdStructBufferSerializable *)&this->m_group);
+                    (serializer,1,(bdStructBufferSerializable *)&this->m_group);
   if (bVar1) {
-    _Buf = &this->m_fileName;
-    pvVar2 = memchr(_Buf,0,0xff);
-    uVar3 = 0xff;
+    value = &this->m_fileName;
+    pvVar2 = memchr(value,0,0xff);
+    size = 0xff;
     if (pvVar2 != (void *)0x0) {
-      uVar3 = (int)pvVar2 - (int)_Buf;
+      size = (int)pvVar2 - (int)value;
     }
-    bVar1 = bdStructBufferSerializer::writeString(param_1,2,_Buf->m_buffer,uVar3);
+    bVar1 = bdStructBufferSerializer::writeString(serializer,2,value->m_buffer,size);
     if (bVar1) {
-      bVar1 = bdStructBufferSerializer::writeBlob(param_1,3,this->m_fileData,this->m_fileSize);
+      bVar1 = bdStructBufferSerializer::writeBlob(serializer,3,this->m_fileData,this->m_fileSize);
       if (bVar1) {
-        bVar1 = bdStructBufferSerializer::writeUInt32(param_1,4,this->m_collisionField);
+        bVar1 = bdStructBufferSerializer::writeUInt32(serializer,4,this->m_collisionField);
         if (bVar1) {
           return true;
         }
@@ -287,7 +286,7 @@ bdClansGroupFile::serialize(bdClansGroupFile *this,bdStructBufferSerializer *par
 // 14367E6A0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmw4/bdclans/bdclansgroupfile.cpp:138)
 
 bool __thiscall
-bdClansGroupFile::deserialize(bdClansGroupFile *this,bdStructBufferDeserializer *param_1)
+bdClansGroupFile::deserialize(bdClansGroupFile *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
@@ -295,12 +294,12 @@ bdClansGroupFile::deserialize(bdClansGroupFile *this,bdStructBufferDeserializer 
   
   local_res8[0] = 0;
   bVar1 = bdStructBufferDeserializer::readObject
-                    (param_1,1,(bdStructBufferSerializable *)&this->m_group);
+                    (deserializer,1,(bdStructBufferSerializable *)&this->m_group);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readString(param_1,2,(this->m_fileName).m_buffer,0xff);
+    bVar1 = bdStructBufferDeserializer::readString(deserializer,2,(this->m_fileName).m_buffer,0xff);
     if (bVar1) {
       bVar1 = bdStructBufferDeserializer::readBlob
-                        (param_1,3,this->m_fileData,this->m_fileSize,local_res8);
+                        (deserializer,3,this->m_fileData,this->m_fileSize,local_res8);
       if (bVar1) {
         bVar1 = true;
         goto LAB_14367e717;
@@ -311,11 +310,11 @@ bdClansGroupFile::deserialize(bdClansGroupFile *this,bdStructBufferDeserializer 
 LAB_14367e717:
   this->m_fileSize = local_res8[0];
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readUInt32(param_1,4,&this->m_collisionField);
+    bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,4,&this->m_collisionField);
     if (bVar1) {
-      bVar1 = bdStructBufferDeserializer::readUInt64(param_1,5,&this->m_createdTimestamp);
+      bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,5,&this->m_createdTimestamp);
       if (bVar1) {
-        bVar1 = bdStructBufferDeserializer::readUInt64(param_1,6,&this->m_updatedTimestamp);
+        bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,6,&this->m_updatedTimestamp);
         if (bVar1) {
           return true;
         }

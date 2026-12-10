@@ -42,13 +42,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl LUI_DataBinding_Interactions_CanMantle(LocalClientNum_t param_1)
+bool __cdecl LUI_DataBinding_Interactions_CanMantle(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   cg_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   pdVar1 = DCONST_DVARMPBOOL_mantle_draw_hint;
   if (pcVar2->hasMantleHint != false) {
     if (DCONST_DVARMPBOOL_mantle_draw_hint == (dvar_t *)0x0) {
@@ -92,7 +92,7 @@ bool __cdecl LUI_DataBinding_Interactions_CanMantle(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl LUI_DataBinding_Interactions_CanManualDeployParachute(LocalClientNum_t param_1)
+bool __cdecl LUI_DataBinding_Interactions_CanManualDeployParachute(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -101,7 +101,7 @@ bool __cdecl LUI_DataBinding_Interactions_CanManualDeployParachute(LocalClientNu
   bool bVar4;
   cg_t *pcVar5;
   
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
   if (((pcVar5->predictedPlayerState).skydivePlayerState.state - FreeFall & 0xfb) == 0) {
     bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
             TestFlagInternal(&(pcVar5->predictedPlayerState).pm_flags,ACTIVE,0x32);
@@ -156,23 +156,23 @@ LAB_14260d8b3:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-centity_t * __cdecl LUI_DataBinding_Interactions_GetEntity(LocalClientNum_t param_1)
+centity_t * __cdecl LUI_DataBinding_Interactions_GetEntity(LocalClientNum_t localClientNum)
 
 {
-  uint uVar1;
-  cg_t *pcVar2;
-  centity_t *pcVar3;
+  uint entityIndex;
+  cg_t *pcVar1;
+  centity_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar2 == (cg_t *)0xfffffffffffffff8) {
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar1 == (cg_t *)0xfffffffffffffff8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x91f,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if ((((pcVar2->predictedPlayerState).cursorHintClass == USE_CLASS_GENTITY) &&
-      (uVar1 = (pcVar2->predictedPlayerState).cursorHintEntIndex, uVar1 != 0x7ff)) &&
-     (pcVar3 = CG_GetEntity(param_1,uVar1), (pcVar3->flags & 1) != 0)) {
-    return pcVar3;
+  if ((((pcVar1->predictedPlayerState).cursorHintClass == USE_CLASS_GENTITY) &&
+      (entityIndex = (pcVar1->predictedPlayerState).cursorHintEntIndex, entityIndex != 0x7ff)) &&
+     (pcVar2 = CG_GetEntity(localClientNum,entityIndex), (pcVar2->flags & 1) != 0)) {
+    return pcVar2;
   }
   return (centity_t *)0x0;
 }
@@ -197,14 +197,15 @@ centity_t * __cdecl LUI_DataBinding_Interactions_GetEntity(LocalClientNum_t para
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 BG_SpawnGroup_Loot_ItemDef * __cdecl
-LUI_DataBinding_Interactions_GetLootItemFromScriptableIndex(LocalClientNum_t param_1,uint param_2)
+LUI_DataBinding_Interactions_GetLootItemFromScriptableIndex
+          (LocalClientNum_t localClientNum,uint scriptableIndex)
 
 {
   bool bVar1;
   ScriptableInstanceContextSecure *pSVar2;
   BG_SpawnGroup_Loot_ItemDef *pBVar3;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x11e6,ASSERT_TYPE_ASSERT,
@@ -213,18 +214,18 @@ LUI_DataBinding_Interactions_GetLootItemFromScriptableIndex(LocalClientNum_t par
                        "localClientNum doesn\'t index SCRIPTABLE_MAX_NUM_SUPPORTED_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = ScriptableCl_GetInstanceInUse(param_1,param_2);
+  bVar1 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
   if (!bVar1) {
     Com_PrintError(0x1d,"%s called with an invalid instance %d (no def)\n");
     return (BG_SpawnGroup_Loot_ItemDef *)0x0;
   }
-  pSVar2 = ScriptableCl_GetInstanceCommonContext(param_1,param_2);
+  pSVar2 = ScriptableCl_GetInstanceCommonContext(localClientNum,scriptableIndex);
   if (pSVar2->def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x11ef,ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  pBVar3 = ScriptableCl_GetLootItemDefByScriptableDef(param_1,pSVar2->def);
+  pBVar3 = ScriptableCl_GetLootItemDefByScriptableDef(localClientNum,pSVar2->def);
   return pBVar3;
 }
 
@@ -257,16 +258,16 @@ LUI_DataBinding_Interactions_GetLootItemFromScriptableIndex(LocalClientNum_t par
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 BG_SpawnGroup_Loot_ItemDef * __cdecl
-LUI_DataBinding_Interactions_GetLootItemFromCursor(LocalClientNum_t param_1)
+LUI_DataBinding_Interactions_GetLootItemFromCursor(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   BG_SpawnGroup_Loot_ItemDef *pBVar2;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   if (((pcVar1->predictedPlayerState).cursorHintClass == USE_CLASS_SCRIPTABLE) &&
      (pBVar2 = ScriptableCl_GetLootItemDef
-                         (param_1,(pcVar1->predictedPlayerState).cursorHintEntIndex),
+                         (localClientNum,(pcVar1->predictedPlayerState).cursorHintEntIndex),
      pBVar2 != (BG_SpawnGroup_Loot_ItemDef *)0x0)) {
     return pBVar2;
   }
@@ -294,15 +295,16 @@ LUI_DataBinding_Interactions_GetLootItemFromCursor(LocalClientNum_t param_1)
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
 BG_SpawnGroup_Loot_ItemDef * __cdecl
-LUI_DataBinding_Interactions_GetLootItemFromName(LocalClientNum_t param_1,char *param_2)
+LUI_DataBinding_Interactions_GetLootItemFromName
+          (LocalClientNum_t localClientNum,char *scriptableDefName)
 
 {
   bool bVar1;
-  ScriptableDef *pSVar2;
-  BG_SpawnGroup_Loot_ItemDef *pBVar3;
+  ScriptableDef *def;
+  BG_SpawnGroup_Loot_ItemDef *pBVar2;
   uint auStackX_8 [2];
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x11f9,ASSERT_TYPE_ASSERT,
@@ -311,20 +313,21 @@ LUI_DataBinding_Interactions_GetLootItemFromName(LocalClientNum_t param_1,char *
                        "localClientNum doesn\'t index SCRIPTABLE_MAX_NUM_SUPPORTED_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  bVar1 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_SCRIPTABLEDEF,param_2,auStackX_8);
+  bVar1 = NetConstStrings_GetIndexFromName
+                    (NETCONSTSTRINGTYPE_SCRIPTABLEDEF,scriptableDefName,auStackX_8);
   if (!bVar1) {
     Com_PrintError(0x1d,"%s: \'%s\' is not a valid & precached scriptable def.\n");
     return (BG_SpawnGroup_Loot_ItemDef *)0x0;
   }
-  pSVar2 = ScriptableBg_GetNetConstStringDefAtIndex(auStackX_8[0]);
-  if (pSVar2 == (ScriptableDef *)0x0) {
+  def = ScriptableBg_GetNetConstStringDefAtIndex(auStackX_8[0]);
+  if (def == (ScriptableDef *)0x0) {
     Com_Printf(0x1d,
                "%s: \'%s\' is not a valid scriptable def. Could not find an asset with that name.\n"
               );
     return (BG_SpawnGroup_Loot_ItemDef *)0x0;
   }
-  pBVar3 = ScriptableCl_GetLootItemDefByScriptableDef(param_1,pSVar2);
-  return pBVar3;
+  pBVar2 = ScriptableCl_GetLootItemDefByScriptableDef(localClientNum,def);
+  return pBVar2;
 }
 
 
@@ -346,15 +349,16 @@ LUI_DataBinding_Interactions_GetLootItemFromName(LocalClientNum_t param_1,char *
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 uint __cdecl
-LUI_DataBinding_Interactions_GetLootWeaponNumActiveAttachments(BG_SpawnGroup_Loot_ItemDef *param_1)
+LUI_DataBinding_Interactions_GetLootWeaponNumActiveAttachments
+          (BG_SpawnGroup_Loot_ItemDef *lootItemDef)
 
 {
-  if (param_1 == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
+  if (lootItemDef == (BG_SpawnGroup_Loot_ItemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_client.cpp",
                        0x122b,ASSERT_TYPE_ASSERT,"(lootItemDef)","%s");
   }
-  return (uint)param_1->activeAttachmentCount;
+  return (uint)lootItemDef->activeAttachmentCount;
 }
 
 
@@ -395,67 +399,75 @@ LUI_DataBinding_Interactions_GetWeapon(Weapon *__return_storage_ptr__,LocalClien
   ushort uVar4;
   ushort uVar5;
   ushort uVar6;
-  BgWeaponHandle BVar7;
-  undefined4 uVar8;
-  cg_t *pcVar9;
-  centity_t *pcVar10;
-  char *pcVar11;
-  Weapon *pWVar12;
-  BgWeaponMap *pBVar13;
+  BgWeaponHandle handle;
+  undefined4 uVar7;
+  cg_t *pcVar8;
+  centity_t *pcVar9;
+  char *pcVar10;
+  Weapon *pWVar11;
+  BgWeaponMap *pBVar12;
+  undefined8 uVar13;
   undefined8 uVar14;
   undefined8 uVar15;
-  undefined8 uVar16;
   Weapon local_48;
   
-  pcVar9 = CG_GetLocalClientGlobals(param_1);
-  UVar1 = (pcVar9->predictedPlayerState).cursorHintClass;
+  pcVar8 = CG_GetLocalClientGlobals(param_1);
+  UVar1 = (pcVar8->predictedPlayerState).cursorHintClass;
   if (UVar1 == USE_CLASS_GENTITY) {
-    pcVar10 = CG_GetEntity(param_1,(pcVar9->predictedPlayerState).cursorHintEntIndex);
-    if (((pcVar10->flags & 1) != 0) && ((pcVar9->predictedPlayerState).cursorHint == HINT_WEAPON)) {
-      if (((pcVar10->nextState).eType == ET_SCRIPTMOVER) &&
-         ((pcVar10->nextState).un.scriptMoverType == 5)) {
-        pcVar11 = CL_UIWeapon_GetWeapon
-                            (param_1,(pcVar10->nextState).staticState.turret.carrierEntNum);
-        pWVar12 = CG_Weapons_GetWeaponForName(&local_48,pcVar11);
+    pcVar9 = CG_GetEntity(param_1,(pcVar8->predictedPlayerState).cursorHintEntIndex);
+    if (((pcVar9->flags & 1) != 0) && ((pcVar8->predictedPlayerState).cursorHint == HINT_WEAPON)) {
+      if (((pcVar9->nextState).eType == ET_SCRIPTMOVER) &&
+         ((pcVar9->nextState).un.scriptMoverType == 5)) {
+        pcVar10 = CL_UIWeapon_GetWeapon
+                            (param_1,(pcVar9->nextState).staticState.turret.carrierEntNum);
+        pWVar11 = CG_Weapons_GetWeaponForName(&local_48,pcVar10);
       }
       else {
-        pBVar13 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-        pWVar12 = BG_GetWeaponForEntity(pBVar13,&pcVar10->nextState);
+        pBVar12 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
+        pWVar11 = BG_GetWeaponForEntity(pBVar12,&pcVar9->nextState);
       }
 LAB_14260dfd2:
-      uVar4 = pWVar12->stickerIndices[0];
-      uVar5 = pWVar12->stickerIndices[1];
-      uVar6 = pWVar12->stickerIndices[2];
-      uVar14 = *(undefined8 *)(pWVar12->stickerIndices + 3);
-      uVar2 = *(undefined8 *)(pWVar12->weaponAttachments + 2);
-      uVar3 = *(undefined8 *)(pWVar12->weaponAttachments + 10);
-      uVar15 = *(undefined8 *)(pWVar12->attachmentVariationIndices + 5);
-      uVar16 = *(undefined8 *)(pWVar12->attachmentVariationIndices + 0xd);
-      __return_storage_ptr__->weaponIdx = pWVar12->weaponIdx;
+      uVar4 = pWVar11->stickerIndices[0];
+      uVar5 = pWVar11->stickerIndices[1];
+      uVar6 = pWVar11->stickerIndices[2];
+      uVar13 = *(undefined8 *)(pWVar11->stickerIndices + 3);
+      uVar2 = *(undefined8 *)(pWVar11->weaponAttachments + 2);
+      uVar3 = *(undefined8 *)(pWVar11->weaponAttachments + 10);
+      uVar14 = *(undefined8 *)(pWVar11->attachmentVariationIndices + 5);
+      uVar15 = *(undefined8 *)(pWVar11->attachmentVariationIndices + 0xd);
+      __return_storage_ptr__->weaponIdx = pWVar11->weaponIdx;
       __return_storage_ptr__->stickerIndices[0] = uVar4;
       __return_storage_ptr__->stickerIndices[1] = uVar5;
       __return_storage_ptr__->stickerIndices[2] = uVar6;
-      *(undefined8 *)(__return_storage_ptr__->stickerIndices + 3) = uVar14;
+      *(undefined8 *)(__return_storage_ptr__->stickerIndices + 3) = uVar13;
       *(undefined8 *)(__return_storage_ptr__->weaponAttachments + 2) = uVar2;
       *(undefined8 *)(__return_storage_ptr__->weaponAttachments + 10) = uVar3;
-      uVar14 = *(undefined8 *)(pWVar12->attachmentVariationIndices + 0x15);
-      uVar8._0_1_ = pWVar12->weaponCamo;
-      uVar8._1_1_ = pWVar12->weaponLootId;
-      uVar8._2_1_ = pWVar12->scopeVariation;
-      uVar8._3_1_ = pWVar12->visualAttachmentHighAddr;
+      uVar13 = *(undefined8 *)(pWVar11->attachmentVariationIndices + 0x15);
+      uVar7._0_1_ = pWVar11->weaponCamo;
+      uVar7._1_1_ = pWVar11->weaponLootId;
+      uVar7._2_1_ = pWVar11->scopeVariation;
+      uVar7._3_1_ = pWVar11->visualAttachmentHighAddr;
       goto LAB_14260e053;
     }
   }
   else if (UVar1 == USE_CLASS_SCRIPTABLE) {
-    BVar7.m_mapEntryId =
+    handle.m_mapEntryId =
          ScriptableCl_GetLootItemWeaponHandleValidated
-                   (param_1,(pcVar9->predictedPlayerState).cursorHintEntIndex,false);
-    if (BVar7.m_mapEntryId != 0) {
-      pBVar13 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-      pWVar12 = BgWeaponMap::GetWeapon(pBVar13,BVar7);
+                   (param_1,(pcVar8->predictedPlayerState).cursorHintEntIndex,false);
+    if (handle.m_mapEntryId != 0) {
+      pBVar12 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
+      pWVar11 = BgWeaponMap::GetWeapon(pBVar12,handle);
       goto LAB_14260dfd2;
     }
   }
+  uVar14._0_1_ = '\0';
+  uVar14._1_1_ = '\0';
+  uVar14._2_1_ = '\0';
+  uVar14._3_1_ = '\0';
+  uVar14._4_1_ = '\0';
+  uVar14._5_1_ = '\0';
+  uVar14._6_1_ = '\0';
+  uVar14._7_1_ = '\0';
   uVar15._0_1_ = '\0';
   uVar15._1_1_ = '\0';
   uVar15._2_1_ = '\0';
@@ -464,18 +476,10 @@ LAB_14260dfd2:
   uVar15._5_1_ = '\0';
   uVar15._6_1_ = '\0';
   uVar15._7_1_ = '\0';
-  uVar16._0_1_ = '\0';
-  uVar16._1_1_ = '\0';
-  uVar16._2_1_ = '\0';
-  uVar16._3_1_ = '\0';
-  uVar16._4_1_ = '\0';
-  uVar16._5_1_ = '\0';
-  uVar16._6_1_ = '\0';
-  uVar16._7_1_ = '\0';
-  uVar8._0_1_ = '\0';
-  uVar8._1_1_ = '\0';
-  uVar8._2_1_ = '\0';
-  uVar8._3_1_ = '\0';
+  uVar7._0_1_ = '\0';
+  uVar7._1_1_ = '\0';
+  uVar7._2_1_ = '\0';
+  uVar7._3_1_ = '\0';
   __return_storage_ptr__->weaponIdx = 0;
   __return_storage_ptr__->stickerIndices[0] = 0;
   __return_storage_ptr__->stickerIndices[1] = 0;
@@ -490,15 +494,15 @@ LAB_14260dfd2:
   __return_storage_ptr__->weaponAttachments[8] = '\0';
   __return_storage_ptr__->weaponAttachments[9] = '\0';
   *(undefined8 *)(__return_storage_ptr__->weaponAttachments + 10) = 0;
-  uVar14 = 0;
+  uVar13 = 0;
 LAB_14260e053:
-  *(undefined8 *)(__return_storage_ptr__->attachmentVariationIndices + 5) = uVar15;
-  *(undefined8 *)(__return_storage_ptr__->attachmentVariationIndices + 0xd) = uVar16;
-  *(undefined8 *)(__return_storage_ptr__->attachmentVariationIndices + 0x15) = uVar14;
-  __return_storage_ptr__->weaponCamo = (uchar)uVar8;
-  __return_storage_ptr__->weaponLootId = SUB41(uVar8,1);
-  __return_storage_ptr__->scopeVariation = SUB41(uVar8,2);
-  __return_storage_ptr__->visualAttachmentHighAddr = SUB41(uVar8,3);
+  *(undefined8 *)(__return_storage_ptr__->attachmentVariationIndices + 5) = uVar14;
+  *(undefined8 *)(__return_storage_ptr__->attachmentVariationIndices + 0xd) = uVar15;
+  *(undefined8 *)(__return_storage_ptr__->attachmentVariationIndices + 0x15) = uVar13;
+  __return_storage_ptr__->weaponCamo = (uchar)uVar7;
+  __return_storage_ptr__->weaponLootId = SUB41(uVar7,1);
+  __return_storage_ptr__->scopeVariation = SUB41(uVar7,2);
+  __return_storage_ptr__->visualAttachmentHighAddr = SUB41(uVar7,3);
   return __return_storage_ptr__;
 }
 
@@ -530,18 +534,18 @@ LAB_14260e053:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl LUI_DataBinding_Interactions_GetEntityNumber(LocalClientNum_t param_1)
+int __cdecl LUI_DataBinding_Interactions_GetEntityNumber(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
   centity_t *pcVar2;
   cg_t *pcVar3;
   
-  pcVar2 = LUI_DataBinding_Interactions_GetEntity(param_1);
+  pcVar2 = LUI_DataBinding_Interactions_GetEntity(localClientNum);
   if (pcVar2 != (centity_t *)0x0) {
     return (int)(pcVar2->nextState).number;
   }
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   if ((pcVar3->predictedPlayerState).cursorHintClass == USE_CLASS_SCRIPTABLE) {
     uVar1 = UsableKeyEncode((pcVar3->predictedPlayerState).cursorHintEntIndex,USE_CLASS_SCRIPTABLE,
                             (pcVar3->predictedPlayerState).cursorHintData);
@@ -589,17 +593,17 @@ int __cdecl LUI_DataBinding_Interactions_GetEntityNumber(LocalClientNum_t param_
 
 bool __cdecl
 LUI_DataBinding_Interactions_GetHintParam
-          (LocalClientNum_t param_1,int param_2,char *param_3,ulong64 param_4)
+          (LocalClientNum_t localClientNum,int hintParamIndex,char *outString,ulong64 outStringSize)
 
 {
   char cVar1;
   cg_t *pcVar2;
   ClConfigStrings *pCVar3;
+  char *pszInputBuffer;
   char *pcVar4;
-  char *pcVar5;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  if (1 < (uint)param_2) {
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  if (1 < (uint)hintParamIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_databinding_interactions.cpp"
                        ,0xce,ASSERT_TYPE_ASSERT,
@@ -608,26 +612,27 @@ LUI_DataBinding_Interactions_GetHintParam
                        "hintParamIndex doesn\'t index ARRAY_COUNT( ps->cursorHintParams.types )\n\t%i not in [0, %i)"
                       );
   }
-  cVar1 = (pcVar2->predictedPlayerState).cursorHintParams.types[param_2];
+  cVar1 = (pcVar2->predictedPlayerState).cursorHintParams.types[hintParamIndex];
   if (cVar1 != '\0') {
     if (cVar1 == '\x01') {
-      Com_sprintf(param_3,(longlong)(int)param_4,"%f");
+      Com_sprintf(outString,(longlong)(int)outStringSize,"%f");
       return true;
     }
     if (cVar1 == '\x02') {
-      Com_sprintf(param_3,(longlong)(int)param_4,"%d");
+      Com_sprintf(outString,(longlong)(int)outStringSize,"%d");
       return true;
     }
     if (cVar1 == '\x03') {
       pCVar3 = ClConfigStrings::GetClConfigStrings();
-      pcVar4 = (char *)(**(code **)((longlong)*pCVar3 + 8))
-                                 (pCVar3,(pcVar2->predictedPlayerState).cursorHintParams.values
-                                         [param_2].floatVal);
-      pcVar5 = SEH_LocalizeTextMessage(pcVar4,"ui string",LOCMSG_NOERR);
-      if (pcVar5 != (char *)0x0) {
-        pcVar4 = pcVar5;
+      pszInputBuffer =
+           (char *)(**(code **)((longlong)*pCVar3 + 8))
+                             (pCVar3,(pcVar2->predictedPlayerState).cursorHintParams.values
+                                     [hintParamIndex].floatVal);
+      pcVar4 = SEH_LocalizeTextMessage(pszInputBuffer,"ui string",LOCMSG_NOERR);
+      if (pcVar4 != (char *)0x0) {
+        pszInputBuffer = pcVar4;
       }
-      Core_strcpy(param_3,param_4,pcVar4);
+      Core_strcpy(outString,outStringSize,pszInputBuffer);
       return true;
     }
     if (cVar1 != '\x04') {
@@ -671,39 +676,39 @@ LUI_DataBinding_Interactions_GetHintParam
 
 void __cdecl
 LUI_DataBinding_Interactions_GetWeaponDisplayName
-          (LocalClientNum_t param_1,Weapon *param_2,char *param_3,ulong64 param_4)
+          (LocalClientNum_t localClientNum,Weapon *r_weapon,char *outString,ulong64 outStringSize)
 
 {
   char cVar1;
   longlong lVar2;
   cg_t *pcVar3;
   ClConfigStrings *pCVar4;
+  char *pszInputBuffer;
   char *pcVar5;
-  char *pcVar6;
-  longlong lVar7;
-  ulonglong uVar8;
-  uint uVar9;
+  longlong lVar6;
+  ulonglong uVar7;
+  uint uVar8;
+  ulonglong uVar10;
   ulonglong uVar11;
-  ulonglong uVar12;
-  longlong lVar13;
+  longlong lVar12;
   undefined1 auStackY_e8 [32];
   char local_98 [64];
   ulonglong local_58;
-  ulonglong uVar10;
+  ulonglong uVar9;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_e8;
-  CG_GetWeaponDisplayName(param_2,false,param_3,param_4,false);
-  uVar11 = 0xffffffffffffffff;
+  CG_GetWeaponDisplayName(r_weapon,false,outString,outStringSize,false);
+  uVar10 = 0xffffffffffffffff;
   do {
-    uVar11 = uVar11 + 1;
-  } while (param_3[uVar11] != '\0');
-  if (uVar11 < param_4 - 1) {
-    uVar8 = 0;
-    lVar13 = 0x2f0;
-    uVar10 = uVar8;
+    uVar10 = uVar10 + 1;
+  } while (outString[uVar10] != '\0');
+  if (uVar10 < outStringSize - 1) {
+    uVar7 = 0;
+    lVar12 = 0x2f0;
+    uVar9 = uVar7;
     do {
-      pcVar3 = CG_GetLocalClientGlobals(param_1);
-      if (1 < (uint)uVar10) {
+      pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+      if (1 < (uint)uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_databinding_interactions.cpp"
                            ,0xce,ASSERT_TYPE_ASSERT,
@@ -712,8 +717,8 @@ LUI_DataBinding_Interactions_GetWeaponDisplayName
                            "hintParamIndex doesn\'t index ARRAY_COUNT( ps->cursorHintParams.types )\n\t%i not in [0, %i)"
                           );
       }
-      cVar1 = (pcVar3->predictedPlayerState).cursorHintParams.types[uVar8];
-      uVar12 = uVar11;
+      cVar1 = (pcVar3->predictedPlayerState).cursorHintParams.types[uVar7];
+      uVar11 = uVar10;
       if (cVar1 != '\0') {
         if (cVar1 == '\x01') {
           Com_sprintf(local_98,0x40,"%f");
@@ -731,35 +736,35 @@ LUI_DataBinding_Interactions_GetWeaponDisplayName
             goto LAB_14260e6f8;
           }
           pCVar4 = ClConfigStrings::GetClConfigStrings();
-          pcVar5 = (char *)(**(code **)((longlong)*pCVar4 + 8))
-                                     (pCVar4,*(undefined4 *)
-                                              ((longlong)
-                                               (pcVar3->predictedPlayerState).pm_flags.m_flags +
-                                              lVar13 + -0x14));
-          pcVar6 = SEH_LocalizeTextMessage(pcVar5,"ui string",LOCMSG_NOERR);
-          if (pcVar6 != (char *)0x0) {
-            pcVar5 = pcVar6;
+          pszInputBuffer =
+               (char *)(**(code **)((longlong)*pCVar4 + 8))
+                                 (pCVar4,*(undefined4 *)
+                                          ((longlong)(pcVar3->predictedPlayerState).pm_flags.m_flags
+                                          + lVar12 + -0x14));
+          pcVar5 = SEH_LocalizeTextMessage(pszInputBuffer,"ui string",LOCMSG_NOERR);
+          if (pcVar5 != (char *)0x0) {
+            pszInputBuffer = pcVar5;
           }
-          Core_strcpy(local_98,0x40,pcVar5);
+          Core_strcpy(local_98,0x40,pszInputBuffer);
         }
         lVar2 = -1;
         do {
-          lVar7 = lVar2;
-          lVar2 = lVar7 + 1;
-        } while (local_98[lVar7 + 1] != '\0');
-        uVar12 = lVar7 + 2 + uVar11;
-        if (param_4 - 1 <= uVar12) {
+          lVar6 = lVar2;
+          lVar2 = lVar6 + 1;
+        } while (local_98[lVar6 + 1] != '\0');
+        uVar11 = lVar6 + 2 + uVar10;
+        if (outStringSize - 1 <= uVar11) {
           return;
         }
-        Com_sprintf(param_3 + uVar11,param_4 - uVar11," %s");
+        Com_sprintf(outString + uVar10,outStringSize - uVar10," %s");
       }
 LAB_14260e6f8:
-      uVar9 = (uint)uVar10 + 1;
-      uVar10 = (ulonglong)uVar9;
-      uVar8 = uVar8 + 1;
-      lVar13 = lVar13 + 4;
-      uVar11 = uVar12;
-    } while ((int)uVar9 < 2);
+      uVar8 = (uint)uVar9 + 1;
+      uVar9 = (ulonglong)uVar8;
+      uVar7 = uVar7 + 1;
+      lVar12 = lVar12 + 4;
+      uVar10 = uVar11;
+    } while ((int)uVar8 < 2);
   }
   return;
 }
@@ -772,7 +777,7 @@ LAB_14260e6f8:
 
 void __cdecl
 LUI_DataBinding_Interactions_GetWeaponAttachmentsIndexString
-          (Weapon *param_1,char *param_2,ulong64 param_3)
+          (Weapon *r_weapon,char *outString,ulong64 outStringSize)
 
 {
   ulonglong uVar1;
@@ -785,75 +790,75 @@ LUI_DataBinding_Interactions_GetWeaponAttachmentsIndexString
   
   local_48 = __security_cookie ^ (ulonglong)auStack_78;
   iVar2 = sprintf(local_58,"%d");
-  uVar1 = param_3 - 1;
+  uVar1 = outStringSize - 1;
   uVar3 = 0;
   if ((ulonglong)(longlong)(iVar2 + 1) < uVar1) {
-    Com_sprintf(param_2,param_3,"%d ");
+    Com_sprintf(outString,outStringSize,"%d ");
     uVar3 = (longlong)(iVar2 + 1);
   }
   iVar2 = sprintf(local_58,"%d");
   uVar4 = (longlong)(iVar2 + 1) + uVar3;
   if (uVar4 < uVar1) {
-    Com_sprintf(param_2 + uVar3,param_3 - uVar3,"%d ");
+    Com_sprintf(outString + uVar3,outStringSize - uVar3,"%d ");
     uVar3 = uVar4;
   }
   iVar2 = sprintf(local_58,"%d");
   uVar4 = (longlong)(iVar2 + 1) + uVar3;
   if (uVar4 < uVar1) {
-    Com_sprintf(param_2 + uVar3,param_3 - uVar3,"%d ");
+    Com_sprintf(outString + uVar3,outStringSize - uVar3,"%d ");
     uVar3 = uVar4;
   }
   iVar2 = sprintf(local_58,"%d");
   uVar4 = (longlong)(iVar2 + 1) + uVar3;
   if (uVar4 < uVar1) {
-    Com_sprintf(param_2 + uVar3,param_3 - uVar3,"%d ");
+    Com_sprintf(outString + uVar3,outStringSize - uVar3,"%d ");
     uVar3 = uVar4;
   }
   iVar2 = sprintf(local_58,"%d");
   uVar4 = (longlong)(iVar2 + 1) + uVar3;
   if (uVar4 < uVar1) {
-    Com_sprintf(param_2 + uVar3,param_3 - uVar3,"%d ");
+    Com_sprintf(outString + uVar3,outStringSize - uVar3,"%d ");
     uVar3 = uVar4;
   }
   iVar2 = sprintf(local_58,"%d");
   uVar4 = (longlong)(iVar2 + 1) + uVar3;
   if (uVar4 < uVar1) {
-    Com_sprintf(param_2 + uVar3,param_3 - uVar3,"%d ");
+    Com_sprintf(outString + uVar3,outStringSize - uVar3,"%d ");
     uVar3 = uVar4;
   }
   iVar2 = sprintf(local_58,"%d");
   uVar4 = (longlong)(iVar2 + 1) + uVar3;
   if (uVar4 < uVar1) {
-    Com_sprintf(param_2 + uVar3,param_3 - uVar3,"%d ");
+    Com_sprintf(outString + uVar3,outStringSize - uVar3,"%d ");
     uVar3 = uVar4;
   }
   iVar2 = sprintf(local_58,"%d");
   uVar4 = (longlong)(iVar2 + 1) + uVar3;
   if (uVar4 < uVar1) {
-    Com_sprintf(param_2 + uVar3,param_3 - uVar3,"%d ");
+    Com_sprintf(outString + uVar3,outStringSize - uVar3,"%d ");
     uVar3 = uVar4;
   }
   iVar2 = sprintf(local_58,"%d");
   uVar4 = (longlong)(iVar2 + 1) + uVar3;
   if (uVar4 < uVar1) {
-    Com_sprintf(param_2 + uVar3,param_3 - uVar3,"%d ");
+    Com_sprintf(outString + uVar3,outStringSize - uVar3,"%d ");
     uVar3 = uVar4;
   }
   iVar2 = sprintf(local_58,"%d");
   uVar4 = (longlong)(iVar2 + 1) + uVar3;
   if (uVar4 < uVar1) {
-    Com_sprintf(param_2 + uVar3,param_3 - uVar3,"%d ");
+    Com_sprintf(outString + uVar3,outStringSize - uVar3,"%d ");
     uVar3 = uVar4;
   }
   iVar2 = sprintf(local_58,"%d");
   uVar4 = (longlong)(iVar2 + 1) + uVar3;
   if (uVar4 < uVar1) {
-    Com_sprintf(param_2 + uVar3,param_3 - uVar3,"%d ");
+    Com_sprintf(outString + uVar3,outStringSize - uVar3,"%d ");
     uVar3 = uVar4;
   }
   iVar2 = sprintf(local_58,"%d");
   if ((longlong)(iVar2 + 1) + uVar3 < uVar1) {
-    Com_sprintf(param_2 + uVar3,param_3 - uVar3,"%d ");
+    Com_sprintf(outString + uVar3,outStringSize - uVar3,"%d ");
   }
   return;
 }
@@ -889,15 +894,16 @@ LUI_DataBinding_Interactions_GetWeaponAttachmentsIndexString
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-LUI_DataBinding_Interactions_GetObjectString(LocalClientNum_t param_1,char *param_2,ulong64 param_3)
+LUI_DataBinding_Interactions_GetObjectString
+          (LocalClientNum_t localClientNum,char *outString,ulong64 outStringSize)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   ClConfigStrings *pCVar3;
   char *pcVar4;
-  char *pcVar5;
-  int iVar6;
+  char *sourceString;
+  int hintParamIndex;
   undefined1 auStackY_558 [32];
   ConversionArguments local_518;
   char local_4c8 [128];
@@ -905,19 +911,20 @@ LUI_DataBinding_Interactions_GetObjectString(LocalClientNum_t param_1,char *para
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_558;
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   if ((pcVar2->predictedPlayerState).cursorHintString != 0) {
     pCVar3 = ClConfigStrings::GetClConfigStrings();
     pcVar4 = (char *)(**(code **)((longlong)*pCVar3 + 8))
                                (pCVar3,(pcVar2->predictedPlayerState).cursorHintString);
     if ((pcVar4 != (char *)0x0) && (*pcVar4 != '\0')) {
       SEH_LocalizeTextMessage(pcVar4,"Hint String",LOCMSG_SAFE);
-      pcVar5 = va("\x1f%s\x1e");
-      iVar6 = 0;
+      sourceString = va("\x1f%s\x1e");
+      hintParamIndex = 0;
       pcVar4 = local_4c8;
       local_518.argCount = 0;
       do {
-        bVar1 = LUI_DataBinding_Interactions_GetHintParam(param_1,iVar6,pcVar4,0x40);
+        bVar1 = LUI_DataBinding_Interactions_GetHintParam(localClientNum,hintParamIndex,pcVar4,0x40)
+        ;
         if (bVar1) {
           if (8 < (uint)local_518.argCount) {
                     /* WARNING: Subroutine does not return */
@@ -931,18 +938,18 @@ LUI_DataBinding_Interactions_GetObjectString(LocalClientNum_t param_1,char *para
           local_518.args[local_518.argCount] = pcVar4;
           local_518.argCount = local_518.argCount + 1;
         }
-        iVar6 = iVar6 + 1;
+        hintParamIndex = hintParamIndex + 1;
         pcVar4 = pcVar4 + 0x40;
-      } while (iVar6 < 2);
+      } while (hintParamIndex < 2);
       if (0 < local_518.argCount) {
-        UI_ReplaceConversions(pcVar5,&local_518,local_448,0x400);
-        pcVar5 = local_448;
+        UI_ReplaceConversions(sourceString,&local_518,local_448,0x400);
+        sourceString = local_448;
       }
-      UI_ReplaceDirective(param_1,pcVar5,param_2,param_3,false);
+      UI_ReplaceDirective(localClientNum,sourceString,outString,outStringSize,false);
       return;
     }
   }
-  *param_2 = '\0';
+  *outString = '\0';
   return;
 }
 
@@ -989,13 +996,13 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_CanMantle__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_CanMantle(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_CanMantle(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   cg_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   pdVar1 = DCONST_DVARMPBOOL_mantle_draw_hint;
   if (pcVar2->hasMantleHint != false) {
     if (DCONST_DVARMPBOOL_mantle_draw_hint == (dvar_t *)0x0) {
@@ -1053,7 +1060,7 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_CanDeployParachute__(vo
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_CanDeployParachute(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_CanDeployParachute(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -1062,7 +1069,7 @@ bool __cdecl s_LUI_DataBinding_Get_CanDeployParachute(LocalClientNum_t param_1)
   bool bVar4;
   cg_t *pcVar5;
   
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
   if (((pcVar5->predictedPlayerState).skydivePlayerState.state - FreeFall & 0xfb) == 0) {
     bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
             TestFlagInternal(&(pcVar5->predictedPlayerState).pm_flags,ACTIVE,0x32);
@@ -1131,13 +1138,13 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_CanCutParachute__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_CanCutParachute(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_CanCutParachute(LocalClientNum_t localClientNum)
 
 {
   SkydiveStateFlags SVar1;
   cg_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   if (((((pcVar2->predictedPlayerState).skydivePlayerState.state == ParachuteDeployed) &&
        (SVar1 = (pcVar2->predictedPlayerState).skydivePlayerState.flags, (~(SVar1 >> 4) & 1) != 0))
       && ((~(SVar1 >> 5) & 1) != 0)) &&
@@ -1191,7 +1198,7 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_HasPopup__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_HasPopup(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_HasPopup(LocalClientNum_t localClientNum)
 
 {
   SkydiveStateFlags SVar1;
@@ -1210,10 +1217,10 @@ bool __cdecl s_LUI_DataBinding_Get_HasPopup(LocalClientNum_t param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_c8;
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
-  bVar4 = LUI_DataBinding_Interactions_CanMantle(param_1);
-  bVar5 = LUI_DataBinding_Interactions_CanManualDeployParachute(param_1);
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
+  bVar4 = LUI_DataBinding_Interactions_CanMantle(localClientNum);
+  bVar5 = LUI_DataBinding_Interactions_CanManualDeployParachute(localClientNum);
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
   if (((((pcVar8->predictedPlayerState).skydivePlayerState.state == ParachuteDeployed) &&
        (SVar1 = (pcVar8->predictedPlayerState).skydivePlayerState.flags, (~(SVar1 >> 4) & 1) != 0))
       && ((~(SVar1 >> 5) & 1) != 0)) &&
@@ -1231,7 +1238,7 @@ bool __cdecl s_LUI_DataBinding_Get_HasPopup(LocalClientNum_t param_1)
   else {
     bVar3 = false;
   }
-  pWVar9 = LUI_DataBinding_Interactions_GetWeapon(&local_a8,param_1);
+  pWVar9 = LUI_DataBinding_Interactions_GetWeapon(&local_a8,localClientNum);
   local_68.weaponIdx = pWVar9->weaponIdx;
   local_68.stickerIndices[0] = pWVar9->stickerIndices[0];
   local_68.stickerIndices[1] = pWVar9->stickerIndices[1];
@@ -1249,7 +1256,7 @@ bool __cdecl s_LUI_DataBinding_Get_HasPopup(LocalClientNum_t param_1)
   local_68.weaponLootId = pWVar9->weaponLootId;
   local_68.scopeVariation = pWVar9->scopeVariation;
   local_68.visualAttachmentHighAddr = pWVar9->visualAttachmentHighAddr;
-  pcVar10 = LUI_DataBinding_Interactions_GetEntity(param_1);
+  pcVar10 = LUI_DataBinding_Interactions_GetEntity(localClientNum);
   bVar6 = false;
   if (pcVar10 != (centity_t *)0x0) {
     bVar6 = (pcVar10->nextState).inAltWeaponMode;
@@ -1306,12 +1313,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_HasButton__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_HasButton(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_HasButton(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return ((pcVar1->predictedPlayerState).cursorHint - HINT_BUTTON & 0xfd) == 0;
 }
 
@@ -1357,12 +1364,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ButtonStyle__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_ButtonStyle(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_ButtonStyle(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (int)((pcVar1->predictedPlayerState).cursorHint == HINT_BUDDY_BOOST);
 }
 
@@ -1409,21 +1416,23 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ButtonIcon__(void)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-s_LUI_DataBinding_Get_ButtonIcon(LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+s_LUI_DataBinding_Get_ButtonIcon
+          (LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
   short sVar1;
   bool bVar2;
   cg_t *pcVar3;
-  int iVar4;
+  int bindButton;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  iVar4 = 0xb;
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  bindButton = 0xb;
   sVar1 = (pcVar3->predictedPlayerState).cursorHintBinding;
   if (sVar1 != 0) {
-    iVar4 = (int)sVar1;
+    bindButton = (int)sVar1;
   }
-  bVar2 = FontIcons_GetIconNameForBindButton(param_1,iVar4,(longlong)(int)param_2,param_3);
+  bVar2 = FontIcons_GetIconNameForBindButton
+                    (localClientNum,bindButton,(longlong)(int)outStringSize,outString);
   if (bVar2) {
     return true;
   }
@@ -1472,18 +1481,18 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_TargetEntity__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_TargetEntity(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_TargetEntity(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
   centity_t *pcVar2;
   cg_t *pcVar3;
   
-  pcVar2 = LUI_DataBinding_Interactions_GetEntity(param_1);
+  pcVar2 = LUI_DataBinding_Interactions_GetEntity(localClientNum);
   if (pcVar2 != (centity_t *)0x0) {
     return (int)(pcVar2->nextState).number;
   }
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   if ((pcVar3->predictedPlayerState).cursorHintClass == USE_CLASS_SCRIPTABLE) {
     uVar1 = UsableKeyEncode((pcVar3->predictedPlayerState).cursorHintEntIndex,USE_CLASS_SCRIPTABLE,
                             (pcVar3->predictedPlayerState).cursorHintData);
@@ -1543,12 +1552,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_TargetEntityTag__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_TargetEntityTag(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_TargetEntityTag(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (int)(pcVar1->predictedPlayerState).cursorHintTag;
 }
 
@@ -1594,12 +1603,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_Range__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_Range(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_Range(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (pcVar1->predictedPlayerState).cursorHintRange;
 }
 
@@ -1645,12 +1654,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_Obstructed__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_Obstructed(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_Obstructed(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (bool)((byte)(pcVar1->predictedPlayerState).cursorHintFlags & 1);
 }
 
@@ -1696,12 +1705,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_Operable__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_Operable(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_Operable(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (bool)(~(byte)((uint)(int)(pcVar1->predictedPlayerState).cursorHintFlags >> 3) & 1);
 }
 
@@ -1747,12 +1756,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_RequiresMashing__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_RequiresMashing(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_RequiresMashing(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (bool)((byte)(pcVar1->predictedPlayerState).cursorHintFlags >> 1 & 1);
 }
 
@@ -1798,12 +1807,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_RequiresHolding__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_RequiresHolding(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_RequiresHolding(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (bool)((byte)(pcVar1->predictedPlayerState).cursorHintFlags >> 2 & 1);
 }
 
@@ -1849,10 +1858,10 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsHintValid__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsHintValid(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsHintValid(LocalClientNum_t localClientNum)
 
 {
-  CG_GetLocalClientGlobals(param_1);
+  CG_GetLocalClientGlobals(localClientNum);
   return true;
 }
 
@@ -1900,7 +1909,8 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_String__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_String(LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+bool __cdecl
+s_LUI_DataBinding_Get_String(LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
   bool bVar1;
@@ -1908,7 +1918,7 @@ bool __cdecl s_LUI_DataBinding_Get_String(LocalClientNum_t param_1,ulong64 param
   cg_t *pcVar3;
   Weapon *pWVar4;
   centity_t *pcVar5;
-  char *pcVar6;
+  char *src;
   undefined1 auStack_108 [32];
   Weapon local_e8;
   Weapon local_a8;
@@ -1916,8 +1926,8 @@ bool __cdecl s_LUI_DataBinding_Get_String(LocalClientNum_t param_1,ulong64 param
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_108;
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  pWVar4 = LUI_DataBinding_Interactions_GetWeapon(&local_a8,param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  pWVar4 = LUI_DataBinding_Interactions_GetWeapon(&local_a8,localClientNum);
   local_68.weaponIdx = pWVar4->weaponIdx;
   local_68.stickerIndices[0] = pWVar4->stickerIndices[0];
   local_68.stickerIndices[1] = pWVar4->stickerIndices[1];
@@ -1952,7 +1962,7 @@ bool __cdecl s_LUI_DataBinding_Get_String(LocalClientNum_t param_1,ulong64 param
   else {
     wVar2 = BG_GetWeaponClass(&local_68,false);
     if (wVar2 != WEAPCLASS_TURRET) {
-      pWVar4 = LUI_DataBinding_Interactions_GetWeapon(&local_e8,param_1);
+      pWVar4 = LUI_DataBinding_Interactions_GetWeapon(&local_e8,localClientNum);
       local_a8.weaponIdx = pWVar4->weaponIdx;
       local_a8.stickerIndices[0] = pWVar4->stickerIndices[0];
       local_a8.stickerIndices[1] = pWVar4->stickerIndices[1];
@@ -1970,26 +1980,27 @@ bool __cdecl s_LUI_DataBinding_Get_String(LocalClientNum_t param_1,ulong64 param
       local_a8.weaponLootId = pWVar4->weaponLootId;
       local_a8.scopeVariation = pWVar4->scopeVariation;
       local_a8.visualAttachmentHighAddr = pWVar4->visualAttachmentHighAddr;
-      pcVar5 = LUI_DataBinding_Interactions_GetEntity(param_1);
+      pcVar5 = LUI_DataBinding_Interactions_GetEntity(localClientNum);
       if (((pcVar5 == (centity_t *)0x0) || ((pcVar5->nextState).eType != ET_MISSILE)) ||
          (wVar2 = BG_GetWeaponClass(&local_a8,false), wVar2 == WEAPCLASS_THROWINGKNIFE)) {
-        LUI_DataBinding_Interactions_GetWeaponDisplayName(param_1,&local_a8,param_3,param_2);
+        LUI_DataBinding_Interactions_GetWeaponDisplayName
+                  (localClientNum,&local_a8,outString,outStringSize);
         return true;
       }
-      pcVar3 = CG_GetLocalClientGlobals(param_1);
+      pcVar3 = CG_GetLocalClientGlobals(localClientNum);
       bVar1 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
               ::TestFlagInternal(&(pcVar3->predictedPlayerState).weapCommon.weapFlags,ACTIVE,0x33);
       if (!bVar1) {
-        pcVar6 = UI_SafeTranslateString("PLATFORM/THROWBACKGRENADE");
-        Core_strcpy(param_3,param_2,pcVar6);
+        src = UI_SafeTranslateString("PLATFORM/THROWBACKGRENADE");
+        Core_strcpy(outString,outStringSize,src);
         return true;
       }
 LAB_14260fc13:
-      *param_3 = '\0';
+      *outString = '\0';
       return true;
     }
   }
-  LUI_DataBinding_Interactions_GetObjectString(param_1,param_3,param_2);
+  LUI_DataBinding_Interactions_GetObjectString(localClientNum,outString,outStringSize);
   return true;
 }
 
@@ -2014,7 +2025,7 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_IsBulletWeapon__(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_IsBulletWeapon(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_IsBulletWeapon(LocalClientNum_t localClientNum)
 
 {
   weapType_t wVar1;
@@ -2025,7 +2036,7 @@ bool __cdecl s_LUI_DataBinding_Get_IsBulletWeapon(LocalClientNum_t param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
-  pWVar2 = LUI_DataBinding_Interactions_GetWeapon(&local_98,param_1);
+  pWVar2 = LUI_DataBinding_Interactions_GetWeapon(&local_98,localClientNum);
   local_58.weaponIdx = pWVar2->weaponIdx;
   local_58.stickerIndices[0] = pWVar2->stickerIndices[0];
   local_58.stickerIndices[1] = pWVar2->stickerIndices[1];
@@ -2107,18 +2118,19 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_Icon__(void)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_Icon(LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+bool __cdecl
+s_LUI_DataBinding_Get_Icon(LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   cg_t *pcVar3;
   centity_t *pcVar4;
-  BgWeaponMap *pBVar5;
-  Weapon *pWVar6;
+  BgWeaponMap *weaponMap;
+  Weapon *pWVar5;
   char *local_res20;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   pdVar1 = DCONST_DVARSTR_hint_button_defaultIconMaterial;
   if ((pcVar3->predictedPlayerState).cursorHint == HINT_BUTTON) {
     if (DCONST_DVARSTR_hint_button_defaultIconMaterial == (dvar_t *)0x0) {
@@ -2127,24 +2139,25 @@ bool __cdecl s_LUI_DataBinding_Get_Icon(LocalClientNum_t param_1,ulong64 param_2
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARSTR_hint_button_defaultIconMaterial);
-    Core_strcpy(param_3,param_2,(pdVar1->current).string);
+    Core_strcpy(outString,outStringSize,(pdVar1->current).string);
     if (((((pcVar3->predictedPlayerState).cursorHintParams.types[0] == '\x04') &&
          (bVar2 = NetConstStrings_GetNameFromIndex
                             (NETCONSTSTRINGTYPE_IMAGE,
                              (pcVar3->predictedPlayerState).cursorHintParams.values[0].stringVal,
                              &local_res20), bVar2)) && (local_res20 != (char *)0x0)) &&
        (*local_res20 != '\0')) {
-      Core_strcpy(param_3,param_2,local_res20);
+      Core_strcpy(outString,outStringSize,local_res20);
     }
     bVar2 = true;
   }
   else {
-    pcVar4 = LUI_DataBinding_Interactions_GetEntity(param_1);
+    pcVar4 = LUI_DataBinding_Interactions_GetEntity(localClientNum);
     if (pcVar4 != (centity_t *)0x0) {
-      pBVar5 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-      pWVar6 = BG_GetWeaponForEntity(pBVar5,&pcVar4->nextState);
-      if (cgMedia.hintImages[(ulonglong)pWVar6->weaponIdx + 5] != (GfxImage *)0x0) {
-        Core_strcpy(param_3,param_2,cgMedia.hintImages[(ulonglong)pWVar6->weaponIdx + 5]->name);
+      weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+      pWVar5 = BG_GetWeaponForEntity(weaponMap,&pcVar4->nextState);
+      if (cgMedia.hintImages[(ulonglong)pWVar5->weaponIdx + 5] != (GfxImage *)0x0) {
+        Core_strcpy(outString,outStringSize,
+                    cgMedia.hintImages[(ulonglong)pWVar5->weaponIdx + 5]->name);
         return true;
       }
     }
@@ -2196,36 +2209,37 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_KeyBind__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_KeyBind(LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+bool __cdecl
+s_LUI_DataBinding_Get_KeyBind(LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
   short sVar1;
   bool bVar2;
   cg_t *pcVar3;
-  int iVar4;
+  int keyBinding;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((int)param_1 < cg_t::ms_allocatedCount) {
-    bVar2 = CL_Input_IsGamepadEnabled(param_1);
+  if ((int)localClientNum < cg_t::ms_allocatedCount) {
+    bVar2 = CL_Input_IsGamepadEnabled(localClientNum);
     if (bVar2) {
       return false;
     }
-    pcVar3 = CG_GetLocalClientGlobals(param_1);
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
     sVar1 = (pcVar3->predictedPlayerState).cursorHintBinding;
     if (sVar1 == 0) {
-      iVar4 = 0x45;
+      keyBinding = 0x45;
     }
     else {
-      iVar4 = (int)sVar1;
+      keyBinding = (int)sVar1;
     }
-    Com_Keys_GetCommandForBinding(iVar4);
-    Com_sprintf(param_3,(longlong)(int)param_2,"^3[{%s:%s}]");
+    Com_Keys_GetCommandForBinding(keyBinding);
+    Com_sprintf(outString,(longlong)(int)outStringSize,"^3[{%s:%s}]");
     return true;
   }
                     /* WARNING: Subroutine does not return */
@@ -2252,7 +2266,7 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_WeaponLootIndex__(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_WeaponLootIndex(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_WeaponLootIndex(LocalClientNum_t localClientNum)
 
 {
   undefined1 uVar1;
@@ -2260,7 +2274,7 @@ int __cdecl s_LUI_DataBinding_Get_WeaponLootIndex(LocalClientNum_t param_1)
   byte bStack_4f;
   Weapon local_48;
   
-  pWVar2 = LUI_DataBinding_Interactions_GetWeapon(&local_48,param_1);
+  pWVar2 = LUI_DataBinding_Interactions_GetWeapon(&local_48,localClientNum);
   uVar1 = pWVar2->weaponLootId;
   if ((pWVar2->weaponIdx != 0) && (uVar1 != 0)) {
     return (byte)uVar1 - 1;
@@ -2289,20 +2303,22 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_AmmoName__(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_AmmoName(LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+bool __cdecl
+s_LUI_DataBinding_Get_AmmoName
+          (LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
   bool bVar1;
   Weapon *pWVar2;
-  CgHandler *pCVar3;
+  CgHandler *handler;
   undefined1 auStackY_d8 [32];
   Weapon local_a8;
   Weapon local_68;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_d8;
-  *param_3 = '\0';
-  pWVar2 = LUI_DataBinding_Interactions_GetWeapon(&local_a8,param_1);
+  *outString = '\0';
+  pWVar2 = LUI_DataBinding_Interactions_GetWeapon(&local_a8,localClientNum);
   local_68.weaponIdx = pWVar2->weaponIdx;
   local_68.stickerIndices[0] = pWVar2->stickerIndices[0];
   local_68.stickerIndices._2_4_ = *(undefined4 *)(pWVar2->stickerIndices + 1);
@@ -2326,8 +2342,8 @@ bool __cdecl s_LUI_DataBinding_Get_AmmoName(LocalClientNum_t param_1,ulong64 par
   local_68.scopeVariation = pWVar2->scopeVariation;
   local_68.visualAttachmentHighAddr = pWVar2->visualAttachmentHighAddr;
   if (local_68.weaponIdx != 0) {
-    pCVar3 = CgHandler::getHandler(param_1);
-    bVar1 = BG_GetWeaponAmmoPoolName(&local_68,false,(BgHandler *)pCVar3,param_3,param_2);
+    handler = CgHandler::getHandler(localClientNum);
+    bVar1 = BG_GetWeaponAmmoPoolName(&local_68,false,(BgHandler *)handler,outString,outStringSize);
     local_68._0_4_ = ZEXT14(bVar1);
   }
   return SUB41(local_68._0_4_,0);
@@ -2368,15 +2384,16 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_WeaponBaseName__(void)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 bool __cdecl
-s_LUI_DataBinding_Get_WeaponBaseName(LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+s_LUI_DataBinding_Get_WeaponBaseName
+          (LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
   Weapon *pWVar1;
   uint uVar2;
   Weapon local_48;
   
-  *param_3 = '\0';
-  pWVar1 = LUI_DataBinding_Interactions_GetWeapon(&local_48,param_1);
+  *outString = '\0';
+  pWVar1 = LUI_DataBinding_Interactions_GetWeapon(&local_48,localClientNum);
   uVar2._0_2_ = pWVar1->weaponIdx;
   uVar2._2_2_ = pWVar1->stickerIndices[0];
   if ((undefined2)uVar2 == 0) {
@@ -2394,7 +2411,7 @@ s_LUI_DataBinding_Get_WeaponBaseName(LocalClientNum_t param_1,ulong64 param_2,ch
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4c3,
                        ASSERT_TYPE_ASSERT,"(bg_weaponCompleteDefs[weaponIndex])","%s");
   }
-  Core_strcpy(param_3,param_2,bg_weaponCompleteDefs[uVar2]->szInternalName);
+  Core_strcpy(outString,outStringSize,bg_weaponCompleteDefs[uVar2]->szInternalName);
   return true;
 }
 
@@ -2420,7 +2437,8 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_WeaponName__(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-s_LUI_DataBinding_Get_WeaponName(LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+s_LUI_DataBinding_Get_WeaponName
+          (LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
   Weapon *pWVar1;
@@ -2431,8 +2449,8 @@ s_LUI_DataBinding_Get_WeaponName(LocalClientNum_t param_1,ulong64 param_2,char *
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
-  *param_3 = '\0';
-  pWVar1 = LUI_DataBinding_Interactions_GetWeapon(&local_98,param_1);
+  *outString = '\0';
+  pWVar1 = LUI_DataBinding_Interactions_GetWeapon(&local_98,localClientNum);
   local_58.weaponIdx = pWVar1->weaponIdx;
   local_58.stickerIndices[0] = pWVar1->stickerIndices[0];
   local_58.stickerIndices[1] = pWVar1->stickerIndices[1];
@@ -2463,7 +2481,7 @@ s_LUI_DataBinding_Get_WeaponName(LocalClientNum_t param_1,ulong64 param_2,char *
   local_58.visualAttachmentHighAddr = pWVar1->visualAttachmentHighAddr;
   bVar2 = local_58.weaponIdx != 0;
   if (bVar2) {
-    BG_GetWeaponName(&local_58,param_3,(uint)param_2);
+    BG_GetWeaponName(&local_58,outString,(uint)outStringSize);
   }
   return bVar2;
 }
@@ -2490,15 +2508,15 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_WeaponAttachmentsIndexS
 
 bool __cdecl
 s_LUI_DataBinding_Get_WeaponAttachmentsIndexString
-          (LocalClientNum_t param_1,ulong64 param_2,char *param_3)
+          (LocalClientNum_t localClientNum,ulong64 outStringSize,char *outString)
 
 {
   Weapon *pWVar1;
   Weapon local_88;
   Weapon local_48;
   
-  *param_3 = '\0';
-  pWVar1 = LUI_DataBinding_Interactions_GetWeapon(&local_48,param_1);
+  *outString = '\0';
+  pWVar1 = LUI_DataBinding_Interactions_GetWeapon(&local_48,localClientNum);
   local_88.weaponIdx = pWVar1->weaponIdx;
   local_88.stickerIndices[0] = pWVar1->stickerIndices[0];
   local_88.stickerIndices[1] = pWVar1->stickerIndices[1];
@@ -2530,7 +2548,7 @@ s_LUI_DataBinding_Get_WeaponAttachmentsIndexString
   if (local_88.weaponIdx == 0) {
     return false;
   }
-  LUI_DataBinding_Interactions_GetWeaponAttachmentsIndexString(&local_88,param_3,param_2);
+  LUI_DataBinding_Interactions_GetWeaponAttachmentsIndexString(&local_88,outString,outStringSize);
   return true;
 }
 
@@ -2576,7 +2594,7 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_PopupUsesIcon__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_PopupUsesIcon(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_PopupUsesIcon(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
@@ -2585,8 +2603,8 @@ bool __cdecl s_LUI_DataBinding_Get_PopupUsesIcon(LocalClientNum_t param_1)
   bool bVar4;
   Weapon local_48;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  pWVar3 = LUI_DataBinding_Interactions_GetWeapon(&local_48,param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  pWVar3 = LUI_DataBinding_Interactions_GetWeapon(&local_48,localClientNum);
   uVar1._0_2_ = pWVar3->weaponIdx;
   uVar1._2_2_ = pWVar3->stickerIndices[0];
   bVar4 = false;
@@ -2641,12 +2659,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_PopupHideButton__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_PopupHideButton(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_PopupHideButton(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (pcVar1->predictedPlayerState).cursorHint == HINT_NOBUTTON;
 }
 
@@ -2692,7 +2710,7 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_Progress__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-float __cdecl s_LUI_DataBinding_Get_Progress(LocalClientNum_t param_1)
+float __cdecl s_LUI_DataBinding_Get_Progress(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -2704,8 +2722,8 @@ float __cdecl s_LUI_DataBinding_Get_Progress(LocalClientNum_t param_1)
   float fVar7;
   undefined1 auVar8 [16];
   
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
   iVar1 = pcVar5->time;
   uVar2 = (pcVar6->predictedPlayerState).cursorHintProgressStartTime;
   iVar4 = BG_PlayerUse_GetUseHoldTime((pcVar6->predictedPlayerState).cursorHintProgressDuration);
@@ -2765,13 +2783,13 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ProgressDuration__(void
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_ProgressDuration(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_ProgressDuration(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   cg_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   iVar1 = BG_PlayerUse_GetUseHoldTime((pcVar2->predictedPlayerState).cursorHintProgressDuration);
   return iVar1;
 }
@@ -2818,12 +2836,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_HideProgressBar__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_HideProgressBar(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_HideProgressBar(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   return (bool)((byte)(pcVar1->predictedPlayerState).cursorHintFlags >> 5 & 1);
 }
 
@@ -2869,7 +2887,7 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ProgressEntity__(void)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_ProgressEntity(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_ProgressEntity(LocalClientNum_t localClientNum)
 
 {
   UsableClass UVar1;
@@ -2877,12 +2895,12 @@ int __cdecl s_LUI_DataBinding_Get_ProgressEntity(LocalClientNum_t param_1)
   cg_t *pcVar3;
   centity_t *pcVar4;
   
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   UVar1 = (pcVar3->predictedPlayerState).cursorHintProgressClass;
   if (UVar1 == USE_CLASS_GENTITY) {
     uVar2 = (pcVar3->predictedPlayerState).cursorHintProgressEntIndex;
     if (uVar2 != 0x7ff) {
-      pcVar4 = CG_GetEntity(param_1,uVar2);
+      pcVar4 = CG_GetEntity(localClientNum,uVar2);
       if ((pcVar4->flags & 1) != 0) {
         return (int)(pcVar4->nextState).number;
       }
@@ -2927,7 +2945,7 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ContextualPingHintEntit
 /* WARNING: Enum "CalloutMarkerPingPool": Some values do not have unique names */
 /* WARNING: Enum "UsableClass": Some values do not have unique names */
 
-int __cdecl s_LUI_DataBinding_Get_ContextualPingHintEntityNum(LocalClientNum_t param_1)
+int __cdecl s_LUI_DataBinding_Get_ContextualPingHintEntityNum(LocalClientNum_t localClientNum)
 
 {
   ContextualPingTargetType CVar1;
@@ -2946,7 +2964,7 @@ int __cdecl s_LUI_DataBinding_Get_ContextualPingHintEntityNum(LocalClientNum_t p
   if ((pdVar2->current).enabled == false) {
     return -1;
   }
-  pCVar5 = CG_CalloutMarkerPing_GetContextualPingTarget(param_1);
+  pCVar5 = CG_CalloutMarkerPing_GetContextualPingTarget(localClientNum);
   CVar1 = pCVar5->type;
   if (CVar1 == Entity) {
     return (int)(pCVar5->data).entity.entNum;
@@ -3011,7 +3029,7 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ContextualPingHintVisib
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "CalloutMarkerPingPool": Some values do not have unique names */
 
-bool __cdecl s_LUI_DataBinding_Get_ContextualPingHintVisible(LocalClientNum_t param_1)
+bool __cdecl s_LUI_DataBinding_Get_ContextualPingHintVisible(LocalClientNum_t localClientNum)
 
 {
   ContextualPingTargetType CVar1;
@@ -3019,8 +3037,8 @@ bool __cdecl s_LUI_DataBinding_Get_ContextualPingHintVisible(LocalClientNum_t pa
   uchar uVar3;
   cg_t *pcVar4;
   ContextualPingTarget *pCVar5;
-  uint uVar6;
-  uint uVar7;
+  uint scriptableIndex;
+  uint targetGSCObjectiveIndex;
   
   pdVar2 = DVARBOOL_calloutmarkerping_contextualPingDetectionEnabled;
   if (DVARBOOL_calloutmarkerping_contextualPingDetectionEnabled == (dvar_t *)0x0) {
@@ -3030,27 +3048,28 @@ bool __cdecl s_LUI_DataBinding_Get_ContextualPingHintVisible(LocalClientNum_t pa
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_calloutmarkerping_contextualPingDetectionEnabled);
   if (((pdVar2->current).enabled != false) &&
-     (pcVar4 = CG_GetLocalClientGlobals(param_1),
+     (pcVar4 = CG_GetLocalClientGlobals(localClientNum),
      (pcVar4->predictedPlayerState).weapCommon.fWeaponPosFrac <= 0.0)) {
-    pCVar5 = CG_CalloutMarkerPing_GetContextualPingTarget(param_1);
+    pCVar5 = CG_CalloutMarkerPing_GetContextualPingTarget(localClientNum);
     CVar1 = pCVar5->type;
     if (CVar1 == Entity) {
       uVar3 = CG_CalloutMarkerPing_CheckSquadPingsForTarget
-                        (param_1,(int)(pCVar5->data).entity.entNum,0xffffffff,-1);
+                        (localClientNum,(int)(pCVar5->data).entity.entNum,0xffffffff,-1);
       return uVar3 == '5';
     }
     if (CVar1 - Scriptable < 2) {
-      uVar6 = (pCVar5->data).scriptable.scriptableIndex;
-      uVar7 = 0xffffffff;
+      scriptableIndex = (pCVar5->data).scriptable.scriptableIndex;
+      targetGSCObjectiveIndex = 0xffffffff;
     }
     else {
       if (CVar1 != ObjectiveGSCIndex) {
         return false;
       }
-      uVar7 = (pCVar5->data).scriptable.scriptableIndex;
-      uVar6 = 0xffffffff;
+      targetGSCObjectiveIndex = (pCVar5->data).scriptable.scriptableIndex;
+      scriptableIndex = 0xffffffff;
     }
-    uVar3 = CG_CalloutMarkerPing_CheckSquadPingsForTarget(param_1,0x7ff,uVar6,uVar7);
+    uVar3 = CG_CalloutMarkerPing_CheckSquadPingsForTarget
+                      (localClientNum,0x7ff,scriptableIndex,targetGSCObjectiveIndex);
     return uVar3 == '5';
   }
   return false;
@@ -3080,12 +3099,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ContextualPingHintWorld
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "CalloutMarkerPingPool": Some values do not have unique names */
 
-float __cdecl s_LUI_DataBinding_Get_ContextualPingHintWorldPosX(LocalClientNum_t param_1)
+float __cdecl s_LUI_DataBinding_Get_ContextualPingHintWorldPosX(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  ContextualPingTarget *pCVar3;
+  ContextualPingTarget *contextualPingTarget;
   undefined1 auStackY_68 [32];
   vec3_t local_28;
   ulonglong local_18;
@@ -3095,8 +3114,10 @@ float __cdecl s_LUI_DataBinding_Get_ContextualPingHintWorldPosX(LocalClientNum_t
   if (DVARBOOL_calloutmarkerping_contextualPingDetectionEnabled != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARBOOL_calloutmarkerping_contextualPingDetectionEnabled);
     if ((((pdVar1->current).enabled == false) ||
-        (pCVar3 = CG_CalloutMarkerPing_GetContextualPingTarget(param_1), pCVar3->type == None)) ||
-       (bVar2 = CG_CalloutMarkerPing_GetDrawPos(param_1,pCVar3,&local_28), !bVar2)) {
+        (contextualPingTarget = CG_CalloutMarkerPing_GetContextualPingTarget(localClientNum),
+        contextualPingTarget->type == None)) ||
+       (bVar2 = CG_CalloutMarkerPing_GetDrawPos(localClientNum,contextualPingTarget,&local_28),
+       !bVar2)) {
       local_28.v[0] = 0.0;
     }
     return local_28.v[0];
@@ -3130,12 +3151,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ContextualPingHintWorld
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "CalloutMarkerPingPool": Some values do not have unique names */
 
-float __cdecl s_LUI_DataBinding_Get_ContextualPingHintWorldPosY(LocalClientNum_t param_1)
+float __cdecl s_LUI_DataBinding_Get_ContextualPingHintWorldPosY(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  ContextualPingTarget *pCVar3;
+  ContextualPingTarget *contextualPingTarget;
   undefined1 auStackY_68 [32];
   vec3_t local_28;
   ulonglong local_18;
@@ -3145,8 +3166,10 @@ float __cdecl s_LUI_DataBinding_Get_ContextualPingHintWorldPosY(LocalClientNum_t
   if (DVARBOOL_calloutmarkerping_contextualPingDetectionEnabled != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARBOOL_calloutmarkerping_contextualPingDetectionEnabled);
     if ((((pdVar1->current).enabled == false) ||
-        (pCVar3 = CG_CalloutMarkerPing_GetContextualPingTarget(param_1), pCVar3->type == None)) ||
-       (bVar2 = CG_CalloutMarkerPing_GetDrawPos(param_1,pCVar3,&local_28), !bVar2)) {
+        (contextualPingTarget = CG_CalloutMarkerPing_GetContextualPingTarget(localClientNum),
+        contextualPingTarget->type == None)) ||
+       (bVar2 = CG_CalloutMarkerPing_GetDrawPos(localClientNum,contextualPingTarget,&local_28),
+       !bVar2)) {
       local_28.v[1] = 0.0;
     }
     return local_28.v[1];
@@ -3180,12 +3203,12 @@ void __cdecl _dynamic_initializer_for__s_LUI_DataBinding_ContextualPingHintWorld
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "CalloutMarkerPingPool": Some values do not have unique names */
 
-float __cdecl s_LUI_DataBinding_Get_ContextualPingHintWorldPosZ(LocalClientNum_t param_1)
+float __cdecl s_LUI_DataBinding_Get_ContextualPingHintWorldPosZ(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
-  ContextualPingTarget *pCVar3;
+  ContextualPingTarget *contextualPingTarget;
   undefined1 auStackY_68 [32];
   vec3_t local_28;
   ulonglong local_18;
@@ -3195,8 +3218,10 @@ float __cdecl s_LUI_DataBinding_Get_ContextualPingHintWorldPosZ(LocalClientNum_t
   if (DVARBOOL_calloutmarkerping_contextualPingDetectionEnabled != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARBOOL_calloutmarkerping_contextualPingDetectionEnabled);
     if ((((pdVar1->current).enabled == false) ||
-        (pCVar3 = CG_CalloutMarkerPing_GetContextualPingTarget(param_1), pCVar3->type == None)) ||
-       (bVar2 = CG_CalloutMarkerPing_GetDrawPos(param_1,pCVar3,&local_28), !bVar2)) {
+        (contextualPingTarget = CG_CalloutMarkerPing_GetContextualPingTarget(localClientNum),
+        contextualPingTarget->type == None)) ||
+       (bVar2 = CG_CalloutMarkerPing_GetDrawPos(localClientNum,contextualPingTarget,&local_28),
+       !bVar2)) {
       local_28.v[2] = 0.0;
     }
     return local_28.v[2];
@@ -3211,12 +3236,12 @@ float __cdecl s_LUI_DataBinding_Get_ContextualPingHintWorldPosZ(LocalClientNum_t
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_DataBinding_Interactions_FrameUpdate(LocalClientNum_t param_1)
+void __cdecl LUI_DataBinding_Interactions_FrameUpdate(LocalClientNum_t localClientNum)
 
 {
   Sys_ProfBeginNamedEvent(0xff808080,"LUI_DataBinding_Interactions_FrameUpdate");
-  LUIBinding::PushFloat(&s_LUI_DataBinding_Progress,param_1);
-  LUIBinding::PushString(&s_LUI_DataBinding_String,param_1);
+  LUIBinding::PushFloat(&s_LUI_DataBinding_Progress,localClientNum);
+  LUIBinding::PushString(&s_LUI_DataBinding_String,localClientNum);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -3226,42 +3251,42 @@ void __cdecl LUI_DataBinding_Interactions_FrameUpdate(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUI_DataBinding_Interactions_SnapshotUpdate(LocalClientNum_t param_1)
+void __cdecl LUI_DataBinding_Interactions_SnapshotUpdate(LocalClientNum_t localClientNum)
 
 {
-  LUIBinding::PushBool(&s_LUI_DataBinding_CanMantle,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_CanDeployParachute,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_CanCutParachute,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_HasPopup,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_HasButton,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_ButtonStyle,param_1);
-  LUIBinding::PushString(&s_LUI_DataBinding_ButtonIcon,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_PopupUsesIcon,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_PopupHideButton,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_TargetEntityTag,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_Range,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_Obstructed,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_Operable,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_RequiresMashing,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_RequiresHolding,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_IsHintValid,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_IsBulletWeapon,param_1);
-  LUIBinding::PushString(&s_LUI_DataBinding_KeyBind,param_1);
-  LUIBinding::PushString(&s_LUI_DataBinding_Icon,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_ProgressDuration,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_HideProgressBar,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_ProgressEntity,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_TargetEntity,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_WeaponLootIndex,param_1);
-  LUIBinding::PushString(&s_LUI_DataBinding_WeaponBaseName,param_1);
-  LUIBinding::PushString(&s_LUI_DataBinding_WeaponName,param_1);
-  LUIBinding::PushString(&s_LUI_DataBinding_AmmoName,param_1);
-  LUIBinding::PushString(&s_LUI_DataBinding_WeaponAttachmentsIndexString,param_1);
-  LUIBinding::PushInt(&s_LUI_DataBinding_ContextualPingHintEntityNum,param_1);
-  LUIBinding::PushBool(&s_LUI_DataBinding_ContextualPingHintVisible,param_1);
-  LUIBinding::PushFloat(&s_LUI_DataBinding_ContextualPingHintWorldPosX,param_1);
-  LUIBinding::PushFloat(&s_LUI_DataBinding_ContextualPingHintWorldPosY,param_1);
-  LUIBinding::PushFloat(&s_LUI_DataBinding_ContextualPingHintWorldPosZ,param_1);
+  LUIBinding::PushBool(&s_LUI_DataBinding_CanMantle,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_CanDeployParachute,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_CanCutParachute,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_HasPopup,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_HasButton,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_ButtonStyle,localClientNum);
+  LUIBinding::PushString(&s_LUI_DataBinding_ButtonIcon,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_PopupUsesIcon,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_PopupHideButton,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_TargetEntityTag,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_Range,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_Obstructed,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_Operable,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_RequiresMashing,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_RequiresHolding,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_IsHintValid,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_IsBulletWeapon,localClientNum);
+  LUIBinding::PushString(&s_LUI_DataBinding_KeyBind,localClientNum);
+  LUIBinding::PushString(&s_LUI_DataBinding_Icon,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_ProgressDuration,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_HideProgressBar,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_ProgressEntity,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_TargetEntity,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_WeaponLootIndex,localClientNum);
+  LUIBinding::PushString(&s_LUI_DataBinding_WeaponBaseName,localClientNum);
+  LUIBinding::PushString(&s_LUI_DataBinding_WeaponName,localClientNum);
+  LUIBinding::PushString(&s_LUI_DataBinding_AmmoName,localClientNum);
+  LUIBinding::PushString(&s_LUI_DataBinding_WeaponAttachmentsIndexString,localClientNum);
+  LUIBinding::PushInt(&s_LUI_DataBinding_ContextualPingHintEntityNum,localClientNum);
+  LUIBinding::PushBool(&s_LUI_DataBinding_ContextualPingHintVisible,localClientNum);
+  LUIBinding::PushFloat(&s_LUI_DataBinding_ContextualPingHintWorldPosX,localClientNum);
+  LUIBinding::PushFloat(&s_LUI_DataBinding_ContextualPingHintWorldPosY,localClientNum);
+  LUIBinding::PushFloat(&s_LUI_DataBinding_ContextualPingHintWorldPosZ,localClientNum);
   return;
 }
 

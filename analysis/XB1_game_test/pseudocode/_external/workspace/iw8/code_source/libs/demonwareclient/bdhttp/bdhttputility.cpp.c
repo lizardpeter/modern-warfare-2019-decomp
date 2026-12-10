@@ -2,14 +2,14 @@
 
 // 1435690E0  newHTTP  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttputility.cpp:17)
 
-bdHTTP * __cdecl bdHTTPUtility::newHTTP(int param_1,int param_2)
+bdHTTP * __cdecl bdHTTPUtility::newHTTP(int coreAffinity,int threadPriority)
 
 {
   bdHTTPXboxOne *pbVar1;
   
   pbVar1 = bdMemory::allocate(0x9408);
   if (pbVar1 != (bdHTTPXboxOne *)0x0) {
-    pbVar1 = bdHTTPXboxOne::bdHTTPXboxOne(pbVar1,param_1,param_2);
+    pbVar1 = bdHTTPXboxOne::bdHTTPXboxOne(pbVar1,coreAffinity,threadPriority);
     return (bdHTTP *)pbVar1;
   }
   return (bdHTTP *)0x0;
@@ -18,17 +18,17 @@ bdHTTP * __cdecl bdHTTPUtility::newHTTP(int param_1,int param_2)
 
 // 1435690C0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttpplatform/bdhttpxboxone.h:39)
 
-void __cdecl bdHTTPXboxOne::operator_delete(void *param_1)
+void __cdecl bdHTTPXboxOne::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 143569150  parseURL  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdhttp/bdhttputility.cpp:46)
 
-bool __cdecl bdHTTPUtility::parseURL(char *param_1,char *param_2,char **param_3,uint *param_4)
+bool __cdecl bdHTTPUtility::parseURL(char *url,char *serverName,char **startRequestPath,uint *port)
 
 {
   longlong lVar1;
@@ -39,21 +39,21 @@ bool __cdecl bdHTTPUtility::parseURL(char *param_1,char *param_2,char **param_3,
   uint uVar6;
   longlong lVar7;
   
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(url != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   lVar1 = -1;
   do {
     lVar7 = lVar1;
     lVar1 = lVar7 + 1;
-  } while (param_1[lVar7 + 1] != '\0');
-  pcVar4 = strchr(param_1,0x3a);
+  } while (url[lVar7 + 1] != '\0');
+  pcVar4 = strchr(url,0x3a);
   if (pcVar4 == (char *)0x0) {
     pcVar4 = 
     "Could not find protocol in url. expected: proto://serverName:port/resource\nactual: %s";
     uVar6 = 0x3d;
   }
-  else if ((lVar7 - 2U < (ulonglong)((longlong)pcVar4 - (longlong)param_1)) ||
+  else if ((lVar7 - 2U < (ulonglong)((longlong)pcVar4 - (longlong)url)) ||
           (iVar2 = strncmp(pcVar4,"://",3), iVar2 != 0)) {
     pcVar4 = "Did not find a valid \'://\' at first \':\'\nactual: %s";
     uVar6 = 0x44;
@@ -61,7 +61,7 @@ bool __cdecl bdHTTPUtility::parseURL(char *param_1,char *param_2,char **param_3,
   else {
     pcVar4 = pcVar4 + 3;
     pcVar5 = strchr(pcVar4,0x2f);
-    *param_3 = pcVar5;
+    *startRequestPath = pcVar5;
     if (pcVar5 == (char *)0x0) {
       pcVar4 = 
       "Could not find resource in url. expected: proto://serverName:port/resource\nactual: %s";
@@ -75,19 +75,19 @@ bool __cdecl bdHTTPUtility::parseURL(char *param_1,char *param_2,char **param_3,
     else {
       pcVar5 = strchr(pcVar4,0x3a);
       if (pcVar5 == (char *)0x0) {
-        iVar2 = strncmp(param_1,"https://",8);
+        iVar2 = strncmp(url,"https://",8);
         uVar6 = 0x50;
         if (iVar2 == 0) {
           uVar6 = 0x1bb;
         }
-        *param_4 = uVar6;
-        pcVar5 = *param_3 + -1;
+        *port = uVar6;
+        pcVar5 = *startRequestPath + -1;
       }
       else {
         uVar3 = strtoul(pcVar5 + 1,(char **)0x0,10);
         pcVar5 = pcVar5 + -1;
-        *param_4 = uVar3;
-        if ((pcVar5 < pcVar4) || (*param_3 < pcVar5)) {
+        *port = uVar3;
+        if ((pcVar5 < pcVar4) || (*startRequestPath < pcVar5)) {
           pcVar4 = "Incorrect server name. expected: proto://serverName:port/resource\nactual: %s";
           uVar6 = 0x69;
           goto LAB_14356936a;
@@ -100,7 +100,7 @@ bool __cdecl bdHTTPUtility::parseURL(char *param_1,char *param_2,char **param_3,
       }
       uVar6 = ((int)pcVar5 - (int)pcVar4) + 2;
       if (uVar6 < 0x401) {
-        bdStrlcpy(param_2,pcVar4,(longlong)(int)uVar6);
+        bdStrlcpy(serverName,pcVar4,(longlong)(int)uVar6);
         return true;
       }
       pcVar4 = "URL host greater than BD_MAX_SERVER_HOST_SIZE. (\'%s\')";

@@ -71,7 +71,8 @@ int __thiscall CGMovingPlatformAimAssist::IsOnMovingPlatform(CGMovingPlatformAim
 // 141E2B4D0  AdjustYawForMoverVelocity  (cgame/movingplatforms/cg_moving_platform_aimassist.cpp:40)
 
 void __thiscall
-CGMovingPlatformAimAssist::AdjustYawForMoverVelocity(CGMovingPlatformAimAssist *this,float *param_1)
+CGMovingPlatformAimAssist::AdjustYawForMoverVelocity
+          (CGMovingPlatformAimAssist *this,float *yawTurnRate)
 
 {
   float fVar1;
@@ -79,7 +80,7 @@ CGMovingPlatformAimAssist::AdjustYawForMoverVelocity(CGMovingPlatformAimAssist *
   
   fVar1 = (this->m_angleVelocity).v[1] * 0.0027777778;
   auVar2 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar1 + 0.5)),1);
-  *param_1 = *param_1 - (fVar1 - auVar2._0_4_) * 360.0;
+  *yawTurnRate = *yawTurnRate - (fVar1 - auVar2._0_4_) * 360.0;
   return;
 }
 
@@ -88,7 +89,7 @@ CGMovingPlatformAimAssist::AdjustYawForMoverVelocity(CGMovingPlatformAimAssist *
 
 void __thiscall
 CGMovingPlatformAimAssist::AdjustPitchForMoverVelocity
-          (CGMovingPlatformAimAssist *this,float *param_1)
+          (CGMovingPlatformAimAssist *this,float *pitchTurnRate)
 
 {
   float fVar1;
@@ -96,7 +97,7 @@ CGMovingPlatformAimAssist::AdjustPitchForMoverVelocity
   
   fVar1 = (this->m_angleVelocity).v[0] * 0.0027777778;
   auVar2 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar1 + 0.5)),1);
-  *param_1 = (fVar1 - auVar2._0_4_) * 360.0 + *param_1;
+  *pitchTurnRate = (fVar1 - auVar2._0_4_) * 360.0 + *pitchTurnRate;
   return;
 }
 
@@ -104,12 +105,12 @@ CGMovingPlatformAimAssist::AdjustPitchForMoverVelocity
 // 141E2B9F0  HadAutoAimTimeout  (cgame/movingplatforms/cg_moving_platform_aimassist.cpp:52)
 
 int __thiscall
-CGMovingPlatformAimAssist::HadAutoAimTimeout(CGMovingPlatformAimAssist *this,int param_1)
+CGMovingPlatformAimAssist::HadAutoAimTimeout(CGMovingPlatformAimAssist *this,int autoAimPressed)
 
 {
   int iVar1;
   
-  if (this->m_commandTime - param_1 < 0xfa) {
+  if (this->m_commandTime - autoAimPressed < 0xfa) {
     iVar1 = IsOnMovingPlatform(this);
     if (iVar1 != 0) {
       return 1;
@@ -128,7 +129,8 @@ CGMovingPlatformAimAssist::HadAutoAimTimeout(CGMovingPlatformAimAssist *this,int
 
 int __thiscall
 CGMovingPlatformAimAssist::UpdateScreenTargetVelocity
-          (CGMovingPlatformAimAssist *this,centity_t *param_1,int param_2,AimScreenTarget *param_3)
+          (CGMovingPlatformAimAssist *this,centity_t *screenTargetEnt,int targetIndex,
+          AimScreenTarget *screenTarget)
 
 {
   float fVar1;
@@ -139,26 +141,26 @@ CGMovingPlatformAimAssist::UpdateScreenTargetVelocity
   vec3_t local_20 [2];
   
   iVar2 = IsOnMovingPlatform(this);
-  if ((iVar2 == 0) || (this->m_targetInfo[param_2].dataValid == false)) {
+  if ((iVar2 == 0) || (this->m_targetInfo[targetIndex].dataValid == false)) {
     iVar2 = 0;
   }
   else {
-    CG_GetPoseOrigin(&param_1->pose,local_20);
-    fVar1 = (float)local_20[0]._0_4_ - this->m_targetInfo[param_2].prevOrigin.v[0];
-    (param_3->velocity).v[0] = fVar1;
-    (param_3->velocity).v[1] =
-         (float)local_20[0]._4_4_ - this->m_targetInfo[param_2].prevOrigin.v[1];
-    (param_3->velocity).v[2] =
-         (float)local_20[0]._8_4_ - this->m_targetInfo[param_2].prevOrigin.v[2];
+    CG_GetPoseOrigin(&screenTargetEnt->pose,local_20);
+    fVar1 = (float)local_20[0]._0_4_ - this->m_targetInfo[targetIndex].prevOrigin.v[0];
+    (screenTarget->velocity).v[0] = fVar1;
+    (screenTarget->velocity).v[1] =
+         (float)local_20[0]._4_4_ - this->m_targetInfo[targetIndex].prevOrigin.v[1];
+    (screenTarget->velocity).v[2] =
+         (float)local_20[0]._8_4_ - this->m_targetInfo[targetIndex].prevOrigin.v[2];
     if (this->m_frametime == 0.0) {
-      *(undefined8 *)&param_3->velocity = 0;
-      (param_3->velocity).v[2] = 0.0;
+      *(undefined8 *)&screenTarget->velocity = 0;
+      (screenTarget->velocity).v[2] = 0.0;
     }
     else {
       fVar5 = 1.0 / this->m_frametime;
-      (param_3->velocity).v[0] = fVar1 * fVar5;
-      (param_3->velocity).v[1] = fVar5 * (param_3->velocity).v[1];
-      (param_3->velocity).v[2] = fVar5 * (param_3->velocity).v[2];
+      (screenTarget->velocity).v[0] = fVar1 * fVar5;
+      (screenTarget->velocity).v[1] = fVar5 * (screenTarget->velocity).v[1];
+      (screenTarget->velocity).v[2] = fVar5 * (screenTarget->velocity).v[2];
     }
     pvVar4 = local_20;
     for (lVar3 = 0xc; lVar3 != 0; lVar3 = lVar3 + -1) {
@@ -200,21 +202,21 @@ CGMovingPlatformAimAssist::UpdateScreenTargetVelocity
 
 void __thiscall
 CGMovingPlatformAimAssist::UpdateDataFromPS
-          (CGMovingPlatformAimAssist *this,LocalClientNum_t param_1,playerState_s *param_2)
+          (CGMovingPlatformAimAssist *this,LocalClientNum_t localClientNum,playerState_s *ps)
 
 {
   int iVar1;
   cg_t *pcVar2;
   
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   if (pcVar2 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\movingplatforms\\cg_moving_platform_aimassist.cpp"
                        ,0x5b,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
   this->m_frametime = (float)pcVar2->frametime * 0.001;
-  this->m_movingPlatformEntity = (param_2->movingPlatforms).m_movingPlatformEntity;
-  this->m_commandTime = param_2->serverTime;
+  this->m_movingPlatformEntity = (ps->movingPlatforms).m_movingPlatformEntity;
+  this->m_commandTime = ps->serverTime;
   iVar1 = IsOnMovingPlatform(this);
   if (iVar1 != 0) {
     CGMovingPlatformClient::GetPlatformAngularVelocity
@@ -237,7 +239,7 @@ CGMovingPlatformAimAssist::UpdateDataFromPS
 
 void __thiscall
 CGMovingPlatformAimAssist::UpdateTarget
-          (CGMovingPlatformAimAssist *this,LocalClientNum_t param_1,centity_t *param_2)
+          (CGMovingPlatformAimAssist *this,LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   entityType_s eVar1;
@@ -249,13 +251,13 @@ CGMovingPlatformAimAssist::UpdateTarget
   int local_res18 [2];
   AimTarget *local_res20;
   
-  if (&param_2->nextState != (entityState_t *)0x0) {
-    eVar1 = (param_2->nextState).eType;
+  if (&cent->nextState != (entityState_t *)0x0) {
+    eVar1 = (cent->nextState).eType;
     if ((((eVar1 - ET_PLAYER & 0xffed) == 0) && (eVar1 != ET_ITEM)) ||
        (bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                ::TestFlagInternal(&(param_2->nextState).lerp,ACTIVE,8), bVar2)) {
+                ::TestFlagInternal(&(cent->nextState).lerp,ACTIVE,8), bVar2)) {
       Sys_ProfBeginNamedEvent(0xffff0000,"CGMovingPlatformAimAssist UpdateTarget");
-      AimTarget_GetClientTargetList(param_1,&local_res20,local_res18);
+      AimTarget_GetClientTargetList(localClientNum,&local_res20,local_res18);
       iVar4 = 0;
       if (0 < local_res18[0]) {
         pbVar5 = &this->m_targetInfo[0].dataValid;
@@ -263,9 +265,9 @@ CGMovingPlatformAimAssist::UpdateTarget
         iVar3 = local_res18[0];
         do {
           if ((((&local_res20->flags)[lVar6] & AIM_ASSIST) != NONE) &&
-             (*(int *)((longlong)&local_res20->entIndex + lVar6) == (int)(param_2->nextState).number
-             )) {
-            CG_GetPoseOrigin(&param_2->pose,&this->m_targetInfo[iVar4].prevOrigin);
+             (*(int *)((longlong)&local_res20->entIndex + lVar6) == (int)(cent->nextState).number))
+          {
+            CG_GetPoseOrigin(&cent->pose,&this->m_targetInfo[iVar4].prevOrigin);
             *pbVar5 = true;
             iVar3 = local_res18[0];
           }
@@ -306,7 +308,7 @@ void __thiscall CGMovingPlatformAimAssist::ResetFrameData(CGMovingPlatformAimAss
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CGMovingPlatformAimAssist::AimAssistUpdateTarget(LocalClientNum_t param_1,centity_t *param_2)
+CGMovingPlatformAimAssist::AimAssistUpdateTarget(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   entityType_s eVar1;
@@ -319,14 +321,14 @@ CGMovingPlatformAimAssist::AimAssistUpdateTarget(LocalClientNum_t param_1,centit
   int local_res10 [2];
   AimTarget *local_res18 [2];
   
-  pCVar3 = AimAssist_GetMovingPlatformDataFromClient(param_1);
-  if (&param_2->nextState != (entityState_t *)0x0) {
-    eVar1 = (param_2->nextState).eType;
+  pCVar3 = AimAssist_GetMovingPlatformDataFromClient(localClientNum);
+  if (&cent->nextState != (entityState_t *)0x0) {
+    eVar1 = (cent->nextState).eType;
     if ((((eVar1 - ET_PLAYER & 0xffed) == 0) && (eVar1 != ET_ITEM)) ||
        (bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                ::TestFlagInternal(&(param_2->nextState).lerp,ACTIVE,8), bVar2)) {
+                ::TestFlagInternal(&(cent->nextState).lerp,ACTIVE,8), bVar2)) {
       Sys_ProfBeginNamedEvent(0xffff0000,"CGMovingPlatformAimAssist UpdateTarget");
-      AimTarget_GetClientTargetList(param_1,local_res18,local_res10);
+      AimTarget_GetClientTargetList(localClientNum,local_res18,local_res10);
       iVar5 = 0;
       if (0 < local_res10[0]) {
         pbVar6 = &pCVar3->m_targetInfo[0].dataValid;
@@ -334,9 +336,9 @@ CGMovingPlatformAimAssist::AimAssistUpdateTarget(LocalClientNum_t param_1,centit
         iVar4 = local_res10[0];
         do {
           if ((((&local_res18[0]->flags)[lVar7] & AIM_ASSIST) != NONE) &&
-             (*(int *)((longlong)&local_res18[0]->entIndex + lVar7) ==
-              (int)(param_2->nextState).number)) {
-            CG_GetPoseOrigin(&param_2->pose,&pCVar3->m_targetInfo[iVar5].prevOrigin);
+             (*(int *)((longlong)&local_res18[0]->entIndex + lVar7) == (int)(cent->nextState).number
+             )) {
+            CG_GetPoseOrigin(&cent->pose,&pCVar3->m_targetInfo[iVar5].prevOrigin);
             *pbVar6 = true;
             iVar4 = local_res10[0];
           }
@@ -359,12 +361,12 @@ CGMovingPlatformAimAssist::AimAssistUpdateTarget(LocalClientNum_t param_1,centit
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CGMovingPlatformAimAssist::AimAssistResetFrameData(LocalClientNum_t param_1)
+void __cdecl CGMovingPlatformAimAssist::AimAssistResetFrameData(LocalClientNum_t localClientNum)
 
 {
   CGMovingPlatformAimAssist *pCVar1;
   
-  pCVar1 = AimAssist_GetMovingPlatformDataFromClient(param_1);
+  pCVar1 = AimAssist_GetMovingPlatformDataFromClient(localClientNum);
   if (pCVar1->m_init != false) {
     memset(pCVar1->m_targetInfo,0,0x200);
     return;
@@ -405,7 +407,7 @@ void __cdecl CGMovingPlatformAimAssist::AimAssistResetFrameData(LocalClientNum_t
 
 void __cdecl
 CGMovingPlatformAimAssist::CalculateLinearVelocity
-          (LocalClientNum_t param_1,playerState_s *param_2,vec3_t *param_3)
+          (LocalClientNum_t localClientNum,playerState_s *ps,vec3_t *outVel)
 
 {
   float fVar1;
@@ -424,20 +426,20 @@ CGMovingPlatformAimAssist::CalculateLinearVelocity
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_98;
-  iVar4 = BGMovingPlatforms::IsOnMovingPlatform(param_2);
+  iVar4 = BGMovingPlatforms::IsOnMovingPlatform(ps);
   if (iVar4 == 0) {
-    param_3->v[0] = (param_2->velocity).v[0];
-    param_3->v[1] = (param_2->velocity).v[1];
-    param_3->v[2] = (param_2->velocity).v[2];
+    outVel->v[0] = (ps->velocity).v[0];
+    outVel->v[1] = (ps->velocity).v[1];
+    outVel->v[2] = (ps->velocity).v[2];
   }
   else {
-    pcVar5 = CG_GetLocalClientGlobals(param_1);
+    pcVar5 = CG_GetLocalClientGlobals(localClientNum);
     if (pcVar5 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\movingplatforms\\cg_moving_platform_aimassist.cpp"
                          ,0xb3,ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
     }
-    iVar6 = param_2->commandTime - pcVar5->oldCommandTime;
+    iVar6 = ps->commandTime - pcVar5->oldCommandTime;
     iVar4 = (pcVar5->predictedPlayerState).movingPlatforms.m_movingPlatformEntity;
     bVar3 = Com_GameMode_SupportsFeature(MOVER_AIM_ASSIST_FIX);
     pdVar2 = DVARBOOL_killswitch_aim_assist_mover_fix_enabled;
@@ -450,7 +452,7 @@ CGMovingPlatformAimAssist::CalculateLinearVelocity
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_killswitch_aim_assist_mover_fix_enabled);
       if (((pdVar2->current).enabled != false) && (pcVar5->oldMoverId == iVar4)) {
-        iVar4 = param_2->serverTime - pcVar5->oldServerTime;
+        iVar4 = ps->serverTime - pcVar5->oldServerTime;
         fVar10 = 0.0;
         fVar9 = 0.0;
         fVar7 = 0.0;
@@ -462,27 +464,27 @@ CGMovingPlatformAimAssist::CalculateLinearVelocity
           fVar7 = (local_58.v[2] - local_48.v[2]) * fVar9;
           fVar9 = (local_58.v[1] - local_48.v[1]) * fVar9;
         }
-        param_3->v[0] = fVar10 + (param_2->velocity).v[0];
-        param_3->v[1] = fVar9 + (param_2->velocity).v[1];
-        param_3->v[2] = fVar7 + (param_2->velocity).v[2];
+        outVel->v[0] = fVar10 + (ps->velocity).v[0];
+        outVel->v[1] = fVar9 + (ps->velocity).v[1];
+        outVel->v[2] = fVar7 + (ps->velocity).v[2];
         return;
       }
     }
     if (iVar6 < 1) {
-      *(undefined8 *)param_3 = 0;
-      param_3->v[2] = 0.0;
+      *(undefined8 *)outVel = 0;
+      outVel->v[2] = 0.0;
     }
     else {
-      fVar9 = (param_2->origin).v[0] - (pcVar5->oldOrigin).v[0];
-      param_3->v[0] = fVar9;
-      fVar1 = (param_2->origin).v[1] - (pcVar5->oldOrigin).v[1];
-      param_3->v[1] = fVar1;
-      fVar10 = (param_2->origin).v[2];
+      fVar9 = (ps->origin).v[0] - (pcVar5->oldOrigin).v[0];
+      outVel->v[0] = fVar9;
+      fVar1 = (ps->origin).v[1] - (pcVar5->oldOrigin).v[1];
+      outVel->v[1] = fVar1;
+      fVar10 = (ps->origin).v[2];
       fVar7 = (pcVar5->oldOrigin).v[2];
       fVar8 = 1000.0 / (float)iVar6;
-      param_3->v[0] = fVar9 * fVar8;
-      param_3->v[1] = fVar1 * fVar8;
-      param_3->v[2] = (fVar10 - fVar7) * fVar8;
+      outVel->v[0] = fVar9 * fVar8;
+      outVel->v[1] = fVar1 * fVar8;
+      outVel->v[2] = (fVar10 - fVar7) * fVar8;
     }
   }
   return;
@@ -516,7 +518,7 @@ CGMovingPlatformAimAssist::CalculateLinearVelocity
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CGMovingPlatformAimAssist::UpdateDeltas(LocalClientNum_t param_1)
+void __cdecl CGMovingPlatformAimAssist::UpdateDeltas(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
@@ -528,14 +530,14 @@ void __cdecl CGMovingPlatformAimAssist::UpdateDeltas(LocalClientNum_t param_1)
   float fVar7;
   float fVar8;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   fVar4 = (pcVar1->predictedPlayerState).origin.v[0];
   fVar3 = (pcVar1->oldOrigin).v[0];
   fVar6 = (pcVar1->predictedPlayerState).origin.v[1];
   fVar5 = (pcVar1->oldOrigin).v[1];
   fVar8 = (pcVar1->predictedPlayerState).origin.v[2];
   fVar7 = (pcVar1->oldOrigin).v[2];
-  pAVar2 = AimAssist_GetSharedGlobals(param_1);
+  pAVar2 = AimAssist_GetSharedGlobals(localClientNum);
   (pAVar2->eyeOrigin).v[0] = (fVar4 - fVar3) + (pAVar2->eyeOrigin).v[0];
   (pAVar2->eyeOrigin).v[1] = (fVar6 - fVar5) + (pAVar2->eyeOrigin).v[1];
   (pAVar2->eyeOrigin).v[2] = (fVar8 - fVar7) + (pAVar2->eyeOrigin).v[2];

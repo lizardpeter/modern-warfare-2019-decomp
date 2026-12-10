@@ -24,7 +24,7 @@ hclScratchBufferDefinition::hclScratchBufferDefinition(hclScratchBufferDefinitio
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 hkBool __thiscall
-hclScratchBufferDefinition::checkBufferValidity(hclScratchBufferDefinition *this,hclBuffer *param_1)
+hclScratchBufferDefinition::checkBufferValidity(hclScratchBufferDefinition *this,hclBuffer *buffer)
 
 {
   uint uVar1;
@@ -32,7 +32,7 @@ hclScratchBufferDefinition::checkBufferValidity(hclScratchBufferDefinition *this
   int iVar3;
   uint uVar4;
   longlong in_R8;
-  int iVar5;
+  int line;
   undefined1 auStack_288 [32];
   undefined1 local_268 [48];
   char local_238 [512];
@@ -77,7 +77,7 @@ LAB_142d1c976:
           hkErrStream::~hkErrStream((hkErrStream *)(local_268 + 8));
           local_268[0] = '\0';
         }
-        *(char *)param_1 = local_268[0];
+        *(char *)buffer = local_268[0];
         goto LAB_142d1cab7;
       }
       if (*(longlong *)(in_R8 + 0x30) != *(longlong *)&this->m_triangleIndices) {
@@ -85,7 +85,7 @@ LAB_142d1c976:
         hkOstream::operator<<
                   ((hkOstream *)(local_268 + 8),
                    "Unexpected triangle indices used in scratch buffer.");
-        iVar5 = 0x26;
+        line = 0x26;
         goto LAB_142d1c8d5;
       }
       if (*(char *)(in_R8 + 0x3d) != '\0') goto LAB_142d1c976;
@@ -93,7 +93,7 @@ LAB_142d1c976:
       hkOstream::operator<<
                 ((hkOstream *)(local_268 + 8),
                  "Scratch buffer triangles expected to use 16 bit indices.");
-      iVar5 = 0x2b;
+      line = 0x2b;
       iVar3 = -0x54451fcd;
     }
     else {
@@ -101,17 +101,17 @@ LAB_142d1c976:
       hkOstream::operator<<
                 ((hkOstream *)(local_268 + 8),
                  "Badly setup scratch buffer definition - inconsistent number of triangles.");
-      iVar5 = 0x1d;
+      line = 0x1d;
 LAB_142d1c8d5:
       iVar3 = -0x54458556;
     }
     hkErrorFwd::messageWarning
-              (iVar3,local_238,"Buffer\\ScratchBuffer\\hclScratchBufferDefinition.cpp",iVar5);
+              (iVar3,local_238,"Buffer\\ScratchBuffer\\hclScratchBufferDefinition.cpp",line);
     hkErrStream::~hkErrStream((hkErrStream *)(local_268 + 8));
   }
-  *(undefined1 *)param_1 = 0;
+  *(undefined1 *)buffer = 0;
 LAB_142d1cab7:
-  return (hkBool)(char)param_1;
+  return (hkBool)(char)buffer;
 }
 
 

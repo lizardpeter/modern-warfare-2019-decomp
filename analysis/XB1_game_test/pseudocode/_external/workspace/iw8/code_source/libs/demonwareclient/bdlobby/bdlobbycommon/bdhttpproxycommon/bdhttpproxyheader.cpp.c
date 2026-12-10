@@ -23,30 +23,30 @@ bdHTTPProxyHeader * __thiscall bdHTTPProxyHeader::bdHTTPProxyHeader(bdHTTPProxyH
 
 // 1436B3C70  set  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdhttpproxycommon/bdhttpproxyheader.cpp:20)
 
-bool __thiscall bdHTTPProxyHeader::set(bdHTTPProxyHeader *this,char *param_1,char *param_2)
+bool __thiscall bdHTTPProxyHeader::set(bdHTTPProxyHeader *this,char *key,char *value)
 
 {
   bool bVar1;
   ulong64 uVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (key == (char *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdHTTPProxyHeader",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdhttpproxycommon\\bdhttpproxyheader.cpp"
                  ,"bdHTTPProxyHeader::set",0x1a,"key cannot be NULL");
   }
-  if (param_2 == (char *)0x0) {
+  if (value == (char *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdHTTPProxyHeader",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdhttpproxycommon\\bdhttpproxyheader.cpp"
                  ,"bdHTTPProxyHeader::set",0x20,"value cannot be NULL");
   }
-  uVar2 = bdStrlcpy(this->m_key,param_1,100);
-  if ((param_2 == (char *)0x0 || param_1 == (char *)0x0) || (99 < uVar2)) {
+  uVar2 = bdStrlcpy(this->m_key,key,100);
+  if ((value == (char *)0x0 || key == (char *)0x0) || (99 < uVar2)) {
     bVar1 = false;
   }
   else {
     bVar1 = true;
   }
-  uVar2 = bdStrlcpy(this->m_value,param_2,2000);
+  uVar2 = bdStrlcpy(this->m_value,value,2000);
   if ((bVar1) && (uVar2 < 2000)) {
     bVar1 = true;
   }
@@ -60,14 +60,14 @@ bool __thiscall bdHTTPProxyHeader::set(bdHTTPProxyHeader *this,char *param_1,cha
 // 1436B3BF0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdhttpproxycommon/bdhttpproxyheader.cpp:46)
 
 bool __thiscall
-bdHTTPProxyHeader::serialize(bdHTTPProxyHeader *this,bdStructBufferSerializer *param_1)
+bdHTTPProxyHeader::serialize(bdHTTPProxyHeader *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,this->m_key,100);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,this->m_key,100);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeString(param_1,2,this->m_value,0x4000);
+    bVar1 = bdStructBufferSerializer::writeString(serializer,2,this->m_value,0x4000);
     if (bVar1) {
       return true;
     }
@@ -79,14 +79,14 @@ bdHTTPProxyHeader::serialize(bdHTTPProxyHeader *this,bdStructBufferSerializer *p
 // 1436B3B70  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdhttpproxycommon/bdhttpproxyheader.cpp:54)
 
 bool __thiscall
-bdHTTPProxyHeader::deserialize(bdHTTPProxyHeader *this,bdStructBufferDeserializer *param_1)
+bdHTTPProxyHeader::deserialize(bdHTTPProxyHeader *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readString(param_1,1,this->m_key,100);
+  bVar1 = bdStructBufferDeserializer::readString(deserializer,1,this->m_key,100);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readString(param_1,2,this->m_value,2000);
+    bVar1 = bdStructBufferDeserializer::readString(deserializer,2,this->m_value,2000);
     if (bVar1) {
       return true;
     }

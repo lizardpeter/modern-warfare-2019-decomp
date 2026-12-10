@@ -22,10 +22,10 @@ PartyClientTaskHostResolver::PartyClientTaskHostResolver(PartyClientTaskHostReso
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __thiscall
-PartyClientTaskHostResolver::Init(PartyClientTaskHostResolver *this,ClientPlatform param_1)
+PartyClientTaskHostResolver::Init(PartyClientTaskHostResolver *this,ClientPlatform platform)
 
 {
-  this->m_platform = param_1;
+  this->m_platform = platform;
   return;
 }
 
@@ -37,37 +37,37 @@ PartyClientTaskHostResolver::Init(PartyClientTaskHostResolver *this,ClientPlatfo
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __thiscall
-PartyClientTaskHostResolver::Start(PartyClientTaskHostResolver *this,PartyData *param_1)
+PartyClientTaskHostResolver::Start(PartyClientTaskHostResolver *this,PartyData *party)
 
 {
-  PartyMember *pPVar1;
-  bool bVar2;
-  int iVar3;
-  XUID XVar4;
-  uint uVar5;
+  PartyMember *member;
+  bool bVar1;
+  int iVar2;
+  XUID XVar3;
+  uint uVar4;
   
   this->m_hostIndex = -1;
-  uVar5 = 0;
+  uVar4 = 0;
   this->m_hostCount = 0;
-  bVar2 = OnlineMatchmakerOmniscient::IsPrivateMatch(&OnlineMatchmakerOmniscient::ms_instance);
-  if (bVar2) {
-    XVar4 = OnlineMatchmakerOmniscient::GetPrivateMatchHost
+  bVar1 = OnlineMatchmakerOmniscient::IsPrivateMatch(&OnlineMatchmakerOmniscient::ms_instance);
+  if (bVar1) {
+    XVar3 = OnlineMatchmakerOmniscient::GetPrivateMatchHost
                       (&OnlineMatchmakerOmniscient::ms_instance);
                     /* WARNING: Load size is inaccurate */
-    iVar3 = Party_FindMemberByXUID(param_1,(XUID)*XVar4.m_id);
-    if (iVar3 != -1) {
-      this->m_hostMembers[this->m_hostCount] = param_1->partyMembers + iVar3;
+    iVar2 = Party_FindMemberByXUID(party,(XUID)*XVar3.m_id);
+    if (iVar2 != -1) {
+      this->m_hostMembers[this->m_hostCount] = party->partyMembers + iVar2;
       this->m_hostCount = this->m_hostCount + 1;
     }
   }
   else {
     this->m_hostCount = 0;
     do {
-      pPVar1 = param_1->partyMembers + (int)uVar5;
-      iVar3 = Party_IsMemberPresent(pPVar1);
-      if ((iVar3 != 0) &&
+      member = party->partyMembers + (int)uVar4;
+      iVar2 = Party_IsMemberPresent(member);
+      if ((iVar2 != 0) &&
          ((this->m_platform == PLATFORM_NONE ||
-          (bVar2 = Party_IsMemberOnPlatform(pPVar1,this->m_platform), bVar2)))) {
+          (bVar1 = Party_IsMemberOnPlatform(member,this->m_platform), bVar1)))) {
         if (199 < (uint)this->m_hostCount) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\party_clienttask_hostresolver.cpp"
@@ -77,11 +77,11 @@ PartyClientTaskHostResolver::Start(PartyClientTaskHostResolver *this,PartyData *
                              "m_hostCount doesn\'t index ARRAY_COUNT( m_hostMembers )\n\t%i not in [0, %i)"
                             );
         }
-        this->m_hostMembers[this->m_hostCount] = pPVar1;
+        this->m_hostMembers[this->m_hostCount] = member;
         this->m_hostCount = this->m_hostCount + 1;
       }
-      uVar5 = uVar5 + 1;
-    } while (uVar5 < 200);
+      uVar4 = uVar4 + 1;
+    } while (uVar4 < 200);
   }
   Next(this,(PartyData *)&stack0x00000008);
   if ((0 < this->m_hostCount) && (this->m_hostIndex != -1)) {
@@ -117,22 +117,22 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 XUID __thiscall
-PartyClientTaskHostResolver::Next(PartyClientTaskHostResolver *this,PartyData *param_1)
+PartyClientTaskHostResolver::Next(PartyClientTaskHostResolver *this,PartyData *party)
 
 {
   uint uVar1;
-  PartyMember *pPVar2;
-  ulong64 uVar3;
-  PartyType PVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  int iVar7;
-  ulong64 uVar8;
+  PartyMember *member;
+  ulong64 value;
+  PartyType PVar2;
+  dvar_t *pdVar3;
+  bool bVar4;
+  int iVar5;
+  ulong64 value_00;
   XUID this_00;
-  ulong64 uVar9;
-  ClientPlatform CVar10;
-  int iVar11;
-  int iVar12;
+  ulong64 userId;
+  ClientPlatform CVar6;
+  int iVar7;
+  int iVar8;
   PartyData *in_R8;
   undefined1 auStackY_11f8 [32];
   undefined1 local_11b8 [72];
@@ -145,27 +145,27 @@ PartyClientTaskHostResolver::Next(PartyClientTaskHostResolver *this,PartyData *p
   uStack_40._4_4_ = 1;
   local_48 = __security_cookie ^ (ulonglong)auStackY_11f8;
   XUID::NullXUID();
-  iVar7 = Sys_Milliseconds();
-  iVar11 = this->m_hostCount;
-  iVar12 = 0;
-  if (0 < iVar11) {
+  iVar5 = Sys_Milliseconds();
+  iVar7 = this->m_hostCount;
+  iVar8 = 0;
+  if (0 < iVar7) {
     do {
-      iVar11 = (this->m_hostIndex + 1) % iVar11;
-      this->m_hostIndex = iVar11;
-      pPVar2 = this->m_hostMembers[iVar11];
-      iVar11 = Party_IsMemberPresent(pPVar2);
-      pdVar5 = DVARINT_party_client_hostresolver_retry_period;
-      if (iVar11 != 0) {
-        CVar10 = this->m_platform;
-        if (pPVar2->hostingAttempted[(char)CVar10] != false) {
+      iVar7 = (this->m_hostIndex + 1) % iVar7;
+      this->m_hostIndex = iVar7;
+      member = this->m_hostMembers[iVar7];
+      iVar7 = Party_IsMemberPresent(member);
+      pdVar3 = DVARINT_party_client_hostresolver_retry_period;
+      if (iVar7 != 0) {
+        CVar6 = this->m_platform;
+        if (member->hostingAttempted[(char)CVar6] != false) {
           if (DVARINT_party_client_hostresolver_retry_period == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                                ASSERT_TYPE_ASSERT,"(dvar)",
                                "%s\n\tDvar %s accessed after deregistration");
           }
-          if ((((g_checkServerThread != false) && (bVar6 = Sys_IsAnyServerThreadWork(), bVar6)) &&
-              (uVar1 = pdVar5->flags, (uVar1 & 0x81488) != 0)) && ((uVar1 >> 0x12 & 1) == 0)) {
+          if ((((g_checkServerThread != false) && (bVar4 = Sys_IsAnyServerThreadWork(), bVar4)) &&
+              (uVar1 = pdVar3->flags, (uVar1 & 0x81488) != 0)) && ((uVar1 >> 0x12 & 1) == 0)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x264,
                                ASSERT_TYPE_ASSERT,
@@ -174,50 +174,50 @@ PartyClientTaskHostResolver::Next(PartyClientTaskHostResolver *this,PartyData *p
                                "%s\n\tAccessing dvar \'%s\' from server context when we were not expected to, this can cause performance issues all the way to complete deadlocks."
                               );
           }
-          CVar10 = this->m_platform;
-          if (iVar7 - pPVar2->hostingAttemptTime[(char)CVar10] < (pdVar5->current).integer)
+          CVar6 = this->m_platform;
+          if (iVar5 - member->hostingAttemptTime[(char)CVar6] < (pdVar3->current).integer)
           goto LAB_140476118;
         }
-        pPVar2->hostingAttempted[(char)CVar10] = true;
-        pPVar2->hostingAttemptTime[(char)this->m_platform] = iVar7;
-        XUID::operator=((XUID *)param_1,&pPVar2->playerUID);
+        member->hostingAttempted[(char)CVar6] = true;
+        member->hostingAttemptTime[(char)this->m_platform] = iVar5;
+        XUID::operator=((XUID *)party,&member->playerUID);
         break;
       }
 LAB_140476118:
-      iVar11 = this->m_hostCount;
-      iVar12 = iVar12 + 1;
-    } while (iVar12 < iVar11);
+      iVar7 = this->m_hostCount;
+      iVar8 = iVar8 + 1;
+    } while (iVar8 < iVar7);
   }
-  bVar6 = XUID::IsNull((XUID *)param_1);
-  if (bVar6) {
+  bVar4 = XUID::IsNull((XUID *)party);
+  if (bVar4) {
     this->m_hostIndex = -1;
   }
   else {
-    Party_SetPlatformSessionHostXUID(in_R8,(XUID)param_1->session,this->m_platform);
-    uVar8 = XUID::GetUniversalId((XUID *)param_1);
-    uVar3 = in_R8->m_lobbyId;
-    PVar4 = in_R8->partyId;
-    CVar10 = this->m_platform;
+    Party_SetPlatformSessionHostXUID(in_R8,(XUID)party->session,this->m_platform);
+    value_00 = XUID::GetUniversalId((XUID *)party);
+    value = in_R8->m_lobbyId;
+    PVar2 = in_R8->partyId;
+    CVar6 = this->m_platform;
     this_00 = Party_GetHostXuid((PartyData *)local_11b8);
-    uVar9 = XUID::GetUniversalId(this_00.m_id);
-    bVar6 = DLog_IsActive();
-    if (((bVar6) &&
-        (bVar6 = DLog_CreateContext((DLogContext *)(local_11b8 + 0x10),uVar9,local_1048,0x1000),
-        bVar6)) && (bVar6 = DLog_IsActive(), bVar6)) {
-      bVar6 = DLog_BeginEvent((DLogContext *)(local_11b8 + 0x10),
+    userId = XUID::GetUniversalId(this_00.m_id);
+    bVar4 = DLog_IsActive();
+    if (((bVar4) &&
+        (bVar4 = DLog_CreateContext((DLogContext *)(local_11b8 + 0x10),userId,local_1048,0x1000),
+        bVar4)) && (bVar4 = DLog_IsActive(), bVar4)) {
+      bVar4 = DLog_BeginEvent((DLogContext *)(local_11b8 + 0x10),
                               "dlog_event_clienttask_host_resolved");
       local_1170 = 1;
-      if (((bVar6) &&
-          (bVar6 = DLog_UInt8((DLogContext *)(local_11b8 + 0x10),"platform",CVar10), bVar6)) &&
-         ((bVar6 = DLog_UInt8((DLogContext *)(local_11b8 + 0x10),"party_type",(char)PVar4), bVar6 &&
-          ((bVar6 = DLog_UInt64((DLogContext *)(local_11b8 + 0x10),"lobby_id",uVar3), bVar6 &&
-           (bVar6 = DLog_UInt64((DLogContext *)(local_11b8 + 0x10),"client_xuid",uVar8), bVar6))))))
-      {
+      if (((bVar4) &&
+          (bVar4 = DLog_UInt8((DLogContext *)(local_11b8 + 0x10),"platform",CVar6), bVar4)) &&
+         ((bVar4 = DLog_UInt8((DLogContext *)(local_11b8 + 0x10),"party_type",(char)PVar2), bVar4 &&
+          ((bVar4 = DLog_UInt64((DLogContext *)(local_11b8 + 0x10),"lobby_id",value), bVar4 &&
+           (bVar4 = DLog_UInt64((DLogContext *)(local_11b8 + 0x10),"client_xuid",value_00), bVar4)))
+          ))) {
         DLog_RecordContext((DLogContext *)(local_11b8 + 0x10));
       }
     }
   }
-  return (XUID)(ulong64)param_1;
+  return (XUID)(ulong64)party;
 }
 
 
@@ -280,23 +280,23 @@ XUID __thiscall PartyClientTaskHostResolver::GetHost(PartyClientTaskHostResolver
 
 void __thiscall
 PartyClientTaskHostResolver::RefreshHostListFromParty
-          (PartyClientTaskHostResolver *this,PartyData *param_1)
+          (PartyClientTaskHostResolver *this,PartyData *party)
 
 {
-  PartyMember *pPVar1;
-  bool bVar2;
-  int iVar3;
-  uint uVar4;
+  PartyMember *member;
+  bool bVar1;
+  int iVar2;
+  uint uVar3;
   
-  uVar4 = 0;
+  uVar3 = 0;
   this->m_hostCount = 0;
   do {
-    pPVar1 = param_1->partyMembers + (int)uVar4;
-    iVar3 = Party_IsMemberPresent(pPVar1);
-    if (iVar3 != 0) {
+    member = party->partyMembers + (int)uVar3;
+    iVar2 = Party_IsMemberPresent(member);
+    if (iVar2 != 0) {
       if (this->m_platform != PLATFORM_NONE) {
-        bVar2 = Party_IsMemberOnPlatform(pPVar1,this->m_platform);
-        if (!bVar2) goto LAB_140476418;
+        bVar1 = Party_IsMemberOnPlatform(member,this->m_platform);
+        if (!bVar1) goto LAB_140476418;
       }
       if (199 < (uint)this->m_hostCount) {
                     /* WARNING: Subroutine does not return */
@@ -307,12 +307,12 @@ PartyClientTaskHostResolver::RefreshHostListFromParty
                            "m_hostCount doesn\'t index ARRAY_COUNT( m_hostMembers )\n\t%i not in [0, %i)"
                           );
       }
-      this->m_hostMembers[this->m_hostCount] = pPVar1;
+      this->m_hostMembers[this->m_hostCount] = member;
       this->m_hostCount = this->m_hostCount + 1;
     }
 LAB_140476418:
-    uVar4 = uVar4 + 1;
-    if (199 < uVar4) {
+    uVar3 = uVar3 + 1;
+    if (199 < uVar3) {
       return;
     }
   } while( true );
@@ -327,8 +327,8 @@ LAB_140476418:
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,unsigned_char,char_const_*,unsigned_char,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (ulong64 param_1,char *param_2,char *param_3,uchar param_4,char *param_5,uchar param_6,
-          char *param_7,ulong64 param_8,char *param_9,ulong64 param_10)
+          (ulong64 userId,char *name,char *<args_0>,uchar <args_1>,char *<args_2>,uchar <args_3>,
+          char *<args_4>,ulong64 <args_5>,char *<args_6>,ulong64 <args_7>)
 
 {
   bool bVar1;
@@ -341,14 +341,14 @@ DLog_RecordEvent<4096,char_const_*,unsigned_char,char_const_*,unsigned_char,char
   uStack_40 = 0x140475bb5;
   local_48 = __security_cookie ^ (ulonglong)auStack_11c8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,param_1,local_1048,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11a8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11a8,name);
     local_11a8.autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_UInt8(&local_11a8,param_3,param_4), bVar1)) &&
-        ((bVar1 = DLog_UInt8(&local_11a8,param_5,param_6), bVar1 &&
-         ((bVar1 = DLog_UInt64(&local_11a8,param_7,param_8), bVar1 &&
-          (bVar1 = DLog_UInt64(&local_11a8,param_9,param_10), bVar1)))))) &&
+    if ((((bVar1) && (bVar1 = DLog_UInt8(&local_11a8,<args_0>,<args_1>), bVar1)) &&
+        ((bVar1 = DLog_UInt8(&local_11a8,<args_2>,<args_3>), bVar1 &&
+         ((bVar1 = DLog_UInt64(&local_11a8,<args_4>,<args_5>), bVar1 &&
+          (bVar1 = DLog_UInt64(&local_11a8,<args_6>,<args_7>), bVar1)))))) &&
        (bVar1 = DLog_RecordContext(&local_11a8), bVar1)) {
       return true;
     }
@@ -365,8 +365,8 @@ DLog_RecordEvent<4096,char_const_*,unsigned_char,char_const_*,unsigned_char,char
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,unsigned_char,char_const_*,unsigned_char,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (ulong64 param_1,char *param_2,char *param_3,uchar param_4,char *param_5,uchar param_6,
-          char *param_7,ulong64 param_8,char *param_9,ulong64 param_10)
+          (ulong64 userId,char *name,char *<args_0>,uchar <args_1>,char *<args_2>,uchar <args_3>,
+          char *<args_4>,ulong64 <args_5>,char *<args_6>,ulong64 <args_7>)
 
 {
   bool bVar1;
@@ -379,14 +379,14 @@ DLog_RecordEvent<char_const_*,unsigned_char,char_const_*,unsigned_char,char_cons
   uStack_40 = 0x140475d45;
   local_48 = __security_cookie ^ (ulonglong)auStack_11c8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,param_1,local_1048,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11a8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11a8,name);
     local_11a8.autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_UInt8(&local_11a8,param_3,param_4), bVar1)) &&
-        ((bVar1 = DLog_UInt8(&local_11a8,param_5,param_6), bVar1 &&
-         ((bVar1 = DLog_UInt64(&local_11a8,param_7,param_8), bVar1 &&
-          (bVar1 = DLog_UInt64(&local_11a8,param_9,param_10), bVar1)))))) &&
+    if ((((bVar1) && (bVar1 = DLog_UInt8(&local_11a8,<args_0>,<args_1>), bVar1)) &&
+        ((bVar1 = DLog_UInt8(&local_11a8,<args_2>,<args_3>), bVar1 &&
+         ((bVar1 = DLog_UInt64(&local_11a8,<args_4>,<args_5>), bVar1 &&
+          (bVar1 = DLog_UInt64(&local_11a8,<args_6>,<args_7>), bVar1)))))) &&
        (bVar1 = DLog_RecordContext(&local_11a8), bVar1)) {
       return true;
     }
@@ -399,19 +399,19 @@ DLog_RecordEvent<char_const_*,unsigned_char,char_const_*,unsigned_char,char_cons
 
 bool __cdecl
 DLog_Columns<unsigned_char,char_const_*,unsigned_char,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,uchar param_3,char *param_4,uchar param_5,
-          char *param_6,ulong64 param_7,char *param_8,ulong64 param_9)
+          (DLogContext *context,char *name,uchar value,char *<args_0>,uchar <args_1>,char *<args_2>,
+          ulong64 <args_3>,char *<args_4>,ulong64 <args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt8(param_1,param_2,param_3);
+  bVar1 = DLog_UInt8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt8(param_1,param_4,param_5);
+    bVar1 = DLog_UInt8(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt64(param_1,param_6,param_7);
+      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt64(param_1,param_8,param_9);
+        bVar1 = DLog_UInt64(context,<args_4>,<args_5>);
         if (bVar1) {
           return true;
         }
@@ -426,17 +426,17 @@ DLog_Columns<unsigned_char,char_const_*,unsigned_char,char_const_*,unsigned___in
 
 bool __cdecl
 DLog_Columns<unsigned_char,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,uchar param_3,char *param_4,ulong64 param_5,
-          char *param_6,ulong64 param_7)
+          (DLogContext *context,char *name,uchar value,char *<args_0>,ulong64 <args_1>,
+          char *<args_2>,ulong64 <args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt8(param_1,param_2,param_3);
+  bVar1 = DLog_UInt8(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt64(param_1,param_6,param_7);
+      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
       if (bVar1) {
         return true;
       }
@@ -448,12 +448,12 @@ DLog_Columns<unsigned_char,char_const_*,unsigned___int64,char_const_*,unsigned__
 
 // 140475A30  DLog_Columns<unsigned___int64>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.h:536)
 
-bool __cdecl DLog_Columns<unsigned___int64>(DLogContext *param_1,char *param_2,ulong64 param_3)
+bool __cdecl DLog_Columns<unsigned___int64>(DLogContext *context,char *name,ulong64 value)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt64(param_1,param_2,param_3);
+  bVar1 = DLog_UInt64(context,name,value);
   return bVar1;
 }
 
@@ -462,14 +462,14 @@ bool __cdecl DLog_Columns<unsigned___int64>(DLogContext *param_1,char *param_2,u
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,ulong64 param_3,char *param_4,ulong64 param_5)
+          (DLogContext *context,char *name,ulong64 value,char *<args_0>,ulong64 <args_1>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt64(param_1,param_2,param_3);
+  bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
       return true;
     }
@@ -482,25 +482,25 @@ DLog_Columns<unsigned___int64,char_const_*,unsigned___int64>
 
 bool __cdecl
 DLog_Event<char_const_*,unsigned_char,char_const_*,unsigned_char,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,char *param_3,uchar param_4,char *param_5,
-          uchar param_6,char *param_7,ulong64 param_8,char *param_9,ulong64 param_10)
+          (DLogContext *context,char *name,char *<args_0>,uchar <args_1>,char *<args_2>,
+          uchar <args_3>,char *<args_4>,ulong64 <args_5>,char *<args_6>,ulong64 <args_7>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_UInt8(param_1,param_3,param_4), bVar1)) &&
-        (bVar1 = DLog_UInt8(param_1,param_5,param_6), bVar1)) &&
-       ((bVar1 = DLog_UInt64(param_1,param_7,param_8), bVar1 &&
-        (bVar1 = DLog_UInt64(param_1,param_9,param_10), bVar1)))) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_UInt8(context,<args_0>,<args_1>), bVar1)) &&
+        (bVar1 = DLog_UInt8(context,<args_2>,<args_3>), bVar1)) &&
+       ((bVar1 = DLog_UInt64(context,<args_4>,<args_5>), bVar1 &&
+        (bVar1 = DLog_UInt64(context,<args_6>,<args_7>), bVar1)))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }

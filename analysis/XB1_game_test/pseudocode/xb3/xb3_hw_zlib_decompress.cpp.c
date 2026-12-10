@@ -53,36 +53,36 @@ void __cdecl XB3_HwZlib_Init(void)
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
 void __cdecl
-XB3_HwZlib_DecompressAsync(XB3_HwZlib_Context *param_1,void *param_2,ulong64 param_3,void *param_4)
+XB3_HwZlib_DecompressAsync(XB3_HwZlib_Context *context,void *in,ulong64 inSize,void *out)
 
 {
   uint uVar1;
   ulong64 uVar2;
   int iVar3;
-  char *pcVar4;
+  char *expr;
   
-  if (param_2 == (void *)0x0) {
+  if (in == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_hw_zlib_decompress.cpp",0x27,
                        ASSERT_TYPE_ASSERT,"(in)","%s");
   }
-  if (param_4 == (void *)0x0) {
+  if (out == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_hw_zlib_decompress.cpp",0x28,
                        ASSERT_TYPE_ASSERT,"(out)","%s");
   }
-  if (((ulonglong)param_2 & 3) != 0) {
+  if (((ulonglong)in & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_hw_zlib_decompress.cpp",0x29,
                        ASSERT_TYPE_ASSERT,"(IsAligned( in, 4 ))","%s");
   }
-  if (((ulonglong)param_4 & 3) == 0) {
-    if (param_3 == 0) {
-      pcVar4 = "(inSize)";
+  if (((ulonglong)out & 3) == 0) {
+    if (inSize == 0) {
+      expr = "(inSize)";
       iVar3 = 0x2b;
     }
     else {
-      if (param_3 < 0x400001) {
+      if (inSize < 0x400001) {
         do {
         } while (s_xb3HwZlibGlob.titleSuspended);
         LOCK();
@@ -91,25 +91,25 @@ XB3_HwZlib_DecompressAsync(XB3_HwZlib_Context *param_1,void *param_2,ulong64 par
           s_xb3HwZlibGlob.dma2DecompressCount = s_xb3HwZlibGlob.dma2DecompressCount + 1;
           ProfLoad_DB_Begin("LZDecompressMemory");
           Sys_EnterCriticalSection(CRITSECT_GFX_COPY_QUEUE);
-          param_1->fence = 0;
-          *(undefined8 *)&param_1->dmaErrorCodeIndex = 0;
+          context->fence = 0;
+          *(undefined8 *)&context->dmaErrorCodeIndex = 0;
           uVar1 = s_xb3HwZlibGlob.dmaErrorCodeNextIndex;
-          param_1->dmaErrorCodeIndex = s_xb3HwZlibGlob.dmaErrorCodeNextIndex;
+          context->dmaErrorCodeIndex = s_xb3HwZlibGlob.dmaErrorCodeNextIndex;
           s_xb3HwZlibGlob.dmaErrorCodes[uVar1] = 0xcd;
           s_xb3HwZlibGlob.dmaErrorCodeNextIndex = s_xb3HwZlibGlob.dmaErrorCodeNextIndex + 1 & 0x3fff
           ;
           if (g_dx.copyCommandList != (ID3D12XboxDmaCommandList *)0x0) {
             iVar3 = (**(code **)(*(longlong *)g_dx.copyCommandList + 0xd8))
-                              (g_dx.copyCommandList,param_4,param_2,param_3);
+                              (g_dx.copyCommandList,out,in,inSize);
             if (iVar3 < 0) {
               R_ErrorDescription(iVar3);
               Sys_Error((ObfuscateErrorText)0x1441e4220);
             }
             (**(code **)(*(longlong *)g_dx.copyCommandList + 0xd0))
                       (g_dx.copyCommandList,
-                       s_xb3HwZlibGlob.dmaErrorCodes + param_1->dmaErrorCodeIndex);
+                       s_xb3HwZlibGlob.dmaErrorCodes + context->dmaErrorCodeIndex);
             uVar2 = R_FlushCopyCommandList();
-            param_1->fence = uVar2;
+            context->fence = uVar2;
             Sys_LeaveCriticalSection(CRITSECT_GFX_COPY_QUEUE);
             ProfLoad_DB_End();
             return;
@@ -126,11 +126,11 @@ XB3_HwZlib_DecompressAsync(XB3_HwZlib_Context *param_1,void *param_2,ulong64 par
                            "%s <= %s\n\t%i, %i");
       }
       iVar3 = 0x2c;
-      pcVar4 = "(inSize <= 4 * MB)";
+      expr = "(inSize <= 4 * MB)";
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_hw_zlib_decompress.cpp",iVar3
-                       ,ASSERT_TYPE_ASSERT,pcVar4,"%s");
+                       ,ASSERT_TYPE_ASSERT,expr,"%s");
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_hw_zlib_decompress.cpp",0x2a,
@@ -140,12 +140,12 @@ XB3_HwZlib_DecompressAsync(XB3_HwZlib_Context *param_1,void *param_2,ulong64 par
 
 // 1419DE290  XB3_HwZlib_IsDecompressAsyncDone  (xb3/xb3_hw_zlib_decompress.cpp:83)
 
-bool __cdecl XB3_HwZlib_IsDecompressAsyncDone(XB3_HwZlib_Context *param_1)
+bool __cdecl XB3_HwZlib_IsDecompressAsyncDone(XB3_HwZlib_Context *context)
 
 {
   int iVar1;
   
-  iVar1 = R_CopyCommandListFencePending(&param_1->fence);
+  iVar1 = R_CopyCommandListFencePending(&context->fence);
   return iVar1 == 0;
 }
 
@@ -157,7 +157,7 @@ bool __cdecl XB3_HwZlib_IsDecompressAsyncDone(XB3_HwZlib_Context *param_1)
 
 /* WARNING: Removing unreachable block (ram,0x0001419de379) */
 
-uint __cdecl XB3_HwZlib_WaitAndFinishDecompressAsync(XB3_HwZlib_Context *param_1)
+uint __cdecl XB3_HwZlib_WaitAndFinishDecompressAsync(XB3_HwZlib_Context *context)
 
 {
   int iVar1;
@@ -168,17 +168,17 @@ uint __cdecl XB3_HwZlib_WaitAndFinishDecompressAsync(XB3_HwZlib_Context *param_1
                        ASSERT_TYPE_ASSERT,"( s_xb3HwZlibGlob.dma2DecompressCount ) > ( 0 )",
                        "%s > %s\n\t%i, %i");
   }
-  iVar1 = R_CopyCommandListFencePending(&param_1->fence);
+  iVar1 = R_CopyCommandListFencePending(&context->fence);
   if (iVar1 != 0) {
     ProfLoad_DB_Begin("LZDecompressMemory Wait");
-    R_WaitCopyCommandListFence(param_1->fence);
+    R_WaitCopyCommandListFence(context->fence);
     ProfLoad_DB_End();
   }
   LOCK();
   s_xb3HwZlibGlob.dma2DecompressCount = s_xb3HwZlibGlob.dma2DecompressCount + -1;
   UNLOCK();
-  if (param_1->dmaErrorCodeIndex < 0x4000) {
-    return s_xb3HwZlibGlob.dmaErrorCodes[param_1->dmaErrorCodeIndex];
+  if (context->dmaErrorCodeIndex < 0x4000) {
+    return s_xb3HwZlibGlob.dmaErrorCodes[context->dmaErrorCodeIndex];
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_hw_zlib_decompress.cpp",0x65,
@@ -199,7 +199,7 @@ uint __cdecl XB3_HwZlib_WaitAndFinishDecompressAsync(XB3_HwZlib_Context *param_1
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Removing unreachable block (ram,0x0001419ddb3a) */
 
-uint __cdecl XB3_HwZlib_Decompress(void *param_1,ulong64 param_2,void *param_3)
+uint __cdecl XB3_HwZlib_Decompress(void *in,ulong64 inSize,void *out)
 
 {
   int iVar1;
@@ -208,7 +208,7 @@ uint __cdecl XB3_HwZlib_Decompress(void *param_1,ulong64 param_2,void *param_3)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  XB3_HwZlib_DecompressAsync(&local_28,param_1,param_2,param_3);
+  XB3_HwZlib_DecompressAsync(&local_28,in,inSize,out);
   if (s_xb3HwZlibGlob.dma2DecompressCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_hw_zlib_decompress.cpp",0x5a,
@@ -241,21 +241,21 @@ uint __cdecl XB3_HwZlib_Decompress(void *param_1,ulong64 param_2,void *param_3)
 // global s_xb3HwZlibGlob 150a688bc HighGlobal long (4)
 // global s_xb3HwZlibGlob 150a688b8 HighGlobal bool (1)
 
-void __cdecl XB3_HwZlib_GetStatus(bool *param_1,bool *param_2)
+void __cdecl XB3_HwZlib_GetStatus(bool *outBusy,bool *outTitleSuspended)
 
 {
-  if (param_1 == (bool *)0x0) {
+  if (outBusy == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_hw_zlib_decompress.cpp",0x75,
                        ASSERT_TYPE_ASSERT,"(outBusy)","%s");
   }
-  if (param_2 == (bool *)0x0) {
+  if (outTitleSuspended == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_hw_zlib_decompress.cpp",0x76,
                        ASSERT_TYPE_ASSERT,"(outTitleSuspended)","%s");
   }
-  *param_1 = 0 < s_xb3HwZlibGlob.dma2DecompressCount;
-  *param_2 = s_xb3HwZlibGlob.titleSuspended;
+  *outBusy = 0 < s_xb3HwZlibGlob.dma2DecompressCount;
+  *outTitleSuspended = s_xb3HwZlibGlob.titleSuspended;
   return;
 }
 

@@ -2,7 +2,7 @@
 
 // 1438776B0  jpeg_fdct_ifast  (<external>/workspace/iw8/code_source/libs/libjpeg/jfdctfst.c:115)
 
-void __cdecl jpeg_fdct_ifast(int *param_1)
+void __cdecl jpeg_fdct_ifast(int *data)
 
 {
   int *piVar1;
@@ -20,7 +20,7 @@ void __cdecl jpeg_fdct_ifast(int *param_1)
   
   lVar10 = 2;
   lVar11 = 2;
-  piVar1 = param_1 + 2;
+  piVar1 = data + 2;
   do {
     iVar6 = piVar1[-2] + piVar1[5];
     iVar12 = piVar1[-2] - piVar1[5];
@@ -136,7 +136,7 @@ void __cdecl jpeg_fdct_ifast(int *param_1)
     lVar11 = lVar11 + -1;
     piVar1 = piVar1 + 0x20;
   } while (lVar11 != 0);
-  piVar1 = param_1 + 0x10;
+  piVar1 = data + 0x10;
   do {
     iVar6 = piVar1[0x28] + piVar1[-0x10];
     iVar12 = piVar1[-0x10] - piVar1[0x28];

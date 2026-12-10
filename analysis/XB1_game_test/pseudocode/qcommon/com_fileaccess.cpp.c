@@ -2,24 +2,24 @@
 
 // 1413A1660  FS_FileRead  (qcommon/com_fileaccess.cpp:84)
 
-long64 __cdecl FS_FileRead(void *param_1,ulong64 param_2,sysFileHandle_t param_3)
+long64 __cdecl FS_FileRead(void *ptr,ulong64 len,sysFileHandle_t stream)
 
 {
   ulong nNumberOfBytesToRead;
   uint local_res10 [2];
   
-  if (0xffffffff < param_2) {
+  if (0xffffffff < len) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files_wrapper_ms.h",
                        0x191,ASSERT_TYPE_ASSERT,"(len <= 0xffffffffui32)","%s");
   }
-  if (0x7fffffffffffffff < param_2) {
+  if (0x7fffffffffffffff < len) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files_wrapper_ms.h",
                        0x192,ASSERT_TYPE_ASSERT,"(len <= FILEPOS_MAX)","%s");
   }
-  nNumberOfBytesToRead = truncate_cast<unsigned_long,unsigned___int64>(param_2);
-  ReadFile((HANDLE)param_3.handle,param_1,nNumberOfBytesToRead,local_res10,(LPOVERLAPPED)0x0);
+  nNumberOfBytesToRead = truncate_cast<unsigned_long,unsigned___int64>(len);
+  ReadFile((HANDLE)stream.handle,ptr,nNumberOfBytesToRead,local_res10,(LPOVERLAPPED)0x0);
   if (0x7fffffffffffffff < (ulonglong)local_res10[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files_wrapper_ms.h",
@@ -31,24 +31,24 @@ long64 __cdecl FS_FileRead(void *param_1,ulong64 param_2,sysFileHandle_t param_3
 
 // 1413A1B20  FS_FileWrite  (qcommon/com_fileaccess.cpp:97)
 
-long64 __cdecl FS_FileWrite(void *param_1,ulong64 param_2,sysFileHandle_t param_3)
+long64 __cdecl FS_FileWrite(void *ptr,ulong64 len,sysFileHandle_t stream)
 
 {
   ulong nNumberOfBytesToWrite;
   uint local_res10 [2];
   
-  if (0xffffffff < param_2) {
+  if (0xffffffff < len) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files_wrapper_ms.h",
                        0x1be,ASSERT_TYPE_ASSERT,"(len <= 0xffffffffui32)","%s");
   }
-  if (0x7fffffffffffffff < param_2) {
+  if (0x7fffffffffffffff < len) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files_wrapper_ms.h",
                        0x1bf,ASSERT_TYPE_ASSERT,"(len <= FILEPOS_MAX)","%s");
   }
-  nNumberOfBytesToWrite = truncate_cast<unsigned_long,unsigned___int64>(param_2);
-  WriteFile((HANDLE)param_3.handle,param_1,nNumberOfBytesToWrite,local_res10,(LPOVERLAPPED)0x0);
+  nNumberOfBytesToWrite = truncate_cast<unsigned_long,unsigned___int64>(len);
+  WriteFile((HANDLE)stream.handle,ptr,nNumberOfBytesToWrite,local_res10,(LPOVERLAPPED)0x0);
   if (0x7fffffffffffffff < (ulonglong)local_res10[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files_wrapper_ms.h",
@@ -63,7 +63,7 @@ long64 __cdecl FS_FileWrite(void *param_1,ulong64 param_2,sysFileHandle_t param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-sysFileHandle_t __cdecl FS_FileOpenWriteReadBinary(char *param_1)
+sysFileHandle_t __cdecl FS_FileOpenWriteReadBinary(char *filename)
 
 {
   sysFileHandle_t sVar1;
@@ -72,7 +72,7 @@ sysFileHandle_t __cdecl FS_FileOpenWriteReadBinary(char *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_248;
-  MultiByteToWideChar(0xfde9,0,param_1,-1,local_218,0x100);
+  MultiByteToWideChar(0xfde9,0,filename,-1,local_218,0x100);
   sVar1.handle = CreateFile2(local_218,0xc0000000,0,2);
   return (sysFileHandle_t)sVar1.handle;
 }
@@ -83,7 +83,7 @@ sysFileHandle_t __cdecl FS_FileOpenWriteReadBinary(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-sysFileHandle_t __cdecl FS_FileOpenReadWriteBinary(char *param_1)
+sysFileHandle_t __cdecl FS_FileOpenReadWriteBinary(char *filename)
 
 {
   sysFileHandle_t sVar1;
@@ -92,7 +92,7 @@ sysFileHandle_t __cdecl FS_FileOpenReadWriteBinary(char *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_248;
-  MultiByteToWideChar(0xfde9,0,param_1,-1,local_218,0x100);
+  MultiByteToWideChar(0xfde9,0,filename,-1,local_218,0x100);
   sVar1.handle = CreateFile2(local_218,0xc0000000,0,3);
   return (sysFileHandle_t)sVar1.handle;
 }
@@ -103,7 +103,7 @@ sysFileHandle_t __cdecl FS_FileOpenReadWriteBinary(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-sysFileHandle_t __cdecl FS_FileOpenReadBinary(char *param_1)
+sysFileHandle_t __cdecl FS_FileOpenReadBinary(char *filename)
 
 {
   sysFileHandle_t sVar1;
@@ -112,7 +112,7 @@ sysFileHandle_t __cdecl FS_FileOpenReadBinary(char *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_268;
-  MultiByteToWideChar(0xfde9,0,param_1,-1,local_218,0x100);
+  MultiByteToWideChar(0xfde9,0,filename,-1,local_218,0x100);
   sVar1.handle = CreateFile2(local_218,0x80000000,0,3);
   return (sysFileHandle_t)sVar1.handle;
 }
@@ -123,7 +123,7 @@ sysFileHandle_t __cdecl FS_FileOpenReadBinary(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-sysFileHandle_t __cdecl FS_FileOpenReadText(char *param_1)
+sysFileHandle_t __cdecl FS_FileOpenReadText(char *filename)
 
 {
   sysFileHandle_t sVar1;
@@ -132,7 +132,7 @@ sysFileHandle_t __cdecl FS_FileOpenReadText(char *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_248;
-  MultiByteToWideChar(0xfde9,0,param_1,-1,local_218,0x100);
+  MultiByteToWideChar(0xfde9,0,filename,-1,local_218,0x100);
   sVar1.handle = CreateFile2(local_218,0x80000000,0,3);
   return (sysFileHandle_t)sVar1.handle;
 }
@@ -143,7 +143,7 @@ sysFileHandle_t __cdecl FS_FileOpenReadText(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-sysFileHandle_t __cdecl FS_FileOpenWriteBinary(char *param_1)
+sysFileHandle_t __cdecl FS_FileOpenWriteBinary(char *filename)
 
 {
   sysFileHandle_t sVar1;
@@ -152,7 +152,7 @@ sysFileHandle_t __cdecl FS_FileOpenWriteBinary(char *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_248;
-  MultiByteToWideChar(0xfde9,0,param_1,-1,local_218,0x100);
+  MultiByteToWideChar(0xfde9,0,filename,-1,local_218,0x100);
   sVar1.handle = CreateFile2(local_218,0x40000000,0,2);
   return (sysFileHandle_t)sVar1.handle;
 }
@@ -164,7 +164,7 @@ sysFileHandle_t __cdecl FS_FileOpenWriteBinary(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-sysFileHandle_t __cdecl FS_FileOpenAppendText(char *param_1)
+sysFileHandle_t __cdecl FS_FileOpenAppendText(char *filename)
 
 {
   sysFileHandle_t hFile;
@@ -174,7 +174,7 @@ sysFileHandle_t __cdecl FS_FileOpenAppendText(char *param_1)
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_268;
   Dvar_GetInt_Internal_DebugName(DCONST_DVARINT_logfile,"logfile");
-  MultiByteToWideChar(0xfde9,0,param_1,-1,local_218,0x100);
+  MultiByteToWideChar(0xfde9,0,filename,-1,local_218,0x100);
   hFile.handle = CreateFile2(local_218,0x40000000,1);
   if (hFile.handle != -1) {
     SetFilePointerEx((HANDLE)hFile.handle,(LARGE_INTEGER)0x0,(PLARGE_INTEGER)0x0,2);
@@ -189,7 +189,7 @@ sysFileHandle_t __cdecl FS_FileOpenAppendText(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-sysFileHandle_t __cdecl FS_FileOpenWriteText(char *param_1)
+sysFileHandle_t __cdecl FS_FileOpenWriteText(char *filename)
 
 {
   sysFileHandle_t sVar1;
@@ -199,7 +199,7 @@ sysFileHandle_t __cdecl FS_FileOpenWriteText(char *param_1)
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_268;
   Dvar_GetInt_Internal_DebugName(DCONST_DVARINT_logfile,"logfile");
-  MultiByteToWideChar(0xfde9,0,param_1,-1,local_218,0x100);
+  MultiByteToWideChar(0xfde9,0,filename,-1,local_218,0x100);
   sVar1.handle = CreateFile2(local_218,0x40000000,1);
   return (sysFileHandle_t)sVar1.handle;
 }
@@ -210,7 +210,7 @@ sysFileHandle_t __cdecl FS_FileOpenWriteText(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl FS_FileRotate(char *param_1)
+int __cdecl FS_FileRotate(char *filename)
 
 {
   LONG LVar1;
@@ -230,7 +230,7 @@ int __cdecl FS_FileRotate(char *param_1)
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_6a8;
   iVar6 = -1;
-  MultiByteToWideChar(0xfde9,0,param_1,-1,local_218,0x100);
+  MultiByteToWideChar(0xfde9,0,filename,-1,local_218,0x100);
   iVar4 = 0;
   uVar5 = 0;
   pvVar3 = FindFirstFileExW(local_218,FindExInfoBasic,local_668,FindExSearchNameMatch,(LPVOID)0x0,0)
@@ -271,37 +271,37 @@ int __cdecl FS_FileRotate(char *param_1)
 
 /* void __cdecl FS_FileClose(struct sysFileHandle_t) */
 
-void __cdecl FS_FileClose(sysFileHandle_t param_1)
+void __cdecl FS_FileClose(sysFileHandle_t stream)
 
 {
                     /* WARNING: Could not recover jumptable at 0x0001413a1090. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  CloseHandle((HANDLE)param_1.handle);
+  CloseHandle((HANDLE)stream.handle);
   return;
 }
 
 
 // 1413A1A10  FS_FileSeek  (qcommon/com_fileaccess.cpp:317)
 
-int __cdecl FS_FileSeek(sysFileHandle_t param_1,long64 param_2,int param_3)
+int __cdecl FS_FileSeek(sysFileHandle_t file,long64 offset,int whence)
 
 {
   BOOL BVar1;
   DWORD dwMoveMethod;
   
   dwMoveMethod = 0;
-  if (param_3 == 0) {
+  if (whence == 0) {
     dwMoveMethod = 1;
   }
-  else if (param_3 == 1) {
+  else if (whence == 1) {
     dwMoveMethod = 2;
   }
-  else if (param_3 != 2) {
+  else if (whence != 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files_wrapper_ms.h",
                        0x146,ASSERT_TYPE_ASSERT,"","Bad origin %i in FS_Seek");
   }
-  BVar1 = SetFilePointerEx((HANDLE)param_1.handle,(LARGE_INTEGER)param_2,(PLARGE_INTEGER)0x0,
+  BVar1 = SetFilePointerEx((HANDLE)file.handle,(LARGE_INTEGER)offset,(PLARGE_INTEGER)0x0,
                            dwMoveMethod);
   return (int)(BVar1 == 0);
 }
@@ -309,13 +309,13 @@ int __cdecl FS_FileSeek(sysFileHandle_t param_1,long64 param_2,int param_3)
 
 // 1413A1AB0  FS_FileTell  (qcommon/com_fileaccess.cpp:323)
 
-long64 __cdecl FS_FileTell(sysFileHandle_t param_1)
+long64 __cdecl FS_FileTell(sysFileHandle_t file)
 
 {
   BOOL BVar1;
   LARGE_INTEGER local_res18 [2];
   
-  BVar1 = SetFilePointerEx((HANDLE)param_1.handle,(LARGE_INTEGER)0x0,local_res18,1);
+  BVar1 = SetFilePointerEx((HANDLE)file.handle,(LARGE_INTEGER)0x0,local_res18,1);
   if (BVar1 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_files_wrapper_ms.h",
@@ -327,13 +327,13 @@ long64 __cdecl FS_FileTell(sysFileHandle_t param_1)
 
 // 1413A10A0  FS_FileGetFileSize  (qcommon/com_fileaccess.cpp:335)
 
-long64 __cdecl FS_FileGetFileSize(sysFileHandle_t param_1)
+long64 __cdecl FS_FileGetFileSize(sysFileHandle_t file)
 
 {
   BOOL BVar1;
   LARGE_INTEGER local_res10 [3];
   
-  BVar1 = GetFileSizeEx((HANDLE)param_1.handle,local_res10);
+  BVar1 = GetFileSizeEx((HANDLE)file.handle,local_res10);
   if (BVar1 == 0) {
     local_res10[0].QuadPart = -1;
   }
@@ -343,7 +343,7 @@ long64 __cdecl FS_FileGetFileSize(sysFileHandle_t param_1)
 
 // 1413A1C80  swprintf_s  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/ucrt/inc/corecrt_wstdio.h:1536)
 
-int __cdecl swprintf_s(wchar_t *param_1,ulong64 param_2,wchar_t *param_3)
+int __cdecl swprintf_s(wchar_t *_Buffer,ulong64 _BufferCount,wchar_t *_Format)
 
 {
   int iVar1;
@@ -351,7 +351,7 @@ int __cdecl swprintf_s(wchar_t *param_1,ulong64 param_2,wchar_t *param_3)
   undefined1 local_res20 [8];
   
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vswprintf_s(*puVar2,param_1,param_2,param_3,0,local_res20);
+  iVar1 = __stdio_common_vswprintf_s(*puVar2,_Buffer,_BufferCount,_Format,0,local_res20);
   if (iVar1 < 0) {
     iVar1 = -1;
   }

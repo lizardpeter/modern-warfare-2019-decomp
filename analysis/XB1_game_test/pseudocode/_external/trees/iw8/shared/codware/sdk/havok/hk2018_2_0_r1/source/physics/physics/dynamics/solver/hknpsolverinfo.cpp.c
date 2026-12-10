@@ -34,14 +34,14 @@ hknpSolverInfo * __thiscall hknpSolverInfo::hknpSolverInfo(hknpSolverInfo *this)
 // 142F664D0  setMaxTimDistance  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/solver/hknpsolverinfo.cpp:29)
 // global hkSse_floatTwo 144575c50 HighGlobal uint[4] (16)
 
-void __thiscall hknpSolverInfo::setMaxTimDistance(hknpSolverInfo *this,float param_1)
+void __thiscall hknpSolverInfo::setMaxTimDistance(hknpSolverInfo *this,float d)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   
-  auVar2 = vshufps_avx(ZEXT416((uint)(32767.0 / param_1)),ZEXT416((uint)(32767.0 / param_1)),0);
+  auVar2 = vshufps_avx(ZEXT416((uint)(32767.0 / d)),ZEXT416((uint)(32767.0 / d)),0);
   auVar1 = vrcpps_avx(auVar2);
   *(undefined1 (*) [16])(this->m_distanceToLinearTim).m_real.m128_f32 = auVar2;
   auVar3._0_4_ = auVar2._0_4_ * auVar1._0_4_;
@@ -59,7 +59,7 @@ void __thiscall hknpSolverInfo::setMaxTimDistance(hknpSolverInfo *this,float par
 
 // 142F667E0  setTauAndDamping  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/solver/hknpsolverinfo.cpp:35)
 
-void __thiscall hknpSolverInfo::setTauAndDamping(hknpSolverInfo *this,float param_1,float param_2)
+void __thiscall hknpSolverInfo::setTauAndDamping(hknpSolverInfo *this,float tau,float damping)
 
 {
   float fVar1;
@@ -72,18 +72,18 @@ void __thiscall hknpSolverInfo::setTauAndDamping(hknpSolverInfo *this,float para
   undefined1 auVar7 [16];
   undefined1 auVar8 [16];
   
-  auVar8._0_4_ = param_2 / param_1;
+  auVar8._0_4_ = damping / tau;
   auVar8._4_12_ = in_register_00001284._0_12_;
   auVar7._4_8_ = SUB128(ZEXT812(0),4);
-  auVar7._0_4_ = param_2;
+  auVar7._0_4_ = damping;
   auVar7._12_4_ = 0;
-  this->m_tau = param_1;
-  fVar1 = param_1 * 0.5;
-  this->m_dampDivFrictionTau = param_2 / fVar1;
-  fVar2 = (1.0 / param_2) * param_1;
+  this->m_tau = tau;
+  fVar1 = tau * 0.5;
+  this->m_dampDivFrictionTau = damping / fVar1;
+  fVar2 = (1.0 / damping) * tau;
   _Var3 = (__m128)vshufps_avx(auVar7,auVar7,0);
   this->m_frictionTau = fVar1;
-  fVar1 = (1.0 / param_2) * fVar1;
+  fVar1 = (1.0 / damping) * fVar1;
   fVar4 = (this->m_subStepInvDeltaTime).m_real.m128_f32[0];
   auVar5 = vshufps_avx(ZEXT416((uint)fVar2),ZEXT416((uint)fVar2),0);
   (this->m_damping).m_real = _Var3;
@@ -115,8 +115,8 @@ void __thiscall hknpSolverInfo::setTauAndDamping(hknpSolverInfo *this,float para
 
 void __thiscall
 hknpSolverInfo::setStepInfo
-          (hknpSolverInfo *this,hkVector4f *param_1,float param_2,float param_3,int param_4,
-          int param_5)
+          (hknpSolverInfo *this,hkVector4f *gravity,float dt,float followingStepMaxDt,
+          int numSubsteps,int numMicrosteps)
 
 {
   float fVar1;
@@ -136,18 +136,18 @@ hknpSolverInfo::setStepInfo
   float fVar15;
   undefined1 auVar16 [16];
   
-  this->m_invNumMicroSteps = 1.0 / (float)param_5;
+  this->m_invNumMicroSteps = 1.0 / (float)numMicrosteps;
   auVar7._4_12_ = SUB1612(ZEXT416(0) << 0x60,4);
-  auVar7._0_4_ = param_2;
+  auVar7._0_4_ = dt;
   auVar8 = vshufps_avx(auVar7,auVar7,0);
-  auVar9 = vshufps_avx(ZEXT416((uint)(1.0 / param_2)),ZEXT416((uint)(1.0 / param_2)),0);
+  auVar9 = vshufps_avx(ZEXT416((uint)(1.0 / dt)),ZEXT416((uint)(1.0 / dt)),0);
   auVar7 = *(undefined1 (*) [16])(this->m_prevStepIntegrationDeltaTime).m_real.m128_f32;
   auVar16._0_12_ = ZEXT812(0);
   auVar16._12_4_ = 0;
   auVar2 = vcmpss_avx(auVar7,auVar16,4);
-  this->m_numMicroSteps = param_5;
-  this->m_numSteps = param_4;
-  this->m_invNumSteps = 1.0 / (float)param_4;
+  this->m_numMicroSteps = numMicrosteps;
+  this->m_numSteps = numSubsteps;
+  this->m_invNumSteps = 1.0 / (float)numSubsteps;
   *(undefined1 (*) [16])(this->m_deltaTime).m_real.m128_f32 = auVar8;
   *(undefined1 (*) [16])(this->m_invDeltaTime).m_real.m128_f32 = auVar9;
   fVar1 = auVar8._0_4_;
@@ -165,34 +165,34 @@ hknpSolverInfo::setStepInfo
     _Var11._12_4_ = auVar7._12_4_ * auVar2._12_4_ * auVar8._12_4_;
   }
   (this->m_deltaTimeChangeRatio).m_real = _Var11;
-  (this->m_followingStepMaxDeltaTime).m_real.m128_f32[0] = param_3;
-  (this->m_followingStepMaxDeltaTime).m_real.m128_f32[1] = param_3;
-  (this->m_followingStepMaxDeltaTime).m_real.m128_f32[2] = param_3;
-  (this->m_followingStepMaxDeltaTime).m_real.m128_f32[3] = param_3;
-  if (param_3 < fVar1) {
+  (this->m_followingStepMaxDeltaTime).m_real.m128_f32[0] = followingStepMaxDt;
+  (this->m_followingStepMaxDeltaTime).m_real.m128_f32[1] = followingStepMaxDt;
+  (this->m_followingStepMaxDeltaTime).m_real.m128_f32[2] = followingStepMaxDt;
+  (this->m_followingStepMaxDeltaTime).m_real.m128_f32[3] = followingStepMaxDt;
+  if (followingStepMaxDt < fVar1) {
     *(undefined1 (*) [16])(this->m_followingStepMaxDeltaTime).m_real.m128_f32 = auVar8;
   }
-  auVar7 = vshufps_avx(ZEXT416((uint)(float)param_4),ZEXT416((uint)(float)param_4),0);
+  auVar7 = vshufps_avx(ZEXT416((uint)(float)numSubsteps),ZEXT416((uint)(float)numSubsteps),0);
   fVar15 = auVar7._0_4_ * auVar9._0_4_;
   (this->m_subStepInvDeltaTime).m_real.m128_f32[0] = fVar15;
   (this->m_subStepInvDeltaTime).m_real.m128_f32[1] = auVar7._4_4_ * auVar9._4_4_;
   (this->m_subStepInvDeltaTime).m_real.m128_f32[2] = auVar7._8_4_ * auVar9._8_4_;
   (this->m_subStepInvDeltaTime).m_real.m128_f32[3] = auVar7._12_4_ * auVar9._12_4_;
-  auVar7 = ZEXT416((uint)((1.0 / (float)param_4) * param_2));
+  auVar7 = ZEXT416((uint)((1.0 / (float)numSubsteps) * dt));
   auVar7 = vshufps_avx(auVar7,auVar7,0);
   *(undefined1 (*) [16])(this->m_subStepDeltaTime).m_real.m128_f32 = auVar7;
-  fVar3 = (param_1->m_quad).m128_f32[1];
-  fVar4 = (param_1->m_quad).m128_f32[2];
-  fVar5 = (param_1->m_quad).m128_f32[3];
+  fVar3 = (gravity->m_quad).m128_f32[1];
+  fVar4 = (gravity->m_quad).m128_f32[2];
+  fVar5 = (gravity->m_quad).m128_f32[3];
   (this->m_globalAccelerationPerSubStep).m_quad.m128_f32[0] =
-       auVar7._0_4_ * (param_1->m_quad).m128_f32[0];
+       auVar7._0_4_ * (gravity->m_quad).m128_f32[0];
   (this->m_globalAccelerationPerSubStep).m_quad.m128_f32[1] = auVar7._4_4_ * fVar3;
   (this->m_globalAccelerationPerSubStep).m_quad.m128_f32[2] = auVar7._8_4_ * fVar4;
   (this->m_globalAccelerationPerSubStep).m_quad.m128_f32[3] = auVar7._12_4_ * fVar5;
-  _Var14._0_4_ = fVar1 * (param_1->m_quad).m128_f32[0];
-  _Var14._4_4_ = auVar8._4_4_ * (param_1->m_quad).m128_f32[1];
-  _Var14._8_4_ = auVar8._8_4_ * (param_1->m_quad).m128_f32[2];
-  _Var14._12_4_ = auVar8._12_4_ * (param_1->m_quad).m128_f32[3];
+  _Var14._0_4_ = fVar1 * (gravity->m_quad).m128_f32[0];
+  _Var14._4_4_ = auVar8._4_4_ * (gravity->m_quad).m128_f32[1];
+  _Var14._8_4_ = auVar8._8_4_ * (gravity->m_quad).m128_f32[2];
+  _Var14._12_4_ = auVar8._12_4_ * (gravity->m_quad).m128_f32[3];
   (this->m_globalAccelerationPerStep).m_quad = _Var14;
   auVar2 = vdpps_avx((undefined1  [16])_Var14,(undefined1  [16])_Var14,0x7f);
   auVar7 = vrsqrtps_avx(auVar2);
@@ -224,7 +224,7 @@ hknpSolverInfo::setStepInfo
   auVar8._4_12_ = SUB1612(auVar2 << 0x40,4);
   _Var11 = (__m128)vshufps_avx(auVar8,auVar8,0);
   (this->m_frictionRhsFactor).m_real = _Var11;
-  auVar2 = vdpps_avx((undefined1  [16])param_1->m_quad,(undefined1  [16])param_1->m_quad,0x7f);
+  auVar2 = vdpps_avx((undefined1  [16])gravity->m_quad,(undefined1  [16])gravity->m_quad,0x7f);
   auVar7 = vrsqrtps_avx(auVar2);
   fVar1 = auVar7._0_4_;
   fVar3 = auVar7._4_4_;

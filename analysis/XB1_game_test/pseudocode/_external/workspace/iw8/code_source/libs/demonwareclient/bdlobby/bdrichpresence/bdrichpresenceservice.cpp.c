@@ -6,11 +6,11 @@
 
 bdRichPresenceService * __thiscall
 bdRichPresenceService::bdRichPresenceService
-          (bdRichPresenceService *this,bdRemoteTaskManager *param_1,char *param_2)
+          (bdRichPresenceService *this,bdRemoteTaskManager *remoteTaskManager,char *context)
 
 {
-  this->m_remoteTaskManager = param_1;
-  bdStrlcpy(this->m_context,param_2,0x10);
+  this->m_remoteTaskManager = remoteTaskManager;
+  bdStrlcpy(this->m_context,context,0x10);
   return this;
 }
 
@@ -31,19 +31,20 @@ void __thiscall bdRichPresenceService::~bdRichPresenceService(bdRichPresenceServ
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdRichPresenceService::setRichPresence(bdRichPresenceService *this,bdRichPresenceData *param_1)
+bdRichPresenceService::setRichPresence
+          (bdRichPresenceService *this,bdRichPresenceData *richPresenceData)
 
 {
   longlong in_R8;
   bdTaskParams local_58;
   
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)richPresenceData = 0;
   bdTaskParams::bdTaskParams(&local_58,'D','\x03',0x400,0xffff);
   bdTaskParams::addContext(&local_58,this->m_context);
   bdBufferParams::addSerializable((bdBufferParams *)&local_58,(bdSerializable *)(in_R8 + 0x10));
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_58);
+  startTask(this,(bdReference<bdRemoteTask> *)richPresenceData,&local_58);
   bdTaskParams::~bdTaskParams(&local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)richPresenceData;
 }
 
 
@@ -53,18 +54,18 @@ bdRichPresenceService::setRichPresence(bdRichPresenceService *this,bdRichPresenc
 
 bdReference<bdRemoteTask> __thiscall
 bdRichPresenceService::getRichPresence
-          (bdRichPresenceService *this,bdUserAccountID *param_1,bdRichPresenceData *param_2,
-          uint param_3)
+          (bdRichPresenceService *this,bdUserAccountID *userAccountIDs,bdRichPresenceData *results,
+          uint maxNumResults)
 
 {
   char cVar1;
   bool bVar2;
-  bdSerializable *pbVar3;
-  ulonglong uVar4;
-  char *pcVar5;
-  undefined7 uVar6;
+  bdSerializable *param;
+  ulonglong uVar3;
+  char *pcVar4;
+  undefined7 uVar5;
   undefined4 in_register_0000008c;
-  bdTaskResult *pbVar7;
+  bdTaskResult *pbVar6;
   uint in_stack_00000028;
   undefined1 local_68 [16];
   bool local_58;
@@ -74,37 +75,37 @@ bdRichPresenceService::getRichPresence
   bdTaskResult *local_38;
   bdTaskResult **local_30;
   
-  pbVar7 = (bdTaskResult *)CONCAT44(in_register_0000008c,param_3);
-  *(undefined8 *)param_1 = 0;
-  bdHandleAssert(param_2 != (bdRichPresenceData *)0x0,"(userAccountIDs != BD_NULL)",
+  pbVar6 = (bdTaskResult *)CONCAT44(in_register_0000008c,maxNumResults);
+  *(undefined8 *)userAccountIDs = 0;
+  bdHandleAssert(results != (bdRichPresenceData *)0x0,"(userAccountIDs != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
                  ,"bdRichPresenceService::getRichPresence",0x2c,
                  "Cannot call getRichPresence() with a NULL userAccountIDs");
-  bdHandleAssert(pbVar7 != (bdTaskResult *)0x0,"(results != BD_NULL)",
+  bdHandleAssert(pbVar6 != (bdTaskResult *)0x0,"(results != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
                  ,"bdRichPresenceService::getRichPresence",0x2d,
                  "Cannot call getRichPresence() with a NULL results");
-  uVar4 = (ulonglong)in_stack_00000028;
-  pcVar5 = 
+  uVar3 = (ulonglong)in_stack_00000028;
+  pcVar4 = 
   "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
   ;
   bdHandleAssert(in_stack_00000028 != 0,"(maxNumResults > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
                  ,"bdRichPresenceService::getRichPresence",0x2e,
                  "Cannot call getRichPresence() with zero maxNumResults");
-  if (param_2 == (bdRichPresenceData *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (results == (bdRichPresenceData *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
   }
-  if (pbVar7 == (bdTaskResult *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (pbVar6 == (bdTaskResult *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
   }
   if (in_stack_00000028 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
   }
-  uVar6 = (undefined7)((ulonglong)pcVar5 >> 8);
+  uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'D','\x04',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_68,this->m_context);
-  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar6,1));
+  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar5,1));
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
@@ -118,12 +119,12 @@ bdRichPresenceService::getRichPresence
   }
 LAB_1436d081a:
   if (in_stack_00000028 != 0) {
-    pbVar3 = (bdSerializable *)&param_2->field_0x10;
+    param = (bdSerializable *)&results->field_0x10;
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)local_68,pbVar3);
-      pbVar3 = (bdSerializable *)&pbVar3[2].field_0x8;
-      uVar4 = uVar4 - 1;
-    } while (uVar4 != 0);
+      bdBufferParams::addSerializable((bdBufferParams *)local_68,param);
+      param = (bdSerializable *)&param[2].field_0x8;
+      uVar3 = uVar3 - 1;
+    } while (uVar3 != 0);
   }
   if ((local_38 != (bdTaskResult *)0x0) || (local_30 != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -131,12 +132,12 @@ LAB_1436d081a:
                  ,"bdTaskParams::bindResults",0x25,
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58 = false;
-    pbVar7 = local_38;
+    pbVar6 = local_38;
   }
-  local_38 = pbVar7;
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_68);
+  local_38 = pbVar6;
+  startTask(this,(bdReference<bdRemoteTask> *)userAccountIDs,(bdTaskParams *)local_68);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
 }
 
 
@@ -146,18 +147,18 @@ LAB_1436d081a:
 
 bdReference<bdRemoteTask> __thiscall
 bdRichPresenceService::getRichPresenceAndSubscribe
-          (bdRichPresenceService *this,bdUserAccountID *param_1,bdRichPresenceData *param_2,
-          uint param_3)
+          (bdRichPresenceService *this,bdUserAccountID *userAccountIDs,bdRichPresenceData *results,
+          uint maxNumResults)
 
 {
   char cVar1;
   bool bVar2;
-  bdSerializable *pbVar3;
-  ulonglong uVar4;
-  char *pcVar5;
-  undefined7 uVar6;
+  bdSerializable *param;
+  ulonglong uVar3;
+  char *pcVar4;
+  undefined7 uVar5;
   undefined4 in_register_0000008c;
-  bdTaskResult *pbVar7;
+  bdTaskResult *pbVar6;
   uint in_stack_00000028;
   undefined1 local_68 [16];
   bool local_58;
@@ -167,37 +168,37 @@ bdRichPresenceService::getRichPresenceAndSubscribe
   bdTaskResult *local_38;
   bdTaskResult **local_30;
   
-  pbVar7 = (bdTaskResult *)CONCAT44(in_register_0000008c,param_3);
-  *(undefined8 *)param_1 = 0;
-  bdHandleAssert(param_2 != (bdRichPresenceData *)0x0,"(userAccountIDs != BD_NULL)",
+  pbVar6 = (bdTaskResult *)CONCAT44(in_register_0000008c,maxNumResults);
+  *(undefined8 *)userAccountIDs = 0;
+  bdHandleAssert(results != (bdRichPresenceData *)0x0,"(userAccountIDs != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
                  ,"bdRichPresenceService::getRichPresenceAndSubscribe",0x43,
                  "Cannot call getRichPresenceAndSubscribe() with a NULL userAccountIDs");
-  bdHandleAssert(pbVar7 != (bdTaskResult *)0x0,"(results != BD_NULL)",
+  bdHandleAssert(pbVar6 != (bdTaskResult *)0x0,"(results != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
                  ,"bdRichPresenceService::getRichPresenceAndSubscribe",0x44,
                  "Cannot call getRichPresenceAndSubscribe() with a NULL results");
-  uVar4 = (ulonglong)in_stack_00000028;
-  pcVar5 = 
+  uVar3 = (ulonglong)in_stack_00000028;
+  pcVar4 = 
   "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
   ;
   bdHandleAssert(in_stack_00000028 != 0,"(maxNumResults > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
                  ,"bdRichPresenceService::getRichPresenceAndSubscribe",0x45,
                  "Cannot call getRichPresenceAndSubscribe() with zero maxNumResults");
-  if (param_2 == (bdRichPresenceData *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (results == (bdRichPresenceData *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
   }
-  if (pbVar7 == (bdTaskResult *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (pbVar6 == (bdTaskResult *)0x0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
   }
   if (in_stack_00000028 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
   }
-  uVar6 = (undefined7)((ulonglong)pcVar5 >> 8);
+  uVar5 = (undefined7)((ulonglong)pcVar4 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_68,'D','\x05',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_68,this->m_context);
-  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar6,1));
+  cVar1 = (**(code **)(local_68._0_8_ + 8))(local_68,4,CONCAT71(uVar5,1));
   if (cVar1 != '\0') {
     if (local_48 != false) {
       local_44 = local_44 + -1;
@@ -211,12 +212,12 @@ bdRichPresenceService::getRichPresenceAndSubscribe
   }
 LAB_1436d0afa:
   if (in_stack_00000028 != 0) {
-    pbVar3 = (bdSerializable *)&param_2->field_0x10;
+    param = (bdSerializable *)&results->field_0x10;
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)local_68,pbVar3);
-      pbVar3 = (bdSerializable *)&pbVar3[2].field_0x8;
-      uVar4 = uVar4 - 1;
-    } while (uVar4 != 0);
+      bdBufferParams::addSerializable((bdBufferParams *)local_68,param);
+      param = (bdSerializable *)&param[2].field_0x8;
+      uVar3 = uVar3 - 1;
+    } while (uVar3 != 0);
   }
   if ((local_38 != (bdTaskResult *)0x0) || (local_30 != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
@@ -224,12 +225,12 @@ LAB_1436d0afa:
                  ,"bdTaskParams::bindResults",0x25,
                  "bindResults() failed; only specify task result(s) destination ONCE per task.");
     local_58 = false;
-    pbVar7 = local_38;
+    pbVar6 = local_38;
   }
-  local_38 = pbVar7;
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_68);
+  local_38 = pbVar6;
+  startTask(this,(bdReference<bdRemoteTask> *)userAccountIDs,(bdTaskParams *)local_68);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
 }
 
 
@@ -239,17 +240,17 @@ LAB_1436d0afa:
 
 bdReference<bdRemoteTask> __thiscall
 bdRichPresenceService::subscribeToUsers
-          (bdRichPresenceService *this,bdUserAccountID *param_1,uint param_2)
+          (bdRichPresenceService *this,bdUserAccountID *userAccountIDs,uint numUsers)
 
 {
   char cVar1;
   bool bVar2;
-  bdSerializable *pbVar3;
-  ulonglong uVar4;
+  bdSerializable *param;
+  ulonglong uVar3;
   undefined4 in_register_00000084;
-  longlong lVar5;
-  char *pcVar6;
-  undefined7 uVar7;
+  longlong lVar4;
+  char *pcVar5;
+  undefined7 uVar6;
   uint in_R9D;
   undefined1 local_58 [16];
   bool local_48;
@@ -257,30 +258,30 @@ bdRichPresenceService::subscribeToUsers
   bool local_38;
   int local_34;
   
-  lVar5 = CONCAT44(in_register_00000084,param_2);
-  uVar4 = (ulonglong)in_R9D;
-  *(undefined8 *)param_1 = 0;
-  bdHandleAssert(lVar5 != 0,"(userAccountIDs != BD_NULL)",
+  lVar4 = CONCAT44(in_register_00000084,numUsers);
+  uVar3 = (ulonglong)in_R9D;
+  *(undefined8 *)userAccountIDs = 0;
+  bdHandleAssert(lVar4 != 0,"(userAccountIDs != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
                  ,"bdRichPresenceService::subscribeToUsers",0x59,
                  "Cannot call subscribe() with a NULL userAccountIDs");
-  pcVar6 = 
+  pcVar5 = 
   "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
   ;
   bdHandleAssert(in_R9D != 0,"(numUsers > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
                  ,"bdRichPresenceService::subscribeToUsers",0x5a,
                  "Cannot call subscribe() with zero numUsers");
-  if (lVar5 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (lVar4 == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
   }
   if (in_R9D == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
   }
-  uVar7 = (undefined7)((ulonglong)pcVar6 >> 8);
+  uVar6 = (undefined7)((ulonglong)pcVar5 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_58,'D','\x06',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_58,this->m_context);
-  cVar1 = (**(code **)(local_58._0_8_ + 8))(local_58,4,CONCAT71(uVar7,1));
+  cVar1 = (**(code **)(local_58._0_8_ + 8))(local_58,4,CONCAT71(uVar6,1));
   if (cVar1 != '\0') {
     if (local_38 != false) {
       local_34 = local_34 + -1;
@@ -294,16 +295,16 @@ bdRichPresenceService::subscribeToUsers
   }
 LAB_1436d16fe:
   if (in_R9D != 0) {
-    pbVar3 = (bdSerializable *)(lVar5 + 0x10);
+    param = (bdSerializable *)(lVar4 + 0x10);
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)local_58,pbVar3);
-      pbVar3 = (bdSerializable *)&pbVar3[2].field_0x8;
-      uVar4 = uVar4 - 1;
-    } while (uVar4 != 0);
+      bdBufferParams::addSerializable((bdBufferParams *)local_58,param);
+      param = (bdSerializable *)&param[2].field_0x8;
+      uVar3 = uVar3 - 1;
+    } while (uVar3 != 0);
   }
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_58);
+  startTask(this,(bdReference<bdRemoteTask> *)userAccountIDs,(bdTaskParams *)local_58);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
 }
 
 
@@ -313,17 +314,17 @@ LAB_1436d16fe:
 
 bdReference<bdRemoteTask> __thiscall
 bdRichPresenceService::unsubscribeFromUsers
-          (bdRichPresenceService *this,bdUserAccountID *param_1,uint param_2)
+          (bdRichPresenceService *this,bdUserAccountID *userAccountIDs,uint numUsers)
 
 {
   char cVar1;
   bool bVar2;
-  bdSerializable *pbVar3;
-  ulonglong uVar4;
+  bdSerializable *param;
+  ulonglong uVar3;
   undefined4 in_register_00000084;
-  longlong lVar5;
-  char *pcVar6;
-  undefined7 uVar7;
+  longlong lVar4;
+  char *pcVar5;
+  undefined7 uVar6;
   uint in_R9D;
   undefined1 local_58 [16];
   bool local_48;
@@ -331,30 +332,30 @@ bdRichPresenceService::unsubscribeFromUsers
   bool local_38;
   int local_34;
   
-  lVar5 = CONCAT44(in_register_00000084,param_2);
-  uVar4 = (ulonglong)in_R9D;
-  *(undefined8 *)param_1 = 0;
-  bdHandleAssert(lVar5 != 0,"(userAccountIDs != BD_NULL)",
+  lVar4 = CONCAT44(in_register_00000084,numUsers);
+  uVar3 = (ulonglong)in_R9D;
+  *(undefined8 *)userAccountIDs = 0;
+  bdHandleAssert(lVar4 != 0,"(userAccountIDs != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
                  ,"bdRichPresenceService::unsubscribeFromUsers",0x6d,
                  "Cannot call unsubscribeFromUsers() with a NULL userAccountIDs");
-  pcVar6 = 
+  pcVar5 = 
   "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
   ;
   bdHandleAssert(in_R9D != 0,"(numUsers > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
                  ,"bdRichPresenceService::unsubscribeFromUsers",0x6e,
                  "Cannot call unsubscribeFromUsers() with zero numUsers");
-  if (lVar5 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (lVar4 == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
   }
   if (in_R9D == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
   }
-  uVar7 = (undefined7)((ulonglong)pcVar6 >> 8);
+  uVar6 = (undefined7)((ulonglong)pcVar5 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_58,'D','\a',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_58,this->m_context);
-  cVar1 = (**(code **)(local_58._0_8_ + 8))(local_58,4,CONCAT71(uVar7,1));
+  cVar1 = (**(code **)(local_58._0_8_ + 8))(local_58,4,CONCAT71(uVar6,1));
   if (cVar1 != '\0') {
     if (local_38 != false) {
       local_34 = local_34 + -1;
@@ -368,16 +369,16 @@ bdRichPresenceService::unsubscribeFromUsers
   }
 LAB_1436d1b8e:
   if (in_R9D != 0) {
-    pbVar3 = (bdSerializable *)(lVar5 + 0x10);
+    param = (bdSerializable *)(lVar4 + 0x10);
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)local_58,pbVar3);
-      pbVar3 = (bdSerializable *)&pbVar3[2].field_0x8;
-      uVar4 = uVar4 - 1;
-    } while (uVar4 != 0);
+      bdBufferParams::addSerializable((bdBufferParams *)local_58,param);
+      param = (bdSerializable *)&param[2].field_0x8;
+      uVar3 = uVar3 - 1;
+    } while (uVar3 != 0);
   }
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_58);
+  startTask(this,(bdReference<bdRemoteTask> *)userAccountIDs,(bdTaskParams *)local_58);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
 }
 
 
@@ -407,7 +408,8 @@ bdRichPresenceService::unsubscribeAll(bdRichPresenceService *this)
 
 bdReference<bdRemoteTask> __thiscall
 bdRichPresenceService::getSubscriptions
-          (bdRichPresenceService *this,bdUserAccountID *param_1,uint param_2,uint param_3)
+          (bdRichPresenceService *this,bdUserAccountID *userAccountIDs,uint maxNumResults,
+          uint offset)
 
 {
   uint uVar1;
@@ -420,8 +422,8 @@ bdRichPresenceService::getSubscriptions
   uint in_stack_00000028;
   bdTaskParams local_68;
   
-  pbVar4 = (bdTaskResult *)CONCAT44(in_register_00000084,param_2);
-  *(undefined8 *)param_1 = 0;
+  pbVar4 = (bdTaskResult *)CONCAT44(in_register_00000084,maxNumResults);
+  *(undefined8 *)userAccountIDs = 0;
   bdHandleAssert(pbVar4 != (bdTaskResult *)0x0,"(userAccountIDs != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
                  ,"bdRichPresenceService::getSubscriptions",0x8f,
@@ -429,15 +431,15 @@ bdRichPresenceService::getSubscriptions
   pcVar5 = 
   "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
   ;
-  bdHandleAssert(param_3 != 0,"(maxNumResults > 0)",
+  bdHandleAssert(offset != 0,"(maxNumResults > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
                  ,"bdRichPresenceService::getSubscriptions",0x90,
                  "Cannot call getSubscriptions() with zero maxNumResults");
   if (pbVar4 == (bdTaskResult *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
   }
-  if (param_3 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (offset == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
   }
   uVar6 = (undefined7)((ulonglong)pcVar5 >> 8);
   bdTaskParams::bdTaskParams(&local_68,'D','\t',0x400,0xffff);
@@ -448,7 +450,7 @@ bdRichPresenceService::getSubscriptions
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,param_3);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,offset);
       local_68._padding_._0_1_ = '\x01';
       if (bVar3) goto LAB_1436d0ff6;
     }
@@ -469,7 +471,7 @@ LAB_1436d0ff6:
   }
 LAB_1436d1034:
   if ((local_68.m_taskResults != (bdTaskResult *)0x0) ||
-     (uVar1 = param_3, local_68.m_taskResultRefs != (bdTaskResult **)0x0)) {
+     (uVar1 = offset, local_68.m_taskResultRefs != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
                  ,"bdTaskParams::bindResults",0x25,
@@ -480,9 +482,9 @@ LAB_1436d1034:
   }
   local_68.m_maxResults = uVar1;
   local_68.m_taskResults = pbVar4;
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_68);
+  startTask(this,(bdReference<bdRemoteTask> *)userAccountIDs,&local_68);
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
 }
 
 
@@ -492,7 +494,8 @@ LAB_1436d1034:
 
 bdReference<bdRemoteTask> __thiscall
 bdRichPresenceService::getSubscribers
-          (bdRichPresenceService *this,bdUserAccountID *param_1,uint param_2,uint param_3)
+          (bdRichPresenceService *this,bdUserAccountID *userAccountIDs,uint maxNumResults,
+          uint offset)
 
 {
   uint uVar1;
@@ -505,8 +508,8 @@ bdRichPresenceService::getSubscribers
   uint in_stack_00000028;
   bdTaskParams local_68;
   
-  pbVar4 = (bdTaskResult *)CONCAT44(in_register_00000084,param_2);
-  *(undefined8 *)param_1 = 0;
+  pbVar4 = (bdTaskResult *)CONCAT44(in_register_00000084,maxNumResults);
+  *(undefined8 *)userAccountIDs = 0;
   bdHandleAssert(pbVar4 != (bdTaskResult *)0x0,"(userAccountIDs != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
                  ,"bdRichPresenceService::getSubscribers",0xa5,
@@ -514,15 +517,15 @@ bdRichPresenceService::getSubscribers
   pcVar5 = 
   "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
   ;
-  bdHandleAssert(param_3 != 0,"(maxNumResults > 0)",
+  bdHandleAssert(offset != 0,"(maxNumResults > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
                  ,"bdRichPresenceService::getSubscribers",0xa6,
                  "Cannot call getSubscribers() with zero maxNumResults");
   if (pbVar4 == (bdTaskResult *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
   }
-  if (param_3 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (offset == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
   }
   uVar6 = (undefined7)((ulonglong)pcVar5 >> 8);
   bdTaskParams::bdTaskParams(&local_68,'D','\n',0x400,0xffff);
@@ -533,7 +536,7 @@ bdRichPresenceService::getSubscribers
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,param_3);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,offset);
       local_68._padding_._0_1_ = '\x01';
       if (bVar3) goto LAB_1436d0d86;
     }
@@ -554,7 +557,7 @@ LAB_1436d0d86:
   }
 LAB_1436d0dc4:
   if ((local_68.m_taskResults != (bdTaskResult *)0x0) ||
-     (uVar1 = param_3, local_68.m_taskResultRefs != (bdTaskResult **)0x0)) {
+     (uVar1 = offset, local_68.m_taskResultRefs != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
                  ,"bdTaskParams::bindResults",0x25,
@@ -565,9 +568,9 @@ LAB_1436d0dc4:
   }
   local_68.m_maxResults = uVar1;
   local_68.m_taskResults = pbVar4;
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_68);
+  startTask(this,(bdReference<bdRemoteTask> *)userAccountIDs,&local_68);
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
 }
 
 
@@ -576,17 +579,18 @@ LAB_1436d0dc4:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdRichPresenceService::blockUsers(bdRichPresenceService *this,bdUserAccountID *param_1,uint param_2)
+bdRichPresenceService::blockUsers
+          (bdRichPresenceService *this,bdUserAccountID *userAccountIDs,uint numUsers)
 
 {
   char cVar1;
   bool bVar2;
-  bdSerializable *pbVar3;
-  ulonglong uVar4;
+  bdSerializable *param;
+  ulonglong uVar3;
   undefined4 in_register_00000084;
-  longlong lVar5;
-  char *pcVar6;
-  undefined7 uVar7;
+  longlong lVar4;
+  char *pcVar5;
+  undefined7 uVar6;
   uint in_R9D;
   undefined1 local_58 [16];
   bool local_48;
@@ -594,30 +598,30 @@ bdRichPresenceService::blockUsers(bdRichPresenceService *this,bdUserAccountID *p
   bool local_38;
   int local_34;
   
-  lVar5 = CONCAT44(in_register_00000084,param_2);
-  uVar4 = (ulonglong)in_R9D;
-  *(undefined8 *)param_1 = 0;
-  bdHandleAssert(lVar5 != 0,"(userAccountIDs != BD_NULL)",
+  lVar4 = CONCAT44(in_register_00000084,numUsers);
+  uVar3 = (ulonglong)in_R9D;
+  *(undefined8 *)userAccountIDs = 0;
+  bdHandleAssert(lVar4 != 0,"(userAccountIDs != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
                  ,"bdRichPresenceService::blockUsers",0xba,
                  "Cannot call blockUsers() with a NULL userAccountIDs");
-  pcVar6 = 
+  pcVar5 = 
   "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
   ;
   bdHandleAssert(in_R9D != 0,"(numUsers > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
                  ,"bdRichPresenceService::blockUsers",0xbb,
                  "Cannot call blockUsers() with zero numUsers");
-  if (lVar5 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (lVar4 == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
   }
   if (in_R9D == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
   }
-  uVar7 = (undefined7)((ulonglong)pcVar6 >> 8);
+  uVar6 = (undefined7)((ulonglong)pcVar5 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_58,'D','\v',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_58,this->m_context);
-  cVar1 = (**(code **)(local_58._0_8_ + 8))(local_58,4,CONCAT71(uVar7,1));
+  cVar1 = (**(code **)(local_58._0_8_ + 8))(local_58,4,CONCAT71(uVar6,1));
   if (cVar1 != '\0') {
     if (local_38 != false) {
       local_34 = local_34 + -1;
@@ -631,16 +635,16 @@ bdRichPresenceService::blockUsers(bdRichPresenceService *this,bdUserAccountID *p
   }
 LAB_1436d012e:
   if (in_R9D != 0) {
-    pbVar3 = (bdSerializable *)(lVar5 + 0x10);
+    param = (bdSerializable *)(lVar4 + 0x10);
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)local_58,pbVar3);
-      pbVar3 = (bdSerializable *)&pbVar3[2].field_0x8;
-      uVar4 = uVar4 - 1;
-    } while (uVar4 != 0);
+      bdBufferParams::addSerializable((bdBufferParams *)local_58,param);
+      param = (bdSerializable *)&param[2].field_0x8;
+      uVar3 = uVar3 - 1;
+    } while (uVar3 != 0);
   }
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_58);
+  startTask(this,(bdReference<bdRemoteTask> *)userAccountIDs,(bdTaskParams *)local_58);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
 }
 
 
@@ -650,17 +654,17 @@ LAB_1436d012e:
 
 bdReference<bdRemoteTask> __thiscall
 bdRichPresenceService::unblockUsers
-          (bdRichPresenceService *this,bdUserAccountID *param_1,uint param_2)
+          (bdRichPresenceService *this,bdUserAccountID *userAccountIDs,uint numUsers)
 
 {
   char cVar1;
   bool bVar2;
-  bdSerializable *pbVar3;
-  ulonglong uVar4;
+  bdSerializable *param;
+  ulonglong uVar3;
   undefined4 in_register_00000084;
-  longlong lVar5;
-  char *pcVar6;
-  undefined7 uVar7;
+  longlong lVar4;
+  char *pcVar5;
+  undefined7 uVar6;
   uint in_R9D;
   undefined1 local_58 [16];
   bool local_48;
@@ -668,30 +672,30 @@ bdRichPresenceService::unblockUsers
   bool local_38;
   int local_34;
   
-  lVar5 = CONCAT44(in_register_00000084,param_2);
-  uVar4 = (ulonglong)in_R9D;
-  *(undefined8 *)param_1 = 0;
-  bdHandleAssert(lVar5 != 0,"(userAccountIDs != BD_NULL)",
+  lVar4 = CONCAT44(in_register_00000084,numUsers);
+  uVar3 = (ulonglong)in_R9D;
+  *(undefined8 *)userAccountIDs = 0;
+  bdHandleAssert(lVar4 != 0,"(userAccountIDs != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
                  ,"bdRichPresenceService::unblockUsers",0xce,
                  "Cannot call unblockUsers() with a NULL userAccountIDs");
-  pcVar6 = 
+  pcVar5 = 
   "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
   ;
   bdHandleAssert(in_R9D != 0,"(numUsers > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
                  ,"bdRichPresenceService::unblockUsers",0xcf,
                  "Cannot call unblockUsers() with zero numUsers");
-  if (lVar5 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (lVar4 == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
   }
   if (in_R9D == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
   }
-  uVar7 = (undefined7)((ulonglong)pcVar6 >> 8);
+  uVar6 = (undefined7)((ulonglong)pcVar5 >> 8);
   bdTaskParams::bdTaskParams((bdTaskParams *)local_58,'D','\f',0x400,0xffff);
   bdTaskParams::addContext((bdTaskParams *)local_58,this->m_context);
-  cVar1 = (**(code **)(local_58._0_8_ + 8))(local_58,4,CONCAT71(uVar7,1));
+  cVar1 = (**(code **)(local_58._0_8_ + 8))(local_58,4,CONCAT71(uVar6,1));
   if (cVar1 != '\0') {
     if (local_38 != false) {
       local_34 = local_34 + -1;
@@ -705,16 +709,16 @@ bdRichPresenceService::unblockUsers
   }
 LAB_1436d18ee:
   if (in_R9D != 0) {
-    pbVar3 = (bdSerializable *)(lVar5 + 0x10);
+    param = (bdSerializable *)(lVar4 + 0x10);
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)local_58,pbVar3);
-      pbVar3 = (bdSerializable *)&pbVar3[2].field_0x8;
-      uVar4 = uVar4 - 1;
-    } while (uVar4 != 0);
+      bdBufferParams::addSerializable((bdBufferParams *)local_58,param);
+      param = (bdSerializable *)&param[2].field_0x8;
+      uVar3 = uVar3 - 1;
+    } while (uVar3 != 0);
   }
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,(bdTaskParams *)local_58);
+  startTask(this,(bdReference<bdRemoteTask> *)userAccountIDs,(bdTaskParams *)local_58);
   bdTaskParams::~bdTaskParams((bdTaskParams *)local_58);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
 }
 
 
@@ -724,7 +728,8 @@ LAB_1436d18ee:
 
 bdReference<bdRemoteTask> __thiscall
 bdRichPresenceService::getBlockedUsers
-          (bdRichPresenceService *this,bdUserAccountID *param_1,uint param_2,uint param_3)
+          (bdRichPresenceService *this,bdUserAccountID *userAccountIDs,uint maxNumResults,
+          uint offset)
 
 {
   uint uVar1;
@@ -737,8 +742,8 @@ bdRichPresenceService::getBlockedUsers
   uint in_stack_00000028;
   bdTaskParams local_68;
   
-  pbVar4 = (bdTaskResult *)CONCAT44(in_register_00000084,param_2);
-  *(undefined8 *)param_1 = 0;
+  pbVar4 = (bdTaskResult *)CONCAT44(in_register_00000084,maxNumResults);
+  *(undefined8 *)userAccountIDs = 0;
   bdHandleAssert(pbVar4 != (bdTaskResult *)0x0,"(userAccountIDs != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
                  ,"bdRichPresenceService::getBlockedUsers",0xe3,
@@ -746,15 +751,15 @@ bdRichPresenceService::getBlockedUsers
   pcVar5 = 
   "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
   ;
-  bdHandleAssert(param_3 != 0,"(maxNumResults > 0)",
+  bdHandleAssert(offset != 0,"(maxNumResults > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
                  ,"bdRichPresenceService::getBlockedUsers",0xe4,
                  "Cannot call getBlockedUsers() with zero maxNumResults");
   if (pbVar4 == (bdTaskResult *)0x0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
   }
-  if (param_3 == 0) {
-    return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  if (offset == 0) {
+    return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
   }
   uVar6 = (undefined7)((ulonglong)pcVar5 >> 8);
   bdTaskParams::bdTaskParams(&local_68,'D','\r',0x400,0xffff);
@@ -765,7 +770,7 @@ bdRichPresenceService::getBlockedUsers
       local_68._padding_._4_4_ = local_68._padding_._4_4_ + -1;
     }
     if ((char)local_68._padding_ != '\0') {
-      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,param_3);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_68._padding_,offset);
       local_68._padding_._0_1_ = '\x01';
       if (bVar3) goto LAB_1436d0316;
     }
@@ -786,7 +791,7 @@ LAB_1436d0316:
   }
 LAB_1436d0354:
   if ((local_68.m_taskResults != (bdTaskResult *)0x0) ||
-     (uVar1 = param_3, local_68.m_taskResultRefs != (bdTaskResult **)0x0)) {
+     (uVar1 = offset, local_68.m_taskResultRefs != (bdTaskResult **)0x0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
                  ,"bdTaskParams::bindResults",0x25,
@@ -797,9 +802,9 @@ LAB_1436d0354:
   }
   local_68.m_maxResults = uVar1;
   local_68.m_taskResults = pbVar4;
-  startTask(this,(bdReference<bdRemoteTask> *)param_1,&local_68);
+  startTask(this,(bdReference<bdRemoteTask> *)userAccountIDs,&local_68);
   bdTaskParams::~bdTaskParams(&local_68);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userAccountIDs;
 }
 
 
@@ -809,20 +814,20 @@ LAB_1436d0354:
 
 void __thiscall
 bdRichPresenceService::startTask
-          (bdRichPresenceService *this,bdReference<bdRemoteTask> *param_1,bdTaskParams *param_2)
+          (bdRichPresenceService *this,bdReference<bdRemoteTask> *remoteTask,bdTaskParams *params)
 
 {
   bdLobbyErrorCode bVar1;
   
-  if (((((char)param_2->_padding_ == '\0') && (*(int *)((longlong)&param_2->_padding_ + 4) == 0)) ||
+  if (((((char)params->_padding_ == '\0') && (*(int *)((longlong)&params->_padding_ + 4) == 0)) ||
       (bdLogMessage(BD_LOG_WARNING,"warn/","bdLobbyCommon/bdBufferParams",
                     "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdbufferparams.inl"
                     ,"bdBufferParams::serializedOk",0xec,
                     "Did you forget to call arrayEnd() at the correct time (remaining = %u)?"),
-      (char)param_2->_padding_ == '\0')) &&
-     (((*(int *)((longlong)&param_2->_padding_ + 4) == 0 && ((char)param_2->_padding_ != '\0')) &&
-      ((param_2->_padding_ != 0 && (*(longlong *)(param_2->_padding_ + 0x18) != 0)))))) {
-    bVar1 = bdRemoteTaskManager::startTask(this->m_remoteTaskManager,param_1,param_2);
+      (char)params->_padding_ == '\0')) &&
+     (((*(int *)((longlong)&params->_padding_ + 4) == 0 && ((char)params->_padding_ != '\0')) &&
+      ((params->_padding_ != 0 && (*(longlong *)(params->_padding_ + 0x18) != 0)))))) {
+    bVar1 = bdRemoteTaskManager::startTask(this->m_remoteTaskManager,remoteTask,params);
     if (bVar1 == BD_NO_ERROR) {
       return;
     }
@@ -844,20 +849,21 @@ bdRichPresenceService::startTask
 
 void __thiscall
 bdRichPresenceService::addUserAccountIDArray
-          (bdRichPresenceService *this,bdTaskParams *param_1,bdUserAccountID *param_2,uint param_3)
+          (bdRichPresenceService *this,bdTaskParams *params,bdUserAccountID *userAccountIDs,
+          uint numUsers)
 
 {
-  bdSerializable *pbVar1;
-  ulonglong uVar2;
+  bdSerializable *param;
+  ulonglong uVar1;
   
-  if (param_3 != 0) {
-    pbVar1 = (bdSerializable *)&param_2->field_0x10;
-    uVar2 = (ulonglong)param_3;
+  if (numUsers != 0) {
+    param = (bdSerializable *)&userAccountIDs->field_0x10;
+    uVar1 = (ulonglong)numUsers;
     do {
-      bdBufferParams::addSerializable((bdBufferParams *)param_1,pbVar1);
-      pbVar1 = (bdSerializable *)&pbVar1[2].field_0x8;
-      uVar2 = uVar2 - 1;
-    } while (uVar2 != 0);
+      bdBufferParams::addSerializable((bdBufferParams *)params,param);
+      param = (bdSerializable *)&param[2].field_0x8;
+      uVar1 = uVar1 - 1;
+    } while (uVar1 != 0);
   }
   return;
 }
@@ -868,7 +874,7 @@ bdRichPresenceService::addUserAccountIDArray
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdRichPresenceService::setInfo(bdRichPresenceService *this,bdRichPresenceInfo *param_1)
+bdRichPresenceService::setInfo(bdRichPresenceService *this,bdRichPresenceInfo *newPresenceInfo)
 
 {
   longlong *plVar1;
@@ -891,7 +897,7 @@ bdRichPresenceService::setInfo(bdRichPresenceService *this,bdRichPresenceInfo *p
     *(int *)&(local_res20.m_ptr)->_padding_ = (int)(local_res20.m_ptr)->_padding_ + 1;
     UNLOCK();
   }
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)newPresenceInfo = 0;
   bdRemoteTaskManager::initTaskBuffer(&local_res20,'D','\x01');
   bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_res20.m_ptr,0);
   if (bVar3) {
@@ -900,8 +906,8 @@ bdRichPresenceService::setInfo(bdRichPresenceService *this,bdRichPresenceInfo *p
                        *(uint *)(in_R8 + 0x124));
     if (bVar3) {
       bVar4 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_res20
-                        );
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newPresenceInfo,
+                         &local_res20);
       if (bVar4 != BD_NO_ERROR) {
         bdLogMessage(BD_LOG_WARNING,"warn/","richPresence",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrichpresence\\bdrichpresenceservice.cpp"
@@ -924,7 +930,7 @@ LAB_1436d129e:
       (**(code **)(local_res20.m_ptr)->_padding_)(local_res20.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)newPresenceInfo;
 }
 
 
@@ -934,7 +940,7 @@ LAB_1436d129e:
 
 bdReference<bdRemoteTask> __thiscall
 bdRichPresenceService::getInfo
-          (bdRichPresenceService *this,ulong64 *param_1,bdRichPresenceInfo *param_2,uint param_3)
+          (bdRichPresenceService *this,ulong64 *userIDs,bdRichPresenceInfo *results,uint count)
 
 {
   longlong *plVar1;
@@ -962,20 +968,20 @@ bdRichPresenceService::getInfo
     *(int *)&(local_30.m_ptr)->_padding_ = (int)(local_30.m_ptr)->_padding_ + 1;
     UNLOCK();
   }
-  *param_1 = 0;
+  *userIDs = 0;
   bdRemoteTaskManager::initTaskBuffer(&local_30,'D','\x02');
   bVar3 = true;
   if (in_stack_00000028 != 0) {
     do {
       if ((bVar3) &&
-         (bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_30.m_ptr,*(ulong64 *)param_2),
+         (bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_30.m_ptr,*(ulong64 *)results),
          bVar3)) {
         bVar3 = true;
       }
       else {
         bVar3 = false;
       }
-      param_2 = (bdRichPresenceInfo *)&param_2->field_0x8;
+      results = (bdRichPresenceInfo *)&results->field_0x8;
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
     if (!bVar3) {
@@ -986,10 +992,10 @@ bdRichPresenceService::getInfo
     }
   }
   bVar4 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_30);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)userIDs,&local_30);
   if (bVar4 == BD_NO_ERROR) {
     bdRemoteTask::setTaskResult
-              ((bdRemoteTask *)*param_1,(bdTaskResult *)CONCAT44(in_register_0000008c,param_3),
+              ((bdRemoteTask *)*userIDs,(bdTaskResult *)CONCAT44(in_register_0000008c,count),
                in_stack_00000028);
   }
   else {
@@ -1008,7 +1014,7 @@ LAB_1436d05d5:
       (**(code **)(local_30.m_ptr)->_padding_)(local_30.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userIDs;
 }
 
 

@@ -21,7 +21,8 @@
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __thiscall
-GBallistics::ShouldFireBallisticBullet(GBallistics *this,Weapon *param_1,bool param_2,int param_3)
+GBallistics::ShouldFireBallisticBullet
+          (GBallistics *this,Weapon *weapon,bool isAlternate,int attackerEntNum)
 
 {
   actor_s *paVar1;
@@ -31,7 +32,7 @@ GBallistics::ShouldFireBallisticBullet(GBallistics *this,Weapon *param_1,bool pa
   BallisticInfo *pBVar5;
   gentity_s *pgVar6;
   
-  pBVar5 = BG_GetBallisticInfo(param_1,param_2);
+  pBVar5 = BG_GetBallisticInfo(weapon,isAlternate);
   pdVar2 = DCONST_DVARBOOL_bg_ballisticsEnabled;
   if (pBVar5 == (BallisticInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -48,10 +49,10 @@ GBallistics::ShouldFireBallisticBullet(GBallistics *this,Weapon *param_1,bool pa
     return false;
   }
   if (pBVar5->enableBallisticTrajectory != false) {
-    if (0x7fd < (uint)param_3) {
+    if (0x7fd < (uint)attackerEntNum) {
       return false;
     }
-    pgVar6 = g_entities + param_3;
+    pgVar6 = g_entities + attackerEntNum;
     paVar1 = pgVar6->actor;
     bVar3 = Com_GameMode_SupportsFeature(AGENTS);
     if (((bVar3) && (pgVar6->agent != (gagent_s *)0x0)) &&
@@ -108,17 +109,18 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 bool __thiscall
 GBallistics::SimulateSingleStep
-          (GBallistics *this,bool param_1,gentity_s *param_2,playerState_s *param_3,
-          bitarray<64> *param_4,bool param_5,int param_6,GBallisticInstance *param_7)
+          (GBallistics *this,bool isFirstSimulation,gentity_s *attacker,playerState_s *attackerPs,
+          bitarray<64> *attackerPerks,bool antiLagMainWorld,int serverTime,
+          GBallisticInstance *ballisticInstance)
 
 {
   GAntiLag *pGVar1;
   bool bVar2;
   bool bVar3;
   bool bVar4;
-  GWeaponMap *pGVar5;
-  BallisticInfo *pBVar6;
-  float fVar7;
+  GWeaponMap *weaponMap;
+  BallisticInfo *pBVar5;
+  float terminationRange;
   undefined1 auStackY_148 [32];
   uint local_e8 [2];
   playerState_s *local_e0;
@@ -127,13 +129,13 @@ GBallistics::SimulateSingleStep
   
   pGVar1 = GAntiLag::ms_gAntiLagData;
   local_58 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_1) {
+  if (isFirstSimulation) {
     bVar4 = false;
   }
   else {
-    bVar4 = *(int *)&param_7->field_0x10c < param_6;
+    bVar4 = *(int *)&ballisticInstance->field_0x10c < serverTime;
   }
-  local_e0 = param_3;
+  local_e0 = attackerPs;
   if (GAntiLag::ms_gAntiLagData == (GAntiLag *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.h",0xd1,
@@ -146,42 +148,51 @@ GBallistics::SimulateSingleStep
   }
   if (bVar4) {
     (**(code **)(GAntiLag::ms_gAntiLagData->_padding_ + 0x88))
-              (GAntiLag::ms_gAntiLagData,*(undefined4 *)&param_7->field_0x10c,param_2,param_5);
+              (GAntiLag::ms_gAntiLagData,*(undefined4 *)&ballisticInstance->field_0x10c,attacker,
+               antiLagMainWorld);
   }
-  bVar2 = (bool)param_7->field_0x114;
-  pGVar5 = GWeaponMap::GetInstance();
-  fVar7 = BG_GetBulletTerminationRange((BgWeaponMap *)pGVar5,local_e0,(Weapon *)param_7,bVar2);
+  bVar2 = (bool)ballisticInstance->field_0x114;
+  weaponMap = GWeaponMap::GetInstance();
+  terminationRange =
+       BG_GetBulletTerminationRange
+                 ((BgWeaponMap *)weaponMap,local_e0,(Weapon *)ballisticInstance,bVar2);
   bVar2 = BgBallistics<GBallisticInstance>::UpdateBallisticPosition
-                    ((BgBallistics<GBallisticInstance> *)this,param_7,fVar7);
-  local_e8[0] = *(uint *)&param_7->field_0x110;
+                    ((BgBallistics<GBallisticInstance> *)this,ballisticInstance,terminationRange);
+  local_e8[0] = *(uint *)&ballisticInstance->field_0x110;
   local_d8.hitClientNum = -1;
-  pBVar6 = BG_GetBallisticInfo((Weapon *)param_7,(bool)param_7->field_0x114);
-  if ((pBVar6 != (BallisticInfo *)0x0) && (pBVar6->enableBallisticTrajectory != false)) {
-    if (fVar7 <= 0.0) {
-      fVar7 = pBVar6->calculated->distances[(longlong)pBVar6->calculated->numDistanceEntries + -1];
+  pBVar5 = BG_GetBallisticInfo((Weapon *)ballisticInstance,(bool)ballisticInstance->field_0x114);
+  if ((pBVar5 != (BallisticInfo *)0x0) && (pBVar5->enableBallisticTrajectory != false)) {
+    if (terminationRange <= 0.0) {
+      terminationRange =
+           pBVar5->calculated->distances[(longlong)pBVar5->calculated->numDistanceEntries + -1];
     }
     bVar3 = BG_WeaponBulletFire_ShouldPenetrate
-                      (*(bitarray<64> *)param_4->array,(Weapon *)param_7,(bool)param_7->field_0x114)
-    ;
+                      (*(bitarray<64> *)attackerPerks->array,(Weapon *)ballisticInstance,
+                       (bool)ballisticInstance->field_0x114);
     if (bVar3) {
       G_Debug_BulletDamage
-                ((Weapon *)param_7,(bool)param_7->field_0x114,(vec3_t *)&param_7->field_0xb0,
-                 (vec3_t *)&param_7->field_0xbc,*(float *)&param_7->field_0xd4,
-                 *(float *)&param_7->field_0x90,fVar7);
+                ((Weapon *)ballisticInstance,(bool)ballisticInstance->field_0x114,
+                 (vec3_t *)&ballisticInstance->field_0xb0,(vec3_t *)&ballisticInstance->field_0xbc,
+                 *(float *)&ballisticInstance->field_0xd4,*(float *)&ballisticInstance->field_0x90,
+                 terminationRange);
       bVar3 = G_Bullet_FirePenetrate
-                        (local_e8,(BulletFireParams *)&param_7->field_0x48,&local_d8,
-                         (Weapon *)param_7,*(PlayerHandIndex *)&param_7->field_0x100,
-                         (bool)param_7->field_0x114,param_2,*(int *)&param_7->field_0x10c,param_1);
+                        (local_e8,(BulletFireParams *)&ballisticInstance->field_0x48,&local_d8,
+                         (Weapon *)ballisticInstance,
+                         *(PlayerHandIndex *)&ballisticInstance->field_0x100,
+                         (bool)ballisticInstance->field_0x114,attacker,
+                         *(int *)&ballisticInstance->field_0x10c,isFirstSimulation);
     }
     else {
       bVar3 = G_Bullet_FireExtended
-                        (local_e8,(BulletFireParams *)&param_7->field_0x48,&local_d8,
-                         (Weapon *)param_7,*(PlayerHandIndex *)&param_7->field_0x100,
-                         (bool)param_7->field_0x114,param_2,param_4,fVar7,
-                         *(int *)&param_7->field_0x10c,param_1);
+                        (local_e8,(BulletFireParams *)&ballisticInstance->field_0x48,&local_d8,
+                         (Weapon *)ballisticInstance,
+                         *(PlayerHandIndex *)&ballisticInstance->field_0x100,
+                         (bool)ballisticInstance->field_0x114,attacker,attackerPerks,
+                         terminationRange,*(int *)&ballisticInstance->field_0x10c,isFirstSimulation)
+      ;
     }
     if (bVar4) {
-      (**(code **)(pGVar1->_padding_ + 0x90))(pGVar1,param_2,"Ballistics");
+      (**(code **)(pGVar1->_padding_ + 0x90))(pGVar1,attacker,"Ballistics");
     }
     if ((bVar3 == false) || (bVar2)) {
       bVar4 = false;
@@ -228,32 +239,34 @@ GBallistics::SimulateSingleStep
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
 void __thiscall
-GBallistics::Simulate(GBallistics *this,GBallisticInstance *param_1,bool param_2,int param_3)
+GBallistics::Simulate
+          (GBallistics *this,GBallisticInstance *ballisticInstance,bool isFirstSimulation,
+          int serverTime)
 
 {
   uint uVar1;
   GCombat *this_00;
   dvar_t *pdVar2;
+  bool antiLagMainWorld;
   bool bVar3;
-  bool bVar4;
-  playerState_s *ppVar5;
-  BallisticInfo *pBVar6;
+  playerState_s *attackerPs;
+  BallisticInfo *pBVar4;
+  int iVar5;
+  int iVar6;
+  gentity_s *entity;
   int iVar7;
-  int iVar8;
-  gentity_s *pgVar9;
-  int iVar10;
   undefined1 auStackY_c8 [32];
   bitarray<64> local_50;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
   SV_Profile_BeginEvent(SVPROF_BALLISTICS_UPDATE);
-  if (param_1 == (GBallisticInstance *)0x0) {
+  if (ballisticInstance == (GBallisticInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_ballistics.cpp",0x5b,
                        ASSERT_TYPE_ASSERT,"(ballisticInstance)","%s");
   }
-  uVar1 = *(uint *)&param_1->field_0x104;
+  uVar1 = *(uint *)&ballisticInstance->field_0x104;
   if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -278,24 +291,25 @@ GBallistics::Simulate(GBallistics *this,GBallisticInstance *param_1,bool param_2
                        ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( ballisticInstance->attackerEntNum ))",
                        "%s");
   }
-  pgVar9 = g_entities + *(int *)&param_1->field_0x104;
-  ppVar5 = G_GetEntityPlayerStateConst(pgVar9);
-  pBVar6 = BG_GetBallisticInfo((Weapon *)param_1,(bool)param_1->field_0x114);
-  if ((pBVar6 == (BallisticInfo *)0x0) || (pBVar6->enableBallisticTrajectory == false)) {
+  entity = g_entities + *(int *)&ballisticInstance->field_0x104;
+  attackerPs = G_GetEntityPlayerStateConst(entity);
+  pBVar4 = BG_GetBallisticInfo((Weapon *)ballisticInstance,(bool)ballisticInstance->field_0x114);
+  if ((pBVar4 == (BallisticInfo *)0x0) || (pBVar4->enableBallisticTrajectory == false)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_ballistics.cpp",0x62,
                        ASSERT_TYPE_ASSERT,
                        "( ballisticInfo && ballisticInfo->enableBallisticTrajectory )","%s");
   }
-  if (ppVar5 == (playerState_s *)0x0) {
+  if (attackerPs == (playerState_s *)0x0) {
     local_50.array[0] = 0;
     local_50.array[1] = 0;
   }
   else {
-    local_50.array = *&(ppVar5->perks).array;
+    local_50.array = *&(attackerPs->perks).array;
   }
-  bVar3 = BG_WeaponBulletFire_ExplodeOnImpact(local_50,(Weapon *)param_1,(bool)param_1->field_0x114)
-  ;
+  antiLagMainWorld =
+       BG_WeaponBulletFire_ExplodeOnImpact
+                 (local_50,(Weapon *)ballisticInstance,(bool)ballisticInstance->field_0x114);
   pdVar2 = DVARINT_sv_ballisticsMaxSimStepsPerServerFrame;
   this_00 = GCombat::ms_gCombatSystem;
   if (GCombat::ms_gCombatSystem == (GCombat *)0x0) {
@@ -303,8 +317,8 @@ GBallistics::Simulate(GBallistics *this,GBallisticInstance *param_1,bool param_2
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_combat.h",0xb1,
                        ASSERT_TYPE_ASSERT,"( ms_gCombatSystem )","%s");
   }
-  if (param_2) {
-    iVar10 = 1;
+  if (isFirstSimulation) {
+    iVar7 = 1;
   }
   else {
     if (DVARINT_sv_ballisticsMaxSimStepsPerServerFrame == (dvar_t *)0x0) {
@@ -313,17 +327,18 @@ GBallistics::Simulate(GBallistics *this,GBallisticInstance *param_1,bool param_2
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_sv_ballisticsMaxSimStepsPerServerFrame);
-    iVar10 = (pdVar2->current).integer;
+    iVar7 = (pdVar2->current).integer;
   }
-  iVar8 = 0;
-  if (*(int *)&param_1->field_0x10c <= param_3) {
+  iVar6 = 0;
+  if (*(int *)&ballisticInstance->field_0x10c <= serverTime) {
     while( true ) {
-      if (!param_2) {
+      if (!isFirstSimulation) {
         GCombat::SetQueuedDamageEnabled(this_00,true);
         G_Bullet_SetDeferNotifyActors(true);
       }
-      bVar4 = SimulateSingleStep(this,param_2,pgVar9,ppVar5,&local_50,bVar3,param_3,param_1);
-      if (!param_2) {
+      bVar3 = SimulateSingleStep(this,isFirstSimulation,entity,attackerPs,&local_50,antiLagMainWorld
+                                 ,serverTime,ballisticInstance);
+      if (!isFirstSimulation) {
         G_Bullet_SetDeferNotifyActors(false);
         GCombat::SetQueuedDamageEnabled(this_00,false);
         GCombat::ProcessQueuedDamages(this_00);
@@ -337,14 +352,15 @@ GBallistics::Simulate(GBallistics *this,GBallisticInstance *param_1,bool param_2
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_ballisticsSimTimeStepMs);
-      iVar7 = (pdVar2->current).integer + *(int *)&param_1->field_0x10c;
-      *(int *)&param_1->field_0x10c = iVar7;
-      if ((!bVar4) || (pBVar6->lifeTimeMs <= iVar7 - *(int *)&param_1->field_0x108)) break;
-      iVar8 = iVar8 + 1;
-      if (((0 < iVar10) && (iVar10 <= iVar8)) || (param_3 < iVar7)) goto LAB_140a2a905;
+      iVar5 = (pdVar2->current).integer + *(int *)&ballisticInstance->field_0x10c;
+      *(int *)&ballisticInstance->field_0x10c = iVar5;
+      if ((!bVar3) || (pBVar4->lifeTimeMs <= iVar5 - *(int *)&ballisticInstance->field_0x108))
+      break;
+      iVar6 = iVar6 + 1;
+      if (((0 < iVar7) && (iVar7 <= iVar6)) || (serverTime < iVar5)) goto LAB_140a2a905;
     }
     BgBallistics<GBallisticInstance>::FreeBalisticInstance
-              ((BgBallistics<GBallisticInstance> *)this,param_1);
+              ((BgBallistics<GBallisticInstance> *)this,ballisticInstance);
   }
 LAB_140a2a905:
   SV_Profile_EndEvent(SVPROF_BALLISTICS_UPDATE);
@@ -360,9 +376,10 @@ LAB_140a2a905:
 
 void __thiscall
 BgBallistics<GBallisticInstance>::SetBallisticInstanceData
-          (BgBallistics<GBallisticInstance> *this,Weapon *param_1,bool param_2,
-          PlayerHandIndex param_3,BulletFireParams *param_4,vec3_t *param_5,vec3_t *param_6,
-          int param_7,int param_8,uint param_9,GBallisticInstance *param_10)
+          (BgBallistics<GBallisticInstance> *this,Weapon *r_weapon,bool isAlternate,
+          PlayerHandIndex hand,BulletFireParams *fireParams,vec3_t *shootingAxisRight,
+          vec3_t *shootingAxisUp,int attackerEntNum,int shootingTime,uint randSeed,
+          GBallisticInstance *ballisticInstance)
 
 {
   undefined1 auVar1 [16];
@@ -406,202 +423,205 @@ BgBallistics<GBallisticInstance>::SetBallisticInstanceData
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_10 == (GBallisticInstance *)0x0) {
+  if (ballisticInstance == (GBallisticInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ballistics.h",0xa5,
                        ASSERT_TYPE_ASSERT,"(ballisticInstance)","%s");
   }
-  uVar4 = param_1->stickerIndices[0];
-  uVar5 = param_1->stickerIndices[1];
-  uVar6 = param_1->stickerIndices[2];
-  uVar2 = *(undefined8 *)(param_1->stickerIndices + 3);
-  uVar7 = param_1->weaponAttachments[2];
-  uVar8 = param_1->weaponAttachments[3];
-  uVar9 = param_1->weaponAttachments[4];
-  uVar10 = param_1->weaponAttachments[5];
-  uVar11 = param_1->weaponAttachments[6];
-  uVar12 = param_1->weaponAttachments[7];
-  uVar13 = param_1->weaponAttachments[8];
-  uVar14 = param_1->weaponAttachments[9];
-  uVar3 = *(undefined8 *)(param_1->weaponAttachments + 10);
-  *(ushort *)&param_10->field_0x0 = param_1->weaponIdx;
-  *(ushort *)&param_10->field_0x2 = uVar4;
-  *(ushort *)&param_10->field_0x4 = uVar5;
-  *(ushort *)&param_10->field_0x6 = uVar6;
-  *(undefined8 *)&param_10->field_0x8 = uVar2;
-  param_10->field_0x10 = uVar7;
-  param_10->field_0x11 = uVar8;
-  param_10->field_0x12 = uVar9;
-  param_10->field_0x13 = uVar10;
-  param_10->field_0x14 = uVar11;
-  param_10->field_0x15 = uVar12;
-  param_10->field_0x16 = uVar13;
-  param_10->field_0x17 = uVar14;
-  *(undefined8 *)&param_10->field_0x18 = uVar3;
-  uVar7 = param_1->attachmentVariationIndices[6];
-  uVar8 = param_1->attachmentVariationIndices[7];
-  uVar9 = param_1->attachmentVariationIndices[8];
-  uVar10 = param_1->attachmentVariationIndices[9];
-  uVar11 = param_1->attachmentVariationIndices[10];
-  uVar12 = param_1->attachmentVariationIndices[0xb];
-  uVar13 = param_1->attachmentVariationIndices[0xc];
-  uVar14 = param_1->attachmentVariationIndices[0xd];
-  uVar15 = param_1->attachmentVariationIndices[0xe];
-  uVar16 = param_1->attachmentVariationIndices[0xf];
-  uVar17 = param_1->attachmentVariationIndices[0x10];
-  uVar18 = param_1->attachmentVariationIndices[0x11];
-  uVar19 = param_1->attachmentVariationIndices[0x12];
-  uVar20 = param_1->attachmentVariationIndices[0x13];
-  uVar21 = param_1->attachmentVariationIndices[0x14];
-  param_10->field_0x20 = param_1->attachmentVariationIndices[5];
-  param_10->field_0x21 = uVar7;
-  param_10->field_0x22 = uVar8;
-  param_10->field_0x23 = uVar9;
-  param_10->field_0x24 = uVar10;
-  param_10->field_0x25 = uVar11;
-  param_10->field_0x26 = uVar12;
-  param_10->field_0x27 = uVar13;
-  param_10->field_0x28 = uVar14;
-  param_10->field_0x29 = uVar15;
-  param_10->field_0x2a = uVar16;
-  param_10->field_0x2b = uVar17;
-  param_10->field_0x2c = uVar18;
-  param_10->field_0x2d = uVar19;
-  param_10->field_0x2e = uVar20;
-  param_10->field_0x2f = uVar21;
-  uVar7 = param_1->attachmentVariationIndices[0x16];
-  uVar8 = param_1->attachmentVariationIndices[0x17];
-  uVar9 = param_1->attachmentVariationIndices[0x18];
-  uVar10 = param_1->attachmentVariationIndices[0x19];
-  uVar11 = param_1->attachmentVariationIndices[0x1a];
-  uVar12 = param_1->attachmentVariationIndices[0x1b];
-  uVar13 = param_1->attachmentVariationIndices[0x1c];
-  param_10->field_0x30 = param_1->attachmentVariationIndices[0x15];
-  param_10->field_0x31 = uVar7;
-  param_10->field_0x32 = uVar8;
-  param_10->field_0x33 = uVar9;
-  param_10->field_0x34 = uVar10;
-  param_10->field_0x35 = uVar11;
-  param_10->field_0x36 = uVar12;
-  param_10->field_0x37 = uVar13;
-  uVar7 = param_1->weaponLootId;
-  uVar8 = param_1->scopeVariation;
-  uVar9 = param_1->visualAttachmentHighAddr;
-  param_10->field_0x38 = param_1->weaponCamo;
-  param_10->field_0x39 = uVar7;
-  param_10->field_0x3a = uVar8;
-  param_10->field_0x3b = uVar9;
-  param_10->field_0x114 = param_2;
-  *(PlayerHandIndex *)&param_10->field_0x100 = param_3;
-  iVar22 = param_4->ignoreHitEntityQueue[0];
-  iVar23 = param_4->ignoreHitEntityQueue[1];
-  iVar24 = param_4->ignoreHitEntityQueue[2];
-  *(int *)&param_10->field_0x48 = param_4->weaponEntIndex;
-  *(int *)&param_10->field_0x4c = iVar22;
-  *(int *)&param_10->field_0x50 = iVar23;
-  *(int *)&param_10->field_0x54 = iVar24;
-  iVar22 = param_4->ignoreHitEntityQueue[4];
-  iVar23 = param_4->ignoreHitEntityQueue[5];
-  iVar24 = param_4->ignoreHitEntityQueue[6];
-  *(int *)&param_10->field_0x58 = param_4->ignoreHitEntityQueue[3];
-  *(int *)&param_10->field_0x5c = iVar22;
-  *(int *)&param_10->field_0x60 = iVar23;
-  *(int *)&param_10->field_0x64 = iVar24;
-  iVar22 = param_4->ignoreHitEntityQueue[8];
-  iVar23 = param_4->ignoreHitEntityQueue[9];
-  iVar24 = param_4->ignoreHitEntityQueue[10];
-  *(int *)&param_10->field_0x68 = param_4->ignoreHitEntityQueue[7];
-  *(int *)&param_10->field_0x6c = iVar22;
-  *(int *)&param_10->field_0x70 = iVar23;
-  *(int *)&param_10->field_0x74 = iVar24;
-  iVar22 = param_4->ignoreHitEntityQueue[0xc];
-  iVar23 = param_4->ignoreHitEntityQueue[0xd];
-  iVar24 = param_4->ignoreHitEntityQueue[0xe];
-  *(int *)&param_10->field_0x78 = param_4->ignoreHitEntityQueue[0xb];
-  *(int *)&param_10->field_0x7c = iVar22;
-  *(int *)&param_10->field_0x80 = iVar23;
-  *(int *)&param_10->field_0x84 = iVar24;
-  fVar31 = param_4->rangeScale;
-  fVar30 = param_4->damageMultiplier;
-  *(undefined8 *)&param_10->field_0x88 = *(undefined8 *)(param_4->ignoreHitEntityQueue + 0xf);
-  *(float *)&param_10->field_0x90 = fVar31;
-  *(float *)&param_10->field_0x94 = fVar30;
-  fVar31 = param_4->chargedDamageMultiplier;
-  uVar2 = *(undefined8 *)&param_4->methodOfDeath;
-  *(float *)&param_10->field_0x98 = param_4->penetrationMultiplier;
-  *(float *)&param_10->field_0x9c = fVar31;
-  *(undefined8 *)&param_10->field_0xa0 = uVar2;
-  uVar2 = *(undefined8 *)&param_4->start;
-  *(undefined8 *)&param_10->field_0xa8 = *(undefined8 *)((longlong)&param_4->initialPos + 4);
-  *(undefined8 *)&param_10->field_0xb0 = uVar2;
-  uVar2 = *(undefined8 *)((longlong)&param_4->end + 4);
-  *(undefined8 *)&param_10->field_0xb8 = *(undefined8 *)((longlong)&param_4->start + 8);
-  *(undefined8 *)&param_10->field_0xc0 = uVar2;
-  uVar2 = *(undefined8 *)((longlong)&param_4->dir + 8);
-  *(undefined8 *)&param_10->field_0xc8 = *(undefined8 *)&param_4->dir;
-  *(undefined8 *)&param_10->field_0xd0 = uVar2;
-  uVar25 = param_4->shotCount;
-  iVar22 = param_4->ballisticsTickStartTime;
-  iVar23 = param_4->ballisticsTickEndTime;
-  bVar26 = param_4->isBallistics;
-  bVar27 = param_4->firstImpactOccurred;
-  uVar28 = *(undefined2 *)&param_4->field_0x9e;
-  *(int *)&param_10->field_0x104 = param_7;
-  *(int *)&param_10->field_0x108 = param_8;
-  *(int *)&param_10->field_0x10c = param_8;
-  *(uint *)&param_10->field_0xd8 = uVar25;
-  *(int *)&param_10->field_0xdc = iVar22;
-  *(int *)&param_10->field_0xe0 = iVar23;
-  param_10->field_0xe4 = bVar26;
-  param_10->field_0xe5 = bVar27;
-  *(undefined2 *)&param_10->field_0xe6 = uVar28;
-  *(uint *)&param_10->field_0x110 = param_9;
-  param_10->field_0xe4 = 1;
-  *(float *)&param_10->field_0xe8 = (param_4->start).v[0];
-  *(float *)&param_10->field_0xec = (param_4->start).v[1];
-  *(float *)&param_10->field_0xf0 = (param_4->start).v[2];
-  pBVar29 = BG_GetBallisticInfo(param_1,param_2);
+  uVar4 = r_weapon->stickerIndices[0];
+  uVar5 = r_weapon->stickerIndices[1];
+  uVar6 = r_weapon->stickerIndices[2];
+  uVar2 = *(undefined8 *)(r_weapon->stickerIndices + 3);
+  uVar7 = r_weapon->weaponAttachments[2];
+  uVar8 = r_weapon->weaponAttachments[3];
+  uVar9 = r_weapon->weaponAttachments[4];
+  uVar10 = r_weapon->weaponAttachments[5];
+  uVar11 = r_weapon->weaponAttachments[6];
+  uVar12 = r_weapon->weaponAttachments[7];
+  uVar13 = r_weapon->weaponAttachments[8];
+  uVar14 = r_weapon->weaponAttachments[9];
+  uVar3 = *(undefined8 *)(r_weapon->weaponAttachments + 10);
+  *(ushort *)&ballisticInstance->field_0x0 = r_weapon->weaponIdx;
+  *(ushort *)&ballisticInstance->field_0x2 = uVar4;
+  *(ushort *)&ballisticInstance->field_0x4 = uVar5;
+  *(ushort *)&ballisticInstance->field_0x6 = uVar6;
+  *(undefined8 *)&ballisticInstance->field_0x8 = uVar2;
+  ballisticInstance->field_0x10 = uVar7;
+  ballisticInstance->field_0x11 = uVar8;
+  ballisticInstance->field_0x12 = uVar9;
+  ballisticInstance->field_0x13 = uVar10;
+  ballisticInstance->field_0x14 = uVar11;
+  ballisticInstance->field_0x15 = uVar12;
+  ballisticInstance->field_0x16 = uVar13;
+  ballisticInstance->field_0x17 = uVar14;
+  *(undefined8 *)&ballisticInstance->field_0x18 = uVar3;
+  uVar7 = r_weapon->attachmentVariationIndices[6];
+  uVar8 = r_weapon->attachmentVariationIndices[7];
+  uVar9 = r_weapon->attachmentVariationIndices[8];
+  uVar10 = r_weapon->attachmentVariationIndices[9];
+  uVar11 = r_weapon->attachmentVariationIndices[10];
+  uVar12 = r_weapon->attachmentVariationIndices[0xb];
+  uVar13 = r_weapon->attachmentVariationIndices[0xc];
+  uVar14 = r_weapon->attachmentVariationIndices[0xd];
+  uVar15 = r_weapon->attachmentVariationIndices[0xe];
+  uVar16 = r_weapon->attachmentVariationIndices[0xf];
+  uVar17 = r_weapon->attachmentVariationIndices[0x10];
+  uVar18 = r_weapon->attachmentVariationIndices[0x11];
+  uVar19 = r_weapon->attachmentVariationIndices[0x12];
+  uVar20 = r_weapon->attachmentVariationIndices[0x13];
+  uVar21 = r_weapon->attachmentVariationIndices[0x14];
+  ballisticInstance->field_0x20 = r_weapon->attachmentVariationIndices[5];
+  ballisticInstance->field_0x21 = uVar7;
+  ballisticInstance->field_0x22 = uVar8;
+  ballisticInstance->field_0x23 = uVar9;
+  ballisticInstance->field_0x24 = uVar10;
+  ballisticInstance->field_0x25 = uVar11;
+  ballisticInstance->field_0x26 = uVar12;
+  ballisticInstance->field_0x27 = uVar13;
+  ballisticInstance->field_0x28 = uVar14;
+  ballisticInstance->field_0x29 = uVar15;
+  ballisticInstance->field_0x2a = uVar16;
+  ballisticInstance->field_0x2b = uVar17;
+  ballisticInstance->field_0x2c = uVar18;
+  ballisticInstance->field_0x2d = uVar19;
+  ballisticInstance->field_0x2e = uVar20;
+  ballisticInstance->field_0x2f = uVar21;
+  uVar7 = r_weapon->attachmentVariationIndices[0x16];
+  uVar8 = r_weapon->attachmentVariationIndices[0x17];
+  uVar9 = r_weapon->attachmentVariationIndices[0x18];
+  uVar10 = r_weapon->attachmentVariationIndices[0x19];
+  uVar11 = r_weapon->attachmentVariationIndices[0x1a];
+  uVar12 = r_weapon->attachmentVariationIndices[0x1b];
+  uVar13 = r_weapon->attachmentVariationIndices[0x1c];
+  ballisticInstance->field_0x30 = r_weapon->attachmentVariationIndices[0x15];
+  ballisticInstance->field_0x31 = uVar7;
+  ballisticInstance->field_0x32 = uVar8;
+  ballisticInstance->field_0x33 = uVar9;
+  ballisticInstance->field_0x34 = uVar10;
+  ballisticInstance->field_0x35 = uVar11;
+  ballisticInstance->field_0x36 = uVar12;
+  ballisticInstance->field_0x37 = uVar13;
+  uVar7 = r_weapon->weaponLootId;
+  uVar8 = r_weapon->scopeVariation;
+  uVar9 = r_weapon->visualAttachmentHighAddr;
+  ballisticInstance->field_0x38 = r_weapon->weaponCamo;
+  ballisticInstance->field_0x39 = uVar7;
+  ballisticInstance->field_0x3a = uVar8;
+  ballisticInstance->field_0x3b = uVar9;
+  ballisticInstance->field_0x114 = isAlternate;
+  *(PlayerHandIndex *)&ballisticInstance->field_0x100 = hand;
+  iVar22 = fireParams->ignoreHitEntityQueue[0];
+  iVar23 = fireParams->ignoreHitEntityQueue[1];
+  iVar24 = fireParams->ignoreHitEntityQueue[2];
+  *(int *)&ballisticInstance->field_0x48 = fireParams->weaponEntIndex;
+  *(int *)&ballisticInstance->field_0x4c = iVar22;
+  *(int *)&ballisticInstance->field_0x50 = iVar23;
+  *(int *)&ballisticInstance->field_0x54 = iVar24;
+  iVar22 = fireParams->ignoreHitEntityQueue[4];
+  iVar23 = fireParams->ignoreHitEntityQueue[5];
+  iVar24 = fireParams->ignoreHitEntityQueue[6];
+  *(int *)&ballisticInstance->field_0x58 = fireParams->ignoreHitEntityQueue[3];
+  *(int *)&ballisticInstance->field_0x5c = iVar22;
+  *(int *)&ballisticInstance->field_0x60 = iVar23;
+  *(int *)&ballisticInstance->field_0x64 = iVar24;
+  iVar22 = fireParams->ignoreHitEntityQueue[8];
+  iVar23 = fireParams->ignoreHitEntityQueue[9];
+  iVar24 = fireParams->ignoreHitEntityQueue[10];
+  *(int *)&ballisticInstance->field_0x68 = fireParams->ignoreHitEntityQueue[7];
+  *(int *)&ballisticInstance->field_0x6c = iVar22;
+  *(int *)&ballisticInstance->field_0x70 = iVar23;
+  *(int *)&ballisticInstance->field_0x74 = iVar24;
+  iVar22 = fireParams->ignoreHitEntityQueue[0xc];
+  iVar23 = fireParams->ignoreHitEntityQueue[0xd];
+  iVar24 = fireParams->ignoreHitEntityQueue[0xe];
+  *(int *)&ballisticInstance->field_0x78 = fireParams->ignoreHitEntityQueue[0xb];
+  *(int *)&ballisticInstance->field_0x7c = iVar22;
+  *(int *)&ballisticInstance->field_0x80 = iVar23;
+  *(int *)&ballisticInstance->field_0x84 = iVar24;
+  fVar31 = fireParams->rangeScale;
+  fVar30 = fireParams->damageMultiplier;
+  *(undefined8 *)&ballisticInstance->field_0x88 =
+       *(undefined8 *)(fireParams->ignoreHitEntityQueue + 0xf);
+  *(float *)&ballisticInstance->field_0x90 = fVar31;
+  *(float *)&ballisticInstance->field_0x94 = fVar30;
+  fVar31 = fireParams->chargedDamageMultiplier;
+  uVar2 = *(undefined8 *)&fireParams->methodOfDeath;
+  *(float *)&ballisticInstance->field_0x98 = fireParams->penetrationMultiplier;
+  *(float *)&ballisticInstance->field_0x9c = fVar31;
+  *(undefined8 *)&ballisticInstance->field_0xa0 = uVar2;
+  uVar2 = *(undefined8 *)&fireParams->start;
+  *(undefined8 *)&ballisticInstance->field_0xa8 =
+       *(undefined8 *)((longlong)&fireParams->initialPos + 4);
+  *(undefined8 *)&ballisticInstance->field_0xb0 = uVar2;
+  uVar2 = *(undefined8 *)((longlong)&fireParams->end + 4);
+  *(undefined8 *)&ballisticInstance->field_0xb8 = *(undefined8 *)((longlong)&fireParams->start + 8);
+  *(undefined8 *)&ballisticInstance->field_0xc0 = uVar2;
+  uVar2 = *(undefined8 *)((longlong)&fireParams->dir + 8);
+  *(undefined8 *)&ballisticInstance->field_0xc8 = *(undefined8 *)&fireParams->dir;
+  *(undefined8 *)&ballisticInstance->field_0xd0 = uVar2;
+  uVar25 = fireParams->shotCount;
+  iVar22 = fireParams->ballisticsTickStartTime;
+  iVar23 = fireParams->ballisticsTickEndTime;
+  bVar26 = fireParams->isBallistics;
+  bVar27 = fireParams->firstImpactOccurred;
+  uVar28 = *(undefined2 *)&fireParams->field_0x9e;
+  *(int *)&ballisticInstance->field_0x104 = attackerEntNum;
+  *(int *)&ballisticInstance->field_0x108 = shootingTime;
+  *(int *)&ballisticInstance->field_0x10c = shootingTime;
+  *(uint *)&ballisticInstance->field_0xd8 = uVar25;
+  *(int *)&ballisticInstance->field_0xdc = iVar22;
+  *(int *)&ballisticInstance->field_0xe0 = iVar23;
+  ballisticInstance->field_0xe4 = bVar26;
+  ballisticInstance->field_0xe5 = bVar27;
+  *(undefined2 *)&ballisticInstance->field_0xe6 = uVar28;
+  *(uint *)&ballisticInstance->field_0x110 = randSeed;
+  ballisticInstance->field_0xe4 = 1;
+  *(float *)&ballisticInstance->field_0xe8 = (fireParams->start).v[0];
+  *(float *)&ballisticInstance->field_0xec = (fireParams->start).v[1];
+  *(float *)&ballisticInstance->field_0xf0 = (fireParams->start).v[2];
+  pBVar29 = BG_GetBallisticInfo(r_weapon,isAlternate);
   if (((pBVar29 != (BallisticInfo *)0x0) && (pBVar29->calculated != (BallisticInfoCalculated *)0x0))
      && (pBVar29->enableBallisticTrajectory != false)) {
-    fVar31 = *(float *)&param_10->field_0xc8;
+    fVar31 = *(float *)&ballisticInstance->field_0xc8;
     auVar33 = ZEXT464(0x3f800000);
     auVar32 = ZEXT416((uint)SQRT(fVar31 * fVar31 +
-                                 *(float *)&param_10->field_0xcc * *(float *)&param_10->field_0xcc +
-                                 *(float *)&param_10->field_0xd0 * *(float *)&param_10->field_0xd0))
-    ;
+                                 *(float *)&ballisticInstance->field_0xcc *
+                                 *(float *)&ballisticInstance->field_0xcc +
+                                 *(float *)&ballisticInstance->field_0xd0 *
+                                 *(float *)&ballisticInstance->field_0xd0));
     auVar1 = vcmpss_avx(auVar32,ZEXT416(0x80000000),2);
     auVar1 = vblendvps_avx(auVar32,auVar33._0_16_,auVar1);
     fVar30 = 1.0 / auVar1._0_4_;
-    *(float *)&param_10->field_0xc8 = fVar31 * fVar30;
-    *(float *)&param_10->field_0xcc = fVar30 * *(float *)&param_10->field_0xcc;
-    *(float *)&param_10->field_0xd0 = fVar30 * *(float *)&param_10->field_0xd0;
-    *(undefined4 *)&param_10->field_0xf4 = *(undefined4 *)&param_10->field_0xc8;
-    *(undefined4 *)&param_10->field_0xf8 = *(undefined4 *)&param_10->field_0xcc;
-    *(undefined4 *)&param_10->field_0xfc = *(undefined4 *)&param_10->field_0xd0;
+    *(float *)&ballisticInstance->field_0xc8 = fVar31 * fVar30;
+    *(float *)&ballisticInstance->field_0xcc = fVar30 * *(float *)&ballisticInstance->field_0xcc;
+    *(float *)&ballisticInstance->field_0xd0 = fVar30 * *(float *)&ballisticInstance->field_0xd0;
+    *(undefined4 *)&ballisticInstance->field_0xf4 = *(undefined4 *)&ballisticInstance->field_0xc8;
+    *(undefined4 *)&ballisticInstance->field_0xf8 = *(undefined4 *)&ballisticInstance->field_0xcc;
+    *(undefined4 *)&ballisticInstance->field_0xfc = *(undefined4 *)&ballisticInstance->field_0xd0;
     fVar31 = pBVar29->calculated->zeroingAngle;
     if (1e-06 < ABS(fVar31)) {
       local_c8.v[0] = -fVar31;
       local_c8.v[1] = 0.0;
       local_c8.v[2] = 0.0;
       AnglesToAxis(&local_c8,&local_68);
-      local_b8._0_8_ = *(undefined8 *)&param_10->field_0xc8;
-      local_b8._8_4_ = *(undefined4 *)&param_10->field_0xd0;
-      local_b8._12_8_ = *(undefined8 *)param_5;
-      local_b8._20_4_ = param_5->v[2];
-      local_b8._24_8_ = *(undefined8 *)param_6;
-      local_b8._32_4_ = param_6->v[2];
+      local_b8._0_8_ = *(undefined8 *)&ballisticInstance->field_0xc8;
+      local_b8._8_4_ = *(undefined4 *)&ballisticInstance->field_0xd0;
+      local_b8._12_8_ = *(undefined8 *)shootingAxisRight;
+      local_b8._20_4_ = shootingAxisRight->v[2];
+      local_b8._24_8_ = *(undefined8 *)shootingAxisUp;
+      local_b8._32_4_ = shootingAxisUp->v[2];
       MatrixMultiply(&local_68,&local_b8,&local_90);
-      *(undefined4 *)&param_10->field_0xcc = local_90._4_4_;
-      *(undefined4 *)&param_10->field_0xd0 = local_90._8_4_;
+      *(undefined4 *)&ballisticInstance->field_0xcc = local_90._4_4_;
+      *(undefined4 *)&ballisticInstance->field_0xd0 = local_90._8_4_;
       auVar32 = ZEXT416((uint)SQRT((float)local_90._4_4_ * (float)local_90._4_4_ +
                                    (float)local_90._0_4_ * (float)local_90._0_4_ +
                                    (float)local_90._8_4_ * (float)local_90._8_4_));
       auVar1 = vcmpss_avx(auVar32,ZEXT416(0x80000000),2);
       auVar1 = vblendvps_avx(auVar32,auVar33._0_16_,auVar1);
       fVar31 = auVar33._0_4_ / auVar1._0_4_;
-      *(float *)&param_10->field_0xc8 = fVar31 * (float)local_90._0_4_;
-      *(float *)&param_10->field_0xcc = fVar31 * *(float *)&param_10->field_0xcc;
-      *(float *)&param_10->field_0xd0 = fVar31 * *(float *)&param_10->field_0xd0;
+      *(float *)&ballisticInstance->field_0xc8 = fVar31 * (float)local_90._0_4_;
+      *(float *)&ballisticInstance->field_0xcc = fVar31 * *(float *)&ballisticInstance->field_0xcc;
+      *(float *)&ballisticInstance->field_0xd0 = fVar31 * *(float *)&ballisticInstance->field_0xd0;
     }
     return;
   }
@@ -637,7 +657,7 @@ BgBallistics<GBallisticInstance>::SetBallisticInstanceData
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GBallistics::UpdateBallistics(GBallistics *this,int param_1)
+void __thiscall GBallistics::UpdateBallistics(GBallistics *this,int serverTime)
 
 {
   undefined8 *puVar1;
@@ -651,7 +671,7 @@ void __thiscall GBallistics::UpdateBallistics(GBallistics *this,int param_1)
   undefined8 *puVar8;
   undefined8 *puVar9;
   undefined8 *puVar10;
-  GBallisticInstance *_Dst_00;
+  GBallisticInstance *ballisticInstance;
   int iVar11;
   longlong lVar12;
   
@@ -738,10 +758,10 @@ LAB_140a2b4c5:
     }
   }
   if (0 < *(int *)&this->field_0x2905c) {
-    _Dst_00 = (GBallisticInstance *)&this->field_0x8;
+    ballisticInstance = (GBallisticInstance *)&this->field_0x8;
     do {
-      if (_Dst_00->field_0x115 != '\0') {
-        uVar3 = *(uint *)&_Dst_00->field_0x104;
+      if (ballisticInstance->field_0x115 != '\0') {
+        uVar3 = *(uint *)&ballisticInstance->field_0x104;
         if (0x7ff < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -761,34 +781,34 @@ LAB_140a2b4c5:
                              ,"%s");
         }
         if (g_entityIsInUse[(int)uVar3] == '\0') {
-          if (_Dst_00->field_0x115 == '\0') {
+          if (ballisticInstance->field_0x115 == '\0') {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ballistics.h",0x101,
                                ASSERT_TYPE_ASSERT,"(ballisticInstance->isInUse)","%s");
           }
-          if (*(longlong *)&_Dst_00->field_0x40 != 0) {
+          if (*(longlong *)&ballisticInstance->field_0x40 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ballistics.h",0x102,
                                ASSERT_TYPE_ASSERT,"(!ballisticInstance->nextFree)","%s");
           }
-          memset(_Dst_00,0,0x118);
+          memset(ballisticInstance,0,0x118);
           lVar12 = *(longlong *)&this->field_0x29048;
-          *(GBallisticInstance **)&this->field_0x29048 = _Dst_00;
+          *(GBallisticInstance **)&this->field_0x29048 = ballisticInstance;
           if (lVar12 == 0) {
             *(int *)&this->field_0x29058 = *(int *)&this->field_0x29058 + -1;
-            *(GBallisticInstance **)&this->field_0x29050 = _Dst_00;
+            *(GBallisticInstance **)&this->field_0x29050 = ballisticInstance;
           }
           else {
-            *(longlong *)&_Dst_00->field_0x40 = lVar12;
+            *(longlong *)&ballisticInstance->field_0x40 = lVar12;
             *(int *)&this->field_0x29058 = *(int *)&this->field_0x29058 + -1;
           }
         }
         else {
-          Simulate(this,_Dst_00,false,param_1);
+          Simulate(this,ballisticInstance,false,serverTime);
         }
       }
       iVar11 = iVar11 + 1;
-      _Dst_00 = _Dst_00 + 1;
+      ballisticInstance = ballisticInstance + 1;
     } while (iVar11 < *(int *)&this->field_0x2905c);
   }
   return;
@@ -827,18 +847,19 @@ LAB_140a2b4c5:
 
 void __thiscall
 GBallistics::FireBallistics
-          (GBallistics *this,Weapon *param_1,bool param_2,PlayerHandIndex param_3,uint param_4,
-          BulletFireParams *param_5,vec3_t *param_6,vec3_t *param_7,int param_8,int param_9)
+          (GBallistics *this,Weapon *r_weapon,bool isAlternate,PlayerHandIndex hand,uint randSeed,
+          BulletFireParams *fireParams,vec3_t *shootingAxisRight,vec3_t *shootingAxisUp,
+          int attackerEntNum,int shootingTime)
 
 {
   longlong lVar1;
   dvar_t *pdVar2;
   dvar_t *pdVar3;
   int iVar4;
-  GBallisticInstance *_Dst;
+  GBallisticInstance *ballisticInstance;
   
   pdVar2 = DVARINT_sv_ballisticsMaxLatencyMs;
-  iVar4 = level.time - param_9;
+  iVar4 = ::level.time - shootingTime;
   if (DVARINT_sv_ballisticsMaxLatencyMs == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -853,10 +874,10 @@ GBallistics::FireBallistics
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_sv_ballisticsMaxLatencyMs);
-    param_9 = level.time - (pdVar3->current).integer;
+    shootingTime = ::level.time - (pdVar3->current).integer;
   }
-  _Dst = *(GBallisticInstance **)&this->field_0x29048;
-  if (_Dst == (GBallisticInstance *)0x0) {
+  ballisticInstance = *(GBallisticInstance **)&this->field_0x29048;
+  if (ballisticInstance == (GBallisticInstance *)0x0) {
     iVar4 = *(int *)&this->field_0x2905c;
     if (599 < iVar4) {
       Com_PrintError(1,
@@ -865,23 +886,24 @@ GBallistics::FireBallistics
       return;
     }
     *(int *)&this->field_0x2905c = iVar4 + 1;
-    _Dst = (GBallisticInstance *)(&this->field_0x8 + (longlong)iVar4 * 0x118);
+    ballisticInstance = (GBallisticInstance *)(&this->field_0x8 + (longlong)iVar4 * 0x118);
   }
   else {
-    lVar1 = *(longlong *)&_Dst->field_0x40;
+    lVar1 = *(longlong *)&ballisticInstance->field_0x40;
     *(longlong *)&this->field_0x29048 = lVar1;
     if (lVar1 == 0) {
       *(undefined8 *)&this->field_0x29050 = 0;
     }
   }
-  if (_Dst != (GBallisticInstance *)0x0) {
-    memset(_Dst,0,0x118);
-    _Dst->field_0x115 = 1;
+  if (ballisticInstance != (GBallisticInstance *)0x0) {
+    memset(ballisticInstance,0,0x118);
+    ballisticInstance->field_0x115 = 1;
     *(int *)&this->field_0x29058 = *(int *)&this->field_0x29058 + 1;
     BgBallistics<GBallisticInstance>::SetBallisticInstanceData
-              ((BgBallistics<GBallisticInstance> *)this,param_1,param_2,param_3,param_5,param_6,
-               param_7,param_8,param_9,param_4,_Dst);
-    Simulate(this,_Dst,true,level.time);
+              ((BgBallistics<GBallisticInstance> *)this,r_weapon,isAlternate,hand,fireParams,
+               shootingAxisRight,shootingAxisUp,attackerEntNum,shootingTime,randSeed,
+               ballisticInstance);
+    Simulate(this,ballisticInstance,true,::level.time);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -894,34 +916,34 @@ GBallistics::FireBallistics
 
 void __thiscall
 BgBallistics<GBallisticInstance>::FreeBalisticInstance
-          (BgBallistics<GBallisticInstance> *this,GBallisticInstance *param_1)
+          (BgBallistics<GBallisticInstance> *this,GBallisticInstance *ballisticInstance)
 
 {
   GBallisticInstance *pGVar1;
   
-  if (param_1 == (GBallisticInstance *)0x0) {
+  if (ballisticInstance == (GBallisticInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ballistics.h",0x100,
                        ASSERT_TYPE_ASSERT,"(ballisticInstance)","%s");
   }
-  if (param_1->field_0x115 == '\0') {
+  if (ballisticInstance->field_0x115 == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ballistics.h",0x101,
                        ASSERT_TYPE_ASSERT,"(ballisticInstance->isInUse)","%s");
   }
-  if (*(longlong *)&param_1->field_0x40 != 0) {
+  if (*(longlong *)&ballisticInstance->field_0x40 != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ballistics.h",0x102,
                        ASSERT_TYPE_ASSERT,"(!ballisticInstance->nextFree)","%s");
   }
-  memset(param_1,0,0x118);
+  memset(ballisticInstance,0,0x118);
   pGVar1 = this->m_firstFree;
-  this->m_firstFree = param_1;
+  this->m_firstFree = ballisticInstance;
   if (pGVar1 == (GBallisticInstance *)0x0) {
-    this->m_lastFree = param_1;
+    this->m_lastFree = ballisticInstance;
   }
   else {
-    *(GBallisticInstance **)&param_1->field_0x40 = pGVar1;
+    *(GBallisticInstance **)&ballisticInstance->field_0x40 = pGVar1;
   }
   this->m_numSlotsActive = this->m_numSlotsActive + -1;
   return;
@@ -1030,7 +1052,8 @@ LAB_140a2988a:
 
 bool __thiscall
 BgBallistics<GBallisticInstance>::UpdateBallisticPosition
-          (BgBallistics<GBallisticInstance> *this,GBallisticInstance *param_1,float param_2)
+          (BgBallistics<GBallisticInstance> *this,GBallisticInstance *ballisticInstance,
+          float terminationRange)
 
 {
   undefined1 auVar1 [16];
@@ -1038,23 +1061,25 @@ BgBallistics<GBallisticInstance>::UpdateBallisticPosition
   float fVar3;
   float fVar4;
   dvar_t *pdVar5;
-  BallisticInfo *pBVar6;
-  int iVar7;
-  float fVar8;
-  float fVar9;
+  BallisticInfo *ballisticInfo;
+  int timeInFlightMs;
+  float fVar6;
+  float fVar7;
   undefined1 auStackY_c8 [32];
   vec3_t local_78;
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (GBallisticInstance *)0x0) {
+  if (ballisticInstance == (GBallisticInstance *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ballistics.h",0x168,
                        ASSERT_TYPE_ASSERT,"(ballisticInstance)","%s");
   }
-  pBVar6 = BG_GetBallisticInfo((Weapon *)param_1,(bool)param_1->field_0x114);
+  ballisticInfo =
+       BG_GetBallisticInfo((Weapon *)ballisticInstance,(bool)ballisticInstance->field_0x114);
   pdVar5 = DCONST_DVARINT_bg_ballisticsSimTimeStepMs;
-  if ((pBVar6 == (BallisticInfo *)0x0) || (pBVar6->enableBallisticTrajectory == false)) {
+  if ((ballisticInfo == (BallisticInfo *)0x0) || (ballisticInfo->enableBallisticTrajectory == false)
+     ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ballistics.h",0x16b,
                        ASSERT_TYPE_ASSERT,
@@ -1066,44 +1091,56 @@ BgBallistics<GBallisticInstance>::UpdateBallisticPosition
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_bg_ballisticsSimTimeStepMs);
-  iVar7 = ((pdVar5->current).integer - *(int *)&param_1->field_0x108) +
-          *(int *)&param_1->field_0x10c;
-  if (pBVar6->lifeTimeMs <= iVar7) {
-    iVar7 = pBVar6->lifeTimeMs + -1;
+  timeInFlightMs =
+       ((pdVar5->current).integer - *(int *)&ballisticInstance->field_0x108) +
+       *(int *)&ballisticInstance->field_0x10c;
+  if (ballisticInfo->lifeTimeMs <= timeInFlightMs) {
+    timeInFlightMs = ballisticInfo->lifeTimeMs + -1;
   }
-  if (*(int *)&param_1->field_0x10c != *(int *)&param_1->field_0x108) {
-    *(undefined4 *)&param_1->field_0xb0 = *(undefined4 *)&param_1->field_0xbc;
-    *(undefined4 *)&param_1->field_0xb4 = *(undefined4 *)&param_1->field_0xc0;
-    *(undefined4 *)&param_1->field_0xb8 = *(undefined4 *)&param_1->field_0xc4;
+  if (*(int *)&ballisticInstance->field_0x10c != *(int *)&ballisticInstance->field_0x108) {
+    *(undefined4 *)&ballisticInstance->field_0xb0 = *(undefined4 *)&ballisticInstance->field_0xbc;
+    *(undefined4 *)&ballisticInstance->field_0xb4 = *(undefined4 *)&ballisticInstance->field_0xc0;
+    *(undefined4 *)&ballisticInstance->field_0xb8 = *(undefined4 *)&ballisticInstance->field_0xc4;
   }
-  fVar8 = BG_GetBallisticMuzzleVelocityScale((Weapon *)param_1,(bool)param_1->field_0x114);
-  BG_Ballistics_CalculateDisplacement(pBVar6,iVar7,fVar8,(vec3_t *)&param_1->field_0xc8,&local_78);
-  if (0.0 < param_2) {
-    fVar8 = *(float *)&param_1->field_0xd4;
-    if (param_2 <= fVar8) {
+  fVar6 = BG_GetBallisticMuzzleVelocityScale
+                    ((Weapon *)ballisticInstance,(bool)ballisticInstance->field_0x114);
+  BG_Ballistics_CalculateDisplacement
+            (ballisticInfo,timeInFlightMs,fVar6,(vec3_t *)&ballisticInstance->field_0xc8,&local_78);
+  if (0.0 < terminationRange) {
+    fVar6 = *(float *)&ballisticInstance->field_0xd4;
+    if (terminationRange <= fVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_ballistics.h",0x17f,
                          ASSERT_TYPE_ASSERT,"( travelledDistance ) < ( terminationRange )",
                          "%s < %s\n\t%i, %i");
     }
-    fVar2 = (local_78.v[0] + *(float *)&param_1->field_0xe8) - *(float *)&param_1->field_0xb0;
-    fVar3 = (local_78.v[1] + *(float *)&param_1->field_0xec) - *(float *)&param_1->field_0xb4;
-    fVar4 = (local_78.v[2] + *(float *)&param_1->field_0xf0) - *(float *)&param_1->field_0xb8;
-    fVar9 = SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4);
-    if (param_2 <= fVar9 + fVar8) {
-      auVar1 = vcmpss_avx(ZEXT416((uint)fVar9),ZEXT416(0x80000000),2);
-      auVar1 = vblendvps_avx(ZEXT416((uint)fVar9),SUB6416(ZEXT464(0x3f800000),0),auVar1);
-      fVar9 = 1.0 / auVar1._0_4_;
-      fVar8 = param_2 - fVar8;
-      *(float *)&param_1->field_0xbc = fVar2 * fVar9 * fVar8 + *(float *)&param_1->field_0xb0;
-      *(float *)&param_1->field_0xc0 = fVar3 * fVar9 * fVar8 + *(float *)&param_1->field_0xb4;
-      *(float *)&param_1->field_0xc4 = fVar4 * fVar9 * fVar8 + *(float *)&param_1->field_0xb8;
+    fVar2 = (local_78.v[0] + *(float *)&ballisticInstance->field_0xe8) -
+            *(float *)&ballisticInstance->field_0xb0;
+    fVar3 = (local_78.v[1] + *(float *)&ballisticInstance->field_0xec) -
+            *(float *)&ballisticInstance->field_0xb4;
+    fVar4 = (local_78.v[2] + *(float *)&ballisticInstance->field_0xf0) -
+            *(float *)&ballisticInstance->field_0xb8;
+    fVar7 = SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4);
+    if (terminationRange <= fVar7 + fVar6) {
+      auVar1 = vcmpss_avx(ZEXT416((uint)fVar7),ZEXT416(0x80000000),2);
+      auVar1 = vblendvps_avx(ZEXT416((uint)fVar7),SUB6416(ZEXT464(0x3f800000),0),auVar1);
+      fVar7 = 1.0 / auVar1._0_4_;
+      fVar6 = terminationRange - fVar6;
+      *(float *)&ballisticInstance->field_0xbc =
+           fVar2 * fVar7 * fVar6 + *(float *)&ballisticInstance->field_0xb0;
+      *(float *)&ballisticInstance->field_0xc0 =
+           fVar3 * fVar7 * fVar6 + *(float *)&ballisticInstance->field_0xb4;
+      *(float *)&ballisticInstance->field_0xc4 =
+           fVar4 * fVar7 * fVar6 + *(float *)&ballisticInstance->field_0xb8;
       return true;
     }
   }
-  *(float *)&param_1->field_0xbc = local_78.v[0] + *(float *)&param_1->field_0xe8;
-  *(float *)&param_1->field_0xc0 = local_78.v[1] + *(float *)&param_1->field_0xec;
-  *(float *)&param_1->field_0xc4 = local_78.v[2] + *(float *)&param_1->field_0xf0;
+  *(float *)&ballisticInstance->field_0xbc =
+       local_78.v[0] + *(float *)&ballisticInstance->field_0xe8;
+  *(float *)&ballisticInstance->field_0xc0 =
+       local_78.v[1] + *(float *)&ballisticInstance->field_0xec;
+  *(float *)&ballisticInstance->field_0xc4 =
+       local_78.v[2] + *(float *)&ballisticInstance->field_0xf0;
   return false;
 }
 
@@ -1113,13 +1150,14 @@ BgBallistics<GBallisticInstance>::UpdateBallisticPosition
 
 bool __thiscall
 BgBallistics<GBallisticInstance>::ShouldFireBallisticBullet
-          (BgBallistics<GBallisticInstance> *this,Weapon *param_1,bool param_2,int param_3)
+          (BgBallistics<GBallisticInstance> *this,Weapon *weapon,bool isAlternate,int attackerEntNum
+          )
 
 {
   dvar_t *pdVar1;
   BallisticInfo *pBVar2;
   
-  pBVar2 = BG_GetBallisticInfo(param_1,param_2);
+  pBVar2 = BG_GetBallisticInfo(weapon,isAlternate);
   pdVar1 = DCONST_DVARBOOL_bg_ballisticsEnabled;
   if (pBVar2 == (BallisticInfo *)0x0) {
                     /* WARNING: Subroutine does not return */

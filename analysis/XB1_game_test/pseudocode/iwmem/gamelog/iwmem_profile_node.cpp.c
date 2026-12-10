@@ -2,18 +2,18 @@
 
 // 140B387C0  Init  (iwmem/gamelog/iwmem_profile_node.cpp:26)
 
-void __thiscall IWMemProfileNode::Init(IWMemProfileNode *this,char *param_1)
+void __thiscall IWMemProfileNode::Init(IWMemProfileNode *this,char *p_name)
 
 {
   bool bVar1;
   
-  bVar1 = Com_IsVAString(param_1);
+  bVar1 = Com_IsVAString(p_name);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_profile_node.cpp"
                        ,0x1b,ASSERT_TYPE_ASSERT,"(!Com_IsVAString( p_name ))","%s");
   }
-  this->mp_name = param_1;
+  this->mp_name = p_name;
   this->_padding_ = 0;
   this->_padding_ = 0;
   this->_padding_ = 0;
@@ -25,7 +25,7 @@ void __thiscall IWMemProfileNode::Init(IWMemProfileNode *this,char *param_1)
 
 // 140B385E0  FindChild  (iwmem/gamelog/iwmem_profile_node.cpp:42)
 
-IWMemProfileNode * __thiscall IWMemProfileNode::FindChild(IWMemProfileNode *this,char *param_1)
+IWMemProfileNode * __thiscall IWMemProfileNode::FindChild(IWMemProfileNode *this,char *p_name)
 
 {
   IWMemProfileNode *pIVar1;
@@ -36,7 +36,7 @@ IWMemProfileNode * __thiscall IWMemProfileNode::FindChild(IWMemProfileNode *this
       return (IWMemProfileNode *)0x0;
     }
     if ((IWMemProfileNode *)pIVar1->_padding_ != this) break;
-    if (pIVar1->mp_name == param_1) {
+    if (pIVar1->mp_name == p_name) {
       return pIVar1;
     }
     pIVar1 = (IWMemProfileNode *)pIVar1->_padding_;
@@ -49,14 +49,14 @@ IWMemProfileNode * __thiscall IWMemProfileNode::FindChild(IWMemProfileNode *this
 
 // 140B386A0  GetSanitizedName  (iwmem/gamelog/iwmem_profile_node.cpp:67)
 
-void __thiscall IWMemProfileNode::GetSanitizedName(IWMemProfileNode *this,char *param_1,int param_2)
+void __thiscall IWMemProfileNode::GetSanitizedName(IWMemProfileNode *this,char *dest,int trimLen)
 
 {
   byte bVar1;
   byte *pbVar2;
   int iVar3;
   
-  if (param_1 == (char *)0x0) {
+  if (dest == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_profile_node.cpp"
                        ,0x44,ASSERT_TYPE_ASSERT,"(dest)","%s");
@@ -70,20 +70,20 @@ void __thiscall IWMemProfileNode::GetSanitizedName(IWMemProfileNode *this,char *
   iVar3 = 0;
   bVar1 = *pbVar2;
   if (bVar1 == 0) {
-    *param_1 = '\0';
+    *dest = '\0';
   }
   else {
     do {
-      if (param_2 <= iVar3) break;
+      if (trimLen <= iVar3) break;
       pbVar2 = pbVar2 + 1;
       if ((0x2c < bVar1) || ((0x100000002400U >> ((ulonglong)bVar1 & 0x3f) & 1) == 0)) {
-        *param_1 = bVar1;
-        param_1 = param_1 + 1;
+        *dest = bVar1;
+        dest = dest + 1;
         iVar3 = iVar3 + 1;
       }
       bVar1 = *pbVar2;
     } while (bVar1 != 0);
-    *param_1 = 0;
+    *dest = 0;
   }
   return;
 }

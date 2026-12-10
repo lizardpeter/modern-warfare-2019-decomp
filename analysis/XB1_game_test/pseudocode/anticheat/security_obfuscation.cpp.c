@@ -422,16 +422,16 @@ void __cdecl InitObfuscationFunctions(void)
 
 // 141BCDED0  SetObfuscationOrigin_Copy  (anticheat/security_obfuscation.cpp:440)
 
-void __cdecl SetObfuscationOrigin_Copy(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_Copy(vec3_t *from,vec4_t *to)
 
 {
-  if (((((uint)param_1->v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_1->v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)param_1->v[2] & 0x7f800000) != 0x7f800000)) {
-    param_2->v[0] = param_1->v[0];
-    param_2->v[1] = param_1->v[1];
-    param_2->v[2] = param_1->v[2];
-    param_2->v[3] = 0.0;
+  if (((((uint)from->v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)from->v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)from->v[2] & 0x7f800000) != 0x7f800000)) {
+    to->v[0] = from->v[0];
+    to->v[1] = from->v[1];
+    to->v[2] = from->v[2];
+    to->v[3] = 0.0;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -444,19 +444,19 @@ void __cdecl SetObfuscationOrigin_Copy(vec3_t *param_1,vec4_t *param_2)
 
 // 141BCA4C0  GetObfuscationOrigin_Copy  (anticheat/security_obfuscation.cpp:450)
 
-void __cdecl GetObfuscationOrigin_Copy(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_Copy(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar1 = param_1->v[0];
-  param_2->v[0] = fVar1;
-  fVar2 = param_1->v[1];
-  param_2->v[1] = fVar2;
-  fVar3 = param_1->v[2];
-  param_2->v[2] = fVar3;
+  fVar1 = from->v[0];
+  to->v[0] = fVar1;
+  fVar2 = from->v[1];
+  to->v[1] = fVar2;
+  fVar3 = from->v[2];
+  to->v[2] = fVar3;
   if (((((uint)fVar1 & 0x7f800000) != 0x7f800000) && (((uint)fVar2 & 0x7f800000) != 0x7f800000)) &&
      (((uint)fVar3 & 0x7f800000) != 0x7f800000)) {
     return;
@@ -471,23 +471,23 @@ void __cdecl GetObfuscationOrigin_Copy(vec4_t *param_1,vec3_t *param_2)
 
 // 141BCDFC0  SetObfuscationOrigin_CopyMem  (anticheat/security_obfuscation.cpp:460)
 
-void __cdecl SetObfuscationOrigin_CopyMem(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_CopyMem(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
   float fVar2;
   uint uVar3;
   
-  if (((((uint)param_1->v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_1->v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)param_1->v[2] & 0x7f800000) != 0x7f800000)) {
-    uVar3 = (uint)param_2;
-    fVar1 = param_1->v[1];
-    fVar2 = param_1->v[0];
-    param_2->v[2] = (float)(uVar3 ^ (uint)param_1->v[2]);
-    param_2->v[1] = (float)(uVar3 ^ (uint)fVar1);
-    param_2->v[0] = (float)(uVar3 ^ (uint)fVar2);
-    param_2->v[3] = 0.0;
+  if (((((uint)from->v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)from->v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)from->v[2] & 0x7f800000) != 0x7f800000)) {
+    uVar3 = (uint)to;
+    fVar1 = from->v[1];
+    fVar2 = from->v[0];
+    to->v[2] = (float)(uVar3 ^ (uint)from->v[2]);
+    to->v[1] = (float)(uVar3 ^ (uint)fVar1);
+    to->v[0] = (float)(uVar3 ^ (uint)fVar2);
+    to->v[3] = 0.0;
     Com_Printf(0,
                "KMM: SetObfuscationOrigin_CopyMem from(%f, %f, %f) to (%f, %f, %f, %f) at address %p\n"
               );
@@ -503,25 +503,25 @@ void __cdecl SetObfuscationOrigin_CopyMem(vec3_t *param_1,vec4_t *param_2)
 
 // 141BCA590  GetObfuscationOrigin_CopyMem  (anticheat/security_obfuscation.cpp:483)
 
-void __cdecl GetObfuscationOrigin_CopyMem(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_CopyMem(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
   float fVar2;
   uint uVar3;
   
-  fVar1 = param_1->v[1];
-  uVar3 = (uint)param_1;
-  fVar2 = param_1->v[2];
-  param_2->v[0] = (float)(uVar3 ^ (uint)param_1->v[0]);
-  param_2->v[1] = (float)(uVar3 ^ (uint)fVar1);
-  param_2->v[2] = (float)(uVar3 ^ (uint)fVar2);
+  fVar1 = from->v[1];
+  uVar3 = (uint)from;
+  fVar2 = from->v[2];
+  to->v[0] = (float)(uVar3 ^ (uint)from->v[0]);
+  to->v[1] = (float)(uVar3 ^ (uint)fVar1);
+  to->v[2] = (float)(uVar3 ^ (uint)fVar2);
   Com_Printf(0,
              "KMM: GetObfuscationOrigin_CopyMem from (%f, %f, %f, %f) to (%f, %f, %f) at address %p\n"
             );
-  if (((((uint)param_2->v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_2->v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)param_2->v[2] & 0x7f800000) != 0x7f800000)) {
+  if (((((uint)to->v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)to->v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)to->v[2] & 0x7f800000) != 0x7f800000)) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -540,7 +540,7 @@ void __cdecl GetObfuscationOrigin_CopyMem(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1ae08 150e1ae08 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_0(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_0(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -551,10 +551,10 @@ void __cdecl SetObfuscationOrigin_0(vec3_t *param_1,vec4_t *param_2)
   undefined4 *puVar6;
   undefined4 local_res8;
   
-  local_res8 = CONCAT22((short)param_2,(short)((ulonglong)param_2 >> 0x10));
-  fVar4 = (float)((uint)param_1->v[2] ^ ~s_pose_aab_Z_0 ^ local_res8);
-  fVar3 = (float)((uint)param_1->v[1] ^ s_pose_aab_Y_0 ^ (uint)fVar4 ^ local_res8);
-  fVar5 = (float)((uint)param_1->v[0] ^ s_pose_aab_X_0 ^ (uint)fVar3 ^ local_res8);
+  local_res8 = CONCAT22((short)to,(short)((ulonglong)to >> 0x10));
+  fVar4 = (float)((uint)from->v[2] ^ ~s_pose_aab_Z_0 ^ local_res8);
+  fVar3 = (float)((uint)from->v[1] ^ s_pose_aab_Y_0 ^ (uint)fVar4 ^ local_res8);
+  fVar5 = (float)((uint)from->v[0] ^ s_pose_aab_X_0 ^ (uint)fVar3 ^ local_res8);
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1ae08) {
     _Init_thread_header(&DAT_150e1ae08);
@@ -565,10 +565,10 @@ void __cdecl SetObfuscationOrigin_0(vec3_t *param_1,vec4_t *param_2)
     }
   }
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[0] = fVar1;
-  param_2->v[1] = fVar3;
-  param_2->v[2] = fVar4;
-  param_2->v[3] = fVar5;
+  to->v[0] = fVar1;
+  to->v[1] = fVar3;
+  to->v[2] = fVar4;
+  to->v[3] = fVar5;
   puVar6 = &local_res8;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)puVar6 = 0;
@@ -583,7 +583,7 @@ void __cdecl SetObfuscationOrigin_0(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_Y_0 147f9eed8 HighGlobal uint (4)
 // global s_pose_aab_Z_0 147f9eedc HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_0(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_0(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -592,12 +592,12 @@ void __cdecl GetObfuscationOrigin_0(vec4_t *param_1,vec3_t *param_2)
   undefined4 *puVar4;
   undefined4 local_res8;
   
-  fVar1 = param_1->v[1];
-  fVar2 = param_1->v[2];
-  local_res8 = CONCAT22((short)param_1,(short)((ulonglong)param_1 >> 0x10));
-  param_2->v[0] = (float)((uint)param_1->v[3] ^ s_pose_aab_X_0 ^ local_res8 ^ (uint)fVar1);
-  param_2->v[1] = (float)(s_pose_aab_Y_0 ^ local_res8 ^ (uint)fVar1 ^ (uint)fVar2);
-  param_2->v[2] = (float)(~s_pose_aab_Z_0 ^ local_res8 ^ (uint)fVar2);
+  fVar1 = from->v[1];
+  fVar2 = from->v[2];
+  local_res8 = CONCAT22((short)from,(short)((ulonglong)from >> 0x10));
+  to->v[0] = (float)((uint)from->v[3] ^ s_pose_aab_X_0 ^ local_res8 ^ (uint)fVar1);
+  to->v[1] = (float)(s_pose_aab_Y_0 ^ local_res8 ^ (uint)fVar1 ^ (uint)fVar2);
+  to->v[2] = (float)(~s_pose_aab_Z_0 ^ local_res8 ^ (uint)fVar2);
   puVar4 = &local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *(undefined1 *)puVar4 = 0;
@@ -615,7 +615,7 @@ void __cdecl GetObfuscationOrigin_0(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1ae10 150e1ae10 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_1(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_1(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -627,13 +627,12 @@ void __cdecl SetObfuscationOrigin_1(vec3_t *param_1,vec4_t *param_2)
   undefined4 local_res8;
   undefined8 local_res10;
   
-  local_res10._2_1_ = (undefined1)((ulonglong)param_2 >> 0x10);
-  local_res8 = CONCAT13(local_res10._2_1_,
-                        CONCAT21((short)param_2,(char)((ulonglong)param_2 >> 0x18)));
-  fVar4 = (float)((uint)param_1->v[2] ^ ~s_pose_aab_Z_1 ^ local_res8);
-  fVar3 = (float)((uint)param_1->v[0] ^ s_pose_aab_X_1 ^ (uint)fVar4 ^ local_res8);
-  uVar5 = (uint)param_1->v[1] ^ s_pose_aab_Y_1;
-  local_res10 = param_2;
+  local_res10._2_1_ = (undefined1)((ulonglong)to >> 0x10);
+  local_res8 = CONCAT13(local_res10._2_1_,CONCAT21((short)to,(char)((ulonglong)to >> 0x18)));
+  fVar4 = (float)((uint)from->v[2] ^ ~s_pose_aab_Z_1 ^ local_res8);
+  fVar3 = (float)((uint)from->v[0] ^ s_pose_aab_X_1 ^ (uint)fVar4 ^ local_res8);
+  uVar5 = (uint)from->v[1] ^ s_pose_aab_Y_1;
+  local_res10 = to;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1ae10) {
     _Init_thread_header(&DAT_150e1ae10);
@@ -644,10 +643,10 @@ void __cdecl SetObfuscationOrigin_1(vec3_t *param_1,vec4_t *param_2)
     }
   }
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[0] = fVar1;
-  param_2->v[1] = fVar3;
-  param_2->v[2] = fVar4;
-  param_2->v[3] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
+  to->v[0] = fVar1;
+  to->v[1] = fVar3;
+  to->v[2] = fVar4;
+  to->v[3] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
   puVar6 = &local_res10;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)puVar6 = 0;
@@ -662,7 +661,7 @@ void __cdecl SetObfuscationOrigin_1(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_X_1 147f9eee0 HighGlobal uint (4)
 // global s_pose_aab_Z_1 147f9eee8 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_1(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_1(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -672,13 +671,13 @@ void __cdecl GetObfuscationOrigin_1(vec4_t *param_1,vec3_t *param_2)
   undefined1 local_res8 [8];
   undefined4 local_res10;
   
-  fVar1 = param_1->v[1];
-  fVar2 = param_1->v[2];
-  local_res8[2] = (undefined1)((ulonglong)param_1 >> 0x10);
-  local_res10 = CONCAT13(local_res8[2],CONCAT21((short)param_1,(char)((ulonglong)param_1 >> 0x18)));
-  param_2->v[1] = (float)((uint)param_1->v[3] ^ s_pose_aab_Y_1 ^ local_res10 ^ (uint)fVar1);
-  param_2->v[0] = (float)(s_pose_aab_X_1 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
-  param_2->v[2] = (float)(~s_pose_aab_Z_1 ^ local_res10 ^ (uint)fVar2);
+  fVar1 = from->v[1];
+  fVar2 = from->v[2];
+  local_res8[2] = (undefined1)((ulonglong)from >> 0x10);
+  local_res10 = CONCAT13(local_res8[2],CONCAT21((short)from,(char)((ulonglong)from >> 0x18)));
+  to->v[1] = (float)((uint)from->v[3] ^ s_pose_aab_Y_1 ^ local_res10 ^ (uint)fVar1);
+  to->v[0] = (float)(s_pose_aab_X_1 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
+  to->v[2] = (float)(~s_pose_aab_Z_1 ^ local_res10 ^ (uint)fVar2);
   puVar4 = local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -696,7 +695,7 @@ void __cdecl GetObfuscationOrigin_1(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1ae18 150e1ae18 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_2(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_2(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -708,13 +707,12 @@ void __cdecl SetObfuscationOrigin_2(vec3_t *param_1,vec4_t *param_2)
   undefined4 local_res8;
   undefined8 local_res10;
   
-  local_res10._2_1_ = (undefined1)((ulonglong)param_2 >> 0x10);
-  local_res8 = CONCAT13(local_res10._2_1_,
-                        CONCAT21((short)param_2,(char)((ulonglong)param_2 >> 0x18)));
-  uVar4 = (uint)param_1->v[2] ^ ~s_pose_aab_Z_2 ^ local_res8;
-  fVar3 = (float)((uint)param_1->v[0] ^ s_pose_aab_X_2 ^ uVar4 ^ local_res8);
-  uVar5 = (uint)param_1->v[1] ^ s_pose_aab_Y_2;
-  local_res10 = param_2;
+  local_res10._2_1_ = (undefined1)((ulonglong)to >> 0x10);
+  local_res8 = CONCAT13(local_res10._2_1_,CONCAT21((short)to,(char)((ulonglong)to >> 0x18)));
+  uVar4 = (uint)from->v[2] ^ ~s_pose_aab_Z_2 ^ local_res8;
+  fVar3 = (float)((uint)from->v[0] ^ s_pose_aab_X_2 ^ uVar4 ^ local_res8);
+  uVar5 = (uint)from->v[1] ^ s_pose_aab_Y_2;
+  local_res10 = to;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1ae18) {
     _Init_thread_header(&DAT_150e1ae18);
@@ -724,11 +722,11 @@ void __cdecl SetObfuscationOrigin_2(vec3_t *param_1,vec4_t *param_2)
       _Init_thread_footer(&DAT_150e1ae18);
     }
   }
-  *(uint *)param_2 = uVar4;
-  param_2->v[1] = fVar3;
+  *(uint *)to = uVar4;
+  to->v[1] = fVar3;
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[2] = fVar1;
-  param_2->v[3] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
+  to->v[2] = fVar1;
+  to->v[3] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
   puVar6 = &local_res10;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)puVar6 = 0;
@@ -743,7 +741,7 @@ void __cdecl SetObfuscationOrigin_2(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_X_2 147f9eeec HighGlobal uint (4)
 // global s_pose_aab_Z_2 147f9eef4 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_2(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_2(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -753,13 +751,13 @@ void __cdecl GetObfuscationOrigin_2(vec4_t *param_1,vec3_t *param_2)
   undefined1 local_res8 [8];
   undefined4 local_res10;
   
-  fVar1 = param_1->v[1];
-  uVar2 = *(uint *)param_1;
-  local_res8[2] = (undefined1)((ulonglong)param_1 >> 0x10);
-  local_res10 = CONCAT13(local_res8[2],CONCAT21((short)param_1,(char)((ulonglong)param_1 >> 0x18)));
-  param_2->v[1] = (float)((uint)param_1->v[3] ^ s_pose_aab_Y_2 ^ local_res10 ^ (uint)fVar1);
-  param_2->v[0] = (float)(s_pose_aab_X_2 ^ local_res10 ^ (uint)fVar1 ^ uVar2);
-  param_2->v[2] = (float)(~s_pose_aab_Z_2 ^ local_res10 ^ uVar2);
+  fVar1 = from->v[1];
+  uVar2 = *(uint *)from;
+  local_res8[2] = (undefined1)((ulonglong)from >> 0x10);
+  local_res10 = CONCAT13(local_res8[2],CONCAT21((short)from,(char)((ulonglong)from >> 0x18)));
+  to->v[1] = (float)((uint)from->v[3] ^ s_pose_aab_Y_2 ^ local_res10 ^ (uint)fVar1);
+  to->v[0] = (float)(s_pose_aab_X_2 ^ local_res10 ^ (uint)fVar1 ^ uVar2);
+  to->v[2] = (float)(~s_pose_aab_Z_2 ^ local_res10 ^ uVar2);
   puVar4 = local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -777,7 +775,7 @@ void __cdecl GetObfuscationOrigin_2(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1ae20 150e1ae20 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_3(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_3(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -789,13 +787,12 @@ void __cdecl SetObfuscationOrigin_3(vec3_t *param_1,vec4_t *param_2)
   undefined4 local_res8;
   undefined8 local_res10;
   
-  local_res10._2_1_ = (undefined1)((ulonglong)param_2 >> 0x10);
-  local_res8 = CONCAT13(local_res10._2_1_,
-                        CONCAT21((short)param_2,(char)((ulonglong)param_2 >> 0x18)));
-  fVar4 = (float)((uint)param_1->v[2] ^ ~s_pose_aab_Z_3 ^ local_res8);
-  uVar3 = (uint)param_1->v[1] ^ s_pose_aab_Y_3 ^ (uint)fVar4 ^ local_res8;
-  uVar5 = (uint)param_1->v[0] ^ s_pose_aab_X_3;
-  local_res10 = param_2;
+  local_res10._2_1_ = (undefined1)((ulonglong)to >> 0x10);
+  local_res8 = CONCAT13(local_res10._2_1_,CONCAT21((short)to,(char)((ulonglong)to >> 0x18)));
+  fVar4 = (float)((uint)from->v[2] ^ ~s_pose_aab_Z_3 ^ local_res8);
+  uVar3 = (uint)from->v[1] ^ s_pose_aab_Y_3 ^ (uint)fVar4 ^ local_res8;
+  uVar5 = (uint)from->v[0] ^ s_pose_aab_X_3;
+  local_res10 = to;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1ae20) {
     _Init_thread_header(&DAT_150e1ae20);
@@ -805,11 +802,11 @@ void __cdecl SetObfuscationOrigin_3(vec3_t *param_1,vec4_t *param_2)
       _Init_thread_footer(&DAT_150e1ae20);
     }
   }
-  *(uint *)param_2 = uVar3;
+  *(uint *)to = uVar3;
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[1] = fVar1;
-  param_2->v[2] = fVar4;
-  param_2->v[3] = (float)(uVar5 ^ uVar3 ^ local_res8);
+  to->v[1] = fVar1;
+  to->v[2] = fVar4;
+  to->v[3] = (float)(uVar5 ^ uVar3 ^ local_res8);
   puVar6 = &local_res10;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)puVar6 = 0;
@@ -824,7 +821,7 @@ void __cdecl SetObfuscationOrigin_3(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_Y_3 147f9eefc HighGlobal uint (4)
 // global s_pose_aab_Z_3 147f9ef00 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_3(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_3(vec4_t *from,vec3_t *to)
 
 {
   uint uVar1;
@@ -834,13 +831,13 @@ void __cdecl GetObfuscationOrigin_3(vec4_t *param_1,vec3_t *param_2)
   undefined1 local_res8 [8];
   undefined4 local_res10;
   
-  uVar1 = *(uint *)param_1;
-  fVar2 = param_1->v[2];
-  local_res8[2] = (undefined1)((ulonglong)param_1 >> 0x10);
-  local_res10 = CONCAT13(local_res8[2],CONCAT21((short)param_1,(char)((ulonglong)param_1 >> 0x18)));
-  param_2->v[0] = (float)((uint)param_1->v[3] ^ s_pose_aab_X_3 ^ local_res10 ^ uVar1);
-  param_2->v[1] = (float)(s_pose_aab_Y_3 ^ local_res10 ^ uVar1 ^ (uint)fVar2);
-  param_2->v[2] = (float)(~s_pose_aab_Z_3 ^ local_res10 ^ (uint)fVar2);
+  uVar1 = *(uint *)from;
+  fVar2 = from->v[2];
+  local_res8[2] = (undefined1)((ulonglong)from >> 0x10);
+  local_res10 = CONCAT13(local_res8[2],CONCAT21((short)from,(char)((ulonglong)from >> 0x18)));
+  to->v[0] = (float)((uint)from->v[3] ^ s_pose_aab_X_3 ^ local_res10 ^ uVar1);
+  to->v[1] = (float)(s_pose_aab_Y_3 ^ local_res10 ^ uVar1 ^ (uint)fVar2);
+  to->v[2] = (float)(~s_pose_aab_Z_3 ^ local_res10 ^ (uint)fVar2);
   puVar4 = local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -858,7 +855,7 @@ void __cdecl GetObfuscationOrigin_3(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1ae28 150e1ae28 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_4(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_4(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -870,13 +867,12 @@ void __cdecl SetObfuscationOrigin_4(vec3_t *param_1,vec4_t *param_2)
   undefined4 local_res8;
   undefined8 local_res10;
   
-  local_res10._2_1_ = (undefined1)((ulonglong)param_2 >> 0x10);
-  local_res8 = CONCAT13(local_res10._2_1_,
-                        CONCAT21((short)param_2,(char)((ulonglong)param_2 >> 0x18)));
-  fVar4 = (float)((uint)param_1->v[2] ^ ~s_pose_aab_Z_4 ^ local_res8);
-  fVar3 = (float)((uint)param_1->v[0] ^ s_pose_aab_X_4 ^ (uint)fVar4 ^ local_res8);
-  uVar5 = (uint)param_1->v[1] ^ s_pose_aab_Y_4;
-  local_res10 = param_2;
+  local_res10._2_1_ = (undefined1)((ulonglong)to >> 0x10);
+  local_res8 = CONCAT13(local_res10._2_1_,CONCAT21((short)to,(char)((ulonglong)to >> 0x18)));
+  fVar4 = (float)((uint)from->v[2] ^ ~s_pose_aab_Z_4 ^ local_res8);
+  fVar3 = (float)((uint)from->v[0] ^ s_pose_aab_X_4 ^ (uint)fVar4 ^ local_res8);
+  uVar5 = (uint)from->v[1] ^ s_pose_aab_Y_4;
+  local_res10 = to;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1ae28) {
     _Init_thread_header(&DAT_150e1ae28);
@@ -886,11 +882,11 @@ void __cdecl SetObfuscationOrigin_4(vec3_t *param_1,vec4_t *param_2)
       _Init_thread_footer(&DAT_150e1ae28);
     }
   }
-  param_2->v[0] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
+  to->v[0] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[1] = fVar1;
-  param_2->v[2] = fVar3;
-  param_2->v[3] = fVar4;
+  to->v[1] = fVar1;
+  to->v[2] = fVar3;
+  to->v[3] = fVar4;
   puVar6 = &local_res10;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)puVar6 = 0;
@@ -905,7 +901,7 @@ void __cdecl SetObfuscationOrigin_4(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_X_4 147f9ef04 HighGlobal uint (4)
 // global s_pose_aab_Z_4 147f9ef0c HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_4(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_4(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -915,13 +911,13 @@ void __cdecl GetObfuscationOrigin_4(vec4_t *param_1,vec3_t *param_2)
   undefined1 local_res8 [8];
   undefined4 local_res10;
   
-  fVar1 = param_1->v[2];
-  fVar2 = param_1->v[3];
-  local_res8[2] = (undefined1)((ulonglong)param_1 >> 0x10);
-  local_res10 = CONCAT13(local_res8[2],CONCAT21((short)param_1,(char)((ulonglong)param_1 >> 0x18)));
-  param_2->v[1] = (float)((uint)param_1->v[0] ^ s_pose_aab_Y_4 ^ local_res10 ^ (uint)fVar1);
-  param_2->v[0] = (float)(s_pose_aab_X_4 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
-  param_2->v[2] = (float)(~s_pose_aab_Z_4 ^ local_res10 ^ (uint)fVar2);
+  fVar1 = from->v[2];
+  fVar2 = from->v[3];
+  local_res8[2] = (undefined1)((ulonglong)from >> 0x10);
+  local_res10 = CONCAT13(local_res8[2],CONCAT21((short)from,(char)((ulonglong)from >> 0x18)));
+  to->v[1] = (float)((uint)from->v[0] ^ s_pose_aab_Y_4 ^ local_res10 ^ (uint)fVar1);
+  to->v[0] = (float)(s_pose_aab_X_4 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
+  to->v[2] = (float)(~s_pose_aab_Z_4 ^ local_res10 ^ (uint)fVar2);
   puVar4 = local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -939,7 +935,7 @@ void __cdecl GetObfuscationOrigin_4(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1ae30 150e1ae30 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_5(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_5(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -950,10 +946,10 @@ void __cdecl SetObfuscationOrigin_5(vec3_t *param_1,vec4_t *param_2)
   undefined4 *puVar6;
   undefined4 local_res8;
   
-  local_res8 = CONCAT22((short)param_2,(short)((ulonglong)param_2 >> 0x10));
-  fVar4 = (float)((uint)param_1->v[2] ^ ~s_pose_aab_Z_5 ^ local_res8);
-  fVar3 = (float)((uint)param_1->v[0] ^ s_pose_aab_X_5 ^ (uint)fVar4 ^ local_res8);
-  fVar5 = (float)((uint)param_1->v[1] ^ s_pose_aab_Y_5 ^ (uint)fVar3 ^ local_res8);
+  local_res8 = CONCAT22((short)to,(short)((ulonglong)to >> 0x10));
+  fVar4 = (float)((uint)from->v[2] ^ ~s_pose_aab_Z_5 ^ local_res8);
+  fVar3 = (float)((uint)from->v[0] ^ s_pose_aab_X_5 ^ (uint)fVar4 ^ local_res8);
+  fVar5 = (float)((uint)from->v[1] ^ s_pose_aab_Y_5 ^ (uint)fVar3 ^ local_res8);
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1ae30) {
     _Init_thread_header(&DAT_150e1ae30);
@@ -964,10 +960,10 @@ void __cdecl SetObfuscationOrigin_5(vec3_t *param_1,vec4_t *param_2)
     }
   }
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[0] = fVar1;
-  param_2->v[1] = fVar3;
-  param_2->v[2] = fVar4;
-  param_2->v[3] = fVar5;
+  to->v[0] = fVar1;
+  to->v[1] = fVar3;
+  to->v[2] = fVar4;
+  to->v[3] = fVar5;
   puVar6 = &local_res8;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)puVar6 = 0;
@@ -982,7 +978,7 @@ void __cdecl SetObfuscationOrigin_5(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_X_5 147f9ef10 HighGlobal uint (4)
 // global s_pose_aab_Z_5 147f9ef18 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_5(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_5(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -991,12 +987,12 @@ void __cdecl GetObfuscationOrigin_5(vec4_t *param_1,vec3_t *param_2)
   undefined4 *puVar4;
   undefined4 local_res8;
   
-  fVar1 = param_1->v[1];
-  fVar2 = param_1->v[2];
-  local_res8 = CONCAT22((short)param_1,(short)((ulonglong)param_1 >> 0x10));
-  param_2->v[1] = (float)((uint)param_1->v[3] ^ s_pose_aab_Y_5 ^ local_res8 ^ (uint)fVar1);
-  param_2->v[0] = (float)(s_pose_aab_X_5 ^ local_res8 ^ (uint)fVar1 ^ (uint)fVar2);
-  param_2->v[2] = (float)(~s_pose_aab_Z_5 ^ local_res8 ^ (uint)fVar2);
+  fVar1 = from->v[1];
+  fVar2 = from->v[2];
+  local_res8 = CONCAT22((short)from,(short)((ulonglong)from >> 0x10));
+  to->v[1] = (float)((uint)from->v[3] ^ s_pose_aab_Y_5 ^ local_res8 ^ (uint)fVar1);
+  to->v[0] = (float)(s_pose_aab_X_5 ^ local_res8 ^ (uint)fVar1 ^ (uint)fVar2);
+  to->v[2] = (float)(~s_pose_aab_Z_5 ^ local_res8 ^ (uint)fVar2);
   puVar4 = &local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *(undefined1 *)puVar4 = 0;
@@ -1014,7 +1010,7 @@ void __cdecl GetObfuscationOrigin_5(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1ae38 150e1ae38 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_6(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_6(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -1026,13 +1022,12 @@ void __cdecl SetObfuscationOrigin_6(vec3_t *param_1,vec4_t *param_2)
   undefined4 local_res8;
   undefined8 local_res10;
   
-  local_res10._2_1_ = (undefined1)((ulonglong)param_2 >> 0x10);
-  local_res8 = CONCAT13(local_res10._2_1_,
-                        CONCAT21((short)param_2,(char)((ulonglong)param_2 >> 0x18)));
-  fVar4 = (float)((uint)param_1->v[1] ^ ~s_pose_aab_Y_6 ^ local_res8);
-  uVar3 = (uint)param_1->v[2] ^ s_pose_aab_Z_6 ^ (uint)fVar4 ^ local_res8;
-  uVar5 = (uint)param_1->v[0] ^ s_pose_aab_X_6;
-  local_res10 = param_2;
+  local_res10._2_1_ = (undefined1)((ulonglong)to >> 0x10);
+  local_res8 = CONCAT13(local_res10._2_1_,CONCAT21((short)to,(char)((ulonglong)to >> 0x18)));
+  fVar4 = (float)((uint)from->v[1] ^ ~s_pose_aab_Y_6 ^ local_res8);
+  uVar3 = (uint)from->v[2] ^ s_pose_aab_Z_6 ^ (uint)fVar4 ^ local_res8;
+  uVar5 = (uint)from->v[0] ^ s_pose_aab_X_6;
+  local_res10 = to;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1ae38) {
     _Init_thread_header(&DAT_150e1ae38);
@@ -1042,11 +1037,11 @@ void __cdecl SetObfuscationOrigin_6(vec3_t *param_1,vec4_t *param_2)
       _Init_thread_footer(&DAT_150e1ae38);
     }
   }
-  *(uint *)param_2 = uVar3;
-  param_2->v[1] = (float)(uVar5 ^ uVar3 ^ local_res8);
+  *(uint *)to = uVar3;
+  to->v[1] = (float)(uVar5 ^ uVar3 ^ local_res8);
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[2] = fVar1;
-  param_2->v[3] = fVar4;
+  to->v[2] = fVar1;
+  to->v[3] = fVar4;
   puVar6 = &local_res10;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)puVar6 = 0;
@@ -1061,7 +1056,7 @@ void __cdecl SetObfuscationOrigin_6(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_Z_6 147f9ef24 HighGlobal uint (4)
 // global s_pose_aab_Y_6 147f9ef20 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_6(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_6(vec4_t *from,vec3_t *to)
 
 {
   uint uVar1;
@@ -1071,13 +1066,13 @@ void __cdecl GetObfuscationOrigin_6(vec4_t *param_1,vec3_t *param_2)
   undefined1 local_res8 [8];
   undefined4 local_res10;
   
-  uVar1 = *(uint *)param_1;
-  fVar2 = param_1->v[3];
-  local_res8[2] = (undefined1)((ulonglong)param_1 >> 0x10);
-  local_res10 = CONCAT13(local_res8[2],CONCAT21((short)param_1,(char)((ulonglong)param_1 >> 0x18)));
-  param_2->v[0] = (float)((uint)param_1->v[1] ^ s_pose_aab_X_6 ^ local_res10 ^ uVar1);
-  param_2->v[2] = (float)(s_pose_aab_Z_6 ^ local_res10 ^ uVar1 ^ (uint)fVar2);
-  param_2->v[1] = (float)(~s_pose_aab_Y_6 ^ local_res10 ^ (uint)fVar2);
+  uVar1 = *(uint *)from;
+  fVar2 = from->v[3];
+  local_res8[2] = (undefined1)((ulonglong)from >> 0x10);
+  local_res10 = CONCAT13(local_res8[2],CONCAT21((short)from,(char)((ulonglong)from >> 0x18)));
+  to->v[0] = (float)((uint)from->v[1] ^ s_pose_aab_X_6 ^ local_res10 ^ uVar1);
+  to->v[2] = (float)(s_pose_aab_Z_6 ^ local_res10 ^ uVar1 ^ (uint)fVar2);
+  to->v[1] = (float)(~s_pose_aab_Y_6 ^ local_res10 ^ (uint)fVar2);
   puVar4 = local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -1095,7 +1090,7 @@ void __cdecl GetObfuscationOrigin_6(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1ae40 150e1ae40 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_7(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_7(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -1107,11 +1102,11 @@ void __cdecl SetObfuscationOrigin_7(vec3_t *param_1,vec4_t *param_2)
   undefined4 local_res8;
   vec4_t *local_res10;
   
-  local_res8 = CONCAT13((char)param_2,(int3)((ulonglong)param_2 >> 8));
-  fVar4 = (float)((uint)param_1->v[1] ^ ~s_pose_aab_Y_7 ^ local_res8);
-  fVar3 = (float)((uint)param_1->v[0] ^ s_pose_aab_X_7 ^ (uint)fVar4 ^ local_res8);
-  uVar5 = (uint)param_1->v[2] ^ s_pose_aab_Z_7;
-  local_res10 = param_2;
+  local_res8 = CONCAT13((char)to,(int3)((ulonglong)to >> 8));
+  fVar4 = (float)((uint)from->v[1] ^ ~s_pose_aab_Y_7 ^ local_res8);
+  fVar3 = (float)((uint)from->v[0] ^ s_pose_aab_X_7 ^ (uint)fVar4 ^ local_res8);
+  uVar5 = (uint)from->v[2] ^ s_pose_aab_Z_7;
+  local_res10 = to;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1ae40) {
     _Init_thread_header(&DAT_150e1ae40);
@@ -1122,10 +1117,10 @@ void __cdecl SetObfuscationOrigin_7(vec3_t *param_1,vec4_t *param_2)
     }
   }
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[0] = fVar1;
-  param_2->v[1] = fVar3;
-  param_2->v[2] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
-  param_2->v[3] = fVar4;
+  to->v[0] = fVar1;
+  to->v[1] = fVar3;
+  to->v[2] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
+  to->v[3] = fVar4;
   ppvVar6 = &local_res10;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)ppvVar6 = 0;
@@ -1140,7 +1135,7 @@ void __cdecl SetObfuscationOrigin_7(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_X_7 147f9ef28 HighGlobal uint (4)
 // global s_pose_aab_Y_7 147f9ef2c HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_7(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_7(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -1150,12 +1145,12 @@ void __cdecl GetObfuscationOrigin_7(vec4_t *param_1,vec3_t *param_2)
   undefined1 local_res8 [8];
   undefined4 local_res10;
   
-  fVar1 = param_1->v[1];
-  fVar2 = param_1->v[3];
-  local_res10 = CONCAT13((char)param_1,(int3)((ulonglong)param_1 >> 8));
-  param_2->v[2] = (float)((uint)param_1->v[2] ^ s_pose_aab_Z_7 ^ local_res10 ^ (uint)fVar1);
-  param_2->v[0] = (float)(s_pose_aab_X_7 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
-  param_2->v[1] = (float)(~s_pose_aab_Y_7 ^ local_res10 ^ (uint)fVar2);
+  fVar1 = from->v[1];
+  fVar2 = from->v[3];
+  local_res10 = CONCAT13((char)from,(int3)((ulonglong)from >> 8));
+  to->v[2] = (float)((uint)from->v[2] ^ s_pose_aab_Z_7 ^ local_res10 ^ (uint)fVar1);
+  to->v[0] = (float)(s_pose_aab_X_7 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
+  to->v[1] = (float)(~s_pose_aab_Y_7 ^ local_res10 ^ (uint)fVar2);
   puVar4 = local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -1173,7 +1168,7 @@ void __cdecl GetObfuscationOrigin_7(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1ae48 150e1ae48 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_8(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_8(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -1185,13 +1180,12 @@ void __cdecl SetObfuscationOrigin_8(vec3_t *param_1,vec4_t *param_2)
   undefined4 local_res8;
   undefined8 local_res10;
   
-  local_res10._2_1_ = (undefined1)((ulonglong)param_2 >> 0x10);
-  local_res8 = CONCAT13(local_res10._2_1_,
-                        CONCAT21((short)param_2,(char)((ulonglong)param_2 >> 0x18)));
-  fVar3 = (float)(~s_pose_aab_X_8 ^ (uint)param_1->v[0] ^ local_res8);
-  fVar5 = (float)((uint)param_1->v[2] ^ s_pose_aab_Z_8 ^ (uint)fVar3 ^ local_res8);
-  uVar4 = (uint)param_1->v[1] ^ s_pose_aab_Y_8;
-  local_res10 = param_2;
+  local_res10._2_1_ = (undefined1)((ulonglong)to >> 0x10);
+  local_res8 = CONCAT13(local_res10._2_1_,CONCAT21((short)to,(char)((ulonglong)to >> 0x18)));
+  fVar3 = (float)(~s_pose_aab_X_8 ^ (uint)from->v[0] ^ local_res8);
+  fVar5 = (float)((uint)from->v[2] ^ s_pose_aab_Z_8 ^ (uint)fVar3 ^ local_res8);
+  uVar4 = (uint)from->v[1] ^ s_pose_aab_Y_8;
+  local_res10 = to;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1ae48) {
     _Init_thread_header(&DAT_150e1ae48);
@@ -1201,11 +1195,11 @@ void __cdecl SetObfuscationOrigin_8(vec3_t *param_1,vec4_t *param_2)
       _Init_thread_footer(&DAT_150e1ae48);
     }
   }
-  param_2->v[0] = (float)(uVar4 ^ (uint)fVar5 ^ local_res8);
+  to->v[0] = (float)(uVar4 ^ (uint)fVar5 ^ local_res8);
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[1] = fVar1;
-  param_2->v[2] = fVar3;
-  param_2->v[3] = fVar5;
+  to->v[1] = fVar1;
+  to->v[2] = fVar3;
+  to->v[3] = fVar5;
   puVar6 = &local_res10;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)puVar6 = 0;
@@ -1220,7 +1214,7 @@ void __cdecl SetObfuscationOrigin_8(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_Z_8 147f9ef3c HighGlobal uint (4)
 // global s_pose_aab_X_8 147f9ef34 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_8(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_8(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -1230,13 +1224,13 @@ void __cdecl GetObfuscationOrigin_8(vec4_t *param_1,vec3_t *param_2)
   undefined1 local_res8 [8];
   undefined4 local_res10;
   
-  fVar1 = param_1->v[3];
-  fVar2 = param_1->v[2];
-  local_res8[2] = (undefined1)((ulonglong)param_1 >> 0x10);
-  local_res10 = CONCAT13(local_res8[2],CONCAT21((short)param_1,(char)((ulonglong)param_1 >> 0x18)));
-  param_2->v[1] = (float)((uint)param_1->v[0] ^ s_pose_aab_Y_8 ^ local_res10 ^ (uint)fVar1);
-  param_2->v[2] = (float)(s_pose_aab_Z_8 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
-  param_2->v[0] = (float)(~s_pose_aab_X_8 ^ local_res10 ^ (uint)fVar2);
+  fVar1 = from->v[3];
+  fVar2 = from->v[2];
+  local_res8[2] = (undefined1)((ulonglong)from >> 0x10);
+  local_res10 = CONCAT13(local_res8[2],CONCAT21((short)from,(char)((ulonglong)from >> 0x18)));
+  to->v[1] = (float)((uint)from->v[0] ^ s_pose_aab_Y_8 ^ local_res10 ^ (uint)fVar1);
+  to->v[2] = (float)(s_pose_aab_Z_8 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
+  to->v[0] = (float)(~s_pose_aab_X_8 ^ local_res10 ^ (uint)fVar2);
   puVar4 = local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -1254,7 +1248,7 @@ void __cdecl GetObfuscationOrigin_8(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1ae50 150e1ae50 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_9(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_9(vec3_t *from,vec4_t *to)
 
 {
   longlong lVar1;
@@ -1265,11 +1259,11 @@ void __cdecl SetObfuscationOrigin_9(vec3_t *param_1,vec4_t *param_2)
   undefined4 local_res8;
   vec4_t *local_res10;
   
-  local_res8 = CONCAT13((char)param_2,(int3)((ulonglong)param_2 >> 8));
-  uVar3 = (uint)param_1->v[1] ^ ~s_pose_aab_Y_9 ^ local_res8;
-  fVar2 = (float)((uint)param_1->v[0] ^ s_pose_aab_X_9 ^ uVar3 ^ local_res8);
-  uVar4 = (uint)param_1->v[2] ^ s_pose_aab_Z_9;
-  local_res10 = param_2;
+  local_res8 = CONCAT13((char)to,(int3)((ulonglong)to >> 8));
+  uVar3 = (uint)from->v[1] ^ ~s_pose_aab_Y_9 ^ local_res8;
+  fVar2 = (float)((uint)from->v[0] ^ s_pose_aab_X_9 ^ uVar3 ^ local_res8);
+  uVar4 = (uint)from->v[2] ^ s_pose_aab_Z_9;
+  local_res10 = to;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1ae50) {
     _Init_thread_header(&DAT_150e1ae50);
@@ -1279,11 +1273,11 @@ void __cdecl SetObfuscationOrigin_9(vec3_t *param_1,vec4_t *param_2)
       _Init_thread_footer(&DAT_150e1ae50);
     }
   }
-  *(uint *)param_2 = uVar3;
-  param_2->v[1] = (float)(uVar4 ^ (uint)fVar2 ^ local_res8);
-  param_2->v[2] = fVar2;
+  *(uint *)to = uVar3;
+  to->v[1] = (float)(uVar4 ^ (uint)fVar2 ^ local_res8);
+  to->v[2] = fVar2;
   fVar2 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[3] = fVar2;
+  to->v[3] = fVar2;
   ppvVar5 = &local_res10;
   for (lVar1 = 8; lVar1 != 0; lVar1 = lVar1 + -1) {
     *(undefined1 *)ppvVar5 = 0;
@@ -1298,7 +1292,7 @@ void __cdecl SetObfuscationOrigin_9(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_X_9 147f9ef40 HighGlobal uint (4)
 // global s_pose_aab_Y_9 147f9ef44 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_9(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_9(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -1308,12 +1302,12 @@ void __cdecl GetObfuscationOrigin_9(vec4_t *param_1,vec3_t *param_2)
   undefined1 local_res8 [8];
   undefined4 local_res10;
   
-  fVar1 = param_1->v[2];
-  uVar2 = *(uint *)param_1;
-  local_res10 = CONCAT13((char)param_1,(int3)((ulonglong)param_1 >> 8));
-  param_2->v[2] = (float)((uint)param_1->v[1] ^ s_pose_aab_Z_9 ^ local_res10 ^ (uint)fVar1);
-  param_2->v[0] = (float)(s_pose_aab_X_9 ^ local_res10 ^ (uint)fVar1 ^ uVar2);
-  param_2->v[1] = (float)(~s_pose_aab_Y_9 ^ local_res10 ^ uVar2);
+  fVar1 = from->v[2];
+  uVar2 = *(uint *)from;
+  local_res10 = CONCAT13((char)from,(int3)((ulonglong)from >> 8));
+  to->v[2] = (float)((uint)from->v[1] ^ s_pose_aab_Z_9 ^ local_res10 ^ (uint)fVar1);
+  to->v[0] = (float)(s_pose_aab_X_9 ^ local_res10 ^ (uint)fVar1 ^ uVar2);
+  to->v[1] = (float)(~s_pose_aab_Y_9 ^ local_res10 ^ uVar2);
   puVar4 = local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -1331,7 +1325,7 @@ void __cdecl GetObfuscationOrigin_9(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1ae58 150e1ae58 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_10(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_10(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -1343,11 +1337,11 @@ void __cdecl SetObfuscationOrigin_10(vec3_t *param_1,vec4_t *param_2)
   undefined4 local_res8;
   vec4_t *local_res10;
   
-  local_res8 = CONCAT13((char)param_2,(int3)((ulonglong)param_2 >> 8));
-  uVar4 = (uint)param_1->v[1] ^ ~s_pose_aab_Y_10 ^ local_res8;
-  fVar3 = (float)((uint)param_1->v[2] ^ s_pose_aab_Z_10 ^ uVar4 ^ local_res8);
-  uVar5 = (uint)param_1->v[0] ^ s_pose_aab_X_10;
-  local_res10 = param_2;
+  local_res8 = CONCAT13((char)to,(int3)((ulonglong)to >> 8));
+  uVar4 = (uint)from->v[1] ^ ~s_pose_aab_Y_10 ^ local_res8;
+  fVar3 = (float)((uint)from->v[2] ^ s_pose_aab_Z_10 ^ uVar4 ^ local_res8);
+  uVar5 = (uint)from->v[0] ^ s_pose_aab_X_10;
+  local_res10 = to;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1ae58) {
     _Init_thread_header(&DAT_150e1ae58);
@@ -1357,11 +1351,11 @@ void __cdecl SetObfuscationOrigin_10(vec3_t *param_1,vec4_t *param_2)
       _Init_thread_footer(&DAT_150e1ae58);
     }
   }
-  *(uint *)param_2 = uVar4;
+  *(uint *)to = uVar4;
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[1] = fVar1;
-  param_2->v[2] = fVar3;
-  param_2->v[3] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
+  to->v[1] = fVar1;
+  to->v[2] = fVar3;
+  to->v[3] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
   ppvVar6 = &local_res10;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)ppvVar6 = 0;
@@ -1376,7 +1370,7 @@ void __cdecl SetObfuscationOrigin_10(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_Z_10 147f9ef54 HighGlobal uint (4)
 // global s_pose_aab_Y_10 147f9ef50 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_10(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_10(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -1386,12 +1380,12 @@ void __cdecl GetObfuscationOrigin_10(vec4_t *param_1,vec3_t *param_2)
   undefined1 local_res8 [8];
   undefined4 local_res10;
   
-  fVar1 = param_1->v[2];
-  uVar2 = *(uint *)param_1;
-  local_res10 = CONCAT13((char)param_1,(int3)((ulonglong)param_1 >> 8));
-  param_2->v[0] = (float)((uint)param_1->v[3] ^ s_pose_aab_X_10 ^ local_res10 ^ (uint)fVar1);
-  param_2->v[2] = (float)(s_pose_aab_Z_10 ^ local_res10 ^ (uint)fVar1 ^ uVar2);
-  param_2->v[1] = (float)(~s_pose_aab_Y_10 ^ local_res10 ^ uVar2);
+  fVar1 = from->v[2];
+  uVar2 = *(uint *)from;
+  local_res10 = CONCAT13((char)from,(int3)((ulonglong)from >> 8));
+  to->v[0] = (float)((uint)from->v[3] ^ s_pose_aab_X_10 ^ local_res10 ^ (uint)fVar1);
+  to->v[2] = (float)(s_pose_aab_Z_10 ^ local_res10 ^ (uint)fVar1 ^ uVar2);
+  to->v[1] = (float)(~s_pose_aab_Y_10 ^ local_res10 ^ uVar2);
   puVar4 = local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -1409,7 +1403,7 @@ void __cdecl GetObfuscationOrigin_10(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1ae60 150e1ae60 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_11(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_11(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -1421,11 +1415,11 @@ void __cdecl SetObfuscationOrigin_11(vec3_t *param_1,vec4_t *param_2)
   undefined4 local_res8;
   vec4_t *local_res10;
   
-  local_res8 = CONCAT13((char)param_2,(int3)((ulonglong)param_2 >> 8));
-  fVar4 = (float)((uint)param_1->v[2] ^ ~s_pose_aab_Z_11 ^ local_res8);
-  fVar3 = (float)((uint)param_1->v[1] ^ s_pose_aab_Y_11 ^ (uint)fVar4 ^ local_res8);
-  uVar5 = (uint)param_1->v[0] ^ s_pose_aab_X_11;
-  local_res10 = param_2;
+  local_res8 = CONCAT13((char)to,(int3)((ulonglong)to >> 8));
+  fVar4 = (float)((uint)from->v[2] ^ ~s_pose_aab_Z_11 ^ local_res8);
+  fVar3 = (float)((uint)from->v[1] ^ s_pose_aab_Y_11 ^ (uint)fVar4 ^ local_res8);
+  uVar5 = (uint)from->v[0] ^ s_pose_aab_X_11;
+  local_res10 = to;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1ae60) {
     _Init_thread_header(&DAT_150e1ae60);
@@ -1436,10 +1430,10 @@ void __cdecl SetObfuscationOrigin_11(vec3_t *param_1,vec4_t *param_2)
     }
   }
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[0] = fVar1;
-  param_2->v[1] = fVar3;
-  param_2->v[2] = fVar4;
-  param_2->v[3] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
+  to->v[0] = fVar1;
+  to->v[1] = fVar3;
+  to->v[2] = fVar4;
+  to->v[3] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
   ppvVar6 = &local_res10;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)ppvVar6 = 0;
@@ -1454,7 +1448,7 @@ void __cdecl SetObfuscationOrigin_11(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_Y_11 147f9ef5c HighGlobal uint (4)
 // global s_pose_aab_Z_11 147f9ef60 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_11(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_11(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -1464,12 +1458,12 @@ void __cdecl GetObfuscationOrigin_11(vec4_t *param_1,vec3_t *param_2)
   undefined1 local_res8 [8];
   undefined4 local_res10;
   
-  fVar1 = param_1->v[1];
-  fVar2 = param_1->v[2];
-  local_res10 = CONCAT13((char)param_1,(int3)((ulonglong)param_1 >> 8));
-  param_2->v[0] = (float)((uint)param_1->v[3] ^ s_pose_aab_X_11 ^ local_res10 ^ (uint)fVar1);
-  param_2->v[1] = (float)(s_pose_aab_Y_11 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
-  param_2->v[2] = (float)(~s_pose_aab_Z_11 ^ local_res10 ^ (uint)fVar2);
+  fVar1 = from->v[1];
+  fVar2 = from->v[2];
+  local_res10 = CONCAT13((char)from,(int3)((ulonglong)from >> 8));
+  to->v[0] = (float)((uint)from->v[3] ^ s_pose_aab_X_11 ^ local_res10 ^ (uint)fVar1);
+  to->v[1] = (float)(s_pose_aab_Y_11 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
+  to->v[2] = (float)(~s_pose_aab_Z_11 ^ local_res10 ^ (uint)fVar2);
   puVar4 = local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -1487,7 +1481,7 @@ void __cdecl GetObfuscationOrigin_11(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1ae68 150e1ae68 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_12(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_12(vec3_t *from,vec4_t *to)
 
 {
   longlong lVar1;
@@ -1498,11 +1492,11 @@ void __cdecl SetObfuscationOrigin_12(vec3_t *param_1,vec4_t *param_2)
   undefined4 local_res8;
   vec4_t *local_res10;
   
-  local_res8 = CONCAT13((char)param_2,(int3)((ulonglong)param_2 >> 8));
-  fVar3 = (float)((uint)param_1->v[2] ^ ~s_pose_aab_Z_12 ^ local_res8);
-  fVar2 = (float)((uint)param_1->v[0] ^ s_pose_aab_X_12 ^ (uint)fVar3 ^ local_res8);
-  uVar4 = (uint)param_1->v[1] ^ s_pose_aab_Y_12;
-  local_res10 = param_2;
+  local_res8 = CONCAT13((char)to,(int3)((ulonglong)to >> 8));
+  fVar3 = (float)((uint)from->v[2] ^ ~s_pose_aab_Z_12 ^ local_res8);
+  fVar2 = (float)((uint)from->v[0] ^ s_pose_aab_X_12 ^ (uint)fVar3 ^ local_res8);
+  uVar4 = (uint)from->v[1] ^ s_pose_aab_Y_12;
+  local_res10 = to;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1ae68) {
     _Init_thread_header(&DAT_150e1ae68);
@@ -1512,11 +1506,11 @@ void __cdecl SetObfuscationOrigin_12(vec3_t *param_1,vec4_t *param_2)
       _Init_thread_footer(&DAT_150e1ae68);
     }
   }
-  param_2->v[0] = (float)(uVar4 ^ (uint)fVar2 ^ local_res8);
-  param_2->v[1] = fVar3;
-  param_2->v[2] = fVar2;
+  to->v[0] = (float)(uVar4 ^ (uint)fVar2 ^ local_res8);
+  to->v[1] = fVar3;
+  to->v[2] = fVar2;
   fVar2 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[3] = fVar2;
+  to->v[3] = fVar2;
   ppvVar5 = &local_res10;
   for (lVar1 = 8; lVar1 != 0; lVar1 = lVar1 + -1) {
     *(undefined1 *)ppvVar5 = 0;
@@ -1531,7 +1525,7 @@ void __cdecl SetObfuscationOrigin_12(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_X_12 147f9ef64 HighGlobal uint (4)
 // global s_pose_aab_Z_12 147f9ef6c HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_12(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_12(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -1541,12 +1535,12 @@ void __cdecl GetObfuscationOrigin_12(vec4_t *param_1,vec3_t *param_2)
   undefined1 local_res8 [8];
   undefined4 local_res10;
   
-  fVar1 = param_1->v[2];
-  fVar2 = param_1->v[1];
-  local_res10 = CONCAT13((char)param_1,(int3)((ulonglong)param_1 >> 8));
-  param_2->v[1] = (float)((uint)param_1->v[0] ^ s_pose_aab_Y_12 ^ local_res10 ^ (uint)fVar1);
-  param_2->v[0] = (float)(s_pose_aab_X_12 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
-  param_2->v[2] = (float)(~s_pose_aab_Z_12 ^ local_res10 ^ (uint)fVar2);
+  fVar1 = from->v[2];
+  fVar2 = from->v[1];
+  local_res10 = CONCAT13((char)from,(int3)((ulonglong)from >> 8));
+  to->v[1] = (float)((uint)from->v[0] ^ s_pose_aab_Y_12 ^ local_res10 ^ (uint)fVar1);
+  to->v[0] = (float)(s_pose_aab_X_12 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
+  to->v[2] = (float)(~s_pose_aab_Z_12 ^ local_res10 ^ (uint)fVar2);
   puVar4 = local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -1564,7 +1558,7 @@ void __cdecl GetObfuscationOrigin_12(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1ae70 150e1ae70 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_13(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_13(vec3_t *from,vec4_t *to)
 
 {
   longlong lVar1;
@@ -1575,11 +1569,11 @@ void __cdecl SetObfuscationOrigin_13(vec3_t *param_1,vec4_t *param_2)
   undefined4 local_res8;
   vec4_t *local_res10;
   
-  local_res8 = CONCAT13((char)param_2,(int3)((ulonglong)param_2 >> 8));
-  fVar3 = (float)((uint)param_1->v[1] ^ ~s_pose_aab_Y_13 ^ local_res8);
-  fVar2 = (float)((uint)param_1->v[0] ^ s_pose_aab_X_13 ^ (uint)fVar3 ^ local_res8);
-  uVar4 = (uint)param_1->v[2] ^ s_pose_aab_Z_13;
-  local_res10 = param_2;
+  local_res8 = CONCAT13((char)to,(int3)((ulonglong)to >> 8));
+  fVar3 = (float)((uint)from->v[1] ^ ~s_pose_aab_Y_13 ^ local_res8);
+  fVar2 = (float)((uint)from->v[0] ^ s_pose_aab_X_13 ^ (uint)fVar3 ^ local_res8);
+  uVar4 = (uint)from->v[2] ^ s_pose_aab_Z_13;
+  local_res10 = to;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1ae70) {
     _Init_thread_header(&DAT_150e1ae70);
@@ -1589,11 +1583,11 @@ void __cdecl SetObfuscationOrigin_13(vec3_t *param_1,vec4_t *param_2)
       _Init_thread_footer(&DAT_150e1ae70);
     }
   }
-  param_2->v[0] = (float)(uVar4 ^ (uint)fVar2 ^ local_res8);
-  param_2->v[1] = fVar2;
+  to->v[0] = (float)(uVar4 ^ (uint)fVar2 ^ local_res8);
+  to->v[1] = fVar2;
   fVar2 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[2] = fVar2;
-  param_2->v[3] = fVar3;
+  to->v[2] = fVar2;
+  to->v[3] = fVar3;
   ppvVar5 = &local_res10;
   for (lVar1 = 8; lVar1 != 0; lVar1 = lVar1 + -1) {
     *(undefined1 *)ppvVar5 = 0;
@@ -1608,7 +1602,7 @@ void __cdecl SetObfuscationOrigin_13(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_X_13 147f9ef70 HighGlobal uint (4)
 // global s_pose_aab_Y_13 147f9ef74 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_13(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_13(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -1618,12 +1612,12 @@ void __cdecl GetObfuscationOrigin_13(vec4_t *param_1,vec3_t *param_2)
   undefined1 local_res8 [8];
   undefined4 local_res10;
   
-  fVar1 = param_1->v[1];
-  fVar2 = param_1->v[3];
-  local_res10 = CONCAT13((char)param_1,(int3)((ulonglong)param_1 >> 8));
-  param_2->v[2] = (float)((uint)param_1->v[0] ^ s_pose_aab_Z_13 ^ local_res10 ^ (uint)fVar1);
-  param_2->v[0] = (float)(s_pose_aab_X_13 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
-  param_2->v[1] = (float)(~s_pose_aab_Y_13 ^ local_res10 ^ (uint)fVar2);
+  fVar1 = from->v[1];
+  fVar2 = from->v[3];
+  local_res10 = CONCAT13((char)from,(int3)((ulonglong)from >> 8));
+  to->v[2] = (float)((uint)from->v[0] ^ s_pose_aab_Z_13 ^ local_res10 ^ (uint)fVar1);
+  to->v[0] = (float)(s_pose_aab_X_13 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
+  to->v[1] = (float)(~s_pose_aab_Y_13 ^ local_res10 ^ (uint)fVar2);
   puVar4 = local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -1641,7 +1635,7 @@ void __cdecl GetObfuscationOrigin_13(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1ae78 150e1ae78 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_14(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_14(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -1653,11 +1647,11 @@ void __cdecl SetObfuscationOrigin_14(vec3_t *param_1,vec4_t *param_2)
   undefined4 local_res8;
   vec4_t *local_res10;
   
-  local_res8 = CONCAT13((char)param_2,(int3)((ulonglong)param_2 >> 8));
-  fVar4 = (float)((uint)param_1->v[2] ^ ~s_pose_aab_Z_14 ^ local_res8);
-  fVar3 = (float)((uint)param_1->v[1] ^ s_pose_aab_Y_14 ^ (uint)fVar4 ^ local_res8);
-  uVar5 = (uint)param_1->v[0] ^ s_pose_aab_X_14;
-  local_res10 = param_2;
+  local_res8 = CONCAT13((char)to,(int3)((ulonglong)to >> 8));
+  fVar4 = (float)((uint)from->v[2] ^ ~s_pose_aab_Z_14 ^ local_res8);
+  fVar3 = (float)((uint)from->v[1] ^ s_pose_aab_Y_14 ^ (uint)fVar4 ^ local_res8);
+  uVar5 = (uint)from->v[0] ^ s_pose_aab_X_14;
+  local_res10 = to;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1ae78) {
     _Init_thread_header(&DAT_150e1ae78);
@@ -1668,10 +1662,10 @@ void __cdecl SetObfuscationOrigin_14(vec3_t *param_1,vec4_t *param_2)
     }
   }
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[0] = fVar1;
-  param_2->v[1] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
-  param_2->v[2] = fVar4;
-  param_2->v[3] = fVar3;
+  to->v[0] = fVar1;
+  to->v[1] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
+  to->v[2] = fVar4;
+  to->v[3] = fVar3;
   ppvVar6 = &local_res10;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)ppvVar6 = 0;
@@ -1686,7 +1680,7 @@ void __cdecl SetObfuscationOrigin_14(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_Y_14 147f9ef80 HighGlobal uint (4)
 // global s_pose_aab_Z_14 147f9ef84 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_14(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_14(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -1696,12 +1690,12 @@ void __cdecl GetObfuscationOrigin_14(vec4_t *param_1,vec3_t *param_2)
   undefined1 local_res8 [8];
   undefined4 local_res10;
   
-  fVar1 = param_1->v[3];
-  fVar2 = param_1->v[2];
-  local_res10 = CONCAT13((char)param_1,(int3)((ulonglong)param_1 >> 8));
-  param_2->v[0] = (float)((uint)param_1->v[1] ^ s_pose_aab_X_14 ^ local_res10 ^ (uint)fVar1);
-  param_2->v[1] = (float)(s_pose_aab_Y_14 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
-  param_2->v[2] = (float)(~s_pose_aab_Z_14 ^ local_res10 ^ (uint)fVar2);
+  fVar1 = from->v[3];
+  fVar2 = from->v[2];
+  local_res10 = CONCAT13((char)from,(int3)((ulonglong)from >> 8));
+  to->v[0] = (float)((uint)from->v[1] ^ s_pose_aab_X_14 ^ local_res10 ^ (uint)fVar1);
+  to->v[1] = (float)(s_pose_aab_Y_14 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
+  to->v[2] = (float)(~s_pose_aab_Z_14 ^ local_res10 ^ (uint)fVar2);
   puVar4 = local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -1719,7 +1713,7 @@ void __cdecl GetObfuscationOrigin_14(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1ae80 150e1ae80 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_15(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_15(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -1731,13 +1725,12 @@ void __cdecl SetObfuscationOrigin_15(vec3_t *param_1,vec4_t *param_2)
   undefined4 local_res8;
   undefined8 local_res10;
   
-  local_res10._2_1_ = (undefined1)((ulonglong)param_2 >> 0x10);
-  local_res8 = CONCAT13(local_res10._2_1_,
-                        CONCAT21((short)param_2,(char)((ulonglong)param_2 >> 0x18)));
-  fVar3 = (float)(~s_pose_aab_X_15 ^ (uint)param_1->v[0] ^ local_res8);
-  fVar5 = (float)((uint)param_1->v[2] ^ s_pose_aab_Z_15 ^ (uint)fVar3 ^ local_res8);
-  uVar4 = (uint)param_1->v[1] ^ s_pose_aab_Y_15;
-  local_res10 = param_2;
+  local_res10._2_1_ = (undefined1)((ulonglong)to >> 0x10);
+  local_res8 = CONCAT13(local_res10._2_1_,CONCAT21((short)to,(char)((ulonglong)to >> 0x18)));
+  fVar3 = (float)(~s_pose_aab_X_15 ^ (uint)from->v[0] ^ local_res8);
+  fVar5 = (float)((uint)from->v[2] ^ s_pose_aab_Z_15 ^ (uint)fVar3 ^ local_res8);
+  uVar4 = (uint)from->v[1] ^ s_pose_aab_Y_15;
+  local_res10 = to;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1ae80) {
     _Init_thread_header(&DAT_150e1ae80);
@@ -1747,11 +1740,11 @@ void __cdecl SetObfuscationOrigin_15(vec3_t *param_1,vec4_t *param_2)
       _Init_thread_footer(&DAT_150e1ae80);
     }
   }
-  param_2->v[0] = (float)(uVar4 ^ (uint)fVar5 ^ local_res8);
+  to->v[0] = (float)(uVar4 ^ (uint)fVar5 ^ local_res8);
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[1] = fVar1;
-  param_2->v[2] = fVar5;
-  param_2->v[3] = fVar3;
+  to->v[1] = fVar1;
+  to->v[2] = fVar5;
+  to->v[3] = fVar3;
   puVar6 = &local_res10;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)puVar6 = 0;
@@ -1766,7 +1759,7 @@ void __cdecl SetObfuscationOrigin_15(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_Z_15 147f9ef90 HighGlobal uint (4)
 // global s_pose_aab_X_15 147f9ef88 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_15(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_15(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -1776,13 +1769,13 @@ void __cdecl GetObfuscationOrigin_15(vec4_t *param_1,vec3_t *param_2)
   undefined1 local_res8 [8];
   undefined4 local_res10;
   
-  fVar1 = param_1->v[2];
-  fVar2 = param_1->v[3];
-  local_res8[2] = (undefined1)((ulonglong)param_1 >> 0x10);
-  local_res10 = CONCAT13(local_res8[2],CONCAT21((short)param_1,(char)((ulonglong)param_1 >> 0x18)));
-  param_2->v[1] = (float)((uint)param_1->v[0] ^ s_pose_aab_Y_15 ^ local_res10 ^ (uint)fVar1);
-  param_2->v[2] = (float)(s_pose_aab_Z_15 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
-  param_2->v[0] = (float)(~s_pose_aab_X_15 ^ local_res10 ^ (uint)fVar2);
+  fVar1 = from->v[2];
+  fVar2 = from->v[3];
+  local_res8[2] = (undefined1)((ulonglong)from >> 0x10);
+  local_res10 = CONCAT13(local_res8[2],CONCAT21((short)from,(char)((ulonglong)from >> 0x18)));
+  to->v[1] = (float)((uint)from->v[0] ^ s_pose_aab_Y_15 ^ local_res10 ^ (uint)fVar1);
+  to->v[2] = (float)(s_pose_aab_Z_15 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
+  to->v[0] = (float)(~s_pose_aab_X_15 ^ local_res10 ^ (uint)fVar2);
   puVar4 = local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -1800,7 +1793,7 @@ void __cdecl GetObfuscationOrigin_15(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1ae88 150e1ae88 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_16(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_16(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -1811,10 +1804,10 @@ void __cdecl SetObfuscationOrigin_16(vec3_t *param_1,vec4_t *param_2)
   undefined4 *puVar6;
   undefined4 local_res8;
   
-  local_res8 = CONCAT22((short)param_2,(short)((ulonglong)param_2 >> 0x10));
-  fVar4 = (float)((uint)param_1->v[1] ^ ~s_pose_aab_Y_16 ^ local_res8);
-  fVar3 = (float)((uint)param_1->v[0] ^ s_pose_aab_X_16 ^ (uint)fVar4 ^ local_res8);
-  fVar5 = (float)((uint)param_1->v[2] ^ s_pose_aab_Z_16 ^ (uint)fVar3 ^ local_res8);
+  local_res8 = CONCAT22((short)to,(short)((ulonglong)to >> 0x10));
+  fVar4 = (float)((uint)from->v[1] ^ ~s_pose_aab_Y_16 ^ local_res8);
+  fVar3 = (float)((uint)from->v[0] ^ s_pose_aab_X_16 ^ (uint)fVar4 ^ local_res8);
+  fVar5 = (float)((uint)from->v[2] ^ s_pose_aab_Z_16 ^ (uint)fVar3 ^ local_res8);
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1ae88) {
     _Init_thread_header(&DAT_150e1ae88);
@@ -1825,10 +1818,10 @@ void __cdecl SetObfuscationOrigin_16(vec3_t *param_1,vec4_t *param_2)
     }
   }
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[0] = fVar1;
-  param_2->v[1] = fVar4;
-  param_2->v[2] = fVar5;
-  param_2->v[3] = fVar3;
+  to->v[0] = fVar1;
+  to->v[1] = fVar4;
+  to->v[2] = fVar5;
+  to->v[3] = fVar3;
   puVar6 = &local_res8;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)puVar6 = 0;
@@ -1843,7 +1836,7 @@ void __cdecl SetObfuscationOrigin_16(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_X_16 147f9ef94 HighGlobal uint (4)
 // global s_pose_aab_Y_16 147f9ef98 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_16(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_16(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -1852,12 +1845,12 @@ void __cdecl GetObfuscationOrigin_16(vec4_t *param_1,vec3_t *param_2)
   undefined4 *puVar4;
   undefined4 local_res8;
   
-  fVar1 = param_1->v[3];
-  fVar2 = param_1->v[1];
-  local_res8 = CONCAT22((short)param_1,(short)((ulonglong)param_1 >> 0x10));
-  param_2->v[2] = (float)((uint)param_1->v[2] ^ s_pose_aab_Z_16 ^ local_res8 ^ (uint)fVar1);
-  param_2->v[0] = (float)(s_pose_aab_X_16 ^ local_res8 ^ (uint)fVar1 ^ (uint)fVar2);
-  param_2->v[1] = (float)(~s_pose_aab_Y_16 ^ local_res8 ^ (uint)fVar2);
+  fVar1 = from->v[3];
+  fVar2 = from->v[1];
+  local_res8 = CONCAT22((short)from,(short)((ulonglong)from >> 0x10));
+  to->v[2] = (float)((uint)from->v[2] ^ s_pose_aab_Z_16 ^ local_res8 ^ (uint)fVar1);
+  to->v[0] = (float)(s_pose_aab_X_16 ^ local_res8 ^ (uint)fVar1 ^ (uint)fVar2);
+  to->v[1] = (float)(~s_pose_aab_Y_16 ^ local_res8 ^ (uint)fVar2);
   puVar4 = &local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *(undefined1 *)puVar4 = 0;
@@ -1875,7 +1868,7 @@ void __cdecl GetObfuscationOrigin_16(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1ae90 150e1ae90 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_17(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_17(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -1887,13 +1880,12 @@ void __cdecl SetObfuscationOrigin_17(vec3_t *param_1,vec4_t *param_2)
   undefined4 local_res8;
   undefined8 local_res10;
   
-  local_res10._2_1_ = (undefined1)((ulonglong)param_2 >> 0x10);
-  local_res8 = CONCAT13(local_res10._2_1_,
-                        CONCAT21((short)param_2,(char)((ulonglong)param_2 >> 0x18)));
-  fVar4 = (float)((uint)param_1->v[1] ^ ~s_pose_aab_Y_17 ^ local_res8);
-  fVar3 = (float)((uint)param_1->v[2] ^ s_pose_aab_Z_17 ^ (uint)fVar4 ^ local_res8);
-  uVar5 = (uint)param_1->v[0] ^ s_pose_aab_X_17;
-  local_res10 = param_2;
+  local_res10._2_1_ = (undefined1)((ulonglong)to >> 0x10);
+  local_res8 = CONCAT13(local_res10._2_1_,CONCAT21((short)to,(char)((ulonglong)to >> 0x18)));
+  fVar4 = (float)((uint)from->v[1] ^ ~s_pose_aab_Y_17 ^ local_res8);
+  fVar3 = (float)((uint)from->v[2] ^ s_pose_aab_Z_17 ^ (uint)fVar4 ^ local_res8);
+  uVar5 = (uint)from->v[0] ^ s_pose_aab_X_17;
+  local_res10 = to;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1ae90) {
     _Init_thread_header(&DAT_150e1ae90);
@@ -1904,10 +1896,10 @@ void __cdecl SetObfuscationOrigin_17(vec3_t *param_1,vec4_t *param_2)
     }
   }
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[0] = fVar1;
-  param_2->v[1] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
-  param_2->v[2] = fVar3;
-  param_2->v[3] = fVar4;
+  to->v[0] = fVar1;
+  to->v[1] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
+  to->v[2] = fVar3;
+  to->v[3] = fVar4;
   puVar6 = &local_res10;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)puVar6 = 0;
@@ -1922,7 +1914,7 @@ void __cdecl SetObfuscationOrigin_17(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_Z_17 147f9efa8 HighGlobal uint (4)
 // global s_pose_aab_Y_17 147f9efa4 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_17(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_17(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -1932,13 +1924,13 @@ void __cdecl GetObfuscationOrigin_17(vec4_t *param_1,vec3_t *param_2)
   undefined1 local_res8 [8];
   undefined4 local_res10;
   
-  fVar1 = param_1->v[2];
-  fVar2 = param_1->v[3];
-  local_res8[2] = (undefined1)((ulonglong)param_1 >> 0x10);
-  local_res10 = CONCAT13(local_res8[2],CONCAT21((short)param_1,(char)((ulonglong)param_1 >> 0x18)));
-  param_2->v[0] = (float)((uint)param_1->v[1] ^ s_pose_aab_X_17 ^ local_res10 ^ (uint)fVar1);
-  param_2->v[2] = (float)(s_pose_aab_Z_17 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
-  param_2->v[1] = (float)(~s_pose_aab_Y_17 ^ local_res10 ^ (uint)fVar2);
+  fVar1 = from->v[2];
+  fVar2 = from->v[3];
+  local_res8[2] = (undefined1)((ulonglong)from >> 0x10);
+  local_res10 = CONCAT13(local_res8[2],CONCAT21((short)from,(char)((ulonglong)from >> 0x18)));
+  to->v[0] = (float)((uint)from->v[1] ^ s_pose_aab_X_17 ^ local_res10 ^ (uint)fVar1);
+  to->v[2] = (float)(s_pose_aab_Z_17 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
+  to->v[1] = (float)(~s_pose_aab_Y_17 ^ local_res10 ^ (uint)fVar2);
   puVar4 = local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -1956,7 +1948,7 @@ void __cdecl GetObfuscationOrigin_17(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1ae98 150e1ae98 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_18(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_18(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -1968,13 +1960,12 @@ void __cdecl SetObfuscationOrigin_18(vec3_t *param_1,vec4_t *param_2)
   undefined4 local_res8;
   undefined8 local_res10;
   
-  local_res10._2_1_ = (undefined1)((ulonglong)param_2 >> 0x10);
-  local_res8 = CONCAT13(local_res10._2_1_,
-                        CONCAT21((short)param_2,(char)((ulonglong)param_2 >> 0x18)));
-  fVar4 = (float)((uint)param_1->v[1] ^ ~s_pose_aab_Y_18 ^ local_res8);
-  fVar3 = (float)((uint)param_1->v[0] ^ s_pose_aab_X_18 ^ (uint)fVar4 ^ local_res8);
-  uVar5 = (uint)param_1->v[2] ^ s_pose_aab_Z_18;
-  local_res10 = param_2;
+  local_res10._2_1_ = (undefined1)((ulonglong)to >> 0x10);
+  local_res8 = CONCAT13(local_res10._2_1_,CONCAT21((short)to,(char)((ulonglong)to >> 0x18)));
+  fVar4 = (float)((uint)from->v[1] ^ ~s_pose_aab_Y_18 ^ local_res8);
+  fVar3 = (float)((uint)from->v[0] ^ s_pose_aab_X_18 ^ (uint)fVar4 ^ local_res8);
+  uVar5 = (uint)from->v[2] ^ s_pose_aab_Z_18;
+  local_res10 = to;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1ae98) {
     _Init_thread_header(&DAT_150e1ae98);
@@ -1985,10 +1976,10 @@ void __cdecl SetObfuscationOrigin_18(vec3_t *param_1,vec4_t *param_2)
     }
   }
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[0] = fVar1;
-  param_2->v[1] = fVar3;
-  param_2->v[2] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
-  param_2->v[3] = fVar4;
+  to->v[0] = fVar1;
+  to->v[1] = fVar3;
+  to->v[2] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
+  to->v[3] = fVar4;
   puVar6 = &local_res10;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)puVar6 = 0;
@@ -2003,7 +1994,7 @@ void __cdecl SetObfuscationOrigin_18(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_X_18 147f9efac HighGlobal uint (4)
 // global s_pose_aab_Y_18 147f9efb0 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_18(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_18(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -2013,13 +2004,13 @@ void __cdecl GetObfuscationOrigin_18(vec4_t *param_1,vec3_t *param_2)
   undefined1 local_res8 [8];
   undefined4 local_res10;
   
-  fVar1 = param_1->v[1];
-  fVar2 = param_1->v[3];
-  local_res8[2] = (undefined1)((ulonglong)param_1 >> 0x10);
-  local_res10 = CONCAT13(local_res8[2],CONCAT21((short)param_1,(char)((ulonglong)param_1 >> 0x18)));
-  param_2->v[2] = (float)((uint)param_1->v[2] ^ s_pose_aab_Z_18 ^ local_res10 ^ (uint)fVar1);
-  param_2->v[0] = (float)(s_pose_aab_X_18 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
-  param_2->v[1] = (float)(~s_pose_aab_Y_18 ^ local_res10 ^ (uint)fVar2);
+  fVar1 = from->v[1];
+  fVar2 = from->v[3];
+  local_res8[2] = (undefined1)((ulonglong)from >> 0x10);
+  local_res10 = CONCAT13(local_res8[2],CONCAT21((short)from,(char)((ulonglong)from >> 0x18)));
+  to->v[2] = (float)((uint)from->v[2] ^ s_pose_aab_Z_18 ^ local_res10 ^ (uint)fVar1);
+  to->v[0] = (float)(s_pose_aab_X_18 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
+  to->v[1] = (float)(~s_pose_aab_Y_18 ^ local_res10 ^ (uint)fVar2);
   puVar4 = local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -2037,7 +2028,7 @@ void __cdecl GetObfuscationOrigin_18(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1aea0 150e1aea0 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_19(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_19(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -2049,11 +2040,11 @@ void __cdecl SetObfuscationOrigin_19(vec3_t *param_1,vec4_t *param_2)
   undefined4 local_res8;
   vec4_t *local_res10;
   
-  local_res8 = CONCAT13((char)param_2,(int3)((ulonglong)param_2 >> 8));
-  fVar4 = (float)((uint)param_1->v[1] ^ ~s_pose_aab_Y_19 ^ local_res8);
-  fVar3 = (float)((uint)param_1->v[0] ^ s_pose_aab_X_19 ^ (uint)fVar4 ^ local_res8);
-  uVar5 = (uint)param_1->v[2] ^ s_pose_aab_Z_19;
-  local_res10 = param_2;
+  local_res8 = CONCAT13((char)to,(int3)((ulonglong)to >> 8));
+  fVar4 = (float)((uint)from->v[1] ^ ~s_pose_aab_Y_19 ^ local_res8);
+  fVar3 = (float)((uint)from->v[0] ^ s_pose_aab_X_19 ^ (uint)fVar4 ^ local_res8);
+  uVar5 = (uint)from->v[2] ^ s_pose_aab_Z_19;
+  local_res10 = to;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1aea0) {
     _Init_thread_header(&DAT_150e1aea0);
@@ -2064,10 +2055,10 @@ void __cdecl SetObfuscationOrigin_19(vec3_t *param_1,vec4_t *param_2)
     }
   }
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[0] = fVar1;
-  param_2->v[1] = fVar4;
-  param_2->v[2] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
-  param_2->v[3] = fVar3;
+  to->v[0] = fVar1;
+  to->v[1] = fVar4;
+  to->v[2] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
+  to->v[3] = fVar3;
   ppvVar6 = &local_res10;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)ppvVar6 = 0;
@@ -2082,7 +2073,7 @@ void __cdecl SetObfuscationOrigin_19(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_X_19 147f9efb8 HighGlobal uint (4)
 // global s_pose_aab_Y_19 147f9efbc HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_19(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_19(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -2092,12 +2083,12 @@ void __cdecl GetObfuscationOrigin_19(vec4_t *param_1,vec3_t *param_2)
   undefined1 local_res8 [8];
   undefined4 local_res10;
   
-  fVar1 = param_1->v[3];
-  fVar2 = param_1->v[1];
-  local_res10 = CONCAT13((char)param_1,(int3)((ulonglong)param_1 >> 8));
-  param_2->v[2] = (float)((uint)param_1->v[2] ^ s_pose_aab_Z_19 ^ local_res10 ^ (uint)fVar1);
-  param_2->v[0] = (float)(s_pose_aab_X_19 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
-  param_2->v[1] = (float)(~s_pose_aab_Y_19 ^ local_res10 ^ (uint)fVar2);
+  fVar1 = from->v[3];
+  fVar2 = from->v[1];
+  local_res10 = CONCAT13((char)from,(int3)((ulonglong)from >> 8));
+  to->v[2] = (float)((uint)from->v[2] ^ s_pose_aab_Z_19 ^ local_res10 ^ (uint)fVar1);
+  to->v[0] = (float)(s_pose_aab_X_19 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
+  to->v[1] = (float)(~s_pose_aab_Y_19 ^ local_res10 ^ (uint)fVar2);
   puVar4 = local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -2115,7 +2106,7 @@ void __cdecl GetObfuscationOrigin_19(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1aea8 150e1aea8 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_20(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_20(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -2127,13 +2118,12 @@ void __cdecl SetObfuscationOrigin_20(vec3_t *param_1,vec4_t *param_2)
   undefined4 local_res8;
   undefined8 local_res10;
   
-  local_res10._2_1_ = (undefined1)((ulonglong)param_2 >> 0x10);
-  local_res8 = CONCAT13(local_res10._2_1_,
-                        CONCAT21((short)param_2,(char)((ulonglong)param_2 >> 0x18)));
-  fVar4 = (float)((uint)param_1->v[1] ^ ~s_pose_aab_Y_20 ^ local_res8);
-  fVar3 = (float)((uint)param_1->v[0] ^ s_pose_aab_X_20 ^ (uint)fVar4 ^ local_res8);
-  uVar5 = (uint)param_1->v[2] ^ s_pose_aab_Z_20;
-  local_res10 = param_2;
+  local_res10._2_1_ = (undefined1)((ulonglong)to >> 0x10);
+  local_res8 = CONCAT13(local_res10._2_1_,CONCAT21((short)to,(char)((ulonglong)to >> 0x18)));
+  fVar4 = (float)((uint)from->v[1] ^ ~s_pose_aab_Y_20 ^ local_res8);
+  fVar3 = (float)((uint)from->v[0] ^ s_pose_aab_X_20 ^ (uint)fVar4 ^ local_res8);
+  uVar5 = (uint)from->v[2] ^ s_pose_aab_Z_20;
+  local_res10 = to;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1aea8) {
     _Init_thread_header(&DAT_150e1aea8);
@@ -2144,10 +2134,10 @@ void __cdecl SetObfuscationOrigin_20(vec3_t *param_1,vec4_t *param_2)
     }
   }
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[0] = fVar1;
-  param_2->v[1] = fVar4;
-  param_2->v[2] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
-  param_2->v[3] = fVar3;
+  to->v[0] = fVar1;
+  to->v[1] = fVar4;
+  to->v[2] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
+  to->v[3] = fVar3;
   puVar6 = &local_res10;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)puVar6 = 0;
@@ -2162,7 +2152,7 @@ void __cdecl SetObfuscationOrigin_20(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_X_20 147f9efc4 HighGlobal uint (4)
 // global s_pose_aab_Y_20 147f9efc8 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_20(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_20(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -2172,13 +2162,13 @@ void __cdecl GetObfuscationOrigin_20(vec4_t *param_1,vec3_t *param_2)
   undefined1 local_res8 [8];
   undefined4 local_res10;
   
-  fVar1 = param_1->v[3];
-  fVar2 = param_1->v[1];
-  local_res8[2] = (undefined1)((ulonglong)param_1 >> 0x10);
-  local_res10 = CONCAT13(local_res8[2],CONCAT21((short)param_1,(char)((ulonglong)param_1 >> 0x18)));
-  param_2->v[2] = (float)((uint)param_1->v[2] ^ s_pose_aab_Z_20 ^ local_res10 ^ (uint)fVar1);
-  param_2->v[0] = (float)(s_pose_aab_X_20 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
-  param_2->v[1] = (float)(~s_pose_aab_Y_20 ^ local_res10 ^ (uint)fVar2);
+  fVar1 = from->v[3];
+  fVar2 = from->v[1];
+  local_res8[2] = (undefined1)((ulonglong)from >> 0x10);
+  local_res10 = CONCAT13(local_res8[2],CONCAT21((short)from,(char)((ulonglong)from >> 0x18)));
+  to->v[2] = (float)((uint)from->v[2] ^ s_pose_aab_Z_20 ^ local_res10 ^ (uint)fVar1);
+  to->v[0] = (float)(s_pose_aab_X_20 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
+  to->v[1] = (float)(~s_pose_aab_Y_20 ^ local_res10 ^ (uint)fVar2);
   puVar4 = local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -2196,7 +2186,7 @@ void __cdecl GetObfuscationOrigin_20(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1aeb0 150e1aeb0 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_21(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_21(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -2208,13 +2198,12 @@ void __cdecl SetObfuscationOrigin_21(vec3_t *param_1,vec4_t *param_2)
   undefined4 local_res8;
   undefined8 local_res10;
   
-  local_res10._2_1_ = (undefined1)((ulonglong)param_2 >> 0x10);
-  local_res8 = CONCAT13(local_res10._2_1_,
-                        CONCAT21((short)param_2,(char)((ulonglong)param_2 >> 0x18)));
-  fVar4 = (float)((uint)param_1->v[2] ^ ~s_pose_aab_Z_21 ^ local_res8);
-  fVar3 = (float)((uint)param_1->v[1] ^ s_pose_aab_Y_21 ^ (uint)fVar4 ^ local_res8);
-  uVar5 = (uint)param_1->v[0] ^ s_pose_aab_X_21;
-  local_res10 = param_2;
+  local_res10._2_1_ = (undefined1)((ulonglong)to >> 0x10);
+  local_res8 = CONCAT13(local_res10._2_1_,CONCAT21((short)to,(char)((ulonglong)to >> 0x18)));
+  fVar4 = (float)((uint)from->v[2] ^ ~s_pose_aab_Z_21 ^ local_res8);
+  fVar3 = (float)((uint)from->v[1] ^ s_pose_aab_Y_21 ^ (uint)fVar4 ^ local_res8);
+  uVar5 = (uint)from->v[0] ^ s_pose_aab_X_21;
+  local_res10 = to;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1aeb0) {
     _Init_thread_header(&DAT_150e1aeb0);
@@ -2225,10 +2214,10 @@ void __cdecl SetObfuscationOrigin_21(vec3_t *param_1,vec4_t *param_2)
     }
   }
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[0] = fVar1;
-  param_2->v[1] = fVar3;
-  param_2->v[2] = fVar4;
-  param_2->v[3] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
+  to->v[0] = fVar1;
+  to->v[1] = fVar3;
+  to->v[2] = fVar4;
+  to->v[3] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
   puVar6 = &local_res10;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)puVar6 = 0;
@@ -2243,7 +2232,7 @@ void __cdecl SetObfuscationOrigin_21(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_Y_21 147f9efd4 HighGlobal uint (4)
 // global s_pose_aab_Z_21 147f9efd8 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_21(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_21(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -2253,13 +2242,13 @@ void __cdecl GetObfuscationOrigin_21(vec4_t *param_1,vec3_t *param_2)
   undefined1 local_res8 [8];
   undefined4 local_res10;
   
-  fVar1 = param_1->v[1];
-  fVar2 = param_1->v[2];
-  local_res8[2] = (undefined1)((ulonglong)param_1 >> 0x10);
-  local_res10 = CONCAT13(local_res8[2],CONCAT21((short)param_1,(char)((ulonglong)param_1 >> 0x18)));
-  param_2->v[0] = (float)((uint)param_1->v[3] ^ s_pose_aab_X_21 ^ local_res10 ^ (uint)fVar1);
-  param_2->v[1] = (float)(s_pose_aab_Y_21 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
-  param_2->v[2] = (float)(~s_pose_aab_Z_21 ^ local_res10 ^ (uint)fVar2);
+  fVar1 = from->v[1];
+  fVar2 = from->v[2];
+  local_res8[2] = (undefined1)((ulonglong)from >> 0x10);
+  local_res10 = CONCAT13(local_res8[2],CONCAT21((short)from,(char)((ulonglong)from >> 0x18)));
+  to->v[0] = (float)((uint)from->v[3] ^ s_pose_aab_X_21 ^ local_res10 ^ (uint)fVar1);
+  to->v[1] = (float)(s_pose_aab_Y_21 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
+  to->v[2] = (float)(~s_pose_aab_Z_21 ^ local_res10 ^ (uint)fVar2);
   puVar4 = local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -2277,7 +2266,7 @@ void __cdecl GetObfuscationOrigin_21(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1aeb8 150e1aeb8 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_22(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_22(vec3_t *from,vec4_t *to)
 
 {
   longlong lVar1;
@@ -2287,10 +2276,10 @@ void __cdecl SetObfuscationOrigin_22(vec3_t *param_1,vec4_t *param_2)
   undefined4 *puVar5;
   undefined4 local_res8;
   
-  local_res8 = CONCAT22((short)param_2,(short)((ulonglong)param_2 >> 0x10));
-  uVar3 = (uint)param_1->v[1] ^ ~s_pose_aab_Y_22 ^ local_res8;
-  fVar2 = (float)((uint)param_1->v[0] ^ s_pose_aab_X_22 ^ uVar3 ^ local_res8);
-  fVar4 = (float)((uint)param_1->v[2] ^ s_pose_aab_Z_22 ^ (uint)fVar2 ^ local_res8);
+  local_res8 = CONCAT22((short)to,(short)((ulonglong)to >> 0x10));
+  uVar3 = (uint)from->v[1] ^ ~s_pose_aab_Y_22 ^ local_res8;
+  fVar2 = (float)((uint)from->v[0] ^ s_pose_aab_X_22 ^ uVar3 ^ local_res8);
+  fVar4 = (float)((uint)from->v[2] ^ s_pose_aab_Z_22 ^ (uint)fVar2 ^ local_res8);
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1aeb8) {
     _Init_thread_header(&DAT_150e1aeb8);
@@ -2300,11 +2289,11 @@ void __cdecl SetObfuscationOrigin_22(vec3_t *param_1,vec4_t *param_2)
       _Init_thread_footer(&DAT_150e1aeb8);
     }
   }
-  *(uint *)param_2 = uVar3;
-  param_2->v[1] = fVar4;
-  param_2->v[2] = fVar2;
+  *(uint *)to = uVar3;
+  to->v[1] = fVar4;
+  to->v[2] = fVar2;
   fVar2 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[3] = fVar2;
+  to->v[3] = fVar2;
   puVar5 = &local_res8;
   for (lVar1 = 8; lVar1 != 0; lVar1 = lVar1 + -1) {
     *(undefined1 *)puVar5 = 0;
@@ -2319,7 +2308,7 @@ void __cdecl SetObfuscationOrigin_22(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_X_22 147f9efdc HighGlobal uint (4)
 // global s_pose_aab_Y_22 147f9efe0 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_22(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_22(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -2328,12 +2317,12 @@ void __cdecl GetObfuscationOrigin_22(vec4_t *param_1,vec3_t *param_2)
   undefined4 *puVar4;
   undefined4 local_res8;
   
-  fVar1 = param_1->v[2];
-  uVar2 = *(uint *)param_1;
-  local_res8 = CONCAT22((short)param_1,(short)((ulonglong)param_1 >> 0x10));
-  param_2->v[2] = (float)((uint)param_1->v[1] ^ s_pose_aab_Z_22 ^ local_res8 ^ (uint)fVar1);
-  param_2->v[0] = (float)(s_pose_aab_X_22 ^ local_res8 ^ (uint)fVar1 ^ uVar2);
-  param_2->v[1] = (float)(~s_pose_aab_Y_22 ^ local_res8 ^ uVar2);
+  fVar1 = from->v[2];
+  uVar2 = *(uint *)from;
+  local_res8 = CONCAT22((short)from,(short)((ulonglong)from >> 0x10));
+  to->v[2] = (float)((uint)from->v[1] ^ s_pose_aab_Z_22 ^ local_res8 ^ (uint)fVar1);
+  to->v[0] = (float)(s_pose_aab_X_22 ^ local_res8 ^ (uint)fVar1 ^ uVar2);
+  to->v[1] = (float)(~s_pose_aab_Y_22 ^ local_res8 ^ uVar2);
   puVar4 = &local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *(undefined1 *)puVar4 = 0;
@@ -2351,7 +2340,7 @@ void __cdecl GetObfuscationOrigin_22(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1aec0 150e1aec0 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_23(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_23(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -2363,11 +2352,11 @@ void __cdecl SetObfuscationOrigin_23(vec3_t *param_1,vec4_t *param_2)
   undefined4 local_res8;
   vec4_t *local_res10;
   
-  local_res8 = CONCAT13((char)param_2,(int3)((ulonglong)param_2 >> 8));
-  fVar3 = (float)(~s_pose_aab_X_23 ^ (uint)param_1->v[0] ^ local_res8);
-  fVar5 = (float)((uint)param_1->v[2] ^ s_pose_aab_Z_23 ^ (uint)fVar3 ^ local_res8);
-  uVar4 = (uint)param_1->v[1] ^ s_pose_aab_Y_23;
-  local_res10 = param_2;
+  local_res8 = CONCAT13((char)to,(int3)((ulonglong)to >> 8));
+  fVar3 = (float)(~s_pose_aab_X_23 ^ (uint)from->v[0] ^ local_res8);
+  fVar5 = (float)((uint)from->v[2] ^ s_pose_aab_Z_23 ^ (uint)fVar3 ^ local_res8);
+  uVar4 = (uint)from->v[1] ^ s_pose_aab_Y_23;
+  local_res10 = to;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1aec0) {
     _Init_thread_header(&DAT_150e1aec0);
@@ -2377,11 +2366,11 @@ void __cdecl SetObfuscationOrigin_23(vec3_t *param_1,vec4_t *param_2)
       _Init_thread_footer(&DAT_150e1aec0);
     }
   }
-  param_2->v[0] = (float)(uVar4 ^ (uint)fVar5 ^ local_res8);
+  to->v[0] = (float)(uVar4 ^ (uint)fVar5 ^ local_res8);
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[1] = fVar1;
-  param_2->v[2] = fVar3;
-  param_2->v[3] = fVar5;
+  to->v[1] = fVar1;
+  to->v[2] = fVar3;
+  to->v[3] = fVar5;
   ppvVar6 = &local_res10;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)ppvVar6 = 0;
@@ -2396,7 +2385,7 @@ void __cdecl SetObfuscationOrigin_23(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_Z_23 147f9eff0 HighGlobal uint (4)
 // global s_pose_aab_X_23 147f9efe8 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_23(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_23(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -2406,12 +2395,12 @@ void __cdecl GetObfuscationOrigin_23(vec4_t *param_1,vec3_t *param_2)
   undefined1 local_res8 [8];
   undefined4 local_res10;
   
-  fVar1 = param_1->v[3];
-  fVar2 = param_1->v[2];
-  local_res10 = CONCAT13((char)param_1,(int3)((ulonglong)param_1 >> 8));
-  param_2->v[1] = (float)((uint)param_1->v[0] ^ s_pose_aab_Y_23 ^ local_res10 ^ (uint)fVar1);
-  param_2->v[2] = (float)(s_pose_aab_Z_23 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
-  param_2->v[0] = (float)(~s_pose_aab_X_23 ^ local_res10 ^ (uint)fVar2);
+  fVar1 = from->v[3];
+  fVar2 = from->v[2];
+  local_res10 = CONCAT13((char)from,(int3)((ulonglong)from >> 8));
+  to->v[1] = (float)((uint)from->v[0] ^ s_pose_aab_Y_23 ^ local_res10 ^ (uint)fVar1);
+  to->v[2] = (float)(s_pose_aab_Z_23 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
+  to->v[0] = (float)(~s_pose_aab_X_23 ^ local_res10 ^ (uint)fVar2);
   puVar4 = local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -2429,7 +2418,7 @@ void __cdecl GetObfuscationOrigin_23(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1aec8 150e1aec8 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_24(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_24(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -2440,10 +2429,10 @@ void __cdecl SetObfuscationOrigin_24(vec3_t *param_1,vec4_t *param_2)
   undefined4 *puVar6;
   undefined4 local_res8;
   
-  local_res8 = CONCAT22((short)param_2,(short)((ulonglong)param_2 >> 0x10));
-  fVar4 = (float)((uint)param_1->v[1] ^ ~s_pose_aab_Y_24 ^ local_res8);
-  fVar3 = (float)((uint)param_1->v[2] ^ s_pose_aab_Z_24 ^ (uint)fVar4 ^ local_res8);
-  fVar5 = (float)((uint)param_1->v[0] ^ s_pose_aab_X_24 ^ (uint)fVar3 ^ local_res8);
+  local_res8 = CONCAT22((short)to,(short)((ulonglong)to >> 0x10));
+  fVar4 = (float)((uint)from->v[1] ^ ~s_pose_aab_Y_24 ^ local_res8);
+  fVar3 = (float)((uint)from->v[2] ^ s_pose_aab_Z_24 ^ (uint)fVar4 ^ local_res8);
+  fVar5 = (float)((uint)from->v[0] ^ s_pose_aab_X_24 ^ (uint)fVar3 ^ local_res8);
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1aec8) {
     _Init_thread_header(&DAT_150e1aec8);
@@ -2454,10 +2443,10 @@ void __cdecl SetObfuscationOrigin_24(vec3_t *param_1,vec4_t *param_2)
     }
   }
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[0] = fVar1;
-  param_2->v[1] = fVar5;
-  param_2->v[2] = fVar3;
-  param_2->v[3] = fVar4;
+  to->v[0] = fVar1;
+  to->v[1] = fVar5;
+  to->v[2] = fVar3;
+  to->v[3] = fVar4;
   puVar6 = &local_res8;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)puVar6 = 0;
@@ -2472,7 +2461,7 @@ void __cdecl SetObfuscationOrigin_24(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_Z_24 147f9effc HighGlobal uint (4)
 // global s_pose_aab_Y_24 147f9eff8 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_24(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_24(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -2481,12 +2470,12 @@ void __cdecl GetObfuscationOrigin_24(vec4_t *param_1,vec3_t *param_2)
   undefined4 *puVar4;
   undefined4 local_res8;
   
-  fVar1 = param_1->v[2];
-  fVar2 = param_1->v[3];
-  local_res8 = CONCAT22((short)param_1,(short)((ulonglong)param_1 >> 0x10));
-  param_2->v[0] = (float)((uint)param_1->v[1] ^ s_pose_aab_X_24 ^ local_res8 ^ (uint)fVar1);
-  param_2->v[2] = (float)(s_pose_aab_Z_24 ^ local_res8 ^ (uint)fVar1 ^ (uint)fVar2);
-  param_2->v[1] = (float)(~s_pose_aab_Y_24 ^ local_res8 ^ (uint)fVar2);
+  fVar1 = from->v[2];
+  fVar2 = from->v[3];
+  local_res8 = CONCAT22((short)from,(short)((ulonglong)from >> 0x10));
+  to->v[0] = (float)((uint)from->v[1] ^ s_pose_aab_X_24 ^ local_res8 ^ (uint)fVar1);
+  to->v[2] = (float)(s_pose_aab_Z_24 ^ local_res8 ^ (uint)fVar1 ^ (uint)fVar2);
+  to->v[1] = (float)(~s_pose_aab_Y_24 ^ local_res8 ^ (uint)fVar2);
   puVar4 = &local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *(undefined1 *)puVar4 = 0;
@@ -2504,7 +2493,7 @@ void __cdecl GetObfuscationOrigin_24(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1aed0 150e1aed0 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_25(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_25(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -2516,13 +2505,12 @@ void __cdecl SetObfuscationOrigin_25(vec3_t *param_1,vec4_t *param_2)
   undefined4 local_res8;
   undefined8 local_res10;
   
-  local_res10._2_1_ = (undefined1)((ulonglong)param_2 >> 0x10);
-  local_res8 = CONCAT13(local_res10._2_1_,
-                        CONCAT21((short)param_2,(char)((ulonglong)param_2 >> 0x18)));
-  fVar4 = (float)((uint)param_1->v[2] ^ ~s_pose_aab_Z_25 ^ local_res8);
-  fVar3 = (float)((uint)param_1->v[0] ^ s_pose_aab_X_25 ^ (uint)fVar4 ^ local_res8);
-  uVar5 = (uint)param_1->v[1] ^ s_pose_aab_Y_25;
-  local_res10 = param_2;
+  local_res10._2_1_ = (undefined1)((ulonglong)to >> 0x10);
+  local_res8 = CONCAT13(local_res10._2_1_,CONCAT21((short)to,(char)((ulonglong)to >> 0x18)));
+  fVar4 = (float)((uint)from->v[2] ^ ~s_pose_aab_Z_25 ^ local_res8);
+  fVar3 = (float)((uint)from->v[0] ^ s_pose_aab_X_25 ^ (uint)fVar4 ^ local_res8);
+  uVar5 = (uint)from->v[1] ^ s_pose_aab_Y_25;
+  local_res10 = to;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1aed0) {
     _Init_thread_header(&DAT_150e1aed0);
@@ -2532,11 +2520,11 @@ void __cdecl SetObfuscationOrigin_25(vec3_t *param_1,vec4_t *param_2)
       _Init_thread_footer(&DAT_150e1aed0);
     }
   }
-  param_2->v[0] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
+  to->v[0] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[1] = fVar1;
-  param_2->v[2] = fVar4;
-  param_2->v[3] = fVar3;
+  to->v[1] = fVar1;
+  to->v[2] = fVar4;
+  to->v[3] = fVar3;
   puVar6 = &local_res10;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)puVar6 = 0;
@@ -2551,7 +2539,7 @@ void __cdecl SetObfuscationOrigin_25(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_X_25 147f9f000 HighGlobal uint (4)
 // global s_pose_aab_Z_25 147f9f008 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_25(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_25(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -2561,13 +2549,13 @@ void __cdecl GetObfuscationOrigin_25(vec4_t *param_1,vec3_t *param_2)
   undefined1 local_res8 [8];
   undefined4 local_res10;
   
-  fVar1 = param_1->v[3];
-  fVar2 = param_1->v[2];
-  local_res8[2] = (undefined1)((ulonglong)param_1 >> 0x10);
-  local_res10 = CONCAT13(local_res8[2],CONCAT21((short)param_1,(char)((ulonglong)param_1 >> 0x18)));
-  param_2->v[1] = (float)((uint)param_1->v[0] ^ s_pose_aab_Y_25 ^ local_res10 ^ (uint)fVar1);
-  param_2->v[0] = (float)(s_pose_aab_X_25 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
-  param_2->v[2] = (float)(~s_pose_aab_Z_25 ^ local_res10 ^ (uint)fVar2);
+  fVar1 = from->v[3];
+  fVar2 = from->v[2];
+  local_res8[2] = (undefined1)((ulonglong)from >> 0x10);
+  local_res10 = CONCAT13(local_res8[2],CONCAT21((short)from,(char)((ulonglong)from >> 0x18)));
+  to->v[1] = (float)((uint)from->v[0] ^ s_pose_aab_Y_25 ^ local_res10 ^ (uint)fVar1);
+  to->v[0] = (float)(s_pose_aab_X_25 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
+  to->v[2] = (float)(~s_pose_aab_Z_25 ^ local_res10 ^ (uint)fVar2);
   puVar4 = local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -2585,7 +2573,7 @@ void __cdecl GetObfuscationOrigin_25(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1aed8 150e1aed8 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_26(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_26(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -2596,10 +2584,10 @@ void __cdecl SetObfuscationOrigin_26(vec3_t *param_1,vec4_t *param_2)
   undefined4 *puVar6;
   undefined4 local_res8;
   
-  local_res8 = CONCAT22((short)param_2,(short)((ulonglong)param_2 >> 0x10));
-  fVar4 = (float)((uint)param_1->v[1] ^ ~s_pose_aab_Y_26 ^ local_res8);
-  fVar3 = (float)((uint)param_1->v[0] ^ s_pose_aab_X_26 ^ (uint)fVar4 ^ local_res8);
-  fVar5 = (float)((uint)param_1->v[2] ^ s_pose_aab_Z_26 ^ (uint)fVar3 ^ local_res8);
+  local_res8 = CONCAT22((short)to,(short)((ulonglong)to >> 0x10));
+  fVar4 = (float)((uint)from->v[1] ^ ~s_pose_aab_Y_26 ^ local_res8);
+  fVar3 = (float)((uint)from->v[0] ^ s_pose_aab_X_26 ^ (uint)fVar4 ^ local_res8);
+  fVar5 = (float)((uint)from->v[2] ^ s_pose_aab_Z_26 ^ (uint)fVar3 ^ local_res8);
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1aed8) {
     _Init_thread_header(&DAT_150e1aed8);
@@ -2610,10 +2598,10 @@ void __cdecl SetObfuscationOrigin_26(vec3_t *param_1,vec4_t *param_2)
     }
   }
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[0] = fVar1;
-  param_2->v[1] = fVar3;
-  param_2->v[2] = fVar5;
-  param_2->v[3] = fVar4;
+  to->v[0] = fVar1;
+  to->v[1] = fVar3;
+  to->v[2] = fVar5;
+  to->v[3] = fVar4;
   puVar6 = &local_res8;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)puVar6 = 0;
@@ -2628,7 +2616,7 @@ void __cdecl SetObfuscationOrigin_26(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_X_26 147f9f00c HighGlobal uint (4)
 // global s_pose_aab_Y_26 147f9f010 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_26(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_26(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -2637,12 +2625,12 @@ void __cdecl GetObfuscationOrigin_26(vec4_t *param_1,vec3_t *param_2)
   undefined4 *puVar4;
   undefined4 local_res8;
   
-  fVar1 = param_1->v[1];
-  fVar2 = param_1->v[3];
-  local_res8 = CONCAT22((short)param_1,(short)((ulonglong)param_1 >> 0x10));
-  param_2->v[2] = (float)((uint)param_1->v[2] ^ s_pose_aab_Z_26 ^ local_res8 ^ (uint)fVar1);
-  param_2->v[0] = (float)(s_pose_aab_X_26 ^ local_res8 ^ (uint)fVar1 ^ (uint)fVar2);
-  param_2->v[1] = (float)(~s_pose_aab_Y_26 ^ local_res8 ^ (uint)fVar2);
+  fVar1 = from->v[1];
+  fVar2 = from->v[3];
+  local_res8 = CONCAT22((short)from,(short)((ulonglong)from >> 0x10));
+  to->v[2] = (float)((uint)from->v[2] ^ s_pose_aab_Z_26 ^ local_res8 ^ (uint)fVar1);
+  to->v[0] = (float)(s_pose_aab_X_26 ^ local_res8 ^ (uint)fVar1 ^ (uint)fVar2);
+  to->v[1] = (float)(~s_pose_aab_Y_26 ^ local_res8 ^ (uint)fVar2);
   puVar4 = &local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *(undefined1 *)puVar4 = 0;
@@ -2660,7 +2648,7 @@ void __cdecl GetObfuscationOrigin_26(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1aee0 150e1aee0 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_27(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_27(vec3_t *from,vec4_t *to)
 
 {
   longlong lVar1;
@@ -2670,10 +2658,10 @@ void __cdecl SetObfuscationOrigin_27(vec3_t *param_1,vec4_t *param_2)
   undefined4 *puVar5;
   undefined4 local_res8;
   
-  local_res8 = CONCAT22((short)param_2,(short)((ulonglong)param_2 >> 0x10));
-  fVar3 = (float)((uint)param_1->v[2] ^ ~s_pose_aab_Z_27 ^ local_res8);
-  fVar2 = (float)((uint)param_1->v[0] ^ s_pose_aab_X_27 ^ (uint)fVar3 ^ local_res8);
-  fVar4 = (float)((uint)param_1->v[1] ^ s_pose_aab_Y_27 ^ (uint)fVar2 ^ local_res8);
+  local_res8 = CONCAT22((short)to,(short)((ulonglong)to >> 0x10));
+  fVar3 = (float)((uint)from->v[2] ^ ~s_pose_aab_Z_27 ^ local_res8);
+  fVar2 = (float)((uint)from->v[0] ^ s_pose_aab_X_27 ^ (uint)fVar3 ^ local_res8);
+  fVar4 = (float)((uint)from->v[1] ^ s_pose_aab_Y_27 ^ (uint)fVar2 ^ local_res8);
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1aee0) {
     _Init_thread_header(&DAT_150e1aee0);
@@ -2683,11 +2671,11 @@ void __cdecl SetObfuscationOrigin_27(vec3_t *param_1,vec4_t *param_2)
       _Init_thread_footer(&DAT_150e1aee0);
     }
   }
-  param_2->v[0] = fVar4;
+  to->v[0] = fVar4;
   fVar4 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[1] = fVar4;
-  param_2->v[2] = fVar3;
-  param_2->v[3] = fVar2;
+  to->v[1] = fVar4;
+  to->v[2] = fVar3;
+  to->v[3] = fVar2;
   puVar5 = &local_res8;
   for (lVar1 = 8; lVar1 != 0; lVar1 = lVar1 + -1) {
     *(undefined1 *)puVar5 = 0;
@@ -2702,7 +2690,7 @@ void __cdecl SetObfuscationOrigin_27(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_X_27 147f9f018 HighGlobal uint (4)
 // global s_pose_aab_Z_27 147f9f020 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_27(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_27(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -2711,12 +2699,12 @@ void __cdecl GetObfuscationOrigin_27(vec4_t *param_1,vec3_t *param_2)
   undefined4 *puVar4;
   undefined4 local_res8;
   
-  fVar1 = param_1->v[3];
-  fVar2 = param_1->v[2];
-  local_res8 = CONCAT22((short)param_1,(short)((ulonglong)param_1 >> 0x10));
-  param_2->v[1] = (float)((uint)param_1->v[0] ^ s_pose_aab_Y_27 ^ local_res8 ^ (uint)fVar1);
-  param_2->v[0] = (float)(s_pose_aab_X_27 ^ local_res8 ^ (uint)fVar1 ^ (uint)fVar2);
-  param_2->v[2] = (float)(~s_pose_aab_Z_27 ^ local_res8 ^ (uint)fVar2);
+  fVar1 = from->v[3];
+  fVar2 = from->v[2];
+  local_res8 = CONCAT22((short)from,(short)((ulonglong)from >> 0x10));
+  to->v[1] = (float)((uint)from->v[0] ^ s_pose_aab_Y_27 ^ local_res8 ^ (uint)fVar1);
+  to->v[0] = (float)(s_pose_aab_X_27 ^ local_res8 ^ (uint)fVar1 ^ (uint)fVar2);
+  to->v[2] = (float)(~s_pose_aab_Z_27 ^ local_res8 ^ (uint)fVar2);
   puVar4 = &local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *(undefined1 *)puVar4 = 0;
@@ -2734,7 +2722,7 @@ void __cdecl GetObfuscationOrigin_27(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1aee8 150e1aee8 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_28(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_28(vec3_t *from,vec4_t *to)
 
 {
   longlong lVar1;
@@ -2744,10 +2732,10 @@ void __cdecl SetObfuscationOrigin_28(vec3_t *param_1,vec4_t *param_2)
   undefined4 *puVar5;
   undefined4 local_res8;
   
-  local_res8 = CONCAT22((short)param_2,(short)((ulonglong)param_2 >> 0x10));
-  fVar2 = (float)(~s_pose_aab_X_28 ^ (uint)param_1->v[0] ^ local_res8);
-  fVar4 = (float)((uint)param_1->v[2] ^ s_pose_aab_Z_28 ^ (uint)fVar2 ^ local_res8);
-  fVar3 = (float)((uint)param_1->v[1] ^ s_pose_aab_Y_28 ^ (uint)fVar4 ^ local_res8);
+  local_res8 = CONCAT22((short)to,(short)((ulonglong)to >> 0x10));
+  fVar2 = (float)(~s_pose_aab_X_28 ^ (uint)from->v[0] ^ local_res8);
+  fVar4 = (float)((uint)from->v[2] ^ s_pose_aab_Z_28 ^ (uint)fVar2 ^ local_res8);
+  fVar3 = (float)((uint)from->v[1] ^ s_pose_aab_Y_28 ^ (uint)fVar4 ^ local_res8);
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1aee8) {
     _Init_thread_header(&DAT_150e1aee8);
@@ -2757,11 +2745,11 @@ void __cdecl SetObfuscationOrigin_28(vec3_t *param_1,vec4_t *param_2)
       _Init_thread_footer(&DAT_150e1aee8);
     }
   }
-  param_2->v[0] = fVar3;
-  param_2->v[1] = fVar4;
-  param_2->v[2] = fVar2;
+  to->v[0] = fVar3;
+  to->v[1] = fVar4;
+  to->v[2] = fVar2;
   fVar2 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[3] = fVar2;
+  to->v[3] = fVar2;
   puVar5 = &local_res8;
   for (lVar1 = 8; lVar1 != 0; lVar1 = lVar1 + -1) {
     *(undefined1 *)puVar5 = 0;
@@ -2776,7 +2764,7 @@ void __cdecl SetObfuscationOrigin_28(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_Z_28 147f9f02c HighGlobal uint (4)
 // global s_pose_aab_X_28 147f9f024 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_28(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_28(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -2785,12 +2773,12 @@ void __cdecl GetObfuscationOrigin_28(vec4_t *param_1,vec3_t *param_2)
   undefined4 *puVar4;
   undefined4 local_res8;
   
-  fVar1 = param_1->v[1];
-  fVar2 = param_1->v[2];
-  local_res8 = CONCAT22((short)param_1,(short)((ulonglong)param_1 >> 0x10));
-  param_2->v[1] = (float)((uint)param_1->v[0] ^ s_pose_aab_Y_28 ^ local_res8 ^ (uint)fVar1);
-  param_2->v[2] = (float)(s_pose_aab_Z_28 ^ local_res8 ^ (uint)fVar1 ^ (uint)fVar2);
-  param_2->v[0] = (float)(~s_pose_aab_X_28 ^ local_res8 ^ (uint)fVar2);
+  fVar1 = from->v[1];
+  fVar2 = from->v[2];
+  local_res8 = CONCAT22((short)from,(short)((ulonglong)from >> 0x10));
+  to->v[1] = (float)((uint)from->v[0] ^ s_pose_aab_Y_28 ^ local_res8 ^ (uint)fVar1);
+  to->v[2] = (float)(s_pose_aab_Z_28 ^ local_res8 ^ (uint)fVar1 ^ (uint)fVar2);
+  to->v[0] = (float)(~s_pose_aab_X_28 ^ local_res8 ^ (uint)fVar2);
   puVar4 = &local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *(undefined1 *)puVar4 = 0;
@@ -2808,7 +2796,7 @@ void __cdecl GetObfuscationOrigin_28(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1aef0 150e1aef0 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_29(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_29(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -2820,11 +2808,11 @@ void __cdecl SetObfuscationOrigin_29(vec3_t *param_1,vec4_t *param_2)
   undefined4 local_res8;
   vec4_t *local_res10;
   
-  local_res8 = CONCAT13((char)param_2,(int3)((ulonglong)param_2 >> 8));
-  fVar3 = (float)(~s_pose_aab_X_29 ^ (uint)param_1->v[0] ^ local_res8);
-  uVar5 = (uint)param_1->v[2] ^ s_pose_aab_Z_29 ^ (uint)fVar3 ^ local_res8;
-  uVar4 = (uint)param_1->v[1] ^ s_pose_aab_Y_29;
-  local_res10 = param_2;
+  local_res8 = CONCAT13((char)to,(int3)((ulonglong)to >> 8));
+  fVar3 = (float)(~s_pose_aab_X_29 ^ (uint)from->v[0] ^ local_res8);
+  uVar5 = (uint)from->v[2] ^ s_pose_aab_Z_29 ^ (uint)fVar3 ^ local_res8;
+  uVar4 = (uint)from->v[1] ^ s_pose_aab_Y_29;
+  local_res10 = to;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1aef0) {
     _Init_thread_header(&DAT_150e1aef0);
@@ -2834,11 +2822,11 @@ void __cdecl SetObfuscationOrigin_29(vec3_t *param_1,vec4_t *param_2)
       _Init_thread_footer(&DAT_150e1aef0);
     }
   }
-  *(uint *)param_2 = uVar5;
-  param_2->v[1] = (float)(uVar4 ^ uVar5 ^ local_res8);
+  *(uint *)to = uVar5;
+  to->v[1] = (float)(uVar4 ^ uVar5 ^ local_res8);
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[2] = fVar1;
-  param_2->v[3] = fVar3;
+  to->v[2] = fVar1;
+  to->v[3] = fVar3;
   ppvVar6 = &local_res10;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)ppvVar6 = 0;
@@ -2853,7 +2841,7 @@ void __cdecl SetObfuscationOrigin_29(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_Z_29 147f9f038 HighGlobal uint (4)
 // global s_pose_aab_X_29 147f9f030 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_29(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_29(vec4_t *from,vec3_t *to)
 
 {
   uint uVar1;
@@ -2863,12 +2851,12 @@ void __cdecl GetObfuscationOrigin_29(vec4_t *param_1,vec3_t *param_2)
   undefined1 local_res8 [8];
   undefined4 local_res10;
   
-  uVar1 = *(uint *)param_1;
-  fVar2 = param_1->v[3];
-  local_res10 = CONCAT13((char)param_1,(int3)((ulonglong)param_1 >> 8));
-  param_2->v[1] = (float)((uint)param_1->v[1] ^ s_pose_aab_Y_29 ^ local_res10 ^ uVar1);
-  param_2->v[2] = (float)(s_pose_aab_Z_29 ^ local_res10 ^ uVar1 ^ (uint)fVar2);
-  param_2->v[0] = (float)(~s_pose_aab_X_29 ^ local_res10 ^ (uint)fVar2);
+  uVar1 = *(uint *)from;
+  fVar2 = from->v[3];
+  local_res10 = CONCAT13((char)from,(int3)((ulonglong)from >> 8));
+  to->v[1] = (float)((uint)from->v[1] ^ s_pose_aab_Y_29 ^ local_res10 ^ uVar1);
+  to->v[2] = (float)(s_pose_aab_Z_29 ^ local_res10 ^ uVar1 ^ (uint)fVar2);
+  to->v[0] = (float)(~s_pose_aab_X_29 ^ local_res10 ^ (uint)fVar2);
   puVar4 = local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -2886,7 +2874,7 @@ void __cdecl GetObfuscationOrigin_29(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1aef8 150e1aef8 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_30(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_30(vec3_t *from,vec4_t *to)
 
 {
   longlong lVar1;
@@ -2896,10 +2884,10 @@ void __cdecl SetObfuscationOrigin_30(vec3_t *param_1,vec4_t *param_2)
   undefined4 *puVar5;
   undefined4 local_res8;
   
-  local_res8 = CONCAT22((short)param_2,(short)((ulonglong)param_2 >> 0x10));
-  fVar3 = (float)((uint)param_1->v[1] ^ ~s_pose_aab_Y_30 ^ local_res8);
-  uVar2 = (uint)param_1->v[2] ^ s_pose_aab_Z_30 ^ (uint)fVar3 ^ local_res8;
-  fVar4 = (float)((uint)param_1->v[0] ^ s_pose_aab_X_30 ^ uVar2 ^ local_res8);
+  local_res8 = CONCAT22((short)to,(short)((ulonglong)to >> 0x10));
+  fVar3 = (float)((uint)from->v[1] ^ ~s_pose_aab_Y_30 ^ local_res8);
+  uVar2 = (uint)from->v[2] ^ s_pose_aab_Z_30 ^ (uint)fVar3 ^ local_res8;
+  fVar4 = (float)((uint)from->v[0] ^ s_pose_aab_X_30 ^ uVar2 ^ local_res8);
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1aef8) {
     _Init_thread_header(&DAT_150e1aef8);
@@ -2909,11 +2897,11 @@ void __cdecl SetObfuscationOrigin_30(vec3_t *param_1,vec4_t *param_2)
       _Init_thread_footer(&DAT_150e1aef8);
     }
   }
-  *(uint *)param_2 = uVar2;
-  param_2->v[1] = fVar3;
+  *(uint *)to = uVar2;
+  to->v[1] = fVar3;
   fVar3 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[2] = fVar3;
-  param_2->v[3] = fVar4;
+  to->v[2] = fVar3;
+  to->v[3] = fVar4;
   puVar5 = &local_res8;
   for (lVar1 = 8; lVar1 != 0; lVar1 = lVar1 + -1) {
     *(undefined1 *)puVar5 = 0;
@@ -2928,7 +2916,7 @@ void __cdecl SetObfuscationOrigin_30(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_Z_30 147f9f044 HighGlobal uint (4)
 // global s_pose_aab_Y_30 147f9f040 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_30(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_30(vec4_t *from,vec3_t *to)
 
 {
   uint uVar1;
@@ -2937,12 +2925,12 @@ void __cdecl GetObfuscationOrigin_30(vec4_t *param_1,vec3_t *param_2)
   undefined4 *puVar4;
   undefined4 local_res8;
   
-  uVar1 = *(uint *)param_1;
-  fVar2 = param_1->v[1];
-  local_res8 = CONCAT22((short)param_1,(short)((ulonglong)param_1 >> 0x10));
-  param_2->v[0] = (float)((uint)param_1->v[3] ^ s_pose_aab_X_30 ^ local_res8 ^ uVar1);
-  param_2->v[2] = (float)(s_pose_aab_Z_30 ^ local_res8 ^ uVar1 ^ (uint)fVar2);
-  param_2->v[1] = (float)(~s_pose_aab_Y_30 ^ local_res8 ^ (uint)fVar2);
+  uVar1 = *(uint *)from;
+  fVar2 = from->v[1];
+  local_res8 = CONCAT22((short)from,(short)((ulonglong)from >> 0x10));
+  to->v[0] = (float)((uint)from->v[3] ^ s_pose_aab_X_30 ^ local_res8 ^ uVar1);
+  to->v[2] = (float)(s_pose_aab_Z_30 ^ local_res8 ^ uVar1 ^ (uint)fVar2);
+  to->v[1] = (float)(~s_pose_aab_Y_30 ^ local_res8 ^ (uint)fVar2);
   puVar4 = &local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *(undefined1 *)puVar4 = 0;
@@ -2960,7 +2948,7 @@ void __cdecl GetObfuscationOrigin_30(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1af00 150e1af00 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_31(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_31(vec3_t *from,vec4_t *to)
 
 {
   longlong lVar1;
@@ -2971,11 +2959,11 @@ void __cdecl SetObfuscationOrigin_31(vec3_t *param_1,vec4_t *param_2)
   undefined4 local_res8;
   vec4_t *local_res10;
   
-  local_res8 = CONCAT13((char)param_2,(int3)((ulonglong)param_2 >> 8));
-  fVar3 = (float)((uint)param_1->v[1] ^ ~s_pose_aab_Y_31 ^ local_res8);
-  fVar2 = (float)((uint)param_1->v[0] ^ s_pose_aab_X_31 ^ (uint)fVar3 ^ local_res8);
-  uVar4 = (uint)param_1->v[2] ^ s_pose_aab_Z_31;
-  local_res10 = param_2;
+  local_res8 = CONCAT13((char)to,(int3)((ulonglong)to >> 8));
+  fVar3 = (float)((uint)from->v[1] ^ ~s_pose_aab_Y_31 ^ local_res8);
+  fVar2 = (float)((uint)from->v[0] ^ s_pose_aab_X_31 ^ (uint)fVar3 ^ local_res8);
+  uVar4 = (uint)from->v[2] ^ s_pose_aab_Z_31;
+  local_res10 = to;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1af00) {
     _Init_thread_header(&DAT_150e1af00);
@@ -2985,11 +2973,11 @@ void __cdecl SetObfuscationOrigin_31(vec3_t *param_1,vec4_t *param_2)
       _Init_thread_footer(&DAT_150e1af00);
     }
   }
-  param_2->v[0] = (float)(uVar4 ^ (uint)fVar2 ^ local_res8);
-  param_2->v[1] = fVar3;
+  to->v[0] = (float)(uVar4 ^ (uint)fVar2 ^ local_res8);
+  to->v[1] = fVar3;
   fVar3 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[2] = fVar3;
-  param_2->v[3] = fVar2;
+  to->v[2] = fVar3;
+  to->v[3] = fVar2;
   ppvVar5 = &local_res10;
   for (lVar1 = 8; lVar1 != 0; lVar1 = lVar1 + -1) {
     *(undefined1 *)ppvVar5 = 0;
@@ -3004,7 +2992,7 @@ void __cdecl SetObfuscationOrigin_31(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_X_31 147f9f048 HighGlobal uint (4)
 // global s_pose_aab_Y_31 147f9f04c HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_31(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_31(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -3014,12 +3002,12 @@ void __cdecl GetObfuscationOrigin_31(vec4_t *param_1,vec3_t *param_2)
   undefined1 local_res8 [8];
   undefined4 local_res10;
   
-  fVar1 = param_1->v[3];
-  fVar2 = param_1->v[1];
-  local_res10 = CONCAT13((char)param_1,(int3)((ulonglong)param_1 >> 8));
-  param_2->v[2] = (float)((uint)param_1->v[0] ^ s_pose_aab_Z_31 ^ local_res10 ^ (uint)fVar1);
-  param_2->v[0] = (float)(s_pose_aab_X_31 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
-  param_2->v[1] = (float)(~s_pose_aab_Y_31 ^ local_res10 ^ (uint)fVar2);
+  fVar1 = from->v[3];
+  fVar2 = from->v[1];
+  local_res10 = CONCAT13((char)from,(int3)((ulonglong)from >> 8));
+  to->v[2] = (float)((uint)from->v[0] ^ s_pose_aab_Z_31 ^ local_res10 ^ (uint)fVar1);
+  to->v[0] = (float)(s_pose_aab_X_31 ^ local_res10 ^ (uint)fVar1 ^ (uint)fVar2);
+  to->v[1] = (float)(~s_pose_aab_Y_31 ^ local_res10 ^ (uint)fVar2);
   puVar4 = local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -3037,7 +3025,7 @@ void __cdecl GetObfuscationOrigin_31(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1af08 150e1af08 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_32(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_32(vec3_t *from,vec4_t *to)
 
 {
   float fVar1;
@@ -3049,11 +3037,11 @@ void __cdecl SetObfuscationOrigin_32(vec3_t *param_1,vec4_t *param_2)
   undefined4 local_res8;
   vec4_t *local_res10;
   
-  local_res8 = CONCAT13((char)param_2,(int3)((ulonglong)param_2 >> 8));
-  uVar4 = (uint)param_1->v[1] ^ ~s_pose_aab_Y_32 ^ local_res8;
-  fVar3 = (float)((uint)param_1->v[2] ^ s_pose_aab_Z_32 ^ uVar4 ^ local_res8);
-  uVar5 = (uint)param_1->v[0] ^ s_pose_aab_X_32;
-  local_res10 = param_2;
+  local_res8 = CONCAT13((char)to,(int3)((ulonglong)to >> 8));
+  uVar4 = (uint)from->v[1] ^ ~s_pose_aab_Y_32 ^ local_res8;
+  fVar3 = (float)((uint)from->v[2] ^ s_pose_aab_Z_32 ^ uVar4 ^ local_res8);
+  uVar5 = (uint)from->v[0] ^ s_pose_aab_X_32;
+  local_res10 = to;
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1af08) {
     _Init_thread_header(&DAT_150e1af08);
@@ -3063,11 +3051,11 @@ void __cdecl SetObfuscationOrigin_32(vec3_t *param_1,vec4_t *param_2)
       _Init_thread_footer(&DAT_150e1af08);
     }
   }
-  *(uint *)param_2 = uVar4;
+  *(uint *)to = uVar4;
   fVar1 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[1] = fVar1;
-  param_2->v[2] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
-  param_2->v[3] = fVar3;
+  to->v[1] = fVar1;
+  to->v[2] = (float)(uVar5 ^ (uint)fVar3 ^ local_res8);
+  to->v[3] = fVar3;
   ppvVar6 = &local_res10;
   for (lVar2 = 8; lVar2 != 0; lVar2 = lVar2 + -1) {
     *(undefined1 *)ppvVar6 = 0;
@@ -3082,7 +3070,7 @@ void __cdecl SetObfuscationOrigin_32(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_Z_32 147f9f05c HighGlobal uint (4)
 // global s_pose_aab_Y_32 147f9f058 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_32(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_32(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -3092,12 +3080,12 @@ void __cdecl GetObfuscationOrigin_32(vec4_t *param_1,vec3_t *param_2)
   undefined1 local_res8 [8];
   undefined4 local_res10;
   
-  fVar1 = param_1->v[3];
-  uVar2 = *(uint *)param_1;
-  local_res10 = CONCAT13((char)param_1,(int3)((ulonglong)param_1 >> 8));
-  param_2->v[0] = (float)((uint)param_1->v[2] ^ s_pose_aab_X_32 ^ local_res10 ^ (uint)fVar1);
-  param_2->v[2] = (float)(s_pose_aab_Z_32 ^ local_res10 ^ (uint)fVar1 ^ uVar2);
-  param_2->v[1] = (float)(~s_pose_aab_Y_32 ^ local_res10 ^ uVar2);
+  fVar1 = from->v[3];
+  uVar2 = *(uint *)from;
+  local_res10 = CONCAT13((char)from,(int3)((ulonglong)from >> 8));
+  to->v[0] = (float)((uint)from->v[2] ^ s_pose_aab_X_32 ^ local_res10 ^ (uint)fVar1);
+  to->v[2] = (float)(s_pose_aab_Z_32 ^ local_res10 ^ (uint)fVar1 ^ uVar2);
+  to->v[1] = (float)(~s_pose_aab_Y_32 ^ local_res10 ^ uVar2);
   puVar4 = local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
@@ -3115,7 +3103,7 @@ void __cdecl GetObfuscationOrigin_32(vec4_t *param_1,vec3_t *param_2)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global DAT_150e1af10 150e1af10 HighGlobal int (4)
 
-void __cdecl SetObfuscationOrigin_33(vec3_t *param_1,vec4_t *param_2)
+void __cdecl SetObfuscationOrigin_33(vec3_t *from,vec4_t *to)
 
 {
   longlong lVar1;
@@ -3125,10 +3113,10 @@ void __cdecl SetObfuscationOrigin_33(vec3_t *param_1,vec4_t *param_2)
   undefined4 *puVar5;
   undefined4 local_res8;
   
-  local_res8 = CONCAT22((short)param_2,(short)((ulonglong)param_2 >> 0x10));
-  uVar3 = (uint)param_1->v[2] ^ ~s_pose_aab_Z_33 ^ local_res8;
-  fVar2 = (float)((uint)param_1->v[0] ^ s_pose_aab_X_33 ^ uVar3 ^ local_res8);
-  fVar4 = (float)((uint)param_1->v[1] ^ s_pose_aab_Y_33 ^ (uint)fVar2 ^ local_res8);
+  local_res8 = CONCAT22((short)to,(short)((ulonglong)to >> 0x10));
+  uVar3 = (uint)from->v[2] ^ ~s_pose_aab_Z_33 ^ local_res8;
+  fVar2 = (float)((uint)from->v[0] ^ s_pose_aab_X_33 ^ uVar3 ^ local_res8);
+  fVar4 = (float)((uint)from->v[1] ^ s_pose_aab_Y_33 ^ (uint)fVar2 ^ local_res8);
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x6ec) < DAT_150e1af10) {
     _Init_thread_header(&DAT_150e1af10);
@@ -3138,11 +3126,11 @@ void __cdecl SetObfuscationOrigin_33(vec3_t *param_1,vec4_t *param_2)
       _Init_thread_footer(&DAT_150e1af10);
     }
   }
-  *(uint *)param_2 = uVar3;
-  param_2->v[1] = fVar4;
+  *(uint *)to = uVar3;
+  to->v[1] = fVar4;
   fVar4 = (float)bdRandom::nextUInt(&rand);
-  param_2->v[2] = fVar4;
-  param_2->v[3] = fVar2;
+  to->v[2] = fVar4;
+  to->v[3] = fVar2;
   puVar5 = &local_res8;
   for (lVar1 = 8; lVar1 != 0; lVar1 = lVar1 + -1) {
     *(undefined1 *)puVar5 = 0;
@@ -3157,7 +3145,7 @@ void __cdecl SetObfuscationOrigin_33(vec3_t *param_1,vec4_t *param_2)
 // global s_pose_aab_X_33 147f9f060 HighGlobal uint (4)
 // global s_pose_aab_Z_33 147f9f068 HighGlobal uint (4)
 
-void __cdecl GetObfuscationOrigin_33(vec4_t *param_1,vec3_t *param_2)
+void __cdecl GetObfuscationOrigin_33(vec4_t *from,vec3_t *to)
 
 {
   float fVar1;
@@ -3166,12 +3154,12 @@ void __cdecl GetObfuscationOrigin_33(vec4_t *param_1,vec3_t *param_2)
   undefined4 *puVar4;
   undefined4 local_res8;
   
-  fVar1 = param_1->v[3];
-  uVar2 = *(uint *)param_1;
-  local_res8 = CONCAT22((short)param_1,(short)((ulonglong)param_1 >> 0x10));
-  param_2->v[1] = (float)((uint)param_1->v[1] ^ s_pose_aab_Y_33 ^ local_res8 ^ (uint)fVar1);
-  param_2->v[0] = (float)(s_pose_aab_X_33 ^ local_res8 ^ (uint)fVar1 ^ uVar2);
-  param_2->v[2] = (float)(~s_pose_aab_Z_33 ^ local_res8 ^ uVar2);
+  fVar1 = from->v[3];
+  uVar2 = *(uint *)from;
+  local_res8 = CONCAT22((short)from,(short)((ulonglong)from >> 0x10));
+  to->v[1] = (float)((uint)from->v[1] ^ s_pose_aab_Y_33 ^ local_res8 ^ (uint)fVar1);
+  to->v[0] = (float)(s_pose_aab_X_33 ^ local_res8 ^ (uint)fVar1 ^ uVar2);
+  to->v[2] = (float)(~s_pose_aab_Z_33 ^ local_res8 ^ uVar2);
   puVar4 = &local_res8;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *(undefined1 *)puVar4 = 0;
@@ -3185,189 +3173,189 @@ void __cdecl GetObfuscationOrigin_33(vec4_t *param_1,vec3_t *param_2)
 
 void __cdecl
 SetObfuscatedFunction
-          (int param_1,ulong64 param_2,ulong64 param_3,
-          _func___cdecl_void_vec3_t_ptr_vec4_t_ptr **param_4,
-          _func___cdecl_void_vec4_t_ptr_vec3_t_ptr **param_5,uint param_6,uint param_7)
+          (int randVal,ulong64 maskPtrSet,ulong64 maskPtrGet,
+          _func___cdecl_void_vec3_t_ptr_vec4_t_ptr **tmpSet,
+          _func___cdecl_void_vec4_t_ptr_vec3_t_ptr **tmpGet,uint randomIntSet,uint randomIntGet)
 
 {
   code *pcVar1;
   ulonglong uVar2;
   code *pcVar3;
   
-  switch(param_1) {
+  switch(randVal) {
   case 0:
     pcVar1 = GetObfuscationOrigin_0;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_0;
     break;
   case 1:
     pcVar1 = GetObfuscationOrigin_1;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_1;
     break;
   case 2:
     pcVar1 = GetObfuscationOrigin_2;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_2;
     break;
   case 3:
     pcVar1 = GetObfuscationOrigin_3;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_3;
     break;
   case 4:
     pcVar1 = GetObfuscationOrigin_4;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_4;
     break;
   case 5:
     pcVar1 = GetObfuscationOrigin_5;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_5;
     break;
   case 6:
     pcVar1 = GetObfuscationOrigin_6;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_6;
     break;
   case 7:
     pcVar1 = GetObfuscationOrigin_7;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_7;
     break;
   case 8:
     pcVar1 = GetObfuscationOrigin_8;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_8;
     break;
   case 9:
     pcVar1 = GetObfuscationOrigin_9;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_9;
     break;
   case 10:
     pcVar1 = GetObfuscationOrigin_10;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_10;
     break;
   case 0xb:
     pcVar1 = GetObfuscationOrigin_11;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_11;
     break;
   case 0xc:
     pcVar1 = GetObfuscationOrigin_12;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_12;
     break;
   case 0xd:
     pcVar1 = GetObfuscationOrigin_13;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_13;
     break;
   case 0xe:
     pcVar1 = GetObfuscationOrigin_14;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_14;
     break;
   case 0xf:
     pcVar1 = GetObfuscationOrigin_15;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_15;
     break;
   case 0x10:
     pcVar1 = GetObfuscationOrigin_16;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_16;
     break;
   case 0x11:
     pcVar1 = GetObfuscationOrigin_17;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_17;
     break;
   case 0x12:
     pcVar1 = GetObfuscationOrigin_18;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_18;
     break;
   case 0x13:
     pcVar1 = GetObfuscationOrigin_19;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_19;
     break;
   case 0x14:
     pcVar1 = GetObfuscationOrigin_20;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_20;
     break;
   case 0x15:
     pcVar1 = GetObfuscationOrigin_21;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_21;
     break;
   case 0x16:
     pcVar1 = GetObfuscationOrigin_22;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_22;
     break;
   case 0x17:
     pcVar1 = GetObfuscationOrigin_23;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_23;
     break;
   case 0x18:
     pcVar1 = GetObfuscationOrigin_24;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_24;
     break;
   case 0x19:
     pcVar1 = GetObfuscationOrigin_25;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_25;
     break;
   case 0x1a:
     pcVar1 = GetObfuscationOrigin_26;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_26;
     break;
   case 0x1b:
     pcVar1 = GetObfuscationOrigin_27;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_27;
     break;
   case 0x1c:
     pcVar1 = GetObfuscationOrigin_28;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_28;
     break;
   case 0x1d:
     pcVar1 = GetObfuscationOrigin_29;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_29;
     break;
   case 0x1e:
     pcVar1 = GetObfuscationOrigin_30;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_30;
     break;
   case 0x1f:
     pcVar1 = GetObfuscationOrigin_31;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_31;
     break;
   case 0x20:
     pcVar1 = GetObfuscationOrigin_32;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_32;
     break;
   default:
     pcVar1 = GetObfuscationOrigin_33;
-    uVar2 = param_7 ^ param_3;
+    uVar2 = randomIntGet ^ maskPtrGet;
     pcVar3 = SetObfuscationOrigin_33;
   }
-  *param_4 = (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)
-             ((ulonglong)param_6 ^ (ulonglong)pcVar3 ^ param_2);
-  *param_5 = (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)(uVar2 ^ (ulonglong)pcVar1);
+  *tmpSet = (_func___cdecl_void_vec3_t_ptr_vec4_t_ptr *)
+            ((ulonglong)randomIntSet ^ (ulonglong)pcVar3 ^ maskPtrSet);
+  *tmpGet = (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)(uVar2 ^ (ulonglong)pcVar1);
   return;
 }
 

@@ -33,15 +33,15 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 float __cdecl
 EvalueSpawnScoringFactor
-          (_func___cdecl_float_SpawnPointInfo_ptr_gentity_s_ptr_spawnPointEvaluationData_ptr
-           *param_1,SpawnPointInfo *param_2,gentity_s *param_3,spawnPointEvaluationData *param_4)
+          (_func___cdecl_float_SpawnPointInfo_ptr_gentity_s_ptr_spawnPointEvaluationData_ptr *fn,
+          SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   float fVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000140a90d82. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  fVar1 = (*param_1)(param_2,param_3,param_4);
+  fVar1 = (*fn)(point,ent,sData);
   return fVar1;
 }
 
@@ -66,14 +66,14 @@ EvalueSpawnScoringFactor
 CriticalFactorScore __cdecl
 EvalueSpawnCriticalFactor
           (_func___cdecl_CriticalFactorScore_SpawnPointInfo_ptr_gentity_s_ptr_spawnPointEvaluationData_ptr
-           *param_1,SpawnPointInfo *param_2,gentity_s *param_3,spawnPointEvaluationData *param_4)
+           *fn,SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   CriticalFactorScore CVar1;
   
                     /* WARNING: Could not recover jumptable at 0x000140a90d62. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  CVar1 = (*param_1)(param_2,param_3,param_4);
+  CVar1 = (*fn)(point,ent,sData);
   return CVar1;
 }
 
@@ -95,8 +95,7 @@ EvalueSpawnCriticalFactor
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl
-stubFactor(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+float __cdecl stubFactor(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   return 0.0;
@@ -121,14 +120,14 @@ stubFactor(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 float __cdecl
-preferOptimalTTLOS(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+preferOptimalTTLOS(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   float fVar1;
   
-  fVar1 = (param_1->enemySightData).maxSightValue;
+  fVar1 = (point->enemySightData).maxSightValue;
   if ((0.0 <= fVar1) && (fVar1 <= 1.0)) {
-    fVar1 = (1.0 - (param_1->enemySightData).maxSightValue) * 2550.0;
+    fVar1 = (1.0 - (point->enemySightData).maxSightValue) * 2550.0;
     if (1200.0 < fVar1) {
       return (2550.0 - fVar1) * 0.074074075;
     }
@@ -197,15 +196,14 @@ GameScriptDataMP * __cdecl GameScriptDataMP::GetGameScriptDataMP(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 float __cdecl
-avoidShortTimeToEnemySight
-          (SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+avoidShortTimeToEnemySight(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   float fVar1;
   
-  fVar1 = (param_1->enemySightData).maxSightValue;
+  fVar1 = (point->enemySightData).maxSightValue;
   if ((0.0 <= fVar1) && (fVar1 <= 1.0)) {
-    return (1.0 - (param_1->enemySightData).maxSightValue) * 100.0;
+    return (1.0 - (point->enemySightData).maxSightValue) * 100.0;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp",
@@ -235,14 +233,14 @@ avoidShortTimeToEnemySight
 
 float __cdecl
 avoidShortTimeToJumpingEnemySight
-          (SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+          (SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   float fVar1;
   
-  fVar1 = (param_1->enemySightData).maxJumpSightValue;
+  fVar1 = (point->enemySightData).maxJumpSightValue;
   if ((0.0 <= fVar1) && (fVar1 <= 1.0)) {
-    return (1.0 - (param_1->enemySightData).maxJumpSightValue) * 100.0;
+    return (1.0 - (point->enemySightData).maxJumpSightValue) * 100.0;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp",
@@ -273,19 +271,19 @@ avoidShortTimeToJumpingEnemySight
 
 float __cdecl
 avoidVeryShortTimeToJumpingEnemySight
-          (SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+          (SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   
-  fVar1 = (param_1->enemySightData).maxJumpSightValue;
+  fVar1 = (point->enemySightData).maxJumpSightValue;
   auVar3._0_12_ = ZEXT812(0);
   auVar3._12_4_ = 0;
   if ((0.0 <= fVar1) && (fVar1 <= 1.0)) {
-    auVar2 = vcmpss_avx(ZEXT416((uint)((1.0 - (param_1->enemySightData).maxJumpSightValue) * 2550.0)
-                               ),ZEXT416(0x43960000),1);
+    auVar2 = vcmpss_avx(ZEXT416((uint)((1.0 - (point->enemySightData).maxJumpSightValue) * 2550.0)),
+                        ZEXT416(0x43960000),1);
     auVar3 = vblendvps_avx(SUB6416(ZEXT464(0x42c80000),0),auVar3,auVar2);
     return auVar3._0_4_;
   }
@@ -317,7 +315,7 @@ avoidVeryShortTimeToJumpingEnemySight
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 float __cdecl
-preferAlliesByDistance(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+preferAlliesByDistance(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   byte bVar1;
@@ -330,11 +328,11 @@ preferAlliesByDistance(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEval
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp"
                        ,0x78,ASSERT_TYPE_ASSERT,"(G_PlayerSpawnPoints_AreTeamsEnabled())","%s");
   }
-  bVar1 = param_1->distanceData[0].totalPlayers;
+  bVar1 = point->distanceData[0].totalPlayers;
   if (bVar1 == 0) {
     return 0.0;
   }
-  auVar2 = vminss_avx(ZEXT416((uint)(param_1->distanceData[0].distSumSquared / (float)bVar1)),
+  auVar2 = vminss_avx(ZEXT416((uint)(point->distanceData[0].distSumSquared / (float)bVar1)),
                       ZEXT416(0x4a45c100));
   return 100.0 - auVar2._0_4_ * 3.0864197e-05;
 }
@@ -358,7 +356,7 @@ preferAlliesByDistance(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEval
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 float __cdecl
-preferCloseToAlly(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+preferCloseToAlly(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   undefined1 auVar1 [16];
@@ -370,7 +368,7 @@ preferCloseToAlly(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluatio
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp"
                        ,0x8b,ASSERT_TYPE_ASSERT,"(G_PlayerSpawnPoints_AreTeamsEnabled())","%s");
   }
-  auVar1 = vminss_avx(ZEXT416((uint)param_1->distanceData[0].minDistSquared),ZEXT416(0x4a45c100));
+  auVar1 = vminss_avx(ZEXT416((uint)point->distanceData[0].minDistSquared),ZEXT416(0x4a45c100));
   return 100.0 - auVar1._0_4_ * 3.0864197e-05;
 }
 
@@ -395,8 +393,7 @@ preferCloseToAlly(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluatio
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 float __cdecl
-preferNearGroupsOfTeamMates
-          (SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+preferNearGroupsOfTeamMates(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   SpawnPointEntityRecord *pSVar1;
@@ -433,7 +430,7 @@ preferNearGroupsOfTeamMates
       fVar11 = auVar12._0_4_;
       if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= iVar9) break;
       if (1 < (int)pfVar8[-3]) {
-        pSVar1 = param_1->record;
+        pSVar1 = point->record;
         fVar3 = (pSVar1->origin).v[0] - pfVar8[-2];
         fVar4 = (pSVar1->origin).v[1] - pfVar8[-1];
         fVar5 = (pSVar1->origin).v[2] - *pfVar8;
@@ -492,72 +489,71 @@ preferNearGroupsOfTeamMates
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 float __cdecl
-preferNearGroupedTeamMates
-          (SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+preferNearGroupedTeamMates(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
-  undefined1 uVar1;
-  undefined1 auVar2 [16];
-  bool bVar3;
-  int iVar4;
-  ClusterData *pCVar5;
-  ushort *puVar6;
-  ClusterData *pCVar7;
-  int iVar8;
-  float fVar9;
-  undefined1 auVar10 [64];
+  undefined1 spawningTeam;
+  undefined1 auVar1 [16];
+  bool bVar2;
+  int iVar3;
+  ClusterData *pCVar4;
+  ushort *puVar5;
+  ClusterData *pCVar6;
+  int iVar7;
+  float fVar8;
+  undefined1 auVar9 [64];
   
-  bVar3 = G_PlayerSpawnPoints_AreTeamsEnabled();
-  if (!bVar3) {
+  bVar2 = G_PlayerSpawnPoints_AreTeamsEnabled();
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp"
                        ,0xc9,ASSERT_TYPE_ASSERT,"(G_PlayerSpawnPoints_AreTeamsEnabled())","%s");
   }
-  pCVar5 = G_PlayerSpawnPoints_GetClusterData();
-  fVar9 = 0.0;
-  if (pCVar5->validData != false) {
-    auVar10 = ZEXT464(0xbf800000);
-    iVar8 = 0;
-    puVar6 = param_1->distToPlayer;
-    pCVar7 = pCVar5;
-    fVar9 = 0.0;
+  pCVar4 = G_PlayerSpawnPoints_GetClusterData();
+  fVar8 = 0.0;
+  if (pCVar4->validData != false) {
+    auVar9 = ZEXT464(0xbf800000);
+    iVar7 = 0;
+    puVar5 = point->distToPlayer;
+    pCVar6 = pCVar4;
+    fVar8 = 0.0;
     while( true ) {
-      pCVar7 = (ClusterData *)pCVar7->clusterAssignment;
+      pCVar6 = (ClusterData *)pCVar6->clusterAssignment;
       if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                            0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
       }
-      if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= iVar8) break;
-      if (((*(int *)pCVar7 != -1) && (1 < pCVar5->playerClusters[*(int *)pCVar7].size)) &&
-         (*puVar6 != 0)) {
-        uVar1 = param_3->spawningTeam;
-        iVar4 = G_PlayerSpawnPoints_GetRelativeSpawnTeam(level.gentities + iVar8,uVar1);
-        if (iVar4 != 0) {
+      if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= iVar7) break;
+      if (((*(int *)pCVar6 != -1) && (1 < pCVar4->playerClusters[*(int *)pCVar6].size)) &&
+         (*puVar5 != 0)) {
+        spawningTeam = sData->spawningTeam;
+        iVar3 = G_PlayerSpawnPoints_GetRelativeSpawnTeam(level.gentities + iVar7,spawningTeam);
+        if (iVar3 != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp"
                              ,0xe6,ASSERT_TYPE_ASSERT,
                              "(G_PlayerSpawnPoints_GetRelativeSpawnTeam( &level.gentities[charIdx], sData->spawningTeam ) == 0)"
                              ,"%s");
         }
-        if ((auVar10._0_4_ < fVar9) || ((float)*puVar6 < auVar10._0_4_)) {
-          auVar10 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)*puVar6));
+        if ((auVar9._0_4_ < fVar8) || ((float)*puVar5 < auVar9._0_4_)) {
+          auVar9 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)*puVar5));
         }
       }
-      iVar8 = iVar8 + 1;
-      puVar6 = puVar6 + 1;
+      iVar7 = iVar7 + 1;
+      puVar5 = puVar5 + 1;
     }
-    if (fVar9 <= auVar10._0_4_) {
-      if (500.0 <= auVar10._0_4_) {
-        auVar2 = vminss_avx(auVar10._0_16_,ZEXT416(0x453b8000));
-        fVar9 = 100.0 - (auVar2._0_4_ - 500.0) * 0.04;
+    if (fVar8 <= auVar9._0_4_) {
+      if (500.0 <= auVar9._0_4_) {
+        auVar1 = vminss_avx(auVar9._0_16_,ZEXT416(0x453b8000));
+        fVar8 = 100.0 - (auVar1._0_4_ - 500.0) * 0.04;
       }
       else {
-        fVar9 = 100.0;
+        fVar8 = 100.0;
       }
     }
   }
-  return fVar9;
+  return fVar8;
 }
 
 
@@ -591,25 +587,24 @@ preferNearGroupedTeamMates
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 float __cdecl
-avoidRecentlyUsedByEnemies
-          (SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+avoidRecentlyUsedByEnemies(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   int iVar1;
   int iVar2;
   
-  if (((param_1->lastSpawnTime != 0) &&
-      ((uint)param_1->lastSpawnEntityNum != param_3->spawningPlayerEntNum)) &&
-     ((param_3->usingTeams == false ||
-      (iVar2._0_1_ = param_3->spawningTeam, iVar2._1_1_ = param_3->field_0x5,
-      iVar2._2_2_ = param_3->_padding_, iVar1._0_1_ = param_1->lastSpawnTeam,
-      iVar1._1_1_ = param_1->field_0x5f5, iVar1._2_2_ = param_1->_padding_, iVar1 != iVar2)))) {
-    if (param_1->lastSpawnTime < 1) {
+  if (((point->lastSpawnTime != 0) &&
+      ((uint)point->lastSpawnEntityNum != sData->spawningPlayerEntNum)) &&
+     ((sData->usingTeams == false ||
+      (iVar2._0_1_ = sData->spawningTeam, iVar2._1_1_ = sData->field_0x5,
+      iVar2._2_2_ = sData->_padding_, iVar1._0_1_ = point->lastSpawnTeam,
+      iVar1._1_1_ = point->field_0x5f5, iVar1._2_2_ = point->_padding_, iVar1 != iVar2)))) {
+    if (point->lastSpawnTime < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp"
                          ,0x110,ASSERT_TYPE_ASSERT,"(point->lastSpawnTime > 0)","%s");
     }
-    iVar2 = level.time - param_1->lastSpawnTime;
+    iVar2 = level.time - point->lastSpawnTime;
     if (iVar2 < 0xfa1) {
       return (float)(iVar2 / 4000) * 100.0;
     }
@@ -648,14 +643,12 @@ avoidRecentlyUsedByEnemies
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 float __cdecl
-avoidRecentlyUsedByAnyone
-          (SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+avoidRecentlyUsedByAnyone(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   int iVar1;
   
-  if ((param_1->lastSpawnTime != 0) && (iVar1 = level.time - param_1->lastSpawnTime, iVar1 < 4000))
-  {
+  if ((point->lastSpawnTime != 0) && (iVar1 = level.time - point->lastSpawnTime, iVar1 < 4000)) {
     return (float)iVar1 * 0.025;
   }
   return 100.0;
@@ -681,13 +674,12 @@ avoidRecentlyUsedByAnyone
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl
-avoidSameSpawn(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+float __cdecl avoidSameSpawn(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   float fVar1;
   
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp"
                        ,0x138,ASSERT_TYPE_ASSERT,"( ent )","%s");
@@ -697,9 +689,9 @@ avoidSameSpawn(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationDa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x7b,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  if ((uint)(int)(param_2->s).number < ComCharacterLimits::ms_gameData.m_characterCount) {
-    if ((param_1->lastSpawnTime == 0) ||
-       ((uint)param_1->lastSpawnEntityNum != param_3->spawningPlayerEntNum)) {
+  if ((uint)(int)(ent->s).number < ComCharacterLimits::ms_gameData.m_characterCount) {
+    if ((point->lastSpawnTime == 0) ||
+       ((uint)point->lastSpawnEntityNum != sData->spawningPlayerEntNum)) {
       fVar1 = 100.0;
     }
     else {
@@ -740,20 +732,20 @@ avoidSameSpawn(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationDa
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 float __cdecl
-avoidEnemiesByDistance(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+avoidEnemiesByDistance(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   byte bVar1;
   undefined1 auVar2 [16];
   
-  bVar1 = param_1->distanceData[1].totalPlayers;
+  bVar1 = point->distanceData[1].totalPlayers;
   if (bVar1 == 0) {
     return 100.0;
   }
-  if (param_1->distanceData[1].minDistSquared < 250000.0) {
+  if (point->distanceData[1].minDistSquared < 250000.0) {
     return 0.0;
   }
-  auVar2 = vminss_avx(ZEXT416((uint)(param_1->distanceData[1].distSumSquaredCapped / (float)bVar1)),
+  auVar2 = vminss_avx(ZEXT416((uint)(point->distanceData[1].distSumSquaredCapped / (float)bVar1)),
                       ZEXT416(0x4ade7920));
   return auVar2._0_4_ * 1.3717421e-05;
 }
@@ -777,14 +769,14 @@ avoidEnemiesByDistance(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEval
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 float __cdecl
-avoidClosestEnemy(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+avoidClosestEnemy(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   float fVar3;
   
-  fVar1 = param_1->distanceData[1].minDistSquared;
+  fVar1 = point->distanceData[1].minDistSquared;
   fVar3 = 0.0;
   if (fVar1 <= 0.0) {
     fVar3 = 100.0;
@@ -830,35 +822,35 @@ avoidClosestEnemy(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluatio
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 float __cdecl
-avoidEnemyInfluence(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+avoidEnemyInfluence(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
-  undefined1 uVar1;
-  bool bVar2;
+  undefined1 spawningTeam;
+  bool bVar1;
+  int iVar2;
+  gentity_s *ent_00;
   int iVar3;
-  gentity_s *pgVar4;
-  int iVar5;
-  ushort *puVar6;
+  ushort *puVar4;
   
-  iVar5 = 0;
-  puVar6 = param_1->distToPlayer;
+  iVar3 = 0;
+  puVar4 = point->distToPlayer;
   while( true ) {
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= iVar5) break;
-    pgVar4 = level.gentities + iVar5;
-    bVar2 = G_PlayerSpawnPoints_EntityIsSpawnViewer(pgVar4);
-    if ((((bVar2) && (bVar2 = G_PlayerSpawnPoints_IsSpectatorEnt(pgVar4), !bVar2)) && (*puVar6 != 0)
-        ) && ((uVar1 = param_3->spawningTeam,
-              iVar3 = G_PlayerSpawnPoints_GetRelativeSpawnTeam(pgVar4,uVar1), iVar3 != 0 &&
-              (*puVar6 < 900)))) {
+    if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= iVar3) break;
+    ent_00 = level.gentities + iVar3;
+    bVar1 = G_PlayerSpawnPoints_EntityIsSpawnViewer(ent_00);
+    if ((((bVar1) && (bVar1 = G_PlayerSpawnPoints_IsSpectatorEnt(ent_00), !bVar1)) && (*puVar4 != 0)
+        ) && ((spawningTeam = sData->spawningTeam,
+              iVar2 = G_PlayerSpawnPoints_GetRelativeSpawnTeam(ent_00,spawningTeam), iVar2 != 0 &&
+              (*puVar4 < 900)))) {
       return 0.0;
     }
-    iVar5 = iVar5 + 1;
-    puVar6 = puVar6 + 1;
+    iVar3 = iVar3 + 1;
+    puVar4 = puVar4 + 1;
   }
   return 100.0;
 }
@@ -887,7 +879,7 @@ avoidEnemyInfluence(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluat
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 float __cdecl
-avoidLastDeathLocation(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+avoidLastDeathLocation(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   SpawnPointEntityRecord *pSVar1;
@@ -900,7 +892,7 @@ avoidLastDeathLocation(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEval
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp"
                        ,0x19d,ASSERT_TYPE_ASSERT,"( ent )","%s");
@@ -910,7 +902,7 @@ avoidLastDeathLocation(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEval
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x7b,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  if (ComCharacterLimits::ms_gameData.m_characterCount <= (uint)(int)(param_2->s).number) {
+  if (ComCharacterLimits::ms_gameData.m_characterCount <= (uint)(int)(ent->s).number) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp"
                        ,0x19e,ASSERT_TYPE_ASSERT,
@@ -919,10 +911,10 @@ avoidLastDeathLocation(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEval
                        "ent->s.number doesn\'t index ComCharacterLimits::GetCharacterMaxCount()\n\t%i not in [0, %i)"
                       );
   }
-  iVar5 = G_PlayerSpawnPoints_GetLastDeathTime(param_2);
+  iVar5 = G_PlayerSpawnPoints_GetLastDeathTime(ent);
   if (iVar5 != 0) {
-    G_PlayerSpawnPoints_GetLastDeathLoc(param_2,&local_28);
-    pSVar1 = param_1->record;
+    G_PlayerSpawnPoints_GetLastDeathLoc(ent,&local_28);
+    pSVar1 = point->record;
     fVar2 = local_28.v[0] - (pSVar1->origin).v[0];
     fVar3 = local_28.v[1] - (pSVar1->origin).v[1];
     fVar4 = local_28.v[2] - (pSVar1->origin).v[2];
@@ -959,8 +951,7 @@ avoidLastDeathLocation(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEval
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 float __cdecl
-avoidLastAttackerLocation
-          (SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+avoidLastAttackerLocation(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   SpawnPointEntityRecord *pSVar1;
@@ -969,13 +960,13 @@ avoidLastAttackerLocation
   float fVar4;
   bool bVar5;
   int iVar6;
-  uint uVar7;
+  uint entityIndex;
   undefined1 auStackY_68 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp"
                        ,0x1b7,ASSERT_TYPE_ASSERT,"( ent )","%s");
@@ -985,7 +976,7 @@ avoidLastAttackerLocation
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x7b,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  if (ComCharacterLimits::ms_gameData.m_characterCount <= (uint)(int)(param_2->s).number) {
+  if (ComCharacterLimits::ms_gameData.m_characterCount <= (uint)(int)(ent->s).number) {
     if (ComCharacterLimits::ms_isGameDataValid) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp"
@@ -999,12 +990,12 @@ avoidLastAttackerLocation
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x7b,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  iVar6 = G_PlayerSpawnPoints_GetLastDeathTime(param_2);
+  iVar6 = G_PlayerSpawnPoints_GetLastDeathTime(ent);
   if (iVar6 != 0) {
-    uVar7 = G_PlayerSpawnPoints_GetLastAttackerEntnum(param_2);
-    if (((1 < uVar7 - 0x7fe) && (iVar6 = G_IsEntityInUse(uVar7), iVar6 != 0)) &&
-       (iVar6 = ComCharacterLimits::GetCharacterMaxCount(), (int)uVar7 < iVar6)) {
-      if (0x7ff < uVar7) {
+    entityIndex = G_PlayerSpawnPoints_GetLastAttackerEntnum(ent);
+    if (((1 < entityIndex - 0x7fe) && (iVar6 = G_IsEntityInUse(entityIndex), iVar6 != 0)) &&
+       (iVar6 = ComCharacterLimits::GetCharacterMaxCount(), (int)entityIndex < iVar6)) {
+      if (0x7ff < entityIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbc,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -1015,10 +1006,10 @@ avoidLastAttackerLocation
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbd,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      bVar5 = G_PlayerSpawnPoints_EntityIsAlive(g_entities + (int)uVar7);
+      bVar5 = G_PlayerSpawnPoints_EntityIsAlive(g_entities + (int)entityIndex);
       if (bVar5) {
-        G_PlayerSpawnPoints_GetLastAttackerLoc(param_2,true,&local_28);
-        pSVar1 = param_1->record;
+        G_PlayerSpawnPoints_GetLastAttackerLoc(ent,true,&local_28);
+        pSVar1 = point->record;
         fVar2 = local_28.v[0] - (pSVar1->origin).v[0];
         fVar3 = local_28.v[1] - (pSVar1->origin).v[1];
         fVar4 = local_28.v[2] - (pSVar1->origin).v[2];
@@ -1051,7 +1042,7 @@ avoidLastAttackerLocation
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 float __cdecl
-preferOccupiedLanes(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+preferOccupiedLanes(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   undefined1 auVar1 [16];
@@ -1061,7 +1052,7 @@ preferOccupiedLanes(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluat
   pMVar2 = G_PlayerSpawnPoints_GetMapLanesData();
   auVar3._0_12_ = ZEXT812(0);
   auVar3._12_4_ = 0;
-  auVar1 = vpcmpeqd_avx(ZEXT116(pMVar2->occupiedLanes[1] & param_1->mapLanes),ZEXT416(0));
+  auVar1 = vpcmpeqd_avx(ZEXT116(pMVar2->occupiedLanes[1] & point->mapLanes),ZEXT416(0));
   auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x42c80000),0),auVar3,auVar1);
   return auVar1._0_4_;
 }
@@ -1085,14 +1076,14 @@ preferOccupiedLanes(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluat
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 float __cdecl
-preferToBalanceLanes(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+preferToBalanceLanes(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   MapLanesData *pMVar1;
   
   pMVar1 = G_PlayerSpawnPoints_GetMapLanesData();
-  if (((pMVar1->occupiedLanes[1] & param_1->mapLanes) != 0) &&
-     ((pMVar1->occupiedLanes[0] & param_1->mapLanes) == 0)) {
+  if (((pMVar1->occupiedLanes[1] & point->mapLanes) != 0) &&
+     ((pMVar1->occupiedLanes[0] & point->mapLanes) == 0)) {
     return 100.0;
   }
   return 0.0;
@@ -1116,8 +1107,7 @@ preferToBalanceLanes(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvalua
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl
-randomScore(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+float __cdecl randomScore(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   float fVar1;
@@ -1147,8 +1137,7 @@ randomScore(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData 
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 float __cdecl
-preferNearLastTeamSpawn
-          (SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+preferNearLastTeamSpawn(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   SpawnPointEntityRecord *pSVar1;
@@ -1156,32 +1145,32 @@ preferNearLastTeamSpawn
   float fVar3;
   float fVar4;
   int iVar5;
-  int iVar6;
-  SpawnPointInfo *pSVar7;
+  int index;
+  SpawnPointInfo *pSVar6;
+  float fVar7;
   float fVar8;
-  float fVar9;
   
   if (GUtils::ms_gUtils == (GUtils *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x70,
                        ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
   }
-  iVar5 = (**(code **)(GUtils::ms_gUtils->_padding_ + 0xe0))(GUtils::ms_gUtils,param_2);
-  iVar6 = G_PlayerSpawnPoints_GetLastTeamSpawnIndex((team_t)iVar5);
-  if (iVar6 < 0) {
+  iVar5 = (**(code **)(GUtils::ms_gUtils->_padding_ + 0xe0))(GUtils::ms_gUtils,ent);
+  index = G_PlayerSpawnPoints_GetLastTeamSpawnIndex((team_t)iVar5);
+  if (index < 0) {
     return 0.0;
   }
-  pSVar7 = G_PlayerSpawnPoints_GetSpawnInfo(iVar6);
-  fVar9 = 1.0;
-  pSVar1 = pSVar7->record;
-  pSVar2 = param_1->record;
-  fVar8 = (pSVar1->origin).v[0] - (pSVar2->origin).v[0];
+  pSVar6 = G_PlayerSpawnPoints_GetSpawnInfo(index);
+  fVar8 = 1.0;
+  pSVar1 = pSVar6->record;
+  pSVar2 = point->record;
+  fVar7 = (pSVar1->origin).v[0] - (pSVar2->origin).v[0];
   fVar3 = (pSVar1->origin).v[1] - (pSVar2->origin).v[1];
   fVar4 = (pSVar1->origin).v[2] - (pSVar2->origin).v[2];
-  fVar8 = I_fclamp((fVar3 * fVar3 + fVar8 * fVar8 + fVar4 * fVar4) * 1.1111111e-07,0.0,1.0);
-  fVar8 = (fVar9 - fVar8) * 100.0;
-  param_1->preferNearLastTeamSpawnScores[iVar5] = fVar8;
-  return fVar8;
+  fVar7 = I_fclamp((fVar3 * fVar3 + fVar7 * fVar7 + fVar4 * fVar4) * 1.1111111e-07,0.0,1.0);
+  fVar7 = (fVar8 - fVar7) * 100.0;
+  point->preferNearLastTeamSpawnScores[iVar5] = fVar7;
+  return fVar7;
 }
 
 
@@ -1203,12 +1192,12 @@ preferNearLastTeamSpawn
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 float __cdecl
-preferNearFrontline(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+preferNearFrontline(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   float fVar1;
   
-  fVar1 = param_1->distToFrontline;
+  fVar1 = point->distToFrontline;
   if (fVar1 < 600.0) {
     return 100.0;
   }
@@ -1249,27 +1238,27 @@ preferNearFrontline(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluat
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 float __cdecl
-scriptScoreFactor(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+scriptScoreFactor(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
-  undefined1 uVar1;
-  uint uVar2;
-  scrContext_t *psVar3;
-  GameScriptDataMP *pGVar4;
+  undefined1 team;
+  uint handle;
+  scrContext_t *scrContext;
+  GameScriptDataMP *pGVar1;
   float local_res18 [2];
   
   Sys_ProfBeginNamedEvent(0xffffa500,"EvalPlayerSpawns_ScriptScoreFactor");
-  uVar1 = param_3->spawningTeam;
+  team = sData->spawningTeam;
   local_res18[0] = 0.0;
-  psVar3 = ScriptContext_Server();
-  Scr_AddSpawnTeam(psVar3,uVar1);
-  Scr_AddSpawnPointStruct(psVar3,param_1);
-  GScr_AddEntity(param_2);
-  pGVar4 = GameScriptDataMP::GetGameScriptDataMP();
-  uVar2 = Scr_ExecThreadWithReturnValue
-                    (psVar3,*(int *)((longlong)&pGVar4->_padding_ + 4),3,
-                     Scr_ExecThreadCallback_Float,(void *)0x0,local_res18);
-  Scr_FreeThread(psVar3,uVar2);
+  scrContext = ScriptContext_Server();
+  Scr_AddSpawnTeam(scrContext,team);
+  Scr_AddSpawnPointStruct(scrContext,point);
+  GScr_AddEntity(ent);
+  pGVar1 = GameScriptDataMP::GetGameScriptDataMP();
+  handle = Scr_ExecThreadWithReturnValue
+                     (scrContext,*(int *)((longlong)&pGVar1->_padding_ + 4),3,
+                      Scr_ExecThreadCallback_Float,(void *)0x0,local_res18);
+  Scr_FreeThread(scrContext,handle);
   Sys_ProfEndNamedEvent();
   return local_res18[0];
 }
@@ -1304,8 +1293,7 @@ scriptScoreFactor(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluatio
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 CriticalFactorScore __cdecl
-considerInfluencePoints
-          (SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+considerInfluencePoints(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   ushort uVar1;
@@ -1318,9 +1306,9 @@ considerInfluencePoints
   CriticalFactorScore CVar8;
   EntHandle *pEVar9;
   longlong lVar10;
-  int iVar11;
-  bool bVar12;
-  float fVar13;
+  int index;
+  bool bVar11;
+  float fVar12;
   undefined1 auStackY_a8 [32];
   vec3_t local_60 [2];
   ulonglong local_48;
@@ -1328,21 +1316,21 @@ considerInfluencePoints
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
   Sys_ProfBeginNamedEvent(0xffffa500,"EvalPlayerSpawns_ConsiderInfluencePoints");
   pSVar7 = G_PlayerSpawnPoints_GetInfluencePointData();
-  iVar11 = 0;
+  index = 0;
   pEVar9 = &pSVar7->influencePoints[0].ownerEnt;
-  fVar13 = 70.0;
+  fVar12 = 70.0;
   do {
     if (*(bool *)(pEVar9 + 4) != false) {
-      iVar2._0_1_ = param_3->spawningTeam;
-      iVar2._1_1_ = param_3->field_0x5;
-      iVar2._2_2_ = param_3->_padding_;
-      if ((iVar2 == *(int *)(pEVar9 + 2)) && (param_3->usingTeams != false)) {
+      iVar2._0_1_ = sData->spawningTeam;
+      iVar2._1_1_ = sData->field_0x5;
+      iVar2._2_2_ = sData->_padding_;
+      if ((iVar2 == *(int *)(pEVar9 + 2)) && (sData->usingTeams != false)) {
         bVar6 = true;
       }
       else {
         bVar6 = false;
       }
-      bVar12 = false;
+      bVar11 = false;
       uVar1 = pEVar9->number;
       if (uVar1 != 0) {
         if (0x7ff < uVar1 - 1) {
@@ -1404,23 +1392,23 @@ considerInfluencePoints
                                ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( number - 1 ) ) )",
                                "%s\n\t( number - 1 ) = %i");
           }
-          bVar12 = param_3->spawningPlayerEntNum ==
+          bVar11 = sData->spawningPlayerEntNum ==
                    (int)g_entities[(ulonglong)pEVar9->number - 1].s.number;
         }
       }
-      if ((!bVar6) || ((bVar12 && ((*(short *)(pEVar9 + 1) & 2) != 0)))) {
+      if ((!bVar6) || ((bVar11 && ((*(short *)(pEVar9 + 1) & 2) != 0)))) {
         bVar6 = true;
       }
       else {
         bVar6 = false;
       }
       if (((*(short *)(pEVar9 + 1) & 1) != 0) && (bVar6)) {
-        G_PlayerSpawnPoints_GetInfluencePointPosition(iVar11,local_60);
-        pSVar3 = param_1->record;
+        G_PlayerSpawnPoints_GetInfluencePointPosition(index,local_60);
+        pSVar3 = point->record;
         fVar4 = (float)local_60[0]._0_4_ - (pSVar3->origin).v[0];
         fVar5 = (float)local_60[0]._4_4_ - (pSVar3->origin).v[1];
         if (fVar5 * fVar5 + fVar4 * fVar4 <= *(float *)(pEVar9 + -2) * *(float *)(pEVar9 + -2)) {
-          if (((float)local_60[0]._8_4_ - fVar13 <= (pSVar3->origin).v[2]) &&
+          if (((float)local_60[0]._8_4_ - fVar12 <= (pSVar3->origin).v[2]) &&
              ((pSVar3->origin).v[2] <= (float)local_60[0]._8_4_ + *(float *)(pEVar9 + -1))) {
             CVar8 = CS_BAD;
             goto LAB_140a9273d;
@@ -1428,9 +1416,9 @@ considerInfluencePoints
         }
       }
     }
-    iVar11 = iVar11 + 1;
+    index = index + 1;
     pEVar9 = pEVar9 + 10;
-    if (0xff < iVar11) {
+    if (0xff < index) {
       CVar8 = CS_GOOD;
 LAB_140a9273d:
       Sys_ProfEndNamedEvent();
@@ -1458,29 +1446,28 @@ LAB_140a9273d:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 CriticalFactorScore __cdecl
-avoidFullVisibleEnemies
-          (SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+avoidFullVisibleEnemies(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   CriticalFactorScore CVar1;
   
-  if (param_1 == (SpawnPointInfo *)0x0) {
+  if (point == (SpawnPointInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp"
                        ,0x284,ASSERT_TYPE_ASSERT,"(point)","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp"
                        ,0x285,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_3 == (spawnPointEvaluationData *)0x0) {
+  if (sData == (spawnPointEvaluationData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp"
                        ,0x286,ASSERT_TYPE_ASSERT,"(sData)","%s");
   }
   CVar1 = CS_GOOD;
-  if ((param_1->enemySightData).fullSights != '\0') {
+  if ((point->enemySightData).fullSights != '\0') {
     CVar1 = CS_BAD;
   }
   return CVar1;
@@ -1505,26 +1492,25 @@ avoidFullVisibleEnemies
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 CriticalFactorScore __cdecl
-avoidCornerVisibleEnemies
-          (SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+avoidCornerVisibleEnemies(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
-  if (param_1 == (SpawnPointInfo *)0x0) {
+  if (point == (SpawnPointInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp"
                        ,0x292,ASSERT_TYPE_ASSERT,"(point)","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp"
                        ,0x293,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_3 == (spawnPointEvaluationData *)0x0) {
+  if (sData == (spawnPointEvaluationData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp"
                        ,0x294,ASSERT_TYPE_ASSERT,"(sData)","%s");
   }
-  return ((param_1->enemySightData).cornerSights != '\0') + CS_GOOD;
+  return ((point->enemySightData).cornerSights != '\0') + CS_GOOD;
 }
 
 
@@ -1546,27 +1532,27 @@ avoidCornerVisibleEnemies
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 CriticalFactorScore __cdecl
-respectFrontline(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+respectFrontline(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   CriticalFactorScore CVar1;
   
-  if (param_1 == (SpawnPointInfo *)0x0) {
+  if (point == (SpawnPointInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp"
                        ,0x29f,ASSERT_TYPE_ASSERT,"(point)","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp"
                        ,0x2a0,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_3 == (spawnPointEvaluationData *)0x0) {
+  if (sData == (spawnPointEvaluationData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp"
                        ,0x2a1,ASSERT_TYPE_ASSERT,"(sData)","%s");
   }
-  if ((param_3->doFrontlines == false) || (CVar1 = CS_BAD, param_1->frontlineTeam == '\0')) {
+  if ((sData->doFrontlines == false) || (CVar1 = CS_BAD, point->frontlineTeam == '\0')) {
     CVar1 = CS_GOOD;
   }
   return CVar1;
@@ -1597,7 +1583,7 @@ respectFrontline(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluation
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 CriticalFactorScore __cdecl
-avoidMissiles(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+avoidMissiles(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   uint uVar1;
@@ -1609,24 +1595,24 @@ avoidMissiles(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationDat
   int iVar7;
   int *piVar8;
   
-  if (param_1 == (SpawnPointInfo *)0x0) {
+  if (point == (SpawnPointInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp"
                        ,0x2ae,ASSERT_TYPE_ASSERT,"(point)","%s");
   }
-  if (param_2 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp"
                        ,0x2af,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_3 == (spawnPointEvaluationData *)0x0) {
+  if (sData == (spawnPointEvaluationData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp"
                        ,0x2b0,ASSERT_TYPE_ASSERT,"(sData)","%s");
   }
   iVar7 = 0;
-  if (0 < param_3->missileCount) {
-    piVar8 = param_3->missileEnts;
+  if (0 < sData->missileCount) {
+    piVar8 = sData->missileEnts;
     do {
       uVar1 = *piVar8;
       if (0x7ff < uVar1) {
@@ -1658,7 +1644,7 @@ avoidMissiles(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationDat
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp"
                            ,699,ASSERT_TYPE_ASSERT,"(missile)","%s");
       }
-      pSVar2 = param_1->record;
+      pSVar2 = point->record;
       fVar3 = (pgVar6->r).currentOrigin.v[0] - (pSVar2->origin).v[0];
       fVar4 = (pgVar6->r).currentOrigin.v[1] - (pSVar2->origin).v[1];
       fVar5 = (pgVar6->r).currentOrigin.v[2] - (pSVar2->origin).v[2];
@@ -1667,7 +1653,7 @@ avoidMissiles(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationDat
       }
       iVar7 = iVar7 + 1;
       piVar8 = piVar8 + 1;
-    } while (iVar7 < param_3->missileCount);
+    } while (iVar7 < sData->missileCount);
   }
   return CS_GOOD;
 }
@@ -1703,24 +1689,24 @@ avoidMissiles(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationDat
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 CriticalFactorScore __cdecl
-avoidEnemySpawn(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+avoidEnemySpawn(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   int iVar1;
   int iVar2;
   
-  if (((param_1->lastSpawnTime != 0) &&
-      ((uint)param_1->lastSpawnEntityNum != param_3->spawningPlayerEntNum)) &&
-     ((param_3->usingTeams == false ||
-      (iVar1._0_1_ = param_3->spawningTeam, iVar1._1_1_ = param_3->field_0x5,
-      iVar1._2_2_ = param_3->_padding_, iVar2._0_1_ = param_1->lastSpawnTeam,
-      iVar2._1_1_ = param_1->field_0x5f5, iVar2._2_2_ = param_1->_padding_, iVar2 != iVar1)))) {
-    if (param_1->lastSpawnTime < 1) {
+  if (((point->lastSpawnTime != 0) &&
+      ((uint)point->lastSpawnEntityNum != sData->spawningPlayerEntNum)) &&
+     ((sData->usingTeams == false ||
+      (iVar1._0_1_ = sData->spawningTeam, iVar1._1_1_ = sData->field_0x5,
+      iVar1._2_2_ = sData->_padding_, iVar2._0_1_ = point->lastSpawnTeam,
+      iVar2._1_1_ = point->field_0x5f5, iVar2._2_2_ = point->_padding_, iVar2 != iVar1)))) {
+    if (point->lastSpawnTime < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_playerspawn_scoring_mp.cpp"
                          ,0x2d5,ASSERT_TYPE_ASSERT,"(point->lastSpawnTime > 0)","%s");
     }
-    if (level.time - param_1->lastSpawnTime < 500) {
+    if (level.time - point->lastSpawnTime < 500) {
       return CS_BAD;
     }
   }
@@ -1746,22 +1732,22 @@ avoidEnemySpawn(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationD
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 CriticalFactorScore __cdecl
-avoidCloseEnemies(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+avoidCloseEnemies(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   float fVar1;
   bool bVar2;
   
-  fVar1 = param_1->distanceData[1].minDistSquared;
+  fVar1 = point->distanceData[1].minDistSquared;
   if (0.0 < fVar1) {
-    if (param_3->isGroundWar == false) {
+    if (sData->isGroundWar == false) {
       bVar2 = fVar1 < 250000.0;
     }
     else {
-      if (fVar1 < param_3->groundWarNearbyEnemyBadDist * param_3->groundWarNearbyEnemyBadDist) {
+      if (fVar1 < sData->groundWarNearbyEnemyBadDist * sData->groundWarNearbyEnemyBadDist) {
         return CS_BAD;
       }
-      bVar2 = fVar1 < param_3->groundWarNearbyEnemyOkDist * param_3->groundWarNearbyEnemyOkDist;
+      bVar2 = fVar1 < sData->groundWarNearbyEnemyOkDist * sData->groundWarNearbyEnemyOkDist;
     }
     if (bVar2) {
       return CS_OK;
@@ -1789,7 +1775,7 @@ avoidCloseEnemies(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluatio
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 CriticalFactorScore __cdecl
-avoidTelefrag(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+avoidTelefrag(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
   float fVar1;
@@ -1798,39 +1784,38 @@ avoidTelefrag(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationDat
   int iVar4;
   vec3_t local_18;
   
-  if (param_3->skipTelefragFactor == false) {
-    local_18._0_8_ = *(undefined8 *)&param_1->groundPos;
-    local_18.v[2] = (param_1->groundPos).v[2];
-    param_1->ranTelefrag = true;
+  if (sData->skipTelefragFactor == false) {
+    local_18._0_8_ = *(undefined8 *)&point->groundPos;
+    local_18.v[2] = (point->groundPos).v[2];
+    point->ranTelefrag = true;
     bVar2 = G_PlayerSpawnPoints_PositionWouldTelefrag(&local_18);
     if (bVar2) {
       iVar4 = 0;
-      if (0 < param_1->alternateGroundPositionsCount) {
-        pvVar3 = param_1->alternateGroundPositions;
+      if (0 < point->alternateGroundPositionsCount) {
+        pvVar3 = point->alternateGroundPositions;
         do {
           local_18._0_8_ = *(undefined8 *)pvVar3;
           local_18.v[2] = pvVar3->v[2];
           bVar2 = G_PlayerSpawnPoints_PositionWouldTelefrag(&local_18);
           if (!bVar2) {
-            *(undefined8 *)&param_1->finalGroundPos =
-                 *(undefined8 *)(param_1->alternateGroundPositions + iVar4);
-            (param_1->finalGroundPos).v[2] =
-                 *(float *)((longlong)param_1->alternateGroundPositions + (longlong)iVar4 * 0xc + 8)
-            ;
+            *(undefined8 *)&point->finalGroundPos =
+                 *(undefined8 *)(point->alternateGroundPositions + iVar4);
+            (point->finalGroundPos).v[2] =
+                 *(float *)((longlong)point->alternateGroundPositions + (longlong)iVar4 * 0xc + 8);
             return CS_GOOD;
           }
           iVar4 = iVar4 + 1;
           pvVar3 = pvVar3 + 1;
-        } while (iVar4 < param_1->alternateGroundPositionsCount);
+        } while (iVar4 < point->alternateGroundPositionsCount);
       }
-      fVar1 = (param_1->groundPos).v[2];
-      *(undefined8 *)&param_1->finalGroundPos = *(undefined8 *)&param_1->groundPos;
-      (param_1->finalGroundPos).v[2] = fVar1;
+      fVar1 = (point->groundPos).v[2];
+      *(undefined8 *)&point->finalGroundPos = *(undefined8 *)&point->groundPos;
+      (point->finalGroundPos).v[2] = fVar1;
       return CS_BAD;
     }
-    fVar1 = (param_1->groundPos).v[2];
-    *(undefined8 *)&param_1->finalGroundPos = *(undefined8 *)&param_1->groundPos;
-    (param_1->finalGroundPos).v[2] = fVar1;
+    fVar1 = (point->groundPos).v[2];
+    *(undefined8 *)&point->finalGroundPos = *(undefined8 *)&point->groundPos;
+    (point->finalGroundPos).v[2] = fVar1;
   }
   return CS_GOOD;
 }
@@ -1866,46 +1851,46 @@ avoidTelefrag(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationDat
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 CriticalFactorScore __cdecl
-scriptCriticalFactor(SpawnPointInfo *param_1,gentity_s *param_2,spawnPointEvaluationData *param_3)
+scriptCriticalFactor(SpawnPointInfo *point,gentity_s *ent,spawnPointEvaluationData *sData)
 
 {
-  undefined1 uVar1;
-  dvar_t *pdVar2;
-  uint uVar3;
-  scrContext_t *psVar4;
-  GameScriptDataMP *pGVar5;
-  CriticalFactorScore CVar6;
-  float fVar7;
+  undefined1 team;
+  dvar_t *pdVar1;
+  uint handle;
+  scrContext_t *scrContext;
+  GameScriptDataMP *pGVar2;
+  CriticalFactorScore CVar3;
+  float fVar4;
   float local_res20 [2];
   
-  pdVar2 = DVARBOOL_g_playerspawns_enableScriptCritFactorCallback;
-  CVar6 = CS_GOOD;
+  pdVar1 = DVARBOOL_g_playerspawns_enableScriptCritFactorCallback;
+  CVar3 = CS_GOOD;
   if (DVARBOOL_g_playerspawns_enableScriptCritFactorCallback == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_g_playerspawns_enableScriptCritFactorCallback);
-  if ((pdVar2->current).enabled != false) {
+  if ((pdVar1->current).enabled != false) {
     Sys_ProfBeginNamedEvent(0xffffa500,"EvalPlayerSpawns_ScriptCriticalFactor");
-    uVar1 = param_3->spawningTeam;
-    fVar7 = 0.0;
+    team = sData->spawningTeam;
+    fVar4 = 0.0;
     local_res20[0] = 0.0;
-    psVar4 = ScriptContext_Server();
-    Scr_AddSpawnTeam(psVar4,uVar1);
-    Scr_AddSpawnPointStruct(psVar4,param_1);
-    GScr_AddEntity(param_2);
-    pGVar5 = GameScriptDataMP::GetGameScriptDataMP();
-    uVar3 = Scr_ExecThreadWithReturnValue
-                      (psVar4,*(int *)((longlong)&pGVar5->_padding_ + 4),3,
-                       Scr_ExecThreadCallback_Float,(void *)0x0,local_res20);
-    Scr_FreeThread(psVar4,uVar3);
+    scrContext = ScriptContext_Server();
+    Scr_AddSpawnTeam(scrContext,team);
+    Scr_AddSpawnPointStruct(scrContext,point);
+    GScr_AddEntity(ent);
+    pGVar2 = GameScriptDataMP::GetGameScriptDataMP();
+    handle = Scr_ExecThreadWithReturnValue
+                       (scrContext,*(int *)((longlong)&pGVar2->_padding_ + 4),3,
+                        Scr_ExecThreadCallback_Float,(void *)0x0,local_res20);
+    Scr_FreeThread(scrContext,handle);
     if (local_res20[0] < 100.0) {
-      CVar6 = (local_res20[0] <= fVar7) + CS_OK;
+      CVar3 = (local_res20[0] <= fVar4) + CS_OK;
     }
     Sys_ProfEndNamedEvent();
   }
-  return CVar6;
+  return CVar3;
 }
 
 

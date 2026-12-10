@@ -11,7 +11,7 @@ void __thiscall PreloadProcessedSizes::LastPop(PreloadProcessedSizes *this)
   uint uVar1;
   uint uVar2;
   uint *puVar3;
-  uint uVar4;
+  uint streamIndex;
   
   if (this->m_packedRead != 0) {
                     /* WARNING: Subroutine does not return */
@@ -24,11 +24,11 @@ void __thiscall PreloadProcessedSizes::LastPop(PreloadProcessedSizes *this)
                        0x74,ASSERT_TYPE_ASSERT,"(m_pushStreamIndex == g_streamPosGlob.posIndex)",
                        "%s");
   }
-  uVar4 = 0;
+  streamIndex = 0;
   this->m_pushStreamIndex = 0xffffffff;
   puVar3 = this->m_pushOffset;
   do {
-    uVar2 = DB_PatchMem_GetStreamOffset(uVar4);
+    uVar2 = DB_PatchMem_GetStreamOffset(streamIndex);
     if (uVar2 < *puVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_packedwalk.cpp"
@@ -36,12 +36,12 @@ void __thiscall PreloadProcessedSizes::LastPop(PreloadProcessedSizes *this)
     }
     uVar1 = *puVar3;
     if (uVar2 - uVar1 != 0) {
-      if (uVar4 < 3) {
+      if (streamIndex < 3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_preload_packedwalk.cpp"
                            ,0x81,ASSERT_TYPE_ASSERT,"(!DB_IsTempStreamIndex( i ))","%s");
       }
-      if (0xff < uVar4) {
+      if (0xff < streamIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
@@ -52,7 +52,7 @@ void __thiscall PreloadProcessedSizes::LastPop(PreloadProcessedSizes *this)
                            ,0xb4,ASSERT_TYPE_ASSERT,
                            "(( m_packedWrite + sizeof( uint8_t ) ) <= m_packedMaxLen)","%s");
       }
-      this->m_packed[this->m_packedWrite] = (uchar)uVar4;
+      this->m_packed[this->m_packedWrite] = (uchar)streamIndex;
       this->m_packedWrite = this->m_packedWrite + 1;
       if ((ulonglong)this->m_packedMaxLen < (ulonglong)this->m_packedWrite + 4) {
                     /* WARNING: Subroutine does not return */
@@ -63,9 +63,9 @@ void __thiscall PreloadProcessedSizes::LastPop(PreloadProcessedSizes *this)
       *(uint *)(this->m_packed + this->m_packedWrite) = uVar2 - uVar1;
       this->m_packedWrite = this->m_packedWrite + 4;
     }
-    uVar4 = uVar4 + 1;
+    streamIndex = streamIndex + 1;
     puVar3 = puVar3 + 1;
-    if (10 < uVar4) {
+    if (10 < streamIndex) {
       if ((ulonglong)this->m_packedWrite + 1 <= (ulonglong)this->m_packedMaxLen) {
         this->m_packed[this->m_packedWrite] = '\0';
         this->m_packedWrite = this->m_packedWrite + 1;
@@ -189,8 +189,8 @@ void __cdecl DB_PreloadPackedWalk_FirstPush(void)
 
 {
   uint uVar1;
-  uint uVar2;
-  uint *puVar3;
+  uint streamIndex;
+  uint *puVar2;
   
   if (s_processedSizes.m_packedRead != 0) {
                     /* WARNING: Subroutine does not return */
@@ -198,15 +198,15 @@ void __cdecl DB_PreloadPackedWalk_FirstPush(void)
                        0x62,ASSERT_TYPE_ASSERT,"(m_packedRead == 0)","%s");
   }
   if (s_processedSizes.m_pushStreamIndex == 0xffffffff) {
-    puVar3 = s_processedSizes.m_pushOffset;
-    uVar2 = 0;
+    puVar2 = s_processedSizes.m_pushOffset;
+    streamIndex = 0;
     s_processedSizes.m_pushStreamIndex = g_streamPosGlob.posIndex;
     do {
-      uVar1 = DB_PatchMem_GetStreamOffset(uVar2);
-      *puVar3 = uVar1;
-      uVar2 = uVar2 + 1;
-      puVar3 = puVar3 + 1;
-    } while (uVar2 < 0xb);
+      uVar1 = DB_PatchMem_GetStreamOffset(streamIndex);
+      *puVar2 = uVar1;
+      streamIndex = streamIndex + 1;
+      puVar2 = puVar2 + 1;
+    } while (streamIndex < 0xb);
     return;
   }
                     /* WARNING: Subroutine does not return */

@@ -31,21 +31,21 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl ScriptableBg_ShouldProcessDefForDamage(ScriptableContext param_1,ScriptableDef *param_2)
+int __cdecl ScriptableBg_ShouldProcessDefForDamage(ScriptableContext context,ScriptableDef *def)
 
 {
-  if (param_2 == (ScriptableDef *)0x0) {
+  if (def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x34,ASSERT_TYPE_ASSERT,"( def )","%s");
   }
-  if (((uint)param_2->flags >> 7 & 1) == 0) {
+  if (((uint)def->flags >> 7 & 1) == 0) {
     return 0;
   }
-  if (param_1 != SBL_CONTEXT_SERVER) {
-    return (uint)(param_2->partCount != param_2->serverControlledPartCount);
+  if (context != SBL_CONTEXT_SERVER) {
+    return (uint)(def->partCount != def->serverControlledPartCount);
   }
-  if (param_2->serverInstancedPartCount == 0) {
+  if (def->serverInstancedPartCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x3f,ASSERT_TYPE_ASSERT,"(def->serverInstancedPartCount > 0)",
@@ -72,18 +72,18 @@ int __cdecl ScriptableBg_ShouldProcessDefForDamage(ScriptableContext param_1,Scr
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl ScriptableBg_ShouldProcessPart(ScriptableContext param_1,ScriptablePartDef *param_2)
+int __cdecl ScriptableBg_ShouldProcessPart(ScriptableContext context,ScriptablePartDef *partDef)
 
 {
-  if (param_2 == (ScriptablePartDef *)0x0) {
+  if (partDef == (ScriptablePartDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x4d,ASSERT_TYPE_ASSERT,"( partDef )","%s");
   }
-  if (param_1 == SBL_CONTEXT_SERVER) {
-    return (uint)param_2->flags >> 1 & 1;
+  if (context == SBL_CONTEXT_SERVER) {
+    return (uint)partDef->flags >> 1 & 1;
   }
-  return ~((uint)param_2->flags >> 2) & 1;
+  return ~((uint)partDef->flags >> 2) & 1;
 }
 
 
@@ -91,14 +91,14 @@ int __cdecl ScriptableBg_ShouldProcessPart(ScriptableContext param_1,ScriptableP
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-Physics_WorldId __cdecl GetScriptablePhysicsWorldId(ScriptableContext param_1)
+Physics_WorldId __cdecl GetScriptablePhysicsWorldId(ScriptableContext context)
 
 {
-  if (param_1 == SBL_CONTEXT_SERVER) {
+  if (context == SBL_CONTEXT_SERVER) {
     return PHYSICS_WORLD_ID_FIRST;
   }
-  if (param_1 != SBL_CONTEXT_CLIENT_0) {
-    if (param_1 != SBL_CONTEXT_CLIENT_1) {
+  if (context != SBL_CONTEXT_CLIENT_0) {
+    if (context != SBL_CONTEXT_CLIENT_1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.h",
                          0x69,ASSERT_TYPE_ASSERT,"","Unknown context");
@@ -111,7 +111,7 @@ Physics_WorldId __cdecl GetScriptablePhysicsWorldId(ScriptableContext param_1)
 
 // 1414B4390  ScriptableBg_CalculateAdjustedDamage  (scriptable/scriptable_game_bg_damage.cpp:101)
 
-uint __cdecl ScriptableBg_CalculateAdjustedDamage(int param_1,float param_2)
+uint __cdecl ScriptableBg_CalculateAdjustedDamage(int baseDamage,float extraBias)
 
 {
   undefined1 auVar1 [16];
@@ -121,7 +121,7 @@ uint __cdecl ScriptableBg_CalculateAdjustedDamage(int param_1,float param_2)
   bVar2 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
   auVar1 = vpcmpeqd_avx(ZEXT116(bVar2),ZEXT416(0));
   auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),SUB6416(ZEXT464(0x3f000000),0),auVar1);
-  uVar3 = (uint)(auVar1._0_4_ * (float)param_1 * param_2);
+  uVar3 = (uint)(auVar1._0_4_ * (float)baseDamage * extraBias);
   if ((int)uVar3 < 1) {
     uVar3 = 1;
   }
@@ -148,19 +148,20 @@ uint __cdecl ScriptableBg_CalculateAdjustedDamage(int param_1,float param_2)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl ScriptableBg_IsPlayerAttacker(ScriptableDamageEvent *param_1)
+int __cdecl ScriptableBg_IsPlayerAttacker(ScriptableDamageEvent *damageEvent)
 
 {
   int iVar1;
   
-  if (param_1 == (ScriptableDamageEvent *)0x0) {
+  if (damageEvent == (ScriptableDamageEvent *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x7c,ASSERT_TYPE_ASSERT,"( damageEvent )","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x0001414b4f47. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  iVar1 = (*param_1->callbacks->isPlayerDamageEvent)(param_1->context,param_1->attackerEntState);
+  iVar1 = (*damageEvent->callbacks->isPlayerDamageEvent)
+                    (damageEvent->context,damageEvent->attackerEntState);
   return iVar1;
 }
 
@@ -184,35 +185,36 @@ int __cdecl ScriptableBg_IsPlayerAttacker(ScriptableDamageEvent *param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-uint __cdecl ScriptableBg_GetAttackerFlags(ScriptableDamageEvent *param_1)
+uint __cdecl ScriptableBg_GetAttackerFlags(ScriptableDamageEvent *damageEvent)
 
 {
   entityType_s eVar1;
   int iVar2;
   
-  if (param_1 == (ScriptableDamageEvent *)0x0) {
+  if (damageEvent == (ScriptableDamageEvent *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x8c,ASSERT_TYPE_ASSERT,"( damageEvent )","%s");
   }
-  iVar2 = (*param_1->callbacks->isPlayerDamageEvent)(param_1->context,param_1->attackerEntState);
+  iVar2 = (*damageEvent->callbacks->isPlayerDamageEvent)
+                    (damageEvent->context,damageEvent->attackerEntState);
   if (iVar2 != 0) {
     return 0x10;
   }
-  if (param_1->attackerEntState == (entityState_t *)0x0) {
+  if (damageEvent->attackerEntState == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x781,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  eVar1 = param_1->attackerEntState->eType;
+  eVar1 = damageEvent->attackerEntState->eType;
   if ((((eVar1 - ET_PLAYER & 0xffed) != 0) || (eVar1 == ET_ITEM)) ||
-     (iVar2 = ScriptableBg_IsPlayerAttacker(param_1), iVar2 != 0)) {
-    if (param_1->attackerEntState == (entityState_t *)0x0) {
+     (iVar2 = ScriptableBg_IsPlayerAttacker(damageEvent), iVar2 != 0)) {
+    if (damageEvent->attackerEntState == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x77a,
                          ASSERT_TYPE_ASSERT,"(es)","%s");
     }
-    if ((param_1->attackerEntState->eType - ET_HELICOPTER & 0xfffd) != 0) {
+    if ((damageEvent->attackerEntState->eType - ET_HELICOPTER & 0xfffd) != 0) {
       return 0x40;
     }
   }
@@ -239,7 +241,7 @@ uint __cdecl ScriptableBg_GetAttackerFlags(ScriptableDamageEvent *param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-ScriptablePartDef * __cdecl ScriptableBg_FindFirstDamageablePart(ScriptableDamageEvent *param_1)
+ScriptablePartDef * __cdecl ScriptableBg_FindFirstDamageablePart(ScriptableDamageEvent *damageEvent)
 
 {
   uint uVar1;
@@ -247,17 +249,17 @@ ScriptablePartDef * __cdecl ScriptableBg_FindFirstDamageablePart(ScriptableDamag
   uint uVar3;
   ScriptablePartDef *pSVar4;
   
-  if (param_1 == (ScriptableDamageEvent *)0x0) {
+  if (damageEvent == (ScriptableDamageEvent *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0xb6,ASSERT_TYPE_ASSERT,"( damageEvent )","%s");
   }
-  if (param_1->def == (ScriptableDef *)0x0) {
+  if (damageEvent->def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0xb7,ASSERT_TYPE_ASSERT,"( damageEvent->def )","%s");
   }
-  pSVar2 = param_1->def;
+  pSVar2 = damageEvent->def;
   uVar3 = 0;
   if (pSVar2->numParts != 0) {
     do {
@@ -267,7 +269,7 @@ ScriptablePartDef * __cdecl ScriptableBg_FindFirstDamageablePart(ScriptableDamag
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                            ,0x4d,ASSERT_TYPE_ASSERT,"( partDef )","%s");
       }
-      if (param_1->context == SBL_CONTEXT_SERVER) {
+      if (damageEvent->context == SBL_CONTEXT_SERVER) {
         uVar1 = (uint)pSVar4->flags >> 1;
       }
       else {
@@ -276,7 +278,7 @@ ScriptablePartDef * __cdecl ScriptableBg_FindFirstDamageablePart(ScriptableDamag
       if ((uVar1 & 1) != 0) {
         return pSVar4;
       }
-      pSVar2 = param_1->def;
+      pSVar2 = damageEvent->def;
       uVar3 = uVar3 + 1;
     } while (uVar3 < pSVar2->numParts);
   }
@@ -304,7 +306,7 @@ ScriptablePartDef * __cdecl ScriptableBg_FindFirstDamageablePart(ScriptableDamag
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 ScriptablePartDef * __cdecl
-ScriptableBg_FindDamagedPart_Internal(ScriptablePartDef *param_1,ScriptableDamageEvent *param_2)
+ScriptableBg_FindDamagedPart_Internal(ScriptablePartDef *partDef,ScriptableDamageEvent *damageEvent)
 
 {
   ScriptablePartDef *pSVar1;
@@ -312,46 +314,46 @@ ScriptableBg_FindDamagedPart_Internal(ScriptablePartDef *param_1,ScriptableDamag
   ulonglong uVar4;
   ulonglong uVar3;
   
-  if (param_1 == (ScriptablePartDef *)0x0) {
+  if (partDef == (ScriptablePartDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0xd2,ASSERT_TYPE_ASSERT,"( partDef )","%s");
   }
-  if (param_2 != (ScriptableDamageEvent *)0x0) {
-    if (param_2->partName == 0) {
+  if (damageEvent != (ScriptableDamageEvent *)0x0) {
+    if (damageEvent->partName == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                          ,0xd4,ASSERT_TYPE_ASSERT,
                          "( damageEvent->partName != ( static_cast< scr_string_t >( 0 ) ) )","%s");
     }
-    if ((param_2->context != SBL_CONTEXT_SERVER) || ((param_1->flags & 2) != 0)) {
+    if ((damageEvent->context != SBL_CONTEXT_SERVER) || ((partDef->flags & 2) != 0)) {
       uVar4 = 0;
-      if (((uint)param_1->flags >> 7 & 1) != 0) {
-        if (param_1->numDamageTagOverrides == 0) {
-          if (param_1->scrTagName == param_2->partName) {
-            return param_1;
+      if (((uint)partDef->flags >> 7 & 1) != 0) {
+        if (partDef->numDamageTagOverrides == 0) {
+          if (partDef->scrTagName == damageEvent->partName) {
+            return partDef;
           }
         }
         else {
           uVar3 = uVar4;
           do {
-            if (param_1->damageTagOverrides[uVar3].scrTag == param_2->partName) {
-              return param_1;
+            if (partDef->damageTagOverrides[uVar3].scrTag == damageEvent->partName) {
+              return partDef;
             }
             uVar2 = (int)uVar3 + 1;
             uVar3 = (ulonglong)uVar2;
-          } while (uVar2 < param_1->numDamageTagOverrides);
+          } while (uVar2 < partDef->numDamageTagOverrides);
         }
       }
-      if (param_1->numChildParts != 0) {
+      if (partDef->numChildParts != 0) {
         do {
-          pSVar1 = ScriptableBg_FindDamagedPart_Internal(param_1->childParts + uVar4,param_2);
+          pSVar1 = ScriptableBg_FindDamagedPart_Internal(partDef->childParts + uVar4,damageEvent);
           if (pSVar1 != (ScriptablePartDef *)0x0) {
             return pSVar1;
           }
           uVar2 = (int)uVar4 + 1;
           uVar4 = (ulonglong)uVar2;
-        } while (uVar2 < param_1->numChildParts);
+        } while (uVar2 < partDef->numChildParts);
       }
     }
     return (ScriptablePartDef *)0x0;
@@ -382,7 +384,7 @@ ScriptableBg_FindDamagedPart_Internal(ScriptablePartDef *param_1,ScriptableDamag
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 ScriptablePartDef * __cdecl
-ScriptableBg_FindDamagedPart(ScriptableEventParams *param_1,ScriptableDamageEvent *param_2)
+ScriptableBg_FindDamagedPart(ScriptableEventParams *eventParams,ScriptableDamageEvent *damageEvent)
 
 {
   scr_string_t sVar1;
@@ -390,63 +392,64 @@ ScriptableBg_FindDamagedPart(ScriptableEventParams *param_1,ScriptableDamageEven
   ScriptableDef *pSVar3;
   uint uVar4;
   ulonglong uVar5;
-  ScriptablePartDef *pSVar6;
+  ScriptablePartDef *partDef;
   
-  if (param_2 == (ScriptableDamageEvent *)0x0) {
+  if (damageEvent == (ScriptableDamageEvent *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x10b,ASSERT_TYPE_ASSERT,"( damageEvent )","%s");
   }
-  if (param_2->def == (ScriptableDef *)0x0) {
+  if (damageEvent->def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x10c,ASSERT_TYPE_ASSERT,"( damageEvent->def )","%s");
   }
-  if (param_2->partName == 0) {
-    pSVar2 = ScriptableBg_FindFirstDamageablePart(param_2);
+  if (damageEvent->partName == 0) {
+    pSVar2 = ScriptableBg_FindFirstDamageablePart(damageEvent);
     return pSVar2;
   }
   do {
-    pSVar3 = param_2->def;
+    pSVar3 = damageEvent->def;
     uVar5 = 0;
     if (pSVar3->numParts != 0) {
       do {
-        pSVar6 = pSVar3->parts + uVar5;
-        pSVar2 = ScriptableBg_FindDamagedPart_Internal(pSVar6,param_2);
+        partDef = pSVar3->parts + uVar5;
+        pSVar2 = ScriptableBg_FindDamagedPart_Internal(partDef,damageEvent);
         if (pSVar2 != (ScriptablePartDef *)0x0) {
-          if (pSVar6 == (ScriptablePartDef *)0x0) {
+          if (partDef == (ScriptablePartDef *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                                ,0x4d,ASSERT_TYPE_ASSERT,"( partDef )","%s");
           }
-          if (param_2->context == SBL_CONTEXT_SERVER) {
-            uVar4 = (uint)pSVar6->flags >> 1;
+          if (damageEvent->context == SBL_CONTEXT_SERVER) {
+            uVar4 = (uint)partDef->flags >> 1;
           }
           else {
-            uVar4 = ~((uint)pSVar6->flags >> 2);
+            uVar4 = ~((uint)partDef->flags >> 2);
           }
           if ((uVar4 & 1) != 0) {
             return pSVar2;
           }
           goto LAB_1414b4857;
         }
-        pSVar3 = param_2->def;
+        pSVar3 = damageEvent->def;
         uVar4 = (int)uVar5 + 1;
         uVar5 = (ulonglong)uVar4;
       } while (uVar4 < pSVar3->numParts);
     }
-    if (param_2->callbacks->findParentDamagePartNameCallback ==
+    if (damageEvent->callbacks->findParentDamagePartNameCallback ==
         (_func___cdecl_scr_string_t_ScriptableEventParams_ptr_scr_string_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                          ,300,ASSERT_TYPE_ASSERT,
                          "( damageEvent->callbacks->findParentDamagePartNameCallback )","%s");
     }
-    sVar1 = (*param_2->callbacks->findParentDamagePartNameCallback)(param_1,param_2->partName);
-    param_2->partName = sVar1;
+    sVar1 = (*damageEvent->callbacks->findParentDamagePartNameCallback)
+                      (eventParams,damageEvent->partName);
+    damageEvent->partName = sVar1;
   } while (sVar1 != 0);
 LAB_1414b4857:
-  pSVar2 = ScriptableBg_FindFirstDamageablePart(param_2);
+  pSVar2 = ScriptableBg_FindFirstDamageablePart(damageEvent);
   return pSVar2;
 }
 
@@ -472,34 +475,36 @@ LAB_1414b4857:
 
 void __cdecl
 ScriptableBg_DamagePartAndChildren
-          (ScriptableEventParams *param_1,ScriptablePartDef *param_2,uint param_3,uint param_4)
+          (ScriptableEventParams *eventParms,ScriptablePartDef *def,uint damageTypeFlags,uint damage
+          )
 
 {
   uint uVar1;
   
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParms == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x13a,ASSERT_TYPE_ASSERT,"( eventParms )","%s");
   }
-  if (param_2 != (ScriptablePartDef *)0x0) {
-    if ((param_2->flags & 0x100U) != 0) {
-      ScriptableBg_DamagePart(param_1,param_2,param_3,param_4);
+  if (def != (ScriptablePartDef *)0x0) {
+    if ((def->flags & 0x100U) != 0) {
+      ScriptableBg_DamagePart(eventParms,def,damageTypeFlags,damage);
     }
     uVar1 = 0;
-    if (param_2->numChildParts != 0) {
+    if (def->numChildParts != 0) {
       do {
-        if (param_1->damageEvent == (ScriptableDamageEvent *)0x0) {
+        if (eventParms->damageEvent == (ScriptableDamageEvent *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                              ,0x14a,ASSERT_TYPE_ASSERT,"( eventParms->damageEvent )","%s");
         }
-        if ((param_1->damageEvent->context != SBL_CONTEXT_SERVER) ||
-           ((param_2->childParts[uVar1].flags & 2) != 0)) {
-          ScriptableBg_DamagePartAndChildren(param_1,param_2->childParts + uVar1,param_3,param_4);
+        if ((eventParms->damageEvent->context != SBL_CONTEXT_SERVER) ||
+           ((def->childParts[uVar1].flags & 2) != 0)) {
+          ScriptableBg_DamagePartAndChildren
+                    (eventParms,def->childParts + uVar1,damageTypeFlags,damage);
         }
         uVar1 = uVar1 + 1;
-      } while (uVar1 < param_2->numChildParts);
+      } while (uVar1 < def->numChildParts);
     }
     return;
   }
@@ -528,7 +533,7 @@ ScriptableBg_DamagePartAndChildren
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl ScriptableBg_ProcessDamageEvent(ScriptableDamageEvent *param_1)
+void __cdecl ScriptableBg_ProcessDamageEvent(ScriptableDamageEvent *damageEvent)
 
 {
   undefined1 auVar1 [16];
@@ -536,61 +541,62 @@ void __cdecl ScriptableBg_ProcessDamageEvent(ScriptableDamageEvent *param_1)
   int iVar3;
   uint uVar4;
   uint uVar5;
-  ScriptablePartDef *pSVar6;
-  ScriptableDef *pSVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  ScriptablePartDef *def;
+  ScriptableDef *pSVar6;
+  uint uVar7;
+  ulonglong uVar8;
   ScriptableEventParams local_48;
   
-  if (param_1 == (ScriptableDamageEvent *)0x0) {
+  if (damageEvent == (ScriptableDamageEvent *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x1a7,ASSERT_TYPE_ASSERT,"( damageEvent )","%s");
   }
-  if (param_1->def == (ScriptableDef *)0x0) {
+  if (damageEvent->def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x1a8,ASSERT_TYPE_ASSERT,"( damageEvent->def )","%s");
   }
-  iVar3 = ScriptableBg_ShouldProcessDefForDamage(param_1->context,param_1->def);
+  iVar3 = ScriptableBg_ShouldProcessDefForDamage(damageEvent->context,damageEvent->def);
   if (iVar3 != 0) {
-    local_48.damageEvent = param_1;
-    if (((uint)param_1->mod < 0x11) && ((0x100a8U >> (param_1->mod & 0x1fU) & 1) != 0)) {
-      if (param_1->def == (ScriptableDef *)0x0) {
+    local_48.damageEvent = damageEvent;
+    if (((uint)damageEvent->mod < 0x11) && ((0x100a8U >> (damageEvent->mod & 0x1fU) & 1) != 0)) {
+      if (damageEvent->def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                            ,0x15b,ASSERT_TYPE_ASSERT,"( damageEvent->def )","%s");
       }
       bVar2 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
-      uVar9 = 0;
+      uVar8 = 0;
       auVar1 = vpcmpeqd_avx(ZEXT116(bVar2),ZEXT416(0));
       auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x41500000),0),SUB6416(ZEXT464(0x41100000),0),auVar1);
-      uVar4 = ScriptableBg_CalculateAdjustedDamage(param_1->damage,auVar1._0_4_);
-      uVar5 = ScriptableBg_GetAttackerFlags(param_1);
-      local_48.context = param_1->context;
-      local_48.callbacks = param_1->callbacks;
-      local_48.scriptableIndex = param_1->scriptableIndex;
-      pSVar7 = param_1->def;
+      uVar4 = ScriptableBg_CalculateAdjustedDamage(damageEvent->damage,auVar1._0_4_);
+      uVar5 = ScriptableBg_GetAttackerFlags(damageEvent);
+      local_48.context = damageEvent->context;
+      local_48.callbacks = damageEvent->callbacks;
+      local_48.scriptableIndex = damageEvent->scriptableIndex;
+      pSVar6 = damageEvent->def;
       local_48.partDef = (ScriptablePartDef *)0x0;
-      if (pSVar7->numParts != 0) {
+      if (pSVar6->numParts != 0) {
         do {
-          if ((param_1->context != SBL_CONTEXT_SERVER) || ((pSVar7->parts[uVar9].flags & 2) != 0)) {
-            ScriptableBg_DamagePartAndChildren(&local_48,pSVar7->parts + uVar9,uVar5 | 2,uVar4);
-            pSVar7 = param_1->def;
+          if ((damageEvent->context != SBL_CONTEXT_SERVER) ||
+             ((pSVar6->parts[uVar8].flags & 2) != 0)) {
+            ScriptableBg_DamagePartAndChildren(&local_48,pSVar6->parts + uVar8,uVar5 | 2,uVar4);
+            pSVar6 = damageEvent->def;
           }
-          uVar8 = (int)uVar9 + 1;
-          uVar9 = (ulonglong)uVar8;
-        } while (uVar8 < pSVar7->numParts);
+          uVar7 = (int)uVar8 + 1;
+          uVar8 = (ulonglong)uVar7;
+        } while (uVar7 < pSVar6->numParts);
         return;
       }
     }
     else {
-      if (param_1->def == (ScriptableDef *)0x0) {
+      if (damageEvent->def == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                            ,0x18d,ASSERT_TYPE_ASSERT,"( damageEvent->def )","%s");
       }
-      iVar3 = param_1->damage;
+      iVar3 = damageEvent->damage;
       bVar2 = Com_GameMode_SupportsFeature(SCRIPTABLES_MULTIPLAYER);
       auVar1 = vpcmpeqd_avx(ZEXT116(bVar2),ZEXT416(0));
       auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),SUB6416(ZEXT464(0x3f000000),0),auVar1);
@@ -598,23 +604,23 @@ void __cdecl ScriptableBg_ProcessDamageEvent(ScriptableDamageEvent *param_1)
       if ((int)uVar4 < 1) {
         uVar4 = 1;
       }
-      if (param_1->mod == 8) {
+      if (damageEvent->mod == 8) {
         uVar5 = 4;
       }
       else {
         uVar5 = 1;
-        if (param_1->mod == 0xc) {
+        if (damageEvent->mod == 0xc) {
           uVar5 = 8;
         }
       }
-      uVar8 = ScriptableBg_GetAttackerFlags(param_1);
+      uVar7 = ScriptableBg_GetAttackerFlags(damageEvent);
       local_48.partDef = (ScriptablePartDef *)0x0;
-      local_48.context = param_1->context;
-      local_48.callbacks = param_1->callbacks;
-      local_48.scriptableIndex = param_1->scriptableIndex;
-      pSVar6 = ScriptableBg_FindDamagedPart(&local_48,param_1);
-      if (pSVar6 != (ScriptablePartDef *)0x0) {
-        ScriptableBg_DamagePart(&local_48,pSVar6,uVar8 | uVar5,uVar4);
+      local_48.context = damageEvent->context;
+      local_48.callbacks = damageEvent->callbacks;
+      local_48.scriptableIndex = damageEvent->scriptableIndex;
+      def = ScriptableBg_FindDamagedPart(&local_48,damageEvent);
+      if (def != (ScriptablePartDef *)0x0) {
+        ScriptableBg_DamagePart(&local_48,def,uVar7 | uVar5,uVar4);
       }
     }
   }
@@ -626,7 +632,7 @@ void __cdecl ScriptableBg_ProcessDamageEvent(ScriptableDamageEvent *param_1)
 
 int __cdecl
 ScriptableBg_BuildExplosionDamageTrace
-          (vec3_t *param_1,Bounds *param_2,vec3_t (*param_3) [5],int (*param_4) [5])
+          (vec3_t *damageOrigin,Bounds *targetAbsBounds,vec3_t (*points) [5],int (*doTrace) [5])
 
 {
   float fVar1;
@@ -638,20 +644,20 @@ ScriptableBg_BuildExplosionDamageTrace
   float fVar7;
   float fVar8;
   
-  if (param_2 == (Bounds *)0x0) {
+  if (targetAbsBounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x1c3,ASSERT_TYPE_ASSERT,"( targetAbsBounds )","%s");
   }
-  fVar1 = (param_2->midPoint).v[0];
-  (*param_3)[0].v[0] = fVar1;
-  fVar8 = (param_2->midPoint).v[1];
-  (*param_3)[0].v[1] = fVar8;
-  fVar6 = (param_2->midPoint).v[2];
-  (*param_3)[0].v[2] = fVar6;
-  fVar1 = param_1->v[0] - fVar1;
-  fVar8 = param_1->v[1] - fVar8;
-  fVar6 = param_1->v[2] - fVar6;
+  fVar1 = (targetAbsBounds->midPoint).v[0];
+  (*points)[0].v[0] = fVar1;
+  fVar8 = (targetAbsBounds->midPoint).v[1];
+  (*points)[0].v[1] = fVar8;
+  fVar6 = (targetAbsBounds->midPoint).v[2];
+  (*points)[0].v[2] = fVar6;
+  fVar1 = damageOrigin->v[0] - fVar1;
+  fVar8 = damageOrigin->v[1] - fVar8;
+  fVar6 = damageOrigin->v[2] - fVar6;
   fVar5 = SQRT(fVar8 * fVar8 + fVar1 * fVar1 + fVar6 * fVar6);
   if (1.0 < fVar5) {
     fVar5 = 1.0 / fVar5;
@@ -690,61 +696,63 @@ ScriptableBg_BuildExplosionDamageTrace
                          ,0x1e9,ASSERT_TYPE_ASSERT,"( Vec3IsNormalized( up ) )",
                          "(%g, %g, %g) len %g");
     }
-    fVar8 = ABS(fVar2 * (param_2->halfSize).v[1]) + ABS(fVar6 * (param_2->halfSize).v[0]);
-    fVar4 = ABS(fVar7 * (param_2->halfSize).v[0]) + ABS(fVar5 * (param_2->halfSize).v[1]) +
-            ABS(fVar1 * (param_2->halfSize).v[2]);
-    (*param_4)[0] = 1;
-    (*param_4)[1] = 1;
-    (*param_4)[2] = 1;
-    (*param_4)[3] = 1;
-    (*param_4)[4] = 1;
+    fVar8 = ABS(fVar2 * (targetAbsBounds->halfSize).v[1]) +
+            ABS(fVar6 * (targetAbsBounds->halfSize).v[0]);
+    fVar4 = ABS(fVar7 * (targetAbsBounds->halfSize).v[0]) +
+            ABS(fVar5 * (targetAbsBounds->halfSize).v[1]) +
+            ABS(fVar1 * (targetAbsBounds->halfSize).v[2]);
+    (*doTrace)[0] = 1;
+    (*doTrace)[1] = 1;
+    (*doTrace)[2] = 1;
+    (*doTrace)[3] = 1;
+    (*doTrace)[4] = 1;
     if (fVar8 < 32.0) {
       fVar8 = 0.0;
-      (*param_4)[1] = 0;
-      (*param_4)[3] = 0;
+      (*doTrace)[1] = 0;
+      (*doTrace)[3] = 0;
     }
     if (fVar4 < 32.0) {
       fVar4 = 0.0;
-      *(int *)((longlong)param_4 + 4) = 0;
-      *(int *)((longlong)param_4 + 8) = 0;
+      *(int *)((longlong)doTrace + 4) = 0;
+      *(int *)((longlong)doTrace + 8) = 0;
       if (fVar8 == 0.0) {
-        (*param_4)[4] = 0;
+        (*doTrace)[4] = 0;
       }
     }
     fVar5 = fVar5 * fVar4;
     fVar1 = fVar1 * fVar4;
     fVar7 = fVar7 * fVar4;
     fVar6 = fVar6 * fVar8;
-    fVar4 = fVar6 + (*param_3)[0].v[0];
-    (*param_3)[1].v[0] = fVar4;
+    fVar4 = fVar6 + (*points)[0].v[0];
+    (*points)[1].v[0] = fVar4;
     fVar2 = fVar2 * fVar8;
-    *(float *)((longlong)*param_3 + 0x10) = fVar2 + (*param_3)[0].v[1];
-    *(float *)((longlong)*param_3 + 0x14) = (*param_3)[0].v[2];
-    (*param_3)[1].v[0] = fVar4 + fVar7;
-    *(float *)((longlong)*param_3 + 0x10) = fVar5 + *(float *)((longlong)*param_3 + 0x10);
-    *(float *)((longlong)*param_3 + 0x14) = fVar1 + *(float *)((longlong)*param_3 + 0x14);
-    fVar8 = (*param_3)[0].v[0] - fVar6;
-    (*param_3)[2].v[0] = fVar8;
-    *(float *)((longlong)*param_3 + 0x1c) = (*param_3)[0].v[1] - fVar2;
-    *(float *)((longlong)*param_3 + 0x20) = (*param_3)[0].v[2];
-    (*param_3)[2].v[0] = fVar8 + fVar7;
-    *(float *)((longlong)*param_3 + 0x1c) = fVar5 + *(float *)((longlong)*param_3 + 0x1c);
-    *(float *)((longlong)*param_3 + 0x20) = fVar1 + *(float *)((longlong)*param_3 + 0x20);
-    fVar8 = fVar6 + (*param_3)[0].v[0];
-    (*param_3)[3].v[0] = fVar8;
-    *(float *)((longlong)*param_3 + 0x28) = fVar2 + (*param_3)[0].v[1];
-    *(float *)((longlong)*param_3 + 0x2c) = (*param_3)[0].v[2];
+    *(float *)((longlong)*points + 0x10) = fVar2 + (*points)[0].v[1];
+    *(float *)((longlong)*points + 0x14) = (*points)[0].v[2];
+    (*points)[1].v[0] = fVar4 + fVar7;
+    *(float *)((longlong)*points + 0x10) = fVar5 + *(float *)((longlong)*points + 0x10);
+    *(float *)((longlong)*points + 0x14) = fVar1 + *(float *)((longlong)*points + 0x14);
+    fVar8 = (*points)[0].v[0] - fVar6;
+    (*points)[2].v[0] = fVar8;
+    *(float *)((longlong)*points + 0x1c) = (*points)[0].v[1] - fVar2;
+    *(float *)((longlong)*points + 0x20) = (*points)[0].v[2];
+    (*points)[2].v[0] = fVar8 + fVar7;
+    *(float *)((longlong)*points + 0x1c) = fVar5 + *(float *)((longlong)*points + 0x1c);
+    *(float *)((longlong)*points + 0x20) = fVar1 + *(float *)((longlong)*points + 0x20);
+    fVar8 = fVar6 + (*points)[0].v[0];
+    (*points)[3].v[0] = fVar8;
+    *(float *)((longlong)*points + 0x28) = fVar2 + (*points)[0].v[1];
+    *(float *)((longlong)*points + 0x2c) = (*points)[0].v[2];
     iVar3 = 1;
-    (*param_3)[3].v[0] = fVar8 - fVar7;
-    *(float *)((longlong)*param_3 + 0x28) = *(float *)((longlong)*param_3 + 0x28) - fVar5;
-    *(float *)((longlong)*param_3 + 0x2c) = *(float *)((longlong)*param_3 + 0x2c) - fVar1;
-    fVar6 = (*param_3)[0].v[0] - fVar6;
-    (*param_3)[4].v[0] = fVar6;
-    *(float *)((longlong)*param_3 + 0x34) = (*param_3)[0].v[1] - fVar2;
-    *(float *)((longlong)*param_3 + 0x38) = (*param_3)[0].v[2];
-    (*param_3)[4].v[0] = fVar6 - fVar7;
-    *(float *)((longlong)*param_3 + 0x34) = *(float *)((longlong)*param_3 + 0x34) - fVar5;
-    *(float *)((longlong)*param_3 + 0x38) = *(float *)((longlong)*param_3 + 0x38) - fVar1;
+    (*points)[3].v[0] = fVar8 - fVar7;
+    *(float *)((longlong)*points + 0x28) = *(float *)((longlong)*points + 0x28) - fVar5;
+    *(float *)((longlong)*points + 0x2c) = *(float *)((longlong)*points + 0x2c) - fVar1;
+    fVar6 = (*points)[0].v[0] - fVar6;
+    (*points)[4].v[0] = fVar6;
+    *(float *)((longlong)*points + 0x34) = (*points)[0].v[1] - fVar2;
+    *(float *)((longlong)*points + 0x38) = (*points)[0].v[2];
+    (*points)[4].v[0] = fVar6 - fVar7;
+    *(float *)((longlong)*points + 0x34) = *(float *)((longlong)*points + 0x34) - fVar5;
+    *(float *)((longlong)*points + 0x38) = *(float *)((longlong)*points + 0x38) - fVar1;
   }
   else {
     iVar3 = 0;
@@ -778,24 +786,25 @@ ScriptableBg_BuildExplosionDamageTrace
 
 int __cdecl
 ScriptableBg_ShouldRadiusDamageHurt
-          (ScriptableRadiusDamageCallbackTable *param_1,ScriptableContext param_2,uint param_3,
-          Bounds *param_4,vec3_t *param_5,uint param_6,uint param_7,int param_8)
+          (ScriptableRadiusDamageCallbackTable *callbacks,ScriptableContext context,
+          uint scriptableIndex,Bounds *targetAbsBounds,vec3_t *damageOrigin,uint inflictorEntNum,
+          uint scriptableEntNum,int contentmask)
 
 {
-  vec3_t *pvVar1;
-  bool bVar2;
-  dvar_t *pdVar3;
-  int iVar4;
-  Physics_WorldId PVar5;
-  uint uVar6;
-  int iVar7;
-  Physics_RefSystem PVar8;
+  vec3_t *end;
+  bool bVar1;
+  dvar_t *pdVar2;
+  int iVar3;
+  Physics_WorldId PVar4;
+  uint uVar5;
+  int ref;
+  Physics_RefSystem PVar6;
   HavokPhysics_CollisionQueryResult *this;
-  ScriptableDef *pSVar9;
-  hkMemoryAllocator *phVar10;
-  uint uVar11;
-  int *piVar12;
-  float fVar13;
+  ScriptableDef *pSVar7;
+  hkMemoryAllocator *phVar8;
+  uint hitId;
+  int *doTrace;
+  float fVar9;
   undefined1 auStackY_178 [32];
   int local_12c;
   Physics_RaycastExtendedData local_120;
@@ -811,16 +820,16 @@ ScriptableBg_ShouldRadiusDamageHurt
   int local_78 [6];
   ulonglong local_60;
   
-  pdVar3 = DCONST_DVARBOOL_scriptable_debug;
-  piVar12 = local_78;
+  pdVar2 = DCONST_DVARBOOL_scriptable_debug;
+  doTrace = local_78;
   local_c0 = 0xfffffffffffffffe;
   local_60 = __security_cookie ^ (ulonglong)auStackY_178;
-  if (param_1 == (ScriptableRadiusDamageCallbackTable *)0x0) {
+  if (callbacks == (ScriptableRadiusDamageCallbackTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x224,ASSERT_TYPE_ASSERT,"( callbacks )","%s");
   }
-  if (param_4 == (Bounds *)0x0) {
+  if (targetAbsBounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x225,ASSERT_TYPE_ASSERT,"( targetAbsBounds )","%s");
@@ -831,16 +840,16 @@ ScriptableBg_ShouldRadiusDamageHurt
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_scriptable_debug);
-  fVar13 = 0.0;
-  if (((pdVar3->current).enabled != false) &&
-     (param_1->debugBox != (_func___cdecl_void_vec3_t_ptr_Bounds_ptr_float_vec4_t_ptr_int_int *)0x0)
-     ) {
-    (*param_1->debugBox)(&vec3_origin,param_4,0.0,&colorMdGrey,0,300);
+  fVar9 = 0.0;
+  if (((pdVar2->current).enabled != false) &&
+     (callbacks->debugBox !=
+      (_func___cdecl_void_vec3_t_ptr_Bounds_ptr_float_vec4_t_ptr_int_int *)0x0)) {
+    (*callbacks->debugBox)(&vec3_origin,targetAbsBounds,0.0,&colorMdGrey,0,300);
   }
-  iVar4 = ScriptableBg_BuildExplosionDamageTrace
-                    (param_5,param_4,(vec3_t (*) [5])local_b8,(int (*) [5])piVar12);
-  pdVar3 = DCONST_DVARBOOL_scriptable_debug;
-  if (iVar4 == 0) {
+  iVar3 = ScriptableBg_BuildExplosionDamageTrace
+                    (damageOrigin,targetAbsBounds,(vec3_t (*) [5])local_b8,(int (*) [5])doTrace);
+  pdVar2 = DCONST_DVARBOOL_scriptable_debug;
+  if (iVar3 == 0) {
     local_12c = 1;
   }
   else {
@@ -850,63 +859,65 @@ ScriptableBg_ShouldRadiusDamageHurt
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_scriptable_debug);
-    if (((pdVar3->current).enabled != false) &&
-       (param_1->debugLine != (_func___cdecl_void_vec3_t_ptr_vec3_t_ptr_vec4_t_ptr_int_int *)0x0)) {
-      (*param_1->debugLine)(local_b8 + 1,local_b8 + 2,&colorLtBlue,1,300);
-      (*param_1->debugLine)(local_b8 + 2,&local_88,&colorLtBlue,1,300);
-      (*param_1->debugLine)(&local_88,local_b8 + 3,&colorLtBlue,1,300);
-      (*param_1->debugLine)(local_b8 + 3,local_b8 + 1,&colorLtBlue,1,300);
+    if (((pdVar2->current).enabled != false) &&
+       (callbacks->debugLine != (_func___cdecl_void_vec3_t_ptr_vec3_t_ptr_vec4_t_ptr_int_int *)0x0))
+    {
+      (*callbacks->debugLine)(local_b8 + 1,local_b8 + 2,&colorLtBlue,1,300);
+      (*callbacks->debugLine)(local_b8 + 2,&local_88,&colorLtBlue,1,300);
+      (*callbacks->debugLine)(&local_88,local_b8 + 3,&colorLtBlue,1,300);
+      (*callbacks->debugLine)(local_b8 + 3,local_b8 + 1,&colorLtBlue,1,300);
     }
     local_12c = 0;
-    PVar5 = GetScriptablePhysicsWorldId(param_2);
-    this = PhysicsQuery_GetAllResult(PVar5);
+    PVar4 = GetScriptablePhysicsWorldId(context);
+    this = PhysicsQuery_GetAllResult(PVar4);
     if (this == (HavokPhysics_CollisionQueryResult *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                          ,0x246,ASSERT_TYPE_ASSERT,"( traceResult )","%s");
     }
     HavokPhysics_IgnoreBodies::HavokPhysics_IgnoreBodies((HavokPhysics_IgnoreBodies *)local_f8,0,0);
-    if (param_7 != 0x7ff) {
+    if (scriptableEntNum != 0x7ff) {
       HavokPhysics_IgnoreBodies::AddIgnoreEntity
-                ((HavokPhysics_IgnoreBodies *)local_f8,param_7,true,true,false,false,false);
+                ((HavokPhysics_IgnoreBodies *)local_f8,scriptableEntNum,true,true,false,false,false)
+      ;
     }
-    if (param_6 != 0x7ff) {
+    if (inflictorEntNum != 0x7ff) {
       HavokPhysics_IgnoreBodies::AddIgnoreEntity
-                ((HavokPhysics_IgnoreBodies *)local_f8,param_6,true,true,false,false,false);
+                ((HavokPhysics_IgnoreBodies *)local_f8,inflictorEntNum,true,true,false,false,false);
     }
-    iVar4 = 0;
+    iVar3 = 0;
     do {
-      if (*piVar12 != 0) {
+      if (*doTrace != 0) {
         HavokPhysics_CollisionQueryResult::Reset(this,true);
         local_120.characterProxyType = PHYSICS_CHARACTERPROXY_TYPE_COLLISION;
         local_120.phaseSelection = All;
         local_120.insideHitType = Physics_RaycastInsideHitType_InsideHits;
         local_120.collectInsideHits = false;
         local_120.disableBackFacingTriangleHits = true;
-        local_120.contents = param_8;
+        local_120.contents = contentmask;
         local_120.ignoreBodies = (HavokPhysics_IgnoreBodies *)local_f8;
-        local_120.collisionBuffer = fVar13;
-        if (param_2 == SBL_CONTEXT_SERVER) {
-          PVar5 = PHYSICS_WORLD_ID_FIRST;
+        local_120.collisionBuffer = fVar9;
+        if (context == SBL_CONTEXT_SERVER) {
+          PVar4 = PHYSICS_WORLD_ID_FIRST;
         }
-        else if (param_2 == SBL_CONTEXT_CLIENT_0) {
-          PVar5 = PHYSICS_WORLD_ID_CLIENT0_FIRST;
+        else if (context == SBL_CONTEXT_CLIENT_0) {
+          PVar4 = PHYSICS_WORLD_ID_CLIENT0_FIRST;
         }
         else {
-          if (param_2 != SBL_CONTEXT_CLIENT_1) {
+          if (context != SBL_CONTEXT_CLIENT_1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg.h"
                                ,0x69,ASSERT_TYPE_ASSERT,"","Unknown context");
           }
-          PVar5 = PHYSICS_WORLD_ID_CLIENT1_FIRST;
+          PVar4 = PHYSICS_WORLD_ID_CLIENT1_FIRST;
         }
-        pvVar1 = local_b8 + iVar4;
-        Physics_Raycast(PVar5,param_5,pvVar1,&local_120,this);
-        uVar11 = 0;
-        uVar6 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
-        if (uVar6 == 0) {
+        end = local_b8 + iVar3;
+        Physics_Raycast(PVar4,damageOrigin,end,&local_120,this);
+        hitId = 0;
+        uVar5 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
+        if (uVar5 == 0) {
 LAB_1414b6ce6:
-          pdVar3 = DCONST_DVARBOOL_scriptable_debug;
+          pdVar2 = DCONST_DVARBOOL_scriptable_debug;
           local_12c = 1;
           if (DCONST_DVARBOOL_scriptable_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -915,28 +926,28 @@ LAB_1414b6ce6:
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_scriptable_debug);
-          if (((pdVar3->current).enabled != false) &&
-             (param_1->debugLine !=
+          if (((pdVar2->current).enabled != false) &&
+             (callbacks->debugLine !=
               (_func___cdecl_void_vec3_t_ptr_vec3_t_ptr_vec4_t_ptr_int_int *)0x0)) {
-            (*param_1->debugLine)(param_5,pvVar1,&colorGreen,1,300);
+            (*callbacks->debugLine)(damageOrigin,end,&colorGreen,1,300);
           }
           break;
         }
         while( true ) {
-          iVar7 = HavokPhysics_CollisionQueryResult::GetRaycastHitRef(this,uVar11);
-          PVar8 = Physics_GetRefSystem(iVar7);
-          pSVar9 = ScriptableBg_GetScriptableDefFromIndex(param_3,param_2);
-          pdVar3 = DCONST_DVARBOOL_scriptable_debug;
-          if ((pSVar9 == (ScriptableDef *)0x0) || ((pSVar9->flags & 0x180000U) == 0)) {
-            bVar2 = false;
+          ref = HavokPhysics_CollisionQueryResult::GetRaycastHitRef(this,hitId);
+          PVar6 = Physics_GetRefSystem(ref);
+          pSVar7 = ScriptableBg_GetScriptableDefFromIndex(scriptableIndex,context);
+          pdVar2 = DCONST_DVARBOOL_scriptable_debug;
+          if ((pSVar7 == (ScriptableDef *)0x0) || ((pSVar7->flags & 0x180000U) == 0)) {
+            bVar1 = false;
           }
           else {
-            bVar2 = true;
+            bVar1 = true;
           }
-          if ((PVar8 != Physics_RefSystem_Scriptable) || (!bVar2)) break;
-          uVar11 = uVar11 + 1;
-          uVar6 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
-          if (uVar6 <= uVar11) goto LAB_1414b6ce6;
+          if ((PVar6 != Physics_RefSystem_Scriptable) || (!bVar1)) break;
+          hitId = hitId + 1;
+          uVar5 = HavokPhysics_CollisionQueryResult::GetNumHits(this);
+          if (uVar5 <= hitId) goto LAB_1414b6ce6;
         }
         if (DCONST_DVARBOOL_scriptable_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -945,26 +956,26 @@ LAB_1414b6ce6:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_scriptable_debug);
-        if (((pdVar3->current).enabled != false) &&
-           (param_1->debugLine != (_func___cdecl_void_vec3_t_ptr_vec3_t_ptr_vec4_t_ptr_int_int *)0x0
-           )) {
-          (*param_1->debugLine)(param_5,pvVar1,&colorOrange,1,300);
+        if (((pdVar2->current).enabled != false) &&
+           (callbacks->debugLine !=
+            (_func___cdecl_void_vec3_t_ptr_vec3_t_ptr_vec4_t_ptr_int_int *)0x0)) {
+          (*callbacks->debugLine)(damageOrigin,end,&colorOrange,1,300);
         }
       }
-      iVar4 = iVar4 + 1;
-      piVar12 = piVar12 + 1;
-    } while (iVar4 < 5);
-    phVar10 = hkMemHeapAllocator();
+      iVar3 = iVar3 + 1;
+      doTrace = doTrace + 1;
+    } while (iVar3 < 5);
+    phVar8 = hkMemHeapAllocator();
     local_d8 = 0;
     if (-1 < (int)local_d4) {
-      hkMemoryAllocator::bufFree2(phVar10,local_e0,4,local_d4 & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar8,local_e0,4,local_d4 & 0x3fffffff);
     }
     local_e0 = (void *)0x0;
     local_d4 = 0x80000000;
-    phVar10 = hkMemHeapAllocator();
+    phVar8 = hkMemHeapAllocator();
     local_e8 = 0;
     if (-1 < (int)local_e4) {
-      hkMemoryAllocator::bufFree2(phVar10,(void *)local_f8._8_8_,8,local_e4 & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar8,(void *)local_f8._8_8_,8,local_e4 & 0x3fffffff);
     }
   }
   return local_12c;
@@ -992,10 +1003,11 @@ LAB_1414b6ce6:
 
 void __cdecl
 ScriptableBg_ProcessForRadiusDamage
-          (ScriptableRadiusDamageCallbackTable *param_1,ScriptableContext param_2,uint param_3,
-          ScriptableLinkType param_4,vec3_t *param_5,float param_6,float param_7,float param_8,
-          float param_9,vec3_t *param_10,uint param_11,uint param_12,meansOfDeath_t param_13,
-          Weapon *param_14,int param_15,int param_16)
+          (ScriptableRadiusDamageCallbackTable *callbacks,ScriptableContext context,
+          uint targetLinkNum,ScriptableLinkType targetLinkType,vec3_t *closestPoint,
+          float radiusSquared,float radius,float explosionOuterDamage,float explosionInnerDamage,
+          vec3_t *position,uint inflictorEntNum,uint attackerEntNum,
+          meansOfDeath_t splashMethodOfDeath,Weapon *weapon,int isAlternate,int runOcclusionTraces)
 
 {
   float fVar1;
@@ -1012,21 +1024,21 @@ ScriptableBg_ProcessForRadiusDamage
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_148;
-  local_c8 = param_14;
-  local_d4 = param_3;
-  if (param_1 == (ScriptableRadiusDamageCallbackTable *)0x0) {
+  local_c8 = weapon;
+  local_d4 = targetLinkNum;
+  if (callbacks == (ScriptableRadiusDamageCallbackTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x29e,ASSERT_TYPE_ASSERT,"( callbacks )","%s");
   }
-  if (0x7ff < param_11) {
+  if (0x7ff < inflictorEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x29f,ASSERT_TYPE_ASSERT,
                        "(unsigned)( inflictorEntNum ) < (unsigned)( ( 2048 ) )",
                        "inflictorEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (0x7ff < param_12) {
+  if (0x7ff < attackerEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x2a0,ASSERT_TYPE_ASSERT,
@@ -1035,13 +1047,13 @@ ScriptableBg_ProcessForRadiusDamage
   }
   local_d8 = 500000;
   local_d0 = (ScriptableDef *)0x0;
-  if (param_1->getInstanceIndex ==
+  if (callbacks->getInstanceIndex ==
       (_func___cdecl_void_ScriptableContext_uint_ScriptableLinkType_uint_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x2a5,ASSERT_TYPE_ASSERT,"( callbacks->getInstanceIndex )","%s");
   }
-  (*param_1->getInstanceIndex)(param_2,param_3,param_4,&local_d8);
+  (*callbacks->getInstanceIndex)(context,targetLinkNum,targetLinkType,&local_d8);
   if (499999 < local_d8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
@@ -1051,53 +1063,55 @@ ScriptableBg_ProcessForRadiusDamage
                        "scriptableIndex doesn\'t index SCRIPTABLE_MAX_INSTANCE_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1->getDef == (_func___cdecl_void_ScriptableContext_uint_ScriptableDef_ptr_ptr *)0x0) {
+  if (callbacks->getDef == (_func___cdecl_void_ScriptableContext_uint_ScriptableDef_ptr_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x2a9,ASSERT_TYPE_ASSERT,"( callbacks->getDef )","%s");
   }
-  (*param_1->getDef)(param_2,local_d8,&local_d0);
+  (*callbacks->getDef)(context,local_d8,&local_d0);
   if (local_d0 == (ScriptableDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x2ab,ASSERT_TYPE_ASSERT,"( def )","%s");
   }
-  iVar2 = ScriptableBg_ShouldProcessDefForDamage(param_2,local_d0);
+  iVar2 = ScriptableBg_ShouldProcessDefForDamage(context,local_d0);
   if (iVar2 != 0) {
-    if (param_1->getOriginAngles ==
+    if (callbacks->getOriginAngles ==
         (_func___cdecl_void_ScriptableContext_uint_vec3_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                          ,0x2b6,ASSERT_TYPE_ASSERT,"( callbacks->getOriginAngles )","%s");
     }
-    (*param_1->getOriginAngles)(param_2,local_d8,&local_b0,&local_c0);
-    fVar1 = (param_10->v[1] - param_5->v[1]) * (param_10->v[1] - param_5->v[1]) +
-            (param_10->v[0] - param_5->v[0]) * (param_10->v[0] - param_5->v[0]) +
-            (param_10->v[2] - param_5->v[2]) * (param_10->v[2] - param_5->v[2]);
-    if ((fVar1 <= param_6) &&
-       (iVar2 = (int)((1.0 - SQRT(fVar1) * (1.0 / param_7)) * (param_9 - param_8) + param_8),
+    (*callbacks->getOriginAngles)(context,local_d8,&local_b0,&local_c0);
+    fVar1 = (position->v[1] - closestPoint->v[1]) * (position->v[1] - closestPoint->v[1]) +
+            (position->v[0] - closestPoint->v[0]) * (position->v[0] - closestPoint->v[0]) +
+            (position->v[2] - closestPoint->v[2]) * (position->v[2] - closestPoint->v[2]);
+    if ((fVar1 <= radiusSquared) &&
+       (iVar2 = (int)((1.0 - SQRT(fVar1) * (1.0 / radius)) *
+                      (explosionInnerDamage - explosionOuterDamage) + explosionOuterDamage),
        0 < iVar2)) {
-      if (param_4 == SCRIPTABLE_LINK_ENTITY) {
-        if (param_1->getAbsBounds == (_func___cdecl_void_ScriptableContext_uint_Bounds_ptr *)0x0) {
+      if (targetLinkType == SCRIPTABLE_LINK_ENTITY) {
+        if (callbacks->getAbsBounds == (_func___cdecl_void_ScriptableContext_uint_Bounds_ptr *)0x0)
+        {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                              ,0x2d2,ASSERT_TYPE_ASSERT,"(callbacks->getAbsBounds)","%s");
         }
-        (*param_1->getAbsBounds)(param_2,local_d8,&local_a0);
-        if ((param_16 != 0) &&
+        (*callbacks->getAbsBounds)(context,local_d8,&local_a0);
+        if ((runOcclusionTraces != 0) &&
            (iVar3 = ScriptableBg_ShouldRadiusDamageHurt
-                              (param_1,param_2,local_d8,&local_a0,param_10,param_11,local_d4,
-                               0x901011), iVar3 == 0)) {
+                              (callbacks,context,local_d8,&local_a0,position,inflictorEntNum,
+                               local_d4,0x901011), iVar3 == 0)) {
           return;
         }
-        if (param_1->damage ==
+        if (callbacks->damage ==
             (_func___cdecl_void_ScriptableContext_uint_uint_uint_vec3_t_ptr_vec3_t_ptr_int_Weapon_ptr_int_int_float_float_float
              *)0x0) {
           iVar2 = 0x2e2;
           goto LAB_1414b5f81;
         }
       }
-      else if (param_1->damage ==
+      else if (callbacks->damage ==
                (_func___cdecl_void_ScriptableContext_uint_uint_uint_vec3_t_ptr_vec3_t_ptr_int_Weapon_ptr_int_int_float_float_float
                 *)0x0) {
         iVar2 = 0x2cb;
@@ -1106,8 +1120,10 @@ LAB_1414b5f81:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                            ,iVar2,ASSERT_TYPE_ASSERT,"( callbacks->damage )","%s");
       }
-      (*param_1->damage)(param_2,local_d8,param_11,param_12,param_10,param_5,param_13,local_c8,
-                         param_15,iVar2,param_8,param_9,param_7);
+      (*callbacks->damage)
+                (context,local_d8,inflictorEntNum,attackerEntNum,position,closestPoint,
+                 splashMethodOfDeath,local_c8,isAlternate,iVar2,explosionOuterDamage,
+                 explosionInnerDamage,radius);
     }
   }
   return;
@@ -1136,9 +1152,10 @@ LAB_1414b5f81:
 
 void __cdecl
 ScriptableBg_RadiusDamageEvent
-          (ScriptableContext param_1,ScriptableRadiusDamageCallbackTable *param_2,uint param_3,
-          uint param_4,Weapon *param_5,int param_6,vec3_t *param_7,float param_8,float param_9,
-          float param_10,meansOfDeath_t param_11,int param_12)
+          (ScriptableContext context,ScriptableRadiusDamageCallbackTable *callbacks,
+          uint inflictorEntNum,uint attackerEntNum,Weapon *weapon,int isAlternate,vec3_t *position,
+          float outerRadius,float explosionInnerDamage,float explosionOuterDamage,meansOfDeath_t mod
+          ,int runOcclusionTraces)
 
 {
   float fVar1;
@@ -1146,11 +1163,11 @@ ScriptableBg_RadiusDamageEvent
   uint uVar3;
   ScriptableLinkType *pSVar4;
   ulonglong uVar5;
-  vec3_t *pvVar6;
-  uint *puVar7;
-  undefined1 auVar8 [16];
-  float fVar9;
-  undefined1 auVar10 [64];
+  vec3_t *closestPoint;
+  uint *puVar6;
+  undefined1 auVar7 [16];
+  float fVar8;
+  undefined1 auVar9 [64];
   undefined8 unaff_XMM7_Qa;
   undefined8 unaff_XMM7_Qb;
   undefined8 unaff_XMM8_Qa;
@@ -1171,19 +1188,19 @@ ScriptableBg_RadiusDamageEvent
   
   pdVar2 = DCONST_DVARFLT_bg_radiusDamageMax;
   local_98 = __security_cookie ^ (ulonglong)auStackY_208;
-  if (param_2 == (ScriptableRadiusDamageCallbackTable *)0x0) {
+  if (callbacks == (ScriptableRadiusDamageCallbackTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x2ee,ASSERT_TYPE_ASSERT,"( callbacks )","%s");
   }
-  if (0x7ff < param_3) {
+  if (0x7ff < inflictorEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x2ef,ASSERT_TYPE_ASSERT,
                        "(unsigned)( inflictorEntNum ) < (unsigned)( ( 2048 ) )",
                        "inflictorEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (0x7ff < param_4) {
+  if (0x7ff < attackerEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x2f0,ASSERT_TYPE_ASSERT,
@@ -1197,33 +1214,33 @@ ScriptableBg_RadiusDamageEvent
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_radiusDamageMax);
   fVar1 = (pdVar2->current).value;
-  if (1.0 <= param_8) {
-    auVar8 = vcmpss_avx(ZEXT416((uint)fVar1),ZEXT416((uint)param_8),1);
-    auVar8 = vblendvps_avx(ZEXT416((uint)param_8),ZEXT416((uint)fVar1),auVar8);
-    if (auVar8._0_4_ < 1.0) goto LAB_1414b6337;
+  if (1.0 <= outerRadius) {
+    auVar7 = vcmpss_avx(ZEXT416((uint)fVar1),ZEXT416((uint)outerRadius),1);
+    auVar7 = vblendvps_avx(ZEXT416((uint)outerRadius),ZEXT416((uint)fVar1),auVar7);
+    if (auVar7._0_4_ < 1.0) goto LAB_1414b6337;
   }
   else {
-    auVar8 = SUB6416(ZEXT464(0x3f800000),0);
+    auVar7 = SUB6416(ZEXT464(0x3f800000),0);
   }
-  auVar10 = ZEXT1664(auVar8);
-  fVar9 = auVar8._0_4_;
-  if (fVar9 <= fVar1) {
-    local_15c = fVar9 * 1.4142135;
-    local_168.v[0] = param_7->v[0];
-    local_168.v[1] = param_7->v[1];
-    local_168.v[2] = param_7->v[2];
-    fVar9 = fVar9 * fVar9;
+  auVar9 = ZEXT1664(auVar7);
+  fVar8 = auVar7._0_4_;
+  if (fVar8 <= fVar1) {
+    local_15c = fVar8 * 1.4142135;
+    local_168.v[0] = position->v[0];
+    local_168.v[1] = position->v[1];
+    local_168.v[2] = position->v[2];
+    fVar8 = fVar8 * fVar8;
     local_158 = local_15c;
     local_154 = local_15c;
-    if (param_2->areaScriptables !=
+    if (callbacks->areaScriptables !=
         (_func___cdecl_uint_ScriptableContext_Bounds_ptr_uint_ptr_ScriptableLinkType_ptr_vec3_t_ptr_uint
          *)0x0) {
-      uVar3 = (*param_2->areaScriptables)
-                        (param_1,(Bounds *)&local_168._s_1,local_150,local_a8,local_128,10);
+      uVar3 = (*callbacks->areaScriptables)
+                        (context,(Bounds *)&local_168._s_1,local_150,local_a8,local_128,10);
       if (uVar3 != 0) {
         pSVar4 = local_a8;
-        puVar7 = local_150;
-        pvVar6 = local_128;
+        puVar6 = local_150;
+        closestPoint = local_128;
         local_68 = unaff_XMM7_Qa;
         uStack_60 = unaff_XMM7_Qb;
         local_78 = unaff_XMM8_Qa;
@@ -1231,11 +1248,12 @@ ScriptableBg_RadiusDamageEvent
         uVar5 = (ulonglong)uVar3;
         do {
           ScriptableBg_ProcessForRadiusDamage
-                    (param_2,param_1,*puVar7,*pSVar4,pvVar6,fVar9,auVar10._0_4_,param_10,param_9,
-                     param_7,param_3,param_4,param_11,param_5,param_6,param_12);
-          pvVar6 = pvVar6 + 1;
+                    (callbacks,context,*puVar6,*pSVar4,closestPoint,fVar8,auVar9._0_4_,
+                     explosionOuterDamage,explosionInnerDamage,position,inflictorEntNum,
+                     attackerEntNum,mod,weapon,isAlternate,runOcclusionTraces);
+          closestPoint = closestPoint + 1;
           pSVar4 = pSVar4 + 1;
-          puVar7 = puVar7 + 1;
+          puVar6 = puVar6 + 1;
           uVar5 = uVar5 - 1;
         } while (uVar5 != 0);
       }
@@ -1275,18 +1293,19 @@ LAB_1414b6337:
 
 int __cdecl
 ScriptableBg_DamagePart
-          (ScriptableEventParams *param_1,ScriptablePartDef *param_2,uint param_3,uint param_4)
+          (ScriptableEventParams *eventParams,ScriptablePartDef *def,uint damageTypeFlags,
+          uint damage)
 
 {
   ScriptablePartDef *pSVar1;
   
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x31d,ASSERT_TYPE_ASSERT,"( eventParams )","%s");
   }
-  pSVar1 = param_2;
-  if (param_2 == (ScriptablePartDef *)0x0) {
+  pSVar1 = def;
+  if (def == (ScriptablePartDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x31e,ASSERT_TYPE_ASSERT,"( def )","%s");
@@ -1298,9 +1317,9 @@ ScriptableBg_DamagePart
     if ((pSVar1->flags & 0x100U) != 0) break;
     pSVar1 = pSVar1->parentPart;
   }
-  if (param_1->callbacks->damagePartCallback !=
+  if (eventParams->callbacks->damagePartCallback !=
       (_func___cdecl_void_ScriptableEventParams_ptr_ScriptablePartDef_ptr_uint_uint *)0x0) {
-    (*param_1->callbacks->damagePartCallback)(param_1,param_2,param_3,param_4);
+    (*eventParams->callbacks->damagePartCallback)(eventParams,def,damageTypeFlags,damage);
     return 1;
   }
                     /* WARNING: Subroutine does not return */
@@ -1315,7 +1334,7 @@ ScriptableBg_DamagePart
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl ScriptableBg_GetDamageForWeapon(Weapon *param_1,int param_2,int param_3)
+int __cdecl ScriptableBg_GetDamageForWeapon(Weapon *weapon,int isAlternate,int mod)
 
 {
   int iVar1;
@@ -1325,17 +1344,17 @@ int __cdecl ScriptableBg_GetDamageForWeapon(Weapon *param_1,int param_2,int para
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_68;
-  if (param_3 == 8) {
-    iVar1 = BG_GetMeleeDamage(param_1,param_2 != 0);
+  if (mod == 8) {
+    iVar1 = BG_GetMeleeDamage(weapon,isAlternate != 0);
   }
-  else if (param_3 == 3) {
-    fVar2 = BG_WeaponBulletFire_GetExplDmg(param_1,param_2 != 0);
+  else if (mod == 3) {
+    fVar2 = BG_WeaponBulletFire_GetExplDmg(weapon,isAlternate != 0);
     iVar1 = (int)fVar2;
   }
   else {
-    iVar1 = BG_GetDamage(WEAP_DMG_CALC_TYPE_DEFAULT,param_1,param_2 != 0);
-    if (((uint)param_3 < 0x11) && ((0x100a0U >> (param_3 & 0x1fU) & 1) != 0)) {
-      BG_GetExplosionDamageRangeInfo(param_1,param_2 != 0,&local_48);
+    iVar1 = BG_GetDamage(WEAP_DMG_CALC_TYPE_DEFAULT,weapon,isAlternate != 0);
+    if (((uint)mod < 0x11) && ((0x100a0U >> (mod & 0x1fU) & 1) != 0)) {
+      BG_GetExplosionDamageRangeInfo(weapon,isAlternate != 0,&local_48);
       iVar1 = iVar1 + (int)local_48.innerDamage;
     }
   }
@@ -1345,24 +1364,24 @@ int __cdecl ScriptableBg_GetDamageForWeapon(Weapon *param_1,int param_2,int para
 
 // 1414B4F80  ScriptableBg_IsValidAttacker  (scriptable/scriptable_game_bg_damage.cpp:856)
 
-bool __cdecl ScriptableBg_IsValidAttacker(uint param_1,Scriptable_Attackers param_2)
+bool __cdecl ScriptableBg_IsValidAttacker(uint damageTypeFlags,Scriptable_Attackers validAttackers)
 
 {
-  if ((param_1 & 0x40) != 0) {
+  if ((damageTypeFlags & 0x40) != 0) {
 switchD_1414b4fa7_caseD_0:
     return true;
   }
-  switch(param_2) {
+  switch(validAttackers) {
   case Scriptable_Attackers_All:
     goto switchD_1414b4fa7_caseD_0;
   case Scriptable_Attackers_NoPlayer:
-    return (bool)(~(byte)(param_1 >> 4) & 1);
+    return (bool)(~(byte)(damageTypeFlags >> 4) & 1);
   case Scriptable_Attackers_PlayerOnly:
-    return (bool)((byte)(param_1 >> 4) & 1);
+    return (bool)((byte)(damageTypeFlags >> 4) & 1);
   case Scriptable_Attackers_NoAI:
-    return (bool)(~(byte)(param_1 >> 5) & 1);
+    return (bool)(~(byte)(damageTypeFlags >> 5) & 1);
   case Scriptable_Attackers_AIOnly:
-    return (bool)((byte)(param_1 >> 5) & 1);
+    return (bool)((byte)(damageTypeFlags >> 5) & 1);
   case Scriptable_Attackers_None:
     return false;
   default:
@@ -1379,7 +1398,8 @@ switchD_1414b4fa7_caseD_0:
 
 bool __cdecl
 ScriptableBg_IsValidAttackerTeam
-          (Scriptable_TeamFilter param_1,team_t param_2,team_t param_3,uint param_4,uint param_5)
+          (Scriptable_TeamFilter teamFilter,team_t attackerTeam,team_t victimTeam,
+          uint attackerOwnerEntNum,uint victimOwnerEntNum)
 
 {
   bool bVar1;
@@ -1388,15 +1408,15 @@ ScriptableBg_IsValidAttackerTeam
   uint uVar3;
   undefined7 in_register_00000081;
   
-  uVar2 = CONCAT31(in_register_00000011,param_2);
-  uVar3 = (uint)CONCAT71(in_register_00000081,param_3);
+  uVar2 = CONCAT31(in_register_00000011,attackerTeam);
+  uVar3 = (uint)CONCAT71(in_register_00000081,victimTeam);
   if ((uVar2 == 0) || (uVar3 == 0)) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  switch(param_1) {
+  switch(teamFilter) {
   case Scriptable_Team_Filter_All:
     goto switchD_1414b50b4_caseD_0;
   case Scriptable_Team_Filter_Bad:
@@ -1418,7 +1438,7 @@ ScriptableBg_IsValidAttackerTeam
       return uVar2 == uVar3;
     }
   case Scriptable_Team_Filter_Just_Me:
-    return param_4 == param_5;
+    return attackerOwnerEntNum == victimOwnerEntNum;
   case Scriptable_Team_Filter_Enemy_Team:
     if (!bVar1) {
       if (uVar2 == uVar3) {
@@ -1434,7 +1454,7 @@ ScriptableBg_IsValidAttackerTeam
       }
       return true;
     }
-    if (param_4 == param_5) {
+    if (attackerOwnerEntNum == victimOwnerEntNum) {
       return false;
     }
     bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
@@ -1448,12 +1468,12 @@ ScriptableBg_IsValidAttackerTeam
     return true;
   case Scriptable_Team_Filter_All_But_My_Team:
     if (bVar1) {
-      return param_4 != param_5;
+      return attackerOwnerEntNum != victimOwnerEntNum;
     }
     return uVar2 != uVar3;
   case Scriptable_Team_Filter_All_But_Enemy_Team:
     if (bVar1) {
-      bVar1 = param_4 == param_5;
+      bVar1 = attackerOwnerEntNum == victimOwnerEntNum;
     }
     else {
       bVar1 = uVar2 == uVar3;
@@ -1476,7 +1496,7 @@ LAB_1414b5264:
        (bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER), uVar3 != (-(uint)bVar1 & 4))) {
       return true;
     }
-    bVar1 = param_4 == param_5;
+    bVar1 = attackerOwnerEntNum == victimOwnerEntNum;
     break;
   default:
     goto switchD_1414b50b4_default;
@@ -1492,32 +1512,33 @@ switchD_1414b50b4_caseD_0:
 
 // 1414B53F0  ScriptableBg_IsValidDamageCause  (scriptable/scriptable_game_bg_damage.cpp:995)
 
-bool __cdecl ScriptableBg_IsValidDamageCause(uint param_1,Scriptable_DamageCause param_2)
+bool __cdecl
+ScriptableBg_IsValidDamageCause(uint damageTypeFlags,Scriptable_DamageCause validDamageCauses)
 
 {
-  if ((param_1 & 0x40) != 0) {
+  if ((damageTypeFlags & 0x40) != 0) {
 switchD_1414b5417_caseD_0:
     return true;
   }
-  switch(param_2) {
+  switch(validDamageCauses) {
   case Scriptable_DamageCause_All:
     goto switchD_1414b5417_caseD_0;
   case Scriptable_DamageCause_SplashOnly:
-    return (bool)((byte)(param_1 >> 1) & 1);
+    return (bool)((byte)(damageTypeFlags >> 1) & 1);
   case Scriptable_DamageCause_NoSplash:
-    return (bool)(~(byte)(param_1 >> 1) & 1);
+    return (bool)(~(byte)(damageTypeFlags >> 1) & 1);
   case Scriptable_DamageCause_NoMelee:
-    return (bool)(~(byte)(param_1 >> 2) & 1);
+    return (bool)(~(byte)(damageTypeFlags >> 2) & 1);
   case Scriptable_DamageCause_None:
     return false;
   case Scriptable_DamageCause_MeleeOnly:
-    return (bool)((byte)(param_1 >> 2) & 1);
+    return (bool)((byte)(damageTypeFlags >> 2) & 1);
   case Scriptable_DamageCause_MeleeAndSplashOnly:
-    return (param_1 & 6) != 0;
+    return (damageTypeFlags & 6) != 0;
   case Scriptable_DamageCause_CrushOnly:
-    return (bool)((byte)(param_1 >> 3) & 1);
+    return (bool)((byte)(damageTypeFlags >> 3) & 1);
   case Scriptable_DamageCause_CrushAndSplashOnly:
-    return (param_1 & 10) != 0;
+    return (damageTypeFlags & 10) != 0;
   default:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
@@ -1547,7 +1568,7 @@ switchD_1414b5417_caseD_0:
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 bool __cdecl
-ScriptableBg_IsValidWeaponClass(ScriptableEventParams *param_1,ScriptableStateDef *param_2)
+ScriptableBg_IsValidWeaponClass(ScriptableEventParams *eventParams,ScriptableStateDef *stateDef)
 
 {
   uint uVar1;
@@ -1556,26 +1577,26 @@ ScriptableBg_IsValidWeaponClass(ScriptableEventParams *param_1,ScriptableStateDe
   uint uVar4;
   ulonglong uVar5;
   
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x426,ASSERT_TYPE_ASSERT,"(eventParams)","%s");
   }
-  if ((param_2 != (ScriptableStateDef *)0x0) && (param_2->type == Scriptable_StateType_Health)) {
-    if ((param_2->data).health.numWeaponClasses == 0) {
+  if ((stateDef != (ScriptableStateDef *)0x0) && (stateDef->type == Scriptable_StateType_Health)) {
+    if ((stateDef->data).health.numWeaponClasses == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                          ,0x428,ASSERT_TYPE_ASSERT,"(stateDef->data.health.numWeaponClasses > 0)",
                          "%s");
     }
-    pSVar2 = param_1->damageEvent;
+    pSVar2 = eventParams->damageEvent;
     if (pSVar2 != (ScriptableDamageEvent *)0x0) {
       wVar3 = BG_GetWeaponClass(&pSVar2->weapon,pSVar2->isAlternate != 0);
-      uVar1 = (param_2->data).health.numWeaponClasses;
+      uVar1 = (stateDef->data).health.numWeaponClasses;
       uVar5 = 0;
       if (uVar1 != 0) {
         do {
-          if ((param_2->data).health.weaponClasses[uVar5] == wVar3) {
+          if ((stateDef->data).health.weaponClasses[uVar5] == wVar3) {
             return true;
           }
           uVar4 = (int)uVar5 + 1;
@@ -1611,7 +1632,8 @@ ScriptableBg_IsValidWeaponClass(ScriptableEventParams *param_1,ScriptableStateDe
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __cdecl ScriptableBg_IsValidWeapon(ScriptableEventParams *param_1,ScriptableStateDef *param_2)
+bool __cdecl
+ScriptableBg_IsValidWeapon(ScriptableEventParams *eventParams,ScriptableStateDef *stateDef)
 
 {
   uint uVar1;
@@ -1619,25 +1641,25 @@ bool __cdecl ScriptableBg_IsValidWeapon(ScriptableEventParams *param_1,Scriptabl
   uint uVar3;
   ulonglong uVar4;
   
-  if (param_1 == (ScriptableEventParams *)0x0) {
+  if (eventParams == (ScriptableEventParams *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                        ,0x443,ASSERT_TYPE_ASSERT,"(eventParams)","%s");
   }
-  if ((param_2 != (ScriptableStateDef *)0x0) && (param_2->type == Scriptable_StateType_Health)) {
-    if ((param_2->data).health.numWeapons == 0) {
+  if ((stateDef != (ScriptableStateDef *)0x0) && (stateDef->type == Scriptable_StateType_Health)) {
+    if ((stateDef->data).health.numWeapons == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_game_bg_damage.cpp"
                          ,0x445,ASSERT_TYPE_ASSERT,"(stateDef->data.health.numWeapons > 0)","%s");
     }
-    if (param_1->damageEvent != (ScriptableDamageEvent *)0x0) {
-      pWVar2 = BG_GetPointerToWeaponCompleteDefConst((uint)(param_1->damageEvent->weapon).weaponIdx)
-      ;
-      uVar1 = (param_2->data).health.numWeapons;
+    if (eventParams->damageEvent != (ScriptableDamageEvent *)0x0) {
+      pWVar2 = BG_GetPointerToWeaponCompleteDefConst
+                         ((uint)(eventParams->damageEvent->weapon).weaponIdx);
+      uVar1 = (stateDef->data).health.numWeapons;
       uVar4 = 0;
       if (uVar1 != 0) {
         do {
-          if ((param_2->data).health.weapons[uVar4] == pWVar2) {
+          if ((stateDef->data).health.weapons[uVar4] == pWVar2) {
             return true;
           }
           uVar3 = (int)uVar4 + 1;
@@ -1656,10 +1678,10 @@ bool __cdecl ScriptableBg_IsValidWeapon(ScriptableEventParams *param_1,Scriptabl
 
 // 1414B4F60  ScriptableBg_IsSplashDamage  (scriptable/scriptable_game_bg_damage.cpp:1120)
 
-int __cdecl ScriptableBg_IsSplashDamage(int param_1)
+int __cdecl ScriptableBg_IsSplashDamage(int mod)
 
 {
-  if (((uint)param_1 < 0x11) && ((0x100a8U >> (param_1 & 0x1fU) & 1) != 0)) {
+  if (((uint)mod < 0x11) && ((0x100a8U >> (mod & 0x1fU) & 1) != 0)) {
     return 1;
   }
   return 0;

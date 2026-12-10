@@ -60,7 +60,7 @@ bdMarketplacePurchaseSkusResultV4::~bdMarketplacePurchaseSkusResultV4
 
 bool __thiscall
 bdMarketplacePurchaseSkusResultV4::deserialize
-          (bdMarketplacePurchaseSkusResultV4 *this,bdReference<bdByteBuffer> param_1)
+          (bdMarketplacePurchaseSkusResultV4 *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -91,12 +91,12 @@ bdMarketplacePurchaseSkusResultV4::deserialize
   
   local_1b0[1] = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_1d8;
-  local_1a0 = param_1.m_ptr;
+  local_1a0 = buffer.m_ptr;
   bVar7 = bdByteBuffer::readString
-                    ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_auditLogId,0x19);
+                    ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_auditLogId,0x19);
   if (bVar7) {
     pcVar4 = (code *)**(undefined8 **)&this->m_affectedPlayerAssets;
-    local_1b0[0] = (param_1.m_ptr)->_padding_;
+    local_1b0[0] = (buffer.m_ptr)->_padding_;
     if (local_1b0[0] != 0) {
       LOCK();
       *(int *)(local_1b0[0] + 8) = *(int *)(local_1b0[0] + 8) + 1;
@@ -105,8 +105,7 @@ bdMarketplacePurchaseSkusResultV4::deserialize
     cVar8 = (*pcVar4)(&this->m_affectedPlayerAssets,local_1b0);
     if (cVar8 != '\0') {
       bVar7 = bdByteBuffer::readUInt32
-                        ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_numOtherPlayersCoupons)
-      ;
+                        ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_numOtherPlayersCoupons);
       if (bVar7) {
         bVar7 = true;
         goto LAB_1436a5454;
@@ -135,7 +134,7 @@ LAB_1436a5604:
         bVar7 = false;
       }
       else {
-        local_1b8 = (param_1.m_ptr)->_padding_;
+        local_1b8 = (buffer.m_ptr)->_padding_;
         if (local_1b8 != 0) {
           LOCK();
           *(int *)(local_1b8 + 8) = *(int *)(local_1b8 + 8) + 1;
@@ -228,18 +227,18 @@ LAB_1436a5604:
       uVar15 = uVar15 + 1;
     } while (uVar15 < this->m_numOtherPlayersCoupons);
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar3 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar7;
@@ -289,7 +288,7 @@ uint __thiscall bdMarketplacePurchaseSkusResultV4::sizeOf(bdMarketplacePurchaseS
 
 void __thiscall
 bdFastArray<bdMarketplaceCouponInventoryV4>::increaseCapacity
-          (bdFastArray<bdMarketplaceCouponInventoryV4> *this,uint param_1)
+          (bdFastArray<bdMarketplaceCouponInventoryV4> *this,uint increase)
 
 {
   uint uVar1;
@@ -298,8 +297,8 @@ bdFastArray<bdMarketplaceCouponInventoryV4>::increaseCapacity
   
   uVar1 = this->m_capacity;
   uVar2 = uVar1;
-  if (uVar1 < param_1) {
-    uVar2 = param_1;
+  if (uVar1 < increase) {
+    uVar2 = increase;
   }
   _Dst = (bdMarketplaceCouponInventoryV4 *)0x0;
   uVar2 = uVar2 + uVar1;

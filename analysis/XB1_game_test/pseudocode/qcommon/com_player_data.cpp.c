@@ -39,11 +39,11 @@ void __cdecl _dynamic_initializer_for__s_statsGroupData__(void)
 
 void __cdecl
 Com_PlayerData_SetInternalString
-          (uint *param_1,int param_2,char *param_3,DDLContext *param_4,uchar *param_5,
-          StatsGroup param_6)
+          (uint *navHashes,int navHashCount,char *value,DDLContext *buffer,uchar *modifiedFlags,
+          StatsGroup statsGroup)
 
 {
-  Com_DDL_SetString(param_1,param_2,param_3,param_4,param_5,param_6,0x1046c);
+  Com_DDL_SetString(navHashes,navHashCount,value,buffer,modifiedFlags,statsGroup,0x1046c);
   return;
 }
 
@@ -54,11 +54,11 @@ Com_PlayerData_SetInternalString
 
 void __cdecl
 Com_PlayerData_SetInternalInt
-          (uint *param_1,int param_2,int param_3,DDLContext *param_4,uchar *param_5,
-          StatsGroup param_6)
+          (uint *navHashes,int navHashCount,int value,DDLContext *buffer,uchar *modifiedFlags,
+          StatsGroup statsGroup)
 
 {
-  Com_DDL_SetInt(param_1,param_2,param_3,param_4,param_5,param_6,0x1046c);
+  Com_DDL_SetInt(navHashes,navHashCount,value,buffer,modifiedFlags,statsGroup,0x1046c);
   return;
 }
 
@@ -68,12 +68,13 @@ Com_PlayerData_SetInternalInt
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 char * __cdecl
-Com_PlayerData_GetInternalString(uint *param_1,int param_2,DDLContext *param_3,StatsGroup param_4)
+Com_PlayerData_GetInternalString
+          (uint *navHashes,int navHashCount,DDLContext *buffer,StatsGroup statsGroup)
 
 {
   char *pcVar1;
   
-  pcVar1 = Com_DDL_GetString(param_1,param_2,param_3,param_4,0x1046c);
+  pcVar1 = Com_DDL_GetString(navHashes,navHashCount,buffer,statsGroup,0x1046c);
   return pcVar1;
 }
 
@@ -83,12 +84,13 @@ Com_PlayerData_GetInternalString(uint *param_1,int param_2,DDLContext *param_3,S
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 int __cdecl
-Com_PlayerData_GetInternalInt(uint *param_1,int param_2,DDLContext *param_3,StatsGroup param_4)
+Com_PlayerData_GetInternalInt
+          (uint *navHashes,int navHashCount,DDLContext *buffer,StatsGroup statsGroup)
 
 {
   int iVar1;
   
-  iVar1 = Com_DDL_GetInt(param_1,param_2,param_3,param_4,0x1046c);
+  iVar1 = Com_DDL_GetInt(navHashes,navHashCount,buffer,statsGroup,0x1046c);
   return iVar1;
 }
 
@@ -99,13 +101,13 @@ Com_PlayerData_GetInternalInt(uint *param_1,int param_2,DDLContext *param_3,Stat
 
 void __cdecl
 Com_PlayerData_SetInternalStringByName
-          (uint param_1,char *param_2,DDLContext *param_3,uchar *param_4,StatsGroup param_5)
+          (uint hash,char *value,DDLContext *buffer,uchar *modifiedFlags,StatsGroup statsGroup)
 
 {
   uint local_res8 [8];
   
-  local_res8[0] = param_1;
-  Com_DDL_SetString(local_res8,1,param_2,param_3,param_4,param_5,0x1046c);
+  local_res8[0] = hash;
+  Com_DDL_SetString(local_res8,1,value,buffer,modifiedFlags,statsGroup,0x1046c);
   return;
 }
 
@@ -115,14 +117,14 @@ Com_PlayerData_SetInternalStringByName
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 char * __cdecl
-Com_PlayerData_GetInternalStringByName(uint param_1,DDLContext *param_2,StatsGroup param_3)
+Com_PlayerData_GetInternalStringByName(uint hash,DDLContext *buffer,StatsGroup statsGroup)
 
 {
   char *pcVar1;
   uint local_res8 [8];
   
-  local_res8[0] = param_1;
-  pcVar1 = Com_DDL_GetString(local_res8,1,param_2,param_3,0x1046c);
+  local_res8[0] = hash;
+  pcVar1 = Com_DDL_GetString(local_res8,1,buffer,statsGroup,0x1046c);
   return pcVar1;
 }
 
@@ -133,13 +135,13 @@ Com_PlayerData_GetInternalStringByName(uint param_1,DDLContext *param_2,StatsGro
 
 void __cdecl
 Com_PlayerData_SetInternalIntByName
-          (uint param_1,int param_2,DDLContext *param_3,uchar *param_4,StatsGroup param_5)
+          (uint hash,int value,DDLContext *buffer,uchar *modifiedFlags,StatsGroup statsGroup)
 
 {
   uint local_res8 [8];
   
-  local_res8[0] = param_1;
-  Com_DDL_SetInt(local_res8,1,param_2,param_3,param_4,param_5,0x1046c);
+  local_res8[0] = hash;
+  Com_DDL_SetInt(local_res8,1,value,buffer,modifiedFlags,statsGroup,0x1046c);
   return;
 }
 
@@ -148,14 +150,14 @@ Com_PlayerData_SetInternalIntByName
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl Com_PlayerData_GetInternalIntByName(uint param_1,DDLContext *param_2,StatsGroup param_3)
+int __cdecl Com_PlayerData_GetInternalIntByName(uint hash,DDLContext *buffer,StatsGroup statsGroup)
 
 {
   int iVar1;
   uint local_res8 [8];
   
-  local_res8[0] = param_1;
-  iVar1 = Com_DDL_GetInt(local_res8,1,param_2,param_3,0x1046c);
+  local_res8[0] = hash;
+  iVar1 = Com_DDL_GetInt(local_res8,1,buffer,statsGroup,0x1046c);
   return iVar1;
 }
 
@@ -166,7 +168,7 @@ int __cdecl Com_PlayerData_GetInternalIntByName(uint param_1,DDLContext *param_2
 
 bool __cdecl
 Com_PlayerData_GetArrayBoolByName
-          (DDLContext *param_1,scr_string_t param_2,scr_string_t param_3,StatsGroup param_4)
+          (DDLContext *buffer,scr_string_t arrayName,scr_string_t itemName,StatsGroup statsGroup)
 
 {
   bool bVar1;
@@ -177,41 +179,41 @@ Com_PlayerData_GetArrayBoolByName
   local_38._4_4_ = 0;
   local_38._8_4_ = -1;
   local_38._16_16_ = (undefined1  [16])0x0;
-  if (param_2 == 0) {
+  if (arrayName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x70,
                        ASSERT_TYPE_ASSERT,"(arrayName != ( static_cast< scr_string_t >( 0 ) ))","%s"
                       );
   }
-  if (param_3 == 0) {
+  if (itemName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x71,
                        ASSERT_TYPE_ASSERT,"(itemName != ( static_cast< scr_string_t >( 0 ) ))","%s")
     ;
   }
-  if (param_1->def == (DDLDef *)0x0) {
+  if (buffer->def == (DDLDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x74,
                        ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  LiveStorage_InitializeDDLStateForStatsGroup(param_1->def,(DDLState *)local_38,param_4);
-  uVar2 = SL_GetRawHash(param_2);
+  LiveStorage_InitializeDDLStateForStatsGroup(buffer->def,(DDLState *)local_38,statsGroup);
+  uVar2 = SL_GetRawHash(arrayName);
   bVar1 = DDL_MoveToNameByHash((DDLState *)local_38,(DDLState *)local_38,uVar2,(char *)0x0);
   if (bVar1) {
-    uVar2 = SL_GetRawHash(param_3);
+    uVar2 = SL_GetRawHash(itemName);
     bVar1 = DDL_MoveToNameByHash((DDLState *)local_38,(DDLState *)local_38,uVar2,(char *)0x0);
     if (bVar1) {
-      bVar1 = DDL_GetBool((DDLState *)local_38,param_1);
+      bVar1 = DDL_GetBool((DDLState *)local_38,buffer);
     }
     else {
-      SL_ConvertToString(param_2);
-      SL_ConvertToString(param_3);
+      SL_ConvertToString(arrayName);
+      SL_ConvertToString(itemName);
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee67f0);
       bVar1 = false;
     }
   }
   else {
-    SL_ConvertToString(param_2);
+    SL_ConvertToString(arrayName);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee67a8);
     bVar1 = false;
   }
@@ -225,44 +227,44 @@ Com_PlayerData_GetArrayBoolByName
 
 bool __cdecl
 Com_PlayerData_GetArrayBoolByIndex
-          (DDLContext *param_1,scr_string_t param_2,int param_3,StatsGroup param_4)
+          (DDLContext *buffer,scr_string_t arrayName,int itemIndex,StatsGroup statsGroup)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint nameHash;
   undefined1 local_38 [32];
   
   local_38[0] = false;
   local_38._4_4_ = 0;
   local_38._8_4_ = -1;
   local_38._16_16_ = (undefined1  [16])0x0;
-  if (param_2 == 0) {
+  if (arrayName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x90,
                        ASSERT_TYPE_ASSERT,"(arrayName != ( static_cast< scr_string_t >( 0 ) ))","%s"
                       );
   }
-  if (param_1->def == (DDLDef *)0x0) {
+  if (buffer->def == (DDLDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x93,
                        ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  LiveStorage_InitializeDDLStateForStatsGroup(param_1->def,(DDLState *)local_38,param_4);
-  uVar2 = SL_GetRawHash(param_2);
-  bVar1 = DDL_MoveToNameByHash((DDLState *)local_38,(DDLState *)local_38,uVar2,(char *)0x0);
+  LiveStorage_InitializeDDLStateForStatsGroup(buffer->def,(DDLState *)local_38,statsGroup);
+  nameHash = SL_GetRawHash(arrayName);
+  bVar1 = DDL_MoveToNameByHash((DDLState *)local_38,(DDLState *)local_38,nameHash,(char *)0x0);
   if (bVar1) {
-    bVar1 = DDL_MoveToIndex((DDLState *)local_38,(DDLState *)local_38,param_3);
+    bVar1 = DDL_MoveToIndex((DDLState *)local_38,(DDLState *)local_38,itemIndex);
     if (bVar1) {
-      bVar1 = DDL_GetBool((DDLState *)local_38,param_1);
+      bVar1 = DDL_GetBool((DDLState *)local_38,buffer);
     }
     else {
-      SL_ConvertToString(param_2);
+      SL_ConvertToString(arrayName);
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee68a0);
       bVar1 = false;
     }
   }
   else {
-    SL_ConvertToString(param_2);
+    SL_ConvertToString(arrayName);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee6850);
     bVar1 = false;
   }
@@ -276,8 +278,8 @@ Com_PlayerData_GetArrayBoolByIndex
 
 void __cdecl
 Com_PlayerData_SetArrayBoolByName
-          (DDLContext *param_1,scr_string_t param_2,scr_string_t param_3,bool param_4,
-          StatsGroup param_5)
+          (DDLContext *buffer,scr_string_t arrayName,scr_string_t itemName,bool value,
+          StatsGroup statsGroup)
 
 {
   bool bVar1;
@@ -288,32 +290,32 @@ Com_PlayerData_SetArrayBoolByName
   local_38._4_4_ = 0;
   local_38._8_4_ = -1;
   local_38._16_16_ = (undefined1  [16])0x0;
-  if (param_2 == 0) {
+  if (arrayName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0xaf,
                        ASSERT_TYPE_ASSERT,"(arrayName != ( static_cast< scr_string_t >( 0 ) ))","%s"
                       );
   }
-  if (param_1->def == (DDLDef *)0x0) {
+  if (buffer->def == (DDLDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0xb2,
                        ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  LiveStorage_InitializeDDLStateForStatsGroup(param_1->def,(DDLState *)local_38,param_5);
-  uVar2 = SL_GetRawHash(param_2);
+  LiveStorage_InitializeDDLStateForStatsGroup(buffer->def,(DDLState *)local_38,statsGroup);
+  uVar2 = SL_GetRawHash(arrayName);
   bVar1 = DDL_MoveToNameByHash((DDLState *)local_38,(DDLState *)local_38,uVar2,(char *)0x0);
   if (!bVar1) {
-    SL_ConvertToString(param_2);
+    SL_ConvertToString(arrayName);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee6900);
   }
-  uVar2 = SL_GetRawHash(param_3);
+  uVar2 = SL_GetRawHash(itemName);
   bVar1 = DDL_MoveToNameByHash((DDLState *)local_38,(DDLState *)local_38,uVar2,(char *)0x0);
   if (!bVar1) {
-    SL_ConvertToString(param_2);
-    SL_ConvertToString(param_3);
+    SL_ConvertToString(arrayName);
+    SL_ConvertToString(itemName);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee6960);
   }
-  DDL_SetBool((DDLState *)local_38,param_1,param_4);
+  DDL_SetBool((DDLState *)local_38,buffer,value);
   return;
 }
 
@@ -324,41 +326,41 @@ Com_PlayerData_SetArrayBoolByName
 
 void __cdecl
 Com_PlayerData_SetArrayBoolByIndex
-          (DDLContext *param_1,scr_string_t param_2,int param_3,bool param_4,StatsGroup param_5)
+          (DDLContext *buffer,scr_string_t arrayName,int itemIndex,bool value,StatsGroup statsGroup)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint nameHash;
   undefined1 local_38 [32];
   
   local_38[0] = false;
   local_38._4_4_ = 0;
   local_38._8_4_ = -1;
   local_38._16_16_ = (undefined1  [16])0x0;
-  if (param_2 == 0) {
+  if (arrayName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",200,
                        ASSERT_TYPE_ASSERT,"(arrayName != ( static_cast< scr_string_t >( 0 ) ))","%s"
                       );
   }
-  if (param_1->def == (DDLDef *)0x0) {
+  if (buffer->def == (DDLDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0xcb,
                        ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  LiveStorage_InitializeDDLStateForStatsGroup(param_1->def,(DDLState *)local_38,param_5);
-  uVar2 = SL_GetRawHash(param_2);
-  bVar1 = DDL_MoveToNameByHash((DDLState *)local_38,(DDLState *)local_38,uVar2,(char *)0x0);
+  LiveStorage_InitializeDDLStateForStatsGroup(buffer->def,(DDLState *)local_38,statsGroup);
+  nameHash = SL_GetRawHash(arrayName);
+  bVar1 = DDL_MoveToNameByHash((DDLState *)local_38,(DDLState *)local_38,nameHash,(char *)0x0);
   if (!bVar1) {
-    SL_ConvertToString(param_2);
+    SL_ConvertToString(arrayName);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee6850);
   }
-  bVar1 = DDL_MoveToIndex((DDLState *)local_38,(DDLState *)local_38,param_3);
+  bVar1 = DDL_MoveToIndex((DDLState *)local_38,(DDLState *)local_38,itemIndex);
   if (!bVar1) {
-    SL_ConvertToString(param_2);
+    SL_ConvertToString(arrayName);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee68a0);
   }
-  DDL_SetBool((DDLState *)local_38,param_1,param_4);
+  DDL_SetBool((DDLState *)local_38,buffer,value);
   return;
 }
 
@@ -369,7 +371,7 @@ Com_PlayerData_SetArrayBoolByIndex
 
 int __cdecl
 Com_PlayerData_GetArrayIntByName
-          (DDLContext *param_1,scr_string_t param_2,scr_string_t param_3,StatsGroup param_4)
+          (DDLContext *buffer,scr_string_t arrayName,scr_string_t itemName,StatsGroup statsGroup)
 
 {
   bool bVar1;
@@ -381,41 +383,41 @@ Com_PlayerData_GetArrayIntByName
   local_38._4_4_ = 0;
   local_38._8_4_ = -1;
   local_38._16_16_ = (undefined1  [16])0x0;
-  if (param_2 == 0) {
+  if (arrayName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0xe2,
                        ASSERT_TYPE_ASSERT,"(arrayName != ( static_cast< scr_string_t >( 0 ) ))","%s"
                       );
   }
-  if (param_3 == 0) {
+  if (itemName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0xe3,
                        ASSERT_TYPE_ASSERT,"(itemName != ( static_cast< scr_string_t >( 0 ) ))","%s")
     ;
   }
-  if (param_1->def == (DDLDef *)0x0) {
+  if (buffer->def == (DDLDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0xe6,
                        ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  LiveStorage_InitializeDDLStateForStatsGroup(param_1->def,(DDLState *)local_38,param_4);
-  uVar2 = SL_GetRawHash(param_2);
+  LiveStorage_InitializeDDLStateForStatsGroup(buffer->def,(DDLState *)local_38,statsGroup);
+  uVar2 = SL_GetRawHash(arrayName);
   bVar1 = DDL_MoveToNameByHash((DDLState *)local_38,(DDLState *)local_38,uVar2,(char *)0x0);
   if (bVar1) {
-    uVar2 = SL_GetRawHash(param_3);
+    uVar2 = SL_GetRawHash(itemName);
     bVar1 = DDL_MoveToNameByHash((DDLState *)local_38,(DDLState *)local_38,uVar2,(char *)0x0);
     if (bVar1) {
-      iVar3 = DDL_GetInt((DDLState *)local_38,param_1);
+      iVar3 = DDL_GetInt((DDLState *)local_38,buffer);
     }
     else {
-      SL_ConvertToString(param_2);
-      SL_ConvertToString(param_3);
+      SL_ConvertToString(arrayName);
+      SL_ConvertToString(itemName);
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee6a10);
       iVar3 = 0;
     }
   }
   else {
-    SL_ConvertToString(param_2);
+    SL_ConvertToString(arrayName);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee69c0);
     iVar3 = 0;
   }
@@ -429,49 +431,49 @@ Com_PlayerData_GetArrayIntByName
 
 int __cdecl
 Com_PlayerData_GetArrayIntByIndex
-          (DDLContext *param_1,scr_string_t param_2,int param_3,StatsGroup param_4)
+          (DDLContext *buffer,scr_string_t arrayName,int itemIndex,StatsGroup statsGroup)
 
 {
   bool bVar1;
-  uint uVar2;
-  int iVar3;
+  uint nameHash;
+  int iVar2;
   undefined1 local_38 [32];
   
   local_38[0] = false;
   local_38._4_4_ = 0;
   local_38._8_4_ = -1;
   local_38._16_16_ = (undefined1  [16])0x0;
-  if (param_2 == 0) {
+  if (arrayName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x103,
                        ASSERT_TYPE_ASSERT,"(arrayName != ( static_cast< scr_string_t >( 0 ) ))","%s"
                       );
   }
-  if (param_1->def == (DDLDef *)0x0) {
+  if (buffer->def == (DDLDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x106,
                        ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  LiveStorage_InitializeDDLStateForStatsGroup(param_1->def,(DDLState *)local_38,param_4);
-  uVar2 = SL_GetRawHash(param_2);
-  bVar1 = DDL_MoveToNameByHash((DDLState *)local_38,(DDLState *)local_38,uVar2,(char *)0x0);
+  LiveStorage_InitializeDDLStateForStatsGroup(buffer->def,(DDLState *)local_38,statsGroup);
+  nameHash = SL_GetRawHash(arrayName);
+  bVar1 = DDL_MoveToNameByHash((DDLState *)local_38,(DDLState *)local_38,nameHash,(char *)0x0);
   if (bVar1) {
-    bVar1 = DDL_MoveToIndex((DDLState *)local_38,(DDLState *)local_38,param_3);
+    bVar1 = DDL_MoveToIndex((DDLState *)local_38,(DDLState *)local_38,itemIndex);
     if (bVar1) {
-      iVar3 = DDL_GetInt((DDLState *)local_38,param_1);
+      iVar2 = DDL_GetInt((DDLState *)local_38,buffer);
     }
     else {
-      SL_ConvertToString(param_2);
+      SL_ConvertToString(arrayName);
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee68a0);
-      iVar3 = 0;
+      iVar2 = 0;
     }
   }
   else {
-    SL_ConvertToString(param_2);
+    SL_ConvertToString(arrayName);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee6a70);
-    iVar3 = 0;
+    iVar2 = 0;
   }
-  return iVar3;
+  return iVar2;
 }
 
 
@@ -481,8 +483,8 @@ Com_PlayerData_GetArrayIntByIndex
 
 void __cdecl
 Com_PlayerData_SetArrayIntByName
-          (DDLContext *param_1,scr_string_t param_2,scr_string_t param_3,int param_4,
-          StatsGroup param_5)
+          (DDLContext *buffer,scr_string_t arrayName,scr_string_t itemName,int value,
+          StatsGroup statsGroup)
 
 {
   bool bVar1;
@@ -493,32 +495,32 @@ Com_PlayerData_SetArrayIntByName
   local_38._4_4_ = 0;
   local_38._8_4_ = -1;
   local_38._16_16_ = (undefined1  [16])0x0;
-  if (param_2 == 0) {
+  if (arrayName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x121,
                        ASSERT_TYPE_ASSERT,"(arrayName != ( static_cast< scr_string_t >( 0 ) ))","%s"
                       );
   }
-  if (param_1->def == (DDLDef *)0x0) {
+  if (buffer->def == (DDLDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x124,
                        ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  LiveStorage_InitializeDDLStateForStatsGroup(param_1->def,(DDLState *)local_38,param_5);
-  uVar2 = SL_GetRawHash(param_2);
+  LiveStorage_InitializeDDLStateForStatsGroup(buffer->def,(DDLState *)local_38,statsGroup);
+  uVar2 = SL_GetRawHash(arrayName);
   bVar1 = DDL_MoveToNameByHash((DDLState *)local_38,(DDLState *)local_38,uVar2,(char *)0x0);
   if (!bVar1) {
-    SL_ConvertToString(param_2);
+    SL_ConvertToString(arrayName);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee6850);
   }
-  uVar2 = SL_GetRawHash(param_3);
+  uVar2 = SL_GetRawHash(itemName);
   bVar1 = DDL_MoveToNameByHash((DDLState *)local_38,(DDLState *)local_38,uVar2,(char *)0x0);
   if (!bVar1) {
-    SL_ConvertToString(param_2);
-    SL_ConvertToString(param_3);
+    SL_ConvertToString(arrayName);
+    SL_ConvertToString(itemName);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee6960);
   }
-  DDL_SetInt((DDLState *)local_38,param_1,param_4);
+  DDL_SetInt((DDLState *)local_38,buffer,value);
   return;
 }
 
@@ -529,41 +531,41 @@ Com_PlayerData_SetArrayIntByName
 
 void __cdecl
 Com_PlayerData_SetArrayIntByIndex
-          (DDLContext *param_1,scr_string_t param_2,int param_3,int param_4,StatsGroup param_5)
+          (DDLContext *buffer,scr_string_t arrayName,int itemIndex,int value,StatsGroup statsGroup)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint nameHash;
   undefined1 local_38 [32];
   
   local_38[0] = false;
   local_38._4_4_ = 0;
   local_38._8_4_ = -1;
   local_38._16_16_ = (undefined1  [16])0x0;
-  if (param_2 == 0) {
+  if (arrayName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x13a,
                        ASSERT_TYPE_ASSERT,"(arrayName != ( static_cast< scr_string_t >( 0 ) ))","%s"
                       );
   }
-  if (param_1->def == (DDLDef *)0x0) {
+  if (buffer->def == (DDLDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x13d,
                        ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  LiveStorage_InitializeDDLStateForStatsGroup(param_1->def,(DDLState *)local_38,param_5);
-  uVar2 = SL_GetRawHash(param_2);
-  bVar1 = DDL_MoveToNameByHash((DDLState *)local_38,(DDLState *)local_38,uVar2,(char *)0x0);
+  LiveStorage_InitializeDDLStateForStatsGroup(buffer->def,(DDLState *)local_38,statsGroup);
+  nameHash = SL_GetRawHash(arrayName);
+  bVar1 = DDL_MoveToNameByHash((DDLState *)local_38,(DDLState *)local_38,nameHash,(char *)0x0);
   if (!bVar1) {
-    SL_ConvertToString(param_2);
+    SL_ConvertToString(arrayName);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee6850);
   }
-  bVar1 = DDL_MoveToIndex((DDLState *)local_38,(DDLState *)local_38,param_3);
+  bVar1 = DDL_MoveToIndex((DDLState *)local_38,(DDLState *)local_38,itemIndex);
   if (!bVar1) {
-    SL_ConvertToString(param_2);
+    SL_ConvertToString(arrayName);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee6ac0);
   }
-  DDL_SetInt((DDLState *)local_38,param_1,param_4);
+  DDL_SetInt((DDLState *)local_38,buffer,value);
   return;
 }
 
@@ -574,49 +576,49 @@ Com_PlayerData_SetArrayIntByIndex
 
 char * __cdecl
 Com_PlayerData_GetArrayStringByIndex
-          (DDLContext *param_1,scr_string_t param_2,int param_3,StatsGroup param_4)
+          (DDLContext *buffer,scr_string_t arrayName,int itemIndex,StatsGroup statsGroup)
 
 {
   bool bVar1;
-  uint uVar2;
-  char *pcVar3;
+  uint nameHash;
+  char *pcVar2;
   undefined1 local_38 [32];
   
   local_38[0] = false;
   local_38._4_4_ = 0;
   local_38._8_4_ = -1;
   local_38._16_16_ = (undefined1  [16])0x0;
-  if (param_2 == 0) {
+  if (arrayName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x153,
                        ASSERT_TYPE_ASSERT,"(arrayName != ( static_cast< scr_string_t >( 0 ) ))","%s"
                       );
   }
-  if (param_1->def == (DDLDef *)0x0) {
+  if (buffer->def == (DDLDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x156,
                        ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  LiveStorage_InitializeDDLStateForStatsGroup(param_1->def,(DDLState *)local_38,param_4);
-  uVar2 = SL_GetRawHash(param_2);
-  bVar1 = DDL_MoveToNameByHash((DDLState *)local_38,(DDLState *)local_38,uVar2,(char *)0x0);
+  LiveStorage_InitializeDDLStateForStatsGroup(buffer->def,(DDLState *)local_38,statsGroup);
+  nameHash = SL_GetRawHash(arrayName);
+  bVar1 = DDL_MoveToNameByHash((DDLState *)local_38,(DDLState *)local_38,nameHash,(char *)0x0);
   if (bVar1) {
-    bVar1 = DDL_MoveToIndex((DDLState *)local_38,(DDLState *)local_38,param_3);
+    bVar1 = DDL_MoveToIndex((DDLState *)local_38,(DDLState *)local_38,itemIndex);
     if (bVar1) {
-      pcVar3 = DDL_GetString((DDLState *)local_38,param_1);
+      pcVar2 = DDL_GetString((DDLState *)local_38,buffer);
     }
     else {
-      SL_ConvertToString(param_2);
+      SL_ConvertToString(arrayName);
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee68a0);
-      pcVar3 = (char *)0x0;
+      pcVar2 = (char *)0x0;
     }
   }
   else {
-    SL_ConvertToString(param_2);
+    SL_ConvertToString(arrayName);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ee6a70);
-    pcVar3 = (char *)0x0;
+    pcVar2 = (char *)0x0;
   }
-  return pcVar3;
+  return pcVar2;
 }
 
 
@@ -729,16 +731,16 @@ StatsGroup __cdecl Com_PlayerData_GetLoadoutStatsGroupForGameMode(void)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-char * __cdecl Com_PlayerData_GetStatsGroupPropertyName(StatsGroup param_1)
+char * __cdecl Com_PlayerData_GetStatsGroupPropertyName(StatsGroup group)
 
 {
-  if (STATSGROUP_NONGAME < param_1) {
+  if (STATSGROUP_NONGAME < group) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x1b4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( group ) < (unsigned)( STATSGROUP_COUNT )",
                        "group doesn\'t index STATSGROUP_COUNT\n\t%i not in [0, %i)");
   }
-  return (s_statsGroupData[(int)param_1].ddlState.member)->name;
+  return (s_statsGroupData[(int)group].ddlState.member)->name;
 }
 
 
@@ -749,15 +751,15 @@ char * __cdecl Com_PlayerData_GetStatsGroupPropertyName(StatsGroup param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-char * __cdecl Com_PlayerData_GetWeaponNameFromIndex(int param_1)
+char * __cdecl Com_PlayerData_GetWeaponNameFromIndex(int weaponIndex)
 
 {
   bool bVar1;
-  StatsGroup SVar2;
-  DDLType DVar3;
-  DDLDef *pDVar4;
-  char *pcVar5;
-  char *pcVar6;
+  StatsGroup statsGroup;
+  DDLType DVar2;
+  DDLDef *def;
+  char *fileName;
+  char *pcVar3;
   undefined1 auStackY_88 [32];
   undefined1 local_48 [32];
   uint local_28;
@@ -770,22 +772,22 @@ char * __cdecl Com_PlayerData_GetWeaponNameFromIndex(int param_1)
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_88;
   local_48._16_16_ = (undefined1  [16])0x0;
-  pcVar6 = "";
+  pcVar3 = "";
   local_48[0] = false;
   local_48._4_4_ = 0;
   local_48._8_4_ = -1;
-  SVar2 = Com_PlayerData_GetLoadoutStatsGroupForGameMode();
-  if (SVar2 == STATSGROUP_RANKEDLOADOUTS) {
-    pcVar5 = "ddl/mp/rankedloadouts.ddl";
+  statsGroup = Com_PlayerData_GetLoadoutStatsGroupForGameMode();
+  if (statsGroup == STATSGROUP_RANKEDLOADOUTS) {
+    fileName = "ddl/mp/rankedloadouts.ddl";
   }
   else {
-    if (SVar2 != STATSGROUP_PRIVATELOADOUTS) {
-      return pcVar6;
+    if (statsGroup != STATSGROUP_PRIVATELOADOUTS) {
+      return pcVar3;
     }
-    pcVar5 = "ddl/mp/privateloadouts.ddl";
+    fileName = "ddl/mp/privateloadouts.ddl";
   }
-  pDVar4 = Com_DDL_LoadAsset(pcVar5);
-  LiveStorage_InitializeDDLStateForStatsGroup(pDVar4,(DDLState *)local_48,SVar2);
+  def = Com_DDL_LoadAsset(fileName);
+  LiveStorage_InitializeDDLStateForStatsGroup(def,(DDLState *)local_48,statsGroup);
   local_28 = SL_GetRawHash(scr_const.squadMembers);
   local_24 = SL_GetRawHash(scr_const.loadouts);
   local_20 = 0;
@@ -793,8 +795,8 @@ char * __cdecl Com_PlayerData_GetWeaponNameFromIndex(int param_1)
   local_18 = 0;
   local_14 = SL_GetRawHash(scr_const.weapon);
   bVar1 = DDL_MoveToPathByHash((DDLState *)local_48,(DDLState *)local_48,6,&local_28);
-  if ((bVar1) && (DVar3 = DDL_GetType((DDLState *)local_48), DVar3 != DDL_BYTE_TYPE)) {
-    if ((uint)pDVar4->enumCount <= (uint)*(int *)(local_48._16_8_ + 0x1c)) {
+  if ((bVar1) && (DVar2 = DDL_GetType((DDLState *)local_48), DVar2 != DDL_BYTE_TYPE)) {
+    if ((uint)def->enumCount <= (uint)*(int *)(local_48._16_8_ + 0x1c)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x1d7,
                          ASSERT_TYPE_ASSERT,
@@ -802,9 +804,9 @@ char * __cdecl Com_PlayerData_GetWeaponNameFromIndex(int param_1)
                          "state.member->externalIndex doesn\'t index def->enumCount\n\t%i not in [0, %i)"
                         );
     }
-    pcVar6 = pDVar4->enumList[*(int *)(local_48._16_8_ + 0x1c)].members[param_1];
+    pcVar3 = def->enumList[*(int *)(local_48._16_8_ + 0x1c)].members[weaponIndex];
   }
-  return pcVar6;
+  return pcVar3;
 }
 
 
@@ -815,15 +817,15 @@ char * __cdecl Com_PlayerData_GetWeaponNameFromIndex(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-char * __cdecl Com_PlayerData_GetCamoNameFromIndex(int param_1)
+char * __cdecl Com_PlayerData_GetCamoNameFromIndex(int camoIndex)
 
 {
   bool bVar1;
-  StatsGroup SVar2;
-  DDLType DVar3;
-  DDLDef *pDVar4;
-  char *pcVar5;
-  char *pcVar6;
+  StatsGroup statsGroup;
+  DDLType DVar2;
+  DDLDef *def;
+  char *fileName;
+  char *pcVar3;
   undefined1 auStackY_88 [32];
   undefined1 local_48 [32];
   uint local_28;
@@ -836,22 +838,22 @@ char * __cdecl Com_PlayerData_GetCamoNameFromIndex(int param_1)
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_88;
   local_48._16_16_ = (undefined1  [16])0x0;
-  pcVar6 = "";
+  pcVar3 = "";
   local_48[0] = false;
   local_48._4_4_ = 0;
   local_48._8_4_ = -1;
-  SVar2 = Com_PlayerData_GetLoadoutStatsGroupForGameMode();
-  if (SVar2 == STATSGROUP_RANKEDLOADOUTS) {
-    pcVar5 = "ddl/mp/rankedloadouts.ddl";
+  statsGroup = Com_PlayerData_GetLoadoutStatsGroupForGameMode();
+  if (statsGroup == STATSGROUP_RANKEDLOADOUTS) {
+    fileName = "ddl/mp/rankedloadouts.ddl";
   }
   else {
-    if (SVar2 != STATSGROUP_PRIVATELOADOUTS) {
-      return pcVar6;
+    if (statsGroup != STATSGROUP_PRIVATELOADOUTS) {
+      return pcVar3;
     }
-    pcVar5 = "ddl/mp/privateloadouts.ddl";
+    fileName = "ddl/mp/privateloadouts.ddl";
   }
-  pDVar4 = Com_DDL_LoadAsset(pcVar5);
-  LiveStorage_InitializeDDLStateForStatsGroup(pDVar4,(DDLState *)local_48,SVar2);
+  def = Com_DDL_LoadAsset(fileName);
+  LiveStorage_InitializeDDLStateForStatsGroup(def,(DDLState *)local_48,statsGroup);
   local_28 = SL_GetRawHash(scr_const.squadMembers);
   local_24 = SL_GetRawHash(scr_const.loadouts);
   local_20 = 0;
@@ -859,8 +861,8 @@ char * __cdecl Com_PlayerData_GetCamoNameFromIndex(int param_1)
   local_18 = 0;
   local_14 = SL_GetRawHash(scr_const.camo);
   bVar1 = DDL_MoveToPathByHash((DDLState *)local_48,(DDLState *)local_48,6,&local_28);
-  if ((bVar1) && (DVar3 = DDL_GetType((DDLState *)local_48), DVar3 != DDL_BYTE_TYPE)) {
-    if ((uint)pDVar4->enumCount <= (uint)*(int *)(local_48._16_8_ + 0x1c)) {
+  if ((bVar1) && (DVar2 = DDL_GetType((DDLState *)local_48), DVar2 != DDL_BYTE_TYPE)) {
+    if ((uint)def->enumCount <= (uint)*(int *)(local_48._16_8_ + 0x1c)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x1fe,
                          ASSERT_TYPE_ASSERT,
@@ -868,9 +870,9 @@ char * __cdecl Com_PlayerData_GetCamoNameFromIndex(int param_1)
                          "state.member->externalIndex doesn\'t index def->enumCount\n\t%i not in [0, %i)"
                         );
     }
-    pcVar6 = pDVar4->enumList[*(int *)(local_48._16_8_ + 0x1c)].members[param_1];
+    pcVar3 = def->enumList[*(int *)(local_48._16_8_ + 0x1c)].members[camoIndex];
   }
-  return pcVar6;
+  return pcVar3;
 }
 
 
@@ -959,7 +961,7 @@ char __cdecl Com_PlayerData_GetClientWriteableGroupBitmask(void)
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 void __cdecl
-LiveStorage_InitializeDDLStateForStatsGroup(DDLDef *param_1,DDLState *param_2,StatsGroup param_3)
+LiveStorage_InitializeDDLStateForStatsGroup(DDLDef *def,DDLState *state,StatsGroup statsGroup)
 
 {
   StatsGroupData *pSVar1;
@@ -972,54 +974,54 @@ LiveStorage_InitializeDDLStateForStatsGroup(DDLDef *param_1,DDLState *param_2,St
   DDLState *pDVar8;
   DDLState local_28;
   
-  if (param_1 == (DDLDef *)0x0) {
+  if (def == (DDLDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x24f,
                        ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  if (param_2 == (DDLState *)0x0) {
+  if (state == (DDLState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x250,
                        ASSERT_TYPE_ASSERT,"(state)","%s");
   }
-  if ((param_3 == STATSGROUP_IGNORE) || ((g_useStatsGroups->current).enabled == false)) {
-    pDVar8 = DDL_GetRootState(&local_28,param_1);
+  if ((statsGroup == STATSGROUP_IGNORE) || ((g_useStatsGroups->current).enabled == false)) {
+    pDVar8 = DDL_GetRootState(&local_28,def);
     uVar4 = *(undefined3 *)&pDVar8->field_0x1;
     iVar5 = pDVar8->offset;
     iVar6 = pDVar8->arrayIndex;
     uVar7 = *(undefined4 *)&pDVar8->field_0xc;
     pDVar2 = pDVar8->member;
     pDVar3 = pDVar8->ddlDef;
-    param_2->isValid = pDVar8->isValid;
-    *(undefined3 *)&param_2->field_0x1 = uVar4;
-    param_2->offset = iVar5;
-    param_2->arrayIndex = iVar6;
-    *(undefined4 *)&param_2->field_0xc = uVar7;
-    param_2->member = pDVar2;
-    param_2->ddlDef = pDVar3;
+    state->isValid = pDVar8->isValid;
+    *(undefined3 *)&state->field_0x1 = uVar4;
+    state->offset = iVar5;
+    state->arrayIndex = iVar6;
+    *(undefined4 *)&state->field_0xc = uVar7;
+    state->member = pDVar2;
+    state->ddlDef = pDVar3;
   }
   else {
-    pSVar1 = s_statsGroupData + (int)param_3;
+    pSVar1 = s_statsGroupData + (int)statsGroup;
     uVar4 = *(undefined3 *)&(pSVar1->ddlState).field_0x1;
     iVar5 = (pSVar1->ddlState).offset;
-    iVar6 = s_statsGroupData[(int)param_3].ddlState.arrayIndex;
-    uVar7 = *(undefined4 *)&s_statsGroupData[(int)param_3].ddlState.field_0xc;
-    pDVar2 = s_statsGroupData[(int)param_3].ddlState.member;
-    pDVar3 = s_statsGroupData[(int)param_3].ddlState.ddlDef;
-    param_2->isValid = (pSVar1->ddlState).isValid;
-    *(undefined3 *)&param_2->field_0x1 = uVar4;
-    param_2->offset = iVar5;
-    param_2->arrayIndex = iVar6;
-    *(undefined4 *)&param_2->field_0xc = uVar7;
-    param_2->member = pDVar2;
-    param_2->ddlDef = pDVar3;
-    if (param_2->ddlDef != param_1) {
+    iVar6 = s_statsGroupData[(int)statsGroup].ddlState.arrayIndex;
+    uVar7 = *(undefined4 *)&s_statsGroupData[(int)statsGroup].ddlState.field_0xc;
+    pDVar2 = s_statsGroupData[(int)statsGroup].ddlState.member;
+    pDVar3 = s_statsGroupData[(int)statsGroup].ddlState.ddlDef;
+    state->isValid = (pSVar1->ddlState).isValid;
+    *(undefined3 *)&state->field_0x1 = uVar4;
+    state->offset = iVar5;
+    state->arrayIndex = iVar6;
+    *(undefined4 *)&state->field_0xc = uVar7;
+    state->member = pDVar2;
+    state->ddlDef = pDVar3;
+    if (state->ddlDef != def) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x25a,
                          ASSERT_TYPE_ASSERT,"(state->ddlDef == def)",
                          "%s\n\tplayerdata.ddl has moved locations in memory.");
     }
-    param_2->ddlDef = param_1;
+    state->ddlDef = def;
   }
   return;
 }
@@ -1043,12 +1045,13 @@ void __cdecl Com_PlayerData_RegisterDvars(void)
 // 140F68900  Com_PlayerData_SetupPacketValuesForStatsGroup  (qcommon/com_player_data.cpp:623)
 
 void __cdecl
-Com_PlayerData_SetupPacketValuesForStatsGroup(StatsBlobId param_1,int param_2,uint *param_3)
+Com_PlayerData_SetupPacketValuesForStatsGroup
+          (StatsBlobId statsBlobId,int maxPackets,uint *offsetValue)
 
 {
   undefined1 auVar1 [16];
   
-  if (STATS_BLOB_NONGAME < param_1) {
+  if (STATS_BLOB_NONGAME < statsBlobId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x270,
                        ASSERT_TYPE_ASSERT,
@@ -1057,10 +1060,10 @@ Com_PlayerData_SetupPacketValuesForStatsGroup(StatsBlobId param_1,int param_2,ui
                        "statsBlobId doesn\'t index ARRAY_COUNT( s_statsBlobData )\n\t%i not in [0, %i)"
                       );
   }
-  s_statsBlobData[(int)param_1].bitmask = 0;
-  s_statsBlobData[(int)param_1].maxStatPackets = param_2;
-  s_statsBlobData[(int)param_1].bitoffset = *param_3;
-  if (0x36 < *param_3 + param_2) {
+  s_statsBlobData[(int)statsBlobId].bitmask = 0;
+  s_statsBlobData[(int)statsBlobId].maxStatPackets = maxPackets;
+  s_statsBlobData[(int)statsBlobId].bitoffset = *offsetValue;
+  if (0x36 < *offsetValue + maxPackets) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x278,
                        ASSERT_TYPE_ASSERT,"(( offsetValue + maxPackets ) <= 54u)",
@@ -1068,9 +1071,9 @@ Com_PlayerData_SetupPacketValuesForStatsGroup(StatsBlobId param_1,int param_2,ui
                       );
   }
   auVar1 = vroundss_avx(ZEXT816(0) << 0x40,
-                        ZEXT416((uint)((float)s_statsBlobData[(int)param_1].dataSize * 0.0008038585)
-                               ),2);
-  if (param_2 < (int)auVar1._0_4_) {
+                        ZEXT416((uint)((float)s_statsBlobData[(int)statsBlobId].dataSize *
+                                      0.0008038585)),2);
+  if (maxPackets < (int)auVar1._0_4_) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x279,
                        ASSERT_TYPE_ASSERT,
@@ -1079,9 +1082,10 @@ Com_PlayerData_SetupPacketValuesForStatsGroup(StatsBlobId param_1,int param_2,ui
                        "%s\n\tStats data did not fit into %d fragmented packets. Increase the stat packet data for blob %d"
                       );
   }
-  s_statsBlobData[(int)param_1].bitmask =
-       (1L << ((byte)*param_3 + (char)param_2 & 0x3f)) - 1U ^ (1L << ((byte)*param_3 & 0x3f)) - 1U;
-  *param_3 = *param_3 + param_2;
+  s_statsBlobData[(int)statsBlobId].bitmask =
+       (1L << ((byte)*offsetValue + (char)maxPackets & 0x3f)) - 1U ^
+       (1L << ((byte)*offsetValue & 0x3f)) - 1U;
+  *offsetValue = *offsetValue + maxPackets;
   return;
 }
 
@@ -1447,7 +1451,7 @@ void __cdecl Com_PlayerData_CacheStatsGroupData(void)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-StatsGroup __cdecl Com_PlayerData_FindStatsGroupByHash(uint param_1)
+StatsGroup __cdecl Com_PlayerData_FindStatsGroupByHash(uint hashName)
 
 {
   uint *puVar1;
@@ -1456,7 +1460,7 @@ StatsGroup __cdecl Com_PlayerData_FindStatsGroupByHash(uint param_1)
   SVar2 = STATSGROUP_FIRST;
   puVar1 = &s_statsGroupData[0].hashName;
   do {
-    if (*puVar1 == param_1) {
+    if (*puVar1 == hashName) {
       return SVar2;
     }
     SVar2 = SVar2 + STATSGROUP_COOP;
@@ -1470,7 +1474,7 @@ StatsGroup __cdecl Com_PlayerData_FindStatsGroupByHash(uint param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-StatsGroup __cdecl Com_PlayerData_FindStatsGroupByByteOffset(uint param_1)
+StatsGroup __cdecl Com_PlayerData_FindStatsGroupByByteOffset(uint byteOffset)
 
 {
   uint *puVar1;
@@ -1478,8 +1482,8 @@ StatsGroup __cdecl Com_PlayerData_FindStatsGroupByByteOffset(uint param_1)
   
   puVar1 = &s_statsBlobData[0].statsSize;
   iVar2 = 0;
-  while ((param_1 < ((StatsBlobData *)(puVar1 + -1))->statsOffset ||
-         (((StatsBlobData *)(puVar1 + -1))->statsOffset + *puVar1 <= param_1))) {
+  while ((byteOffset < ((StatsBlobData *)(puVar1 + -1))->statsOffset ||
+         (((StatsBlobData *)(puVar1 + -1))->statsOffset + *puVar1 <= byteOffset))) {
     iVar2 = iVar2 + 1;
     puVar1 = puVar1 + 8;
     if (5 < iVar2) {
@@ -1511,17 +1515,17 @@ StatsGroup __cdecl Com_PlayerData_FindStatsGroupByByteOffset(uint param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-DDLDef * __cdecl Com_PlayerData_GetDefForStatsGroup(StatsGroup param_1)
+DDLDef * __cdecl Com_PlayerData_GetDefForStatsGroup(StatsGroup statsGroup)
 
 {
-  if (STATSGROUP_NONGAME < param_1) {
+  if (STATSGROUP_NONGAME < statsGroup) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x38f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( statsGroup ) < (unsigned)( STATSGROUP_COUNT )",
                        "statsGroup doesn\'t index STATSGROUP_COUNT\n\t%i not in [0, %i)");
   }
-  return s_statsGroupData[(int)param_1].ddlState.ddlDef;
+  return s_statsGroupData[(int)statsGroup].ddlState.ddlDef;
 }
 
 
@@ -1529,17 +1533,17 @@ DDLDef * __cdecl Com_PlayerData_GetDefForStatsGroup(StatsGroup param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-uint __cdecl Com_PlayerData_GetDefSizeForStatsGroup(StatsGroup param_1)
+uint __cdecl Com_PlayerData_GetDefSizeForStatsGroup(StatsGroup statsGroup)
 
 {
-  if (STATSGROUP_NONGAME < param_1) {
+  if (STATSGROUP_NONGAME < statsGroup) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x38f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( statsGroup ) < (unsigned)( STATSGROUP_COUNT )",
                        "statsGroup doesn\'t index STATSGROUP_COUNT\n\t%i not in [0, %i)");
   }
-  return (s_statsGroupData[(int)param_1].ddlState.ddlDef)->byteSize;
+  return (s_statsGroupData[(int)statsGroup].ddlState.ddlDef)->byteSize;
 }
 
 
@@ -1547,10 +1551,10 @@ uint __cdecl Com_PlayerData_GetDefSizeForStatsGroup(StatsGroup param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-StatsBlobId __cdecl Com_PlayerData_GetStatsBlob(StatsGroup param_1)
+StatsBlobId __cdecl Com_PlayerData_GetStatsBlob(StatsGroup statsGroup)
 
 {
-  switch(param_1) {
+  switch(statsGroup) {
   case STATSGROUP_FIRST:
     return STATS_BLOB_MP;
   case STATSGROUP_COOP:
@@ -1575,10 +1579,10 @@ StatsBlobId __cdecl Com_PlayerData_GetStatsBlob(StatsGroup param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-StatsGroup __cdecl Com_PlayerData_GetPrimaryStatsGroup(StatsBlobId param_1)
+StatsGroup __cdecl Com_PlayerData_GetPrimaryStatsGroup(StatsBlobId statsBlob)
 
 {
-  switch(param_1) {
+  switch(statsBlob) {
   case STATS_BLOB_COMMON:
     return STATSGROUP_COMMON;
   case STATS_BLOB_MP:
@@ -1603,12 +1607,12 @@ StatsGroup __cdecl Com_PlayerData_GetPrimaryStatsGroup(StatsBlobId param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-uint __cdecl Com_PlayerData_GetStatsGroupOffset(StatsGroup param_1)
+uint __cdecl Com_PlayerData_GetStatsGroupOffset(StatsGroup statsGroup)
 
 {
   StatsBlobId SVar1;
   
-  SVar1 = Com_PlayerData_GetStatsBlob(param_1);
+  SVar1 = Com_PlayerData_GetStatsBlob(statsGroup);
   if (STATS_BLOB_NONGAME < SVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x3f0,
@@ -1623,12 +1627,12 @@ uint __cdecl Com_PlayerData_GetStatsGroupOffset(StatsGroup param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-uint __cdecl Com_PlayerData_GetStatsGroupSize(StatsGroup param_1)
+uint __cdecl Com_PlayerData_GetStatsGroupSize(StatsGroup statsGroup)
 
 {
   StatsBlobId SVar1;
   
-  SVar1 = Com_PlayerData_GetStatsBlob(param_1);
+  SVar1 = Com_PlayerData_GetStatsBlob(statsGroup);
   if (STATS_BLOB_NONGAME < SVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x3f8,
@@ -1643,12 +1647,12 @@ uint __cdecl Com_PlayerData_GetStatsGroupSize(StatsGroup param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-uint __cdecl Com_PlayerData_GetStatsGroupMaxPackets(StatsGroup param_1)
+uint __cdecl Com_PlayerData_GetStatsGroupMaxPackets(StatsGroup statsGroup)
 
 {
   StatsBlobId SVar1;
   
-  SVar1 = Com_PlayerData_GetStatsBlob(param_1);
+  SVar1 = Com_PlayerData_GetStatsBlob(statsGroup);
   if (STATS_BLOB_NONGAME < SVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x3ff,
@@ -1663,12 +1667,12 @@ uint __cdecl Com_PlayerData_GetStatsGroupMaxPackets(StatsGroup param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-uint __cdecl Com_PlayerData_GetStatsGroupDataSize(StatsGroup param_1)
+uint __cdecl Com_PlayerData_GetStatsGroupDataSize(StatsGroup statsGroup)
 
 {
   StatsBlobId SVar1;
   
-  SVar1 = Com_PlayerData_GetStatsBlob(param_1);
+  SVar1 = Com_PlayerData_GetStatsBlob(statsGroup);
   if (STATS_BLOB_NONGAME < SVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x415,
@@ -1683,12 +1687,12 @@ uint __cdecl Com_PlayerData_GetStatsGroupDataSize(StatsGroup param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-uint __cdecl Com_PlayerData_GetStatsGroupBitOffset(StatsGroup param_1)
+uint __cdecl Com_PlayerData_GetStatsGroupBitOffset(StatsGroup statsGroup)
 
 {
   StatsBlobId SVar1;
   
-  SVar1 = Com_PlayerData_GetStatsBlob(param_1);
+  SVar1 = Com_PlayerData_GetStatsBlob(statsGroup);
   if (STATS_BLOB_NONGAME < SVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x406,
@@ -1703,12 +1707,12 @@ uint __cdecl Com_PlayerData_GetStatsGroupBitOffset(StatsGroup param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-ulong64 __cdecl Com_PlayerData_GetStatsGroupBitmask(StatsGroup param_1)
+ulong64 __cdecl Com_PlayerData_GetStatsGroupBitmask(StatsGroup statsGroup)
 
 {
   StatsBlobId SVar1;
   
-  SVar1 = Com_PlayerData_GetStatsBlob(param_1);
+  SVar1 = Com_PlayerData_GetStatsBlob(statsGroup);
   if (STATS_BLOB_NONGAME < SVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x40d,
@@ -1721,91 +1725,91 @@ ulong64 __cdecl Com_PlayerData_GetStatsGroupBitmask(StatsGroup param_1)
 
 // 140F678A0  Com_PlayerData_GetStatsBlobOffset  (qcommon/com_player_data.cpp:1007)
 
-uint __cdecl Com_PlayerData_GetStatsBlobOffset(StatsBlobId param_1)
+uint __cdecl Com_PlayerData_GetStatsBlobOffset(StatsBlobId statsBlob)
 
 {
-  if (STATS_BLOB_NONGAME < param_1) {
+  if (STATS_BLOB_NONGAME < statsBlob) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x3f0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( statsBlob ) < (unsigned)( STATS_BLOB_COUNT )"
                        ,"statsBlob doesn\'t index STATS_BLOB_COUNT\n\t%i not in [0, %i)");
   }
-  return s_statsBlobData[(int)param_1].statsOffset;
+  return s_statsBlobData[(int)statsBlob].statsOffset;
 }
 
 
 // 140F67920  Com_PlayerData_GetStatsBlobSize  (qcommon/com_player_data.cpp:1015)
 
-uint __cdecl Com_PlayerData_GetStatsBlobSize(StatsBlobId param_1)
+uint __cdecl Com_PlayerData_GetStatsBlobSize(StatsBlobId statsBlob)
 
 {
-  if (STATS_BLOB_NONGAME < param_1) {
+  if (STATS_BLOB_NONGAME < statsBlob) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x3f8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( statsBlob ) < (unsigned)( STATS_BLOB_COUNT )"
                        ,"statsBlob doesn\'t index STATS_BLOB_COUNT\n\t%i not in [0, %i)");
   }
-  return s_statsBlobData[(int)param_1].statsSize;
+  return s_statsBlobData[(int)statsBlob].statsSize;
 }
 
 
 // 140F67820  Com_PlayerData_GetStatsBlobMaxPackets  (qcommon/com_player_data.cpp:1022)
 
-uint __cdecl Com_PlayerData_GetStatsBlobMaxPackets(StatsBlobId param_1)
+uint __cdecl Com_PlayerData_GetStatsBlobMaxPackets(StatsBlobId statsBlob)
 
 {
-  if (STATS_BLOB_NONGAME < param_1) {
+  if (STATS_BLOB_NONGAME < statsBlob) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x3ff,
                        ASSERT_TYPE_ASSERT,"(unsigned)( statsBlob ) < (unsigned)( STATS_BLOB_COUNT )"
                        ,"statsBlob doesn\'t index STATS_BLOB_COUNT\n\t%i not in [0, %i)");
   }
-  return s_statsBlobData[(int)param_1].maxStatPackets;
+  return s_statsBlobData[(int)statsBlob].maxStatPackets;
 }
 
 
 // 140F676A0  Com_PlayerData_GetStatsBlobBitOffset  (qcommon/com_player_data.cpp:1029)
 
-uint __cdecl Com_PlayerData_GetStatsBlobBitOffset(StatsBlobId param_1)
+uint __cdecl Com_PlayerData_GetStatsBlobBitOffset(StatsBlobId statsBlob)
 
 {
-  if (STATS_BLOB_NONGAME < param_1) {
+  if (STATS_BLOB_NONGAME < statsBlob) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x406,
                        ASSERT_TYPE_ASSERT,"(unsigned)( statsBlob ) < (unsigned)( STATS_BLOB_COUNT )"
                        ,"statsBlob doesn\'t index STATS_BLOB_COUNT\n\t%i not in [0, %i)");
   }
-  return s_statsBlobData[(int)param_1].bitoffset;
+  return s_statsBlobData[(int)statsBlob].bitoffset;
 }
 
 
 // 140F67720  Com_PlayerData_GetStatsBlobBitmask  (qcommon/com_player_data.cpp:1036)
 
-ulong64 __cdecl Com_PlayerData_GetStatsBlobBitmask(StatsBlobId param_1)
+ulong64 __cdecl Com_PlayerData_GetStatsBlobBitmask(StatsBlobId statsBlob)
 
 {
-  if (STATS_BLOB_NONGAME < param_1) {
+  if (STATS_BLOB_NONGAME < statsBlob) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x40d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( statsBlob ) < (unsigned)( STATS_BLOB_COUNT )"
                        ,"statsBlob doesn\'t index STATS_BLOB_COUNT\n\t%i not in [0, %i)");
   }
-  return s_statsBlobData[(int)param_1].bitmask;
+  return s_statsBlobData[(int)statsBlob].bitmask;
 }
 
 
 // 140F677A0  Com_PlayerData_GetStatsBlobDataSize  (qcommon/com_player_data.cpp:1044)
 
-uint __cdecl Com_PlayerData_GetStatsBlobDataSize(StatsBlobId param_1)
+uint __cdecl Com_PlayerData_GetStatsBlobDataSize(StatsBlobId statsBlob)
 
 {
-  if (STATS_BLOB_NONGAME < param_1) {
+  if (STATS_BLOB_NONGAME < statsBlob) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x415,
                        ASSERT_TYPE_ASSERT,"(unsigned)( statsBlob ) < (unsigned)( STATS_BLOB_COUNT )"
                        ,"statsBlob doesn\'t index STATS_BLOB_COUNT\n\t%i not in [0, %i)");
   }
-  return s_statsBlobData[(int)param_1].dataSize;
+  return s_statsBlobData[(int)statsBlob].dataSize;
 }
 
 
@@ -1813,12 +1817,12 @@ uint __cdecl Com_PlayerData_GetStatsBlobDataSize(StatsBlobId param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-uint __cdecl Com_PlayerData_GetRawDataOffset(StatsGroup param_1)
+uint __cdecl Com_PlayerData_GetRawDataOffset(StatsGroup statsGroup)
 
 {
   StatsBlobId SVar1;
   
-  SVar1 = Com_PlayerData_GetStatsBlob(param_1);
+  SVar1 = Com_PlayerData_GetStatsBlob(statsGroup);
   if (STATS_BLOB_NONGAME < SVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x3f0,
@@ -1832,7 +1836,8 @@ uint __cdecl Com_PlayerData_GetRawDataOffset(StatsGroup param_1)
 // 140F67040  Com_PlayerData_GetNextModifiedByte  (qcommon/com_player_data.cpp:1065)
 
 bool __cdecl
-Com_PlayerData_GetNextModifiedByte(uint param_1,uchar *param_2,uint *param_3,uint *param_4)
+Com_PlayerData_GetNextModifiedByte
+          (uint startIndex,uchar *modifiedFlags,uint *outFirstByte,uint *outLastByte)
 
 {
   bool bVar1;
@@ -1847,23 +1852,23 @@ Com_PlayerData_GetNextModifiedByte(uint param_1,uchar *param_2,uint *param_3,uin
   uVar4 = 0;
   uVar5 = 0;
   iVar7 = 0;
-  if (param_1 < 0x1046c) {
+  if (startIndex < 0x1046c) {
     uVar5 = 0;
     do {
-      bVar2 = (byte)param_1 & 7;
-      uVar3 = param_1;
-      if ((int)param_1 < 0) {
-        uVar3 = param_1 + 7;
+      bVar2 = (byte)startIndex & 7;
+      uVar3 = startIndex;
+      if ((int)startIndex < 0) {
+        uVar3 = startIndex + 7;
         bVar2 = bVar2 - 8;
       }
-      if (((byte)(1 << (bVar2 & 0x1f)) & param_2[(int)uVar3 >> 3]) == 0) {
+      if (((byte)(1 << (bVar2 & 0x1f)) & modifiedFlags[(int)uVar3 >> 3]) == 0) {
         if (bVar6 == false) {
-          if (param_2[param_1 >> 3] == '\0') {
-            uVar3 = param_1 & 0xfffffff8;
-            while ((uVar3 < 0x1046c && (param_2[uVar3 >> 3] == '\0'))) {
+          if (modifiedFlags[startIndex >> 3] == '\0') {
+            uVar3 = startIndex & 0xfffffff8;
+            while ((uVar3 < 0x1046c && (modifiedFlags[uVar3 >> 3] == '\0'))) {
               uVar3 = uVar3 + 8;
             }
-            param_1 = uVar3 - 1;
+            startIndex = uVar3 - 1;
           }
         }
         else {
@@ -1872,7 +1877,7 @@ Com_PlayerData_GetNextModifiedByte(uint param_1,uchar *param_2,uint *param_3,uin
         }
       }
       else {
-        uVar3 = param_1;
+        uVar3 = startIndex;
         bVar1 = true;
         if (bVar6 != false) {
           uVar3 = uVar4;
@@ -1880,15 +1885,15 @@ Com_PlayerData_GetNextModifiedByte(uint param_1,uchar *param_2,uint *param_3,uin
         }
         bVar6 = bVar1;
         uVar4 = uVar3;
-        if (0xfe < param_1 - uVar4) break;
+        if (0xfe < startIndex - uVar4) break;
         iVar7 = 0;
-        uVar5 = param_1;
+        uVar5 = startIndex;
       }
-      param_1 = param_1 + 1;
-    } while (param_1 < 0x1046c);
+      startIndex = startIndex + 1;
+    } while (startIndex < 0x1046c);
   }
-  *param_3 = uVar4;
-  *param_4 = uVar5;
+  *outFirstByte = uVar4;
+  *outLastByte = uVar5;
   return bVar6;
 }
 
@@ -1899,7 +1904,7 @@ Com_PlayerData_GetNextModifiedByte(uint param_1,uchar *param_2,uint *param_3,uin
 // global scr_const 14c9b5398 HighGlobal scr_string_t (4)
 // ptradd PTRSUB 14b8e9080 40 1
 
-int __cdecl Com_PlayerData_GetPrestigeLevel(DDLContext *param_1)
+int __cdecl Com_PlayerData_GetPrestigeLevel(DDLContext *buffer)
 
 {
   DDLDef *pDVar1;
@@ -1910,7 +1915,7 @@ int __cdecl Com_PlayerData_GetPrestigeLevel(DDLContext *param_1)
   DDLState local_48;
   DDLState local_28;
   
-  pDVar1 = param_1->def;
+  pDVar1 = buffer->def;
   local_68[0] = false;
   local_68._4_4_ = 0;
   local_68._8_4_ = -1;
@@ -1941,7 +1946,7 @@ int __cdecl Com_PlayerData_GetPrestigeLevel(DDLContext *param_1)
   DDL_MoveToNameByHash((DDLState *)local_68,(DDLState *)local_68,uVar3,(char *)0x0);
   uVar3 = SL_GetRawHash(scr_const.prestige);
   DDL_MoveToNameByHash((DDLState *)local_68,(DDLState *)local_68,uVar3,(char *)0x0);
-  uVar2 = DDL_GetShort((DDLState *)local_68,param_1);
+  uVar2 = DDL_GetShort((DDLState *)local_68,buffer);
   return (int)uVar2;
 }
 
@@ -1951,28 +1956,28 @@ int __cdecl Com_PlayerData_GetPrestigeLevel(DDLContext *param_1)
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall statPacketHeader_t::SerializeToMsg(statPacketHeader_t *this,msg_t *param_1)
+void __thiscall statPacketHeader_t::SerializeToMsg(statPacketHeader_t *this,msg_t *msg)
 
 {
   int iVar1;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x47e,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  iVar1 = param_1->cursize;
-  MSG_WriteString(param_1,"stats");
-  MSG_WriteBits(param_1,(longlong)(int)this->statsGroup,3);
-  MSG_WriteByte(param_1,(longlong)this->packetNum);
-  MSG_WriteBool(param_1,this->moreFragments);
-  if (param_1->readOnly != 0) {
+  iVar1 = msg->cursize;
+  MSG_WriteString(msg,"stats");
+  MSG_WriteBits(msg,(longlong)(int)this->statsGroup,3);
+  MSG_WriteByte(msg,(longlong)this->packetNum);
+  MSG_WriteBool(msg,this->moreFragments);
+  if (msg->readOnly != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\msg.h",0xef,
                        ASSERT_TYPE_ASSERT,"(!msg->readOnly)","%s");
   }
-  param_1->bit = param_1->cursize * 8;
-  if (param_1->cursize - iVar1 != 8) {
+  msg->bit = msg->cursize * 8;
+  if (msg->cursize - iVar1 != 8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x48e,
                        ASSERT_TYPE_ASSERT,"( ( ( msg->cursize - originalSize ) == ( 8 ) ) )",
@@ -1987,19 +1992,19 @@ void __thiscall statPacketHeader_t::SerializeToMsg(statPacketHeader_t *this,msg_
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __thiscall statPacketHeader_t::DeserializeFromMsg(statPacketHeader_t *this,msg_t *param_1)
+bool __thiscall statPacketHeader_t::DeserializeFromMsg(statPacketHeader_t *this,msg_t *msg)
 
 {
   uint uVar1;
   int iVar2;
   ulonglong uVar3;
   
-  if (param_1 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_player_data.cpp",0x495,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  uVar3 = MSG_ReadBits(param_1,3);
+  uVar3 = MSG_ReadBits(msg,3);
   if (uVar3 < 6) {
     if (0xffffffff < uVar3 + 0x80000000) {
                     /* WARNING: Subroutine does not return */
@@ -2007,13 +2012,13 @@ bool __thiscall statPacketHeader_t::DeserializeFromMsg(statPacketHeader_t *this,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
     this->statsGroup = (StatsGroup)uVar3;
-    uVar1 = MSG_ReadByte(param_1);
+    uVar1 = MSG_ReadByte(msg);
     this->packetNum = uVar1;
     if ((-1 < (int)uVar1) && (uVar1 < 0x36)) {
-      iVar2 = MSG_ReadBit(param_1);
+      iVar2 = MSG_ReadBit(msg);
       this->moreFragments = iVar2 != 0;
-      if (param_1 != (msg_t *)0x0) {
-        param_1->bit = param_1->readcount << 3;
+      if (msg != (msg_t *)0x0) {
+        msg->bit = msg->readcount << 3;
         return true;
       }
                     /* WARNING: Subroutine does not return */

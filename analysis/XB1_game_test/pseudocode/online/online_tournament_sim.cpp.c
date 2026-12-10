@@ -33,32 +33,32 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 int __cdecl
 OnlineTournamentSim_GetMatchStorageIndex
-          (OnlineTournamentBracket *param_1,ushort param_2,ushort param_3)
+          (OnlineTournamentBracket *bracket,ushort roundIndex,ushort matchIndex)
 
 {
   uint uVar1;
   
-  if (param_1->participantCount / param_1->teamSize != param_1->teamCount) {
+  if (bracket->participantCount / bracket->teamSize != bracket->teamCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament_sim.cpp",
                        0x27,ASSERT_TYPE_ASSERT,
                        "(bracket.participantCount / bracket.teamSize == bracket.teamCount)","%s");
   }
-  if ((uint)param_1->totalRounds <= (uint)param_2) {
+  if ((uint)bracket->totalRounds <= (uint)roundIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament_sim.cpp",
                        0x28,ASSERT_TYPE_ASSERT,
                        "(unsigned)( roundIndex ) < (unsigned)( bracket.totalRounds )",
                        "roundIndex doesn\'t index bracket.totalRounds\n\t%i not in [0, %i)");
   }
-  uVar1 = 1 << (((char)param_1->totalRounds - (char)param_2) - 1U & 0x1f);
-  if (uVar1 <= param_3) {
+  uVar1 = 1 << (((char)bracket->totalRounds - (char)roundIndex) - 1U & 0x1f);
+  if (uVar1 <= matchIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament_sim.cpp",
                        0x2c,ASSERT_TYPE_ASSERT,"(unsigned)( matchIndex ) < (unsigned)( roundSize )",
                        "matchIndex doesn\'t index roundSize\n\t%i not in [0, %i)");
   }
-  uVar1 = (param_3 - 1) + uVar1;
+  uVar1 = (matchIndex - 1) + uVar1;
   if (0xe < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament_sim.cpp",
@@ -91,14 +91,14 @@ OnlinetTournamentSim_SetupFakeDoc
   ulong64 uVar4;
   ulong64 uVar5;
   dvar_t *pdVar6;
-  XUID XVar7;
-  OnlineTournamentBracket *pOVar8;
-  longlong lVar9;
+  XUID xuid;
+  OnlineTournamentBracket *pOVar7;
+  longlong lVar8;
+  int iVar9;
   int iVar10;
   int iVar11;
-  int iVar12;
+  uint uVar12;
   uint uVar13;
-  uint uVar14;
   XUID local_res8;
   undefined1 local_res10 [8];
   
@@ -118,9 +118,9 @@ OnlinetTournamentSim_SetupFakeDoc
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_online_tournament_definition_teamcount);
-  iVar11 = (pdVar6->current).integer;
-  param_1->teamCount = iVar11;
-  param_1->participantCount = iVar11 * param_1->teamSize;
+  iVar10 = (pdVar6->current).integer;
+  param_1->teamCount = iVar10;
+  param_1->participantCount = iVar10 * param_1->teamSize;
   pdVar6 = DVARINT_online_tournament_sim_mode_local_player_index;
   if (DVARINT_online_tournament_sim_mode_local_player_index == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -128,51 +128,51 @@ OnlinetTournamentSim_SetupFakeDoc
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_online_tournament_sim_mode_local_player_index);
-  iVar11 = (pdVar6->current).integer;
+  iVar10 = (pdVar6->current).integer;
   CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
   Live_GetXuid((int)&local_res8);
-  uVar14 = 0;
-  iVar12 = 0;
+  uVar13 = 0;
+  iVar11 = 0;
   if (0 < param_1->participantCount) {
     do {
-      if (iVar11 == iVar12) {
-        XVar7.m_id = (ulong64)&local_res8;
+      if (iVar10 == iVar11) {
+        xuid.m_id = (ulong64)&local_res8;
       }
       else {
         XUID::ToUint64(&local_res8);
-        XVar7 = XUID::FromUInt64((ulong64)local_res10);
+        xuid = XUID::FromUInt64((ulong64)local_res10);
       }
-      XUID::operator=(param_1->participants + iVar12,(XUID *)XVar7.m_id);
-      iVar12 = iVar12 + 1;
-    } while (iVar12 < param_1->participantCount);
+      XUID::operator=(param_1->participants + iVar11,(XUID *)xuid.m_id);
+      iVar11 = iVar11 + 1;
+    } while (iVar11 < param_1->participantCount);
   }
-  iVar11 = param_1->teamCount;
+  iVar10 = param_1->teamCount;
   param_1->totalRounds = 0;
-  if (1 < iVar11) {
-    iVar10 = 0;
-    iVar12 = iVar11;
+  if (1 < iVar10) {
+    iVar9 = 0;
+    iVar11 = iVar10;
     do {
-      iVar10 = iVar10 + 1;
-      iVar12 = iVar12 >> 1;
-    } while (1 < iVar12);
-    param_1->totalRounds = iVar10;
+      iVar9 = iVar9 + 1;
+      iVar11 = iVar11 >> 1;
+    } while (1 < iVar11);
+    param_1->totalRounds = iVar9;
   }
   param_1->tournamentID = 0x75bcd15;
-  param_1->bracketSize = iVar11 / 2;
+  param_1->bracketSize = iVar10 / 2;
   memset(param_1->matchStatus,0,0x1e0);
-  iVar11 = 1;
+  iVar10 = 1;
   if (0 < param_1->bracketSize) {
     do {
-      uVar13 = 1 << ((char)param_1->totalRounds - 1U & 0x1f);
-      if (uVar13 <= uVar14) {
+      uVar12 = 1 << ((char)param_1->totalRounds - 1U & 0x1f);
+      if (uVar12 <= uVar13) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament_sim.cpp"
                            ,0x62,ASSERT_TYPE_ASSERT,
                            "(unsigned)( matchIndex ) < (unsigned)( roundSize )",
                            "matchIndex doesn\'t index roundSize\n\t%i not in [0, %i)");
       }
-      iVar12 = uVar13 + uVar14;
-      if (0xe < iVar12 - 1U) {
+      iVar11 = uVar12 + uVar13;
+      if (0xe < iVar11 - 1U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament_sim.cpp"
                            ,0x66,ASSERT_TYPE_SANITY,
@@ -181,47 +181,47 @@ OnlinetTournamentSim_SetupFakeDoc
                            "resultIndex doesn\'t index ARRAY_COUNT( bracket.matchStatus )\n\t%i not in [0, %i)"
                           );
       }
-      uVar14 = (uint)(ushort)((short)uVar14 + 1);
-      *(int *)param_1->matchStatus[(longlong)iVar12 + -1].teams = iVar11;
-      *(int *)(param_1->matchStatus[(longlong)iVar12 + -1].teams + 4) = iVar11 + 1;
-      iVar11 = iVar11 + 2;
-    } while ((int)uVar14 < param_1->bracketSize);
+      uVar13 = (uint)(ushort)((short)uVar13 + 1);
+      *(int *)param_1->matchStatus[(longlong)iVar11 + -1].teams = iVar10;
+      *(int *)(param_1->matchStatus[(longlong)iVar11 + -1].teams + 4) = iVar10 + 1;
+      iVar10 = iVar10 + 2;
+    } while ((int)uVar13 < param_1->bracketSize);
   }
-  lVar9 = 9;
-  pOVar8 = __return_storage_ptr__;
+  lVar8 = 9;
+  pOVar7 = __return_storage_ptr__;
   do {
     uVar3 = param_1->participants[0].m_id;
     uVar4 = param_1->participants[1].m_id;
     uVar5 = param_1->participants[2].m_id;
     uVar1 = param_1->participants[0xd].m_id;
     uVar2 = param_1->participants[0xe].m_id;
-    pOVar8->tournamentID = param_1->tournamentID;
-    pOVar8->participants[0].m_id = uVar3;
-    pOVar8->participants[1].m_id = uVar4;
-    pOVar8->participants[2].m_id = uVar5;
+    pOVar7->tournamentID = param_1->tournamentID;
+    pOVar7->participants[0].m_id = uVar3;
+    pOVar7->participants[1].m_id = uVar4;
+    pOVar7->participants[2].m_id = uVar5;
     uVar3 = param_1->participants[4].m_id;
     uVar4 = param_1->participants[5].m_id;
     uVar5 = param_1->participants[6].m_id;
-    pOVar8->participants[3].m_id = param_1->participants[3].m_id;
-    pOVar8->participants[4].m_id = uVar3;
-    pOVar8->participants[5].m_id = uVar4;
-    pOVar8->participants[6].m_id = uVar5;
+    pOVar7->participants[3].m_id = param_1->participants[3].m_id;
+    pOVar7->participants[4].m_id = uVar3;
+    pOVar7->participants[5].m_id = uVar4;
+    pOVar7->participants[6].m_id = uVar5;
     uVar3 = param_1->participants[8].m_id;
     uVar4 = param_1->participants[9].m_id;
     uVar5 = param_1->participants[10].m_id;
-    pOVar8->participants[7].m_id = param_1->participants[7].m_id;
-    pOVar8->participants[8].m_id = uVar3;
-    pOVar8->participants[9].m_id = uVar4;
-    pOVar8->participants[10].m_id = uVar5;
+    pOVar7->participants[7].m_id = param_1->participants[7].m_id;
+    pOVar7->participants[8].m_id = uVar3;
+    pOVar7->participants[9].m_id = uVar4;
+    pOVar7->participants[10].m_id = uVar5;
     uVar3 = param_1->participants[0xc].m_id;
-    pOVar8->participants[0xb].m_id = param_1->participants[0xb].m_id;
-    pOVar8->participants[0xc].m_id = uVar3;
-    pOVar8->participants[0xd].m_id = uVar1;
-    pOVar8->participants[0xe].m_id = uVar2;
-    lVar9 = lVar9 + -1;
-    pOVar8 = (OnlineTournamentBracket *)(pOVar8->participants + 0xf);
+    pOVar7->participants[0xb].m_id = param_1->participants[0xb].m_id;
+    pOVar7->participants[0xc].m_id = uVar3;
+    pOVar7->participants[0xd].m_id = uVar1;
+    pOVar7->participants[0xe].m_id = uVar2;
+    lVar8 = lVar8 + -1;
+    pOVar7 = (OnlineTournamentBracket *)(pOVar7->participants + 0xf);
     param_1 = (OnlineTournamentBracket *)(param_1->participants + 0xf);
-  } while (lVar9 != 0);
+  } while (lVar8 != 0);
   return __return_storage_ptr__;
 }
 
@@ -437,7 +437,7 @@ void __cdecl CompleteMatch_f(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl OnlineTournamentSim_StartFakeMatchPreview(ushort param_1,ushort param_2)
+void __cdecl OnlineTournamentSim_StartFakeMatchPreview(ushort roundIndex,ushort matchIndex)
 
 {
   longlong lVar1;
@@ -456,7 +456,7 @@ void __cdecl OnlineTournamentSim_StartFakeMatchPreview(ushort param_1,ushort par
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   OnlineTournament_GetBracket(&local_598);
-  if (local_598.totalRounds <= (int)(uint)param_1) {
+  if (local_598.totalRounds <= (int)(uint)roundIndex) {
     Com_sprintf<256>(&local_118,
                      "OnlineTournamentSim wrong value for round index should be between 0 and %d");
     Com_SetErrorMessage(local_118);
@@ -465,7 +465,7 @@ void __cdecl OnlineTournamentSim_StartFakeMatchPreview(ushort param_1,ushort par
                        0x101,ASSERT_TYPE_ASSERT,
                        "(ValidateRoundIndexAndShowMessageIfInvalid( bracket, roundIndex ))","%s");
   }
-  if (local_598.bracketSize <= (int)(uint)param_2) {
+  if (local_598.bracketSize <= (int)(uint)matchIndex) {
     Com_sprintf<256>(&local_118,
                      "OnlineTournamentSim wrong value for match index should be between 0 and %d");
     Com_SetErrorMessage(local_118);
@@ -474,8 +474,8 @@ void __cdecl OnlineTournamentSim_StartFakeMatchPreview(ushort param_1,ushort par
                        0x102,ASSERT_TYPE_ASSERT,
                        "(ValidateMatchIndexAndShowMessageIfInvalid( bracket, matchIndex ))","%s");
   }
-  s_currentMatchPreviewRoundIndex = param_1 - 1;
-  s_currentMatchPreviewMatchIndex = param_2 - 1;
+  s_currentMatchPreviewRoundIndex = roundIndex - 1;
+  s_currentMatchPreviewMatchIndex = matchIndex - 1;
   return;
 }
 
@@ -494,16 +494,16 @@ void __cdecl AddEvent_f(void)
 {
   int *piVar1;
   int iVar2;
-  uint uVar3;
+  uint matchStorageIndex;
+  int iVar3;
   int iVar4;
-  int iVar5;
-  XUID XVar6;
-  longlong lVar7;
-  longlong lVar8;
+  XUID xuid;
+  longlong lVar5;
+  longlong lVar6;
   MatchStatusUpdate *this;
-  ushort uVar9;
+  ushort uVar7;
   XUID *this_00;
-  longlong lVar10;
+  longlong lVar8;
   undefined1 auStackY_8988 [32];
   XUID local_8940 [2];
   XUID local_8930;
@@ -514,26 +514,27 @@ void __cdecl AddEvent_f(void)
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_8988;
   this_00 = local_8928.participants;
-  lVar8 = 0x50;
+  lVar6 = 0x50;
   do {
     XUID::XUID(this_00);
     this_00 = this_00 + 1;
-    lVar8 = lVar8 + -1;
-  } while (lVar8 != 0);
+    lVar6 = lVar6 + -1;
+  } while (lVar6 != 0);
   this = local_8468;
-  lVar8 = 0x5a;
+  lVar6 = 0x5a;
   do {
     MatchStatusUpdate::MatchStatusUpdate(this);
     this = this + 1;
-    lVar8 = lVar8 + -1;
-  } while (lVar8 != 0);
+    lVar6 = lVar6 + -1;
+  } while (lVar6 != 0);
   iVar2 = Cmd_Argc();
   if (iVar2 == 7) {
     OnlineTournament_GetBracket(&local_8928);
-    uVar3 = OnlineTournamentSim_GetMatchStorageIndex
-                      (&local_8928,s_currentMatchPreviewRoundIndex,s_currentMatchPreviewMatchIndex);
-    lVar8 = (longlong)(int)uVar3;
-    if (0xe < uVar3) {
+    matchStorageIndex =
+         OnlineTournamentSim_GetMatchStorageIndex
+                   (&local_8928,s_currentMatchPreviewRoundIndex,s_currentMatchPreviewMatchIndex);
+    lVar6 = (longlong)(int)matchStorageIndex;
+    if (0xe < matchStorageIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_tournament_sim.cpp",
                          0x118,ASSERT_TYPE_ASSERT,
@@ -543,39 +544,39 @@ void __cdecl AddEvent_f(void)
                         );
     }
     iVar2 = Cmd_ArgInt(1);
-    lVar10 = (longlong)iVar2;
-    iVar4 = Cmd_ArgInt(2);
+    lVar8 = (longlong)iVar2;
+    iVar3 = Cmd_ArgInt(2);
     iVar2 = Cmd_ArgInt(3);
     Cmd_ArgInt(4);
-    iVar2 = *(int *)(local_8928.matchStatus[lVar8].teams + (longlong)iVar2 * 4);
+    iVar2 = *(int *)(local_8928.matchStatus[lVar6].teams + (longlong)iVar2 * 4);
     OnlineTournament_GetParticipantByTeam
-              ((int)local_8940,*(int *)(local_8928.matchStatus[lVar8].teams + lVar10 * 4) + -1);
+              ((int)local_8940,*(int *)(local_8928.matchStatus[lVar6].teams + lVar8 * 4) + -1);
     OnlineTournament_GetParticipantByTeam((int)&local_8930,iVar2 + -1);
     iVar2 = Cmd_ArgInt(5);
-    iVar5 = Cmd_ArgInt(6);
+    iVar4 = Cmd_ArgInt(6);
     OnlineTournament_GetStatusUpdate(local_8468);
     OnlineTournament_GetStatusUpdateIndex(local_84a8);
-    lVar7 = lVar8 * 6;
-    piVar1 = local_84a8 + lVar8;
-    XUID::operator=(&local_8468[local_84a8[lVar8] + lVar7].teamStatus[lVar10].playerStatus[iVar4].
+    lVar5 = lVar6 * 6;
+    piVar1 = local_84a8 + lVar6;
+    XUID::operator=(&local_8468[local_84a8[lVar6] + lVar5].teamStatus[lVar8].playerStatus[iVar3].
                      xuid,local_8940);
-    XVar6 = XUID::NullXUID();
-    XUID::operator=(&local_8468[*piVar1 + lVar7].teamStatus[lVar10].playerStatus[iVar4].killer,
-                    (XUID *)XVar6.m_id);
-    lVar8 = *piVar1 + lVar7;
-    uVar9 = (ushort)iVar2 & 0xff;
-    local_8468[lVar8].teamStatus[lVar10].playerStatus[iVar4].killerWeapon = uVar9;
-    local_8468[lVar8].teamStatus[lVar10].playerStatus[iVar4].killerHeadshot = iVar5 != 0;
-    OnlineTournament_UpdateMatchStatus(uVar3,local_8468 + lVar8);
+    xuid = XUID::NullXUID();
+    XUID::operator=(&local_8468[*piVar1 + lVar5].teamStatus[lVar8].playerStatus[iVar3].killer,
+                    (XUID *)xuid.m_id);
+    lVar6 = *piVar1 + lVar5;
+    uVar7 = (ushort)iVar2 & 0xff;
+    local_8468[lVar6].teamStatus[lVar8].playerStatus[iVar3].killerWeapon = uVar7;
+    local_8468[lVar6].teamStatus[lVar8].playerStatus[iVar3].killerHeadshot = iVar4 != 0;
+    OnlineTournament_UpdateMatchStatus(matchStorageIndex,local_8468 + lVar6);
     OnlineTournament_GetStatusUpdateIndex(local_84a8);
-    XUID::operator=(&local_8468[*piVar1 + lVar7].teamStatus[lVar10].playerStatus[iVar4].xuid,
+    XUID::operator=(&local_8468[*piVar1 + lVar5].teamStatus[lVar8].playerStatus[iVar3].xuid,
                     local_8940);
-    XUID::operator=(&local_8468[*piVar1 + lVar7].teamStatus[lVar10].playerStatus[iVar4].killer,
+    XUID::operator=(&local_8468[*piVar1 + lVar5].teamStatus[lVar8].playerStatus[iVar3].killer,
                     &local_8930);
-    lVar7 = *piVar1 + lVar7;
-    local_8468[lVar7].teamStatus[lVar10].playerStatus[iVar4].killerWeapon = uVar9;
-    local_8468[lVar7].teamStatus[lVar10].playerStatus[iVar4].killerHeadshot = iVar5 != 0;
-    OnlineTournament_UpdateMatchStatus(uVar3,local_8468 + lVar7);
+    lVar5 = *piVar1 + lVar5;
+    local_8468[lVar5].teamStatus[lVar8].playerStatus[iVar3].killerWeapon = uVar7;
+    local_8468[lVar5].teamStatus[lVar8].playerStatus[iVar3].killerHeadshot = iVar4 != 0;
+    OnlineTournament_UpdateMatchStatus(matchStorageIndex,local_8468 + lVar5);
   }
   else {
     Com_SetErrorMessage(

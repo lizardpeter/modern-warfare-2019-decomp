@@ -19,39 +19,39 @@
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl ClientScr_SetRadarMode(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+void __cdecl ClientScr_SetRadarMode(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
-  scr_string_t sVar1;
-  char *pcVar2;
+  scr_string_t stringValue;
+  char *error;
   
-  if (param_2 == (gclient_s *)0x0) {
+  if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_client_fields_mp.cpp",0x18,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  sVar1 = Scr_GetConstString(param_1,0);
-  if (sVar1 == scr_const.normal_radar) {
-    (param_2->sess).radarMode = 0;
+  stringValue = Scr_GetConstString(scrContext,0);
+  if (stringValue == scr_const.normal_radar) {
+    (pSelf->sess).radarMode = 0;
     return;
   }
-  if (sVar1 == scr_const.fast_radar) {
-    (param_2->sess).radarMode = 1;
+  if (stringValue == scr_const.fast_radar) {
+    (pSelf->sess).radarMode = 1;
     return;
   }
-  if (sVar1 == scr_const.constant_radar) {
-    (param_2->sess).radarMode = 2;
+  if (stringValue == scr_const.constant_radar) {
+    (pSelf->sess).radarMode = 2;
     return;
   }
-  if (sVar1 == scr_const.slow_radar) {
-    (param_2->sess).radarMode = 3;
+  if (stringValue == scr_const.slow_radar) {
+    (pSelf->sess).radarMode = 3;
     return;
   }
   SL_ConvertToString(scr_const.fast_radar);
   SL_ConvertToString(scr_const.normal_radar);
-  SL_ConvertToString(sVar1);
-  pcVar2 = va("\'%s\' is an illegal radar mode.  Must be \'%s\' or \'%s\'");
-  Scr_Error(COM_ERR_3915,param_1,pcVar2);
+  SL_ConvertToString(stringValue);
+  error = va("\'%s\' is an illegal radar mode.  Must be \'%s\' or \'%s\'");
+  Scr_Error(COM_ERR_3915,scrContext,error);
   return;
 }
 
@@ -89,31 +89,31 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl ClientScr_GetRadarMode(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+void __cdecl ClientScr_GetRadarMode(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
   int iVar1;
   
-  if (param_2 == (gclient_s *)0x0) {
+  if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_client_fields_mp.cpp",0x38,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  iVar1 = (param_2->sess).radarMode;
+  iVar1 = (pSelf->sess).radarMode;
   if (iVar1 == 0) {
-    Scr_AddConstString(param_1,scr_const.normal_radar);
+    Scr_AddConstString(scrContext,scr_const.normal_radar);
     return;
   }
   if (iVar1 == 1) {
-    Scr_AddConstString(param_1,scr_const.fast_radar);
+    Scr_AddConstString(scrContext,scr_const.fast_radar);
     return;
   }
   if (iVar1 == 2) {
-    Scr_AddConstString(param_1,scr_const.constant_radar);
+    Scr_AddConstString(scrContext,scr_const.constant_radar);
     return;
   }
   if (iVar1 == 3) {
-    Scr_AddConstString(param_1,scr_const.slow_radar);
+    Scr_AddConstString(scrContext,scr_const.slow_radar);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -158,42 +158,42 @@ void __cdecl ClientScr_GetRadarMode(scrContext_t *param_1,gclient_s *param_2,GCl
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-ClientScr_SetSessionTeam(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+ClientScr_SetSessionTeam(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
   longlong lVar1;
   byte bVar2;
   bool bVar3;
-  scr_string_t sVar4;
-  GameStateInfo *pGVar5;
-  ComErrorCode CVar6;
-  scr_string_t **ppsVar7;
-  uint uVar8;
-  uint uVar9;
-  ulonglong uVar10;
-  ulonglong uVar11;
-  char *pcVar12;
+  scr_string_t stringValue;
+  GameStateInfo *pGVar4;
+  ComErrorCode uniqueErrorCode;
+  scr_string_t **ppsVar5;
+  uint uVar6;
+  uint uVar7;
+  ulonglong uVar8;
+  ulonglong uVar9;
+  char *pcVar10;
   
-  if (param_2 == (gclient_s *)0x0) {
+  if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_client_fields_mp.cpp",0x4b,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  sVar4 = Scr_GetConstString(param_1,0);
+  stringValue = Scr_GetConstString(scrContext,0);
   bVar3 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
-  uVar10 = 0;
-  uVar9 = 0;
+  uVar8 = 0;
+  uVar7 = 0;
   if (bVar3) {
-    uVar8 = 1;
-    ppsVar7 = S_TEAMS_SP_SCR_STRINGS;
+    uVar6 = 1;
+    ppsVar5 = S_TEAMS_SP_SCR_STRINGS;
     do {
-      ppsVar7 = ppsVar7 + 1;
-      if (sVar4 == **ppsVar7) goto LAB_140d85c0d;
-      uVar8 = uVar8 + 1;
-    } while (uVar8 < 5);
+      ppsVar5 = ppsVar5 + 1;
+      if (stringValue == **ppsVar5) goto LAB_140d85c0d;
+      uVar6 = uVar6 + 1;
+    } while (uVar6 < 5);
   }
   else {
-    if (sVar4 == scr_const.freelook) {
+    if (stringValue == scr_const.freelook) {
       bVar3 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
       if (bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -202,65 +202,65 @@ ClientScr_SetSessionTeam(scrContext_t *param_1,gclient_s *param_2,GClientField *
                            "(!Com_GameMode_SupportsFeature( Com_GameMode_Feature::TEAMS_SINGLEPLAYER ))"
                            ,"%s\n\tFreeLook is MP only");
       }
-      uVar8 = 0xcb;
+      uVar6 = 0xcb;
       goto LAB_140d85c0d;
     }
-    ppsVar7 = S_TEAMS_MP_SCR_STRINGS;
-    uVar11 = uVar10;
+    ppsVar5 = S_TEAMS_MP_SCR_STRINGS;
+    uVar9 = uVar8;
     do {
-      uVar8 = (uint)uVar11;
-      if (sVar4 == **ppsVar7) goto LAB_140d85c0d;
-      uVar8 = (uint)uVar11 + 1;
-      uVar11 = (ulonglong)uVar8;
-      ppsVar7 = ppsVar7 + 1;
-    } while (uVar8 < 0xcb);
-    uVar8 = uVar9;
-    if ((sVar4 == scr_const.none) || (sVar4 == scr_const.neutral)) goto LAB_140d85c0d;
+      uVar6 = (uint)uVar9;
+      if (stringValue == **ppsVar5) goto LAB_140d85c0d;
+      uVar6 = (uint)uVar9 + 1;
+      uVar9 = (ulonglong)uVar6;
+      ppsVar5 = ppsVar5 + 1;
+    } while (uVar6 < 0xcb);
+    uVar6 = uVar7;
+    if ((stringValue == scr_const.none) || (stringValue == scr_const.neutral)) goto LAB_140d85c0d;
   }
-  uVar8 = uVar9;
-  if (sVar4 != scr_const.only_sky) {
-    SL_ConvertToString(sVar4);
-    pcVar12 = va("unknown team \'%s\'");
-    Scr_Error(COM_ERR_3916,param_1,pcVar12);
+  uVar6 = uVar7;
+  if (stringValue != scr_const.only_sky) {
+    SL_ConvertToString(stringValue);
+    pcVar10 = va("unknown team \'%s\'");
+    Scr_Error(COM_ERR_3916,scrContext,pcVar10);
     return;
   }
 LAB_140d85c0d:
-  if (((longlong)param_2 - (longlong)level.clients) / 0xfc50 < (longlong)level.maxclients) {
-    SL_ConvertToString(sVar4);
+  if (((longlong)pSelf - (longlong)level.clients) / 0xfc50 < (longlong)level.maxclients) {
+    SL_ConvertToString(stringValue);
     Com_Printf(0x10,"sessionteam changed by script for client %d, new team is %s\n");
-    bVar3 = SV_ClientMP_HasAssignedTeam((param_2->sess).cs.clientIndex);
+    bVar3 = SV_ClientMP_HasAssignedTeam((pSelf->sess).cs.clientIndex);
     if ((!bVar3) || (bVar3 = Live_IsLobbyTeamSelectEnabled(), bVar3)) {
       bVar3 = true;
     }
     else {
       bVar3 = false;
     }
-    pGVar5 = GameStateInfo_Get();
-    if ((pGVar5 != (GameStateInfo *)0x0) && (pGVar5->matchRules != (MatchRules *)0x0)) {
-      pcVar12 = BG_MatchRulesData_GetGameType(pGVar5->matchRules);
-      if (pcVar12 == (char *)0x0) {
+    pGVar4 = GameStateInfo_Get();
+    if ((pGVar4 != (GameStateInfo *)0x0) && (pGVar4->matchRules != (MatchRules *)0x0)) {
+      pcVar10 = BG_MatchRulesData_GetGameType(pGVar4->matchRules);
+      if (pcVar10 == (char *)0x0) {
 LAB_140d85cdd:
         bVar2 = 0;
       }
       else {
         do {
-          uVar11 = uVar10 + 1;
-          if (pcVar12[uVar10] != "infect"[uVar10]) goto LAB_140d85cdd;
-          uVar10 = uVar11;
-        } while (uVar11 != 7);
+          uVar9 = uVar8 + 1;
+          if (pcVar10[uVar8] != "infect"[uVar8]) goto LAB_140d85cdd;
+          uVar8 = uVar9;
+        } while (uVar9 != 7);
         bVar2 = 1;
       }
       bVar3 = (bool)(bVar3 | bVar2);
     }
     if (bVar3) {
-      *(uint *)&(param_2->sess).cs.team = uVar8;
-      lVar1 = ((longlong)param_2 - (longlong)level.clients) / 0xfc50;
-      uVar9 = (uint)lVar1;
+      *(uint *)&(pSelf->sess).cs.team = uVar6;
+      lVar1 = ((longlong)pSelf - (longlong)level.clients) / 0xfc50;
+      uVar7 = (uint)lVar1;
       if (lVar1 + 0x80000000U < 0x100000000) {
-        G_ClientMP_ClientStateTeamChanged(uVar9);
-        G_HeadIcons_SetPlayerDirty(uVar9);
+        G_ClientMP_ClientStateTeamChanged(uVar7);
+        G_HeadIcons_SetPlayerDirty(uVar7);
         G_MainMP_CalculateRanks();
-        SV_ClientMP_SetAssignedTeam(uVar9,(team_t)uVar8);
+        SV_ClientMP_SetAssignedTeam(uVar7,(team_t)uVar6);
         Com_Printf(0x10,"sessionteam updated successfully.\n");
         return;
       }
@@ -268,15 +268,15 @@ LAB_140d85cdd:
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    SL_ConvertToString(sVar4);
-    pcVar12 = va("Failed to set sessionTeam string to \'%s\' for client %i.");
-    CVar6 = COM_ERR_3918;
+    SL_ConvertToString(stringValue);
+    pcVar10 = va("Failed to set sessionTeam string to \'%s\' for client %i.");
+    uniqueErrorCode = COM_ERR_3918;
   }
   else {
-    pcVar12 = "client is not pointing to the level.clients array";
-    CVar6 = COM_ERR_3917;
+    pcVar10 = "client is not pointing to the level.clients array";
+    uniqueErrorCode = COM_ERR_3917;
   }
-  Scr_Error(CVar6,param_1,pcVar12);
+  Scr_Error(uniqueErrorCode,scrContext,pcVar10);
   return;
 }
 
@@ -301,23 +301,23 @@ LAB_140d85cdd:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
 void __cdecl
-ClientScr_GetSessionTeam(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+ClientScr_GetSessionTeam(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
   uint uVar1;
   scr_string_t **ppsVar2;
   bool bVar3;
-  int iVar4;
-  char *pcVar5;
+  int line;
+  char *expr;
   
-  if (param_2 == (gclient_s *)0x0) {
+  if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_client_fields_mp.cpp",0x7d,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  uVar1 = *(uint *)&(param_2->sess).cs.team;
+  uVar1 = *(uint *)&(pSelf->sess).cs.team;
   if (uVar1 == 0) {
-    Scr_AddConstString(param_1,scr_const.none);
+    Scr_AddConstString(scrContext,scr_const.none);
     return;
   }
   bVar3 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
@@ -332,11 +332,11 @@ ClientScr_GetSessionTeam(scrContext_t *param_1,gclient_s *param_2,GClientField *
     ppsVar2 = S_TEAMS_SP_SCR_STRINGS;
     if (S_TEAMS_SP_SCR_STRINGS[(int)uVar1] != (scr_string_t *)0x0) {
 LAB_140d86043:
-      Scr_AddConstString(param_1,*ppsVar2[(int)uVar1]);
+      Scr_AddConstString(scrContext,*ppsVar2[(int)uVar1]);
       return;
     }
-    pcVar5 = "( ( S_TEAMS_SP_SCR_STRINGS[team] ) )";
-    iVar4 = 0x113;
+    expr = "( ( S_TEAMS_SP_SCR_STRINGS[team] ) )";
+    line = 0x113;
   }
   else {
     if (((int)uVar1 < 0) || (0xca < uVar1)) {
@@ -348,12 +348,12 @@ LAB_140d86043:
     }
     ppsVar2 = S_TEAMS_MP_SCR_STRINGS;
     if (S_TEAMS_MP_SCR_STRINGS[(int)uVar1] != (scr_string_t *)0x0) goto LAB_140d86043;
-    pcVar5 = "( ( S_TEAMS_MP_SCR_STRINGS[team] ) )";
-    iVar4 = 0x11c;
+    expr = "( ( S_TEAMS_MP_SCR_STRINGS[team] ) )";
+    line = 0x11c;
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",iVar4,
-                     ASSERT_TYPE_ASSERT,pcVar5,"( team ) = %i");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",line,
+                     ASSERT_TYPE_ASSERT,expr,"( team ) = %i");
 }
 
 
@@ -377,51 +377,51 @@ LAB_140d86043:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
 void __cdecl
-ClientScr_SetSessionState(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+ClientScr_SetSessionState(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
-  sessionState_t sVar1;
-  scr_string_t sVar2;
-  char *pcVar3;
-  sessionState_t sVar4;
+  sessionState_t oldSessionState;
+  scr_string_t stringValue;
+  char *error;
+  sessionState_t newSessionState;
   
-  if (param_2 == (gclient_s *)0x0) {
+  if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_client_fields_mp.cpp",0x8d,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if ((param_2->sess).connected == CON_DISCONNECTED) {
+  if ((pSelf->sess).connected == CON_DISCONNECTED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_client_fields_mp.cpp",0x8e,
                        ASSERT_TYPE_ASSERT,"(pSelf->sess.connected != CON_DISCONNECTED)","%s");
   }
-  sVar2 = Scr_GetConstString(param_1,0);
-  sVar1 = (param_2->sess).sessionState;
-  if (sVar2 == scr_const.playing) {
-    sVar4 = SESS_STATE_PLAYING;
-    (param_2->sess).sessionState = SESS_STATE_PLAYING;
+  stringValue = Scr_GetConstString(scrContext,0);
+  oldSessionState = (pSelf->sess).sessionState;
+  if (stringValue == scr_const.playing) {
+    newSessionState = SESS_STATE_PLAYING;
+    (pSelf->sess).sessionState = SESS_STATE_PLAYING;
   }
-  else if (sVar2 == scr_const.dead) {
-    sVar4 = SESS_STATE_DEAD;
-    (param_2->sess).sessionState = SESS_STATE_DEAD;
+  else if (stringValue == scr_const.dead) {
+    newSessionState = SESS_STATE_DEAD;
+    (pSelf->sess).sessionState = SESS_STATE_DEAD;
   }
-  else if (sVar2 == scr_const.spectator) {
-    sVar4 = SESS_STATE_SPECTATOR;
-    (param_2->sess).sessionState = SESS_STATE_SPECTATOR;
+  else if (stringValue == scr_const.spectator) {
+    newSessionState = SESS_STATE_SPECTATOR;
+    (pSelf->sess).sessionState = SESS_STATE_SPECTATOR;
   }
-  else if (sVar2 == scr_const.intermission) {
-    sVar4 = SESS_STATE_INTERMISSION;
-    (param_2->sess).sessionState = SESS_STATE_INTERMISSION;
+  else if (stringValue == scr_const.intermission) {
+    newSessionState = SESS_STATE_INTERMISSION;
+    (pSelf->sess).sessionState = SESS_STATE_INTERMISSION;
   }
   else {
-    SL_ConvertToString(sVar2);
-    pcVar3 = va(
-               "\'%s\' is an illegal sessionstate string. Must be playing, dead, spectator, or intermission."
-               );
-    Scr_Error(COM_ERR_3919,param_1,pcVar3);
-    sVar4 = (param_2->sess).sessionState;
+    SL_ConvertToString(stringValue);
+    error = va(
+              "\'%s\' is an illegal sessionstate string. Must be playing, dead, spectator, or intermission."
+              );
+    Scr_Error(COM_ERR_3919,scrContext,error);
+    newSessionState = (pSelf->sess).sessionState;
   }
-  G_ActiveMP_SessionStateHasChanged(sVar1,sVar4,param_2);
+  G_ActiveMP_SessionStateHasChanged(oldSessionState,newSessionState,pSelf);
   return;
 }
 
@@ -446,24 +446,24 @@ ClientScr_SetSessionState(scrContext_t *param_1,gclient_s *param_2,GClientField 
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
 void __cdecl
-ClientScr_GetSessionState(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+ClientScr_GetSessionState(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
   sessionState_t sVar1;
-  scr_string_t sVar2;
+  scr_string_t value;
   
-  if (param_2 == (gclient_s *)0x0) {
+  if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_client_fields_mp.cpp",0xae,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if ((param_2->sess).connected != CON_DISCONNECTED) {
-    sVar1 = (param_2->sess).sessionState;
-    sVar2 = scr_const.playing;
-    if ((((sVar1 == SESS_STATE_PLAYING) || (sVar2 = scr_const.dead, sVar1 == SESS_STATE_DEAD)) ||
-        (sVar2 = scr_const.spectator, sVar1 == SESS_STATE_SPECTATOR)) ||
-       (sVar2 = scr_const.intermission, sVar1 == SESS_STATE_INTERMISSION)) {
-      Scr_AddConstString(param_1,sVar2);
+  if ((pSelf->sess).connected != CON_DISCONNECTED) {
+    sVar1 = (pSelf->sess).sessionState;
+    value = scr_const.playing;
+    if ((((sVar1 == SESS_STATE_PLAYING) || (value = scr_const.dead, sVar1 == SESS_STATE_DEAD)) ||
+        (value = scr_const.spectator, sVar1 == SESS_STATE_SPECTATOR)) ||
+       (value = scr_const.intermission, sVar1 == SESS_STATE_INTERMISSION)) {
+      Scr_AddConstString(scrContext,value);
     }
     return;
   }
@@ -508,30 +508,30 @@ ClientScr_GetSessionState(scrContext_t *param_1,gclient_s *param_2,GClientField 
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl ClientScr_SetMaxHealth(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+void __cdecl ClientScr_SetMaxHealth(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_2 == (gclient_s *)0x0) {
+  if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_client_fields_mp.cpp",199,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  iVar1 = Scr_GetInt(param_1,0);
-  (param_2->sess).maxHealth = iVar1;
+  iVar1 = Scr_GetInt(scrContext,0);
+  (pSelf->sess).maxHealth = iVar1;
   if (iVar1 < 1) {
     iVar1 = 1;
-    (param_2->sess).maxHealth = 1;
+    (pSelf->sess).maxHealth = 1;
   }
-  iVar2 = (param_2->ps).stats[0];
+  iVar2 = (pSelf->ps).stats[0];
   if (iVar1 < iVar2) {
-    (param_2->ps).stats[0] = iVar1;
+    (pSelf->ps).stats[0] = iVar1;
     iVar2 = iVar1;
   }
-  g_entities[((longlong)param_2 - (longlong)level.clients) / 0xfc50].health = iVar2;
-  (param_2->ps).stats[2] = (param_2->sess).maxHealth;
+  g_entities[((longlong)pSelf - (longlong)level.clients) / 0xfc50].health = iVar2;
+  (pSelf->ps).stats[2] = (pSelf->sess).maxHealth;
   return;
 }
 
@@ -554,26 +554,26 @@ void __cdecl ClientScr_SetMaxHealth(scrContext_t *param_1,gclient_s *param_2,GCl
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl ClientScr_SetScore(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+void __cdecl ClientScr_SetScore(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
   uint uVar1;
-  char *pcVar2;
+  char *error;
   
-  uVar1 = Scr_GetInt(param_1,0);
+  uVar1 = Scr_GetInt(scrContext,0);
   if ((int)uVar1 < 0) {
-    Scr_Error(COM_ERR_3920,param_1,
+    Scr_Error(COM_ERR_3920,scrContext,
               "ClientScr_SetScore is attempting to truncate a negative number into an F_USHORT (which is unsigned)"
              );
   }
   if (0xffff < (int)uVar1) {
-    pcVar2 = va(
-               "ClientScr_SetScore is attempting to set the score to %d  but the maximum value is %d\n"
-               );
-    Scr_Error(COM_ERR_3921,param_1,pcVar2);
+    error = va(
+              "ClientScr_SetScore is attempting to set the score to %d  but the maximum value is %d\n"
+              );
+    Scr_Error(COM_ERR_3921,scrContext,error);
   }
   if ((-1 < (int)uVar1) && (uVar1 < 0x10000)) {
-    (param_2->sess).scores.score = (ushort)uVar1;
+    (pSelf->sess).scores.score = (ushort)uVar1;
     G_MainMP_CalculateRanks();
     return;
   }
@@ -617,22 +617,22 @@ void __cdecl ClientScr_SetScore(scrContext_t *param_1,gclient_s *param_2,GClient
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-ClientScr_SetForceSpectatorClient(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+ClientScr_SetForceSpectatorClient(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
   int iVar1;
   
-  if (param_2 == (gclient_s *)0x0) {
+  if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_client_fields_mp.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   if ((iVar1 < -1) || (level.maxclients <= iVar1)) {
-    Scr_Error(COM_ERR_3922,param_1,
+    Scr_Error(COM_ERR_3922,scrContext,
               "forceSpectatorClient can only be set to -1, or a valid client number");
   }
-  (param_2->sess).forceSpectatorClient = iVar1;
+  (pSelf->sess).forceSpectatorClient = iVar1;
   return;
 }
 
@@ -656,21 +656,22 @@ ClientScr_SetForceSpectatorClient(scrContext_t *param_1,gclient_s *param_2,GClie
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
 void __cdecl
-ClientScr_SetKillCamEntity(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+ClientScr_SetKillCamEntity(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
   int iVar1;
   
-  if (param_2 == (gclient_s *)0x0) {
+  if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_client_fields_mp.cpp",0xf9,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   if (0x800 < iVar1 + 1U) {
-    Scr_Error(COM_ERR_3923,param_1,"killcamentity can only be set to -1, or a valid entity number");
+    Scr_Error(COM_ERR_3923,scrContext,
+              "killcamentity can only be set to -1, or a valid entity number");
   }
-  (param_2->sess).killCamEntity = iVar1;
+  (pSelf->sess).killCamEntity = iVar1;
   return;
 }
 
@@ -694,21 +695,22 @@ ClientScr_SetKillCamEntity(scrContext_t *param_1,gclient_s *param_2,GClientField
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
 void __cdecl
-ClientScr_SetKillCamLookAtEntity(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+ClientScr_SetKillCamLookAtEntity(scrContext_t *scrContext,gclient_s *self,GClientField *field)
 
 {
   uint uVar1;
   
-  if (param_2 == (gclient_s *)0x0) {
+  if (self == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_client_fields_mp.cpp",0x108
                        ,ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  uVar1 = Scr_GetInt(param_1,0);
+  uVar1 = Scr_GetInt(scrContext,0);
   if (0x7ff < uVar1) {
-    Scr_Error(COM_ERR_3924,param_1,"killcamentitylookat can only be set to a valid entity number");
+    Scr_Error(COM_ERR_3924,scrContext,"killcamentitylookat can only be set to a valid entity number"
+             );
   }
-  (param_2->sess).killCamLookAtEntity = uVar1;
+  (self->sess).killCamLookAtEntity = uVar1;
   return;
 }
 
@@ -732,29 +734,29 @@ ClientScr_SetKillCamLookAtEntity(scrContext_t *param_1,gclient_s *param_2,GClien
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
 void __cdecl
-ClientScr_SetSpectateKillcam(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+ClientScr_SetSpectateKillcam(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
   int iVar1;
-  BandwidthMonitoringEventTypes BVar2;
+  BandwidthMonitoringEventTypes AnEventType;
   
-  if (param_2 == (gclient_s *)0x0) {
+  if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_client_fields_mp.cpp",0x113
                        ,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  iVar1 = Scr_GetInt(param_1,0);
-  if ((param_2->sess).isInKillcam == 0) {
+  iVar1 = Scr_GetInt(scrContext,0);
+  if ((pSelf->sess).isInKillcam == 0) {
     if (iVar1 == 0) goto LAB_140d8686c;
-    BVar2 = EVENT_CLIENT_ENTERED_KILLCAM;
+    AnEventType = EVENT_CLIENT_ENTERED_KILLCAM;
   }
   else {
     if (iVar1 != 0) goto LAB_140d8686c;
-    BVar2 = EVENT_CLIENT_LEFT_KILLCAM;
+    AnEventType = EVENT_CLIENT_LEFT_KILLCAM;
   }
-  SV_LogBandwidthEvent_GameClient(BVar2,param_2);
+  SV_LogBandwidthEvent_GameClient(AnEventType,pSelf);
 LAB_140d8686c:
-  (param_2->sess).isInKillcam = iVar1;
+  (pSelf->sess).isInKillcam = iVar1;
   return;
 }
 
@@ -778,28 +780,28 @@ LAB_140d8686c:
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl ClientScr_SetStatusIcon(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+void __cdecl ClientScr_SetStatusIcon(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
   bool bVar1;
   char *pcVar2;
   uint local_res10 [2];
   
-  if (param_2 == (gclient_s *)0x0) {
+  if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_client_fields_mp.cpp",0x129
                        ,ASSERT_TYPE_ASSERT,"( pSelf )","%s");
   }
-  pcVar2 = Scr_GetString(param_1,0);
+  pcVar2 = Scr_GetString(scrContext,0);
   if (*pcVar2 == '\0') {
-    (param_2->sess).scores.status = '\0';
+    (pSelf->sess).scores.status = '\0';
   }
   else {
     bVar1 = NetConstStrings_GetIndexPlusOneFromName
                       (NETCONSTSTRINGTYPE_STATUSICON,pcVar2,local_res10);
     if (!bVar1) {
       pcVar2 = va("Unknown statusicon material \'%s\'. Use precache_statusicon.");
-      Scr_Error(COM_ERR_3925,param_1,pcVar2);
+      Scr_Error(COM_ERR_3925,scrContext,pcVar2);
     }
     if (local_res10[0] == 0) {
                     /* WARNING: Subroutine does not return */
@@ -818,7 +820,7 @@ void __cdecl ClientScr_SetStatusIcon(scrContext_t *param_1,gclient_s *param_2,GC
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    (param_2->sess).scores.status = (uchar)local_res10[0];
+    (pSelf->sess).scores.status = (uchar)local_res10[0];
   }
   return;
 }
@@ -844,28 +846,28 @@ void __cdecl ClientScr_SetStatusIcon(scrContext_t *param_1,gclient_s *param_2,GC
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-void __cdecl ClientScr_GetStatusIcon(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+void __cdecl ClientScr_GetStatusIcon(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
   byte bVar1;
   bool bVar2;
   char *local_res10 [3];
   
-  if (param_2 == (gclient_s *)0x0) {
+  if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_client_fields_mp.cpp",0x144
                        ,ASSERT_TYPE_ASSERT,"( pSelf )","%s");
   }
-  bVar1 = (param_2->sess).scores.status;
+  bVar1 = (pSelf->sess).scores.status;
   if (bVar1 != 0) {
     bVar2 = NetConstStrings_GetNameFromIndexPlusOne
                       (NETCONSTSTRINGTYPE_STATUSICON,(uint)bVar1,local_res10);
     if (bVar2) {
-      Scr_AddString(param_1,local_res10[0]);
+      Scr_AddString(scrContext,local_res10[0]);
       return;
     }
   }
-  Scr_AddConstString(param_1,scr_const._);
+  Scr_AddConstString(scrContext,scr_const._);
   return;
 }
 
@@ -904,15 +906,15 @@ void __cdecl ClientScr_GetStatusIcon(scrContext_t *param_1,gclient_s *param_2,GC
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-G_ClientFieldsMP_SetArchiveTime(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+G_ClientFieldsMP_SetArchiveTime(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
-  char *pcVar1;
-  float fVar2;
-  undefined1 auVar3 [16];
-  undefined1 auVar4 [64];
+  char *error;
+  float fVar1;
+  undefined1 auVar2 [16];
+  undefined1 auVar3 [64];
   
-  if (param_2 == (gclient_s *)0x0) {
+  if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_client_fields_mp.cpp",0x153
                        ,ASSERT_TYPE_ASSERT,"( pSelf )","%s");
@@ -922,25 +924,25 @@ G_ClientFieldsMP_SetArchiveTime(scrContext_t *param_1,gclient_s *param_2,GClient
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_client_fields_mp.cpp",0x154
                        ,ASSERT_TYPE_ASSERT,"( level.frameDuration )","%s");
   }
-  fVar2 = Scr_GetFloat(param_1,0);
-  fVar2 = fVar2 * 1000.0;
-  auVar4 = ZEXT464((uint)fVar2);
-  if (fVar2 < 0.0) {
-    pcVar1 = va("archiveTime must be a positive number. requested %f ms");
-    Scr_Error(COM_ERR_3926,param_1,pcVar1);
-    fVar2 = auVar4._0_4_;
+  fVar1 = Scr_GetFloat(scrContext,0);
+  fVar1 = fVar1 * 1000.0;
+  auVar3 = ZEXT464((uint)fVar1);
+  if (fVar1 < 0.0) {
+    error = va("archiveTime must be a positive number. requested %f ms");
+    Scr_Error(COM_ERR_3926,scrContext,error);
+    fVar1 = auVar3._0_4_;
   }
-  auVar3._4_8_ = SUB128(ZEXT812(0),4);
-  auVar3._0_4_ = fVar2 / (float)level.frameDuration;
-  auVar3._12_4_ = 0;
-  auVar3 = vroundss_avx(ZEXT816(0) << 0x40,auVar3,1);
-  if ((int)auVar3._0_4_ < 0) {
+  auVar2._4_8_ = SUB128(ZEXT812(0),4);
+  auVar2._0_4_ = fVar1 / (float)level.frameDuration;
+  auVar2._12_4_ = 0;
+  auVar2 = vroundss_avx(ZEXT816(0) << 0x40,auVar2,1);
+  if ((int)auVar2._0_4_ < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_client_fields_mp.cpp",0x162
                        ,ASSERT_TYPE_ASSERT,"( serverFrameCount ) >= ( 0 )",
                        "serverFrameCount >= 0\n\t%i, %i");
   }
-  (param_2->sess).archiveTime = level.frameDuration * (int)auVar3._0_4_;
+  (pSelf->sess).archiveTime = level.frameDuration * (int)auVar2._0_4_;
   return;
 }
 
@@ -964,15 +966,15 @@ G_ClientFieldsMP_SetArchiveTime(scrContext_t *param_1,gclient_s *param_2,GClient
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
 void __cdecl
-G_ClientFieldsMP_GetArchiveTime(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+G_ClientFieldsMP_GetArchiveTime(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
-  if (param_2 == (gclient_s *)0x0) {
+  if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_client_fields_mp.cpp",0x16b
                        ,ASSERT_TYPE_ASSERT,"( pSelf )","%s");
   }
-  Scr_AddFloat(param_1,(float)(param_2->sess).archiveTime * 0.001);
+  Scr_AddFloat(scrContext,(float)(pSelf->sess).archiveTime * 0.001);
   return;
 }
 
@@ -996,18 +998,18 @@ G_ClientFieldsMP_GetArchiveTime(scrContext_t *param_1,gclient_s *param_2,GClient
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
 void __cdecl
-G_ClientFieldsMP_SetUseArchivePOTG(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+G_ClientFieldsMP_SetUseArchivePOTG(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
   int iVar1;
   
-  if (param_2 == (gclient_s *)0x0) {
+  if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_client_fields_mp.cpp",0x173
                        ,ASSERT_TYPE_ASSERT,"( pSelf )","%s");
   }
-  iVar1 = Scr_GetInt(param_1,0);
-  (param_2->sess).archiveUsePOTG = iVar1 != 0;
+  iVar1 = Scr_GetInt(scrContext,0);
+  (pSelf->sess).archiveUsePOTG = iVar1 != 0;
   return;
 }
 
@@ -1031,15 +1033,15 @@ G_ClientFieldsMP_SetUseArchivePOTG(scrContext_t *param_1,gclient_s *param_2,GCli
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
 void __cdecl
-G_ClientFieldsMP_GetUseArchivePOTG(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+G_ClientFieldsMP_GetUseArchivePOTG(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
-  if (param_2 == (gclient_s *)0x0) {
+  if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_client_fields_mp.cpp",0x17a
                        ,ASSERT_TYPE_ASSERT,"( pSelf )","%s");
   }
-  Scr_AddInt(param_1,(uint)(param_2->sess).archiveUsePOTG);
+  Scr_AddInt(scrContext,(uint)(pSelf->sess).archiveUsePOTG);
   return;
 }
 
@@ -1078,16 +1080,16 @@ G_ClientFieldsMP_GetUseArchivePOTG(scrContext_t *param_1,gclient_s *param_2,GCli
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-G_ClientFieldsMP_SetPSOffsetTime(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+G_ClientFieldsMP_SetPSOffsetTime(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
   undefined1 auVar1 [16];
   int iVar2;
-  char *pcVar3;
-  float fVar4;
-  undefined1 auVar5 [64];
+  char *error;
+  float fVar3;
+  undefined1 auVar4 [64];
   
-  if (param_2 == (gclient_s *)0x0) {
+  if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_client_fields_mp.cpp",0x182
                        ,ASSERT_TYPE_ASSERT,"( pSelf )","%s");
@@ -1097,15 +1099,15 @@ G_ClientFieldsMP_SetPSOffsetTime(scrContext_t *param_1,gclient_s *param_2,GClien
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_client_fields_mp.cpp",0x183
                        ,ASSERT_TYPE_ASSERT,"( level.frameDuration )","%s");
   }
-  iVar2 = Scr_GetInt(param_1,0);
-  fVar4 = (float)iVar2;
-  auVar5 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),fVar4));
-  if (fVar4 < 0.0) {
-    pcVar3 = va("psOffsetTime must be a positive number. requested %f ms");
-    Scr_Error(COM_ERR_3927,param_1,pcVar3);
-    fVar4 = auVar5._0_4_;
+  iVar2 = Scr_GetInt(scrContext,0);
+  fVar3 = (float)iVar2;
+  auVar4 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),fVar3));
+  if (fVar3 < 0.0) {
+    error = va("psOffsetTime must be a positive number. requested %f ms");
+    Scr_Error(COM_ERR_3927,scrContext,error);
+    fVar3 = auVar4._0_4_;
   }
-  auVar1 = vroundss_avx(ZEXT816(0) << 0x40,ZEXT416((uint)(fVar4 / (float)level.frameDuration + 0.5))
+  auVar1 = vroundss_avx(ZEXT816(0) << 0x40,ZEXT416((uint)(fVar3 / (float)level.frameDuration + 0.5))
                         ,1);
   if ((int)auVar1._0_4_ < 0) {
                     /* WARNING: Subroutine does not return */
@@ -1113,7 +1115,7 @@ G_ClientFieldsMP_SetPSOffsetTime(scrContext_t *param_1,gclient_s *param_2,GClien
                        ASSERT_TYPE_ASSERT,"( serverFrameCount ) >= ( 0 )",
                        "serverFrameCount >= 0\n\t%i, %i");
   }
-  (param_2->sess).psOffsetTime = level.frameDuration * (int)auVar1._0_4_;
+  (pSelf->sess).psOffsetTime = level.frameDuration * (int)auVar1._0_4_;
   return;
 }
 
@@ -1137,15 +1139,15 @@ G_ClientFieldsMP_SetPSOffsetTime(scrContext_t *param_1,gclient_s *param_2,GClien
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
 void __cdecl
-G_ClientFieldsMP_GetPSOffsetTime(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+G_ClientFieldsMP_GetPSOffsetTime(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
-  if (param_2 == (gclient_s *)0x0) {
+  if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_client_fields_mp.cpp",0x198
                        ,ASSERT_TYPE_ASSERT,"( pSelf )","%s");
   }
-  Scr_AddInt(param_1,(param_2->sess).psOffsetTime);
+  Scr_AddInt(scrContext,(pSelf->sess).psOffsetTime);
   return;
 }
 
@@ -1168,18 +1170,18 @@ G_ClientFieldsMP_GetPSOffsetTime(scrContext_t *param_1,gclient_s *param_2,GClien
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl ClientScr_GetName(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+void __cdecl ClientScr_GetName(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
-  if (param_2 == (gclient_s *)0x0) {
+  if (pSelf == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_client_fields_mp.cpp",0x19f
                        ,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
   Com_PlayerUtils_ColorizeNameAndClanTag
-            ((param_2->sess).cs.name,(param_2->sess).cs.clanAbbrev,(param_2->sess).cs.clanTagType,
+            ((pSelf->sess).cs.name,(pSelf->sess).cs.clanAbbrev,(pSelf->sess).cs.clanTagType,
              playerName,0x2f,'7');
-  Scr_AddString(param_1,playerName);
+  Scr_AddString(scrContext,playerName);
   return;
 }
 
@@ -1203,10 +1205,10 @@ void __cdecl ClientScr_GetName(scrContext_t *param_1,gclient_s *param_2,GClientF
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-GScr_ClientFieldsMP_GetCurrentWeapon(scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+GScr_ClientFieldsMP_GetCurrentWeapon(scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
-  GScr_ClientFields_GetCurrentWeapon(param_1,param_2,false,false,param_3);
+  GScr_ClientFields_GetCurrentWeapon(scrContext,pSelf,false,false,pField);
   return;
 }
 
@@ -1231,10 +1233,10 @@ GScr_ClientFieldsMP_GetCurrentWeapon(scrContext_t *param_1,gclient_s *param_2,GC
 
 void __cdecl
 GScr_ClientFieldsMP_GetCurrentPrimaryWeapon
-          (scrContext_t *param_1,gclient_s *param_2,GClientField *param_3)
+          (scrContext_t *scrContext,gclient_s *pSelf,GClientField *pField)
 
 {
-  GScr_ClientFields_GetCurrentWeapon(param_1,param_2,true,false,param_3);
+  GScr_ClientFields_GetCurrentWeapon(scrContext,pSelf,true,false,pField);
   return;
 }
 

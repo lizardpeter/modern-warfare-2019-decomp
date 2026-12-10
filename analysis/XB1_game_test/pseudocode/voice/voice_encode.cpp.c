@@ -310,14 +310,14 @@ void __cdecl VoiceEncode_Shutdown(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl VoiceEncode_CreateEncoder(int param_1,LocalClientNum_t param_2)
+bool __cdecl VoiceEncode_CreateEncoder(int localControllerIndex,LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   VoiceEncoder *pVVar2;
   int iVar3;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_encode.cpp",0xd4,
                        ASSERT_TYPE_ASSERT,
@@ -326,8 +326,8 @@ bool __cdecl VoiceEncode_CreateEncoder(int param_1,LocalClientNum_t param_2)
                        "localControllerIndex doesn\'t index ARRAY_COUNT( s_voiceEncoderGlob.voiceEncoders )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_voiceEncoderGlob.voiceEncoders[param_1] == (VoiceEncoder *)0x0) {
-    pVVar2 = s_voiceEncoderGlob.voiceEncoderPool + (int)param_2;
+  if (s_voiceEncoderGlob.voiceEncoders[localControllerIndex] == (VoiceEncoder *)0x0) {
+    pVVar2 = s_voiceEncoderGlob.voiceEncoderPool + (int)localClientNum;
     if ((pVVar2->state != 0) && (pVVar2->state != 3)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_encode.cpp",0x76,
@@ -343,21 +343,23 @@ bool __cdecl VoiceEncode_CreateEncoder(int param_1,LocalClientNum_t param_2)
           LOCK();
           pVVar2->state = 1;
           UNLOCK();
-          s_voiceEncoderGlob.voiceEncoderPool[(int)param_2].localClientNum = param_2;
-          s_voiceEncoderGlob.voiceEncoderPool[(int)param_2].lastTalkTime = 0;
-          s_voiceEncoderGlob.voiceEncoderPool[(int)param_2].lastLoudTalkTime = 0;
-          s_voiceEncoderGlob.voiceEncoderPool[(int)param_2].lastMuteTime = 0;
-          s_voiceEncoderGlob.voiceEncoderPool[(int)param_2].isMicOpen = false;
-          s_voiceEncoderGlob.voiceEncoderPool[(int)param_2].useAggressiveMicThreshold = false;
-          s_voiceEncoderGlob.voiceEncoderPool[(int)param_2].wasTalkingLoud = false;
-          s_voiceEncoderGlob.voiceEncoderPool[(int)param_2].agc.lastEnvSample.val = 0.0;
-          s_voiceEncoderGlob.voiceEncoderPool[(int)param_2].agc.currentRms = 0.0;
-          Resampler_Initialize(&s_voiceEncoderGlob.voiceEncoderPool[(int)param_2].resampler);
-          VoiceCircBuf<float,3840>::Reset(&s_voiceEncoderGlob.voiceEncoderPool[(int)param_2].pcm);
-          s_voiceEncoderGlob.voiceEncoderPool[(int)param_2].recordFile = (_iobuf *)0x0;
-          s_voiceEncoderGlob.voiceEncoderPool[(int)param_2].replayFile = (_iobuf *)0x0;
-          VoiceCodec_Encode_Allocate(param_2,10);
-          s_voiceEncoderGlob.voiceEncoders[param_1] = pVVar2;
+          s_voiceEncoderGlob.voiceEncoderPool[(int)localClientNum].localClientNum = localClientNum;
+          s_voiceEncoderGlob.voiceEncoderPool[(int)localClientNum].lastTalkTime = 0;
+          s_voiceEncoderGlob.voiceEncoderPool[(int)localClientNum].lastLoudTalkTime = 0;
+          s_voiceEncoderGlob.voiceEncoderPool[(int)localClientNum].lastMuteTime = 0;
+          s_voiceEncoderGlob.voiceEncoderPool[(int)localClientNum].isMicOpen = false;
+          s_voiceEncoderGlob.voiceEncoderPool[(int)localClientNum].useAggressiveMicThreshold = false
+          ;
+          s_voiceEncoderGlob.voiceEncoderPool[(int)localClientNum].wasTalkingLoud = false;
+          s_voiceEncoderGlob.voiceEncoderPool[(int)localClientNum].agc.lastEnvSample.val = 0.0;
+          s_voiceEncoderGlob.voiceEncoderPool[(int)localClientNum].agc.currentRms = 0.0;
+          Resampler_Initialize(&s_voiceEncoderGlob.voiceEncoderPool[(int)localClientNum].resampler);
+          VoiceCircBuf<float,3840>::Reset
+                    (&s_voiceEncoderGlob.voiceEncoderPool[(int)localClientNum].pcm);
+          s_voiceEncoderGlob.voiceEncoderPool[(int)localClientNum].recordFile = (_iobuf *)0x0;
+          s_voiceEncoderGlob.voiceEncoderPool[(int)localClientNum].replayFile = (_iobuf *)0x0;
+          VoiceCodec_Encode_Allocate(localClientNum,10);
+          s_voiceEncoderGlob.voiceEncoders[localControllerIndex] = pVVar2;
           LOCK();
           UNLOCK();
           LOCK();
@@ -393,7 +395,7 @@ void __thiscall
 SD_DSP::InterleavedBufferRefType<SD_DSP::MonoFrame,960>::
 Process<SD_DSP::Functor_RMSEnvelopeProcessor<SD_DSP::Functor_Terminal<SD_DSP::MonoFrame>_>_>
           (InterleavedBufferRefType<SD_DSP::MonoFrame,960> *this,
-          Functor_RMSEnvelopeProcessor<SD_DSP::Functor_Terminal<SD_DSP::MonoFrame>_> *param_1)
+          Functor_RMSEnvelopeProcessor<SD_DSP::Functor_Terminal<SD_DSP::MonoFrame>_> *func)
 
 {
   MonoFrame *pMVar1;
@@ -507,13 +509,13 @@ Process<SD_DSP::Functor_RMSEnvelopeProcessor<SD_DSP::Functor_Terminal<SD_DSP::Mo
     pMVar1 = this->data;
     local_f8 = (__m128)ZEXT416(*(uint *)((longlong)&pMVar1->val + lVar15));
     p_Var7 = FrameTraits<SD_DSP::MonoFrame>::Registercast(&local_f8);
-    p_Var8 = FrameTraits<SD_DSP::MonoFrame>::Registercast(&param_1->peak);
-    p_Var9 = FrameTraits<SD_DSP::MonoFrame>::Registercast(&param_1->ga);
-    p_Var10 = FrameTraits<SD_DSP::MonoFrame>::Registercast(&param_1->gr);
-    p_Var11 = FrameTraits<SD_DSP::MonoFrame>::Registercast(&param_1->lastEnvSample);
-    p_Var12 = FrameTraits<SD_DSP::MonoFrame>::Registercast(&param_1->maxInput);
-    p_Var13 = FrameTraits<SD_DSP::MonoFrame>::Registercast(&param_1->maxOutput);
-    p_Var14 = FrameTraits<SD_DSP::MonoFrame>::Registercast(&param_1->minGain);
+    p_Var8 = FrameTraits<SD_DSP::MonoFrame>::Registercast(&func->peak);
+    p_Var9 = FrameTraits<SD_DSP::MonoFrame>::Registercast(&func->ga);
+    p_Var10 = FrameTraits<SD_DSP::MonoFrame>::Registercast(&func->gr);
+    p_Var11 = FrameTraits<SD_DSP::MonoFrame>::Registercast(&func->lastEnvSample);
+    p_Var12 = FrameTraits<SD_DSP::MonoFrame>::Registercast(&func->maxInput);
+    p_Var13 = FrameTraits<SD_DSP::MonoFrame>::Registercast(&func->maxOutput);
+    p_Var14 = FrameTraits<SD_DSP::MonoFrame>::Registercast(&func->minGain);
     auVar18 = *(undefined1 (*) [16])p_Var8->m128_f32;
     auVar23 = vsubps_avx((undefined1  [16])*(uint (*) [4])p_Var11,auVar18);
     auVar22._0_4_ = auVar18._0_4_ + auVar23._0_4_ * p_Var10->m128_f32[0];
@@ -561,12 +563,12 @@ Process<SD_DSP::Functor_RMSEnvelopeProcessor<SD_DSP::Functor_Terminal<SD_DSP::Mo
     auVar20._12_4_ =
          (((fVar30 * fVar6 + fVar60) * fVar6 + fVar56) * fVar6 + fVar52 + auVar18._12_4_ + fVar47) *
          fVar38 * 20.0;
-    auVar18 = vsubps_avx((undefined1  [16])param_1->thDb,auVar20);
-    auVar21._0_4_ = auVar18._0_4_ * (param_1->slope).m128_f32[0];
-    auVar21._4_4_ = auVar18._4_4_ * (param_1->slope).m128_f32[1];
-    auVar21._8_4_ = auVar18._8_4_ * (param_1->slope).m128_f32[2];
-    auVar21._12_4_ = auVar18._12_4_ * (param_1->slope).m128_f32[3];
-    auVar18 = vcmpps_avx((undefined1  [16])param_1->thLin,auVar25,2);
+    auVar18 = vsubps_avx((undefined1  [16])func->thDb,auVar20);
+    auVar21._0_4_ = auVar18._0_4_ * (func->slope).m128_f32[0];
+    auVar21._4_4_ = auVar18._4_4_ * (func->slope).m128_f32[1];
+    auVar21._8_4_ = auVar18._8_4_ * (func->slope).m128_f32[2];
+    auVar21._12_4_ = auVar18._12_4_ * (func->slope).m128_f32[3];
+    auVar18 = vcmpps_avx((undefined1  [16])func->thLin,auVar25,2);
     auVar18 = vblendvps_avx(ZEXT816(0) << 0x20,auVar21,auVar18);
     auVar16._0_4_ = auVar18._0_4_ * 0.05 * 2.3025851;
     auVar16._4_4_ = auVar18._4_4_ * 0.05 * 2.3025851;
@@ -582,10 +584,10 @@ Process<SD_DSP::Functor_RMSEnvelopeProcessor<SD_DSP::Functor_Terminal<SD_DSP::Mo
     auVar24._4_4_ = (float)(auVar18._4_4_ & auVar23._4_4_ + 0x3f7893f5U);
     auVar24._8_4_ = (float)(auVar18._8_4_ & auVar23._8_4_ + 0x3f7893f5U);
     auVar24._12_4_ = (float)(auVar18._12_4_ & auVar23._12_4_ + 0x3f7893f5U);
-    auVar27._0_4_ = p_Var7->m128_f32[0] * (param_1->postGain).m128_f32[0] * auVar24._0_4_;
-    auVar27._4_4_ = p_Var7->m128_f32[1] * (param_1->postGain).m128_f32[1] * auVar24._4_4_;
-    auVar27._8_4_ = p_Var7->m128_f32[2] * (param_1->postGain).m128_f32[2] * auVar24._8_4_;
-    auVar27._12_4_ = p_Var7->m128_f32[3] * (param_1->postGain).m128_f32[3] * auVar24._12_4_;
+    auVar27._0_4_ = p_Var7->m128_f32[0] * (func->postGain).m128_f32[0] * auVar24._0_4_;
+    auVar27._4_4_ = p_Var7->m128_f32[1] * (func->postGain).m128_f32[1] * auVar24._4_4_;
+    auVar27._8_4_ = p_Var7->m128_f32[2] * (func->postGain).m128_f32[2] * auVar24._8_4_;
+    auVar27._12_4_ = p_Var7->m128_f32[3] * (func->postGain).m128_f32[3] * auVar24._12_4_;
     _Var2.m128_f32 = (float  [4])vminps_avx(auVar24,*p_Var14);
     *p_Var14 = _Var2;
     _Var2.m128_f32 = (float  [4])vmaxps_avx(auVar27,*p_Var13);
@@ -608,12 +610,12 @@ Process<SD_DSP::Functor_RMSEnvelopeProcessor<SD_DSP::Functor_Terminal<SD_DSP::Mo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl VoiceEncode_FreeEncoder(int param_1)
+bool __cdecl VoiceEncode_FreeEncoder(int localControllerIndex)
 
 {
   VoiceEncoder *pVVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_encode.cpp",0xec,
                        ASSERT_TYPE_ASSERT,
@@ -622,11 +624,11 @@ bool __cdecl VoiceEncode_FreeEncoder(int param_1)
                        "localControllerIndex doesn\'t index ARRAY_COUNT( s_voiceEncoderGlob.voiceEncoders )\n\t%i not in [0, %i)"
                       );
   }
-  pVVar1 = s_voiceEncoderGlob.voiceEncoders[param_1];
+  pVVar1 = s_voiceEncoderGlob.voiceEncoders[localControllerIndex];
   if (pVVar1 == (VoiceEncoder *)0x0) {
     return false;
   }
-  s_voiceEncoderGlob.voiceEncoders[param_1] = (VoiceEncoder *)0x0;
+  s_voiceEncoderGlob.voiceEncoders[localControllerIndex] = (VoiceEncoder *)0x0;
   LOCK();
   UNLOCK();
   if (pVVar1->state == 0) {
@@ -657,8 +659,8 @@ void __thiscall
 SD_DSP::InterleavedBufferRefType<SD_DSP::MonoFrame,960>::
 Process<SD_DSP::Functor_Gain<SD_DSP::Functor_Clip<SD_DSP::Functor_RMSFinder<SD_DSP::Functor_Terminal<SD_DSP::MonoFrame>_>_>_>,SD_DSP::GainParams<SD_DSP::MonoFrame>_*,SD_DSP::ClipParams<SD_DSP::MonoFrame>_*,SD_DSP::RMSFinderParams<SD_DSP::MonoFrame>_*>
           (InterleavedBufferRefType<SD_DSP::MonoFrame,960> *this,
-          GainParams<SD_DSP::MonoFrame> *param_1,ClipParams<SD_DSP::MonoFrame> *param_2,
-          RMSFinderParams<SD_DSP::MonoFrame> *param_3)
+          GainParams<SD_DSP::MonoFrame> *<args_0>,ClipParams<SD_DSP::MonoFrame> *<args_1>,
+          RMSFinderParams<SD_DSP::MonoFrame> *<args_2>)
 
 {
   MonoFrame *pMVar1;
@@ -699,20 +701,20 @@ Process<SD_DSP::Functor_Gain<SD_DSP::Functor_Clip<SD_DSP::Functor_RMSFinder<SD_D
   lVar8 = 0;
   local_e8._padding_ = 0;
   local_58.m128_u64[0] = (ulong64)&local_e8;
-  local_98 = (__m128)ZEXT416((uint)(param_3->peak).val);
-  auVar10._0_4_ = -param_2->clipLevel;
+  local_98 = (__m128)ZEXT416((uint)(<args_2>->peak).val);
+  auVar10._0_4_ = -<args_1>->clipLevel;
   auVar10._4_4_ = 0x80000000;
   auVar10._8_4_ = 0x80000000;
   auVar10._12_4_ = 0x80000000;
   local_88 = vshufps_avx(auVar10,auVar10,0);
-  local_78 = param_2->clipLevel;
-  local_68 = param_1->gain;
-  local_e8._padding_ = (longlong)param_3;
-  local_e8._padding_ = (longlong)param_2;
-  local_e8._Myfirst._Val = param_1;
-  local_b8 = param_3;
-  local_b0 = param_2;
-  local_a8 = param_1;
+  local_78 = <args_1>->clipLevel;
+  local_68 = <args_0>->gain;
+  local_e8._padding_ = (longlong)<args_2>;
+  local_e8._padding_ = (longlong)<args_1>;
+  local_e8._Myfirst._Val = <args_0>;
+  local_b8 = <args_2>;
+  local_b0 = <args_1>;
+  local_a8 = <args_0>;
   fStack_74 = local_78;
   fStack_70 = local_78;
   fStack_6c = local_78;
@@ -786,13 +788,13 @@ Process<SD_DSP::Functor_Gain<SD_DSP::Functor_Clip<SD_DSP::Functor_RMSFinder<SD_D
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl VoiceEncode_FlushEncoder(int param_1)
+bool __cdecl VoiceEncode_FlushEncoder(int localControllerIndex)
 
 {
   VoiceEncoder *pVVar1;
   long *plVar2;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_encode.cpp",0xff,
                        ASSERT_TYPE_ASSERT,
@@ -801,7 +803,7 @@ bool __cdecl VoiceEncode_FlushEncoder(int param_1)
                        "localControllerIndex doesn\'t index ARRAY_COUNT( s_voiceEncoderGlob.voiceEncoders )\n\t%i not in [0, %i)"
                       );
   }
-  pVVar1 = s_voiceEncoderGlob.voiceEncoders[param_1];
+  pVVar1 = s_voiceEncoderGlob.voiceEncoders[localControllerIndex];
   if (pVVar1 == (VoiceEncoder *)0x0) {
     return false;
   }
@@ -831,7 +833,7 @@ bool __cdecl VoiceEncode_FlushEncoder(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl VoiceEncode_SubmitLocalVoiceData(int param_1,float *param_2,uint param_3)
+bool __cdecl VoiceEncode_SubmitLocalVoiceData(int localControllerIndex,float *data,uint size)
 
 {
   long *plVar1;
@@ -839,23 +841,23 @@ bool __cdecl VoiceEncode_SubmitLocalVoiceData(int param_1,float *param_2,uint pa
   uint uVar3;
   dvar_t *pdVar4;
   bool bVar5;
-  uint uVar6;
-  int iVar7;
+  uint val;
+  int iVar6;
   float *_Dst;
-  float *_Src;
-  longlong lVar8;
-  uint uVar9;
+  float *dest;
+  longlong lVar7;
+  uint uVar8;
+  float fVar9;
   float fVar10;
-  float fVar11;
   undefined1 auStackY_618 [32];
   float local_5c0 [88];
   float local_460 [256];
   ulonglong local_60;
   
   pdVar4 = DVARBOOL_voice_test_tone;
-  _Src = local_5c0;
+  dest = local_5c0;
   local_60 = __security_cookie ^ (ulonglong)auStackY_618;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_encode.cpp",0x113,
                        ASSERT_TYPE_ASSERT,
@@ -864,7 +866,7 @@ bool __cdecl VoiceEncode_SubmitLocalVoiceData(int param_1,float *param_2,uint pa
                        "localControllerIndex doesn\'t index ARRAY_COUNT( s_voiceEncoderGlob.voiceEncoders )\n\t%i not in [0, %i)"
                       );
   }
-  pVVar2 = s_voiceEncoderGlob.voiceEncoders[param_1];
+  pVVar2 = s_voiceEncoderGlob.voiceEncoders[localControllerIndex];
   if ((pVVar2 == (VoiceEncoder *)0x0) || (pVVar2->state != 2)) {
     bVar5 = false;
   }
@@ -876,23 +878,23 @@ bool __cdecl VoiceEncode_SubmitLocalVoiceData(int param_1,float *param_2,uint pa
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_voice_test_tone);
     if ((pdVar4->current).enabled != false) {
-      fVar11 = 0.049087387;
-      lVar8 = 0;
+      fVar10 = 0.049087387;
+      lVar7 = 0;
       do {
-        iVar7 = frame;
-        fVar10 = sinf((float)frame * fVar11);
-        frame = iVar7 + 1U & 0x800000ff;
+        iVar6 = frame;
+        fVar9 = sinf((float)frame * fVar10);
+        frame = iVar6 + 1U & 0x800000ff;
         if (frame < 0) {
           frame = (frame - 1U | 0xffffff00) + 1;
         }
-        local_460[lVar8] = fVar10;
-        lVar8 = lVar8 + 1;
-      } while (lVar8 < 0x100);
-      param_2 = local_460;
+        local_460[lVar7] = fVar9;
+        lVar7 = lVar7 + 1;
+      } while (lVar7 < 0x100);
+      data = local_460;
     }
-    uVar6 = Resampler_Resample_DrainSrc(&pVVar2->resampler,3.0,param_2,param_3,_Src,0x55);
+    val = Resampler_Resample_DrainSrc(&pVVar2->resampler,3.0,data,size,dest,0x55);
     pdVar4 = DVARBOOL_voice_debug;
-    if (0xf00U - (pVVar2->pcm).bufcount < uVar6) {
+    if (0xf00U - (pVVar2->pcm).bufcount < val) {
       if (DVARBOOL_voice_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -906,24 +908,24 @@ bool __cdecl VoiceEncode_SubmitLocalVoiceData(int param_1,float *param_2,uint pa
     }
     else {
       plVar1 = &(pVVar2->pcm).bufcount;
-      if (0xf00U - (pVVar2->pcm).bufcount < uVar6) {
+      if (0xf00U - (pVVar2->pcm).bufcount < val) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_types.h",0x75,
                            ASSERT_TYPE_ASSERT,"(CanWrite( count ))","%s");
       }
-      uVar9 = (pVVar2->pcm).writePos;
-      _Dst = (pVVar2->pcm).buffer + uVar9;
-      uVar3 = uVar6;
-      if (0xf00 < uVar9 + uVar6) {
-        uVar9 = 0xf00 - uVar9;
-        memcpy(_Dst,_Src,(ulonglong)uVar9 * 4);
-        _Src = _Src + uVar9;
+      uVar8 = (pVVar2->pcm).writePos;
+      _Dst = (pVVar2->pcm).buffer + uVar8;
+      uVar3 = val;
+      if (0xf00 < uVar8 + val) {
+        uVar8 = 0xf00 - uVar8;
+        memcpy(_Dst,dest,(ulonglong)uVar8 * 4);
+        dest = dest + uVar8;
         _Dst = (pVVar2->pcm).buffer;
-        uVar3 = uVar6 - uVar9;
+        uVar3 = val - uVar8;
       }
-      memcpy(_Dst,_Src,(ulonglong)uVar3 << 2);
-      (pVVar2->pcm).writePos = ((pVVar2->pcm).writePos + uVar6) % 0xf00;
-      iVar7 = truncate_cast<int,unsigned_int>(uVar6);
+      memcpy(_Dst,dest,(ulonglong)uVar3 << 2);
+      (pVVar2->pcm).writePos = ((pVVar2->pcm).writePos + val) % 0xf00;
+      iVar6 = truncate_cast<int,unsigned_int>(val);
       if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -932,7 +934,7 @@ bool __cdecl VoiceEncode_SubmitLocalVoiceData(int param_1,float *param_2,uint pa
                           );
       }
       LOCK();
-      *plVar1 = *plVar1 + iVar7;
+      *plVar1 = *plVar1 + iVar6;
       UNLOCK();
     }
     if (0x3bf < (uint)(pVVar2->pcm).bufcount) {
@@ -949,7 +951,7 @@ bool __cdecl VoiceEncode_SubmitLocalVoiceData(int param_1,float *param_2,uint pa
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl VoiceEncode_ReadLocalVoiceData(int param_1,uchar *param_2,uint param_3)
+int __cdecl VoiceEncode_ReadLocalVoiceData(int localControllerIndex,uchar *data,uint size)
 
 {
   long *plVar1;
@@ -960,7 +962,7 @@ int __cdecl VoiceEncode_ReadLocalVoiceData(int param_1,uchar *param_2,uint param
   dvar_t *pdVar4;
   int iVar5;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_encode.cpp",0x151,
                        ASSERT_TYPE_ASSERT,
@@ -969,7 +971,7 @@ int __cdecl VoiceEncode_ReadLocalVoiceData(int param_1,uchar *param_2,uint param
                        "localControllerIndex doesn\'t index ARRAY_COUNT( s_voiceEncoderGlob.voiceEncoders )\n\t%i not in [0, %i)"
                       );
   }
-  pVVar3 = s_voiceEncoderGlob.voiceEncoders[param_1];
+  pVVar3 = s_voiceEncoderGlob.voiceEncoders[localControllerIndex];
   if (((pVVar3 != (VoiceEncoder *)0x0) && (pVVar3->state == 2)) &&
      (0 < (pVVar3->voiceEncoderOutput).bufcount)) {
     this = &pVVar3->voiceEncoderOutput;
@@ -984,8 +986,8 @@ int __cdecl VoiceEncode_ReadLocalVoiceData(int param_1,uchar *param_2,uint param
       pdVar4 = DVARBOOL_voice_debug;
       if (iVar5 - _Src->timestamp < 0x1f5) {
         uVar2 = _Src->dataSize;
-        if (uVar2 <= param_3) {
-          memcpy(param_2,_Src,(ulonglong)uVar2);
+        if (uVar2 <= size) {
+          memcpy(data,_Src,(ulonglong)uVar2);
           VoiceCircPacketQueue<10>::Read_Commit(this);
           return uVar2;
         }
@@ -1030,12 +1032,12 @@ int __cdecl VoiceEncode_ReadLocalVoiceData(int param_1,uchar *param_2,uint param
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-float __cdecl VoiceEncode_GetLocalVoiceRms(int param_1)
+float __cdecl VoiceEncode_GetLocalVoiceRms(int localControllerIndex)
 
 {
   VoiceEncoder *pVVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_encode.cpp",0x176,
                        ASSERT_TYPE_ASSERT,
@@ -1044,7 +1046,7 @@ float __cdecl VoiceEncode_GetLocalVoiceRms(int param_1)
                        "localControllerIndex doesn\'t index ARRAY_COUNT( s_voiceEncoderGlob.voiceEncoders )\n\t%i not in [0, %i)"
                       );
   }
-  pVVar1 = s_voiceEncoderGlob.voiceEncoders[param_1];
+  pVVar1 = s_voiceEncoderGlob.voiceEncoders[localControllerIndex];
   if ((pVVar1 != (VoiceEncoder *)0x0) && (pVVar1->state == 2)) {
     return (pVVar1->agc).currentRms;
   }
@@ -1056,12 +1058,12 @@ float __cdecl VoiceEncode_GetLocalVoiceRms(int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl VoiceEncode_GetLocalVoiceBufferUsage(int param_1)
+int __cdecl VoiceEncode_GetLocalVoiceBufferUsage(int localControllerIndex)
 
 {
   VoiceEncoder *pVVar1;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_encode.cpp",0x186,
                        ASSERT_TYPE_ASSERT,
@@ -1070,7 +1072,7 @@ int __cdecl VoiceEncode_GetLocalVoiceBufferUsage(int param_1)
                        "localControllerIndex doesn\'t index ARRAY_COUNT( s_voiceEncoderGlob.voiceEncoders )\n\t%i not in [0, %i)"
                       );
   }
-  pVVar1 = s_voiceEncoderGlob.voiceEncoders[param_1];
+  pVVar1 = s_voiceEncoderGlob.voiceEncoders[localControllerIndex];
   if ((pVVar1 != (VoiceEncoder *)0x0) && (pVVar1->state == 2)) {
     return (pVVar1->voiceEncoderOutput).bufcount;
   }
@@ -1114,7 +1116,7 @@ ulong64 __cdecl VoiceEncode_GetMaxEncodeTime(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl VoiceEncode_UpdateDebugRecordFile(VoiceEncoder *param_1)
+void __cdecl VoiceEncode_UpdateDebugRecordFile(VoiceEncoder *encoder)
 
 {
   dvar_t *pdVar1;
@@ -1133,11 +1135,11 @@ void __cdecl VoiceEncode_UpdateDebugRecordFile(VoiceEncoder *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_voice_record_input);
-  pFVar4 = (FILE *)param_1->recordFile;
+  pFVar4 = (FILE *)encoder->recordFile;
   if ((pdVar1->current).enabled == false) {
     if (pFVar4 != (FILE *)0x0) {
       fclose(pFVar4);
-      param_1->recordFile = (_iobuf *)0x0;
+      encoder->recordFile = (_iobuf *)0x0;
     }
   }
   else if (pFVar4 == (FILE *)0x0) {
@@ -1147,7 +1149,7 @@ void __cdecl VoiceEncode_UpdateDebugRecordFile(VoiceEncoder *param_1)
     FS_BuildOSPath(pcVar3,"",pcVar2,&local_118);
     FS_CreatePath(local_118);
     pFVar4 = fopen(local_118,"wb");
-    param_1->recordFile = (_iobuf *)pFVar4;
+    encoder->recordFile = (_iobuf *)pFVar4;
     if (pFVar4 == (FILE *)0x0) {
       Com_PrintError(9,"Failed to open voice recording file.\n");
     }
@@ -1160,18 +1162,18 @@ void __cdecl VoiceEncode_UpdateDebugRecordFile(VoiceEncoder *param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARSTR_voice_replay_recording);
   if (((pdVar1->current).string == (char *)0x0) || (*(pdVar1->current).string == '\0')) {
-    if ((FILE *)param_1->replayFile != (FILE *)0x0) {
-      fclose((FILE *)param_1->replayFile);
-      param_1->replayFile = (_iobuf *)0x0;
+    if ((FILE *)encoder->replayFile != (FILE *)0x0) {
+      fclose((FILE *)encoder->replayFile);
+      encoder->replayFile = (_iobuf *)0x0;
     }
   }
-  else if (param_1->replayFile == (_iobuf *)0x0) {
+  else if (encoder->replayFile == (_iobuf *)0x0) {
     pcVar2 = va("audio_debug/%s");
     pcVar3 = Sys_GetDevHddPath();
     FS_BuildOSPath(pcVar3,"",pcVar2,&local_118);
     FS_CreatePath(local_118);
     pFVar4 = fopen(local_118,"rb");
-    param_1->replayFile = (_iobuf *)pFVar4;
+    encoder->replayFile = (_iobuf *)pFVar4;
     if (pFVar4 == (FILE *)0x0) {
       Com_PrintError(9,"Failed to open voice replay file.\n");
     }
@@ -1185,39 +1187,39 @@ void __cdecl VoiceEncode_UpdateDebugRecordFile(VoiceEncoder *param_1)
 
 // 14281B910  Registercast  (snd/sd_dsp_core.h:465)
 
-__m128 * __cdecl SD_DSP::FrameTraits<SD_DSP::MonoFrame>::Registercast(__m128 *param_1)
+__m128 * __cdecl SD_DSP::FrameTraits<SD_DSP::MonoFrame>::Registercast(__m128 *in)
 
 {
-  if (param_1 == (__m128 *)0x0) {
+  if (in == (__m128 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1d3,
                        ASSERT_TYPE_ASSERT,"(in != nullptr)","%s");
   }
-  if (((ulonglong)param_1 & 3) != 0) {
+  if (((ulonglong)in & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1d4,
                        ASSERT_TYPE_ASSERT,"(SD_IsAligned< T >::Value( in ))","%s");
   }
-  return param_1;
+  return in;
 }
 
 
 // 14281B9D0  Registercast  (snd/sd_dsp_core.h:473)
 
-__m128 * __cdecl SD_DSP::FrameTraits<SD_DSP::MonoFrame>::Registercast(__m128 *param_1)
+__m128 * __cdecl SD_DSP::FrameTraits<SD_DSP::MonoFrame>::Registercast(__m128 *in)
 
 {
-  if (param_1 == (__m128 *)0x0) {
+  if (in == (__m128 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1db,
                        ASSERT_TYPE_ASSERT,"(in != nullptr)","%s");
   }
-  if (((ulonglong)param_1 & 3) != 0) {
+  if (((ulonglong)in & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1dc,
                        ASSERT_TYPE_ASSERT,"(SD_IsAligned< T >::Value( in ))","%s");
   }
-  return param_1;
+  return in;
 }
 
 
@@ -1232,29 +1234,29 @@ Functor_Gain<SD_DSP::Functor_Clip<SD_DSP::Functor_RMSFinder<SD_DSP::Functor_Term
 ExtractState<std::tuple<SD_DSP::GainParams<SD_DSP::MonoFrame>_*,SD_DSP::ClipParams<SD_DSP::MonoFrame>_*,SD_DSP::RMSFinderParams<SD_DSP::MonoFrame>_*,std::nullptr_t>_>
           (Functor_Gain<SD_DSP::Functor_Clip<SD_DSP::Functor_RMSFinder<SD_DSP::Functor_Terminal<SD_DSP::MonoFrame>_>_>_>
            *this,tuple<SD_DSP::GainParams<SD_DSP::MonoFrame>_*,SD_DSP::ClipParams<SD_DSP::MonoFrame>_*,SD_DSP::RMSFinderParams<SD_DSP::MonoFrame>_*,std::nullptr_t>
-                 *param_1)
+                 *outgoing)
 
 {
   undefined4 uVar1;
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   
-  if ((param_1->_Myfirst)._Val == (GainParams<SD_DSP::MonoFrame> *)0x0) {
+  if ((outgoing->_Myfirst)._Val == (GainParams<SD_DSP::MonoFrame> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_functor.h",0x1e3,
                        ASSERT_TYPE_ASSERT,"(std::get< 0 >( outgoing ) != nullptr)","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (outgoing->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_functor.h",0x222,
                        ASSERT_TYPE_ASSERT,"(std::get< 0 >( outgoing ) != nullptr)","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (outgoing->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_functor.h",0x123,
                        ASSERT_TYPE_ASSERT,"(std::get< 0 >( outgoing ) != nullptr)","%s");
   }
-  uVar1 = *(undefined4 *)(param_1->_padding_ + 4);
+  uVar1 = *(undefined4 *)(outgoing->_padding_ + 4);
   auVar3._4_4_ = uVar1;
   auVar3._0_4_ = uVar1;
   auVar3._8_4_ = uVar1;
@@ -1266,7 +1268,7 @@ ExtractState<std::tuple<SD_DSP::GainParams<SD_DSP::MonoFrame>_*,SD_DSP::ClipPara
       auVar2._8_8_ = this->_padding_;
       auVar3 = vdivps_avx(auVar2,auVar3);
       auVar3 = vsqrtps_avx(auVar3);
-      *(int *)param_1->_padding_ = auVar3._0_4_;
+      *(int *)outgoing->_padding_ = auVar3._0_4_;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -1287,7 +1289,7 @@ ExtractState<std::tuple<SD_DSP::GainParams<SD_DSP::MonoFrame>_*,SD_DSP::ClipPara
 /* WARNING: Removing unreachable block (ram,0x00014281c04c) */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl VoiceEncode_DoAGC(VoiceEncoder *param_1,float param_2,float *param_3,float *param_4)
+void __cdecl VoiceEncode_DoAGC(VoiceEncoder *encoder,float micGain,float *inoutBuffer,float *outRms)
 
 {
   dvar_t *pdVar1;
@@ -1325,19 +1327,19 @@ void __cdecl VoiceEncode_DoAGC(VoiceEncoder *param_1,float param_2,float *param_
   local_110 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_1a8;
   Sys_ProfBeginNamedEvent(0xffff00,"VoiceEncode_DoAGC");
-  if (((ulonglong)param_3 & 0x1f) != 0) {
+  if (((ulonglong)inoutBuffer & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_buffer.h",0x3d,
                        ASSERT_TYPE_ASSERT,
                        "( ( ( ( ( uintptr_t )( extData ) ) & ( ( 32 ) - 1 ) ) == 0 ) )",
                        "( ( ( uintptr_t )extData ) ) = 0x%llx");
   }
-  if (param_3 == (float *)0x0) {
+  if (inoutBuffer == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1a8,
                        ASSERT_TYPE_ASSERT,"(in != nullptr)","%s");
   }
-  if (((ulonglong)param_3 & 3) != 0) {
+  if (((ulonglong)inoutBuffer & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1a9,
                        ASSERT_TYPE_ASSERT,"(SD_IsAligned< T >::Value( in ))","%s");
@@ -1345,8 +1347,8 @@ void __cdecl VoiceEncode_DoAGC(VoiceEncoder *param_1,float param_2,float *param_
   local_150.clipLevel = 0.98;
   local_168.frameCount = 960.0;
   local_168.peak.val = 0.0;
-  local_160.data = (MonoFrame *)param_3;
-  local_14c[0].gain = param_2;
+  local_160.data = (MonoFrame *)inoutBuffer;
+  local_14c[0].gain = micGain;
   SD_DSP::InterleavedBufferRefType<SD_DSP::MonoFrame,960>::
   Process<SD_DSP::Functor_Gain<SD_DSP::Functor_Clip<SD_DSP::Functor_RMSFinder<SD_DSP::Functor_Terminal<SD_DSP::MonoFrame>_>_>_>,SD_DSP::GainParams<SD_DSP::MonoFrame>_*,SD_DSP::ClipParams<SD_DSP::MonoFrame>_*,SD_DSP::RMSFinderParams<SD_DSP::MonoFrame>_*>
             (&local_160,local_14c,&local_150,&local_168);
@@ -1355,7 +1357,7 @@ void __cdecl VoiceEncode_DoAGC(VoiceEncoder *param_1,float param_2,float *param_
     Dvar_CheckFrontendServerThread(DVARBOOL_voice_agc);
     if ((pdVar1->current).enabled != false) {
       local_138[0] = local_168.peak.val;
-      local_138[3] = (param_1->agc).lastEnvSample.val;
+      local_138[3] = (encoder->agc).lastEnvSample.val;
       local_128 = 0x3fa12478;
       local_124 = 0x42c80000;
       local_120 = 0x3db68738;
@@ -1384,9 +1386,9 @@ void __cdecl VoiceEncode_DoAGC(VoiceEncoder *param_1,float param_2,float *param_
       local_158 = local_138;
       local_138[3] = (float)local_d8._0_4_;
       local_11c = local_88._0_4_;
-      (param_1->agc).lastEnvSample.val = (float)local_d8._0_4_;
+      (encoder->agc).lastEnvSample.val = (float)local_d8._0_4_;
     }
-    *param_4 = local_168.peak.val;
+    *outRms = local_168.peak.val;
     Sys_ProfEndNamedEvent();
     return;
   }
@@ -1409,37 +1411,37 @@ void __cdecl VoiceEncode_DoAGC(VoiceEncoder *param_1,float param_2,float *param_
 /* WARNING: Removing unreachable block (ram,0x00014281c9ec) */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl VoiceEncode_DoEncode(VoiceChatWorkerCmd *param_1,int param_2)
+void __cdecl VoiceEncode_DoEncode(VoiceChatWorkerCmd *cmd,int currentTimeMs)
 
 {
-  VoiceEncoder *pVVar1;
-  int *piVar2;
-  long *_Str;
+  VoiceEncoder *encoder;
+  int *piVar1;
+  long *buffer_out;
+  int iVar2;
   int iVar3;
   int iVar4;
   int iVar5;
   int iVar6;
   int iVar7;
-  int iVar8;
-  uint uVar9;
-  undefined1 auVar10 [16];
-  bool bVar11;
-  dvar_t *pdVar12;
-  byte bVar13;
-  int iVar14;
-  float fVar15;
-  ulong64 uVar16;
-  size_t sVar17;
-  ulong64 uVar18;
-  ulonglong uVar19;
-  uint uVar20;
-  long *plVar21;
-  undefined1 auVar22 [64];
-  float fVar23;
-  float fVar24;
+  uint uVar8;
+  undefined1 auVar9 [16];
+  bool bVar10;
+  dvar_t *pdVar11;
+  byte bVar12;
+  int iVar13;
+  float fVar14;
+  ulong64 uVar15;
+  size_t sVar16;
+  ulong64 uVar17;
+  ulonglong uVar18;
+  uint uVar19;
+  long *plVar20;
+  undefined1 auVar21 [64];
+  float fVar22;
+  float micGain;
+  undefined1 auVar23 [64];
+  undefined1 auVar24 [64];
   undefined1 auVar25 [64];
-  undefined1 auVar26 [64];
-  undefined1 auVar27 [64];
   undefined1 auStackY_1098 [32];
   uint local_103c;
   float local_1000 [960];
@@ -1447,75 +1449,76 @@ void __cdecl VoiceEncode_DoEncode(VoiceChatWorkerCmd *param_1,int param_2)
   
   local_100 = __security_cookie ^ (ulonglong)auStackY_1098;
   Sys_ProfBeginNamedEvent(0xffff00,"VoiceEncode_DoEncode");
-  uVar16 = Sys_Microseconds();
+  uVar15 = Sys_Microseconds();
   if (99 < s_voiceEncoderGlob.totalEncodeCount) {
     s_voiceEncoderGlob.totalEncodeTime = 0;
     s_voiceEncoderGlob.totalEncodeCount = 0;
   }
-  iVar3 = param_1->talk_time_threshold_loud;
-  iVar4 = param_1->talk_time_threshold;
-  iVar5 = param_1->post_loud_aggressive_time;
-  auVar26 = ZEXT464((uint)param_1->mic_threshold);
-  auVar27 = ZEXT464((uint)param_1->mic_threshold_aggressive);
-  fVar23 = param_1->mic_threshold_loud;
-  fVar24 = param_1->mic_gain;
-  iVar6 = param_1->aggressive_in_time_threshold;
-  iVar7 = param_1->aggressive_out_time_threshold;
-  iVar8 = param_1->inactivity_mute_delay;
-  if (0.0 <= (float)iVar8) {
-    iVar14 = CL_InputMP_GetLastInputTimeForAnyLocalPlayer();
-    bVar11 = true;
-    if (iVar8 < param_2 - iVar14) goto LAB_14281c299;
+  iVar2 = cmd->talk_time_threshold_loud;
+  iVar3 = cmd->talk_time_threshold;
+  iVar4 = cmd->post_loud_aggressive_time;
+  auVar24 = ZEXT464((uint)cmd->mic_threshold);
+  auVar25 = ZEXT464((uint)cmd->mic_threshold_aggressive);
+  fVar22 = cmd->mic_threshold_loud;
+  micGain = cmd->mic_gain;
+  iVar5 = cmd->aggressive_in_time_threshold;
+  iVar6 = cmd->aggressive_out_time_threshold;
+  iVar7 = cmd->inactivity_mute_delay;
+  if (0.0 <= (float)iVar7) {
+    iVar13 = CL_InputMP_GetLastInputTimeForAnyLocalPlayer();
+    bVar10 = true;
+    if (iVar7 < currentTimeMs - iVar13) goto LAB_14281c299;
   }
-  bVar11 = false;
+  bVar10 = false;
 LAB_14281c299:
-  auVar25 = ZEXT464(0x37803e84);
+  auVar23 = ZEXT464(0x37803e84);
   local_103c = 0;
-  plVar21 = &s_voiceEncoderGlob.voiceEncoderPool[0].pcm.bufcount;
+  plVar20 = &s_voiceEncoderGlob.voiceEncoderPool[0].pcm.bufcount;
   do {
-    pVVar1 = (VoiceEncoder *)(plVar21 + -0xb);
-    if (plVar21[-0xb] == 2) {
-      VoiceEncode_UpdateDebugRecordFile(pVVar1);
-      if ((*(char *)((longlong)plVar21 + -0x17) == '\0') && (iVar5 <= param_2 - plVar21[-8])) {
-        bVar13 = 0;
+    encoder = (VoiceEncoder *)(plVar20 + -0xb);
+    if (plVar20[-0xb] == 2) {
+      VoiceEncode_UpdateDebugRecordFile(encoder);
+      if ((*(char *)((longlong)plVar20 + -0x17) == '\0') && (iVar4 <= currentTimeMs - plVar20[-8]))
+      {
+        bVar12 = 0;
       }
       else {
-        bVar13 = 1;
+        bVar12 = 1;
       }
-      iVar8 = iVar4;
-      if (*(char *)((longlong)plVar21 + -0x16) != '\0') {
-        iVar8 = iVar3;
+      iVar7 = iVar3;
+      if (*(char *)((longlong)plVar20 + -0x16) != '\0') {
+        iVar7 = iVar2;
       }
-      auVar10 = vpcmpeqd_avx(ZEXT116(bVar13),ZEXT416(0));
-      auVar10 = vblendvps_avx(auVar27._0_16_,auVar26._0_16_,auVar10);
-      auVar22 = ZEXT464(auVar10._0_4_);
-      while ((0x3bf < *plVar21 && (piVar2 = plVar21 + 0xf03, 0 < 10 - *piVar2))) {
-        if (*plVar21 < 0x3c0) {
+      auVar9 = vpcmpeqd_avx(ZEXT116(bVar12),ZEXT416(0));
+      auVar9 = vblendvps_avx(auVar25._0_16_,auVar24._0_16_,auVar9);
+      auVar21 = ZEXT464(auVar9._0_4_);
+      while ((0x3bf < *plVar20 && (piVar1 = plVar20 + 0xf03, 0 < 10 - *piVar1))) {
+        if (*plVar20 < 0x3c0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_types.h",0x53,
                              ASSERT_TYPE_ASSERT,"(CanRead( count ))","%s");
         }
-        uVar9 = ((VoiceCircBuf<float,3840> *)(plVar21 + -2))->readPos;
-        if (uVar9 + 0x3c0 < 0xf01) {
-          memcpy(local_1000,plVar21 + (ulonglong)uVar9 + 1,0xf00);
+        uVar8 = ((VoiceCircBuf<float,3840> *)(plVar20 + -2))->readPos;
+        if (uVar8 + 0x3c0 < 0xf01) {
+          memcpy(local_1000,plVar20 + (ulonglong)uVar8 + 1,0xf00);
         }
         else {
-          uVar20 = 0xf00 - uVar9;
-          memcpy(local_1000,plVar21 + (ulonglong)uVar9 + 1,(ulonglong)uVar20 * 4);
-          memcpy(local_1000 + uVar20,plVar21 + 1,(ulonglong)(0x3c0 - uVar20) << 2);
+          uVar19 = 0xf00 - uVar8;
+          memcpy(local_1000,plVar20 + (ulonglong)uVar8 + 1,(ulonglong)uVar19 * 4);
+          memcpy(local_1000 + uVar19,plVar20 + 1,(ulonglong)(0x3c0 - uVar19) << 2);
         }
-        if (*plVar21 < 0x3c0) {
+        if (*plVar20 < 0x3c0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_types.h",0x66,
                              ASSERT_TYPE_ASSERT,"(CanRead( count ))","%s");
         }
-        ((VoiceCircBuf<float,3840> *)(plVar21 + -2))->readPos =
-             (((VoiceCircBuf<float,3840> *)(plVar21 + -2))->readPos + 0x3c0) % 0xf00;
+        ((VoiceCircBuf<float,3840> *)(plVar20 + -2))->readPos =
+             (((VoiceCircBuf<float,3840> *)(plVar20 + -2))->readPos + 0x3c0) % 0xf00;
         LOCK();
-        *plVar21 = *plVar21 + -0x3c0;
+        *plVar20 = *plVar20 + -0x3c0;
         UNLOCK();
-        VoiceEncode_DoAGC(pVVar1,fVar24,local_1000,(float *)(plVar21 + -4));
-        pdVar12 = DVARBOOL_voice_debug;
+        VoiceEncode_DoAGC(encoder,micGain,local_1000,(float *)(plVar20 + -4));
+        pdVar11 = DVARBOOL_voice_debug;
         if (DVARBOOL_voice_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1523,59 +1526,59 @@ LAB_14281c299:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARBOOL_voice_debug);
-        if ((pdVar12->current).enabled != false) {
+        if ((pdVar11->current).enabled != false) {
           CL_InputMP_GetLastInputTimeForAnyLocalPlayer();
-          auVar10 = vmaxss_avx(auVar22._0_16_,auVar25._0_16_);
-          log10f(auVar10._0_4_);
-          auVar10 = vmaxss_avx(ZEXT416((uint)plVar21[-4]),auVar25._0_16_);
-          log10f(auVar10._0_4_);
+          auVar9 = vmaxss_avx(auVar21._0_16_,auVar23._0_16_);
+          log10f(auVar9._0_4_);
+          auVar9 = vmaxss_avx(ZEXT416((uint)plVar20[-4]),auVar23._0_16_);
+          log10f(auVar9._0_4_);
           Com_PrintWarning(0x19,
                            "mic open: %d, rms: %.1fdB, mic threshold: %.1fdB (%s), talk time threshold: %dms (%s), inactivity timer: %.2fs\n"
                           );
         }
-        if ((!bVar11) && (auVar22._0_4_ < (float)plVar21[-4])) {
-          plVar21[-9] = param_2;
-          if ((char)plVar21[-6] == '\0') {
-            *(undefined1 *)((longlong)plVar21 + -0x16) = 0;
+        if ((!bVar10) && (auVar21._0_4_ < (float)plVar20[-4])) {
+          plVar20[-9] = currentTimeMs;
+          if ((char)plVar20[-6] == '\0') {
+            *(undefined1 *)((longlong)plVar20 + -0x16) = 0;
           }
-          if (fVar23 < (float)plVar21[-4]) {
-            *(undefined1 *)((longlong)plVar21 + -0x16) = 1;
-            plVar21[-8] = param_2;
+          if (fVar22 < (float)plVar20[-4]) {
+            *(undefined1 *)((longlong)plVar20 + -0x16) = 1;
+            plVar20[-8] = currentTimeMs;
           }
         }
-        if ((param_2 - plVar21[-9] < iVar8) || (*(longlong *)(plVar21 + 0x105b) != 0)) {
-          *(undefined1 *)(plVar21 + -6) = 1;
-          if (10 - *piVar2 < 1) {
+        if ((currentTimeMs - plVar20[-9] < iVar7) || (*(longlong *)(plVar20 + 0x105b) != 0)) {
+          *(undefined1 *)(plVar20 + -6) = 1;
+          if (10 - *piVar1 < 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_types.h",0xca,
                                ASSERT_TYPE_ASSERT,"(CanWrite())","%s");
           }
-          _Str = plVar21 + (ulonglong)(uint)plVar21[0xf02] * 0x22 + 0xf04;
+          buffer_out = plVar20 + (ulonglong)(uint)plVar20[0xf02] * 0x22 + 0xf04;
           Sys_ProfBeginNamedEvent(0xffff00,"Codec_Encode_SampleFloat");
-          fVar15 = (float)VoiceCodec_Encode_SampleFloat
-                                    (plVar21[-10],local_1000,0x3c0,(uchar *)_Str,0x7e);
-          _Str[0x20] = (long)fVar15;
+          fVar14 = (float)VoiceCodec_Encode_SampleFloat
+                                    (plVar20[-10],local_1000,0x3c0,(uchar *)buffer_out,0x7e);
+          buffer_out[0x20] = (long)fVar14;
           Sys_ProfEndNamedEvent();
-          if (0x7e < _Str[0x20]) {
+          if (0x7e < buffer_out[0x20]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_encode.cpp",0x287
                                ,ASSERT_TYPE_ASSERT,
                                "(packet->dataSize <= 128 - NUM_BYTES_NON_VOIP_DATA_HEADER)","%s");
           }
-          _Str[0x21] = param_2;
-          if (_Str[0x20] < 0) {
+          buffer_out[0x21] = currentTimeMs;
+          if (buffer_out[0x20] < 0) {
             Com_PrintError(0x19,"Error when encoding voice chat data. ret = %d\n");
           }
-          else if (2 < _Str[0x20]) {
-            if (*(FILE **)(plVar21 + 0x1059) != (FILE *)0x0) {
-              fwrite(_Str,0x88,1,*(FILE **)(plVar21 + 0x1059));
+          else if (2 < buffer_out[0x20]) {
+            if (*(FILE **)(plVar20 + 0x1059) != (FILE *)0x0) {
+              fwrite(buffer_out,0x88,1,*(FILE **)(plVar20 + 0x1059));
             }
-            if (*(FILE **)(plVar21 + 0x105b) != (FILE *)0x0) {
-              sVar17 = fread(_Str,0x88,1,*(FILE **)(plVar21 + 0x105b));
-              if (sVar17 == 0) {
-                fseek(*(FILE **)(plVar21 + 0x105b),0,0);
-                sVar17 = fread(_Str,0x88,1,*(FILE **)(plVar21 + 0x105b));
-                if (sVar17 == 0) {
+            if (*(FILE **)(plVar20 + 0x105b) != (FILE *)0x0) {
+              sVar16 = fread(buffer_out,0x88,1,*(FILE **)(plVar20 + 0x105b));
+              if (sVar16 == 0) {
+                fseek(*(FILE **)(plVar20 + 0x105b),0,0);
+                sVar16 = fread(buffer_out,0x88,1,*(FILE **)(plVar20 + 0x105b));
+                if (sVar16 == 0) {
                   if (DCONST_DVARSTR_voice_replay_recording == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",
@@ -1586,59 +1589,59 @@ LAB_14281c299:
                   Com_PrintError(0x19,"Error when reading voice replay file %s\n");
                 }
               }
-              _Str[0x21] = param_2;
+              buffer_out[0x21] = currentTimeMs;
             }
-            if (10 - *piVar2 < 1) {
+            if (10 - *piVar1 < 1) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\voice\\voice_types.h",0xd1,
                                  ASSERT_TYPE_ASSERT,"(CanWrite())","%s");
             }
-            plVar21[0xf02] = (plVar21[0xf02] + 1U) % 10;
+            plVar20[0xf02] = (plVar20[0xf02] + 1U) % 10;
             LOCK();
-            *piVar2 = *piVar2 + 1;
+            *piVar1 = *piVar1 + 1;
             UNLOCK();
           }
         }
         else {
-          *(undefined1 *)(plVar21 + -6) = 0;
-          plVar21[-7] = param_2;
+          *(undefined1 *)(plVar20 + -6) = 0;
+          plVar20[-7] = currentTimeMs;
         }
       }
-      if ((plVar21[-7] < 1) || (param_2 - plVar21[-7] <= iVar6)) {
-        if ((0 < plVar21[-9]) && (iVar7 < param_2 - plVar21[-9])) {
-          *(undefined1 *)((longlong)plVar21 + -0x17) = 0;
+      if ((plVar20[-7] < 1) || (currentTimeMs - plVar20[-7] <= iVar5)) {
+        if ((0 < plVar20[-9]) && (iVar6 < currentTimeMs - plVar20[-9])) {
+          *(undefined1 *)((longlong)plVar20 + -0x17) = 0;
         }
       }
       else {
-        *(undefined1 *)((longlong)plVar21 + -0x17) = 1;
+        *(undefined1 *)((longlong)plVar20 + -0x17) = 1;
       }
     }
-    else if (pVVar1->state == 3) {
-      if (*(FILE **)(plVar21 + 0x1059) != (FILE *)0x0) {
-        fclose(*(FILE **)(plVar21 + 0x1059));
-        (plVar21 + 0x1059)[0] = 0;
-        (plVar21 + 0x1059)[1] = 0;
+    else if (encoder->state == 3) {
+      if (*(FILE **)(plVar20 + 0x1059) != (FILE *)0x0) {
+        fclose(*(FILE **)(plVar20 + 0x1059));
+        (plVar20 + 0x1059)[0] = 0;
+        (plVar20 + 0x1059)[1] = 0;
       }
-      if (*(FILE **)(plVar21 + 0x105b) != (FILE *)0x0) {
-        fclose(*(FILE **)(plVar21 + 0x105b));
-        (plVar21 + 0x105b)[0] = 0;
-        (plVar21 + 0x105b)[1] = 0;
+      if (*(FILE **)(plVar20 + 0x105b) != (FILE *)0x0) {
+        fclose(*(FILE **)(plVar20 + 0x105b));
+        (plVar20 + 0x105b)[0] = 0;
+        (plVar20 + 0x105b)[1] = 0;
       }
       LOCK();
-      pVVar1->state = 0;
+      encoder->state = 0;
       UNLOCK();
     }
     local_103c = local_103c + 1;
-    plVar21 = plVar21 + 0x1068;
+    plVar20 = plVar20 + 0x1068;
     if (1 < local_103c) {
-      uVar18 = Sys_Microseconds();
-      uVar19 = uVar18 - uVar16;
-      s_voiceEncoderGlob.totalEncodeTime = s_voiceEncoderGlob.totalEncodeTime + uVar19;
+      uVar17 = Sys_Microseconds();
+      uVar18 = uVar17 - uVar15;
+      s_voiceEncoderGlob.totalEncodeTime = s_voiceEncoderGlob.totalEncodeTime + uVar18;
       s_voiceEncoderGlob.totalEncodeCount = s_voiceEncoderGlob.totalEncodeCount + 1;
-      if (uVar19 < s_voiceEncoderGlob.maxEncodeTime) {
-        uVar19 = s_voiceEncoderGlob.maxEncodeTime;
+      if (uVar18 < s_voiceEncoderGlob.maxEncodeTime) {
+        uVar18 = s_voiceEncoderGlob.maxEncodeTime;
       }
-      s_voiceEncoderGlob.maxEncodeTime = uVar19;
+      s_voiceEncoderGlob.maxEncodeTime = uVar18;
       Sys_ProfEndNamedEvent();
       return;
     }
@@ -1648,13 +1651,13 @@ LAB_14281c299:
 
 // 14281E170  Voice_EncodeWorker  (voice/voice_encode.cpp:731)
 
-void __cdecl Voice_EncodeWorker(void *param_1)
+void __cdecl Voice_EncodeWorker(void *cmdInfo)
 
 {
-  int iVar1;
+  int currentTimeMs;
   
-  iVar1 = Sys_Milliseconds();
-  VoiceEncode_DoEncode(param_1,iVar1);
+  currentTimeMs = Sys_Milliseconds();
+  VoiceEncode_DoEncode(cmdInfo,currentTimeMs);
   return;
 }
 

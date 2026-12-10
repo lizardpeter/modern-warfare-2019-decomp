@@ -177,14 +177,14 @@ int __cdecl SV_Demo_GetCheatsOk(void)
 // 1415BB250  SV_Demo_RecordCheatsOk  (server/sv_demo.cpp:111)
 // global ms_gServerDemoSystem 14e91ae50 HighGlobal SvDemo * (8)
 
-void __cdecl SV_Demo_RecordCheatsOk(int param_1)
+void __cdecl SV_Demo_RecordCheatsOk(int cheatsOk)
 
 {
   if (SvDemo::ms_gServerDemoSystem != (SvDemo *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001415bb261. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     (**(code **)((longlong)*SvDemo::ms_gServerDemoSystem + 0x10))
-              (SvDemo::ms_gServerDemoSystem,param_1);
+              (SvDemo::ms_gServerDemoSystem,cheatsOk);
     return;
   }
   return;
@@ -214,14 +214,14 @@ char * __cdecl SV_Demo_GetString(void)
 // 1415BB650  SV_Record_GetString  (server/sv_demo.cpp:130)
 // global ms_gServerDemoSystem 14e91ae50 HighGlobal SvDemo * (8)
 
-void __cdecl SV_Record_GetString(char *param_1)
+void __cdecl SV_Record_GetString(char *buffer)
 
 {
   if (SvDemo::ms_gServerDemoSystem != (SvDemo *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001415bb662. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     (**(code **)((longlong)*SvDemo::ms_gServerDemoSystem + 0x20))
-              (SvDemo::ms_gServerDemoSystem,param_1);
+              (SvDemo::ms_gServerDemoSystem,buffer);
     return;
   }
   return;
@@ -251,14 +251,14 @@ uchar __cdecl SV_Demo_GetByte(void)
 // 1415BB5D0  SV_Record_GetByte  (server/sv_demo.cpp:149)
 // global ms_gServerDemoSystem 14e91ae50 HighGlobal SvDemo * (8)
 
-void __cdecl SV_Record_GetByte(uchar param_1)
+void __cdecl SV_Record_GetByte(uchar value)
 
 {
   if (SvDemo::ms_gServerDemoSystem != (SvDemo *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001415bb5e2. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     (**(code **)((longlong)*SvDemo::ms_gServerDemoSystem + 0x30))
-              (SvDemo::ms_gServerDemoSystem,param_1);
+              (SvDemo::ms_gServerDemoSystem,value);
     return;
   }
   return;
@@ -268,14 +268,14 @@ void __cdecl SV_Record_GetByte(uchar param_1)
 // 1415BB270  SV_Demo_RecordShort  (server/sv_demo.cpp:159)
 // global ms_gServerDemoSystem 14e91ae50 HighGlobal SvDemo * (8)
 
-void __cdecl SV_Demo_RecordShort(short param_1)
+void __cdecl SV_Demo_RecordShort(short value)
 
 {
   if (SvDemo::ms_gServerDemoSystem != (SvDemo *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001415bb282. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     (**(code **)((longlong)*SvDemo::ms_gServerDemoSystem + 0x40))
-              (SvDemo::ms_gServerDemoSystem,param_1);
+              (SvDemo::ms_gServerDemoSystem,value);
     return;
   }
   return;
@@ -325,14 +325,14 @@ int __cdecl SV_Demo_GetInt(void)
 // 1415BB630  SV_Record_GetInt  (server/sv_demo.cpp:187)
 // global ms_gServerDemoSystem 14e91ae50 HighGlobal SvDemo * (8)
 
-void __cdecl SV_Record_GetInt(int param_1)
+void __cdecl SV_Record_GetInt(int value)
 
 {
   if (SvDemo::ms_gServerDemoSystem != (SvDemo *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001415bb641. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     (**(code **)((longlong)*SvDemo::ms_gServerDemoSystem + 0x50))
-              (SvDemo::ms_gServerDemoSystem,param_1);
+              (SvDemo::ms_gServerDemoSystem,value);
     return;
   }
   return;
@@ -342,14 +342,14 @@ void __cdecl SV_Record_GetInt(int param_1)
 // 1415BB610  SV_Record_GetInt64  (server/sv_demo.cpp:197)
 // global ms_gServerDemoSystem 14e91ae50 HighGlobal SvDemo * (8)
 
-void __cdecl SV_Record_GetInt64(long64 param_1)
+void __cdecl SV_Record_GetInt64(long64 value)
 
 {
   if (SvDemo::ms_gServerDemoSystem != (SvDemo *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001415bb622. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     (**(code **)((longlong)*SvDemo::ms_gServerDemoSystem + 0x60))
-              (SvDemo::ms_gServerDemoSystem,param_1);
+              (SvDemo::ms_gServerDemoSystem,value);
     return;
   }
   return;
@@ -399,7 +399,7 @@ float __cdecl SV_Demo_GetFloat(void)
 // 1415BB5F0  SV_Record_GetFloat  (server/sv_demo.cpp:225)
 // global ms_gServerDemoSystem 14e91ae50 HighGlobal SvDemo * (8)
 
-void __cdecl SV_Record_GetFloat(float param_1)
+void __cdecl SV_Record_GetFloat(float value)
 
 {
   undefined1 auVar1 [16];
@@ -407,7 +407,7 @@ void __cdecl SV_Record_GetFloat(float param_1)
   
   if (SvDemo::ms_gServerDemoSystem != (SvDemo *)0x0) {
     auVar1._4_12_ = in_register_00001204;
-    auVar1._0_4_ = param_1;
+    auVar1._0_4_ = value;
                     /* WARNING: Could not recover jumptable at 0x0001415bb603. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     (**(code **)((longlong)*SvDemo::ms_gServerDemoSystem + 0x70))
@@ -421,7 +421,7 @@ void __cdecl SV_Record_GetFloat(float param_1)
 // 1415BB3B0  SV_Demo_SaveImmediate  (server/sv_demo.cpp:235)
 // global ms_gServerDemoSystem 14e91ae50 HighGlobal SvDemo * (8)
 
-void __cdecl SV_Demo_SaveImmediate(SaveImmediate *param_1)
+void __cdecl SV_Demo_SaveImmediate(SaveImmediate *save)
 
 {
   if (SvDemo::ms_gServerDemoSystem == (SvDemo *)0x0) {
@@ -431,8 +431,7 @@ void __cdecl SV_Demo_SaveImmediate(SaveImmediate *param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x0001415bb452. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*SvDemo::ms_gServerDemoSystem + 0x80))
-            (SvDemo::ms_gServerDemoSystem,param_1);
+  (**(code **)((longlong)*SvDemo::ms_gServerDemoSystem + 0x80))(SvDemo::ms_gServerDemoSystem,save);
   return;
 }
 
@@ -530,7 +529,7 @@ SvDemo * __cdecl SvDemo::GetDemoCommon(void)
 // global ms_gServerDemoSystem 14e91ae50 HighGlobal SvDemo * (8)
 // global ms_svStaticGlobals 14e91b0e8 HighGlobal SvState (4)
 
-void __cdecl SV_Demo_AutoSave(AutoSaveType param_1,char *param_2,int param_3,bool param_4)
+void __cdecl SV_Demo_AutoSave(AutoSaveType autosaveType,char *description,int demoCount,bool force)
 
 {
   bool bVar1;
@@ -543,7 +542,7 @@ void __cdecl SV_Demo_AutoSave(AutoSaveType param_1,char *param_2,int param_3,boo
   if ((SvDemo::ms_gServerDemoSystem != (SvDemo *)0x0) &&
      (SvStaticGlobals::ms_svStaticGlobals.state == SS_GAME)) {
     pSVar2 = SvDemo::GetDemoCommon();
-    (**(code **)((longlong)*pSVar2 + 0x88))(pSVar2,param_1,param_2,param_3,param_4);
+    (**(code **)((longlong)*pSVar2 + 0x88))(pSVar2,autosaveType,description,demoCount,force);
   }
   return;
 }
@@ -554,7 +553,7 @@ void __cdecl SV_Demo_AutoSave(AutoSaveType param_1,char *param_2,int param_3,boo
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl SV_Demo_SetDvar(uint param_1,char *param_2)
+bool __cdecl SV_Demo_SetDvar(uint var_checksum,char *value)
 
 {
   undefined1 uVar1;
@@ -570,7 +569,7 @@ bool __cdecl SV_Demo_SetDvar(uint param_1,char *param_2)
                     /* WARNING: Could not recover jumptable at 0x0001415bb4ec. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   uVar1 = (**(code **)((longlong)*pSVar2 + 0x90))
-                    (pSVar2,param_1,param_2,*(code **)((longlong)*pSVar2 + 0x90));
+                    (pSVar2,var_checksum,value,*(code **)((longlong)*pSVar2 + 0x90));
   return (bool)uVar1;
 }
 
@@ -578,10 +577,10 @@ bool __cdecl SV_Demo_SetDvar(uint param_1,char *param_2)
 // 1415BB2C0  SV_Demo_SaveHistoryLoop  (server/sv_demo.cpp:302)
 // global ms_gServerDemoSystem 14e91ae50 HighGlobal SvDemo * (8)
 
-void __cdecl SV_Demo_SaveHistoryLoop(uint param_1)
+void __cdecl SV_Demo_SaveHistoryLoop(uint threadContext)
 
 {
-  if (param_1 == 0xd) {
+  if (threadContext == 0xd) {
     while (Sys_WaitForSaveHistory(), SvDemo::ms_gServerDemoSystem != (SvDemo *)0x0) {
       (**(code **)((longlong)*SvDemo::ms_gServerDemoSystem + 0x98))();
     }

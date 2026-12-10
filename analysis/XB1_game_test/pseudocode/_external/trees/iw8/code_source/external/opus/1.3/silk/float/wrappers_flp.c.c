@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl silk_A2NLSF_FLP(short *param_1,float *param_2,int param_3)
+void __cdecl silk_A2NLSF_FLP(short *NLSF_Q15,float *pAR,int LPC_order)
 
 {
   longlong lVar1;
@@ -14,14 +14,14 @@ void __cdecl silk_A2NLSF_FLP(short *param_1,float *param_2,int param_3)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_88;
-  if (0 < param_3) {
+  if (0 < LPC_order) {
     lVar1 = 0;
     do {
-      local_58[lVar1] = (int)ROUND(param_2[lVar1] * 65536.0);
+      local_58[lVar1] = (int)ROUND(pAR[lVar1] * 65536.0);
       lVar1 = lVar1 + 1;
-    } while (lVar1 < param_3);
+    } while (lVar1 < LPC_order);
   }
-  silk_A2NLSF(param_1,local_58,param_3);
+  silk_A2NLSF(NLSF_Q15,local_58,LPC_order);
   return;
 }
 
@@ -31,7 +31,7 @@ void __cdecl silk_A2NLSF_FLP(short *param_1,float *param_2,int param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl silk_NLSF2A_FLP(float *param_1,short *param_2,int param_3,int param_4)
+void __cdecl silk_NLSF2A_FLP(float *pAR,short *NLSF_Q15,int LPC_order,int arch)
 
 {
   ulonglong uVar1;
@@ -55,18 +55,18 @@ void __cdecl silk_NLSF2A_FLP(float *param_1,short *param_2,int param_3,int param
   ulonglong uVar11;
   
   auStack_40[3] = __security_cookie ^ (ulonglong)auStack_68;
-  lVar9 = (longlong)param_3;
-  silk_NLSF2A((short *)&local_48,param_2,param_3,param_4);
+  lVar9 = (longlong)LPC_order;
+  silk_NLSF2A((short *)&local_48,NLSF_Q15,LPC_order,arch);
   uVar8 = 0;
   uVar10 = 0;
-  if (((0 < param_3) && (0xf < (uint)param_3)) &&
-     (((float *)((longlong)&local_48 + (longlong)(param_3 + -1) * 2) < param_1 ||
-      (param_1 + (param_3 + -1) < &local_48)))) {
-    uVar6 = param_3 & 0x8000000f;
+  if (((0 < LPC_order) && (0xf < (uint)LPC_order)) &&
+     (((float *)((longlong)&local_48 + (longlong)(LPC_order + -1) * 2) < pAR ||
+      (pAR + (LPC_order + -1) < &local_48)))) {
+    uVar6 = LPC_order & 0x8000000f;
     if ((int)uVar6 < 0) {
       uVar6 = (uVar6 - 1 | 0xfffffff0) + 1;
     }
-    pfVar5 = param_1 + 8;
+    pfVar5 = pAR + 8;
     uVar11 = uVar8;
     do {
       auVar12._8_8_ = 0;
@@ -108,12 +108,12 @@ void __cdecl silk_NLSF2A_FLP(float *param_1,short *param_2,int param_3,int param
       pfVar5[6] = auVar12._8_4_ * 0.00024414062;
       pfVar5[7] = auVar12._12_4_ * 0.00024414062;
       pfVar5 = pfVar5 + 0x10;
-    } while ((longlong)uVar8 < (longlong)(int)(param_3 - uVar6));
+    } while ((longlong)uVar8 < (longlong)(int)(LPC_order - uVar6));
   }
   lVar7 = (longlong)(int)uVar10;
   if (lVar7 < lVar9) {
     if (3 < lVar9 - lVar7) {
-      pfVar5 = param_1 + lVar7 + 2;
+      pfVar5 = pAR + lVar7 + 2;
       do {
         sVar2 = *(short *)((longlong)&local_48 + lVar7 * 2 + 2);
         sVar3 = asStack_44[lVar7];
@@ -127,7 +127,7 @@ void __cdecl silk_NLSF2A_FLP(float *param_1,short *param_2,int param_3,int param
       } while (lVar7 < lVar9 + -3);
     }
     for (; lVar7 < lVar9; lVar7 = lVar7 + 1) {
-      param_1[lVar7] = (float)(int)*(short *)((longlong)&local_48 + lVar7 * 2) * 0.00024414062;
+      pAR[lVar7] = (float)(int)*(short *)((longlong)&local_48 + lVar7 * 2) * 0.00024414062;
     }
   }
   return;
@@ -141,7 +141,7 @@ void __cdecl silk_NLSF2A_FLP(float *param_1,short *param_2,int param_3,int param
 
 void __cdecl
 silk_process_NLSFs_FLP
-          (silk_encoder_state *param_1,float (*param_2) [16],short *param_3,short *param_4)
+          (silk_encoder_state *psEncC,float (*PredCoef) [16],short *NLSF_Q15,short *prev_NLSF_Q15)
 
 {
   short sVar1;
@@ -155,21 +155,21 @@ silk_process_NLSFs_FLP
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_88;
-  silk_process_NLSFs(param_1,&local_68,param_3,param_4);
+  silk_process_NLSFs(psEncC,&local_68,NLSF_Q15,prev_NLSF_Q15);
   iVar4 = 0;
   iVar5 = 0;
-  if (0 < param_1->predictLPCOrder) {
+  if (0 < psEncC->predictLPCOrder) {
     psVar3 = local_68;
-    pfVar2 = *param_2;
+    pfVar2 = *PredCoef;
     do {
       sVar1 = *psVar3;
       psVar3 = psVar3 + 1;
       *pfVar2 = (float)(int)sVar1 * 0.00024414062;
       pfVar2 = pfVar2 + 1;
       iVar5 = iVar5 + 1;
-    } while (iVar5 < param_1->predictLPCOrder);
-    if (0 < param_1->predictLPCOrder) {
-      pfVar2 = param_2[1];
+    } while (iVar5 < psEncC->predictLPCOrder);
+    if (0 < psEncC->predictLPCOrder) {
+      pfVar2 = PredCoef[1];
       psVar3 = local_48;
       do {
         sVar1 = *psVar3;
@@ -177,7 +177,7 @@ silk_process_NLSFs_FLP
         *pfVar2 = (float)(int)sVar1 * 0.00024414062;
         iVar4 = iVar4 + 1;
         pfVar2 = pfVar2 + 1;
-      } while (iVar4 < param_1->predictLPCOrder);
+      } while (iVar4 < psEncC->predictLPCOrder);
     }
   }
   return;
@@ -191,8 +191,8 @@ silk_process_NLSFs_FLP
 
 void __cdecl
 silk_NSQ_wrapper_FLP
-          (silk_encoder_state_FLP *param_1,silk_encoder_control_FLP *param_2,
-          SideInfoIndices *param_3,silk_nsq_state *param_4,char *param_5,float *param_6)
+          (silk_encoder_state_FLP *psEnc,silk_encoder_control_FLP *psEncCtrl,
+          SideInfoIndices *psIndices,silk_nsq_state *psNSQ,char *pulses,float *x)
 
 {
   float fVar1;
@@ -205,13 +205,13 @@ silk_NSQ_wrapper_FLP
   float (*pafVar8) [16];
   longlong lVar9;
   longlong lVar10;
-  int iVar11;
+  int LTP_scale_Q14;
+  longlong lVar11;
   longlong lVar12;
-  longlong lVar13;
-  short *psVar14;
-  longlong lVar15;
-  float (*pafVar16) [16];
-  int iVar17;
+  short *psVar13;
+  longlong lVar14;
+  float (*pafVar15) [16];
+  int Lambda_Q10;
   uint auStackY_6a4 [4];
   int aiStackY_694 [4];
   int aiStackY_684 [105];
@@ -228,104 +228,104 @@ silk_NSQ_wrapper_FLP
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_4d8;
-  iVar4 = (param_1->sCmn).nb_subfr;
+  iVar4 = (psEnc->sCmn).nb_subfr;
   lVar10 = (longlong)iVar4;
   if (0 < iVar4) {
-    lVar9 = (longlong)(param_1->sCmn).shapingLPCOrder;
-    psVar14 = local_398;
-    pfVar7 = param_2->AR;
-    lVar15 = lVar10;
+    lVar9 = (longlong)(psEnc->sCmn).shapingLPCOrder;
+    psVar13 = local_398;
+    pfVar7 = psEncCtrl->AR;
+    lVar14 = lVar10;
     do {
-      psVar5 = psVar14;
+      psVar5 = psVar13;
       pfVar6 = pfVar7;
-      lVar12 = lVar9;
+      lVar11 = lVar9;
       if (0 < lVar9) {
         do {
           *psVar5 = (short)(int)ROUND(*pfVar6 * 8192.0);
-          lVar12 = lVar12 + -1;
+          lVar11 = lVar11 + -1;
           psVar5 = psVar5 + 1;
           pfVar6 = pfVar6 + 1;
-        } while (lVar12 != 0);
+        } while (lVar11 != 0);
       }
-      psVar14 = psVar14 + 0x18;
+      psVar13 = psVar13 + 0x18;
       pfVar7 = pfVar7 + 0x18;
-      lVar15 = lVar15 + -1;
-    } while (lVar15 != 0);
-    lVar15 = lVar10;
-    pfVar7 = param_2->LF_MA_shp;
+      lVar14 = lVar14 + -1;
+    } while (lVar14 != 0);
+    lVar14 = lVar10;
+    pfVar7 = psEncCtrl->LF_MA_shp;
     do {
       fVar1 = *pfVar7;
       fVar2 = pfVar7[4];
       fVar3 = pfVar7[0xc];
-      *(int *)((longlong)pfVar7 + ((longlong)aiStackY_694 - (longlong)param_2)) =
+      *(int *)((longlong)pfVar7 + ((longlong)aiStackY_694 - (longlong)psEncCtrl)) =
            (int)ROUND(pfVar7[8] * 16384.0);
-      *(uint *)((longlong)pfVar7 + ((longlong)auStackY_6a4 - (longlong)param_2)) =
+      *(uint *)((longlong)pfVar7 + ((longlong)auStackY_6a4 - (longlong)psEncCtrl)) =
            (int)ROUND(fVar2 * 16384.0) << 0x10 | (int)ROUND(fVar1 * 16384.0) & 0xffffU;
-      *(int *)((longlong)pfVar7 + ((longlong)aiStackY_684 - (longlong)param_2)) =
+      *(int *)((longlong)pfVar7 + ((longlong)aiStackY_684 - (longlong)psEncCtrl)) =
            (int)ROUND(fVar3 * 16384.0);
-      lVar15 = lVar15 + -1;
+      lVar14 = lVar14 + -1;
       pfVar7 = pfVar7 + 1;
-    } while (lVar15 != 0);
+    } while (lVar14 != 0);
   }
-  lVar15 = 0;
-  iVar17 = (int)ROUND(param_2->Lambda * 1024.0);
-  iVar11 = 0;
+  lVar14 = 0;
+  Lambda_Q10 = (int)ROUND(psEncCtrl->Lambda * 1024.0);
+  LTP_scale_Q14 = 0;
   if (0 < iVar4 * 5) {
-    pfVar7 = param_2->LTPCoef;
-    lVar9 = lVar15;
+    pfVar7 = psEncCtrl->LTPCoef;
+    lVar9 = lVar14;
     do {
       local_400[lVar9] = (short)(int)ROUND(*pfVar7 * 16384.0);
       pfVar7 = pfVar7 + 1;
       lVar9 = lVar9 + 1;
     } while (lVar9 < iVar4 * 5);
   }
-  lVar12 = (longlong)(param_1->sCmn).predictLPCOrder;
-  pafVar16 = param_2->PredCoef;
+  lVar11 = (longlong)(psEnc->sCmn).predictLPCOrder;
+  pafVar15 = psEncCtrl->PredCoef;
   lVar9 = 2;
-  psVar14 = local_3d8;
+  psVar13 = local_3d8;
   do {
-    psVar5 = psVar14;
-    pafVar8 = pafVar16;
-    lVar13 = lVar12;
-    if (0 < lVar12) {
+    psVar5 = psVar13;
+    pafVar8 = pafVar15;
+    lVar12 = lVar11;
+    if (0 < lVar11) {
       do {
         *psVar5 = (short)(int)ROUND((*pafVar8)[0] * 4096.0);
-        lVar13 = lVar13 + -1;
+        lVar12 = lVar12 + -1;
         psVar5 = psVar5 + 1;
         pafVar8 = (float (*) [16])(*pafVar8 + 1);
-      } while (lVar13 != 0);
+      } while (lVar12 != 0);
     }
-    psVar14 = psVar14 + 0x10;
-    pafVar16 = pafVar16 + 1;
+    psVar13 = psVar13 + 0x10;
+    pafVar15 = pafVar15 + 1;
     lVar9 = lVar9 + -1;
   } while (lVar9 != 0);
-  lVar9 = lVar15;
+  lVar9 = lVar14;
   if (0 < lVar10) {
     do {
-      local_440[lVar9] = (int)ROUND(param_2->Gains[lVar9] * 65536.0);
+      local_440[lVar9] = (int)ROUND(psEncCtrl->Gains[lVar9] * 65536.0);
       lVar9 = lVar9 + 1;
     } while (lVar9 < lVar10);
   }
-  if (param_3->signalType == '\x02') {
-    iVar11 = (int)silk_LTPScales_table_Q14[param_3->LTP_scaleIndex];
+  if (psIndices->signalType == '\x02') {
+    LTP_scale_Q14 = (int)silk_LTPScales_table_Q14[psIndices->LTP_scaleIndex];
   }
-  lVar10 = (longlong)(param_1->sCmn).frame_length;
+  lVar10 = (longlong)(psEnc->sCmn).frame_length;
   if (0 < lVar10) {
     do {
-      local_2d8[lVar15] = (short)(int)ROUND(param_6[lVar15]);
-      lVar15 = lVar15 + 1;
-    } while (lVar15 < lVar10);
+      local_2d8[lVar14] = (short)(int)ROUND(x[lVar14]);
+      lVar14 = lVar14 + 1;
+    } while (lVar14 < lVar10);
   }
-  if (((param_1->sCmn).nStatesDelayedDecision < 2) && ((param_1->sCmn).warping_Q16 < 1)) {
+  if (((psEnc->sCmn).nStatesDelayedDecision < 2) && ((psEnc->sCmn).warping_Q16 < 1)) {
     uStackY_4e0 = 0x143526108;
-    silk_NSQ_c(&param_1->sCmn,param_4,param_3,local_2d8,param_5,local_3d8,local_400,local_398,
-               local_410,local_420,local_430,local_440,param_2->pitchL,iVar17,iVar11);
+    silk_NSQ_c(&psEnc->sCmn,psNSQ,psIndices,local_2d8,pulses,local_3d8,local_400,local_398,local_410
+               ,local_420,local_430,local_440,psEncCtrl->pitchL,Lambda_Q10,LTP_scale_Q14);
   }
   else {
     uStackY_4e0 = 0x14352617e;
-    silk_NSQ_del_dec_c(&param_1->sCmn,param_4,param_3,local_2d8,param_5,local_3d8,local_400,
-                       local_398,local_410,local_420,local_430,local_440,param_2->pitchL,iVar17,
-                       iVar11);
+    silk_NSQ_del_dec_c(&psEnc->sCmn,psNSQ,psIndices,local_2d8,pulses,local_3d8,local_400,local_398,
+                       local_410,local_420,local_430,local_440,psEncCtrl->pitchL,Lambda_Q10,
+                       LTP_scale_Q14);
   }
   return;
 }
@@ -338,8 +338,8 @@ silk_NSQ_wrapper_FLP
 
 void __cdecl
 silk_quant_LTP_gains_FLP
-          (float *param_1,char *param_2,char *param_3,int *param_4,float *param_5,float *param_6,
-          float *param_7,int param_8,int param_9,int param_10)
+          (float *B,char *cbk_index,char *periodicity_index,int *sum_log_gain_Q7,float *pred_gain_dB
+          ,float *XX,float *xX,int subfr_len,int nb_subfr,int arch)
 
 {
   ulonglong uVar1;
@@ -369,35 +369,35 @@ silk_quant_LTP_gains_FLP
   auStack_60[4] = __security_cookie ^ (ulonglong)auStackY_2a8;
   uVar11 = 0;
   uVar8 = uVar11;
-  if (0 < param_9 * 0x19) {
+  if (0 < nb_subfr * 0x19) {
     do {
-      local_258[0] = param_6[uVar8] * 131072.0;
+      local_258[0] = XX[uVar8] * 131072.0;
       local_1f8[uVar8] = (int)ROUND(local_258[0]);
       uVar8 = uVar8 + 1;
-    } while ((longlong)uVar8 < (longlong)(param_9 * 0x19));
+    } while ((longlong)uVar8 < (longlong)(nb_subfr * 0x19));
   }
-  uVar5 = param_9 * 5;
+  uVar5 = nb_subfr * 5;
   lVar12 = (longlong)(int)uVar5;
   uVar8 = uVar11;
   if (0 < (int)uVar5) {
     do {
-      local_258[0] = param_7[uVar8] * 131072.0;
+      local_258[0] = xX[uVar8] * 131072.0;
       local_248[uVar8] = (int)ROUND(local_258[0]);
       uVar8 = uVar8 + 1;
     } while ((longlong)uVar8 < lVar12);
   }
   silk_quant_LTP_gains
-            ((short *)&local_68,param_2,param_3,param_4,(int *)local_258,local_1f8,local_248,param_8
-             ,param_9,param_10);
+            ((short *)&local_68,cbk_index,periodicity_index,sum_log_gain_Q7,(int *)local_258,
+             local_1f8,local_248,subfr_len,nb_subfr,arch);
   uVar10 = 0;
   if (((0 < (int)uVar5) && (0xf < uVar5)) &&
-     (((float *)((longlong)&local_68 + (longlong)(int)(uVar5 - 1) * 2) < param_1 ||
-      (param_1 + (int)(uVar5 - 1) < &local_68)))) {
+     (((float *)((longlong)&local_68 + (longlong)(int)(uVar5 - 1) * 2) < B ||
+      (B + (int)(uVar5 - 1) < &local_68)))) {
     uVar6 = uVar5 & 0x8000000f;
     if ((int)uVar6 < 0) {
       uVar6 = (uVar6 - 1 | 0xfffffff0) + 1;
     }
-    pfVar7 = param_1 + 8;
+    pfVar7 = B + 8;
     uVar8 = uVar11;
     do {
       auVar13._8_8_ = 0;
@@ -444,7 +444,7 @@ silk_quant_LTP_gains_FLP
   lVar9 = (longlong)(int)uVar10;
   if (lVar9 < lVar12) {
     if (3 < lVar12 - lVar9) {
-      pfVar7 = param_1 + lVar9 + 2;
+      pfVar7 = B + lVar9 + 2;
       do {
         sVar2 = *(short *)((longlong)&local_68 + lVar9 * 2 + 2);
         sVar3 = asStack_64[lVar9];
@@ -458,10 +458,10 @@ silk_quant_LTP_gains_FLP
       } while (lVar9 < lVar12 + -3);
     }
     for (; lVar9 < lVar12; lVar9 = lVar9 + 1) {
-      param_1[lVar9] = (float)(int)*(short *)((longlong)&local_68 + lVar9 * 2) * 6.1035156e-05;
+      B[lVar9] = (float)(int)*(short *)((longlong)&local_68 + lVar9 * 2) * 6.1035156e-05;
     }
   }
-  *param_5 = (float)(int)local_258[0] * 0.0078125;
+  *pred_gain_dB = (float)(int)local_258[0] * 0.0078125;
   return;
 }
 

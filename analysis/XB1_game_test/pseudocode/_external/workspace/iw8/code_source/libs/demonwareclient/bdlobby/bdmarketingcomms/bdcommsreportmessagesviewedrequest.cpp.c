@@ -49,7 +49,7 @@ bdCommsReportMessagesViewedRequest::bdCommsReportMessagesViewedRequest
 
 bool __thiscall
 bdCommsReportMessagesViewedRequest::serialize
-          (bdCommsReportMessagesViewedRequest *this,bdStructBufferSerializer *param_1)
+          (bdCommsReportMessagesViewedRequest *this,bdStructBufferSerializer *serializer)
 
 {
   uint uVar1;
@@ -57,7 +57,7 @@ bdCommsReportMessagesViewedRequest::serialize
   uint uVar3;
   ulonglong uVar4;
   
-  bVar2 = bdStructBufferSerializer::writeString(param_1,1,this->m_context,0x10);
+  bVar2 = bdStructBufferSerializer::writeString(serializer,1,this->m_context,0x10);
   if (bVar2) {
     uVar1 = (this->m_messages).m_size;
     uVar4 = 0;
@@ -70,7 +70,7 @@ bdCommsReportMessagesViewedRequest::serialize
                          ,"bdFastArray<class bdCommsViewedMessage>::operator []",0x58,
                          "bdFastArray<T>::operator[], rangecheck failed");
           bVar2 = bdStructBufferSerializer::writeObject
-                            (param_1,2,
+                            (serializer,2,
                              (bdStructBufferSerializable *)((this->m_messages).m_data + uVar4));
           if (!bVar2) goto LAB_1435d7f33;
           bVar2 = true;
@@ -98,8 +98,8 @@ LAB_1435d7f48:
 
 bool __thiscall
 bdStructBufferSerializer::writeObjectArray<bdFastArray<bdCommsViewedMessage>_>
-          (bdStructBufferSerializer *this,uint param_1,uint param_2,
-          bdFastArray<bdCommsViewedMessage> *param_3)
+          (bdStructBufferSerializer *this,uint tag,uint numObjects,
+          bdFastArray<bdCommsViewedMessage> *objects)
 
 {
   bool bVar1;
@@ -108,24 +108,24 @@ bdStructBufferSerializer::writeObjectArray<bdFastArray<bdCommsViewedMessage>_>
   
   uVar3 = 0;
   bVar1 = true;
-  if (param_2 != 0) {
+  if (numObjects != 0) {
     do {
       if (bVar1 == false) {
 LAB_1435d7c43:
         bVar1 = false;
       }
       else {
-        bdHandleAssert((uint)uVar3 < param_3->m_size,"rangeCheck(i)",
+        bdHandleAssert((uint)uVar3 < objects->m_size,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                        ,"bdFastArray<class bdCommsViewedMessage>::operator []",0x58,
                        "bdFastArray<T>::operator[], rangecheck failed");
-        bVar1 = writeObject(this,param_1,(bdStructBufferSerializable *)(param_3->m_data + uVar3));
+        bVar1 = writeObject(this,tag,(bdStructBufferSerializable *)(objects->m_data + uVar3));
         if (!bVar1) goto LAB_1435d7c43;
         bVar1 = true;
       }
       uVar2 = (uint)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
-    } while (uVar2 < param_2);
+    } while (uVar2 < numObjects);
   }
   return bVar1;
 }
@@ -135,7 +135,7 @@ LAB_1435d7c43:
 
 bool __thiscall
 bdCommsReportMessagesViewedRequest::deserialize
-          (bdCommsReportMessagesViewedRequest *this,bdStructBufferDeserializer *param_1)
+          (bdCommsReportMessagesViewedRequest *this,bdStructBufferDeserializer *deserializer)
 
 {
   return false;

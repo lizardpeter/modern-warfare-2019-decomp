@@ -41,7 +41,7 @@ void __cdecl bfx::_dynamic_initializer_for__COLORIZE_TABLE__(void)
 
 BinaryHeap<bfx::XNode_*,unsigned_int> * __thiscall
 bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::BinaryHeap<bfx::XNode_*,unsigned_int>
-          (BinaryHeap<bfx::XNode_*,unsigned_int> *this,int param_1)
+          (BinaryHeap<bfx::XNode_*,unsigned_int> *this,int initialHeapSize)
 
 {
   int *piVar1;
@@ -57,12 +57,13 @@ bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::BinaryHeap<bfx::XNode_*,unsigned_int
   (this->m_data).m_size = 0;
   (this->m_data).m_cap = 0;
   (this->m_data).m_flags = bVar3;
-  if (param_1 < 1) {
+  if (initialHeapSize < 1) {
 LAB_142a93f03:
     iVar5 = 1;
   }
   else {
-    Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>::expand_cap(&this->m_data,param_1);
+    Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>::expand_cap
+              (&this->m_data,initialHeapSize);
     iVar2 = (this->m_data).m_size;
     iVar5 = (this->m_data).m_cap;
     if (iVar5 != iVar2) goto LAB_142a93f14;
@@ -87,7 +88,7 @@ LAB_142a93f14:
 
 uint __thiscall
 bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::GetSmallerChild
-          (BinaryHeap<bfx::XNode_*,unsigned_int> *this,uint param_1)
+          (BinaryHeap<bfx::XNode_*,unsigned_int> *this,uint parent)
 
 {
   uint uVar1;
@@ -95,7 +96,7 @@ bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::GetSmallerChild
   uint uVar3;
   uint uVar4;
   
-  uVar3 = param_1 * 2;
+  uVar3 = parent * 2;
   uVar1 = (this->m_data).m_size;
   if (uVar3 < uVar1) {
     uVar4 = uVar3;
@@ -114,7 +115,7 @@ bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::GetSmallerChild
 
 void __thiscall
 bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::BubbleUp
-          (BinaryHeap<bfx::XNode_*,unsigned_int> *this,uint param_1)
+          (BinaryHeap<bfx::XNode_*,unsigned_int> *this,uint child)
 
 {
   Node *pNVar1;
@@ -128,20 +129,20 @@ bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::BubbleUp
   undefined4 uVar9;
   
   while( true ) {
-    uVar5 = param_1 >> 1;
+    uVar5 = child >> 1;
     if (uVar5 == 0) {
       return;
     }
     pNVar3 = (this->m_data).m_data;
-    if (pNVar3[uVar5].m_priority <= pNVar3[(int)param_1].m_priority) break;
-    pNVar1 = pNVar3 + (int)param_1;
+    if (pNVar3[uVar5].m_priority <= pNVar3[(int)child].m_priority) break;
+    pNVar1 = pNVar3 + (int)child;
     pXVar4 = pNVar1->m_elem;
     uVar8 = pNVar1->m_priority;
     uVar9 = *(undefined4 *)&pNVar1->field_0xc;
     pNVar1 = pNVar3 + uVar5;
     uVar6 = pNVar1->m_priority;
     uVar7 = *(undefined4 *)&pNVar1->field_0xc;
-    pNVar2 = pNVar3 + (int)param_1;
+    pNVar2 = pNVar3 + (int)child;
     pNVar2->m_elem = pNVar1->m_elem;
     pNVar2->m_priority = uVar6;
     *(undefined4 *)&pNVar2->field_0xc = uVar7;
@@ -149,7 +150,7 @@ bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::BubbleUp
     pNVar3->m_elem = pXVar4;
     pNVar3->m_priority = uVar8;
     *(undefined4 *)&pNVar3->field_0xc = uVar9;
-    param_1 = uVar5;
+    child = uVar5;
   }
   return;
 }
@@ -159,7 +160,7 @@ bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::BubbleUp
 
 void __thiscall
 bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::BubbleDown
-          (BinaryHeap<bfx::XNode_*,unsigned_int> *this,uint param_1)
+          (BinaryHeap<bfx::XNode_*,unsigned_int> *this,uint parent)
 
 {
   Node *pNVar1;
@@ -175,7 +176,7 @@ bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::BubbleDown
   
   while( true ) {
     uVar3 = (this->m_data).m_size;
-    uVar5 = param_1 * 2;
+    uVar5 = parent * 2;
     uVar10 = uVar5 + 1;
     if (uVar3 <= uVar5) {
       return;
@@ -188,17 +189,17 @@ bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::BubbleDown
     }
     if (uVar9 == 0xffffffff) break;
     pNVar4 = (this->m_data).m_data;
-    if (pNVar4[(int)param_1].m_priority < pNVar4[(int)uVar9].m_priority) {
+    if (pNVar4[(int)parent].m_priority < pNVar4[(int)uVar9].m_priority) {
       return;
     }
     pNVar1 = pNVar4 + (int)uVar9;
     uVar3 = pNVar1->m_priority;
     uVar7 = *(undefined4 *)&pNVar1->field_0xc;
-    pNVar2 = pNVar4 + (int)param_1;
+    pNVar2 = pNVar4 + (int)parent;
     pXVar6 = pNVar2->m_elem;
     uVar5 = pNVar2->m_priority;
     uVar8 = *(undefined4 *)&pNVar2->field_0xc;
-    pNVar2 = pNVar4 + (int)param_1;
+    pNVar2 = pNVar4 + (int)parent;
     pNVar2->m_elem = pNVar1->m_elem;
     pNVar2->m_priority = uVar3;
     *(undefined4 *)&pNVar2->field_0xc = uVar7;
@@ -206,7 +207,7 @@ bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::BubbleDown
     pNVar4->m_elem = pXVar6;
     pNVar4->m_priority = uVar5;
     *(undefined4 *)&pNVar4->field_0xc = uVar8;
-    param_1 = uVar9;
+    parent = uVar9;
   }
   return;
 }
@@ -244,7 +245,7 @@ bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::PopBest(BinaryHeap<bfx::XNode_*,unsi
 
 void __thiscall
 bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Insert
-          (BinaryHeap<bfx::XNode_*,unsigned_int> *this,XNode *param_1,uint param_2)
+          (BinaryHeap<bfx::XNode_*,unsigned_int> *this,XNode *elem,uint priority)
 
 {
   int *piVar1;
@@ -274,8 +275,8 @@ bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Insert
   }
   pNVar12 = (this->m_data).m_data + iVar13;
   if (pNVar12 != (Node *)0x0) {
-    pNVar12->m_elem = param_1;
-    *(ulonglong *)&pNVar12->m_priority = CONCAT44(uStack_c,param_2);
+    pNVar12->m_elem = elem;
+    *(ulonglong *)&pNVar12->m_priority = CONCAT44(uStack_c,priority);
   }
   piVar1 = &(this->m_data).m_size;
   *piVar1 = *piVar1 + 1;
@@ -310,8 +311,7 @@ bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Insert
 
 // 142A93EA0  Swap<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:153)
 
-void __cdecl
-bfx::Swap<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>(Node *param_1,Node *param_2)
+void __cdecl bfx::Swap<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>(Node *a,Node *b)
 
 {
   XNode *pXVar1;
@@ -320,17 +320,17 @@ bfx::Swap<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>(Node *param_1,Node *
   uint uVar4;
   undefined4 uVar5;
   
-  uVar2 = param_2->m_priority;
-  uVar3 = *(undefined4 *)&param_2->field_0xc;
-  pXVar1 = param_1->m_elem;
-  uVar4 = param_1->m_priority;
-  uVar5 = *(undefined4 *)&param_1->field_0xc;
-  param_1->m_elem = param_2->m_elem;
-  param_1->m_priority = uVar2;
-  *(undefined4 *)&param_1->field_0xc = uVar3;
-  param_2->m_elem = pXVar1;
-  param_2->m_priority = uVar4;
-  *(undefined4 *)&param_2->field_0xc = uVar5;
+  uVar2 = b->m_priority;
+  uVar3 = *(undefined4 *)&b->field_0xc;
+  pXVar1 = a->m_elem;
+  uVar4 = a->m_priority;
+  uVar5 = *(undefined4 *)&a->field_0xc;
+  a->m_elem = b->m_elem;
+  a->m_priority = uVar2;
+  *(undefined4 *)&a->field_0xc = uVar3;
+  b->m_elem = pXVar1;
+  b->m_priority = uVar4;
+  *(undefined4 *)&b->field_0xc = uVar5;
   return;
 }
 
@@ -339,7 +339,7 @@ bfx::Swap<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>(Node *param_1,Node *
 
 Node * __thiscall
 bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Find
-          (BinaryHeap<bfx::XNode_*,unsigned_int> *this,XNode *param_1)
+          (BinaryHeap<bfx::XNode_*,unsigned_int> *this,XNode *elem)
 
 {
   int iVar1;
@@ -357,7 +357,7 @@ LAB_142a9886e:
     do {
       pNVar2 = pNVar2 + 1;
       if (pNVar3 <= pNVar2) goto LAB_142a9886e;
-    } while (pNVar2->m_elem != param_1);
+    } while (pNVar2->m_elem != elem);
   }
   return pNVar2;
 }
@@ -367,7 +367,7 @@ LAB_142a9886e:
 
 void __thiscall
 bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Update
-          (BinaryHeap<bfx::XNode_*,unsigned_int> *this,Node *param_1,uint param_2)
+          (BinaryHeap<bfx::XNode_*,unsigned_int> *this,Node *node,uint priority)
 
 {
   Node *pNVar1;
@@ -384,11 +384,11 @@ bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Update
   int iVar12;
   ulonglong uVar13;
   
-  param_1->m_priority = param_2;
+  node->m_priority = priority;
   pNVar4 = (this->m_data).m_data;
-  uVar13 = (longlong)param_1 - (longlong)pNVar4 >> 4;
-  if (((uint)uVar13 < 2) || (uVar9 = uVar13 >> 1 & 0x7fffffff, pNVar4[uVar9].m_priority <= param_2))
-  {
+  uVar13 = (longlong)node - (longlong)pNVar4 >> 4;
+  if (((uint)uVar13 < 2) || (uVar9 = uVar13 >> 1 & 0x7fffffff, pNVar4[uVar9].m_priority <= priority)
+     ) {
     uVar3 = (this->m_data).m_size;
     uVar5 = (uint)uVar13 * 2;
     uVar10 = uVar5 + 1;
@@ -398,7 +398,7 @@ bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Update
          (uVar11 = uVar10, pNVar4[(int)uVar5].m_priority < pNVar4[(int)uVar10].m_priority)) {
         uVar11 = uVar5;
       }
-      if ((uVar11 != 0xffffffff) && (pNVar4[(int)uVar11].m_priority < param_2)) {
+      if ((uVar11 != 0xffffffff) && (pNVar4[(int)uVar11].m_priority < priority)) {
         while( true ) {
           uVar3 = (this->m_data).m_size;
           iVar12 = (int)uVar13;
@@ -474,7 +474,7 @@ bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Update
 
 void __thiscall
 bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Update
-          (BinaryHeap<bfx::XNode_*,unsigned_int> *this,XNode *param_1,uint param_2)
+          (BinaryHeap<bfx::XNode_*,unsigned_int> *this,XNode *elem,uint priority)
 
 {
   int iVar1;
@@ -488,8 +488,8 @@ bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Update
     pNVar2 = pNVar2 + 1;
     if (pNVar2 < pNVar3) {
       do {
-        if (pNVar2->m_elem == param_1) {
-          Update(this,pNVar2,param_2);
+        if (pNVar2->m_elem == elem) {
+          Update(this,pNVar2,priority);
           return;
         }
         pNVar2 = pNVar2 + 1;
@@ -513,7 +513,8 @@ ulong64 __cdecl bfx::XNodeSearchData::GetTypicalObjectSize(void)
 // 142A942E0  XNode  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:233)
 
 XNode * __thiscall
-bfx::XNode::XNode(XNode *this,Area *param_1,Area *param_2,uint param_3,uint param_4,int param_5)
+bfx::XNode::XNode(XNode *this,Area *pAreaA,Area *pAreaB,uint edgeIndexA2B,uint edgeIndexB2A,
+                 int subdivIndex)
 
 {
   undefined1 *puVar1;
@@ -524,31 +525,31 @@ bfx::XNode::XNode(XNode *this,Area *param_1,Area *param_2,uint param_3,uint para
   uint uVar6;
   
   uVar6 = 0;
-  this->m_pAreaA = param_1;
+  this->m_pAreaA = pAreaA;
   puVar1 = &this->field_0x30;
   uVar3 = *(uint *)puVar1;
-  uVar5 = ((param_5 & 7U) << 7 | param_4 & 0x7f) << 7;
-  this->m_pAreaB = param_2;
+  uVar5 = ((subdivIndex & 7U) << 7 | edgeIndexB2A & 0x7f) << 7;
+  this->m_pAreaB = pAreaB;
   *(undefined8 *)&this->field_0x10 = 0;
   puVar2 = &this->field_0x30;
-  this->m_edgeIndexA2B = param_3;
+  this->m_edgeIndexA2B = edgeIndexA2B;
   this->m_extendedXNode = 0;
-  this->m_subdivIndex = param_5;
-  this->m_edgeIndexB2A = param_4;
+  this->m_subdivIndex = subdivIndex;
+  this->m_edgeIndexB2A = edgeIndexB2A;
   this->m_pSearchParent = (XNode *)0x0;
   this->m_pFirstLink = (XLink *)0x0;
-  if ((((param_1->m_flags).m_flags1 >> 0x1d & 1) != 0) ||
-     (uVar4 = uVar6, ((param_2->m_flags).m_flags1 >> 0x1d & 1) != 0)) {
+  if ((((pAreaA->m_flags).m_flags1 >> 0x1d & 1) != 0) ||
+     (uVar4 = uVar6, ((pAreaB->m_flags).m_flags1 >> 0x1d & 1) != 0)) {
     uVar4 = 0x20000;
   }
-  *(uint *)&this->field_0x30 = uVar5 | uVar3 & 0xfff40000 | param_3 & 0x7f | uVar4;
-  if ((((param_1->m_flags).m_flags1 >> 0x1c & 1) != 0) ||
-     (((param_2->m_flags).m_flags1 >> 0x1c & 1) != 0)) {
+  *(uint *)&this->field_0x30 = uVar5 | uVar3 & 0xfff40000 | edgeIndexA2B & 0x7f | uVar4;
+  if ((((pAreaA->m_flags).m_flags1 >> 0x1c & 1) != 0) ||
+     (((pAreaB->m_flags).m_flags1 >> 0x1c & 1) != 0)) {
     uVar6 = 0x40000;
   }
-  *(uint *)&this->field_0x30 = uVar5 | uVar3 & 0xfff00000 | param_3 & 0x7f | uVar4 | uVar6;
-  this->m_obFlags = (param_1->m_flags).m_flags4 | (param_2->m_flags).m_flags4;
-  this->m_usageFlags = param_1->m_usageFlags | param_2->m_usageFlags;
+  *(uint *)&this->field_0x30 = uVar5 | uVar3 & 0xfff00000 | edgeIndexA2B & 0x7f | uVar4 | uVar6;
+  this->m_obFlags = (pAreaA->m_flags).m_flags4 | (pAreaB->m_flags).m_flags4;
+  this->m_usageFlags = pAreaA->m_usageFlags | pAreaB->m_usageFlags;
   return this;
 }
 
@@ -593,7 +594,7 @@ bfx::CalcNodePos(Vec3 *__return_storage_ptr__,Vec3 *param_1,Vec3 *param_2,int pa
 
 // 142A98880  FindLink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:263)
 
-bool __thiscall bfx::XNode::FindLink(XNode *this,XLink *param_1)
+bool __thiscall bfx::XNode::FindLink(XNode *this,XLink *pLink)
 
 {
   XLink *pXVar1;
@@ -603,7 +604,7 @@ bool __thiscall bfx::XNode::FindLink(XNode *this,XLink *param_1)
     if (pXVar1 == (XLink *)0x0) {
       return false;
     }
-    if (pXVar1 == param_1) break;
+    if (pXVar1 == pLink) break;
     pXVar1 = pXVar1->m_pNext;
   }
   return true;
@@ -612,18 +613,18 @@ bool __thiscall bfx::XNode::FindLink(XNode *this,XLink *param_1)
 
 // 142A95000  AddLink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:277)
 
-void __thiscall bfx::XNode::AddLink(XNode *this,XLink *param_1)
+void __thiscall bfx::XNode::AddLink(XNode *this,XLink *pLink)
 
 {
-  param_1->m_pNext = this->m_pFirstLink;
-  this->m_pFirstLink = param_1;
+  pLink->m_pNext = this->m_pFirstLink;
+  this->m_pFirstLink = pLink;
   return;
 }
 
 
 // 142A9AE40  RemoveLink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:286)
 
-void __thiscall bfx::XNode::RemoveLink(XNode *this,XLink *param_1)
+void __thiscall bfx::XNode::RemoveLink(XNode *this,XLink *pLink)
 
 {
   XLink *pXVar1;
@@ -631,13 +632,13 @@ void __thiscall bfx::XNode::RemoveLink(XNode *this,XLink *param_1)
   XLink *pXVar3;
   
   pXVar3 = this->m_pFirstLink;
-  if (pXVar3 == param_1) {
-    this->m_pFirstLink = param_1->m_pNext;
-    param_1->m_pNext = (XLink *)0x0;
+  if (pXVar3 == pLink) {
+    this->m_pFirstLink = pLink->m_pNext;
+    pLink->m_pNext = (XLink *)0x0;
     return;
   }
   if ((pXVar3 != (XLink *)0x0) && (pXVar1 = pXVar3->m_pNext, pXVar3->m_pNext != (XLink *)0x0)) {
-    while (pXVar2 = pXVar1, pXVar1 = pXVar2->m_pNext, pXVar2 != param_1) {
+    while (pXVar2 = pXVar1, pXVar1 = pXVar2->m_pNext, pXVar2 != pLink) {
       pXVar3 = pXVar2;
       if (pXVar1 == (XLink *)0x0) {
         return;
@@ -652,7 +653,7 @@ void __thiscall bfx::XNode::RemoveLink(XNode *this,XLink *param_1)
 
 // 142A9B2D0  Validate  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:317)
 
-void __thiscall bfx::XNode::Validate(XNode *this,int param_1)
+void __thiscall bfx::XNode::Validate(XNode *this,int nodeIndex)
 
 {
   return;
@@ -662,16 +663,16 @@ void __thiscall bfx::XNode::Validate(XNode *this,int param_1)
 // 142A93FC0  ExtendedXNode  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:345)
 
 ExtendedXNode * __thiscall
-bfx::ExtendedXNode::ExtendedXNode(ExtendedXNode *this,Area *param_1,Area *param_2,Vec3 *param_3)
+bfx::ExtendedXNode::ExtendedXNode(ExtendedXNode *this,Area *pAreaA,Area *pAreaB,Vec3 *pos)
 
 {
   float fVar1;
   
-  XNode::XNode((XNode *)this,param_1,param_2,0,0,0);
-  fVar1 = param_3->m_y;
-  (this->m_pos).m_x = param_3->m_x;
+  XNode::XNode((XNode *)this,pAreaA,pAreaB,0,0,0);
+  fVar1 = pos->m_y;
+  (this->m_pos).m_x = pos->m_x;
   (this->m_pos).m_y = fVar1;
-  fVar1 = param_3->m_z;
+  fVar1 = pos->m_z;
   *(uint *)&this->_padding_ = (uint)this->_padding_ | 0x80000;
   (this->m_pos).m_z = fVar1;
   return this;
@@ -715,7 +716,7 @@ Vec3 * __cdecl bfx::CalcNodePos(Vec3 *__return_storage_ptr__,EdgeCursor *param_1
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<char_*>::expand_cap(Array<char_*> *this,int param_1)
+void __thiscall bfx::Array<char_*>::expand_cap(Array<char_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -724,7 +725,7 @@ void __thiscall bfx::Array<char_*>::expand_cap(Array<char_*> *this,int param_1)
   int iVar3;
   
   ppcVar1 = MemoryManager::MallocWrapper
-                      (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                      (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                        (uint)(byte)this->m_flags);
   iVar3 = 0;
   ppcVar2 = ppcVar1;
@@ -751,7 +752,7 @@ void __thiscall bfx::Array<char_*>::expand_cap(Array<char_*> *this,int param_1)
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = ppcVar1;
   return;
 }
@@ -762,7 +763,7 @@ void __thiscall bfx::Array<char_*>::expand_cap(Array<char_*> *this,int param_1)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::XLink_*>::expand_cap(Array<bfx::XLink_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::XLink_*>::expand_cap(Array<bfx::XLink_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -771,7 +772,7 @@ void __thiscall bfx::Array<bfx::XLink_*>::expand_cap(Array<bfx::XLink_*> *this,i
   int iVar3;
   
   ppXVar1 = MemoryManager::MallocWrapper
-                      (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                      (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                        (uint)(byte)this->m_flags);
   iVar3 = 0;
   ppXVar2 = ppXVar1;
@@ -798,7 +799,7 @@ void __thiscall bfx::Array<bfx::XLink_*>::expand_cap(Array<bfx::XLink_*> *this,i
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = ppXVar1;
   return;
 }
@@ -809,7 +810,7 @@ void __thiscall bfx::Array<bfx::XLink_*>::expand_cap(Array<bfx::XLink_*> *this,i
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::XNode_*>::expand_cap(Array<bfx::XNode_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::XNode_*>::expand_cap(Array<bfx::XNode_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -818,7 +819,7 @@ void __thiscall bfx::Array<bfx::XNode_*>::expand_cap(Array<bfx::XNode_*> *this,i
   int iVar3;
   
   ppXVar1 = MemoryManager::MallocWrapper
-                      (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                      (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                        (uint)(byte)this->m_flags);
   iVar3 = 0;
   ppXVar2 = ppXVar1;
@@ -845,7 +846,7 @@ void __thiscall bfx::Array<bfx::XNode_*>::expand_cap(Array<bfx::XNode_*> *this,i
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = ppXVar1;
   return;
 }
@@ -858,7 +859,7 @@ void __thiscall bfx::Array<bfx::XNode_*>::expand_cap(Array<bfx::XNode_*> *this,i
 
 void __thiscall
 bfx::Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>::expand_cap
-          (Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node> *this,int param_1)
+          (Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -869,8 +870,8 @@ bfx::Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>::expand_cap
   int iVar5;
   
   pNVar3 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,(uint)(byte)this->m_flags
+                     );
   iVar5 = 0;
   pNVar4 = pNVar3;
   if (0 < this->m_size) {
@@ -899,7 +900,7 @@ bfx::Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>::expand_cap
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pNVar3;
   return;
 }
@@ -912,7 +913,7 @@ bfx::Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>::expand_cap
 
 void __thiscall
 bfx::Array<bfx::MetricOb<bfx::XNode_*>_>::expand_cap
-          (Array<bfx::MetricOb<bfx::XNode_*>_> *this,int param_1)
+          (Array<bfx::MetricOb<bfx::XNode_*>_> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -923,8 +924,8 @@ bfx::Array<bfx::MetricOb<bfx::XNode_*>_>::expand_cap
   int iVar5;
   
   pMVar3 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,(uint)(byte)this->m_flags
+                     );
   iVar5 = 0;
   pMVar4 = pMVar3;
   if (0 < this->m_size) {
@@ -953,7 +954,7 @@ bfx::Array<bfx::MetricOb<bfx::XNode_*>_>::expand_cap
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pMVar3;
   return;
 }
@@ -1019,30 +1020,30 @@ Vec3 * __thiscall bfx::XNode::CalcPos(XNode *this,Vec3 *__return_storage_ptr__)
 
 // 142A9BCD0  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<char_*>::shrink(Array<char_*> *this,int param_1)
+void __thiscall bfx::Array<char_*>::shrink(Array<char_*> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 142A9BCE0  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::XLink_*>::shrink(Array<bfx::XLink_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::XLink_*>::shrink(Array<bfx::XLink_*> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 142A9BCF0  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::XNode_*>::shrink(Array<bfx::XNode_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::XNode_*>::shrink(Array<bfx::XNode_*> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1051,10 +1052,10 @@ void __thiscall bfx::Array<bfx::XNode_*>::shrink(Array<bfx::XNode_*> *this,int p
 
 void __thiscall
 bfx::Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>::shrink
-          (Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node> *this,int param_1)
+          (Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1062,11 +1063,10 @@ bfx::Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>::shrink
 // 142A9BD10  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
 void __thiscall
-bfx::Array<bfx::MetricOb<bfx::XNode_*>_>::shrink
-          (Array<bfx::MetricOb<bfx::XNode_*>_> *this,int param_1)
+bfx::Array<bfx::MetricOb<bfx::XNode_*>_>::shrink(Array<bfx::MetricOb<bfx::XNode_*>_> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1074,13 +1074,13 @@ bfx::Array<bfx::MetricOb<bfx::XNode_*>_>::shrink
 // 142A93F90  ConnectionCursor  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:397)
 
 ConnectionCursor * __thiscall
-bfx::ConnectionCursor::ConnectionCursor(ConnectionCursor *this,XNode *param_1)
+bfx::ConnectionCursor::ConnectionCursor(ConnectionCursor *this,XNode *pNode)
 
 {
   undefined4 uVar1;
   
-  this->m_pCurConnect = (XConnect *)(param_1 + 1);
-  this->m_pEndConnect = (XConnect *)(&param_1[1].m_pAreaA + param_1->m_numConnections * 2);
+  this->m_pCurConnect = (XConnect *)(pNode + 1);
+  this->m_pEndConnect = (XConnect *)(&pNode[1].m_pAreaA + pNode->m_numConnections * 2);
   return this;
 }
 
@@ -1088,14 +1088,14 @@ bfx::ConnectionCursor::ConnectionCursor(ConnectionCursor *this,XNode *param_1)
 // 142A93F50  ConnectionAndLinkCursor  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:427)
 
 ConnectionAndLinkCursor * __thiscall
-bfx::ConnectionAndLinkCursor::ConnectionAndLinkCursor(ConnectionAndLinkCursor *this,XNode *param_1)
+bfx::ConnectionAndLinkCursor::ConnectionAndLinkCursor(ConnectionAndLinkCursor *this,XNode *pNode)
 
 {
   undefined4 uVar1;
   
-  this->m_pCurConnect = (XConnect *)(param_1 + 1);
-  this->m_pEndConnect = (XConnect *)(&param_1[1].m_pAreaA + param_1->m_numConnections * 2);
-  this->m_pCurLink = param_1->m_pFirstLink;
+  this->m_pCurConnect = (XConnect *)(pNode + 1);
+  this->m_pEndConnect = (XConnect *)(&pNode[1].m_pAreaA + pNode->m_numConnections * 2);
+  this->m_pCurLink = pNode->m_pFirstLink;
   return this;
 }
 
@@ -1385,7 +1385,7 @@ bfx::Array<bfx::MetricOb<bfx::XNode_*>_>::~Array<bfx::MetricOb<bfx::XNode_*>_>
 // global MEM_XGRAPH 1564a4db0 HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-XGraph * __cdecl bfx::CreateXGraph(NavLayer *param_1)
+XGraph * __cdecl bfx::CreateXGraph(NavLayer *pNavLayer)
 
 {
   MemoryManager *this;
@@ -1406,7 +1406,7 @@ XGraph * __cdecl bfx::CreateXGraph(NavLayer *param_1)
     OutOfMemoryCrash();
     return (XGraph *)0x0;
   }
-  pXVar1 = XGraphImpl::XGraphImpl(pXVar1,param_1);
+  pXVar1 = XGraphImpl::XGraphImpl(pXVar1,pNavLayer);
   return (XGraph *)pXVar1;
 }
 
@@ -1418,7 +1418,7 @@ XGraph * __cdecl bfx::CreateXGraph(NavLayer *param_1)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-XGraphImpl * __thiscall bfx::XGraphImpl::XGraphImpl(XGraphImpl *this,NavLayer *param_1)
+XGraphImpl * __thiscall bfx::XGraphImpl::XGraphImpl(XGraphImpl *this,NavLayer *pNavLayer)
 
 {
   MemoryManager *pMVar1;
@@ -1428,8 +1428,8 @@ XGraphImpl * __thiscall bfx::XGraphImpl::XGraphImpl(XGraphImpl *this,NavLayer *p
   
   pPVar4 = (Pool *)0x0;
   this->_padding_ = (longlong)vftable;
-  this->m_pInstance = param_1->m_pSpace->m_pInstance;
-  this->m_pNavLayer = param_1;
+  this->m_pInstance = pNavLayer->m_pSpace->m_pInstance;
+  this->m_pNavLayer = pNavLayer;
   this->m_dirty = true;
   bVar2 = MEM_XGRAPH;
   (this->m_nodeMap).m_data = (XNode **)0x0;
@@ -1577,19 +1577,19 @@ void __thiscall bfx::XGraphImpl::MarkDirty(XGraphImpl *this)
 
 // 142A99390  GetConnectionBetweenNodes  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:560)
 
-XConnect * __cdecl bfx::GetConnectionBetweenNodes(XNode *param_1,XNode *param_2)
+XConnect * __cdecl bfx::GetConnectionBetweenNodes(XNode *pSrcNode,XNode *pDstNode)
 
 {
   Area **ppAVar1;
   XNode *pXVar2;
   
-  pXVar2 = param_1 + 1;
+  pXVar2 = pSrcNode + 1;
   ppAVar1 = &pXVar2->m_pAreaA;
   while( true ) {
-    if ((XNode *)(ppAVar1 + param_1->m_numConnections * 2) <= pXVar2) {
+    if ((XNode *)(ppAVar1 + pSrcNode->m_numConnections * 2) <= pXVar2) {
       return (XConnect *)0x0;
     }
-    if (pXVar2->m_pAreaA == (Area *)param_2) break;
+    if (pXVar2->m_pAreaA == (Area *)pDstNode) break;
     pXVar2 = (XNode *)&pXVar2->field_0x10;
   }
   return (XConnect *)pXVar2;
@@ -1598,21 +1598,21 @@ XConnect * __cdecl bfx::GetConnectionBetweenNodes(XNode *param_1,XNode *param_2)
 
 // 142A9B9D0  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
-void __thiscall bfx::Array<char_*>::push_back(Array<char_*> *this,char **param_1)
+void __thiscall bfx::Array<char_*>::push_back(Array<char_*> *this,char **val)
 
 {
   int iVar1;
   char *pcVar2;
-  int iVar3;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pcVar2 = *param_1;
-    iVar3 = iVar1 * 2;
+    pcVar2 = *val;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar3 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     if (this->m_data + this->m_size != (char **)0x0) {
       this->m_data[this->m_size] = pcVar2;
     }
@@ -1620,7 +1620,7 @@ void __thiscall bfx::Array<char_*>::push_back(Array<char_*> *this,char **param_1
     return;
   }
   if (this->m_data + this->m_size != (char **)0x0) {
-    this->m_data[this->m_size] = *param_1;
+    this->m_data[this->m_size] = *val;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -1629,21 +1629,21 @@ void __thiscall bfx::Array<char_*>::push_back(Array<char_*> *this,char **param_1
 
 // 142A9BA60  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
-void __thiscall bfx::Array<bfx::XLink_*>::push_back(Array<bfx::XLink_*> *this,XLink **param_1)
+void __thiscall bfx::Array<bfx::XLink_*>::push_back(Array<bfx::XLink_*> *this,XLink **val)
 
 {
   int iVar1;
   XLink *pXVar2;
-  int iVar3;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pXVar2 = *param_1;
-    iVar3 = iVar1 * 2;
+    pXVar2 = *val;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar3 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     if (this->m_data + this->m_size != (XLink **)0x0) {
       this->m_data[this->m_size] = pXVar2;
     }
@@ -1651,7 +1651,7 @@ void __thiscall bfx::Array<bfx::XLink_*>::push_back(Array<bfx::XLink_*> *this,XL
     return;
   }
   if (this->m_data + this->m_size != (XLink **)0x0) {
-    this->m_data[this->m_size] = *param_1;
+    this->m_data[this->m_size] = *val;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -1660,21 +1660,21 @@ void __thiscall bfx::Array<bfx::XLink_*>::push_back(Array<bfx::XLink_*> *this,XL
 
 // 142A9BAF0  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
-void __thiscall bfx::Array<bfx::XNode_*>::push_back(Array<bfx::XNode_*> *this,XNode **param_1)
+void __thiscall bfx::Array<bfx::XNode_*>::push_back(Array<bfx::XNode_*> *this,XNode **val)
 
 {
   int iVar1;
   XNode *pXVar2;
-  int iVar3;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pXVar2 = *param_1;
-    iVar3 = iVar1 * 2;
+    pXVar2 = *val;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar3 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     if (this->m_data + this->m_size != (XNode **)0x0) {
       this->m_data[this->m_size] = pXVar2;
     }
@@ -1682,7 +1682,7 @@ void __thiscall bfx::Array<bfx::XNode_*>::push_back(Array<bfx::XNode_*> *this,XN
     return;
   }
   if (this->m_data + this->m_size != (XNode **)0x0) {
-    this->m_data[this->m_size] = *param_1;
+    this->m_data[this->m_size] = *val;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -1693,7 +1693,7 @@ void __thiscall bfx::Array<bfx::XNode_*>::push_back(Array<bfx::XNode_*> *this,XN
 
 void __thiscall
 bfx::Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>::push_back
-          (Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node> *this,Node *param_1)
+          (Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node> *this,Node *val)
 
 {
   int iVar1;
@@ -1701,18 +1701,18 @@ bfx::Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>::push_back
   uint uVar3;
   undefined4 uVar4;
   Node *pNVar5;
-  int iVar6;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pXVar2 = param_1->m_elem;
-    uVar3 = param_1->m_priority;
-    uVar4 = *(undefined4 *)&param_1->field_0xc;
-    iVar6 = iVar1 * 2;
+    pXVar2 = val->m_elem;
+    uVar3 = val->m_priority;
+    uVar4 = *(undefined4 *)&val->field_0xc;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar6 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar6);
+    expand_cap(this,size);
     pNVar5 = this->m_data + this->m_size;
     if (pNVar5 != (Node *)0x0) {
       pNVar5->m_elem = pXVar2;
@@ -1725,9 +1725,9 @@ bfx::Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>::push_back
   else {
     pNVar5 = this->m_data + this->m_size;
     if (pNVar5 != (Node *)0x0) {
-      uVar3 = param_1->m_priority;
-      uVar4 = *(undefined4 *)&param_1->field_0xc;
-      pNVar5->m_elem = param_1->m_elem;
+      uVar3 = val->m_priority;
+      uVar4 = *(undefined4 *)&val->field_0xc;
+      pNVar5->m_elem = val->m_elem;
       pNVar5->m_priority = uVar3;
       *(undefined4 *)&pNVar5->field_0xc = uVar4;
     }
@@ -1741,7 +1741,7 @@ bfx::Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>::push_back
 
 void __thiscall
 bfx::Array<bfx::MetricOb<bfx::XNode_*>_>::push_back
-          (Array<bfx::MetricOb<bfx::XNode_*>_> *this,MetricOb<bfx::XNode_*> *param_1)
+          (Array<bfx::MetricOb<bfx::XNode_*>_> *this,MetricOb<bfx::XNode_*> *val)
 
 {
   int iVar1;
@@ -1749,18 +1749,18 @@ bfx::Array<bfx::MetricOb<bfx::XNode_*>_>::push_back
   float fVar3;
   undefined4 uVar4;
   MetricOb<bfx::XNode_*> *pMVar5;
-  int iVar6;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pXVar2 = param_1->m_data;
-    fVar3 = param_1->m_metric;
-    uVar4 = *(undefined4 *)&param_1->field_0xc;
-    iVar6 = iVar1 * 2;
+    pXVar2 = val->m_data;
+    fVar3 = val->m_metric;
+    uVar4 = *(undefined4 *)&val->field_0xc;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar6 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar6);
+    expand_cap(this,size);
     pMVar5 = this->m_data + this->m_size;
     if (pMVar5 != (MetricOb<bfx::XNode_*> *)0x0) {
       pMVar5->m_data = pXVar2;
@@ -1773,9 +1773,9 @@ bfx::Array<bfx::MetricOb<bfx::XNode_*>_>::push_back
   else {
     pMVar5 = this->m_data + this->m_size;
     if (pMVar5 != (MetricOb<bfx::XNode_*> *)0x0) {
-      fVar3 = param_1->m_metric;
-      uVar4 = *(undefined4 *)&param_1->field_0xc;
-      pMVar5->m_data = param_1->m_data;
+      fVar3 = val->m_metric;
+      uVar4 = *(undefined4 *)&val->field_0xc;
+      pMVar5->m_data = val->m_data;
       pMVar5->m_metric = fVar3;
       *(undefined4 *)&pMVar5->field_0xc = uVar4;
     }
@@ -1790,7 +1790,7 @@ bfx::Array<bfx::MetricOb<bfx::XNode_*>_>::push_back
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::XNode_*>::reserve(Array<bfx::XNode_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::XNode_*>::reserve(Array<bfx::XNode_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -1798,9 +1798,9 @@ void __thiscall bfx::Array<bfx::XNode_*>::reserve(Array<bfx::XNode_*> *this,int 
   XNode **ppXVar2;
   int iVar3;
   
-  if (this->m_cap < param_1) {
+  if (this->m_cap < size) {
     ppXVar1 = MemoryManager::MallocWrapper
-                        (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                        (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                          (uint)(byte)this->m_flags);
     iVar3 = 0;
     ppXVar2 = ppXVar1;
@@ -1827,7 +1827,7 @@ void __thiscall bfx::Array<bfx::XNode_*>::reserve(Array<bfx::XNode_*> *this,int 
         this->m_flags = this->m_flags & 0xfffffeff;
       }
     }
-    this->m_cap = param_1;
+    this->m_cap = size;
     this->m_data = ppXVar1;
     return;
   }
@@ -1842,7 +1842,7 @@ void __thiscall bfx::Array<bfx::XNode_*>::reserve(Array<bfx::XNode_*> *this,int 
 
 void __thiscall
 bfx::Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>::reserve
-          (Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node> *this,int param_1)
+          (Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -1852,9 +1852,9 @@ bfx::Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>::reserve
   Node *pNVar4;
   int iVar5;
   
-  if (this->m_cap < param_1) {
+  if (this->m_cap < size) {
     pNVar3 = MemoryManager::MallocWrapper
-                       (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
+                       (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,
                         (uint)(byte)this->m_flags);
     iVar5 = 0;
     pNVar4 = pNVar3;
@@ -1884,7 +1884,7 @@ bfx::Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>::reserve
         this->m_flags = this->m_flags & 0xfffffeff;
       }
     }
-    this->m_cap = param_1;
+    this->m_cap = size;
     this->m_data = pNVar3;
     return;
   }
@@ -1899,7 +1899,7 @@ bfx::Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>::reserve
 
 void __thiscall
 bfx::Array<bfx::MetricOb<bfx::XNode_*>_>::reserve
-          (Array<bfx::MetricOb<bfx::XNode_*>_> *this,int param_1)
+          (Array<bfx::MetricOb<bfx::XNode_*>_> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -1909,9 +1909,9 @@ bfx::Array<bfx::MetricOb<bfx::XNode_*>_>::reserve
   MetricOb<bfx::XNode_*> *pMVar4;
   int iVar5;
   
-  if (this->m_cap < param_1) {
+  if (this->m_cap < size) {
     pMVar3 = MemoryManager::MallocWrapper
-                       (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
+                       (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,
                         (uint)(byte)this->m_flags);
     iVar5 = 0;
     pMVar4 = pMVar3;
@@ -1941,7 +1941,7 @@ bfx::Array<bfx::MetricOb<bfx::XNode_*>_>::reserve
         this->m_flags = this->m_flags & 0xfffffeff;
       }
     }
-    this->m_cap = param_1;
+    this->m_cap = size;
     this->m_data = pMVar3;
     return;
   }
@@ -1953,7 +1953,8 @@ bfx::Array<bfx::MetricOb<bfx::XNode_*>_>::reserve
 
 void __thiscall
 bfx::XGraphImpl::InvalidateXGraphForAreas
-          (XGraphImpl *this,Array<bfx::Area_*> *param_1,Array<bfx::Area_*> *param_2)
+          (XGraphImpl *this,Array<bfx::Area_*> *activeAreas,
+          Array<bfx::Area_*> *outsidePerimeterAreas)
 
 {
   byte bVar1;
@@ -1965,131 +1966,131 @@ bfx::XGraphImpl::InvalidateXGraphForAreas
   uint uVar7;
   int iVar8;
   uint uVar9;
-  Planner *pPVar10;
-  AreaProxy *pAVar11;
-  uint uVar12;
-  longlong lVar13;
-  uint uVar14;
-  XNode *pXVar15;
+  Planner *pPlanner;
+  AreaProxy *pAVar10;
+  uint uVar11;
+  longlong lVar12;
+  uint uVar13;
+  XNode *pXVar14;
+  uint uVar15;
   uint uVar16;
-  uint uVar17;
+  int iVar17;
   int iVar18;
-  int iVar19;
-  uint uVar20;
+  uint uVar19;
   SearchIndexOb local_res8;
   Array<bfx::Area_*> *local_res10;
   
   if (this->m_dirty == false) {
-    iVar19 = (this->m_dataBlockPtrs).m_size;
-    if ((iVar19 != 0) &&
-       (20.0 < ((float)this->m_cumulativeBytesInvalidated / (float)(iVar19 * 25000)) * 100.0)) {
+    iVar18 = (this->m_dataBlockPtrs).m_size;
+    if ((iVar18 != 0) &&
+       (20.0 < ((float)this->m_cumulativeBytesInvalidated / (float)(iVar18 * 25000)) * 100.0)) {
       this->m_dirty = true;
       return;
     }
-    local_res10 = param_1;
-    pPVar10 = NavLayer::GetPlanner(this->m_pNavLayer);
-    SearchIndexOb::SearchIndexOb(&local_res8,pPVar10);
+    local_res10 = activeAreas;
+    pPlanner = NavLayer::GetPlanner(this->m_pNavLayer);
+    SearchIndexOb::SearchIndexOb(&local_res8,pPlanner);
     uVar7 = SearchIndexOb::GetSearchIndex(&local_res8);
-    iVar19 = param_1->m_size;
-    iVar18 = 0;
-    iVar8 = iVar18;
-    if (0 < iVar19) {
+    iVar18 = activeAreas->m_size;
+    iVar17 = 0;
+    iVar8 = iVar17;
+    if (0 < iVar18) {
       do {
-        lVar13 = (longlong)iVar8;
+        lVar12 = (longlong)iVar8;
         iVar8 = iVar8 + 1;
-        *(short *)&(param_1->m_data[lVar13]->m_flags).m_flags3 = (short)uVar7;
-        iVar19 = param_1->m_size;
-      } while (iVar8 < iVar19);
+        *(short *)&(activeAreas->m_data[lVar12]->m_flags).m_flags3 = (short)uVar7;
+        iVar18 = activeAreas->m_size;
+      } while (iVar8 < iVar18);
     }
-    if (0 < param_2->m_size) {
+    if (0 < outsidePerimeterAreas->m_size) {
       do {
-        iVar19 = 0;
-        pAVar3 = param_2->m_data[iVar18];
+        iVar18 = 0;
+        pAVar3 = outsidePerimeterAreas->m_data[iVar17];
         if (((pAVar3->m_flags).m_flags1 & 0x7f) != 0) {
           do {
-            lVar13 = (longlong)iVar19;
-            pAVar11 = (&pAVar3[1].m_pProxy)[lVar13 * 4];
-            if (pAVar11 != (AreaProxy *)0x0) {
-              bVar1 = *(byte *)((longlong)&pAVar3[1].m_pSearchParent + lVar13 * 0x20 + 3);
-              uVar17 = 0;
-              uVar14 = bVar1 & 7;
-              uVar20 = uVar14;
+            lVar12 = (longlong)iVar18;
+            pAVar10 = (&pAVar3[1].m_pProxy)[lVar12 * 4];
+            if (pAVar10 != (AreaProxy *)0x0) {
+              bVar1 = *(byte *)((longlong)&pAVar3[1].m_pSearchParent + lVar12 * 0x20 + 3);
+              uVar16 = 0;
+              uVar13 = bVar1 & 7;
+              uVar19 = uVar13;
               if ((bVar1 & 7) != 0) {
                 do {
-                  uVar12 = uVar17;
-                  if ((*(uint *)(&pAVar3[1].m_pSearchParent + lVar13 * 4) >> 0x1c & 1) == 0) {
-                    uVar12 = uVar20 - 1;
+                  uVar11 = uVar16;
+                  if ((*(uint *)(&pAVar3[1].m_pSearchParent + lVar12 * 4) >> 0x1c & 1) == 0) {
+                    uVar11 = uVar19 - 1;
                   }
                   pXVar4 = (this->m_nodeMap).m_data
-                           [(int)(uVar12 + (*(uint *)(&pAVar3[1].m_pSearchParent + lVar13 * 4) &
+                           [(int)(uVar11 + (*(uint *)(&pAVar3[1].m_pSearchParent + lVar12 * 4) &
                                            0xffffff))];
-                  for (pXVar15 = pXVar4 + 1;
-                      pXVar15 < (XNode *)(&pXVar4[1].m_pAreaA + pXVar4->m_numConnections * 2);
-                      pXVar15 = (XNode *)&pXVar15->field_0x10) {
-                    pAVar5 = pXVar15->m_pAreaA;
+                  for (pXVar14 = pXVar4 + 1;
+                      pXVar14 < (XNode *)(&pXVar4[1].m_pAreaA + pXVar4->m_numConnections * 2);
+                      pXVar14 = (XNode *)&pXVar14->field_0x10) {
+                    pAVar5 = pXVar14->m_pAreaA;
                     if ((pAVar5 != (Area *)0x0) &&
                        ((*(ushort *)&pAVar5->m_pProxy[4].m_pArea == uVar7 ||
                         (*(ushort *)((pAVar5->m_dynAreaData).m_data + 0x40) == uVar7)))) {
-                      pXVar15->m_pAreaA = (Area *)0x0;
+                      pXVar14->m_pAreaA = (Area *)0x0;
                     }
                   }
-                  uVar17 = uVar17 + 1;
-                  uVar20 = uVar20 - 1;
-                } while ((int)uVar17 < (int)uVar14);
-                pAVar11 = (&pAVar3[1].m_pProxy)[lVar13 * 4];
+                  uVar16 = uVar16 + 1;
+                  uVar19 = uVar19 - 1;
+                } while ((int)uVar16 < (int)uVar13);
+                pAVar10 = (&pAVar3[1].m_pProxy)[lVar12 * 4];
               }
-              if (*(ushort *)&pAVar11[4].m_pArea == uVar7) {
-                *(undefined4 *)(&pAVar3[1].m_pSearchParent + lVar13 * 4) = 0xffffff;
+              if (*(ushort *)&pAVar10[4].m_pArea == uVar7) {
+                *(undefined4 *)(&pAVar3[1].m_pSearchParent + lVar12 * 4) = 0xffffff;
               }
             }
-            iVar19 = iVar19 + 1;
-          } while (iVar19 < (int)((pAVar3->m_flags).m_flags1 & 0x7f));
+            iVar18 = iVar18 + 1;
+          } while (iVar18 < (int)((pAVar3->m_flags).m_flags1 & 0x7f));
         }
-        iVar18 = iVar18 + 1;
-      } while (iVar18 < param_2->m_size);
-      iVar19 = local_res10->m_size;
-      param_1 = local_res10;
+        iVar17 = iVar17 + 1;
+      } while (iVar17 < outsidePerimeterAreas->m_size);
+      iVar18 = local_res10->m_size;
+      activeAreas = local_res10;
     }
-    uVar20 = 0;
-    uVar7 = uVar20;
-    if (0 < iVar19) {
+    uVar19 = 0;
+    uVar7 = uVar19;
+    if (0 < iVar18) {
       do {
-        pAVar3 = param_1->m_data[(int)uVar7];
-        uVar14 = uVar20;
+        pAVar3 = activeAreas->m_data[(int)uVar7];
+        uVar13 = uVar19;
         if (((pAVar3->m_flags).m_flags1 & 0x7f) != 0) {
           do {
-            lVar13 = (longlong)(int)uVar14;
-            if ((&pAVar3[1].m_pProxy)[lVar13 * 4] != (AreaProxy *)0x0) {
-              bVar1 = *(byte *)((longlong)&pAVar3[1].m_pSearchParent + lVar13 * 0x20 + 3);
-              uVar16 = bVar1 & 7;
-              uVar17 = uVar16;
-              uVar12 = uVar20;
+            lVar12 = (longlong)(int)uVar13;
+            if ((&pAVar3[1].m_pProxy)[lVar12 * 4] != (AreaProxy *)0x0) {
+              bVar1 = *(byte *)((longlong)&pAVar3[1].m_pSearchParent + lVar12 * 0x20 + 3);
+              uVar15 = bVar1 & 7;
+              uVar16 = uVar15;
+              uVar11 = uVar19;
               if ((bVar1 & 7) != 0) {
                 do {
                   ppXVar6 = (this->m_nodeMap).m_data;
-                  uVar9 = uVar12;
-                  if ((*(uint *)(&pAVar3[1].m_pSearchParent + lVar13 * 4) >> 0x1c & 1) == 0) {
-                    uVar9 = uVar17 - 1;
+                  uVar9 = uVar11;
+                  if ((*(uint *)(&pAVar3[1].m_pSearchParent + lVar12 * 4) >> 0x1c & 1) == 0) {
+                    uVar9 = uVar16 - 1;
                   }
-                  iVar19 = uVar9 + (*(uint *)(&pAVar3[1].m_pSearchParent + lVar13 * 4) & 0xffffff);
-                  pXVar15 = ppXVar6[iVar19];
-                  if (pXVar15 != (XNode *)0x0) {
-                    ppXVar6[iVar19] = (XNode *)0x0;
+                  iVar18 = uVar9 + (*(uint *)(&pAVar3[1].m_pSearchParent + lVar12 * 4) & 0xffffff);
+                  pXVar14 = ppXVar6[iVar18];
+                  if (pXVar14 != (XNode *)0x0) {
+                    ppXVar6[iVar18] = (XNode *)0x0;
                     this->m_cumulativeBytesInvalidated =
                          this->m_cumulativeBytesInvalidated +
-                         pXVar15->m_numConnections * 0x10 + 0x38;
+                         pXVar14->m_numConnections * 0x10 + 0x38;
                   }
-                  uVar12 = uVar12 + 1;
-                  uVar17 = uVar17 - 1;
-                } while ((int)uVar12 < (int)uVar16);
+                  uVar11 = uVar11 + 1;
+                  uVar16 = uVar16 - 1;
+                } while ((int)uVar11 < (int)uVar15);
               }
-              *(undefined4 *)(&pAVar3[1].m_pSearchParent + lVar13 * 4) = 0xffffff;
+              *(undefined4 *)(&pAVar3[1].m_pSearchParent + lVar12 * 4) = 0xffffff;
             }
-            uVar14 = uVar14 + 1;
-          } while ((int)uVar14 < (int)((pAVar3->m_flags).m_flags1 & 0x7f));
+            uVar13 = uVar13 + 1;
+          } while ((int)uVar13 < (int)((pAVar3->m_flags).m_flags1 & 0x7f));
         }
         uVar7 = uVar7 + 1;
-      } while ((int)uVar7 < param_1->m_size);
+      } while ((int)uVar7 < activeAreas->m_size);
     }
     SearchIndexOb::~SearchIndexOb(&local_res8);
   }
@@ -2099,7 +2100,7 @@ bfx::XGraphImpl::InvalidateXGraphForAreas
 
 // 142A9B180  UpdatePenaltyForArea  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:725)
 
-void __thiscall bfx::XGraphImpl::UpdatePenaltyForArea(XGraphImpl *this,Area *param_1)
+void __thiscall bfx::XGraphImpl::UpdatePenaltyForArea(XGraphImpl *this,Area *pArea)
 
 {
   byte bVar1;
@@ -2113,31 +2114,30 @@ void __thiscall bfx::XGraphImpl::UpdatePenaltyForArea(XGraphImpl *this,Area *par
   int iVar9;
   uint uVar10;
   
-  if ((this->m_dirty == false) && (iVar9 = 0, ((param_1->m_flags).m_flags1 & 0x7f) != 0)) {
+  if ((this->m_dirty == false) && (iVar9 = 0, ((pArea->m_flags).m_flags1 & 0x7f) != 0)) {
     do {
       lVar6 = (longlong)iVar9;
-      if ((&param_1[1].m_pProxy)[lVar6 * 4] != (AreaProxy *)0x0) {
-        bVar1 = *(byte *)((longlong)&param_1[1].m_pSearchParent + lVar6 * 0x20 + 3);
+      if ((&pArea[1].m_pProxy)[lVar6 * 4] != (AreaProxy *)0x0) {
+        bVar1 = *(byte *)((longlong)&pArea[1].m_pSearchParent + lVar6 * 0x20 + 3);
         uVar10 = 0;
         uVar8 = bVar1 & 7;
         uVar4 = uVar8;
         if ((bVar1 & 7) != 0) {
           do {
             uVar5 = uVar10;
-            if ((*(uint *)(&param_1[1].m_pSearchParent + lVar6 * 4) >> 0x1c & 1) == 0) {
+            if ((*(uint *)(&pArea[1].m_pSearchParent + lVar6 * 4) >> 0x1c & 1) == 0) {
               uVar5 = uVar4 - 1;
             }
             pXVar3 = (this->m_nodeMap).m_data
-                     [(int)(uVar5 + (*(uint *)(&param_1[1].m_pSearchParent + lVar6 * 4) & 0xffffff))
-                     ];
+                     [(int)(uVar5 + (*(uint *)(&pArea[1].m_pSearchParent + lVar6 * 4) & 0xffffff))];
             for (pXVar7 = pXVar3 + 1;
                 pXVar7 < (XNode *)(&pXVar3[1].m_pAreaA + pXVar3->m_numConnections * 2);
                 pXVar7 = (XNode *)&pXVar7->field_0x10) {
-              if (((Area *)pXVar7->m_pAreaA->m_pProxy == param_1) ||
-                 ((Area *)(pXVar7->m_pAreaA->m_dynAreaData).m_data == param_1)) {
+              if (((Area *)pXVar7->m_pAreaA->m_pProxy == pArea) ||
+                 ((Area *)(pXVar7->m_pAreaA->m_dynAreaData).m_data == pArea)) {
                 *(uint *)&pXVar7->m_pAreaB =
                      *(uint *)&pXVar7->m_pAreaB ^
-                     ((param_1->m_flags).m_flags2 << 4 ^ *(uint *)&pXVar7->m_pAreaB) & 0xf000000;
+                     ((pArea->m_flags).m_flags2 << 4 ^ *(uint *)&pXVar7->m_pAreaB) & 0xf000000;
               }
             }
             uVar10 = uVar10 + 1;
@@ -2146,7 +2146,7 @@ void __thiscall bfx::XGraphImpl::UpdatePenaltyForArea(XGraphImpl *this,Area *par
         }
       }
       iVar9 = iVar9 + 1;
-    } while (iVar9 < (int)((param_1->m_flags).m_flags1 & 0x7f));
+    } while (iVar9 < (int)((pArea->m_flags).m_flags1 & 0x7f));
   }
   return;
 }
@@ -2156,13 +2156,13 @@ void __thiscall bfx::XGraphImpl::UpdatePenaltyForArea(XGraphImpl *this,Area *par
 
 void __thiscall
 bfx::Array<bfx::XNode_*>::SetInitialPreallocatedBuffer
-          (Array<bfx::XNode_*> *this,XNode **param_1,int param_2)
+          (Array<bfx::XNode_*> *this,XNode **pBuffer,int numElems)
 
 {
   if (this->m_data == (XNode **)0x0) {
     this->m_flags = this->m_flags | 0x100;
-    this->m_data = param_1;
-    this->m_cap = param_2;
+    this->m_data = pBuffer;
+    this->m_cap = numElems;
   }
   return;
 }
@@ -2300,7 +2300,7 @@ bfx::Array<bfx::MetricOb<bfx::XNode_*>_>::FreeData(Array<bfx::MetricOb<bfx::XNod
 
 void __thiscall
 bfx::XGraphImpl::AddConnections
-          (XGraphImpl *this,EdgeCursor *param_1,int param_2,char **param_3,uint *param_4)
+          (XGraphImpl *this,EdgeCursor *srcCC,int srcSubdivIndex,char **pCur,uint *numConnections)
 
 {
   float fVar1;
@@ -2324,8 +2324,8 @@ bfx::XGraphImpl::AddConnections
   int local_res10;
   Vec3 local_78 [5];
   
-  pAVar3 = param_1->m_pArea;
-  lVar14 = (longlong)param_1->m_i;
+  pAVar3 = srcCC->m_pArea;
+  lVar14 = (longlong)srcCC->m_i;
   if (pAVar3 == (Area *)0x0) {
     ppAVar15 = (AreaProxy **)0x0;
   }
@@ -2341,13 +2341,13 @@ bfx::XGraphImpl::AddConnections
   }
   uVar13 = *(uint *)ppAVar7 >> 0x18;
   if ((*(uint *)ppAVar7 >> 0x1c & 1) == 0) {
-    param_2 = ((uVar13 & 7) - param_2) + -1;
+    srcSubdivIndex = ((uVar13 & 7) - srcSubdivIndex) + -1;
   }
   uVar10 = (pAVar3->m_flags).m_flags1;
   CalcNodePos(local_78,(Vec3 *)(&pAVar3[1].m_dynAreaData + lVar14 * 4),
               (Vec3 *)(&pAVar3[1].m_dynAreaData +
-                      (longlong)((param_1->m_i + 1) % (int)(uVar10 & 0x7f)) * 4),uVar13 & 7,param_2)
-  ;
+                      (longlong)((srcCC->m_i + 1) % (int)(uVar10 & 0x7f)) * 4),uVar13 & 7,
+              srcSubdivIndex);
   local_res10 = 0;
   fVar16 = local_78[0].m_z;
   fVar17 = local_78[0].m_y;
@@ -2376,7 +2376,7 @@ bfx::XGraphImpl::AddConnections
                                 (longlong)
                                 ((local_res10 + 1) % (int)((pAVar3->m_flags).m_flags1 & 0x7f)) * 4),
                         uVar12 & 7,iVar6);
-            puVar4 = (ulonglong *)*param_3;
+            puVar4 = (ulonglong *)*pCur;
             fVar1 = this->m_conversionScale;
             pcVar9 = (char *)0x0;
             if (puVar4 != (ulonglong *)0x0) {
@@ -2390,12 +2390,12 @@ bfx::XGraphImpl::AddConnections
                               (fVar18 - local_78[0].m_x) * (fVar18 - local_78[0].m_x) +
                               (fVar16 - local_78[0].m_z) * (fVar16 - local_78[0].m_z)) * fVar1) + 1U
                    & 0xfffff;
-              pcVar9 = *param_3;
+              pcVar9 = *pCur;
             }
             iVar11 = iVar11 + 1;
             ppAVar8 = &pAVar3[1].m_pProxy + lVar14 * 4;
-            *param_3 = pcVar9 + 0x10;
-            *param_4 = *param_4 + 1;
+            *pCur = pcVar9 + 0x10;
+            *numConnections = *numConnections + 1;
           } while (iVar11 < (int)uVar13);
           uVar10 = (pAVar3->m_flags).m_flags1;
         }
@@ -2409,8 +2409,7 @@ bfx::XGraphImpl::AddConnections
 
 // 142A98B30  GetClosestNodeInArea  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:794)
 
-XNode * __thiscall
-bfx::XGraphImpl::GetClosestNodeInArea(XGraphImpl *this,Vec3 *param_1,Area *param_2)
+XNode * __thiscall bfx::XGraphImpl::GetClosestNodeInArea(XGraphImpl *this,Vec3 *testPos,Area *pArea)
 
 {
   float fVar1;
@@ -2443,9 +2442,9 @@ bfx::XGraphImpl::GetClosestNodeInArea(XGraphImpl *this,Vec3 *param_1,Area *param
   
   pXVar10 = (XNode *)0x0;
   fVar22 = 3.4028235e+38;
-  uVar6 = (param_2->m_flags).m_flags1 & 0x7f;
+  uVar6 = (pArea->m_flags).m_flags1 & 0x7f;
   if (uVar6 != 0) {
-    pDVar15 = &param_2[1].m_dynAreaData;
+    pDVar15 = &pArea[1].m_dynAreaData;
     iVar16 = 0;
     uVar14 = (ulonglong)uVar6;
     do {
@@ -2456,14 +2455,14 @@ bfx::XGraphImpl::GetClosestNodeInArea(XGraphImpl *this,Vec3 *param_1,Area *param
         uVar12 = uVar3 >> 0x18 & 7;
         if (3 < uVar12) {
           fVar20 = *(float *)(pDVar15 + 1);
-          fVar1 = param_1->m_x;
-          fVar23 = param_1->m_y;
+          fVar1 = testPos->m_x;
+          fVar23 = testPos->m_y;
           iVar13 = uVar12 - 2;
           fStack_f4 = (float)((ulonglong)pDVar15->m_data >> 0x20);
           local_f8 = SUB84(pDVar15->m_data,0);
           uVar9 = 2;
-          pcVar2 = (&param_2[1].m_dynAreaData)[(longlong)(iVar16 % (int)uVar6) * 4].m_data;
-          fVar18 = *(float *)(&param_2[1].m_pFirstLink + (longlong)(iVar16 % (int)uVar6) * 4);
+          pcVar2 = (&pArea[1].m_dynAreaData)[(longlong)(iVar16 % (int)uVar6) * 4].m_data;
+          fVar18 = *(float *)(&pArea[1].m_pFirstLink + (longlong)(iVar16 % (int)uVar6) * 4);
           fStack_e4 = (float)((ulonglong)pcVar2 >> 0x20);
           local_e8 = SUB84(pcVar2,0);
           do {
@@ -2480,7 +2479,7 @@ bfx::XGraphImpl::GetClosestNodeInArea(XGraphImpl *this,Vec3 *param_1,Area *param
               fVar17 = (fVar18 - fVar20) * fVar21 + fVar20;
               fVar21 = (fStack_e4 - fStack_f4) * fVar21 + fStack_f4;
             }
-            fVar17 = fVar17 - param_1->m_z;
+            fVar17 = fVar17 - testPos->m_z;
             fVar23 = (fVar21 - fVar23) * (fVar21 - fVar23) + (fVar19 - fVar1) * (fVar19 - fVar1) +
                      fVar17 * fVar17;
             if (fVar23 < fVar22) {
@@ -2504,8 +2503,8 @@ bfx::XGraphImpl::GetClosestNodeInArea(XGraphImpl *this,Vec3 *param_1,Area *param
               fVar17 = (fVar18 - fVar20) * fVar21 + fVar20;
               fVar21 = (fStack_e4 - fStack_f4) * fVar21 + fStack_f4;
             }
-            fVar21 = fVar21 - param_1->m_y;
-            fVar17 = fVar17 - param_1->m_z;
+            fVar21 = fVar21 - testPos->m_y;
+            fVar17 = fVar17 - testPos->m_z;
             fVar21 = fVar21 * fVar21 + (fVar19 - fVar1) * (fVar19 - fVar1) + fVar17 * fVar17;
             if (fVar21 < fVar22) {
               iVar8 = uVar9 - 1;
@@ -2527,8 +2526,8 @@ bfx::XGraphImpl::GetClosestNodeInArea(XGraphImpl *this,Vec3 *param_1,Area *param
               fVar17 = (fVar18 - fVar20) * fVar21 + fVar20;
               fVar21 = (fStack_e4 - fStack_f4) * fVar21 + fStack_f4;
             }
-            fVar21 = fVar21 - param_1->m_y;
-            fVar17 = fVar17 - param_1->m_z;
+            fVar21 = fVar21 - testPos->m_y;
+            fVar17 = fVar17 - testPos->m_z;
             fVar21 = fVar21 * fVar21 + (fVar19 - fVar1) * (fVar19 - fVar1) + fVar17 * fVar17;
             if (fVar21 < fVar22) {
               uVar7 = uVar9;
@@ -2550,8 +2549,8 @@ bfx::XGraphImpl::GetClosestNodeInArea(XGraphImpl *this,Vec3 *param_1,Area *param
               fVar19 = (fVar18 - fVar20) * fVar23 + fVar20;
               fVar17 = (fStack_e4 - fStack_f4) * fVar23 + fStack_f4;
             }
-            fVar23 = param_1->m_y;
-            fVar19 = fVar19 - param_1->m_z;
+            fVar23 = testPos->m_y;
+            fVar19 = fVar19 - testPos->m_z;
             fVar21 = (fVar17 - fVar23) * (fVar17 - fVar23) + (fVar21 - fVar1) * (fVar21 - fVar1) +
                      fVar19 * fVar19;
             if (fVar21 < fVar22) {
@@ -2572,14 +2571,14 @@ bfx::XGraphImpl::GetClosestNodeInArea(XGraphImpl *this,Vec3 *param_1,Area *param
           fStack_f4 = (float)((ulonglong)pDVar15->m_data >> 0x20);
           local_f8 = SUB84(pDVar15->m_data,0);
           uVar9 = uVar12 - uVar11;
-          pcVar2 = (&param_2[1].m_dynAreaData)[(longlong)(iVar16 % (int)uVar6) * 4].m_data;
+          pcVar2 = (&pArea[1].m_dynAreaData)[(longlong)(iVar16 % (int)uVar6) * 4].m_data;
           fStack_e4 = (float)((ulonglong)pcVar2 >> 0x20);
           local_e8 = SUB84(pcVar2,0);
           do {
             uVar9 = uVar9 - 1;
             if (uVar12 == 1) {
               fVar20 = (local_f8 + local_e8) * 0.5;
-              fVar18 = (fVar1 + *(float *)(&param_2[1].m_pFirstLink +
+              fVar18 = (fVar1 + *(float *)(&pArea[1].m_pFirstLink +
                                           (longlong)(iVar16 % (int)uVar6) * 4)) * 0.5;
               fVar23 = (fStack_f4 + fStack_e4) * 0.5;
             }
@@ -2588,13 +2587,13 @@ bfx::XGraphImpl::GetClosestNodeInArea(XGraphImpl *this,Vec3 *param_1,Area *param
               auVar5 = vcvtdq2ps_avx(ZEXT416(uVar11));
               fVar23 = (auVar5._0_4_ / auVar4._0_4_) * 0.9 + 0.05;
               fVar20 = (local_e8 - local_f8) * fVar23 + local_f8;
-              fVar18 = (*(float *)(&param_2[1].m_pFirstLink + (longlong)(iVar16 % (int)uVar6) * 4) -
+              fVar18 = (*(float *)(&pArea[1].m_pFirstLink + (longlong)(iVar16 % (int)uVar6) * 4) -
                        fVar1) * fVar23 + fVar1;
               fVar23 = (fStack_e4 - fStack_f4) * fVar23 + fStack_f4;
             }
-            fVar18 = fVar18 - param_1->m_z;
-            fVar20 = fVar20 - param_1->m_x;
-            fVar23 = fVar23 - param_1->m_y;
+            fVar18 = fVar18 - testPos->m_z;
+            fVar20 = fVar20 - testPos->m_x;
+            fVar23 = fVar23 - testPos->m_y;
             fVar23 = fVar23 * fVar23 + fVar20 * fVar20 + fVar18 * fVar18;
             if (fVar23 < fVar22) {
               uVar7 = uVar11;
@@ -2633,8 +2632,8 @@ bfx::XGraphImpl::GetClosestNodeInArea(XGraphImpl *this,Vec3 *param_1,Area *param
 
 void __thiscall
 bfx::XGraphImpl::AddLinksFromLinkChainEndpointToAreaEdges
-          (XGraphImpl *this,ExtendedXNode *param_1,Area *param_2,LinkChainFanType param_3,
-          XLinkChain *param_4)
+          (XGraphImpl *this,ExtendedXNode *pLinkEndpointNode,Area *pArea,LinkChainFanType fanType,
+          XLinkChain *pChain)
 
 {
   uint *puVar1;
@@ -2669,16 +2668,16 @@ bfx::XGraphImpl::AddLinksFromLinkChainEndpointToAreaEdges
   ulonglong uVar30;
   uint uVar31;
   MetricOb<bfx::XNode_*> *pMVar32;
-  bfxMemTag bVar33;
-  MetricOb<bfx::XNode_*> MVar34;
+  bfxMemTag tag;
+  MetricOb<bfx::XNode_*> MVar33;
+  float fVar34;
   float fVar35;
-  float fVar36;
-  undefined4 uVar37;
+  undefined4 uVar36;
+  float fVar37;
   float fVar38;
   float fVar39;
   float fVar40;
   float fVar41;
-  float fVar42;
   undefined8 local_138;
   float local_130;
   undefined8 local_128;
@@ -2693,7 +2692,7 @@ bfx::XGraphImpl::AddLinksFromLinkChainEndpointToAreaEdges
   float fStack_d8;
   undefined4 uStack_d4;
   
-  XNode::CalcPos((XNode *)param_1,(Vec3 *)&local_138);
+  XNode::CalcPos((XNode *)pLinkEndpointNode,(Vec3 *)&local_138);
   local_118.m_flags = (uint)(byte)(undefined1)MEM_BFXSYSTEM;
   local_118.m_data = (MetricOb<bfx::XNode_*> *)0x0;
   local_118.m_size = 0;
@@ -2701,69 +2700,69 @@ bfx::XGraphImpl::AddLinksFromLinkChainEndpointToAreaEdges
   local_100 = 3;
   local_f8 = (MetricOb<bfx::XNode_*> *)0x0;
   Array<bfx::MetricOb<bfx::XNode_*>_>::expand_cap(&local_118,3);
-  uVar22 = (param_2->m_flags).m_flags1;
+  uVar22 = (pArea->m_flags).m_flags1;
   iVar28 = 0;
   uVar24 = local_118._8_8_ & 0xffffffff;
   pMVar32 = local_118.m_data;
-  fVar40 = local_130;
-  fVar41 = local_138._4_4_;
-  fVar42 = (float)local_138;
+  fVar39 = local_130;
+  fVar40 = local_138._4_4_;
+  fVar41 = (float)local_138;
   if ((uVar22 & 0x7f) != 0) {
-    fVar36 = 0.5;
-    fVar38 = 0.9;
-    fVar39 = 0.05;
+    fVar35 = 0.5;
+    fVar37 = 0.9;
+    fVar38 = 0.05;
     uVar27 = local_100;
     iVar23 = local_118.m_cap;
-    uVar37 = uStack_e4;
+    uVar36 = uStack_e4;
     do {
       lVar29 = (longlong)iVar28;
-      if ((&param_2[1].m_pProxy)[lVar29 * 4] != (AreaProxy *)0x0) {
-        bVar4 = *(byte *)((longlong)&param_2[1].m_pSearchParent + lVar29 * 0x20 + 3);
+      if ((&pArea[1].m_pProxy)[lVar29 * 4] != (AreaProxy *)0x0) {
+        bVar4 = *(byte *)((longlong)&pArea[1].m_pSearchParent + lVar29 * 0x20 + 3);
         uVar26 = 0;
         uVar31 = bVar4 & 7;
         uVar11 = uVar31;
         if ((bVar4 & 7) != 0) {
           do {
             iVar20 = (int)uVar24;
-            local_130 = *(float *)(&param_2[1].m_pFirstLink + lVar29 * 4);
-            pcVar15 = (&param_2[1].m_dynAreaData)[lVar29 * 4].m_data;
-            lVar13 = (longlong)((iVar28 + 1) % (int)((param_2->m_flags).m_flags1 & 0x7f));
-            pcVar16 = (&param_2[1].m_dynAreaData)[lVar13 * 4].m_data;
-            local_120 = *(float *)(&param_2[1].m_pFirstLink + lVar13 * 4);
+            local_130 = *(float *)(&pArea[1].m_pFirstLink + lVar29 * 4);
+            pcVar15 = (&pArea[1].m_dynAreaData)[lVar29 * 4].m_data;
+            lVar13 = (longlong)((iVar28 + 1) % (int)((pArea->m_flags).m_flags1 & 0x7f));
+            pcVar16 = (&pArea[1].m_dynAreaData)[lVar13 * 4].m_data;
+            local_120 = *(float *)(&pArea[1].m_pFirstLink + lVar13 * 4);
             local_128._0_4_ = SUB84(pcVar16,0);
             local_128._4_4_ = (float)((ulonglong)pcVar16 >> 0x20);
             local_138._4_4_ = (float)((ulonglong)pcVar15 >> 0x20);
             local_138._0_4_ = SUB84(pcVar15,0);
             if (uVar31 == 1) {
-              local_138._0_4_ = ((float)local_138 + (float)local_128) * fVar36;
-              fVar35 = (local_130 + local_120) * fVar36;
-              local_138._4_4_ = (local_138._4_4_ + local_128._4_4_) * fVar36;
+              local_138._0_4_ = ((float)local_138 + (float)local_128) * fVar35;
+              fVar34 = (local_130 + local_120) * fVar35;
+              local_138._4_4_ = (local_138._4_4_ + local_128._4_4_) * fVar35;
             }
             else {
               auVar8 = vcvtdq2ps_avx(ZEXT416(uVar26));
               auVar9 = vcvtdq2ps_avx(ZEXT416(uVar31 - 1));
-              fVar35 = (auVar8._0_4_ / auVar9._0_4_) * fVar38 + fVar39;
-              local_138._0_4_ = ((float)local_128 - (float)local_138) * fVar35 + (float)local_138;
-              local_138._4_4_ = (local_128._4_4_ - local_138._4_4_) * fVar35 + local_138._4_4_;
-              fVar35 = (local_120 - local_130) * fVar35 + local_130;
+              fVar34 = (auVar8._0_4_ / auVar9._0_4_) * fVar37 + fVar38;
+              local_138._0_4_ = ((float)local_128 - (float)local_138) * fVar34 + (float)local_138;
+              local_138._4_4_ = (local_128._4_4_ - local_138._4_4_) * fVar34 + local_138._4_4_;
+              fVar34 = (local_120 - local_130) * fVar34 + local_130;
             }
             uVar22 = uVar26;
-            if ((*(uint *)(&param_2[1].m_pSearchParent + lVar29 * 4) >> 0x1c & 1) == 0) {
+            if ((*(uint *)(&pArea[1].m_pSearchParent + lVar29 * 4) >> 0x1c & 1) == 0) {
               uVar22 = uVar11 - 1;
             }
             pXVar5 = (this->m_nodeMap).m_data
-                     [(int)(uVar22 + (*(uint *)(&param_2[1].m_pSearchParent + lVar29 * 4) & 0xffffff
-                                     ))];
-            fVar35 = (local_138._4_4_ - fVar41) * (local_138._4_4_ - fVar41) +
-                     ((float)local_138 - fVar42) * ((float)local_138 - fVar42) +
-                     (fVar35 - fVar40) * (fVar35 - fVar40);
+                     [(int)(uVar22 + (*(uint *)(&pArea[1].m_pSearchParent + lVar29 * 4) & 0xffffff))
+                     ];
+            fVar34 = (local_138._4_4_ - fVar40) * (local_138._4_4_ - fVar40) +
+                     ((float)local_138 - fVar41) * ((float)local_138 - fVar41) +
+                     (fVar34 - fVar39) * (fVar34 - fVar39);
             local_138 = pcVar15;
             local_128 = pcVar16;
             if (0 < (int)uVar27) {
               if (iVar20 < (int)uVar27) {
                 local_f0.m_x = SUB84(pXVar5,0);
                 local_f0.m_y = (float)((ulonglong)pXVar5 >> 0x20);
-                local_f0.m_z = fVar35;
+                local_f0.m_z = fVar34;
                 if (iVar23 == iVar20) {
                   iVar20 = iVar23 * 2;
                   local_e0 = local_f0.m_x;
@@ -2771,8 +2770,8 @@ bfx::XGraphImpl::AddLinksFromLinkChainEndpointToAreaEdges
                   if (iVar23 == 0) {
                     iVar20 = 1;
                   }
-                  fStack_d8 = fVar35;
-                  uStack_d4 = uVar37;
+                  fStack_d8 = fVar34;
+                  uStack_d4 = uVar36;
                   Array<bfx::MetricOb<bfx::XNode_*>_>::expand_cap(&local_118,iVar20);
                   pMVar14 = local_118.m_data + local_118.m_size;
                   pMVar32 = local_118.m_data;
@@ -2780,20 +2779,20 @@ bfx::XGraphImpl::AddLinksFromLinkChainEndpointToAreaEdges
                   iVar23 = local_118.m_cap;
                   iVar20 = local_118.m_size;
                   if (pMVar14 != (MetricOb<bfx::XNode_*> *)0x0) {
-                    MVar34.m_data._4_4_ = fStack_dc;
-                    MVar34.m_data._0_4_ = local_e0;
-                    MVar34.m_metric = fStack_d8;
-                    MVar34._12_4_ = uStack_d4;
+                    MVar33.m_data._4_4_ = fStack_dc;
+                    MVar33.m_data._0_4_ = local_e0;
+                    MVar33.m_metric = fStack_d8;
+                    MVar33._12_4_ = uStack_d4;
 LAB_142a95322:
-                    *pMVar14 = MVar34;
+                    *pMVar14 = MVar33;
                   }
                 }
                 else {
                   pMVar14 = pMVar32 + iVar20;
                   if (pMVar14 != (MetricOb<bfx::XNode_*> *)0x0) {
-                    MVar34.m_metric = fVar35;
-                    MVar34.m_data = pXVar5;
-                    MVar34._12_4_ = uStack_e4;
+                    MVar33.m_metric = fVar34;
+                    MVar33.m_data = pXVar5;
+                    MVar33._12_4_ = uStack_e4;
                     goto LAB_142a95322;
                   }
                 }
@@ -2810,9 +2809,9 @@ LAB_142a95322:
                   }
                 }
               }
-              else if (fVar35 < local_f8->m_metric) {
+              else if (fVar34 < local_f8->m_metric) {
                 local_f8->m_data = pXVar5;
-                local_f8->m_metric = fVar35;
+                local_f8->m_metric = fVar34;
                 local_f8 = pMVar32;
                 pMVar14 = pMVar32;
                 while (pMVar10 = pMVar14 + 1, pMVar10 != pMVar32 + iVar20) {
@@ -2827,18 +2826,18 @@ LAB_142a95322:
             uVar26 = uVar26 + 1;
             uVar11 = uVar11 - 1;
           } while ((int)uVar26 < (int)uVar31);
-          uVar22 = (param_2->m_flags).m_flags1;
+          uVar22 = (pArea->m_flags).m_flags1;
         }
       }
       iVar28 = iVar28 + 1;
     } while (iVar28 < (int)(uVar22 & 0x7f));
   }
-  bVar33 = (bfxMemTag)(byte)(undefined1)MEM_XGRAPH;
+  tag = (bfxMemTag)(byte)(undefined1)MEM_XGRAPH;
   uVar21 = 0;
   iVar28 = (int)uVar24;
   if (0 < iVar28) {
     pcVar15 = MemoryManager::MallocWrapper
-                        (g_pCurInstance->m_pMemoryManager,(longlong)iVar28 << 3,bVar33);
+                        (g_pCurInstance->m_pMemoryManager,(longlong)iVar28 << 3,tag);
     local_128 = pcVar15;
     if (0 < iVar28) {
       uVar22 = 0;
@@ -2849,7 +2848,7 @@ LAB_142a95322:
         if (iVar23 == iVar28) {
           pXVar5 = pMVar32->m_data;
           if (iVar23 == 0) {
-            pcVar16 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,8,bVar33);
+            pcVar16 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,8,tag);
             if (0 < iVar28) {
               pcVar19 = pcVar16;
               do {
@@ -2875,8 +2874,7 @@ LAB_142a95322:
           else {
             uVar24 = (ulonglong)(uint)(iVar23 * 2);
             pcVar16 = MemoryManager::MallocWrapper
-                                (g_pCurInstance->m_pMemoryManager,(longlong)(iVar23 * 2) << 3,bVar33
-                                );
+                                (g_pCurInstance->m_pMemoryManager,(longlong)(iVar23 * 2) << 3,tag);
             if (0 < iVar28) {
               pcVar19 = pcVar16;
               do {
@@ -2917,15 +2915,15 @@ LAB_142a95322:
           local_138 = (char *)uVar21;
           pXVar5 = *(XNode **)pcVar15;
           pVVar17 = XNode::CalcPos(pXVar5,&local_f0);
-          fVar36 = fVar41 - pVVar17->m_y;
-          fVar38 = fVar42 - pVVar17->m_x;
-          fVar39 = fVar40 - pVVar17->m_z;
+          fVar35 = fVar40 - pVVar17->m_y;
+          fVar37 = fVar41 - pVVar17->m_x;
+          fVar38 = fVar39 - pVVar17->m_z;
           pPVar7 = this->m_pXLinkPool;
           pXVar25 = (XLink *)(pPVar7->m_data).m_pUnused;
           uVar22 = (int)(longlong)
-                        (SQRT(fVar36 * fVar36 + fVar38 * fVar38 + fVar39 * fVar39) *
+                        (SQRT(fVar35 * fVar35 + fVar37 * fVar37 + fVar38 * fVar38) *
                         this->m_conversionScale) + 1;
-          if (param_3 == LINK_CHAIN_END_FAN_IN_FROM_EDGES) {
+          if (fanType == LINK_CHAIN_END_FAN_IN_FROM_EDGES) {
             if (pXVar25 == (XLink *)0x0) {
               pBVar18 = Pool::AllocBlock((pPVar7->m_data).m_nodeSize,
                                          (pPVar7->m_data).m_numNodesPerBlock,(pPVar7->m_data).m_tag)
@@ -2943,11 +2941,11 @@ LAB_142a95322:
               pXVar5->m_pFirstLink = (XLink *)0x0;
             }
             else {
-              pXVar25->m_pEndNode = (XNode *)param_1;
+              pXVar25->m_pEndNode = (XNode *)pLinkEndpointNode;
               pXVar25->m_pStartNode = pXVar5;
               pXVar25->m_pNext = (XLink *)0x0;
               pXVar25->m_cost = uVar22;
-              pXVar25->m_pChain = param_4;
+              pXVar25->m_pChain = pChain;
               pXVar25->m_pNext = pXVar5->m_pFirstLink;
               pXVar5->m_pFirstLink = pXVar25;
             }
@@ -2966,30 +2964,30 @@ LAB_142a95322:
             }
             (pPVar7->m_data).m_pUnused = (Node *)pXVar25->m_pStartNode;
             if (pXVar25 != (XLink *)0x0) {
-              pXVar25->m_pStartNode = (XNode *)param_1;
+              pXVar25->m_pStartNode = (XNode *)pLinkEndpointNode;
               pXVar25->m_pEndNode = pXVar5;
               pXVar25->m_pNext = (XLink *)0x0;
               pXVar25->m_cost = uVar22;
-              pXVar25->m_pChain = param_4;
+              pXVar25->m_pChain = pChain;
             }
-            pXVar25->m_pNext = (XLink *)param_1->_padding_;
-            param_1->_padding_ = (longlong)pXVar25;
+            pXVar25->m_pNext = (XLink *)pLinkEndpointNode->_padding_;
+            pLinkEndpointNode->_padding_ = (longlong)pXVar25;
           }
-          iVar23 = (param_4->m_links).m_size;
-          iVar28 = (param_4->m_links).m_cap;
+          iVar23 = (pChain->m_links).m_size;
+          iVar28 = (pChain->m_links).m_cap;
           if (iVar28 == iVar23) {
             iVar23 = iVar28 * 2;
             if (iVar28 == 0) {
               iVar23 = 1;
             }
-            Array<bfx::XLink_*>::expand_cap(&param_4->m_links,iVar23);
-            iVar23 = (param_4->m_links).m_size;
+            Array<bfx::XLink_*>::expand_cap(&pChain->m_links,iVar23);
+            iVar23 = (pChain->m_links).m_size;
           }
-          ppXVar3 = (param_4->m_links).m_data + iVar23;
+          ppXVar3 = (pChain->m_links).m_data + iVar23;
           if (ppXVar3 != (XLink **)0x0) {
             *ppXVar3 = pXVar25;
           }
-          piVar2 = &(param_4->m_links).m_size;
+          piVar2 = &(pChain->m_links).m_size;
           *piVar2 = *piVar2 + 1;
           pcVar15 = pcVar15 + 8;
           uVar21 = (longlong)local_138 - 1U;
@@ -3015,7 +3013,7 @@ LAB_142a95322:
 // 142A96F90  CreateLinkChain  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:879)
 // global MEM_XGRAPH 1564a4db0 HighGlobal bfxMemTag (4)
 
-void __thiscall bfx::XGraphImpl::CreateLinkChain(XGraphImpl *this,HalfLink *param_1)
+void __thiscall bfx::XGraphImpl::CreateLinkChain(XGraphImpl *this,HalfLink *pHLink)
 
 {
   undefined1 *puVar1;
@@ -3024,190 +3022,190 @@ void __thiscall bfx::XGraphImpl::CreateLinkChain(XGraphImpl *this,HalfLink *para
   XLink **ppXVar4;
   int iVar5;
   HalfLink *pHVar6;
-  Area *pAVar7;
-  Pool *pPVar8;
-  LinkBase *pLVar9;
-  float fVar10;
-  undefined1 auVar11 [16];
-  bfxMemTag bVar12;
-  BlockHeader *pBVar13;
-  Area *pAVar14;
+  Area *pAreaA;
+  Pool *pPVar7;
+  LinkBase *pLVar8;
+  float fVar9;
+  undefined1 auVar10 [16];
+  bfxMemTag bVar11;
+  BlockHeader *pBVar12;
+  Area *pAreaB;
+  XLinkChain *pChain;
+  ExtendedXNode *pEVar13;
+  int iVar14;
   XLinkChain *pXVar15;
   ExtendedXNode *pEVar16;
-  int iVar17;
-  XLinkChain *pXVar18;
-  ExtendedXNode *pEVar19;
-  XLink *pXVar20;
-  uint uVar21;
-  float fVar22;
+  XLink *pXVar17;
+  uint uVar18;
+  float fVar19;
+  undefined1 auVar20 [64];
+  float fVar21;
+  undefined1 auVar22 [64];
   undefined1 auVar23 [64];
-  float fVar24;
-  undefined1 auVar25 [64];
-  undefined1 auVar26 [64];
-  undefined1 auVar27 [64];
-  float fVar28;
-  float fVar29;
+  undefined1 auVar24 [64];
+  float fVar25;
+  float fVar26;
   
-  if ((param_1->m_clientEnabled) &&
-     (!param_1->m_disabledReverseLink && !param_1->m_disabledSingleAreaLink)) {
-    pHVar6 = param_1->m_pTwin;
-    pAVar14 = (Area *)0x0;
-    pAVar7 = param_1->m_pArea;
+  if ((pHLink->m_clientEnabled) &&
+     (!pHLink->m_disabledReverseLink && !pHLink->m_disabledSingleAreaLink)) {
+    pHVar6 = pHLink->m_pTwin;
+    pAreaB = (Area *)0x0;
+    pAreaA = pHLink->m_pArea;
     if (pHVar6 != (HalfLink *)0x0) {
-      pAVar14 = pHVar6->m_pArea;
+      pAreaB = pHVar6->m_pArea;
     }
-    pPVar8 = this->m_pXLinkChainPool;
-    pLVar9 = param_1->m_pLinkBase;
-    auVar23 = ZEXT464((uint)(((param_1->m_startSeg).m_v1.m_x + (param_1->m_startSeg).m_v0.m_x) * 0.5
-                            ));
-    pXVar18 = (XLinkChain *)(pPVar8->m_data).m_pUnused;
-    fVar24 = ((param_1->m_startSeg).m_v0.m_z + (param_1->m_startSeg).m_v1.m_z) * 0.5;
-    auVar25 = ZEXT464((uint)(((param_1->m_startSeg).m_v0.m_y + (param_1->m_startSeg).m_v1.m_y) * 0.5
-                            ));
-    auVar26 = ZEXT464((uint)(((pHVar6->m_startSeg).m_v0.m_x + (pHVar6->m_startSeg).m_v1.m_x) * 0.5))
+    pPVar7 = this->m_pXLinkChainPool;
+    pLVar8 = pHLink->m_pLinkBase;
+    auVar20 = ZEXT464((uint)(((pHLink->m_startSeg).m_v1.m_x + (pHLink->m_startSeg).m_v0.m_x) * 0.5))
     ;
-    fVar10 = ((pHVar6->m_startSeg).m_v0.m_z + (pHVar6->m_startSeg).m_v1.m_z) * 0.5;
-    auVar27 = ZEXT464((uint)(((pHVar6->m_startSeg).m_v0.m_y + (pHVar6->m_startSeg).m_v1.m_y) * 0.5))
+    pXVar15 = (XLinkChain *)(pPVar7->m_data).m_pUnused;
+    fVar21 = ((pHLink->m_startSeg).m_v0.m_z + (pHLink->m_startSeg).m_v1.m_z) * 0.5;
+    auVar22 = ZEXT464((uint)(((pHLink->m_startSeg).m_v0.m_y + (pHLink->m_startSeg).m_v1.m_y) * 0.5))
     ;
-    fVar28 = fVar24;
-    fVar29 = fVar10;
-    if (pXVar18 == (XLinkChain *)0x0) {
-      pBVar13 = Pool::AllocBlock((pPVar8->m_data).m_nodeSize,(pPVar8->m_data).m_numNodesPerBlock,
-                                 (pPVar8->m_data).m_tag);
-      puVar2 = &(pPVar8->m_data).m_numBlocksAllocated;
+    auVar23 = ZEXT464((uint)(((pHVar6->m_startSeg).m_v0.m_x + (pHVar6->m_startSeg).m_v1.m_x) * 0.5))
+    ;
+    fVar9 = ((pHVar6->m_startSeg).m_v0.m_z + (pHVar6->m_startSeg).m_v1.m_z) * 0.5;
+    auVar24 = ZEXT464((uint)(((pHVar6->m_startSeg).m_v0.m_y + (pHVar6->m_startSeg).m_v1.m_y) * 0.5))
+    ;
+    fVar25 = fVar21;
+    fVar26 = fVar9;
+    if (pXVar15 == (XLinkChain *)0x0) {
+      pBVar12 = Pool::AllocBlock((pPVar7->m_data).m_nodeSize,(pPVar7->m_data).m_numNodesPerBlock,
+                                 (pPVar7->m_data).m_tag);
+      puVar2 = &(pPVar7->m_data).m_numBlocksAllocated;
       *puVar2 = *puVar2 + 1;
-      pBVar13->m_pNext = (pPVar8->m_data).m_pHead;
-      pXVar18 = (XLinkChain *)(pBVar13 + 1);
-      (pPVar8->m_data).m_pUnused = (Node *)pXVar18;
-      (pPVar8->m_data).m_pHead = pBVar13;
+      pBVar12->m_pNext = (pPVar7->m_data).m_pHead;
+      pXVar15 = (XLinkChain *)(pBVar12 + 1);
+      (pPVar7->m_data).m_pUnused = (Node *)pXVar15;
+      (pPVar7->m_data).m_pHead = pBVar12;
     }
-    pXVar15 = (XLinkChain *)0x0;
-    (pPVar8->m_data).m_pUnused = (Node *)pXVar18->_padding_;
-    if (pXVar18 != (XLinkChain *)0x0) {
-      pXVar18->_padding_ = 0;
-      pXVar18->_padding_ = 0;
-      pXVar18->m_pStartingNode = (ExtendedXNode *)0x0;
-      pXVar18->m_pEndingNode = (ExtendedXNode *)0x0;
-      bVar12 = MEM_XGRAPH;
-      (pXVar18->m_links).m_data = (XLink **)0x0;
-      (pXVar18->m_links).m_size = 0;
-      (pXVar18->m_links).m_cap = 0;
-      (pXVar18->m_links).m_flags = bVar12 & __MEM_TAG_MAX;
-      pXVar18->m_pHLink = param_1;
-      pXVar18->m_linkUsageFlags = param_1->m_linkUsageFlags;
-      pXVar15 = pXVar18;
+    pChain = (XLinkChain *)0x0;
+    (pPVar7->m_data).m_pUnused = (Node *)pXVar15->_padding_;
+    if (pXVar15 != (XLinkChain *)0x0) {
+      pXVar15->_padding_ = 0;
+      pXVar15->_padding_ = 0;
+      pXVar15->m_pStartingNode = (ExtendedXNode *)0x0;
+      pXVar15->m_pEndingNode = (ExtendedXNode *)0x0;
+      bVar11 = MEM_XGRAPH;
+      (pXVar15->m_links).m_data = (XLink **)0x0;
+      (pXVar15->m_links).m_size = 0;
+      (pXVar15->m_links).m_cap = 0;
+      (pXVar15->m_links).m_flags = bVar11 & __MEM_TAG_MAX;
+      pXVar15->m_pHLink = pHLink;
+      pXVar15->m_linkUsageFlags = pHLink->m_linkUsageFlags;
+      pChain = pXVar15;
     }
-    pPVar8 = this->m_pXNodePool;
-    pEVar19 = (ExtendedXNode *)(pPVar8->m_data).m_pUnused;
-    if (pEVar19 == (ExtendedXNode *)0x0) {
-      pBVar13 = Pool::AllocBlock((pPVar8->m_data).m_nodeSize,(pPVar8->m_data).m_numNodesPerBlock,
-                                 (pPVar8->m_data).m_tag);
-      puVar2 = &(pPVar8->m_data).m_numBlocksAllocated;
+    pPVar7 = this->m_pXNodePool;
+    pEVar16 = (ExtendedXNode *)(pPVar7->m_data).m_pUnused;
+    if (pEVar16 == (ExtendedXNode *)0x0) {
+      pBVar12 = Pool::AllocBlock((pPVar7->m_data).m_nodeSize,(pPVar7->m_data).m_numNodesPerBlock,
+                                 (pPVar7->m_data).m_tag);
+      puVar2 = &(pPVar7->m_data).m_numBlocksAllocated;
       *puVar2 = *puVar2 + 1;
-      pBVar13->m_pNext = (pPVar8->m_data).m_pHead;
-      pEVar19 = (ExtendedXNode *)(pBVar13 + 1);
-      (pPVar8->m_data).m_pUnused = (Node *)pEVar19;
-      (pPVar8->m_data).m_pHead = pBVar13;
+      pBVar12->m_pNext = (pPVar7->m_data).m_pHead;
+      pEVar16 = (ExtendedXNode *)(pBVar12 + 1);
+      (pPVar7->m_data).m_pUnused = (Node *)pEVar16;
+      (pPVar7->m_data).m_pHead = pBVar12;
     }
-    pEVar16 = (ExtendedXNode *)0x0;
-    (pPVar8->m_data).m_pUnused = (Node *)pEVar19->_padding_;
-    if (pEVar19 != (ExtendedXNode *)0x0) {
-      XNode::XNode((XNode *)pEVar19,pAVar7,pAVar14,0,0,0);
-      *(uint *)&pEVar19->_padding_ = (uint)pEVar19->_padding_ | 0x80000;
-      auVar11 = vunpcklps_avx(auVar23._0_16_,auVar25._0_16_);
-      (pEVar19->m_pos).m_x = (float)(int)auVar11._0_8_;
-      (pEVar19->m_pos).m_y = (float)(int)((ulonglong)auVar11._0_8_ >> 0x20);
-      (pEVar19->m_pos).m_z = fVar24;
-      pEVar16 = pEVar19;
+    pEVar13 = (ExtendedXNode *)0x0;
+    (pPVar7->m_data).m_pUnused = (Node *)pEVar16->_padding_;
+    if (pEVar16 != (ExtendedXNode *)0x0) {
+      XNode::XNode((XNode *)pEVar16,pAreaA,pAreaB,0,0,0);
+      *(uint *)&pEVar16->_padding_ = (uint)pEVar16->_padding_ | 0x80000;
+      auVar10 = vunpcklps_avx(auVar20._0_16_,auVar22._0_16_);
+      (pEVar16->m_pos).m_x = (float)(int)auVar10._0_8_;
+      (pEVar16->m_pos).m_y = (float)(int)((ulonglong)auVar10._0_8_ >> 0x20);
+      (pEVar16->m_pos).m_z = fVar21;
+      pEVar13 = pEVar16;
     }
-    pXVar15->m_pStartingNode = pEVar16;
-    pPVar8 = this->m_pXNodePool;
-    pEVar19 = (ExtendedXNode *)(pPVar8->m_data).m_pUnused;
-    if (pEVar19 == (ExtendedXNode *)0x0) {
-      pBVar13 = Pool::AllocBlock((pPVar8->m_data).m_nodeSize,(pPVar8->m_data).m_numNodesPerBlock,
-                                 (pPVar8->m_data).m_tag);
-      puVar2 = &(pPVar8->m_data).m_numBlocksAllocated;
+    pChain->m_pStartingNode = pEVar13;
+    pPVar7 = this->m_pXNodePool;
+    pEVar16 = (ExtendedXNode *)(pPVar7->m_data).m_pUnused;
+    if (pEVar16 == (ExtendedXNode *)0x0) {
+      pBVar12 = Pool::AllocBlock((pPVar7->m_data).m_nodeSize,(pPVar7->m_data).m_numNodesPerBlock,
+                                 (pPVar7->m_data).m_tag);
+      puVar2 = &(pPVar7->m_data).m_numBlocksAllocated;
       *puVar2 = *puVar2 + 1;
-      pBVar13->m_pNext = (pPVar8->m_data).m_pHead;
-      pEVar19 = (ExtendedXNode *)(pBVar13 + 1);
-      (pPVar8->m_data).m_pUnused = (Node *)pEVar19;
-      (pPVar8->m_data).m_pHead = pBVar13;
+      pBVar12->m_pNext = (pPVar7->m_data).m_pHead;
+      pEVar16 = (ExtendedXNode *)(pBVar12 + 1);
+      (pPVar7->m_data).m_pUnused = (Node *)pEVar16;
+      (pPVar7->m_data).m_pHead = pBVar12;
     }
-    fVar22 = auVar23._0_4_;
-    fVar24 = auVar25._0_4_;
-    (pPVar8->m_data).m_pUnused = (Node *)pEVar19->_padding_;
-    if (pEVar19 != (ExtendedXNode *)0x0) {
-      XNode::XNode((XNode *)pEVar19,pAVar7,pAVar14,0,0,0);
-      fVar22 = auVar23._0_4_;
-      fVar24 = auVar25._0_4_;
-      *(uint *)&pEVar19->_padding_ = (uint)pEVar19->_padding_ | 0x80000;
-      auVar11 = vunpcklps_avx(auVar26._0_16_,auVar27._0_16_);
-      (pEVar19->m_pos).m_x = (float)(int)auVar11._0_8_;
-      (pEVar19->m_pos).m_y = (float)(int)((ulonglong)auVar11._0_8_ >> 0x20);
-      (pEVar19->m_pos).m_z = fVar10;
+    fVar19 = auVar20._0_4_;
+    fVar21 = auVar22._0_4_;
+    (pPVar7->m_data).m_pUnused = (Node *)pEVar16->_padding_;
+    if (pEVar16 != (ExtendedXNode *)0x0) {
+      XNode::XNode((XNode *)pEVar16,pAreaA,pAreaB,0,0,0);
+      fVar19 = auVar20._0_4_;
+      fVar21 = auVar22._0_4_;
+      *(uint *)&pEVar16->_padding_ = (uint)pEVar16->_padding_ | 0x80000;
+      auVar10 = vunpcklps_avx(auVar23._0_16_,auVar24._0_16_);
+      (pEVar16->m_pos).m_x = (float)(int)auVar10._0_8_;
+      (pEVar16->m_pos).m_y = (float)(int)((ulonglong)auVar10._0_8_ >> 0x20);
+      (pEVar16->m_pos).m_z = fVar9;
     }
-    fVar24 = auVar27._0_4_ - fVar24;
-    fVar22 = auVar26._0_4_ - fVar22;
-    fVar10 = (pLVar9->m_linkDat).m_penaltyMult;
-    pXVar15->m_pEndingNode = pEVar19;
-    fVar24 = SQRT(fVar24 * fVar24 + fVar22 * fVar22 + (fVar29 - fVar28) * (fVar29 - fVar28)) *
-             fVar10 * this->m_conversionScale;
-    if (4.2949673e+09 <= fVar24) {
-      uVar21 = 0xffffffff;
+    fVar21 = auVar24._0_4_ - fVar21;
+    fVar19 = auVar23._0_4_ - fVar19;
+    fVar9 = (pLVar8->m_linkDat).m_penaltyMult;
+    pChain->m_pEndingNode = pEVar16;
+    fVar21 = SQRT(fVar21 * fVar21 + fVar19 * fVar19 + (fVar26 - fVar25) * (fVar26 - fVar25)) * fVar9
+             * this->m_conversionScale;
+    if (4.2949673e+09 <= fVar21) {
+      uVar18 = 0xffffffff;
     }
     else {
-      uVar21 = (int)(longlong)fVar24 + 1;
+      uVar18 = (int)(longlong)fVar21 + 1;
     }
-    pPVar8 = this->m_pXLinkPool;
-    pXVar20 = (XLink *)(pPVar8->m_data).m_pUnused;
-    if (pXVar20 == (XLink *)0x0) {
-      pBVar13 = Pool::AllocBlock((pPVar8->m_data).m_nodeSize,(pPVar8->m_data).m_numNodesPerBlock,
-                                 (pPVar8->m_data).m_tag);
-      puVar2 = &(pPVar8->m_data).m_numBlocksAllocated;
+    pPVar7 = this->m_pXLinkPool;
+    pXVar17 = (XLink *)(pPVar7->m_data).m_pUnused;
+    if (pXVar17 == (XLink *)0x0) {
+      pBVar12 = Pool::AllocBlock((pPVar7->m_data).m_nodeSize,(pPVar7->m_data).m_numNodesPerBlock,
+                                 (pPVar7->m_data).m_tag);
+      puVar2 = &(pPVar7->m_data).m_numBlocksAllocated;
       *puVar2 = *puVar2 + 1;
-      pBVar13->m_pNext = (pPVar8->m_data).m_pHead;
-      pXVar20 = (XLink *)(pBVar13 + 1);
-      (pPVar8->m_data).m_pUnused = (Node *)pXVar20;
-      (pPVar8->m_data).m_pHead = pBVar13;
+      pBVar12->m_pNext = (pPVar7->m_data).m_pHead;
+      pXVar17 = (XLink *)(pBVar12 + 1);
+      (pPVar7->m_data).m_pUnused = (Node *)pXVar17;
+      (pPVar7->m_data).m_pHead = pBVar12;
     }
-    (pPVar8->m_data).m_pUnused = (Node *)pXVar20->m_pStartNode;
-    if (pXVar20 != (XLink *)0x0) {
-      pEVar19 = pXVar15->m_pEndingNode;
-      pXVar20->m_pStartNode = (XNode *)pXVar15->m_pStartingNode;
-      pXVar20->m_pEndNode = (XNode *)pEVar19;
-      pXVar20->m_pNext = (XLink *)0x0;
-      pXVar20->m_cost = uVar21;
-      pXVar20->m_pChain = pXVar15;
+    (pPVar7->m_data).m_pUnused = (Node *)pXVar17->m_pStartNode;
+    if (pXVar17 != (XLink *)0x0) {
+      pEVar16 = pChain->m_pEndingNode;
+      pXVar17->m_pStartNode = (XNode *)pChain->m_pStartingNode;
+      pXVar17->m_pEndNode = (XNode *)pEVar16;
+      pXVar17->m_pNext = (XLink *)0x0;
+      pXVar17->m_cost = uVar18;
+      pXVar17->m_pChain = pChain;
     }
-    pEVar19 = pXVar15->m_pStartingNode;
-    pXVar20->m_pNext = (XLink *)pEVar19->_padding_;
-    pEVar19->_padding_ = (longlong)pXVar20;
-    iVar17 = (pXVar15->m_links).m_size;
-    iVar5 = (pXVar15->m_links).m_cap;
-    if (iVar5 == iVar17) {
-      iVar17 = iVar5 * 2;
+    pEVar16 = pChain->m_pStartingNode;
+    pXVar17->m_pNext = (XLink *)pEVar16->_padding_;
+    pEVar16->_padding_ = (longlong)pXVar17;
+    iVar14 = (pChain->m_links).m_size;
+    iVar5 = (pChain->m_links).m_cap;
+    if (iVar5 == iVar14) {
+      iVar14 = iVar5 * 2;
       if (iVar5 == 0) {
-        iVar17 = 1;
+        iVar14 = 1;
       }
-      Array<bfx::XLink_*>::expand_cap(&pXVar15->m_links,iVar17);
-      iVar17 = (pXVar15->m_links).m_size;
+      Array<bfx::XLink_*>::expand_cap(&pChain->m_links,iVar14);
+      iVar14 = (pChain->m_links).m_size;
     }
-    ppXVar4 = (pXVar15->m_links).m_data + iVar17;
+    ppXVar4 = (pChain->m_links).m_data + iVar14;
     if (ppXVar4 != (XLink **)0x0) {
-      *ppXVar4 = pXVar20;
+      *ppXVar4 = pXVar17;
     }
-    piVar3 = &(pXVar15->m_links).m_size;
+    piVar3 = &(pChain->m_links).m_size;
     *piVar3 = *piVar3 + 1;
     AddLinksFromLinkChainEndpointToAreaEdges
-              (this,pXVar15->m_pStartingNode,pAVar7,LINK_CHAIN_END_FAN_IN_FROM_EDGES,pXVar15);
+              (this,pChain->m_pStartingNode,pAreaA,LINK_CHAIN_END_FAN_IN_FROM_EDGES,pChain);
     AddLinksFromLinkChainEndpointToAreaEdges
-              (this,pXVar15->m_pEndingNode,pAVar14,LINK_CHAIN_END_FAN_OUT_TO_EDGES,pXVar15);
-    param_1->m_pXLinkChain = pXVar15;
+              (this,pChain->m_pEndingNode,pAreaB,LINK_CHAIN_END_FAN_OUT_TO_EDGES,pChain);
+    pHLink->m_pXLinkChain = pChain;
     if (this->m_pHeadXLinkChainNode != (ListNode *)0x0) {
-      pXVar15->_padding_ = (longlong)this->m_pHeadXLinkChainNode;
-      this->m_pHeadXLinkChainNode->m_pPrevListNode = (ListNode *)pXVar15;
+      pChain->_padding_ = (longlong)this->m_pHeadXLinkChainNode;
+      this->m_pHeadXLinkChainNode->m_pPrevListNode = (ListNode *)pChain;
     }
-    this->m_pHeadXLinkChainNode = (ListNode *)pXVar15;
+    this->m_pHeadXLinkChainNode = (ListNode *)pChain;
   }
   return;
 }
@@ -3217,88 +3215,88 @@ void __thiscall bfx::XGraphImpl::CreateLinkChain(XGraphImpl *this,HalfLink *para
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::XGraphImpl::DestroyLinkChain(XGraphImpl *this,XLinkChain *param_1)
+void __thiscall bfx::XGraphImpl::DestroyLinkChain(XGraphImpl *this,XLinkChain *pChain)
 
 {
   uint uVar1;
   XLink *pXVar2;
   XLink *pXVar3;
   Pool *pPVar4;
-  XLink **ppXVar5;
+  XLink **ptr;
   MemoryManager *this_00;
-  ExtendedXNode *pEVar6;
+  ExtendedXNode *pEVar5;
+  XLink *pXVar6;
   XLink *pXVar7;
   XLink *pXVar8;
-  XLink *pXVar9;
-  int iVar10;
+  int iVar9;
   
-  iVar10 = 0;
-  param_1->m_pHLink->m_pXLinkChain = (XLinkChain *)0x0;
-  if (0 < (param_1->m_links).m_size) {
+  iVar9 = 0;
+  pChain->m_pHLink->m_pXLinkChain = (XLinkChain *)0x0;
+  if (0 < (pChain->m_links).m_size) {
     do {
-      pXVar2 = (param_1->m_links).m_data[iVar10];
+      pXVar2 = (pChain->m_links).m_data[iVar9];
       pXVar3 = pXVar2->m_pStartNode->m_pFirstLink;
       if (pXVar3 == pXVar2) {
         pXVar2->m_pStartNode->m_pFirstLink = pXVar2->m_pNext;
         pXVar2->m_pNext = (XLink *)0x0;
       }
       else if (pXVar3 != (XLink *)0x0) {
-        pXVar9 = pXVar3->m_pNext;
+        pXVar8 = pXVar3->m_pNext;
         do {
-          pXVar8 = pXVar9;
-          pXVar7 = pXVar3;
-          if (pXVar8 == (XLink *)0x0) goto LAB_142a975de;
-          pXVar3 = pXVar8;
-          pXVar9 = pXVar8->m_pNext;
-        } while (pXVar8 != pXVar2);
-        pXVar7->m_pNext = pXVar8->m_pNext;
-        pXVar8->m_pNext = (XLink *)0x0;
+          pXVar7 = pXVar8;
+          pXVar6 = pXVar3;
+          if (pXVar7 == (XLink *)0x0) goto LAB_142a975de;
+          pXVar3 = pXVar7;
+          pXVar8 = pXVar7->m_pNext;
+        } while (pXVar7 != pXVar2);
+        pXVar6->m_pNext = pXVar7->m_pNext;
+        pXVar7->m_pNext = (XLink *)0x0;
       }
 LAB_142a975de:
       pPVar4 = this->m_pXLinkPool;
-      iVar10 = iVar10 + 1;
+      iVar9 = iVar9 + 1;
       pXVar2->m_pStartNode = (XNode *)(pPVar4->m_data).m_pUnused;
       (pPVar4->m_data).m_pUnused = (Node *)pXVar2;
-    } while (iVar10 < (param_1->m_links).m_size);
+    } while (iVar9 < (pChain->m_links).m_size);
   }
-  ppXVar5 = (param_1->m_links).m_data;
-  (param_1->m_links).m_size = 0;
-  if (ppXVar5 != (XLink **)0x0) {
-    uVar1 = (param_1->m_links).m_flags;
+  ptr = (pChain->m_links).m_data;
+  (pChain->m_links).m_size = 0;
+  if (ptr != (XLink **)0x0) {
+    uVar1 = (pChain->m_links).m_flags;
     if ((uVar1 >> 8 & 1) == 0) {
       this_00 = g_pCurInstance->m_pMemoryManager;
       if (this_00->m_debugFlags == 0) {
         (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(this_00,ppXVar5);
+        MemoryManager::Free(this_00,ptr);
       }
     }
     else {
-      (param_1->m_links).m_flags = uVar1 & 0xfffffeff;
+      (pChain->m_links).m_flags = uVar1 & 0xfffffeff;
     }
   }
-  (param_1->m_links).m_data = (XLink **)0x0;
-  (param_1->m_links).m_cap = 0;
+  (pChain->m_links).m_data = (XLink **)0x0;
+  (pChain->m_links).m_cap = 0;
   pPVar4 = this->m_pXNodePool;
-  pEVar6 = param_1->m_pStartingNode;
-  pEVar6->_padding_ = (longlong)(pPVar4->m_data).m_pUnused;
-  (pPVar4->m_data).m_pUnused = (Node *)pEVar6;
+  pEVar5 = pChain->m_pStartingNode;
+  pEVar5->_padding_ = (longlong)(pPVar4->m_data).m_pUnused;
+  (pPVar4->m_data).m_pUnused = (Node *)pEVar5;
   pPVar4 = this->m_pXNodePool;
-  pEVar6 = param_1->m_pEndingNode;
-  pEVar6->_padding_ = (longlong)(pPVar4->m_data).m_pUnused;
-  (pPVar4->m_data).m_pUnused = (Node *)pEVar6;
-  Array<bfx::XLink_*>::~Array<bfx::XLink_*>(&param_1->m_links);
+  pEVar5 = pChain->m_pEndingNode;
+  pEVar5->_padding_ = (longlong)(pPVar4->m_data).m_pUnused;
+  (pPVar4->m_data).m_pUnused = (Node *)pEVar5;
+  Array<bfx::XLink_*>::~Array<bfx::XLink_*>(&pChain->m_links);
   pPVar4 = this->m_pXLinkChainPool;
-  param_1->_padding_ = (longlong)(pPVar4->m_data).m_pUnused;
-  (pPVar4->m_data).m_pUnused = (Node *)param_1;
+  pChain->_padding_ = (longlong)(pPVar4->m_data).m_pUnused;
+  (pPVar4->m_data).m_pUnused = (Node *)pChain;
   return;
 }
 
 
 // 142A97960  Draw  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:943)
 
-void __thiscall bfx::XLinkChain::Draw(XLinkChain *this,Space *param_1,Color *param_2)
+void __thiscall bfx::XLinkChain::Draw(XLinkChain *this,Space *pSpace,Color *color)
 
 {
   XLink *pXVar1;
@@ -3324,7 +3322,7 @@ void __thiscall bfx::XLinkChain::Draw(XLinkChain *this,Space *param_1,Color *par
       local_24 = pVVar2->m_x;
       local_20 = pVVar2->m_y;
       local_1c = pVVar2->m_z;
-      DrawLineList(param_1,&local_30,2,param_2);
+      DrawLineList(pSpace,&local_30,2,color);
       iVar4 = iVar4 + 1;
     } while (iVar4 < (this->m_links).m_size);
   }
@@ -3334,7 +3332,7 @@ void __thiscall bfx::XLinkChain::Draw(XLinkChain *this,Space *param_1,Color *par
 
 // 142A9B2C0  Validate  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:954)
 
-void __thiscall bfx::XLinkChain::Validate(XLinkChain *this,Array<bfx::XNode_*> *param_1)
+void __thiscall bfx::XLinkChain::Validate(XLinkChain *this,Array<bfx::XNode_*> *nodeMap)
 
 {
   return;
@@ -3343,13 +3341,13 @@ void __thiscall bfx::XLinkChain::Validate(XLinkChain *this,Array<bfx::XNode_*> *
 
 // 142A94C40  AddAllLinksForArea  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:975)
 
-void __thiscall bfx::XGraphImpl::AddAllLinksForArea(XGraphImpl *this,Area *param_1)
+void __thiscall bfx::XGraphImpl::AddAllLinksForArea(XGraphImpl *this,Area *pArea)
 
 {
-  HalfLink *pHVar1;
+  HalfLink *pHLink;
   
-  for (pHVar1 = param_1->m_pFirstLink; pHVar1 != (HalfLink *)0x0; pHVar1 = pHVar1->m_pNext) {
-    CreateLinkChain(this,pHVar1);
+  for (pHLink = pArea->m_pFirstLink; pHLink != (HalfLink *)0x0; pHLink = pHLink->m_pNext) {
+    CreateLinkChain(this,pHLink);
   }
   return;
 }
@@ -3358,7 +3356,7 @@ void __thiscall bfx::XGraphImpl::AddAllLinksForArea(XGraphImpl *this,Area *param
 // 142A9B090  UpdateForAddHLink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:987)
 // global MEM_XGRAPH 1564a4db0 HighGlobal bfxMemTag (4)
 
-void __thiscall bfx::XGraphImpl::UpdateForAddHLink(XGraphImpl *this,HalfLink *param_1)
+void __thiscall bfx::XGraphImpl::UpdateForAddHLink(XGraphImpl *this,HalfLink *pHLink)
 
 {
   undefined1 *puVar1;
@@ -3367,191 +3365,191 @@ void __thiscall bfx::XGraphImpl::UpdateForAddHLink(XGraphImpl *this,HalfLink *pa
   XLink **ppXVar4;
   int iVar5;
   HalfLink *pHVar6;
-  Area *pAVar7;
-  Pool *pPVar8;
-  LinkBase *pLVar9;
-  float fVar10;
-  undefined1 auVar11 [16];
-  bfxMemTag bVar12;
-  BlockHeader *pBVar13;
-  Area *pAVar14;
+  Area *pAreaA;
+  Pool *pPVar7;
+  LinkBase *pLVar8;
+  float fVar9;
+  undefined1 auVar10 [16];
+  bfxMemTag bVar11;
+  BlockHeader *pBVar12;
+  Area *pAreaB;
+  XLinkChain *pChain;
+  ExtendedXNode *pEVar13;
+  int iVar14;
   XLinkChain *pXVar15;
   ExtendedXNode *pEVar16;
-  int iVar17;
-  XLinkChain *pXVar18;
-  ExtendedXNode *pEVar19;
-  XLink *pXVar20;
-  uint uVar21;
-  float fVar22;
+  XLink *pXVar17;
+  uint uVar18;
+  float fVar19;
+  undefined1 auVar20 [64];
+  float fVar21;
+  undefined1 auVar22 [64];
   undefined1 auVar23 [64];
-  float fVar24;
-  undefined1 auVar25 [64];
-  undefined1 auVar26 [64];
-  undefined1 auVar27 [64];
-  float fVar28;
-  float fVar29;
+  undefined1 auVar24 [64];
+  float fVar25;
+  float fVar26;
   
-  if ((this->m_dirty == false) && (param_1->m_pXLinkChain == (XLinkChain *)0x0)) {
-    if ((param_1->m_clientEnabled) &&
-       (!param_1->m_disabledReverseLink && !param_1->m_disabledSingleAreaLink)) {
-      pHVar6 = param_1->m_pTwin;
-      pAVar14 = (Area *)0x0;
-      pAVar7 = param_1->m_pArea;
+  if ((this->m_dirty == false) && (pHLink->m_pXLinkChain == (XLinkChain *)0x0)) {
+    if ((pHLink->m_clientEnabled) &&
+       (!pHLink->m_disabledReverseLink && !pHLink->m_disabledSingleAreaLink)) {
+      pHVar6 = pHLink->m_pTwin;
+      pAreaB = (Area *)0x0;
+      pAreaA = pHLink->m_pArea;
       if (pHVar6 != (HalfLink *)0x0) {
-        pAVar14 = pHVar6->m_pArea;
+        pAreaB = pHVar6->m_pArea;
       }
-      pPVar8 = this->m_pXLinkChainPool;
-      pLVar9 = param_1->m_pLinkBase;
-      auVar23 = ZEXT464((uint)(((param_1->m_startSeg).m_v1.m_x + (param_1->m_startSeg).m_v0.m_x) *
-                              0.5));
-      pXVar18 = (XLinkChain *)(pPVar8->m_data).m_pUnused;
-      fVar24 = ((param_1->m_startSeg).m_v0.m_z + (param_1->m_startSeg).m_v1.m_z) * 0.5;
-      auVar25 = ZEXT464((uint)(((param_1->m_startSeg).m_v0.m_y + (param_1->m_startSeg).m_v1.m_y) *
-                              0.5));
-      auVar26 = ZEXT464((uint)(((pHVar6->m_startSeg).m_v0.m_x + (pHVar6->m_startSeg).m_v1.m_x) * 0.5
+      pPVar7 = this->m_pXLinkChainPool;
+      pLVar8 = pHLink->m_pLinkBase;
+      auVar20 = ZEXT464((uint)(((pHLink->m_startSeg).m_v1.m_x + (pHLink->m_startSeg).m_v0.m_x) * 0.5
                               ));
-      fVar10 = ((pHVar6->m_startSeg).m_v0.m_z + (pHVar6->m_startSeg).m_v1.m_z) * 0.5;
-      auVar27 = ZEXT464((uint)(((pHVar6->m_startSeg).m_v0.m_y + (pHVar6->m_startSeg).m_v1.m_y) * 0.5
+      pXVar15 = (XLinkChain *)(pPVar7->m_data).m_pUnused;
+      fVar21 = ((pHLink->m_startSeg).m_v0.m_z + (pHLink->m_startSeg).m_v1.m_z) * 0.5;
+      auVar22 = ZEXT464((uint)(((pHLink->m_startSeg).m_v0.m_y + (pHLink->m_startSeg).m_v1.m_y) * 0.5
                               ));
-      fVar28 = fVar24;
-      fVar29 = fVar10;
-      if (pXVar18 == (XLinkChain *)0x0) {
-        pBVar13 = Pool::AllocBlock((pPVar8->m_data).m_nodeSize,(pPVar8->m_data).m_numNodesPerBlock,
-                                   (pPVar8->m_data).m_tag);
-        puVar2 = &(pPVar8->m_data).m_numBlocksAllocated;
+      auVar23 = ZEXT464((uint)(((pHVar6->m_startSeg).m_v0.m_x + (pHVar6->m_startSeg).m_v1.m_x) * 0.5
+                              ));
+      fVar9 = ((pHVar6->m_startSeg).m_v0.m_z + (pHVar6->m_startSeg).m_v1.m_z) * 0.5;
+      auVar24 = ZEXT464((uint)(((pHVar6->m_startSeg).m_v0.m_y + (pHVar6->m_startSeg).m_v1.m_y) * 0.5
+                              ));
+      fVar25 = fVar21;
+      fVar26 = fVar9;
+      if (pXVar15 == (XLinkChain *)0x0) {
+        pBVar12 = Pool::AllocBlock((pPVar7->m_data).m_nodeSize,(pPVar7->m_data).m_numNodesPerBlock,
+                                   (pPVar7->m_data).m_tag);
+        puVar2 = &(pPVar7->m_data).m_numBlocksAllocated;
         *puVar2 = *puVar2 + 1;
-        pBVar13->m_pNext = (pPVar8->m_data).m_pHead;
-        pXVar18 = (XLinkChain *)(pBVar13 + 1);
-        (pPVar8->m_data).m_pUnused = (Node *)pXVar18;
-        (pPVar8->m_data).m_pHead = pBVar13;
+        pBVar12->m_pNext = (pPVar7->m_data).m_pHead;
+        pXVar15 = (XLinkChain *)(pBVar12 + 1);
+        (pPVar7->m_data).m_pUnused = (Node *)pXVar15;
+        (pPVar7->m_data).m_pHead = pBVar12;
       }
-      pXVar15 = (XLinkChain *)0x0;
-      (pPVar8->m_data).m_pUnused = (Node *)pXVar18->_padding_;
-      if (pXVar18 != (XLinkChain *)0x0) {
-        pXVar18->_padding_ = 0;
-        pXVar18->_padding_ = 0;
-        pXVar18->m_pStartingNode = (ExtendedXNode *)0x0;
-        pXVar18->m_pEndingNode = (ExtendedXNode *)0x0;
-        bVar12 = MEM_XGRAPH;
-        (pXVar18->m_links).m_data = (XLink **)0x0;
-        (pXVar18->m_links).m_size = 0;
-        (pXVar18->m_links).m_cap = 0;
-        (pXVar18->m_links).m_flags = bVar12 & __MEM_TAG_MAX;
-        pXVar18->m_pHLink = param_1;
-        pXVar18->m_linkUsageFlags = param_1->m_linkUsageFlags;
-        pXVar15 = pXVar18;
+      pChain = (XLinkChain *)0x0;
+      (pPVar7->m_data).m_pUnused = (Node *)pXVar15->_padding_;
+      if (pXVar15 != (XLinkChain *)0x0) {
+        pXVar15->_padding_ = 0;
+        pXVar15->_padding_ = 0;
+        pXVar15->m_pStartingNode = (ExtendedXNode *)0x0;
+        pXVar15->m_pEndingNode = (ExtendedXNode *)0x0;
+        bVar11 = MEM_XGRAPH;
+        (pXVar15->m_links).m_data = (XLink **)0x0;
+        (pXVar15->m_links).m_size = 0;
+        (pXVar15->m_links).m_cap = 0;
+        (pXVar15->m_links).m_flags = bVar11 & __MEM_TAG_MAX;
+        pXVar15->m_pHLink = pHLink;
+        pXVar15->m_linkUsageFlags = pHLink->m_linkUsageFlags;
+        pChain = pXVar15;
       }
-      pPVar8 = this->m_pXNodePool;
-      pEVar19 = (ExtendedXNode *)(pPVar8->m_data).m_pUnused;
-      if (pEVar19 == (ExtendedXNode *)0x0) {
-        pBVar13 = Pool::AllocBlock((pPVar8->m_data).m_nodeSize,(pPVar8->m_data).m_numNodesPerBlock,
-                                   (pPVar8->m_data).m_tag);
-        puVar2 = &(pPVar8->m_data).m_numBlocksAllocated;
+      pPVar7 = this->m_pXNodePool;
+      pEVar16 = (ExtendedXNode *)(pPVar7->m_data).m_pUnused;
+      if (pEVar16 == (ExtendedXNode *)0x0) {
+        pBVar12 = Pool::AllocBlock((pPVar7->m_data).m_nodeSize,(pPVar7->m_data).m_numNodesPerBlock,
+                                   (pPVar7->m_data).m_tag);
+        puVar2 = &(pPVar7->m_data).m_numBlocksAllocated;
         *puVar2 = *puVar2 + 1;
-        pBVar13->m_pNext = (pPVar8->m_data).m_pHead;
-        pEVar19 = (ExtendedXNode *)(pBVar13 + 1);
-        (pPVar8->m_data).m_pUnused = (Node *)pEVar19;
-        (pPVar8->m_data).m_pHead = pBVar13;
+        pBVar12->m_pNext = (pPVar7->m_data).m_pHead;
+        pEVar16 = (ExtendedXNode *)(pBVar12 + 1);
+        (pPVar7->m_data).m_pUnused = (Node *)pEVar16;
+        (pPVar7->m_data).m_pHead = pBVar12;
       }
-      pEVar16 = (ExtendedXNode *)0x0;
-      (pPVar8->m_data).m_pUnused = (Node *)pEVar19->_padding_;
-      if (pEVar19 != (ExtendedXNode *)0x0) {
-        XNode::XNode((XNode *)pEVar19,pAVar7,pAVar14,0,0,0);
-        *(uint *)&pEVar19->_padding_ = (uint)pEVar19->_padding_ | 0x80000;
-        auVar11 = vunpcklps_avx(auVar23._0_16_,auVar25._0_16_);
-        (pEVar19->m_pos).m_x = (float)(int)auVar11._0_8_;
-        (pEVar19->m_pos).m_y = (float)(int)((ulonglong)auVar11._0_8_ >> 0x20);
-        (pEVar19->m_pos).m_z = fVar24;
-        pEVar16 = pEVar19;
+      pEVar13 = (ExtendedXNode *)0x0;
+      (pPVar7->m_data).m_pUnused = (Node *)pEVar16->_padding_;
+      if (pEVar16 != (ExtendedXNode *)0x0) {
+        XNode::XNode((XNode *)pEVar16,pAreaA,pAreaB,0,0,0);
+        *(uint *)&pEVar16->_padding_ = (uint)pEVar16->_padding_ | 0x80000;
+        auVar10 = vunpcklps_avx(auVar20._0_16_,auVar22._0_16_);
+        (pEVar16->m_pos).m_x = (float)(int)auVar10._0_8_;
+        (pEVar16->m_pos).m_y = (float)(int)((ulonglong)auVar10._0_8_ >> 0x20);
+        (pEVar16->m_pos).m_z = fVar21;
+        pEVar13 = pEVar16;
       }
-      pXVar15->m_pStartingNode = pEVar16;
-      pPVar8 = this->m_pXNodePool;
-      pEVar19 = (ExtendedXNode *)(pPVar8->m_data).m_pUnused;
-      if (pEVar19 == (ExtendedXNode *)0x0) {
-        pBVar13 = Pool::AllocBlock((pPVar8->m_data).m_nodeSize,(pPVar8->m_data).m_numNodesPerBlock,
-                                   (pPVar8->m_data).m_tag);
-        puVar2 = &(pPVar8->m_data).m_numBlocksAllocated;
+      pChain->m_pStartingNode = pEVar13;
+      pPVar7 = this->m_pXNodePool;
+      pEVar16 = (ExtendedXNode *)(pPVar7->m_data).m_pUnused;
+      if (pEVar16 == (ExtendedXNode *)0x0) {
+        pBVar12 = Pool::AllocBlock((pPVar7->m_data).m_nodeSize,(pPVar7->m_data).m_numNodesPerBlock,
+                                   (pPVar7->m_data).m_tag);
+        puVar2 = &(pPVar7->m_data).m_numBlocksAllocated;
         *puVar2 = *puVar2 + 1;
-        pBVar13->m_pNext = (pPVar8->m_data).m_pHead;
-        pEVar19 = (ExtendedXNode *)(pBVar13 + 1);
-        (pPVar8->m_data).m_pUnused = (Node *)pEVar19;
-        (pPVar8->m_data).m_pHead = pBVar13;
+        pBVar12->m_pNext = (pPVar7->m_data).m_pHead;
+        pEVar16 = (ExtendedXNode *)(pBVar12 + 1);
+        (pPVar7->m_data).m_pUnused = (Node *)pEVar16;
+        (pPVar7->m_data).m_pHead = pBVar12;
       }
-      fVar22 = auVar23._0_4_;
-      fVar24 = auVar25._0_4_;
-      (pPVar8->m_data).m_pUnused = (Node *)pEVar19->_padding_;
-      if (pEVar19 != (ExtendedXNode *)0x0) {
-        XNode::XNode((XNode *)pEVar19,pAVar7,pAVar14,0,0,0);
-        fVar22 = auVar23._0_4_;
-        fVar24 = auVar25._0_4_;
-        *(uint *)&pEVar19->_padding_ = (uint)pEVar19->_padding_ | 0x80000;
-        auVar11 = vunpcklps_avx(auVar26._0_16_,auVar27._0_16_);
-        (pEVar19->m_pos).m_x = (float)(int)auVar11._0_8_;
-        (pEVar19->m_pos).m_y = (float)(int)((ulonglong)auVar11._0_8_ >> 0x20);
-        (pEVar19->m_pos).m_z = fVar10;
+      fVar19 = auVar20._0_4_;
+      fVar21 = auVar22._0_4_;
+      (pPVar7->m_data).m_pUnused = (Node *)pEVar16->_padding_;
+      if (pEVar16 != (ExtendedXNode *)0x0) {
+        XNode::XNode((XNode *)pEVar16,pAreaA,pAreaB,0,0,0);
+        fVar19 = auVar20._0_4_;
+        fVar21 = auVar22._0_4_;
+        *(uint *)&pEVar16->_padding_ = (uint)pEVar16->_padding_ | 0x80000;
+        auVar10 = vunpcklps_avx(auVar23._0_16_,auVar24._0_16_);
+        (pEVar16->m_pos).m_x = (float)(int)auVar10._0_8_;
+        (pEVar16->m_pos).m_y = (float)(int)((ulonglong)auVar10._0_8_ >> 0x20);
+        (pEVar16->m_pos).m_z = fVar9;
       }
-      fVar24 = auVar27._0_4_ - fVar24;
-      fVar22 = auVar26._0_4_ - fVar22;
-      fVar10 = (pLVar9->m_linkDat).m_penaltyMult;
-      pXVar15->m_pEndingNode = pEVar19;
-      fVar24 = SQRT(fVar24 * fVar24 + fVar22 * fVar22 + (fVar29 - fVar28) * (fVar29 - fVar28)) *
-               fVar10 * this->m_conversionScale;
-      if (4.2949673e+09 <= fVar24) {
-        uVar21 = 0xffffffff;
+      fVar21 = auVar24._0_4_ - fVar21;
+      fVar19 = auVar23._0_4_ - fVar19;
+      fVar9 = (pLVar8->m_linkDat).m_penaltyMult;
+      pChain->m_pEndingNode = pEVar16;
+      fVar21 = SQRT(fVar21 * fVar21 + fVar19 * fVar19 + (fVar26 - fVar25) * (fVar26 - fVar25)) *
+               fVar9 * this->m_conversionScale;
+      if (4.2949673e+09 <= fVar21) {
+        uVar18 = 0xffffffff;
       }
       else {
-        uVar21 = (int)(longlong)fVar24 + 1;
+        uVar18 = (int)(longlong)fVar21 + 1;
       }
-      pPVar8 = this->m_pXLinkPool;
-      pXVar20 = (XLink *)(pPVar8->m_data).m_pUnused;
-      if (pXVar20 == (XLink *)0x0) {
-        pBVar13 = Pool::AllocBlock((pPVar8->m_data).m_nodeSize,(pPVar8->m_data).m_numNodesPerBlock,
-                                   (pPVar8->m_data).m_tag);
-        puVar2 = &(pPVar8->m_data).m_numBlocksAllocated;
+      pPVar7 = this->m_pXLinkPool;
+      pXVar17 = (XLink *)(pPVar7->m_data).m_pUnused;
+      if (pXVar17 == (XLink *)0x0) {
+        pBVar12 = Pool::AllocBlock((pPVar7->m_data).m_nodeSize,(pPVar7->m_data).m_numNodesPerBlock,
+                                   (pPVar7->m_data).m_tag);
+        puVar2 = &(pPVar7->m_data).m_numBlocksAllocated;
         *puVar2 = *puVar2 + 1;
-        pBVar13->m_pNext = (pPVar8->m_data).m_pHead;
-        pXVar20 = (XLink *)(pBVar13 + 1);
-        (pPVar8->m_data).m_pUnused = (Node *)pXVar20;
-        (pPVar8->m_data).m_pHead = pBVar13;
+        pBVar12->m_pNext = (pPVar7->m_data).m_pHead;
+        pXVar17 = (XLink *)(pBVar12 + 1);
+        (pPVar7->m_data).m_pUnused = (Node *)pXVar17;
+        (pPVar7->m_data).m_pHead = pBVar12;
       }
-      (pPVar8->m_data).m_pUnused = (Node *)pXVar20->m_pStartNode;
-      if (pXVar20 != (XLink *)0x0) {
-        pEVar19 = pXVar15->m_pEndingNode;
-        pXVar20->m_pStartNode = (XNode *)pXVar15->m_pStartingNode;
-        pXVar20->m_pEndNode = (XNode *)pEVar19;
-        pXVar20->m_pNext = (XLink *)0x0;
-        pXVar20->m_cost = uVar21;
-        pXVar20->m_pChain = pXVar15;
+      (pPVar7->m_data).m_pUnused = (Node *)pXVar17->m_pStartNode;
+      if (pXVar17 != (XLink *)0x0) {
+        pEVar16 = pChain->m_pEndingNode;
+        pXVar17->m_pStartNode = (XNode *)pChain->m_pStartingNode;
+        pXVar17->m_pEndNode = (XNode *)pEVar16;
+        pXVar17->m_pNext = (XLink *)0x0;
+        pXVar17->m_cost = uVar18;
+        pXVar17->m_pChain = pChain;
       }
-      pEVar19 = pXVar15->m_pStartingNode;
-      pXVar20->m_pNext = (XLink *)pEVar19->_padding_;
-      pEVar19->_padding_ = (longlong)pXVar20;
-      iVar17 = (pXVar15->m_links).m_size;
-      iVar5 = (pXVar15->m_links).m_cap;
-      if (iVar5 == iVar17) {
-        iVar17 = iVar5 * 2;
+      pEVar16 = pChain->m_pStartingNode;
+      pXVar17->m_pNext = (XLink *)pEVar16->_padding_;
+      pEVar16->_padding_ = (longlong)pXVar17;
+      iVar14 = (pChain->m_links).m_size;
+      iVar5 = (pChain->m_links).m_cap;
+      if (iVar5 == iVar14) {
+        iVar14 = iVar5 * 2;
         if (iVar5 == 0) {
-          iVar17 = 1;
+          iVar14 = 1;
         }
-        Array<bfx::XLink_*>::expand_cap(&pXVar15->m_links,iVar17);
-        iVar17 = (pXVar15->m_links).m_size;
+        Array<bfx::XLink_*>::expand_cap(&pChain->m_links,iVar14);
+        iVar14 = (pChain->m_links).m_size;
       }
-      ppXVar4 = (pXVar15->m_links).m_data + iVar17;
+      ppXVar4 = (pChain->m_links).m_data + iVar14;
       if (ppXVar4 != (XLink **)0x0) {
-        *ppXVar4 = pXVar20;
+        *ppXVar4 = pXVar17;
       }
-      piVar3 = &(pXVar15->m_links).m_size;
+      piVar3 = &(pChain->m_links).m_size;
       *piVar3 = *piVar3 + 1;
       AddLinksFromLinkChainEndpointToAreaEdges
-                (this,pXVar15->m_pStartingNode,pAVar7,LINK_CHAIN_END_FAN_IN_FROM_EDGES,pXVar15);
+                (this,pChain->m_pStartingNode,pAreaA,LINK_CHAIN_END_FAN_IN_FROM_EDGES,pChain);
       AddLinksFromLinkChainEndpointToAreaEdges
-                (this,pXVar15->m_pEndingNode,pAVar14,LINK_CHAIN_END_FAN_OUT_TO_EDGES,pXVar15);
-      param_1->m_pXLinkChain = pXVar15;
+                (this,pChain->m_pEndingNode,pAreaB,LINK_CHAIN_END_FAN_OUT_TO_EDGES,pChain);
+      pHLink->m_pXLinkChain = pChain;
       if (this->m_pHeadXLinkChainNode != (ListNode *)0x0) {
-        pXVar15->_padding_ = (longlong)this->m_pHeadXLinkChainNode;
-        this->m_pHeadXLinkChainNode->m_pPrevListNode = (ListNode *)pXVar15;
+        pChain->_padding_ = (longlong)this->m_pHeadXLinkChainNode;
+        this->m_pHeadXLinkChainNode->m_pPrevListNode = (ListNode *)pChain;
       }
-      this->m_pHeadXLinkChainNode = (ListNode *)pXVar15;
+      this->m_pHeadXLinkChainNode = (ListNode *)pChain;
     }
     return;
   }
@@ -3561,23 +3559,23 @@ void __thiscall bfx::XGraphImpl::UpdateForAddHLink(XGraphImpl *this,HalfLink *pa
 
 // 142A9B130  UpdateForRemoveHLink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:1003)
 
-void __thiscall bfx::XGraphImpl::UpdateForRemoveHLink(XGraphImpl *this,HalfLink *param_1)
+void __thiscall bfx::XGraphImpl::UpdateForRemoveHLink(XGraphImpl *this,HalfLink *pHLink)
 
 {
-  XLinkChain *pXVar1;
+  XLinkChain *pChain;
   
-  pXVar1 = param_1->m_pXLinkChain;
-  if (pXVar1 != (XLinkChain *)0x0) {
-    if ((XLinkChain *)this->m_pHeadXLinkChainNode == pXVar1) {
-      this->m_pHeadXLinkChainNode = (ListNode *)pXVar1->_padding_;
+  pChain = pHLink->m_pXLinkChain;
+  if (pChain != (XLinkChain *)0x0) {
+    if ((XLinkChain *)this->m_pHeadXLinkChainNode == pChain) {
+      this->m_pHeadXLinkChainNode = (ListNode *)pChain->_padding_;
     }
-    if ((longlong *)pXVar1->_padding_ != (longlong *)0x0) {
-      *(longlong *)pXVar1->_padding_ = pXVar1->_padding_;
+    if ((longlong *)pChain->_padding_ != (longlong *)0x0) {
+      *(longlong *)pChain->_padding_ = pChain->_padding_;
     }
-    if (pXVar1->_padding_ != 0) {
-      *(longlong *)(pXVar1->_padding_ + 8) = pXVar1->_padding_;
+    if (pChain->_padding_ != 0) {
+      *(longlong *)(pChain->_padding_ + 8) = pChain->_padding_;
     }
-    DestroyLinkChain(this,pXVar1);
+    DestroyLinkChain(this,pChain);
     return;
   }
   return;
@@ -3587,15 +3585,16 @@ void __thiscall bfx::XGraphImpl::UpdateForRemoveHLink(XGraphImpl *this,HalfLink 
 // 142A9B0B0  UpdateForLinkUsageFlagsChanged  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:1016)
 
 void __thiscall
-bfx::XGraphImpl::UpdateForLinkUsageFlagsChanged(XGraphImpl *this,HalfLink *param_1,uint param_2)
+bfx::XGraphImpl::UpdateForLinkUsageFlagsChanged
+          (XGraphImpl *this,HalfLink *pHLink,uint linkUsageFlags)
 
 {
   Planner *pPVar1;
   
   pPVar1 = NavLayer::GetPlanner(this->m_pNavLayer);
   if (pPVar1->m_pathQualityLevel == PATH_HIGH_QUALITY) {
-    if (param_1->m_pXLinkChain != (XLinkChain *)0x0) {
-      param_1->m_pXLinkChain->m_linkUsageFlags = param_2;
+    if (pHLink->m_pXLinkChain != (XLinkChain *)0x0) {
+      pHLink->m_pXLinkChain->m_linkUsageFlags = linkUsageFlags;
       return;
     }
   }
@@ -3617,31 +3616,31 @@ void __thiscall bfx::XGraphImpl::Clear(XGraphImpl *this)
 {
   uint uVar1;
   ListNode *pLVar2;
-  XLinkChain *pXVar3;
-  XNode **ppXVar4;
-  MemoryManager *pMVar5;
-  char **ppcVar6;
-  int iVar7;
+  XLinkChain *pChain;
+  XNode **ptr;
+  MemoryManager *pMVar3;
+  char **ptr_00;
+  int iVar4;
   
   pLVar2 = this->m_pHeadXLinkChainNode;
   while (pLVar2 != (ListNode *)0x0) {
-    pXVar3 = (XLinkChain *)this->m_pHeadXLinkChainNode;
-    this->m_pHeadXLinkChainNode = (ListNode *)pXVar3->_padding_;
-    DestroyLinkChain(this,pXVar3);
+    pChain = (XLinkChain *)this->m_pHeadXLinkChainNode;
+    this->m_pHeadXLinkChainNode = (ListNode *)pChain->_padding_;
+    DestroyLinkChain(this,pChain);
     pLVar2 = this->m_pHeadXLinkChainNode;
   }
-  ppXVar4 = (this->m_nodeMap).m_data;
-  iVar7 = 0;
+  ptr = (this->m_nodeMap).m_data;
+  iVar4 = 0;
   (this->m_nodeMap).m_size = 0;
-  if (ppXVar4 != (XNode **)0x0) {
+  if (ptr != (XNode **)0x0) {
     uVar1 = (this->m_nodeMap).m_flags;
     if ((uVar1 >> 8 & 1) == 0) {
-      pMVar5 = g_pCurInstance->m_pMemoryManager;
-      if (pMVar5->m_debugFlags == 0) {
-        (**(code **)((longlong)*pMVar5->m_pCustomAllocator + 0x10))();
+      pMVar3 = g_pCurInstance->m_pMemoryManager;
+      if (pMVar3->m_debugFlags == 0) {
+        (**(code **)((longlong)*pMVar3->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(pMVar5,ppXVar4);
+        MemoryManager::Free(pMVar3,ptr);
       }
     }
     else {
@@ -3655,27 +3654,27 @@ void __thiscall bfx::XGraphImpl::Clear(XGraphImpl *this)
   this->m_cumulativeBytesInvalidated = 0;
   if (0 < (this->m_dataBlockPtrs).m_size) {
     do {
-      pMVar5 = g_pCurInstance->m_pMemoryManager;
-      if (pMVar5->m_debugFlags == 0) {
-        (**(code **)((longlong)*pMVar5->m_pCustomAllocator + 0x10))();
+      pMVar3 = g_pCurInstance->m_pMemoryManager;
+      if (pMVar3->m_debugFlags == 0) {
+        (**(code **)((longlong)*pMVar3->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(pMVar5,(this->m_dataBlockPtrs).m_data[iVar7]);
+        MemoryManager::Free(pMVar3,(this->m_dataBlockPtrs).m_data[iVar4]);
       }
-      iVar7 = iVar7 + 1;
-    } while (iVar7 < (this->m_dataBlockPtrs).m_size);
+      iVar4 = iVar4 + 1;
+    } while (iVar4 < (this->m_dataBlockPtrs).m_size);
   }
-  ppcVar6 = (this->m_dataBlockPtrs).m_data;
+  ptr_00 = (this->m_dataBlockPtrs).m_data;
   (this->m_dataBlockPtrs).m_size = 0;
-  if (ppcVar6 != (char **)0x0) {
+  if (ptr_00 != (char **)0x0) {
     uVar1 = (this->m_dataBlockPtrs).m_flags;
     if ((uVar1 >> 8 & 1) == 0) {
-      pMVar5 = g_pCurInstance->m_pMemoryManager;
-      if (pMVar5->m_debugFlags == 0) {
-        (**(code **)((longlong)*pMVar5->m_pCustomAllocator + 0x10))();
+      pMVar3 = g_pCurInstance->m_pMemoryManager;
+      if (pMVar3->m_debugFlags == 0) {
+        (**(code **)((longlong)*pMVar3->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(pMVar5,ppcVar6);
+        MemoryManager::Free(pMVar3,ptr_00);
       }
     }
     else {
@@ -3691,42 +3690,41 @@ void __thiscall bfx::XGraphImpl::Clear(XGraphImpl *this)
 // 142A99570  GetUpperLimitOnBytesRequiredForNodesOnEdgeAndConnections  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:1057)
 
 ulong64 __cdecl
-bfx::GetUpperLimitOnBytesRequiredForNodesOnEdgeAndConnections
-          (Edge *param_1,Area *param_2,Area *param_3)
+bfx::GetUpperLimitOnBytesRequiredForNodesOnEdgeAndConnections(Edge *pEdge,Area *pArea1,Area *pArea2)
 
 {
-  return (((ulonglong)(((param_2->m_flags).m_flags1 & 0x7f) * 3) +
-          (ulonglong)(((param_3->m_flags).m_flags1 & 0x7f) * 3)) * 0x10 + 0x38) *
-         (ulonglong)(param_1->m_flags2 >> 0x18 & 7);
+  return (((ulonglong)(((pArea1->m_flags).m_flags1 & 0x7f) * 3) +
+          (ulonglong)(((pArea2->m_flags).m_flags1 & 0x7f) * 3)) * 0x10 + 0x38) *
+         (ulonglong)(pEdge->m_flags2 >> 0x18 & 7);
 }
 
 
 // 142A94020  SubdivLenData  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:1082)
 
-SubdivLenData * __thiscall bfx::SubdivLenData::SubdivLenData(SubdivLenData *this,float param_1)
+SubdivLenData * __thiscall bfx::SubdivLenData::SubdivLenData(SubdivLenData *this,float layerRadius)
 
 {
-  this->m_twoSubdivsLenSq = param_1 * param_1 * 100.0;
-  this->m_threeSubdivsLenSq = param_1 * param_1 * 10000.0;
+  this->m_twoSubdivsLenSq = layerRadius * layerRadius * 100.0;
+  this->m_threeSubdivsLenSq = layerRadius * layerRadius * 10000.0;
   return this;
 }
 
 
 // 142A99CD0  ProcessXGraphForAreaStage1  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:1094)
 
-void __cdecl bfx::ProcessXGraphForAreaStage1(Area *param_1)
+void __cdecl bfx::ProcessXGraphForAreaStage1(Area *pArea)
 
 {
   int iVar1;
   
   iVar1 = 0;
-  if (((param_1->m_flags).m_flags1 & 0x7f) != 0) {
+  if (((pArea->m_flags).m_flags1 & 0x7f) != 0) {
     do {
-      if ((&param_1[1].m_pProxy)[(longlong)iVar1 * 4] != (AreaProxy *)0x0) {
-        *(undefined4 *)(&param_1[1].m_pSearchParent + (longlong)iVar1 * 4) = 0xffffff;
+      if ((&pArea[1].m_pProxy)[(longlong)iVar1 * 4] != (AreaProxy *)0x0) {
+        *(undefined4 *)(&pArea[1].m_pSearchParent + (longlong)iVar1 * 4) = 0xffffff;
       }
       iVar1 = iVar1 + 1;
-    } while (iVar1 < (int)((param_1->m_flags).m_flags1 & 0x7f));
+    } while (iVar1 < (int)((pArea->m_flags).m_flags1 & 0x7f));
   }
   return;
 }
@@ -3734,7 +3732,8 @@ void __cdecl bfx::ProcessXGraphForAreaStage1(Area *param_1)
 
 // 142A99D20  ProcessXGraphForAreaStage2  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:1114)
 
-void __cdecl bfx::ProcessXGraphForAreaStage2(Area *param_1,SubdivLenData *param_2,int *param_3)
+void __cdecl
+bfx::ProcessXGraphForAreaStage2(Area *pArea,SubdivLenData *subdivLenData,int *xnodeIndex)
 
 {
   float fVar1;
@@ -3749,12 +3748,12 @@ void __cdecl bfx::ProcessXGraphForAreaStage2(Area *param_1,SubdivLenData *param_
   EdgeCursor local_18;
   
   local_28.m_i = 0;
-  local_28.m_pArea = param_1;
-  if (((param_1->m_flags).m_flags1 & 0x7f) != 0) {
+  local_28.m_pArea = pArea;
+  if (((pArea->m_flags).m_flags1 & 0x7f) != 0) {
     do {
       lVar6 = (longlong)local_28.m_i;
-      if (((&param_1[1].m_pProxy)[lVar6 * 4] != (AreaProxy *)0x0) &&
-         ((*(uint *)(&param_1[1].m_pSearchParent + lVar6 * 4) >> 0x1b & 1) == 0)) {
+      if (((&pArea[1].m_pProxy)[lVar6 * 4] != (AreaProxy *)0x0) &&
+         ((*(uint *)(&pArea[1].m_pSearchParent + lVar6 * 4) >> 0x1b & 1) == 0)) {
         EdgeCursor::GetSibling(&local_28,&local_18);
         if (local_18.m_pArea == (Area *)0x0) {
           ppAVar8 = (Area **)&DAT_00000018;
@@ -3762,15 +3761,15 @@ void __cdecl bfx::ProcessXGraphForAreaStage2(Area *param_1,SubdivLenData *param_
         else {
           ppAVar8 = &local_18.m_pArea[1].m_pSearchParent + (longlong)local_18.m_i * 4;
         }
-        *(uint *)(&param_1[1].m_pSearchParent + lVar6 * 4) =
-             *(uint *)(&param_1[1].m_pSearchParent + lVar6 * 4) ^
-             (*param_3 ^ *(uint *)(&param_1[1].m_pSearchParent + lVar6 * 4)) & 0xffffff;
-        *(uint *)ppAVar8 = *(uint *)ppAVar8 ^ (*(uint *)ppAVar8 ^ *param_3) & 0xffffff;
-        *(uint *)(&param_1[1].m_pSearchParent + lVar6 * 4) =
-             *(uint *)(&param_1[1].m_pSearchParent + lVar6 * 4) | 0x8000000;
+        *(uint *)(&pArea[1].m_pSearchParent + lVar6 * 4) =
+             *(uint *)(&pArea[1].m_pSearchParent + lVar6 * 4) ^
+             (*xnodeIndex ^ *(uint *)(&pArea[1].m_pSearchParent + lVar6 * 4)) & 0xffffff;
+        *(uint *)ppAVar8 = *(uint *)ppAVar8 ^ (*(uint *)ppAVar8 ^ *xnodeIndex) & 0xffffff;
+        *(uint *)(&pArea[1].m_pSearchParent + lVar6 * 4) =
+             *(uint *)(&pArea[1].m_pSearchParent + lVar6 * 4) | 0x8000000;
         *(uint *)ppAVar8 = *(uint *)ppAVar8 | 0x8000000;
-        *(uint *)(&param_1[1].m_pSearchParent + lVar6 * 4) =
-             *(uint *)(&param_1[1].m_pSearchParent + lVar6 * 4) | 0x10000000;
+        *(uint *)(&pArea[1].m_pSearchParent + lVar6 * 4) =
+             *(uint *)(&pArea[1].m_pSearchParent + lVar6 * 4) | 0x10000000;
         lVar7 = (longlong)local_28.m_i;
         lVar4 = (longlong)
                 ((local_28.m_i + 1) % (int)(((local_28.m_pArea)->m_flags).m_flags1 & 0x7f));
@@ -3781,22 +3780,22 @@ void __cdecl bfx::ProcessXGraphForAreaStage2(Area *param_1,SubdivLenData *param_
         fVar3 = *(float *)(&local_28.m_pArea[1].m_pFirstLink + lVar4 * 4) -
                 *(float *)(&local_28.m_pArea[1].m_pFirstLink + lVar7 * 4);
         fVar1 = fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3;
-        if (param_2->m_twoSubdivsLenSq <= fVar1) {
-          iVar5 = (param_2->m_threeSubdivsLenSq <= fVar1) + 2;
+        if (subdivLenData->m_twoSubdivsLenSq <= fVar1) {
+          iVar5 = (subdivLenData->m_threeSubdivsLenSq <= fVar1) + 2;
         }
         else {
           iVar5 = 1;
         }
-        *(uint *)(&param_1[1].m_pSearchParent + lVar6 * 4) =
-             *(uint *)(&param_1[1].m_pSearchParent + lVar6 * 4) & 0xf8ffffff;
-        *(uint *)(&param_1[1].m_pSearchParent + lVar6 * 4) =
-             *(uint *)(&param_1[1].m_pSearchParent + lVar6 * 4) | iVar5 << 0x18;
+        *(uint *)(&pArea[1].m_pSearchParent + lVar6 * 4) =
+             *(uint *)(&pArea[1].m_pSearchParent + lVar6 * 4) & 0xf8ffffff;
+        *(uint *)(&pArea[1].m_pSearchParent + lVar6 * 4) =
+             *(uint *)(&pArea[1].m_pSearchParent + lVar6 * 4) | iVar5 << 0x18;
         *(uint *)ppAVar8 = *(uint *)ppAVar8 & 0xf8ffffff | iVar5 << 0x18;
-        *param_3 = *param_3 + iVar5;
-        param_1 = local_28.m_pArea;
+        *xnodeIndex = *xnodeIndex + iVar5;
+        pArea = local_28.m_pArea;
       }
       local_28.m_i = local_28.m_i + 1;
-    } while (local_28.m_i < (int)((param_1->m_flags).m_flags1 & 0x7f));
+    } while (local_28.m_i < (int)((pArea->m_flags).m_flags1 & 0x7f));
   }
   return;
 }
@@ -3807,7 +3806,7 @@ void __cdecl bfx::ProcessXGraphForAreaStage2(Area *param_1,SubdivLenData *param_
 // global MEM_XGRAPH 1564a4db0 HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::XGraphImpl::ProcessXGraphForAreaStage3(XGraphImpl *this,Area *param_1)
+void __thiscall bfx::XGraphImpl::ProcessXGraphForAreaStage3(XGraphImpl *this,Area *pArea)
 
 {
   char **ppcVar1;
@@ -3829,7 +3828,7 @@ void __thiscall bfx::XGraphImpl::ProcessXGraphForAreaStage3(XGraphImpl *this,Are
   AreaProxy **ppAVar16;
   ulonglong uVar17;
   Area *pAVar18;
-  uint uVar19;
+  uint srcSubdivIndex;
   uint local_res10 [2];
   uint local_res18;
   AreaProxy **local_res20;
@@ -3837,9 +3836,9 @@ void __thiscall bfx::XGraphImpl::ProcessXGraphForAreaStage3(XGraphImpl *this,Are
   EdgeCursor local_48;
   
   local_58.m_i = 0;
-  pAVar18 = param_1;
-  local_58.m_pArea = param_1;
-  if (((param_1->m_flags).m_flags1 & 0x7f) != 0) {
+  pAVar18 = pArea;
+  local_58.m_pArea = pArea;
+  if (((pArea->m_flags).m_flags1 & 0x7f) != 0) {
     do {
       ppAVar16 = &pAVar18->m_pProxy + (longlong)local_58.m_i * 4;
       lVar5 = (longlong)ppAVar16[9];
@@ -3889,7 +3888,7 @@ void __thiscall bfx::XGraphImpl::ProcessXGraphForAreaStage3(XGraphImpl *this,Are
           this->m_pCur = pcVar7;
         }
         local_res18 = *(byte *)((longlong)ppAVar16 + 99) & 7;
-        uVar19 = 0;
+        srcSubdivIndex = 0;
         if ((*(byte *)((longlong)ppAVar16 + 99) & 7) != 0) {
           do {
             pcVar7 = this->m_pCur;
@@ -3898,7 +3897,7 @@ void __thiscall bfx::XGraphImpl::ProcessXGraphForAreaStage3(XGraphImpl *this,Are
               pXVar15 = (XNode *)0x0;
             }
             else {
-              *(Area **)pcVar7 = param_1;
+              *(Area **)pcVar7 = pArea;
               uVar12 = local_58.m_i & 0x7f;
               *(longlong *)(pcVar7 + 8) = lVar5;
               pcVar7[0x10] = '\0';
@@ -3926,20 +3925,20 @@ void __thiscall bfx::XGraphImpl::ProcessXGraphForAreaStage3(XGraphImpl *this,Are
               pcVar7[0x26] = '\0';
               pcVar7[0x27] = '\0';
               uVar4 = *(uint *)(pcVar7 + 0x30);
-              uVar6 = ((uVar19 & 7) << 7 | local_48.m_i & 0x7fU) << 7;
+              uVar6 = ((srcSubdivIndex & 7) << 7 | local_48.m_i & 0x7fU) << 7;
               *(uint *)(pcVar7 + 0x30) = uVar6 | uVar4 & 0xfff60000 | uVar12;
-              if ((((param_1->m_flags).m_flags1 >> 0x1d & 1) != 0) ||
+              if ((((pArea->m_flags).m_flags1 >> 0x1d & 1) != 0) ||
                  (uVar8 = 0, (*(uint *)(lVar5 + 0x38) >> 0x1d & 1) != 0)) {
                 uVar8 = 0x20000;
               }
               *(uint *)(pcVar7 + 0x30) = uVar6 | uVar4 & 0xfff40000 | uVar12 | uVar8;
-              if ((((param_1->m_flags).m_flags1 >> 0x1c & 1) != 0) ||
+              if ((((pArea->m_flags).m_flags1 >> 0x1c & 1) != 0) ||
                  (uVar9 = 0, (*(uint *)(lVar5 + 0x38) >> 0x1c & 1) != 0)) {
                 uVar9 = 0x40000;
               }
               *(uint *)(pcVar7 + 0x30) = uVar6 | uVar4 & 0xfff00000 | uVar12 | uVar8 | uVar9;
-              *(uint *)(pcVar7 + 0x28) = *(uint *)(lVar5 + 0x44) | (param_1->m_flags).m_flags4;
-              *(uint *)(pcVar7 + 0x2c) = *(uint *)(lVar5 + 0x34) | param_1->m_usageFlags;
+              *(uint *)(pcVar7 + 0x28) = *(uint *)(lVar5 + 0x44) | (pArea->m_flags).m_flags4;
+              *(uint *)(pcVar7 + 0x2c) = *(uint *)(lVar5 + 0x34) | pArea->m_usageFlags;
               pXVar15 = (XNode *)this->m_pCur;
             }
             iVar13 = (this->m_nodeMap).m_size;
@@ -3967,13 +3966,13 @@ void __thiscall bfx::XGraphImpl::ProcessXGraphForAreaStage3(XGraphImpl *this,Are
             local_res10[0] = 0;
             (this->m_nodeMap).m_size = iVar13 + 1;
             this->m_pCur = this->m_pCur + 0x38;
-            AddConnections(this,&local_58,uVar19,&this->m_pCur,local_res10);
-            AddConnections(this,&local_48,uVar19,&this->m_pCur,local_res10);
+            AddConnections(this,&local_58,srcSubdivIndex,&this->m_pCur,local_res10);
+            AddConnections(this,&local_48,srcSubdivIndex,&this->m_pCur,local_res10);
             *(uint *)(pcVar7 + 0x10) = *(uint *)(pcVar7 + 0x10) & 0xfffff000;
-            uVar19 = uVar19 + 1;
+            srcSubdivIndex = srcSubdivIndex + 1;
             *(uint *)(pcVar7 + 0x10) = *(uint *)(pcVar7 + 0x10) | local_res10[0] & 0xfff;
             ppAVar16 = local_res20;
-          } while ((int)uVar19 < (int)local_res18);
+          } while ((int)srcSubdivIndex < (int)local_res18);
         }
         if (local_48.m_pArea == (Area *)0x0) {
           ppAVar10 = (Area **)&DAT_00000018;
@@ -3994,18 +3993,18 @@ void __thiscall bfx::XGraphImpl::ProcessXGraphForAreaStage3(XGraphImpl *this,Are
 
 // 142A969A0  ConnectXNode  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:1212)
 
-void __cdecl bfx::ConnectXNode(XNode *param_1,Array<bfx::XNode_*> *param_2)
+void __cdecl bfx::ConnectXNode(XNode *pNode,Array<bfx::XNode_*> *nodeMap)
 
 {
   undefined4 uVar1;
   Area **ppAVar2;
   XNode *pXVar3;
   
-  pXVar3 = param_1 + 1;
+  pXVar3 = pNode + 1;
   ppAVar2 = &pXVar3->m_pAreaA;
-  for (; pXVar3 < (XNode *)(ppAVar2 + param_1->m_numConnections * 2);
+  for (; pXVar3 < (XNode *)(ppAVar2 + pNode->m_numConnections * 2);
       pXVar3 = (XNode *)&pXVar3->field_0x10) {
-    pXVar3->m_pAreaA = (Area *)param_2->m_data[*(int *)&pXVar3->m_pAreaA];
+    pXVar3->m_pAreaA = (Area *)nodeMap->m_data[*(int *)&pXVar3->m_pAreaA];
   }
   return;
 }
@@ -4013,7 +4012,7 @@ void __cdecl bfx::ConnectXNode(XNode *param_1,Array<bfx::XNode_*> *param_2)
 
 // 142A96200  BackConnectXNode  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:1227)
 
-void __cdecl bfx::BackConnectXNode(XNode *param_1)
+void __cdecl bfx::BackConnectXNode(XNode *pNode)
 
 {
   undefined4 uVar1;
@@ -4026,10 +4025,10 @@ void __cdecl bfx::BackConnectXNode(XNode *param_1)
   AreaFlags *pAVar8;
   XNode *pXVar9;
   
-  pXVar9 = param_1 + 1;
+  pXVar9 = pNode + 1;
   ppAVar3 = &pXVar9->m_pAreaA;
   do {
-    if ((XNode *)(ppAVar3 + param_1->m_numConnections * 2) <= pXVar9) {
+    if ((XNode *)(ppAVar3 + pNode->m_numConnections * 2) <= pXVar9) {
       return;
     }
     pAVar4 = &pXVar9->m_pAreaA->m_flags;
@@ -4037,14 +4036,14 @@ void __cdecl bfx::BackConnectXNode(XNode *param_1)
     pAVar8 = pAVar4;
     if (pAVar4 < pAVar6) {
       do {
-        if (*(XNode **)pAVar8 == param_1) goto LAB_142a962bf;
+        if (*(XNode **)pAVar8 == pNode) goto LAB_142a962bf;
         pAVar8 = pAVar8 + 1;
       } while (pAVar8 < pAVar6);
       for (; pAVar4 < pAVar6; pAVar4 = pAVar4 + 1) {
         lVar2._0_4_ = pAVar4->m_flags1;
         lVar2._4_4_ = pAVar4->m_flags2;
         if (lVar2 == 0) {
-          *(XNode **)pAVar4 = param_1;
+          *(XNode **)pAVar4 = pNode;
           uVar5 = *(uint *)&pXVar9->m_pAreaB & 0xfffff;
           uVar7 = 0xfffff;
           if (uVar5 < 0xfffff) {
@@ -4067,7 +4066,7 @@ LAB_142a962bf:
 
 // 142A95F20  AddXGraphForAreas  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:1253)
 
-void __thiscall bfx::XGraphImpl::AddXGraphForAreas(XGraphImpl *this,Array<bfx::Area_*> *param_1)
+void __thiscall bfx::XGraphImpl::AddXGraphForAreas(XGraphImpl *this,Array<bfx::Area_*> *newAreas)
 
 {
   undefined4 uVar1;
@@ -4090,12 +4089,12 @@ void __thiscall bfx::XGraphImpl::AddXGraphForAreas(XGraphImpl *this,Array<bfx::A
   SubdivLenData local_res18 [2];
   
   if (this->m_dirty == false) {
-    iVar7 = param_1->m_size;
+    iVar7 = newAreas->m_size;
     iVar11 = 0;
     iVar13 = iVar11;
     if (0 < iVar7) {
       do {
-        pAVar2 = param_1->m_data[iVar13];
+        pAVar2 = newAreas->m_data[iVar13];
         iVar7 = iVar11;
         if (((pAVar2->m_flags).m_flags1 & 0x7f) != 0) {
           do {
@@ -4105,7 +4104,7 @@ void __thiscall bfx::XGraphImpl::AddXGraphForAreas(XGraphImpl *this,Array<bfx::A
             iVar7 = iVar7 + 1;
           } while (iVar7 < (int)((pAVar2->m_flags).m_flags1 & 0x7f));
         }
-        iVar7 = param_1->m_size;
+        iVar7 = newAreas->m_size;
         iVar13 = iVar13 + 1;
       } while (iVar13 < iVar7);
     }
@@ -4119,17 +4118,17 @@ void __thiscall bfx::XGraphImpl::AddXGraphForAreas(XGraphImpl *this,Array<bfx::A
     iVar13 = iVar11;
     if (0 < iVar7) {
       do {
-        ProcessXGraphForAreaStage2(param_1->m_data[iVar13],local_res18,local_res8);
-        iVar7 = param_1->m_size;
+        ProcessXGraphForAreaStage2(newAreas->m_data[iVar13],local_res18,local_res8);
+        iVar7 = newAreas->m_size;
         iVar13 = iVar13 + 1;
       } while (iVar13 < iVar7);
     }
     iVar13 = local_res8[0];
     if (0 < iVar7) {
       do {
-        ProcessXGraphForAreaStage3(this,param_1->m_data[iVar11]);
+        ProcessXGraphForAreaStage3(this,newAreas->m_data[iVar11]);
         iVar11 = iVar11 + 1;
-      } while (iVar11 < param_1->m_size);
+      } while (iVar11 < newAreas->m_size);
     }
     lVar12 = (longlong)iVar13;
     lVar15 = lVar16;
@@ -4212,98 +4211,98 @@ void __thiscall bfx::XGraphImpl::Rebuild(XGraphImpl *this)
   NavGraph *pNVar3;
   int *piVar4;
   XNode *pXVar5;
-  HalfLink *pHVar6;
-  NavLayer *pNVar7;
+  HalfLink *pHLink;
+  NavLayer *pNVar6;
+  longlong *ptr;
+  Area *pAVar7;
   longlong *plVar8;
-  Area *pAVar9;
-  longlong *plVar10;
-  int iVar11;
-  longlong lVar12;
-  longlong *plVar13;
+  int iVar9;
+  longlong lVar10;
+  longlong *plVar11;
+  NavGraph **ppNVar12;
+  NavGraph **ppNVar13;
   NavGraph **ppNVar14;
-  NavGraph **ppNVar15;
-  NavGraph **ppNVar16;
-  int iVar17;
+  int iVar15;
+  int iVar16;
+  XNode *pXVar17;
   int iVar18;
-  XNode *pXVar19;
+  bfxMemTag tag;
+  int iVar19;
   int iVar20;
-  bfxMemTag bVar21;
-  int iVar22;
-  int iVar23;
-  float fVar24;
-  float fVar25;
+  float fVar21;
+  float fVar22;
   int local_res10 [2];
   SubdivLenData local_res18;
   NavLayerCC local_a8;
   Array<bfx::NavGraph_*> local_98;
   ActiveAreasCursor local_80;
   
-  fVar24 = GetScale(this->m_pInstance);
-  fVar25 = 100.0;
-  this->m_conversionScale = 100.0 / fVar24;
+  fVar21 = GetScale(this->m_pInstance);
+  fVar22 = 100.0;
+  this->m_conversionScale = 100.0 / fVar21;
   Clear(this);
   local_a8.m_layer = this->m_pNavLayer;
   local_a8.m_i = -1;
   NavLayerCC::IncToNextValid(&local_a8);
-  ppNVar16 = (NavGraph **)0x0;
-  iVar22 = 0;
+  ppNVar14 = (NavGraph **)0x0;
+  iVar19 = 0;
   if (local_a8.m_i < ((local_a8.m_layer)->m_graphs).m_endGraphIndex) {
 LAB_142a9a460:
-    iVar18 = local_a8.m_i;
-    pNVar7 = local_a8.m_layer;
-    iVar11 = ((local_a8.m_layer)->m_graphs).m_graphs.m_size;
-    if (iVar11 <= local_a8.m_i) {
+    iVar16 = local_a8.m_i;
+    pNVar6 = local_a8.m_layer;
+    iVar9 = ((local_a8.m_layer)->m_graphs).m_graphs.m_size;
+    if (iVar9 <= local_a8.m_i) {
       local_98.m_flags = (uint)(byte)(undefined1)MEM_BFXSYSTEM;
       local_98.m_data = (NavGraph **)0x0;
       local_98.m_size = 0;
       local_98.m_cap = 0;
-      iVar17 = 1;
+      iVar15 = 1;
       if (1 < local_a8.m_i) {
-        iVar17 = local_a8.m_i;
+        iVar15 = local_a8.m_i;
       }
-      iVar17 = iVar17 * 2;
-      if (iVar17 < 1) {
-        iVar20 = iVar22;
-        iVar23 = 0;
-        if (iVar17 < 0) {
-          iVar20 = iVar17;
+      iVar15 = iVar15 * 2;
+      if (iVar15 < 1) {
+        iVar18 = iVar19;
+        iVar20 = 0;
+        if (iVar15 < 0) {
+          iVar18 = iVar15;
         }
       }
       else {
-        Array<bfx::NavGraph_*>::expand_cap(&local_98,iVar17);
-        iVar20 = iVar17;
-        iVar23 = local_98.m_cap;
+        Array<bfx::NavGraph_*>::expand_cap(&local_98,iVar15);
+        iVar18 = iVar15;
+        iVar20 = local_98.m_cap;
       }
-      ppNVar14 = ppNVar16;
-      if (0 < iVar11) {
+      ppNVar12 = ppNVar14;
+      if (0 < iVar9) {
         do {
-          local_98.m_data[(longlong)ppNVar14] =
-               (pNVar7->m_graphs).m_graphs.m_data[(longlong)ppNVar14];
-          ppNVar14 = (NavGraph **)((longlong)ppNVar14 + 1);
-        } while ((longlong)ppNVar14 < (longlong)iVar11);
+          local_98.m_data[(longlong)ppNVar12] =
+               (pNVar6->m_graphs).m_graphs.m_data[(longlong)ppNVar12];
+          ppNVar12 = (NavGraph **)((longlong)ppNVar12 + 1);
+        } while ((longlong)ppNVar12 < (longlong)iVar9);
       }
-      if (iVar11 < iVar17) {
-        ppNVar14 = local_98.m_data + iVar11;
-        for (lVar12 = (longlong)(iVar17 - iVar11); lVar12 != 0; lVar12 = lVar12 + -1) {
-          *ppNVar14 = (NavGraph *)0x0;
-          ppNVar14 = ppNVar14 + 1;
+      if (iVar9 < iVar15) {
+        ppNVar12 = local_98.m_data + iVar9;
+        for (lVar10 = (longlong)(iVar15 - iVar9); lVar10 != 0; lVar10 = lVar10 + -1) {
+          *ppNVar12 = (NavGraph *)0x0;
+          ppNVar12 = ppNVar12 + 1;
         }
       }
-      ppNVar14 = (pNVar7->m_graphs).m_graphs.m_data;
-      (pNVar7->m_graphs).m_graphs.m_data = local_98.m_data;
-      (pNVar7->m_graphs).m_graphs.m_size = iVar20;
-      (pNVar7->m_graphs).m_graphs.m_cap = iVar23;
-      if ((ppNVar14 != (NavGraph **)0x0) && ((local_98.m_flags >> 8 & 1) == 0)) {
+      ppNVar12 = (pNVar6->m_graphs).m_graphs.m_data;
+      (pNVar6->m_graphs).m_graphs.m_data = local_98.m_data;
+      (pNVar6->m_graphs).m_graphs.m_size = iVar18;
+      (pNVar6->m_graphs).m_graphs.m_cap = iVar20;
+      if ((ppNVar12 != (NavGraph **)0x0) && ((local_98.m_flags >> 8 & 1) == 0)) {
         pMVar2 = g_pCurInstance->m_pMemoryManager;
         if (pMVar2->m_debugFlags == 0) {
           (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
         }
         else {
-          MemoryManager::Free(pMVar2,ppNVar14);
+          MemoryManager::Free(pMVar2,ppNVar12);
         }
       }
     }
-    pNVar3 = (pNVar7->m_graphs).m_graphs.m_data[iVar18];
+    pNVar3 = (pNVar6->m_graphs).m_graphs.m_data[iVar16];
     local_80.m_staticCC.m_pCur = pNVar3->m_pAreaBuf;
     local_80.m_staticCC.m_areasAllocatedInNavGraph = &pNVar3->m_allocatedAreasOwned;
     local_80.m_staticCC.m_pEnd =
@@ -4316,29 +4315,29 @@ LAB_142a9a460:
     local_80.m_staticCC.m_cc.m_pArray = local_80.m_staticCC.m_areasAllocatedInNavGraph;
     ActiveAreasCursor::InitDynCC(&local_80);
     do {
-      pAVar9 = (Area *)local_80.m_staticCC.m_pCur;
+      pAVar7 = (Area *)local_80.m_staticCC.m_pCur;
       if (local_80.m_staticCC.m_pEnd <= local_80.m_staticCC.m_pCur) {
         if ((local_80.m_staticCC.m_cc.m_pArray)->m_size <= local_80.m_staticCC.m_cc.m_i)
         goto LAB_142a9a5fc;
         if (local_80.m_staticCC.m_pEnd <= local_80.m_staticCC.m_pCur) {
-          pAVar9 = (local_80.m_staticCC.m_cc.m_pArray)->m_data[local_80.m_staticCC.m_cc.m_i];
+          pAVar7 = (local_80.m_staticCC.m_cc.m_pArray)->m_data[local_80.m_staticCC.m_cc.m_i];
         }
       }
-      piVar4 = (int *)(pAVar9->m_dynAreaData).m_data;
-      if (((piVar4 == (int *)0x0) || (pAVar9 = local_80.m_dynCC.m_pCurDynArea, *piVar4 == 0)) &&
-         (pAVar9 = (Area *)local_80.m_staticCC.m_pCur,
+      piVar4 = (int *)(pAVar7->m_dynAreaData).m_data;
+      if (((piVar4 == (int *)0x0) || (pAVar7 = local_80.m_dynCC.m_pCurDynArea, *piVar4 == 0)) &&
+         (pAVar7 = (Area *)local_80.m_staticCC.m_pCur,
          local_80.m_staticCC.m_pEnd <= local_80.m_staticCC.m_pCur)) {
-        pAVar9 = (local_80.m_staticCC.m_cc.m_pArray)->m_data[local_80.m_staticCC.m_cc.m_i];
+        pAVar7 = (local_80.m_staticCC.m_cc.m_pArray)->m_data[local_80.m_staticCC.m_cc.m_i];
       }
-      ppNVar14 = ppNVar16;
-      if (((pAVar9->m_flags).m_flags1 & 0x7f) != 0) {
+      ppNVar12 = ppNVar14;
+      if (((pAVar7->m_flags).m_flags1 & 0x7f) != 0) {
         do {
-          iVar11 = (int)ppNVar14;
-          if ((&pAVar9[1].m_pProxy)[(longlong)iVar11 * 4] != (AreaProxy *)0x0) {
-            *(undefined4 *)(&pAVar9[1].m_pSearchParent + (longlong)iVar11 * 4) = 0xffffff;
+          iVar9 = (int)ppNVar12;
+          if ((&pAVar7[1].m_pProxy)[(longlong)iVar9 * 4] != (AreaProxy *)0x0) {
+            *(undefined4 *)(&pAVar7[1].m_pSearchParent + (longlong)iVar9 * 4) = 0xffffff;
           }
-          ppNVar14 = (NavGraph **)(ulonglong)(iVar11 + 1U);
-        } while ((int)(iVar11 + 1U) < (int)((pAVar9->m_flags).m_flags1 & 0x7f));
+          ppNVar12 = (NavGraph **)(ulonglong)(iVar9 + 1U);
+        } while ((int)(iVar9 + 1U) < (int)((pAVar7->m_flags).m_flags1 & 0x7f));
       }
       ActiveAreasCursor::operator++(&local_80);
     } while( true );
@@ -4350,64 +4349,64 @@ LAB_142a9a619:
   local_res18.m_twoSubdivsLenSq = ((local_a8.m_layer)->m_shapeDat).m_radius;
   local_res18.m_twoSubdivsLenSq = local_res18.m_twoSubdivsLenSq * local_res18.m_twoSubdivsLenSq;
   local_res18.m_threeSubdivsLenSq = local_res18.m_twoSubdivsLenSq * 10000.0;
-  local_res18.m_twoSubdivsLenSq = local_res18.m_twoSubdivsLenSq * fVar25;
+  local_res18.m_twoSubdivsLenSq = local_res18.m_twoSubdivsLenSq * fVar22;
   NavLayerCC::IncToNextValid(&local_a8);
   if (local_a8.m_i < ((local_a8.m_layer)->m_graphs).m_endGraphIndex) {
 LAB_142a9a66d:
-    iVar18 = local_a8.m_i;
-    pNVar7 = local_a8.m_layer;
-    iVar11 = ((local_a8.m_layer)->m_graphs).m_graphs.m_size;
-    if (iVar11 <= local_a8.m_i) {
-      iVar17 = 1;
+    iVar16 = local_a8.m_i;
+    pNVar6 = local_a8.m_layer;
+    iVar9 = ((local_a8.m_layer)->m_graphs).m_graphs.m_size;
+    if (iVar9 <= local_a8.m_i) {
+      iVar15 = 1;
       if (1 < local_a8.m_i) {
-        iVar17 = local_a8.m_i;
+        iVar15 = local_a8.m_i;
       }
-      iVar17 = iVar17 * 2;
-      if (iVar17 < 1) {
-        ppNVar14 = ppNVar16;
-        iVar20 = iVar22;
-        iVar23 = iVar22;
-        if (iVar17 < 0) {
-          ppNVar14 = (NavGraph **)0x0;
-          iVar20 = iVar17;
+      iVar15 = iVar15 * 2;
+      if (iVar15 < 1) {
+        ppNVar12 = ppNVar14;
+        iVar18 = iVar19;
+        iVar20 = iVar19;
+        if (iVar15 < 0) {
+          ppNVar12 = (NavGraph **)0x0;
+          iVar18 = iVar15;
         }
       }
       else {
-        ppNVar14 = MemoryManager::MallocWrapper
-                             (g_pCurInstance->m_pMemoryManager,(longlong)iVar17 << 3,
+        ppNVar12 = MemoryManager::MallocWrapper
+                             (g_pCurInstance->m_pMemoryManager,(longlong)iVar15 << 3,
                               (uint)(byte)(undefined1)MEM_BFXSYSTEM);
-        iVar20 = iVar17;
-        iVar23 = iVar17;
+        iVar18 = iVar15;
+        iVar20 = iVar15;
       }
-      ppNVar15 = ppNVar16;
-      if (0 < iVar11) {
+      ppNVar13 = ppNVar14;
+      if (0 < iVar9) {
         do {
-          ppNVar14[(longlong)ppNVar15] = (pNVar7->m_graphs).m_graphs.m_data[(longlong)ppNVar15];
-          ppNVar15 = (NavGraph **)((longlong)ppNVar15 + 1);
-        } while ((longlong)ppNVar15 < (longlong)iVar11);
+          ppNVar12[(longlong)ppNVar13] = (pNVar6->m_graphs).m_graphs.m_data[(longlong)ppNVar13];
+          ppNVar13 = (NavGraph **)((longlong)ppNVar13 + 1);
+        } while ((longlong)ppNVar13 < (longlong)iVar9);
       }
-      if (iVar11 < iVar17) {
-        ppNVar15 = ppNVar14 + iVar11;
-        for (lVar12 = (longlong)(iVar17 - iVar11); lVar12 != 0; lVar12 = lVar12 + -1) {
-          *ppNVar15 = (NavGraph *)0x0;
-          ppNVar15 = ppNVar15 + 1;
+      if (iVar9 < iVar15) {
+        ppNVar13 = ppNVar12 + iVar9;
+        for (lVar10 = (longlong)(iVar15 - iVar9); lVar10 != 0; lVar10 = lVar10 + -1) {
+          *ppNVar13 = (NavGraph *)0x0;
+          ppNVar13 = ppNVar13 + 1;
         }
       }
-      ppNVar15 = (pNVar7->m_graphs).m_graphs.m_data;
-      (pNVar7->m_graphs).m_graphs.m_data = ppNVar14;
-      (pNVar7->m_graphs).m_graphs.m_size = iVar20;
-      (pNVar7->m_graphs).m_graphs.m_cap = iVar23;
-      if (ppNVar15 != (NavGraph **)0x0) {
+      ppNVar13 = (pNVar6->m_graphs).m_graphs.m_data;
+      (pNVar6->m_graphs).m_graphs.m_data = ppNVar12;
+      (pNVar6->m_graphs).m_graphs.m_size = iVar18;
+      (pNVar6->m_graphs).m_graphs.m_cap = iVar20;
+      if (ppNVar13 != (NavGraph **)0x0) {
         pMVar2 = g_pCurInstance->m_pMemoryManager;
         if (pMVar2->m_debugFlags == 0) {
           (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
         }
         else {
-          MemoryManager::Free(pMVar2,ppNVar15);
+          MemoryManager::Free(pMVar2,ppNVar13);
         }
       }
     }
-    pNVar3 = (pNVar7->m_graphs).m_graphs.m_data[iVar18];
+    pNVar3 = (pNVar6->m_graphs).m_graphs.m_data[iVar16];
     local_80.m_staticCC.m_pCur = pNVar3->m_pAreaBuf;
     local_80.m_staticCC.m_areasAllocatedInNavGraph = &pNVar3->m_allocatedAreasOwned;
     local_80.m_staticCC.m_pEnd =
@@ -4420,58 +4419,58 @@ LAB_142a9a66d:
     local_80.m_staticCC.m_cc.m_pArray = local_80.m_staticCC.m_areasAllocatedInNavGraph;
     ActiveAreasCursor::InitDynCC(&local_80);
     do {
-      pAVar9 = (Area *)local_80.m_staticCC.m_pCur;
+      pAVar7 = (Area *)local_80.m_staticCC.m_pCur;
       if (local_80.m_staticCC.m_pEnd <= local_80.m_staticCC.m_pCur) {
         if ((local_80.m_staticCC.m_cc.m_pArray)->m_size <= local_80.m_staticCC.m_cc.m_i)
         goto LAB_142a9a7d7;
         if (local_80.m_staticCC.m_pEnd <= local_80.m_staticCC.m_pCur) {
-          pAVar9 = (local_80.m_staticCC.m_cc.m_pArray)->m_data[local_80.m_staticCC.m_cc.m_i];
+          pAVar7 = (local_80.m_staticCC.m_cc.m_pArray)->m_data[local_80.m_staticCC.m_cc.m_i];
         }
       }
-      piVar4 = (int *)(pAVar9->m_dynAreaData).m_data;
-      if (((piVar4 == (int *)0x0) || (pAVar9 = local_80.m_dynCC.m_pCurDynArea, *piVar4 == 0)) &&
-         (pAVar9 = (Area *)local_80.m_staticCC.m_pCur,
+      piVar4 = (int *)(pAVar7->m_dynAreaData).m_data;
+      if (((piVar4 == (int *)0x0) || (pAVar7 = local_80.m_dynCC.m_pCurDynArea, *piVar4 == 0)) &&
+         (pAVar7 = (Area *)local_80.m_staticCC.m_pCur,
          local_80.m_staticCC.m_pEnd <= local_80.m_staticCC.m_pCur)) {
-        pAVar9 = (local_80.m_staticCC.m_cc.m_pArray)->m_data[local_80.m_staticCC.m_cc.m_i];
+        pAVar7 = (local_80.m_staticCC.m_cc.m_pArray)->m_data[local_80.m_staticCC.m_cc.m_i];
       }
-      ProcessXGraphForAreaStage2(pAVar9,&local_res18,local_res10);
+      ProcessXGraphForAreaStage2(pAVar7,&local_res18,local_res10);
       ActiveAreasCursor::operator++(&local_80);
     } while( true );
   }
 LAB_142a9a7f0:
-  bVar21 = (bfxMemTag)(byte)(undefined1)MEM_XGRAPH;
-  plVar8 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,0x100,bVar21);
+  tag = (bfxMemTag)(byte)(undefined1)MEM_XGRAPH;
+  ptr = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,0x100,tag);
   local_a8.m_layer = this->m_pNavLayer;
   local_res10[0] = 0x20;
   local_a8.m_i = -1;
   NavLayerCC::IncToNextValid(&local_a8);
   if (((local_a8.m_layer)->m_graphs).m_endGraphIndex <= local_a8.m_i) {
 LAB_142a9ab1e:
-    iVar22 = 0;
+    iVar19 = 0;
     if (0 < (this->m_nodeMap).m_size) {
       do {
-        pXVar5 = (this->m_nodeMap).m_data[iVar22];
-        for (pXVar19 = pXVar5 + 1;
-            pXVar19 < (XNode *)(&pXVar5[1].m_pAreaA + pXVar5->m_numConnections * 2);
-            pXVar19 = (XNode *)&pXVar19->field_0x10) {
-          pXVar19->m_pAreaA = (Area *)(this->m_nodeMap).m_data[*(int *)&pXVar19->m_pAreaA];
+        pXVar5 = (this->m_nodeMap).m_data[iVar19];
+        for (pXVar17 = pXVar5 + 1;
+            pXVar17 < (XNode *)(&pXVar5[1].m_pAreaA + pXVar5->m_numConnections * 2);
+            pXVar17 = (XNode *)&pXVar17->field_0x10) {
+          pXVar17->m_pAreaA = (Area *)(this->m_nodeMap).m_data[*(int *)&pXVar17->m_pAreaA];
         }
-        iVar22 = iVar22 + 1;
-      } while (iVar22 < (this->m_nodeMap).m_size);
+        iVar19 = iVar19 + 1;
+      } while (iVar19 < (this->m_nodeMap).m_size);
     }
-    plVar10 = plVar8;
-    if (0 < (int)ppNVar16) {
+    plVar8 = ptr;
+    if (0 < (int)ppNVar14) {
       do {
-        for (pHVar6 = *(HalfLink **)(*plVar10 + 0x10); pHVar6 != (HalfLink *)0x0;
-            pHVar6 = pHVar6->m_pNext) {
-          CreateLinkChain(this,pHVar6);
+        for (pHLink = *(HalfLink **)(*plVar8 + 0x10); pHLink != (HalfLink *)0x0;
+            pHLink = pHLink->m_pNext) {
+          CreateLinkChain(this,pHLink);
         }
-        ppNVar16 = (NavGraph **)((longlong)ppNVar16 + -1);
-        plVar10 = plVar10 + 1;
-      } while (ppNVar16 != (NavGraph **)0x0);
+        ppNVar14 = (NavGraph **)((longlong)ppNVar14 + -1);
+        plVar8 = plVar8 + 1;
+      } while (ppNVar14 != (NavGraph **)0x0);
     }
     this->m_dirty = false;
-    if (plVar8 != (longlong *)0x0) {
+    if (ptr != (longlong *)0x0) {
       pMVar2 = g_pCurInstance->m_pMemoryManager;
       if (pMVar2->m_debugFlags == 0) {
                     /* WARNING: Could not recover jumptable at 0x000142a9ac10. Too many branches */
@@ -4479,65 +4478,65 @@ LAB_142a9ab1e:
         (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
         return;
       }
-      MemoryManager::Free(pMVar2,plVar8);
+      MemoryManager::Free(pMVar2,ptr);
     }
     return;
   }
 LAB_142a9a848:
-  iVar11 = local_a8.m_i;
-  pNVar7 = local_a8.m_layer;
-  iVar22 = ((local_a8.m_layer)->m_graphs).m_graphs.m_size;
-  if (iVar22 <= local_a8.m_i) {
-    iVar17 = 0;
-    iVar18 = 1;
+  iVar9 = local_a8.m_i;
+  pNVar6 = local_a8.m_layer;
+  iVar19 = ((local_a8.m_layer)->m_graphs).m_graphs.m_size;
+  if (iVar19 <= local_a8.m_i) {
+    iVar15 = 0;
+    iVar16 = 1;
     if (1 < local_a8.m_i) {
-      iVar18 = local_a8.m_i;
+      iVar16 = local_a8.m_i;
     }
-    iVar18 = iVar18 * 2;
-    if (iVar18 < 1) {
-      ppNVar14 = (NavGraph **)0x0;
-      iVar20 = iVar17;
-      if (iVar18 < 0) {
-        ppNVar14 = (NavGraph **)0x0;
-        iVar20 = iVar18;
+    iVar16 = iVar16 * 2;
+    if (iVar16 < 1) {
+      ppNVar12 = (NavGraph **)0x0;
+      iVar18 = iVar15;
+      if (iVar16 < 0) {
+        ppNVar12 = (NavGraph **)0x0;
+        iVar18 = iVar16;
       }
     }
     else {
-      ppNVar14 = MemoryManager::MallocWrapper
-                           (g_pCurInstance->m_pMemoryManager,(longlong)iVar18 << 3,
+      ppNVar12 = MemoryManager::MallocWrapper
+                           (g_pCurInstance->m_pMemoryManager,(longlong)iVar16 << 3,
                             (uint)(byte)(undefined1)MEM_BFXSYSTEM);
-      iVar20 = iVar18;
-      iVar17 = iVar18;
+      iVar18 = iVar16;
+      iVar15 = iVar16;
     }
-    lVar12 = 0;
-    if (0 < iVar22) {
+    lVar10 = 0;
+    if (0 < iVar19) {
       do {
-        ppNVar14[lVar12] = (pNVar7->m_graphs).m_graphs.m_data[lVar12];
-        lVar12 = lVar12 + 1;
-      } while (lVar12 < iVar22);
+        ppNVar12[lVar10] = (pNVar6->m_graphs).m_graphs.m_data[lVar10];
+        lVar10 = lVar10 + 1;
+      } while (lVar10 < iVar19);
     }
-    if (iVar22 < iVar18) {
-      ppNVar15 = ppNVar14 + iVar22;
-      for (lVar12 = (longlong)(iVar18 - iVar22); lVar12 != 0; lVar12 = lVar12 + -1) {
-        *ppNVar15 = (NavGraph *)0x0;
-        ppNVar15 = ppNVar15 + 1;
+    if (iVar19 < iVar16) {
+      ppNVar13 = ppNVar12 + iVar19;
+      for (lVar10 = (longlong)(iVar16 - iVar19); lVar10 != 0; lVar10 = lVar10 + -1) {
+        *ppNVar13 = (NavGraph *)0x0;
+        ppNVar13 = ppNVar13 + 1;
       }
     }
-    ppNVar15 = (pNVar7->m_graphs).m_graphs.m_data;
-    (pNVar7->m_graphs).m_graphs.m_data = ppNVar14;
-    (pNVar7->m_graphs).m_graphs.m_size = iVar20;
-    (pNVar7->m_graphs).m_graphs.m_cap = iVar17;
-    if (ppNVar15 != (NavGraph **)0x0) {
+    ppNVar13 = (pNVar6->m_graphs).m_graphs.m_data;
+    (pNVar6->m_graphs).m_graphs.m_data = ppNVar12;
+    (pNVar6->m_graphs).m_graphs.m_size = iVar18;
+    (pNVar6->m_graphs).m_graphs.m_cap = iVar15;
+    if (ppNVar13 != (NavGraph **)0x0) {
       pMVar2 = g_pCurInstance->m_pMemoryManager;
       if (pMVar2->m_debugFlags == 0) {
         (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(pMVar2,ppNVar15);
+        MemoryManager::Free(pMVar2,ppNVar13);
       }
     }
   }
-  pNVar3 = (pNVar7->m_graphs).m_graphs.m_data[iVar11];
+  pNVar3 = (pNVar6->m_graphs).m_graphs.m_data[iVar9];
   local_80.m_staticCC.m_pCur = pNVar3->m_pAreaBuf;
   local_80.m_staticCC.m_areasAllocatedInNavGraph = &pNVar3->m_allocatedAreasOwned;
   local_80.m_staticCC.m_pEnd =
@@ -4550,83 +4549,80 @@ LAB_142a9a848:
   local_80.m_staticCC.m_cc.m_pArray = local_80.m_staticCC.m_areasAllocatedInNavGraph;
   ActiveAreasCursor::InitDynCC(&local_80);
   do {
-    pAVar9 = (Area *)local_80.m_staticCC.m_pCur;
+    pAVar7 = (Area *)local_80.m_staticCC.m_pCur;
     if (local_80.m_staticCC.m_pEnd <= local_80.m_staticCC.m_pCur) {
       if ((local_80.m_staticCC.m_cc.m_pArray)->m_size <= local_80.m_staticCC.m_cc.m_i)
       goto LAB_142a9aafd;
       if (local_80.m_staticCC.m_pEnd <= local_80.m_staticCC.m_pCur) {
-        pAVar9 = (local_80.m_staticCC.m_cc.m_pArray)->m_data[local_80.m_staticCC.m_cc.m_i];
+        pAVar7 = (local_80.m_staticCC.m_cc.m_pArray)->m_data[local_80.m_staticCC.m_cc.m_i];
       }
     }
-    piVar4 = (int *)(pAVar9->m_dynAreaData).m_data;
-    if (((piVar4 == (int *)0x0) || (pAVar9 = local_80.m_dynCC.m_pCurDynArea, *piVar4 == 0)) &&
-       (pAVar9 = (Area *)local_80.m_staticCC.m_pCur,
+    piVar4 = (int *)(pAVar7->m_dynAreaData).m_data;
+    if (((piVar4 == (int *)0x0) || (pAVar7 = local_80.m_dynCC.m_pCurDynArea, *piVar4 == 0)) &&
+       (pAVar7 = (Area *)local_80.m_staticCC.m_pCur,
        local_80.m_staticCC.m_pEnd <= local_80.m_staticCC.m_pCur)) {
-      pAVar9 = (local_80.m_staticCC.m_cc.m_pArray)->m_data[local_80.m_staticCC.m_cc.m_i];
+      pAVar7 = (local_80.m_staticCC.m_cc.m_pArray)->m_data[local_80.m_staticCC.m_cc.m_i];
     }
-    ProcessXGraphForAreaStage3(this,pAVar9);
-    plVar10 = plVar8;
-    if (pAVar9->m_pFirstLink != (HalfLink *)0x0) {
-      iVar22 = (int)ppNVar16;
-      if (local_res10[0] == iVar22) {
+    ProcessXGraphForAreaStage3(this,pAVar7);
+    plVar8 = ptr;
+    if (pAVar7->m_pFirstLink != (HalfLink *)0x0) {
+      iVar19 = (int)ppNVar14;
+      if (local_res10[0] == iVar19) {
         if (local_res10[0] == 0) {
-          plVar10 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,8,bVar21);
-          if (0 < iVar22) {
-            plVar13 = plVar10;
+          plVar8 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,8,tag);
+          if (0 < iVar19) {
+            plVar11 = plVar8;
             do {
-              if (plVar13 != (longlong *)0x0) {
-                *plVar13 = *(longlong *)(((longlong)plVar8 - (longlong)plVar10) + (longlong)plVar13)
-                ;
+              if (plVar11 != (longlong *)0x0) {
+                *plVar11 = *(longlong *)(((longlong)ptr - (longlong)plVar8) + (longlong)plVar11);
               }
-              plVar13 = plVar13 + 1;
-              ppNVar16 = (NavGraph **)((longlong)ppNVar16 + -1);
-            } while (ppNVar16 != (NavGraph **)0x0);
+              plVar11 = plVar11 + 1;
+              ppNVar14 = (NavGraph **)((longlong)ppNVar14 + -1);
+            } while (ppNVar14 != (NavGraph **)0x0);
           }
-          if (plVar8 != (longlong *)0x0) {
+          if (ptr != (longlong *)0x0) {
             pMVar2 = g_pCurInstance->m_pMemoryManager;
             if (pMVar2->m_debugFlags == 0) {
               (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
             }
             else {
-              MemoryManager::Free(pMVar2,plVar8);
+              MemoryManager::Free(pMVar2,ptr);
             }
           }
           local_res10[0] = 1;
         }
         else {
           local_res10[0] = local_res10[0] * 2;
-          plVar10 = MemoryManager::MallocWrapper
-                              (g_pCurInstance->m_pMemoryManager,(longlong)local_res10[0] << 3,bVar21
-                              );
-          if (0 < iVar22) {
-            plVar13 = plVar10;
+          plVar8 = MemoryManager::MallocWrapper
+                             (g_pCurInstance->m_pMemoryManager,(longlong)local_res10[0] << 3,tag);
+          if (0 < iVar19) {
+            plVar11 = plVar8;
             do {
-              if (plVar13 != (longlong *)0x0) {
-                *plVar13 = *(longlong *)(((longlong)plVar8 - (longlong)plVar10) + (longlong)plVar13)
-                ;
+              if (plVar11 != (longlong *)0x0) {
+                *plVar11 = *(longlong *)(((longlong)ptr - (longlong)plVar8) + (longlong)plVar11);
               }
-              plVar13 = plVar13 + 1;
-              ppNVar16 = (NavGraph **)((longlong)ppNVar16 + -1);
-            } while (ppNVar16 != (NavGraph **)0x0);
+              plVar11 = plVar11 + 1;
+              ppNVar14 = (NavGraph **)((longlong)ppNVar14 + -1);
+            } while (ppNVar14 != (NavGraph **)0x0);
           }
-          if (plVar8 != (longlong *)0x0) {
+          if (ptr != (longlong *)0x0) {
             pMVar2 = g_pCurInstance->m_pMemoryManager;
             if (pMVar2->m_debugFlags == 0) {
               (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
             }
             else {
-              MemoryManager::Free(pMVar2,plVar8);
+              MemoryManager::Free(pMVar2,ptr);
             }
           }
         }
       }
-      if (plVar10 + iVar22 != (longlong *)0x0) {
-        plVar10[iVar22] = (longlong)pAVar9;
+      if (plVar8 + iVar19 != (longlong *)0x0) {
+        plVar8[iVar19] = (longlong)pAVar7;
       }
-      ppNVar16 = (NavGraph **)(ulonglong)(iVar22 + 1);
+      ppNVar14 = (NavGraph **)(ulonglong)(iVar19 + 1);
     }
     ActiveAreasCursor::operator++(&local_80);
-    plVar8 = plVar10;
+    ptr = plVar8;
   } while( true );
 LAB_142a9a5fc:
   NavLayerCC::IncToNextValid(&local_a8);
@@ -4645,21 +4641,21 @@ LAB_142a9aafd:
 
 // 142A97700  Draw  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:1367)
 
-void __thiscall bfx::XGraphImpl::Draw(XGraphImpl *this,Color *param_1)
+void __thiscall bfx::XGraphImpl::Draw(XGraphImpl *this,Color *color)
 
 {
   undefined4 uVar1;
-  Space *pSVar2;
+  Space *pSpace;
   XNode *this_00;
+  ListNode *pLVar2;
   ListNode *pLVar3;
-  ListNode *pLVar4;
+  Vec3 *pVVar4;
   Vec3 *pVVar5;
-  Vec3 *pVVar6;
-  XNode *pXVar7;
-  int iVar8;
+  XNode *pXVar6;
+  int iVar7;
+  float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
   Vec3 local_88;
   Vec3 local_78;
   Vec3 local_68;
@@ -4668,49 +4664,49 @@ void __thiscall bfx::XGraphImpl::Draw(XGraphImpl *this,Color *param_1)
   float local_54;
   
   if (this->m_dirty == false) {
-    iVar8 = 0;
-    pSVar2 = this->m_pNavLayer->m_pSpace;
+    iVar7 = 0;
+    pSpace = this->m_pNavLayer->m_pSpace;
     if (0 < (this->m_nodeMap).m_size) {
       do {
-        this_00 = (this->m_nodeMap).m_data[iVar8];
+        this_00 = (this->m_nodeMap).m_data[iVar7];
         if (this_00 != (XNode *)0x0) {
           XNode::CalcPos(this_00,&local_88);
-          fVar11 = local_88.m_x;
-          fVar10 = local_88.m_y;
-          fVar9 = local_88.m_z;
-          for (pXVar7 = this_00 + 1;
-              pXVar7 < (XNode *)(&this_00[1].m_pAreaA + this_00->m_numConnections * 2);
-              pXVar7 = (XNode *)&pXVar7->field_0x10) {
-            XNode::CalcPos((XNode *)pXVar7->m_pAreaA,&local_78);
+          fVar10 = local_88.m_x;
+          fVar9 = local_88.m_y;
+          fVar8 = local_88.m_z;
+          for (pXVar6 = this_00 + 1;
+              pXVar6 < (XNode *)(&this_00[1].m_pAreaA + this_00->m_numConnections * 2);
+              pXVar6 = (XNode *)&pXVar6->field_0x10) {
+            XNode::CalcPos((XNode *)pXVar6->m_pAreaA,&local_78);
             local_5c = local_78.m_x;
             local_54 = local_78.m_z;
             local_58 = local_78.m_y;
-            local_68.m_x = fVar11;
-            local_68.m_y = fVar10;
-            local_68.m_z = fVar9;
-            DrawLineList(pSVar2,&local_68,2,param_1);
+            local_68.m_x = fVar10;
+            local_68.m_y = fVar9;
+            local_68.m_z = fVar8;
+            DrawLineList(pSpace,&local_68,2,color);
           }
         }
-        iVar8 = iVar8 + 1;
-      } while (iVar8 < (this->m_nodeMap).m_size);
+        iVar7 = iVar7 + 1;
+      } while (iVar7 < (this->m_nodeMap).m_size);
     }
-    for (pLVar3 = this->m_pHeadXLinkChainNode; pLVar3 != (ListNode *)0x0;
-        pLVar3 = pLVar3->m_pNextListNode) {
-      iVar8 = 0;
-      if (0 < *(int *)&pLVar3[2].m_pPrevListNode) {
+    for (pLVar2 = this->m_pHeadXLinkChainNode; pLVar2 != (ListNode *)0x0;
+        pLVar2 = pLVar2->m_pNextListNode) {
+      iVar7 = 0;
+      if (0 < *(int *)&pLVar2[2].m_pPrevListNode) {
         do {
-          pLVar4 = (&(pLVar3[2].m_pNextListNode)->m_pNextListNode)[iVar8];
-          pVVar5 = XNode::CalcPos((XNode *)pLVar4->m_pPrevListNode,&local_78);
-          pVVar6 = XNode::CalcPos((XNode *)pLVar4->m_pNextListNode,&local_88);
-          local_68.m_x = pVVar6->m_x;
-          local_68.m_y = pVVar6->m_y;
-          local_68.m_z = pVVar6->m_z;
-          local_5c = pVVar5->m_x;
-          local_58 = pVVar5->m_y;
-          local_54 = pVVar5->m_z;
-          DrawLineList(pSVar2,&local_68,2,param_1);
-          iVar8 = iVar8 + 1;
-        } while (iVar8 < *(int *)&pLVar3[2].m_pPrevListNode);
+          pLVar3 = (&(pLVar2[2].m_pNextListNode)->m_pNextListNode)[iVar7];
+          pVVar4 = XNode::CalcPos((XNode *)pLVar3->m_pPrevListNode,&local_78);
+          pVVar5 = XNode::CalcPos((XNode *)pLVar3->m_pNextListNode,&local_88);
+          local_68.m_x = pVVar5->m_x;
+          local_68.m_y = pVVar5->m_y;
+          local_68.m_z = pVVar5->m_z;
+          local_5c = pVVar4->m_x;
+          local_58 = pVVar4->m_y;
+          local_54 = pVVar4->m_z;
+          DrawLineList(pSpace,&local_68,2,color);
+          iVar7 = iVar7 + 1;
+        } while (iVar7 < *(int *)&pLVar2[2].m_pPrevListNode);
       }
     }
   }
@@ -4744,359 +4740,358 @@ bfx::SmallestN<bfx::XNode_*>::GetLargest(SmallestN<bfx::XNode_*> *this)
 
 void __thiscall
 bfx::XGraphImpl::ExpandNode
-          (XGraphImpl *this,XNode *param_1,XNode *param_2,Vec3 *param_3,float param_4,
-          PathSpec *param_5,uint param_6,BinaryHeap<bfx::XNode_*,unsigned_int> *param_7,
-          TableOfSearchData<bfx::XNodeSearchData> *param_8)
+          (XGraphImpl *this,XNode *pNode,XNode *pNodeSD,Vec3 *goalPos,float goalPenaltyMult,
+          PathSpec *pathSpec,uint maxScaledPathCost,BinaryHeap<bfx::XNode_*,unsigned_int> *openList,
+          TableOfSearchData<bfx::XNodeSearchData> *pTableOfXSD)
 
 {
   char cVar1;
   PenaltyTableMode PVar2;
   Area *pAVar3;
-  Node *pNVar4;
+  Node *node;
+  float fVar4;
   float fVar5;
-  float fVar6;
+  bool bVar6;
   bool bVar7;
-  bool bVar8;
+  uint uVar8;
   uint uVar9;
   uint uVar10;
-  uint uVar11;
-  Vec3 *pVVar12;
-  Area *pAVar13;
-  Node *pNVar14;
-  XLink *pXVar15;
-  char *pcVar16;
-  int iVar17;
+  Vec3 *pVVar11;
+  Area *pAVar12;
+  Node *pNVar13;
+  XLink *pXVar14;
+  char *pcVar15;
+  int iVar16;
+  uint uVar17;
   uint uVar18;
-  uint uVar19;
-  XNode *pXVar20;
-  XLink *pXVar21;
+  XNode *pXVar19;
+  XLink *pXVar20;
   Area *this_00;
-  XNode *pXVar22;
+  XNode *pXVar21;
+  bool bVar22;
   bool bVar23;
   bool bVar24;
-  bool bVar25;
-  float fVar26;
-  undefined1 auVar27 [64];
-  undefined1 auVar28 [16];
-  undefined1 auVar30 [64];
+  float fVar25;
+  undefined1 auVar26 [64];
+  undefined1 auVar27 [16];
+  undefined1 auVar29 [64];
+  float fVar30;
   float fVar31;
-  float fVar32;
   Vec3 local_c4;
   Vec3 local_b8 [10];
-  undefined1 auVar29 [64];
+  undefined1 auVar28 [64];
   
-  auVar30 = ZEXT464(0x3f800000);
-  auVar27 = ZEXT1664(auVar30._0_16_);
-  auVar28._0_12_ = ZEXT812(0);
-  auVar28._12_4_ = 0;
-  auVar29 = ZEXT1664(auVar28);
-  if (param_5->m_usePathSharingPenalty != false) {
-    fVar31 = param_5->m_maxPathSharingPenalty;
-    fVar32 = (float)(((param_1->m_pAreaB->m_flags).m_flags2 & 0x3ff) +
-                    ((param_1->m_pAreaA->m_flags).m_flags2 & 0x3ff)) * 0.5 *
-             param_5->m_pathSharingPenalty + 1.0;
-    auVar27 = ZEXT464((uint)fVar32);
-    if (0.0 < fVar31) {
-      auVar28 = vcmpss_avx(auVar28,ZEXT416((uint)(fVar31 - fVar32)),2);
-      auVar28 = vblendvps_avx(ZEXT416((uint)fVar31),ZEXT416((uint)fVar32),auVar28);
-      auVar27 = ZEXT1664(auVar28);
+  auVar29 = ZEXT464(0x3f800000);
+  auVar26 = ZEXT1664(auVar29._0_16_);
+  auVar27._0_12_ = ZEXT812(0);
+  auVar27._12_4_ = 0;
+  auVar28 = ZEXT1664(auVar27);
+  if (pathSpec->m_usePathSharingPenalty != false) {
+    fVar30 = pathSpec->m_maxPathSharingPenalty;
+    fVar31 = (float)(((pNode->m_pAreaB->m_flags).m_flags2 & 0x3ff) +
+                    ((pNode->m_pAreaA->m_flags).m_flags2 & 0x3ff)) * 0.5 *
+             pathSpec->m_pathSharingPenalty + 1.0;
+    auVar26 = ZEXT464((uint)fVar31);
+    if (0.0 < fVar30) {
+      auVar27 = vcmpss_avx(auVar27,ZEXT416((uint)(fVar30 - fVar31)),2);
+      auVar27 = vblendvps_avx(ZEXT416((uint)fVar30),ZEXT416((uint)fVar31),auVar27);
+      auVar26 = ZEXT1664(auVar27);
     }
   }
-  if (param_1->m_isImpassible == 0) {
+  if (pNode->m_isImpassible == 0) {
 LAB_142a97d42:
-    if ((param_1->m_usageFlags == 0) || ((param_5->m_areaUsageFlags & param_1->m_usageFlags) != 0))
-    {
-      bVar23 = false;
+    if ((pNode->m_usageFlags == 0) || ((pathSpec->m_areaUsageFlags & pNode->m_usageFlags) != 0)) {
+      bVar22 = false;
       goto LAB_142a97d54;
     }
   }
   else {
-    uVar9 = param_1->m_obFlags & param_5->m_obstacleBlockageFlags;
-    if (param_5->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
+    uVar8 = pNode->m_obFlags & pathSpec->m_obstacleBlockageFlags;
+    if (pathSpec->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
+      bVar22 = uVar8 != 0;
+    }
+    else {
+      bVar22 = uVar8 == pathSpec->m_obstacleBlockageFlags;
+    }
+    if (!bVar22) goto LAB_142a97d42;
+  }
+  bVar22 = true;
+LAB_142a97d54:
+  pXVar21 = pNode + 1;
+  pXVar20 = pNode->m_pFirstLink;
+  fVar31 = 4.0;
+  fVar30 = 0.999;
+  pXVar19 = (XNode *)(&pXVar21->m_pAreaA + pNode->m_numConnections * 2);
+  bVar6 = bVar22;
+  do {
+    if (pXVar21 < pXVar19) {
+LAB_142a97db1:
+      this_00 = pXVar21->m_pAreaA;
+    }
+    else {
+      if (pXVar20 == (XLink *)0x0) {
+        return;
+      }
+      if (pXVar21 < pXVar19) goto LAB_142a97db1;
+      this_00 = (Area *)pXVar20->m_pEndNode;
+    }
+    uVar8 = pathSpec->m_obstacleBlockageFlags;
+    uVar9 = (uint)(this_00->m_pos).m_z & uVar8;
+    if (pathSpec->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
       bVar23 = uVar9 != 0;
     }
     else {
-      bVar23 = uVar9 == param_5->m_obstacleBlockageFlags;
+      bVar23 = uVar9 == uVar8;
     }
-    if (!bVar23) goto LAB_142a97d42;
-  }
-  bVar23 = true;
-LAB_142a97d54:
-  pXVar22 = param_1 + 1;
-  pXVar21 = param_1->m_pFirstLink;
-  fVar32 = 4.0;
-  fVar31 = 0.999;
-  pXVar20 = (XNode *)(&pXVar22->m_pAreaA + param_1->m_numConnections * 2);
-  bVar7 = bVar23;
-  do {
-    if (pXVar22 < pXVar20) {
-LAB_142a97db1:
-      this_00 = pXVar22->m_pAreaA;
+    if (((bVar23) && ((this_00->m_searchCost >> 0x11 & 1) != 0)) ||
+       ((this_00->m_radius != 0.0 && ((pathSpec->m_areaUsageFlags & (uint)this_00->m_radius) == 0)))
+       ) {
+      bVar7 = true;
     }
     else {
-      if (pXVar21 == (XLink *)0x0) {
-        return;
-      }
-      if (pXVar22 < pXVar20) goto LAB_142a97db1;
-      this_00 = (Area *)pXVar21->m_pEndNode;
+      bVar7 = false;
     }
-    uVar9 = param_5->m_obstacleBlockageFlags;
-    uVar10 = (uint)(this_00->m_pos).m_z & uVar9;
-    if (param_5->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
-      bVar24 = uVar10 != 0;
-    }
-    else {
-      bVar24 = uVar10 == uVar9;
-    }
-    if (((bVar24) && ((this_00->m_searchCost >> 0x11 & 1) != 0)) ||
-       ((this_00->m_radius != 0.0 && ((param_5->m_areaUsageFlags & (uint)this_00->m_radius) == 0))))
-    {
-      bVar8 = true;
-    }
-    else {
-      bVar8 = false;
-    }
-    if (bVar23) {
-      if (bVar8) {
-        pAVar13 = param_1->m_pAreaA;
-        if ((((pAVar13 != (Area *)this_00->m_pProxy) &&
-             (pAVar3 = (Area *)(this_00->m_dynAreaData).m_data, pAVar13 != pAVar3)) &&
-            (pAVar13 = param_1->m_pAreaB, pAVar13 != (Area *)this_00->m_pProxy)) &&
-           (pAVar13 != pAVar3)) {
-          pAVar13 = (Area *)0x0;
+    if (bVar22) {
+      if (bVar7) {
+        pAVar12 = pNode->m_pAreaA;
+        if ((((pAVar12 != (Area *)this_00->m_pProxy) &&
+             (pAVar3 = (Area *)(this_00->m_dynAreaData).m_data, pAVar12 != pAVar3)) &&
+            (pAVar12 = pNode->m_pAreaB, pAVar12 != (Area *)this_00->m_pProxy)) &&
+           (pAVar12 != pAVar3)) {
+          pAVar12 = (Area *)0x0;
         }
-        bVar23 = bVar7;
-        if (((pAVar13->m_flags).m_flags1 >> 0x1d & 1) != 0) {
-          uVar10 = (pAVar13->m_flags).m_flags4 & uVar9;
-          if (param_5->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
-            bVar25 = uVar10 != 0;
+        bVar22 = bVar6;
+        if (((pAVar12->m_flags).m_flags1 >> 0x1d & 1) != 0) {
+          uVar9 = (pAVar12->m_flags).m_flags4 & uVar8;
+          if (pathSpec->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
+            bVar24 = uVar9 != 0;
           }
           else {
-            bVar25 = uVar10 == uVar9;
+            bVar24 = uVar9 == uVar8;
           }
-          if (bVar25) goto LAB_142a97e74;
+          if (bVar24) goto LAB_142a97e74;
         }
-        if ((pAVar13->m_usageFlags == 0) ||
-           ((param_5->m_areaUsageFlags & pAVar13->m_usageFlags) != 0)) {
-          bVar7 = false;
-          bVar23 = false;
+        if ((pAVar12->m_usageFlags == 0) ||
+           ((pathSpec->m_areaUsageFlags & pAVar12->m_usageFlags) != 0)) {
+          bVar6 = false;
+          bVar22 = false;
         }
         goto LAB_142a97e74;
       }
 LAB_142a97e81:
-      bVar23 = bVar7;
-      if (pXVar22 < pXVar20) {
-        pXVar15 = (XLink *)0x0;
+      bVar22 = bVar6;
+      if (pXVar21 < pXVar19) {
+        pXVar14 = (XLink *)0x0;
       }
       else {
-        pXVar15 = pXVar21;
-        if ((pXVar21 != (XLink *)0x0) &&
-           ((param_5->m_linkUsageFlags & pXVar21->m_pChain->m_linkUsageFlags) == 0))
+        pXVar14 = pXVar20;
+        if ((pXVar20 != (XLink *)0x0) &&
+           ((pathSpec->m_linkUsageFlags & pXVar20->m_pChain->m_linkUsageFlags) == 0))
         goto LAB_142a982cf;
       }
-      if (pXVar22 < pXVar20) {
-        uVar9 = *(uint *)&pXVar22->m_pAreaB & 0xfffff;
+      if (pXVar21 < pXVar19) {
+        uVar8 = *(uint *)&pXVar21->m_pAreaB & 0xfffff;
       }
       else {
-        uVar9 = pXVar21->m_cost;
+        uVar8 = pXVar20->m_cost;
       }
-      uVar10 = param_1->m_usageFlags;
-      if (((uVar10 == 0) || ((param_5->m_areaPenaltyFlags & uVar10) != 0)) && (pXVar22 < pXVar20)) {
-        uVar18 = *(byte *)((longlong)&pXVar22->m_pAreaB + 3) & 0xf;
+      uVar9 = pNode->m_usageFlags;
+      if (((uVar9 == 0) || ((pathSpec->m_areaPenaltyFlags & uVar9) != 0)) && (pXVar21 < pXVar19)) {
+        uVar17 = *(byte *)((longlong)&pXVar21->m_pAreaB + 3) & 0xf;
       }
       else {
-        uVar18 = 1;
+        uVar17 = 1;
       }
-      uVar11 = 1;
-      uVar19 = uVar18;
-      if (bVar24) {
+      uVar10 = 1;
+      uVar18 = uVar17;
+      if (bVar23) {
         if ((this_00->m_searchCost >> 0x11 & 1) == 0) {
 LAB_142a97efb:
-          uVar19 = uVar11;
-          if (pXVar22 < pXVar20) {
-            uVar19 = *(uint *)&pXVar22->m_pAreaB >> 0x14 & 0xf;
+          uVar18 = uVar10;
+          if (pXVar21 < pXVar19) {
+            uVar18 = *(uint *)&pXVar21->m_pAreaB >> 0x14 & 0xf;
           }
-          if (uVar19 < uVar18) {
-            uVar19 = uVar18;
+          if (uVar18 < uVar17) {
+            uVar18 = uVar17;
           }
         }
       }
       else if ((this_00->m_searchCost >> 0x12 & 1) != 0) goto LAB_142a97efb;
-      PVar2 = (param_5->m_penaltyTable).m_mode;
-      uVar18 = uVar19;
+      PVar2 = (pathSpec->m_penaltyTable).m_mode;
+      uVar17 = uVar18;
       if (PVar2 != PENALTY_MODE_DISABLED) {
         if (PVar2 == PENALTY_MODE_MAX) {
-          iVar17 = 0;
-          pcVar16 = (param_5->m_penaltyTable).m_perFlagPenalties;
+          iVar16 = 0;
+          pcVar15 = (pathSpec->m_penaltyTable).m_perFlagPenalties;
           do {
-            if (uVar10 == 0) break;
-            uVar18 = uVar11;
-            if (((uVar10 & 1) != 0) && (uVar18 = (int)*pcVar16, (int)*pcVar16 < (int)uVar11)) {
-              uVar18 = uVar11;
+            if (uVar9 == 0) break;
+            uVar17 = uVar10;
+            if (((uVar9 & 1) != 0) && (uVar17 = (int)*pcVar15, (int)*pcVar15 < (int)uVar10)) {
+              uVar17 = uVar10;
             }
-            uVar11 = uVar18;
-            if ((((int)uVar10 >> 1 & 1U) != 0) &&
-               (uVar11 = (int)pcVar16[1], (int)pcVar16[1] < (int)uVar18)) {
-              uVar11 = uVar18;
+            uVar10 = uVar17;
+            if ((((int)uVar9 >> 1 & 1U) != 0) &&
+               (uVar10 = (int)pcVar15[1], (int)pcVar15[1] < (int)uVar17)) {
+              uVar10 = uVar17;
             }
-            uVar18 = uVar11;
-            if ((((int)uVar10 >> 2 & 1U) != 0) &&
-               (uVar18 = (int)pcVar16[2], (int)pcVar16[2] < (int)uVar11)) {
-              uVar18 = uVar11;
+            uVar17 = uVar10;
+            if ((((int)uVar9 >> 2 & 1U) != 0) &&
+               (uVar17 = (int)pcVar15[2], (int)pcVar15[2] < (int)uVar10)) {
+              uVar17 = uVar10;
             }
-            uVar11 = uVar18;
-            if ((((int)uVar10 >> 3 & 1U) != 0) &&
-               (uVar11 = (int)pcVar16[3], (int)pcVar16[3] < (int)uVar18)) {
-              uVar11 = uVar18;
+            uVar10 = uVar17;
+            if ((((int)uVar9 >> 3 & 1U) != 0) &&
+               (uVar10 = (int)pcVar15[3], (int)pcVar15[3] < (int)uVar17)) {
+              uVar10 = uVar17;
             }
-            uVar18 = uVar11;
-            if ((((int)uVar10 >> 4 & 1U) != 0) &&
-               (uVar18 = (int)pcVar16[4], (int)pcVar16[4] < (int)uVar11)) {
-              uVar18 = uVar11;
+            uVar17 = uVar10;
+            if ((((int)uVar9 >> 4 & 1U) != 0) &&
+               (uVar17 = (int)pcVar15[4], (int)pcVar15[4] < (int)uVar10)) {
+              uVar17 = uVar10;
             }
-            uVar11 = uVar18;
-            if ((((int)uVar10 >> 5 & 1U) != 0) &&
-               (uVar11 = (int)pcVar16[5], (int)pcVar16[5] < (int)uVar18)) {
-              uVar11 = uVar18;
+            uVar10 = uVar17;
+            if ((((int)uVar9 >> 5 & 1U) != 0) &&
+               (uVar10 = (int)pcVar15[5], (int)pcVar15[5] < (int)uVar17)) {
+              uVar10 = uVar17;
             }
-            uVar18 = uVar11;
-            if ((((int)uVar10 >> 6 & 1U) != 0) &&
-               (uVar18 = (int)pcVar16[6], (int)pcVar16[6] < (int)uVar11)) {
-              uVar18 = uVar11;
+            uVar17 = uVar10;
+            if ((((int)uVar9 >> 6 & 1U) != 0) &&
+               (uVar17 = (int)pcVar15[6], (int)pcVar15[6] < (int)uVar10)) {
+              uVar17 = uVar10;
             }
-            uVar11 = uVar18;
-            if ((((int)uVar10 >> 7 & 1U) != 0) &&
-               (uVar11 = (int)pcVar16[7], (int)pcVar16[7] < (int)uVar18)) {
-              uVar11 = uVar18;
+            uVar10 = uVar17;
+            if ((((int)uVar9 >> 7 & 1U) != 0) &&
+               (uVar10 = (int)pcVar15[7], (int)pcVar15[7] < (int)uVar17)) {
+              uVar10 = uVar17;
             }
-            pcVar16 = pcVar16 + 8;
-            uVar10 = (int)uVar10 >> 8;
-            iVar17 = iVar17 + 1;
-          } while (iVar17 < 4);
+            pcVar15 = pcVar15 + 8;
+            uVar9 = (int)uVar9 >> 8;
+            iVar16 = iVar16 + 1;
+          } while (iVar16 < 4);
         }
         else if (PVar2 == PENALTY_MODE_TOTAL) {
-          uVar11 = 0;
-          pcVar16 = (param_5->m_penaltyTable).m_perFlagPenalties;
-          iVar17 = 0;
+          uVar10 = 0;
+          pcVar15 = (pathSpec->m_penaltyTable).m_perFlagPenalties;
+          iVar16 = 0;
           do {
-            if (uVar10 == 0) break;
-            if ((uVar10 & 1) != 0) {
-              uVar11 = uVar11 + (int)*pcVar16;
+            if (uVar9 == 0) break;
+            if ((uVar9 & 1) != 0) {
+              uVar10 = uVar10 + (int)*pcVar15;
             }
-            if (((int)uVar10 >> 1 & 1U) != 0) {
-              uVar11 = uVar11 + (int)pcVar16[1];
+            if (((int)uVar9 >> 1 & 1U) != 0) {
+              uVar10 = uVar10 + (int)pcVar15[1];
             }
-            if (((int)uVar10 >> 2 & 1U) != 0) {
-              uVar11 = uVar11 + (int)pcVar16[2];
+            if (((int)uVar9 >> 2 & 1U) != 0) {
+              uVar10 = uVar10 + (int)pcVar15[2];
             }
-            if (((int)uVar10 >> 3 & 1U) != 0) {
-              uVar11 = uVar11 + (int)pcVar16[3];
+            if (((int)uVar9 >> 3 & 1U) != 0) {
+              uVar10 = uVar10 + (int)pcVar15[3];
             }
-            if (((int)uVar10 >> 4 & 1U) != 0) {
-              uVar11 = uVar11 + (int)pcVar16[4];
+            if (((int)uVar9 >> 4 & 1U) != 0) {
+              uVar10 = uVar10 + (int)pcVar15[4];
             }
-            if (((int)uVar10 >> 5 & 1U) != 0) {
-              uVar11 = uVar11 + (int)pcVar16[5];
+            if (((int)uVar9 >> 5 & 1U) != 0) {
+              uVar10 = uVar10 + (int)pcVar15[5];
             }
-            if (((int)uVar10 >> 6 & 1U) != 0) {
-              uVar11 = uVar11 + (int)pcVar16[6];
+            if (((int)uVar9 >> 6 & 1U) != 0) {
+              uVar10 = uVar10 + (int)pcVar15[6];
             }
-            if (((int)uVar10 >> 7 & 1U) != 0) {
-              uVar11 = uVar11 + (int)pcVar16[7];
+            if (((int)uVar9 >> 7 & 1U) != 0) {
+              uVar10 = uVar10 + (int)pcVar15[7];
             }
-            pcVar16 = pcVar16 + 8;
-            uVar10 = (int)uVar10 >> 8;
-            iVar17 = iVar17 + 1;
-          } while (iVar17 < 4);
+            pcVar15 = pcVar15 + 8;
+            uVar9 = (int)uVar9 >> 8;
+            iVar16 = iVar16 + 1;
+          } while (iVar16 < 4);
         }
         else {
-          uVar11 = 1;
+          uVar10 = 1;
         }
-        cVar1 = (param_5->m_penaltyTable).m_fixedPointDenominator;
+        cVar1 = (pathSpec->m_penaltyTable).m_fixedPointDenominator;
         if ('\x01' < cVar1) {
-          uVar11 = (int)uVar11 / (int)cVar1;
+          uVar10 = (int)uVar10 / (int)cVar1;
         }
-        if ((int)uVar11 < 1) {
-          uVar11 = 1;
+        if ((int)uVar10 < 1) {
+          uVar10 = 1;
         }
-        uVar18 = uVar11;
-        if (uVar11 < uVar19) {
-          uVar18 = uVar19;
+        uVar17 = uVar10;
+        if (uVar10 < uVar18) {
+          uVar17 = uVar18;
         }
       }
-      uVar9 = uVar9 * uVar18;
-      if (param_5->m_usePathSharingPenalty != false) {
-        if (pXVar15 != (XLink *)0x0) {
-          fVar26 = param_5->m_maxPathSharingPenalty;
-          fVar5 = (float)pXVar15->m_pChain->m_pHLink->m_pLinkBase->m_usageCount *
-                  param_5->m_pathSharingPenalty * fVar32 + auVar30._0_4_;
-          auVar27 = ZEXT464((uint)fVar5);
-          if (auVar29._0_4_ < fVar26) {
-            auVar28 = vcmpss_avx(auVar29._0_16_,ZEXT416((uint)(fVar26 - fVar5)),2);
-            auVar28 = vblendvps_avx(ZEXT416((uint)fVar26),ZEXT416((uint)fVar5),auVar28);
-            auVar27 = ZEXT1664(auVar28);
+      uVar8 = uVar8 * uVar17;
+      if (pathSpec->m_usePathSharingPenalty != false) {
+        if (pXVar14 != (XLink *)0x0) {
+          fVar25 = pathSpec->m_maxPathSharingPenalty;
+          fVar4 = (float)pXVar14->m_pChain->m_pHLink->m_pLinkBase->m_usageCount *
+                  pathSpec->m_pathSharingPenalty * fVar31 + auVar29._0_4_;
+          auVar26 = ZEXT464((uint)fVar4);
+          if (auVar28._0_4_ < fVar25) {
+            auVar27 = vcmpss_avx(auVar28._0_16_,ZEXT416((uint)(fVar25 - fVar4)),2);
+            auVar27 = vblendvps_avx(ZEXT416((uint)fVar25),ZEXT416((uint)fVar4),auVar27);
+            auVar26 = ZEXT1664(auVar27);
           }
         }
-        uVar9 = (uint)(longlong)((float)uVar9 * auVar27._0_4_);
+        uVar8 = (uint)(longlong)((float)uVar8 * auVar26._0_4_);
       }
-      uVar9 = uVar9 + param_2->m_searchCost;
-      if (uVar9 <= param_6) {
-        uVar10 = *(uint *)&this_00->m_pFirstLink;
-        uVar18 = this->m_curSearchIndex;
-        if ((uVar10 >> 0xc & 0x7ffff) == uVar18) {
-          if (uVar9 < *(uint *)((longlong)&this_00->m_pFirstLink + 4)) {
-            this_00->m_pSearchParent = (Area *)param_1;
-            *(uint *)((longlong)&this_00->m_pFirstLink + 4) = uVar9;
-            pVVar12 = XNode::CalcPos((XNode *)this_00,local_b8);
-            fVar26 = pVVar12->m_x - param_3->m_x;
-            fVar5 = pVVar12->m_y - param_3->m_y;
-            fVar6 = pVVar12->m_z - param_3->m_z;
-            fVar26 = SQRT(fVar5 * fVar5 + fVar26 * fVar26 + fVar6 * fVar6) * fVar31;
-            if ((int)uVar10 < 0) {
-              fVar26 = fVar26 * param_4;
+      uVar8 = uVar8 + pNodeSD->m_searchCost;
+      if (uVar8 <= maxScaledPathCost) {
+        uVar9 = *(uint *)&this_00->m_pFirstLink;
+        uVar17 = this->m_curSearchIndex;
+        if ((uVar9 >> 0xc & 0x7ffff) == uVar17) {
+          if (uVar8 < *(uint *)((longlong)&this_00->m_pFirstLink + 4)) {
+            this_00->m_pSearchParent = (Area *)pNode;
+            *(uint *)((longlong)&this_00->m_pFirstLink + 4) = uVar8;
+            pVVar11 = XNode::CalcPos((XNode *)this_00,local_b8);
+            fVar25 = pVVar11->m_x - goalPos->m_x;
+            fVar4 = pVVar11->m_y - goalPos->m_y;
+            fVar5 = pVVar11->m_z - goalPos->m_z;
+            fVar25 = SQRT(fVar4 * fVar4 + fVar25 * fVar25 + fVar5 * fVar5) * fVar30;
+            if ((int)uVar9 < 0) {
+              fVar25 = fVar25 * goalPenaltyMult;
             }
-            iVar17 = (param_7->m_data).m_size;
-            if (1 < iVar17) {
-              pNVar4 = (param_7->m_data).m_data;
-              pNVar14 = pNVar4 + iVar17;
+            iVar16 = (openList->m_data).m_size;
+            if (1 < iVar16) {
+              node = (openList->m_data).m_data;
+              pNVar13 = node + iVar16;
               do {
-                pNVar4 = pNVar4 + 1;
-                if (pNVar14 <= pNVar4) goto LAB_142a982cf;
-              } while ((Area *)pNVar4->m_elem != this_00);
+                node = node + 1;
+                if (pNVar13 <= node) goto LAB_142a982cf;
+              } while ((Area *)node->m_elem != this_00);
               BinaryHeap<bfx::XNode_*,unsigned_int>::Update
-                        (param_7,pNVar4,(int)(longlong)(fVar26 * this->m_conversionScale) + uVar9);
+                        (openList,node,(int)(longlong)(fVar25 * this->m_conversionScale) + uVar8);
             }
           }
         }
         else {
-          *(uint *)((longlong)&this_00->m_pFirstLink + 4) = uVar9;
-          uVar10 = (uVar18 << 0xc ^ uVar10) & 0x7ffff000 ^ uVar10;
-          this_00->m_pSearchParent = (Area *)param_1;
-          *(uint *)&this_00->m_pFirstLink = uVar10;
-          pVVar12 = XNode::CalcPos((XNode *)this_00,&local_c4);
-          fVar26 = pVVar12->m_x - param_3->m_x;
-          fVar5 = pVVar12->m_y - param_3->m_y;
-          fVar6 = pVVar12->m_z - param_3->m_z;
-          fVar26 = SQRT(fVar5 * fVar5 + fVar26 * fVar26 + fVar6 * fVar6) * fVar31;
-          if ((int)uVar10 < 0) {
-            fVar26 = fVar26 * param_4;
+          *(uint *)((longlong)&this_00->m_pFirstLink + 4) = uVar8;
+          uVar9 = (uVar17 << 0xc ^ uVar9) & 0x7ffff000 ^ uVar9;
+          this_00->m_pSearchParent = (Area *)pNode;
+          *(uint *)&this_00->m_pFirstLink = uVar9;
+          pVVar11 = XNode::CalcPos((XNode *)this_00,&local_c4);
+          fVar25 = pVVar11->m_x - goalPos->m_x;
+          fVar4 = pVVar11->m_y - goalPos->m_y;
+          fVar5 = pVVar11->m_z - goalPos->m_z;
+          fVar25 = SQRT(fVar4 * fVar4 + fVar25 * fVar25 + fVar5 * fVar5) * fVar30;
+          if ((int)uVar9 < 0) {
+            fVar25 = fVar25 * goalPenaltyMult;
           }
           BinaryHeap<bfx::XNode_*,unsigned_int>::Insert
-                    (param_7,(XNode *)this_00,
-                     (int)(longlong)(fVar26 * this->m_conversionScale) + uVar9);
+                    (openList,(XNode *)this_00,
+                     (int)(longlong)(fVar25 * this->m_conversionScale) + uVar8);
         }
       }
     }
     else {
 LAB_142a97e74:
-      if ((!bVar8) || (bVar23)) goto LAB_142a97e81;
+      if ((!bVar7) || (bVar22)) goto LAB_142a97e81;
     }
 LAB_142a982cf:
-    if (pXVar22 < pXVar20) {
-      pXVar22 = (XNode *)&pXVar22->field_0x10;
+    if (pXVar21 < pXVar19) {
+      pXVar21 = (XNode *)&pXVar21->field_0x10;
     }
     else {
-      pXVar21 = pXVar21->m_pNext;
+      pXVar20 = pXVar20->m_pNext;
     }
   } while( true );
 }
@@ -5105,7 +5100,7 @@ LAB_142a982cf:
 // 142A94AA0  Add  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1440)
 
 void __thiscall
-bfx::SmallestN<bfx::XNode_*>::Add(SmallestN<bfx::XNode_*> *this,XNode **param_1,float param_2)
+bfx::SmallestN<bfx::XNode_*>::Add(SmallestN<bfx::XNode_*> *this,XNode **data,float metric)
 
 {
   int *piVar1;
@@ -5120,7 +5115,7 @@ bfx::SmallestN<bfx::XNode_*>::Add(SmallestN<bfx::XNode_*> *this,XNode **param_1,
   if (0 < this->m_N) {
     iVar6 = (this->m_data).m_size;
     if (iVar6 < this->m_N) {
-      pXVar3 = *param_1;
+      pXVar3 = *data;
       iVar2 = (this->m_data).m_cap;
       if (iVar2 == iVar6) {
         iVar6 = iVar2 * 2;
@@ -5135,7 +5130,7 @@ bfx::SmallestN<bfx::XNode_*>::Add(SmallestN<bfx::XNode_*> *this,XNode **param_1,
       }
       if (pMVar7 != (MetricOb<bfx::XNode_*> *)0x0) {
         pMVar7->m_data = pXVar3;
-        *(ulonglong *)&pMVar7->m_metric = CONCAT44(uStack_1c,param_2);
+        *(ulonglong *)&pMVar7->m_metric = CONCAT44(uStack_1c,metric);
       }
       piVar1 = &(this->m_data).m_size;
       *piVar1 = *piVar1 + 1;
@@ -5158,11 +5153,11 @@ bfx::SmallestN<bfx::XNode_*>::Add(SmallestN<bfx::XNode_*> *this,XNode **param_1,
       }
     }
     else {
-      if (this->m_pLargest->m_metric <= param_2) {
+      if (this->m_pLargest->m_metric <= metric) {
         return;
       }
-      this->m_pLargest->m_data = *param_1;
-      this->m_pLargest->m_metric = param_2;
+      this->m_pLargest->m_data = *data;
+      this->m_pLargest->m_metric = metric;
       pMVar4 = (this->m_data).m_data;
       pMVar5 = pMVar4 + (this->m_data).m_size;
       pMVar7 = pMVar4;
@@ -5181,7 +5176,7 @@ bfx::SmallestN<bfx::XNode_*>::Add(SmallestN<bfx::XNode_*> *this,XNode **param_1,
 // 142A993D0  GetData  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1507)
 
 void __thiscall
-bfx::SmallestN<bfx::XNode_*>::GetData(SmallestN<bfx::XNode_*> *this,Array<bfx::XNode_*> *param_1)
+bfx::SmallestN<bfx::XNode_*>::GetData(SmallestN<bfx::XNode_*> *this,Array<bfx::XNode_*> *dataOut)
 
 {
   int iVar1;
@@ -5191,15 +5186,15 @@ bfx::SmallestN<bfx::XNode_*>::GetData(SmallestN<bfx::XNode_*> *this,Array<bfx::X
   int iVar5;
   
   iVar3 = (this->m_data).m_size;
-  if (param_1->m_cap < iVar3) {
-    Array<bfx::XNode_*>::expand_cap(param_1,iVar3);
+  if (dataOut->m_cap < iVar3) {
+    Array<bfx::XNode_*>::expand_cap(dataOut,iVar3);
     iVar3 = (this->m_data).m_size;
   }
   iVar5 = 0;
   if (0 < iVar3) {
-    iVar3 = param_1->m_size;
+    iVar3 = dataOut->m_size;
     do {
-      iVar1 = param_1->m_cap;
+      iVar1 = dataOut->m_cap;
       pMVar4 = (this->m_data).m_data + iVar5;
       if (iVar1 == iVar3) {
         pXVar2 = pMVar4->m_data;
@@ -5207,17 +5202,17 @@ bfx::SmallestN<bfx::XNode_*>::GetData(SmallestN<bfx::XNode_*> *this,Array<bfx::X
         if (iVar1 == 0) {
           iVar3 = 1;
         }
-        Array<bfx::XNode_*>::expand_cap(param_1,iVar3);
-        if (param_1->m_data + param_1->m_size != (XNode **)0x0) {
-          param_1->m_data[param_1->m_size] = pXVar2;
+        Array<bfx::XNode_*>::expand_cap(dataOut,iVar3);
+        if (dataOut->m_data + dataOut->m_size != (XNode **)0x0) {
+          dataOut->m_data[dataOut->m_size] = pXVar2;
         }
       }
-      else if (param_1->m_data + iVar3 != (XNode **)0x0) {
-        param_1->m_data[iVar3] = pMVar4->m_data;
+      else if (dataOut->m_data + iVar3 != (XNode **)0x0) {
+        dataOut->m_data[iVar3] = pMVar4->m_data;
       }
-      param_1->m_size = param_1->m_size + 1;
+      dataOut->m_size = dataOut->m_size + 1;
       iVar5 = iVar5 + 1;
-      iVar3 = param_1->m_size;
+      iVar3 = dataOut->m_size;
     } while (iVar5 < (this->m_data).m_size);
   }
   return;
@@ -5227,8 +5222,8 @@ bfx::SmallestN<bfx::XNode_*>::GetData(SmallestN<bfx::XNode_*> *this,Array<bfx::X
 // 142A97A70  DrawNodePath  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:1535)
 
 void __cdecl
-bfx::DrawNodePath(Space *param_1,Vec3 *param_2,Vec3 *param_3,XNode *param_4,Color *param_5,
-                 TableOfSearchData<bfx::XNodeSearchData> *param_6)
+bfx::DrawNodePath(Space *pSpace,Vec3 *startPos,Vec3 *goalPos,XNode *pGoalNode,Color *color,
+                 TableOfSearchData<bfx::XNodeSearchData> *pTableOfXSD)
 
 {
   XNode *this;
@@ -5245,43 +5240,43 @@ bfx::DrawNodePath(Space *param_1,Vec3 *param_2,Vec3 *param_3,XNode *param_4,Colo
   float local_20;
   float local_1c;
   
-  pVVar2 = XNode::CalcPos(param_4,&local_58);
-  local_48.m_x = param_3->m_x;
-  local_48.m_y = param_3->m_y;
-  local_48.m_z = param_3->m_z;
+  pVVar2 = XNode::CalcPos(pGoalNode,&local_58);
+  local_48.m_x = goalPos->m_x;
+  local_48.m_y = goalPos->m_y;
+  local_48.m_z = goalPos->m_z;
   local_3c = pVVar2->m_x;
   local_38 = pVVar2->m_y;
   local_34 = pVVar2->m_z;
-  DrawLineList(param_1,&local_48,2,param_5);
-  pXVar1 = param_4->m_pSearchParent;
+  DrawLineList(pSpace,&local_48,2,color);
+  pXVar1 = pGoalNode->m_pSearchParent;
   while (this = pXVar1, this != (XNode *)0x0) {
     pVVar2 = XNode::CalcPos(this,&local_58);
-    pVVar3 = XNode::CalcPos(param_4,&local_48);
+    pVVar3 = XNode::CalcPos(pGoalNode,&local_48);
     local_30.m_x = pVVar3->m_x;
     local_30.m_y = pVVar3->m_y;
     local_30.m_z = pVVar3->m_z;
     local_24 = pVVar2->m_x;
     local_20 = pVVar2->m_y;
     local_1c = pVVar2->m_z;
-    DrawLineList(param_1,&local_30,2,param_5);
-    param_4 = this;
+    DrawLineList(pSpace,&local_30,2,color);
+    pGoalNode = this;
     pXVar1 = this->m_pSearchParent;
   }
-  pVVar2 = XNode::CalcPos(param_4,&local_48);
+  pVVar2 = XNode::CalcPos(pGoalNode,&local_48);
   local_30.m_x = pVVar2->m_x;
   local_30.m_y = pVVar2->m_y;
   local_30.m_z = pVVar2->m_z;
-  local_24 = param_2->m_x;
-  local_20 = param_2->m_y;
-  local_1c = param_2->m_z;
-  DrawLineList(param_1,&local_30,2,param_5);
+  local_24 = startPos->m_x;
+  local_20 = startPos->m_y;
+  local_1c = startPos->m_z;
+  DrawLineList(pSpace,&local_30,2,color);
   return;
 }
 
 
 // 142A9B2E0  ValidateAreaUniqueness  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:1560)
 
-void __cdecl bfx::ValidateAreaUniqueness(Array<bfx::Area_*> *param_1)
+void __cdecl bfx::ValidateAreaUniqueness(Array<bfx::Area_*> *areas)
 
 {
   return;
@@ -5290,14 +5285,15 @@ void __cdecl bfx::ValidateAreaUniqueness(Array<bfx::Area_*> *param_1)
 
 // 142A99360  GetCommonArea  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:1586)
 
-Area * __cdecl bfx::GetCommonArea(XNode *param_1,XNode *param_2)
+Area * __cdecl bfx::GetCommonArea(XNode *pCurNode,XNode *pNextNode)
 
 {
   Area *pAVar1;
   
-  pAVar1 = param_1->m_pAreaA;
-  if ((((pAVar1 != param_2->m_pAreaA) && (pAVar1 != param_2->m_pAreaB)) &&
-      (pAVar1 = param_1->m_pAreaB, pAVar1 != param_2->m_pAreaA)) && (pAVar1 != param_2->m_pAreaB)) {
+  pAVar1 = pCurNode->m_pAreaA;
+  if ((((pAVar1 != pNextNode->m_pAreaA) && (pAVar1 != pNextNode->m_pAreaB)) &&
+      (pAVar1 = pCurNode->m_pAreaB, pAVar1 != pNextNode->m_pAreaA)) &&
+     (pAVar1 != pNextNode->m_pAreaB)) {
     pAVar1 = (Area *)0x0;
   }
   return pAVar1;
@@ -5312,8 +5308,8 @@ Area * __cdecl bfx::GetCommonArea(XNode *param_1,XNode *param_2)
 // ptradd PTRSUB 1564a4080 8 1
 
 Path * __cdecl
-bfx::ExtractPath(Area *param_1,Area *param_2,XNode *param_3,
-                TableOfSearchData<bfx::XNodeSearchData> *param_4)
+bfx::ExtractPath(Area *pStartArea,Area *pGoalArea,XNode *pGoalNode,
+                TableOfSearchData<bfx::XNodeSearchData> *pTableOfXSD)
 
 {
   MemoryManager *pMVar1;
@@ -5342,7 +5338,7 @@ bfx::ExtractPath(Area *param_1,Area *param_2,XNode *param_3,
     }
     Array<bfx::Area_*>::expand_cap(&local_38,iVar6);
     if (local_38.m_data + local_38.m_size != (Area **)0x0) {
-      local_38.m_data[local_38.m_size] = param_2;
+      local_38.m_data[local_38.m_size] = pGoalArea;
 LAB_142a98584:
     }
     iVar7 = local_38.m_cap;
@@ -5352,7 +5348,7 @@ LAB_142a98584:
     iVar7 = local_38.m_cap;
     iVar6 = local_38.m_size;
     if (local_38.m_data + local_38.m_size != (Area **)0x0) {
-      local_38.m_data[local_38.m_size] = param_2;
+      local_38.m_data[local_38.m_size] = pGoalArea;
       goto LAB_142a98584;
     }
   }
@@ -5361,14 +5357,14 @@ LAB_142a98584:
   ppAVar9 = local_38.m_data;
   do {
     do {
-      pXVar2 = param_3;
+      pXVar2 = pGoalNode;
       if (pXVar2 == (XNode *)0x0) goto LAB_142a98638;
-      param_3 = pXVar2->m_pSearchParent;
-    } while (param_3 == (XNode *)0x0);
+      pGoalNode = pXVar2->m_pSearchParent;
+    } while (pGoalNode == (XNode *)0x0);
     pAVar8 = pXVar2->m_pAreaA;
-    if ((((pAVar8 != param_3->m_pAreaA) && (pAVar8 != param_3->m_pAreaB)) &&
-        (pAVar8 = pXVar2->m_pAreaB, pAVar8 != param_3->m_pAreaA)) && (pAVar8 != param_3->m_pAreaB))
-    {
+    if ((((pAVar8 != pGoalNode->m_pAreaA) && (pAVar8 != pGoalNode->m_pAreaB)) &&
+        (pAVar8 = pXVar2->m_pAreaB, pAVar8 != pGoalNode->m_pAreaA)) &&
+       (pAVar8 != pGoalNode->m_pAreaB)) {
       pAVar8 = (Area *)0x0;
     }
     if (ppAVar9[(longlong)iVar6 + -1] != pAVar8) {
@@ -5394,9 +5390,9 @@ LAB_142a98613:
       iVar6 = iVar6 + 1;
       local_38.m_size = iVar6;
     }
-  } while (pAVar8 != param_1);
+  } while (pAVar8 != pStartArea);
 LAB_142a98638:
-  if (ppAVar9[(longlong)iVar6 + -1] == param_1) goto LAB_142a9868d;
+  if (ppAVar9[(longlong)iVar6 + -1] == pStartArea) goto LAB_142a9868d;
   if (iVar7 == iVar6) {
     if (iVar7 != 0) {
       iVar10 = iVar7 * 2;
@@ -5405,14 +5401,14 @@ LAB_142a98638:
     ppAVar9 = local_38.m_data;
     iVar6 = local_38.m_size;
     if (local_38.m_data + local_38.m_size != (Area **)0x0) {
-      local_38.m_data[local_38.m_size] = param_1;
+      local_38.m_data[local_38.m_size] = pStartArea;
 LAB_142a98681:
       ppAVar9 = local_38.m_data;
       iVar6 = local_38.m_size;
     }
   }
   else if (ppAVar9 + iVar6 != (Area **)0x0) {
-    ppAVar9[iVar6] = param_1;
+    ppAVar9[iVar6] = pStartArea;
     goto LAB_142a98681;
   }
   iVar6 = iVar6 + 1;
@@ -5483,8 +5479,8 @@ void __thiscall bfx::XGraphImpl::Validate(XGraphImpl *this)
 
 void __thiscall
 bfx::XGraphImpl::AddNodeToOpenList
-          (XGraphImpl *this,XNode *param_1,XNode *param_2,float param_3,float param_4,
-          BinaryHeap<bfx::XNode_*,unsigned_int> *param_5)
+          (XGraphImpl *this,XNode *pNode,XNode *pNodeSD,float cost,float heuristic,
+          BinaryHeap<bfx::XNode_*,unsigned_int> *openList)
 
 {
   float fVar1;
@@ -5493,13 +5489,13 @@ bfx::XGraphImpl::AddNodeToOpenList
   
   fVar1 = this->m_conversionScale;
   uVar2 = this->m_curSearchIndex;
-  uVar3 = (uint)(longlong)(param_3 * fVar1);
-  param_2->m_searchCost = uVar3;
-  *(uint *)&param_2->field_0x10 =
-       *(uint *)&param_2->field_0x10 ^ (uVar2 << 0xc ^ *(uint *)&param_2->field_0x10) & 0x7ffff000;
-  param_2->m_pSearchParent = (XNode *)0x0;
+  uVar3 = (uint)(longlong)(cost * fVar1);
+  pNodeSD->m_searchCost = uVar3;
+  *(uint *)&pNodeSD->field_0x10 =
+       *(uint *)&pNodeSD->field_0x10 ^ (uVar2 << 0xc ^ *(uint *)&pNodeSD->field_0x10) & 0x7ffff000;
+  pNodeSD->m_pSearchParent = (XNode *)0x0;
   BinaryHeap<bfx::XNode_*,unsigned_int>::Insert
-            (param_5,param_1,(int)(longlong)(fVar1 * param_4) + uVar3);
+            (openList,pNode,(int)(longlong)(fVar1 * heuristic) + uVar3);
   return;
 }
 
@@ -5508,9 +5504,10 @@ bfx::XGraphImpl::AddNodeToOpenList
 
 void __thiscall
 bfx::XGraphImpl::AddStartingNodes
-          (XGraphImpl *this,Vec3 *param_1,Area *param_2,Vec3 *param_3,float param_4,
-          PathSpec *param_5,BinaryHeap<bfx::XNode_*,unsigned_int> *param_6,
-          Array<bfx::XNode_*> *param_7,TableOfSearchData<bfx::XNodeSearchData> *param_8)
+          (XGraphImpl *this,Vec3 *startPos,Area *pStartArea,Vec3 *goalPos,float goalPenaltyMult,
+          PathSpec *pathSpec,BinaryHeap<bfx::XNode_*,unsigned_int> *openList,
+          Array<bfx::XNode_*> *startingNodesWhichAreAlsoGoalNodes,
+          TableOfSearchData<bfx::XNodeSearchData> *pTableOfXSD)
 
 {
   byte bVar1;
@@ -5539,58 +5536,59 @@ bfx::XGraphImpl::AddStartingNodes
   int local_b8;
   Vec3 local_b0 [10];
   
-  uVar10 = GetPenaltyForObstacleAndArea<bfx::PathSpec>(param_2,param_5);
+  uVar10 = GetPenaltyForObstacleAndArea<bfx::PathSpec>(pStartArea,pathSpec);
   fVar21 = 0.999;
   fVar20 = (float)uVar10;
   local_b8 = 0;
-  if (((param_2->m_flags).m_flags1 & 0x7f) != 0) {
+  if (((pStartArea->m_flags).m_flags1 & 0x7f) != 0) {
     do {
       lVar15 = (longlong)local_b8;
-      if ((&param_2[1].m_pProxy)[lVar15 * 4] != (AreaProxy *)0x0) {
-        bVar1 = *(byte *)((longlong)&param_2[1].m_pSearchParent + lVar15 * 0x20 + 3);
+      if ((&pStartArea[1].m_pProxy)[lVar15 * 4] != (AreaProxy *)0x0) {
+        bVar1 = *(byte *)((longlong)&pStartArea[1].m_pSearchParent + lVar15 * 0x20 + 3);
         uVar14 = 0;
         uVar16 = bVar1 & 7;
         uVar10 = uVar16;
         if ((bVar1 & 7) != 0) {
           do {
             uVar11 = uVar14;
-            if ((*(uint *)(&param_2[1].m_pSearchParent + lVar15 * 4) >> 0x1c & 1) == 0) {
+            if ((*(uint *)(&pStartArea[1].m_pSearchParent + lVar15 * 4) >> 0x1c & 1) == 0) {
               uVar11 = uVar10 - 1;
             }
             this_00 = (this->m_nodeMap).m_data
-                      [(int)(uVar11 + (*(uint *)(&param_2[1].m_pSearchParent + lVar15 * 4) &
+                      [(int)(uVar11 + (*(uint *)(&pStartArea[1].m_pSearchParent + lVar15 * 4) &
                                       0xffffff))];
             if (this_00->m_isImpassible == 0) {
 LAB_142a95b45:
               if ((this_00->m_usageFlags == 0) ||
-                 ((param_5->m_areaUsageFlags & this_00->m_usageFlags) != 0)) {
+                 ((pathSpec->m_areaUsageFlags & this_00->m_usageFlags) != 0)) {
                 XNode::CalcPos(this_00,local_b0);
-                fVar19 = local_b0[0].m_x - param_1->m_x;
-                fVar18 = local_b0[0].m_z - param_1->m_z;
-                fVar5 = local_b0[0].m_y - param_1->m_y;
+                fVar19 = local_b0[0].m_x - startPos->m_x;
+                fVar18 = local_b0[0].m_z - startPos->m_z;
+                fVar5 = local_b0[0].m_y - startPos->m_y;
                 uVar11 = *(uint *)&this_00->field_0x10;
-                fVar6 = local_b0[0].m_z - param_3->m_z;
-                fVar7 = local_b0[0].m_x - param_3->m_x;
-                fVar8 = local_b0[0].m_y - param_3->m_y;
+                fVar6 = local_b0[0].m_z - goalPos->m_z;
+                fVar7 = local_b0[0].m_x - goalPos->m_x;
+                fVar8 = local_b0[0].m_y - goalPos->m_y;
                 fVar19 = SQRT(fVar5 * fVar5 + fVar19 * fVar19 + fVar18 * fVar18) * fVar20;
                 fVar18 = SQRT(fVar8 * fVar8 + fVar7 * fVar7 + fVar6 * fVar6) * fVar21;
                 if ((BADTYPE)ZPULL(uVar11,0x1f,1)) {
-                  iVar13 = param_7->m_size;
-                  iVar2 = param_7->m_cap;
+                  iVar13 = startingNodesWhichAreAlsoGoalNodes->m_size;
+                  iVar2 = startingNodesWhichAreAlsoGoalNodes->m_cap;
                   if (iVar2 == iVar13) {
                     iVar13 = iVar2 * 2;
                     if (iVar2 == 0) {
                       iVar13 = 1;
                     }
-                    Array<bfx::XNode_*>::expand_cap(param_7,iVar13);
-                    iVar13 = param_7->m_size;
+                    Array<bfx::XNode_*>::expand_cap(startingNodesWhichAreAlsoGoalNodes,iVar13);
+                    iVar13 = startingNodesWhichAreAlsoGoalNodes->m_size;
                   }
-                  if (param_7->m_data + iVar13 != (XNode **)0x0) {
-                    param_7->m_data[iVar13] = this_00;
+                  if (startingNodesWhichAreAlsoGoalNodes->m_data + iVar13 != (XNode **)0x0) {
+                    startingNodesWhichAreAlsoGoalNodes->m_data[iVar13] = this_00;
                   }
-                  param_7->m_size = param_7->m_size + 1;
+                  startingNodesWhichAreAlsoGoalNodes->m_size =
+                       startingNodesWhichAreAlsoGoalNodes->m_size + 1;
                   uVar11 = *(uint *)&this_00->field_0x10;
-                  fVar18 = fVar18 * param_4;
+                  fVar18 = fVar18 * goalPenaltyMult;
                 }
                 fVar5 = this->m_conversionScale;
                 uVar3 = this->m_curSearchIndex;
@@ -5599,16 +5597,16 @@ LAB_142a95b45:
                 this_00->m_searchCost = uVar12;
                 *(uint *)&this_00->field_0x10 = (uVar3 << 0xc ^ uVar11) & 0x7ffff000 ^ uVar11;
                 BinaryHeap<bfx::XNode_*,unsigned_int>::Insert
-                          (param_6,this_00,(int)(longlong)(fVar18 * fVar5) + uVar12);
+                          (openList,this_00,(int)(longlong)(fVar18 * fVar5) + uVar12);
               }
             }
             else {
-              uVar11 = this_00->m_obFlags & param_5->m_obstacleBlockageFlags;
-              if (param_5->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
+              uVar11 = this_00->m_obFlags & pathSpec->m_obstacleBlockageFlags;
+              if (pathSpec->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
                 bVar17 = uVar11 != 0;
               }
               else {
-                bVar17 = uVar11 == param_5->m_obstacleBlockageFlags;
+                bVar17 = uVar11 == pathSpec->m_obstacleBlockageFlags;
               }
               if (!bVar17) goto LAB_142a95b45;
             }
@@ -5618,9 +5616,9 @@ LAB_142a95b45:
         }
       }
       local_b8 = local_b8 + 1;
-    } while (local_b8 < (int)((param_2->m_flags).m_flags1 & 0x7f));
+    } while (local_b8 < (int)((pStartArea->m_flags).m_flags1 & 0x7f));
   }
-  pHVar4 = param_2->m_pFirstLink;
+  pHVar4 = pStartArea->m_pFirstLink;
   do {
     if (pHVar4 == (HalfLink *)0x0) {
       return;
@@ -5628,26 +5626,26 @@ LAB_142a95b45:
     if (pHVar4->m_pXLinkChain != (XLinkChain *)0x0) {
       this_01 = pHVar4->m_pXLinkChain->m_pStartingNode;
       if (((uint)this_01->_padding_ >> 0x11 & 1) != 0) {
-        uVar10 = *(uint *)&this_01->_padding_ & param_5->m_obstacleBlockageFlags;
-        if (param_5->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
+        uVar10 = *(uint *)&this_01->_padding_ & pathSpec->m_obstacleBlockageFlags;
+        if (pathSpec->m_obstacleMode == BLOCKED_IF_ANY_MATCH) {
           bVar17 = uVar10 != 0;
         }
         else {
-          bVar17 = uVar10 == param_5->m_obstacleBlockageFlags;
+          bVar17 = uVar10 == pathSpec->m_obstacleBlockageFlags;
         }
         if (bVar17) goto LAB_142a95dd8;
       }
       if ((*(uint *)((longlong)&this_01->_padding_ + 4) == 0) ||
-         ((param_5->m_areaUsageFlags & *(uint *)((longlong)&this_01->_padding_ + 4)) != 0)) {
+         ((pathSpec->m_areaUsageFlags & *(uint *)((longlong)&this_01->_padding_ + 4)) != 0)) {
         XNode::CalcPos((XNode *)this_01,local_b0);
         fVar19 = this->m_conversionScale;
         uVar10 = this->m_curSearchIndex;
-        fVar18 = local_b0[0].m_x - param_1->m_x;
-        fVar5 = local_b0[0].m_x - param_3->m_x;
-        fVar6 = local_b0[0].m_y - param_1->m_y;
-        fVar7 = local_b0[0].m_y - param_3->m_y;
-        fVar8 = local_b0[0].m_z - param_1->m_z;
-        fVar9 = local_b0[0].m_z - param_3->m_z;
+        fVar18 = local_b0[0].m_x - startPos->m_x;
+        fVar5 = local_b0[0].m_x - goalPos->m_x;
+        fVar6 = local_b0[0].m_y - startPos->m_y;
+        fVar7 = local_b0[0].m_y - goalPos->m_y;
+        fVar8 = local_b0[0].m_z - startPos->m_z;
+        fVar9 = local_b0[0].m_z - goalPos->m_z;
         lVar15 = this_01->_padding_;
         uVar14 = (uint)(longlong)
                        (SQRT(fVar6 * fVar6 + fVar18 * fVar18 + fVar8 * fVar8) * fVar20 * fVar19);
@@ -5656,7 +5654,7 @@ LAB_142a95b45:
              (uint)this_01->_padding_ ^ (uVar10 << 0xc ^ (uint)lVar15) & 0x7ffff000;
         this_01->_padding_ = 0;
         BinaryHeap<bfx::XNode_*,unsigned_int>::Insert
-                  (param_6,(XNode *)this_01,
+                  (openList,(XNode *)this_01,
                    (int)(longlong)
                         (SQRT(fVar5 * fVar5 + fVar7 * fVar7 + fVar9 * fVar9) * fVar21 * fVar19) +
                    uVar14);
@@ -5672,8 +5670,8 @@ LAB_142a95dd8:
 
 void __thiscall
 bfx::XGraphImpl::MarkGoalNodes
-          (XGraphImpl *this,Area *param_1,Array<bfx::XNode_*> *param_2,
-          TableOfSearchData<bfx::XNodeSearchData> *param_3)
+          (XGraphImpl *this,Area *pGoalArea,Array<bfx::XNode_*> *goalNodes,
+          TableOfSearchData<bfx::XNodeSearchData> *pTableOfXSD)
 
 {
   undefined1 *puVar1;
@@ -5693,69 +5691,69 @@ bfx::XGraphImpl::MarkGoalNodes
   int iVar15;
   
   iVar15 = 0;
-  if (((param_1->m_flags).m_flags1 & 0x7f) != 0) {
+  if (((pGoalArea->m_flags).m_flags1 & 0x7f) != 0) {
     do {
       lVar10 = (longlong)iVar15;
-      if ((&param_1[1].m_pProxy)[lVar10 * 4] != (AreaProxy *)0x0) {
-        bVar3 = *(byte *)((longlong)&param_1[1].m_pSearchParent + lVar10 * 0x20 + 3);
+      if ((&pGoalArea[1].m_pProxy)[lVar10 * 4] != (AreaProxy *)0x0) {
+        bVar3 = *(byte *)((longlong)&pGoalArea[1].m_pSearchParent + lVar10 * 0x20 + 3);
         uVar13 = 0;
         uVar14 = bVar3 & 7;
         uVar8 = uVar14;
         if ((bVar3 & 7) != 0) {
           do {
             uVar9 = uVar13;
-            if ((*(uint *)(&param_1[1].m_pSearchParent + lVar10 * 4) >> 0x1c & 1) == 0) {
+            if ((*(uint *)(&pGoalArea[1].m_pSearchParent + lVar10 * 4) >> 0x1c & 1) == 0) {
               uVar9 = uVar8 - 1;
             }
             pXVar4 = (this->m_nodeMap).m_data
-                     [(int)(uVar9 + (*(uint *)(&param_1[1].m_pSearchParent + lVar10 * 4) & 0xffffff)
-                           )];
+                     [(int)(uVar9 + (*(uint *)(&pGoalArea[1].m_pSearchParent + lVar10 * 4) &
+                                    0xffffff))];
             pXVar4->m_goalNode = 1;
-            lVar11 = (longlong)param_2->m_size;
-            iVar12 = param_2->m_cap;
-            if (iVar12 == param_2->m_size) {
+            lVar11 = (longlong)goalNodes->m_size;
+            iVar12 = goalNodes->m_cap;
+            if (iVar12 == goalNodes->m_size) {
               if (iVar12 == 0) {
-                Array<bfx::XNode_*>::expand_cap(param_2,1);
-                lVar11 = (longlong)param_2->m_size;
+                Array<bfx::XNode_*>::expand_cap(goalNodes,1);
+                lVar11 = (longlong)goalNodes->m_size;
               }
               else {
-                Array<bfx::XNode_*>::expand_cap(param_2,iVar12 * 2);
-                lVar11 = (longlong)param_2->m_size;
+                Array<bfx::XNode_*>::expand_cap(goalNodes,iVar12 * 2);
+                lVar11 = (longlong)goalNodes->m_size;
               }
             }
-            if (param_2->m_data + lVar11 != (XNode **)0x0) {
-              param_2->m_data[lVar11] = pXVar4;
+            if (goalNodes->m_data + lVar11 != (XNode **)0x0) {
+              goalNodes->m_data[lVar11] = pXVar4;
             }
-            param_2->m_size = param_2->m_size + 1;
+            goalNodes->m_size = goalNodes->m_size + 1;
             uVar13 = uVar13 + 1;
             uVar8 = uVar8 - 1;
           } while ((int)uVar13 < (int)uVar14);
         }
       }
       iVar15 = iVar15 + 1;
-    } while (iVar15 < (int)((param_1->m_flags).m_flags1 & 0x7f));
+    } while (iVar15 < (int)((pGoalArea->m_flags).m_flags1 & 0x7f));
   }
-  for (pHVar5 = param_1->m_pFirstLink; pHVar5 != (HalfLink *)0x0; pHVar5 = pHVar5->m_pNext) {
+  for (pHVar5 = pGoalArea->m_pFirstLink; pHVar5 != (HalfLink *)0x0; pHVar5 = pHVar5->m_pNext) {
     if (((pHVar5->m_pTwin->m_clientEnabled) &&
         (!pHVar5->m_pTwin->m_disabledReverseLink && !pHVar5->m_pTwin->m_disabledSingleAreaLink)) &&
        (pXVar6 = pHVar5->m_pTwin->m_pXLinkChain, pXVar6 != (XLinkChain *)0x0)) {
       pEVar7 = pXVar6->m_pEndingNode;
       plVar2 = &pEVar7->_padding_;
       *(uint *)plVar2 = (uint)*plVar2 | 0x80000000;
-      iVar12 = param_2->m_size;
-      iVar15 = param_2->m_cap;
+      iVar12 = goalNodes->m_size;
+      iVar15 = goalNodes->m_cap;
       if (iVar15 == iVar12) {
         iVar12 = iVar15 * 2;
         if (iVar15 == 0) {
           iVar12 = 1;
         }
-        Array<bfx::XNode_*>::expand_cap(param_2,iVar12);
-        iVar12 = param_2->m_size;
+        Array<bfx::XNode_*>::expand_cap(goalNodes,iVar12);
+        iVar12 = goalNodes->m_size;
       }
-      if (param_2->m_data + iVar12 != (XNode **)0x0) {
-        param_2->m_data[iVar12] = (XNode *)pEVar7;
+      if (goalNodes->m_data + iVar12 != (XNode **)0x0) {
+        goalNodes->m_data[iVar12] = (XNode *)pEVar7;
       }
-      param_2->m_size = param_2->m_size + 1;
+      goalNodes->m_size = goalNodes->m_size + 1;
     }
   }
   return;
@@ -5821,8 +5819,8 @@ void __thiscall bfx::XGraphImpl::IncSearchIndex(XGraphImpl *this)
 
 XNode * __thiscall
 bfx::XGraphImpl::CoreFindPath
-          (XGraphImpl *this,Vec3 *param_1,Area *param_2,Vec3 *param_3,Area *param_4,
-          PathSpec *param_5,TableOfSearchData<bfx::XNodeSearchData> *param_6)
+          (XGraphImpl *this,Vec3 *startPos,Area *pStartArea,Vec3 *goalPos,Area *pGoalArea,
+          PathSpec *pathSpec,TableOfSearchData<bfx::XNodeSearchData> *pTableOfXSD)
 
 {
   uint uVar1;
@@ -5833,16 +5831,16 @@ bfx::XGraphImpl::CoreFindPath
   XNode *pXVar6;
   MemoryManager *pMVar7;
   uint uVar8;
-  XNode **ppXVar9;
-  undefined4 uVar10;
-  uint uVar11;
-  XNode **ppXVar12;
-  uint uVar13;
-  ulonglong uVar14;
-  XNode *pXVar15;
-  int iVar16;
-  uint uVar17;
-  float fVar18;
+  XNode **ptr;
+  undefined4 uVar9;
+  uint uVar10;
+  XNode **ppXVar11;
+  uint uVar12;
+  ulonglong uVar13;
+  XNode *pXVar14;
+  int iVar15;
+  uint maxScaledPathCost;
+  float fVar16;
   Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node> local_118;
   Array<bfx::XNode_*> local_100;
   Array<bfx::XNode_*> local_e8;
@@ -5851,48 +5849,48 @@ bfx::XGraphImpl::CoreFindPath
   undefined1 local_48 [16];
   
   this->m_curSearchIndex = this->m_curSearchIndex + 1;
-  iVar16 = 0;
+  iVar15 = 0;
   if (this->m_curSearchIndex == 0x80000) {
     if (0 < (this->m_nodeMap).m_size) {
       do {
-        pXVar15 = (this->m_nodeMap).m_data[iVar16];
-        if (pXVar15 != (XNode *)0x0) {
-          pXVar15->m_searchIndex = 0;
+        pXVar14 = (this->m_nodeMap).m_data[iVar15];
+        if (pXVar14 != (XNode *)0x0) {
+          pXVar14->m_searchIndex = 0;
         }
-        iVar16 = iVar16 + 1;
-      } while (iVar16 < (this->m_nodeMap).m_size);
+        iVar15 = iVar15 + 1;
+      } while (iVar15 < (this->m_nodeMap).m_size);
     }
     this->m_curSearchIndex = 1;
   }
-  uVar17 = 0xffffffff;
-  if ((0.0 < param_5->m_maxSearchDist) &&
-     (fVar18 = param_5->m_maxSearchDist * this->m_conversionScale, fVar18 < 4.2949673e+09)) {
-    uVar17 = (uint)(longlong)fVar18;
+  maxScaledPathCost = 0xffffffff;
+  if ((0.0 < pathSpec->m_maxSearchDist) &&
+     (fVar16 = pathSpec->m_maxSearchDist * this->m_conversionScale, fVar16 < 4.2949673e+09)) {
+    maxScaledPathCost = (uint)(longlong)fVar16;
   }
   local_100.m_data = (XNode **)0x0;
   local_100.m_flags = (uint)(byte)(undefined1)MEM_XGRAPH;
   local_100.m_size = 0;
   local_100.m_cap = 0;
-  MarkGoalNodes(this,param_4,&local_100,param_6);
-  uVar11 = GetPenaltyForObstacleAndArea<bfx::PathSpec>(param_4,param_5);
+  MarkGoalNodes(this,pGoalArea,&local_100,pTableOfXSD);
+  uVar10 = GetPenaltyForObstacleAndArea<bfx::PathSpec>(pGoalArea,pathSpec);
   local_e8.m_size = 0;
   local_118.m_data = (Node *)0x0;
   local_118.m_size = 0;
   local_118.m_cap = 0;
   local_e8.m_cap = 8;
-  fVar18 = (float)uVar11;
+  fVar16 = (float)uVar10;
   local_e8.m_data = local_d0;
   local_e8.m_flags = (byte)(undefined1)MEM_XGRAPH | 0x100;
   local_118.m_flags = (uint)(byte)(undefined1)MEM_BFXSYSTEM;
   Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>::expand_cap(&local_118,100);
   if (local_118.m_cap == local_118.m_size) {
     if (local_118.m_cap == 0) {
-      iVar16 = 1;
+      iVar15 = 1;
     }
     else {
-      iVar16 = local_118.m_cap * 2;
+      iVar15 = local_118.m_cap * 2;
     }
-    Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>::expand_cap(&local_118,iVar16);
+    Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>::expand_cap(&local_118,iVar15);
   }
   if (local_118.m_data + local_118.m_size != (Node *)0x0) {
     NVar5.m_priority = local_118.m_size;
@@ -5901,106 +5899,106 @@ bfx::XGraphImpl::CoreFindPath
     local_118.m_data[local_118.m_size] = NVar5;
   }
   local_118.m_size = local_118.m_size + 1;
-  AddStartingNodes(this,param_1,param_2,param_3,fVar18,param_5,
-                   (BinaryHeap<bfx::XNode_*,unsigned_int> *)&local_118,&local_e8,param_6);
-  if ((((param_2->m_flags).m_flags1 >> 0x1d & 1) != 0) && (local_118.m_size < 2)) {
-    local_88._0_4_ = param_5->m_obstacleMode;
-    local_88._4_4_ = param_5->m_obstacleBlockageFlags;
-    local_88._8_4_ = param_5->m_areaUsageFlags;
-    local_88._12_4_ = param_5->m_areaPenaltyFlags;
-    local_88._16_4_ = param_5->m_linkUsageFlags;
-    local_88[0x14] = param_5->m_usePathSharingPenalty;
-    local_88._21_3_ = *(undefined3 *)&param_5->field_0x15;
-    local_88._24_4_ = param_5->m_pathSharingPenalty;
-    local_88._28_4_ = param_5->m_maxPathSharingPenalty;
-    local_88._32_4_ = param_5->m_maxSearchDist;
-    local_88._36_4_ = (param_5->m_penaltyTable).m_mode;
-    local_88[0x28] = (param_5->m_penaltyTable).m_perFlagPenalties[0];
-    local_88[0x29] = (param_5->m_penaltyTable).m_perFlagPenalties[1];
-    local_88[0x2a] = (param_5->m_penaltyTable).m_perFlagPenalties[2];
-    local_88[0x2b] = (param_5->m_penaltyTable).m_perFlagPenalties[3];
-    local_88[0x2c] = (param_5->m_penaltyTable).m_perFlagPenalties[4];
-    local_88[0x2d] = (param_5->m_penaltyTable).m_perFlagPenalties[5];
-    local_88[0x2e] = (param_5->m_penaltyTable).m_perFlagPenalties[6];
-    local_88[0x2f] = (param_5->m_penaltyTable).m_perFlagPenalties[7];
-    local_88[0x30] = (param_5->m_penaltyTable).m_perFlagPenalties[8];
-    local_88[0x31] = (param_5->m_penaltyTable).m_perFlagPenalties[9];
-    local_88[0x32] = (param_5->m_penaltyTable).m_perFlagPenalties[10];
-    local_88[0x33] = (param_5->m_penaltyTable).m_perFlagPenalties[0xb];
-    local_88[0x34] = (param_5->m_penaltyTable).m_perFlagPenalties[0xc];
-    local_88[0x35] = (param_5->m_penaltyTable).m_perFlagPenalties[0xd];
-    local_88[0x36] = (param_5->m_penaltyTable).m_perFlagPenalties[0xe];
-    local_88[0x37] = (param_5->m_penaltyTable).m_perFlagPenalties[0xf];
-    local_88[0x38] = (param_5->m_penaltyTable).m_perFlagPenalties[0x10];
-    local_88[0x39] = (param_5->m_penaltyTable).m_perFlagPenalties[0x11];
-    local_88[0x3a] = (param_5->m_penaltyTable).m_perFlagPenalties[0x12];
-    local_88[0x3b] = (param_5->m_penaltyTable).m_perFlagPenalties[0x13];
-    local_88[0x3c] = (param_5->m_penaltyTable).m_perFlagPenalties[0x14];
-    local_88[0x3d] = (param_5->m_penaltyTable).m_perFlagPenalties[0x15];
-    local_88[0x3e] = (param_5->m_penaltyTable).m_perFlagPenalties[0x16];
-    local_88[0x3f] = (param_5->m_penaltyTable).m_perFlagPenalties[0x17];
-    local_48 = *(undefined1 (*) [16])((param_5->m_penaltyTable).m_perFlagPenalties + 0x18);
+  AddStartingNodes(this,startPos,pStartArea,goalPos,fVar16,pathSpec,
+                   (BinaryHeap<bfx::XNode_*,unsigned_int> *)&local_118,&local_e8,pTableOfXSD);
+  if ((((pStartArea->m_flags).m_flags1 >> 0x1d & 1) != 0) && (local_118.m_size < 2)) {
+    local_88._0_4_ = pathSpec->m_obstacleMode;
+    local_88._4_4_ = pathSpec->m_obstacleBlockageFlags;
+    local_88._8_4_ = pathSpec->m_areaUsageFlags;
+    local_88._12_4_ = pathSpec->m_areaPenaltyFlags;
+    local_88._16_4_ = pathSpec->m_linkUsageFlags;
+    local_88[0x14] = pathSpec->m_usePathSharingPenalty;
+    local_88._21_3_ = *(undefined3 *)&pathSpec->field_0x15;
+    local_88._24_4_ = pathSpec->m_pathSharingPenalty;
+    local_88._28_4_ = pathSpec->m_maxPathSharingPenalty;
+    local_88._32_4_ = pathSpec->m_maxSearchDist;
+    local_88._36_4_ = (pathSpec->m_penaltyTable).m_mode;
+    local_88[0x28] = (pathSpec->m_penaltyTable).m_perFlagPenalties[0];
+    local_88[0x29] = (pathSpec->m_penaltyTable).m_perFlagPenalties[1];
+    local_88[0x2a] = (pathSpec->m_penaltyTable).m_perFlagPenalties[2];
+    local_88[0x2b] = (pathSpec->m_penaltyTable).m_perFlagPenalties[3];
+    local_88[0x2c] = (pathSpec->m_penaltyTable).m_perFlagPenalties[4];
+    local_88[0x2d] = (pathSpec->m_penaltyTable).m_perFlagPenalties[5];
+    local_88[0x2e] = (pathSpec->m_penaltyTable).m_perFlagPenalties[6];
+    local_88[0x2f] = (pathSpec->m_penaltyTable).m_perFlagPenalties[7];
+    local_88[0x30] = (pathSpec->m_penaltyTable).m_perFlagPenalties[8];
+    local_88[0x31] = (pathSpec->m_penaltyTable).m_perFlagPenalties[9];
+    local_88[0x32] = (pathSpec->m_penaltyTable).m_perFlagPenalties[10];
+    local_88[0x33] = (pathSpec->m_penaltyTable).m_perFlagPenalties[0xb];
+    local_88[0x34] = (pathSpec->m_penaltyTable).m_perFlagPenalties[0xc];
+    local_88[0x35] = (pathSpec->m_penaltyTable).m_perFlagPenalties[0xd];
+    local_88[0x36] = (pathSpec->m_penaltyTable).m_perFlagPenalties[0xe];
+    local_88[0x37] = (pathSpec->m_penaltyTable).m_perFlagPenalties[0xf];
+    local_88[0x38] = (pathSpec->m_penaltyTable).m_perFlagPenalties[0x10];
+    local_88[0x39] = (pathSpec->m_penaltyTable).m_perFlagPenalties[0x11];
+    local_88[0x3a] = (pathSpec->m_penaltyTable).m_perFlagPenalties[0x12];
+    local_88[0x3b] = (pathSpec->m_penaltyTable).m_perFlagPenalties[0x13];
+    local_88[0x3c] = (pathSpec->m_penaltyTable).m_perFlagPenalties[0x14];
+    local_88[0x3d] = (pathSpec->m_penaltyTable).m_perFlagPenalties[0x15];
+    local_88[0x3e] = (pathSpec->m_penaltyTable).m_perFlagPenalties[0x16];
+    local_88[0x3f] = (pathSpec->m_penaltyTable).m_perFlagPenalties[0x17];
+    local_48 = *(undefined1 (*) [16])((pathSpec->m_penaltyTable).m_perFlagPenalties + 0x18);
     local_88._0_8_ = local_88._0_8_ & 0xffffffff;
-    AddStartingNodes(this,param_1,param_2,param_3,fVar18,(PathSpec *)local_88,
-                     (BinaryHeap<bfx::XNode_*,unsigned_int> *)&local_118,&local_e8,param_6);
+    AddStartingNodes(this,startPos,pStartArea,goalPos,fVar16,(PathSpec *)local_88,
+                     (BinaryHeap<bfx::XNode_*,unsigned_int> *)&local_118,&local_e8,pTableOfXSD);
   }
-  iVar16 = 0;
+  iVar15 = 0;
   if (0 < local_e8.m_size) {
     do {
-      ExpandNode(this,local_e8.m_data[iVar16],local_e8.m_data[iVar16],param_3,fVar18,param_5,uVar17,
-                 (BinaryHeap<bfx::XNode_*,unsigned_int> *)&local_118,param_6);
-      iVar16 = iVar16 + 1;
-    } while (iVar16 < local_e8.m_size);
+      ExpandNode(this,local_e8.m_data[iVar15],local_e8.m_data[iVar15],goalPos,fVar16,pathSpec,
+                 maxScaledPathCost,(BinaryHeap<bfx::XNode_*,unsigned_int> *)&local_118,pTableOfXSD);
+      iVar15 = iVar15 + 1;
+    } while (iVar15 < local_e8.m_size);
   }
-  ppXVar9 = local_100.m_data;
-  while (pXVar15 = (XNode *)0x0, local_100.m_data = ppXVar9, 1 < local_118.m_size) {
+  ptr = local_100.m_data;
+  while (pXVar14 = (XNode *)0x0, local_100.m_data = ptr, 1 < local_118.m_size) {
     local_118.m_size = local_118.m_size - 1;
-    pXVar15 = local_118.m_data[1].m_elem;
+    pXVar14 = local_118.m_data[1].m_elem;
     pNVar3 = local_118.m_data + local_118.m_size;
-    uVar11 = pNVar3->m_priority;
-    uVar10 = *(undefined4 *)&pNVar3->field_0xc;
+    uVar10 = pNVar3->m_priority;
+    uVar9 = *(undefined4 *)&pNVar3->field_0xc;
     local_118.m_data[1].m_elem = pNVar3->m_elem;
-    local_118.m_data[1].m_priority = uVar11;
-    *(undefined4 *)&local_118.m_data[1].field_0xc = uVar10;
-    uVar11 = 1;
+    local_118.m_data[1].m_priority = uVar10;
+    *(undefined4 *)&local_118.m_data[1].field_0xc = uVar9;
+    uVar10 = 1;
     while( true ) {
-      uVar8 = uVar11 * 2;
+      uVar8 = uVar10 * 2;
       uVar1 = uVar8 + 1;
       if ((uint)local_118.m_size <= uVar8) break;
-      uVar13 = uVar8;
+      uVar12 = uVar8;
       if ((uVar1 != local_118.m_size) &&
-         (uVar13 = uVar1,
+         (uVar12 = uVar1,
          local_118.m_data[(int)uVar8].m_priority < local_118.m_data[(int)uVar1].m_priority)) {
-        uVar13 = uVar8;
+        uVar12 = uVar8;
       }
-      if (uVar13 == 0xffffffff) break;
-      if (local_118.m_data[(int)uVar11].m_priority < local_118.m_data[(int)uVar13].m_priority)
+      if (uVar12 == 0xffffffff) break;
+      if (local_118.m_data[(int)uVar10].m_priority < local_118.m_data[(int)uVar12].m_priority)
       break;
-      pNVar3 = local_118.m_data + (int)uVar13;
+      pNVar3 = local_118.m_data + (int)uVar12;
       uVar1 = pNVar3->m_priority;
-      uVar10 = *(undefined4 *)&pNVar3->field_0xc;
-      NVar5 = local_118.m_data[(int)uVar11];
-      pNVar4 = local_118.m_data + (int)uVar11;
+      uVar9 = *(undefined4 *)&pNVar3->field_0xc;
+      NVar5 = local_118.m_data[(int)uVar10];
+      pNVar4 = local_118.m_data + (int)uVar10;
       pNVar4->m_elem = pNVar3->m_elem;
       pNVar4->m_priority = uVar1;
-      *(undefined4 *)&pNVar4->field_0xc = uVar10;
-      local_118.m_data[(int)uVar13] = NVar5;
-      uVar11 = uVar13;
+      *(undefined4 *)&pNVar4->field_0xc = uVar9;
+      local_118.m_data[(int)uVar12] = NVar5;
+      uVar10 = uVar12;
     }
-    if ((BADTYPE)pXVar15->m_goalNode) break;
-    ExpandNode(this,pXVar15,pXVar15,param_3,fVar18,param_5,uVar17,
-               (BinaryHeap<bfx::XNode_*,unsigned_int> *)&local_118,param_6);
-    ppXVar9 = local_100.m_data;
+    if ((BADTYPE)pXVar14->m_goalNode) break;
+    ExpandNode(this,pXVar14,pXVar14,goalPos,fVar16,pathSpec,maxScaledPathCost,
+               (BinaryHeap<bfx::XNode_*,unsigned_int> *)&local_118,pTableOfXSD);
+    ptr = local_100.m_data;
   }
   if (0 < local_100.m_size) {
-    uVar14 = local_100._8_8_ & 0xffffffff;
-    ppXVar12 = ppXVar9;
+    uVar13 = local_100._8_8_ & 0xffffffff;
+    ppXVar11 = ptr;
     do {
-      pXVar6 = *ppXVar12;
-      ppXVar12 = ppXVar12 + 1;
+      pXVar6 = *ppXVar11;
+      ppXVar11 = ppXVar11 + 1;
       pXVar6->m_goalNode = 0;
-      uVar14 = uVar14 - 1;
-    } while (uVar14 != 0);
+      uVar13 = uVar13 - 1;
+    } while (uVar13 != 0);
   }
   Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>::
   ~Array<bfx::BinaryHeap<bfx::XNode_*,unsigned_int>::Node>(&local_118);
@@ -6021,16 +6019,16 @@ bfx::XGraphImpl::CoreFindPath
     local_e8.m_data = (XNode **)0x0;
   }
   local_e8.m_cap = 0;
-  if ((ppXVar9 != (XNode **)0x0) && ((local_100.m_flags >> 8 & 1) == 0)) {
+  if ((ptr != (XNode **)0x0) && ((local_100.m_flags >> 8 & 1) == 0)) {
     pMVar7 = g_pCurInstance->m_pMemoryManager;
     if (pMVar7->m_debugFlags == 0) {
       (**(code **)((longlong)*pMVar7->m_pCustomAllocator + 0x10))();
     }
     else {
-      MemoryManager::Free(pMVar7,ppXVar9);
+      MemoryManager::Free(pMVar7,ptr);
     }
   }
-  return pXVar15;
+  return pXVar14;
 }
 
 
@@ -6038,23 +6036,23 @@ bfx::XGraphImpl::CoreFindPath
 
 Path * __thiscall
 bfx::XGraphImpl::FindPath
-          (XGraphImpl *this,Vec3 *param_1,Area *param_2,Vec3 *param_3,Area *param_4,
-          PathSpec *param_5)
+          (XGraphImpl *this,Vec3 *startPos,Area *pStartArea,Vec3 *goalPos,Area *pGoalArea,
+          PathSpec *pathSpec)
 
 {
-  TableOfSearchData<bfx::XNodeSearchData> *pTVar1;
-  XNode *pXVar2;
-  Path *pPVar3;
+  TableOfSearchData<bfx::XNodeSearchData> *pTableOfXSD;
+  XNode *pGoalNode;
+  Path *pPVar1;
   
-  if ((param_2 != (Area *)0x0) && (param_4 != (Area *)0x0)) {
+  if ((pStartArea != (Area *)0x0) && (pGoalArea != (Area *)0x0)) {
     if (this->m_dirty != false) {
       Rebuild(this);
     }
-    pTVar1 = PlannerInstance::GetTableOfXSD(this->m_pNavLayer->m_pPlannerInstance);
-    pXVar2 = CoreFindPath(this,param_1,param_2,param_3,param_4,param_5,pTVar1);
-    if ((pXVar2 != (XNode *)0x0) && (pXVar2->m_searchIndex == this->m_curSearchIndex)) {
-      pPVar3 = ExtractPath(param_2,param_4,pXVar2,pTVar1);
-      return pPVar3;
+    pTableOfXSD = PlannerInstance::GetTableOfXSD(this->m_pNavLayer->m_pPlannerInstance);
+    pGoalNode = CoreFindPath(this,startPos,pStartArea,goalPos,pGoalArea,pathSpec,pTableOfXSD);
+    if ((pGoalNode != (XNode *)0x0) && (pGoalNode->m_searchIndex == this->m_curSearchIndex)) {
+      pPVar1 = ExtractPath(pStartArea,pGoalArea,pGoalNode,pTableOfXSD);
+      return pPVar1;
     }
   }
   return (Path *)0x0;
@@ -6072,7 +6070,7 @@ TableOfSearchData<bfx::XNodeSearchData> * __cdecl bfx::CreateTableOfXNodeSearchD
 
 // 142A976F0  DestroyTableOfXNodeSearchData  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:1957)
 
-void __cdecl bfx::DestroyTableOfXNodeSearchData(TableOfSearchData<bfx::XNodeSearchData> *param_1)
+void __cdecl bfx::DestroyTableOfXNodeSearchData(TableOfSearchData<bfx::XNodeSearchData> *pTable)
 
 {
   return;
@@ -6081,7 +6079,7 @@ void __cdecl bfx::DestroyTableOfXNodeSearchData(TableOfSearchData<bfx::XNodeSear
 
 // 142A96990  ClearTableOfXNodeSearchData  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxxgraph.cpp:1967)
 
-void __cdecl bfx::ClearTableOfXNodeSearchData(TableOfSearchData<bfx::XNodeSearchData> *param_1)
+void __cdecl bfx::ClearTableOfXNodeSearchData(TableOfSearchData<bfx::XNodeSearchData> *pTable)
 
 {
   return;

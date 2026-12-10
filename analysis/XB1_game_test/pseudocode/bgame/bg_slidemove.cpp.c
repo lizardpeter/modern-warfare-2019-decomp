@@ -15,22 +15,22 @@
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-int __cdecl PM_VerifyPronePosition(pmove_t *param_1,vec3_t *param_2,vec3_t *param_3)
+int __cdecl PM_VerifyPronePosition(pmove_t *pm,vec3_t *vFallbackOrg,vec3_t *vFallbackVel)
 
 {
   short sVar1;
-  playerState_s *ppVar2;
-  BgHandler *pBVar3;
-  undefined1 auVar4 [16];
-  FeetDirection FVar5;
-  bool bVar6;
-  Physics_WorldId PVar7;
-  int iVar8;
+  playerState_s *ps;
+  BgHandler *handler;
+  undefined1 auVar2 [16];
+  FeetDirection FVar3;
+  bool bVar4;
+  Physics_WorldId worldId;
+  int iVar5;
+  float fVar6;
+  float fVar7;
+  float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
   undefined1 auStackY_118 [32];
   int local_88;
   uint local_84;
@@ -39,61 +39,61 @@ int __cdecl PM_VerifyPronePosition(pmove_t *param_1,vec3_t *param_2,vec3_t *para
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_118;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slidemove.cpp",0x29,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar2 = param_1->ps;
-  if (ppVar2 != (playerState_s *)0x0) {
-    bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&ppVar2->pm_flags,ACTIVE,0);
-    if (bVar6) {
+  ps = pm->ps;
+  if (ps != (playerState_s *)0x0) {
+    bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+            TestFlagInternal(&ps->pm_flags,ACTIVE,0);
+    if (bVar4) {
       local_88 = 0x7ff;
       local_84 = 0;
-      local_80 = PM_GetProneFeetDirection(ppVar2);
-      PVar7 = (**(code **)((longlong)*param_1->m_bgHandler + 0xf8))();
-      pBVar3 = param_1->m_bgHandler;
-      sVar1 = ppVar2->groundEntityNum;
-      fVar13 = ppVar2->proneDirection;
-      fVar9 = BG_Suit_GetBoundsHeight(ppVar2,PM_EFF_STANCE_PRONE);
-      fVar10 = BG_Suit_GetBoundsRadius(ppVar2);
-      FVar5 = local_80;
-      bVar6 = BG_CheckProne(ppVar2,ppVar2->clientNum,&ppVar2->origin,fVar10,fVar9,fVar13,
-                            &param_1->fTorsoPitch,&param_1->fWaistPitch,1,(uint)(sVar1 != 0x7ff),1,
-                            pBVar3,PVar7,PCT_CLIENT,50.0,local_80,&local_88,(int *)&local_84);
-      if ((!bVar6) && (iVar8 = BGMovingPlatforms::IsMovingPlatform(local_88), iVar8 == 0)) {
-        fVar13 = (ppVar2->velocity).v[1];
-        fVar9 = (ppVar2->velocity).v[0];
-        fVar10 = (ppVar2->velocity).v[2];
-        fVar12 = SQRT(fVar9 * fVar9 + fVar13 * fVar13 + fVar10 * fVar10);
-        auVar4 = vcmpss_avx(ZEXT416((uint)fVar12),ZEXT416(0x80000000),2);
-        auVar4 = vblendvps_avx(ZEXT416((uint)fVar12),SUB6416(ZEXT464(0x3f800000),0),auVar4);
-        fVar11 = 1.0 / auVar4._0_4_;
-        fVar9 = fVar9 * fVar11;
-        fVar13 = fVar13 * fVar11;
-        fVar10 = fVar10 * fVar11;
-        if (0.0 < fVar12) {
-          fVar11 = ppVar2->proneDirection;
-          if (FVar5 == FEETDIR_BACK) {
-            fVar11 = fVar11 + -180.0;
+      local_80 = PM_GetProneFeetDirection(ps);
+      worldId = (**(code **)((longlong)*pm->m_bgHandler + 0xf8))();
+      handler = pm->m_bgHandler;
+      sVar1 = ps->groundEntityNum;
+      fVar10 = ps->proneDirection;
+      fVar6 = BG_Suit_GetBoundsHeight(ps,PM_EFF_STANCE_PRONE);
+      fVar7 = BG_Suit_GetBoundsRadius(ps);
+      FVar3 = local_80;
+      bVar4 = BG_CheckProne(ps,ps->clientNum,&ps->origin,fVar7,fVar6,fVar10,&pm->fTorsoPitch,
+                            &pm->fWaistPitch,1,(uint)(sVar1 != 0x7ff),1,handler,worldId,PCT_CLIENT,
+                            50.0,local_80,&local_88,(int *)&local_84);
+      if ((!bVar4) && (iVar5 = BGMovingPlatforms::IsMovingPlatform(local_88), iVar5 == 0)) {
+        fVar10 = (ps->velocity).v[1];
+        fVar6 = (ps->velocity).v[0];
+        fVar7 = (ps->velocity).v[2];
+        fVar9 = SQRT(fVar6 * fVar6 + fVar10 * fVar10 + fVar7 * fVar7);
+        auVar2 = vcmpss_avx(ZEXT416((uint)fVar9),ZEXT416(0x80000000),2);
+        auVar2 = vblendvps_avx(ZEXT416((uint)fVar9),SUB6416(ZEXT464(0x3f800000),0),auVar2);
+        fVar8 = 1.0 / auVar2._0_4_;
+        fVar6 = fVar6 * fVar8;
+        fVar10 = fVar10 * fVar8;
+        fVar7 = fVar7 * fVar8;
+        if (0.0 < fVar9) {
+          fVar8 = ps->proneDirection;
+          if (FVar3 == FEETDIR_BACK) {
+            fVar8 = fVar8 + -180.0;
           }
-          YawVectors(fVar11,&local_78,(vec3_t *)0x0);
-          if (-0.5 < fVar9 * local_78.v[0] + fVar13 * local_78.v[1] + fVar10 * local_78.v[2]) {
-            bVar6 = Dvar_GetBool_Internal_DebugName
+          YawVectors(fVar8,&local_78,(vec3_t *)0x0);
+          if (-0.5 < fVar6 * local_78.v[0] + fVar10 * local_78.v[1] + fVar7 * local_78.v[2]) {
+            bVar4 = Dvar_GetBool_Internal_DebugName
                               (DVARBOOL_playerCharacterCollisionProneStuckFallFix,
                                "playerCharacterCollisionProneStuckFallFix");
-            if ((bVar6) && ((local_84 & 3) != 0)) {
-              *(undefined8 *)&ppVar2->velocity = 0;
-              (ppVar2->velocity).v[2] = 0.0;
+            if ((bVar4) && ((local_84 & 3) != 0)) {
+              *(undefined8 *)&ps->velocity = 0;
+              (ps->velocity).v[2] = 0.0;
               return 0;
             }
-            (ppVar2->origin).v[0] = param_2->v[0];
-            (ppVar2->origin).v[1] = param_2->v[1];
-            (ppVar2->origin).v[2] = param_2->v[2];
-            (ppVar2->velocity).v[0] = param_3->v[0];
-            (ppVar2->velocity).v[1] = param_3->v[1];
-            (ppVar2->velocity).v[2] = param_3->v[2];
+            (ps->origin).v[0] = vFallbackOrg->v[0];
+            (ps->origin).v[1] = vFallbackOrg->v[1];
+            (ps->origin).v[2] = vFallbackOrg->v[2];
+            (ps->velocity).v[0] = vFallbackVel->v[0];
+            (ps->velocity).v[1] = vFallbackVel->v[1];
+            (ps->velocity).v[2] = vFallbackVel->v[2];
           }
         }
         return 0;
@@ -127,7 +127,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 float __cdecl
-PM_PermuteRestrictiveClipPlanes(vec3_t *param_1,int param_2,vec3_t *param_3,int *param_4)
+PM_PermuteRestrictiveClipPlanes(vec3_t *velocity,int planeCount,vec3_t *planes,int *permutation)
 
 {
   float fVar1;
@@ -140,33 +140,34 @@ PM_PermuteRestrictiveClipPlanes(vec3_t *param_1,int param_2,vec3_t *param_3,int 
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (7 < param_2 - 1U) {
+  if (7 < planeCount - 1U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slidemove.cpp",0x68,
                        ASSERT_TYPE_ASSERT,"( ( planeCount > 0 && planeCount <= 8 ) )",
                        "( planeCount ) = %i");
   }
-  if (param_3 != (vec3_t *)0x0) {
-    if (param_4 != (int *)0x0) {
+  if (planes != (vec3_t *)0x0) {
+    if (permutation != (int *)0x0) {
       uVar3 = 0;
-      if (0 < param_2) {
-        pfVar5 = param_3->v + 2;
+      if (0 < planeCount) {
+        pfVar5 = planes->v + 2;
         uVar4 = uVar3;
         do {
-          fVar1 = pfVar5[-2] * param_1->v[0] + pfVar5[-1] * param_1->v[1] + param_1->v[2] * *pfVar5;
+          fVar1 = pfVar5[-2] * velocity->v[0] + pfVar5[-1] * velocity->v[1] +
+                  velocity->v[2] * *pfVar5;
           afStack_48[uVar3] = fVar1;
           uVar2 = uVar3;
-          while ((uVar2 != 0 && (fVar1 <= afStack_48[param_4[uVar2 - 1]]))) {
-            param_4[uVar2] = param_4[uVar2 - 1];
+          while ((uVar2 != 0 && (fVar1 <= afStack_48[permutation[uVar2 - 1]]))) {
+            permutation[uVar2] = permutation[uVar2 - 1];
             uVar2 = uVar2 - 1;
           }
-          param_4[uVar2] = (int)uVar4;
+          permutation[uVar2] = (int)uVar4;
           uVar3 = uVar3 + 1;
           uVar4 = (ulonglong)((int)uVar4 + 1);
           pfVar5 = pfVar5 + 3;
-        } while ((longlong)uVar3 < (longlong)param_2);
+        } while ((longlong)uVar3 < (longlong)planeCount);
       }
-      return afStack_48[*param_4];
+      return afStack_48[*permutation];
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slidemove.cpp",0x6a,
@@ -208,41 +209,41 @@ PM_PermuteRestrictiveClipPlanes(vec3_t *param_1,int param_2,vec3_t *param_3,int 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-void __cdecl PM_UpdateImpulseFields(pmove_t *param_1,pml_t *param_2)
+void __cdecl PM_UpdateImpulseFields(pmove_t *pm,pml_t *pml)
 
 {
   ushort uVar1;
   short sVar2;
-  playerState_s *ppVar3;
-  CgHandler *pCVar4;
+  playerState_s *ps;
+  CgHandler *pCVar3;
   GHandler *this;
-  WeaponDef *pWVar5;
-  BgHandler *pBVar6;
-  undefined1 auVar7 [16];
+  WeaponDef *pWVar4;
+  BgHandler *pBVar5;
+  undefined1 auVar6 [16];
+  bool bVar7;
   bool bVar8;
-  bool bVar9;
-  char cVar10;
-  bool bVar11;
-  int iVar12;
-  centity_t *pcVar13;
-  Weapon *pWVar14;
-  entityState_t *peVar15;
-  int iVar16;
-  int iVar17;
-  float fVar18;
-  undefined1 auVar19 [16];
-  undefined1 auVar20 [16];
+  char cVar9;
+  bool bVar10;
+  int iVar11;
+  centity_t *pcVar12;
+  Weapon *pWVar13;
+  entityState_t *peVar14;
+  int entIndex;
+  int iVar15;
+  float fVar16;
+  undefined1 auVar17 [16];
+  undefined1 auVar18 [16];
+  float fVar19;
+  float fVar20;
   float fVar21;
-  float fVar22;
-  float fVar23;
+  undefined1 auVar22 [64];
+  undefined1 auVar23 [64];
   undefined1 auVar24 [64];
   undefined1 auVar25 [64];
-  undefined1 auVar26 [64];
+  uint uVar26;
   undefined1 auVar27 [64];
-  uint uVar28;
+  undefined1 auVar28 [64];
   undefined1 auVar29 [64];
-  undefined1 auVar30 [64];
-  undefined1 auVar31 [64];
   undefined1 auStackY_1c8 [32];
   uint local_180;
   uint local_17c;
@@ -256,87 +257,85 @@ void __cdecl PM_UpdateImpulseFields(pmove_t *param_1,pml_t *param_2)
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slidemove.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar3 = param_1->ps;
-  if (ppVar3 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slidemove.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  iVar12 = (**(code **)((longlong)*param_1->m_bgHandler + 0xa8))
-                     (param_1->m_bgHandler,param_1->localClientNum);
-  if (iVar12 < 1) {
-    ppVar3->impulseFieldSpeed = 0.0;
-    ppVar3->impulseFieldAirborneStartTime = 0;
-    *(undefined8 *)&param_2->impulseFieldVelocity = 0;
-    (param_2->impulseFieldVelocity).v[2] = 0.0;
+  iVar11 = (**(code **)((longlong)*pm->m_bgHandler + 0xa8))(pm->m_bgHandler,pm->localClientNum);
+  if (iVar11 < 1) {
+    ps->impulseFieldSpeed = 0.0;
+    ps->impulseFieldAirborneStartTime = 0;
+    *(undefined8 *)&pml->impulseFieldVelocity = 0;
+    (pml->impulseFieldVelocity).v[2] = 0.0;
     return;
   }
-  iVar17 = ppVar3->clientNum;
-  pCVar4 = (CgHandler *)param_1->m_bgHandler;
-  bVar11 = false;
-  auVar29 = ZEXT464(0x7f7fffff);
-  bVar9 = false;
-  auVar24 = ZEXT1264(ZEXT812(0));
+  iVar15 = ps->clientNum;
+  pCVar3 = (CgHandler *)pm->m_bgHandler;
+  bVar10 = false;
+  auVar27 = ZEXT464(0x7f7fffff);
+  bVar8 = false;
+  auVar22 = ZEXT1264(ZEXT812(0));
   local_17c = 0;
   local_180 = 0;
-  bVar8 = false;
-  auVar31 = ZEXT1264(ZEXT812(0));
-  auVar30 = ZEXT1664(auVar29._0_16_);
-  local_16c = iVar12;
-  cVar10 = (**(code **)(pCVar4->_padding_ + 0x1b8))(pCVar4);
-  if (cVar10 == '\0') {
-    GHandler::GetPlayerTeam((GHandler *)pCVar4,iVar17,(team_t *)&local_178);
+  bVar7 = false;
+  auVar29 = ZEXT1264(ZEXT812(0));
+  auVar28 = ZEXT1664(auVar27._0_16_);
+  local_16c = iVar11;
+  cVar9 = (**(code **)(pCVar3->_padding_ + 0x1b8))(pCVar3);
+  if (cVar9 == '\0') {
+    GHandler::GetPlayerTeam((GHandler *)pCVar3,iVar15,(team_t *)&local_178);
   }
   else {
-    CgHandler::GetPlayerTeam(pCVar4,iVar17,(team_t *)&local_178);
+    CgHandler::GetPlayerTeam(pCVar3,iVar15,(team_t *)&local_178);
   }
-  BG_GetPlayerEyePosition(param_1->weaponMap,ppVar3,&local_158,param_1->m_bgHandler);
+  BG_GetPlayerEyePosition(pm->weaponMap,ps,&local_158,pm->m_bgHandler);
   local_170 = 0;
-  if (iVar12 < 1) {
+  if (iVar11 < 1) {
 LAB_14107ec61:
-    *(undefined8 *)&param_2->impulseFieldVelocity = 0;
-    (param_2->impulseFieldVelocity).v[2] = 0.0;
-    ppVar3->impulseFieldSpeed = 0.0;
+    *(undefined8 *)&pml->impulseFieldVelocity = 0;
+    (pml->impulseFieldVelocity).v[2] = 0.0;
+    ps->impulseFieldSpeed = 0.0;
     return;
   }
-  auVar25 = ZEXT464(0x3f800000);
-  auVar26 = ZEXT464(0);
-  uVar28 = 0x80000000;
+  auVar23 = ZEXT464(0x3f800000);
+  auVar24 = ZEXT464(0);
+  uVar26 = 0x80000000;
   do {
-    iVar12 = (**(code **)((longlong)*param_1->m_bgHandler + 0xb0))
-                       (param_1->m_bgHandler,param_1->localClientNum);
-    this = (GHandler *)param_1->m_bgHandler;
-    cVar10 = (**(code **)((longlong)*this + 0x1b8))(this);
-    if (cVar10 == '\0') {
-      peVar15 = GHandler::GetEntityState(this,iVar12);
+    iVar11 = (**(code **)((longlong)*pm->m_bgHandler + 0xb0))(pm->m_bgHandler,pm->localClientNum);
+    this = (GHandler *)pm->m_bgHandler;
+    cVar9 = (**(code **)((longlong)*this + 0x1b8))(this);
+    if (cVar9 == '\0') {
+      peVar14 = GHandler::GetEntityState(this,iVar11);
     }
     else {
-      pcVar13 = CG_GetEntity(*(LocalClientNum_t *)(this + 1),iVar12);
-      peVar15 = (entityState_t *)0x0;
-      if (pcVar13 != (centity_t *)0x0) {
-        peVar15 = &pcVar13->nextState;
+      pcVar12 = CG_GetEntity(*(LocalClientNum_t *)(this + 1),iVar11);
+      peVar14 = (entityState_t *)0x0;
+      if (pcVar12 != (centity_t *)0x0) {
+        peVar14 = &pcVar12->nextState;
       }
     }
-    if (((peVar15 != (entityState_t *)0x0) && (peVar15->eType == ET_SCRIPTMOVER)) &&
-       (((peVar15->lerp).u.ragdollConstraint.useImpalingSpikeVFX >> 2 & 1) != 0)) {
-      if (param_1->weaponMap == (BgWeaponMap *)0x0) {
+    if (((peVar14 != (entityState_t *)0x0) && (peVar14->eType == ET_SCRIPTMOVER)) &&
+       (((peVar14->lerp).u.ragdollConstraint.useImpalingSpikeVFX >> 2 & 1) != 0)) {
+      if (pm->weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b6,
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      pWVar14 = BgWeaponMap::GetWeapon
-                          (param_1->weaponMap,(BgWeaponHandle)(peVar15->weaponHandle).m_mapEntryId);
-      if (pWVar14->weaponIdx == 0) {
+      pWVar13 = BgWeaponMap::GetWeapon
+                          (pm->weaponMap,(BgWeaponHandle)(peVar14->weaponHandle).m_mapEntryId);
+      if (pWVar13->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slidemove.cpp",0xd5,
                            ASSERT_TYPE_ASSERT,"(!BG_IsNullWeapon( weapon ))","%s");
       }
-      uVar1 = pWVar14->weaponIdx;
+      uVar1 = pWVar13->weaponIdx;
       if (bg_lastParsedWeaponIndex <= uVar1 && uVar1 != bg_lastParsedWeaponIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b3,
@@ -348,158 +347,154 @@ LAB_14107ec61:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b4,
                            ASSERT_TYPE_ASSERT,"(bg_weaponDefs[weaponIdx])","%s");
       }
-      pWVar5 = bg_weaponDefs[uVar1];
-      if (pWVar5 == (WeaponDef *)0x0) {
+      pWVar4 = bg_weaponDefs[uVar1];
+      if (pWVar4 == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slidemove.cpp",0xd8,
                            ASSERT_TYPE_ASSERT,"(weaponDef)","%s");
       }
-      sVar2 = peVar15->otherEntityNum;
-      bVar11 = bVar8;
+      sVar2 = peVar14->otherEntityNum;
+      bVar10 = bVar7;
       if (sVar2 != 0x7ff) {
-        pCVar4 = (CgHandler *)param_1->m_bgHandler;
-        cVar10 = (**(code **)(pCVar4->_padding_ + 0x1b8))(pCVar4);
-        if (cVar10 == '\0') {
-          GHandler::GetPlayerTeam((GHandler *)pCVar4,(int)sVar2,(team_t *)&local_174);
+        pCVar3 = (CgHandler *)pm->m_bgHandler;
+        cVar9 = (**(code **)(pCVar3->_padding_ + 0x1b8))(pCVar3);
+        if (cVar9 == '\0') {
+          GHandler::GetPlayerTeam((GHandler *)pCVar3,(int)sVar2,(team_t *)&local_174);
         }
         else {
-          CgHandler::GetPlayerTeam(pCVar4,(int)sVar2,(team_t *)&local_174);
+          CgHandler::GetPlayerTeam(pCVar3,(int)sVar2,(team_t *)&local_174);
         }
-        iVar16 = (int)peVar15->otherEntityNum;
-        iVar17 = ppVar3->clientNum;
-        if (((iVar17 == iVar16) && (pWVar5->impulseFieldAffectsSelf == false)) ||
-           ((((peVar15 = BG_GetEntityState(param_1->m_bgHandler,iVar16), iVar17 != iVar16 &&
-              ((pWVar5->impulseFieldAffectsFriendlies == false && (peVar15 != (entityState_t *)0x0))
+        entIndex = (int)peVar14->otherEntityNum;
+        iVar15 = ps->clientNum;
+        if (((iVar15 == entIndex) && (pWVar4->impulseFieldAffectsSelf == false)) ||
+           ((((peVar14 = BG_GetEntityState(pm->m_bgHandler,entIndex), iVar15 != entIndex &&
+              ((pWVar4->impulseFieldAffectsFriendlies == false && (peVar14 != (entityState_t *)0x0))
               )) && (local_178 != 0)) && (local_178 == local_174)))) goto LAB_14107ea4c;
       }
-      pBVar6 = param_1->m_bgHandler;
-      fVar18 = pWVar5->impulseFieldRadius * pWVar5->impulseFieldRadius;
-      (**(code **)((longlong)*pBVar6 + 0x1b8))(pBVar6);
-      (**(code **)((longlong)*pBVar6 + 8))(pBVar6,iVar12,&local_168);
-      fVar21 = local_168.v[0] - (ppVar3->origin).v[0];
-      fVar22 = local_168.v[1] - (ppVar3->origin).v[1];
-      fVar23 = local_168.v[2] - (ppVar3->origin).v[2];
-      if (fVar22 * fVar22 + fVar21 * fVar21 + fVar23 * fVar23 <= fVar18) {
+      pBVar5 = pm->m_bgHandler;
+      fVar16 = pWVar4->impulseFieldRadius * pWVar4->impulseFieldRadius;
+      (**(code **)((longlong)*pBVar5 + 0x1b8))(pBVar5);
+      (**(code **)((longlong)*pBVar5 + 8))(pBVar5,iVar11,&local_168);
+      fVar19 = local_168.v[0] - (ps->origin).v[0];
+      fVar20 = local_168.v[1] - (ps->origin).v[1];
+      fVar21 = local_168.v[2] - (ps->origin).v[2];
+      if (fVar20 * fVar20 + fVar19 * fVar19 + fVar21 * fVar21 <= fVar16) {
         BgTrace::LegacyTrace
-                  (param_1->m_trace,param_1,&local_148,&local_168,&local_158,&bounds_origin,
-                   ppVar3->clientNum,param_1->tracemask);
-        if (auVar25._0_4_ <= local_148.fraction) {
-          if (pWVar5->impulseFieldIsPush != false) {
-            fVar21 = (float)((uint)fVar21 ^ uVar28);
-            fVar22 = (float)((uint)fVar22 ^ uVar28);
-            fVar23 = (float)((uint)fVar23 ^ uVar28);
+                  (pm->m_trace,pm,&local_148,&local_168,&local_158,&bounds_origin,ps->clientNum,
+                   pm->tracemask);
+        if (auVar23._0_4_ <= local_148.fraction) {
+          if (pWVar4->impulseFieldIsPush != false) {
+            fVar19 = (float)((uint)fVar19 ^ uVar26);
+            fVar20 = (float)((uint)fVar20 ^ uVar26);
+            fVar21 = (float)((uint)fVar21 ^ uVar26);
           }
-          auVar19 = ZEXT416((uint)SQRT(fVar21 * fVar21 + fVar22 * fVar22 + fVar23 * fVar23));
-          auVar20 = vcmpss_avx(auVar19,ZEXT416(0x80000000),2);
-          auVar20 = vblendvps_avx(auVar19,auVar25._0_16_,auVar20);
-          fVar18 = auVar25._0_4_ / auVar20._0_4_;
-          fVar21 = fVar21 * fVar18;
-          fVar22 = fVar22 * fVar18;
-          fVar23 = fVar23 * fVar18;
-          bVar11 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
-                   ::TestFlagInternal(&ppVar3->pm_flags,ACTIVE,0);
-          if ((bVar11) && (pWVar5->impulseFieldAffectsProne == false)) {
-            auVar20 = ZEXT416((uint)ppVar3->impulseFieldSpeed);
-            bVar9 = true;
+          auVar17 = ZEXT416((uint)SQRT(fVar19 * fVar19 + fVar20 * fVar20 + fVar21 * fVar21));
+          auVar18 = vcmpss_avx(auVar17,ZEXT416(0x80000000),2);
+          auVar18 = vblendvps_avx(auVar17,auVar23._0_16_,auVar18);
+          fVar16 = auVar23._0_4_ / auVar18._0_4_;
+          fVar19 = fVar19 * fVar16;
+          fVar20 = fVar20 * fVar16;
+          fVar21 = fVar21 * fVar16;
+          bVar10 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+                   ::TestFlagInternal(&ps->pm_flags,ACTIVE,0);
+          if ((bVar10) && (pWVar4->impulseFieldAffectsProne == false)) {
+            auVar18 = ZEXT416((uint)ps->impulseFieldSpeed);
+            bVar8 = true;
           }
           else {
-            auVar20 = vmaxss_avx(ZEXT416((uint)pWVar5->impulseFieldInitialSpeed),
-                                 ZEXT416((uint)ppVar3->impulseFieldSpeed));
-            ppVar3->impulseFieldSpeed = auVar20._0_4_;
+            auVar18 = vmaxss_avx(ZEXT416((uint)pWVar4->impulseFieldInitialSpeed),
+                                 ZEXT416((uint)ps->impulseFieldSpeed));
+            ps->impulseFieldSpeed = auVar18._0_4_;
           }
-          auVar19 = vmaxss_avx(ZEXT416((uint)pWVar5->impulseFieldMaxSpeed),ZEXT416(local_17c));
-          local_17c = auVar19._0_4_;
-          auVar19 = vmaxss_avx(ZEXT416((uint)pWVar5->impulseFieldAcceleration),auVar31._0_16_);
-          auVar31 = ZEXT1664(auVar19);
-          auVar19 = vmaxss_avx(ZEXT416((uint)pWVar5->impulseFieldSlideMultiplier),ZEXT416(local_180)
+          auVar17 = vmaxss_avx(ZEXT416((uint)pWVar4->impulseFieldMaxSpeed),ZEXT416(local_17c));
+          local_17c = auVar17._0_4_;
+          auVar17 = vmaxss_avx(ZEXT416((uint)pWVar4->impulseFieldAcceleration),auVar29._0_16_);
+          auVar29 = ZEXT1664(auVar17);
+          auVar17 = vmaxss_avx(ZEXT416((uint)pWVar4->impulseFieldSlideMultiplier),ZEXT416(local_180)
                               );
-          auVar24 = ZEXT1664(auVar19);
-          auVar7 = vminss_avx(auVar20,ZEXT416((uint)pWVar5->impulseFieldMaxSpeed));
-          auVar20 = vmaxss_avx(ZEXT416((uint)pWVar5->impulseFieldInAirImpulseMultiplier),
-                               auVar26._0_16_);
-          auVar26 = ZEXT1664(auVar20);
-          auVar20 = vminss_avx(ZEXT416((uint)pWVar5->impulseFieldSlideMultiplierInterpTime),
-                               auVar30._0_16_);
-          auVar30 = ZEXT1664(auVar20);
-          fVar18 = auVar7._0_4_;
-          auVar20 = vminss_avx(ZEXT416((uint)pWVar5->impulseFieldInAirImpulseMultiplierInterpTime),
-                               auVar29._0_16_);
-          auVar29 = ZEXT1664(auVar20);
-          (param_2->impulseFieldVelocity).v[0] =
-               fVar21 * fVar18 + (param_2->impulseFieldVelocity).v[0];
-          (param_2->impulseFieldVelocity).v[1] =
-               fVar22 * fVar18 + (param_2->impulseFieldVelocity).v[1];
-          (param_2->impulseFieldVelocity).v[2] =
-               fVar23 * fVar18 + (param_2->impulseFieldVelocity).v[2];
-          local_180 = auVar19._0_4_;
-          bVar8 = true;
-          bVar11 = true;
+          auVar22 = ZEXT1664(auVar17);
+          auVar6 = vminss_avx(auVar18,ZEXT416((uint)pWVar4->impulseFieldMaxSpeed));
+          auVar18 = vmaxss_avx(ZEXT416((uint)pWVar4->impulseFieldInAirImpulseMultiplier),
+                               auVar24._0_16_);
+          auVar24 = ZEXT1664(auVar18);
+          auVar18 = vminss_avx(ZEXT416((uint)pWVar4->impulseFieldSlideMultiplierInterpTime),
+                               auVar28._0_16_);
+          auVar28 = ZEXT1664(auVar18);
+          fVar16 = auVar6._0_4_;
+          auVar18 = vminss_avx(ZEXT416((uint)pWVar4->impulseFieldInAirImpulseMultiplierInterpTime),
+                               auVar27._0_16_);
+          auVar27 = ZEXT1664(auVar18);
+          (pml->impulseFieldVelocity).v[0] = fVar19 * fVar16 + (pml->impulseFieldVelocity).v[0];
+          (pml->impulseFieldVelocity).v[1] = fVar20 * fVar16 + (pml->impulseFieldVelocity).v[1];
+          (pml->impulseFieldVelocity).v[2] = fVar21 * fVar16 + (pml->impulseFieldVelocity).v[2];
+          local_180 = auVar17._0_4_;
+          bVar7 = true;
+          bVar10 = true;
           goto LAB_14107ea4c;
         }
       }
-      auVar24 = ZEXT464(local_180);
+      auVar22 = ZEXT464(local_180);
     }
 LAB_14107ea4c:
     local_170 = local_170 + 1;
   } while (local_170 < local_16c);
-  auVar27 = ZEXT1264(ZEXT812(0));
-  if (!bVar11) goto LAB_14107ec61;
-  bVar11 = PM_IsInAir(param_1);
-  if (bVar11) {
-    if (ppVar3->impulseFieldAirborneStartTime == 0) {
-      ppVar3->impulseFieldAirborneStartTime = (param_1->cmd).serverTime;
+  auVar25 = ZEXT1264(ZEXT812(0));
+  if (!bVar10) goto LAB_14107ec61;
+  bVar10 = PM_IsInAir(pm);
+  if (bVar10) {
+    if (ps->impulseFieldAirborneStartTime == 0) {
+      ps->impulseFieldAirborneStartTime = (pm->cmd).serverTime;
     }
   }
   else {
-    ppVar3->impulseFieldAirborneStartTime = 0;
+    ps->impulseFieldAirborneStartTime = 0;
   }
-  if (bVar9) {
-    auVar20 = vmaxss_avx(ZEXT416((uint)(ppVar3->impulseFieldSpeed -
-                                       auVar31._0_4_ * param_2->frametime)),auVar27._0_16_);
+  if (bVar8) {
+    auVar18 = vmaxss_avx(ZEXT416((uint)(ps->impulseFieldSpeed - auVar29._0_4_ * pml->frametime)),
+                         auVar25._0_16_);
     goto LAB_14107ebdd;
   }
-  bVar11 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-           TestFlagInternal(&ppVar3->pm_flags,ACTIVE,0x1d);
-  fVar22 = auVar31._0_4_;
-  fVar18 = auVar25._0_4_;
-  fVar21 = fVar18;
-  if (bVar11) {
-    iVar12 = (param_1->cmd).serverTime - (ppVar3->slideState).slideStartTime;
-    if (auVar30._0_4_ <= 0.001) {
-      fVar23 = auVar24._0_4_ - fVar18;
+  bVar10 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+           TestFlagInternal(&ps->pm_flags,ACTIVE,0x1d);
+  fVar20 = auVar29._0_4_;
+  fVar16 = auVar23._0_4_;
+  fVar19 = fVar16;
+  if (bVar10) {
+    iVar11 = (pm->cmd).serverTime - (ps->slideState).slideStartTime;
+    if (auVar28._0_4_ <= 0.001) {
+      fVar21 = auVar22._0_4_ - fVar16;
     }
     else {
-      iVar17 = 0;
-      if (0 < iVar12) {
-        iVar17 = iVar12;
+      iVar15 = 0;
+      if (0 < iVar11) {
+        iVar15 = iVar11;
       }
-      fVar18 = I_fclamp(((float)iVar17 * 0.001) / auVar30._0_4_,0.0,fVar18);
-      fVar22 = auVar31._0_4_;
-      fVar23 = auVar24._0_4_ - auVar25._0_4_;
-      fVar21 = auVar25._0_4_;
+      fVar16 = I_fclamp(((float)iVar15 * 0.001) / auVar28._0_4_,0.0,fVar16);
+      fVar20 = auVar29._0_4_;
+      fVar21 = auVar22._0_4_ - auVar23._0_4_;
+      fVar19 = auVar23._0_4_;
     }
 LAB_14107eb93:
-    fVar18 = fVar23 * fVar18 + fVar21;
+    fVar16 = fVar21 * fVar16 + fVar19;
   }
-  else if ((ppVar3->impulseFieldAirborneStartTime != 0) &&
-          (iVar12 = (param_1->cmd).serverTime - ppVar3->impulseFieldAirborneStartTime, 0 < iVar12))
-  {
-    if (0.001 < auVar29._0_4_) {
-      fVar18 = I_fclamp(((float)iVar12 * 0.001) / auVar29._0_4_,0.0,fVar18);
-      fVar22 = auVar31._0_4_;
-      fVar21 = auVar25._0_4_;
+  else if ((ps->impulseFieldAirborneStartTime != 0) &&
+          (iVar11 = (pm->cmd).serverTime - ps->impulseFieldAirborneStartTime, 0 < iVar11)) {
+    if (0.001 < auVar27._0_4_) {
+      fVar16 = I_fclamp(((float)iVar11 * 0.001) / auVar27._0_4_,0.0,fVar16);
+      fVar20 = auVar29._0_4_;
+      fVar19 = auVar23._0_4_;
     }
-    fVar23 = auVar26._0_4_ - fVar21;
+    fVar21 = auVar24._0_4_ - fVar19;
     goto LAB_14107eb93;
   }
-  (param_2->impulseFieldVelocity).v[0] = fVar18 * (param_2->impulseFieldVelocity).v[0];
-  (param_2->impulseFieldVelocity).v[1] = fVar18 * (param_2->impulseFieldVelocity).v[1];
-  (param_2->impulseFieldVelocity).v[2] = fVar18 * (param_2->impulseFieldVelocity).v[2];
-  auVar20 = ZEXT416((uint)(fVar22 * param_2->frametime + ppVar3->impulseFieldSpeed));
+  (pml->impulseFieldVelocity).v[0] = fVar16 * (pml->impulseFieldVelocity).v[0];
+  (pml->impulseFieldVelocity).v[1] = fVar16 * (pml->impulseFieldVelocity).v[1];
+  (pml->impulseFieldVelocity).v[2] = fVar16 * (pml->impulseFieldVelocity).v[2];
+  auVar18 = ZEXT416((uint)(fVar20 * pml->frametime + ps->impulseFieldSpeed));
 LAB_14107ebdd:
-  auVar19 = vminss_avx(auVar20,ZEXT416(local_17c));
-  ppVar3->impulseFieldSpeed = auVar20._0_4_;
-  ppVar3->impulseFieldSpeed = auVar19._0_4_;
+  auVar17 = vminss_avx(auVar18,ZEXT416(local_17c));
+  ps->impulseFieldSpeed = auVar18._0_4_;
+  ps->impulseFieldSpeed = auVar17._0_4_;
   return;
 }
 
@@ -518,28 +513,27 @@ LAB_14107ebdd:
 
 void __cdecl
 PM_CalcEndPosStoreContact
-          (trace_t *param_1,pmove_t *param_2,pml_t *param_3,vec3_t *param_4,vec3_t *param_5,
-          vec3_t *param_6)
+          (trace_t *trace,pmove_t *pm,pml_t *pml,vec3_t *start,vec3_t *end,vec3_t *result)
 
 {
   float fVar1;
   
-  fVar1 = param_1->fraction;
-  param_6->v[0] = (param_5->v[0] - param_4->v[0]) * fVar1 + param_4->v[0];
-  param_6->v[1] = (param_5->v[1] - param_4->v[1]) * fVar1 + param_4->v[1];
-  param_6->v[2] = (param_5->v[2] - param_4->v[2]) * fVar1 + param_4->v[2];
-  if (((param_2 != (pmove_t *)0x0) && (param_1->hitType == TRACE_HITTYPE_ENTITY)) &&
-     (param_1->hitId != 0x7fe)) {
-    param_2->movingPlatforms->m_contactEnt = param_1->hitId;
+  fVar1 = trace->fraction;
+  result->v[0] = (end->v[0] - start->v[0]) * fVar1 + start->v[0];
+  result->v[1] = (end->v[1] - start->v[1]) * fVar1 + start->v[1];
+  result->v[2] = (end->v[2] - start->v[2]) * fVar1 + start->v[2];
+  if (((pm != (pmove_t *)0x0) && (trace->hitType == TRACE_HITTYPE_ENTITY)) &&
+     (trace->hitId != 0x7fe)) {
+    pm->movingPlatforms->m_contactEnt = trace->hitId;
   }
-  if ((param_1->fraction < 1.0) && (param_3->hadSlideContact == false)) {
-    param_3->hadSlideContact = true;
-    (param_3->slideFirstContactPos).v[0] = param_6->v[0];
-    (param_3->slideFirstContactPos).v[1] = param_6->v[1];
-    (param_3->slideFirstContactPos).v[2] = param_6->v[2];
-    (param_3->slideFirstContactNormal).v[0] = (param_1->normal).v[0];
-    (param_3->slideFirstContactNormal).v[1] = (param_1->normal).v[1];
-    (param_3->slideFirstContactNormal).v[2] = (param_1->normal).v[2];
+  if ((trace->fraction < 1.0) && (pml->hadSlideContact == false)) {
+    pml->hadSlideContact = true;
+    (pml->slideFirstContactPos).v[0] = result->v[0];
+    (pml->slideFirstContactPos).v[1] = result->v[1];
+    (pml->slideFirstContactPos).v[2] = result->v[2];
+    (pml->slideFirstContactNormal).v[0] = (trace->normal).v[0];
+    (pml->slideFirstContactNormal).v[1] = (trace->normal).v[1];
+    (pml->slideFirstContactNormal).v[2] = (trace->normal).v[2];
   }
   return;
 }
@@ -560,8 +554,7 @@ PM_CalcEndPosStoreContact
 
 void __cdecl
 PM_ClipVelocity_Internal
-          (pmove_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,float param_5,
-          vec3_t *param_6)
+          (pmove_t *pm,vec3_t *in,vec3_t *normal,vec3_t *walkableRefUp,float overclip,vec3_t *out)
 
 {
   dvar_t *pdVar1;
@@ -574,10 +567,10 @@ PM_ClipVelocity_Internal
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_playerCharacterCollisionStickyMovementFix);
   if ((pdVar1->current).enabled == false) {
-    PM_ClipVelocity(param_2,param_3,param_6);
+    PM_ClipVelocity(in,normal,out);
   }
   else {
-    PM_ClipVelocityOverClip(param_1,param_2,param_3,param_4,param_5,param_6);
+    PM_ClipVelocityOverClip(pm,in,normal,walkableRefUp,overclip,out);
   }
   return;
 }
@@ -602,44 +595,45 @@ PM_ClipVelocity_Internal
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 int __cdecl
-PM_SlideMove(pmove_t *param_1,pml_t *param_2,int param_3,float param_4,vec3_t *param_5,
-            vec3_t *param_6,vec3_t *param_7,vec3_t *param_8,float *param_9,pmove_t *param_10)
+PM_SlideMove(pmove_t *pm,pml_t *pml,int gravity,float frameTime,vec3_t *groundNormal,
+            vec3_t *walkableRefUp,vec3_t *inOutOrigin,vec3_t *inOutVelocity,
+            float *inOutMaxImpactSpeed,pmove_t *inOutPm)
 
 {
+  vec3_t *normal;
   vec3_t *pvVar1;
-  vec3_t *pvVar2;
-  float fVar3;
-  undefined1 auVar4 [16];
-  dvar_t *pdVar5;
+  float fVar2;
+  undefined1 auVar3 [16];
+  dvar_t *pdVar4;
+  bool bVar5;
   bool bVar6;
   bool bVar7;
-  bool bVar8;
-  ushort uVar9;
-  int iVar10;
-  Physics_WorldId PVar11;
-  float *pfVar12;
-  longlong lVar13;
-  longlong lVar14;
+  ushort uVar8;
+  int iVar9;
+  Physics_WorldId worldId;
+  float *pfVar10;
+  longlong lVar11;
+  longlong lVar12;
   WorldUpReferenceFrame *this;
-  ulonglong uVar15;
-  ulonglong uVar16;
-  uint uVar17;
-  playerState_s *ppVar18;
-  longlong lVar20;
-  int iVar21;
-  ulonglong uVar22;
+  ulonglong uVar13;
+  ulonglong uVar14;
+  uint uVar15;
+  playerState_s *ppVar16;
+  longlong lVar18;
+  int iVar19;
+  ulonglong uVar20;
+  float fVar21;
+  float fVar22;
   float fVar23;
   float fVar24;
   float fVar25;
-  float fVar26;
+  undefined1 auVar26 [16];
   float fVar27;
-  undefined1 auVar28 [16];
-  float fVar29;
-  double dVar30;
+  double dVar28;
+  undefined1 auVar29 [64];
+  float fVar30;
   undefined1 auVar31 [64];
-  float fVar32;
-  undefined1 auVar33 [64];
-  uint uVar34;
+  uint uVar32;
   undefined1 auStackY_3c8 [32];
   uint local_364;
   uint local_360;
@@ -671,200 +665,199 @@ PM_SlideMove(pmove_t *param_1,pml_t *param_2,int param_3,float param_4,vec3_t *p
   float local_144 [4];
   float local_134 [21];
   ulonglong local_e0;
-  ulonglong uVar19;
+  ulonglong uVar17;
   
   local_308 = 0xfffffffffffffffe;
   local_e0 = __security_cookie ^ (ulonglong)auStackY_3c8;
-  local_348 = param_5;
-  local_338 = param_6;
-  local_310 = param_7;
-  local_320 = param_9;
-  local_318 = param_10;
-  local_350 = param_3;
-  local_340 = param_4;
-  local_330 = param_2;
+  local_348 = groundNormal;
+  local_338 = walkableRefUp;
+  local_310 = inOutOrigin;
+  local_320 = inOutMaxImpactSpeed;
+  local_318 = inOutPm;
+  local_350 = gravity;
+  local_340 = frameTime;
+  local_330 = pml;
   Sys_ProfBeginNamedEvent(0xff808080,"PM_SlideMove");
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slidemove.cpp",0x1bc,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if ((param_10 != (pmove_t *)0x0) && (param_10 != param_1)) {
+  if ((inOutPm != (pmove_t *)0x0) && (inOutPm != pm)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slidemove.cpp",0x1bd,
                        ASSERT_TYPE_ASSERT,"((inOutPm == 0) || (inOutPm == pm))",
                        "%s\n\tPM_SlideMove: if specified, inOutPm must reference the same object as pm."
                       );
   }
-  ppVar18 = param_1->ps;
+  ppVar16 = pm->ps;
   local_360 = 0;
-  local_358 = ppVar18;
-  PM_DebugMispredict(param_1,7,(char *)0x0);
-  auVar31 = ZEXT1264(ZEXT812(0));
+  local_358 = ppVar16;
+  PM_DebugMispredict(pm,7,(char *)0x0);
+  auVar29 = ZEXT1264(ZEXT812(0));
   local_364 = 1;
-  bVar8 = true;
-  if (((param_1->m_flags & 0x202U) == 0) ||
-     (bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-              TestFlagInternal(&ppVar18->pm_flags,ACTIVE,0x13), bVar6)) {
-    bVar6 = false;
-    local_2f0.v[2] = param_8->v[2];
+  bVar7 = true;
+  if (((pm->m_flags & 0x202U) == 0) ||
+     (bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+              TestFlagInternal(&ppVar16->pm_flags,ACTIVE,0x13), bVar5)) {
+    bVar5 = false;
+    local_2f0.v[2] = inOutVelocity->v[2];
   }
   else {
-    bVar6 = true;
-    auVar4 = vminss_avx(ZEXT416((uint)param_8->v[2]),auVar31._0_16_);
-    local_2f0.v[2] = (float)auVar4._0_4_;
-    param_8->v[2] = local_2f0.v[2];
+    bVar5 = true;
+    auVar3 = vminss_avx(ZEXT416((uint)inOutVelocity->v[2]),auVar29._0_16_);
+    local_2f0.v[2] = (float)auVar3._0_4_;
+    inOutVelocity->v[2] = local_2f0.v[2];
   }
-  local_2b0[0]._0_4_ = param_8->v[0];
-  local_2b0[0]._4_4_ = param_8->v[1];
-  local_2f0._0_8_ = *(undefined8 *)param_8;
+  local_2b0[0]._0_4_ = inOutVelocity->v[0];
+  local_2b0[0]._4_4_ = inOutVelocity->v[1];
+  local_2f0._0_8_ = *(undefined8 *)inOutVelocity;
   local_2b0[0]._8_4_ = local_2f0.v[2];
-  bVar7 = Com_GameMode_SupportsFeature(CHARACTER_MULTIPLAYER);
-  if ((!bVar7) ||
-     (bVar7 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-              TestFlagInternal(&ppVar18->pm_flags,ACTIVE,0x10), !bVar7)) {
-    bVar8 = false;
+  bVar6 = Com_GameMode_SupportsFeature(CHARACTER_MULTIPLAYER);
+  if ((!bVar6) ||
+     (bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+              TestFlagInternal(&ppVar16->pm_flags,ACTIVE,0x10), !bVar6)) {
+    bVar7 = false;
   }
-  if ((local_350 != 0) && (!bVar8)) {
-    bVar8 = WorldUpReferenceFramePM::GetCustomSlideMoveGravityDir
-                      (&param_1->refFrame,param_1,&local_238);
-    if (bVar8) {
+  if ((local_350 != 0) && (!bVar7)) {
+    bVar7 = WorldUpReferenceFramePM::GetCustomSlideMoveGravityDir(&pm->refFrame,pm,&local_238);
+    if (bVar7) {
       WorldUpReferenceFrame::WorldUpReferenceFrame(&local_218);
       WorldUpReferenceFrame::InitFromNormal(&local_218,&local_238);
       WorldUpReferenceFrame::AddUpContribution
-                (&local_218,(float)(int)-(uint)ppVar18->gravity * param_4,&local_2f0);
-      fVar23 = WorldUpReferenceFrame::GetUpContribution(&local_218,param_8);
-      fVar23 = fVar23 * 0.5;
-      fVar24 = WorldUpReferenceFrame::GetUpContribution(&local_218,&local_2f0);
-      WorldUpReferenceFrame::SetUpContribution(&local_218,fVar24 * 0.5 + fVar23,param_8);
-      fVar23 = WorldUpReferenceFrame::GetUpContribution(&local_218,&local_2f0);
+                (&local_218,(float)(int)-(uint)ppVar16->gravity * frameTime,&local_2f0);
+      fVar21 = WorldUpReferenceFrame::GetUpContribution(&local_218,inOutVelocity);
+      fVar21 = fVar21 * 0.5;
+      fVar22 = WorldUpReferenceFrame::GetUpContribution(&local_218,&local_2f0);
+      WorldUpReferenceFrame::SetUpContribution(&local_218,fVar22 * 0.5 + fVar21,inOutVelocity);
+      fVar21 = WorldUpReferenceFrame::GetUpContribution(&local_218,&local_2f0);
       this = &local_218;
     }
     else {
       WorldUpReferenceFrame::AddUpContribution
-                ((WorldUpReferenceFrame *)&param_1->refFrame,
-                 (float)(int)-(uint)ppVar18->gravity * param_4,&local_2f0);
-      fVar23 = WorldUpReferenceFrame::GetUpContribution
-                         ((WorldUpReferenceFrame *)&param_1->refFrame,&local_2f0);
-      fVar23 = fVar23 * 0.5;
-      fVar24 = WorldUpReferenceFrame::GetUpContribution
-                         ((WorldUpReferenceFrame *)&param_1->refFrame,param_8);
+                ((WorldUpReferenceFrame *)&pm->refFrame,
+                 (float)(int)-(uint)ppVar16->gravity * frameTime,&local_2f0);
+      fVar21 = WorldUpReferenceFrame::GetUpContribution
+                         ((WorldUpReferenceFrame *)&pm->refFrame,&local_2f0);
+      fVar21 = fVar21 * 0.5;
+      fVar22 = WorldUpReferenceFrame::GetUpContribution
+                         ((WorldUpReferenceFrame *)&pm->refFrame,inOutVelocity);
       WorldUpReferenceFrame::SetUpContribution
-                ((WorldUpReferenceFrame *)&param_1->refFrame,fVar24 * 0.5 + fVar23,param_8);
-      fVar23 = WorldUpReferenceFrame::GetUpContribution
-                         ((WorldUpReferenceFrame *)&param_1->refFrame,&local_2f0);
-      this = (WorldUpReferenceFrame *)&param_1->refFrame;
+                ((WorldUpReferenceFrame *)&pm->refFrame,fVar22 * 0.5 + fVar21,inOutVelocity);
+      fVar21 = WorldUpReferenceFrame::GetUpContribution
+                         ((WorldUpReferenceFrame *)&pm->refFrame,&local_2f0);
+      this = (WorldUpReferenceFrame *)&pm->refFrame;
     }
-    WorldUpReferenceFrame::SetUpContribution(this,fVar23,local_2b0);
+    WorldUpReferenceFrame::SetUpContribution(this,fVar21,local_2b0);
     if (local_348 != (vec3_t *)0x0) {
-      PM_ClipVelocity(param_8,local_348,param_8);
+      PM_ClipVelocity(inOutVelocity,local_348,inOutVelocity);
     }
   }
   if (local_348 == (vec3_t *)0x0) {
-    pfVar12 = (float *)local_148;
+    pfVar10 = (float *)local_148;
   }
   else {
     local_148 = (undefined1  [4])local_348->v[0];
     local_144[0] = local_348->v[1];
     local_144[1] = local_348->v[2];
     local_364 = 2;
-    pfVar12 = local_144 + 2;
+    pfVar10 = local_144 + 2;
   }
-  fVar23 = param_8->v[1];
-  fVar24 = param_8->v[0];
-  fVar32 = param_8->v[2];
-  auVar28 = ZEXT416((uint)SQRT(fVar23 * fVar23 + fVar24 * fVar24 + fVar32 * fVar32));
-  auVar4 = vcmpss_avx(auVar28,ZEXT416(0x80000000),2);
-  auVar33 = ZEXT464(0x3f800000);
-  auVar4 = vblendvps_avx(auVar28,auVar33._0_16_,auVar4);
-  local_35c = auVar4._0_4_;
-  fVar27 = 1.0 / local_35c;
-  *pfVar12 = fVar24 * fVar27;
-  pfVar12[1] = fVar23 * fVar27;
-  pfVar12[2] = fVar32 * fVar27;
-  if ((param_1->m_flags & 2) != 0) {
+  fVar21 = inOutVelocity->v[1];
+  fVar22 = inOutVelocity->v[0];
+  fVar30 = inOutVelocity->v[2];
+  auVar26 = ZEXT416((uint)SQRT(fVar21 * fVar21 + fVar22 * fVar22 + fVar30 * fVar30));
+  auVar3 = vcmpss_avx(auVar26,ZEXT416(0x80000000),2);
+  auVar31 = ZEXT464(0x3f800000);
+  auVar3 = vblendvps_avx(auVar26,auVar31._0_16_,auVar3);
+  local_35c = auVar3._0_4_;
+  fVar25 = 1.0 / local_35c;
+  *pfVar10 = fVar22 * fVar25;
+  pfVar10[1] = fVar21 * fVar25;
+  pfVar10[2] = fVar30 * fVar25;
+  if ((pm->m_flags & 2) != 0) {
     *(undefined8 *)(local_148 + (ulonglong)local_364 * 0xc) = 0;
     local_144[(ulonglong)local_364 * 3 + 1] = -1.0;
     local_364 = local_364 + 1;
   }
-  fVar23 = param_4;
-  PM_Door_GetIgnoreBodies(param_1,local_330,local_168,&local_360);
+  fVar21 = frameTime;
+  PM_Door_GetIgnoreBodies(pm,local_330,local_168,&local_360);
   local_35c = 0.0;
-  uVar22 = (ulonglong)local_364;
-  uVar34 = 0x80000000;
-  fVar27 = 0.999;
-  fVar32 = 0.001;
-  fVar24 = 0.1;
-  iVar21 = aiStack_18c[1];
+  uVar20 = (ulonglong)local_364;
+  uVar32 = 0x80000000;
+  fVar25 = 0.999;
+  fVar30 = 0.001;
+  fVar22 = 0.1;
+  iVar19 = aiStack_18c[1];
   do {
-    dVar30 = 1e-06;
-    local_2d0.v[0] = param_4 * param_8->v[0] + param_7->v[0];
-    local_2d0.v[1] = param_4 * param_8->v[1] + param_7->v[1];
-    local_2d0.v[2] = param_4 * param_8->v[2] + param_7->v[2];
+    dVar28 = 1e-06;
+    local_2d0.v[0] = frameTime * inOutVelocity->v[0] + inOutOrigin->v[0];
+    local_2d0.v[1] = frameTime * inOutVelocity->v[1] + inOutOrigin->v[1];
+    local_2d0.v[2] = frameTime * inOutVelocity->v[2] + inOutOrigin->v[2];
     BgTrace::LegacyPlayerTraceIgnoreBodies
-              (param_1->m_trace,param_1,&local_298,param_7,&local_2d0,param_1->bounds,
-               ppVar18->clientNum,local_168,local_360,param_1->tracemask,false);
-    PM_AddTraceTouchEnt(&local_298,param_10);
-    if (((param_10 != (pmove_t *)0x0) && (ppVar18->pm_type != 5)) &&
-       (bVar8 = BG_Glass_CanBreakGlass(&local_298), bVar8)) {
-      fVar29 = (float)((uint)(local_298.normal.v[1] * (ppVar18->velocity).v[1] +
-                              local_298.normal.v[0] * (ppVar18->velocity).v[0] +
-                             local_298.normal.v[2] * (ppVar18->velocity).v[2]) ^ uVar34);
-      pdVar5 = DCONST_DVARFLT_player_glassBreakSpeed;
+              (pm->m_trace,pm,&local_298,inOutOrigin,&local_2d0,pm->bounds,ppVar16->clientNum,
+               local_168,local_360,pm->tracemask,false);
+    PM_AddTraceTouchEnt(&local_298,inOutPm);
+    if (((inOutPm != (pmove_t *)0x0) && (ppVar16->pm_type != 5)) &&
+       (bVar7 = BG_Glass_CanBreakGlass(&local_298), bVar7)) {
+      fVar27 = (float)((uint)(local_298.normal.v[1] * (ppVar16->velocity).v[1] +
+                              local_298.normal.v[0] * (ppVar16->velocity).v[0] +
+                             local_298.normal.v[2] * (ppVar16->velocity).v[2]) ^ uVar32);
+      pdVar4 = DCONST_DVARFLT_player_glassBreakSpeed;
       if (local_298.walkable != false) {
-        pdVar5 = DCONST_DVARFLT_player_glassBreakWalkableSpeed;
+        pdVar4 = DCONST_DVARFLT_player_glassBreakWalkableSpeed;
       }
-      if (pdVar5 == (dvar_t *)0x0) {
+      if (pdVar4 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                            ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
                           );
       }
-      Dvar_CheckFrontendServerThread(pdVar5);
-      ppVar18 = local_358;
-      if ((pdVar5->current).value < fVar29) {
+      Dvar_CheckFrontendServerThread(pdVar4);
+      ppVar16 = local_358;
+      if ((pdVar4->current).value < fVar27) {
         BG_AddPredictableEventToPlayerstate
-                  (EV_BREAK_GLASS,0,(param_1->cmd).serverTime,param_1->weaponMap,param_10->ps);
-        ppVar18 = local_358;
+                  (EV_BREAK_GLASS,0,(pm->cmd).serverTime,pm->weaponMap,inOutPm->ps);
+        ppVar16 = local_358;
         BgTrace::LegacyPlayerTraceIgnoreBodies
-                  (param_1->m_trace,param_1,&local_298,param_7,&local_2d0,param_1->bounds,
-                   local_358->clientNum,local_168,local_360,param_1->tracemask & 0xffffffef,false);
-        PM_AddTraceTouchEnt(&local_298,param_10);
+                  (pm->m_trace,pm,&local_298,inOutOrigin,&local_2d0,pm->bounds,local_358->clientNum,
+                   local_168,local_360,pm->tracemask & 0xffffffef,false);
+        PM_AddTraceTouchEnt(&local_298,inOutPm);
       }
-      dVar30 = 1e-06;
+      dVar28 = 1e-06;
     }
     if (local_298.allsolid != false) {
-      if ((param_10 != (pmove_t *)0x0) && (bVar8 = BG_Glass_CanBreakGlass(&local_298), bVar8)) {
+      if ((inOutPm != (pmove_t *)0x0) && (bVar7 = BG_Glass_CanBreakGlass(&local_298), bVar7)) {
         BG_AddPredictableEventToPlayerstate
-                  (EV_BREAK_GLASS,0,(param_1->cmd).serverTime,param_1->weaponMap,param_10->ps);
+                  (EV_BREAK_GLASS,0,(pm->cmd).serverTime,pm->weaponMap,inOutPm->ps);
         BgTrace::LegacyPlayerTraceIgnoreBodies
-                  (param_1->m_trace,param_1,&local_298,param_7,&local_2d0,param_1->bounds,
-                   ppVar18->clientNum,local_168,local_360,param_1->tracemask & 0xffffffef,false);
-        PM_AddTraceTouchEnt(&local_298,param_10);
+                  (pm->m_trace,pm,&local_298,inOutOrigin,&local_2d0,pm->bounds,ppVar16->clientNum,
+                   local_168,local_360,pm->tracemask & 0xffffffef,false);
+        PM_AddTraceTouchEnt(&local_298,inOutPm);
       }
       if (local_298.allsolid != false) {
-        iVar10 = BGMovingPlatformClient::CorrectPlatformPenetration
-                           (param_1->movingPlatforms,param_1,&local_298,param_7,false);
-        if (iVar10 == 0) {
+        iVar9 = BGMovingPlatformClient::CorrectPlatformPenetration
+                          (pm->movingPlatforms,pm,&local_298,inOutOrigin,false);
+        if (iVar9 == 0) {
           WorldUpReferenceFrame::SetUpContribution
-                    ((WorldUpReferenceFrame *)&param_1->refFrame,auVar31._0_4_,param_8);
-          uVar17 = 1;
+                    ((WorldUpReferenceFrame *)&pm->refFrame,auVar29._0_4_,inOutVelocity);
+          uVar15 = 1;
           goto LAB_14107cb54;
         }
-        bVar8 = BGMovingPlatformPS::UseRockingMoverWallFix2();
-        if (bVar8) {
-          local_2d0.v[0] = param_7->v[0];
-          local_2d0.v[1] = param_7->v[1];
-          local_2d0.v[2] = param_7->v[2];
+        bVar7 = BGMovingPlatformPS::UseRockingMoverWallFix2();
+        if (bVar7) {
+          local_2d0.v[0] = inOutOrigin->v[0];
+          local_2d0.v[1] = inOutOrigin->v[1];
+          local_2d0.v[2] = inOutOrigin->v[2];
         }
-        PM_AddTraceTouchEnt(&local_298,param_10);
+        PM_AddTraceTouchEnt(&local_298,inOutPm);
       }
     }
-    bVar8 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&ppVar18->pm_flags,ACTIVE,0x2a);
-    if ((bVar8) && ((ppVar18->groundRefEnt == 0x7ff || (ppVar18->groundRefEnt == 0)))) {
-      bVar8 = Com_GameMode_SupportsFeature(PLAYER_ZEROG);
-      if (!bVar8) {
+    bVar7 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+            TestFlagInternal(&ppVar16->pm_flags,ACTIVE,0x2a);
+    if ((bVar7) && ((ppVar16->groundRefEnt == 0x7ff || (ppVar16->groundRefEnt == 0)))) {
+      bVar7 = Com_GameMode_SupportsFeature(PLAYER_ZEROG);
+      if (!bVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0xa0f,
                            ASSERT_TYPE_ASSERT,
@@ -872,99 +865,101 @@ PM_SlideMove(pmove_t *param_1,pml_t *param_2,int param_3,float param_4,vec3_t *p
                            "%s");
       }
     }
-    else if (((double)local_298.fraction < dVar30) &&
+    else if (((double)local_298.fraction < dVar28) &&
             ((local_348 == (vec3_t *)0x0 &&
-             (WorldUpReferenceFrame::GetUpVector
-                        ((WorldUpReferenceFrame *)&param_1->refFrame,&local_238),
-             fVar27 < local_238.v[0] * local_298.normal.v[0] +
+             (WorldUpReferenceFrame::GetUpVector((WorldUpReferenceFrame *)&pm->refFrame,&local_238),
+             fVar25 < local_238.v[0] * local_298.normal.v[0] +
                       local_238.v[1] * local_298.normal.v[1] +
                       local_238.v[2] * local_298.normal.v[2])))) {
-      local_2e0.v[0] = param_8->v[0];
-      local_2e0.v[1] = param_8->v[1];
-      local_2e0.v[2] = param_8->v[2];
+      local_2e0.v[0] = inOutVelocity->v[0];
+      local_2e0.v[1] = inOutVelocity->v[1];
+      local_2e0.v[2] = inOutVelocity->v[2];
       WorldUpReferenceFrame::SetUpContribution
-                ((WorldUpReferenceFrame *)&param_1->refFrame,auVar31._0_4_,&local_2e0);
-      if (dVar30 < (double)(local_2e0.v[0] * local_2e0.v[0] + local_2e0.v[1] * local_2e0.v[1] +
+                ((WorldUpReferenceFrame *)&pm->refFrame,auVar29._0_4_,&local_2e0);
+      if (dVar28 < (double)(local_2e0.v[0] * local_2e0.v[0] + local_2e0.v[1] * local_2e0.v[1] +
                            local_2e0.v[2] * local_2e0.v[2])) {
-        local_2e0.v[0] = (float)((uint)local_2e0.v[0] ^ uVar34);
-        local_2e0.v[1] = (float)((uint)local_2e0.v[1] ^ uVar34);
-        local_2e0.v[2] = (float)((uint)local_2e0.v[2] ^ uVar34);
-        fVar29 = local_2e0.v[1] * local_2e0.v[1] + local_2e0.v[0] * local_2e0.v[0] +
+        local_2e0.v[0] = (float)((uint)local_2e0.v[0] ^ uVar32);
+        local_2e0.v[1] = (float)((uint)local_2e0.v[1] ^ uVar32);
+        local_2e0.v[2] = (float)((uint)local_2e0.v[2] ^ uVar32);
+        fVar27 = local_2e0.v[1] * local_2e0.v[1] + local_2e0.v[0] * local_2e0.v[0] +
                  local_2e0.v[2] * local_2e0.v[2];
-        if (fVar29 <= auVar31._0_4_) {
+        if (fVar27 <= auVar29._0_4_) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x27f,
                              ASSERT_TYPE_SANITY,"( val > 0 )","%s");
         }
-        auVar4._8_8_ = 0;
-        auVar4._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
-        auVar28._4_12_ = SUB1612(auVar4 << 0x40,4);
-        auVar28._0_4_ = fVar29;
-        auVar4 = vrsqrtss_avx(auVar28,auVar28);
-        fVar29 = auVar4._0_4_;
-        local_298.normal.v[0] = fVar29 * local_2e0.v[0];
-        local_298.normal.v[1] = fVar29 * local_2e0.v[1];
-        local_298.normal.v[2] = fVar29 * local_2e0.v[2];
+        auVar3._8_8_ = 0;
+        auVar3._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
+        auVar26._4_12_ = SUB1612(auVar3 << 0x40,4);
+        auVar26._0_4_ = fVar27;
+        auVar3 = vrsqrtss_avx(auVar26,auVar26);
+        fVar27 = auVar3._0_4_;
+        local_298.normal.v[0] = fVar27 * local_2e0.v[0];
+        local_298.normal.v[1] = fVar27 * local_2e0.v[1];
+        local_298.normal.v[2] = fVar27 * local_2e0.v[2];
       }
     }
-    if (auVar31._0_4_ < local_298.fraction) {
-      param_7->v[0] = (local_2d0.v[0] - param_7->v[0]) * local_298.fraction + param_7->v[0];
-      param_7->v[1] = (local_2d0.v[1] - param_7->v[1]) * local_298.fraction + param_7->v[1];
-      param_7->v[2] = (local_2d0.v[2] - param_7->v[2]) * local_298.fraction + param_7->v[2];
-      if (((param_10 != (pmove_t *)0x0) && (local_298.hitType == TRACE_HITTYPE_ENTITY)) &&
+    if (auVar29._0_4_ < local_298.fraction) {
+      inOutOrigin->v[0] =
+           (local_2d0.v[0] - inOutOrigin->v[0]) * local_298.fraction + inOutOrigin->v[0];
+      inOutOrigin->v[1] =
+           (local_2d0.v[1] - inOutOrigin->v[1]) * local_298.fraction + inOutOrigin->v[1];
+      inOutOrigin->v[2] =
+           (local_2d0.v[2] - inOutOrigin->v[2]) * local_298.fraction + inOutOrigin->v[2];
+      if (((inOutPm != (pmove_t *)0x0) && (local_298.hitType == TRACE_HITTYPE_ENTITY)) &&
          (local_298.hitId != 0x7fe)) {
-        param_10->movingPlatforms->m_contactEnt = local_298.hitId;
+        inOutPm->movingPlatforms->m_contactEnt = local_298.hitId;
       }
-      if ((local_298.fraction < auVar33._0_4_) && (local_330->hadSlideContact == false)) {
+      if ((local_298.fraction < auVar31._0_4_) && (local_330->hadSlideContact == false)) {
         local_330->hadSlideContact = true;
-        (local_330->slideFirstContactPos).v[0] = param_7->v[0];
-        (local_330->slideFirstContactPos).v[1] = param_7->v[1];
-        (local_330->slideFirstContactPos).v[2] = param_7->v[2];
+        (local_330->slideFirstContactPos).v[0] = inOutOrigin->v[0];
+        (local_330->slideFirstContactPos).v[1] = inOutOrigin->v[1];
+        (local_330->slideFirstContactPos).v[2] = inOutOrigin->v[2];
         (local_330->slideFirstContactNormal).v[0] = local_298.normal.v[0];
         (local_330->slideFirstContactNormal).v[1] = local_298.normal.v[1];
         (local_330->slideFirstContactNormal).v[2] = local_298.normal.v[2];
       }
     }
-    pdVar5 = DVARBOOL_bg_checkPlayerOutsideSolid;
+    pdVar4 = DVARBOOL_bg_checkPlayerOutsideSolid;
     if (DVARBOOL_bg_checkPlayerOutsideSolid == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_bg_checkPlayerOutsideSolid);
-    if ((pdVar5->current).enabled != false) {
-      PVar11 = (**(code **)((longlong)*param_1->m_bgHandler + 0xf8))();
+    if ((pdVar4->current).enabled != false) {
+      worldId = (**(code **)((longlong)*pm->m_bgHandler + 0xf8))();
       BgTrace::LegacyTraceHandler
-                (param_1->m_trace,PVar11,&local_1e8,param_7,param_7,param_1->bounds,
-                 local_358->clientNum,param_1->tracemask,local_358);
+                (pm->m_trace,worldId,&local_1e8,inOutOrigin,inOutOrigin,pm->bounds,
+                 local_358->clientNum,pm->tracemask,local_358);
       if (local_1e8.startsolid != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slidemove.cpp",0x268,
                            ASSERT_TYPE_ASSERT,"(!checkTrace.startsolid)","%s");
       }
     }
-    if (local_298.fraction == auVar33._0_4_) break;
-    if (param_10 != (pmove_t *)0x0) {
-      uVar9 = Trace_GetEntityHitId(&local_298);
-      PM_AddTouchEnt(param_10,(uint)uVar9,PMTF_TOUCHER_PLAYER);
+    if (local_298.fraction == auVar31._0_4_) break;
+    if (inOutPm != (pmove_t *)0x0) {
+      uVar8 = Trace_GetEntityHitId(&local_298);
+      PM_AddTouchEnt(inOutPm,(uint)uVar8,PMTF_TOUCHER_PLAYER);
     }
-    pdVar5 = DCONST_DVARBOOL_playerCharacterCollisionStickyMovementFix;
-    param_4 = param_4 - local_298.fraction * param_4;
+    pdVar4 = DCONST_DVARBOOL_playerCharacterCollisionStickyMovementFix;
+    frameTime = frameTime - local_298.fraction * frameTime;
     if (7 < (int)local_364) {
-      *(undefined8 *)param_8 = 0;
-      param_8->v[2] = 0.0;
-      uVar17 = 1;
+      *(undefined8 *)inOutVelocity = 0;
+      inOutVelocity->v[2] = 0.0;
+      uVar15 = 1;
       goto LAB_14107cb54;
     }
+    uVar13 = 0;
     uVar15 = 0;
-    uVar17 = 0;
-    if (0 < (longlong)uVar22) {
-      pfVar12 = local_144 + 1;
-      uVar19 = uVar15;
+    if (0 < (longlong)uVar20) {
+      pfVar10 = local_144 + 1;
+      uVar17 = uVar13;
       do {
-        uVar17 = (uint)uVar19;
-        if (fVar27 < local_298.normal.v[0] * pfVar12[-2] + local_298.normal.v[1] * pfVar12[-1] +
-                     local_298.normal.v[2] * *pfVar12) {
+        uVar15 = (uint)uVar17;
+        if (fVar25 < local_298.normal.v[0] * pfVar10[-2] + local_298.normal.v[1] * pfVar10[-1] +
+                     local_298.normal.v[2] * *pfVar10) {
           if (DCONST_DVARBOOL_playerCharacterCollisionStickyMovementFix == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -972,175 +967,177 @@ PM_SlideMove(pmove_t *param_1,pml_t *param_2,int param_3,float param_4,vec3_t *p
                                "%s\n\tDvar %s accessed after deregistration");
           }
           Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_playerCharacterCollisionStickyMovementFix);
-          if ((pdVar5->current).enabled == false) {
-            PM_ClipVelocity(param_8,&local_298.normal,param_8);
+          if ((pdVar4->current).enabled == false) {
+            PM_ClipVelocity(inOutVelocity,&local_298.normal,inOutVelocity);
           }
           else {
-            PM_ClipVelocityOverClip(param_1,param_8,&local_298.normal,local_338,fVar32,param_8);
+            PM_ClipVelocityOverClip
+                      (pm,inOutVelocity,&local_298.normal,local_338,fVar30,inOutVelocity);
           }
-          if (fVar23 <= auVar31._0_4_) {
-            param_8->v[0] = local_298.normal.v[0] + param_8->v[0];
-            fVar29 = local_298.normal.v[1] + param_8->v[1];
-            fVar25 = local_298.normal.v[2] + param_8->v[2];
+          if (fVar21 <= auVar29._0_4_) {
+            inOutVelocity->v[0] = local_298.normal.v[0] + inOutVelocity->v[0];
+            fVar27 = local_298.normal.v[1] + inOutVelocity->v[1];
+            fVar23 = local_298.normal.v[2] + inOutVelocity->v[2];
           }
           else {
-            fVar25 = 0.016666668 / fVar23;
-            param_8->v[0] = local_298.normal.v[0] * fVar25 + param_8->v[0];
-            fVar29 = local_298.normal.v[1] * fVar25 + param_8->v[1];
-            fVar25 = local_298.normal.v[2] * fVar25 + param_8->v[2];
+            fVar23 = 0.016666668 / fVar21;
+            inOutVelocity->v[0] = local_298.normal.v[0] * fVar23 + inOutVelocity->v[0];
+            fVar27 = local_298.normal.v[1] * fVar23 + inOutVelocity->v[1];
+            fVar23 = local_298.normal.v[2] * fVar23 + inOutVelocity->v[2];
           }
-          param_8->v[2] = fVar25;
-          param_8->v[1] = fVar29;
+          inOutVelocity->v[2] = fVar23;
+          inOutVelocity->v[1] = fVar27;
           break;
         }
-        uVar17 = uVar17 + 1;
-        uVar19 = (ulonglong)uVar17;
         uVar15 = uVar15 + 1;
-        pfVar12 = pfVar12 + 3;
-      } while ((longlong)uVar15 < (longlong)uVar22);
+        uVar17 = (ulonglong)uVar15;
+        uVar13 = uVar13 + 1;
+        pfVar10 = pfVar10 + 3;
+      } while ((longlong)uVar13 < (longlong)uVar20);
     }
-    uVar15 = 0;
-    if ((int)local_364 <= (int)uVar17) {
-      *(float *)(local_148 + uVar22 * 0xc) = local_298.normal.v[0];
-      local_144[uVar22 * 3] = local_298.normal.v[1];
-      local_144[uVar22 * 3 + 1] = local_298.normal.v[2];
-      uVar17 = local_364 + 1;
-      uVar22 = uVar22 + 1;
+    uVar13 = 0;
+    if ((int)local_364 <= (int)uVar15) {
+      *(float *)(local_148 + uVar20 * 0xc) = local_298.normal.v[0];
+      local_144[uVar20 * 3] = local_298.normal.v[1];
+      local_144[uVar20 * 3 + 1] = local_298.normal.v[2];
+      uVar15 = local_364 + 1;
+      uVar20 = uVar20 + 1;
       if (7 < local_364) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slidemove.cpp",0x68,
                            ASSERT_TYPE_ASSERT,"( ( planeCount > 0 && planeCount <= 8 ) )",
                            "( planeCount ) = %i");
       }
-      if (0 < (longlong)uVar22) {
-        fVar29 = param_8->v[1];
-        fVar25 = param_8->v[0];
-        fVar26 = param_8->v[2];
-        pfVar12 = local_144 + 1;
-        uVar19 = uVar15;
+      if (0 < (longlong)uVar20) {
+        fVar27 = inOutVelocity->v[1];
+        fVar23 = inOutVelocity->v[0];
+        fVar24 = inOutVelocity->v[2];
+        pfVar10 = local_144 + 1;
+        uVar17 = uVar13;
         do {
-          fVar3 = fVar25 * pfVar12[-2] + fVar29 * pfVar12[-1] + fVar26 * *pfVar12;
-          *(float *)(&local_218.m_axisAdjusted + uVar15 * 4) = fVar3;
-          uVar16 = uVar15;
-          while ((uVar16 != 0 &&
-                 (fVar3 <= *(float *)(&local_218.m_axisAdjusted + (longlong)aiStack_18c[uVar16] * 4)
+          fVar2 = fVar23 * pfVar10[-2] + fVar27 * pfVar10[-1] + fVar24 * *pfVar10;
+          *(float *)(&local_218.m_axisAdjusted + uVar13 * 4) = fVar2;
+          uVar14 = uVar13;
+          while ((uVar14 != 0 &&
+                 (fVar2 <= *(float *)(&local_218.m_axisAdjusted + (longlong)aiStack_18c[uVar14] * 4)
                  ))) {
-            aiStack_18c[uVar16 + 1] = aiStack_18c[uVar16];
-            uVar16 = uVar16 - 1;
+            aiStack_18c[uVar14 + 1] = aiStack_18c[uVar14];
+            uVar14 = uVar14 - 1;
           }
-          aiStack_18c[uVar16 + 1] = (int)uVar19;
-          uVar19 = (ulonglong)((int)uVar19 + 1);
-          uVar15 = uVar15 + 1;
-          pfVar12 = pfVar12 + 3;
-          iVar21 = aiStack_18c[1];
-        } while ((longlong)uVar15 < (longlong)uVar22);
+          aiStack_18c[uVar14 + 1] = (int)uVar17;
+          uVar17 = (ulonglong)((int)uVar17 + 1);
+          uVar13 = uVar13 + 1;
+          pfVar10 = pfVar10 + 3;
+          iVar19 = aiStack_18c[1];
+        } while ((longlong)uVar13 < (longlong)uVar20);
       }
-      local_364 = uVar17;
-      if (*(float *)(&local_218.m_axisAdjusted + (longlong)iVar21 * 4) < fVar24) {
+      local_364 = uVar15;
+      if (*(float *)(&local_218.m_axisAdjusted + (longlong)iVar19 * 4) < fVar22) {
         if ((local_320 != (float *)0x0) &&
-           (fVar29 = (float)((uint)*(float *)(&local_218.m_axisAdjusted + (longlong)iVar21 * 4) ^
-                            uVar34), *local_320 < fVar29)) {
-          *local_320 = fVar29;
+           (fVar27 = (float)((uint)*(float *)(&local_218.m_axisAdjusted + (longlong)iVar19 * 4) ^
+                            uVar32), *local_320 < fVar27)) {
+          *local_320 = fVar27;
         }
         PM_ClipVelocityOverClip
-                  (param_1,param_8,(vec3_t *)(local_148 + (longlong)iVar21 * 0xc),local_338,fVar32,
+                  (pm,inOutVelocity,(vec3_t *)(local_148 + (longlong)iVar19 * 0xc),local_338,fVar30,
                    &local_300);
         PM_ClipVelocityOverClip
-                  (param_1,&local_2f0,(vec3_t *)(local_148 + (longlong)iVar21 * 0xc),local_338,
-                   fVar32,&local_2c0);
-        lVar20 = 1;
-        if (1 < (longlong)uVar22) {
+                  (pm,&local_2f0,(vec3_t *)(local_148 + (longlong)iVar19 * 0xc),local_338,fVar30,
+                   &local_2c0);
+        lVar18 = 1;
+        if (1 < (longlong)uVar20) {
           do {
-            lVar13 = (longlong)aiStack_18c[lVar20 + 1];
-            pvVar1 = (vec3_t *)(local_148 + lVar13 * 0xc);
-            if (local_300.v[1] * local_144[lVar13 * 3] + local_300.v[0] * pvVar1->v[0] +
-                local_300.v[2] * local_144[lVar13 * 3 + 1] < fVar24) {
-              PM_ClipVelocityOverClip(param_1,&local_300,pvVar1,local_338,fVar32,&local_300);
-              PM_ClipVelocityOverClip(param_1,&local_2c0,pvVar1,local_338,fVar32,&local_2c0);
-              lVar14 = (longlong)iVar21;
-              pvVar2 = (vec3_t *)(local_148 + lVar14 * 0xc);
-              if (local_300.v[1] * local_144[lVar14 * 3] + local_300.v[0] * pvVar2->v[0] +
-                  local_300.v[2] * local_144[lVar14 * 3 + 1] < auVar31._0_4_) {
-                if (pvVar2 == &local_228) {
+            lVar11 = (longlong)aiStack_18c[lVar18 + 1];
+            normal = (vec3_t *)(local_148 + lVar11 * 0xc);
+            if (local_300.v[1] * local_144[lVar11 * 3] + local_300.v[0] * normal->v[0] +
+                local_300.v[2] * local_144[lVar11 * 3 + 1] < fVar22) {
+              PM_ClipVelocityOverClip(pm,&local_300,normal,local_338,fVar30,&local_300);
+              PM_ClipVelocityOverClip(pm,&local_2c0,normal,local_338,fVar30,&local_2c0);
+              lVar12 = (longlong)iVar19;
+              pvVar1 = (vec3_t *)(local_148 + lVar12 * 0xc);
+              if (local_300.v[1] * local_144[lVar12 * 3] + local_300.v[0] * pvVar1->v[0] +
+                  local_300.v[2] * local_144[lVar12 * 3 + 1] < auVar29._0_4_) {
+                if (pvVar1 == &local_228) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",
                                      0x683,ASSERT_TYPE_ASSERT,"( &v0 != &cross )","%s");
                 }
-                if (pvVar1 == &local_228) {
+                if (normal == &local_228) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",
                                      0x684,ASSERT_TYPE_ASSERT,"( &v1 != &cross )","%s");
                 }
-                fVar23 = local_144[lVar14 * 3] * local_144[lVar13 * 3 + 1] -
-                         local_144[lVar14 * 3 + 1] * local_144[lVar13 * 3];
-                fVar29 = local_144[lVar14 * 3 + 1] * pvVar1->v[0] -
-                         local_144[lVar13 * 3 + 1] * pvVar2->v[0];
-                fVar25 = local_144[lVar13 * 3] * pvVar2->v[0] - local_144[lVar14 * 3] * pvVar1->v[0]
+                fVar21 = local_144[lVar12 * 3] * local_144[lVar11 * 3 + 1] -
+                         local_144[lVar12 * 3 + 1] * local_144[lVar11 * 3];
+                fVar27 = local_144[lVar12 * 3 + 1] * normal->v[0] -
+                         local_144[lVar11 * 3 + 1] * pvVar1->v[0];
+                fVar23 = local_144[lVar11 * 3] * pvVar1->v[0] - local_144[lVar12 * 3] * normal->v[0]
                 ;
-                auVar28 = ZEXT416((uint)SQRT(fVar29 * fVar29 + fVar23 * fVar23 + fVar25 * fVar25));
-                auVar4 = vcmpss_avx(auVar28,ZEXT416(0x80000000),2);
-                auVar4 = vblendvps_avx(auVar28,auVar33._0_16_,auVar4);
-                fVar26 = auVar33._0_4_ / auVar4._0_4_;
-                fVar23 = fVar23 * fVar26;
-                fVar29 = fVar29 * fVar26;
-                fVar25 = fVar25 * fVar26;
-                if (!bVar6) {
-                  fVar26 = fVar23 * param_8->v[0] + fVar29 * param_8->v[1] + fVar25 * param_8->v[2];
-                  local_300.v[0] = fVar26 * fVar23;
-                  local_300.v[1] = fVar26 * fVar29;
-                  local_300.v[2] = fVar26 * fVar25;
-                  fVar26 = fVar29 * local_2f0.v[1] + fVar23 * local_2f0.v[0] +
-                           fVar25 * local_2f0.v[2];
-                  local_2c0.v[0] = fVar26 * fVar23;
-                  local_2c0.v[1] = fVar26 * fVar29;
-                  local_2c0.v[2] = fVar26 * fVar25;
+                auVar26 = ZEXT416((uint)SQRT(fVar27 * fVar27 + fVar21 * fVar21 + fVar23 * fVar23));
+                auVar3 = vcmpss_avx(auVar26,ZEXT416(0x80000000),2);
+                auVar3 = vblendvps_avx(auVar26,auVar31._0_16_,auVar3);
+                fVar24 = auVar31._0_4_ / auVar3._0_4_;
+                fVar21 = fVar21 * fVar24;
+                fVar27 = fVar27 * fVar24;
+                fVar23 = fVar23 * fVar24;
+                if (!bVar5) {
+                  fVar24 = fVar21 * inOutVelocity->v[0] + fVar27 * inOutVelocity->v[1] +
+                           fVar23 * inOutVelocity->v[2];
+                  local_300.v[0] = fVar24 * fVar21;
+                  local_300.v[1] = fVar24 * fVar27;
+                  local_300.v[2] = fVar24 * fVar23;
+                  fVar24 = fVar27 * local_2f0.v[1] + fVar21 * local_2f0.v[0] +
+                           fVar23 * local_2f0.v[2];
+                  local_2c0.v[0] = fVar24 * fVar21;
+                  local_2c0.v[1] = fVar24 * fVar27;
+                  local_2c0.v[2] = fVar24 * fVar23;
                 }
-                uVar17 = 1;
-                lVar13 = 1;
+                uVar15 = 1;
+                lVar11 = 1;
                 do {
-                  if ((lVar13 != lVar20) &&
-                     (lVar14 = (longlong)aiStack_18c[lVar13 + 1],
-                     local_300.v[1] * local_144[lVar14 * 3] +
-                     local_300.v[0] * *(float *)(local_148 + lVar14 * 0xc) +
-                     local_300.v[2] * local_144[lVar14 * 3 + 1] < fVar24)) {
-                    *(undefined8 *)param_8 = 0;
-                    param_8->v[2] = 0.0;
+                  if ((lVar11 != lVar18) &&
+                     (lVar12 = (longlong)aiStack_18c[lVar11 + 1],
+                     local_300.v[1] * local_144[lVar12 * 3] +
+                     local_300.v[0] * *(float *)(local_148 + lVar12 * 0xc) +
+                     local_300.v[2] * local_144[lVar12 * 3 + 1] < fVar22)) {
+                    *(undefined8 *)inOutVelocity = 0;
+                    inOutVelocity->v[2] = 0.0;
                     goto LAB_14107cb54;
                   }
-                  lVar13 = lVar13 + 1;
-                } while (lVar13 < (longlong)uVar22);
+                  lVar11 = lVar11 + 1;
+                } while (lVar11 < (longlong)uVar20);
               }
             }
-            lVar20 = lVar20 + 1;
-            param_10 = local_318;
-            fVar23 = local_340;
-          } while (lVar20 < (longlong)uVar22);
+            lVar18 = lVar18 + 1;
+            inOutPm = local_318;
+            fVar21 = local_340;
+          } while (lVar18 < (longlong)uVar20);
         }
-        param_8->v[0] = local_300.v[0];
-        param_8->v[1] = local_300.v[1];
-        param_8->v[2] = local_300.v[2];
+        inOutVelocity->v[0] = local_300.v[0];
+        inOutVelocity->v[1] = local_300.v[1];
+        inOutVelocity->v[2] = local_300.v[2];
         local_2f0._0_8_ = CONCAT44(local_2c0.v[1],local_2c0.v[0]);
         local_2f0.v[2] = local_2c0.v[2];
       }
     }
     local_35c = (float)((int)local_35c + 1);
-    ppVar18 = local_358;
-    param_7 = local_310;
+    ppVar16 = local_358;
+    inOutOrigin = local_310;
   } while ((int)local_35c < 4);
   if (local_350 != 0) {
-    param_8->v[0] = local_2f0.v[0];
-    param_8->v[1] = local_2f0.v[1];
-    param_8->v[2] = local_2f0.v[2];
+    inOutVelocity->v[0] = local_2f0.v[0];
+    inOutVelocity->v[1] = local_2f0.v[1];
+    inOutVelocity->v[2] = local_2f0.v[2];
   }
   if (local_358->pm_time != 0) {
-    param_8->v[0] = (float)local_2b0[0]._0_4_;
-    param_8->v[1] = (float)local_2b0[0]._4_4_;
-    param_8->v[2] = (float)local_2b0[0]._8_4_;
+    inOutVelocity->v[0] = (float)local_2b0[0]._0_4_;
+    inOutVelocity->v[1] = (float)local_2b0[0]._4_4_;
+    inOutVelocity->v[2] = (float)local_2b0[0]._8_4_;
   }
-  uVar17 = (uint)(local_35c != 0.0);
+  uVar15 = (uint)(local_35c != 0.0);
 LAB_14107cb54:
   Sys_ProfEndNamedEvent();
-  return uVar17;
+  return uVar15;
 }
 
 
@@ -1156,20 +1153,20 @@ LAB_14107cb54:
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PM_AdjustSlideUp(pmove_t *param_1,pml_t *param_2,vec3_t *param_3,float param_4)
+void __cdecl PM_AdjustSlideUp(pmove_t *pm,pml_t *pml,vec3_t *inOutVector,float value)
 
 {
   int iVar1;
   
-  iVar1 = BGMovingPlatforms::IsOnMovingPlatform(param_1->ps);
+  iVar1 = BGMovingPlatforms::IsOnMovingPlatform(pm->ps);
   if (iVar1 == 0) {
     WorldUpReferenceFrame::AddUpContribution
-              ((WorldUpReferenceFrame *)&param_1->refFrame,param_4,param_3);
+              ((WorldUpReferenceFrame *)&pm->refFrame,value,inOutVector);
   }
   else {
-    param_3->v[0] = param_4 * (param_2->platformUp).v[0] + param_3->v[0];
-    param_3->v[1] = param_4 * (param_2->platformUp).v[1] + param_3->v[1];
-    param_3->v[2] = param_4 * (param_2->platformUp).v[2] + param_3->v[2];
+    inOutVector->v[0] = value * (pml->platformUp).v[0] + inOutVector->v[0];
+    inOutVector->v[1] = value * (pml->platformUp).v[1] + inOutVector->v[1];
+    inOutVector->v[2] = value * (pml->platformUp).v[2] + inOutVector->v[2];
   }
   return;
 }
@@ -1187,35 +1184,35 @@ void __cdecl PM_AdjustSlideUp(pmove_t *param_1,pml_t *param_2,vec3_t *param_3,fl
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PM_StepSlideMoveNullifyImpulseFieldAffectsForNextFrame(pmove_t *param_1,pml_t *param_2)
+void __cdecl PM_StepSlideMoveNullifyImpulseFieldAffectsForNextFrame(pmove_t *pm,pml_t *pml)
 
 {
   playerState_s *ppVar1;
   
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slidemove.cpp",0x32b,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_2 == (pml_t *)0x0) {
+  if (pml == (pml_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slidemove.cpp",0x32c,
                        ASSERT_TYPE_ASSERT,"(pml)","%s");
   }
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slidemove.cpp",0x32e,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar1 = param_1->ps;
+  ppVar1 = pm->ps;
   if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slidemove.cpp",0x32e,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  (ppVar1->velocity).v[0] = (ppVar1->velocity).v[0] - (param_2->impulseFieldVelocity).v[0];
-  (ppVar1->velocity).v[1] = (ppVar1->velocity).v[1] - (param_2->impulseFieldVelocity).v[1];
-  (ppVar1->velocity).v[2] = (ppVar1->velocity).v[2] - (param_2->impulseFieldVelocity).v[2];
+  (ppVar1->velocity).v[0] = (ppVar1->velocity).v[0] - (pml->impulseFieldVelocity).v[0];
+  (ppVar1->velocity).v[1] = (ppVar1->velocity).v[1] - (pml->impulseFieldVelocity).v[1];
+  (ppVar1->velocity).v[2] = (ppVar1->velocity).v[2] - (pml->impulseFieldVelocity).v[2];
   return;
 }
 
@@ -1235,39 +1232,40 @@ void __cdecl PM_StepSlideMoveNullifyImpulseFieldAffectsForNextFrame(pmove_t *par
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PM_StepSlideMove(pmove_t *param_1,pml_t *param_2,int param_3,int param_4,int param_5)
+void __cdecl
+PM_StepSlideMove(pmove_t *pm,pml_t *pml,int gravity,int bCheckFootsteps,int ignoreImpulseFields)
 
 {
-  vec3_t *pvVar1;
-  vec3_t *pvVar2;
+  vec3_t *inOutVelocity;
+  vec3_t *inOutOrigin;
   WorldUpReferenceFramePM *this;
-  playerState_s *ppVar3;
-  BgHandler *pBVar4;
-  code *pcVar5;
-  undefined1 auVar6 [16];
-  dvar_t *pdVar7;
-  bool bVar8;
-  bool bVar9;
-  bool bVar10;
-  ushort uVar11;
-  int iVar12;
-  int iVar13;
-  vec3_t *pvVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
-  float fVar18;
+  playerState_s *ps;
+  BgHandler *pBVar1;
+  code *pcVar2;
+  undefined1 auVar3 [16];
+  dvar_t *pdVar4;
+  bool bVar5;
+  bool bVar6;
+  bool bVar7;
+  ushort uVar8;
+  int iVar9;
+  int iVar10;
+  vec3_t *walkableRefUp;
+  float fVar11;
+  float fVar12;
+  float fVar13;
+  float fVar14;
   undefined1 extraout_var [60];
+  undefined1 auVar15 [64];
+  undefined1 auVar16 [64];
+  float fVar17;
+  uint uVar18;
   undefined1 auVar19 [64];
-  undefined1 auVar20 [64];
+  float fVar20;
   float fVar21;
-  uint uVar22;
-  undefined1 auVar23 [64];
-  float fVar24;
-  float fVar25;
-  float fVar26;
-  float fVar27;
-  float fVar28;
+  float fVar22;
+  float fVar23;
+  float overclip;
   undefined1 auStackY_258 [32];
   vec3_t local_1d8;
   vec3_t local_1c8;
@@ -1285,325 +1283,327 @@ void __cdecl PM_StepSlideMove(pmove_t *param_1,pml_t *param_2,int param_3,int pa
   undefined1 extraout_var_00 [60];
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_258;
-  fVar18 = 0.0;
-  fVar17 = 0.0;
+  fVar14 = 0.0;
+  fVar13 = 0.0;
   Sys_ProfBeginNamedEvent(0xff808080,"PM_StepSlideMove");
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slidemove.cpp",0x34d,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  ppVar3 = param_1->ps;
-  if (ppVar3 == (playerState_s *)0x0) {
+  ps = pm->ps;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slidemove.cpp",0x34d,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar10 = false;
-  bVar8 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&ppVar3->pm_flags,ACTIVE,6);
-  if (bVar8) {
+  bVar7 = false;
+  bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&ps->pm_flags,ACTIVE,6);
+  if (bVar5) {
 LAB_14107d1f9:
-    bVar8 = false;
-    Jump_ClearState(param_1);
+    bVar5 = false;
+    Jump_ClearState(pm);
   }
-  else if (param_1->ground->groundPlane == false) {
-    bVar8 = false;
-    bVar9 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&ppVar3->pm_flags,ACTIVE,0x13);
-    if ((bVar9) && (ppVar3->pm_time != 0)) goto LAB_14107d1f9;
+  else if (pm->ground->groundPlane == false) {
+    bVar5 = false;
+    bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+            TestFlagInternal(&ps->pm_flags,ACTIVE,0x13);
+    if ((bVar6) && (ps->pm_time != 0)) goto LAB_14107d1f9;
   }
   else {
-    bVar8 = true;
+    bVar5 = true;
   }
-  PM_ApplyCollisionAvoid(param_1,param_2);
-  if (param_5 != 0) {
-    *(undefined8 *)&param_2->impulseFieldVelocity = 0;
-    (param_2->impulseFieldVelocity).v[2] = 0.0;
+  PM_ApplyCollisionAvoid(pm,pml);
+  if (ignoreImpulseFields != 0) {
+    *(undefined8 *)&pml->impulseFieldVelocity = 0;
+    (pml->impulseFieldVelocity).v[2] = 0.0;
   }
-  pvVar1 = &ppVar3->velocity;
-  pvVar1->v[0] = (param_2->impulseFieldVelocity).v[0] + pvVar1->v[0];
-  (ppVar3->velocity).v[1] = (ppVar3->velocity).v[1] + (param_2->impulseFieldVelocity).v[1];
-  (ppVar3->velocity).v[2] = (ppVar3->velocity).v[2] + (param_2->impulseFieldVelocity).v[2];
-  pdVar7 = DCONST_DVARMPBOOL_pmove_moveWalkableOnly;
-  pvVar2 = &ppVar3->origin;
-  local_1d8.v[0] = pvVar2->v[0];
-  local_1d8.v[1] = (ppVar3->origin).v[1];
-  local_1d8.v[2] = (ppVar3->origin).v[2];
-  local_1b8.v[0] = pvVar1->v[0];
-  local_1b8.v[1] = (ppVar3->velocity).v[1];
-  local_1b8.v[2] = (ppVar3->velocity).v[2];
+  inOutVelocity = &ps->velocity;
+  inOutVelocity->v[0] = (pml->impulseFieldVelocity).v[0] + inOutVelocity->v[0];
+  (ps->velocity).v[1] = (ps->velocity).v[1] + (pml->impulseFieldVelocity).v[1];
+  (ps->velocity).v[2] = (ps->velocity).v[2] + (pml->impulseFieldVelocity).v[2];
+  pdVar4 = DCONST_DVARMPBOOL_pmove_moveWalkableOnly;
+  inOutOrigin = &ps->origin;
+  local_1d8.v[0] = inOutOrigin->v[0];
+  local_1d8.v[1] = (ps->origin).v[1];
+  local_1d8.v[2] = (ps->origin).v[2];
+  local_1b8.v[0] = inOutVelocity->v[0];
+  local_1b8.v[1] = (ps->velocity).v[1];
+  local_1b8.v[2] = (ps->velocity).v[2];
   if (DCONST_DVARMPBOOL_pmove_moveWalkableOnly == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_pmove_moveWalkableOnly);
-  local_168._0_8_ = &(param_1->ground->trace).normal;
-  if (param_1->ground->groundPlane == false) {
+  local_168._0_8_ = &(pm->ground->trace).normal;
+  if (pm->ground->groundPlane == false) {
     local_168._0_8_ = (vec3_t *)0x0;
   }
-  pvVar14 = &param_2->platformUp;
-  if ((pdVar7->current).enabled == false) {
-    pvVar14 = (vec3_t *)0x0;
+  walkableRefUp = &pml->platformUp;
+  if ((pdVar4->current).enabled == false) {
+    walkableRefUp = (vec3_t *)0x0;
   }
-  iVar12 = PM_SlideMove(param_1,param_2,param_3,param_2->frametime,(vec3_t *)local_168._0_8_,pvVar14
-                        ,pvVar2,pvVar1,&param_2->impactSpeed,param_1);
-  if (param_2->initialSlideMoveBumped == 0) {
-    param_2->initialSlideMoveBumped = iVar12;
+  iVar9 = PM_SlideMove(pm,pml,gravity,pml->frametime,(vec3_t *)local_168._0_8_,walkableRefUp,
+                       inOutOrigin,inOutVelocity,&pml->impactSpeed,pm);
+  if (pml->initialSlideMoveBumped == 0) {
+    pml->initialSlideMoveBumped = iVar9;
   }
-  if (ppVar3 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0xa34,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar9 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&ppVar3->pm_flags,ACTIVE,6);
-  if (bVar9) goto LAB_14107de29;
-  if (ppVar3 == (playerState_s *)0x0) {
+  bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&ps->pm_flags,ACTIVE,6);
+  if (bVar6) goto LAB_14107de29;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0xa2d,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar9 = BG_IsPlayerZeroG(ppVar3);
-  if ((bVar9) && (bVar9 = BG_IsPlayerZeroGWalking(ppVar3), !bVar9)) goto LAB_14107de29;
-  bVar9 = BG_UsingNewPlayerCollision();
-  if (bVar9) {
-    if (bVar8) {
-      PM_VerifyPronePosition(param_1,&local_1d8,&local_1b8);
+  bVar6 = BG_IsPlayerZeroG(ps);
+  if ((bVar6) && (bVar6 = BG_IsPlayerZeroGWalking(ps), !bVar6)) goto LAB_14107de29;
+  bVar6 = BG_UsingNewPlayerCollision();
+  if (bVar6) {
+    if (bVar5) {
+      PM_VerifyPronePosition(pm,&local_1d8,&local_1b8);
     }
     goto LAB_14107de29;
   }
-  bVar9 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&ppVar3->pm_flags,ACTIVE,0);
-  auVar6 = vpcmpeqd_avx(ZEXT116(bVar9),ZEXT416(0));
-  auVar6 = vblendvps_avx(SUB6416(ZEXT464(0x41200000),0),SUB6416(ZEXT464(0x41900000),0),auVar6);
-  fVar15 = auVar6._0_4_;
-  if (ppVar3->groundEntityNum == 0x7ff) {
-    bVar9 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&ppVar3->pm_flags,ACTIVE,0x13);
-    if ((bVar9) && (ppVar3->pm_time != 0)) {
-      Jump_ClearState(param_1);
+  bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&ps->pm_flags,ACTIVE,0);
+  auVar3 = vpcmpeqd_avx(ZEXT116(bVar6),ZEXT416(0));
+  auVar3 = vblendvps_avx(SUB6416(ZEXT464(0x41200000),0),SUB6416(ZEXT464(0x41900000),0),auVar3);
+  fVar11 = auVar3._0_4_;
+  if (ps->groundEntityNum == 0x7ff) {
+    bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+            TestFlagInternal(&ps->pm_flags,ACTIVE,0x13);
+    if ((bVar6) && (ps->pm_time != 0)) {
+      Jump_ClearState(pm);
     }
-    if (iVar12 != 0) {
-      bVar10 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-               TestFlagInternal(&ppVar3->pm_flags,ACTIVE,0x13);
+    if (iVar9 != 0) {
+      bVar7 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+              TestFlagInternal(&ps->pm_flags,ACTIVE,0x13);
     }
   }
-  local_1c8.v[0] = pvVar2->v[0];
-  local_1c8.v[1] = (ppVar3->origin).v[1];
-  local_1c8.v[2] = (ppVar3->origin).v[2];
-  fVar24 = pvVar1->v[0];
-  fVar25 = (ppVar3->velocity).v[1];
-  fVar26 = (ppVar3->velocity).v[2];
-  iVar13 = BGMovingPlatforms::IsOnMovingPlatform(param_1->ps);
-  this = &param_1->refFrame;
+  local_1c8.v[0] = inOutOrigin->v[0];
+  local_1c8.v[1] = (ps->origin).v[1];
+  local_1c8.v[2] = (ps->origin).v[2];
+  fVar20 = inOutVelocity->v[0];
+  fVar21 = (ps->velocity).v[1];
+  fVar22 = (ps->velocity).v[2];
+  iVar10 = BGMovingPlatforms::IsOnMovingPlatform(pm->ps);
+  this = &pm->refFrame;
   local_1a8.v[0] = local_1c8.v[0] - local_1d8.v[0];
   local_1a8.v[1] = local_1c8.v[1] - local_1d8.v[1];
   local_1a8.v[2] = local_1c8.v[2] - local_1d8.v[2];
-  if (iVar13 == 0) {
+  if (iVar10 == 0) {
     WorldUpReferenceFrame::SetUpContribution((WorldUpReferenceFrame *)this,0.0,&local_1a8);
   }
-  fVar27 = 1.0;
-  fVar28 = 0.001;
-  if ((iVar12 != 0) ||
-     ((param_1->ground->groundPlane != false &&
-      (fVar16 = WorldUpReferenceFrame::GetUpContribution
-                          ((WorldUpReferenceFrame *)this,&(param_1->ground->trace).normal),
-      fVar16 < 0.9)))) {
+  fVar23 = 1.0;
+  overclip = 0.001;
+  if ((iVar9 != 0) ||
+     ((pm->ground->groundPlane != false &&
+      (fVar12 = WorldUpReferenceFrame::GetUpContribution
+                          ((WorldUpReferenceFrame *)this,&(pm->ground->trace).normal), fVar12 < 0.9)
+      ))) {
     Sys_ProfBeginNamedEvent(0xff008008,"PM_StepSlideMove - Step Up");
     _local_178 = CONCAT44(local_1d8.v[1],local_1d8.v[0]);
     local_170 = local_1d8.v[2];
-    fVar16 = fVar15 + fVar27;
-    PM_AdjustSlideUp(param_1,param_2,(vec3_t *)&local_178,fVar16);
+    fVar12 = fVar11 + fVar23;
+    PM_AdjustSlideUp(pm,pml,(vec3_t *)&local_178,fVar12);
     BgTrace::LegacyPlayerTrace
-              (param_1->m_trace,param_1,&local_148,&local_1d8,(vec3_t *)&local_178,param_1->bounds,
-               ppVar3->clientNum,param_1->tracemask,false);
-    PM_AddTraceTouchEnt(&local_148,param_1);
-    fVar17 = fVar16 * local_148.fraction - fVar27;
-    iVar12 = BGMovingPlatforms::IsOnMovingPlatform(param_1->ps);
-    if ((iVar12 != 0) && (local_148.fraction < fVar28)) {
+              (pm->m_trace,pm,&local_148,&local_1d8,(vec3_t *)&local_178,pm->bounds,ps->clientNum,
+               pm->tracemask,false);
+    PM_AddTraceTouchEnt(&local_148,pm);
+    fVar13 = fVar12 * local_148.fraction - fVar23;
+    iVar9 = BGMovingPlatforms::IsOnMovingPlatform(pm->ps);
+    if ((iVar9 != 0) && (local_148.fraction < overclip)) {
       fStack_174 = local_148.normal.v[1] * 0.1 + local_1d8.v[1];
       local_178 = local_148.normal.v[0] * 0.1 + local_1d8.v[0];
       local_170 = local_148.normal.v[2] * 0.1 + local_1d8.v[2];
-      PM_AdjustSlideUp(param_1,param_2,(vec3_t *)&local_178,fVar16);
+      PM_AdjustSlideUp(pm,pml,(vec3_t *)&local_178,fVar12);
       BgTrace::LegacyPlayerTrace
-                (param_1->m_trace,param_1,&local_148,&local_1d8,(vec3_t *)&local_178,param_1->bounds
-                 ,ppVar3->clientNum,param_1->tracemask,false);
-      PM_AddTraceTouchEnt(&local_148,param_1);
-      fVar17 = fVar16 * local_148.fraction - fVar27;
+                (pm->m_trace,pm,&local_148,&local_1d8,(vec3_t *)&local_178,pm->bounds,ps->clientNum,
+                 pm->tracemask,false);
+      PM_AddTraceTouchEnt(&local_148,pm);
+      fVar13 = fVar12 * local_148.fraction - fVar23;
     }
     Sys_ProfEndNamedEvent();
-    if (fVar27 <= fVar17) {
-      pvVar2->v[0] = local_1d8.v[0];
-      (ppVar3->origin).v[1] = local_1d8.v[1];
-      (ppVar3->origin).v[2] = local_1d8.v[2];
-      PM_AdjustSlideUp(param_1,param_2,pvVar2,fVar17);
-      pvVar1->v[0] = local_1b8.v[0];
-      (ppVar3->velocity).v[1] = local_1b8.v[1];
-      (ppVar3->velocity).v[2] = local_1b8.v[2];
-      PM_SlideMove(param_1,param_2,param_3,param_2->frametime,(vec3_t *)local_168._0_8_,pvVar14,
-                   pvVar2,pvVar1,&param_2->impactSpeed,param_1);
+    if (fVar23 <= fVar13) {
+      inOutOrigin->v[0] = local_1d8.v[0];
+      (ps->origin).v[1] = local_1d8.v[1];
+      (ps->origin).v[2] = local_1d8.v[2];
+      PM_AdjustSlideUp(pm,pml,inOutOrigin,fVar13);
+      inOutVelocity->v[0] = local_1b8.v[0];
+      (ps->velocity).v[1] = local_1b8.v[1];
+      (ps->velocity).v[2] = local_1b8.v[2];
+      PM_SlideMove(pm,pml,gravity,pml->frametime,(vec3_t *)local_168._0_8_,walkableRefUp,inOutOrigin
+                   ,inOutVelocity,&pml->impactSpeed,pm);
     }
     else {
-      fVar17 = 0.0;
+      fVar13 = 0.0;
     }
   }
-  fVar16 = -9.0;
-  if ((bVar8) || (fVar17 != fVar18)) {
+  fVar12 = -9.0;
+  if ((bVar5) || (fVar13 != fVar14)) {
     Sys_ProfBeginNamedEvent(0xff808080,"PM_StepSlideMove - Step Down");
-    local_198.v[0] = pvVar2->v[0];
-    local_198.v[1] = (ppVar3->origin).v[1];
-    local_198.v[2] = (ppVar3->origin).v[2];
-    fVar21 = -fVar17;
-    PM_AdjustSlideUp(param_1,param_2,&local_198,fVar21);
-    if (bVar8) {
-      PM_AdjustSlideUp(param_1,param_2,&local_198,fVar16);
+    local_198.v[0] = inOutOrigin->v[0];
+    local_198.v[1] = (ps->origin).v[1];
+    local_198.v[2] = (ps->origin).v[2];
+    fVar17 = -fVar13;
+    PM_AdjustSlideUp(pm,pml,&local_198,fVar17);
+    if (bVar5) {
+      PM_AdjustSlideUp(pm,pml,&local_198,fVar12);
     }
     BgTrace::LegacyPlayerTrace
-              (param_1->m_trace,param_1,&local_148,pvVar2,&local_198,param_1->bounds,
-               ppVar3->clientNum,param_1->tracemask,false);
-    PM_AddTraceTouchEnt(&local_148,param_1);
-    uVar11 = Trace_GetEntityHitId(&local_148);
-    iVar12 = ComCharacterLimits::GetCharacterMaxCount();
-    if ((int)(uint)uVar11 < iVar12) {
+              (pm->m_trace,pm,&local_148,inOutOrigin,&local_198,pm->bounds,ps->clientNum,
+               pm->tracemask,false);
+    PM_AddTraceTouchEnt(&local_148,pm);
+    uVar8 = Trace_GetEntityHitId(&local_148);
+    iVar9 = ComCharacterLimits::GetCharacterMaxCount();
+    if ((int)(uint)uVar8 < iVar9) {
 LAB_14107d959:
-      pvVar2->v[0] = local_1c8.v[0];
-      (ppVar3->origin).v[1] = local_1c8.v[1];
-      (ppVar3->origin).v[2] = local_1c8.v[2];
-      pvVar1->v[0] = fVar24;
-      (ppVar3->velocity).v[1] = fVar25;
-      (ppVar3->velocity).v[2] = fVar26;
-      pBVar4 = param_1->m_bgHandler;
-      pcVar5 = *(code **)((longlong)*pBVar4 + 0x40);
-      if (param_1->numtouch != 0) {
+      inOutOrigin->v[0] = local_1c8.v[0];
+      (ps->origin).v[1] = local_1c8.v[1];
+      (ps->origin).v[2] = local_1c8.v[2];
+      inOutVelocity->v[0] = fVar20;
+      (ps->velocity).v[1] = fVar21;
+      (ps->velocity).v[2] = fVar22;
+      pBVar1 = pm->m_bgHandler;
+      pcVar2 = *(code **)((longlong)*pBVar1 + 0x40);
+      if (pm->numtouch != 0) {
         ComCharacterLimits::GetCharacterMaxCount();
       }
-      (*pcVar5)(pBVar4,&local_1b8,&local_1d8,ppVar3);
-      PM_StepSlideMoveNullifyImpulseFieldAffectsForNextFrame(param_1,param_2);
+      (*pcVar2)(pBVar1,&local_1b8,&local_1d8,ps);
+      PM_StepSlideMoveNullifyImpulseFieldAffectsForNextFrame(pm,pml);
       Sys_ProfEndNamedEvent();
       goto LAB_14107de29;
     }
-    if (fVar27 <= local_148.fraction) {
-      if (fVar17 != fVar18) {
-        PM_AdjustSlideUp(param_1,param_2,pvVar2,fVar21);
+    if (fVar23 <= local_148.fraction) {
+      if (fVar13 != fVar14) {
+        PM_AdjustSlideUp(pm,pml,inOutOrigin,fVar17);
       }
     }
     else {
       if ((local_148.walkable == false) &&
-         ((bVar10 != false ||
-          (fVar21 = WorldUpReferenceFrame::GetUpContribution
-                              ((WorldUpReferenceFrame *)this,&local_148.normal), fVar21 < 0.3))))
+         ((bVar7 != false ||
+          (fVar17 = WorldUpReferenceFrame::GetUpContribution
+                              ((WorldUpReferenceFrame *)this,&local_148.normal), fVar17 < 0.3))))
       goto LAB_14107d959;
-      PM_CalcEndPosStoreContact(&local_148,param_1,param_2,pvVar2,&local_198,pvVar2);
-      if (fVar17 != fVar18) {
-        auVar20._0_4_ =
+      PM_CalcEndPosStoreContact(&local_148,pm,pml,inOutOrigin,&local_198,inOutOrigin);
+      if (fVar13 != fVar14) {
+        auVar16._0_4_ =
              WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,&local_1d8);
-        auVar20._4_60_ = extraout_var;
-        auVar23 = ZEXT1664(auVar20._0_16_);
-        auVar19._0_4_ =
+        auVar16._4_60_ = extraout_var;
+        auVar19 = ZEXT1664(auVar16._0_16_);
+        auVar15._0_4_ =
              WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,&local_1c8);
-        auVar19._4_60_ = extraout_var_00;
-        auVar20 = ZEXT1664(auVar19._0_16_);
-        fVar17 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,pvVar2);
-        auVar6 = vmaxss_avx(auVar23._0_16_,auVar20._0_16_);
-        fVar17 = fVar17 - auVar6._0_4_;
-        fVar21 = WorldUpReferenceFrame::GetUpContribution
+        auVar15._4_60_ = extraout_var_00;
+        auVar16 = ZEXT1664(auVar15._0_16_);
+        fVar13 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,inOutOrigin)
+        ;
+        auVar3 = vmaxss_avx(auVar19._0_16_,auVar16._0_16_);
+        fVar13 = fVar13 - auVar3._0_4_;
+        fVar17 = WorldUpReferenceFrame::GetUpContribution
                            ((WorldUpReferenceFrame *)this,&local_148.normal);
-        if (fVar21 * fVar15 * 2.0 < fVar17) goto LAB_14107d959;
+        if (fVar17 * fVar11 * 2.0 < fVar13) goto LAB_14107d959;
       }
-      PM_ProjectVelocity(param_1,pvVar1,&local_148.normal,pvVar1);
+      PM_ProjectVelocity(pm,inOutVelocity,&local_148.normal,inOutVelocity);
     }
     Sys_ProfEndNamedEvent();
   }
-  iVar12 = BGMovingPlatforms::IsOnMovingPlatform(param_1->ps);
-  if (iVar12 == 0) {
-    local_188.v[0] = pvVar2->v[0] - local_1d8.v[0];
-    local_188.v[1] = (ppVar3->origin).v[1] - local_1d8.v[1];
-    local_188.v[2] = (ppVar3->origin).v[2] - local_1d8.v[2];
+  iVar9 = BGMovingPlatforms::IsOnMovingPlatform(pm->ps);
+  if (iVar9 == 0) {
+    local_188.v[0] = inOutOrigin->v[0] - local_1d8.v[0];
+    local_188.v[1] = (ps->origin).v[1] - local_1d8.v[1];
+    local_188.v[2] = (ps->origin).v[2] - local_1d8.v[2];
     WorldUpReferenceFrame::SetUpContribution((WorldUpReferenceFrame *)this,0.0,&local_188);
     local_168._0_8_ = CONCAT44(local_1b8.v[1],local_1b8.v[0]);
     local_168.v[2] = local_1b8.v[2];
     WorldUpReferenceFrame::SetUpContribution((WorldUpReferenceFrame *)this,0.0,&local_168);
-    bVar9 = local_168.v[1] * local_1a8.v[1] + local_168.v[0] * local_1a8.v[0] +
-            local_168.v[2] * local_1a8.v[2] + fVar28 <
+    bVar6 = local_168.v[1] * local_1a8.v[1] + local_168.v[0] * local_1a8.v[0] +
+            local_168.v[2] * local_1a8.v[2] + overclip <
             local_168.v[1] * local_188.v[1] + local_168.v[0] * local_188.v[0] +
             local_168.v[2] * local_188.v[2];
   }
   else {
-    local_188.v[0] = pvVar2->v[0] - local_1d8.v[0];
-    local_188.v[1] = (ppVar3->origin).v[1] - local_1d8.v[1];
-    local_188.v[2] = (ppVar3->origin).v[2] - local_1d8.v[2];
-    bVar9 = local_1b8.v[1] * local_1a8.v[1] + local_1b8.v[0] * local_1a8.v[0] +
+    local_188.v[0] = inOutOrigin->v[0] - local_1d8.v[0];
+    local_188.v[1] = (ps->origin).v[1] - local_1d8.v[1];
+    local_188.v[2] = (ps->origin).v[2] - local_1d8.v[2];
+    bVar6 = local_1b8.v[1] * local_1a8.v[1] + local_1b8.v[0] * local_1a8.v[0] +
             local_1b8.v[2] * local_1a8.v[2] <
             local_188.v[1] * local_1b8.v[1] + local_188.v[0] * local_1b8.v[0] +
             local_188.v[2] * local_1b8.v[2];
   }
-  if (!bVar9) {
-    pvVar2->v[0] = local_1c8.v[0];
-    (ppVar3->origin).v[1] = local_1c8.v[1];
-    (ppVar3->origin).v[2] = local_1c8.v[2];
-    pvVar1->v[0] = fVar24;
-    (ppVar3->velocity).v[1] = fVar25;
-    (ppVar3->velocity).v[2] = fVar26;
-    if (bVar8) {
+  if (!bVar6) {
+    inOutOrigin->v[0] = local_1c8.v[0];
+    (ps->origin).v[1] = local_1c8.v[1];
+    (ps->origin).v[2] = local_1c8.v[2];
+    inOutVelocity->v[0] = fVar20;
+    (ps->velocity).v[1] = fVar21;
+    (ps->velocity).v[2] = fVar22;
+    if (bVar5) {
       Sys_ProfBeginNamedEvent(0xff808080,"PM_StepSlideMove - Step Down Moved Less");
-      local_198.v[0] = pvVar2->v[0];
-      local_198.v[1] = (ppVar3->origin).v[1];
-      local_198.v[2] = (ppVar3->origin).v[2];
-      PM_AdjustSlideUp(param_1,param_2,&local_198,fVar16);
+      local_198.v[0] = inOutOrigin->v[0];
+      local_198.v[1] = (ps->origin).v[1];
+      local_198.v[2] = (ps->origin).v[2];
+      PM_AdjustSlideUp(pm,pml,&local_198,fVar12);
       BgTrace::LegacyPlayerTrace
-                (param_1->m_trace,param_1,&local_148,pvVar2,&local_198,param_1->bounds,
-                 ppVar3->clientNum,param_1->tracemask,false);
-      PM_AddTraceTouchEnt(&local_148,param_1);
-      if (local_148.fraction < fVar27) {
-        PM_CalcEndPosStoreContact(&local_148,param_1,param_2,pvVar2,&local_198,&local_158);
+                (pm->m_trace,pm,&local_148,inOutOrigin,&local_198,pm->bounds,ps->clientNum,
+                 pm->tracemask,false);
+      PM_AddTraceTouchEnt(&local_148,pm);
+      if (local_148.fraction < fVar23) {
+        PM_CalcEndPosStoreContact(&local_148,pm,pml,inOutOrigin,&local_198,&local_158);
         WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,&local_158);
-        WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,pvVar2);
-        pvVar2->v[0] = local_158.v[0];
-        (ppVar3->origin).v[1] = local_158.v[1];
-        (ppVar3->origin).v[2] = local_158.v[2];
-        bVar9 = BG_IsPlayerZeroG(ppVar3);
-        if (bVar9) {
-          PM_ClipVelocityOverClip(param_1,pvVar1,&local_148.normal,(vec3_t *)0x0,fVar18,pvVar1);
+        WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,inOutOrigin);
+        inOutOrigin->v[0] = local_158.v[0];
+        (ps->origin).v[1] = local_158.v[1];
+        (ps->origin).v[2] = local_158.v[2];
+        bVar6 = BG_IsPlayerZeroG(ps);
+        if (bVar6) {
+          PM_ClipVelocityOverClip
+                    (pm,inOutVelocity,&local_148.normal,(vec3_t *)0x0,fVar14,inOutVelocity);
         }
         else {
-          PM_ClipVelocity_Internal(param_1,pvVar1,&local_148.normal,pvVar14,fVar28,pvVar1);
+          PM_ClipVelocity_Internal
+                    (pm,inOutVelocity,&local_148.normal,walkableRefUp,overclip,inOutVelocity);
         }
       }
       Sys_ProfEndNamedEvent();
     }
   }
-  if (bVar10 != false) {
-    Jump_ClampVelocity(param_1,ppVar3,&local_1c8);
+  if (bVar7 != false) {
+    Jump_ClampVelocity(pm,ps,&local_1c8);
   }
-  iVar12 = PM_VerifyPronePosition(param_1,&local_1d8,&local_1b8);
-  if (iVar12 != 0) {
-    fVar17 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,pvVar2);
-    fVar18 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,&local_1c8);
-    uVar22 = 0x7fffffff;
-    if ((((0.5 < ABS(fVar17 - fVar18)) &&
-         (param_1->m_flags = param_1->m_flags | 0x100, param_4 != 0)) &&
-        ((bVar8 || (bVar10 != false)))) && (ppVar3->pm_type < 7)) {
-      fVar17 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,pvVar2);
-      fVar18 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,&local_1d8);
-      fVar17 = (fVar27 - (float)((uint)(fVar17 - fVar18) & uVar22) / fVar15) * 0.8 + 0.19999999;
-      fVar18 = fVar17 * pvVar1->v[0];
-      pvVar1->v[0] = fVar18;
-      fVar15 = fVar17 * (ppVar3->velocity).v[1];
-      (ppVar3->velocity).v[1] = fVar15;
-      fVar17 = fVar17 * (ppVar3->velocity).v[2];
-      (ppVar3->velocity).v[2] = fVar17;
-      param_1->speed = SQRT(fVar15 * fVar15 + fVar18 * fVar18 + fVar17 * fVar17);
+  iVar9 = PM_VerifyPronePosition(pm,&local_1d8,&local_1b8);
+  if (iVar9 != 0) {
+    fVar13 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,inOutOrigin);
+    fVar14 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,&local_1c8);
+    uVar18 = 0x7fffffff;
+    if ((((0.5 < ABS(fVar13 - fVar14)) && (pm->m_flags = pm->m_flags | 0x100, bCheckFootsteps != 0))
+        && ((bVar5 || (bVar7 != false)))) && (ps->pm_type < 7)) {
+      fVar13 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,inOutOrigin);
+      fVar14 = WorldUpReferenceFrame::GetUpContribution((WorldUpReferenceFrame *)this,&local_1d8);
+      fVar13 = (fVar23 - (float)((uint)(fVar13 - fVar14) & uVar18) / fVar11) * 0.8 + 0.19999999;
+      fVar14 = fVar13 * inOutVelocity->v[0];
+      inOutVelocity->v[0] = fVar14;
+      fVar11 = fVar13 * (ps->velocity).v[1];
+      (ps->velocity).v[1] = fVar11;
+      fVar13 = fVar13 * (ps->velocity).v[2];
+      (ps->velocity).v[2] = fVar13;
+      pm->speed = SQRT(fVar11 * fVar11 + fVar14 * fVar14 + fVar13 * fVar13);
     }
   }
-  pBVar4 = param_1->m_bgHandler;
-  pcVar5 = *(code **)((longlong)*pBVar4 + 0x40);
-  if (param_1->numtouch != 0) {
+  pBVar1 = pm->m_bgHandler;
+  pcVar2 = *(code **)((longlong)*pBVar1 + 0x40);
+  if (pm->numtouch != 0) {
     ComCharacterLimits::GetCharacterMaxCount();
   }
-  (*pcVar5)(pBVar4,&local_1b8,&local_1d8,ppVar3);
-  PM_StepSlideMoveNullifyImpulseFieldAffectsForNextFrame(param_1,param_2);
+  (*pcVar2)(pBVar1,&local_1b8,&local_1d8,ps);
+  PM_StepSlideMoveNullifyImpulseFieldAffectsForNextFrame(pm,pml);
 LAB_14107de29:
   Sys_ProfEndNamedEvent();
   return;
@@ -1628,34 +1628,34 @@ LAB_14107de29:
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl PM_PlayerSwimSlideMove(pmove_t *param_1,pml_t *param_2)
+void __cdecl PM_PlayerSwimSlideMove(pmove_t *pm,pml_t *pml)
 
 {
-  vec3_t *pvVar1;
-  vec3_t *pvVar2;
-  float fVar3;
-  char cVar4;
-  playerState_s *ppVar5;
-  undefined1 auVar6 [16];
-  float fVar7;
-  float fVar8;
-  uint uVar9;
-  dvar_t *pdVar10;
-  bool bVar11;
-  ushort uVar12;
-  int iVar13;
-  char *pcVar14;
-  char *pcVar15;
+  vec3_t *inOutOrigin;
+  vec3_t *inOutVelocity;
+  float fVar1;
+  char cVar2;
+  playerState_s *ppVar3;
+  undefined1 auVar4 [16];
+  float fVar5;
+  float fVar6;
+  uint uVar7;
+  dvar_t *pdVar8;
+  bool bVar9;
+  ushort uVar10;
+  int iVar11;
+  char *filename;
+  char *expr;
+  float fVar12;
+  undefined1 auVar13 [64];
+  float fVar14;
+  float fVar15;
   float fVar16;
-  undefined1 auVar17 [64];
+  float fVar17;
   float fVar18;
   float fVar19;
   float fVar20;
   float fVar21;
-  float fVar22;
-  float fVar23;
-  float fVar24;
-  float fVar25;
   undefined1 auStackY_1d8 [32];
   vec3_t local_178;
   vec3_t local_168;
@@ -1664,153 +1664,153 @@ void __cdecl PM_PlayerSwimSlideMove(pmove_t *param_1,pml_t *param_2)
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  if (param_1 == (pmove_t *)0x0) {
+  if (pm == (pmove_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slidemove.cpp",0x4ab,
                        ASSERT_TYPE_ASSERT,"(pm)","%s");
   }
-  if (param_1->bounds == (Bounds *)0x0) {
+  if (pm->bounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slidemove.cpp",0x4ac,
                        ASSERT_TYPE_ASSERT,"(pm->bounds)","%s");
   }
-  if (param_1->ground == (BgGroundState *)0x0) {
+  if (pm->ground == (BgGroundState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slidemove.cpp",0x4ad,
                        ASSERT_TYPE_ASSERT,"(pm->ground)","%s");
   }
-  if (param_1->ps == (playerState_s *)0x0) {
+  if (pm->ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x9fb,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar11 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-           TestFlagInternal(&param_1->ps->pm_flags,GameModeFlagValues::ms_spValue,0x3a);
-  if (!bVar11) {
-    iVar13 = 0x4ae;
-    pcVar15 = "(BG_IsPlayerSwimming( pm->ps ))";
-    pcVar14 = "c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slidemove.cpp";
+  bVar9 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&pm->ps->pm_flags,GameModeFlagValues::ms_spValue,0x3a);
+  if (!bVar9) {
+    iVar11 = 0x4ae;
+    expr = "(BG_IsPlayerSwimming( pm->ps ))";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slidemove.cpp";
 LAB_14107b242:
                     /* WARNING: Subroutine does not return */
-    CoreAssert_Handler(pcVar14,iVar13,ASSERT_TYPE_ASSERT,pcVar15,"%s");
+    CoreAssert_Handler(filename,iVar11,ASSERT_TYPE_ASSERT,expr,"%s");
   }
-  bVar11 = Com_GameMode_SupportsFeature(PLAYER_SWIMMING);
-  if (!bVar11) {
-    iVar13 = 0x9ff;
-    pcVar15 = "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_SWIMMING ))";
-    pcVar14 = "c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h";
+  bVar9 = Com_GameMode_SupportsFeature(PLAYER_SWIMMING);
+  if (!bVar9) {
+    iVar11 = 0x9ff;
+    expr = "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::PLAYER_SWIMMING ))";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h";
     goto LAB_14107b242;
   }
-  ppVar5 = param_1->ps;
-  if (ppVar5 == (playerState_s *)0x0) {
+  ppVar3 = pm->ps;
+  if (ppVar3 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_slidemove.cpp",0x4b0,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  pvVar1 = &ppVar5->origin;
-  local_178.v[0] = pvVar1->v[0];
-  pvVar2 = &ppVar5->velocity;
-  cVar4 = param_1->ground->groundPlane;
-  local_178.v[1] = (ppVar5->origin).v[1];
-  local_178.v[2] = (ppVar5->origin).v[2];
-  fVar3 = (ppVar5->velocity).v[2];
-  fVar24 = pvVar2->v[0];
-  fVar25 = (ppVar5->velocity).v[1];
-  fVar23 = 0.0;
-  fVar16 = 0.0;
-  iVar13 = PM_SlideMove(param_1,param_2,0,param_2->frametime,(vec3_t *)0x0,(vec3_t *)0x0,pvVar1,
-                        pvVar2,&param_2->impactSpeed,param_1);
-  pdVar10 = DCONST_DVARMPBOOL_player_spaceEnabled;
+  inOutOrigin = &ppVar3->origin;
+  local_178.v[0] = inOutOrigin->v[0];
+  inOutVelocity = &ppVar3->velocity;
+  cVar2 = pm->ground->groundPlane;
+  local_178.v[1] = (ppVar3->origin).v[1];
+  local_178.v[2] = (ppVar3->origin).v[2];
+  fVar1 = (ppVar3->velocity).v[2];
+  fVar20 = inOutVelocity->v[0];
+  fVar21 = (ppVar3->velocity).v[1];
+  fVar19 = 0.0;
+  fVar12 = 0.0;
+  iVar11 = PM_SlideMove(pm,pml,0,pml->frametime,(vec3_t *)0x0,(vec3_t *)0x0,inOutOrigin,
+                        inOutVelocity,&pml->impactSpeed,pm);
+  pdVar8 = DCONST_DVARMPBOOL_player_spaceEnabled;
   if (DCONST_DVARMPBOOL_player_spaceEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPBOOL_player_spaceEnabled);
-  fVar18 = pvVar1->v[0];
-  fVar7 = fVar18 - local_178.v[0];
-  fVar19 = (ppVar5->origin).v[1];
-  auVar17 = ZEXT464((uint)(ppVar5->origin).v[2]);
-  fVar20 = pvVar2->v[0];
-  fVar21 = (ppVar5->velocity).v[1];
-  fVar22 = (ppVar5->velocity).v[2];
-  if ((pdVar10->current).enabled != false) {
-    iVar13 = 0;
-    cVar4 = '\0';
+  fVar14 = inOutOrigin->v[0];
+  fVar5 = fVar14 - local_178.v[0];
+  fVar15 = (ppVar3->origin).v[1];
+  auVar13 = ZEXT464((uint)(ppVar3->origin).v[2]);
+  fVar16 = inOutVelocity->v[0];
+  fVar17 = (ppVar3->velocity).v[1];
+  fVar18 = (ppVar3->velocity).v[2];
+  if ((pdVar8->current).enabled != false) {
+    iVar11 = 0;
+    cVar2 = '\0';
   }
-  fVar8 = fVar19 - local_178.v[1];
-  if (((iVar13 != 0) ||
-      ((param_1->ground->groundPlane != false && ((param_1->ground->trace).normal.v[2] < 0.9)))) &&
-     ((pdVar10->current).enabled == false)) {
-    fVar16 = 19.0;
+  fVar6 = fVar15 - local_178.v[1];
+  if (((iVar11 != 0) ||
+      ((pm->ground->groundPlane != false && ((pm->ground->trace).normal.v[2] < 0.9)))) &&
+     ((pdVar8->current).enabled == false)) {
+    fVar12 = 19.0;
     local_168.v[1] = local_178.v[1];
     local_168.v[2] = local_178.v[2] + 19.0;
     local_168.v[0] = local_178.v[0];
     BgTrace::LegacyPlayerTrace
-              (param_1->m_trace,param_1,&local_148,&local_178,&local_168,param_1->bounds,
-               ppVar5->clientNum,param_1->tracemask,false);
-    PM_AddTraceTouchEnt(&local_148,param_1);
-    fVar16 = fVar16 * local_148.fraction - 1.0;
-    if (1.0 <= fVar16) {
-      pvVar1->v[0] = local_168.v[0];
-      (ppVar5->origin).v[1] = local_168.v[1];
-      (ppVar5->origin).v[2] = fVar16 + local_178.v[2];
-      (ppVar5->velocity).v[2] = fVar3;
-      pvVar2->v[0] = fVar24;
-      (ppVar5->velocity).v[1] = fVar25;
-      PM_SlideMove(param_1,param_2,0,param_2->frametime,(vec3_t *)0x0,(vec3_t *)0x0,pvVar1,pvVar2,
-                   &param_2->impactSpeed,param_1);
+              (pm->m_trace,pm,&local_148,&local_178,&local_168,pm->bounds,ppVar3->clientNum,
+               pm->tracemask,false);
+    PM_AddTraceTouchEnt(&local_148,pm);
+    fVar12 = fVar12 * local_148.fraction - 1.0;
+    if (1.0 <= fVar12) {
+      inOutOrigin->v[0] = local_168.v[0];
+      (ppVar3->origin).v[1] = local_168.v[1];
+      (ppVar3->origin).v[2] = fVar12 + local_178.v[2];
+      (ppVar3->velocity).v[2] = fVar1;
+      inOutVelocity->v[0] = fVar20;
+      (ppVar3->velocity).v[1] = fVar21;
+      PM_SlideMove(pm,pml,0,pml->frametime,(vec3_t *)0x0,(vec3_t *)0x0,inOutOrigin,inOutVelocity,
+                   &pml->impactSpeed,pm);
     }
     else {
-      fVar16 = 0.0;
+      fVar12 = 0.0;
     }
   }
-  if ((cVar4 != '\0') || (fVar16 != fVar23)) {
-    local_158.v[0] = pvVar1->v[0];
-    local_158.v[1] = (ppVar5->origin).v[1];
-    local_158.v[2] = (ppVar5->origin).v[2] - fVar16;
-    if (cVar4 != '\0') {
+  if ((cVar2 != '\0') || (fVar12 != fVar19)) {
+    local_158.v[0] = inOutOrigin->v[0];
+    local_158.v[1] = (ppVar3->origin).v[1];
+    local_158.v[2] = (ppVar3->origin).v[2] - fVar12;
+    if (cVar2 != '\0') {
       local_158.v[2] = local_158.v[2] - 9.0;
     }
     BgTrace::LegacyPlayerTrace
-              (param_1->m_trace,param_1,&local_148,pvVar1,&local_158,param_1->bounds,
-               ppVar5->clientNum,param_1->tracemask,false);
-    PM_AddTraceTouchEnt(&local_148,param_1);
-    uVar9 = ComCharacterLimits::ms_gameData.m_characterCount;
+              (pm->m_trace,pm,&local_148,inOutOrigin,&local_158,pm->bounds,ppVar3->clientNum,
+               pm->tracemask,false);
+    PM_AddTraceTouchEnt(&local_148,pm);
+    uVar7 = ComCharacterLimits::ms_gameData.m_characterCount;
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    uVar12 = Trace_GetEntityHitId(&local_148);
-    if ((int)(uint)uVar12 < (int)uVar9) goto LAB_14107b6c6;
+    uVar10 = Trace_GetEntityHitId(&local_148);
+    if ((int)(uint)uVar10 < (int)uVar7) goto LAB_14107b6c6;
     if (1.0 <= local_148.fraction) {
-      if (fVar16 != fVar23) {
-        (ppVar5->origin).v[2] = (ppVar5->origin).v[2] - fVar16;
+      if (fVar12 != fVar19) {
+        (ppVar3->origin).v[2] = (ppVar3->origin).v[2] - fVar12;
       }
     }
     else {
       if (((local_148.walkable == false) && (local_148.normal.v[2] < 0.3)) ||
-         ((PM_CalcEndPosStoreContact(&local_148,param_1,param_2,pvVar1,&local_158,pvVar1),
-          fVar16 != fVar23 &&
-          (auVar6 = vmaxss_avx(ZEXT416((uint)local_178.v[2]),auVar17._0_16_),
-          local_148.normal.v[2] * 36.0 < (ppVar5->origin).v[2] - auVar6._0_4_))))
+         ((PM_CalcEndPosStoreContact(&local_148,pm,pml,inOutOrigin,&local_158,inOutOrigin),
+          fVar12 != fVar19 &&
+          (auVar4 = vmaxss_avx(ZEXT416((uint)local_178.v[2]),auVar13._0_16_),
+          local_148.normal.v[2] * 36.0 < (ppVar3->origin).v[2] - auVar4._0_4_))))
       goto LAB_14107b6c6;
-      PM_ProjectVelocity(param_1,pvVar2,&local_148.normal,pvVar2);
+      PM_ProjectVelocity(pm,inOutVelocity,&local_148.normal,inOutVelocity);
     }
   }
-  if (fVar24 * fVar7 + fVar25 * fVar8 + 0.001 <
-      ((ppVar5->origin).v[1] - local_178.v[1]) * fVar25 + (pvVar1->v[0] - local_178.v[0]) * fVar24)
-  {
+  if (fVar20 * fVar5 + fVar21 * fVar6 + 0.001 <
+      ((ppVar3->origin).v[1] - local_178.v[1]) * fVar21 +
+      (inOutOrigin->v[0] - local_178.v[0]) * fVar20) {
     return;
   }
 LAB_14107b6c6:
-  pvVar1->v[0] = fVar18;
-  (ppVar5->origin).v[1] = fVar19;
-  (ppVar5->origin).v[2] = auVar17._0_4_;
-  (ppVar5->velocity).v[2] = fVar22;
-  (ppVar5->velocity).v[1] = fVar21;
-  pvVar2->v[0] = fVar20;
+  inOutOrigin->v[0] = fVar14;
+  (ppVar3->origin).v[1] = fVar15;
+  (ppVar3->origin).v[2] = auVar13._0_4_;
+  (ppVar3->velocity).v[2] = fVar18;
+  (ppVar3->velocity).v[1] = fVar17;
+  inOutVelocity->v[0] = fVar16;
   return;
 }
 

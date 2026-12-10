@@ -2,38 +2,38 @@
 
 // 143820F30  lj_ffh_math_abs  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_math.c:24)
 
-int __cdecl lj_ffh_math_abs(lua_State *param_1)
+int __cdecl lj_ffh_math_abs(lua_State *L)
 
 {
-  lj_lib_checknum(param_1,1);
+  lj_lib_checknum(L,1);
   return 0;
 }
 
 
 // 143820F50  lj_ffh_math_sqrt  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_math.c:32)
 
-int __cdecl lj_ffh_math_sqrt(lua_State *param_1)
+int __cdecl lj_ffh_math_sqrt(lua_State *L)
 
 {
-  lj_lib_checknum(param_1,1);
+  lj_lib_checknum(L,1);
   return 0;
 }
 
 
 // 143820F70  lj_ffh_math_log  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_math.c:51)
 
-int __cdecl lj_ffh_math_log(lua_State *param_1)
+int __cdecl lj_ffh_math_log(lua_State *L)
 
 {
   double dVar1;
   double dVar2;
   
-  dVar1 = lj_lib_checknum(param_1,1);
-  if (param_1->base + 1 < param_1->top) {
+  dVar1 = lj_lib_checknum(L,1);
+  if (L->base + 1 < L->top) {
     dVar1 = log(dVar1);
-    dVar2 = lj_lib_checknum(param_1,2);
+    dVar2 = lj_lib_checknum(L,2);
     dVar2 = log(dVar2);
-    param_1->base[-2].n = dVar1 / dVar2;
+    L->base[-2].n = dVar1 / dVar2;
     return 2;
   }
   return 0;
@@ -42,45 +42,45 @@ int __cdecl lj_ffh_math_log(lua_State *param_1)
 
 // 143820FE0  lj_ffh_math_atan2  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_math.c:70)
 
-int __cdecl lj_ffh_math_atan2(lua_State *param_1)
+int __cdecl lj_ffh_math_atan2(lua_State *L)
 
 {
-  lj_lib_checknum(param_1,1);
-  lj_lib_checknum(param_1,2);
+  lj_lib_checknum(L,1);
+  lj_lib_checknum(L,2);
   return 0;
 }
 
 
 // 143821010  lj_ffh_math_ldexp  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_math.c:79)
 
-int __cdecl lj_ffh_math_ldexp(lua_State *param_1)
+int __cdecl lj_ffh_math_ldexp(lua_State *L)
 
 {
-  lj_lib_checknum(param_1,1);
-  lj_lib_checknum(param_1,2);
+  lj_lib_checknum(L,1);
+  lj_lib_checknum(L,2);
   return 0;
 }
 
 
 // 143821040  lj_ffh_math_min  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_math.c:90)
 
-int __cdecl lj_ffh_math_min(lua_State *param_1)
+int __cdecl lj_ffh_math_min(lua_State *L)
 
 {
-  int iVar1;
+  int narg;
   
-  iVar1 = 0;
+  narg = 0;
   do {
-    iVar1 = iVar1 + 1;
-    lj_lib_checknum(param_1,iVar1);
-  } while (param_1->base + iVar1 < param_1->top);
+    narg = narg + 1;
+    lj_lib_checknum(L,narg);
+  } while (L->base + narg < L->top);
   return 0;
 }
 
 
 // 143820E40  lj_math_random_step  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_math.c:125)
 
-ulong64 __cdecl lj_math_random_step(RandomState *param_1)
+ulong64 __cdecl lj_math_random_step(RandomState *rs)
 
 {
   ulonglong uVar1;
@@ -88,61 +88,61 @@ ulong64 __cdecl lj_math_random_step(RandomState *param_1)
   ulonglong uVar3;
   ulonglong uVar4;
   
-  uVar3 = param_1->gen[0];
-  uVar2 = param_1->gen[2];
+  uVar3 = rs->gen[0];
+  uVar2 = rs->gen[2];
   uVar4 = (ulonglong)(((uint)(uVar3 << 0x12) ^ (uint)(uVar3 >> 0xe)) & 0x7ffff) ^ uVar3 >> 0x2d ^
           uVar3 << 0x12;
-  param_1->gen[0] = uVar4;
-  uVar3 = param_1->gen[1];
+  rs->gen[0] = uVar4;
+  uVar3 = rs->gen[1];
   uVar1 = (uVar3 << 0x1c ^ uVar3 >> 0xb) & 0x3ffffffff ^ uVar3 >> 0x1e ^ uVar3 << 0x1c;
-  param_1->gen[1] = uVar1;
-  uVar3 = param_1->gen[3];
+  rs->gen[1] = uVar1;
+  uVar3 = rs->gen[3];
   uVar2 = (ulonglong)(ushort)((ushort)(uVar2 >> 0x18) ^ (ushort)(uVar2 << 7)) ^ uVar2 >> 0x30 ^
           uVar2 << 7;
-  param_1->gen[2] = uVar2;
+  rs->gen[2] = uVar2;
   uVar3 = (ulonglong)(((uint)(uVar3 >> 0x12) ^ (uint)(uVar3 << 8)) & 0x1ffffff) ^ uVar3 >> 0x27 ^
           uVar3 << 8;
-  param_1->gen[3] = uVar3;
+  rs->gen[3] = uVar3;
   return (uVar3 ^ uVar4 ^ uVar1 ^ uVar2) & 0xfffffffffffff | 0x3ff0000000000000;
 }
 
 
 // 143821390  random_init  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_math.c:136)
 
-void __cdecl random_init(RandomState *param_1,double param_2)
+void __cdecl random_init(RandomState *rs,double d)
 
 {
   double dVar1;
   double dVar2;
   longlong lVar3;
   
-  dVar2 = param_2 * 3.141592653589793 + 2.718281828459045;
+  dVar2 = d * 3.141592653589793 + 2.718281828459045;
   dVar1 = dVar2;
   if ((ulonglong)dVar2 < 2) {
     dVar1 = (double)((longlong)dVar2 + 2);
   }
   dVar2 = dVar2 * 3.141592653589793 + 2.718281828459045;
-  param_1->gen[0] = (ulong64)dVar1;
+  rs->gen[0] = (ulong64)dVar1;
   dVar1 = dVar2;
   if ((ulonglong)dVar2 < 0x40) {
     dVar1 = (double)((longlong)dVar2 + 0x40);
   }
   dVar2 = dVar2 * 3.141592653589793 + 2.718281828459045;
-  param_1->gen[1] = (ulong64)dVar1;
+  rs->gen[1] = (ulong64)dVar1;
   dVar1 = dVar2;
   if ((ulonglong)dVar2 < 0x200) {
     dVar1 = (double)((longlong)dVar2 + 0x200);
   }
   dVar2 = dVar2 * 3.141592653589793 + 2.718281828459045;
-  param_1->gen[2] = (ulong64)dVar1;
+  rs->gen[2] = (ulong64)dVar1;
   if ((ulonglong)dVar2 < 0x20000) {
     dVar2 = (double)((longlong)dVar2 + 0x20000);
   }
-  param_1->gen[3] = (ulong64)dVar2;
+  rs->gen[3] = (ulong64)dVar2;
   lVar3 = 10;
-  param_1->valid = 1;
+  rs->valid = 1;
   do {
-    lj_math_random_step(param_1);
+    lj_math_random_step(rs);
     lVar3 = lVar3 + -1;
   } while (lVar3 != 0);
   return;
@@ -151,7 +151,7 @@ void __cdecl random_init(RandomState *param_1,double param_2)
 
 // 143821080  lj_cf_math_random  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_math.c:155)
 
-int __cdecl lj_cf_math_random(lua_State *param_1)
+int __cdecl lj_cf_math_random(lua_State *L)
 
 {
   TValue *pTVar1;
@@ -163,8 +163,8 @@ int __cdecl lj_cf_math_random(lua_State *param_1)
   double dVar7;
   double dVar8;
   
-  pTVar1 = param_1->base;
-  pTVar2 = param_1->top;
+  pTVar1 = L->base;
+  pTVar2 = L->top;
   if (((int)((longlong)*(undefined8 *)((pTVar1[-2].u64 & 0x7fffffffffff) + 0x30) >> 0x2f) != -0xd)
      && (iVar4 = CoreAssert_Handler_AssertTypeAssert
                            ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lib_math.c"
@@ -175,7 +175,7 @@ int __cdecl lj_cf_math_random(lua_State *param_1)
     iVar4 = (*pcVar3)();
     return iVar4;
   }
-  uVar6 = *(ulonglong *)((param_1->base[-2].u64 & 0x7fffffffffff) + 0x30) & 0x7fffffffffff;
+  uVar6 = *(ulonglong *)((L->base[-2].u64 & 0x7fffffffffff) + 0x30) & 0x7fffffffffff;
   if (*(int *)(uVar6 + 0x50) == 0) {
     random_init((RandomState *)(uVar6 + 0x30),0.0);
   }
@@ -183,35 +183,34 @@ int __cdecl lj_cf_math_random(lua_State *param_1)
   dVar5 = dVar5 - 1.0;
   iVar4 = (int)((longlong)pTVar2 - (longlong)pTVar1 >> 3);
   if (0 < iVar4) {
-    dVar7 = lj_lib_checknum(param_1,1);
+    dVar7 = lj_lib_checknum(L,1);
     if (iVar4 == 1) {
       dVar5 = (double)lj_vm_floor_sse(dVar7 * dVar5);
       dVar5 = dVar5 + 1.0;
     }
     else {
-      dVar8 = lj_lib_checknum(param_1,2);
+      dVar8 = lj_lib_checknum(L,2);
       dVar5 = (double)lj_vm_floor_sse(((dVar8 - dVar7) + 1.0) * dVar5);
       dVar5 = dVar5 + dVar7;
     }
   }
-  param_1->top->n = dVar5;
-  param_1->top = param_1->top + 1;
+  L->top->n = dVar5;
+  L->top = L->top + 1;
   return 1;
 }
 
 
 // 1438211D0  lj_cf_math_randomseed  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_math.c:208)
 
-int __cdecl lj_cf_math_randomseed(lua_State *param_1)
+int __cdecl lj_cf_math_randomseed(lua_State *L)
 
 {
   ulonglong uVar1;
   code *pcVar2;
   int iVar3;
-  double dVar4;
+  double d;
   
-  if ((int)((longlong)*(undefined8 *)((param_1->base[-2].u64 & 0x7fffffffffff) + 0x30) >> 0x2f) !=
-      -0xd) {
+  if ((int)((longlong)*(undefined8 *)((L->base[-2].u64 & 0x7fffffffffff) + 0x30) >> 0x2f) != -0xd) {
     iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lib_math.c"
                        ,0xd1,
@@ -223,23 +222,23 @@ int __cdecl lj_cf_math_randomseed(lua_State *param_1)
       return iVar3;
     }
   }
-  uVar1 = *(ulonglong *)((param_1->base[-2].u64 & 0x7fffffffffff) + 0x30);
-  dVar4 = lj_lib_checknum(param_1,1);
-  random_init((RandomState *)((uVar1 & 0x7fffffffffff) + 0x30),dVar4);
+  uVar1 = *(ulonglong *)((L->base[-2].u64 & 0x7fffffffffff) + 0x30);
+  d = lj_lib_checknum(L,1);
+  random_init((RandomState *)((uVar1 & 0x7fffffffffff) + 0x30),d);
   return 0;
 }
 
 
 // 143820DF0  luaopen_math  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_math.c:219)
 
-int __cdecl luaopen_math(lua_State *param_1)
+int __cdecl luaopen_math(lua_State *L)
 
 {
   void *pvVar1;
   
-  pvVar1 = lua_newuserdata(param_1,0x28);
+  pvVar1 = lua_newuserdata(L,0x28);
   *(undefined4 *)((longlong)pvVar1 + 0x20) = 0;
-  lj_lib_register(param_1,"math",lj_lib_init_math,lj_lib_cf_math);
+  lj_lib_register(L,"math",lj_lib_init_math,lj_lib_cf_math);
   return 1;
 }
 

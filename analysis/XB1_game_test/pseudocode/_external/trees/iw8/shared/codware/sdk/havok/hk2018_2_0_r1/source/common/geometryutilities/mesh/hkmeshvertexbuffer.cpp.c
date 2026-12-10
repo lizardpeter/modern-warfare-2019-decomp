@@ -2,10 +2,10 @@
 
 // 142DFA530  getText  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/hkmeshvertexbuffer.cpp:18)
 
-void __thiscall hkVertexFormat::Element::getText(Element *this,hkStringBuf *param_1)
+void __thiscall hkVertexFormat::Element::getText(Element *this,hkStringBuf *buf)
 
 {
-  hkStringBuf::printf(param_1,"%s(%i) %s(%i)");
+  hkStringBuf::printf(buf,"%s(%i) %s(%i)");
   return;
 }
 
@@ -22,27 +22,26 @@ hkVertexFormat * __thiscall hkVertexFormat::hkVertexFormat(hkVertexFormat *this)
 
 // 142DFA1F0  hkVertexFormat  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/hkmeshvertexbuffer.cpp:80)
 
-hkVertexFormat * __thiscall
-hkVertexFormat::hkVertexFormat(hkVertexFormat *this,hkVertexFormat *param_1)
+hkVertexFormat * __thiscall hkVertexFormat::hkVertexFormat(hkVertexFormat *this,hkVertexFormat *rhs)
 
 {
-  set(this,param_1);
+  set(this,rhs);
   return this;
 }
 
 
 // 142DFA230  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/hkmeshvertexbuffer.cpp:85)
 
-void __thiscall hkVertexFormat::operator=(hkVertexFormat *this,hkVertexFormat *param_1)
+void __thiscall hkVertexFormat::operator=(hkVertexFormat *this,hkVertexFormat *rhs)
 
 {
   longlong lVar1;
   longlong lVar2;
   
-  this->m_numElements = param_1->m_numElements;
-  lVar2 = (longlong)param_1->m_numElements;
+  this->m_numElements = rhs->m_numElements;
+  lVar2 = (longlong)rhs->m_numElements;
   if (0 < lVar2) {
-    lVar1 = (longlong)param_1 - (longlong)this;
+    lVar1 = (longlong)rhs - (longlong)this;
     do {
       this->m_elements[0] = *(Element *)(lVar1 + (longlong)this);
       this = (hkVertexFormat *)(this->m_elements + 1);
@@ -61,73 +60,72 @@ void __thiscall hkVertexFormat::operator=(hkVertexFormat *this,hkVertexFormat *p
 void __cdecl
 hkAlgorithm::
 quickSortRecursive<hkVertexFormat::Element,bool_(__cdecl*)(hkVertexFormat::Element_const_&,hkVertexFormat::Element_const_&)>
-          (Element *param_1,int param_2,int param_3,
-          _func___cdecl_bool_Element_ptr_Element_ptr_conflict *param_4)
+          (Element *pArr,int d,int h,_func___cdecl_bool_Element_ptr_Element_ptr_conflict *cmpLess)
 
 {
   Element EVar1;
-  int iVar2;
-  bool bVar3;
-  uint uVar4;
+  int d_00;
+  bool bVar2;
+  uint uVar3;
+  ulonglong uVar4;
+  uint h_00;
   ulonglong uVar5;
-  uint uVar6;
-  ulonglong uVar7;
-  longlong lVar8;
+  longlong lVar6;
   undefined1 auStack_88 [32];
   Element local_68 [2];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_88;
-  uVar7 = (ulonglong)param_2;
-  uVar5 = uVar7;
+  uVar5 = (ulonglong)d;
+  uVar4 = uVar5;
   do {
-    iVar2 = (int)uVar5;
-    uVar5 = uVar5 & 0xffffffff;
-    local_68[0] = param_1[(longlong)(iVar2 + param_3) >> 1];
-    lVar8 = (longlong)param_3;
-    uVar6 = param_3;
+    d_00 = (int)uVar4;
+    uVar4 = uVar4 & 0xffffffff;
+    local_68[0] = pArr[(longlong)(d_00 + h) >> 1];
+    lVar6 = (longlong)h;
+    h_00 = h;
     do {
-      uVar4 = (uint)uVar5;
-      bVar3 = (*param_4)(param_1 + (int)uVar4,local_68);
-      while (bVar3 != false) {
-        uVar4 = (int)uVar5 + 1;
-        uVar5 = (ulonglong)uVar4;
-        uVar7 = uVar7 + 1;
-        bVar3 = (*param_4)(param_1 + (int)uVar4,local_68);
+      uVar3 = (uint)uVar4;
+      bVar2 = (*cmpLess)(pArr + (int)uVar3,local_68);
+      while (bVar2 != false) {
+        uVar3 = (int)uVar4 + 1;
+        uVar4 = (ulonglong)uVar3;
+        uVar5 = uVar5 + 1;
+        bVar2 = (*cmpLess)(pArr + (int)uVar3,local_68);
       }
-      bVar3 = (*param_4)(local_68,param_1 + (int)uVar6);
-      while (bVar3 != false) {
-        uVar6 = uVar6 - 1;
-        lVar8 = lVar8 + -1;
-        bVar3 = (*param_4)(local_68,param_1 + (int)uVar6);
+      bVar2 = (*cmpLess)(local_68,pArr + (int)h_00);
+      while (bVar2 != false) {
+        h_00 = h_00 - 1;
+        lVar6 = lVar6 + -1;
+        bVar2 = (*cmpLess)(local_68,pArr + (int)h_00);
       }
-      if ((int)uVar6 < (int)uVar4) break;
-      if (uVar6 != uVar4) {
-        EVar1 = param_1[lVar8];
-        param_1[lVar8] = param_1[uVar7];
-        param_1[uVar7] = EVar1;
+      if ((int)h_00 < (int)uVar3) break;
+      if (h_00 != uVar3) {
+        EVar1 = pArr[lVar6];
+        pArr[lVar6] = pArr[uVar5];
+        pArr[uVar5] = EVar1;
       }
-      uVar6 = uVar6 - 1;
-      lVar8 = lVar8 + -1;
-      uVar4 = uVar4 + 1;
-      uVar5 = (ulonglong)uVar4;
-      uVar7 = uVar7 + 1;
-    } while ((int)uVar4 <= (int)uVar6);
-    if (iVar2 < (int)uVar6) {
+      h_00 = h_00 - 1;
+      lVar6 = lVar6 + -1;
+      uVar3 = uVar3 + 1;
+      uVar4 = (ulonglong)uVar3;
+      uVar5 = uVar5 + 1;
+    } while ((int)uVar3 <= (int)h_00);
+    if (d_00 < (int)h_00) {
       quickSortRecursive<hkVertexFormat::Element,bool_(__cdecl*)(hkVertexFormat::Element_const_&,hkVertexFormat::Element_const_&)>
-                (param_1,iVar2,uVar6,param_4);
+                (pArr,d_00,h_00,cmpLess);
     }
-    if (param_3 <= (int)uVar4) {
+    if (h <= (int)uVar3) {
       return;
     }
-    uVar5 = (ulonglong)uVar4;
+    uVar4 = (ulonglong)uVar3;
   } while( true );
 }
 
 
 // 142DFA240  operator==  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/hkmeshvertexbuffer.cpp:90)
 
-bool __thiscall hkVertexFormat::operator==(hkVertexFormat *this,hkVertexFormat *param_1)
+bool __thiscall hkVertexFormat::operator==(hkVertexFormat *this,hkVertexFormat *rhs)
 
 {
   int iVar1;
@@ -136,13 +134,13 @@ bool __thiscall hkVertexFormat::operator==(hkVertexFormat *this,hkVertexFormat *
   longlong lVar4;
   
   iVar1 = this->m_numElements;
-  if (iVar1 != param_1->m_numElements) {
+  if (iVar1 != rhs->m_numElements) {
     return false;
   }
   if (0 < iVar1) {
     lVar4 = 0;
     puVar2 = &this->m_elements[0].m_numValues;
-    lVar3 = (longlong)param_1 - (longlong)this;
+    lVar3 = (longlong)rhs - (longlong)this;
     do {
       if ((((Element *)(puVar2 + -1))->m_dataType).m_storage != puVar2[lVar3 + -1]) {
         return false;
@@ -171,16 +169,16 @@ bool __thiscall hkVertexFormat::operator==(hkVertexFormat *this,hkVertexFormat *
 
 // 142DFA680  set  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/hkmeshvertexbuffer.cpp:110)
 
-void __thiscall hkVertexFormat::set(hkVertexFormat *this,hkVertexFormat *param_1)
+void __thiscall hkVertexFormat::set(hkVertexFormat *this,hkVertexFormat *rhs)
 
 {
   longlong lVar1;
   longlong lVar2;
   
-  this->m_numElements = param_1->m_numElements;
-  lVar2 = (longlong)param_1->m_numElements;
+  this->m_numElements = rhs->m_numElements;
+  lVar2 = (longlong)rhs->m_numElements;
   if (0 < lVar2) {
-    lVar1 = (longlong)param_1 - (longlong)this;
+    lVar1 = (longlong)rhs - (longlong)this;
     do {
       this->m_elements[0] = *(Element *)(lVar1 + (longlong)this);
       this = (hkVertexFormat *)(this->m_elements + 1);
@@ -193,7 +191,7 @@ void __thiscall hkVertexFormat::set(hkVertexFormat *this,hkVertexFormat *param_1
 
 // 142DFA4E0  findNextSubUsage  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/hkmeshvertexbuffer.cpp:122)
 
-int __thiscall hkVertexFormat::findNextSubUsage(hkVertexFormat *this,ComponentUsage param_1)
+int __thiscall hkVertexFormat::findNextSubUsage(hkVertexFormat *this,ComponentUsage usage)
 
 {
   uint uVar1;
@@ -206,7 +204,7 @@ int __thiscall hkVertexFormat::findNextSubUsage(hkVertexFormat *this,ComponentUs
     puVar2 = &this->m_elements[0].m_subUsage;
     do {
       if (((hkEnum<hkVertexFormat::ComponentUsage,unsigned_char> *)(puVar2 + -1))->m_storage ==
-          (byte)param_1) {
+          (byte)usage) {
         if (uVar1 < *puVar2 + 1) {
           uVar1 = *puVar2 + 1;
         }
@@ -222,7 +220,7 @@ int __thiscall hkVertexFormat::findNextSubUsage(hkVertexFormat *this,ComponentUs
 // 142DFA480  findElementIndex  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/hkmeshvertexbuffer.cpp:140)
 
 int __thiscall
-hkVertexFormat::findElementIndex(hkVertexFormat *this,ComponentUsage param_1,int param_2)
+hkVertexFormat::findElementIndex(hkVertexFormat *this,ComponentUsage usage,int subUsage)
 
 {
   uchar *puVar1;
@@ -235,7 +233,7 @@ hkVertexFormat::findElementIndex(hkVertexFormat *this,ComponentUsage param_1,int
     uVar3 = uVar2;
     do {
       if ((((hkEnum<hkVertexFormat::ComponentUsage,unsigned_char> *)(puVar1 + -1))->m_storage ==
-           (byte)param_1) && ((uint)*puVar1 == param_2)) {
+           (byte)usage) && ((uint)*puVar1 == subUsage)) {
         return (int)uVar3;
       }
       uVar3 = (ulonglong)((int)uVar3 + 1);
@@ -279,15 +277,15 @@ bool __thiscall hkVertexFormat::isCanonicalOrder(hkVertexFormat *this)
 
 // 142DFA590  hkVertexFormat_orderComponents  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/hkmeshvertexbuffer.cpp:185)
 
-bool __cdecl hkVertexFormat_orderComponents(Element *param_1,Element *param_2)
+bool __cdecl hkVertexFormat_orderComponents(Element *a,Element *b)
 
 {
   byte bVar1;
   byte bVar2;
   
-  bVar1 = (param_1->m_usage).m_storage;
-  bVar2 = (param_2->m_usage).m_storage;
-  if ((bVar2 <= bVar1) && ((bVar1 != bVar2 || (param_2->m_subUsage <= param_1->m_subUsage)))) {
+  bVar1 = (a->m_usage).m_storage;
+  bVar2 = (b->m_usage).m_storage;
+  if ((bVar2 <= bVar1) && ((bVar1 != bVar2 || (b->m_subUsage <= a->m_subUsage)))) {
     return false;
   }
   return true;
@@ -316,8 +314,7 @@ void __thiscall hkVertexFormat::makeCanonicalOrder(hkVertexFormat *this)
 
 void __thiscall
 hkVertexFormat::addElement
-          (hkVertexFormat *this,ComponentUsage param_1,ComponentType param_2,int param_3,int param_4
-          )
+          (hkVertexFormat *this,ComponentUsage usage,ComponentType type,int numValues,int flags)
 
 {
   int iVar1;
@@ -325,13 +322,13 @@ hkVertexFormat::addElement
   
   iVar1 = this->m_numElements;
   if (iVar1 < 0x20) {
-    iVar2 = findNextSubUsage(this,param_1);
+    iVar2 = findNextSubUsage(this,usage);
     this->m_numElements = iVar1 + 1;
     this->m_elements[iVar1].m_subUsage = (uchar)iVar2;
-    this->m_elements[iVar1].m_flags.m_storage = (uchar)param_4;
-    this->m_elements[iVar1].m_dataType.m_storage = (uchar)param_2;
-    this->m_elements[iVar1].m_numValues = (uchar)param_3;
-    this->m_elements[iVar1].m_usage.m_storage = (uchar)param_1;
+    this->m_elements[iVar1].m_flags.m_storage = (uchar)flags;
+    this->m_elements[iVar1].m_dataType.m_storage = (uchar)type;
+    this->m_elements[iVar1].m_numValues = (uchar)numValues;
+    this->m_elements[iVar1].m_usage.m_storage = (uchar)usage;
   }
   return;
 }
@@ -339,15 +336,15 @@ hkVertexFormat::addElement
 
 // 142DFA2C0  addElement  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/mesh/hkmeshvertexbuffer.cpp:222)
 
-void __thiscall hkVertexFormat::addElement(hkVertexFormat *this,Element *param_1)
+void __thiscall hkVertexFormat::addElement(hkVertexFormat *this,Element *element)
 
 {
   int iVar1;
   
   if (this->m_numElements < 0x20) {
-    iVar1 = findElementIndex(this,(uint)(param_1->m_usage).m_storage,(uint)param_1->m_subUsage);
+    iVar1 = findElementIndex(this,(uint)(element->m_usage).m_storage,(uint)element->m_subUsage);
     if (iVar1 < 0) {
-      this->m_elements[this->m_numElements] = *param_1;
+      this->m_elements[this->m_numElements] = *element;
       this->m_numElements = this->m_numElements + 1;
     }
   }
@@ -394,7 +391,7 @@ SharingType __thiscall hkVertexFormat::calculateSharingType(hkVertexFormat *this
 
 int __thiscall
 hkMeshVertexBuffer::LockedVertices::findBufferIndex
-          (LockedVertices *this,ComponentUsage param_1,int param_2)
+          (LockedVertices *this,ComponentUsage usage,int subUsage)
 
 {
   uchar *puVar1;
@@ -407,7 +404,7 @@ hkMeshVertexBuffer::LockedVertices::findBufferIndex
     uVar3 = uVar2;
     do {
       if ((((hkEnum<hkVertexFormat::ComponentUsage,unsigned_char> *)(puVar1 + -1))->m_storage ==
-           (byte)param_1) && ((uint)*puVar1 == param_2)) {
+           (byte)usage) && ((uint)*puVar1 == subUsage)) {
         return (int)uVar3;
       }
       uVar3 = (ulonglong)((int)uVar3 + 1);

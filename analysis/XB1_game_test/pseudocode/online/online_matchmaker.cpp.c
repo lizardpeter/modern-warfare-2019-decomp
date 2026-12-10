@@ -16,13 +16,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140DFA0D0  Com_sprintf_truncate<49>  (<external>/workspace/iw8/shared/codware/core/core_string.h:71)
 
-int __cdecl Com_sprintf_truncate<49>(char (*param_1) [49],char *param_2)
+int __cdecl Com_sprintf_truncate<49>(char (*dest) [49],char *fmt)
 
 {
   int iVar1;
   char local_res18 [16];
   
-  iVar1 = Com_vsprintf_truncate(*param_1,0x31,0x31,param_2,local_res18);
+  iVar1 = Com_vsprintf_truncate(*dest,0x31,0x31,fmt,local_res18);
   return iVar1;
 }
 
@@ -147,7 +147,7 @@ int __thiscall MatchmakingData::GetElapsedTimeSeconds(MatchmakingData *this)
 
 // 140E01530  GetMaxPingForTime  (online/online_matchmaker.cpp:128)
 
-int __thiscall MatchmakingData::GetMaxPingForTime(MatchmakingData *this,int param_1)
+int __thiscall MatchmakingData::GetMaxPingForTime(MatchmakingData *this,int timeSeconds)
 
 {
   undefined1 *puVar1;
@@ -157,8 +157,8 @@ int __thiscall MatchmakingData::GetMaxPingForTime(MatchmakingData *this,int para
   puVar2 = *(undefined1 **)&(this->m_pingBands).field_0x100;
   puVar1 = &(this->m_pingBands).field_0xf8;
   iVar3 = 0;
-  if (param_1 < 0) {
-    param_1 = 0;
+  if (timeSeconds < 0) {
+    timeSeconds = 0;
   }
   if (puVar2 != puVar1) {
     while( true ) {
@@ -167,7 +167,7 @@ int __thiscall MatchmakingData::GetMaxPingForTime(MatchmakingData *this,int para
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      if (param_1 < *(int *)(puVar2 + 0x10)) break;
+      if (timeSeconds < *(int *)(puVar2 + 0x10)) break;
       iVar3 = *(int *)(puVar2 + 0x14);
       puVar2 = *(undefined1 **)(puVar2 + 8);
       if (puVar2 == puVar1) {
@@ -323,7 +323,7 @@ void __thiscall MatchMakerOmniLobbyData::Reset(MatchMakerOmniLobbyData *this)
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>_>::remove
           (list_head_base<ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>_> *this,
-          list_node<OnlineMatchmakerOmniscient::Player> *param_1)
+          list_node<OnlineMatchmakerOmniscient::Player> *p_node)
 
 {
   list_node_base *plVar1;
@@ -339,33 +339,33 @@ ntl::internal::list_head_base<ntl::internal::list_node<OnlineMatchmakerOmniscien
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x9e,
                        ASSERT_TYPE_ASSERT,"( empty() == false )","%s");
   }
-  if (param_1 == (list_node<OnlineMatchmakerOmniscient::Player> *)this) {
+  if (p_node == (list_node<OnlineMatchmakerOmniscient::Player> *)this) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa1,
                        ASSERT_TYPE_ASSERT,"( p_node != end() )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa5,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev )","%s");
   }
-  if (*(longlong *)(param_1->_padding_ + 8) == 0) {
+  if (*(longlong *)(p_node->_padding_ + 8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xa6,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_prev->mp_next )","%s");
   }
-  *(longlong *)(param_1->_padding_ + 8) = param_1->_padding_;
-  if (param_1->_padding_ == 0) {
+  *(longlong *)(p_node->_padding_ + 8) = p_node->_padding_;
+  if (p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xaa,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next )","%s");
   }
-  if (*(longlong *)param_1->_padding_ == 0) {
+  if (*(longlong *)p_node->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xab,
                        ASSERT_TYPE_ASSERT,"( p_node->mp_next->mp_prev )","%s");
   }
-  *(longlong *)param_1->_padding_ = param_1->_padding_;
+  *(longlong *)p_node->_padding_ = p_node->_padding_;
   return;
 }
 
@@ -375,38 +375,38 @@ ntl::internal::list_head_base<ntl::internal::list_node<OnlineMatchmakerOmniscien
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<PlayerValue<int>_>_>::insert_before
           (list_head_base<ntl::internal::list_node<PlayerValue<int>_>_> *this,
-          list_node<PlayerValue<int>_> *param_1,list_node<PlayerValue<int>_> *param_2)
+          list_node<PlayerValue<int>_> *p_posNode,list_node<PlayerValue<int>_> *p_newNode)
 
 {
-  if (param_2 == (list_node<PlayerValue<int>_> *)0x0) {
+  if (p_newNode == (list_node<PlayerValue<int>_> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 == (list_node<PlayerValue<int>_> *)0x0) {
+  if (p_posNode == (list_node<PlayerValue<int>_> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
-  *(list_node<PlayerValue<int>_> **)(param_2->_padding_ + 8) = param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
+  *(list_node<PlayerValue<int>_> **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
@@ -416,38 +416,38 @@ ntl::internal::list_head_base<ntl::internal::list_node<PlayerValue<int>_>_>::ins
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<PlayerValue<float>_>_>::insert_before
           (list_head_base<ntl::internal::list_node<PlayerValue<float>_>_> *this,
-          list_node<PlayerValue<float>_> *param_1,list_node<PlayerValue<float>_> *param_2)
+          list_node<PlayerValue<float>_> *p_posNode,list_node<PlayerValue<float>_> *p_newNode)
 
 {
-  if (param_2 == (list_node<PlayerValue<float>_> *)0x0) {
+  if (p_newNode == (list_node<PlayerValue<float>_> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 == (list_node<PlayerValue<float>_> *)0x0) {
+  if (p_posNode == (list_node<PlayerValue<float>_> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
-  *(list_node<PlayerValue<float>_> **)(param_2->_padding_ + 8) = param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
+  *(list_node<PlayerValue<float>_> **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
@@ -456,39 +456,39 @@ ntl::internal::list_head_base<ntl::internal::list_node<PlayerValue<float>_>_>::i
 
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<PlayerValue<enum_MemberStatus>_>_>::
-insert_before(void *this,list_node<PlayerValue<MemberStatus>_> *param_1,
-             list_node<PlayerValue<MemberStatus>_> *param_2)
+insert_before(void *this,list_node<PlayerValue<MemberStatus>_> *p_posNode,
+             list_node<PlayerValue<MemberStatus>_> *p_newNode)
 
 {
-  if (param_2 == (list_node<PlayerValue<MemberStatus>_> *)0x0) {
+  if (p_newNode == (list_node<PlayerValue<MemberStatus>_> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 == (list_node<PlayerValue<MemberStatus>_> *)0x0) {
+  if (p_posNode == (list_node<PlayerValue<MemberStatus>_> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
-  *(list_node<PlayerValue<MemberStatus>_> **)(param_2->_padding_ + 8) = param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
+  *(list_node<PlayerValue<MemberStatus>_> **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
@@ -498,39 +498,39 @@ insert_before(void *this,list_node<PlayerValue<MemberStatus>_> *param_1,
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<PlayerValue<unsigned___int64>_>_>::
 insert_before(list_head_base<ntl::internal::list_node<PlayerValue<unsigned___int64>_>_> *this,
-             list_node<PlayerValue<unsigned___int64>_> *param_1,
-             list_node<PlayerValue<unsigned___int64>_> *param_2)
+             list_node<PlayerValue<unsigned___int64>_> *p_posNode,
+             list_node<PlayerValue<unsigned___int64>_> *p_newNode)
 
 {
-  if (param_2 == (list_node<PlayerValue<unsigned___int64>_> *)0x0) {
+  if (p_newNode == (list_node<PlayerValue<unsigned___int64>_> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 == (list_node<PlayerValue<unsigned___int64>_> *)0x0) {
+  if (p_posNode == (list_node<PlayerValue<unsigned___int64>_> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
-  *(list_node<PlayerValue<unsigned___int64>_> **)(param_2->_padding_ + 8) = param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
+  *(list_node<PlayerValue<unsigned___int64>_> **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
@@ -539,39 +539,39 @@ insert_before(list_head_base<ntl::internal::list_node<PlayerValue<unsigned___int
 
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<PingBand>_>::insert_before
-          (list_head_base<ntl::internal::list_node<PingBand>_> *this,list_node<PingBand> *param_1,
-          list_node<PingBand> *param_2)
+          (list_head_base<ntl::internal::list_node<PingBand>_> *this,list_node<PingBand> *p_posNode,
+          list_node<PingBand> *p_newNode)
 
 {
-  if (param_2 == (list_node<PingBand> *)0x0) {
+  if (p_newNode == (list_node<PingBand> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 == (list_node<PingBand> *)0x0) {
+  if (p_posNode == (list_node<PingBand> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
-  *(list_node<PingBand> **)(param_2->_padding_ + 8) = param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
+  *(list_node<PingBand> **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
@@ -583,39 +583,39 @@ ntl::internal::list_head_base<ntl::internal::list_node<PingBand>_>::insert_befor
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>_>::
 insert_before(list_head_base<ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>_> *this,
-             list_node<OnlineMatchmakerOmniscient::Player> *param_1,
-             list_node<OnlineMatchmakerOmniscient::Player> *param_2)
+             list_node<OnlineMatchmakerOmniscient::Player> *p_posNode,
+             list_node<OnlineMatchmakerOmniscient::Player> *p_newNode)
 
 {
-  if (param_2 == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
+  if (p_newNode == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
+  if (p_posNode == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
-  *(list_node<OnlineMatchmakerOmniscient::Player> **)(param_2->_padding_ + 8) = param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
+  *(list_node<OnlineMatchmakerOmniscient::Player> **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
@@ -624,39 +624,39 @@ insert_before(list_head_base<ntl::internal::list_node<OnlineMatchmakerOmniscient
 
 void __thiscall
 ntl::internal::list_head_base<ntl::internal::list_node<XUID>_>::insert_before
-          (list_head_base<ntl::internal::list_node<XUID>_> *this,list_node<XUID> *param_1,
-          list_node<XUID> *param_2)
+          (list_head_base<ntl::internal::list_node<XUID>_> *this,list_node<XUID> *p_posNode,
+          list_node<XUID> *p_newNode)
 
 {
-  if (param_2 == (list_node<XUID> *)0x0) {
+  if (p_newNode == (list_node<XUID> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb4,
                        ASSERT_TYPE_ASSERT,"( p_newNode )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb5,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_next == 0 )","%s");
   }
-  if (param_2->_padding_ != 0) {
+  if (p_newNode->_padding_ != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb6,
                        ASSERT_TYPE_ASSERT,"( p_newNode->mp_prev == 0 )","%s");
   }
-  if (param_1 == (list_node<XUID> *)0x0) {
+  if (p_posNode == (list_node<XUID> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xb9,
                        ASSERT_TYPE_ASSERT,"( p_posNode )","%s");
   }
-  if (param_1->_padding_ == 0) {
+  if (p_posNode->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0xba,
                        ASSERT_TYPE_ASSERT,"( p_posNode->mp_prev )","%s");
   }
-  param_2->_padding_ = param_1->_padding_;
-  param_2->_padding_ = (longlong)param_1;
-  param_1->_padding_ = (longlong)param_2;
-  *(list_node<XUID> **)(param_2->_padding_ + 8) = param_2;
+  p_newNode->_padding_ = p_posNode->_padding_;
+  p_newNode->_padding_ = (longlong)p_posNode;
+  p_posNode->_padding_ = (longlong)p_newNode;
+  *(list_node<XUID> **)(p_newNode->_padding_ + 8) = p_newNode;
   return;
 }
 
@@ -683,24 +683,25 @@ void __thiscall OnlineMatchmakerOmniscient::Player::Cleanup(Player *this)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall OnlineMatchmakerOmniscient::Init(OnlineMatchmakerOmniscient *this,int param_1)
+bool __thiscall
+OnlineMatchmakerOmniscient::Init(OnlineMatchmakerOmniscient *this,int localControllerIndex)
 
 {
-  PartyData *pPVar1;
-  bool bVar2;
+  PartyData *party;
+  bool bVar1;
   
-  bVar2 = this->m_state == eIDLE;
-  if (bVar2) {
+  bVar1 = this->m_state == eIDLE;
+  if (bVar1) {
     ResetBreak(this);
     AddPlayersFromParty(this,&g_partyData);
-    pPVar1 = Lobby_GetPartyData();
-    AddPlayersFromParty(this,pPVar1);
+    party = Lobby_GetPartyData();
+    AddPlayersFromParty(this,party);
     (this->m_eventHandler).m_matchmaker = this;
     SetState(this,eINITING);
-    this->m_controllerIndex = param_1;
+    this->m_controllerIndex = localControllerIndex;
   }
-  OnlineMatchmakerTelemetry::Init(&this->m_telemetry,param_1);
-  return bVar2;
+  OnlineMatchmakerTelemetry::Init(&this->m_telemetry,localControllerIndex);
+  return bVar1;
 }
 
 
@@ -774,7 +775,7 @@ void __thiscall OnlineMatchmakerOmniscient::Uninit(OnlineMatchmakerOmniscient *t
 
 bool __thiscall
 OnlineMatchmakerOmniscient::InitForMatchmaking
-          (OnlineMatchmakerOmniscient *this,OmniscientMatchmakingParams *param_1)
+          (OnlineMatchmakerOmniscient *this,OmniscientMatchmakingParams *params)
 
 {
   bool bVar1;
@@ -782,22 +783,22 @@ OnlineMatchmakerOmniscient::InitForMatchmaking
   if (this->m_state == eWAITING_FOR_PLAYERS) {
     bVar1 = AllPlayerAreReadyForMatchmaking(this);
     if (bVar1) {
-      (this->m_params).m_localControllerIndex = param_1->m_localControllerIndex;
-      (this->m_params).m_playlistId = param_1->m_playlistId;
-      (this->m_params).m_playlistCategory = param_1->m_playlistCategory;
-      (this->m_params).m_playlistVersion = param_1->m_playlistVersion;
-      (this->m_params).m_netcodeVersion = param_1->m_netcodeVersion;
-      (this->m_params).m_minPlayerNeeded = param_1->m_minPlayerNeeded;
-      (this->m_params).m_maxPlayers = param_1->m_maxPlayers;
-      (this->m_params).m_tournamentTeamSize = param_1->m_tournamentTeamSize;
+      (this->m_params).m_localControllerIndex = params->m_localControllerIndex;
+      (this->m_params).m_playlistId = params->m_playlistId;
+      (this->m_params).m_playlistCategory = params->m_playlistCategory;
+      (this->m_params).m_playlistVersion = params->m_playlistVersion;
+      (this->m_params).m_netcodeVersion = params->m_netcodeVersion;
+      (this->m_params).m_minPlayerNeeded = params->m_minPlayerNeeded;
+      (this->m_params).m_maxPlayers = params->m_maxPlayers;
+      (this->m_params).m_tournamentTeamSize = params->m_tournamentTeamSize;
       (this->m_params).m_inviteLocalJoiningControllerIndex =
-           param_1->m_inviteLocalJoiningControllerIndex;
+           params->m_inviteLocalJoiningControllerIndex;
       XUID::operator=(&(this->m_params).m_inviteClientAttemptingToJoinUID,
-                      &param_1->m_inviteClientAttemptingToJoinUID);
-      (this->m_params).m_lobbyIdToJoin = param_1->m_lobbyIdToJoin;
-      (this->m_params).m_gameType = param_1->m_gameType;
-      (this->m_params).m_privateMatchId.m_id = (param_1->m_privateMatchId).m_id;
-      this->m_controllerIndex = param_1->m_localControllerIndex;
+                      &params->m_inviteClientAttemptingToJoinUID);
+      (this->m_params).m_lobbyIdToJoin = params->m_lobbyIdToJoin;
+      (this->m_params).m_gameType = params->m_gameType;
+      (this->m_params).m_privateMatchId.m_id = (params->m_privateMatchId).m_id;
+      this->m_controllerIndex = params->m_localControllerIndex;
       SetState(this,eINIT_MATCHMAKING);
       return true;
     }
@@ -810,45 +811,45 @@ OnlineMatchmakerOmniscient::InitForMatchmaking
 
 bool __thiscall
 OnlineMatchmakerOmniscient::InitForInviteJoin
-          (OnlineMatchmakerOmniscient *this,int param_1,XUID param_2,
-          _func___cdecl_void_tCallbackResult_ulong64_XSESSION_INFO_ptr_void_ptr *param_3,
-          void *param_4)
+          (OnlineMatchmakerOmniscient *this,int controllerIndex,XUID uidToJoinOn,
+          _func___cdecl_void_tCallbackResult_ulong64_XSESSION_INFO_ptr_void_ptr *callback,void *data
+          )
 
 {
   undefined1 *puVar1;
   bool bVar2;
-  char *pcVar3;
-  undefined1 *puVar4;
-  longlong lVar5;
+  char *msg_string;
+  undefined1 *puVar3;
+  longlong lVar4;
   XUID local_res18 [2];
   
-  local_res18[0].m_id = param_2.m_id;
+  local_res18[0].m_id = uidToJoinOn.m_id;
   XUID::ToDevString(local_res18);
   Com_Printf(0x19,"[MM] %s ( %d, %s ) m_state %d\n");
-  lVar5 = 0;
+  lVar4 = 0;
   if ((this->m_callbacks).m_inviteCallback !=
       (_func___cdecl_void_tCallbackResult_ulong64_XSESSION_INFO_ptr_void_ptr *)0x0) {
     XUID::ToString(local_res18);
-    pcVar3 = va(
-               "{\"status\":\"Following an invite but we already are following one. This might get strange.\",\"uid\":\"%s\"}"
-               );
-    Log(this,"InitForInviteJoin",pcVar3,(char *)0x0,(char *)0x0,0);
+    msg_string = ::va(
+                     "{\"status\":\"Following an invite but we already are following one. This might get strange.\",\"uid\":\"%s\"}"
+                     );
+    Log(this,"InitForInviteJoin",msg_string,(char *)0x0,(char *)0x0,0);
   }
-  (this->m_params).m_inviteLocalJoiningControllerIndex = param_1;
+  (this->m_params).m_inviteLocalJoiningControllerIndex = controllerIndex;
   XUID::operator=(&(this->m_params).m_inviteClientAttemptingToJoinUID,local_res18);
   (this->m_params).m_lobbyIdToJoin = 0;
-  (this->m_callbacks).m_inviteCallback = param_3;
-  bVar2 = Init(this,param_1);
+  (this->m_callbacks).m_inviteCallback = callback;
+  bVar2 = Init(this,controllerIndex);
   XUID::ToDevString(local_res18);
   Com_Printf(0x19,"[MM] %s ( %d, %s ) Init returned %s in state %d!\n");
   puVar1 = &(this->m_playerList).field_0xb548;
-  puVar4 = *(undefined1 **)&(this->m_playerList).field_0xb550;
-  if (puVar4 != puVar1) {
+  puVar3 = *(undefined1 **)&(this->m_playerList).field_0xb550;
+  if (puVar3 != puVar1) {
     do {
-      puVar4 = *(undefined1 **)(puVar4 + 8);
-      lVar5 = lVar5 + 1;
-    } while (puVar4 != puVar1);
-    if (lVar5 != 0) goto LAB_140e02ceb;
+      puVar3 = *(undefined1 **)(puVar3 + 8);
+      lVar4 = lVar4 + 1;
+    } while (puVar3 != puVar1);
+    if (lVar4 != 0) goto LAB_140e02ceb;
   }
   XUID::ToDevString(local_res18);
   Com_PrintWarning(0x19,
@@ -874,30 +875,30 @@ LAB_140e02ceb:
 
 // 140DFA110  Core_strcpy<16>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<16>(char (*param_1) [16],char *param_2)
+void __cdecl Core_strcpy<16>(char (*dest) [16],char *src)
 
 {
-  Core_strcpy(*param_1,0x10,param_2);
+  Core_strcpy(*dest,0x10,src);
   return;
 }
 
 
 // 140DFA120  Core_strcpy<24>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<24>(char (*param_1) [24],char *param_2)
+void __cdecl Core_strcpy<24>(char (*dest) [24],char *src)
 
 {
-  Core_strcpy(*param_1,0x18,param_2);
+  Core_strcpy(*dest,0x18,src);
   return;
 }
 
 
 // 140DFA130  Core_strcpy<113>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<113>(char (*param_1) [113],char *param_2)
+void __cdecl Core_strcpy<113>(char (*dest) [113],char *src)
 
 {
-  Core_strcpy(*param_1,0x71,param_2);
+  Core_strcpy(*dest,0x71,src);
   return;
 }
 
@@ -906,43 +907,43 @@ void __cdecl Core_strcpy<113>(char (*param_1) [113],char *param_2)
 
 bool __thiscall
 OnlineMatchmakerOmniscient::InitForLobbyIdJoin
-          (OnlineMatchmakerOmniscient *this,int param_1,ulong64 param_2,
-          _func___cdecl_void_tCallbackResult_ulong64_XSESSION_INFO_ptr_void_ptr *param_3,
-          void *param_4)
+          (OnlineMatchmakerOmniscient *this,int controllerIndex,ulong64 lobbyIdToJoinOn,
+          _func___cdecl_void_tCallbackResult_ulong64_XSESSION_INFO_ptr_void_ptr *callback,void *data
+          )
 
 {
   undefined1 *puVar1;
   ulong64 uVar2;
   bool bVar3;
-  char *pcVar4;
-  XUID XVar5;
-  undefined1 *puVar6;
-  longlong lVar7;
+  char *msg_string;
+  XUID xuid;
+  undefined1 *puVar4;
+  longlong lVar5;
   
   Com_Printf(0x19,"[MM] %s ( %d, %llu ) m_state %d\n");
-  lVar7 = 0;
+  lVar5 = 0;
   if ((this->m_callbacks).m_inviteCallback !=
       (_func___cdecl_void_tCallbackResult_ulong64_XSESSION_INFO_ptr_void_ptr *)0x0) {
-    pcVar4 = va(
-               "{\"status\":\"Following an invite but we already are following one. This might get strange.\",\"lobbyid\":\"%llu\"}"
-               );
-    Log(this,"InitForInviteJoin",pcVar4,(char *)0x0,(char *)0x0,0);
+    msg_string = ::va(
+                     "{\"status\":\"Following an invite but we already are following one. This might get strange.\",\"lobbyid\":\"%llu\"}"
+                     );
+    Log(this,"InitForInviteJoin",msg_string,(char *)0x0,(char *)0x0,0);
   }
-  (this->m_params).m_inviteLocalJoiningControllerIndex = param_1;
-  XVar5 = XUID::NullXUID();
-  XUID::operator=(&(this->m_params).m_inviteClientAttemptingToJoinUID,(XUID *)XVar5.m_id);
-  (this->m_params).m_lobbyIdToJoin = param_2;
-  (this->m_callbacks).m_inviteCallback = param_3;
-  bVar3 = Init(this,param_1);
+  (this->m_params).m_inviteLocalJoiningControllerIndex = controllerIndex;
+  xuid = XUID::NullXUID();
+  XUID::operator=(&(this->m_params).m_inviteClientAttemptingToJoinUID,(XUID *)xuid.m_id);
+  (this->m_params).m_lobbyIdToJoin = lobbyIdToJoinOn;
+  (this->m_callbacks).m_inviteCallback = callback;
+  bVar3 = Init(this,controllerIndex);
   Com_Printf(0x19,"[MM] %s ( %d, %llu ) Init returned %s in state %d!\n");
   puVar1 = &(this->m_playerList).field_0xb548;
-  puVar6 = *(undefined1 **)&(this->m_playerList).field_0xb550;
-  if (puVar6 != puVar1) {
+  puVar4 = *(undefined1 **)&(this->m_playerList).field_0xb550;
+  if (puVar4 != puVar1) {
     do {
-      puVar6 = *(undefined1 **)(puVar6 + 8);
-      lVar7 = lVar7 + 1;
-    } while (puVar6 != puVar1);
-    if (lVar7 != 0) goto LAB_140e02f58;
+      puVar4 = *(undefined1 **)(puVar4 + 8);
+      lVar5 = lVar5 + 1;
+    } while (puVar4 != puVar1);
+    if (lVar5 != 0) goto LAB_140e02f58;
   }
   Com_PrintWarning(0x19,
                    "[MM] %s ( %d, %llu ) called with no players in playerList, this request will likely NOT be sent!\n"
@@ -976,10 +977,10 @@ LAB_140e02f58:
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (ulong64 param_1,char *param_2,char *param_3,ulong64 param_4,char *param_5,ulong64 param_6
-          ,char *param_7,ulong64 param_8,char *param_9,char *param_10,char *param_11,char *param_12,
-          char *param_13,char *param_14,char *param_15,char *param_16,char *param_17,
-          ulong64 param_18,char *param_19,ulong64 param_20)
+          (ulong64 userId,char *name,char *<args_0>,ulong64 <args_1>,char *<args_2>,ulong64 <args_3>
+          ,char *<args_4>,ulong64 <args_5>,char *<args_6>,char *<args_7>,char *<args_8>,
+          char *<args_9>,char *<args_10>,char *<args_11>,char *<args_12>,char *<args_13>,
+          char *<args_14>,ulong64 <args_15>,char *<args_16>,ulong64 <args_17>)
 
 {
   bool bVar1;
@@ -999,28 +1000,28 @@ DLog_RecordEvent<4096,char_const_*,unsigned___int64,char_const_*,unsigned___int6
   
   uStack_48 = 0x140dfa9a7;
   local_58 = __security_cookie ^ (ulonglong)auStack_1218;
-  local_11f0 = param_9;
-  local_11f8 = param_10;
-  local_11e0 = param_11;
-  local_11e8 = param_12;
-  local_11d0 = param_13;
-  local_11d8 = param_14;
-  local_11c0 = param_15;
-  local_11c8 = param_16;
+  local_11f0 = <args_6>;
+  local_11f8 = <args_7>;
+  local_11e0 = <args_8>;
+  local_11e8 = <args_9>;
+  local_11d0 = <args_10>;
+  local_11d8 = <args_11>;
+  local_11c0 = <args_12>;
+  local_11c8 = <args_13>;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if (((((bVar1) && (bVar1 = DLog_UInt64(&local_11b8,param_3,param_4), bVar1)) &&
-         ((bVar1 = DLog_UInt64(&local_11b8,param_5,param_6), bVar1 &&
-          ((bVar1 = DLog_UInt64(&local_11b8,param_7,param_8), bVar1 &&
+    if (((((bVar1) && (bVar1 = DLog_UInt64(&local_11b8,<args_0>,<args_1>), bVar1)) &&
+         ((bVar1 = DLog_UInt64(&local_11b8,<args_2>,<args_3>), bVar1 &&
+          ((bVar1 = DLog_UInt64(&local_11b8,<args_4>,<args_5>), bVar1 &&
            (bVar1 = DLog_String(&local_11b8,local_11f0,local_11f8,false), bVar1)))))) &&
         (bVar1 = DLog_String(&local_11b8,local_11e0,local_11e8,false), bVar1)) &&
        ((((bVar1 = DLog_String(&local_11b8,local_11d0,local_11d8,false), bVar1 &&
           (bVar1 = DLog_String(&local_11b8,local_11c0,local_11c8,false), bVar1)) &&
-         (bVar1 = DLog_UInt64(&local_11b8,param_17,param_18), bVar1)) &&
-        ((bVar1 = DLog_UInt64(&local_11b8,param_19,param_20), bVar1 &&
+         (bVar1 = DLog_UInt64(&local_11b8,<args_14>,<args_15>), bVar1)) &&
+        ((bVar1 = DLog_UInt64(&local_11b8,<args_16>,<args_17>), bVar1 &&
          (bVar1 = DLog_RecordContext(&local_11b8), bVar1)))))) {
       return true;
     }
@@ -1260,18 +1261,18 @@ MatchMakerOmniLobbyData::MatchMakerOmniLobbyData(MatchMakerOmniLobbyData *this)
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (ulong64 param_1,char *param_2,char *param_3,ulong64 param_4,char *param_5,ulong64 param_6
-          ,char *param_7,ulong64 param_8,char *param_9,char *param_10,char *param_11,char *param_12,
-          char *param_13,char *param_14,char *param_15,char *param_16,char *param_17,
-          ulong64 param_18,char *param_19,ulong64 param_20)
+          (ulong64 userId,char *name,char *<args_0>,ulong64 <args_1>,char *<args_2>,ulong64 <args_3>
+          ,char *<args_4>,ulong64 <args_5>,char *<args_6>,char *<args_7>,char *<args_8>,
+          char *<args_9>,char *<args_10>,char *<args_11>,char *<args_12>,char *<args_13>,
+          char *<args_14>,ulong64 <args_15>,char *<args_16>,ulong64 <args_17>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_RecordEvent<4096,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-                    (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9,
-                     param_10,param_11,param_12,param_13,param_14,param_15,param_16,param_17,
-                     param_18,param_19,param_20);
+                    (userId,name,<args_0>,<args_1>,<args_2>,<args_3>,<args_4>,<args_5>,<args_6>,
+                     <args_7>,<args_8>,<args_9>,<args_10>,<args_11>,<args_12>,<args_13>,<args_14>,
+                     <args_15>,<args_16>,<args_17>);
   return bVar1;
 }
 
@@ -1408,7 +1409,7 @@ void __thiscall
 ntl::list<XUID,ntl::fixed_pool_allocator<ntl::internal::list_node<XUID>,200,0>_>::
 assign<ntl::fixed_pool_allocator<ntl::internal::list_node<XUID>,200,0>_>
           (list<XUID,ntl::fixed_pool_allocator<ntl::internal::list_node<XUID>,200,0>_> *this,
-          list<XUID,ntl::fixed_pool_allocator<ntl::internal::list_node<XUID>,200,0>_> *param_1)
+          list<XUID,ntl::fixed_pool_allocator<ntl::internal::list_node<XUID>,200,0>_> *r_rhs)
 
 {
   list_head_base<ntl::internal::list_node<XUID>_> *plVar1;
@@ -1426,8 +1427,8 @@ assign<ntl::fixed_pool_allocator<ntl::internal::list_node<XUID>,200,0>_>
   }
   (plVar1->m_sentinel).mp_prev = &plVar1->m_sentinel;
   (this->m_listHead).m_sentinel.mp_next = &plVar1->m_sentinel;
-  plVar4 = (param_1->m_listHead).m_sentinel.mp_next;
-  if (plVar4 != &(param_1->m_listHead).m_sentinel) {
+  plVar4 = (r_rhs->m_listHead).m_sentinel.mp_next;
+  if (plVar4 != &(r_rhs->m_listHead).m_sentinel) {
     plVar2 = &this->_padding_;
     do {
       if (plVar4 == (list_node_base *)0x0) {
@@ -1467,7 +1468,7 @@ assign<ntl::fixed_pool_allocator<ntl::internal::list_node<XUID>,200,0>_>
       (plVar1->m_sentinel).mp_prev = plVar3;
       plVar3->mp_prev->mp_next = plVar3;
       plVar4 = plVar4->mp_next;
-    } while (plVar4 != &(param_1->m_listHead).m_sentinel);
+    } while (plVar4 != &(r_rhs->m_listHead).m_sentinel);
   }
   return;
 }
@@ -1505,24 +1506,24 @@ bool __thiscall OnlineMatchmakerOmniscient::StartNextSearchRound(OnlineMatchmake
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,char *param_7,char *param_8,char *param_9,char *param_10,ulong64 param_11,
-          char *param_12,ulong64 param_13)
+          (DLogContext *context,char *name,char *value,char *<args_0>,char *<args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,char *<args_5>,char *<args_6>,ulong64 <args_7>,
+          char *<args_8>,ulong64 <args_9>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_String(param_1,param_8,param_9,false);
+        bVar1 = DLog_String(context,<args_4>,<args_5>,false);
         if (bVar1) {
-          bVar1 = DLog_UInt64(param_1,param_10,param_11);
+          bVar1 = DLog_UInt64(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_UInt64(param_1,param_12,param_13);
+            bVar1 = DLog_UInt64(context,<args_8>,<args_9>);
             if (bVar1) {
               return true;
             }
@@ -1539,21 +1540,21 @@ DLog_Columns<char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,ch
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,char *param_7,char *param_8,ulong64 param_9,char *param_10,ulong64 param_11)
+          (DLogContext *context,char *name,char *value,char *<args_0>,char *<args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,ulong64 <args_5>,char *<args_6>,ulong64 <args_7>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_UInt64(param_1,param_8,param_9);
+        bVar1 = DLog_UInt64(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_UInt64(param_1,param_10,param_11);
+          bVar1 = DLog_UInt64(context,<args_6>,<args_7>);
           if (bVar1) {
             return true;
           }
@@ -1569,19 +1570,19 @@ DLog_Columns<char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,ch
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,ulong64 param_7,char *param_8,ulong64 param_9)
+          (DLogContext *context,char *name,char *value,char *<args_0>,char *<args_1>,char *<args_2>,
+          ulong64 <args_3>,char *<args_4>,ulong64 <args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_UInt64(param_1,param_6,param_7);
+      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt64(param_1,param_8,param_9);
+        bVar1 = DLog_UInt64(context,<args_4>,<args_5>);
         if (bVar1) {
           return true;
         }
@@ -1596,17 +1597,17 @@ DLog_Columns<char_const_*,char_const_*,char_const_*,char_const_*,unsigned___int6
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,ulong64 param_5,
-          char *param_6,ulong64 param_7)
+          (DLogContext *context,char *name,char *value,char *<args_0>,ulong64 <args_1>,
+          char *<args_2>,ulong64 <args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt64(param_1,param_6,param_7);
+      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
       if (bVar1) {
         return true;
       }
@@ -1620,26 +1621,26 @@ DLog_Columns<char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned___
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,ulong64 param_3,char *param_4,char *param_5,
-          char *param_6,char *param_7,char *param_8,char *param_9,char *param_10,char *param_11,
-          char *param_12,ulong64 param_13,char *param_14,ulong64 param_15)
+          (DLogContext *context,char *name,ulong64 value,char *<args_0>,char *<args_1>,
+          char *<args_2>,char *<args_3>,char *<args_4>,char *<args_5>,char *<args_6>,char *<args_7>,
+          char *<args_8>,ulong64 <args_9>,char *<args_10>,ulong64 <args_11>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt64(param_1,param_2,param_3);
+  bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_String(param_1,param_8,param_9,false);
+        bVar1 = DLog_String(context,<args_4>,<args_5>,false);
         if (bVar1) {
-          bVar1 = DLog_String(param_1,param_10,param_11,false);
+          bVar1 = DLog_String(context,<args_6>,<args_7>,false);
           if (bVar1) {
-            bVar1 = DLog_UInt64(param_1,param_12,param_13);
+            bVar1 = DLog_UInt64(context,<args_8>,<args_9>);
             if (bVar1) {
-              bVar1 = DLog_UInt64(param_1,param_14,param_15);
+              bVar1 = DLog_UInt64(context,<args_10>,<args_11>);
               if (bVar1) {
                 return true;
               }
@@ -1657,29 +1658,29 @@ DLog_Columns<unsigned___int64,char_const_*,char_const_*,char_const_*,char_const_
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,unsigned___int64,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,ulong64 param_3,char *param_4,ulong64 param_5,
-          char *param_6,char *param_7,char *param_8,char *param_9,char *param_10,char *param_11,
-          char *param_12,char *param_13,char *param_14,ulong64 param_15,char *param_16,
-          ulong64 param_17)
+          (DLogContext *context,char *name,ulong64 value,char *<args_0>,ulong64 <args_1>,
+          char *<args_2>,char *<args_3>,char *<args_4>,char *<args_5>,char *<args_6>,char *<args_7>,
+          char *<args_8>,char *<args_9>,char *<args_10>,ulong64 <args_11>,char *<args_12>,
+          ulong64 <args_13>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt64(param_1,param_2,param_3);
+  bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_String(param_1,param_8,param_9,false);
+        bVar1 = DLog_String(context,<args_4>,<args_5>,false);
         if (bVar1) {
-          bVar1 = DLog_String(param_1,param_10,param_11,false);
+          bVar1 = DLog_String(context,<args_6>,<args_7>,false);
           if (bVar1) {
-            bVar1 = DLog_String(param_1,param_12,param_13,false);
+            bVar1 = DLog_String(context,<args_8>,<args_9>,false);
             if (bVar1) {
-              bVar1 = DLog_UInt64(param_1,param_14,param_15);
+              bVar1 = DLog_UInt64(context,<args_10>,<args_11>);
               if (bVar1) {
-                bVar1 = DLog_UInt64(param_1,param_16,param_17);
+                bVar1 = DLog_UInt64(context,<args_12>,<args_13>);
                 if (bVar1) {
                   return true;
                 }
@@ -1698,31 +1699,31 @@ DLog_Columns<unsigned___int64,char_const_*,unsigned___int64,char_const_*,char_co
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,ulong64 param_3,char *param_4,ulong64 param_5,
-          char *param_6,ulong64 param_7,char *param_8,char *param_9,char *param_10,char *param_11,
-          char *param_12,char *param_13,char *param_14,char *param_15,char *param_16,
-          ulong64 param_17,char *param_18,ulong64 param_19)
+          (DLogContext *context,char *name,ulong64 value,char *<args_0>,ulong64 <args_1>,
+          char *<args_2>,ulong64 <args_3>,char *<args_4>,char *<args_5>,char *<args_6>,
+          char *<args_7>,char *<args_8>,char *<args_9>,char *<args_10>,char *<args_11>,
+          char *<args_12>,ulong64 <args_13>,char *<args_14>,ulong64 <args_15>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt64(param_1,param_2,param_3);
+  bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt64(param_1,param_6,param_7);
+      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_String(param_1,param_8,param_9,false);
+        bVar1 = DLog_String(context,<args_4>,<args_5>,false);
         if (bVar1) {
-          bVar1 = DLog_String(param_1,param_10,param_11,false);
+          bVar1 = DLog_String(context,<args_6>,<args_7>,false);
           if (bVar1) {
-            bVar1 = DLog_String(param_1,param_12,param_13,false);
+            bVar1 = DLog_String(context,<args_8>,<args_9>,false);
             if (bVar1) {
-              bVar1 = DLog_String(param_1,param_14,param_15,false);
+              bVar1 = DLog_String(context,<args_10>,<args_11>,false);
               if (bVar1) {
-                bVar1 = DLog_UInt64(param_1,param_16,param_17);
+                bVar1 = DLog_UInt64(context,<args_12>,<args_13>);
                 if (bVar1) {
-                  bVar1 = DLog_UInt64(param_1,param_18,param_19);
+                  bVar1 = DLog_UInt64(context,<args_14>,<args_15>);
                   if (bVar1) {
                     return true;
                   }
@@ -1778,32 +1779,32 @@ void __thiscall OnlineMatchmakerOmniscient::CancelStartGame(OnlineMatchmakerOmni
 
 bool __cdecl
 DLog_Event<char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-          (DLogContext *param_1,char *param_2,char *param_3,ulong64 param_4,char *param_5,
-          ulong64 param_6,char *param_7,ulong64 param_8,char *param_9,char *param_10,char *param_11,
-          char *param_12,char *param_13,char *param_14,char *param_15,char *param_16,char *param_17,
-          ulong64 param_18,char *param_19,ulong64 param_20)
+          (DLogContext *context,char *name,char *<args_0>,ulong64 <args_1>,char *<args_2>,
+          ulong64 <args_3>,char *<args_4>,ulong64 <args_5>,char *<args_6>,char *<args_7>,
+          char *<args_8>,char *<args_9>,char *<args_10>,char *<args_11>,char *<args_12>,
+          char *<args_13>,char *<args_14>,ulong64 <args_15>,char *<args_16>,ulong64 <args_17>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((((bVar1) && (bVar1 = DLog_UInt64(param_1,param_3,param_4), bVar1)) &&
-          (bVar1 = DLog_UInt64(param_1,param_5,param_6), bVar1)) &&
-         ((bVar1 = DLog_UInt64(param_1,param_7,param_8), bVar1 &&
-          (bVar1 = DLog_String(param_1,param_9,param_10,false), bVar1)))) &&
-        ((bVar1 = DLog_String(param_1,param_11,param_12,false), bVar1 &&
-         ((bVar1 = DLog_String(param_1,param_13,param_14,false), bVar1 &&
-          (bVar1 = DLog_String(param_1,param_15,param_16,false), bVar1)))))) &&
-       ((bVar1 = DLog_UInt64(param_1,param_17,param_18), bVar1 &&
-        (bVar1 = DLog_UInt64(param_1,param_19,param_20), bVar1)))) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((((bVar1) && (bVar1 = DLog_UInt64(context,<args_0>,<args_1>), bVar1)) &&
+          (bVar1 = DLog_UInt64(context,<args_2>,<args_3>), bVar1)) &&
+         ((bVar1 = DLog_UInt64(context,<args_4>,<args_5>), bVar1 &&
+          (bVar1 = DLog_String(context,<args_6>,<args_7>,false), bVar1)))) &&
+        ((bVar1 = DLog_String(context,<args_8>,<args_9>,false), bVar1 &&
+         ((bVar1 = DLog_String(context,<args_10>,<args_11>,false), bVar1 &&
+          (bVar1 = DLog_String(context,<args_12>,<args_13>,false), bVar1)))))) &&
+       ((bVar1 = DLog_UInt64(context,<args_14>,<args_15>), bVar1 &&
+        (bVar1 = DLog_UInt64(context,<args_16>,<args_17>), bVar1)))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -2002,13 +2003,13 @@ OnlineMatchmakerOmniscient::HasDemonwareAckedGameStart(OnlineMatchmakerOmniscien
 // 140E0F2A0  StartGame  (online/online_matchmaker.cpp:620)
 
 void __thiscall
-OnlineMatchmakerOmniscient::StartGame(OnlineMatchmakerOmniscient *this,char *param_1,char *param_2)
+OnlineMatchmakerOmniscient::StartGame(OnlineMatchmakerOmniscient *this,char *map,char *mode)
 
 {
   bool bVar1;
   
-  Core_strcpy((this->m_lobbyData).m_mapName,0x18,param_1);
-  Core_strcpy((this->m_lobbyData).m_modeName,0x10,param_2);
+  Core_strcpy((this->m_lobbyData).m_mapName,0x18,map);
+  Core_strcpy((this->m_lobbyData).m_modeName,0x10,mode);
   bVar1 = (this->m_lobbyData).m_shouldBackfill_JIP;
   (this->m_lobbyData).m_isGameInProgress = true;
   (this->m_lobbyData).m_gameLobbyInFinalCountdown = false;
@@ -2047,7 +2048,7 @@ void __thiscall OnlineMatchmakerOmniscient::EndGame(OnlineMatchmakerOmniscient *
   uint *puVar1;
   dvar_t *pdVar2;
   dvar_t *pdVar3;
-  PartyData *pPVar4;
+  PartyData *party;
   
   Log(this,"EndGame","",(char *)0x0,(char *)0x0,0);
   Com_Printf(0x20019,"[MM] %s\n");
@@ -2084,8 +2085,8 @@ void __thiscall OnlineMatchmakerOmniscient::EndGame(OnlineMatchmakerOmniscient *
       if (((pdVar3->current).enabled == false) ||
          ((this->m_mmingData).m_requestGameLobbyRemainIntact == false)) {
         SetLobbyState(this,eDISBAND_LOBBY);
-        pPVar4 = Lobby_GetPartyData();
-        Party_SetDisbandAfterRound(pPVar4);
+        party = Lobby_GetPartyData();
+        Party_SetDisbandAfterRound(party);
       }
       else {
         Com_Printf(0x19,"[MM] %s - Game wants to keep lobby together, will NOT break up lobby.\n");
@@ -2186,7 +2187,7 @@ bool __thiscall OnlineMatchmakerOmniscient::IsActive(OnlineMatchmakerOmniscient 
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
-  PartyData *pPVar4;
+  PartyData *party;
   
   pdVar1 = DVARBOOL_onlinegame;
   if (DVARBOOL_onlinegame == (dvar_t *)0x0) {
@@ -2200,8 +2201,8 @@ bool __thiscall OnlineMatchmakerOmniscient::IsActive(OnlineMatchmakerOmniscient 
   }
   bVar2 = Live_IsInRestrictedMatchmakingGame();
   if (!bVar2) {
-    pPVar4 = Lobby_GetPartyData();
-    iVar3 = Party_PrivateMatchmakingAllowed(pPVar4);
+    party = Lobby_GetPartyData();
+    iVar3 = Party_PrivateMatchmakingAllowed(party);
     if (iVar3 == 0) {
       return false;
     }
@@ -2282,7 +2283,7 @@ bool __thiscall OnlineMatchmakerOmniscient::IsShuttingDown(OnlineMatchmakerOmnis
 
 bool __thiscall
 OnlineMatchmakerOmniscient::IsPlayerAllowedToJoin
-          (OnlineMatchmakerOmniscient *this,XUID param_1,int param_2)
+          (OnlineMatchmakerOmniscient *this,XUID xuid,int numAdditionalSlotsRequired)
 
 {
   bool bVar1;
@@ -2299,7 +2300,7 @@ OnlineMatchmakerOmniscient::IsPlayerAllowedToJoin
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
   if ((this->m_state == eSTARTED_MATCHMAKING) && (this->m_lobbyState - eCREATING_LOBBY < 6)) {
-    local_res10[0].m_id = param_1.m_id;
+    local_res10[0].m_id = xuid.m_id;
     bVar1 = FindPlayer(this,local_res10,&local_58);
     if (bVar1) {
       if (local_58.mp_node == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
@@ -2308,7 +2309,7 @@ OnlineMatchmakerOmniscient::IsPlayerAllowedToJoin
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
       if ((((local_58.mp_node)->m_data).m_queuedMemberStatus - eWONT_CONNECT < 2) ||
-         (((local_58.mp_node)->m_data).m_additionalSlotsRequested < param_2)) {
+         (((local_58.mp_node)->m_data).m_additionalSlotsRequested < numAdditionalSlotsRequired)) {
         local_50 = "eUNACKNOWLEDGED";
         local_48 = "eMAY_CONNECT";
         local_40 = "eCONNECTED";
@@ -2343,12 +2344,12 @@ OnlineMatchmakerOmniscient::IsPlayerAllowedToJoin
 // 140E03A40  IsPlayerAllowedToJoin  (online/online_matchmaker.cpp:854)
 
 bool __thiscall
-OnlineMatchmakerOmniscient::IsPlayerAllowedToJoin(OnlineMatchmakerOmniscient *this,XUID param_1)
+OnlineMatchmakerOmniscient::IsPlayerAllowedToJoin(OnlineMatchmakerOmniscient *this,XUID xuid)
 
 {
   bool bVar1;
   
-  bVar1 = IsPlayerAllowedToJoin(this,param_1,0);
+  bVar1 = IsPlayerAllowedToJoin(this,xuid,0);
   return bVar1;
 }
 
@@ -2357,12 +2358,12 @@ OnlineMatchmakerOmniscient::IsPlayerAllowedToJoin(OnlineMatchmakerOmniscient *th
 
 bool __thiscall
 OnlineMatchmakerOmniscient::IsSplitscreenPlayerAllowedToJoin
-          (OnlineMatchmakerOmniscient *this,XUID param_1)
+          (OnlineMatchmakerOmniscient *this,XUID primaryPlayerXuid)
 
 {
   bool bVar1;
   
-  bVar1 = IsPlayerAllowedToJoin(this,param_1,1);
+  bVar1 = IsPlayerAllowedToJoin(this,primaryPlayerXuid,1);
   return bVar1;
 }
 
@@ -2373,7 +2374,7 @@ OnlineMatchmakerOmniscient::IsSplitscreenPlayerAllowedToJoin
 
 void __thiscall
 OnlineMatchmakerOmniscient::SetPartyPotentiallyJoining
-          (OnlineMatchmakerOmniscient *this,XUID param_1)
+          (OnlineMatchmakerOmniscient *this,XUID partyHostXuid)
 
 {
   undefined1 *puVar1;
@@ -2382,7 +2383,7 @@ OnlineMatchmakerOmniscient::SetPartyPotentiallyJoining
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
   local_res18 [2];
   
-  local_res10.m_id = param_1.m_id;
+  local_res10.m_id = partyHostXuid.m_id;
   bVar2 = FindPlayer(this,&local_res10,local_res18);
   if (bVar2) {
     if (local_res18[0].mp_node == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
@@ -2438,7 +2439,7 @@ OnlineMatchmakerOmniscient::SetPartyPotentiallyJoining
 
 void __thiscall
 OnlineMatchmakerOmniscient::SetPlayerPotentiallyJoining
-          (OnlineMatchmakerOmniscient *this,Player *param_1)
+          (OnlineMatchmakerOmniscient *this,Player *outplayer)
 
 {
   int iVar1;
@@ -2451,8 +2452,8 @@ OnlineMatchmakerOmniscient::SetPlayerPotentiallyJoining
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x379,
                        ASSERT_TYPE_SANITY,"( m_lobbyData.m_amITheLobbyHost )","%s");
   }
-  if ((param_1->m_currentMemberStatus == eMAY_CONNECT) ||
-     (param_1->m_queuedMemberStatus == eMAY_CONNECT)) {
+  if ((outplayer->m_currentMemberStatus == eMAY_CONNECT) ||
+     (outplayer->m_queuedMemberStatus == eMAY_CONNECT)) {
     if (DVARINT_online_matchmaking_initial_connect_timeout_ms == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -2461,8 +2462,8 @@ OnlineMatchmakerOmniscient::SetPlayerPotentiallyJoining
     Dvar_CheckFrontendServerThread(DVARINT_online_matchmaking_initial_connect_timeout_ms);
     iVar1 = (pdVar2->current).integer;
     iVar3 = Sys_Milliseconds();
-    param_1->m_timeUntilWontConnect_ms = iVar1 + iVar3;
-    XUID::ToString(&param_1->m_userId);
+    outplayer->m_timeUntilWontConnect_ms = iVar1 + iVar3;
+    XUID::ToString(&outplayer->m_userId);
     Com_Printf(0x19,"[MM] %s player %s, setting m_timeUntilWontConnect_ms to %i\n");
   }
   return;
@@ -2473,8 +2474,7 @@ OnlineMatchmakerOmniscient::SetPlayerPotentiallyJoining
 
 /* WARNING: Enum "SessionStatus": Some values do not have unique names */
 
-bool __thiscall
-OnlineMatchmakerOmniscient::IsPaidUser(OnlineMatchmakerOmniscient *this,XUID param_1)
+bool __thiscall OnlineMatchmakerOmniscient::IsPaidUser(OnlineMatchmakerOmniscient *this,XUID xuid)
 
 {
   bool bVar1;
@@ -2482,7 +2482,7 @@ OnlineMatchmakerOmniscient::IsPaidUser(OnlineMatchmakerOmniscient *this,XUID par
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>_const_,OnlineMatchmakerOmniscient::Player_const_*,OnlineMatchmakerOmniscient::Player_const_&>
   local_res18 [2];
   
-  local_res10.m_id = param_1.m_id;
+  local_res10.m_id = xuid.m_id;
   bVar1 = FindPlayer(this,&local_res10,local_res18);
   if (!bVar1) {
     XUID::ToDevString(&local_res10);
@@ -2637,7 +2637,7 @@ int __thiscall OnlineMatchmakerOmniscient::GetPlaylistVersion(OnlineMatchmakerOm
 // 140E01080  GetMapWeight  (online/online_matchmaker.cpp:1010)
 
 float __thiscall
-OnlineMatchmakerOmniscient::GetMapWeight(OnlineMatchmakerOmniscient *this,int param_1)
+OnlineMatchmakerOmniscient::GetMapWeight(OnlineMatchmakerOmniscient *this,int map_index)
 
 {
   MapWeightEntry *pMVar1;
@@ -2648,7 +2648,7 @@ OnlineMatchmakerOmniscient::GetMapWeight(OnlineMatchmakerOmniscient *this,int pa
   pMVar1 = (this->m_lobbyData).m_mapWeights;
   uVar3 = uVar2;
   do {
-    if (pMVar1->mapIndex == param_1) {
+    if (pMVar1->mapIndex == map_index) {
       return (this->m_lobbyData).m_mapWeights[(int)uVar3].mapWeight;
     }
     uVar3 = (ulonglong)((int)uVar3 + 1);
@@ -2671,10 +2671,10 @@ ulong64 __thiscall OnlineMatchmakerOmniscient::GetUpdateId(OnlineMatchmakerOmnis
 // 140E0F0B0  SetTournamentID  (online/online_matchmaker.cpp:1031)
 
 void __thiscall
-OnlineMatchmakerOmniscient::SetTournamentID(OnlineMatchmakerOmniscient *this,ulong64 param_1)
+OnlineMatchmakerOmniscient::SetTournamentID(OnlineMatchmakerOmniscient *this,ulong64 tournamentID)
 
 {
-  (this->m_lobbyData).m_tournamentID = param_1;
+  (this->m_lobbyData).m_tournamentID = tournamentID;
   return;
 }
 
@@ -2779,43 +2779,43 @@ OnlineMatchmakerOmniscient::GetPrivateMatchId(OnlineMatchmakerOmniscient *this)
 
 void __thiscall
 OnlineMatchmakerOmniscient::SetPlayerState
-          (OnlineMatchmakerOmniscient *this,Player *param_1,PlayerState param_2)
+          (OnlineMatchmakerOmniscient *this,Player *outplayer,PlayerState state)
 
 {
-  PlayerState PVar1;
-  dvar_t *pdVar2;
-  char *pcVar3;
+  PlayerState playerState;
+  dvar_t *pdVar1;
+  char *msg_string;
   
-  pdVar2 = DVARBOOL_online_matchmaking_reduce_print_spam;
-  if (param_2 != param_1->m_state) {
+  pdVar1 = DVARBOOL_online_matchmaking_reduce_print_spam;
+  if (state != outplayer->m_state) {
     if (DVARBOOL_online_matchmaking_reduce_print_spam == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_reduce_print_spam);
-    if ((pdVar2->current).enabled == false) {
-      PVar1 = param_1->m_state;
-      XUID::ToDevString(&param_1->m_userId);
-      GetPlayerStateString(this,param_2);
-      GetPlayerStateString(this,PVar1);
+    if ((pdVar1->current).enabled == false) {
+      playerState = outplayer->m_state;
+      XUID::ToDevString(&outplayer->m_userId);
+      GetPlayerStateString(this,state);
+      GetPlayerStateString(this,playerState);
       Com_Printf(0x19,"[MM] %s for player %s current state = %s (%d) new state = %s (%d).\n");
     }
-    pdVar2 = DVARBOOL_online_matchmaking_reduce_print_spam;
+    pdVar1 = DVARBOOL_online_matchmaking_reduce_print_spam;
     if (DVARBOOL_online_matchmaking_reduce_print_spam == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_reduce_print_spam);
-    if ((pdVar2->current).enabled == false) {
-      GetPlayerStateString(this,param_1->m_state);
-      XUID::ToString(&param_1->m_userId);
-      GetPlayerStateString(this,param_2);
-      pcVar3 = va("{ \"player\": \"%s\",\"current_state\":\"%s\",\"new_state\":\"%s\"}");
-      Log(this,"SetPlayerState",pcVar3,(char *)0x0,(char *)0x0,0);
+    if ((pdVar1->current).enabled == false) {
+      GetPlayerStateString(this,outplayer->m_state);
+      XUID::ToString(&outplayer->m_userId);
+      GetPlayerStateString(this,state);
+      msg_string = ::va("{ \"player\": \"%s\",\"current_state\":\"%s\",\"new_state\":\"%s\"}");
+      Log(this,"SetPlayerState",msg_string,(char *)0x0,(char *)0x0,0);
     }
-    param_1->m_state = param_2;
+    outplayer->m_state = state;
   }
   return;
 }
@@ -2829,16 +2829,16 @@ OnlineMatchmakerOmniscient::SetPlayerState
 
 void __thiscall
 OnlineMatchmakerOmniscient::SetPlayerQueuedStatus
-          (OnlineMatchmakerOmniscient *this,Player *param_1,MemberStatus param_2)
+          (OnlineMatchmakerOmniscient *this,Player *outplayer,MemberStatus newStatus)
 
 {
   dvar_t *pdVar1;
-  char *pcVar2;
-  ulong64 uVar3;
+  char *msg_string;
+  ulong64 uVar2;
   
-  if (param_2 != param_1->m_queuedMemberStatus) {
-    if ((param_1->m_currentMemberStatus == eCONNECTED) && (param_2 == eMAY_CONNECT)) {
-      XUID::ToDevString(&param_1->m_userId);
+  if (newStatus != outplayer->m_queuedMemberStatus) {
+    if ((outplayer->m_currentMemberStatus == eCONNECTED) && (newStatus == eMAY_CONNECT)) {
+      XUID::ToDevString(&outplayer->m_userId);
       Com_PrintWarning(0x19,
                        "[MM] %s Invalid status transition for player %s queued status = %s current status = %s new queued status = %s.\n"
                       );
@@ -2851,7 +2851,7 @@ OnlineMatchmakerOmniscient::SetPlayerQueuedStatus
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_reduce_print_spam);
     if ((pdVar1->current).enabled == false) {
-      XUID::ToDevString(&param_1->m_userId);
+      XUID::ToDevString(&outplayer->m_userId);
       Com_Printf(0x19,
                  "[MM] %s for player %s queued status = %s current status = %s new queued status = %s.\n"
                 );
@@ -2864,15 +2864,15 @@ OnlineMatchmakerOmniscient::SetPlayerQueuedStatus
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_reduce_print_spam);
     if ((pdVar1->current).enabled == false) {
-      XUID::ToString(&param_1->m_userId);
-      pcVar2 = va(
-                 "{ \"player\": \"%s\",\"current_queued_status\":\"%s\",\"current_status\":\"%s\",\"new_queued_status\":\"%s\"}"
-                 );
-      Log(this,"SetPlayerQueuedStatus",pcVar2,(char *)0x0,(char *)0x0,0);
+      XUID::ToString(&outplayer->m_userId);
+      msg_string = ::va(
+                       "{ \"player\": \"%s\",\"current_queued_status\":\"%s\",\"current_status\":\"%s\",\"new_queued_status\":\"%s\"}"
+                       );
+      Log(this,"SetPlayerQueuedStatus",msg_string,(char *)0x0,(char *)0x0,0);
     }
-    param_1->m_queuedMemberStatus = param_2;
-    uVar3 = Sys_Microseconds();
-    param_1->m_lastStateSyncTime = uVar3;
+    outplayer->m_queuedMemberStatus = newStatus;
+    uVar2 = Sys_Microseconds();
+    outplayer->m_lastStateSyncTime = uVar2;
   }
   return;
 }
@@ -2886,14 +2886,14 @@ OnlineMatchmakerOmniscient::SetPlayerQueuedStatus
 
 void __thiscall
 OnlineMatchmakerOmniscient::SetPlayerCurrentStatus
-          (OnlineMatchmakerOmniscient *this,Player *param_1,MemberStatus param_2)
+          (OnlineMatchmakerOmniscient *this,Player *outplayer,MemberStatus newStatus)
 
 {
   dvar_t *pdVar1;
-  char *pcVar2;
+  char *msg_string;
   
   pdVar1 = DVARBOOL_online_matchmaking_reduce_print_spam;
-  if (param_2 != param_1->m_currentMemberStatus) {
+  if (newStatus != outplayer->m_currentMemberStatus) {
     if (DVARBOOL_online_matchmaking_reduce_print_spam == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -2901,17 +2901,17 @@ OnlineMatchmakerOmniscient::SetPlayerCurrentStatus
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_reduce_print_spam);
     if ((pdVar1->current).enabled == false) {
-      XUID::ToDevString(&param_1->m_userId);
+      XUID::ToDevString(&outplayer->m_userId);
       Com_Printf(0x19,
                  "[MM] %s for player %s queued status = %s current status = %s new current status = %s.\n"
                 );
     }
-    XUID::ToString(&param_1->m_userId);
-    pcVar2 = va(
-               "{ \"player\": \"%s\",\"current_queued_status\":\"%s\",\"current_status\":\"%s\",\"new_current_status\":\"%s\"}"
-               );
-    Log(this,"SetPlayerCurrentStatus",pcVar2,(char *)0x0,(char *)0x0,0);
-    param_1->m_currentMemberStatus = param_2;
+    XUID::ToString(&outplayer->m_userId);
+    msg_string = ::va(
+                     "{ \"player\": \"%s\",\"current_queued_status\":\"%s\",\"current_status\":\"%s\",\"new_current_status\":\"%s\"}"
+                     );
+    Log(this,"SetPlayerCurrentStatus",msg_string,(char *)0x0,(char *)0x0,0);
+    outplayer->m_currentMemberStatus = newStatus;
   }
   return;
 }
@@ -2921,20 +2921,20 @@ OnlineMatchmakerOmniscient::SetPlayerCurrentStatus
 
 void __thiscall
 OnlineMatchmakerOmniscient::SetState
-          (OnlineMatchmakerOmniscient *this,MatchmakerOmniscientState param_1)
+          (OnlineMatchmakerOmniscient *this,MatchmakerOmniscientState newState)
 
 {
-  char *pcVar1;
+  char *msg_string;
   
-  if (param_1 != this->m_state) {
-    GetStateString(this,param_1);
+  if (newState != this->m_state) {
+    GetStateString(this,newState);
     GetStateString(this,this->m_state);
     Com_Printf(0x19,"[MM] %s current state = %s (%d) new state = %s (%d).\n");
-    GetStateString(this,param_1);
+    GetStateString(this,newState);
     GetStateString(this,this->m_state);
-    pcVar1 = va("{ \"current_state\":\"%s\",\"new_state\":\"%s\"}");
-    Log(this,"SetState",pcVar1,(char *)0x0,(char *)0x0,0);
-    this->m_state = param_1;
+    msg_string = ::va("{ \"current_state\":\"%s\",\"new_state\":\"%s\"}");
+    Log(this,"SetState",msg_string,(char *)0x0,(char *)0x0,0);
+    this->m_state = newState;
   }
   return;
 }
@@ -2944,21 +2944,21 @@ OnlineMatchmakerOmniscient::SetState
 
 void __thiscall
 OnlineMatchmakerOmniscient::SetLobbyState
-          (OnlineMatchmakerOmniscient *this,MatchmakerLobbyState param_1)
+          (OnlineMatchmakerOmniscient *this,MatchmakerLobbyState newState)
 
 {
-  MatchmakerLobbyState MVar1;
-  char *pcVar2;
+  MatchmakerLobbyState state;
+  char *msg_string;
   
-  MVar1 = this->m_lobbyState;
-  if (param_1 != MVar1) {
-    GetLobbyStateString(this,param_1);
-    GetLobbyStateString(this,MVar1);
+  state = this->m_lobbyState;
+  if (newState != state) {
+    GetLobbyStateString(this,newState);
+    GetLobbyStateString(this,state);
     Com_Printf(0x19,"[MM] %s current state = %s (%d) new state = %s (%d).\n");
     GetLobbyStateString(this,this->m_lobbyState);
-    pcVar2 = va("{ \"current_state\":\"%s\",\"new_state\":\"%s\"}");
-    Log(this,"SetLobbyState",pcVar2,(char *)0x0,(char *)0x0,0);
-    this->m_lobbyState = param_1;
+    msg_string = ::va("{ \"current_state\":\"%s\",\"new_state\":\"%s\"}");
+    Log(this,"SetLobbyState",msg_string,(char *)0x0,(char *)0x0,0);
+    this->m_lobbyState = newState;
   }
   return;
 }
@@ -2970,12 +2970,12 @@ void __thiscall OnlineMatchmakerOmniscient::ResetLobby(OnlineMatchmakerOmniscien
 
 {
   MatchmakerLobbyState MVar1;
-  char *pcVar2;
+  char *msg_string;
   
   GetLobbyStateString(this,this->m_lobbyState);
   GetStateString(this,this->m_state);
-  pcVar2 = va("{\"state\"=\"%s\",\"lobbystate\"=\"%s\"}");
-  Log(this,"ResetLobby",pcVar2,(char *)0x0,(char *)0x0,0);
+  msg_string = ::va("{\"state\"=\"%s\",\"lobbystate\"=\"%s\"}");
+  Log(this,"ResetLobby",msg_string,(char *)0x0,(char *)0x0,0);
   MVar1 = this->m_lobbyState;
   (this->m_lobbyData).m_amITheLobbyHost = false;
   if (MVar1 != eDISBAND_LOBBY) {
@@ -3002,17 +3002,17 @@ void __thiscall OnlineMatchmakerOmniscient::ResetMatchmaking(OnlineMatchmakerOmn
   MatchmakerOmniscientState MVar1;
   undefined1 *puVar2;
   int iVar3;
-  char *pcVar4;
+  char *msg_string;
   TaskManager *this_00;
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
-  lVar5;
+  lVar4;
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
   local_res10;
   
   GetLobbyStateString(this,this->m_lobbyState);
   GetStateString(this,this->m_state);
-  pcVar4 = va("{\"state\"=\"%s\",\"lobbystate\"=\"%s\"}");
-  Log(this,"ResetMatchmaking",pcVar4,(char *)0x0,(char *)0x0,0);
+  msg_string = ::va("{\"state\"=\"%s\",\"lobbystate\"=\"%s\"}");
+  Log(this,"ResetMatchmaking",msg_string,(char *)0x0,(char *)0x0,0);
   this_00 = TaskManager::GetInstance();
   TaskManager::CancelTaskById(this_00,this->m_outstandingTaskId);
   MVar1 = this->m_state;
@@ -3033,8 +3033,8 @@ void __thiscall OnlineMatchmakerOmniscient::ResetMatchmaking(OnlineMatchmakerOmn
         iVar3 = Party_FindMemberByXUID_AllowNotPresent
                           (&g_partyData,(XUID)*(ulong64 *)(puVar2 + 0x68));
         if (iVar3 < 0) {
-          lVar5 = ErasePlayer(this,&local_res10);
-          puVar2 = (undefined1 *)(lVar5.mp_node)->_padding_;
+          lVar4 = ErasePlayer(this,&local_res10);
+          puVar2 = (undefined1 *)(lVar4.mp_node)->_padding_;
         }
         else {
           puVar2 = *(undefined1 **)(puVar2 + 8);
@@ -3158,21 +3158,22 @@ void __thiscall OnlineMatchmakerOmniscient::ResetLobbyData(OnlineMatchmakerOmnis
 void __thiscall
 OnlineMatchmakerOmniscient::SetCallbacks
           (OnlineMatchmakerOmniscient *this,
-          _func___cdecl_void_ulong64_XSESSION_INFO_ptr_bool *param_1,
-          _func___cdecl_void_ulong64_XUID_XSESSION_INFO_ptr_bool *param_2,
-          _func___cdecl_void_ulong64 *param_3,_func___cdecl_void_ulong64 *param_4,
-          _func___cdecl_void *param_5,_func___cdecl_void_XUID_ulong64_bool *param_6,
-          _func___cdecl_bool_XUID *param_7,void *param_8)
+          _func___cdecl_void_ulong64_XSESSION_INFO_ptr_bool *createCallback,
+          _func___cdecl_void_ulong64_XUID_XSESSION_INFO_ptr_bool *joinCallback,
+          _func___cdecl_void_ulong64 *lobbyUpdatedCallback,
+          _func___cdecl_void_ulong64 *lobbyDisbandedCallback,_func___cdecl_void *failureCallback,
+          _func___cdecl_void_XUID_ulong64_bool *tokenUpdateCallback,
+          _func___cdecl_bool_XUID *requestMatchmakingInfoCallback,void *data)
 
 {
-  (this->m_callbacks).m_lobbyDisbandedCallback = param_4;
-  (this->m_callbacks).m_failureCallback = param_5;
-  (this->m_callbacks).m_tokenUpdateCallback = param_6;
-  (this->m_callbacks).m_requestMatchmakingInfoCallback = param_7;
-  (this->m_callbacks).m_data = param_8;
-  (this->m_callbacks).m_createLobbyCallback = param_1;
-  (this->m_callbacks).m_joinLobbyCallback = param_2;
-  (this->m_callbacks).m_lobbyUpdatedCallback = param_3;
+  (this->m_callbacks).m_lobbyDisbandedCallback = lobbyDisbandedCallback;
+  (this->m_callbacks).m_failureCallback = failureCallback;
+  (this->m_callbacks).m_tokenUpdateCallback = tokenUpdateCallback;
+  (this->m_callbacks).m_requestMatchmakingInfoCallback = requestMatchmakingInfoCallback;
+  (this->m_callbacks).m_data = data;
+  (this->m_callbacks).m_createLobbyCallback = createCallback;
+  (this->m_callbacks).m_joinLobbyCallback = joinCallback;
+  (this->m_callbacks).m_lobbyUpdatedCallback = lobbyUpdatedCallback;
   return;
 }
 
@@ -3182,7 +3183,7 @@ OnlineMatchmakerOmniscient::SetCallbacks
 /* WARNING: Enum "SessionStatus": Some values do not have unique names */
 
 void __thiscall
-OnlineMatchmakerOmniscient::RemoteFailedToJoin(OnlineMatchmakerOmniscient *this,XUID param_1)
+OnlineMatchmakerOmniscient::RemoteFailedToJoin(OnlineMatchmakerOmniscient *this,XUID uid)
 
 {
   bool bVar1;
@@ -3191,7 +3192,7 @@ OnlineMatchmakerOmniscient::RemoteFailedToJoin(OnlineMatchmakerOmniscient *this,
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
   local_res20;
   
-  local_res10.m_id = param_1.m_id;
+  local_res10.m_id = uid.m_id;
   Log(this,"RemoteFailedToJoin","",(char *)0x0,(char *)0x0,0);
   bVar1 = XUID::IsValid(&local_res10);
   if (bVar1) {
@@ -3471,7 +3472,7 @@ switchD_140e098f7_default:
   (this->m_callbacks).m_callbackWasSuccessful[uVar9] = '\0';
   switch(uVar8) {
   case 1:
-    pcVar12 = va("{\"type\":\"eCREATE\",\"value\":\"%d\"}");
+    pcVar12 = ::va("{\"type\":\"eCREATE\",\"value\":\"%d\"}");
     Log(this,"PumpCallbacks",pcVar12,(char *)0x0,(char *)0x0,0);
     p_Var4 = (this->m_callbacks).m_createLobbyCallback;
     if (p_Var4 != (_func___cdecl_void_ulong64_XSESSION_INFO_ptr_bool *)0x0) {
@@ -3480,7 +3481,7 @@ switchD_140e098f7_default:
     }
     goto switchD_140e098f7_default;
   case 2:
-    pcVar12 = va("{\"type\":\"eJOINLOBBY\",\"value\":\"%d\"}");
+    pcVar12 = ::va("{\"type\":\"eJOINLOBBY\",\"value\":\"%d\"}");
     Log(this,"PumpCallbacks",pcVar12,(char *)0x0,(char *)0x0,0);
     p_Var5 = (this->m_callbacks).m_joinLobbyCallback;
     if (p_Var5 != (_func___cdecl_void_ulong64_XUID_XSESSION_INFO_ptr_bool *)0x0) {
@@ -3493,17 +3494,17 @@ switchD_140e098f7_default:
     }
     goto switchD_140e098f7_default;
   case 3:
-    pcVar12 = va("{\"type\":\"eLOBBYUPDATED\",\"value\":\"%d\"}");
+    pcVar12 = ::va("{\"type\":\"eLOBBYUPDATED\",\"value\":\"%d\"}");
     Log(this,"PumpCallbacks",pcVar12,(char *)0x0,(char *)0x0,0);
     p_Var10 = (this->m_callbacks).m_lobbyUpdatedCallback;
     break;
   case 4:
-    pcVar12 = va("{\"type\":\"eLOBBYDISBANDED\",\"value\":\"%d\"}");
+    pcVar12 = ::va("{\"type\":\"eLOBBYDISBANDED\",\"value\":\"%d\"}");
     Log(this,"PumpCallbacks",pcVar12,(char *)0x0,(char *)0x0,0);
     p_Var10 = (this->m_callbacks).m_lobbyDisbandedCallback;
     break;
   case 5:
-    pcVar12 = va("{\"type\":\"eINVITE\",\"value\":\"%d\"}");
+    pcVar12 = ::va("{\"type\":\"eINVITE\",\"value\":\"%d\"}");
     Log(this,"PumpCallbacks",pcVar12,(char *)0x0,(char *)0x0,0);
     p_Var6 = (this->m_callbacks).m_inviteCallback;
     if (p_Var6 != (_func___cdecl_void_tCallbackResult_ulong64_XSESSION_INFO_ptr_void_ptr *)0x0) {
@@ -3519,7 +3520,7 @@ switchD_140e098f7_default:
     (this->m_params).m_inviteLocalJoiningControllerIndex = -1;
     goto switchD_140e098f7_default;
   case 6:
-    pcVar12 = va("{\"type\":\"eFAILURE\",\"value\":\"%d\"}");
+    pcVar12 = ::va("{\"type\":\"eFAILURE\",\"value\":\"%d\"}");
     Log(this,"PumpCallbacks",pcVar12,(char *)0x0,(char *)0x0,0);
     p_Var7 = (this->m_callbacks).m_failureCallback;
     if (p_Var7 != (_func___cdecl_void *)0x0) {
@@ -3593,13 +3594,13 @@ void __thiscall OnlineMatchmakerOmniscient::RunWaitingForPlayers(OnlineMatchmake
 void __thiscall OnlineMatchmakerOmniscient::ResetInviteData(OnlineMatchmakerOmniscient *this)
 
 {
-  XUID XVar1;
+  XUID xuid;
   
   Com_Printf(0x19,"[MM] %s : Resetting all fields.\n");
   (this->m_callbacks).m_inviteCallback =
        (_func___cdecl_void_tCallbackResult_ulong64_XSESSION_INFO_ptr_void_ptr *)0x0;
-  XVar1 = XUID::NullXUID();
-  XUID::operator=(&(this->m_params).m_inviteClientAttemptingToJoinUID,(XUID *)XVar1.m_id);
+  xuid = XUID::NullXUID();
+  XUID::operator=(&(this->m_params).m_inviteClientAttemptingToJoinUID,(XUID *)xuid.m_id);
   (this->m_params).m_lobbyIdToJoin = 0;
   (this->m_params).m_inviteLocalJoiningControllerIndex = -1;
   return;
@@ -3760,7 +3761,7 @@ void __thiscall OnlineMatchmakerOmniscient::RunCancelMatchmaking(OnlineMatchmake
   bdReference<bdRemoteTask> bVar6;
   TaskManager *this_02;
   OnlineTimeSeriesLog *pOVar7;
-  char *pcVar8;
+  char *eventName;
   undefined8 *local_res8;
   TaskCreateResult local_70;
   undefined1 local_58 [40];
@@ -3831,16 +3832,16 @@ void __thiscall OnlineMatchmakerOmniscient::RunCancelMatchmaking(OnlineMatchmake
     if (bVar5) {
       SetState(this,eCANCELING_MATCHMAKING);
       pOVar7 = OnlineTimeSeriesLog::Get();
-      pcVar8 = "mming.cancelmatchmaking.initiate.count";
+      eventName = "mming.cancelmatchmaking.initiate.count";
       goto LAB_140e0c1bd;
     }
   }
   Com_PrintError(0x19,"[MM] %s : Failed to cancel. Remote task %s NULL.\n");
   SetState(this,eFAILURE);
   pOVar7 = OnlineTimeSeriesLog::Get();
-  pcVar8 = "mming.cancelmatchmaking.failure.count";
+  eventName = "mming.cancelmatchmaking.failure.count";
 LAB_140e0c1bd:
-  OnlineTimeSeriesLog::WriteEventCounter(pOVar7,pcVar8,1);
+  OnlineTimeSeriesLog::WriteEventCounter(pOVar7,eventName,1);
   local_30 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_28 = (_func___cdecl_void_GenericTask_ptr *)0x0;
   local_58._16_8_ = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
@@ -3896,7 +3897,7 @@ void __thiscall OnlineMatchmakerOmniscient::RunShutdownMatchmaking(OnlineMatchma
   bdReference<bdRemoteTask> bVar6;
   TaskManager *this_02;
   OnlineTimeSeriesLog *pOVar7;
-  char *pcVar8;
+  char *eventName;
   undefined8 *local_res8;
   TaskCreateResult local_70;
   undefined1 local_58 [40];
@@ -3972,16 +3973,16 @@ void __thiscall OnlineMatchmakerOmniscient::RunShutdownMatchmaking(OnlineMatchma
     if (bVar5) {
       SetState(this,eSHUTTING_DOWN_MATCHMAKING);
       pOVar7 = OnlineTimeSeriesLog::Get();
-      pcVar8 = "mming.shutdownmatchmaking.initiate.count";
+      eventName = "mming.shutdownmatchmaking.initiate.count";
       goto LAB_140e0cb6f;
     }
   }
   Com_PrintError(0x19,"[MM] %s : Failed to cancel. Remote task %s NULL.\n");
   SetState(this,eFAILURE);
   pOVar7 = OnlineTimeSeriesLog::Get();
-  pcVar8 = "mming.shutdownmatchmaking.failure.count";
+  eventName = "mming.shutdownmatchmaking.failure.count";
 LAB_140e0cb6f:
-  OnlineTimeSeriesLog::WriteEventCounter(pOVar7,pcVar8,1);
+  OnlineTimeSeriesLog::WriteEventCounter(pOVar7,eventName,1);
   local_30 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_28 = (_func___cdecl_void_GenericTask_ptr *)0x0;
   local_58._16_8_ = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
@@ -4137,7 +4138,7 @@ void __thiscall OnlineMatchmakerOmniscient::RunLobbyDisband(OnlineMatchmakerOmni
   bdReference<bdRemoteTask> bVar6;
   TaskManager *this_02;
   OnlineTimeSeriesLog *this_03;
-  char *pcVar7;
+  char *eventName;
   undefined8 *local_res8;
   TaskCreateResult local_70;
   undefined1 local_58 [40];
@@ -4203,16 +4204,16 @@ void __thiscall OnlineMatchmakerOmniscient::RunLobbyDisband(OnlineMatchmakerOmni
       this->m_outstandingTaskId = local_70.m_localTaskId;
       SetLobbyState(this,eDISBANDING_LOBBY);
       this_03 = OnlineTimeSeriesLog::Get();
-      pcVar7 = "mming.lobbyDisbanded.initiate.count";
+      eventName = "mming.lobbyDisbanded.initiate.count";
       goto LAB_140e0c6b9;
     }
   }
   Com_PrintError(0x19,"[MM] %s : Remote task %s NULL.\n");
   SetLobbyState(this,eFAILURE);
   this_03 = OnlineTimeSeriesLog::Get();
-  pcVar7 = "mming.lobbyDisbanded.failure.count";
+  eventName = "mming.lobbyDisbanded.failure.count";
 LAB_140e0c6b9:
-  OnlineTimeSeriesLog::WriteEventCounter(this_03,pcVar7,1);
+  OnlineTimeSeriesLog::WriteEventCounter(this_03,eventName,1);
   local_30 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_28 = (_func___cdecl_void_GenericTask_ptr *)0x0;
   local_58._16_8_ = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
@@ -4256,12 +4257,12 @@ void __thiscall OnlineMatchmakerOmniscient::RunLobbyFailure(OnlineMatchmakerOmni
 
 {
   MatchmakerLobbyState MVar1;
-  char *pcVar2;
+  char *msg_string;
   
   GetLobbyStateString(this,this->m_lobbyState);
   GetStateString(this,this->m_state);
-  pcVar2 = va("{\"state\"=\"%s\",\"lobbystate\"=\"%s\"}");
-  Log(this,"ResetLobby",pcVar2,(char *)0x0,(char *)0x0,0);
+  msg_string = ::va("{\"state\"=\"%s\",\"lobbystate\"=\"%s\"}");
+  Log(this,"ResetLobby",msg_string,(char *)0x0,(char *)0x0,0);
   MVar1 = this->m_lobbyState;
   (this->m_lobbyData).m_amITheLobbyHost = false;
   if (MVar1 != eDISBAND_LOBBY) {
@@ -4305,7 +4306,7 @@ bool __thiscall OnlineMatchmakerOmniscient::InitMatchmaking(OnlineMatchmakerOmni
   undefined1 *puVar1;
   bool bVar2;
   char *pcVar3;
-  ulong64 uVar4;
+  ulong64 value;
   undefined1 auStackY_1e8 [32];
   bdJSONSerializer local_1a8;
   char *local_88;
@@ -4339,8 +4340,8 @@ bool __thiscall OnlineMatchmakerOmniscient::InitMatchmaking(OnlineMatchmakerOmni
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      uVar4 = XUID::GetUniversalId((XUID *)(puVar1 + 0x68));
-      bdJSONSerializer::writeInt64(&local_1a8,"uid",uVar4,false);
+      value = XUID::GetUniversalId((XUID *)(puVar1 + 0x68));
+      bdJSONSerializer::writeInt64(&local_1a8,"uid",value,false);
       if (puVar1 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
@@ -4361,7 +4362,7 @@ bool __thiscall OnlineMatchmakerOmniscient::InitMatchmaking(OnlineMatchmakerOmni
       local_78 = "eCONNECTED";
       local_70 = "eWONT_CONNECT";
       local_68 = "eREADY_TO_REMOVE";
-      pcVar3 = va("q: %s c: %s s: %s state: %s");
+      pcVar3 = ::va("q: %s c: %s s: %s state: %s");
       bdJSONSerializer::writeString(&local_1a8,"state",pcVar3);
       bdJSONSerializer::writeEndObject(&local_1a8);
     }
@@ -4514,7 +4515,7 @@ OnlineMatchmakerOmniscient::PostMigrationNoLongerHost(OnlineMatchmakerOmniscient
 
 bool __thiscall
 OnlineMatchmakerOmniscient::WriteFiltersJSON
-          (OnlineMatchmakerOmniscient *this,bdJSONSerializer *param_1)
+          (OnlineMatchmakerOmniscient *this,bdJSONSerializer *jsonSerializer)
 
 {
   dvar_t *pdVar1;
@@ -4522,24 +4523,25 @@ OnlineMatchmakerOmniscient::WriteFiltersJSON
   bool bVar3;
   bool bVar4;
   bool bVar5;
-  uint uVar6;
+  uint value;
   undefined1 auStackY_e8 [32];
   char local_a8 [128];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_e8;
-  bVar2 = bdJSONSerializer::writeBeginObject(param_1,"filter");
-  bVar3 = bdJSONSerializer::writeString(param_1,"matchmaking_version","1.0");
-  bVar4 = bdJSONSerializer::writeInt32(param_1,"playlist_id",(this->m_params).m_playlistId,false);
-  uVar6 = GetProtocolVersion();
-  bVar5 = bdJSONSerializer::writeInt32(param_1,"netcode_version",uVar6,false);
+  bVar2 = bdJSONSerializer::writeBeginObject(jsonSerializer,"filter");
+  bVar3 = bdJSONSerializer::writeString(jsonSerializer,"matchmaking_version","1.0");
+  bVar4 = bdJSONSerializer::writeInt32
+                    (jsonSerializer,"playlist_id",(this->m_params).m_playlistId,false);
+  value = GetProtocolVersion();
+  bVar5 = bdJSONSerializer::writeInt32(jsonSerializer,"netcode_version",value,false);
   bVar5 = ((bVar2 && bVar3) && bVar4) && bVar5;
   bVar2 = Live_IsInGameBattlesGame();
   if (bVar2) {
     memset(local_a8,0,0x80);
     GameBattles_GetCurrentMatchId();
     Com_sprintf(local_a8,0x80,"%ugame_battles");
-    bVar2 = bdJSONSerializer::writeString(param_1,"online_matchmaking_restrict",local_a8);
+    bVar2 = bdJSONSerializer::writeString(jsonSerializer,"online_matchmaking_restrict",local_a8);
     bVar5 = bVar5 && bVar2;
   }
   if (DVARSTR_online_matchmaking_restrict != (dvar_t *)0x0) {
@@ -4554,13 +4556,13 @@ OnlineMatchmakerOmniscient::WriteFiltersJSON
       }
       Dvar_CheckFrontendServerThread(DVARSTR_online_matchmaking_restrict);
       bVar2 = bdJSONSerializer::writeString
-                        (param_1,"online_matchmaking_restrict",(pdVar1->current).string);
+                        (jsonSerializer,"online_matchmaking_restrict",(pdVar1->current).string);
       bVar5 = (bool)(bVar5 & bVar2);
     }
   }
   bVar2 = bdJSONSerializer::writeInt32
-                    (param_1,"playlist_version",(this->m_params).m_playlistVersion,false);
-  bVar3 = bdJSONSerializer::writeEndObject(param_1);
+                    (jsonSerializer,"playlist_version",(this->m_params).m_playlistVersion,false);
+  bVar3 = bdJSONSerializer::writeEndObject(jsonSerializer);
   return (bool)(bVar3 & bVar5 & bVar2);
 }
 
@@ -4572,7 +4574,7 @@ OnlineMatchmakerOmniscient::WriteFiltersJSON
 
 bool __thiscall
 OnlineMatchmakerOmniscient::SerializePlayerInfoDedicatedServerDetails
-          (OnlineMatchmakerOmniscient *this,bdJSONSerializer *param_1)
+          (OnlineMatchmakerOmniscient *this,bdJSONSerializer *json)
 
 {
   bool bVar1;
@@ -4581,10 +4583,10 @@ OnlineMatchmakerOmniscient::SerializePlayerInfoDedicatedServerDetails
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
-  bdJSONSerializer::writeBeginObject(param_1,"dedicated_server");
+  bdJSONSerializer::writeBeginObject(json,"dedicated_server");
   GetBuildName(this,local_118,0x100);
-  bVar1 = bdJSONSerializer::writeString(param_1,"build_name",local_118);
-  if ((bVar1) && (bVar1 = bdJSONSerializer::writeEndObject(param_1), bVar1)) {
+  bVar1 = bdJSONSerializer::writeString(json,"build_name",local_118);
+  if ((bVar1) && (bVar1 = bdJSONSerializer::writeEndObject(json), bVar1)) {
     return true;
   }
   return false;
@@ -4595,15 +4597,15 @@ OnlineMatchmakerOmniscient::SerializePlayerInfoDedicatedServerDetails
 
 bool __cdecl
 base64EncodeAndSerializeToJSON
-          (bdJSONSerializer *param_1,char *param_2,schar *param_3,uint param_4,char *param_5,
-          uint param_6)
+          (bdJSONSerializer *json,char *keyName,schar *data,uint dataSize,char *tempBase64Buf,
+          uint tempBase64BufSize)
 
 {
   bool bVar1;
   
-  memset(param_5,0,(ulonglong)param_6);
-  bdBase64::encode(param_3,param_4,param_5,param_6);
-  bVar1 = bdJSONSerializer::writeString(param_1,param_2,param_5);
+  memset(tempBase64Buf,0,(ulonglong)tempBase64BufSize);
+  bdBase64::encode(data,dataSize,tempBase64Buf,tempBase64BufSize);
+  bVar1 = bdJSONSerializer::writeString(json,keyName,tempBase64Buf);
   return bVar1;
 }
 
@@ -4615,43 +4617,42 @@ base64EncodeAndSerializeToJSON
 
 bool __thiscall
 OnlineMatchmakerOmniscient::SerializePlayerInfoListenServerDetails
-          (OnlineMatchmakerOmniscient *this,bdJSONSerializer *param_1,XNADDR *param_2)
+          (OnlineMatchmakerOmniscient *this,bdJSONSerializer *json,XNADDR *xnaddr)
 
 {
   bool bVar1;
   bool bVar2;
-  int iVar3;
-  bdSecurityID *pbVar4;
-  bdSecurityKey *pbVar5;
-  char *pcVar6;
+  int value;
+  bdSecurityID *src;
+  bdSecurityKey *src_00;
+  char *value_00;
   undefined1 auStack_b8 [32];
   char local_98 [128];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
-  bVar1 = bdJSONSerializer::writeBeginObject(param_1,"listen_server");
+  bVar1 = bdJSONSerializer::writeBeginObject(json,"listen_server");
   if (bVar1) {
     memset(local_98,0,0x72);
-    bdBase64::encode((schar *)param_2,0x54,local_98,0x72);
-    bVar1 = bdJSONSerializer::writeString(param_1,"local_address",local_98);
+    bdBase64::encode((schar *)xnaddr,0x54,local_98,0x72);
+    bVar1 = bdJSONSerializer::writeString(json,"local_address",local_98);
     if (bVar1) {
-      pbVar4 = XSESSION_INFO::GetSecurityId(&QosPayload::ms_qosPayload.m_session);
+      src = XSESSION_INFO::GetSecurityId(&QosPayload::ms_qosPayload.m_session);
       memset(local_98,0,0x72);
-      bdBase64::encode((schar *)pbVar4,8,local_98,0x72);
-      bVar1 = bdJSONSerializer::writeString(param_1,"security_id",local_98);
+      bdBase64::encode((schar *)src,8,local_98,0x72);
+      bVar1 = bdJSONSerializer::writeString(json,"security_id",local_98);
       if (bVar1) {
-        pbVar5 = XSESSION_INFO::GetSecurityKey(&QosPayload::ms_qosPayload.m_session);
+        src_00 = XSESSION_INFO::GetSecurityKey(&QosPayload::ms_qosPayload.m_session);
         memset(local_98,0,0x72);
-        bdBase64::encode((schar *)pbVar5,0x10,local_98,0x72);
-        bVar1 = bdJSONSerializer::writeString(param_1,"security_key",local_98);
+        bdBase64::encode((schar *)src_00,0x10,local_98,0x72);
+        bVar1 = bdJSONSerializer::writeString(json,"security_key",local_98);
         if (bVar1) {
-          iVar3 = Live_GetLocalNatType();
-          bVar1 = bdJSONSerializer::writeInt32(param_1,"nat",iVar3,false);
+          value = Live_GetLocalNatType();
+          bVar1 = bdJSONSerializer::writeInt32(json,"nat",value,false);
           if (bVar1) {
             bVar1 = Live_IsOnWifi();
-            bVar1 = bdJSONSerializer::writeBoolean(param_1,"wifi",bVar1);
-            if ((bVar1) && (bVar1 = bdJSONSerializer::writeInt32(param_1,"mb_ram",0,false), bVar1))
-            {
+            bVar1 = bdJSONSerializer::writeBoolean(json,"wifi",bVar1);
+            if ((bVar1) && (bVar1 = bdJSONSerializer::writeInt32(json,"mb_ram",0,false), bVar1)) {
               bVar1 = true;
               goto LAB_140e0d828;
             }
@@ -4667,10 +4668,10 @@ LAB_140e0d828:
     if (bVar1 == false) {
       return false;
     }
-    pcVar6 = NET_GetRelayDatacenter();
-    bVar1 = bdJSONSerializer::writeString(param_1,"relay_data_center",pcVar6);
+    value_00 = NET_GetRelayDatacenter();
+    bVar1 = bdJSONSerializer::writeString(json,"relay_data_center",value_00);
   }
-  if ((bVar1 != false) && (bVar1 = bdJSONSerializer::writeEndObject(param_1), bVar1)) {
+  if ((bVar1 != false) && (bVar1 = bdJSONSerializer::writeEndObject(json), bVar1)) {
     return true;
   }
   return false;
@@ -4681,30 +4682,30 @@ LAB_140e0d828:
 
 bool __thiscall
 OnlineMatchmakerOmniscient::SerializePlayerInfoGameState
-          (OnlineMatchmakerOmniscient *this,bdJSONSerializer *param_1)
+          (OnlineMatchmakerOmniscient *this,bdJSONSerializer *json)
 
 {
   bool bVar1;
   bool bVar2;
   int iVar3;
   uint uVar4;
-  char *pcVar5;
-  int iVar6;
+  char *value;
+  int index;
   
-  bVar1 = bdJSONSerializer::writeBeginObject(param_1,"game_state");
+  bVar1 = bdJSONSerializer::writeBeginObject(json,"game_state");
   iVar3 = Content_GetKnownContentPackCount();
-  if ((bVar1) && (bVar1 = bdJSONSerializer::writeBeginArray(param_1,"map_packs"), bVar1)) {
+  if ((bVar1) && (bVar1 = bdJSONSerializer::writeBeginArray(json,"map_packs"), bVar1)) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  iVar6 = 0;
+  index = 0;
   if (0 < iVar3) {
     do {
-      bVar2 = Content_ContentPackIsAvailable(iVar6);
+      bVar2 = Content_ContentPackIsAvailable(index);
       if (bVar2) {
-        uVar4 = Content_GetIndexedContentPackID(iVar6);
+        uVar4 = Content_GetIndexedContentPackID(index);
         if ((uVar4 & uVar4 - 1) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",
@@ -4713,36 +4714,36 @@ OnlineMatchmakerOmniscient::SerializePlayerInfoGameState
         }
         if ((int)uVar4 < 0x41) {
           if (uVar4 == 0x40) {
-            pcVar5 = "DLC_5";
+            value = "DLC_5";
           }
           else if (uVar4 == 2) {
-            pcVar5 = "MP_ORIGINAL_MAPS";
+            value = "MP_ORIGINAL_MAPS";
           }
           else if (uVar4 == 4) {
-            pcVar5 = "DLC_1";
+            value = "DLC_1";
           }
           else if (uVar4 == 8) {
-            pcVar5 = "DLC_2";
+            value = "DLC_2";
           }
           else if (uVar4 == 0x10) {
-            pcVar5 = "DLC_3";
+            value = "DLC_3";
           }
           else {
             if (uVar4 != 0x20) goto LAB_140e0d4fd;
-            pcVar5 = "DLC_4";
+            value = "DLC_4";
           }
         }
         else if (uVar4 == 0x80) {
-          pcVar5 = "DLC_6";
+          value = "DLC_6";
         }
         else if (uVar4 == 0x100) {
-          pcVar5 = "DLC_7";
+          value = "DLC_7";
         }
         else if (uVar4 == 0x200) {
-          pcVar5 = "DLC_8";
+          value = "DLC_8";
         }
         else if (uVar4 == 0x400) {
-          pcVar5 = "DLC_9";
+          value = "DLC_9";
         }
         else {
           if (uVar4 != 0x800) {
@@ -4751,10 +4752,10 @@ LAB_140e0d4fd:
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp"
                                ,0x1cf1,ASSERT_TYPE_ASSERT,"","Invalid content pack specified!");
           }
-          pcVar5 = "DLC_PREVIEW";
+          value = "DLC_PREVIEW";
         }
-        if (*pcVar5 != '\0') {
-          if ((bVar1) && (bVar1 = bdJSONSerializer::writeString(param_1,pcVar5), bVar1)) {
+        if (*value != '\0') {
+          if ((bVar1) && (bVar1 = bdJSONSerializer::writeString(json,value), bVar1)) {
             bVar1 = true;
           }
           else {
@@ -4762,11 +4763,11 @@ LAB_140e0d4fd:
           }
         }
       }
-      iVar6 = iVar6 + 1;
-    } while (iVar6 < iVar3);
+      index = index + 1;
+    } while (index < iVar3);
   }
-  if (((bVar1) && (bVar1 = bdJSONSerializer::writeEndArray(param_1), bVar1)) &&
-     (bVar1 = bdJSONSerializer::writeEndObject(param_1), bVar1)) {
+  if (((bVar1) && (bVar1 = bdJSONSerializer::writeEndArray(json), bVar1)) &&
+     (bVar1 = bdJSONSerializer::writeEndObject(json), bVar1)) {
     return true;
   }
   return false;
@@ -4777,19 +4778,19 @@ LAB_140e0d4fd:
 
 bool __thiscall
 OnlineMatchmakerOmniscient::SerializePlayerInfoHardware
-          (OnlineMatchmakerOmniscient *this,bdJSONSerializer *param_1)
+          (OnlineMatchmakerOmniscient *this,bdJSONSerializer *json)
 
 {
   bool bVar1;
   XB3ConsoleType XVar2;
-  char *pcVar3;
+  char *value;
   
   XVar2 = Sys_GetXB3ConsoleType();
-  pcVar3 = "xb1";
+  value = "xb1";
   if (XVar2 == XB3_CONSOLE_SCORPIO) {
-    pcVar3 = "xb1x";
+    value = "xb1x";
   }
-  bVar1 = bdJSONSerializer::writeString(param_1,"hardware",pcVar3);
+  bVar1 = bdJSONSerializer::writeString(json,"hardware",value);
   return bVar1;
 }
 
@@ -4803,17 +4804,16 @@ OnlineMatchmakerOmniscient::SerializePlayerInfoHardware
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-OnlineMatchmakerOmniscient::GetBuildName
-          (OnlineMatchmakerOmniscient *this,char *param_1,uint param_2)
+OnlineMatchmakerOmniscient::GetBuildName(OnlineMatchmakerOmniscient *this,char *buildName,uint len)
 
 {
   char cVar1;
-  ulonglong uVar2;
-  dvar_t *pdVar3;
-  int iVar4;
+  ulonglong size;
+  dvar_t *pdVar2;
+  int iVar3;
   DWServicesAccess *this_00;
+  char *pcVar4;
   char *pcVar5;
-  char *pcVar6;
   undefined1 auStackY_4f8 [32];
   char local_4b8 [128];
   char local_438;
@@ -4821,28 +4821,28 @@ OnlineMatchmakerOmniscient::GetBuildName
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_4f8;
-  uVar2 = (ulonglong)param_2;
+  size = (ulonglong)len;
   this_00 = DWServicesAccess::GetInstance();
-  pcVar5 = DWServicesAccess::GetEnvironmentString(this_00);
-  pdVar3 = DVARSTR_dedi_buildname_override;
-  cVar1 = *pcVar5;
+  pcVar4 = DWServicesAccess::GetEnvironmentString(this_00);
+  pdVar2 = DVARSTR_dedi_buildname_override;
+  cVar1 = *pcVar4;
   local_438 = (-((int)cVar1 - 0x41U < 0x1a) & 0x20U) + cVar1;
   if (cVar1 != '\0') {
-    pcVar6 = &local_438;
+    pcVar5 = &local_438;
     do {
-      cVar1 = pcVar6[(longlong)(pcVar5 + (1 - (longlong)&local_438))];
-      pcVar6 = pcVar6 + 1;
-      *pcVar6 = (-((int)cVar1 - 0x41U < 0x1a) & 0x20U) + cVar1;
+      cVar1 = pcVar5[(longlong)(pcVar4 + (1 - (longlong)&local_438))];
+      pcVar5 = pcVar5 + 1;
+      *pcVar5 = (-((int)cVar1 - 0x41U < 0x1a) & 0x20U) + cVar1;
     } while (cVar1 != '\0');
   }
   if (DVARSTR_dedi_buildname_override != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARSTR_dedi_buildname_override);
-    iVar4 = I_strcmp((pdVar3->current).string,"");
-    pdVar3 = DVARSTR_dedi_buildname_override;
-    if (iVar4 != 0) {
+    iVar3 = I_strcmp((pdVar2->current).string,"");
+    pdVar2 = DVARSTR_dedi_buildname_override;
+    if (iVar3 != 0) {
       if (DVARSTR_dedi_buildname_override != (dvar_t *)0x0) {
         Dvar_CheckFrontendServerThread(DVARSTR_dedi_buildname_override);
-        Core_strcpy(param_1,uVar2,(pdVar3->current).string);
+        Core_strcpy(buildName,size,(pdVar2->current).string);
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -4851,9 +4851,9 @@ OnlineMatchmakerOmniscient::GetBuildName
     }
   }
   GetProtocolVersion();
-  iVar4 = Com_sprintf(local_4b8,0x80,"%d@%u");
-  pdVar3 = DVARSTR_online_matchmaking_restrict;
-  if (iVar4 < 0) {
+  iVar3 = Com_sprintf(local_4b8,0x80,"%d@%u");
+  pdVar2 = DVARSTR_online_matchmaking_restrict;
+  if (iVar3 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x8f9,
                        ASSERT_TYPE_ASSERT,
@@ -4862,8 +4862,8 @@ OnlineMatchmakerOmniscient::GetBuildName
   }
   if (DVARSTR_online_matchmaking_restrict != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARSTR_online_matchmaking_restrict);
-    iVar4 = I_strcmp((pdVar3->current).string,"");
-    if (iVar4 != 0) {
+    iVar3 = I_strcmp((pdVar2->current).string,"");
+    if (iVar3 != 0) {
       if (DVARSTR_online_matchmaking_restrict == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
@@ -4871,29 +4871,29 @@ OnlineMatchmakerOmniscient::GetBuildName
                           );
       }
       Dvar_CheckFrontendServerThread(DVARSTR_online_matchmaking_restrict);
-      iVar4 = Com_sprintf(param_1,uVar2,"iw8-%s-%s-dev_%s-%s");
-      if (-1 < iVar4) {
+      iVar3 = Com_sprintf(buildName,size,"iw8-%s-%s-dev_%s-%s");
+      if (-1 < iVar3) {
         return;
       }
-      iVar4 = 0x908;
-      pcVar5 = 
+      iVar3 = 0x908;
+      pcVar4 = 
       "((Com_sprintf( buildName, len, \"iw8\" \"-%s-%s-dev_%s-%s\", platform, buildType, Dvar_GetString_Internal_DebugName( DVARSTR_online_matchmaking_restrict, \"online_matchmaking_restrict\" ), buildVersionString )) >= (0))"
       ;
       goto LAB_140e00143;
     }
   }
-  iVar4 = Com_sprintf(param_1,uVar2,"iw8-%s-%s-%s-%s");
-  if (-1 < iVar4) {
+  iVar3 = Com_sprintf(buildName,size,"iw8-%s-%s-%s-%s");
+  if (-1 < iVar3) {
     return;
   }
-  iVar4 = 0x90d;
-  pcVar5 = 
+  iVar3 = 0x90d;
+  pcVar4 = 
   "((Com_sprintf( buildName, len, \"iw8\" \"-%s-%s-%s-%s\", platform, buildType, environment, buildVersionString )) >= (0))"
   ;
 LAB_140e00143:
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",iVar4,
-                     ASSERT_TYPE_ASSERT,pcVar5,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",iVar3,
+                     ASSERT_TYPE_ASSERT,pcVar4,"%s");
 }
 
 
@@ -4932,34 +4932,34 @@ bool __thiscall OnlineMatchmakerOmniscient::StartMatchmaking(OnlineMatchmakerOmn
   bool bVar9;
   bool bVar10;
   bool bVar11;
-  ClientPlatform CVar12;
+  ClientPlatform clientPlatform;
+  bool bVar12;
   bool bVar13;
   bool bVar14;
   bool bVar15;
   bool bVar16;
   bool bVar17;
-  bool bVar18;
-  int iVar19;
-  StatsGroup SVar20;
-  StatsSource SVar21;
-  int iVar22;
-  uint uVar23;
-  ulong64 uVar24;
-  undefined1 *puVar25;
-  char *pcVar26;
-  PartyData *pPVar27;
-  PartyData *pPVar28;
+  int iVar18;
+  StatsGroup statsGroup;
+  StatsSource statsSource;
+  int value;
+  uint uVar19;
+  ulong64 uVar20;
+  undefined1 *puVar21;
+  char *pcVar22;
+  PartyData *party;
+  PartyData *party_00;
   XUID this_00;
-  DWServicesAccess *pDVar29;
+  DWServicesAccess *pDVar23;
   DWAsyncMatchMaking *this_01;
-  bdReference<bdRemoteTask> bVar30;
+  bdReference<bdRemoteTask> bVar24;
   TaskManager *this_02;
   OnlineTimeSeriesLog *this_03;
-  longlong lVar31;
-  undefined1 *puVar32;
-  byte bVar33;
-  undefined8 *puVar34;
-  bdReference<bdByteBuffer> _Dst;
+  longlong lVar25;
+  undefined1 *puVar26;
+  byte bVar27;
+  undefined8 *puVar28;
+  bdReference<bdByteBuffer> buffer;
   undefined1 auStackY_42c8 [32];
   undefined8 *local_4280;
   undefined1 local_4278 [40];
@@ -4981,7 +4981,7 @@ bool __thiscall OnlineMatchmakerOmniscient::StartMatchmaking(OnlineMatchmakerOmn
   local_30 = 0x140e0f3dc;
   local_4210 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_42c8;
-  lVar31 = 0;
+  lVar25 = 0;
   local_4278._24_8_ = (IAsyncInfo *)0x0;
   local_4278._0_4_ = -1;
   local_4278._4_4_ = -1;
@@ -4998,176 +4998,176 @@ bool __thiscall OnlineMatchmakerOmniscient::StartMatchmaking(OnlineMatchmakerOmn
   Core_strcpy((this->m_lobbyData).m_statusMessage,0x100,
               "Waiting for the matchmaker to send a status message.");
   bVar8 = false;
-  _Dst.m_ptr = (bdByteBuffer *)this->m_requestBuffer;
-  local_4238.m_ptr = _Dst.m_ptr;
-  bdJSONSerializer::bdJSONSerializer(&local_41d8,(char *)_Dst.m_ptr,0x4000);
-  memset(_Dst.m_ptr,0,0x4000);
+  buffer.m_ptr = (bdByteBuffer *)this->m_requestBuffer;
+  local_4238.m_ptr = buffer.m_ptr;
+  bdJSONSerializer::bdJSONSerializer(&local_41d8,(char *)buffer.m_ptr,0x4000);
+  memset(buffer.m_ptr,0,0x4000);
   bVar7 = bdJSONSerializer::writeBeginObject(&local_41d8);
   if (!bVar7) goto LAB_140e1040c;
   bdJSONSerializer::writeBeginArray(&local_41d8,"members");
   puVar3 = &(this->m_playerList).field_0xb548;
-  puVar25 = *(undefined1 **)&(this->m_playerList).field_0xb550;
-  if (puVar25 == puVar3) {
+  puVar21 = *(undefined1 **)&(this->m_playerList).field_0xb550;
+  if (puVar21 == puVar3) {
 LAB_140e0f4fb:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x94b,
                        ASSERT_TYPE_ASSERT,"(0 < m_playerList.size())","%s");
   }
   do {
-    lVar31 = lVar31 + 1;
-    puVar25 = *(undefined1 **)(puVar25 + 8);
-  } while (puVar25 != puVar3);
-  if (lVar31 == 0) goto LAB_140e0f4fb;
-  for (puVar25 = *(undefined1 **)&(this->m_playerList).field_0xb550; puVar25 != puVar3;
-      puVar25 = *(undefined1 **)(puVar25 + 8)) {
-    if (puVar25 == (undefined1 *)0x0) {
+    lVar25 = lVar25 + 1;
+    puVar21 = *(undefined1 **)(puVar21 + 8);
+  } while (puVar21 != puVar3);
+  if (lVar25 == 0) goto LAB_140e0f4fb;
+  for (puVar21 = *(undefined1 **)&(this->m_playerList).field_0xb550; puVar21 != puVar3;
+      puVar21 = *(undefined1 **)(puVar21 + 8)) {
+    if (puVar21 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (puVar25[0x79] != '\0') {
-      uVar24 = XUID::GetUniversalId((XUID *)(puVar25 + 0x68));
-      bdJSONSerializer::writeUInt64(&local_41d8,uVar24,false);
+    if (puVar21[0x79] != '\0') {
+      uVar20 = XUID::GetUniversalId((XUID *)(puVar21 + 0x68));
+      bdJSONSerializer::writeUInt64(&local_41d8,uVar20,false);
     }
   }
   bdJSONSerializer::writeEndArray(&local_41d8);
   bVar8 = bdJSONSerializer::writeBeginArray(&local_41d8,"tokens");
-  for (puVar25 = *(undefined1 **)&(this->m_playerList).field_0xb550; puVar25 != puVar3;
-      puVar25 = *(undefined1 **)(puVar25 + 8)) {
-    if (puVar25 == (undefined1 *)0x0) {
+  for (puVar21 = *(undefined1 **)&(this->m_playerList).field_0xb550; puVar21 != puVar3;
+      puVar21 = *(undefined1 **)(puVar21 + 8)) {
+    if (puVar21 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (puVar25[0x79] != '\0') {
-      bVar7 = bdJSONSerializer::writeUInt64(&local_41d8,*(ulong64 *)(puVar25 + 0xa8),false);
+    if (puVar21[0x79] != '\0') {
+      bVar7 = bdJSONSerializer::writeUInt64(&local_41d8,*(ulong64 *)(puVar21 + 0xa8),false);
       bVar8 = (bool)(bVar8 & bVar7);
     }
   }
   bVar7 = bdJSONSerializer::writeEndArray(&local_41d8);
   bVar9 = bdJSONSerializer::writeBeginObject(&local_41d8,"player_id_to_slots");
-  bVar33 = bVar8 & bVar7 & bVar9;
-  lVar31 = 0;
-  puVar25 = *(undefined1 **)&(this->m_playerList).field_0xb550;
-  if (puVar25 == puVar3) {
+  bVar27 = bVar8 & bVar7 & bVar9;
+  lVar25 = 0;
+  puVar21 = *(undefined1 **)&(this->m_playerList).field_0xb550;
+  if (puVar21 == puVar3) {
 LAB_140e0f656:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x966,
                        ASSERT_TYPE_ASSERT,"(0 < m_playerList.size())","%s");
   }
   do {
-    lVar31 = lVar31 + 1;
-    puVar25 = *(undefined1 **)(puVar25 + 8);
-  } while (puVar25 != puVar3);
-  if (lVar31 == 0) goto LAB_140e0f656;
-  for (puVar25 = *(undefined1 **)&(this->m_playerList).field_0xb550; puVar25 != puVar3;
-      puVar25 = *(undefined1 **)(puVar25 + 8)) {
-    if (puVar25 == (undefined1 *)0x0) {
+    lVar25 = lVar25 + 1;
+    puVar21 = *(undefined1 **)(puVar21 + 8);
+  } while (puVar21 != puVar3);
+  if (lVar25 == 0) goto LAB_140e0f656;
+  for (puVar21 = *(undefined1 **)&(this->m_playerList).field_0xb550; puVar21 != puVar3;
+      puVar21 = *(undefined1 **)(puVar21 + 8)) {
+    if (puVar21 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (puVar25[0x79] != '\0') {
-      puVar32 = *(undefined1 **)&(this->m_playerList).field_0xb550;
-      uVar24 = 0;
-      if (puVar32 != puVar3) {
+    if (puVar21[0x79] != '\0') {
+      puVar26 = *(undefined1 **)&(this->m_playerList).field_0xb550;
+      uVar20 = 0;
+      if (puVar26 != puVar3) {
         do {
-          if (puVar32 == (undefined1 *)0x0) {
+          if (puVar26 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                                ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          if ((*(longlong *)(puVar32 + 0xa8) == *(longlong *)(puVar25 + 0xa8)) &&
-             (puVar32[0x79] == '\0')) {
-            uVar24 = 1;
+          if ((*(longlong *)(puVar26 + 0xa8) == *(longlong *)(puVar21 + 0xa8)) &&
+             (puVar26[0x79] == '\0')) {
+            uVar20 = 1;
             goto LAB_140e0f745;
           }
-          puVar32 = *(undefined1 **)(puVar32 + 8);
-        } while (puVar32 != puVar3);
-        uVar24 = 0;
+          puVar26 = *(undefined1 **)(puVar26 + 8);
+        } while (puVar26 != puVar3);
+        uVar20 = 0;
       }
 LAB_140e0f745:
-      pcVar26 = XUID::ToString((XUID *)(puVar25 + 0x68));
-      bVar8 = bdJSONSerializer::writeUInt64(&local_41d8,pcVar26,uVar24,false);
-      bVar33 = bVar33 & bVar8;
+      pcVar22 = XUID::ToString((XUID *)(puVar21 + 0x68));
+      bVar8 = bdJSONSerializer::writeUInt64(&local_41d8,pcVar22,uVar20,false);
+      bVar27 = bVar27 & bVar8;
     }
   }
   bVar8 = bdJSONSerializer::writeEndObject(&local_41d8);
   bVar7 = XUID::IsNull(&(this->m_params).m_inviteClientAttemptingToJoinUID);
   if (bVar7) {
-    uVar24 = (this->m_params).m_lobbyIdToJoin;
-    if (uVar24 != 0) {
-      pcVar26 = "lobby_id_to_presence_join";
+    uVar20 = (this->m_params).m_lobbyIdToJoin;
+    if (uVar20 != 0) {
+      pcVar22 = "lobby_id_to_presence_join";
       goto LAB_140e0f7eb;
     }
-    puVar34 = (undefined8 *)(this->m_params).m_privateMatchId.m_id;
-    bVar9 = puVar34 != (undefined8 *)0x0;
-    local_4280 = puVar34;
-    pPVar27 = Party_GetActiveParty();
+    puVar28 = (undefined8 *)(this->m_params).m_privateMatchId.m_id;
+    bVar9 = puVar28 != (undefined8 *)0x0;
+    local_4280 = puVar28;
+    party = Party_GetActiveParty();
     bVar7 = bdJSONSerializer::writeBeginObject(&local_41d8,"player_ruleset_payloads");
-    bVar33 = bVar33 & bVar8 & bVar7;
-    puVar25 = *(undefined1 **)&(this->m_playerList).field_0xb550;
-    if (puVar25 != puVar3) {
+    bVar27 = bVar27 & bVar8 & bVar7;
+    puVar21 = *(undefined1 **)&(this->m_playerList).field_0xb550;
+    if (puVar21 != puVar3) {
       do {
-        if (puVar25 == (undefined1 *)0x0) {
+        if (puVar21 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        if ((puVar25[0x79] != '\0') &&
-           (uVar23 = Party_FindMemberByXUID(pPVar27,(XUID)*(ulong64 *)(puVar25 + 0x68)),
-           puVar34 = local_4280, uVar23 != 0xffffffff)) {
-          pcVar26 = XUID::ToString((XUID *)(puVar25 + 0x68));
-          bVar8 = bdJSONSerializer::writeBeginObject(&local_41d8,pcVar26);
-          bVar7 = Party_GetMemberHeadset(pPVar27,uVar23);
+        if ((puVar21[0x79] != '\0') &&
+           (uVar19 = Party_FindMemberByXUID(party,(XUID)*(ulong64 *)(puVar21 + 0x68)),
+           puVar28 = local_4280, uVar19 != 0xffffffff)) {
+          pcVar22 = XUID::ToString((XUID *)(puVar21 + 0x68));
+          bVar8 = bdJSONSerializer::writeBeginObject(&local_41d8,pcVar22);
+          bVar7 = Party_GetMemberHeadset(party,uVar19);
           bVar7 = bdJSONSerializer::writeBoolean(&local_41d8,"mic",bVar7);
-          bVar10 = Party_IsMemberSplitscreen(pPVar27,uVar23);
+          bVar10 = Party_IsMemberSplitscreen(party,uVar19);
           bVar10 = bdJSONSerializer::writeBoolean(&local_41d8,"splitscreen",bVar10);
-          bVar11 = Party_GetMemberUsingGamepad(pPVar27,uVar23);
-          pcVar26 = "mkey";
+          bVar11 = Party_GetMemberUsingGamepad(party,uVar19);
+          pcVar22 = "mkey";
           if (bVar11) {
-            pcVar26 = "gpad";
+            pcVar22 = "gpad";
           }
-          bVar11 = bdJSONSerializer::writeString(&local_41d8,"control_scheme",pcVar26);
-          puVar34 = local_4280;
-          bVar33 = bVar33 & bVar8 & bVar7 & bVar10 & bVar11;
+          bVar11 = bdJSONSerializer::writeString(&local_41d8,"control_scheme",pcVar22);
+          puVar28 = local_4280;
+          bVar27 = bVar27 & bVar8 & bVar7 & bVar10 & bVar11;
           if (local_4280 == (undefined8 *)0x0) {
-            SVar20 = Com_PlayerData_GetStatsGroupForGameMode();
-            SVar21 = LiveStorage_GetActiveStatsSource(this->m_controllerIndex);
-            bVar8 = CL_PlayerData_GetDDLBuffer(&local_4208,this->m_controllerIndex,SVar21,SVar20);
-            if ((bVar8) && (SVar20 == STATSGROUP_FIRST)) {
+            statsGroup = Com_PlayerData_GetStatsGroupForGameMode();
+            statsSource = LiveStorage_GetActiveStatsSource(this->m_controllerIndex);
+            bVar8 = CL_PlayerData_GetDDLBuffer
+                              (&local_4208,this->m_controllerIndex,statsSource,statsGroup);
+            if ((bVar8) && (statsGroup == STATSGROUP_FIRST)) {
               bVar8 = bdJSONSerializer::writeBeginArray(&local_41d8,"recent_maps");
-              bVar33 = bVar33 & bVar8;
-              iVar19 = 0;
+              bVar27 = bVar27 & bVar8;
+              iVar18 = 0;
               do {
-                pcVar26 = Com_PlayerData_GetArrayStringByIndex
-                                    (&local_4208,scr_const.mapsPlayed,iVar19,STATSGROUP_FIRST);
-                lVar31 = -1;
+                pcVar22 = Com_PlayerData_GetArrayStringByIndex
+                                    (&local_4208,scr_const.mapsPlayed,iVar18,STATSGROUP_FIRST);
+                lVar25 = -1;
                 do {
-                  lVar31 = lVar31 + 1;
-                } while (pcVar26[lVar31] != '\0');
-                if ((int)lVar31 != 0) {
-                  bVar8 = bdJSONSerializer::writeString(&local_41d8,pcVar26);
-                  bVar33 = bVar33 & bVar8;
+                  lVar25 = lVar25 + 1;
+                } while (pcVar22[lVar25] != '\0');
+                if ((int)lVar25 != 0) {
+                  bVar8 = bdJSONSerializer::writeString(&local_41d8,pcVar22);
+                  bVar27 = bVar27 & bVar8;
                 }
-                iVar19 = iVar19 + 1;
-              } while (iVar19 < 0x14);
+                iVar18 = iVar18 + 1;
+              } while (iVar18 < 0x14);
               bVar8 = bdJSONSerializer::writeEndArray(&local_41d8);
               bVar7 = bdJSONSerializer::writeBeginArray(&local_41d8,"recent_playlist_ids");
-              bVar33 = bVar33 & bVar8 & bVar7;
-              iVar19 = 0;
+              bVar27 = bVar27 & bVar8 & bVar7;
+              iVar18 = 0;
               do {
-                iVar22 = Com_PlayerData_GetArrayIntByIndex
-                                   (&local_4208,scr_const.playlistIdsPlayed,iVar19,STATSGROUP_FIRST)
-                ;
-                if (iVar22 != 0) {
-                  bVar8 = bdJSONSerializer::writeInt32(&local_41d8,iVar22,false);
-                  bVar33 = bVar33 & bVar8;
+                value = Com_PlayerData_GetArrayIntByIndex
+                                  (&local_4208,scr_const.playlistIdsPlayed,iVar18,STATSGROUP_FIRST);
+                if (value != 0) {
+                  bVar8 = bdJSONSerializer::writeInt32(&local_41d8,value,false);
+                  bVar27 = bVar27 & bVar8;
                 }
-                iVar19 = iVar19 + 1;
-              } while (iVar19 < 5);
+                iVar18 = iVar18 + 1;
+              } while (iVar18 < 5);
               bVar8 = bdJSONSerializer::writeEndArray(&local_41d8);
-              bVar33 = bVar33 & bVar8;
+              bVar27 = bVar27 & bVar8;
             }
             pdVar5 = DVARBOOL_online_mm_lobby_affinity;
             if (DVARBOOL_online_mm_lobby_affinity == (dvar_t *)0x0) {
@@ -5179,29 +5179,29 @@ LAB_140e0f745:
             Dvar_CheckFrontendServerThread(DVARBOOL_online_mm_lobby_affinity);
             if (((pdVar5->current).enabled != false) && ((this->m_mmingData).m_firstTime == false))
             {
-              pPVar28 = Lobby_GetPartyData();
-              bVar8 = Party_GetSavedLobbyId(pPVar28,(ulong64 *)&local_4230);
+              party_00 = Lobby_GetPartyData();
+              bVar8 = Party_GetSavedLobbyId(party_00,(ulong64 *)&local_4230);
               if (bVar8) {
                 bVar8 = bdJSONSerializer::writeUInt64
                                   (&local_41d8,"affinity_id",(ulong64)local_4230,false);
-                bVar33 = bVar33 & bVar8;
+                bVar27 = bVar27 & bVar8;
               }
             }
           }
           bVar8 = bdJSONSerializer::writeEndObject(&local_41d8);
-          bVar33 = bVar33 & bVar8;
+          bVar27 = bVar27 & bVar8;
         }
-        puVar25 = *(undefined1 **)(puVar25 + 8);
-      } while (puVar25 != &(this->m_playerList).field_0xb548);
+        puVar21 = *(undefined1 **)(puVar21 + 8);
+      } while (puVar21 != &(this->m_playerList).field_0xb548);
     }
     bVar7 = bdJSONSerializer::writeEndObject(&local_41d8);
-    bVar7 = (bool)(bVar33 & bVar7);
+    bVar7 = (bool)(bVar27 & bVar7);
     bVar8 = Live_IsCrossPlayEnabled(this->m_controllerIndex);
     if (!bVar8) {
       bdJSONSerializer::writeBeginArray(&local_41d8,"acceptable_platforms");
-      CVar12 = GetClientPlatform();
-      pcVar26 = Com_GetMatchmakingStringForClientPlatform(CVar12);
-      bdJSONSerializer::writeString(&local_41d8,pcVar26);
+      clientPlatform = GetClientPlatform();
+      pcVar22 = Com_GetMatchmakingStringForClientPlatform(clientPlatform);
+      bdJSONSerializer::writeString(&local_41d8,pcVar22);
       bVar7 = bdJSONSerializer::writeEndArray(&local_41d8);
     }
     bVar8 = Playlist_WritePlaylistLobbySlotsJSON((this->m_params).m_playlistId,bVar9,&local_41d8);
@@ -5210,28 +5210,28 @@ LAB_140e0f745:
                         &local_41d8);
     bVar11 = Playlist_WritePlaylistDedicatedServerJSON
                        ((this->m_params).m_playlistId,bVar9,&local_41d8);
-    bVar13 = Playlist_WritePlaylistConfigInfoJSON
+    bVar12 = Playlist_WritePlaylistConfigInfoJSON
                        ((this->m_params).m_playlistId,(this->m_params).m_playlistCategory,bVar9,
                         &local_41d8);
-    bVar14 = bdJSONSerializer::writeBeginObject(&local_41d8,"ruleset_payload");
+    bVar13 = bdJSONSerializer::writeBeginObject(&local_41d8,"ruleset_payload");
     bVar9 = Playlist_WritePlaylistMapsJSON((this->m_params).m_playlistId,bVar9,&local_41d8);
-    bVar15 = bdJSONSerializer::writeBeginObject(&local_41d8,"filter");
-    bVar16 = bdJSONSerializer::writeString(&local_41d8,"matchmaking_version","1.0");
-    bVar17 = bdJSONSerializer::writeInt32
+    bVar14 = bdJSONSerializer::writeBeginObject(&local_41d8,"filter");
+    bVar15 = bdJSONSerializer::writeString(&local_41d8,"matchmaking_version","1.0");
+    bVar16 = bdJSONSerializer::writeInt32
                        (&local_41d8,"playlist_id",(this->m_params).m_playlistId,false);
-    uVar23 = GetProtocolVersion();
-    bVar18 = bdJSONSerializer::writeInt32(&local_41d8,"netcode_version",uVar23,false);
-    bVar18 = ((bVar15 && bVar16) && bVar17) && bVar18;
-    bVar15 = Live_IsInGameBattlesGame();
-    if (bVar15) {
+    uVar19 = GetProtocolVersion();
+    bVar17 = bdJSONSerializer::writeInt32(&local_41d8,"netcode_version",uVar19,false);
+    bVar17 = ((bVar14 && bVar15) && bVar16) && bVar17;
+    bVar14 = Live_IsInGameBattlesGame();
+    if (bVar14) {
       memset(local_40b8,0,0x80);
       GameBattles_GetCurrentMatchId();
       Com_sprintf(local_40b8,0x80,"%ugame_battles");
-      bVar15 = bdJSONSerializer::writeString(&local_41d8,"online_matchmaking_restrict",local_40b8);
-      bVar18 = bVar18 && bVar15;
+      bVar14 = bdJSONSerializer::writeString(&local_41d8,"online_matchmaking_restrict",local_40b8);
+      bVar17 = bVar17 && bVar14;
     }
     if ((DVARSTR_online_matchmaking_restrict != (dvar_t *)0x0) &&
-       (bVar15 = Live_IsInGameBattlesGame(), pdVar5 = DVARSTR_online_matchmaking_restrict, !bVar15))
+       (bVar14 = Live_IsInGameBattlesGame(), pdVar5 = DVARSTR_online_matchmaking_restrict, !bVar14))
     {
       if (DVARSTR_online_matchmaking_restrict == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5240,16 +5240,16 @@ LAB_140e0f745:
                           );
       }
       Dvar_CheckFrontendServerThread(DVARSTR_online_matchmaking_restrict);
-      bVar15 = bdJSONSerializer::writeString
+      bVar14 = bdJSONSerializer::writeString
                          (&local_41d8,"online_matchmaking_restrict",(pdVar5->current).string);
-      bVar18 = (bool)(bVar18 & bVar15);
+      bVar17 = (bool)(bVar17 & bVar14);
     }
-    bVar15 = bdJSONSerializer::writeInt32
+    bVar14 = bdJSONSerializer::writeInt32
                        (&local_41d8,"playlist_version",(this->m_params).m_playlistVersion,false);
-    bVar16 = bdJSONSerializer::writeEndObject(&local_41d8);
+    bVar15 = bdJSONSerializer::writeEndObject(&local_41d8);
     pdVar5 = DVARBOOL_online_matchmaking_do_not_use_dlc_mming;
-    bVar33 = bVar7 & bVar8 & bVar10 & bVar11 & bVar13 & bVar14 & bVar9 & bVar18 & bVar15 & bVar16;
-    if (puVar34 == (undefined8 *)0x0) {
+    bVar27 = bVar7 & bVar8 & bVar10 & bVar11 & bVar12 & bVar13 & bVar9 & bVar17 & bVar14 & bVar15;
+    if (puVar28 == (undefined8 *)0x0) {
       if (DVARBOOL_online_matchmaking_do_not_use_dlc_mming == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -5258,22 +5258,22 @@ LAB_140e0f745:
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_do_not_use_dlc_mming);
       bVar8 = (pdVar5->current).enabled == false;
-      pcVar26 = "should_enforce_matching_dlc";
+      pcVar22 = "should_enforce_matching_dlc";
     }
     else {
       bVar8 = bdJSONSerializer::writeBoolean(&local_41d8,"should_enforce_matching_dlc",false);
-      bVar33 = bVar33 & bVar8;
+      bVar27 = bVar27 & bVar8;
       bVar8 = true;
-      pcVar26 = "private_lobby";
+      pcVar22 = "private_lobby";
     }
-    bVar8 = bdJSONSerializer::writeBoolean(&local_41d8,pcVar26,bVar8);
+    bVar8 = bdJSONSerializer::writeBoolean(&local_41d8,pcVar22,bVar8);
     pdVar5 = DVARBOOL_online_matchmaking_force_host;
-    bVar33 = bVar33 & bVar8;
+    bVar27 = bVar27 & bVar8;
     if ((DVARBOOL_online_matchmaking_force_host != (dvar_t *)0x0) &&
        (Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_force_host),
        (pdVar5->current).enabled != false)) {
       bVar8 = bdJSONSerializer::writeBoolean(&local_41d8,"force_host_of_empty_new_lobby",true);
-      bVar33 = bVar33 & bVar8;
+      bVar27 = bVar27 & bVar8;
     }
     pdVar5 = DVARBOOL_online_matchmaking_only_join_existing_lobbies;
     if (DVARBOOL_online_matchmaking_only_join_existing_lobbies == (dvar_t *)0x0) {
@@ -5285,7 +5285,7 @@ LAB_140e0f745:
     bVar8 = bdJSONSerializer::writeBoolean
                       (&local_41d8,"only_join_existing_lobbies",(pdVar5->current).enabled);
     pdVar5 = DVARBOOL_online_matchmaking_use_lobby_affinity;
-    bVar33 = bVar33 & bVar8;
+    bVar27 = bVar27 & bVar8;
     if (DVARBOOL_online_matchmaking_use_lobby_affinity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -5304,7 +5304,7 @@ LAB_140e0f745:
       if ((pdVar6->current).enabled != false) {
         bVar8 = bdJSONSerializer::writeBoolean
                           (&local_41d8,"join_in_progress",(this->m_mmingData).m_firstTime);
-        bVar33 = bVar33 & bVar8;
+        bVar27 = bVar27 & bVar8;
       }
     }
     pdVar5 = DVARINT_online_matchmaking_min_slots_scale_percent;
@@ -5317,13 +5317,13 @@ LAB_140e0f745:
     bVar8 = bdJSONSerializer::writeInt32
                       (&local_41d8,"min_slots_scale_percent",(pdVar5->current).integer,false);
     bVar7 = bdJSONSerializer::writeEndObject(&local_41d8);
-    bVar33 = bVar33 & bVar8 & bVar7;
+    bVar27 = bVar27 & bVar8 & bVar7;
     if (0 < (this->m_params).m_tournamentTeamSize) {
       bVar8 = bdJSONSerializer::writeBeginObject(&local_41d8,"tournament");
       bVar7 = bdJSONSerializer::writeInt32
                         (&local_41d8,"team_size",(this->m_params).m_tournamentTeamSize,false);
       bVar9 = bdJSONSerializer::writeEndObject(&local_41d8);
-      bVar33 = bVar33 & bVar8 & bVar7 & bVar9;
+      bVar27 = bVar27 & bVar8 & bVar7 & bVar9;
     }
     MVar4 = (this->m_params).m_gameType;
     if ((eGAME_TYPE_BM < MVar4) && (MVar4 != eGAME_TYPE_COMPETITIVE_MULTIPLAYER)) {
@@ -5339,17 +5339,17 @@ LAB_140e0f745:
     bVar7 = bdJSONSerializer::writeUInt32(&local_41d8,"game_type",(this->m_params).m_gameType,false)
     ;
     bVar9 = bdJSONSerializer::writeEndObject(&local_41d8);
-    bVar33 = bVar33 & bVar8 & bVar7 & bVar9;
-    if (puVar34 != (undefined8 *)0x0) {
+    bVar27 = bVar27 & bVar8 & bVar7 & bVar9;
+    if (puVar28 != (undefined8 *)0x0) {
       bVar8 = bdJSONSerializer::writeBeginObject(&local_41d8,"private_lobby");
       bVar7 = bdJSONSerializer::writeUInt64
                         (&local_41d8,"initial_lobby_host",(this->m_params).m_privateMatchId.m_id,
                          false);
       bVar9 = bdJSONSerializer::writeEndObject(&local_41d8);
-      bVar33 = bVar33 & bVar8 & bVar7 & bVar9;
+      bVar27 = bVar27 & bVar8 & bVar7 & bVar9;
     }
-    iVar19 = Sys_Milliseconds();
-    iVar19 = iVar19 + 30000;
+    iVar18 = Sys_Milliseconds();
+    iVar18 = iVar18 + 30000;
   }
   else {
     if ((this->m_params).m_lobbyIdToJoin != 0) {
@@ -5357,15 +5357,15 @@ LAB_140e0f745:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x97c
                          ,ASSERT_TYPE_ASSERT,"(m_params.m_lobbyIdToJoin == 0)","%s");
     }
-    uVar24 = XUID::GetUniversalId(&(this->m_params).m_inviteClientAttemptingToJoinUID);
-    pcVar26 = "player_id_to_presence_join";
+    uVar20 = XUID::GetUniversalId(&(this->m_params).m_inviteClientAttemptingToJoinUID);
+    pcVar22 = "player_id_to_presence_join";
 LAB_140e0f7eb:
-    bVar7 = bdJSONSerializer::writeUInt64(&local_41d8,pcVar26,uVar24,false);
-    bVar33 = bVar33 & bVar8 & bVar7;
-    iVar19 = Sys_Milliseconds();
-    iVar19 = iVar19 + 10000;
+    bVar7 = bdJSONSerializer::writeUInt64(&local_41d8,pcVar22,uVar20,false);
+    bVar27 = bVar27 & bVar8 & bVar7;
+    iVar18 = Sys_Milliseconds();
+    iVar18 = iVar18 + 10000;
   }
-  (this->m_mmingData).m_timeOut = iVar19;
+  (this->m_mmingData).m_timeOut = iVar18;
   bVar8 = bdJSONSerializer::writeEndObject(&local_41d8);
   bVar7 = bdJSONSerializer::validate(&local_41d8);
   if (!bVar7) {
@@ -5373,9 +5373,9 @@ LAB_140e0f7eb:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0xa1a,
                        ASSERT_TYPE_ASSERT,"(jsonSerialize.validate())","%s");
   }
-  if ((bVar33 & bVar8) == 0) {
+  if ((bVar27 & bVar8) == 0) {
     bVar8 = false;
-    _Dst.m_ptr = local_4238.m_ptr;
+    buffer.m_ptr = local_4238.m_ptr;
   }
   else {
     bVar8 = bdJSONSerializer::validate(&local_41d8);
@@ -5387,7 +5387,7 @@ LAB_140e0f7eb:
     (this->m_response).m_length = 0x4000;
     (this->m_response).m_result = this->m_responseBuffer;
     memset(this->m_responseBuffer,0,0x4000);
-    _Dst.m_ptr = (bdByteBuffer *)this->m_requestBuffer;
+    buffer.m_ptr = (bdByteBuffer *)this->m_requestBuffer;
     Com_Printf(0x19,"[MM] %s - \n\"%s\"\n");
     Com_sprintf<16384>(&local_4038,"{\"request_buffer\":\"%s\"}");
     Log(this,"StartMatchmaking",local_4038,(char *)0x0,(char *)0x0,0);
@@ -5396,29 +5396,29 @@ LAB_140e0f7eb:
     this_00 = Live_GetXuid((int)&local_4238);
     XUID::GetUniversalId((XUID *)this_00.m_id);
     dwGetEnvironmentName();
-    pDVar29 = DWServicesAccess::GetInstance();
-    DWServicesAccess::GetTitleID(pDVar29);
+    pDVar23 = DWServicesAccess::GetInstance();
+    DWServicesAccess::GetTitleID(pDVar23);
     Com_Printf(0x19,
                "[MM] https://devzone-studio.demonware.net/online-configuration/%i/%s/mmp-trace/%zu/%zu/%zu \n"
               );
-    pDVar29 = DWServicesAccess::GetInstance();
-    this_01 = DWServicesAccess::GetAsyncMatchmaking(pDVar29,this->m_controllerIndex);
-    uVar23 = bdJSONSerializer::length(&local_41d8);
-    bVar30 = DWAsyncMatchMaking::startSearch
-                       (this_01,(char *)&local_4280,(uint)_Dst.m_ptr,
-                        (bdStringResult *)(ulonglong)(uVar23 + 1));
-    if (bVar30.m_ptr != (bdRemoteTask *)(local_4278 + 0x20)) {
+    pDVar23 = DWServicesAccess::GetInstance();
+    this_01 = DWServicesAccess::GetAsyncMatchmaking(pDVar23,this->m_controllerIndex);
+    uVar19 = bdJSONSerializer::length(&local_41d8);
+    bVar24 = DWAsyncMatchMaking::startSearch
+                       (this_01,(char *)&local_4280,(uint)buffer.m_ptr,
+                        (bdStringResult *)(ulonglong)(uVar19 + 1));
+    if (bVar24.m_ptr != (bdRemoteTask *)(local_4278 + 0x20)) {
       if ((bdRemoteTask *)local_4278._32_8_ != (bdRemoteTask *)0x0) {
         LOCK();
         plVar1 = (longlong *)(local_4278._32_8_ + 8);
-        lVar31 = *plVar1;
+        lVar25 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
-        if (((int)lVar31 == 1) && ((bdRemoteTask *)local_4278._32_8_ != (bdRemoteTask *)0x0)) {
+        if (((int)lVar25 == 1) && ((bdRemoteTask *)local_4278._32_8_ != (bdRemoteTask *)0x0)) {
           (**(code **)*(longlong *)local_4278._32_8_)();
         }
       }
-      local_4278._32_8_ = (bVar30.m_ptr)->_padding_;
+      local_4278._32_8_ = (bVar24.m_ptr)->_padding_;
       if ((bdRemoteTask *)local_4278._32_8_ != (bdRemoteTask *)0x0) {
         LOCK();
         *(int *)&((bdRemoteTask *)local_4278._32_8_)->_padding_ =
@@ -5429,10 +5429,10 @@ LAB_140e0f7eb:
     if (local_4280 != (undefined8 *)0x0) {
       LOCK();
       piVar2 = (int *)(local_4280 + 1);
-      iVar19 = *piVar2;
+      iVar18 = *piVar2;
       *piVar2 = *piVar2 + -1;
       UNLOCK();
-      if (iVar19 == 1) {
+      if (iVar18 == 1) {
         if (local_4280 != (undefined8 *)0x0) {
           (**(code **)*local_4280)();
         }
@@ -5446,9 +5446,9 @@ LAB_140e0f7eb:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_online_matchmaking_startmatchmaking_interval_ms);
-    iVar19 = (pdVar5->current).integer;
-    uVar24 = Online_GetEpochTimeFromAuth_ms();
-    (this->m_mmingData).m_timeTillNextStart_ms = uVar24 + (longlong)iVar19;
+    iVar18 = (pdVar5->current).integer;
+    uVar20 = Online_GetEpochTimeFromAuth_ms();
+    (this->m_mmingData).m_timeTillNextStart_ms = uVar20 + (longlong)iVar18;
     local_4250 = staticTaskStartMatchmaking;
     local_4278._0_4_ = this->m_controllerIndex;
     local_4278._8_8_ = this;
@@ -5458,8 +5458,8 @@ LAB_140e0f7eb:
       if (bVar8) {
         this->m_outstandingTaskId = local_4228.m_localTaskId;
         bVar8 = true;
-        iVar19 = Sys_Milliseconds();
-        (this->m_mmingData).m_startTimeMs = iVar19;
+        iVar18 = Sys_Milliseconds();
+        (this->m_mmingData).m_startTimeMs = iVar18;
         this_03 = OnlineTimeSeriesLog::Get();
         OnlineTimeSeriesLog::WriteEventCounter(this_03,"mming.startmatchmaking.initiate.count",1);
         OnlineMatchmakerTelemetry::StartSearch(&this->m_telemetry,&this->m_params);
@@ -5469,7 +5469,7 @@ LAB_140e0f7eb:
     bVar8 = false;
   }
 LAB_140e1040c:
-  memset(_Dst.m_ptr,0,0x4000);
+  memset(buffer.m_ptr,0,0x4000);
   bdJSONSerializer::~bdJSONSerializer(&local_41d8);
   local_4250 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_4248 = (_func___cdecl_void_GenericTask_ptr *)0x0;
@@ -5482,10 +5482,10 @@ LAB_140e1040c:
   if ((bdRemoteTask *)local_4278._32_8_ != (bdRemoteTask *)0x0) {
     LOCK();
     plVar1 = (longlong *)(local_4278._32_8_ + 8);
-    lVar31 = *plVar1;
+    lVar25 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if ((int)lVar31 == 1) {
+    if ((int)lVar25 == 1) {
       if ((bdRemoteTask *)local_4278._32_8_ != (bdRemoteTask *)0x0) {
         (**(code **)*(longlong *)local_4278._32_8_)(local_4278._32_8_,1);
       }
@@ -5532,23 +5532,23 @@ void __thiscall OnlineMatchmakerOmniscient::UpdateHostDoc(OnlineMatchmakerOmnisc
   bool bVar3;
   dvar_t *pdVar4;
   longlong lVar5;
+  bool value;
   bool bVar6;
   bool bVar7;
-  bool bVar8;
+  uint uVar8;
   uint uVar9;
-  uint uVar10;
-  int iVar11;
-  char *pcVar12;
+  int iVar10;
+  char *pcVar11;
   DWServicesAccess *this_00;
   DWAsyncMatchMaking *this_01;
-  bdReference<bdRemoteTask> bVar13;
+  bdReference<bdRemoteTask> bVar12;
   TaskManager *this_02;
-  ulong64 uVar14;
+  ulong64 uVar13;
   OnlineTimeSeriesLog *this_03;
-  bool bVar15;
-  char *pcVar16;
+  bool value_00;
+  char *pcVar14;
   undefined1 auStackY_298 [32];
-  undefined4 uVar17;
+  undefined4 uVar15;
   undefined1 local_248 [40];
   _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *local_220;
   _func___cdecl_void_GenericTask_ptr *local_218;
@@ -5563,16 +5563,16 @@ void __thiscall OnlineMatchmakerOmniscient::UpdateHostDoc(OnlineMatchmakerOmnisc
   
   local_1e8 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_298;
-  uVar9 = Sys_Milliseconds();
+  uVar8 = Sys_Milliseconds();
   pdVar4 = DVARBOOL_online_matchmaking_updatehostdocs_check;
   if ((this->m_lobbyData).m_amITheLobbyHost != false) {
     if ((this->m_lobbyData).m_lobbyDocIsDirty == false) {
-      uVar10 = (this->m_lobbyData).m_timeToSendKeepAlive_ms;
+      uVar9 = (this->m_lobbyData).m_timeToSendKeepAlive_ms;
     }
     else {
-      uVar10 = (this->m_lobbyData).m_timeToUpdateIfDirty;
+      uVar9 = (this->m_lobbyData).m_timeToUpdateIfDirty;
     }
-    if (uVar10 <= uVar9) {
+    if (uVar9 <= uVar8) {
       if (DVARBOOL_online_matchmaking_updatehostdocs_check == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -5582,10 +5582,10 @@ void __thiscall OnlineMatchmakerOmniscient::UpdateHostDoc(OnlineMatchmakerOmnisc
       Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_updatehostdocs_check);
       if (((pdVar4->current).enabled == false) || (this->m_lobbyState == eUPDATING_LOBBY_DOCUMENT))
       {
-        bVar8 = false;
+        bVar7 = false;
       }
       else {
-        bVar8 = true;
+        bVar7 = true;
       }
       if ((this->m_state == eSTARTED_MATCHMAKING) && (this->m_lobbyState == eLOBBY_CREATED)) {
         bVar3 = true;
@@ -5593,8 +5593,8 @@ void __thiscall OnlineMatchmakerOmniscient::UpdateHostDoc(OnlineMatchmakerOmnisc
       else {
         bVar3 = false;
       }
-      uVar14 = (this->m_lobbyData).m_tournamentID;
-      bVar6 = Live_IsInGameBattlesGame();
+      uVar13 = (this->m_lobbyData).m_tournamentID;
+      value = Live_IsInGameBattlesGame();
       pdVar4 = DVARBOOL_online_should_copy_presence_join_flag_from_playlist_to_lobby_doc;
       if (DVARBOOL_online_should_copy_presence_join_flag_from_playlist_to_lobby_doc == (dvar_t *)0x0
          ) {
@@ -5605,82 +5605,82 @@ void __thiscall OnlineMatchmakerOmniscient::UpdateHostDoc(OnlineMatchmakerOmnisc
       }
       Dvar_CheckFrontendServerThread
                 (DVARBOOL_online_should_copy_presence_join_flag_from_playlist_to_lobby_doc);
-      bVar15 = true;
+      value_00 = true;
       if (((pdVar4->current).enabled != false) && (-1 < ms_instance.m_lobbyData.m_playList)) {
-        bVar7 = Playlist_JoinViaPresenceDisabled(ms_instance.m_lobbyData.m_playList);
-        bVar15 = true;
-        if (bVar7) {
-          bVar15 = false;
+        bVar6 = Playlist_JoinViaPresenceDisabled(ms_instance.m_lobbyData.m_playList);
+        value_00 = true;
+        if (bVar6) {
+          value_00 = false;
         }
       }
-      if ((bVar3) || (bVar8)) {
+      if ((bVar3) || (bVar7)) {
         memset(this->m_requestBuffer,0,0x4000);
         bdJSONSerializer::bdJSONSerializer(&local_1d8,this->m_requestBuffer,0x4000);
-        bVar8 = bdJSONSerializer::writeBeginObject(&local_1d8);
-        if (bVar8) {
+        bVar7 = bdJSONSerializer::writeBeginObject(&local_1d8);
+        if (bVar7) {
           bdJSONSerializer::writeUInt32(&local_1d8,"update_id",0,false);
           bdJSONSerializer::writeUInt32(&local_1d8,"update_time",0,false);
-          if ((uVar14 != 0) || (bVar6)) {
-            bdJSONSerializer::writeBoolean(&local_1d8,"lobby_open",bVar6);
-            bVar15 = true;
+          if ((uVar13 != 0) || (value)) {
+            bdJSONSerializer::writeBoolean(&local_1d8,"lobby_open",value);
+            value_00 = true;
           }
           else {
             bdJSONSerializer::writeBoolean
                       (&local_1d8,"lobby_open",(this->m_lobbyData).m_shouldBackfill_JIP);
           }
-          bdJSONSerializer::writeBoolean(&local_1d8,"lobby_open_for_pres_join",bVar15);
+          bdJSONSerializer::writeBoolean(&local_1d8,"lobby_open_for_pres_join",value_00);
           bdJSONSerializer::writeBeginObject(&local_1d8,"ruleset_payload");
-          bVar8 = Dvar_GetBool_Internal_DebugName
+          bVar7 = Dvar_GetBool_Internal_DebugName
                             (DVARBOOL_online_matchmaking_allow_lobby_merging,
                              "online_matchmaking_allow_lobby_merging");
-          if (((!bVar8) || (uVar14 != 0)) || (bVar6)) {
+          if (((!bVar7) || (uVar13 != 0)) || (value)) {
             bdJSONSerializer::writeBoolean(&local_1d8,"is_merge_src",false);
-            bVar8 = false;
+            bVar7 = false;
           }
           else {
             bdJSONSerializer::writeBoolean
                       (&local_1d8,"is_merge_src",(this->m_lobbyData).m_canLobbyMerge);
-            bVar8 = (this->m_lobbyData).m_acceptLobbyMerges;
+            bVar7 = (this->m_lobbyData).m_acceptLobbyMerges;
           }
-          bdJSONSerializer::writeBoolean(&local_1d8,"is_merge_dst",bVar8);
+          bdJSONSerializer::writeBoolean(&local_1d8,"is_merge_dst",bVar7);
           bdJSONSerializer::writeEndObject(&local_1d8);
           bdJSONSerializer::writeBeginObject(&local_1d8,"team_balance");
-          bVar8 = (this->m_lobbyData).m_gameStartedPending == false;
-          if ((uVar14 != 0) || (bVar6)) {
-            bVar8 = false;
+          bVar7 = (this->m_lobbyData).m_gameStartedPending == false;
+          if ((uVar13 != 0) || (value)) {
+            bVar7 = false;
           }
-          bdJSONSerializer::writeBoolean(&local_1d8,"can_change_teams",bVar8);
+          bdJSONSerializer::writeBoolean(&local_1d8,"can_change_teams",bVar7);
           bdJSONSerializer::writeEndObject(&local_1d8);
           if ((this->m_lobbyData).m_hasDedicatedServer != false) {
             bdJSONSerializer::writeBeginObject(&local_1d8,"dedicated_server");
-            bVar8 = bdJSONSerializer::writeString
+            bVar7 = bdJSONSerializer::writeString
                               (&local_1d8,"info",(this->m_lobbyData).m_allocatedServerInfo);
-            if (((!bVar8) ||
-                (bVar8 = bdJSONSerializer::writeUInt64
+            if (((!bVar7) ||
+                (bVar7 = bdJSONSerializer::writeUInt64
                                    (&local_1d8,"user_id",(this->m_lobbyData).m_allocatedServerGuid,
-                                    false), !bVar8)) ||
-               ((bVar8 = bdJSONSerializer::writeString
+                                    false), !bVar7)) ||
+               ((bVar7 = bdJSONSerializer::writeString
                                    (&local_1d8,"data_center",
-                                    (this->m_lobbyData).m_allocatedDataCenter), !bVar8 ||
-                (bVar8 = bdJSONSerializer::writeString
+                                    (this->m_lobbyData).m_allocatedDataCenter), !bVar7 ||
+                (bVar7 = bdJSONSerializer::writeString
                                    (&local_1d8,"address",(this->m_lobbyData).m_allocatedServerAddr),
-                !bVar8)))) {
+                !bVar7)))) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp"
                                  ,0xaf6,ASSERT_TYPE_ASSERT,"(result)","%s");
             }
             bdJSONSerializer::writeEndObject(&local_1d8);
           }
-          bVar8 = bdJSONSerializer::writeBeginObject(&local_1d8,"listen_server");
-          if (bVar8) {
+          bVar7 = bdJSONSerializer::writeBeginObject(&local_1d8,"listen_server");
+          if (bVar7) {
             bdJSONSerializer::writeString
                       (&local_1d8,"host_address",(this->m_lobbyData).m_hostAddressBase64);
             bdJSONSerializer::writeUInt64
                       (&local_1d8,"host_player_id",(this->m_lobbyData).m_hostUID,false);
             bdJSONSerializer::writeEndObject(&local_1d8);
           }
-          bVar8 = bdJSONSerializer::writeBeginObject(&local_1d8,"player_state");
-          if (bVar8) {
+          bVar7 = bdJSONSerializer::writeBeginObject(&local_1d8,"player_state");
+          if (bVar7) {
             pdVar4 = DVARBOOL_online_matchmaking_fail_hostdoc_update;
             for (puVar2 = *(undefined1 **)&(this->m_playerList).field_0xb550;
                 DVARBOOL_online_matchmaking_fail_hostdoc_update = pdVar4,
@@ -5702,20 +5702,20 @@ void __thiscall OnlineMatchmakerOmniscient::UpdateHostDoc(OnlineMatchmakerOmnisc
                 if (puVar2[0x79] == '\0') {
 LAB_140e13720:
                   XUID::ToString((XUID *)(puVar2 + 0x68));
-                  pcVar12 = va(
-                              "{\"message\":\"Not adding %s because they\'re not a primary client.\n"
-                              );
-                  Log(this,"UpdateHostDoc",pcVar12,(char *)0x0,(char *)0x0,0);
+                  pcVar11 = ::va(
+                                "{\"message\":\"Not adding %s because they\'re not a primary client.\n"
+                                );
+                  Log(this,"UpdateHostDoc",pcVar11,(char *)0x0,(char *)0x0,0);
                 }
                 else {
                   if ((*(int *)(puVar2 + 0xb8) == 4) || (*(int *)(puVar2 + 0x10) == 6)) {
                     if (puVar2[0x79] == '\0') goto LAB_140e13720;
                     if (*(int *)(puVar2 + 0xb8) != 4) goto LAB_140e137ab;
                     XUID::ToString((XUID *)(puVar2 + 0x68));
-                    pcVar12 = va(
-                                "{\"message\":\"Not adding %s because they\'re member status is eREADY_TO_REMOVE.\n"
-                                );
-                    Log(this,"UpdateHostDoc",pcVar12,(char *)0x0,(char *)0x0,0);
+                    pcVar11 = ::va(
+                                  "{\"message\":\"Not adding %s because they\'re member status is eREADY_TO_REMOVE.\n"
+                                  );
+                    Log(this,"UpdateHostDoc",pcVar11,(char *)0x0,(char *)0x0,0);
                   }
                   else {
                     XUID::GetUniversalId((XUID *)(puVar2 + 0x68));
@@ -5740,34 +5740,34 @@ LAB_140e137ab:
             }
             bdJSONSerializer::writeEndObject(&local_1d8);
           }
-          pcVar12 = this->m_requestBuffer;
-          bVar8 = bdJSONSerializer::writeBeginObject(&local_1d8,"game_state");
-          if (bVar8) {
+          pcVar11 = this->m_requestBuffer;
+          bVar7 = bdJSONSerializer::writeBeginObject(&local_1d8,"game_state");
+          if (bVar7) {
             if ((this->m_lobbyData).m_isGameInProgress == false) {
               if ((this->m_lobbyData).m_gameid == 0) {
-                pcVar16 = "";
+                pcVar14 = "";
               }
               else if ((this->m_lobbyData).m_gameLobbyInFinalCountdown == false) {
-                pcVar16 = "intermission";
+                pcVar14 = "intermission";
               }
               else {
-                pcVar16 = "countdown";
+                pcVar14 = "countdown";
               }
             }
             else {
-              pcVar16 = "in_game";
+              pcVar14 = "in_game";
             }
-            bdJSONSerializer::writeString(&local_1d8,"state",pcVar16);
+            bdJSONSerializer::writeString(&local_1d8,"state",pcVar14);
             bdJSONSerializer::writeEndObject(&local_1d8);
           }
           bdJSONSerializer::writeEndObject(&local_1d8);
-          pcVar16 = pcVar12;
+          pcVar14 = pcVar11;
           Com_Printf(0x19,
                      "[MM] %s - Updating the lobby document lobbyId:%zu updateId:%zu.\nupdated host doc = \"%s\"\n\n"
                     );
-          uVar17 = (undefined4)((ulonglong)pcVar16 >> 0x20);
-          bVar8 = bdJSONSerializer::validate(&local_1d8);
-          if (!bVar8) {
+          uVar15 = (undefined4)((ulonglong)pcVar14 >> 0x20);
+          bVar7 = bdJSONSerializer::validate(&local_1d8);
+          if (!bVar7) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp"
                                ,0xb61,ASSERT_TYPE_ASSERT,"(serializer.validate())","%s");
@@ -5786,13 +5786,13 @@ LAB_140e137ab:
           local_200.m_task = (GenericTask *)0x0;
           this_00 = DWServicesAccess::GetInstance();
           this_01 = DWServicesAccess::GetAsyncMatchmaking(this_00,this->m_controllerIndex);
-          uVar10 = bdJSONSerializer::length(&local_1d8);
-          bVar13 = DWAsyncMatchMaking::syncLobbyDocuments
+          uVar9 = bdJSONSerializer::length(&local_1d8);
+          bVar12 = DWAsyncMatchMaking::syncLobbyDocuments
                              (this_01,(ulong64)&local_208,
                               (bdBoolResult *)(this->m_lobbyData).m_lobbyid,
-                              (char *)&(this->m_lobbyData).m_syncLobbyDocsResult,(uint)pcVar12,
-                              CONCAT44(uVar17,uVar10 + 1));
-          if (bVar13.m_ptr != (bdRemoteTask *)(local_248 + 0x20)) {
+                              (char *)&(this->m_lobbyData).m_syncLobbyDocsResult,(uint)pcVar11,
+                              CONCAT44(uVar15,uVar9 + 1));
+          if (bVar12.m_ptr != (bdRemoteTask *)(local_248 + 0x20)) {
             if ((bdRemoteTask *)local_248._32_8_ != (bdRemoteTask *)0x0) {
               LOCK();
               plVar1 = (longlong *)(local_248._32_8_ + 8);
@@ -5803,7 +5803,7 @@ LAB_140e137ab:
                 (**(code **)*(longlong *)local_248._32_8_)(local_248._32_8_,1);
               }
             }
-            local_248._32_8_ = (bVar13.m_ptr)->_padding_;
+            local_248._32_8_ = (bVar12.m_ptr)->_padding_;
             if ((bdRemoteTask *)local_248._32_8_ != (bdRemoteTask *)0x0) {
               LOCK();
               *(int *)&((bdRemoteTask *)local_248._32_8_)->_padding_ =
@@ -5826,31 +5826,31 @@ LAB_140e137ab:
           local_248._8_8_ = this;
           if ((bdRemoteTask *)local_248._32_8_ != (bdRemoteTask *)0x0) {
             this_02 = TaskManager::GetInstance();
-            bVar8 = TaskManager::CreateTask(this_02,(TaskCreateRequest *)local_248,&local_200);
-            if (bVar8) {
-              uVar14 = Sys_Microseconds();
-              (this->m_lobbyData).m_beginLobbySyncTime = uVar14;
+            bVar7 = TaskManager::CreateTask(this_02,(TaskCreateRequest *)local_248,&local_200);
+            if (bVar7) {
+              uVar13 = Sys_Microseconds();
+              (this->m_lobbyData).m_beginLobbySyncTime = uVar13;
               this->m_outstandingTaskId = local_200.m_localTaskId;
               SetLobbyState(this,eUPDATING_LOBBY_DOCUMENT);
               (this->m_lobbyData).m_lobbyDocIsDirty = false;
-              iVar11 = Dvar_GetInt_Internal_DebugName
+              iVar10 = Dvar_GetInt_Internal_DebugName
                                  (DVARINT_online_matchmaking_host_doc_update_interval_ms,
                                   "online_matchmaking_host_doc_update_interval_ms");
-              (this->m_lobbyData).m_timeToUpdateIfDirty = iVar11 + uVar9;
-              iVar11 = Dvar_GetInt_Internal_DebugName
+              (this->m_lobbyData).m_timeToUpdateIfDirty = iVar10 + uVar8;
+              iVar10 = Dvar_GetInt_Internal_DebugName
                                  (DVARINT_online_matchmaking_host_doc_keep_alive_s,
                                   "online_matchmaking_host_doc_keep_alive_s");
-              (this->m_lobbyData).m_timeToSendKeepAlive_ms = iVar11 * 1000 + uVar9;
-              iVar11 = Dvar_GetInt_Internal_DebugName
+              (this->m_lobbyData).m_timeToSendKeepAlive_ms = iVar10 * 1000 + uVar8;
+              iVar10 = Dvar_GetInt_Internal_DebugName
                                  (DVARINT_online_matchmaking_host_doc_keep_alive_max_s,
                                   "online_matchmaking_host_doc_keep_alive_max_s");
-              (this->m_lobbyData).m_timeToSendKeepAliveMax_ms = iVar11 * 1000 + uVar9;
+              (this->m_lobbyData).m_timeToSendKeepAliveMax_ms = iVar10 * 1000 + uVar8;
               this_03 = OnlineTimeSeriesLog::Get();
               OnlineTimeSeriesLog::WriteEventCounter
                         (this_03,"mming.synclobbydocuments.initiate.count",1);
             }
           }
-          Log(this,"UpdateHostDoc","","",pcVar12,0);
+          Log(this,"UpdateHostDoc","","",pcVar11,0);
           local_220 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
           local_218 = (_func___cdecl_void_GenericTask_ptr *)0x0;
           local_248._16_8_ = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
@@ -5921,36 +5921,36 @@ OnlineMatchmakerOmniscient::AllPlayerAreReadyForMatchmaking(OnlineMatchmakerOmni
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-OnlineMatchmakerOmniscient::UpdatePlayer(OnlineMatchmakerOmniscient *this,Player *param_1)
+OnlineMatchmakerOmniscient::UpdatePlayer(OnlineMatchmakerOmniscient *this,Player *outplayer)
 
 {
   undefined1 *puVar1;
   bool bVar2;
   SetPlayerInfoResult SVar3;
   uint uVar4;
-  char *pcVar5;
-  PlayerState PVar6;
+  char *msg_string;
+  PlayerState PVar5;
   LocalClientNum_t local_res8 [2];
   
-  if (param_1->m_state == eNEW) {
-    if (param_1->m_bIsLocal == false) {
-      PVar6 = eREMOTE_WAITING_FOR_MMING_TOKEN;
+  if (outplayer->m_state == eNEW) {
+    if (outplayer->m_bIsLocal == false) {
+      PVar5 = eREMOTE_WAITING_FOR_MMING_TOKEN;
 LAB_140e14e7a:
-      SetPlayerState(this,param_1,PVar6);
+      SetPlayerState(this,outplayer,PVar5);
     }
     else {
       bVar2 = Content_IsEnumerationDone();
       if ((bVar2) &&
-         (bVar2 = CL_Mgr_IsControllerMappedToClient(param_1->m_controllerIndex,local_res8), bVar2))
-      {
+         (bVar2 = CL_Mgr_IsControllerMappedToClient(outplayer->m_controllerIndex,local_res8), bVar2)
+         ) {
         if (local_res8[0] == LOCAL_CLIENT_0) {
-          SVar3 = SetPlayerInfo(this,param_1->m_controllerIndex,&param_1->m_address,
-                                &param_1->m_taskId);
+          SVar3 = SetPlayerInfo(this,outplayer->m_controllerIndex,&outplayer->m_address,
+                                &outplayer->m_taskId);
           if (SVar3 == TASK_CREATED) {
-            PVar6 = eADDING_LOCAL_PLAYER_TO_DW;
+            PVar5 = eADDING_LOCAL_PLAYER_TO_DW;
           }
           else if (SVar3 == TASK_SKIPPED) {
-            PVar6 = eREMOTE_WAITING_FOR_MMING_TOKEN;
+            PVar5 = eREMOTE_WAITING_FOR_MMING_TOKEN;
           }
           else {
             if (SVar3 != TASK_FAILED) {
@@ -5958,11 +5958,11 @@ LAB_140e14e7a:
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp"
                                  ,0xfa2,ASSERT_TYPE_ASSERT,"","Unknown tSetPlayerInfoResult (%i)");
             }
-            PVar6 = eFAILURE;
+            PVar5 = eFAILURE;
           }
-          SetPlayerState(this,param_1,PVar6);
-          param_1->m_isPrimaryAccount = true;
-          if (param_1->m_state == eNEW) {
+          SetPlayerState(this,outplayer,PVar5);
+          outplayer->m_isPrimaryAccount = true;
+          if (outplayer->m_state == eNEW) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp"
                                ,0xbb9,ASSERT_TYPE_ASSERT,"(outplayer.m_state != Player::eNEW)","%s")
@@ -5970,8 +5970,8 @@ LAB_140e14e7a:
           }
         }
         else {
-          SetPlayerState(this,param_1,eADDING_LOCAL_PLAYER_TO_DW);
-          param_1->m_isPrimaryAccount = false;
+          SetPlayerState(this,outplayer,eADDING_LOCAL_PLAYER_TO_DW);
+          outplayer->m_isPrimaryAccount = false;
           for (puVar1 = *(undefined1 **)&(this->m_playerList).field_0xb550;
               puVar1 != &(this->m_playerList).field_0xb548; puVar1 = *(undefined1 **)(puVar1 + 8)) {
             if (puVar1 == (undefined1 *)0x0) {
@@ -5980,9 +5980,9 @@ LAB_140e14e7a:
                                  0x67,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
             }
             if ((puVar1[0x70] != '\0') &&
-               (bVar2 = XUID::operator!=(&param_1->m_userId,(XUID *)(puVar1 + 0x68)), bVar2)) {
-              PVar6 = eREADY;
-              param_1->m_matchmakingToken = *(ulong64 *)(puVar1 + 0xa8);
+               (bVar2 = XUID::operator!=(&outplayer->m_userId,(XUID *)(puVar1 + 0x68)), bVar2)) {
+              PVar5 = eREADY;
+              outplayer->m_matchmakingToken = *(ulong64 *)(puVar1 + 0xa8);
               goto LAB_140e14e7a;
             }
           }
@@ -5991,17 +5991,17 @@ LAB_140e14e7a:
     }
   }
   if (((((this->m_lobbyData).m_amITheLobbyHost != false) &&
-       (param_1->m_currentMemberStatus == eMAY_CONNECT)) &&
-      (param_1->m_queuedMemberStatus == eMAY_CONNECT)) &&
-     (uVar4 = Sys_Milliseconds(), param_1->m_timeUntilWontConnect_ms < uVar4)) {
-    XUID::ToString(&param_1->m_userId);
-    pcVar5 = va("{\"status\":\"Timed out player in MAY_CONNECT state - %s\"}");
-    Log(this,"UpdatePlayer",pcVar5,(char *)0x0,(char *)0x0,0);
-    XUID::ToString(&param_1->m_userId);
+       (outplayer->m_currentMemberStatus == eMAY_CONNECT)) &&
+      (outplayer->m_queuedMemberStatus == eMAY_CONNECT)) &&
+     (uVar4 = Sys_Milliseconds(), outplayer->m_timeUntilWontConnect_ms < uVar4)) {
+    XUID::ToString(&outplayer->m_userId);
+    msg_string = ::va("{\"status\":\"Timed out player in MAY_CONNECT state - %s\"}");
+    Log(this,"UpdatePlayer",msg_string,(char *)0x0,(char *)0x0,0);
+    XUID::ToString(&outplayer->m_userId);
     Com_Printf(0x20019,
                "[MM] %s timed out player %s in MAY_CONNECT state, SetPlayerQueuedStatus to eWONT_CONNECT\n"
               );
-    SetPlayerQueuedStatus(this,param_1,eWONT_CONNECT);
+    SetPlayerQueuedStatus(this,outplayer,eWONT_CONNECT);
     return;
   }
   return;
@@ -6016,14 +6016,14 @@ LAB_140e14e7a:
 
 bool __thiscall
 OnlineMatchmakerOmniscient::IsPlayerConnected
-          (OnlineMatchmakerOmniscient *this,PartyData *param_1,XUID param_2)
+          (OnlineMatchmakerOmniscient *this,PartyData *party,XUID xuid)
 
 {
   int iVar1;
   
-  iVar1 = Party_FindMemberByXUID_AllowNotPresent(param_1,param_2);
+  iVar1 = Party_FindMemberByXUID_AllowNotPresent(party,xuid);
   if (-1 < iVar1) {
-    return param_1->partyMembers[iVar1].status != '\x01';
+    return party->partyMembers[iVar1].status != '\x01';
   }
   return false;
 }
@@ -6042,26 +6042,27 @@ OnlineMatchmakerOmniscient::IsPlayerConnected
 
 void __thiscall
 OnlineMatchmakerOmniscient::AddPlayerFromLocal
-          (OnlineMatchmakerOmniscient *this,XUID param_1,XNADDR *param_2,int param_3,bool param_4)
+          (OnlineMatchmakerOmniscient *this,XUID xuid,XNADDR *addr,int localControllerIndex,
+          bool isSplitscreenSecondaryPlayer)
 
 {
   longlong *plVar1;
   undefined1 *puVar2;
   uchar uVar3;
-  MatchmakerOmniscientState MVar4;
-  bdCommonAddr *pbVar5;
-  list_node<OnlineMatchmakerOmniscient::Player> *plVar6;
+  MatchmakerOmniscientState state;
+  bdCommonAddr *pbVar4;
+  list_node<OnlineMatchmakerOmniscient::Player> *p_newNode;
+  undefined8 uVar5;
+  undefined8 uVar6;
   undefined8 uVar7;
-  undefined8 uVar8;
-  undefined8 uVar9;
-  longlong lVar10;
-  dvar_t *pdVar11;
-  bool bVar12;
-  int iVar13;
-  char *pcVar14;
-  bdReference<bdCommonAddr> *pbVar15;
-  PartyData *pPVar16;
-  PlayerState PVar17;
+  longlong lVar8;
+  dvar_t *pdVar9;
+  bool bVar10;
+  int iVar11;
+  char *pcVar12;
+  bdReference<bdCommonAddr> *pbVar13;
+  PartyData *pPVar14;
+  PlayerState state_00;
   XUID local_res10 [3];
   undefined1 auStackY_678 [32];
   bdCommonAddr *local_638;
@@ -6084,7 +6085,7 @@ OnlineMatchmakerOmniscient::AddPlayerFromLocal
   local_620 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_678;
   local_618._0_4_ = eIDLE;
-  local_res10[0].m_id = param_1.m_id;
+  local_res10[0].m_id = xuid.m_id;
   XUID::NullXUID();
   local_618[0x60] = false;
   local_618._100_4_ = -1;
@@ -6104,41 +6105,41 @@ OnlineMatchmakerOmniscient::AddPlayerFromLocal
   local_550 = 0;
   local_548 = 0;
   XUID::operator=((XUID *)(local_618 + 0x58),local_res10);
-  pdVar11 = DVARBOOL_online_matchmaking_reduce_print_spam;
-  local_618._4_8_ = *(undefined8 *)param_2->addrBuff;
-  local_618._12_8_ = *(undefined8 *)(param_2->addrBuff + 8);
-  local_618._20_8_ = *(undefined8 *)(param_2->addrBuff + 0x10);
-  local_618._28_8_ = *(undefined8 *)(param_2->addrBuff + 0x18);
-  local_618._36_8_ = *(undefined8 *)(param_2->addrBuff + 0x20);
-  local_618._44_8_ = *(undefined8 *)(param_2->addrBuff + 0x28);
-  local_618._52_8_ = *(undefined8 *)(param_2->addrBuff + 0x30);
-  local_618._60_8_ = *(undefined8 *)(param_2->addrBuff + 0x38);
-  local_618._68_8_ = *(undefined8 *)(param_2->addrBuff + 0x40);
-  local_618._76_8_ = *(undefined8 *)(param_2->addrBuff + 0x48);
-  local_618._84_4_ = *(undefined4 *)(param_2->addrBuff + 0x50);
+  pdVar9 = DVARBOOL_online_matchmaking_reduce_print_spam;
+  local_618._4_8_ = *(undefined8 *)addr->addrBuff;
+  local_618._12_8_ = *(undefined8 *)(addr->addrBuff + 8);
+  local_618._20_8_ = *(undefined8 *)(addr->addrBuff + 0x10);
+  local_618._28_8_ = *(undefined8 *)(addr->addrBuff + 0x18);
+  local_618._36_8_ = *(undefined8 *)(addr->addrBuff + 0x20);
+  local_618._44_8_ = *(undefined8 *)(addr->addrBuff + 0x28);
+  local_618._52_8_ = *(undefined8 *)(addr->addrBuff + 0x30);
+  local_618._60_8_ = *(undefined8 *)(addr->addrBuff + 0x38);
+  local_618._68_8_ = *(undefined8 *)(addr->addrBuff + 0x40);
+  local_618._76_8_ = *(undefined8 *)(addr->addrBuff + 0x48);
+  local_618._84_4_ = *(undefined4 *)(addr->addrBuff + 0x50);
   if (DVARBOOL_online_matchmaking_reduce_print_spam == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_reduce_print_spam);
-  if ((pdVar11->current).enabled == false) {
+  if ((pdVar9->current).enabled == false) {
     XUID::ToDevString(local_res10);
     Com_Printf(0x19,"[MM] %s - adding player - %s\n");
   }
-  bVar12 = FindPlayer(this,local_res10,&local_630);
-  if (bVar12) {
-    bVar12 = XNADDR::IsNull((XNADDR *)(local_618 + 4));
-    if (!bVar12) {
+  bVar10 = FindPlayer(this,local_res10,&local_630);
+  if (bVar10) {
+    bVar10 = XNADDR::IsNull((XNADDR *)(local_618 + 4));
+    if (!bVar10) {
       if (local_630.mp_node == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      bVar12 = XNADDR::operator!=((XNADDR *)(local_618 + 4),&((local_630.mp_node)->m_data).m_address
+      bVar10 = XNADDR::operator!=((XNADDR *)(local_618 + 4),&((local_630.mp_node)->m_data).m_address
                                  );
-      pdVar11 = DVARBOOL_online_matchmaking_reduce_print_spam;
-      if (bVar12) {
+      pdVar9 = DVARBOOL_online_matchmaking_reduce_print_spam;
+      if (bVar10) {
         if (DVARBOOL_online_matchmaking_reduce_print_spam == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -6146,8 +6147,8 @@ OnlineMatchmakerOmniscient::AddPlayerFromLocal
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_reduce_print_spam);
-        if ((pdVar11->current).enabled == false) {
-          XNADDR::GetString(param_2);
+        if ((pdVar9->current).enabled == false) {
+          XNADDR::GetString(addr);
           if (local_630.mp_node == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
@@ -6163,28 +6164,28 @@ OnlineMatchmakerOmniscient::AddPlayerFromLocal
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        uVar7 = *(undefined8 *)(param_2->addrBuff + 8);
-        uVar8 = *(undefined8 *)(param_2->addrBuff + 0x10);
-        uVar9 = *(undefined8 *)(param_2->addrBuff + 0x18);
+        uVar5 = *(undefined8 *)(addr->addrBuff + 8);
+        uVar6 = *(undefined8 *)(addr->addrBuff + 0x10);
+        uVar7 = *(undefined8 *)(addr->addrBuff + 0x18);
         *(undefined8 *)((local_630.mp_node)->m_data).m_address.addrBuff =
-             *(undefined8 *)param_2->addrBuff;
-        *(undefined8 *)(((local_630.mp_node)->m_data).m_address.addrBuff + 8) = uVar7;
-        *(undefined8 *)(((local_630.mp_node)->m_data).m_address.addrBuff + 0x10) = uVar8;
-        *(undefined8 *)(((local_630.mp_node)->m_data).m_address.addrBuff + 0x18) = uVar9;
-        uVar7 = *(undefined8 *)(param_2->addrBuff + 0x28);
-        uVar8 = *(undefined8 *)(param_2->addrBuff + 0x30);
-        uVar9 = *(undefined8 *)(param_2->addrBuff + 0x38);
+             *(undefined8 *)addr->addrBuff;
+        *(undefined8 *)(((local_630.mp_node)->m_data).m_address.addrBuff + 8) = uVar5;
+        *(undefined8 *)(((local_630.mp_node)->m_data).m_address.addrBuff + 0x10) = uVar6;
+        *(undefined8 *)(((local_630.mp_node)->m_data).m_address.addrBuff + 0x18) = uVar7;
+        uVar5 = *(undefined8 *)(addr->addrBuff + 0x28);
+        uVar6 = *(undefined8 *)(addr->addrBuff + 0x30);
+        uVar7 = *(undefined8 *)(addr->addrBuff + 0x38);
         *(undefined8 *)(((local_630.mp_node)->m_data).m_address.addrBuff + 0x20) =
-             *(undefined8 *)(param_2->addrBuff + 0x20);
-        *(undefined8 *)(((local_630.mp_node)->m_data).m_address.addrBuff + 0x28) = uVar7;
-        *(undefined8 *)(((local_630.mp_node)->m_data).m_address.addrBuff + 0x30) = uVar8;
-        *(undefined8 *)(((local_630.mp_node)->m_data).m_address.addrBuff + 0x38) = uVar9;
-        uVar7 = *(undefined8 *)(param_2->addrBuff + 0x48);
+             *(undefined8 *)(addr->addrBuff + 0x20);
+        *(undefined8 *)(((local_630.mp_node)->m_data).m_address.addrBuff + 0x28) = uVar5;
+        *(undefined8 *)(((local_630.mp_node)->m_data).m_address.addrBuff + 0x30) = uVar6;
+        *(undefined8 *)(((local_630.mp_node)->m_data).m_address.addrBuff + 0x38) = uVar7;
+        uVar5 = *(undefined8 *)(addr->addrBuff + 0x48);
         *(undefined8 *)(((local_630.mp_node)->m_data).m_address.addrBuff + 0x40) =
-             *(undefined8 *)(param_2->addrBuff + 0x40);
-        *(undefined8 *)(((local_630.mp_node)->m_data).m_address.addrBuff + 0x48) = uVar7;
+             *(undefined8 *)(addr->addrBuff + 0x40);
+        *(undefined8 *)(((local_630.mp_node)->m_data).m_address.addrBuff + 0x48) = uVar5;
         *(undefined4 *)(((local_630.mp_node)->m_data).m_address.addrBuff + 0x50) =
-             *(undefined4 *)(param_2->addrBuff + 0x50);
+             *(undefined4 *)(addr->addrBuff + 0x50);
       }
     }
     if (local_630.mp_node == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
@@ -6193,74 +6194,74 @@ OnlineMatchmakerOmniscient::AddPlayerFromLocal
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
     ((local_630.mp_node)->m_data).m_sessionStatus = eCONNECTED;
-    PVar17 = eREMOTE_WAITING_FOR_MMING_TOKEN;
+    state_00 = eREMOTE_WAITING_FOR_MMING_TOKEN;
     if (((local_630.mp_node)->m_data).m_matchmakingToken != 0) {
-      PVar17 = eREADY;
+      state_00 = eREADY;
     }
-    SetPlayerState(this,(Player *)local_618,PVar17);
-    pdVar11 = DVARBOOL_online_matchmaking_reduce_print_spam;
+    SetPlayerState(this,(Player *)local_618,state_00);
+    pdVar9 = DVARBOOL_online_matchmaking_reduce_print_spam;
     if (DVARBOOL_online_matchmaking_reduce_print_spam == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_reduce_print_spam);
-    if ((pdVar11->current).enabled == false) {
+    if ((pdVar9->current).enabled == false) {
       XUID::ToString((XUID *)(local_618 + 0x58));
-      pcVar14 = va("{\"player\":%s}");
-      Log(this,"AddPlayerFromLocal",pcVar14,(char *)0x0,(char *)0x0,0);
+      pcVar12 = ::va("{\"player\":%s}");
+      Log(this,"AddPlayerFromLocal",pcVar12,(char *)0x0,(char *)0x0,0);
     }
     goto LAB_140dfd6fd;
   }
-  bVar12 = XNADDR::IsNull((XNADDR *)(local_618 + 4));
-  if (bVar12) {
+  bVar10 = XNADDR::IsNull((XNADDR *)(local_618 + 4));
+  if (bVar10) {
     local_618[0x60] = false;
   }
   else {
     bdCommonAddr::bdCommonAddr(&local_538);
-    pbVar15 = NET_GetLocalCommonAddr();
-    pbVar5 = pbVar15->m_ptr;
-    if (pbVar5 != (bdCommonAddr *)0x0) {
+    pbVar13 = NET_GetLocalCommonAddr();
+    pbVar4 = pbVar13->m_ptr;
+    if (pbVar4 != (bdCommonAddr *)0x0) {
       LOCK();
-      *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
+      *(int *)&pbVar4->_padding_ = (int)pbVar4->_padding_ + 1;
       UNLOCK();
       LOCK();
-      *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
+      *(int *)&pbVar4->_padding_ = (int)pbVar4->_padding_ + 1;
       UNLOCK();
     }
-    local_638 = pbVar5;
-    local_628 = pbVar5;
+    local_638 = pbVar4;
+    local_628 = pbVar4;
     bdCommonAddr::deserialize(&local_538,(bdCommonAddr *)&local_638,local_618 + 4);
     local_618[0x60] = local_538.m_isLoopback;
-    if (pbVar5 != (bdCommonAddr *)0x0) {
+    if (pbVar4 != (bdCommonAddr *)0x0) {
       LOCK();
-      plVar1 = &pbVar5->_padding_;
-      lVar10 = *plVar1;
+      plVar1 = &pbVar4->_padding_;
+      lVar8 = *plVar1;
       *(int *)plVar1 = (int)*plVar1 + -1;
       UNLOCK();
-      if ((int)lVar10 == 1) {
-        (**(code **)pbVar5->_padding_)(pbVar5,1);
+      if ((int)lVar8 == 1) {
+        (**(code **)pbVar4->_padding_)(pbVar4,1);
       }
     }
     bdCommonAddr::~bdCommonAddr(&local_538);
     if (local_618[0x60] != false) {
-      local_618._100_4_ = param_3;
+      local_618._100_4_ = localControllerIndex;
     }
   }
   local_590._36_4_ = eCONNECTED;
-  if (param_4) {
+  if (isSplitscreenSecondaryPlayer) {
     local_618._104_2_ = local_618._104_2_ & 0xff;
     XUID::ToDevString((XUID *)(local_618 + 0x58));
     Com_Printf(0x19,"\tPlayer %s is splitscreen\n");
   }
   SetPlayerState(this,(Player *)local_618,eNEW);
-  bVar12 = Lobby_IsInRunningLobby();
-  uVar7 = local_618._88_8_;
-  if (bVar12) {
-    pPVar16 = Lobby_GetPartyData();
-    iVar13 = Party_FindMemberByXUID_AllowNotPresent(pPVar16,(XUID)uVar7);
-    if (-1 < iVar13) {
-      uVar3 = pPVar16->partyMembers[iVar13].status;
+  bVar10 = Lobby_IsInRunningLobby();
+  uVar5 = local_618._88_8_;
+  if (bVar10) {
+    pPVar14 = Lobby_GetPartyData();
+    iVar11 = Party_FindMemberByXUID_AllowNotPresent(pPVar14,(XUID)uVar5);
+    if (-1 < iVar11) {
+      uVar3 = pPVar14->partyMembers[iVar11].status;
 LAB_140dfd489:
       if (uVar3 != '\x01') {
         SetPlayerQueuedStatus(this,(Player *)local_618,eCONNECTED);
@@ -6268,22 +6269,22 @@ LAB_140dfd489:
     }
   }
   else {
-    iVar13 = Party_IsTheActiveParty(&g_partyData);
-    if ((iVar13 != 0) &&
-       (iVar13 = Party_FindMemberByXUID_AllowNotPresent(&g_partyData,(XUID)local_618._88_8_),
-       -1 < iVar13)) {
-      uVar3 = g_partyData.partyMembers[iVar13].status;
+    iVar11 = Party_IsTheActiveParty(&g_partyData);
+    if ((iVar11 != 0) &&
+       (iVar11 = Party_FindMemberByXUID_AllowNotPresent(&g_partyData,(XUID)local_618._88_8_),
+       -1 < iVar11)) {
+      uVar3 = g_partyData.partyMembers[iVar11].status;
       goto LAB_140dfd489;
     }
   }
-  pdVar11 = DVARBOOL_online_matchmaking_use_pruning;
+  pdVar9 = DVARBOOL_online_matchmaking_use_pruning;
   if (DVARBOOL_online_matchmaking_use_pruning == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_use_pruning);
-  if ((pdVar11->current).enabled != false) {
+  if ((pdVar9->current).enabled != false) {
     AggressivelyPrunePlayers(this);
   }
   puVar2 = &(this->m_playerList).field_0xb540;
@@ -6299,47 +6300,47 @@ LAB_140dfd489:
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  plVar6 = *(list_node<OnlineMatchmakerOmniscient::Player> **)puVar2;
-  *(longlong *)puVar2 = plVar6->_padding_;
-  plVar6->_padding_ = 0;
-  plVar6->_padding_ = 0;
-  Player::Player(&plVar6->m_data,(Player *)local_618);
+  p_newNode = *(list_node<OnlineMatchmakerOmniscient::Player> **)puVar2;
+  *(longlong *)puVar2 = p_newNode->_padding_;
+  p_newNode->_padding_ = 0;
+  p_newNode->_padding_ = 0;
+  Player::Player(&p_newNode->m_data,(Player *)local_618);
   puVar2 = &(this->m_playerList).field_0xb548;
   ntl::internal::list_head_base<ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>_>::
   insert_before((list_head_base<ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>_> *)
-                puVar2,(list_node<OnlineMatchmakerOmniscient::Player> *)puVar2,plVar6);
+                puVar2,(list_node<OnlineMatchmakerOmniscient::Player> *)puVar2,p_newNode);
   OnlineMatchmakerTelemetry::AddPlayer(&this->m_telemetry,(XUID)local_618._88_8_);
-  pdVar11 = DVARBOOL_online_matchmaking_reduce_print_spam;
+  pdVar9 = DVARBOOL_online_matchmaking_reduce_print_spam;
   if (DVARBOOL_online_matchmaking_reduce_print_spam == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_reduce_print_spam);
-  if ((pdVar11->current).enabled == false) {
+  if ((pdVar9->current).enabled == false) {
     XUID::ToString((XUID *)(local_618 + 0x58));
-    pcVar14 = va("{\"player\":%s}");
-    Log(this,"AddPlayerFromLocal",pcVar14,(char *)0x0,(char *)0x0,0);
+    pcVar12 = ::va("{\"player\":%s}");
+    Log(this,"AddPlayerFromLocal",pcVar12,(char *)0x0,(char *)0x0,0);
   }
-  if (param_4) {
+  if (isSplitscreenSecondaryPlayer) {
     SyncSplitscreenPlayers(this);
   }
-  pPVar16 = Party_GetActiveParty();
-  if ((pPVar16->areWeHost != 0) && (!param_4)) {
-    MVar4 = this->m_state;
-    if (MVar4 - eREADY_TO_START_MATCHMAKING < 3) {
-      GetStateString(this,MVar4);
+  pPVar14 = Party_GetActiveParty();
+  if ((pPVar14->areWeHost != 0) && (!isSplitscreenSecondaryPlayer)) {
+    state = this->m_state;
+    if (state - eREADY_TO_START_MATCHMAKING < 3) {
+      GetStateString(this,state);
       XUID::ToDevString((XUID *)(local_618 + 0x58));
-      pcVar14 = "[MM] %s player %s added while in state %s, will reset matchmaking\n";
+      pcVar12 = "[MM] %s player %s added while in state %s, will reset matchmaking\n";
     }
     else {
-      if ((MVar4 != eSTARTED_MATCHMAKING) || (this->m_lobbyState != eWAITING_FOR_LOBBY_INFO))
+      if ((state != eSTARTED_MATCHMAKING) || (this->m_lobbyState != eWAITING_FOR_LOBBY_INFO))
       goto LAB_140dfd6fd;
       GetLobbyStateString(this,eWAITING_FOR_LOBBY_INFO);
       XUID::ToDevString((XUID *)(local_618 + 0x58));
-      pcVar14 = "[MM] %s player %s added while in lobby state %s, will reset matchmaking\n";
+      pcVar12 = "[MM] %s player %s added while in lobby state %s, will reset matchmaking\n";
     }
-    Com_Printf(0x19,pcVar14);
+    Com_Printf(0x19,pcVar12);
     ResetMatchmaking(this);
   }
 LAB_140dfd6fd:
@@ -6358,11 +6359,11 @@ LAB_140dfd6fd:
 void __thiscall OnlineMatchmakerOmniscient::AddPlayers(OnlineMatchmakerOmniscient *this)
 
 {
-  PartyData *pPVar1;
+  PartyData *party;
   
   AddPlayersFromParty(this,&g_partyData);
-  pPVar1 = Lobby_GetPartyData();
-  AddPlayersFromParty(this,pPVar1);
+  party = Lobby_GetPartyData();
+  AddPlayersFromParty(this,party);
   return;
 }
 
@@ -6376,30 +6377,30 @@ void __thiscall OnlineMatchmakerOmniscient::AddPlayers(OnlineMatchmakerOmniscien
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-OnlineMatchmakerOmniscient::AddPlayersFromParty(OnlineMatchmakerOmniscient *this,PartyData *param_1)
+OnlineMatchmakerOmniscient::AddPlayersFromParty(OnlineMatchmakerOmniscient *this,PartyData *party)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
+  uint memberIndex;
   undefined1 auStack_c8 [32];
   undefined1 local_98 [112];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_c8;
-  uVar3 = 0;
+  memberIndex = 0;
   do {
-    iVar2 = Party_IsMemberIndexDataAvailable(param_1,uVar3);
+    iVar2 = Party_IsMemberIndexDataAvailable(party,memberIndex);
     if (iVar2 != 0) {
       XNADDR::Clear((XNADDR *)(local_98 + 0x10));
-      Party_GetClientXNAddr(param_1,uVar3,(XNADDR *)(local_98 + 0x10));
-      Party_GetXuid((PartyData *)local_98,(int)param_1);
+      Party_GetClientXNAddr(party,memberIndex,(XNADDR *)(local_98 + 0x10));
+      Party_GetXuid((PartyData *)local_98,(int)party);
       iVar2 = Live_GetControllerIndexFromXuid((XUID)local_98._0_8_);
-      bVar1 = Party_IsMemberSplitscreenPrimary(param_1,uVar3);
+      bVar1 = Party_IsMemberSplitscreenPrimary(party,memberIndex);
       AddPlayerFromLocal(this,(XUID)local_98._0_8_,(XNADDR *)(local_98 + 0x10),iVar2,!bVar1);
     }
-    uVar3 = uVar3 + 1;
-  } while ((int)uVar3 < 200);
+    memberIndex = memberIndex + 1;
+  } while ((int)memberIndex < 200);
   return;
 }
 
@@ -6414,16 +6415,16 @@ OnlineMatchmakerOmniscient::AddPlayersFromParty(OnlineMatchmakerOmniscient *this
 
 void __thiscall
 OnlineMatchmakerOmniscient::AddPlayerFromDW
-          (OnlineMatchmakerOmniscient *this,XUID param_1,MemberStatus param_2)
+          (OnlineMatchmakerOmniscient *this,XUID xuid,MemberStatus status)
 
 {
-  undefined1 *this_00;
-  list_node<OnlineMatchmakerOmniscient::Player> *plVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
-  undefined1 *puVar4;
-  char *pcVar5;
-  longlong lVar6;
+  undefined1 *p_posNode;
+  list_node<OnlineMatchmakerOmniscient::Player> *p_newNode;
+  dvar_t *pdVar1;
+  bool bVar2;
+  undefined1 *puVar3;
+  char *pcVar4;
+  longlong lVar5;
   XUID local_res10 [2];
   undefined1 auStackY_198 [32];
   undefined1 local_148 [136];
@@ -6443,9 +6444,9 @@ OnlineMatchmakerOmniscient::AddPlayerFromDW
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_198;
-  lVar6 = 0;
+  lVar5 = 0;
   local_148._0_4_ = eIDLE;
-  local_res10[0].m_id = param_1.m_id;
+  local_res10[0].m_id = xuid.m_id;
   XUID::NullXUID();
   local_148[0x60] = false;
   local_148._100_4_ = -1;
@@ -6466,51 +6467,51 @@ OnlineMatchmakerOmniscient::AddPlayerFromDW
   local_80 = 0;
   local_78 = 0;
   XUID::operator=((XUID *)(local_148 + 0x58),local_res10);
-  pdVar2 = DVARBOOL_online_matchmaking_reduce_print_spam;
+  pdVar1 = DVARBOOL_online_matchmaking_reduce_print_spam;
   if (DVARBOOL_online_matchmaking_reduce_print_spam == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_reduce_print_spam);
-  if ((pdVar2->current).enabled == false) {
+  if ((pdVar1->current).enabled == false) {
     XUID::ToDevString(local_res10);
     Com_Printf(0x19,"[MM] %s - adding player - %s\n");
   }
-  this_00 = &(this->m_playerList).field_0xb548;
-  puVar4 = *(undefined1 **)&(this->m_playerList).field_0xb550;
-  if (puVar4 != this_00) {
+  p_posNode = &(this->m_playerList).field_0xb548;
+  puVar3 = *(undefined1 **)&(this->m_playerList).field_0xb550;
+  if (puVar3 != p_posNode) {
     do {
-      if (puVar4 == (undefined1 *)0x0) {
+      if (puVar3 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      bVar3 = XUID::operator==(local_res10,(XUID *)(puVar4 + 0x68));
-      if (bVar3) break;
-      if (puVar4 == (undefined1 *)0x0) {
+      bVar2 = XUID::operator==(local_res10,(XUID *)(puVar3 + 0x68));
+      if (bVar2) break;
+      if (puVar3 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x6d,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      puVar4 = *(undefined1 **)(puVar4 + 8);
-    } while (puVar4 != this_00);
-    if (puVar4 != this_00) {
+      puVar3 = *(undefined1 **)(puVar3 + 8);
+    } while (puVar3 != p_posNode);
+    if (puVar3 != p_posNode) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0xce6
                          ,ASSERT_TYPE_SANITY,"( !FindPlayer( xuid, &it ) )","%s");
     }
   }
   SetPlayerState(this,(Player *)local_148,eNEW);
-  SetPlayerCurrentStatus(this,(Player *)local_148,param_2);
+  SetPlayerCurrentStatus(this,(Player *)local_148,status);
   if ((this->m_lobbyData).m_amITheLobbyHost == false) {
-    SetPlayerQueuedStatus(this,(Player *)local_148,param_2);
+    SetPlayerQueuedStatus(this,(Player *)local_148,status);
   }
   else {
     SetPlayerQueuedStatus(this,(Player *)local_148,eMAY_CONNECT);
     SetPlayerPotentiallyJoining(this,(Player *)local_148);
   }
-  pdVar2 = DVARBOOL_online_matchmaking_use_pruning;
+  pdVar1 = DVARBOOL_online_matchmaking_use_pruning;
   local_148[0x60] = false;
   local_148[0x69] = true;
   if (DVARBOOL_online_matchmaking_use_pruning == (dvar_t *)0x0) {
@@ -6519,35 +6520,35 @@ OnlineMatchmakerOmniscient::AddPlayerFromDW
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_use_pruning);
-  if ((pdVar2->current).enabled != false) {
+  if ((pdVar1->current).enabled != false) {
     AggressivelyPrunePlayers(this);
   }
-  for (puVar4 = *(undefined1 **)&(this->m_playerList).field_0xb550;
-      puVar4 != &(this->m_playerList).field_0xb548; puVar4 = *(undefined1 **)(puVar4 + 8)) {
-    lVar6 = lVar6 + 1;
+  for (puVar3 = *(undefined1 **)&(this->m_playerList).field_0xb550;
+      puVar3 != &(this->m_playerList).field_0xb548; puVar3 = *(undefined1 **)(puVar3 + 8)) {
+    lVar5 = lVar5 + 1;
   }
-  if (lVar6 + 1U < 0xc9) {
-    puVar4 = &(this->m_playerList).field_0xb540;
-    if (*(longlong *)puVar4 == 0) {
+  if (lVar5 + 1U < 0xc9) {
+    puVar3 = &(this->m_playerList).field_0xb540;
+    if (*(longlong *)puVar3 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                          "This container was memset to zero");
     }
-    if (*(undefined1 **)puVar4 == puVar4) {
+    if (*(undefined1 **)puVar3 == puVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                          ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                          "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
     }
-    plVar1 = *(list_node<OnlineMatchmakerOmniscient::Player> **)puVar4;
-    *(longlong *)puVar4 = plVar1->_padding_;
-    plVar1->_padding_ = 0;
-    plVar1->_padding_ = 0;
-    Player::Player(&plVar1->m_data,(Player *)local_148);
+    p_newNode = *(list_node<OnlineMatchmakerOmniscient::Player> **)puVar3;
+    *(longlong *)puVar3 = p_newNode->_padding_;
+    p_newNode->_padding_ = 0;
+    p_newNode->_padding_ = 0;
+    Player::Player(&p_newNode->m_data,(Player *)local_148);
     ntl::internal::list_head_base<ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>_>::
     insert_before((list_head_base<ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>_> *)
-                  this_00,(list_node<OnlineMatchmakerOmniscient::Player> *)this_00,plVar1);
+                  p_posNode,(list_node<OnlineMatchmakerOmniscient::Player> *)p_posNode,p_newNode);
     OnlineMatchmakerTelemetry::AddPlayer(&this->m_telemetry,(XUID)local_148._88_8_);
     (this->m_lobbyData).m_lobbyDocIsDirty = true;
     local_68 = "eNONE";
@@ -6556,15 +6557,15 @@ OnlineMatchmakerOmniscient::AddPlayerFromDW
     local_50 = "eDISCONNECTED";
     local_48 = "eUNKNOWN";
     XUID::ToString((XUID *)(local_148 + 0x58));
-    pcVar5 = va("{\"player\":%s,\"player_session_status\":\"%s\"}");
-    Log(this,"AddPlayerFromDW",pcVar5,(char *)0x0,(char *)0x0,0);
+    pcVar4 = ::va("{\"player\":%s,\"player_session_status\":\"%s\"}");
+    Log(this,"AddPlayerFromDW",pcVar4,(char *)0x0,(char *)0x0,0);
     bdUInt64Result::~bdUInt64Result((bdUInt64Result *)(local_148 + 0x88));
     bdReferencable::~bdReferencable((bdReferencable *)(local_148 + 0x88));
     return;
   }
   XUID::ToString((XUID *)(local_148 + 0x58));
-  pcVar5 = va("{\"status\":\"No room to add player %s.\"}");
-  Log(this,"AddPlayerFromDW",pcVar5,(char *)0x0,(char *)0x0,0);
+  pcVar4 = ::va("{\"status\":\"No room to add player %s.\"}");
+  Log(this,"AddPlayerFromDW",pcVar4,(char *)0x0,(char *)0x0,0);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0xd0c,
                      ASSERT_TYPE_ASSERT,"","AddPlayerFromDW - m_playerList out of space.");
@@ -6578,11 +6579,11 @@ OnlineMatchmakerOmniscient::AddPlayerFromDW
 /* WARNING: Enum "SessionStatus": Some values do not have unique names */
 
 bool __thiscall
-OnlineMatchmakerOmniscient::RemovePlayerFromDW(OnlineMatchmakerOmniscient *this,XUID param_1)
+OnlineMatchmakerOmniscient::RemovePlayerFromDW(OnlineMatchmakerOmniscient *this,XUID xuid)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *msg_string;
   XUID local_res10;
   undefined1 auStackY_78 [32];
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
@@ -6595,7 +6596,7 @@ OnlineMatchmakerOmniscient::RemovePlayerFromDW(OnlineMatchmakerOmniscient *this,
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  local_res10.m_id = param_1.m_id;
+  local_res10.m_id = xuid.m_id;
   XUID::ToDevString(&local_res10);
   Com_Printf(0x19,"[MM] %s - removing player - %s\n");
   bVar1 = FindPlayer(this,&local_res10,&local_48);
@@ -6613,8 +6614,10 @@ OnlineMatchmakerOmniscient::RemovePlayerFromDW(OnlineMatchmakerOmniscient *this,
   local_28 = "eDISCONNECTED";
   local_20 = "eUNKNOWN";
   XUID::ToString(&local_res10);
-  pcVar2 = va("{\"status\":\"removing player\",\"player\":%s,\"player_session_status\":\"%s\"}");
-  Log(this,"RemovePlayerFromDW",pcVar2,(char *)0x0,(char *)0x0,0);
+  msg_string = ::va(
+                   "{\"status\":\"removing player\",\"player\":%s,\"player_session_status\":\"%s\"}"
+                   );
+  Log(this,"RemovePlayerFromDW",msg_string,(char *)0x0,(char *)0x0,0);
   XUID::ToString(&local_res10);
   Com_Printf(0x20019,"[MM] %s removing player %s and setting to eWONT_CONNECT\n");
   SetPlayerQueuedStatus(this,&(local_48.mp_node)->m_data,eWONT_CONNECT);
@@ -6627,7 +6630,7 @@ OnlineMatchmakerOmniscient::RemovePlayerFromDW(OnlineMatchmakerOmniscient *this,
 /* WARNING: Enum "SessionStatus": Some values do not have unique names */
 
 bool __thiscall
-OnlineMatchmakerOmniscient::RemovePlayerFromLocal(OnlineMatchmakerOmniscient *this,XUID param_1)
+OnlineMatchmakerOmniscient::RemovePlayerFromLocal(OnlineMatchmakerOmniscient *this,XUID xuid)
 
 {
   bool bVar1;
@@ -6635,7 +6638,7 @@ OnlineMatchmakerOmniscient::RemovePlayerFromLocal(OnlineMatchmakerOmniscient *th
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
   local_res18 [2];
   
-  local_res10.m_id = param_1.m_id;
+  local_res10.m_id = xuid.m_id;
   XUID::ToDevString(&local_res10);
   Com_Printf(0x19,"[MM] %s - removing player - %s\n");
   bVar1 = FindPlayer(this,&local_res10,local_res18);
@@ -6672,10 +6675,10 @@ OnlineMatchmakerOmniscient::AggressivelyPrunePlayers(OnlineMatchmakerOmniscient 
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
   lVar6;
   undefined1 *puVar7;
-  PartyData *pPVar8;
-  undefined1 *puVar9;
+  PartyData *party;
+  undefined1 *puVar8;
+  ulonglong uVar9;
   ulonglong uVar10;
-  ulonglong uVar11;
   undefined1 *local_res8;
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
   local_res10;
@@ -6687,7 +6690,7 @@ OnlineMatchmakerOmniscient::AggressivelyPrunePlayers(OnlineMatchmakerOmniscient 
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_reduce_print_spam);
-  uVar11 = 0;
+  uVar10 = 0;
   if ((pdVar4->current).enabled == false) {
     for (puVar1 = *(undefined1 **)&(this->m_playerList).field_0xb550;
         puVar1 != &(this->m_playerList).field_0xb548; puVar1 = *(undefined1 **)(puVar1 + 8)) {
@@ -6696,14 +6699,14 @@ OnlineMatchmakerOmniscient::AggressivelyPrunePlayers(OnlineMatchmakerOmniscient 
   }
   puVar1 = &(this->m_playerList).field_0xb548;
   puVar7 = *(undefined1 **)&(this->m_playerList).field_0xb550;
-  puVar9 = puVar7;
-  uVar10 = uVar11;
+  puVar8 = puVar7;
+  uVar9 = uVar10;
   if (puVar7 != puVar1) {
     do {
-      puVar9 = *(undefined1 **)(puVar9 + 8);
-      uVar10 = uVar10 + 1;
-    } while (puVar9 != puVar1);
-    if (199 < uVar10) {
+      puVar8 = *(undefined1 **)(puVar8 + 8);
+      uVar9 = uVar9 + 1;
+    } while (puVar8 != puVar1);
+    if (199 < uVar9) {
       for (; puVar7 != puVar1; puVar7 = *(undefined1 **)(puVar7 + 8)) {
       }
                     /* WARNING: Subroutine does not return */
@@ -6713,24 +6716,24 @@ OnlineMatchmakerOmniscient::AggressivelyPrunePlayers(OnlineMatchmakerOmniscient 
                          "%s < %s\n\t%i, %i");
     }
   }
-  puVar9 = *(undefined1 **)&(this->m_playerList).field_0xb550;
-  uVar10 = uVar11;
-  if (puVar9 != puVar1) {
+  puVar8 = *(undefined1 **)&(this->m_playerList).field_0xb550;
+  uVar9 = uVar10;
+  if (puVar8 != puVar1) {
     do {
-      puVar9 = *(undefined1 **)(puVar9 + 8);
-      uVar10 = uVar10 + 1;
-    } while (puVar9 != puVar1);
-    if (uVar10 == 200) {
+      puVar8 = *(undefined1 **)(puVar8 + 8);
+      uVar9 = uVar9 + 1;
+    } while (puVar8 != puVar1);
+    if (uVar9 == 200) {
       Com_PrintError(0x20019,
                      "[MM] %s : m_playerList is full!  This shoudn\'t be possible and means we are leaking players.\n"
                     );
       bVar5 = Lobby_IsInLobby();
-      puVar9 = local_res8;
+      puVar8 = local_res8;
       if (bVar5) {
         puVar7 = *(undefined1 **)&(this->m_playerList).field_0xb550;
         while (local_res8 = puVar7, local_res8 != puVar1) {
           if (local_res8 == (undefined1 *)0x0) {
-            local_res8 = puVar9;
+            local_res8 = puVar8;
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                                ASSERT_TYPE_ASSERT,"( mp_node )","%s");
@@ -6738,19 +6741,19 @@ OnlineMatchmakerOmniscient::AggressivelyPrunePlayers(OnlineMatchmakerOmniscient 
           lVar6 = AggressivelyPrunePublicPartyPlayers
                             (this,(list_node<OnlineMatchmakerOmniscient::Player> *)&local_res10,
                              (XUID)&local_res8);
-          puVar9 = local_res8;
+          puVar8 = local_res8;
           puVar7 = (undefined1 *)(lVar6.mp_node)->_padding_;
         }
       }
       else {
         puVar7 = *(undefined1 **)&(this->m_playerList).field_0xb550;
-        uVar10 = uVar11;
+        uVar9 = uVar10;
         if (puVar7 != puVar1) {
           do {
             puVar7 = *(undefined1 **)(puVar7 + 8);
-            uVar10 = uVar10 + 1;
+            uVar9 = uVar9 + 1;
           } while (puVar7 != puVar1);
-          if (uVar10 == 200) {
+          if (uVar9 == 200) {
             local_res8 = *(undefined1 **)&(this->m_playerList).field_0xb550;
             if (local_res8 != puVar1) {
               do {
@@ -6770,20 +6773,20 @@ OnlineMatchmakerOmniscient::AggressivelyPrunePlayers(OnlineMatchmakerOmniscient 
             *(undefined1 **)puVar1 = puVar1;
             *(undefined1 **)&(this->m_playerList).field_0xb550 = puVar1;
             AddPlayersFromParty(this,&g_partyData);
-            pPVar8 = Lobby_GetPartyData();
-            AddPlayersFromParty(this,pPVar8);
-            puVar9 = local_res8;
+            party = Lobby_GetPartyData();
+            AddPlayersFromParty(this,party);
+            puVar8 = local_res8;
           }
         }
       }
-      local_res8 = puVar9;
-      puVar9 = *(undefined1 **)&(this->m_playerList).field_0xb550;
-      if (puVar9 != puVar1) {
+      local_res8 = puVar8;
+      puVar8 = *(undefined1 **)&(this->m_playerList).field_0xb550;
+      if (puVar8 != puVar1) {
         do {
-          puVar9 = *(undefined1 **)(puVar9 + 8);
-          uVar11 = uVar11 + 1;
-        } while (puVar9 != puVar1);
-        if (uVar11 == 200) {
+          puVar8 = *(undefined1 **)(puVar8 + 8);
+          uVar10 = uVar10 + 1;
+        } while (puVar8 != puVar1);
+        if (uVar10 == 200) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",
                              0xd61,ASSERT_TYPE_ASSERT,"",
@@ -6806,7 +6809,7 @@ OnlineMatchmakerOmniscient::AggressivelyPrunePlayers(OnlineMatchmakerOmniscient 
 
 void __thiscall
 OnlineMatchmakerOmniscient::ReconcilePlayerListWithParty
-          (OnlineMatchmakerOmniscient *this,PartyData *param_1)
+          (OnlineMatchmakerOmniscient *this,PartyData *partyData)
 
 {
   undefined1 *puVar1;
@@ -6819,11 +6822,11 @@ OnlineMatchmakerOmniscient::ReconcilePlayerListWithParty
   puVar1 = *(undefined1 **)&(this->m_playerList).field_0xb550;
   while( true ) {
     if (puVar1 == &(this->m_playerList).field_0xb548) {
-      AddPlayersFromParty(this,param_1);
+      AddPlayersFromParty(this,partyData);
       return;
     }
     if (puVar1 == (undefined1 *)0x0) break;
-    iVar2 = Party_FindMemberByXUID_AllowNotPresent(param_1,(XUID)*(ulong64 *)(puVar1 + 0x68));
+    iVar2 = Party_FindMemberByXUID_AllowNotPresent(partyData,(XUID)*(ulong64 *)(puVar1 + 0x68));
     if (iVar2 < 0) {
       lVar3 = ErasePlayer(this,local_res18);
       puVar1 = (undefined1 *)(lVar3.mp_node)->_padding_;
@@ -6850,21 +6853,21 @@ list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<Online
 OnlineMatchmakerOmniscient::AggressivelyPrunePublicPartyPlayers
           (OnlineMatchmakerOmniscient *this,
           list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
-          param_1,XUID param_2)
+          it,XUID userId)
 
 {
   int iVar1;
-  PartyData *pPVar2;
-  longlong lVar3;
+  PartyData *party;
+  longlong lVar2;
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
-  lVar4;
+  lVar3;
   XUID in_R9;
   XUID local_res20;
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
   alStack_28 [2];
   
-  pPVar2 = Lobby_GetPartyData();
-  iVar1 = Party_FindMemberByXUID_AllowNotPresent(pPVar2,in_R9);
+  party = Lobby_GetPartyData();
+  iVar1 = Party_FindMemberByXUID_AllowNotPresent(party,in_R9);
   if (-1 < iVar1) goto switchD_140dfdf96_default;
   XUID::ToDevString(&local_res20);
   Sys_Milliseconds();
@@ -6882,48 +6885,48 @@ OnlineMatchmakerOmniscient::AggressivelyPrunePublicPartyPlayers
     GetLobbyStateString(this,this->m_lobbyState);
     Com_Printf(0x19,"\t\tLOBBY STATE is %s so removing %s\n");
 LAB_140dfe101:
-    lVar4 = ErasePlayer(this,alStack_28);
-    lVar3 = (lVar4.mp_node)->_padding_;
+    lVar3 = ErasePlayer(this,alStack_28);
+    lVar2 = (lVar3.mp_node)->_padding_;
     break;
   case eCREATING_LOBBY:
   case eUPDATING_LOBBY_DOCUMENT:
   case eLOBBY_CREATED:
-    if (*(longlong *)param_2.m_id == 0) {
+    if (*(longlong *)userId.m_id == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    lVar3 = *(longlong *)param_2.m_id;
-    if (*(int *)(lVar3 + 0xb4) == 4) {
-      if (lVar3 == 0) {
+    lVar2 = *(longlong *)userId.m_id;
+    if (*(int *)(lVar2 + 0xb4) == 4) {
+      if (lVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      lVar3 = *(longlong *)param_2.m_id;
-      if (*(int *)(lVar3 + 0xb8) == 4) goto LAB_140dfe101;
+      lVar2 = *(longlong *)userId.m_id;
+      if (*(int *)(lVar2 + 0xb8) == 4) goto LAB_140dfe101;
     }
-    if (lVar3 == 0) {
+    if (lVar2 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (*(int *)(*(longlong *)param_2.m_id + 0xb8) == 2) {
-      if (*(longlong *)param_2.m_id == 0) {
+    if (*(int *)(*(longlong *)userId.m_id + 0xb8) == 2) {
+      if (*(longlong *)userId.m_id == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      SetPlayerQueuedStatus(this,(Player *)(*(longlong *)param_2.m_id + 0x10),eREADY_TO_REMOVE);
+      SetPlayerQueuedStatus(this,(Player *)(*(longlong *)userId.m_id + 0x10),eREADY_TO_REMOVE);
     }
   default:
 switchD_140dfdf96_default:
-    if (*(longlong *)param_2.m_id == 0) {
+    if (*(longlong *)userId.m_id == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x6d,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    lVar3 = *(longlong *)(*(longlong *)param_2.m_id + 8);
+    lVar2 = *(longlong *)(*(longlong *)userId.m_id + 8);
     break;
   case eJOINING_LOBBY:
   case eLOBBY_JOINED:
@@ -6931,10 +6934,10 @@ switchD_140dfdf96_default:
     Com_Printf(0x19,"\t\twe\'re a client so removing %s\n");
     goto LAB_140dfe101;
   }
-  (param_1.mp_node)->_padding_ = lVar3;
-  *(longlong *)param_2.m_id = lVar3;
+  (it.mp_node)->_padding_ = lVar2;
+  *(longlong *)userId.m_id = lVar2;
   return (list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
-          )param_1.mp_node;
+          )it.mp_node;
 }
 
 
@@ -6942,7 +6945,7 @@ switchD_140dfdf96_default:
 // global DVARBOOL_online_matchmaking_allow_lobby_merging 150a50a40 HighGlobal dvar_t * (8)
 
 bool __thiscall
-OnlineMatchmakerOmniscient::UpdateMergeability(OnlineMatchmakerOmniscient *this,bool param_1)
+OnlineMatchmakerOmniscient::UpdateMergeability(OnlineMatchmakerOmniscient *this,bool enable)
 
 {
   dvar_t *pdVar1;
@@ -6956,7 +6959,7 @@ OnlineMatchmakerOmniscient::UpdateMergeability(OnlineMatchmakerOmniscient *this,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_allow_lobby_merging);
-  if ((param_1) && ((pdVar1->current).enabled != false)) {
+  if ((enable) && ((pdVar1->current).enabled != false)) {
     bVar2 = (this->m_lobbyData).m_acceptLobbyMerges == false;
     if (bVar2) {
       (this->m_lobbyData).m_acceptLobbyMerges = true;
@@ -7009,25 +7012,25 @@ OnlineMatchmakerOmniscient::UpdateMergeability(OnlineMatchmakerOmniscient *this,
 void __thiscall OnlineMatchmakerOmniscient::UpdatePlayers(OnlineMatchmakerOmniscient *this)
 
 {
-  Player *pPVar1;
-  undefined1 *puVar2;
-  bool bVar3;
-  MatchmakerLobbyState MVar4;
-  XUID XVar5;
-  _func___cdecl_bool_XUID *p_Var6;
+  Player *outplayer;
+  undefined1 *puVar1;
+  bool bVar2;
+  MatchmakerLobbyState MVar3;
+  XUID player;
+  _func___cdecl_bool_XUID *p_Var4;
+  bool bVar5;
+  bool bVar6;
   bool bVar7;
-  bool bVar8;
-  bool bVar9;
-  dvar_t *pdVar10;
-  int iVar11;
+  dvar_t *pdVar8;
+  int iVar9;
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
-  lVar12;
-  undefined1 *puVar13;
-  PartyData *pPVar14;
-  longlong lVar15;
-  undefined1 *puVar16;
-  MemberStatus MVar17;
-  bool bVar18;
+  lVar10;
+  undefined1 *puVar11;
+  PartyData *pPVar12;
+  longlong lVar13;
+  undefined1 *puVar14;
+  MemberStatus newStatus;
+  bool bVar15;
   undefined1 auStackY_e8 [32];
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
   local_98 [2];
@@ -7043,131 +7046,131 @@ void __thiscall OnlineMatchmakerOmniscient::UpdatePlayers(OnlineMatchmakerOmnisc
   char *local_40;
   ulonglong local_38;
   
-  pdVar10 = DVARBOOL_online_matchmaking_send_wont_connect_status;
+  pdVar8 = DVARBOOL_online_matchmaking_send_wont_connect_status;
   local_38 = __security_cookie ^ (ulonglong)auStackY_e8;
-  bVar8 = false;
-  bVar9 = false;
+  bVar6 = false;
+  bVar7 = false;
   if (DVARBOOL_online_matchmaking_send_wont_connect_status == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_send_wont_connect_status);
-  bVar3 = (pdVar10->current).enabled;
-  puVar16 = *(undefined1 **)&(this->m_playerList).field_0xb550;
-  if (puVar16 != &(this->m_playerList).field_0xb548) {
+  bVar2 = (pdVar8->current).enabled;
+  puVar14 = *(undefined1 **)&(this->m_playerList).field_0xb550;
+  if (puVar14 != &(this->m_playerList).field_0xb548) {
     do {
-      bVar7 = false;
-      if (puVar16 == (undefined1 *)0x0) {
+      bVar5 = false;
+      if (puVar14 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      UpdatePlayer(this,(Player *)(puVar16 + 0x10));
-      MVar4 = this->m_lobbyState;
-      if (MVar4 - eUPDATING_LOBBY_DOCUMENT < 2) {
-        if (puVar16 == (undefined1 *)0x0) {
+      UpdatePlayer(this,(Player *)(puVar14 + 0x10));
+      MVar3 = this->m_lobbyState;
+      if (MVar3 - eUPDATING_LOBBY_DOCUMENT < 2) {
+        if (puVar14 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        if (*(int *)(puVar16 + 0xbc) == 2) {
-          if (1 < *(int *)(puVar16 + 0xb8) - 3U) {
-            XUID::ToString((XUID *)(puVar16 + 0x68));
+        if (*(int *)(puVar14 + 0xbc) == 2) {
+          if (1 < *(int *)(puVar14 + 0xb8) - 3U) {
+            XUID::ToString((XUID *)(puVar14 + 0x68));
             Com_Printf(0x20019,
                        "[MM] %s player %s has SessionStatus::eDISCONNECTED, SetPlayerQueuedStatus to eWONT_CONNECT\n"
                       );
-            SetPlayerQueuedStatus(this,(Player *)(puVar16 + 0x10),eWONT_CONNECT);
+            SetPlayerQueuedStatus(this,(Player *)(puVar14 + 0x10),eWONT_CONNECT);
           }
         }
-        else if ((*(int *)(puVar16 + 0xbc) == 1) && (*(int *)(puVar16 + 0xb8) != 2)) {
-          XVar5.m_id = *(ulong64 *)(puVar16 + 0x68);
-          pPVar14 = Lobby_GetPartyData();
-          iVar11 = Party_FindMemberByXUID_AllowNotPresent(pPVar14,XVar5);
-          bVar8 = bVar9;
-          if ((-1 < iVar11) && (pPVar14->partyMembers[iVar11].status != '\x01')) {
-            XUID::ToString((XUID *)(puVar16 + 0x68));
+        else if ((*(int *)(puVar14 + 0xbc) == 1) && (*(int *)(puVar14 + 0xb8) != 2)) {
+          player.m_id = *(ulong64 *)(puVar14 + 0x68);
+          pPVar12 = Lobby_GetPartyData();
+          iVar9 = Party_FindMemberByXUID_AllowNotPresent(pPVar12,player);
+          bVar6 = bVar7;
+          if ((-1 < iVar9) && (pPVar12->partyMembers[iVar9].status != '\x01')) {
+            XUID::ToString((XUID *)(puVar14 + 0x68));
             Com_Printf(0x19,
                        "[MM] %s player %s session status is connected and IsPlayerConnected, SetPlayerQueuedStatus to eCONNECTED\n"
                       );
-            SetPlayerQueuedStatus(this,(Player *)(puVar16 + 0x10),eCONNECTED);
+            SetPlayerQueuedStatus(this,(Player *)(puVar14 + 0x10),eCONNECTED);
           }
         }
-        if (puVar16[0x79] == '\0') {
-          bVar18 = *(int *)(puVar16 + 0xb8) == 3;
+        if (puVar14[0x79] == '\0') {
+          bVar15 = *(int *)(puVar14 + 0xb8) == 3;
 LAB_140e15221:
-          if (bVar18) {
+          if (bVar15) {
 LAB_140e15227:
-            SetPlayerQueuedStatus(this,(Player *)(puVar16 + 0x10),eREADY_TO_REMOVE);
-            MVar17 = eREADY_TO_REMOVE;
+            SetPlayerQueuedStatus(this,(Player *)(puVar14 + 0x10),eREADY_TO_REMOVE);
+            newStatus = eREADY_TO_REMOVE;
 LAB_140e15302:
-            SetPlayerCurrentStatus(this,(Player *)(puVar16 + 0x10),MVar17);
+            SetPlayerCurrentStatus(this,(Player *)(puVar14 + 0x10),newStatus);
           }
         }
       }
-      else if ((MVar4 == eLOBBY_JOINED) || (MVar4 == eJOINING_LOBBY)) {
-        if (puVar16 == (undefined1 *)0x0) {
+      else if ((MVar3 == eLOBBY_JOINED) || (MVar3 == eJOINING_LOBBY)) {
+        if (puVar14 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        if (*(int *)(puVar16 + 0xbc) == 2) goto LAB_140e15227;
-        if (*(int *)(puVar16 + 0xbc) == 1) {
-          if (*(int *)(puVar16 + 0xb8) != 2) {
-            SetPlayerQueuedStatus(this,(Player *)(puVar16 + 0x10),eCONNECTED);
+        if (*(int *)(puVar14 + 0xbc) == 2) goto LAB_140e15227;
+        if (*(int *)(puVar14 + 0xbc) == 1) {
+          if (*(int *)(puVar14 + 0xb8) != 2) {
+            SetPlayerQueuedStatus(this,(Player *)(puVar14 + 0x10),eCONNECTED);
           }
-          if (*(int *)(puVar16 + 0xb8) != *(int *)(puVar16 + 0xb4)) {
-            MVar17 = eCONNECTED;
+          if (*(int *)(puVar14 + 0xb8) != *(int *)(puVar14 + 0xb4)) {
+            newStatus = eCONNECTED;
             goto LAB_140e15302;
           }
         }
       }
-      else if (MVar4 != eIDLE) {
-        if (puVar16 == (undefined1 *)0x0) {
+      else if (MVar3 != eIDLE) {
+        if (puVar14 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        bVar18 = *(int *)(puVar16 + 0xbc) == 2;
+        bVar15 = *(int *)(puVar14 + 0xbc) == 2;
         goto LAB_140e15221;
       }
-      if (puVar16 == (undefined1 *)0x0) {
+      if (puVar14 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      if ((*(int *)(puVar16 + 0xb4) == 0) && (*(int *)(puVar16 + 0xb8) == 0)) {
-        XUID::ToString((XUID *)(puVar16 + 0x68));
+      if ((*(int *)(puVar14 + 0xb4) == 0) && (*(int *)(puVar14 + 0xb8) == 0)) {
+        XUID::ToString((XUID *)(puVar14 + 0x68));
         Com_Printf(0x20019,
                    "[MM] %s player %s has MemberStatus::eUNACKNOWLEDGED, SetPlayerQueuedStatus to eWONT_CONNECT\n"
                   );
-        SetPlayerQueuedStatus(this,(Player *)(puVar16 + 0x10),eWONT_CONNECT);
+        SetPlayerQueuedStatus(this,(Player *)(puVar14 + 0x10),eWONT_CONNECT);
       }
-      if (puVar16[0x70] == '\0') {
-        pPVar14 = Party_GetActiveParty();
-        iVar11 = Party_AreWeHost(pPVar14);
-        if ((((iVar11 != 0) && (*(int *)(puVar16 + 0x10) == 3)) &&
-            (*(longlong *)(puVar16 + 0xa8) == 0)) &&
-           ((puVar16[0x78] == '\0' &&
-            (p_Var6 = (this->m_callbacks).m_requestMatchmakingInfoCallback,
-            p_Var6 != (_func___cdecl_bool_XUID *)0x0)))) {
-          bVar18 = (*p_Var6)((XUID)*(ulong64 *)(puVar16 + 0x68));
-          puVar16[0x78] = bVar18;
+      if (puVar14[0x70] == '\0') {
+        pPVar12 = Party_GetActiveParty();
+        iVar9 = Party_AreWeHost(pPVar12);
+        if ((((iVar9 != 0) && (*(int *)(puVar14 + 0x10) == 3)) &&
+            (*(longlong *)(puVar14 + 0xa8) == 0)) &&
+           ((puVar14[0x78] == '\0' &&
+            (p_Var4 = (this->m_callbacks).m_requestMatchmakingInfoCallback,
+            p_Var4 != (_func___cdecl_bool_XUID *)0x0)))) {
+          bVar15 = (*p_Var4)((XUID)*(ulong64 *)(puVar14 + 0x68));
+          puVar14[0x78] = bVar15;
         }
       }
-      else if (*(int *)(puVar16 + 0x10) == 3) {
-        if (*(longlong *)(puVar16 + 0xa8) == 0) {
-          if (puVar16[0x78] == '\0') {
-            GetMatchmakingTokenFromDW(this,(Player *)(puVar16 + 0x10));
+      else if (*(int *)(puVar14 + 0x10) == 3) {
+        if (*(longlong *)(puVar14 + 0xa8) == 0) {
+          if (puVar14[0x78] == '\0') {
+            GetMatchmakingTokenFromDW(this,(Player *)(puVar14 + 0x10));
           }
         }
         else {
-          SetPlayerState(this,(Player *)(puVar16 + 0x10),eREADY);
+          SetPlayerState(this,(Player *)(puVar14 + 0x10),eREADY);
         }
       }
-      pPVar1 = (Player *)(puVar16 + 0x10);
+      outplayer = (Player *)(puVar14 + 0x10);
       if (this->m_lobbyState == eIDLE) {
-        if (*(int *)(puVar16 + 0xb8) != *(int *)(puVar16 + 0xb4)) {
+        if (*(int *)(puVar14 + 0xb8) != *(int *)(puVar14 + 0xb4)) {
           local_68 = "eREADY_TO_REMOVE";
           local_88 = "eUNACKNOWLEDGED";
           local_80 = "eMAY_CONNECT";
@@ -7178,24 +7181,24 @@ LAB_140e15302:
           local_88 = "eUNACKNOWLEDGED";
           local_80 = "eMAY_CONNECT";
           local_70 = "eWONT_CONNECT";
-          XUID::ToString((XUID *)(puVar16 + 0x68));
+          XUID::ToString((XUID *)(puVar14 + 0x68));
           Com_Printf(0x19,
                      "[MM] %s player %s promoting queued status of %s to current status (was %s)\n")
           ;
-          SetPlayerCurrentStatus(this,pPVar1,*(MemberStatus *)(puVar16 + 0xb8));
+          SetPlayerCurrentStatus(this,outplayer,*(MemberStatus *)(puVar14 + 0xb8));
         }
-        if ((*(uint *)(puVar16 + 0xbc) & 0xfffffffd) == 0) {
-          bVar7 = true;
+        if ((*(uint *)(puVar14 + 0xbc) & 0xfffffffd) == 0) {
+          bVar5 = true;
         }
       }
       else {
-        bVar9 = bVar8;
-        if (*(int *)(puVar16 + 0xb8) != *(int *)(puVar16 + 0xb4)) {
-          bVar9 = true;
-          bVar8 = bVar9;
+        bVar7 = bVar6;
+        if (*(int *)(puVar14 + 0xb8) != *(int *)(puVar14 + 0xb4)) {
+          bVar7 = true;
+          bVar6 = bVar7;
         }
       }
-      if ((bVar3 == false) && ((*(int *)(puVar16 + 0xb4) == 3 || (*(int *)(puVar16 + 0xb8) == 3))))
+      if ((bVar2 == false) && ((*(int *)(puVar14 + 0xb4) == 3 || (*(int *)(puVar14 + 0xb8) == 3))))
       {
         local_88 = "eUNACKNOWLEDGED";
         local_80 = "eMAY_CONNECT";
@@ -7207,29 +7210,29 @@ LAB_140e15302:
         local_78 = "eCONNECTED";
         local_70 = "eWONT_CONNECT";
         local_68 = "eREADY_TO_REMOVE";
-        XUID::ToDevString((XUID *)(puVar16 + 0x68));
+        XUID::ToDevString((XUID *)(puVar14 + 0x68));
         Com_Printf(0x20019,
                    "[MM] %s - promoting player %s status (c: %s q: %s) to (c: %s q: %s) so they won\'t be echoed in the lobby doc\n"
                   );
-        SetPlayerQueuedStatus(this,pPVar1,eREADY_TO_REMOVE);
-        bVar7 = true;
+        SetPlayerQueuedStatus(this,outplayer,eREADY_TO_REMOVE);
+        bVar5 = true;
       }
-      if (((this->m_lobbyState - eLOBBY_CREATED < 2) && (*(int *)(puVar16 + 0xb4) == 3)) &&
-         (*(int *)(puVar16 + 0xb8) != 4)) {
-        XUID::ToDevString((XUID *)(puVar16 + 0x68));
+      if (((this->m_lobbyState - eLOBBY_CREATED < 2) && (*(int *)(puVar14 + 0xb4) == 3)) &&
+         (*(int *)(puVar14 + 0xb8) != 4)) {
+        XUID::ToDevString((XUID *)(puVar14 + 0x68));
         Com_Printf(0x19,"[MM] %s - marking player for removal %s from the player list.\n");
-        bVar7 = true;
+        bVar5 = true;
       }
-      if (*(int *)(puVar16 + 0xbc) == 2) {
-        bVar8 = true;
-        bVar9 = true;
+      if (*(int *)(puVar14 + 0xbc) == 2) {
+        bVar6 = true;
         bVar7 = true;
+        bVar5 = true;
       }
-      iVar11 = *(int *)(puVar16 + 0xb4);
-      if (iVar11 == 4) {
+      iVar9 = *(int *)(puVar14 + 0xb4);
+      if (iVar9 == 4) {
 LAB_140e157e6:
-        if (((this->m_lobbyState == eIDLE) || (iVar11 == 4)) &&
-           ((puVar16[0x70] == '\0' || (pPVar1->m_state != eREMOTE_WAITING_FOR_MMING_TOKEN)))) {
+        if (((this->m_lobbyState == eIDLE) || (iVar9 == 4)) &&
+           ((puVar14[0x70] == '\0' || (outplayer->m_state != eREMOTE_WAITING_FOR_MMING_TOKEN)))) {
           local_58 = "eREADY_TO_REMOVE";
           local_40 = "eNONE";
           local_88 = "eIDLE";
@@ -7255,36 +7258,36 @@ LAB_140e157e6:
           local_70 = "eWONT_CONNECT";
           local_68 = "eREADY_TO_REMOVE";
           local_78 = "eCONNECTED";
-          XUID::ToDevString((XUID *)(puVar16 + 0x68));
+          XUID::ToDevString((XUID *)(puVar14 + 0x68));
           Com_Printf(0x19,
                      "[MM] %s Really removing %s from player list - q: %s c: %s s: %s state = %s.\n"
                     );
-          lVar12 = ErasePlayer(this,local_98);
-          puVar2 = &(this->m_playerList).field_0xb548;
-          lVar15 = 0;
-          puVar16 = (undefined1 *)(lVar12.mp_node)->_padding_;
-          puVar13 = *(undefined1 **)&(this->m_playerList).field_0xb550;
-          bVar8 = bVar9;
-          if (puVar13 != puVar2) {
+          lVar10 = ErasePlayer(this,local_98);
+          puVar1 = &(this->m_playerList).field_0xb548;
+          lVar13 = 0;
+          puVar14 = (undefined1 *)(lVar10.mp_node)->_padding_;
+          puVar11 = *(undefined1 **)&(this->m_playerList).field_0xb550;
+          bVar6 = bVar7;
+          if (puVar11 != puVar1) {
             do {
-              puVar13 = *(undefined1 **)(puVar13 + 8);
-              lVar15 = lVar15 + 1;
-            } while (puVar13 != puVar2);
-            if (lVar15 != 0) goto LAB_140e159a4;
+              puVar11 = *(undefined1 **)(puVar11 + 8);
+              lVar13 = lVar13 + 1;
+            } while (puVar11 != puVar1);
+            if (lVar13 != 0) goto LAB_140e159a4;
           }
           AddPlayersFromParty(this,&g_partyData);
-          pPVar14 = Lobby_GetPartyData();
-          AddPlayersFromParty(this,pPVar14);
+          pPVar12 = Lobby_GetPartyData();
+          AddPlayersFromParty(this,pPVar12);
         }
         else {
-          puVar16 = *(undefined1 **)(puVar16 + 8);
+          puVar14 = *(undefined1 **)(puVar14 + 8);
         }
       }
-      else if (bVar7) {
-        if ((iVar11 == 4) ||
-           ((puVar16[0x70] != '\0' && (pPVar1->m_state == eREMOTE_WAITING_FOR_MMING_TOKEN))))
+      else if (bVar5) {
+        if ((iVar9 == 4) ||
+           ((puVar14[0x70] != '\0' && (outplayer->m_state == eREMOTE_WAITING_FOR_MMING_TOKEN))))
         goto LAB_140e157e6;
-        if (*(int *)(puVar16 + 0xb8) != 4) {
+        if (*(int *)(puVar14 + 0xb8) != 4) {
           local_58 = "eREADY_TO_REMOVE";
           local_40 = "eNONE";
           local_88 = "eIDLE";
@@ -7310,22 +7313,22 @@ LAB_140e157e6:
           local_78 = "eCONNECTED";
           local_68 = "eREADY_TO_REMOVE";
           local_70 = "eWONT_CONNECT";
-          XUID::ToDevString((XUID *)(puVar16 + 0x68));
+          XUID::ToDevString((XUID *)(puVar14 + 0x68));
           Com_Printf(0x19,
                      "[MM] %s Marking %s for removal from player list - q: %s c: %s s: %s state = %s.\n"
                     );
         }
-        SetPlayerQueuedStatus(this,pPVar1,eREADY_TO_REMOVE);
-        puVar16 = *(undefined1 **)(puVar16 + 8);
-        bVar9 = true;
-        bVar8 = true;
+        SetPlayerQueuedStatus(this,outplayer,eREADY_TO_REMOVE);
+        puVar14 = *(undefined1 **)(puVar14 + 8);
+        bVar7 = true;
+        bVar6 = true;
       }
       else {
-        puVar16 = *(undefined1 **)(puVar16 + 8);
+        puVar14 = *(undefined1 **)(puVar14 + 8);
       }
 LAB_140e159a4:
-    } while (puVar16 != &(this->m_playerList).field_0xb548);
-    if (bVar8) {
+    } while (puVar14 != &(this->m_playerList).field_0xb548);
+    if (bVar6) {
       (this->m_lobbyData).m_lobbyDocIsDirty = true;
     }
   }
@@ -7342,7 +7345,7 @@ LAB_140e159a4:
 
 void __thiscall
 OnlineMatchmakerOmniscient::GetMatchmakingTokenFromDW
-          (OnlineMatchmakerOmniscient *this,Player *param_1)
+          (OnlineMatchmakerOmniscient *this,Player *outplayer)
 
 {
   longlong *plVar1;
@@ -7357,7 +7360,7 @@ OnlineMatchmakerOmniscient::GetMatchmakingTokenFromDW
   DWAsyncMatchMaking *this_01;
   bdReference<bdRemoteTask> bVar9;
   TaskManager *this_02;
-  char *pcVar10;
+  char *msg_string;
   undefined8 *local_res10;
   TaskCreateResult local_80;
   undefined1 local_68 [40];
@@ -7366,12 +7369,12 @@ OnlineMatchmakerOmniscient::GetMatchmakingTokenFromDW
   bool local_30;
   uint local_2c;
   
-  if (param_1->m_bIsLocal == false) {
+  if (outplayer->m_bIsLocal == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0xefe,
                        ASSERT_TYPE_ASSERT,"(outplayer.m_bIsLocal)","%s");
   }
-  LVar8 = CL_Mgr_GetClientFromController(param_1->m_controllerIndex);
+  LVar8 = CL_Mgr_GetClientFromController(outplayer->m_controllerIndex);
   pdVar6 = DVARBOOL_online_matchmaking_cached_token;
   if (s_matchmakingToken[(int)LVar8] != 0) {
     if (DVARBOOL_online_matchmaking_cached_token == (dvar_t *)0x0) {
@@ -7381,16 +7384,16 @@ OnlineMatchmakerOmniscient::GetMatchmakingTokenFromDW
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_cached_token);
     if ((pdVar6->current).enabled != false) {
-      XUID::ToDevString(&param_1->m_userId);
+      XUID::ToDevString(&outplayer->m_userId);
       Com_Printf(0x19,"[MM] %s using cached token (%zu) for %s\n");
-      param_1->m_matchmakingToken = s_matchmakingToken[(int)LVar8];
-      SetPlayerState(this,param_1,eREADY);
+      outplayer->m_matchmakingToken = s_matchmakingToken[(int)LVar8];
+      SetPlayerState(this,outplayer,eREADY);
       p_Var4 = (this->m_callbacks).m_tokenUpdateCallback;
       if (p_Var4 == (_func___cdecl_void_XUID_ulong64_bool *)0x0) {
         return;
       }
-      (*p_Var4)((XUID)(param_1->m_userId).m_id,param_1->m_matchmakingToken,
-                param_1->m_isPrimaryAccount);
+      (*p_Var4)((XUID)(outplayer->m_userId).m_id,outplayer->m_matchmakingToken,
+                outplayer->m_isPrimaryAccount);
       return;
     }
   }
@@ -7404,12 +7407,12 @@ OnlineMatchmakerOmniscient::GetMatchmakingTokenFromDW
   local_80.m_localTaskId = 0;
   local_80.m_task = (GenericTask *)0x0;
   local_40 = staticTaskGetMatchmakingToken;
-  local_68._0_4_ = param_1->m_controllerIndex;
+  local_68._0_4_ = outplayer->m_controllerIndex;
   local_68._8_8_ = this;
-  XUID::ToDevString(&param_1->m_userId);
+  XUID::ToDevString(&outplayer->m_userId);
   Com_Printf(0x19,"[MM] %s fetching token from DW for %s\n");
   this_00 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetAsyncMatchmaking(this_00,param_1->m_controllerIndex);
+  this_01 = DWServicesAccess::GetAsyncMatchmaking(this_00,outplayer->m_controllerIndex);
   bVar9 = DWAsyncMatchMaking::getMatchMakingPlayerToken(this_01,(bdUInt64Result *)&local_res10);
   if (bVar9.m_ptr != (bdRemoteTask *)(local_68 + 0x20)) {
     if ((bdRemoteTask *)local_68._32_8_ != (bdRemoteTask *)0x0) {
@@ -7444,15 +7447,15 @@ OnlineMatchmakerOmniscient::GetMatchmakingTokenFromDW
     this_02 = TaskManager::GetInstance();
     bVar7 = TaskManager::CreateTask(this_02,(TaskCreateRequest *)local_68,&local_80);
     if (bVar7) {
-      param_1->m_taskId = local_80.m_localTaskId;
-      param_1->m_isGettingMatchmakingToken = true;
-      XUID::ToString(&param_1->m_userId);
-      pcVar10 = va("{\"player\":%s}");
-      Log(this,"GetMatchmakingTokenFromDW",pcVar10,(char *)0x0,(char *)0x0,0);
+      outplayer->m_taskId = local_80.m_localTaskId;
+      outplayer->m_isGettingMatchmakingToken = true;
+      XUID::ToString(&outplayer->m_userId);
+      msg_string = ::va("{\"player\":%s}");
+      Log(this,"GetMatchmakingTokenFromDW",msg_string,(char *)0x0,(char *)0x0,0);
       goto LAB_140e013df;
     }
   }
-  SetPlayerState(this,param_1,eFAILURE);
+  SetPlayerState(this,outplayer,eFAILURE);
 LAB_140e013df:
   local_40 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_38 = (_func___cdecl_void_GenericTask_ptr *)0x0;
@@ -7489,29 +7492,29 @@ LAB_140e013df:
 
 bool __thiscall
 OnlineMatchmakerOmniscient::SerializePlayerInfo
-          (OnlineMatchmakerOmniscient *this,bdJSONSerializer *param_1,XNADDR *param_2)
+          (OnlineMatchmakerOmniscient *this,bdJSONSerializer *json,XNADDR *xnaddr)
 
 {
   bool bVar1;
   XB3ConsoleType XVar2;
-  char *pcVar3;
+  char *value;
   undefined1 auStack_138 [32];
   char local_118 [256];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_138;
-  bdJSONSerializer::writeBeginObject(param_1,"dedicated_server");
+  bdJSONSerializer::writeBeginObject(json,"dedicated_server");
   GetBuildName(this,local_118,0x100);
-  bVar1 = bdJSONSerializer::writeString(param_1,"build_name",local_118);
-  if ((((bVar1) && (bVar1 = bdJSONSerializer::writeEndObject(param_1), bVar1)) &&
-      (bVar1 = SerializePlayerInfoListenServerDetails(this,param_1,param_2), bVar1)) &&
-     (bVar1 = SerializePlayerInfoGameState(this,param_1), bVar1)) {
+  bVar1 = bdJSONSerializer::writeString(json,"build_name",local_118);
+  if ((((bVar1) && (bVar1 = bdJSONSerializer::writeEndObject(json), bVar1)) &&
+      (bVar1 = SerializePlayerInfoListenServerDetails(this,json,xnaddr), bVar1)) &&
+     (bVar1 = SerializePlayerInfoGameState(this,json), bVar1)) {
     XVar2 = Sys_GetXB3ConsoleType();
-    pcVar3 = "xb1";
+    value = "xb1";
     if (XVar2 == XB3_CONSOLE_SCORPIO) {
-      pcVar3 = "xb1x";
+      value = "xb1x";
     }
-    bVar1 = bdJSONSerializer::writeString(param_1,"hardware",pcVar3);
+    bVar1 = bdJSONSerializer::writeString(json,"hardware",value);
     if (bVar1) {
       return true;
     }
@@ -7530,7 +7533,7 @@ OnlineMatchmakerOmniscient::SerializePlayerInfo
 
 SetPlayerInfoResult __thiscall
 OnlineMatchmakerOmniscient::SetPlayerInfo
-          (OnlineMatchmakerOmniscient *this,int param_1,XNADDR *param_2,uint *param_3)
+          (OnlineMatchmakerOmniscient *this,int controllerIndex,XNADDR *addr,uint *outTaskId)
 
 {
   longlong *plVar1;
@@ -7545,8 +7548,8 @@ OnlineMatchmakerOmniscient::SetPlayerInfo
   OnlineTimeSeriesLog *pOVar7;
   longlong lVar8;
   SetPlayerInfoResult SVar9;
-  char (*_Dst) [65536];
-  char *pcVar10;
+  char (*buffer) [65536];
+  char *value;
   undefined1 auStackY_338 [32];
   undefined1 local_2f8 [40];
   _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *local_2d0;
@@ -7564,23 +7567,23 @@ OnlineMatchmakerOmniscient::SetPlayerInfo
   local_298 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_338;
   bdJSONSerializer::bdJSONSerializer(&local_278);
-  LVar4 = CL_Mgr_GetClientFromController(param_1);
-  _Dst = s_jsonScratchBuffer + (int)LVar4;
-  memset(_Dst,0,0x10000);
-  bdJSONSerializer::setBuffer(&local_278,*_Dst,0x10000);
+  LVar4 = CL_Mgr_GetClientFromController(controllerIndex);
+  buffer = s_jsonScratchBuffer + (int)LVar4;
+  memset(buffer,0,0x10000);
+  bdJSONSerializer::setBuffer(&local_278,*buffer,0x10000);
   bdJSONSerializer::writeBeginObject(&local_278);
   bdJSONSerializer::writeBeginObject(&local_278,"dedicated_server");
   GetBuildName(this,local_158,0x100);
   bVar3 = bdJSONSerializer::writeString(&local_278,"build_name",local_158);
   if ((((bVar3) && (bVar3 = bdJSONSerializer::writeEndObject(&local_278), bVar3)) &&
-      (bVar3 = SerializePlayerInfoListenServerDetails(this,&local_278,param_2), bVar3)) &&
+      (bVar3 = SerializePlayerInfoListenServerDetails(this,&local_278,addr), bVar3)) &&
      (bVar3 = SerializePlayerInfoGameState(this,&local_278), bVar3)) {
     XVar5 = Sys_GetXB3ConsoleType();
-    pcVar10 = "xb1";
+    value = "xb1";
     if (XVar5 == XB3_CONSOLE_SCORPIO) {
-      pcVar10 = "xb1x";
+      value = "xb1x";
     }
-    bVar3 = bdJSONSerializer::writeString(&local_278,"hardware",pcVar10);
+    bVar3 = bdJSONSerializer::writeString(&local_278,"hardware",value);
     if ((bVar3) && (bVar3 = bdJSONSerializer::writeEndObject(&local_278), bVar3)) {
       bVar3 = bdJSONSerializer::validate(&local_278);
       if (!bVar3) {
@@ -7588,7 +7591,7 @@ OnlineMatchmakerOmniscient::SetPlayerInfo
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",
                            0xf5b,ASSERT_TYPE_ASSERT,"(json.validate())","%s");
       }
-      Core_StringChecksum(*_Dst,&local_290);
+      Core_StringChecksum(*buffer,&local_290);
       pdVar2 = DVARBOOL_online_matchmaking_cached_player_info;
       if ((local_290.hash._0_8_ == *(longlong *)s_playerInfoChecksum[(int)LVar4].hash) &&
          (local_290.hash._8_8_ == *(longlong *)(s_playerInfoChecksum[(int)LVar4].hash + 2))) {
@@ -7617,15 +7620,15 @@ OnlineMatchmakerOmniscient::SetPlayerInfo
       local_2b0.m_localTaskId = 0;
       local_2b0.m_task = (GenericTask *)0x0;
       local_2d0 = staticTaskLocalPlayerAddedToDW;
-      local_2f8._0_4_ = param_1;
+      local_2f8._0_4_ = controllerIndex;
       local_2f8._8_8_ = this;
       this_00 = DWServicesAccess::GetInstance();
-      this_01 = DWServicesAccess::GetAsyncMatchmaking(this_00,param_1);
+      this_01 = DWServicesAccess::GetAsyncMatchmaking(this_00,controllerIndex);
       lVar8 = -1;
       do {
         lVar8 = lVar8 + 1;
-      } while ((*_Dst)[lVar8] != '\0');
-      bVar6 = DWAsyncMatchMaking::setPlayerInfo(this_01,(char *)&local_2b8,(uint)_Dst);
+      } while ((*buffer)[lVar8] != '\0');
+      bVar6 = DWAsyncMatchMaking::setPlayerInfo(this_01,(char *)&local_2b8,(uint)buffer);
       if (bVar6.m_ptr != (bdRemoteTask *)(local_2f8 + 0x20)) {
         if ((bdRemoteTask *)local_2f8._32_8_ != (bdRemoteTask *)0x0) {
           LOCK();
@@ -7670,14 +7673,14 @@ LAB_140e0e615:
         if (!bVar3) goto LAB_140e0e615;
         *(undefined8 *)s_playerInfoChecksum[(int)LVar4].hash = local_290.hash._0_8_;
         *(undefined8 *)(s_playerInfoChecksum[(int)LVar4].hash + 2) = local_290.hash._8_8_;
-        if (param_3 != (uint *)0x0) {
-          *param_3 = local_2b0.m_localTaskId;
+        if (outTaskId != (uint *)0x0) {
+          *outTaskId = local_2b0.m_localTaskId;
         }
         Com_Printf(0x19,"[MM] %s - sending to Demonware %s\n");
         pOVar7 = OnlineTimeSeriesLog::Get();
         OnlineTimeSeriesLog::WriteEventCounter(pOVar7,"mming.setplayerinfo.initiate.count",1);
         SVar9 = TASK_CREATED;
-        Log(this,"setPlayerInfo",*_Dst,(char *)0x0,(char *)0x0,0);
+        Log(this,"setPlayerInfo",*buffer,(char *)0x0,(char *)0x0,0);
       }
       local_2d0 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
       local_2c8 = (_func___cdecl_void_GenericTask_ptr *)0x0;
@@ -7718,18 +7721,19 @@ LAB_140e0e6be:
 /* WARNING: Enum "SessionStatus": Some values do not have unique names */
 
 void __thiscall
-OnlineMatchmakerOmniscient::AddLocalPlayer(OnlineMatchmakerOmniscient *this,Player *param_1)
+OnlineMatchmakerOmniscient::AddLocalPlayer(OnlineMatchmakerOmniscient *this,Player *outplayer)
 
 {
   SetPlayerInfoResult SVar1;
-  PlayerState PVar2;
+  PlayerState state;
   
-  SVar1 = SetPlayerInfo(this,param_1->m_controllerIndex,&param_1->m_address,&param_1->m_taskId);
+  SVar1 = SetPlayerInfo(this,outplayer->m_controllerIndex,&outplayer->m_address,&outplayer->m_taskId
+                       );
   if (SVar1 == TASK_CREATED) {
-    PVar2 = eADDING_LOCAL_PLAYER_TO_DW;
+    state = eADDING_LOCAL_PLAYER_TO_DW;
   }
   else if (SVar1 == TASK_SKIPPED) {
-    PVar2 = eREMOTE_WAITING_FOR_MMING_TOKEN;
+    state = eREMOTE_WAITING_FOR_MMING_TOKEN;
   }
   else {
     if (SVar1 != TASK_FAILED) {
@@ -7737,9 +7741,9 @@ OnlineMatchmakerOmniscient::AddLocalPlayer(OnlineMatchmakerOmniscient *this,Play
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0xfa2
                          ,ASSERT_TYPE_ASSERT,"","Unknown tSetPlayerInfoResult (%i)");
     }
-    PVar2 = eFAILURE;
+    state = eFAILURE;
   }
-  SetPlayerState(this,param_1,PVar2);
+  SetPlayerState(this,outplayer,state);
   return;
 }
 
@@ -7752,15 +7756,14 @@ OnlineMatchmakerOmniscient::AddLocalPlayer(OnlineMatchmakerOmniscient *this,Play
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-OnlineMatchmakerOmniscient::UpdateLocalPlayerXnaddr
-          (OnlineMatchmakerOmniscient *this,XNADDR *param_1)
+OnlineMatchmakerOmniscient::UpdateLocalPlayerXnaddr(OnlineMatchmakerOmniscient *this,XNADDR *addr)
 
 {
   undefined1 *puVar1;
   dvar_t *pdVar2;
   bool bVar3;
   int iVar4;
-  PartyData *pPVar5;
+  PartyData *party;
   
   pdVar2 = DVARBOOL_onlinegame;
   if (DVARBOOL_onlinegame == (dvar_t *)0x0) {
@@ -7772,8 +7775,8 @@ OnlineMatchmakerOmniscient::UpdateLocalPlayerXnaddr
   if ((pdVar2->current).enabled != false) {
     bVar3 = Live_IsInRestrictedMatchmakingGame();
     if (!bVar3) {
-      pPVar5 = Lobby_GetPartyData();
-      iVar4 = Party_PrivateMatchmakingAllowed(pPVar5);
+      party = Lobby_GetPartyData();
+      iVar4 = Party_PrivateMatchmakingAllowed(party);
       if (iVar4 == 0) goto LAB_140e143ee;
     }
     if (0 < (int)this->m_state) {
@@ -7784,9 +7787,9 @@ OnlineMatchmakerOmniscient::UpdateLocalPlayerXnaddr
         }
         if (puVar1 == (undefined1 *)0x0) break;
         if ((((puVar1[0x70] != '\0') && (*(int *)(puVar1 + 0x74) != -1)) &&
-            (bVar3 = XNADDR::operator!=((XNADDR *)(puVar1 + 0x14),param_1), bVar3)) &&
-           (XNADDR::operator=((XNADDR *)(puVar1 + 0x14),param_1), puVar1[0x79] != '\0')) {
-          SetPlayerInfo(this,*(int *)(puVar1 + 0x74),param_1,(uint *)0x0);
+            (bVar3 = XNADDR::operator!=((XNADDR *)(puVar1 + 0x14),addr), bVar3)) &&
+           (XNADDR::operator=((XNADDR *)(puVar1 + 0x14),addr), puVar1[0x79] != '\0')) {
+          SetPlayerInfo(this,*(int *)(puVar1 + 0x74),addr,(uint *)0x0);
         }
         puVar1 = *(undefined1 **)(puVar1 + 8);
       }
@@ -7806,7 +7809,7 @@ LAB_140e143ee:
 
 ulong64 __thiscall
 OnlineMatchmakerOmniscient::GetCachedMatchmakingTokenForUID
-          (OnlineMatchmakerOmniscient *this,XUID param_1,bool *param_2)
+          (OnlineMatchmakerOmniscient *this,XUID uid,bool *isPrimaryAccountOut)
 
 {
   undefined1 *puVar1;
@@ -7817,7 +7820,7 @@ OnlineMatchmakerOmniscient::GetCachedMatchmakingTokenForUID
   
   puVar4 = *(undefined1 **)&(this->m_playerList).field_0xb550;
   puVar1 = &(this->m_playerList).field_0xb548;
-  local_res10.m_id = param_1.m_id;
+  local_res10.m_id = uid.m_id;
   if (puVar4 == puVar1) {
     return 0;
   }
@@ -7836,7 +7839,7 @@ OnlineMatchmakerOmniscient::GetCachedMatchmakingTokenForUID
       }
       uVar2 = *(ulong64 *)(puVar4 + 0xa8);
       if (((uVar2 != 0) && (puVar4[0x78] == '\0')) && (*(int *)(puVar4 + 0x10) == 4)) {
-        *param_2 = (bool)puVar4[0x79];
+        *isPrimaryAccountOut = (bool)puVar4[0x79];
         return uVar2;
       }
     }
@@ -7858,7 +7861,7 @@ OnlineMatchmakerOmniscient::GetCachedMatchmakingTokenForUID
 
 void __thiscall
 OnlineMatchmakerOmniscient::SetMatchmakingTokenForUID
-          (OnlineMatchmakerOmniscient *this,XUID param_1,ulong64 param_2,bool param_3)
+          (OnlineMatchmakerOmniscient *this,XUID uid,ulong64 matchmakingToken,bool isPrimaryAccount)
 
 {
   dvar_t *pdVar1;
@@ -7867,16 +7870,16 @@ OnlineMatchmakerOmniscient::SetMatchmakingTokenForUID
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
   local_38 [2];
   
-  local_res10.m_id = param_1.m_id;
+  local_res10.m_id = uid.m_id;
   bVar2 = FindPlayer(this,&local_res10,local_38);
   pdVar1 = DVARBOOL_online_matchmaking_reduce_print_spam;
-  if ((bVar2) && (param_2 != 0)) {
+  if ((bVar2) && (matchmakingToken != 0)) {
     if (local_38[0].mp_node == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (((local_38[0].mp_node)->m_data).m_matchmakingToken != param_2) {
+    if (((local_38[0].mp_node)->m_data).m_matchmakingToken != matchmakingToken) {
       if (DVARBOOL_online_matchmaking_reduce_print_spam == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -7893,8 +7896,8 @@ OnlineMatchmakerOmniscient::SetMatchmakingTokenForUID
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      ((local_38[0].mp_node)->m_data).m_matchmakingToken = param_2;
-      ((local_38[0].mp_node)->m_data).m_isPrimaryAccount = param_3;
+      ((local_38[0].mp_node)->m_data).m_matchmakingToken = matchmakingToken;
+      ((local_38[0].mp_node)->m_data).m_isPrimaryAccount = isPrimaryAccount;
       ((local_38[0].mp_node)->m_data).m_isGettingMatchmakingToken = false;
       SetPlayerState(this,&(local_38[0].mp_node)->m_data,eREADY);
     }
@@ -7912,22 +7915,22 @@ OnlineMatchmakerOmniscient::SetMatchmakingTokenForUID
 
 void __thiscall
 OnlineMatchmakerOmniscient::TaskLocalPlayerAddedToDW
-          (OnlineMatchmakerOmniscient *this,GenericTask *param_1,eTaskManagerTaskState param_2)
+          (OnlineMatchmakerOmniscient *this,GenericTask *task,eTaskManagerTaskState state)
 
 {
   undefined1 *puVar1;
-  bdLobbyErrorCode bVar2;
-  ulong64 uVar3;
-  char *pcVar4;
-  OnlineTimeSeriesLog *pOVar5;
+  bdLobbyErrorCode code;
+  ulong64 uVar2;
+  char *msg_string;
+  OnlineTimeSeriesLog *pOVar3;
   undefined1 auStackY_a8 [32];
   char local_78 [64];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  bVar2 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-  if (param_2 == TASKSTATE_SUCCESS) {
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+  code = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
+  if (state == TASKSTATE_SUCCESS) {
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
     Com_Printf(0x19,"[MM] %s complete (%zu)\n");
     for (puVar1 = *(undefined1 **)&(this->m_playerList).field_0xb550;
         puVar1 != &(this->m_playerList).field_0xb548; puVar1 = *(undefined1 **)(puVar1 + 8)) {
@@ -7936,29 +7939,29 @@ OnlineMatchmakerOmniscient::TaskLocalPlayerAddedToDW
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      if ((*(int *)(puVar1 + 0x10) == 2) && (*(uint *)(puVar1 + 0xd8) == param_1->m_localTaskId)) {
+      if ((*(int *)(puVar1 + 0x10) == 2) && (*(uint *)(puVar1 + 0xd8) == task->m_localTaskId)) {
         if ((Player *)(puVar1 + 0x10) == (Player *)0x0) {
           return;
         }
-        uVar3 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-        Log(this,"TaskLocalPlayerAddedToDW","{\"state\":\"success\"}",(char *)0x0,(char *)0x0,uVar3)
+        uVar2 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+        Log(this,"TaskLocalPlayerAddedToDW","{\"state\":\"success\"}",(char *)0x0,(char *)0x0,uVar2)
         ;
         SetPlayerState(this,(Player *)(puVar1 + 0x10),eREMOTE_WAITING_FOR_MMING_TOKEN);
-        pOVar5 = OnlineTimeSeriesLog::Get();
-        OnlineTimeSeriesLog::WriteEventCounter(pOVar5,"mming.setplayerinfo.success.count",1);
+        pOVar3 = OnlineTimeSeriesLog::Get();
+        OnlineTimeSeriesLog::WriteEventCounter(pOVar3,"mming.setplayerinfo.success.count",1);
         return;
       }
     }
   }
-  else if (param_2 != TASKSTATE_CANCELED) {
-    dwLobbyErrorCodeToString(bVar2,local_78,0x40);
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+  else if (state != TASKSTATE_CANCELED) {
+    dwLobbyErrorCodeToString(code,local_78,0x40);
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
     Com_PrintError(0x19,"[MM] %s : Demonware failure. Error code = %s (%d) (%zu).\n");
-    uVar3 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    pcVar4 = va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
-    Log(this,"TaskLocalPlayerAddedToDW",pcVar4,(char *)0x0,(char *)0x0,uVar3);
-    pOVar5 = OnlineTimeSeriesLog::Get();
-    OnlineTimeSeriesLog::WriteEventCounter(pOVar5,"mming.setplayerinfo.failure.count",1);
+    uVar2 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+    msg_string = ::va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
+    Log(this,"TaskLocalPlayerAddedToDW",msg_string,(char *)0x0,(char *)0x0,uVar2);
+    pOVar3 = OnlineTimeSeriesLog::Get();
+    OnlineTimeSeriesLog::WriteEventCounter(pOVar3,"mming.setplayerinfo.failure.count",1);
     SetState(this,eFAILURE);
   }
   return;
@@ -7975,7 +7978,7 @@ OnlineMatchmakerOmniscient::TaskLocalPlayerAddedToDW
 
 void __thiscall
 OnlineMatchmakerOmniscient::TaskGetMatchmakingToken
-          (OnlineMatchmakerOmniscient *this,GenericTask *param_1,eTaskManagerTaskState param_2)
+          (OnlineMatchmakerOmniscient *this,GenericTask *task,eTaskManagerTaskState state)
 
 {
   undefined1 *puVar1;
@@ -7983,19 +7986,19 @@ OnlineMatchmakerOmniscient::TaskGetMatchmakingToken
   undefined1 *puVar3;
   _func___cdecl_void_XUID_ulong64_bool *p_Var4;
   bool bVar5;
-  bdLobbyErrorCode bVar6;
-  LocalClientNum_t LVar7;
-  ulong64 uVar8;
-  char *pcVar9;
-  OnlineTimeSeriesLog *pOVar10;
+  bdLobbyErrorCode code;
+  LocalClientNum_t LVar6;
+  ulong64 demonwareTaskId;
+  char *msg_string;
+  OnlineTimeSeriesLog *pOVar7;
   undefined1 auStackY_b8 [32];
   char local_88 [64];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  bVar6 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-  if (param_2 == TASKSTATE_SUCCESS) {
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+  code = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
+  if (state == TASKSTATE_SUCCESS) {
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
     Com_Printf(0x19,"[MM] %s complete (%zu)\n");
     puVar1 = &(this->m_playerList).field_0xb548;
     for (puVar2 = *(undefined1 **)&(this->m_playerList).field_0xb550; puVar2 != puVar1;
@@ -8005,7 +8008,7 @@ OnlineMatchmakerOmniscient::TaskGetMatchmakingToken
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      if ((*(int *)(puVar2 + 0x10) == 3) && (*(uint *)(puVar2 + 0xd8) == param_1->m_localTaskId)) {
+      if ((*(int *)(puVar2 + 0x10) == 3) && (*(uint *)(puVar2 + 0xd8) == task->m_localTaskId)) {
         if ((Player *)(puVar2 + 0x10) == (Player *)0x0) {
           return;
         }
@@ -8016,8 +8019,8 @@ OnlineMatchmakerOmniscient::TaskGetMatchmakingToken
         }
         Com_Printf(0x19,"[MM] %s - retrieved matchmaking token - %zu.\n");
         *(undefined8 *)(puVar2 + 0xa8) = *(undefined8 *)(puVar2 + 0x90);
-        LVar7 = CL_Mgr_GetClientFromController(*(int *)(puVar2 + 0x74));
-        s_matchmakingToken[(int)LVar7] = *(ulong64 *)(puVar2 + 0xa8);
+        LVar6 = CL_Mgr_GetClientFromController(*(int *)(puVar2 + 0x74));
+        s_matchmakingToken[(int)LVar6] = *(ulong64 *)(puVar2 + 0xa8);
         SetPlayerState(this,(Player *)(puVar2 + 0x10),eREADY);
         puVar2[0x78] = 0;
         puVar3 = *(undefined1 **)&(this->m_playerList).field_0xb550;
@@ -8026,14 +8029,14 @@ OnlineMatchmakerOmniscient::TaskGetMatchmakingToken
     }
   }
   else {
-    dwLobbyErrorCodeToString(bVar6,local_88,0x40);
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+    dwLobbyErrorCodeToString(code,local_88,0x40);
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
     Com_PrintError(0x19,"[MM] %s : Demonware failure. Error code = %s (%d) (%zu).\n");
-    uVar8 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    pcVar9 = va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
-    Log(this,"TaskGetMatchmakingToken",pcVar9,(char *)0x0,(char *)0x0,uVar8);
-    pOVar10 = OnlineTimeSeriesLog::Get();
-    OnlineTimeSeriesLog::WriteEventCounter(pOVar10,"mming.gettoken.failure.count",1);
+    demonwareTaskId = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+    msg_string = ::va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
+    Log(this,"TaskGetMatchmakingToken",msg_string,(char *)0x0,(char *)0x0,demonwareTaskId);
+    pOVar7 = OnlineTimeSeriesLog::Get();
+    OnlineTimeSeriesLog::WriteEventCounter(pOVar7,"mming.gettoken.failure.count",1);
     SetState(this,eFAILURE);
   }
   return;
@@ -8044,8 +8047,8 @@ LAB_140e1148a:
     if (p_Var4 != (_func___cdecl_void_XUID_ulong64_bool *)0x0) {
       (*p_Var4)((XUID)*(ulong64 *)(puVar2 + 0x68),*(ulong64 *)(puVar2 + 0xa8),(bool)puVar2[0x79]);
     }
-    pOVar10 = OnlineTimeSeriesLog::Get();
-    OnlineTimeSeriesLog::WriteEventCounter(pOVar10,"mming.gettoken.success.count",1);
+    pOVar7 = OnlineTimeSeriesLog::Get();
+    OnlineTimeSeriesLog::WriteEventCounter(pOVar7,"mming.gettoken.success.count",1);
     return;
   }
   if (puVar3 == (undefined1 *)0x0) {
@@ -8062,8 +8065,8 @@ LAB_140e1148a:
     }
     if (puVar3[0x70] != '\0') {
       *(undefined8 *)(puVar3 + 0xa8) = *(undefined8 *)(puVar2 + 0xa8);
-      LVar7 = CL_Mgr_GetClientFromController(*(int *)(puVar3 + 0x74));
-      s_matchmakingToken[(int)LVar7] = *(ulong64 *)(puVar3 + 0xa8);
+      LVar6 = CL_Mgr_GetClientFromController(*(int *)(puVar3 + 0x74));
+      s_matchmakingToken[(int)LVar6] = *(ulong64 *)(puVar3 + 0xa8);
       SetPlayerState(this,(Player *)(puVar3 + 0x10),eREADY);
       goto LAB_140e1148a;
     }
@@ -8092,25 +8095,25 @@ LAB_140e1148a:
 
 void __thiscall
 OnlineMatchmakerOmniscient::TaskStartMatchmaking
-          (OnlineMatchmakerOmniscient *this,GenericTask *param_1,eTaskManagerTaskState param_2)
+          (OnlineMatchmakerOmniscient *this,GenericTask *task,eTaskManagerTaskState state)
 
 {
   undefined1 *puVar1;
   list_node<PingBand> *plVar2;
-  list_node<PingBand> *plVar3;
+  list_node<PingBand> *p_newNode;
+  PingBand PVar3;
   PingBand PVar4;
-  PingBand PVar5;
-  dvar_t *pdVar6;
-  bool bVar7;
-  bdLobbyErrorCode bVar8;
-  int iVar9;
-  ulong64 uVar10;
-  char *pcVar11;
-  OnlineTimeSeriesLog *pOVar12;
-  PartyData *pPVar13;
-  undefined1 *puVar14;
-  ulonglong uVar15;
-  uint uVar16;
+  dvar_t *pdVar5;
+  bool bVar6;
+  bdLobbyErrorCode code;
+  int iVar7;
+  ulong64 uVar8;
+  char *pcVar9;
+  OnlineTimeSeriesLog *pOVar10;
+  PartyData *party;
+  undefined1 *puVar11;
+  ulonglong uVar12;
+  uint index;
   undefined1 auStackY_168 [32];
   uint local_128;
   int iStack_11c;
@@ -8124,30 +8127,30 @@ OnlineMatchmakerOmniscient::TaskStartMatchmaking
   
   local_d8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  bVar8 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-  if (param_2 != TASKSTATE_SUCCESS) {
-    dwLobbyErrorCodeToString(bVar8,local_88,0x40);
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+  code = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
+  if (state != TASKSTATE_SUCCESS) {
+    dwLobbyErrorCodeToString(code,local_88,0x40);
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
     Com_PrintError(0x19,"[MM] %s : Demonware failure. Error code = %s (%d) (%zu).\n");
-    uVar10 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    pcVar11 = va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
-    Log(this,"TaskStartMatchmaking",pcVar11,(char *)0x0,(char *)0x0,uVar10);
-    pOVar12 = OnlineTimeSeriesLog::Get();
+    uVar8 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+    pcVar9 = ::va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
+    Log(this,"TaskStartMatchmaking",pcVar9,(char *)0x0,(char *)0x0,uVar8);
+    pOVar10 = OnlineTimeSeriesLog::Get();
     OnlineTimeSeriesLog::WriteEventCounter
-              (pOVar12,"mming.startmatchmaking.failure.dwresult.count",1);
+              (pOVar10,"mming.startmatchmaking.failure.dwresult.count",1);
     SetState(this,eFAILURE);
-    pdVar6 = DVARBOOL_online_matchmaking_request_new_token_from_remote_users_on_fail;
-    if (bVar8 != BD_AMM_INVALID_TOKEN) {
-      if (bVar8 == BD_AMM_PLAYER_INFO_UNAVAILABLE) {
-        pPVar13 = Lobby_GetPartyData();
-        Party_HandleMatchmakingInvalidPlayerInfo(pPVar13,this->m_controllerIndex);
+    pdVar5 = DVARBOOL_online_matchmaking_request_new_token_from_remote_users_on_fail;
+    if (code != BD_AMM_INVALID_TOKEN) {
+      if (code == BD_AMM_PLAYER_INFO_UNAVAILABLE) {
+        party = Lobby_GetPartyData();
+        Party_HandleMatchmakingInvalidPlayerInfo(party,this->m_controllerIndex);
         return;
       }
-      if (bVar8 != BD_AMM_BACKOFF_REQUESTED) {
+      if (code != BD_AMM_BACKOFF_REQUESTED) {
         return;
       }
-      bVar7 = InviteJoinHSM::IsHSMHandlingInvitation((InviteJoinHSM *)&g_invitationHSM);
-      if (!bVar7) {
+      bVar6 = InviteJoinHSM::IsHSMHandlingInvitation((InviteJoinHSM *)&g_invitationHSM);
+      if (!bVar6) {
         return;
       }
       InviteJoinHSM::SetMatchmakerStartBackOffRequested((InviteJoinHSM *)&g_invitationHSM);
@@ -8160,7 +8163,7 @@ OnlineMatchmakerOmniscient::TaskStartMatchmaking
     }
     Dvar_CheckFrontendServerThread
               (DVARBOOL_online_matchmaking_request_new_token_from_remote_users_on_fail);
-    if ((pdVar6->current).enabled == false) {
+    if ((pdVar5->current).enabled == false) {
       return;
     }
     Com_Printf(0x19,
@@ -8183,20 +8186,20 @@ OnlineMatchmakerOmniscient::TaskStartMatchmaking
                        ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
   Sys_Milliseconds();
-  bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+  bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
   Com_Printf(0x19,"[MM] %s complete (%zu) took %i ms\n");
-  uVar10 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-  Log(this,"TaskStartMatchmaking","{\"state\":\"success\"}",(char *)0x0,(char *)0x0,uVar10);
+  uVar8 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+  Log(this,"TaskStartMatchmaking","{\"state\":\"success\"}",(char *)0x0,(char *)0x0,uVar8);
   Com_Printf(0x19,"[MM] %s - matchmaking started. %s\n");
   bdJSONDeserializer::bdJSONDeserializer(&local_f8);
-  bVar7 = bdJSONDeserializer::parse(&local_f8,this->m_responseBuffer);
-  if (bVar7) {
-    bVar7 = bdJSONDeserializer::getUInt64(&local_f8,"mm_id",&(this->m_mmingData).m_matchmakingId);
-    if (bVar7) {
+  bVar6 = bdJSONDeserializer::parse(&local_f8,this->m_responseBuffer);
+  if (bVar6) {
+    bVar6 = bdJSONDeserializer::getUInt64(&local_f8,"mm_id",&(this->m_mmingData).m_matchmakingId);
+    if (bVar6) {
       if (this->m_state == eSTARTING_MATCHMAKING) {
         SetState(this,eSTARTED_MATCHMAKING);
-        pOVar12 = OnlineTimeSeriesLog::Get();
-        OnlineTimeSeriesLog::WriteEventCounter(pOVar12,"mming.startmatchmaking.success.count",1);
+        pOVar10 = OnlineTimeSeriesLog::Get();
+        OnlineTimeSeriesLog::WriteEventCounter(pOVar10,"mming.startmatchmaking.success.count",1);
         OnlineMatchmakerTelemetry::StartSearchComplete
                   (&this->m_telemetry,(this->m_mmingData).m_matchmakingId);
       }
@@ -8204,33 +8207,33 @@ OnlineMatchmakerOmniscient::TaskStartMatchmaking
         Com_Printf(0x19,"[MM] %s - want to start matchmaking but we\'ve already reset the state.\n")
         ;
         SetState(this,eFAILURE);
-        pOVar12 = OnlineTimeSeriesLog::Get();
+        pOVar10 = OnlineTimeSeriesLog::Get();
         OnlineTimeSeriesLog::WriteEventCounter
-                  (pOVar12,"mming.startmatchmaking.failure.state.count",1);
+                  (pOVar10,"mming.startmatchmaking.failure.state.count",1);
       }
       bdJSONDeserializer::bdJSONDeserializer(&local_b0);
-      bVar7 = bdJSONDeserializer::getObject(&local_f8,"rs_backoff",&local_b0);
-      if (bVar7) {
+      bVar6 = bdJSONDeserializer::getObject(&local_f8,"rs_backoff",&local_b0);
+      if (bVar6) {
         bdJSONDeserializer::bdJSONDeserializer(&local_118);
-        bVar7 = bdJSONDeserializer::getObject(&local_b0,"ping_cutoff",&local_118);
-        if ((bVar7) && (local_128 = 0, uVar15 = 0, local_118.m_count != 0)) {
+        bVar6 = bdJSONDeserializer::getObject(&local_b0,"ping_cutoff",&local_118);
+        if ((bVar6) && (local_128 = 0, uVar12 = 0, local_118.m_count != 0)) {
           do {
             bdJSONDeserializer::bdJSONDeserializer(&local_d0);
-            uVar16 = (uint)uVar15;
-            bVar7 = bdJSONDeserializer::getFieldByIndex(&local_118,uVar16,local_88,0x20,&local_d0);
-            if (bVar7) {
-              iVar9 = atoi(local_88);
-              bVar7 = bdJSONDeserializer::getInt32(&local_d0,&iStack_11c);
-              if (bVar7) {
+            index = (uint)uVar12;
+            bVar6 = bdJSONDeserializer::getFieldByIndex(&local_118,index,local_88,0x20,&local_d0);
+            if (bVar6) {
+              iVar7 = atoi(local_88);
+              bVar6 = bdJSONDeserializer::getInt32(&local_d0,&iStack_11c);
+              if (bVar6) {
                 puVar1 = &(this->m_mmingData).m_pingBands.field_0xf8;
-                puVar14 = *(undefined1 **)&(this->m_mmingData).m_pingBands.field_0x100;
-                uVar15 = 0;
-                if (puVar14 != puVar1) {
+                puVar11 = *(undefined1 **)&(this->m_mmingData).m_pingBands.field_0x100;
+                uVar12 = 0;
+                if (puVar11 != puVar1) {
                   do {
-                    uVar15 = uVar15 + 1;
-                    puVar14 = *(undefined1 **)(puVar14 + 8);
-                  } while (puVar14 != puVar1);
-                  if (9 < uVar15) goto LAB_140e12446;
+                    uVar12 = uVar12 + 1;
+                    puVar11 = *(undefined1 **)(puVar11 + 8);
+                  } while (puVar11 != puVar1);
+                  if (9 < uVar12) goto LAB_140e12446;
                 }
                 for (plVar2 = *(list_node<PingBand> **)&(this->m_mmingData).m_pingBands.field_0x100;
                     plVar2 != (list_node<PingBand> *)puVar1;
@@ -8240,56 +8243,56 @@ OnlineMatchmakerOmniscient::TaskStartMatchmaking
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h"
                                        ,0x67,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
                   }
-                  if (iVar9 < (plVar2->m_data).startTimeSeconds) {
-                    puVar14 = &(this->m_mmingData).m_pingBands.field_0xf0;
-                    if (*(longlong *)puVar14 == 0) {
+                  if (iVar7 < (plVar2->m_data).startTimeSeconds) {
+                    puVar11 = &(this->m_mmingData).m_pingBands.field_0xf0;
+                    if (*(longlong *)puVar11 == 0) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                          ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                                          "This container was memset to zero");
                     }
-                    if (*(undefined1 **)puVar14 == puVar14) {
+                    if (*(undefined1 **)puVar11 == puVar11) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                          ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                                          "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)"
                                         );
                     }
-                    plVar3 = *(list_node<PingBand> **)puVar14;
-                    *(longlong *)puVar14 = plVar3->_padding_;
-                    plVar3->_padding_ = 0;
-                    plVar3->_padding_ = 0;
-                    PVar5.pingMilliseconds = iStack_11c;
-                    PVar5.startTimeSeconds = iVar9;
-                    plVar3->m_data = PVar5;
+                    p_newNode = *(list_node<PingBand> **)puVar11;
+                    *(longlong *)puVar11 = p_newNode->_padding_;
+                    p_newNode->_padding_ = 0;
+                    p_newNode->_padding_ = 0;
+                    PVar4.pingMilliseconds = iStack_11c;
+                    PVar4.startTimeSeconds = iVar7;
+                    p_newNode->m_data = PVar4;
                     ntl::internal::list_head_base<ntl::internal::list_node<PingBand>_>::
                     insert_before((list_head_base<ntl::internal::list_node<PingBand>_> *)puVar1,
-                                  plVar2,plVar3);
-                    uVar16 = local_128;
+                                  plVar2,p_newNode);
+                    index = local_128;
                     goto LAB_140e12446;
                   }
                 }
-                puVar14 = &(this->m_mmingData).m_pingBands.field_0xf0;
-                if (*(longlong *)puVar14 == 0) {
+                puVar11 = &(this->m_mmingData).m_pingBands.field_0xf0;
+                if (*(longlong *)puVar11 == 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                      ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                                      "This container was memset to zero");
                 }
-                if (*(undefined1 **)puVar14 == puVar14) {
+                if (*(undefined1 **)puVar11 == puVar11) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                      ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                                      "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)"
                                     );
                 }
-                plVar2 = *(list_node<PingBand> **)puVar14;
-                *(longlong *)puVar14 = plVar2->_padding_;
+                plVar2 = *(list_node<PingBand> **)puVar11;
+                *(longlong *)puVar11 = plVar2->_padding_;
                 plVar2->_padding_ = 0;
                 plVar2->_padding_ = 0;
-                PVar4.pingMilliseconds = iStack_11c;
-                PVar4.startTimeSeconds = iVar9;
-                plVar2->m_data = PVar4;
+                PVar3.pingMilliseconds = iStack_11c;
+                PVar3.startTimeSeconds = iVar7;
+                plVar2->m_data = PVar3;
                 ntl::internal::list_head_base<ntl::internal::list_node<PingBand>_>::insert_before
                           ((list_head_base<ntl::internal::list_node<PingBand>_> *)puVar1,
                            (list_node<PingBand> *)puVar1,plVar2);
@@ -8297,8 +8300,8 @@ OnlineMatchmakerOmniscient::TaskStartMatchmaking
             }
 LAB_140e12446:
             bdJSONDeserializer::~bdJSONDeserializer(&local_d0);
-            local_128 = uVar16 + 1;
-            uVar15 = (ulonglong)local_128;
+            local_128 = index + 1;
+            uVar12 = (ulonglong)local_128;
           } while (local_128 < local_118.m_count);
         }
         bdJSONDeserializer::~bdJSONDeserializer(&local_118);
@@ -8307,15 +8310,15 @@ LAB_140e12446:
       goto LAB_140e12594;
     }
     SetState(this,eFAILURE);
-    pOVar12 = OnlineTimeSeriesLog::Get();
-    pcVar11 = "mming.startmatchmaking.failure.jsondeserialize.count";
+    pOVar10 = OnlineTimeSeriesLog::Get();
+    pcVar9 = "mming.startmatchmaking.failure.jsondeserialize.count";
   }
   else {
     SetState(this,eFAILURE);
-    pOVar12 = OnlineTimeSeriesLog::Get();
-    pcVar11 = "mming.startmatchmaking.failure.jsonparse.count";
+    pOVar10 = OnlineTimeSeriesLog::Get();
+    pcVar9 = "mming.startmatchmaking.failure.jsonparse.count";
   }
-  OnlineTimeSeriesLog::WriteEventCounter(pOVar12,pcVar11,1);
+  OnlineTimeSeriesLog::WriteEventCounter(pOVar10,pcVar9,1);
 LAB_140e12594:
   bdJSONDeserializer::~bdJSONDeserializer(&local_f8);
   return;
@@ -8330,38 +8333,38 @@ LAB_140e12594:
 
 void __thiscall
 OnlineMatchmakerOmniscient::TaskCancelMatchmaking
-          (OnlineMatchmakerOmniscient *this,GenericTask *param_1,eTaskManagerTaskState param_2)
+          (OnlineMatchmakerOmniscient *this,GenericTask *task,eTaskManagerTaskState state)
 
 {
-  bdLobbyErrorCode bVar1;
-  ulong64 uVar2;
-  char *pcVar3;
-  OnlineTimeSeriesLog *pOVar4;
+  bdLobbyErrorCode code;
+  ulong64 uVar1;
+  char *msg_string;
+  OnlineTimeSeriesLog *pOVar2;
   undefined1 auStackY_98 [32];
   char local_68 [64];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  bVar1 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-  if (param_2 == TASKSTATE_SUCCESS) {
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+  code = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
+  if (state == TASKSTATE_SUCCESS) {
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
     Com_Printf(0x19,"[MM] %s complete (%zu), matchmaking id (%zu)\n");
-    uVar2 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    Log(this,"TaskCancelMatchmaking","{\"state\":\"success\"}",(char *)0x0,(char *)0x0,uVar2);
+    uVar1 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+    Log(this,"TaskCancelMatchmaking","{\"state\":\"success\"}",(char *)0x0,(char *)0x0,uVar1);
     SetState(this,eINIT_MATCHMAKING);
-    pOVar4 = OnlineTimeSeriesLog::Get();
-    OnlineTimeSeriesLog::WriteEventCounter(pOVar4,"mming.cancelmatchmaking.success.count",1);
+    pOVar2 = OnlineTimeSeriesLog::Get();
+    OnlineTimeSeriesLog::WriteEventCounter(pOVar2,"mming.cancelmatchmaking.success.count",1);
     OnlineMatchmakerTelemetry::Cancel(&this->m_telemetry);
   }
   else {
-    dwLobbyErrorCodeToString(bVar1,local_68,0x40);
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+    dwLobbyErrorCodeToString(code,local_68,0x40);
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
     Com_PrintError(0x19,"[MM] %s : Demonware failure. Error code = %s (%d) (%zu).\n");
-    uVar2 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    pcVar3 = va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
-    Log(this,"TaskCancelMatchmaking",pcVar3,(char *)0x0,(char *)0x0,uVar2);
-    pOVar4 = OnlineTimeSeriesLog::Get();
-    OnlineTimeSeriesLog::WriteEventCounter(pOVar4,"mming.cancelmatchmaking.failure.count",1);
+    uVar1 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+    msg_string = ::va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
+    Log(this,"TaskCancelMatchmaking",msg_string,(char *)0x0,(char *)0x0,uVar1);
+    pOVar2 = OnlineTimeSeriesLog::Get();
+    OnlineTimeSeriesLog::WriteEventCounter(pOVar2,"mming.cancelmatchmaking.failure.count",1);
     SetState(this,eFAILURE);
   }
   return;
@@ -8376,40 +8379,40 @@ OnlineMatchmakerOmniscient::TaskCancelMatchmaking
 
 void __thiscall
 OnlineMatchmakerOmniscient::TaskShutdownMatchmaking
-          (OnlineMatchmakerOmniscient *this,GenericTask *param_1,eTaskManagerTaskState param_2)
+          (OnlineMatchmakerOmniscient *this,GenericTask *task,eTaskManagerTaskState state)
 
 {
   undefined1 *puVar1;
   undefined8 *puVar2;
   undefined8 *puVar3;
-  bdLobbyErrorCode bVar4;
-  ulong64 uVar5;
-  char *pcVar6;
-  OnlineTimeSeriesLog *pOVar7;
+  bdLobbyErrorCode code;
+  ulong64 uVar4;
+  char *msg_string;
+  OnlineTimeSeriesLog *pOVar5;
   undefined1 auStackY_98 [32];
   char local_68 [64];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  bVar4 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-  if (param_2 == TASKSTATE_SUCCESS) {
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+  code = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
+  if (state == TASKSTATE_SUCCESS) {
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
     Com_Printf(0x19,"[MM] %s complete (%zu), matchmaking id (%zu)\n");
-    uVar5 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    Log(this,"TaskShutdownMatchmaking","{\"state\":\"success\"}",(char *)0x0,(char *)0x0,uVar5);
-    pOVar7 = OnlineTimeSeriesLog::Get();
-    OnlineTimeSeriesLog::WriteEventCounter(pOVar7,"mming.shutdownmatchmaking.success.count",1);
+    uVar4 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+    Log(this,"TaskShutdownMatchmaking","{\"state\":\"success\"}",(char *)0x0,(char *)0x0,uVar4);
+    pOVar5 = OnlineTimeSeriesLog::Get();
+    OnlineTimeSeriesLog::WriteEventCounter(pOVar5,"mming.shutdownmatchmaking.success.count",1);
     OnlineMatchmakerTelemetry::Cancel(&this->m_telemetry);
   }
   else {
-    dwLobbyErrorCodeToString(bVar4,local_68,0x40);
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+    dwLobbyErrorCodeToString(code,local_68,0x40);
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
     Com_PrintError(0x19,"[MM] %s : Demonware failure. Error code = %s (%d) (%zu).\n");
-    uVar5 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    pcVar6 = va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
-    Log(this,"TaskShutdownMatchmaking",pcVar6,(char *)0x0,(char *)0x0,uVar5);
-    pOVar7 = OnlineTimeSeriesLog::Get();
-    OnlineTimeSeriesLog::WriteEventCounter(pOVar7,"mming.shutdownmatchmaking.failure.count",1);
+    uVar4 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+    msg_string = ::va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
+    Log(this,"TaskShutdownMatchmaking",msg_string,(char *)0x0,(char *)0x0,uVar4);
+    pOVar5 = OnlineTimeSeriesLog::Get();
+    OnlineTimeSeriesLog::WriteEventCounter(pOVar5,"mming.shutdownmatchmaking.failure.count",1);
     SetState(this,eFAILURE);
   }
   SetState(this,eIDLE);
@@ -8441,20 +8444,20 @@ OnlineMatchmakerOmniscient::TaskShutdownMatchmaking
 
 void __thiscall
 OnlineMatchmakerOmniscient::TaskUpdateLobbyDocument
-          (OnlineMatchmakerOmniscient *this,GenericTask *param_1,eTaskManagerTaskState param_2)
+          (OnlineMatchmakerOmniscient *this,GenericTask *task,eTaskManagerTaskState state)
 
 {
   bdRemoteTask *this_00;
   undefined1 *puVar1;
   dvar_t *pdVar2;
   char cVar3;
-  bdLobbyErrorCode bVar4;
-  ulong64 uVar5;
-  char *pcVar6;
-  OnlineTimeSeriesLog *pOVar7;
-  int iVar8;
-  undefined1 *puVar9;
-  PlayerState PVar10;
+  bdLobbyErrorCode code;
+  ulong64 uVar4;
+  char *pcVar5;
+  OnlineTimeSeriesLog *pOVar6;
+  int iVar7;
+  undefined1 *puVar8;
+  PlayerState PVar9;
   undefined1 auStackY_c8 [32];
   char *local_88;
   char *local_80;
@@ -8464,14 +8467,14 @@ OnlineMatchmakerOmniscient::TaskUpdateLobbyDocument
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
-  this_00 = (param_1->m_remoteDemonwareTask).m_ptr;
+  this_00 = (task->m_remoteDemonwareTask).m_ptr;
   if (this->m_lobbyState == eUPDATING_LOBBY_DOCUMENT) {
-    bVar4 = bdRemoteTask::getErrorCode(this_00);
-    if (param_2 == TASKSTATE_SUCCESS) {
-      bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+    code = bdRemoteTask::getErrorCode(this_00);
+    if (state == TASKSTATE_SUCCESS) {
+      bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
       Com_Printf(0x19,"[MM] %s complete (%zu), lobby id (%zu)\n");
-      uVar5 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-      Log(this,"TaskUpdateLobbyDocument","{\"state\":\"success\"}",(char *)0x0,(char *)0x0,uVar5);
+      uVar4 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+      Log(this,"TaskUpdateLobbyDocument","{\"state\":\"success\"}",(char *)0x0,(char *)0x0,uVar4);
       cVar3 = (this->m_lobbyData).m_syncLobbyDocsResult.m_result;
       if ((bool)cVar3 == false) {
         Com_Printf(0x19,
@@ -8480,20 +8483,20 @@ OnlineMatchmakerOmniscient::TaskUpdateLobbyDocument
         cVar3 = (this->m_lobbyData).m_syncLobbyDocsResult.m_result;
         (this->m_lobbyData).m_lobbyDocIsDirty = true;
       }
-      puVar9 = *(undefined1 **)&(this->m_playerList).field_0xb550;
+      puVar8 = *(undefined1 **)&(this->m_playerList).field_0xb550;
       puVar1 = &(this->m_playerList).field_0xb548;
-      if (puVar9 != puVar1) {
+      if (puVar8 != puVar1) {
         do {
-          if (puVar9 == (undefined1 *)0x0) {
+          if (puVar8 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                                ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          if (*(int *)(puVar9 + 0x10) == 5) {
+          if (*(int *)(puVar8 + 0x10) == 5) {
             if ((this->m_lobbyData).m_syncLobbyDocsResult.m_result != false) {
-              if (*(ulonglong *)(puVar9 + 0xe0) < (this->m_lobbyData).m_beginLobbySyncTime) {
-                iVar8 = *(int *)(puVar9 + 0xb4);
-                if (iVar8 != *(int *)(puVar9 + 0xb8)) {
+              if (*(ulonglong *)(puVar8 + 0xe0) < (this->m_lobbyData).m_beginLobbySyncTime) {
+                iVar7 = *(int *)(puVar8 + 0xb4);
+                if (iVar7 != *(int *)(puVar8 + 0xb8)) {
                   local_88 = "eUNACKNOWLEDGED";
                   local_80 = "eMAY_CONNECT";
                   local_78 = "eCONNECTED";
@@ -8504,51 +8507,51 @@ OnlineMatchmakerOmniscient::TaskUpdateLobbyDocument
                   local_78 = "eCONNECTED";
                   local_70 = "eWONT_CONNECT";
                   local_68 = "eREADY_TO_REMOVE";
-                  XUID::ToString((XUID *)(puVar9 + 0x68));
+                  XUID::ToString((XUID *)(puVar8 + 0x68));
                   Com_Printf(0x19,"[MM] %s player %s updating current member status from %s to %s\n"
                             );
                   SetPlayerCurrentStatus
-                            (this,(Player *)(puVar9 + 0x10),*(MemberStatus *)(puVar9 + 0xb8));
-                  iVar8 = *(int *)(puVar9 + 0xb4);
+                            (this,(Player *)(puVar8 + 0x10),*(MemberStatus *)(puVar8 + 0xb8));
+                  iVar7 = *(int *)(puVar8 + 0xb4);
                 }
-                if (iVar8 == 4) {
-                  SetPlayerState(this,(Player *)(puVar9 + 0x10),eREADY_TO_REMOVE);
+                if (iVar7 == 4) {
+                  SetPlayerState(this,(Player *)(puVar8 + 0x10),eREADY_TO_REMOVE);
                 }
               }
               else {
                 (this->m_lobbyData).m_lobbyDocIsDirty = true;
               }
             }
-            PVar10 = eREMOTE_WAITING_FOR_MMING_TOKEN;
-            if (*(longlong *)(puVar9 + 0xa8) != 0) {
-              PVar10 = eREADY;
+            PVar9 = eREMOTE_WAITING_FOR_MMING_TOKEN;
+            if (*(longlong *)(puVar8 + 0xa8) != 0) {
+              PVar9 = eREADY;
             }
-            SetPlayerState(this,(Player *)(puVar9 + 0x10),PVar10);
+            SetPlayerState(this,(Player *)(puVar8 + 0x10),PVar9);
           }
-          puVar9 = *(undefined1 **)(puVar9 + 8);
-        } while (puVar9 != puVar1);
+          puVar8 = *(undefined1 **)(puVar8 + 8);
+        } while (puVar8 != puVar1);
         cVar3 = (this->m_lobbyData).m_syncLobbyDocsResult.m_result;
       }
       if (cVar3 == '\0') {
-        pcVar6 = "mming.synclobbydocuments.returnfalse.count";
+        pcVar5 = "mming.synclobbydocuments.returnfalse.count";
       }
       else {
-        pcVar6 = "mming.synclobbydocuments.returntrue.count";
+        pcVar5 = "mming.synclobbydocuments.returntrue.count";
         (this->m_lobbyData).m_gameStartedCurrent = (this->m_lobbyData).m_gameStartedPending;
       }
-      pOVar7 = OnlineTimeSeriesLog::Get();
-      OnlineTimeSeriesLog::WriteEventCounter(pOVar7,pcVar6,1);
+      pOVar6 = OnlineTimeSeriesLog::Get();
+      OnlineTimeSeriesLog::WriteEventCounter(pOVar6,pcVar5,1);
       SetLobbyState(this,eLOBBY_CREATED);
-      pOVar7 = OnlineTimeSeriesLog::Get();
-      OnlineTimeSeriesLog::WriteEventCounter(pOVar7,"mming.synclobbydocuments.success.count",1);
+      pOVar6 = OnlineTimeSeriesLog::Get();
+      OnlineTimeSeriesLog::WriteEventCounter(pOVar6,"mming.synclobbydocuments.success.count",1);
     }
     else {
-      dwLobbyErrorCodeToString(bVar4,(char *)&local_88,0x40);
-      bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+      dwLobbyErrorCodeToString(code,(char *)&local_88,0x40);
+      bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
       Com_PrintError(0x20019,"[MM] %s : Demonware failure. Error code = %s (%d) (%zu).\n");
-      uVar5 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-      pcVar6 = va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
-      Log(this,"TaskUpdateLobbyDocument",pcVar6,(char *)0x0,(char *)0x0,uVar5);
+      uVar4 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+      pcVar5 = ::va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
+      Log(this,"TaskUpdateLobbyDocument",pcVar5,(char *)0x0,(char *)0x0,uVar4);
       pdVar2 = DVARBOOL_online_matchmaking_disband_on_update_failure;
       if (DVARBOOL_online_matchmaking_disband_on_update_failure == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -8563,8 +8566,8 @@ OnlineMatchmakerOmniscient::TaskUpdateLobbyDocument
       else {
         ResetDisband(this);
       }
-      pOVar7 = OnlineTimeSeriesLog::Get();
-      OnlineTimeSeriesLog::WriteEventCounter(pOVar7,"mming.synclobbydocuments.failure.count",1);
+      pOVar6 = OnlineTimeSeriesLog::Get();
+      OnlineTimeSeriesLog::WriteEventCounter(pOVar6,"mming.synclobbydocuments.failure.count",1);
     }
     for (puVar1 = *(undefined1 **)&(this->m_playerList).field_0xb550;
         puVar1 != &(this->m_playerList).field_0xb548; puVar1 = *(undefined1 **)(puVar1 + 8)) {
@@ -8574,11 +8577,11 @@ OnlineMatchmakerOmniscient::TaskUpdateLobbyDocument
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
       if (*(int *)(puVar1 + 0x10) == 5) {
-        PVar10 = eREMOTE_WAITING_FOR_MMING_TOKEN;
+        PVar9 = eREMOTE_WAITING_FOR_MMING_TOKEN;
         if (*(longlong *)(puVar1 + 0xa8) != 0) {
-          PVar10 = eREADY;
+          PVar9 = eREADY;
         }
-        SetPlayerState(this,(Player *)(puVar1 + 0x10),PVar10);
+        SetPlayerState(this,(Player *)(puVar1 + 0x10),PVar9);
       }
     }
   }
@@ -8600,34 +8603,34 @@ OnlineMatchmakerOmniscient::TaskUpdateLobbyDocument
 
 void __thiscall
 OnlineMatchmakerOmniscient::TaskLobbyDisbanded
-          (OnlineMatchmakerOmniscient *this,GenericTask *param_1,eTaskManagerTaskState param_2)
+          (OnlineMatchmakerOmniscient *this,GenericTask *task,eTaskManagerTaskState state)
 
 {
-  bdLobbyErrorCode bVar1;
-  ulong64 uVar2;
-  char *pcVar3;
+  bdLobbyErrorCode code;
+  ulong64 uVar1;
+  char *msg_string;
   OnlineTimeSeriesLog *this_00;
   undefined1 auStackY_98 [32];
   char local_68 [64];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  bVar1 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-  if (param_2 == TASKSTATE_SUCCESS) {
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+  code = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
+  if (state == TASKSTATE_SUCCESS) {
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
     Com_Printf(0x19,"[MM] %s complete (%zu), lobby id (%zu)\n");
-    uVar2 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    Log(this,"TaskLobbyDisbanded","{\"state\":\"success\"}",(char *)0x0,(char *)0x0,uVar2);
+    uVar1 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+    Log(this,"TaskLobbyDisbanded","{\"state\":\"success\"}",(char *)0x0,(char *)0x0,uVar1);
     (this->m_callbacks).m_outstandingCallback = (this->m_callbacks).m_outstandingCallback | 0x10;
     (this->m_callbacks).m_callbackWasSuccessful[4] = '\x01';
   }
   else {
-    dwLobbyErrorCodeToString(bVar1,local_68,0x40);
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+    dwLobbyErrorCodeToString(code,local_68,0x40);
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
     Com_PrintError(0x19,"[MM] %s : Demonware failure. Error code = %s (%d) (%zu).\n");
-    uVar2 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    pcVar3 = va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
-    Log(this,"TaskLobbyDisbanded",pcVar3,(char *)0x0,(char *)0x0,uVar2);
+    uVar1 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+    msg_string = ::va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
+    Log(this,"TaskLobbyDisbanded",msg_string,(char *)0x0,(char *)0x0,uVar1);
     SetState(this,eFAILURE);
     this_00 = OnlineTimeSeriesLog::Get();
     OnlineTimeSeriesLog::WriteEventCounter(this_00,"mming.lobbyDisbanded.failure.count",1);
@@ -8646,38 +8649,38 @@ OnlineMatchmakerOmniscient::TaskLobbyDisbanded
 
 void __thiscall
 OnlineMatchmakerOmniscient::TaskGetLobbyDocuments
-          (OnlineMatchmakerOmniscient *this,GenericTask *param_1,eTaskManagerTaskState param_2)
+          (OnlineMatchmakerOmniscient *this,GenericTask *task,eTaskManagerTaskState state)
 
 {
-  bdLobbyErrorCode bVar1;
-  ulong64 uVar2;
-  char *pcVar3;
-  OnlineTimeSeriesLog *pOVar4;
+  bdLobbyErrorCode code;
+  ulong64 uVar1;
+  char *msg_string;
+  OnlineTimeSeriesLog *pOVar2;
   undefined1 auStackY_98 [32];
   char local_68 [64];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  bVar1 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-  if (param_2 == TASKSTATE_SUCCESS) {
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+  code = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
+  if (state == TASKSTATE_SUCCESS) {
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
     Com_Printf(0x19,"[MM] %s complete (%zu), lobby id (%zu)\n");
-    uVar2 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+    uVar1 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
     Log(this,"TaskGetLobbyDocuments","{\"state\":\"success\"}",(this->m_lobbyDocuments).m_backendDoc
-        ,(this->m_lobbyDocuments).m_hostDoc,uVar2);
+        ,(this->m_lobbyDocuments).m_hostDoc,uVar1);
     UpdatedLobbyDocumentsBecomeHost(this);
-    pOVar4 = OnlineTimeSeriesLog::Get();
-    OnlineTimeSeriesLog::WriteEventCounter(pOVar4,"mming.getlobbydocuments.success.count",1);
+    pOVar2 = OnlineTimeSeriesLog::Get();
+    OnlineTimeSeriesLog::WriteEventCounter(pOVar2,"mming.getlobbydocuments.success.count",1);
   }
   else {
-    dwLobbyErrorCodeToString(bVar1,local_68,0x40);
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+    dwLobbyErrorCodeToString(code,local_68,0x40);
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
     Com_PrintError(0x19,"[MM] %s : Demonware failure. Error code = %s (%d) (%zu).\n");
-    uVar2 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    pcVar3 = va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
-    Log(this,"TaskGetLobbyDocuments",pcVar3,(char *)0x0,(char *)0x0,uVar2);
-    pOVar4 = OnlineTimeSeriesLog::Get();
-    OnlineTimeSeriesLog::WriteEventCounter(pOVar4,"mming.getlobbydocuments.failure.count",1);
+    uVar1 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+    msg_string = ::va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
+    Log(this,"TaskGetLobbyDocuments",msg_string,(char *)0x0,(char *)0x0,uVar1);
+    pOVar2 = OnlineTimeSeriesLog::Get();
+    OnlineTimeSeriesLog::WriteEventCounter(pOVar2,"mming.getlobbydocuments.failure.count",1);
     SetState(this,eFAILURE);
   }
   return;
@@ -8692,38 +8695,38 @@ OnlineMatchmakerOmniscient::TaskGetLobbyDocuments
 
 void __thiscall
 OnlineMatchmakerOmniscient::TaskQosComplete
-          (OnlineMatchmakerOmniscient *this,GenericTask *param_1,eTaskManagerTaskState param_2)
+          (OnlineMatchmakerOmniscient *this,GenericTask *task,eTaskManagerTaskState state)
 
 {
-  bdLobbyErrorCode bVar1;
-  ulong64 uVar2;
-  char *pcVar3;
+  bdLobbyErrorCode code;
+  ulong64 uVar1;
+  char *pcVar2;
   OnlineTimeSeriesLog *this_00;
   undefined1 auStackY_98 [32];
   char local_68 [64];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  bVar1 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-  if (param_2 == TASKSTATE_SUCCESS) {
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+  code = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
+  if (state == TASKSTATE_SUCCESS) {
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
     Com_Printf(0x19,"[MM] %s complete (%zu)\n");
-    uVar2 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    Log(this,"TaskQosComplete","{\"state\":\"success\"}",(char *)0x0,(char *)0x0,uVar2);
+    uVar1 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+    Log(this,"TaskQosComplete","{\"state\":\"success\"}",(char *)0x0,(char *)0x0,uVar1);
     this_00 = OnlineTimeSeriesLog::Get();
-    pcVar3 = "mming.qoshostsreply.success.count";
+    pcVar2 = "mming.qoshostsreply.success.count";
   }
   else {
-    dwLobbyErrorCodeToString(bVar1,local_68,0x40);
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+    dwLobbyErrorCodeToString(code,local_68,0x40);
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
     Com_PrintError(0x19,"[MM] %s : Demonware failure. Error code = %s (%d) (%zu).\n");
-    uVar2 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    pcVar3 = va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
-    Log(this,"TaskQosComplete",pcVar3,(char *)0x0,(char *)0x0,uVar2);
+    uVar1 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+    pcVar2 = ::va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
+    Log(this,"TaskQosComplete",pcVar2,(char *)0x0,(char *)0x0,uVar1);
     this_00 = OnlineTimeSeriesLog::Get();
-    pcVar3 = "mming.qoshostsreply.failure.count";
+    pcVar2 = "mming.qoshostsreply.failure.count";
   }
-  OnlineTimeSeriesLog::WriteEventCounter(this_00,pcVar3,1);
+  OnlineTimeSeriesLog::WriteEventCounter(this_00,pcVar2,1);
   bdTelemetry::record();
   return;
 }
@@ -8736,7 +8739,7 @@ OnlineMatchmakerOmniscient::TaskQosComplete
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-OnlineMatchmakerOmniscient::QosCompleteCallback(OnlineMatchmakerOmniscient *this,tQosEntry *param_1)
+OnlineMatchmakerOmniscient::QosCompleteCallback(OnlineMatchmakerOmniscient *this,tQosEntry *result)
 
 {
   int *piVar1;
@@ -8784,7 +8787,7 @@ OnlineMatchmakerOmniscient::QosCompleteCallback(OnlineMatchmakerOmniscient *this
   local_1b0 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_268;
   local_1c8 = this;
-  local_1c0 = param_1;
+  local_1c0 = result;
   Com_Printf(0x19,"[MM] %s - received qos complete callback. transaction id is %zu.\n");
   local_228 = (longlong *)0x0;
   local_220 = 0;
@@ -8796,8 +8799,8 @@ OnlineMatchmakerOmniscient::QosCompleteCallback(OnlineMatchmakerOmniscient *this
   bdJSONSerializer::writeBeginObject(&local_178);
   bdJSONSerializer::writeString(&local_178,"state","success");
   bdJSONSerializer::writeBeginArray(&local_178,"qos_results");
-  puVar13 = *(undefined1 **)&(param_1->m_addressesToQos).field_0x8990;
-  puVar17 = &(param_1->m_addressesToQos).field_0x8988;
+  puVar13 = *(undefined1 **)&(result->m_addressesToQos).field_0x8990;
+  puVar17 = &(result->m_addressesToQos).field_0x8988;
   local_1d8 = puVar17;
   if (puVar13 != puVar17) {
     do {
@@ -8926,7 +8929,7 @@ LAB_140e09fd4:
                "num_probes %u time_to_complete_ms %u min_latency_value_sec %f latency_value_sec %f")
       ;
       puVar13 = *(undefined1 **)(puVar13 + 8);
-      param_1 = local_1c0;
+      result = local_1c0;
       this = local_1c8;
     } while (puVar13 != puVar17);
   }
@@ -8951,7 +8954,7 @@ LAB_140e09fd4:
   this_01 = DWServicesAccess::GetAsyncMatchmaking(this_00,this->m_controllerIndex);
   bVar12 = DWAsyncMatchMaking::qosHostsReply
                      (this_01,(ulong64)&local_1d0,
-                      (bdArray<bdQoSProbeInfo> *)param_1->m_DWQosTransactionId);
+                      (bdArray<bdQoSProbeInfo> *)result->m_DWQosTransactionId);
   if (bVar12.m_ptr != (bdRemoteTask *)(local_218 + 0x20)) {
     if ((bdRemoteTask *)local_218._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
@@ -9048,21 +9051,21 @@ LAB_140e0a354:
 
 void __cdecl
 OnlineMatchmakerOmniscient::staticTaskLocalPlayerAddedToDW
-          (GenericTask *param_1,eTaskManagerTaskState param_2)
+          (GenericTask *task,eTaskManagerTaskState state)
 
 {
-  if (param_1 == (GenericTask *)0x0) {
+  if (task == (GenericTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x128c,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_1->m_appData == (void *)0x0) {
+  if (task->m_appData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x128d,
                        ASSERT_TYPE_ASSERT,"(task->m_appData)","%s");
   }
-  if (param_1->m_appData != (OnlineMatchmakerOmniscient *)0x0) {
-    TaskLocalPlayerAddedToDW(param_1->m_appData,param_1,param_2);
+  if (task->m_appData != (OnlineMatchmakerOmniscient *)0x0) {
+    TaskLocalPlayerAddedToDW(task->m_appData,task,state);
   }
   return;
 }
@@ -9074,21 +9077,21 @@ OnlineMatchmakerOmniscient::staticTaskLocalPlayerAddedToDW
 
 void __cdecl
 OnlineMatchmakerOmniscient::staticTaskGetMatchmakingToken
-          (GenericTask *param_1,eTaskManagerTaskState param_2)
+          (GenericTask *task,eTaskManagerTaskState state)
 
 {
-  if (param_1 == (GenericTask *)0x0) {
+  if (task == (GenericTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x1298,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_1->m_appData == (void *)0x0) {
+  if (task->m_appData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x1299,
                        ASSERT_TYPE_ASSERT,"(task->m_appData)","%s");
   }
-  if (param_1->m_appData != (OnlineMatchmakerOmniscient *)0x0) {
-    TaskGetMatchmakingToken(param_1->m_appData,param_1,param_2);
+  if (task->m_appData != (OnlineMatchmakerOmniscient *)0x0) {
+    TaskGetMatchmakingToken(task->m_appData,task,state);
   }
   return;
 }
@@ -9100,21 +9103,21 @@ OnlineMatchmakerOmniscient::staticTaskGetMatchmakingToken
 
 void __cdecl
 OnlineMatchmakerOmniscient::staticTaskStartMatchmaking
-          (GenericTask *param_1,eTaskManagerTaskState param_2)
+          (GenericTask *task,eTaskManagerTaskState state)
 
 {
-  if (param_1 == (GenericTask *)0x0) {
+  if (task == (GenericTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x12a4,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_1->m_appData == (void *)0x0) {
+  if (task->m_appData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x12a5,
                        ASSERT_TYPE_ASSERT,"(task->m_appData)","%s");
   }
-  if (param_1->m_appData != (OnlineMatchmakerOmniscient *)0x0) {
-    TaskStartMatchmaking(param_1->m_appData,param_1,param_2);
+  if (task->m_appData != (OnlineMatchmakerOmniscient *)0x0) {
+    TaskStartMatchmaking(task->m_appData,task,state);
   }
   return;
 }
@@ -9128,47 +9131,47 @@ OnlineMatchmakerOmniscient::staticTaskStartMatchmaking
 
 void __cdecl
 OnlineMatchmakerOmniscient::staticTaskCancelMatchmaking
-          (GenericTask *param_1,eTaskManagerTaskState param_2)
+          (GenericTask *task,eTaskManagerTaskState state)
 
 {
   OnlineMatchmakerOmniscient *this;
-  bdLobbyErrorCode bVar1;
-  ulong64 uVar2;
-  char *pcVar3;
-  OnlineTimeSeriesLog *pOVar4;
+  bdLobbyErrorCode code;
+  ulong64 uVar1;
+  char *msg_string;
+  OnlineTimeSeriesLog *pOVar2;
   undefined1 auStackY_88 [32];
   char local_58 [64];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (GenericTask *)0x0) {
+  if (task == (GenericTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x12b0,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_1->m_appData != (void *)0x0) {
-    this = param_1->m_appData;
+  if (task->m_appData != (void *)0x0) {
+    this = task->m_appData;
     if (this != (OnlineMatchmakerOmniscient *)0x0) {
-      bVar1 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-      if (param_2 == TASKSTATE_SUCCESS) {
-        bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+      code = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
+      if (state == TASKSTATE_SUCCESS) {
+        bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
         Com_Printf(0x19,"[MM] %s complete (%zu), matchmaking id (%zu)\n");
-        uVar2 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-        Log(this,"TaskCancelMatchmaking","{\"state\":\"success\"}",(char *)0x0,(char *)0x0,uVar2);
+        uVar1 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+        Log(this,"TaskCancelMatchmaking","{\"state\":\"success\"}",(char *)0x0,(char *)0x0,uVar1);
         SetState(this,eINIT_MATCHMAKING);
-        pOVar4 = OnlineTimeSeriesLog::Get();
-        OnlineTimeSeriesLog::WriteEventCounter(pOVar4,"mming.cancelmatchmaking.success.count",1);
+        pOVar2 = OnlineTimeSeriesLog::Get();
+        OnlineTimeSeriesLog::WriteEventCounter(pOVar2,"mming.cancelmatchmaking.success.count",1);
         OnlineMatchmakerTelemetry::Cancel(&this->m_telemetry);
       }
       else {
-        dwLobbyErrorCodeToString(bVar1,local_58,0x40);
-        bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+        dwLobbyErrorCodeToString(code,local_58,0x40);
+        bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
         Com_PrintError(0x19,"[MM] %s : Demonware failure. Error code = %s (%d) (%zu).\n");
-        uVar2 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-        pcVar3 = va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
-        Log(this,"TaskCancelMatchmaking",pcVar3,(char *)0x0,(char *)0x0,uVar2);
-        pOVar4 = OnlineTimeSeriesLog::Get();
-        OnlineTimeSeriesLog::WriteEventCounter(pOVar4,"mming.cancelmatchmaking.failure.count",1);
+        uVar1 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+        msg_string = ::va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
+        Log(this,"TaskCancelMatchmaking",msg_string,(char *)0x0,(char *)0x0,uVar1);
+        pOVar2 = OnlineTimeSeriesLog::Get();
+        OnlineTimeSeriesLog::WriteEventCounter(pOVar2,"mming.cancelmatchmaking.failure.count",1);
         SetState(this,eFAILURE);
       }
     }
@@ -9186,21 +9189,21 @@ OnlineMatchmakerOmniscient::staticTaskCancelMatchmaking
 
 void __cdecl
 OnlineMatchmakerOmniscient::staticTaskShutdownMatchmaking
-          (GenericTask *param_1,eTaskManagerTaskState param_2)
+          (GenericTask *task,eTaskManagerTaskState state)
 
 {
-  if (param_1 == (GenericTask *)0x0) {
+  if (task == (GenericTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x12bd,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_1->m_appData == (void *)0x0) {
+  if (task->m_appData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x12be,
                        ASSERT_TYPE_ASSERT,"(task->m_appData)","%s");
   }
-  if (param_1->m_appData != (OnlineMatchmakerOmniscient *)0x0) {
-    TaskShutdownMatchmaking(param_1->m_appData,param_1,param_2);
+  if (task->m_appData != (OnlineMatchmakerOmniscient *)0x0) {
+    TaskShutdownMatchmaking(task->m_appData,task,state);
   }
   return;
 }
@@ -9212,21 +9215,21 @@ OnlineMatchmakerOmniscient::staticTaskShutdownMatchmaking
 
 void __cdecl
 OnlineMatchmakerOmniscient::staticTaskUpdateLobbyDocument
-          (GenericTask *param_1,eTaskManagerTaskState param_2)
+          (GenericTask *task,eTaskManagerTaskState state)
 
 {
-  if (param_1 == (GenericTask *)0x0) {
+  if (task == (GenericTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x12c9,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_1->m_appData == (void *)0x0) {
+  if (task->m_appData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x12ca,
                        ASSERT_TYPE_ASSERT,"(task->m_appData)","%s");
   }
-  if (param_1->m_appData != (OnlineMatchmakerOmniscient *)0x0) {
-    TaskUpdateLobbyDocument(param_1->m_appData,param_1,param_2);
+  if (task->m_appData != (OnlineMatchmakerOmniscient *)0x0) {
+    TaskUpdateLobbyDocument(task->m_appData,task,state);
   }
   return;
 }
@@ -9239,45 +9242,44 @@ OnlineMatchmakerOmniscient::staticTaskUpdateLobbyDocument
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-OnlineMatchmakerOmniscient::staticTaskLobbyDisbanded
-          (GenericTask *param_1,eTaskManagerTaskState param_2)
+OnlineMatchmakerOmniscient::staticTaskLobbyDisbanded(GenericTask *task,eTaskManagerTaskState state)
 
 {
   OnlineMatchmakerOmniscient *this;
-  bdLobbyErrorCode bVar1;
-  ulong64 uVar2;
-  char *pcVar3;
+  bdLobbyErrorCode code;
+  ulong64 uVar1;
+  char *msg_string;
   OnlineTimeSeriesLog *this_00;
   undefined1 auStackY_88 [32];
   char local_58 [64];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (GenericTask *)0x0) {
+  if (task == (GenericTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x12d5,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_1->m_appData != (void *)0x0) {
-    this = param_1->m_appData;
+  if (task->m_appData != (void *)0x0) {
+    this = task->m_appData;
     if (this != (OnlineMatchmakerOmniscient *)0x0) {
-      bVar1 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-      if (param_2 == TASKSTATE_SUCCESS) {
-        bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+      code = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
+      if (state == TASKSTATE_SUCCESS) {
+        bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
         Com_Printf(0x19,"[MM] %s complete (%zu), lobby id (%zu)\n");
-        uVar2 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-        Log(this,"TaskLobbyDisbanded","{\"state\":\"success\"}",(char *)0x0,(char *)0x0,uVar2);
+        uVar1 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+        Log(this,"TaskLobbyDisbanded","{\"state\":\"success\"}",(char *)0x0,(char *)0x0,uVar1);
         (this->m_callbacks).m_outstandingCallback = (this->m_callbacks).m_outstandingCallback | 0x10
         ;
         (this->m_callbacks).m_callbackWasSuccessful[4] = '\x01';
       }
       else {
-        dwLobbyErrorCodeToString(bVar1,local_58,0x40);
-        bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+        dwLobbyErrorCodeToString(code,local_58,0x40);
+        bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
         Com_PrintError(0x19,"[MM] %s : Demonware failure. Error code = %s (%d) (%zu).\n");
-        uVar2 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-        pcVar3 = va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
-        Log(this,"TaskLobbyDisbanded",pcVar3,(char *)0x0,(char *)0x0,uVar2);
+        uVar1 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+        msg_string = ::va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
+        Log(this,"TaskLobbyDisbanded",msg_string,(char *)0x0,(char *)0x0,uVar1);
         SetState(this,eFAILURE);
         this_00 = OnlineTimeSeriesLog::Get();
         OnlineTimeSeriesLog::WriteEventCounter(this_00,"mming.lobbyDisbanded.failure.count",1);
@@ -9302,47 +9304,47 @@ OnlineMatchmakerOmniscient::staticTaskLobbyDisbanded
 
 void __cdecl
 OnlineMatchmakerOmniscient::staticTaskGetLobbyDocuments
-          (GenericTask *param_1,eTaskManagerTaskState param_2)
+          (GenericTask *task,eTaskManagerTaskState state)
 
 {
   OnlineMatchmakerOmniscient *this;
-  bdLobbyErrorCode bVar1;
-  ulong64 uVar2;
-  char *pcVar3;
-  OnlineTimeSeriesLog *pOVar4;
+  bdLobbyErrorCode code;
+  ulong64 uVar1;
+  char *msg_string;
+  OnlineTimeSeriesLog *pOVar2;
   undefined1 auStackY_88 [32];
   char local_58 [64];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (GenericTask *)0x0) {
+  if (task == (GenericTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x12e1,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_1->m_appData != (void *)0x0) {
-    this = param_1->m_appData;
+  if (task->m_appData != (void *)0x0) {
+    this = task->m_appData;
     if (this != (OnlineMatchmakerOmniscient *)0x0) {
-      bVar1 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-      if (param_2 == TASKSTATE_SUCCESS) {
-        bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+      code = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
+      if (state == TASKSTATE_SUCCESS) {
+        bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
         Com_Printf(0x19,"[MM] %s complete (%zu), lobby id (%zu)\n");
-        uVar2 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+        uVar1 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
         Log(this,"TaskGetLobbyDocuments","{\"state\":\"success\"}",
-            (this->m_lobbyDocuments).m_backendDoc,(this->m_lobbyDocuments).m_hostDoc,uVar2);
+            (this->m_lobbyDocuments).m_backendDoc,(this->m_lobbyDocuments).m_hostDoc,uVar1);
         UpdatedLobbyDocumentsBecomeHost(this);
-        pOVar4 = OnlineTimeSeriesLog::Get();
-        OnlineTimeSeriesLog::WriteEventCounter(pOVar4,"mming.getlobbydocuments.success.count",1);
+        pOVar2 = OnlineTimeSeriesLog::Get();
+        OnlineTimeSeriesLog::WriteEventCounter(pOVar2,"mming.getlobbydocuments.success.count",1);
       }
       else {
-        dwLobbyErrorCodeToString(bVar1,local_58,0x40);
-        bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+        dwLobbyErrorCodeToString(code,local_58,0x40);
+        bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
         Com_PrintError(0x19,"[MM] %s : Demonware failure. Error code = %s (%d) (%zu).\n");
-        uVar2 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-        pcVar3 = va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
-        Log(this,"TaskGetLobbyDocuments",pcVar3,(char *)0x0,(char *)0x0,uVar2);
-        pOVar4 = OnlineTimeSeriesLog::Get();
-        OnlineTimeSeriesLog::WriteEventCounter(pOVar4,"mming.getlobbydocuments.failure.count",1);
+        uVar1 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+        msg_string = ::va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
+        Log(this,"TaskGetLobbyDocuments",msg_string,(char *)0x0,(char *)0x0,uVar1);
+        pOVar2 = OnlineTimeSeriesLog::Get();
+        OnlineTimeSeriesLog::WriteEventCounter(pOVar2,"mming.getlobbydocuments.failure.count",1);
         SetState(this,eFAILURE);
       }
     }
@@ -9361,52 +9363,51 @@ OnlineMatchmakerOmniscient::staticTaskGetLobbyDocuments
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-OnlineMatchmakerOmniscient::staticTaskQosComplete
-          (GenericTask *param_1,eTaskManagerTaskState param_2)
+OnlineMatchmakerOmniscient::staticTaskQosComplete(GenericTask *task,eTaskManagerTaskState state)
 
 {
   OnlineMatchmakerOmniscient *this;
-  bdLobbyErrorCode bVar1;
-  ulong64 uVar2;
-  char *pcVar3;
+  bdLobbyErrorCode code;
+  ulong64 uVar1;
+  char *pcVar2;
   OnlineTimeSeriesLog *this_00;
   undefined1 auStackY_88 [32];
   char local_58 [64];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (GenericTask *)0x0) {
+  if (task == (GenericTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x12ed,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_1->m_appData == (void *)0x0) {
+  if (task->m_appData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x12ee,
                        ASSERT_TYPE_ASSERT,"(task->m_appData)","%s");
   }
-  this = param_1->m_appData;
+  this = task->m_appData;
   if (this != (OnlineMatchmakerOmniscient *)0x0) {
-    bVar1 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-    if (param_2 == TASKSTATE_SUCCESS) {
-      bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+    code = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
+    if (state == TASKSTATE_SUCCESS) {
+      bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
       Com_Printf(0x19,"[MM] %s complete (%zu)\n");
-      uVar2 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-      Log(this,"TaskQosComplete","{\"state\":\"success\"}",(char *)0x0,(char *)0x0,uVar2);
+      uVar1 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+      Log(this,"TaskQosComplete","{\"state\":\"success\"}",(char *)0x0,(char *)0x0,uVar1);
       this_00 = OnlineTimeSeriesLog::Get();
-      pcVar3 = "mming.qoshostsreply.success.count";
+      pcVar2 = "mming.qoshostsreply.success.count";
     }
     else {
-      dwLobbyErrorCodeToString(bVar1,local_58,0x40);
-      bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+      dwLobbyErrorCodeToString(code,local_58,0x40);
+      bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
       Com_PrintError(0x19,"[MM] %s : Demonware failure. Error code = %s (%d) (%zu).\n");
-      uVar2 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-      pcVar3 = va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
-      Log(this,"TaskQosComplete",pcVar3,(char *)0x0,(char *)0x0,uVar2);
+      uVar1 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+      pcVar2 = ::va("{\"state\":\"failed\", \"demonware_error\"=\"%s\"}");
+      Log(this,"TaskQosComplete",pcVar2,(char *)0x0,(char *)0x0,uVar1);
       this_00 = OnlineTimeSeriesLog::Get();
-      pcVar3 = "mming.qoshostsreply.failure.count";
+      pcVar2 = "mming.qoshostsreply.failure.count";
     }
-    OnlineTimeSeriesLog::WriteEventCounter(this_00,pcVar3,1);
+    OnlineTimeSeriesLog::WriteEventCounter(this_00,pcVar2,1);
     bdTelemetry::record();
   }
   return;
@@ -9415,15 +9416,15 @@ OnlineMatchmakerOmniscient::staticTaskQosComplete
 
 // 140E18160  staticQosCompleteCallback  (online/online_matchmaker.cpp:4856)
 
-void __cdecl OnlineMatchmakerOmniscient::staticQosCompleteCallback(tQosEntry *param_1,void *param_2)
+void __cdecl OnlineMatchmakerOmniscient::staticQosCompleteCallback(tQosEntry *result,void *data)
 
 {
-  if (param_2 == (void *)0x0) {
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x12f9,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  QosCompleteCallback(param_2,param_1);
+  QosCompleteCallback(data,result);
   return;
 }
 
@@ -9435,20 +9436,20 @@ void __cdecl OnlineMatchmakerOmniscient::staticQosCompleteCallback(tQosEntry *pa
 
 void __thiscall
 OnlineMatchmakerOmniscient::QosHosts
-          (OnlineMatchmakerOmniscient *this,ulong64 param_1,bdArray<bdQoSRemoteAddr> *param_2,
-          ushort param_3)
+          (OnlineMatchmakerOmniscient *this,ulong64 transactionId,bdArray<bdQoSRemoteAddr> *qosHosts
+          ,ushort numProbes)
 
 {
   longlong *plVar1;
   uint uVar2;
   longlong lVar3;
-  char *pcVar4;
-  bdAddr *pbVar5;
+  char *msg_string;
+  bdAddr *pbVar4;
   OnlineTimeSeriesLog *this_00;
-  bdCommonAddr **ppbVar6;
-  uint uVar7;
+  bdCommonAddr **ppbVar5;
+  uint uVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
   undefined1 auStackY_168 [32];
   bdCommonAddr *local_118;
   bdSecurityID local_110;
@@ -9461,26 +9462,27 @@ OnlineMatchmakerOmniscient::QosHosts
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (param_2 != (bdArray<bdQoSRemoteAddr> *)0x0) {
+  if (qosHosts != (bdArray<bdQoSRemoteAddr> *)0x0) {
     Com_Printf(0x19,"[MM] %s - qosing hosts now. transaction id is %zu.\n");
-    if (param_2 != (bdArray<bdQoSRemoteAddr> *)0x0) {
-      pcVar4 = va("{\"num_hosts\"=%d,\"num_probes\"=%d");
-      uVar8 = 0;
-      Log(this,"QosHosts",pcVar4,(char *)0x0,(char *)0x0,param_1);
+    if (qosHosts != (bdArray<bdQoSRemoteAddr> *)0x0) {
+      msg_string = ::va("{\"num_hosts\"=%d,\"num_probes\"=%d");
+      uVar7 = 0;
+      Log(this,"QosHosts",msg_string,(char *)0x0,(char *)0x0,transactionId);
       (this->m_lobbyData).m_qosing = true;
-      (this->m_lobbyData).m_numQoses = param_2->m_size;
-      uVar2 = param_2->m_size;
+      (this->m_lobbyData).m_numQoses = qosHosts->m_size;
+      uVar2 = qosHosts->m_size;
       local_118 = (bdCommonAddr *)0x0;
       bdSecurityID::bdSecurityID(&local_110);
       bdSecurityKey::bdSecurityKey((bdSecurityKey *)&local_108);
-      uVar9 = uVar8;
+      uVar8 = uVar7;
       if (uVar2 != 0) {
         do {
-          if ((uint)uVar8 < param_2->m_size) {
-            ppbVar6 = (bdCommonAddr **)
-                      ((longlong)&(((bdQoSRemoteAddr *)(&param_2->m_data->m_id + -1))->m_addr).m_ptr
-                      + uVar9);
-            if (ppbVar6 != &local_118) {
+          if ((uint)uVar7 < qosHosts->m_size) {
+            ppbVar5 = (bdCommonAddr **)
+                      ((longlong)
+                       &(((bdQoSRemoteAddr *)(&qosHosts->m_data->m_id + -1))->m_addr).m_ptr + uVar8)
+            ;
+            if (ppbVar5 != &local_118) {
               if (local_118 != (bdCommonAddr *)0x0) {
                 LOCK();
                 plVar1 = &local_118->_padding_;
@@ -9491,33 +9493,33 @@ OnlineMatchmakerOmniscient::QosHosts
                   (**(code **)local_118->_padding_)(local_118,1);
                 }
               }
-              local_118 = *ppbVar6;
+              local_118 = *ppbVar5;
               if (local_118 != (bdCommonAddr *)0x0) {
                 LOCK();
                 *(int *)&local_118->_padding_ = (int)local_118->_padding_ + 1;
                 UNLOCK();
               }
             }
-            local_110.ab = *(uchar (*) [8])(ppbVar6 + 1);
-            local_108 = ppbVar6[2];
-            pbStack_100 = ppbVar6[3];
+            local_110.ab = *(uchar (*) [8])(ppbVar5 + 1);
+            local_108 = ppbVar5[2];
+            pbStack_100 = ppbVar5[3];
           }
-          pbVar5 = bdCommonAddr::getPublicAddr(local_118);
-          bdAddr::toString(pbVar5,local_88,0x2a);
-          pbVar5 = bdCommonAddr::getLocalAddrByIndex(local_118,0);
-          bdAddr::toString(pbVar5,local_b8,0x2a);
+          pbVar4 = bdCommonAddr::getPublicAddr(local_118);
+          bdAddr::toString(pbVar4,local_88,0x2a);
+          pbVar4 = bdCommonAddr::getLocalAddrByIndex(local_118,0);
+          bdAddr::toString(pbVar4,local_b8,0x2a);
           bdSecurityInfo::toString(&local_110,local_f8,0x12);
           bdSecurityInfo::toString((bdSecurityKey *)&local_108,local_e0,0x24);
           bdCommonAddr::getLocalAddrs(local_118);
           Com_Printf(0x19,"\tpublic: %s private: %s (%d) sec id = %s sec key = %s\n");
-          uVar7 = (uint)uVar8 + 1;
-          uVar8 = (ulonglong)uVar7;
-          uVar9 = uVar9 + 0x20;
-        } while (uVar7 < uVar2);
+          uVar6 = (uint)uVar7 + 1;
+          uVar7 = (ulonglong)uVar6;
+          uVar8 = uVar8 + 0x20;
+        } while (uVar6 < uVar2);
       }
       this_00 = OnlineTimeSeriesLog::Get();
       OnlineTimeSeriesLog::WriteEventCounter(this_00,"event.qoshosts.received.count",1);
-      Qos::Probe(&this->m_qos,param_1,param_2,param_3,staticQosCompleteCallback,this);
+      Qos::Probe(&this->m_qos,transactionId,qosHosts,numProbes,staticQosCompleteCallback,this);
       bdSecurityKey::~bdSecurityKey((bdSecurityKey *)&local_108);
       bdSecurityID::~bdSecurityID(&local_110);
       if (local_118 != (bdCommonAddr *)0x0) {
@@ -9542,21 +9544,21 @@ OnlineMatchmakerOmniscient::QosHosts
 // 140DFE620  CreateLobbySuccess  (online/online_matchmaker.cpp:4916)
 
 void __thiscall
-OnlineMatchmakerOmniscient::CreateLobbySuccess(OnlineMatchmakerOmniscient *this,ulong64 param_1)
+OnlineMatchmakerOmniscient::CreateLobbySuccess(OnlineMatchmakerOmniscient *this,ulong64 lobbyId)
 
 {
-  char *pcVar1;
+  char *msg_string;
   
-  if (((this->m_lobbyState == eCREATING_LOBBY) && (param_1 != 0)) &&
-     (param_1 == (this->m_lobbyData).m_lobbyid)) {
+  if (((this->m_lobbyState == eCREATING_LOBBY) && (lobbyId != 0)) &&
+     (lobbyId == (this->m_lobbyData).m_lobbyid)) {
     Log(this,"CreateLobbySuccess","",(char *)0x0,(char *)0x0,0);
     SetLobbyState(this,eLOBBY_CREATED);
     (this->m_lobbyData).m_lobbyDocIsDirty = true;
     return;
   }
   GetLobbyStateString(this,this->m_lobbyState);
-  pcVar1 = va("{\"msg\":\"lobby in wrong state - %s or lobbyId invalid %zu (stored:%zu)\"");
-  Log(this,"CreateLobbySuccess",pcVar1,(char *)0x0,(char *)0x0,0);
+  msg_string = ::va("{\"msg\":\"lobby in wrong state - %s or lobbyId invalid %zu (stored:%zu)\"");
+  Log(this,"CreateLobbySuccess",msg_string,(char *)0x0,(char *)0x0,0);
   return;
 }
 
@@ -9564,7 +9566,7 @@ OnlineMatchmakerOmniscient::CreateLobbySuccess(OnlineMatchmakerOmniscient *this,
 // 140DFE5D0  CreateLobbyFailed  (online/online_matchmaker.cpp:4936)
 
 void __thiscall
-OnlineMatchmakerOmniscient::CreateLobbyFailed(OnlineMatchmakerOmniscient *this,ulong64 param_1)
+OnlineMatchmakerOmniscient::CreateLobbyFailed(OnlineMatchmakerOmniscient *this,ulong64 lobbyId)
 
 {
   Log(this,"CreateLobbyFailed","",(char *)0x0,(char *)0x0,0);
@@ -9580,23 +9582,23 @@ OnlineMatchmakerOmniscient::CreateLobbyFailed(OnlineMatchmakerOmniscient *this,u
 
 bool __thiscall
 OnlineMatchmakerOmniscient::ParseLobbyHostDoc
-          (OnlineMatchmakerOmniscient *this,char *param_1,MatchMakerOmniLobbyData *param_2)
+          (OnlineMatchmakerOmniscient *this,char *lobbyHostDoc,MatchMakerOmniLobbyData *lobbyData)
 
 {
   undefined1 *puVar1;
-  undefined1 *this_00;
-  list_node<PlayerValue<MemberStatus>_> *plVar2;
-  longlong lVar3;
-  uint uVar4;
+  undefined1 *p_posNode;
+  list_node<PlayerValue<MemberStatus>_> *p_newNode;
+  longlong lVar2;
+  uint uVar3;
+  bool bVar4;
   bool bVar5;
-  bool bVar6;
-  uint uVar7;
-  XNADDR *pXVar8;
-  XUID XVar9;
-  char *pcVar10;
-  OnlineTimeSeriesLog *pOVar11;
-  ulong64 uVar12;
-  byte bVar14;
+  uint uVar6;
+  XNADDR *dest;
+  XUID XVar7;
+  char *pcVar8;
+  OnlineTimeSeriesLog *pOVar9;
+  ulong64 val;
+  byte bVar11;
   undefined1 auStackY_268 [32];
   bool local_228 [4];
   uint local_224;
@@ -9615,24 +9617,24 @@ OnlineMatchmakerOmniscient::ParseLobbyHostDoc
   undefined1 local_150 [8];
   char local_148 [256];
   ulonglong local_48;
-  ulong64 uVar13;
+  ulong64 uVar10;
   
   local_158 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_268;
-  local_1e0 = param_2;
+  local_1e0 = lobbyData;
   local_1d8 = this;
-  local_1d0 = param_1;
+  local_1d0 = lobbyHostDoc;
   bdJSONDeserializer::bdJSONDeserializer(&local_200);
-  bVar5 = bdJSONDeserializer::parse(&local_200,param_1);
-  if (!bVar5) {
+  bVar4 = bdJSONDeserializer::parse(&local_200,lobbyHostDoc);
+  if (!bVar4) {
     GetStateString(this,this->m_state);
-    pcVar10 = va(
-                "{\"state\":\"failed\", \"error\"=\"something is wrong with the team_balance.\",\"state\"=\"%s\"}"
-                );
-    Log(this,"ParseLobbyHostDoc",pcVar10,(char *)0x0,param_1,0);
-    pOVar11 = OnlineTimeSeriesLog::Get();
+    pcVar8 = ::va(
+                 "{\"state\":\"failed\", \"error\"=\"something is wrong with the team_balance.\",\"state\"=\"%s\"}"
+                 );
+    Log(this,"ParseLobbyHostDoc",pcVar8,(char *)0x0,lobbyHostDoc,0);
+    pOVar9 = OnlineTimeSeriesLog::Get();
     OnlineTimeSeriesLog::WriteEventCounter
-              (pOVar11,"mming.document.host.ruleset_payload.error.count",1);
+              (pOVar9,"mming.document.host.ruleset_payload.error.count",1);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x13f8,
                        ASSERT_TYPE_ASSERT,"","Failed to parse the host doc [%s]");
@@ -9640,75 +9642,74 @@ OnlineMatchmakerOmniscient::ParseLobbyHostDoc
   bdJSONDeserializer::bdJSONDeserializer(&local_178);
   bdJSONDeserializer::bdJSONDeserializer(&local_220);
   bdJSONDeserializer::bdJSONDeserializer(&local_1c8);
-  bVar5 = bdJSONDeserializer::getObject(&local_200,"listen_server",&local_220);
-  if (!bVar5) {
+  bVar4 = bdJSONDeserializer::getObject(&local_200,"listen_server",&local_220);
+  if (!bVar4) {
     GetStateString(this,this->m_state);
-    pcVar10 = va(
-                "{\"state\":\"failed\", \"error\"=\"something is wrong with the listen_server.\",\"state\"=\"%s\"}"
-                );
-    Log(this,"ParseLobbyHostDoc",pcVar10,(char *)0x0,param_1,0);
-    pOVar11 = OnlineTimeSeriesLog::Get();
-    OnlineTimeSeriesLog::WriteEventCounter(pOVar11,"mming.document.host.listen.error.count",1);
+    pcVar8 = ::va(
+                 "{\"state\":\"failed\", \"error\"=\"something is wrong with the listen_server.\",\"state\"=\"%s\"}"
+                 );
+    Log(this,"ParseLobbyHostDoc",pcVar8,(char *)0x0,lobbyHostDoc,0);
+    pOVar9 = OnlineTimeSeriesLog::Get();
+    OnlineTimeSeriesLog::WriteEventCounter(pOVar9,"mming.document.host.listen.error.count",1);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x1390,
                        ASSERT_TYPE_ASSERT,"","Failed to unpack \"listen_server\" [%s]");
   }
-  bVar5 = bdJSONDeserializer::getUInt64(&local_220,"host_player_id",&param_2->m_hostUID);
-  bVar6 = bdJSONDeserializer::getString(&local_220,"host_address",param_2->m_hostAddressBase64,0x71)
-  ;
-  bVar14 = bVar5 && bVar6;
-  local_228[0] = (bool)bVar14;
-  if (!bVar5 || !bVar6) {
+  bVar4 = bdJSONDeserializer::getUInt64(&local_220,"host_player_id",&lobbyData->m_hostUID);
+  bVar5 = bdJSONDeserializer::getString
+                    (&local_220,"host_address",lobbyData->m_hostAddressBase64,0x71);
+  bVar11 = bVar4 && bVar5;
+  local_228[0] = (bool)bVar11;
+  if (!bVar4 || !bVar5) {
     GetStateString(this,this->m_state);
-    pcVar10 = va(
-                "{\"state\":\"failed\", \"error\"=\"something is wrong with the listen_server host info.\",\"state\"=\"%s\"}"
-                );
-    Log(this,"ParseLobbyHostDoc",pcVar10,(char *)0x0,param_1,0);
-    pOVar11 = OnlineTimeSeriesLog::Get();
-    OnlineTimeSeriesLog::WriteEventCounter(pOVar11,"mming.document.host.error.count",1);
+    pcVar8 = ::va(
+                 "{\"state\":\"failed\", \"error\"=\"something is wrong with the listen_server host info.\",\"state\"=\"%s\"}"
+                 );
+    Log(this,"ParseLobbyHostDoc",pcVar8,(char *)0x0,lobbyHostDoc,0);
+    pOVar9 = OnlineTimeSeriesLog::Get();
+    OnlineTimeSeriesLog::WriteEventCounter(pOVar9,"mming.document.host.error.count",1);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",5000,
                        ASSERT_TYPE_ASSERT,"","Failed to unpack \"listen_server\" [%s]");
   }
-  uVar13 = 0xffffffffffffffff;
+  uVar10 = 0xffffffffffffffff;
   do {
-    uVar12 = uVar13 + 1;
-    lVar3 = uVar13 + 1;
-    uVar13 = uVar12;
-  } while (param_2->m_hostAddressBase64[lVar3] != '\0');
-  pXVar8 = XSESSION_INFO::GetAddress(&param_2->m_hostAddress);
-  uVar7 = truncate_cast<unsigned_int,unsigned___int64>(uVar12);
-  bdBase64::decode(param_2->m_hostAddressBase64,uVar7,(schar *)pXVar8,0x54);
-  uVar7 = 0;
-  bVar5 = bdJSONDeserializer::getObject(&local_200,"player_state",&local_178);
-  if (!bVar5) {
+    val = uVar10 + 1;
+    lVar2 = uVar10 + 1;
+    uVar10 = val;
+  } while (lobbyData->m_hostAddressBase64[lVar2] != '\0');
+  dest = XSESSION_INFO::GetAddress(&lobbyData->m_hostAddress);
+  uVar6 = truncate_cast<unsigned_int,unsigned___int64>(val);
+  bdBase64::decode(lobbyData->m_hostAddressBase64,uVar6,(schar *)dest,0x54);
+  uVar6 = 0;
+  bVar4 = bdJSONDeserializer::getObject(&local_200,"player_state",&local_178);
+  if (!bVar4) {
     GetStateString(this,this->m_state);
-    pcVar10 = va(
-                "{\"state\":\"failed\", \"error\"=\"something is wrong with the player_state.\",\"state\"=\"%s\"}"
-                );
-    Log(this,"ParseLobbyHostDoc",pcVar10,(char *)0x0,param_1,0);
-    pOVar11 = OnlineTimeSeriesLog::Get();
-    OnlineTimeSeriesLog::WriteEventCounter(pOVar11,"mming.document.host.player_state.error.count",1)
-    ;
+    pcVar8 = ::va(
+                 "{\"state\":\"failed\", \"error\"=\"something is wrong with the player_state.\",\"state\"=\"%s\"}"
+                 );
+    Log(this,"ParseLobbyHostDoc",pcVar8,(char *)0x0,lobbyHostDoc,0);
+    pOVar9 = OnlineTimeSeriesLog::Get();
+    OnlineTimeSeriesLog::WriteEventCounter(pOVar9,"mming.document.host.player_state.error.count",1);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x13ad,
                        ASSERT_TYPE_ASSERT,"","Failed to unpack \"player_state\" [%s]");
   }
   local_224 = 0;
   bdJSONDeserializer::bdJSONDeserializer(&local_198);
-  bVar5 = bdJSONDeserializer::getFieldByIndex(&local_178,0,local_148,0x100,&local_198);
-  if (bVar5) {
-    puVar1 = &(param_2->m_playerStatusList).field_0x1900;
-    this_00 = &(param_2->m_playerStatusList).field_0x1908;
+  bVar4 = bdJSONDeserializer::getFieldByIndex(&local_178,0,local_148,0x100,&local_198);
+  if (bVar4) {
+    puVar1 = &(lobbyData->m_playerStatusList).field_0x1900;
+    p_posNode = &(lobbyData->m_playerStatusList).field_0x1908;
     do {
-      uVar7 = uVar7 + 1;
+      uVar6 = uVar6 + 1;
       _strtoui64(local_148,(char **)0x0,10);
       bdJSONDeserializer::getUInt32(&local_198,&local_224);
-      uVar4 = local_224;
-      XVar9 = XUID::FromUniversalId((ulong64)local_150);
+      uVar3 = local_224;
+      XVar7 = XUID::FromUniversalId((ulong64)local_150);
                     /* WARNING: Load size is inaccurate */
-      local_1a8 = *XVar9.m_id;
-      uStack_1a0 = uVar4;
+      local_1a8 = *XVar7.m_id;
+      uStack_1a0 = uVar3;
       if (*(longlong *)puVar1 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -9721,78 +9722,78 @@ OnlineMatchmakerOmniscient::ParseLobbyHostDoc
                            ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                            "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
       }
-      plVar2 = *(list_node<PlayerValue<MemberStatus>_> **)puVar1;
-      *(longlong *)puVar1 = plVar2->_padding_;
-      plVar2->_padding_ = 0;
-      plVar2->_padding_ = 0;
-      (plVar2->m_data).m_xuid.m_id = local_1a8;
-      *(ulonglong *)&(plVar2->m_data).m_value = CONCAT44(uStack_19c,uVar4);
+      p_newNode = *(list_node<PlayerValue<MemberStatus>_> **)puVar1;
+      *(longlong *)puVar1 = p_newNode->_padding_;
+      p_newNode->_padding_ = 0;
+      p_newNode->_padding_ = 0;
+      (p_newNode->m_data).m_xuid.m_id = local_1a8;
+      *(ulonglong *)&(p_newNode->m_data).m_value = CONCAT44(uStack_19c,uVar3);
       ntl::internal::list_head_base<ntl::internal::list_node<PlayerValue<enum_MemberStatus>_>_>::
-      insert_before(this_00,(list_node<PlayerValue<MemberStatus>_> *)this_00,plVar2);
-      bVar5 = bdJSONDeserializer::getFieldByIndex(&local_178,uVar7,local_148,0x100,&local_198);
+      insert_before(p_posNode,(list_node<PlayerValue<MemberStatus>_> *)p_posNode,p_newNode);
+      bVar4 = bdJSONDeserializer::getFieldByIndex(&local_178,uVar6,local_148,0x100,&local_198);
       this = local_1d8;
-      param_1 = local_1d0;
-      param_2 = local_1e0;
-      bVar14 = local_228[0];
-    } while (bVar5);
+      lobbyHostDoc = local_1d0;
+      lobbyData = local_1e0;
+      bVar11 = local_228[0];
+    } while (bVar4);
   }
   bdJSONDeserializer::~bdJSONDeserializer(&local_198);
-  bVar5 = bdJSONDeserializer::getObject(&local_200,"dedicated_server",&local_1c8);
-  if (bVar5) {
-    bdJSONDeserializer::getString(&local_1c8,"info",param_2->m_allocatedServerInfo,0x400);
-    bdJSONDeserializer::getString(&local_1c8,"address",param_2->m_allocatedServerAddr,0x400);
-    bdJSONDeserializer::getUInt64(&local_1c8,"user_id",&param_2->m_allocatedServerGuid);
-    bdJSONDeserializer::getString(&local_1c8,"data_center",param_2->m_allocatedDataCenter,0x40);
-    param_2->m_hasDedicatedServer = true;
+  bVar4 = bdJSONDeserializer::getObject(&local_200,"dedicated_server",&local_1c8);
+  if (bVar4) {
+    bdJSONDeserializer::getString(&local_1c8,"info",lobbyData->m_allocatedServerInfo,0x400);
+    bdJSONDeserializer::getString(&local_1c8,"address",lobbyData->m_allocatedServerAddr,0x400);
+    bdJSONDeserializer::getUInt64(&local_1c8,"user_id",&lobbyData->m_allocatedServerGuid);
+    bdJSONDeserializer::getString(&local_1c8,"data_center",lobbyData->m_allocatedDataCenter,0x40);
+    lobbyData->m_hasDedicatedServer = true;
   }
   else {
-    param_2->m_hasDedicatedServer = false;
+    lobbyData->m_hasDedicatedServer = false;
   }
-  bVar5 = bdJSONDeserializer::getObject(&local_200,"ruleset_payload",&local_220);
-  if (!bVar5) {
+  bVar4 = bdJSONDeserializer::getObject(&local_200,"ruleset_payload",&local_220);
+  if (!bVar4) {
     GetStateString(this,this->m_state);
-    pcVar10 = va(
-                "{\"state\":\"failed\", \"error\"=\"something is wrong with the ruleset_payload.\",\"state\"=\"%s\"}"
-                );
-    Log(this,"ParseLobbyHostDoc",pcVar10,(char *)0x0,param_1,0);
-    pOVar11 = OnlineTimeSeriesLog::Get();
+    pcVar8 = ::va(
+                 "{\"state\":\"failed\", \"error\"=\"something is wrong with the ruleset_payload.\",\"state\"=\"%s\"}"
+                 );
+    Log(this,"ParseLobbyHostDoc",pcVar8,(char *)0x0,lobbyHostDoc,0);
+    pOVar9 = OnlineTimeSeriesLog::Get();
     OnlineTimeSeriesLog::WriteEventCounter
-              (pOVar11,"mming.document.host.ruleset_payload.error.count",1);
+              (pOVar9,"mming.document.host.ruleset_payload.error.count",1);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x13d9,
                        ASSERT_TYPE_ASSERT,"","Failed to unpack \"ruleset_payload\" [%s]");
   }
-  bVar5 = bdJSONDeserializer::hasKey(&local_220,"is_merge_src");
-  if (bVar5) {
-    bdJSONDeserializer::getBoolean(&local_220,"is_merge_src",&param_2->m_canLobbyMerge);
+  bVar4 = bdJSONDeserializer::hasKey(&local_220,"is_merge_src");
+  if (bVar4) {
+    bdJSONDeserializer::getBoolean(&local_220,"is_merge_src",&lobbyData->m_canLobbyMerge);
   }
-  bVar5 = bdJSONDeserializer::hasKey(&local_220,"is_merge_dst");
-  if (bVar5) {
-    bdJSONDeserializer::getBoolean(&local_220,"is_merge_dst",&param_2->m_acceptLobbyMerges);
+  bVar4 = bdJSONDeserializer::hasKey(&local_220,"is_merge_dst");
+  if (bVar4) {
+    bdJSONDeserializer::getBoolean(&local_220,"is_merge_dst",&lobbyData->m_acceptLobbyMerges);
   }
-  bdJSONDeserializer::getBoolean(&local_200,"lobby_open",&param_2->m_shouldBackfill_JIP);
-  bVar5 = bdJSONDeserializer::getObject(&local_200,"team_balance",&local_220);
-  if (!bVar5) {
+  bdJSONDeserializer::getBoolean(&local_200,"lobby_open",&lobbyData->m_shouldBackfill_JIP);
+  bVar4 = bdJSONDeserializer::getObject(&local_200,"team_balance",&local_220);
+  if (!bVar4) {
     GetStateString(this,this->m_state);
-    pcVar10 = va(
-                "{\"state\":\"failed\", \"error\"=\"something is wrong with the team_balance.\",\"state\"=\"%s\"}"
-                );
-    Log(this,"ParseLobbyHostDoc",pcVar10,(char *)0x0,param_1,0);
-    pOVar11 = OnlineTimeSeriesLog::Get();
+    pcVar8 = ::va(
+                 "{\"state\":\"failed\", \"error\"=\"something is wrong with the team_balance.\",\"state\"=\"%s\"}"
+                 );
+    Log(this,"ParseLobbyHostDoc",pcVar8,(char *)0x0,lobbyHostDoc,0);
+    pOVar9 = OnlineTimeSeriesLog::Get();
     OnlineTimeSeriesLog::WriteEventCounter
-              (pOVar11,"mming.document.host.ruleset_payload.error.count",1);
+              (pOVar9,"mming.document.host.ruleset_payload.error.count",1);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x13ef,
                        ASSERT_TYPE_ASSERT,"","Failed to unpack \"team_balance\" [%s]");
   }
   local_228[0] = false;
-  bVar5 = bdJSONDeserializer::getBoolean(&local_220,"can_change_teams",local_228);
-  param_2->m_gameStartedCurrent = local_228[0] == false;
+  bVar4 = bdJSONDeserializer::getBoolean(&local_220,"can_change_teams",local_228);
+  lobbyData->m_gameStartedCurrent = local_228[0] == false;
   bdJSONDeserializer::~bdJSONDeserializer(&local_1c8);
   bdJSONDeserializer::~bdJSONDeserializer(&local_220);
   bdJSONDeserializer::~bdJSONDeserializer(&local_178);
   bdJSONDeserializer::~bdJSONDeserializer(&local_200);
-  return (bool)(bVar14 & bVar5);
+  return (bool)(bVar11 & bVar4);
 }
 
 
@@ -9800,80 +9801,80 @@ OnlineMatchmakerOmniscient::ParseLobbyHostDoc
 
 bool __thiscall
 OnlineMatchmakerOmniscient::ParseLobbyHostOrder
-          (OnlineMatchmakerOmniscient *this,bdJSONDeserializer *param_1,
-          MatchMakerOmniLobbyData *param_2)
+          (OnlineMatchmakerOmniscient *this,bdJSONDeserializer *jsonDeserializer,
+          MatchMakerOmniLobbyData *lobbyDataToBeFilledIn)
 
 {
-  undefined1 *this_00;
+  undefined1 *p_posNode;
   undefined8 *puVar1;
-  list_node<XUID> *plVar2;
-  undefined8 *puVar3;
+  list_node<XUID> *p_newNode;
+  undefined8 *puVar2;
+  bool bVar3;
   bool bVar4;
-  bool bVar5;
-  XUID XVar6;
-  char *pcVar7;
-  undefined1 *puVar8;
-  uint uVar9;
+  XUID XVar5;
+  char *msg_string;
+  undefined1 *puVar6;
+  uint index;
   ulong64 local_res18;
   undefined1 local_res20 [8];
   bdJSONDeserializer local_60;
   
   bdJSONDeserializer::bdJSONDeserializer(&local_60);
-  bVar4 = bdJSONDeserializer::getArray(param_1,"lobby_host_order",&local_60);
-  this_00 = &(param_2->m_migrationList).field_0x12c8;
-  puVar3 = *(undefined8 **)&(param_2->m_migrationList).field_0x12d0;
-  while (puVar3 != (undefined8 *)this_00) {
-    puVar1 = (undefined8 *)puVar3[1];
-    *puVar3 = *(undefined8 *)&(param_2->m_migrationList).field_0x12c0;
-    *(undefined8 **)&(param_2->m_migrationList).field_0x12c0 = puVar3;
-    puVar3 = puVar1;
+  bVar3 = bdJSONDeserializer::getArray(jsonDeserializer,"lobby_host_order",&local_60);
+  p_posNode = &(lobbyDataToBeFilledIn->m_migrationList).field_0x12c8;
+  puVar2 = *(undefined8 **)&(lobbyDataToBeFilledIn->m_migrationList).field_0x12d0;
+  while (puVar2 != (undefined8 *)p_posNode) {
+    puVar1 = (undefined8 *)puVar2[1];
+    *puVar2 = *(undefined8 *)&(lobbyDataToBeFilledIn->m_migrationList).field_0x12c0;
+    *(undefined8 **)&(lobbyDataToBeFilledIn->m_migrationList).field_0x12c0 = puVar2;
+    puVar2 = puVar1;
   }
-  *(undefined1 **)this_00 = this_00;
-  *(undefined1 **)&(param_2->m_migrationList).field_0x12d0 = this_00;
-  if (bVar4) {
-    uVar9 = 0;
+  *(undefined1 **)p_posNode = p_posNode;
+  *(undefined1 **)&(lobbyDataToBeFilledIn->m_migrationList).field_0x12d0 = p_posNode;
+  if (bVar3) {
+    index = 0;
     if (local_60.m_count < 0xc9) {
-      bVar5 = bdJSONDeserializer::getUInt64(&local_60,0,&local_res18);
-      if (bVar5) {
-        puVar8 = &(param_2->m_migrationList).field_0x12c0;
+      bVar4 = bdJSONDeserializer::getUInt64(&local_60,0,&local_res18);
+      if (bVar4) {
+        puVar6 = &(lobbyDataToBeFilledIn->m_migrationList).field_0x12c0;
         do {
-          XVar6 = XUID::FromUniversalId((ulong64)local_res20);
-          if (*(longlong *)puVar8 == 0) {
+          XVar5 = XUID::FromUniversalId((ulong64)local_res20);
+          if (*(longlong *)puVar6 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                                "This container was memset to zero");
           }
-          if (*(undefined1 **)puVar8 == puVar8) {
+          if (*(undefined1 **)puVar6 == puVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                                "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
           }
-          plVar2 = *(list_node<XUID> **)puVar8;
-          *(longlong *)puVar8 = plVar2->_padding_;
-          plVar2->_padding_ = 0;
-          plVar2->_padding_ = 0;
+          p_newNode = *(list_node<XUID> **)puVar6;
+          *(longlong *)puVar6 = p_newNode->_padding_;
+          p_newNode->_padding_ = 0;
+          p_newNode->_padding_ = 0;
                     /* WARNING: Load size is inaccurate */
-          (plVar2->m_data).m_id = *XVar6.m_id;
+          (p_newNode->m_data).m_id = *XVar5.m_id;
           ntl::internal::list_head_base<ntl::internal::list_node<XUID>_>::insert_before
-                    ((list_head_base<ntl::internal::list_node<XUID>_> *)this_00,
-                     (list_node<XUID> *)this_00,plVar2);
-          uVar9 = uVar9 + 1;
-          bVar5 = bdJSONDeserializer::getUInt64(&local_60,uVar9,&local_res18);
-        } while (bVar5);
+                    ((list_head_base<ntl::internal::list_node<XUID>_> *)p_posNode,
+                     (list_node<XUID> *)p_posNode,p_newNode);
+          index = index + 1;
+          bVar4 = bdJSONDeserializer::getUInt64(&local_60,index,&local_res18);
+        } while (bVar4);
       }
     }
     else {
-      pcVar7 = va(
-                 "\"status\":\"somehow the migration list won\'t fit the passed in migration list\",\"list\":\"%s\"}"
-                 );
-      Log(this,"ParseLobbyHostOrder",pcVar7,(char *)0x0,(char *)0x0,0);
-      bVar4 = false;
+      msg_string = ::va(
+                       "\"status\":\"somehow the migration list won\'t fit the passed in migration list\",\"list\":\"%s\"}"
+                       );
+      Log(this,"ParseLobbyHostOrder",msg_string,(char *)0x0,(char *)0x0,0);
+      bVar3 = false;
     }
   }
   bdJSONDeserializer::~bdJSONDeserializer(&local_60);
-  return bVar4;
+  return bVar3;
 }
 
 
@@ -9884,8 +9885,8 @@ OnlineMatchmakerOmniscient::ParseLobbyHostOrder
 
 bool __thiscall
 OnlineMatchmakerOmniscient::ParseTeamInfo
-          (OnlineMatchmakerOmniscient *this,bdJSONDeserializer *param_1,
-          MatchMakerOmniLobbyData *param_2)
+          (OnlineMatchmakerOmniscient *this,bdJSONDeserializer *backendDoc,
+          MatchMakerOmniLobbyData *lobbyDataToBeFilledIn)
 
 {
   undefined1 *puVar1;
@@ -9894,7 +9895,7 @@ OnlineMatchmakerOmniscient::ParseTeamInfo
   bool bVar4;
   int iVar5;
   uint uVar6;
-  uint uVar7;
+  uint index;
   undefined1 auStackY_178 [32];
   bool local_138;
   uint local_134;
@@ -9920,7 +9921,7 @@ OnlineMatchmakerOmniscient::ParseTeamInfo
   bdJSONDeserializer::bdJSONDeserializer(&local_e8);
   bdJSONDeserializer::bdJSONDeserializer(&local_a8);
   Com_Printf(0x19,"[MM] %s STARTING.\n");
-  bVar4 = bdJSONDeserializer::getObject(param_1,"team_balance",&local_c8);
+  bVar4 = bdJSONDeserializer::getObject(backendDoc,"team_balance",&local_c8);
   if (bVar4) {
     bVar4 = bdJSONDeserializer::getObject(&local_c8,"teams",&local_e8);
     if (bVar4) {
@@ -9942,7 +9943,7 @@ OnlineMatchmakerOmniscient::ParseTeamInfo
                 if (bVar4) {
                   XUID::FromUInt64((ulong64)&local_120);
                   local_118.m_id = local_120.m_id;
-                  puVar1 = &(param_2->m_teamAssignmentList).field_0x1900;
+                  puVar1 = &(lobbyDataToBeFilledIn->m_teamAssignmentList).field_0x1900;
                   iStack_110 = iVar5;
                   if (*(longlong *)puVar1 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -9963,7 +9964,7 @@ OnlineMatchmakerOmniscient::ParseTeamInfo
                   plVar2->_padding_ = 0;
                   (plVar2->m_data).m_xuid.m_id = local_120.m_id;
                   *(ulonglong *)&(plVar2->m_data).m_value = CONCAT44(uStack_10c,iVar5);
-                  puVar1 = &(param_2->m_teamAssignmentList).field_0x1908;
+                  puVar1 = &(lobbyDataToBeFilledIn->m_teamAssignmentList).field_0x1908;
                   ntl::internal::list_head_base<ntl::internal::list_node<PlayerValue<int>_>_>::
                   insert_before((list_head_base<ntl::internal::list_node<PlayerValue<int>_>_> *)
                                 puVar1,(list_node<PlayerValue<int>_> *)puVar1,plVar2);
@@ -10007,14 +10008,14 @@ OnlineMatchmakerOmniscient::ParseTeamInfo
                                    ,0x1476,ASSERT_TYPE_ASSERT,
                                    "(numPlayersOnSquad <= static_cast<uint>( squadSize ))","%s");
               }
-              uVar7 = 0;
+              index = 0;
               if (local_80.m_count != 0) {
                 do {
-                  bVar4 = bdJSONDeserializer::getUInt64(&local_80,uVar7,&local_120.m_id);
+                  bVar4 = bdJSONDeserializer::getUInt64(&local_80,index,&local_120.m_id);
                   if (bVar4) {
                     XUID::FromUInt64((ulong64)&local_118);
                     local_108._0_8_ = local_118.m_id;
-                    puVar1 = &(param_2->m_squadAssignmentList).field_0x1900;
+                    puVar1 = &(lobbyDataToBeFilledIn->m_squadAssignmentList).field_0x1900;
                     local_108.m_ptr._0_4_ = iVar5;
                     if (*(longlong *)puVar1 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -10035,7 +10036,7 @@ OnlineMatchmakerOmniscient::ParseTeamInfo
                     plVar2->_padding_ = 0;
                     (plVar2->m_data).m_xuid.m_id = local_118.m_id;
                     *(ulonglong *)&(plVar2->m_data).m_value = CONCAT44(local_108.m_ptr._4_4_,iVar5);
-                    puVar1 = &(param_2->m_squadAssignmentList).field_0x1908;
+                    puVar1 = &(lobbyDataToBeFilledIn->m_squadAssignmentList).field_0x1908;
                     ntl::internal::list_head_base<ntl::internal::list_node<PlayerValue<int>_>_>::
                     insert_before((list_head_base<ntl::internal::list_node<PlayerValue<int>_>_> *)
                                   puVar1,(list_node<PlayerValue<int>_> *)puVar1,plVar2);
@@ -10045,9 +10046,9 @@ OnlineMatchmakerOmniscient::ParseTeamInfo
                                    "[MM] %s - value at squad [%d] array index [%d] is not a uint64! (getUInt64 failed)\n"
                                   );
                   }
-                  uVar7 = uVar7 + 1;
+                  index = index + 1;
                   uVar6 = local_128[0];
-                } while (uVar7 < uVar3);
+                } while (index < uVar3);
               }
             }
             local_134 = local_134 + 1;
@@ -10074,14 +10075,14 @@ OnlineMatchmakerOmniscient::ParseTeamInfo
 
 void __thiscall
 OnlineMatchmakerOmniscient::ParseFilters
-          (OnlineMatchmakerOmniscient *this,bdJSONDeserializer *param_1,
-          MatchMakerOmniLobbyData *param_2)
+          (OnlineMatchmakerOmniscient *this,bdJSONDeserializer *backendDoc,
+          MatchMakerOmniLobbyData *lobbyDataToBeFilledIn)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  float *pfVar4;
+  uint index;
+  float *pfVar3;
   undefined1 auStackY_108 [32];
   float local_d8 [2];
   bdJSONDeserializer local_d0;
@@ -10095,20 +10096,21 @@ OnlineMatchmakerOmniscient::ParseFilters
   local_70 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_108;
   bdJSONDeserializer::bdJSONDeserializer(&local_90);
-  bVar1 = bdJSONDeserializer::getObject(param_1,"ruleset_payload",&local_90);
+  bVar1 = bdJSONDeserializer::getObject(backendDoc,"ruleset_payload",&local_90);
   if (bVar1) {
     bdJSONDeserializer::bdJSONDeserializer(&local_b0);
     bVar1 = bdJSONDeserializer::getObject(&local_90,"filter",&local_b0);
     if (bVar1) {
-      bVar1 = bdJSONDeserializer::getInt32(&local_b0,"playlist_id",&param_2->m_playList);
+      bVar1 = bdJSONDeserializer::getInt32
+                        (&local_b0,"playlist_id",&lobbyDataToBeFilledIn->m_playList);
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",
                            0x149e,ASSERT_TYPE_ASSERT,"",
                            "Unable to retrieve playlist from backend lobby document\n");
       }
-      bVar1 = bdJSONDeserializer::getInt32(&local_b0,"playlist_version",&param_2->m_playListVersion)
-      ;
+      bVar1 = bdJSONDeserializer::getInt32
+                        (&local_b0,"playlist_version",&lobbyDataToBeFilledIn->m_playListVersion);
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",
@@ -10116,52 +10118,52 @@ OnlineMatchmakerOmniscient::ParseFilters
                            "Unable to retrieve playlist version from backend lobby document\n");
       }
     }
-    param_2->m_mapWeights[0].mapIndex = 0xff;
-    param_2->m_mapWeights[1].mapIndex = 0xff;
-    param_2->m_mapWeights[2].mapIndex = 0xff;
-    param_2->m_mapWeights[3].mapIndex = 0xff;
-    param_2->m_mapWeights[4].mapIndex = 0xff;
-    param_2->m_mapWeights[5].mapIndex = 0xff;
-    param_2->m_mapWeights[6].mapIndex = 0xff;
-    param_2->m_mapWeights[7].mapIndex = 0xff;
-    param_2->m_mapWeights[8].mapIndex = 0xff;
-    param_2->m_mapWeights[9].mapIndex = 0xff;
-    param_2->m_mapWeights[10].mapIndex = 0xff;
-    param_2->m_mapWeights[0xb].mapIndex = 0xff;
-    param_2->m_mapWeights[0xc].mapIndex = 0xff;
-    param_2->m_mapWeights[0xd].mapIndex = 0xff;
-    param_2->m_mapWeights[0xe].mapIndex = 0xff;
-    param_2->m_mapWeights[0xf].mapIndex = 0xff;
-    param_2->m_mapWeights[0x10].mapIndex = 0xff;
-    param_2->m_mapWeights[0x11].mapIndex = 0xff;
-    param_2->m_mapWeights[0x12].mapIndex = 0xff;
-    param_2->m_mapWeights[0x13].mapIndex = 0xff;
+    lobbyDataToBeFilledIn->m_mapWeights[0].mapIndex = 0xff;
+    lobbyDataToBeFilledIn->m_mapWeights[1].mapIndex = 0xff;
+    lobbyDataToBeFilledIn->m_mapWeights[2].mapIndex = 0xff;
+    lobbyDataToBeFilledIn->m_mapWeights[3].mapIndex = 0xff;
+    lobbyDataToBeFilledIn->m_mapWeights[4].mapIndex = 0xff;
+    lobbyDataToBeFilledIn->m_mapWeights[5].mapIndex = 0xff;
+    lobbyDataToBeFilledIn->m_mapWeights[6].mapIndex = 0xff;
+    lobbyDataToBeFilledIn->m_mapWeights[7].mapIndex = 0xff;
+    lobbyDataToBeFilledIn->m_mapWeights[8].mapIndex = 0xff;
+    lobbyDataToBeFilledIn->m_mapWeights[9].mapIndex = 0xff;
+    lobbyDataToBeFilledIn->m_mapWeights[10].mapIndex = 0xff;
+    lobbyDataToBeFilledIn->m_mapWeights[0xb].mapIndex = 0xff;
+    lobbyDataToBeFilledIn->m_mapWeights[0xc].mapIndex = 0xff;
+    lobbyDataToBeFilledIn->m_mapWeights[0xd].mapIndex = 0xff;
+    lobbyDataToBeFilledIn->m_mapWeights[0xe].mapIndex = 0xff;
+    lobbyDataToBeFilledIn->m_mapWeights[0xf].mapIndex = 0xff;
+    lobbyDataToBeFilledIn->m_mapWeights[0x10].mapIndex = 0xff;
+    lobbyDataToBeFilledIn->m_mapWeights[0x11].mapIndex = 0xff;
+    lobbyDataToBeFilledIn->m_mapWeights[0x12].mapIndex = 0xff;
+    lobbyDataToBeFilledIn->m_mapWeights[0x13].mapIndex = 0xff;
     bdJSONDeserializer::bdJSONDeserializer(&local_d0);
     bVar1 = bdJSONDeserializer::getObject(&local_90,"map_weights",&local_d0);
     if (bVar1) {
-      uVar3 = 0;
+      index = 0;
       if (0 < (int)local_d0.m_count) {
-        pfVar4 = &param_2->m_mapWeights[0].mapWeight;
+        pfVar3 = &lobbyDataToBeFilledIn->m_mapWeights[0].mapWeight;
         do {
-          if (0x13 < (int)uVar3) break;
+          if (0x13 < (int)index) break;
           bdJSONDeserializer::bdJSONDeserializer(&local_68);
-          bVar1 = bdJSONDeserializer::getFieldByIndex(&local_d0,uVar3,local_48,0x18,&local_68);
+          bVar1 = bdJSONDeserializer::getFieldByIndex(&local_d0,index,local_48,0x18,&local_68);
           if (bVar1) {
             bVar1 = bdJSONDeserializer::getFloat32(&local_68,local_d8);
             if (bVar1) {
               iVar2 = Playlist_FindMapIndex(local_48);
               if (iVar2 != 0xff) {
-                ((MapWeightEntry *)(pfVar4 + -1))->mapIndex = iVar2;
-                *pfVar4 = local_d8[0];
+                ((MapWeightEntry *)(pfVar3 + -1))->mapIndex = iVar2;
+                *pfVar3 = local_d8[0];
                 Playlist_FindMapIndex(local_48);
                 Com_Printf(0x19,"[MM] Found Map Weight: (%d) %s : %f\n");
               }
             }
           }
           bdJSONDeserializer::~bdJSONDeserializer(&local_68);
-          uVar3 = uVar3 + 1;
-          pfVar4 = pfVar4 + 2;
-        } while ((int)uVar3 < (int)local_d0.m_count);
+          index = index + 1;
+          pfVar3 = pfVar3 + 2;
+        } while ((int)index < (int)local_d0.m_count);
       }
     }
     bdJSONDeserializer::~bdJSONDeserializer(&local_d0);
@@ -10179,16 +10181,16 @@ OnlineMatchmakerOmniscient::ParseFilters
 
 void __thiscall
 OnlineMatchmakerOmniscient::ParsePrivateMatchInfo
-          (OnlineMatchmakerOmniscient *this,bdJSONDeserializer *param_1,
-          MatchMakerOmniLobbyData *param_2)
+          (OnlineMatchmakerOmniscient *this,bdJSONDeserializer *backendDoc,
+          MatchMakerOmniLobbyData *lobbyDataToBeFilledIn)
 
 {
   bool bVar1;
   uint uVar2;
   uint uVar3;
   char *pcVar4;
-  ulong64 uVar5;
-  int iVar6;
+  ulong64 val;
+  int line;
   undefined1 auStackY_148 [32];
   bool local_118 [8];
   PrivateMatchId local_110;
@@ -10202,28 +10204,28 @@ OnlineMatchmakerOmniscient::ParsePrivateMatchInfo
   local_e8 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStackY_148;
   bdJSONDeserializer::bdJSONDeserializer(&local_108);
-  bVar1 = bdJSONDeserializer::getObject(param_1,"ruleset_payload",&local_108);
+  bVar1 = bdJSONDeserializer::getObject(backendDoc,"ruleset_payload",&local_108);
   if (bVar1) {
     bVar1 = bdJSONDeserializer::getBoolean(&local_108,"private_lobby",local_118);
     if ((bVar1) && (local_118[0] != false)) {
       local_110.m_id = 0;
       bdJSONDeserializer::bdJSONDeserializer(&local_e0);
-      bVar1 = bdJSONDeserializer::getObject(param_1,"private_lobby",&local_e0);
+      bVar1 = bdJSONDeserializer::getObject(backendDoc,"private_lobby",&local_e0);
       if (!bVar1) {
         pcVar4 = "[MM] Private MM: ruleset has private_lobby true but no private_lobby data.";
-        iVar6 = 0x14e2;
+        line = 0x14e2;
 LAB_140e08092:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",
-                           iVar6,ASSERT_TYPE_ASSERT,"",pcVar4);
+                           line,ASSERT_TYPE_ASSERT,"",pcVar4);
       }
       bVar1 = bdJSONDeserializer::getUInt64(&local_e0,"initial_party_host",&local_110.m_id);
       if (!bVar1) {
         pcVar4 = "[MM] Private MM: ruleset has private_lobby true but no initial host data.";
-        iVar6 = 0x14dd;
+        line = 0x14dd;
         goto LAB_140e08092;
       }
-      (param_2->m_privateMatchId).m_id = local_110.m_id;
+      (lobbyDataToBeFilledIn->m_privateMatchId).m_id = local_110.m_id;
       bdJSONDeserializer::~bdJSONDeserializer(&local_e0);
     }
     bdJSONDeserializer::bdJSONDeserializer(&local_c0);
@@ -10234,8 +10236,8 @@ LAB_140e08092:
         pcVar4 = I_strstr(local_98,"game_battles");
         if (pcVar4 != (char *)0x0) {
           Com_Printf(0x19,"[MM] GAMEBATTLES MM: read match id filter: %s\n");
-          uVar5 = I_atoui64(local_98);
-          uVar2 = truncate_cast<unsigned_int,unsigned___int64>(uVar5);
+          val = I_atoui64(local_98);
+          uVar2 = truncate_cast<unsigned_int,unsigned___int64>(val);
           uVar3 = GameBattles_GetCurrentMatchId();
           if (uVar2 != uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -10261,8 +10263,8 @@ LAB_140e08092:
 
 void __thiscall
 OnlineMatchmakerOmniscient::ParseDvarOverrides
-          (OnlineMatchmakerOmniscient *this,bdJSONDeserializer *param_1,
-          MatchMakerOmniLobbyData *param_2)
+          (OnlineMatchmakerOmniscient *this,bdJSONDeserializer *backendDoc,
+          MatchMakerOmniLobbyData *lobbyDataToBeFilledIn)
 
 {
   int iVar1;
@@ -10273,7 +10275,7 @@ OnlineMatchmakerOmniscient::ParseDvarOverrides
   char *pcVar6;
   longlong lVar7;
   uint uVar8;
-  uint uVar9;
+  uint index;
   undefined1 auStackY_5b8 [32];
   bdJSONDeserializer local_588;
   undefined8 local_568;
@@ -10286,10 +10288,10 @@ OnlineMatchmakerOmniscient::ParseDvarOverrides
   local_568 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStackY_5b8;
   bdJSONDeserializer::bdJSONDeserializer(&local_540);
-  memset(param_2->m_dvarOverrides,0,0x8400);
-  uVar9 = 0;
-  param_2->m_dvarOverrideCount = 0;
-  bVar3 = bdJSONDeserializer::getObject(param_1,"ruleset_payload",&local_540);
+  memset(lobbyDataToBeFilledIn->m_dvarOverrides,0,0x8400);
+  index = 0;
+  lobbyDataToBeFilledIn->m_dvarOverrideCount = 0;
+  bVar3 = bdJSONDeserializer::getObject(backendDoc,"ruleset_payload",&local_540);
   if (bVar3) {
     bdJSONDeserializer::bdJSONDeserializer(&local_588);
     bVar3 = bdJSONDeserializer::getObject(&local_540,"dvar_overrides",&local_588);
@@ -10304,18 +10306,18 @@ OnlineMatchmakerOmniscient::ParseDvarOverrides
       }
       if (0 < (int)uVar8) {
         do {
-          bVar3 = bdJSONDeserializer::getFieldByIndex(&local_588,uVar9,local_418,0x400,&local_560);
+          bVar3 = bdJSONDeserializer::getFieldByIndex(&local_588,index,local_418,0x400,&local_560);
           if (bVar3) {
             bVar3 = bdJSONDeserializer::convertToString(&local_560,local_518,0x100);
             if (bVar3) {
               pdVar4 = PublisherVariableManager::RegisterDvarByString(local_418,local_518);
               if (pdVar4 != (dvar_t *)0x0) {
-                iVar1 = param_2->m_dvarOverrideCount;
-                param_2->m_dvarOverrideCount = iVar1 + 1;
-                param_2->m_dvarOverrides[iVar1].dvar = pdVar4;
+                iVar1 = lobbyDataToBeFilledIn->m_dvarOverrideCount;
+                lobbyDataToBeFilledIn->m_dvarOverrideCount = iVar1 + 1;
+                lobbyDataToBeFilledIn->m_dvarOverrides[iVar1].dvar = pdVar4;
                 pcVar5 = local_518;
                 lVar7 = 2;
-                pcVar6 = param_2->m_dvarOverrides[iVar1].value;
+                pcVar6 = lobbyDataToBeFilledIn->m_dvarOverrides[iVar1].value;
                 do {
                   uVar2 = *(undefined8 *)(pcVar5 + 8);
                   *(undefined8 *)pcVar6 = *(undefined8 *)pcVar5;
@@ -10351,8 +10353,8 @@ OnlineMatchmakerOmniscient::ParseDvarOverrides
               Com_PrintWarning(0x19,"[MM] %s failed to convert dvar_overrides for \'%s\'\n");
             }
           }
-          uVar9 = uVar9 + 1;
-        } while ((int)uVar9 < (int)uVar8);
+          index = index + 1;
+        } while ((int)index < (int)uVar8);
       }
       bdJSONDeserializer::~bdJSONDeserializer(&local_560);
     }
@@ -10391,14 +10393,14 @@ void __thiscall OnlineMatchmakerOmniscient::ApplyDvarOverrides(OnlineMatchmakerO
 
 void __thiscall
 OnlineMatchmakerOmniscient::ParseAdditionalPlayerSlots
-          (OnlineMatchmakerOmniscient *this,bdJSONDeserializer *param_1,
-          MatchMakerOmniLobbyData *param_2)
+          (OnlineMatchmakerOmniscient *this,bdJSONDeserializer *backendDoc,
+          MatchMakerOmniLobbyData *lobbyDataToBeFilledIn)
 
 {
   undefined1 *puVar1;
-  list_node<PlayerValue<int>_> *plVar2;
-  bool bVar3;
-  uint uVar4;
+  list_node<PlayerValue<int>_> *p_newNode;
+  bool bVar2;
+  uint index;
   undefined1 auStackY_f8 [32];
   int local_b8 [2];
   XUID local_b0;
@@ -10414,21 +10416,21 @@ OnlineMatchmakerOmniscient::ParseAdditionalPlayerSlots
   local_78 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_f8;
   bdJSONDeserializer::bdJSONDeserializer(&local_98);
-  bVar3 = bdJSONDeserializer::getObject(param_1,"player_id_to_slots",&local_98);
-  if (bVar3) {
-    uVar4 = 0;
+  bVar2 = bdJSONDeserializer::getObject(backendDoc,"player_id_to_slots",&local_98);
+  if (bVar2) {
+    index = 0;
     if (local_98.m_count != 0) {
       do {
-        if (199 < uVar4) break;
+        if (199 < index) break;
         bdJSONDeserializer::bdJSONDeserializer(&local_70);
-        bVar3 = bdJSONDeserializer::getFieldByIndex(&local_98,uVar4,local_50,0x20,&local_70);
-        if (bVar3) {
+        bVar2 = bdJSONDeserializer::getFieldByIndex(&local_98,index,local_50,0x20,&local_70);
+        if (bVar2) {
           I_atoui64(local_50);
           XUID::FromUInt64((ulong64)&local_b0);
           bdJSONDeserializer::getInt32(&local_98,local_50,local_b8);
           local_a8 = local_b0.m_id;
           iStack_a0 = local_b8[0];
-          puVar1 = &(param_2->m_additionalSlotsRequestedList).field_0x1900;
+          puVar1 = &(lobbyDataToBeFilledIn->m_additionalSlotsRequestedList).field_0x1900;
           if (*(longlong *)puVar1 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -10441,20 +10443,20 @@ OnlineMatchmakerOmniscient::ParseAdditionalPlayerSlots
                                ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                                "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
           }
-          plVar2 = *(list_node<PlayerValue<int>_> **)puVar1;
-          *(longlong *)puVar1 = plVar2->_padding_;
-          plVar2->_padding_ = 0;
-          plVar2->_padding_ = 0;
-          (plVar2->m_data).m_xuid.m_id = local_b0.m_id;
-          *(ulonglong *)&(plVar2->m_data).m_value = CONCAT44(uStack_9c,local_b8[0]);
-          puVar1 = &(param_2->m_additionalSlotsRequestedList).field_0x1908;
+          p_newNode = *(list_node<PlayerValue<int>_> **)puVar1;
+          *(longlong *)puVar1 = p_newNode->_padding_;
+          p_newNode->_padding_ = 0;
+          p_newNode->_padding_ = 0;
+          (p_newNode->m_data).m_xuid.m_id = local_b0.m_id;
+          *(ulonglong *)&(p_newNode->m_data).m_value = CONCAT44(uStack_9c,local_b8[0]);
+          puVar1 = &(lobbyDataToBeFilledIn->m_additionalSlotsRequestedList).field_0x1908;
           ntl::internal::list_head_base<ntl::internal::list_node<PlayerValue<int>_>_>::insert_before
                     ((list_head_base<ntl::internal::list_node<PlayerValue<int>_>_> *)puVar1,
-                     (list_node<PlayerValue<int>_> *)puVar1,plVar2);
+                     (list_node<PlayerValue<int>_> *)puVar1,p_newNode);
         }
         bdJSONDeserializer::~bdJSONDeserializer(&local_70);
-        uVar4 = uVar4 + 1;
-      } while (uVar4 < local_98.m_count);
+        index = index + 1;
+      } while (index < local_98.m_count);
     }
     if (200 < local_98.m_count) {
       Com_PrintError(0x20019,"[MM] %s received more entries (%i) than capacity (%i)\n");
@@ -10472,25 +10474,26 @@ OnlineMatchmakerOmniscient::ParseAdditionalPlayerSlots
 
 bool __thiscall
 OnlineMatchmakerOmniscient::ParseLobbyBackendDoc
-          (OnlineMatchmakerOmniscient *this,char *param_1,MatchMakerOmniLobbyData *param_2)
+          (OnlineMatchmakerOmniscient *this,char *lobbyBackendDoc,
+          MatchMakerOmniLobbyData *lobbyDataToBeFilledIn)
 
 {
   undefined1 *puVar1;
-  list_node<PlayerValue<unsigned___int64>_> *plVar2;
-  list_node<PlayerValue<float>_> *plVar3;
-  longlong lVar4;
-  bool bVar5;
-  bool bVar6;
-  uint uVar7;
-  char *pcVar8;
+  list_node<PlayerValue<unsigned___int64>_> *p_newNode;
+  list_node<PlayerValue<float>_> *p_newNode_00;
+  longlong lVar2;
+  bool bVar3;
+  bool bVar4;
+  uint uVar5;
+  char *msg_string;
   OnlineTimeSeriesLog *this_00;
+  ulong64 val;
+  uint uVar6;
+  ulonglong uVar7;
+  ulong64 uVar8;
   ulong64 uVar9;
-  uint uVar10;
+  ulonglong uVar10;
   ulonglong uVar11;
-  ulong64 uVar12;
-  ulong64 uVar13;
-  ulonglong uVar14;
-  ulonglong uVar15;
   undefined1 auStackY_268 [32];
   float local_220;
   undefined4 uStack_21c;
@@ -10511,119 +10514,123 @@ OnlineMatchmakerOmniscient::ParseLobbyBackendDoc
   local_190 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_268;
   local_1d8 = this;
-  local_198 = param_1;
+  local_198 = lobbyBackendDoc;
   bdJSONDeserializer::bdJSONDeserializer(&local_1f8);
-  bVar5 = bdJSONDeserializer::parse(&local_1f8,param_1);
-  if (!bVar5) {
+  bVar3 = bdJSONDeserializer::parse(&local_1f8,lobbyBackendDoc);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x1640,
                        ASSERT_TYPE_ASSERT,"","Unable to parse lobby document : [%s]\n");
   }
   bdJSONDeserializer::bdJSONDeserializer(&local_1c8);
-  bdJSONDeserializer::getUInt64(&local_1f8,"update_time",&param_2->m_dwTimestampOfLastUpdate);
-  bVar5 = bdJSONDeserializer::getObject(&local_1f8,"listen_server",&local_1c8);
-  uVar15 = 0;
-  if (!bVar5) {
+  bdJSONDeserializer::getUInt64
+            (&local_1f8,"update_time",&lobbyDataToBeFilledIn->m_dwTimestampOfLastUpdate);
+  bVar3 = bdJSONDeserializer::getObject(&local_1f8,"listen_server",&local_1c8);
+  uVar11 = 0;
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x15b7,
                        ASSERT_TYPE_ASSERT,"","Failed to get the \"listen_server\" info [%s]");
   }
-  bVar5 = ParseLobbyHostOrder(this,&local_1c8,param_2);
-  bVar6 = bdJSONDeserializer::getUInt64(&local_1f8,"lobby_id",&param_2->m_lobbyid);
-  if ((param_2->m_lobbyid == 0) || (!bVar5 || !bVar6)) {
+  bVar3 = ParseLobbyHostOrder(this,&local_1c8,lobbyDataToBeFilledIn);
+  bVar4 = bdJSONDeserializer::getUInt64(&local_1f8,"lobby_id",&lobbyDataToBeFilledIn->m_lobbyid);
+  if ((lobbyDataToBeFilledIn->m_lobbyid == 0) || (!bVar3 || !bVar4)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x15c0,
                        ASSERT_TYPE_ASSERT,"((0 != lobbyDataToBeFilledIn.m_lobbyid ) && bRet)",
                        "%s\n\tlobby id should never be 0 after parsing [%s]");
   }
-  bVar5 = bdJSONDeserializer::getObject(&local_1f8,"dtls",&local_1c8);
-  if (!bVar5) {
+  bVar3 = bdJSONDeserializer::getObject(&local_1f8,"dtls",&local_1c8);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x15e5,
                        ASSERT_TYPE_ASSERT,"","Failed to get the \"dtls\" info [%s]");
   }
-  bVar5 = bdJSONDeserializer::getString(&local_1c8,"security_id",local_148,0x100);
-  uVar12 = 0xffffffffffffffff;
-  if (!bVar5) {
+  bVar3 = bdJSONDeserializer::getString(&local_1c8,"security_id",local_148,0x100);
+  uVar8 = 0xffffffffffffffff;
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x15cb,
                        ASSERT_TYPE_ASSERT,"",
                        "Unable to retrieve security id from the backend lobby document : %s\n");
   }
-  uVar13 = 0xffffffffffffffff;
+  uVar9 = 0xffffffffffffffff;
   do {
-    uVar9 = uVar13 + 1;
-    lVar4 = uVar13 + 1;
-    uVar13 = uVar9;
-  } while (local_148[lVar4] != '\0');
-  uVar7 = truncate_cast<unsigned_int,unsigned___int64>(uVar9);
-  bdBase64::decode(local_148,uVar7,(schar *)&param_2->m_keyId,8);
-  bVar5 = bdJSONDeserializer::getString(&local_1c8,"security_key",local_148,0x100);
-  if (!bVar5) {
+    val = uVar9 + 1;
+    lVar2 = uVar9 + 1;
+    uVar9 = val;
+  } while (local_148[lVar2] != '\0');
+  uVar5 = truncate_cast<unsigned_int,unsigned___int64>(val);
+  bdBase64::decode(local_148,uVar5,(schar *)&lobbyDataToBeFilledIn->m_keyId,8);
+  bVar3 = bdJSONDeserializer::getString(&local_1c8,"security_key",local_148,0x100);
+  if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x15db,
                        ASSERT_TYPE_ASSERT,"",
                        "Unable to retrieve security key from the backend lobby document : %s\n");
   }
   do {
-    uVar13 = uVar12 + 1;
-    lVar4 = uVar12 + 1;
-    uVar12 = uVar13;
-  } while (local_148[lVar4] != '\0');
-  uVar7 = truncate_cast<unsigned_int,unsigned___int64>(uVar13);
-  bdBase64::decode(local_148,uVar7,(schar *)&param_2->m_key,0x10);
-  param_2->m_canGameStart = true;
-  bVar5 = bdJSONDeserializer::getUInt64(&local_1f8,"update_id",&param_2->m_updateId);
-  bVar6 = bdJSONDeserializer::getObject(&local_1f8,"dedicated_server",&local_1c8);
-  if (bVar6) {
+    uVar9 = uVar8 + 1;
+    lVar2 = uVar8 + 1;
+    uVar8 = uVar9;
+  } while (local_148[lVar2] != '\0');
+  uVar5 = truncate_cast<unsigned_int,unsigned___int64>(uVar9);
+  bdBase64::decode(local_148,uVar5,(schar *)&lobbyDataToBeFilledIn->m_key,0x10);
+  lobbyDataToBeFilledIn->m_canGameStart = true;
+  bVar3 = bdJSONDeserializer::getUInt64(&local_1f8,"update_id",&lobbyDataToBeFilledIn->m_updateId);
+  bVar4 = bdJSONDeserializer::getObject(&local_1f8,"dedicated_server",&local_1c8);
+  if (bVar4) {
     bdJSONDeserializer::bdJSONDeserializer(&local_218);
-    (param_2->m_dcPrefs).m_numDataCenterPreferences = 0;
-    bVar6 = bdJSONDeserializer::getArray(&local_1c8,"data_center_preferences",&local_218);
-    if (bVar6) {
-      uVar7 = local_218.m_count;
+    (lobbyDataToBeFilledIn->m_dcPrefs).m_numDataCenterPreferences = 0;
+    bVar4 = bdJSONDeserializer::getArray(&local_1c8,"data_center_preferences",&local_218);
+    if (bVar4) {
+      uVar5 = local_218.m_count;
       if (0x40 < local_218.m_count) {
-        uVar7 = 0x40;
+        uVar5 = 0x40;
       }
-      (param_2->m_dcPrefs).m_numDataCenterPreferences = uVar7;
-      uVar11 = uVar15;
-      uVar14 = uVar15;
-      if (uVar7 != 0) {
+      (lobbyDataToBeFilledIn->m_dcPrefs).m_numDataCenterPreferences = uVar5;
+      uVar7 = uVar11;
+      uVar10 = uVar11;
+      if (uVar5 != 0) {
         do {
           bdJSONDeserializer::getString
-                    (&local_218,(uint)uVar11,
-                     (param_2->m_dcPrefs).m_dataCenterPreferences[0] + uVar14,0x40);
-          uVar10 = (uint)uVar11 + 1;
-          uVar11 = (ulonglong)uVar10;
-          uVar14 = uVar14 + 0x40;
+                    (&local_218,(uint)uVar7,
+                     (lobbyDataToBeFilledIn->m_dcPrefs).m_dataCenterPreferences[0] + uVar10,0x40);
+          uVar6 = (uint)uVar7 + 1;
+          uVar7 = (ulonglong)uVar6;
+          uVar10 = uVar10 + 0x40;
           this = local_1d8;
-        } while (uVar10 < uVar7);
+        } while (uVar6 < uVar5);
       }
     }
     bdJSONDeserializer::~bdJSONDeserializer(&local_218);
   }
-  bVar6 = bdJSONDeserializer::getObject(&local_1f8,"tournament",&local_1c8);
-  if (bVar6) {
+  bVar4 = bdJSONDeserializer::getObject(&local_1f8,"tournament",&local_1c8);
+  if (bVar4) {
     bdJSONDeserializer::bdJSONDeserializer(&local_218);
-    bVar6 = bdJSONDeserializer::getUInt64(&local_1c8,"tournament_id",&param_2->m_tournamentID);
-    if (!bVar6) {
+    bVar4 = bdJSONDeserializer::getUInt64
+                      (&local_1c8,"tournament_id",&lobbyDataToBeFilledIn->m_tournamentID);
+    if (!bVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",
                          0x1611,ASSERT_TYPE_ASSERT,
                          "(localDeserializer.getUInt64( \"tournament_id\", lobbyDataToBeFilledIn.m_tournamentID ))"
                          ,"%s");
     }
-    bVar6 = bdJSONDeserializer::getObject(&local_1c8,"lobby_to_tournament_team_ids",&local_218);
-    if (bVar6) {
-      bVar6 = bdJSONDeserializer::getUInt32(&local_218,"0",&param_2->m_tournamentAxisTeam);
-      if (!bVar6) {
+    bVar4 = bdJSONDeserializer::getObject(&local_1c8,"lobby_to_tournament_team_ids",&local_218);
+    if (bVar4) {
+      bVar4 = bdJSONDeserializer::getUInt32
+                        (&local_218,"0",&lobbyDataToBeFilledIn->m_tournamentAxisTeam);
+      if (!bVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",
                            0x1614,ASSERT_TYPE_ASSERT,
                            "(tournamentTeamIds.getUInt32( \"0\", lobbyDataToBeFilledIn.m_tournamentAxisTeam ))"
                            ,"%s");
       }
-      bVar6 = bdJSONDeserializer::getUInt32(&local_218,"1",&param_2->m_tournamentAlliesTeam);
-      if (!bVar6) {
+      bVar4 = bdJSONDeserializer::getUInt32
+                        (&local_218,"1",&lobbyDataToBeFilledIn->m_tournamentAlliesTeam);
+      if (!bVar4) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",
                            0x1615,ASSERT_TYPE_ASSERT,
@@ -10636,11 +10643,12 @@ OnlineMatchmakerOmniscient::ParseLobbyBackendDoc
     }
     else {
       Com_PrintWarning(0x19,"Tournament: received tournament lobby doc but no team mapping?\n");
-      param_2->m_tournamentAlliesTeam = 1;
-      param_2->m_tournamentAxisTeam = 0;
+      lobbyDataToBeFilledIn->m_tournamentAlliesTeam = 1;
+      lobbyDataToBeFilledIn->m_tournamentAxisTeam = 0;
     }
-    bVar6 = bdJSONDeserializer::getUInt16(&local_1c8,"round_id",&param_2->m_tournamentRound);
-    if (!bVar6) {
+    bVar4 = bdJSONDeserializer::getUInt16
+                      (&local_1c8,"round_id",&lobbyDataToBeFilledIn->m_tournamentRound);
+    if (!bVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",
                          0x1620,ASSERT_TYPE_ASSERT,
@@ -10649,12 +10657,12 @@ OnlineMatchmakerOmniscient::ParseLobbyBackendDoc
     }
     bdJSONDeserializer::~bdJSONDeserializer(&local_218);
   }
-  param_2->m_performanceGameType = eGAME_TYPE_MULTIPLAYER;
-  bVar6 = bdJSONDeserializer::getObject(&local_1f8,"performance",&local_1c8);
-  if (bVar6) {
-    bVar6 = bdJSONDeserializer::getInt32(&local_1c8,"game_type",(int *)&local_220);
-    if (bVar6) {
-      param_2->m_performanceGameType = (MatchmakingGameType)local_220;
+  lobbyDataToBeFilledIn->m_performanceGameType = eGAME_TYPE_MULTIPLAYER;
+  bVar4 = bdJSONDeserializer::getObject(&local_1f8,"performance",&local_1c8);
+  if (bVar4) {
+    bVar4 = bdJSONDeserializer::getInt32(&local_1c8,"game_type",(int *)&local_220);
+    if (bVar4) {
+      lobbyDataToBeFilledIn->m_performanceGameType = (MatchmakingGameType)local_220;
     }
     else {
       Com_PrintWarning(0x19,
@@ -10662,22 +10670,22 @@ OnlineMatchmakerOmniscient::ParseLobbyBackendDoc
                       );
     }
   }
-  ParseExpectedPlayers(this,&local_1f8,param_2);
+  ParseExpectedPlayers(this,&local_1f8,lobbyDataToBeFilledIn);
   bdJSONDeserializer::bdJSONDeserializer(&local_218);
-  bVar6 = bdJSONDeserializer::getObject(&local_1f8,"player_id_to_mm_id",&local_218);
-  uVar7 = local_218.m_count;
-  if ((bVar6) && (uVar11 = uVar15, 0 < (int)local_218.m_count)) {
+  bVar4 = bdJSONDeserializer::getObject(&local_1f8,"player_id_to_mm_id",&local_218);
+  uVar5 = local_218.m_count;
+  if ((bVar4) && (uVar7 = uVar11, 0 < (int)local_218.m_count)) {
     do {
       bdJSONDeserializer::bdJSONDeserializer(&local_168);
-      bVar6 = bdJSONDeserializer::getFieldByIndex
-                        (&local_218,(uint)uVar11,(char *)&local_188,0x20,&local_168);
-      if (bVar6) {
+      bVar4 = bdJSONDeserializer::getFieldByIndex
+                        (&local_218,(uint)uVar7,(char *)&local_188,0x20,&local_168);
+      if (bVar4) {
         I_atoui64((char *)&local_188);
         XUID::FromUInt64((ulong64)&local_220);
         bdJSONDeserializer::getUInt64(&local_218,(char *)&local_188,&local_1d0.m_id);
         local_1a8 = CONCAT44(uStack_21c,local_220);
         uStack_1a0 = local_1d0.m_id;
-        puVar1 = &(param_2->m_matchmakingIdList).field_0x1900;
+        puVar1 = &(lobbyDataToBeFilledIn->m_matchmakingIdList).field_0x1900;
         if (*(longlong *)puVar1 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -10690,38 +10698,38 @@ OnlineMatchmakerOmniscient::ParseLobbyBackendDoc
                              ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                              "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
         }
-        plVar2 = *(list_node<PlayerValue<unsigned___int64>_> **)puVar1;
-        *(longlong *)puVar1 = plVar2->_padding_;
-        plVar2->_padding_ = 0;
-        plVar2->_padding_ = 0;
-        (plVar2->m_data).m_xuid.m_id = local_1a8;
-        (plVar2->m_data).m_value = local_1d0.m_id;
-        puVar1 = &(param_2->m_matchmakingIdList).field_0x1908;
+        p_newNode = *(list_node<PlayerValue<unsigned___int64>_> **)puVar1;
+        *(longlong *)puVar1 = p_newNode->_padding_;
+        p_newNode->_padding_ = 0;
+        p_newNode->_padding_ = 0;
+        (p_newNode->m_data).m_xuid.m_id = local_1a8;
+        (p_newNode->m_data).m_value = local_1d0.m_id;
+        puVar1 = &(lobbyDataToBeFilledIn->m_matchmakingIdList).field_0x1908;
         ntl::internal::list_head_base<ntl::internal::list_node<PlayerValue<unsigned___int64>_>_>::
         insert_before((list_head_base<ntl::internal::list_node<PlayerValue<unsigned___int64>_>_> *)
-                      puVar1,(list_node<PlayerValue<unsigned___int64>_> *)puVar1,plVar2);
+                      puVar1,(list_node<PlayerValue<unsigned___int64>_> *)puVar1,p_newNode);
       }
       bdJSONDeserializer::~bdJSONDeserializer(&local_168);
-      uVar10 = (uint)uVar11 + 1;
-      uVar11 = (ulonglong)uVar10;
+      uVar6 = (uint)uVar7 + 1;
+      uVar7 = (ulonglong)uVar6;
       this = local_1d8;
-    } while ((int)uVar10 < (int)uVar7);
+    } while ((int)uVar6 < (int)uVar5);
   }
   bdJSONDeserializer::~bdJSONDeserializer(&local_218);
   bdJSONDeserializer::bdJSONDeserializer(&local_218);
-  bVar6 = bdJSONDeserializer::getObject(&local_1f8,"player_id_to_performance",&local_218);
-  if ((bVar6) && (0 < (int)local_218.m_count)) {
+  bVar4 = bdJSONDeserializer::getObject(&local_1f8,"player_id_to_performance",&local_218);
+  if ((bVar4) && (0 < (int)local_218.m_count)) {
     do {
       bdJSONDeserializer::bdJSONDeserializer(&local_188);
-      bVar6 = bdJSONDeserializer::getFieldByIndex
-                        (&local_218,(uint)uVar15,(char *)&local_168,0x20,&local_188);
-      if (bVar6) {
+      bVar4 = bdJSONDeserializer::getFieldByIndex
+                        (&local_218,(uint)uVar11,(char *)&local_168,0x20,&local_188);
+      if (bVar4) {
         I_atoui64((char *)&local_168);
         XUID::FromUInt64((ulong64)&local_1d0);
         bdJSONDeserializer::getFloat32(&local_218,(char *)&local_168,&local_220);
         local_1a8 = local_1d0.m_id;
         uStack_1a0 = CONCAT44(uStack_1a0._4_4_,local_220);
-        puVar1 = &(param_2->m_performanceValueList).field_0x1900;
+        puVar1 = &(lobbyDataToBeFilledIn->m_performanceValueList).field_0x1900;
         if (*(longlong *)puVar1 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -10734,42 +10742,42 @@ OnlineMatchmakerOmniscient::ParseLobbyBackendDoc
                              ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                              "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
         }
-        plVar3 = *(list_node<PlayerValue<float>_> **)puVar1;
-        *(longlong *)puVar1 = plVar3->_padding_;
-        plVar3->_padding_ = 0;
-        plVar3->_padding_ = 0;
-        (plVar3->m_data).m_xuid.m_id = local_1d0.m_id;
-        *(ulong64 *)&(plVar3->m_data).m_value = uStack_1a0;
-        puVar1 = &(param_2->m_performanceValueList).field_0x1908;
+        p_newNode_00 = *(list_node<PlayerValue<float>_> **)puVar1;
+        *(longlong *)puVar1 = p_newNode_00->_padding_;
+        p_newNode_00->_padding_ = 0;
+        p_newNode_00->_padding_ = 0;
+        (p_newNode_00->m_data).m_xuid.m_id = local_1d0.m_id;
+        *(ulong64 *)&(p_newNode_00->m_data).m_value = uStack_1a0;
+        puVar1 = &(lobbyDataToBeFilledIn->m_performanceValueList).field_0x1908;
         ntl::internal::list_head_base<ntl::internal::list_node<PlayerValue<float>_>_>::insert_before
                   ((list_head_base<ntl::internal::list_node<PlayerValue<float>_>_> *)puVar1,
-                   (list_node<PlayerValue<float>_> *)puVar1,plVar3);
+                   (list_node<PlayerValue<float>_> *)puVar1,p_newNode_00);
       }
       bdJSONDeserializer::~bdJSONDeserializer(&local_188);
-      uVar7 = (uint)uVar15 + 1;
-      uVar15 = (ulonglong)uVar7;
+      uVar5 = (uint)uVar11 + 1;
+      uVar11 = (ulonglong)uVar5;
       this = local_1d8;
-    } while ((int)uVar7 < (int)local_218.m_count);
+    } while ((int)uVar5 < (int)local_218.m_count);
   }
   bdJSONDeserializer::~bdJSONDeserializer(&local_218);
-  ParseServiceLevels(this,&local_1f8,param_2);
-  ParseTeamInfo(this,&local_1f8,param_2);
-  ParseFilters(this,&local_1f8,param_2);
-  ParsePrivateMatchInfo(this,&local_1f8,param_2);
-  ParseDvarOverrides(this,&local_1f8,param_2);
-  ParseAdditionalPlayerSlots(this,&local_1f8,param_2);
+  ParseServiceLevels(this,&local_1f8,lobbyDataToBeFilledIn);
+  ParseTeamInfo(this,&local_1f8,lobbyDataToBeFilledIn);
+  ParseFilters(this,&local_1f8,lobbyDataToBeFilledIn);
+  ParsePrivateMatchInfo(this,&local_1f8,lobbyDataToBeFilledIn);
+  ParseDvarOverrides(this,&local_1f8,lobbyDataToBeFilledIn);
+  ParseAdditionalPlayerSlots(this,&local_1f8,lobbyDataToBeFilledIn);
   bdJSONDeserializer::~bdJSONDeserializer(&local_1c8);
-  if (!bVar5) {
+  if (!bVar3) {
     GetStateString(this,this->m_state);
-    pcVar8 = va(
-               "{\"state\":\"failed\", \"error\"=\"something failed, look at the doc.\",\"state\"=\"%s\"}"
-               );
-    Log(this,"ParseLobbyBackendDoc",pcVar8,local_198,(char *)0x0,0);
+    msg_string = ::va(
+                     "{\"state\":\"failed\", \"error\"=\"something failed, look at the doc.\",\"state\"=\"%s\"}"
+                     );
+    Log(this,"ParseLobbyBackendDoc",msg_string,local_198,(char *)0x0,0);
     this_00 = OnlineTimeSeriesLog::Get();
     OnlineTimeSeriesLog::WriteEventCounter(this_00,"mming.document.backend.general.error.count",1);
   }
   bdJSONDeserializer::~bdJSONDeserializer(&local_1f8);
-  return bVar5;
+  return bVar3;
 }
 
 
@@ -10779,78 +10787,78 @@ OnlineMatchmakerOmniscient::ParseLobbyBackendDoc
 
 void __thiscall
 OnlineMatchmakerOmniscient::LobbyNotFound
-          (OnlineMatchmakerOmniscient *this,ulong64 param_1,LobbyNotFoundCause param_2,char *param_3
-          )
+          (OnlineMatchmakerOmniscient *this,ulong64 mmId,LobbyNotFoundCause cause,
+          char *optimizerErrorMessage)
 
 {
   bool bVar1;
   OnlineTimeSeriesLog *pOVar2;
   char *pcVar3;
-  tCallbackResult tVar4;
+  tCallbackResult inviteResult;
   
   pOVar2 = OnlineTimeSeriesLog::Get();
   OnlineTimeSeriesLog::WriteEventCounter(pOVar2,"event.lobbynotfound.received.count",1);
   pOVar2 = OnlineTimeSeriesLog::Get();
-  OnlineTimeSeriesLog::WriteEventSet
-            (pOVar2,"event.lobbynotfound.received.reason",(float)(int)param_2);
-  switch(param_2) {
+  OnlineTimeSeriesLog::WriteEventSet(pOVar2,"event.lobbynotfound.received.reason",(float)(int)cause)
+  ;
+  switch(cause) {
   case BD_NOT_ENOUGH_PLAYERS:
-    tVar4 = eINVITE_NOT_ENOUGH_PLAYERS;
+    inviteResult = eINVITE_NOT_ENOUGH_PLAYERS;
     break;
   case BD_REQUESTED_LOBBY_DISBANDED:
-    tVar4 = eINVITE_REQUESTED_LOBBY_DISBANDED;
+    inviteResult = eINVITE_REQUESTED_LOBBY_DISBANDED;
     break;
   case BD_TOO_MANY_PLAYERS:
-    tVar4 = eINVITE_NOT_POSSIBLE_JOIN_REFUSED_TOO_MANY_PLAYERS;
+    inviteResult = eINVITE_NOT_POSSIBLE_JOIN_REFUSED_TOO_MANY_PLAYERS;
     break;
   case BD_PARTY_MEMBER_DISCONNECTED:
-    tVar4 = eINVITE_PARTY_MEMBER_DISCONNECTED;
+    inviteResult = eINVITE_PARTY_MEMBER_DISCONNECTED;
     break;
   case BD_INTERNAL_ERROR:
-    tVar4 = eINVITE_INTERNAL_ERROR;
+    inviteResult = eINVITE_INTERNAL_ERROR;
     break;
   case BD_PARTY_HOST_MIGRATION:
-    tVar4 = eINVITE_PARTY_HOST_MIGRATION;
+    inviteResult = eINVITE_PARTY_HOST_MIGRATION;
     break;
   case BD_PLAYER_NOT_IN_LOBBY:
-    tVar4 = eINVITE_CAN_CONTINUE_NO_LOBBY;
+    inviteResult = eINVITE_CAN_CONTINUE_NO_LOBBY;
     break;
   case BD_PRESENCE_JOIN_REFUSED:
-    tVar4 = eINVITE_NOT_POSSIBLE_JOIN_REFUSED;
+    inviteResult = eINVITE_NOT_POSSIBLE_JOIN_REFUSED;
     break;
   case BD_SEARCH_EXPIRED:
-    tVar4 = eINVITE_SEARCH_EXPIRED;
+    inviteResult = eINVITE_SEARCH_EXPIRED;
     break;
   case BD_QOS_FAILED:
-    tVar4 = eINVITE_QOS_FAILED;
+    inviteResult = eINVITE_QOS_FAILED;
     break;
   case BD_OPTIMIZER_FAILURE:
-    tVar4 = eINVITE_OPTIMIZER_FAILURE;
+    inviteResult = eINVITE_OPTIMIZER_FAILURE;
     break;
   case BD_DEDICATED_SERVER_REQUIRED_NOT_ALLOCATED:
-    tVar4 = eINVITE_DEDICATED_SERVER_REQUIRED_NOT_ALLOCATED;
+    inviteResult = eINVITE_DEDICATED_SERVER_REQUIRED_NOT_ALLOCATED;
     break;
   case BD_ALREADY_IN_LOBBY:
-    tVar4 = eINVITE_ALREADY_IN_LOBBY;
+    inviteResult = eINVITE_ALREADY_IN_LOBBY;
     break;
   case BD_ILLEGAL_MAP_PACK:
-    tVar4 = eINVITE_ILLEGAL_MAP_PACK;
+    inviteResult = eINVITE_ILLEGAL_MAP_PACK;
     break;
   case BD_INCONSISTENT_BUILD_NAMES:
-    tVar4 = eINVITE_INCONSISTENT_BUILD_NAMES;
+    inviteResult = eINVITE_INCONSISTENT_BUILD_NAMES;
     break;
   case BD_UNACCEPTABLE_PLATFORMS:
-    tVar4 = eINVITE_UNACCEPTABLE_PLATFORMS;
+    inviteResult = eINVITE_UNACCEPTABLE_PLATFORMS;
     break;
   case BD_TOURNAMENT_PRESENCE_JOIN_REFUSED:
-    tVar4 = eINVITE_TOURNAMENT_PRESENCE_JOIN_REFUSED;
+    inviteResult = eINVITE_TOURNAMENT_PRESENCE_JOIN_REFUSED;
     break;
   default:
-    tVar4 = eINVITE_NOT_POSSIBLE;
+    inviteResult = eINVITE_NOT_POSSIBLE;
   }
-  if (param_1 == (this->m_mmingData).m_matchmakingId) {
+  if (mmId == (this->m_mmingData).m_matchmakingId) {
     (this->m_mmingData).m_timeOut = 0;
-    pcVar3 = va("{\"error\"=\"Lobby not found due to %d, optimizer error message \"%s\".\"}");
+    pcVar3 = ::va("{\"error\"=\"Lobby not found due to %d, optimizer error message \"%s\".\"}");
     Log(this,"LobbyNotFound",pcVar3,(char *)0x0,(char *)0x0,0);
     if ((this->m_callbacks).m_inviteCallback ==
         (_func___cdecl_void_tCallbackResult_ulong64_XSESSION_INFO_ptr_void_ptr *)0x0) {
@@ -10874,12 +10882,12 @@ OnlineMatchmakerOmniscient::LobbyNotFound
     }
   }
   else {
-    pcVar3 = va("{\"msg\":\"mismatched matchmaking ids - ours - %zu incoming - %zu\"");
+    pcVar3 = ::va("{\"msg\":\"mismatched matchmaking ids - ours - %zu incoming - %zu\"");
     Log(this,"LobbyNotFound",pcVar3,(char *)0x0,(char *)0x0,0);
   }
   if ((this->m_callbacks).m_inviteCallback !=
       (_func___cdecl_void_tCallbackResult_ulong64_XSESSION_INFO_ptr_void_ptr *)0x0) {
-    tCallbacks::AddCallbackToQueue(&this->m_callbacks,eINVITE,tVar4);
+    tCallbacks::AddCallbackToQueue(&this->m_callbacks,eINVITE,inviteResult);
   }
   return;
 }
@@ -10893,17 +10901,17 @@ OnlineMatchmakerOmniscient::LobbyNotFound
 
 void __thiscall
 OnlineMatchmakerOmniscient::ParseExpectedPlayers
-          (OnlineMatchmakerOmniscient *this,bdJSONDeserializer *param_1,
-          MatchMakerOmniLobbyData *param_2)
+          (OnlineMatchmakerOmniscient *this,bdJSONDeserializer *backendDoc,
+          MatchMakerOmniLobbyData *lobbyDataToBeFilledIn)
 
 {
   undefined1 *puVar1;
-  list_node<XUID> *plVar2;
-  undefined1 *puVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  XUID XVar6;
-  uint uVar7;
+  list_node<XUID> *p_newNode;
+  undefined1 *puVar2;
+  dvar_t *pdVar3;
+  bool bVar4;
+  XUID XVar5;
+  uint index;
   undefined1 auStackY_118 [32];
   bdJSONDeserializer local_d8;
   undefined8 local_b8;
@@ -10917,16 +10925,16 @@ OnlineMatchmakerOmniscient::ParseExpectedPlayers
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
   bdJSONDeserializer::bdJSONDeserializer(&local_d8);
   Com_Printf(0x19,"[MM] %s STARTING.\n");
-  bVar5 = bdJSONDeserializer::getObject(param_1,"players",&local_d8);
-  if (bVar5) {
+  bVar4 = bdJSONDeserializer::getObject(backendDoc,"players",&local_d8);
+  if (bVar4) {
     bdJSONDeserializer::bdJSONDeserializer(&local_a8);
-    uVar7 = 0;
+    index = 0;
     do {
-      bVar5 = bdJSONDeserializer::getFieldByIndex(&local_d8,uVar7,local_88,0x20,&local_a8);
-      if (!bVar5) break;
+      bVar4 = bdJSONDeserializer::getFieldByIndex(&local_d8,index,local_88,0x20,&local_a8);
+      if (!bVar4) break;
       bdJSONDeserializer::getString(&local_d8,local_88,local_68,0x20);
       I_atoui64(local_88);
-      pdVar4 = DVARBOOL_online_matchmaking_reduce_print_spam;
+      pdVar3 = DVARBOOL_online_matchmaking_reduce_print_spam;
       if (DVARBOOL_online_matchmaking_reduce_print_spam == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -10934,11 +10942,11 @@ OnlineMatchmakerOmniscient::ParseExpectedPlayers
                           );
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_reduce_print_spam);
-      if ((pdVar4->current).enabled == false) {
+      if ((pdVar3->current).enabled == false) {
         Com_Printf(0x19,"\tAdding %zu to the list of expected players\n");
       }
-      XVar6 = XUID::FromUniversalId((ulong64)local_b0);
-      puVar1 = &(param_2->m_expectedPlayers).field_0x12c0;
+      XVar5 = XUID::FromUniversalId((ulong64)local_b0);
+      puVar1 = &(lobbyDataToBeFilledIn->m_expectedPlayers).field_0x12c0;
       if (*(longlong *)puVar1 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -10951,28 +10959,28 @@ OnlineMatchmakerOmniscient::ParseExpectedPlayers
                            ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                            "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
       }
-      plVar2 = *(list_node<XUID> **)puVar1;
-      *(longlong *)puVar1 = plVar2->_padding_;
-      plVar2->_padding_ = 0;
-      plVar2->_padding_ = 0;
+      p_newNode = *(list_node<XUID> **)puVar1;
+      *(longlong *)puVar1 = p_newNode->_padding_;
+      p_newNode->_padding_ = 0;
+      p_newNode->_padding_ = 0;
                     /* WARNING: Load size is inaccurate */
-      (plVar2->m_data).m_id = *XVar6.m_id;
-      puVar1 = &(param_2->m_expectedPlayers).field_0x12c8;
+      (p_newNode->m_data).m_id = *XVar5.m_id;
+      puVar1 = &(lobbyDataToBeFilledIn->m_expectedPlayers).field_0x12c8;
       ntl::internal::list_head_base<ntl::internal::list_node<XUID>_>::insert_before
                 ((list_head_base<ntl::internal::list_node<XUID>_> *)puVar1,(list_node<XUID> *)puVar1
-                 ,plVar2);
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < 200);
-    bVar5 = bdJSONDeserializer::getFieldByIndex(&local_d8,uVar7,local_88,0x20,&local_a8);
-    if (bVar5) {
+                 ,p_newNode);
+      index = index + 1;
+    } while (index < 200);
+    bVar4 = bdJSONDeserializer::getFieldByIndex(&local_d8,index,local_88,0x20,&local_a8);
+    if (bVar4) {
       Com_Printf(0x20019,"[MM] Expected players list overflow - processed first %u players\n");
     }
     bdJSONDeserializer::~bdJSONDeserializer(&local_a8);
   }
-  puVar1 = &(param_2->m_migrationList).field_0x12c8;
-  puVar3 = *(undefined1 **)&(param_2->m_migrationList).field_0x12d0;
-  if (puVar3 == puVar1) {
-    if (puVar3 != *(undefined1 **)puVar1) {
+  puVar1 = &(lobbyDataToBeFilledIn->m_migrationList).field_0x12c8;
+  puVar2 = *(undefined1 **)&(lobbyDataToBeFilledIn->m_migrationList).field_0x12d0;
+  if (puVar2 == puVar1) {
+    if (puVar2 != *(undefined1 **)puVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list_base.h",0x5f,
                          ASSERT_TYPE_ASSERT,"( m_sentinel.mp_next == m_sentinel.mp_prev )","%s");
@@ -10980,9 +10988,9 @@ OnlineMatchmakerOmniscient::ParseExpectedPlayers
     ntl::list<XUID,ntl::fixed_pool_allocator<ntl::internal::list_node<XUID>,200,0>_>::
     assign<ntl::fixed_pool_allocator<ntl::internal::list_node<XUID>,200,0>_>
               ((list<XUID,ntl::fixed_pool_allocator<ntl::internal::list_node<XUID>,200,0>_> *)
-               &param_2->m_migrationList,
+               &lobbyDataToBeFilledIn->m_migrationList,
                (list<XUID,ntl::fixed_pool_allocator<ntl::internal::list_node<XUID>,200,0>_> *)
-               &param_2->m_expectedPlayers);
+               &lobbyDataToBeFilledIn->m_expectedPlayers);
   }
   Com_Printf(0x19,"[MM] %s COMPLETE.\n");
   bdJSONDeserializer::~bdJSONDeserializer(&local_d8);
@@ -10996,67 +11004,67 @@ OnlineMatchmakerOmniscient::ParseExpectedPlayers
 
 void __thiscall
 OnlineMatchmakerOmniscient::ReconcileExpectedPlayers
-          (OnlineMatchmakerOmniscient *this,fixed_list<XUID,200,0> *param_1)
+          (OnlineMatchmakerOmniscient *this,fixed_list<XUID,200,0> *expectedPlayersList)
 
 {
   undefined1 *puVar1;
   bool bVar2;
   undefined1 *puVar3;
-  char *pcVar4;
+  char *msg_string;
   OnlineTimeSeriesLog *this_00;
-  undefined1 *puVar5;
+  undefined1 *puVar4;
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>_const_,OnlineMatchmakerOmniscient::Player_const_*,OnlineMatchmakerOmniscient::Player_const_&>
   local_res8;
   
   Com_Printf(0x19,"[MM] %s STARTING.\n");
-  puVar1 = &param_1->field_0x12c8;
-  for (puVar5 = *(undefined1 **)&param_1->field_0x12d0; puVar5 != puVar1;
-      puVar5 = *(undefined1 **)(puVar5 + 8)) {
-    if (puVar5 == (undefined1 *)0x0) {
+  puVar1 = &expectedPlayersList->field_0x12c8;
+  for (puVar4 = *(undefined1 **)&expectedPlayersList->field_0x12d0; puVar4 != puVar1;
+      puVar4 = *(undefined1 **)(puVar4 + 8)) {
+    if (puVar4 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    bVar2 = FindPlayer(this,(XUID *)(puVar5 + 0x10),&local_res8);
+    bVar2 = FindPlayer(this,(XUID *)(puVar4 + 0x10),&local_res8);
     if (!bVar2) {
-      if (puVar5 == (undefined1 *)0x0) {
+      if (puVar4 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      AddPlayerFromDW(this,(XUID)*(ulong64 *)(puVar5 + 0x10),eMAY_CONNECT);
+      AddPlayerFromDW(this,(XUID)*(ulong64 *)(puVar4 + 0x10),eMAY_CONNECT);
     }
-    if (puVar5 == (undefined1 *)0x0) {
+    if (puVar4 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x6d,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
   }
-  puVar5 = *(undefined1 **)&(this->m_playerList).field_0xb550;
-  if (puVar5 != &(this->m_playerList).field_0xb548) {
+  puVar4 = *(undefined1 **)&(this->m_playerList).field_0xb550;
+  if (puVar4 != &(this->m_playerList).field_0xb548) {
     do {
-      if (puVar5 == (undefined1 *)0x0) {
+      if (puVar4 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      puVar3 = *(undefined1 **)&param_1->field_0x12d0;
+      puVar3 = *(undefined1 **)&expectedPlayersList->field_0x12d0;
       if (puVar1 == puVar3) {
 LAB_140e0ac2f:
-        if (puVar5 == (undefined1 *)0x0) {
+        if (puVar4 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        if (puVar5[0x79] != '\0') {
-          XUID::ToDevString((XUID *)(puVar5 + 0x68));
+        if (puVar4[0x79] != '\0') {
+          XUID::ToDevString((XUID *)(puVar4 + 0x68));
           Com_Printf(0x19,"\t\tPrimary account player %s unknown to DW in expected player list!\n");
           GetStateString(this,this->m_state);
-          XUID::ToString((XUID *)(puVar5 + 0x68));
-          pcVar4 = va(
-                     "{\"state\":\"failed\", \"error\"=\"Found primary player that the backend is unaware of [%s]\",\"state\"=\"%s\"}"
-                     );
-          Log(this,"ReconcileExpectedPlayers",pcVar4,(char *)0x0,(char *)0x0,0);
+          XUID::ToString((XUID *)(puVar4 + 0x68));
+          msg_string = ::va(
+                           "{\"state\":\"failed\", \"error\"=\"Found primary player that the backend is unaware of [%s]\",\"state\"=\"%s\"}"
+                           );
+          Log(this,"ReconcileExpectedPlayers",msg_string,(char *)0x0,(char *)0x0,0);
           this_00 = OnlineTimeSeriesLog::Get();
           OnlineTimeSeriesLog::WriteEventCounter
                     (this_00,"mming.ReconcileExpectedPlayers.unexpected_local.error.count",1);
@@ -11069,7 +11077,7 @@ LAB_140e0ac2f:
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                                ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          bVar2 = XUID::operator==((XUID *)(puVar3 + 0x10),(XUID *)(puVar5 + 0x68));
+          bVar2 = XUID::operator==((XUID *)(puVar3 + 0x10),(XUID *)(puVar4 + 0x68));
           if (bVar2) break;
           if (puVar3 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -11080,13 +11088,13 @@ LAB_140e0ac2f:
         } while (puVar3 != puVar1);
         if (puVar1 == puVar3) goto LAB_140e0ac2f;
       }
-      if (puVar5 == (undefined1 *)0x0) {
+      if (puVar4 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x6d,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      puVar5 = *(undefined1 **)(puVar5 + 8);
-    } while (puVar5 != &(this->m_playerList).field_0xb548);
+      puVar4 = *(undefined1 **)(puVar4 + 8);
+    } while (puVar4 != &(this->m_playerList).field_0xb548);
   }
   Com_Printf(0x19,"[MM] %s COMPLETE.\n");
   return;
@@ -11100,14 +11108,14 @@ LAB_140e0ac2f:
 
 void __thiscall
 OnlineMatchmakerOmniscient::ParseMatchmakingIds
-          (OnlineMatchmakerOmniscient *this,bdJSONDeserializer *param_1,
-          MatchMakerOmniLobbyData *param_2)
+          (OnlineMatchmakerOmniscient *this,bdJSONDeserializer *backendDoc,
+          MatchMakerOmniLobbyData *lobbyDataToBeFilledIn)
 
 {
   undefined1 *puVar1;
-  list_node<PlayerValue<unsigned___int64>_> *plVar2;
-  bool bVar3;
-  uint uVar4;
+  list_node<PlayerValue<unsigned___int64>_> *p_newNode;
+  bool bVar2;
+  uint index;
   undefined1 auStackY_f8 [32];
   XUID local_b8;
   ulong64 local_b0;
@@ -11122,18 +11130,18 @@ OnlineMatchmakerOmniscient::ParseMatchmakingIds
   local_78 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_f8;
   bdJSONDeserializer::bdJSONDeserializer(&local_98);
-  bVar3 = bdJSONDeserializer::getObject(param_1,"player_id_to_mm_id",&local_98);
-  if ((bVar3) && (uVar4 = 0, 0 < (int)local_98.m_count)) {
+  bVar2 = bdJSONDeserializer::getObject(backendDoc,"player_id_to_mm_id",&local_98);
+  if ((bVar2) && (index = 0, 0 < (int)local_98.m_count)) {
     do {
       bdJSONDeserializer::bdJSONDeserializer(&local_70);
-      bVar3 = bdJSONDeserializer::getFieldByIndex(&local_98,uVar4,local_50,0x20,&local_70);
-      if (bVar3) {
+      bVar2 = bdJSONDeserializer::getFieldByIndex(&local_98,index,local_50,0x20,&local_70);
+      if (bVar2) {
         I_atoui64(local_50);
         XUID::FromUInt64((ulong64)&local_b8);
         bdJSONDeserializer::getUInt64(&local_98,local_50,&local_b0);
         local_a8 = local_b8.m_id;
         uStack_a0 = local_b0;
-        puVar1 = &(param_2->m_matchmakingIdList).field_0x1900;
+        puVar1 = &(lobbyDataToBeFilledIn->m_matchmakingIdList).field_0x1900;
         if (*(longlong *)puVar1 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -11146,20 +11154,20 @@ OnlineMatchmakerOmniscient::ParseMatchmakingIds
                              ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                              "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
         }
-        plVar2 = *(list_node<PlayerValue<unsigned___int64>_> **)puVar1;
-        *(longlong *)puVar1 = plVar2->_padding_;
-        plVar2->_padding_ = 0;
-        plVar2->_padding_ = 0;
-        (plVar2->m_data).m_xuid.m_id = local_b8.m_id;
-        (plVar2->m_data).m_value = local_b0;
-        puVar1 = &(param_2->m_matchmakingIdList).field_0x1908;
+        p_newNode = *(list_node<PlayerValue<unsigned___int64>_> **)puVar1;
+        *(longlong *)puVar1 = p_newNode->_padding_;
+        p_newNode->_padding_ = 0;
+        p_newNode->_padding_ = 0;
+        (p_newNode->m_data).m_xuid.m_id = local_b8.m_id;
+        (p_newNode->m_data).m_value = local_b0;
+        puVar1 = &(lobbyDataToBeFilledIn->m_matchmakingIdList).field_0x1908;
         ntl::internal::list_head_base<ntl::internal::list_node<PlayerValue<unsigned___int64>_>_>::
         insert_before((list_head_base<ntl::internal::list_node<PlayerValue<unsigned___int64>_>_> *)
-                      puVar1,(list_node<PlayerValue<unsigned___int64>_> *)puVar1,plVar2);
+                      puVar1,(list_node<PlayerValue<unsigned___int64>_> *)puVar1,p_newNode);
       }
       bdJSONDeserializer::~bdJSONDeserializer(&local_70);
-      uVar4 = uVar4 + 1;
-    } while ((int)uVar4 < (int)local_98.m_count);
+      index = index + 1;
+    } while ((int)index < (int)local_98.m_count);
   }
   bdJSONDeserializer::~bdJSONDeserializer(&local_98);
   return;
@@ -11173,14 +11181,14 @@ OnlineMatchmakerOmniscient::ParseMatchmakingIds
 
 void __thiscall
 OnlineMatchmakerOmniscient::ParsePerformanceValues
-          (OnlineMatchmakerOmniscient *this,bdJSONDeserializer *param_1,
-          MatchMakerOmniLobbyData *param_2)
+          (OnlineMatchmakerOmniscient *this,bdJSONDeserializer *backendDoc,
+          MatchMakerOmniLobbyData *lobbyDataToBeFilledIn)
 
 {
   undefined1 *puVar1;
-  list_node<PlayerValue<float>_> *plVar2;
-  bool bVar3;
-  uint uVar4;
+  list_node<PlayerValue<float>_> *p_newNode;
+  bool bVar2;
+  uint index;
   undefined1 auStackY_f8 [32];
   float local_b8 [2];
   XUID local_b0;
@@ -11196,18 +11204,18 @@ OnlineMatchmakerOmniscient::ParsePerformanceValues
   local_78 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_f8;
   bdJSONDeserializer::bdJSONDeserializer(&local_98);
-  bVar3 = bdJSONDeserializer::getObject(param_1,"player_id_to_performance",&local_98);
-  if ((bVar3) && (uVar4 = 0, 0 < (int)local_98.m_count)) {
+  bVar2 = bdJSONDeserializer::getObject(backendDoc,"player_id_to_performance",&local_98);
+  if ((bVar2) && (index = 0, 0 < (int)local_98.m_count)) {
     do {
       bdJSONDeserializer::bdJSONDeserializer(&local_70);
-      bVar3 = bdJSONDeserializer::getFieldByIndex(&local_98,uVar4,local_50,0x20,&local_70);
-      if (bVar3) {
+      bVar2 = bdJSONDeserializer::getFieldByIndex(&local_98,index,local_50,0x20,&local_70);
+      if (bVar2) {
         I_atoui64(local_50);
         XUID::FromUInt64((ulong64)&local_b0);
         bdJSONDeserializer::getFloat32(&local_98,local_50,local_b8);
         local_a8 = local_b0.m_id;
         fStack_a0 = local_b8[0];
-        puVar1 = &(param_2->m_performanceValueList).field_0x1900;
+        puVar1 = &(lobbyDataToBeFilledIn->m_performanceValueList).field_0x1900;
         if (*(longlong *)puVar1 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
@@ -11220,20 +11228,20 @@ OnlineMatchmakerOmniscient::ParsePerformanceValues
                              ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                              "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
         }
-        plVar2 = *(list_node<PlayerValue<float>_> **)puVar1;
-        *(longlong *)puVar1 = plVar2->_padding_;
-        plVar2->_padding_ = 0;
-        plVar2->_padding_ = 0;
-        (plVar2->m_data).m_xuid.m_id = local_b0.m_id;
-        *(ulonglong *)&(plVar2->m_data).m_value = CONCAT44(uStack_9c,local_b8[0]);
-        puVar1 = &(param_2->m_performanceValueList).field_0x1908;
+        p_newNode = *(list_node<PlayerValue<float>_> **)puVar1;
+        *(longlong *)puVar1 = p_newNode->_padding_;
+        p_newNode->_padding_ = 0;
+        p_newNode->_padding_ = 0;
+        (p_newNode->m_data).m_xuid.m_id = local_b0.m_id;
+        *(ulonglong *)&(p_newNode->m_data).m_value = CONCAT44(uStack_9c,local_b8[0]);
+        puVar1 = &(lobbyDataToBeFilledIn->m_performanceValueList).field_0x1908;
         ntl::internal::list_head_base<ntl::internal::list_node<PlayerValue<float>_>_>::insert_before
                   ((list_head_base<ntl::internal::list_node<PlayerValue<float>_>_> *)puVar1,
-                   (list_node<PlayerValue<float>_> *)puVar1,plVar2);
+                   (list_node<PlayerValue<float>_> *)puVar1,p_newNode);
       }
       bdJSONDeserializer::~bdJSONDeserializer(&local_70);
-      uVar4 = uVar4 + 1;
-    } while ((int)uVar4 < (int)local_98.m_count);
+      index = index + 1;
+    } while ((int)index < (int)local_98.m_count);
   }
   bdJSONDeserializer::~bdJSONDeserializer(&local_98);
   return;
@@ -11247,21 +11255,21 @@ OnlineMatchmakerOmniscient::ParsePerformanceValues
 
 void __thiscall
 OnlineMatchmakerOmniscient::ParseServiceLevels
-          (OnlineMatchmakerOmniscient *this,bdJSONDeserializer *param_1,
-          MatchMakerOmniLobbyData *param_2)
+          (OnlineMatchmakerOmniscient *this,bdJSONDeserializer *backendDoc,
+          MatchMakerOmniLobbyData *lobbyDataToBeFilledIn)
 
 {
   byte bVar1;
   byte bVar2;
-  list_node<XUID> *plVar3;
-  fixed_list<XUID,200,0> *pfVar4;
-  bool bVar5;
-  uint uVar6;
-  longlong *plVar7;
-  uint uVar8;
+  list_node<XUID> *p_newNode;
+  fixed_list<XUID,200,0> *pfVar3;
+  bool bVar4;
+  uint uVar5;
+  longlong *plVar6;
+  uint uVar7;
+  ulonglong uVar8;
   ulonglong uVar9;
-  ulonglong uVar10;
-  longlong lVar11;
+  longlong lVar10;
   undefined1 auStackY_118 [32];
   XUID local_d8;
   bdJSONDeserializer local_d0;
@@ -11274,81 +11282,81 @@ OnlineMatchmakerOmniscient::ParseServiceLevels
   local_b0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_118;
   bdJSONDeserializer::bdJSONDeserializer(&local_d0);
-  bVar5 = bdJSONDeserializer::getObject(param_1,"player_id_to_service_level",&local_d0);
-  if ((bVar5) && (uVar9 = 0, 0 < (int)local_d0.m_count)) {
+  bVar4 = bdJSONDeserializer::getObject(backendDoc,"player_id_to_service_level",&local_d0);
+  if ((bVar4) && (uVar8 = 0, 0 < (int)local_d0.m_count)) {
     do {
       bdJSONDeserializer::bdJSONDeserializer(&local_a8);
-      bVar5 = bdJSONDeserializer::getFieldByIndex(&local_d0,(uint)uVar9,local_88,0x20,&local_a8);
-      if (bVar5) {
+      bVar4 = bdJSONDeserializer::getFieldByIndex(&local_d0,(uint)uVar8,local_88,0x20,&local_a8);
+      if (bVar4) {
         I_atoui64(local_88);
         XUID::FromUInt64((ulong64)&local_d8);
         bdJSONDeserializer::getString(&local_d0,local_88,(char *)local_68,0x20);
-        uVar10 = 0;
-        lVar11 = 0x7fffffff;
+        uVar9 = 0;
+        lVar10 = 0x7fffffff;
         do {
-          bVar1 = (&s_pd)[uVar10];
-          uVar8 = (uint)bVar1;
-          bVar2 = local_68[uVar10];
-          uVar10 = uVar10 + 1;
-          if (lVar11 == 0) break;
+          bVar1 = (&s_pd)[uVar9];
+          uVar7 = (uint)bVar1;
+          bVar2 = local_68[uVar9];
+          uVar9 = uVar9 + 1;
+          if (lVar10 == 0) break;
           if ((uint)bVar1 != (uint)bVar2) {
-            uVar8 = bVar1 + 0x20;
+            uVar7 = bVar1 + 0x20;
             if (0x19 < bVar1 - 0x41) {
-              uVar8 = (uint)bVar1;
+              uVar7 = (uint)bVar1;
             }
-            uVar6 = bVar2 + 0x20;
+            uVar5 = bVar2 + 0x20;
             if (0x19 < bVar2 - 0x41) {
-              uVar6 = (uint)bVar2;
+              uVar5 = (uint)bVar2;
             }
-            if (uVar8 != uVar6) {
-              plVar7 = (longlong *)&(param_2->m_freemiumUsersList).field_0x12c0;
-              if (*plVar7 == 0) {
+            if (uVar7 != uVar5) {
+              plVar6 = (longlong *)&(lobbyDataToBeFilledIn->m_freemiumUsersList).field_0x12c0;
+              if (*plVar6 == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                    ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                                    "This container was memset to zero");
               }
-              if ((longlong *)*plVar7 == plVar7) {
+              if ((longlong *)*plVar6 == plVar6) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                                    ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                                    "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)"
                                   );
               }
-              pfVar4 = &param_2->m_freemiumUsersList;
+              pfVar3 = &lobbyDataToBeFilledIn->m_freemiumUsersList;
               goto LAB_140e0846d;
             }
           }
-          lVar11 = lVar11 + -1;
-        } while (uVar8 != 0);
-        plVar7 = (longlong *)&(param_2->m_paidUsersList).field_0x12c0;
-        if (*plVar7 == 0) {
+          lVar10 = lVar10 + -1;
+        } while (uVar7 != 0);
+        plVar6 = (longlong *)&(lobbyDataToBeFilledIn->m_paidUsersList).field_0x12c0;
+        if (*plVar6 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                              ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                              "This container was memset to zero");
         }
-        if ((longlong *)*plVar7 == plVar7) {
+        if ((longlong *)*plVar6 == plVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\pool_allocator.h"
                              ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                              "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
         }
-        pfVar4 = &param_2->m_paidUsersList;
+        pfVar3 = &lobbyDataToBeFilledIn->m_paidUsersList;
 LAB_140e0846d:
-        plVar3 = (list_node<XUID> *)*plVar7;
-        *plVar7 = plVar3->_padding_;
-        plVar3->_padding_ = 0;
-        plVar3->_padding_ = 0;
-        (plVar3->m_data).m_id = local_d8.m_id;
+        p_newNode = (list_node<XUID> *)*plVar6;
+        *plVar6 = p_newNode->_padding_;
+        p_newNode->_padding_ = 0;
+        p_newNode->_padding_ = 0;
+        (p_newNode->m_data).m_id = local_d8.m_id;
         ntl::internal::list_head_base<ntl::internal::list_node<XUID>_>::insert_before
-                  ((list_head_base<ntl::internal::list_node<XUID>_> *)&pfVar4->field_0x12c8,
-                   (list_node<XUID> *)&pfVar4->field_0x12c8,plVar3);
+                  ((list_head_base<ntl::internal::list_node<XUID>_> *)&pfVar3->field_0x12c8,
+                   (list_node<XUID> *)&pfVar3->field_0x12c8,p_newNode);
       }
       bdJSONDeserializer::~bdJSONDeserializer(&local_a8);
-      uVar8 = (uint)uVar9 + 1;
-      uVar9 = (ulonglong)uVar8;
-    } while ((int)uVar8 < (int)local_d0.m_count);
+      uVar7 = (uint)uVar8 + 1;
+      uVar8 = (ulonglong)uVar7;
+    } while ((int)uVar7 < (int)local_d0.m_count);
   }
   bdJSONDeserializer::~bdJSONDeserializer(&local_d0);
   return;
@@ -11366,7 +11374,7 @@ LAB_140e0846d:
 
 void __thiscall
 OnlineMatchmakerOmniscient::UpdateTeamAssignments
-          (OnlineMatchmakerOmniscient *this,fixed_list<PlayerValue<int>,200,0> *param_1)
+          (OnlineMatchmakerOmniscient *this,fixed_list<PlayerValue<int>,200,0> *teamAssignmentList)
 
 {
   bool bVar1;
@@ -11375,11 +11383,11 @@ OnlineMatchmakerOmniscient::UpdateTeamAssignments
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
   lVar4;
   bool bVar5;
-  PartyData *pPVar6;
+  PartyData *party;
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
   local_res18 [2];
   
-  pPVar6 = Lobby_GetPartyData();
+  party = Lobby_GetPartyData();
   pdVar3 = DVARBOOL_online_matchmaking_update_party_team_squad_assignments;
   if (DVARBOOL_online_matchmaking_update_party_team_squad_assignments == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -11388,9 +11396,9 @@ OnlineMatchmakerOmniscient::UpdateTeamAssignments
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_update_party_team_squad_assignments);
   bVar1 = (pdVar3->current).enabled;
-  puVar2 = *(undefined1 **)&param_1->field_0x1910;
+  puVar2 = *(undefined1 **)&teamAssignmentList->field_0x1910;
   do {
-    if (puVar2 == &param_1->field_0x1908) {
+    if (puVar2 == &teamAssignmentList->field_0x1908) {
       return;
     }
     if (puVar2 == (undefined1 *)0x0) {
@@ -11421,7 +11429,7 @@ OnlineMatchmakerOmniscient::UpdateTeamAssignments
         Com_Printf(0x19,"\tChanging user %s from DW team %i to DW team %i\n");
         ((lVar4.mp_node)->m_data).m_dwTeamId = *(int *)(puVar2 + 0x18);
         if (bVar1 != false) {
-          PartyHost_SetTeam(pPVar6,(XUID)*(ulong64 *)(puVar2 + 0x10),
+          PartyHost_SetTeam(party,(XUID)*(ulong64 *)(puVar2 + 0x10),
                             (char)*(undefined4 *)(puVar2 + 0x18) + TEAM_AXIS);
         }
       }
@@ -11455,7 +11463,7 @@ OnlineMatchmakerOmniscient::UpdateTeamAssignments
 
 void __thiscall
 OnlineMatchmakerOmniscient::UpdateSquadAssignments
-          (OnlineMatchmakerOmniscient *this,fixed_list<PlayerValue<int>,200,0> *param_1)
+          (OnlineMatchmakerOmniscient *this,fixed_list<PlayerValue<int>,200,0> *squadAssignmentList)
 
 {
   bool bVar1;
@@ -11464,11 +11472,11 @@ OnlineMatchmakerOmniscient::UpdateSquadAssignments
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
   lVar4;
   bool bVar5;
-  PartyData *pPVar6;
+  PartyData *party;
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
   local_res18 [2];
   
-  pPVar6 = Lobby_GetPartyData();
+  party = Lobby_GetPartyData();
   pdVar3 = DVARBOOL_online_matchmaking_update_party_team_squad_assignments;
   if (DVARBOOL_online_matchmaking_update_party_team_squad_assignments == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -11477,9 +11485,9 @@ OnlineMatchmakerOmniscient::UpdateSquadAssignments
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_online_matchmaking_update_party_team_squad_assignments);
   bVar1 = (pdVar3->current).enabled;
-  puVar2 = *(undefined1 **)&param_1->field_0x1910;
+  puVar2 = *(undefined1 **)&squadAssignmentList->field_0x1910;
   do {
-    if (puVar2 == &param_1->field_0x1908) {
+    if (puVar2 == &squadAssignmentList->field_0x1908) {
       return;
     }
     if (puVar2 == (undefined1 *)0x0) {
@@ -11510,7 +11518,7 @@ OnlineMatchmakerOmniscient::UpdateSquadAssignments
         Com_Printf(0x19,"\tChanging user %s from squad %i to squad %i\n");
         ((lVar4.mp_node)->m_data).m_squadId = *(int *)(puVar2 + 0x18);
         if (bVar1 != false) {
-          PartyHost_SetSquad(pPVar6,(XUID)*(ulong64 *)(puVar2 + 0x10),*(int *)(puVar2 + 0x18));
+          PartyHost_SetSquad(party,(XUID)*(ulong64 *)(puVar2 + 0x10),*(int *)(puVar2 + 0x18));
         }
       }
     }
@@ -11539,8 +11547,8 @@ OnlineMatchmakerOmniscient::UpdateSquadAssignments
 
 void __thiscall
 OnlineMatchmakerOmniscient::UpdateMatchmakingIds
-          (OnlineMatchmakerOmniscient *this,fixed_list<PlayerValue<unsigned___int64>,200,0> *param_1
-          )
+          (OnlineMatchmakerOmniscient *this,
+          fixed_list<PlayerValue<unsigned___int64>,200,0> *matchmakingIdList)
 
 {
   undefined1 *puVar1;
@@ -11550,9 +11558,9 @@ OnlineMatchmakerOmniscient::UpdateMatchmakingIds
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
   local_res10;
   
-  puVar1 = *(undefined1 **)&param_1->field_0x1910;
+  puVar1 = *(undefined1 **)&matchmakingIdList->field_0x1910;
   do {
-    if (puVar1 == &param_1->field_0x1908) {
+    if (puVar1 == &matchmakingIdList->field_0x1908) {
       return;
     }
     if (puVar1 == (undefined1 *)0x0) {
@@ -11609,7 +11617,8 @@ OnlineMatchmakerOmniscient::UpdateMatchmakingIds
 
 void __thiscall
 OnlineMatchmakerOmniscient::UpdatePerformanceValues
-          (OnlineMatchmakerOmniscient *this,fixed_list<PlayerValue<float>,200,0> *param_1)
+          (OnlineMatchmakerOmniscient *this,
+          fixed_list<PlayerValue<float>,200,0> *performanceValueList)
 
 {
   undefined1 *puVar1;
@@ -11619,9 +11628,9 @@ OnlineMatchmakerOmniscient::UpdatePerformanceValues
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
   local_res10;
   
-  puVar1 = *(undefined1 **)&param_1->field_0x1910;
+  puVar1 = *(undefined1 **)&performanceValueList->field_0x1910;
   do {
-    if (puVar1 == &param_1->field_0x1908) {
+    if (puVar1 == &performanceValueList->field_0x1908) {
       return;
     }
     if (puVar1 == (undefined1 *)0x0) {
@@ -11678,7 +11687,7 @@ OnlineMatchmakerOmniscient::UpdatePerformanceValues
 
 void __thiscall
 OnlineMatchmakerOmniscient::UpdateServiceLevels
-          (OnlineMatchmakerOmniscient *this,fixed_list<XUID,200,0> *param_1,bool param_2)
+          (OnlineMatchmakerOmniscient *this,fixed_list<XUID,200,0> *xuidList,bool isPaidUser)
 
 {
   undefined1 *puVar1;
@@ -11686,9 +11695,9 @@ OnlineMatchmakerOmniscient::UpdateServiceLevels
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
   local_res10;
   
-  puVar1 = *(undefined1 **)&param_1->field_0x12d0;
+  puVar1 = *(undefined1 **)&xuidList->field_0x12d0;
   while( true ) {
-    if (puVar1 == &param_1->field_0x12c8) {
+    if (puVar1 == &xuidList->field_0x12c8) {
       return;
     }
     if (puVar1 == (undefined1 *)0x0) {
@@ -11703,7 +11712,7 @@ OnlineMatchmakerOmniscient::UpdateServiceLevels
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      ((local_res10.mp_node)->m_data).m_isPaidUser = param_2;
+      ((local_res10.mp_node)->m_data).m_isPaidUser = isPaidUser;
     }
     else {
       if (puVar1 == (undefined1 *)0x0) {
@@ -11729,7 +11738,8 @@ OnlineMatchmakerOmniscient::UpdateServiceLevels
 
 void __thiscall
 OnlineMatchmakerOmniscient::UpdateAdditionalPlayerSlots
-          (OnlineMatchmakerOmniscient *this,fixed_list<PlayerValue<int>,200,0> *param_1)
+          (OnlineMatchmakerOmniscient *this,
+          fixed_list<PlayerValue<int>,200,0> *additionalSlotsRequestedList)
 
 {
   undefined1 *puVar1;
@@ -11737,9 +11747,9 @@ OnlineMatchmakerOmniscient::UpdateAdditionalPlayerSlots
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
   local_res10;
   
-  puVar1 = *(undefined1 **)&param_1->field_0x1910;
+  puVar1 = *(undefined1 **)&additionalSlotsRequestedList->field_0x1910;
   do {
-    if (puVar1 == &param_1->field_0x1908) {
+    if (puVar1 == &additionalSlotsRequestedList->field_0x1908) {
       return;
     }
     if (puVar1 == (undefined1 *)0x0) {
@@ -11797,9 +11807,9 @@ void __thiscall OnlineMatchmakerOmniscient::SyncSplitscreenPlayers(OnlineMatchma
   undefined1 *puVar4;
   dvar_t *pdVar5;
   bool bVar6;
-  PartyData *pPVar7;
+  PartyData *party;
   
-  pPVar7 = Lobby_GetPartyData();
+  party = Lobby_GetPartyData();
   pdVar5 = DVARBOOL_online_matchmaking_update_party_team_squad_assignments;
   if (DVARBOOL_online_matchmaking_update_party_team_squad_assignments == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -11856,9 +11866,8 @@ void __thiscall OnlineMatchmakerOmniscient::SyncSplitscreenPlayers(OnlineMatchma
               *(undefined4 *)(puVar3 + 0xc0) = uVar2;
               *(undefined4 *)(puVar3 + 0xc4) = *(undefined4 *)(puVar4 + 0xc4);
               if (bVar1 != false) {
-                PartyHost_SetTeam(pPVar7,(XUID)*(ulong64 *)(puVar3 + 0x68),(char)uVar2 + TEAM_AXIS);
-                PartyHost_SetSquad(pPVar7,(XUID)*(ulong64 *)(puVar3 + 0x68),*(int *)(puVar3 + 0xc4))
-                ;
+                PartyHost_SetTeam(party,(XUID)*(ulong64 *)(puVar3 + 0x68),(char)uVar2 + TEAM_AXIS);
+                PartyHost_SetSquad(party,(XUID)*(ulong64 *)(puVar3 + 0x68),*(int *)(puVar3 + 0xc4));
               }
               break;
             }
@@ -11892,28 +11901,28 @@ void __thiscall OnlineMatchmakerOmniscient::SyncSplitscreenPlayers(OnlineMatchma
 
 void __thiscall
 OnlineMatchmakerOmniscient::JoinLobby
-          (OnlineMatchmakerOmniscient *this,ulong64 param_1,ulong64 param_2,char *param_3,
-          uint param_4,char *param_5,uint param_6)
+          (OnlineMatchmakerOmniscient *this,ulong64 mmId,ulong64 lobbyId,char *lobbyHostDoc,
+          uint lobbyHostDocLength,char *lobbyBackendDoc,uint lobbyBackendDocLength)
 
 {
-  Player *pPVar1;
-  longlong *plVar2;
+  Player *outplayer;
+  longlong *plVar1;
+  undefined8 uVar2;
   undefined8 uVar3;
   undefined8 uVar4;
-  undefined8 uVar5;
-  dvar_t *pdVar6;
+  dvar_t *pdVar5;
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
-  lVar7;
+  lVar6;
+  bool bVar7;
   bool bVar8;
-  bool bVar9;
-  int iVar10;
-  PartyData *pPVar11;
+  int iVar9;
+  PartyData *party;
   OnlineTimeSeriesLog *this_00;
-  XNADDR *pXVar12;
-  XNADDR *pXVar13;
-  XSECURITY_INFO *pXVar14;
-  undefined1 *puVar15;
-  bool bVar16;
+  XNADDR *pXVar10;
+  XNADDR *pXVar11;
+  XSECURITY_INFO *security;
+  undefined1 *puVar12;
+  bool bVar13;
   undefined1 auStackY_18318 [32];
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
   lStack_182d8;
@@ -11940,25 +11949,25 @@ OnlineMatchmakerOmniscient::JoinLobby
   Com_Printf(0x19,"[MM] %s - lobby backend doc = \"%s\"\n");
   Com_Printf(0x19,"[MM] %s - lobby host doc = \"%s\"\n");
   Com_Printf(0x19,"\t- this appears to %s an invite\n");
-  bVar16 = g_partyData.areWeHost != 0;
-  pPVar11 = Lobby_GetPartyData();
-  iVar10 = Party_PrivateMatchmakingAllowed(pPVar11);
-  if ((iVar10 == 0) || (bVar8 = Lobby_AreWeHost(), bVar8)) {
-    bVar8 = false;
+  bVar13 = g_partyData.areWeHost != 0;
+  party = Lobby_GetPartyData();
+  iVar9 = Party_PrivateMatchmakingAllowed(party);
+  if ((iVar9 == 0) || (bVar7 = Lobby_AreWeHost(), bVar7)) {
+    bVar7 = false;
   }
   else {
-    bVar8 = true;
+    bVar7 = true;
   }
-  bVar9 = OnlineTournament_IsInTournament();
-  if ((((!bVar9) && (this->m_state != eSTARTED_MATCHMAKING)) && (bVar16)) && (!bVar8)) {
+  bVar8 = OnlineTournament_IsInTournament();
+  if ((((!bVar8) && (this->m_state != eSTARTED_MATCHMAKING)) && (bVar13)) && (!bVar7)) {
     GetStateString(this,this->m_state);
     Com_Printf(0x19,"[MM] %s called in an invalid matchmaking state - %s.\n");
-    bVar16 = Dvar_GetBool_Internal_DebugName
+    bVar13 = Dvar_GetBool_Internal_DebugName
                        (DVARBOOL_online_should_handle_matchmaker_join_lobby_while_invite_joining_in_starting_state
                         ,
                         "online_should_handle_matchmaker_join_lobby_while_invite_joining_in_starting_state"
                        );
-    if (!bVar16) {
+    if (!bVar13) {
       return;
     }
     if ((this->m_callbacks).m_inviteCallback ==
@@ -11971,12 +11980,12 @@ OnlineMatchmakerOmniscient::JoinLobby
   }
   bdJSONDeserializer::bdJSONDeserializer(&bStack_182a8);
   bdJSONDeserializer::bdJSONDeserializer(&bStack_182c8);
-  bdJSONDeserializer::parse(&bStack_182a8,param_5);
-  bVar16 = bdJSONDeserializer::getObject(&bStack_182a8,"tournament",&bStack_182c8);
-  if (bVar16) {
-    bVar16 = bdJSONDeserializer::getUInt64(&bStack_182c8,"tournament_id",(ulong64 *)&lStack_182d8);
-    pdVar6 = DVARBOOL_online_tournament_ignore_lobby_start;
-    if (!bVar16) {
+  bdJSONDeserializer::parse(&bStack_182a8,lobbyBackendDoc);
+  bVar13 = bdJSONDeserializer::getObject(&bStack_182a8,"tournament",&bStack_182c8);
+  if (bVar13) {
+    bVar13 = bdJSONDeserializer::getUInt64(&bStack_182c8,"tournament_id",(ulong64 *)&lStack_182d8);
+    pdVar5 = DVARBOOL_online_tournament_ignore_lobby_start;
+    if (!bVar13) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",
                          0x183f,ASSERT_TYPE_ASSERT,
@@ -11996,28 +12005,28 @@ OnlineMatchmakerOmniscient::JoinLobby
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_online_tournament_ignore_lobby_start);
-    if ((pdVar6->current).enabled != false) {
+    if ((pdVar5->current).enabled != false) {
       Com_PrintWarning(0x19,
                        "Tournament: received a msgJoinLobby, but ignoring it because online_tournament_ignore_lobby_start is set!\n"
                       );
       goto LAB_140e04325;
     }
   }
-  bVar16 = Live_IsInGameBattlesGame();
-  if (bVar16) {
-    GameBattles_SetGameLobbyId(param_2);
+  bVar13 = Live_IsInGameBattlesGame();
+  if (bVar13) {
+    GameBattles_SetGameLobbyId(lobbyId);
   }
   this_00 = OnlineTimeSeriesLog::Get();
   OnlineTimeSeriesLog::WriteEventCounter(this_00,"event.joinlobby.received.count",1);
-  (this->m_mmingData).m_matchmakingId = param_1;
+  (this->m_mmingData).m_matchmakingId = mmId;
   (this->m_mmingData).m_timeOut = 0;
-  (this->m_lobbyData).m_lobbyid = param_2;
+  (this->m_lobbyData).m_lobbyid = lobbyId;
   (this->m_lobbyData).m_amITheLobbyHost = false;
   SetLobbyState(this,eJOINING_LOBBY);
   if ((this->m_callbacks).m_inviteCallback ==
       (_func___cdecl_void_tCallbackResult_ulong64_XSESSION_INFO_ptr_void_ptr *)0x0) {
-    bVar16 = OnlineTournament_IsInTournament();
-    if (!bVar16) {
+    bVar13 = OnlineTournament_IsInTournament();
+    if (!bVar13) {
       (this->m_callbacks).m_outstandingCallback = (this->m_callbacks).m_outstandingCallback | 4;
       (this->m_callbacks).m_callbackWasSuccessful[2] = '\x01';
     }
@@ -12027,31 +12036,31 @@ OnlineMatchmakerOmniscient::JoinLobby
     (this->m_callbacks).m_callbackWasSuccessful[5] = '\x02';
   }
   MatchMakerOmniLobbyData::MatchMakerOmniLobbyData((MatchMakerOmniLobbyData *)auStack_18268);
-  ParseLobbyHostDoc(this,param_3,(MatchMakerOmniLobbyData *)auStack_18268);
-  ParseLobbyBackendDoc(this,param_5,(MatchMakerOmniLobbyData *)auStack_18268);
+  ParseLobbyHostDoc(this,lobbyHostDoc,(MatchMakerOmniLobbyData *)auStack_18268);
+  ParseLobbyBackendDoc(this,lobbyBackendDoc,(MatchMakerOmniLobbyData *)auStack_18268);
   (this->m_lobbyData).m_hostUID = auStack_18268._40_8_;
   Core_strcpy((this->m_lobbyData).m_hostAddressBase64,0x71,
               ((MatchMakerOmniLobbyData *)auStack_18268)->m_hostAddressBase64);
-  pXVar12 = XSESSION_INFO::GetAddress(&((MatchMakerOmniLobbyData *)auStack_18268)->m_hostAddress);
-  pXVar13 = XSESSION_INFO::GetAddress(&(this->m_lobbyData).m_hostAddress);
-  uVar3 = *(undefined8 *)(pXVar12->addrBuff + 8);
-  uVar4 = *(undefined8 *)(pXVar12->addrBuff + 0x10);
-  uVar5 = *(undefined8 *)(pXVar12->addrBuff + 0x18);
-  *(undefined8 *)pXVar13->addrBuff = *(undefined8 *)pXVar12->addrBuff;
-  *(undefined8 *)(pXVar13->addrBuff + 8) = uVar3;
-  *(undefined8 *)(pXVar13->addrBuff + 0x10) = uVar4;
-  *(undefined8 *)(pXVar13->addrBuff + 0x18) = uVar5;
-  uVar3 = *(undefined8 *)(pXVar12->addrBuff + 0x28);
-  uVar4 = *(undefined8 *)(pXVar12->addrBuff + 0x30);
-  uVar5 = *(undefined8 *)(pXVar12->addrBuff + 0x38);
-  *(undefined8 *)(pXVar13->addrBuff + 0x20) = *(undefined8 *)(pXVar12->addrBuff + 0x20);
-  *(undefined8 *)(pXVar13->addrBuff + 0x28) = uVar3;
-  *(undefined8 *)(pXVar13->addrBuff + 0x30) = uVar4;
-  *(undefined8 *)(pXVar13->addrBuff + 0x38) = uVar5;
-  uVar3 = *(undefined8 *)(pXVar12->addrBuff + 0x48);
-  *(undefined8 *)(pXVar13->addrBuff + 0x40) = *(undefined8 *)(pXVar12->addrBuff + 0x40);
-  *(undefined8 *)(pXVar13->addrBuff + 0x48) = uVar3;
-  *(undefined4 *)(pXVar13->addrBuff + 0x50) = *(undefined4 *)(pXVar12->addrBuff + 0x50);
+  pXVar10 = XSESSION_INFO::GetAddress(&((MatchMakerOmniLobbyData *)auStack_18268)->m_hostAddress);
+  pXVar11 = XSESSION_INFO::GetAddress(&(this->m_lobbyData).m_hostAddress);
+  uVar2 = *(undefined8 *)(pXVar10->addrBuff + 8);
+  uVar3 = *(undefined8 *)(pXVar10->addrBuff + 0x10);
+  uVar4 = *(undefined8 *)(pXVar10->addrBuff + 0x18);
+  *(undefined8 *)pXVar11->addrBuff = *(undefined8 *)pXVar10->addrBuff;
+  *(undefined8 *)(pXVar11->addrBuff + 8) = uVar2;
+  *(undefined8 *)(pXVar11->addrBuff + 0x10) = uVar3;
+  *(undefined8 *)(pXVar11->addrBuff + 0x18) = uVar4;
+  uVar2 = *(undefined8 *)(pXVar10->addrBuff + 0x28);
+  uVar3 = *(undefined8 *)(pXVar10->addrBuff + 0x30);
+  uVar4 = *(undefined8 *)(pXVar10->addrBuff + 0x38);
+  *(undefined8 *)(pXVar11->addrBuff + 0x20) = *(undefined8 *)(pXVar10->addrBuff + 0x20);
+  *(undefined8 *)(pXVar11->addrBuff + 0x28) = uVar2;
+  *(undefined8 *)(pXVar11->addrBuff + 0x30) = uVar3;
+  *(undefined8 *)(pXVar11->addrBuff + 0x38) = uVar4;
+  uVar2 = *(undefined8 *)(pXVar10->addrBuff + 0x48);
+  *(undefined8 *)(pXVar11->addrBuff + 0x40) = *(undefined8 *)(pXVar10->addrBuff + 0x40);
+  *(undefined8 *)(pXVar11->addrBuff + 0x48) = uVar2;
+  *(undefined4 *)(pXVar11->addrBuff + 0x50) = *(undefined4 *)(pXVar10->addrBuff + 0x50);
   (this->m_lobbyData).m_hasDedicatedServer = local_8cd0;
   if (local_8cd0 != false) {
     (this->m_lobbyData).m_allocatedServerGuid = local_8cc8;
@@ -12062,62 +12071,62 @@ OnlineMatchmakerOmniscient::JoinLobby
     Core_strcpy((this->m_lobbyData).m_allocatedServerAddr,0x400,
                 ((MatchMakerOmniLobbyData *)auStack_18268)->m_allocatedServerAddr);
   }
-  puVar15 = (undefined1 *)auStack_18268._11744_8_;
+  puVar12 = (undefined1 *)auStack_18268._11744_8_;
   if ((undefined1 *)auStack_18268._11744_8_ !=
       (undefined1 *)
       ((longlong)&((MatchMakerOmniLobbyData *)auStack_18268)->m_playerStatusList + 0x1908U)) {
     do {
-      if (puVar15 == (undefined1 *)0x0) {
+      if (puVar12 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      bVar16 = FindPlayer(this,(XUID *)(puVar15 + 0x10),&lStack_182d8);
-      lVar7.mp_node = lStack_182d8.mp_node;
-      if (bVar16) {
+      bVar13 = FindPlayer(this,(XUID *)(puVar12 + 0x10),&lStack_182d8);
+      lVar6.mp_node = lStack_182d8.mp_node;
+      if (bVar13) {
         if (lStack_182d8.mp_node == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
         SetPlayerQueuedStatus(this,&(lStack_182d8.mp_node)->m_data,eCONNECTED);
-        if (lVar7.mp_node == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
+        if (lVar6.mp_node == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        SetPlayerCurrentStatus(this,&(lVar7.mp_node)->m_data,eCONNECTED);
-        if (lVar7.mp_node == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
+        SetPlayerCurrentStatus(this,&(lVar6.mp_node)->m_data,eCONNECTED);
+        if (lVar6.mp_node == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        pPVar1 = &(lVar7.mp_node)->m_data;
-        if ((pPVar1->m_state == eIDLE) || (5 < (int)pPVar1->m_state)) {
-          if (((lVar7.mp_node)->m_data).m_matchmakingToken == 0) {
-            SetPlayerState(this,pPVar1,eREMOTE_WAITING_FOR_MMING_TOKEN);
+        outplayer = &(lVar6.mp_node)->m_data;
+        if ((outplayer->m_state == eIDLE) || (5 < (int)outplayer->m_state)) {
+          if (((lVar6.mp_node)->m_data).m_matchmakingToken == 0) {
+            SetPlayerState(this,outplayer,eREMOTE_WAITING_FOR_MMING_TOKEN);
           }
           else {
-            SetPlayerState(this,pPVar1,eREADY);
+            SetPlayerState(this,outplayer,eREADY);
           }
         }
       }
       else {
-        if (puVar15 == (undefined1 *)0x0) {
+        if (puVar12 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        AddPlayerFromDW(this,(XUID)*(ulong64 *)(puVar15 + 0x10),*(MemberStatus *)(puVar15 + 0x18));
+        AddPlayerFromDW(this,(XUID)*(ulong64 *)(puVar12 + 0x10),*(MemberStatus *)(puVar12 + 0x18));
       }
-      if (puVar15 == (undefined1 *)0x0) {
+      if (puVar12 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x6d,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      plVar2 = (longlong *)(puVar15 + 8);
-      puVar15 = (undefined1 *)*plVar2;
-    } while ((undefined1 *)*plVar2 !=
+      plVar1 = (longlong *)(puVar12 + 8);
+      puVar12 = (undefined1 *)*plVar1;
+    } while ((undefined1 *)*plVar1 !=
              (undefined1 *)
              ((longlong)&((MatchMakerOmniLobbyData *)auStack_18268)->m_playerStatusList + 0x1908U));
   }
@@ -12141,17 +12150,17 @@ OnlineMatchmakerOmniscient::JoinLobby
   memcpy((this->m_lobbyData).m_dvarOverrides,
          ((MatchMakerOmniLobbyData *)auStack_18268)->m_dvarOverrides,0x8400);
   (this->m_lobbyData).m_dvarOverrideCount = local_68;
-  pXVar12 = XSESSION_INFO::GetAddress(&((MatchMakerOmniLobbyData *)auStack_18268)->m_hostAddress);
-  pXVar14 = XSECURITY_INFO::XSECURITY_INFO
-                      (&XStack_18288,&((MatchMakerOmniLobbyData *)auStack_18268)->m_keyId,
-                       &((MatchMakerOmniLobbyData *)auStack_18268)->m_key);
-  XSESSION_INFO::Set(&(this->m_lobbyData).m_hostAddress,pXVar14,pXVar12);
+  pXVar10 = XSESSION_INFO::GetAddress(&((MatchMakerOmniLobbyData *)auStack_18268)->m_hostAddress);
+  security = XSECURITY_INFO::XSECURITY_INFO
+                       (&XStack_18288,&((MatchMakerOmniLobbyData *)auStack_18268)->m_keyId,
+                        &((MatchMakerOmniLobbyData *)auStack_18268)->m_key);
+  XSESSION_INFO::Set(&(this->m_lobbyData).m_hostAddress,security,pXVar10);
   bdSecurityKey::~bdSecurityKey(&XStack_18288.m_key);
   bdSecurityID::~bdSecurityID(&XStack_18288.m_id);
-  Log(this,"JoinLobby","",param_5,param_3,0);
+  Log(this,"JoinLobby","",lobbyBackendDoc,lobbyHostDoc,0);
   OnlineMatchmakerTelemetry::JoinLobby(&this->m_telemetry);
-  bVar16 = OnlineTournament_IsInTournament();
-  if (bVar16) {
+  bVar13 = OnlineTournament_IsInTournament();
+  if (bVar13) {
     OnlineTournament_OnJoinLobby();
   }
   MatchMakerOmniLobbyData::~MatchMakerOmniLobbyData((MatchMakerOmniLobbyData *)auStack_18268);
@@ -12166,12 +12175,14 @@ LAB_140e04325:
 
 void __thiscall
 OnlineMatchmakerOmniscient::MergeIntoLobby
-          (OnlineMatchmakerOmniscient *this,ulong64 param_1,ulong64 param_2,ulong64 param_3,
-          char *param_4,uint param_5,char *param_6,uint param_7)
+          (OnlineMatchmakerOmniscient *this,ulong64 mmID,ulong64 sourceLobbyID,
+          ulong64 destinationLobbyID,char *lobbyHostDoc,uint lobbyHostDocLength,
+          char *lobbyBackendDoc,uint lobbyBackendDocLength)
 
 {
-  if ((this->m_lobbyData).m_lobbyid == param_2) {
-    JoinLobby(this,param_1,param_3,param_4,param_5,param_6,param_7);
+  if ((this->m_lobbyData).m_lobbyid == sourceLobbyID) {
+    JoinLobby(this,mmID,destinationLobbyID,lobbyHostDoc,lobbyHostDocLength,lobbyBackendDoc,
+              lobbyBackendDocLength);
     OnlineMatchmakerTelemetry::LobbyMerge(&this->m_telemetry);
     return;
   }
@@ -12187,7 +12198,7 @@ OnlineMatchmakerOmniscient::MergeIntoLobby
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-OnlineMatchmakerOmniscient::LobbyDisbanded(OnlineMatchmakerOmniscient *this,ulong64 param_1)
+OnlineMatchmakerOmniscient::LobbyDisbanded(OnlineMatchmakerOmniscient *this,ulong64 lobbyId)
 
 {
   dvar_t *pdVar1;
@@ -12196,7 +12207,7 @@ OnlineMatchmakerOmniscient::LobbyDisbanded(OnlineMatchmakerOmniscient *this,ulon
   OnlineTimeSeriesLog *this_00;
   PartyData *pPVar4;
   
-  if ((this->m_lobbyData).m_lobbyid != param_1) {
+  if ((this->m_lobbyData).m_lobbyid != lobbyId) {
     Com_Printf(0x20019,
                "LobbyDisbanded - received disband for unknown lobby id %zu (our lobby id is %zu\n");
     return;
@@ -12244,8 +12255,9 @@ LAB_140e048d1:
 
 void __thiscall
 OnlineMatchmakerOmniscient::CreateNewLobby
-          (OnlineMatchmakerOmniscient *this,ulong64 param_1,ulong64 param_2,ulong64 param_3,
-          char *param_4,uint param_5,char *param_6,uint param_7)
+          (OnlineMatchmakerOmniscient *this,ulong64 mmId,ulong64 lobbyId,ulong64 updateId,
+          char *lobbyHostDoc,uint lobbyHostDocLength,char *lobbyBackendDoc,
+          uint lobbyBackendDocLength)
 
 {
   longlong *plVar1;
@@ -12258,10 +12270,10 @@ OnlineMatchmakerOmniscient::CreateNewLobby
   OnlineTimeSeriesLog *this_00;
   XNADDR *pXVar7;
   XNADDR *pXVar8;
-  XSECURITY_INFO *pXVar9;
-  char *pcVar10;
-  undefined1 *puVar11;
-  PlayerState PVar12;
+  XSECURITY_INFO *security;
+  char *msg_string;
+  undefined1 *puVar9;
+  PlayerState state;
   undefined1 auStackY_182e8 [32];
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
   lStack_182a8;
@@ -12295,9 +12307,9 @@ OnlineMatchmakerOmniscient::CreateNewLobby
   uStack_48 = 0x140dfe71f;
   uStack_18288 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_182e8;
-  pcStack_182a0 = param_4;
-  pcStack_18298 = param_6;
-  uStack_18290 = param_3;
+  pcStack_182a0 = lobbyHostDoc;
+  pcStack_18298 = lobbyBackendDoc;
+  uStack_18290 = updateId;
   Com_Printf(0x19,"[MM] %s - mmid = %zu updateid = %zu lobbyid = %zu\n\n\"%s\"\n\n\"%s\"\n\n");
   this_00 = OnlineTimeSeriesLog::Get();
   OnlineTimeSeriesLog::WriteEventCounter(this_00,"event.createnewlobby.received.count",1);
@@ -12305,14 +12317,14 @@ OnlineMatchmakerOmniscient::CreateNewLobby
     Com_Printf(0x19,"\tstate is correct to create the new lobby.\n");
     SetLobbyState(this,eCREATING_LOBBY);
     SetState(this,eSTARTED_MATCHMAKING);
-    (this->m_mmingData).m_matchmakingId = param_1;
+    (this->m_mmingData).m_matchmakingId = mmId;
     (this->m_mmingData).m_timeOut = 0;
-    (this->m_lobbyData).m_lobbyid = param_2;
-    (this->m_lobbyData).m_updateId = param_3;
+    (this->m_lobbyData).m_lobbyid = lobbyId;
+    (this->m_lobbyData).m_updateId = updateId;
     (this->m_lobbyData).m_amITheLobbyHost = true;
     MatchMakerOmniLobbyData::MatchMakerOmniLobbyData((MatchMakerOmniLobbyData *)auStack_18268);
-    ParseLobbyHostDoc(this,param_4,(MatchMakerOmniLobbyData *)auStack_18268);
-    ParseLobbyBackendDoc(this,param_6,(MatchMakerOmniLobbyData *)auStack_18268);
+    ParseLobbyHostDoc(this,lobbyHostDoc,(MatchMakerOmniLobbyData *)auStack_18268);
+    ParseLobbyBackendDoc(this,lobbyBackendDoc,(MatchMakerOmniLobbyData *)auStack_18268);
     (this->m_lobbyData).m_hostUID = auStack_18268._40_8_;
     (this->m_lobbyData).m_hasDedicatedServer = local_8cd0;
     if (local_8cd0 != false) {
@@ -12346,20 +12358,20 @@ OnlineMatchmakerOmniscient::CreateNewLobby
     *(undefined8 *)(pXVar8->addrBuff + 0x40) = *(undefined8 *)(pXVar7->addrBuff + 0x40);
     *(undefined8 *)(pXVar8->addrBuff + 0x48) = uVar2;
     *(undefined4 *)(pXVar8->addrBuff + 0x50) = *(undefined4 *)(pXVar7->addrBuff + 0x50);
-    puVar11 = (undefined1 *)auStack_18268._11744_8_;
+    puVar9 = (undefined1 *)auStack_18268._11744_8_;
     if ((undefined1 *)auStack_18268._11744_8_ !=
         (undefined1 *)
         ((longlong)&((MatchMakerOmniLobbyData *)auStack_18268)->m_playerStatusList + 0x1908U)) {
       do {
-        if (puVar11 == (undefined1 *)0x0) {
+        if (puVar9 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        bVar6 = FindPlayer(this,(XUID *)(puVar11 + 0x10),&lStack_182a8);
+        bVar6 = FindPlayer(this,(XUID *)(puVar9 + 0x10),&lStack_182a8);
         lVar5.mp_node = lStack_182a8.mp_node;
         if (bVar6) {
-          if (puVar11 == (undefined1 *)0x0) {
+          if (puVar9 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                                ASSERT_TYPE_ASSERT,"( mp_node )","%s");
@@ -12370,8 +12382,8 @@ OnlineMatchmakerOmniscient::CreateNewLobby
                                ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
           SetPlayerCurrentStatus
-                    (this,&(lStack_182a8.mp_node)->m_data,*(MemberStatus *)(puVar11 + 0x18));
-          if (*(int *)(puVar11 + 0x18) == 2) {
+                    (this,&(lStack_182a8.mp_node)->m_data,*(MemberStatus *)(puVar9 + 0x18));
+          if (*(int *)(puVar9 + 0x18) == 2) {
             if (lVar5.mp_node == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",
@@ -12418,28 +12430,27 @@ OnlineMatchmakerOmniscient::CreateNewLobby
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                                ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          PVar12 = eREMOTE_WAITING_FOR_MMING_TOKEN;
+          state = eREMOTE_WAITING_FOR_MMING_TOKEN;
           if (((lVar5.mp_node)->m_data).m_matchmakingToken != 0) {
-            PVar12 = eREADY;
+            state = eREADY;
           }
-          SetPlayerState(this,&(lVar5.mp_node)->m_data,PVar12);
-          OnlineMatchmakerTelemetry::AddPlayer
-                    (&this->m_telemetry,(XUID)*(ulong64 *)(puVar11 + 0x10));
+          SetPlayerState(this,&(lVar5.mp_node)->m_data,state);
+          OnlineMatchmakerTelemetry::AddPlayer(&this->m_telemetry,(XUID)*(ulong64 *)(puVar9 + 0x10))
+          ;
         }
         else {
-          if (puVar11 == (undefined1 *)0x0) {
+          if (puVar9 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                                ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          AddPlayerFromDW(this,(XUID)*(ulong64 *)(puVar11 + 0x10),*(MemberStatus *)(puVar11 + 0x18))
-          ;
+          AddPlayerFromDW(this,(XUID)*(ulong64 *)(puVar9 + 0x10),*(MemberStatus *)(puVar9 + 0x18));
         }
-        plVar1 = (longlong *)(puVar11 + 8);
-        puVar11 = (undefined1 *)*plVar1;
-        param_4 = pcStack_182a0;
-        param_6 = pcStack_18298;
-        param_3 = uStack_18290;
+        plVar1 = (longlong *)(puVar9 + 8);
+        puVar9 = (undefined1 *)*plVar1;
+        lobbyHostDoc = pcStack_182a0;
+        lobbyBackendDoc = pcStack_18298;
+        updateId = uStack_18290;
       } while ((undefined1 *)*plVar1 !=
                (undefined1 *)
                ((longlong)&((MatchMakerOmniLobbyData *)auStack_18268)->m_playerStatusList + 0x1908U)
@@ -12513,10 +12524,10 @@ OnlineMatchmakerOmniscient::CreateNewLobby
     (this->m_lobbyData).m_dvarOverrideCount = local_68;
     (this->m_lobbyData).m_privateMatchId.m_id = auStack_18268._488_8_;
     pXVar7 = XSESSION_INFO::GetAddress(&((MatchMakerOmniLobbyData *)auStack_18268)->m_hostAddress);
-    pXVar9 = XSECURITY_INFO::XSECURITY_INFO
-                       (&XStack_18280,&((MatchMakerOmniLobbyData *)auStack_18268)->m_keyId,
-                        &((MatchMakerOmniLobbyData *)auStack_18268)->m_key);
-    XSESSION_INFO::Set(&(this->m_lobbyData).m_hostAddress,pXVar9,pXVar7);
+    security = XSECURITY_INFO::XSECURITY_INFO
+                         (&XStack_18280,&((MatchMakerOmniLobbyData *)auStack_18268)->m_keyId,
+                          &((MatchMakerOmniLobbyData *)auStack_18268)->m_key);
+    XSESSION_INFO::Set(&(this->m_lobbyData).m_hostAddress,security,pXVar7);
     bdSecurityKey::~bdSecurityKey(&XStack_18280.m_key);
     bdSecurityID::~bdSecurityID(&XStack_18280.m_id);
     (this->m_lobbyData).m_canGameStart = auStack_18268[0];
@@ -12537,18 +12548,18 @@ OnlineMatchmakerOmniscient::CreateNewLobby
     SyncSplitscreenPlayers(this);
     (this->m_callbacks).m_outstandingCallback = (this->m_callbacks).m_outstandingCallback | 2;
     (this->m_callbacks).m_callbackWasSuccessful[1] = '\x01';
-    Log(this,"CreateNewLobby","",param_6,param_4,0);
-    OnlineMatchmakerTelemetry::CreateNewLobby(&this->m_telemetry,param_3);
+    Log(this,"CreateNewLobby","",lobbyBackendDoc,lobbyHostDoc,0);
+    OnlineMatchmakerTelemetry::CreateNewLobby(&this->m_telemetry,updateId);
     MatchMakerOmniLobbyData::~MatchMakerOmniLobbyData((MatchMakerOmniLobbyData *)auStack_18268);
   }
   else {
     GetStateString(this,this->m_state);
     Com_Printf(0x19,"\tstate isn\'t correct to create the new lobby. FAILURE (state = %s)\n");
     GetStateString(this,this->m_state);
-    pcVar10 = va(
-                "{\"state\":\"failed\", \"error\"=\"state isn\'t correct to create the new lobby.\",\"state\"=\"%s\"}"
-                );
-    Log(this,"CreateNewLobby",pcVar10,param_6,param_4,0);
+    msg_string = ::va(
+                     "{\"state\":\"failed\", \"error\"=\"state isn\'t correct to create the new lobby.\",\"state\"=\"%s\"}"
+                     );
+    Log(this,"CreateNewLobby",msg_string,lobbyBackendDoc,lobbyHostDoc,0);
   }
   bVar6 = OnlineTournament_IsInTournament();
   if (bVar6) {
@@ -12574,17 +12585,17 @@ OnlineMatchmakerOmniscient::UpdatedLobbyDocumentsBecomeHost(OnlineMatchmakerOmni
 
 {
   list_node<OnlineMatchmakerOmniscient::Player> *plVar1;
-  char *pcVar2;
-  char *pcVar3;
-  bool bVar4;
-  PartyData *pPVar5;
+  char *hostDoc;
+  char *backendDoc;
+  bool bVar2;
+  PartyData *party;
   XUID this_00;
-  ulong64 uVar6;
-  XNADDR *pXVar7;
-  char *pcVar8;
+  ulong64 uVar3;
+  XNADDR *pXVar4;
+  char *msg_string;
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
-  lVar9;
-  undefined1 *puVar10;
+  lVar5;
+  undefined1 *puVar6;
   undefined1 auStackY_182b8 [32];
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
   lStack_18288;
@@ -12623,13 +12634,13 @@ OnlineMatchmakerOmniscient::UpdatedLobbyDocumentsBecomeHost(OnlineMatchmakerOmni
   MatchMakerOmniLobbyData::MatchMakerOmniLobbyData((MatchMakerOmniLobbyData *)auStack_18268);
   (this->m_lobbyData).m_amITheLobbyHost = true;
   AddPlayersFromParty(this,&g_partyData);
-  pPVar5 = Lobby_GetPartyData();
-  AddPlayersFromParty(this,pPVar5);
+  party = Lobby_GetPartyData();
+  AddPlayersFromParty(this,party);
   ParseLobbyHostDoc(this,(this->m_lobbyDocuments).m_hostDoc,(MatchMakerOmniLobbyData *)auStack_18268
                    );
   this_00 = Live_GetXuid((int)&lStack_18288);
-  uVar6 = XUID::GetUniversalId(this_00.m_id);
-  (this->m_lobbyData).m_hostUID = uVar6;
+  uVar3 = XUID::GetUniversalId(this_00.m_id);
+  (this->m_lobbyData).m_hostUID = uVar3;
   (this->m_lobbyData).m_gameid = local_9e50;
   (this->m_lobbyData).m_hasDedicatedServer = local_8cd0;
   if (local_8cd0 != false) {
@@ -12641,38 +12652,38 @@ OnlineMatchmakerOmniscient::UpdatedLobbyDocumentsBecomeHost(OnlineMatchmakerOmni
     Core_strcpy((this->m_lobbyData).m_allocatedServerAddr,0x400,
                 ((MatchMakerOmniLobbyData *)auStack_18268)->m_allocatedServerAddr);
   }
-  pXVar7 = XSESSION_INFO::GetAddress(&(this->m_lobbyData).m_hostAddress);
-  NET_GetLocalXnaddr(pXVar7);
-  pXVar7 = XSESSION_INFO::GetAddress(&(this->m_lobbyData).m_hostAddress);
-  bdBase64::encode((schar *)pXVar7,0x54,(this->m_lobbyData).m_hostAddressBase64,0x71);
+  pXVar4 = XSESSION_INFO::GetAddress(&(this->m_lobbyData).m_hostAddress);
+  NET_GetLocalXnaddr(pXVar4);
+  pXVar4 = XSESSION_INFO::GetAddress(&(this->m_lobbyData).m_hostAddress);
+  bdBase64::encode((schar *)pXVar4,0x54,(this->m_lobbyData).m_hostAddressBase64,0x71);
   SetLobbyState(this,eLOBBY_CREATED);
   SetState(this,eSTARTED_MATCHMAKING);
   plVar1 = *(list_node<OnlineMatchmakerOmniscient::Player> **)&(this->m_playerList).field_0xb550;
-  puVar10 = (undefined1 *)auStack_18268._11744_8_;
+  puVar6 = (undefined1 *)auStack_18268._11744_8_;
 joined_r0x000140e166de:
   do {
     lStack_18288.mp_node = plVar1;
     if (plVar1 == (list_node<OnlineMatchmakerOmniscient::Player> *)
                   &(this->m_playerList).field_0xb548) {
-      if (puVar10 !=
-          (undefined1 *)
-          ((longlong)&((MatchMakerOmniLobbyData *)auStack_18268)->m_playerStatusList + 0x1908U)) {
+      if (puVar6 != (undefined1 *)
+                    ((longlong)&((MatchMakerOmniLobbyData *)auStack_18268)->m_playerStatusList +
+                    0x1908U)) {
         do {
-          if (puVar10 == (undefined1 *)0x0) {
+          if (puVar6 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                                ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          bVar4 = FindPlayer(this,(XUID *)(puVar10 + 0x10),&lStack_18288);
-          lVar9.mp_node = lStack_18288.mp_node;
-          if (bVar4) {
+          bVar2 = FindPlayer(this,(XUID *)(puVar6 + 0x10),&lStack_18288);
+          lVar5.mp_node = lStack_18288.mp_node;
+          if (bVar2) {
             if (lStack_18288.mp_node == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",
                                  0x67,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
             }
             if (((lStack_18288.mp_node)->m_data).m_bIsLocal == false) {
-              if (puVar10 == (undefined1 *)0x0) {
+              if (puVar6 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",
                                    0x67,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
@@ -12683,44 +12694,44 @@ joined_r0x000140e166de:
                                    0x61,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
               }
               SetPlayerCurrentStatus
-                        (this,&(lStack_18288.mp_node)->m_data,*(MemberStatus *)(puVar10 + 0x18));
-              if (lVar9.mp_node == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
+                        (this,&(lStack_18288.mp_node)->m_data,*(MemberStatus *)(puVar6 + 0x18));
+              if (lVar5.mp_node == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",
                                    0x67,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
               }
-              ((lVar9.mp_node)->m_data).m_sessionStatus = eINITED;
-              ((lVar9.mp_node)->m_data).m_isPrimaryAccount = true;
+              ((lVar5.mp_node)->m_data).m_sessionStatus = eINITED;
+              ((lVar5.mp_node)->m_data).m_isPrimaryAccount = true;
             }
-            if (((lVar9.mp_node)->m_data).m_state == eREADY_TO_REMOVE) {
-              XUID::ToString(&((lVar9.mp_node)->m_data).m_userId);
+            if (((lVar5.mp_node)->m_data).m_state == eREADY_TO_REMOVE) {
+              XUID::ToString(&((lVar5.mp_node)->m_data).m_userId);
               Com_Printf(0x20019,"[MM] %s player %s SetPlayerQueuedStatus to eWONT_CONNECT\n");
-              SetPlayerQueuedStatus(this,&(lVar9.mp_node)->m_data,eWONT_CONNECT);
+              SetPlayerQueuedStatus(this,&(lVar5.mp_node)->m_data,eWONT_CONNECT);
             }
             else {
-              SetPlayerState(this,&(lVar9.mp_node)->m_data,eREADY);
+              SetPlayerState(this,&(lVar5.mp_node)->m_data,eREADY);
             }
           }
           else {
-            if (puVar10 == (undefined1 *)0x0) {
+            if (puVar6 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",
                                  0x67,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
             }
-            if (*(int *)(puVar10 + 0x18) != 2) {
-              AddPlayerFromDW(this,(XUID)*(ulong64 *)(puVar10 + 0x10),eMAY_CONNECT);
+            if (*(int *)(puVar6 + 0x18) != 2) {
+              AddPlayerFromDW(this,(XUID)*(ulong64 *)(puVar6 + 0x10),eMAY_CONNECT);
             }
           }
-          if (puVar10 == (undefined1 *)0x0) {
+          if (puVar6 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x6d,
                                ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          puVar10 = *(undefined1 **)(puVar10 + 8);
-        } while (puVar10 !=
-                 (undefined1 *)
-                 ((longlong)&((MatchMakerOmniLobbyData *)auStack_18268)->m_playerStatusList +
-                 0x1908U));
+          puVar6 = *(undefined1 **)(puVar6 + 8);
+        } while (puVar6 != (undefined1 *)
+                           ((longlong)
+                            &((MatchMakerOmniLobbyData *)auStack_18268)->m_playerStatusList +
+                           0x1908U));
       }
       ParseLobbyBackendDoc
                 (this,(this->m_lobbyDocuments).m_backendDoc,(MatchMakerOmniLobbyData *)auStack_18268
@@ -12773,51 +12784,49 @@ joined_r0x000140e166de:
                          0x1a13,ASSERT_TYPE_ASSERT,"(lobbyData.m_lobbyid == m_lobbyData.m_lobbyid)",
                          "%s");
     }
-    auStack_18268._11744_8_ = puVar10;
-    if (puVar10 !=
-        (undefined1 *)
-        ((longlong)&((MatchMakerOmniLobbyData *)auStack_18268)->m_playerStatusList + 0x1908U)) {
+    auStack_18268._11744_8_ = puVar6;
+    if (puVar6 != (undefined1 *)
+                  ((longlong)&((MatchMakerOmniLobbyData *)auStack_18268)->m_playerStatusList +
+                  0x1908U)) {
       do {
         if (plVar1 == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        if (puVar10 == (undefined1 *)0x0) {
+        if (puVar6 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        bVar4 = XUID::operator==(&(plVar1->m_data).m_userId,(XUID *)(puVar10 + 0x10));
-        if (bVar4) {
-          if (puVar10 !=
-              (undefined1 *)
-              ((longlong)&((MatchMakerOmniLobbyData *)auStack_18268)->m_playerStatusList + 0x1908U))
-          {
+        bVar2 = XUID::operator==(&(plVar1->m_data).m_userId,(XUID *)(puVar6 + 0x10));
+        if (bVar2) {
+          if (puVar6 != (undefined1 *)
+                        ((longlong)&((MatchMakerOmniLobbyData *)auStack_18268)->m_playerStatusList +
+                        0x1908U)) {
             if (plVar1 == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",
                                  0x6d,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
             }
             plVar1 = (list_node<OnlineMatchmakerOmniscient::Player> *)plVar1->_padding_;
-            puVar10 = (undefined1 *)auStack_18268._11744_8_;
+            puVar6 = (undefined1 *)auStack_18268._11744_8_;
             goto joined_r0x000140e166de;
           }
           break;
         }
-        if (puVar10 == (undefined1 *)0x0) {
+        if (puVar6 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x6d,
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
-        puVar10 = *(undefined1 **)(puVar10 + 8);
-      } while (puVar10 !=
-               (undefined1 *)
-               ((longlong)&((MatchMakerOmniLobbyData *)auStack_18268)->m_playerStatusList + 0x1908U)
-              );
+        puVar6 = *(undefined1 **)(puVar6 + 8);
+      } while (puVar6 != (undefined1 *)
+                         ((longlong)&((MatchMakerOmniLobbyData *)auStack_18268)->m_playerStatusList
+                         + 0x1908U));
     }
-    pcVar2 = (this->m_lobbyDocuments).m_hostDoc;
-    pcVar3 = (this->m_lobbyDocuments).m_backendDoc;
+    hostDoc = (this->m_lobbyDocuments).m_hostDoc;
+    backendDoc = (this->m_lobbyDocuments).m_backendDoc;
     if (plVar1 == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
@@ -12829,13 +12838,13 @@ joined_r0x000140e166de:
     local_40 = "eWONT_CONNECT";
     local_38 = "eREADY_TO_REMOVE";
     XUID::ToString(&(plVar1->m_data).m_userId);
-    pcVar8 = va(
-               "{\"status\":\"we have a player that Demonware doesn\'t know about\",\"info\":\"uid:%s qms:%s cms%s\""
-               );
-    Log(this,"UpdatedLobbyDocumentsBecomeHost",pcVar8,pcVar3,pcVar2,0);
-    lVar9 = ErasePlayer(this,alStack_18278);
-    plVar1 = (list_node<OnlineMatchmakerOmniscient::Player> *)(lVar9.mp_node)->_padding_;
-    puVar10 = (undefined1 *)auStack_18268._11744_8_;
+    msg_string = ::va(
+                     "{\"status\":\"we have a player that Demonware doesn\'t know about\",\"info\":\"uid:%s qms:%s cms%s\""
+                     );
+    Log(this,"UpdatedLobbyDocumentsBecomeHost",msg_string,backendDoc,hostDoc,0);
+    lVar5 = ErasePlayer(this,alStack_18278);
+    plVar1 = (list_node<OnlineMatchmakerOmniscient::Player> *)(lVar5.mp_node)->_padding_;
+    puVar6 = (undefined1 *)auStack_18268._11744_8_;
   } while( true );
 }
 
@@ -12848,8 +12857,8 @@ joined_r0x000140e166de:
 
 void __thiscall
 OnlineMatchmakerOmniscient::UpdateLobbyDocument
-          (OnlineMatchmakerOmniscient *this,ulong64 param_1,ulong64 param_2,char *param_3,
-          uint param_4,char *param_5,uint param_6)
+          (OnlineMatchmakerOmniscient *this,ulong64 lobbyId,ulong64 updateId,char *lobbyHostDoc,
+          uint lobbyHostDocLength,char *lobbyBackendDoc,uint lobbyBackendDocLength)
 
 {
   undefined8 uVar1;
@@ -12858,7 +12867,7 @@ OnlineMatchmakerOmniscient::UpdateLobbyDocument
   OnlineTimeSeriesLog *this_00;
   XNADDR *pXVar4;
   XNADDR *pXVar5;
-  char *pcVar6;
+  char *msg_string;
   undefined1 auStackY_182a8 [32];
   undefined1 auStack_18258 [11752];
   undefined1 auStack_15470 [6424];
@@ -12884,10 +12893,10 @@ OnlineMatchmakerOmniscient::UpdateLobbyDocument
   Com_Printf(0x19,"[MM] %s - lobby host doc = \"%s\"\n");
   this_00 = OnlineTimeSeriesLog::Get();
   OnlineTimeSeriesLog::WriteEventCounter(this_00,"event.updatelobbydocument.received.count",1);
-  if ((this->m_lobbyData).m_lobbyid == param_1) {
+  if ((this->m_lobbyData).m_lobbyid == lobbyId) {
     MatchMakerOmniLobbyData::MatchMakerOmniLobbyData((MatchMakerOmniLobbyData *)auStack_18258);
-    ParseLobbyHostDoc(this,param_3,(MatchMakerOmniLobbyData *)auStack_18258);
-    ParseLobbyBackendDoc(this,param_5,(MatchMakerOmniLobbyData *)auStack_18258);
+    ParseLobbyHostDoc(this,lobbyHostDoc,(MatchMakerOmniLobbyData *)auStack_18258);
+    ParseLobbyBackendDoc(this,lobbyBackendDoc,(MatchMakerOmniLobbyData *)auStack_18258);
     if ((undefined1 *)auStack_13b58._6416_8_ != auStack_18258 + 0x6008) {
       do {
         auStack_13b58._6416_8_ = *(longlong *)(auStack_13b58._6416_8_ + 8);
@@ -12913,7 +12922,7 @@ OnlineMatchmakerOmniscient::UpdateLobbyDocument
     }
     if ((this->m_lobbyData).m_dwTimestampOfLastUpdate < local_9d00) {
       (this->m_lobbyData).m_dwTimestampOfLastUpdate = local_9d00;
-      (this->m_lobbyData).m_updateId = param_2;
+      (this->m_lobbyData).m_updateId = updateId;
       (this->m_lobbyData).m_hostUID = auStack_18258._40_8_;
       Core_strcpy((this->m_lobbyData).m_hostAddressBase64,0x71,auStack_18258 + 0x30);
       pXVar4 = XSESSION_INFO::GetAddress((XSESSION_INFO *)(auStack_18258 + 0xa1));
@@ -12950,8 +12959,8 @@ OnlineMatchmakerOmniscient::UpdateLobbyDocument
       (this->m_lobbyData).m_dvarOverrideCount = local_58;
       memcpy((this->m_lobbyData).m_dcPrefs.m_dataCenterPreferences,auStack_18258 + 0xe580,0x1000);
       (this->m_lobbyData).m_dcPrefs.m_numDataCenterPreferences = local_8cd8;
-      pcVar6 = va("\"update_id\":%zu");
-      Log(this,"UpdateLobbyDocument",pcVar6,param_5,param_3,0);
+      msg_string = ::va("\"update_id\":%zu");
+      Log(this,"UpdateLobbyDocument",msg_string,lobbyBackendDoc,lobbyHostDoc,0);
       ReconcileExpectedPlayers(this,(fixed_list<XUID,200,0> *)(auStack_18258 + 0x1f8));
       UpdateTeamAssignments(this,(fixed_list<PlayerValue<int>,200,0> *)(auStack_18258 + 0x2de8));
       UpdateSquadAssignments(this,(fixed_list<PlayerValue<int>,200,0> *)(auStack_18258 + 0x4700));
@@ -12988,7 +12997,7 @@ OnlineMatchmakerOmniscient::UpdateLobbyDocument
 
 void __thiscall
 OnlineMatchmakerOmniscient::SearchStatusUpdate
-          (OnlineMatchmakerOmniscient *this,ulong64 param_1,char *param_2,uint param_3)
+          (OnlineMatchmakerOmniscient *this,ulong64 mmid,char *statusJSON,uint jsonSize)
 
 {
   bool bVar1;
@@ -12996,8 +13005,8 @@ OnlineMatchmakerOmniscient::SearchStatusUpdate
   bool bVar3;
   bool bVar4;
   bool bVar5;
-  char *pcVar6;
-  uint uVar7;
+  char *msg_string;
+  uint index;
   bool local_e8 [4];
   int local_e4 [3];
   bdJSONDeserializer local_d8;
@@ -13008,10 +13017,10 @@ OnlineMatchmakerOmniscient::SearchStatusUpdate
   bdJSONDeserializer local_50;
   
   local_98 = 0xfffffffffffffffe;
-  pcVar6 = va("\"status\":\"received update =\"%s\"");
-  Log(this,"SearchStatusUpdate",pcVar6,(char *)0x0,(char *)0x0,0);
+  msg_string = ::va("\"status\":\"received update =\"%s\"");
+  Log(this,"SearchStatusUpdate",msg_string,(char *)0x0,(char *)0x0,0);
   bdJSONDeserializer::bdJSONDeserializer(&local_50);
-  bVar1 = bdJSONDeserializer::parse(&local_50,param_2);
+  bVar1 = bdJSONDeserializer::parse(&local_50,statusJSON);
   if (bVar1) {
     bdJSONDeserializer::bdJSONDeserializer(&local_70);
     bVar2 = bdJSONDeserializer::getObject(&local_50,"filter_keys",&local_70);
@@ -13024,12 +13033,12 @@ OnlineMatchmakerOmniscient::SearchStatusUpdate
         bdJSONDeserializer::bdJSONDeserializer(&local_b8);
         bVar1 = bdJSONDeserializer::getArray(&local_90,&local_b8);
         if (bVar1) {
-          uVar7 = 0;
+          index = 0;
           bVar2 = true;
           if (local_b8.m_count != 0) {
             do {
               bdJSONDeserializer::bdJSONDeserializer(&local_d8);
-              bVar3 = bdJSONDeserializer::getArray(&local_b8,uVar7,&local_d8);
+              bVar3 = bdJSONDeserializer::getArray(&local_b8,index,&local_d8);
               bVar1 = false;
               if ((bVar2 & bVar3) != 0) {
                 local_e8[0] = false;
@@ -13041,9 +13050,9 @@ OnlineMatchmakerOmniscient::SearchStatusUpdate
                 bVar1 = (bool)(bVar2 & bVar3 & bVar4 & bVar5 & bVar1);
               }
               bdJSONDeserializer::~bdJSONDeserializer(&local_d8);
-              uVar7 = uVar7 + 1;
+              index = index + 1;
               bVar2 = bVar1;
-            } while (uVar7 < local_b8.m_count);
+            } while (index < local_b8.m_count);
           }
         }
         bdJSONDeserializer::~bdJSONDeserializer(&local_b8);
@@ -13079,20 +13088,20 @@ LAB_140e0d0f4:
 
 void __thiscall
 OnlineMatchmakerOmniscient::GetHostInfoForLobbyComplete
-          (OnlineMatchmakerOmniscient *this,GenericTask *param_1,eTaskManagerTaskState param_2)
+          (OnlineMatchmakerOmniscient *this,GenericTask *task,eTaskManagerTaskState state)
 
 {
   longlong lVar1;
   bool bVar2;
-  bdLobbyErrorCode bVar3;
-  uint uVar4;
-  XNADDR *pXVar5;
-  XSECURITY_INFO *pXVar6;
-  char *pcVar7;
+  bdLobbyErrorCode code;
+  uint uVar3;
+  XNADDR *pXVar4;
+  XSECURITY_INFO *security;
+  char *pcVar5;
+  ulong64 uVar6;
+  ulong64 uVar7;
   ulong64 uVar8;
-  ulong64 uVar9;
-  ulong64 uVar10;
-  GetHostInfoForLobbyResult GVar11;
+  GetHostInfoForLobbyResult GVar9;
   undefined1 auStackY_18428 [32];
   ulong64 uStack_183f8;
   bdJSONDeserializer bStack_183f0;
@@ -13108,28 +13117,28 @@ OnlineMatchmakerOmniscient::GetHostInfoForLobbyComplete
   local_30 = 0x140e0097b;
   uStack_183b0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_18428;
-  if (param_1 == (GenericTask *)0x0) {
+  if (task == (GenericTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x1afa,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_1->m_appData == (void *)0x0) {
+  if (task->m_appData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x1afb,
                        ASSERT_TYPE_ASSERT,"(task->m_appData)","%s");
   }
   MatchMakerOmniLobbyData::MatchMakerOmniLobbyData(&MStack_18388);
-  if (param_2 != TASKSTATE_SUCCESS) {
-    GVar11 = FAILED_CALL_FAILED;
-    bVar3 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-    dwLobbyErrorCodeToString(bVar3,(char *)local_178,0x40);
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+  if (state != TASKSTATE_SUCCESS) {
+    GVar9 = FAILED_CALL_FAILED;
+    code = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
+    dwLobbyErrorCodeToString(code,(char *)local_178,0x40);
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
     Com_PrintError(0x19,"[MM] %s : Demonware failure. Error code = %s (%d) (%zu).\n");
     goto LAB_140e00d8c;
   }
   bdJSONDeserializer::bdJSONDeserializer(&bStack_183f0);
   uStack_183f8 = 0;
-  GVar11 = DOC_PARSE_FAILED;
+  GVar9 = DOC_PARSE_FAILED;
   bVar2 = bdJSONDeserializer::parse
                     (&bStack_183f0,s_getHostInfoForLobbyTask.m_lobbyDocument.m_hostDoc);
   if (bVar2) {
@@ -13139,23 +13148,23 @@ OnlineMatchmakerOmniscient::GetHostInfoForLobbyComplete
       bVar2 = bdJSONDeserializer::getString
                         (local_178,"host_address",MStack_18388.m_hostAddressBase64,0x71);
       if (!bVar2) {
-        pcVar7 = "[MM] %s Could not find field host_address\n";
+        pcVar5 = "[MM] %s Could not find field host_address\n";
         goto LAB_140e00d49;
       }
-      uVar9 = 0xffffffffffffffff;
-      uVar10 = 0xffffffffffffffff;
+      uVar7 = 0xffffffffffffffff;
+      uVar8 = 0xffffffffffffffff;
       do {
-        uVar8 = uVar10 + 1;
-        lVar1 = uVar10 + 1;
-        uVar10 = uVar8;
+        uVar6 = uVar8 + 1;
+        lVar1 = uVar8 + 1;
+        uVar8 = uVar6;
       } while (MStack_18388.m_hostAddressBase64[lVar1] != '\0');
-      pXVar5 = XSESSION_INFO::GetAddress(&MStack_18388.m_hostAddress);
-      uVar4 = truncate_cast<unsigned_int,unsigned___int64>(uVar8);
-      bdBase64::decode(MStack_18388.m_hostAddressBase64,uVar4,(schar *)pXVar5,0x54);
+      pXVar4 = XSESSION_INFO::GetAddress(&MStack_18388.m_hostAddress);
+      uVar3 = truncate_cast<unsigned_int,unsigned___int64>(uVar6);
+      bdBase64::decode(MStack_18388.m_hostAddressBase64,uVar3,(schar *)pXVar4,0x54);
       bVar2 = bdJSONDeserializer::parse
                         (&bStack_183f0,s_getHostInfoForLobbyTask.m_lobbyDocument.m_backendDoc);
       if (!bVar2) {
-        pcVar7 = "[MM] %s Could not parse backend doc\n";
+        pcVar5 = "[MM] %s Could not parse backend doc\n";
         goto LAB_140e00d49;
       }
       bdJSONDeserializer::bdJSONDeserializer(&bStack_183d0);
@@ -13169,53 +13178,53 @@ OnlineMatchmakerOmniscient::GetHostInfoForLobbyComplete
         }
         bVar2 = bdJSONDeserializer::getObject(&bStack_183f0,"dtls",&bStack_183d0);
         if (!bVar2) {
-          pcVar7 = "[MM] %s Could not find field dtls\n";
+          pcVar5 = "[MM] %s Could not find field dtls\n";
           goto LAB_140e00d12;
         }
         bVar2 = bdJSONDeserializer::getString(&bStack_183d0,"security_id",local_138,0x100);
         if (!bVar2) {
-          pcVar7 = "[MM] %s Could not find field security_id\n";
+          pcVar5 = "[MM] %s Could not find field security_id\n";
           goto LAB_140e00d12;
         }
-        uVar10 = 0xffffffffffffffff;
+        uVar8 = 0xffffffffffffffff;
         do {
-          uVar8 = uVar10 + 1;
-          lVar1 = uVar10 + 1;
-          uVar10 = uVar8;
+          uVar6 = uVar8 + 1;
+          lVar1 = uVar8 + 1;
+          uVar8 = uVar6;
         } while (local_138[lVar1] != '\0');
-        uVar4 = truncate_cast<unsigned_int,unsigned___int64>(uVar8);
-        bdBase64::decode(local_138,uVar4,(schar *)&MStack_18388.m_keyId,8);
+        uVar3 = truncate_cast<unsigned_int,unsigned___int64>(uVar6);
+        bdBase64::decode(local_138,uVar3,(schar *)&MStack_18388.m_keyId,8);
         bVar2 = bdJSONDeserializer::getString(&bStack_183d0,"security_key",local_138,0x100);
         if (!bVar2) {
-          pcVar7 = "[MM] %s Could not find field security_key\n";
+          pcVar5 = "[MM] %s Could not find field security_key\n";
           goto LAB_140e00d12;
         }
         do {
-          uVar10 = uVar9 + 1;
-          lVar1 = uVar9 + 1;
-          uVar9 = uVar10;
+          uVar8 = uVar7 + 1;
+          lVar1 = uVar7 + 1;
+          uVar7 = uVar8;
         } while (local_138[lVar1] != '\0');
-        uVar4 = truncate_cast<unsigned_int,unsigned___int64>(uVar10);
-        bdBase64::decode(local_138,uVar4,(schar *)&MStack_18388.m_key,0x10);
-        GVar11 = SUCCESS;
-        pXVar5 = XSESSION_INFO::GetAddress(&MStack_18388.m_hostAddress);
-        pXVar6 = XSECURITY_INFO::XSECURITY_INFO
-                           (&XStack_183a8,&MStack_18388.m_keyId,&MStack_18388.m_key);
-        XSESSION_INFO::Set(&MStack_18388.m_hostAddress,pXVar6,pXVar5);
+        uVar3 = truncate_cast<unsigned_int,unsigned___int64>(uVar8);
+        bdBase64::decode(local_138,uVar3,(schar *)&MStack_18388.m_key,0x10);
+        GVar9 = SUCCESS;
+        pXVar4 = XSESSION_INFO::GetAddress(&MStack_18388.m_hostAddress);
+        security = XSECURITY_INFO::XSECURITY_INFO
+                             (&XStack_183a8,&MStack_18388.m_keyId,&MStack_18388.m_key);
+        XSESSION_INFO::Set(&MStack_18388.m_hostAddress,security,pXVar4);
         bdSecurityKey::~bdSecurityKey(&XStack_183a8.m_key);
         bdSecurityID::~bdSecurityID(&XStack_183a8.m_id);
       }
       else {
-        pcVar7 = "[MM] %s Could not find field lobby_id\n";
+        pcVar5 = "[MM] %s Could not find field lobby_id\n";
 LAB_140e00d12:
-        Com_PrintError(0x19,pcVar7);
+        Com_PrintError(0x19,pcVar5);
       }
       bdJSONDeserializer::~bdJSONDeserializer(&bStack_183d0);
     }
     else {
-      pcVar7 = "[MM] %s Could not find field listen_server\n";
+      pcVar5 = "[MM] %s Could not find field listen_server\n";
 LAB_140e00d49:
-      Com_PrintError(0x19,pcVar7);
+      Com_PrintError(0x19,pcVar5);
     }
     bdJSONDeserializer::~bdJSONDeserializer(local_178);
   }
@@ -13227,7 +13236,7 @@ LAB_140e00d8c:
   if (s_getHostInfoForLobbyTask.callback !=
       (_func___cdecl_void_int_GetHostInfoForLobbyResult_XSESSION_INFO_ptr_ulong64 *)0x0) {
     (*s_getHostInfoForLobbyTask.callback)
-              (param_1->m_controllerIndex,GVar11,&MStack_18388.m_hostAddress,
+              (task->m_controllerIndex,GVar9,&MStack_18388.m_hostAddress,
                s_getHostInfoForLobbyTask.m_lobbyId);
     s_getHostInfoForLobbyTask.m_isInUse = false;
     s_getHostInfoForLobbyTask.m_lobbyId = 0;
@@ -13246,21 +13255,21 @@ LAB_140e00d8c:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl staticGetHostInfoForLobbyComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl staticGetHostInfoForLobbyComplete(GenericTask *task,eTaskManagerTaskState state)
 
 {
-  if (param_1 == (GenericTask *)0x0) {
+  if (task == (GenericTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x1b70,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_1->m_appData == (void *)0x0) {
+  if (task->m_appData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x1b71,
                        ASSERT_TYPE_ASSERT,"(task->m_appData)","%s");
   }
-  if (param_1->m_appData != (OnlineMatchmakerOmniscient *)0x0) {
-    OnlineMatchmakerOmniscient::GetHostInfoForLobbyComplete(param_1->m_appData,param_1,param_2);
+  if (task->m_appData != (OnlineMatchmakerOmniscient *)0x0) {
+    OnlineMatchmakerOmniscient::GetHostInfoForLobbyComplete(task->m_appData,task,state);
   }
   return;
 }
@@ -13275,8 +13284,8 @@ void __cdecl staticGetHostInfoForLobbyComplete(GenericTask *param_1,eTaskManager
 
 bool __thiscall
 OnlineMatchmakerOmniscient::GetHostInfoForLobby
-          (OnlineMatchmakerOmniscient *this,int param_1,ulong64 param_2,
-          _func___cdecl_void_int_GetHostInfoForLobbyResult_XSESSION_INFO_ptr_ulong64 *param_3)
+          (OnlineMatchmakerOmniscient *this,int controllerIndex,ulong64 lobbyid,
+          _func___cdecl_void_int_GetHostInfoForLobbyResult_XSESSION_INFO_ptr_ulong64 *callback)
 
 {
   longlong *plVar1;
@@ -13311,23 +13320,23 @@ OnlineMatchmakerOmniscient::GetHostInfoForLobby
   local_88.m_localTaskId = 0;
   local_88.m_task = (GenericTask *)0x0;
   if (!s_getHostInfoForLobbyTask.m_isInUse) {
-    if (param_2 == 0) {
+    if (lobbyid == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",
                          0x1b84,ASSERT_TYPE_ASSERT,"(lobbyid)","%s");
     }
-    if (param_3 == (_func___cdecl_void_int_GetHostInfoForLobbyResult_XSESSION_INFO_ptr_ulong64 *)0x0
-       ) {
+    if (callback ==
+        (_func___cdecl_void_int_GetHostInfoForLobbyResult_XSESSION_INFO_ptr_ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",
                          0x1b85,ASSERT_TYPE_ASSERT,"(callback)","%s");
     }
-    s_getHostInfoForLobbyTask.m_lobbyId = param_2;
-    s_getHostInfoForLobbyTask.callback = param_3;
+    s_getHostInfoForLobbyTask.m_lobbyId = lobbyid;
+    s_getHostInfoForLobbyTask.callback = callback;
     this_00 = DWServicesAccess::GetInstance();
     this_01 = DWServicesAccess::GetAsyncMatchmaking(this_00,this->m_controllerIndex);
     bVar6 = DWAsyncMatchMaking::getLobbyDocuments
-                      (this_01,(ulong64)&local_98,(bdLobbyDocuments *)param_2);
+                      (this_01,(ulong64)&local_98,(bdLobbyDocuments *)lobbyid);
     if (bVar6.m_ptr != (bdRemoteTask *)(local_68 + 0x20)) {
       if ((bdRemoteTask *)local_68._32_8_ != (bdRemoteTask *)0x0) {
         LOCK();
@@ -13358,7 +13367,7 @@ OnlineMatchmakerOmniscient::GetHostInfoForLobby
       }
     }
     local_40 = staticGetHostInfoForLobbyComplete;
-    local_68._0_4_ = param_1;
+    local_68._0_4_ = controllerIndex;
     local_68._8_8_ = this;
     if ((bdRemoteTask *)local_68._32_8_ != (bdRemoteTask *)0x0) {
       this_02 = TaskManager::GetInstance();
@@ -13403,10 +13412,10 @@ LAB_140e00839:
 
 bool __thiscall
 OnlineAsyncMatchmakingEventHandler::Init
-          (OnlineAsyncMatchmakingEventHandler *this,OnlineMatchmakerOmniscient *param_1)
+          (OnlineAsyncMatchmakingEventHandler *this,OnlineMatchmakerOmniscient *matchmaker)
 
 {
-  this->m_matchmaker = param_1;
+  this->m_matchmaker = matchmaker;
   return true;
 }
 
@@ -13425,18 +13434,18 @@ void __thiscall OnlineAsyncMatchmakingEventHandler::Reset(OnlineAsyncMatchmaking
 
 void __thiscall
 OnlineAsyncMatchmakingEventHandler::msgQoSHosts
-          (OnlineAsyncMatchmakingEventHandler *this,ulong64 param_1,
-          bdArray<bdQoSRemoteAddr> *param_2,ushort param_3)
+          (OnlineAsyncMatchmakingEventHandler *this,ulong64 transactionID,
+          bdArray<bdQoSRemoteAddr> *qosHosts,ushort numProbes)
 
 {
-  if (param_2 == (bdArray<bdQoSRemoteAddr> *)0x0) {
+  if (qosHosts == (bdArray<bdQoSRemoteAddr> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x1bab,
                        ASSERT_TYPE_ASSERT,"(qosHosts)","%s");
   }
   Com_Printf(0x19,"[MM] %s - being asked to qos %d hosts\n");
   if (this->m_matchmaker != (OnlineMatchmakerOmniscient *)0x0) {
-    OnlineMatchmakerOmniscient::QosHosts(this->m_matchmaker,param_1,param_2,param_3);
+    OnlineMatchmakerOmniscient::QosHosts(this->m_matchmaker,transactionID,qosHosts,numProbes);
   }
   return;
 }
@@ -13446,14 +13455,15 @@ OnlineAsyncMatchmakingEventHandler::msgQoSHosts
 
 void __thiscall
 OnlineAsyncMatchmakingEventHandler::msgJoinLobby
-          (OnlineAsyncMatchmakingEventHandler *this,ulong64 param_1,ulong64 param_2,char *param_3,
-          uint param_4,char *param_5,uint param_6)
+          (OnlineAsyncMatchmakingEventHandler *this,ulong64 mmID,ulong64 lobbyID,char *lobbyHostDoc,
+          uint lobbyHostDocLength,char *lobbyBackendDoc,uint lobbyBackendDocLength)
 
 {
   Com_Printf(0x19,"[MM] %s - received join lobby event\n");
   if (this->m_matchmaker != (OnlineMatchmakerOmniscient *)0x0) {
     OnlineMatchmakerOmniscient::JoinLobby
-              (this->m_matchmaker,param_1,param_2,param_3,param_4,param_5,param_6);
+              (this->m_matchmaker,mmID,lobbyID,lobbyHostDoc,lobbyHostDocLength,lobbyBackendDoc,
+               lobbyBackendDocLength);
   }
   return;
 }
@@ -13463,7 +13473,7 @@ OnlineAsyncMatchmakingEventHandler::msgJoinLobby
 
 void __thiscall
 OnlineAsyncMatchmakingEventHandler::msgLobbyDisbanded
-          (OnlineAsyncMatchmakingEventHandler *this,ulong64 param_1)
+          (OnlineAsyncMatchmakingEventHandler *this,ulong64 lobbyID)
 
 {
   return;
@@ -13479,7 +13489,7 @@ OnlineAsyncMatchmakingEventHandler::msgLobbyDisbanded
 
 void __thiscall
 OnlineAsyncMatchmakingEventHandler::msgLobbyDisbanded
-          (OnlineAsyncMatchmakingEventHandler *this,ulong64 param_1,LobbyDisbandedReason param_2)
+          (OnlineAsyncMatchmakingEventHandler *this,ulong64 lobbyID,LobbyDisbandedReason reason)
 
 {
   OnlineMatchmakerOmniscient *this_00;
@@ -13492,7 +13502,7 @@ OnlineAsyncMatchmakingEventHandler::msgLobbyDisbanded
   Com_Printf(0x20019,"[MM] %s - received lobby disbanded event with reason %d\n");
   this_00 = this->m_matchmaker;
   if (this_00 != (OnlineMatchmakerOmniscient *)0x0) {
-    if ((this_00->m_lobbyData).m_lobbyid == param_1) {
+    if ((this_00->m_lobbyData).m_lobbyid == lobbyID) {
       this_01 = OnlineTimeSeriesLog::Get();
       OnlineTimeSeriesLog::WriteEventCounter(this_01,"event.lobbydisbanded.received.count",1);
       OnlineMatchmakerTelemetry::DisbandLobby(&this_00->m_telemetry);
@@ -13539,8 +13549,9 @@ LAB_140df9a46:
 
 void __thiscall
 OnlineAsyncMatchmakingEventHandler::msgMergeIntoLobby
-          (OnlineAsyncMatchmakingEventHandler *this,ulong64 param_1,ulong64 param_2,ulong64 param_3,
-          char *param_4,uint param_5,char *param_6,uint param_7)
+          (OnlineAsyncMatchmakingEventHandler *this,ulong64 mmID,ulong64 sourceLobbyID,
+          ulong64 destinationLobbyID,char *lobbyHostDoc,uint lobbyHostDocLength,
+          char *lobbyBackendDoc,uint lobbyBackendDocLength)
 
 {
   OnlineMatchmakerOmniscient *this_00;
@@ -13548,8 +13559,10 @@ OnlineAsyncMatchmakingEventHandler::msgMergeIntoLobby
   Com_Printf(0x19,"[MM] %s - received lobby merge\n");
   this_00 = this->m_matchmaker;
   if ((this_00 != (OnlineMatchmakerOmniscient *)0x0) &&
-     ((this_00->m_lobbyData).m_lobbyid == param_2)) {
-    OnlineMatchmakerOmniscient::JoinLobby(this_00,param_1,param_3,param_4,param_5,param_6,param_7);
+     ((this_00->m_lobbyData).m_lobbyid == sourceLobbyID)) {
+    OnlineMatchmakerOmniscient::JoinLobby
+              (this_00,mmID,destinationLobbyID,lobbyHostDoc,lobbyHostDocLength,lobbyBackendDoc,
+               lobbyBackendDocLength);
     OnlineMatchmakerTelemetry::LobbyMerge(&this_00->m_telemetry);
   }
   return;
@@ -13560,12 +13573,14 @@ OnlineAsyncMatchmakingEventHandler::msgMergeIntoLobby
 
 void __thiscall
 OnlineAsyncMatchmakingEventHandler::msgMatchMakingSearchStatus
-          (OnlineAsyncMatchmakingEventHandler *this,ulong64 param_1,char *param_2,uint param_3)
+          (OnlineAsyncMatchmakingEventHandler *this,ulong64 mmID,char *matchMakingSearchStatus,
+          uint statusBufferSize)
 
 {
   Com_Printf(0x19,"[MM] %s - received matchmaking search status\n");
   if (this->m_matchmaker != (OnlineMatchmakerOmniscient *)0x0) {
-    OnlineMatchmakerOmniscient::SearchStatusUpdate(this->m_matchmaker,param_1,param_2,param_3);
+    OnlineMatchmakerOmniscient::SearchStatusUpdate
+              (this->m_matchmaker,mmID,matchMakingSearchStatus,statusBufferSize);
   }
   return;
 }
@@ -13575,7 +13590,7 @@ OnlineAsyncMatchmakingEventHandler::msgMatchMakingSearchStatus
 
 void __thiscall
 OnlineAsyncMatchmakingEventHandler::msgLobbyNotFound
-          (OnlineAsyncMatchmakingEventHandler *this,ulong64 param_1,LobbyNotFoundCause param_2)
+          (OnlineAsyncMatchmakingEventHandler *this,ulong64 mmID,LobbyNotFoundCause cause)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000140df9c3a. Too many branches */
@@ -13589,13 +13604,13 @@ OnlineAsyncMatchmakingEventHandler::msgLobbyNotFound
 
 void __thiscall
 OnlineAsyncMatchmakingEventHandler::msgLobbyNotFound
-          (OnlineAsyncMatchmakingEventHandler *this,ulong64 param_1,LobbyNotFoundCause param_2,
-          char *param_3)
+          (OnlineAsyncMatchmakingEventHandler *this,ulong64 mmID,LobbyNotFoundCause cause,
+          char *optimizerErrorMessage)
 
 {
   Com_Printf(0x19,"[MM] %s - lobby not found event, cause %i, optimizer error message \"%s\"\n");
   if (this->m_matchmaker != (OnlineMatchmakerOmniscient *)0x0) {
-    OnlineMatchmakerOmniscient::LobbyNotFound(this->m_matchmaker,param_1,param_2,param_3);
+    OnlineMatchmakerOmniscient::LobbyNotFound(this->m_matchmaker,mmID,cause,optimizerErrorMessage);
   }
   return;
 }
@@ -13605,14 +13620,16 @@ OnlineAsyncMatchmakingEventHandler::msgLobbyNotFound
 
 void __thiscall
 OnlineAsyncMatchmakingEventHandler::msgCreateNewLobby
-          (OnlineAsyncMatchmakingEventHandler *this,ulong64 param_1,ulong64 param_2,ulong64 param_3,
-          char *param_4,uint param_5,char *param_6,uint param_7)
+          (OnlineAsyncMatchmakingEventHandler *this,ulong64 mmID,ulong64 lobbyID,ulong64 updateID,
+          char *lobbyHostDoc,uint lobbyHostDocLength,char *lobbyBackendDoc,
+          uint lobbyBackendDocLength)
 
 {
   Com_Printf(0x19,"[MM] %s - we\'ve been told to create a lobby\n");
   if (this->m_matchmaker != (OnlineMatchmakerOmniscient *)0x0) {
     OnlineMatchmakerOmniscient::CreateNewLobby
-              (this->m_matchmaker,param_1,param_2,param_3,param_4,param_5,param_6,param_7);
+              (this->m_matchmaker,mmID,lobbyID,updateID,lobbyHostDoc,lobbyHostDocLength,
+               lobbyBackendDoc,lobbyBackendDocLength);
   }
   return;
 }
@@ -13622,14 +13639,16 @@ OnlineAsyncMatchmakingEventHandler::msgCreateNewLobby
 
 void __thiscall
 OnlineAsyncMatchmakingEventHandler::msgUpdateLobbyDocument
-          (OnlineAsyncMatchmakingEventHandler *this,ulong64 param_1,ulong64 param_2,char *param_3,
-          uint param_4,char *param_5,uint param_6)
+          (OnlineAsyncMatchmakingEventHandler *this,ulong64 lobbyID,ulong64 updateID,
+          char *lobbyHostDoc,uint lobbyHostDocLength,char *lobbyBackendDoc,
+          uint lobbyBackendDocLength)
 
 {
   Com_Printf(0x19,"[MM] %s - lobby doc has been updated\n");
   if (this->m_matchmaker != (OnlineMatchmakerOmniscient *)0x0) {
     OnlineMatchmakerOmniscient::UpdateLobbyDocument
-              (this->m_matchmaker,param_1,param_2,param_3,param_4,param_5,param_6);
+              (this->m_matchmaker,lobbyID,updateID,lobbyHostDoc,lobbyHostDocLength,lobbyBackendDoc,
+               lobbyBackendDocLength);
   }
   return;
 }
@@ -13639,7 +13658,8 @@ OnlineAsyncMatchmakingEventHandler::msgUpdateLobbyDocument
 
 void __thiscall
 OnlineAsyncMatchmakingEventHandler::msgExpectGame
-          (OnlineAsyncMatchmakingEventHandler *this,ulong64 param_1,char *param_2,uint param_3)
+          (OnlineAsyncMatchmakingEventHandler *this,ulong64 lobbyID,char *lobbyBackendDoc,
+          uint lobbyBackendDocLength)
 
 {
   Com_Printf(0x20019,"[MM] %s - received lobby backend doc:\n%s\n");
@@ -13651,7 +13671,8 @@ OnlineAsyncMatchmakingEventHandler::msgExpectGame
 
 void __thiscall
 OnlineAsyncMatchmakingEventHandler::msgJoinTournament
-          (OnlineAsyncMatchmakingEventHandler *this,ulong64 param_1,char *param_2,uint param_3)
+          (OnlineAsyncMatchmakingEventHandler *this,ulong64 mmID,char *tournamentState,
+          uint tournamentStateLength)
 
 {
   bool bVar1;
@@ -13661,14 +13682,14 @@ OnlineAsyncMatchmakingEventHandler::msgJoinTournament
   Com_Printf(0x19,"[MM] %s - \n%lu\n%s\n");
   if (this->m_matchmaker != (OnlineMatchmakerOmniscient *)0x0) {
     bdJSONDeserializer::bdJSONDeserializer(&local_30);
-    bdJSONDeserializer::parse(&local_30,param_2);
+    bdJSONDeserializer::parse(&local_30,tournamentState);
     bVar1 = bdJSONDeserializer::getUInt64(&local_30,"tournamentID",&local_res8);
     if (bVar1) {
       (this->m_matchmaker->m_lobbyData).m_tournamentID = local_res8;
     }
     bdJSONDeserializer::~bdJSONDeserializer(&local_30);
   }
-  OnlineTournament_OnJoinTournament(param_1,param_2,param_3);
+  OnlineTournament_OnJoinTournament(mmID,tournamentState,tournamentStateLength);
   return;
 }
 
@@ -13677,11 +13698,12 @@ OnlineAsyncMatchmakingEventHandler::msgJoinTournament
 
 void __thiscall
 OnlineAsyncMatchmakingEventHandler::msgUpdateTournament
-          (OnlineAsyncMatchmakingEventHandler *this,char *param_1,uint param_2)
+          (OnlineAsyncMatchmakingEventHandler *this,char *tournamentState,uint tournamentStateLength
+          )
 
 {
   Com_Printf(0x19,"[MM] %s - \n%s\n");
-  OnlineTournament_OnUpdateTournament(param_1,param_2);
+  OnlineTournament_OnUpdateTournament(tournamentState,tournamentStateLength);
   return;
 }
 
@@ -13690,11 +13712,11 @@ OnlineAsyncMatchmakingEventHandler::msgUpdateTournament
 
 void __thiscall
 OnlineAsyncMatchmakingEventHandler::msgTournamentFormationLobbyDisbanded
-          (OnlineAsyncMatchmakingEventHandler *this,ulong64 param_1)
+          (OnlineAsyncMatchmakingEventHandler *this,ulong64 tournamentID)
 
 {
   Com_Printf(0x19,"[MM] %s - \n%llu\n");
-  OnlineTournament_OnBracketDisbanded(param_1);
+  OnlineTournament_OnBracketDisbanded(tournamentID);
   return;
 }
 
@@ -13703,12 +13725,12 @@ OnlineAsyncMatchmakingEventHandler::msgTournamentFormationLobbyDisbanded
 
 void __thiscall
 OnlineAsyncMatchmakingEventHandler::msgTournamentDisbanded
-          (OnlineAsyncMatchmakingEventHandler *this,ulong64 param_1,
-          TournamentDisbandedReason param_2,char *param_3)
+          (OnlineAsyncMatchmakingEventHandler *this,ulong64 tournamentID,
+          TournamentDisbandedReason reason,char *message)
 
 {
   Com_Printf(0x19,"[MM] %s - \n%llu, reason %d, message: %s\n");
-  OnlineTournament_OnTournamentDisbanded(param_1,param_2,param_3);
+  OnlineTournament_OnTournamentDisbanded(tournamentID,reason,message);
   return;
 }
 
@@ -13717,16 +13739,16 @@ OnlineAsyncMatchmakingEventHandler::msgTournamentDisbanded
 
 MatchmakerUIState __thiscall
 OnlineMatchmakerOmniscient::GetUIState
-          (OnlineMatchmakerOmniscient *this,MatchmakerUIStateData *param_1)
+          (OnlineMatchmakerOmniscient *this,MatchmakerUIStateData *outExtraInfo)
 
 {
   undefined1 *puVar1;
   int iVar2;
-  char *pcVar3;
-  int iVar4;
+  char *fmt;
+  int iVar3;
   
   if ((this->m_lobbyData).m_qosing != false) {
-    param_1->field0_0x0 = (MatchmakerUIStateData_u_0)(this->m_lobbyData).m_numQoses;
+    outExtraInfo->field0_0x0 = (MatchmakerUIStateData_u_0)(this->m_lobbyData).m_numQoses;
     return QOSING;
   }
   switch(this->m_state) {
@@ -13746,7 +13768,7 @@ OnlineMatchmakerOmniscient::GetUIState
     case eUPDATING_LOBBY_DOCUMENT:
       iVar2 = MatchmakingData::GetElapsedTimeSeconds(&this->m_mmingData);
       puVar1 = *(undefined1 **)&(this->m_mmingData).m_pingBands.field_0x100;
-      iVar4 = 0;
+      iVar3 = 0;
       if (iVar2 < 0) {
         iVar2 = 0;
       }
@@ -13758,9 +13780,9 @@ OnlineMatchmakerOmniscient::GetUIState
                              ASSERT_TYPE_ASSERT,"( mp_node )","%s");
         }
         if (iVar2 < *(int *)(puVar1 + 0x10)) break;
-        iVar4 = *(int *)(puVar1 + 0x14);
+        iVar3 = *(int *)(puVar1 + 0x14);
       }
-      (param_1->field0_0x0).numQoSPlayers = iVar4;
+      (outExtraInfo->field0_0x0).numQoSPlayers = iVar3;
       return SEARCHING;
     case eCREATING_LOBBY:
     case eJOINING_LOBBY:
@@ -13773,8 +13795,8 @@ OnlineMatchmakerOmniscient::GetUIState
     case eNONE:
       goto switchD_140e02839_caseD_8;
     default:
-      pcVar3 = "Unexpected matchmaker lobby state";
-      iVar4 = 0x1cb4;
+      fmt = "Unexpected matchmaker lobby state";
+      iVar3 = 0x1cb4;
       goto LAB_140e0293e;
     }
   case eCANCEL_MATCHMAKING:
@@ -13786,12 +13808,12 @@ OnlineMatchmakerOmniscient::GetUIState
 switchD_140e02839_caseD_8:
     return ERRORING;
   default:
-    pcVar3 = "Unexpected matchmaker state";
-    iVar4 = 0x1cc3;
+    fmt = "Unexpected matchmaker state";
+    iVar3 = 0x1cc3;
 LAB_140e0293e:
                     /* WARNING: Subroutine does not return */
-    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",iVar4,
-                       ASSERT_TYPE_ASSERT,"",pcVar3);
+    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",iVar3,
+                       ASSERT_TYPE_ASSERT,"",fmt);
   }
 }
 
@@ -13807,48 +13829,48 @@ bool __thiscall OnlineMatchmakerOmniscient::IsInDWLobby(OnlineMatchmakerOmniscie
 
 // 140E003D0  GetContentPackName  (online/online_matchmaker.cpp:7381)
 
-char * __cdecl OnlineMatchmakerOmniscient::GetContentPackName(int param_1)
+char * __cdecl OnlineMatchmakerOmniscient::GetContentPackName(int contentMask)
 
 {
-  if ((param_1 & param_1 - 1U) != 0) {
+  if ((contentMask & contentMask - 1U) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x1cd6,
                        ASSERT_TYPE_ASSERT,"((contentMask & (contentMask - 1)) == 0)","%s");
   }
-  if (param_1 < 0x41) {
-    if (param_1 == 0x40) {
+  if (contentMask < 0x41) {
+    if (contentMask == 0x40) {
       return "DLC_5";
     }
-    if (param_1 == 2) {
+    if (contentMask == 2) {
       return "MP_ORIGINAL_MAPS";
     }
-    if (param_1 == 4) {
+    if (contentMask == 4) {
       return "DLC_1";
     }
-    if (param_1 == 8) {
+    if (contentMask == 8) {
       return "DLC_2";
     }
-    if (param_1 == 0x10) {
+    if (contentMask == 0x10) {
       return "DLC_3";
     }
-    if (param_1 == 0x20) {
+    if (contentMask == 0x20) {
       return "DLC_4";
     }
   }
   else {
-    if (param_1 == 0x80) {
+    if (contentMask == 0x80) {
       return "DLC_6";
     }
-    if (param_1 == 0x100) {
+    if (contentMask == 0x100) {
       return "DLC_7";
     }
-    if (param_1 == 0x200) {
+    if (contentMask == 0x200) {
       return "DLC_8";
     }
-    if (param_1 == 0x400) {
+    if (contentMask == 0x400) {
       return "DLC_9";
     }
-    if (param_1 == 0x800) {
+    if (contentMask == 0x800) {
       return "DLC_PREVIEW";
     }
   }
@@ -13909,14 +13931,14 @@ uint __thiscall OnlineMatchmakerOmniscient::GetPlayerCount(OnlineMatchmakerOmnis
 {
   undefined1 *puVar1;
   uint uVar2;
-  ulong64 uVar3;
+  ulong64 val;
   
-  uVar3 = 0;
+  val = 0;
   for (puVar1 = *(undefined1 **)&(this->m_playerList).field_0xb550;
       puVar1 != &(this->m_playerList).field_0xb548; puVar1 = *(undefined1 **)(puVar1 + 8)) {
-    uVar3 = uVar3 + 1;
+    val = val + 1;
   }
-  uVar2 = truncate_cast<unsigned_int,unsigned___int64>(uVar3);
+  uVar2 = truncate_cast<unsigned_int,unsigned___int64>(val);
   return uVar2;
 }
 
@@ -13929,30 +13951,30 @@ uint __thiscall OnlineMatchmakerOmniscient::GetPlayerCount(OnlineMatchmakerOmnis
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 char * __thiscall
-OnlineMatchmakerOmniscient::GetPlayerStatus(OnlineMatchmakerOmniscient *this,uint param_1)
+OnlineMatchmakerOmniscient::GetPlayerStatus(OnlineMatchmakerOmniscient *this,uint index)
 
 {
   undefined1 *puVar1;
   undefined1 *puVar2;
   undefined1 *puVar3;
-  XUID XVar4;
-  int iVar5;
-  PartyData *pPVar6;
-  char *pcVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  XUID player;
+  int iVar4;
+  PartyData *pPVar5;
+  char *pcVar6;
+  uint uVar7;
+  ulonglong uVar8;
   
   puVar1 = &(this->m_playerList).field_0xb548;
-  uVar9 = 0;
+  uVar8 = 0;
   for (puVar2 = *(undefined1 **)&(this->m_playerList).field_0xb550; puVar2 != puVar1;
       puVar2 = *(undefined1 **)(puVar2 + 8)) {
-    uVar9 = uVar9 + 1;
+    uVar8 = uVar8 + 1;
   }
-  if (uVar9 <= param_1) {
+  if (uVar8 <= index) {
     return (char *)0x0;
   }
   puVar2 = *(undefined1 **)&(this->m_playerList).field_0xb550;
-  for (uVar8 = 0; (puVar2 != puVar1 && (uVar8 != param_1)); uVar8 = uVar8 + 1) {
+  for (uVar7 = 0; (puVar2 != puVar1 && (uVar7 != index)); uVar7 = uVar7 + 1) {
     if (puVar2 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x6d,
@@ -13960,12 +13982,12 @@ OnlineMatchmakerOmniscient::GetPlayerStatus(OnlineMatchmakerOmniscient *this,uin
     }
     puVar2 = *(undefined1 **)(puVar2 + 8);
   }
-  uVar9 = 0;
+  uVar8 = 0;
   for (puVar3 = *(undefined1 **)&(this->m_playerList).field_0xb550; puVar3 != puVar1;
       puVar3 = *(undefined1 **)(puVar3 + 8)) {
-    uVar9 = uVar9 + 1;
+    uVar8 = uVar8 + 1;
   }
-  if (uVar8 == uVar9) {
+  if (uVar7 == uVar8) {
     return (char *)0x0;
   }
   if (puVar2 == (undefined1 *)0x0) {
@@ -13973,19 +13995,19 @@ OnlineMatchmakerOmniscient::GetPlayerStatus(OnlineMatchmakerOmniscient *this,uin
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                        ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
-  XVar4.m_id = *(ulong64 *)(puVar2 + 0x68);
-  pPVar6 = Lobby_GetPartyData();
-  iVar5 = Party_FindMemberByXUID_AllowNotPresent(pPVar6,XVar4);
-  if (-1 < iVar5) {
-    if (200 < iVar5) {
+  player.m_id = *(ulong64 *)(puVar2 + 0x68);
+  pPVar5 = Lobby_GetPartyData();
+  iVar4 = Party_FindMemberByXUID_AllowNotPresent(pPVar5,player);
+  if (-1 < iVar4) {
+    if (200 < iVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",
                          0x1d2a,ASSERT_TYPE_ASSERT,
                          "( 0 ) <= ( memberIndex ) && ( memberIndex ) <= ( 200 )",
                          "memberIndex not in [0, MAX_PARTY_MEMBERS]\n\t%i not in [%i, %i]");
     }
-    pPVar6 = Lobby_GetPartyData();
-    if (pPVar6->partyMembers[iVar5].info.gamertag[0] != '\0') {
+    pPVar5 = Lobby_GetPartyData();
+    if (pPVar5->partyMembers[iVar4].info.gamertag[0] != '\0') {
       if (puVar2 == (undefined1 *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
@@ -14002,8 +14024,8 @@ OnlineMatchmakerOmniscient::GetPlayerStatus(OnlineMatchmakerOmniscient *this,uin
   }
   XUID::ToDevString((XUID *)(puVar2 + 0x68));
 LAB_140e01ce6:
-  pcVar7 = va("%s - %s (%s) %s %s");
-  return pcVar7;
+  pcVar6 = ::va("%s - %s (%s) %s %s");
+  return pcVar6;
 }
 
 
@@ -14035,89 +14057,89 @@ char * __thiscall OnlineMatchmakerOmniscient::GetGameState(OnlineMatchmakerOmnis
 
 void __thiscall
 OnlineMatchmakerOmniscient::GetRetailDebug
-          (OnlineMatchmakerOmniscient *this,char *param_1,int param_2)
+          (OnlineMatchmakerOmniscient *this,char *destString,int maxLength)
 
 {
   bool bVar1;
-  ClientPlatform CVar2;
-  char *pcVar3;
-  PartyData *pPVar4;
-  ulong64 uVar5;
+  ClientPlatform clientPlatform;
+  char *pcVar2;
+  PartyData *party;
+  ulong64 destsize;
   undefined1 auStack_d8 [32];
   char local_b8 [128];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_d8;
-  uVar5 = (ulong64)param_2;
+  destsize = (ulong64)maxLength;
   GetBuildName(this,local_b8,0x80);
   GetLobbyStateString(this,this->m_lobbyState);
   GetStateString(this,this->m_state);
-  pcVar3 = va("Matchmaking\n%s\n%s\n%s\n");
-  I_strcat_truncate(param_1,uVar5,pcVar3);
+  pcVar2 = ::va("Matchmaking\n%s\n%s\n%s\n");
+  I_strcat_truncate(destString,destsize,pcVar2);
   if (4 < (int)this->m_state) {
     Sys_Milliseconds();
-    pcVar3 = va("Elapsed Time: %i\n");
-    I_strcat_truncate(param_1,uVar5,pcVar3);
+    pcVar2 = ::va("Elapsed Time: %i\n");
+    I_strcat_truncate(destString,destsize,pcVar2);
     if ((this->m_lobbyData).m_qosing != false) {
-      pcVar3 = va("QoSing %i players\n");
-      I_strcat_truncate(param_1,uVar5,pcVar3);
+      pcVar2 = ::va("QoSing %i players\n");
+      I_strcat_truncate(destString,destsize,pcVar2);
     }
     bVar1 = Live_IsCrossPlayEnabled(this->m_controllerIndex);
     if (bVar1) {
-      pcVar3 = va("Cross Play: ENABLED\n");
+      pcVar2 = ::va("Cross Play: ENABLED\n");
     }
     else {
-      CVar2 = GetClientPlatform();
-      Com_GetMatchmakingStringForClientPlatform(CVar2);
-      pcVar3 = va("Cross Play RESTRICT: %s\n");
+      clientPlatform = GetClientPlatform();
+      Com_GetMatchmakingStringForClientPlatform(clientPlatform);
+      pcVar2 = ::va("Cross Play RESTRICT: %s\n");
     }
-    I_strcat_truncate(param_1,uVar5,pcVar3);
-    pcVar3 = va("Game Type: %i\n");
-    I_strcat_truncate(param_1,uVar5,pcVar3);
-    pcVar3 = va("Playlist Id/Cat/Ver: %i, %i, %i\n");
-    I_strcat_truncate(param_1,uVar5,pcVar3);
-    pcVar3 = va("Netcode: %i\n");
-    I_strcat_truncate(param_1,uVar5,pcVar3);
-    pcVar3 = va("Min Players: %i\n");
-    I_strcat_truncate(param_1,uVar5,pcVar3);
-    pcVar3 = va("Max Players: %i\n");
-    I_strcat_truncate(param_1,uVar5,pcVar3);
+    I_strcat_truncate(destString,destsize,pcVar2);
+    pcVar2 = ::va("Game Type: %i\n");
+    I_strcat_truncate(destString,destsize,pcVar2);
+    pcVar2 = ::va("Playlist Id/Cat/Ver: %i, %i, %i\n");
+    I_strcat_truncate(destString,destsize,pcVar2);
+    pcVar2 = ::va("Netcode: %i\n");
+    I_strcat_truncate(destString,destsize,pcVar2);
+    pcVar2 = ::va("Min Players: %i\n");
+    I_strcat_truncate(destString,destsize,pcVar2);
+    pcVar2 = ::va("Max Players: %i\n");
+    I_strcat_truncate(destString,destsize,pcVar2);
     if (0 < (this->m_params).m_tournamentTeamSize) {
-      pcVar3 = va("Tournament Team Size: %i\n");
-      I_strcat_truncate(param_1,uVar5,pcVar3);
+      pcVar2 = ::va("Tournament Team Size: %i\n");
+      I_strcat_truncate(destString,destsize,pcVar2);
     }
     if ((this->m_params).m_inviteLocalJoiningControllerIndex != -1) {
       XUID::ToString(&(this->m_params).m_inviteClientAttemptingToJoinUID);
-      pcVar3 = va("Join via Invite on: %s\n");
-      I_strcat_truncate(param_1,uVar5,pcVar3);
+      pcVar2 = ::va("Join via Invite on: %s\n");
+      I_strcat_truncate(destString,destsize,pcVar2);
     }
-    pcVar3 = va("%s\n");
-    I_strcat_truncate(param_1,uVar5,pcVar3);
+    pcVar2 = ::va("%s\n");
+    I_strcat_truncate(destString,destsize,pcVar2);
     if ((this->m_lobbyData).m_lobbyid != 0) {
-      pcVar3 = va("\nLobby ID: %zu\n");
-      I_strcat_truncate(param_1,uVar5,pcVar3);
+      pcVar2 = ::va("\nLobby ID: %zu\n");
+      I_strcat_truncate(destString,destsize,pcVar2);
       if ((this->m_lobbyData).m_amITheLobbyHost == false) {
         if ((this->m_lobbyData).m_hasDedicatedServer == false) {
-          pPVar4 = Live_GetActiveParty();
+          party = Live_GetActiveParty();
           XSESSION_INFO::GetAddressString(&(this->m_lobbyData).m_hostAddress);
-          Party_GetHostName(pPVar4);
-          pcVar3 = va("Host: %s\nXUID: %zu\n%s\n");
+          Party_GetHostName(party);
+          pcVar2 = ::va("Host: %s\nXUID: %zu\n%s\n");
         }
         else {
           XSESSION_INFO::GetAddressString(&(this->m_lobbyData).m_hostAddress);
-          pcVar3 = va("%s %s\n");
+          pcVar2 = ::va("%s %s\n");
         }
       }
       else {
-        I_strcat_truncate(param_1,uVar5,"I am the host\n");
+        I_strcat_truncate(destString,destsize,"I am the host\n");
         if ((this->m_lobbyData).m_isGameInProgress == false) {
-          pcVar3 = va("%s\n");
+          pcVar2 = ::va("%s\n");
         }
         else {
-          pcVar3 = va("%s\n");
+          pcVar2 = ::va("%s\n");
         }
       }
-      I_strcat_truncate(param_1,uVar5,pcVar3);
+      I_strcat_truncate(destString,destsize,pcVar2);
     }
   }
   return;
@@ -14131,7 +14153,7 @@ OnlineMatchmakerOmniscient::GetRetailDebug
 
 char * __thiscall
 OnlineMatchmakerOmniscient::GetStateString
-          (OnlineMatchmakerOmniscient *this,MatchmakerOmniscientState param_1)
+          (OnlineMatchmakerOmniscient *this,MatchmakerOmniscientState state)
 
 {
   undefined1 auStackY_c8 [32];
@@ -14163,7 +14185,7 @@ OnlineMatchmakerOmniscient::GetStateString
   local_30 = "eSHUTTING_DOWN_MATCHMAKING";
   local_28 = "eFAILURE";
   local_20 = "eNONE";
-  if (eNONE < param_1) {
+  if (eNONE < state) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x1db6,
                        ASSERT_TYPE_ASSERT,
@@ -14171,7 +14193,7 @@ OnlineMatchmakerOmniscient::GetStateString
                        ,"stateIndex doesn\'t index ARRAY_COUNT( stateString )\n\t%i not in [0, %i)")
     ;
   }
-  return local_88[(int)param_1];
+  return local_88[(int)state];
 }
 
 
@@ -14182,7 +14204,7 @@ OnlineMatchmakerOmniscient::GetStateString
 
 char * __thiscall
 OnlineMatchmakerOmniscient::GetLobbyStateString
-          (OnlineMatchmakerOmniscient *this,MatchmakerLobbyState param_1)
+          (OnlineMatchmakerOmniscient *this,MatchmakerLobbyState state)
 
 {
   char *local_78 [4];
@@ -14209,7 +14231,7 @@ OnlineMatchmakerOmniscient::GetLobbyStateString
   local_30 = "eDISBANDING_LOBBY";
   local_28 = "eFAILURE";
   local_20 = "eNONE";
-  return local_78[(int)param_1];
+  return local_78[(int)state];
 }
 
 
@@ -14220,7 +14242,7 @@ OnlineMatchmakerOmniscient::GetLobbyStateString
 
 char * __thiscall
 OnlineMatchmakerOmniscient::GetMemberStatusString
-          (OnlineMatchmakerOmniscient *this,MemberStatus param_1)
+          (OnlineMatchmakerOmniscient *this,MemberStatus status)
 
 {
   char *local_38 [4];
@@ -14233,7 +14255,7 @@ OnlineMatchmakerOmniscient::GetMemberStatusString
   local_38[2] = "eCONNECTED";
   local_38[3] = "eWONT_CONNECT";
   local_18 = "eREADY_TO_REMOVE";
-  return local_38[(int)param_1];
+  return local_38[(int)status];
 }
 
 
@@ -14244,7 +14266,7 @@ OnlineMatchmakerOmniscient::GetMemberStatusString
 
 char * __thiscall
 OnlineMatchmakerOmniscient::GetPlayerStateString
-          (OnlineMatchmakerOmniscient *this,PlayerState param_1)
+          (OnlineMatchmakerOmniscient *this,PlayerState playerState)
 
 {
   char *local_68 [4];
@@ -14267,7 +14289,7 @@ OnlineMatchmakerOmniscient::GetPlayerStateString
   local_30 = "eREMOVING_PLAYER";
   local_28 = "eFAILURE";
   local_20 = "eNONE";
-  return local_68[(int)param_1];
+  return local_68[(int)playerState];
 }
 
 
@@ -14279,7 +14301,7 @@ OnlineMatchmakerOmniscient::GetPlayerStateString
 
 char * __thiscall
 OnlineMatchmakerOmniscient::GetPlayerSessionStateString
-          (OnlineMatchmakerOmniscient *this,SessionStatus param_1)
+          (OnlineMatchmakerOmniscient *this,SessionStatus sessionStatus)
 
 {
   char *local_38 [4];
@@ -14292,7 +14314,7 @@ OnlineMatchmakerOmniscient::GetPlayerSessionStateString
   local_38[2] = "eCONNECTED";
   local_38[3] = "eDISCONNECTED";
   local_18 = "eUNKNOWN";
-  return local_38[(int)param_1];
+  return local_38[(int)sessionStatus];
 }
 
 
@@ -14300,12 +14322,12 @@ OnlineMatchmakerOmniscient::GetPlayerSessionStateString
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-uint __cdecl OnlineMatchmakerOmniscient::ConvertGameTeamToDWTeam(team_t param_1)
+uint __cdecl OnlineMatchmakerOmniscient::ConvertGameTeamToDWTeam(team_t teamId)
 
 {
   undefined7 in_register_00000009;
   
-  return (int)CONCAT71(in_register_00000009,param_1) - 1;
+  return (int)CONCAT71(in_register_00000009,teamId) - 1;
 }
 
 
@@ -14313,10 +14335,10 @@ uint __cdecl OnlineMatchmakerOmniscient::ConvertGameTeamToDWTeam(team_t param_1)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-team_t __cdecl OnlineMatchmakerOmniscient::ConvertDWTeamtoGameTeam(uint param_1)
+team_t __cdecl OnlineMatchmakerOmniscient::ConvertDWTeamtoGameTeam(uint dwTeam)
 
 {
-  return (char)param_1 + TEAM_AXIS;
+  return (char)dwTeam + TEAM_AXIS;
 }
 
 
@@ -14326,8 +14348,7 @@ team_t __cdecl OnlineMatchmakerOmniscient::ConvertDWTeamtoGameTeam(uint param_1)
 /* WARNING: Enum "SessionStatus": Some values do not have unique names */
 
 bool __thiscall
-OnlineMatchmakerOmniscient::GetTeamFor
-          (OnlineMatchmakerOmniscient *this,XUID param_1,team_t *param_2)
+OnlineMatchmakerOmniscient::GetTeamFor(OnlineMatchmakerOmniscient *this,XUID uid,team_t *teamId)
 
 {
   bool bVar1;
@@ -14335,7 +14356,7 @@ OnlineMatchmakerOmniscient::GetTeamFor
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>_const_,OnlineMatchmakerOmniscient::Player_const_*,OnlineMatchmakerOmniscient::Player_const_&>
   local_res20;
   
-  local_res10[0].m_id = param_1.m_id;
+  local_res10[0].m_id = uid.m_id;
   bVar1 = FindPlayer(this,local_res10,&local_res20);
   if (!bVar1) {
     return false;
@@ -14345,7 +14366,7 @@ OnlineMatchmakerOmniscient::GetTeamFor
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                        ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
-  *(undefined4 *)param_2 = ((local_res20.mp_node)->m_data).m_dwTeamId + TEAM_AXIS;
+  *(undefined4 *)teamId = ((local_res20.mp_node)->m_data).m_dwTeamId + TEAM_AXIS;
   return true;
 }
 
@@ -14355,7 +14376,7 @@ OnlineMatchmakerOmniscient::GetTeamFor
 /* WARNING: Enum "SessionStatus": Some values do not have unique names */
 
 bool __thiscall
-OnlineMatchmakerOmniscient::GetSquadFor(OnlineMatchmakerOmniscient *this,XUID param_1,int *param_2)
+OnlineMatchmakerOmniscient::GetSquadFor(OnlineMatchmakerOmniscient *this,XUID uid,int *squadId)
 
 {
   bool bVar1;
@@ -14363,7 +14384,7 @@ OnlineMatchmakerOmniscient::GetSquadFor(OnlineMatchmakerOmniscient *this,XUID pa
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>_const_,OnlineMatchmakerOmniscient::Player_const_*,OnlineMatchmakerOmniscient::Player_const_&>
   local_res20;
   
-  local_res10[0].m_id = param_1.m_id;
+  local_res10[0].m_id = uid.m_id;
   bVar1 = FindPlayer(this,local_res10,&local_res20);
   if (!bVar1) {
     return false;
@@ -14373,7 +14394,7 @@ OnlineMatchmakerOmniscient::GetSquadFor(OnlineMatchmakerOmniscient *this,XUID pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                        ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
-  *param_2 = ((local_res20.mp_node)->m_data).m_squadId;
+  *squadId = ((local_res20.mp_node)->m_data).m_squadId;
   return true;
 }
 
@@ -14385,13 +14406,13 @@ OnlineMatchmakerOmniscient::GetSquadFor(OnlineMatchmakerOmniscient *this,XUID pa
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-OnlineMatchmakerOmniscient::PrintTeams(OnlineMatchmakerOmniscient *this,PartyData *param_1)
+OnlineMatchmakerOmniscient::PrintTeams(OnlineMatchmakerOmniscient *this,PartyData *party)
 
 {
   undefined1 *puVar1;
-  int iVar2;
+  int clientNum;
   
-  if (param_1 == (PartyData *)0x0) {
+  if (party == (PartyData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x1e2a,
                        ASSERT_TYPE_ASSERT,"(party)","%s");
@@ -14403,15 +14424,15 @@ OnlineMatchmakerOmniscient::PrintTeams(OnlineMatchmakerOmniscient *this,PartyDat
       return;
     }
     if (puVar1 == (undefined1 *)0x0) break;
-    iVar2 = Party_FindMemberByXUID_AllowNotPresent(param_1,(XUID)*(ulong64 *)(puVar1 + 0x68));
-    if (iVar2 == -1) {
+    clientNum = Party_FindMemberByXUID_AllowNotPresent(party,(XUID)*(ulong64 *)(puVar1 + 0x68));
+    if (clientNum == -1) {
       XUID::ToDevString((XUID *)(puVar1 + 0x68));
       Com_Printf(0x19,
                  "[MM] %s - DW team: %i, Game team: %i. But the player isn\'t in the party (probably hasn\'t joined yet)\n"
                 );
     }
     else {
-      Party_GetMemberTeam(param_1,iVar2);
+      Party_GetMemberTeam(party,clientNum);
       XUID::ToDevString((XUID *)(puVar1 + 0x68));
       Com_Printf(0x19,"[MM] %s - DW team: %i, Game team: %i. Party team: %d\n");
     }
@@ -14429,7 +14450,7 @@ OnlineMatchmakerOmniscient::PrintTeams(OnlineMatchmakerOmniscient *this,PartyDat
 
 bool __thiscall
 OnlineMatchmakerOmniscient::GetPerformanceValueForPlayer
-          (OnlineMatchmakerOmniscient *this,XUID param_1,float *param_2)
+          (OnlineMatchmakerOmniscient *this,XUID xuid,float *performanceValue)
 
 {
   bool bVar1;
@@ -14437,7 +14458,7 @@ OnlineMatchmakerOmniscient::GetPerformanceValueForPlayer
   list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>_const_,OnlineMatchmakerOmniscient::Player_const_*,OnlineMatchmakerOmniscient::Player_const_&>
   local_res20;
   
-  local_res10[0].m_id = param_1.m_id;
+  local_res10[0].m_id = xuid.m_id;
   bVar1 = FindPlayer(this,local_res10,&local_res20);
   if (!bVar1) {
     return false;
@@ -14447,7 +14468,7 @@ OnlineMatchmakerOmniscient::GetPerformanceValueForPlayer
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
                        ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
-  *param_2 = ((local_res20.mp_node)->m_data).m_performanceValue;
+  *performanceValue = ((local_res20.mp_node)->m_data).m_performanceValue;
   return true;
 }
 
@@ -14461,16 +14482,16 @@ OnlineMatchmakerOmniscient::GetPerformanceValueForPlayer
 
 void __thiscall
 OnlineMatchmakerOmniscient::Log
-          (OnlineMatchmakerOmniscient *this,char *param_1,char *param_2,char *param_3,char *param_4,
-          ulong64 param_5)
+          (OnlineMatchmakerOmniscient *this,char *action,char *msg_string,char *backendDoc,
+          char *hostDoc,ulong64 demonwareTaskId)
 
 {
-  ulong64 uVar1;
-  ulong64 uVar2;
-  bool bVar3;
-  ulong64 uVar4;
+  ulong64 value;
+  ulong64 value_00;
+  bool bVar1;
+  ulong64 value_01;
   DWServicesAccess *this_00;
-  ulong64 uVar5;
+  ulong64 userId;
   undefined1 auStackY_1268 [32];
   ulong64 local_11c8;
   ulong64 local_11c0;
@@ -14479,47 +14500,47 @@ OnlineMatchmakerOmniscient::Log
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1268;
-  bVar3 = LiveStorage_IsTimeSynced();
-  if (bVar3) {
-    uVar4 = Online_GetEpochTimeFromAuth_ms();
-    uVar5 = 0;
+  bVar1 = LiveStorage_IsTimeSynced();
+  if (bVar1) {
+    value_01 = Online_GetEpochTimeFromAuth_ms();
+    userId = 0;
     local_11c8 = 0;
     this_00 = DWServicesAccess::GetInstance();
     DWServicesAccess::GetConnectionID(this_00,this->m_controllerIndex,&local_11c8);
     if (this->m_controllerIndex != -1) {
-      uVar5 = DLog_GetUserId(this->m_controllerIndex);
+      userId = DLog_GetUserId(this->m_controllerIndex);
     }
-    if ((param_3 == (char *)0x0) || (param_4 == (char *)0x0)) {
-      uVar1 = (this->m_lobbyData).m_lobbyid;
-      uVar2 = (this->m_mmingData).m_matchmakingId;
+    if ((backendDoc == (char *)0x0) || (hostDoc == (char *)0x0)) {
+      value = (this->m_lobbyData).m_lobbyid;
+      value_00 = (this->m_mmingData).m_matchmakingId;
       local_11c0 = local_11c8;
-      bVar3 = DLog_IsActive();
-      if (bVar3) {
-        bVar3 = DLog_CreateContext(&local_11b8,uVar5,local_1058,0x1000);
-        if (bVar3) {
-          bVar3 = DLog_IsActive();
-          if (bVar3) {
-            bVar3 = DLog_BeginEvent(&local_11b8,"online_omniscient_mming_log");
+      bVar1 = DLog_IsActive();
+      if (bVar1) {
+        bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000);
+        if (bVar1) {
+          bVar1 = DLog_IsActive();
+          if (bVar1) {
+            bVar1 = DLog_BeginEvent(&local_11b8,"online_omniscient_mming_log");
             local_11b8.autoEndEvent = true;
-            if (bVar3) {
-              bVar3 = DLog_UInt64(&local_11b8,"servertime_utc",uVar4);
-              if (bVar3) {
-                bVar3 = DLog_UInt64(&local_11b8,"matchmaking_id",uVar2);
-                if (bVar3) {
-                  bVar3 = DLog_UInt64(&local_11b8,"lobby_id",uVar1);
-                  if (bVar3) {
-                    bVar3 = DLog_String(&local_11b8,"action",param_1,false);
-                    if (bVar3) {
-                      bVar3 = DLog_String(&local_11b8,"msg",param_2,false);
-                      if (bVar3) {
-                        bVar3 = DLog_String(&local_11b8,"lobbyDoc","",false);
-                        if (bVar3) {
-                          bVar3 = DLog_String(&local_11b8,"hostDoc","",false);
-                          if (bVar3) {
-                            bVar3 = DLog_UInt64(&local_11b8,"demonware_taskid",param_5);
-                            if (bVar3) {
-                              bVar3 = DLog_UInt64(&local_11b8,"demonware_connectionid",local_11c0);
-                              if (bVar3) {
+            if (bVar1) {
+              bVar1 = DLog_UInt64(&local_11b8,"servertime_utc",value_01);
+              if (bVar1) {
+                bVar1 = DLog_UInt64(&local_11b8,"matchmaking_id",value_00);
+                if (bVar1) {
+                  bVar1 = DLog_UInt64(&local_11b8,"lobby_id",value);
+                  if (bVar1) {
+                    bVar1 = DLog_String(&local_11b8,"action",action,false);
+                    if (bVar1) {
+                      bVar1 = DLog_String(&local_11b8,"msg",msg_string,false);
+                      if (bVar1) {
+                        bVar1 = DLog_String(&local_11b8,"lobbyDoc","",false);
+                        if (bVar1) {
+                          bVar1 = DLog_String(&local_11b8,"hostDoc","",false);
+                          if (bVar1) {
+                            bVar1 = DLog_UInt64(&local_11b8,"demonware_taskid",demonwareTaskId);
+                            if (bVar1) {
+                              bVar1 = DLog_UInt64(&local_11b8,"demonware_connectionid",local_11c0);
+                              if (bVar1) {
                                 DLog_RecordContext(&local_11b8);
                               }
                             }
@@ -14537,10 +14558,10 @@ OnlineMatchmakerOmniscient::Log
     }
     else {
       DLog_RecordEvent<4096,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,unsigned___int64,char_const_*,unsigned___int64>
-                (uVar5,"online_omniscient_mming_log","servertime_utc",uVar4,"matchmaking_id",
+                (userId,"online_omniscient_mming_log","servertime_utc",value_01,"matchmaking_id",
                  (this->m_mmingData).m_matchmakingId,"lobby_id",(this->m_lobbyData).m_lobbyid,
-                 "action",param_1,"msg",param_2,"lobbyDoc",param_3,"hostDoc",param_4,
-                 "demonware_taskid",param_5,"demonware_connectionid",local_11c8);
+                 "action",action,"msg",msg_string,"lobbyDoc",backendDoc,"hostDoc",hostDoc,
+                 "demonware_taskid",demonwareTaskId,"demonware_connectionid",local_11c8);
     }
     Com_Printf(0x19,"[MM] [%zu] mmid: %zu lobbyid: %zu action: %s msg %s [demonware taskid %zu]\n");
   }
@@ -14558,13 +14579,13 @@ list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<Online
 OnlineMatchmakerOmniscient::ErasePlayer
           (OnlineMatchmakerOmniscient *this,
           list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
-          *param_1)
+          *it)
 
 {
   longlong lVar1;
+  list_node<OnlineMatchmakerOmniscient::Player> *p_node;
   list_node<OnlineMatchmakerOmniscient::Player> *plVar2;
-  list_node<OnlineMatchmakerOmniscient::Player> *plVar3;
-  char *pcVar4;
+  char *msg_string;
   TaskManager *this_00;
   longlong *in_R8;
   
@@ -14574,8 +14595,8 @@ OnlineMatchmakerOmniscient::ErasePlayer
                        ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
   XUID::ToString((XUID *)(*in_R8 + 0x68));
-  pcVar4 = va("{\"status\":\"erasing player %s\"}");
-  Log(this,"ErasePlayer",pcVar4,(char *)0x0,(char *)0x0,0);
+  msg_string = ::va("{\"status\":\"erasing player %s\"}");
+  Log(this,"ErasePlayer",msg_string,(char *)0x0,(char *)0x0,0);
   if (*in_R8 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x67,
@@ -14590,25 +14611,25 @@ OnlineMatchmakerOmniscient::ErasePlayer
                        ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
   OnlineMatchmakerTelemetry::RemovePlayer(&this->m_telemetry,(XUID)*(ulong64 *)(*in_R8 + 0x68));
-  plVar2 = (list_node<OnlineMatchmakerOmniscient::Player> *)*in_R8;
-  if (plVar2 == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
+  p_node = (list_node<OnlineMatchmakerOmniscient::Player> *)*in_R8;
+  if (p_node == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x1b7,
                        ASSERT_TYPE_ASSERT,"( pos.mp_node )","%s");
   }
-  plVar3 = (list_node<OnlineMatchmakerOmniscient::Player> *)plVar2->_padding_;
+  plVar2 = (list_node<OnlineMatchmakerOmniscient::Player> *)p_node->_padding_;
   ntl::internal::list_head_base<ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>_>::
   remove((list_head_base<ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>_> *)
-         &(this->m_playerList).field_0xb548,plVar2);
+         &(this->m_playerList).field_0xb548,p_node);
   bdUInt64Result::~bdUInt64Result
-            ((bdUInt64Result *)&(plVar2->m_data).m_matchmakingTokenResult.field_0x18);
+            ((bdUInt64Result *)&(p_node->m_data).m_matchmakingTokenResult.field_0x18);
   bdReferencable::~bdReferencable
-            ((bdReferencable *)&(plVar2->m_data).m_matchmakingTokenResult.field_0x18);
-  plVar2->_padding_ = *(longlong *)&(this->m_playerList).field_0xb540;
-  *(list_node<OnlineMatchmakerOmniscient::Player> **)&(this->m_playerList).field_0xb540 = plVar2;
-  param_1->mp_node = plVar3;
+            ((bdReferencable *)&(p_node->m_data).m_matchmakingTokenResult.field_0x18);
+  p_node->_padding_ = *(longlong *)&(this->m_playerList).field_0xb540;
+  *(list_node<OnlineMatchmakerOmniscient::Player> **)&(this->m_playerList).field_0xb540 = p_node;
+  it->mp_node = plVar2;
   return (list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
-          )(list_node<OnlineMatchmakerOmniscient::Player> *)param_1;
+          )(list_node<OnlineMatchmakerOmniscient::Player> *)it;
 }
 
 
@@ -14618,9 +14639,9 @@ OnlineMatchmakerOmniscient::ErasePlayer
 
 bool __thiscall
 OnlineMatchmakerOmniscient::FindPlayer
-          (OnlineMatchmakerOmniscient *this,XUID *param_1,
+          (OnlineMatchmakerOmniscient *this,XUID *xuid,
           list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>,OnlineMatchmakerOmniscient::Player_*,OnlineMatchmakerOmniscient::Player_&>
-          *param_2)
+          *it)
 
 {
   undefined1 *puVar1;
@@ -14637,7 +14658,7 @@ OnlineMatchmakerOmniscient::FindPlayer
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    bVar3 = XUID::operator==(param_1,&(plVar2->m_data).m_userId);
+    bVar3 = XUID::operator==(xuid,&(plVar2->m_data).m_userId);
     if (bVar3) break;
     if (plVar2 == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -14645,7 +14666,7 @@ OnlineMatchmakerOmniscient::FindPlayer
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
   }
-  param_2->mp_node = plVar2;
+  it->mp_node = plVar2;
   return plVar2 != (list_node<OnlineMatchmakerOmniscient::Player> *)puVar1;
 }
 
@@ -14656,9 +14677,9 @@ OnlineMatchmakerOmniscient::FindPlayer
 
 bool __thiscall
 OnlineMatchmakerOmniscient::FindPlayer
-          (OnlineMatchmakerOmniscient *this,XUID *param_1,
+          (OnlineMatchmakerOmniscient *this,XUID *xuid,
           list_iterator<OnlineMatchmakerOmniscient::Player,ntl::internal::list_node<OnlineMatchmakerOmniscient::Player>_const_,OnlineMatchmakerOmniscient::Player_const_*,OnlineMatchmakerOmniscient::Player_const_&>
-          *param_2)
+          *it)
 
 {
   undefined1 *puVar1;
@@ -14675,7 +14696,7 @@ OnlineMatchmakerOmniscient::FindPlayer
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\list\\list.h",0x61,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    bVar3 = XUID::operator==(param_1,&(plVar2->m_data).m_userId);
+    bVar3 = XUID::operator==(xuid,&(plVar2->m_data).m_userId);
     if (bVar3) break;
     if (plVar2 == (list_node<OnlineMatchmakerOmniscient::Player> *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -14683,7 +14704,7 @@ OnlineMatchmakerOmniscient::FindPlayer
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
   }
-  param_2->mp_node = plVar2;
+  it->mp_node = plVar2;
   return plVar2 != (list_node<OnlineMatchmakerOmniscient::Player> *)puVar1;
 }
 
@@ -14691,35 +14712,35 @@ OnlineMatchmakerOmniscient::FindPlayer
 // 140E0AF40  RegisterLUIFunctions  (online/online_matchmaker.cpp:7833)
 // global list 14b4a53f8 HighGlobal LUIMethod<OnlineMatchmakerOmniscient> * (8)
 
-void __cdecl OnlineMatchmakerOmniscient::RegisterLUIFunctions(lua_State *param_1)
+void __cdecl OnlineMatchmakerOmniscient::RegisterLUIFunctions(lua_State *luaVM)
 
 {
   LUIMethod<OnlineMatchmakerOmniscient> *pLVar1;
   int iVar2;
   
-  if (param_1 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x1e9a,
                        ASSERT_TYPE_ASSERT,"(luaVM)","%s");
   }
-  lua_getfield(param_1,-0x2712,"Matchmaking");
-  iVar2 = lua_type(param_1,-1);
+  lua_getfield(luaVM,-0x2712,"Matchmaking");
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 0) {
-    lua_settop(param_1,-2);
-    lua_createtable(param_1,0,0);
-    lua_setfield(param_1,-0x2712,"Matchmaking");
-    lua_getfield(param_1,-0x2712,"Matchmaking");
+    lua_settop(luaVM,-2);
+    lua_createtable(luaVM,0,0);
+    lua_setfield(luaVM,-0x2712,"Matchmaking");
+    lua_getfield(luaVM,-0x2712,"Matchmaking");
   }
-  iVar2 = lua_type(param_1,-1);
+  iVar2 = lua_type(luaVM,-1);
   if (iVar2 == 5) {
-    iVar2 = lua_gettop(param_1);
+    iVar2 = lua_gettop(luaVM);
     for (pLVar1 = LUIMethod<OnlineMatchmakerOmniscient>::list;
         pLVar1 != (LUIMethod<OnlineMatchmakerOmniscient> *)0x0; pLVar1 = pLVar1->next) {
-      lua_pushstring(param_1,pLVar1->name);
-      lua_pushcclosure(param_1,pLVar1->func,0);
-      lua_settable(param_1,iVar2);
+      lua_pushstring(luaVM,pLVar1->name);
+      lua_pushcclosure(luaVM,pLVar1->func,0);
+      lua_settable(luaVM,iVar2);
     }
-    lua_settop(param_1,-2);
+    lua_settop(luaVM,-2);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -14743,18 +14764,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_OnlineMatchmakerOmniscient_GetSta
 
 // 140E04540  LUI_LuaCall_OnlineMatchmakerOmniscient_GetState  (online/online_matchmaker.cpp:7843)
 
-int __cdecl LUI_LuaCall_OnlineMatchmakerOmniscient_GetState(lua_State *param_1)
+int __cdecl LUI_LuaCall_OnlineMatchmakerOmniscient_GetState(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_OnlineMatchmakerOmniscient_GetState_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_OnlineMatchmakerOmniscient_GetState_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -14766,41 +14787,41 @@ int __cdecl LUI_LuaCall_OnlineMatchmakerOmniscient_GetState(lua_State *param_1)
 // global ms_instance 14b363270 HighGlobal MatchmakerOmniscientState (4)
 // global ms_instance 14b363274 HighGlobal MatchmakerLobbyState (4)
 
-int __cdecl LUI_LuaCall_OnlineMatchmakerOmniscient_GetState_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_OnlineMatchmakerOmniscient_GetState_impl(lua_State *luaVM)
 
 {
-  long64 lVar1;
+  long64 n;
   
-  if (param_1 == (lua_State *)0x0) {
+  if (luaVM == (lua_State *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x1eaf,
                        ASSERT_TYPE_ASSERT,"(luaVM)","%s");
   }
-  lVar1 = 0;
+  n = 0;
   if (4 < (int)OnlineMatchmakerOmniscient::ms_instance.m_state) {
     if ((int)OnlineMatchmakerOmniscient::ms_instance.m_state < 7) {
-      lVar1 = 1;
+      n = 1;
     }
     else if (OnlineMatchmakerOmniscient::ms_instance.m_state == eSTARTED_MATCHMAKING) {
-      lVar1 = 2;
+      n = 2;
       switch(OnlineMatchmakerOmniscient::ms_instance.m_lobbyState) {
       case eCREATING_LOBBY:
-        lua_pushinteger(param_1,3);
+        lua_pushinteger(luaVM,3);
         return 1;
       case eJOINING_LOBBY:
-        lua_pushinteger(param_1,4);
+        lua_pushinteger(luaVM,4);
         return 1;
       case eUPDATING_LOBBY_DOCUMENT:
       case eLOBBY_CREATED:
-        lua_pushinteger(param_1,5);
+        lua_pushinteger(luaVM,5);
         return 1;
       case eLOBBY_JOINED:
-        lua_pushinteger(param_1,6);
+        lua_pushinteger(luaVM,6);
         return 1;
       }
     }
   }
-  lua_pushinteger(param_1,lVar1);
+  lua_pushinteger(luaVM,n);
   return 1;
 }
 
@@ -14825,7 +14846,7 @@ void __cdecl _dynamic_initializer_for____s_Lua_OnlineMatchmakerOmniscient_ResetD
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_OnlineMatchmakerOmniscient_ResetDisband(lua_State *param_1)
+int __cdecl LUI_LuaCall_OnlineMatchmakerOmniscient_ResetDisband(lua_State *luaVM)
 
 {
   int iVar1;
@@ -14842,11 +14863,11 @@ int __cdecl LUI_LuaCall_OnlineMatchmakerOmniscient_ResetDisband(lua_State *param
     OnlineMatchmakerOmniscient::SetLobbyState
               (&OnlineMatchmakerOmniscient::ms_instance,eDISBAND_LOBBY);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -14857,18 +14878,18 @@ int __cdecl LUI_LuaCall_OnlineMatchmakerOmniscient_ResetDisband(lua_State *param
 // 140DFC710  AddCallbackToQueue  (online/online_matchmaker.cpp:7928)
 
 void __thiscall
-tCallbacks::AddCallbackToQueue(tCallbacks *this,tCallbackTypes param_1,tCallbackResult param_2)
+tCallbacks::AddCallbackToQueue(tCallbacks *this,tCallbackTypes type,tCallbackResult inviteResult)
 
 {
-  if (eFAILURE < param_1) {
+  if (eFAILURE < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x1ef9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( tCallbackTypes::eEND )",
                        "type doesn\'t index tCallbackTypes::eEND\n\t%i not in [0, %i)");
   }
-  this->m_outstandingCallback = this->m_outstandingCallback | (ushort)(1 << (param_1 & 0x1f));
-  if ((-1 < (int)param_2) && (param_2 < 0x100)) {
-    this->m_callbackWasSuccessful[param_1] = (uchar)param_2;
+  this->m_outstandingCallback = this->m_outstandingCallback | (ushort)(1 << (type & 0x1f));
+  if ((-1 < (int)inviteResult) && (inviteResult < 0x100)) {
+    this->m_callbackWasSuccessful[type] = (uchar)inviteResult;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -14880,27 +14901,27 @@ tCallbacks::AddCallbackToQueue(tCallbacks *this,tCallbackTypes param_1,tCallback
 // 140E01690  GetNextCallbackType  (online/online_matchmaker.cpp:7938)
 
 bool __thiscall
-tCallbacks::GetNextCallbackType(tCallbacks *this,tCallbackTypes *param_1,tCallbackResult *param_2)
+tCallbacks::GetNextCallbackType(tCallbacks *this,tCallbackTypes *retType,tCallbackResult *result)
 
 {
   tCallbackTypes tVar1;
   ulonglong uVar2;
   
-  if (param_1 == (tCallbackTypes *)0x0) {
+  if (retType == (tCallbackTypes *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_matchmaker.cpp",0x1f03,
                        ASSERT_TYPE_ASSERT,"(retType)","%s");
   }
-  if (param_2 != (tCallbackResult *)0x0) {
-    *param_1 = eEND;
+  if (result != (tCallbackResult *)0x0) {
+    *retType = eEND;
     uVar2 = 0;
     do {
       tVar1 = (tCallbackTypes)uVar2;
       if ((this->m_outstandingCallback >> (tVar1 & 0x1f) & 1) != 0) {
-        *param_1 = tVar1;
-        *param_2 = (uint)this->m_callbackWasSuccessful[uVar2];
+        *retType = tVar1;
+        *result = (uint)this->m_callbackWasSuccessful[uVar2];
         this->m_outstandingCallback = this->m_outstandingCallback ^ (ushort)(1 << (tVar1 & 0x1f));
-        this->m_callbackWasSuccessful[*param_1] = '\0';
+        this->m_callbackWasSuccessful[*retType] = '\0';
         return true;
       }
       uVar2 = (ulonglong)(tVar1 + eCREATE);
@@ -14915,10 +14936,10 @@ tCallbacks::GetNextCallbackType(tCallbacks *this,tCallbackTypes *param_1,tCallba
 
 // 140E02A60  HasCallbackType  (online/online_matchmaker.cpp:7967)
 
-bool __thiscall tCallbacks::HasCallbackType(tCallbacks *this,tCallbackTypes param_1)
+bool __thiscall tCallbacks::HasCallbackType(tCallbacks *this,tCallbackTypes type)
 
 {
-  return (this->m_outstandingCallback >> (param_1 & 0x1f) & 1) != 0;
+  return (this->m_outstandingCallback >> (type & 0x1f) & 1) != 0;
 }
 
 
@@ -15046,7 +15067,7 @@ void __cdecl OnlineMatchId::ResetMatchId(void)
 
 {
   sm_currentId = CreateUniqueId();
-  va("%zu");
+  ::va("%zu");
   Com_Printf(0x20019,"[MM] MatchId - %s\n");
   return;
 }
@@ -15055,10 +15076,10 @@ void __cdecl OnlineMatchId::ResetMatchId(void)
 // 140E0DA80  SetMatchId  (online/online_matchmaker.cpp:8062)
 // global sm_currentId 14b3431c0 HighGlobal ulong64 (8)
 
-void __cdecl OnlineMatchId::SetMatchId(ulong64 param_1)
+void __cdecl OnlineMatchId::SetMatchId(ulong64 matchId)
 
 {
-  sm_currentId = param_1;
+  sm_currentId = matchId;
   return;
 }
 
@@ -15080,7 +15101,7 @@ char * __cdecl OnlineMatchId::GetMatchIdString(void)
 {
   char *pcVar1;
   
-  pcVar1 = va("%zu");
+  pcVar1 = ::va("%zu");
   return pcVar1;
 }
 
@@ -15093,7 +15114,7 @@ char * __cdecl OnlineBootId::GetBootIdString(void)
   char *pcVar1;
   
   CheckForCreate();
-  pcVar1 = va("%zu");
+  pcVar1 = ::va("%zu");
   return pcVar1;
 }
 
@@ -15107,7 +15128,7 @@ ulong64 __cdecl OnlineBootId::GetBootId(void)
   if (sm_currentId == 0) {
     sm_currentId = CreateUniqueId();
     CheckForCreate();
-    va("%zu");
+    ::va("%zu");
     Com_Printf(0x19,"[MM] Created new boot id - %s\n");
   }
   return sm_currentId;
@@ -15123,7 +15144,7 @@ void __cdecl OnlineBootId::CheckForCreate(void)
   if (sm_currentId == 0) {
     sm_currentId = CreateUniqueId();
     CheckForCreate();
-    va("%zu");
+    ::va("%zu");
     Com_Printf(0x19,"[MM] Created new boot id - %s\n");
     return;
   }
@@ -15173,7 +15194,7 @@ OnlineAsyncMatchmakingEventHandler::_scalar_deleting_destructor_
 
 /* WARNING: Enum "SessionStatus": Some values do not have unique names */
 
-Player * __thiscall OnlineMatchmakerOmniscient::Player::Player(Player *this,Player *param_1)
+Player * __thiscall OnlineMatchmakerOmniscient::Player::Player(Player *this,Player *__that)
 
 {
   bdUInt64Result *this_00;
@@ -15181,60 +15202,60 @@ Player * __thiscall OnlineMatchmakerOmniscient::Player::Player(Player *this,Play
   undefined8 uVar2;
   undefined8 uVar3;
   
-  this->m_state = param_1->m_state;
-  uVar1 = *(undefined8 *)((param_1->m_address).addrBuff + 8);
-  uVar2 = *(undefined8 *)((param_1->m_address).addrBuff + 0x10);
-  uVar3 = *(undefined8 *)((param_1->m_address).addrBuff + 0x18);
-  *(undefined8 *)(this->m_address).addrBuff = *(undefined8 *)(param_1->m_address).addrBuff;
+  this->m_state = __that->m_state;
+  uVar1 = *(undefined8 *)((__that->m_address).addrBuff + 8);
+  uVar2 = *(undefined8 *)((__that->m_address).addrBuff + 0x10);
+  uVar3 = *(undefined8 *)((__that->m_address).addrBuff + 0x18);
+  *(undefined8 *)(this->m_address).addrBuff = *(undefined8 *)(__that->m_address).addrBuff;
   *(undefined8 *)((this->m_address).addrBuff + 8) = uVar1;
   *(undefined8 *)((this->m_address).addrBuff + 0x10) = uVar2;
   *(undefined8 *)((this->m_address).addrBuff + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((param_1->m_address).addrBuff + 0x28);
-  uVar2 = *(undefined8 *)((param_1->m_address).addrBuff + 0x30);
-  uVar3 = *(undefined8 *)((param_1->m_address).addrBuff + 0x38);
+  uVar1 = *(undefined8 *)((__that->m_address).addrBuff + 0x28);
+  uVar2 = *(undefined8 *)((__that->m_address).addrBuff + 0x30);
+  uVar3 = *(undefined8 *)((__that->m_address).addrBuff + 0x38);
   *(undefined8 *)((this->m_address).addrBuff + 0x20) =
-       *(undefined8 *)((param_1->m_address).addrBuff + 0x20);
+       *(undefined8 *)((__that->m_address).addrBuff + 0x20);
   *(undefined8 *)((this->m_address).addrBuff + 0x28) = uVar1;
   *(undefined8 *)((this->m_address).addrBuff + 0x30) = uVar2;
   *(undefined8 *)((this->m_address).addrBuff + 0x38) = uVar3;
-  uVar1 = *(undefined8 *)((param_1->m_address).addrBuff + 0x48);
+  uVar1 = *(undefined8 *)((__that->m_address).addrBuff + 0x48);
   *(undefined8 *)((this->m_address).addrBuff + 0x40) =
-       *(undefined8 *)((param_1->m_address).addrBuff + 0x40);
+       *(undefined8 *)((__that->m_address).addrBuff + 0x40);
   *(undefined8 *)((this->m_address).addrBuff + 0x48) = uVar1;
   *(undefined4 *)((this->m_address).addrBuff + 0x50) =
-       *(undefined4 *)((param_1->m_address).addrBuff + 0x50);
-  (this->m_userId).m_id = (param_1->m_userId).m_id;
-  this->m_bIsLocal = param_1->m_bIsLocal;
-  this->m_controllerIndex = param_1->m_controllerIndex;
-  this->m_isGettingMatchmakingToken = param_1->m_isGettingMatchmakingToken;
-  this->m_isPrimaryAccount = param_1->m_isPrimaryAccount;
-  this->m_additionalSlotsRequested = param_1->m_additionalSlotsRequested;
+       *(undefined4 *)((__that->m_address).addrBuff + 0x50);
+  (this->m_userId).m_id = (__that->m_userId).m_id;
+  this->m_bIsLocal = __that->m_bIsLocal;
+  this->m_controllerIndex = __that->m_controllerIndex;
+  this->m_isGettingMatchmakingToken = __that->m_isGettingMatchmakingToken;
+  this->m_isPrimaryAccount = __that->m_isPrimaryAccount;
+  this->m_additionalSlotsRequested = __that->m_additionalSlotsRequested;
   this_00 = &this->m_matchmakingTokenResult;
   *(undefined1 **)&(this->m_matchmakingTokenResult).field_0x8 = &bdUInt64Result::_vbtable_;
   bdReferencable::bdReferencable
             ((bdReferencable *)&(this->m_matchmakingTokenResult).field_0x18,
              (bdReferencable *)
-             ((longlong)((XUID *)(&param_1->m_address + 1) + 4) +
-             (longlong)*(int *)(*(longlong *)&(param_1->m_matchmakingTokenResult).field_0x8 + 4)));
+             ((longlong)((XUID *)(&__that->m_address + 1) + 4) +
+             (longlong)*(int *)(*(longlong *)&(__that->m_matchmakingTokenResult).field_0x8 + 4)));
   bdTaskResult::bdTaskResult
-            ((bdTaskResult *)this_00,(bdTaskResult *)&param_1->m_matchmakingTokenResult);
+            ((bdTaskResult *)this_00,(bdTaskResult *)&__that->m_matchmakingTokenResult);
   *(undefined ***)this_00 = &bdUInt64Result::_vftable__for__bdTaskResult__;
   *(undefined ***)
    (&this_00->field_0x8 + *(int *)(*(longlong *)&(this->m_matchmakingTokenResult).field_0x8 + 4)) =
        &bdUInt64Result::_vftable__for__bdReferencable__;
-  (this->m_matchmakingTokenResult).m_result = (param_1->m_matchmakingTokenResult).m_result;
-  this->m_matchmakingToken = param_1->m_matchmakingToken;
-  this->m_timeUntilWontConnect_ms = param_1->m_timeUntilWontConnect_ms;
-  this->m_currentMemberStatus = param_1->m_currentMemberStatus;
-  this->m_queuedMemberStatus = param_1->m_queuedMemberStatus;
-  this->m_sessionStatus = param_1->m_sessionStatus;
-  this->m_dwTeamId = param_1->m_dwTeamId;
-  this->m_squadId = param_1->m_squadId;
-  this->m_mmId = param_1->m_mmId;
-  this->m_performanceValue = param_1->m_performanceValue;
-  this->m_isPaidUser = param_1->m_isPaidUser;
-  this->m_taskId = param_1->m_taskId;
-  this->m_lastStateSyncTime = param_1->m_lastStateSyncTime;
+  (this->m_matchmakingTokenResult).m_result = (__that->m_matchmakingTokenResult).m_result;
+  this->m_matchmakingToken = __that->m_matchmakingToken;
+  this->m_timeUntilWontConnect_ms = __that->m_timeUntilWontConnect_ms;
+  this->m_currentMemberStatus = __that->m_currentMemberStatus;
+  this->m_queuedMemberStatus = __that->m_queuedMemberStatus;
+  this->m_sessionStatus = __that->m_sessionStatus;
+  this->m_dwTeamId = __that->m_dwTeamId;
+  this->m_squadId = __that->m_squadId;
+  this->m_mmId = __that->m_mmId;
+  this->m_performanceValue = __that->m_performanceValue;
+  this->m_isPaidUser = __that->m_isPaidUser;
+  this->m_taskId = __that->m_taskId;
+  this->m_lastStateSyncTime = __that->m_lastStateSyncTime;
   return this;
 }
 

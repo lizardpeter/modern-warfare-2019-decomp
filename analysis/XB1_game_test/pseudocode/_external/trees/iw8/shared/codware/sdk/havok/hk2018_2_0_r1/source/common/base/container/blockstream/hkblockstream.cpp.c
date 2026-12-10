@@ -3,21 +3,23 @@
 // 142B5D9D0  init  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/blockstream/hkblockstream.cpp:20)
 
 void __thiscall
-hkBlockStream::init(hkBlockStream *this,hkThreadLocalBlockStreamAllocator *param_1,char *param_2)
+hkBlockStream::init(hkBlockStream *this,hkThreadLocalBlockStreamAllocator *tlAllocator,
+                   char *debugName)
 
 {
-  this->m_allocator = param_1->m_blockStreamAllocator;
+  this->m_allocator = tlAllocator->m_blockStreamAllocator;
   this->m_numTotalElements = 0;
   (this->m_partiallyFreed).m_bool = '\0';
-  blockAlloc(this,param_1);
-  this->m_debugName = param_2;
+  blockAlloc(this,tlAllocator);
+  this->m_debugName = debugName;
   return;
 }
 
 
 // 142B5DA80  reset  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/blockstream/hkblockstream.cpp:32)
 
-void __thiscall hkBlockStream::reset(hkBlockStream *this,hkThreadLocalBlockStreamAllocator *param_1)
+void __thiscall
+hkBlockStream::reset(hkBlockStream *this,hkThreadLocalBlockStreamAllocator *tlAllocator)
 
 {
   int iVar1;
@@ -28,46 +30,47 @@ void __thiscall hkBlockStream::reset(hkBlockStream *this,hkThreadLocalBlockStrea
        ((this->m_partiallyFreed).m_bool == '\0')) {
       return;
     }
-    clear(this,param_1);
+    clear(this,tlAllocator);
   }
-  blockAlloc(this,param_1);
+  blockAlloc(this,tlAllocator);
   return;
 }
 
 
 // 142B5D680  clear  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/blockstream/hkblockstream.cpp:48)
 
-void __thiscall hkBlockStream::clear(hkBlockStream *this,hkThreadLocalBlockStreamAllocator *param_1)
+void __thiscall
+hkBlockStream::clear(hkBlockStream *this,hkThreadLocalBlockStreamAllocator *tlAllocator)
 
 {
   longlong *plVar1;
   longlong *plVar2;
-  uint uVar3;
-  ulonglong uVar4;
+  uint nblocks;
+  ulonglong uVar3;
   
-  uVar3 = (uint)(this->m_blocks)._padding_;
+  nblocks = (uint)(this->m_blocks)._padding_;
   if ((this->m_partiallyFreed).m_bool != '\0') {
     plVar1 = (longlong *)(this->m_blocks)._padding_;
     plVar2 = plVar1;
-    if (0 < (int)uVar3) {
-      uVar4 = (ulonglong)uVar3;
+    if (0 < (int)nblocks) {
+      uVar3 = (ulonglong)nblocks;
       do {
         if (*plVar1 != 0) {
           *plVar2 = *plVar1;
           plVar2 = plVar2 + 1;
         }
         plVar1 = plVar1 + 1;
-        uVar4 = uVar4 - 1;
-      } while (uVar4 != 0);
+        uVar3 = uVar3 - 1;
+      } while (uVar3 != 0);
       plVar1 = (longlong *)(this->m_blocks)._padding_;
     }
     (this->m_partiallyFreed).m_bool = '\0';
-    uVar3 = (uint)((longlong)plVar2 - (longlong)plVar1 >> 3);
+    nblocks = (uint)((longlong)plVar2 - (longlong)plVar1 >> 3);
   }
-  if (uVar3 != 0) {
-    if (param_1 != (hkThreadLocalBlockStreamAllocator *)0x0) {
+  if (nblocks != 0) {
+    if (tlAllocator != (hkThreadLocalBlockStreamAllocator *)0x0) {
       hkThreadLocalBlockStreamAllocator::blockFreeBatch
-                (param_1,(Block **)(this->m_blocks)._padding_,uVar3);
+                (tlAllocator,(Block **)(this->m_blocks)._padding_,nblocks);
       *(undefined4 *)&(this->m_blocks)._padding_ = 0;
       this->m_numTotalElements = 0;
       return;
@@ -84,87 +87,89 @@ void __thiscall hkBlockStream::clear(hkBlockStream *this,hkThreadLocalBlockStrea
 
 void __thiscall
 hkBlockStream::append
-          (hkBlockStream *this,hkThreadLocalBlockStreamAllocator *param_1,hkBlockStream *param_2)
+          (hkBlockStream *this,hkThreadLocalBlockStreamAllocator *tlAllocator,
+          hkBlockStream *inStream)
 
 {
   int iVar1;
   longlong lVar2;
   uint uVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  undefined8 *puVar6;
-  int iVar7;
-  ulonglong uVar8;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  undefined8 *puVar5;
+  int iVar6;
+  ulonglong uVar7;
+  longlong lVar8;
   longlong lVar9;
+  uint numElem;
   longlong lVar10;
-  uint uVar11;
-  longlong lVar12;
   
-  iVar7 = (int)(this->m_blocks)._padding_;
-  uVar8 = (ulonglong)iVar7;
-  if (param_2->m_numTotalElements == 0) {
-    if (iVar7 == 0) {
-      blockAlloc(this,param_1);
+  iVar6 = (int)(this->m_blocks)._padding_;
+  uVar7 = (ulonglong)iVar6;
+  if (inStream->m_numTotalElements == 0) {
+    if (iVar6 == 0) {
+      blockAlloc(this,tlAllocator);
     }
-    clear(param_2,param_1);
+    clear(inStream,tlAllocator);
     return;
   }
-  if (iVar7 != 0) {
+  if (iVar6 != 0) {
     if (this->m_numTotalElements == 0) {
-      hkThreadLocalBlockStreamAllocator::blockFree(param_1,*(Block **)(this->m_blocks)._padding_);
-      uVar8 = 0;
+      hkThreadLocalBlockStreamAllocator::blockFree
+                (tlAllocator,*(Block **)(this->m_blocks)._padding_);
+      uVar7 = 0;
       *(undefined4 *)&(this->m_blocks)._padding_ = 0;
     }
     else {
-      *(undefined8 *)(*(longlong *)((this->m_blocks)._padding_ + -8 + uVar8 * 8) + 8) =
-           *(undefined8 *)(param_2->m_blocks)._padding_;
-      uVar8 = (ulonglong)(uint)(this->m_blocks)._padding_;
+      *(undefined8 *)(*(longlong *)((this->m_blocks)._padding_ + -8 + uVar7 * 8) + 8) =
+           *(undefined8 *)(inStream->m_blocks)._padding_;
+      uVar7 = (ulonglong)(uint)(this->m_blocks)._padding_;
     }
   }
-  iVar7 = (int)(param_2->m_blocks)._padding_;
-  lVar9 = (longlong)iVar7;
-  lVar12 = (param_2->m_blocks)._padding_;
-  phVar4 = hkMemHeapAllocator();
+  iVar6 = (int)(inStream->m_blocks)._padding_;
+  lVar8 = (longlong)iVar6;
+  lVar10 = (inStream->m_blocks)._padding_;
+  mem = hkMemHeapAllocator();
   iVar1 = (int)(this->m_blocks)._padding_;
   uVar3 = *(uint *)((longlong)&(this->m_blocks)._padding_ + 4) & 0x3fffffff;
-  uVar5 = iVar1 + iVar7;
-  iVar7 = (int)uVar8;
-  if ((int)uVar3 < (int)uVar5) {
+  uVar4 = iVar1 + iVar6;
+  iVar6 = (int)uVar7;
+  if ((int)uVar3 < (int)uVar4) {
     uVar3 = uVar3 * 2;
     if (0x3ffffffe < uVar3) {
       uVar3 = 0x3ffffffe;
     }
-    uVar11 = uVar5;
-    if ((int)uVar5 < (int)uVar3) {
-      uVar11 = uVar3;
+    numElem = uVar4;
+    if ((int)uVar4 < (int)uVar3) {
+      numElem = uVar3;
     }
-    hkArrayUtil::_reserve(phVar4,&this->m_blocks,uVar11,8);
+    hkArrayUtil::_reserve(mem,&this->m_blocks,numElem,8);
   }
   lVar2 = (this->m_blocks)._padding_;
-  lVar10 = (longlong)iVar7 * 8;
-  hkMemUtil::memMove((void *)(lVar2 + (iVar7 + lVar9) * 8),(void *)(lVar10 + lVar2),
-                     (longlong)(iVar1 - iVar7) << 3);
-  puVar6 = (undefined8 *)((this->m_blocks)._padding_ + lVar10);
-  if (0 < lVar9) {
-    lVar12 = lVar12 - (longlong)puVar6;
+  lVar9 = (longlong)iVar6 * 8;
+  hkMemUtil::memMove((void *)(lVar2 + (iVar6 + lVar8) * 8),(void *)(lVar9 + lVar2),
+                     (longlong)(iVar1 - iVar6) << 3);
+  puVar5 = (undefined8 *)((this->m_blocks)._padding_ + lVar9);
+  if (0 < lVar8) {
+    lVar10 = lVar10 - (longlong)puVar5;
     do {
-      *puVar6 = *(undefined8 *)(lVar12 + (longlong)puVar6);
-      puVar6 = puVar6 + 1;
-      lVar9 = lVar9 + -1;
-    } while (lVar9 != 0);
+      *puVar5 = *(undefined8 *)(lVar10 + (longlong)puVar5);
+      puVar5 = puVar5 + 1;
+      lVar8 = lVar8 + -1;
+    } while (lVar8 != 0);
   }
-  *(uint *)&(this->m_blocks)._padding_ = uVar5;
-  *(undefined4 *)&(param_2->m_blocks)._padding_ = 0;
-  if ((iVar7 != 0) && (iVar7 < (int)uVar5)) {
+  *(uint *)&(this->m_blocks)._padding_ = uVar4;
+  *(undefined4 *)&(inStream->m_blocks)._padding_ = 0;
+  if ((iVar6 != 0) && (iVar6 < (int)uVar4)) {
     do {
-      *(int *)(*(longlong *)(lVar10 + (this->m_blocks)._padding_) + 4) = (int)uVar8;
-      uVar3 = (int)uVar8 + 1;
-      uVar8 = (ulonglong)uVar3;
-      lVar10 = lVar10 + 8;
+      *(int *)(*(longlong *)(lVar9 + (this->m_blocks)._padding_) + 4) = (int)uVar7;
+      uVar3 = (int)uVar7 + 1;
+      uVar7 = (ulonglong)uVar3;
+      lVar9 = lVar9 + 8;
     } while ((int)uVar3 < (int)(this->m_blocks)._padding_);
   }
-  this->m_numTotalElements = this->m_numTotalElements + param_2->m_numTotalElements;
-  param_2->m_numTotalElements = 0;
+  this->m_numTotalElements = this->m_numTotalElements + inStream->m_numTotalElements;
+  inStream->m_numTotalElements = 0;
   return;
 }
 
@@ -172,7 +177,8 @@ hkBlockStream::append
 // 142B5D8D0  fixupConsumedBlocks  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/blockstream/hkblockstream.cpp:146)
 
 void __thiscall
-hkBlockStream::fixupConsumedBlocks(hkBlockStream *this,hkThreadLocalBlockStreamAllocator *param_1)
+hkBlockStream::fixupConsumedBlocks
+          (hkBlockStream *this,hkThreadLocalBlockStreamAllocator *tlAllocator)
 
 {
   uint uVar1;
@@ -222,7 +228,7 @@ hkBlockStream::fixupConsumedBlocks(hkBlockStream *this,hkThreadLocalBlockStreamA
     iVar5 = (int)((longlong)puVar6 - lVar3 >> 3);
     *(int *)&(this->m_blocks)._padding_ = iVar5;
     if (iVar5 == 0) {
-      blockAlloc(this,param_1);
+      blockAlloc(this,tlAllocator);
     }
     (this->m_partiallyFreed).m_bool = '\0';
   }
@@ -271,7 +277,7 @@ int __thiscall hkBlockStream::calcTotalBytesUsed(hkBlockStream *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hkBlockStream::serialize(hkBlockStream *this,hkStreamWriter *param_1)
+void __thiscall hkBlockStream::serialize(hkBlockStream *this,hkStreamWriter *writer)
 
 {
   undefined4 *puVar1;
@@ -289,7 +295,7 @@ void __thiscall hkBlockStream::serialize(hkBlockStream *this,hkStreamWriter *par
   local_2c = this->m_numTotalElements;
   local_28 = (undefined4)(this->m_blocks)._padding_;
   local_30 = 0xf054f465;
-  (**(code **)(*(longlong *)param_1 + 0x20))(param_1,&local_30,0xc);
+  (**(code **)(*(longlong *)writer + 0x20))(writer,&local_30,0xc);
   iVar2 = 0;
   if (0 < (int)(this->m_blocks)._padding_) {
     lVar3 = 0;
@@ -297,9 +303,9 @@ void __thiscall hkBlockStream::serialize(hkBlockStream *this,hkStreamWriter *par
       puVar1 = *(undefined4 **)(lVar3 + (this->m_blocks)._padding_);
       local_38 = iVar2 + -0xfab0b9b;
       local_34 = *puVar1;
-      (**(code **)(*(longlong *)param_1 + 0x20))(param_1,&local_38,8);
-      (**(code **)(*(longlong *)param_1 + 0x20))
-                (param_1,puVar1 + 8,*(undefined2 *)((longlong)puVar1 + 2));
+      (**(code **)(*(longlong *)writer + 0x20))(writer,&local_38,8);
+      (**(code **)(*(longlong *)writer + 0x20))
+                (writer,puVar1 + 8,*(undefined2 *)((longlong)puVar1 + 2));
       iVar2 = iVar2 + 1;
       lVar3 = lVar3 + 8;
     } while (iVar2 < (int)(this->m_blocks)._padding_);
@@ -315,17 +321,18 @@ void __thiscall hkBlockStream::serialize(hkBlockStream *this,hkStreamWriter *par
 
 bool __thiscall
 hkBlockStream::deserialize
-          (hkBlockStream *this,hkStreamReader *param_1,hkThreadLocalBlockStreamAllocator *param_2)
+          (hkBlockStream *this,hkStreamReader *reader,hkThreadLocalBlockStreamAllocator *tlAllocator
+          )
 
 {
-  uint uVar1;
-  bool bVar2;
+  uint numElem;
+  bool bVar1;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  hkMemoryAllocator *phVar5;
-  Block *pBVar6;
-  uint uVar7;
-  longlong lVar8;
+  hkMemoryAllocator *mem;
+  Block *pBVar4;
+  uint uVar5;
+  longlong lVar6;
   undefined1 auStack_78 [32];
   undefined1 local_58 [4];
   uint local_54;
@@ -335,89 +342,89 @@ hkBlockStream::deserialize
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStack_78;
-  iVar3 = (**(code **)(*(longlong *)param_1 + 0x20))(param_1,local_50,0xc);
-  if (iVar3 == 0xc) {
+  iVar2 = (**(code **)(*(longlong *)reader + 0x20))(reader,local_50,0xc);
+  if (iVar2 == 0xc) {
     this->m_numTotalElements = local_4c;
-    phVar5 = hkMemHeapAllocator();
-    uVar7 = *(uint *)((longlong)&(this->m_blocks)._padding_ + 4) & 0x3fffffff;
-    if ((int)uVar7 < (int)local_48) {
-      uVar7 = uVar7 * 2;
-      if (0x3ffffffe < uVar7) {
-        uVar7 = 0x3ffffffe;
+    mem = hkMemHeapAllocator();
+    uVar5 = *(uint *)((longlong)&(this->m_blocks)._padding_ + 4) & 0x3fffffff;
+    if ((int)uVar5 < (int)local_48) {
+      uVar5 = uVar5 * 2;
+      if (0x3ffffffe < uVar5) {
+        uVar5 = 0x3ffffffe;
       }
-      uVar1 = local_48;
-      if ((int)local_48 < (int)uVar7) {
-        uVar1 = uVar7;
+      numElem = local_48;
+      if ((int)local_48 < (int)uVar5) {
+        numElem = uVar5;
       }
-      hkArrayUtil::_reserve(phVar5,&this->m_blocks,uVar1,8);
+      hkArrayUtil::_reserve(mem,&this->m_blocks,numElem,8);
     }
-    iVar3 = 0;
+    iVar2 = 0;
     if (0 < (int)local_48) {
-      lVar8 = 0;
+      lVar6 = 0;
       do {
-        if (iVar3 < (int)(this->m_blocks)._padding_) {
-          pBVar6 = *(Block **)((this->m_blocks)._padding_ + lVar8 * 8);
+        if (iVar2 < (int)(this->m_blocks)._padding_) {
+          pBVar4 = *(Block **)((this->m_blocks)._padding_ + lVar6 * 8);
         }
         else {
-          pBVar6 = blockAlloc(this,param_2);
+          pBVar4 = blockAlloc(this,tlAllocator);
         }
-        pBVar6->m_next = (Block *)0x0;
-        if (0 < lVar8) {
-          *(Block **)(*(longlong *)((this->m_blocks)._padding_ + -8 + lVar8 * 8) + 8) = pBVar6;
+        pBVar4->m_next = (Block *)0x0;
+        if (0 < lVar6) {
+          *(Block **)(*(longlong *)((this->m_blocks)._padding_ + -8 + lVar6 * 8) + 8) = pBVar4;
         }
-        iVar4 = (**(code **)(*(longlong *)param_1 + 0x20))(param_1,local_58,8);
-        if (iVar4 != 8) goto LAB_142b5d853;
-        pBVar6->m_numElementsAndBytesUsed = local_54;
-        uVar7 = (**(code **)(*(longlong *)param_1 + 0x20))(param_1,pBVar6->m_data,local_54 >> 0x10);
-        if (uVar7 != *(ushort *)((longlong)&pBVar6->m_numElementsAndBytesUsed + 2))
+        iVar3 = (**(code **)(*(longlong *)reader + 0x20))(reader,local_58,8);
+        if (iVar3 != 8) goto LAB_142b5d853;
+        pBVar4->m_numElementsAndBytesUsed = local_54;
+        uVar5 = (**(code **)(*(longlong *)reader + 0x20))(reader,pBVar4->m_data,local_54 >> 0x10);
+        if (uVar5 != *(ushort *)((longlong)&pBVar4->m_numElementsAndBytesUsed + 2))
         goto LAB_142b5d853;
-        iVar3 = iVar3 + 1;
-        lVar8 = lVar8 + 1;
-      } while (lVar8 < (int)local_48);
+        iVar2 = iVar2 + 1;
+        lVar6 = lVar6 + 1;
+      } while (lVar6 < (int)local_48);
     }
-    bVar2 = true;
+    bVar1 = true;
   }
   else {
 LAB_142b5d853:
-    bVar2 = false;
+    bVar1 = false;
   }
-  return bVar2;
+  return bVar1;
 }
 
 
 // 142B5D4D0  blockAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/blockstream/hkblockstream.cpp:287)
 
 Block * __thiscall
-hkBlockStream::blockAlloc(hkBlockStream *this,hkThreadLocalBlockStreamAllocator *param_1)
+hkBlockStream::blockAlloc(hkBlockStream *this,hkThreadLocalBlockStreamAllocator *tlAllocator)
 
 {
   longlong *plVar1;
   Block *pBVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
-  undefined4 uVar5;
+  hkMemoryAllocator *mem;
+  uint uVar3;
+  undefined4 uVar4;
+  undefined8 uVar5;
   undefined8 uVar6;
   undefined8 uVar7;
-  undefined8 uVar8;
   
-  pBVar2 = hkThreadLocalBlockStreamAllocator::blockAlloc(param_1);
-  uVar5 = g_vectorfConstants[5]._4_4_;
-  uVar6 = g_vectorfConstants[5]._8_8_;
-  uVar7 = g_vectorfConstants[5]._0_8_;
-  uVar8 = g_vectorfConstants[5]._8_8_;
+  pBVar2 = hkThreadLocalBlockStreamAllocator::blockAlloc(tlAllocator);
+  uVar4 = g_vectorfConstants[5]._4_4_;
+  uVar5 = g_vectorfConstants[5]._8_8_;
+  uVar6 = g_vectorfConstants[5]._0_8_;
+  uVar7 = g_vectorfConstants[5]._8_8_;
   pBVar2->m_numElementsAndBytesUsed = g_vectorfConstants[5]._0_4_;
-  pBVar2->m_blockIndexInStream = uVar5;
-  pBVar2->m_next = (Block *)uVar6;
-  pBVar2->m_allocator = (hkDebugOnlyMember<hkBlockStreamAllocator_*>)uVar7;
-  pBVar2->m_blockStream = (hkDebugOnlyMember<hkBlockStream_*>)uVar8;
+  pBVar2->m_blockIndexInStream = uVar4;
+  pBVar2->m_next = (Block *)uVar5;
+  pBVar2->m_allocator = (hkDebugOnlyMember<hkBlockStreamAllocator_*>)uVar6;
+  pBVar2->m_blockStream = (hkDebugOnlyMember<hkBlockStream_*>)uVar7;
   pBVar2->m_blockIndexInStream = (int)(this->m_blocks)._padding_;
-  phVar3 = hkMemHeapAllocator();
-  uVar4 = (uint)(this->m_blocks)._padding_;
-  if (uVar4 == (*(uint *)((longlong)&(this->m_blocks)._padding_ + 4) & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,&this->m_blocks,8);
-    uVar4 = (uint)(this->m_blocks)._padding_;
+  mem = hkMemHeapAllocator();
+  uVar3 = (uint)(this->m_blocks)._padding_;
+  if (uVar3 == (*(uint *)((longlong)&(this->m_blocks)._padding_ + 4) & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_blocks,8);
+    uVar3 = (uint)(this->m_blocks)._padding_;
   }
-  *(Block **)((this->m_blocks)._padding_ + (longlong)(int)uVar4 * 8) = pBVar2;
+  *(Block **)((this->m_blocks)._padding_ + (longlong)(int)uVar3 * 8) = pBVar2;
   plVar1 = &(this->m_blocks)._padding_;
   *(int *)plVar1 = (int)*plVar1 + 1;
   return pBVar2;
@@ -427,7 +434,7 @@ hkBlockStream::blockAlloc(hkBlockStream *this,hkThreadLocalBlockStreamAllocator 
 // 142B5DA20  popBack  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/blockstream/hkblockstream.cpp:306)
 
 Block * __thiscall
-hkBlockStream::popBack(hkBlockStream *this,hkThreadLocalBlockStreamAllocator *param_1)
+hkBlockStream::popBack(hkBlockStream *this,hkThreadLocalBlockStreamAllocator *tlAllocator)
 
 {
   longlong *plVar1;
@@ -438,7 +445,7 @@ hkBlockStream::popBack(hkBlockStream *this,hkThreadLocalBlockStreamAllocator *pa
   lVar4 = (longlong)(int)(this->m_blocks)._padding_;
   lVar2 = (this->m_blocks)._padding_;
   pBVar3 = *(Block **)(lVar2 + -0x10 + lVar4 * 8);
-  hkThreadLocalBlockStreamAllocator::blockFree(param_1,*(Block **)(lVar2 + -8 + lVar4 * 8));
+  hkThreadLocalBlockStreamAllocator::blockFree(tlAllocator,*(Block **)(lVar2 + -8 + lVar4 * 8));
   pBVar3->m_next = (Block *)0x0;
   plVar1 = &(this->m_blocks)._padding_;
   *(int *)plVar1 = (int)*plVar1 + -1;
@@ -450,12 +457,12 @@ hkBlockStream::popBack(hkBlockStream *this,hkThreadLocalBlockStreamAllocator *pa
 
 void __thiscall
 hkBlockStream::freeBlock
-          (hkBlockStream *this,hkThreadLocalBlockStreamAllocator *param_1,Block *param_2)
+          (hkBlockStream *this,hkThreadLocalBlockStreamAllocator *tlAllocator,Block *block)
 
 {
-  *(undefined8 *)((this->m_blocks)._padding_ + (longlong)param_2->m_blockIndexInStream * 8) = 0;
+  *(undefined8 *)((this->m_blocks)._padding_ + (longlong)block->m_blockIndexInStream * 8) = 0;
   (this->m_partiallyFreed).m_bool = '\x01';
-  hkThreadLocalBlockStreamAllocator::blockFree(param_1,param_2);
+  hkThreadLocalBlockStreamAllocator::blockFree(tlAllocator,block);
   return;
 }
 
@@ -471,7 +478,7 @@ void __thiscall hkBlockStream::checkConsistency(hkBlockStream *this)
 
 // 142B5D640  checkConsistencyOfRange  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/blockstream/hkblockstream.cpp:358)
 
-void __thiscall hkBlockStream::checkConsistencyOfRange(hkBlockStream *this,Range *param_1)
+void __thiscall hkBlockStream::checkConsistencyOfRange(hkBlockStream *this,Range *range)
 
 {
   return;
@@ -482,7 +489,8 @@ void __thiscall hkBlockStream::checkConsistencyOfRange(hkBlockStream *this,Range
 
 void __thiscall
 hkBlockStream::checkConsistencyWithGrid
-          (hkBlockStream *this,Range *param_1,int param_2,int param_3,bool param_4)
+          (hkBlockStream *this,Range *rangesIn,int numRanges,int rangeStriding,
+          bool allowForUnusedData)
 
 {
   return;
@@ -493,7 +501,8 @@ hkBlockStream::checkConsistencyWithGrid
 
 void __thiscall
 hkBlockStream::checkConsistencyWithSortedRanges
-          (hkBlockStream *this,Range *param_1,int param_2,int param_3,bool param_4)
+          (hkBlockStream *this,Range *sortedRanges,int numRanges,int rangeStriding,
+          bool allowForUnusedData)
 
 {
   return;

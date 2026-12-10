@@ -57,20 +57,20 @@ void __cdecl _dynamic_initializer_for__cgMediaSurfaceFxMap__(void)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl CG_Main_InitViewDimensions(LocalClientNum_t param_1)
+void __cdecl CG_Main_InitViewDimensions(LocalClientNum_t localClientNum)
 
 {
   cgs_t *pcVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals_static.h",0x62,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((int)param_1 < cgs_t::ms_allocatedCount) {
-    if ((uint)cgs_t::ms_allocatedCount <= param_1) {
+  if ((int)localClientNum < cgs_t::ms_allocatedCount) {
+    if ((uint)cgs_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals_static.h",0x70,
                          ASSERT_TYPE_ASSERT,
@@ -78,7 +78,7 @@ void __cdecl CG_Main_InitViewDimensions(LocalClientNum_t param_1)
                          "localClientNum doesn\'t index cgs_t::ms_allocatedCount\n\t%i not in [0, %i)"
                         );
     }
-    if (cgs_t::ms_cgsArray[(int)param_1] == (cgs_t *)0x0) {
+    if (cgs_t::ms_cgsArray[(int)localClientNum] == (cgs_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals_static.h",0x71,
                          ASSERT_TYPE_ASSERT,"(cgs_t::ms_cgsArray[localClientNum])",
@@ -94,7 +94,7 @@ void __cdecl CG_Main_InitViewDimensions(LocalClientNum_t param_1)
                          "%s\n\tTrying to access client static globals for localClientNum %d but the client static global type is not known\n"
                         );
     }
-    pcVar1 = cgs_t::ms_cgsArray[(int)param_1];
+    pcVar1 = cgs_t::ms_cgsArray[(int)localClientNum];
     pcVar1->viewX = 0;
     pcVar1->viewMult = 1.0;
     CL_GetScreenDimensions(&pcVar1->viewWidth,&pcVar1->viewHeight,&pcVar1->viewAspect);
@@ -122,21 +122,21 @@ void __cdecl CG_Main_InitViewDimensions(LocalClientNum_t param_1)
 
 // 141CFC560  CG_Main_InitDofPhysicalDefault  (cgame/cg_main.cpp:264)
 
-void __cdecl CG_Main_InitDofPhysicalDefault(GfxDepthOfFieldPhysical *param_1)
+void __cdecl CG_Main_InitDofPhysicalDefault(GfxDepthOfFieldPhysical *dofPhysical)
 
 {
-  param_1->enabled = false;
-  param_1->hipEnabled = false;
-  param_1->scriptingEnabled = false;
-  param_1->adsEnabled = false;
-  param_1->viewModelFstop = 0.0;
-  param_1->viewModelFocusDistance = 0.0;
-  param_1->filmDiagonal = 43.2;
-  param_1->minFocusDistance = 9.0;
-  param_1->maxCocDiameter = 14.5;
-  param_1->fstop = 22.0;
-  param_1->focusDistance = 29.301;
-  param_1->cocScale = 0.0;
+  dofPhysical->enabled = false;
+  dofPhysical->hipEnabled = false;
+  dofPhysical->scriptingEnabled = false;
+  dofPhysical->adsEnabled = false;
+  dofPhysical->viewModelFstop = 0.0;
+  dofPhysical->viewModelFocusDistance = 0.0;
+  dofPhysical->filmDiagonal = 43.2;
+  dofPhysical->minFocusDistance = 9.0;
+  dofPhysical->maxCocDiameter = 14.5;
+  dofPhysical->fstop = 22.0;
+  dofPhysical->focusDistance = 29.301;
+  dofPhysical->cocScale = 0.0;
   return;
 }
 
@@ -170,12 +170,12 @@ void __cdecl CG_Main_InitDofPhysicalDefault(GfxDepthOfFieldPhysical *param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Main_InitDofPhysical(LocalClientNum_t param_1)
+void __cdecl CG_Main_InitDofPhysical(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -183,7 +183,7 @@ void __cdecl CG_Main_InitDofPhysical(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -197,7 +197,7 @@ void __cdecl CG_Main_InitDofPhysical(LocalClientNum_t param_1)
                        "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                       );
   }
-  pcVar1 = cg_t::ms_cgArray[(int)param_1];
+  pcVar1 = cg_t::ms_cgArray[(int)localClientNum];
   (pcVar1->refdef).dofPhysical.enabled = false;
   (pcVar1->refdef).dofPhysical.hipEnabled = false;
   (pcVar1->refdef).dofPhysical.scriptingEnabled = false;
@@ -233,18 +233,18 @@ void __cdecl CG_Main_InitDofPhysical(LocalClientNum_t param_1)
 
 // 141CFC5A0  CG_Main_InitRadialMotionBlur  (cgame/cg_main.cpp:306)
 
-void __cdecl CG_Main_InitRadialMotionBlur(GfxRadialMotionBlur *param_1)
+void __cdecl CG_Main_InitRadialMotionBlur(GfxRadialMotionBlur *radialMotionBlur)
 
 {
-  if (param_1 == (GfxRadialMotionBlur *)0x0) {
+  if (radialMotionBlur == (GfxRadialMotionBlur *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_main.cpp",0x133,
                        ASSERT_TYPE_ASSERT,"(radialMotionBlur)","%s");
   }
-  param_1->enabled = false;
-  *(undefined3 *)&param_1->field_0x1 = 0;
-  param_1->radius = 0.0;
-  param_1->strength = 0.0;
+  radialMotionBlur->enabled = false;
+  *(undefined3 *)&radialMotionBlur->field_0x1 = 0;
+  radialMotionBlur->radius = 0.0;
+  radialMotionBlur->strength = 0.0;
   return;
 }
 
@@ -269,7 +269,7 @@ void __cdecl CG_Main_InitRadialMotionBlur(GfxRadialMotionBlur *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl CG_Main_VerifySuitDef(uint param_1,char *param_2)
+void __cdecl CG_Main_VerifySuitDef(uint suitDefIndex,char *name)
 
 {
   char *pcVar1;
@@ -278,24 +278,24 @@ void __cdecl CG_Main_VerifySuitDef(uint param_1,char *param_2)
   longlong lVar4;
   longlong lVar5;
   
-  pSVar3 = BG_GetSuitDef(param_1);
+  pSVar3 = BG_GetSuitDef(suitDefIndex);
   if (pSVar3 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_main.cpp",0x13d,
                        ASSERT_TYPE_ASSERT,"(otherSuitDef)","%s");
   }
   if (pSVar3->name != (char *)0x0) {
-    if (param_2 == (char *)0x0) {
+    if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar4 = (longlong)pSVar3->name - (longlong)param_2;
+    lVar4 = (longlong)pSVar3->name - (longlong)name;
     lVar5 = 0x7fffffff;
     while( true ) {
-      pcVar1 = param_2 + lVar4;
-      cVar2 = *param_2;
-      param_2 = param_2 + 1;
+      pcVar1 = name + lVar4;
+      cVar2 = *name;
+      name = name + 1;
       if (lVar5 == 0) {
         return;
       }
@@ -317,16 +317,16 @@ void __cdecl CG_Main_VerifySuitDef(uint param_1,char *param_2)
 
 // 141CFC610  CG_Main_InitSuits  (cgame/cg_main.cpp:324)
 
-void __cdecl CG_Main_InitSuits(bool param_1)
+void __cdecl CG_Main_InitSuits(bool isFullInit)
 
 {
-  code *pcVar1;
+  code *callback;
   
-  pcVar1 = BG_LoadSuit;
-  if (!param_1) {
-    pcVar1 = CG_Main_VerifySuitDef;
+  callback = BG_LoadSuit;
+  if (!isFullInit) {
+    callback = CG_Main_VerifySuitDef;
   }
-  NetConstStrings_CallForAllSuitStrings(pcVar1);
+  NetConstStrings_CallForAllSuitStrings(callback);
   return;
 }
 
@@ -336,17 +336,17 @@ void __cdecl CG_Main_InitSuits(bool param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Main_FreePhysics(LocalClientNum_t param_1)
+void __cdecl CG_Main_FreePhysics(LocalClientNum_t localClientNum)
 
 {
-  int iVar1;
+  int entNum;
   
-  if ((param_1 != LOCAL_CLIENT_INVALID) && ((int)param_1 < cg_maxLocalClients)) {
-    iVar1 = 0;
+  if ((localClientNum != LOCAL_CLIENT_INVALID) && ((int)localClientNum < cg_maxLocalClients)) {
+    entNum = 0;
     do {
-      CG_Entity_DestroyPhysics(param_1,iVar1);
-      iVar1 = iVar1 + 1;
-    } while (iVar1 < 0x800);
+      CG_Entity_DestroyPhysics(localClientNum,entNum);
+      entNum = entNum + 1;
+    } while (entNum < 0x800);
   }
   return;
 }
@@ -357,18 +357,18 @@ void __cdecl CG_Main_FreePhysics(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Main_FreeCloth(LocalClientNum_t param_1)
+void __cdecl CG_Main_FreeCloth(LocalClientNum_t localClientNum)
 
 {
-  int iVar1;
+  int entNum;
   
-  if ((param_1 != LOCAL_CLIENT_INVALID) && ((int)param_1 < cg_maxLocalClients)) {
-    iVar1 = 0;
+  if ((localClientNum != LOCAL_CLIENT_INVALID) && ((int)localClientNum < cg_maxLocalClients)) {
+    entNum = 0;
     do {
-      CG_Entity_DestroyCloth(param_1,iVar1);
-      CG_Entity_DestroyStowedCloth(param_1,iVar1);
-      iVar1 = iVar1 + 1;
-    } while (iVar1 < 0x800);
+      CG_Entity_DestroyCloth(localClientNum,entNum);
+      CG_Entity_DestroyStowedCloth(localClientNum,entNum);
+      entNum = entNum + 1;
+    } while (entNum < 0x800);
   }
   return;
 }
@@ -385,7 +385,7 @@ void __cdecl CG_Main_FreeCloth(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_Main_FreeRagdolls(LocalClientNum_t param_1)
+void __cdecl CG_Main_FreeRagdolls(LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -395,8 +395,9 @@ void __cdecl CG_Main_FreeRagdolls(LocalClientNum_t param_1)
   uint uVar5;
   ulonglong uVar6;
   
-  bVar3 = Ragdoll_IsRegistered(param_1);
-  if (((bVar3) && (param_1 != LOCAL_CLIENT_INVALID)) && ((int)param_1 < cg_maxLocalClients)) {
+  bVar3 = Ragdoll_IsRegistered(localClientNum);
+  if (((bVar3) && (localClientNum != LOCAL_CLIENT_INVALID)) &&
+     ((int)localClientNum < cg_maxLocalClients)) {
     uVar4 = 0;
     uVar6 = uVar4;
     do {
@@ -407,21 +408,21 @@ void __cdecl CG_Main_FreeRagdolls(LocalClientNum_t param_1)
                            "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                           );
       }
-      if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+      if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+      if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                            ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                            "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                           );
       }
-      pCVar2 = CgEntitySystem::ms_entitySystemArray[(int)param_1];
+      pCVar2 = CgEntitySystem::ms_entitySystemArray[(int)localClientNum];
       if (0x7ff < (uint)uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
@@ -461,23 +462,23 @@ void __cdecl CG_Main_CleanupLevel(void)
 
 // 141D0F540  CG_Main_RegisterShellshocks_Callback  (cgame/cg_main.cpp:435)
 
-void __cdecl CG_Main_RegisterShellshocks_Callback(uint param_1,char *param_2)
+void __cdecl CG_Main_RegisterShellshocks_Callback(uint shockIndex,char *shockName)
 
 {
   int iVar1;
-  shellshock_parms_t *psVar2;
+  shellshock_parms_t *parms;
   
-  if (param_1 == 0) {
+  if (shockIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_main.cpp",0x1b4,
                        ASSERT_TYPE_ASSERT,"(shockIndex != 0)","%s");
   }
-  iVar1 = BG_LoadShellShockDvars(param_2);
+  iVar1 = BG_LoadShellShockDvars(shockName);
   if (iVar1 == 0) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1442be390);
   }
-  psVar2 = BG_GetShellshockParms(param_1);
-  BG_SetShellShockParmsFromDvars(psVar2);
+  parms = BG_GetShellshockParms(shockIndex);
+  BG_SetShellShockParmsFromDvars(parms);
   return;
 }
 
@@ -513,18 +514,18 @@ void __cdecl CG_Main_PrecacheShellshocks(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-int __cdecl CG_Main_RegisteredImpactTypeToImpactType(RegisteredImpactType param_1)
+int __cdecl CG_Main_RegisteredImpactTypeToImpactType(RegisteredImpactType registeredImpactType)
 
 {
   if (cgMedia.impactFx == (FxImpactTable *)0x0) {
     Com_PrintWarning(0xe,"ImpactFX table not present; RegisteredImpactTypeToImpactType() failed.");
     return 0;
   }
-  if (param_1 == UNKNOWN) {
+  if (registeredImpactType == UNKNOWN) {
     Com_PrintWarning(0xe,"Unknown registered impact type encountered.");
     return 0;
   }
-  if (DLC_4 < param_1) {
+  if (DLC_4 < registeredImpactType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_main.cpp",0x1d6,
                        ASSERT_TYPE_ASSERT,
@@ -534,7 +535,7 @@ int __cdecl CG_Main_RegisteredImpactTypeToImpactType(RegisteredImpactType param_
                       );
   }
   if ((cgMedia.impactFx)->impactTypeCount <=
-      (uint)(cgMedia.impactFx)->registeredToGeneric[(int)param_1]) {
+      (uint)(cgMedia.impactFx)->registeredToGeneric[(int)registeredImpactType]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_main.cpp",0x1d8,
                        ASSERT_TYPE_ASSERT,
@@ -542,7 +543,7 @@ int __cdecl CG_Main_RegisteredImpactTypeToImpactType(RegisteredImpactType param_
                        "impactType doesn\'t index cgMedia.impactFx->impactTypeCount\n\t%i not in [0, %i)"
                       );
   }
-  return (cgMedia.impactFx)->registeredToGeneric[(int)param_1];
+  return (cgMedia.impactFx)->registeredToGeneric[(int)registeredImpactType];
 }
 
 
@@ -566,14 +567,14 @@ int __cdecl CG_Main_RegisteredImpactTypeToImpactType(RegisteredImpactType param_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-RegisteredImpactType __cdecl CG_Main_ImpactTypeToRegisteredImpactType(int param_1)
+RegisteredImpactType __cdecl CG_Main_ImpactTypeToRegisteredImpactType(int impactType)
 
 {
   if (cgMedia.impactFx == (FxImpactTable *)0x0) {
     Com_PrintWarning(0xe,"ImpactFX table not present; ImpactTypeToRegisteredImpactType() failed.");
     return UNKNOWN;
   }
-  if ((cgMedia.impactFx)->impactTypeCount <= (uint)param_1) {
+  if ((cgMedia.impactFx)->impactTypeCount <= (uint)impactType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_main.cpp",0x1e6,
                        ASSERT_TYPE_ASSERT,
@@ -581,14 +582,14 @@ RegisteredImpactType __cdecl CG_Main_ImpactTypeToRegisteredImpactType(int param_
                        "impactType doesn\'t index cgMedia.impactFx->impactTypeCount\n\t%i not in [0, %i)"
                       );
   }
-  if (0x20 < (int)(cgMedia.impactFx)->genericToRegistered[param_1]) {
+  if (0x20 < (int)(cgMedia.impactFx)->genericToRegistered[impactType]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_main.cpp",0x1e8,
                        ASSERT_TYPE_ASSERT,
                        "( static_cast<int>(registeredImpactType) ) < ( static_cast<int>(RegisteredImpactType::COUNT) )"
                        ,"%s < %s\n\t%i, %i");
   }
-  return (cgMedia.impactFx)->genericToRegistered[param_1];
+  return (cgMedia.impactFx)->genericToRegistered[impactType];
 }
 
 
@@ -619,30 +620,30 @@ RegisteredImpactType __cdecl CG_Main_ImpactTypeToRegisteredImpactType(int param_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_Main_RegisterSurfaceEffects(char *param_1)
+void __cdecl CG_Main_RegisterSurfaceEffects(char *filename)
 
 {
   ParticleSystemDef *pPVar1;
   ParticleScriptedInputNodeDef *pPVar2;
+  undefined8 p_node;
   undefined8 uVar3;
-  undefined8 uVar4;
-  uchar *puVar5;
-  ParticleEmitterDef *pPVar6;
-  ParticleScriptedInputNodeDef *pPVar7;
-  uint uVar8;
-  ulonglong uVar10;
-  bool bVar11;
+  uchar *puVar4;
+  ParticleEmitterDef *pPVar5;
+  ParticleScriptedInputNodeDef *pPVar6;
+  uint uVar7;
+  ulonglong uVar9;
+  bool bVar10;
   ParticleSystemDef *local_68;
   longlong lStack_60;
   undefined4 local_58;
   uint uStack_54;
   ParticleSystemDef *pPStack_50;
   undefined1 auStack_48 [16];
-  ulonglong uVar9;
+  ulonglong uVar8;
   
-  cgMedia.impactFx = CG_RegisterImpactEffects(param_1);
-  cgMedia.surfaceFx = CG_RegisterSurfaceEffects(param_1);
-  uVar9 = 0;
+  cgMedia.impactFx = CG_RegisterImpactEffects(filename);
+  cgMedia.surfaceFx = CG_RegisterSurfaceEffects(filename);
+  uVar8 = 0;
   cgMediaSurfaceFxMap._0_8_ = 0;
   cgMediaSurfaceFxMap._8_8_ = 0;
   cgMediaSurfaceFxMap._16_8_ = 0;
@@ -668,7 +669,7 @@ void __cdecl CG_Main_RegisterSurfaceEffects(char *param_1)
                          "%s <= %s\n\t%i, %i");
     }
     local_68 = (ParticleSystemDef *)(cgMedia.surfaceFx)->mapPoolBuffer;
-    uVar10 = (ulonglong)(cgMedia.surfaceFx)->mapPoolBufferSize;
+    uVar9 = (ulonglong)(cgMedia.surfaceFx)->mapPoolBufferSize;
     if (local_68 == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\buffer_allocator.h"
@@ -676,8 +677,8 @@ void __cdecl CG_Main_RegisterSurfaceEffects(char *param_1)
     }
     lStack_60 = (longlong)(cgMedia.surfaceFx)->numTableEntry;
     cgMediaSurfaceFxMap._24_8_ = local_68;
-    cgMediaSurfaceFxMap._32_8_ = uVar10;
-    if (uVar10 < (ulonglong)(lStack_60 * 0x30)) {
+    cgMediaSurfaceFxMap._32_8_ = uVar9;
+    if (uVar9 < (ulonglong)(lStack_60 * 0x30)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\buffer_allocator.h"
                          ,0x38,ASSERT_TYPE_ASSERT,"( size_bytes <= m_data.size_in_bytes() )","%s");
@@ -691,11 +692,11 @@ void __cdecl CG_Main_RegisterSurfaceEffects(char *param_1)
                          "( num_elements > 0 )","%s");
     }
     cgMediaSurfaceFxMap._16_8_ = &local_68->name + lStack_60 * 6;
-    puVar5 = &cgMediaSurfaceFxMap.field_0x10;
+    puVar4 = &cgMediaSurfaceFxMap.field_0x10;
     do {
       cgMediaSurfaceFxMap._16_8_ = cgMediaSurfaceFxMap._16_8_ + -0x30;
-      *(uchar **)cgMediaSurfaceFxMap._16_8_ = puVar5;
-      puVar5 = (uchar *)cgMediaSurfaceFxMap._16_8_;
+      *(uchar **)cgMediaSurfaceFxMap._16_8_ = puVar4;
+      puVar4 = (uchar *)cgMediaSurfaceFxMap._16_8_;
     } while (local_68 < (ulonglong)cgMediaSurfaceFxMap._16_8_);
     if ((uchar *)cgMediaSurfaceFxMap._16_8_ == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -703,61 +704,61 @@ void __cdecl CG_Main_RegisterSurfaceEffects(char *param_1)
                          ,0x70,ASSERT_TYPE_ASSERT,"( m_head.mp_next != 0 )",
                          "This container was memset to zero");
     }
-    puVar5 = (uchar *)cgMediaSurfaceFxMap._48_8_;
+    puVar4 = (uchar *)cgMediaSurfaceFxMap._48_8_;
     if (cgMediaSurfaceFxMap._72_8_ != 0) {
-      while (puVar5 != (uchar *)0x0) {
+      while (puVar4 != (uchar *)0x0) {
         ntl::
         red_black_tree<ParticleSystemDef_const_*,ntl::pair<ParticleSystemDef_const_*,unsigned_int>,ntl::pool_allocator<ntl::red_black_tree_node<ntl::pair<ParticleSystemDef_const_*,unsigned_int>_>,ntl::solitary_buffer_allocator>,ntl::return_pair_first<ParticleSystemDef_const_*,unsigned_int>,ntl::less<ParticleSystemDef_const_*,ParticleSystemDef_const_*>_>
         ::erase_tree((red_black_tree<ParticleSystemDef_const_*,ntl::pair<ParticleSystemDef_const_*,unsigned_int>,ntl::pool_allocator<ntl::red_black_tree_node<ntl::pair<ParticleSystemDef_const_*,unsigned_int>_>,ntl::solitary_buffer_allocator>,ntl::return_pair_first<ParticleSystemDef_const_*,unsigned_int>,ntl::less<ParticleSystemDef_const_*,ParticleSystemDef_const_*>_>
                       *)&cgMediaSurfaceFxMap,
                      *(red_black_tree_node<ntl::pair<ParticleSystemDef_const_*,unsigned_int>_> **)
-                      (puVar5 + 0x18));
-        puVar5[0] = cgMediaSurfaceFxMap._16_1_;
-        puVar5[1] = cgMediaSurfaceFxMap._17_1_;
-        puVar5[2] = cgMediaSurfaceFxMap._18_1_;
-        puVar5[3] = cgMediaSurfaceFxMap._19_1_;
-        puVar5[4] = cgMediaSurfaceFxMap._20_1_;
-        puVar5[5] = cgMediaSurfaceFxMap._21_1_;
-        puVar5[6] = cgMediaSurfaceFxMap._22_1_;
-        puVar5[7] = cgMediaSurfaceFxMap._23_1_;
-        cgMediaSurfaceFxMap._16_8_ = puVar5;
-        puVar5 = *(uchar **)(puVar5 + 0x10);
+                      (puVar4 + 0x18));
+        puVar4[0] = cgMediaSurfaceFxMap._16_1_;
+        puVar4[1] = cgMediaSurfaceFxMap._17_1_;
+        puVar4[2] = cgMediaSurfaceFxMap._18_1_;
+        puVar4[3] = cgMediaSurfaceFxMap._19_1_;
+        puVar4[4] = cgMediaSurfaceFxMap._20_1_;
+        puVar4[5] = cgMediaSurfaceFxMap._21_1_;
+        puVar4[6] = cgMediaSurfaceFxMap._22_1_;
+        puVar4[7] = cgMediaSurfaceFxMap._23_1_;
+        cgMediaSurfaceFxMap._16_8_ = puVar4;
+        puVar4 = *(uchar **)(puVar4 + 0x10);
       }
       cgMediaSurfaceFxMap._48_8_ = 0;
       cgMediaSurfaceFxMap._56_8_ = 0x147fa40d8;
       cgMediaSurfaceFxMap._64_8_ = 0x147fa40d8;
       cgMediaSurfaceFxMap._72_8_ = 0;
     }
-    uVar10 = uVar9;
+    uVar9 = uVar8;
     if (0 < (cgMedia.surfaceFx)->numTableEntry) {
       do {
-        uVar3 = cgMediaSurfaceFxMap._16_8_;
+        p_node = cgMediaSurfaceFxMap._16_8_;
         pPVar1 = *(ParticleSystemDef **)
                   ((longlong)
                    &(((SurfaceFxEntry *)((cgMedia.surfaceFx)->table->surfaceEffect + -1))->
-                    baseEffect).particleSystemDef + uVar10);
+                    baseEffect).particleSystemDef + uVar9);
         if (pPVar1 == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_main.cpp",0x211,
                              ASSERT_TYPE_ASSERT,"(baseEffect.IsValid())","%s");
         }
-        bVar11 = true;
-        lStack_60 = CONCAT44(lStack_60._4_4_,(int)uVar9);
+        bVar10 = true;
+        lStack_60 = CONCAT44(lStack_60._4_4_,(int)uVar8);
         pPVar2 = (ParticleScriptedInputNodeDef *)&cgMediaSurfaceFxMap.field_0x28;
-        pPVar7 = (ParticleScriptedInputNodeDef *)cgMediaSurfaceFxMap._48_8_;
-        while (pPVar7 != (ParticleScriptedInputNodeDef *)0x0) {
-          bVar11 = pPVar1 < *(ParticleSystemDef **)&(&pPVar7->nodeBase)[2].m_type;
-          pPVar2 = pPVar7;
-          if (bVar11) {
-            pPVar7 = *(ParticleScriptedInputNodeDef **)&(&pPVar7->nodeBase)[1].m_type;
+        pPVar6 = (ParticleScriptedInputNodeDef *)cgMediaSurfaceFxMap._48_8_;
+        while (pPVar6 != (ParticleScriptedInputNodeDef *)0x0) {
+          bVar10 = pPVar1 < *(ParticleSystemDef **)&(&pPVar6->nodeBase)[2].m_type;
+          pPVar2 = pPVar6;
+          if (bVar10) {
+            pPVar6 = *(ParticleScriptedInputNodeDef **)&(&pPVar6->nodeBase)[1].m_type;
           }
           else {
-            pPVar7 = *(ParticleScriptedInputNodeDef **)&(&pPVar7->nodeBase)[1].m_emitterIndex;
+            pPVar6 = *(ParticleScriptedInputNodeDef **)&(&pPVar6->nodeBase)[1].m_emitterIndex;
           }
         }
-        pPVar7 = pPVar2;
+        pPVar6 = pPVar2;
         local_68 = pPVar1;
-        if (bVar11) {
+        if (bVar10) {
           if (pPVar2 != (ParticleScriptedInputNodeDef *)cgMediaSurfaceFxMap._56_8_) {
             if (pPVar2 == (ParticleScriptedInputNodeDef *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -768,33 +769,33 @@ void __cdecl CG_Main_RegisterSurfaceEffects(char *param_1)
                ((ParticleScriptedInputNodeDef *)
                 *(pair<ParticleSystemDef_const_*,unsigned_int> **)
                  &((ParticleEmitterDef *)(pPVar2->KVP)._padding_)->numStates == pPVar2)) {
-              pPVar7 = *(ParticleScriptedInputNodeDef **)
+              pPVar6 = *(ParticleScriptedInputNodeDef **)
                         ((longlong)&(pPVar2->KVP).m_inputRecord + 8);
             }
             else {
-              pPVar7 = (ParticleScriptedInputNodeDef *)
+              pPVar6 = (ParticleScriptedInputNodeDef *)
                        ((pair<ParticleSystemDef_const_*,unsigned_int> *)(&pPVar2->nodeBase + 1))->
                        first;
-              if (pPVar7 == (ParticleScriptedInputNodeDef *)0x0) {
-                pPVar7 = (ParticleScriptedInputNodeDef *)(pPVar2->KVP)._padding_;
-                pPVar6 = (ParticleEmitterDef *)pPVar7;
+              if (pPVar6 == (ParticleScriptedInputNodeDef *)0x0) {
+                pPVar6 = (ParticleScriptedInputNodeDef *)(pPVar2->KVP)._padding_;
+                pPVar5 = (ParticleEmitterDef *)pPVar6;
                 if (pPVar2 == (ParticleScriptedInputNodeDef *)
                               *(ParticleSystemDef **)
-                               &(((ParticleEmitterDef *)pPVar7)->particleSpawnRate).max) {
+                               &(((ParticleEmitterDef *)pPVar6)->particleSpawnRate).max) {
                   do {
-                    pPVar7 = *(ParticleScriptedInputNodeDef **)&pPVar6->numStates;
-                    bVar11 = pPVar6 == *(ParticleEmitterDef **)
-                                        &(((ParticleEmitterDef *)pPVar7)->particleSpawnRate).max;
-                    pPVar6 = (ParticleEmitterDef *)pPVar7;
-                  } while (bVar11);
+                    pPVar6 = *(ParticleScriptedInputNodeDef **)&pPVar5->numStates;
+                    bVar10 = pPVar5 == *(ParticleEmitterDef **)
+                                        &(((ParticleEmitterDef *)pPVar6)->particleSpawnRate).max;
+                    pPVar5 = (ParticleEmitterDef *)pPVar6;
+                  } while (bVar10);
                 }
               }
               else {
-                for (pPVar6 = *(ParticleEmitterDef **)
-                               ((longlong)&((ParticleEmitterDef *)pPVar7)->particleLife + 4);
-                    pPVar6 != (ParticleEmitterDef *)0x0;
-                    pPVar6 = *(ParticleEmitterDef **)((longlong)&pPVar6->particleLife + 4)) {
-                  pPVar7 = (ParticleScriptedInputNodeDef *)pPVar6;
+                for (pPVar5 = *(ParticleEmitterDef **)
+                               ((longlong)&((ParticleEmitterDef *)pPVar6)->particleLife + 4);
+                    pPVar5 != (ParticleEmitterDef *)0x0;
+                    pPVar5 = *(ParticleEmitterDef **)((longlong)&pPVar5->particleLife + 4)) {
+                  pPVar6 = (ParticleScriptedInputNodeDef *)pPVar5;
                 }
               }
             }
@@ -809,12 +810,12 @@ void __cdecl CG_Main_RegisterSurfaceEffects(char *param_1)
         }
         else {
 LAB_141d0fa93:
-          if (pPVar7 == (ParticleScriptedInputNodeDef *)0x0) {
+          if (pPVar6 == (ParticleScriptedInputNodeDef *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",
                                0x51,ASSERT_TYPE_ASSERT,"( mp_node )","%s");
           }
-          if (*(ParticleSystemDef **)&(((ParticleEmitterDef *)pPVar7)->particleDelay).max < pPVar1)
+          if (*(ParticleSystemDef **)&(((ParticleEmitterDef *)pPVar6)->particleDelay).max < pPVar1)
           {
             if (pPVar2 == (ParticleScriptedInputNodeDef *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -835,42 +836,42 @@ LAB_141d0fa93:
             }
             local_58 = 0;
             auStack_48 = (undefined1  [16])0x0;
-            uVar4 = *(undefined8 *)cgMediaSurfaceFxMap._16_8_;
+            uVar3 = *(undefined8 *)cgMediaSurfaceFxMap._16_8_;
             *(ulonglong *)cgMediaSurfaceFxMap._16_8_ = (ulonglong)uStack_54 << 0x20;
-            cgMediaSurfaceFxMap._16_8_ = uVar4;
-            *(ParticleScriptedInputNodeDef **)(uVar3 + 8) = pPVar2;
-            *(undefined8 *)(uVar3 + 0x10) = 0;
-            *(undefined8 *)(uVar3 + 0x18) = 0;
-            *(ParticleSystemDef **)(uVar3 + 0x20) = pPVar1;
-            *(longlong *)(uVar3 + 0x28) = lStack_60;
+            cgMediaSurfaceFxMap._16_8_ = uVar3;
+            *(ParticleScriptedInputNodeDef **)(p_node + 8) = pPVar2;
+            *(undefined8 *)(p_node + 0x10) = 0;
+            *(undefined8 *)(p_node + 0x18) = 0;
+            *(ParticleSystemDef **)(p_node + 0x20) = pPVar1;
+            *(longlong *)(p_node + 0x28) = lStack_60;
             if (pPVar2 == (ParticleScriptedInputNodeDef *)&cgMediaSurfaceFxMap.field_0x28) {
-              cgMediaSurfaceFxMap._56_8_ = uVar3;
-              cgMediaSurfaceFxMap._48_8_ = uVar3;
-              cgMediaSurfaceFxMap._64_8_ = uVar3;
+              cgMediaSurfaceFxMap._56_8_ = p_node;
+              cgMediaSurfaceFxMap._48_8_ = p_node;
+              cgMediaSurfaceFxMap._64_8_ = p_node;
             }
             else if (pPVar1 < *(ParticleSystemDef **)(&pPVar2->nodeBase + 2)) {
-              *(undefined8 *)(&pPVar2->nodeBase + 1) = uVar3;
+              *(undefined8 *)(&pPVar2->nodeBase + 1) = p_node;
               if (pPVar2 == (ParticleScriptedInputNodeDef *)cgMediaSurfaceFxMap._56_8_) {
-                cgMediaSurfaceFxMap._56_8_ = uVar3;
+                cgMediaSurfaceFxMap._56_8_ = p_node;
               }
             }
             else {
-              *(undefined8 *)((longlong)(&pPVar2->nodeBase + 1) + 8) = uVar3;
+              *(undefined8 *)((longlong)(&pPVar2->nodeBase + 1) + 8) = p_node;
               if (pPVar2 == (ParticleScriptedInputNodeDef *)cgMediaSurfaceFxMap._64_8_) {
-                cgMediaSurfaceFxMap._64_8_ = uVar3;
+                cgMediaSurfaceFxMap._64_8_ = p_node;
               }
             }
             pPStack_50 = (ParticleSystemDef *)pPVar2;
             ntl::red_black_tree_node_base::rebalance
-                      ((red_black_tree_node_base *)uVar3,
+                      ((red_black_tree_node_base *)p_node,
                        (red_black_tree_node_base **)&cgMediaSurfaceFxMap.field_0x30);
             cgMediaSurfaceFxMap._72_8_ = cgMediaSurfaceFxMap._72_8_ + 1;
           }
         }
-        uVar8 = (int)uVar9 + 1;
-        uVar9 = (ulonglong)uVar8;
-        uVar10 = uVar10 + 0x208;
-      } while ((int)uVar8 < (cgMedia.surfaceFx)->numTableEntry);
+        uVar7 = (int)uVar8 + 1;
+        uVar8 = (ulonglong)uVar7;
+        uVar9 = uVar9 + 0x208;
+      } while ((int)uVar7 < (cgMedia.surfaceFx)->numTableEntry);
     }
     if (cgMediaSurfaceFxMap._72_8_ != (longlong)(cgMedia.surfaceFx)->numTableEntry) {
                     /* WARNING: Subroutine does not return */
@@ -943,21 +944,22 @@ red_black_tree_iterator<ParticleSystemDef_const_*,ntl::red_black_tree_node<ntl::
 ntl::
 red_black_tree<ParticleSystemDef_const_*,ntl::pair<ParticleSystemDef_const_*,unsigned_int>,ntl::pool_allocator<ntl::red_black_tree_node<ntl::pair<ParticleSystemDef_const_*,unsigned_int>_>,ntl::solitary_buffer_allocator>,ntl::return_pair_first<ParticleSystemDef_const_*,unsigned_int>,ntl::less<ParticleSystemDef_const_*,ParticleSystemDef_const_*>_>
 ::insert_node(red_black_tree<ParticleSystemDef_const_*,ntl::pair<ParticleSystemDef_const_*,unsigned_int>,ntl::pool_allocator<ntl::red_black_tree_node<ntl::pair<ParticleSystemDef_const_*,unsigned_int>_>,ntl::solitary_buffer_allocator>,ntl::return_pair_first<ParticleSystemDef_const_*,unsigned_int>,ntl::less<ParticleSystemDef_const_*,ParticleSystemDef_const_*>_>
-              *this,red_black_tree_node_base *param_1,
-             pair<ParticleSystemDef_const_*,unsigned_int> *param_2,bool param_3,bool param_4)
+              *this,red_black_tree_node_base *p_insert,
+             pair<ParticleSystemDef_const_*,unsigned_int> *r_element,bool hintElementLessInsert,
+             bool hintInsertLessElement)
 
 {
   longlong *plVar1;
-  ParticleSystemDef *pPVar2;
+  ParticleSystemDef *p_node;
+  ulonglong uVar2;
   ulonglong uVar3;
-  ulonglong uVar4;
   undefined7 in_register_00000089;
-  ulonglong *puVar5;
+  ulonglong *puVar4;
   char in_stack_00000030;
   uint uStack_44;
   
-  puVar5 = (ulonglong *)CONCAT71(in_register_00000089,param_3);
-  if (param_2 == (pair<ParticleSystemDef_const_*,unsigned_int> *)0x0) {
+  puVar4 = (ulonglong *)CONCAT71(in_register_00000089,hintElementLessInsert);
+  if (r_element == (pair<ParticleSystemDef_const_*,unsigned_int> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
                        ASSERT_TYPE_ASSERT,"( p_insert != 0 )","%s");
@@ -975,42 +977,42 @@ red_black_tree<ParticleSystemDef_const_*,ntl::pair<ParticleSystemDef_const_*,uns
                        ,0x12a,ASSERT_TYPE_ASSERT,"( !empty() )",
                        "Pool out of elements to allocate (Elem size=%zu, Num elems=%zu)");
   }
-  pPVar2 = (ParticleSystemDef *)*plVar1;
-  *plVar1 = (longlong)pPVar2->name;
-  uVar3 = *puVar5;
-  uVar4 = puVar5[1];
-  pPVar2->name = (char *)((ulonglong)uStack_44 << 0x20);
-  pPVar2->emitterDefs = (ParticleEmitterDef *)param_2;
-  pPVar2->scriptedInputNodeDefs = (ParticleScriptedInputNodeDef *)0x0;
-  *(red_black_tree_node_base **)&pPVar2->version = (red_black_tree_node_base *)0x0;
-  pPVar2->numScriptedInputNodes = (int)uVar3;
-  pPVar2->flags = (int)(uVar3 >> 0x20);
-  pPVar2->occlusionOverrideEmitterIndex = (int)uVar4;
-  pPVar2->phaseOptions = (int)(uVar4 >> 0x20);
-  if ((red_black_tree_node_base *)param_2 == &this->m_endNodeBase) {
-    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)pPVar2;
-    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)pPVar2;
+  p_node = (ParticleSystemDef *)*plVar1;
+  *plVar1 = (longlong)p_node->name;
+  uVar2 = *puVar4;
+  uVar3 = puVar4[1];
+  p_node->name = (char *)((ulonglong)uStack_44 << 0x20);
+  p_node->emitterDefs = (ParticleEmitterDef *)r_element;
+  p_node->scriptedInputNodeDefs = (ParticleScriptedInputNodeDef *)0x0;
+  *(red_black_tree_node_base **)&p_node->version = (red_black_tree_node_base *)0x0;
+  p_node->numScriptedInputNodes = (int)uVar2;
+  p_node->flags = (int)(uVar2 >> 0x20);
+  p_node->occlusionOverrideEmitterIndex = (int)uVar3;
+  p_node->phaseOptions = (int)(uVar3 >> 0x20);
+  if ((red_black_tree_node_base *)r_element == &this->m_endNodeBase) {
+    (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
+    (this->m_endNodeBase).mp_parent = (red_black_tree_node_base *)p_node;
   }
   else {
     if ((in_stack_00000030 == '\0') &&
-       ((param_4 || ((ParticleSystemDef *)*puVar5 < param_2[2].first)))) {
-      param_2[1].first = pPVar2;
-      if ((red_black_tree_node_base *)param_2 == (this->m_endNodeBase).mp_left) {
-        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)pPVar2;
+       ((hintInsertLessElement || ((ParticleSystemDef *)*puVar4 < r_element[2].first)))) {
+      r_element[1].first = p_node;
+      if ((red_black_tree_node_base *)r_element == (this->m_endNodeBase).mp_left) {
+        (this->m_endNodeBase).mp_left = (red_black_tree_node_base *)p_node;
       }
       goto LAB_141d171a4;
     }
-    *(ParticleSystemDef **)&param_2[1].second = pPVar2;
-    if ((red_black_tree_node_base *)param_2 != (this->m_endNodeBase).mp_right) goto LAB_141d171a4;
+    *(ParticleSystemDef **)&r_element[1].second = p_node;
+    if ((red_black_tree_node_base *)r_element != (this->m_endNodeBase).mp_right) goto LAB_141d171a4;
   }
-  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)pPVar2;
+  (this->m_endNodeBase).mp_right = (red_black_tree_node_base *)p_node;
 LAB_141d171a4:
   red_black_tree_node_base::rebalance
-            ((red_black_tree_node_base *)pPVar2,&(this->m_endNodeBase).mp_parent);
+            ((red_black_tree_node_base *)p_node,&(this->m_endNodeBase).mp_parent);
   this->m_size = this->m_size + 1;
-  *(ParticleSystemDef **)param_1 = pPVar2;
+  *(ParticleSystemDef **)p_insert = p_node;
   return (red_black_tree_iterator<ParticleSystemDef_const_*,ntl::red_black_tree_node<ntl::pair<ParticleSystemDef_const_*,unsigned_int>_>,ntl::pair<ParticleSystemDef_const_*,unsigned_int>_*,ntl::pair<ParticleSystemDef_const_*,unsigned_int>_&>
-          )(red_black_tree_node<ntl::pair<ParticleSystemDef_const_*,unsigned_int>_> *)param_1;
+          )(red_black_tree_node<ntl::pair<ParticleSystemDef_const_*,unsigned_int>_> *)p_insert;
 }
 
 
@@ -1035,20 +1037,19 @@ void __thiscall
 ntl::
 red_black_tree<ParticleSystemDef_const_*,ntl::pair<ParticleSystemDef_const_*,unsigned_int>,ntl::pool_allocator<ntl::red_black_tree_node<ntl::pair<ParticleSystemDef_const_*,unsigned_int>_>,ntl::solitary_buffer_allocator>,ntl::return_pair_first<ParticleSystemDef_const_*,unsigned_int>,ntl::less<ParticleSystemDef_const_*,ParticleSystemDef_const_*>_>
 ::erase_tree(red_black_tree<ParticleSystemDef_const_*,ntl::pair<ParticleSystemDef_const_*,unsigned_int>,ntl::pool_allocator<ntl::red_black_tree_node<ntl::pair<ParticleSystemDef_const_*,unsigned_int>_>,ntl::solitary_buffer_allocator>,ntl::return_pair_first<ParticleSystemDef_const_*,unsigned_int>,ntl::less<ParticleSystemDef_const_*,ParticleSystemDef_const_*>_>
-             *this,red_black_tree_node<ntl::pair<ParticleSystemDef_const_*,unsigned_int>_> *param_1)
+             *this,red_black_tree_node<ntl::pair<ParticleSystemDef_const_*,unsigned_int>_> *p_node)
 
 {
   red_black_tree_node<ntl::pair<ParticleSystemDef_const_*,unsigned_int>_> *prVar1;
   
-  while (param_1 != (red_black_tree_node<ntl::pair<ParticleSystemDef_const_*,unsigned_int>_> *)0x0)
-  {
+  while (p_node != (red_black_tree_node<ntl::pair<ParticleSystemDef_const_*,unsigned_int>_> *)0x0) {
     erase_tree(this,(red_black_tree_node<ntl::pair<ParticleSystemDef_const_*,unsigned_int>_> *)
-                    param_1->_padding_);
+                    p_node->_padding_);
     prVar1 = (red_black_tree_node<ntl::pair<ParticleSystemDef_const_*,unsigned_int>_> *)
-             param_1->_padding_;
-    param_1->_padding_ = this->_padding_;
-    this->_padding_ = (longlong)param_1;
-    param_1 = prVar1;
+             p_node->_padding_;
+    p_node->_padding_ = this->_padding_;
+    this->_padding_ = (longlong)p_node;
+    p_node = prVar1;
   }
   return;
 }

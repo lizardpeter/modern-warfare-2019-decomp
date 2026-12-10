@@ -5,9 +5,9 @@
 team_request * __thiscall
 xbox::services::tournaments::team_request::team_request
           (team_request *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2,
-          bool param_3)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *organizerId,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *tournamentId,
+          bool filterResultsForUser)
 
 {
   void *pvVar1;
@@ -21,36 +21,36 @@ xbox::services::tournaments::team_request::team_request
   this->m_maxItems = 0;
   *(undefined8 *)&(this->m_organizerId).field_0x10 = 0;
   *(undefined8 *)&(this->m_organizerId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_1->field_0x8;
-  uVar4 = *(undefined8 *)&param_1->field_0x10;
-  uVar5 = *(undefined8 *)&param_1->field_0x18;
-  *(undefined8 *)&this->m_organizerId = *(undefined8 *)param_1;
+  uVar3 = *(undefined8 *)&organizerId->field_0x8;
+  uVar4 = *(undefined8 *)&organizerId->field_0x10;
+  uVar5 = *(undefined8 *)&organizerId->field_0x18;
+  *(undefined8 *)&this->m_organizerId = *(undefined8 *)organizerId;
   *(undefined8 *)&(this->m_organizerId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_organizerId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_organizerId).field_0x18 = uVar5;
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
+  *(undefined8 *)&organizerId->field_0x10 = 0;
+  *(undefined8 *)&organizerId->field_0x18 = 7;
+  *(undefined2 *)organizerId = 0;
   *(undefined8 *)&(this->m_tournamentId).field_0x10 = 0;
   *(undefined8 *)&(this->m_tournamentId).field_0x18 = 0;
-  uVar3 = *(undefined8 *)&param_2->field_0x8;
-  uVar4 = *(undefined8 *)&param_2->field_0x10;
-  uVar5 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_tournamentId = *(undefined8 *)param_2;
+  uVar3 = *(undefined8 *)&tournamentId->field_0x8;
+  uVar4 = *(undefined8 *)&tournamentId->field_0x10;
+  uVar5 = *(undefined8 *)&tournamentId->field_0x18;
+  *(undefined8 *)&this->m_tournamentId = *(undefined8 *)tournamentId;
   *(undefined8 *)&(this->m_tournamentId).field_0x8 = uVar3;
   *(undefined8 *)&(this->m_tournamentId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_tournamentId).field_0x18 = uVar5;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
+  *(undefined8 *)&tournamentId->field_0x10 = 0;
+  *(undefined8 *)&tournamentId->field_0x18 = 7;
+  *(undefined2 *)tournamentId = 0;
   this->m_orderBy = none;
-  this->m_filterResultsForUser = param_3;
+  this->m_filterResultsForUser = filterResultsForUser;
   *(undefined8 *)&this->m_states = 0;
   *(undefined8 *)&(this->m_states).field_0x8 = 0;
   *(undefined8 *)&(this->m_states).field_0x10 = 0;
-  if (7 < *(ulonglong *)&param_1->field_0x18) {
-    pvVar1 = *(void **)param_1;
-    lVar2 = *(ulonglong *)&param_1->field_0x18 * 2;
+  if (7 < *(ulonglong *)&organizerId->field_0x18) {
+    pvVar1 = *(void **)organizerId;
+    lVar2 = *(ulonglong *)&organizerId->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -60,12 +60,12 @@ xbox::services::tournaments::team_request::team_request
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_1->field_0x10 = 0;
-  *(undefined8 *)&param_1->field_0x18 = 7;
-  *(undefined2 *)param_1 = 0;
-  if (7 < *(ulonglong *)&param_2->field_0x18) {
-    pvVar1 = *(void **)param_2;
-    lVar2 = *(ulonglong *)&param_2->field_0x18 * 2;
+  *(undefined8 *)&organizerId->field_0x10 = 0;
+  *(undefined8 *)&organizerId->field_0x18 = 7;
+  *(undefined2 *)organizerId = 0;
+  if (7 < *(ulonglong *)&tournamentId->field_0x18) {
+    pvVar1 = *(void **)tournamentId;
+    lVar2 = *(ulonglong *)&tournamentId->field_0x18 * 2;
     uVar7 = lVar2 + 2;
     pvVar6 = pvVar1;
     if (0xfff < uVar7) {
@@ -79,9 +79,9 @@ LAB_143442b2b:
     }
     ::operator_delete(pvVar6,uVar7);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 7;
-  *(undefined2 *)param_2 = 0;
+  *(undefined8 *)&tournamentId->field_0x10 = 0;
+  *(undefined8 *)&tournamentId->field_0x18 = 7;
+  *(undefined2 *)tournamentId = 0;
   return this;
 }
 
@@ -128,10 +128,10 @@ uint __thiscall xbox::services::tournaments::team_request::max_items(team_reques
 // 143442BC0  set_max_items  (<external>/trees/iw8/code_source/external/XboxLiveSDK/source/services/tournaments/team_request.cpp:53)
 
 void __thiscall
-xbox::services::tournaments::team_request::set_max_items(team_request *this,uint param_1)
+xbox::services::tournaments::team_request::set_max_items(team_request *this,uint maxItems)
 
 {
-  this->m_maxItems = param_1;
+  this->m_maxItems = maxItems;
   return;
 }
 
@@ -152,43 +152,43 @@ void __thiscall
 xbox::services::tournaments::team_request::set_state_filter
           (team_request *this,
           vector<xbox::services::tournaments::team_state,std::allocator<xbox::services::tournaments::team_state>_>
-          *param_1)
+          *states)
 
 {
   vector<xbox::services::tournaments::team_state,std::allocator<xbox::services::tournaments::team_state>_>
   *this_00;
   void *pvVar1;
-  void *pvVar2;
-  ulong64 uVar3;
+  void *ptr;
+  ulong64 size;
   
   this_00 = &this->m_states;
-  if (this_00 != param_1) {
+  if (this_00 != states) {
     std::
     vector<enum_xbox::services::tournaments::team_state,std::allocator<enum_xbox::services::tournaments::team_state>_>
     ::_Tidy(this_00);
-    *(undefined8 *)this_00 = *(undefined8 *)param_1;
-    *(undefined8 *)&(this->m_states).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-    *(undefined8 *)&(this->m_states).field_0x10 = *(undefined8 *)&param_1->field_0x10;
-    *(undefined8 *)param_1 = 0;
-    *(undefined8 *)&param_1->field_0x8 = 0;
-    *(undefined8 *)&param_1->field_0x10 = 0;
+    *(undefined8 *)this_00 = *(undefined8 *)states;
+    *(undefined8 *)&(this->m_states).field_0x8 = *(undefined8 *)&states->field_0x8;
+    *(undefined8 *)&(this->m_states).field_0x10 = *(undefined8 *)&states->field_0x10;
+    *(undefined8 *)states = 0;
+    *(undefined8 *)&states->field_0x8 = 0;
+    *(undefined8 *)&states->field_0x10 = 0;
   }
-  pvVar1 = *(void **)param_1;
+  pvVar1 = *(void **)states;
   if (pvVar1 != (void *)0x0) {
-    uVar3 = *(longlong *)&param_1->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffffc;
-    pvVar2 = pvVar1;
-    if (0xfff < uVar3) {
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      uVar3 = uVar3 + 0x27;
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    size = *(longlong *)&states->field_0x10 - (longlong)pvVar1 & 0xfffffffffffffffc;
+    ptr = pvVar1;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      size = size + 0x27;
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
-    *(undefined8 *)param_1 = 0;
-    *(undefined8 *)&param_1->field_0x8 = 0;
-    *(undefined8 *)&param_1->field_0x10 = 0;
+    ::operator_delete(ptr,size);
+    *(undefined8 *)states = 0;
+    *(undefined8 *)&states->field_0x8 = 0;
+    *(undefined8 *)&states->field_0x10 = 0;
   }
   return;
 }
@@ -206,10 +206,10 @@ team_order_by __thiscall xbox::services::tournaments::team_request::order_by(tea
 // 143442BD0  set_order_by  (<external>/trees/iw8/code_source/external/XboxLiveSDK/source/services/tournaments/team_request.cpp:81)
 
 void __thiscall
-xbox::services::tournaments::team_request::set_order_by(team_request *this,team_order_by param_1)
+xbox::services::tournaments::team_request::set_order_by(team_request *this,team_order_by orderBy)
 
 {
-  this->m_orderBy = param_1;
+  this->m_orderBy = orderBy;
   return;
 }
 

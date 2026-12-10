@@ -18,17 +18,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl LuaShared_PlayerData_OnStatsFetched(int param_1,StatsSource param_2)
+void __cdecl LuaShared_PlayerData_OnStatsFetched(int controllerIndex,StatsSource statsSource)
 
 {
   bool bVar1;
-  StatsGroup SVar2;
-  DDLContext *pDVar3;
+  StatsGroup statsGroup;
+  DDLContext *context;
   
-  pDVar3 = s_contexts + (longlong)(param_1 * 0xc) + (longlong)(int)(param_2 * 6);
-  SVar2 = STATSGROUP_FIRST;
+  context = s_contexts + (longlong)(controllerIndex * 0xc) + (longlong)(int)(statsSource * 6);
+  statsGroup = STATSGROUP_FIRST;
   do {
-    bVar1 = CL_PlayerData_GetDDLBuffer(pDVar3,param_1,param_2,SVar2);
+    bVar1 = CL_PlayerData_GetDDLBuffer(context,controllerIndex,statsSource,statsGroup);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\luashared\\luashared_playerdata.cpp"
@@ -36,9 +36,9 @@ void __cdecl LuaShared_PlayerData_OnStatsFetched(int param_1,StatsSource param_2
                          "(CL_PlayerData_GetDDLBuffer( contexts + statsGroup, controllerIndex, statsSource, static_cast<StatsGroup>( statsGroup ) ))"
                          ,"%s");
     }
-    SVar2 = SVar2 + STATSGROUP_COOP;
-    pDVar3 = pDVar3 + 1;
-  } while ((int)SVar2 < 6);
+    statsGroup = statsGroup + STATSGROUP_COOP;
+    context = context + 1;
+  } while ((int)statsGroup < 6);
   return;
 }
 
@@ -47,15 +47,17 @@ void __cdecl LuaShared_PlayerData_OnStatsFetched(int param_1,StatsSource param_2
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl LuaShared_PlayerData_UpdateContext(int param_1,StatsSource param_2,StatsGroup param_3)
+void __cdecl
+LuaShared_PlayerData_UpdateContext
+          (int controllerIndex,StatsSource statsSource,StatsGroup statsGroup)
 
 {
   bool bVar1;
   
   bVar1 = CL_PlayerData_GetDDLBuffer
                     (s_contexts +
-                     (longlong)(param_1 * 0xc) + (longlong)(int)(param_2 * 6) +
-                     (longlong)(int)param_3,param_1,param_2,param_3);
+                     (longlong)(controllerIndex * 0xc) + (longlong)(int)(statsSource * 6) +
+                     (longlong)(int)statsGroup,controllerIndex,statsSource,statsGroup);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\luashared\\luashared_playerdata.cpp",
@@ -69,10 +71,10 @@ void __cdecl LuaShared_PlayerData_UpdateContext(int param_1,StatsSource param_2,
 
 // 1424260E0  LuaShared_PlayerData_OnUserSignOut  (luashared/luashared_playerdata.cpp:52)
 
-void __cdecl LuaShared_PlayerData_OnUserSignOut(int param_1)
+void __cdecl LuaShared_PlayerData_OnUserSignOut(int controllerIndex)
 
 {
-  memset(s_contexts + param_1 * 0xc,0,0x240);
+  memset(s_contexts + controllerIndex * 0xc,0,0x240);
   return;
 }
 
@@ -81,17 +83,17 @@ void __cdecl LuaShared_PlayerData_OnUserSignOut(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl LuaShared_PlayerData_SetupForDemoPlayback(int param_1)
+void __cdecl LuaShared_PlayerData_SetupForDemoPlayback(int controllerIndex)
 
 {
   bool bVar1;
-  StatsGroup SVar2;
-  DDLContext *pDVar3;
+  StatsGroup statsGroup;
+  DDLContext *context;
   
-  pDVar3 = s_luiPlayerData_demoContexts;
-  SVar2 = STATSGROUP_FIRST;
+  context = s_luiPlayerData_demoContexts;
+  statsGroup = STATSGROUP_FIRST;
   do {
-    bVar1 = CL_PlayerData_GetDDLBufferForDemo(pDVar3,param_1,SVar2);
+    bVar1 = CL_PlayerData_GetDDLBufferForDemo(context,controllerIndex,statsGroup);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\luashared\\luashared_playerdata.cpp"
@@ -99,9 +101,9 @@ void __cdecl LuaShared_PlayerData_SetupForDemoPlayback(int param_1)
                          "(CL_PlayerData_GetDDLBufferForDemo( &s_luiPlayerData_demoContexts[statsGroup], controllerIndex, static_cast<StatsGroup>( statsGroup ) ))"
                          ,"%s");
     }
-    SVar2 = SVar2 + STATSGROUP_COOP;
-    pDVar3 = pDVar3 + 1;
-  } while ((int)SVar2 < 6);
+    statsGroup = statsGroup + STATSGROUP_COOP;
+    context = context + 1;
+  } while ((int)statsGroup < 6);
   return;
 }
 
@@ -112,39 +114,39 @@ void __cdecl LuaShared_PlayerData_SetupForDemoPlayback(int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 DDLContext * __cdecl
-LuaShared_PlayerData_GetContext(int param_1,StatsSource param_2,StatsGroup param_3)
+LuaShared_PlayerData_GetContext(int controllerIndex,StatsSource statsSource,StatsGroup statsGroup)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
-  DDLContext *pDVar3;
-  longlong lVar4;
+  LocalClientNum_t localClientNum;
+  DDLContext *pDVar2;
+  longlong lVar3;
   
-  lVar4 = (longlong)(int)param_3;
-  if (7 < (uint)param_1) {
+  lVar3 = (longlong)(int)statsGroup;
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\luashared\\luashared_playerdata.cpp",
                        0x4a,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (STATSGROUP_NONGAME < param_3) {
+  if (STATSGROUP_NONGAME < statsGroup) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\luashared\\luashared_playerdata.cpp",
                        0x4b,ASSERT_TYPE_ASSERT,
                        "(unsigned)( statsGroup ) < (unsigned)( STATSGROUP_COUNT )",
                        "statsGroup doesn\'t index STATSGROUP_COUNT\n\t%i not in [0, %i)");
   }
-  if (STATS_OFFLINE < param_2) {
+  if (STATS_OFFLINE < statsSource) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\luashared\\luashared_playerdata.cpp",
                        0x4c,ASSERT_TYPE_ASSERT,
                        "(unsigned)( statsSource ) < (unsigned)( STATS_COUNT )",
                        "statsSource doesn\'t index STATS_COUNT\n\t%i not in [0, %i)");
   }
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
-  bVar1 = CL_Demo_IsPlayingServer(LVar2);
+  localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar1 = CL_Demo_IsPlayingServer(localClientNum);
   if (bVar1) {
-    if (STATSGROUP_NONGAME < param_3) {
+    if (STATSGROUP_NONGAME < statsGroup) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\luashared\\luashared_playerdata.cpp"
                          ,0x52,ASSERT_TYPE_ASSERT,
@@ -153,10 +155,10 @@ LuaShared_PlayerData_GetContext(int param_1,StatsSource param_2,StatsGroup param
                          "statsGroup doesn\'t index ARRAY_COUNT( s_luiPlayerData_demoContexts )\n\t%i not in [0, %i)"
                         );
     }
-    pDVar3 = s_luiPlayerData_demoContexts;
+    pDVar2 = s_luiPlayerData_demoContexts;
   }
   else {
-    bVar1 = LiveStorage_DoWeHaveStatsForSource(param_1,param_2);
+    bVar1 = LiveStorage_DoWeHaveStatsForSource(controllerIndex,statsSource);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\luashared\\luashared_playerdata.cpp"
@@ -164,32 +166,32 @@ LuaShared_PlayerData_GetContext(int param_1,StatsSource param_2,StatsGroup param
                          "(LiveStorage_DoWeHaveStatsForSource( controllerIndex, statsSource ))",
                          "%s\n\tMissing stats for controller %d, statsSource %d");
     }
-    pDVar3 = s_contexts;
-    lVar4 = (longlong)(param_1 * 0xc) + (longlong)(int)(param_2 * 6) + lVar4;
+    pDVar2 = s_contexts;
+    lVar3 = (longlong)(controllerIndex * 0xc) + (longlong)(int)(statsSource * 6) + lVar3;
   }
-  if (pDVar3[lVar4].buff == (void *)0x0) {
+  if (pDVar2[lVar3].buff == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\luashared\\luashared_playerdata.cpp",
                        0x61,ASSERT_TYPE_ASSERT,"(context->buff)","%s");
   }
-  return pDVar3 + lVar4;
+  return pDVar2 + lVar3;
 }
 
 
 // 142425350  LuaShared_LuaCall_PlayerData_SetValue  (luashared/luashared_playerdata.cpp:101)
 
-int __cdecl LuaShared_LuaCall_PlayerData_SetValue(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_PlayerData_SetValue(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LuaShared_LuaCall_PlayerData_SetValue_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LuaShared_LuaCall_PlayerData_SetValue_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -201,45 +203,44 @@ int __cdecl LuaShared_LuaCall_PlayerData_SetValue(lua_State *param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl LuaShared_LuaCall_PlayerData_SetValue_impl(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_PlayerData_SetValue_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  int iVar3;
-  StatsGroup SVar4;
-  StatsSource SVar5;
-  DDLState *pDVar6;
-  DDLContext *pDVar7;
+  int controllerIndex;
+  StatsGroup statsGroup;
+  StatsSource statsSource;
+  DDLState *state;
+  DDLContext *ddlContext;
   DDLValue local_res10;
   DDLContext local_38;
   
-  iVar2 = lua_gettop(param_1);
-  if (((((iVar2 == 5) && (iVar2 = lua_isnumber(param_1,1), iVar2 != 0)) &&
-       (iVar2 = lua_isnumber(param_1,2), iVar2 != 0)) &&
-      ((iVar2 = lua_isuserdata(param_1,3), iVar2 != 0 &&
-       (iVar2 = lua_isnumber(param_1,4), iVar2 != 0)))) &&
-     ((iVar2 = lua_isnumber(param_1,5), iVar2 != 0 || (iVar2 = lua_isstring(param_1,5), iVar2 != 0))
-     )) {
-    iVar2 = lua_gettop(param_1);
-    if ((((iVar2 == 5) && (iVar2 = lua_isnumber(param_1,1), iVar2 != 0)) &&
-        (iVar2 = lua_isnumber(param_1,2), iVar2 != 0)) &&
-       ((iVar2 = lua_isuserdata(param_1,3), iVar2 != 0 &&
-        (iVar2 = lua_isnumber(param_1,4), iVar2 != 0)))) {
-      iVar2 = lua_isnumber(param_1,5);
-      if ((iVar2 == 0) && (iVar2 = lua_isstring(param_1,5), iVar2 == 0)) {
+  iVar2 = lua_gettop(luaVM);
+  if (((((iVar2 == 5) && (iVar2 = lua_isnumber(luaVM,1), iVar2 != 0)) &&
+       (iVar2 = lua_isnumber(luaVM,2), iVar2 != 0)) &&
+      ((iVar2 = lua_isuserdata(luaVM,3), iVar2 != 0 && (iVar2 = lua_isnumber(luaVM,4), iVar2 != 0)))
+      ) && ((iVar2 = lua_isnumber(luaVM,5), iVar2 != 0 ||
+            (iVar2 = lua_isstring(luaVM,5), iVar2 != 0)))) {
+    iVar2 = lua_gettop(luaVM);
+    if ((((iVar2 == 5) && (iVar2 = lua_isnumber(luaVM,1), iVar2 != 0)) &&
+        (iVar2 = lua_isnumber(luaVM,2), iVar2 != 0)) &&
+       ((iVar2 = lua_isuserdata(luaVM,3), iVar2 != 0 && (iVar2 = lua_isnumber(luaVM,4), iVar2 != 0))
+       )) {
+      iVar2 = lua_isnumber(luaVM,5);
+      if ((iVar2 == 0) && (iVar2 = lua_isstring(luaVM,5), iVar2 == 0)) {
         return 0;
       }
-      iVar2 = lua_tointeger32(param_1,2);
-      pDVar6 = lua_touserdata(param_1,3);
-      iVar3 = lua_tointeger32(param_1,4);
+      iVar2 = lua_tointeger32(luaVM,2);
+      state = lua_touserdata(luaVM,3);
+      controllerIndex = lua_tointeger32(luaVM,4);
       if ((char)iVar2 == '\x01') {
-        pDVar7 = GamerProfile_GetDDLContext(iVar3,SP_PROGRESSION);
+        ddlContext = GamerProfile_GetDDLContext(controllerIndex,SP_PROGRESSION);
       }
       else {
-        SVar4 = lua_tointeger32(param_1,1);
-        SVar5 = LiveStorage_GetActiveStatsSource(iVar3);
-        bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,iVar3,SVar5,SVar4);
+        statsGroup = lua_tointeger32(luaVM,1);
+        statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+        bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,statsGroup);
         if (!bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\luashared\\luashared_playerdata.cpp"
@@ -247,36 +248,36 @@ int __cdecl LuaShared_LuaCall_PlayerData_SetValue_impl(lua_State *param_1)
                              "(CL_PlayerData_GetDDLBuffer( &context, controllerIndex, LiveStorage_GetActiveStatsSource( controllerIndex ), statsGroup ))"
                              ,"%s");
         }
-        pDVar7 = &local_38;
+        ddlContext = &local_38;
       }
-      iVar2 = DDL_LUA_ValueLuaToDDL(param_1,5,pDVar6,&local_res10);
+      iVar2 = DDL_LUA_ValueLuaToDDL(luaVM,5,state,&local_res10);
       if (iVar2 != 0) {
-        DDL_SetValue(pDVar6,pDVar7,local_res10);
+        DDL_SetValue(state,ddlContext,local_res10);
       }
       return 0;
     }
     return 0;
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
-             "USAGE: PlayerData.SetValue( statsGroup, gameMode, ddlState, controller, value )");
+  luaL_error(luaVM,"USAGE: PlayerData.SetValue( statsGroup, gameMode, ddlState, controller, value )"
+            );
 }
 
 
 // 1424253B0  LuaShared_LuaCall_PlayerData_IO  (luashared/luashared_playerdata.cpp:141)
 
-int __cdecl LuaShared_LuaCall_PlayerData_IO(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_PlayerData_IO(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LuaShared_LuaCall_PlayerData_IO_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LuaShared_LuaCall_PlayerData_IO_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -289,102 +290,102 @@ int __cdecl LuaShared_LuaCall_PlayerData_IO(lua_State *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl LuaShared_LuaCall_PlayerData_IO_impl(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_PlayerData_IO_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   GameModeType GVar2;
   int iVar3;
-  StatsSource SVar4;
-  LocalClientNum_t LVar5;
-  StatsGroup SVar6;
+  StatsSource statsSource;
+  LocalClientNum_t localClientNum;
+  StatsGroup SVar4;
+  long64 lVar5;
+  long64 lVar6;
   long64 lVar7;
-  long64 lVar8;
-  long64 lVar9;
-  DDLContext *pDVar10;
-  DDLDef *pDVar11;
-  StatsGroup SVar12;
-  int iVar13;
+  DDLContext *ddlContext;
+  DDLDef *def;
+  StatsGroup statsGroup;
+  int controllerIndex;
   undefined1 local_48 [32];
   
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 < 2) {
 LAB_1424256c4:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
-               "USAGE: PlayerData.IO( controllerIndex, statsGroup, ?gameMode, ?statsSource )");
+    luaL_error(luaVM,"USAGE: PlayerData.IO( controllerIndex, statsGroup, ?gameMode, ?statsSource )")
+    ;
   }
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (4 < iVar3) goto LAB_1424256c4;
-  iVar3 = lua_isnumber(param_1,1);
+  iVar3 = lua_isnumber(luaVM,1);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
-               "USAGE: PlayerData.IO( controllerIndex, statsGroup, ?gameMode, ?statsSource )");
+    luaL_error(luaVM,"USAGE: PlayerData.IO( controllerIndex, statsGroup, ?gameMode, ?statsSource )")
+    ;
   }
-  iVar3 = lua_isnumber(param_1,2);
+  iVar3 = lua_isnumber(luaVM,2);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
-               "USAGE: PlayerData.IO( controllerIndex, statsGroup, ?gameMode, ?statsSource )");
+    luaL_error(luaVM,"USAGE: PlayerData.IO( controllerIndex, statsGroup, ?gameMode, ?statsSource )")
+    ;
   }
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (2 < iVar3) {
-    iVar3 = lua_isnumber(param_1,3);
+    iVar3 = lua_isnumber(luaVM,3);
     if (iVar3 == 0) {
-      iVar3 = lua_isnumber(param_1,4);
+      iVar3 = lua_isnumber(luaVM,4);
       if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "USAGE: PlayerData.IO( controllerIndex, statsGroup, ?gameMode, ?statsSource )");
       }
     }
   }
-  lVar7 = lua_tointeger(param_1,1);
-  lVar8 = lua_tointeger(param_1,2);
-  iVar3 = lua_gettop(param_1);
+  lVar5 = lua_tointeger(luaVM,1);
+  lVar6 = lua_tointeger(luaVM,2);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 < 3) {
 LAB_14242579f:
     GVar2 = Com_GameMode_GetActiveGameMode();
   }
   else {
-    iVar3 = lua_isnumber(param_1,3);
+    iVar3 = lua_isnumber(luaVM,3);
     if (iVar3 == 0) goto LAB_14242579f;
-    lVar9 = lua_tointeger(param_1,3);
-    GVar2 = (GameModeType)lVar9;
+    lVar7 = lua_tointeger(luaVM,3);
+    GVar2 = (GameModeType)lVar7;
   }
-  iVar3 = lua_gettop(param_1);
-  iVar13 = (int)lVar7;
+  iVar3 = lua_gettop(luaVM);
+  controllerIndex = (int)lVar5;
   if (iVar3 < 4) {
 LAB_1424257dd:
-    SVar4 = LiveStorage_GetActiveStatsSource(iVar13);
+    statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
   }
   else {
-    iVar3 = lua_isnumber(param_1,4);
+    iVar3 = lua_isnumber(luaVM,4);
     if (iVar3 == 0) goto LAB_1424257dd;
-    lVar7 = lua_tointeger(param_1,4);
-    SVar4 = (StatsSource)lVar7;
+    lVar5 = lua_tointeger(luaVM,4);
+    statsSource = (StatsSource)lVar5;
   }
-  LVar5 = CL_Mgr_GetClientFromController(iVar13);
-  if (LOCAL_CLIENT_1 < LVar5) {
+  localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xb6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  SVar12 = (StatsGroup)lVar8;
-  if (clientUIActives[(int)LVar5].frontEndSceneState == INACTIVE) {
-    if (LOCAL_CLIENT_1 < LVar5) {
+  statsGroup = (StatsGroup)lVar6;
+  if (clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (2 < (int)clientUIActives[(int)LVar5].connectionState) {
-      SVar6 = Com_PlayerData_GetLoadoutStatsGroupForGameMode();
-      if (SVar12 == SVar6) {
+    if (2 < (int)clientUIActives[(int)localClientNum].connectionState) {
+      SVar4 = Com_PlayerData_GetLoadoutStatsGroupForGameMode();
+      if (statsGroup == SVar4) {
         bVar1 = true;
         goto LAB_1424258d2;
       }
@@ -397,17 +398,17 @@ LAB_1424258d2:
   local_48._4_4_ = 0;
   local_48._8_4_ = -1;
   if (GVar2 == SP) {
-    GamerProfile_GetDDLState((DDLState *)local_48,iVar13,SP_PROGRESSION);
-    pDVar10 = GamerProfile_GetDDLContext(iVar13,SP_PROGRESSION);
+    GamerProfile_GetDDLState((DDLState *)local_48,controllerIndex,SP_PROGRESSION);
+    ddlContext = GamerProfile_GetDDLContext(controllerIndex,SP_PROGRESSION);
   }
   else {
-    pDVar11 = Com_PlayerData_GetDefForStatsGroup(SVar12);
-    LiveStorage_InitializeDDLStateForStatsGroup(pDVar11,(DDLState *)local_48,SVar12);
+    def = Com_PlayerData_GetDefForStatsGroup(statsGroup);
+    LiveStorage_InitializeDDLStateForStatsGroup(def,(DDLState *)local_48,statsGroup);
     if (bVar1) {
-      pDVar10 = CG_EditablePlayerData_GetDDLContext(LVar5,SVar12);
+      ddlContext = CG_EditablePlayerData_GetDDLContext(localClientNum,statsGroup);
     }
     else {
-      pDVar10 = LuaShared_PlayerData_GetContext(iVar13,SVar4,SVar12);
+      ddlContext = LuaShared_PlayerData_GetContext(controllerIndex,statsSource,statsGroup);
     }
   }
   if (local_48[0] == false) {
@@ -415,12 +416,12 @@ LAB_1424258d2:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\luashared\\luashared_playerdata.cpp",
                        0xc6,ASSERT_TYPE_ASSERT,"(state.isValid)","%s");
   }
-  if (pDVar10->buff == (void *)0x0) {
+  if (ddlContext->buff == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\luashared\\luashared_playerdata.cpp",
                        199,ASSERT_TYPE_ASSERT,"(context->buff)","%s");
   }
-  DDL_LuaCreateUserData(param_1,(DDLState *)local_48,pDVar10);
+  DDL_LuaCreateUserData(luaVM,(DDLState *)local_48,ddlContext);
   return 1;
 }
 
@@ -430,116 +431,116 @@ LAB_1424258d2:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl LuaShared_LuaCall_PlayerData_GetRootDDLState(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_PlayerData_GetRootDDLState(lua_State *luaVM)
 
 {
   int iVar1;
-  StatsGroup SVar2;
-  DDLDef *pDVar3;
-  int iVar4;
+  StatsGroup statsGroup;
+  DDLDef *def;
+  int iVar2;
   undefined1 local_28 [32];
   
-  iVar1 = lua_gettop(param_1);
-  iVar4 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar2 = 1;
   if (iVar1 != 2) {
 LAB_142425449:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: PlayerData.GetRootDDLState( statsGroup, gameMode )");
+    luaL_error(luaVM,"USAGE: PlayerData.GetRootDDLState( statsGroup, gameMode )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_142425449;
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) goto LAB_142425449;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
         local_28[0] = false;
         local_28._16_16_ = (undefined1  [16])0x0;
         local_28._4_4_ = 0;
         local_28._8_4_ = -1;
-        iVar1 = lua_tointeger32(param_1,2);
+        iVar1 = lua_tointeger32(luaVM,2);
         if ((char)iVar1 == '\x01') {
           iVar1 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
           GamerProfile_GetDDLDef(iVar1,SP_PROGRESSION);
           GamerProfile_GetDDLState((DDLState *)local_28,iVar1,SP_PROGRESSION);
         }
         else {
-          SVar2 = lua_tointeger32(param_1,1);
-          pDVar3 = Com_PlayerData_GetDefForStatsGroup(SVar2);
-          LiveStorage_InitializeDDLStateForStatsGroup(pDVar3,(DDLState *)local_28,SVar2);
+          statsGroup = lua_tointeger32(luaVM,1);
+          def = Com_PlayerData_GetDefForStatsGroup(statsGroup);
+          LiveStorage_InitializeDDLStateForStatsGroup(def,(DDLState *)local_28,statsGroup);
         }
-        DDL_LuaCreateUserData(param_1,(DDLState *)local_28,(DDLContext *)0x0);
+        DDL_LuaCreateUserData(luaVM,(DDLState *)local_28,(DDLContext *)0x0);
         goto LAB_142425525;
       }
     }
   }
-  iVar4 = 0;
+  iVar2 = 0;
 LAB_142425525:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar4) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar2) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar2;
 }
 
 
 // 1424255B0  LuaShared_LuaCall_PlayerData_IsArray  (luashared/luashared_playerdata.cpp:237)
 
-int __cdecl LuaShared_LuaCall_PlayerData_IsArray(lua_State *param_1)
+int __cdecl LuaShared_LuaCall_PlayerData_IsArray(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  DDLState *pDVar3;
-  int iVar4;
+  DDLState *state;
+  int iVar3;
   
-  iVar2 = lua_gettop(param_1);
-  iVar4 = 1;
+  iVar2 = lua_gettop(luaVM);
+  iVar3 = 1;
   if (iVar2 != 1) {
 LAB_1424255d9:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: PlayerData.IsArray( ddlState )");
+    luaL_error(luaVM,"USAGE: PlayerData.IsArray( ddlState )");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) goto LAB_1424255d9;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 1) {
-    iVar2 = lua_isuserdata(param_1,1);
+    iVar2 = lua_isuserdata(luaVM,1);
     if (iVar2 != 0) {
-      pDVar3 = lua_touserdata(param_1,1);
-      bVar1 = DDL_StateIsArrayRoot(pDVar3);
-      lua_pushboolean(param_1,(uint)bVar1);
+      state = lua_touserdata(luaVM,1);
+      bVar1 = DDL_StateIsArrayRoot(state);
+      lua_pushboolean(luaVM,(uint)bVar1);
       goto LAB_142425623;
     }
   }
-  iVar4 = 0;
+  iVar3 = 0;
 LAB_142425623:
-  iVar2 = lua_gettop(param_1);
-  if (iVar2 < iVar4) {
-    lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (iVar2 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar3;
 }
 
 
 // 142426270  LuaShared_RegisterPlayerDataFunctions  (luashared/luashared_playerdata.cpp:266)
 
-void __cdecl LuaShared_RegisterPlayerDataFunctions(lua_State *param_1)
+void __cdecl LuaShared_RegisterPlayerDataFunctions(lua_State *luaVM)
 
 {
-  luaL_register(param_1,"PlayerData",s_playerDataFunctions);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"PlayerData",s_playerDataFunctions);
+  lua_settop(luaVM,-2);
   return;
 }
 

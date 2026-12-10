@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1417E2E40  RebuildSolution  (teambalance/teambalance.cpp:42)
 
-void __cdecl RebuildSolution(PartitionSet *param_1,PartitionState *param_2,int param_3)
+void __cdecl RebuildSolution(PartitionSet *set,PartitionState *stack,int stackcount)
 
 {
   int *piVar1;
@@ -26,11 +26,11 @@ void __cdecl RebuildSolution(PartitionSet *param_1,PartitionState *param_2,int p
   int (*paiVar5) [100];
   longlong lVar6;
   
-  lVar6 = (longlong)param_3;
-  paiVar5 = param_1->team + 1;
-  pPVar4 = param_1;
-  if (0 < param_3) {
-    piVar1 = &param_2->current;
+  lVar6 = (longlong)stackcount;
+  paiVar5 = set->team + 1;
+  pPVar4 = set;
+  if (0 < stackcount) {
+    piVar1 = &stack->current;
     do {
       iVar3 = *piVar1;
       iVar2 = 0;
@@ -54,8 +54,8 @@ void __cdecl RebuildSolution(PartitionSet *param_1,PartitionState *param_2,int p
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
   }
-  param_1->count[1] = (int)((longlong)paiVar5 + (-400 - (longlong)param_1) >> 2);
-  param_1->count[0] = (int)((longlong)pPVar4 - (longlong)param_1 >> 2);
+  set->count[1] = (int)((longlong)paiVar5 + (-400 - (longlong)set) >> 2);
+  set->count[0] = (int)((longlong)pPVar4 - (longlong)set >> 2);
   return;
 }
 
@@ -65,7 +65,7 @@ void __cdecl RebuildSolution(PartitionSet *param_1,PartitionState *param_2,int p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl Partition(int *param_1,int param_2,PartitionSet *param_3,int param_4,int param_5)
+int __cdecl Partition(int *sizes,int count,PartitionSet *sets,int setcount,int maxCountDiff)
 
 {
   uint *puVar1;
@@ -96,13 +96,13 @@ int __cdecl Partition(int *param_1,int param_2,PartitionSet *param_3,int param_4
   PartitionSet *pPVar26;
   uint uVar27;
   longlong lVar28;
+  uint stackcount;
   uint uVar29;
-  uint uVar30;
+  undefined1 auVar30 [16];
   undefined1 auVar31 [16];
-  undefined1 auVar32 [16];
+  int iVar32;
   int iVar33;
   int iVar34;
-  int iVar35;
   undefined1 auStackY_1e8 [32];
   int local_198;
   uint local_180;
@@ -118,38 +118,38 @@ int __cdecl Partition(int *param_1,int param_2,PartitionSet *param_3,int param_4
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  uVar22 = (ulonglong)(uint)param_2;
+  uVar22 = (ulonglong)(uint)count;
   memset(local_138,0,0xe4);
   lVar28 = 0;
   uVar27 = 0;
   local_198 = 0;
   local_17c = 0;
-  if (param_4 < 1) {
+  if (setcount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\teambalance\\teambalance.cpp",0x8f,
                        ASSERT_TYPE_ASSERT,"( solutionCount ) < ( setcount )","%s < %s\n\t%i, %i");
   }
-  uVar30 = 1;
   uVar29 = 1;
-  if (1 < param_5) {
+  stackcount = 1;
+  if (1 < maxCountDiff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\teambalance\\teambalance.cpp",0x90,
                        ASSERT_TYPE_ASSERT,"( maxCountDiff ) <= ( 1 )","%s <= %s\n\t%i, %i");
   }
-  local_138[0].distributing = *param_1;
+  local_138[0].distributing = *sizes;
   local_138[0].total_count = 0;
   local_138[0].current = 1;
-  if (0 < param_2) {
+  if (0 < count) {
     pPVar20 = local_138;
     piVar7 = &local_138[0].total_count;
     do {
-      iVar18 = *param_1;
+      iVar18 = *sizes;
       uVar27 = uVar27 + iVar18;
       if (iVar18 == pPVar20->distributing) {
         *piVar7 = *piVar7 + 1;
       }
       else {
-        uVar29 = uVar29 + 1;
+        stackcount = stackcount + 1;
         lVar28 = lVar28 + 1;
         pPVar20 = local_138 + lVar28;
         local_138[lVar28].total_count = 1;
@@ -157,12 +157,12 @@ int __cdecl Partition(int *param_1,int param_2,PartitionSet *param_3,int param_4
         pPVar20->distributing = iVar18;
         local_138[lVar28].current = 0;
       }
-      param_1 = param_1 + 1;
+      sizes = sizes + 1;
       uVar22 = uVar22 - 1;
       local_17c = uVar27;
     } while (uVar22 != 0);
   }
-  if ((param_5 == 0) && ((local_17c & 1) != 0)) {
+  if ((maxCountDiff == 0) && ((local_17c & 1) != 0)) {
     return 0;
   }
   pPVar20 = local_138;
@@ -174,15 +174,15 @@ int __cdecl Partition(int *param_1,int param_2,PartitionSet *param_3,int param_4
   uVar27 = 0;
   local_158 = local_114;
   lVar28 = 0;
-  local_180 = uVar29 - 1;
-  pPVar13 = param_3;
-  local_178 = param_3;
+  local_180 = stackcount - 1;
+  pPVar13 = sets;
+  local_178 = sets;
   iVar18 = 0;
 LAB_1417e24f1:
   do {
     while( true ) {
-      lVar12 = (longlong)(int)uVar29;
-      if (uVar29 <= uVar27) {
+      lVar12 = (longlong)(int)stackcount;
+      if (stackcount <= uVar27) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\teambalance\\teambalance.cpp",0xb3
                            ,ASSERT_TYPE_ASSERT,"(unsigned)( pc ) < (unsigned)( stackcount )",
@@ -199,14 +199,14 @@ LAB_1417e2b97:
       local_170 = local_170 + -1;
       uVar27 = uVar27 - 1;
       local_168 = local_168 + -1;
-      uVar30 = uVar30 - 1;
+      uVar29 = uVar29 - 1;
       local_160 = local_160 + -1;
       piVar8 = piVar8 + -3;
       local_158 = local_158 + -0xc;
       pPVar20 = pPVar20 + -1;
       *piVar7 = *piVar7 + 1;
     }
-    if ((int)uVar29 <= (int)uVar27) {
+    if ((int)stackcount <= (int)uVar27) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\teambalance\\teambalance.cpp",0x3d,
                          ASSERT_TYPE_ASSERT,"(pc < stackcount)","%s");
@@ -214,48 +214,48 @@ LAB_1417e2b97:
     iVar23 = 0;
     iVar25 = 0;
     lVar15 = 0;
-    if ((-1 < (int)uVar27) && (7 < uVar30)) {
+    if ((-1 < (int)uVar27) && (7 < uVar29)) {
       iVar18 = 0;
       iVar21 = 0;
       iVar19 = 0;
-      iVar33 = 0;
+      iVar32 = 0;
       iVar23 = 0;
       iVar14 = 0;
+      iVar33 = 0;
       iVar34 = 0;
-      iVar35 = 0;
-      uVar6 = uVar30 & 0x80000007;
+      uVar6 = uVar29 & 0x80000007;
       if ((int)uVar6 < 0) {
         uVar6 = (uVar6 - 1 | 0xfffffff8) + 1;
       }
       puVar5 = local_120;
       do {
-        auVar32 = vpmulld_avx(ZEXT416(*(uint *)(puVar5 + -0x10)),ZEXT416(*(uint *)(puVar5 + -0x18)))
+        auVar31 = vpmulld_avx(ZEXT416(*(uint *)(puVar5 + -0x10)),ZEXT416(*(uint *)(puVar5 + -0x18)))
         ;
         puVar1 = (uint *)(puVar5 + 0x18);
-        iVar18 = auVar32._0_4_ + iVar18;
-        iVar21 = auVar32._4_4_ + iVar21;
-        iVar19 = auVar32._8_4_ + iVar19;
-        iVar33 = auVar32._12_4_ + iVar33;
+        iVar18 = auVar31._0_4_ + iVar18;
+        iVar21 = auVar31._4_4_ + iVar21;
+        iVar19 = auVar31._8_4_ + iVar19;
+        iVar32 = auVar31._12_4_ + iVar32;
         puVar2 = (uint *)(puVar5 + 0x20);
         lVar15 = lVar15 + 8;
         puVar5 = puVar5 + 0x60;
-        auVar32 = vpmulld_avx(ZEXT416(*puVar2),ZEXT416(*puVar1));
-        iVar23 = auVar32._0_4_ + iVar23;
-        iVar14 = auVar32._4_4_ + iVar14;
-        iVar34 = auVar32._8_4_ + iVar34;
-        iVar35 = auVar32._12_4_ + iVar35;
+        auVar31 = vpmulld_avx(ZEXT416(*puVar2),ZEXT416(*puVar1));
+        iVar23 = auVar31._0_4_ + iVar23;
+        iVar14 = auVar31._4_4_ + iVar14;
+        iVar33 = auVar31._8_4_ + iVar33;
+        iVar34 = auVar31._12_4_ + iVar34;
       } while (lVar15 <= (int)(uVar27 - uVar6));
-      auVar32._0_4_ = iVar23 + iVar18;
-      auVar32._4_4_ = iVar14 + iVar21;
-      auVar32._8_4_ = iVar34 + iVar19;
-      auVar32._12_4_ = iVar35 + iVar33;
-      auVar31 = vpsrldq_avx(auVar32,8);
-      auVar3._0_4_ = auVar32._0_4_ + auVar31._0_4_;
-      auVar3._4_4_ = auVar32._4_4_ + auVar31._4_4_;
-      auVar3._8_4_ = auVar32._8_4_ + auVar31._8_4_;
-      auVar3._12_4_ = auVar32._12_4_ + auVar31._12_4_;
-      auVar32 = vpsrldq_avx(auVar3,4);
-      iVar23 = auVar3._0_4_ + auVar32._0_4_;
+      auVar31._0_4_ = iVar23 + iVar18;
+      auVar31._4_4_ = iVar14 + iVar21;
+      auVar31._8_4_ = iVar33 + iVar19;
+      auVar31._12_4_ = iVar34 + iVar32;
+      auVar30 = vpsrldq_avx(auVar31,8);
+      auVar3._0_4_ = auVar31._0_4_ + auVar30._0_4_;
+      auVar3._4_4_ = auVar31._4_4_ + auVar30._4_4_;
+      auVar3._8_4_ = auVar31._8_4_ + auVar30._8_4_;
+      auVar3._12_4_ = auVar31._12_4_ + auVar30._12_4_;
+      auVar31 = vpsrldq_avx(auVar3,4);
+      iVar23 = auVar3._0_4_ + auVar31._0_4_;
     }
     iVar18 = 0;
     iVar21 = 0;
@@ -277,48 +277,48 @@ LAB_1417e2b97:
       iVar23 = iVar23 + iVar21 + iVar18;
     }
     lVar15 = local_160;
-    if (((int)uVar30 < (int)uVar29) && (7 < local_180)) {
+    if (((int)uVar29 < (int)stackcount) && (7 < local_180)) {
       iVar18 = 0;
       iVar21 = 0;
       iVar19 = 0;
-      iVar33 = 0;
+      iVar32 = 0;
       iVar25 = 0;
       iVar14 = 0;
+      iVar33 = 0;
       iVar34 = 0;
-      iVar35 = 0;
       uVar6 = local_180 & 0x80000007;
       if ((int)uVar6 < 0) {
         uVar6 = (uVar6 - 1 | 0xfffffff8) + 1;
       }
       puVar5 = local_158;
       do {
-        auVar32 = vpmulld_avx(ZEXT416(*(uint *)(puVar5 + -0x14)),ZEXT416(*(uint *)(puVar5 + -0x18)))
+        auVar31 = vpmulld_avx(ZEXT416(*(uint *)(puVar5 + -0x14)),ZEXT416(*(uint *)(puVar5 + -0x18)))
         ;
         puVar1 = (uint *)(puVar5 + 0x18);
-        iVar18 = auVar32._0_4_ + iVar18;
-        iVar21 = auVar32._4_4_ + iVar21;
-        iVar19 = auVar32._8_4_ + iVar19;
-        iVar33 = auVar32._12_4_ + iVar33;
+        iVar18 = auVar31._0_4_ + iVar18;
+        iVar21 = auVar31._4_4_ + iVar21;
+        iVar19 = auVar31._8_4_ + iVar19;
+        iVar32 = auVar31._12_4_ + iVar32;
         puVar2 = (uint *)(puVar5 + 0x1c);
         lVar15 = lVar15 + 8;
         puVar5 = puVar5 + 0x60;
-        auVar32 = vpmulld_avx(ZEXT416(*puVar2),ZEXT416(*puVar1));
-        iVar25 = auVar32._0_4_ + iVar25;
-        iVar14 = auVar32._4_4_ + iVar14;
-        iVar34 = auVar32._8_4_ + iVar34;
-        iVar35 = auVar32._12_4_ + iVar35;
-      } while (lVar15 < (int)(uVar29 - uVar6));
-      auVar31._0_4_ = iVar25 + iVar18;
-      auVar31._4_4_ = iVar14 + iVar21;
-      auVar31._8_4_ = iVar34 + iVar19;
-      auVar31._12_4_ = iVar35 + iVar33;
-      auVar32 = vpsrldq_avx(auVar31,8);
-      auVar4._0_4_ = auVar31._0_4_ + auVar32._0_4_;
-      auVar4._4_4_ = auVar31._4_4_ + auVar32._4_4_;
-      auVar4._8_4_ = auVar31._8_4_ + auVar32._8_4_;
-      auVar4._12_4_ = auVar31._12_4_ + auVar32._12_4_;
-      auVar32 = vpsrldq_avx(auVar4,4);
-      iVar25 = auVar4._0_4_ + auVar32._0_4_;
+        auVar31 = vpmulld_avx(ZEXT416(*puVar2),ZEXT416(*puVar1));
+        iVar25 = auVar31._0_4_ + iVar25;
+        iVar14 = auVar31._4_4_ + iVar14;
+        iVar33 = auVar31._8_4_ + iVar33;
+        iVar34 = auVar31._12_4_ + iVar34;
+      } while (lVar15 < (int)(stackcount - uVar6));
+      auVar30._0_4_ = iVar25 + iVar18;
+      auVar30._4_4_ = iVar14 + iVar21;
+      auVar30._8_4_ = iVar33 + iVar19;
+      auVar30._12_4_ = iVar34 + iVar32;
+      auVar31 = vpsrldq_avx(auVar30,8);
+      auVar4._0_4_ = auVar30._0_4_ + auVar31._0_4_;
+      auVar4._4_4_ = auVar30._4_4_ + auVar31._4_4_;
+      auVar4._8_4_ = auVar30._8_4_ + auVar31._8_4_;
+      auVar4._12_4_ = auVar30._12_4_ + auVar31._12_4_;
+      auVar31 = vpsrldq_avx(auVar4,4);
+      iVar25 = auVar4._0_4_ + auVar31._0_4_;
     }
     iVar18 = 0;
     iVar21 = 0;
@@ -379,7 +379,7 @@ LAB_1417e2b97:
       }
       pPVar13->count[0] = (int)((longlong)pPVar26 - (longlong)pPVar13 >> 2);
       pPVar13->count[1] = (int)((longlong)paiVar24 + (-400 - (longlong)pPVar13) >> 2);
-      if (param_4 <= lVar28) {
+      if (setcount <= lVar28) {
         return local_198;
       }
       *piVar7 = *piVar7 + 1;
@@ -388,7 +388,7 @@ LAB_1417e2b97:
       goto LAB_1417e24f1;
     }
     iVar18 = local_198;
-    if (uVar30 == uVar29) {
+    if (uVar29 == stackcount) {
       iVar19 = (int)local_17c / 2 + iVar14;
       if (((iVar19 < 0) || (iVar19 % pPVar20->distributing != 0)) ||
          (uVar6 = ((iVar19 * 2 - iVar21) - iVar25) + iVar23, uVar10 = (int)uVar6 >> 0x1f,
@@ -398,7 +398,7 @@ LAB_1417e2b97:
             (uVar6 = ((iVar14 * 2 - iVar21) - iVar25) + iVar23, uVar10 = (int)uVar6 >> 0x1f,
             1 < (int)((uVar6 ^ uVar10) - uVar10))))) goto LAB_1417e2b97;
         *piVar7 = *piVar7 + iVar14 / pPVar20->distributing;
-        RebuildSolution(param_3 + local_198,local_138,uVar29);
+        RebuildSolution(sets + local_198,local_138,stackcount);
         local_178 = pPVar13;
       }
       else {
@@ -442,7 +442,7 @@ LAB_1417e2b97:
       pPVar13 = local_178 + 1;
       local_178 = pPVar13;
       iVar18 = local_198;
-      if (param_4 <= lVar28) {
+      if (setcount <= lVar28) {
         return local_198;
       }
       goto LAB_1417e2b97;
@@ -458,7 +458,7 @@ LAB_1417e2b97:
       local_180 = local_180 - 1;
       pPVar20 = pPVar20 + 1;
       local_170 = local_170 + 1;
-      uVar30 = uVar30 + 1;
+      uVar29 = uVar29 + 1;
       local_168 = local_168 + 1;
       local_160 = local_160 + 1;
       local_158 = local_158 + 0xc;
@@ -471,7 +471,7 @@ LAB_1417e2b97:
 // 1417E2F00  SelectMaxSubparty  (teambalance/teambalance.cpp:340)
 
 SubpartyInfo * __cdecl
-SelectMaxSubparty(SubpartyInfo *param_1,int param_2,VirtualParty *param_3,int param_4)
+SelectMaxSubparty(SubpartyInfo *parties,int partyCount,VirtualParty *virtualParties,int partySize)
 
 {
   int iVar1;
@@ -484,16 +484,16 @@ SelectMaxSubparty(SubpartyInfo *param_1,int param_2,VirtualParty *param_3,int pa
   bool bVar8;
   
   pVVar5 = (VirtualParty *)0x0;
-  if (0 < param_2) {
-    piVar6 = &param_3->remaining;
-    uVar7 = (ulonglong)(uint)param_2;
+  if (0 < partyCount) {
+    piVar6 = &virtualParties->remaining;
+    uVar7 = (ulonglong)(uint)partyCount;
     pVVar3 = pVVar5;
     do {
-      if (((piVar6[2] == param_4) && (*piVar6 != 0)) &&
+      if (((piVar6[2] == partySize) && (*piVar6 != 0)) &&
          ((pVVar3 == (VirtualParty *)0x0 || (pVVar3->totalSkill < piVar6[1])))) {
-        pVVar3 = param_3;
+        pVVar3 = virtualParties;
       }
-      param_3 = param_3 + 1;
+      virtualParties = virtualParties + 1;
       piVar6 = piVar6 + 0xcc;
       uVar7 = uVar7 - 1;
     } while (uVar7 != 0);
@@ -511,8 +511,8 @@ SelectMaxSubparty(SubpartyInfo *param_1,int param_2,VirtualParty *param_3,int pa
           if ((-1 < (int)uVar4) && (bVar8 = iVar1 == 0, iVar1 = iVar1 + -1, bVar8)) {
             pVVar3->partyIds[(int)pVVar5] = -1;
             pVVar3->remaining = pVVar3->remaining + -1;
-            if (uVar4 < (uint)param_2) {
-              return param_1 + (int)uVar4;
+            if (uVar4 < (uint)partyCount) {
+              return parties + (int)uVar4;
             }
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\teambalance\\teambalance.cpp",
@@ -544,98 +544,99 @@ SelectMaxSubparty(SubpartyInfo *param_1,int param_2,VirtualParty *param_3,int pa
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __cdecl
-MakeTeams(SubpartyInfo *param_1,int param_2,PartyMember *param_3,int param_4,PartitionSet *param_5)
+MakeTeams(SubpartyInfo *parties,int partyCount,PartyMember *members,int memberCount,
+         PartitionSet *set)
 
 {
-  int iVar1;
-  int iVar2;
+  int partySize;
+  int partySize_00;
+  int *piVar1;
+  SubpartyInfo *pSVar2;
   int *piVar3;
-  SubpartyInfo *pSVar4;
-  int *piVar5;
-  longlong lVar6;
+  longlong lVar4;
+  int iVar5;
+  int iVar6;
   int iVar7;
   int iVar8;
   int iVar9;
   int iVar10;
-  int iVar11;
-  int iVar12;
-  ulonglong uVar13;
-  SubpartyInfo *pSVar14;
+  ulonglong uVar11;
+  SubpartyInfo *pSVar12;
+  int iVar13;
+  int iVar14;
   int iVar15;
-  int iVar16;
-  int iVar17;
   VirtualParty aVStack_27dc8 [200];
   
   memset(aVStack_27dc8,0,0x27d80);
-  uVar13 = (ulonglong)param_2;
-  iVar7 = 0;
-  if (0 < param_2) {
-    piVar5 = &param_1->count;
+  uVar11 = (ulonglong)partyCount;
+  iVar5 = 0;
+  if (0 < partyCount) {
+    piVar3 = &parties->count;
     do {
-      piVar3 = &aVStack_27dc8[0].totalSkill;
-      lVar6 = 0;
+      piVar1 = &aVStack_27dc8[0].totalSkill;
+      lVar4 = 0;
       do {
-        if (piVar3[-2] == 0) {
-          *piVar3 = piVar5[1];
-          piVar3[1] = *piVar5;
-          ((VirtualParty *)(piVar3 + -0xca))->partyIds[0] = iVar7;
+        if (piVar1[-2] == 0) {
+          *piVar1 = piVar3[1];
+          piVar1[1] = *piVar3;
+          ((VirtualParty *)(piVar1 + -0xca))->partyIds[0] = iVar5;
 LAB_1417e1c23:
-          piVar3[-2] = piVar3[-2] + 1;
+          piVar1[-2] = piVar1[-2] + 1;
           break;
         }
-        if ((*piVar3 == piVar5[1]) && (piVar3[1] == *piVar5)) {
-          ((VirtualParty *)(piVar3 + -0xca))->partyIds[piVar3[-2]] = iVar7;
+        if ((*piVar1 == piVar3[1]) && (piVar1[1] == *piVar3)) {
+          ((VirtualParty *)(piVar1 + -0xca))->partyIds[piVar1[-2]] = iVar5;
           goto LAB_1417e1c23;
         }
-        lVar6 = lVar6 + 1;
-        piVar3 = piVar3 + 0xcc;
-      } while (lVar6 < 200);
-      iVar7 = iVar7 + 1;
-      piVar5 = piVar5 + 0xfe;
-      uVar13 = uVar13 - 1;
-    } while (uVar13 != 0);
-    uVar13 = (ulonglong)(uint)param_2;
+        lVar4 = lVar4 + 1;
+        piVar1 = piVar1 + 0xcc;
+      } while (lVar4 < 200);
+      iVar5 = iVar5 + 1;
+      piVar3 = piVar3 + 0xfe;
+      uVar11 = uVar11 - 1;
+    } while (uVar11 != 0);
+    uVar11 = (ulonglong)(uint)partyCount;
   }
-  piVar5 = &aVStack_27dc8[0].remaining;
-  lVar6 = 100;
+  piVar3 = &aVStack_27dc8[0].remaining;
+  lVar4 = 100;
   do {
-    *piVar5 = piVar5[-1];
-    piVar5[0xcc] = piVar5[0xcb];
-    piVar5 = piVar5 + 0x198;
-    lVar6 = lVar6 + -1;
-  } while (lVar6 != 0);
-  iVar9 = 0;
+    *piVar3 = piVar3[-1];
+    piVar3[0xcc] = piVar3[0xcb];
+    piVar3 = piVar3 + 0x198;
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
   iVar7 = 0;
-  iVar17 = 0;
+  iVar5 = 0;
   iVar15 = 0;
-  iVar8 = 0;
-  iVar16 = 0;
+  iVar13 = 0;
+  iVar6 = 0;
+  iVar14 = 0;
 LAB_1417e1c8d:
   do {
-    iVar12 = (int)uVar13;
-    iVar10 = iVar16;
-    if (param_5->count[0] <= iVar9) {
-      if (param_5->count[1] <= iVar7) {
+    iVar10 = (int)uVar11;
+    iVar8 = iVar14;
+    if (set->count[0] <= iVar7) {
+      if (set->count[1] <= iVar5) {
         return true;
       }
-      if (iVar9 < param_5->count[0]) goto LAB_1417e1d38;
-      pSVar4 = SelectMaxSubparty(param_1,iVar12,aVStack_27dc8,param_5->team[1][iVar7]);
-      if (pSVar4 != (SubpartyInfo *)0x0) {
-        if (param_3 != (PartyMember *)0x0) {
-          iVar10 = 0;
-          if (0 < pSVar4->count) {
-            uVar13 = (ulonglong)(uint)pSVar4->count;
-            pSVar14 = pSVar4;
+      if (iVar7 < set->count[0]) goto LAB_1417e1d38;
+      pSVar2 = SelectMaxSubparty(parties,iVar10,aVStack_27dc8,set->team[1][iVar5]);
+      if (pSVar2 != (SubpartyInfo *)0x0) {
+        if (members != (PartyMember *)0x0) {
+          iVar8 = 0;
+          if (0 < pSVar2->count) {
+            uVar11 = (ulonglong)(uint)pSVar2->count;
+            pSVar12 = pSVar2;
             do {
-              piVar5 = pSVar14->members;
-              pSVar14 = (SubpartyInfo *)(pSVar14->members + 1);
-              iVar12 = param_3[*piVar5].info.trueSkill / 0x28;
-              if (iVar12 <= iVar10) {
-                iVar12 = iVar10;
+              piVar3 = pSVar12->members;
+              pSVar12 = (SubpartyInfo *)(pSVar12->members + 1);
+              iVar10 = members[*piVar3].info.trueSkill / 0x28;
+              if (iVar10 <= iVar8) {
+                iVar10 = iVar8;
               }
-              iVar10 = iVar12;
-              uVar13 = uVar13 - 1;
-            } while (uVar13 != 0);
+              iVar8 = iVar10;
+              uVar11 = uVar11 - 1;
+            } while (uVar11 != 0);
           }
           goto LAB_1417e20e5;
         }
@@ -644,59 +645,59 @@ LAB_1417e1c8d:
       goto LAB_1417e1fc8;
     }
 LAB_1417e1d38:
-    iVar1 = param_5->team[0][iVar9];
-    iVar11 = iVar8;
-    if (param_5->count[1] <= iVar7) {
-      pSVar4 = SelectMaxSubparty(param_1,iVar12,aVStack_27dc8,iVar1);
-      if (pSVar4 == (SubpartyInfo *)0x0) goto LAB_1417e1fc8;
-      if (param_3 != (PartyMember *)0x0) {
-        iVar11 = 0;
-        if (0 < pSVar4->count) {
-          uVar13 = (ulonglong)(uint)pSVar4->count;
-          pSVar14 = pSVar4;
+    partySize = set->team[0][iVar7];
+    iVar9 = iVar6;
+    if (set->count[1] <= iVar5) {
+      pSVar2 = SelectMaxSubparty(parties,iVar10,aVStack_27dc8,partySize);
+      if (pSVar2 == (SubpartyInfo *)0x0) goto LAB_1417e1fc8;
+      if (members != (PartyMember *)0x0) {
+        iVar9 = 0;
+        if (0 < pSVar2->count) {
+          uVar11 = (ulonglong)(uint)pSVar2->count;
+          pSVar12 = pSVar2;
           do {
-            piVar5 = pSVar14->members;
-            pSVar14 = (SubpartyInfo *)(pSVar14->members + 1);
-            iVar10 = param_3[*piVar5].info.trueSkill / 0x28;
-            if (iVar10 <= iVar11) {
-              iVar10 = iVar11;
+            piVar3 = pSVar12->members;
+            pSVar12 = (SubpartyInfo *)(pSVar12->members + 1);
+            iVar8 = members[*piVar3].info.trueSkill / 0x28;
+            if (iVar8 <= iVar9) {
+              iVar8 = iVar9;
             }
-            iVar11 = iVar10;
-            uVar13 = uVar13 - 1;
-          } while (uVar13 != 0);
+            iVar9 = iVar8;
+            uVar11 = uVar11 - 1;
+          } while (uVar11 != 0);
         }
 LAB_1417e1f19:
-        if (iVar11 < iVar8) {
-          iVar11 = iVar8;
+        if (iVar9 < iVar6) {
+          iVar9 = iVar6;
         }
       }
 LAB_1417e1f23:
-      iVar8 = iVar11;
-      uVar13 = (ulonglong)(uint)param_2;
-      iVar9 = iVar9 + 1;
-      iVar17 = iVar17 + pSVar4->skill;
-      pSVar4->team = 2;
+      iVar6 = iVar9;
+      uVar11 = (ulonglong)(uint)partyCount;
+      iVar7 = iVar7 + 1;
+      iVar15 = iVar15 + pSVar2->skill;
+      pSVar2->team = 2;
       goto LAB_1417e1c8d;
     }
-    iVar2 = param_5->team[1][iVar7];
-    if (iVar2 < iVar1) {
-      pSVar4 = SelectMaxSubparty(param_1,iVar12,aVStack_27dc8,iVar1);
-      if (pSVar4 != (SubpartyInfo *)0x0) {
-        if (param_3 != (PartyMember *)0x0) {
-          iVar11 = 0;
-          if (0 < pSVar4->count) {
-            uVar13 = (ulonglong)(uint)pSVar4->count;
-            pSVar14 = pSVar4;
+    partySize_00 = set->team[1][iVar5];
+    if (partySize_00 < partySize) {
+      pSVar2 = SelectMaxSubparty(parties,iVar10,aVStack_27dc8,partySize);
+      if (pSVar2 != (SubpartyInfo *)0x0) {
+        if (members != (PartyMember *)0x0) {
+          iVar9 = 0;
+          if (0 < pSVar2->count) {
+            uVar11 = (ulonglong)(uint)pSVar2->count;
+            pSVar12 = pSVar2;
             do {
-              piVar5 = pSVar14->members;
-              pSVar14 = (SubpartyInfo *)(pSVar14->members + 1);
-              iVar10 = param_3[*piVar5].info.trueSkill / 0x28;
-              if (iVar10 <= iVar11) {
-                iVar10 = iVar11;
+              piVar3 = pSVar12->members;
+              pSVar12 = (SubpartyInfo *)(pSVar12->members + 1);
+              iVar8 = members[*piVar3].info.trueSkill / 0x28;
+              if (iVar8 <= iVar9) {
+                iVar8 = iVar9;
               }
-              iVar11 = iVar10;
-              uVar13 = uVar13 - 1;
-            } while (uVar13 != 0);
+              iVar9 = iVar8;
+              uVar11 = uVar11 - 1;
+            } while (uVar11 != 0);
           }
           goto LAB_1417e1f19;
         }
@@ -704,24 +705,24 @@ LAB_1417e1f23:
       }
       goto LAB_1417e1fc8;
     }
-    if (iVar1 < iVar2) {
-      pSVar4 = SelectMaxSubparty(param_1,iVar12,aVStack_27dc8,iVar2);
-      if (pSVar4 != (SubpartyInfo *)0x0) {
-        if (param_3 != (PartyMember *)0x0) {
-          iVar10 = 0;
-          if (0 < pSVar4->count) {
-            uVar13 = (ulonglong)(uint)pSVar4->count;
-            pSVar14 = pSVar4;
+    if (partySize < partySize_00) {
+      pSVar2 = SelectMaxSubparty(parties,iVar10,aVStack_27dc8,partySize_00);
+      if (pSVar2 != (SubpartyInfo *)0x0) {
+        if (members != (PartyMember *)0x0) {
+          iVar8 = 0;
+          if (0 < pSVar2->count) {
+            uVar11 = (ulonglong)(uint)pSVar2->count;
+            pSVar12 = pSVar2;
             do {
-              piVar5 = pSVar14->members;
-              pSVar14 = (SubpartyInfo *)(pSVar14->members + 1);
-              iVar12 = param_3[*piVar5].info.trueSkill / 0x28;
-              if (iVar12 <= iVar10) {
-                iVar12 = iVar10;
+              piVar3 = pSVar12->members;
+              pSVar12 = (SubpartyInfo *)(pSVar12->members + 1);
+              iVar10 = members[*piVar3].info.trueSkill / 0x28;
+              if (iVar10 <= iVar8) {
+                iVar10 = iVar8;
               }
-              iVar10 = iVar12;
-              uVar13 = uVar13 - 1;
-            } while (uVar13 != 0);
+              iVar8 = iVar10;
+              uVar11 = uVar11 - 1;
+            } while (uVar11 != 0);
           }
           goto LAB_1417e20e5;
         }
@@ -729,24 +730,24 @@ LAB_1417e1f23:
       }
       goto LAB_1417e1fc8;
     }
-    if (iVar17 < iVar15) {
-      pSVar4 = SelectMaxSubparty(param_1,iVar12,aVStack_27dc8,iVar1);
-      if (pSVar4 != (SubpartyInfo *)0x0) {
-        if (param_3 != (PartyMember *)0x0) {
-          iVar11 = 0;
-          if (0 < pSVar4->count) {
-            uVar13 = (ulonglong)(uint)pSVar4->count;
-            pSVar14 = pSVar4;
+    if (iVar15 < iVar13) {
+      pSVar2 = SelectMaxSubparty(parties,iVar10,aVStack_27dc8,partySize);
+      if (pSVar2 != (SubpartyInfo *)0x0) {
+        if (members != (PartyMember *)0x0) {
+          iVar9 = 0;
+          if (0 < pSVar2->count) {
+            uVar11 = (ulonglong)(uint)pSVar2->count;
+            pSVar12 = pSVar2;
             do {
-              piVar5 = pSVar14->members;
-              pSVar14 = (SubpartyInfo *)(pSVar14->members + 1);
-              iVar10 = param_3[*piVar5].info.trueSkill / 0x28;
-              if (iVar10 <= iVar11) {
-                iVar10 = iVar11;
+              piVar3 = pSVar12->members;
+              pSVar12 = (SubpartyInfo *)(pSVar12->members + 1);
+              iVar8 = members[*piVar3].info.trueSkill / 0x28;
+              if (iVar8 <= iVar9) {
+                iVar8 = iVar9;
               }
-              iVar11 = iVar10;
-              uVar13 = uVar13 - 1;
-            } while (uVar13 != 0);
+              iVar9 = iVar8;
+              uVar11 = uVar11 - 1;
+            } while (uVar11 != 0);
           }
           goto LAB_1417e1f19;
         }
@@ -757,56 +758,56 @@ LAB_1417e1fc8:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\teambalance\\teambalance.cpp",0x172,
                          ASSERT_TYPE_ASSERT,"(maxparty != 0)","%s");
     }
-    if (iVar15 < iVar17) {
-      pSVar4 = SelectMaxSubparty(param_1,iVar12,aVStack_27dc8,iVar2);
-      if (pSVar4 == (SubpartyInfo *)0x0) goto LAB_1417e1fc8;
-      if (param_3 != (PartyMember *)0x0) {
-        iVar10 = 0;
-        if (0 < pSVar4->count) {
-          uVar13 = (ulonglong)(uint)pSVar4->count;
-          pSVar14 = pSVar4;
+    if (iVar13 < iVar15) {
+      pSVar2 = SelectMaxSubparty(parties,iVar10,aVStack_27dc8,partySize_00);
+      if (pSVar2 == (SubpartyInfo *)0x0) goto LAB_1417e1fc8;
+      if (members != (PartyMember *)0x0) {
+        iVar8 = 0;
+        if (0 < pSVar2->count) {
+          uVar11 = (ulonglong)(uint)pSVar2->count;
+          pSVar12 = pSVar2;
           do {
-            piVar5 = pSVar14->members;
-            pSVar14 = (SubpartyInfo *)(pSVar14->members + 1);
-            iVar12 = param_3[*piVar5].info.trueSkill / 0x28;
-            if (iVar12 <= iVar10) {
-              iVar12 = iVar10;
+            piVar3 = pSVar12->members;
+            pSVar12 = (SubpartyInfo *)(pSVar12->members + 1);
+            iVar10 = members[*piVar3].info.trueSkill / 0x28;
+            if (iVar10 <= iVar8) {
+              iVar10 = iVar8;
             }
-            iVar10 = iVar12;
-            uVar13 = uVar13 - 1;
-          } while (uVar13 != 0);
+            iVar8 = iVar10;
+            uVar11 = uVar11 - 1;
+          } while (uVar11 != 0);
         }
 LAB_1417e20e5:
-        if (iVar10 < iVar16) {
-          iVar10 = iVar16;
+        if (iVar8 < iVar14) {
+          iVar8 = iVar14;
         }
       }
 LAB_1417e20ef:
-      iVar16 = iVar10;
-      uVar13 = (ulonglong)(uint)param_2;
-      iVar7 = iVar7 + 1;
-      iVar15 = iVar15 + pSVar4->skill;
-      pSVar4->team = 1;
+      iVar14 = iVar8;
+      uVar11 = (ulonglong)(uint)partyCount;
+      iVar5 = iVar5 + 1;
+      iVar13 = iVar13 + pSVar2->skill;
+      pSVar2->team = 1;
     }
     else {
-      if (iVar16 <= iVar8) {
-        pSVar4 = SelectMaxSubparty(param_1,iVar12,aVStack_27dc8,iVar2);
-        if (pSVar4 != (SubpartyInfo *)0x0) {
-          if (param_3 != (PartyMember *)0x0) {
-            iVar10 = 0;
-            if (0 < pSVar4->count) {
-              uVar13 = (ulonglong)(uint)pSVar4->count;
-              pSVar14 = pSVar4;
+      if (iVar14 <= iVar6) {
+        pSVar2 = SelectMaxSubparty(parties,iVar10,aVStack_27dc8,partySize_00);
+        if (pSVar2 != (SubpartyInfo *)0x0) {
+          if (members != (PartyMember *)0x0) {
+            iVar8 = 0;
+            if (0 < pSVar2->count) {
+              uVar11 = (ulonglong)(uint)pSVar2->count;
+              pSVar12 = pSVar2;
               do {
-                piVar5 = pSVar14->members;
-                pSVar14 = (SubpartyInfo *)(pSVar14->members + 1);
-                iVar12 = param_3[*piVar5].info.trueSkill / 0x28;
-                if (iVar12 <= iVar10) {
-                  iVar12 = iVar10;
+                piVar3 = pSVar12->members;
+                pSVar12 = (SubpartyInfo *)(pSVar12->members + 1);
+                iVar10 = members[*piVar3].info.trueSkill / 0x28;
+                if (iVar10 <= iVar8) {
+                  iVar10 = iVar8;
                 }
-                iVar10 = iVar12;
-                uVar13 = uVar13 - 1;
-              } while (uVar13 != 0);
+                iVar8 = iVar10;
+                uVar11 = uVar11 - 1;
+              } while (uVar11 != 0);
             }
             goto LAB_1417e20e5;
           }
@@ -814,34 +815,34 @@ LAB_1417e20ef:
         }
         goto LAB_1417e1fc8;
       }
-      pSVar4 = SelectMaxSubparty(param_1,iVar12,aVStack_27dc8,iVar1);
-      if (pSVar4 == (SubpartyInfo *)0x0) goto LAB_1417e1fc8;
-      iVar10 = iVar8;
-      if (param_3 != (PartyMember *)0x0) {
-        iVar10 = 0;
-        if (0 < pSVar4->count) {
-          uVar13 = (ulonglong)(uint)pSVar4->count;
-          pSVar14 = pSVar4;
+      pSVar2 = SelectMaxSubparty(parties,iVar10,aVStack_27dc8,partySize);
+      if (pSVar2 == (SubpartyInfo *)0x0) goto LAB_1417e1fc8;
+      iVar8 = iVar6;
+      if (members != (PartyMember *)0x0) {
+        iVar8 = 0;
+        if (0 < pSVar2->count) {
+          uVar11 = (ulonglong)(uint)pSVar2->count;
+          pSVar12 = pSVar2;
           do {
-            piVar5 = pSVar14->members;
-            pSVar14 = (SubpartyInfo *)(pSVar14->members + 1);
-            iVar12 = param_3[*piVar5].info.trueSkill / 0x28;
-            if (iVar12 <= iVar10) {
-              iVar12 = iVar10;
+            piVar3 = pSVar12->members;
+            pSVar12 = (SubpartyInfo *)(pSVar12->members + 1);
+            iVar10 = members[*piVar3].info.trueSkill / 0x28;
+            if (iVar10 <= iVar8) {
+              iVar10 = iVar8;
             }
-            iVar10 = iVar12;
-            uVar13 = uVar13 - 1;
-          } while (uVar13 != 0);
+            iVar8 = iVar10;
+            uVar11 = uVar11 - 1;
+          } while (uVar11 != 0);
         }
-        if (iVar10 < iVar8) {
-          iVar10 = iVar8;
+        if (iVar8 < iVar6) {
+          iVar8 = iVar6;
         }
       }
-      iVar8 = iVar10;
-      uVar13 = (ulonglong)(uint)param_2;
-      iVar9 = iVar9 + 1;
-      iVar17 = iVar17 + pSVar4->skill;
-      pSVar4->team = 2;
+      iVar6 = iVar8;
+      uVar11 = (ulonglong)(uint)partyCount;
+      iVar7 = iVar7 + 1;
+      iVar15 = iVar15 + pSVar2->skill;
+      pSVar2->team = 2;
     }
   } while( true );
 }
@@ -849,10 +850,10 @@ LAB_1417e20ef:
 
 // 1417E1B40  DescIntCompare  (teambalance/teambalance.cpp:509)
 
-bool __cdecl DescIntCompare(int param_1,int param_2)
+bool __cdecl DescIntCompare(int val1,int val2)
 
 {
-  return param_2 < param_1;
+  return val2 < val1;
 }
 
 
@@ -863,7 +864,7 @@ bool __cdecl DescIntCompare(int param_1,int param_2)
 
 int __cdecl
 TeamBalance_CanPartitionIntoTeams
-          (SubpartyInfo *param_1,int param_2,int param_3,int param_4,int param_5)
+          (SubpartyInfo *parties,int partyCount,int maxCountDiff,int teamCount,int maxTeamSize)
 
 {
   PartitionSet *pPVar1;
@@ -873,33 +874,33 @@ TeamBalance_CanPartitionIntoTeams
   uint uVar5;
   int *piVar6;
   longlong lVar7;
-  longlong lVar8;
+  longlong _Ideal;
   undefined1 auStackY_6c8 [32];
   int local_678 [200];
   PartitionSet local_358;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_6c8;
-  lVar8 = (longlong)param_2;
-  if (1 < param_3) {
+  _Ideal = (longlong)partyCount;
+  if (1 < maxCountDiff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\teambalance\\teambalance.cpp",0x206,
                        ASSERT_TYPE_ASSERT,"( maxCountDiff ) <= ( 1 )","%s <= %s\n\t%i, %i");
   }
-  if (param_4 < 3) {
+  if (teamCount < 3) {
     lVar3 = 0;
-    if (0 < param_2) {
-      piVar6 = &param_1->count;
+    if (0 < partyCount) {
+      piVar6 = &parties->count;
       do {
         iVar4 = *piVar6;
         piVar6 = piVar6 + 0xfe;
         local_678[lVar3] = iVar4;
         lVar3 = lVar3 + 1;
-      } while (lVar3 < lVar8);
+      } while (lVar3 < _Ideal);
     }
     std::_Sort_unchecked<int_*,bool_(__cdecl*)(int,int)>
-              (local_678,local_678 + lVar8,lVar8,DescIntCompare);
-    iVar4 = Partition(local_678,param_2,&local_358,1,param_3);
+              (local_678,local_678 + _Ideal,_Ideal,DescIntCompare);
+    iVar4 = Partition(local_678,partyCount,&local_358,1,maxCountDiff);
     uVar5 = (uint)(0 < iVar4);
   }
   else {
@@ -938,11 +939,11 @@ TeamBalance_CanPartitionIntoTeams
     *(int *)((longlong)(pPVar2->team + 0) + 0x60) = 0;
     *(int *)((longlong)(pPVar2->team + 0) + 100) = 0;
     pPVar2->team[0][0x1a] = 0;
-    if (0 < param_2) {
-      piVar6 = &param_1->count;
+    if (0 < partyCount) {
+      piVar6 = &parties->count;
       do {
         lVar3 = 1;
-        while (iVar4 = local_358.team[0][lVar3] + *piVar6, param_5 < iVar4) {
+        while (iVar4 = local_358.team[0][lVar3] + *piVar6, maxTeamSize < iVar4) {
           lVar3 = lVar3 + 1;
           if (200 < lVar3) {
             return 0;
@@ -954,7 +955,7 @@ TeamBalance_CanPartitionIntoTeams
         lVar7 = lVar7 + 1;
         local_358.team[0][lVar3] = iVar4;
         piVar6 = piVar6 + 0xfe;
-      } while (lVar7 < lVar8);
+      } while (lVar7 < _Ideal);
     }
     uVar5 = 1;
   }
@@ -972,8 +973,8 @@ TeamBalance_CanPartitionIntoTeams
 
 int __cdecl
 TeamBalance_PutHumansOnDesignatedSide
-          (SubpartyInfo *param_1,int param_2,PartyMember *param_3,int param_4,int param_5,
-          team_t param_6)
+          (SubpartyInfo *parties,int partyCount,PartyMember *members,int memberCount,
+          int maxCountDiff,team_t team)
 
 {
   uint uVar1;
@@ -991,7 +992,7 @@ TeamBalance_PutHumansOnDesignatedSide
   undefined3 in_stack_00000031;
   
   pdVar2 = DVARINT_party_maxplayers;
-  lVar7 = (longlong)param_2;
+  lVar7 = (longlong)partyCount;
   if (DVARINT_party_maxplayers == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1007,7 +1008,7 @@ TeamBalance_PutHumansOnDesignatedSide
                        "%s\n\tAccessing dvar \'%s\' from server context when we were not expected to, this can cause performance issues all the way to complete deadlocks."
                       );
   }
-  if (param_4 != (pdVar2->current).integer) {
+  if (memberCount != (pdVar2->current).integer) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\teambalance\\teambalance.cpp",0x21b,
                        ASSERT_TYPE_ASSERT,
@@ -1018,8 +1019,8 @@ TeamBalance_PutHumansOnDesignatedSide
   iVar9 = 0;
   bVar3 = BG_Bots_AreHumansOnAlliesOnly();
   if (bVar3) {
-    if (0 < param_2) {
-      piVar8 = &param_1->count;
+    if (0 < partyCount) {
+      piVar8 = &parties->count;
       piVar10 = piVar8;
       lVar11 = lVar7;
       do {
@@ -1028,11 +1029,11 @@ TeamBalance_PutHumansOnDesignatedSide
           pbVar4 = (bool *)(piVar10 + -0x32);
           do {
             if (*pbVar4 == false) {
-              piVar10[2] = _param_6;
-              if (_param_6 == 2) {
+              piVar10[2] = _team;
+              if (_team == 2) {
                 iVar9 = iVar9 + 1;
               }
-              else if (_param_6 == 1) {
+              else if (_team == 1) {
                 iVar6 = iVar6 + 1;
               }
             }
@@ -1049,12 +1050,12 @@ TeamBalance_PutHumansOnDesignatedSide
           pbVar4 = (bool *)(piVar8 + -0x32);
           do {
             if (*pbVar4 != false) {
-              if (iVar9 < param_4 / 2) {
+              if (iVar9 < memberCount / 2) {
                 piVar8[2] = 2;
                 iVar9 = iVar9 + 1;
               }
               else {
-                if (param_4 / 2 <= iVar6) {
+                if (memberCount / 2 <= iVar6) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\teambalance\\teambalance.cpp"
                                      ,0x24b,ASSERT_TYPE_ASSERT,"(teamCounts[0] < (memberCount/2))",
@@ -1085,7 +1086,7 @@ TeamBalance_PutHumansOnDesignatedSide
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl TeamBalance_MakeSquads(SubpartyInfo *param_1,int param_2,int param_3)
+bool __cdecl TeamBalance_MakeSquads(SubpartyInfo *parties,int partyCount,int maxSquadSize)
 
 {
   int *piVar1;
@@ -1103,10 +1104,10 @@ bool __cdecl TeamBalance_MakeSquads(SubpartyInfo *param_1,int param_2,int param_
   int aiStack_13d68 [2];
   undefined8 auStack_13d60 [10151];
   
-  lVar11 = (longlong)param_2;
-  if (param_3 < 2) {
-    if (0 < param_2) {
-      piVar3 = &param_1->squad;
+  lVar11 = (longlong)partyCount;
+  if (maxSquadSize < 2) {
+    if (0 < partyCount) {
+      piVar3 = &parties->squad;
       do {
         *piVar3 = -1;
         piVar3 = piVar3 + 0xfe;
@@ -1172,8 +1173,8 @@ bool __cdecl TeamBalance_MakeSquads(SubpartyInfo *param_1,int param_2,int param_
       puVar4 = puVar4 + 0x32;
       lVar5 = lVar5 + -1;
     } while (lVar5 != 0);
-    if (0 < param_2) {
-      piVar3 = &param_1->team;
+    if (0 < partyCount) {
+      piVar3 = &parties->team;
       uVar7 = uVar12;
       do {
         iVar2 = *piVar3;
@@ -1181,7 +1182,7 @@ bool __cdecl TeamBalance_MakeSquads(SubpartyInfo *param_1,int param_2,int param_
         piVar8 = aiStack_13d68 + (longlong)iVar2 * 100;
         uVar6 = uVar12;
         uVar10 = uVar12;
-        while (iVar9 = (int)uVar10, param_3 < *piVar8 + *piVar1) {
+        while (iVar9 = (int)uVar10, maxSquadSize < *piVar8 + *piVar1) {
           uVar10 = (ulonglong)(iVar9 + 1);
           uVar6 = uVar6 + 1;
           piVar8 = piVar8 + 1;
@@ -1215,7 +1216,8 @@ LAB_1417e35da:
 
 bool __cdecl
 TeamBalance_MakeTeamsFromDemonware
-          (SubpartyInfo *param_1,int param_2,PartyMember *param_3,int param_4,int param_5)
+          (SubpartyInfo *parties,int partyCount,PartyMember *members,int memberCount,
+          int maxSquadSize)
 
 {
   PartyMember *pPVar1;
@@ -1247,11 +1249,11 @@ TeamBalance_MakeTeamsFromDemonware
   
   local_388 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_3d8;
-  lVar8 = (longlong)param_2;
+  lVar8 = (longlong)partyCount;
   bVar12 = false;
-  local_3b0 = param_1;
-  local_3a0 = param_2;
-  local_398 = param_3;
+  local_3b0 = parties;
+  local_3a0 = partyCount;
+  local_398 = members;
   bdRandom::bdRandom(&local_3a8);
   lVar11 = 0;
   lVar5 = 0xc;
@@ -1291,7 +1293,7 @@ TeamBalance_MakeTeamsFromDemonware
   iVar14 = local_378[1];
   iVar7 = local_378[0];
   local_3b8 = lVar8;
-  if (0 < param_2) {
+  if (0 < partyCount) {
     piVar10 = &local_3b0->count;
     local_390 = lVar8;
     pSVar6 = local_3b0;
@@ -1349,12 +1351,12 @@ TeamBalance_MakeTeamsFromDemonware
       local_390 = local_390 + -1;
     } while (local_390 != 0);
     local_390 = 0;
-    param_1 = local_3b0;
+    parties = local_3b0;
   }
   uVar3 = iVar7 - iVar14 >> 0x1f;
   if ((1 < (iVar7 - iVar14 ^ uVar3) - uVar3) &&
      (Com_Printf(0x19,"TeamBalance_MakeTeamsFromDemonware - team delta = %d\n"), 0 < local_3b8)) {
-    piVar10 = &param_1->count;
+    piVar10 = &parties->count;
     lVar5 = local_3b8;
     do {
       iVar14 = 0;
@@ -1385,7 +1387,7 @@ TeamBalance_MakeTeamsFromDemonware
                          (XUID)local_398[pSVar9->members[0]].playerUID.m_id,(int *)&local_3b8);
       if (!bVar2) {
         Com_Printf(0x19,"DemonWare did not provide squads, so assigning them locally\n");
-        TeamBalance_MakeSquads(pSVar6,local_3a0,param_5);
+        TeamBalance_MakeSquads(pSVar6,local_3a0,maxSquadSize);
         break;
       }
       pSVar9->squad = (int)local_3b8;
@@ -1409,8 +1411,8 @@ TeamBalance_MakeTeamsFromDemonware
 
 int __cdecl
 TeamBalance_MakeTeams
-          (SubpartyInfo *param_1,int param_2,PartyMember *param_3,int param_4,int param_5,
-          int param_6,int param_7,int param_8,int param_9)
+          (SubpartyInfo *parties,int partyCount,PartyMember *members,int memberCount,
+          int maxCountDiff,int maxPlayers,int teamCount,int maxTeamSize,int maxSquadSize)
 
 {
   int iVar1;
@@ -1421,7 +1423,7 @@ TeamBalance_MakeTeams
   longlong lVar6;
   int iVar7;
   longlong lVar8;
-  longlong lVar9;
+  longlong _Ideal;
   undefined1 auStackY_1068 [32];
   int local_1018 [200];
   int local_cf8 [204];
@@ -1429,22 +1431,22 @@ TeamBalance_MakeTeams
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1068;
-  lVar9 = (longlong)param_2;
-  if (200 < (uint)param_2) {
+  _Ideal = (longlong)partyCount;
+  if (200 < (uint)partyCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\teambalance\\teambalance.cpp",0x337,
                        ASSERT_TYPE_ASSERT,
                        "( partyCount ) <= ( ( sizeof( *array_counter( partySizes ) ) + 0 ) )",
                        "%s <= %s\n\t%i, %i");
   }
-  if (param_7 < 2) {
-    if (0 < param_2) {
-      piVar4 = &param_1->team;
+  if (teamCount < 2) {
+    if (0 < partyCount) {
+      piVar4 = &parties->team;
       do {
         *piVar4 = 0;
         piVar4 = piVar4 + 0xfe;
-        lVar9 = lVar9 + -1;
-      } while (lVar9 != 0);
+        _Ideal = _Ideal + -1;
+      } while (_Ideal != 0);
       return 1;
     }
 LAB_1417e3a99:
@@ -1452,30 +1454,31 @@ LAB_1417e3a99:
   }
   else {
     lVar8 = 0;
-    if (0 < param_2) {
-      piVar4 = &param_1->count;
+    if (0 < partyCount) {
+      piVar4 = &parties->count;
       lVar6 = lVar8;
       do {
         iVar3 = *piVar4;
         piVar4 = piVar4 + 0xfe;
         local_1018[lVar6] = iVar3;
         lVar6 = lVar6 + 1;
-      } while (lVar6 < lVar9);
+      } while (lVar6 < _Ideal);
     }
     std::_Sort_unchecked<int_*,bool_(__cdecl*)(int,int)>
-              (local_1018,local_1018 + lVar9,lVar9,DescIntCompare);
+              (local_1018,local_1018 + _Ideal,_Ideal,DescIntCompare);
     bVar2 = BG_Bots_IsBotMatchMakingAllowedForPlaylist();
     if ((bVar2) && (bVar2 = BG_Bots_AreHumansOnAlliesOnly(), bVar2)) {
       iVar3 = TeamBalance_PutHumansOnDesignatedSide
-                        (param_1,param_2,param_3,param_4,param_5,TEAM_ALLIES);
+                        (parties,partyCount,members,memberCount,maxCountDiff,TEAM_ALLIES);
       return iVar3;
     }
     bVar2 = OnlineMatchmakerOmniscient::IsMatchmaking(&OnlineMatchmakerOmniscient::ms_instance);
     if (bVar2) {
-      bVar2 = TeamBalance_MakeTeamsFromDemonware(param_1,param_2,param_3,param_4,param_9);
+      bVar2 = TeamBalance_MakeTeamsFromDemonware
+                        (parties,partyCount,members,memberCount,maxSquadSize);
       return (uint)bVar2;
     }
-    if (2 < param_7) {
+    if (2 < teamCount) {
       lVar6 = 0xc;
       piVar4 = local_cf8;
       do {
@@ -1510,13 +1513,13 @@ LAB_1417e3a99:
       piVar5[0x18] = 0;
       piVar5[0x19] = 0;
       piVar5[0x1a] = 0;
-      if (0 < param_2) {
-        piVar4 = &param_1->count;
+      if (0 < partyCount) {
+        piVar4 = &parties->count;
         do {
           iVar3 = *piVar4;
           iVar7 = 1;
           lVar6 = 1;
-          while (iVar1 = local_cf8[lVar6], param_8 < iVar1 + iVar3) {
+          while (iVar1 = local_cf8[lVar6], maxTeamSize < iVar1 + iVar3) {
             iVar7 = iVar7 + 1;
             lVar6 = lVar6 + 1;
             if (200 < lVar6) goto LAB_1417e3942;
@@ -1531,17 +1534,17 @@ LAB_1417e3942:
           piVar4 = piVar4 + 0xfe;
           local_cf8[lVar6] = iVar1 + iVar3;
           lVar8 = lVar8 + 1;
-        } while (lVar8 < lVar9);
+        } while (lVar8 < _Ideal);
       }
-      bVar2 = TeamBalance_MakeSquads(param_1,param_2,param_9);
+      bVar2 = TeamBalance_MakeSquads(parties,partyCount,maxSquadSize);
       return (uint)bVar2;
     }
-    iVar3 = Partition(local_1018,param_2,local_9c8,3,param_5);
+    iVar3 = Partition(local_1018,partyCount,local_9c8,3,maxCountDiff);
     if (0 < iVar3) {
       iVar3 = I_irand(0,iVar3);
-      bVar2 = MakeTeams(param_1,param_2,param_3,param_4,local_9c8 + iVar3);
+      bVar2 = MakeTeams(parties,partyCount,members,memberCount,local_9c8 + iVar3);
       if (bVar2) {
-        bVar2 = TeamBalance_MakeSquads(param_1,param_2,param_9);
+        bVar2 = TeamBalance_MakeSquads(parties,partyCount,maxSquadSize);
         if (!bVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\teambalance\\teambalance.cpp",

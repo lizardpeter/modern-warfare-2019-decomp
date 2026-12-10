@@ -25,10 +25,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-CgStaticMP * __thiscall CgStaticMP::CgStaticMP(CgStaticMP *this,LocalClientNum_t param_1)
+CgStaticMP * __thiscall CgStaticMP::CgStaticMP(CgStaticMP *this,LocalClientNum_t localClientNum)
 
 {
-  *(LocalClientNum_t *)&this->_padding_ = param_1;
+  *(LocalClientNum_t *)&this->_padding_ = localClientNum;
   this->_padding_ = (longlong)&_vftable_;
   memset(&this->m_animData,0,0xeee0);
   (this->m_animData).anim_user = 0;
@@ -80,16 +80,16 @@ BgAnimStatic * __thiscall CgStaticMP::GetAnimStatics(CgStaticMP *this)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-clientInfo_t * __thiscall CgStaticMP::GetClientInfo(CgStaticMP *this,int param_1)
+clientInfo_t * __thiscall CgStaticMP::GetClientInfo(CgStaticMP *this,int clientIndex)
 
 {
-  if (199 < (uint)param_1) {
+  if (199 < (uint)clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x38,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 200 )",
                        "clientIndex doesn\'t index MAX_CLIENTS_MP\n\t%i not in [0, %i)");
   }
-  return this->m_clientInfo + param_1;
+  return this->m_clientInfo + clientIndex;
 }
 
 
@@ -103,16 +103,16 @@ clientInfo_t * __thiscall CgStaticMP::GetClientInfo(CgStaticMP *this,int param_1
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-clientInfo_t * __thiscall CgStaticMP::GetClientInfo(CgStaticMP *this,int param_1)
+clientInfo_t * __thiscall CgStaticMP::GetClientInfo(CgStaticMP *this,int clientIndex)
 
 {
-  if (199 < (uint)param_1) {
+  if (199 < (uint)clientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x3f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 200 )",
                        "clientIndex doesn\'t index MAX_CLIENTS_MP\n\t%i not in [0, %i)");
   }
-  return this->m_clientInfo + param_1;
+  return this->m_clientInfo + clientIndex;
 }
 
 
@@ -169,7 +169,7 @@ void __thiscall CgStaticMP::~CgStaticMP(CgStaticMP *this)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __thiscall CgStaticMP::HasCharacterInfo(CgStaticMP *this,int param_1)
+bool __thiscall CgStaticMP::HasCharacterInfo(CgStaticMP *this,int entNum)
 
 {
   undefined1 uVar1;
@@ -183,7 +183,7 @@ bool __thiscall CgStaticMP::HasCharacterInfo(CgStaticMP *this,int param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x000141f10934. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = (**(code **)(*(longlong *)pcVar2 + 0x48))(pcVar2,param_1);
+  uVar1 = (**(code **)(*(longlong *)pcVar2 + 0x48))(pcVar2,entNum);
   return (bool)uVar1;
 }
 
@@ -221,15 +221,15 @@ void __thiscall CgStatic::~CgStatic(CgStatic *this)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-characterAnimState_t * __thiscall CgStaticMP::GetCharacterAnimState(CgStaticMP *this,int param_1)
+characterAnimState_t * __thiscall CgStaticMP::GetCharacterAnimState(CgStaticMP *this,int entNum)
 
 {
   bool bVar1;
   characterInfo_t *pcVar2;
   
-  bVar1 = HasCharacterInfo(this,param_1);
+  bVar1 = HasCharacterInfo(this,entNum);
   if (bVar1) {
-    pcVar2 = CgStatic::GetCharacterInfo((CgStatic *)this,param_1);
+    pcVar2 = CgStatic::GetCharacterInfo((CgStatic *)this,entNum);
     if (pcVar2 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x52,
@@ -262,15 +262,15 @@ characterAnimState_t * __thiscall CgStaticMP::GetCharacterAnimState(CgStaticMP *
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-characterAnimState_t * __thiscall CgStaticMP::GetCharacterAnimState(CgStaticMP *this,int param_1)
+characterAnimState_t * __thiscall CgStaticMP::GetCharacterAnimState(CgStaticMP *this,int entNum)
 
 {
   bool bVar1;
   characterInfo_t *pcVar2;
   
-  bVar1 = HasCharacterInfo(this,param_1);
+  bVar1 = HasCharacterInfo(this,entNum);
   if (bVar1) {
-    pcVar2 = CgStatic::GetCharacterInfo((CgStatic *)this,param_1);
+    pcVar2 = CgStatic::GetCharacterInfo((CgStatic *)this,entNum);
     if (pcVar2 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x60,
@@ -304,12 +304,12 @@ characterAnimState_t * __thiscall CgStaticMP::GetCharacterAnimState(CgStaticMP *
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-XModel * __thiscall CgStaticMP::GetXModel(CgStaticMP *this,char *param_1)
+XModel * __thiscall CgStaticMP::GetXModel(CgStaticMP *this,char *name)
 
 {
   XModel *pXVar1;
   
-  pXVar1 = R_RegisterModel(param_1);
+  pXVar1 = R_RegisterModel(name);
   return pXVar1;
 }
 
@@ -339,45 +339,46 @@ XModel * __thiscall CgStaticMP::GetXModel(CgStaticMP *this,char *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 XModel * __thiscall
-CgStaticMP::GetAttachXModel(CgStaticMP *this,characterInfo_t *param_1,int param_2,bool param_3)
+CgStaticMP::GetAttachXModel
+          (CgStaticMP *this,characterInfo_t *ci,int attachModelIndex,bool isReferenceModel)
 
 {
   ClConfigStrings *pCVar1;
-  char (*pacVar2) [64];
-  XModel *pXVar3;
+  char (*name) [64];
+  XModel *pXVar2;
   
-  if (param_1 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x70,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (8 < (uint)param_2) {
+  if (8 < (uint)attachModelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x71,
                        ASSERT_TYPE_ASSERT,"(unsigned)( attachModelIndex ) < (unsigned)( 9 )",
                        "attachModelIndex doesn\'t index MAX_CLIENT_ATTACH_MODELS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_3) {
+  if (isReferenceModel) {
     pCVar1 = ClConfigStrings::GetClConfigStrings();
     if (pCVar1 == (ClConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x79,
                          ASSERT_TYPE_ASSERT,"(cs)","%s");
     }
-    pacVar2 = (char (*) [64])
-              (**(code **)((longlong)*pCVar1 + 0x10))(pCVar1,param_1->attachModelIndex[param_2]);
-    if (pacVar2 == (char (*) [64])0x0) {
+    name = (char (*) [64])
+           (**(code **)((longlong)*pCVar1 + 0x10))(pCVar1,ci->attachModelIndex[attachModelIndex]);
+    if (name == (char (*) [64])0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x7c,
                          ASSERT_TYPE_ASSERT,"(serverModelName)","%s");
     }
   }
   else {
-    pacVar2 = param_1->attachModelNames + param_2;
+    name = ci->attachModelNames + attachModelIndex;
   }
-  pXVar3 = R_RegisterModel(*pacVar2);
-  return pXVar3;
+  pXVar2 = R_RegisterModel(*name);
+  return pXVar2;
 }
 
 
@@ -413,20 +414,20 @@ CgStaticMP::GetAttachXModel(CgStaticMP *this,characterInfo_t *param_1,int param_
 
 DObj * __thiscall
 CgStaticMP::CreateDObj
-          (CgStaticMP *this,DObjModel *param_1,ushort param_2,XAnimTree *param_3,int param_4,
-          int param_5,bool param_6)
+          (CgStaticMP *this,DObjModel *dobjModels,ushort numModels,XAnimTree *tree,int handle,
+          int otherClientNum,bool requiresIKPreCache)
 
 {
   vec3_t *pvVar1;
   uint uVar2;
   bool bVar3;
-  DObj *pDVar4;
-  CgEntitySystem *pCVar5;
-  float fVar6;
+  DObj *obj;
+  CgEntitySystem *pCVar4;
+  float fVar5;
+  LocalClientNum_t LVar6;
   LocalClientNum_t LVar7;
-  LocalClientNum_t LVar8;
-  longlong lVar9;
-  LocalClientNum_t *pLVar10;
+  longlong lVar8;
+  LocalClientNum_t *pLVar9;
   undefined1 auStackY_a8 [32];
   LocalClientNum_t local_68 [2];
   LocalClientNum_t local_60;
@@ -435,33 +436,33 @@ CgStaticMP::CreateDObj
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_a8;
-  pDVar4 = Com_ClientDObjCreate
-                     (param_1,param_2,param_3,param_4,(LocalClientNum_t)this->_padding_,param_6,
-                      param_4);
-  bVar3 = CG_Entity_ShouldCreatePhysicsOnInit((LocalClientNum_t)this->_padding_,param_4);
+  obj = Com_ClientDObjCreate
+                  (dobjModels,numModels,tree,handle,(LocalClientNum_t)this->_padding_,
+                   requiresIKPreCache,handle);
+  bVar3 = CG_Entity_ShouldCreatePhysicsOnInit((LocalClientNum_t)this->_padding_,handle);
   if (bVar3) {
-    CG_Entity_CreatePhysics((LocalClientNum_t)this->_padding_,param_4,true);
+    CG_Entity_CreatePhysics((LocalClientNum_t)this->_padding_,handle,true);
   }
-  bVar3 = CG_Entity_ShouldCreateClothOnInit((LocalClientNum_t)this->_padding_,param_4);
+  bVar3 = CG_Entity_ShouldCreateClothOnInit((LocalClientNum_t)this->_padding_,handle);
   if (bVar3) {
-    CG_Entity_CreateCloth((LocalClientNum_t)this->_padding_,param_4);
+    CG_Entity_CreateCloth((LocalClientNum_t)this->_padding_,handle);
   }
   local_60 = 0x48000000;
   local_5c = 0x48000000;
   local_58 = 0x48000000;
-  pCVar5 = CgEntitySystem::GetEntitySystem((LocalClientNum_t)this->_padding_);
+  pCVar4 = CgEntitySystem::GetEntitySystem((LocalClientNum_t)this->_padding_);
   uVar2 = s_entity_aab_Z;
-  lVar9 = (longlong)param_5;
-  if ((uint)param_5 < 0x800) {
+  lVar8 = (longlong)otherClientNum;
+  if ((uint)otherClientNum < 0x800) {
     if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                          0x6d,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
     }
-    if ((int)ComCharacterLimits::ms_gameData.m_clientCount < param_5) {
-      *(LocalClientNum_t *)(pCVar5->m_entityOrigin + lVar9) = local_60;
-      *(LocalClientNum_t *)((longlong)pCVar5->m_entityOrigin + lVar9 * 0xc + 4) = local_5c;
-      *(LocalClientNum_t *)((longlong)pCVar5->m_entityOrigin + lVar9 * 0xc + 8) = local_58;
+    if ((int)ComCharacterLimits::ms_gameData.m_clientCount < otherClientNum) {
+      *(LocalClientNum_t *)(pCVar4->m_entityOrigin + lVar8) = local_60;
+      *(LocalClientNum_t *)((longlong)pCVar4->m_entityOrigin + lVar8 * 0xc + 4) = local_5c;
+      *(LocalClientNum_t *)((longlong)pCVar4->m_entityOrigin + lVar8 * 0xc + 8) = local_58;
     }
     else {
       local_68[0] = local_60;
@@ -474,21 +475,21 @@ CgStaticMP::CreateDObj
                            "( !IS_NAN( ( from )[0] ) && !IS_NAN( ( from )[1] ) && !IS_NAN( ( from )[2] ) )"
                            ,"%s");
       }
-      pvVar1 = pCVar5->m_entityOrigin + lVar9;
-      LVar7 = (LocalClientNum_t)pvVar1;
-      LVar8 = ~s_entity_aab_X ^ LVar7 ^ local_60;
-      fVar6 = (float)(LVar7 ^ local_5c ^ LVar8 ^ s_entity_aab_Y);
-      *(LocalClientNum_t *)pvVar1 = LVar8;
-      pvVar1->v[1] = fVar6;
-      pvVar1->v[2] = (float)(LVar7 ^ local_58 ^ (uint)fVar6 ^ uVar2);
-      pLVar10 = local_68;
-      for (lVar9 = 8; lVar9 != 0; lVar9 = lVar9 + -1) {
-        *(undefined1 *)pLVar10 = LOCAL_CLIENT_0;
-        pLVar10 = (LocalClientNum_t *)((longlong)pLVar10 + 1);
+      pvVar1 = pCVar4->m_entityOrigin + lVar8;
+      LVar6 = (LocalClientNum_t)pvVar1;
+      LVar7 = ~s_entity_aab_X ^ LVar6 ^ local_60;
+      fVar5 = (float)(LVar6 ^ local_5c ^ LVar7 ^ s_entity_aab_Y);
+      *(LocalClientNum_t *)pvVar1 = LVar7;
+      pvVar1->v[1] = fVar5;
+      pvVar1->v[2] = (float)(LVar6 ^ local_58 ^ (uint)fVar5 ^ uVar2);
+      pLVar9 = local_68;
+      for (lVar8 = 8; lVar8 != 0; lVar8 = lVar8 + -1) {
+        *(undefined1 *)pLVar9 = LOCAL_CLIENT_0;
+        pLVar9 = (LocalClientNum_t *)((longlong)pLVar9 + 1);
       }
     }
-    DObjSetCamoMaterialOverride(pDVar4,param_1,(uint)param_2);
-    return pDVar4;
+    DObjSetCamoMaterialOverride(obj,dobjModels,(uint)numModels);
+    return obj;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x1cd,
@@ -508,11 +509,11 @@ CgStaticMP::CreateDObj
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall CgStaticMP::SafeDObjFree(CgStaticMP *this,int param_1)
+void __thiscall CgStaticMP::SafeDObjFree(CgStaticMP *this,int handle)
 
 {
-  CG_Entity_DestroyCloth((LocalClientNum_t)this->_padding_,param_1);
-  Com_SafeClientDObjFree(param_1,(LocalClientNum_t)this->_padding_);
+  CG_Entity_DestroyCloth((LocalClientNum_t)this->_padding_,handle);
+  Com_SafeClientDObjFree(handle,(LocalClientNum_t)this->_padding_);
   return;
 }
 
@@ -530,40 +531,40 @@ void __thiscall CgStaticMP::SafeDObjFree(CgStaticMP *this,int param_1)
 
 void __cdecl
 CG_StaticMP_WeaponModelLoadStatusMaybeDirtyThisFrameVerification
-          (CgStaticMP *param_1,bool param_2,Weapon *param_3)
+          (CgStaticMP *cgstatic,bool previousDObjLoadedStatus,Weapon *previousDObjWeapon)
 
 {
   bool bVar1;
-  int iVar2;
-  char *pcVar3;
+  int line;
+  char *expr;
   
-  if (param_1 == (CgStaticMP *)0x0) {
+  if (cgstatic == (CgStaticMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0xa7,
                        ASSERT_TYPE_ASSERT,"(cgstatic)","%s");
   }
-  if (param_3->weaponIdx == 0) {
+  if (previousDObjWeapon->weaponIdx == 0) {
     return;
   }
-  if (param_2) {
-    bVar1 = CgStatic::IsWeaponWorldModelLoaded((CgStatic *)param_1,param_3);
+  if (previousDObjLoadedStatus) {
+    bVar1 = CgStatic::IsWeaponWorldModelLoaded((CgStatic *)cgstatic,previousDObjWeapon);
     if (bVar1) {
       return;
     }
-    iVar2 = 0xb1;
-    pcVar3 = "(cgstatic->IsWeaponWorldModelLoaded( previousDObjWeapon ))";
+    line = 0xb1;
+    expr = "(cgstatic->IsWeaponWorldModelLoaded( previousDObjWeapon ))";
   }
   else {
-    bVar1 = CL_Streaming_IsWeaponWorldRequestLoaded(param_3);
+    bVar1 = CL_Streaming_IsWeaponWorldRequestLoaded(previousDObjWeapon);
     if (!bVar1) {
       return;
     }
-    iVar2 = 0xb8;
-    pcVar3 = "(!CL_Streaming_IsWeaponWorldRequestLoaded( previousDObjWeapon ))";
+    line = 0xb8;
+    expr = "(!CL_Streaming_IsWeaponWorldRequestLoaded( previousDObjWeapon ))";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",iVar2,
-                     ASSERT_TYPE_ASSERT,pcVar3,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",line,
+                     ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -587,7 +588,7 @@ CG_StaticMP_WeaponModelLoadStatusMaybeDirtyThisFrameVerification
 
 void __thiscall
 CgStaticMP::WeaponModelLoadStatusMaybeDirtyThisFrameVerification
-          (CgStaticMP *this,characterInfo_t *param_1)
+          (CgStaticMP *this,characterInfo_t *ci)
 
 {
   bool bVar1;
@@ -597,15 +598,15 @@ CgStaticMP::WeaponModelLoadStatusMaybeDirtyThisFrameVerification
     bVar1 = CL_TransientsCommonMP_AnyUnloadsProcessed();
     if (!bVar1) {
       CG_StaticMP_WeaponModelLoadStatusMaybeDirtyThisFrameVerification
-                (this,param_1->dobjHeldWeaponLoaded,&param_1->dobjHeldWeapon);
+                (this,ci->dobjHeldWeaponLoaded,&ci->dobjHeldWeapon);
       CG_StaticMP_WeaponModelLoadStatusMaybeDirtyThisFrameVerification
-                (this,param_1->dobjStowedWeaponLoaded,&param_1->dobjStowedWeapon);
+                (this,ci->dobjStowedWeaponLoaded,&ci->dobjStowedWeapon);
       CG_StaticMP_WeaponModelLoadStatusMaybeDirtyThisFrameVerification
-                (this,param_1->dobjThrownWeaponLoaded,&param_1->dobjThrownWeapon);
+                (this,ci->dobjThrownWeaponLoaded,&ci->dobjThrownWeapon);
       CG_StaticMP_WeaponModelLoadStatusMaybeDirtyThisFrameVerification
-                (this,param_1->dobjExecutionWeaponLoaded,&param_1->dobjExecutionWeapon);
+                (this,ci->dobjExecutionWeaponLoaded,&ci->dobjExecutionWeapon);
       CG_StaticMP_WeaponModelLoadStatusMaybeDirtyThisFrameVerification
-                (this,param_1->dobjAccessoryWeaponLoaded,&param_1->dobjAccessoryWeapon);
+                (this,ci->dobjAccessoryWeaponLoaded,&ci->dobjAccessoryWeapon);
     }
   }
   return;
@@ -664,8 +665,8 @@ bool __thiscall CgStaticMP::WeaponModelLoadStatusMaybeDirtyThisFrame(CgStaticMP 
 
 ushort __cdecl
 CG_StaticMP_AttachStowedWeapon
-          (DObjModel *param_1,ushort param_2,characterInfo_t *param_3,int *param_4,
-          CharacterModelType (*param_5) [128],Weapon *param_6,bool param_7)
+          (DObjModel *dobjModels,ushort numModels,characterInfo_t *ci,int *outWeaponModelIndex,
+          CharacterModelType (*outModelTypes) [128],Weapon *stowedWeapon,bool weaponModelLoaded)
 
 {
   bool *pbVar1;
@@ -673,65 +674,66 @@ CG_StaticMP_AttachStowedWeapon
   dvar_t *pdVar3;
   bool bVar4;
   int iVar5;
-  WeaponDef *pWVar6;
-  XModel *pXVar7;
-  XModel *pXVar8;
-  ulonglong uVar9;
-  longlong lVar10;
-  scr_string_t sVar11;
-  ushort uVar12;
-  CharacterModelType *pCVar13;
-  DObjModel *pDVar14;
+  WeaponDef *weapDef;
+  XModel *model;
+  XModel *model_00;
+  ulonglong uVar6;
+  longlong lVar7;
+  scr_string_t sVar8;
+  ushort uVar9;
+  CharacterModelType *pCVar10;
+  DObjModel *outDObjModel;
   ushort local_78 [4];
   DObjCamoParams *local_70;
   DObjCamoParams local_68;
   
-  local_78[0] = param_2;
-  if (param_1 == (DObjModel *)0x0) {
+  local_78[0] = numModels;
+  if (dobjModels == (DObjModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0xdc,
                        ASSERT_TYPE_ASSERT,"(dobjModels)","%s");
   }
-  if (param_3 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0xdd,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (outWeaponModelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0xde,
                        ASSERT_TYPE_ASSERT,"(outWeaponModelIndex)","%s");
   }
-  pWVar6 = BG_WeaponDef(param_6,false);
-  local_70 = BG_Camo_GetWeaponDObjCamoParams(param_6,false,&local_68);
-  pXVar7 = CG_Weapons_GetStowedOffsetModel(pWVar6);
-  if (pXVar7 != (XModel *)0x0) {
+  weapDef = BG_WeaponDef(stowedWeapon,false);
+  local_70 = BG_Camo_GetWeaponDObjCamoParams(stowedWeapon,false,&local_68);
+  model = CG_Weapons_GetStowedOffsetModel(weapDef);
+  if (model != (XModel *)0x0) {
     if (0xfd < local_78[0]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0xe9,
                          ASSERT_TYPE_ASSERT,"(numModels < ( DOBJ_MAX_PARTS ))","%s");
     }
-    sVar11 = pWVar6->stowOffsetAttachTag;
-    if ((sVar11 == 0) || (sVar11 == scr_const.none)) {
-      sVar11 = scr_const.tag_stowed_back;
+    sVar8 = weapDef->stowOffsetAttachTag;
+    if ((sVar8 == 0) || (sVar8 == scr_const.none)) {
+      sVar8 = scr_const.tag_stowed_back;
     }
-    DObjInitModel(pXVar7,sVar11,true,true,local_70,param_1 + local_78[0]);
-    pCVar13 = *param_5 + (ulonglong)local_78[0] * 4;
-    pCVar13[0] = CHAR_MODEL_STOW_OFFSET;
-    pCVar13[1] = CHAR_MODEL_UNKNOWN;
-    pCVar13[2] = CHAR_MODEL_UNKNOWN;
-    pCVar13[3] = CHAR_MODEL_UNKNOWN;
+    DObjInitModel(model,sVar8,true,true,local_70,dobjModels + local_78[0]);
+    pCVar10 = *outModelTypes + (ulonglong)local_78[0] * 4;
+    pCVar10[0] = CHAR_MODEL_STOW_OFFSET;
+    pCVar10[1] = CHAR_MODEL_UNKNOWN;
+    pCVar10[2] = CHAR_MODEL_UNKNOWN;
+    pCVar10[3] = CHAR_MODEL_UNKNOWN;
     local_78[0] = local_78[0] + 1;
   }
-  pXVar8 = BG_GetWeaponModels(WEAPON_HAND_DEFAULT,param_6,false,!param_7,false,false,false);
-  if (pXVar8 != (XModel *)0x0) {
-    bVar4 = BG_IsRiotShield(param_6,false);
-    uVar12 = local_78[0];
+  model_00 = BG_GetWeaponModels(WEAPON_HAND_DEFAULT,stowedWeapon,false,!weaponModelLoaded,false,
+                                false,false);
+  if (model_00 != (XModel *)0x0) {
+    bVar4 = BG_IsRiotShield(stowedWeapon,false);
+    uVar9 = local_78[0];
     if (bVar4) {
-      uVar12 = 0;
+      uVar9 = 0;
       if (local_78[0] != 0) {
         do {
-          iVar5 = BG_Weapons_IsRiotShieldModel(param_1[uVar12].model);
+          iVar5 = BG_Weapons_IsRiotShieldModel(dobjModels[uVar9].model);
           pdVar3 = DVARBOOL_riotshield_fixstowedmodelinit;
           if (iVar5 != 0) {
             if (0xfd < local_78[0]) {
@@ -747,50 +749,50 @@ CG_StaticMP_AttachStowedWeapon
             }
             Dvar_CheckFrontendServerThread(DVARBOOL_riotshield_fixstowedmodelinit);
             bVar4 = (pdVar3->current).enabled == false;
-            pDVar14 = param_1 + uVar12;
-            pbVar1 = &pDVar14->ignoreCollision;
-            psVar2 = &pDVar14->boneName;
+            outDObjModel = dobjModels + uVar9;
+            pbVar1 = &outDObjModel->ignoreCollision;
+            psVar2 = &outDObjModel->boneName;
             if (bVar4) {
-              pDVar14 = param_1 + local_78[0];
+              outDObjModel = dobjModels + local_78[0];
             }
-            DObjInitModel(pXVar8,*psVar2,*pbVar1,!bVar4,local_70,pDVar14);
+            DObjInitModel(model_00,*psVar2,*pbVar1,!bVar4,local_70,outDObjModel);
           }
-          uVar12 = uVar12 + 1;
-        } while (uVar12 < local_78[0]);
+          uVar9 = uVar9 + 1;
+        } while (uVar9 < local_78[0]);
       }
     }
-    else if ((pXVar7 == (XModel *)0x0) || (pXVar7->radius == 0.0)) {
-      sVar11 = pWVar6->stowTag;
-      if ((sVar11 == 0) || (sVar11 == scr_const.none)) {
-        sVar11 = scr_const.tag_stowed_back;
+    else if ((model == (XModel *)0x0) || (model->radius == 0.0)) {
+      sVar8 = weapDef->stowTag;
+      if ((sVar8 == 0) || (sVar8 == scr_const.none)) {
+        sVar8 = scr_const.tag_stowed_back;
       }
       if (0xfd < local_78[0]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x114,
                            ASSERT_TYPE_ASSERT,"(numModels < ( DOBJ_MAX_PARTS ))","%s");
       }
-      DObjInitModel(pXVar8,sVar11,true,true,local_70,param_1 + local_78[0]);
-      *param_4 = (uint)local_78[0];
+      DObjInitModel(model_00,sVar8,true,true,local_70,dobjModels + local_78[0]);
+      *outWeaponModelIndex = (uint)local_78[0];
       local_78[0] = local_78[0] + 1;
-      if (param_7) {
+      if (weaponModelLoaded) {
         BG_AddWeaponAttachmentModels
-                  (param_6,WEAPON_HAND_DEFAULT,param_3->dualWielding != 0,false,true,true,param_1,
-                   0xfe,local_78,(XAnimWeaponIKModelsContainer *)0x0,local_70);
+                  (stowedWeapon,WEAPON_HAND_DEFAULT,ci->dualWielding != 0,false,true,true,dobjModels
+                   ,0xfe,local_78,(XAnimWeaponIKModelsContainer *)0x0,local_70);
       }
-      if (local_78[0] <= uVar12) {
+      if (local_78[0] <= uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x11f,
                            ASSERT_TYPE_ASSERT,"(numModels > numModelsBeforeAdd)","%s");
       }
-      uVar9 = (ulonglong)uVar12;
-      if (uVar9 < local_78[0]) {
-        pCVar13 = *param_5 + uVar9 * 4;
-        for (lVar10 = local_78[0] - uVar9; lVar10 != 0; lVar10 = lVar10 + -1) {
-          pCVar13[0] = CHAR_MODEL_WEAPON_STOWED;
-          pCVar13[1] = CHAR_MODEL_UNKNOWN;
-          pCVar13[2] = CHAR_MODEL_UNKNOWN;
-          pCVar13[3] = CHAR_MODEL_UNKNOWN;
-          pCVar13 = pCVar13 + 4;
+      uVar6 = (ulonglong)uVar9;
+      if (uVar6 < local_78[0]) {
+        pCVar10 = *outModelTypes + uVar6 * 4;
+        for (lVar7 = local_78[0] - uVar6; lVar7 != 0; lVar7 = lVar7 + -1) {
+          pCVar10[0] = CHAR_MODEL_WEAPON_STOWED;
+          pCVar10[1] = CHAR_MODEL_UNKNOWN;
+          pCVar10[2] = CHAR_MODEL_UNKNOWN;
+          pCVar10[3] = CHAR_MODEL_UNKNOWN;
+          pCVar10 = pCVar10 + 4;
         }
       }
     }
@@ -826,21 +828,21 @@ CG_StaticMP_AttachStowedWeapon
 
 ushort __cdecl
 CG_StaticMP_AttachExecutionWeapon
-          (DObjModel *param_1,ushort param_2,characterInfo_t *param_3,
-          XAnimWeaponIKModelsContainer *param_4,CharacterModelType (*param_5) [128])
+          (DObjModel *dobjModels,ushort numModels,characterInfo_t *ci,
+          XAnimWeaponIKModelsContainer *outWeaponIKModels,CharacterModelType (*outModelTypes) [128])
 
 {
-  Weapon *pWVar1;
-  dvar_t *pdVar2;
-  ushort uVar3;
+  Weapon *weapon;
+  dvar_t *pdVar1;
+  ushort uVar2;
+  bool bVar3;
   bool bVar4;
-  bool bVar5;
-  ExecutionDef *pEVar6;
-  DObjCamoParams *pDVar7;
-  XModel *pXVar8;
-  ulonglong uVar9;
-  longlong lVar10;
-  CharacterModelType *pCVar11;
+  ExecutionDef *pEVar5;
+  DObjCamoParams *camoParams;
+  XModel *weaponModel;
+  ulonglong uVar6;
+  longlong lVar7;
+  CharacterModelType *pCVar8;
   undefined1 auStackY_4f8 [32];
   ushort local_498 [4];
   scr_string_t local_490;
@@ -850,51 +852,51 @@ CG_StaticMP_AttachExecutionWeapon
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_4f8;
-  local_488 = param_5;
-  local_498[0] = param_2;
-  if (param_1 == (DObjModel *)0x0) {
+  local_488 = outModelTypes;
+  local_498[0] = numModels;
+  if (dobjModels == (DObjModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x12d,
                        ASSERT_TYPE_ASSERT,"(dobjModels)","%s");
   }
-  if (param_3 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x12e,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  bVar4 = BG_Execution_IsExecutionWeaponPresent(param_3);
-  if (!bVar4) {
+  bVar3 = BG_Execution_IsExecutionWeaponPresent(ci);
+  if (!bVar3) {
     return local_498[0];
   }
-  pWVar1 = &param_3->dobjExecutionWeapon;
-  pEVar6 = BG_Execution_GetDef(param_3->execution);
-  if ((param_3->dobjExecutionWeaponLoaded == false) ||
-     (bVar4 = BG_Execution_ShouldHideExecutionWeapon(pWVar1), bVar4)) {
-    bVar4 = true;
+  weapon = &ci->dobjExecutionWeapon;
+  pEVar5 = BG_Execution_GetDef(ci->execution);
+  if ((ci->dobjExecutionWeaponLoaded == false) ||
+     (bVar3 = BG_Execution_ShouldHideExecutionWeapon(weapon), bVar3)) {
+    bVar3 = true;
   }
   else {
-    bVar4 = false;
+    bVar3 = false;
   }
-  local_490 = pEVar6->propWeaponAttachTag;
-  pDVar7 = BG_Camo_GetWeaponDObjCamoParams(pWVar1,false,&local_480);
-  bVar5 = BG_Weapons_UseCensorshipWorldModel();
-  pXVar8 = BG_GetWeaponModels(WEAPON_HAND_DEFAULT,pWVar1,false,bVar4,false,false,bVar5);
-  pdVar2 = DVARBOOL_execution_prop_ik_enabled;
-  if (pXVar8 == (XModel *)0x0) {
+  local_490 = pEVar5->propWeaponAttachTag;
+  camoParams = BG_Camo_GetWeaponDObjCamoParams(weapon,false,&local_480);
+  bVar4 = BG_Weapons_UseCensorshipWorldModel();
+  weaponModel = BG_GetWeaponModels(WEAPON_HAND_DEFAULT,weapon,false,bVar3,false,false,bVar4);
+  pdVar1 = DVARBOOL_execution_prop_ik_enabled;
+  if (weaponModel == (XModel *)0x0) {
     return local_498[0];
   }
-  if (pEVar6->propWeaponEnableIK != false) {
+  if (pEVar5->propWeaponEnableIK != false) {
     if (DVARBOOL_execution_prop_ik_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_execution_prop_ik_enabled);
-    if ((pdVar2->current).enabled != false) {
-      if ((param_4 != (XAnimWeaponIKModelsContainer *)0x0) &&
-         (bVar5 = XAnimWeaponIKModelsContainer::AddXModel(param_4,WEAPON_HAND_DEFAULT,pXVar8),
-         !bVar5)) {
-        BG_GetWeaponName(&param_3->dobjHeldWeapon,local_458,0x400);
+    if ((pdVar1->current).enabled != false) {
+      if ((outWeaponIKModels != (XAnimWeaponIKModelsContainer *)0x0) &&
+         (bVar4 = XAnimWeaponIKModelsContainer::AddXModel
+                            (outWeaponIKModels,WEAPON_HAND_DEFAULT,weaponModel), !bVar4)) {
+        BG_GetWeaponName(&ci->dobjHeldWeapon,local_458,0x400);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x153,
                            ASSERT_TYPE_ASSERT,"(modelAdded)",
@@ -904,31 +906,31 @@ CG_StaticMP_AttachExecutionWeapon
       goto LAB_141f0f2d7;
     }
   }
-  param_4 = (XAnimWeaponIKModelsContainer *)0x0;
+  outWeaponIKModels = (XAnimWeaponIKModelsContainer *)0x0;
 LAB_141f0f2d7:
-  uVar3 = local_498[0];
+  uVar2 = local_498[0];
   if (0xfd < local_498[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x159,
                        ASSERT_TYPE_ASSERT,"(numModels < ( DOBJ_MAX_PARTS ))","%s");
   }
-  DObjInitModel(pXVar8,local_490,true,false,pDVar7,param_1 + local_498[0]);
+  DObjInitModel(weaponModel,local_490,true,false,camoParams,dobjModels + local_498[0]);
   local_498[0] = local_498[0] + 1;
-  if (bVar4 == false) {
+  if (bVar3 == false) {
     BG_AddWeaponAttachmentModels
-              (pWVar1,WEAPON_HAND_DEFAULT,false,false,true,false,param_1,0xfe,local_498,param_4,
-               pDVar7);
+              (weapon,WEAPON_HAND_DEFAULT,false,false,true,false,dobjModels,0xfe,local_498,
+               outWeaponIKModels,camoParams);
   }
-  if (uVar3 < local_498[0]) {
-    uVar9 = (ulonglong)uVar3;
-    if (uVar9 < local_498[0]) {
-      pCVar11 = *local_488 + uVar9 * 4;
-      for (lVar10 = local_498[0] - uVar9; lVar10 != 0; lVar10 = lVar10 + -1) {
-        pCVar11[0] = CHAR_MODEL_WEAPON_EXECUTION;
-        pCVar11[1] = CHAR_MODEL_UNKNOWN;
-        pCVar11[2] = CHAR_MODEL_UNKNOWN;
-        pCVar11[3] = CHAR_MODEL_UNKNOWN;
-        pCVar11 = pCVar11 + 4;
+  if (uVar2 < local_498[0]) {
+    uVar6 = (ulonglong)uVar2;
+    if (uVar6 < local_498[0]) {
+      pCVar8 = *local_488 + uVar6 * 4;
+      for (lVar7 = local_498[0] - uVar6; lVar7 != 0; lVar7 = lVar7 + -1) {
+        pCVar8[0] = CHAR_MODEL_WEAPON_EXECUTION;
+        pCVar8[1] = CHAR_MODEL_UNKNOWN;
+        pCVar8[2] = CHAR_MODEL_UNKNOWN;
+        pCVar8[3] = CHAR_MODEL_UNKNOWN;
+        pCVar8 = pCVar8 + 4;
       }
     }
     return local_498[0];
@@ -974,25 +976,26 @@ LAB_141f0f2d7:
 
 ushort __thiscall
 CgStaticMP::AttachWeapon
-          (CgStaticMP *this,DObjModel *param_1,ushort param_2,characterInfo_t *param_3,bool param_4,
-          uint *param_5,uint *param_6,int *param_7,int *param_8,int *param_9,
-          CharacterModelType (*param_10) [128])
+          (CgStaticMP *this,DObjModel *dobjModels,ushort numModels,characterInfo_t *ci,
+          bool useReferenceModels,uint *inOutFirstWeaponModelIdx,uint *inOutFirstWeaponBoneIdx,
+          int *heldWeaponModelIdx1,int *heldWeaponModelIdx2,int *stowedWeaponModelIdx,
+          CharacterModelType (*outModelTypes) [128])
 
 {
-  Weapon *pWVar1;
-  CharacterModelType *pCVar2;
-  scr_string_t sVar3;
+  Weapon *r_weapon;
+  CharacterModelType *pCVar1;
+  scr_string_t sVar2;
+  bool bVar3;
   bool bVar4;
-  bool bVar5;
-  ushort uVar6;
-  DObjCamoParams *pDVar7;
-  WeaponDef *pWVar8;
-  XModel *pXVar9;
-  ushort uVar10;
-  ulonglong uVar11;
-  XModel *pXVar12;
-  scr_string_t sVar13;
-  int *piVar14;
+  ushort uVar5;
+  DObjCamoParams *camoParams;
+  WeaponDef *pWVar6;
+  XModel *pXVar7;
+  ushort uVar8;
+  ulonglong uVar9;
+  XModel *ikTargetModelLeft;
+  scr_string_t sVar10;
+  int *stowedWeaponModelIdx_00;
   undefined1 auStackY_1e8 [32];
   ushort local_178 [4];
   ushort local_170 [4];
@@ -1014,272 +1017,277 @@ CgStaticMP::AttachWeapon
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  local_150 = param_5;
-  local_158 = param_6;
-  local_160 = param_7;
-  local_168 = param_8;
-  local_148 = param_9;
-  local_178[0] = param_2;
-  if (param_1 == (DObjModel *)0x0) {
+  local_150 = inOutFirstWeaponModelIdx;
+  local_158 = inOutFirstWeaponBoneIdx;
+  local_160 = heldWeaponModelIdx1;
+  local_168 = heldWeaponModelIdx2;
+  local_148 = stowedWeaponModelIdx;
+  local_178[0] = numModels;
+  if (dobjModels == (DObjModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x1af,
                        ASSERT_TYPE_ASSERT,"(dobjModels)","%s");
   }
-  if (param_3 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x1b0,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_7 == (int *)0x0) {
+  if (heldWeaponModelIdx1 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x1b1,
                        ASSERT_TYPE_ASSERT,"(heldWeaponModelIdx1)","%s");
   }
-  if (param_8 == (int *)0x0) {
+  if (heldWeaponModelIdx2 == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x1b2,
                        ASSERT_TYPE_ASSERT,"(heldWeaponModelIdx2)","%s");
   }
-  if (param_9 == (int *)0x0) {
+  if (stowedWeaponModelIdx == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x1b3,
                        ASSERT_TYPE_ASSERT,"(stowedWeaponModelIdx)","%s");
   }
-  if (0xfe < param_2) {
+  if (0xfe < numModels) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x1b4,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( numModels ) && ( numModels ) <= ( ( DOBJ_MAX_PARTS ) )",
                        "numModels not in [0, DOBJ_MAX_SUBMODELS]\n\t%i not in [%i, %i]");
   }
-  if (param_4) {
-    uVar6 = BgStatic::AttachWeaponDefaultModelsMinimal
-                      ((BgStatic *)this,param_1,param_2,param_3,param_5,param_6,param_7,param_8,
-                       param_9,param_10);
-    return uVar6;
+  if (useReferenceModels) {
+    uVar5 = BgStatic::AttachWeaponDefaultModelsMinimal
+                      ((BgStatic *)this,dobjModels,numModels,ci,inOutFirstWeaponModelIdx,
+                       inOutFirstWeaponBoneIdx,heldWeaponModelIdx1,heldWeaponModelIdx2,
+                       stowedWeaponModelIdx,outModelTypes);
+    return uVar5;
   }
   XAnimWeaponIKModelsContainer::XAnimWeaponIKModelsContainer(&local_f8);
-  sVar13 = scr_const.tag_stowed_back;
-  if ((param_3->dobjExecutionWeapon).weaponIdx != 0) {
+  sVar10 = scr_const.tag_stowed_back;
+  if ((ci->dobjExecutionWeapon).weaponIdx != 0) {
     local_178[0] = CG_StaticMP_AttachExecutionWeapon
-                             (param_1,local_178[0],param_3,&local_f8,param_10);
+                             (dobjModels,local_178[0],ci,&local_f8,outModelTypes);
   }
-  if ((param_3->dobjAccessoryWeapon).weaponIdx != 0) {
+  if ((ci->dobjAccessoryWeapon).weaponIdx != 0) {
     local_170[0] = local_178[0];
-    if (param_1 == (DObjModel *)0x0) {
+    if (dobjModels == (DObjModel *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x16f,
                          ASSERT_TYPE_ASSERT,"(dobjModels)","%s");
     }
-    if ((param_3->dobjAccessoryWeapon).weaponIdx != 0) {
-      bVar5 = param_3->dobjAccessoryWeaponLoaded;
-      pDVar7 = BG_Camo_GetWeaponDObjCamoParams
-                         (&param_3->dobjAccessoryWeapon,false,(DObjCamoParams *)&local_138);
-      local_140 = BG_GetWeaponModels(WEAPON_HAND_DEFAULT,&param_3->dobjAccessoryWeapon,false,
-                                     bVar5 == false,false,false,false);
+    if ((ci->dobjAccessoryWeapon).weaponIdx != 0) {
+      bVar4 = ci->dobjAccessoryWeaponLoaded;
+      camoParams = BG_Camo_GetWeaponDObjCamoParams
+                             (&ci->dobjAccessoryWeapon,false,(DObjCamoParams *)&local_138);
+      local_140 = BG_GetWeaponModels(WEAPON_HAND_DEFAULT,&ci->dobjAccessoryWeapon,false,
+                                     bVar4 == false,false,false,false);
       if (local_140 != (XModel *)0x0) {
         if (0xfd < local_170[0]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",
                              0x184,ASSERT_TYPE_ASSERT,"(numModels < ( DOBJ_MAX_PARTS ))","%s");
         }
-        DObjInitModel(local_140,0,true,false,pDVar7,param_1 + local_170[0]);
+        DObjInitModel(local_140,0,true,false,camoParams,dobjModels + local_170[0]);
         local_170[0] = local_170[0] + 1;
-        if (bVar5 != false) {
+        if (bVar4 != false) {
           BG_AddWeaponAttachmentModels
-                    (&param_3->dobjAccessoryWeapon,WEAPON_HAND_DEFAULT,false,false,true,false,
-                     param_1,0xfe,local_170,(XAnimWeaponIKModelsContainer *)0x0,pDVar7);
+                    (&ci->dobjAccessoryWeapon,WEAPON_HAND_DEFAULT,false,false,true,false,dobjModels,
+                     0xfe,local_170,(XAnimWeaponIKModelsContainer *)0x0,camoParams);
         }
       }
     }
     local_178[0] = local_170[0];
   }
-  uVar11 = (ulonglong)local_178[0];
-  if ((param_3->dobjHeldWeapon).weaponIdx != 0) {
-    uVar6 = BG_Weapons_AttachHeldWeapon
-                      (param_1,local_178[0],param_3,local_160,local_168,false,&local_f8,param_10);
-    uVar11 = (ulonglong)uVar6;
-    local_178[0] = uVar6;
-    if (param_3->stowHeldWeapon != false) {
-      local_138 = *(DObjCamoParams_u_0 *)&param_3->dobjHeldWeapon;
-      uStack_130 = *(undefined8 *)((param_3->dobjHeldWeapon).stickerIndices + 3);
-      uStack_128 = *(undefined8 *)((param_3->dobjHeldWeapon).weaponAttachments + 2);
-      uStack_120 = *(undefined8 *)((param_3->dobjHeldWeapon).weaponAttachments + 10);
-      local_118 = *(undefined8 *)((param_3->dobjHeldWeapon).attachmentVariationIndices + 5);
-      uStack_110 = *(undefined8 *)((param_3->dobjHeldWeapon).attachmentVariationIndices + 0xd);
-      local_100._0_1_ = (param_3->dobjHeldWeapon).weaponCamo;
-      local_100._1_1_ = (param_3->dobjHeldWeapon).weaponLootId;
-      local_100._2_1_ = (param_3->dobjHeldWeapon).scopeVariation;
-      local_100._3_1_ = (param_3->dobjHeldWeapon).visualAttachmentHighAddr;
-      local_108 = *(undefined8 *)((param_3->dobjHeldWeapon).attachmentVariationIndices + 0x15);
+  uVar9 = (ulonglong)local_178[0];
+  if ((ci->dobjHeldWeapon).weaponIdx != 0) {
+    uVar5 = BG_Weapons_AttachHeldWeapon
+                      (dobjModels,local_178[0],ci,local_160,local_168,false,&local_f8,outModelTypes)
+    ;
+    uVar9 = (ulonglong)uVar5;
+    local_178[0] = uVar5;
+    if (ci->stowHeldWeapon != false) {
+      local_138 = *(DObjCamoParams_u_0 *)&ci->dobjHeldWeapon;
+      uStack_130 = *(undefined8 *)((ci->dobjHeldWeapon).stickerIndices + 3);
+      uStack_128 = *(undefined8 *)((ci->dobjHeldWeapon).weaponAttachments + 2);
+      uStack_120 = *(undefined8 *)((ci->dobjHeldWeapon).weaponAttachments + 10);
+      local_118 = *(undefined8 *)((ci->dobjHeldWeapon).attachmentVariationIndices + 5);
+      uStack_110 = *(undefined8 *)((ci->dobjHeldWeapon).attachmentVariationIndices + 0xd);
+      local_100._0_1_ = (ci->dobjHeldWeapon).weaponCamo;
+      local_100._1_1_ = (ci->dobjHeldWeapon).weaponLootId;
+      local_100._2_1_ = (ci->dobjHeldWeapon).scopeVariation;
+      local_100._3_1_ = (ci->dobjHeldWeapon).visualAttachmentHighAddr;
+      local_108 = *(undefined8 *)((ci->dobjHeldWeapon).attachmentVariationIndices + 0x15);
       local_178[0] = CG_StaticMP_AttachStowedWeapon
-                               (param_1,uVar6,param_3,local_148,param_10,(Weapon *)&local_138,
-                                param_3->dobjHeldWeaponLoaded);
-      uVar11 = (ulonglong)local_178[0];
-      if (uVar6 < local_178[0]) {
-        pWVar8 = BG_WeaponDef(&param_3->dobjHeldWeapon,false);
-        uVar11 = (ulonglong)local_178[0];
-        sVar13 = pWVar8->stowTag;
-        if (pWVar8->stowTag == 0) {
-          sVar13 = scr_const.tag_stowed_back;
+                               (dobjModels,uVar5,ci,local_148,outModelTypes,(Weapon *)&local_138,
+                                ci->dobjHeldWeaponLoaded);
+      uVar9 = (ulonglong)local_178[0];
+      if (uVar5 < local_178[0]) {
+        pWVar6 = BG_WeaponDef(&ci->dobjHeldWeapon,false);
+        uVar9 = (ulonglong)local_178[0];
+        sVar10 = pWVar6->stowTag;
+        if (pWVar6->stowTag == 0) {
+          sVar10 = scr_const.tag_stowed_back;
         }
       }
     }
   }
-  pWVar1 = &param_3->dobjStowedWeapon;
-  piVar14 = local_148;
-  if (pWVar1->weaponIdx != 0) {
-    uVar6 = (ushort)uVar11;
-    if (param_3->stowHeldWeapon != false) {
-      pWVar8 = BG_WeaponDef(pWVar1,false);
-      uVar11 = (ulonglong)local_178[0];
-      sVar3 = pWVar8->stowTag;
-      if (pWVar8->stowTag == 0) {
-        sVar3 = scr_const.tag_stowed_back;
+  r_weapon = &ci->dobjStowedWeapon;
+  stowedWeaponModelIdx_00 = local_148;
+  if (r_weapon->weaponIdx != 0) {
+    uVar5 = (ushort)uVar9;
+    if (ci->stowHeldWeapon != false) {
+      pWVar6 = BG_WeaponDef(r_weapon,false);
+      uVar9 = (ulonglong)local_178[0];
+      sVar2 = pWVar6->stowTag;
+      if (pWVar6->stowTag == 0) {
+        sVar2 = scr_const.tag_stowed_back;
       }
-      piVar14 = local_148;
-      uVar6 = local_178[0];
-      if (sVar13 == sVar3) goto LAB_141f0d626;
+      stowedWeaponModelIdx_00 = local_148;
+      uVar5 = local_178[0];
+      if (sVar10 == sVar2) goto LAB_141f0d626;
     }
-    piVar14 = local_148;
-    local_100._0_1_ = (param_3->dobjStowedWeapon).weaponCamo;
-    local_100._1_1_ = (param_3->dobjStowedWeapon).weaponLootId;
-    local_100._2_1_ = (param_3->dobjStowedWeapon).scopeVariation;
-    local_100._3_1_ = (param_3->dobjStowedWeapon).visualAttachmentHighAddr;
-    local_138 = *(DObjCamoParams_u_0 *)pWVar1;
-    uStack_130 = *(undefined8 *)((param_3->dobjStowedWeapon).stickerIndices + 3);
-    uStack_128 = *(undefined8 *)((param_3->dobjStowedWeapon).weaponAttachments + 2);
-    uStack_120 = *(undefined8 *)((param_3->dobjStowedWeapon).weaponAttachments + 10);
-    local_118 = *(undefined8 *)((param_3->dobjStowedWeapon).attachmentVariationIndices + 5);
-    uStack_110 = *(undefined8 *)((param_3->dobjStowedWeapon).attachmentVariationIndices + 0xd);
-    local_108 = *(undefined8 *)((param_3->dobjStowedWeapon).attachmentVariationIndices + 0x15);
+    stowedWeaponModelIdx_00 = local_148;
+    local_100._0_1_ = (ci->dobjStowedWeapon).weaponCamo;
+    local_100._1_1_ = (ci->dobjStowedWeapon).weaponLootId;
+    local_100._2_1_ = (ci->dobjStowedWeapon).scopeVariation;
+    local_100._3_1_ = (ci->dobjStowedWeapon).visualAttachmentHighAddr;
+    local_138 = *(DObjCamoParams_u_0 *)r_weapon;
+    uStack_130 = *(undefined8 *)((ci->dobjStowedWeapon).stickerIndices + 3);
+    uStack_128 = *(undefined8 *)((ci->dobjStowedWeapon).weaponAttachments + 2);
+    uStack_120 = *(undefined8 *)((ci->dobjStowedWeapon).weaponAttachments + 10);
+    local_118 = *(undefined8 *)((ci->dobjStowedWeapon).attachmentVariationIndices + 5);
+    uStack_110 = *(undefined8 *)((ci->dobjStowedWeapon).attachmentVariationIndices + 0xd);
+    local_108 = *(undefined8 *)((ci->dobjStowedWeapon).attachmentVariationIndices + 0x15);
     local_178[0] = CG_StaticMP_AttachStowedWeapon
-                             (param_1,uVar6,param_3,local_148,param_10,(Weapon *)&local_138,
-                              param_3->dobjStowedWeaponLoaded);
-    uVar11 = (ulonglong)local_178[0];
+                             (dobjModels,uVar5,ci,local_148,outModelTypes,(Weapon *)&local_138,
+                              ci->dobjStowedWeaponLoaded);
+    uVar9 = (ulonglong)local_178[0];
   }
 LAB_141f0d626:
-  uVar10 = (ushort)uVar11;
-  uVar6 = local_178[0];
-  if (param_3->usingThrownWeapon != false) {
-    if (param_1 == (DObjModel *)0x0) {
+  uVar8 = (ushort)uVar9;
+  uVar5 = local_178[0];
+  if (ci->usingThrownWeapon != false) {
+    if (dobjModels == (DObjModel *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x195,
                          ASSERT_TYPE_ASSERT,"(dobjModels)","%s");
     }
-    pXVar9 = BG_GetWeaponModels(WEAPON_HAND_DEFAULT,&param_3->dobjThrownWeapon,false,
-                                param_3->dobjThrownWeaponLoaded == false,param_3->dualWielding != 0,
-                                param_3->dobjUsingDetonator,false);
-    uVar6 = uVar10;
-    if (pXVar9 != (XModel *)0x0) {
-      if (0xfd < uVar10) {
+    pXVar7 = BG_GetWeaponModels(WEAPON_HAND_DEFAULT,&ci->dobjThrownWeapon,false,
+                                ci->dobjThrownWeaponLoaded == false,ci->dualWielding != 0,
+                                ci->dobjUsingDetonator,false);
+    uVar5 = uVar8;
+    if (pXVar7 != (XModel *)0x0) {
+      if (0xfd < uVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x1a0,
                            ASSERT_TYPE_ASSERT,"(numModels < ( DOBJ_MAX_PARTS ))","%s");
       }
-      DObjInitModel(pXVar9,scr_const.tag_accessory_left,false,false,(DObjCamoParams *)0x0,
-                    param_1 + uVar11);
-      uVar10 = uVar10 + 1;
-      pCVar2 = *param_10 + uVar11 * 4;
-      pCVar2[0] = CHAR_MODEL_WEAPON_THROWN;
-      pCVar2[1] = CHAR_MODEL_UNKNOWN;
-      pCVar2[2] = CHAR_MODEL_UNKNOWN;
-      pCVar2[3] = CHAR_MODEL_UNKNOWN;
-      uVar6 = uVar10;
+      DObjInitModel(pXVar7,scr_const.tag_accessory_left,false,false,(DObjCamoParams *)0x0,
+                    dobjModels + uVar9);
+      uVar8 = uVar8 + 1;
+      pCVar1 = *outModelTypes + uVar9 * 4;
+      pCVar1[0] = CHAR_MODEL_WEAPON_THROWN;
+      pCVar1[1] = CHAR_MODEL_UNKNOWN;
+      pCVar1[2] = CHAR_MODEL_UNKNOWN;
+      pCVar1[3] = CHAR_MODEL_UNKNOWN;
+      uVar5 = uVar8;
     }
   }
-  local_178[0] = uVar6;
-  if (param_3->usingKillstreakTrigger != false) {
-    if (0xfd < uVar10) {
+  local_178[0] = uVar5;
+  if (ci->usingKillstreakTrigger != false) {
+    if (0xfd < uVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x1fa,
                          ASSERT_TYPE_ASSERT,"(numModels < ( DOBJ_MAX_PARTS ))","%s");
     }
     DObjInitModel(cgMedia.killstreakTriggerModel,scr_const.tag_weapon_left,false,false,
-                  (DObjCamoParams *)0x0,param_1 + uVar10);
-    pCVar2 = *param_10 + (ulonglong)local_178[0] * 4;
-    pCVar2[0] = CHAR_MODEL_KILLSTREAK_TRIGGER;
-    pCVar2[1] = CHAR_MODEL_UNKNOWN;
-    pCVar2[2] = CHAR_MODEL_UNKNOWN;
-    pCVar2[3] = CHAR_MODEL_UNKNOWN;
+                  (DObjCamoParams *)0x0,dobjModels + uVar8);
+    pCVar1 = *outModelTypes + (ulonglong)local_178[0] * 4;
+    pCVar1[0] = CHAR_MODEL_KILLSTREAK_TRIGGER;
+    pCVar1[1] = CHAR_MODEL_UNKNOWN;
+    pCVar1[2] = CHAR_MODEL_UNKNOWN;
+    pCVar1[3] = CHAR_MODEL_UNKNOWN;
     local_178[0] = local_178[0] + 1;
   }
-  bVar5 = BG_IsPlayingVehicleOccupancyAnims(param_3);
-  if (bVar5) {
-    if ((ENABLE_LEFT_HAND_IK == false) || ((param_3->vehicleAnimation).hasSeatIK[0] == false)) {
-      bVar5 = false;
-    }
-    else {
-      bVar5 = true;
-    }
-    if ((ENABLE_RIGHT_HAND_IK == false) || ((param_3->vehicleAnimation).hasSeatIK[1] == false)) {
+  bVar4 = BG_IsPlayingVehicleOccupancyAnims(ci);
+  if (bVar4) {
+    if ((ENABLE_LEFT_HAND_IK == false) || ((ci->vehicleAnimation).hasSeatIK[0] == false)) {
       bVar4 = false;
     }
     else {
       bVar4 = true;
     }
-    if ((!bVar5) || (!bVar4)) {
-      pXVar9 = cg_tagIKTargetModelRight;
-      if (bVar4) {
-        pXVar9 = (XModel *)0x0;
+    if ((ENABLE_RIGHT_HAND_IK == false) || ((ci->vehicleAnimation).hasSeatIK[1] == false)) {
+      bVar3 = false;
+    }
+    else {
+      bVar3 = true;
+    }
+    if ((!bVar4) || (!bVar3)) {
+      pXVar7 = cg_tagIKTargetModelRight;
+      if (bVar3) {
+        pXVar7 = (XModel *)0x0;
       }
-      pXVar12 = cg_tagIKTargetModelLeft;
-      if (bVar5) {
-        pXVar12 = (XModel *)0x0;
+      ikTargetModelLeft = cg_tagIKTargetModelLeft;
+      if (bVar4) {
+        ikTargetModelLeft = (XModel *)0x0;
       }
       local_178[0] = BG_Weapons_AttachHeldWeaponIKTargets
-                               (param_1,local_178[0],param_3,pXVar12,pXVar9,false,local_150,
-                                local_158,local_160,local_168,piVar14,&local_f8,param_10);
-    }
-    if (bVar5) {
-      local_178[0] = BG_Weapons_AttachWorldIKTargets
-                               (param_1,local_178[0],param_3,cg_tagIKTargetModelLeft,false,param_10)
-      ;
+                               (dobjModels,local_178[0],ci,ikTargetModelLeft,pXVar7,false,local_150,
+                                local_158,local_160,local_168,stowedWeaponModelIdx_00,&local_f8,
+                                outModelTypes);
     }
     if (bVar4) {
       local_178[0] = BG_Weapons_AttachWorldIKTargets
-                               (param_1,local_178[0],param_3,cg_tagIKTargetModelRight,false,param_10
-                               );
+                               (dobjModels,local_178[0],ci,cg_tagIKTargetModelLeft,false,
+                                outModelTypes);
+    }
+    if (bVar3) {
+      local_178[0] = BG_Weapons_AttachWorldIKTargets
+                               (dobjModels,local_178[0],ci,cg_tagIKTargetModelRight,false,
+                                outModelTypes);
     }
   }
-  else if (((param_3->carryObjectFlags & 1) == 0) || (param_3->carryObjectIKEnabled == false)) {
-    bVar5 = BG_IsPlayingLadderAnims(param_3);
-    if (bVar5) {
+  else if (((ci->carryObjectFlags & 1) == 0) || (ci->carryObjectIKEnabled == false)) {
+    bVar4 = BG_IsPlayingLadderAnims(ci);
+    if (bVar4) {
       XAnimIKAttachTargetToTag
-                (cg_tagIKTargetModelLeft,scr_const.j_left_hand,param_1,local_178,(int *)local_170,
-                 param_10);
-      if (param_3->hideWeapon != false) {
+                (cg_tagIKTargetModelLeft,scr_const.j_left_hand,dobjModels,local_178,(int *)local_170
+                 ,outModelTypes);
+      if (ci->hideWeapon != false) {
         XAnimIKAttachTargetToTag
-                  (cg_tagIKTargetModelRight,scr_const.j_right_hand,param_1,local_178,
-                   (int *)local_170,param_10);
+                  (cg_tagIKTargetModelRight,scr_const.j_right_hand,dobjModels,local_178,
+                   (int *)local_170,outModelTypes);
         return local_178[0];
       }
-      pXVar9 = (XModel *)0x0;
+      pXVar7 = (XModel *)0x0;
     }
     else {
-      pXVar9 = cg_tagIKTargetModelLeft;
-      if ((param_3->skydiveAnimState == '\0') &&
-         ((bVar5 = BG_IsUsingWorldIKTargets(param_3), bVar5 ||
-          (pXVar9 = cg_tagIKTargetModelLeft, param_3->hideWeapon != false)))) {
+      pXVar7 = cg_tagIKTargetModelLeft;
+      if ((ci->skydiveAnimState == '\0') &&
+         ((bVar4 = BG_IsUsingWorldIKTargets(ci), bVar4 ||
+          (pXVar7 = cg_tagIKTargetModelLeft, ci->hideWeapon != false)))) {
         local_178[0] = BG_Weapons_AttachWorldIKTargets
-                                 (param_1,local_178[0],param_3,cg_tagIKTargetModelLeft,false,
-                                  param_10);
-        uVar6 = BG_Weapons_AttachWorldIKTargets
-                          (param_1,local_178[0],param_3,cg_tagIKTargetModelRight,false,param_10);
-        return uVar6;
+                                 (dobjModels,local_178[0],ci,cg_tagIKTargetModelLeft,false,
+                                  outModelTypes);
+        uVar5 = BG_Weapons_AttachWorldIKTargets
+                          (dobjModels,local_178[0],ci,cg_tagIKTargetModelRight,false,outModelTypes);
+        return uVar5;
       }
     }
     local_178[0] = BG_Weapons_AttachHeldWeaponIKTargets
-                             (param_1,local_178[0],param_3,pXVar9,cg_tagIKTargetModelRight,false,
-                              local_150,local_158,local_160,local_168,piVar14,&local_f8,param_10);
+                             (dobjModels,local_178[0],ci,pXVar7,cg_tagIKTargetModelRight,false,
+                              local_150,local_158,local_160,local_168,stowedWeaponModelIdx_00,
+                              &local_f8,outModelTypes);
   }
   else {
     local_178[0] = BG_Weapons_AttachHeldWeaponIKTargets
-                             (param_1,local_178[0],param_3,(XModel *)0x0,cg_tagIKTargetModelRight,
-                              false,local_150,local_158,local_160,local_168,piVar14,&local_f8,
-                              param_10);
+                             (dobjModels,local_178[0],ci,(XModel *)0x0,cg_tagIKTargetModelRight,
+                              false,local_150,local_158,local_160,local_168,stowedWeaponModelIdx_00,
+                              &local_f8,outModelTypes);
     local_178[0] = BG_Weapons_AttachWorldIKTargets
-                             (param_1,local_178[0],param_3,cg_tagIKTargetModelLeft,false,param_10);
+                             (dobjModels,local_178[0],ci,cg_tagIKTargetModelLeft,false,outModelTypes
+                             );
   }
   return local_178[0];
 }
@@ -1313,52 +1321,51 @@ LAB_141f0d626:
 
 ushort __thiscall
 CgStaticMP::BodyModel
-          (CgStaticMP *this,DObjModel *param_1,ushort param_2,entityState_t *param_3,
-          characterInfo_t *param_4,bool param_5)
+          (CgStaticMP *this,DObjModel *dobjModels,ushort numModels,entityState_t *es,
+          characterInfo_t *ci,bool isReferenceModel)
 
 {
   ClConfigStrings *pCVar1;
-  char *pcVar2;
-  XModel *pXVar3;
+  char *name;
+  XModel *model;
   
-  if (param_1 == (DObjModel *)0x0) {
+  if (dobjModels == (DObjModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x246,
                        ASSERT_TYPE_ASSERT,"(dobjModels)","%s");
   }
-  if (0xfd < param_2) {
+  if (0xfd < numModels) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x247,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( numModels ) < (unsigned)( ( DOBJ_MAX_PARTS ) )",
                        "numModels doesn\'t index DOBJ_MAX_SUBMODELS\n\t%i not in [0, %i)");
   }
-  if (param_3 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x248,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if (param_4 != (characterInfo_t *)0x0) {
-    pcVar2 = param_4->model;
-    if (param_5) {
+  if (ci != (characterInfo_t *)0x0) {
+    name = ci->model;
+    if (isReferenceModel) {
       pCVar1 = ClConfigStrings::GetClConfigStrings();
       if (pCVar1 == (ClConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x24f,
                            ASSERT_TYPE_ASSERT,"(cs)","%s");
       }
-      if ((0 < param_4->modelIndex) &&
-         (pcVar2 = (char *)(**(code **)((longlong)*pCVar1 + 0x10))(pCVar1), pcVar2 == (char *)0x0))
-      {
+      if ((0 < ci->modelIndex) &&
+         (name = (char *)(**(code **)((longlong)*pCVar1 + 0x10))(pCVar1), name == (char *)0x0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x255,
                            ASSERT_TYPE_ASSERT,"(modelName)","%s");
       }
     }
-    pXVar3 = R_RegisterModel(pcVar2);
-    DObjInitModel(pXVar3,0,false,false,(DObjCamoParams *)0x0,param_1 + param_2);
-    if (param_1[param_2].model != (XModel *)0x0) {
-      return param_2 + 1;
+    model = R_RegisterModel(name);
+    DObjInitModel(model,0,false,false,(DObjCamoParams *)0x0,dobjModels + numModels);
+    if (dobjModels[numModels].model != (XModel *)0x0) {
+      return numModels + 1;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x25b,
@@ -1383,20 +1390,20 @@ CgStaticMP::BodyModel
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
-void __thiscall CgStaticMP::GetAngles(CgStaticMP *this,int param_1,vec3_t *param_2)
+void __thiscall CgStaticMP::GetAngles(CgStaticMP *this,int entIndex,vec3_t *outAngles)
 
 {
   centity_t *pcVar1;
   
-  pcVar1 = CG_GetEntity((LocalClientNum_t)this->_padding_,param_1);
+  pcVar1 = CG_GetEntity((LocalClientNum_t)this->_padding_,entIndex);
   if (pcVar1 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x264,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  param_2->v[0] = (pcVar1->pose).angles.v[0];
-  param_2->v[1] = (pcVar1->pose).angles.v[1];
-  param_2->v[2] = (pcVar1->pose).angles.v[2];
+  outAngles->v[0] = (pcVar1->pose).angles.v[0];
+  outAngles->v[1] = (pcVar1->pose).angles.v[1];
+  outAngles->v[2] = (pcVar1->pose).angles.v[2];
   return;
 }
 
@@ -1422,14 +1429,14 @@ void __thiscall CgStaticMP::GetAngles(CgStaticMP *this,int param_1,vec3_t *param
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-bool __thiscall CgStaticMP::GetCharacterAngles(CgStaticMP *this,int param_1,vec3_t *param_2)
+bool __thiscall CgStaticMP::GetCharacterAngles(CgStaticMP *this,int entityIndex,vec3_t *outAngles)
 
 {
   bool bVar1;
   centity_t *pcVar2;
   characterInfo_t *pcVar3;
   
-  pcVar2 = CG_GetEntity((LocalClientNum_t)this->_padding_,param_1);
+  pcVar2 = CG_GetEntity((LocalClientNum_t)this->_padding_,entityIndex);
   if ((pcVar2->flags & 1) != 0) {
     bVar1 = BG_IsCharacterEntity(&pcVar2->nextState);
     if (bVar1) {
@@ -1440,9 +1447,9 @@ bool __thiscall CgStaticMP::GetCharacterAngles(CgStaticMP *this,int param_1,vec3
                            ASSERT_TYPE_ASSERT,"(ci)","%s");
       }
       if (pcVar3->infoValid != 0) {
-        param_2->v[0] = (pcVar3->playerAngles).v[0];
-        param_2->v[1] = (pcVar3->playerAngles).v[1];
-        param_2->v[2] = (pcVar3->playerAngles).v[2];
+        outAngles->v[0] = (pcVar3->playerAngles).v[0];
+        outAngles->v[1] = (pcVar3->playerAngles).v[1];
+        outAngles->v[2] = (pcVar3->playerAngles).v[2];
         return true;
       }
     }
@@ -1485,55 +1492,55 @@ bool __thiscall CgStaticMP::GetCharacterAngles(CgStaticMP *this,int param_1,vec3
 
 int __thiscall
 CgStaticMP::BuildReferenceCharacterModels
-          (CgStaticMP *this,int param_1,int param_2,DObjModel (*param_3) [32],
-          CharacterModelType (*param_4) [128])
+          (CgStaticMP *this,int entNum,int attachIgnoreCollision,DObjModel (*outDobjModels) [32],
+          CharacterModelType (*outModelTypes) [128])
 
 {
-  entityState_t *peVar1;
-  entityType_s eVar2;
-  bool bVar3;
-  centity_t *pcVar4;
-  characterInfo_t *pcVar5;
-  cgs_t *pcVar6;
-  uint uVar7;
+  entityState_t *es;
+  entityType_s eVar1;
+  bool bVar2;
+  centity_t *pcVar3;
+  characterInfo_t *ci;
+  cgs_t *pcVar4;
+  uint uVar5;
   undefined1 auStackY_d8 [32];
   BgCharacterModelListBuildResults local_80;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_d8;
   Sys_ProfBeginNamedEvent(0xff0000ff,"CgStaticMP::BuildReferenceCharacterModels");
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x287,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pcVar4 = CG_GetEntity((LocalClientNum_t)this->_padding_,param_1);
-  if ((pcVar4->flags & 1) == 0) {
+  pcVar3 = CG_GetEntity((LocalClientNum_t)this->_padding_,entNum);
+  if ((pcVar3->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x28a,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  peVar1 = &pcVar4->nextState;
-  if (peVar1 == (entityState_t *)0x0) {
+  es = &pcVar3->nextState;
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x7b1,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  if ((((pcVar4->nextState).eType - ET_PLAYER & 0xffef) == 0) ||
-     (eVar2 = (pcVar4->nextState).eType, eVar2 == ET_AGENT_CORPSE)) {
-    bVar3 = BG_IsPlayerOrAgentEntity(peVar1);
-    if (bVar3) {
-      pcVar5 = CgStatic::GetCharacterInfo((CgStatic *)this,(int)peVar1->number);
+  if ((((pcVar3->nextState).eType - ET_PLAYER & 0xffef) == 0) ||
+     (eVar1 = (pcVar3->nextState).eType, eVar1 == ET_AGENT_CORPSE)) {
+    bVar2 = BG_IsPlayerOrAgentEntity(es);
+    if (bVar2) {
+      ci = CgStatic::GetCharacterInfo((CgStatic *)this,(int)es->number);
     }
     else {
-      if ((pcVar4->nextState).eType != ET_AGENT_CORPSE) {
+      if ((pcVar3->nextState).eType != ET_AGENT_CORPSE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x295,
                            ASSERT_TYPE_ASSERT,"(cent->nextState.eType == ET_AGENT_CORPSE)","%s");
       }
-      pcVar6 = CG_GetLocalClientStaticGlobals((LocalClientNum_t)this->_padding_);
-      if (pcVar6 == (cgs_t *)0x0) {
+      pcVar4 = CG_GetLocalClientStaticGlobals((LocalClientNum_t)this->_padding_);
+      if (pcVar4 == (cgs_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x298,
                            ASSERT_TYPE_ASSERT,"(cgs)","%s");
@@ -1543,14 +1550,14 @@ CgStaticMP::BuildReferenceCharacterModels
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                            0xa0,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
       }
-      uVar7 = ((int)peVar1->number - ComCharacterLimits::ms_gameData.m_clientCorpseCount) -
+      uVar5 = ((int)es->number - ComCharacterLimits::ms_gameData.m_clientCorpseCount) -
               ComCharacterLimits::ms_gameData.m_characterCount;
       if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                            0x89,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
       }
-      if (ComCharacterLimits::ms_gameData.m_agentCorpseCount <= uVar7) {
+      if (ComCharacterLimits::ms_gameData.m_agentCorpseCount <= uVar5) {
         if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
@@ -1581,18 +1588,20 @@ CgStaticMP::BuildReferenceCharacterModels
                            "( ComCharacterLimits::GetAgentCorpseMaxCount() ) <= ( ( sizeof( *array_counter( cgs->agentCorpseInfo ) ) + 0 ) )"
                            ,"%s <= %s\n\t%i, %i");
       }
-      pcVar5 = &pcVar6->agentCorpseInfo[(int)uVar7].ci;
+      ci = &pcVar4->agentCorpseInfo[(int)uVar5].ci;
     }
-    if (pcVar5 == (characterInfo_t *)0x0) {
+    if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x2a0,
                          ASSERT_TYPE_ASSERT,"(ci)","%s");
     }
     BgStatic::BuildCharacterModelList
-              ((BgStatic *)this,pcVar5,peVar1,param_2,true,param_3,param_4,&local_80);
+              ((BgStatic *)this,ci,es,attachIgnoreCollision,true,outDobjModels,outModelTypes,
+               &local_80);
   }
-  else if (eVar2 == ET_PLAYER_CORPSE) {
-    local_80.numModels = BuildReferenceCorpseModels(this,param_1,param_2,param_3,param_4);
+  else if (eVar1 == ET_PLAYER_CORPSE) {
+    local_80.numModels =
+         BuildReferenceCorpseModels(this,entNum,attachIgnoreCollision,outDobjModels,outModelTypes);
   }
   else {
     local_80.numModels = 0;
@@ -1635,8 +1644,8 @@ CgStaticMP::BuildReferenceCharacterModels
 
 int __thiscall
 CgStaticMP::BuildReferenceCorpseModels
-          (CgStaticMP *this,int param_1,int param_2,DObjModel (*param_3) [32],
-          CharacterModelType (*param_4) [128])
+          (CgStaticMP *this,int entNum,int attachIgnoreCollision,DObjModel (*outDobjModels) [32],
+          CharacterModelType (*outModelTypes) [128])
 
 {
   entityState_t *peVar1;
@@ -1666,13 +1675,13 @@ CgStaticMP::BuildReferenceCorpseModels
   local_50 = 0xfffffffffffffffe;
   Sys_ProfBeginNamedEvent(0xff0000ff,"CgStaticMP::BuildReferenceCorpseModels");
   uVar14 = 0;
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x2b4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pcVar7 = CG_GetEntity((LocalClientNum_t)this->_padding_,param_1);
+  pcVar7 = CG_GetEntity((LocalClientNum_t)this->_padding_,entNum);
   if (pcVar7 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",0x2b6,
@@ -1784,12 +1793,12 @@ CgStaticMP::BuildReferenceCorpseModels
                          ASSERT_TYPE_ASSERT,"(serverModelName)","%s");
     }
     pXVar12 = R_RegisterModel(pcVar11);
-    DObjInitModel(pXVar12,0,false,false,(DObjCamoParams *)0x0,*param_3);
+    DObjInitModel(pXVar12,0,false,false,(DObjCamoParams *)0x0,*outDobjModels);
     uVar14 = 1;
-    *(CharacterModelType *)((longlong)param_4 + 0) = CHAR_MODEL_BODY;
-    *(CharacterModelType *)((longlong)param_4 + 1) = CHAR_MODEL_UNKNOWN;
-    *(CharacterModelType *)((longlong)param_4 + 2) = CHAR_MODEL_UNKNOWN;
-    *(CharacterModelType *)((longlong)param_4 + 3) = CHAR_MODEL_UNKNOWN;
+    *(CharacterModelType *)((longlong)outModelTypes + 0) = CHAR_MODEL_BODY;
+    *(CharacterModelType *)((longlong)outModelTypes + 1) = CHAR_MODEL_UNKNOWN;
+    *(CharacterModelType *)((longlong)outModelTypes + 2) = CHAR_MODEL_UNKNOWN;
+    *(CharacterModelType *)((longlong)outModelTypes + 3) = CHAR_MODEL_UNKNOWN;
   }
   pdVar4 = DVARBOOL_bg_attachHeadAsLastModel;
   if (DVARBOOL_bg_attachHeadAsLastModel == (dvar_t *)0x0) {
@@ -1801,7 +1810,7 @@ CgStaticMP::BuildReferenceCorpseModels
   bVar2 = (pdVar4->current).enabled;
   iVar13 = 0;
   iVar16 = -1;
-  local_60 = *param_4 + uVar14 * 4;
+  local_60 = *outModelTypes + uVar14 * 4;
   piVar17 = pcVar15->attachModelIndex;
   do {
     if (0 < *piVar17) {
@@ -1823,7 +1832,7 @@ CgStaticMP::BuildReferenceCorpseModels
                              ,"numModels doesn\'t index outDobjModels\n\t%i not in [0, %i)");
         }
         pXVar12 = R_RegisterModel(pcVar11);
-        DObjInitModel(pXVar12,0,true,false,(DObjCamoParams *)0x0,*param_3 + (int)uVar6);
+        DObjInitModel(pXVar12,0,true,false,(DObjCamoParams *)0x0,*outDobjModels + (int)uVar6);
         *(int *)local_60 = iVar13 + 2;
         uVar14 = (ulonglong)(uVar6 + 1);
         local_60 = local_60 + 4;
@@ -1843,9 +1852,10 @@ CgStaticMP::BuildReferenceCorpseModels
     iVar13 = iVar13 + 1;
     piVar17 = piVar17 + 1;
   } while (iVar13 < 9);
-  iVar13 = BG_AddCarryObjectModelToCorpse(param_1,local_58,*param_3,(int)uVar14,0,&local_68,param_4)
-  ;
-  uVar6 = BG_AddParachuteModelToCorpse(param_1,pcVar15,*param_3,iVar13,0,&local_64,param_4);
+  iVar13 = BG_AddCarryObjectModelToCorpse
+                     (entNum,local_58,*outDobjModels,(int)uVar14,0,&local_68,outModelTypes);
+  uVar6 = BG_AddParachuteModelToCorpse
+                    (entNum,pcVar15,*outDobjModels,iVar13,0,&local_64,outModelTypes);
   if ((bVar2 != false) && (-1 < iVar16)) {
     if (0x1f < uVar6) {
                     /* WARNING: Subroutine does not return */
@@ -1861,8 +1871,8 @@ CgStaticMP::BuildReferenceCorpseModels
                          ASSERT_TYPE_ASSERT,"(serverModelName)","%s");
     }
     pXVar12 = R_RegisterModel(pcVar11);
-    DObjInitModel(pXVar12,0,true,false,(DObjCamoParams *)0x0,*param_3 + (int)uVar6);
-    *(int *)(*param_4 + (longlong)(int)uVar6 * 4) = iVar16 + 2;
+    DObjInitModel(pXVar12,0,true,false,(DObjCamoParams *)0x0,*outDobjModels + (int)uVar6);
+    *(int *)(*outModelTypes + (longlong)(int)uVar6 * 4) = iVar16 + 2;
     uVar6 = uVar6 + 1;
   }
 LAB_141f0ee41:
@@ -1903,7 +1913,8 @@ LAB_141f0ee41:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __thiscall CgStaticMP::GetPlayerWorldIkStatus(CgStaticMP *this,int param_1,bool (*param_2) [2])
+void __thiscall
+CgStaticMP::GetPlayerWorldIkStatus(CgStaticMP *this,int entNum,bool (*outWorldIKEnabled) [2])
 
 {
   short sVar1;
@@ -1911,23 +1922,23 @@ void __thiscall CgStaticMP::GetPlayerWorldIkStatus(CgStaticMP *this,int param_1,
   centity_t *pcVar3;
   characterInfo_t *pcVar4;
   uint uVar5;
-  DObj *pDVar6;
+  DObj *obj;
   undefined1 auStackY_88 [32];
   CEntPlayerInfo local_48;
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",800,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  BgStatic::GetPlayerWorldIkStatus((BgStatic *)this,param_1,param_2);
-  pcVar3 = CG_GetEntity((LocalClientNum_t)this->_padding_,param_1);
+  BgStatic::GetPlayerWorldIkStatus((BgStatic *)this,entNum,outWorldIKEnabled);
+  pcVar3 = CG_GetEntity((LocalClientNum_t)this->_padding_,entNum);
   if (((pcVar3->flags & 1) != 0) && (bVar2 = BG_IsPlayerOrAgentEntity(&pcVar3->nextState), bVar2)) {
     uVar5 = (uint)this->_padding_;
-    if (0x9e4 < (uint)param_1) {
+    if (0x9e4 < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
                          ASSERT_TYPE_ASSERT,
@@ -1940,7 +1951,7 @@ void __thiscall CgStaticMP::GetPlayerWorldIkStatus(CgStaticMP *this,int param_1,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                          "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
     }
-    uVar5 = uVar5 * 0x9e5 + param_1;
+    uVar5 = uVar5 * 0x9e5 + entNum;
     if (0x13c9 < uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
@@ -1957,15 +1968,15 @@ void __thiscall CgStaticMP::GetPlayerWorldIkStatus(CgStaticMP *this,int param_1,
                            "( ( !objIndex || ( (unsigned)objIndex < s_objCount ) ) )",
                            "%s\n\t( objIndex ) = %i");
       }
-      pDVar6 = (DObj *)(s_objBuf + (uint)(int)sVar1);
-      if (pDVar6 != (DObj *)0x0) {
-        pcVar4 = CgStatic::GetCharacterInfo((CgStatic *)this,param_1);
+      obj = (DObj *)(s_objBuf + (uint)(int)sVar1);
+      if (obj != (DObj *)0x0) {
+        pcVar4 = CgStatic::GetCharacterInfo((CgStatic *)this,entNum);
         if (pcVar4 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_static_mp.cpp",
                              0x336,ASSERT_TYPE_ASSERT,"(ci)","%s");
         }
-        BG_Player_SetPlayerInfo(pDVar6,&pcVar4->control,&local_48);
+        BG_Player_SetPlayerInfo(obj,&pcVar4->control,&local_48);
         if ((local_48.IKHandBone[0] == 0xfe) ||
            ((((local_48.control)->hand_ik_local_pos[0].v[0] == 0.0 &&
              ((local_48.control)->hand_ik_local_pos[0].v[1] == 0.0)) &&
@@ -1975,7 +1986,7 @@ void __thiscall CgStaticMP::GetPlayerWorldIkStatus(CgStaticMP *this,int param_1,
         else {
           bVar2 = true;
         }
-        (*param_2)[0] = bVar2;
+        (*outWorldIKEnabled)[0] = bVar2;
         if ((local_48.IKHandBone[1] == 0xfe) ||
            ((((local_48.control)->hand_ik_local_pos[1].v[0] == 0.0 &&
              (*(float *)((longlong)(local_48.control)->hand_ik_local_pos + 0x10) == 0.0)) &&
@@ -1985,7 +1996,7 @@ void __thiscall CgStaticMP::GetPlayerWorldIkStatus(CgStaticMP *this,int param_1,
         else {
           bVar2 = true;
         }
-        (*param_2)[1] = bVar2;
+        (*outWorldIKEnabled)[1] = bVar2;
       }
     }
   }

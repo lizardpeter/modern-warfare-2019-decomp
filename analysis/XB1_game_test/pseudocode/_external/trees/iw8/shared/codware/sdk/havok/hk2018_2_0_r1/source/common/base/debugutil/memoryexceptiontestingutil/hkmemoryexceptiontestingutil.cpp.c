@@ -3,10 +3,10 @@
 // 142C121A0  hkSetOutOfMemoryState  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/debugutil/memoryexceptiontestingutil/hkmemoryexceptiontestingutil.cpp:19)
 // global hkOutOfMemoryState 1564af518 HighGlobal MemoryState (4)
 
-void __cdecl hkSetOutOfMemoryState(MemoryState param_1)
+void __cdecl hkSetOutOfMemoryState(MemoryState state)
 
 {
-  hkOutOfMemoryState = param_1;
+  hkOutOfMemoryState = state;
   return;
 }
 
@@ -186,10 +186,10 @@ void __thiscall hkMemoryExceptionTestingUtil::endFrameImpl(hkMemoryExceptionTest
 
 void __thiscall
 hkMemoryExceptionTestingUtil::allowMemoryExceptionsImpl
-          (hkMemoryExceptionTestingUtil *this,bool param_1)
+          (hkMemoryExceptionTestingUtil *this,bool allowMemExceptions)
 
 {
-  this->m_allowMemoryExceptions = param_1;
+  this->m_allowMemoryExceptions = allowMemExceptions;
   return;
 }
 
@@ -197,7 +197,7 @@ hkMemoryExceptionTestingUtil::allowMemoryExceptionsImpl
 // 142C121B0  isMemoryAvailableImpl  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/debugutil/memoryexceptiontestingutil/hkmemoryexceptiontestingutil.cpp:86)
 
 bool __thiscall
-hkMemoryExceptionTestingUtil::isMemoryAvailableImpl(hkMemoryExceptionTestingUtil *this,int param_1)
+hkMemoryExceptionTestingUtil::isMemoryAvailableImpl(hkMemoryExceptionTestingUtil *this,int id)
 
 {
   int iVar1;
@@ -208,10 +208,10 @@ hkMemoryExceptionTestingUtil::isMemoryAvailableImpl(hkMemoryExceptionTestingUtil
        (((iVar1 != (iVar1 / 3 + (iVar1 >> 0x1f) +
                    (int)(((longlong)iVar1 / 3 + ((longlong)iVar1 >> 0x3f) & 0xffffffffU) >> 0x1f)) *
                    3 || (this->m_allowMemoryExceptions == false)) ||
-        (this->m_wasCheckIdThrown[param_1] != false)))) {
+        (this->m_wasCheckIdThrown[id] != false)))) {
       return true;
     }
-    this->m_wasCheckIdThrown[param_1] = true;
+    this->m_wasCheckIdThrown[id] = true;
     this->m_outOfMemory = true;
   }
   return false;

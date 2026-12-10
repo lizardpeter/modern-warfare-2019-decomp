@@ -33,8 +33,8 @@
 
 void __cdecl
 RBT_Fidelity_FX_Sharpening
-          (ComputeCmdBufState *param_1,GfxTaskInfo *param_2,GfxViewInfo *param_3,
-          GfxBackEndData *param_4)
+          (ComputeCmdBufState *computeState,GfxTaskInfo *taskInfo,GfxViewInfo *viewInfo,
+          GfxBackEndData *data)
 
 {
   uint uVar1;
@@ -59,8 +59,8 @@ RBT_Fidelity_FX_Sharpening
   float fStack_50;
   undefined4 uStack_4c;
   
-  pRVar5 = R_RT_Handle::GetSurface(param_2->attachments);
-  pRVar6 = R_RT_Handle::GetSurface(param_2->attachments + 1);
+  pRVar5 = R_RT_Handle::GetSurface(taskInfo->attachments);
+  pRVar6 = R_RT_Handle::GetSurface(taskInfo->attachments + 1);
   pdVar3 = DVARFLT_r_casStrength;
   if (DVARFLT_r_casStrength == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -98,7 +98,7 @@ RBT_Fidelity_FX_Sharpening
     fStack_50 = fVar10 * 8.0 * fStack_50;
     iStack_54 = (((uint)fStack_58 & 0x7fffff) >> ((&DAT_1450882b0)[(uint)fStack_58 >> 0x17] & 0x1f))
                 + (uint)(&DAT_145087de0)[(uint)fStack_58 >> 0x17] + (uint)DAT_145087de0 * 0x10000;
-    pGVar7 = R_BeginComputeConstants(&local_78,param_1,0,0x20);
+    pGVar7 = R_BeginComputeConstants(&local_78,computeState,0,0x20);
     local_88.bufferData = pGVar7->bufferData;
     local_88.bufferSize = pGVar7->bufferSize;
     local_88._12_4_ = *(undefined4 *)&pGVar7->field_0xc;
@@ -106,13 +106,13 @@ RBT_Fidelity_FX_Sharpening
     *(ulonglong *)((longlong)local_88.bufferData + 8) = CONCAT44(fStack_5c,fStack_60);
     *(ulonglong *)((longlong)local_88.bufferData + 0x10) = CONCAT44(iStack_54,fStack_58);
     *(ulonglong *)((longlong)local_88.bufferData + 0x18) = CONCAT44(uStack_4c,fStack_50);
-    R_EndComputeConstants(param_1,&local_88);
+    R_EndComputeConstants(computeState,&local_88);
     local_res10 = R_Texture_GetResident((pRVar5->m_image).m_base.textureId);
-    R_SetComputeTextures(param_1,0,1,&local_res10);
+    R_SetComputeTextures(computeState,0,1,&local_res10);
     local_res10 = R_Texture_GetResident((pRVar6->m_image).m_base.textureId);
-    R_SetComputeRWTextures(param_1,1,1,&local_res10);
-    R_SetComputeShader(param_1,rgp.fidelityFXSharpening);
-    R_Dispatch(param_1,(pRVar5->m_image).m_base.width + 0xf >> 4,
+    R_SetComputeRWTextures(computeState,1,1,&local_res10);
+    R_SetComputeShader(computeState,rgp.fidelityFXSharpening);
+    R_Dispatch(computeState,(pRVar5->m_image).m_base.width + 0xf >> 4,
                (pRVar5->m_image).m_base.height + 0xf >> 4,1);
     return;
   }
@@ -172,9 +172,9 @@ R_RT_Surface * __thiscall R_RT_Handle::GetSurface(R_RT_Handle *this)
 
 // 140AA5A80  CasSupportScaling  (<external>/workspace/iw8/game/share/raw/shaders/lib/fidelity_fx/ffx_cas.h:372)
 
-uint __cdecl CasSupportScaling(float param_1,float param_2,float param_3,float param_4)
+uint __cdecl CasSupportScaling(float outX,float outY,float inX,float inY)
 
 {
-  return (uint)((param_1 * param_2) / (param_3 * param_4) <= 4.0);
+  return (uint)((outX * outY) / (inX * inY) <= 4.0);
 }
 

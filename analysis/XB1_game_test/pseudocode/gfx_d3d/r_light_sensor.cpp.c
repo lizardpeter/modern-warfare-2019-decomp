@@ -11,12 +11,12 @@
 void __cdecl R_InitLightSensor(void)
 
 {
-  void *pvVar1;
-  GfxImage *pGVar2;
-  GfxWrappedBuffer *pGVar3;
-  uint uVar4;
-  char *pcVar5;
-  char *pcVar6;
+  void *initialData;
+  GfxImage *image;
+  GfxWrappedBuffer *buffer;
+  uint uVar1;
+  char *pcVar2;
+  char *pcVar3;
   GfxBufferCreationContext local_a8;
   undefined4 local_98;
   undefined4 uStack_94;
@@ -33,20 +33,21 @@ void __cdecl R_InitLightSensor(void)
   Image_SetupParams local_58;
   
   memset(&s_lightSensor,0,0xa5c0);
-  uVar4 = 0;
-  pGVar3 = &s_lightSensor.context[0].lightSensorInputBuffer;
-  pcVar5 = "";
-  pcVar6 = "lightSensorInput";
+  uVar1 = 0;
+  buffer = &s_lightSensor.context[0].lightSensorInputBuffer;
+  pcVar2 = "";
+  pcVar3 = "lightSensorInput";
   do {
-    local_a8.zoneName = pcVar5;
-    local_a8.objectName = pcVar6;
-    pvVar1 = R_AllocGfxBufferMemory(0x4000,&local_a8);
-    pGVar3[-1].data = pvVar1;
+    local_a8.zoneName = pcVar2;
+    local_a8.objectName = pcVar3;
+    initialData = R_AllocGfxBufferMemory(0x4000,&local_a8);
+    buffer[-1].data = initialData;
     R_CreateGfxWrappedBuffer
-              (pGVar3,GfxWrappedBuffer_Raw,0x10,0x400,GFX_DATA_FORMAT_R32_UINT,10,
-               D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,pvVar1,"lightSensorInputBuffer");
-    pGVar2 = Image_AllocProg((char)uVar4 + IMAGE_PROG_LIGHTSENSOR_OUTPUT_0,IMG_CATEGORY_RAW,
-                             TS_FUNCTION);
+              (buffer,GfxWrappedBuffer_Raw,0x10,0x400,GFX_DATA_FORMAT_R32_UINT,10,
+               D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,initialData,"lightSensorInputBuffer")
+    ;
+    image = Image_AllocProg((char)uVar1 + IMAGE_PROG_LIGHTSENSOR_OUTPUT_0,IMG_CATEGORY_RAW,
+                            TS_FUNCTION);
     auStack_70 = (undefined1  [16])0x0;
     uStack_90 = 1;
     uStack_8c = 1;
@@ -70,11 +71,11 @@ void __cdecl R_InitLightSensor(void)
     local_58.customAllocFunc = (_func___cdecl_void_ptr_ulong64_ulong64_void_ptr *)0x0;
     local_58.customAllocUserData = (void *)0x0;
     local_58.customLayout = (XG_RESOURCE_LAYOUT *)0x0;
-    pGVar3[1]._padding_ = (longlong)pGVar2;
-    Image_Setup(pGVar2,&local_58);
-    uVar4 = uVar4 + 1;
-    pGVar3 = pGVar3 + 0x20a;
-  } while (uVar4 < 2);
+    buffer[1]._padding_ = (longlong)image;
+    Image_Setup(image,&local_58);
+    uVar1 = uVar1 + 1;
+    buffer = buffer + 0x20a;
+  } while (uVar1 < 2);
   return;
 }
 
@@ -196,7 +197,8 @@ void __cdecl R_LightSensor_ToggleFrame(void)
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 int __cdecl
-R_AllocLightSensors(uint param_1,vec3_t *param_2,uint param_3,float param_4,vec3_t *param_5)
+R_AllocLightSensors(uint entityID,vec3_t *samplePos,uint samplePosCount,float pointSize,
+                   vec3_t *sampleNml)
 
 {
   long *plVar1;
@@ -216,18 +218,18 @@ R_AllocLightSensors(uint param_1,vec3_t *param_2,uint param_3,float param_4,vec3
   undefined1 auVar15 [16];
   undefined1 auVar16 [16];
   
-  uVar13 = (ulonglong)param_3;
+  uVar13 = (ulonglong)samplePosCount;
   if (frontEndDataOut == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light_sensor.cpp",0xe9,
                        ASSERT_TYPE_ASSERT,"(frontEndDataOut)","%s");
   }
-  if (0x40 < param_3) {
+  if (0x40 < samplePosCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light_sensor.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"(samplePosCount <= 64)","%s");
   }
-  if (param_3 == 0) {
+  if (samplePosCount == 0) {
     iVar7 = 0;
   }
   else {
@@ -244,19 +246,19 @@ R_AllocLightSensors(uint param_1,vec3_t *param_2,uint param_3,float param_4,vec3
     *plVar1 = *plVar1 + 1;
     UNLOCK();
     if (iVar7 < 0x10) {
-      pGVar10->entityArray[iVar7].entityID = param_1;
-      pGVar10->entityArray[iVar7].posCount = param_3;
-      if (param_3 != 0) {
+      pGVar10->entityArray[iVar7].entityID = entityID;
+      pGVar10->entityArray[iVar7].posCount = samplePosCount;
+      if (samplePosCount != 0) {
         p_Var12 = &pGVar10->entityArray[iVar7].position[0].v;
         auVar14._0_12_ = ZEXT812(0);
         auVar14._12_4_ = 0;
         auVar15._4_8_ = auVar14._4_8_;
-        auVar15._0_4_ = param_4 + 0.5;
+        auVar15._0_4_ = pointSize + 0.5;
         auVar15._12_4_ = 0;
-        if (param_5 == (vec3_t *)0x0) {
+        if (sampleNml == (vec3_t *)0x0) {
           auVar14 = vroundss_avx(auVar14,auVar15,1);
           iVar7 = (int)auVar14._0_4_;
-          pfVar9 = param_2->v + 1;
+          pfVar9 = samplePos->v + 1;
           if (0xff < iVar7) {
             iVar7 = 0xff;
           }
@@ -281,11 +283,11 @@ R_AllocLightSensors(uint param_1,vec3_t *param_2,uint param_3,float param_4,vec3
           if (0xff < (int)auVar14._0_4_) {
             iVar7 = 0xff;
           }
-          pfVar9 = param_5->v + 2;
+          pfVar9 = sampleNml->v + 2;
           if (iVar7 < 0) {
             iVar7 = 0;
           }
-          lVar11 = (longlong)param_2 - (longlong)param_5;
+          lVar11 = (longlong)samplePos - (longlong)sampleNml;
           do {
             auVar14 = vinsertps_avx(ZEXT416(*(uint *)((longlong)pfVar9 + lVar11 + -8)),
                                     ZEXT416(*(uint *)((longlong)pfVar9 + lVar11 + -4)),0x10);
@@ -356,7 +358,7 @@ R_AllocLightSensors(uint param_1,vec3_t *param_2,uint param_3,float param_4,vec3
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-int __cdecl R_LightSensor_Query(GfxLightSensorResult *param_1)
+int __cdecl R_LightSensor_Query(GfxLightSensorResult *lightSensorOut)
 
 {
   uint uVar1;
@@ -375,17 +377,17 @@ int __cdecl R_LightSensor_Query(GfxLightSensorResult *param_1)
   }
   uVar1 = frontEndDataOut->frameCount;
   iVar2 = *(int *)(s_lightSensor.result + uVar4);
-  *(int *)param_1 = iVar2;
+  *(int *)lightSensorOut = iVar2;
   iVar3 = *(int *)&s_lightSensor.result[uVar4].field_0x4;
-  *(int *)&param_1->field_0x4 = iVar3;
+  *(int *)&lightSensorOut->field_0x4 = iVar3;
   if (iVar3 != 0) {
-    memcpy(&param_1->field_0x8,&s_lightSensor.result[uVar4].field_0x8,
+    memcpy(&lightSensorOut->field_0x8,&s_lightSensor.result[uVar4].field_0x8,
            (ulonglong)*(uint *)&s_lightSensor.result[uVar4].field_0x4 * 0xc);
   }
   iVar3 = *(int *)&s_lightSensor.result[uVar4].field_0xc8;
-  *(int *)&param_1->field_0xc8 = iVar3;
+  *(int *)&lightSensorOut->field_0xc8 = iVar3;
   if (iVar3 != 0) {
-    memcpy(param_1->sampleLuminance,s_lightSensor.result[uVar4].sampleLuminance,
+    memcpy(lightSensorOut->sampleLuminance,s_lightSensor.result[uVar4].sampleLuminance,
            (ulonglong)*(uint *)&s_lightSensor.result[uVar4].field_0xc8 << 2);
   }
   return (int)((uVar1 - iVar2) - 1 < 4);
@@ -411,7 +413,7 @@ int __cdecl R_LightSensor_Query(GfxLightSensorResult *param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-int __cdecl R_LightSensor_QueryEntity(uint param_1,GfxLightSensorEntityResult *param_2)
+int __cdecl R_LightSensor_QueryEntity(uint entityID,GfxLightSensorEntityResult *lightSensorOut)
 
 {
   uint uVar1;
@@ -439,12 +441,12 @@ int __cdecl R_LightSensor_QueryEntity(uint param_1,GfxLightSensorEntityResult *p
   if (uVar2 != 0) {
     puVar7 = (uint *)&s_lightSensor.result[uVar5].field_0x8;
     do {
-      if (*puVar7 == param_1) {
-        param_2->frameCount = uVar1;
+      if (*puVar7 == entityID) {
+        lightSensorOut->frameCount = uVar1;
         uVar2 = *(uint *)(uVar5 * 0x10cc + 0x151b53e68 + uVar6 * 0xc);
-        param_2->sampleCount = uVar2;
+        lightSensorOut->sampleCount = uVar2;
         if (uVar2 != 0) {
-          memcpy(param_2->sampleLuminance,
+          memcpy(lightSensorOut->sampleLuminance,
                  (void *)(uVar5 * 0x10cc + 0x151b53f24 + (ulonglong)puVar7[1] * 4),
                  (ulonglong)puVar7[2] << 2);
           return (uint)((uVar3 - uVar1) - 1 < 4);
@@ -458,8 +460,8 @@ int __cdecl R_LightSensor_QueryEntity(uint param_1,GfxLightSensorEntityResult *p
       puVar7 = puVar7 + 3;
     } while (uVar4 < uVar2);
   }
-  param_2->frameCount = 0;
-  param_2->sampleCount = 0;
+  lightSensorOut->frameCount = 0;
+  lightSensorOut->sampleCount = 0;
   return 0;
 }
 
@@ -482,7 +484,7 @@ int __cdecl R_LightSensor_QueryEntity(uint param_1,GfxLightSensorEntityResult *p
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_ReadLightSensors(ComputeCmdBufState *param_1,GfxBackEndData *param_2,uint param_3)
+void __cdecl R_ReadLightSensors(ComputeCmdBufState *computeState,GfxBackEndData *data,uint readSlot)
 
 {
   ushort uVar1;
@@ -498,9 +500,10 @@ void __cdecl R_ReadLightSensors(ComputeCmdBufState *param_1,GfxBackEndData *para
   ulonglong uVar11;
   uint uVar12;
   
-  if ((s_lightSensor.pending[param_3].inputSampleCount != 0) &&
-     (s_lightSensor.context[param_3].frameCount - s_lightSensor.pending[param_3].frameCount == 2)) {
-    pGVar3 = s_lightSensor.context[param_3].lightSensorOutput;
+  if ((s_lightSensor.pending[readSlot].inputSampleCount != 0) &&
+     (s_lightSensor.context[readSlot].frameCount - s_lightSensor.pending[readSlot].frameCount == 2))
+  {
+    pGVar3 = s_lightSensor.context[readSlot].lightSensorOutput;
     uVar7 = (ulonglong)(s_lightSensor.feedbackSlot + 1U & 1);
     if (pGVar3 == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -512,7 +515,7 @@ void __cdecl R_ReadLightSensors(ComputeCmdBufState *param_1,GfxBackEndData *para
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_image_db.h",0x218,
                          ASSERT_TYPE_ASSERT,"(!R_IsStreamedImage( image ))","%s");
     }
-    pGVar4 = s_lightSensor.context[param_3].lightSensorOutput;
+    pGVar4 = s_lightSensor.context[readSlot].lightSensorOutput;
     puVar5 = (pGVar3->pixels).residentData;
     uVar1 = pGVar4->height;
     uVar2 = pGVar4->totalSize;
@@ -521,7 +524,7 @@ void __cdecl R_ReadLightSensors(ComputeCmdBufState *param_1,GfxBackEndData *para
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light_sensor.cpp",0x19a,
                          ASSERT_TYPE_ASSERT,"(results)","%s");
     }
-    uVar6 = s_lightSensor.pending[param_3].inputSampleCount;
+    uVar6 = s_lightSensor.pending[readSlot].inputSampleCount;
     uVar9 = 0;
     uVar8 = 0;
     uVar12 = uVar6 + 0x3f >> 6;
@@ -539,19 +542,19 @@ void __cdecl R_ReadLightSensors(ComputeCmdBufState *param_1,GfxBackEndData *para
         uVar9 = (ulonglong)uVar8;
         uVar11 = (ulonglong)(iVar10 + 1U);
       } while (iVar10 + 1U < uVar12);
-      uVar6 = s_lightSensor.pending[param_3].inputSampleCount;
+      uVar6 = s_lightSensor.pending[readSlot].inputSampleCount;
     }
     if (uVar8 != uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light_sensor.cpp",0x1aa,
                          ASSERT_TYPE_ASSERT,"(samplesRead == pending->inputSampleCount)","%s");
     }
-    *(uint *)(s_lightSensor.result + uVar7) = s_lightSensor.pending[param_3].frameCount;
+    *(uint *)(s_lightSensor.result + uVar7) = s_lightSensor.pending[readSlot].frameCount;
     *(uint *)&s_lightSensor.result[uVar7].field_0xc8 =
-         s_lightSensor.pending[param_3].inputSampleCount;
-    *(uint *)&s_lightSensor.result[uVar7].field_0x4 = s_lightSensor.pending[param_3].entityCount;
-    memcpy(&s_lightSensor.result[uVar7].field_0x8,s_lightSensor.pending[param_3].entity,
-           (ulonglong)s_lightSensor.pending[param_3].entityCount * 0xc);
+         s_lightSensor.pending[readSlot].inputSampleCount;
+    *(uint *)&s_lightSensor.result[uVar7].field_0x4 = s_lightSensor.pending[readSlot].entityCount;
+    memcpy(&s_lightSensor.result[uVar7].field_0x8,s_lightSensor.pending[readSlot].entity,
+           (ulonglong)s_lightSensor.pending[readSlot].entityCount * 0xc);
     LOCK();
     s_lightSensor.feedbackSlot = s_lightSensor.feedbackSlot + 1;
     UNLOCK();
@@ -579,7 +582,7 @@ void __cdecl R_ReadLightSensors(ComputeCmdBufState *param_1,GfxBackEndData *para
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_BuildLightSensorSamples(GfxBackEndData *param_1,uint param_2)
+void __cdecl R_BuildLightSensorSamples(GfxBackEndData *data,uint writeSlot)
 
 {
   uint *puVar1;
@@ -593,22 +596,22 @@ void __cdecl R_BuildLightSensorSamples(GfxBackEndData *param_1,uint param_2)
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_4068;
   iVar4 = 0;
-  s_lightSensor.pending[param_2].frameCount = s_lightSensor.context[param_2].frameCount;
-  s_lightSensor.pending[param_2].entityCount = s_lightSensor.context[param_2].entityCount;
-  s_lightSensor.pending[param_2].inputSampleCount = 0;
-  if (0 < s_lightSensor.context[param_2].entityCount) {
-    puVar3 = &s_lightSensor.context[param_2].entityArray[0].posCount;
-    puVar5 = &s_lightSensor.pending[param_2].entity[0].sampleCount;
+  s_lightSensor.pending[writeSlot].frameCount = s_lightSensor.context[writeSlot].frameCount;
+  s_lightSensor.pending[writeSlot].entityCount = s_lightSensor.context[writeSlot].entityCount;
+  s_lightSensor.pending[writeSlot].inputSampleCount = 0;
+  if (0 < s_lightSensor.context[writeSlot].entityCount) {
+    puVar3 = &s_lightSensor.context[writeSlot].entityArray[0].posCount;
+    puVar5 = &s_lightSensor.pending[writeSlot].entity[0].sampleCount;
     do {
-      memcpy(local_4038 + (ulonglong)s_lightSensor.pending[param_2].inputSampleCount * 0x10,
+      memcpy(local_4038 + (ulonglong)s_lightSensor.pending[writeSlot].inputSampleCount * 0x10,
              (float4 *)(puVar3 + 3),(ulonglong)*puVar3 << 4);
       ((GfxLightSensorResultEntityMapping *)(puVar5 + -2))->entityID =
            ((GfxLightSensorSamples *)(puVar3 + -1))->entityID;
       *puVar5 = *puVar3;
-      puVar5[-1] = s_lightSensor.pending[param_2].inputSampleCount;
-      puVar1 = &s_lightSensor.pending[param_2].inputSampleCount;
+      puVar5[-1] = s_lightSensor.pending[writeSlot].inputSampleCount;
+      puVar1 = &s_lightSensor.pending[writeSlot].inputSampleCount;
       *puVar1 = *puVar1 + *puVar3;
-      if (0x3ff < s_lightSensor.pending[param_2].inputSampleCount) {
+      if (0x3ff < s_lightSensor.pending[writeSlot].inputSampleCount) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light_sensor.cpp",0x1d7
                            ,ASSERT_TYPE_ASSERT,"(pending->inputSampleCount < 64 * 16 * ( 64 / 64 ))"
@@ -617,12 +620,12 @@ void __cdecl R_BuildLightSensorSamples(GfxBackEndData *param_1,uint param_2)
       iVar4 = iVar4 + 1;
       puVar3 = puVar3 + 0x104;
       puVar5 = puVar5 + 3;
-    } while (iVar4 < s_lightSensor.context[param_2].entityCount);
+    } while (iVar4 < s_lightSensor.context[writeSlot].entityCount);
   }
-  uVar2 = s_lightSensor.pending[param_2].inputSampleCount;
+  uVar2 = s_lightSensor.pending[writeSlot].inputSampleCount;
   if (uVar2 != 0) {
     R_UpdateGfxWrappedBuffer
-              (&s_lightSensor.context[param_2].lightSensorInputBuffer,local_4038,uVar2 << 4);
+              (&s_lightSensor.context[writeSlot].lightSensorInputBuffer,local_4038,uVar2 << 4);
   }
   return;
 }
@@ -644,15 +647,15 @@ void __cdecl R_BuildLightSensorSamples(GfxBackEndData *param_1,uint param_2)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-GfxGpuLightGrid * __cdecl R_LightSensor_GetBestLightGrid(GfxBackEndData *param_1)
+GfxGpuLightGrid * __cdecl R_LightSensor_GetBestLightGrid(GfxBackEndData *data)
 
 {
   int iVar1;
   GfxGpuLightGrid **ppGVar2;
   
-  iVar1 = R_GetNumActiveLightGrids(param_1);
+  iVar1 = R_GetNumActiveLightGrids(data);
   if (0 < iVar1) {
-    ppGVar2 = R_GetActiveLightGridsList(param_1);
+    ppGVar2 = R_GetActiveLightGridsList(data);
     return *ppGVar2;
   }
   return (GfxGpuLightGrid *)0x0;
@@ -691,17 +694,18 @@ GfxGpuLightGrid * __cdecl R_LightSensor_GetBestLightGrid(GfxBackEndData *param_1
 
 void __cdecl
 R_SubmitLightSensorSamples
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,uint param_4,
-          GfxImage *param_5,GfxImage *param_6,GfxImage *param_7,GfxImage *param_8)
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxBackEndData *data,uint slot,
+          GfxImage *sunShadowImage,GfxImage *translucentSunShadowImage,
+          GfxImage *translucentSunShadowMaskImage,GfxImage *spotshadowsArrayImage)
 
 {
-  GfxBackEndData *pGVar1;
-  GfxGpuLightGrid *pGVar2;
-  bool bVar3;
-  int iVar4;
-  GfxWrappedBuffer *pGVar5;
-  GfxGpuLightGrid **ppGVar6;
-  GfxGpuLightGridZone *pGVar7;
+  GfxBackEndData *data_00;
+  GfxGpuLightGrid *gpuLightGrid;
+  bool bVar1;
+  int iVar2;
+  GfxWrappedBuffer *pGVar3;
+  GfxGpuLightGrid **ppGVar4;
+  GfxGpuLightGridZone *pGVar5;
   undefined1 auStackY_118 [32];
   GfxImage *local_d8;
   undefined8 uStack_d0;
@@ -719,74 +723,73 @@ R_SubmitLightSensorSamples
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_118;
-  local_d8 = param_7;
-  if (s_lightSensor.pending[param_4].inputSampleCount != 0) {
-    bVar3 = R_DeferredLighting_SetupSharedInputCustom(param_1,param_2,param_8);
-    if (bVar3) {
+  local_d8 = translucentSunShadowMaskImage;
+  if (s_lightSensor.pending[slot].inputSampleCount != 0) {
+    bVar1 = R_DeferredLighting_SetupSharedInputCustom(computeState,viewInfo,spotshadowsArrayImage);
+    if (bVar1) {
       R_DeferredLighting_SetupOverlappingInputCustom
-                (param_1,param_2,EFFECT_LIGHTING_LIGHTMAP_GENERATE_OUT_OF_FRUSTUM,param_5,param_6,
-                 local_d8,(GfxWrappedBuffer *)0x0);
-      local_d8 = (GfxImage *)param_3->globalSceneConstantBuffer->_padding_;
-      R_SetComputeConstantBuffers(param_1,7,1,(ID3D12Resource **)&local_d8);
-      pGVar5 = R_GetFallbackProbe();
+                (computeState,viewInfo,EFFECT_LIGHTING_LIGHTMAP_GENERATE_OUT_OF_FRUSTUM,
+                 sunShadowImage,translucentSunShadowImage,local_d8,(GfxWrappedBuffer *)0x0);
+      local_d8 = (GfxImage *)data->globalSceneConstantBuffer->_padding_;
+      R_SetComputeConstantBuffers(computeState,7,1,(ID3D12Resource **)&local_d8);
+      pGVar3 = R_GetFallbackProbe();
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,pGVar5,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
-                 D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_FlushResourceTransitions((CmdBufState *)param_1);
-      local_d8 = (GfxImage *)&s_lightSensor.context[param_4].lightSensorInputBuffer._padding_;
-      R_SetComputeViews(param_1,0x1c,1,(GfxShaderBufferView **)&local_d8);
-      pGVar5 = R_GetFallbackProbe();
-      local_d8 = (GfxImage *)&pGVar5->_padding_;
-      R_SetComputeViews(param_1,0x1e,1,(GfxShaderBufferView **)&local_d8);
+                ((CmdBufState *)computeState,pGVar3,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS
+                 ,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+      R_FlushResourceTransitions((CmdBufState *)computeState);
+      local_d8 = (GfxImage *)&s_lightSensor.context[slot].lightSensorInputBuffer._padding_;
+      R_SetComputeViews(computeState,0x1c,1,(GfxShaderBufferView **)&local_d8);
+      pGVar3 = R_GetFallbackProbe();
+      local_d8 = (GfxImage *)&pGVar3->_padding_;
+      R_SetComputeViews(computeState,0x1e,1,(GfxShaderBufferView **)&local_d8);
       local_d8 = (GfxImage *)
-                 R_Texture_GetResident
-                           ((s_lightSensor.context[param_4].lightSensorOutput)->textureId);
-      R_SetComputeRWTextures(param_1,0,1,(GfxTexture **)&local_d8);
+                 R_Texture_GetResident((s_lightSensor.context[slot].lightSensorOutput)->textureId);
+      R_SetComputeRWTextures(computeState,0,1,(GfxTexture **)&local_d8);
       local_d8 = (GfxImage *)0x3f8000003f800000;
       uStack_d0 = 0x3f8000003f800000;
-      R_UploadAndSetComputeConstants(param_1,0,&local_d8,0x10,(void *)0x0);
-      local_78 = *(undefined8 *)((longlong)&param_2->field0_0x0 + 0xa0);
-      uStack_70 = *(undefined8 *)((longlong)&param_2->field0_0x0 + 0xa8);
-      uStack_68 = *(undefined8 *)((longlong)&param_2->field0_0x0 + 0xb0);
-      uStack_60 = *(undefined8 *)((longlong)&param_2->field0_0x0 + 0xb8);
-      local_c8[0] = s_lightSensor.pending[param_4].inputSampleCount;
+      R_UploadAndSetComputeConstants(computeState,0,&local_d8,0x10,(void *)0x0);
+      local_78 = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0xa0);
+      uStack_70 = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0xa8);
+      uStack_68 = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0xb0);
+      uStack_60 = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0xb8);
+      local_c8[0] = s_lightSensor.pending[slot].inputSampleCount;
       local_c8[1] = 0;
       local_c8[2] = 0;
-      local_98 = *(undefined8 *)((longlong)&param_2->field0_0x0 + 0x80);
-      uStack_90 = *(undefined8 *)((longlong)&param_2->field0_0x0 + 0x88);
-      uStack_88 = *(undefined8 *)((longlong)&param_2->field0_0x0 + 0x90);
-      uStack_80 = *(undefined8 *)((longlong)&param_2->field0_0x0 + 0x98);
+      local_98 = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x80);
+      uStack_90 = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x88);
+      uStack_88 = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x90);
+      uStack_80 = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x98);
       local_a8 = 0;
       local_a0 = 0;
-      bVar3 = RB_GpuLightGrid_DataAvailable(param_2);
-      if (bVar3) {
-        pGVar1 = (param_2->input).data;
-        iVar4 = R_GetNumActiveLightGrids(pGVar1);
-        if (0 < iVar4) {
-          ppGVar6 = R_GetActiveLightGridsList(pGVar1);
-          pGVar2 = *ppGVar6;
-          if (pGVar2 != (GfxGpuLightGrid *)0x0) {
-            pGVar7 = pGVar2->zones + (param_2->input).voxelTreeZoneIndex;
-            if (pGVar7 != (GfxGpuLightGridZone *)0x0) {
-              local_a8._0_4_ = pGVar7->firstTetrahedron;
-              local_a8._4_4_ = pGVar7->firstVoxelTetrahedronIndex;
-              local_a0 = pGVar7->voxelTetrahedronInternalNodeShift;
+      bVar1 = RB_GpuLightGrid_DataAvailable(viewInfo);
+      if (bVar1) {
+        data_00 = (viewInfo->input).data;
+        iVar2 = R_GetNumActiveLightGrids(data_00);
+        if (0 < iVar2) {
+          ppGVar4 = R_GetActiveLightGridsList(data_00);
+          gpuLightGrid = *ppGVar4;
+          if (gpuLightGrid != (GfxGpuLightGrid *)0x0) {
+            pGVar5 = gpuLightGrid->zones + (viewInfo->input).voxelTreeZoneIndex;
+            if (pGVar5 != (GfxGpuLightGridZone *)0x0) {
+              local_a8._0_4_ = pGVar5->firstTetrahedron;
+              local_a8._4_4_ = pGVar5->firstVoxelTetrahedronIndex;
+              local_a0 = pGVar5->voxelTetrahedronInternalNodeShift;
             }
-            RB_GpuLightGrid_SetResouces(param_1,&param_2->input,pGVar2);
+            RB_GpuLightGrid_SetResouces(computeState,&viewInfo->input,gpuLightGrid);
           }
         }
       }
-      R_UploadAndSetComputeConstants(param_1,1,local_c8,0x70,(void *)0x0);
+      R_UploadAndSetComputeConstants(computeState,1,local_c8,0x70,(void *)0x0);
       if (rgp.lightSensorShader[rg.lightSensorMode] == (ComputeShader *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light_sensor.cpp",0x232
                            ,ASSERT_TYPE_ASSERT,"(rgp.lightSensorShader[mode])","%s");
       }
-      R_SetComputeShader(param_1,rgp.lightSensorShader[rg.lightSensorMode]);
-      R_Dispatch(param_1,1,s_lightSensor.pending[param_4].inputSampleCount + 0x3f >> 6,1);
-      pGVar5 = R_GetFallbackProbe();
+      R_SetComputeShader(computeState,rgp.lightSensorShader[rg.lightSensorMode]);
+      R_Dispatch(computeState,1,s_lightSensor.pending[slot].inputSampleCount + 0x3f >> 6,1);
+      pGVar3 = R_GetFallbackProbe();
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,pGVar5,0xffffffff,
+                ((CmdBufState *)computeState,pGVar3,0xffffffff,
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
     }
@@ -813,21 +816,24 @@ R_SubmitLightSensorSamples
 
 void __cdecl
 R_LightSensor_Process
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3,
-          GfxImage *param_4,GfxImage *param_5,GfxImage *param_6,GfxImage *param_7)
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxBackEndData *data,
+          GfxImage *sunShadowImage,GfxImage *translucentSunShadowImage,
+          GfxImage *translucentSunShadowMaskImage,GfxImage *spotshadowsArrayImage)
 
 {
-  uint uVar1;
+  uint readSlot;
   
-  uVar1 = param_3->frameCount & 1;
-  if (s_lightSensor.context[uVar1].frameCount != param_3->frameCount) {
+  readSlot = data->frameCount & 1;
+  if (s_lightSensor.context[readSlot].frameCount != data->frameCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_light_sensor.cpp",600,
                        ASSERT_TYPE_ASSERT,"(context->frameCount == data->frameCount)","%s");
   }
-  R_ReadLightSensors(param_1,param_3,uVar1);
-  R_BuildLightSensorSamples(param_3,uVar1);
-  R_SubmitLightSensorSamples(param_1,param_2,param_3,uVar1,param_4,param_5,param_6,param_7);
+  R_ReadLightSensors(computeState,data,readSlot);
+  R_BuildLightSensorSamples(data,readSlot);
+  R_SubmitLightSensorSamples
+            (computeState,viewInfo,data,readSlot,sunShadowImage,translucentSunShadowImage,
+             translucentSunShadowMaskImage,spotshadowsArrayImage);
   return;
 }
 
@@ -862,26 +868,26 @@ R_LightSensor_Process
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-RB_LightSensor_Process(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackEndData *param_3)
+RB_LightSensor_Process(ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,GfxBackEndData *data)
 
 {
   uint *puVar1;
-  GfxImage *pGVar2;
-  longlong lVar3;
-  GfxImage *pGVar4;
-  R_RT_Surface *pRVar5;
-  GfxImage *pGVar6;
-  GfxImage *pGVar7;
-  uint uVar8;
+  GfxImage *translucentSunShadowMaskImage;
+  longlong lVar2;
+  GfxImage *spotshadowsArrayImage;
+  R_RT_Surface *pRVar3;
+  GfxImage *translucentSunShadowImage;
+  GfxImage *sunShadowImage;
+  uint readSlot;
   R_RT_Handle local_48;
   
-  pGVar7 = rgp.blackShadowImage;
-  if ((param_2->viewportFeatures).m_useSunShadows != 0) {
-    lVar3 = 0x3280;
-    if (1 < (param_3->sunShadow).opaqueCascadeCount) {
-      lVar3 = 0x32a0;
+  sunShadowImage = rgp.blackShadowImage;
+  if ((viewInfo->viewportFeatures).m_useSunShadows != 0) {
+    lVar2 = 0x3280;
+    if (1 < (data->sunShadow).opaqueCascadeCount) {
+      lVar2 = 0x32a0;
     }
-    puVar1 = (uint *)((longlong)&param_2->field0_0x0 + lVar3);
+    puVar1 = (uint *)((longlong)&viewInfo->field0_0x0 + lVar2);
     local_48._0_4_ = *puVar1;
     local_48._4_4_ = puVar1[1];
     local_48.m_tracking.m_allocCounter = puVar1[2];
@@ -899,26 +905,26 @@ RB_LightSensor_Process(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackE
     }
     else {
       R_RT_Handle::GetSurface(&local_48);
-      pRVar5 = R_RT_Handle::GetSurface(&local_48);
-      pGVar7 = &(pRVar5->m_image).m_base;
+      pRVar3 = R_RT_Handle::GetSurface(&local_48);
+      sunShadowImage = &(pRVar3->m_image).m_base;
     }
   }
-  pGVar6 = rgp.zeroImage;
-  if (((param_2->viewportFeatures).m_useSunShadows != 0) && (rg.useTransSunShadow != false)) {
-    local_48._0_4_ = *(undefined4 *)&(param_2->sceneRtInput).m_translucentShadowRt;
-    local_48._4_4_ = *(undefined4 *)&(param_2->sceneRtInput).m_translucentShadowRt.field_0x4;
+  translucentSunShadowImage = rgp.zeroImage;
+  if (((viewInfo->viewportFeatures).m_useSunShadows != 0) && (rg.useTransSunShadow != false)) {
+    local_48._0_4_ = *(undefined4 *)&(viewInfo->sceneRtInput).m_translucentShadowRt;
+    local_48._4_4_ = *(undefined4 *)&(viewInfo->sceneRtInput).m_translucentShadowRt.field_0x4;
     local_48.m_tracking.m_allocCounter =
-         *(uint *)&(param_2->sceneRtInput).m_translucentShadowRt.field_0x8;
+         *(uint *)&(viewInfo->sceneRtInput).m_translucentShadowRt.field_0x8;
     local_48.m_tracking._4_4_ =
-         *(undefined4 *)&(param_2->sceneRtInput).m_translucentShadowRt.field_0xc;
+         *(undefined4 *)&(viewInfo->sceneRtInput).m_translucentShadowRt.field_0xc;
     local_48.m_tracking.m_name._0_4_ =
-         *(uint *)&(param_2->sceneRtInput).m_translucentShadowRt.field_0x10;
+         *(uint *)&(viewInfo->sceneRtInput).m_translucentShadowRt.field_0x10;
     local_48.m_tracking.m_name._4_4_ =
-         *(uint *)&(param_2->sceneRtInput).m_translucentShadowRt.field_0x14;
+         *(uint *)&(viewInfo->sceneRtInput).m_translucentShadowRt.field_0x14;
     local_48.m_tracking.m_location._0_4_ =
-         *(uint *)&(param_2->sceneRtInput).m_translucentShadowRt.field_0x18;
+         *(uint *)&(viewInfo->sceneRtInput).m_translucentShadowRt.field_0x18;
     local_48.m_tracking.m_location._4_4_ =
-         *(uint *)&(param_2->sceneRtInput).m_translucentShadowRt.field_0x1c;
+         *(uint *)&(viewInfo->sceneRtInput).m_translucentShadowRt.field_0x1c;
     if ((local_48._0_4_ & 0xffff) == 0) {
       if (local_48.m_tracking.m_allocCounter != 0) {
                     /* WARNING: Subroutine does not return */
@@ -928,17 +934,19 @@ RB_LightSensor_Process(ComputeCmdBufState *param_1,GfxViewInfo *param_2,GfxBackE
     }
     else {
       R_RT_Handle::GetSurface(&local_48);
-      pRVar5 = R_RT_Handle::GetSurface(&local_48);
-      pGVar6 = &(pRVar5->m_image).m_base;
+      pRVar3 = R_RT_Handle::GetSurface(&local_48);
+      translucentSunShadowImage = &(pRVar3->m_image).m_base;
     }
   }
-  pGVar2 = rgp.blackImage;
-  pGVar4 = R_GetSpotShadowArrayImageDraw3D();
-  uVar8 = param_3->frameCount & 1;
-  if (s_lightSensor.context[uVar8].frameCount == param_3->frameCount) {
-    R_ReadLightSensors(param_1,param_3,uVar8);
-    R_BuildLightSensorSamples(param_3,uVar8);
-    R_SubmitLightSensorSamples(param_1,param_2,param_3,uVar8,pGVar7,pGVar6,pGVar2,pGVar4);
+  translucentSunShadowMaskImage = rgp.blackImage;
+  spotshadowsArrayImage = R_GetSpotShadowArrayImageDraw3D();
+  readSlot = data->frameCount & 1;
+  if (s_lightSensor.context[readSlot].frameCount == data->frameCount) {
+    R_ReadLightSensors(computeState,data,readSlot);
+    R_BuildLightSensorSamples(data,readSlot);
+    R_SubmitLightSensorSamples
+              (computeState,viewInfo,data,readSlot,sunShadowImage,translucentSunShadowImage,
+               translucentSunShadowMaskImage,spotshadowsArrayImage);
     return;
   }
                     /* WARNING: Subroutine does not return */

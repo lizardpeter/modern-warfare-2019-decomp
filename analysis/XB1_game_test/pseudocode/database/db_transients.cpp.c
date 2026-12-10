@@ -51,7 +51,7 @@ bool __cdecl DB_Transients_VerbosePrint(void)
 // global s_dbTransients 14a3bece8 HighGlobal char * (8)
 // global s_dbTransients unique:00008e00 HighGlobal uint (4)
 
-void __cdecl DB_Transients_RegisterFiles(char *param_1,TransientInfo *param_2)
+void __cdecl DB_Transients_RegisterFiles(char *name,TransientInfo *transientInfo)
 
 {
   uchar uVar1;
@@ -64,12 +64,12 @@ void __cdecl DB_Transients_RegisterFiles(char *param_1,TransientInfo *param_2)
   uint uVar8;
   uint uVar9;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp",0x50,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (param_2 == (TransientInfo *)0x0) {
+  if (transientInfo == (TransientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp",0x51,
                        ASSERT_TYPE_ASSERT,"(transientInfo)","%s");
@@ -77,13 +77,13 @@ void __cdecl DB_Transients_RegisterFiles(char *param_1,TransientInfo *param_2)
   uVar9 = 0xffffffff;
   uVar8 = 0xffffffff;
   bVar2 = false;
-  if (param_2->transientFileCount != 0) {
-    iVar4 = DB_Zones_GetZoneIndexFromName(param_1);
+  if (transientInfo->transientFileCount != 0) {
+    iVar4 = DB_Zones_GetZoneIndexFromName(name);
     uVar5 = DB_Zones_GetZoneFlagsFromIndex(iVar4);
     uVar6 = 0;
-    if (param_2->transientFileCount != 0) {
+    if (transientInfo->transientFileCount != 0) {
       do {
-        uVar1 = param_2->transientFiles[uVar6].type;
+        uVar1 = transientInfo->transientFiles[uVar6].type;
         switch(uVar1) {
         case '\0':
         case '\x01':
@@ -110,13 +110,13 @@ void __cdecl DB_Transients_RegisterFiles(char *param_1,TransientInfo *param_2)
                                  ,0x72,ASSERT_TYPE_ASSERT,"(s_dbTransients.worldName == nullptr)",
                                  "%s");
             }
-            iVar4 = I_stricmp(param_2->transientFiles->name,param_1);
-            pTVar3 = param_2;
-            pcVar7 = param_1;
+            iVar4 = I_stricmp(transientInfo->transientFiles->name,name);
+            pTVar3 = transientInfo;
+            pcVar7 = name;
             if (iVar4 != 0) {
               Sys_Error((ObfuscateErrorText)0x143dfff98);
-              pTVar3 = param_2;
-              pcVar7 = param_1;
+              pTVar3 = transientInfo;
+              pcVar7 = name;
             }
           }
           else {
@@ -133,7 +133,7 @@ void __cdecl DB_Transients_RegisterFiles(char *param_1,TransientInfo *param_2)
                                  ,0x7f,ASSERT_TYPE_ASSERT,"(i != TRANSIENT_ZONE_ALWAYSLOADED)","%s")
               ;
             }
-            if (s_dbTransients.worldTransientInfo != param_2) {
+            if (s_dbTransients.worldTransientInfo != transientInfo) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp"
                                  ,0x80,ASSERT_TYPE_ASSERT,
@@ -192,7 +192,7 @@ LAB_140c2108e:
             }
             s_dbTransients.spCommonTransientCount = 1;
             uVar8 = uVar6;
-            s_dbTransients.spCommonTransientInfo = param_2;
+            s_dbTransients.spCommonTransientInfo = transientInfo;
           }
           else {
             if (uVar6 == 0) {
@@ -200,7 +200,7 @@ LAB_140c2108e:
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp"
                                  ,0xcb,ASSERT_TYPE_ASSERT,"(i != 0)","%s");
             }
-            if (s_dbTransients.spCommonTransientInfo != param_2) {
+            if (s_dbTransients.spCommonTransientInfo != transientInfo) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp"
                                  ,0xcc,ASSERT_TYPE_ASSERT,
@@ -229,7 +229,7 @@ LAB_140c2108e:
           s_dbTransients.attachmentCount = s_dbTransients.attachmentCount + 1;
         }
         uVar6 = uVar6 + 1;
-      } while (uVar6 < param_2->transientFileCount);
+      } while (uVar6 < transientInfo->transientFileCount);
       if (bVar2) {
         if (s_dbTransients.worldFileCount < 0x401) goto LAB_140c21366;
         pcVar7 = "( s_dbTransients.worldFileCount ) <= ( MAX_TRANSIENT_MP_WORLD_FASTFILES )";
@@ -292,23 +292,23 @@ LAB_140c212f4:
 // global s_dbTransients 14a3bece8 HighGlobal char * (8)
 // global s_dbTransients 14a3bece0 HighGlobal uint (4)
 
-void __cdecl DB_Transients_UnregisterFiles(TransientInfo *param_1)
+void __cdecl DB_Transients_UnregisterFiles(TransientInfo *transientInfo)
 
 {
   uchar uVar1;
   int iVar2;
   ulonglong uVar3;
   
-  if (param_1 == (TransientInfo *)0x0) {
+  if (transientInfo == (TransientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp",0x110,
                        ASSERT_TYPE_ASSERT,"(transientInfo)","%s");
   }
   uVar3 = 0;
-  if (param_1->transientFileCount != 0) {
+  if (transientInfo->transientFileCount != 0) {
     do {
       iVar2 = (int)uVar3;
-      uVar1 = param_1->transientFiles[uVar3].type;
+      uVar1 = transientInfo->transientFiles[uVar3].type;
       switch(uVar1) {
       case '\0':
       case '\x01':
@@ -319,7 +319,7 @@ void __cdecl DB_Transients_UnregisterFiles(TransientInfo *param_1)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp",
                                0x11d,ASSERT_TYPE_ASSERT,"(i == TRANSIENT_ZONE_ALWAYSLOADED)","%s");
           }
-          if (s_dbTransients.worldTransientInfo != param_1) {
+          if (s_dbTransients.worldTransientInfo != transientInfo) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp",
                                0x11e,ASSERT_TYPE_ASSERT,
@@ -362,7 +362,7 @@ void __cdecl DB_Transients_UnregisterFiles(TransientInfo *param_1)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp",
                                0x144,ASSERT_TYPE_ASSERT,"(i == 0)","%s");
           }
-          if (s_dbTransients.spCommonTransientInfo != param_1) {
+          if (s_dbTransients.spCommonTransientInfo != transientInfo) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp",
                                0x145,ASSERT_TYPE_ASSERT,
@@ -401,7 +401,7 @@ void __cdecl DB_Transients_UnregisterFiles(TransientInfo *param_1)
         s_dbTransients.attachmentCount = s_dbTransients.attachmentCount - 1;
       }
       uVar3 = (ulonglong)(iVar2 + 1U);
-    } while (iVar2 + 1U < param_1->transientFileCount);
+    } while (iVar2 + 1U < transientInfo->transientFileCount);
   }
   return;
 }
@@ -410,21 +410,21 @@ void __cdecl DB_Transients_UnregisterFiles(TransientInfo *param_1)
 // 140C21740  DB_Transients_RegisterZones  (database/db_transients.cpp:448)
 // global s_dbTransients 14a3becd0 HighGlobal TransientSets * (8)
 
-void __cdecl DB_Transients_RegisterZones(char *param_1,TransientInfo *param_2)
+void __cdecl DB_Transients_RegisterZones(char *name,TransientInfo *transientInfo)
 
 {
   TransientInfo *pTVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp",0x1c1,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (param_2 != (TransientInfo *)0x0) {
-    DB_Transients_RegisterFiles(param_1,param_2);
+  if (transientInfo != (TransientInfo *)0x0) {
+    DB_Transients_RegisterFiles(name,transientInfo);
     pTVar1 = (TransientInfo *)s_dbTransients.spTransientSets;
-    if (((param_2->transientSets).count != 0) &&
-       (pTVar1 = param_2, s_dbTransients.spTransientSets != (TransientSets *)0x0)) {
+    if (((transientInfo->transientSets).count != 0) &&
+       (pTVar1 = transientInfo, s_dbTransients.spTransientSets != (TransientSets *)0x0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp",0x1cc,
                          ASSERT_TYPE_ASSERT,"(s_dbTransients.spTransientSets == nullptr)","%s");
@@ -441,16 +441,16 @@ void __cdecl DB_Transients_RegisterZones(char *param_1,TransientInfo *param_2)
 // 140C21F30  DB_Transients_UnregisterZones  (database/db_transients.cpp:467)
 // global s_dbTransients 14a3becd0 HighGlobal TransientSets * (8)
 
-void __cdecl DB_Transients_UnregisterZones(TransientInfo *param_1)
+void __cdecl DB_Transients_UnregisterZones(TransientInfo *transientInfo)
 
 {
-  if (param_1 == (TransientInfo *)0x0) {
+  if (transientInfo == (TransientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp",0x1d4,
                        ASSERT_TYPE_ASSERT,"(transientInfo)","%s");
   }
-  DB_Transients_UnregisterFiles(param_1);
-  if ((TransientInfo *)s_dbTransients.spTransientSets == param_1) {
+  DB_Transients_UnregisterFiles(transientInfo);
+  if ((TransientInfo *)s_dbTransients.spTransientSets == transientInfo) {
     s_dbTransients.spTransientSets = (TransientSets *)0x0;
   }
   return;
@@ -459,7 +459,7 @@ void __cdecl DB_Transients_UnregisterZones(TransientInfo *param_1)
 
 // 140C21870  DB_Transients_SearchForTransientFastfile  (database/db_transients.cpp:484)
 
-uint __cdecl DB_Transients_SearchForTransientFastfile(TransientInfo *param_1,char *param_2)
+uint __cdecl DB_Transients_SearchForTransientFastfile(TransientInfo *transientInfo,char *name)
 
 {
   byte bVar1;
@@ -471,30 +471,30 @@ uint __cdecl DB_Transients_SearchForTransientFastfile(TransientInfo *param_1,cha
   uint uVar7;
   longlong lVar8;
   
-  if (param_1 == (TransientInfo *)0x0) {
+  if (transientInfo == (TransientInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp",0x1e5,
                        ASSERT_TYPE_ASSERT,"(transientInfo)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp",0x1e6,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
   uVar7 = 0;
-  if (param_1->transientFileCount != 0) {
+  if (transientInfo->transientFileCount != 0) {
     do {
-      pcVar3 = param_1->transientFiles[uVar7].name;
+      pcVar3 = transientInfo->transientFiles[uVar7].name;
       if (pcVar3 != (char *)0x0) {
-        if (param_2 == (char *)0x0) {
+        if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        pbVar6 = (byte *)param_2;
+        pbVar6 = (byte *)name;
         lVar8 = 0x7fffffff;
         do {
-          bVar1 = pbVar6[(longlong)pcVar3 - (longlong)param_2];
+          bVar1 = pbVar6[(longlong)pcVar3 - (longlong)name];
           uVar4 = (uint)bVar1;
           bVar2 = *pbVar6;
           pbVar6 = pbVar6 + 1;
@@ -519,7 +519,7 @@ uint __cdecl DB_Transients_SearchForTransientFastfile(TransientInfo *param_1,cha
         } while( true );
       }
       uVar7 = uVar7 + 1;
-    } while (uVar7 < param_1->transientFileCount);
+    } while (uVar7 < transientInfo->transientFileCount);
   }
   return 0xffffffff;
 }
@@ -544,33 +544,33 @@ uint __cdecl DB_Transients_GetWorldTransientCount(void)
 
 // 140C20A20  DB_Transients_GetWorldTransientIndexFromName  (database/db_transients.cpp:515)
 
-uint __cdecl DB_Transients_GetWorldTransientIndexFromName(char *param_1)
+uint __cdecl DB_Transients_GetWorldTransientIndexFromName(char *name)
 
 {
   int iVar1;
   longlong lVar2;
-  char *pcVar3;
+  char *fmt;
   uint local_res10;
   
   lVar2 = -1;
   do {
     lVar2 = lVar2 + 1;
-  } while (param_1[lVar2] != '\0');
+  } while (name[lVar2] != '\0');
   if ((uint)lVar2 < 9) {
     iVar1 = 0x20e;
-    pcVar3 = "Transient world file \'%s\' doesn\'t match our \'%s\' format (size too small)";
+    fmt = "Transient world file \'%s\' doesn\'t match our \'%s\' format (size too small)";
   }
   else {
-    iVar1 = sscanf_s(param_1 + ((uint)lVar2 - 8),"%05u_tr");
+    iVar1 = sscanf_s(name + ((uint)lVar2 - 8),"%05u_tr");
     if (iVar1 == 1) {
       return local_res10;
     }
     iVar1 = 0x217;
-    pcVar3 = "Transient world file \'%s\' doesn\'t match our \'%s\' format";
+    fmt = "Transient world file \'%s\' doesn\'t match our \'%s\' format";
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp",iVar1,
-                     ASSERT_TYPE_ASSERT,"",pcVar3);
+                     ASSERT_TYPE_ASSERT,"",fmt);
 }
 
 
@@ -581,7 +581,7 @@ uint __cdecl DB_Transients_GetWorldTransientIndexFromName(char *param_1)
 // ptradd PTRSUB 14a3becf0 112 1
 // ptradd PTRSUB 14a3becf0 196 1
 
-uint __cdecl DB_Transients_GetWorldTransientIndexFromList(char *param_1)
+uint __cdecl DB_Transients_GetWorldTransientIndexFromList(char *name)
 
 {
   byte bVar1;
@@ -594,7 +594,7 @@ uint __cdecl DB_Transients_GetWorldTransientIndexFromList(char *param_1)
   longlong lVar8;
   
   if (s_dbTransients.worldTransientInfo != (TransientInfo *)0x0) {
-    uVar4 = DB_Transients_SearchForTransientFastfile(s_dbTransients.worldTransientInfo,param_1);
+    uVar4 = DB_Transients_SearchForTransientFastfile(s_dbTransients.worldTransientInfo,name);
     if ((uVar4 != 0xffffffff) && (s_dbTransients.worldTransientCount <= uVar4)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp",0x228,
@@ -606,7 +606,7 @@ uint __cdecl DB_Transients_GetWorldTransientIndexFromList(char *param_1)
     return uVar4;
   }
   if (s_dbTransients.spCommonTransientInfo != (TransientInfo *)0x0) {
-    if (param_1 == (char *)0x0) {
+    if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp",0x1e6,
                          ASSERT_TYPE_ASSERT,"(name)","%s");
@@ -616,15 +616,15 @@ uint __cdecl DB_Transients_GetWorldTransientIndexFromList(char *param_1)
       do {
         pcVar3 = (s_dbTransients.spCommonTransientInfo)->transientFiles[uVar4].name;
         if (pcVar3 != (char *)0x0) {
-          if (param_1 == (char *)0x0) {
+          if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                                ASSERT_TYPE_SANITY,"( s1 )","%s");
           }
-          pbVar7 = (byte *)param_1;
+          pbVar7 = (byte *)name;
           lVar8 = 0x7fffffff;
           do {
-            bVar1 = pbVar7[(longlong)pcVar3 - (longlong)param_1];
+            bVar1 = pbVar7[(longlong)pcVar3 - (longlong)name];
             uVar5 = (uint)bVar1;
             bVar2 = *pbVar7;
             pbVar7 = pbVar7 + 1;
@@ -669,7 +669,7 @@ LAB_140c20924:
 // ptradd PTRSUB 14a3becd8 196 1
 // ptradd PTRSUB 14a3becd8 112 1
 
-char * __cdecl DB_Transients_GetWorldTransientName(uint param_1)
+char * __cdecl DB_Transients_GetWorldTransientName(uint transientWorldIndex)
 
 {
   char *pcVar1;
@@ -679,7 +679,7 @@ char * __cdecl DB_Transients_GetWorldTransientName(uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp",0x24f,
                        ASSERT_TYPE_ASSERT,"","No world transients in use");
   }
-  if (param_1 == 0) {
+  if (transientWorldIndex == 0) {
     if (s_dbTransients.worldName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp",0x23c,
@@ -687,7 +687,7 @@ char * __cdecl DB_Transients_GetWorldTransientName(uint param_1)
     }
     return s_dbTransients.worldName;
   }
-  if (s_dbTransients.worldTransientCount <= param_1) {
+  if (s_dbTransients.worldTransientCount <= transientWorldIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp",0x241,
                        ASSERT_TYPE_ASSERT,
@@ -696,7 +696,7 @@ char * __cdecl DB_Transients_GetWorldTransientName(uint param_1)
                        "transientWorldIndex doesn\'t index DB_Transients_GetWorldTransientCount()\n\t%i not in [0, %i)"
                       );
   }
-  if ((s_dbTransients.worldTransientInfo)->transientFileCount <= param_1) {
+  if ((s_dbTransients.worldTransientInfo)->transientFileCount <= transientWorldIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp",0x242,
                        ASSERT_TYPE_ASSERT,
@@ -705,7 +705,7 @@ char * __cdecl DB_Transients_GetWorldTransientName(uint param_1)
                        "transientWorldIndex doesn\'t index s_dbTransients.worldTransientInfo->transientFileCount\n\t%i not in [0, %i)"
                       );
   }
-  pcVar1 = (s_dbTransients.worldTransientInfo)->transientFiles[param_1].name;
+  pcVar1 = (s_dbTransients.worldTransientInfo)->transientFiles[transientWorldIndex].name;
   if (pcVar1 == (char *)0x0) {
     return "unused";
   }
@@ -721,13 +721,13 @@ char * __cdecl DB_Transients_GetWorldTransientName(uint param_1)
 // ptradd PTRSUB 14a3becf0 196 1
 // ptradd PTRSUB 14a3becf0 112 1
 
-char * __cdecl DB_Transients_GetSPTransientName(uint param_1)
+char * __cdecl DB_Transients_GetSPTransientName(uint transientIndex)
 
 {
   uint uVar1;
   
-  if ((s_dbTransients.worldTransientInfo != (TransientInfo *)0x0) && (param_1 < 0x20)) {
-    if (s_dbTransients.worldTransientCount <= param_1) {
+  if ((s_dbTransients.worldTransientInfo != (TransientInfo *)0x0) && (transientIndex < 0x20)) {
+    if (s_dbTransients.worldTransientCount <= transientIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp",0x25d,
                          ASSERT_TYPE_ASSERT,
@@ -736,7 +736,7 @@ char * __cdecl DB_Transients_GetSPTransientName(uint param_1)
                          "transientIndex doesn\'t index s_dbTransients.worldTransientCount\n\t%i not in [0, %i)"
                         );
     }
-    if ((s_dbTransients.worldTransientInfo)->transientFileCount <= param_1) {
+    if ((s_dbTransients.worldTransientInfo)->transientFileCount <= transientIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp",0x25e,
                          ASSERT_TYPE_ASSERT,
@@ -745,12 +745,12 @@ char * __cdecl DB_Transients_GetSPTransientName(uint param_1)
                          "transientIndex doesn\'t index s_dbTransients.worldTransientInfo->transientFileCount\n\t%i not in [0, %i)"
                         );
     }
-    return (s_dbTransients.worldTransientInfo)->transientFiles[param_1].name;
+    return (s_dbTransients.worldTransientInfo)->transientFiles[transientIndex].name;
   }
-  if ((s_dbTransients.spCommonTransientInfo == (TransientInfo *)0x0) || (param_1 < 0x20)) {
+  if ((s_dbTransients.spCommonTransientInfo == (TransientInfo *)0x0) || (transientIndex < 0x20)) {
     return (char *)0x0;
   }
-  uVar1 = param_1 - 0x20;
+  uVar1 = transientIndex - 0x20;
   if (s_dbTransients.spCommonTransientCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp",0x269,
@@ -776,13 +776,13 @@ char * __cdecl DB_Transients_GetSPTransientName(uint param_1)
 // 140C20310  DB_Transients_GetSPTransientIndex  (database/db_transients.cpp:628)
 // global s_dbTransients 14a3becd8 HighGlobal TransientInfo * (8)
 
-uint __cdecl DB_Transients_GetSPTransientIndex(char *param_1)
+uint __cdecl DB_Transients_GetSPTransientIndex(char *name)
 
 {
   uint uVar1;
   
   if (s_dbTransients.worldTransientInfo != (TransientInfo *)0x0) {
-    uVar1 = DB_Transients_SearchForTransientFastfile(s_dbTransients.worldTransientInfo,param_1);
+    uVar1 = DB_Transients_SearchForTransientFastfile(s_dbTransients.worldTransientInfo,name);
     if (uVar1 != 0xffffffff) {
       if (0x1f < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -793,7 +793,7 @@ uint __cdecl DB_Transients_GetSPTransientIndex(char *param_1)
     }
   }
   if (s_dbTransients.spCommonTransientInfo != (TransientInfo *)0x0) {
-    uVar1 = DB_Transients_SearchForTransientFastfile(s_dbTransients.spCommonTransientInfo,param_1);
+    uVar1 = DB_Transients_SearchForTransientFastfile(s_dbTransients.spCommonTransientInfo,name);
     if (uVar1 != 0xffffffff) {
       return uVar1 + 0x20;
     }
@@ -806,11 +806,11 @@ uint __cdecl DB_Transients_GetSPTransientIndex(char *param_1)
 // global s_dbTransients 14a3becd8 HighGlobal TransientInfo * (8)
 // global s_dbTransients 14a3bece0 HighGlobal uint (4)
 
-uint __cdecl DB_Transients_GetSPTransientZoneFlags(uint param_1)
+uint __cdecl DB_Transients_GetSPTransientZoneFlags(uint transientIndex)
 
 {
-  if ((s_dbTransients.worldTransientInfo != (TransientInfo *)0x0) && (param_1 < 0x20)) {
-    if (s_dbTransients.worldTransientCount <= param_1) {
+  if ((s_dbTransients.worldTransientInfo != (TransientInfo *)0x0) && (transientIndex < 0x20)) {
+    if (s_dbTransients.worldTransientCount <= transientIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp",0x298,
                          ASSERT_TYPE_ASSERT,
@@ -821,8 +821,8 @@ uint __cdecl DB_Transients_GetSPTransientZoneFlags(uint param_1)
     }
     return 0x4000;
   }
-  if ((s_dbTransients.spCommonTransientInfo != (TransientInfo *)0x0) && (0x1f < param_1)) {
-    if (s_dbTransients.spCommonTransientCount <= param_1 - 0x20) {
+  if ((s_dbTransients.spCommonTransientInfo != (TransientInfo *)0x0) && (0x1f < transientIndex)) {
+    if (s_dbTransients.spCommonTransientCount <= transientIndex - 0x20) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_transients.cpp",0x2a3,
                          ASSERT_TYPE_ASSERT,
@@ -843,14 +843,14 @@ uint __cdecl DB_Transients_GetSPTransientZoneFlags(uint param_1)
 // global s_dbTransients 14a3becd8 HighGlobal TransientInfo * (8)
 // global s_dbTransients 14a3bece0 HighGlobal uint (4)
 
-bool __cdecl DB_Transients_IsRegisteredSPTransient(uint param_1)
+bool __cdecl DB_Transients_IsRegisteredSPTransient(uint transientIndex)
 
 {
-  if ((s_dbTransients.worldTransientInfo != (TransientInfo *)0x0) && (param_1 < 0x20)) {
-    return param_1 < s_dbTransients.worldTransientCount;
+  if ((s_dbTransients.worldTransientInfo != (TransientInfo *)0x0) && (transientIndex < 0x20)) {
+    return transientIndex < s_dbTransients.worldTransientCount;
   }
-  if ((s_dbTransients.spCommonTransientInfo != (TransientInfo *)0x0) && (0x1f < param_1)) {
-    return param_1 - 0x20 < s_dbTransients.spCommonTransientCount;
+  if ((s_dbTransients.spCommonTransientInfo != (TransientInfo *)0x0) && (0x1f < transientIndex)) {
+    return transientIndex - 0x20 < s_dbTransients.spCommonTransientCount;
   }
   return false;
 }

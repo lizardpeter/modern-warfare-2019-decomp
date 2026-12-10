@@ -2,7 +2,7 @@
 
 // 1438038B0  lj_obj_equal  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_obj.c:24)
 
-int __cdecl lj_obj_equal(TValue *param_1,TValue *param_2)
+int __cdecl lj_obj_equal(TValue *o1,TValue *o2)
 
 {
   code *pcVar1;
@@ -11,14 +11,14 @@ int __cdecl lj_obj_equal(TValue *param_1,TValue *param_2)
   uint uVar4;
   double dVar5;
   
-  uVar4 = (int)(param_2->_s_4).it >> 0xf;
-  uVar2 = (int)(param_1->_s_4).it >> 0xf;
+  uVar4 = (int)(o2->_s_4).it >> 0xf;
+  uVar2 = (int)(o1->_s_4).it >> 0xf;
   if (uVar2 == uVar4) {
     if (0xfffffffc < uVar2) {
       return 1;
     }
     if (0xfffffff1 < uVar2) {
-      return (int)(param_1->_s_4 == param_2->_s_4);
+      return (int)(o1->_s_4 == o2->_s_4);
     }
   }
   else {
@@ -37,8 +37,8 @@ int __cdecl lj_obj_equal(TValue *param_1,TValue *param_2)
       return iVar3;
     }
   }
-  dVar5 = param_1->n;
-  if ((0xfffffff1 < (uint)((int)(param_2->_s_4).it >> 0xf)) &&
+  dVar5 = o1->n;
+  if ((0xfffffff1 < (uint)((int)(o2->_s_4).it >> 0xf)) &&
      (iVar3 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                          ,0x3ca,"(((uint32_t)((o)->it64 >> 47)) < (~13u))"), iVar3 != 0)) {
@@ -46,7 +46,7 @@ int __cdecl lj_obj_equal(TValue *param_1,TValue *param_2)
     iVar3 = (*pcVar1)();
     return iVar3;
   }
-  if (dVar5 == param_2->n) {
+  if (dVar5 == o2->n) {
     return 1;
   }
   return 0;
@@ -55,13 +55,13 @@ int __cdecl lj_obj_equal(TValue *param_1,TValue *param_2)
 
 // 1438039A0  lj_obj_ptr  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_obj.c:38)
 
-void * __cdecl lj_obj_ptr(TValue *param_1)
+void * __cdecl lj_obj_ptr(TValue *o)
 
 {
   ulonglong uVar1;
   int iVar2;
   
-  uVar1 = param_1->u64;
+  uVar1 = o->u64;
   iVar2 = (int)((longlong)uVar1 >> 0x2f);
   if (iVar2 == -0xd) {
     return (void *)((uVar1 & 0x7fffffffffff) + 0x30);
@@ -70,7 +70,7 @@ void * __cdecl lj_obj_ptr(TValue *param_1)
     if (iVar2 + 4U < 0xfffffff7) {
       return (void *)0x0;
     }
-    uVar1 = param_1->u64;
+    uVar1 = o->u64;
   }
   return (void *)(uVar1 & 0x7fffffffffff);
 }

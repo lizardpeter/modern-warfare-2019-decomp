@@ -45,13 +45,13 @@ xbox::services::game_server_platform::game_server_image_set::game_server_image_s
 
 game_server_image_set * __thiscall
 xbox::services::game_server_platform::game_server_image_set::game_server_image_set
-          (game_server_image_set *this,ulong64 param_1,ulong64 param_2,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_3,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_4,
-          ulong64 param_5,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_6,
+          (game_server_image_set *this,ulong64 minPlayers,ulong64 maxPlayers,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *id,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *name,
+          ulong64 selectionOrder,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *schemaId,
           map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
-          *param_7)
+          *tags)
 
 {
   map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
@@ -79,50 +79,50 @@ xbox::services::game_server_platform::game_server_image_set::game_server_image_s
   
   local_60 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStack_88;
-  local_40 = param_4;
-  local_38 = param_6;
-  local_50 = param_7;
-  this->m_minPlayers = param_1;
-  this->m_maxPlayers = param_2;
+  local_40 = name;
+  local_38 = schemaId;
+  local_50 = tags;
+  this->m_minPlayers = minPlayers;
+  this->m_maxPlayers = maxPlayers;
   *(undefined8 *)&(this->m_id).field_0x10 = 0;
   *(undefined8 *)&(this->m_id).field_0x18 = 0;
-  uVar1 = *(undefined8 *)&param_3->field_0x8;
-  uVar4 = *(undefined8 *)&param_3->field_0x10;
-  uVar5 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_id = *(undefined8 *)param_3;
+  uVar1 = *(undefined8 *)&id->field_0x8;
+  uVar4 = *(undefined8 *)&id->field_0x10;
+  uVar5 = *(undefined8 *)&id->field_0x18;
+  *(undefined8 *)&this->m_id = *(undefined8 *)id;
   *(undefined8 *)&(this->m_id).field_0x8 = uVar1;
   *(undefined8 *)&(this->m_id).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_id).field_0x18 = uVar5;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 7;
-  *(undefined2 *)param_3 = 0;
+  *(undefined8 *)&id->field_0x10 = 0;
+  *(undefined8 *)&id->field_0x18 = 7;
+  *(undefined2 *)id = 0;
   *(undefined8 *)&(this->m_name).field_0x10 = 0;
   *(undefined8 *)&(this->m_name).field_0x18 = 0;
-  uVar1 = *(undefined8 *)&param_4->field_0x8;
-  uVar4 = *(undefined8 *)&param_4->field_0x10;
-  uVar5 = *(undefined8 *)&param_4->field_0x18;
-  *(undefined8 *)&this->m_name = *(undefined8 *)param_4;
+  uVar1 = *(undefined8 *)&name->field_0x8;
+  uVar4 = *(undefined8 *)&name->field_0x10;
+  uVar5 = *(undefined8 *)&name->field_0x18;
+  *(undefined8 *)&this->m_name = *(undefined8 *)name;
   *(undefined8 *)&(this->m_name).field_0x8 = uVar1;
   *(undefined8 *)&(this->m_name).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_name).field_0x18 = uVar5;
-  *(undefined8 *)&param_4->field_0x10 = 0;
-  *(undefined8 *)&param_4->field_0x18 = 7;
-  *(undefined2 *)param_4 = 0;
-  this->m_selectionOrder = param_5;
+  *(undefined8 *)&name->field_0x10 = 0;
+  *(undefined8 *)&name->field_0x18 = 7;
+  *(undefined2 *)name = 0;
+  this->m_selectionOrder = selectionOrder;
   *(undefined8 *)&(this->m_schemaId).field_0x10 = 0;
   *(undefined8 *)&(this->m_schemaId).field_0x18 = 0;
-  uVar1 = *(undefined8 *)&param_6->field_0x8;
-  uVar4 = *(undefined8 *)&param_6->field_0x10;
-  uVar5 = *(undefined8 *)&param_6->field_0x18;
-  *(undefined8 *)&this->m_schemaId = *(undefined8 *)param_6;
+  uVar1 = *(undefined8 *)&schemaId->field_0x8;
+  uVar4 = *(undefined8 *)&schemaId->field_0x10;
+  uVar5 = *(undefined8 *)&schemaId->field_0x18;
+  *(undefined8 *)&this->m_schemaId = *(undefined8 *)schemaId;
   *(undefined8 *)&(this->m_schemaId).field_0x8 = uVar1;
   *(undefined8 *)&(this->m_schemaId).field_0x10 = uVar4;
   *(undefined8 *)&(this->m_schemaId).field_0x18 = uVar5;
-  *(undefined8 *)&param_6->field_0x10 = 0;
-  *(undefined8 *)&param_6->field_0x18 = 7;
-  *(undefined2 *)param_6 = 0;
+  *(undefined8 *)&schemaId->field_0x10 = 0;
+  *(undefined8 *)&schemaId->field_0x18 = 7;
+  *(undefined2 *)schemaId = 0;
   local_58 = this;
-  local_48 = param_3;
+  local_48 = id;
   game_variant_schema::game_variant_schema(&this->m_schema);
   this_00 = &this->m_tags;
   *(undefined8 *)this_00 = 0;
@@ -134,15 +134,15 @@ xbox::services::game_server_platform::game_server_image_set::game_server_image_s
                            *)this_00);
   *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
     **)this_00 = p_Var6;
-  *(undefined8 *)this_00 = *(undefined8 *)param_7;
+  *(undefined8 *)this_00 = *(undefined8 *)tags;
   *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
-    **)param_7 = p_Var6;
+    **)tags = p_Var6;
   uVar1 = *(undefined8 *)&(this->m_tags).field_0x8;
-  *(undefined8 *)&(this->m_tags).field_0x8 = *(undefined8 *)&param_7->field_0x8;
-  *(undefined8 *)&param_7->field_0x8 = uVar1;
-  if (7 < *(ulonglong *)&param_3->field_0x18) {
-    pvVar2 = *(void **)param_3;
-    lVar3 = *(ulonglong *)&param_3->field_0x18 * 2;
+  *(undefined8 *)&(this->m_tags).field_0x8 = *(undefined8 *)&tags->field_0x8;
+  *(undefined8 *)&tags->field_0x8 = uVar1;
+  if (7 < *(ulonglong *)&id->field_0x18) {
+    pvVar2 = *(void **)id;
+    lVar3 = *(ulonglong *)&id->field_0x18 * 2;
     uVar8 = lVar3 + 2;
     pvVar7 = pvVar2;
     if (0xfff < uVar8) {
@@ -155,12 +155,12 @@ xbox::services::game_server_platform::game_server_image_set::game_server_image_s
     }
     ::operator_delete(pvVar7,uVar8);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 7;
-  *(undefined2 *)param_3 = 0;
-  if (7 < *(ulonglong *)&param_4->field_0x18) {
-    pvVar2 = *(void **)param_4;
-    lVar3 = *(ulonglong *)&param_4->field_0x18 * 2;
+  *(undefined8 *)&id->field_0x10 = 0;
+  *(undefined8 *)&id->field_0x18 = 7;
+  *(undefined2 *)id = 0;
+  if (7 < *(ulonglong *)&name->field_0x18) {
+    pvVar2 = *(void **)name;
+    lVar3 = *(ulonglong *)&name->field_0x18 * 2;
     uVar8 = lVar3 + 2;
     pvVar7 = pvVar2;
     if (0xfff < uVar8) {
@@ -173,12 +173,12 @@ xbox::services::game_server_platform::game_server_image_set::game_server_image_s
     }
     ::operator_delete(pvVar7,uVar8);
   }
-  *(undefined8 *)&param_4->field_0x10 = 0;
-  *(undefined8 *)&param_4->field_0x18 = 7;
-  *(undefined2 *)param_4 = 0;
-  if (7 < *(ulonglong *)&param_6->field_0x18) {
-    pvVar2 = *(void **)param_6;
-    lVar3 = *(ulonglong *)&param_6->field_0x18 * 2;
+  *(undefined8 *)&name->field_0x10 = 0;
+  *(undefined8 *)&name->field_0x18 = 7;
+  *(undefined2 *)name = 0;
+  if (7 < *(ulonglong *)&schemaId->field_0x18) {
+    pvVar2 = *(void **)schemaId;
+    lVar3 = *(ulonglong *)&schemaId->field_0x18 * 2;
     uVar8 = lVar3 + 2;
     pvVar7 = pvVar2;
     if (0xfff < uVar8) {
@@ -191,18 +191,17 @@ xbox::services::game_server_platform::game_server_image_set::game_server_image_s
     }
     ::operator_delete(pvVar7,uVar8);
   }
-  *(undefined8 *)&param_6->field_0x10 = 0;
-  *(undefined8 *)&param_6->field_0x18 = 7;
-  *(undefined2 *)param_6 = 0;
+  *(undefined8 *)&schemaId->field_0x10 = 0;
+  *(undefined8 *)&schemaId->field_0x18 = 7;
+  *(undefined2 *)schemaId = 0;
   std::
   _Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
   ::erase((_Tree<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
-           *)param_7,
-          (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
-           )&local_68,
+           *)tags,(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
+                   )&local_68,
           **(_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
-             **)param_7);
-  ::operator_delete(*(void **)param_7,0x60);
+             **)tags);
+  ::operator_delete(*(void **)tags,0x60);
   return this;
 }
 
@@ -334,20 +333,20 @@ xbox::services::game_server_platform::game_server_image_set::_Deserialize
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
   *p_Var9;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar10;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar11;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar12;
-  ulong64 uVar13;
-  ulong64 uVar14;
-  ulong64 uVar15;
-  ulonglong uVar16;
-  void *pvVar17;
-  ulonglong uVar18;
-  xbox_live_result<xbox::services::game_server_platform::game_server_image_set> *pxVar19;
-  xbox_live_result<xbox::services::game_server_platform::game_server_image_set> *pxVar20;
-  value *pvVar21;
-  undefined1 *puVar22;
-  longlong lVar23;
-  xbox_live_result<xbox::services::game_server_platform::game_server_image_set> *pxVar24;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *name;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *id;
+  ulong64 selectionOrder;
+  ulong64 maxPlayers;
+  ulong64 minPlayers;
+  ulonglong uVar11;
+  void *pvVar12;
+  ulonglong uVar13;
+  xbox_live_result<xbox::services::game_server_platform::game_server_image_set> *pxVar14;
+  xbox_live_result<xbox::services::game_server_platform::game_server_image_set> *_Val;
+  value *pvVar15;
+  undefined1 *puVar16;
+  longlong lVar17;
+  xbox_live_result<xbox::services::game_server_platform::game_server_image_set> *pxVar18;
   undefined1 auStackY_498 [32];
   tuple<> local_458 [16];
   _Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
@@ -453,18 +452,18 @@ xbox::services::game_server_platform::game_server_image_set::_Deserialize
                (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)param_1,
                (error_code *)&local_1d8,SUB81(&local_438,0));
     if (7 < (ulonglong)local_1d8._24_8_) {
-      uVar18 = local_1d8._24_8_ * 2 + 2;
+      uVar13 = local_1d8._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_1d8._2_6_,CONCAT11(local_1d8._1_1_,local_1d8._0_1_));
-      pvVar17 = pvVar2;
-      if (0xfff < uVar18) {
-        uVar18 = local_1d8._24_8_ * 2 + 0x29;
-        pvVar17 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar17))) {
+      pvVar12 = pvVar2;
+      if (0xfff < uVar13) {
+        uVar13 = local_1d8._24_8_ * 2 + 0x29;
+        pvVar12 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar12))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar17,uVar18);
+      ::operator_delete(pvVar12,uVar13);
     }
     local_1d8._16_8_ = 0;
     local_1d8._24_8_ = 7;
@@ -473,12 +472,12 @@ xbox::services::game_server_platform::game_server_image_set::_Deserialize
     vVar3 = web::json::value::type(&local_410);
     if (vVar3 == Array) {
       paVar7 = web::json::value::as_array(&local_410);
-      pvVar21 = *(value **)&paVar7->m_elements;
+      pvVar15 = *(value **)&paVar7->m_elements;
       p_Var5 = *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
                  **)&(paVar7->m_elements).field_0x8;
       local_3f8 = p_Var5;
       if ((_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
-           *)pvVar21 != p_Var5) {
+           *)pvVar15 != p_Var5) {
         do {
           local_258._16_8_ = 0;
           local_258._24_8_ = 7;
@@ -490,37 +489,37 @@ xbox::services::game_server_platform::game_server_image_set::_Deserialize
           local_278._0_2_ = 0;
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
                     (&local_278,L"name",4);
-          utils::extract_json_string(&local_1f8,pvVar21,&local_278,&local_438,false,&local_258);
+          utils::extract_json_string(&local_1f8,pvVar15,&local_278,&local_438,false,&local_258);
           if (7 < (ulonglong)local_278._24_8_) {
-            uVar18 = local_278._24_8_ * 2 + 2;
+            uVar13 = local_278._24_8_ * 2 + 2;
             pvVar2 = (void *)CONCAT62(local_278._2_6_,local_278._0_2_);
-            pvVar17 = pvVar2;
-            if (0xfff < uVar18) {
-              uVar18 = local_278._24_8_ * 2 + 0x29;
-              pvVar17 = *(void **)((longlong)pvVar2 + -8);
-              if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar17))) {
+            pvVar12 = pvVar2;
+            if (0xfff < uVar13) {
+              uVar13 = local_278._24_8_ * 2 + 0x29;
+              pvVar12 = *(void **)((longlong)pvVar2 + -8);
+              if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar12))) {
                     /* WARNING: Subroutine does not return */
                 _invalid_parameter_noinfo_noreturn();
               }
             }
-            ::operator_delete(pvVar17,uVar18);
+            ::operator_delete(pvVar12,uVar13);
           }
           local_278._16_8_ = 0;
           local_278._24_8_ = 7;
           local_278._0_2_ = 0;
           if (7 < (ulonglong)local_258._24_8_) {
-            uVar18 = local_258._24_8_ * 2 + 2;
+            uVar13 = local_258._24_8_ * 2 + 2;
             pvVar2 = (void *)CONCAT62(local_258._2_6_,local_258._0_2_);
-            pvVar17 = pvVar2;
-            if (0xfff < uVar18) {
-              uVar18 = local_258._24_8_ * 2 + 0x29;
-              pvVar17 = *(void **)((longlong)pvVar2 + -8);
-              if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar17))) {
+            pvVar12 = pvVar2;
+            if (0xfff < uVar13) {
+              uVar13 = local_258._24_8_ * 2 + 0x29;
+              pvVar12 = *(void **)((longlong)pvVar2 + -8);
+              if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar12))) {
                     /* WARNING: Subroutine does not return */
                 _invalid_parameter_noinfo_noreturn();
               }
             }
-            ::operator_delete(pvVar17,uVar18);
+            ::operator_delete(pvVar12,uVar13);
           }
           local_258._16_8_ = 0;
           local_258._24_8_ = 7;
@@ -535,69 +534,69 @@ xbox::services::game_server_platform::game_server_image_set::_Deserialize
           local_238._0_2_ = 0;
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
                     (&local_238,L"value",5);
-          utils::extract_json_string(&local_298,pvVar21,&local_238,&local_438,false,&local_218);
+          utils::extract_json_string(&local_298,pvVar15,&local_238,&local_438,false,&local_218);
           if (7 < (ulonglong)local_238._24_8_) {
-            uVar18 = local_238._24_8_ * 2 + 2;
+            uVar13 = local_238._24_8_ * 2 + 2;
             pvVar2 = (void *)CONCAT62(local_238._2_6_,local_238._0_2_);
-            pvVar17 = pvVar2;
-            if (0xfff < uVar18) {
-              uVar18 = local_238._24_8_ * 2 + 0x29;
-              pvVar17 = *(void **)((longlong)pvVar2 + -8);
-              if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar17))) {
+            pvVar12 = pvVar2;
+            if (0xfff < uVar13) {
+              uVar13 = local_238._24_8_ * 2 + 0x29;
+              pvVar12 = *(void **)((longlong)pvVar2 + -8);
+              if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar12))) {
                     /* WARNING: Subroutine does not return */
                 _invalid_parameter_noinfo_noreturn();
               }
             }
-            ::operator_delete(pvVar17,uVar18);
+            ::operator_delete(pvVar12,uVar13);
           }
           local_238._16_8_ = 0;
           local_238._24_8_ = 7;
           local_238._0_2_ = 0;
           if (7 < (ulonglong)local_218._24_8_) {
-            uVar18 = local_218._24_8_ * 2 + 2;
+            uVar13 = local_218._24_8_ * 2 + 2;
             pvVar2 = (void *)CONCAT62(local_218._2_6_,local_218._0_2_);
-            pvVar17 = pvVar2;
-            if (0xfff < uVar18) {
-              uVar18 = local_218._24_8_ * 2 + 0x29;
-              pvVar17 = *(void **)((longlong)pvVar2 + -8);
-              if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar17))) {
+            pvVar12 = pvVar2;
+            if (0xfff < uVar13) {
+              uVar13 = local_218._24_8_ * 2 + 0x29;
+              pvVar12 = *(void **)((longlong)pvVar2 + -8);
+              if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar12))) {
                     /* WARNING: Subroutine does not return */
                 _invalid_parameter_noinfo_noreturn();
               }
             }
-            ::operator_delete(pvVar17,uVar18);
+            ::operator_delete(pvVar12,uVar13);
           }
           local_218._16_8_ = 0;
           local_218._24_8_ = 7;
           local_218._0_2_ = 0;
-          pxVar24 = (xbox_live_result<xbox::services::game_server_platform::game_server_image_set> *
+          pxVar18 = (xbox_live_result<xbox::services::game_server_platform::game_server_image_set> *
                     )((game_server_image_set *)&(local_448._Mypair._Myval2._Myval2._Myhead)->_Left)
                      ->m_maxPlayers;
-          pxVar19 = (xbox_live_result<xbox::services::game_server_platform::game_server_image_set> *
+          pxVar14 = (xbox_live_result<xbox::services::game_server_platform::game_server_image_set> *
                     )local_448._Mypair._Myval2._Myval2._Myhead;
-          pxVar20 = (xbox_live_result<xbox::services::game_server_platform::game_server_image_set> *
-                    )local_448._Mypair._Myval2._Myval2._Myhead;
-          if ((pxVar24->m_payload).m_id.field_0x9 == '\0') {
+          _Val = (xbox_live_result<xbox::services::game_server_platform::game_server_image_set> *)
+                 local_448._Mypair._Myval2._Myval2._Myhead;
+          if ((pxVar18->m_payload).m_id.field_0x9 == '\0') {
             do {
-              pxVar20 = pxVar24;
+              _Val = pxVar18;
               pbVar10 = &local_1f8;
               if (7 < (ulonglong)local_1f8._24_8_) {
                 pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                            *)local_1f8._0_8_;
               }
-              puVar22 = &(pxVar20->m_payload).m_id.field_0x10;
-              if (7 < *(ulonglong *)&(pxVar20->m_payload).m_name.field_0x8) {
-                puVar22 = *(undefined1 **)&(pxVar20->m_payload).m_id.field_0x10;
+              puVar16 = &(_Val->m_payload).m_id.field_0x10;
+              if (7 < *(ulonglong *)&(_Val->m_payload).m_name.field_0x8) {
+                puVar16 = *(undefined1 **)&(_Val->m_payload).m_id.field_0x10;
               }
-              uVar18 = *(ulonglong *)&(pxVar20->m_payload).m_name;
-              uVar16 = uVar18;
-              if ((ulonglong)local_1f8._16_8_ < uVar18) {
-                uVar16 = local_1f8._16_8_;
+              uVar13 = *(ulonglong *)&(_Val->m_payload).m_name;
+              uVar11 = uVar13;
+              if ((ulonglong)local_1f8._16_8_ < uVar13) {
+                uVar11 = local_1f8._16_8_;
               }
-              if (uVar16 != 0) {
-                lVar23 = (longlong)puVar22 - (longlong)pbVar10;
+              if (uVar11 != 0) {
+                lVar17 = (longlong)puVar16 - (longlong)pbVar10;
                 do {
-                  uVar1 = *(ushort *)((longlong)pbVar10 + lVar23);
+                  uVar1 = *(ushort *)((longlong)pbVar10 + lVar17);
                   if (uVar1 != *(ushort *)pbVar10) {
                     uVar4 = 1;
                     if (uVar1 < *(ushort *)pbVar10) {
@@ -607,49 +606,48 @@ xbox::services::game_server_platform::game_server_image_set::_Deserialize
                   }
                   pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                              *)&pbVar10->field_0x2;
-                  uVar16 = uVar16 - 1;
-                } while (uVar16 != 0);
+                  uVar11 = uVar11 - 1;
+                } while (uVar11 != 0);
               }
-              if (uVar18 < (ulonglong)local_1f8._16_8_) {
+              if (uVar13 < (ulonglong)local_1f8._16_8_) {
                 uVar4 = 0xffffffff;
               }
               else {
-                uVar4 = (uint)((ulonglong)local_1f8._16_8_ < uVar18);
+                uVar4 = (uint)((ulonglong)local_1f8._16_8_ < uVar13);
               }
 LAB_1434827d6:
               if ((int)uVar4 < 0) {
-                pxVar24 = *(xbox_live_result<xbox::services::game_server_platform::game_server_image_set>
-                            **)&(pxVar20->m_payload).m_id;
-                pxVar20 = pxVar19;
+                pxVar18 = *(xbox_live_result<xbox::services::game_server_platform::game_server_image_set>
+                            **)&(_Val->m_payload).m_id;
+                _Val = pxVar14;
               }
               else {
-                pxVar24 = (xbox_live_result<xbox::services::game_server_platform::game_server_image_set>
-                           *)(pxVar20->m_payload).m_minPlayers;
+                pxVar18 = (xbox_live_result<xbox::services::game_server_platform::game_server_image_set>
+                           *)(_Val->m_payload).m_minPlayers;
               }
-              pxVar19 = pxVar20;
-            } while ((pxVar24->m_payload).m_id.field_0x9 == '\0');
+              pxVar14 = _Val;
+            } while ((pxVar18->m_payload).m_id.field_0x9 == '\0');
             p_Var5 = local_3f8;
-            if (pxVar20 ==
-                (xbox_live_result<xbox::services::game_server_platform::game_server_image_set> *)
-                local_448._Mypair._Myval2._Myval2._Myhead) goto LAB_143482885;
-            puVar8 = (ushort *)&(pxVar20->m_payload).m_id.field_0x10;
-            if (7 < *(ulonglong *)&(pxVar20->m_payload).m_name.field_0x8) {
-              puVar8 = *(ushort **)&(pxVar20->m_payload).m_id.field_0x10;
+            if (_Val == (xbox_live_result<xbox::services::game_server_platform::game_server_image_set>
+                         *)local_448._Mypair._Myval2._Myval2._Myhead) goto LAB_143482885;
+            puVar8 = (ushort *)&(_Val->m_payload).m_id.field_0x10;
+            if (7 < *(ulonglong *)&(_Val->m_payload).m_name.field_0x8) {
+              puVar8 = *(ushort **)&(_Val->m_payload).m_id.field_0x10;
             }
             pbVar10 = &local_1f8;
             if (7 < (ulonglong)local_1f8._24_8_) {
               pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                         local_1f8._0_8_;
             }
-            uVar18 = *(ulonglong *)&(pxVar20->m_payload).m_name;
-            uVar16 = local_1f8._16_8_;
-            if (uVar18 < (ulonglong)local_1f8._16_8_) {
-              uVar16 = uVar18;
+            uVar13 = *(ulonglong *)&(_Val->m_payload).m_name;
+            uVar11 = local_1f8._16_8_;
+            if (uVar13 < (ulonglong)local_1f8._16_8_) {
+              uVar11 = uVar13;
             }
-            if (uVar16 != 0) {
-              lVar23 = (longlong)pbVar10 - (longlong)puVar8;
+            if (uVar11 != 0) {
+              lVar17 = (longlong)pbVar10 - (longlong)puVar8;
               do {
-                uVar1 = *(ushort *)((longlong)puVar8 + lVar23);
+                uVar1 = *(ushort *)((longlong)puVar8 + lVar17);
                 if (uVar1 != *puVar8) {
                   uVar4 = 1;
                   if (uVar1 < *puVar8) {
@@ -658,14 +656,14 @@ LAB_1434827d6:
                   goto LAB_14348287e;
                 }
                 puVar8 = puVar8 + 1;
-                uVar16 = uVar16 - 1;
-              } while (uVar16 != 0);
+                uVar11 = uVar11 - 1;
+              } while (uVar11 != 0);
             }
-            if ((ulonglong)local_1f8._16_8_ < uVar18) {
+            if ((ulonglong)local_1f8._16_8_ < uVar13) {
               uVar4 = 0xffffffff;
             }
             else {
-              uVar4 = (uint)(uVar18 < (ulonglong)local_1f8._16_8_);
+              uVar4 = (uint)(uVar13 < (ulonglong)local_1f8._16_8_);
             }
 LAB_14348287e:
             if ((int)uVar4 < 0) goto LAB_143482885;
@@ -689,13 +687,12 @@ LAB_143482885:
                        (_Tree_const_iterator<std::_Tree_val<std::_Tree_simple_types<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>_>
                         )&local_428,
                        (pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>
-                        *)pxVar20,
-                       (_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
-                        *)&p_Var9->_Myval);
-            pxVar20 = local_428;
+                        *)_Val,(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
+                                *)&p_Var9->_Myval);
+            _Val = local_428;
           }
-          puVar22 = &(pxVar20->m_payload).m_name.field_0x10;
-          if ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)puVar22 !=
+          puVar16 = &(_Val->m_payload).m_name.field_0x10;
+          if ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)puVar16 !=
               &local_298) {
             pbVar10 = &local_298;
             if (7 < (ulonglong)local_298._24_8_) {
@@ -704,31 +701,31 @@ LAB_143482885:
             }
             std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
                       ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-                       puVar22,(wchar_t *)pbVar10,local_298._16_8_);
+                       puVar16,(wchar_t *)pbVar10,local_298._16_8_);
           }
           if (7 < (ulonglong)local_298._24_8_) {
-            uVar18 = local_298._24_8_ * 2 + 2;
+            uVar13 = local_298._24_8_ * 2 + 2;
             pvVar2 = (void *)CONCAT62(local_298._2_6_,local_298._0_2_);
-            pvVar17 = pvVar2;
-            if (0xfff < uVar18) {
-              uVar18 = local_298._24_8_ * 2 + 0x29;
-              pvVar17 = *(void **)((longlong)pvVar2 + -8);
-              if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar17))) {
+            pvVar12 = pvVar2;
+            if (0xfff < uVar13) {
+              uVar13 = local_298._24_8_ * 2 + 0x29;
+              pvVar12 = *(void **)((longlong)pvVar2 + -8);
+              if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar12))) {
                     /* WARNING: Subroutine does not return */
                 _invalid_parameter_noinfo_noreturn();
               }
             }
-            ::operator_delete(pvVar17,uVar18);
+            ::operator_delete(pvVar12,uVar13);
           }
           local_298._16_8_ = 0;
           local_298._24_8_ = 7;
           local_298._0_2_ = 0;
           if (7 < (ulonglong)local_1f8._24_8_) {
-            uVar18 = local_1f8._24_8_ * 2 + 2;
+            uVar13 = local_1f8._24_8_ * 2 + 2;
             pbVar10 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                       local_1f8._0_8_;
-            if (0xfff < uVar18) {
-              uVar18 = local_1f8._24_8_ * 2 + 0x29;
+            if (0xfff < uVar13) {
+              uVar13 = local_1f8._24_8_ * 2 + 0x29;
               pbVar10 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                           **)&((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
                                 *)(local_1f8._0_8_ + -0x20))->field_0x18;
@@ -737,13 +734,13 @@ LAB_143482885:
                 _invalid_parameter_noinfo_noreturn();
               }
             }
-            ::operator_delete(pbVar10,uVar18);
+            ::operator_delete(pbVar10,uVar13);
           }
-          pvVar21 = pvVar21 + 1;
+          pvVar15 = pvVar15 + 1;
           param_1 = local_408;
           __return_storage_ptr__ = local_420;
         } while ((_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
-                  *)pvVar21 != p_Var5);
+                  *)pvVar15 != p_Var5);
       }
     }
     local_420 = (xbox_live_result<xbox::services::game_server_platform::game_server_image_set> *)
@@ -811,164 +808,164 @@ LAB_143482885:
                (allocator<std::_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>_>
                 *)local_458);
     pbVar10 = utils::extract_json_string(&local_3e0,param_1,&local_178,&local_438,false,&local_158);
-    pbVar11 = utils::extract_json_string(&local_3c0,param_1,&local_298,&local_438,false,&local_1b8);
-    pbVar12 = utils::extract_json_string(&local_3a0,param_1,&local_258,&local_438,false,&local_278);
-    uVar13 = utils::extract_json_string_to_uint64(param_1,&local_198,&local_438,false,0);
-    uVar14 = utils::extract_json_string_to_uint64(param_1,&local_238,&local_438,false,0);
-    uVar15 = utils::extract_json_string_to_uint64(local_408,&local_218,&local_438,false,0);
+    name = utils::extract_json_string(&local_3c0,param_1,&local_298,&local_438,false,&local_1b8);
+    id = utils::extract_json_string(&local_3a0,param_1,&local_258,&local_438,false,&local_278);
+    selectionOrder = utils::extract_json_string_to_uint64(param_1,&local_198,&local_438,false,0);
+    maxPlayers = utils::extract_json_string_to_uint64(param_1,&local_238,&local_438,false,0);
+    minPlayers = utils::extract_json_string_to_uint64(local_408,&local_218,&local_438,false,0);
     game_server_image_set
-              (&local_138,uVar15,uVar14,pbVar12,pbVar11,uVar13,pbVar10,
+              (&local_138,minPlayers,maxPlayers,id,name,selectionOrder,pbVar10,
                (map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
                 *)&local_1f8);
     if (7 < (ulonglong)local_218._24_8_) {
-      uVar18 = local_218._24_8_ * 2 + 2;
+      uVar13 = local_218._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_218._2_6_,local_218._0_2_);
-      pvVar17 = pvVar2;
-      if (0xfff < uVar18) {
-        uVar18 = local_218._24_8_ * 2 + 0x29;
-        pvVar17 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar17))) {
+      pvVar12 = pvVar2;
+      if (0xfff < uVar13) {
+        uVar13 = local_218._24_8_ * 2 + 0x29;
+        pvVar12 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar12))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar17,uVar18);
+      ::operator_delete(pvVar12,uVar13);
     }
     local_218._16_8_ = 0;
     local_218._24_8_ = 7;
     local_218._0_2_ = 0;
     if (7 < (ulonglong)local_238._24_8_) {
-      uVar18 = local_238._24_8_ * 2 + 2;
+      uVar13 = local_238._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_238._2_6_,local_238._0_2_);
-      pvVar17 = pvVar2;
-      if (0xfff < uVar18) {
-        uVar18 = local_238._24_8_ * 2 + 0x29;
-        pvVar17 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar17))) {
+      pvVar12 = pvVar2;
+      if (0xfff < uVar13) {
+        uVar13 = local_238._24_8_ * 2 + 0x29;
+        pvVar12 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar12))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar17,uVar18);
+      ::operator_delete(pvVar12,uVar13);
     }
     local_238._16_8_ = 0;
     local_238._24_8_ = 7;
     local_238._0_2_ = 0;
     if (7 < (ulonglong)local_258._24_8_) {
-      uVar18 = local_258._24_8_ * 2 + 2;
+      uVar13 = local_258._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_258._2_6_,local_258._0_2_);
-      pvVar17 = pvVar2;
-      if (0xfff < uVar18) {
-        uVar18 = local_258._24_8_ * 2 + 0x29;
-        pvVar17 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar17))) {
+      pvVar12 = pvVar2;
+      if (0xfff < uVar13) {
+        uVar13 = local_258._24_8_ * 2 + 0x29;
+        pvVar12 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar12))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar17,uVar18);
+      ::operator_delete(pvVar12,uVar13);
     }
     local_258._16_8_ = 0;
     local_258._24_8_ = 7;
     local_258._0_2_ = 0;
     if (7 < (ulonglong)local_278._24_8_) {
-      uVar18 = local_278._24_8_ * 2 + 2;
+      uVar13 = local_278._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_278._2_6_,local_278._0_2_);
-      pvVar17 = pvVar2;
-      if (0xfff < uVar18) {
-        uVar18 = local_278._24_8_ * 2 + 0x29;
-        pvVar17 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar17))) {
+      pvVar12 = pvVar2;
+      if (0xfff < uVar13) {
+        uVar13 = local_278._24_8_ * 2 + 0x29;
+        pvVar12 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar12))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar17,uVar18);
+      ::operator_delete(pvVar12,uVar13);
     }
     local_278._16_8_ = 0;
     local_278._24_8_ = 7;
     local_278._0_2_ = 0;
     if (7 < (ulonglong)local_298._24_8_) {
-      uVar18 = local_298._24_8_ * 2 + 2;
+      uVar13 = local_298._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_298._2_6_,local_298._0_2_);
-      pvVar17 = pvVar2;
-      if (0xfff < uVar18) {
-        uVar18 = local_298._24_8_ * 2 + 0x29;
-        pvVar17 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar17))) {
+      pvVar12 = pvVar2;
+      if (0xfff < uVar13) {
+        uVar13 = local_298._24_8_ * 2 + 0x29;
+        pvVar12 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar12))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar17,uVar18);
+      ::operator_delete(pvVar12,uVar13);
     }
     local_298._16_8_ = 0;
     local_298._24_8_ = 7;
     local_298._0_2_ = 0;
     if (7 < (ulonglong)local_1b8._24_8_) {
-      uVar18 = local_1b8._24_8_ * 2 + 2;
+      uVar13 = local_1b8._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_1b8._2_6_,local_1b8._0_2_);
-      pvVar17 = pvVar2;
-      if (0xfff < uVar18) {
-        uVar18 = local_1b8._24_8_ * 2 + 0x29;
-        pvVar17 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar17))) {
+      pvVar12 = pvVar2;
+      if (0xfff < uVar13) {
+        uVar13 = local_1b8._24_8_ * 2 + 0x29;
+        pvVar12 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar12))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar17,uVar18);
+      ::operator_delete(pvVar12,uVar13);
     }
     local_1b8._16_8_ = 0;
     local_1b8._24_8_ = 7;
     local_1b8._0_2_ = 0;
     if (7 < (ulonglong)local_198._24_8_) {
-      uVar18 = local_198._24_8_ * 2 + 2;
+      uVar13 = local_198._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_198._2_6_,local_198._0_2_);
-      pvVar17 = pvVar2;
-      if (0xfff < uVar18) {
-        uVar18 = local_198._24_8_ * 2 + 0x29;
-        pvVar17 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar17))) {
+      pvVar12 = pvVar2;
+      if (0xfff < uVar13) {
+        uVar13 = local_198._24_8_ * 2 + 0x29;
+        pvVar12 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar12))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar17,uVar18);
+      ::operator_delete(pvVar12,uVar13);
     }
     local_198._16_8_ = 0;
     local_198._24_8_ = 7;
     local_198._0_2_ = 0;
     if (7 < (ulonglong)local_178._24_8_) {
-      uVar18 = local_178._24_8_ * 2 + 2;
+      uVar13 = local_178._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_178._2_6_,local_178._0_2_);
-      pvVar17 = pvVar2;
-      if (0xfff < uVar18) {
-        uVar18 = local_178._24_8_ * 2 + 0x29;
-        pvVar17 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar17))) {
+      pvVar12 = pvVar2;
+      if (0xfff < uVar13) {
+        uVar13 = local_178._24_8_ * 2 + 0x29;
+        pvVar12 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar12))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar17,uVar18);
+      ::operator_delete(pvVar12,uVar13);
     }
     local_178._16_8_ = 0;
     local_178._24_8_ = 7;
     local_178._0_2_ = 0;
     if (7 < (ulonglong)local_158._24_8_) {
-      uVar18 = local_158._24_8_ * 2 + 2;
+      uVar13 = local_158._24_8_ * 2 + 2;
       pvVar2 = (void *)CONCAT62(local_158._2_6_,local_158._0_2_);
-      pvVar17 = pvVar2;
-      if (0xfff < uVar18) {
-        uVar18 = local_158._24_8_ * 2 + 0x29;
-        pvVar17 = *(void **)((longlong)pvVar2 + -8);
-        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar17))) {
+      pvVar12 = pvVar2;
+      if (0xfff < uVar13) {
+        uVar13 = local_158._24_8_ * 2 + 0x29;
+        pvVar12 = *(void **)((longlong)pvVar2 + -8);
+        if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar12))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar17,uVar18);
+      ::operator_delete(pvVar12,uVar13);
     }
     local_158._16_8_ = 0;
     local_158._24_8_ = 7;
@@ -1045,7 +1042,7 @@ LAB_143482885:
 
 void __thiscall
 xbox::services::game_server_platform::game_server_image_set::_Set_schema
-          (game_server_image_set *this,game_variant_schema *param_1)
+          (game_server_image_set *this,game_variant_schema *schema)
 
 {
   game_variant_schema *this_00;
@@ -1056,53 +1053,53 @@ xbox::services::game_server_platform::game_server_image_set::_Set_schema
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar5;
   
   this_00 = &this->m_schema;
-  if (this_00 != param_1) {
+  if (this_00 != schema) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (&this_00->m_schemaId);
-    uVar2 = *(undefined8 *)&(param_1->m_schemaId).field_0x8;
-    uVar3 = *(undefined8 *)&(param_1->m_schemaId).field_0x10;
-    uVar4 = *(undefined8 *)&(param_1->m_schemaId).field_0x18;
-    *(undefined8 *)&this_00->m_schemaId = *(undefined8 *)&param_1->m_schemaId;
+    uVar2 = *(undefined8 *)&(schema->m_schemaId).field_0x8;
+    uVar3 = *(undefined8 *)&(schema->m_schemaId).field_0x10;
+    uVar4 = *(undefined8 *)&(schema->m_schemaId).field_0x18;
+    *(undefined8 *)&this_00->m_schemaId = *(undefined8 *)&schema->m_schemaId;
     *(undefined8 *)&(this->m_schema).m_schemaId.field_0x8 = uVar2;
     *(undefined8 *)&(this->m_schema).m_schemaId.field_0x10 = uVar3;
     *(undefined8 *)&(this->m_schema).m_schemaId.field_0x18 = uVar4;
-    *(undefined8 *)&(param_1->m_schemaId).field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_schemaId).field_0x18 = 7;
-    *(undefined2 *)&param_1->m_schemaId = 0;
+    *(undefined8 *)&(schema->m_schemaId).field_0x10 = 0;
+    *(undefined8 *)&(schema->m_schemaId).field_0x18 = 7;
+    *(undefined2 *)&schema->m_schemaId = 0;
   }
-  pbVar1 = &param_1->m_schemaContent;
+  pbVar1 = &schema->m_schemaContent;
   pbVar5 = &(this->m_schema).m_schemaContent;
   if (pbVar5 != pbVar1) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (pbVar5);
-    uVar2 = *(undefined8 *)&(param_1->m_schemaContent).field_0x8;
-    uVar3 = *(undefined8 *)&(param_1->m_schemaContent).field_0x10;
-    uVar4 = *(undefined8 *)&(param_1->m_schemaContent).field_0x18;
+    uVar2 = *(undefined8 *)&(schema->m_schemaContent).field_0x8;
+    uVar3 = *(undefined8 *)&(schema->m_schemaContent).field_0x10;
+    uVar4 = *(undefined8 *)&(schema->m_schemaContent).field_0x18;
     *(undefined8 *)pbVar5 = *(undefined8 *)pbVar1;
     *(undefined8 *)&(this->m_schema).m_schemaContent.field_0x8 = uVar2;
     *(undefined8 *)&(this->m_schema).m_schemaContent.field_0x10 = uVar3;
     *(undefined8 *)&(this->m_schema).m_schemaContent.field_0x18 = uVar4;
-    *(undefined8 *)&(param_1->m_schemaContent).field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_schemaContent).field_0x18 = 7;
+    *(undefined8 *)&(schema->m_schemaContent).field_0x10 = 0;
+    *(undefined8 *)&(schema->m_schemaContent).field_0x18 = 7;
     *(undefined2 *)pbVar1 = 0;
   }
-  pbVar1 = &param_1->m_schemaName;
+  pbVar1 = &schema->m_schemaName;
   pbVar5 = &(this->m_schema).m_schemaName;
   if (pbVar5 != pbVar1) {
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::_Tidy_deallocate
               (pbVar5);
-    uVar2 = *(undefined8 *)&(param_1->m_schemaName).field_0x8;
-    uVar3 = *(undefined8 *)&(param_1->m_schemaName).field_0x10;
-    uVar4 = *(undefined8 *)&(param_1->m_schemaName).field_0x18;
+    uVar2 = *(undefined8 *)&(schema->m_schemaName).field_0x8;
+    uVar3 = *(undefined8 *)&(schema->m_schemaName).field_0x10;
+    uVar4 = *(undefined8 *)&(schema->m_schemaName).field_0x18;
     *(undefined8 *)pbVar5 = *(undefined8 *)pbVar1;
     *(undefined8 *)&(this->m_schema).m_schemaName.field_0x8 = uVar2;
     *(undefined8 *)&(this->m_schema).m_schemaName.field_0x10 = uVar3;
     *(undefined8 *)&(this->m_schema).m_schemaName.field_0x18 = uVar4;
-    *(undefined8 *)&(param_1->m_schemaName).field_0x10 = 0;
-    *(undefined8 *)&(param_1->m_schemaName).field_0x18 = 7;
+    *(undefined8 *)&(schema->m_schemaName).field_0x10 = 0;
+    *(undefined8 *)&(schema->m_schemaName).field_0x18 = 7;
     *(undefined2 *)pbVar1 = 0;
   }
-  game_variant_schema::~game_variant_schema(param_1);
+  game_variant_schema::~game_variant_schema(schema);
   return;
 }
 
@@ -1165,8 +1162,8 @@ xbox_live_result<xbox::services::game_server_platform::game_server_image_set> * 
 xbox::services::xbox_live_result<xbox::services::game_server_platform::game_server_image_set>::
 xbox_live_result<xbox::services::game_server_platform::game_server_image_set>
           (xbox_live_result<xbox::services::game_server_platform::game_server_image_set> *this,
-          game_server_image_set *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          game_server_image_set *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>_>
@@ -1180,8 +1177,8 @@ xbox_live_result<xbox::services::game_server_platform::game_server_image_set>
   undefined4 uVar7;
   _Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
   *p_Var8;
-  void *pvVar9;
-  ulong64 uVar10;
+  void *ptr;
+  ulong64 size;
   undefined1 auStack_78 [32];
   undefined8 local_58;
   xbox_live_result<xbox::services::game_server_platform::game_server_image_set> *local_50;
@@ -1193,139 +1190,139 @@ xbox_live_result<xbox::services::game_server_platform::game_server_image_set>
   
   local_58 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStack_78;
-  (this->m_payload).m_minPlayers = param_1->m_minPlayers;
-  (this->m_payload).m_maxPlayers = param_1->m_maxPlayers;
+  (this->m_payload).m_minPlayers = payload->m_minPlayers;
+  (this->m_payload).m_maxPlayers = payload->m_maxPlayers;
   *(undefined8 *)&(this->m_payload).m_id.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_id.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_id).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_id).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_id).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_id = *(undefined8 *)&param_1->m_id;
+  uVar1 = *(undefined8 *)&(payload->m_id).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_id).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_id).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_id = *(undefined8 *)&payload->m_id;
   *(undefined8 *)&(this->m_payload).m_id.field_0x8 = uVar1;
   *(undefined8 *)&(this->m_payload).m_id.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_id.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_id).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_id).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_id = 0;
+  *(undefined8 *)&(payload->m_id).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_id).field_0x18 = 7;
+  *(undefined2 *)&payload->m_id = 0;
   *(undefined8 *)&(this->m_payload).m_name.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_name.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_name).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_name).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_name).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_name = *(undefined8 *)&param_1->m_name;
+  uVar1 = *(undefined8 *)&(payload->m_name).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_name).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_name).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_name = *(undefined8 *)&payload->m_name;
   *(undefined8 *)&(this->m_payload).m_name.field_0x8 = uVar1;
   *(undefined8 *)&(this->m_payload).m_name.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_name.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_name).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_name).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_name = 0;
-  (this->m_payload).m_selectionOrder = param_1->m_selectionOrder;
+  *(undefined8 *)&(payload->m_name).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_name).field_0x18 = 7;
+  *(undefined2 *)&payload->m_name = 0;
+  (this->m_payload).m_selectionOrder = payload->m_selectionOrder;
   *(undefined8 *)&(this->m_payload).m_schemaId.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_schemaId.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_schemaId).field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_schemaId).field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_schemaId).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_schemaId = *(undefined8 *)&param_1->m_schemaId;
+  uVar1 = *(undefined8 *)&(payload->m_schemaId).field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_schemaId).field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_schemaId).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_schemaId = *(undefined8 *)&payload->m_schemaId;
   *(undefined8 *)&(this->m_payload).m_schemaId.field_0x8 = uVar1;
   *(undefined8 *)&(this->m_payload).m_schemaId.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_schemaId.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_schemaId).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_schemaId).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_schemaId = 0;
+  *(undefined8 *)&(payload->m_schemaId).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_schemaId).field_0x18 = 7;
+  *(undefined2 *)&payload->m_schemaId = 0;
   *(undefined8 *)&(this->m_payload).m_schema.m_schemaId.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_schema.m_schemaId.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_schema).m_schemaId.field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_schema).m_schemaId.field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_schema).m_schemaId.field_0x18;
+  uVar1 = *(undefined8 *)&(payload->m_schema).m_schemaId.field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_schema).m_schemaId.field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_schema).m_schemaId.field_0x18;
   *(undefined8 *)&(this->m_payload).m_schema.m_schemaId =
-       *(undefined8 *)&(param_1->m_schema).m_schemaId;
+       *(undefined8 *)&(payload->m_schema).m_schemaId;
   *(undefined8 *)&(this->m_payload).m_schema.m_schemaId.field_0x8 = uVar1;
   *(undefined8 *)&(this->m_payload).m_schema.m_schemaId.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_schema.m_schemaId.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_schema).m_schemaId.field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_schema).m_schemaId.field_0x18 = 7;
-  *(undefined2 *)&(param_1->m_schema).m_schemaId = 0;
+  *(undefined8 *)&(payload->m_schema).m_schemaId.field_0x10 = 0;
+  *(undefined8 *)&(payload->m_schema).m_schemaId.field_0x18 = 7;
+  *(undefined2 *)&(payload->m_schema).m_schemaId = 0;
   *(undefined8 *)&(this->m_payload).m_schema.m_schemaContent.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_schema.m_schemaContent.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_schema).m_schemaContent.field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_schema).m_schemaContent.field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_schema).m_schemaContent.field_0x18;
+  uVar1 = *(undefined8 *)&(payload->m_schema).m_schemaContent.field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_schema).m_schemaContent.field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_schema).m_schemaContent.field_0x18;
   *(undefined8 *)&(this->m_payload).m_schema.m_schemaContent =
-       *(undefined8 *)&(param_1->m_schema).m_schemaContent;
+       *(undefined8 *)&(payload->m_schema).m_schemaContent;
   *(undefined8 *)&(this->m_payload).m_schema.m_schemaContent.field_0x8 = uVar1;
   *(undefined8 *)&(this->m_payload).m_schema.m_schemaContent.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_schema.m_schemaContent.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_schema).m_schemaContent.field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_schema).m_schemaContent.field_0x18 = 7;
-  *(undefined2 *)&(param_1->m_schema).m_schemaContent = 0;
+  *(undefined8 *)&(payload->m_schema).m_schemaContent.field_0x10 = 0;
+  *(undefined8 *)&(payload->m_schema).m_schemaContent.field_0x18 = 7;
+  *(undefined2 *)&(payload->m_schema).m_schemaContent = 0;
   *(undefined8 *)&(this->m_payload).m_schema.m_schemaName.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_schema.m_schemaName.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_schema).m_schemaName.field_0x8;
-  uVar5 = *(undefined8 *)&(param_1->m_schema).m_schemaName.field_0x10;
-  uVar6 = *(undefined8 *)&(param_1->m_schema).m_schemaName.field_0x18;
+  uVar1 = *(undefined8 *)&(payload->m_schema).m_schemaName.field_0x8;
+  uVar5 = *(undefined8 *)&(payload->m_schema).m_schemaName.field_0x10;
+  uVar6 = *(undefined8 *)&(payload->m_schema).m_schemaName.field_0x18;
   *(undefined8 *)&(this->m_payload).m_schema.m_schemaName =
-       *(undefined8 *)&(param_1->m_schema).m_schemaName;
+       *(undefined8 *)&(payload->m_schema).m_schemaName;
   *(undefined8 *)&(this->m_payload).m_schema.m_schemaName.field_0x8 = uVar1;
   *(undefined8 *)&(this->m_payload).m_schema.m_schemaName.field_0x10 = uVar5;
   *(undefined8 *)&(this->m_payload).m_schema.m_schemaName.field_0x18 = uVar6;
-  *(undefined8 *)&(param_1->m_schema).m_schemaName.field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_schema).m_schemaName.field_0x18 = 7;
-  *(undefined2 *)&(param_1->m_schema).m_schemaName = 0;
+  *(undefined8 *)&(payload->m_schema).m_schemaName.field_0x10 = 0;
+  *(undefined8 *)&(payload->m_schema).m_schemaName.field_0x18 = 7;
+  *(undefined2 *)&(payload->m_schema).m_schemaName = 0;
   this_00 = &(this->m_payload).m_tags;
   *(undefined8 *)this_00 = 0;
   *(undefined8 *)&(this->m_payload).m_tags.field_0x8 = 0;
   local_50 = this;
   local_48 = this_00;
-  local_40 = param_1;
-  local_38 = param_3;
+  local_40 = payload;
+  local_38 = errorMessage;
   p_Var8 = std::
            _Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
            ::_Buyheadnode((_Tree_comp_alloc<std::_Tmap_traits<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>,std::less<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,std::allocator<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>_>,0>_>
                            *)this_00);
   *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
     **)this_00 = p_Var8;
-  *(undefined8 *)this_00 = *(undefined8 *)&param_1->m_tags;
+  *(undefined8 *)this_00 = *(undefined8 *)&payload->m_tags;
   *(_Tree_node<std::pair<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_const_,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>_>,void_*>
-    **)&param_1->m_tags = p_Var8;
+    **)&payload->m_tags = p_Var8;
   uVar1 = *(undefined8 *)&(this->m_payload).m_tags.field_0x8;
-  *(undefined8 *)&(this->m_payload).m_tags.field_0x8 = *(undefined8 *)&(param_1->m_tags).field_0x8;
-  *(undefined8 *)&(param_1->m_tags).field_0x8 = uVar1;
-  uVar7 = *(undefined4 *)&param_2->field_0x4;
-  peVar4 = param_2->_Mycat;
-  (this->m_errorCode)._Myval = param_2->_Myval;
+  *(undefined8 *)&(this->m_payload).m_tags.field_0x8 = *(undefined8 *)&(payload->m_tags).field_0x8;
+  *(undefined8 *)&(payload->m_tags).field_0x8 = uVar1;
+  uVar7 = *(undefined4 *)&errorCode->field_0x4;
+  peVar4 = errorCode->_Mycat;
+  (this->m_errorCode)._Myval = errorCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar7;
   (this->m_errorCode)._Mycat = peVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar1 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar1 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar1;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
-  game_server_platform::game_server_image_set::~game_server_image_set(param_1);
-  uVar2 = *(ulonglong *)&param_3->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  game_server_platform::game_server_image_set::~game_server_image_set(payload);
+  uVar2 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar2) {
-    uVar10 = uVar2 + 1;
-    pvVar3 = *(void **)param_3;
-    pvVar9 = pvVar3;
-    if (0xfff < uVar10) {
-      uVar10 = uVar2 + 0x28;
-      pvVar9 = *(void **)((longlong)pvVar3 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)pvVar9))) {
+    size = uVar2 + 1;
+    pvVar3 = *(void **)errorMessage;
+    ptr = pvVar3;
+    if (0xfff < size) {
+      size = uVar2 + 0x28;
+      ptr = *(void **)((longlong)pvVar3 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar3 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar9,uVar10);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 

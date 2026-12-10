@@ -7,84 +7,83 @@
 /* WARNING: Removing unreachable block (ram,0x00014382f922) */
 /* WARNING: Removing unreachable block (ram,0x00014382f945) */
 
-long64 __cdecl lj_vmevent_prepare(lua_State *param_1,VMEvent param_2)
+long64 __cdecl lj_vmevent_prepare(lua_State *L,VMEvent ev)
 
 {
   ulong64 uVar1;
   TValue *pTVar2;
   code *pcVar3;
   int iVar4;
-  GCstr *pGVar5;
-  long64 lVar6;
-  TValue *pTVar7;
-  uint uVar9;
-  ulonglong uVar8;
-  VMEvent VVar10;
+  GCstr *key;
+  long64 lVar5;
+  TValue *pTVar6;
+  uint uVar8;
+  ulonglong uVar7;
+  VMEvent key_00;
   
-  uVar1 = (param_1->glref).ptr64;
-  pGVar5 = lj_str_new(param_1,"_VMEVENTS",9);
-  if (((int)((longlong)*(undefined8 *)((param_1->glref).ptr64 + 0xe0) >> 0x2f) != -0xc) &&
+  uVar1 = (L->glref).ptr64;
+  key = lj_str_new(L,"_VMEVENTS",9);
+  if (((int)((longlong)*(undefined8 *)((L->glref).ptr64 + 0xe0) >> 0x2f) != -0xc) &&
      (iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_vmevent.c"
                          ,0x17,
                          "(((uint32_t)(((&(((global_State *)(void *)(L->glref).ptr64))->registrytv))->it64 >> 47)) == (~11u))"
                         ), iVar4 != 0)) {
     pcVar3 = (code *)swi(3);
-    lVar6 = (*pcVar3)();
-    return lVar6;
+    lVar5 = (*pcVar3)();
+    return lVar5;
   }
-  pTVar7 = lj_tab_getstr((GCtab *)(*(ulonglong *)((param_1->glref).ptr64 + 0xe0) & 0x7fffffffffff),
-                         pGVar5);
-  if ((int)(pTVar7->_s_4).it >> 0xf == -0xc) {
-    VVar10 = param_2 & 0xfffffff8;
-    if (VVar10 < *(VMEvent *)(((ulonglong)pTVar7->_s_4 & 0x7fffffffffff) + 0x30)) {
-      pTVar7 = (TValue *)
-               (*(longlong *)((pTVar7->u64 & 0x7fffffffffff) + 0x10) + (longlong)(int)VVar10 * 8);
+  pTVar6 = lj_tab_getstr((GCtab *)(*(ulonglong *)((L->glref).ptr64 + 0xe0) & 0x7fffffffffff),key);
+  if ((int)(pTVar6->_s_4).it >> 0xf == -0xc) {
+    key_00 = ev & 0xfffffff8;
+    if (key_00 < *(VMEvent *)(((ulonglong)pTVar6->_s_4 & 0x7fffffffffff) + 0x30)) {
+      pTVar6 = (TValue *)
+               (*(longlong *)((pTVar6->u64 & 0x7fffffffffff) + 0x10) + (longlong)(int)key_00 * 8);
     }
     else {
-      pTVar7 = lj_tab_getinth((GCtab *)(pTVar7->u64 & 0x7fffffffffff),VVar10);
+      pTVar6 = lj_tab_getinth((GCtab *)(pTVar6->u64 & 0x7fffffffffff),key_00);
     }
-    if ((pTVar7 != (TValue *)0x0) && (uVar9 = (pTVar7->_s_4).it, (int)uVar9 >> 0xf == -9)) {
-      if ((longlong)((param_1->maxstack).ptr64 - (longlong)param_1->top) < 0xa1) {
-        lj_state_growstack(param_1,0x14);
-        uVar9 = (pTVar7->_s_4).it;
+    if ((pTVar6 != (TValue *)0x0) && (uVar8 = (pTVar6->_s_4).it, (int)uVar8 >> 0xf == -9)) {
+      if ((longlong)((L->maxstack).ptr64 - (longlong)L->top) < 0xa1) {
+        lj_state_growstack(L,0x14);
+        uVar8 = (pTVar6->_s_4).it;
       }
-      if (((int)uVar9 >> 0xf != -9) &&
+      if (((int)uVar8 >> 0xf != -9) &&
          (iVar4 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_vmevent.c"
                              ,0x1d,"(((uint32_t)((tv)->it64 >> 47)) == (~8u))"), iVar4 != 0)) {
         pcVar3 = (code *)swi(3);
-        lVar6 = (*pcVar3)();
-        return lVar6;
+        lVar5 = (*pcVar3)();
+        return lVar5;
       }
-      pTVar2 = param_1->top;
-      param_1->top = pTVar2 + 1;
-      uVar8 = pTVar7->u64 & 0x7fffffffffff;
-      pTVar2->_s_4 = (TValue_s_4)(uVar8 | 0xfffb800000000000);
-      if (((~((int)SUB84(uVar8 | 0xfffb800000000000,4) >> 0xf) != (uint)*(byte *)(uVar8 + 9)) ||
-          ((~*(byte *)((param_1->glref).ptr64 + 0x40) & *(byte *)(uVar8 + 8) & 3) != 0)) &&
+      pTVar2 = L->top;
+      L->top = pTVar2 + 1;
+      uVar7 = pTVar6->u64 & 0x7fffffffffff;
+      pTVar2->_s_4 = (TValue_s_4)(uVar7 | 0xfffb800000000000);
+      if (((~((int)SUB84(uVar7 | 0xfffb800000000000,4) >> 0xf) != (uint)*(byte *)(uVar7 + 9)) ||
+          ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(uVar7 + 8) & 3) != 0)) &&
          (iVar4 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                              ,0x36e,
                              "!((((uint32_t)((o)->it64 >> 47)) - ((~4u)+1)) > ((~13u) - ((~4u)+1))) || ((~((uint32_t)((o)->it64 >> 47)) == ((GCobj *)((((o)->gcr).gcptr64) & (((uint64_t)1 << 47) - 1)))->gch.gct) && !((((GCobj *)((((o)->gcr).gcptr64) & (((uint64_t)1 << 47) - 1))))->gch.marked & ((((global_State *)(void *)(L->glref).ptr64))->gc.currentwhite ^ (0x01 | 0x02)) & (0x01 | 0x02)))"
                             ), iVar4 != 0)) {
         pcVar3 = (code *)swi(3);
-        lVar6 = (*pcVar3)();
-        return lVar6;
+        lVar5 = (*pcVar3)();
+        return lVar5;
       }
-      param_1->top->u64 = 0xffffffffffffffff;
-      param_1->top = param_1->top + 1;
-      return (longlong)param_1->top - (param_1->stack).ptr64;
+      L->top->u64 = 0xffffffffffffffff;
+      L->top = L->top + 1;
+      return (longlong)L->top - (L->stack).ptr64;
     }
   }
-  *(byte *)(uVar1 + 0xd3) = *(byte *)(uVar1 + 0xd3) & ~(byte)(1 << (param_2 & 7));
+  *(byte *)(uVar1 + 0xd3) = *(byte *)(uVar1 + 0xd3) & ~(byte)(1 << (ev & 7));
   return 0;
 }
 
 
 // 14382FA80  lj_vmevent_call  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_vmevent.c:39)
 
-void __cdecl lj_vmevent_call(lua_State *param_1,long64 param_2)
+void __cdecl lj_vmevent_call(lua_State *L,long64 argbase)
 
 {
   byte bVar1;
@@ -94,18 +93,18 @@ void __cdecl lj_vmevent_call(lua_State *param_1,long64 param_2)
   FILE *pFVar5;
   char *_Str;
   
-  uVar3 = (param_1->glref).ptr64;
+  uVar3 = (L->glref).ptr64;
   bVar1 = *(byte *)(uVar3 + 0xd1);
   uVar2 = *(undefined1 *)(uVar3 + 0xd3);
   *(undefined1 *)(uVar3 + 0xd3) = 0;
   *(byte *)(uVar3 + 0xd1) = bVar1 | 0x30;
-  iVar4 = lj_vm_pcall(param_1,param_2 + (param_1->stack).ptr64,1);
+  iVar4 = lj_vm_pcall(L,argbase + (L->stack).ptr64,1);
   if (iVar4 != 0) {
-    param_1->top = param_1->top + -1;
+    L->top = L->top + -1;
     pFVar5 = (FILE *)__acrt_iob_func(2);
     fputs("VM handler failed: ",pFVar5);
-    if ((int)(param_1->top->_s_4).it >> 0xf == -5) {
-      _Str = (char *)(((ulonglong)param_1->top->_s_4 & 0x7fffffffffff) + 0x18);
+    if ((int)(L->top->_s_4).it >> 0xf == -5) {
+      _Str = (char *)(((ulonglong)L->top->_s_4 & 0x7fffffffffff) + 0x18);
     }
     else {
       _Str = "?";

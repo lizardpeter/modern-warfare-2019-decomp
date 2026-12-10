@@ -4,13 +4,13 @@
 
 vec4_t * __cdecl
 CG_VectorField_GetEntry
-          (VectorSubField *param_1,uint param_2,uint param_3,uint param_4,uint param_5,uint param_6)
+          (VectorSubField *vf,uint xCoord,uint yCoord,uint zCoord,uint width,uint height)
 
 {
   uint uVar1;
   
-  uVar1 = (param_4 * param_6 + param_3) * param_5 + param_2;
-  if (param_1->numEntries[2] * param_1->numEntries[1] * param_1->numEntries[0] <= uVar1) {
+  uVar1 = (zCoord * height + yCoord) * width + xCoord;
+  if (vf->numEntries[2] * vf->numEntries[1] * vf->numEntries[0] <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vectorfield.cpp",0x1b,
                        ASSERT_TYPE_ASSERT,
@@ -19,7 +19,7 @@ CG_VectorField_GetEntry
                        "index doesn\'t index vf->numEntries[0] * vf->numEntries[1] * vf->numEntries[2]\n\t%i not in [0, %i)"
                       );
   }
-  return param_1->linearData + (int)uVar1;
+  return vf->linearData + (int)uVar1;
 }
 
 
@@ -44,8 +44,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-CG_DebugVectorFieldBox
-          (orientation_t *param_1,Bounds *param_2,vec4_t *param_3,int param_4,int param_5)
+CG_DebugVectorFieldBox(orientation_t *orient,Bounds *box,vec4_t *color,int depthTest,int duration)
 
 {
   float *pfVar1;
@@ -87,17 +86,17 @@ CG_DebugVectorFieldBox
   do {
     pfVar1 = pfVar20 + -2;
     auVar15 = vpcmpeqd_avx(ZEXT416(uVar22 & 1),SUB6416(ZEXT464(0),0));
-    auVar15 = vblendvps_avx(ZEXT416(*(uint *)&param_2->halfSize),
-                            ZEXT416(*(uint *)&param_2->halfSize ^ 0x80000000),auVar15);
-    fVar12 = auVar15._0_4_ + (param_2->midPoint).v[0];
-    uVar2 = *(uint *)((longlong)&param_2->halfSize + 4);
+    auVar15 = vblendvps_avx(ZEXT416(*(uint *)&box->halfSize),
+                            ZEXT416(*(uint *)&box->halfSize ^ 0x80000000),auVar15);
+    fVar12 = auVar15._0_4_ + (box->midPoint).v[0];
+    uVar2 = *(uint *)((longlong)&box->halfSize + 4);
     auVar15 = vpcmpeqd_avx(ZEXT416(uVar22 & 2),ZEXT416(0));
     auVar15 = vblendvps_avx(ZEXT416(uVar2),ZEXT416(uVar2 ^ 0x80000000),auVar15);
-    fVar13 = auVar15._0_4_ + (param_2->midPoint).v[1];
-    uVar2 = *(uint *)((longlong)&param_2->halfSize + 8);
+    fVar13 = auVar15._0_4_ + (box->midPoint).v[1];
+    uVar2 = *(uint *)((longlong)&box->halfSize + 8);
     auVar15 = vpcmpeqd_avx(ZEXT416(uVar22 & 4),ZEXT416(0));
     auVar15 = vblendvps_avx(ZEXT416(uVar2),ZEXT416(uVar2 ^ 0x80000000),auVar15);
-    fVar14 = auVar15._0_4_ + (param_2->midPoint).v[2];
+    fVar14 = auVar15._0_4_ + (box->midPoint).v[2];
     *pfVar20 = fVar14;
     *pfVar1 = fVar12;
     pfVar20[-1] = fVar13;
@@ -106,20 +105,20 @@ CG_DebugVectorFieldBox
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x6f1,
                          ASSERT_TYPE_SANITY,"( &in != &out )","%s");
     }
-    fVar3 = *(float *)((longlong)&param_1->axis + 4);
-    fVar4 = *(float *)&param_1->axis;
-    fVar5 = *(float *)((longlong)&param_1->axis + 8);
-    fVar6 = *(float *)((longlong)&param_1->axis + 0x18);
-    fVar7 = *(float *)((longlong)&param_1->axis + 0x1c);
-    fVar8 = *(float *)((longlong)&param_1->axis + 0x20);
-    fVar9 = (param_1->origin).v[0];
-    fVar10 = param_3->v[0];
-    pfVar20[-1] = fVar13 * *(float *)((longlong)&param_1->axis + 0x10) +
-                  fVar12 * *(float *)((longlong)&param_1->axis + 0xc) +
-                  fVar14 * *(float *)((longlong)&param_1->axis + 0x14) + (param_1->origin).v[1];
-    fVar11 = param_3->v[1];
+    fVar3 = *(float *)((longlong)&orient->axis + 4);
+    fVar4 = *(float *)&orient->axis;
+    fVar5 = *(float *)((longlong)&orient->axis + 8);
+    fVar6 = *(float *)((longlong)&orient->axis + 0x18);
+    fVar7 = *(float *)((longlong)&orient->axis + 0x1c);
+    fVar8 = *(float *)((longlong)&orient->axis + 0x20);
+    fVar9 = (orient->origin).v[0];
+    fVar10 = color->v[0];
+    pfVar20[-1] = fVar13 * *(float *)((longlong)&orient->axis + 0x10) +
+                  fVar12 * *(float *)((longlong)&orient->axis + 0xc) +
+                  fVar14 * *(float *)((longlong)&orient->axis + 0x14) + (orient->origin).v[1];
+    fVar11 = color->v[1];
     *pfVar1 = fVar13 * fVar3 + fVar12 * fVar4 + fVar14 * fVar5 + fVar9;
-    *pfVar20 = fVar13 * fVar7 + fVar12 * fVar6 + fVar14 * fVar8 + (param_1->origin).v[2];
+    *pfVar20 = fVar13 * fVar7 + fVar12 * fVar6 + fVar14 * fVar8 + (orient->origin).v[2];
     auVar15 = vroundss_avx(auVar24,ZEXT416((uint)(fVar10 * 255.0 + 0.5)),1);
     auVar16 = vroundss_avx(auVar24,ZEXT416((uint)(fVar11 * 255.0 + 0.5)),1);
     iVar18 = (int)auVar15._0_4_;
@@ -127,7 +126,7 @@ CG_DebugVectorFieldBox
       iVar18 = 0xff;
     }
     iVar19 = (int)auVar16._0_4_;
-    fVar12 = param_3->v[2];
+    fVar12 = color->v[2];
     uVar17 = (char)iVar18;
     if (iVar18 < 0) {
       uVar17 = 0;
@@ -146,7 +145,7 @@ CG_DebugVectorFieldBox
     if (0xff < iVar18) {
       iVar18 = 0xff;
     }
-    auVar15 = vroundss_avx(auVar24,ZEXT416((uint)(param_3->v[3] * 255.0 + 0.5)),1);
+    auVar15 = vroundss_avx(auVar24,ZEXT416((uint)(color->v[3] * 255.0 + 0.5)),1);
     uVar17 = (char)iVar18;
     if (iVar18 < 0) {
       uVar17 = 0;
@@ -170,7 +169,7 @@ CG_DebugVectorFieldBox
     debugEdge[0] = *(GfxPointVertex *)
                     (local_138 + (longlong)(*(int (*) [2])(piVar21 + -1))[0] * 0x10);
     debugEdge[1] = *(GfxPointVertex *)(local_138 + (longlong)*piVar21 * 0x10);
-    CG_DebugLine(&debugEdge[0].xyz,&debugEdge[1].xyz,param_3,param_4,param_5);
+    CG_DebugLine(&debugEdge[0].xyz,&debugEdge[1].xyz,color,depthTest,duration);
     piVar21 = piVar21 + 2;
     lVar23 = lVar23 + -1;
   } while (lVar23 != 0);
@@ -213,7 +212,8 @@ CG_DebugVectorFieldBox
 
 void __cdecl
 CG_VectorField_DrawSubField
-          (orientation_t *param_1,float param_2,float param_3,VectorSubField *param_4,int param_5)
+          (orientation_t *orient,float sizeScale,float strengthScale,VectorSubField *vf,
+          int depthTest)
 
 {
   float fVar1;
@@ -285,10 +285,10 @@ CG_VectorField_DrawSubField
   ulonglong local_e0;
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  uVar2 = param_4->numEntries[0];
-  uVar3 = param_4->numEntries[1];
+  uVar2 = vf->numEntries[0];
+  uVar3 = vf->numEntries[1];
   pdVar14 = DVARFLT_cg_vectorFieldsDrawForceScale;
-  if (param_4->type == VECTOR_FIELD_TYPE_VELOCITY) {
+  if (vf->type == VECTOR_FIELD_TYPE_VELOCITY) {
     pdVar14 = DVARFLT_cg_vectorFieldsDrawVelocityScale;
   }
   if (pdVar14 == (dvar_t *)0x0) {
@@ -297,11 +297,11 @@ CG_VectorField_DrawSubField
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(pdVar14);
-  uVar4 = param_4->numEntries[0];
-  uVar5 = param_4->numEntries[1];
-  uVar6 = param_4->numEntries[2];
-  fVar7 = (pdVar14->current).value * param_3;
-  if (param_4->type == VECTOR_FIELD_TYPE_FORCE) {
+  uVar4 = vf->numEntries[0];
+  uVar5 = vf->numEntries[1];
+  uVar6 = vf->numEntries[2];
+  fVar7 = (pdVar14->current).value * strengthScale;
+  if (vf->type == VECTOR_FIELD_TYPE_FORCE) {
     local_178 = 1.0;
     local_174 = 1.0;
     local_170 = 1.0;
@@ -309,7 +309,7 @@ CG_VectorField_DrawSubField
     local_148._8_8_ = 0x3f8000003f800000;
   }
   else {
-    if (param_4->type != VECTOR_FIELD_TYPE_VELOCITY) {
+    if (vf->type != VECTOR_FIELD_TYPE_VELOCITY) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vectorfield.cpp",0x7b,
                          ASSERT_TYPE_ASSERT,"","Unsupported vf type");
@@ -320,14 +320,14 @@ CG_VectorField_DrawSubField
     local_174 = 1.0 / (float)(int)uVar5;
     local_170 = 1.0 / (float)(int)uVar6;
   }
-  fVar38 = param_2 * (param_4->worldBounds).maxs.v[0];
-  fVar8 = param_2 * (param_4->worldBounds).maxs.v[1];
-  fVar37 = param_2 * (param_4->worldBounds).maxs.v[2];
-  fVar9 = param_2 * (param_4->worldBounds).mins.v[0];
+  fVar38 = sizeScale * (vf->worldBounds).maxs.v[0];
+  fVar8 = sizeScale * (vf->worldBounds).maxs.v[1];
+  fVar37 = sizeScale * (vf->worldBounds).maxs.v[2];
+  fVar9 = sizeScale * (vf->worldBounds).mins.v[0];
   auVar33 = ZEXT464(0x3f000000);
-  fVar41 = param_2 * (param_4->worldBounds).mins.v[1];
-  fVar40 = param_2 * (param_4->worldBounds).mins.v[2];
-  fVar10 = param_2 * (param_4->ds).v[0];
+  fVar41 = sizeScale * (vf->worldBounds).mins.v[1];
+  fVar40 = sizeScale * (vf->worldBounds).mins.v[2];
+  fVar10 = sizeScale * (vf->ds).v[0];
   local_128._0_4_ = (fVar9 + fVar38) * 0.5;
   local_128._4_4_ = (fVar41 + fVar8) * 0.5;
   fStack_120 = (fVar37 + fVar40) * 0.5;
@@ -335,9 +335,9 @@ CG_VectorField_DrawSubField
                        ZEXT416((uint)((float)local_128._0_4_ - fVar9)));
   auVar35 = vmaxss_avx(ZEXT416((uint)(fVar8 - (float)local_128._4_4_)),
                        ZEXT416((uint)((float)local_128._4_4_ - fVar41)));
-  fVar8 = param_2 * (param_4->ds).v[2];
+  fVar8 = sizeScale * (vf->ds).v[2];
   local_118 = auVar35._0_4_;
-  fVar11 = param_2 * (param_4->ds).v[1];
+  fVar11 = sizeScale * (vf->ds).v[1];
   auVar35 = vmaxss_avx(ZEXT416((uint)(fVar37 - fStack_120)),ZEXT416((uint)(fStack_120 - fVar40)));
   local_114 = auVar35._0_4_;
   uStack_11c = auVar29._0_4_;
@@ -347,9 +347,9 @@ CG_VectorField_DrawSubField
   fVar39 = fVar10;
   pcVar18 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
   pdVar14 = DVARFLT_cg_vectorFieldsDrawBoxDist;
-  fVar37 = (pcVar18->predictedPlayerState).origin.v[0] - (param_1->origin).v[0];
-  fVar32 = (pcVar18->predictedPlayerState).origin.v[1] - (param_1->origin).v[1];
-  fVar31 = (pcVar18->predictedPlayerState).origin.v[2] - (param_1->origin).v[2];
+  fVar37 = (pcVar18->predictedPlayerState).origin.v[0] - (orient->origin).v[0];
+  fVar32 = (pcVar18->predictedPlayerState).origin.v[1] - (orient->origin).v[1];
+  fVar31 = (pcVar18->predictedPlayerState).origin.v[2] - (orient->origin).v[2];
   auVar36 = ZEXT464((uint)SQRT(fVar32 * fVar32 + fVar37 * fVar37 + fVar31 * fVar31));
   if (DVARFLT_cg_vectorFieldsDrawBoxDist == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -358,7 +358,7 @@ CG_VectorField_DrawSubField
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cg_vectorFieldsDrawBoxDist);
   if (auVar36._0_4_ <= (pdVar14->current).value) {
-    CG_DebugVectorFieldBox(param_1,(Bounds *)local_128,&local_148,param_5,2);
+    CG_DebugVectorFieldBox(orient,(Bounds *)local_128,&local_148,depthTest,2);
   }
   pdVar14 = DVARFLT_cg_vectorFieldsDrawEntryDist;
   if (DVARFLT_cg_vectorFieldsDrawEntryDist == (dvar_t *)0x0) {
@@ -379,8 +379,7 @@ CG_VectorField_DrawSubField
             auVar36 = ZEXT1264(ZEXT812(0));
             uVar26 = uVar13;
             do {
-              if (param_4->numEntries[1] * param_4->numEntries[2] * param_4->numEntries[0] <= uVar26
-                 ) {
+              if (vf->numEntries[1] * vf->numEntries[2] * vf->numEntries[0] <= uVar26) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vectorfield.cpp"
                                    ,0x1b,ASSERT_TYPE_ASSERT,
@@ -389,7 +388,7 @@ CG_VectorField_DrawSubField
                                    "index doesn\'t index vf->numEntries[0] * vf->numEntries[1] * vf->numEntries[2]\n\t%i not in [0, %i)"
                                   );
               }
-              pvVar22 = param_4->linearData + (int)uVar26;
+              pvVar22 = vf->linearData + (int)uVar26;
               fVar31 = auVar33._0_4_;
               fVar32 = fVar31;
               if (uVar6 != 1) {
@@ -406,17 +405,15 @@ CG_VectorField_DrawSubField
                 fVar30 = (float)(int)local_180;
               }
               fVar38 = fVar39 * fVar30 + fVar38;
-              fVar30 = fVar28 * *(float *)((longlong)&param_1->axis + 4) +
-                       fVar38 * *(float *)&param_1->axis +
-                       fVar32 * *(float *)((longlong)&param_1->axis + 8) + (param_1->origin).v[0];
-              fVar39 = fVar38 * *(float *)((longlong)&param_1->axis + 0xc) +
-                       fVar28 * *(float *)((longlong)&param_1->axis + 0x10) +
-                       fVar32 * *(float *)((longlong)&param_1->axis + 0x14) + (param_1->origin).v[1]
-              ;
-              fVar38 = fVar38 * *(float *)((longlong)&param_1->axis + 0x18) +
-                       fVar28 * *(float *)((longlong)&param_1->axis + 0x1c) +
-                       fVar32 * *(float *)((longlong)&param_1->axis + 0x20) + (param_1->origin).v[2]
-              ;
+              fVar30 = fVar28 * *(float *)((longlong)&orient->axis + 4) +
+                       fVar38 * *(float *)&orient->axis +
+                       fVar32 * *(float *)((longlong)&orient->axis + 8) + (orient->origin).v[0];
+              fVar39 = fVar38 * *(float *)((longlong)&orient->axis + 0xc) +
+                       fVar28 * *(float *)((longlong)&orient->axis + 0x10) +
+                       fVar32 * *(float *)((longlong)&orient->axis + 0x14) + (orient->origin).v[1];
+              fVar38 = fVar38 * *(float *)((longlong)&orient->axis + 0x18) +
+                       fVar28 * *(float *)((longlong)&orient->axis + 0x1c) +
+                       fVar32 * *(float *)((longlong)&orient->axis + 0x20) + (orient->origin).v[2];
               auVar34 = auVar36._0_16_;
               auVar29 = vroundss_avx(auVar34,ZEXT416((uint)(fVar37 * local_148.v[0] + fVar31)),1);
               auVar35 = vroundss_avx(auVar34,ZEXT416((uint)(fVar37 * local_148.v[1] + fVar31)),1);
@@ -536,31 +533,31 @@ CG_VectorField_DrawSubField
               }
               auVar29._4_12_ = local_128._4_12_;
               auVar29._0_4_ =
-                   (fVar32 * *(float *)((longlong)&param_1->axis + 4) +
-                    fVar28 * *(float *)&param_1->axis +
-                   fVar1 * *(float *)((longlong)&param_1->axis + 8)) * local_178 * fVar7 + fVar30;
+                   (fVar32 * *(float *)((longlong)&orient->axis + 4) +
+                    fVar28 * *(float *)&orient->axis +
+                   fVar1 * *(float *)((longlong)&orient->axis + 8)) * local_178 * fVar7 + fVar30;
               uStack_129 = (undefined1)iVar19;
               if (iVar19 < 0) {
                 uStack_129 = 0;
               }
               auVar29 = vinsertps_avx(auVar29,ZEXT416((uint)((fVar28 * *(float *)((longlong)
-                                                                                  &param_1->axis +
+                                                                                  &orient->axis +
                                                                                  0xc) +
                                                               fVar32 * *(float *)((longlong)
-                                                                                  &param_1->axis +
+                                                                                  &orient->axis +
                                                                                  0x10) +
                                                              fVar1 * *(float *)((longlong)
-                                                                                &param_1->axis +
-                                                                               0x14)) * local_174 *
+                                                                                &orient->axis + 0x14
+                                                                               )) * local_174 *
                                                              fVar7 + fVar39)),0x10);
               _local_128 = vinsertps_avx(auVar29,ZEXT416((uint)((fVar28 * *(float *)((longlong)
-                                                                                     &param_1->axis
-                                                                                    + 0x18) +
+                                                                                     &orient->axis +
+                                                                                    0x18) +
                                                                  fVar32 * *(float *)((longlong)
-                                                                                     &param_1->axis
-                                                                                    + 0x1c) +
+                                                                                     &orient->axis +
+                                                                                    0x1c) +
                                                                 fVar1 * *(float *)((longlong)
-                                                                                   &param_1->axis +
+                                                                                   &orient->axis +
                                                                                   0x20)) * local_170
                                                                 * fVar7 + fVar38)),0x20);
               _local_100 = CONCAT44(fVar39,fVar30);
@@ -568,7 +565,7 @@ CG_VectorField_DrawSubField
                                    CONCAT16(uStack_12a,
                                             CONCAT15(uStack_12b,CONCAT14(uStack_12c,fVar38))));
               _local_f0 = _local_128;
-              CG_DebugLine((vec3_t *)&local_100,(vec3_t *)local_f0,&local_148,param_5,2);
+              CG_DebugLine((vec3_t *)&local_100,(vec3_t *)local_f0,&local_148,depthTest,2);
               fVar32 = auVar33._0_4_;
               auVar35 = auVar36._0_16_;
               auVar29 = vroundss_avx(auVar35,ZEXT416((uint)(fVar37 * local_148.v[0] + fVar32)),1);
@@ -650,7 +647,7 @@ CG_VectorField_DrawSubField
               uStack_e8._4_4_ = auVar29._12_4_;
               uStack_e8._0_4_ = fVar38;
               uStack_f8._0_4_ = fVar38;
-              CG_DebugLine((vec3_t *)&local_100,(vec3_t *)local_f0,&local_148,param_5,2);
+              CG_DebugLine((vec3_t *)&local_100,(vec3_t *)local_f0,&local_148,depthTest,2);
               auVar29 = _local_f0;
               auStack_ec = (undefined1  [4])(fVar39 + fVar32);
               fStack_fc = fVar39 - fVar32;
@@ -661,14 +658,14 @@ CG_VectorField_DrawSubField
               _local_f0 = auVar35._0_8_;
               uStack_e8._0_4_ = fVar38;
               uStack_f8._0_4_ = fVar38;
-              CG_DebugLine((vec3_t *)&local_100,(vec3_t *)local_f0,&local_148,param_5,2);
+              CG_DebugLine((vec3_t *)&local_100,(vec3_t *)local_f0,&local_148,depthTest,2);
               uStack_f8 = CONCAT44(uStack_f8._4_4_,fVar38 - fVar32);
               uStack_e8._0_4_ = fVar38 + fVar32;
               fStack_fc = fVar39;
               local_100 = fVar30;
               auStack_ec = (undefined1  [4])fVar39;
               local_f0 = (undefined1  [4])fVar30;
-              CG_DebugLine((vec3_t *)&local_100,(vec3_t *)local_f0,&local_148,param_5,2);
+              CG_DebugLine((vec3_t *)&local_100,(vec3_t *)local_f0,&local_148,depthTest,2);
               uVar26 = uVar26 + uVar3 * uVar2;
               iVar25 = iVar25 + 1;
               fVar28 = fVar8;
@@ -690,7 +687,7 @@ CG_VectorField_DrawSubField
 
 // 141D6CB40  CG_VectorField_DrawField  (cgame/cg_vectorfield.cpp:207)
 
-void __cdecl CG_VectorField_DrawField(VectorFieldInstance *param_1,int param_2)
+void __cdecl CG_VectorField_DrawField(VectorFieldInstance *vfi,int depthTest)
 
 {
   VectorField *pVVar1;
@@ -698,13 +695,13 @@ void __cdecl CG_VectorField_DrawField(VectorFieldInstance *param_1,int param_2)
   ulonglong uVar3;
   
   uVar3 = 0;
-  pVVar1 = param_1->vf;
+  pVVar1 = vfi->vf;
   if (pVVar1->numSubFields != 0) {
     do {
       CG_VectorField_DrawSubField
-                (&param_1->orient,param_1->sizeScale,param_1->strengthScale,
-                 pVVar1->subFields + uVar3,param_2);
-      pVVar1 = param_1->vf;
+                (&vfi->orient,vfi->sizeScale,vfi->strengthScale,pVVar1->subFields + uVar3,depthTest)
+      ;
+      pVVar1 = vfi->vf;
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
     } while (uVar2 < pVVar1->numSubFields);
@@ -762,10 +759,10 @@ void __cdecl CG_VectorField_DrawActiveFields(void)
 
 // 141D6DCB0  CG_VectorField_GetInstance  (cgame/cg_vectorfield.cpp:237)
 
-VectorFieldInstance * __cdecl CG_VectorField_GetInstance(uchar param_1)
+VectorFieldInstance * __cdecl CG_VectorField_GetInstance(uchar vfHandle)
 
 {
-  if (param_1 == 0xff) {
+  if (vfHandle == 0xff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vectorfield.cpp",0xee,
                        ASSERT_TYPE_ASSERT,
@@ -774,7 +771,7 @@ VectorFieldInstance * __cdecl CG_VectorField_GetInstance(uchar param_1)
                        "vfHandle doesn\'t index ARRAY_COUNT( s_vectorFieldInstancePool )\n\t%i not in [0, %i)"
                       );
   }
-  return s_vectorFieldInstancePool + param_1;
+  return s_vectorFieldInstancePool + vfHandle;
 }
 
 
@@ -793,57 +790,57 @@ VectorFieldInstance * __cdecl CG_VectorField_GetInstancePool(void)
 
 uchar __cdecl
 CG_VectorField_AllocInstanceForFx
-          (VectorField *param_1,orientation_t *param_2,uint param_3,ParticleSystemHandle param_4)
+          (VectorField *vf,orientation_t *orient,uint effectHandle,ParticleSystemHandle systemOwner)
 
 {
   uchar uVar1;
-  uint uVar2;
-  ulonglong uVar3;
-  bool bVar4;
+  uint val;
+  ulonglong uVar2;
+  bool bVar3;
   
-  uVar3 = 0;
+  uVar2 = 0;
   while( true ) {
     LOCK();
-    bVar4 = s_vectorFieldInstancePool[uVar3].inUse == 0;
-    if (bVar4) {
-      s_vectorFieldInstancePool[uVar3].inUse = 1;
+    bVar3 = s_vectorFieldInstancePool[uVar2].inUse == 0;
+    if (bVar3) {
+      s_vectorFieldInstancePool[uVar2].inUse = 1;
     }
     UNLOCK();
-    uVar2 = (uint)uVar3;
-    if (bVar4) break;
-    uVar3 = (ulonglong)(uVar2 + 1);
-    if (0xfe < uVar2 + 1) {
+    val = (uint)uVar2;
+    if (bVar3) break;
+    uVar2 = (ulonglong)(val + 1);
+    if (0xfe < val + 1) {
       return 0xff;
     }
   }
-  s_vectorFieldInstancePool[uVar3].vf = param_1;
-  s_vectorFieldInstancePool[uVar3].effectHandle = param_3;
-  s_vectorFieldInstancePool[uVar3].isRotated = 0;
-  s_vectorFieldInstancePool[uVar3].sizeScale = 1.0;
-  s_vectorFieldInstancePool[uVar3].orient.origin.v[0] = (param_2->origin).v[0];
-  s_vectorFieldInstancePool[uVar3].orient.origin.v[1] = (param_2->origin).v[1];
-  s_vectorFieldInstancePool[uVar3].orient.origin.v[2] = (param_2->origin).v[2];
-  *(undefined4 *)&s_vectorFieldInstancePool[uVar3].orient.axis = *(undefined4 *)&param_2->axis;
-  *(undefined4 *)((longlong)&s_vectorFieldInstancePool[uVar3].orient.axis + 4) =
-       *(undefined4 *)((longlong)&param_2->axis + 4);
-  *(undefined4 *)((longlong)&s_vectorFieldInstancePool[uVar3].orient.axis + 8) =
-       *(undefined4 *)((longlong)&param_2->axis + 8);
-  *(undefined4 *)((longlong)&s_vectorFieldInstancePool[uVar3].orient.axis + 0xc) =
-       *(undefined4 *)((longlong)&param_2->axis + 0xc);
-  *(undefined4 *)((longlong)&s_vectorFieldInstancePool[uVar3].orient.axis + 0x10) =
-       *(undefined4 *)((longlong)&param_2->axis + 0x10);
-  *(undefined4 *)((longlong)&s_vectorFieldInstancePool[uVar3].orient.axis + 0x14) =
-       *(undefined4 *)((longlong)&param_2->axis + 0x14);
-  *(undefined4 *)((longlong)&s_vectorFieldInstancePool[uVar3].orient.axis + 0x18) =
-       *(undefined4 *)((longlong)&param_2->axis + 0x18);
-  *(undefined4 *)((longlong)&s_vectorFieldInstancePool[uVar3].orient.axis + 0x1c) =
-       *(undefined4 *)((longlong)&param_2->axis + 0x1c);
-  *(undefined4 *)((longlong)&s_vectorFieldInstancePool[uVar3].orient.axis + 0x20) =
-       *(undefined4 *)((longlong)&param_2->axis + 0x20);
-  s_vectorFieldInstancePool[uVar3].systemOwner = param_4;
-  uVar1 = truncate_cast<unsigned_char,unsigned_int>(uVar2);
+  s_vectorFieldInstancePool[uVar2].vf = vf;
+  s_vectorFieldInstancePool[uVar2].effectHandle = effectHandle;
+  s_vectorFieldInstancePool[uVar2].isRotated = 0;
+  s_vectorFieldInstancePool[uVar2].sizeScale = 1.0;
+  s_vectorFieldInstancePool[uVar2].orient.origin.v[0] = (orient->origin).v[0];
+  s_vectorFieldInstancePool[uVar2].orient.origin.v[1] = (orient->origin).v[1];
+  s_vectorFieldInstancePool[uVar2].orient.origin.v[2] = (orient->origin).v[2];
+  *(undefined4 *)&s_vectorFieldInstancePool[uVar2].orient.axis = *(undefined4 *)&orient->axis;
+  *(undefined4 *)((longlong)&s_vectorFieldInstancePool[uVar2].orient.axis + 4) =
+       *(undefined4 *)((longlong)&orient->axis + 4);
+  *(undefined4 *)((longlong)&s_vectorFieldInstancePool[uVar2].orient.axis + 8) =
+       *(undefined4 *)((longlong)&orient->axis + 8);
+  *(undefined4 *)((longlong)&s_vectorFieldInstancePool[uVar2].orient.axis + 0xc) =
+       *(undefined4 *)((longlong)&orient->axis + 0xc);
+  *(undefined4 *)((longlong)&s_vectorFieldInstancePool[uVar2].orient.axis + 0x10) =
+       *(undefined4 *)((longlong)&orient->axis + 0x10);
+  *(undefined4 *)((longlong)&s_vectorFieldInstancePool[uVar2].orient.axis + 0x14) =
+       *(undefined4 *)((longlong)&orient->axis + 0x14);
+  *(undefined4 *)((longlong)&s_vectorFieldInstancePool[uVar2].orient.axis + 0x18) =
+       *(undefined4 *)((longlong)&orient->axis + 0x18);
+  *(undefined4 *)((longlong)&s_vectorFieldInstancePool[uVar2].orient.axis + 0x1c) =
+       *(undefined4 *)((longlong)&orient->axis + 0x1c);
+  *(undefined4 *)((longlong)&s_vectorFieldInstancePool[uVar2].orient.axis + 0x20) =
+       *(undefined4 *)((longlong)&orient->axis + 0x20);
+  s_vectorFieldInstancePool[uVar2].systemOwner = systemOwner;
+  uVar1 = truncate_cast<unsigned_char,unsigned_int>(val);
   CG_Wind_AddVectorField(uVar1);
-  uVar1 = truncate_cast<unsigned_char,unsigned_int>(uVar2);
+  uVar1 = truncate_cast<unsigned_char,unsigned_int>(val);
   return uVar1;
 }
 
@@ -852,10 +849,10 @@ CG_VectorField_AllocInstanceForFx
 
 /* WARNING: Removing unreachable block (ram,0x000141d6db8f) */
 
-void __cdecl CG_VectorField_FreeInstanceForFxWithHandle(uchar param_1)
+void __cdecl CG_VectorField_FreeInstanceForFxWithHandle(uchar vfHandle)
 
 {
-  if (param_1 == 0xff) {
+  if (vfHandle == 0xff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vectorfield.cpp",0x11c,
                        ASSERT_TYPE_ASSERT,
@@ -864,10 +861,10 @@ void __cdecl CG_VectorField_FreeInstanceForFxWithHandle(uchar param_1)
                        "vfHandle doesn\'t index ARRAY_COUNT( s_vectorFieldInstancePool )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_vectorFieldInstancePool[param_1].inUse != 0) {
-    CG_Wind_RemoveVectorField(param_1);
+  if (s_vectorFieldInstancePool[vfHandle].inUse != 0) {
+    CG_Wind_RemoveVectorField(vfHandle);
     LOCK();
-    s_vectorFieldInstancePool[param_1].inUse = 0;
+    s_vectorFieldInstancePool[vfHandle].inUse = 0;
     UNLOCK();
     return;
   }
@@ -881,7 +878,7 @@ void __cdecl CG_VectorField_FreeInstanceForFxWithHandle(uchar param_1)
 
 /* WARNING: Removing unreachable block (ram,0x000141d6da36) */
 
-void __cdecl CG_VectorField_FreeInstanceForFxWithEffectHandle(uint param_1)
+void __cdecl CG_VectorField_FreeInstanceForFxWithEffectHandle(uint effectHandle)
 
 {
   long *plVar1;
@@ -890,7 +887,7 @@ void __cdecl CG_VectorField_FreeInstanceForFxWithEffectHandle(uint param_1)
   uVar2 = 0;
   plVar1 = &s_vectorFieldInstancePool[0].inUse;
   do {
-    if (plVar1[2] == param_1) {
+    if (plVar1[2] == effectHandle) {
       if (0xff < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -912,25 +909,27 @@ void __cdecl CG_VectorField_FreeInstanceForFxWithEffectHandle(uint param_1)
 
 int __cdecl
 CG_VectorField_TransformUpdated
-          (float param_1,orientation_t *param_2,float param_3,orientation_t *param_4)
+          (float vf_sizesScale,orientation_t *vf_orient,float fx_sizesScale,orientation_t *fx_orient
+          )
 
 {
   bool bVar1;
-  float fVar2;
+  float epsilon;
   
-  fVar2 = 0.001;
-  if (ABS(param_1 - param_3) < 0.001) {
-    bVar1 = VecNCompareCustomEpsilon((float *)param_2,(float *)param_4,0.001,3);
+  epsilon = 0.001;
+  if (ABS(vf_sizesScale - fx_sizesScale) < 0.001) {
+    bVar1 = VecNCompareCustomEpsilon((float *)vf_orient,(float *)fx_orient,0.001,3);
     if (bVar1) {
-      bVar1 = VecNCompareCustomEpsilon((float *)&param_2->axis,(float *)&param_4->axis,fVar2,3);
+      bVar1 = VecNCompareCustomEpsilon
+                        ((float *)&vf_orient->axis,(float *)&fx_orient->axis,epsilon,3);
       if (bVar1) {
         bVar1 = VecNCompareCustomEpsilon
-                          ((float *)((longlong)&param_2->axis + 0xc),
-                           (float *)((longlong)&param_4->axis + 0xc),fVar2,3);
+                          ((float *)((longlong)&vf_orient->axis + 0xc),
+                           (float *)((longlong)&fx_orient->axis + 0xc),epsilon,3);
         if (bVar1) {
           bVar1 = VecNCompareCustomEpsilon
-                            ((float *)((longlong)&param_2->axis + 0x18),
-                             (float *)((longlong)&param_4->axis + 0x18),fVar2,3);
+                            ((float *)((longlong)&vf_orient->axis + 0x18),
+                             (float *)((longlong)&fx_orient->axis + 0x18),epsilon,3);
           if (bVar1) {
             return 0;
           }
@@ -946,7 +945,7 @@ CG_VectorField_TransformUpdated
 
 void __cdecl
 CG_VectorField_UpdateInstanceForFxWithHandle
-          (uchar param_1,orientation_t *param_2,float param_3,float param_4,bool param_5)
+          (uchar vfHandle,orientation_t *orient,float strengthScale,float sizeScale,bool isRotated)
 
 {
   VectorField *pVVar1;
@@ -958,9 +957,9 @@ CG_VectorField_UpdateInstanceForFxWithHandle
   undefined1 auVar6 [64];
   
   auVar6._4_60_ = in_register_000012c4;
-  auVar6._0_4_ = param_4;
+  auVar6._0_4_ = sizeScale;
   auVar6 = ZEXT1664(auVar6._0_16_);
-  if (param_1 == 0xff) {
+  if (vfHandle == 0xff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vectorfield.cpp",0x14b,
                        ASSERT_TYPE_ASSERT,
@@ -969,61 +968,61 @@ CG_VectorField_UpdateInstanceForFxWithHandle
                        "vfHandle doesn\'t index ARRAY_COUNT( s_vectorFieldInstancePool )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_vectorFieldInstancePool[param_1].inUse == 0) {
+  if (s_vectorFieldInstancePool[vfHandle].inUse == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vectorfield.cpp",0x14c,
                        ASSERT_TYPE_ASSERT,"(s_vectorFieldInstancePool[vfHandle].inUse)","%s");
   }
   iVar2 = CG_VectorField_TransformUpdated
-                    (s_vectorFieldInstancePool[param_1].sizeScale,
-                     &s_vectorFieldInstancePool[param_1].orient,param_4,param_2);
+                    (s_vectorFieldInstancePool[vfHandle].sizeScale,
+                     &s_vectorFieldInstancePool[vfHandle].orient,sizeScale,orient);
   auVar5 = auVar6._0_16_;
   if (iVar2 != 0) {
-    CG_Wind_RemoveVectorField(param_1);
+    CG_Wind_RemoveVectorField(vfHandle);
     auVar5 = auVar6._0_16_;
   }
-  s_vectorFieldInstancePool[param_1].isRotated = (uint)param_5;
-  pVVar1 = s_vectorFieldInstancePool[param_1].vf;
-  s_vectorFieldInstancePool[param_1].orient.origin.v[0] =
-       (param_2->origin).v[0] + (pVVar1->localOrigin).v[0];
-  s_vectorFieldInstancePool[param_1].orient.origin.v[1] =
-       (pVVar1->localOrigin).v[1] + (param_2->origin).v[1];
-  s_vectorFieldInstancePool[param_1].orient.origin.v[2] =
-       (pVVar1->localOrigin).v[2] + (param_2->origin).v[2];
-  if (s_vectorFieldInstancePool[param_1].isRotated == 0) {
-    *(undefined8 *)&s_vectorFieldInstancePool[param_1].orient.axis = 0x3f800000;
-    *(undefined8 *)((longlong)&s_vectorFieldInstancePool[param_1].orient.axis + 8) = 0;
-    *(undefined8 *)((longlong)&s_vectorFieldInstancePool[param_1].orient.axis + 0x10) = 0x3f800000;
-    *(undefined8 *)((longlong)&s_vectorFieldInstancePool[param_1].orient.axis + 0x18) = 0;
+  s_vectorFieldInstancePool[vfHandle].isRotated = (uint)isRotated;
+  pVVar1 = s_vectorFieldInstancePool[vfHandle].vf;
+  s_vectorFieldInstancePool[vfHandle].orient.origin.v[0] =
+       (orient->origin).v[0] + (pVVar1->localOrigin).v[0];
+  s_vectorFieldInstancePool[vfHandle].orient.origin.v[1] =
+       (pVVar1->localOrigin).v[1] + (orient->origin).v[1];
+  s_vectorFieldInstancePool[vfHandle].orient.origin.v[2] =
+       (pVVar1->localOrigin).v[2] + (orient->origin).v[2];
+  if (s_vectorFieldInstancePool[vfHandle].isRotated == 0) {
+    *(undefined8 *)&s_vectorFieldInstancePool[vfHandle].orient.axis = 0x3f800000;
+    *(undefined8 *)((longlong)&s_vectorFieldInstancePool[vfHandle].orient.axis + 8) = 0;
+    *(undefined8 *)((longlong)&s_vectorFieldInstancePool[vfHandle].orient.axis + 0x10) = 0x3f800000;
+    *(undefined8 *)((longlong)&s_vectorFieldInstancePool[vfHandle].orient.axis + 0x18) = 0;
     uVar3 = 0x3f800000;
   }
   else {
-    *(undefined4 *)&s_vectorFieldInstancePool[param_1].orient.axis = *(undefined4 *)&param_2->axis;
-    *(undefined4 *)((longlong)&s_vectorFieldInstancePool[param_1].orient.axis + 4) =
-         *(undefined4 *)((longlong)&param_2->axis + 4);
-    *(undefined4 *)((longlong)&s_vectorFieldInstancePool[param_1].orient.axis + 8) =
-         *(undefined4 *)((longlong)&param_2->axis + 8);
-    *(undefined4 *)((longlong)&s_vectorFieldInstancePool[param_1].orient.axis + 0xc) =
-         *(undefined4 *)((longlong)&param_2->axis + 0xc);
-    *(undefined4 *)((longlong)&s_vectorFieldInstancePool[param_1].orient.axis + 0x10) =
-         *(undefined4 *)((longlong)&param_2->axis + 0x10);
-    *(undefined4 *)((longlong)&s_vectorFieldInstancePool[param_1].orient.axis + 0x14) =
-         *(undefined4 *)((longlong)&param_2->axis + 0x14);
-    *(undefined4 *)((longlong)&s_vectorFieldInstancePool[param_1].orient.axis + 0x18) =
-         *(undefined4 *)((longlong)&param_2->axis + 0x18);
-    *(undefined4 *)((longlong)&s_vectorFieldInstancePool[param_1].orient.axis + 0x1c) =
-         *(undefined4 *)((longlong)&param_2->axis + 0x1c);
-    uVar3 = *(undefined4 *)((longlong)&param_2->axis + 0x20);
+    *(undefined4 *)&s_vectorFieldInstancePool[vfHandle].orient.axis = *(undefined4 *)&orient->axis;
+    *(undefined4 *)((longlong)&s_vectorFieldInstancePool[vfHandle].orient.axis + 4) =
+         *(undefined4 *)((longlong)&orient->axis + 4);
+    *(undefined4 *)((longlong)&s_vectorFieldInstancePool[vfHandle].orient.axis + 8) =
+         *(undefined4 *)((longlong)&orient->axis + 8);
+    *(undefined4 *)((longlong)&s_vectorFieldInstancePool[vfHandle].orient.axis + 0xc) =
+         *(undefined4 *)((longlong)&orient->axis + 0xc);
+    *(undefined4 *)((longlong)&s_vectorFieldInstancePool[vfHandle].orient.axis + 0x10) =
+         *(undefined4 *)((longlong)&orient->axis + 0x10);
+    *(undefined4 *)((longlong)&s_vectorFieldInstancePool[vfHandle].orient.axis + 0x14) =
+         *(undefined4 *)((longlong)&orient->axis + 0x14);
+    *(undefined4 *)((longlong)&s_vectorFieldInstancePool[vfHandle].orient.axis + 0x18) =
+         *(undefined4 *)((longlong)&orient->axis + 0x18);
+    *(undefined4 *)((longlong)&s_vectorFieldInstancePool[vfHandle].orient.axis + 0x1c) =
+         *(undefined4 *)((longlong)&orient->axis + 0x1c);
+    uVar3 = *(undefined4 *)((longlong)&orient->axis + 0x20);
   }
-  *(undefined4 *)((longlong)&s_vectorFieldInstancePool[param_1].orient.axis + 0x20) = uVar3;
+  *(undefined4 *)((longlong)&s_vectorFieldInstancePool[vfHandle].orient.axis + 0x20) = uVar3;
   auVar4._0_8_ = (double)ABS(auVar5._0_4_);
   auVar4._8_8_ = auVar5._8_8_ & 0x7fffffff7fffffff;
   auVar4 = vcmpsd_avx(ZEXT816(0x3eb0c6f7a0b5ed8d),auVar4,1);
   auVar5 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),auVar5,auVar4);
-  s_vectorFieldInstancePool[param_1].sizeScale = auVar5._0_4_;
-  s_vectorFieldInstancePool[param_1].strengthScale = param_3;
+  s_vectorFieldInstancePool[vfHandle].sizeScale = auVar5._0_4_;
+  s_vectorFieldInstancePool[vfHandle].strengthScale = strengthScale;
   if (iVar2 != 0) {
-    CG_Wind_AddVectorField(param_1);
+    CG_Wind_AddVectorField(vfHandle);
   }
   return;
 }
@@ -1034,7 +1033,8 @@ CG_VectorField_UpdateInstanceForFxWithHandle
 
 void __cdecl
 CG_VectorField_UpdateInstanceForFxWithEffectHandle
-          (uint param_1,orientation_t *param_2,float param_3,float param_4,int param_5)
+          (uint effectHandle,orientation_t *orient,float strengthScale,float sizeScale,int isRotated
+          )
 
 {
   longlong lVar1;
@@ -1043,55 +1043,55 @@ CG_VectorField_UpdateInstanceForFxWithEffectHandle
   uchar uVar4;
   int iVar5;
   undefined4 *puVar6;
-  uint uVar7;
+  uint val;
+  undefined4 uVar7;
   undefined4 uVar8;
-  undefined4 uVar9;
   
-  if (param_4 == 0.0) {
+  if (sizeScale == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vectorfield.cpp",0x179,
                        ASSERT_TYPE_ASSERT,"(sizeScale)","%s");
   }
   puVar6 = (undefined4 *)((longlong)&s_vectorFieldInstancePool[0].orient.axis + 4);
-  uVar9 = 0x3f800000;
-  uVar7 = 0;
+  uVar8 = 0x3f800000;
+  val = 0;
   do {
     lVar1 = *(longlong *)(puVar6 + -6);
     (((orientation_t *)(puVar6 + -4))->origin).v[0] =
-         (param_2->origin).v[0] + *(float *)(lVar1 + 0x28);
-    puVar6[-3] = *(float *)(lVar1 + 0x2c) + (param_2->origin).v[1];
-    puVar6[-2] = *(float *)(lVar1 + 0x30) + (param_2->origin).v[2];
-    if ((puVar6[0xc] == param_1) && (puVar6[10] != 0)) {
+         (orient->origin).v[0] + *(float *)(lVar1 + 0x28);
+    puVar6[-3] = *(float *)(lVar1 + 0x2c) + (orient->origin).v[1];
+    puVar6[-2] = *(float *)(lVar1 + 0x30) + (orient->origin).v[2];
+    if ((puVar6[0xc] == effectHandle) && (puVar6[10] != 0)) {
       iVar5 = CG_VectorField_TransformUpdated
-                        ((float)puVar6[9],(orientation_t *)(puVar6 + -4),param_4,param_2);
+                        ((float)puVar6[9],(orientation_t *)(puVar6 + -4),sizeScale,orient);
       if (iVar5 != 0) {
-        uVar4 = truncate_cast<unsigned_char,unsigned_int>(uVar7);
+        uVar4 = truncate_cast<unsigned_char,unsigned_int>(val);
         CG_Wind_RemoveVectorField(uVar4);
       }
-      puVar6[0xb] = param_5;
-      if (param_5 == 0) {
+      puVar6[0xb] = isRotated;
+      if (isRotated == 0) {
         *(undefined8 *)(puVar6 + -1) = 0x3f800000;
         *(undefined8 *)(puVar6 + 1) = 0;
         *(undefined8 *)(puVar6 + 3) = 0x3f800000;
         *(undefined8 *)(puVar6 + 5) = 0;
-        uVar8 = uVar9;
+        uVar7 = uVar8;
       }
       else {
-        puVar6[-1] = *(undefined4 *)&param_2->axis;
-        *puVar6 = *(undefined4 *)((longlong)&param_2->axis + 4);
-        puVar6[1] = *(undefined4 *)((longlong)&param_2->axis + 8);
-        puVar6[2] = *(undefined4 *)((longlong)&param_2->axis + 0xc);
-        puVar6[3] = *(undefined4 *)((longlong)&param_2->axis + 0x10);
-        puVar6[4] = *(undefined4 *)((longlong)&param_2->axis + 0x14);
-        puVar6[5] = *(undefined4 *)((longlong)&param_2->axis + 0x18);
-        puVar6[6] = *(undefined4 *)((longlong)&param_2->axis + 0x1c);
-        uVar8 = *(undefined4 *)((longlong)&param_2->axis + 0x20);
+        puVar6[-1] = *(undefined4 *)&orient->axis;
+        *puVar6 = *(undefined4 *)((longlong)&orient->axis + 4);
+        puVar6[1] = *(undefined4 *)((longlong)&orient->axis + 8);
+        puVar6[2] = *(undefined4 *)((longlong)&orient->axis + 0xc);
+        puVar6[3] = *(undefined4 *)((longlong)&orient->axis + 0x10);
+        puVar6[4] = *(undefined4 *)((longlong)&orient->axis + 0x14);
+        puVar6[5] = *(undefined4 *)((longlong)&orient->axis + 0x18);
+        puVar6[6] = *(undefined4 *)((longlong)&orient->axis + 0x1c);
+        uVar7 = *(undefined4 *)((longlong)&orient->axis + 0x20);
       }
-      puVar6[7] = uVar8;
-      puVar6[8] = param_3;
-      puVar6[9] = param_4;
+      puVar6[7] = uVar7;
+      puVar6[8] = strengthScale;
+      puVar6[9] = sizeScale;
       if (iVar5 != 0) {
-        uVar4 = truncate_cast<unsigned_char,unsigned_int>(uVar7);
+        uVar4 = truncate_cast<unsigned_char,unsigned_int>(val);
         CG_Wind_AddVectorField(uVar4);
       }
       pdVar2 = DVARINT_cg_vectorFieldsDraw;
@@ -1115,9 +1115,9 @@ CG_VectorField_UpdateInstanceForFxWithEffectHandle
                   ((VectorFieldInstance *)(puVar6 + -6),(uint)(1 < (pdVar3->current).integer));
       }
     }
-    uVar7 = uVar7 + 1;
+    val = val + 1;
     puVar6 = puVar6 + 0x14;
-    if (0xfe < uVar7) {
+    if (0xfe < val) {
       return;
     }
   } while( true );
@@ -1128,8 +1128,7 @@ CG_VectorField_UpdateInstanceForFxWithEffectHandle
 
 int __cdecl
 CG_VectorField_SamplePosUniformFromSubField<1>
-          (orientation_t *param_1,float param_2,VectorSubField *param_3,vec3_t *param_4,
-          vec3_t *param_5)
+          (orientation_t *orient,float sizeScale,VectorSubField *vf,vec3_t *pos,vec3_t *outSample)
 
 {
   float fVar1;
@@ -1139,29 +1138,29 @@ CG_VectorField_SamplePosUniformFromSubField<1>
   float fVar5;
   int iVar6;
   
-  fVar3 = param_4->v[1] - (param_1->origin).v[1];
-  fVar4 = param_4->v[0] - (param_1->origin).v[0];
-  fVar5 = param_4->v[2] - (param_1->origin).v[2];
-  fVar1 = fVar3 * *(float *)((longlong)&param_1->axis + 0xc) + fVar4 * *(float *)&param_1->axis +
-          fVar5 * *(float *)((longlong)&param_1->axis + 0x18);
-  fVar2 = fVar3 * *(float *)((longlong)&param_1->axis + 0x10) +
-          fVar4 * *(float *)((longlong)&param_1->axis + 4) +
-          fVar5 * *(float *)((longlong)&param_1->axis + 0x1c);
-  fVar3 = fVar3 * *(float *)((longlong)&param_1->axis + 0x14) +
-          fVar4 * *(float *)((longlong)&param_1->axis + 8) +
-          fVar5 * *(float *)((longlong)&param_1->axis + 0x20);
-  if ((((param_2 * (param_3->worldBounds).maxs.v[0] < fVar1) ||
-       (param_2 * (param_3->worldBounds).maxs.v[1] < fVar2)) ||
-      (param_2 * (param_3->worldBounds).maxs.v[2] < fVar3)) ||
-     (((fVar1 < param_2 * (param_3->worldBounds).mins.v[0] ||
-       (fVar2 < param_2 * (param_3->worldBounds).mins.v[1])) ||
-      (fVar3 < param_2 * (param_3->worldBounds).mins.v[2])))) {
-    *(undefined8 *)param_5 = 0;
-    param_5->v[2] = 0.0;
+  fVar3 = pos->v[1] - (orient->origin).v[1];
+  fVar4 = pos->v[0] - (orient->origin).v[0];
+  fVar5 = pos->v[2] - (orient->origin).v[2];
+  fVar1 = fVar3 * *(float *)((longlong)&orient->axis + 0xc) + fVar4 * *(float *)&orient->axis +
+          fVar5 * *(float *)((longlong)&orient->axis + 0x18);
+  fVar2 = fVar3 * *(float *)((longlong)&orient->axis + 0x10) +
+          fVar4 * *(float *)((longlong)&orient->axis + 4) +
+          fVar5 * *(float *)((longlong)&orient->axis + 0x1c);
+  fVar3 = fVar3 * *(float *)((longlong)&orient->axis + 0x14) +
+          fVar4 * *(float *)((longlong)&orient->axis + 8) +
+          fVar5 * *(float *)((longlong)&orient->axis + 0x20);
+  if ((((sizeScale * (vf->worldBounds).maxs.v[0] < fVar1) ||
+       (sizeScale * (vf->worldBounds).maxs.v[1] < fVar2)) ||
+      (sizeScale * (vf->worldBounds).maxs.v[2] < fVar3)) ||
+     (((fVar1 < sizeScale * (vf->worldBounds).mins.v[0] ||
+       (fVar2 < sizeScale * (vf->worldBounds).mins.v[1])) ||
+      (fVar3 < sizeScale * (vf->worldBounds).mins.v[2])))) {
+    *(undefined8 *)outSample = 0;
+    outSample->v[2] = 0.0;
     iVar6 = 0;
   }
   else {
-    Vec3Rotate(&param_3->linearData->xyz,&param_1->axis,param_5);
+    Vec3Rotate(&vf->linearData->xyz,&orient->axis,outSample);
     iVar6 = 1;
   }
   return iVar6;
@@ -1172,8 +1171,7 @@ CG_VectorField_SamplePosUniformFromSubField<1>
 
 int __cdecl
 CG_VectorField_SamplePosUniformFromSubField<0>
-          (orientation_t *param_1,float param_2,VectorSubField *param_3,vec3_t *param_4,
-          vec3_t *param_5)
+          (orientation_t *orient,float sizeScale,VectorSubField *vf,vec3_t *pos,vec3_t *outSample)
 
 {
   vec4_t *pvVar1;
@@ -1182,24 +1180,24 @@ CG_VectorField_SamplePosUniformFromSubField<0>
   float fVar4;
   int iVar5;
   
-  fVar2 = param_4->v[0] - (param_1->origin).v[0];
-  fVar3 = param_4->v[2] - (param_1->origin).v[2];
-  fVar4 = param_4->v[1] - (param_1->origin).v[1];
-  if ((((param_2 * (param_3->worldBounds).maxs.v[0] < fVar2) ||
-       (param_2 * (param_3->worldBounds).maxs.v[1] < fVar4)) ||
-      (param_2 * (param_3->worldBounds).maxs.v[2] < fVar3)) ||
-     (((fVar2 < param_2 * (param_3->worldBounds).mins.v[0] ||
-       (fVar4 < param_2 * (param_3->worldBounds).mins.v[1])) ||
-      (fVar3 < param_2 * (param_3->worldBounds).mins.v[2])))) {
-    *(undefined8 *)param_5 = 0;
+  fVar2 = pos->v[0] - (orient->origin).v[0];
+  fVar3 = pos->v[2] - (orient->origin).v[2];
+  fVar4 = pos->v[1] - (orient->origin).v[1];
+  if ((((sizeScale * (vf->worldBounds).maxs.v[0] < fVar2) ||
+       (sizeScale * (vf->worldBounds).maxs.v[1] < fVar4)) ||
+      (sizeScale * (vf->worldBounds).maxs.v[2] < fVar3)) ||
+     (((fVar2 < sizeScale * (vf->worldBounds).mins.v[0] ||
+       (fVar4 < sizeScale * (vf->worldBounds).mins.v[1])) ||
+      (fVar3 < sizeScale * (vf->worldBounds).mins.v[2])))) {
+    *(undefined8 *)outSample = 0;
     iVar5 = 0;
-    param_5->v[2] = 0.0;
+    outSample->v[2] = 0.0;
   }
   else {
-    pvVar1 = param_3->linearData;
-    param_5->v[0] = pvVar1->v[0];
-    param_5->v[1] = pvVar1->v[1];
-    param_5->v[2] = pvVar1->v[2];
+    pvVar1 = vf->linearData;
+    outSample->v[0] = pvVar1->v[0];
+    outSample->v[1] = pvVar1->v[1];
+    outSample->v[2] = pvVar1->v[2];
     iVar5 = 1;
   }
   return iVar5;
@@ -1213,38 +1211,37 @@ CG_VectorField_SamplePosUniformFromSubField<0>
 
 int __cdecl
 CG_VectorField_SamplePosFromSubField<1>
-          (orientation_t *param_1,float param_2,VectorSubField *param_3,vec3_t *param_4,
-          vec3_t *param_5)
+          (orientation_t *orient,float sizeScale,VectorSubField *vf,vec3_t *pos,vec3_t *outSample)
 
 {
   float *pfVar1;
-  uint uVar2;
-  uint uVar3;
-  int iVar4;
+  uint height;
+  uint width;
+  int iVar2;
+  vec4_t *pvVar3;
+  vec4_t *pvVar4;
   vec4_t *pvVar5;
   vec4_t *pvVar6;
   vec4_t *pvVar7;
   vec4_t *pvVar8;
   vec4_t *pvVar9;
-  vec4_t *pvVar10;
-  vec4_t *pvVar11;
-  uint uVar12;
-  uint uVar13;
-  uint uVar14;
-  uint uVar15;
-  uint uVar16;
+  uint uVar10;
+  uint zCoord;
+  uint yCoord;
+  uint zCoord_00;
+  uint yCoord_00;
+  float fVar11;
+  float fVar12;
+  float fVar13;
+  float fVar14;
+  float fVar15;
+  float fVar16;
   float fVar17;
   float fVar18;
   float fVar19;
   float fVar20;
-  float fVar21;
-  float fVar22;
-  float fVar23;
-  float fVar24;
-  float fVar25;
-  float fVar26;
   float _Y;
-  float fVar27;
+  float fVar21;
   undefined1 auStackY_128 [32];
   float local_c0;
   float fStack_bc;
@@ -1252,87 +1249,87 @@ CG_VectorField_SamplePosFromSubField<1>
   ulonglong local_b0;
   
   local_b0 = __security_cookie ^ (ulonglong)auStackY_128;
-  fVar25 = param_4->v[0] - (param_1->origin).v[0];
-  fVar27 = param_4->v[1] - (param_1->origin).v[1];
-  fVar26 = param_4->v[2] - (param_1->origin).v[2];
-  fVar21 = param_2 * (param_3->worldBounds).mins.v[0];
-  fVar18 = fVar27 * *(float *)((longlong)&param_1->axis + 0xc) + fVar25 * *(float *)&param_1->axis +
-           fVar26 * *(float *)((longlong)&param_1->axis + 0x18);
-  fVar23 = fVar25 * *(float *)((longlong)&param_1->axis + 4) +
-           fVar27 * *(float *)((longlong)&param_1->axis + 0x10) +
-           fVar26 * *(float *)((longlong)&param_1->axis + 0x1c);
-  fVar22 = param_2 * (param_3->worldBounds).mins.v[1];
-  fVar25 = fVar25 * *(float *)((longlong)&param_1->axis + 8) +
-           fVar27 * *(float *)((longlong)&param_1->axis + 0x14) +
-           fVar26 * *(float *)((longlong)&param_1->axis + 0x20);
-  fVar27 = param_2 * (param_3->worldBounds).mins.v[2];
-  if ((((param_2 * (param_3->worldBounds).maxs.v[0] - 0.001 < fVar18) ||
-       (param_2 * (param_3->worldBounds).maxs.v[1] - 0.001 < fVar23)) ||
-      (param_2 * (param_3->worldBounds).maxs.v[2] - 0.001 < fVar25)) ||
-     (((fVar18 < fVar21 + 0.001 || (fVar23 < fVar22 + 0.001)) || (fVar25 < fVar27 + 0.001)))) {
-    *(undefined8 *)param_5 = 0;
-    iVar4 = 0;
-    param_5->v[2] = 0.0;
+  fVar19 = pos->v[0] - (orient->origin).v[0];
+  fVar21 = pos->v[1] - (orient->origin).v[1];
+  fVar20 = pos->v[2] - (orient->origin).v[2];
+  fVar15 = sizeScale * (vf->worldBounds).mins.v[0];
+  fVar12 = fVar21 * *(float *)((longlong)&orient->axis + 0xc) + fVar19 * *(float *)&orient->axis +
+           fVar20 * *(float *)((longlong)&orient->axis + 0x18);
+  fVar17 = fVar19 * *(float *)((longlong)&orient->axis + 4) +
+           fVar21 * *(float *)((longlong)&orient->axis + 0x10) +
+           fVar20 * *(float *)((longlong)&orient->axis + 0x1c);
+  fVar16 = sizeScale * (vf->worldBounds).mins.v[1];
+  fVar19 = fVar19 * *(float *)((longlong)&orient->axis + 8) +
+           fVar21 * *(float *)((longlong)&orient->axis + 0x14) +
+           fVar20 * *(float *)((longlong)&orient->axis + 0x20);
+  fVar21 = sizeScale * (vf->worldBounds).mins.v[2];
+  if ((((sizeScale * (vf->worldBounds).maxs.v[0] - 0.001 < fVar12) ||
+       (sizeScale * (vf->worldBounds).maxs.v[1] - 0.001 < fVar17)) ||
+      (sizeScale * (vf->worldBounds).maxs.v[2] - 0.001 < fVar19)) ||
+     (((fVar12 < fVar15 + 0.001 || (fVar17 < fVar16 + 0.001)) || (fVar19 < fVar21 + 0.001)))) {
+    *(undefined8 *)outSample = 0;
+    iVar2 = 0;
+    outSample->v[2] = 0.0;
   }
   else {
-    fVar26 = param_2 * (param_3->ds).v[0];
-    fVar24 = param_2 * (param_3->ds).v[1];
-    _Y = param_2 * (param_3->ds).v[2];
-    fVar23 = fVar23 - fVar22;
-    fVar25 = fVar25 - fVar27;
-    fVar18 = fVar18 - fVar21;
-    fVar20 = fVar18 / fVar26;
-    fVar21 = fVar25 / _Y;
-    fVar22 = fVar23 / fVar24;
-    fVar17 = fmodf(fVar18,fVar26);
-    fVar17 = fVar17 / fVar26;
-    fVar18 = fmodf(fVar23,fVar24);
-    fVar18 = fVar18 / fVar24;
-    fVar19 = fmodf(fVar25,_Y);
-    uVar2 = param_3->numEntries[1];
-    uVar15 = (uint)(longlong)fVar21;
-    uVar3 = param_3->numEntries[0];
-    uVar16 = (uint)(longlong)fVar22;
-    fVar19 = fVar19 / _Y;
-    fVar24 = 1.0 - fVar17;
-    fVar25 = (1.0 - fVar18) * (1.0 - fVar19);
-    fVar23 = fVar17 * fVar25;
-    fVar25 = fVar24 * fVar25;
-    fVar22 = (1.0 - fVar18) * fVar19;
-    fVar21 = fVar17 * fVar22;
-    fVar22 = fVar24 * fVar22;
-    fVar26 = (1.0 - fVar19) * fVar18;
-    fVar27 = fVar17 * fVar26;
-    fVar26 = fVar24 * fVar26;
-    uVar12 = (uint)(longlong)fVar20;
-    fVar24 = fVar24 * fVar19 * fVar18;
-    fVar17 = fVar17 * fVar19 * fVar18;
-    pvVar5 = CG_VectorField_GetEntry(param_3,uVar12,uVar16,uVar15,uVar3,uVar2);
-    uVar13 = uVar15 + 1;
-    pvVar6 = CG_VectorField_GetEntry(param_3,uVar12,uVar16,uVar13,uVar3,uVar2);
-    uVar14 = uVar16 + 1;
-    pvVar7 = CG_VectorField_GetEntry(param_3,uVar12,uVar14,uVar15,uVar3,uVar2);
-    _local_c0 = CG_VectorField_GetEntry(param_3,uVar12,uVar14,uVar13,uVar3,uVar2);
-    uVar12 = uVar12 + 1;
-    pvVar8 = CG_VectorField_GetEntry(param_3,uVar12,uVar16,uVar15,uVar3,uVar2);
-    pvVar9 = CG_VectorField_GetEntry(param_3,uVar12,uVar16,uVar13,uVar3,uVar2);
-    pvVar10 = CG_VectorField_GetEntry(param_3,uVar12,uVar14,uVar15,uVar3,uVar2);
-    pvVar11 = CG_VectorField_GetEntry(param_3,uVar12,uVar14,uVar13,uVar3,uVar2);
-    fVar18 = *(float *)_local_c0;
+    fVar20 = sizeScale * (vf->ds).v[0];
+    fVar18 = sizeScale * (vf->ds).v[1];
+    _Y = sizeScale * (vf->ds).v[2];
+    fVar17 = fVar17 - fVar16;
+    fVar19 = fVar19 - fVar21;
+    fVar12 = fVar12 - fVar15;
+    fVar14 = fVar12 / fVar20;
+    fVar15 = fVar19 / _Y;
+    fVar16 = fVar17 / fVar18;
+    fVar11 = fmodf(fVar12,fVar20);
+    fVar11 = fVar11 / fVar20;
+    fVar12 = fmodf(fVar17,fVar18);
+    fVar12 = fVar12 / fVar18;
+    fVar13 = fmodf(fVar19,_Y);
+    height = vf->numEntries[1];
+    zCoord_00 = (uint)(longlong)fVar15;
+    width = vf->numEntries[0];
+    yCoord_00 = (uint)(longlong)fVar16;
+    fVar13 = fVar13 / _Y;
+    fVar18 = 1.0 - fVar11;
+    fVar19 = (1.0 - fVar12) * (1.0 - fVar13);
+    fVar17 = fVar11 * fVar19;
+    fVar19 = fVar18 * fVar19;
+    fVar16 = (1.0 - fVar12) * fVar13;
+    fVar15 = fVar11 * fVar16;
+    fVar16 = fVar18 * fVar16;
+    fVar20 = (1.0 - fVar13) * fVar12;
+    fVar21 = fVar11 * fVar20;
+    fVar20 = fVar18 * fVar20;
+    uVar10 = (uint)(longlong)fVar14;
+    fVar18 = fVar18 * fVar13 * fVar12;
+    fVar11 = fVar11 * fVar13 * fVar12;
+    pvVar3 = CG_VectorField_GetEntry(vf,uVar10,yCoord_00,zCoord_00,width,height);
+    zCoord = zCoord_00 + 1;
+    pvVar4 = CG_VectorField_GetEntry(vf,uVar10,yCoord_00,zCoord,width,height);
+    yCoord = yCoord_00 + 1;
+    pvVar5 = CG_VectorField_GetEntry(vf,uVar10,yCoord,zCoord_00,width,height);
+    _local_c0 = CG_VectorField_GetEntry(vf,uVar10,yCoord,zCoord,width,height);
+    uVar10 = uVar10 + 1;
+    pvVar6 = CG_VectorField_GetEntry(vf,uVar10,yCoord_00,zCoord_00,width,height);
+    pvVar7 = CG_VectorField_GetEntry(vf,uVar10,yCoord_00,zCoord,width,height);
+    pvVar8 = CG_VectorField_GetEntry(vf,uVar10,yCoord,zCoord_00,width,height);
+    pvVar9 = CG_VectorField_GetEntry(vf,uVar10,yCoord,zCoord,width,height);
+    fVar12 = *(float *)_local_c0;
     pfVar1 = (float *)(_local_c0 + 8);
-    fStack_bc = fVar22 * pvVar6->v[1] + fVar25 * pvVar5->v[1] + fVar26 * pvVar7->v[1] +
-                fVar24 * *(float *)(_local_c0 + 4) + fVar23 * pvVar8->v[1] + fVar21 * pvVar9->v[1] +
-                fVar27 * pvVar10->v[1] + fVar17 * pvVar11->v[1];
-    local_c0 = fVar22 * pvVar6->v[0] + fVar25 * pvVar5->v[0] + fVar26 * pvVar7->v[0] +
-               fVar24 * fVar18 + fVar23 * pvVar8->v[0] + fVar21 * pvVar9->v[0] +
-               fVar27 * pvVar10->v[0] + fVar17 * pvVar11->v[0];
-    local_b8 = fVar22 * pvVar6->v[2] + fVar25 * pvVar5->v[2] + fVar26 * pvVar7->v[2] +
-               fVar24 * *pfVar1 + fVar23 * pvVar8->v[2] + fVar21 * pvVar9->v[2] +
-               fVar27 * pvVar10->v[2] + fVar17 * pvVar11->v[2];
-    Vec3Rotate((vec3_t *)&local_c0,&param_1->axis,param_5);
-    iVar4 = 1;
+    fStack_bc = fVar16 * pvVar4->v[1] + fVar19 * pvVar3->v[1] + fVar20 * pvVar5->v[1] +
+                fVar18 * *(float *)(_local_c0 + 4) + fVar17 * pvVar6->v[1] + fVar15 * pvVar7->v[1] +
+                fVar21 * pvVar8->v[1] + fVar11 * pvVar9->v[1];
+    local_c0 = fVar16 * pvVar4->v[0] + fVar19 * pvVar3->v[0] + fVar20 * pvVar5->v[0] +
+               fVar18 * fVar12 + fVar17 * pvVar6->v[0] + fVar15 * pvVar7->v[0] +
+               fVar21 * pvVar8->v[0] + fVar11 * pvVar9->v[0];
+    local_b8 = fVar16 * pvVar4->v[2] + fVar19 * pvVar3->v[2] + fVar20 * pvVar5->v[2] +
+               fVar18 * *pfVar1 + fVar17 * pvVar6->v[2] + fVar15 * pvVar7->v[2] +
+               fVar21 * pvVar8->v[2] + fVar11 * pvVar9->v[2];
+    Vec3Rotate((vec3_t *)&local_c0,&orient->axis,outSample);
+    iVar2 = 1;
   }
-  return iVar4;
+  return iVar2;
 }
 
 
@@ -1340,112 +1337,111 @@ CG_VectorField_SamplePosFromSubField<1>
 
 int __cdecl
 CG_VectorField_SamplePosFromSubField<0>
-          (orientation_t *param_1,float param_2,VectorSubField *param_3,vec3_t *param_4,
-          vec3_t *param_5)
+          (orientation_t *orient,float sizeScale,VectorSubField *vf,vec3_t *pos,vec3_t *outSample)
 
 {
-  uint uVar1;
-  uint uVar2;
-  int iVar3;
+  uint height;
+  uint width;
+  int iVar1;
+  vec4_t *pvVar2;
+  vec4_t *pvVar3;
   vec4_t *pvVar4;
   vec4_t *pvVar5;
   vec4_t *pvVar6;
   vec4_t *pvVar7;
   vec4_t *pvVar8;
   vec4_t *pvVar9;
-  vec4_t *pvVar10;
-  vec4_t *pvVar11;
-  uint uVar12;
-  uint uVar13;
-  uint uVar14;
-  uint uVar15;
-  uint uVar16;
+  uint uVar10;
+  uint zCoord;
+  uint yCoord;
+  uint zCoord_00;
+  uint yCoord_00;
+  float fVar11;
+  float fVar12;
+  float fVar13;
+  float fVar14;
+  float fVar15;
+  float fVar16;
   float fVar17;
   float fVar18;
   float fVar19;
+  float _Y;
   float fVar20;
   float fVar21;
-  float fVar22;
-  float fVar23;
-  float fVar24;
-  float fVar25;
-  float _Y;
-  float fVar26;
-  float fVar27;
   
-  fVar26 = param_4->v[0] - (param_1->origin).v[0];
-  fVar23 = param_4->v[1] - (param_1->origin).v[1];
-  fVar25 = param_4->v[2] - (param_1->origin).v[2];
-  fVar21 = param_2 * (param_3->worldBounds).mins.v[2];
-  fVar22 = param_2 * (param_3->worldBounds).mins.v[1];
-  fVar27 = param_2 * (param_3->worldBounds).mins.v[0];
-  if ((((param_2 * (param_3->worldBounds).maxs.v[0] - 0.001 < fVar26) ||
-       (param_2 * (param_3->worldBounds).maxs.v[1] - 0.001 < fVar23)) ||
-      (param_2 * (param_3->worldBounds).maxs.v[2] - 0.001 < fVar25)) ||
-     (((fVar26 < fVar27 + 0.001 || (fVar23 < fVar22 + 0.001)) || (fVar25 < fVar21 + 0.001)))) {
-    *(undefined8 *)param_5 = 0;
-    param_5->v[2] = 0.0;
-    iVar3 = 0;
+  fVar20 = pos->v[0] - (orient->origin).v[0];
+  fVar17 = pos->v[1] - (orient->origin).v[1];
+  fVar19 = pos->v[2] - (orient->origin).v[2];
+  fVar15 = sizeScale * (vf->worldBounds).mins.v[2];
+  fVar16 = sizeScale * (vf->worldBounds).mins.v[1];
+  fVar21 = sizeScale * (vf->worldBounds).mins.v[0];
+  if ((((sizeScale * (vf->worldBounds).maxs.v[0] - 0.001 < fVar20) ||
+       (sizeScale * (vf->worldBounds).maxs.v[1] - 0.001 < fVar17)) ||
+      (sizeScale * (vf->worldBounds).maxs.v[2] - 0.001 < fVar19)) ||
+     (((fVar20 < fVar21 + 0.001 || (fVar17 < fVar16 + 0.001)) || (fVar19 < fVar15 + 0.001)))) {
+    *(undefined8 *)outSample = 0;
+    outSample->v[2] = 0.0;
+    iVar1 = 0;
   }
   else {
-    fVar24 = param_2 * (param_3->ds).v[0];
-    fVar19 = param_2 * (param_3->ds).v[1];
-    _Y = param_2 * (param_3->ds).v[2];
-    fVar25 = fVar25 - fVar21;
-    fVar26 = fVar26 - fVar27;
-    fVar20 = fVar26 / fVar24;
-    fVar21 = fVar25 / _Y;
-    fVar23 = fVar23 - fVar22;
-    fVar22 = fVar23 / fVar19;
-    fVar17 = fmodf(fVar26,fVar24);
-    fVar17 = fVar17 / fVar24;
-    fVar18 = fmodf(fVar23,fVar19);
-    fVar18 = fVar18 / fVar19;
-    fVar19 = fmodf(fVar25,_Y);
-    uVar1 = param_3->numEntries[1];
-    uVar15 = (uint)(longlong)fVar21;
-    uVar2 = param_3->numEntries[0];
-    uVar16 = (uint)(longlong)fVar22;
-    fVar19 = fVar19 / _Y;
-    fVar24 = 1.0 - fVar17;
-    fVar22 = (1.0 - fVar18) * (1.0 - fVar19);
-    fVar21 = fVar17 * fVar22;
-    fVar22 = fVar24 * fVar22;
-    fVar25 = (1.0 - fVar18) * fVar19;
-    fVar27 = fVar17 * fVar25;
-    fVar25 = fVar24 * fVar25;
-    fVar23 = (1.0 - fVar19) * fVar18;
-    fVar26 = fVar17 * fVar23;
-    fVar23 = fVar24 * fVar23;
-    uVar12 = (uint)(longlong)fVar20;
-    fVar24 = fVar24 * fVar19 * fVar18;
-    fVar17 = fVar17 * fVar19 * fVar18;
-    pvVar4 = CG_VectorField_GetEntry(param_3,uVar12,uVar16,uVar15,uVar2,uVar1);
-    uVar13 = uVar15 + 1;
-    pvVar5 = CG_VectorField_GetEntry(param_3,uVar12,uVar16,uVar13,uVar2,uVar1);
-    uVar14 = uVar16 + 1;
-    pvVar6 = CG_VectorField_GetEntry(param_3,uVar12,uVar14,uVar15,uVar2,uVar1);
-    pvVar7 = CG_VectorField_GetEntry(param_3,uVar12,uVar14,uVar13,uVar2,uVar1);
-    uVar12 = uVar12 + 1;
-    pvVar8 = CG_VectorField_GetEntry(param_3,uVar12,uVar16,uVar15,uVar2,uVar1);
-    pvVar9 = CG_VectorField_GetEntry(param_3,uVar12,uVar16,uVar13,uVar2,uVar1);
-    pvVar10 = CG_VectorField_GetEntry(param_3,uVar12,uVar14,uVar15,uVar2,uVar1);
-    pvVar11 = CG_VectorField_GetEntry(param_3,uVar12,uVar14,uVar13,uVar2,uVar1);
-    param_5->v[0] =
-         fVar25 * pvVar5->v[0] + fVar22 * pvVar4->v[0] + fVar23 * pvVar6->v[0] +
-         fVar24 * pvVar7->v[0] + fVar21 * pvVar8->v[0] + fVar27 * pvVar9->v[0] +
-         fVar26 * pvVar10->v[0] + fVar17 * pvVar11->v[0];
-    param_5->v[1] =
-         fVar22 * pvVar4->v[1] + fVar25 * pvVar5->v[1] + fVar23 * pvVar6->v[1] +
-         fVar24 * pvVar7->v[1] + fVar21 * pvVar8->v[1] + fVar27 * pvVar9->v[1] +
-         fVar26 * pvVar10->v[1] + fVar17 * pvVar11->v[1];
-    param_5->v[2] =
-         fVar22 * pvVar4->v[2] + fVar25 * pvVar5->v[2] + fVar23 * pvVar6->v[2] +
-         fVar24 * pvVar7->v[2] + fVar21 * pvVar8->v[2] + fVar27 * pvVar9->v[2] +
-         fVar26 * pvVar10->v[2] + fVar17 * pvVar11->v[2];
-    iVar3 = 1;
+    fVar18 = sizeScale * (vf->ds).v[0];
+    fVar13 = sizeScale * (vf->ds).v[1];
+    _Y = sizeScale * (vf->ds).v[2];
+    fVar19 = fVar19 - fVar15;
+    fVar20 = fVar20 - fVar21;
+    fVar14 = fVar20 / fVar18;
+    fVar15 = fVar19 / _Y;
+    fVar17 = fVar17 - fVar16;
+    fVar16 = fVar17 / fVar13;
+    fVar11 = fmodf(fVar20,fVar18);
+    fVar11 = fVar11 / fVar18;
+    fVar12 = fmodf(fVar17,fVar13);
+    fVar12 = fVar12 / fVar13;
+    fVar13 = fmodf(fVar19,_Y);
+    height = vf->numEntries[1];
+    zCoord_00 = (uint)(longlong)fVar15;
+    width = vf->numEntries[0];
+    yCoord_00 = (uint)(longlong)fVar16;
+    fVar13 = fVar13 / _Y;
+    fVar18 = 1.0 - fVar11;
+    fVar16 = (1.0 - fVar12) * (1.0 - fVar13);
+    fVar15 = fVar11 * fVar16;
+    fVar16 = fVar18 * fVar16;
+    fVar19 = (1.0 - fVar12) * fVar13;
+    fVar21 = fVar11 * fVar19;
+    fVar19 = fVar18 * fVar19;
+    fVar17 = (1.0 - fVar13) * fVar12;
+    fVar20 = fVar11 * fVar17;
+    fVar17 = fVar18 * fVar17;
+    uVar10 = (uint)(longlong)fVar14;
+    fVar18 = fVar18 * fVar13 * fVar12;
+    fVar11 = fVar11 * fVar13 * fVar12;
+    pvVar2 = CG_VectorField_GetEntry(vf,uVar10,yCoord_00,zCoord_00,width,height);
+    zCoord = zCoord_00 + 1;
+    pvVar3 = CG_VectorField_GetEntry(vf,uVar10,yCoord_00,zCoord,width,height);
+    yCoord = yCoord_00 + 1;
+    pvVar4 = CG_VectorField_GetEntry(vf,uVar10,yCoord,zCoord_00,width,height);
+    pvVar5 = CG_VectorField_GetEntry(vf,uVar10,yCoord,zCoord,width,height);
+    uVar10 = uVar10 + 1;
+    pvVar6 = CG_VectorField_GetEntry(vf,uVar10,yCoord_00,zCoord_00,width,height);
+    pvVar7 = CG_VectorField_GetEntry(vf,uVar10,yCoord_00,zCoord,width,height);
+    pvVar8 = CG_VectorField_GetEntry(vf,uVar10,yCoord,zCoord_00,width,height);
+    pvVar9 = CG_VectorField_GetEntry(vf,uVar10,yCoord,zCoord,width,height);
+    outSample->v[0] =
+         fVar19 * pvVar3->v[0] + fVar16 * pvVar2->v[0] + fVar17 * pvVar4->v[0] +
+         fVar18 * pvVar5->v[0] + fVar15 * pvVar6->v[0] + fVar21 * pvVar7->v[0] +
+         fVar20 * pvVar8->v[0] + fVar11 * pvVar9->v[0];
+    outSample->v[1] =
+         fVar16 * pvVar2->v[1] + fVar19 * pvVar3->v[1] + fVar17 * pvVar4->v[1] +
+         fVar18 * pvVar5->v[1] + fVar15 * pvVar6->v[1] + fVar21 * pvVar7->v[1] +
+         fVar20 * pvVar8->v[1] + fVar11 * pvVar9->v[1];
+    outSample->v[2] =
+         fVar16 * pvVar2->v[2] + fVar19 * pvVar3->v[2] + fVar17 * pvVar4->v[2] +
+         fVar18 * pvVar5->v[2] + fVar15 * pvVar6->v[2] + fVar21 * pvVar7->v[2] +
+         fVar20 * pvVar8->v[2] + fVar11 * pvVar9->v[2];
+    iVar1 = 1;
   }
-  return iVar3;
+  return iVar1;
 }
 
 
@@ -1457,30 +1453,31 @@ CG_VectorField_SamplePosFromSubField<0>
 
 int __cdecl
 CG_VectorField_SamplePosAgainstSubFields<1>
-          (VectorFieldInstance *param_1,vec3_t *param_2,vec3_t *param_3,VectorFieldType param_4)
+          (VectorFieldInstance *curInstance,vec3_t *pos,vec3_t *outSample,VectorFieldType filterType
+          )
 
 {
   float fVar1;
   dvar_t *pdVar2;
   uint uVar3;
   VectorField *pVVar4;
-  VectorSubField *pVVar5;
+  VectorSubField *vf;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
   undefined1 auStackY_98 [32];
   vec3_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
+  uVar5 = 0;
+  pVVar4 = curInstance->vf;
   uVar6 = 0;
-  pVVar4 = param_1->vf;
-  uVar7 = 0;
   if (pVVar4->numSubFields != 0) {
     do {
       pdVar2 = DVARBOOL_cg_vectorFieldsForceUniform;
-      pVVar5 = pVVar4->subFields + uVar7;
-      if (pVVar5->type == param_4) {
-        if ((pVVar5->flags & 1) == 0) {
+      vf = pVVar4->subFields + uVar6;
+      if (vf->type == filterType) {
+        if ((vf->flags & 1) == 0) {
           if (DVARBOOL_cg_vectorFieldsForceUniform == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1489,37 +1486,37 @@ CG_VectorField_SamplePosAgainstSubFields<1>
           }
           Dvar_CheckFrontendServerThread(DVARBOOL_cg_vectorFieldsForceUniform);
           if ((pdVar2->current).enabled != false) goto LAB_141d6b312;
-          if (param_1->isRotated == 0) {
+          if (curInstance->isRotated == 0) {
             uVar3 = CG_VectorField_SamplePosFromSubField<0>
-                              (&param_1->orient,param_1->sizeScale,pVVar5,param_2,&local_58);
+                              (&curInstance->orient,curInstance->sizeScale,vf,pos,&local_58);
           }
           else {
             uVar3 = CG_VectorField_SamplePosFromSubField<1>
-                              (&param_1->orient,param_1->sizeScale,pVVar5,param_2,&local_58);
+                              (&curInstance->orient,curInstance->sizeScale,vf,pos,&local_58);
           }
         }
         else {
 LAB_141d6b312:
-          if (param_1->isRotated == 0) {
+          if (curInstance->isRotated == 0) {
             uVar3 = CG_VectorField_SamplePosUniformFromSubField<0>
-                              (&param_1->orient,param_1->sizeScale,pVVar5,param_2,&local_58);
+                              (&curInstance->orient,curInstance->sizeScale,vf,pos,&local_58);
           }
           else {
             uVar3 = CG_VectorField_SamplePosUniformFromSubField<1>
-                              (&param_1->orient,param_1->sizeScale,pVVar5,param_2,&local_58);
+                              (&curInstance->orient,curInstance->sizeScale,vf,pos,&local_58);
           }
         }
-        fVar1 = param_1->strengthScale;
-        param_3->v[0] = fVar1 * local_58.v[0] + param_3->v[0];
-        param_3->v[1] = fVar1 * local_58.v[1] + param_3->v[1];
-        param_3->v[2] = fVar1 * local_58.v[2] + param_3->v[2];
-        uVar6 = uVar6 | uVar3;
+        fVar1 = curInstance->strengthScale;
+        outSample->v[0] = fVar1 * local_58.v[0] + outSample->v[0];
+        outSample->v[1] = fVar1 * local_58.v[1] + outSample->v[1];
+        outSample->v[2] = fVar1 * local_58.v[2] + outSample->v[2];
+        uVar5 = uVar5 | uVar3;
       }
-      pVVar4 = param_1->vf;
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < pVVar4->numSubFields);
+      pVVar4 = curInstance->vf;
+      uVar6 = uVar6 + 1;
+    } while (uVar6 < pVVar4->numSubFields);
   }
-  return uVar6;
+  return uVar5;
 }
 
 
@@ -1531,30 +1528,31 @@ LAB_141d6b312:
 
 int __cdecl
 CG_VectorField_SamplePosAgainstSubFields<0>
-          (VectorFieldInstance *param_1,vec3_t *param_2,vec3_t *param_3,VectorFieldType param_4)
+          (VectorFieldInstance *curInstance,vec3_t *pos,vec3_t *outSample,VectorFieldType filterType
+          )
 
 {
   float fVar1;
   dvar_t *pdVar2;
   uint uVar3;
   VectorField *pVVar4;
-  VectorSubField *pVVar5;
+  VectorSubField *vf;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
   undefined1 auStackY_98 [32];
   vec3_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
+  uVar5 = 0;
+  pVVar4 = curInstance->vf;
   uVar6 = 0;
-  pVVar4 = param_1->vf;
-  uVar7 = 0;
   if (pVVar4->numSubFields != 0) {
     do {
       pdVar2 = DVARBOOL_cg_vectorFieldsForceUniform;
-      pVVar5 = pVVar4->subFields + uVar7;
-      if (pVVar5->type == param_4) {
-        if ((pVVar5->flags & 1) == 0) {
+      vf = pVVar4->subFields + uVar6;
+      if (vf->type == filterType) {
+        if ((vf->flags & 1) == 0) {
           if (DVARBOOL_cg_vectorFieldsForceUniform == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1563,44 +1561,45 @@ CG_VectorField_SamplePosAgainstSubFields<0>
           }
           Dvar_CheckFrontendServerThread(DVARBOOL_cg_vectorFieldsForceUniform);
           if ((pdVar2->current).enabled != false) goto LAB_141d6b532;
-          if (param_1->isRotated == 0) {
+          if (curInstance->isRotated == 0) {
             uVar3 = CG_VectorField_SamplePosFromSubField<0>
-                              (&param_1->orient,param_1->sizeScale,pVVar5,param_2,&local_58);
+                              (&curInstance->orient,curInstance->sizeScale,vf,pos,&local_58);
           }
           else {
             uVar3 = CG_VectorField_SamplePosFromSubField<1>
-                              (&param_1->orient,param_1->sizeScale,pVVar5,param_2,&local_58);
+                              (&curInstance->orient,curInstance->sizeScale,vf,pos,&local_58);
           }
         }
         else {
 LAB_141d6b532:
-          if (param_1->isRotated == 0) {
+          if (curInstance->isRotated == 0) {
             uVar3 = CG_VectorField_SamplePosUniformFromSubField<0>
-                              (&param_1->orient,param_1->sizeScale,pVVar5,param_2,&local_58);
+                              (&curInstance->orient,curInstance->sizeScale,vf,pos,&local_58);
           }
           else {
             uVar3 = CG_VectorField_SamplePosUniformFromSubField<1>
-                              (&param_1->orient,param_1->sizeScale,pVVar5,param_2,&local_58);
+                              (&curInstance->orient,curInstance->sizeScale,vf,pos,&local_58);
           }
         }
-        fVar1 = param_1->strengthScale;
-        param_3->v[0] = fVar1 * local_58.v[0] + param_3->v[0];
-        param_3->v[1] = fVar1 * local_58.v[1] + param_3->v[1];
-        param_3->v[2] = fVar1 * local_58.v[2] + param_3->v[2];
-        uVar6 = uVar6 | uVar3;
+        fVar1 = curInstance->strengthScale;
+        outSample->v[0] = fVar1 * local_58.v[0] + outSample->v[0];
+        outSample->v[1] = fVar1 * local_58.v[1] + outSample->v[1];
+        outSample->v[2] = fVar1 * local_58.v[2] + outSample->v[2];
+        uVar5 = uVar5 | uVar3;
       }
-      pVVar4 = param_1->vf;
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < pVVar4->numSubFields);
+      pVVar4 = curInstance->vf;
+      uVar6 = uVar6 + 1;
+    } while (uVar6 < pVVar4->numSubFields);
   }
-  return uVar6;
+  return uVar5;
 }
 
 
 // 141D6DD40  CG_VectorField_GetIntersectingInstances  (cgame/cg_vectorfield.cpp:686)
 
 uint __cdecl
-CG_VectorField_GetIntersectingInstances(vec3_t *param_1,float param_2,uchar *param_3,uint param_4)
+CG_VectorField_GetIntersectingInstances
+          (vec3_t *pos,float radius,uchar *destInstances,uint maxDestInstances)
 
 {
   float fVar1;
@@ -1619,9 +1618,9 @@ CG_VectorField_GetIntersectingInstances(vec3_t *param_1,float param_2,uchar *par
   do {
     if (s_vectorFieldInstancePool[uVar9].inUse != 0) {
       pVVar2 = s_vectorFieldInstancePool[uVar9].vf;
-      fVar5 = param_1->v[0] - s_vectorFieldInstancePool[uVar9].orient.origin.v[0];
-      fVar6 = param_1->v[1] - s_vectorFieldInstancePool[uVar9].orient.origin.v[1];
-      fVar7 = param_1->v[2] - s_vectorFieldInstancePool[uVar9].orient.origin.v[2];
+      fVar5 = pos->v[0] - s_vectorFieldInstancePool[uVar9].orient.origin.v[0];
+      fVar6 = pos->v[1] - s_vectorFieldInstancePool[uVar9].orient.origin.v[1];
+      fVar7 = pos->v[2] - s_vectorFieldInstancePool[uVar9].orient.origin.v[2];
       fVar3 = fVar6 * *(float *)((longlong)&s_vectorFieldInstancePool[uVar9].orient.axis + 0xc) +
               fVar5 * *(float *)&s_vectorFieldInstancePool[uVar9].orient.axis +
               fVar7 * *(float *)((longlong)&s_vectorFieldInstancePool[uVar9].orient.axis + 0x18);
@@ -1632,19 +1631,19 @@ CG_VectorField_GetIntersectingInstances(vec3_t *param_1,float param_2,uchar *par
       fVar5 = fVar6 * *(float *)((longlong)&s_vectorFieldInstancePool[uVar9].orient.axis + 0x14) +
               fVar5 * *(float *)((longlong)&s_vectorFieldInstancePool[uVar9].orient.axis + 8) +
               fVar7 * *(float *)((longlong)&s_vectorFieldInstancePool[uVar9].orient.axis + 0x20);
-      if ((((fVar3 < fVar1 * (pVVar2->worldBounds).maxs.v[0] + param_2) &&
-           (fVar4 < fVar1 * (pVVar2->worldBounds).maxs.v[1] + param_2)) &&
-          (fVar5 < fVar1 * (pVVar2->worldBounds).maxs.v[2] + param_2)) &&
-         (((fVar1 * (pVVar2->worldBounds).mins.v[0] - param_2 < fVar3 &&
-           (fVar1 * (pVVar2->worldBounds).mins.v[1] - param_2 < fVar4)) &&
-          (fVar1 * (pVVar2->worldBounds).mins.v[2] - param_2 < fVar5)))) {
-        if (param_4 <= (uint)uVar10) break;
+      if ((((fVar3 < fVar1 * (pVVar2->worldBounds).maxs.v[0] + radius) &&
+           (fVar4 < fVar1 * (pVVar2->worldBounds).maxs.v[1] + radius)) &&
+          (fVar5 < fVar1 * (pVVar2->worldBounds).maxs.v[2] + radius)) &&
+         (((fVar1 * (pVVar2->worldBounds).mins.v[0] - radius < fVar3 &&
+           (fVar1 * (pVVar2->worldBounds).mins.v[1] - radius < fVar4)) &&
+          (fVar1 * (pVVar2->worldBounds).mins.v[2] - radius < fVar5)))) {
+        if (maxDestInstances <= (uint)uVar10) break;
         if (0xff < (uint)uVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        param_3[uVar10] = (uchar)uVar9;
+        destInstances[uVar10] = (uchar)uVar9;
         uVar10 = (ulonglong)((uint)uVar10 + 1);
       }
     }
@@ -1663,27 +1662,28 @@ CG_VectorField_GetIntersectingInstances(vec3_t *param_1,float param_2,uchar *par
 
 int __cdecl
 CG_VectorField_SamplePosAgainstInstances
-          (vec3_t *param_1,vec3_t *param_2,uint param_3,uchar *param_4,VectorFieldType param_5)
+          (vec3_t *pos,vec3_t *outSample,uint numInstances,uchar *samplers,
+          VectorFieldType filterType)
 
 {
-  tmat33_t<vec3_t> *ptVar1;
-  float fVar2;
-  byte bVar3;
-  vec4_t *pvVar4;
+  tmat33_t<vec3_t> *matrix;
+  float fVar1;
+  byte bVar2;
+  vec4_t *pvVar3;
+  float fVar4;
   float fVar5;
   float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
-  dvar_t *pdVar10;
-  uint uVar11;
-  VectorField *pVVar12;
-  VectorSubField *pVVar13;
-  uint uVar14;
-  VectorFieldInstance *pVVar15;
-  uint uVar16;
-  ulonglong uVar17;
-  float fVar18;
+  dvar_t *pdVar9;
+  uint uVar10;
+  VectorField *pVVar11;
+  VectorSubField *vf;
+  uint uVar12;
+  VectorFieldInstance *curInstance;
+  uint uVar13;
+  ulonglong uVar14;
+  float fVar15;
   undefined1 auStackY_128 [32];
   byte local_e8;
   uint local_e4;
@@ -1691,37 +1691,38 @@ CG_VectorField_SamplePosAgainstInstances
   ulonglong local_90;
   
   local_90 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_4 == (uchar *)0x0) {
+  if (samplers == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vectorfield.cpp",0x2ce,
                        ASSERT_TYPE_ASSERT,"(samplers)","%s");
   }
-  uVar11 = 0;
+  uVar10 = 0;
   local_e4 = 0;
-  *(undefined8 *)param_2 = 0;
-  param_2->v[2] = 0.0;
+  *(undefined8 *)outSample = 0;
+  outSample->v[2] = 0.0;
   local_e8 = 0;
-  if (param_3 != 0) {
-    fVar18 = 0.0;
+  if (numInstances != 0) {
+    fVar15 = 0.0;
     do {
-      bVar3 = param_4[local_e8];
-      pVVar15 = s_vectorFieldInstancePool + bVar3;
-      if (s_vectorFieldInstancePool[bVar3].inUse != 0) {
-        if (s_vectorFieldInstancePool[bVar3].isRotated == 0) {
-          uVar14 = CG_VectorField_SamplePosAgainstSubFields<0>(pVVar15,param_1,param_2,param_5);
-          uVar11 = uVar11 | uVar14;
-          local_e4 = uVar11;
+      bVar2 = samplers[local_e8];
+      curInstance = s_vectorFieldInstancePool + bVar2;
+      if (s_vectorFieldInstancePool[bVar2].inUse != 0) {
+        if (s_vectorFieldInstancePool[bVar2].isRotated == 0) {
+          uVar12 = CG_VectorField_SamplePosAgainstSubFields<0>(curInstance,pos,outSample,filterType)
+          ;
+          uVar10 = uVar10 | uVar12;
+          local_e4 = uVar10;
         }
         else {
-          pVVar12 = pVVar15->vf;
+          pVVar11 = curInstance->vf;
+          uVar12 = 0;
           uVar14 = 0;
-          uVar17 = 0;
-          if (pVVar12->numSubFields != 0) {
+          if (pVVar11->numSubFields != 0) {
             do {
-              pdVar10 = DVARBOOL_cg_vectorFieldsForceUniform;
-              pVVar13 = pVVar12->subFields + uVar17;
-              if (pVVar13->type == param_5) {
-                if ((pVVar13->flags & 1) == 0) {
+              pdVar9 = DVARBOOL_cg_vectorFieldsForceUniform;
+              vf = pVVar11->subFields + uVar14;
+              if (vf->type == filterType) {
+                if ((vf->flags & 1) == 0) {
                   if (DVARBOOL_cg_vectorFieldsForceUniform == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",
@@ -1729,102 +1730,100 @@ CG_VectorField_SamplePosAgainstInstances
                                        "%s\n\tDvar %s accessed after deregistration");
                   }
                   Dvar_CheckFrontendServerThread(DVARBOOL_cg_vectorFieldsForceUniform);
-                  if ((pdVar10->current).enabled != false) goto LAB_141d6e569;
-                  if (s_vectorFieldInstancePool[bVar3].isRotated == 0) {
-                    uVar11 = CG_VectorField_SamplePosFromSubField<0>
-                                       (&s_vectorFieldInstancePool[bVar3].orient,
-                                        s_vectorFieldInstancePool[bVar3].sizeScale,pVVar13,param_1,
-                                        local_d0);
+                  if ((pdVar9->current).enabled != false) goto LAB_141d6e569;
+                  if (s_vectorFieldInstancePool[bVar2].isRotated == 0) {
+                    uVar10 = CG_VectorField_SamplePosFromSubField<0>
+                                       (&s_vectorFieldInstancePool[bVar2].orient,
+                                        s_vectorFieldInstancePool[bVar2].sizeScale,vf,pos,local_d0);
                   }
                   else {
-                    uVar11 = CG_VectorField_SamplePosFromSubField<1>
-                                       (&s_vectorFieldInstancePool[bVar3].orient,
-                                        s_vectorFieldInstancePool[bVar3].sizeScale,pVVar13,param_1,
-                                        local_d0);
+                    uVar10 = CG_VectorField_SamplePosFromSubField<1>
+                                       (&s_vectorFieldInstancePool[bVar2].orient,
+                                        s_vectorFieldInstancePool[bVar2].sizeScale,vf,pos,local_d0);
                   }
                 }
                 else {
 LAB_141d6e569:
-                  fVar2 = s_vectorFieldInstancePool[bVar3].sizeScale;
-                  if (s_vectorFieldInstancePool[bVar3].isRotated == 0) {
-                    fVar5 = param_1->v[0] - s_vectorFieldInstancePool[bVar3].orient.origin.v[0];
-                    fVar6 = param_1->v[1] - s_vectorFieldInstancePool[bVar3].orient.origin.v[1];
-                    fVar7 = param_1->v[2] - s_vectorFieldInstancePool[bVar3].orient.origin.v[2];
-                    if ((((fVar2 * (pVVar13->worldBounds).maxs.v[0] < fVar5) ||
-                         (fVar2 * (pVVar13->worldBounds).maxs.v[1] < fVar6)) ||
-                        (fVar2 * (pVVar13->worldBounds).maxs.v[2] < fVar7)) ||
-                       (((fVar5 < fVar2 * (pVVar13->worldBounds).mins.v[0] ||
-                         (fVar6 < fVar2 * (pVVar13->worldBounds).mins.v[1])) ||
-                        (fVar7 < fVar2 * (pVVar13->worldBounds).mins.v[2])))) goto LAB_141d6e6d4;
-                    pvVar4 = pVVar13->linearData;
-                    local_d0[0]._0_4_ = pvVar4->v[0];
-                    local_d0[0]._4_4_ = pvVar4->v[1];
-                    local_d0[0]._8_4_ = pvVar4->v[2];
-                    uVar11 = 1;
+                  fVar1 = s_vectorFieldInstancePool[bVar2].sizeScale;
+                  if (s_vectorFieldInstancePool[bVar2].isRotated == 0) {
+                    fVar4 = pos->v[0] - s_vectorFieldInstancePool[bVar2].orient.origin.v[0];
+                    fVar5 = pos->v[1] - s_vectorFieldInstancePool[bVar2].orient.origin.v[1];
+                    fVar6 = pos->v[2] - s_vectorFieldInstancePool[bVar2].orient.origin.v[2];
+                    if ((((fVar1 * (vf->worldBounds).maxs.v[0] < fVar4) ||
+                         (fVar1 * (vf->worldBounds).maxs.v[1] < fVar5)) ||
+                        (fVar1 * (vf->worldBounds).maxs.v[2] < fVar6)) ||
+                       (((fVar4 < fVar1 * (vf->worldBounds).mins.v[0] ||
+                         (fVar5 < fVar1 * (vf->worldBounds).mins.v[1])) ||
+                        (fVar6 < fVar1 * (vf->worldBounds).mins.v[2])))) goto LAB_141d6e6d4;
+                    pvVar3 = vf->linearData;
+                    local_d0[0]._0_4_ = pvVar3->v[0];
+                    local_d0[0]._4_4_ = pvVar3->v[1];
+                    local_d0[0]._8_4_ = pvVar3->v[2];
+                    uVar10 = 1;
                   }
                   else {
-                    fVar7 = param_1->v[0] - s_vectorFieldInstancePool[bVar3].orient.origin.v[0];
-                    fVar8 = param_1->v[2] - s_vectorFieldInstancePool[bVar3].orient.origin.v[2];
-                    fVar9 = param_1->v[1] - s_vectorFieldInstancePool[bVar3].orient.origin.v[1];
-                    ptVar1 = &s_vectorFieldInstancePool[bVar3].orient.axis;
-                    fVar5 = fVar9 * *(float *)((longlong)
-                                               &s_vectorFieldInstancePool[bVar3].orient.axis + 0xc)
-                            + fVar7 * *(float *)ptVar1 +
-                            fVar8 * *(float *)((longlong)
-                                               &s_vectorFieldInstancePool[bVar3].orient.axis + 0x18)
+                    fVar6 = pos->v[0] - s_vectorFieldInstancePool[bVar2].orient.origin.v[0];
+                    fVar7 = pos->v[2] - s_vectorFieldInstancePool[bVar2].orient.origin.v[2];
+                    fVar8 = pos->v[1] - s_vectorFieldInstancePool[bVar2].orient.origin.v[1];
+                    matrix = &s_vectorFieldInstancePool[bVar2].orient.axis;
+                    fVar4 = fVar8 * *(float *)((longlong)
+                                               &s_vectorFieldInstancePool[bVar2].orient.axis + 0xc)
+                            + fVar6 * *(float *)matrix +
+                            fVar7 * *(float *)((longlong)
+                                               &s_vectorFieldInstancePool[bVar2].orient.axis + 0x18)
                     ;
-                    fVar6 = fVar7 * *(float *)((longlong)
-                                               &s_vectorFieldInstancePool[bVar3].orient.axis + 4) +
-                            fVar9 * *(float *)((longlong)
-                                               &s_vectorFieldInstancePool[bVar3].orient.axis + 0x10)
-                            + fVar8 * *(float *)((longlong)
-                                                 &s_vectorFieldInstancePool[bVar3].orient.axis +
+                    fVar5 = fVar6 * *(float *)((longlong)
+                                               &s_vectorFieldInstancePool[bVar2].orient.axis + 4) +
+                            fVar8 * *(float *)((longlong)
+                                               &s_vectorFieldInstancePool[bVar2].orient.axis + 0x10)
+                            + fVar7 * *(float *)((longlong)
+                                                 &s_vectorFieldInstancePool[bVar2].orient.axis +
                                                 0x1c);
-                    fVar7 = fVar7 * *(float *)((longlong)
-                                               &s_vectorFieldInstancePool[bVar3].orient.axis + 8) +
-                            fVar9 * *(float *)((longlong)
-                                               &s_vectorFieldInstancePool[bVar3].orient.axis + 0x14)
-                            + fVar8 * *(float *)((longlong)
-                                                 &s_vectorFieldInstancePool[bVar3].orient.axis +
+                    fVar6 = fVar6 * *(float *)((longlong)
+                                               &s_vectorFieldInstancePool[bVar2].orient.axis + 8) +
+                            fVar8 * *(float *)((longlong)
+                                               &s_vectorFieldInstancePool[bVar2].orient.axis + 0x14)
+                            + fVar7 * *(float *)((longlong)
+                                                 &s_vectorFieldInstancePool[bVar2].orient.axis +
                                                 0x20);
-                    if (((fVar2 * (pVVar13->worldBounds).maxs.v[0] < fVar5) ||
-                        (fVar2 * (pVVar13->worldBounds).maxs.v[1] < fVar6)) ||
-                       ((fVar2 * (pVVar13->worldBounds).maxs.v[2] < fVar7 ||
-                        (((fVar5 < fVar2 * (pVVar13->worldBounds).mins.v[0] ||
-                          (fVar6 < fVar2 * (pVVar13->worldBounds).mins.v[1])) ||
-                         (fVar7 < fVar2 * (pVVar13->worldBounds).mins.v[2])))))) {
+                    if (((fVar1 * (vf->worldBounds).maxs.v[0] < fVar4) ||
+                        (fVar1 * (vf->worldBounds).maxs.v[1] < fVar5)) ||
+                       ((fVar1 * (vf->worldBounds).maxs.v[2] < fVar6 ||
+                        (((fVar4 < fVar1 * (vf->worldBounds).mins.v[0] ||
+                          (fVar5 < fVar1 * (vf->worldBounds).mins.v[1])) ||
+                         (fVar6 < fVar1 * (vf->worldBounds).mins.v[2])))))) {
 LAB_141d6e6d4:
-                      uVar11 = 0;
-                      local_d0[0]._0_4_ = fVar18;
-                      local_d0[0]._4_4_ = fVar18;
-                      local_d0[0]._8_4_ = fVar18;
+                      uVar10 = 0;
+                      local_d0[0]._0_4_ = fVar15;
+                      local_d0[0]._4_4_ = fVar15;
+                      local_d0[0]._8_4_ = fVar15;
                     }
                     else {
-                      Vec3Rotate(&pVVar13->linearData->xyz,ptVar1,local_d0);
-                      uVar11 = 1;
+                      Vec3Rotate(&vf->linearData->xyz,matrix,local_d0);
+                      uVar10 = 1;
                     }
                   }
                 }
-                fVar2 = s_vectorFieldInstancePool[bVar3].strengthScale;
-                param_2->v[0] = fVar2 * (float)local_d0[0]._0_4_ + param_2->v[0];
-                param_2->v[1] = fVar2 * (float)local_d0[0]._4_4_ + param_2->v[1];
-                param_2->v[2] = fVar2 * (float)local_d0[0]._8_4_ + param_2->v[2];
-                uVar14 = uVar14 | uVar11;
+                fVar1 = s_vectorFieldInstancePool[bVar2].strengthScale;
+                outSample->v[0] = fVar1 * (float)local_d0[0]._0_4_ + outSample->v[0];
+                outSample->v[1] = fVar1 * (float)local_d0[0]._4_4_ + outSample->v[1];
+                outSample->v[2] = fVar1 * (float)local_d0[0]._8_4_ + outSample->v[2];
+                uVar12 = uVar12 | uVar10;
               }
-              pVVar12 = pVVar15->vf;
-              uVar16 = (int)uVar17 + 1;
-              uVar17 = (ulonglong)uVar16;
-              uVar11 = local_e4;
-            } while (uVar16 < pVVar12->numSubFields);
+              pVVar11 = curInstance->vf;
+              uVar13 = (int)uVar14 + 1;
+              uVar14 = (ulonglong)uVar13;
+              uVar10 = local_e4;
+            } while (uVar13 < pVVar11->numSubFields);
           }
-          uVar11 = uVar11 | uVar14;
-          local_e4 = uVar11;
+          uVar10 = uVar10 | uVar12;
+          local_e4 = uVar10;
         }
       }
       local_e8 = local_e8 + 1;
-    } while (local_e8 < param_3);
+    } while (local_e8 < numInstances);
   }
-  return uVar11;
+  return uVar10;
 }
 
 
@@ -1835,8 +1834,8 @@ LAB_141d6e6d4:
 
 int __cdecl
 CG_VectorField_SampleFoliagePosAgainstInstancesWithRadius
-          (CapsuleBounds *param_1,vec3_t *param_2,uint param_3,uchar *param_4,
-          VectorFieldType param_5)
+          (CapsuleBounds *cpBounds,vec3_t *outSample,uint numInstances,uchar *samplers,
+          VectorFieldType filterType)
 
 {
   float fVar1;
@@ -1846,24 +1845,24 @@ CG_VectorField_SampleFoliagePosAgainstInstancesWithRadius
   undefined4 uVar5;
   int iVar6;
   uint uVar7;
-  VectorFieldInstance *pVVar8;
-  ulonglong uVar9;
-  uint uVar10;
+  VectorFieldInstance *curInstance;
+  ulonglong uVar8;
+  uint uVar9;
+  undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   undefined1 auVar13 [16];
   undefined1 auVar14 [16];
-  undefined1 auVar15 [16];
   undefined1 in_ZMM6 [64];
-  undefined1 auVar16 [16];
+  undefined1 auVar15 [16];
   undefined1 in_ZMM7 [64];
-  undefined1 auVar17 [16];
+  undefined1 auVar16 [16];
   undefined1 in_ZMM8 [64];
-  undefined1 auVar18 [16];
+  undefined1 auVar17 [16];
   undefined1 in_ZMM9 [64];
-  undefined1 auVar19 [16];
+  undefined1 auVar18 [16];
   undefined1 in_ZMM10 [64];
-  float fVar20;
+  float fVar19;
   undefined1 auStackY_118 [32];
   vec3_t local_e8;
   undefined1 local_d8 [16];
@@ -1877,114 +1876,116 @@ CG_VectorField_SampleFoliagePosAgainstInstancesWithRadius
   undefined1 local_48 [16];
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_118;
-  uVar9 = (ulonglong)param_3;
-  if (param_4 == (uchar *)0x0) {
+  uVar8 = (ulonglong)numInstances;
+  if (samplers == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vectorfield.cpp",0x319,
                        ASSERT_TYPE_ASSERT,"(samplers)","%s");
   }
-  uVar10 = 0;
-  *(undefined8 *)param_2 = 0;
-  param_2->v[2] = 0.0;
-  if (param_3 != 0) {
-    fVar20 = 0.5;
+  uVar9 = 0;
+  *(undefined8 *)outSample = 0;
+  outSample->v[2] = 0.0;
+  if (numInstances != 0) {
+    fVar19 = 0.5;
     local_48 = in_ZMM6._0_16_;
     local_58 = in_ZMM7._0_16_;
     local_68 = in_ZMM8._0_16_;
     local_78 = in_ZMM9._0_16_;
     local_88 = in_ZMM10._0_16_;
     do {
-      bVar3 = *param_4;
-      pVVar8 = s_vectorFieldInstancePool + bVar3;
+      bVar3 = *samplers;
+      curInstance = s_vectorFieldInstancePool + bVar3;
       if (s_vectorFieldInstancePool[bVar3].inUse != 0) {
-        pVVar4 = pVVar8->vf;
-        fVar1 = param_1->radius;
-        fVar2 = param_1->segLength;
-        auVar16._4_4_ = fVar2;
-        auVar16._0_4_ = fVar2;
-        auVar16._8_4_ = fVar2;
-        auVar16._12_4_ = fVar2;
-        auVar19._4_8_ = local_d8._4_8_;
-        auVar19._0_4_ = (param_1->start).v[0];
-        auVar19._12_4_ = 0;
-        auVar11 = vinsertps_avx(auVar19,ZEXT416((uint)(param_1->start).v[1]),0x10);
-        local_d8 = vinsertps_avx(auVar11,ZEXT416((uint)(param_1->start).v[2]),0x20);
-        auVar18._4_8_ = local_c8._4_8_;
-        auVar18._0_4_ = (param_1->segTangent).v[0];
+        pVVar4 = curInstance->vf;
+        fVar1 = cpBounds->radius;
+        fVar2 = cpBounds->segLength;
+        auVar15._4_4_ = fVar2;
+        auVar15._0_4_ = fVar2;
+        auVar15._8_4_ = fVar2;
+        auVar15._12_4_ = fVar2;
+        auVar18._4_8_ = local_d8._4_8_;
+        auVar18._0_4_ = (cpBounds->start).v[0];
         auVar18._12_4_ = 0;
-        auVar11 = vinsertps_avx(auVar18,ZEXT416((uint)(param_1->segTangent).v[1]),0x10);
-        local_c8 = vinsertps_avx(auVar11,ZEXT416((uint)(param_1->segTangent).v[2]),0x20);
-        auVar11._4_8_ = local_b8._4_8_;
-        auVar11._0_4_ = s_vectorFieldInstancePool[bVar3].orient.origin.v[0];
-        auVar11._12_4_ = 0;
-        auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)s_vectorFieldInstancePool[bVar3].orient.origin
+        auVar10 = vinsertps_avx(auVar18,ZEXT416((uint)(cpBounds->start).v[1]),0x10);
+        local_d8 = vinsertps_avx(auVar10,ZEXT416((uint)(cpBounds->start).v[2]),0x20);
+        auVar17._4_8_ = local_c8._4_8_;
+        auVar17._0_4_ = (cpBounds->segTangent).v[0];
+        auVar17._12_4_ = 0;
+        auVar10 = vinsertps_avx(auVar17,ZEXT416((uint)(cpBounds->segTangent).v[1]),0x10);
+        local_c8 = vinsertps_avx(auVar10,ZEXT416((uint)(cpBounds->segTangent).v[2]),0x20);
+        auVar10._4_8_ = local_b8._4_8_;
+        auVar10._0_4_ = s_vectorFieldInstancePool[bVar3].orient.origin.v[0];
+        auVar10._12_4_ = 0;
+        auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)s_vectorFieldInstancePool[bVar3].orient.origin
                                                       .v[1]),0x10);
-        local_b8 = vinsertps_avx(auVar11,ZEXT416((uint)s_vectorFieldInstancePool[bVar3].orient.
+        local_b8 = vinsertps_avx(auVar10,ZEXT416((uint)s_vectorFieldInstancePool[bVar3].orient.
                                                        origin.v[2]),0x20);
-        auVar11 = vmaxss_avx(ZEXT416((uint)((pVVar4->worldBounds).maxs.v[1] -
+        auVar10 = vmaxss_avx(ZEXT416((uint)((pVVar4->worldBounds).maxs.v[1] -
                                            (pVVar4->worldBounds).mins.v[1])),
                              ZEXT416((uint)((pVVar4->worldBounds).maxs.v[0] -
                                            (pVVar4->worldBounds).mins.v[0])));
-        auVar11 = vmaxss_avx(auVar11,ZEXT416((uint)((pVVar4->worldBounds).maxs.v[2] -
+        auVar10 = vmaxss_avx(auVar10,ZEXT416((uint)((pVVar4->worldBounds).maxs.v[2] -
                                                    (pVVar4->worldBounds).mins.v[2])));
-        auVar11 = ZEXT416((uint)(auVar11._0_4_ * s_vectorFieldInstancePool[bVar3].sizeScale * fVar20
+        auVar10 = ZEXT416((uint)(auVar10._0_4_ * s_vectorFieldInstancePool[bVar3].sizeScale * fVar19
                                 ));
-        auVar11 = vshufps_avx(auVar11,auVar11,0);
-        auVar15._0_4_ = auVar11._0_4_ + fVar1;
-        auVar15._4_4_ = auVar11._4_4_ + fVar1;
-        auVar15._8_4_ = auVar11._8_4_ + fVar1;
-        auVar15._12_4_ = auVar11._12_4_ + fVar1;
-        auVar11 = vsubps_avx(local_b8,local_d8);
-        auVar13._0_4_ = auVar11._0_4_ * local_c8._0_4_;
-        auVar13._4_4_ = auVar11._4_4_ * local_c8._4_4_;
-        auVar13._8_4_ = auVar11._8_4_ * local_c8._8_4_;
-        auVar13._12_4_ = auVar11._12_4_ * local_c8._12_4_;
-        auVar11 = vinsertps_avx(auVar13,auVar13,8);
-        auVar11 = vhaddps_avx(auVar11,auVar11);
-        auVar13 = vhaddps_avx(auVar11,auVar11);
-        auVar17._0_12_ = ZEXT812(0);
-        auVar17._12_4_ = 0;
-        auVar11 = vsubps_avx(auVar17,auVar15);
-        auVar11 = vcmpps_avx(auVar13,auVar11,1);
-        uVar5 = vmovmskps_avx(auVar11);
+        auVar10 = vshufps_avx(auVar10,auVar10,0);
+        auVar14._0_4_ = auVar10._0_4_ + fVar1;
+        auVar14._4_4_ = auVar10._4_4_ + fVar1;
+        auVar14._8_4_ = auVar10._8_4_ + fVar1;
+        auVar14._12_4_ = auVar10._12_4_ + fVar1;
+        auVar10 = vsubps_avx(local_b8,local_d8);
+        auVar12._0_4_ = auVar10._0_4_ * local_c8._0_4_;
+        auVar12._4_4_ = auVar10._4_4_ * local_c8._4_4_;
+        auVar12._8_4_ = auVar10._8_4_ * local_c8._8_4_;
+        auVar12._12_4_ = auVar10._12_4_ * local_c8._12_4_;
+        auVar10 = vinsertps_avx(auVar12,auVar12,8);
+        auVar10 = vhaddps_avx(auVar10,auVar10);
+        auVar12 = vhaddps_avx(auVar10,auVar10);
+        auVar16._0_12_ = ZEXT812(0);
+        auVar16._12_4_ = 0;
+        auVar10 = vsubps_avx(auVar16,auVar14);
+        auVar10 = vcmpps_avx(auVar12,auVar10,1);
+        uVar5 = vmovmskps_avx(auVar10);
         if (((byte)uVar5 & 0xf) != 0xf) {
-          auVar12._0_4_ = fVar2 + auVar15._0_4_;
-          auVar12._4_4_ = fVar2 + auVar15._4_4_;
-          auVar12._8_4_ = fVar2 + auVar15._8_4_;
-          auVar12._12_4_ = fVar2 + auVar15._12_4_;
-          auVar11 = vcmpps_avx(auVar12,auVar13,1);
-          uVar5 = vmovmskps_avx(auVar11);
+          auVar11._0_4_ = fVar2 + auVar14._0_4_;
+          auVar11._4_4_ = fVar2 + auVar14._4_4_;
+          auVar11._8_4_ = fVar2 + auVar14._8_4_;
+          auVar11._12_4_ = fVar2 + auVar14._12_4_;
+          auVar10 = vcmpps_avx(auVar11,auVar12,1);
+          uVar5 = vmovmskps_avx(auVar10);
           if (((byte)uVar5 & 0xf) != 0xf) {
-            auVar11 = vcmpps_avx(auVar16,auVar17,1);
-            iVar6 = vmovmskps_avx(auVar11);
+            auVar10 = vcmpps_avx(auVar15,auVar16,1);
+            iVar6 = vmovmskps_avx(auVar10);
             if (iVar6 != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector4_sse.h",
                                  0xb26,ASSERT_TYPE_SANITY,"( Float4AllLe( vmin, vmax ) )","%s");
             }
-            auVar11 = vmaxps_avx(auVar13,auVar17);
-            auVar11 = vminps_avx(auVar11,auVar16);
-            auVar14._0_4_ = auVar11._0_4_ * local_c8._0_4_ + local_d8._0_4_;
-            auVar14._4_4_ = auVar11._4_4_ * local_c8._4_4_ + local_d8._4_4_;
-            auVar14._8_4_ = auVar11._8_4_ * local_c8._8_4_ + local_d8._8_4_;
-            auVar14._12_4_ = auVar11._12_4_ * local_c8._12_4_ + local_d8._12_4_;
-            local_e8.v[1] = (float)vextractps_avx(auVar14,1);
-            local_e8.v[2] = (float)vextractps_avx(auVar14,2);
-            local_e8.v[0] = auVar14._0_4_;
+            auVar10 = vmaxps_avx(auVar12,auVar16);
+            auVar10 = vminps_avx(auVar10,auVar15);
+            auVar13._0_4_ = auVar10._0_4_ * local_c8._0_4_ + local_d8._0_4_;
+            auVar13._4_4_ = auVar10._4_4_ * local_c8._4_4_ + local_d8._4_4_;
+            auVar13._8_4_ = auVar10._8_4_ * local_c8._8_4_ + local_d8._8_4_;
+            auVar13._12_4_ = auVar10._12_4_ * local_c8._12_4_ + local_d8._12_4_;
+            local_e8.v[1] = (float)vextractps_avx(auVar13,1);
+            local_e8.v[2] = (float)vextractps_avx(auVar13,2);
+            local_e8.v[0] = auVar13._0_4_;
             if (s_vectorFieldInstancePool[bVar3].isRotated == 0) {
-              uVar7 = CG_VectorField_SamplePosAgainstSubFields<0>(pVVar8,&local_e8,param_2,param_5);
+              uVar7 = CG_VectorField_SamplePosAgainstSubFields<0>
+                                (curInstance,&local_e8,outSample,filterType);
             }
             else {
-              uVar7 = CG_VectorField_SamplePosAgainstSubFields<1>(pVVar8,&local_e8,param_2,param_5);
+              uVar7 = CG_VectorField_SamplePosAgainstSubFields<1>
+                                (curInstance,&local_e8,outSample,filterType);
             }
-            uVar10 = uVar10 | uVar7;
+            uVar9 = uVar9 | uVar7;
           }
         }
       }
-      param_4 = param_4 + 1;
-      uVar9 = uVar9 - 1;
-    } while (uVar9 != 0);
+      samplers = samplers + 1;
+      uVar8 = uVar8 - 1;
+    } while (uVar8 != 0);
   }
-  return uVar10;
+  return uVar9;
 }
 

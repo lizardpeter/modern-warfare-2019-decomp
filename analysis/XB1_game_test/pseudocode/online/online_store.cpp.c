@@ -143,7 +143,7 @@ void __thiscall Online_Store::~Online_Store(Online_Store *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Store::OutputCurrentState(Online_Store *this,int param_1)
+void __thiscall Online_Store::OutputCurrentState(Online_Store *this,int controllerIndex)
 
 {
   Com_Printf(0x19,"Online_Store DUMP START controllerIndex %d\n");
@@ -156,8 +156,7 @@ void __thiscall Online_Store::OutputCurrentState(Online_Store *this,int param_1)
 // 140E454B0  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdarray.inl:54)
 
 void __thiscall
-bdArray<bdObjectStoreTag>::operator=
-          (bdArray<bdObjectStoreTag> *this,bdArray<bdObjectStoreTag> *param_1)
+bdArray<bdObjectStoreTag>::operator=(bdArray<bdObjectStoreTag> *this,bdArray<bdObjectStoreTag> *a)
 
 {
   undefined8 *puVar1;
@@ -181,17 +180,17 @@ bdArray<bdObjectStoreTag>::operator=
   longlong lVar19;
   bdObjectStoreTag *pbVar20;
   
-  if (this != param_1) {
-    uVar4 = param_1->m_size;
+  if (this != a) {
+    uVar4 = a->m_size;
     uVar17 = this->m_capacity;
     if (uVar17 < uVar4) {
       bdMemory::deallocate(this->m_data);
       this->m_data = (bdObjectStoreTag *)0x0;
       this->m_capacity = 0;
       this->m_size = 0;
-      pbVar14 = uninitializedCopy(this,param_1);
+      pbVar14 = uninitializedCopy(this,a);
       this->m_data = pbVar14;
-      uVar17 = param_1->m_capacity;
+      uVar17 = a->m_capacity;
       this->m_size = uVar4;
       this->m_capacity = uVar17;
       return;
@@ -201,12 +200,12 @@ bdArray<bdObjectStoreTag>::operator=
       uVar17 = 0;
       if (this->m_size != 0) {
         do {
-          bdHandleAssert((uint)pbVar14 < param_1->m_size,"rangeCheck(i)",
+          bdHandleAssert((uint)pbVar14 < a->m_size,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<class bdObjectStoreTag>::operator []",0x70,
                          "bdArray<T>::operator[], rangecheck failed");
           uVar18 = (uint)pbVar14 + 1;
-          pbVar20 = param_1->m_data;
+          pbVar20 = a->m_data;
           pbVar15 = pbVar20 + (longlong)pbVar14;
           uVar6 = *(undefined8 *)(pbVar15->m_key + 8);
           uVar7 = *(undefined8 *)(pbVar15->m_key + 0x10);
@@ -236,7 +235,7 @@ bdArray<bdObjectStoreTag>::operator=
       uVar16 = (ulonglong)(uVar4 - uVar17);
       pbVar14 = this->m_data + uVar17;
       if (uVar4 - uVar17 != 0) {
-        lVar19 = (longlong)param_1->m_data + ((ulonglong)uVar17 * 0x42 - (longlong)pbVar14);
+        lVar19 = (longlong)a->m_data + ((ulonglong)uVar17 * 0x42 - (longlong)pbVar14);
         do {
           if (pbVar14 != (bdObjectStoreTag *)0x0) {
             puVar1 = (undefined8 *)(lVar19 + (longlong)pbVar14);
@@ -269,11 +268,11 @@ bdArray<bdObjectStoreTag>::operator=
       pbVar20 = pbVar14;
       if (uVar4 != 0) {
         do {
-          bdHandleAssert((uint)pbVar15 < param_1->m_size,"rangeCheck(i)",
+          bdHandleAssert((uint)pbVar15 < a->m_size,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<class bdObjectStoreTag>::operator []",0x70,
                          "bdArray<T>::operator[], rangecheck failed");
-          pbVar5 = param_1->m_data;
+          pbVar5 = a->m_data;
           uVar17 = (uint)pbVar15 + 1;
           uVar3 = *(undefined2 *)(pbVar5->m_key + (longlong)(pbVar20->m_value + 0x1f));
           pcVar13 = pbVar5->m_key + (longlong)pbVar20->m_key;
@@ -386,13 +385,13 @@ void __thiscall Online_Store::Uninit(Online_Store *this)
 void __thiscall Online_Store::SetHasConfig(Online_Store *this)
 
 {
-  int iVar1;
+  int ms;
   
   this->m_gettingStore = false;
   this->m_hasStore = true;
   this->m_canGetStore = false;
-  iVar1 = Sys_Milliseconds();
-  Online_Backoff::ReportSuccess(&this->m_storeConfigBackoff,iVar1);
+  ms = Sys_Milliseconds();
+  Online_Backoff::ReportSuccess(&this->m_storeConfigBackoff,ms);
   return;
 }
 
@@ -400,14 +399,14 @@ void __thiscall Online_Store::SetHasConfig(Online_Store *this)
 // 140E46430  operator[]  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdfastarray.inl:79)
 
 bdCommsLocationCount * __thiscall
-bdFastArray<bdCommsLocationCount>::operator[](bdFastArray<bdCommsLocationCount> *this,uint param_1)
+bdFastArray<bdCommsLocationCount>::operator[](bdFastArray<bdCommsLocationCount> *this,uint i)
 
 {
-  bdHandleAssert(param_1 < this->m_size,"rangeCheck(i)",
+  bdHandleAssert(i < this->m_size,"rangeCheck(i)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                  ,"bdFastArray<class bdCommsLocationCount>::operator []",0x50,
                  "bdFastArray<T>::operator[], rangecheck failed");
-  return this->m_data + param_1;
+  return this->m_data + i;
 }
 
 
@@ -418,13 +417,13 @@ bdFastArray<bdCommsLocationCount>::operator[](bdFastArray<bdCommsLocationCount> 
 void __thiscall Online_Store::SetHasRecommendations(Online_Store *this)
 
 {
-  int iVar1;
+  int ms;
   
   this->m_gettingRecommendations = false;
   this->m_hasRecommendations = true;
   this->m_canGetRecommendations = false;
-  iVar1 = Sys_Milliseconds();
-  Online_Backoff::ReportSuccess(&this->m_recommendationsBackoff,iVar1);
+  ms = Sys_Milliseconds();
+  Online_Backoff::ReportSuccess(&this->m_recommendationsBackoff,ms);
   return;
 }
 
@@ -484,7 +483,7 @@ void __thiscall Online_Store::ResetStoreConfig(Online_Store *this)
 // global DVARBOOL_com_force_free_to_play 14cdca040 HighGlobal dvar_t * (8)
 // global DVARBOOL_com_force_premium 14cdca048 HighGlobal dvar_t * (8)
 
-bool __cdecl LiveStorage_IsPaidUser(int param_1)
+bool __cdecl LiveStorage_IsPaidUser(int controllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -517,20 +516,20 @@ bool __cdecl LiveStorage_IsPaidUser(int param_1)
         if (bVar3) goto LAB_140e483a8;
       }
       pOVar7 = Online_Commerce::GetInstance();
-      EVar6 = Online_Commerce::GetPaidEntitlementTaskState(pOVar7,param_1);
+      EVar6 = Online_Commerce::GetPaidEntitlementTaskState(pOVar7,controllerIndex);
       if (EVar6 == ENTITLEMENT_STATE_COMPLETE) {
 LAB_140e483ea:
         bVar3 = true;
       }
       else {
         pOVar7 = Online_Commerce::GetInstance();
-        EVar6 = Online_Commerce::GetPaidEntitlementTaskState(pOVar7,param_1);
+        EVar6 = Online_Commerce::GetPaidEntitlementTaskState(pOVar7,controllerIndex);
         if (EVar6 == ENTITLEMENT_STATE_ERROR) goto LAB_140e483ea;
         bVar3 = false;
       }
       pOVar7 = Online_Commerce::GetInstance();
-      bVar4 = Online_Commerce::HavePaidEntitlement(pOVar7,param_1);
-      bVar5 = Live_IsUserSignedInToLive(param_1);
+      bVar4 = Online_Commerce::HavePaidEntitlement(pOVar7,controllerIndex);
+      bVar5 = Live_IsUserSignedInToLive(controllerIndex);
       if (((!bVar5) || (!bVar3)) || (!bVar4)) goto LAB_140e48412;
     }
 LAB_140e483a8:
@@ -548,11 +547,11 @@ LAB_140e48412:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Store::ResetRecommendations(Online_Store *this,bool param_1)
+void __thiscall Online_Store::ResetRecommendations(Online_Store *this,bool resetFetchCounter)
 
 {
   memset(this->m_recommendationStrings,0,0x8c);
-  if (param_1) {
+  if (resetFetchCounter) {
     this->m_fetchAttemptCount = 0;
   }
   this->m_canGetRecommendations = false;
@@ -569,10 +568,10 @@ void __thiscall Online_Store::ResetRecommendations(Online_Store *this,bool param
 void __thiscall Online_Store::RetryStoreConfigDownload(Online_Store *this)
 
 {
-  int iVar1;
+  int ms;
   
-  iVar1 = Sys_Milliseconds();
-  Online_Backoff::ReportFailure(&this->m_storeConfigBackoff,iVar1);
+  ms = Sys_Milliseconds();
+  Online_Backoff::ReportFailure(&this->m_storeConfigBackoff,ms);
   ResetStoreConfig(this);
   memset(this->m_recommendationStrings,0,0x8c);
   this->m_fetchAttemptCount = 0;
@@ -591,10 +590,10 @@ void __thiscall Online_Store::RetryStoreConfigDownload(Online_Store *this)
 void __thiscall Online_Store::RetryRecommendationFetch(Online_Store *this)
 
 {
-  int iVar1;
+  int ms;
   
-  iVar1 = Sys_Milliseconds();
-  Online_Backoff::ReportFailure(&this->m_recommendationsBackoff,iVar1);
+  ms = Sys_Milliseconds();
+  Online_Backoff::ReportFailure(&this->m_recommendationsBackoff,ms);
   memset(this->m_recommendationStrings,0,0x8c);
   this->m_gettingRecommendations = false;
   this->m_hasRecommendations = false;
@@ -607,11 +606,11 @@ void __thiscall Online_Store::RetryRecommendationFetch(Online_Store *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Store::DownloadConfig(Online_Store *this,int param_1)
+void __thiscall Online_Store::DownloadConfig(Online_Store *this,int controllerIndex)
 
 {
   ResetStoreConfig(this);
-  this->m_canGetStoreController = param_1;
+  this->m_canGetStoreController = controllerIndex;
   this->m_canGetStore = true;
   this->m_hasStore = false;
   return;
@@ -622,11 +621,11 @@ void __thiscall Online_Store::DownloadConfig(Online_Store *this,int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Store::FetchRecommendations(Online_Store *this,int param_1)
+void __thiscall Online_Store::FetchRecommendations(Online_Store *this,int controllerIndex)
 
 {
   this->m_canGetRecommendations = true;
-  this->m_recommendationController = param_1;
+  this->m_recommendationController = controllerIndex;
   this->m_hasRecommendations = false;
   return;
 }
@@ -638,36 +637,36 @@ void __thiscall Online_Store::FetchRecommendations(Online_Store *this,int param_
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Online_Store::FenceDependeciesUpdated(int param_1,bool param_2)
+void __cdecl Online_Store::FenceDependeciesUpdated(int controllerIndex,bool value)
 
 {
   bool bVar1;
   MarketingCommsManager *this;
-  char *pcVar2;
+  char *fmt;
   
-  bVar1 = Live_UserIsGuest(param_1);
+  bVar1 = Live_UserIsGuest(controllerIndex);
   if (bVar1) {
-    pcVar2 = "Cannot fetch personal recommendations for guest accounts.\n";
+    fmt = "Cannot fetch personal recommendations for guest accounts.\n";
   }
   else {
-    if (!param_2) {
+    if (!value) {
       return;
     }
     ResetStoreConfig(&s_instance);
     s_instance.m_canGetStore = true;
     s_instance.m_hasStore = false;
-    s_instance.m_canGetStoreController = param_1;
+    s_instance.m_canGetStoreController = controllerIndex;
     this = MarketingCommsManager::GetInstance();
     bVar1 = MarketingCommsManager::IsCommsEnabled(this);
     if (bVar1) {
       s_instance.m_canGetRecommendations = true;
-      s_instance.m_recommendationController = param_1;
+      s_instance.m_recommendationController = controllerIndex;
       s_instance.m_hasRecommendations = false;
       return;
     }
-    pcVar2 = "Cannot fetch personal recommendations, Comms not enabled.\n";
+    fmt = "Cannot fetch personal recommendations, Comms not enabled.\n";
   }
-  Com_Printf(0x19,pcVar2);
+  Com_Printf(0x19,fmt);
   return;
 }
 
@@ -678,34 +677,35 @@ void __cdecl Online_Store::FenceDependeciesUpdated(int param_1,bool param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnStoreCategoriesDownloadComplete(OnlineStorageTask *param_1)
+void __cdecl OnStoreCategoriesDownloadComplete(OnlineStorageTask *storageTask)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  bdObjectStoreErrorWrappedObject *pbVar4;
+  uint categoryCount;
+  bdObjectStoreErrorWrappedObject *pbVar3;
   
-  if (param_1 == (OnlineStorageTask *)0x0) {
+  if (storageTask == (OnlineStorageTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_store.cpp",0xc1,
                        ASSERT_TYPE_ASSERT,"(storageTask != 0)","%s");
   }
-  if (param_1->status == IN_PROGRESS) {
+  if (storageTask->status == IN_PROGRESS) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_store.cpp",0xc2,
                        ASSERT_TYPE_ASSERT,
                        "(storageTask->status != OnlineStorageTaskStatus::IN_PROGRESS)","%s");
   }
-  if (param_1->status == SUCCESS) {
-    uVar3 = bdObjectStoreGetPublisherObjectsResponse::getObjectListSize
-                      (param_1->getPublisherStorageResponse);
+  if (storageTask->status == SUCCESS) {
+    categoryCount =
+         bdObjectStoreGetPublisherObjectsResponse::getObjectListSize
+                   (storageTask->getPublisherStorageResponse);
     iVar2 = 0;
-    if (0 < (int)uVar3) {
+    if (0 < (int)categoryCount) {
       do {
-        pbVar4 = bdObjectStoreGetPublisherObjectsResponse::getObjectList
-                           (param_1->getPublisherStorageResponse);
-        bVar1 = bdObjectStoreErrorWrappedObject::hasError(pbVar4 + iVar2);
+        pbVar3 = bdObjectStoreGetPublisherObjectsResponse::getObjectList
+                           (storageTask->getPublisherStorageResponse);
+        bVar1 = bdObjectStoreErrorWrappedObject::hasError(pbVar3 + iVar2);
         if (bVar1) {
           Com_Printf(0x19,"Store category download failed.\n");
           iVar2 = Sys_Milliseconds();
@@ -720,9 +720,9 @@ void __cdecl OnStoreCategoriesDownloadComplete(OnlineStorageTask *param_1)
           goto LAB_140e48751;
         }
         iVar2 = iVar2 + 1;
-      } while (iVar2 < (int)uVar3);
+      } while (iVar2 < (int)categoryCount);
     }
-    Online_Store::GetLayoutJSON(&Online_Store::s_instance,uVar3);
+    Online_Store::GetLayoutJSON(&Online_Store::s_instance,categoryCount);
     Com_Printf(0x19,"Store category download successful.\n");
   }
   else {
@@ -738,8 +738,8 @@ void __cdecl OnStoreCategoriesDownloadComplete(OnlineStorageTask *param_1)
     Online_Store::s_instance.m_hasRecommendations = false;
   }
 LAB_140e48751:
-  if (param_1->getPublisherStorageResponse != (bdObjectStoreGetPublisherObjectsResponse *)0x0) {
-    param_1->getPublisherStorageResponse = (bdObjectStoreGetPublisherObjectsResponse *)0x0;
+  if (storageTask->getPublisherStorageResponse != (bdObjectStoreGetPublisherObjectsResponse *)0x0) {
+    storageTask->getPublisherStorageResponse = (bdObjectStoreGetPublisherObjectsResponse *)0x0;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -764,11 +764,11 @@ void __thiscall Online_Store::GetCategoriesJSON(Online_Store *this)
   bool bVar1;
   OnlineStoragePlatform OVar2;
   int iVar3;
-  XUID XVar4;
-  OnlineStorage *pOVar5;
-  uint uVar6;
+  XUID xuid;
+  OnlineStorage *pOVar4;
+  uint index;
   OnlineStorageTaskFileEntry *this_01;
-  longlong lVar7;
+  longlong lVar5;
   undefined1 auStackY_1568 [32];
   bdJSONDeserializer local_1538;
   bdJSONDeserializer local_1518;
@@ -795,15 +795,15 @@ void __thiscall Online_Store::GetCategoriesJSON(Online_Store *this)
     }
     if (local_1538.m_count != 0) {
       TaskCreateRequest::TaskCreateRequest(&local_14e8.taskCreateRequest);
-      lVar7 = 0x10;
+      lVar5 = 0x10;
       this_01 = local_14e8.fileEntries;
       do {
         OnlineStorageTaskFileEntry::OnlineStorageTaskFileEntry(this_01);
         this_01 = this_01 + 1;
-        lVar7 = lVar7 + -1;
-      } while (lVar7 != 0);
+        lVar5 = lVar5 + -1;
+      } while (lVar5 != 0);
       memset(&local_14e8,0,0x6b0);
-      uVar6 = 0;
+      index = 0;
       local_14e8.fileEntryCount = 0;
       local_14e8.operation = DOWNLOAD;
       local_14e8.destination = PUBLISHER_STORAGE;
@@ -816,7 +816,7 @@ void __thiscall Online_Store::GetCategoriesJSON(Online_Store *this)
       local_14e8.getPublisherStorageResponse = this_00;
       if (0 < (int)local_1538.m_count) {
         do {
-          bdJSONDeserializer::getString(&local_1538,uVar6,local_78,0x40);
+          bdJSONDeserializer::getString(&local_1538,index,local_78,0x40);
           if (9 < local_14e8.fileEntryCount) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_store.cpp",
@@ -824,13 +824,13 @@ void __thiscall Online_Store::GetCategoriesJSON(Online_Store *this)
           }
           Core_strcpy_truncate
                     (local_14e8.fileEntries[local_14e8.fileEntryCount].fileName,0x40,local_78);
-          XVar4 = XUID::NullXUID();
-          XUID::operator=(&local_14e8.fileEntries[local_14e8.fileEntryCount].xuid,(XUID *)XVar4.m_id
-                         );
-          pOVar5 = OnlineStorage::GetInstance();
-          OVar2 = OnlineStorage::GetCurrentPlatform(pOVar5);
+          xuid = XUID::NullXUID();
+          XUID::operator=(&local_14e8.fileEntries[local_14e8.fileEntryCount].xuid,(XUID *)xuid.m_id)
+          ;
+          pOVar4 = OnlineStorage::GetInstance();
+          OVar2 = OnlineStorage::GetCurrentPlatform(pOVar4);
           local_14e8.fileEntries[local_14e8.fileEntryCount].platform = OVar2;
-          if (this->m_storeBuffers + (int)(this->STORE_RESPONSE_BUFFER_OFFSET + uVar6) ==
+          if (this->m_storeBuffers + (int)(this->STORE_RESPONSE_BUFFER_OFFSET + index) ==
               (uchar (*) [2048])0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_store.cpp",
@@ -838,7 +838,7 @@ void __thiscall Online_Store::GetCategoriesJSON(Online_Store *this)
           }
           bdObjectStoreObject::bdObjectStoreObject
                     (&local_e38,
-                     this->m_storeBuffers[(int)(this->STORE_RESPONSE_BUFFER_OFFSET + uVar6)],0x800);
+                     this->m_storeBuffers[(int)(this->STORE_RESPONSE_BUFFER_OFFSET + index)],0x800);
           bdObjectStoreErrorWrappedObject::reset
                     (this->m_responseObjects[1] + local_14e8.fileEntryCount);
           bdObjectStoreErrorWrappedObject::setObject
@@ -850,14 +850,14 @@ void __thiscall Online_Store::GetCategoriesJSON(Online_Store *this)
           local_e38.m_metadata.m_tags.m_capacity = 0;
           local_e38.m_metadata.m_tags.m_size = 0;
           bdObjectStoreACL::~bdObjectStoreACL(&local_e38.m_metadata.m_acl);
-          uVar6 = uVar6 + 1;
-        } while ((int)uVar6 < (int)local_1538.m_count);
+          index = index + 1;
+        } while ((int)index < (int)local_1538.m_count);
       }
       bdObjectStoreGetPublisherObjectsResponse::setObjectList
                 (local_14e8.getPublisherStorageResponse,this->m_responseObjects[1],
                  local_14e8.fileEntryCount);
-      pOVar5 = OnlineStorage::GetInstance();
-      bVar1 = OnlineStorage::EnqueueTask(pOVar5,&local_14e8);
+      pOVar4 = OnlineStorage::GetInstance();
+      bVar1 = OnlineStorage::EnqueueTask(pOVar4,&local_14e8);
       if (!bVar1) {
         iVar3 = Sys_Milliseconds();
         Online_Backoff::ReportFailure(&s_instance.m_storeConfigBackoff,iVar3);
@@ -891,7 +891,7 @@ LAB_140e47767:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnStoreLayoutDownloadComplete(OnlineStorageTask *param_1)
+void __cdecl OnStoreLayoutDownloadComplete(OnlineStorageTask *storageTask)
 
 {
   bool bVar1;
@@ -899,25 +899,25 @@ void __cdecl OnStoreLayoutDownloadComplete(OnlineStorageTask *param_1)
   uint uVar3;
   bdObjectStoreErrorWrappedObject *pbVar4;
   
-  if (param_1 == (OnlineStorageTask *)0x0) {
+  if (storageTask == (OnlineStorageTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_store.cpp",0x130,
                        ASSERT_TYPE_ASSERT,"(storageTask != 0)","%s");
   }
-  if (param_1->status == IN_PROGRESS) {
+  if (storageTask->status == IN_PROGRESS) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_store.cpp",0x131,
                        ASSERT_TYPE_ASSERT,
                        "(storageTask->status != OnlineStorageTaskStatus::IN_PROGRESS)","%s");
   }
-  if (param_1->status == SUCCESS) {
+  if (storageTask->status == SUCCESS) {
     uVar3 = bdObjectStoreGetPublisherObjectsResponse::getObjectListSize
-                      (param_1->getPublisherStorageResponse);
+                      (storageTask->getPublisherStorageResponse);
     iVar2 = 0;
     if (0 < (int)uVar3) {
       do {
         pbVar4 = bdObjectStoreGetPublisherObjectsResponse::getObjectList
-                           (param_1->getPublisherStorageResponse);
+                           (storageTask->getPublisherStorageResponse);
         bVar1 = bdObjectStoreErrorWrappedObject::hasError(pbVar4 + iVar2);
         if (bVar1) {
           Com_Printf(0x19,"Store layout download failed.\n");
@@ -955,8 +955,8 @@ void __cdecl OnStoreLayoutDownloadComplete(OnlineStorageTask *param_1)
     Online_Store::s_instance.m_hasRecommendations = false;
   }
 LAB_140e48cbd:
-  if (param_1->getPublisherStorageResponse != (bdObjectStoreGetPublisherObjectsResponse *)0x0) {
-    param_1->getPublisherStorageResponse = (bdObjectStoreGetPublisherObjectsResponse *)0x0;
+  if (storageTask->getPublisherStorageResponse != (bdObjectStoreGetPublisherObjectsResponse *)0x0) {
+    storageTask->getPublisherStorageResponse = (bdObjectStoreGetPublisherObjectsResponse *)0x0;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -974,23 +974,23 @@ LAB_140e48cbd:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Store::GetLayoutJSON(Online_Store *this,int param_1)
+void __thiscall Online_Store::GetLayoutJSON(Online_Store *this,int categoryCount)
 
 {
   bdObjectStoreGetPublisherObjectsResponse *this_00;
   bool bVar1;
   OnlineStoragePlatform OVar2;
-  XUID XVar3;
-  OnlineStorage *pOVar4;
-  int iVar5;
+  XUID xuid;
+  OnlineStorage *pOVar3;
+  int iVar4;
   OnlineStorageTaskFileEntry *this_01;
-  char *pcVar6;
+  char *src;
   bdObjectStoreErrorWrappedObject *this_02;
-  int iVar7;
+  int iVar5;
+  longlong lVar6;
+  int *piVar7;
   longlong lVar8;
-  int *piVar9;
-  longlong lVar10;
-  int iVar11;
+  int iVar9;
   undefined1 auStackY_1798 [32];
   int local_1768 [2];
   bdJSONDeserializer local_1760;
@@ -1005,38 +1005,38 @@ void __thiscall Online_Store::GetLayoutJSON(Online_Store *this,int param_1)
   local_1740 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_1798;
   bdJSONDeserializer::bdJSONDeserializer(&local_1760);
-  iVar7 = 0;
-  iVar5 = iVar7;
-  iVar11 = iVar7;
-  if (0 < param_1) {
+  iVar5 = 0;
+  iVar4 = iVar5;
+  iVar9 = iVar5;
+  if (0 < categoryCount) {
     do {
       bdJSONDeserializer::parse
                 (&local_1760,
-                 (char *)(this->m_storeBuffers + (this->STORE_RESPONSE_BUFFER_OFFSET + iVar5)));
+                 (char *)(this->m_storeBuffers + (this->STORE_RESPONSE_BUFFER_OFFSET + iVar4)));
       local_1768[0] = 0;
       bdJSONDeserializer::getInt32(&local_1760,"layoutType",local_1768);
       bVar1 = bdJSONDeserializer::hasKey(&local_1760,"layoutName");
       if (bVar1) {
         bdJSONDeserializer::getString
-                  (&local_1760,"layoutName",local_2c8 + (longlong)iVar11 * 0x40,0x40);
-        iVar11 = iVar11 + 1;
+                  (&local_1760,"layoutName",local_2c8 + (longlong)iVar9 * 0x40,0x40);
+        iVar9 = iVar9 + 1;
       }
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < param_1);
-    if (iVar11 != 0) {
-      if (10 < iVar11) {
+      iVar4 = iVar4 + 1;
+    } while (iVar4 < categoryCount);
+    if (iVar9 != 0) {
+      if (10 < iVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_store.cpp",0x16a,
                            ASSERT_TYPE_ASSERT,"(customLayouts <= 10)","%s");
       }
       TaskCreateRequest::TaskCreateRequest(&local_1738.taskCreateRequest);
       this_01 = local_1738.fileEntries;
-      lVar8 = 0x10;
+      lVar6 = 0x10;
       do {
         OnlineStorageTaskFileEntry::OnlineStorageTaskFileEntry(this_01);
         this_01 = this_01 + 1;
-        lVar8 = lVar8 + -1;
-      } while (lVar8 != 0);
+        lVar6 = lVar6 + -1;
+      } while (lVar6 != 0);
       memset(&local_1738,0,0x6b0);
       local_1738.fileEntryCount = 0;
       local_1738.operation = DOWNLOAD;
@@ -1048,23 +1048,22 @@ void __thiscall Online_Store::GetLayoutJSON(Online_Store *this,int param_1)
       bdObjectStoreGetPublisherObjectsResponse::reset(this_00);
       this->m_responseCount[2] = 0;
       local_1738.getPublisherStorageResponse = this_00;
-      if (0 < iVar11) {
-        pcVar6 = local_2c8;
+      if (0 < iVar9) {
+        src = local_2c8;
         do {
           if (9 < local_1738.fileEntryCount) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_store.cpp",
                                0x180,ASSERT_TYPE_ASSERT,"(storageTask.fileEntryCount < 10)","%s");
           }
-          Core_strcpy_truncate
-                    (local_1738.fileEntries[local_1738.fileEntryCount].fileName,0x40,pcVar6);
-          XVar3 = XUID::NullXUID();
-          XUID::operator=(&local_1738.fileEntries[local_1738.fileEntryCount].xuid,(XUID *)XVar3.m_id
-                         );
-          pOVar4 = OnlineStorage::GetInstance();
-          OVar2 = OnlineStorage::GetCurrentPlatform(pOVar4);
+          Core_strcpy_truncate(local_1738.fileEntries[local_1738.fileEntryCount].fileName,0x40,src);
+          xuid = XUID::NullXUID();
+          XUID::operator=(&local_1738.fileEntries[local_1738.fileEntryCount].xuid,(XUID *)xuid.m_id)
+          ;
+          pOVar3 = OnlineStorage::GetInstance();
+          OVar2 = OnlineStorage::GetCurrentPlatform(pOVar3);
           local_1738.fileEntries[local_1738.fileEntryCount].platform = OVar2;
-          if (this->m_storeBuffers + (this->STORE_RESPONSE_BUFFER_OFFSET + param_1 + iVar7) ==
+          if (this->m_storeBuffers + (this->STORE_RESPONSE_BUFFER_OFFSET + categoryCount + iVar5) ==
               (uchar (*) [2048])0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_store.cpp",
@@ -1072,8 +1071,8 @@ void __thiscall Online_Store::GetLayoutJSON(Online_Store *this,int param_1)
           }
           bdObjectStoreObject::bdObjectStoreObject
                     (&local_1088,
-                     this->m_storeBuffers[this->STORE_RESPONSE_BUFFER_OFFSET + param_1 + iVar7],
-                     0x800);
+                     this->m_storeBuffers
+                     [this->STORE_RESPONSE_BUFFER_OFFSET + categoryCount + iVar5],0x800);
           bdObjectStoreErrorWrappedObject::reset
                     (this->m_responseObjects[2] + local_1738.fileEntryCount);
           bdObjectStoreErrorWrappedObject::setObject
@@ -1085,33 +1084,33 @@ void __thiscall Online_Store::GetLayoutJSON(Online_Store *this,int param_1)
           local_1088.m_metadata.m_tags.m_capacity = 0;
           local_1088.m_metadata.m_tags.m_size = 0;
           bdObjectStoreACL::~bdObjectStoreACL(&local_1088.m_metadata.m_acl);
-          iVar7 = iVar7 + 1;
-          pcVar6 = pcVar6 + 0x40;
-        } while (iVar7 < iVar11);
+          iVar5 = iVar5 + 1;
+          src = src + 0x40;
+        } while (iVar5 < iVar9);
       }
       bdObjectStoreGetPublisherObjectsResponse::setObjectList
                 (local_1738.getPublisherStorageResponse,this->m_responseObjects[2],
                  local_1738.fileEntryCount);
-      pOVar4 = OnlineStorage::GetInstance();
-      bVar1 = OnlineStorage::EnqueueTask(pOVar4,&local_1738);
+      pOVar3 = OnlineStorage::GetInstance();
+      bVar1 = OnlineStorage::EnqueueTask(pOVar3,&local_1738);
       if (!bVar1) {
-        iVar5 = Sys_Milliseconds();
-        Online_Backoff::ReportFailure(&s_instance.m_storeConfigBackoff,iVar5);
+        iVar4 = Sys_Milliseconds();
+        Online_Backoff::ReportFailure(&s_instance.m_storeConfigBackoff,iVar4);
         memset(s_instance.m_storeBuffers,0,0xf000);
-        piVar9 = s_instance.m_responseCount;
+        piVar7 = s_instance.m_responseCount;
         this_02 = s_instance.m_responseObjects[0];
-        lVar8 = 3;
+        lVar6 = 3;
         do {
-          *piVar9 = 0;
-          lVar10 = 10;
+          *piVar7 = 0;
+          lVar8 = 10;
           do {
             bdObjectStoreErrorWrappedObject::reset(this_02);
             this_02 = this_02 + 1;
-            lVar10 = lVar10 + -1;
-          } while (lVar10 != 0);
-          piVar9 = piVar9 + 1;
-          lVar8 = lVar8 + -1;
-        } while (lVar8 != 0);
+            lVar8 = lVar8 + -1;
+          } while (lVar8 != 0);
+          piVar7 = piVar7 + 1;
+          lVar6 = lVar6 + -1;
+        } while (lVar6 != 0);
         s_instance.m_gettingStore = false;
         s_instance.m_hasStore = false;
         memset(s_instance.m_recommendationStrings,0,0x8c);
@@ -1128,8 +1127,8 @@ void __thiscall Online_Store::GetLayoutJSON(Online_Store *this,int param_1)
   s_instance.m_gettingStore = false;
   s_instance.m_hasStore = true;
   s_instance.m_canGetStore = false;
-  iVar5 = Sys_Milliseconds();
-  Online_Backoff::ReportSuccess(&s_instance.m_storeConfigBackoff,iVar5);
+  iVar4 = Sys_Milliseconds();
+  Online_Backoff::ReportSuccess(&s_instance.m_storeConfigBackoff,iVar4);
 LAB_140e47d1f:
   bdJSONDeserializer::~bdJSONDeserializer(&local_1760);
   return;
@@ -1142,7 +1141,7 @@ LAB_140e47d1f:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnStoreDownloadComplete(OnlineStorageTask *param_1)
+void __cdecl OnStoreDownloadComplete(OnlineStorageTask *storageTask)
 
 {
   bool bVar1;
@@ -1152,27 +1151,27 @@ void __cdecl OnStoreDownloadComplete(OnlineStorageTask *param_1)
   bdObjectStoreMetadata *this_00;
   bdObjectStoreObjectID *this_01;
   
-  if (param_1 == (OnlineStorageTask *)0x0) {
+  if (storageTask == (OnlineStorageTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_store.cpp",0x19f,
                        ASSERT_TYPE_ASSERT,"(storageTask != 0)","%s");
   }
-  if (param_1->status == IN_PROGRESS) {
+  if (storageTask->status == IN_PROGRESS) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_store.cpp",0x1a0,
                        ASSERT_TYPE_ASSERT,
                        "(storageTask->status != OnlineStorageTaskStatus::IN_PROGRESS)","%s");
   }
-  if (param_1->status == SUCCESS) {
+  if (storageTask->status == SUCCESS) {
     pbVar3 = bdObjectStoreGetPublisherObjectsResponse::getObjectList
-                       (param_1->getPublisherStorageResponse);
+                       (storageTask->getPublisherStorageResponse);
     bVar1 = bdObjectStoreErrorWrappedObject::hasError(pbVar3);
     if (bVar1) {
       pbVar3 = bdObjectStoreGetPublisherObjectsResponse::getObjectList
-                         (param_1->getPublisherStorageResponse);
+                         (storageTask->getPublisherStorageResponse);
       bdObjectStoreErrorWrappedObject::getError(pbVar3);
       pbVar3 = bdObjectStoreGetPublisherObjectsResponse::getObjectList
-                         (param_1->getPublisherStorageResponse);
+                         (storageTask->getPublisherStorageResponse);
       this = bdObjectStoreErrorWrappedObject::getObject(pbVar3);
       this_00 = bdObjectStoreObject::getMetadata(this);
       this_01 = bdObjectStoreMetadata::getObjectID(this_00);
@@ -1205,12 +1204,12 @@ void __cdecl OnStoreDownloadComplete(OnlineStorageTask *param_1)
     Online_Store::s_instance.m_hasRecommendations = false;
     Online_Store::s_instance.m_canGetStore = true;
   }
-  if (param_1->getPublisherStorageResponse == (bdObjectStoreGetPublisherObjectsResponse *)0x0) {
+  if (storageTask->getPublisherStorageResponse == (bdObjectStoreGetPublisherObjectsResponse *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_store.cpp",0x1b5,
                        ASSERT_TYPE_ASSERT,"(storageTask->getPublisherStorageResponse)","%s");
   }
-  param_1->getPublisherStorageResponse = (bdObjectStoreGetPublisherObjectsResponse *)0x0;
+  storageTask->getPublisherStorageResponse = (bdObjectStoreGetPublisherObjectsResponse *)0x0;
   return;
 }
 
@@ -1245,13 +1244,13 @@ void __thiscall Online_Store::AttemptConfigDownload(Online_Store *this)
   bdObjectStoreGetPublisherObjectsResponse *this_00;
   bool bVar1;
   OnlineStoragePlatform OVar2;
-  int iVar3;
-  XUID XVar4;
-  OnlineStorage *pOVar5;
-  dvar_t *pdVar6;
-  char *pcVar7;
+  int ms;
+  XUID xuid;
+  OnlineStorage *pOVar3;
+  dvar_t *pdVar4;
+  char *pcVar5;
   OnlineStorageTaskFileEntry *this_01;
-  bdObjectStoreTag *pbVar8;
+  bdObjectStoreTag *pbVar6;
   undefined1 auStackY_14d8 [32];
   OnlineStorageTask local_1498;
   undefined1 local_de8 [3520];
@@ -1261,39 +1260,39 @@ void __thiscall Online_Store::AttemptConfigDownload(Online_Store *this)
   local_20 = 0x140e469f8;
   local_28 = __security_cookie ^ (ulonglong)auStackY_14d8;
   if ((this->m_canGetStore != false) && (this->m_gettingStore == false)) {
-    iVar3 = Sys_Milliseconds();
-    bVar1 = Online_Backoff::CanProceed(&this->m_storeConfigBackoff,iVar3);
+    ms = Sys_Milliseconds();
+    bVar1 = Online_Backoff::CanProceed(&this->m_storeConfigBackoff,ms);
     if (bVar1) {
       bVar1 = LiveStorage_IsPaidUser(this->m_canGetStoreController);
       if (bVar1) {
-        pcVar7 = "online_store_config_dev";
-        pdVar6 = DVARSTR_online_store_config_dev;
+        pcVar5 = "online_store_config_dev";
+        pdVar4 = DVARSTR_online_store_config_dev;
       }
       else {
-        pcVar7 = "online_store_config_dev_warzone";
-        pdVar6 = DVARSTR_online_store_config_dev_warzone;
+        pcVar5 = "online_store_config_dev_warzone";
+        pdVar4 = DVARSTR_online_store_config_dev_warzone;
       }
-      pcVar7 = Dvar_GetString_Internal_DebugName(pdVar6,pcVar7);
-      if (*pcVar7 == '\0') {
+      pcVar5 = Dvar_GetString_Internal_DebugName(pdVar4,pcVar5);
+      if (*pcVar5 == '\0') {
         bVar1 = LiveStorage_IsPaidUser(this->m_canGetStoreController);
         if (bVar1) {
-          pcVar7 = "online_store_config";
-          pdVar6 = DVARSTR_online_store_config;
+          pcVar5 = "online_store_config";
+          pdVar4 = DVARSTR_online_store_config;
         }
         else {
-          pcVar7 = "online_store_config_warzone";
-          pdVar6 = DVARSTR_online_store_config_warzone;
+          pcVar5 = "online_store_config_warzone";
+          pdVar4 = DVARSTR_online_store_config_warzone;
         }
-        pcVar7 = Dvar_GetString_Internal_DebugName(pdVar6,pcVar7);
+        pcVar5 = Dvar_GetString_Internal_DebugName(pdVar4,pcVar5);
       }
       TaskCreateRequest::TaskCreateRequest(&local_1498.taskCreateRequest);
       this_01 = local_1498.fileEntries;
-      pbVar8 = (bdObjectStoreTag *)&DAT_00000010;
+      pbVar6 = (bdObjectStoreTag *)&DAT_00000010;
       do {
         OnlineStorageTaskFileEntry::OnlineStorageTaskFileEntry(this_01);
         this_01 = this_01 + 1;
-        pbVar8 = (bdObjectStoreTag *)(pbVar8[-1].m_value + 0x20);
-      } while (pbVar8 != (bdObjectStoreTag *)0x0);
+        pbVar6 = (bdObjectStoreTag *)(pbVar6[-1].m_value + 0x20);
+      } while (pbVar6 != (bdObjectStoreTag *)0x0);
       memset(&local_1498,0,0x6b0);
       local_1498.fileEntryCount = 0;
       local_1498.operation = DOWNLOAD;
@@ -1310,11 +1309,11 @@ void __thiscall Online_Store::AttemptConfigDownload(Online_Store *this)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_store.cpp",0x1ef,
                            ASSERT_TYPE_ASSERT,"(storageTask.fileEntryCount < 10)","%s");
       }
-      Core_strcpy_truncate(local_1498.fileEntries[local_1498.fileEntryCount].fileName,0x40,pcVar7);
-      XVar4 = XUID::NullXUID();
-      XUID::operator=(&local_1498.fileEntries[local_1498.fileEntryCount].xuid,(XUID *)XVar4.m_id);
-      pOVar5 = OnlineStorage::GetInstance();
-      OVar2 = OnlineStorage::GetCurrentPlatform(pOVar5);
+      Core_strcpy_truncate(local_1498.fileEntries[local_1498.fileEntryCount].fileName,0x40,pcVar5);
+      xuid = XUID::NullXUID();
+      XUID::operator=(&local_1498.fileEntries[local_1498.fileEntryCount].xuid,(XUID *)xuid.m_id);
+      pOVar3 = OnlineStorage::GetInstance();
+      OVar2 = OnlineStorage::GetCurrentPlatform(pOVar3);
       local_1498.fileEntries[local_1498.fileEntryCount].platform = OVar2;
       if (this->m_storeBuffers == (uchar (*) [2048])0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1331,14 +1330,14 @@ void __thiscall Online_Store::AttemptConfigDownload(Online_Store *this)
       local_1498.fileEntryCount = local_1498.fileEntryCount + 1;
       this->m_responseCount[0] = this->m_responseCount[0] + 1;
       bdMemory::deallocate((void *)local_de8._3432_8_);
-      local_de8._3432_8_ = pbVar8;
-      local_de8._3440_8_ = pbVar8;
+      local_de8._3432_8_ = pbVar6;
+      local_de8._3440_8_ = pbVar6;
       bdObjectStoreACL::~bdObjectStoreACL((bdObjectStoreACL *)(local_de8 + 0xd8));
       bdObjectStoreGetPublisherObjectsResponse::setObjectList
                 (local_1498.getPublisherStorageResponse,this->m_responseObjects[0],
                  local_1498.fileEntryCount);
-      pOVar5 = OnlineStorage::GetInstance();
-      bVar1 = OnlineStorage::EnqueueTask(pOVar5,&local_1498);
+      pOVar3 = OnlineStorage::GetInstance();
+      bVar1 = OnlineStorage::EnqueueTask(pOVar3,&local_1498);
       if (bVar1) {
         this->m_gettingStore = true;
         this->m_canGetStore = false;
@@ -1357,7 +1356,7 @@ void __thiscall Online_Store::AttemptConfigDownload(Online_Store *this)
 
 bdObjectStoreTag * __thiscall
 bdArray<bdObjectStoreTag>::uninitializedCopy
-          (bdArray<bdObjectStoreTag> *this,bdArray<bdObjectStoreTag> *param_1)
+          (bdArray<bdObjectStoreTag> *this,bdArray<bdObjectStoreTag> *a)
 
 {
   undefined8 *puVar1;
@@ -1369,14 +1368,14 @@ bdArray<bdObjectStoreTag>::uninitializedCopy
   ulonglong uVar7;
   longlong lVar8;
   
-  if (param_1->m_capacity == 0) {
+  if (a->m_capacity == 0) {
     pbVar5 = (bdObjectStoreTag *)0x0;
   }
   else {
-    pbVar5 = bdMemory::allocate((ulonglong)param_1->m_capacity * 0x42);
-    if (param_1->m_size != 0) {
-      lVar8 = (longlong)param_1->m_data - (longlong)pbVar5;
-      uVar7 = (ulonglong)param_1->m_size;
+    pbVar5 = bdMemory::allocate((ulonglong)a->m_capacity * 0x42);
+    if (a->m_size != 0) {
+      lVar8 = (longlong)a->m_data - (longlong)pbVar5;
+      uVar7 = (ulonglong)a->m_size;
       pbVar6 = pbVar5;
       do {
         if (pbVar6 != (bdObjectStoreTag *)0x0) {
@@ -1419,14 +1418,14 @@ bdArray<bdObjectStoreTag>::uninitializedCopy
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnFetchRecommendationsComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnFetchRecommendationsComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   longlong *plVar1;
   longlong lVar2;
   int iVar3;
   
-  iVar3 = param_1->m_controllerIndex;
+  iVar3 = pTask->m_controllerIndex;
   Com_Printf(0x19,"HandleFetchTaskComplete( controller: %d ) - taskState %d\n");
   if (Online_Store::s_instance.m_recommendationRequestTask.m_remoteDemonwareTask.m_ptr !=
       (bdRemoteTask *)0x0) {
@@ -1448,8 +1447,8 @@ void __cdecl OnFetchRecommendationsComplete(GenericTask *param_1,eTaskManagerTas
   Online_Store::s_instance.m_recommendationRequestTask.m_remoteDemonwareTask.m_ptr =
        (bdRemoteTask *)0x0;
   Online_Store::s_instance._192265_2_ = Online_Store::s_instance._192265_2_ & 0xff00;
-  if (param_2 == TASKSTATE_SUCCESS) {
-    Online_Store::ParseRecommendations(&Online_Store::s_instance,iVar3,param_1,TASKSTATE_SUCCESS);
+  if (taskState == TASKSTATE_SUCCESS) {
+    Online_Store::ParseRecommendations(&Online_Store::s_instance,iVar3,pTask,TASKSTATE_SUCCESS);
   }
   else if (Online_Store::s_instance.m_fetchAttemptCount < 10) {
     Online_Store::s_instance.m_fetchAttemptCount = Online_Store::s_instance.m_fetchAttemptCount + 1;
@@ -1477,7 +1476,7 @@ void __cdecl OnFetchRecommendationsComplete(GenericTask *param_1,eTaskManagerTas
 
 void __thiscall
 Online_Store::HandleRecommendationsFetchComplete
-          (Online_Store *this,GenericTask *param_1,eTaskManagerTaskState param_2)
+          (Online_Store *this,GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   longlong *plVar1;
@@ -1485,7 +1484,7 @@ Online_Store::HandleRecommendationsFetchComplete
   longlong lVar3;
   int iVar4;
   
-  iVar4 = param_1->m_controllerIndex;
+  iVar4 = pTask->m_controllerIndex;
   Com_Printf(0x19,"HandleFetchTaskComplete( controller: %d ) - taskState %d\n");
   pbVar2 = (this->m_recommendationRequestTask).m_remoteDemonwareTask.m_ptr;
   if (pbVar2 != (bdRemoteTask *)0x0) {
@@ -1502,8 +1501,8 @@ Online_Store::HandleRecommendationsFetchComplete
   }
   (this->m_recommendationRequestTask).m_remoteDemonwareTask.m_ptr = (bdRemoteTask *)0x0;
   this->m_gettingRecommendations = false;
-  if (param_2 == TASKSTATE_SUCCESS) {
-    ParseRecommendations(this,iVar4,param_1,TASKSTATE_SUCCESS);
+  if (taskState == TASKSTATE_SUCCESS) {
+    ParseRecommendations(this,iVar4,pTask,TASKSTATE_SUCCESS);
     this->m_gettingRecommendations = false;
     this->m_hasRecommendations = true;
   }
@@ -1536,18 +1535,19 @@ Online_Store::HandleRecommendationsFetchComplete
 
 void __thiscall
 Online_Store::ParseRecommendations
-          (Online_Store *this,int param_1,GenericTask *param_2,eTaskManagerTaskState param_3)
+          (Online_Store *this,int controllerIndex,GenericTask *pTask,eTaskManagerTaskState taskState
+          )
 
 {
-  bdCommsMessage *pbVar1;
-  undefined8 uVar2;
-  bool bVar3;
-  undefined8 *puVar4;
-  uchar *puVar5;
-  longlong lVar6;
-  uint uVar7;
+  bdCommsMessage *__formal;
+  undefined8 uVar1;
+  bool bVar2;
+  undefined8 *puVar3;
+  uchar *puVar4;
+  longlong lVar5;
+  uint uVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
   undefined1 auStackY_1d88 [32];
   bdJSONDeserializer local_1d50;
   bdJSONDeserializer local_1d30;
@@ -1580,7 +1580,7 @@ Online_Store::ParseRecommendations
   uStack_40 = 0x140e48e1e;
   local_1cf0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_1d88;
-  uVar8 = 0;
+  uVar7 = 0;
   if ((this->m_recommendationsResponse).m_messages.m_size == 0) {
     Com_PrintError(0x19,"Just For You Recommendations Message Error - No messages found \n");
   }
@@ -1590,142 +1590,143 @@ Online_Store::ParseRecommendations
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                    ,"bdFastArray<class bdCommsMessage>::operator []",0x50,
                    "bdFastArray<T>::operator[], rangecheck failed");
-    pbVar1 = (this->m_recommendationsResponse).m_messages.m_data;
+    __formal = (this->m_recommendationsResponse).m_messages.m_data;
     local_1ce0 = &bdCommsMessage::_vbtable_;
     bdReferencable::bdReferencable
               (&local_58,
                (bdReferencable *)
-               (&pbVar1->field_0x8 + *(int *)(*(longlong *)&pbVar1->field_0x8 + 4)));
+               (&__formal->field_0x8 + *(int *)(*(longlong *)&__formal->field_0x8 + 4)));
     bdStructBufferSerializable::bdStructBufferSerializable
-              ((bdStructBufferSerializable *)&local_1ce8,(bdStructBufferSerializable *)pbVar1);
+              ((bdStructBufferSerializable *)&local_1ce8,(bdStructBufferSerializable *)__formal);
     local_1ce8 = &bdCommsMessage::_vftable__for__bdStructBufferSerializable__;
     *(undefined ***)((longlong)&local_1ce0 + (longlong)*(int *)(local_1ce0 + 4)) =
          &bdCommsMessage::_vftable__for__bdReferencable__;
-    local_1cd8[0]._0_8_ = pbVar1->m_messageID;
-    local_1cd8[0]._8_1_ = pbVar1->m_languageCode[0];
-    local_1cd8[0]._9_1_ = pbVar1->m_languageCode[1];
-    local_1cd8[0]._10_1_ = pbVar1->m_languageCode[2];
-    local_1cd8[0]._11_1_ = pbVar1->m_languageCode[3];
-    local_1cd8[0]._12_1_ = pbVar1->m_languageCode[4];
-    local_1cd8[0]._13_1_ = pbVar1->m_languageCode[5];
-    local_1cd8[0]._14_1_ = pbVar1->m_languageCode[6];
-    local_1cd8[0]._15_1_ = pbVar1->m_languageCode[7];
-    local_1cd8[0]._16_1_ = pbVar1->m_languageCode[8];
-    local_1cd8[0]._17_1_ = pbVar1->m_languageCode[9];
-    local_1cd8[0]._18_1_ = pbVar1->m_languageCode[10];
-    local_1cd8[0]._19_1_ = pbVar1->m_languageCode[0xb];
-    local_1cd8[0]._20_1_ = pbVar1->m_languageCode[0xc];
-    local_1cd8[0]._21_1_ = pbVar1->m_languageCode[0xd];
-    local_1cd8[0]._22_1_ = pbVar1->m_languageCode[0xe];
-    local_1cd8[0]._23_1_ = pbVar1->m_languageCode[0xf];
-    local_1cd8[0]._24_1_ = pbVar1->m_languageCode[0x10];
-    local_1cd8[0]._25_1_ = pbVar1->m_languageCode[0x11];
-    local_1cd8[0]._26_1_ = pbVar1->m_languageCode[0x12];
-    local_1cd8[0]._27_1_ = pbVar1->m_languageCode[0x13];
-    memcpy(&local_1cd8[0].field_0x1c,pbVar1->m_languageCode + 0x14,0x1000);
-    local_cbc = *(uint *)(pbVar1->m_content + 0x1000);
-    memcpy(local_cb8,pbVar1->m_content + 0x1004,0x800);
-    local_4b8 = *(uint *)(pbVar1->m_metadata + 0x800);
-    puVar5 = pbVar1->m_metadata + 0x804;
-    lVar6 = 8;
-    puVar4 = local_4b4;
+    local_1cd8[0]._0_8_ = __formal->m_messageID;
+    local_1cd8[0]._8_1_ = __formal->m_languageCode[0];
+    local_1cd8[0]._9_1_ = __formal->m_languageCode[1];
+    local_1cd8[0]._10_1_ = __formal->m_languageCode[2];
+    local_1cd8[0]._11_1_ = __formal->m_languageCode[3];
+    local_1cd8[0]._12_1_ = __formal->m_languageCode[4];
+    local_1cd8[0]._13_1_ = __formal->m_languageCode[5];
+    local_1cd8[0]._14_1_ = __formal->m_languageCode[6];
+    local_1cd8[0]._15_1_ = __formal->m_languageCode[7];
+    local_1cd8[0]._16_1_ = __formal->m_languageCode[8];
+    local_1cd8[0]._17_1_ = __formal->m_languageCode[9];
+    local_1cd8[0]._18_1_ = __formal->m_languageCode[10];
+    local_1cd8[0]._19_1_ = __formal->m_languageCode[0xb];
+    local_1cd8[0]._20_1_ = __formal->m_languageCode[0xc];
+    local_1cd8[0]._21_1_ = __formal->m_languageCode[0xd];
+    local_1cd8[0]._22_1_ = __formal->m_languageCode[0xe];
+    local_1cd8[0]._23_1_ = __formal->m_languageCode[0xf];
+    local_1cd8[0]._24_1_ = __formal->m_languageCode[0x10];
+    local_1cd8[0]._25_1_ = __formal->m_languageCode[0x11];
+    local_1cd8[0]._26_1_ = __formal->m_languageCode[0x12];
+    local_1cd8[0]._27_1_ = __formal->m_languageCode[0x13];
+    memcpy(&local_1cd8[0].field_0x1c,__formal->m_languageCode + 0x14,0x1000);
+    local_cbc = *(uint *)(__formal->m_content + 0x1000);
+    memcpy(local_cb8,__formal->m_content + 0x1004,0x800);
+    local_4b8 = *(uint *)(__formal->m_metadata + 0x800);
+    puVar4 = __formal->m_metadata + 0x804;
+    lVar5 = 8;
+    puVar3 = local_4b4;
     do {
-      uVar2 = *(undefined8 *)(puVar5 + 8);
-      *puVar4 = *(undefined8 *)puVar5;
-      puVar4[1] = uVar2;
-      uVar2 = *(undefined8 *)(puVar5 + 0x18);
-      puVar4[2] = *(undefined8 *)(puVar5 + 0x10);
-      puVar4[3] = uVar2;
-      uVar2 = *(undefined8 *)(puVar5 + 0x28);
-      puVar4[4] = *(undefined8 *)(puVar5 + 0x20);
-      puVar4[5] = uVar2;
-      uVar2 = *(undefined8 *)(puVar5 + 0x38);
-      puVar4[6] = *(undefined8 *)(puVar5 + 0x30);
-      puVar4[7] = uVar2;
-      uVar2 = *(undefined8 *)(puVar5 + 0x48);
-      puVar4[8] = *(undefined8 *)(puVar5 + 0x40);
-      puVar4[9] = uVar2;
-      uVar2 = *(undefined8 *)(puVar5 + 0x58);
-      puVar4[10] = *(undefined8 *)(puVar5 + 0x50);
-      puVar4[0xb] = uVar2;
-      uVar2 = *(undefined8 *)(puVar5 + 0x68);
-      puVar4[0xc] = *(undefined8 *)(puVar5 + 0x60);
-      puVar4[0xd] = uVar2;
-      uVar2 = *(undefined8 *)(puVar5 + 0x78);
-      puVar4[0xe] = *(undefined8 *)(puVar5 + 0x70);
-      puVar4[0xf] = uVar2;
-      puVar5 = puVar5 + 0x80;
-      lVar6 = lVar6 + -1;
-      puVar4 = puVar4 + 0x10;
-    } while (lVar6 != 0);
-    local_b4 = *(uint *)(pbVar1->m_payload + 0x400);
-    local_b0 = *(undefined8 *)(pbVar1->m_payload + 0x404);
-    uStack_a8 = *(undefined8 *)(pbVar1->m_payloadSignature + 8);
-    uStack_a0 = *(undefined8 *)(pbVar1->m_payloadSignature + 0x10);
-    uStack_98 = *(undefined8 *)(pbVar1->m_payloadSignature + 0x18);
-    local_90 = *(undefined8 *)(pbVar1->m_payloadSignature + 0x20);
-    uStack_88 = *(undefined8 *)(pbVar1->m_payloadSignature + 0x28);
-    uStack_80 = *(undefined8 *)(pbVar1->m_payloadSignature + 0x30);
-    uStack_78 = *(undefined8 *)(pbVar1->m_payloadSignature + 0x38);
-    local_70 = pbVar1->m_payloadSignature[0x40];
-    local_6c = *(uint *)(pbVar1->m_payloadSignature + 0x44);
-    local_68 = pbVar1->m_assignmentID;
-    local_60 = pbVar1->m_locationID;
+      uVar1 = *(undefined8 *)(puVar4 + 8);
+      *puVar3 = *(undefined8 *)puVar4;
+      puVar3[1] = uVar1;
+      uVar1 = *(undefined8 *)(puVar4 + 0x18);
+      puVar3[2] = *(undefined8 *)(puVar4 + 0x10);
+      puVar3[3] = uVar1;
+      uVar1 = *(undefined8 *)(puVar4 + 0x28);
+      puVar3[4] = *(undefined8 *)(puVar4 + 0x20);
+      puVar3[5] = uVar1;
+      uVar1 = *(undefined8 *)(puVar4 + 0x38);
+      puVar3[6] = *(undefined8 *)(puVar4 + 0x30);
+      puVar3[7] = uVar1;
+      uVar1 = *(undefined8 *)(puVar4 + 0x48);
+      puVar3[8] = *(undefined8 *)(puVar4 + 0x40);
+      puVar3[9] = uVar1;
+      uVar1 = *(undefined8 *)(puVar4 + 0x58);
+      puVar3[10] = *(undefined8 *)(puVar4 + 0x50);
+      puVar3[0xb] = uVar1;
+      uVar1 = *(undefined8 *)(puVar4 + 0x68);
+      puVar3[0xc] = *(undefined8 *)(puVar4 + 0x60);
+      puVar3[0xd] = uVar1;
+      uVar1 = *(undefined8 *)(puVar4 + 0x78);
+      puVar3[0xe] = *(undefined8 *)(puVar4 + 0x70);
+      puVar3[0xf] = uVar1;
+      puVar4 = puVar4 + 0x80;
+      lVar5 = lVar5 + -1;
+      puVar3 = puVar3 + 0x10;
+    } while (lVar5 != 0);
+    local_b4 = *(uint *)(__formal->m_payload + 0x400);
+    local_b0 = *(undefined8 *)(__formal->m_payload + 0x404);
+    uStack_a8 = *(undefined8 *)(__formal->m_payloadSignature + 8);
+    uStack_a0 = *(undefined8 *)(__formal->m_payloadSignature + 0x10);
+    uStack_98 = *(undefined8 *)(__formal->m_payloadSignature + 0x18);
+    local_90 = *(undefined8 *)(__formal->m_payloadSignature + 0x20);
+    uStack_88 = *(undefined8 *)(__formal->m_payloadSignature + 0x28);
+    uStack_80 = *(undefined8 *)(__formal->m_payloadSignature + 0x30);
+    uStack_78 = *(undefined8 *)(__formal->m_payloadSignature + 0x38);
+    local_70 = __formal->m_payloadSignature[0x40];
+    local_6c = *(uint *)(__formal->m_payloadSignature + 0x44);
+    local_68 = __formal->m_assignmentID;
+    local_60 = __formal->m_locationID;
     bdJSONDeserializer::parse(&local_1d30,local_cb8);
-    bVar3 = bdJSONDeserializer::hasKey(&local_1d30,"productList");
-    if (bVar3) {
+    bVar2 = bdJSONDeserializer::hasKey(&local_1d30,"productList");
+    if (bVar2) {
       bdJSONDeserializer::getString
-                (&local_1d30,"productList",this->m_recommendationStrings[param_1],0x46);
+                (&local_1d30,"productList",this->m_recommendationStrings[controllerIndex],0x46);
     }
     else {
       Com_PrintError(0x19,
                      "Just For You Recommendations Message Error - metadata did not include a productList\n"
                     );
     }
-    bVar3 = bdJSONDeserializer::hasKey(&local_1d30,"lifespans");
-    if (bVar3) {
+    bVar2 = bdJSONDeserializer::hasKey(&local_1d30,"lifespans");
+    if (bVar2) {
       bdJSONDeserializer::bdJSONDeserializer(&local_1d10);
       bdJSONDeserializer::bdJSONDeserializer(&local_1d50);
       bdJSONDeserializer::getArray(&local_1d30,"lifespans",&local_1d10);
-      this->m_product_lifespan_counts[param_1] = local_1d10.m_count;
-      uVar9 = uVar8;
+      this->m_product_lifespan_counts[controllerIndex] = local_1d10.m_count;
+      uVar8 = uVar7;
       if (local_1d10.m_count != 0) {
         do {
-          bVar3 = bdJSONDeserializer::getElementByIndex(&local_1d10,(uint)uVar8,&local_1d50);
-          if (bVar3) {
-            bVar3 = bdJSONDeserializer::hasKey(&local_1d50,"productID");
-            if (bVar3) {
+          bVar2 = bdJSONDeserializer::getElementByIndex(&local_1d10,(uint)uVar7,&local_1d50);
+          if (bVar2) {
+            bVar2 = bdJSONDeserializer::hasKey(&local_1d50,"productID");
+            if (bVar2) {
               bdJSONDeserializer::getString
                         (&local_1d50,"productID",
-                         this->m_product_lifespans[param_1][uVar8].m_productID,10);
+                         this->m_product_lifespans[controllerIndex][uVar7].m_productID,10);
             }
             else {
               Com_PrintError(0x19,
                              "Just For You Recommendations Message Error - No Product ID in Lifespan\n"
                             );
             }
-            bVar3 = bdJSONDeserializer::hasKey(&local_1d50,"saleStart");
-            if (bVar3) {
+            bVar2 = bdJSONDeserializer::hasKey(&local_1d50,"saleStart");
+            if (bVar2) {
               bdJSONDeserializer::getUInt32
                         (&local_1d50,"saleStart",
-                         &this->m_product_lifespans[param_1][uVar8].sale_start);
+                         &this->m_product_lifespans[controllerIndex][uVar7].sale_start);
             }
             else {
-              this->m_product_lifespans[param_1][uVar9].sale_start = 0x5dd84613;
+              this->m_product_lifespans[controllerIndex][uVar8].sale_start = 0x5dd84613;
             }
-            bVar3 = bdJSONDeserializer::hasKey(&local_1d50,"saleEnd");
-            if (bVar3) {
+            bVar2 = bdJSONDeserializer::hasKey(&local_1d50,"saleEnd");
+            if (bVar2) {
               bdJSONDeserializer::getUInt32
-                        (&local_1d50,"saleEnd",&this->m_product_lifespans[param_1][uVar8].sale_end);
+                        (&local_1d50,"saleEnd",
+                         &this->m_product_lifespans[controllerIndex][uVar7].sale_end);
             }
             else {
-              this->m_product_lifespans[param_1][uVar9].sale_end = 0x72bd0c00;
+              this->m_product_lifespans[controllerIndex][uVar8].sale_end = 0x72bd0c00;
             }
           }
-          uVar7 = (uint)uVar8 + 1;
-          uVar8 = (ulonglong)uVar7;
-          uVar9 = uVar9 + 1;
-        } while (uVar7 < local_1d10.m_count);
+          uVar6 = (uint)uVar7 + 1;
+          uVar7 = (ulonglong)uVar6;
+          uVar8 = uVar8 + 1;
+        } while (uVar6 < local_1d10.m_count);
       }
       bdJSONDeserializer::~bdJSONDeserializer(&local_1d50);
       bdJSONDeserializer::~bdJSONDeserializer(&local_1d10);
@@ -1756,178 +1757,178 @@ void __thiscall Online_Store::AttemptFetchStoreRecommendations(Online_Store *thi
   bdReference<bdRemoteTask> *pbVar4;
   char *pcVar5;
   bdCommsLocationCount *pbVar6;
-  int iVar7;
-  bdRemoteTask *pbVar8;
+  int controllerIndex;
+  bdRemoteTask *pbVar7;
+  undefined8 uVar8;
   undefined8 uVar9;
-  undefined8 uVar10;
-  uint uVar11;
-  longlong lVar12;
-  bool bVar13;
-  int iVar14;
+  uint uVar10;
+  longlong lVar11;
+  bool bVar12;
+  int iVar13;
+  ulonglong uVar14;
   ulonglong uVar15;
-  ulonglong uVar16;
-  bdCommsLocationCount *pbVar17;
+  bdCommsLocationCount *pbVar16;
   bdCommsLocationCount *_Dst;
   DWServicesAccess *this_00;
   DWMarketingComms *this_01;
-  bdReference<bdRemoteTask> bVar18;
+  bdReference<bdRemoteTask> bVar17;
   TaskManager *this_02;
-  uint uVar19;
-  char *pcVar20;
-  size_t sVar21;
-  uint uVar22;
+  uint uVar18;
+  char *pcVar19;
+  size_t sVar20;
+  uint uVar21;
   undefined8 *local_res8;
   TaskCreateResult local_70;
   undefined1 local_58 [24];
   bdReferencable local_40;
   
-  iVar7 = this->m_recommendationController;
+  controllerIndex = this->m_recommendationController;
   if ((this->m_canGetRecommendations != false) && (this->m_gettingRecommendations == false)) {
-    iVar14 = Sys_Milliseconds();
-    bVar13 = Online_Backoff::CanProceed(&this->m_recommendationsBackoff,iVar14);
-    if (bVar13) {
+    iVar13 = Sys_Milliseconds();
+    bVar12 = Online_Backoff::CanProceed(&this->m_recommendationsBackoff,iVar13);
+    if (bVar12) {
       bdCommsGetMessagesRequest::reset(&this->m_recommendationsRequest);
       bdCommsGetMessagesResponse::reset(&this->m_recommendationsResponse);
-      pcVar20 = (this->m_recommendationsRequest).m_languageCode;
+      pcVar19 = (this->m_recommendationsRequest).m_languageCode;
       bdHandleAssert(true,"s != BD_NULL",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                      ,"bdStrlen",0x110,"null ptr in bdStrlen");
-      uVar16 = 0xffffffffffffffff;
+      uVar15 = 0xffffffffffffffff;
       do {
-        uVar15 = uVar16 + 1;
-        pcVar5 = &DAT_143e04c19 + uVar16;
-        uVar16 = uVar15;
+        uVar14 = uVar15 + 1;
+        pcVar5 = &DAT_143e04c19 + uVar15;
+        uVar15 = uVar14;
       } while (*pcVar5 != '\0');
-      if (pcVar20 != (char *)0x0) {
-        sVar21 = 0x13;
-        if (uVar15 < 0x13) {
-          sVar21 = uVar15;
+      if (pcVar19 != (char *)0x0) {
+        sVar20 = 0x13;
+        if (uVar14 < 0x13) {
+          sVar20 = uVar14;
         }
-        memcpy(pcVar20,&s_en,sVar21);
-        pcVar20[sVar21] = '\0';
+        memcpy(pcVar19,&s_en,sVar20);
+        pcVar19[sVar20] = '\0';
       }
-      pcVar20 = (this->m_recommendationsRequest).m_context;
+      pcVar19 = (this->m_recommendationsRequest).m_context;
       bdHandleAssert(true,"s != BD_NULL",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                      ,"bdStrlen",0x110,"null ptr in bdStrlen");
-      uVar16 = 0xffffffffffffffff;
+      uVar15 = 0xffffffffffffffff;
       do {
-        uVar15 = uVar16 + 1;
-        pcVar5 = &DAT_143d62f09 + uVar16;
-        uVar16 = uVar15;
+        uVar14 = uVar15 + 1;
+        pcVar5 = &DAT_143d62f09 + uVar15;
+        uVar15 = uVar14;
       } while (*pcVar5 != '\0');
-      if (pcVar20 != (char *)0x0) {
-        sVar21 = 0xf;
-        if (uVar15 < 0xf) {
-          sVar21 = uVar15;
+      if (pcVar19 != (char *)0x0) {
+        sVar20 = 0xf;
+        if (uVar14 < 0xf) {
+          sVar20 = uVar14;
         }
-        memcpy(pcVar20,&s_iw8,sVar21);
-        pcVar20[sVar21] = '\0';
+        memcpy(pcVar19,&s_iw8,sVar20);
+        pcVar19[sVar20] = '\0';
       }
-      pbVar17 = bdCommsLocationCount::bdCommsLocationCount((bdCommsLocationCount *)local_58);
-      uVar22 = (this->m_recommendationsRequest).m_locationCounts.m_capacity;
-      if ((this->m_recommendationsRequest).m_locationCounts.m_size == uVar22) {
-        uVar19 = uVar22;
-        if (uVar22 == 0) {
-          uVar19 = 1;
+      pbVar16 = bdCommsLocationCount::bdCommsLocationCount((bdCommsLocationCount *)local_58);
+      uVar21 = (this->m_recommendationsRequest).m_locationCounts.m_capacity;
+      if ((this->m_recommendationsRequest).m_locationCounts.m_size == uVar21) {
+        uVar18 = uVar21;
+        if (uVar21 == 0) {
+          uVar18 = 1;
         }
-        uVar22 = uVar22 + uVar19;
+        uVar21 = uVar21 + uVar18;
         _Dst = (bdCommsLocationCount *)0x0;
-        if (uVar22 != 0) {
-          _Dst = bdMemory::allocate((ulonglong)uVar22 * 0x28);
-          uVar19 = (this->m_recommendationsRequest).m_locationCounts.m_size;
-          if (uVar19 != 0) {
+        if (uVar21 != 0) {
+          _Dst = bdMemory::allocate((ulonglong)uVar21 * 0x28);
+          uVar18 = (this->m_recommendationsRequest).m_locationCounts.m_size;
+          if (uVar18 != 0) {
             memcpy(_Dst,(this->m_recommendationsRequest).m_locationCounts.m_data,
-                   (ulonglong)uVar19 * 0x28);
+                   (ulonglong)uVar18 * 0x28);
           }
         }
         bdMemory::deallocate((this->m_recommendationsRequest).m_locationCounts.m_data);
         (this->m_recommendationsRequest).m_locationCounts.m_data = _Dst;
-        (this->m_recommendationsRequest).m_locationCounts.m_capacity = uVar22;
+        (this->m_recommendationsRequest).m_locationCounts.m_capacity = uVar21;
       }
       else {
         _Dst = (this->m_recommendationsRequest).m_locationCounts.m_data;
       }
-      uVar22 = (this->m_recommendationsRequest).m_locationCounts.m_size;
-      uVar9 = *(undefined8 *)&pbVar17->field_0x8;
-      uVar19 = pbVar17->m_locationID;
-      uVar11 = pbVar17->m_count;
-      uVar10 = *(undefined8 *)&pbVar17->field_0x18;
-      pbVar6 = _Dst + uVar22;
-      *(undefined8 *)pbVar6 = *(undefined8 *)pbVar17;
-      *(undefined8 *)&pbVar6->field_0x8 = uVar9;
-      pbVar6->m_locationID = uVar19;
-      pbVar6->m_count = uVar11;
-      *(undefined8 *)&pbVar6->field_0x18 = uVar10;
-      *(undefined8 *)&_Dst[uVar22].field_0x20 = *(undefined8 *)&pbVar17->field_0x20;
+      uVar21 = (this->m_recommendationsRequest).m_locationCounts.m_size;
+      uVar8 = *(undefined8 *)&pbVar16->field_0x8;
+      uVar18 = pbVar16->m_locationID;
+      uVar10 = pbVar16->m_count;
+      uVar9 = *(undefined8 *)&pbVar16->field_0x18;
+      pbVar6 = _Dst + uVar21;
+      *(undefined8 *)pbVar6 = *(undefined8 *)pbVar16;
+      *(undefined8 *)&pbVar6->field_0x8 = uVar8;
+      pbVar6->m_locationID = uVar18;
+      pbVar6->m_count = uVar10;
+      *(undefined8 *)&pbVar6->field_0x18 = uVar9;
+      *(undefined8 *)&_Dst[uVar21].field_0x20 = *(undefined8 *)&pbVar16->field_0x20;
       puVar3 = &(this->m_recommendationsRequest).m_locationCounts.m_size;
       *puVar3 = *puVar3 + 1;
       bdStructBufferSerializable::~bdStructBufferSerializable
                 ((bdStructBufferSerializable *)(local_58 + 0x10));
       bdReferencable::~bdReferencable(&local_40);
-      pbVar17 = bdFastArray<bdCommsLocationCount>::operator[]
+      pbVar16 = bdFastArray<bdCommsLocationCount>::operator[]
                           (&(this->m_recommendationsRequest).m_locationCounts,0);
-      pbVar17->m_locationID = 0xe;
-      pbVar17 = bdFastArray<bdCommsLocationCount>::operator[]
+      pbVar16->m_locationID = 0xe;
+      pbVar16 = bdFastArray<bdCommsLocationCount>::operator[]
                           (&(this->m_recommendationsRequest).m_locationCounts,0);
-      pbVar17->m_count = 1;
+      pbVar16->m_count = 1;
       this_00 = DWServicesAccess::GetInstance();
-      this_01 = DWServicesAccess::GetMarketingComms(this_00,iVar7);
-      bVar18 = DWMarketingComms::getCommMessages
+      this_01 = DWServicesAccess::GetMarketingComms(this_00,controllerIndex);
+      bVar17 = DWMarketingComms::getCommMessages
                          (this_01,(bdCommsGetMessagesRequest *)&local_res8,
                           (bdCommsGetMessagesResponse *)&this->m_recommendationsRequest);
       pbVar4 = &(this->m_recommendationRequestTask).m_remoteDemonwareTask;
-      if (bVar18.m_ptr != (bdRemoteTask *)pbVar4) {
+      if (bVar17.m_ptr != (bdRemoteTask *)pbVar4) {
         if (pbVar4->m_ptr != (bdRemoteTask *)0x0) {
           LOCK();
           plVar1 = &pbVar4->m_ptr->_padding_;
-          lVar12 = *plVar1;
+          lVar11 = *plVar1;
           *(int *)plVar1 = (int)*plVar1 + -1;
           UNLOCK();
-          if (((int)lVar12 == 1) && (pbVar8 = pbVar4->m_ptr, pbVar8 != (bdRemoteTask *)0x0)) {
-            (**(code **)pbVar8->_padding_)(pbVar8,1);
+          if (((int)lVar11 == 1) && (pbVar7 = pbVar4->m_ptr, pbVar7 != (bdRemoteTask *)0x0)) {
+            (**(code **)pbVar7->_padding_)(pbVar7,1);
           }
         }
-        pbVar8 = (bdRemoteTask *)(bVar18.m_ptr)->_padding_;
-        pbVar4->m_ptr = pbVar8;
-        if (pbVar8 != (bdRemoteTask *)0x0) {
+        pbVar7 = (bdRemoteTask *)(bVar17.m_ptr)->_padding_;
+        pbVar4->m_ptr = pbVar7;
+        if (pbVar7 != (bdRemoteTask *)0x0) {
           LOCK();
-          *(int *)&pbVar8->_padding_ = (int)pbVar8->_padding_ + 1;
+          *(int *)&pbVar7->_padding_ = (int)pbVar7->_padding_ + 1;
           UNLOCK();
         }
       }
       if (local_res8 != (undefined8 *)0x0) {
         LOCK();
         piVar2 = (int *)(local_res8 + 1);
-        iVar14 = *piVar2;
+        iVar13 = *piVar2;
         *piVar2 = *piVar2 + -1;
         UNLOCK();
-        if ((iVar14 == 1) && (local_res8 != (undefined8 *)0x0)) {
+        if ((iVar13 == 1) && (local_res8 != (undefined8 *)0x0)) {
           (**(code **)*local_res8)(local_res8,1);
         }
       }
       if (pbVar4->m_ptr == (bdRemoteTask *)0x0) {
-        pcVar20 = 
+        pcVar19 = 
         "AttemptFetchStoreRecommendations( controller: %d ) - getCommMessages FAILED to create a Demonware Task!\n"
         ;
       }
       else {
         local_70.m_localTaskId = 0;
         local_70.m_task = (GenericTask *)0x0;
-        (this->m_recommendationRequestTask).m_controllerIndex = iVar7;
+        (this->m_recommendationRequestTask).m_controllerIndex = controllerIndex;
         (this->m_recommendationRequestTask).m_onCompletionCallback = OnFetchRecommendationsComplete;
         this_02 = TaskManager::GetInstance();
-        bVar13 = TaskManager::CreateTask(this_02,&this->m_recommendationRequestTask,&local_70);
-        if (bVar13) {
+        bVar12 = TaskManager::CreateTask(this_02,&this->m_recommendationRequestTask,&local_70);
+        if (bVar12) {
           Com_Printf(0x19,
                      "AttemptFetchStoreRecommendations( controller: %d ) - CreateTask created task id %d!\n"
                     );
           this->m_gettingRecommendations = true;
           return;
         }
-        pcVar20 = "AttemptFetchStoreRecommendations( controller: %d ) - CreateTask failed!\n";
+        pcVar19 = "AttemptFetchStoreRecommendations( controller: %d ) - CreateTask failed!\n";
       }
-      Com_PrintError(0x19,pcVar20);
+      Com_PrintError(0x19,pcVar19);
     }
   }
   return;
@@ -1938,7 +1939,7 @@ void __thiscall Online_Store::AttemptFetchStoreRecommendations(Online_Store *thi
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Store::ControllerFrame(Online_Store *this,int param_1)
+void __thiscall Online_Store::ControllerFrame(Online_Store *this,int controllerIndex)
 
 {
   return;
@@ -1949,7 +1950,8 @@ void __thiscall Online_Store::ControllerFrame(Online_Store *this,int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Store::OnSignedIn(Online_Store *this,int param_1,GenericSignInState param_2)
+void __thiscall
+Online_Store::OnSignedIn(Online_Store *this,int controllerIndex,GenericSignInState signInState)
 
 {
   return;
@@ -1962,13 +1964,13 @@ void __thiscall Online_Store::OnSignedIn(Online_Store *this,int param_1,GenericS
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-Online_Store::OnSignedOut(Online_Store *this,int param_1,GenericSignOutState param_2)
+Online_Store::OnSignedOut(Online_Store *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   int iVar1;
   
   iVar1 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-  if (iVar1 == param_1) {
+  if (iVar1 == controllerIndex) {
     ResetStoreConfig(this);
     memset(this->m_recommendationStrings,0,0x8c);
     this->m_fetchAttemptCount = 0;
@@ -1986,7 +1988,7 @@ Online_Store::OnSignedOut(Online_Store *this,int param_1,GenericSignOutState par
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Store::OnDisconnect(Online_Store *this,ONLINE_DISCONNECT param_1)
+void __thiscall Online_Store::OnDisconnect(Online_Store *this,ONLINE_DISCONNECT reason)
 
 {
   ResetStoreConfig(this);
@@ -2011,8 +2013,8 @@ void __thiscall Online_Store::OnDisconnect(Online_Store *this,ONLINE_DISCONNECT 
 
 bool __thiscall
 Online_Store::GetResponseObjectByFileName
-          (Online_Store *this,OnlineStoreResponseBuffer param_1,char *param_2,
-          bdObjectStoreErrorWrappedObject *param_3)
+          (Online_Store *this,OnlineStoreResponseBuffer buffer,char *filename,
+          bdObjectStoreErrorWrappedObject *response)
 
 {
   char *pcVar1;
@@ -2036,7 +2038,7 @@ Online_Store::GetResponseObjectByFileName
   uStack_40 = 0x140e47e96;
   local_48 = __security_cookie ^ (ulonglong)auStackY_2f4f8;
   Online_Store(&OStack_2f4b8,&s_instance);
-  uVar3 = OStack_2f4b8.m_responseCount[(int)param_1];
+  uVar3 = OStack_2f4b8.m_responseCount[(int)buffer];
   if (uVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_store.cpp",0x2ba,
@@ -2047,12 +2049,12 @@ Online_Store::GetResponseObjectByFileName
   uVar9 = 0;
   if (uVar3 != 0) {
     do {
-      this_00 = OStack_2f4b8.m_responseObjects[(int)param_1] + (int)uVar9;
+      this_00 = OStack_2f4b8.m_responseObjects[(int)buffer] + (int)uVar9;
       this_01 = bdObjectStoreErrorWrappedObject::getObject(this_00);
       this_02 = bdObjectStoreObject::getMetadata(this_01);
       this_03 = bdObjectStoreMetadata::getObjectID(this_02);
       pcVar4 = bdObjectStoreObjectID::getObjectName(this_03);
-      if (param_2 == (char *)0x0) {
+      if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -2062,7 +2064,7 @@ Online_Store::GetResponseObjectByFileName
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      lVar6 = (longlong)param_2 - (longlong)pcVar4;
+      lVar6 = (longlong)filename - (longlong)pcVar4;
       lVar5 = 0x7fffffff;
       do {
         pcVar1 = pcVar4 + lVar6;
@@ -2074,18 +2076,18 @@ Online_Store::GetResponseObjectByFileName
         lVar5 = lVar5 + -1;
       } while (*pcVar1 != '\0');
       bdObjectStoreMetadata::operator=
-                ((bdObjectStoreMetadata *)param_3,(bdObjectStoreMetadata *)this_00);
-      (param_3->m_object).m_contentPtr =
-           OStack_2f4b8.m_responseObjects[(int)param_1][(int)uVar9].m_object.m_contentPtr;
-      (param_3->m_object).m_contentSize =
-           OStack_2f4b8.m_responseObjects[(int)param_1][(int)uVar9].m_object.m_contentSize;
-      (param_3->m_object).m_downloadInterceptor =
-           OStack_2f4b8.m_responseObjects[(int)param_1][(int)uVar9].m_object.m_downloadInterceptor;
-      param_3->m_error = OStack_2f4b8.m_responseObjects[(int)param_1][(int)uVar9].m_error;
-      param_3->m_hasError = OStack_2f4b8.m_responseObjects[(int)param_1][(int)uVar9].m_hasError;
-      param_3->m_modified = OStack_2f4b8.m_responseObjects[(int)param_1][(int)uVar9].m_modified;
-      param_3->m_downloadStatus =
-           OStack_2f4b8.m_responseObjects[(int)param_1][(int)uVar9].m_downloadStatus;
+                ((bdObjectStoreMetadata *)response,(bdObjectStoreMetadata *)this_00);
+      (response->m_object).m_contentPtr =
+           OStack_2f4b8.m_responseObjects[(int)buffer][(int)uVar9].m_object.m_contentPtr;
+      (response->m_object).m_contentSize =
+           OStack_2f4b8.m_responseObjects[(int)buffer][(int)uVar9].m_object.m_contentSize;
+      (response->m_object).m_downloadInterceptor =
+           OStack_2f4b8.m_responseObjects[(int)buffer][(int)uVar9].m_object.m_downloadInterceptor;
+      response->m_error = OStack_2f4b8.m_responseObjects[(int)buffer][(int)uVar9].m_error;
+      response->m_hasError = OStack_2f4b8.m_responseObjects[(int)buffer][(int)uVar9].m_hasError;
+      response->m_modified = OStack_2f4b8.m_responseObjects[(int)buffer][(int)uVar9].m_modified;
+      response->m_downloadStatus =
+           OStack_2f4b8.m_responseObjects[(int)buffer][(int)uVar9].m_downloadStatus;
       bVar7 = true;
 LAB_140e48088:
       uVar9 = uVar9 + 1;
@@ -2102,17 +2104,17 @@ LAB_140e48088:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_HasStoreData(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_HasStoreData(lua_State *luaVM)
 
 {
   int iVar1;
   
-  lua_pushboolean(param_1,(uint)Online_Store::s_instance.m_hasStore);
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)Online_Store::s_instance.m_hasStore);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2125,31 +2127,31 @@ int __cdecl LUI_CoD_LuaCall_HasStoreData(lua_State *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetStoreData(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetStoreData(lua_State *luaVM)
 
 {
   int iVar1;
   bdObjectStoreObject *this;
-  char *pcVar2;
-  longlong lVar3;
+  char *str;
+  longlong lVar2;
   
   this = bdObjectStoreErrorWrappedObject::getObject(Online_Store::s_instance.m_responseObjects[0]);
-  pcVar2 = (char *)bdObjectStoreObject::getContent(this);
-  if ((uchar *)pcVar2 != (uchar *)0x0) {
-    lVar3 = -1;
+  str = (char *)bdObjectStoreObject::getContent(this);
+  if ((uchar *)str != (uchar *)0x0) {
+    lVar2 = -1;
     do {
-      lVar3 = lVar3 + 1;
-    } while (pcVar2[lVar3] != '\0');
-    if ((int)lVar3 != 0) goto LAB_140e44160;
+      lVar2 = lVar2 + 1;
+    } while (str[lVar2] != '\0');
+    if ((int)lVar2 != 0) goto LAB_140e44160;
   }
-  pcVar2 = "";
+  str = "";
 LAB_140e44160:
-  lua_pushstring(LUI_luaVM,pcVar2);
-  iVar1 = lua_gettop(param_1);
+  lua_pushstring(LUI_luaVM,str);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2163,47 +2165,47 @@ LAB_140e44160:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetCategoryData(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetCategoryData(lua_State *luaVM)
 
 {
   int iVar1;
   bdObjectStoreObject *this;
-  uchar *puVar2;
-  longlong lVar3;
-  int iVar4;
-  uint uVar5;
+  uchar *str;
+  longlong lVar2;
+  int iVar3;
+  uint uVar4;
   
-  lua_createtable(param_1,0,0);
+  lua_createtable(luaVM,0,0);
   iVar1 = Online_Store::s_instance.m_responseCount[1];
-  uVar5 = 0;
-  iVar4 = 1;
+  uVar4 = 0;
+  iVar3 = 1;
   if (Online_Store::s_instance.m_responseCount[1] != 0) {
     do {
       this = bdObjectStoreErrorWrappedObject::getObject
-                       (Online_Store::s_instance.m_responseObjects[1] + (int)uVar5);
-      puVar2 = bdObjectStoreObject::getContent(this);
-      if (puVar2 != (uchar *)0x0) {
-        lVar3 = -1;
+                       (Online_Store::s_instance.m_responseObjects[1] + (int)uVar4);
+      str = bdObjectStoreObject::getContent(this);
+      if (str != (uchar *)0x0) {
+        lVar2 = -1;
         do {
-          lVar3 = lVar3 + 1;
-        } while (puVar2[lVar3] != '\0');
-        if ((int)lVar3 != 0) {
-          lua_pushnumber(LUI_luaVM,(double)iVar4);
-          lua_pushstring(LUI_luaVM,(char *)puVar2);
+          lVar2 = lVar2 + 1;
+        } while (str[lVar2] != '\0');
+        if ((int)lVar2 != 0) {
+          lua_pushnumber(LUI_luaVM,(double)iVar3);
+          lua_pushstring(LUI_luaVM,(char *)str);
           lua_settable(LUI_luaVM,-3);
-          iVar4 = iVar4 + 1;
+          iVar3 = iVar3 + 1;
         }
       }
-      uVar5 = uVar5 + 1;
-    } while (uVar5 < (uint)iVar1);
+      uVar4 = uVar4 + 1;
+    } while (uVar4 < (uint)iVar1);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (0 < iVar1) {
     return 1;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2215,56 +2217,56 @@ int __cdecl LUI_CoD_LuaCall_GetCategoryData(lua_State *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetLayoutData(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetLayoutData(lua_State *luaVM)
 
 {
   int iVar1;
   bdObjectStoreObject *pbVar2;
   bdObjectStoreMetadata *this;
   bdObjectStoreObjectID *this_00;
-  char *pcVar3;
-  uchar *puVar4;
-  longlong lVar5;
+  char *str;
+  uchar *str_00;
+  longlong lVar3;
   bdObjectStoreErrorWrappedObject *this_01;
-  uint uVar6;
+  uint uVar4;
   
   iVar1 = Online_Store::s_instance.m_responseCount[2];
-  lua_createtable(param_1,0,0);
-  uVar6 = 0;
+  lua_createtable(luaVM,0,0);
+  uVar4 = 0;
   if (iVar1 != 0) {
     do {
-      this_01 = Online_Store::s_instance.m_responseObjects[2] + (int)uVar6;
+      this_01 = Online_Store::s_instance.m_responseObjects[2] + (int)uVar4;
       pbVar2 = bdObjectStoreErrorWrappedObject::getObject(this_01);
       this = bdObjectStoreObject::getMetadata(pbVar2);
       this_00 = bdObjectStoreMetadata::getObjectID(this);
-      pcVar3 = bdObjectStoreObjectID::getObjectName(this_00);
+      str = bdObjectStoreObjectID::getObjectName(this_00);
       pbVar2 = bdObjectStoreErrorWrappedObject::getObject(this_01);
-      puVar4 = bdObjectStoreObject::getContent(pbVar2);
-      lVar5 = -1;
+      str_00 = bdObjectStoreObject::getContent(pbVar2);
+      lVar3 = -1;
       do {
-        lVar5 = lVar5 + 1;
-      } while (pcVar3[lVar5] != '\0');
-      if (((int)lVar5 != 0) && (puVar4 != (uchar *)0x0)) {
-        lVar5 = -1;
+        lVar3 = lVar3 + 1;
+      } while (str[lVar3] != '\0');
+      if (((int)lVar3 != 0) && (str_00 != (uchar *)0x0)) {
+        lVar3 = -1;
         do {
-          lVar5 = lVar5 + 1;
-        } while (puVar4[lVar5] != '\0');
-        if ((int)lVar5 != 0) {
-          lua_pushstring(LUI_luaVM,pcVar3);
-          lua_pushstring(LUI_luaVM,(char *)puVar4);
+          lVar3 = lVar3 + 1;
+        } while (str_00[lVar3] != '\0');
+        if ((int)lVar3 != 0) {
+          lua_pushstring(LUI_luaVM,str);
+          lua_pushstring(LUI_luaVM,(char *)str_00);
           lua_settable(LUI_luaVM,-3);
         }
       }
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < (uint)iVar1);
+      uVar4 = uVar4 + 1;
+    } while (uVar4 < (uint)iVar1);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (0 < iVar1) {
     return 1;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2274,56 +2276,56 @@ int __cdecl LUI_CoD_LuaCall_GetLayoutData(lua_State *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetRecommendations(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetRecommendations(lua_State *luaVM)
 
 {
   int iVar1;
   longlong lVar2;
-  char *pcVar3;
-  int iVar4;
-  float fVar5;
+  char *str;
+  int iVar3;
+  float fVar4;
   
-  iVar1 = lua_gettop(param_1);
-  iVar4 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar3 = 1;
   if (iVar1 != 1) {
 LAB_140e444d9:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Store.GetRecommendations( <controllerIndex> )");
+    luaL_error(luaVM,"USAGE: Store.GetRecommendations( <controllerIndex> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_140e444d9;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      fVar5 = lui_tonumber32(param_1,1);
-      pcVar3 = Online_Store::s_instance.m_recommendationStrings[(int)fVar5];
-      if ((char (*) [70])pcVar3 == (char (*) [70])0x0) {
+      fVar4 = lui_tonumber32(luaVM,1);
+      str = Online_Store::s_instance.m_recommendationStrings[(int)fVar4];
+      if ((char (*) [70])str == (char (*) [70])0x0) {
 LAB_140e4453d:
-        pcVar3 = "";
+        str = "";
       }
       else {
         lVar2 = -1;
         do {
           lVar2 = lVar2 + 1;
-        } while ((*(char (*) [70])pcVar3)[lVar2] != '\0');
+        } while ((*(char (*) [70])str)[lVar2] != '\0');
         if ((int)lVar2 == 0) goto LAB_140e4453d;
       }
-      lua_pushstring(param_1,pcVar3);
+      lua_pushstring(luaVM,str);
       goto LAB_140e44550;
     }
   }
-  iVar4 = 0;
+  iVar3 = 0;
 LAB_140e44550:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar4) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -2334,7 +2336,7 @@ LAB_140e44550:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_GetRecommendationsAvailabilityTimes(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetRecommendationsAvailabilityTimes(lua_State *luaVM)
 
 {
   uint uVar1;
@@ -2349,17 +2351,17 @@ int __cdecl LUI_CoD_LuaCall_GetRecommendationsAvailabilityTimes(lua_State *param
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_58;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   iVar4 = 1;
-  if ((iVar2 != 1) || (iVar2 = lua_isnumber(param_1,1), iVar2 == 0)) {
+  if ((iVar2 != 1) || (iVar2 = lua_isnumber(luaVM,1), iVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Store.GetRecommendationsAvailabilityTimes( <controllerIndex> )");
+    luaL_error(luaVM,"USAGE: Store.GetRecommendationsAvailabilityTimes( <controllerIndex> )");
   }
-  iVar2 = lua_gettop(param_1);
-  if ((iVar2 == 1) && (iVar2 = lua_isnumber(param_1,1), iVar2 != 0)) {
-    fVar5 = lui_tonumber32(param_1,1);
+  iVar2 = lua_gettop(luaVM);
+  if ((iVar2 == 1) && (iVar2 = lua_isnumber(luaVM,1), iVar2 != 0)) {
+    fVar5 = lui_tonumber32(luaVM,1);
     iVar2 = (int)fVar5;
-    lua_createtable(param_1,0,0);
+    lua_createtable(luaVM,0,0);
     uVar3 = 0;
     uVar1 = Online_Store::s_instance.m_product_lifespan_counts[iVar2];
     if (uVar1 != 0) {
@@ -2370,9 +2372,9 @@ int __cdecl LUI_CoD_LuaCall_GetRecommendationsAvailabilityTimes(lua_State *param
                      (Online_Store::s_instance.m_product_lifespans[iVar2][(int)uVar3].m_productID +
                      8);
         local_28 = Online_Store::s_instance.m_product_lifespans[iVar2][(int)uVar3].sale_end;
-        LUI_BeginTable((char *)&local_38,param_1);
-        LUI_SetTableInt("saleStart",uStack_30 >> 0x20,param_1);
-        LUI_SetTableInt("saleEnd",(ulonglong)local_28,param_1);
+        LUI_BeginTable((char *)&local_38,luaVM);
+        LUI_SetTableInt("saleStart",uStack_30 >> 0x20,luaVM);
+        LUI_SetTableInt("saleEnd",(ulonglong)local_28,luaVM);
         LUI_EndTable(LUI_luaVM);
         uVar3 = uVar3 + 1;
       } while (uVar3 < uVar1);
@@ -2381,11 +2383,11 @@ int __cdecl LUI_CoD_LuaCall_GetRecommendationsAvailabilityTimes(lua_State *param
   else {
     iVar4 = 0;
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar4) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2397,11 +2399,11 @@ int __cdecl LUI_CoD_LuaCall_GetRecommendationsAvailabilityTimes(lua_State *param
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Store::RegisterLuaFunctions(Online_Store *this,lua_State *param_1)
+void __thiscall Online_Store::RegisterLuaFunctions(Online_Store *this,lua_State *luaVM)
 
 {
-  luaL_register(param_1,"Store",Store_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"Store",Store_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 
@@ -2425,7 +2427,7 @@ void * __thiscall Online_Store::_scalar_deleting_destructor_(Online_Store *this,
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-Online_Store * __thiscall Online_Store::Online_Store(Online_Store *this,Online_Store *param_1)
+Online_Store * __thiscall Online_Store::Online_Store(Online_Store *this,Online_Store *__that)
 
 {
   bdCommsGetMessagesRequest *this_00;
@@ -2459,44 +2461,44 @@ Online_Store * __thiscall Online_Store::Online_Store(Online_Store *this,Online_S
   
   _Dst_00 = (bdCommsMessage *)0x0;
   this->_padding_ = (longlong)&OnlineSystem::_vftable_;
-  this->_padding_ = param_1->_padding_;
-  *(int *)&this->_padding_ = (int)param_1->_padding_;
+  this->_padding_ = __that->_padding_;
+  *(int *)&this->_padding_ = (int)__that->_padding_;
   *(undefined1 *)((longlong)&this->_padding_ + 4) =
-       *(undefined1 *)((longlong)&param_1->_padding_ + 4);
-  uVar4 = *(undefined8 *)((longlong)&param_1->_padding_ + 5);
-  uVar5 = *(undefined8 *)((longlong)&param_1->_padding_ + 5);
-  uVar6 = *(undefined8 *)((longlong)&param_1->_padding_ + 5);
+       *(undefined1 *)((longlong)&__that->_padding_ + 4);
+  uVar4 = *(undefined8 *)((longlong)&__that->_padding_ + 5);
+  uVar5 = *(undefined8 *)((longlong)&__that->_padding_ + 5);
+  uVar6 = *(undefined8 *)((longlong)&__that->_padding_ + 5);
   *(undefined8 *)((longlong)&this->_padding_ + 5) =
-       *(undefined8 *)((longlong)&param_1->_padding_ + 5);
+       *(undefined8 *)((longlong)&__that->_padding_ + 5);
   *(undefined8 *)((longlong)&this->_padding_ + 5) = uVar4;
   *(undefined8 *)((longlong)&this->_padding_ + 5) = uVar5;
   *(undefined8 *)((longlong)&this->_padding_ + 5) = uVar6;
   *(undefined8 *)((longlong)&this->_padding_ + 5) =
-       *(undefined8 *)((longlong)&param_1->_padding_ + 5);
+       *(undefined8 *)((longlong)&__that->_padding_ + 5);
   this->_padding_ = (longlong)&_vftable_;
-  this->m_canGetStore = param_1->m_canGetStore;
-  this->m_canGetStoreController = param_1->m_canGetStoreController;
-  this->m_gettingStore = param_1->m_gettingStore;
-  this->m_hasStore = param_1->m_hasStore;
+  this->m_canGetStore = __that->m_canGetStore;
+  this->m_canGetStoreController = __that->m_canGetStoreController;
+  this->m_gettingStore = __that->m_gettingStore;
+  this->m_hasStore = __that->m_hasStore;
   _eh_vector_vbase_copy_constructor_iterator_
-            (this->m_getStoreResponse,param_1->m_getStoreResponse,0x2068,3,
+            (this->m_getStoreResponse,__that->m_getStoreResponse,0x2068,3,
              bdObjectStoreGetPublisherObjectsResponse::bdObjectStoreGetPublisherObjectsResponse,
              bdObjectStoreGetPublisherObjectsResponse::_vbase_destructor_);
-  memcpy(this->m_storeBuffers,param_1->m_storeBuffers,0xf000);
+  memcpy(this->m_storeBuffers,__that->m_storeBuffers,0xf000);
   _eh_vector_copy_constructor_iterator_
-            (this->m_responseObjects,param_1->m_responseObjects,0xdc8,0x1e,
+            (this->m_responseObjects,__that->m_responseObjects,0xdc8,0x1e,
              bdObjectStoreErrorWrappedObject::bdObjectStoreErrorWrappedObject,
              bdObjectStoreErrorWrappedObject::~bdObjectStoreErrorWrappedObject);
-  *(undefined8 *)this->m_responseCount = *(undefined8 *)param_1->m_responseCount;
-  this->m_responseCount[2] = param_1->m_responseCount[2];
-  this->STORE_RESPONSE_BUFFER_OFFSET = param_1->STORE_RESPONSE_BUFFER_OFFSET;
-  this->m_canGetRecommendations = param_1->m_canGetRecommendations;
-  this->m_gettingRecommendations = param_1->m_gettingRecommendations;
-  this->m_hasRecommendations = param_1->m_hasRecommendations;
-  this->m_recommendationController = param_1->m_recommendationController;
-  this->m_fetchAttemptCount = param_1->m_fetchAttemptCount;
+  *(undefined8 *)this->m_responseCount = *(undefined8 *)__that->m_responseCount;
+  this->m_responseCount[2] = __that->m_responseCount[2];
+  this->STORE_RESPONSE_BUFFER_OFFSET = __that->STORE_RESPONSE_BUFFER_OFFSET;
+  this->m_canGetRecommendations = __that->m_canGetRecommendations;
+  this->m_gettingRecommendations = __that->m_gettingRecommendations;
+  this->m_hasRecommendations = __that->m_hasRecommendations;
+  this->m_recommendationController = __that->m_recommendationController;
+  this->m_fetchAttemptCount = __that->m_fetchAttemptCount;
   lVar24 = 6;
-  paSVar17 = param_1->m_product_lifespans;
+  paSVar17 = __that->m_product_lifespans;
   paSVar19 = this->m_product_lifespans;
   do {
     paSVar22 = paSVar19;
@@ -2547,12 +2549,11 @@ Online_Store * __thiscall Online_Store::Online_Store(Online_Store *this,Online_S
   *(undefined8 *)((*paSVar22)[7].m_productID + 4) = *(undefined8 *)((*paSVar20)[7].m_productID + 4);
   ((StoreProductLifespan *)((longlong)paSVar22 + 0x8c))->sale_start = uVar1;
   ((StoreProductLifespan *)((longlong)paSVar22 + 0x8c))->sale_end = uVar7;
-  uVar4 = *(undefined8 *)(param_1->m_product_lifespan_counts + 2);
-  *(undefined8 *)this->m_product_lifespan_counts = *(undefined8 *)param_1->m_product_lifespan_counts
-  ;
+  uVar4 = *(undefined8 *)(__that->m_product_lifespan_counts + 2);
+  *(undefined8 *)this->m_product_lifespan_counts = *(undefined8 *)__that->m_product_lifespan_counts;
   *(undefined8 *)(this->m_product_lifespan_counts + 2) = uVar4;
   lVar24 = 2;
-  pacVar16 = param_1->m_recommendationStrings;
+  pacVar16 = __that->m_recommendationStrings;
   pacVar18 = this->m_recommendationStrings;
   do {
     pacVar23 = pacVar18;
@@ -2596,38 +2597,38 @@ Online_Store * __thiscall Online_Store::Online_Store(Online_Store *this,Online_S
   bdReferencable::bdReferencable
             ((bdReferencable *)&(this->m_recommendationsRequest).field_0x48,
              (bdReferencable *)
-             ((param_1->m_recommendationsRequest).m_context +
-             (longlong)*(int *)(*(longlong *)&(param_1->m_recommendationsRequest).field_0x8 + 4) +
-             -8));
+             ((__that->m_recommendationsRequest).m_context +
+             (longlong)*(int *)(*(longlong *)&(__that->m_recommendationsRequest).field_0x8 + 4) + -8
+             ));
   bdStructBufferSerializable::bdStructBufferSerializable
             ((bdStructBufferSerializable *)this_00,
-             (bdStructBufferSerializable *)&param_1->m_recommendationsRequest);
+             (bdStructBufferSerializable *)&__that->m_recommendationsRequest);
   *(undefined ***)this_00 = &bdCommsGetMessagesRequest::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)
    (&this_00->field_0x8 + *(int *)(*(longlong *)&(this->m_recommendationsRequest).field_0x8 + 4)) =
        &bdCommsGetMessagesRequest::_vftable__for__bdReferencable__;
-  uVar4 = *(undefined8 *)((param_1->m_recommendationsRequest).m_context + 8);
+  uVar4 = *(undefined8 *)((__that->m_recommendationsRequest).m_context + 8);
   *(undefined8 *)(this->m_recommendationsRequest).m_context =
-       *(undefined8 *)(param_1->m_recommendationsRequest).m_context;
+       *(undefined8 *)(__that->m_recommendationsRequest).m_context;
   *(undefined8 *)((this->m_recommendationsRequest).m_context + 8) = uVar4;
-  uVar4 = *(undefined8 *)((param_1->m_recommendationsRequest).m_languageCode + 8);
+  uVar4 = *(undefined8 *)((__that->m_recommendationsRequest).m_languageCode + 8);
   *(undefined8 *)(this->m_recommendationsRequest).m_languageCode =
-       *(undefined8 *)(param_1->m_recommendationsRequest).m_languageCode;
+       *(undefined8 *)(__that->m_recommendationsRequest).m_languageCode;
   *(undefined8 *)((this->m_recommendationsRequest).m_languageCode + 8) = uVar4;
   *(undefined4 *)((this->m_recommendationsRequest).m_languageCode + 0x10) =
-       *(undefined4 *)((param_1->m_recommendationsRequest).m_languageCode + 0x10);
+       *(undefined4 *)((__that->m_recommendationsRequest).m_languageCode + 0x10);
   (this->m_recommendationsRequest).m_locationCounts.m_capacity =
-       (param_1->m_recommendationsRequest).m_locationCounts.m_capacity;
+       (__that->m_recommendationsRequest).m_locationCounts.m_capacity;
   (this->m_recommendationsRequest).m_locationCounts.m_size =
-       (param_1->m_recommendationsRequest).m_locationCounts.m_size;
-  uVar1 = (param_1->m_recommendationsRequest).m_locationCounts.m_capacity;
+       (__that->m_recommendationsRequest).m_locationCounts.m_size;
+  uVar1 = (__that->m_recommendationsRequest).m_locationCounts.m_capacity;
   _Dst = _Dst_00;
   if (uVar1 != 0) {
     _Dst = bdMemory::allocate((ulonglong)uVar1 * 0x28);
-    uVar1 = (param_1->m_recommendationsRequest).m_locationCounts.m_size;
+    uVar1 = (__that->m_recommendationsRequest).m_locationCounts.m_size;
     if (uVar1 != 0) {
-      memcpy(_Dst,(param_1->m_recommendationsRequest).m_locationCounts.m_data,
-             (ulonglong)uVar1 * 0x28);
+      memcpy(_Dst,(__that->m_recommendationsRequest).m_locationCounts.m_data,(ulonglong)uVar1 * 0x28
+            );
     }
   }
   (this->m_recommendationsRequest).m_locationCounts.m_data = (bdCommsLocationCount *)_Dst;
@@ -2637,43 +2638,43 @@ Online_Store * __thiscall Online_Store::Online_Store(Online_Store *this,Online_S
   bdReferencable::bdReferencable
             ((bdReferencable *)&(this->m_recommendationsResponse).field_0x20,
              (bdReferencable *)
-             (&((bdCommsGetMessagesResponse *)(&param_1->m_recommendationsRequest + 1))->field_0x8 +
-             *(int *)(*(longlong *)&(param_1->m_recommendationsResponse).field_0x8 + 4)));
+             (&((bdCommsGetMessagesResponse *)(&__that->m_recommendationsRequest + 1))->field_0x8 +
+             *(int *)(*(longlong *)&(__that->m_recommendationsResponse).field_0x8 + 4)));
   bdStructBufferSerializable::bdStructBufferSerializable
             ((bdStructBufferSerializable *)this_01,
-             (bdStructBufferSerializable *)&param_1->m_recommendationsResponse);
+             (bdStructBufferSerializable *)&__that->m_recommendationsResponse);
   *(undefined ***)this_01 = &bdCommsGetMessagesResponse::_vftable__for__bdStructBufferSerializable__
   ;
   *(undefined ***)
    (&this_01->field_0x8 + *(int *)(*(longlong *)&(this->m_recommendationsResponse).field_0x8 + 4)) =
        &bdCommsGetMessagesResponse::_vftable__for__bdReferencable__;
   (this->m_recommendationsResponse).m_messages.m_capacity =
-       (param_1->m_recommendationsResponse).m_messages.m_capacity;
+       (__that->m_recommendationsResponse).m_messages.m_capacity;
   (this->m_recommendationsResponse).m_messages.m_size =
-       (param_1->m_recommendationsResponse).m_messages.m_size;
-  uVar1 = (param_1->m_recommendationsResponse).m_messages.m_capacity;
+       (__that->m_recommendationsResponse).m_messages.m_size;
+  uVar1 = (__that->m_recommendationsResponse).m_messages.m_capacity;
   if (uVar1 != 0) {
     _Dst_00 = bdMemory::allocate((ulonglong)uVar1 * 0x1ca0);
-    uVar1 = (param_1->m_recommendationsResponse).m_messages.m_size;
+    uVar1 = (__that->m_recommendationsResponse).m_messages.m_size;
     if (uVar1 != 0) {
-      memcpy(_Dst_00,(param_1->m_recommendationsResponse).m_messages.m_data,
-             (ulonglong)uVar1 * 0x1ca0);
+      memcpy(_Dst_00,(__that->m_recommendationsResponse).m_messages.m_data,(ulonglong)uVar1 * 0x1ca0
+            );
     }
   }
   (this->m_recommendationsResponse).m_messages.m_data = _Dst_00;
   (this->m_recommendationRequestTask).m_controllerIndex =
-       (param_1->m_recommendationRequestTask).m_controllerIndex;
+       (__that->m_recommendationRequestTask).m_controllerIndex;
   (this->m_recommendationRequestTask).m_appTaskType =
-       (param_1->m_recommendationRequestTask).m_appTaskType;
-  (this->m_recommendationRequestTask).m_appData = (param_1->m_recommendationRequestTask).m_appData;
+       (__that->m_recommendationRequestTask).m_appTaskType;
+  (this->m_recommendationRequestTask).m_appData = (__that->m_recommendationRequestTask).m_appData;
   (this->m_recommendationRequestTask).m_appSecondaryCallback =
-       (param_1->m_recommendationRequestTask).m_appSecondaryCallback;
-  pIVar2 = (param_1->m_recommendationRequestTask).m_asyncInfo;
+       (__that->m_recommendationRequestTask).m_appSecondaryCallback;
+  pIVar2 = (__that->m_recommendationRequestTask).m_asyncInfo;
   if (pIVar2 != (IAsyncInfo *)0x0) {
     (**(code **)((longlong)*pIVar2 + 8))(pIVar2);
   }
   (this->m_recommendationRequestTask).m_asyncInfo = pIVar2;
-  pbVar3 = (param_1->m_recommendationRequestTask).m_remoteDemonwareTask.m_ptr;
+  pbVar3 = (__that->m_recommendationRequestTask).m_remoteDemonwareTask.m_ptr;
   (this->m_recommendationRequestTask).m_remoteDemonwareTask.m_ptr = pbVar3;
   if (pbVar3 != (bdRemoteTask *)0x0) {
     LOCK();
@@ -2681,22 +2682,22 @@ Online_Store * __thiscall Online_Store::Online_Store(Online_Store *this,Online_S
     UNLOCK();
   }
   (this->m_recommendationRequestTask).m_onCompletionCallback =
-       (param_1->m_recommendationRequestTask).m_onCompletionCallback;
+       (__that->m_recommendationRequestTask).m_onCompletionCallback;
   (this->m_recommendationRequestTask).m_onUpdateCallback =
-       (param_1->m_recommendationRequestTask).m_onUpdateCallback;
+       (__that->m_recommendationRequestTask).m_onUpdateCallback;
   (this->m_recommendationRequestTask).m_cancelTaskOnSignoutEvent =
-       (param_1->m_recommendationRequestTask).m_cancelTaskOnSignoutEvent;
+       (__that->m_recommendationRequestTask).m_cancelTaskOnSignoutEvent;
   (this->m_recommendationRequestTask).m_timeoutInSeconds =
-       (param_1->m_recommendationRequestTask).m_timeoutInSeconds;
-  iVar8 = (param_1->m_storeConfigBackoff).m_successDelay;
-  iVar9 = (param_1->m_storeConfigBackoff).m_maxRetries;
-  fVar10 = (param_1->m_storeConfigBackoff).m_factor;
-  bVar11 = (param_1->m_storeConfigBackoff).m_stopAtMax;
-  uVar12 = *(undefined3 *)&(param_1->m_storeConfigBackoff).field_0x11;
-  iVar13 = (param_1->m_storeConfigBackoff).m_lastAttempt;
-  iVar14 = (param_1->m_storeConfigBackoff).m_currRetry;
-  iVar15 = (param_1->m_storeConfigBackoff).m_currDelay;
-  (this->m_storeConfigBackoff).m_failureDelay = (param_1->m_storeConfigBackoff).m_failureDelay;
+       (__that->m_recommendationRequestTask).m_timeoutInSeconds;
+  iVar8 = (__that->m_storeConfigBackoff).m_successDelay;
+  iVar9 = (__that->m_storeConfigBackoff).m_maxRetries;
+  fVar10 = (__that->m_storeConfigBackoff).m_factor;
+  bVar11 = (__that->m_storeConfigBackoff).m_stopAtMax;
+  uVar12 = *(undefined3 *)&(__that->m_storeConfigBackoff).field_0x11;
+  iVar13 = (__that->m_storeConfigBackoff).m_lastAttempt;
+  iVar14 = (__that->m_storeConfigBackoff).m_currRetry;
+  iVar15 = (__that->m_storeConfigBackoff).m_currDelay;
+  (this->m_storeConfigBackoff).m_failureDelay = (__that->m_storeConfigBackoff).m_failureDelay;
   (this->m_storeConfigBackoff).m_successDelay = iVar8;
   (this->m_storeConfigBackoff).m_maxRetries = iVar9;
   (this->m_storeConfigBackoff).m_factor = fVar10;
@@ -2705,16 +2706,16 @@ Online_Store * __thiscall Online_Store::Online_Store(Online_Store *this,Online_S
   (this->m_storeConfigBackoff).m_lastAttempt = iVar13;
   (this->m_storeConfigBackoff).m_currRetry = iVar14;
   (this->m_storeConfigBackoff).m_currDelay = iVar15;
-  iVar8 = (param_1->m_recommendationsBackoff).m_successDelay;
-  iVar9 = (param_1->m_recommendationsBackoff).m_maxRetries;
-  fVar10 = (param_1->m_recommendationsBackoff).m_factor;
-  bVar11 = (param_1->m_recommendationsBackoff).m_stopAtMax;
-  uVar12 = *(undefined3 *)&(param_1->m_recommendationsBackoff).field_0x11;
-  iVar13 = (param_1->m_recommendationsBackoff).m_lastAttempt;
-  iVar14 = (param_1->m_recommendationsBackoff).m_currRetry;
-  iVar15 = (param_1->m_recommendationsBackoff).m_currDelay;
+  iVar8 = (__that->m_recommendationsBackoff).m_successDelay;
+  iVar9 = (__that->m_recommendationsBackoff).m_maxRetries;
+  fVar10 = (__that->m_recommendationsBackoff).m_factor;
+  bVar11 = (__that->m_recommendationsBackoff).m_stopAtMax;
+  uVar12 = *(undefined3 *)&(__that->m_recommendationsBackoff).field_0x11;
+  iVar13 = (__that->m_recommendationsBackoff).m_lastAttempt;
+  iVar14 = (__that->m_recommendationsBackoff).m_currRetry;
+  iVar15 = (__that->m_recommendationsBackoff).m_currDelay;
   (this->m_recommendationsBackoff).m_failureDelay =
-       (param_1->m_recommendationsBackoff).m_failureDelay;
+       (__that->m_recommendationsBackoff).m_failureDelay;
   (this->m_recommendationsBackoff).m_successDelay = iVar8;
   (this->m_recommendationsBackoff).m_maxRetries = iVar9;
   (this->m_recommendationsBackoff).m_factor = fVar10;
@@ -2732,7 +2733,7 @@ Online_Store * __thiscall Online_Store::Online_Store(Online_Store *this,Online_S
 bdObjectStoreGetPublisherObjectsResponse * __thiscall
 bdObjectStoreGetPublisherObjectsResponse::bdObjectStoreGetPublisherObjectsResponse
           (bdObjectStoreGetPublisherObjectsResponse *this,
-          bdObjectStoreGetPublisherObjectsResponse *param_1)
+          bdObjectStoreGetPublisherObjectsResponse *__that)
 
 {
   bdObjectStoreGetPublisherObjectResponse *pbVar1;
@@ -2743,33 +2744,33 @@ bdObjectStoreGetPublisherObjectsResponse::bdObjectStoreGetPublisherObjectsRespon
     bdReferencable::bdReferencable
               ((bdReferencable *)&this->field_0x2058,
                (bdReferencable *)
-               ((param_1->m_response).m_authorizationHeaderValue +
-               (longlong)*(int *)(*(longlong *)&param_1->field_0x10 + 4) + -0x30));
+               ((__that->m_response).m_authorizationHeaderValue +
+               (longlong)*(int *)(*(longlong *)&__that->field_0x10 + 4) + -0x30));
   }
   *(undefined ***)this = &bdObjectStoreJSONResponseBase::_vftable_;
   bdStructBufferSerializable::bdStructBufferSerializable
             ((bdStructBufferSerializable *)&this->field_0x8,
-             (bdStructBufferSerializable *)&param_1->field_0x8);
+             (bdStructBufferSerializable *)&__that->field_0x8);
   *(undefined ***)this = &_vftable_;
   *(undefined ***)&this->field_0x8 = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)
    ((this->m_response).m_authorizationHeaderValue +
    (longlong)*(int *)(*(longlong *)&this->field_0x10 + 4) + -0x30) =
        &_vftable__for__bdReferencable__;
-  this->m_objectList = param_1->m_objectList;
-  this->m_objectListSize = param_1->m_objectListSize;
+  this->m_objectList = __that->m_objectList;
+  this->m_objectListSize = __that->m_objectListSize;
   pbVar1 = &this->m_response;
   *(undefined1 **)&(this->m_response).field_0x10 =
        &bdObjectStoreGetPublisherObjectResponse::_vbtable_;
   bdReferencable::bdReferencable
             ((bdReferencable *)&(this->m_response).field_0x1020,
              (bdReferencable *)
-             ((param_1->m_response).m_authorizationHeaderValue +
-             (longlong)*(int *)(*(longlong *)&(param_1->m_response).field_0x10 + 4) + -8));
+             ((__that->m_response).m_authorizationHeaderValue +
+             (longlong)*(int *)(*(longlong *)&(__that->m_response).field_0x10 + 4) + -8));
   *(undefined ***)pbVar1 = &bdObjectStoreJSONResponseBase::_vftable_;
   bdStructBufferSerializable::bdStructBufferSerializable
             ((bdStructBufferSerializable *)&(this->m_response).field_0x8,
-             (bdStructBufferSerializable *)&(param_1->m_response).field_0x8);
+             (bdStructBufferSerializable *)&(__that->m_response).field_0x8);
   *(undefined ***)pbVar1 = &bdObjectStoreGetPublisherObjectResponse::_vftable_;
   *(undefined ***)&(this->m_response).field_0x8 =
        &bdObjectStoreGetPublisherObjectResponse::_vftable__for__bdStructBufferSerializable__;
@@ -2778,9 +2779,9 @@ bdObjectStoreGetPublisherObjectsResponse::bdObjectStoreGetPublisherObjectsRespon
    (longlong)*(int *)(*(longlong *)&(this->m_response).field_0x10 + 4) + -8) =
        &bdObjectStoreGetPublisherObjectResponse::_vftable__for__bdReferencable__;
   memcpy((this->m_response).m_authorizationHeaderValue,
-         (param_1->m_response).m_authorizationHeaderValue,0x1000);
-  (this->m_response).m_object = (param_1->m_response).m_object;
-  memcpy(this->m_authorizationHeaderValue,param_1->m_authorizationHeaderValue,0x1000);
+         (__that->m_response).m_authorizationHeaderValue,0x1000);
+  (this->m_response).m_object = (__that->m_response).m_object;
+  memcpy(this->m_authorizationHeaderValue,__that->m_authorizationHeaderValue,0x1000);
   return this;
 }
 
@@ -2788,7 +2789,7 @@ bdObjectStoreGetPublisherObjectsResponse::bdObjectStoreGetPublisherObjectsRespon
 // 140E457A0  operator=  (line unknown)
 
 bdObjectStoreMetadata * __thiscall
-bdObjectStoreMetadata::operator=(bdObjectStoreMetadata *this,bdObjectStoreMetadata *param_1)
+bdObjectStoreMetadata::operator=(bdObjectStoreMetadata *this,bdObjectStoreMetadata *__that)
 
 {
   ulong64 uVar1;
@@ -2809,32 +2810,32 @@ bdObjectStoreMetadata::operator=(bdObjectStoreMetadata *this,bdObjectStoreMetada
   longlong lVar16;
   longlong lVar17;
   
-  this->m_context[0] = param_1->m_context[0];
-  this->m_context[1] = param_1->m_context[1];
-  this->m_context[2] = param_1->m_context[2];
-  this->m_context[3] = param_1->m_context[3];
-  this->m_context[4] = param_1->m_context[4];
-  this->m_context[5] = param_1->m_context[5];
-  this->m_context[6] = param_1->m_context[6];
-  this->m_context[7] = param_1->m_context[7];
-  this->m_context[8] = param_1->m_context[8];
-  this->m_context[9] = param_1->m_context[9];
-  this->m_context[10] = param_1->m_context[10];
-  this->m_context[0xb] = param_1->m_context[0xb];
-  this->m_context[0xc] = param_1->m_context[0xc];
-  this->m_context[0xd] = param_1->m_context[0xd];
-  this->m_context[0xe] = param_1->m_context[0xe];
-  this->m_context[0xf] = param_1->m_context[0xf];
-  uVar8 = (param_1->m_objectID).field_0x1;
-  sVar9 = (param_1->m_objectID)._padding_;
-  cVar10 = (param_1->m_objectID).m_owner[0];
-  cVar11 = (param_1->m_objectID).m_owner[1];
-  cVar12 = (param_1->m_objectID).m_owner[2];
-  cVar13 = (param_1->m_objectID).m_owner[3];
-  uVar2 = *(undefined8 *)((param_1->m_objectID).m_owner + 4);
-  uVar3 = *(undefined8 *)((param_1->m_objectID).m_owner + 0xc);
-  uVar4 = *(undefined8 *)((param_1->m_objectID).m_owner + 0x14);
-  (this->m_objectID).m_ownerType = (param_1->m_objectID).m_ownerType;
+  this->m_context[0] = __that->m_context[0];
+  this->m_context[1] = __that->m_context[1];
+  this->m_context[2] = __that->m_context[2];
+  this->m_context[3] = __that->m_context[3];
+  this->m_context[4] = __that->m_context[4];
+  this->m_context[5] = __that->m_context[5];
+  this->m_context[6] = __that->m_context[6];
+  this->m_context[7] = __that->m_context[7];
+  this->m_context[8] = __that->m_context[8];
+  this->m_context[9] = __that->m_context[9];
+  this->m_context[10] = __that->m_context[10];
+  this->m_context[0xb] = __that->m_context[0xb];
+  this->m_context[0xc] = __that->m_context[0xc];
+  this->m_context[0xd] = __that->m_context[0xd];
+  this->m_context[0xe] = __that->m_context[0xe];
+  this->m_context[0xf] = __that->m_context[0xf];
+  uVar8 = (__that->m_objectID).field_0x1;
+  sVar9 = (__that->m_objectID)._padding_;
+  cVar10 = (__that->m_objectID).m_owner[0];
+  cVar11 = (__that->m_objectID).m_owner[1];
+  cVar12 = (__that->m_objectID).m_owner[2];
+  cVar13 = (__that->m_objectID).m_owner[3];
+  uVar2 = *(undefined8 *)((__that->m_objectID).m_owner + 4);
+  uVar3 = *(undefined8 *)((__that->m_objectID).m_owner + 0xc);
+  uVar4 = *(undefined8 *)((__that->m_objectID).m_owner + 0x14);
+  (this->m_objectID).m_ownerType = (__that->m_objectID).m_ownerType;
   (this->m_objectID).field_0x1 = uVar8;
   (this->m_objectID)._padding_ = sVar9;
   (this->m_objectID).m_owner[0] = cVar10;
@@ -2844,221 +2845,221 @@ bdObjectStoreMetadata::operator=(bdObjectStoreMetadata *this,bdObjectStoreMetada
   *(undefined8 *)((this->m_objectID).m_owner + 4) = uVar2;
   *(undefined8 *)((this->m_objectID).m_owner + 0xc) = uVar3;
   *(undefined8 *)((this->m_objectID).m_owner + 0x14) = uVar4;
-  uVar2 = *(undefined8 *)((param_1->m_objectID).m_objectName + 6);
-  uVar3 = *(undefined8 *)((param_1->m_objectID).m_objectName + 0xe);
-  uVar4 = *(undefined8 *)((param_1->m_objectID).m_objectName + 0x16);
+  uVar2 = *(undefined8 *)((__that->m_objectID).m_objectName + 6);
+  uVar3 = *(undefined8 *)((__that->m_objectID).m_objectName + 0xe);
+  uVar4 = *(undefined8 *)((__that->m_objectID).m_objectName + 0x16);
   *(undefined8 *)((this->m_objectID).m_owner + 0x1c) =
-       *(undefined8 *)((param_1->m_objectID).m_owner + 0x1c);
+       *(undefined8 *)((__that->m_objectID).m_owner + 0x1c);
   *(undefined8 *)((this->m_objectID).m_objectName + 6) = uVar2;
   *(undefined8 *)((this->m_objectID).m_objectName + 0xe) = uVar3;
   *(undefined8 *)((this->m_objectID).m_objectName + 0x16) = uVar4;
-  uVar2 = *(undefined8 *)((param_1->m_objectID).m_objectName + 0x26);
-  uVar3 = *(undefined8 *)((param_1->m_objectID).m_objectName + 0x2e);
-  uVar4 = *(undefined8 *)((param_1->m_objectID).m_objectName + 0x36);
+  uVar2 = *(undefined8 *)((__that->m_objectID).m_objectName + 0x26);
+  uVar3 = *(undefined8 *)((__that->m_objectID).m_objectName + 0x2e);
+  uVar4 = *(undefined8 *)((__that->m_objectID).m_objectName + 0x36);
   *(undefined8 *)((this->m_objectID).m_objectName + 0x1e) =
-       *(undefined8 *)((param_1->m_objectID).m_objectName + 0x1e);
+       *(undefined8 *)((__that->m_objectID).m_objectName + 0x1e);
   *(undefined8 *)((this->m_objectID).m_objectName + 0x26) = uVar2;
   *(undefined8 *)((this->m_objectID).m_objectName + 0x2e) = uVar3;
   *(undefined8 *)((this->m_objectID).m_objectName + 0x36) = uVar4;
-  uVar1 = (param_1->m_objectID).m_ID;
+  uVar1 = (__that->m_objectID).m_ID;
   *(undefined8 *)((this->m_objectID).m_objectName + 0x3e) =
-       *(undefined8 *)((param_1->m_objectID).m_objectName + 0x3e);
+       *(undefined8 *)((__that->m_objectID).m_objectName + 0x3e);
   (this->m_objectID).m_ID = uVar1;
-  this->m_contentChecksum[0] = param_1->m_contentChecksum[0];
-  this->m_contentChecksum[1] = param_1->m_contentChecksum[1];
-  this->m_contentChecksum[2] = param_1->m_contentChecksum[2];
-  this->m_contentChecksum[3] = param_1->m_contentChecksum[3];
-  this->m_contentChecksum[4] = param_1->m_contentChecksum[4];
-  this->m_contentChecksum[5] = param_1->m_contentChecksum[5];
-  this->m_contentChecksum[6] = param_1->m_contentChecksum[6];
-  this->m_contentChecksum[7] = param_1->m_contentChecksum[7];
-  this->m_contentChecksum[8] = param_1->m_contentChecksum[8];
-  this->m_contentChecksum[9] = param_1->m_contentChecksum[9];
-  this->m_contentChecksum[10] = param_1->m_contentChecksum[10];
-  this->m_contentChecksum[0xb] = param_1->m_contentChecksum[0xb];
-  this->m_contentChecksum[0xc] = param_1->m_contentChecksum[0xc];
-  this->m_contentChecksum[0xd] = param_1->m_contentChecksum[0xd];
-  this->m_contentChecksum[0xe] = param_1->m_contentChecksum[0xe];
-  this->m_contentChecksum[0xf] = param_1->m_contentChecksum[0xf];
-  this->m_contentChecksum[0x10] = param_1->m_contentChecksum[0x10];
-  this->m_contentChecksum[0x11] = param_1->m_contentChecksum[0x11];
-  this->m_contentChecksum[0x12] = param_1->m_contentChecksum[0x12];
-  this->m_contentChecksum[0x13] = param_1->m_contentChecksum[0x13];
-  this->m_contentChecksum[0x14] = param_1->m_contentChecksum[0x14];
-  this->m_contentChecksum[0x15] = param_1->m_contentChecksum[0x15];
-  this->m_contentChecksum[0x16] = param_1->m_contentChecksum[0x16];
-  this->m_contentChecksum[0x17] = param_1->m_contentChecksum[0x17];
-  this->m_contentChecksum[0x18] = param_1->m_contentChecksum[0x18];
-  this->m_contentChecksum[0x19] = param_1->m_contentChecksum[0x19];
-  this->m_contentChecksum[0x1a] = param_1->m_contentChecksum[0x1a];
-  this->m_contentChecksum[0x1b] = param_1->m_contentChecksum[0x1b];
-  this->m_contentChecksum[0x1c] = param_1->m_contentChecksum[0x1c];
-  this->m_contentChecksum[0x1d] = param_1->m_contentChecksum[0x1d];
-  this->m_contentChecksum[0x1e] = param_1->m_contentChecksum[0x1e];
-  this->m_contentChecksum[0x1f] = param_1->m_contentChecksum[0x1f];
-  this->m_contentChecksum[0x20] = param_1->m_contentChecksum[0x20];
-  this->m_objectVersion[0] = param_1->m_objectVersion[0];
-  this->m_objectVersion[1] = param_1->m_objectVersion[1];
-  this->m_objectVersion[2] = param_1->m_objectVersion[2];
-  this->m_objectVersion[3] = param_1->m_objectVersion[3];
-  this->m_objectVersion[4] = param_1->m_objectVersion[4];
-  this->m_objectVersion[5] = param_1->m_objectVersion[5];
-  this->m_objectVersion[6] = param_1->m_objectVersion[6];
-  this->m_objectVersion[7] = param_1->m_objectVersion[7];
-  this->m_objectVersion[8] = param_1->m_objectVersion[8];
-  this->m_objectVersion[9] = param_1->m_objectVersion[9];
-  this->m_objectVersion[10] = param_1->m_objectVersion[10];
-  this->m_objectVersion[0xb] = param_1->m_objectVersion[0xb];
-  this->m_objectVersion[0xc] = param_1->m_objectVersion[0xc];
-  this->m_objectVersion[0xd] = param_1->m_objectVersion[0xd];
-  this->m_objectVersion[0xe] = param_1->m_objectVersion[0xe];
-  this->m_objectVersion[0xf] = param_1->m_objectVersion[0xf];
-  this->m_objectVersion[0x10] = param_1->m_objectVersion[0x10];
-  this->m_objectVersion[0x11] = param_1->m_objectVersion[0x11];
-  this->m_objectVersion[0x12] = param_1->m_objectVersion[0x12];
-  this->m_objectVersion[0x13] = param_1->m_objectVersion[0x13];
-  this->m_objectVersion[0x14] = param_1->m_objectVersion[0x14];
-  this->m_objectVersion[0x15] = param_1->m_objectVersion[0x15];
-  this->m_objectVersion[0x16] = param_1->m_objectVersion[0x16];
-  this->m_objectVersion[0x17] = param_1->m_objectVersion[0x17];
-  this->m_objectVersion[0x18] = param_1->m_objectVersion[0x18];
-  this->m_objectVersion[0x19] = param_1->m_objectVersion[0x19];
-  this->m_objectVersion[0x1a] = param_1->m_objectVersion[0x1a];
-  this->m_objectVersion[0x1b] = param_1->m_objectVersion[0x1b];
-  this->m_objectVersion[0x1c] = param_1->m_objectVersion[0x1c];
-  this->m_objectVersion[0x1d] = param_1->m_objectVersion[0x1d];
-  this->m_objectVersion[0x1e] = param_1->m_objectVersion[0x1e];
-  this->m_objectVersion[0x1f] = param_1->m_objectVersion[0x1f];
-  this->m_objectVersion[0x20] = param_1->m_objectVersion[0x20];
-  this->m_expiresOn = param_1->m_expiresOn;
-  this->m_contentLength = param_1->m_contentLength;
-  this->m_acl = param_1->m_acl;
-  this->m_created = param_1->m_created;
+  this->m_contentChecksum[0] = __that->m_contentChecksum[0];
+  this->m_contentChecksum[1] = __that->m_contentChecksum[1];
+  this->m_contentChecksum[2] = __that->m_contentChecksum[2];
+  this->m_contentChecksum[3] = __that->m_contentChecksum[3];
+  this->m_contentChecksum[4] = __that->m_contentChecksum[4];
+  this->m_contentChecksum[5] = __that->m_contentChecksum[5];
+  this->m_contentChecksum[6] = __that->m_contentChecksum[6];
+  this->m_contentChecksum[7] = __that->m_contentChecksum[7];
+  this->m_contentChecksum[8] = __that->m_contentChecksum[8];
+  this->m_contentChecksum[9] = __that->m_contentChecksum[9];
+  this->m_contentChecksum[10] = __that->m_contentChecksum[10];
+  this->m_contentChecksum[0xb] = __that->m_contentChecksum[0xb];
+  this->m_contentChecksum[0xc] = __that->m_contentChecksum[0xc];
+  this->m_contentChecksum[0xd] = __that->m_contentChecksum[0xd];
+  this->m_contentChecksum[0xe] = __that->m_contentChecksum[0xe];
+  this->m_contentChecksum[0xf] = __that->m_contentChecksum[0xf];
+  this->m_contentChecksum[0x10] = __that->m_contentChecksum[0x10];
+  this->m_contentChecksum[0x11] = __that->m_contentChecksum[0x11];
+  this->m_contentChecksum[0x12] = __that->m_contentChecksum[0x12];
+  this->m_contentChecksum[0x13] = __that->m_contentChecksum[0x13];
+  this->m_contentChecksum[0x14] = __that->m_contentChecksum[0x14];
+  this->m_contentChecksum[0x15] = __that->m_contentChecksum[0x15];
+  this->m_contentChecksum[0x16] = __that->m_contentChecksum[0x16];
+  this->m_contentChecksum[0x17] = __that->m_contentChecksum[0x17];
+  this->m_contentChecksum[0x18] = __that->m_contentChecksum[0x18];
+  this->m_contentChecksum[0x19] = __that->m_contentChecksum[0x19];
+  this->m_contentChecksum[0x1a] = __that->m_contentChecksum[0x1a];
+  this->m_contentChecksum[0x1b] = __that->m_contentChecksum[0x1b];
+  this->m_contentChecksum[0x1c] = __that->m_contentChecksum[0x1c];
+  this->m_contentChecksum[0x1d] = __that->m_contentChecksum[0x1d];
+  this->m_contentChecksum[0x1e] = __that->m_contentChecksum[0x1e];
+  this->m_contentChecksum[0x1f] = __that->m_contentChecksum[0x1f];
+  this->m_contentChecksum[0x20] = __that->m_contentChecksum[0x20];
+  this->m_objectVersion[0] = __that->m_objectVersion[0];
+  this->m_objectVersion[1] = __that->m_objectVersion[1];
+  this->m_objectVersion[2] = __that->m_objectVersion[2];
+  this->m_objectVersion[3] = __that->m_objectVersion[3];
+  this->m_objectVersion[4] = __that->m_objectVersion[4];
+  this->m_objectVersion[5] = __that->m_objectVersion[5];
+  this->m_objectVersion[6] = __that->m_objectVersion[6];
+  this->m_objectVersion[7] = __that->m_objectVersion[7];
+  this->m_objectVersion[8] = __that->m_objectVersion[8];
+  this->m_objectVersion[9] = __that->m_objectVersion[9];
+  this->m_objectVersion[10] = __that->m_objectVersion[10];
+  this->m_objectVersion[0xb] = __that->m_objectVersion[0xb];
+  this->m_objectVersion[0xc] = __that->m_objectVersion[0xc];
+  this->m_objectVersion[0xd] = __that->m_objectVersion[0xd];
+  this->m_objectVersion[0xe] = __that->m_objectVersion[0xe];
+  this->m_objectVersion[0xf] = __that->m_objectVersion[0xf];
+  this->m_objectVersion[0x10] = __that->m_objectVersion[0x10];
+  this->m_objectVersion[0x11] = __that->m_objectVersion[0x11];
+  this->m_objectVersion[0x12] = __that->m_objectVersion[0x12];
+  this->m_objectVersion[0x13] = __that->m_objectVersion[0x13];
+  this->m_objectVersion[0x14] = __that->m_objectVersion[0x14];
+  this->m_objectVersion[0x15] = __that->m_objectVersion[0x15];
+  this->m_objectVersion[0x16] = __that->m_objectVersion[0x16];
+  this->m_objectVersion[0x17] = __that->m_objectVersion[0x17];
+  this->m_objectVersion[0x18] = __that->m_objectVersion[0x18];
+  this->m_objectVersion[0x19] = __that->m_objectVersion[0x19];
+  this->m_objectVersion[0x1a] = __that->m_objectVersion[0x1a];
+  this->m_objectVersion[0x1b] = __that->m_objectVersion[0x1b];
+  this->m_objectVersion[0x1c] = __that->m_objectVersion[0x1c];
+  this->m_objectVersion[0x1d] = __that->m_objectVersion[0x1d];
+  this->m_objectVersion[0x1e] = __that->m_objectVersion[0x1e];
+  this->m_objectVersion[0x1f] = __that->m_objectVersion[0x1f];
+  this->m_objectVersion[0x20] = __that->m_objectVersion[0x20];
+  this->m_expiresOn = __that->m_expiresOn;
+  this->m_contentLength = __that->m_contentLength;
+  this->m_acl = __that->m_acl;
+  this->m_created = __that->m_created;
   lVar16 = 0x200;
-  this->m_modified = param_1->m_modified;
+  this->m_modified = __that->m_modified;
   pcVar14 = this->m_contentURL;
-  lVar17 = (longlong)param_1 - (longlong)this;
+  lVar17 = (longlong)__that - (longlong)this;
   do {
     *pcVar14 = pcVar14[lVar17];
     pcVar14[1] = pcVar14[lVar17 + 1];
     pcVar14 = pcVar14 + 2;
     lVar16 = lVar16 + -1;
   } while (lVar16 != 0);
-  this->m_category[0] = param_1->m_category[0];
-  this->m_category[1] = param_1->m_category[1];
-  this->m_category[2] = param_1->m_category[2];
-  this->m_category[3] = param_1->m_category[3];
-  this->m_category[4] = param_1->m_category[4];
-  this->m_category[5] = param_1->m_category[5];
-  this->m_category[6] = param_1->m_category[6];
-  this->m_category[7] = param_1->m_category[7];
-  this->m_category[8] = param_1->m_category[8];
-  this->m_category[9] = param_1->m_category[9];
-  this->m_category[10] = param_1->m_category[10];
-  this->m_category[0xb] = param_1->m_category[0xb];
-  this->m_category[0xc] = param_1->m_category[0xc];
-  this->m_category[0xd] = param_1->m_category[0xd];
-  this->m_category[0xe] = param_1->m_category[0xe];
-  this->m_category[0xf] = param_1->m_category[0xf];
-  this->m_category[0x10] = param_1->m_category[0x10];
-  this->m_category[0x11] = param_1->m_category[0x11];
-  this->m_category[0x12] = param_1->m_category[0x12];
-  this->m_category[0x13] = param_1->m_category[0x13];
-  this->m_category[0x14] = param_1->m_category[0x14];
-  this->m_category[0x15] = param_1->m_category[0x15];
-  this->m_category[0x16] = param_1->m_category[0x16];
-  this->m_category[0x17] = param_1->m_category[0x17];
-  this->m_category[0x18] = param_1->m_category[0x18];
-  this->m_category[0x19] = param_1->m_category[0x19];
-  this->m_category[0x1a] = param_1->m_category[0x1a];
-  this->m_category[0x1b] = param_1->m_category[0x1b];
-  this->m_category[0x1c] = param_1->m_category[0x1c];
-  this->m_category[0x1d] = param_1->m_category[0x1d];
-  this->m_category[0x1e] = param_1->m_category[0x1e];
-  this->m_category[0x1f] = param_1->m_category[0x1f];
-  this->m_category[0x20] = param_1->m_category[0x20];
-  this->m_category[0x21] = param_1->m_category[0x21];
-  this->m_category[0x22] = param_1->m_category[0x22];
-  this->m_category[0x23] = param_1->m_category[0x23];
-  this->m_category[0x24] = param_1->m_category[0x24];
-  this->m_category[0x25] = param_1->m_category[0x25];
-  this->m_category[0x26] = param_1->m_category[0x26];
-  this->m_category[0x27] = param_1->m_category[0x27];
-  this->m_category[0x28] = param_1->m_category[0x28];
+  this->m_category[0] = __that->m_category[0];
+  this->m_category[1] = __that->m_category[1];
+  this->m_category[2] = __that->m_category[2];
+  this->m_category[3] = __that->m_category[3];
+  this->m_category[4] = __that->m_category[4];
+  this->m_category[5] = __that->m_category[5];
+  this->m_category[6] = __that->m_category[6];
+  this->m_category[7] = __that->m_category[7];
+  this->m_category[8] = __that->m_category[8];
+  this->m_category[9] = __that->m_category[9];
+  this->m_category[10] = __that->m_category[10];
+  this->m_category[0xb] = __that->m_category[0xb];
+  this->m_category[0xc] = __that->m_category[0xc];
+  this->m_category[0xd] = __that->m_category[0xd];
+  this->m_category[0xe] = __that->m_category[0xe];
+  this->m_category[0xf] = __that->m_category[0xf];
+  this->m_category[0x10] = __that->m_category[0x10];
+  this->m_category[0x11] = __that->m_category[0x11];
+  this->m_category[0x12] = __that->m_category[0x12];
+  this->m_category[0x13] = __that->m_category[0x13];
+  this->m_category[0x14] = __that->m_category[0x14];
+  this->m_category[0x15] = __that->m_category[0x15];
+  this->m_category[0x16] = __that->m_category[0x16];
+  this->m_category[0x17] = __that->m_category[0x17];
+  this->m_category[0x18] = __that->m_category[0x18];
+  this->m_category[0x19] = __that->m_category[0x19];
+  this->m_category[0x1a] = __that->m_category[0x1a];
+  this->m_category[0x1b] = __that->m_category[0x1b];
+  this->m_category[0x1c] = __that->m_category[0x1c];
+  this->m_category[0x1d] = __that->m_category[0x1d];
+  this->m_category[0x1e] = __that->m_category[0x1e];
+  this->m_category[0x1f] = __that->m_category[0x1f];
+  this->m_category[0x20] = __that->m_category[0x20];
+  this->m_category[0x21] = __that->m_category[0x21];
+  this->m_category[0x22] = __that->m_category[0x22];
+  this->m_category[0x23] = __that->m_category[0x23];
+  this->m_category[0x24] = __that->m_category[0x24];
+  this->m_category[0x25] = __that->m_category[0x25];
+  this->m_category[0x26] = __that->m_category[0x26];
+  this->m_category[0x27] = __that->m_category[0x27];
+  this->m_category[0x28] = __that->m_category[0x28];
   puVar15 = this->m_extraData;
   lVar16 = 0x400;
-  this->m_category[0x29] = param_1->m_category[0x29];
-  this->m_category[0x2a] = param_1->m_category[0x2a];
-  this->m_category[0x2b] = param_1->m_category[0x2b];
-  this->m_category[0x2c] = param_1->m_category[0x2c];
-  this->m_category[0x2d] = param_1->m_category[0x2d];
-  this->m_category[0x2e] = param_1->m_category[0x2e];
-  this->m_category[0x2f] = param_1->m_category[0x2f];
-  this->m_category[0x30] = param_1->m_category[0x30];
-  this->m_category[0x31] = param_1->m_category[0x31];
-  this->m_category[0x32] = param_1->m_category[0x32];
-  this->m_category[0x33] = param_1->m_category[0x33];
-  this->m_category[0x34] = param_1->m_category[0x34];
-  this->m_category[0x35] = param_1->m_category[0x35];
-  this->m_category[0x36] = param_1->m_category[0x36];
-  this->m_category[0x37] = param_1->m_category[0x37];
-  this->m_category[0x38] = param_1->m_category[0x38];
-  this->m_category[0x39] = param_1->m_category[0x39];
-  this->m_category[0x3a] = param_1->m_category[0x3a];
-  this->m_category[0x3b] = param_1->m_category[0x3b];
-  this->m_category[0x3c] = param_1->m_category[0x3c];
-  this->m_category[0x3d] = param_1->m_category[0x3d];
-  this->m_category[0x3e] = param_1->m_category[0x3e];
-  this->m_category[0x3f] = param_1->m_category[0x3f];
-  this->m_category[0x40] = param_1->m_category[0x40];
+  this->m_category[0x29] = __that->m_category[0x29];
+  this->m_category[0x2a] = __that->m_category[0x2a];
+  this->m_category[0x2b] = __that->m_category[0x2b];
+  this->m_category[0x2c] = __that->m_category[0x2c];
+  this->m_category[0x2d] = __that->m_category[0x2d];
+  this->m_category[0x2e] = __that->m_category[0x2e];
+  this->m_category[0x2f] = __that->m_category[0x2f];
+  this->m_category[0x30] = __that->m_category[0x30];
+  this->m_category[0x31] = __that->m_category[0x31];
+  this->m_category[0x32] = __that->m_category[0x32];
+  this->m_category[0x33] = __that->m_category[0x33];
+  this->m_category[0x34] = __that->m_category[0x34];
+  this->m_category[0x35] = __that->m_category[0x35];
+  this->m_category[0x36] = __that->m_category[0x36];
+  this->m_category[0x37] = __that->m_category[0x37];
+  this->m_category[0x38] = __that->m_category[0x38];
+  this->m_category[0x39] = __that->m_category[0x39];
+  this->m_category[0x3a] = __that->m_category[0x3a];
+  this->m_category[0x3b] = __that->m_category[0x3b];
+  this->m_category[0x3c] = __that->m_category[0x3c];
+  this->m_category[0x3d] = __that->m_category[0x3d];
+  this->m_category[0x3e] = __that->m_category[0x3e];
+  this->m_category[0x3f] = __that->m_category[0x3f];
+  this->m_category[0x40] = __that->m_category[0x40];
   do {
     *puVar15 = puVar15[lVar17];
     puVar15[1] = puVar15[lVar17 + 1];
     puVar15 = puVar15 + 2;
     lVar16 = lVar16 + -1;
   } while (lVar16 != 0);
-  this->m_extraDataSize = param_1->m_extraDataSize;
-  this->m_summaryContentLength = param_1->m_summaryContentLength;
-  this->m_summaryChecksum[0] = param_1->m_summaryChecksum[0];
-  this->m_summaryChecksum[1] = param_1->m_summaryChecksum[1];
-  this->m_summaryChecksum[2] = param_1->m_summaryChecksum[2];
-  this->m_summaryChecksum[3] = param_1->m_summaryChecksum[3];
-  this->m_summaryChecksum[4] = param_1->m_summaryChecksum[4];
-  this->m_summaryChecksum[5] = param_1->m_summaryChecksum[5];
-  this->m_summaryChecksum[6] = param_1->m_summaryChecksum[6];
-  this->m_summaryChecksum[7] = param_1->m_summaryChecksum[7];
-  this->m_summaryChecksum[8] = param_1->m_summaryChecksum[8];
-  this->m_summaryChecksum[9] = param_1->m_summaryChecksum[9];
-  this->m_summaryChecksum[10] = param_1->m_summaryChecksum[10];
-  this->m_summaryChecksum[0xb] = param_1->m_summaryChecksum[0xb];
-  this->m_summaryChecksum[0xc] = param_1->m_summaryChecksum[0xc];
-  this->m_summaryChecksum[0xd] = param_1->m_summaryChecksum[0xd];
-  this->m_summaryChecksum[0xe] = param_1->m_summaryChecksum[0xe];
-  this->m_summaryChecksum[0xf] = param_1->m_summaryChecksum[0xf];
-  this->m_summaryChecksum[0x10] = param_1->m_summaryChecksum[0x10];
-  this->m_summaryChecksum[0x11] = param_1->m_summaryChecksum[0x11];
-  this->m_summaryChecksum[0x12] = param_1->m_summaryChecksum[0x12];
-  this->m_summaryChecksum[0x13] = param_1->m_summaryChecksum[0x13];
-  this->m_summaryChecksum[0x14] = param_1->m_summaryChecksum[0x14];
-  this->m_summaryChecksum[0x15] = param_1->m_summaryChecksum[0x15];
-  this->m_summaryChecksum[0x16] = param_1->m_summaryChecksum[0x16];
-  this->m_summaryChecksum[0x17] = param_1->m_summaryChecksum[0x17];
-  this->m_summaryChecksum[0x18] = param_1->m_summaryChecksum[0x18];
-  this->m_summaryChecksum[0x19] = param_1->m_summaryChecksum[0x19];
-  this->m_summaryChecksum[0x1a] = param_1->m_summaryChecksum[0x1a];
-  this->m_summaryChecksum[0x1b] = param_1->m_summaryChecksum[0x1b];
-  this->m_summaryChecksum[0x1c] = param_1->m_summaryChecksum[0x1c];
-  this->m_summaryChecksum[0x1d] = param_1->m_summaryChecksum[0x1d];
-  this->m_summaryChecksum[0x1e] = param_1->m_summaryChecksum[0x1e];
-  this->m_summaryChecksum[0x1f] = param_1->m_summaryChecksum[0x1f];
-  this->m_summaryChecksum[0x20] = param_1->m_summaryChecksum[0x20];
-  this->m_hasSummary = param_1->m_hasSummary;
-  bdArray<bdObjectStoreTag>::operator=(&this->m_tags,&param_1->m_tags);
-  this->m_numTags = param_1->m_numTags;
-  bVar5 = (param_1->m_statistics).m_statistics[1];
-  bVar6 = (param_1->m_statistics).m_statistics[2];
-  bVar7 = (param_1->m_statistics).m_statistics[3];
-  (this->m_statistics).m_statistics[0] = (param_1->m_statistics).m_statistics[0];
+  this->m_extraDataSize = __that->m_extraDataSize;
+  this->m_summaryContentLength = __that->m_summaryContentLength;
+  this->m_summaryChecksum[0] = __that->m_summaryChecksum[0];
+  this->m_summaryChecksum[1] = __that->m_summaryChecksum[1];
+  this->m_summaryChecksum[2] = __that->m_summaryChecksum[2];
+  this->m_summaryChecksum[3] = __that->m_summaryChecksum[3];
+  this->m_summaryChecksum[4] = __that->m_summaryChecksum[4];
+  this->m_summaryChecksum[5] = __that->m_summaryChecksum[5];
+  this->m_summaryChecksum[6] = __that->m_summaryChecksum[6];
+  this->m_summaryChecksum[7] = __that->m_summaryChecksum[7];
+  this->m_summaryChecksum[8] = __that->m_summaryChecksum[8];
+  this->m_summaryChecksum[9] = __that->m_summaryChecksum[9];
+  this->m_summaryChecksum[10] = __that->m_summaryChecksum[10];
+  this->m_summaryChecksum[0xb] = __that->m_summaryChecksum[0xb];
+  this->m_summaryChecksum[0xc] = __that->m_summaryChecksum[0xc];
+  this->m_summaryChecksum[0xd] = __that->m_summaryChecksum[0xd];
+  this->m_summaryChecksum[0xe] = __that->m_summaryChecksum[0xe];
+  this->m_summaryChecksum[0xf] = __that->m_summaryChecksum[0xf];
+  this->m_summaryChecksum[0x10] = __that->m_summaryChecksum[0x10];
+  this->m_summaryChecksum[0x11] = __that->m_summaryChecksum[0x11];
+  this->m_summaryChecksum[0x12] = __that->m_summaryChecksum[0x12];
+  this->m_summaryChecksum[0x13] = __that->m_summaryChecksum[0x13];
+  this->m_summaryChecksum[0x14] = __that->m_summaryChecksum[0x14];
+  this->m_summaryChecksum[0x15] = __that->m_summaryChecksum[0x15];
+  this->m_summaryChecksum[0x16] = __that->m_summaryChecksum[0x16];
+  this->m_summaryChecksum[0x17] = __that->m_summaryChecksum[0x17];
+  this->m_summaryChecksum[0x18] = __that->m_summaryChecksum[0x18];
+  this->m_summaryChecksum[0x19] = __that->m_summaryChecksum[0x19];
+  this->m_summaryChecksum[0x1a] = __that->m_summaryChecksum[0x1a];
+  this->m_summaryChecksum[0x1b] = __that->m_summaryChecksum[0x1b];
+  this->m_summaryChecksum[0x1c] = __that->m_summaryChecksum[0x1c];
+  this->m_summaryChecksum[0x1d] = __that->m_summaryChecksum[0x1d];
+  this->m_summaryChecksum[0x1e] = __that->m_summaryChecksum[0x1e];
+  this->m_summaryChecksum[0x1f] = __that->m_summaryChecksum[0x1f];
+  this->m_summaryChecksum[0x20] = __that->m_summaryChecksum[0x20];
+  this->m_hasSummary = __that->m_hasSummary;
+  bdArray<bdObjectStoreTag>::operator=(&this->m_tags,&__that->m_tags);
+  this->m_numTags = __that->m_numTags;
+  bVar5 = (__that->m_statistics).m_statistics[1];
+  bVar6 = (__that->m_statistics).m_statistics[2];
+  bVar7 = (__that->m_statistics).m_statistics[3];
+  (this->m_statistics).m_statistics[0] = (__that->m_statistics).m_statistics[0];
   (this->m_statistics).m_statistics[1] = bVar5;
   (this->m_statistics).m_statistics[2] = bVar6;
   (this->m_statistics).m_statistics[3] = bVar7;

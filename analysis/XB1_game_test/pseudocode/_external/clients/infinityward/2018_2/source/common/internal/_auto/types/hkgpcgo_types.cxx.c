@@ -26,16 +26,15 @@ void __cdecl _dynamic_initializer_for__hkgpCgo_Config_typeRegNode__(void)
 // 14391B900  func  (<external>/clients/infinityward/2018_2/source/common/base/reflect/impl/hkbuiltinimpl.h:386)
 
 void __cdecl
-hkReflect::Detail::ExplicitWrapper<64,hkgpCgo::Config>::func
-          (void *param_1,Type *param_2,int param_3)
+hkReflect::Detail::ExplicitWrapper<64,hkgpCgo::Config>::func(void *p,Type *__formal,int num)
 
 {
   undefined4 *puVar1;
   longlong lVar2;
   
-  lVar2 = (longlong)param_3;
-  if (0 < param_3) {
-    puVar1 = (undefined4 *)((longlong)param_1 + 0x10);
+  lVar2 = (longlong)num;
+  if (0 < num) {
+    puVar1 = (undefined4 *)((longlong)p + 0x10);
     do {
       if ((undefined8 *)(puVar1 + -4) != (undefined8 *)0x0) {
         *(undefined8 *)(puVar1 + -2) = 0;
@@ -77,7 +76,7 @@ bool __thiscall hkgpCgo::Config::reflectValidate(Config *this)
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<128,hkgpCgo::Config>::func
-          (void *param_1,void *param_2,Type *param_3,int param_4)
+          (void *target,void *source,Type *__formal,int num)
 
 {
   hkPropertyBag *phVar1;
@@ -85,10 +84,10 @@ hkReflect::Detail::ExplicitWrapper<128,hkgpCgo::Config>::func
   longlong lVar2;
   longlong lVar3;
   
-  if (0 < param_4) {
-    this = (hkPropertyBag *)((longlong)param_1 + 8);
-    lVar3 = (longlong)param_2 - (longlong)param_1;
-    lVar2 = (longlong)param_4;
+  if (0 < num) {
+    this = (hkPropertyBag *)((longlong)target + 8);
+    lVar3 = (longlong)source - (longlong)target;
+    lVar2 = (longlong)num;
     do {
       phVar1 = this + -1;
       if (phVar1 != (hkPropertyBag *)0x0) {
@@ -163,17 +162,16 @@ void __cdecl _dynamic_initializer_for__hkgpCgo_Config_VertexSemantic_typeRegNode
 // 14391BB90  func  (<external>/clients/infinityward/2018_2/source/common/base/reflect/impl/hkbuiltinimpl.h:423)
 
 void __cdecl
-hkReflect::Detail::ExplicitWrapper<512,hkgpCgo::Config>::func
-          (void *param_1,Type *param_2,int param_3)
+hkReflect::Detail::ExplicitWrapper<512,hkgpCgo::Config>::func(void *p,Type *__formal,int num)
 
 {
   int iVar1;
   longlong *plVar2;
   longlong *plVar3;
   
-  iVar1 = param_3 + -1;
+  iVar1 = num + -1;
   if (-1 < iVar1) {
-    plVar2 = (longlong *)((longlong)iVar1 * 0x70 + (longlong)param_1);
+    plVar2 = (longlong *)((longlong)iVar1 * 0x70 + (longlong)p);
     plVar3 = plVar2;
     do {
       (**(code **)(*plVar3 + 8))(plVar2,0);
@@ -190,17 +188,17 @@ hkReflect::Detail::ExplicitWrapper<512,hkgpCgo::Config>::func
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<1024,hkgpCgo::Config>::func
-          (void *param_1,void *param_2,Type *param_3,int param_4)
+          (void *target,void *source,Type *__formal,int num)
 
 {
   hkPropertyBag *this;
   longlong lVar1;
   longlong lVar2;
   
-  if (0 < param_4) {
-    lVar2 = (longlong)param_2 - (longlong)param_1;
-    lVar1 = (longlong)param_4;
-    this = (hkPropertyBag *)((longlong)param_1 + 8);
+  if (0 < num) {
+    lVar2 = (longlong)source - (longlong)target;
+    lVar1 = (longlong)num;
+    this = (hkPropertyBag *)((longlong)target + 8);
     do {
       hkPropertyBag::operator=(this,(hkPropertyBag *)((longlong)this + lVar2));
       *(undefined4 *)&this[2].m_bag = *(undefined4 *)((longlong)this + lVar2 + 0x10);

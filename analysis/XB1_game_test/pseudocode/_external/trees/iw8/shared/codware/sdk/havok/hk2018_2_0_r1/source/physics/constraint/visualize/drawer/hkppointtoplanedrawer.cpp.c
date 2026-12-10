@@ -8,8 +8,9 @@
 
 void __thiscall
 hkpPointToPlaneDrawer::drawConstraint
-          (hkpPointToPlaneDrawer *this,hkpPointToPlaneConstraintData *param_1,hkTransformf *param_2,
-          hkTransformf *param_3,hkDebugDisplayHandler *param_4,ulong64 param_5,int param_6)
+          (hkpPointToPlaneDrawer *this,hkpPointToPlaneConstraintData *constraintData,
+          hkTransformf *localToWorldA,hkTransformf *localToWorldB,
+          hkDebugDisplayHandler *displayHandler,ulong64 id,int tag)
 
 {
   undefined1 auVar1 [16];
@@ -46,26 +47,27 @@ hkpPointToPlaneDrawer::drawConstraint
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStack_208;
-  hkpPrimitiveDrawer::setDisplayHandler((hkpPrimitiveDrawer *)&this->field_0xc0,param_4);
-  hkpConstraintDrawer::updateCommonParameters((hkpConstraintDrawer *)this,param_2,param_3);
+  hkpPrimitiveDrawer::setDisplayHandler((hkpPrimitiveDrawer *)&this->field_0xc0,displayHandler);
+  hkpConstraintDrawer::updateCommonParameters
+            ((hkpConstraintDrawer *)this,localToWorldA,localToWorldB);
   hkVector4f::setTransformedPos
-            ((hkVector4f *)&this->field_0x50,param_3,
-             &(param_1->m_atoms).m_transforms.m_transformB.m_translation);
+            ((hkVector4f *)&this->field_0x50,localToWorldB,
+             &(constraintData->m_atoms).m_transforms.m_transformB.m_translation);
   hkVector4f::setTransformedPos
-            ((hkVector4f *)&this->field_0x40,param_2,
-             &(param_1->m_atoms).m_transforms.m_transformA.m_translation);
-  hkpConstraintDrawer::drawPivots((hkpConstraintDrawer *)this,param_5,param_6);
-  hkpConstraintDrawer::drawBodyFrames((hkpConstraintDrawer *)this,param_5,param_6);
+            ((hkVector4f *)&this->field_0x40,localToWorldA,
+             &(constraintData->m_atoms).m_transforms.m_transformA.m_translation);
+  hkpConstraintDrawer::drawPivots((hkpConstraintDrawer *)this,id,tag);
+  hkpConstraintDrawer::drawBodyFrames((hkpConstraintDrawer *)this,id,tag);
   hkVector4f::setRotatedDir
             (&local_1a8,(hkMatrix3Impl<float> *)&this->field_0x90,
              (hkVector4f *)
-             (&(param_1->m_atoms).m_transforms.m_transformB.m_rotation.field_0x0 +
-             (longlong)(int)(((param_1->m_atoms).m_lin.m_axisIndex + 1) % 3) * 0x10));
+             (&(constraintData->m_atoms).m_transforms.m_transformB.m_rotation.field_0x0 +
+             (longlong)(int)(((constraintData->m_atoms).m_lin.m_axisIndex + 1) % 3) * 0x10));
   hkVector4f::setRotatedDir
             (&local_1b8,(hkMatrix3Impl<float> *)&this->field_0x90,
              (hkVector4f *)
-             (&(param_1->m_atoms).m_transforms.m_transformB.m_rotation.field_0x0 +
-             (longlong)(int)(((param_1->m_atoms).m_lin.m_axisIndex + 2) % 3) * 0x10));
+             (&(constraintData->m_atoms).m_transforms.m_transformB.m_rotation.field_0x0 +
+             (longlong)(int)(((constraintData->m_atoms).m_lin.m_axisIndex + 2) % 3) * 0x10));
   fVar4 = *(float *)&this->field_0x50;
   fVar5 = *(float *)&this->field_0x54;
   fVar6 = *(float *)&this->field_0x58;
@@ -125,15 +127,15 @@ hkpPointToPlaneDrawer::drawConstraint
   do {
     local_1e0 = hkColor::rgbFromFloats(fVar22,fVar22,fVar22,fVar23);
     local_1e8 = pfVar17 + 4;
-    local_1d8 = param_6;
-    (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_1c8,param_5,pfVar17);
+    local_1d8 = tag;
+    (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_1c8,id,pfVar17);
     pfVar17 = pfVar17 + 8;
     lVar20 = lVar20 + -1;
   } while (lVar20 != 0);
   local_1e0 = hkColor::rgbFromFloats(0.3,0.3,fVar22,fVar23);
   local_1e8 = (float *)&this->field_0x20;
-  local_1d8 = param_6;
-  (**(code **)(*(longlong *)param_4 + 0xb0))(param_4,local_1c8,param_5,&this->field_0x40);
+  local_1d8 = tag;
+  (**(code **)(*(longlong *)displayHandler + 0xb0))(displayHandler,local_1c8,id,&this->field_0x40);
   return;
 }
 

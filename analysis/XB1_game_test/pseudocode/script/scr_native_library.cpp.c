@@ -30,11 +30,11 @@ char * __cdecl Scr_NativeLibrary_GetModeString(void)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __cdecl Scr_NativeLibrary_GetChecksum(scrContext_t *param_1)
+uint __cdecl Scr_NativeLibrary_GetChecksum(scrContext_t *scrContext)
 
 {
-  if (param_1->m_nativeScriptLibrary != (NativeScriptLibrary *)0x0) {
-    return param_1->m_nativeScriptLibrary->checksum;
+  if (scrContext->m_nativeScriptLibrary != (NativeScriptLibrary *)0x0) {
+    return scrContext->m_nativeScriptLibrary->checksum;
   }
   return 0;
 }
@@ -49,7 +49,9 @@ uint __cdecl Scr_NativeLibrary_GetChecksum(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-char * __cdecl Scr_NativeLibrary_GetFunctionName(scrContext_t *param_1,NativeScriptFunction param_2)
+char * __cdecl
+Scr_NativeLibrary_GetFunctionName
+          (scrContext_t *scrContext,NativeScriptFunction nativeScriptFunction)
 
 {
   return (char *)0x0;
@@ -58,13 +60,13 @@ char * __cdecl Scr_NativeLibrary_GetFunctionName(scrContext_t *param_1,NativeScr
 
 // 1414637C0  Scr_NativeLibrary_CompareFuncHash  (script/scr_native_library.cpp:741)
 
-int __cdecl Scr_NativeLibrary_CompareFuncHash(void *param_1,void *param_2)
+int __cdecl Scr_NativeLibrary_CompareFuncHash(void *lhs,void *rhs)
 
 {
-  if (*(uint *)param_1 < *(uint *)param_2) {
+  if (*(uint *)lhs < *(uint *)rhs) {
     return -1;
   }
-  return (int)(*(uint *)param_2 < *(uint *)param_1);
+  return (int)(*(uint *)rhs < *(uint *)lhs);
 }
 
 
@@ -78,7 +80,7 @@ int __cdecl Scr_NativeLibrary_CompareFuncHash(void *param_1,void *param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 NativeScriptFunction __cdecl
-Scr_NativeLibrary_FindFunction(scrContext_t *param_1,char *param_2,char *param_3)
+Scr_NativeLibrary_FindFunction(scrContext_t *scrContext,char *fileName,char *name)
 
 {
   byte bVar1;
@@ -87,21 +89,21 @@ Scr_NativeLibrary_FindFunction(scrContext_t *param_1,char *param_2,char *param_3
   NativeScriptFunction NVar4;
   uint local_res8 [8];
   
-  pNVar2 = param_1->m_nativeScriptLibrary;
+  pNVar2 = scrContext->m_nativeScriptLibrary;
   if (pNVar2 != (NativeScriptLibrary *)0x0) {
     NVar4 = INVALID;
     local_res8[0] = 0;
-    bVar1 = *param_2;
+    bVar1 = *fileName;
     while (bVar1 != 0) {
-      param_2 = param_2 + 1;
+      fileName = fileName + 1;
       local_res8[0] = local_res8[0] * 0x1000193 ^ (uint)bVar1;
-      bVar1 = *param_2;
+      bVar1 = *fileName;
     }
-    bVar1 = *param_3;
+    bVar1 = *name;
     while (bVar1 != 0) {
-      param_3 = param_3 + 1;
+      name = name + 1;
       local_res8[0] = local_res8[0] * 0x1000193 ^ (uint)bVar1;
-      bVar1 = *param_3;
+      bVar1 = *name;
     }
     pvVar3 = bsearch(local_res8,pNVar2->functionHash,(longlong)pNVar2->functionHashCount,8,
                      Scr_NativeLibrary_CompareFuncHash);

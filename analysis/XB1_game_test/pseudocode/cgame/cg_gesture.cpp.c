@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -149,12 +149,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
 void __cdecl
-XAnimSetStructGameParameterByIndex<centity_t>(DObj *param_1,ushort param_2,centity_t *param_3)
+XAnimSetStructGameParameterByIndex<centity_t>
+          (DObj *obj,ushort parameterIndex,centity_t *structurePointer)
 
 {
   XAnimSetStructGameParameterByIndex
-            (param_1,param_2,XAnimGameStructTypeDeclaration<centity_t>::ms_typeInfo->typeID,param_3)
-  ;
+            (obj,parameterIndex,XAnimGameStructTypeDeclaration<centity_t>::ms_typeInfo->typeID,
+             structurePointer);
   return;
 }
 
@@ -267,20 +268,20 @@ void __cdecl XAnimRegisterGameStructType<centity_t>(void)
 
 // 141CD9B60  CG_Gesture_Normalize  (cgame/cg_gesture.cpp:209)
 
-float __cdecl CG_Gesture_Normalize(float param_1,float param_2,float param_3)
+float __cdecl CG_Gesture_Normalize(float value,float min,float max)
 
 {
-  if (param_3 < param_2) {
+  if (max < min) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xd2,
                        ASSERT_TYPE_ASSERT,"(min <= max)","%s");
   }
-  if (param_2 <= param_1) {
-    if (param_3 < param_1) {
+  if (min <= value) {
+    if (max < value) {
       return 1.0;
     }
-    if (param_2 != param_3) {
-      return (param_1 - param_2) / (param_3 - param_2);
+    if (min != max) {
+      return (value - min) / (max - min);
     }
   }
   return 0.0;
@@ -315,25 +316,25 @@ float __cdecl CG_Gesture_Normalize(float param_1,float param_2,float param_3)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 GestureSlotInfo * __cdecl
-CG_Gesture_GetInfo(LocalClientNum_t param_1,uint param_2,PlayerHandIndex param_3)
+CG_Gesture_GetInfo(LocalClientNum_t localClientNum,uint slot,PlayerHandIndex hand)
 
 {
   cg_t *pcVar1;
   
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xe9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  if (WEAPON_HAND_LEFT < param_3) {
+  if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                        "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  return (pcVar1->gestureInfo).gestures[param_2] + (int)param_3;
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  return (pcVar1->gestureInfo).gestures[slot] + (int)hand;
 }
 
 
@@ -542,23 +543,23 @@ void __cdecl CG_Gesture_Init(void)
 
 /* WARNING: Enum "weapAnimFiles_t": Some values do not have unique names */
 
-GestureAnimSlotInfo * __cdecl CG_Gesture_GetAnimMappingInfo(uint param_1,uint param_2)
+GestureAnimSlotInfo * __cdecl CG_Gesture_GetAnimMappingInfo(uint gestureSlot,uint mappingIndex)
 
 {
-  if (1 < param_1) {
+  if (1 < gestureSlot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x14b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( gestureSlot ) < (unsigned)( 2 )",
                        "gestureSlot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  if (0x15 < param_2) {
+  if (0x15 < mappingIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x14c,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( mappingIndex ) < (unsigned)( NUM_BLEND_TREE_MAPPINGS )",
                        "mappingIndex doesn\'t index NUM_BLEND_TREE_MAPPINGS\n\t%i not in [0, %i)");
   }
-  return s_animSlotMappings[param_1] + param_2;
+  return s_animSlotMappings[gestureSlot] + mappingIndex;
 }
 
 
@@ -566,12 +567,12 @@ GestureAnimSlotInfo * __cdecl CG_Gesture_GetAnimMappingInfo(uint param_1,uint pa
 
 /* WARNING: Enum "weapAnimFiles_t": Some values do not have unique names */
 
-weapAnimFiles_t __cdecl CG_Gesture_GetAnimParentIndex(uint param_1,uint param_2)
+weapAnimFiles_t __cdecl CG_Gesture_GetAnimParentIndex(uint gestureSlot,uint mappingIndex)
 
 {
   GestureAnimSlotInfo *pGVar1;
   
-  pGVar1 = CG_Gesture_GetAnimMappingInfo(param_1,param_2);
+  pGVar1 = CG_Gesture_GetAnimMappingInfo(gestureSlot,mappingIndex);
   if (pGVar1 == (GestureAnimSlotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x154,
@@ -585,12 +586,12 @@ weapAnimFiles_t __cdecl CG_Gesture_GetAnimParentIndex(uint param_1,uint param_2)
 
 /* WARNING: Enum "weapAnimFiles_t": Some values do not have unique names */
 
-weapAnimFiles_t __cdecl CG_Gesture_GetAnimChildIndex(uint param_1,uint param_2)
+weapAnimFiles_t __cdecl CG_Gesture_GetAnimChildIndex(uint gestureSlot,uint mappingIndex)
 
 {
   GestureAnimSlotInfo *pGVar1;
   
-  pGVar1 = CG_Gesture_GetAnimMappingInfo(param_1,param_2);
+  pGVar1 = CG_Gesture_GetAnimMappingInfo(gestureSlot,mappingIndex);
   if (pGVar1 == (GestureAnimSlotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x15c,
@@ -613,27 +614,27 @@ weapAnimFiles_t __cdecl CG_Gesture_GetAnimChildIndex(uint param_1,uint param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __cdecl
-CG_Gesture_ValidateTargetEntity(LocalClientNum_t param_1,playerState_s *param_2,uint param_3)
+CG_Gesture_ValidateTargetEntity(LocalClientNum_t localClientNum,playerState_s *ps,uint slot)
 
 {
-  int iVar1;
-  centity_t *pcVar2;
+  int entityIndex;
+  centity_t *pcVar1;
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x16a,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (1 < param_3) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x16b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  iVar1 = BG_Gesture_GetTargetEntity(param_2,param_3);
-  if (iVar1 != 0x7ff) {
-    pcVar2 = CG_GetEntity(param_1,iVar1);
-    return (bool)((byte)pcVar2->flags & 1);
+  entityIndex = BG_Gesture_GetTargetEntity(ps,slot);
+  if (entityIndex != 0x7ff) {
+    pcVar1 = CG_GetEntity(localClientNum,entityIndex);
+    return (bool)((byte)pcVar1->flags & 1);
   }
   return false;
 }
@@ -641,41 +642,40 @@ CG_Gesture_ValidateTargetEntity(LocalClientNum_t param_1,playerState_s *param_2,
 
 // 141CE0100  CG_Gesture_UseTargetOffsets  (cgame/cg_gesture.cpp:377)
 
-bool __cdecl CG_Gesture_UseTargetOffsets(GestureDirectionalSettings *param_1)
+bool __cdecl CG_Gesture_UseTargetOffsets(GestureDirectionalSettings *directionalSettings)
 
 {
-  if (param_1 == (GestureDirectionalSettings *)0x0) {
+  if (directionalSettings == (GestureDirectionalSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x17a,
                        ASSERT_TYPE_ASSERT,"(directionalSettings)","%s");
   }
-  return param_1->useTargetOffset;
+  return directionalSettings->useTargetOffset;
 }
 
 
 // 141CD49D0  CG_Gesture_CalcLerpRate  (cgame/cg_gesture.cpp:385)
 
-float __cdecl
-CG_Gesture_CalcLerpRate(GestureDirectionalSettings *param_1,float param_2,float param_3)
+float __cdecl CG_Gesture_CalcLerpRate(GestureDirectionalSettings *settings,float angle,float dTime)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  if (param_1->maxAngle <= param_1->widthCushionAngle) {
+  if (settings->maxAngle <= settings->widthCushionAngle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x187,
                        ASSERT_TYPE_ASSERT,"(settings->widthCushionAngle < settings->maxAngle)","%s")
     ;
   }
-  fVar2 = param_1->maxAngle;
-  fVar1 = fVar2 - param_1->widthCushionAngle;
-  fVar3 = fVar2 + param_1->widthCushionAngle;
-  if (0.001 <= param_2) {
-    if (fVar1 <= param_2) {
-      if (fVar2 <= param_2) {
-        if (fVar3 <= param_2) {
+  fVar2 = settings->maxAngle;
+  fVar1 = fVar2 - settings->widthCushionAngle;
+  fVar3 = fVar2 + settings->widthCushionAngle;
+  if (0.001 <= angle) {
+    if (fVar1 <= angle) {
+      if (fVar2 <= angle) {
+        if (fVar3 <= angle) {
           fVar2 = 0.01;
         }
         else {
@@ -685,8 +685,9 @@ CG_Gesture_CalcLerpRate(GestureDirectionalSettings *param_1,float param_2,float 
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x1a2,
                                ASSERT_TYPE_ASSERT,"(factor > 0.0f)","%s");
           }
-          fVar3 = (param_2 - param_1->maxAngle) / fVar3;
-          fVar2 = (1.0 - fVar3) * param_1->lerpAtMaxAngle + fVar3 * param_1->lerpAtMaxCushionAngle;
+          fVar3 = (angle - settings->maxAngle) / fVar3;
+          fVar2 = (1.0 - fVar3) * settings->lerpAtMaxAngle + fVar3 * settings->lerpAtMaxCushionAngle
+          ;
         }
       }
       else {
@@ -695,8 +696,8 @@ CG_Gesture_CalcLerpRate(GestureDirectionalSettings *param_1,float param_2,float 
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x19a,
                              ASSERT_TYPE_ASSERT,"(factor > 0.0f)","%s");
         }
-        fVar2 = (param_2 - fVar1) / (fVar2 - fVar1);
-        fVar2 = (1.0 - fVar2) * param_1->lerpAtMinCushionAngle + fVar2 * param_1->lerpAtMaxAngle;
+        fVar2 = (angle - fVar1) / (fVar2 - fVar1);
+        fVar2 = (1.0 - fVar2) * settings->lerpAtMinCushionAngle + fVar2 * settings->lerpAtMaxAngle;
       }
     }
     else {
@@ -705,13 +706,13 @@ CG_Gesture_CalcLerpRate(GestureDirectionalSettings *param_1,float param_2,float 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x192,
                            ASSERT_TYPE_ASSERT,"(minCushionAngle > 0.0f)","%s");
       }
-      fVar2 = (param_2 / fVar1) * param_1->lerpAtMinCushionAngle + (1.0 - param_2 / fVar1);
+      fVar2 = (angle / fVar1) * settings->lerpAtMinCushionAngle + (1.0 - angle / fVar1);
     }
   }
   else {
     fVar2 = 1.0;
   }
-  fVar2 = I_fclamp(fVar2 * param_3 * 60.0,0.0,1.0);
+  fVar2 = I_fclamp(fVar2 * dTime * 60.0,0.0,1.0);
   return fVar2;
 }
 
@@ -744,23 +745,23 @@ CG_Gesture_CalcLerpRate(GestureDirectionalSettings *param_1,float param_2,float 
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Gesture_ClearMainTreeWeights(LocalClientNum_t param_1,PlayerHandIndex param_2)
+void __cdecl CG_Gesture_ClearMainTreeWeights(LocalClientNum_t localClientNum,PlayerHandIndex hand)
 
 {
   cg_t *pcVar1;
   uint uVar2;
   longlong lVar3;
   
-  lVar3 = (longlong)(int)param_2 * 0x4c;
+  lVar3 = (longlong)(int)hand * 0x4c;
   uVar2 = 0;
   do {
-    if (WEAPON_HAND_LEFT < param_2) {
+    if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xea,
                          ASSERT_TYPE_ASSERT,"(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                          "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
     }
-    pcVar1 = CG_GetLocalClientGlobals(param_1);
+    pcVar1 = CG_GetLocalClientGlobals(localClientNum);
     uVar2 = uVar2 + 1;
     *(undefined4 *)((longlong)(pcVar1->splashes + 7) + lVar3 + 4) = 0xbf800000;
     *(undefined4 *)((longlong)(pcVar1->splashes + 7) + lVar3 + 8) = 0xbf800000;
@@ -794,8 +795,8 @@ void __cdecl CG_Gesture_ClearMainTreeWeights(LocalClientNum_t param_1,PlayerHand
 
 void __cdecl
 CG_Gesture_SetWeightMainTree
-          (DObj *param_1,playerState_s *param_2,float param_3,float param_4,float param_5,
-          float param_6,bool param_7)
+          (DObj *obj,playerState_s *ps,float mainTreeWeight,float additiveAdsWeight,
+          float fingerPoseWeight,float blend,bool blendOut)
 
 {
   undefined1 auVar1 [16];
@@ -805,161 +806,161 @@ CG_Gesture_SetWeightMainTree
   bool bVar5;
   bool bVar6;
   DemeanorStateType DVar7;
-  XAnimTree *pXVar8;
-  XAnimInfo *pXVar9;
-  ushort uVar10;
-  float fVar11;
+  XAnimTree *tree;
+  XAnimInfo *pXVar8;
+  ushort uVar9;
+  float fVar10;
   undefined1 extraout_var [12];
   undefined1 extraout_var_00 [12];
   undefined1 extraout_var_01 [12];
   undefined1 in_register_00001284 [12];
   undefined1 in_register_000012c4 [12];
-  float fVar12;
+  float fVar11;
+  undefined1 auVar13 [64];
   undefined1 auVar14 [64];
   undefined1 auVar15 [64];
-  undefined1 auVar16 [64];
-  float fVar17;
+  float fVar16;
+  undefined1 auVar17 [64];
   undefined1 auVar18 [64];
-  undefined1 auVar19 [64];
-  float fVar20;
-  undefined1 auVar21 [64];
-  float fVar22;
+  float fVar19;
+  undefined1 auVar20 [64];
+  float fVar21;
+  undefined1 auVar22 [64];
   undefined1 auVar23 [64];
-  undefined1 auVar24 [64];
-  undefined1 auVar13 [16];
+  undefined1 auVar12 [16];
   
-  auVar24 = ZEXT1664(CONCAT124(in_register_000012c4,param_4));
-  auVar14 = ZEXT1664(CONCAT124(in_register_00001284,param_3));
-  if (param_1 == (DObj *)0x0) {
+  auVar23 = ZEXT1664(CONCAT124(in_register_000012c4,additiveAdsWeight));
+  auVar13 = ZEXT1664(CONCAT124(in_register_00001284,mainTreeWeight));
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x1f6,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  pXVar8 = DObjGetTree(param_1);
-  if (pXVar8 == (XAnimTree *)0x0) {
+  tree = DObjGetTree(obj);
+  if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x1f8,
                        ASSERT_TYPE_ASSERT,"(tree)","%s");
   }
-  if (pXVar8->children == 0) {
+  if (tree->children == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x1f9,
                        ASSERT_TYPE_ASSERT,"(tree->children)","%s");
   }
-  pXVar9 = GetAnimInfo(pXVar8->children);
-  pXVar9 = GetAnimInfo(pXVar9->children);
-  uVar10 = pXVar9->children;
-  if (uVar10 != 0) {
-    fVar20 = 0.001;
-    auVar21 = ZEXT464(0x3d4ccccd);
-    fVar22 = 1.0;
-    auVar23 = ZEXT464((uint)param_5);
-    auVar19 = ZEXT1264(ZEXT812(0));
+  pXVar8 = GetAnimInfo(tree->children);
+  pXVar8 = GetAnimInfo(pXVar8->children);
+  uVar9 = pXVar8->children;
+  if (uVar9 != 0) {
+    fVar19 = 0.001;
+    auVar20 = ZEXT464(0x3d4ccccd);
+    fVar21 = 1.0;
+    auVar22 = ZEXT464((uint)fingerPoseWeight);
+    auVar18 = ZEXT1264(ZEXT812(0));
     do {
-      pXVar9 = GetAnimInfo(uVar10);
-      if (pXVar9 == (XAnimInfo *)0x0) {
+      pXVar8 = GetAnimInfo(uVar9);
+      if (pXVar8 == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x245,
                            ASSERT_TYPE_ASSERT,"(info)","%s");
       }
-      if ((pXVar9->animToModel == (XAnimToXModel *)0x0) &&
-         (((pXVar9->field12_0x20).animParent.flags & 0x210) != 0)) {
+      if ((pXVar8->animToModel == (XAnimToXModel *)0x0) &&
+         (((pXVar8->field12_0x20).animParent.flags & 0x210) != 0)) {
         bVar6 = false;
       }
       else {
         bVar6 = true;
       }
-      uVar10 = pXVar9->animIndex;
-      if ((bVar6) || ((2 < (ushort)(uVar10 - 0x75) && (uVar10 != 0x78)))) {
+      uVar9 = pXVar8->animIndex;
+      if ((bVar6) || ((2 < (ushort)(uVar9 - 0x75) && (uVar9 != 0x78)))) {
         bVar3 = false;
         if (!bVar6) goto LAB_141cda847;
 LAB_141cda862:
         bVar4 = false;
         if (!bVar6) goto LAB_141cda86a;
-        uVar10 = pXVar9->animIndex;
+        uVar9 = pXVar8->animIndex;
 LAB_141cda884:
         bVar5 = false;
-        auVar15 = ZEXT1664(auVar14._0_16_);
+        auVar14 = ZEXT1664(auVar13._0_16_);
         if (bVar3) {
-          auVar15 = ZEXT1664(auVar23._0_16_);
+          auVar14 = ZEXT1664(auVar22._0_16_);
         }
       }
       else {
         bVar3 = true;
 LAB_141cda847:
-        if ((6 < (ushort)(uVar10 - 0x5d)) ||
-           (DVar7 = BG_Demeanor_GetTargetState(param_2), DVar7 != DEMEANOR_STATE_NORMAL))
+        if ((6 < (ushort)(uVar9 - 0x5d)) ||
+           (DVar7 = BG_Demeanor_GetTargetState(ps), DVar7 != DEMEANOR_STATE_NORMAL))
         goto LAB_141cda862;
         bVar4 = true;
 LAB_141cda86a:
-        uVar10 = pXVar9->animIndex;
-        if (2 < (ushort)(uVar10 - 0x1e)) goto LAB_141cda884;
+        uVar9 = pXVar8->animIndex;
+        if (2 < (ushort)(uVar9 - 0x1e)) goto LAB_141cda884;
         bVar5 = true;
-        auVar15 = ZEXT1664(auVar24._0_16_);
+        auVar14 = ZEXT1664(auVar23._0_16_);
       }
-      if ((((0x1b < uVar10) || ((0xfff803cU >> (uVar10 & 0x1f) & 1) == 0)) &&
-          (0x27 < (ushort)(uVar10 - 0x7b))) &&
+      if ((((0x1b < uVar9) || ((0xfff803cU >> (uVar9 & 0x1f) & 1) == 0)) &&
+          (0x27 < (ushort)(uVar9 - 0x7b))) &&
          (((bVar6 || (bVar3)) ||
-          ((bVar4 || ((bVar5 || ((pXVar9->field12_0x20).animParent.flags == 0)))))))) {
-        fVar11 = XAnimGetWeight(pXVar8,0,XANIM_SUBTREE_DEFAULT,(uint)uVar10);
-        auVar18 = ZEXT1664(CONCAT124(extraout_var,fVar11));
-        fVar11 = XAnimGetGoalWeight(pXVar8,0,XANIM_SUBTREE_DEFAULT,(uint)pXVar9->animIndex);
-        auVar14 = ZEXT1664(CONCAT124(extraout_var_00,fVar11));
-        fVar11 = XAnimGetGoalTime(pXVar8,0,XANIM_SUBTREE_DEFAULT,(uint)pXVar9->animIndex);
-        auVar16 = ZEXT464((uint)param_6);
-        fVar12 = auVar14._0_4_;
-        auVar13 = auVar14._0_16_;
-        fVar17 = auVar18._0_4_;
-        if (param_7) {
-          auVar1 = vcmpss_avx(auVar18._0_16_,auVar13,1);
+          ((bVar4 || ((bVar5 || ((pXVar8->field12_0x20).animParent.flags == 0)))))))) {
+        fVar10 = XAnimGetWeight(tree,0,XANIM_SUBTREE_DEFAULT,(uint)uVar9);
+        auVar17 = ZEXT1664(CONCAT124(extraout_var,fVar10));
+        fVar10 = XAnimGetGoalWeight(tree,0,XANIM_SUBTREE_DEFAULT,(uint)pXVar8->animIndex);
+        auVar13 = ZEXT1664(CONCAT124(extraout_var_00,fVar10));
+        fVar10 = XAnimGetGoalTime(tree,0,XANIM_SUBTREE_DEFAULT,(uint)pXVar8->animIndex);
+        auVar15 = ZEXT464((uint)blend);
+        fVar11 = auVar13._0_4_;
+        auVar12 = auVar13._0_16_;
+        fVar16 = auVar17._0_4_;
+        if (blendOut) {
+          auVar1 = vcmpss_avx(auVar17._0_16_,auVar12,1);
           auVar2._4_12_ = extraout_var_01;
-          auVar2._0_4_ = fVar11;
-          auVar1 = vblendvps_avx(ZEXT416((uint)param_6),auVar2,auVar1);
-          auVar13 = vminss_avx(auVar13,auVar15._0_16_);
-          auVar15 = ZEXT1664(auVar13);
+          auVar2._0_4_ = fVar10;
+          auVar1 = vblendvps_avx(ZEXT416((uint)blend),auVar2,auVar1);
+          auVar12 = vminss_avx(auVar12,auVar14._0_16_);
+          auVar14 = ZEXT1664(auVar12);
           if (bVar4) {
 LAB_141cda93f:
-            auVar16 = ZEXT1664(CONCAT124(extraout_var_01,fVar11));
+            auVar15 = ZEXT1664(CONCAT124(extraout_var_01,fVar10));
           }
-          else if ((fVar12 != auVar19._0_4_) || (fVar17 <= fVar20)) {
-            auVar16 = ZEXT464(auVar1._0_4_);
+          else if ((fVar11 != auVar18._0_4_) || (fVar16 <= fVar19)) {
+            auVar15 = ZEXT464(auVar1._0_4_);
           }
           else {
-            auVar16 = ZEXT1664(auVar21._0_16_);
+            auVar15 = ZEXT1664(auVar20._0_16_);
           }
         }
-        else if (((pXVar9->state).flags & 1) == 0) {
-          if (fVar12 == auVar19._0_4_) {
+        else if (((pXVar8->state).flags & 1) == 0) {
+          if (fVar11 == auVar18._0_4_) {
 LAB_141cda9ae:
-            auVar15 = ZEXT1664(auVar13);
+            auVar14 = ZEXT1664(auVar12);
           }
           else {
-            if (fVar12 == fVar22) {
-              if (fVar12 <= fVar17) goto LAB_141cda93f;
+            if (fVar11 == fVar21) {
+              if (fVar11 <= fVar16) goto LAB_141cda93f;
             }
-            else if (fVar12 <= fVar17) {
-              auVar13 = vmaxss_avx(auVar13,auVar15._0_16_);
-              auVar15 = ZEXT1664(auVar13);
+            else if (fVar11 <= fVar16) {
+              auVar12 = vmaxss_avx(auVar12,auVar14._0_16_);
+              auVar14 = ZEXT1664(auVar12);
               goto LAB_141cda9b2;
             }
             if (!bVar3) goto LAB_141cda93f;
-            auVar16 = ZEXT1664(auVar19._0_16_);
+            auVar15 = ZEXT1664(auVar18._0_16_);
           }
         }
         else {
-          bVar6 = XAnimInfoIsInstantWeightChange(pXVar9);
-          auVar13 = auVar14._0_16_;
-          if ((bVar6) && (auVar14._0_4_ == auVar19._0_4_)) goto LAB_141cda9ae;
+          bVar6 = XAnimInfoIsInstantWeightChange(pXVar8);
+          auVar12 = auVar13._0_16_;
+          if ((bVar6) && (auVar13._0_4_ == auVar18._0_4_)) goto LAB_141cda9ae;
         }
 LAB_141cda9b2:
-        fVar11 = XAnimGetRate(pXVar8,0,XANIM_SUBTREE_DEFAULT,(uint)pXVar9->animIndex);
-        XAnimSetGoalWeight(param_1,0,XANIM_SUBTREE_DEFAULT,(uint)pXVar9->animIndex,auVar15._0_4_,
-                           auVar16._0_4_,fVar11,0,(uint)(auVar19._0_4_ < auVar15._0_4_),0,DEFAULT,
+        fVar10 = XAnimGetRate(tree,0,XANIM_SUBTREE_DEFAULT,(uint)pXVar8->animIndex);
+        XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,(uint)pXVar8->animIndex,auVar14._0_4_,
+                           auVar15._0_4_,fVar10,0,(uint)(auVar18._0_4_ < auVar14._0_4_),0,DEFAULT,
                            (XModelNameMap *)0x0);
-        auVar14 = ZEXT464((uint)param_3);
+        auVar13 = ZEXT464((uint)mainTreeWeight);
       }
-      uVar10 = pXVar9->next;
-    } while (uVar10 != 0);
+      uVar9 = pXVar8->next;
+    } while (uVar9 != 0);
   }
   return;
 }
@@ -972,19 +973,19 @@ LAB_141cda9b2:
 
 bool __cdecl
 CG_Gesture_XAnimExists
-          (Gesture *param_1,GestureMappingInfo *param_2,PlayerHandIndex param_3,bool param_4)
+          (Gesture *gesture,GestureMappingInfo *mappingInfo,PlayerHandIndex hand,bool isDualWield)
 
 {
   GestureDirectionalAssetIndex GVar1;
   bool bVar2;
   
   bVar2 = false;
-  if (param_2 == (GestureMappingInfo *)0x0) {
+  if (mappingInfo == (GestureMappingInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x263,
                        ASSERT_TYPE_ASSERT,"(mappingInfo)","%s");
   }
-  GVar1 = param_2->assetIndex;
+  GVar1 = mappingInfo->assetIndex;
   if (GVar1 == GESTURE_ASSET_NULL) {
     bVar2 = false;
   }
@@ -996,9 +997,9 @@ CG_Gesture_XAnimExists
                          "(unsigned)( assetIndex ) < (unsigned)( GESTURE_ASSET_NUM )",
                          "assetIndex doesn\'t index GESTURE_ASSET_NUM\n\t%i not in [0, %i)");
     }
-    if ((((!param_4) || (param_3 == param_2->hand)) || (param_2->hand == NUM_WEAPON_HANDS)) ||
-       ((param_1->weaponSettings).splitAnimsAkimbo == false)) {
-      if ((param_1 == (Gesture *)0x0) || (param_1->anims[(int)GVar1] == (XAnimParts *)0x0)) {
+    if ((((!isDualWield) || (hand == mappingInfo->hand)) || (mappingInfo->hand == NUM_WEAPON_HANDS))
+       || ((gesture->weaponSettings).splitAnimsAkimbo == false)) {
+      if ((gesture == (Gesture *)0x0) || (gesture->anims[(int)GVar1] == (XAnimParts *)0x0)) {
         bVar2 = false;
       }
       else {
@@ -1016,15 +1017,15 @@ CG_Gesture_XAnimExists
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 
-bool __cdecl XAnimInfoIsInstantWeightChange(XAnimInfo *param_1)
+bool __cdecl XAnimInfoIsInstantWeightChange(XAnimInfo *info)
 
 {
-  if (param_1 == (XAnimInfo *)0x0) {
+  if (info == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x271,
                        ASSERT_TYPE_ASSERT,"(info)","%s");
   }
-  return (bool)((param_1->state).flags & 1);
+  return (bool)((info->state).flags & 1);
 }
 
 
@@ -1038,20 +1039,20 @@ bool __cdecl XAnimInfoIsInstantWeightChange(XAnimInfo *param_1)
 
 void __cdecl
 CG_Gesture_LoadXAnimFromAsset
-          (Gesture *param_1,WeaponXAnim *param_2,GestureMappingInfo *param_3,weapAnimFiles_t param_4
-          ,PlayerHandIndex param_5,bool param_6)
+          (Gesture *gesture,WeaponXAnim *pAnims,GestureMappingInfo *mappingInfo,
+          weapAnimFiles_t targetIndex,PlayerHandIndex hand,bool isDualWield)
 
 {
   GestureDirectionalAssetIndex GVar1;
   bool bVar2;
   
-  if (param_3 == (GestureMappingInfo *)0x0) {
+  if (mappingInfo == (GestureMappingInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x281,
                        ASSERT_TYPE_ASSERT,"(mappingInfo)","%s");
   }
-  GVar1 = param_3->assetIndex;
-  if (param_1 == (Gesture *)0x0) {
+  GVar1 = mappingInfo->assetIndex;
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x285,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
@@ -1063,9 +1064,9 @@ CG_Gesture_LoadXAnimFromAsset
                        "(unsigned)( assetIndex ) < (unsigned)( GESTURE_ASSET_NUM )",
                        "assetIndex doesn\'t index GESTURE_ASSET_NUM\n\t%i not in [0, %i)");
   }
-  bVar2 = CG_Gesture_XAnimExists(param_1,param_3,param_5,param_6);
+  bVar2 = CG_Gesture_XAnimExists(gesture,mappingInfo,hand,isDualWield);
   if (bVar2) {
-    BG_CreateXAnimFromParts(&param_2->xanim,param_4,param_1->anims[(int)GVar1],false);
+    BG_CreateXAnimFromParts(&pAnims->xanim,targetIndex,gesture->anims[(int)GVar1],false);
   }
   return;
 }
@@ -1078,9 +1079,9 @@ CG_Gesture_LoadXAnimFromAsset
 
 void __cdecl
 CG_Gesture_GetMainAnimMappings
-          (GestureDirectionalAssetIndex param_1,GestureDirectionalAssetIndex param_2,
-          GestureDirectionalAssetIndex param_3,GestureMappingInfo **param_4,
-          GestureMappingInfo **param_5,GestureMappingInfo **param_6)
+          (GestureDirectionalAssetIndex mainIndex,GestureDirectionalAssetIndex inIndex,
+          GestureDirectionalAssetIndex outIndex,GestureMappingInfo **outMain,
+          GestureMappingInfo **outIn,GestureMappingInfo **outOut)
 
 {
   GestureMappingInfo *pGVar1;
@@ -1089,36 +1090,36 @@ CG_Gesture_GetMainAnimMappings
   GestureDirectionalAssetIndex GVar4;
   ulonglong uVar5;
   
-  if (GESTURE_ASSET_WALK_ADDITIVE_STAIRS_DOWN < param_1) {
+  if (GESTURE_ASSET_WALK_ADDITIVE_STAIRS_DOWN < mainIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x2d8,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( mainIndex ) < (unsigned)( GESTURE_ASSET_NUM )",
                        "mainIndex doesn\'t index GESTURE_ASSET_NUM\n\t%i not in [0, %i)");
   }
-  if (GESTURE_ASSET_WALK_ADDITIVE_STAIRS_DOWN < param_2) {
+  if (GESTURE_ASSET_WALK_ADDITIVE_STAIRS_DOWN < inIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x2d9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( inIndex ) < (unsigned)( GESTURE_ASSET_NUM )",
                        "inIndex doesn\'t index GESTURE_ASSET_NUM\n\t%i not in [0, %i)");
   }
-  if (GESTURE_ASSET_WALK_ADDITIVE_STAIRS_DOWN < param_3) {
+  if (GESTURE_ASSET_WALK_ADDITIVE_STAIRS_DOWN < outIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x2da,
                        ASSERT_TYPE_ASSERT,"(unsigned)( outIndex ) < (unsigned)( GESTURE_ASSET_NUM )"
                        ,"outIndex doesn\'t index GESTURE_ASSET_NUM\n\t%i not in [0, %i)");
   }
-  if (param_4 == (GestureMappingInfo **)0x0) {
+  if (outMain == (GestureMappingInfo **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x2dc,
                        ASSERT_TYPE_ASSERT,"(outMain)","%s");
   }
-  if (param_5 == (GestureMappingInfo **)0x0) {
+  if (outIn == (GestureMappingInfo **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x2dd,
                        ASSERT_TYPE_ASSERT,"(outIn)","%s");
   }
-  if (param_6 == (GestureMappingInfo **)0x0) {
+  if (outOut == (GestureMappingInfo **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x2de,
                        ASSERT_TYPE_ASSERT,"(outOut)","%s");
@@ -1127,311 +1128,311 @@ CG_Gesture_GetMainAnimMappings
   do {
     pGVar1 = s_blendTreeMappings + uVar5;
     GVar4 = s_blendTreeMappings[uVar5].assetIndex;
-    if (param_1 == GVar4) {
-      *param_4 = pGVar1;
+    if (mainIndex == GVar4) {
+      *outMain = pGVar1;
       GVar4 = s_blendTreeMappings[uVar5].assetIndex;
     }
-    if (param_2 == GVar4) {
-      *param_5 = pGVar1;
+    if (inIndex == GVar4) {
+      *outIn = pGVar1;
       GVar4 = s_blendTreeMappings[uVar5].assetIndex;
     }
-    if (param_3 == GVar4) {
-      *param_6 = pGVar1;
+    if (outIndex == GVar4) {
+      *outOut = pGVar1;
     }
     iVar2 = (int)uVar5;
     uVar3 = iVar2 + 1;
     pGVar1 = s_blendTreeMappings + uVar3;
     GVar4 = s_blendTreeMappings[uVar3].assetIndex;
-    if (param_1 == GVar4) {
-      *param_4 = pGVar1;
+    if (mainIndex == GVar4) {
+      *outMain = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_2 == GVar4) {
-      *param_5 = pGVar1;
+    if (inIndex == GVar4) {
+      *outIn = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_3 == GVar4) {
-      *param_6 = pGVar1;
+    if (outIndex == GVar4) {
+      *outOut = pGVar1;
     }
     uVar3 = iVar2 + 2;
     pGVar1 = s_blendTreeMappings + uVar3;
     GVar4 = s_blendTreeMappings[uVar3].assetIndex;
-    if (param_1 == GVar4) {
-      *param_4 = pGVar1;
+    if (mainIndex == GVar4) {
+      *outMain = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_2 == GVar4) {
-      *param_5 = pGVar1;
+    if (inIndex == GVar4) {
+      *outIn = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_3 == GVar4) {
-      *param_6 = pGVar1;
+    if (outIndex == GVar4) {
+      *outOut = pGVar1;
     }
     uVar3 = iVar2 + 3;
     pGVar1 = s_blendTreeMappings + uVar3;
     GVar4 = s_blendTreeMappings[uVar3].assetIndex;
-    if (param_1 == GVar4) {
-      *param_4 = pGVar1;
+    if (mainIndex == GVar4) {
+      *outMain = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_2 == GVar4) {
-      *param_5 = pGVar1;
+    if (inIndex == GVar4) {
+      *outIn = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_3 == GVar4) {
-      *param_6 = pGVar1;
+    if (outIndex == GVar4) {
+      *outOut = pGVar1;
     }
     uVar3 = iVar2 + 4;
     pGVar1 = s_blendTreeMappings + uVar3;
     GVar4 = s_blendTreeMappings[uVar3].assetIndex;
-    if (param_1 == GVar4) {
-      *param_4 = pGVar1;
+    if (mainIndex == GVar4) {
+      *outMain = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_2 == GVar4) {
-      *param_5 = pGVar1;
+    if (inIndex == GVar4) {
+      *outIn = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_3 == GVar4) {
-      *param_6 = pGVar1;
+    if (outIndex == GVar4) {
+      *outOut = pGVar1;
     }
     uVar3 = iVar2 + 5;
     pGVar1 = s_blendTreeMappings + uVar3;
     GVar4 = s_blendTreeMappings[uVar3].assetIndex;
-    if (param_1 == GVar4) {
-      *param_4 = pGVar1;
+    if (mainIndex == GVar4) {
+      *outMain = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_2 == GVar4) {
-      *param_5 = pGVar1;
+    if (inIndex == GVar4) {
+      *outIn = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_3 == GVar4) {
-      *param_6 = pGVar1;
+    if (outIndex == GVar4) {
+      *outOut = pGVar1;
     }
     uVar3 = iVar2 + 6;
     pGVar1 = s_blendTreeMappings + uVar3;
     GVar4 = s_blendTreeMappings[uVar3].assetIndex;
-    if (param_1 == GVar4) {
-      *param_4 = pGVar1;
+    if (mainIndex == GVar4) {
+      *outMain = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_2 == GVar4) {
-      *param_5 = pGVar1;
+    if (inIndex == GVar4) {
+      *outIn = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_3 == GVar4) {
-      *param_6 = pGVar1;
+    if (outIndex == GVar4) {
+      *outOut = pGVar1;
     }
     uVar3 = iVar2 + 7;
     pGVar1 = s_blendTreeMappings + uVar3;
     GVar4 = s_blendTreeMappings[uVar3].assetIndex;
-    if (param_1 == GVar4) {
-      *param_4 = pGVar1;
+    if (mainIndex == GVar4) {
+      *outMain = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_2 == GVar4) {
-      *param_5 = pGVar1;
+    if (inIndex == GVar4) {
+      *outIn = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_3 == GVar4) {
-      *param_6 = pGVar1;
+    if (outIndex == GVar4) {
+      *outOut = pGVar1;
     }
     uVar3 = iVar2 + 8;
     pGVar1 = s_blendTreeMappings + uVar3;
     GVar4 = s_blendTreeMappings[uVar3].assetIndex;
-    if (param_1 == GVar4) {
-      *param_4 = pGVar1;
+    if (mainIndex == GVar4) {
+      *outMain = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_2 == GVar4) {
-      *param_5 = pGVar1;
+    if (inIndex == GVar4) {
+      *outIn = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_3 == GVar4) {
-      *param_6 = pGVar1;
+    if (outIndex == GVar4) {
+      *outOut = pGVar1;
     }
     uVar3 = iVar2 + 9;
     pGVar1 = s_blendTreeMappings + uVar3;
     GVar4 = s_blendTreeMappings[uVar3].assetIndex;
-    if (param_1 == GVar4) {
-      *param_4 = pGVar1;
+    if (mainIndex == GVar4) {
+      *outMain = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_2 == GVar4) {
-      *param_5 = pGVar1;
+    if (inIndex == GVar4) {
+      *outIn = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_3 == GVar4) {
-      *param_6 = pGVar1;
+    if (outIndex == GVar4) {
+      *outOut = pGVar1;
     }
     uVar3 = iVar2 + 10;
     pGVar1 = s_blendTreeMappings + uVar3;
     GVar4 = s_blendTreeMappings[uVar3].assetIndex;
-    if (param_1 == GVar4) {
-      *param_4 = pGVar1;
+    if (mainIndex == GVar4) {
+      *outMain = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_2 == GVar4) {
-      *param_5 = pGVar1;
+    if (inIndex == GVar4) {
+      *outIn = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_3 == GVar4) {
-      *param_6 = pGVar1;
+    if (outIndex == GVar4) {
+      *outOut = pGVar1;
     }
     uVar3 = iVar2 + 0xb;
     pGVar1 = s_blendTreeMappings + uVar3;
     GVar4 = s_blendTreeMappings[uVar3].assetIndex;
-    if (param_1 == GVar4) {
-      *param_4 = pGVar1;
+    if (mainIndex == GVar4) {
+      *outMain = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_2 == GVar4) {
-      *param_5 = pGVar1;
+    if (inIndex == GVar4) {
+      *outIn = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_3 == GVar4) {
-      *param_6 = pGVar1;
+    if (outIndex == GVar4) {
+      *outOut = pGVar1;
     }
     uVar3 = iVar2 + 0xc;
     pGVar1 = s_blendTreeMappings + uVar3;
     GVar4 = s_blendTreeMappings[uVar3].assetIndex;
-    if (param_1 == GVar4) {
-      *param_4 = pGVar1;
+    if (mainIndex == GVar4) {
+      *outMain = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_2 == GVar4) {
-      *param_5 = pGVar1;
+    if (inIndex == GVar4) {
+      *outIn = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_3 == GVar4) {
-      *param_6 = pGVar1;
+    if (outIndex == GVar4) {
+      *outOut = pGVar1;
     }
     uVar3 = iVar2 + 0xd;
     pGVar1 = s_blendTreeMappings + uVar3;
     GVar4 = s_blendTreeMappings[uVar3].assetIndex;
-    if (param_1 == GVar4) {
-      *param_4 = pGVar1;
+    if (mainIndex == GVar4) {
+      *outMain = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_2 == GVar4) {
-      *param_5 = pGVar1;
+    if (inIndex == GVar4) {
+      *outIn = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_3 == GVar4) {
-      *param_6 = pGVar1;
+    if (outIndex == GVar4) {
+      *outOut = pGVar1;
     }
     uVar3 = iVar2 + 0xe;
     pGVar1 = s_blendTreeMappings + uVar3;
     GVar4 = s_blendTreeMappings[uVar3].assetIndex;
-    if (param_1 == GVar4) {
-      *param_4 = pGVar1;
+    if (mainIndex == GVar4) {
+      *outMain = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_2 == GVar4) {
-      *param_5 = pGVar1;
+    if (inIndex == GVar4) {
+      *outIn = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_3 == GVar4) {
-      *param_6 = pGVar1;
+    if (outIndex == GVar4) {
+      *outOut = pGVar1;
     }
     uVar3 = iVar2 + 0xf;
     pGVar1 = s_blendTreeMappings + uVar3;
     GVar4 = s_blendTreeMappings[uVar3].assetIndex;
-    if (param_1 == GVar4) {
-      *param_4 = pGVar1;
+    if (mainIndex == GVar4) {
+      *outMain = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_2 == GVar4) {
-      *param_5 = pGVar1;
+    if (inIndex == GVar4) {
+      *outIn = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_3 == GVar4) {
-      *param_6 = pGVar1;
+    if (outIndex == GVar4) {
+      *outOut = pGVar1;
     }
     uVar3 = iVar2 + 0x10;
     pGVar1 = s_blendTreeMappings + uVar3;
     GVar4 = s_blendTreeMappings[uVar3].assetIndex;
-    if (param_1 == GVar4) {
-      *param_4 = pGVar1;
+    if (mainIndex == GVar4) {
+      *outMain = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_2 == GVar4) {
-      *param_5 = pGVar1;
+    if (inIndex == GVar4) {
+      *outIn = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_3 == GVar4) {
-      *param_6 = pGVar1;
+    if (outIndex == GVar4) {
+      *outOut = pGVar1;
     }
     uVar3 = iVar2 + 0x11;
     pGVar1 = s_blendTreeMappings + uVar3;
     GVar4 = s_blendTreeMappings[uVar3].assetIndex;
-    if (param_1 == GVar4) {
-      *param_4 = pGVar1;
+    if (mainIndex == GVar4) {
+      *outMain = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_2 == GVar4) {
-      *param_5 = pGVar1;
+    if (inIndex == GVar4) {
+      *outIn = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_3 == GVar4) {
-      *param_6 = pGVar1;
+    if (outIndex == GVar4) {
+      *outOut = pGVar1;
     }
     uVar3 = iVar2 + 0x12;
     pGVar1 = s_blendTreeMappings + uVar3;
     GVar4 = s_blendTreeMappings[uVar3].assetIndex;
-    if (param_1 == GVar4) {
-      *param_4 = pGVar1;
+    if (mainIndex == GVar4) {
+      *outMain = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_2 == GVar4) {
-      *param_5 = pGVar1;
+    if (inIndex == GVar4) {
+      *outIn = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_3 == GVar4) {
-      *param_6 = pGVar1;
+    if (outIndex == GVar4) {
+      *outOut = pGVar1;
     }
     uVar3 = iVar2 + 0x13;
     pGVar1 = s_blendTreeMappings + uVar3;
     GVar4 = s_blendTreeMappings[uVar3].assetIndex;
-    if (param_1 == GVar4) {
-      *param_4 = pGVar1;
+    if (mainIndex == GVar4) {
+      *outMain = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_2 == GVar4) {
-      *param_5 = pGVar1;
+    if (inIndex == GVar4) {
+      *outIn = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_3 == GVar4) {
-      *param_6 = pGVar1;
+    if (outIndex == GVar4) {
+      *outOut = pGVar1;
     }
     uVar3 = iVar2 + 0x14;
     pGVar1 = s_blendTreeMappings + uVar3;
     GVar4 = s_blendTreeMappings[uVar3].assetIndex;
-    if (param_1 == GVar4) {
-      *param_4 = pGVar1;
+    if (mainIndex == GVar4) {
+      *outMain = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_2 == GVar4) {
-      *param_5 = pGVar1;
+    if (inIndex == GVar4) {
+      *outIn = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_3 == GVar4) {
-      *param_6 = pGVar1;
+    if (outIndex == GVar4) {
+      *outOut = pGVar1;
     }
     uVar3 = iVar2 + 0x15;
     pGVar1 = s_blendTreeMappings + uVar3;
     GVar4 = s_blendTreeMappings[uVar3].assetIndex;
-    if (param_1 == GVar4) {
-      *param_4 = pGVar1;
+    if (mainIndex == GVar4) {
+      *outMain = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_2 == GVar4) {
-      *param_5 = pGVar1;
+    if (inIndex == GVar4) {
+      *outIn = pGVar1;
       GVar4 = s_blendTreeMappings[uVar3].assetIndex;
     }
-    if (param_3 == GVar4) {
-      *param_6 = pGVar1;
+    if (outIndex == GVar4) {
+      *outOut = pGVar1;
     }
     uVar5 = (ulonglong)(iVar2 + 0x16U);
   } while (iVar2 + 0x16U < 0x16);
@@ -1447,65 +1448,65 @@ CG_Gesture_GetMainAnimMappings
 
 bool __cdecl
 CG_Gesture_GetAnimationSlot
-          (Gesture *param_1,uint param_2,PlayerHandIndex param_3,bool param_4,
-          GestureDirectionalAssetIndex param_5,bool param_6,weapAnimFiles_t *param_7)
+          (Gesture *gesture,uint slot,PlayerHandIndex hand,bool isDualWield,
+          GestureDirectionalAssetIndex assetIndex,bool returnOverlay,weapAnimFiles_t *outIndex)
 
 {
   GestureDirectionalAssetIndex GVar1;
   GestureNodeType GVar2;
   GestureAnimSlotInfo *pGVar3;
-  uint uVar4;
-  GestureDirectionalAssetIndex *pGVar5;
-  bool bVar6;
+  uint mappingIndex;
+  GestureDirectionalAssetIndex *pGVar4;
+  bool bVar5;
   
-  if (param_1 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x2fb,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  if (param_7 == (weapAnimFiles_t *)0x0) {
+  if (outIndex == (weapAnimFiles_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x2fc,
                        ASSERT_TYPE_ASSERT,"(outIndex)","%s");
   }
-  uVar4 = 0;
-  *param_7 = WEAP_ANIM_ROOT;
-  if (GESTURE_ASSET_WALK_ADDITIVE_STAIRS_DOWN < param_5) {
+  mappingIndex = 0;
+  *outIndex = WEAP_ANIM_ROOT;
+  if (GESTURE_ASSET_WALK_ADDITIVE_STAIRS_DOWN < assetIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x2ff,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( assetIndex ) < (unsigned)( GESTURE_ASSET_NUM )",
                        "assetIndex doesn\'t index GESTURE_ASSET_NUM\n\t%i not in [0, %i)");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x300,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  pGVar5 = &s_blendTreeMappings[0].assetIndex;
+  pGVar4 = &s_blendTreeMappings[0].assetIndex;
   do {
-    GVar1 = *pGVar5;
-    if (GVar1 == param_5) {
-      GVar2 = pGVar5[1];
+    GVar1 = *pGVar4;
+    if (GVar1 == assetIndex) {
+      GVar2 = pGVar4[1];
       if (GVar2 == GESTURE_NODE_TYPE_ADDITIVE_DIRECTIONAL_BLEND) {
-        bVar6 = param_1->type == GESTURE_TYPE_DIRECTIONAL;
+        bVar5 = gesture->type == GESTURE_TYPE_DIRECTIONAL;
       }
       else if (GVar2 == GESTURE_NODE_TYPE_ADDITIVE_LOOK_AROUND) {
-        bVar6 = param_1->type == GESTURE_TYPE_LOOK_AROUND;
+        bVar5 = gesture->type == GESTURE_TYPE_LOOK_AROUND;
       }
       else if (GVar2 == GESTURE_NODE_TYPE_IK_TARGET) {
-        bVar6 = param_1->type == GESTURE_TYPE_IK_TARGET;
+        bVar5 = gesture->type == GESTURE_TYPE_IK_TARGET;
       }
       else {
-        bVar6 = GVar2 == GESTURE_NODE_TYPE_RELATIVE_ROOT;
+        bVar5 = GVar2 == GESTURE_NODE_TYPE_RELATIVE_ROOT;
       }
-      if (bVar6) {
+      if (bVar5) {
 LAB_141cd83a0:
-        pGVar3 = CG_Gesture_GetAnimMappingInfo(param_2,uVar4);
-        if (!param_6) {
+        pGVar3 = CG_Gesture_GetAnimMappingInfo(slot,mappingIndex);
+        if (!returnOverlay) {
           if (pGVar3 != (GestureAnimSlotInfo *)0x0) {
-            *param_7 = pGVar3->childIndex;
+            *outIndex = pGVar3->childIndex;
             return true;
           }
                     /* WARNING: Subroutine does not return */
@@ -1513,7 +1514,7 @@ LAB_141cd83a0:
                              ASSERT_TYPE_ASSERT,"(mapping)","%s");
         }
         if (pGVar3 != (GestureAnimSlotInfo *)0x0) {
-          *param_7 = pGVar3->parentIndex;
+          *outIndex = pGVar3->parentIndex;
           return true;
         }
                     /* WARNING: Subroutine does not return */
@@ -1528,15 +1529,15 @@ LAB_141cd83a0:
                              "(unsigned)( assetIndex ) < (unsigned)( GESTURE_ASSET_NUM )",
                              "assetIndex doesn\'t index GESTURE_ASSET_NUM\n\t%i not in [0, %i)");
         }
-        if (((((!param_4) || (param_3 == pGVar5[2])) || (pGVar5[2] == NUM_WEAPON_HANDS)) ||
-            ((param_1->weaponSettings).splitAnimsAkimbo == false)) &&
-           ((param_1 != (Gesture *)0x0 && (param_1->anims[(int)GVar1] != (XAnimParts *)0x0))))
+        if (((((!isDualWield) || (hand == pGVar4[2])) || (pGVar4[2] == NUM_WEAPON_HANDS)) ||
+            ((gesture->weaponSettings).splitAnimsAkimbo == false)) &&
+           ((gesture != (Gesture *)0x0 && (gesture->anims[(int)GVar1] != (XAnimParts *)0x0))))
         goto LAB_141cd83a0;
       }
     }
-    uVar4 = uVar4 + 1;
-    pGVar5 = pGVar5 + 6;
-    if (0x15 < uVar4) {
+    mappingIndex = mappingIndex + 1;
+    pGVar4 = pGVar4 + 6;
+    if (0x15 < mappingIndex) {
       return false;
     }
   } while( true );
@@ -1555,26 +1556,26 @@ LAB_141cd83a0:
 
 bool __cdecl
 CG_Gesture_IsEnabled
-          (LocalClientNum_t param_1,playerState_s *param_2,uint param_3,PlayerHandIndex param_4)
+          (LocalClientNum_t localClientNum,playerState_s *ps,uint slot,PlayerHandIndex hand)
 
 {
   dvar_t *pdVar1;
   GestureStateType GVar2;
   GestureSlotInfo *pGVar3;
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x31c,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (1 < param_3) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x31d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  pGVar3 = CG_Gesture_GetInfo(param_1,param_3,param_4);
-  GVar2 = BG_Gesture_GetState(param_2,param_3);
+  pGVar3 = CG_Gesture_GetInfo(localClientNum,slot,hand);
+  GVar2 = BG_Gesture_GetState(ps,slot);
   pdVar1 = DCONST_DVARBOOL_viewmodelGestures;
   if (GVar2 == GESTURE_STATE_OFF) {
     if (pGVar3->animState == GESTURE_ANIM_STATE_OFF) {
@@ -1609,29 +1610,29 @@ CG_Gesture_IsEnabled
 
 void __cdecl
 CG_Gesture_Initialize
-          (LocalClientNum_t param_1,playerState_s *param_2,uint param_3,PlayerHandIndex param_4)
+          (LocalClientNum_t localClientNum,playerState_s *ps,uint slot,PlayerHandIndex hand)
 
 {
   GestureSlotInfo *pGVar1;
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x334,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (1 < param_3) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x335,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  if (WEAPON_HAND_LEFT < param_4) {
+  if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x336,
                        ASSERT_TYPE_ASSERT,"(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                        "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  pGVar1 = CG_Gesture_GetInfo(param_1,param_3,param_4);
+  pGVar1 = CG_Gesture_GetInfo(localClientNum,slot,hand);
   pGVar1->isInitialized = true;
   pGVar1->outStartTime = -1.0;
   pGVar1->outEndTime = -1.0;
@@ -1641,7 +1642,7 @@ CG_Gesture_Initialize
   pGVar1->animTime = 0.0;
   pGVar1->animTimeNormalized = 0.0;
   pGVar1->isJumpTimeBlendActive = false;
-  pGVar1->lastGesture = (param_2->gestureState).gestures[param_3].index;
+  pGVar1->lastGesture = (ps->gestureState).gestures[slot].index;
   pGVar1->mainAnim = WEAP_ANIM_ROOT;
   pGVar1->jumpTimeStartTime = -1.0;
   pGVar1->jumpTimeEndTime = -1.0;
@@ -1656,24 +1657,24 @@ CG_Gesture_Initialize
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "weapAnimFiles_t": Some values do not have unique names */
 
-void __cdecl CG_Gesture_Shutdown(LocalClientNum_t param_1,uint param_2,PlayerHandIndex param_3)
+void __cdecl CG_Gesture_Shutdown(LocalClientNum_t localClientNum,uint slot,PlayerHandIndex hand)
 
 {
   GestureSlotInfo *pGVar1;
   
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x34d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  if (WEAPON_HAND_LEFT < param_3) {
+  if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x34e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                        "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  pGVar1 = CG_Gesture_GetInfo(param_1,param_2,param_3);
+  pGVar1 = CG_Gesture_GetInfo(localClientNum,slot,hand);
   pGVar1->rebuildTree = true;
   pGVar1->isInitialized = false;
   pGVar1->lastEndTime = 0;
@@ -1703,26 +1704,26 @@ void __cdecl CG_Gesture_Shutdown(LocalClientNum_t param_1,uint param_2,PlayerHan
 /* WARNING: Enum "PlayerHandIndex": Some values do not have unique names */
 /* WARNING: Enum "weapAnimFiles_t": Some values do not have unique names */
 
-void __cdecl CG_Gesture_ShutdownSlots(LocalClientNum_t param_1,PlayerHandIndex param_2)
+void __cdecl CG_Gesture_ShutdownSlots(LocalClientNum_t localClientNum,PlayerHandIndex hand)
 
 {
   GestureSlotInfo *pGVar1;
-  uint uVar2;
+  uint slot;
   
-  if (WEAPON_HAND_LEFT < param_2) {
+  if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x36a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                        "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  uVar2 = 0;
+  slot = 0;
   do {
-    pGVar1 = CG_Gesture_GetInfo(param_1,uVar2,param_2);
+    pGVar1 = CG_Gesture_GetInfo(localClientNum,slot,hand);
     if (pGVar1->animState != GESTURE_ANIM_STATE_OFF) {
-      CG_Gesture_Shutdown(param_1,uVar2,param_2);
+      CG_Gesture_Shutdown(localClientNum,slot,hand);
     }
-    uVar2 = uVar2 + 1;
-  } while (uVar2 < 2);
+    slot = slot + 1;
+  } while (slot < 2);
   return;
 }
 
@@ -1756,7 +1757,7 @@ void __cdecl CG_Gesture_ShutdownSlots(LocalClientNum_t param_1,PlayerHandIndex p
 
 bool __cdecl
 CG_Gesture_ShouldShutDown
-          (LocalClientNum_t param_1,playerState_s *param_2,uint param_3,PlayerHandIndex param_4)
+          (LocalClientNum_t localClientNum,playerState_s *ps,uint slot,PlayerHandIndex hand)
 
 {
   snapshot_t *psVar1;
@@ -1767,27 +1768,27 @@ CG_Gesture_ShouldShutDown
   GestureSlotInfo *pGVar6;
   Gesture *pGVar7;
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x379,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (1 < param_3) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x37a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  if (WEAPON_HAND_LEFT < param_4) {
+  if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x37b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                        "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  pGVar6 = CG_Gesture_GetInfo(param_1,param_3,param_4);
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+  pGVar6 = CG_Gesture_GetInfo(localClientNum,slot,hand);
   psVar1 = pcVar5->nextSnap;
-  GVar4 = BG_Gesture_GetState(param_2,param_3);
+  GVar4 = BG_Gesture_GetState(ps,slot);
   if ((GVar4 == GESTURE_STATE_OFF) && (pGVar6->animState != GESTURE_ANIM_STATE_OFF)) {
     bVar2 = true;
   }
@@ -1801,10 +1802,10 @@ CG_Gesture_ShouldShutDown
     bVar3 = true;
   }
   if (((!bVar2) || (!bVar3)) &&
-     (pGVar7 = BG_Gesture_GetCurrentAsset(param_2,param_3), pGVar7 != (Gesture *)0x0)) {
+     (pGVar7 = BG_Gesture_GetCurrentAsset(ps,slot), pGVar7 != (Gesture *)0x0)) {
     return false;
   }
-  CG_Gesture_Shutdown(param_1,param_3,param_4);
+  CG_Gesture_Shutdown(localClientNum,slot,hand);
   return true;
 }
 
@@ -1817,63 +1818,63 @@ CG_Gesture_ShouldShutDown
 
 float __cdecl
 CG_Gesture_GetAnimTimeArchived
-          (LocalClientNum_t param_1,uint param_2,PlayerHandIndex param_3,Gesture *param_4)
+          (LocalClientNum_t localClientNum,uint slot,PlayerHandIndex hand,Gesture *gesture)
 
 {
   GestureAnimationState GVar1;
   GestureSlotInfo *pGVar2;
   GestureAnimationSettings *pGVar3;
+  float val;
   float fVar4;
-  float fVar5;
-  float fVar6;
+  float max;
   float _Y;
   
-  if (param_4 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x39b,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x39c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  if (WEAPON_HAND_LEFT < param_3) {
+  if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x39d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                        "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  pGVar2 = CG_Gesture_GetInfo(param_1,param_2,param_3);
+  pGVar2 = CG_Gesture_GetInfo(localClientNum,slot,hand);
   GVar1 = pGVar2->animState;
-  pGVar3 = BG_Gesture_GetAnimationSettings(param_4);
-  fVar5 = pGVar2->animTime * 1000.0;
-  fVar4 = 0.0;
+  pGVar3 = BG_Gesture_GetAnimationSettings(gesture);
+  fVar4 = pGVar2->animTime * 1000.0;
+  val = 0.0;
   if (pGVar3->hasTransitions == false) {
-    fVar6 = (float)pGVar3->animationLength;
+    max = (float)pGVar3->animationLength;
   }
   else {
-    fVar6 = (float)pGVar3->inAnimLength;
+    max = (float)pGVar3->inAnimLength;
     _Y = (float)pGVar3->mainAnimLength;
     if (GVar1 != GESTURE_ANIM_STATE_IN) {
       if (GVar1 == GESTURE_ANIM_STATE_PLAYING) {
-        fVar5 = fVar5 - fVar6;
-        fVar6 = _Y;
-        fVar5 = fmodf(fVar5,_Y);
+        fVar4 = fVar4 - max;
+        max = _Y;
+        fVar4 = fmodf(fVar4,_Y);
       }
       else {
         if (GVar1 != GESTURE_ANIM_STATE_OUT) goto LAB_141cd7c09;
-        fVar5 = fVar5 - fVar6;
-        fVar6 = (float)pGVar3->outAnimLength;
-        fVar5 = fmodf(fVar5 - _Y,(float)pGVar3->outAnimLength);
+        fVar4 = fVar4 - max;
+        max = (float)pGVar3->outAnimLength;
+        fVar4 = fmodf(fVar4 - _Y,(float)pGVar3->outAnimLength);
       }
     }
   }
-  fVar4 = CG_Gesture_Normalize(fVar5,0.0,fVar6);
+  val = CG_Gesture_Normalize(fVar4,0.0,max);
 LAB_141cd7c09:
-  fVar5 = I_fclamp(fVar4,0.0,1.0);
-  return fVar5;
+  fVar4 = I_fclamp(val,0.0,1.0);
+  return fVar4;
 }
 
 
@@ -1890,116 +1891,116 @@ LAB_141cd7c09:
 
 void __cdecl
 CG_Gesture_GetAnimTimeFromTree
-          (LocalClientNum_t param_1,playerState_s *param_2,uint param_3,PlayerHandIndex param_4,
-          Gesture *param_5,XAnimTree *param_6,float *param_7,float *param_8)
+          (LocalClientNum_t localClientNum,playerState_s *ps,uint slot,PlayerHandIndex hand,
+          Gesture *gesture,XAnimTree *animTree,float *outTimeInSeconds,float *outNormalizedTime)
 
 {
   GestureAnimationState GVar1;
   bool bVar2;
   bool bVar3;
-  weapAnimFiles_t wVar4;
-  GestureSlotInfo *pGVar5;
-  GestureAnimationSettings *pGVar6;
+  weapAnimFiles_t animIndex;
+  GestureSlotInfo *pGVar4;
+  GestureAnimationSettings *pGVar5;
+  float fVar6;
   float fVar7;
-  float fVar8;
-  float fVar9;
+  float max;
   
-  if (param_5 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x3d2,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  if (param_6 == (XAnimTree *)0x0) {
+  if (animTree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x3d3,
                        ASSERT_TYPE_ASSERT,"(animTree)","%s");
   }
-  if (param_7 == (float *)0x0) {
+  if (outTimeInSeconds == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x3d4,
                        ASSERT_TYPE_ASSERT,"(outTimeInSeconds)","%s");
   }
-  if (param_8 == (float *)0x0) {
+  if (outNormalizedTime == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x3d5,
                        ASSERT_TYPE_ASSERT,"(outNormalizedTime)","%s");
   }
-  if (1 < param_3) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x3d6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  if (WEAPON_HAND_LEFT < param_4) {
+  if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x3d7,
                        ASSERT_TYPE_ASSERT,"(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                        "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  pGVar5 = CG_Gesture_GetInfo(param_1,param_3,param_4);
-  GVar1 = pGVar5->animState;
-  pGVar6 = BG_Gesture_GetAnimationSettings(param_5);
-  if (pGVar6 == (GestureAnimationSettings *)0x0) {
+  pGVar4 = CG_Gesture_GetInfo(localClientNum,slot,hand);
+  GVar1 = pGVar4->animState;
+  pGVar5 = BG_Gesture_GetAnimationSettings(gesture);
+  if (pGVar5 == (GestureAnimationSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x3dc,
                        ASSERT_TYPE_ASSERT,"(animSettings)","%s");
   }
-  *param_7 = -1.0;
-  *param_8 = -1.0;
-  wVar4 = pGVar5->mainAnim;
-  if (wVar4 == WEAP_ANIM_ROOT) {
+  *outTimeInSeconds = -1.0;
+  *outNormalizedTime = -1.0;
+  animIndex = pGVar4->mainAnim;
+  if (animIndex == WEAP_ANIM_ROOT) {
     return;
   }
-  if (GESTURE_TYPE_IK_TARGET < param_5->type) {
+  if (GESTURE_TYPE_IK_TARGET < gesture->type) {
     return;
   }
-  if (pGVar5->isMainAnimAdditive != false) {
-    wVar4 = XAnimGetChildAt(param_6->anims,wVar4,0);
+  if (pGVar4->isMainAnimAdditive != false) {
+    animIndex = XAnimGetChildAt(animTree->anims,animIndex,0);
   }
-  bVar2 = XAnimHasFinished(param_6,0,XANIM_SUBTREE_DEFAULT,wVar4);
+  bVar2 = XAnimHasFinished(animTree,0,XANIM_SUBTREE_DEFAULT,animIndex);
   if (bVar2) {
-    fVar8 = 0.0;
-    if ((pGVar5->cancelTransitions == false) || (pGVar5->animTimeNormalized < 0.0)) {
+    fVar7 = 0.0;
+    if ((pGVar4->cancelTransitions == false) || (pGVar4->animTimeNormalized < 0.0)) {
       bVar2 = false;
     }
     else {
       bVar2 = true;
     }
-    bVar3 = XAnimIsLooped(param_6->anims,wVar4);
+    bVar3 = XAnimIsLooped(animTree->anims,animIndex);
     if ((bVar2) || (!bVar3)) {
-      fVar7 = 1.0;
+      fVar6 = 1.0;
     }
     else {
-      fVar7 = 0.0;
+      fVar6 = 0.0;
     }
   }
   else {
-    fVar7 = XAnimGetWeight(param_6,0,XANIM_SUBTREE_DEFAULT,wVar4);
-    fVar8 = 0.0;
-    if (fVar7 == 0.0) {
+    fVar6 = XAnimGetWeight(animTree,0,XANIM_SUBTREE_DEFAULT,animIndex);
+    fVar7 = 0.0;
+    if (fVar6 == 0.0) {
       return;
     }
-    fVar7 = XAnimGetTime(param_6,0,XANIM_SUBTREE_DEFAULT,wVar4);
+    fVar6 = XAnimGetTime(animTree,0,XANIM_SUBTREE_DEFAULT,animIndex);
   }
-  fVar9 = (float)pGVar6->animationLength;
+  max = (float)pGVar5->animationLength;
   if (GVar1 == GESTURE_ANIM_STATE_IN) {
-    if (pGVar6->hasTransitions == false) goto LAB_141cd7feb;
-    fVar7 = (float)pGVar6->inAnimLength * fVar7;
+    if (pGVar5->hasTransitions == false) goto LAB_141cd7feb;
+    fVar6 = (float)pGVar5->inAnimLength * fVar6;
   }
   else if (GVar1 == GESTURE_ANIM_STATE_PLAYING) {
-    if (pGVar6->hasTransitions == false) goto LAB_141cd7feb;
-    fVar7 = (float)pGVar6->mainAnimLength * fVar7 + (float)pGVar6->inAnimLength;
+    if (pGVar5->hasTransitions == false) goto LAB_141cd7feb;
+    fVar6 = (float)pGVar5->mainAnimLength * fVar6 + (float)pGVar5->inAnimLength;
   }
   else {
-    if ((GVar1 != GESTURE_ANIM_STATE_OUT) || (pGVar6->hasTransitions == false)) goto LAB_141cd7feb;
-    fVar7 = (float)pGVar6->outAnimLength * fVar7 + (float)pGVar6->mainAnimLength +
-            (float)pGVar6->inAnimLength;
+    if ((GVar1 != GESTURE_ANIM_STATE_OUT) || (pGVar5->hasTransitions == false)) goto LAB_141cd7feb;
+    fVar6 = (float)pGVar5->outAnimLength * fVar6 + (float)pGVar5->mainAnimLength +
+            (float)pGVar5->inAnimLength;
   }
-  fVar7 = CG_Gesture_Normalize(fVar7,0.0,fVar9);
+  fVar6 = CG_Gesture_Normalize(fVar6,0.0,max);
 LAB_141cd7feb:
-  *param_8 = fVar7;
-  if (fVar8 <= fVar7) {
-    *param_7 = fVar9 * fVar7 * 0.001;
+  *outNormalizedTime = fVar6;
+  if (fVar7 <= fVar6) {
+    *outTimeInSeconds = max * fVar6 * 0.001;
   }
   return;
 }
@@ -2025,25 +2026,25 @@ LAB_141cd7feb:
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-CG_Gesture_StopAnim(DObj *param_1,XAnimTree *param_2,weapAnimFiles_t param_3,float param_4,
-                   float param_5)
+CG_Gesture_StopAnim(DObj *obj,XAnimTree *animTree,weapAnimFiles_t animIndex,float weight,
+                   float blendOut)
 
 {
   float fVar1;
-  float fVar2;
+  float rate;
   
-  fVar2 = 1.0;
-  if ((param_4 < 0.0) || (1.0 < param_4)) {
+  rate = 1.0;
+  if ((weight < 0.0) || (1.0 < weight)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x454,
                        ASSERT_TYPE_ASSERT,"(weight >= 0.0f && weight <= 1.0f)","%s");
   }
-  fVar1 = XAnimGetWeight(param_2,0,XANIM_SUBTREE_DEFAULT,param_3);
-  if ((fVar1 <= param_4) &&
-     (fVar1 = XAnimGetGoalTime(param_2,0,XANIM_SUBTREE_DEFAULT,param_3), fVar1 <= param_5)) {
+  fVar1 = XAnimGetWeight(animTree,0,XANIM_SUBTREE_DEFAULT,animIndex);
+  if ((fVar1 <= weight) &&
+     (fVar1 = XAnimGetGoalTime(animTree,0,XANIM_SUBTREE_DEFAULT,animIndex), fVar1 <= blendOut)) {
     return;
   }
-  XAnimSetGoalWeight(param_1,0,XANIM_SUBTREE_DEFAULT,param_3,param_4,param_5,fVar2,0,0,0,DEFAULT,
+  XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,animIndex,weight,blendOut,rate,0,0,0,DEFAULT,
                      (XModelNameMap *)0x0);
   return;
 }
@@ -2054,17 +2055,17 @@ CG_Gesture_StopAnim(DObj *param_1,XAnimTree *param_2,weapAnimFiles_t param_3,flo
 /* WARNING: Enum "GestureDirectionalAssetIndex": Some values do not have unique names */
 /* WARNING: Enum "PlayerHandIndex": Some values do not have unique names */
 
-char * __cdecl CG_Gesture_GetNodeName(GestureMappingInfo *param_1,uint param_2)
+char * __cdecl CG_Gesture_GetNodeName(GestureMappingInfo *mappingInfo,uint slot)
 
 {
   char *pcVar1;
   
-  if (param_1 == (GestureMappingInfo *)0x0) {
+  if (mappingInfo == (GestureMappingInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x45f,
                        ASSERT_TYPE_ASSERT,"(mappingInfo)","%s");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x460,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
@@ -2086,58 +2087,58 @@ char * __cdecl CG_Gesture_GetNodeName(GestureMappingInfo *param_1,uint param_2)
 
 void __cdecl
 CG_Gesture_Create_RelativeAnims
-          (Gesture *param_1,uint param_2,PlayerHandIndex param_3,bool param_4,uint param_5,
-          WeaponXAnim *param_6)
+          (Gesture *gesture,uint slot,PlayerHandIndex hand,bool isDualWield,uint mappingIndex,
+          WeaponXAnim *pAnims)
 
 {
-  GestureMappingInfo *pGVar1;
-  weapAnimFiles_t wVar2;
-  GestureNodeType GVar3;
-  weapAnimFiles_t wVar4;
-  GestureAnimSlotInfo *pGVar5;
-  char *pcVar6;
+  GestureMappingInfo *mappingInfo;
+  weapAnimFiles_t animIndex;
+  GestureNodeType GVar1;
+  weapAnimFiles_t targetIndex;
+  GestureAnimSlotInfo *pGVar2;
+  char *pcVar3;
   
-  if (param_6 == (WeaponXAnim *)0x0) {
+  if (pAnims == (WeaponXAnim *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x46c,
                        ASSERT_TYPE_ASSERT,"(pAnims)","%s");
   }
-  if (0x15 < param_5) {
+  if (0x15 < mappingIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x46d,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( mappingIndex ) < (unsigned)( NUM_BLEND_TREE_MAPPINGS )",
                        "mappingIndex doesn\'t index NUM_BLEND_TREE_MAPPINGS\n\t%i not in [0, %i)");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x46e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  pGVar1 = s_blendTreeMappings + param_5;
-  if (pGVar1 == (GestureMappingInfo *)0x0) {
+  mappingInfo = s_blendTreeMappings + mappingIndex;
+  if (mappingInfo == (GestureMappingInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x471,
                        ASSERT_TYPE_ASSERT,"(mappingInfo)","%s");
   }
-  pGVar5 = CG_Gesture_GetAnimMappingInfo(param_2,param_5);
-  if (pGVar5 == (GestureAnimSlotInfo *)0x0) {
+  pGVar2 = CG_Gesture_GetAnimMappingInfo(slot,mappingIndex);
+  if (pGVar2 == (GestureAnimSlotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x154,
                        ASSERT_TYPE_ASSERT,"(mapping)","%s");
   }
-  wVar2 = pGVar5->parentIndex;
-  pGVar5 = CG_Gesture_GetAnimMappingInfo(param_2,param_5);
-  if (pGVar5 == (GestureAnimSlotInfo *)0x0) {
+  animIndex = pGVar2->parentIndex;
+  pGVar2 = CG_Gesture_GetAnimMappingInfo(slot,mappingIndex);
+  if (pGVar2 == (GestureAnimSlotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x15c,
                        ASSERT_TYPE_ASSERT,"(mapping)","%s");
   }
-  GVar3 = s_blendTreeMappings[param_5].nodeType;
-  wVar4 = pGVar5->childIndex;
-  if (GVar3 == GESTURE_NODE_TYPE_RELATIVE_ROOT) {
-    if (0xb < wVar2 - NUM_WEAP_ANIM_ADDITIVE_MOVE_OFFSET) {
+  GVar1 = s_blendTreeMappings[mappingIndex].nodeType;
+  targetIndex = pGVar2->childIndex;
+  if (GVar1 == GESTURE_NODE_TYPE_RELATIVE_ROOT) {
+    if (0xb < animIndex - NUM_WEAP_ANIM_ADDITIVE_MOVE_OFFSET) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x479,
                          ASSERT_TYPE_ASSERT,
@@ -2146,7 +2147,7 @@ CG_Gesture_Create_RelativeAnims
                          "parentIndex not in [WEAP_ANIM_GESTURE_RELATIVE_START, WEAP_ANIM_GESTURE_RELATIVE_END]\n\t%i not in [%i, %i]"
                         );
     }
-    if (0xb < wVar4 - NUM_WEAP_ANIM_ADDITIVE_MOVE_OFFSET) {
+    if (0xb < targetIndex - NUM_WEAP_ANIM_ADDITIVE_MOVE_OFFSET) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x47a,
                          ASSERT_TYPE_ASSERT,
@@ -2155,14 +2156,14 @@ CG_Gesture_Create_RelativeAnims
                          "childIndex not in [WEAP_ANIM_GESTURE_RELATIVE_START, WEAP_ANIM_GESTURE_RELATIVE_END]\n\t%i not in [%i, %i]"
                         );
     }
-    pcVar6 = CG_Gesture_GetNodeName(pGVar1,param_2);
-    XAnimBlend(&param_6->xanim,wVar2,pcVar6,wVar4,3,0,COUNT,false);
+    pcVar3 = CG_Gesture_GetNodeName(mappingInfo,slot);
+    XAnimBlend(&pAnims->xanim,animIndex,pcVar3,targetIndex,3,0,COUNT,false);
   }
-  else if (GVar3 == GESTURE_NODE_TYPE_RELATIVE) {
-    CG_Gesture_LoadXAnimFromAsset(param_1,param_6,pGVar1,wVar4,param_3,param_4);
+  else if (GVar1 == GESTURE_NODE_TYPE_RELATIVE) {
+    CG_Gesture_LoadXAnimFromAsset(gesture,pAnims,mappingInfo,targetIndex,hand,isDualWield);
   }
-  else if (GVar3 == GESTURE_NODE_TYPE_IK_TARGET) {
-    if (3 < wVar2 - NUM_ADDITIVE_SKYDIVE_CHILDREN) {
+  else if (GVar1 == GESTURE_NODE_TYPE_IK_TARGET) {
+    if (3 < animIndex - NUM_ADDITIVE_SKYDIVE_CHILDREN) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x485,
                          ASSERT_TYPE_ASSERT,
@@ -2171,7 +2172,7 @@ CG_Gesture_Create_RelativeAnims
                          "parentIndex not in [WEAP_ANIM_GESTURE_IK_TARGET_1, WEAP_ANIM_GESTURE_IK_TARGET_4]\n\t%i not in [%i, %i]"
                         );
     }
-    if (3 < wVar4 - NUM_ADDITIVE_SKYDIVE_CHILDREN) {
+    if (3 < targetIndex - NUM_ADDITIVE_SKYDIVE_CHILDREN) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x486,
                          ASSERT_TYPE_ASSERT,
@@ -2180,11 +2181,12 @@ CG_Gesture_Create_RelativeAnims
                          "childIndex not in [WEAP_ANIM_GESTURE_IK_TARGET_1, WEAP_ANIM_GESTURE_IK_TARGET_4]\n\t%i not in [%i, %i]"
                         );
     }
-    pcVar6 = CG_Gesture_GetNodeName(pGVar1,param_2);
-    XAnimCustomNode(scr_const.xanim_gesture_ik_target,&param_6->xanim,wVar2,pcVar6,wVar4,1,0,COUNT,
-                    false);
-    XAnimBindGameParameterToNodeParameterByIndex(&param_6->xanim,wVar2,10,scr_const.targetPos);
-    XAnimBindGameParameterToNodeParameterByIndex(&param_6->xanim,wVar2,0xb,scr_const.targetAngles);
+    pcVar3 = CG_Gesture_GetNodeName(mappingInfo,slot);
+    XAnimCustomNode(scr_const.xanim_gesture_ik_target,&pAnims->xanim,animIndex,pcVar3,targetIndex,1,
+                    0,COUNT,false);
+    XAnimBindGameParameterToNodeParameterByIndex(&pAnims->xanim,animIndex,10,scr_const.targetPos);
+    XAnimBindGameParameterToNodeParameterByIndex
+              (&pAnims->xanim,animIndex,0xb,scr_const.targetAngles);
   }
   return;
 }
@@ -2192,17 +2194,17 @@ CG_Gesture_Create_RelativeAnims
 
 // 141CD8120  CG_Gesture_GetAnimTimeParameterIndex  (cgame/cg_gesture.cpp:1169)
 
-ushort __cdecl CG_Gesture_GetAnimTimeParameterIndex(uint param_1)
+ushort __cdecl CG_Gesture_GetAnimTimeParameterIndex(uint slot)
 
 {
-  if (1 < param_1) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x492,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( slot ) < (unsigned)( WEAP_ANIM_PARAM_ANIM_TIME_COUNT )",
                        "slot doesn\'t index WEAP_ANIM_PARAM_ANIM_TIME_COUNT\n\t%i not in [0, %i)");
   }
-  return (short)param_1 + 3;
+  return (short)slot + 3;
 }
 
 
@@ -2217,62 +2219,62 @@ ushort __cdecl CG_Gesture_GetAnimTimeParameterIndex(uint param_1)
 
 void __cdecl
 CG_Gesture_Create_AdditiveAnims
-          (Gesture *param_1,uint param_2,PlayerHandIndex param_3,bool param_4,uint param_5,
-          WeaponXAnim *param_6)
+          (Gesture *gesture,uint slot,PlayerHandIndex hand,bool isDualWield,uint mappingIndex,
+          WeaponXAnim *pAnims)
 
 {
-  GestureMappingInfo *pGVar1;
-  weapAnimFiles_t wVar2;
-  weapAnimFiles_t wVar3;
-  GestureNodeType GVar4;
-  scr_string_t sVar5;
-  bool bVar6;
-  ushort uVar7;
-  GestureAnimSlotInfo *pGVar8;
-  char *pcVar9;
+  GestureMappingInfo *mappingInfo;
+  weapAnimFiles_t animIndex;
+  weapAnimFiles_t targetIndex;
+  GestureNodeType GVar1;
+  scr_string_t sVar2;
+  bool bVar3;
+  ushort uVar4;
+  GestureAnimSlotInfo *pGVar5;
+  char *name;
   
-  if (param_6 == (WeaponXAnim *)0x0) {
+  if (pAnims == (WeaponXAnim *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x49a,
                        ASSERT_TYPE_ASSERT,"(pAnims)","%s");
   }
-  if (0x15 < param_5) {
+  if (0x15 < mappingIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x49b,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( mappingIndex ) < (unsigned)( NUM_BLEND_TREE_MAPPINGS )",
                        "mappingIndex doesn\'t index NUM_BLEND_TREE_MAPPINGS\n\t%i not in [0, %i)");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x49c,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  pGVar1 = s_blendTreeMappings + param_5;
-  if (pGVar1 == (GestureMappingInfo *)0x0) {
+  mappingInfo = s_blendTreeMappings + mappingIndex;
+  if (mappingInfo == (GestureMappingInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x49f,
                        ASSERT_TYPE_ASSERT,"(mappingInfo)","%s");
   }
-  pGVar8 = CG_Gesture_GetAnimMappingInfo(param_2,param_5);
-  if (pGVar8 == (GestureAnimSlotInfo *)0x0) {
+  pGVar5 = CG_Gesture_GetAnimMappingInfo(slot,mappingIndex);
+  if (pGVar5 == (GestureAnimSlotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x154,
                        ASSERT_TYPE_ASSERT,"(mapping)","%s");
   }
-  wVar2 = pGVar8->parentIndex;
-  pGVar8 = CG_Gesture_GetAnimMappingInfo(param_2,param_5);
-  if (pGVar8 == (GestureAnimSlotInfo *)0x0) {
+  animIndex = pGVar5->parentIndex;
+  pGVar5 = CG_Gesture_GetAnimMappingInfo(slot,mappingIndex);
+  if (pGVar5 == (GestureAnimSlotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x15c,
                        ASSERT_TYPE_ASSERT,"(mapping)","%s");
   }
-  wVar3 = pGVar8->childIndex;
-  pcVar9 = CG_Gesture_GetNodeName(pGVar1,param_2);
-  GVar4 = s_blendTreeMappings[param_5].nodeType;
-  if (GVar4 == GESTURE_NODE_TYPE_ADDITIVE) {
-    if (0xcf < wVar2 - WEAP_ANIM_ADDITIVE_HIP_IDLE_ROOT) {
+  targetIndex = pGVar5->childIndex;
+  name = CG_Gesture_GetNodeName(mappingInfo,slot);
+  GVar1 = s_blendTreeMappings[mappingIndex].nodeType;
+  if (GVar1 == GESTURE_NODE_TYPE_ADDITIVE) {
+    if (0xcf < animIndex - WEAP_ANIM_ADDITIVE_HIP_IDLE_ROOT) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x4a9,
                          ASSERT_TYPE_ASSERT,
@@ -2281,7 +2283,7 @@ CG_Gesture_Create_AdditiveAnims
                          "parentIndex not in [WEAP_ANIM_ADDITIVE_START, WEAP_ANIM_ADDITIVE_END]\n\t%i not in [%i, %i]"
                         );
     }
-    if (0xcf < wVar3 - WEAP_ANIM_ADDITIVE_HIP_IDLE_ROOT) {
+    if (0xcf < targetIndex - WEAP_ANIM_ADDITIVE_HIP_IDLE_ROOT) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x4aa,
                          ASSERT_TYPE_ASSERT,
@@ -2290,32 +2292,32 @@ CG_Gesture_Create_AdditiveAnims
                          "childIndex not in [WEAP_ANIM_ADDITIVE_START, WEAP_ANIM_ADDITIVE_END]\n\t%i not in [%i, %i]"
                         );
     }
-    XAnimBlend(&param_6->xanim,wVar2,pcVar9,wVar3,1,0x10,COUNT,false);
+    XAnimBlend(&pAnims->xanim,animIndex,name,targetIndex,1,0x10,COUNT,false);
   }
   else {
-    if (GVar4 == GESTURE_NODE_TYPE_ADDITIVE_DIRECTIONAL_BLEND) {
-      if (param_1->type != GESTURE_TYPE_DIRECTIONAL) {
+    if (GVar1 == GESTURE_NODE_TYPE_ADDITIVE_DIRECTIONAL_BLEND) {
+      if (gesture->type != GESTURE_TYPE_DIRECTIONAL) {
         return;
       }
-      if (wVar2 - WEAP_ANIM_ADDITIVE_HIP_IDLE_ROOT < 0xd0) {
-        if (wVar3 - WEAP_ANIM_ADDITIVE_HIP_IDLE_ROOT < 0xd0) {
-          XAnimCustomNode(scr_const.xanim_gesture_directional_blend,&param_6->xanim,wVar2,pcVar9,
-                          wVar3,4,0x30,COUNT,false);
-          bVar6 = CG_Gesture_UseTargetOffsets(&param_1->directionalSettings);
-          if (!bVar6) {
+      if (animIndex - WEAP_ANIM_ADDITIVE_HIP_IDLE_ROOT < 0xd0) {
+        if (targetIndex - WEAP_ANIM_ADDITIVE_HIP_IDLE_ROOT < 0xd0) {
+          XAnimCustomNode(scr_const.xanim_gesture_directional_blend,&pAnims->xanim,animIndex,name,
+                          targetIndex,4,0x30,COUNT,false);
+          bVar3 = CG_Gesture_UseTargetOffsets(&gesture->directionalSettings);
+          if (!bVar3) {
             XAnimBindGameParameterFieldToNodeParameterByIndex
-                      (&param_6->xanim,wVar2,2,scr_const.origin,scr_const.targetPos);
+                      (&pAnims->xanim,animIndex,2,scr_const.origin,scr_const.targetPos);
           }
-          XAnimBindGameParameterToNodeParameterByIndex(&param_6->xanim,wVar2,0,scr_const.viewOrigin)
-          ;
-          XAnimBindGameParameterToNodeParameterByIndex(&param_6->xanim,wVar2,1,scr_const.viewAngles)
-          ;
-          sVar5 = scr_const.syncTime;
-          uVar7 = CG_Gesture_GetAnimTimeParameterIndex(param_2);
-          XAnimBindGameParameterToNodeParameterByIndex(&param_6->xanim,wVar2,uVar7,sVar5);
+          XAnimBindGameParameterToNodeParameterByIndex
+                    (&pAnims->xanim,animIndex,0,scr_const.viewOrigin);
+          XAnimBindGameParameterToNodeParameterByIndex
+                    (&pAnims->xanim,animIndex,1,scr_const.viewAngles);
+          sVar2 = scr_const.syncTime;
+          uVar4 = CG_Gesture_GetAnimTimeParameterIndex(slot);
+          XAnimBindGameParameterToNodeParameterByIndex(&pAnims->xanim,animIndex,uVar4,sVar2);
           XAnimBindPointerToNodeParameter
-                    (&param_6->xanim,wVar2,scr_const.directionalSettings,
-                     &param_1->directionalSettings);
+                    (&pAnims->xanim,animIndex,scr_const.directionalSettings,
+                     &gesture->directionalSettings);
           return;
         }
                     /* WARNING: Subroutine does not return */
@@ -2334,24 +2336,24 @@ CG_Gesture_Create_AdditiveAnims
                          "parentIndex not in [WEAP_ANIM_ADDITIVE_START, WEAP_ANIM_ADDITIVE_END]\n\t%i not in [%i, %i]"
                         );
     }
-    if (GVar4 == GESTURE_NODE_TYPE_ADDITIVE_LOOK_AROUND) {
-      if (param_1->type != GESTURE_TYPE_LOOK_AROUND) {
+    if (GVar1 == GESTURE_NODE_TYPE_ADDITIVE_LOOK_AROUND) {
+      if (gesture->type != GESTURE_TYPE_LOOK_AROUND) {
         return;
       }
-      if (wVar2 - WEAP_ANIM_ADDITIVE_HIP_IDLE_ROOT < 0xd0) {
-        if (wVar3 - WEAP_ANIM_ADDITIVE_HIP_IDLE_ROOT < 0xd0) {
-          XAnimCustomNode(scr_const.xanim_gesture_lookaround_blend,&param_6->xanim,wVar2,pcVar9,
-                          wVar3,3,0x30,COUNT,false);
-          XAnimBindGameParameterToNodeParameterByIndex(&param_6->xanim,wVar2,1,scr_const.viewAngles)
-          ;
-          sVar5 = scr_const.syncTime;
-          uVar7 = CG_Gesture_GetAnimTimeParameterIndex(param_2);
-          XAnimBindGameParameterToNodeParameterByIndex(&param_6->xanim,wVar2,uVar7,sVar5);
+      if (animIndex - WEAP_ANIM_ADDITIVE_HIP_IDLE_ROOT < 0xd0) {
+        if (targetIndex - WEAP_ANIM_ADDITIVE_HIP_IDLE_ROOT < 0xd0) {
+          XAnimCustomNode(scr_const.xanim_gesture_lookaround_blend,&pAnims->xanim,animIndex,name,
+                          targetIndex,3,0x30,COUNT,false);
           XAnimBindGameParameterToNodeParameterByIndex
-                    (&param_6->xanim,wVar2,5,scr_const.playWeaponCheck);
+                    (&pAnims->xanim,animIndex,1,scr_const.viewAngles);
+          sVar2 = scr_const.syncTime;
+          uVar4 = CG_Gesture_GetAnimTimeParameterIndex(slot);
+          XAnimBindGameParameterToNodeParameterByIndex(&pAnims->xanim,animIndex,uVar4,sVar2);
+          XAnimBindGameParameterToNodeParameterByIndex
+                    (&pAnims->xanim,animIndex,5,scr_const.playWeaponCheck);
           XAnimBindPointerToNodeParameter
-                    (&param_6->xanim,wVar2,scr_const.lookAroundSettings,&param_1->lookAroundSettings
-                    );
+                    (&pAnims->xanim,animIndex,scr_const.lookAroundSettings,
+                     &gesture->lookAroundSettings);
           return;
         }
                     /* WARNING: Subroutine does not return */
@@ -2370,11 +2372,11 @@ CG_Gesture_Create_AdditiveAnims
                          "parentIndex not in [WEAP_ANIM_ADDITIVE_START, WEAP_ANIM_ADDITIVE_END]\n\t%i not in [%i, %i]"
                         );
     }
-    if (GVar4 != GESTURE_NODE_TYPE_ADDITIVE_UNNORMALIZED) {
+    if (GVar1 != GESTURE_NODE_TYPE_ADDITIVE_UNNORMALIZED) {
       return;
     }
   }
-  CG_Gesture_LoadXAnimFromAsset(param_1,param_6,pGVar1,wVar3,param_3,param_4);
+  CG_Gesture_LoadXAnimFromAsset(gesture,pAnims,mappingInfo,targetIndex,hand,isDualWield);
   return;
 }
 
@@ -2406,16 +2408,16 @@ CG_Gesture_Create_AdditiveAnims
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-WeaponHand * __thiscall cg_t::GetViewModelHand(cg_t *this,PlayerHandIndex param_1)
+WeaponHand * __thiscall cg_t::GetViewModelHand(cg_t *this,PlayerHandIndex handIndex)
 
 {
-  if (WEAPON_HAND_LEFT < param_1) {
+  if (WEAPON_HAND_LEFT < handIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4b0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( handIndex ) < (unsigned)( NUM_WEAPON_HANDS )"
                        ,"handIndex doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  return this->m_weaponHand + (int)param_1;
+  return this->m_weaponHand + (int)handIndex;
 }
 
 
@@ -2430,46 +2432,46 @@ WeaponHand * __thiscall cg_t::GetViewModelHand(cg_t *this,PlayerHandIndex param_
 
 void __cdecl
 CG_Gesture_CheckRestoreMainAnims
-          (LocalClientNum_t param_1,playerState_s *param_2,uint param_3,PlayerHandIndex param_4,
-          uint param_5,bool param_6)
+          (LocalClientNum_t localClientNum,playerState_s *ps,uint slot,PlayerHandIndex hand,
+          uint currentGesture,bool viewmodelChanged)
 
 {
   GestureSlotInfo *pGVar1;
   bool bVar2;
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x4e5,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (1 < param_3) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x4e6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  if (WEAPON_HAND_LEFT < param_4) {
+  if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x4e7,
                        ASSERT_TYPE_ASSERT,"(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                        "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  pGVar1 = CG_Gesture_GetInfo(param_1,param_3,param_4);
-  if ((pGVar1->lastGesture == 0) || (pGVar1->lastGesture != param_5)) {
+  pGVar1 = CG_Gesture_GetInfo(localClientNum,slot,hand);
+  if ((pGVar1->lastGesture == 0) || (pGVar1->lastGesture != currentGesture)) {
     bVar2 = false;
   }
   else {
     bVar2 = true;
   }
   if ((pGVar1->animState - GESTURE_ANIM_STATE_PLAYING < 2) &&
-     (param_2->weapState[0].weaponState - 1U < 5)) {
+     (ps->weapState[0].weaponState - 1U < 5)) {
     bVar2 = !bVar2;
   }
   else {
     if (!bVar2) {
       return;
     }
-    if (!param_6) {
+    if (!viewmodelChanged) {
       return;
     }
     bVar2 = pGVar1->animState == GESTURE_ANIM_STATE_OFF;
@@ -2490,51 +2492,51 @@ CG_Gesture_CheckRestoreMainAnims
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __cdecl
-CG_Gesture_ForceRestoreAnims(LocalClientNum_t param_1,playerState_s *param_2,Weapon *param_3)
+CG_Gesture_ForceRestoreAnims(LocalClientNum_t localClientNum,playerState_s *ps,Weapon *r_weapon)
 
 {
-  BgWeaponMap *pBVar1;
-  bool bVar2;
-  PlayerHandIndex PVar3;
-  uint uVar4;
-  Gesture *pGVar5;
-  PlayerHandIndex PVar6;
-  uint uVar7;
+  BgWeaponMap *weaponMap;
+  bool bVar1;
+  PlayerHandIndex PVar2;
+  uint currentGesture;
+  Gesture *gesture;
+  PlayerHandIndex hand;
+  uint slot;
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x4ff,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (CgWeaponMap::ms_instance[(int)param_1] != (CgWeaponMap *)0x0) {
-    pBVar1 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-    if (pBVar1 == (BgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)localClientNum] != (CgWeaponMap *)0x0) {
+    weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+    if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x501,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    bVar2 = BG_IsValidWeapon(param_3,false);
-    if (bVar2) {
-      PVar3 = BG_PlayerLastWeaponHandForWeapon(pBVar1,param_2,param_3);
-      uVar7 = 0;
+    bVar1 = BG_IsValidWeapon(r_weapon,false);
+    if (bVar1) {
+      PVar2 = BG_PlayerLastWeaponHandForWeapon(weaponMap,ps,r_weapon);
+      slot = 0;
       do {
-        PVar6 = WEAPON_HAND_DEFAULT;
+        hand = WEAPON_HAND_DEFAULT;
         do {
-          bVar2 = CG_Gesture_IsEnabled(param_1,param_2,uVar7,PVar6);
-          if (bVar2) {
-            pGVar5 = BG_Gesture_GetCurrentAsset(param_2,uVar7);
-            if (pGVar5 == (Gesture *)0x0) {
+          bVar1 = CG_Gesture_IsEnabled(localClientNum,ps,slot,hand);
+          if (bVar1) {
+            gesture = BG_Gesture_GetCurrentAsset(ps,slot);
+            if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x512
                                  ,ASSERT_TYPE_ASSERT,"(gesture)","%s");
             }
-            uVar4 = BG_Gesture_GetIndexFromGesture(pGVar5);
-            CG_Gesture_CheckRestoreMainAnims(param_1,param_2,uVar7,PVar6,uVar4,true);
+            currentGesture = BG_Gesture_GetIndexFromGesture(gesture);
+            CG_Gesture_CheckRestoreMainAnims(localClientNum,ps,slot,hand,currentGesture,true);
           }
-          PVar6 = PVar6 + WEAPON_HAND_LEFT;
-        } while (PVar6 <= PVar3);
-        uVar7 = uVar7 + 1;
-      } while (uVar7 < 2);
+          hand = hand + WEAPON_HAND_LEFT;
+        } while (hand <= PVar2);
+        slot = slot + 1;
+      } while (slot < 2);
     }
     return;
   }
@@ -2554,42 +2556,42 @@ CG_Gesture_ForceRestoreAnims(LocalClientNum_t param_1,playerState_s *param_2,Wea
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "weapAnimFiles_t": Some values do not have unique names */
 
-void __cdecl CG_Gesture_TransitionKillcamGestures(LocalClientNum_t param_1,playerState_s *param_2)
+void __cdecl CG_Gesture_TransitionKillcamGestures(LocalClientNum_t localClientNum,playerState_s *ps)
 
 {
   GestureStateType GVar1;
   dvar_t *pdVar2;
   PlayerHandIndex PVar3;
-  uint uVar4;
-  int iVar5;
-  GestureAnimationState GVar6;
-  BgWeaponMap *pBVar7;
-  GestureSlotInfo *pGVar8;
-  Gesture *pGVar9;
-  GestureAnimationSettings *pGVar10;
-  uint uVar11;
-  PlayerHandIndex PVar12;
-  GestureState *pGVar13;
-  float fVar14;
-  float fVar15;
-  float fVar16;
-  float fVar17;
-  undefined1 auVar18 [64];
+  uint gestureIndex;
+  int iVar4;
+  GestureAnimationState GVar5;
+  BgWeaponMap *weaponMap;
+  GestureSlotInfo *pGVar6;
+  Gesture *gesture;
+  GestureAnimationSettings *pGVar7;
+  uint slot;
+  PlayerHandIndex hand;
+  GestureState *pGVar8;
+  float fVar9;
+  float fVar10;
+  float fVar11;
+  float fVar12;
+  undefined1 auVar13 [64];
   
   pdVar2 = DVARBOOL_viewmodelGesturesResetForKillcam;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x51e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x51f,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_2->deltaTime < 1) {
+  if (ps->deltaTime < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x520,
                        ASSERT_TYPE_ASSERT,"(0 < ps->deltaTime)",
@@ -2598,89 +2600,88 @@ void __cdecl CG_Gesture_TransitionKillcamGestures(LocalClientNum_t param_1,playe
   if (DVARBOOL_viewmodelGesturesResetForKillcam != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARBOOL_viewmodelGesturesResetForKillcam);
     if ((pdVar2->current).enabled != false) {
-      pBVar7 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-      if (pBVar7 == (BgWeaponMap *)0x0) {
+      weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+      if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x528,
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      PVar3 = BG_PlayerLastWeaponHandForViewWeapon(pBVar7,param_2);
-      fVar16 = 1000.0;
-      fVar17 = 0.001;
-      auVar18 = ZEXT464(0x3f800000);
-      pGVar13 = &param_2->gestureState;
-      uVar11 = 0;
+      PVar3 = BG_PlayerLastWeaponHandForViewWeapon(weaponMap,ps);
+      fVar11 = 1000.0;
+      fVar12 = 0.001;
+      auVar13 = ZEXT464(0x3f800000);
+      pGVar8 = &ps->gestureState;
+      slot = 0;
       do {
-        PVar12 = WEAPON_HAND_DEFAULT;
+        hand = WEAPON_HAND_DEFAULT;
         do {
-          pGVar8 = CG_Gesture_GetInfo(param_1,uVar11,PVar12);
-          if (pGVar13->gestures[0].state == GESTURE_STATE_OFF) {
-            pGVar8->restoreAnims = false;
-            CG_Gesture_Shutdown(param_1,uVar11,PVar12);
+          pGVar6 = CG_Gesture_GetInfo(localClientNum,slot,hand);
+          if (pGVar8->gestures[0].state == GESTURE_STATE_OFF) {
+            pGVar6->restoreAnims = false;
+            CG_Gesture_Shutdown(localClientNum,slot,hand);
           }
           else {
-            pGVar9 = BG_Gesture_GetCurrentAsset(param_2,uVar11);
-            if (pGVar9 == (Gesture *)0x0) {
+            gesture = BG_Gesture_GetCurrentAsset(ps,slot);
+            if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x53d
                                  ,ASSERT_TYPE_ASSERT,"(gesture)","%s");
             }
-            pGVar10 = BG_Gesture_GetAnimationSettings(pGVar9);
-            if (pGVar10 == (GestureAnimationSettings *)0x0) {
+            pGVar7 = BG_Gesture_GetAnimationSettings(gesture);
+            if (pGVar7 == (GestureAnimationSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x53f
                                  ,ASSERT_TYPE_ASSERT,"(animSettings)","%s");
             }
-            uVar4 = BG_Gesture_GetIndexFromGesture(pGVar9);
-            fVar14 = BG_Gesture_GetElapsedTime(param_2,uVar11,param_2->serverTime);
-            fVar14 = fVar14 * fVar16;
-            if (pGVar9->looping != false) {
-              if (pGVar10->hasTransitions == false) {
-                fVar14 = fmodf(fVar14,(float)pGVar10->animationLength);
+            gestureIndex = BG_Gesture_GetIndexFromGesture(gesture);
+            fVar9 = BG_Gesture_GetElapsedTime(ps,slot,ps->serverTime);
+            fVar9 = fVar9 * fVar11;
+            if (gesture->looping != false) {
+              if (pGVar7->hasTransitions == false) {
+                fVar9 = fmodf(fVar9,(float)pGVar7->animationLength);
               }
               else {
-                GVar1 = pGVar13->gestures[0].state;
+                GVar1 = pGVar8->gestures[0].state;
                 if (GVar1 == GESTURE_STATE_PLAYING) {
-                  if ((float)pGVar10->inEndTime < fVar14) {
-                    fVar14 = fVar14 - (float)pGVar10->inDuration;
-                    iVar5 = BG_Gesture_GetSectionStartTime(uVar4,GESTURE_SECTION_LOOP);
-                    fVar15 = (float)iVar5;
-                    fVar14 = fmodf(fVar14,(float)pGVar10->mainAnimLength);
-                    fVar14 = fVar14 + fVar15;
+                  if ((float)pGVar7->inEndTime < fVar9) {
+                    fVar9 = fVar9 - (float)pGVar7->inDuration;
+                    iVar4 = BG_Gesture_GetSectionStartTime(gestureIndex,GESTURE_SECTION_LOOP);
+                    fVar10 = (float)iVar4;
+                    fVar9 = fmodf(fVar9,(float)pGVar7->mainAnimLength);
+                    fVar9 = fVar9 + fVar10;
                   }
                 }
                 else if (GVar1 == GESTURE_STATE_STOPPING) {
-                  if (pGVar13->gestures[0].stopTime < 1) {
+                  if (pGVar8->gestures[0].stopTime < 1) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp"
                                        ,0x550,ASSERT_TYPE_ASSERT,
                                        "( 0 ) < ( gestureState->stopTime )","%s < %s\n\t%i, %i");
                   }
-                  iVar5 = BG_Gesture_GetSectionStartTime(uVar4,GESTURE_SECTION_OUT);
-                  fVar14 = (float)(param_2->serverTime - pGVar13->gestures[0].stopTime) +
-                           (float)iVar5;
+                  iVar4 = BG_Gesture_GetSectionStartTime(gestureIndex,GESTURE_SECTION_OUT);
+                  fVar9 = (float)(ps->serverTime - pGVar8->gestures[0].stopTime) + (float)iVar4;
                 }
               }
             }
-            if (fVar14 < (float)pGVar10->animationLength) {
-              CG_Gesture_Initialize(param_1,param_2,uVar11,PVar12);
-              pGVar8->animTime = fVar14 * fVar17;
-              pGVar8->restoreAnims = true;
-              fVar15 = I_fclamp(fVar14 / (float)pGVar10->animationLength,0.0,auVar18._0_4_);
-              pGVar8->animTimeNormalized = fVar15;
-              GVar6 = CG_Gesture_GetStateFromAnimTime(param_1,param_2,uVar11,pGVar9,(int)fVar14);
-              pGVar8->animState = GVar6;
+            if (fVar9 < (float)pGVar7->animationLength) {
+              CG_Gesture_Initialize(localClientNum,ps,slot,hand);
+              pGVar6->animTime = fVar9 * fVar12;
+              pGVar6->restoreAnims = true;
+              fVar10 = I_fclamp(fVar9 / (float)pGVar7->animationLength,0.0,auVar13._0_4_);
+              pGVar6->animTimeNormalized = fVar10;
+              GVar5 = CG_Gesture_GetStateFromAnimTime(localClientNum,ps,slot,gesture,(int)fVar9);
+              pGVar6->animState = GVar5;
             }
             else {
-              pGVar8->restoreAnims = false;
-              CG_Gesture_Shutdown(param_1,uVar11,PVar12);
+              pGVar6->restoreAnims = false;
+              CG_Gesture_Shutdown(localClientNum,slot,hand);
             }
           }
-          PVar12 = PVar12 + WEAPON_HAND_LEFT;
-        } while (PVar12 <= PVar3);
-        uVar11 = uVar11 + 1;
-        pGVar13 = (GestureState *)(pGVar13->gestures + 1);
-      } while (uVar11 < 2);
+          hand = hand + WEAPON_HAND_LEFT;
+        } while (hand <= PVar3);
+        slot = slot + 1;
+        pGVar8 = (GestureState *)(pGVar8->gestures + 1);
+      } while (slot < 2);
     }
     return;
   }
@@ -2696,45 +2697,45 @@ void __cdecl CG_Gesture_TransitionKillcamGestures(LocalClientNum_t param_1,playe
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "weapAnimFiles_t": Some values do not have unique names */
 
-void __cdecl CG_Gesture_CreateWalkAnimOverrides(Gesture *param_1,uint param_2,WeaponXAnim *param_3)
+void __cdecl CG_Gesture_CreateWalkAnimOverrides(Gesture *gesture,uint slot,WeaponXAnim *pAnims)
 
 {
-  uint uVar1;
-  XAnimParts *pXVar2;
-  weapAnimFiles_t wVar3;
-  uint uVar4;
-  longlong lVar5;
+  uint animIndex;
+  XAnimParts *animParts;
+  weapAnimFiles_t wVar1;
+  uint uVar2;
+  longlong lVar3;
   
-  if (param_1 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x56d,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  if (param_3 == (WeaponXAnim *)0x0) {
+  if (pAnims == (WeaponXAnim *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x56e,
                        ASSERT_TYPE_ASSERT,"(pAnims)","%s");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x56f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  if (param_1->type == GESTURE_TYPE_LOOK_AROUND) {
-    uVar4 = 0x11;
-    lVar5 = 0x88;
+  if (gesture->type == GESTURE_TYPE_LOOK_AROUND) {
+    uVar2 = 0x11;
+    lVar3 = 0x88;
     do {
-      if (0x15 < uVar4) {
+      if (0x15 < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x575,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( gestureAnim ) < (unsigned)( GESTURE_ASSET_NUM )",
                            "gestureAnim doesn\'t index GESTURE_ASSET_NUM\n\t%i not in [0, %i)");
       }
-      pXVar2 = *(XAnimParts **)(lVar5 + (longlong)param_1->anims);
-      if (pXVar2 != (XAnimParts *)0x0) {
-        if (4 < uVar4 - 0x11) {
+      animParts = *(XAnimParts **)(lVar3 + (longlong)gesture->anims);
+      if (animParts != (XAnimParts *)0x0) {
+        if (4 < uVar2 - 0x11) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x57a,
                              ASSERT_TYPE_ASSERT,
@@ -2742,9 +2743,9 @@ void __cdecl CG_Gesture_CreateWalkAnimOverrides(Gesture *param_1,uint param_2,We
                              "blendIndex doesn\'t index NUM_ADDITIVE_WALK_BLENDS\n\t%i not in [0, %i)"
                             );
         }
-        wVar3 = BG_Gesture_GetWalkAnimGroupBySlot(param_2);
-        uVar1 = (wVar3 - WEAP_ANIM_GESTURE_2) + uVar4;
-        if (0x13 < uVar1 - 0x49) {
+        wVar1 = BG_Gesture_GetWalkAnimGroupBySlot(slot);
+        animIndex = (wVar1 - WEAP_ANIM_GESTURE_2) + uVar2;
+        if (0x13 < animIndex - 0x49) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x57e,
                              ASSERT_TYPE_ASSERT,
@@ -2753,11 +2754,11 @@ void __cdecl CG_Gesture_CreateWalkAnimOverrides(Gesture *param_1,uint param_2,We
                              "targetAnim not in [WEAP_ANIM_ADDITIVE_WALK_START, (WEAP_ANIM_ADDITIVE_WALK_END - 1)]\n\t%i not in [%i, %i]"
                             );
         }
-        BG_CreateXAnimFromParts(&param_3->xanim,uVar1,pXVar2,false);
+        BG_CreateXAnimFromParts(&pAnims->xanim,animIndex,animParts,false);
       }
-      uVar4 = uVar4 + 1;
-      lVar5 = lVar5 + 8;
-    } while ((int)uVar4 < 0x16);
+      uVar2 = uVar2 + 1;
+      lVar3 = lVar3 + 8;
+    } while ((int)uVar2 < 0x16);
   }
   return;
 }
@@ -2781,55 +2782,55 @@ void __cdecl CG_Gesture_CreateWalkAnimOverrides(Gesture *param_1,uint param_2,We
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "weapAnimFiles_t": Some values do not have unique names */
 
-void __cdecl CG_Gesture_ClearEmptyAnimNodes(DObj *param_1)
+void __cdecl CG_Gesture_ClearEmptyAnimNodes(DObj *viewModelDObj)
 
 {
   uint uVar1;
-  weapAnimFiles_t wVar2;
-  weapAnimFiles_t wVar3;
-  XAnim_s *pXVar4;
-  GestureAnimSlotInfo *pGVar5;
-  uint uVar6;
-  uint uVar7;
+  weapAnimFiles_t animIndex;
+  weapAnimFiles_t animIndex_00;
+  XAnim_s *anims;
+  GestureAnimSlotInfo *pGVar2;
+  uint mappingIndex;
+  uint gestureSlot;
   
-  if (param_1 == (DObj *)0x0) {
+  if (viewModelDObj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x58a,
                        ASSERT_TYPE_ASSERT,"(viewModelDObj)","%s");
   }
-  if (((param_1->tree != (XAnimTree *)0x0) &&
-      (pXVar4 = param_1->tree->anims, pXVar4 != (XAnim_s *)0x0)) &&
-     (uVar1 = pXVar4->size, 0 < (int)uVar1)) {
-    uVar7 = 0;
+  if (((viewModelDObj->tree != (XAnimTree *)0x0) &&
+      (anims = viewModelDObj->tree->anims, anims != (XAnim_s *)0x0)) &&
+     (uVar1 = anims->size, 0 < (int)uVar1)) {
+    gestureSlot = 0;
     do {
-      uVar6 = 0;
+      mappingIndex = 0;
       do {
-        pGVar5 = CG_Gesture_GetAnimMappingInfo(uVar7,uVar6);
-        if (pGVar5 == (GestureAnimSlotInfo *)0x0) {
+        pGVar2 = CG_Gesture_GetAnimMappingInfo(gestureSlot,mappingIndex);
+        if (pGVar2 == (GestureAnimSlotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x15c,
                              ASSERT_TYPE_ASSERT,"(mapping)","%s");
         }
-        wVar2 = pGVar5->childIndex;
-        pGVar5 = CG_Gesture_GetAnimMappingInfo(uVar7,uVar6);
-        if (pGVar5 == (GestureAnimSlotInfo *)0x0) {
+        animIndex = pGVar2->childIndex;
+        pGVar2 = CG_Gesture_GetAnimMappingInfo(gestureSlot,mappingIndex);
+        if (pGVar2 == (GestureAnimSlotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x154,
                              ASSERT_TYPE_ASSERT,"(mapping)","%s");
         }
-        wVar3 = pGVar5->parentIndex;
-        if (((int)wVar2 < (int)uVar1) &&
-           (pXVar4->entries[(int)wVar2].field5_0x8.parts == (XAnimParts *)0x0)) {
-          BG_CreateXAnim(pXVar4,wVar2,"void",false);
+        animIndex_00 = pGVar2->parentIndex;
+        if (((int)animIndex < (int)uVar1) &&
+           (anims->entries[(int)animIndex].field5_0x8.parts == (XAnimParts *)0x0)) {
+          BG_CreateXAnim(anims,animIndex,"void",false);
         }
-        if (((int)wVar3 < (int)uVar1) &&
-           (pXVar4->entries[(int)wVar3].field5_0x8.parts == (XAnimParts *)0x0)) {
-          BG_CreateXAnim(pXVar4,wVar3,"void",false);
+        if (((int)animIndex_00 < (int)uVar1) &&
+           (anims->entries[(int)animIndex_00].field5_0x8.parts == (XAnimParts *)0x0)) {
+          BG_CreateXAnim(anims,animIndex_00,"void",false);
         }
-        uVar6 = uVar6 + 1;
-      } while (uVar6 < 0x16);
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < 2);
+        mappingIndex = mappingIndex + 1;
+      } while (mappingIndex < 0x16);
+      gestureSlot = gestureSlot + 1;
+    } while (gestureSlot < 2);
   }
   return;
 }
@@ -2844,54 +2845,54 @@ void __cdecl CG_Gesture_ClearEmptyAnimNodes(DObj *param_1)
 
 void __cdecl
 CG_Gesture_CreateTreeForGesture
-          (Gesture *param_1,PlayerHandIndex param_2,bool param_3,bool param_4,uint param_5,
-          WeaponXAnim *param_6)
+          (Gesture *gesture,PlayerHandIndex hand,bool isDualWield,bool additiveAnimations,uint slot,
+          WeaponXAnim *pAnims)
 
 {
   GestureNodeType GVar1;
   GestureDirectionalAssetIndex GVar2;
-  uint uVar3;
-  GestureDirectionalAssetIndex *pGVar4;
-  bool bVar5;
+  uint mappingIndex;
+  GestureDirectionalAssetIndex *pGVar3;
+  bool bVar4;
   
-  if (param_1 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x5c7,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  if (param_6 == (WeaponXAnim *)0x0) {
+  if (pAnims == (WeaponXAnim *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x5c8,
                        ASSERT_TYPE_ASSERT,"(pAnims)","%s");
   }
-  if (param_1->type < GESTURE_TYPE_NUM) {
-    uVar3 = 0;
-    pGVar4 = &s_blendTreeMappings[0].assetIndex;
+  if (gesture->type < GESTURE_TYPE_NUM) {
+    mappingIndex = 0;
+    pGVar3 = &s_blendTreeMappings[0].assetIndex;
     do {
-      GVar1 = pGVar4[1];
+      GVar1 = pGVar3[1];
       if (GVar1 == GESTURE_NODE_TYPE_ADDITIVE_DIRECTIONAL_BLEND) {
-        bVar5 = param_1->type == GESTURE_TYPE_DIRECTIONAL;
+        bVar4 = gesture->type == GESTURE_TYPE_DIRECTIONAL;
       }
       else if (GVar1 == GESTURE_NODE_TYPE_ADDITIVE_LOOK_AROUND) {
-        bVar5 = param_1->type == GESTURE_TYPE_LOOK_AROUND;
+        bVar4 = gesture->type == GESTURE_TYPE_LOOK_AROUND;
       }
       else if (GVar1 == GESTURE_NODE_TYPE_IK_TARGET) {
-        bVar5 = param_1->type == GESTURE_TYPE_IK_TARGET;
+        bVar4 = gesture->type == GESTURE_TYPE_IK_TARGET;
       }
       else {
-        bVar5 = GVar1 == GESTURE_NODE_TYPE_RELATIVE_ROOT;
+        bVar4 = GVar1 == GESTURE_NODE_TYPE_RELATIVE_ROOT;
       }
-      if (bVar5) {
+      if (bVar4) {
 LAB_141cd6359:
-        if (param_4) {
-          CG_Gesture_Create_AdditiveAnims(param_1,param_5,param_2,param_3,uVar3,param_6);
+        if (additiveAnimations) {
+          CG_Gesture_Create_AdditiveAnims(gesture,slot,hand,isDualWield,mappingIndex,pAnims);
         }
         else {
-          CG_Gesture_Create_RelativeAnims(param_1,param_5,param_2,param_3,uVar3,param_6);
+          CG_Gesture_Create_RelativeAnims(gesture,slot,hand,isDualWield,mappingIndex,pAnims);
         }
       }
       else {
-        GVar2 = *pGVar4;
+        GVar2 = *pGVar3;
         if (GVar2 != GESTURE_ASSET_NULL) {
           if (GESTURE_ASSET_WALK_ADDITIVE_STAIRS_DOWN < GVar2) {
                     /* WARNING: Subroutine does not return */
@@ -2900,17 +2901,17 @@ LAB_141cd6359:
                                "(unsigned)( assetIndex ) < (unsigned)( GESTURE_ASSET_NUM )",
                                "assetIndex doesn\'t index GESTURE_ASSET_NUM\n\t%i not in [0, %i)");
           }
-          if (((((!param_3) || (param_2 == pGVar4[2])) || (pGVar4[2] == NUM_WEAPON_HANDS)) ||
-              ((param_1->weaponSettings).splitAnimsAkimbo == false)) &&
-             (param_1->anims[(int)GVar2] != (XAnimParts *)0x0)) goto LAB_141cd6359;
+          if (((((!isDualWield) || (hand == pGVar3[2])) || (pGVar3[2] == NUM_WEAPON_HANDS)) ||
+              ((gesture->weaponSettings).splitAnimsAkimbo == false)) &&
+             (gesture->anims[(int)GVar2] != (XAnimParts *)0x0)) goto LAB_141cd6359;
         }
       }
-      uVar3 = uVar3 + 1;
-      pGVar4 = pGVar4 + 6;
-    } while (uVar3 < 0x16);
+      mappingIndex = mappingIndex + 1;
+      pGVar3 = pGVar3 + 6;
+    } while (mappingIndex < 0x16);
   }
-  if (param_4) {
-    CG_Gesture_CreateWalkAnimOverrides(param_1,param_5,param_6);
+  if (additiveAnimations) {
+    CG_Gesture_CreateWalkAnimOverrides(gesture,slot,pAnims);
   }
   return;
 }
@@ -2945,165 +2946,167 @@ LAB_141cd6359:
 
 void __cdecl
 CG_Gesture_CreateTree
-          (LocalClientNum_t param_1,playerState_s *param_2,WeaponXAnim *param_3,
-          PlayerHandIndex param_4,bool param_5,bool param_6)
+          (LocalClientNum_t localClientNum,playerState_s *ps,WeaponXAnim *pAnims,
+          PlayerHandIndex hand,bool isDualWield,bool additiveAnimations)
 
 {
-  weapAnimFiles_t wVar1;
-  weapAnimFiles_t wVar2;
-  snapshot_t *psVar3;
-  bool bVar4;
-  bool bVar5;
-  GestureStateType GVar6;
-  uint uVar7;
-  cg_t *pcVar8;
+  weapAnimFiles_t animIndex;
+  weapAnimFiles_t animIndex_00;
+  snapshot_t *psVar1;
+  bool bVar2;
+  bool bVar3;
+  GestureStateType GVar4;
+  uint gestureIndex;
+  cg_t *pcVar5;
+  GestureSlotInfo *pGVar6;
+  Gesture *pGVar7;
+  GestureAnimSlotInfo *pGVar8;
   GestureSlotInfo *pGVar9;
+  Gesture *gesture;
   Gesture *pGVar10;
-  GestureAnimSlotInfo *pGVar11;
-  GestureSlotInfo *pGVar12;
-  Gesture *pGVar13;
-  Gesture *pGVar14;
-  uint uVar15;
-  uint uVar16;
+  uint slot;
+  uint uVar11;
   
-  if (param_3 == (WeaponXAnim *)0x0) {
+  if (pAnims == (WeaponXAnim *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x605,
                        ASSERT_TYPE_ASSERT,"(pAnims)","%s");
   }
-  uVar15 = 0;
+  slot = 0;
   do {
-    bVar5 = CG_Gesture_IsEnabled(param_1,param_2,uVar15,param_4);
-    if (bVar5) {
-      if (param_2 == (playerState_s *)0x0) {
+    bVar3 = CG_Gesture_IsEnabled(localClientNum,ps,slot,hand);
+    if (bVar3) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x379,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      if (1 < uVar15) {
+      if (1 < slot) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x37a,
                            ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                            "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
       }
-      if (WEAPON_HAND_LEFT < param_4) {
+      if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x37b,
                            ASSERT_TYPE_ASSERT,"(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                            "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
       }
-      pcVar8 = CG_GetLocalClientGlobals(param_1);
-      pGVar9 = CG_Gesture_GetInfo(param_1,uVar15,param_4);
-      psVar3 = pcVar8->nextSnap;
-      GVar6 = BG_Gesture_GetState(param_2,uVar15);
-      if ((GVar6 == GESTURE_STATE_OFF) && (pGVar9->animState != GESTURE_ANIM_STATE_OFF)) {
-        bVar5 = true;
+      pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+      pGVar6 = CG_Gesture_GetInfo(localClientNum,slot,hand);
+      psVar1 = pcVar5->nextSnap;
+      GVar4 = BG_Gesture_GetState(ps,slot);
+      if ((GVar4 == GESTURE_STATE_OFF) && (pGVar6->animState != GESTURE_ANIM_STATE_OFF)) {
+        bVar3 = true;
       }
       else {
-        bVar5 = false;
+        bVar3 = false;
       }
-      if ((psVar3 == (snapshot_t *)0x0) || (pcVar8->killCamEndTime != psVar3->serverTime)) {
-        bVar4 = false;
-      }
-      else {
-        bVar4 = true;
-      }
-      if (((bVar5) && (bVar4)) ||
-         (pGVar10 = BG_Gesture_GetCurrentAsset(param_2,uVar15), pGVar10 == (Gesture *)0x0)) {
-        CG_Gesture_Shutdown(param_1,uVar15,param_4);
+      if ((psVar1 == (snapshot_t *)0x0) || (pcVar5->killCamEndTime != psVar1->serverTime)) {
+        bVar2 = false;
       }
       else {
-        pGVar9 = CG_Gesture_GetInfo(param_1,uVar15,param_4);
-        if (pGVar9 == (GestureSlotInfo *)0x0) {
+        bVar2 = true;
+      }
+      if (((bVar3) && (bVar2)) ||
+         (pGVar7 = BG_Gesture_GetCurrentAsset(ps,slot), pGVar7 == (Gesture *)0x0)) {
+        CG_Gesture_Shutdown(localClientNum,slot,hand);
+      }
+      else {
+        pGVar6 = CG_Gesture_GetInfo(localClientNum,slot,hand);
+        if (pGVar6 == (GestureSlotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x614,
                              ASSERT_TYPE_ASSERT,"(info)","%s");
         }
-        pGVar10 = BG_Gesture_GetCurrentAsset(param_2,uVar15);
-        if (pGVar10 == (Gesture *)0x0) {
+        pGVar7 = BG_Gesture_GetCurrentAsset(ps,slot);
+        if (pGVar7 == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x617,
                              ASSERT_TYPE_ASSERT,"(gesture)","%s");
         }
-        uVar7 = BG_Gesture_GetIndexFromGesture(pGVar10);
-        if (param_6) {
-          if (pGVar10 == (Gesture *)0x0) {
+        gestureIndex = BG_Gesture_GetIndexFromGesture(pGVar7);
+        if (additiveAnimations) {
+          if (pGVar7 == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x5b1,
                                ASSERT_TYPE_ASSERT,"(gesture)","%s");
           }
-          if (param_3 == (WeaponXAnim *)0x0) {
+          if (pAnims == (WeaponXAnim *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x5b2,
                                ASSERT_TYPE_ASSERT,"(pAnims)","%s");
           }
-          if (1 < uVar15) {
+          if (1 < slot) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x5b3,
                                ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                                "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
           }
-          if (pGVar10->type < GESTURE_TYPE_NUM) {
-            uVar16 = 0;
+          if (pGVar7->type < GESTURE_TYPE_NUM) {
+            uVar11 = 0;
             do {
-              pGVar11 = CG_Gesture_GetAnimMappingInfo(uVar15,uVar16);
-              if (pGVar11 == (GestureAnimSlotInfo *)0x0) {
+              pGVar8 = CG_Gesture_GetAnimMappingInfo(slot,uVar11);
+              if (pGVar8 == (GestureAnimSlotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",
                                    0x15c,ASSERT_TYPE_ASSERT,"(mapping)","%s");
               }
-              wVar1 = pGVar11->childIndex;
-              pGVar11 = CG_Gesture_GetAnimMappingInfo(uVar15,uVar16);
-              if (pGVar11 == (GestureAnimSlotInfo *)0x0) {
+              animIndex = pGVar8->childIndex;
+              pGVar8 = CG_Gesture_GetAnimMappingInfo(slot,uVar11);
+              if (pGVar8 == (GestureAnimSlotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",
                                    0x154,ASSERT_TYPE_ASSERT,"(mapping)","%s");
               }
-              wVar2 = pGVar11->parentIndex;
-              BG_CreateXAnim(&param_3->xanim,wVar1,"void",false);
-              BG_CreateXAnim(&param_3->xanim,wVar2,"void",false);
-              uVar16 = uVar16 + 1;
-            } while (uVar16 < 0x16);
+              animIndex_00 = pGVar8->parentIndex;
+              BG_CreateXAnim(&pAnims->xanim,animIndex,"void",false);
+              BG_CreateXAnim(&pAnims->xanim,animIndex_00,"void",false);
+              uVar11 = uVar11 + 1;
+            } while (uVar11 < 0x16);
           }
         }
-        if (param_3 == (WeaponXAnim *)0x0) {
+        if (pAnims == (WeaponXAnim *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x5e9,
                              ASSERT_TYPE_ASSERT,"(pAnims)","%s");
         }
-        pGVar12 = CG_Gesture_GetInfo(param_1,uVar15,param_4);
-        if (pGVar12 == (GestureSlotInfo *)0x0) {
+        pGVar9 = CG_Gesture_GetInfo(localClientNum,slot,hand);
+        if (pGVar9 == (GestureSlotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x5ec,
                              ASSERT_TYPE_ASSERT,"(info)","%s");
         }
-        if (((pGVar12->restoreAnims != false) && (uVar16 = pGVar12->lastGesture, uVar16 != 0)) &&
-           (uVar16 != uVar7)) {
-          pGVar13 = BG_Gesture_GetAssetFromIndex(uVar16);
-          if (pGVar13 == (Gesture *)0x0) {
+        if (((pGVar9->restoreAnims != false) && (uVar11 = pGVar9->lastGesture, uVar11 != 0)) &&
+           (uVar11 != gestureIndex)) {
+          gesture = BG_Gesture_GetAssetFromIndex(uVar11);
+          if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x5f4,
                                ASSERT_TYPE_ASSERT,"(lastGesture)","%s");
           }
-          pGVar14 = BG_Gesture_GetAssetFromIndex(uVar7);
-          if (pGVar14 == (Gesture *)0x0) {
+          pGVar10 = BG_Gesture_GetAssetFromIndex(gestureIndex);
+          if (pGVar10 == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x5f7,
                                ASSERT_TYPE_ASSERT,"(curGesture)","%s");
           }
-          if (pGVar13->type != pGVar14->type) {
-            CG_Gesture_CreateTreeForGesture(pGVar13,param_4,param_5,param_6,uVar15,param_3);
+          if (gesture->type != pGVar10->type) {
+            CG_Gesture_CreateTreeForGesture(gesture,hand,isDualWield,additiveAnimations,slot,pAnims)
+            ;
           }
         }
-        CG_Gesture_CreateTreeForGesture(pGVar10,param_4,param_5,param_6,uVar15,param_3);
-        pGVar9->rebuildTree = false;
-        if (!param_6) {
-          CG_Gesture_CheckRestoreMainAnims(param_1,param_2,uVar15,param_4,uVar7,param_6);
+        CG_Gesture_CreateTreeForGesture(pGVar7,hand,isDualWield,additiveAnimations,slot,pAnims);
+        pGVar6->rebuildTree = false;
+        if (!additiveAnimations) {
+          CG_Gesture_CheckRestoreMainAnims
+                    (localClientNum,ps,slot,hand,gestureIndex,additiveAnimations);
         }
       }
     }
-    uVar15 = uVar15 + 1;
-    if (1 < uVar15) {
+    slot = slot + 1;
+    if (1 < slot) {
       return;
     }
   } while( true );
@@ -3136,163 +3139,163 @@ CG_Gesture_CreateTree
 
 void __cdecl
 CG_Gesture_UpdateAkimboAnims
-          (LocalClientNum_t param_1,playerState_s *param_2,DObj *param_3,PlayerHandIndex param_4,
-          bool param_5,float param_6,bool param_7,bool param_8,bool param_9)
+          (LocalClientNum_t localClientNum,playerState_s *ps,DObj *obj,PlayerHandIndex hand,
+          bool isDualWield,float mainTreeWeight,bool inState,bool outState,bool useIdleLeft)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
-  weapAnimFiles_t wVar3;
-  int iVar4;
-  BgWeaponMap *pBVar5;
-  Weapon *pWVar6;
-  CgHandler *pCVar7;
-  XAnimTree *pXVar8;
-  bool bVar9;
+  weapAnimFiles_t animIndex;
+  int iVar3;
+  BgWeaponMap *weaponMap;
+  Weapon *r_weapon;
+  CgHandler *pCVar4;
+  XAnimTree *tree;
+  bool bVar5;
   GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *this;
-  float fVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
-  undefined1 auVar14 [64];
-  uint uVar15;
+  float fVar6;
+  float fVar7;
+  float fVar8;
+  float rate;
+  undefined1 auVar9 [64];
+  uint uVar10;
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x647,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_3 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x648,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (WEAPON_HAND_LEFT < param_4) {
+  if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x649,
                        ASSERT_TYPE_ASSERT,"(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                        "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  if (param_4 != WEAPON_HAND_LEFT) {
+  if (hand != WEAPON_HAND_LEFT) {
     return;
   }
-  if (!param_5) {
+  if (!isDualWield) {
     return;
   }
-  pBVar5 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-  uVar15 = param_2->weapState[1].weapAnim;
-  pWVar6 = BG_GetViewmodelWeapon(pBVar5,param_2);
-  bVar9 = true;
-  if (param_2 == (playerState_s *)0x0) {
+  weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+  uVar10 = ps->weapState[1].weapAnim;
+  r_weapon = BG_GetViewmodelWeapon(weaponMap,ps);
+  bVar5 = true;
+  if (ps == (playerState_s *)0x0) {
     this = (GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *)0x728;
 LAB_141cdd9f2:
-    if ((param_2 == (playerState_s *)0x0) ||
+    if ((ps == (playerState_s *)0x0) ||
        ((bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
                  ::TestFlagInternal(this,ACTIVE,0x11), !bVar2 &&
-        ((param_2 == (playerState_s *)0x0 ||
+        ((ps == (playerState_s *)0x0 ||
          (bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
                   ::TestFlagInternal(this,ACTIVE,0x1b), !bVar2)))))) goto LAB_141cdd826;
   }
   else {
-    this = &(param_2->weapCommon).weapFlags;
+    this = &(ps->weapCommon).weapFlags;
     bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
             ::TestFlagInternal(this,ACTIVE,0x22);
     if (!bVar2) goto LAB_141cdd9f2;
 LAB_141cdd826:
-    bVar9 = false;
+    bVar5 = false;
   }
-  pCVar7 = CgHandler::getHandler(param_1);
-  wVar3 = BG_MapWeaponAnimStateToAnimIndex
-                    (pBVar5,param_2,uVar15 & 0xffffff7f,false,pWVar6,bVar9,WEAPON_HAND_LEFT,
-                     (BgHandler *)pCVar7);
-  pXVar8 = DObjGetTree(param_3);
-  bVar9 = 1 < wVar3 - WEAP_ANIM_IDLE;
-  pCVar7 = CgHandler::getHandler(param_1);
-  iVar4 = BG_ViewModelAnimExists
-                    (param_2,WEAP_ANIM_GESTURE_LEFT_IDLE,WEAPON_HAND_LEFT,(BgHandler *)pCVar7);
-  if ((iVar4 == 0) || (!param_9)) {
-    fVar11 = XAnimGetWeight(pXVar8,0,XANIM_SUBTREE_DEFAULT,0xf);
-    fVar10 = 0.0;
-    if (fVar11 <= 0.0) {
+  pCVar4 = CgHandler::getHandler(localClientNum);
+  animIndex = BG_MapWeaponAnimStateToAnimIndex
+                        (weaponMap,ps,uVar10 & 0xffffff7f,false,r_weapon,bVar5,WEAPON_HAND_LEFT,
+                         (BgHandler *)pCVar4);
+  tree = DObjGetTree(obj);
+  bVar5 = 1 < animIndex - WEAP_ANIM_IDLE;
+  pCVar4 = CgHandler::getHandler(localClientNum);
+  iVar3 = BG_ViewModelAnimExists
+                    (ps,WEAP_ANIM_GESTURE_LEFT_IDLE,WEAPON_HAND_LEFT,(BgHandler *)pCVar4);
+  if ((iVar3 == 0) || (!useIdleLeft)) {
+    fVar7 = XAnimGetWeight(tree,0,XANIM_SUBTREE_DEFAULT,0xf);
+    fVar6 = 0.0;
+    if (fVar7 <= 0.0) {
       return;
     }
-    fVar12 = XAnimGetGoalWeight(pXVar8,0,XANIM_SUBTREE_DEFAULT,0xf);
-    fVar13 = 1.0;
-    fVar11 = 0.25;
-    if (fVar12 != fVar10) {
-      XAnimSetGoalWeight(param_3,0,XANIM_SUBTREE_DEFAULT,0xf,0.001,fVar10,1.0,0,0,0,DEFAULT,
+    fVar8 = XAnimGetGoalWeight(tree,0,XANIM_SUBTREE_DEFAULT,0xf);
+    rate = 1.0;
+    fVar7 = 0.25;
+    if (fVar8 != fVar6) {
+      XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,0xf,0.001,fVar6,1.0,0,0,0,DEFAULT,
                          (XModelNameMap *)0x0);
-      XAnimSetGoalWeight(param_3,0,XANIM_SUBTREE_DEFAULT,0xf,fVar10,fVar11,fVar13,0,0,0,DEFAULT,
+      XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,0xf,fVar6,fVar7,rate,0,0,0,DEFAULT,
                          (XModelNameMap *)0x0);
     }
-    if (bVar9) {
+    if (bVar5) {
       return;
     }
-    fVar12 = XAnimGetGoalWeight(pXVar8,0,XANIM_SUBTREE_DEFAULT,wVar3);
-    if (fVar10 < fVar12) {
+    fVar8 = XAnimGetGoalWeight(tree,0,XANIM_SUBTREE_DEFAULT,animIndex);
+    if (fVar6 < fVar8) {
       return;
     }
   }
   else {
-    fVar10 = Dvar_GetFloat_Internal_DebugName
-                       (DCONST_DVARFLT_gesture_idle_akimbo_threshold,"gesture_idle_akimbo_threshold"
-                       );
-    fVar13 = 1.0;
-    if ((param_6 != 1.0) || (param_7)) {
-      if ((param_6 <= fVar10) || (!param_8)) {
-        if (param_6 < 0.001) {
+    fVar6 = Dvar_GetFloat_Internal_DebugName
+                      (DCONST_DVARFLT_gesture_idle_akimbo_threshold,"gesture_idle_akimbo_threshold")
+    ;
+    rate = 1.0;
+    if ((mainTreeWeight != 1.0) || (inState)) {
+      if ((mainTreeWeight <= fVar6) || (!outState)) {
+        if (mainTreeWeight < 0.001) {
           return;
         }
-        fVar11 = 0.0;
-        fVar10 = CG_Gesture_Normalize(param_6,0.0,fVar10);
-        XAnimSetGoalWeight(param_3,0,XANIM_SUBTREE_DEFAULT,0xf,fVar10,fVar11,fVar13,0,0,0,DEFAULT,
+        fVar7 = 0.0;
+        fVar6 = CG_Gesture_Normalize(mainTreeWeight,0.0,fVar6);
+        XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,0xf,fVar6,fVar7,rate,0,0,0,DEFAULT,
                            (XModelNameMap *)0x0);
-        if (bVar9) {
+        if (bVar5) {
           return;
         }
-        XAnimSetGoalWeight(param_3,0,XANIM_SUBTREE_DEFAULT,0xec,fVar11,fVar11,fVar13,0,0,0,DEFAULT,
+        XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,0xec,fVar7,fVar7,rate,0,0,0,DEFAULT,
                            (XModelNameMap *)0x0);
-        XAnimSetGoalWeight(param_3,0,XANIM_SUBTREE_DEFAULT,0xed,fVar11,fVar11,fVar13,0,0,0,DEFAULT,
+        XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,0xed,fVar7,fVar7,rate,0,0,0,DEFAULT,
                            (XModelNameMap *)0x0);
-        wVar3 = WEAP_ANIM_RECOIL_SETTLE;
-        uVar15 = 0;
-        param_6 = fVar11;
+        animIndex = WEAP_ANIM_RECOIL_SETTLE;
+        uVar10 = 0;
+        mainTreeWeight = fVar7;
       }
       else {
-        fVar10 = XAnimGetWeight(pXVar8,0,XANIM_SUBTREE_DEFAULT,0x14d);
-        fVar11 = 0.0;
-        if (fVar10 <= 0.0) {
-          fVar11 = 0.0;
-          XAnimSetGoalWeight(param_3,0,XANIM_SUBTREE_DEFAULT,0x14d,fVar13,0.0,fVar13,0,1,0,DEFAULT,
+        fVar6 = XAnimGetWeight(tree,0,XANIM_SUBTREE_DEFAULT,0x14d);
+        fVar7 = 0.0;
+        if (fVar6 <= 0.0) {
+          fVar7 = 0.0;
+          XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,0x14d,rate,0.0,rate,0,1,0,DEFAULT,
                              (XModelNameMap *)0x0);
         }
-        wVar3 = WEAP_ANIM_GESTURE_LEFT_IDLE;
-        uVar15 = 0;
-        param_6 = fVar11;
+        animIndex = WEAP_ANIM_GESTURE_LEFT_IDLE;
+        uVar10 = 0;
+        mainTreeWeight = fVar7;
       }
       goto LAB_141cddcf2;
     }
-    fVar11 = 0.05;
-    auVar1 = vpcmpeqd_avx(ZEXT416((uint)param_2->weapState[1].weaponState),ZEXT416(1));
-    auVar14 = ZEXT1664(ZEXT816(0));
+    fVar7 = 0.05;
+    auVar1 = vpcmpeqd_avx(ZEXT416((uint)ps->weapState[1].weaponState),ZEXT416(1));
+    auVar9 = ZEXT1664(ZEXT816(0));
     auVar1 = vblendvps_avx(ZEXT816(0),SUB6416(ZEXT464(0x3a83126f),0),auVar1);
-    XAnimSetGoalWeight(param_3,0,XANIM_SUBTREE_DEFAULT,0x14d,auVar1._0_4_,0.05,1.0,0,0,0,DEFAULT,
+    XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,0x14d,auVar1._0_4_,0.05,1.0,0,0,0,DEFAULT,
                        (XModelNameMap *)0x0);
-    XAnimSetGoalWeight(param_3,0,XANIM_SUBTREE_DEFAULT,0xf,auVar14._0_4_,auVar14._0_4_,fVar13,0,0,0,
-                       DEFAULT,(XModelNameMap *)0x0);
-    if (bVar9) {
+    XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,0xf,auVar9._0_4_,auVar9._0_4_,rate,0,0,0,DEFAULT,
+                       (XModelNameMap *)0x0);
+    if (bVar5) {
       return;
     }
-    fVar10 = XAnimGetGoalWeight(pXVar8,0,XANIM_SUBTREE_DEFAULT,wVar3);
-    param_6 = fVar13;
-    if (auVar14._0_4_ < fVar10) {
+    fVar6 = XAnimGetGoalWeight(tree,0,XANIM_SUBTREE_DEFAULT,animIndex);
+    mainTreeWeight = rate;
+    if (auVar9._0_4_ < fVar6) {
       return;
     }
   }
-  uVar15 = 1;
+  uVar10 = 1;
 LAB_141cddcf2:
-  XAnimSetGoalWeight(param_3,0,XANIM_SUBTREE_DEFAULT,wVar3,param_6,fVar11,fVar13,0,uVar15,0,DEFAULT,
-                     (XModelNameMap *)0x0);
+  XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,animIndex,mainTreeWeight,fVar7,rate,0,uVar10,0,
+                     DEFAULT,(XModelNameMap *)0x0);
   return;
 }
 
@@ -3331,24 +3334,24 @@ LAB_141cddcf2:
 
 void __cdecl
 CG_Gesture_UpdateAnims
-          (LocalClientNum_t param_1,Gesture *param_2,playerState_s *param_3,uint param_4,
-          PlayerHandIndex param_5,DObj *param_6,float param_7,float param_8)
+          (LocalClientNum_t localClientNum,Gesture *gesture,playerState_s *ps,uint slot,
+          PlayerHandIndex hand,DObj *obj,float animTime,float blendTime)
 
 {
-  scr_string_t sVar1;
-  undefined1 auVar2 [16];
+  scr_string_t name;
+  undefined1 auVar1 [16];
+  bool bVar2;
   bool bVar3;
-  bool bVar4;
-  char cVar5;
-  int iVar6;
-  CgHandler *pCVar7;
-  centity_t *pcVar8;
-  GestureSlotInfo *pGVar9;
-  cg_t *pcVar10;
+  char cVar4;
+  int iVar5;
+  CgHandler *handler;
+  centity_t *pcVar6;
+  GestureSlotInfo *pGVar7;
+  cg_t *pcVar8;
   CgEntitySystem *this;
-  DObj *pDVar11;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var12;
-  float fVar13;
+  DObj *obj_00;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var9;
+  float fVar10;
   undefined1 auStackY_f8 [32];
   byte local_b8 [4];
   int local_b4;
@@ -3358,54 +3361,54 @@ CG_Gesture_UpdateAnims
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_2 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x6a1,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  if (param_3 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x6a2,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_6 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x6a3,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_4 < 2) {
-    if (param_2 == (Gesture *)0xffffffffffffffcc) {
+  if (slot < 2) {
+    if (gesture == (Gesture *)0xffffffffffffffcc) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x17a,
                          ASSERT_TYPE_ASSERT,"(directionalSettings)","%s");
     }
-    if ((param_2->type == GESTURE_TYPE_DIRECTIONAL) &&
-       ((bVar4 = (param_2->directionalSettings).useTargetOffset, bVar4 != false ||
-        (bVar3 = CG_Gesture_ValidateTargetEntity(param_1,param_3,param_4), bVar3)))) {
-      local_b0.v[0] = (param_3->viewangles).v[0];
-      local_b0.v[1] = (param_3->viewangles).v[1];
-      local_b0.v[2] = (param_3->viewangles).v[2];
-      pCVar7 = CgHandler::getHandler(param_1);
+    if ((gesture->type == GESTURE_TYPE_DIRECTIONAL) &&
+       ((bVar3 = (gesture->directionalSettings).useTargetOffset, bVar3 != false ||
+        (bVar2 = CG_Gesture_ValidateTargetEntity(localClientNum,ps,slot), bVar2)))) {
+      local_b0.v[0] = (ps->viewangles).v[0];
+      local_b0.v[1] = (ps->viewangles).v[1];
+      local_b0.v[2] = (ps->viewangles).v[2];
+      handler = CgHandler::getHandler(localClientNum);
       WorldUpReferenceFrame::WorldUpReferenceFrame
-                ((WorldUpReferenceFrame *)&local_90._s_1,param_3,(BgHandler *)pCVar7);
+                ((WorldUpReferenceFrame *)&local_90._s_1,ps,(BgHandler *)handler);
       WorldUpReferenceFrame::ApplyReferenceFrameToAngles
                 ((WorldUpReferenceFrame *)&local_90._s_1,&local_b0);
-      CG_GetPlayerViewOrigin(param_1,param_3,&local_a0);
-      if (bVar4 == false) {
-        iVar6 = BG_Gesture_GetTargetEntity(param_3,param_4);
-        pcVar8 = CG_GetEntity(param_1,iVar6);
-        if ((pcVar8->flags & 1) == 0) {
+      CG_GetPlayerViewOrigin(localClientNum,ps,&local_a0);
+      if (bVar3 == false) {
+        iVar5 = BG_Gesture_GetTargetEntity(ps,slot);
+        pcVar6 = CG_GetEntity(localClientNum,iVar5);
+        if ((pcVar6->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x6b8,
                              ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
         }
         XAnimSetStructGameParameterByIndex
-                  (param_6,2,XAnimGameStructTypeDeclaration<centity_t>::ms_typeInfo->typeID,pcVar8);
+                  (obj,2,XAnimGameStructTypeDeclaration<centity_t>::ms_typeInfo->typeID,pcVar6);
       }
-      XAnimSetVec3GameParameterByIndex(param_6,1,&local_b0);
-      XAnimSetVec3GameParameterByIndex(param_6,0,&local_a0);
-      fVar13 = I_fclamp(param_7,0.0,1.0);
-      if (1 < param_4) {
+      XAnimSetVec3GameParameterByIndex(obj,1,&local_b0);
+      XAnimSetVec3GameParameterByIndex(obj,0,&local_a0);
+      fVar10 = I_fclamp(animTime,0.0,1.0);
+      if (1 < slot) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x492,
                            ASSERT_TYPE_ASSERT,
@@ -3413,31 +3416,31 @@ CG_Gesture_UpdateAnims
                            "slot doesn\'t index WEAP_ANIM_PARAM_ANIM_TIME_COUNT\n\t%i not in [0, %i)"
                           );
       }
-      XAnimSetFloatGameParameterByIndex(param_6,(short)param_4 + 3,fVar13);
+      XAnimSetFloatGameParameterByIndex(obj,(short)slot + 3,fVar10);
     }
-    else if (param_2->type == GESTURE_TYPE_LOOK_AROUND) {
-      local_b0.v[0] = (param_3->viewangles).v[0];
-      local_b0.v[1] = (param_3->viewangles).v[1];
-      local_b0.v[2] = (param_3->viewangles).v[2];
-      if (param_3 == (playerState_s *)0x0) {
+    else if (gesture->type == GESTURE_TYPE_LOOK_AROUND) {
+      local_b0.v[0] = (ps->viewangles).v[0];
+      local_b0.v[1] = (ps->viewangles).v[1];
+      local_b0.v[2] = (ps->viewangles).v[2];
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x634,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
       }
-      if (1 < param_4) {
+      if (1 < slot) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x635,
                            ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                            "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
       }
-      bVar4 = false;
-      pGVar9 = CG_Gesture_GetInfo(param_1,param_4,param_5);
-      if (pGVar9->animState == GESTURE_ANIM_STATE_PLAYING) {
-        bVar4 = BG_Demeanor_ShouldPlayWeaponCheck(param_3);
+      bVar3 = false;
+      pGVar7 = CG_Gesture_GetInfo(localClientNum,slot,hand);
+      if (pGVar7->animState == GESTURE_ANIM_STATE_PLAYING) {
+        bVar3 = BG_Demeanor_ShouldPlayWeaponCheck(ps);
       }
-      XAnimSetVec3GameParameterByIndex(param_6,1,&local_b0);
-      fVar13 = I_fclamp(param_7,0.0,1.0);
-      if (1 < param_4) {
+      XAnimSetVec3GameParameterByIndex(obj,1,&local_b0);
+      fVar10 = I_fclamp(animTime,0.0,1.0);
+      if (1 < slot) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x492,
                            ASSERT_TYPE_ASSERT,
@@ -3445,62 +3448,62 @@ CG_Gesture_UpdateAnims
                            "slot doesn\'t index WEAP_ANIM_PARAM_ANIM_TIME_COUNT\n\t%i not in [0, %i)"
                           );
       }
-      XAnimSetFloatGameParameterByIndex(param_6,(short)param_4 + 3,fVar13);
-      XAnimSetBoolGameParameterByIndex(param_6,5,bVar4);
+      XAnimSetFloatGameParameterByIndex(obj,(short)slot + 3,fVar10);
+      XAnimSetBoolGameParameterByIndex(obj,5,bVar3);
     }
-    else if ((param_2->type == GESTURE_TYPE_IK_TARGET) &&
-            (bVar4 = CG_Gesture_ValidateTargetEntity(param_1,param_3,param_4), bVar4)) {
-      pcVar10 = CG_GetLocalClientGlobals(param_1);
-      iVar6 = BG_Gesture_GetTargetEntity(param_3,param_4);
-      this = CgEntitySystem::GetEntitySystem(param_1);
-      cVar5 = (**(code **)(this->_padding_ + 0x40))(this);
-      if (cVar5 == '\0') {
-        pDVar11 = Com_GetClientDObj(iVar6,this->m_localClientNum);
+    else if ((gesture->type == GESTURE_TYPE_IK_TARGET) &&
+            (bVar3 = CG_Gesture_ValidateTargetEntity(localClientNum,ps,slot), bVar3)) {
+      pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+      iVar5 = BG_Gesture_GetTargetEntity(ps,slot);
+      this = CgEntitySystem::GetEntitySystem(localClientNum);
+      cVar4 = (**(code **)(this->_padding_ + 0x40))(this);
+      if (cVar4 == '\0') {
+        obj_00 = Com_GetClientDObj(iVar5,this->m_localClientNum);
       }
       else {
-        pDVar11 = CgEntitySystemMP::GetDObj_General((CgEntitySystemMP *)this,iVar6,(bool *)0x0);
+        obj_00 = CgEntitySystemMP::GetDObj_General((CgEntitySystemMP *)this,iVar5,(bool *)0x0);
       }
-      pcVar8 = CG_GetEntity(param_1,iVar6);
+      pcVar6 = CG_GetEntity(localClientNum,iVar5);
       local_b8[0] = 0xfe;
-      if (pcVar10->firstSnapshot == false) {
-        sVar1 = (param_2->ikTargetSettings).targetEntityBoneName;
+      if (pcVar8->firstSnapshot == false) {
+        name = (gesture->ikTargetSettings).targetEntityBoneName;
         local_a0.v[0] = 0.0;
         local_a0.v[1] = 0.0;
         local_a0.v[2] = 0.0;
         local_b0.v[0] = 0.0;
         local_b0.v[1] = 0.0;
         local_b0.v[2] = 0.0;
-        if (((sVar1 == 0) || (pDVar11 == (DObj *)0x0)) ||
-           (iVar6 = DObjGetBoneIndexInternal(pDVar11,sVar1,local_b8,&local_b4), iVar6 == 0)) {
-          if (pcVar8 != (centity_t *)0x0) {
-            if ((pcVar8->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0)
+        if (((name == 0) || (obj_00 == (DObj *)0x0)) ||
+           (iVar5 = DObjGetBoneIndexInternal(obj_00,name,local_b8,&local_b4), iVar5 == 0)) {
+          if (pcVar6 != (centity_t *)0x0) {
+            if ((pcVar6->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0)
             {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                                  ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
             }
-            p_Var12 = ObfuscateGetFunctionPointer_origin
-                                ((pcVar8->pose).origin.Get_origin,&pcVar8->pose);
-            (*p_Var12)((vec4_t *)&(pcVar8->pose).origin.origin,&local_a0);
-            if ((pcVar8->pose).isPosePrecise != '\0') {
-              auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_a0.v[0]));
-              local_a0.v[0] = (float)(auVar2._0_8_ * 0.000244140625);
-              auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_a0.v[1]));
-              local_a0.v[1] = (float)(auVar2._0_8_ * 0.000244140625);
-              auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_a0.v[2]));
-              local_a0.v[2] = (float)(auVar2._0_8_ * 0.000244140625);
+            p_Var9 = ObfuscateGetFunctionPointer_origin
+                               ((pcVar6->pose).origin.Get_origin,&pcVar6->pose);
+            (*p_Var9)((vec4_t *)&(pcVar6->pose).origin.origin,&local_a0);
+            if ((pcVar6->pose).isPosePrecise != '\0') {
+              auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_a0.v[0]));
+              local_a0.v[0] = (float)(auVar1._0_8_ * 0.000244140625);
+              auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_a0.v[1]));
+              local_a0.v[1] = (float)(auVar1._0_8_ * 0.000244140625);
+              auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_a0.v[2]));
+              local_a0.v[2] = (float)(auVar1._0_8_ * 0.000244140625);
             }
-            local_b0.v[0] = (pcVar8->pose).angles.v[0];
-            local_b0.v[1] = (pcVar8->pose).angles.v[1];
-            local_b0.v[2] = (pcVar8->pose).angles.v[2];
+            local_b0.v[0] = (pcVar6->pose).angles.v[0];
+            local_b0.v[1] = (pcVar6->pose).angles.v[1];
+            local_b0.v[2] = (pcVar6->pose).angles.v[2];
           }
         }
         else {
-          CG_DObjGetWorldBoneMatrix(&pcVar8->pose,pDVar11,(uint)local_b8[0],&local_90,&local_a0);
+          CG_DObjGetWorldBoneMatrix(&pcVar6->pose,obj_00,(uint)local_b8[0],&local_90,&local_a0);
           AxisToAngles(&local_90,&local_b0);
         }
-        XAnimSetVec3GameParameterByIndex(param_6,10,&local_a0);
-        XAnimSetVec3GameParameterByIndex(param_6,0xb,&local_b0);
+        XAnimSetVec3GameParameterByIndex(obj,10,&local_a0);
+        XAnimSetVec3GameParameterByIndex(obj,0xb,&local_b0);
       }
     }
     return;
@@ -3537,110 +3540,110 @@ CG_Gesture_UpdateAnims
 
 void __cdecl
 CG_Gesture_StopAnims
-          (playerState_s *param_1,uint param_2,DObj *param_3,float param_4,bool param_5,bool param_6
-          )
+          (playerState_s *ps,uint slot,DObj *obj,float blendOut,bool blendOutGestureAnims,
+          bool blendOutToZero)
 
 {
   weapAnimFiles_t wVar1;
   undefined1 auVar2 [16];
   bool bVar3;
-  uint uVar4;
-  XAnimTree *pXVar5;
-  GestureAnimSlotInfo *pGVar6;
-  GestureNodeType *pGVar7;
-  uint uVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
-  undefined1 auVar12 [16];
-  undefined1 auVar13 [64];
+  uint index;
+  XAnimTree *tree;
+  GestureAnimSlotInfo *pGVar4;
+  GestureNodeType *pGVar5;
+  uint mappingIndex;
+  float goalWeight;
+  float fVar6;
+  float rate;
+  undefined1 auVar7 [16];
+  undefined1 auVar8 [64];
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x6f7,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_3 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x6f8,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x6f9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  pXVar5 = DObjGetTree(param_3);
-  if (pXVar5 != (XAnimTree *)0x0) {
-    if (param_5) {
-      pGVar7 = &s_blendTreeMappings[0].nodeType;
-      uVar8 = 0;
-      fVar11 = 1.0;
-      auVar2 = vpcmpeqd_avx(ZEXT116(param_6),SUB6416(ZEXT464(0),0));
-      auVar12._0_12_ = ZEXT812(0);
-      auVar12._12_4_ = 0;
-      auVar13 = ZEXT1664(auVar12);
-      auVar2 = vblendvps_avx(auVar12,SUB6416(ZEXT464(0x3a83126f),0),auVar2);
-      fVar9 = auVar2._0_4_;
+  tree = DObjGetTree(obj);
+  if (tree != (XAnimTree *)0x0) {
+    if (blendOutGestureAnims) {
+      pGVar5 = &s_blendTreeMappings[0].nodeType;
+      mappingIndex = 0;
+      rate = 1.0;
+      auVar2 = vpcmpeqd_avx(ZEXT116(blendOutToZero),SUB6416(ZEXT464(0),0));
+      auVar7._0_12_ = ZEXT812(0);
+      auVar7._12_4_ = 0;
+      auVar8 = ZEXT1664(auVar7);
+      auVar2 = vblendvps_avx(auVar7,SUB6416(ZEXT464(0x3a83126f),0),auVar2);
+      goalWeight = auVar2._0_4_;
       do {
-        uVar4 = BG_Gesture_GetIndexBySlot(param_1,param_2);
-        if (0xff < uVar4) {
+        index = BG_Gesture_GetIndexBySlot(ps,slot);
+        if (0xff < index) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x707,
                              ASSERT_TYPE_ASSERT,"(unsigned)( gestureIndex ) < (unsigned)( (1<<8) )",
                              "gestureIndex doesn\'t index MAX_GESTURE_DEFS\n\t%i not in [0, %i)");
         }
-        if ((*pGVar7 != GESTURE_NODE_TYPE_ADDITIVE_LOOK_AROUND) ||
-           ((bVar3 = BG_Demeanor_IsPlaying(param_1), bVar3 &&
-            (bVar3 = BG_Demeanor_ShouldEnableBlendToLoop(param_1,uVar4), bVar3)))) {
+        if ((*pGVar5 != GESTURE_NODE_TYPE_ADDITIVE_LOOK_AROUND) ||
+           ((bVar3 = BG_Demeanor_IsPlaying(ps), bVar3 &&
+            (bVar3 = BG_Demeanor_ShouldEnableBlendToLoop(ps,index), bVar3)))) {
           bVar3 = false;
         }
         else {
           bVar3 = true;
         }
-        if ((((*pGVar7 == GESTURE_NODE_TYPE_RELATIVE_ROOT) || (bVar3)) ||
-            (*pGVar7 == GESTURE_NODE_TYPE_ADDITIVE_DIRECTIONAL_BLEND)) || (param_6)) {
-          pGVar6 = CG_Gesture_GetAnimMappingInfo(param_2,uVar8);
-          if (pGVar6 == (GestureAnimSlotInfo *)0x0) {
+        if ((((*pGVar5 == GESTURE_NODE_TYPE_RELATIVE_ROOT) || (bVar3)) ||
+            (*pGVar5 == GESTURE_NODE_TYPE_ADDITIVE_DIRECTIONAL_BLEND)) || (blendOutToZero)) {
+          pGVar4 = CG_Gesture_GetAnimMappingInfo(slot,mappingIndex);
+          if (pGVar4 == (GestureAnimSlotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x154,
                                ASSERT_TYPE_ASSERT,"(mapping)","%s");
           }
-          wVar1 = pGVar6->parentIndex;
-          if ((fVar9 < auVar13._0_4_) || (fVar11 < fVar9)) {
+          wVar1 = pGVar4->parentIndex;
+          if ((goalWeight < auVar8._0_4_) || (rate < goalWeight)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x454,
                                ASSERT_TYPE_ASSERT,"(weight >= 0.0f && weight <= 1.0f)","%s");
           }
-          fVar10 = XAnimGetWeight(pXVar5,0,XANIM_SUBTREE_DEFAULT,wVar1);
-          if ((fVar9 < fVar10) ||
-             (fVar10 = XAnimGetGoalTime(pXVar5,0,XANIM_SUBTREE_DEFAULT,wVar1), param_4 < fVar10)) {
-            XAnimSetGoalWeight(param_3,0,XANIM_SUBTREE_DEFAULT,wVar1,fVar9,param_4,fVar11,0,0,0,
+          fVar6 = XAnimGetWeight(tree,0,XANIM_SUBTREE_DEFAULT,wVar1);
+          if ((goalWeight < fVar6) ||
+             (fVar6 = XAnimGetGoalTime(tree,0,XANIM_SUBTREE_DEFAULT,wVar1), blendOut < fVar6)) {
+            XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,wVar1,goalWeight,blendOut,rate,0,0,0,
                                DEFAULT,(XModelNameMap *)0x0);
           }
-          pGVar6 = CG_Gesture_GetAnimMappingInfo(param_2,uVar8);
-          if (pGVar6 == (GestureAnimSlotInfo *)0x0) {
+          pGVar4 = CG_Gesture_GetAnimMappingInfo(slot,mappingIndex);
+          if (pGVar4 == (GestureAnimSlotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x15c,
                                ASSERT_TYPE_ASSERT,"(mapping)","%s");
           }
-          wVar1 = pGVar6->childIndex;
-          if ((fVar9 < auVar13._0_4_) || (fVar11 < fVar9)) {
+          wVar1 = pGVar4->childIndex;
+          if ((goalWeight < auVar8._0_4_) || (rate < goalWeight)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x454,
                                ASSERT_TYPE_ASSERT,"(weight >= 0.0f && weight <= 1.0f)","%s");
           }
-          fVar10 = XAnimGetWeight(pXVar5,0,XANIM_SUBTREE_DEFAULT,wVar1);
-          if ((fVar9 < fVar10) ||
-             (fVar10 = XAnimGetGoalTime(pXVar5,0,XANIM_SUBTREE_DEFAULT,wVar1), param_4 < fVar10)) {
-            XAnimSetGoalWeight(param_3,0,XANIM_SUBTREE_DEFAULT,wVar1,fVar9,param_4,fVar11,0,0,0,
+          fVar6 = XAnimGetWeight(tree,0,XANIM_SUBTREE_DEFAULT,wVar1);
+          if ((goalWeight < fVar6) ||
+             (fVar6 = XAnimGetGoalTime(tree,0,XANIM_SUBTREE_DEFAULT,wVar1), blendOut < fVar6)) {
+            XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,wVar1,goalWeight,blendOut,rate,0,0,0,
                                DEFAULT,(XModelNameMap *)0x0);
           }
         }
-        uVar8 = uVar8 + 1;
-        pGVar7 = pGVar7 + 6;
-      } while ((int)uVar8 < 0x16);
+        mappingIndex = mappingIndex + 1;
+        pGVar5 = pGVar5 + 6;
+      } while ((int)mappingIndex < 0x16);
     }
     return;
   }
@@ -3677,8 +3680,8 @@ CG_Gesture_StopAnims
 
 void __cdecl
 CG_Gesture_StartAnims
-          (LocalClientNum_t param_1,Gesture *param_2,playerState_s *param_3,uint param_4,
-          DObj *param_5,PlayerHandIndex param_6,bool param_7,float param_8)
+          (LocalClientNum_t localClientNum,Gesture *gesture,playerState_s *ps,uint slot,DObj *obj,
+          PlayerHandIndex hand,bool isDualWield,float blendTime)
 
 {
   GestureNodeType GVar1;
@@ -3687,46 +3690,46 @@ CG_Gesture_StartAnims
   dvar_t *pdVar4;
   bool bVar5;
   GestureAnimSlotInfo *pGVar6;
-  uint uVar7;
-  weapAnimFiles_t wVar8;
-  GestureDirectionalAssetIndex *pGVar9;
+  uint mappingIndex;
+  weapAnimFiles_t animIndex;
+  GestureDirectionalAssetIndex *pGVar7;
+  undefined1 auVar8 [64];
+  undefined1 auVar9 [64];
   undefined1 auVar10 [64];
   undefined1 auVar11 [64];
-  undefined1 auVar12 [64];
-  undefined1 auVar13 [64];
   float local_res8 [2];
   
-  if (param_2 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x71f,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  if (param_3 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x720,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_5 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x721,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (1 < param_4) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x722,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  auVar11 = ZEXT464(0x3f800000);
-  auVar10 = ZEXT1664(auVar11._0_16_);
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  auVar9 = ZEXT464(0x3f800000);
+  auVar8 = ZEXT1664(auVar9._0_16_);
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  bVar5 = BG_UseFastOffhand(param_3,(BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1]);
+  bVar5 = BG_UseFastOffhand(ps,(BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum]);
   pdVar4 = DCONST_DVARFLT_perk_fastOffhandMultiplier;
-  auVar13 = ZEXT1264(ZEXT812(0));
+  auVar11 = ZEXT1264(ZEXT812(0));
   if (bVar5) {
     if (DCONST_DVARFLT_perk_fastOffhandMultiplier == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3734,35 +3737,35 @@ CG_Gesture_StartAnims
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_perk_fastOffhandMultiplier);
-    if ((pdVar4->current).value <= auVar13._0_4_) {
+    if ((pdVar4->current).value <= auVar11._0_4_) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x728,
                          ASSERT_TYPE_ASSERT,"(offhandMultiplier > 0.0f)","%s");
     }
-    auVar10 = ZEXT1664(CONCAT124(auVar11._4_12_,auVar11._0_4_ / (pdVar4->current).value));
+    auVar8 = ZEXT1664(CONCAT124(auVar9._4_12_,auVar9._0_4_ / (pdVar4->current).value));
   }
-  if (param_2->type < GESTURE_TYPE_NUM) {
+  if (gesture->type < GESTURE_TYPE_NUM) {
     bVar5 = CG_Gesture_GetAnimationSlot
-                      (param_2,param_4,param_6,param_7,GESTURE_ASSET_RIGHT_CENTER,true,
+                      (gesture,slot,hand,isDualWield,GESTURE_ASSET_RIGHT_CENTER,true,
                        (weapAnimFiles_t *)local_res8);
-    auVar12 = ZEXT464((uint)param_8);
-    uVar7 = 0;
+    auVar10 = ZEXT464((uint)blendTime);
+    mappingIndex = 0;
     if (bVar5) {
-      XAnimSetGoalWeight(param_5,0,XANIM_SUBTREE_DEFAULT,(uint)local_res8[0],auVar11._0_4_,param_8,
-                         auVar10._0_4_,0,1,0,DEFAULT,(XModelNameMap *)0x0);
+      XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,(uint)local_res8[0],auVar9._0_4_,blendTime,
+                         auVar8._0_4_,0,1,0,DEFAULT,(XModelNameMap *)0x0);
     }
-    pGVar9 = &s_blendTreeMappings[0].assetIndex;
+    pGVar7 = &s_blendTreeMappings[0].assetIndex;
     do {
-      GVar1 = pGVar9[1];
+      GVar1 = pGVar7[1];
       auVar3 = vpcmpeqd_avx(ZEXT416(GVar1 & ~GESTURE_NODE_TYPE_ADDITIVE),ZEXT416(0));
-      auVar3 = vblendvps_avx(auVar12._0_16_,auVar13._0_16_,auVar3);
+      auVar3 = vblendvps_avx(auVar10._0_16_,auVar11._0_16_,auVar3);
       local_res8[0] = auVar3._0_4_;
       if (GVar1 == GESTURE_NODE_TYPE_ADDITIVE_DIRECTIONAL_BLEND) {
-        bVar5 = param_2->type == GESTURE_TYPE_DIRECTIONAL;
+        bVar5 = gesture->type == GESTURE_TYPE_DIRECTIONAL;
 LAB_141cdb673:
         if (bVar5) goto LAB_141cdb7f7;
 LAB_141cdb679:
-        GVar2 = *pGVar9;
+        GVar2 = *pGVar7;
         if (GVar2 != GESTURE_ASSET_NULL) {
           if (GESTURE_ASSET_WALK_ADDITIVE_STAIRS_DOWN < GVar2) {
                     /* WARNING: Subroutine does not return */
@@ -3771,45 +3774,45 @@ LAB_141cdb679:
                                "(unsigned)( assetIndex ) < (unsigned)( GESTURE_ASSET_NUM )",
                                "assetIndex doesn\'t index GESTURE_ASSET_NUM\n\t%i not in [0, %i)");
           }
-          if (((((param_7) && (param_6 != pGVar9[2])) && (pGVar9[2] != NUM_WEAPON_HANDS)) &&
-              ((param_2->weaponSettings).splitAnimsAkimbo != false)) ||
-             (param_2->anims[(int)GVar2] == (XAnimParts *)0x0)) goto LAB_141cdb77b;
-          pGVar6 = CG_Gesture_GetAnimMappingInfo(param_4,uVar7);
+          if (((((isDualWield) && (hand != pGVar7[2])) && (pGVar7[2] != NUM_WEAPON_HANDS)) &&
+              ((gesture->weaponSettings).splitAnimsAkimbo != false)) ||
+             (gesture->anims[(int)GVar2] == (XAnimParts *)0x0)) goto LAB_141cdb77b;
+          pGVar6 = CG_Gesture_GetAnimMappingInfo(slot,mappingIndex);
           if (pGVar6 == (GestureAnimSlotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x15c,
                                ASSERT_TYPE_ASSERT,"(mapping)","%s");
           }
-          wVar8 = pGVar6->childIndex;
+          animIndex = pGVar6->childIndex;
           goto LAB_141cdb734;
         }
       }
       else {
         if (GVar1 == GESTURE_NODE_TYPE_ADDITIVE_LOOK_AROUND) {
-          bVar5 = param_2->type == GESTURE_TYPE_LOOK_AROUND;
+          bVar5 = gesture->type == GESTURE_TYPE_LOOK_AROUND;
           goto LAB_141cdb673;
         }
         if (GVar1 == GESTURE_NODE_TYPE_IK_TARGET) {
-          bVar5 = param_2->type == GESTURE_TYPE_IK_TARGET;
+          bVar5 = gesture->type == GESTURE_TYPE_IK_TARGET;
           goto LAB_141cdb673;
         }
         if (GVar1 != GESTURE_NODE_TYPE_RELATIVE_ROOT) goto LAB_141cdb679;
 LAB_141cdb7f7:
-        pGVar6 = CG_Gesture_GetAnimMappingInfo(param_4,uVar7);
+        pGVar6 = CG_Gesture_GetAnimMappingInfo(slot,mappingIndex);
         if (pGVar6 == (GestureAnimSlotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x154,
                              ASSERT_TYPE_ASSERT,"(mapping)","%s");
         }
-        wVar8 = pGVar6->parentIndex;
+        animIndex = pGVar6->parentIndex;
 LAB_141cdb734:
-        XAnimSetGoalWeight(param_5,0,XANIM_SUBTREE_DEFAULT,wVar8,auVar11._0_4_,local_res8[0],
-                           auVar10._0_4_,0,1,1,DEFAULT,(XModelNameMap *)0x0);
+        XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,animIndex,auVar9._0_4_,local_res8[0],
+                           auVar8._0_4_,0,1,1,DEFAULT,(XModelNameMap *)0x0);
       }
 LAB_141cdb77b:
-      uVar7 = uVar7 + 1;
-      pGVar9 = pGVar9 + 6;
-    } while (uVar7 < 0x16);
+      mappingIndex = mappingIndex + 1;
+      pGVar7 = pGVar7 + 6;
+    } while (mappingIndex < 0x16);
   }
   return;
 }
@@ -3825,37 +3828,37 @@ LAB_141cdb77b:
 
 GestureAnimationState __cdecl
 CG_Gesture_GetStateFromAnimTime
-          (LocalClientNum_t param_1,playerState_s *param_2,uint param_3,Gesture *param_4,int param_5
+          (LocalClientNum_t localClientNum,playerState_s *ps,uint slot,Gesture *gesture,int animTime
           )
 
 {
   GestureAnimationSettings *pGVar1;
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x750,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_4 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x751,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  if (1 < param_3) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x752,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  pGVar1 = BG_Gesture_GetAnimationSettings(param_4);
-  if ((-1 < param_5) && (param_5 <= pGVar1->animationLength)) {
-    if ((pGVar1->outStartTime <= param_5) && (param_5 <= pGVar1->animationLength)) {
+  pGVar1 = BG_Gesture_GetAnimationSettings(gesture);
+  if ((-1 < animTime) && (animTime <= pGVar1->animationLength)) {
+    if ((pGVar1->outStartTime <= animTime) && (animTime <= pGVar1->animationLength)) {
       return GESTURE_ANIM_STATE_OUT;
     }
-    if (param_5 <= pGVar1->inEndTime) {
+    if (animTime <= pGVar1->inEndTime) {
       return GESTURE_ANIM_STATE_IN;
     }
-    if (param_5 < pGVar1->outStartTime) {
+    if (animTime < pGVar1->outStartTime) {
       return GESTURE_ANIM_STATE_PLAYING;
     }
     return GESTURE_ANIM_STATE_OFF;
@@ -3881,196 +3884,196 @@ CG_Gesture_GetStateFromAnimTime
 
 void __cdecl
 CG_Gesture_UpdateAnimationState
-          (LocalClientNum_t param_1,playerState_s *param_2,uint param_3,PlayerHandIndex param_4,
-          bool param_5,Gesture *param_6,XAnimTree *param_7)
+          (LocalClientNum_t localClientNum,playerState_s *ps,uint slot,PlayerHandIndex hand,
+          bool isDualWield,Gesture *gesture,XAnimTree *animTree)
 
 {
   GestureStateType GVar1;
-  int iVar2;
-  bool bVar3;
-  GestureAnimationState GVar4;
+  int animTime;
+  bool bVar2;
+  GestureAnimationState GVar3;
+  GestureSlotInfo *pGVar4;
   GestureSlotInfo *pGVar5;
-  GestureSlotInfo *pGVar6;
-  GestureAnimationSettings *pGVar7;
-  CgHandler *pCVar8;
-  BgWeaponMap *pBVar9;
-  GestureMappingInfo *pGVar10;
+  GestureAnimationSettings *pGVar6;
+  CgHandler *pmHandler;
+  BgWeaponMap *weaponMap;
+  GestureMappingInfo *mappingInfo;
+  float fVar7;
+  float fVar8;
+  float fVar9;
+  float fVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
-  float fVar14;
-  float fVar15;
-  float fVar16;
   float local_res18 [2];
   float local_res20 [2];
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x775,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_6 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x776,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  if (param_7 == (XAnimTree *)0x0) {
+  if (animTree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x777,
                        ASSERT_TYPE_ASSERT,"(animTree)","%s");
   }
-  if (1 < param_3) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x778,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  pGVar5 = CG_Gesture_GetInfo(param_1,param_3,param_4);
-  if (WEAPON_HAND_LEFT < param_4) {
+  pGVar4 = CG_Gesture_GetInfo(localClientNum,slot,hand);
+  if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x426,
                        ASSERT_TYPE_ASSERT,"(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                        "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  pGVar6 = CG_Gesture_GetInfo(param_1,param_3,param_4);
-  if (pGVar6->restoreAnims == false) {
+  pGVar5 = CG_Gesture_GetInfo(localClientNum,slot,hand);
+  if (pGVar5->restoreAnims == false) {
     CG_Gesture_GetAnimTimeFromTree
-              (param_1,param_2,param_3,param_4,param_6,param_7,local_res20,local_res18);
+              (localClientNum,ps,slot,hand,gesture,animTree,local_res20,local_res18);
   }
   else {
-    local_res20[0] = pGVar6->animTime;
-    local_res18[0] = pGVar6->animTimeNormalized;
+    local_res20[0] = pGVar5->animTime;
+    local_res18[0] = pGVar5->animTimeNormalized;
   }
-  if (param_6 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x438,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  pGVar7 = BG_Gesture_GetAnimationSettings(param_6);
-  if (pGVar7 == (GestureAnimationSettings *)0x0) {
+  pGVar6 = BG_Gesture_GetAnimationSettings(gesture);
+  if (pGVar6 == (GestureAnimationSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x43d,
                        ASSERT_TYPE_ASSERT,"(animSettings)","%s");
   }
-  fVar15 = (float)pGVar7->inEndTime * 0.001;
-  fVar16 = (float)pGVar7->outStartTime * 0.001;
-  pGVar5->animTime = local_res20[0];
-  pGVar5->animTimeNormalized = local_res18[0];
-  fVar11 = BG_Gesture_GetAnimLengthInSeconds(param_6);
-  fVar13 = local_res20[0] + 1.1920929e-07;
-  pGVar5->hasJumpTime = 0 < (param_2->gestureState).gestures[param_3].jumpTime;
-  fVar14 = (1.0 - local_res18[0]) * fVar11;
-  bVar3 = BG_Gesture_IsJumpTimeBlendActive(param_2,param_3,param_2->serverTime);
-  pGVar5->isJumpTimeBlendActive = bVar3;
-  fVar12 = local_res20[0];
-  bVar3 = BG_Gesture_IsCancelTransitions(param_2,param_3);
-  pGVar5->cancelTransitions = (bool)(pGVar5->cancelTransitions | bVar3);
-  GVar1 = (param_2->gestureState).gestures[param_3].state;
+  fVar11 = (float)pGVar6->inEndTime * 0.001;
+  fVar12 = (float)pGVar6->outStartTime * 0.001;
+  pGVar4->animTime = local_res20[0];
+  pGVar4->animTimeNormalized = local_res18[0];
+  fVar7 = BG_Gesture_GetAnimLengthInSeconds(gesture);
+  fVar9 = local_res20[0] + 1.1920929e-07;
+  pGVar4->hasJumpTime = 0 < (ps->gestureState).gestures[slot].jumpTime;
+  fVar10 = (1.0 - local_res18[0]) * fVar7;
+  bVar2 = BG_Gesture_IsJumpTimeBlendActive(ps,slot,ps->serverTime);
+  pGVar4->isJumpTimeBlendActive = bVar2;
+  fVar8 = local_res20[0];
+  bVar2 = BG_Gesture_IsCancelTransitions(ps,slot);
+  pGVar4->cancelTransitions = (bool)(pGVar4->cancelTransitions | bVar2);
+  GVar1 = (ps->gestureState).gestures[slot].state;
   if (GVar1 == GESTURE_STATE_PLAYING) {
-    if (param_6 == (Gesture *)0x0) {
+    if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x2b0,
                          ASSERT_TYPE_ASSERT,"(gesture)","%s");
     }
-    if (WEAPON_HAND_LEFT < param_4) {
+    if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x2b1,
                          ASSERT_TYPE_ASSERT,"(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                          "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
     }
-    bVar3 = true;
-    if (param_5) {
-      pGVar10 = s_blendTreeMappings + 1;
-      if ((param_6->weaponSettings).splitAnimsAkimbo != false) {
-        if (param_4 != WEAPON_HAND_LEFT) {
-          pGVar10 = s_blendTreeMappings + 4;
+    bVar2 = true;
+    if (isDualWield) {
+      mappingInfo = s_blendTreeMappings + 1;
+      if ((gesture->weaponSettings).splitAnimsAkimbo != false) {
+        if (hand != WEAPON_HAND_LEFT) {
+          mappingInfo = s_blendTreeMappings + 4;
         }
 LAB_141cde2b1:
-        bVar3 = CG_Gesture_XAnimExists(param_6,pGVar10,param_4,param_5);
+        bVar2 = CG_Gesture_XAnimExists(gesture,mappingInfo,hand,isDualWield);
         goto LAB_141cde2b6;
       }
-      bVar3 = CG_Gesture_XAnimExists(param_6,s_blendTreeMappings + 1,param_4,param_5);
-      if (!bVar3) {
-        pGVar10 = s_blendTreeMappings + 4;
+      bVar2 = CG_Gesture_XAnimExists(gesture,s_blendTreeMappings + 1,hand,isDualWield);
+      if (!bVar2) {
+        mappingInfo = s_blendTreeMappings + 4;
         goto LAB_141cde2b1;
       }
     }
     else {
 LAB_141cde2b6:
-      if (bVar3 == false) goto LAB_141cde40a;
+      if (bVar2 == false) goto LAB_141cde40a;
     }
-    GVar4 = pGVar5->animState;
-    if (GVar4 == GESTURE_ANIM_STATE_OFF) {
+    GVar3 = pGVar4->animState;
+    if (GVar3 == GESTURE_ANIM_STATE_OFF) {
 LAB_141cde2dc:
-      pGVar5->animState = GESTURE_ANIM_STATE_IN;
-      if (pGVar5->hasJumpTime == false) {
+      pGVar4->animState = GESTURE_ANIM_STATE_IN;
+      if (pGVar4->hasJumpTime == false) {
         return;
       }
-      iVar2 = (param_2->gestureState).gestures[param_3].jumpTime;
-      if (iVar2 < 1) {
+      animTime = (ps->gestureState).gestures[slot].jumpTime;
+      if (animTime < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x79a,
                            ASSERT_TYPE_ASSERT,"(jumpTime > 0)","%s");
       }
-      GVar4 = CG_Gesture_GetStateFromAnimTime(param_1,param_2,param_3,param_6,iVar2);
+      GVar3 = CG_Gesture_GetStateFromAnimTime(localClientNum,ps,slot,gesture,animTime);
       goto LAB_141cde40c;
     }
-    if (0.0 <= fVar12) {
-      if (GVar4 != GESTURE_ANIM_STATE_OUT) {
-        pCVar8 = CgHandler::getHandler(param_1);
-        pBVar9 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-        bVar3 = BG_GesturePriority_ShouldCancelRightHand
-                          (pBVar9,param_2,(BgHandler *)pCVar8,param_3,param_6,param_4,param_5);
-        if (bVar3) goto LAB_141cde40a;
+    if (0.0 <= fVar8) {
+      if (GVar3 != GESTURE_ANIM_STATE_OUT) {
+        pmHandler = CgHandler::getHandler(localClientNum);
+        weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+        bVar2 = BG_GesturePriority_ShouldCancelRightHand
+                          (weaponMap,ps,(BgHandler *)pmHandler,slot,gesture,hand,isDualWield);
+        if (bVar2) goto LAB_141cde40a;
       }
     }
-    else if (GVar4 != GESTURE_ANIM_STATE_OUT) goto LAB_141cde2dc;
-    GVar4 = pGVar5->animState;
-    if (GVar4 == GESTURE_ANIM_STATE_IN) {
-      if (fVar13 < fVar15) {
+    else if (GVar3 != GESTURE_ANIM_STATE_OUT) goto LAB_141cde2dc;
+    GVar3 = pGVar4->animState;
+    if (GVar3 == GESTURE_ANIM_STATE_IN) {
+      if (fVar9 < fVar11) {
         return;
       }
-      pGVar5->animState = GESTURE_ANIM_STATE_PLAYING;
+      pGVar4->animState = GESTURE_ANIM_STATE_PLAYING;
       return;
     }
-    if (GVar4 == GESTURE_ANIM_STATE_PLAYING) {
-      if (param_6->looping != false) {
+    if (GVar3 == GESTURE_ANIM_STATE_PLAYING) {
+      if (gesture->looping != false) {
         return;
       }
-      if (fVar13 < fVar16) {
+      if (fVar9 < fVar12) {
         return;
       }
-      pGVar5->animState = GESTURE_ANIM_STATE_OUT;
+      pGVar4->animState = GESTURE_ANIM_STATE_OUT;
       return;
     }
-    if (GVar4 != GESTURE_ANIM_STATE_OUT) {
+    if (GVar3 != GESTURE_ANIM_STATE_OUT) {
       return;
     }
-    if (fVar13 < fVar11) {
+    if (fVar9 < fVar7) {
       return;
     }
   }
   else {
     if (GVar1 == GESTURE_STATE_STOPPING) {
-      GVar4 = GESTURE_ANIM_STATE_OUT;
-      if (fVar12 < 0.0) {
-        GVar4 = GESTURE_ANIM_STATE_OFF;
+      GVar3 = GESTURE_ANIM_STATE_OUT;
+      if (fVar8 < 0.0) {
+        GVar3 = GESTURE_ANIM_STATE_OFF;
       }
-      pGVar5->animState = GVar4;
+      pGVar4->animState = GVar3;
       return;
     }
     if (GVar1 != GESTURE_STATE_OFF) {
       return;
     }
-    if (((0.0 <= fVar12) && (1.1920929e-07 <= fVar14)) &&
-       (pGVar5->animState == GESTURE_ANIM_STATE_OUT)) {
+    if (((0.0 <= fVar8) && (1.1920929e-07 <= fVar10)) &&
+       (pGVar4->animState == GESTURE_ANIM_STATE_OUT)) {
       return;
     }
   }
 LAB_141cde40a:
-  GVar4 = GESTURE_ANIM_STATE_OFF;
+  GVar3 = GESTURE_ANIM_STATE_OFF;
 LAB_141cde40c:
-  pGVar5->animState = GVar4;
+  pGVar4->animState = GVar3;
   return;
 }
 
@@ -4084,41 +4087,41 @@ LAB_141cde40c:
 
 void __cdecl
 CG_Gesture_CalculateSlotBlendOverride
-          (playerState_s *param_1,uint param_2,int param_3,GestureAnimationState param_4,
-          float *param_5,float *param_6)
+          (playerState_s *ps,uint slot,int gameTime,GestureAnimationState animState,
+          float *outOutDuration,float *outBlendInEndTime)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
   undefined1 auVar3 [64];
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",2000,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_5 == (float *)0x0) {
+  if (outOutDuration == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x7d1,
                        ASSERT_TYPE_ASSERT,"(outOutDuration)","%s");
   }
-  if (param_6 == (float *)0x0) {
+  if (outBlendInEndTime == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x7d2,
                        ASSERT_TYPE_ASSERT,"(outBlendInEndTime)","%s");
   }
-  auVar3 = ZEXT464((uint)((float)(param_1->gestureState).slotBlendDuration * 0.001));
-  bVar2 = BG_Gesture_IsJumpTimeBlendActive(param_1,param_2,param_3);
+  auVar3 = ZEXT464((uint)((float)(ps->gestureState).slotBlendDuration * 0.001));
+  bVar2 = BG_Gesture_IsJumpTimeBlendActive(ps,slot,gameTime);
   if (bVar2) {
-    *param_5 = auVar3._0_4_;
+    *outOutDuration = auVar3._0_4_;
   }
-  else if (param_4 == GESTURE_ANIM_STATE_OUT) {
-    auVar1 = vminss_avx(ZEXT416((uint)*param_5),auVar3._0_16_);
-    *param_5 = auVar1._0_4_;
+  else if (animState == GESTURE_ANIM_STATE_OUT) {
+    auVar1 = vminss_avx(ZEXT416((uint)*outOutDuration),auVar3._0_16_);
+    *outOutDuration = auVar1._0_4_;
   }
-  else if (param_4 == GESTURE_ANIM_STATE_IN) {
-    auVar1 = vminss_avx(ZEXT416((uint)*param_6),auVar3._0_16_);
-    *param_6 = auVar1._0_4_;
+  else if (animState == GESTURE_ANIM_STATE_IN) {
+    auVar1 = vminss_avx(ZEXT416((uint)*outBlendInEndTime),auVar3._0_16_);
+    *outBlendInEndTime = auVar1._0_4_;
   }
   return;
 }
@@ -4137,9 +4140,10 @@ CG_Gesture_CalculateSlotBlendOverride
 
 void __cdecl
 CG_Gesture_UpdateBlendingParameters
-          (LocalClientNum_t param_1,playerState_s *param_2,uint param_3,PlayerHandIndex param_4,
-          bool param_5,Gesture *param_6,XAnimTree *param_7,float *param_8,bool *param_9,
-          bool *param_10,float *param_11,bool *param_12)
+          (LocalClientNum_t localClientNum,playerState_s *ps,uint slot,PlayerHandIndex hand,
+          bool isDualWield,Gesture *gesture,XAnimTree *animTree,float *outBlendTime,
+          bool *outShouldCrossfadeInOut,bool *outShouldBlendOut,float *outCrossfadeOutStartTime,
+          bool *outShouldBlendOutToZero)
 
 {
   bool bVar1;
@@ -4153,12 +4157,12 @@ CG_Gesture_UpdateBlendingParameters
   GestureAnimationSettings *pGVar9;
   GestureSlotInfo *pGVar10;
   GestureAnimationSettings *pGVar11;
+  float max;
   float fVar12;
   float fVar13;
   float fVar14;
   float fVar15;
-  float fVar16;
-  undefined1 auVar17 [16];
+  undefined1 auVar16 [16];
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
   undefined1 extraout_var_01 [60];
@@ -4168,262 +4172,261 @@ CG_Gesture_UpdateBlendingParameters
   undefined1 extraout_var_05 [60];
   undefined1 extraout_var_06 [60];
   undefined1 extraout_var_07 [60];
-  undefined1 auVar18 [16];
-  undefined1 auVar19 [64];
+  undefined1 auVar17 [16];
+  undefined1 auVar18 [64];
+  float fVar19;
   float fVar20;
-  float fVar21;
+  undefined1 auVar21 [64];
   undefined1 auVar22 [64];
   undefined1 auVar23 [64];
-  undefined1 auVar24 [64];
+  float fVar24;
   float fVar25;
   float fVar26;
-  float fVar27;
-  undefined1 auVar28 [16];
-  undefined1 auVar29 [64];
-  undefined1 auVar30 [16];
-  undefined1 auVar31 [64];
-  float fVar32;
-  undefined1 auVar33 [16];
-  undefined1 auVar34 [64];
-  undefined1 auVar35 [16];
-  undefined1 auVar36 [64];
-  float fVar37;
+  undefined1 auVar27 [16];
+  undefined1 auVar28 [64];
+  undefined1 auVar29 [16];
+  undefined1 auVar30 [64];
+  float fVar31;
+  undefined1 auVar32 [16];
+  undefined1 auVar33 [64];
+  undefined1 auVar34 [16];
+  undefined1 auVar35 [64];
+  float fVar36;
+  undefined1 auVar37 [64];
   undefined1 auVar38 [64];
-  undefined1 auVar39 [64];
   bool local_res18;
   bool local_res20;
   float local_f4;
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x812,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (param_6 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x813,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  if (param_7 == (XAnimTree *)0x0) {
+  if (animTree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x814,
                        ASSERT_TYPE_ASSERT,"(animTree)","%s");
   }
-  if (param_8 == (float *)0x0) {
+  if (outBlendTime == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x815,
                        ASSERT_TYPE_ASSERT,"(outBlendTime)","%s");
   }
-  if (param_9 == (bool *)0x0) {
+  if (outShouldCrossfadeInOut == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x816,
                        ASSERT_TYPE_ASSERT,"(outShouldCrossfadeInOut)","%s");
   }
-  if (param_10 == (bool *)0x0) {
+  if (outShouldBlendOut == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x817,
                        ASSERT_TYPE_ASSERT,"(outShouldBlendOut)","%s");
   }
-  if (param_12 == (bool *)0x0) {
+  if (outShouldBlendOutToZero == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x818,
                        ASSERT_TYPE_ASSERT,"(outShouldBlendOutToZero)","%s");
   }
-  if (1 < param_3) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x819,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  if (WEAPON_HAND_LEFT < param_4) {
+  if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x81a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                        "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  pGVar9 = BG_Gesture_GetAnimationSettings(param_6);
+  pGVar9 = BG_Gesture_GetAnimationSettings(gesture);
   if (pGVar9 == (GestureAnimationSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x81d,
                        ASSERT_TYPE_ASSERT,"(animSettings)","%s");
   }
-  pGVar10 = CG_Gesture_GetInfo(param_1,param_3,param_4);
-  if (param_6 == (Gesture *)0x0) {
+  pGVar10 = CG_Gesture_GetInfo(localClientNum,slot,hand);
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x438,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  pGVar11 = BG_Gesture_GetAnimationSettings(param_6);
+  pGVar11 = BG_Gesture_GetAnimationSettings(gesture);
   if (pGVar11 == (GestureAnimationSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x43d,
                        ASSERT_TYPE_ASSERT,"(animSettings)","%s");
   }
-  auVar34 = ZEXT464(0x3a83126f);
-  iVar2 = param_2->serverTime;
-  bVar1 = (param_6->weaponSettings).blendOutAdditiveADS;
-  fVar15 = (float)pGVar11->inEndTime * 0.001;
-  fVar27 = (float)pGVar11->outStartTime * 0.001;
-  fVar26 = (float)iVar2 * 0.001;
-  auVar38 = ZEXT464((uint)((float)(param_2->gestureState).gestures[param_3].jumpTime * 0.001));
-  fVar16 = fVar15;
-  fVar20 = fVar27;
-  local_f4 = fVar27;
+  auVar33 = ZEXT464(0x3a83126f);
+  iVar2 = ps->serverTime;
+  bVar1 = (gesture->weaponSettings).blendOutAdditiveADS;
+  fVar14 = (float)pGVar11->inEndTime * 0.001;
+  fVar26 = (float)pGVar11->outStartTime * 0.001;
+  fVar25 = (float)iVar2 * 0.001;
+  auVar37 = ZEXT464((uint)((float)(ps->gestureState).gestures[slot].jumpTime * 0.001));
+  fVar15 = fVar14;
+  fVar19 = fVar26;
+  local_f4 = fVar26;
   if (pGVar9->hasTransitions != false) {
-    pGVar11 = BG_Gesture_GetAnimationSettings(param_6);
+    pGVar11 = BG_Gesture_GetAnimationSettings(gesture);
     if (pGVar11 == (GestureAnimationSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",1099,
                          ASSERT_TYPE_ASSERT,"(animSettings)","%s");
     }
-    fVar16 = (float)pGVar11->blendInEndTime * auVar34._0_4_;
-    local_f4 = (float)pGVar11->blendOutStartTime * auVar34._0_4_;
+    fVar15 = (float)pGVar11->blendInEndTime * auVar33._0_4_;
+    local_f4 = (float)pGVar11->blendOutStartTime * auVar33._0_4_;
   }
-  auVar23 = ZEXT464((uint)fVar16);
-  auVar29 = ZEXT464((uint)pGVar10->animTime);
-  fVar16 = pGVar10->animTimeNormalized;
-  fVar12 = BG_Gesture_GetAnimLengthInSeconds(param_6);
-  auVar36 = ZEXT464(0x3f800000);
-  uVar8 = (param_2->gestureState).gestures[param_3].endTime;
-  auVar22 = ZEXT1264(ZEXT812(0));
+  auVar22 = ZEXT464((uint)fVar15);
+  auVar28 = ZEXT464((uint)pGVar10->animTime);
+  fVar15 = pGVar10->animTimeNormalized;
+  max = BG_Gesture_GetAnimLengthInSeconds(gesture);
+  auVar35 = ZEXT464(0x3f800000);
+  uVar8 = (ps->gestureState).gestures[slot].endTime;
+  auVar21 = ZEXT1264(ZEXT812(0));
   if (uVar8 == 0) {
-    auVar17._0_12_ = ZEXT812(0);
-    auVar17._12_4_ = 0;
+    auVar16._0_12_ = ZEXT812(0);
+    auVar16._12_4_ = 0;
   }
   else {
-    auVar17 = ZEXT416((uint)((float)(int)(uVar8 - (param_2->gestureState).gestures[param_3].stopTime
-                                         ) * auVar34._0_4_));
+    auVar16 = ZEXT416((uint)((float)(int)(uVar8 - (ps->gestureState).gestures[slot].stopTime) *
+                            auVar33._0_4_));
   }
-  auVar18 = vpcmpeqd_avx(ZEXT416(uVar8),ZEXT416(0));
-  auVar17 = vblendvps_avx(auVar17,ZEXT416((uint)(fVar12 - fVar20)),auVar18);
-  if ((param_2->gestureState).slotBlend == 0) {
+  auVar17 = vpcmpeqd_avx(ZEXT416(uVar8),ZEXT416(0));
+  auVar16 = vblendvps_avx(auVar16,ZEXT416((uint)(max - fVar19)),auVar17);
+  if ((ps->gestureState).slotBlend == 0) {
 LAB_141cdf2ba:
-    auVar39 = ZEXT464(auVar17._0_4_);
+    auVar38 = ZEXT464(auVar16._0_4_);
   }
   else {
     GVar3 = pGVar10->animState;
-    auVar39 = ZEXT464((uint)((float)(param_2->gestureState).slotBlendDuration * auVar34._0_4_));
-    bVar7 = BG_Gesture_IsJumpTimeBlendActive(param_2,param_3,iVar2);
+    auVar38 = ZEXT464((uint)((float)(ps->gestureState).slotBlendDuration * auVar33._0_4_));
+    bVar7 = BG_Gesture_IsJumpTimeBlendActive(ps,slot,iVar2);
     if (!bVar7) {
       if (GVar3 != GESTURE_ANIM_STATE_OUT) {
         if (GVar3 == GESTURE_ANIM_STATE_IN) {
-          auVar18 = vminss_avx(auVar39._0_16_,auVar23._0_16_);
-          auVar23 = ZEXT1664(auVar18);
+          auVar17 = vminss_avx(auVar38._0_16_,auVar22._0_16_);
+          auVar22 = ZEXT1664(auVar17);
         }
         goto LAB_141cdf2ba;
       }
-      auVar17 = vminss_avx(auVar39._0_16_,ZEXT416(auVar17._0_4_));
-      auVar39 = ZEXT1664(auVar17);
+      auVar16 = vminss_avx(auVar38._0_16_,ZEXT416(auVar16._0_4_));
+      auVar38 = ZEXT1664(auVar16);
     }
   }
-  fVar37 = auVar38._0_4_;
-  fVar13 = auVar23._0_4_;
-  auVar33 = auVar34._0_16_;
+  fVar36 = auVar37._0_4_;
+  fVar12 = auVar22._0_4_;
+  auVar32 = auVar33._0_16_;
   GVar3 = pGVar10->animState;
   local_res20 = false;
-  fVar25 = auVar29._0_4_;
-  auVar19 = ZEXT1264(ZEXT812(0));
-  auVar23._0_4_ = 0.0;
-  auVar18._0_12_ = ZEXT812(0);
-  auVar18._12_4_ = 0;
-  auVar17 = auVar36._0_16_;
-  auVar35 = auVar17;
+  fVar24 = auVar28._0_4_;
+  auVar18 = ZEXT1264(ZEXT812(0));
+  auVar22._0_4_ = 0.0;
+  auVar17._0_12_ = ZEXT812(0);
+  auVar17._12_4_ = 0;
+  auVar16 = auVar35._0_16_;
+  auVar34 = auVar16;
   if (GVar3 == GESTURE_ANIM_STATE_OFF) {
     local_res18 = false;
     bVar7 = false;
     goto LAB_141cdf7bb;
   }
-  auVar28 = auVar29._0_16_;
-  fVar21 = auVar22._0_4_;
-  fVar32 = auVar34._0_4_;
+  auVar27 = auVar28._0_16_;
+  fVar20 = auVar21._0_4_;
+  fVar31 = auVar33._0_4_;
   if (GVar3 == GESTURE_ANIM_STATE_IN) {
-    auVar30._0_12_ = ZEXT812(0);
-    auVar30._12_4_ = 0;
-    if ((fVar25 <= fVar21) && (auVar28 = auVar30, pGVar10->hasJumpTime != false)) {
-      auVar23 = ZEXT1664(auVar38._0_16_);
-      fVar13 = I_fclamp(fVar37 + fVar13,0.0,(float)pGVar9->inDuration * fVar32);
-      fVar37 = auVar38._0_4_;
-      auVar28 = auVar23._0_16_;
-      auVar33 = auVar34._0_16_;
-      auVar35 = auVar36._0_16_;
+    auVar29._0_12_ = ZEXT812(0);
+    auVar29._12_4_ = 0;
+    if ((fVar24 <= fVar20) && (auVar27 = auVar29, pGVar10->hasJumpTime != false)) {
+      auVar22 = ZEXT1664(auVar37._0_16_);
+      fVar12 = I_fclamp(fVar36 + fVar12,0.0,(float)pGVar9->inDuration * fVar31);
+      fVar36 = auVar37._0_4_;
+      auVar27 = auVar22._0_16_;
+      auVar32 = auVar33._0_16_;
+      auVar34 = auVar35._0_16_;
     }
-    fVar15 = auVar28._0_4_;
+    fVar14 = auVar27._0_4_;
     if ((pGVar9->hasTransitions == false) || (pGVar10->isRestarting == false)) {
-      auVar17 = vmaxss_avx(ZEXT416((uint)(fVar13 - fVar15)),auVar22._0_16_);
-      auVar23._0_4_ = auVar17._0_4_;
+      auVar16 = vmaxss_avx(ZEXT416((uint)(fVar12 - fVar14)),auVar21._0_16_);
+      auVar22._0_4_ = auVar16._0_4_;
     }
     else {
-      auVar23._0_4_ = 0.1;
+      auVar22._0_4_ = 0.1;
     }
-    auVar18 = auVar33;
-    if (auVar22._0_4_ < fVar13) {
+    auVar17 = auVar32;
+    if (auVar21._0_4_ < fVar12) {
       if (pGVar10->hasJumpTime == false) {
-        fVar27 = fVar15 / fVar13;
+        fVar26 = fVar14 / fVar12;
       }
       else {
-        fVar27 = auVar35._0_4_;
-        if (auVar22._0_4_ < fVar13 - fVar37) {
-          fVar27 = (fVar15 - fVar37) / (fVar13 - fVar37);
+        fVar26 = auVar34._0_4_;
+        if (auVar21._0_4_ < fVar12 - fVar36) {
+          fVar26 = (fVar14 - fVar36) / (fVar12 - fVar36);
         }
       }
       local_res18 = false;
-      auVar17 = vmaxss_avx(ZEXT416((uint)(auVar35._0_4_ - fVar27)),auVar33);
-      auVar17 = vminss_avx(auVar17,auVar35);
+      auVar16 = vmaxss_avx(ZEXT416((uint)(auVar34._0_4_ - fVar26)),auVar32);
+      auVar16 = vminss_avx(auVar16,auVar34);
       bVar7 = false;
       goto LAB_141cdf7bb;
     }
   }
   else {
-    fVar14 = auVar39._0_4_;
+    fVar13 = auVar38._0_4_;
     if (GVar3 == GESTURE_ANIM_STATE_PLAYING) {
-      auVar18 = auVar33;
-      if (((pGVar10->hasJumpTime != false) && (fVar15 < fVar37)) &&
+      auVar17 = auVar32;
+      if (((pGVar10->hasJumpTime != false) && (fVar14 < fVar36)) &&
          (pGVar10->isJumpTimeBlendActive != false)) {
-        if (fVar21 < pGVar10->jumpTimeStartTime) {
-          fVar14 = pGVar10->jumpTimeEndTime;
+        if (fVar20 < pGVar10->jumpTimeStartTime) {
+          fVar13 = pGVar10->jumpTimeEndTime;
         }
         else {
-          fVar14 = fVar14 + fVar26;
-          pGVar10->jumpTimeEndTime = fVar14;
-          pGVar10->jumpTimeStartTime = fVar26;
+          fVar13 = fVar13 + fVar25;
+          pGVar10->jumpTimeEndTime = fVar13;
+          pGVar10->jumpTimeStartTime = fVar25;
         }
-        auVar31._0_4_ = I_fclamp(fVar14 - fVar26,0.0,auVar36._0_4_);
-        auVar31._4_60_ = extraout_var;
-        auVar38 = ZEXT1664(auVar31._0_16_);
-        fVar15 = CG_Gesture_Normalize(fVar26,pGVar10->jumpTimeStartTime,pGVar10->jumpTimeEndTime);
-        auVar24._0_4_ = I_fclamp(auVar36._0_4_ - fVar15,auVar34._0_4_,auVar36._0_4_);
-        auVar23._0_4_ = auVar38._0_4_;
-        auVar24._4_60_ = extraout_var_00;
-        auVar18 = auVar24._0_16_;
-        auVar35 = auVar36._0_16_;
+        auVar30._0_4_ = I_fclamp(fVar13 - fVar25,0.0,auVar35._0_4_);
+        auVar30._4_60_ = extraout_var;
+        auVar37 = ZEXT1664(auVar30._0_16_);
+        fVar14 = CG_Gesture_Normalize(fVar25,pGVar10->jumpTimeStartTime,pGVar10->jumpTimeEndTime);
+        auVar23._0_4_ = I_fclamp(auVar35._0_4_ - fVar14,auVar33._0_4_,auVar35._0_4_);
+        auVar22._0_4_ = auVar37._0_4_;
+        auVar23._4_60_ = extraout_var_00;
+        auVar17 = auVar23._0_16_;
+        auVar34 = auVar35._0_16_;
       }
     }
     else if (GVar3 == GESTURE_ANIM_STATE_OUT) {
       if (pGVar10->cancelTransitions == false) {
         bVar7 = false;
-        if (((pGVar9->hasTransitions == false) || (fVar13 <= fVar25 + 1.1920929e-07)) ||
+        if (((pGVar9->hasTransitions == false) || (fVar12 <= fVar24 + 1.1920929e-07)) ||
            (pGVar10->isJumpTimeBlendActive != false)) {
           bVar4 = false;
         }
         else {
           bVar4 = true;
         }
-        if (((param_2->gestureState).slotBlend == 0) || (pGVar10->isJumpTimeBlendActive != false)) {
+        if (((ps->gestureState).slotBlend == 0) || (pGVar10->isJumpTimeBlendActive != false)) {
           bVar5 = false;
         }
         else {
           bVar5 = true;
         }
-        auVar17 = vmaxss_avx(ZEXT416((uint)((float)(pGVar9->blendOutEndTime -
-                                                   pGVar9->blendOutStartTime) * fVar32)),
-                             auVar22._0_16_);
-        auVar38 = ZEXT1664(auVar17);
+        auVar16 = vmaxss_avx(ZEXT416((uint)((float)(pGVar9->blendOutEndTime -
+                                                   pGVar9->blendOutStartTime) * fVar31)),
+                             auVar21._0_16_);
+        auVar37 = ZEXT1664(auVar16);
         if ((uVar8 != 0) &&
-           (iVar2 = (param_2->gestureState).gestures[param_3].endTime, iVar2 != pGVar10->lastEndTime
-           )) {
-          fVar26 = pGVar10->outBlendOutStartTime;
-          if (((fVar26 == -1.0) && (fVar14 + 1.1920929e-07 < fVar12 - fVar20)) ||
-             ((fVar25 < fVar26 || (fVar14 + 1.1920929e-07 < pGVar10->outEndTime - fVar26)))) {
+           (iVar2 = (ps->gestureState).gestures[slot].endTime, iVar2 != pGVar10->lastEndTime)) {
+          fVar25 = pGVar10->outBlendOutStartTime;
+          if (((fVar25 == -1.0) && (fVar13 + 1.1920929e-07 < max - fVar19)) ||
+             ((fVar24 < fVar25 || (fVar13 + 1.1920929e-07 < pGVar10->outEndTime - fVar25)))) {
             bVar7 = true;
           }
           else {
@@ -4431,192 +4434,192 @@ LAB_141cdf2ba:
           }
           pGVar10->lastEndTime = iVar2;
         }
-        auVar31 = ZEXT464(0x3dcccccd);
+        auVar30 = ZEXT464(0x3dcccccd);
         if ((pGVar10->outStartTime == -1.0) || (bVar7)) {
           if ((pGVar9->hasTransitions != false) && (!bVar4)) {
-            auVar17 = vmaxss_avx(ZEXT416((uint)((float)pGVar9->outStartTime * fVar32)),auVar28);
-            auVar29 = ZEXT1664(auVar17);
+            auVar16 = vmaxss_avx(ZEXT416((uint)((float)pGVar9->outStartTime * fVar31)),auVar27);
+            auVar28 = ZEXT1664(auVar16);
           }
-          auVar24 = ZEXT464((uint)fVar12);
-          fVar26 = auVar29._0_4_;
-          pGVar10->outStartTime = fVar26;
+          auVar23 = ZEXT464((uint)max);
+          fVar25 = auVar28._0_4_;
+          pGVar10->outStartTime = fVar25;
           if (pGVar10->isJumpTimeBlendActive == false) {
-            auVar17 = vminss_avx(auVar39._0_16_,ZEXT416((uint)((1.0 - fVar16) * fVar12)));
-            fVar12 = I_fclamp(auVar17._0_4_ + fVar26,fVar26,fVar12);
+            auVar16 = vminss_avx(auVar38._0_16_,ZEXT416((uint)((1.0 - fVar15) * max)));
+            max = I_fclamp(auVar16._0_4_ + fVar25,fVar25,max);
           }
-          fVar26 = auVar38._0_4_;
-          pGVar10->outEndTime = fVar12;
-          fVar16 = auVar29._0_4_;
+          fVar25 = auVar37._0_4_;
+          pGVar10->outEndTime = max;
+          fVar15 = auVar28._0_4_;
           if (pGVar9->hasTransitions == false) {
-            pGVar10->outBlendOutStartTime = fVar16;
+            pGVar10->outBlendOutStartTime = fVar15;
 LAB_141cdf6af:
             bVar6 = false;
           }
           else if ((bVar5) || (bVar7)) {
-            pGVar10->outBlendOutStartTime = fVar16;
+            pGVar10->outBlendOutStartTime = fVar15;
             bVar6 = true;
           }
           else {
             pGVar10->outBlendOutStartTime = local_f4;
             if (pGVar9->blendOutStartTime != pGVar9->outStartTime) goto LAB_141cdf6af;
-            auVar17 = vpcmpeqd_avx(ZEXT116(pGVar10->isJumpTimeBlendActive),ZEXT416(0));
-            auVar17 = vblendvps_avx(auVar39._0_16_,auVar31._0_16_,auVar17);
-            local_f4 = auVar17._0_4_ + local_f4;
+            auVar16 = vpcmpeqd_avx(ZEXT116(pGVar10->isJumpTimeBlendActive),ZEXT416(0));
+            auVar16 = vblendvps_avx(auVar38._0_16_,auVar30._0_16_,auVar16);
+            local_f4 = auVar16._0_4_ + local_f4;
             pGVar10->outBlendOutStartTime = local_f4;
-            fVar16 = I_fclamp(local_f4,fVar16,auVar24._0_4_);
-            fVar26 = auVar38._0_4_;
-            pGVar10->outBlendOutStartTime = fVar16;
+            fVar15 = I_fclamp(local_f4,fVar15,auVar23._0_4_);
+            fVar25 = auVar37._0_4_;
+            pGVar10->outBlendOutStartTime = fVar15;
             bVar6 = false;
           }
-          if ((((auVar29._0_4_ + 1.1920929e-07 < fVar27) || (bVar7)) || (bVar5)) ||
-             ((param_5 && ((param_6->weaponSettings).useLeftIdleAkimbo != false)))) {
+          if ((((auVar28._0_4_ + 1.1920929e-07 < fVar26) || (bVar7)) || (bVar5)) ||
+             ((isDualWield && ((gesture->weaponSettings).useLeftIdleAkimbo != false)))) {
             pGVar10->outBlendOutEndTime = pGVar10->outEndTime;
           }
           else {
-            auVar17 = vminss_avx(ZEXT416((uint)(fVar26 + pGVar10->outBlendOutStartTime)),
-                                 auVar24._0_16_);
-            pGVar10->outBlendOutEndTime = auVar17._0_4_;
+            auVar16 = vminss_avx(ZEXT416((uint)(fVar25 + pGVar10->outBlendOutStartTime)),
+                                 auVar23._0_16_);
+            pGVar10->outBlendOutEndTime = auVar16._0_4_;
           }
         }
         else {
-          auVar24 = ZEXT464((uint)fVar12);
+          auVar23 = ZEXT464((uint)max);
           bVar6 = false;
         }
-        auVar38 = ZEXT1664(auVar36._0_16_);
+        auVar37 = ZEXT1664(auVar35._0_16_);
         if (bVar4) {
-          auVar22._0_4_ = BG_Gesture_CalculateCrossfadeOutStart(fVar25 + 1.1920929e-07,fVar15);
-          auVar22._4_60_ = extraout_var_03;
-          fVar15 = auVar36._0_4_;
-          auVar38 = ZEXT464((uint)((fVar15 - auVar22._0_4_) * auVar39._0_4_));
-          auVar22 = ZEXT1664(auVar22._0_16_);
-          auVar29._0_4_ = I_fclamp(fVar15 - auVar29._0_4_,auVar34._0_4_,fVar15);
-          auVar23._0_4_ = auVar38._0_4_;
-          fVar15 = auVar24._0_4_;
-          auVar35 = auVar36._0_16_;
-          auVar29._4_60_ = extraout_var_04;
+          auVar21._0_4_ = BG_Gesture_CalculateCrossfadeOutStart(fVar24 + 1.1920929e-07,fVar14);
+          auVar21._4_60_ = extraout_var_03;
+          fVar14 = auVar35._0_4_;
+          auVar37 = ZEXT464((uint)((fVar14 - auVar21._0_4_) * auVar38._0_4_));
+          auVar21 = ZEXT1664(auVar21._0_16_);
+          auVar28._0_4_ = I_fclamp(fVar14 - auVar28._0_4_,auVar33._0_4_,fVar14);
+          auVar22._0_4_ = auVar37._0_4_;
+          fVar14 = auVar23._0_4_;
+          auVar34 = auVar35._0_16_;
+          auVar28._4_60_ = extraout_var_04;
           local_res20 = true;
-          auVar17 = auVar29._0_16_;
-          auVar34 = ZEXT1664(auVar17);
+          auVar16 = auVar28._0_16_;
+          auVar33 = ZEXT1664(auVar16);
           if (bVar7) {
-            fVar15 = I_fclamp(auVar22._0_4_ * (fVar15 - fVar27) + auVar31._0_4_ + fVar27 +
-                              auVar39._0_4_,fVar27,fVar15);
-            auVar23._0_4_ = auVar38._0_4_;
-            auVar35 = auVar36._0_16_;
-            auVar17 = auVar34._0_16_;
+            fVar14 = I_fclamp(auVar21._0_4_ * (fVar14 - fVar26) + auVar30._0_4_ + fVar26 +
+                              auVar38._0_4_,fVar26,fVar14);
+            auVar22._0_4_ = auVar37._0_4_;
+            auVar34 = auVar35._0_16_;
+            auVar16 = auVar33._0_16_;
           }
-          pGVar10->outEndTime = fVar15;
-          pGVar10->outBlendOutEndTime = fVar15;
+          pGVar10->outEndTime = fVar14;
+          pGVar10->outBlendOutEndTime = fVar14;
         }
         else {
-          uVar8 = BG_Gesture_FindSlotUsingBlendToLoop(param_2);
-          auVar23._0_4_ = auVar19._0_4_;
-          auVar18 = auVar39._0_16_;
-          fVar15 = auVar24._0_4_;
+          uVar8 = BG_Gesture_FindSlotUsingBlendToLoop(ps);
+          auVar22._0_4_ = auVar18._0_4_;
+          auVar17 = auVar38._0_16_;
+          fVar14 = auVar23._0_4_;
           if (bVar5) {
-            bVar7 = BG_Demeanor_IsPlaying(param_2);
-            auVar23._0_4_ = auVar19._0_4_;
-            auVar18 = auVar39._0_16_;
-            fVar15 = auVar24._0_4_;
-            if (((!bVar7) || (uVar8 == 2)) || (uVar8 != param_3)) goto LAB_141cdf8c0;
+            bVar7 = BG_Demeanor_IsPlaying(ps);
+            auVar22._0_4_ = auVar18._0_4_;
+            auVar17 = auVar38._0_16_;
+            fVar14 = auVar23._0_4_;
+            if (((!bVar7) || (uVar8 == 2)) || (uVar8 != slot)) goto LAB_141cdf8c0;
             local_res18 = true;
           }
           else {
 LAB_141cdf8c0:
             local_res18 = false;
           }
-          auVar35 = auVar36._0_16_;
-          fVar27 = auVar29._0_4_;
-          if ((pGVar10->outBlendOutStartTime <= fVar27) || (local_res18)) {
-            fVar26 = pGVar10->outBlendOutEndTime;
-            auVar17 = vcmpss_avx(auVar29._0_16_,ZEXT416((uint)fVar26),1);
-            auVar17 = vblendvps_avx(ZEXT416((uint)pGVar10->outEndTime),ZEXT416((uint)fVar26),auVar17
+          auVar34 = auVar35._0_16_;
+          fVar26 = auVar28._0_4_;
+          if ((pGVar10->outBlendOutStartTime <= fVar26) || (local_res18)) {
+            fVar25 = pGVar10->outBlendOutEndTime;
+            auVar16 = vcmpss_avx(auVar28._0_16_,ZEXT416((uint)fVar25),1);
+            auVar16 = vblendvps_avx(ZEXT416((uint)pGVar10->outEndTime),ZEXT416((uint)fVar25),auVar16
                                    );
-            if ((fVar26 == pGVar10->outEndTime) || ((fVar26 <= fVar27 || (local_res18)))) {
+            if ((fVar25 == pGVar10->outEndTime) || ((fVar25 <= fVar26 || (local_res18)))) {
               bVar7 = true;
             }
             else {
               bVar7 = false;
             }
-            fVar27 = auVar17._0_4_ - fVar27;
+            fVar26 = auVar16._0_4_ - fVar26;
             if (local_res18) {
-              fVar27 = auVar18._0_4_;
+              fVar26 = auVar17._0_4_;
             }
             local_res18 = local_res18 || !bVar6;
-            auVar23._0_4_ = I_fclamp(fVar27,0.0,fVar15);
-            auVar35 = auVar36._0_16_;
-            auVar17 = auVar38._0_16_;
-            auVar23._4_60_ = extraout_var_06;
-            auVar38 = ZEXT1664(auVar23._0_16_);
-            if (auVar22._0_4_ < auVar23._0_4_) {
-              fVar15 = CG_Gesture_Normalize
-                                 (auVar29._0_4_,pGVar10->outBlendOutStartTime,
+            auVar22._0_4_ = I_fclamp(fVar26,0.0,fVar14);
+            auVar34 = auVar35._0_16_;
+            auVar16 = auVar37._0_16_;
+            auVar22._4_60_ = extraout_var_06;
+            auVar37 = ZEXT1664(auVar22._0_16_);
+            if (auVar21._0_4_ < auVar22._0_4_) {
+              fVar14 = CG_Gesture_Normalize
+                                 (auVar28._0_4_,pGVar10->outBlendOutStartTime,
                                   pGVar10->outBlendOutEndTime);
-              auVar34._0_4_ = I_fclamp(fVar15,auVar34._0_4_,auVar36._0_4_);
-              auVar23._0_4_ = auVar38._0_4_;
-              auVar35 = auVar36._0_16_;
-              auVar34._4_60_ = extraout_var_07;
-              auVar17 = auVar34._0_16_;
+              auVar33._0_4_ = I_fclamp(fVar14,auVar33._0_4_,auVar35._0_4_);
+              auVar22._0_4_ = auVar37._0_4_;
+              auVar34 = auVar35._0_16_;
+              auVar33._4_60_ = extraout_var_07;
+              auVar16 = auVar33._0_16_;
             }
             goto LAB_141cdf7bb;
           }
-          auVar17 = auVar34._0_16_;
+          auVar16 = auVar33._0_16_;
           if (pGVar10->isJumpTimeBlendActive != false) {
-            auVar23 = ZEXT1664(auVar18);
-            fVar15 = CG_Gesture_Normalize
-                               (fVar27,pGVar10->outStartTime,pGVar10->outBlendOutStartTime);
-            auVar38._0_4_ = I_fclamp(auVar36._0_4_ - fVar15,auVar34._0_4_,auVar36._0_4_);
-            auVar35 = auVar36._0_16_;
-            auVar38._4_60_ = extraout_var_05;
-            auVar17 = auVar38._0_16_;
+            auVar22 = ZEXT1664(auVar17);
+            fVar14 = CG_Gesture_Normalize
+                               (fVar26,pGVar10->outStartTime,pGVar10->outBlendOutStartTime);
+            auVar37._0_4_ = I_fclamp(auVar35._0_4_ - fVar14,auVar33._0_4_,auVar35._0_4_);
+            auVar34 = auVar35._0_16_;
+            auVar37._4_60_ = extraout_var_05;
+            auVar16 = auVar37._0_16_;
           }
         }
         local_res18 = false;
         bVar7 = false;
         goto LAB_141cdf7bb;
       }
-      fVar15 = pGVar10->outStartTime;
+      fVar14 = pGVar10->outStartTime;
       local_res20 = false;
-      if (fVar15 == -1.0) {
-        pGVar10->outStartTime = fVar26;
-        fVar15 = fVar26;
+      if (fVar14 == -1.0) {
+        pGVar10->outStartTime = fVar25;
+        fVar14 = fVar25;
 LAB_141cdf4c9:
-        pGVar10->outEndTime = fVar14 + fVar15;
+        pGVar10->outEndTime = fVar13 + fVar14;
       }
       else if ((uVar8 != 0) &&
-              ((param_2->gestureState).gestures[param_3].endTime <
-               (int)(pGVar10->outEndTime * 1000.0))) goto LAB_141cdf4c9;
-      if (fVar21 < fVar25) {
-        auVar39._0_4_ = I_fclamp(pGVar10->outEndTime - fVar26,0.0,auVar36._0_4_);
-        auVar39._4_60_ = extraout_var_01;
-        auVar38 = ZEXT1664(auVar39._0_16_);
-        fVar15 = CG_Gesture_Normalize(fVar26,pGVar10->outStartTime,pGVar10->outEndTime);
-        auVar19._0_4_ = I_fclamp(fVar15,auVar34._0_4_,auVar36._0_4_);
-        auVar23._0_4_ = auVar38._0_4_;
-        auVar35 = auVar36._0_16_;
-        auVar19._4_60_ = extraout_var_02;
-        auVar17 = auVar19._0_16_;
+              ((ps->gestureState).gestures[slot].endTime < (int)(pGVar10->outEndTime * 1000.0)))
+      goto LAB_141cdf4c9;
+      if (fVar20 < fVar24) {
+        auVar38._0_4_ = I_fclamp(pGVar10->outEndTime - fVar25,0.0,auVar35._0_4_);
+        auVar38._4_60_ = extraout_var_01;
+        auVar37 = ZEXT1664(auVar38._0_16_);
+        fVar14 = CG_Gesture_Normalize(fVar25,pGVar10->outStartTime,pGVar10->outEndTime);
+        auVar18._0_4_ = I_fclamp(fVar14,auVar33._0_4_,auVar35._0_4_);
+        auVar22._0_4_ = auVar37._0_4_;
+        auVar34 = auVar35._0_16_;
+        auVar18._4_60_ = extraout_var_02;
+        auVar16 = auVar18._0_16_;
       }
       local_res18 = true;
       bVar7 = local_res18;
       goto LAB_141cdf7bb;
     }
   }
-  auVar17 = auVar18;
+  auVar16 = auVar17;
   local_res18 = false;
   bVar7 = false;
 LAB_141cdf7bb:
-  *param_8 = auVar23._0_4_;
-  *param_9 = local_res20;
-  *param_10 = local_res18;
-  *param_11 = auVar22._0_4_;
-  *param_12 = bVar7;
-  auVar18 = vpcmpeqd_avx(ZEXT116(bVar1),ZEXT416(0));
-  auVar18 = vblendvps_avx(auVar17,auVar35,auVar18);
-  pGVar10->additiveAdsWeight = auVar18._0_4_;
-  pGVar10->mainTreeWeight = auVar17._0_4_;
-  auVar18 = vpcmpeqd_avx(ZEXT116((param_6->weaponSettings).blendOutFingerPose),ZEXT416(0));
-  auVar17 = vblendvps_avx(auVar17,auVar35,auVar18);
-  pGVar10->fingerPoseWeight = auVar17._0_4_;
+  *outBlendTime = auVar22._0_4_;
+  *outShouldCrossfadeInOut = local_res20;
+  *outShouldBlendOut = local_res18;
+  *outCrossfadeOutStartTime = auVar21._0_4_;
+  *outShouldBlendOutToZero = bVar7;
+  auVar17 = vpcmpeqd_avx(ZEXT116(bVar1),ZEXT416(0));
+  auVar17 = vblendvps_avx(auVar16,auVar34,auVar17);
+  pGVar10->additiveAdsWeight = auVar17._0_4_;
+  pGVar10->mainTreeWeight = auVar16._0_4_;
+  auVar17 = vpcmpeqd_avx(ZEXT116((gesture->weaponSettings).blendOutFingerPose),ZEXT416(0));
+  auVar16 = vblendvps_avx(auVar16,auVar34,auVar17);
+  pGVar10->fingerPoseWeight = auVar16._0_4_;
   return;
 }
 
@@ -4643,8 +4646,8 @@ LAB_141cdf7bb:
 
 void __cdecl
 CG_Gesture_StopMainAnimations
-          (DObj *param_1,XAnimTree *param_2,Gesture *param_3,uint param_4,PlayerHandIndex param_5,
-          bool param_6,float param_7)
+          (DObj *obj,XAnimTree *animTree,Gesture *gesture,uint slot,PlayerHandIndex hand,
+          bool isDualWield,float blendTime)
 
 {
   weapAnimFiles_t local_res8 [2];
@@ -4654,44 +4657,44 @@ CG_Gesture_StopMainAnimations
   weapAnimFiles_t local_58;
   weapAnimFiles_t local_54 [9];
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x987,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 == (XAnimTree *)0x0) {
+  if (animTree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x988,
                        ASSERT_TYPE_ASSERT,"(animTree)","%s");
   }
-  if (param_3 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x989,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  if (1 < param_4) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x98a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  if (param_3->type < GESTURE_TYPE_NUM) {
+  if (gesture->type < GESTURE_TYPE_NUM) {
     CG_Gesture_GetAnimationSlot
-              (param_3,param_4,param_5,param_6,GESTURE_ASSET_LEFT_CENTER,false,local_res20);
+              (gesture,slot,hand,isDualWield,GESTURE_ASSET_LEFT_CENTER,false,local_res20);
     CG_Gesture_GetAnimationSlot
-              (param_3,param_4,param_5,param_6,GESTURE_ASSET_RIGHT_CENTER,true,local_res8);
-    CG_Gesture_GetAnimationSlot(param_3,param_4,param_5,param_6,GESTURE_ASSET_IN,false,local_res10);
+              (gesture,slot,hand,isDualWield,GESTURE_ASSET_RIGHT_CENTER,true,local_res8);
+    CG_Gesture_GetAnimationSlot(gesture,slot,hand,isDualWield,GESTURE_ASSET_IN,false,local_res10);
     CG_Gesture_GetAnimationSlot
-              (param_3,param_4,param_5,param_6,GESTURE_ASSET_IN_ADDITIVE,true,local_res18);
-    CG_Gesture_GetAnimationSlot(param_3,param_4,param_5,param_6,GESTURE_ASSET_OUT,false,&local_58);
+              (gesture,slot,hand,isDualWield,GESTURE_ASSET_IN_ADDITIVE,true,local_res18);
+    CG_Gesture_GetAnimationSlot(gesture,slot,hand,isDualWield,GESTURE_ASSET_OUT,false,&local_58);
     CG_Gesture_GetAnimationSlot
-              (param_3,param_4,param_5,param_6,GESTURE_ASSET_OUT_ADDITIVE,true,local_54);
-    CG_Gesture_StopAnim(param_1,param_2,local_res20[0],0.0,param_7);
-    CG_Gesture_StopAnim(param_1,param_2,local_res8[0],0.0,param_7);
-    CG_Gesture_StopAnim(param_1,param_2,local_res10[0],0.0,param_7);
-    CG_Gesture_StopAnim(param_1,param_2,local_res18[0],0.0,param_7);
-    CG_Gesture_StopAnim(param_1,param_2,local_58,0.0,param_7);
-    CG_Gesture_StopAnim(param_1,param_2,local_54[0],0.0,param_7);
+              (gesture,slot,hand,isDualWield,GESTURE_ASSET_OUT_ADDITIVE,true,local_54);
+    CG_Gesture_StopAnim(obj,animTree,local_res20[0],0.0,blendTime);
+    CG_Gesture_StopAnim(obj,animTree,local_res8[0],0.0,blendTime);
+    CG_Gesture_StopAnim(obj,animTree,local_res10[0],0.0,blendTime);
+    CG_Gesture_StopAnim(obj,animTree,local_res18[0],0.0,blendTime);
+    CG_Gesture_StopAnim(obj,animTree,local_58,0.0,blendTime);
+    CG_Gesture_StopAnim(obj,animTree,local_54[0],0.0,blendTime);
   }
   return;
 }
@@ -4720,45 +4723,45 @@ CG_Gesture_StopMainAnimations
 
 void __cdecl
 CG_Gesture_StartCenterAnimations
-          (DObj *param_1,XAnimTree *param_2,Gesture *param_3,uint param_4,PlayerHandIndex param_5,
-          bool param_6,GestureDirectionalAssetIndex param_7,GestureDirectionalAssetIndex param_8,
-          float param_9,float param_10)
+          (DObj *obj,XAnimTree *animTree,Gesture *gesture,uint slot,PlayerHandIndex hand,
+          bool isDualWield,GestureDirectionalAssetIndex anim,
+          GestureDirectionalAssetIndex animAdditive,float startTime,float blendTime)
 
 {
-  float fVar1;
+  float goalWeight;
   weapAnimFiles_t local_res8 [2];
   weapAnimFiles_t local_res20 [2];
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x9aa,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_2 == (XAnimTree *)0x0) {
+  if (animTree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x9ab,
                        ASSERT_TYPE_ASSERT,"(animTree)","%s");
   }
-  if (param_3 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x9ac,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  if (param_4 < 2) {
-    if (param_3->type < GESTURE_TYPE_NUM) {
-      CG_Gesture_GetAnimationSlot(param_3,param_4,param_5,param_6,param_7,false,local_res20);
-      CG_Gesture_GetAnimationSlot(param_3,param_4,param_5,param_6,param_8,true,local_res8);
-      fVar1 = 1.0;
+  if (slot < 2) {
+    if (gesture->type < GESTURE_TYPE_NUM) {
+      CG_Gesture_GetAnimationSlot(gesture,slot,hand,isDualWield,anim,false,local_res20);
+      CG_Gesture_GetAnimationSlot(gesture,slot,hand,isDualWield,animAdditive,true,local_res8);
+      goalWeight = 1.0;
       if (local_res20[0] != WEAP_ANIM_ROOT) {
-        fVar1 = 1.0;
-        XAnimSetGoalWeight(param_1,0,XANIM_SUBTREE_DEFAULT,local_res20[0],1.0,param_10,1.0,0,1,1,
+        goalWeight = 1.0;
+        XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,local_res20[0],1.0,blendTime,1.0,0,1,1,
                            DEFAULT,(XModelNameMap *)0x0);
-        XAnimSetTime(param_2,0,XANIM_SUBTREE_DEFAULT,local_res20[0],param_9);
+        XAnimSetTime(animTree,0,XANIM_SUBTREE_DEFAULT,local_res20[0],startTime);
       }
       if (local_res8[0] != WEAP_ANIM_ROOT) {
-        XAnimSetGoalWeight(param_1,0,XANIM_SUBTREE_DEFAULT,local_res8[0],fVar1,param_10,fVar1,0,1,1,
-                           DEFAULT,(XModelNameMap *)0x0);
-        XAnimSetChildTimes(param_2,0,XANIM_SUBTREE_DEFAULT,local_res8[0],param_9);
+        XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,local_res8[0],goalWeight,blendTime,goalWeight
+                           ,0,1,1,DEFAULT,(XModelNameMap *)0x0);
+        XAnimSetChildTimes(animTree,0,XANIM_SUBTREE_DEFAULT,local_res8[0],startTime);
       }
     }
     return;
@@ -4795,37 +4798,37 @@ CG_Gesture_StartCenterAnimations
 
 void __cdecl
 CG_Gesture_SwitchMainAnimations
-          (LocalClientNum_t param_1,DObj *param_2,XAnimTree *param_3,Gesture *param_4,
-          playerState_s *param_5,uint param_6,PlayerHandIndex param_7,bool param_8,float param_9,
-          bool param_10,float param_11)
+          (LocalClientNum_t localClientNum,DObj *obj,XAnimTree *animTree,Gesture *gesture,
+          playerState_s *ps,uint slot,PlayerHandIndex hand,bool isDualWield,float blendTime,
+          bool crossfadeInOut,float crossfadeOutStartTime)
 
 {
   GestureAnimationState GVar1;
-  int iVar2;
-  undefined1 auVar3 [16];
+  int animTime;
+  undefined1 auVar2 [16];
+  bool bVar3;
+  uint slot_00;
+  PlayerHandIndex hand_00;
   bool bVar4;
-  uint uVar5;
-  PlayerHandIndex PVar6;
-  bool bVar7;
-  GestureAnimationState GVar8;
-  GestureSlotInfo *pGVar9;
-  byte bVar10;
-  ulonglong uVar11;
-  GestureDirectionalAssetIndex GVar12;
-  PlayerHandIndex PVar13;
-  PlayerHandIndex PVar14;
-  GestureDirectionalAssetIndex GVar15;
-  GestureDirectionalAssetIndex GVar16;
-  float fVar17;
+  GestureAnimationState GVar5;
+  GestureSlotInfo *pGVar6;
+  byte bVar7;
+  ulonglong uVar8;
+  GestureDirectionalAssetIndex assetIndex;
+  PlayerHandIndex PVar9;
+  PlayerHandIndex PVar10;
+  GestureDirectionalAssetIndex assetIndex_00;
+  GestureDirectionalAssetIndex assetIndex_01;
+  float startTime;
   undefined1 extraout_var [60];
-  undefined1 auVar18 [16];
-  undefined1 auVar19 [64];
-  undefined1 auVar20 [64];
-  float fVar21;
-  undefined1 auVar22 [64];
-  undefined1 auVar23 [16];
-  undefined1 auVar25 [16];
-  undefined1 auVar26 [64];
+  undefined1 auVar11 [16];
+  undefined1 auVar12 [64];
+  undefined1 auVar13 [64];
+  float blendTime_00;
+  undefined1 auVar14 [64];
+  undefined1 auVar15 [16];
+  undefined1 auVar17 [16];
+  undefined1 auVar18 [64];
   GestureDirectionalAssetIndex local_res20;
   PlayerHandIndex local_c8;
   PlayerHandIndex local_c4;
@@ -4833,52 +4836,52 @@ CG_Gesture_SwitchMainAnimations
   GestureMappingInfo *local_b8;
   GestureMappingInfo *local_b0;
   GestureAnimationSettings *local_a8;
-  undefined1 auVar24 [64];
+  undefined1 auVar16 [64];
   
-  PVar6 = param_7;
-  uVar5 = param_6;
-  if (param_2 == (DObj *)0x0) {
+  hand_00 = hand;
+  slot_00 = slot;
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x9d0,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (XAnimTree *)0x0) {
+  if (animTree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x9d1,
                        ASSERT_TYPE_ASSERT,"(animTree)","%s");
   }
-  if (param_4 == (Gesture *)0x0) {
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x9d2,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  if (param_5 != (playerState_s *)0x0) {
-    uVar11 = (ulonglong)param_6;
-    if (1 < param_6) {
+  if (ps != (playerState_s *)0x0) {
+    uVar8 = (ulonglong)slot;
+    if (1 < slot) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x9d4,
                          ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                          "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
     }
-    if (WEAPON_HAND_LEFT < param_7) {
+    if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x9d5,
                          ASSERT_TYPE_ASSERT,"(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                          "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
     }
-    pGVar9 = CG_Gesture_GetInfo(param_1,param_6,param_7);
-    local_a8 = BG_Gesture_GetAnimationSettings(param_4);
-    GVar1 = pGVar9->animState;
-    if (param_4->type < GESTURE_TYPE_NUM) {
-      GVar15 = GESTURE_ASSET_NUM;
-      GVar16 = GESTURE_ASSET_NUM;
-      GVar12 = GESTURE_ASSET_NUM;
-      param_6._0_1_ = false;
-      param_7 = WEAPON_HAND_DEFAULT;
+    pGVar6 = CG_Gesture_GetInfo(localClientNum,slot,hand);
+    local_a8 = BG_Gesture_GetAnimationSettings(gesture);
+    GVar1 = pGVar6->animState;
+    if (gesture->type < GESTURE_TYPE_NUM) {
+      assetIndex_00 = GESTURE_ASSET_NUM;
+      assetIndex_01 = GESTURE_ASSET_NUM;
+      assetIndex = GESTURE_ASSET_NUM;
+      slot._0_1_ = false;
+      hand = WEAPON_HAND_DEFAULT;
       local_c8 = WEAPON_HAND_DEFAULT;
       local_c4 = WEAPON_HAND_DEFAULT;
       local_res20 = GESTURE_ASSET_RIGHT_CENTER;
-      if (param_4->type < GESTURE_TYPE_NUM) {
+      if (gesture->type < GESTURE_TYPE_NUM) {
         CG_Gesture_GetMainAnimMappings
                   (GESTURE_ASSET_LEFT_CENTER,GESTURE_ASSET_IN,GESTURE_ASSET_OUT,&local_c0,&local_b8,
                    &local_b0);
@@ -4897,117 +4900,121 @@ CG_Gesture_SwitchMainAnimations
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x963,
                              ASSERT_TYPE_ASSERT,"(outMapping)","%s");
         }
-        bVar7 = CG_Gesture_XAnimExists(param_4,local_c0,PVar6,param_8);
-        param_6._0_1_ = !bVar7;
-        if (param_6._0_1_) {
-          GVar15 = GESTURE_ASSET_RIGHT_CENTER;
+        bVar4 = CG_Gesture_XAnimExists(gesture,local_c0,hand_00,isDualWield);
+        slot._0_1_ = !bVar4;
+        if (slot._0_1_) {
+          assetIndex_00 = GESTURE_ASSET_RIGHT_CENTER;
         }
         else {
-          GVar15 = GESTURE_ASSET_LEFT_CENTER;
+          assetIndex_00 = GESTURE_ASSET_LEFT_CENTER;
         }
-        bVar7 = CG_Gesture_XAnimExists(param_4,local_b8,PVar6,param_8);
-        GVar12 = GESTURE_ASSET_IN_ADDITIVE;
-        if (bVar7) {
-          GVar12 = GESTURE_ASSET_IN;
+        bVar4 = CG_Gesture_XAnimExists(gesture,local_b8,hand_00,isDualWield);
+        assetIndex = GESTURE_ASSET_IN_ADDITIVE;
+        if (bVar4) {
+          assetIndex = GESTURE_ASSET_IN;
         }
-        bVar7 = CG_Gesture_XAnimExists(param_4,local_b0,PVar6,param_8);
-        GVar16 = GESTURE_ASSET_OUT_ADDITIVE;
-        if (bVar7) {
-          GVar16 = GESTURE_ASSET_OUT;
+        bVar4 = CG_Gesture_XAnimExists(gesture,local_b0,hand_00,isDualWield);
+        assetIndex_01 = GESTURE_ASSET_OUT_ADDITIVE;
+        if (bVar4) {
+          assetIndex_01 = GESTURE_ASSET_OUT;
         }
       }
-      CG_Gesture_GetAnimationSlot(param_4,uVar5,PVar6,param_8,GVar15,param_6._0_1_,&param_7);
-      CG_Gesture_GetAnimationSlot(param_4,uVar5,PVar6,param_8,GVar12,param_6._0_1_,&local_c8);
-      CG_Gesture_GetAnimationSlot(param_4,uVar5,PVar6,param_8,GVar16,param_6._0_1_,&local_c4);
-      bVar7 = param_10;
-      PVar13 = param_7;
-      auVar19 = ZEXT464((uint)param_9);
-      bVar10 = 0;
-      param_7 = WEAPON_HAND_DEFAULT;
-      auVar23._0_12_ = ZEXT812(0);
-      auVar23._12_4_ = 0;
-      auVar24 = ZEXT1664(auVar23);
-      auVar22 = ZEXT1264(ZEXT812(0));
-      auVar18._0_12_ = ZEXT812(0);
-      auVar20 = ZEXT1264(auVar18._0_12_);
-      auVar18._12_4_ = 0;
-      auVar25._0_12_ = ZEXT812(0);
-      auVar25._12_4_ = 0;
-      if (pGVar9->hasJumpTime != false) {
-        auVar26._0_4_ = BG_Gesture_GetJumpTimeNormalized(param_5,param_4,uVar5);
-        auVar26._4_60_ = extraout_var;
-        auVar26 = ZEXT1664(auVar26._0_16_);
-        iVar2 = (param_5->gestureState).gestures[uVar11].jumpTime;
-        if (iVar2 < 1) {
+      CG_Gesture_GetAnimationSlot
+                (gesture,slot_00,hand_00,isDualWield,assetIndex_00,slot._0_1_,&hand);
+      CG_Gesture_GetAnimationSlot
+                (gesture,slot_00,hand_00,isDualWield,assetIndex,slot._0_1_,&local_c8);
+      CG_Gesture_GetAnimationSlot
+                (gesture,slot_00,hand_00,isDualWield,assetIndex_01,slot._0_1_,&local_c4);
+      bVar4 = crossfadeInOut;
+      PVar9 = hand;
+      auVar12 = ZEXT464((uint)blendTime);
+      bVar7 = 0;
+      hand = WEAPON_HAND_DEFAULT;
+      auVar15._0_12_ = ZEXT812(0);
+      auVar15._12_4_ = 0;
+      auVar16 = ZEXT1664(auVar15);
+      auVar14 = ZEXT1264(ZEXT812(0));
+      auVar11._0_12_ = ZEXT812(0);
+      auVar13 = ZEXT1264(auVar11._0_12_);
+      auVar11._12_4_ = 0;
+      auVar17._0_12_ = ZEXT812(0);
+      auVar17._12_4_ = 0;
+      if (pGVar6->hasJumpTime != false) {
+        auVar18._0_4_ = BG_Gesture_GetJumpTimeNormalized(ps,gesture,slot_00);
+        auVar18._4_60_ = extraout_var;
+        auVar18 = ZEXT1664(auVar18._0_16_);
+        animTime = (ps->gestureState).gestures[uVar8].jumpTime;
+        if (animTime < 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xa00,
                              ASSERT_TYPE_ASSERT,"(animJumpTime > 0)","%s");
         }
-        GVar8 = CG_Gesture_GetStateFromAnimTime(param_1,param_5,uVar5,param_4,iVar2);
-        auVar18 = auVar20._0_16_;
-        auVar25 = auVar26._0_16_;
-        auVar23 = auVar24._0_16_;
-        if ((GVar1 == GVar8) && (bVar7 == false)) {
-          bVar10 = 1;
+        GVar5 = CG_Gesture_GetStateFromAnimTime(localClientNum,ps,slot_00,gesture,animTime);
+        auVar11 = auVar13._0_16_;
+        auVar17 = auVar18._0_16_;
+        auVar15 = auVar16._0_16_;
+        if ((GVar1 == GVar5) && (bVar4 == false)) {
+          bVar7 = 1;
         }
         else {
-          bVar10 = 0;
+          bVar7 = 0;
         }
       }
-      bVar4 = false;
-      PVar14 = param_7;
+      bVar3 = false;
+      PVar10 = hand;
       if (GVar1 == GESTURE_ANIM_STATE_IN) {
         if (local_c8 != WEAPON_HAND_DEFAULT) {
           local_res20 = GESTURE_ASSET_IN_ADDITIVE;
-          PVar13 = local_c8;
-          PVar14 = 10;
+          PVar9 = local_c8;
+          PVar10 = 10;
         }
-        if ((local_a8->hasTransitions != false) && (pGVar9->isRestarting != false)) {
-          auVar22 = ZEXT1664(auVar19._0_16_);
+        if ((local_a8->hasTransitions != false) && (pGVar6->isRestarting != false)) {
+          auVar14 = ZEXT1664(auVar12._0_16_);
         }
       }
       else if ((GVar1 == GESTURE_ANIM_STATE_OUT) && (local_c4 != WEAPON_HAND_DEFAULT)) {
-        param_7 = 0xb;
+        hand = 0xb;
         local_res20 = GESTURE_ASSET_OUT_ADDITIVE;
-        auVar18 = SUB6416(ZEXT464(0x3dcccccd),0);
-        if (bVar10 == 0) {
-          auVar3 = vpcmpeqd_avx(ZEXT416((uint)(param_5->gestureState).slotBlend),ZEXT416(0));
-          auVar3 = vblendvps_avx(SUB6416(ZEXT464(0x3d4ccccd),0),auVar18,auVar3);
-          auVar19 = ZEXT1664(auVar3);
-          auVar22 = ZEXT1664(auVar3);
+        auVar11 = SUB6416(ZEXT464(0x3dcccccd),0);
+        if (bVar7 == 0) {
+          auVar2 = vpcmpeqd_avx(ZEXT416((uint)(ps->gestureState).slotBlend),ZEXT416(0));
+          auVar2 = vblendvps_avx(SUB6416(ZEXT464(0x3d4ccccd),0),auVar11,auVar2);
+          auVar12 = ZEXT1664(auVar2);
+          auVar14 = ZEXT1664(auVar2);
         }
-        if (bVar7 != false) {
-          auVar19 = ZEXT1664(auVar18);
-          auVar22 = ZEXT1664(auVar18);
+        if (bVar4 != false) {
+          auVar12 = ZEXT1664(auVar11);
+          auVar14 = ZEXT1664(auVar11);
         }
-        auVar18 = vpcmpeqd_avx(ZEXT116(bVar7),ZEXT416(0));
-        auVar18 = vblendvps_avx(ZEXT416((uint)param_11),auVar23,auVar18);
-        PVar13 = local_c4;
-        PVar14 = 0xb;
-        if (pGVar9->cancelTransitions != false) {
-          bVar4 = true;
+        auVar11 = vpcmpeqd_avx(ZEXT116(bVar4),ZEXT416(0));
+        auVar11 = vblendvps_avx(ZEXT416((uint)crossfadeOutStartTime),auVar15,auVar11);
+        PVar9 = local_c4;
+        PVar10 = 0xb;
+        if (pGVar6->cancelTransitions != false) {
+          bVar3 = true;
         }
       }
-      fVar21 = auVar22._0_4_;
-      auVar23 = vpcmpeqd_avx(ZEXT116(bVar10),ZEXT416(0));
-      auVar18 = vblendvps_avx(auVar25,auVar18,auVar23);
-      fVar17 = auVar18._0_4_;
-      if (pGVar9->restoreAnims != false) {
-        fVar17 = CG_Gesture_GetAnimTimeArchived(param_1,uVar5,PVar6,param_4);
-        fVar21 = auVar22._0_4_;
-        bVar4 = false;
-        auVar19 = ZEXT1264(ZEXT812(0));
+      blendTime_00 = auVar14._0_4_;
+      auVar15 = vpcmpeqd_avx(ZEXT116(bVar7),ZEXT416(0));
+      auVar11 = vblendvps_avx(auVar17,auVar11,auVar15);
+      startTime = auVar11._0_4_;
+      if (pGVar6->restoreAnims != false) {
+        startTime = CG_Gesture_GetAnimTimeArchived(localClientNum,slot_00,hand_00,gesture);
+        blendTime_00 = auVar14._0_4_;
+        bVar3 = false;
+        auVar12 = ZEXT1264(ZEXT812(0));
       }
-      bVar7 = param_8;
-      if ((((pGVar9->mainAnim != PVar13) || (pGVar9->restoreAnims != false)) &&
-          (GVar1 != GESTURE_ANIM_STATE_OFF)) && (!bVar4)) {
-        CG_Gesture_StopMainAnimations(param_2,param_3,param_4,uVar5,PVar6,param_8,fVar21);
+      bVar4 = isDualWield;
+      if ((((pGVar6->mainAnim != PVar9) || (pGVar6->restoreAnims != false)) &&
+          (GVar1 != GESTURE_ANIM_STATE_OFF)) && (!bVar3)) {
+        CG_Gesture_StopMainAnimations(obj,animTree,gesture,slot_00,hand_00,isDualWield,blendTime_00)
+        ;
         CG_Gesture_StartCenterAnimations
-                  (param_2,param_3,param_4,uVar5,PVar6,bVar7,PVar14,local_res20,fVar17,auVar19._0_4_
-                  );
-        pGVar9->mainAnim = PVar13;
-        pGVar9->isMainAnimAdditive = param_6._0_1_;
-        pGVar9->restoreAnims = false;
+                  (obj,animTree,gesture,slot_00,hand_00,bVar4,PVar10,local_res20,startTime,
+                   auVar12._0_4_);
+        pGVar6->mainAnim = PVar9;
+        pGVar6->isMainAnimAdditive = slot._0_1_;
+        pGVar6->restoreAnims = false;
       }
     }
     return;
@@ -5047,8 +5054,8 @@ CG_Gesture_SwitchMainAnimations
 
 void __cdecl
 CG_Gesture_UpdateMainTree
-          (LocalClientNum_t param_1,DObj *param_2,playerState_s *param_3,PlayerHandIndex param_4,
-          bool param_5,bool param_6,float *param_7)
+          (LocalClientNum_t localClientNum,DObj *obj,playerState_s *ps,PlayerHandIndex hand,
+          bool inState,bool outState,float *outMainTreeWeight)
 
 {
   bool bVar1;
@@ -5056,73 +5063,73 @@ CG_Gesture_UpdateMainTree
   cg_t *pcVar3;
   GestureSlotInfo *pGVar4;
   Gesture *pGVar5;
-  uint uVar6;
+  uint slot;
+  byte bVar6;
   byte bVar7;
-  byte bVar8;
-  bool bVar9;
-  float fVar10;
-  undefined1 auVar11 [16];
+  bool bVar8;
+  float fVar9;
+  undefined1 auVar10 [16];
+  undefined1 auVar11 [64];
   undefined1 auVar12 [64];
   undefined1 auVar13 [64];
   undefined1 auVar14 [64];
   undefined1 auVar15 [64];
-  undefined1 auVar16 [64];
-  undefined1 auVar17 [16];
+  undefined1 auVar16 [16];
+  undefined1 auVar17 [64];
   undefined1 auVar18 [64];
-  undefined1 auVar19 [64];
   bool local_res20;
   
-  if (param_2 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xa51,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_7 == (float *)0x0) {
+  if (outMainTreeWeight == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xa52,
                        ASSERT_TYPE_ASSERT,"(outMainTreeWeight)","%s");
   }
   local_res20 = false;
+  bVar6 = 1;
   bVar7 = 1;
-  bVar8 = 1;
-  auVar12 = ZEXT464(0xbf800000);
-  auVar11 = auVar12._0_16_;
-  auVar19 = ZEXT1664(auVar11);
-  auVar18 = ZEXT1664(auVar11);
-  auVar16 = ZEXT1664(auVar11);
-  if (param_2 == (DObj *)0x0) {
+  auVar11 = ZEXT464(0xbf800000);
+  auVar10 = auVar11._0_16_;
+  auVar18 = ZEXT1664(auVar10);
+  auVar17 = ZEXT1664(auVar10);
+  auVar15 = ZEXT1664(auVar10);
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xa5c,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (WEAPON_HAND_LEFT < param_4) {
+  if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xa5d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                        "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  if ((param_5) && (param_6)) {
+  if ((inState) && (outState)) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
-  uVar6 = 0;
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  slot = 0;
   do {
-    pGVar4 = CG_Gesture_GetInfo(param_1,uVar6,param_4);
-    auVar15 = ZEXT464((uint)pGVar4->mainTreeWeight);
-    auVar13 = ZEXT464((uint)pGVar4->additiveAdsWeight);
-    auVar14 = ZEXT464((uint)pGVar4->fingerPoseWeight);
+    pGVar4 = CG_Gesture_GetInfo(localClientNum,slot,hand);
+    auVar14 = ZEXT464((uint)pGVar4->mainTreeWeight);
+    auVar12 = ZEXT464((uint)pGVar4->additiveAdsWeight);
+    auVar13 = ZEXT464((uint)pGVar4->fingerPoseWeight);
     if (pGVar4->animState == GESTURE_ANIM_STATE_OUT) {
       if (pGVar4->isJumpTimeBlendActive == false) goto LAB_141cdfea3;
 LAB_141cdfe82:
-      bVar9 = true;
+      bVar8 = true;
     }
     else {
       if (pGVar4->animState - GESTURE_ANIM_STATE_PLAYING < 2) goto LAB_141cdfe82;
 LAB_141cdfea3:
-      bVar9 = false;
+      bVar8 = false;
     }
     pGVar5 = BG_Gesture_GetAssetFromIndex(pGVar4->lastGesture);
     if ((pGVar5 == (Gesture *)0x0) || ((pGVar5->weaponSettings).blendOutAdditiveADS == false)) {
@@ -5131,63 +5138,62 @@ LAB_141cdfea3:
     else {
       bVar2 = 1;
     }
-    bVar7 = bVar7 & bVar2;
+    bVar6 = bVar6 & bVar2;
     if ((pGVar5 == (Gesture *)0x0) || ((pGVar5->weaponSettings).blendOutFingerPose == false)) {
       bVar2 = 0;
     }
     else {
       bVar2 = 1;
     }
-    bVar8 = bVar8 & bVar2;
-    fVar10 = auVar12._0_4_;
-    auVar11 = auVar12._0_16_;
-    if (auVar15._0_4_ != fVar10) {
-      auVar17 = vcmpss_avx(auVar19._0_16_,auVar11,0);
-      if (bVar9 == false) {
-        bVar9 = local_res20;
+    bVar7 = bVar7 & bVar2;
+    fVar9 = auVar11._0_4_;
+    auVar10 = auVar11._0_16_;
+    if (auVar14._0_4_ != fVar9) {
+      auVar16 = vcmpss_avx(auVar18._0_16_,auVar10,0);
+      if (bVar8 == false) {
+        bVar8 = local_res20;
       }
-      auVar17 = vblendvps_avx(auVar19._0_16_,auVar15._0_16_,auVar17);
-      auVar17 = vminss_avx(auVar15._0_16_,auVar17);
-      auVar19 = ZEXT1664(auVar17);
-      local_res20 = bVar9;
+      auVar16 = vblendvps_avx(auVar18._0_16_,auVar14._0_16_,auVar16);
+      auVar16 = vminss_avx(auVar14._0_16_,auVar16);
+      auVar18 = ZEXT1664(auVar16);
+      local_res20 = bVar8;
     }
-    if (auVar13._0_4_ != fVar10) {
-      auVar17 = vcmpss_avx(auVar18._0_16_,auVar11,0);
-      auVar17 = vblendvps_avx(auVar18._0_16_,auVar13._0_16_,auVar17);
-      auVar17 = vminss_avx(auVar13._0_16_,auVar17);
-      auVar18 = ZEXT1664(auVar17);
+    if (auVar12._0_4_ != fVar9) {
+      auVar16 = vcmpss_avx(auVar17._0_16_,auVar10,0);
+      auVar16 = vblendvps_avx(auVar17._0_16_,auVar12._0_16_,auVar16);
+      auVar16 = vminss_avx(auVar12._0_16_,auVar16);
+      auVar17 = ZEXT1664(auVar16);
     }
-    auVar17 = auVar18._0_16_;
-    if (auVar14._0_4_ != fVar10) {
-      auVar11 = vcmpss_avx(auVar16._0_16_,auVar11,0);
-      auVar11 = vblendvps_avx(auVar16._0_16_,auVar14._0_16_,auVar11);
-      auVar11 = vminss_avx(auVar14._0_16_,auVar11);
-      auVar16 = ZEXT1664(auVar11);
+    auVar16 = auVar17._0_16_;
+    if (auVar13._0_4_ != fVar9) {
+      auVar10 = vcmpss_avx(auVar15._0_16_,auVar10,0);
+      auVar10 = vblendvps_avx(auVar15._0_16_,auVar13._0_16_,auVar10);
+      auVar10 = vminss_avx(auVar13._0_16_,auVar10);
+      auVar15 = ZEXT1664(auVar10);
     }
-    uVar6 = uVar6 + 1;
-  } while (uVar6 < 2);
+    slot = slot + 1;
+  } while (slot < 2);
   if (bVar1) {
     (pcVar3->gestureInfo).isBlendingSlots = true;
   }
   else {
     bVar1 = (pcVar3->gestureInfo).isBlendingSlots;
     if (bVar1 == false) goto LAB_141cdff9a;
-    if (!param_5) {
+    if (!inState) {
       (pcVar3->gestureInfo).isBlendingSlots = false;
       goto LAB_141cdff9a;
     }
     if (bVar1 == false) goto LAB_141cdff9a;
   }
-  auVar19 = ZEXT464(0x3a83126f);
-  auVar11 = vpcmpeqd_avx(ZEXT116(bVar7),ZEXT416(0));
-  auVar17 = vblendvps_avx(auVar19._0_16_,auVar17,auVar11);
-  auVar11 = vpcmpeqd_avx(ZEXT116(bVar8),SUB6416(ZEXT464(0),0));
-  auVar11 = vblendvps_avx(auVar19._0_16_,auVar16._0_16_,auVar11);
-  auVar16 = ZEXT1664(auVar11);
+  auVar18 = ZEXT464(0x3a83126f);
+  auVar10 = vpcmpeqd_avx(ZEXT116(bVar6),ZEXT416(0));
+  auVar16 = vblendvps_avx(auVar18._0_16_,auVar16,auVar10);
+  auVar10 = vpcmpeqd_avx(ZEXT116(bVar7),SUB6416(ZEXT464(0),0));
+  auVar10 = vblendvps_avx(auVar18._0_16_,auVar15._0_16_,auVar10);
+  auVar15 = ZEXT1664(auVar10);
 LAB_141cdff9a:
-  CG_Gesture_SetWeightMainTree
-            (param_2,param_3,auVar19._0_4_,auVar17._0_4_,auVar16._0_4_,0.0,local_res20);
-  *param_7 = auVar19._0_4_;
+  CG_Gesture_SetWeightMainTree(obj,ps,auVar18._0_4_,auVar16._0_4_,auVar15._0_4_,0.0,local_res20);
+  *outMainTreeWeight = auVar18._0_4_;
   return;
 }
 
@@ -5221,7 +5227,7 @@ LAB_141cdff9a:
 
 bool __cdecl
 CG_Gesture_CleanSlot
-          (LocalClientNum_t param_1,playerState_s *param_2,uint param_3,PlayerHandIndex param_4)
+          (LocalClientNum_t localClientNum,playerState_s *ps,uint slot,PlayerHandIndex hand)
 
 {
   GestureSlotState *pGVar1;
@@ -5234,18 +5240,18 @@ CG_Gesture_CleanSlot
   bool bVar7;
   bool bVar8;
   
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xab8,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (WEAPON_HAND_LEFT < param_4) {
+  if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xab9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                        "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  pGVar5 = CG_Gesture_GetInfo(param_1,param_3,param_4);
+  pGVar5 = CG_Gesture_GetInfo(localClientNum,slot,hand);
   if (pGVar5 == (GestureSlotInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xabc,
@@ -5254,14 +5260,14 @@ CG_Gesture_CleanSlot
   if (pGVar5->restoreAnims != false) {
     return false;
   }
-  this = CG_GetLocalClientGlobals(param_1);
-  pWVar6 = cg_t::GetViewModelHand(this,param_4);
+  this = CG_GetLocalClientGlobals(localClientNum);
+  pWVar6 = cg_t::GetViewModelHand(this,hand);
   if (pWVar6 == (WeaponHand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xac6,
                        ASSERT_TYPE_ASSERT,"(weapHand)","%s");
   }
-  pGVar1 = (param_2->gestureState).gestures + param_3;
+  pGVar1 = (ps->gestureState).gestures + slot;
   if (pGVar1 == (GestureSlotState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xaca,
@@ -5295,8 +5301,8 @@ LAB_141cd5614:
     bVar7 = true;
     bVar8 = false;
   }
-  CG_Gesture_StopAnims(param_2,param_3,pWVar6->viewModelDObj,0.0,true,true);
-  CG_Gesture_Shutdown(param_1,param_3,param_4);
+  CG_Gesture_StopAnims(ps,slot,pWVar6->viewModelDObj,0.0,true,true);
+  CG_Gesture_Shutdown(localClientNum,slot,hand);
 LAB_141cd5647:
   pGVar5->isRestarting = bVar8;
   pGVar5->rebuildTree = bVar2;
@@ -5333,25 +5339,25 @@ LAB_141cd5647:
 
 void __cdecl
 CG_Gesture_ProcessViewmodel
-          (LocalClientNum_t param_1,playerState_s *param_2,PlayerHandIndex param_3,Weapon *param_4)
+          (LocalClientNum_t localClientNum,playerState_s *ps,PlayerHandIndex hand,Weapon *weapon)
 
 {
   GestureAnimationState GVar1;
-  DObj *pDVar2;
+  DObj *obj;
+  bool bVar2;
   bool bVar3;
-  bool bVar4;
-  PlayerHandIndex PVar5;
-  cg_t *pcVar6;
+  PlayerHandIndex PVar4;
+  cg_t *pcVar5;
+  GestureSlotInfo *pGVar6;
   GestureSlotInfo *pGVar7;
-  GestureSlotInfo *pGVar8;
-  Gesture *pGVar9;
-  uint uVar10;
-  uint uVar11;
-  byte bVar12;
-  bool bVar13;
-  float fVar14;
-  undefined1 auVar15 [64];
-  float fVar16;
+  Gesture *gesture;
+  uint slot;
+  uint slot_00;
+  byte useIdleLeft;
+  bool isDualWield;
+  float blendOut;
+  undefined1 auVar8 [64];
+  float fVar9;
   float local_res8 [2];
   bool local_res10 [8];
   bool local_res18;
@@ -5362,150 +5368,151 @@ CG_Gesture_ProcessViewmodel
   float local_70 [2];
   XAnimTree *local_68;
   
-  bVar3 = false;
+  bVar2 = false;
   local_res18 = false;
   local_78 = false;
   local_res8[0] = (float)((uint)local_res8[0] & 0xffffff00);
   local_res10[0] = false;
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xb01,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (WEAPON_HAND_LEFT < param_3) {
+  if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xb02,
                        ASSERT_TYPE_ASSERT,"(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                        "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  pcVar6 = CG_GetLocalClientGlobals(param_1);
-  if (WEAPON_HAND_LEFT < param_3) {
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+  if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4b0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( handIndex ) < (unsigned)( NUM_WEAPON_HANDS )"
                        ,"handIndex doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  if (pcVar6->m_weaponHand + (int)param_3 == (WeaponHand *)0x0) {
+  if (pcVar5->m_weaponHand + (int)hand == (WeaponHand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xb07,
                        ASSERT_TYPE_ASSERT,"(weapHand)","%s");
   }
-  pDVar2 = pcVar6->m_weaponHand[(int)param_3].viewModelDObj;
-  local_68 = pDVar2->tree;
+  obj = pcVar5->m_weaponHand[(int)hand].viewModelDObj;
+  local_68 = obj->tree;
   if (local_68 == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xb0b,
                        ASSERT_TYPE_ASSERT,"(animTree)","%s");
   }
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  if ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1] == (BgWeaponMap *)0x0) {
+  if ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum] == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xb0e,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  PVar5 = BG_PlayerLastWeaponHandForWeapon
-                    ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],param_2,param_4);
-  bVar13 = PVar5 == WEAPON_HAND_LEFT;
-  uVar10 = 0;
-  uVar11 = 0;
+  PVar4 = BG_PlayerLastWeaponHandForWeapon
+                    ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],ps,weapon);
+  isDualWield = PVar4 == WEAPON_HAND_LEFT;
+  slot = 0;
+  slot_00 = 0;
   do {
-    pGVar7 = CG_Gesture_GetInfo(param_1,uVar11,param_3);
-    uVar11 = uVar11 + 1;
-    pGVar7->mainTreeWeight = -1.0;
-    pGVar7->additiveAdsWeight = -1.0;
-    pGVar7->fingerPoseWeight = -1.0;
-  } while (uVar11 < 2);
-  fVar16 = -1.0;
+    pGVar6 = CG_Gesture_GetInfo(localClientNum,slot_00,hand);
+    slot_00 = slot_00 + 1;
+    pGVar6->mainTreeWeight = -1.0;
+    pGVar6->additiveAdsWeight = -1.0;
+    pGVar6->fingerPoseWeight = -1.0;
+  } while (slot_00 < 2);
+  fVar9 = -1.0;
   do {
-    pGVar7 = CG_Gesture_GetInfo(param_1,uVar10,param_3);
-    bVar4 = CG_Gesture_IsEnabled(param_1,param_2,uVar10,param_3);
-    if (bVar4) {
-      if (1 < uVar10) {
+    pGVar6 = CG_Gesture_GetInfo(localClientNum,slot,hand);
+    bVar3 = CG_Gesture_IsEnabled(localClientNum,ps,slot,hand);
+    if (bVar3) {
+      if (1 < slot) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x391,
                            ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                            "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
       }
-      if (WEAPON_HAND_LEFT < param_3) {
+      if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x392,
                            ASSERT_TYPE_ASSERT,"(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                            "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
       }
-      pGVar8 = CG_Gesture_GetInfo(param_1,uVar10,param_3);
-      if (pGVar8->rebuildTree != false) goto LAB_141cd9ed1;
-      bVar4 = CG_Gesture_CleanSlot(param_1,param_2,uVar10,param_3);
-      if (bVar4) goto LAB_141cd9ed1;
-      pGVar9 = BG_Gesture_GetCurrentAsset(param_2,uVar10);
-      if (pGVar9 == (Gesture *)0x0) {
+      pGVar7 = CG_Gesture_GetInfo(localClientNum,slot,hand);
+      if (pGVar7->rebuildTree != false) goto LAB_141cd9ed1;
+      bVar3 = CG_Gesture_CleanSlot(localClientNum,ps,slot,hand);
+      if (bVar3) goto LAB_141cd9ed1;
+      gesture = BG_Gesture_GetCurrentAsset(ps,slot);
+      if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xb29,
                            ASSERT_TYPE_ASSERT,"(gesture)","%s");
       }
-      CG_Gesture_UpdateAnimationState(param_1,param_2,uVar10,param_3,bVar13,pGVar9,local_68);
+      CG_Gesture_UpdateAnimationState(localClientNum,ps,slot,hand,isDualWield,gesture,local_68);
       CG_Gesture_UpdateBlendingParameters
-                (param_1,param_2,uVar10,param_3,bVar13,pGVar9,local_68,&local_74,&local_76,&local_75
-                 ,local_70,local_res10);
-      auVar15 = ZEXT464((uint)local_74);
-      if (pGVar7->isInitialized == false) {
+                (localClientNum,ps,slot,hand,isDualWield,gesture,local_68,&local_74,&local_76,
+                 &local_75,local_70,local_res10);
+      auVar8 = ZEXT464((uint)local_74);
+      if (pGVar6->isInitialized == false) {
 LAB_141cda121:
-        if (pGVar7->restoreAnims == false) {
-          CG_Gesture_Initialize(param_1,param_2,uVar10,param_3);
+        if (pGVar6->restoreAnims == false) {
+          CG_Gesture_Initialize(localClientNum,ps,slot,hand);
         }
 LAB_141cda138:
-        CG_Gesture_StartAnims(param_1,pGVar9,param_2,uVar10,pDVar2,param_3,bVar13,auVar15._0_4_);
+        CG_Gesture_StartAnims(localClientNum,gesture,ps,slot,obj,hand,isDualWield,auVar8._0_4_);
       }
       else {
-        if (pGVar7->restoreAnims != false) goto LAB_141cda138;
-        if (((pGVar9->looping != false) && (fVar16 == pGVar7->animTimeNormalized)) &&
-           (pGVar7->animState != GESTURE_ANIM_STATE_OFF)) goto LAB_141cda121;
+        if (pGVar6->restoreAnims != false) goto LAB_141cda138;
+        if (((gesture->looping != false) && (fVar9 == pGVar6->animTimeNormalized)) &&
+           (pGVar6->animState != GESTURE_ANIM_STATE_OFF)) goto LAB_141cda121;
       }
       CG_Gesture_SwitchMainAnimations
-                (param_1,pDVar2,local_68,pGVar9,param_2,uVar10,param_3,bVar13,auVar15._0_4_,local_76
-                 ,local_70[0]);
-      GVar1 = pGVar7->animState;
-      fVar14 = auVar15._0_4_;
+                (localClientNum,obj,local_68,gesture,ps,slot,hand,isDualWield,auVar8._0_4_,local_76,
+                 local_70[0]);
+      GVar1 = pGVar6->animState;
+      blendOut = auVar8._0_4_;
       if (GVar1 == GESTURE_ANIM_STATE_IN) {
         CG_Gesture_UpdateAnims
-                  (param_1,pGVar9,param_2,uVar10,param_3,pDVar2,pGVar7->animTimeNormalized,fVar14);
+                  (localClientNum,gesture,ps,slot,hand,obj,pGVar6->animTimeNormalized,blendOut);
         local_res18 = true;
       }
       else if (GVar1 == GESTURE_ANIM_STATE_PLAYING) {
         CG_Gesture_UpdateAnims
-                  (param_1,pGVar9,param_2,uVar10,param_3,pDVar2,pGVar7->animTimeNormalized,fVar14);
-        local_res18 = BG_Gesture_IsJumpTimeBlendActive(param_2,uVar10,param_2->serverTime);
+                  (localClientNum,gesture,ps,slot,hand,obj,pGVar6->animTimeNormalized,blendOut);
+        local_res18 = BG_Gesture_IsJumpTimeBlendActive(ps,slot,ps->serverTime);
       }
       else if (GVar1 == GESTURE_ANIM_STATE_OUT) {
         CG_Gesture_UpdateAnims
-                  (param_1,pGVar9,param_2,uVar10,param_3,pDVar2,pGVar7->animTimeNormalized,fVar14);
-        CG_Gesture_StopAnims(param_2,uVar10,pDVar2,auVar15._0_4_,local_75,local_res10[0]);
+                  (localClientNum,gesture,ps,slot,hand,obj,pGVar6->animTimeNormalized,blendOut);
+        CG_Gesture_StopAnims(ps,slot,obj,auVar8._0_4_,local_75,local_res10[0]);
         local_78 = true;
       }
       else if (GVar1 == GESTURE_ANIM_STATE_OFF) {
-        CG_Gesture_StopAnims(param_2,uVar10,pDVar2,fVar14,true,true);
-        CG_Gesture_Shutdown(param_1,uVar10,param_3);
+        CG_Gesture_StopAnims(ps,slot,obj,blendOut,true,true);
+        CG_Gesture_Shutdown(localClientNum,slot,hand);
       }
-      bVar3 = true;
-      bVar12 = local_res8[0]._0_1_ | (pGVar9->weaponSettings).useLeftIdleAkimbo;
-      local_res8[0] = (float)CONCAT31(local_res8[0]._1_3_,bVar12);
+      bVar2 = true;
+      useIdleLeft = local_res8[0]._0_1_ | (gesture->weaponSettings).useLeftIdleAkimbo;
+      local_res8[0] = (float)CONCAT31(local_res8[0]._1_3_,useIdleLeft);
     }
     else {
-      CG_Gesture_Shutdown(param_1,uVar10,param_3);
+      CG_Gesture_Shutdown(localClientNum,slot,hand);
 LAB_141cd9ed1:
-      bVar12 = local_res8[0]._0_1_;
+      useIdleLeft = local_res8[0]._0_1_;
     }
-    bVar4 = local_res18;
-    uVar10 = uVar10 + 1;
-    if (1 < uVar10) {
-      if (bVar3) {
+    bVar3 = local_res18;
+    slot = slot + 1;
+    if (1 < slot) {
+      if (bVar2) {
         local_res8[0] = 0.0;
-        CG_Gesture_UpdateMainTree(param_1,pDVar2,param_2,param_3,local_res18,local_78,local_res8);
+        CG_Gesture_UpdateMainTree(localClientNum,obj,ps,hand,local_res18,local_78,local_res8);
         CG_Gesture_UpdateAkimboAnims
-                  (param_1,param_2,pDVar2,param_3,bVar13,local_res8[0],bVar4,local_78,(bool)bVar12);
+                  (localClientNum,ps,obj,hand,isDualWield,local_res8[0],bVar3,local_78,
+                   (bool)useIdleLeft);
       }
       return;
     }
@@ -5523,7 +5530,7 @@ LAB_141cd9ed1:
 /* WARNING: Enum "weapAnimFiles_t": Some values do not have unique names */
 
 bool __cdecl
-CG_Gesture_SetRebuildTree(LocalClientNum_t param_1,playerState_s *param_2,Weapon *param_3)
+CG_Gesture_SetRebuildTree(LocalClientNum_t localClientNum,playerState_s *ps,Weapon *r_weapon)
 
 {
   int iVar1;
@@ -5532,33 +5539,33 @@ CG_Gesture_SetRebuildTree(LocalClientNum_t param_1,playerState_s *param_2,Weapon
   int iVar4;
   uint uVar5;
   GestureSlotInfo *pGVar6;
-  uint uVar7;
-  bool bVar8;
-  PlayerHandIndex PVar9;
+  uint slot;
+  bool bVar7;
+  PlayerHandIndex hand;
   
-  bVar8 = false;
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  bVar7 = false;
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  if ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1] == (BgWeaponMap *)0x0) {
+  if ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum] == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xb64,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
   PVar3 = BG_PlayerLastWeaponHandForWeapon
-                    ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],param_2,param_3);
-  PVar9 = WEAPON_HAND_DEFAULT;
+                    ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],ps,r_weapon);
+  hand = WEAPON_HAND_DEFAULT;
   do {
-    uVar7 = 0;
+    slot = 0;
     do {
-      pGVar6 = CG_Gesture_GetInfo(param_1,uVar7,PVar9);
-      bVar2 = CG_Gesture_IsEnabled(param_1,param_2,uVar7,PVar9);
+      pGVar6 = CG_Gesture_GetInfo(localClientNum,slot,hand);
+      bVar2 = CG_Gesture_IsEnabled(localClientNum,ps,slot,hand);
       if (bVar2) {
-        iVar4 = BG_Gesture_GetStartTime(param_2,uVar7);
+        iVar4 = BG_Gesture_GetStartTime(ps,slot);
         iVar1 = pGVar6->lastRebuildTree;
-        uVar5 = BG_Gesture_GetIndexBySlot(param_2,uVar7);
+        uVar5 = BG_Gesture_GetIndexBySlot(ps,slot);
         if ((pGVar6->lastGesture == uVar5) || (pGVar6->lastGesture == 0)) {
           bVar2 = true;
         }
@@ -5568,15 +5575,15 @@ CG_Gesture_SetRebuildTree(LocalClientNum_t param_1,playerState_s *param_2,Weapon
         if ((iVar1 != iVar4) || (!bVar2)) {
           pGVar6->rebuildTree = true;
           pGVar6->isInitialized = false;
-          bVar8 = true;
+          bVar7 = true;
           pGVar6->lastRebuildTree = iVar4;
         }
       }
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < 2);
-    PVar9 = PVar9 + WEAPON_HAND_LEFT;
-  } while (PVar9 <= PVar3);
-  return bVar8;
+      slot = slot + 1;
+    } while (slot < 2);
+    hand = hand + WEAPON_HAND_LEFT;
+  } while (hand <= PVar3);
+  return bVar7;
 }
 
 
@@ -5607,30 +5614,31 @@ CG_Gesture_SetRebuildTree(LocalClientNum_t param_1,playerState_s *param_2,Weapon
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Gesture_ArchiveState(LocalClientNum_t param_1,MemoryFile *param_2,bool param_3)
+void __cdecl
+CG_Gesture_ArchiveState(LocalClientNum_t localClientNum,MemoryFile *memFile,bool isWriting)
 
 {
   cg_t *pcVar1;
   GestureSlotInfo *pGVar2;
-  uint uVar3;
-  PlayerHandIndex PVar4;
+  uint slot;
+  PlayerHandIndex hand;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
-  MemFile_ArchiveData(param_2,1,&(pcVar1->gestureInfo).isBlendingSlots);
-  MemFile_ArchiveData(param_2,0x130,&pcVar1->gestureInfo);
-  if (!param_3) {
-    PVar4 = WEAPON_HAND_DEFAULT;
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
+  MemFile_ArchiveData(memFile,1,&(pcVar1->gestureInfo).isBlendingSlots);
+  MemFile_ArchiveData(memFile,0x130,&pcVar1->gestureInfo);
+  if (!isWriting) {
+    hand = WEAPON_HAND_DEFAULT;
     do {
-      uVar3 = 0;
+      slot = 0;
       do {
-        pGVar2 = CG_Gesture_GetInfo(param_1,uVar3,PVar4);
+        pGVar2 = CG_Gesture_GetInfo(localClientNum,slot,hand);
         if (pGVar2->animState != GESTURE_ANIM_STATE_OFF) {
           pGVar2->restoreAnims = true;
         }
-        uVar3 = uVar3 + 1;
-      } while (uVar3 < 2);
-      PVar4 = PVar4 + WEAPON_HAND_LEFT;
-    } while (PVar4 < NUM_WEAPON_HANDS);
+        slot = slot + 1;
+      } while (slot < 2);
+      hand = hand + WEAPON_HAND_LEFT;
+    } while (hand < NUM_WEAPON_HANDS);
   }
   return;
 }
@@ -5663,12 +5671,12 @@ void __cdecl CG_Gesture_ArchiveState(LocalClientNum_t param_1,MemoryFile *param_
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Gesture_ClearClientInfo(LocalClientNum_t param_1)
+void __cdecl CG_Gesture_ClearClientInfo(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   memset(&pcVar1->gestureInfo,0,0x134);
   return;
 }
@@ -5681,7 +5689,7 @@ void __cdecl CG_Gesture_ClearClientInfo(LocalClientNum_t param_1)
 
 void __cdecl
 CG_Gesture_DirectionalBlendNode_CalculateRelativeTargetVector
-          (CG_Gesture_DirectionalBlendNode *param_1,vec3_t *param_2)
+          (CG_Gesture_DirectionalBlendNode *node,vec3_t *result)
 
 {
   GestureDirectionalSettings *pGVar1;
@@ -5701,34 +5709,34 @@ CG_Gesture_DirectionalBlendNode_CalculateRelativeTargetVector
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (param_1->directionalSettings == (GestureDirectionalSettings *)0x0) {
+  if (node->directionalSettings == (GestureDirectionalSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x17a,
                        ASSERT_TYPE_ASSERT,"(directionalSettings)","%s");
   }
-  if (param_1->directionalSettings->useTargetOffset == false) {
-    local_90._36_4_ = (param_1->targetPos).v[0];
-    local_90._40_4_ = (param_1->targetPos).v[1];
-    local_90._44_4_ = (param_1->targetPos).v[2];
+  if (node->directionalSettings->useTargetOffset == false) {
+    local_90._36_4_ = (node->targetPos).v[0];
+    local_90._40_4_ = (node->targetPos).v[1];
+    local_90._44_4_ = (node->targetPos).v[2];
   }
   else {
-    pGVar1 = param_1->directionalSettings;
+    pGVar1 = node->directionalSettings;
     auVar2 = vpcmpeqd_avx(ZEXT116(pGVar1->ignoreViewPitchForTargetOffset),ZEXT416(0));
     auVar4._0_12_ = ZEXT812(0);
     auVar4._12_4_ = 0;
-    auVar2 = vblendvps_avx(auVar4,ZEXT416((uint)(param_1->viewAngles).v[0]),auVar2);
+    auVar2 = vblendvps_avx(auVar4,ZEXT416((uint)(node->viewAngles).v[0]),auVar2);
     local_138.v[0] = (float)auVar2._0_4_;
     auVar2 = vpcmpeqd_avx(ZEXT116(pGVar1->ignoreViewYawForTargetOffset),SUB6416(ZEXT464(0),0));
-    auVar2 = vblendvps_avx(auVar4,ZEXT416((uint)(param_1->viewAngles).v[1]),auVar2);
+    auVar2 = vblendvps_avx(auVar4,ZEXT416((uint)(node->viewAngles).v[1]),auVar2);
     local_138.v[1] = (float)auVar2._0_4_;
     auVar2 = vpcmpeqd_avx(ZEXT116(pGVar1->ignoreViewRollForTargetOffset),ZEXT416(0));
-    auVar2 = vblendvps_avx(auVar4,ZEXT416((uint)(param_1->viewAngles).v[2]),auVar2);
+    auVar2 = vblendvps_avx(auVar4,ZEXT416((uint)(node->viewAngles).v[2]),auVar2);
     local_138.v[2] = (float)auVar2._0_4_;
     AnglesToAxis(&local_138,(tmat33_t<vec3_t> *)&local_f0);
-    pGVar1 = param_1->directionalSettings;
-    local_f0._36_4_ = (param_1->viewOrigin).v[0];
-    local_f0._40_4_ = (param_1->viewOrigin).v[1];
-    local_f0._44_4_ = (param_1->viewOrigin).v[2];
+    pGVar1 = node->directionalSettings;
+    local_f0._36_4_ = (node->viewOrigin).v[0];
+    local_f0._40_4_ = (node->viewOrigin).v[1];
+    local_f0._44_4_ = (node->viewOrigin).v[2];
     local_128.v[2] = pGVar1->targetOffsetRoll;
     local_128.v[1] = pGVar1->targetOffsetYaw;
     local_128.v[0] = pGVar1->targetOffsetPitch;
@@ -5741,9 +5749,9 @@ CG_Gesture_DirectionalBlendNode_CalculateRelativeTargetVector
     local_c0._44_4_ = fVar6;
     MatrixMultiply43(&local_c0,&local_f0,&local_90);
   }
-  fVar7 = (float)local_90._40_4_ - (param_1->viewOrigin).v[1];
-  fVar5 = (float)local_90._36_4_ - (param_1->viewOrigin).v[0];
-  fVar6 = (float)local_90._44_4_ - (param_1->viewOrigin).v[2];
+  fVar7 = (float)local_90._40_4_ - (node->viewOrigin).v[1];
+  fVar5 = (float)local_90._36_4_ - (node->viewOrigin).v[0];
+  fVar6 = (float)local_90._44_4_ - (node->viewOrigin).v[2];
   auVar4 = ZEXT416((uint)SQRT(fVar7 * fVar7 + fVar5 * fVar5 + fVar6 * fVar6));
   auVar2 = vcmpss_avx(auVar4,ZEXT416(0x80000000),2);
   auVar2 = vblendvps_avx(auVar4,SUB6416(ZEXT464(0x3f800000),0),auVar2);
@@ -5751,36 +5759,33 @@ CG_Gesture_DirectionalBlendNode_CalculateRelativeTargetVector
   fVar5 = fVar5 * fVar3;
   fVar7 = fVar7 * fVar3;
   fVar6 = fVar6 * fVar3;
-  AnglesToAxis(&param_1->viewAngles,&local_118);
-  if (&local_128 == param_2) {
+  AnglesToAxis(&node->viewAngles,&local_118);
+  if (&local_128 == result) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x44f,
                        ASSERT_TYPE_ASSERT,"(&in1 != &out)","%s");
   }
-  param_2->v[0] =
-       fVar7 * (float)local_118._4_4_ + fVar5 * (float)local_118._0_4_ +
-       fVar6 * (float)local_118._8_4_;
-  param_2->v[1] =
-       fVar7 * (float)local_118._16_4_ + fVar5 * (float)local_118._12_4_ +
-       fVar6 * (float)local_118._20_4_;
-  param_2->v[2] =
-       fVar7 * (float)local_118._28_4_ + fVar5 * (float)local_118._24_4_ +
-       fVar6 * (float)local_118._32_4_;
+  result->v[0] = fVar7 * (float)local_118._4_4_ + fVar5 * (float)local_118._0_4_ +
+                 fVar6 * (float)local_118._8_4_;
+  result->v[1] = fVar7 * (float)local_118._16_4_ + fVar5 * (float)local_118._12_4_ +
+                 fVar6 * (float)local_118._20_4_;
+  result->v[2] = fVar7 * (float)local_118._28_4_ + fVar5 * (float)local_118._24_4_ +
+                 fVar6 * (float)local_118._32_4_;
   return;
 }
 
 
 // 141CD3880  CG_Gesture_DirectionalBlendNode_Archive  (cgame/cg_gesture.cpp:3042)
 
-void __cdecl CG_Gesture_DirectionalBlendNode_Archive(void *param_1,MemoryFile *param_2)
+void __cdecl CG_Gesture_DirectionalBlendNode_Archive(void *nodeData,MemoryFile *memFile)
 
 {
-  MemFile_ArchiveData(param_2,0xc,param_1);
-  MemFile_ArchiveData(param_2,0xc,(void *)((longlong)param_1 + 0xc));
-  MemFile_ArchiveData(param_2,0xc,(void *)((longlong)param_1 + 0x18));
-  MemFile_ArchiveFloat(param_2,(float *)((longlong)param_1 + 0x30));
-  MemFile_ArchiveData(param_2,0xc,(void *)((longlong)param_1 + 0x34));
-  MemFile_ArchiveData(param_2,1,(void *)((longlong)param_1 + 0x40));
+  MemFile_ArchiveData(memFile,0xc,nodeData);
+  MemFile_ArchiveData(memFile,0xc,(void *)((longlong)nodeData + 0xc));
+  MemFile_ArchiveData(memFile,0xc,(void *)((longlong)nodeData + 0x18));
+  MemFile_ArchiveFloat(memFile,(float *)((longlong)nodeData + 0x30));
+  MemFile_ArchiveData(memFile,0xc,(void *)((longlong)nodeData + 0x34));
+  MemFile_ArchiveData(memFile,1,(void *)((longlong)nodeData + 0x40));
   return;
 }
 
@@ -5807,101 +5812,101 @@ void __cdecl CG_Gesture_DirectionalBlendNode_Archive(void *param_1,MemoryFile *p
 
 void __cdecl
 CG_Gesture_DirectionalBlendNode_Update
-          (void *param_1,DObj *param_2,XAnimInfo *param_3,ushort param_4,float param_5,bool param_6,
-          XModelNameMap *param_7)
+          (void *nodeData,DObj *obj,XAnimInfo *animInfo,ushort animInfoIndex,float dtime,
+          bool isInstantInit,XModelNameMap *modelNameMap)
 
 {
-  GestureDirectionalSettings *pGVar1;
-  bool bVar2;
-  uint uVar3;
-  longlong lVar4;
-  uint uVar5;
-  float *pfVar6;
+  GestureDirectionalSettings *settings;
+  bool bVar1;
+  uint uVar2;
+  longlong lVar3;
+  uint uVar4;
+  float *pfVar5;
+  float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
-  float fVar10;
-  undefined4 uVar11;
-  float fVar12;
-  undefined4 uVar13;
-  float fVar14;
+  float goalTime;
+  undefined4 uVar9;
+  float rate;
+  undefined4 uVar10;
+  float max;
   undefined1 auStackY_168 [32];
   vec3_t local_108;
   undefined1 local_f8 [16];
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (*(longlong *)((longlong)param_1 + 0x28) != 0) {
-    CG_Gesture_DirectionalBlendNode_CalculateRelativeTargetVector(param_1,&local_108);
-    if (*(char *)((longlong)param_1 + 0x40) == '\0') {
-      *(undefined1 *)((longlong)param_1 + 0x40) = 1;
-      *(float *)((longlong)param_1 + 0x34) = local_108.v[0];
-      *(float *)((longlong)param_1 + 0x38) = local_108.v[1];
-      *(float *)((longlong)param_1 + 0x3c) = local_108.v[2];
+  if (*(longlong *)((longlong)nodeData + 0x28) != 0) {
+    CG_Gesture_DirectionalBlendNode_CalculateRelativeTargetVector(nodeData,&local_108);
+    if (*(char *)((longlong)nodeData + 0x40) == '\0') {
+      *(undefined1 *)((longlong)nodeData + 0x40) = 1;
+      *(float *)((longlong)nodeData + 0x34) = local_108.v[0];
+      *(float *)((longlong)nodeData + 0x38) = local_108.v[1];
+      *(float *)((longlong)nodeData + 0x3c) = local_108.v[2];
     }
-    fVar10 = 0.0;
-    if ((param_3->state).weight == 0.0) {
+    goalTime = 0.0;
+    if ((animInfo->state).weight == 0.0) {
       XAnimClearTreeGoalWeights
-                (param_2->tree,0,XANIM_SUBTREE_DEFAULT,(uint)param_3->animIndex,0.0,1,(void *)0x0,
+                (obj->tree,0,XANIM_SUBTREE_DEFAULT,(uint)animInfo->animIndex,0.0,1,(void *)0x0,
                  DEFAULT);
     }
     else {
-      pGVar1 = *(GestureDirectionalSettings **)((longlong)param_1 + 0x28);
+      settings = *(GestureDirectionalSettings **)((longlong)nodeData + 0x28);
       local_f8._0_12_ = ZEXT812(0);
       local_f8._12_4_ = 0;
       if (local_108.v[1] <= 0.0) {
-        fVar9 = pGVar1->limitRight;
+        fVar8 = settings->limitRight;
       }
       else {
-        fVar9 = pGVar1->limitLeft;
+        fVar8 = settings->limitLeft;
       }
       if (local_108.v[2] <= 0.0) {
-        fVar14 = pGVar1->limitDown;
+        max = settings->limitDown;
       }
       else {
-        fVar14 = pGVar1->limitUp;
+        max = settings->limitUp;
       }
-      uVar3 = 0x7fffffff;
-      uVar11 = local_108.v[0];
-      uVar13 = local_108.v[1];
-      fVar7 = CG_Gesture_Normalize(ABS(local_108.v[1]),0.0,fVar9);
-      fVar8 = CG_Gesture_Normalize((float)((uint)local_108.v[2] & uVar3),0.0,fVar14);
-      fVar7 = CG_Gesture_CalcLerpRate(pGVar1,fVar7,param_5);
-      fVar8 = CG_Gesture_CalcLerpRate(pGVar1,fVar8,param_5);
-      *(undefined4 *)((longlong)param_1 + 0x34) = uVar11;
-      fVar12 = 1.0;
-      fVar7 = (1.0 - fVar7) * *(float *)((longlong)param_1 + 0x38) + (float)uVar13 * fVar7;
-      fVar8 = (1.0 - fVar8) * *(float *)((longlong)param_1 + 0x3c) + local_108.v[2] * fVar8;
-      *(float *)((longlong)param_1 + 0x3c) = fVar8;
-      *(float *)((longlong)param_1 + 0x38) = fVar7;
-      fVar9 = CG_Gesture_Normalize((float)((uint)fVar7 & uVar3),0.0,fVar9);
-      uVar5 = *(uint *)((longlong)param_1 + 0x3c);
-      lVar4 = 4;
-      if (fVar7 <= fVar10) {
-        lVar4 = 8;
+      uVar2 = 0x7fffffff;
+      uVar9 = local_108.v[0];
+      uVar10 = local_108.v[1];
+      fVar6 = CG_Gesture_Normalize(ABS(local_108.v[1]),0.0,fVar8);
+      fVar7 = CG_Gesture_Normalize((float)((uint)local_108.v[2] & uVar2),0.0,max);
+      fVar6 = CG_Gesture_CalcLerpRate(settings,fVar6,dtime);
+      fVar7 = CG_Gesture_CalcLerpRate(settings,fVar7,dtime);
+      *(undefined4 *)((longlong)nodeData + 0x34) = uVar9;
+      rate = 1.0;
+      fVar6 = (1.0 - fVar6) * *(float *)((longlong)nodeData + 0x38) + (float)uVar10 * fVar6;
+      fVar7 = (1.0 - fVar7) * *(float *)((longlong)nodeData + 0x3c) + local_108.v[2] * fVar7;
+      *(float *)((longlong)nodeData + 0x3c) = fVar7;
+      *(float *)((longlong)nodeData + 0x38) = fVar6;
+      fVar8 = CG_Gesture_Normalize((float)((uint)fVar6 & uVar2),0.0,fVar8);
+      uVar4 = *(uint *)((longlong)nodeData + 0x3c);
+      lVar3 = 4;
+      if (fVar6 <= goalTime) {
+        lVar3 = 8;
       }
-      *(float *)(local_f8 + lVar4) = fVar9;
-      fVar9 = CG_Gesture_Normalize((float)(uVar5 & uVar3),0.0,fVar14);
-      pfVar6 = (float *)local_f8;
-      uVar5 = 0;
-      lVar4 = 0xc;
-      if (fVar8 <= fVar10) {
-        lVar4 = 0;
+      *(float *)(local_f8 + lVar3) = fVar8;
+      fVar8 = CG_Gesture_Normalize((float)(uVar4 & uVar2),0.0,max);
+      pfVar5 = (float *)local_f8;
+      uVar4 = 0;
+      lVar3 = 0xc;
+      if (fVar7 <= goalTime) {
+        lVar3 = 0;
       }
-      *(float *)(local_f8 + lVar4) = fVar9;
-      local_108._0_8_ = param_2->tree->anims;
+      *(float *)(local_f8 + lVar3) = fVar8;
+      local_108._0_8_ = obj->tree->anims;
       do {
-        uVar3 = XAnimGetChildAt(param_2->tree->anims,(uint)param_3->animIndex,uVar5);
-        bVar2 = XAnimIsValidNode((XAnim_s *)local_108._0_8_,uVar3);
-        if (bVar2) {
-          XAnimSetGoalWeight(param_2,0,XANIM_SUBTREE_DEFAULT,uVar3,*pfVar6,fVar10,fVar12,0,
-                             (uint)(fVar10 < *pfVar6),0,DEFAULT,param_7);
-          XAnimSetTime(param_2->tree,0,XANIM_SUBTREE_DEFAULT,uVar3,
-                       *(float *)((longlong)param_1 + 0x30));
+        uVar2 = XAnimGetChildAt(obj->tree->anims,(uint)animInfo->animIndex,uVar4);
+        bVar1 = XAnimIsValidNode((XAnim_s *)local_108._0_8_,uVar2);
+        if (bVar1) {
+          XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,uVar2,*pfVar5,goalTime,rate,0,
+                             (uint)(goalTime < *pfVar5),0,DEFAULT,modelNameMap);
+          XAnimSetTime(obj->tree,0,XANIM_SUBTREE_DEFAULT,uVar2,*(float *)((longlong)nodeData + 0x30)
+                      );
         }
-        uVar5 = uVar5 + 1;
-        pfVar6 = pfVar6 + 1;
-      } while (uVar5 < 4);
+        uVar4 = uVar4 + 1;
+        pfVar5 = pfVar5 + 1;
+      } while (uVar4 < 4);
     }
     return;
   }
@@ -5913,19 +5918,20 @@ CG_Gesture_DirectionalBlendNode_Update
 
 // 141CD4C70  CG_Gesture_CalcYawLerpInRate  (cgame/cg_gesture.cpp:3125)
 
-float __cdecl CG_Gesture_CalcYawLerpInRate(GestureLookAroundSettings *param_1,float param_2)
+float __cdecl
+CG_Gesture_CalcYawLerpInRate(GestureLookAroundSettings *lookAroundSettings,float velocity)
 
 {
   float fVar1;
   float fVar2;
   
-  fVar1 = ABS(param_2);
-  fVar2 = param_1->yawLerpIn * 10.0;
+  fVar1 = ABS(velocity);
+  fVar2 = lookAroundSettings->yawLerpIn * 10.0;
   if (fVar1 < 0.1) {
     return 0.0;
   }
   if (fVar1 < 0.3) {
-    return fVar2 * param_2;
+    return fVar2 * velocity;
   }
   if (fVar1 < 0.8) {
     fVar1 = CG_Gesture_Normalize(fVar1,0.3,0.8);
@@ -5937,7 +5943,7 @@ float __cdecl CG_Gesture_CalcYawLerpInRate(GestureLookAroundSettings *param_1,fl
 
 // 141CD4960  CG_Gesture_CalcEaseTime  (cgame/cg_gesture.cpp:3148)
 
-float __cdecl CG_Gesture_CalcEaseTime(float param_1)
+float __cdecl CG_Gesture_CalcEaseTime(float newTimeLinear)
 
 {
   undefined1 auVar1 [16];
@@ -5947,9 +5953,10 @@ float __cdecl CG_Gesture_CalcEaseTime(float param_1)
   float fVar4;
   
   auVar3._4_60_ = in_register_00001204;
-  auVar3._0_4_ = param_1;
+  auVar3._0_4_ = newTimeLinear;
   auVar1 = vcmpss_avx(auVar3._0_16_,SUB6416(ZEXT464(0x3f000000),0),1);
-  auVar1 = vblendvps_avx(ZEXT416((uint)(param_1 - 0.5)),ZEXT416((uint)(0.5 - param_1)),auVar1);
+  auVar1 = vblendvps_avx(ZEXT416((uint)(newTimeLinear - 0.5)),ZEXT416((uint)(0.5 - newTimeLinear)),
+                         auVar1);
   fVar4 = 1.0;
   fVar2 = I_fclamp(auVar1._0_4_ * 2.0,0.0,1.0);
   return fVar4 - fVar2;
@@ -5960,100 +5967,100 @@ float __cdecl CG_Gesture_CalcEaseTime(float param_1)
 
 float __cdecl
 CG_Gesture_CalcYawRange
-          (GestureLookAroundSettings *param_1,float param_2,float param_3,float param_4,
-          CG_Gesture_LookAroundBlendNode *param_5)
+          (GestureLookAroundSettings *lookAroundSettings,float oldTime,float yaw,float time,
+          CG_Gesture_LookAroundBlendNode *outNode)
 
 {
   undefined1 auVar1 [16];
   float fVar2;
   float fVar3;
   undefined1 auVar4 [16];
+  float value;
   float fVar5;
   float fVar6;
-  float fVar7;
-  undefined1 auVar8 [64];
+  undefined1 auVar7 [64];
   
-  fVar6 = 0.0;
-  if (param_1 == (GestureLookAroundSettings *)0x0) {
+  fVar5 = 0.0;
+  if (lookAroundSettings == (GestureLookAroundSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xc59,
                        ASSERT_TYPE_ASSERT,"(lookAroundSettings)","%s");
   }
-  if (param_5 == (CG_Gesture_LookAroundBlendNode *)0x0) {
+  if (outNode == (CG_Gesture_LookAroundBlendNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xc5a,
                        ASSERT_TYPE_ASSERT,"(outNode)","%s");
   }
-  fVar3 = param_1->yawLerpOut * 10.0;
-  fVar7 = (param_3 - param_5->oldYaw) * 0.0027777778;
-  auVar8 = ZEXT464(0x3f000000);
+  fVar3 = lookAroundSettings->yawLerpOut * 10.0;
+  fVar6 = (yaw - outNode->oldYaw) * 0.0027777778;
+  auVar7 = ZEXT464(0x3f000000);
   auVar1._8_8_ = 0;
   auVar1._0_8_ = SUB648(ZEXT6064((undefined1  [60])0x0),4);
   auVar4._4_12_ = SUB1612(auVar1 << 0x40,4);
-  auVar4._0_4_ = fVar7 + 0.5;
+  auVar4._0_4_ = fVar6 + 0.5;
   auVar1 = vroundss_avx(ZEXT816(0),auVar4,1);
-  if (param_4 != 0.0) {
-    fVar6 = ((fVar7 - auVar1._0_4_) * 360.0) / param_4;
+  if (time != 0.0) {
+    fVar5 = ((fVar6 - auVar1._0_4_) * 360.0) / time;
   }
-  fVar7 = 1.0;
-  fVar6 = I_fclamp(fVar6 * 0.00390625,-1.0,1.0);
-  fVar2 = auVar8._0_4_;
-  if (ABS(param_2 - fVar2) < 1e-06) {
-    param_5->isReturning = false;
+  fVar6 = 1.0;
+  fVar5 = I_fclamp(fVar5 * 0.00390625,-1.0,1.0);
+  fVar2 = auVar7._0_4_;
+  if (ABS(oldTime - fVar2) < 1e-06) {
+    outNode->isReturning = false;
   }
-  fVar6 = (fVar6 + param_5->oldVelocity) * fVar2;
-  fVar5 = ABS(fVar6);
-  param_5->oldVelocity = fVar6;
-  if ((fVar5 < 0.001) || ((param_5->isReturning != false && (fVar5 <= 0.05)))) {
-    fVar6 = (fVar7 - fVar3 * param_4) * param_2 + fVar3 * param_4 * fVar2;
-    auVar1 = vcmpss_avx(ZEXT416((uint)fVar6),auVar8._0_16_,1);
-    auVar1 = vblendvps_avx(ZEXT416((uint)(fVar6 - fVar2)),ZEXT416((uint)(fVar2 - fVar6)),auVar1);
-    fVar6 = param_2 - fVar6;
-    fVar3 = I_fclamp(auVar1._0_4_ * 2.0,0.0,fVar7);
-    fVar3 = sinf((fVar7 - fVar3) * 1.5707964);
-    fVar3 = fVar3 * fVar6;
-    param_5->isReturning = true;
+  fVar5 = (fVar5 + outNode->oldVelocity) * fVar2;
+  value = ABS(fVar5);
+  outNode->oldVelocity = fVar5;
+  if ((value < 0.001) || ((outNode->isReturning != false && (value <= 0.05)))) {
+    fVar5 = (fVar6 - fVar3 * time) * oldTime + fVar3 * time * fVar2;
+    auVar1 = vcmpss_avx(ZEXT416((uint)fVar5),auVar7._0_16_,1);
+    auVar1 = vblendvps_avx(ZEXT416((uint)(fVar5 - fVar2)),ZEXT416((uint)(fVar2 - fVar5)),auVar1);
+    fVar5 = oldTime - fVar5;
+    fVar3 = I_fclamp(auVar1._0_4_ * 2.0,0.0,fVar6);
+    fVar3 = sinf((fVar6 - fVar3) * 1.5707964);
+    fVar3 = fVar3 * fVar5;
+    outNode->isReturning = true;
   }
   else {
-    fVar3 = param_1->yawLerpIn * 10.0;
-    if (0.1 <= fVar5) {
-      if (0.3 <= fVar5) {
-        if (fVar5 < 0.8) {
-          fVar2 = CG_Gesture_Normalize(fVar5,0.3,0.8);
+    fVar3 = lookAroundSettings->yawLerpIn * 10.0;
+    if (0.1 <= value) {
+      if (0.3 <= value) {
+        if (value < 0.8) {
+          fVar2 = CG_Gesture_Normalize(value,0.3,0.8);
           fVar3 = fVar3 * fVar2;
         }
       }
       else {
-        fVar3 = fVar3 * fVar6;
+        fVar3 = fVar3 * fVar5;
       }
     }
     else {
       fVar3 = 0.0;
     }
-    fVar3 = fVar6 * param_4 * fVar3;
-    fVar6 = CG_Gesture_CalcEaseTime(param_2 - fVar3);
-    fVar6 = cosf(fVar6 * 3.1415927);
-    fVar3 = (fVar6 - fVar7) * fVar3 * -0.5;
+    fVar3 = fVar5 * time * fVar3;
+    fVar5 = CG_Gesture_CalcEaseTime(oldTime - fVar3);
+    fVar5 = cosf(fVar5 * 3.1415927);
+    fVar3 = (fVar5 - fVar6) * fVar3 * -0.5;
   }
-  param_5->oldYaw = param_3;
-  fVar6 = I_fclamp(param_2 - fVar3,0.0,fVar7);
-  return fVar6;
+  outNode->oldYaw = yaw;
+  fVar5 = I_fclamp(oldTime - fVar3,0.0,fVar6);
+  return fVar5;
 }
 
 
 // 141CD4030  CG_Gesture_LookAroundBlendNode_Archive  (cgame/cg_gesture.cpp:3218)
 
-void __cdecl CG_Gesture_LookAroundBlendNode_Archive(void *param_1,MemoryFile *param_2)
+void __cdecl CG_Gesture_LookAroundBlendNode_Archive(void *nodeData,MemoryFile *memFile)
 
 {
-  MemFile_ArchiveData(param_2,0xc,param_1);
-  MemFile_ArchiveFloat(param_2,(float *)((longlong)param_1 + 0x18));
-  MemFile_ArchiveData(param_2,1,(void *)((longlong)param_1 + 0x1c));
-  MemFile_ArchiveFloat(param_2,(float *)((longlong)param_1 + 0x20));
-  MemFile_ArchiveFloat(param_2,(float *)((longlong)param_1 + 0x24));
-  MemFile_ArchiveData(param_2,1,(void *)((longlong)param_1 + 0x28));
-  MemFile_ArchiveData(param_2,1,(void *)((longlong)param_1 + 0x29));
-  MemFile_ArchiveFloat(param_2,(float *)((longlong)param_1 + 0x2c));
+  MemFile_ArchiveData(memFile,0xc,nodeData);
+  MemFile_ArchiveFloat(memFile,(float *)((longlong)nodeData + 0x18));
+  MemFile_ArchiveData(memFile,1,(void *)((longlong)nodeData + 0x1c));
+  MemFile_ArchiveFloat(memFile,(float *)((longlong)nodeData + 0x20));
+  MemFile_ArchiveFloat(memFile,(float *)((longlong)nodeData + 0x24));
+  MemFile_ArchiveData(memFile,1,(void *)((longlong)nodeData + 0x28));
+  MemFile_ArchiveData(memFile,1,(void *)((longlong)nodeData + 0x29));
+  MemFile_ArchiveFloat(memFile,(float *)((longlong)nodeData + 0x2c));
   return;
 }
 
@@ -6080,79 +6087,79 @@ void __cdecl CG_Gesture_LookAroundBlendNode_Archive(void *param_1,MemoryFile *pa
 
 void __cdecl
 CG_Gesture_LookAroundBlendNode_Update
-          (void *param_1,DObj *param_2,XAnimInfo *param_3,ushort param_4,float param_5,bool param_6,
-          XModelNameMap *param_7)
+          (void *nodeData,DObj *obj,XAnimInfo *animInfo,ushort animInfoIndex,float dtime,
+          bool isInstantInit,XModelNameMap *modelNameMap)
 
 {
   XAnim_s *pXVar1;
   dvar_t *pdVar2;
   dvar_t *pdVar3;
   bool bVar4;
+  uint animIndex;
   uint uVar5;
-  uint uVar6;
-  uint uVar7;
-  float *pfVar8;
+  uint animIndex_00;
+  float *pfVar6;
+  float oldTime;
+  float fVar7;
+  float value;
+  float fVar8;
   float fVar9;
-  float fVar10;
-  float fVar11;
-  float fVar12;
-  float fVar13;
-  undefined1 auVar14 [16];
-  float fVar15;
-  float fVar16;
-  float fVar17;
+  undefined1 auVar10 [16];
+  float goalWeight;
+  float rate;
+  float yaw;
   float local_res10 [2];
   XAnim_s *local_res18;
-  int iVar18;
+  int bRestart;
   
-  if (param_2 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xca9,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (XAnimInfo *)0x0) {
+  if (animInfo == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xcaa,
                        ASSERT_TYPE_ASSERT,"(animInfo)","%s");
   }
-  if (param_1 == (void *)0x0) {
+  if (nodeData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xcab,
                        ASSERT_TYPE_ASSERT,"(nodeData)","%s");
   }
-  if (*(longlong *)((longlong)param_1 + 0x10) == 0) {
+  if (*(longlong *)((longlong)nodeData + 0x10) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xcaf,
                        ASSERT_TYPE_ASSERT,"(node->lookAroundSettings != 0)","%s");
   }
-  fVar12 = *(float *)param_1;
-  fVar17 = *(float *)((longlong)param_1 + 4);
-  pXVar1 = param_2->tree->anims;
+  fVar8 = *(float *)nodeData;
+  yaw = *(float *)((longlong)nodeData + 4);
+  pXVar1 = obj->tree->anims;
   local_res18 = pXVar1;
-  uVar5 = XAnimGetChildAt(pXVar1,(uint)param_3->animIndex,2);
-  uVar6 = XAnimGetChildAt(param_2->tree->anims,(uint)param_3->animIndex,1);
-  fVar9 = XAnimGetTime(param_2->tree,0,XANIM_SUBTREE_DEFAULT,uVar6);
-  uVar6 = 0;
-  fVar16 = 1.0;
-  fVar13 = 0.5;
-  fVar15 = 0.0;
-  if (*(char *)((longlong)param_1 + 0x29) == '\0') {
-    *(undefined1 *)((longlong)param_1 + 0x29) = 1;
-    *(undefined4 *)((longlong)param_1 + 0x2c) = 0xbf800000;
-    *(float *)((longlong)param_1 + 0x20) = fVar17;
-    fVar9 = fVar13;
-    bVar4 = XAnimIsValidNode(pXVar1,uVar5);
+  animIndex = XAnimGetChildAt(pXVar1,(uint)animInfo->animIndex,2);
+  uVar5 = XAnimGetChildAt(obj->tree->anims,(uint)animInfo->animIndex,1);
+  oldTime = XAnimGetTime(obj->tree,0,XANIM_SUBTREE_DEFAULT,uVar5);
+  uVar5 = 0;
+  rate = 1.0;
+  fVar9 = 0.5;
+  goalWeight = 0.0;
+  if (*(char *)((longlong)nodeData + 0x29) == '\0') {
+    *(undefined1 *)((longlong)nodeData + 0x29) = 1;
+    *(undefined4 *)((longlong)nodeData + 0x2c) = 0xbf800000;
+    *(float *)((longlong)nodeData + 0x20) = yaw;
+    oldTime = fVar9;
+    bVar4 = XAnimIsValidNode(pXVar1,animIndex);
     if (bVar4) {
-      XAnimSetGoalWeight(param_2,0,XANIM_SUBTREE_DEFAULT,uVar5,fVar15,fVar15,fVar16,0,0,0,DEFAULT,
-                         param_7);
-      fVar10 = XAnimGetNotetrackTimeFromCharString(pXVar1,uVar5,"interruptible");
-      *(float *)((longlong)param_1 + 0x2c) = fVar10;
+      XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,animIndex,goalWeight,goalWeight,rate,0,0,0,
+                         DEFAULT,modelNameMap);
+      fVar7 = XAnimGetNotetrackTimeFromCharString(pXVar1,animIndex,"interruptible");
+      *(float *)((longlong)nodeData + 0x2c) = fVar7;
     }
   }
   pdVar2 = DCONST_DVARMPFLT_player_view_pitch_up;
-  if (fVar15 == (param_3->state).weight) {
+  if (goalWeight == (animInfo->state).weight) {
     XAnimClearTreeGoalWeights
-              (param_2->tree,0,XANIM_SUBTREE_DEFAULT,(uint)param_3->animIndex,fVar15,1,(void *)0x0,
+              (obj->tree,0,XANIM_SUBTREE_DEFAULT,(uint)animInfo->animIndex,goalWeight,1,(void *)0x0,
                DEFAULT);
     return;
   }
@@ -6163,79 +6170,79 @@ CG_Gesture_LookAroundBlendNode_Update
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_player_view_pitch_up);
   pdVar3 = DCONST_DVARMPFLT_player_view_pitch_down;
-  fVar10 = (pdVar2->current).value;
+  fVar7 = (pdVar2->current).value;
   if (DCONST_DVARMPFLT_player_view_pitch_down == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPFLT_player_view_pitch_down);
-  auVar14._0_12_ = ZEXT812(0);
-  auVar14._12_4_ = 0;
-  auVar14 = vroundss_avx(auVar14,ZEXT416((uint)(fVar12 * 0.0027777778 + fVar13)),1);
-  fVar12 = (fVar12 * 0.0027777778 - auVar14._0_4_) * 360.0;
-  fVar11 = ABS(fVar12);
-  if (fVar15 <= fVar12) {
-    fVar12 = CG_Gesture_Normalize(fVar11,0.0,(pdVar3->current).value);
-    fVar13 = fVar13 - fVar12 * fVar13;
+  auVar10._0_12_ = ZEXT812(0);
+  auVar10._12_4_ = 0;
+  auVar10 = vroundss_avx(auVar10,ZEXT416((uint)(fVar8 * 0.0027777778 + fVar9)),1);
+  fVar8 = (fVar8 * 0.0027777778 - auVar10._0_4_) * 360.0;
+  value = ABS(fVar8);
+  if (goalWeight <= fVar8) {
+    fVar8 = CG_Gesture_Normalize(value,0.0,(pdVar3->current).value);
+    fVar9 = fVar9 - fVar8 * fVar9;
   }
   else {
-    fVar12 = CG_Gesture_Normalize(fVar11,0.0,fVar10);
-    fVar13 = (fVar12 + fVar16) * fVar13;
+    fVar8 = CG_Gesture_Normalize(value,0.0,fVar7);
+    fVar9 = (fVar8 + rate) * fVar9;
   }
-  local_res10[0] = I_fclamp(fVar13,0.0,fVar16);
+  local_res10[0] = I_fclamp(fVar9,0.0,rate);
   local_res10[1] =
        CG_Gesture_CalcYawRange
-                 (*(GestureLookAroundSettings **)((longlong)param_1 + 0x10),fVar9,fVar17,param_5,
-                  param_1);
+                 (*(GestureLookAroundSettings **)((longlong)nodeData + 0x10),oldTime,yaw,dtime,
+                  nodeData);
   pXVar1 = local_res18;
-  pfVar8 = local_res10;
+  pfVar6 = local_res10;
   do {
-    uVar7 = XAnimGetChildAt(param_2->tree->anims,(uint)param_3->animIndex,uVar6);
-    bVar4 = XAnimIsValidNode(pXVar1,uVar7);
+    animIndex_00 = XAnimGetChildAt(obj->tree->anims,(uint)animInfo->animIndex,uVar5);
+    bVar4 = XAnimIsValidNode(pXVar1,animIndex_00);
     if (bVar4) {
-      XAnimSetGoalWeight(param_2,0,XANIM_SUBTREE_DEFAULT,uVar7,fVar16,fVar15,fVar16,0,0,0,DEFAULT,
-                         param_7);
-      XAnimSetAnimRate(param_2->tree,0,XANIM_SUBTREE_DEFAULT,uVar7,fVar15);
-      XAnimSetTime(param_2->tree,0,XANIM_SUBTREE_DEFAULT,uVar7,*pfVar8);
+      XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,animIndex_00,rate,goalWeight,rate,0,0,0,DEFAULT
+                         ,modelNameMap);
+      XAnimSetAnimRate(obj->tree,0,XANIM_SUBTREE_DEFAULT,animIndex_00,goalWeight);
+      XAnimSetTime(obj->tree,0,XANIM_SUBTREE_DEFAULT,animIndex_00,*pfVar6);
     }
-    uVar6 = uVar6 + 1;
-    pfVar8 = pfVar8 + 1;
-  } while (uVar6 < 2);
-  if (uVar5 == 0) {
+    uVar5 = uVar5 + 1;
+    pfVar6 = pfVar6 + 1;
+  } while (uVar5 < 2);
+  if (animIndex == 0) {
     return;
   }
-  fVar12 = XAnimGetTime(param_2->tree,0,XANIM_SUBTREE_DEFAULT,uVar5);
-  bVar4 = XAnimHasFinished(param_2->tree,0,XANIM_SUBTREE_DEFAULT,uVar5);
-  if (*(char *)((longlong)param_1 + 0x1c) == '\0') {
+  fVar8 = XAnimGetTime(obj->tree,0,XANIM_SUBTREE_DEFAULT,animIndex);
+  bVar4 = XAnimHasFinished(obj->tree,0,XANIM_SUBTREE_DEFAULT,animIndex);
+  if (*(char *)((longlong)nodeData + 0x1c) == '\0') {
     if (!bVar4) {
       return;
     }
 LAB_141cd3e3f:
-    iVar18 = 0;
-    uVar6 = 0;
-    fVar12 = 0.19999999;
+    bRestart = 0;
+    uVar5 = 0;
+    fVar8 = 0.19999999;
   }
   else {
-    if (fVar15 < fVar12) {
+    if (goalWeight < fVar8) {
       if (bVar4) goto LAB_141cd3e3f;
-      if (*(float *)((longlong)param_1 + 0x2c) <= fVar15) {
+      if (*(float *)((longlong)nodeData + 0x2c) <= goalWeight) {
         return;
       }
-      if (fVar12 < *(float *)((longlong)param_1 + 0x2c)) {
+      if (fVar8 < *(float *)((longlong)nodeData + 0x2c)) {
         return;
       }
-      iVar18 = 1;
+      bRestart = 1;
     }
     else {
-      iVar18 = 0;
+      bRestart = 0;
     }
-    uVar6 = 1;
-    fVar12 = 0.2;
-    fVar15 = fVar16;
+    uVar5 = 1;
+    fVar8 = 0.2;
+    goalWeight = rate;
   }
-  XAnimSetGoalWeight(param_2,0,XANIM_SUBTREE_DEFAULT,uVar5,fVar15,fVar12,fVar16,0,uVar6,iVar18,
-                     DEFAULT,param_7);
+  XAnimSetGoalWeight(obj,0,XANIM_SUBTREE_DEFAULT,animIndex,goalWeight,fVar8,rate,0,uVar5,bRestart,
+                     DEFAULT,modelNameMap);
   return;
 }
 
@@ -6263,17 +6270,17 @@ LAB_141cd3e3f:
 
 void __cdecl
 CG_Gesture_IKTarget_Update
-          (void *param_1,DObj *param_2,XAnimInfo *param_3,ushort param_4,float param_5,bool param_6,
-          XModelNameMap *param_7)
+          (void *nodeData,DObj *obj,XAnimInfo *animInfo,ushort animInfoIndex,float dtime,
+          bool isInstantInit,XModelNameMap *modelNameMap)
 
 {
   refdef_t *prVar1;
   
   prVar1 = g_activeRefDef;
   if (g_activeRefDef != (refdef_t *)0x0) {
-    *(float *)((longlong)param_1 + 0x18) = (g_activeRefDef->viewOffset).v[0];
-    *(float *)((longlong)param_1 + 0x1c) = (prVar1->viewOffset).v[1];
-    *(float *)((longlong)param_1 + 0x20) = (prVar1->viewOffset).v[2];
+    *(float *)((longlong)nodeData + 0x18) = (g_activeRefDef->viewOffset).v[0];
+    *(float *)((longlong)nodeData + 0x1c) = (prVar1->viewOffset).v[1];
+    *(float *)((longlong)nodeData + 0x20) = (prVar1->viewOffset).v[2];
   }
   return;
 }
@@ -6301,8 +6308,8 @@ CG_Gesture_IKTarget_Update
 
 void __cdecl
 CG_Gesture_IKTarget_Calc
-          (void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimInfo *param_4,float param_5,
-          bool param_6,XAnimCalcBuffer *param_7)
+          (void *nodeData,XAnimCalcAnimInfo *animCalcInfo,DObj *obj,XAnimInfo *animInfo,
+          float weightScale,bool bNormQuat,XAnimCalcBuffer *destBuffer)
 
 {
   XAnimIKDObjData *pXVar1;
@@ -6319,26 +6326,26 @@ CG_Gesture_IKTarget_Calc
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_c8;
-  pXVar1 = param_2->ikCalcInfo->dObjData;
+  pXVar1 = animCalcInfo->ikCalcInfo->dObjData;
   if ((pXVar1->boneInfo[0].allBonesFound != 0) || (pXVar1->boneInfo[0].targetBoneIndex != 0xff)) {
     bVar2 = bitarray_base<bitarray<256>_>::testBit
-                      ((bitarray_base<bitarray<256>_> *)&param_2->ignorePartBits,
+                      ((bitarray_base<bitarray<256>_> *)&animCalcInfo->ignorePartBits,
                        pXVar1->boneInfo[0].targetBoneIndex);
     if (!bVar2) {
-      fVar4 = *(float *)param_1 - *(float *)((longlong)param_1 + 0x18);
-      auVar5 = ZEXT464((uint)(*(float *)((longlong)param_1 + 4) -
-                             *(float *)((longlong)param_1 + 0x1c)));
-      auVar6 = ZEXT464((uint)(*(float *)((longlong)param_1 + 8) -
-                             *(float *)((longlong)param_1 + 0x20)));
-      AnglesToQuat((vec3_t *)((longlong)param_1 + 0xc),&local_78);
+      fVar4 = *(float *)nodeData - *(float *)((longlong)nodeData + 0x18);
+      auVar5 = ZEXT464((uint)(*(float *)((longlong)nodeData + 4) -
+                             *(float *)((longlong)nodeData + 0x1c)));
+      auVar6 = ZEXT464((uint)(*(float *)((longlong)nodeData + 8) -
+                             *(float *)((longlong)nodeData + 0x20)));
+      AnglesToQuat((vec3_t *)((longlong)nodeData + 0xc),&local_78);
       auVar3._4_8_ = local_88._4_8_;
       auVar3._0_4_ = fVar4;
       auVar3._12_4_ = 0;
       auVar3 = vinsertps_avx(auVar3,auVar5._0_16_,0x10);
       vinsertps_avx(auVar3,auVar6._0_16_,0x20);
       XAnimSetLocalBoneTransform
-                (param_2,param_3,param_7,pXVar1->boneInfo[0].targetBoneIndex,
-                 in_stack_ffffffffffffff58,in_stack_ffffffffffffff60,param_5);
+                (animCalcInfo,obj,destBuffer,pXVar1->boneInfo[0].targetBoneIndex,
+                 in_stack_ffffffffffffff58,in_stack_ffffffffffffff60,weightScale);
     }
   }
   return;
@@ -6347,12 +6354,12 @@ CG_Gesture_IKTarget_Calc
 
 // 141CD4280  CG_Gesture_IKTarget_Archive  (cgame/cg_gesture.cpp:3371)
 
-void __cdecl CG_Gesture_IKTarget_Archive(void *param_1,MemoryFile *param_2)
+void __cdecl CG_Gesture_IKTarget_Archive(void *nodeData,MemoryFile *memFile)
 
 {
-  MemFile_ArchiveData(param_2,0xc,param_1);
-  MemFile_ArchiveData(param_2,0xc,(void *)((longlong)param_1 + 0xc));
-  MemFile_ArchiveData(param_2,0xc,(void *)((longlong)param_1 + 0x18));
+  MemFile_ArchiveData(memFile,0xc,nodeData);
+  MemFile_ArchiveData(memFile,0xc,(void *)((longlong)nodeData + 0xc));
+  MemFile_ArchiveData(memFile,0xc,(void *)((longlong)nodeData + 0x18));
   return;
 }
 
@@ -6387,93 +6394,92 @@ void __cdecl CG_Gesture_IKTarget_Archive(void *param_1,MemoryFile *param_2)
 
 bool __cdecl
 CG_Gesture_ShouldBlendOutOfAnim
-          (LocalClientNum_t param_1,playerState_s *param_2,PlayerHandIndex param_3,
-          GestureWeaponAnimBlendOutInfo **param_4)
+          (LocalClientNum_t localClientNum,playerState_s *ps,PlayerHandIndex hand,
+          GestureWeaponAnimBlendOutInfo **outBlendOutInfo)
 
 {
   DObj *pDVar1;
-  XAnimTree *pXVar2;
-  bool bVar3;
-  cg_t *pcVar4;
-  Gesture *pGVar5;
-  weapAnimFiles_t *pwVar6;
-  uint uVar7;
-  uint uVar8;
-  float fVar9;
-  float fVar10;
+  XAnimTree *tree;
+  bool bVar2;
+  cg_t *pcVar3;
+  Gesture *pGVar4;
+  weapAnimFiles_t *pwVar5;
+  uint slot;
+  uint uVar6;
+  float fVar7;
+  float fVar8;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xd39,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xd3a,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  if (WEAPON_HAND_LEFT < param_3) {
+  if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xd3b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                        "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  if (param_4 == (GestureWeaponAnimBlendOutInfo **)0x0) {
+  if (outBlendOutInfo == (GestureWeaponAnimBlendOutInfo **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xd3c,
                        ASSERT_TYPE_ASSERT,"(outBlendOutInfo)","%s");
   }
-  *param_4 = (GestureWeaponAnimBlendOutInfo *)0x0;
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  if (pcVar4 == (cg_t *)0x0) {
+  *outBlendOutInfo = (GestureWeaponAnimBlendOutInfo *)0x0;
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar3 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xd41,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  if (WEAPON_HAND_LEFT < param_3) {
+  if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4b7,
                        ASSERT_TYPE_ASSERT,"(unsigned)( handIndex ) < (unsigned)( NUM_WEAPON_HANDS )"
                        ,"handIndex doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  if (pcVar4->m_weaponHand + (int)param_3 == (WeaponHand *)0x0) {
+  if (pcVar3->m_weaponHand + (int)hand == (WeaponHand *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xd45,
                        ASSERT_TYPE_ASSERT,"(weapHand)","%s");
   }
-  pDVar1 = pcVar4->m_weaponHand[(int)param_3].viewModelDObj;
+  pDVar1 = pcVar3->m_weaponHand[(int)hand].viewModelDObj;
   if (pDVar1 != (DObj *)0x0) {
-    pXVar2 = pDVar1->tree;
-    if (pXVar2 == (XAnimTree *)0x0) {
+    tree = pDVar1->tree;
+    if (tree == (XAnimTree *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xd4a,
                          ASSERT_TYPE_ASSERT,"(animTree)","%s");
     }
-    uVar7 = 0;
-    fVar10 = 0.0;
+    slot = 0;
+    fVar8 = 0.0;
     do {
-      bVar3 = CG_Gesture_IsEnabled(param_1,param_2,uVar7,param_3);
-      if ((bVar3) &&
-         (pGVar5 = BG_Gesture_GetCurrentAsset(param_2,uVar7),
-         (pGVar5->weaponSettings).blendOutRaise != false)) {
-        uVar8 = 0;
-        pwVar6 = &s_raiseBlendOutTable[0].animIndexToBlendOut;
+      bVar2 = CG_Gesture_IsEnabled(localClientNum,ps,slot,hand);
+      if ((bVar2) &&
+         (pGVar4 = BG_Gesture_GetCurrentAsset(ps,slot),
+         (pGVar4->weaponSettings).blendOutRaise != false)) {
+        uVar6 = 0;
+        pwVar5 = &s_raiseBlendOutTable[0].animIndexToBlendOut;
         do {
-          fVar9 = XAnimGetWeight(pXVar2,0,XANIM_SUBTREE_DEFAULT,*pwVar6);
-          if ((fVar10 < fVar9) &&
-             (fVar9 = XAnimGetGoalWeight(pXVar2,0,XANIM_SUBTREE_DEFAULT,*pwVar6), fVar9 != fVar10))
-          {
-            *param_4 = (GestureWeaponAnimBlendOutInfo *)(pwVar6 + -1);
+          fVar7 = XAnimGetWeight(tree,0,XANIM_SUBTREE_DEFAULT,*pwVar5);
+          if ((fVar8 < fVar7) &&
+             (fVar7 = XAnimGetGoalWeight(tree,0,XANIM_SUBTREE_DEFAULT,*pwVar5), fVar7 != fVar8)) {
+            *outBlendOutInfo = (GestureWeaponAnimBlendOutInfo *)(pwVar5 + -1);
             return true;
           }
-          uVar8 = uVar8 + 1;
-          pwVar6 = pwVar6 + 5;
-        } while (uVar8 < 5);
+          uVar6 = uVar6 + 1;
+          pwVar5 = pwVar5 + 5;
+        } while (uVar6 < 5);
       }
-      uVar7 = uVar7 + 1;
-      if (1 < uVar7) {
+      slot = slot + 1;
+      if (1 < slot) {
         return false;
       }
     } while( true );
@@ -6492,106 +6498,109 @@ CG_Gesture_ShouldBlendOutOfAnim
 
 void __cdecl
 CG_Gesture_GetWeaponAnims
-          (Gesture *param_1,uint param_2,PlayerHandIndex param_3,bool param_4,
-          weapAnimFiles_t *param_5,weapAnimFiles_t *param_6,weapAnimFiles_t *param_7)
+          (Gesture *gesture,uint slot,PlayerHandIndex hand,bool isDualWield,
+          weapAnimFiles_t *outMainAnimation,weapAnimFiles_t *outInAnimation,
+          weapAnimFiles_t *outOutAnimation)
 
 {
-  weapAnimFiles_t *pwVar1;
-  weapAnimFiles_t *pwVar2;
-  bool bVar3;
-  bool bVar4;
-  GestureDirectionalAssetIndex GVar5;
-  GestureDirectionalAssetIndex GVar6;
+  weapAnimFiles_t *outIndex;
+  weapAnimFiles_t *outIndex_00;
+  bool bVar1;
+  bool bVar2;
+  GestureDirectionalAssetIndex assetIndex;
+  GestureDirectionalAssetIndex assetIndex_00;
   GestureMappingInfo *local_res8;
   GestureDirectionalAssetIndex local_res10;
   
-  pwVar2 = param_7;
-  pwVar1 = param_6;
-  if (param_1 == (Gesture *)0x0) {
+  outIndex_00 = outOutAnimation;
+  outIndex = outInAnimation;
+  if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xd6c,
                        ASSERT_TYPE_ASSERT,"(gesture)","%s");
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xd6d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  if (WEAPON_HAND_LEFT < param_3) {
+  if (WEAPON_HAND_LEFT < hand) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xd6e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                        "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
   }
-  if (param_5 != (weapAnimFiles_t *)0x0) {
-    if (param_6 == (weapAnimFiles_t *)0x0) {
+  if (outMainAnimation != (weapAnimFiles_t *)0x0) {
+    if (outInAnimation == (weapAnimFiles_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xd70,
                          ASSERT_TYPE_ASSERT,"(outInAnimation)","%s");
     }
-    if (param_7 == (weapAnimFiles_t *)0x0) {
+    if (outOutAnimation == (weapAnimFiles_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xd71,
                          ASSERT_TYPE_ASSERT,"(outOutAnimation)","%s");
     }
-    bVar3 = false;
-    *param_5 = WEAP_ANIM_ROOT;
-    *param_6 = WEAP_ANIM_ROOT;
-    *param_7 = WEAP_ANIM_ROOT;
-    if (param_1 == (Gesture *)0x0) {
+    bVar1 = false;
+    *outMainAnimation = WEAP_ANIM_ROOT;
+    *outInAnimation = WEAP_ANIM_ROOT;
+    *outOutAnimation = WEAP_ANIM_ROOT;
+    if (gesture == (Gesture *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x94f,
                          ASSERT_TYPE_ASSERT,"(gesture)","%s");
     }
-    GVar5 = GESTURE_ASSET_NUM;
-    GVar6 = GESTURE_ASSET_NUM;
+    assetIndex = GESTURE_ASSET_NUM;
+    assetIndex_00 = GESTURE_ASSET_NUM;
     local_res10 = GESTURE_ASSET_NUM;
-    if (param_1->type < GESTURE_TYPE_NUM) {
+    if (gesture->type < GESTURE_TYPE_NUM) {
       CG_Gesture_GetMainAnimMappings
                 (GESTURE_ASSET_LEFT_CENTER,GESTURE_ASSET_IN,GESTURE_ASSET_OUT,&local_res8,
-                 (GestureMappingInfo **)&param_6,(GestureMappingInfo **)&param_7);
+                 (GestureMappingInfo **)&outInAnimation,(GestureMappingInfo **)&outOutAnimation);
       if (local_res8 == (GestureMappingInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x961,
                            ASSERT_TYPE_ASSERT,"(mainMapping)","%s");
       }
-      if (CONCAT71(param_6._1_7_,param_6._0_1_) == 0) {
+      if (CONCAT71(outInAnimation._1_7_,outInAnimation._0_1_) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x962,
                            ASSERT_TYPE_ASSERT,"(inMapping)","%s");
       }
-      if (param_7 == (weapAnimFiles_t *)0x0) {
+      if (outOutAnimation == (weapAnimFiles_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0x963,
                            ASSERT_TYPE_ASSERT,"(outMapping)","%s");
       }
-      bVar3 = CG_Gesture_XAnimExists(param_1,local_res8,param_3,param_4);
-      bVar3 = !bVar3;
-      if (bVar3) {
-        GVar5 = GESTURE_ASSET_RIGHT_CENTER;
+      bVar1 = CG_Gesture_XAnimExists(gesture,local_res8,hand,isDualWield);
+      bVar1 = !bVar1;
+      if (bVar1) {
+        assetIndex = GESTURE_ASSET_RIGHT_CENTER;
       }
       else {
-        GVar5 = GESTURE_ASSET_LEFT_CENTER;
+        assetIndex = GESTURE_ASSET_LEFT_CENTER;
       }
-      bVar4 = CG_Gesture_XAnimExists
-                        (param_1,(GestureMappingInfo *)CONCAT71(param_6._1_7_,param_6._0_1_),param_3
-                         ,param_4);
-      GVar6 = GESTURE_ASSET_IN_ADDITIVE;
-      if (bVar4) {
-        GVar6 = GESTURE_ASSET_IN;
+      bVar2 = CG_Gesture_XAnimExists
+                        (gesture,(GestureMappingInfo *)
+                                 CONCAT71(outInAnimation._1_7_,outInAnimation._0_1_),hand,
+                         isDualWield);
+      assetIndex_00 = GESTURE_ASSET_IN_ADDITIVE;
+      if (bVar2) {
+        assetIndex_00 = GESTURE_ASSET_IN;
       }
-      bVar4 = CG_Gesture_XAnimExists(param_1,(GestureMappingInfo *)param_7,param_3,param_4);
+      bVar2 = CG_Gesture_XAnimExists(gesture,(GestureMappingInfo *)outOutAnimation,hand,isDualWield)
+      ;
       local_res10 = GESTURE_ASSET_OUT_ADDITIVE;
-      if (bVar4) {
+      if (bVar2) {
         local_res10 = GESTURE_ASSET_OUT;
       }
     }
-    CG_Gesture_GetAnimationSlot(param_1,param_2,param_3,param_4,GVar5,bVar3,param_5);
-    CG_Gesture_GetAnimationSlot(param_1,param_2,param_3,param_4,GVar6,bVar3,pwVar1);
-    param_6._0_1_ = bVar3;
-    param_7 = pwVar2;
-    CG_Gesture_GetAnimationSlot(param_1,param_2,param_3,param_4,local_res10,bVar3,pwVar2);
+    CG_Gesture_GetAnimationSlot(gesture,slot,hand,isDualWield,assetIndex,bVar1,outMainAnimation);
+    CG_Gesture_GetAnimationSlot(gesture,slot,hand,isDualWield,assetIndex_00,bVar1,outIndex);
+    outInAnimation._0_1_ = bVar1;
+    outOutAnimation = outIndex_00;
+    CG_Gesture_GetAnimationSlot(gesture,slot,hand,isDualWield,local_res10,bVar1,outIndex_00);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -6607,25 +6616,25 @@ CG_Gesture_GetWeaponAnims
 /* WARNING: Enum "weapAnimFiles_t": Some values do not have unique names */
 
 GestureAnimationState __cdecl
-CG_Gesture_GetAnimationState(LocalClientNum_t param_1,uint param_2,PlayerHandIndex param_3)
+CG_Gesture_GetAnimationState(LocalClientNum_t localClientNum,uint slot,PlayerHandIndex hand)
 
 {
   GestureSlotInfo *pGVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xd86,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xd87,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  pGVar1 = CG_Gesture_GetInfo(param_1,param_2,param_3);
+  pGVar1 = CG_Gesture_GetInfo(localClientNum,slot,hand);
   return pGVar1->animState;
 }
 
@@ -6637,25 +6646,25 @@ CG_Gesture_GetAnimationState(LocalClientNum_t param_1,uint param_2,PlayerHandInd
 /* WARNING: Enum "weapAnimFiles_t": Some values do not have unique names */
 
 int __cdecl
-CG_Gesture_GetLastTreeRebuildTime(LocalClientNum_t param_1,uint param_2,PlayerHandIndex param_3)
+CG_Gesture_GetLastTreeRebuildTime(LocalClientNum_t localClientNum,uint slot,PlayerHandIndex hand)
 
 {
   GestureSlotInfo *pGVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xd91,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (1 < param_2) {
+  if (1 < slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_gesture.cpp",0xd92,
                        ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 2 )",
                        "slot doesn\'t index GESTURE_NUM_SLOTS\n\t%i not in [0, %i)");
   }
-  pGVar1 = CG_Gesture_GetInfo(param_1,param_2,param_3);
+  pGVar1 = CG_Gesture_GetInfo(localClientNum,slot,hand);
   return pGVar1->lastRebuildTree;
 }
 

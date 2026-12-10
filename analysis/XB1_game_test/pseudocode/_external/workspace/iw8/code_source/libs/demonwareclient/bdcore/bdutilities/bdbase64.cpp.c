@@ -3,10 +3,10 @@
 // 14358A0D0  encode  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdbase64.cpp:44)
 // global standardBase64Alphabet 1487393b8 HighGlobal char * (8)
 
-void __cdecl bdBase64::encode(schar *param_1,uint param_2,char *param_3,uint param_4)
+void __cdecl bdBase64::encode(schar *src,uint srcLen,char *dest,uint destLen)
 
 {
-  encode((uchar *)param_1,param_2,param_3,param_4,standardBase64Alphabet);
+  encode((uchar *)src,srcLen,dest,destLen,standardBase64Alphabet);
   return;
 }
 
@@ -14,10 +14,10 @@ void __cdecl bdBase64::encode(schar *param_1,uint param_2,char *param_3,uint par
 // 14358A0F0  encode  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdbase64.cpp:52)
 // global standardBase64Alphabet 1487393b8 HighGlobal char * (8)
 
-void __cdecl bdBase64::encode(uchar *param_1,uint param_2,char *param_3,uint param_4)
+void __cdecl bdBase64::encode(uchar *src,uint srcLen,char *dest,uint destLen)
 
 {
-  encode(param_1,param_2,param_3,param_4,standardBase64Alphabet);
+  encode(src,srcLen,dest,destLen,standardBase64Alphabet);
   return;
 }
 
@@ -25,10 +25,10 @@ void __cdecl bdBase64::encode(uchar *param_1,uint param_2,char *param_3,uint par
 // 14358A110  encodeURLSafe  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdbase64.cpp:60)
 // global urlsafeBase64Alphabet 1487393c0 HighGlobal char * (8)
 
-void __cdecl bdBase64::encodeURLSafe(schar *param_1,uint param_2,char *param_3,uint param_4)
+void __cdecl bdBase64::encodeURLSafe(schar *src,uint srcLen,char *dest,uint destLen)
 
 {
-  encode((uchar *)param_1,param_2,param_3,param_4,urlsafeBase64Alphabet);
+  encode((uchar *)src,srcLen,dest,destLen,urlsafeBase64Alphabet);
   return;
 }
 
@@ -36,10 +36,10 @@ void __cdecl bdBase64::encodeURLSafe(schar *param_1,uint param_2,char *param_3,u
 // 14358A130  encodeURLSafe  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdbase64.cpp:68)
 // global urlsafeBase64Alphabet 1487393c0 HighGlobal char * (8)
 
-void __cdecl bdBase64::encodeURLSafe(uchar *param_1,uint param_2,char *param_3,uint param_4)
+void __cdecl bdBase64::encodeURLSafe(uchar *src,uint srcLen,char *dest,uint destLen)
 
 {
-  encode(param_1,param_2,param_3,param_4,urlsafeBase64Alphabet);
+  encode(src,srcLen,dest,destLen,urlsafeBase64Alphabet);
   return;
 }
 
@@ -47,8 +47,7 @@ void __cdecl bdBase64::encodeURLSafe(uchar *param_1,uint param_2,char *param_3,u
 // 143589310  base64URLEncodeAndStrip  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdbase64.cpp:77)
 // global urlsafeBase64Alphabet 1487393c0 HighGlobal char * (8)
 
-bool __cdecl
-bdBase64::base64URLEncodeAndStrip(uchar *param_1,uint param_2,char *param_3,uint *param_4)
+bool __cdecl bdBase64::base64URLEncodeAndStrip(uchar *src,uint srcLen,char *dest,uint *destLen)
 
 {
   char *pcVar1;
@@ -56,8 +55,8 @@ bdBase64::base64URLEncodeAndStrip(uchar *param_1,uint param_2,char *param_3,uint
   uint uVar3;
   uint uVar4;
   
-  uVar4 = *param_4;
-  uVar3 = ((param_2 + 2) / 3) * 4 + 1;
+  uVar4 = *destLen;
+  uVar3 = ((srcLen + 2) / 3) * 4 + 1;
   if (uVar4 < uVar3) {
     bdHandleAssert(false,"\"destLen >= BD_BIN_TO_B64_SIZE(srcLen)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbase64.cpp"
@@ -67,22 +66,22 @@ bdBase64::base64URLEncodeAndStrip(uchar *param_1,uint param_2,char *param_3,uint
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbase64.cpp"
                  ,"bdBase64::base64URLEncodeAndStrip",0x51,
                  "base64URLEncodeAndStrip() Dest buffer too small: [%d]bytes vs [%d] minimum");
-    uVar4 = *param_4;
+    uVar4 = *destLen;
     if (uVar4 < uVar3) {
       return false;
     }
   }
-  encode(param_1,param_2,param_3,uVar4,urlsafeBase64Alphabet);
-  pcVar1 = strchr(param_3,0x3d);
+  encode(src,srcLen,dest,uVar4,urlsafeBase64Alphabet);
+  pcVar1 = strchr(dest,0x3d);
   if (pcVar1 != (char *)0x0) {
     *pcVar1 = '\0';
   }
-  uVar4 = *param_4;
-  pvVar2 = memchr(param_3,0,(ulonglong)uVar4);
+  uVar4 = *destLen;
+  pvVar2 = memchr(dest,0,(ulonglong)uVar4);
   if (pvVar2 != (void *)0x0) {
-    uVar4 = (int)pvVar2 - (int)param_3;
+    uVar4 = (int)pvVar2 - (int)dest;
   }
-  *param_4 = uVar4;
+  *destLen = uVar4;
   return true;
 }
 
@@ -90,8 +89,7 @@ bdBase64::base64URLEncodeAndStrip(uchar *param_1,uint param_2,char *param_3,uint
 // 1435894A0  base64URLPadAndDecode  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdbase64.cpp:102)
 // global urlsafeBase64Alphabet 1487393c0 HighGlobal char * (8)
 
-bool __cdecl
-bdBase64::base64URLPadAndDecode(char *param_1,uint param_2,uchar *param_3,uint *param_4)
+bool __cdecl bdBase64::base64URLPadAndDecode(char *src,uint srcLen,uchar *dest,uint *destLen)
 
 {
   char cVar1;
@@ -101,34 +99,34 @@ bdBase64::base64URLPadAndDecode(char *param_1,uint param_2,uchar *param_3,uint *
   uint uVar5;
   char local_res10 [8];
   
-  bdHandleAssert(param_1 != (char *)0x0,"(src != BD_NULL)",
+  bdHandleAssert(src != (char *)0x0,"(src != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbase64.cpp"
                  ,"bdBase64::base64URLPadAndDecode",0x68,"Error: src cannot be NULL");
-  bdHandleAssert(param_3 != (uchar *)0x0,"(dest != BD_NULL)",
+  bdHandleAssert(dest != (uchar *)0x0,"(dest != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbase64.cpp"
                  ,"bdBase64::base64URLPadAndDecode",0x69,"Error: dest cannot be NULL");
-  bdHandleAssert(param_2 != 0,"(srcLen > 0)",
+  bdHandleAssert(srcLen != 0,"(srcLen > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbase64.cpp"
                  ,"bdBase64::base64URLPadAndDecode",0x6a,"Error: srcLen cannot be zero");
-  bdHandleAssert(*param_4 != 0,"(destLen > 0)",
+  bdHandleAssert(*destLen != 0,"(destLen > 0)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbase64.cpp"
                  ,"bdBase64::base64URLPadAndDecode",0x6b,"Error: destLen cannot be zero");
-  pcVar3 = param_1 + (param_2 - 1);
+  pcVar3 = src + (srcLen - 1);
   cVar1 = *pcVar3;
   while (cVar1 == '=') {
     pcVar3 = pcVar3 + -1;
-    param_2 = param_2 - 1;
+    srcLen = srcLen - 1;
     cVar1 = *pcVar3;
   }
-  uVar5 = 4 - (param_2 & 3);
-  if ((param_2 & 3) == 0) {
+  uVar5 = 4 - (srcLen & 3);
+  if ((srcLen & 3) == 0) {
     uVar5 = 0;
   }
   bdHandleAssert(uVar5 < 3,"padLen <= 2",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbase64.cpp"
                  ,"bdBase64::base64URLPadAndDecode",0x77,"Invalid padding length [%u]");
-  uVar2 = *param_4;
-  uVar4 = param_2 * 3 >> 2;
+  uVar2 = *destLen;
+  uVar4 = srcLen * 3 >> 2;
   if (uVar2 < uVar4) {
     bdHandleAssert(false,"\"destLen >= BD_B64_TO_BIN_SIZE(srcLenUnpad)\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbase64.cpp"
@@ -138,19 +136,19 @@ bdBase64::base64URLPadAndDecode(char *param_1,uint param_2,uchar *param_3,uint *
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbase64.cpp"
                  ,"bdBase64::base64URLPadAndDecode",0x7b,
                  "base64URLPadAndDecode() Dest buffer too small: [%d]bytes vs [%d] minimum");
-    uVar2 = *param_4;
+    uVar2 = *destLen;
   }
   if (uVar4 <= uVar2) {
-    uVar2 = decode(param_1,param_2 & 0xfffffffc,param_3,uVar2,urlsafeBase64Alphabet);
+    uVar2 = decode(src,srcLen & 0xfffffffc,dest,uVar2,urlsafeBase64Alphabet);
     if (uVar5 != 0) {
-      uVar4 = *param_4;
+      uVar4 = *destLen;
       builtin_strncpy(local_res10,"====",4);
-      memcpy(local_res10,param_1 + (param_2 - (4 - uVar5)),(ulonglong)(4 - uVar5));
-      uVar5 = decode(local_res10,4,param_3 + uVar2,uVar4 - uVar2,urlsafeBase64Alphabet);
+      memcpy(local_res10,src + (srcLen - (4 - uVar5)),(ulonglong)(4 - uVar5));
+      uVar5 = decode(local_res10,4,dest + uVar2,uVar4 - uVar2,urlsafeBase64Alphabet);
       uVar2 = uVar2 + uVar5;
     }
-    if (uVar2 <= *param_4) {
-      *param_4 = uVar2;
+    if (uVar2 <= *destLen) {
+      *destLen = uVar2;
       return true;
     }
   }
@@ -160,7 +158,7 @@ bdBase64::base64URLPadAndDecode(char *param_1,uint param_2,uchar *param_3,uint *
 
 // 143589DC0  encode  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdbase64.cpp:158)
 
-void __cdecl bdBase64::encode(uchar *param_1,uint param_2,char *param_3,uint param_4,char *param_5)
+void __cdecl bdBase64::encode(uchar *src,uint srcLen,char *dest,uint destLen,char *alphabet)
 
 {
   byte *pbVar1;
@@ -173,66 +171,66 @@ void __cdecl bdBase64::encode(uchar *param_1,uint param_2,char *param_3,uint par
   uint uVar9;
   ulonglong uVar3;
   
-  bdHandleAssert(param_1 != (uchar *)0x0,"src != BD_NULL",
+  bdHandleAssert(src != (uchar *)0x0,"src != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbase64.cpp"
                  ,"bdBase64::encode",0x9f,"bdBase64::encode() src may not be NULL");
-  bdHandleAssert(param_3 != (char *)0x0,"dest != BD_NULL",
+  bdHandleAssert(dest != (char *)0x0,"dest != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbase64.cpp"
                  ,"bdBase64::encode",0xa0,"bdBase64::encode() dest may not be NULL");
-  bdHandleAssert(((param_2 + 2) / 3) * 4 + 1 <= param_4,"destLen >= BD_BIN_TO_B64_SIZE(srcLen)",
+  bdHandleAssert(((srcLen + 2) / 3) * 4 + 1 <= destLen,"destLen >= BD_BIN_TO_B64_SIZE(srcLen)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbase64.cpp"
                  ,"bdBase64::encode",0xa3,
                  "bdBase64:encode() Dest buffer too small: [%d]bytes vs [%d] minimum");
-  bdHandleAssert(param_5 != (char *)0x0,"alphabet != BD_NULL",
+  bdHandleAssert(alphabet != (char *)0x0,"alphabet != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbase64.cpp"
                  ,"bdBase64::encode",0xa4,"bdBase64::encode() alphabet may not be NULL");
   uVar4 = 0;
   uVar8 = uVar4;
-  if (param_2 != 0) {
+  if (srcLen != 0) {
     do {
       uVar7 = (uint)uVar8;
-      if (param_4 <= uVar7) goto LAB_143589fc0;
+      if (destLen <= uVar7) goto LAB_143589fc0;
       uVar2 = (int)uVar4 + 1;
       uVar3 = (ulonglong)uVar2;
-      param_3[uVar8] = param_5[param_1[uVar4] >> 2];
-      bVar5 = (param_1[uVar4] & 3) << 4;
-      if (uVar2 < param_2) {
-        bVar5 = bVar5 | param_1[uVar3] >> 4;
+      dest[uVar8] = alphabet[src[uVar4] >> 2];
+      bVar5 = (src[uVar4] & 3) << 4;
+      if (uVar2 < srcLen) {
+        bVar5 = bVar5 | src[uVar3] >> 4;
       }
-      if (param_4 <= uVar7 + 1) goto LAB_143589fc0;
+      if (destLen <= uVar7 + 1) goto LAB_143589fc0;
       uVar9 = uVar7 + 2;
-      param_3[uVar7 + 1] = param_5[bVar5];
-      if (uVar2 < param_2) {
-        pbVar1 = param_1 + uVar3;
+      dest[uVar7 + 1] = alphabet[bVar5];
+      if (uVar2 < srcLen) {
+        pbVar1 = src + uVar3;
         uVar2 = (int)uVar4 + 2;
         uVar3 = (ulonglong)uVar2;
         bVar5 = (*pbVar1 & 0xf) << 2;
-        if (uVar2 < param_2) {
-          bVar5 = bVar5 | param_1[uVar3] >> 6;
+        if (uVar2 < srcLen) {
+          bVar5 = bVar5 | src[uVar3] >> 6;
         }
-        if (param_4 <= uVar9) goto LAB_143589fc0;
-        cVar6 = param_5[bVar5];
+        if (destLen <= uVar9) goto LAB_143589fc0;
+        cVar6 = alphabet[bVar5];
       }
       else {
-        if (param_4 <= uVar9) goto LAB_143589fc0;
+        if (destLen <= uVar9) goto LAB_143589fc0;
         cVar6 = '=';
       }
-      param_3[uVar9] = cVar6;
-      if (param_4 <= uVar7 + 3) goto LAB_143589fc0;
-      if ((uint)uVar3 < param_2) {
-        cVar6 = param_5[(int)(char)param_1[uVar3] & 0x3f];
+      dest[uVar9] = cVar6;
+      if (destLen <= uVar7 + 3) goto LAB_143589fc0;
+      if ((uint)uVar3 < srcLen) {
+        cVar6 = alphabet[(int)(char)src[uVar3] & 0x3f];
       }
       else {
         cVar6 = '=';
       }
-      param_3[uVar7 + 3] = cVar6;
+      dest[uVar7 + 3] = cVar6;
       uVar2 = (uint)uVar3 + 1;
       uVar4 = (ulonglong)uVar2;
       uVar8 = (ulonglong)(uVar7 + 4);
-    } while (uVar2 < param_2);
+    } while (uVar2 < srcLen);
   }
-  if ((uint)uVar8 < param_4) {
-    param_3[uVar8] = '\0';
+  if ((uint)uVar8 < destLen) {
+    dest[uVar8] = '\0';
   }
   else {
 LAB_143589fc0:
@@ -240,7 +238,7 @@ LAB_143589fc0:
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbase64.cpp"
                  ,"bdBase64::encode",0x100,
                  "bdBase64::encode() Truncated: Dest buffer too small: [%d]bytes vs [%d] minimum");
-    param_3[param_4 - 1] = '\0';
+    dest[destLen - 1] = '\0';
   }
   return;
 }
@@ -249,12 +247,12 @@ LAB_143589fc0:
 // 143589D40  decode  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdbase64.cpp:266)
 // global standardBase64Alphabet 1487393b8 HighGlobal char * (8)
 
-uint __cdecl bdBase64::decode(char *param_1,uint param_2,schar *param_3,uint param_4)
+uint __cdecl bdBase64::decode(char *src,uint srcLen,schar *dest,uint destLen)
 
 {
   uint uVar1;
   
-  uVar1 = decode(param_1,param_2,(uchar *)param_3,param_4,standardBase64Alphabet);
+  uVar1 = decode(src,srcLen,(uchar *)dest,destLen,standardBase64Alphabet);
   return uVar1;
 }
 
@@ -262,12 +260,12 @@ uint __cdecl bdBase64::decode(char *param_1,uint param_2,schar *param_3,uint par
 // 143589D60  decode  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdbase64.cpp:274)
 // global standardBase64Alphabet 1487393b8 HighGlobal char * (8)
 
-uint __cdecl bdBase64::decode(char *param_1,uint param_2,uchar *param_3,uint param_4)
+uint __cdecl bdBase64::decode(char *src,uint srcLen,uchar *dest,uint destLen)
 
 {
   uint uVar1;
   
-  uVar1 = decode(param_1,param_2,param_3,param_4,standardBase64Alphabet);
+  uVar1 = decode(src,srcLen,dest,destLen,standardBase64Alphabet);
   return uVar1;
 }
 
@@ -275,12 +273,12 @@ uint __cdecl bdBase64::decode(char *param_1,uint param_2,uchar *param_3,uint par
 // 143589D80  decodeURLSafe  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdbase64.cpp:282)
 // global urlsafeBase64Alphabet 1487393c0 HighGlobal char * (8)
 
-uint __cdecl bdBase64::decodeURLSafe(char *param_1,uint param_2,schar *param_3,uint param_4)
+uint __cdecl bdBase64::decodeURLSafe(char *src,uint srcLen,schar *dest,uint destLen)
 
 {
   uint uVar1;
   
-  uVar1 = decode(param_1,param_2,(uchar *)param_3,param_4,urlsafeBase64Alphabet);
+  uVar1 = decode(src,srcLen,(uchar *)dest,destLen,urlsafeBase64Alphabet);
   return uVar1;
 }
 
@@ -288,19 +286,19 @@ uint __cdecl bdBase64::decodeURLSafe(char *param_1,uint param_2,schar *param_3,u
 // 143589DA0  decodeURLSafe  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdbase64.cpp:290)
 // global urlsafeBase64Alphabet 1487393c0 HighGlobal char * (8)
 
-uint __cdecl bdBase64::decodeURLSafe(char *param_1,uint param_2,uchar *param_3,uint param_4)
+uint __cdecl bdBase64::decodeURLSafe(char *src,uint srcLen,uchar *dest,uint destLen)
 
 {
   uint uVar1;
   
-  uVar1 = decode(param_1,param_2,param_3,param_4,urlsafeBase64Alphabet);
+  uVar1 = decode(src,srcLen,dest,destLen,urlsafeBase64Alphabet);
   return uVar1;
 }
 
 
 // 1435897E0  decode  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdbase64.cpp:299)
 
-uint __cdecl bdBase64::decode(char *param_1,uint param_2,uchar *param_3,uint param_4,char *param_5)
+uint __cdecl bdBase64::decode(char *src,uint srcLen,uchar *dest,uint destLen,char *alphabet)
 
 {
   char cVar1;
@@ -314,37 +312,37 @@ uint __cdecl bdBase64::decode(char *param_1,uint param_2,uchar *param_3,uint par
   bool bVar9;
   bool bVar10;
   
-  bdHandleAssert(param_1 != (char *)0x0,"src != BD_NULL",
+  bdHandleAssert(src != (char *)0x0,"src != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbase64.cpp"
                  ,"bdBase64::decode",300,"bdBase64::decode() src may not be NULL");
-  bdHandleAssert(param_3 != (uchar *)0x0,"dest != BD_NULL",
+  bdHandleAssert(dest != (uchar *)0x0,"dest != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbase64.cpp"
                  ,"bdBase64::decode",0x12d,"bdBase64::decode() dest may not be NULL");
-  bdHandleAssert(param_5 != (char *)0x0,"alphabet != BD_NULL",
+  bdHandleAssert(alphabet != (char *)0x0,"alphabet != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbase64.cpp"
                  ,"bdBase64::decode",0x12e,"bdBase64::decode() alphabet may not be NULL");
-  uVar4 = param_2 * 3 >> 2;
-  if ((param_2 != 0) && (param_1 != (char *)0x0)) {
-    pcVar3 = param_1 + (param_2 - 1);
+  uVar4 = srcLen * 3 >> 2;
+  if ((srcLen != 0) && (src != (char *)0x0)) {
+    pcVar3 = src + (srcLen - 1);
     cVar1 = *pcVar3;
     while (cVar1 == '=') {
       pcVar3 = pcVar3 + -1;
       uVar4 = uVar4 - 1;
       cVar1 = *pcVar3;
     }
-    bdHandleAssert(uVar4 <= param_4,"destLen >= expectedLen",
+    bdHandleAssert(uVar4 <= destLen,"destLen >= expectedLen",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbase64.cpp"
                    ,"bdBase64::decode",0x13c,
                    "bdBase64::decode() Dest buffer too small: [%d]bytes vs [%d] minimum");
   }
   uVar8 = 0;
   uVar4 = 0;
-  pcVar3 = param_1;
-  if (param_1 != (char *)0x0) {
+  pcVar3 = src;
+  if (src != (char *)0x0) {
     for (; ((byte)(*pcVar3 - 9U) < 5 || (*pcVar3 == ' ')); pcVar3 = pcVar3 + 1) {
     }
   }
-  if (pcVar3 != param_1 + param_2) {
+  if (pcVar3 != src + srcLen) {
     while ((cVar1 = *pcVar3, cVar1 != '=' && (cVar1 != '\0'))) {
       bVar5 = cVar1 + 0xbf;
       if (0x19 < bVar5) {
@@ -354,10 +352,10 @@ uint __cdecl bdBase64::decode(char *param_1,uint param_2,uchar *param_3,uint par
         else if ((byte)(cVar1 - 0x30U) < 10) {
           bVar5 = cVar1 + 4;
         }
-        else if (cVar1 == param_5[0x3e]) {
+        else if (cVar1 == alphabet[0x3e]) {
           bVar5 = 0x3e;
         }
-        else if (cVar1 == param_5[0x3f]) {
+        else if (cVar1 == alphabet[0x3f]) {
           bVar5 = 0x3f;
         }
         else {
@@ -381,10 +379,10 @@ uint __cdecl bdBase64::decode(char *param_1,uint param_2,uchar *param_3,uint par
         else if ((byte)(cVar1 - 0x30U) < 10) {
           bVar6 = cVar1 + 4;
         }
-        else if (cVar1 == param_5[0x3e]) {
+        else if (cVar1 == alphabet[0x3e]) {
           bVar6 = 0x3e;
         }
-        else if (cVar1 == param_5[0x3f]) {
+        else if (cVar1 == alphabet[0x3f]) {
           bVar6 = 0x3f;
         }
         else {
@@ -396,10 +394,10 @@ uint __cdecl bdBase64::decode(char *param_1,uint param_2,uchar *param_3,uint par
       }
       bVar5 = (char)bVar6 >> 4 & 3U | bVar5 << 2;
       uVar4 = (uint)uVar8;
-      bVar9 = uVar4 < param_4;
-      bVar10 = uVar4 == param_4;
+      bVar9 = uVar4 < destLen;
+      bVar10 = uVar4 == destLen;
       if (!bVar9) goto LAB_143589bbd;
-      param_3[uVar8] = bVar5;
+      dest[uVar8] = bVar5;
       uVar7 = uVar4 + 1;
       uVar8 = (ulonglong)uVar7;
       pcVar3 = pcVar3 + 1;
@@ -407,15 +405,15 @@ uint __cdecl bdBase64::decode(char *param_1,uint param_2,uchar *param_3,uint par
         for (; ((byte)(*pcVar3 - 9U) < 5 || (*pcVar3 == ' ')); pcVar3 = pcVar3 + 1) {
         }
       }
-      if ((uint)((int)pcVar3 - (int)param_1) < param_2) {
+      if ((uint)((int)pcVar3 - (int)src) < srcLen) {
         cVar1 = *pcVar3;
         if ((cVar1 == '=') || (cVar1 == '\0')) break;
-        uVar2 = findIndex(cVar1,param_5);
+        uVar2 = findIndex(cVar1,alphabet);
         bVar5 = (byte)uVar2;
-        bVar9 = uVar7 < param_4;
-        bVar10 = uVar7 == param_4;
+        bVar9 = uVar7 < destLen;
+        bVar10 = uVar7 == destLen;
         if (!bVar9) goto LAB_143589bbd;
-        param_3[uVar8] = (char)bVar5 >> 2 & 0xfU | bVar6 << 4;
+        dest[uVar8] = (char)bVar5 >> 2 & 0xfU | bVar6 << 4;
         uVar8 = (ulonglong)(uVar4 + 2);
       }
       pcVar3 = pcVar3 + 1;
@@ -423,15 +421,15 @@ uint __cdecl bdBase64::decode(char *param_1,uint param_2,uchar *param_3,uint par
         for (; ((byte)(*pcVar3 - 9U) < 5 || (*pcVar3 == ' ')); pcVar3 = pcVar3 + 1) {
         }
       }
-      if ((uint)((int)pcVar3 - (int)param_1) < param_2) {
+      if ((uint)((int)pcVar3 - (int)src) < srcLen) {
         cVar1 = *pcVar3;
         if ((cVar1 == '=') || (cVar1 == '\0')) break;
-        uVar4 = findIndex(cVar1,param_5);
+        uVar4 = findIndex(cVar1,alphabet);
         uVar7 = (uint)uVar8;
-        bVar9 = uVar7 < param_4;
-        bVar10 = uVar7 == param_4;
+        bVar9 = uVar7 < destLen;
+        bVar10 = uVar7 == destLen;
         if (!bVar9) goto LAB_143589bbd;
-        param_3[uVar8] = bVar5 << 6 | (byte)uVar4;
+        dest[uVar8] = bVar5 << 6 | (byte)uVar4;
         uVar8 = (ulonglong)(uVar7 + 1);
       }
       pcVar3 = pcVar3 + 1;
@@ -439,10 +437,10 @@ uint __cdecl bdBase64::decode(char *param_1,uint param_2,uchar *param_3,uint par
         for (; ((byte)(*pcVar3 - 9U) < 5 || (*pcVar3 == ' ')); pcVar3 = pcVar3 + 1) {
         }
       }
-      if (pcVar3 == param_1 + param_2) break;
+      if (pcVar3 == src + srcLen) break;
     }
-    bVar9 = (uint)uVar8 < param_4;
-    bVar10 = (uint)uVar8 == param_4;
+    bVar9 = (uint)uVar8 < destLen;
+    bVar10 = (uint)uVar8 == destLen;
 LAB_143589bbd:
     uVar4 = (uint)uVar8;
     if (!bVar9 && !bVar10) {
@@ -459,22 +457,22 @@ LAB_143589bbd:
 
 // 14358A150  findIndex  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdutilities/bdbase64.cpp:395)
 
-uint __cdecl findIndex(char param_1,char *param_2)
+uint __cdecl findIndex(char c,char *cvt)
 
 {
-  if ((byte)(param_1 + 0xbfU) < 0x1a) {
-    return (int)param_1 - 0x41;
+  if ((byte)(c + 0xbfU) < 0x1a) {
+    return (int)c - 0x41;
   }
-  if ((byte)(param_1 + 0x9fU) < 0x1a) {
-    return (int)param_1 - 0x47;
+  if ((byte)(c + 0x9fU) < 0x1a) {
+    return (int)c - 0x47;
   }
-  if ((byte)(param_1 - 0x30U) < 10) {
-    return (int)param_1 + 4;
+  if ((byte)(c - 0x30U) < 10) {
+    return (int)c + 4;
   }
-  if (param_1 == param_2[0x3e]) {
+  if (c == cvt[0x3e]) {
     return 0x3e;
   }
-  if (param_1 == param_2[0x3f]) {
+  if (c == cvt[0x3f]) {
     return 0x3f;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdCore/bdUtilities/bdBase64",

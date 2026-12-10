@@ -4,21 +4,21 @@
 
 hclClothStateInstanceData * __thiscall
 hclClothStateInstanceData::hclClothStateInstanceData
-          (hclClothStateInstanceData *this,hclClothInstance *param_1,hclClothState *param_2)
+          (hclClothStateInstanceData *this,hclClothInstance *clothInstance,hclClothState *owner)
 
 {
-  hclClothData *phVar1;
-  longlong *plVar2;
-  int iVar3;
-  longlong lVar4;
-  hkMemoryAllocator *phVar5;
-  hclClothState *phVar6;
-  undefined4 *puVar7;
-  uint uVar8;
-  ulonglong uVar9;
-  ulonglong uVar10;
+  hclClothData *clothData;
+  longlong *plVar1;
+  int iVar2;
+  longlong lVar3;
+  hkMemoryAllocator *mem;
+  hclClothState *phVar4;
+  undefined4 *puVar5;
+  uint uVar6;
+  ulonglong uVar7;
+  ulonglong uVar8;
   
-  uVar9 = 0;
+  uVar7 = 0;
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = (longlong)vftable;
@@ -26,37 +26,37 @@ hclClothStateInstanceData::hclClothStateInstanceData
   *(undefined8 *)&this->m_operatorsInstanceData = 0;
   *(undefined4 *)&(this->m_operatorsInstanceData).field_0x8 = 0;
   *(undefined4 *)&(this->m_operatorsInstanceData).field_0xc = 0x80000000;
-  this->m_owner = param_2;
-  phVar1 = param_1->m_clothData;
-  iVar3 = hclClothUtils::getClothStateIndex
-                    (phVar1,(char *)((ulonglong)(param_2->m_name).m_stringAndFlag &
-                                    0xfffffffffffffffe));
-  phVar6 = this->m_owner;
-  uVar10 = uVar9;
-  if (0 < *(int *)&(phVar6->m_operators).field_0x8) {
+  this->m_owner = owner;
+  clothData = clothInstance->m_clothData;
+  iVar2 = hclClothUtils::getClothStateIndex
+                    (clothData,
+                     (char *)((ulonglong)(owner->m_name).m_stringAndFlag & 0xfffffffffffffffe));
+  phVar4 = this->m_owner;
+  uVar8 = uVar7;
+  if (0 < *(int *)&(phVar4->m_operators).field_0x8) {
     do {
-      plVar2 = *(longlong **)
-                (*(longlong *)&phVar1->m_operators +
-                (longlong)*(int *)(*(longlong *)&phVar6->m_operators + uVar10) * 8);
-      lVar4 = (**(code **)(*plVar2 + 0x60))(plVar2,param_1,iVar3);
-      if (lVar4 != 0) {
-        phVar5 = hkMemHeapAllocator();
-        uVar8 = *(uint *)&(this->m_operatorsInstanceData).field_0x8;
-        if (uVar8 == (*(uint *)&(this->m_operatorsInstanceData).field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar5,&this->m_operatorsInstanceData,0x10);
-          uVar8 = *(uint *)&(this->m_operatorsInstanceData).field_0x8;
+      plVar1 = *(longlong **)
+                (*(longlong *)&clothData->m_operators +
+                (longlong)*(int *)(*(longlong *)&phVar4->m_operators + uVar8) * 8);
+      lVar3 = (**(code **)(*plVar1 + 0x60))(plVar1,clothInstance,iVar2);
+      if (lVar3 != 0) {
+        mem = hkMemHeapAllocator();
+        uVar6 = *(uint *)&(this->m_operatorsInstanceData).field_0x8;
+        if (uVar6 == (*(uint *)&(this->m_operatorsInstanceData).field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(mem,&this->m_operatorsInstanceData,0x10);
+          uVar6 = *(uint *)&(this->m_operatorsInstanceData).field_0x8;
         }
-        puVar7 = (undefined4 *)
-                 ((longlong)(int)uVar8 * 0x10 + *(longlong *)&this->m_operatorsInstanceData);
-        *(uint *)&(this->m_operatorsInstanceData).field_0x8 = uVar8 + 1;
-        *puVar7 = (int)plVar2[4];
-        *(longlong *)(puVar7 + 2) = lVar4;
+        puVar5 = (undefined4 *)
+                 ((longlong)(int)uVar6 * 0x10 + *(longlong *)&this->m_operatorsInstanceData);
+        *(uint *)&(this->m_operatorsInstanceData).field_0x8 = uVar6 + 1;
+        *puVar5 = (int)plVar1[4];
+        *(longlong *)(puVar5 + 2) = lVar3;
       }
-      phVar6 = this->m_owner;
-      uVar8 = (int)uVar9 + 1;
-      uVar9 = (ulonglong)uVar8;
-      uVar10 = uVar10 + 4;
-    } while ((int)uVar8 < *(int *)&(phVar6->m_operators).field_0x8);
+      phVar4 = this->m_owner;
+      uVar6 = (int)uVar7 + 1;
+      uVar7 = (ulonglong)uVar6;
+      uVar8 = uVar8 + 4;
+    } while ((int)uVar6 < *(int *)&(phVar4->m_operators).field_0x8);
   }
   return this;
 }
@@ -107,7 +107,8 @@ hclClothStateInstanceData::~hclClothStateInstanceData(hclClothStateInstanceData 
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __thiscall hclClothState::initializeDependencyGraph(hclClothState *this,hclClothData *param_1)
+void __thiscall
+hclClothState::initializeDependencyGraph(hclClothState *this,hclClothData *clothData)
 
 {
   hkMemoryRouter *phVar1;
@@ -123,7 +124,7 @@ void __thiscall hclClothState::initializeDependencyGraph(hclClothState *this,hcl
   phVar2 = (hclStateDependencyGraph *)
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x60);
   if (phVar2 != (hclStateDependencyGraph *)0x0) {
-    phVar2 = hclStateDependencyGraph::hclStateDependencyGraph(phVar2,this,param_1);
+    phVar2 = hclStateDependencyGraph::hclStateDependencyGraph(phVar2,this,clothData);
     this->m_dependencyGraph = phVar2;
     return;
   }
@@ -137,7 +138,7 @@ void __thiscall hclClothState::initializeDependencyGraph(hclClothState *this,hcl
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkReferencedObject * __thiscall
-hclClothState::createInstanceData(hclClothState *this,hclClothInstance *param_1)
+hclClothState::createInstanceData(hclClothState *this,hclClothInstance *clothInstance)
 
 {
   hkMemoryRouter *phVar1;
@@ -150,7 +151,7 @@ hclClothState::createInstanceData(hclClothState *this,hclClothInstance *param_1)
   phVar2 = (hclClothStateInstanceData *)
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x38);
   if (phVar2 != (hclClothStateInstanceData *)0x0) {
-    phVar2 = hclClothStateInstanceData::hclClothStateInstanceData(phVar2,param_1,this);
+    phVar2 = hclClothStateInstanceData::hclClothStateInstanceData(phVar2,clothInstance,this);
     return (hkReferencedObject *)phVar2;
   }
   return (hkReferencedObject *)0x0;

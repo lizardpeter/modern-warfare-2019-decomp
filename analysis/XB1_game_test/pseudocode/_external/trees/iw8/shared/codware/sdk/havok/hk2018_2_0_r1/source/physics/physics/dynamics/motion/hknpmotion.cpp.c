@@ -16,7 +16,7 @@ void __thiscall hknpMotion::afterReflectNew(hknpMotion *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hknpMotion::init(hknpMotion *this,hknpMotionCinfo *param_1)
+void __thiscall hknpMotion::init(hknpMotion *this,hknpMotionCinfo *motionCinfo)
 
 {
   float fVar1;
@@ -63,19 +63,19 @@ void __thiscall hknpMotion::init(hknpMotion *this,hknpMotionCinfo *param_1)
   this->m_angularVelocityLocalAndSpeedLimit = (hkVector4f)_Var15;
   this->m_previousStepLinearVelocity = (hkVector4f)_Var15;
   this->m_previousStepAngularVelocityLocal = (hkVector4f)_Var15;
-  auVar13 = vpslldq_avx((undefined1  [16])(param_1->m_centerOfMassWorld).m_quad,4);
+  auVar13 = vpslldq_avx((undefined1  [16])(motionCinfo->m_centerOfMassWorld).m_quad,4);
   _Var15 = (__m128)vpsrldq_avx(auVar13,4);
   (this->m_centerOfMass).m_quad = _Var15;
-  uVar9 = (param_1->m_orientation).m_vec.m_quad.m128_u64[1];
-  (this->m_orientation).m_vec.m_quad.m128_u64[0] = (param_1->m_orientation).m_vec.m_quad.m128_u64[0]
-  ;
+  uVar9 = (motionCinfo->m_orientation).m_vec.m_quad.m128_u64[1];
+  (this->m_orientation).m_vec.m_quad.m128_u64[0] =
+       (motionCinfo->m_orientation).m_vec.m_quad.m128_u64[0];
   (this->m_orientation).m_vec.m_quad.m128_u64[1] = uVar9;
-  fVar1 = param_1->m_inverseMass;
+  fVar1 = motionCinfo->m_inverseMass;
   auVar13._4_4_ = fVar1;
   auVar13._0_4_ = fVar1;
   auVar13._8_4_ = fVar1;
   auVar13._12_4_ = fVar1;
-  auVar13 = vblendps_avx((undefined1  [16])(param_1->m_inverseInertiaLocal).m_quad,auVar13,8);
+  auVar13 = vblendps_avx((undefined1  [16])(motionCinfo->m_inverseInertiaLocal).m_quad,auVar13,8);
   auVar16._0_4_ = auVar13._0_4_ * g_vectorfConstants[0x33].m128_f32[0];
   auVar16._4_4_ = auVar13._4_4_ * g_vectorfConstants[0x33].m128_f32[1];
   auVar16._8_4_ = auVar13._8_4_ * g_vectorfConstants[0x33].m128_f32[2];
@@ -86,8 +86,8 @@ void __thiscall hknpMotion::init(hknpMotion *this,hknpMotionCinfo *param_1)
   this->m_lookAheadDistance = 0;
   this->m_maxRotationPerStep = 0x5f80;
   hVar10 = (hknpMotionPropertiesId)0x1;
-  if (param_1->m_motionPropertiesId != (hknpMotionPropertiesId)0xffff) {
-    hVar10 = param_1->m_motionPropertiesId;
+  if (motionCinfo->m_motionPropertiesId != (hknpMotionPropertiesId)0xffff) {
+    hVar10 = motionCinfo->m_motionPropertiesId;
   }
   this->m_motionPropertiesId = hVar10;
   _Var15.m128_f32 =
@@ -101,7 +101,7 @@ void __thiscall hknpMotion::init(hknpMotion *this,hknpMotionCinfo *param_1)
                     g_vectorfConstants[0x25].m128_f32,8);
   (this->m_angularVelocityLocalAndSpeedLimit).m_quad = _Var15;
   _Var15 = (this->m_linearVelocityAndSpeedLimit).m_quad;
-  auVar13 = *(undefined1 (*) [16])(param_1->m_linearVelocity).m_quad.m128_f32;
+  auVar13 = *(undefined1 (*) [16])(motionCinfo->m_linearVelocity).m_quad.m128_f32;
   auVar16 = vshufps_avx((undefined1  [16])_Var15,(undefined1  [16])_Var15,0xff);
   fVar1 = auVar16._0_4_;
   auVar12._0_4_ = fVar1 * fVar1;
@@ -148,7 +148,7 @@ void __thiscall hknpMotion::init(hknpMotion *this,hknpMotionCinfo *param_1)
     _Var15.m128_f32 = (float  [4])vblendps_avx(auVar13,_Var15.m128_f32,8);
     (this->m_linearVelocityAndSpeedLimit).m_quad = _Var15;
   }
-  setAngularVelocity(this,&param_1->m_angularVelocity);
+  setAngularVelocity(this,&motionCinfo->m_angularVelocity);
   (this->m_firstAttachedBodyId).m_serialAndIndex = 0xffffff;
   (this->m_solverId).m_value = 0x7fffffff;
   this->m_cellIndex = 0xff;
@@ -159,13 +159,14 @@ void __thiscall hknpMotion::init(hknpMotion *this,hknpMotionCinfo *param_1)
 
 // 142EC7C60  syncSpeedLimits  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/motion/hknpmotion.cpp:78)
 
-void __thiscall hknpMotion::syncSpeedLimits(hknpMotion *this,hknpMotionPropertiesLibrary *param_1)
+void __thiscall
+hknpMotion::syncSpeedLimits(hknpMotion *this,hknpMotionPropertiesLibrary *motionPropertiesLibrary)
 
 {
   setMotionProperties(this,this->m_motionPropertiesId,
                       (hknpMotionProperties *)
                       ((ulonglong)(ushort)this->m_motionPropertiesId * 0x70 +
-                      *(longlong *)&(param_1->m_motionProperties).m_objects));
+                      *(longlong *)&(motionPropertiesLibrary->m_motionProperties).m_objects));
   return;
 }
 
@@ -175,7 +176,8 @@ void __thiscall hknpMotion::syncSpeedLimits(hknpMotion *this,hknpMotionPropertie
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hknpMotion::getInverseInertiaWorld(hknpMotion *this,hkMatrix3Impl<float> *param_1)
+void __thiscall
+hknpMotion::getInverseInertiaWorld(hknpMotion *this,hkMatrix3Impl<float> *invInertiaOut)
 
 {
   undefined1 auVar1 [16];
@@ -225,7 +227,7 @@ void __thiscall hknpMotion::getInverseInertiaWorld(hknpMotion *this,hkMatrix3Imp
   fStack_20 = auVar2._8_4_ * fStack_50;
   fStack_1c = auVar2._12_4_ * fStack_4c;
   hkMatrix3Impl<float>::setMulInverse
-            (param_1,(hkMatrix3Impl<float> *)&local_48,(hkRotationImpl<float> *)&local_78);
+            (invInertiaOut,(hkMatrix3Impl<float> *)&local_48,(hkRotationImpl<float> *)&local_78);
   return;
 }
 
@@ -236,7 +238,7 @@ void __thiscall hknpMotion::getInverseInertiaWorld(hknpMotion *this,hkMatrix3Imp
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hknpMotion::getInertiaWorld(hknpMotion *this,hkMatrix3Impl<float> *param_1)
+void __thiscall hknpMotion::getInertiaWorld(hknpMotion *this,hkMatrix3Impl<float> *inertiaOut)
 
 {
   undefined1 auVar1 [16];
@@ -300,7 +302,7 @@ void __thiscall hknpMotion::getInertiaWorld(hknpMotion *this,hkMatrix3Impl<float
   fStack_20 = auVar3._8_4_ * fStack_50;
   fStack_1c = auVar3._12_4_ * fStack_4c;
   hkMatrix3Impl<float>::setMulInverse
-            (param_1,(hkMatrix3Impl<float> *)&local_48,(hkRotationImpl<float> *)&local_78);
+            (inertiaOut,(hkMatrix3Impl<float> *)&local_48,(hkRotationImpl<float> *)&local_78);
   return;
 }
 
@@ -311,7 +313,7 @@ void __thiscall hknpMotion::getInertiaWorld(hknpMotion *this,hkMatrix3Impl<float
 
 void __thiscall
 hknpMotion::setMotionProperties
-          (hknpMotion *this,hknpMotionPropertiesId param_1,hknpMotionProperties *param_2)
+          (hknpMotion *this,hknpMotionPropertiesId id,hknpMotionProperties *props)
 
 {
   float fVar1;
@@ -340,9 +342,9 @@ hknpMotion::setMotionProperties
   undefined1 auVar24 [16];
   undefined1 local_res10 [8];
   
-  this->m_motionPropertiesId = param_1;
+  this->m_motionPropertiesId = id;
   _Var2 = (this->m_linearVelocityAndSpeedLimit).m_quad;
-  fVar1 = param_2->m_maxLinearSpeed;
+  fVar1 = props->m_maxLinearSpeed;
   auVar23._4_4_ = fVar1;
   auVar23._0_4_ = fVar1;
   auVar23._8_4_ = fVar1;
@@ -407,7 +409,7 @@ hknpMotion::setMotionProperties
     }
     (**(code **)(*(longlong *)hkError::singleton + 0x20))(hkError::singleton,0x15e4bd43,uVar3);
   }
-  fVar1 = param_2->m_maxAngularSpeed;
+  fVar1 = props->m_maxAngularSpeed;
   auVar24._4_4_ = fVar1;
   auVar24._0_4_ = fVar1;
   auVar24._8_4_ = fVar1;
@@ -483,7 +485,7 @@ hknpMotion::setMotionProperties
 
 void __thiscall
 hknpMotion::setMassProperties
-          (hknpMotion *this,hkDiagonalizedMassProperties *param_1,hkQTransform *param_2)
+          (hknpMotion *this,hkDiagonalizedMassProperties *mp,hkQTransform *transform)
 
 {
   float fVar1;
@@ -500,14 +502,14 @@ hknpMotion::setMassProperties
   undefined1 auVar12 [16];
   
   hkVector4f::setTransformedPos
-            (&this->m_centerOfMass,(hkQTransformf *)param_2,&param_1->m_centerOfMass);
+            (&this->m_centerOfMass,(hkQTransformf *)transform,&mp->m_centerOfMass);
   _Var4.m128_f32 =
        (float  [4])vblendps_avx((this->m_centerOfMass).m_quad,g_vectorfConstants[5].m128_f32,8);
   (this->m_centerOfMass).m_quad = _Var4;
-  auVar8 = *(undefined1 (*) [16])param_2;
-  auVar3 = *(undefined1 (*) [16])(param_1->m_majorAxisSpace).m_vec.m_quad.m128_f32;
-  fVar1 = *(float *)&param_2->field_0xc;
-  fVar2 = (param_1->m_majorAxisSpace).m_vec.m_quad.m128_f32[3];
+  auVar8 = *(undefined1 (*) [16])transform;
+  auVar3 = *(undefined1 (*) [16])(mp->m_majorAxisSpace).m_vec.m_quad.m128_f32;
+  fVar1 = *(float *)&transform->field_0xc;
+  fVar2 = (mp->m_majorAxisSpace).m_vec.m_quad.m128_f32[3];
   auVar5 = vshufps_avx(auVar8,auVar8,0xc9);
   auVar12._0_4_ = auVar5._0_4_ * auVar3._0_4_;
   auVar12._4_4_ = auVar5._4_4_ * auVar3._4_4_;
@@ -532,12 +534,12 @@ hknpMotion::setMassProperties
   auVar10._12_4_ = auVar5._12_4_ + auVar3._12_4_ * fVar1 + auVar8._12_4_ * fVar2;
   _Var4 = (__m128)vblendps_avx(auVar10,auVar6,8);
   (this->m_orientation).m_vec.m_quad = _Var4;
-  fVar1 = param_1->m_mass;
+  fVar1 = mp->m_mass;
   auVar8._4_4_ = fVar1;
   auVar8._0_4_ = fVar1;
   auVar8._8_4_ = fVar1;
   auVar8._12_4_ = fVar1;
-  auVar8 = vblendps_avx((undefined1  [16])(param_1->m_inertiaTensor).m_quad,auVar8,8);
+  auVar8 = vblendps_avx((undefined1  [16])(mp->m_inertiaTensor).m_quad,auVar8,8);
   auVar3 = vcmpps_avx(auVar8,ZEXT816(0) << 0x20,0);
   auVar5 = vrcpps_avx(auVar8);
   auVar11._0_4_ = auVar5._0_4_ * auVar8._0_4_;
@@ -564,7 +566,7 @@ hknpMotion::setMassProperties
 // 142EC6930  getAngularVelocity  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/motion/hknpmotion.cpp:165)
 // global g_vectorfConstants 1486ecfd0 HighGlobal __m128 (16)
 
-void __thiscall hknpMotion::getAngularVelocity(hknpMotion *this,hkVector4f *param_1)
+void __thiscall hknpMotion::getAngularVelocity(hknpMotion *this,hkVector4f *angularVelWorldOut)
 
 {
   undefined1 auVar1 [16];
@@ -608,10 +610,10 @@ void __thiscall hknpMotion::getAngularVelocity(hknpMotion *this,hkVector4f *para
   fVar7 = auVar6._4_4_ * auVar1._4_4_ + auVar3._4_4_ * auVar2._4_4_ + auVar4._4_4_ * fVar7;
   fVar8 = auVar6._8_4_ * auVar1._8_4_ + auVar3._8_4_ * auVar2._8_4_ + auVar4._8_4_ * fVar8;
   fVar9 = auVar6._12_4_ * auVar1._12_4_ + auVar3._12_4_ * auVar2._12_4_ + auVar4._12_4_ * fVar9;
-  (param_1->m_quad).m128_f32[0] = fVar5 + fVar5;
-  (param_1->m_quad).m128_f32[1] = fVar7 + fVar7;
-  (param_1->m_quad).m128_f32[2] = fVar8 + fVar8;
-  (param_1->m_quad).m128_f32[3] = fVar9 + fVar9;
+  (angularVelWorldOut->m_quad).m128_f32[0] = fVar5 + fVar5;
+  (angularVelWorldOut->m_quad).m128_f32[1] = fVar7 + fVar7;
+  (angularVelWorldOut->m_quad).m128_f32[2] = fVar8 + fVar8;
+  (angularVelWorldOut->m_quad).m128_f32[3] = fVar9 + fVar9;
   return;
 }
 
@@ -621,7 +623,7 @@ void __thiscall hknpMotion::getAngularVelocity(hknpMotion *this,hkVector4f *para
 // global hkSse_floatThree 144575c60 HighGlobal uint[4] (16)
 
 void __thiscall
-hknpMotion::applyPointImpulse(hknpMotion *this,hkVector4f *param_1,hkVector4f *param_2)
+hknpMotion::applyPointImpulse(hknpMotion *this,hkVector4f *impulse,hkVector4f *position)
 
 {
   __m128 _Var1;
@@ -651,12 +653,12 @@ hknpMotion::applyPointImpulse(hknpMotion *this,hkVector4f *param_1,hkVector4f *p
   undefined1 auVar25 [16];
   undefined1 auVar26 [16];
   
-  auVar19 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
+  auVar19 = *(undefined1 (*) [16])(impulse->m_quad).m128_f32;
   auVar16._8_8_ = 0;
   auVar16._0_8_ = *(ulonglong *)this->m_inverseInertia;
   auVar24 = vpunpcklwd_avx((undefined1  [16])0x0,auVar16);
   auVar17 = vshufps_avx(auVar24,auVar24,0xff);
-  auVar25 = vsubps_avx((undefined1  [16])param_2->m_quad,
+  auVar25 = vsubps_avx((undefined1  [16])position->m_quad,
                        (undefined1  [16])(this->m_centerOfMass).m_quad);
   auVar9 = vshufps_avx(auVar25,auVar25,0xc9);
   auVar16 = *(undefined1 (*) [16])(this->m_angularVelocityLocalAndSpeedLimit).m_quad.m128_f32;
@@ -812,7 +814,7 @@ hknpMotion::applyPointImpulse(hknpMotion *this,hkVector4f *param_1,hkVector4f *p
 // global g_vectorfConstants 1486ecfd0 HighGlobal __m128 (16)
 
 void __thiscall
-hknpMotion::getPointVelocity(hknpMotion *this,hkVector4f *param_1,hkVector4f *param_2)
+hknpMotion::getPointVelocity(hknpMotion *this,hkVector4f *position,hkVector4f *velOut)
 
 {
   undefined1 auVar1 [16];
@@ -830,7 +832,7 @@ hknpMotion::getPointVelocity(hknpMotion *this,hkVector4f *param_1,hkVector4f *pa
   
   auVar1 = *(undefined1 (*) [16])(this->m_angularVelocityLocalAndSpeedLimit).m_quad.m128_f32;
   auVar9 = *(undefined1 (*) [16])(this->m_orientation).m_vec.m_quad.m128_f32;
-  auVar2 = vsubps_avx((undefined1  [16])param_1->m_quad,
+  auVar2 = vsubps_avx((undefined1  [16])position->m_quad,
                       (undefined1  [16])(this->m_centerOfMass).m_quad);
   auVar12 = vshufps_avx(auVar9,auVar9,0xff);
   auVar11 = vshufps_avx(auVar1,auVar1,0xc9);
@@ -878,11 +880,11 @@ hknpMotion::getPointVelocity(hknpMotion *this,hkVector4f *param_1,hkVector4f *pa
   fVar3 = (this->m_linearVelocityAndSpeedLimit).m_quad.m128_f32[1];
   fVar5 = (this->m_linearVelocityAndSpeedLimit).m_quad.m128_f32[2];
   fVar6 = (this->m_linearVelocityAndSpeedLimit).m_quad.m128_f32[3];
-  (param_2->m_quad).m128_f32[0] =
+  (velOut->m_quad).m128_f32[0] =
        auVar1._0_4_ + (this->m_linearVelocityAndSpeedLimit).m_quad.m128_f32[0];
-  (param_2->m_quad).m128_f32[1] = auVar1._4_4_ + fVar3;
-  (param_2->m_quad).m128_f32[2] = auVar1._8_4_ + fVar5;
-  (param_2->m_quad).m128_f32[3] = auVar1._12_4_ + fVar6;
+  (velOut->m_quad).m128_f32[1] = auVar1._4_4_ + fVar3;
+  (velOut->m_quad).m128_f32[2] = auVar1._8_4_ + fVar5;
+  (velOut->m_quad).m128_f32[3] = auVar1._12_4_ + fVar6;
   return;
 }
 
@@ -890,7 +892,7 @@ hknpMotion::getPointVelocity(hknpMotion *this,hkVector4f *param_1,hkVector4f *pa
 // 142EC6150  applyLinearImpulse  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/motion/hknpmotion.cpp:180)
 // global hkSse_floatThree 144575c60 HighGlobal uint[4] (16)
 
-void __thiscall hknpMotion::applyLinearImpulse(hknpMotion *this,hkVector4f *param_1)
+void __thiscall hknpMotion::applyLinearImpulse(hknpMotion *this,hkVector4f *impulse)
 
 {
   __m128 _Var1;
@@ -915,16 +917,16 @@ void __thiscall hknpMotion::applyLinearImpulse(hknpMotion *this,hkVector4f *para
   auVar13 = vpunpcklwd_avx((undefined1  [16])0x0,auVar13);
   auVar13 = vshufps_avx(auVar13,auVar13,0xff);
   auVar16._0_4_ =
-       auVar13._0_4_ * (param_1->m_quad).m128_f32[0] +
+       auVar13._0_4_ * (impulse->m_quad).m128_f32[0] +
        (this->m_linearVelocityAndSpeedLimit).m_quad.m128_f32[0];
   auVar16._4_4_ =
-       auVar13._4_4_ * (param_1->m_quad).m128_f32[1] +
+       auVar13._4_4_ * (impulse->m_quad).m128_f32[1] +
        (this->m_linearVelocityAndSpeedLimit).m_quad.m128_f32[1];
   auVar16._8_4_ =
-       auVar13._8_4_ * (param_1->m_quad).m128_f32[2] +
+       auVar13._8_4_ * (impulse->m_quad).m128_f32[2] +
        (this->m_linearVelocityAndSpeedLimit).m_quad.m128_f32[2];
   auVar16._12_4_ =
-       auVar13._12_4_ * (param_1->m_quad).m128_f32[3] +
+       auVar13._12_4_ * (impulse->m_quad).m128_f32[3] +
        (this->m_linearVelocityAndSpeedLimit).m_quad.m128_f32[3];
   _Var1 = (this->m_linearVelocityAndSpeedLimit).m_quad;
   auVar13 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xff);
@@ -980,7 +982,7 @@ void __thiscall hknpMotion::applyLinearImpulse(hknpMotion *this,hkVector4f *para
 // global g_vectorfConstants 1486ecfd0 HighGlobal __m128 (16)
 // global hkSse_floatThree 144575c60 HighGlobal uint[4] (16)
 
-void __thiscall hknpMotion::applyAngularImpulse(hknpMotion *this,hkVector4f *param_1)
+void __thiscall hknpMotion::applyAngularImpulse(hknpMotion *this,hkVector4f *angImpulseWorld)
 
 {
   __m128 _Var1;
@@ -1003,7 +1005,7 @@ void __thiscall hknpMotion::applyAngularImpulse(hknpMotion *this,hkVector4f *par
   undefined1 auVar18 [16];
   undefined1 auVar19 [16];
   
-  auVar16 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
+  auVar16 = *(undefined1 (*) [16])(angImpulseWorld->m_quad).m128_f32;
   auVar14._8_8_ = 0;
   auVar14._0_8_ = *(ulonglong *)this->m_inverseInertia;
   auVar18 = *(undefined1 (*) [16])(this->m_orientation).m_vec.m_quad.m128_f32;
@@ -1103,7 +1105,7 @@ void __thiscall hknpMotion::applyAngularImpulse(hknpMotion *this,hkVector4f *par
 // global g_vectorfConstants 1486ecfd0 HighGlobal __m128 (16)
 // global hkSse_floatThree 144575c60 HighGlobal uint[4] (16)
 
-void __thiscall hknpMotion::setAngularVelocity(hknpMotion *this,hkVector4f *param_1)
+void __thiscall hknpMotion::setAngularVelocity(hknpMotion *this,hkVector4f *angVelocityWorld)
 
 {
   __m128 _Var1;
@@ -1125,7 +1127,7 @@ void __thiscall hknpMotion::setAngularVelocity(hknpMotion *this,hkVector4f *para
   undefined1 auVar17 [16];
   undefined1 auVar18 [16];
   
-  auVar15 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
+  auVar15 = *(undefined1 (*) [16])(angVelocityWorld->m_quad).m128_f32;
   auVar17 = *(undefined1 (*) [16])(this->m_orientation).m_vec.m_quad.m128_f32;
   auVar9 = vshufps_avx(auVar15,auVar15,0xc9);
   auVar16._0_4_ = auVar9._0_4_ * auVar17._0_4_;
@@ -1217,7 +1219,8 @@ void __thiscall hknpMotion::setAngularVelocity(hknpMotion *this,hkVector4f *para
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hknpMotion::buildEffMassMatrixAt(hknpMotion *this,hkVector4f *param_1,hkMatrix3Impl<float> *param_2)
+hknpMotion::buildEffMassMatrixAt
+          (hknpMotion *this,hkVector4f *position,hkMatrix3Impl<float> *effMassMatrixOut)
 
 {
   uint uVar1;
@@ -1268,7 +1271,7 @@ hknpMotion::buildEffMassMatrixAt(hknpMotion *this,hkVector4f *param_1,hkMatrix3I
   auVar10 = vcmpss_avx(auVar14,(undefined1  [16])0x0,0);
   auVar10 = vblendvps_avx(auVar14,SUB6416(ZEXT464(0x3c23d70a),0),auVar10);
   auVar30 = ZEXT1664(auVar10);
-  local_128.m128_f32 = (float  [4])vsubps_avx(param_1->m_quad,(this->m_centerOfMass).m_quad);
+  local_128.m128_f32 = (float  [4])vsubps_avx(position->m_quad,(this->m_centerOfMass).m_quad);
   hkMatrix3Impl<float>::setCrossSkewSymmetric(&local_158,(hkVector4f *)&local_128);
   getInverseInertiaWorld(this,&local_e8);
   auVar29 = ZEXT1264(ZEXT812(0));
@@ -1357,30 +1360,31 @@ hknpMotion::buildEffMassMatrixAt(hknpMotion *this,hkVector4f *param_1,hkMatrix3I
   fVar27 = auVar14._8_4_ * auVar12._8_4_;
   fVar28 = auVar14._12_4_ * auVar12._12_4_;
   auVar14 = vshufps_avx(auVar13,auVar13,0xc9);
-  (param_2->m_col2).m_quad.m128_f32[0] = auVar14._0_4_ * fVar24;
-  (param_2->m_col2).m_quad.m128_f32[1] = auVar14._4_4_ * fVar26;
-  (param_2->m_col2).m_quad.m128_f32[2] = auVar14._8_4_ * fVar27;
-  (param_2->m_col2).m_quad.m128_f32[3] = auVar14._12_4_ * fVar28;
+  (effMassMatrixOut->m_col2).m_quad.m128_f32[0] = auVar14._0_4_ * fVar24;
+  (effMassMatrixOut->m_col2).m_quad.m128_f32[1] = auVar14._4_4_ * fVar26;
+  (effMassMatrixOut->m_col2).m_quad.m128_f32[2] = auVar14._8_4_ * fVar27;
+  (effMassMatrixOut->m_col2).m_quad.m128_f32[3] = auVar14._12_4_ * fVar28;
   uVar1 = auVar10._0_4_;
   uVar2 = auVar10._4_4_;
   uVar3 = auVar10._8_4_;
   uVar4 = auVar10._12_4_;
-  (param_2->m_col0).m_quad.m128_u32[0] = (uint)(fVar24 * auVar11._0_4_) & uVar1;
-  (param_2->m_col0).m_quad.m128_u32[1] = (uint)(fVar26 * auVar11._4_4_) & uVar2;
-  (param_2->m_col0).m_quad.m128_u32[2] = (uint)(fVar27 * auVar11._8_4_) & uVar3;
-  (param_2->m_col0).m_quad.m128_u32[3] = (uint)(fVar28 * auVar11._12_4_) & uVar4;
+  (effMassMatrixOut->m_col0).m_quad.m128_u32[0] = (uint)(fVar24 * auVar11._0_4_) & uVar1;
+  (effMassMatrixOut->m_col0).m_quad.m128_u32[1] = (uint)(fVar26 * auVar11._4_4_) & uVar2;
+  (effMassMatrixOut->m_col0).m_quad.m128_u32[2] = (uint)(fVar27 * auVar11._8_4_) & uVar3;
+  (effMassMatrixOut->m_col0).m_quad.m128_u32[3] = (uint)(fVar28 * auVar11._12_4_) & uVar4;
   auVar10 = vshufps_avx(auVar17,auVar17,0xc9);
-  (param_2->m_col1).m_quad.m128_u32[0] = (uint)(auVar10._0_4_ * fVar24) & uVar1;
-  (param_2->m_col1).m_quad.m128_u32[1] = (uint)(auVar10._4_4_ * fVar26) & uVar2;
-  (param_2->m_col1).m_quad.m128_u32[2] = (uint)(auVar10._8_4_ * fVar27) & uVar3;
-  (param_2->m_col1).m_quad.m128_u32[3] = (uint)(auVar10._12_4_ * fVar28) & uVar4;
-  uVar7 = (param_2->m_col2).m_quad.m128_u32[1];
-  uVar8 = (param_2->m_col2).m_quad.m128_u32[2];
-  uVar9 = (param_2->m_col2).m_quad.m128_u32[3];
-  (param_2->m_col2).m_quad.m128_u32[0] = uVar1 & (param_2->m_col2).m_quad.m128_u32[0];
-  (param_2->m_col2).m_quad.m128_u32[1] = uVar2 & uVar7;
-  (param_2->m_col2).m_quad.m128_u32[2] = uVar3 & uVar8;
-  (param_2->m_col2).m_quad.m128_u32[3] = uVar4 & uVar9;
+  (effMassMatrixOut->m_col1).m_quad.m128_u32[0] = (uint)(auVar10._0_4_ * fVar24) & uVar1;
+  (effMassMatrixOut->m_col1).m_quad.m128_u32[1] = (uint)(auVar10._4_4_ * fVar26) & uVar2;
+  (effMassMatrixOut->m_col1).m_quad.m128_u32[2] = (uint)(auVar10._8_4_ * fVar27) & uVar3;
+  (effMassMatrixOut->m_col1).m_quad.m128_u32[3] = (uint)(auVar10._12_4_ * fVar28) & uVar4;
+  uVar7 = (effMassMatrixOut->m_col2).m_quad.m128_u32[1];
+  uVar8 = (effMassMatrixOut->m_col2).m_quad.m128_u32[2];
+  uVar9 = (effMassMatrixOut->m_col2).m_quad.m128_u32[3];
+  (effMassMatrixOut->m_col2).m_quad.m128_u32[0] =
+       uVar1 & (effMassMatrixOut->m_col2).m_quad.m128_u32[0];
+  (effMassMatrixOut->m_col2).m_quad.m128_u32[1] = uVar2 & uVar7;
+  (effMassMatrixOut->m_col2).m_quad.m128_u32[2] = uVar3 & uVar8;
+  (effMassMatrixOut->m_col2).m_quad.m128_u32[3] = uVar4 & uVar9;
   return;
 }
 
@@ -1390,7 +1394,7 @@ hknpMotion::buildEffMassMatrixAt(hknpMotion *this,hkVector4f *param_1,hkMatrix3I
 // global hkSse_floatThree 144575c60 HighGlobal uint[4] (16)
 
 void __thiscall
-hknpMotion::setPointVelocity(hknpMotion *this,hkVector4f *param_1,hkVector4f *param_2)
+hknpMotion::setPointVelocity(hknpMotion *this,hkVector4f *velocity,hkVector4f *position)
 
 {
   __m128 _Var1;
@@ -1440,10 +1444,10 @@ hknpMotion::setPointVelocity(hknpMotion *this,hkVector4f *param_1,hkVector4f *pa
   float fStack_b0;
   float fStack_ac;
   
-  buildEffMassMatrixAt(this,param_2,(hkMatrix3Impl<float> *)&local_d8);
+  buildEffMassMatrixAt(this,position,(hkMatrix3Impl<float> *)&local_d8);
   auVar23 = *(undefined1 (*) [16])(this->m_orientation).m_vec.m_quad.m128_f32;
   auVar11 = *(undefined1 (*) [16])(this->m_angularVelocityLocalAndSpeedLimit).m_quad.m128_f32;
-  auVar12 = vsubps_avx((undefined1  [16])param_2->m_quad,
+  auVar12 = vsubps_avx((undefined1  [16])position->m_quad,
                        (undefined1  [16])(this->m_centerOfMass).m_quad);
   auVar6 = *(undefined1 (*) [16])(this->m_linearVelocityAndSpeedLimit).m_quad.m128_f32;
   auVar2 = vshufps_avx(auVar11,auVar11,0xc9);
@@ -1497,7 +1501,7 @@ hknpMotion::setPointVelocity(hknpMotion *this,hkVector4f *param_1,hkVector4f *pa
   auVar19._4_4_ = auVar11._4_4_ + auVar6._4_4_;
   auVar19._8_4_ = auVar11._8_4_ + auVar6._8_4_;
   auVar19._12_4_ = auVar11._12_4_ + auVar6._12_4_;
-  auVar10 = vsubps_avx((undefined1  [16])param_1->m_quad,auVar19);
+  auVar10 = vsubps_avx((undefined1  [16])velocity->m_quad,auVar19);
   auVar11 = vshufps_avx(auVar10,auVar10,0x55);
   auVar5 = vshufps_avx(auVar10,auVar10,0);
   auVar20._8_8_ = 0;
@@ -1807,7 +1811,7 @@ hknpMotion::calcKineticEnergy(hknpMotion *this,hkSimdFloat32 *__return_storage_p
 // global g_vectorfConstants 1486eced0 HighGlobal __m128 (16)
 // global hkSse_floatThree 144575c60 HighGlobal uint[4] (16)
 
-void __thiscall hknpMotion::reduceKineticEnergy(hknpMotion *this,hkSimdFloat32 *param_1)
+void __thiscall hknpMotion::reduceKineticEnergy(hknpMotion *this,hkSimdFloat32 *energy)
 
 {
   float fVar1;
@@ -1881,7 +1885,7 @@ void __thiscall hknpMotion::reduceKineticEnergy(hknpMotion *this,hkSimdFloat32 *
   auVar34._4_4_ = auVar23._4_4_ * auVar9._4_4_ + auVar22._4_4_;
   auVar34._8_4_ = auVar23._8_4_ * auVar9._8_4_ + auVar22._8_4_;
   auVar34._12_4_ = auVar23._12_4_ * auVar9._12_4_ + auVar22._12_4_;
-  fVar30 = (param_1->m_real).m128_f32[0] + (param_1->m_real).m128_f32[0];
+  fVar30 = (energy->m_real).m128_f32[0] + (energy->m_real).m128_f32[0];
   if (auVar34._0_4_ <= fVar30) {
     auVar22 = vshufps_avx(auVar21,auVar21,0xff);
     auVar23 = vdpps_avx((undefined1  [16])g_vectorfConstants[5],
@@ -1989,13 +1993,13 @@ void __thiscall hknpMotion::reduceKineticEnergy(hknpMotion *this,hkSimdFloat32 *
     auVar31._0_4_ = auVar23._0_4_ * auVar22._0_4_ * fVar30;
     auVar31._4_4_ =
          auVar23._4_4_ * auVar22._4_4_ *
-         ((param_1->m_real).m128_f32[1] + (param_1->m_real).m128_f32[1]);
+         ((energy->m_real).m128_f32[1] + (energy->m_real).m128_f32[1]);
     auVar31._8_4_ =
          auVar23._8_4_ * auVar22._8_4_ *
-         ((param_1->m_real).m128_f32[2] + (param_1->m_real).m128_f32[2]);
+         ((energy->m_real).m128_f32[2] + (energy->m_real).m128_f32[2]);
     auVar31._12_4_ =
          auVar23._12_4_ * auVar22._12_4_ *
-         ((param_1->m_real).m128_f32[3] + (param_1->m_real).m128_f32[3]);
+         ((energy->m_real).m128_f32[3] + (energy->m_real).m128_f32[3]);
     auVar9 = vsubps_avx(auVar34,auVar31);
     auVar23 = vrsqrtps_avx(auVar9);
     auVar22 = vcmpps_avx(auVar9,auVar37,2);
@@ -2130,8 +2134,7 @@ void __thiscall hknpMotion::reduceKineticEnergy(hknpMotion *this,hkSimdFloat32 *
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall
-hknpMotion::reintegrate(hknpMotion *this,hkSimdFloat32 *param_1,hkSimdFloat32 *param_2)
+void __thiscall hknpMotion::reintegrate(hknpMotion *this,hkSimdFloat32 *t,hkSimdFloat32 *deltaTime)
 
 {
   float fVar1;
@@ -2157,23 +2160,23 @@ hknpMotion::reintegrate(hknpMotion *this,hkSimdFloat32 *param_1,hkSimdFloat32 *p
   local_38.m128_f32[2] = (this->m_previousStepAngularVelocityLocal).m_quad.m128_f32[2];
   local_38.m128_f32[3] = (this->m_previousStepAngularVelocityLocal).m_quad.m128_f32[3];
   fVar4 = (float)((int)(this->m_integrationFactor).m_value << 0x10);
-  auVar6._0_4_ = fVar4 * (param_1->m_real).m128_f32[0];
-  auVar6._4_4_ = fVar4 * (param_1->m_real).m128_f32[1];
-  auVar6._8_4_ = fVar4 * (param_1->m_real).m128_f32[2];
-  auVar6._12_4_ = fVar4 * (param_1->m_real).m128_f32[3];
+  auVar6._0_4_ = fVar4 * (t->m_real).m128_f32[0];
+  auVar6._4_4_ = fVar4 * (t->m_real).m128_f32[1];
+  auVar6._8_4_ = fVar4 * (t->m_real).m128_f32[2];
+  auVar6._12_4_ = fVar4 * (t->m_real).m128_f32[3];
   auVar6 = vpsrad_avx(auVar6,0x10);
   auVar6 = vpackssdw_avx(auVar6,auVar6);
   local_58._0_2_ = auVar6._0_2_;
   (this->m_integrationFactor).m_value = (short)local_58;
-  fVar4 = (param_1->m_real).m128_f32[0];
-  fVar1 = (param_1->m_real).m128_f32[1];
-  fVar2 = (param_1->m_real).m128_f32[2];
-  fVar3 = (param_1->m_real).m128_f32[3];
-  auVar5._0_4_ = fVar4 * (param_2->m_real).m128_f32[0];
-  auVar5._4_4_ = fVar1 * (param_2->m_real).m128_f32[1];
-  auVar5._8_4_ = fVar2 * (param_2->m_real).m128_f32[2];
-  auVar5._12_4_ = fVar3 * (param_2->m_real).m128_f32[3];
-  local_48.m128_f32 = (float  [4])vsubps_avx(auVar5,param_2->m_real);
+  fVar4 = (t->m_real).m128_f32[0];
+  fVar1 = (t->m_real).m128_f32[1];
+  fVar2 = (t->m_real).m128_f32[2];
+  fVar3 = (t->m_real).m128_f32[3];
+  auVar5._0_4_ = fVar4 * (deltaTime->m_real).m128_f32[0];
+  auVar5._4_4_ = fVar1 * (deltaTime->m_real).m128_f32[1];
+  auVar5._8_4_ = fVar2 * (deltaTime->m_real).m128_f32[2];
+  auVar5._12_4_ = fVar3 * (deltaTime->m_real).m128_f32[3];
+  local_48.m128_f32 = (float  [4])vsubps_avx(auVar5,deltaTime->m_real);
   (this->m_previousStepAngularVelocityLocal).m_quad.m128_f32[0] = local_38.m128_f32[0] * fVar4;
   (this->m_previousStepAngularVelocityLocal).m_quad.m128_f32[1] = local_38.m128_f32[1] * fVar1;
   (this->m_previousStepAngularVelocityLocal).m_quad.m128_f32[2] = local_38.m128_f32[2] * fVar2;

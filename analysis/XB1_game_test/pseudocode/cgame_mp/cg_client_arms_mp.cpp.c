@@ -47,33 +47,34 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "weapAnimFiles_t": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-XModel * __cdecl CG_ClientArmsMP_GetActiveXModelForClient(LocalClientNum_t param_1,int param_2)
+XModel * __cdecl
+CG_ClientArmsMP_GetActiveXModelForClient(LocalClientNum_t localClientNum,int clientNum)
 
 {
-  CgGlobalsMP *this;
+  CgGlobalsMP *cgameGlob;
   CgStatic *pCVar1;
   char cVar2;
-  char *pcVar3;
-  characterInfo_t *pcVar4;
-  clientInfo_t *pcVar5;
-  ClGameModeApplication *pCVar6;
-  XModel *pXVar7;
+  char *name;
+  characterInfo_t *characterInfo;
+  clientInfo_t *clientInfo;
+  ClGameModeApplication *pCVar3;
+  XModel *pXVar4;
   bool local_res8 [8];
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0x25,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == -1) {
+  if (clientNum == -1) {
     Com_PrintWarning(0xe,
                      "CG_ClientArmsMP_GetActiveXModelForClient: Failed to get XModel for invalid client!\n"
                     );
     return (XModel *)0x0;
   }
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp.h",0xd9,
                        ASSERT_TYPE_ASSERT,
@@ -87,25 +88,25 @@ XModel * __cdecl CG_ClientArmsMP_GetActiveXModelForClient(LocalClientNum_t param
                        "%s\n\tCgGlobalsMP::GetLocalClientGlobals: Trying to get multiplayer globals but the globals were not allocated as multiplayer. Allocated type is:%d\n"
                       );
   }
-  this = (CgGlobalsMP *)cg_t::ms_cgArray[(int)param_1];
-  if (this == (CgGlobalsMP *)0x0) {
+  cgameGlob = (CgGlobalsMP *)cg_t::ms_cgArray[(int)localClientNum];
+  if (cgameGlob == (CgGlobalsMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0x2e,
                        ASSERT_TYPE_ASSERT,"( ( cgameGlobals != nullptr ) )","( cgameGlobals ) = %p")
     ;
   }
-  cVar2 = (**(code **)(this->_padding_ + 0x48))(this,param_2);
+  cVar2 = (**(code **)(cgameGlob->_padding_ + 0x48))(cgameGlob,clientNum);
   if (cVar2 == '\0') {
     Com_PrintWarning(0xe,
                      "CG_ClientArmsMP_GetActiveXModelForClient: Failed to get XModel for client %u, no character info available!\n"
                     );
-    pXVar7 = (XModel *)0x0;
+    pXVar4 = (XModel *)0x0;
   }
   else {
-    pcVar3 = CG_ViewMP_GetViewHandsModelName(param_1,this);
-    if ((pcVar3 == (char *)0x0) || (*pcVar3 == '\0')) {
-      pcVar4 = CgGlobalsMP::GetCharacterInfo(this,param_2);
-      if (pcVar4 == (characterInfo_t *)0x0) {
+    name = CG_ViewMP_GetViewHandsModelName(localClientNum,cgameGlob);
+    if ((name == (char *)0x0) || (*name == '\0')) {
+      characterInfo = CgGlobalsMP::GetCharacterInfo(cgameGlob,clientNum);
+      if (characterInfo == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",
                            0x40,ASSERT_TYPE_ASSERT,"( ( characterInfo != nullptr ) )",
@@ -118,71 +119,72 @@ XModel * __cdecl CG_ClientArmsMP_GetActiveXModelForClient(LocalClientNum_t param
                            "%s\n\tTrying to access the client game statics for localClientNum %d but the ype is not known\n"
                           );
       }
-      if ((uint)CgStatic::ms_allocatedCount <= param_1) {
+      if ((uint)CgStatic::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x6f,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                            "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
       }
-      if (CgStatic::ms_cgameStaticsArray[(int)param_1] == (CgStatic *)0x0) {
+      if (CgStatic::ms_cgameStaticsArray[(int)localClientNum] == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x70,
                            ASSERT_TYPE_ASSERT,"(ms_cgameStaticsArray[localClientNum])",
                            "%s\n\tTrying to access unallocated client game statics for localClientNum %d\n"
                           );
       }
-      pCVar1 = CgStatic::ms_cgameStaticsArray[(int)param_1];
+      pCVar1 = CgStatic::ms_cgameStaticsArray[(int)localClientNum];
       if (pCVar1 == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",
                            0x42,ASSERT_TYPE_ASSERT,"( ( cgameStatic != nullptr ) )",
                            "( cgameStatic ) = %p");
       }
-      pcVar5 = (clientInfo_t *)(**(code **)(pCVar1->_padding_ + 0xd0))(pCVar1,param_2);
-      if (pcVar5 == (clientInfo_t *)0x0) {
+      clientInfo = (clientInfo_t *)(**(code **)(pCVar1->_padding_ + 0xd0))(pCVar1,clientNum);
+      if (clientInfo == (clientInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",
                            0x44,ASSERT_TYPE_ASSERT,"( ( clientInfo != nullptr ) )",
                            "( clientInfo ) = %p");
       }
-      pcVar3 = CG_CustomizationMP_GetActiveModel
-                         (param_1,pcVar5,pcVar4,CUSTOMIZATION_TYPE_VIEWHANDS,local_res8);
+      name = CG_CustomizationMP_GetActiveModel
+                       (localClientNum,clientInfo,characterInfo,CUSTOMIZATION_TYPE_VIEWHANDS,
+                        local_res8);
     }
-    if (pcVar3 == (char *)0x0) {
+    if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",
                          0x4a,ASSERT_TYPE_ASSERT,"( ( viewArmsModelName != nullptr ) )",
                          "( viewArmsModelName ) = %p");
     }
-    if (*pcVar3 == '\0') {
+    if (*name == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",
                          0x4b,ASSERT_TYPE_ASSERT,"(viewArmsModelName[0] != \'\\0\')","%s");
     }
-    pCVar6 = ClGameModeApplication::GetActiveClientApplication();
-    if (pCVar6 == (ClGameModeApplication *)0x0) {
+    pCVar3 = ClGameModeApplication::GetActiveClientApplication();
+    if (pCVar3 == (ClGameModeApplication *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",
                          0x51,ASSERT_TYPE_ASSERT,"( ( gameModeApp != nullptr ) )",
                          "( gameModeApp ) = %p");
     }
-    cVar2 = (**(code **)((longlong)*pCVar6 + 0xd0))(pCVar6,pcVar3);
+    cVar2 = (**(code **)((longlong)*pCVar3 + 0xd0))(pCVar3,name);
     if (cVar2 == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",
                          0x52,ASSERT_TYPE_ASSERT,
                          "(gameModeApp->IsModelNameLoaded( viewArmsModelName ))","%s");
     }
-    pXVar7 = R_RegisterModel(pcVar3);
-    if (pXVar7 == (XModel *)0x0) {
+    pXVar4 = R_RegisterModel(name);
+    if (pXVar4 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",
                          0x58,ASSERT_TYPE_ASSERT,"( ( viewHandsModel != nullptr ) )",
                          "( viewHandsModel ) = %p");
     }
   }
-  return pXVar7;
+  return pXVar4;
 }
 
 
@@ -207,40 +209,40 @@ XModel * __cdecl CG_ClientArmsMP_GetActiveXModelForClient(LocalClientNum_t param
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl CG_ClientArmsMP_FreeDObjForEntity(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_ClientArmsMP_FreeDObjForEntity(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   dvar_t *pdVar1;
-  DObj *pDVar2;
+  DObj *obj;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0x6d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0x6f,
                        ASSERT_TYPE_ASSERT,"( ( cent != nullptr ) )","( cent ) = %p");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0x70,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if ((param_2->nextState).un.scriptMoverType != 4) {
+  if ((cent->nextState).un.scriptMoverType != 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0x71,
                        ASSERT_TYPE_ASSERT,
                        "(cent->nextState.un.scriptMoverType == ScriptMoverType_ServerArms)","%s");
   }
-  pDVar2 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
-  if (pDVar2 != (DObj *)0x0) {
-    if (pDVar2->tree != (XAnimTree *)0x0) {
-      XAnimClearTree(pDVar2);
-      DObjSetTree(pDVar2,(XAnimTree *)0x0);
+  obj = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
+  if (obj != (DObj *)0x0) {
+    if (obj->tree != (XAnimTree *)0x0) {
+      XAnimClearTree(obj);
+      DObjSetTree(obj,(XAnimTree *)0x0);
       pdVar1 = DVARBOOL_killswitch_fix_dangling_client_anims_enabled;
       if (DVARBOOL_killswitch_fix_dangling_client_anims_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -250,10 +252,10 @@ void __cdecl CG_ClientArmsMP_FreeDObjForEntity(LocalClientNum_t param_1,centity_
       }
       Dvar_CheckFrontendServerThread(DVARBOOL_killswitch_fix_dangling_client_anims_enabled);
       if ((pdVar1->current).enabled != false) {
-        CG_AnimTreeMP_ClearDObjAnimInfo(param_1,(int)(param_2->nextState).number);
+        CG_AnimTreeMP_ClearDObjAnimInfo(localClientNum,(int)(cent->nextState).number);
       }
     }
-    Com_SafeClientDObjFree((int)(param_2->nextState).number,param_1);
+    Com_SafeClientDObjFree((int)(cent->nextState).number,localClientNum);
     pdVar1 = DVARBOOL_killswitch_fix_dangling_client_anims_enabled;
     if (DVARBOOL_killswitch_fix_dangling_client_anims_enabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -262,7 +264,7 @@ void __cdecl CG_ClientArmsMP_FreeDObjForEntity(LocalClientNum_t param_1,centity_
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_killswitch_fix_dangling_client_anims_enabled);
     if ((pdVar1->current).enabled != false) {
-      CG_AnimTreeMP_SetDObjInfo(param_1,(int)(param_2->nextState).number,0,(XModel *)0x0);
+      CG_AnimTreeMP_SetDObjInfo(localClientNum,(int)(cent->nextState).number,0,(XModel *)0x0);
       return;
     }
   }
@@ -293,52 +295,53 @@ void __cdecl CG_ClientArmsMP_FreeDObjForEntity(LocalClientNum_t param_1,centity_
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CG_ClientArmsMP_BuildDObj(LocalClientNum_t param_1,centity_t *param_2,CgClientArmsMPState *param_3)
+CG_ClientArmsMP_BuildDObj
+          (LocalClientNum_t localClientNum,centity_t *cent,CgClientArmsMPState *state)
 
 {
   char cVar1;
   ClGameModeApplication *pCVar2;
-  int iVar3;
+  int entnum;
   undefined1 auStackY_a78 [32];
   DObjModel local_a38 [32];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a78;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0x8f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0x91,
                        ASSERT_TYPE_ASSERT,"( ( cent != nullptr ) )","( cent ) = %p");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0x92,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if ((param_2->nextState).un.scriptMoverType != 4) {
+  if ((cent->nextState).un.scriptMoverType != 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0x93,
                        ASSERT_TYPE_ASSERT,
                        "(cent->nextState.un.scriptMoverType == ScriptMoverType_ServerArms)","%s");
   }
-  if (param_3->clientNum == -1) {
+  if (state->clientNum == -1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0x95,
                        ASSERT_TYPE_ASSERT,"(state.clientNum != -1)","%s");
   }
-  if (param_3->viewHandsModel == (XModel *)0x0) {
+  if (state->viewHandsModel == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0x96,
                        ASSERT_TYPE_ASSERT,"( ( state.viewHandsModel != nullptr ) )",
                        "( state.viewHandsModel ) = %p");
   }
-  CG_ClientArmsMP_FreeDObjForEntity(param_1,param_2);
+  CG_ClientArmsMP_FreeDObjForEntity(localClientNum,cent);
   pCVar2 = ClGameModeApplication::GetActiveClientApplication();
   if (pCVar2 == (ClGameModeApplication *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -352,12 +355,12 @@ CG_ClientArmsMP_BuildDObj(LocalClientNum_t param_1,centity_t *param_2,CgClientAr
                        ASSERT_TYPE_ASSERT,"(gameModeApp->IsModelLoaded( state.viewHandsModel ))",
                        "%s");
   }
-  DObjInitModel(param_3->viewHandsModel,0,false,false,(DObjCamoParams *)0x0,local_a38);
-  iVar3 = (int)(param_2->nextState).number;
-  Com_ClientDObjCreate(local_a38,1,(XAnimTree *)0x0,iVar3,param_1,false,iVar3);
+  DObjInitModel(state->viewHandsModel,0,false,false,(DObjCamoParams *)0x0,local_a38);
+  entnum = (int)(cent->nextState).number;
+  Com_ClientDObjCreate(local_a38,1,(XAnimTree *)0x0,entnum,localClientNum,false,entnum);
   CG_AnimTreeMP_SetDObjInfo
-            (param_1,(int)(param_2->nextState).number,(int)(short)(param_2->nextState).eType,
-             param_3->viewHandsModel);
+            (localClientNum,(int)(cent->nextState).number,(int)(short)(cent->nextState).eType,
+             state->viewHandsModel);
   return;
 }
 
@@ -384,39 +387,39 @@ CG_ClientArmsMP_BuildDObj(LocalClientNum_t param_1,centity_t *param_2,CgClientAr
 
 bool __cdecl
 CG_ClientArmsMP_IsDObjDirty
-          (LocalClientNum_t param_1,centity_t *param_2,CgClientArmsMPState *param_3)
+          (LocalClientNum_t localClientNum,centity_t *cent,CgClientArmsMPState *state)
 
 {
   int iVar1;
-  DObj *pDVar2;
+  DObj *obj;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0xaf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0xb1,
                        ASSERT_TYPE_ASSERT,"( ( cent != nullptr ) )","( cent ) = %p");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0xb2,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if ((param_2->nextState).un.scriptMoverType == 4) {
-    if (param_3->clientNum == -1) {
+  if ((cent->nextState).un.scriptMoverType == 4) {
+    if (state->clientNum == -1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",
                          0xb5,ASSERT_TYPE_ASSERT,"(state.clientNum != -1)","%s");
     }
-    if (param_3->viewHandsModel != (XModel *)0x0) {
-      pDVar2 = Com_GetClientDObj((int)(param_2->nextState).number,param_1);
-      if ((pDVar2 != (DObj *)0x0) &&
-         (iVar1 = DObjGetModelIndex(pDVar2,param_3->viewHandsModel), -1 < iVar1)) {
+    if (state->viewHandsModel != (XModel *)0x0) {
+      obj = Com_GetClientDObj((int)(cent->nextState).number,localClientNum);
+      if ((obj != (DObj *)0x0) && (iVar1 = DObjGetModelIndex(obj,state->viewHandsModel), -1 < iVar1)
+         ) {
         return false;
       }
       return true;
@@ -453,67 +456,67 @@ CG_ClientArmsMP_IsDObjDirty
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl CG_ClientArmsMP_UpdateDObjInternal(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_ClientArmsMP_UpdateDObjInternal(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
-  int iVar1;
-  bool bVar2;
+  int clientNum;
+  bool bVar1;
   CgClientArmsMPState local_28;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0xc2,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0xc4,
                        ASSERT_TYPE_ASSERT,"( ( cent != nullptr ) )","( cent ) = %p");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0xc5,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if ((param_2->nextState).un.scriptMoverType != 4) {
+  if ((cent->nextState).un.scriptMoverType != 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0xc6,
                        ASSERT_TYPE_ASSERT,
                        "(cent->nextState.un.scriptMoverType == ScriptMoverType_ServerArms)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0x60,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",99,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if ((param_2->nextState).un.scriptMoverType != 4) {
+  if ((cent->nextState).un.scriptMoverType != 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",100,
                        ASSERT_TYPE_ASSERT,
                        "(cent->nextState.un.scriptMoverType == ScriptMoverType_ServerArms)","%s");
   }
-  iVar1 = (param_2->nextState).staticState.fx.killEffectDef;
-  local_28.clientNum = iVar1;
-  local_28.viewHandsModel = CG_ClientArmsMP_GetActiveXModelForClient(param_1,iVar1);
-  if ((iVar1 == -1) || (local_28.viewHandsModel == (XModel *)0x0)) {
-    CG_ClientArmsMP_FreeDObjForEntity(param_1,param_2);
+  clientNum = (cent->nextState).staticState.fx.killEffectDef;
+  local_28.clientNum = clientNum;
+  local_28.viewHandsModel = CG_ClientArmsMP_GetActiveXModelForClient(localClientNum,clientNum);
+  if ((clientNum == -1) || (local_28.viewHandsModel == (XModel *)0x0)) {
+    CG_ClientArmsMP_FreeDObjForEntity(localClientNum,cent);
   }
   else {
-    bVar2 = CG_ClientArmsMP_IsDObjDirty(param_1,param_2,&local_28);
-    if (bVar2) {
-      CG_ClientArmsMP_BuildDObj(param_1,param_2,&local_28);
+    bVar1 = CG_ClientArmsMP_IsDObjDirty(localClientNum,cent,&local_28);
+    if (bVar1) {
+      CG_ClientArmsMP_BuildDObj(localClientNum,cent,&local_28);
     }
-    bVar2 = CG_ClientArmsMP_IsDObjDirty(param_1,param_2,&local_28);
-    if (bVar2) {
+    bVar1 = CG_ClientArmsMP_IsDObjDirty(localClientNum,cent,&local_28);
+    if (bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",
                          0xd5,ASSERT_TYPE_ASSERT,
@@ -544,36 +547,36 @@ void __cdecl CG_ClientArmsMP_UpdateDObjInternal(LocalClientNum_t param_1,centity
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-XModel * __cdecl CG_ClientArmsMP_GetXModelForEntity(LocalClientNum_t param_1,centity_t *param_2)
+XModel * __cdecl CG_ClientArmsMP_GetXModelForEntity(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   XModel *pXVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0xdd,
                        ASSERT_TYPE_ASSERT,"( ( cent != nullptr ) )","( cent ) = %p");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0xde,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if ((param_2->nextState).un.scriptMoverType != 4) {
+  if ((cent->nextState).un.scriptMoverType != 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0xdf,
                        ASSERT_TYPE_ASSERT,
                        "(cent->nextState.un.scriptMoverType == ScriptMoverType_ServerArms)","%s");
   }
   pXVar1 = CG_ClientArmsMP_GetActiveXModelForClient
-                     (param_1,(param_2->nextState).staticState.fx.killEffectDef);
+                     (localClientNum,(cent->nextState).staticState.fx.killEffectDef);
   return pXVar1;
 }
 
@@ -586,33 +589,33 @@ XModel * __cdecl CG_ClientArmsMP_GetXModelForEntity(LocalClientNum_t param_1,cen
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_ClientArmsMP_UpdateDObj(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_ClientArmsMP_UpdateDObj(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0xe9,
                        ASSERT_TYPE_ASSERT,"( ( cent != nullptr ) )","( cent ) = %p");
   }
-  if ((param_2->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0xea,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  if ((param_2->nextState).un.scriptMoverType != 4) {
+  if ((cent->nextState).un.scriptMoverType != 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_client_arms_mp.cpp",0xeb,
                        ASSERT_TYPE_ASSERT,
                        "(cent->nextState.un.scriptMoverType == ScriptMoverType_ServerArms)","%s");
   }
-  CG_ClientArmsMP_UpdateDObjInternal(param_1,param_2);
+  CG_ClientArmsMP_UpdateDObjInternal(localClientNum,cent);
   return;
 }
 

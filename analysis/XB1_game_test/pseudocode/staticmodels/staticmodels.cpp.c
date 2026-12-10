@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1417151F0  operator_delete  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/base/hkbase.h:44)
 
-void __cdecl operator_delete(void *param_1,hkPlacementNewArg *param_2)
+void __cdecl operator_delete(void *__formal,hkPlacementNewArg *__formal_2)
 
 {
   code *pcVar1;
@@ -295,7 +295,7 @@ void __cdecl StaticModels_Shutdown(void)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl StaticModels_HavokShape::operator_delete(void *param_1,ulong64 param_2)
+void __cdecl StaticModels_HavokShape::operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryAllocator hVar1;
@@ -303,18 +303,18 @@ void __cdecl StaticModels_HavokShape::operator_delete(void *param_1,ulong64 para
   uint uVar3;
   undefined8 uVar4;
   
-  if (param_1 != (void *)0x0) {
+  if (p != (void *)0x0) {
     uVar4 = 0xfffffffffffffffe;
     phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar2 == (hkMemoryRouter *)0x0) {
       phVar2 = hkMemoryRouter::s_fallbackRouter;
     }
     hVar1 = *phVar2->m_heap;
-    uVar3 = (uint)param_2;
-    if (*(ushort *)((longlong)param_1 + 0x10) != 0xffff) {
-      uVar3 = (uint)*(ushort *)((longlong)param_1 + 0x10);
+    uVar3 = (uint)nbytes;
+    if (*(ushort *)((longlong)p + 0x10) != 0xffff) {
+      uVar3 = (uint)*(ushort *)((longlong)p + 0x10);
     }
-    (**(code **)((longlong)hVar1 + 0x10))(phVar2->m_heap,param_1,uVar3,hVar1,uVar4);
+    (**(code **)((longlong)hVar1 + 0x10))(phVar2->m_heap,p,uVar3,hVar1,uVar4);
   }
   return;
 }
@@ -351,106 +351,111 @@ void __cdecl StaticModels_HavokShape::operator_delete(void *param_1,ulong64 para
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl StaticModels_CacheDataForCollisionTile(CollisionTile *param_1)
+void __cdecl StaticModels_CacheDataForCollisionTile(CollisionTile *collisionTile)
 
 {
   StaticModelCollisionCompressedModelList *pSVar1;
   StaticModelCollisionCompressedModel *pSVar2;
   bool bVar3;
   ushort uVar4;
+  int zoneIndex;
   int iVar5;
-  int iVar6;
-  char *pcVar7;
-  XAssetHeader XVar8;
-  XAssetHeader XVar9;
-  hknpShape *phVar10;
-  uint uVar11;
-  ulonglong uVar12;
+  char *str;
+  XAssetHeader physicsAsset;
+  XAssetHeader detailCollision;
+  hknpShape *phVar6;
+  uint uVar7;
+  ulonglong uVar8;
   undefined1 auStackY_c8 [32];
   char local_78 [64];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_c8;
-  pSVar1 = param_1->staticModelCollision;
+  pSVar1 = collisionTile->staticModelCollision;
   if ((pSVar1 != (StaticModelCollisionCompressedModelList *)0x0) && (pSVar1->numModels != 0)) {
-    pcVar7 = va("StaticModels_CacheDataForCollisionTile-Tile%i-Grid(%i-%i)");
-    Sys_ProfBeginNamedEvent(0xffffffff,pcVar7);
-    CL_TransientsCollisionMP_GetZoneName(param_1->index,local_78);
-    iVar5 = DB_Zones_GetZoneIndexFromName(local_78);
+    str = va("StaticModels_CacheDataForCollisionTile-Tile%i-Grid(%i-%i)");
+    Sys_ProfBeginNamedEvent(0xffffffff,str);
+    CL_TransientsCollisionMP_GetZoneName(collisionTile->index,local_78);
+    zoneIndex = DB_Zones_GetZoneIndexFromName(local_78);
     DB_LockTableForRead();
-    uVar12 = 0;
+    uVar8 = 0;
     if (pSVar1->numModels != 0) {
       do {
         pSVar2 = pSVar1->models;
-        XVar8 = (XAssetHeader)pSVar2[uVar12].physicsAsset;
-        XVar9 = (XAssetHeader)pSVar2[uVar12].detailCollision;
-        if ((XVar8.physicsLibrary != (PhysicsLibrary *)0x0) &&
-           (bVar3 = DB_IsXAssetTransient(ASSET_TYPE_PHYSICSASSET,(XVar8.physicsLibrary)->name),
-           bVar3)) {
-          XVar8 = DB_GetXAssetHeaderZoneSpecificNonLocking
-                            (ASSET_TYPE_PHYSICSASSET,(XVar8.physicsLibrary)->name,iVar5);
-        }
-        if ((XVar9.physicsLibrary != (PhysicsLibrary *)0x0) &&
+        physicsAsset = (XAssetHeader)pSVar2[uVar8].physicsAsset;
+        detailCollision = (XAssetHeader)pSVar2[uVar8].detailCollision;
+        if ((physicsAsset.physicsLibrary != (PhysicsLibrary *)0x0) &&
            (bVar3 = DB_IsXAssetTransient
-                              (ASSET_TYPE_XMODEL_DETAIL_COLLISION,(XVar9.physicsLibrary)->name),
-           bVar3)) {
-          XVar9 = DB_GetXAssetHeaderZoneSpecificNonLocking
-                            (ASSET_TYPE_XMODEL_DETAIL_COLLISION,(XVar9.physicsLibrary)->name,iVar5);
+                              (ASSET_TYPE_PHYSICSASSET,(physicsAsset.physicsLibrary)->name), bVar3))
+        {
+          physicsAsset = DB_GetXAssetHeaderZoneSpecificNonLocking
+                                   (ASSET_TYPE_PHYSICSASSET,(physicsAsset.physicsLibrary)->name,
+                                    zoneIndex);
         }
-        pSVar2[uVar12].shapes[0] = (void *)0x0;
-        if ((XVar8.physicsLibrary != (PhysicsLibrary *)0x0) &&
-           (iVar6 = Physics_GetPhysicsAssetBodyCount(XVar8.physicsAsset), 0 < iVar6)) {
-          iVar6 = Physics_GetPhysicsAssetBodyCount(XVar8.physicsAsset);
-          if (iVar6 != 1) {
-            Physics_GetPhysicsAssetBodyCount(XVar8.physicsAsset);
+        if ((detailCollision.physicsLibrary != (PhysicsLibrary *)0x0) &&
+           (bVar3 = DB_IsXAssetTransient
+                              (ASSET_TYPE_XMODEL_DETAIL_COLLISION,
+                               (detailCollision.physicsLibrary)->name), bVar3)) {
+          detailCollision =
+               DB_GetXAssetHeaderZoneSpecificNonLocking
+                         (ASSET_TYPE_XMODEL_DETAIL_COLLISION,(detailCollision.physicsLibrary)->name,
+                          zoneIndex);
+        }
+        pSVar2[uVar8].shapes[0] = (void *)0x0;
+        if ((physicsAsset.physicsLibrary != (PhysicsLibrary *)0x0) &&
+           (iVar5 = Physics_GetPhysicsAssetBodyCount(physicsAsset.physicsAsset), 0 < iVar5)) {
+          iVar5 = Physics_GetPhysicsAssetBodyCount(physicsAsset.physicsAsset);
+          if (iVar5 != 1) {
+            Physics_GetPhysicsAssetBodyCount(physicsAsset.physicsAsset);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp"
                                ,0x107,ASSERT_TYPE_ASSERT,
                                "( Physics_GetPhysicsAssetBodyCount( physicsAsset ) ) == ( 1 )",
                                "%s == %s\n\t%u, %u");
           }
-          phVar10 = Physics_GetPhysicsAssetShape(XVar8.physicsAsset,0);
-          pSVar2[uVar12].shapes[0] = phVar10;
-          if (phVar10 == (hknpShape *)0x0) {
+          phVar6 = Physics_GetPhysicsAssetShape(physicsAsset.physicsAsset,0);
+          pSVar2[uVar8].shapes[0] = phVar6;
+          if (phVar6 == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp"
                                ,0x109,ASSERT_TYPE_ASSERT,
                                "( model->shapes[STATICMODEL_COLLISION_COMPRESSEDMODEL_SHAPETYPE_SIMULATION] ) != ( nullptr )"
                                ,"%s != %s\n\t%p, %p");
           }
-          uVar4 = Physics_GetPhysicsAssetShapeTag(XVar8.physicsAsset,0);
-          pSVar2[uVar12].shapeTags[0] = uVar4;
+          uVar4 = Physics_GetPhysicsAssetShapeTag(physicsAsset.physicsAsset,0);
+          pSVar2[uVar8].shapeTags[0] = uVar4;
         }
-        if ((XVar9.physicsLibrary == (PhysicsLibrary *)0x0) ||
-           (iVar6 = Physics_GetDetailCollisionShapeCount(XVar9.modelDetailCollision), iVar6 < 1)) {
-          pSVar2[uVar12].shapes[1] = pSVar2[uVar12].shapes[0];
-          uVar4 = pSVar2[uVar12].shapeTags[0];
+        if ((detailCollision.physicsLibrary == (PhysicsLibrary *)0x0) ||
+           (iVar5 = Physics_GetDetailCollisionShapeCount(detailCollision.modelDetailCollision),
+           iVar5 < 1)) {
+          pSVar2[uVar8].shapes[1] = pSVar2[uVar8].shapes[0];
+          uVar4 = pSVar2[uVar8].shapeTags[0];
         }
         else {
-          iVar6 = Physics_GetDetailCollisionShapeCount(XVar9.modelDetailCollision);
-          if (iVar6 != 1) {
-            Physics_GetDetailCollisionShapeCount(XVar9.modelDetailCollision);
+          iVar5 = Physics_GetDetailCollisionShapeCount(detailCollision.modelDetailCollision);
+          if (iVar5 != 1) {
+            Physics_GetDetailCollisionShapeCount(detailCollision.modelDetailCollision);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp"
                                ,0x112,ASSERT_TYPE_ASSERT,
                                "( Physics_GetDetailCollisionShapeCount( detailCol ) ) == ( 1 )",
                                "%s == %s\n\t%u, %u");
           }
-          phVar10 = Physics_GetDetailCollisionShape(XVar9.modelDetailCollision,0);
-          pSVar2[uVar12].shapes[1] = phVar10;
-          if (phVar10 == (hknpShape *)0x0) {
+          phVar6 = Physics_GetDetailCollisionShape(detailCollision.modelDetailCollision,0);
+          pSVar2[uVar8].shapes[1] = phVar6;
+          if (phVar6 == (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp"
                                ,0x114,ASSERT_TYPE_ASSERT,
                                "( model->shapes[STATICMODEL_COLLISION_COMPRESSEDMODEL_SHAPETYPE_DETAIL] ) != ( nullptr )"
                                ,"%s != %s\n\t%p, %p");
           }
-          uVar4 = Physics_GetDetailCollisionShapeTag(XVar9.modelDetailCollision,0);
+          uVar4 = Physics_GetDetailCollisionShapeTag(detailCollision.modelDetailCollision,0);
         }
-        uVar11 = (int)uVar12 + 1;
-        pSVar2[uVar12].shapeTags[1] = uVar4;
-        uVar12 = (ulonglong)uVar11;
-      } while (uVar11 < pSVar1->numModels);
+        uVar7 = (int)uVar8 + 1;
+        pSVar2[uVar8].shapeTags[1] = uVar4;
+        uVar8 = (ulonglong)uVar7;
+      } while (uVar7 < pSVar1->numModels);
     }
     DB_UnlockTableForRead();
     Sys_ProfEndNamedEvent();
@@ -463,7 +468,7 @@ void __cdecl StaticModels_CacheDataForCollisionTile(CollisionTile *param_1)
 // global g_physicsInitialized 14b803e81 HighGlobal bool (1)
 
 hknpShape * __cdecl
-StaticModels_CreateClipmapShape(hkArray<hknpShapeInstance,hkContainerHeapAllocator> *param_1)
+StaticModels_CreateClipmapShape(hkArray<hknpShapeInstance,hkContainerHeapAllocator> *instanceArray)
 
 {
   hknpShape *phVar1;
@@ -475,7 +480,7 @@ StaticModels_CreateClipmapShape(hkArray<hknpShapeInstance,hkContainerHeapAllocat
                        "%s\n\tPhysics: Trying to Physics_CreateShapeCompound when system is not initialized"
                       );
   }
-  phVar1 = HavokPhysics_CreateShapeCompound(param_1);
+  phVar1 = HavokPhysics_CreateShapeCompound(instanceArray);
   return phVar1;
 }
 
@@ -516,28 +521,28 @@ StaticModels_CreateClipmapShape(hkArray<hknpShapeInstance,hkContainerHeapAllocat
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl StaticModels_CreateClipmapShapes(uint param_1)
+void __cdecl StaticModels_CreateClipmapShapes(uint staticModelZoneIdx)
 
 {
   byte bVar1;
   byte bVar2;
-  PhysicsAsset *pPVar3;
-  bool bVar4;
-  int iVar5;
-  uint uVar6;
-  uint uVar7;
-  char *pcVar8;
-  ulonglong uVar9;
-  XAssetHeader XVar10;
-  hknpShape *phVar11;
-  hkMemoryAllocator *phVar12;
-  char *pcVar13;
-  StaticModelCollisionModel *pSVar14;
-  longlong lVar15;
-  vec3_t *pvVar16;
-  undefined8 *puVar17;
-  ulonglong uVar18;
-  longlong lVar19;
+  PhysicsAsset *physicsAsset;
+  bool bVar3;
+  int zoneIndex;
+  uint uVar4;
+  uint uVar5;
+  char *str;
+  ulonglong uVar6;
+  XAssetHeader detailCollision;
+  hknpShape *phVar7;
+  hkMemoryAllocator *phVar8;
+  char *pcVar9;
+  StaticModelCollisionModel *pSVar10;
+  longlong lVar11;
+  vec3_t *origin;
+  undefined8 *puVar12;
+  ulonglong uVar13;
+  longlong lVar14;
   undefined1 auStackY_e8 [32];
   uint local_98;
   void *local_90;
@@ -558,49 +563,49 @@ void __cdecl StaticModels_CreateClipmapShapes(uint param_1)
   
   local_48 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_e8;
-  uVar18 = (ulonglong)param_1;
-  if (param_1 < cm.numStaticModelCollisionModelLists) {
-    lVar15 = uVar18 * 3;
+  uVar13 = (ulonglong)staticModelZoneIdx;
+  if (staticModelZoneIdx < cm.numStaticModelCollisionModelLists) {
+    lVar11 = uVar13 * 3;
     local_68 = cm.staticModelCollisionModelLists;
-    if (cm.staticModelCollisionModelLists[uVar18].numModels != 0) {
-      pcVar13 = "maps/mp/mp_frontend";
-      local_58 = lVar15;
+    if (cm.staticModelCollisionModelLists[uVar13].numModels != 0) {
+      pcVar9 = "maps/mp/mp_frontend";
+      local_58 = lVar11;
       if (cm.name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      lVar19 = 0x13;
+      lVar14 = 0x13;
       do {
-        bVar1 = (cm.name + -0x144121f00)[(longlong)pcVar13];
-        uVar6 = (uint)bVar1;
-        bVar2 = *pcVar13;
-        pcVar13 = pcVar13 + 1;
-        if (lVar19 == 0) {
+        bVar1 = (cm.name + -0x144121f00)[(longlong)pcVar9];
+        uVar4 = (uint)bVar1;
+        bVar2 = *pcVar9;
+        pcVar9 = pcVar9 + 1;
+        if (lVar14 == 0) {
           return;
         }
         if ((uint)bVar1 != (uint)bVar2) {
-          uVar6 = bVar1 + 0x20;
+          uVar4 = bVar1 + 0x20;
           if (0x19 < bVar1 - 0x41) {
-            uVar6 = (uint)bVar1;
+            uVar4 = (uint)bVar1;
           }
-          uVar7 = bVar2 + 0x20;
+          uVar5 = bVar2 + 0x20;
           if (0x19 < bVar2 - 0x41) {
-            uVar7 = (uint)bVar2;
+            uVar5 = (uint)bVar2;
           }
-          if (uVar6 != uVar7) {
-            iVar5 = DB_Zones_GetZoneIndexFromWorldTransientIndex(param_1);
-            pcVar13 = DB_Zones_GetZoneNameFromIndex(iVar5);
-            local_50 = pcVar13;
-            pcVar8 = va("StaticModels_CreateClipmapShapes-%s");
-            Sys_ProfBeginNamedEvent(0xffffffff,pcVar8);
+          if (uVar4 != uVar5) {
+            zoneIndex = DB_Zones_GetZoneIndexFromWorldTransientIndex(staticModelZoneIdx);
+            pcVar9 = DB_Zones_GetZoneNameFromIndex(zoneIndex);
+            local_50 = pcVar9;
+            str = va("StaticModels_CreateClipmapShapes-%s");
+            Sys_ProfBeginNamedEvent(0xffffffff,str);
             local_80 = 0xffff;
-            if (param_1 != 0) {
-              local_80 = iVar5;
+            if (staticModelZoneIdx != 0) {
+              local_80 = zoneIndex;
               DB_LockTableForRead();
             }
             Sys_ProfBeginNamedEvent(0xffffffff,"Collect Shape Instances");
-            uVar6 = 0;
+            uVar4 = 0;
             local_98 = 0;
             local_78 = (void *)0x0;
             local_70 = 0;
@@ -608,20 +613,20 @@ void __cdecl StaticModels_CreateClipmapShapes(uint param_1)
             local_90 = (void *)0x0;
             local_88 = 0;
             local_84 = 0x80000000;
-            uVar9 = 0;
+            uVar6 = 0;
             local_7c = 0;
-            uVar7 = 0;
-            if (local_68[uVar18].numModels != 0) {
+            uVar5 = 0;
+            if (local_68[uVar13].numModels != 0) {
               do {
-                pSVar14 = (&local_68->models)[lVar15];
-                XVar10.physicsLibrary = (PhysicsLibrary *)0x0;
-                pPVar3 = pSVar14[uVar9].physicsAsset;
-                local_60 = pSVar14;
-                if (param_1 == 0) {
-                  XVar10 = (XAssetHeader)pSVar14[uVar9].detailCollision;
-                  if ((pPVar3 != (PhysicsAsset *)0x0) &&
-                     (bVar4 = DB_IsXAssetTransientNonLocking(ASSET_TYPE_PHYSICSASSET,pPVar3->name),
-                     bVar4)) {
+                pSVar10 = (&local_68->models)[lVar11];
+                detailCollision.physicsLibrary = (PhysicsLibrary *)0x0;
+                physicsAsset = pSVar10[uVar6].physicsAsset;
+                local_60 = pSVar10;
+                if (staticModelZoneIdx == 0) {
+                  detailCollision = (XAssetHeader)pSVar10[uVar6].detailCollision;
+                  if ((physicsAsset != (PhysicsAsset *)0x0) &&
+                     (bVar3 = DB_IsXAssetTransientNonLocking
+                                        (ASSET_TYPE_PHYSICSASSET,physicsAsset->name), bVar3)) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp"
                                        ,0x17d,ASSERT_TYPE_ASSERT,
@@ -630,11 +635,11 @@ void __cdecl StaticModels_CreateClipmapShapes(uint param_1)
                                        "%s\n\tStatic Model Physics Asset %s in clipmap must be non transient\n"
                                       );
                   }
-                  if (((XModelDetailCollision *)XVar10.physicsLibrary !=
+                  if (((XModelDetailCollision *)detailCollision.physicsLibrary !=
                        (XModelDetailCollision *)0x0) &&
-                     (bVar4 = DB_IsXAssetTransientNonLocking
+                     (bVar3 = DB_IsXAssetTransientNonLocking
                                         (ASSET_TYPE_XMODEL_DETAIL_COLLISION,
-                                         (XVar10.physicsLibrary)->name), bVar4)) {
+                                         (detailCollision.physicsLibrary)->name), bVar3)) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp"
                                        ,0x17e,ASSERT_TYPE_ASSERT,
@@ -645,84 +650,87 @@ void __cdecl StaticModels_CreateClipmapShapes(uint param_1)
                   }
                 }
                 else {
-                  if ((pPVar3 != (PhysicsAsset *)0x0) &&
-                     (bVar4 = DB_IsXAssetTransientNonLocking(ASSET_TYPE_PHYSICSASSET,pPVar3->name),
-                     bVar4)) {
+                  if ((physicsAsset != (PhysicsAsset *)0x0) &&
+                     (bVar3 = DB_IsXAssetTransientNonLocking
+                                        (ASSET_TYPE_PHYSICSASSET,physicsAsset->name), bVar3)) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp"
                                        ,0x187,ASSERT_TYPE_ASSERT,
                                        "(!physicsAsset || !DB_IsXAssetTransientNonLocking( ASSET_TYPE_PHYSICSASSET, physicsAsset->name ))"
                                        ,"%s");
                   }
-                  if (pSVar14[uVar9].detailCollision != (XModelDetailCollision *)0x0) {
-                    bVar4 = DB_IsXAssetTransient
+                  if (pSVar10[uVar6].detailCollision != (XModelDetailCollision *)0x0) {
+                    bVar3 = DB_IsXAssetTransient
                                       (ASSET_TYPE_XMODEL_DETAIL_COLLISION,
-                                       (pSVar14[uVar9].detailCollision)->name);
-                    if (bVar4) {
-                      XVar10 = DB_GetXAssetHeaderZoneSpecificNonLocking
-                                         (ASSET_TYPE_XMODEL_DETAIL_COLLISION,
-                                          (pSVar14[uVar9].detailCollision)->name,local_80);
+                                       (pSVar10[uVar6].detailCollision)->name);
+                    if (bVar3) {
+                      detailCollision =
+                           DB_GetXAssetHeaderZoneSpecificNonLocking
+                                     (ASSET_TYPE_XMODEL_DETAIL_COLLISION,
+                                      (pSVar10[uVar6].detailCollision)->name,local_80);
                     }
                     else {
-                      XVar10 = (XAssetHeader)pSVar14[uVar9].detailCollision;
+                      detailCollision = (XAssetHeader)pSVar10[uVar6].detailCollision;
                     }
                   }
                 }
-                uVar6 = uVar7;
-                if (pSVar14[uVar9].numInstances != 0) {
-                  lVar19 = 0;
-                  uVar18 = (ulonglong)pSVar14[uVar9].numInstances;
+                uVar4 = uVar5;
+                if (pSVar10[uVar6].numInstances != 0) {
+                  lVar14 = 0;
+                  uVar13 = (ulonglong)pSVar10[uVar6].numInstances;
                   do {
-                    pvVar16 = (vec3_t *)((longlong)&(pSVar14[uVar9].instances)->origin + lVar19);
-                    AnglesToQuat(pvVar16 + 1,&local_40);
-                    if (pPVar3 != (PhysicsAsset *)0x0) {
-                      uVar6 = Physics_AddPhysicsAssetShapesToInstanceList
-                                        (pPVar3,pvVar16,pvVar16[2].v[0],&local_40,
+                    origin = (vec3_t *)((longlong)&(pSVar10[uVar6].instances)->origin + lVar14);
+                    AnglesToQuat(origin + 1,&local_40);
+                    if (physicsAsset != (PhysicsAsset *)0x0) {
+                      uVar4 = Physics_AddPhysicsAssetShapesToInstanceList
+                                        (physicsAsset,origin,origin[2].v[0],&local_40,
                                          (hkArray<hknpShapeInstance,hkContainerHeapAllocator> *)
                                          &local_78);
-                      uVar7 = Physics_GetPhysicsAssetContents(pPVar3);
-                      local_98 = local_98 | uVar7;
-                      StaticModels_Debug_AddSimulationShapeInstanceCount(param_1,uVar6);
+                      uVar5 = Physics_GetPhysicsAssetContents(physicsAsset);
+                      local_98 = local_98 | uVar5;
+                      StaticModels_Debug_AddSimulationShapeInstanceCount(staticModelZoneIdx,uVar4);
                     }
-                    if (XVar10.physicsLibrary == (PhysicsLibrary *)0x0) {
-                      if (pPVar3 != (PhysicsAsset *)0x0) {
-                        uVar6 = Physics_AddPhysicsAssetShapesToInstanceList
-                                          (pPVar3,pvVar16,pvVar16[2].v[0],&local_40,
+                    if (detailCollision.physicsLibrary == (PhysicsLibrary *)0x0) {
+                      if (physicsAsset != (PhysicsAsset *)0x0) {
+                        uVar4 = Physics_AddPhysicsAssetShapesToInstanceList
+                                          (physicsAsset,origin,origin[2].v[0],&local_40,
                                            (hkArray<hknpShapeInstance,hkContainerHeapAllocator> *)
                                            &local_90);
-                        uVar7 = Physics_GetPhysicsAssetContents(pPVar3);
-                        local_98 = local_98 | uVar7;
-                        StaticModels_Debug_AddSimulationShapeInstanceCount(param_1,uVar6);
+                        uVar5 = Physics_GetPhysicsAssetContents(physicsAsset);
+                        local_98 = local_98 | uVar5;
+                        StaticModels_Debug_AddSimulationShapeInstanceCount(staticModelZoneIdx,uVar4)
+                        ;
                       }
                     }
                     else {
-                      uVar6 = Physics_AddDetailCollisionShapesToInstanceList
-                                        (XVar10.modelDetailCollision,pvVar16,pvVar16[2].v[0],
+                      uVar4 = Physics_AddDetailCollisionShapesToInstanceList
+                                        (detailCollision.modelDetailCollision,origin,origin[2].v[0],
                                          &local_40,
                                          (hkArray<hknpShapeInstance,hkContainerHeapAllocator> *)
                                          &local_90);
-                      uVar7 = Physics_GetDetailCollisionContents(XVar10.modelDetailCollision);
-                      local_98 = local_98 | uVar7;
-                      StaticModels_Debug_AddDetailShapeInstanceCount(param_1,uVar6);
+                      uVar5 = Physics_GetDetailCollisionContents
+                                        (detailCollision.modelDetailCollision);
+                      local_98 = local_98 | uVar5;
+                      StaticModels_Debug_AddDetailShapeInstanceCount(staticModelZoneIdx,uVar4);
                     }
-                    lVar19 = lVar19 + 0x1c;
-                    uVar18 = uVar18 - 1;
-                    pSVar14 = local_60;
-                    lVar15 = local_58;
-                    uVar6 = local_98;
-                  } while (uVar18 != 0);
+                    lVar14 = lVar14 + 0x1c;
+                    uVar13 = uVar13 - 1;
+                    pSVar10 = local_60;
+                    lVar11 = local_58;
+                    uVar4 = local_98;
+                  } while (uVar13 != 0);
                 }
                 local_7c = local_7c + 1;
-                uVar9 = (ulonglong)local_7c;
-                pcVar13 = local_50;
-                uVar7 = uVar6;
-              } while (local_7c < (&local_68->numModels)[lVar15 * 2]);
+                uVar6 = (ulonglong)local_7c;
+                pcVar9 = local_50;
+                uVar5 = uVar4;
+              } while (local_7c < (&local_68->numModels)[lVar11 * 2]);
             }
             Sys_ProfEndNamedEvent();
-            if (param_1 != 0) {
+            if (staticModelZoneIdx != 0) {
               DB_UnlockTableForRead();
             }
-            if (s_staticModels_SimulationShapes[param_1] != (hknpShape *)0x0) {
+            if (s_staticModels_SimulationShapes[staticModelZoneIdx] != (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp"
                                  ,0x1eb,ASSERT_TYPE_ASSERT,
@@ -731,11 +739,11 @@ void __cdecl StaticModels_CreateClipmapShapes(uint param_1)
                                 );
             }
             Sys_ProfBeginNamedEvent(0xffffffff,"Make simulation shape");
-            phVar11 = Physics_CreateShapeCompound
-                                ((hkArray<hknpShapeInstance,hkContainerHeapAllocator> *)&local_78);
-            s_staticModels_SimulationShapes[param_1] = phVar11;
+            phVar7 = Physics_CreateShapeCompound
+                               ((hkArray<hknpShapeInstance,hkContainerHeapAllocator> *)&local_78);
+            s_staticModels_SimulationShapes[staticModelZoneIdx] = phVar7;
             Sys_ProfEndNamedEvent();
-            if (s_staticModels_DetailShapes[param_1] != (hknpShape *)0x0) {
+            if (s_staticModels_DetailShapes[staticModelZoneIdx] != (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp"
                                  ,0x1f0,ASSERT_TYPE_ASSERT,
@@ -744,53 +752,53 @@ void __cdecl StaticModels_CreateClipmapShapes(uint param_1)
                                 );
             }
             Sys_ProfBeginNamedEvent(0xffffffff,"Make detail shape");
-            phVar11 = Physics_CreateShapeCompound
-                                ((hkArray<hknpShapeInstance,hkContainerHeapAllocator> *)&local_90);
-            s_staticModels_DetailShapes[param_1] = phVar11;
+            phVar7 = Physics_CreateShapeCompound
+                               ((hkArray<hknpShapeInstance,hkContainerHeapAllocator> *)&local_90);
+            s_staticModels_DetailShapes[staticModelZoneIdx] = phVar7;
             Sys_ProfEndNamedEvent();
-            s_staticModels_ShapeContents[param_1] = uVar6;
-            Core_strcpy(s_staticModels_ShapeNames[param_1],0x40,pcVar13);
+            s_staticModels_ShapeContents[staticModelZoneIdx] = uVar4;
+            Core_strcpy(s_staticModels_ShapeNames[staticModelZoneIdx],0x40,pcVar9);
             Sys_ProfEndNamedEvent();
-            phVar12 = hkMemHeapAllocator();
-            lVar15 = (longlong)(local_88 + -1);
+            phVar8 = hkMemHeapAllocator();
+            lVar11 = (longlong)(local_88 + -1);
             if (-1 < local_88 + -1) {
-              puVar17 = (undefined8 *)(lVar15 * 0x70 + 0x50 + (longlong)local_90);
+              puVar12 = (undefined8 *)(lVar11 * 0x70 + 0x50 + (longlong)local_90);
               do {
-                if ((hkReferencedObject *)*puVar17 != (hkReferencedObject *)0x0) {
-                  hkReferencedObject::removeReference((hkReferencedObject *)*puVar17);
+                if ((hkReferencedObject *)*puVar12 != (hkReferencedObject *)0x0) {
+                  hkReferencedObject::removeReference((hkReferencedObject *)*puVar12);
                 }
-                puVar17 = puVar17 + -0xe;
-                lVar15 = lVar15 + -1;
-              } while (-1 < lVar15);
+                puVar12 = puVar12 + -0xe;
+                lVar11 = lVar11 + -1;
+              } while (-1 < lVar11);
             }
             local_88 = 0;
             if (-1 < (int)local_84) {
-              hkMemoryAllocator::bufFree2(phVar12,local_90,0x70,local_84 & 0x3fffffff);
+              hkMemoryAllocator::bufFree2(phVar8,local_90,0x70,local_84 & 0x3fffffff);
             }
             local_90 = (void *)0x0;
             local_84 = 0x80000000;
-            phVar12 = hkMemHeapAllocator();
-            lVar15 = (longlong)(local_70 + -1);
+            phVar8 = hkMemHeapAllocator();
+            lVar11 = (longlong)(local_70 + -1);
             if (-1 < local_70 + -1) {
-              puVar17 = (undefined8 *)(lVar15 * 0x70 + 0x50 + (longlong)local_78);
+              puVar12 = (undefined8 *)(lVar11 * 0x70 + 0x50 + (longlong)local_78);
               do {
-                if ((hkReferencedObject *)*puVar17 != (hkReferencedObject *)0x0) {
-                  hkReferencedObject::removeReference((hkReferencedObject *)*puVar17);
+                if ((hkReferencedObject *)*puVar12 != (hkReferencedObject *)0x0) {
+                  hkReferencedObject::removeReference((hkReferencedObject *)*puVar12);
                 }
-                puVar17 = puVar17 + -0xe;
-                lVar15 = lVar15 + -1;
-              } while (-1 < lVar15);
+                puVar12 = puVar12 + -0xe;
+                lVar11 = lVar11 + -1;
+              } while (-1 < lVar11);
             }
             local_70 = 0;
             if ((int)local_6c < 0) {
               return;
             }
-            hkMemoryAllocator::bufFree2(phVar12,local_78,0x70,local_6c & 0x3fffffff);
+            hkMemoryAllocator::bufFree2(phVar8,local_78,0x70,local_6c & 0x3fffffff);
             return;
           }
         }
-        lVar19 = lVar19 + -1;
-      } while (uVar6 != 0);
+        lVar14 = lVar14 + -1;
+      } while (uVar4 != 0);
     }
   }
   return;
@@ -803,8 +811,8 @@ void __cdecl StaticModels_CreateClipmapShapes(uint param_1)
 
 hknpShape * __cdecl
 StaticModels_CreateCollisionTileShape
-          (hkArray<StaticModels_HavokShapeInstance,hkContainerHeapAllocator> *param_1,uchar *param_2
-          ,StaticModelCollisionCompressedModelShapeType param_3,char *param_4)
+          (hkArray<StaticModels_HavokShapeInstance,hkContainerHeapAllocator> *instanceArray,
+          uchar *gridId,StaticModelCollisionCompressedModelShapeType shapeType,char *shapeTypeName)
 
 {
   hkMemoryRouter *phVar1;
@@ -812,14 +820,14 @@ StaticModels_CreateCollisionTileShape
   uint uVar3;
   StaticModels_HavokShapeCinfo local_40;
   
-  if (param_1 == (hkArray<StaticModels_HavokShapeInstance,hkContainerHeapAllocator> *)0x0) {
+  if (instanceArray == (hkArray<StaticModels_HavokShapeInstance,hkContainerHeapAllocator> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x202,
                        ASSERT_TYPE_ASSERT,"(instanceArray)","%s");
   }
-  if (*(int *)&param_1->field_0x8 != 0) {
-    if (*(int *)&param_1->field_0x8 < 0x10000) {
-      uVar3 = (uint)param_2[1] * 0x20 + (uint)*param_2;
+  if (*(int *)&instanceArray->field_0x8 != 0) {
+    if (*(int *)&instanceArray->field_0x8 < 0x10000) {
+      uVar3 = (uint)gridId[1] * 0x20 + (uint)*gridId;
       if (0x3ff < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",
@@ -828,10 +836,10 @@ StaticModels_CreateCollisionTileShape
                            "tileIdx doesn\'t index COLLISION_TILE_MAX_TILES\n\t%i not in [0, %i)");
       }
       StaticModels_HavokShapeCinfo::StaticModels_HavokShapeCinfo(&local_40);
-      local_40.m_instances = *(StaticModels_HavokShapeInstance **)param_1;
-      local_40.m_numInstances = *(int *)&param_1->field_0x8;
+      local_40.m_instances = *(StaticModels_HavokShapeInstance **)instanceArray;
+      local_40.m_numInstances = *(int *)&instanceArray->field_0x8;
       local_40.m_tileIdx = uVar3;
-      local_40.m_shapeType = (uchar)param_3;
+      local_40.m_shapeType = (uchar)shapeType;
       uVar3 = Physics_GetThreadId();
       Physics_SetThreadHeapAllocationMapLocal(uVar3);
       phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
@@ -893,7 +901,7 @@ StaticModels_CreateCollisionTileShape
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl StaticModels_CreateCollisionTileShapes(CollisionTile *param_1)
+void __cdecl StaticModels_CreateCollisionTileShapes(CollisionTile *collisionTile)
 
 {
   void *pvVar1;
@@ -905,14 +913,14 @@ void __cdecl StaticModels_CreateCollisionTileShapes(CollisionTile *param_1)
   uint uVar7;
   uint uVar8;
   char *pcVar9;
-  XAssetHeader XVar10;
-  XAssetHeader XVar11;
-  hkMemoryAllocator *phVar12;
-  hknpShape *phVar13;
-  ushort uVar14;
-  uint uVar15;
-  StaticModelCollisionCompressedModelList *pSVar16;
-  uint uVar17;
+  XAssetHeader physicsAsset;
+  XAssetHeader detailCollision;
+  hkMemoryAllocator *phVar10;
+  hknpShape *phVar11;
+  ushort uVar12;
+  uint val;
+  StaticModelCollisionCompressedModelList *pSVar13;
+  uint val_00;
   undefined1 auStackY_158 [32];
   byte local_108;
   byte local_107;
@@ -938,15 +946,15 @@ void __cdecl StaticModels_CreateCollisionTileShapes(CollisionTile *param_1)
   
   local_b8 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_158;
-  pSVar16 = param_1->staticModelCollision;
-  if ((pSVar16 != (StaticModelCollisionCompressedModelList *)0x0) && (pSVar16->numModels != 0)) {
-    local_108 = param_1->gridId[0];
-    local_107 = param_1->gridId[1];
-    local_c8 = pSVar16;
-    local_c0 = param_1;
+  pSVar13 = collisionTile->staticModelCollision;
+  if ((pSVar13 != (StaticModelCollisionCompressedModelList *)0x0) && (pSVar13->numModels != 0)) {
+    local_108 = collisionTile->gridId[0];
+    local_107 = collisionTile->gridId[1];
+    local_c8 = pSVar13;
+    local_c0 = collisionTile;
     pcVar9 = va("StaticModels_CreateCollisionTileShapes-Tile%i-Grid(%i-%i)");
     Sys_ProfBeginNamedEvent(0xffffffff,pcVar9);
-    CL_TransientsCollisionMP_GetZoneName(param_1->index,local_78);
+    CL_TransientsCollisionMP_GetZoneName(collisionTile->index,local_78);
     iVar5 = DB_Zones_GetZoneIndexFromName(local_78);
     local_cc = iVar5;
     DB_LockTableForRead();
@@ -959,35 +967,38 @@ void __cdecl StaticModels_CreateCollisionTileShapes(CollisionTile *param_1)
     local_f8._0_8_ = (void *)0x0;
     local_f8._8_4_ = 0;
     local_f8._12_4_ = 0x80000000;
-    uVar17 = 0;
+    val_00 = 0;
     uVar6 = 0;
-    if (pSVar16->numModels != 0) {
+    if (pSVar13->numModels != 0) {
       do {
         uVar8 = uVar6;
-        pSVar3 = pSVar16->models;
-        XVar10 = (XAssetHeader)pSVar3[uVar17].physicsAsset;
-        XVar11 = (XAssetHeader)pSVar3[uVar17].detailCollision;
-        if ((XVar10.physicsLibrary != (PhysicsLibrary *)0x0) &&
-           (bVar4 = DB_IsXAssetTransient(ASSET_TYPE_PHYSICSASSET,(XVar10.physicsLibrary)->name),
-           bVar4)) {
-          XVar10 = DB_GetXAssetHeaderZoneSpecificNonLocking
-                             (ASSET_TYPE_PHYSICSASSET,(XVar10.physicsLibrary)->name,iVar5);
-        }
-        if ((XVar11.physicsLibrary != (PhysicsLibrary *)0x0) &&
+        pSVar3 = pSVar13->models;
+        physicsAsset = (XAssetHeader)pSVar3[val_00].physicsAsset;
+        detailCollision = (XAssetHeader)pSVar3[val_00].detailCollision;
+        if ((physicsAsset.physicsLibrary != (PhysicsLibrary *)0x0) &&
            (bVar4 = DB_IsXAssetTransient
-                              (ASSET_TYPE_XMODEL_DETAIL_COLLISION,(XVar11.physicsLibrary)->name),
-           bVar4)) {
-          XVar11 = DB_GetXAssetHeaderZoneSpecificNonLocking
-                             (ASSET_TYPE_XMODEL_DETAIL_COLLISION,(XVar11.physicsLibrary)->name,iVar5
-                             );
+                              (ASSET_TYPE_PHYSICSASSET,(physicsAsset.physicsLibrary)->name), bVar4))
+        {
+          physicsAsset = DB_GetXAssetHeaderZoneSpecificNonLocking
+                                   (ASSET_TYPE_PHYSICSASSET,(physicsAsset.physicsLibrary)->name,
+                                    iVar5);
         }
-        uVar6 = pSVar3[uVar17].numInstances;
-        uVar15 = 0;
+        if ((detailCollision.physicsLibrary != (PhysicsLibrary *)0x0) &&
+           (bVar4 = DB_IsXAssetTransient
+                              (ASSET_TYPE_XMODEL_DETAIL_COLLISION,
+                               (detailCollision.physicsLibrary)->name), bVar4)) {
+          detailCollision =
+               DB_GetXAssetHeaderZoneSpecificNonLocking
+                         (ASSET_TYPE_XMODEL_DETAIL_COLLISION,(detailCollision.physicsLibrary)->name,
+                          iVar5);
+        }
+        uVar6 = pSVar3[val_00].numInstances;
+        val = 0;
         local_100 = uVar6;
         if (uVar6 != 0) {
           do {
-            if (XVar10.physicsLibrary != (PhysicsLibrary *)0x0) {
-              uVar7 = Physics_GetPhysicsAssetBodyCount(XVar10.physicsAsset);
+            if (physicsAsset.physicsLibrary != (PhysicsLibrary *)0x0) {
+              uVar7 = Physics_GetPhysicsAssetBodyCount(physicsAsset.physicsAsset);
               if (1 < uVar7) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp"
@@ -996,9 +1007,9 @@ void __cdecl StaticModels_CreateCollisionTileShapes(CollisionTile *param_1)
               }
               uVar6 = local_100;
               if (uVar7 == 1) {
-                phVar12 = hkMemHeapAllocator();
+                phVar10 = hkMemHeapAllocator();
                 if (local_e8._8_4_ == (local_e8._12_4_ & 0x3fffffff)) {
-                  hkArrayUtil::_reserveMore(phVar12,&local_e8,4);
+                  hkArrayUtil::_reserveMore(phVar10,&local_e8,4);
                 }
                 pvVar1 = (void *)(local_e8._0_8_ + (longlong)(int)local_e8._8_4_ * 4);
                 local_d8 = 0;
@@ -1014,32 +1025,32 @@ void __cdecl StaticModels_CreateCollisionTileShapes(CollisionTile *param_1)
                 } while (local_d8 < 1);
                 puVar2 = (ushort *)(local_e8._0_8_ + (longlong)(int)local_e8._8_4_ * 4);
                 local_e8._8_4_ = local_e8._8_4_ + 1;
-                uVar14 = *puVar2 & 0xbfff;
-                *puVar2 = uVar14;
-                if (0xffff < uVar17) {
+                uVar12 = *puVar2 & 0xbfff;
+                *puVar2 = uVar12;
+                if (0xffff < val_00) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",
                                      0x181,ASSERT_TYPE_ASSERT,"",
                                      "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
                 }
-                *puVar2 = (uVar14 ^ (ushort)uVar17) & 0x3fff ^ uVar14;
-                if (0xffff < uVar15) {
+                *puVar2 = (uVar12 ^ (ushort)val_00) & 0x3fff ^ uVar12;
+                if (0xffff < val) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",
                                      0x181,ASSERT_TYPE_ASSERT,"",
                                      "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
                 }
-                puVar2[1] = (ushort)uVar15;
-                uVar8 = Physics_GetPhysicsAssetContents(XVar10.physicsAsset);
+                puVar2[1] = (ushort)val;
+                uVar8 = Physics_GetPhysicsAssetContents(physicsAsset.physicsAsset);
                 uVar8 = local_104 | uVar8;
                 local_104 = uVar8;
                 StaticModels_Debug_AddTileSimulationShapeInstanceCount(&local_108,1);
                 uVar6 = local_100;
               }
             }
-            if (XVar11.physicsLibrary == (PhysicsLibrary *)0x0) {
-              if (XVar10.physicsLibrary != (PhysicsLibrary *)0x0) {
-                uVar7 = Physics_GetPhysicsAssetBodyCount(XVar10.physicsAsset);
+            if (detailCollision.physicsLibrary == (PhysicsLibrary *)0x0) {
+              if (physicsAsset.physicsLibrary != (PhysicsLibrary *)0x0) {
+                uVar7 = Physics_GetPhysicsAssetBodyCount(physicsAsset.physicsAsset);
                 if (1 < uVar7) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp"
@@ -1048,9 +1059,9 @@ void __cdecl StaticModels_CreateCollisionTileShapes(CollisionTile *param_1)
                 }
                 uVar6 = local_100;
                 if (uVar7 == 1) {
-                  phVar12 = hkMemHeapAllocator();
+                  phVar10 = hkMemHeapAllocator();
                   if (local_f8._8_4_ == (local_f8._12_4_ & 0x3fffffff)) {
-                    hkArrayUtil::_reserveMore(phVar12,&local_f8,4);
+                    hkArrayUtil::_reserveMore(phVar10,&local_f8,4);
                   }
                   pvVar1 = (void *)(local_f8._0_8_ + (longlong)(int)local_f8._8_4_ * 4);
                   local_d0 = 0;
@@ -1067,18 +1078,18 @@ void __cdecl StaticModels_CreateCollisionTileShapes(CollisionTile *param_1)
                   puVar2 = (ushort *)(local_f8._0_8_ + (longlong)(int)local_f8._8_4_ * 4);
                   local_f8._8_4_ = local_f8._8_4_ + 1;
                   *puVar2 = *puVar2 & 0xbfff;
-                  uVar14 = truncate_cast<unsigned_short,unsigned_int>(uVar17);
+                  uVar12 = truncate_cast<unsigned_short,unsigned_int>(val_00);
                   *puVar2 = *puVar2 & 0xc000;
-                  *puVar2 = *puVar2 | uVar14 & 0x3fff;
-                  uVar14 = truncate_cast<unsigned_short,unsigned_int>(uVar15);
-                  puVar2[1] = uVar14;
-                  uVar8 = Physics_GetPhysicsAssetContents(XVar10.physicsAsset);
+                  *puVar2 = *puVar2 | uVar12 & 0x3fff;
+                  uVar12 = truncate_cast<unsigned_short,unsigned_int>(val);
+                  puVar2[1] = uVar12;
+                  uVar8 = Physics_GetPhysicsAssetContents(physicsAsset.physicsAsset);
                   goto LAB_141716b32;
                 }
               }
             }
             else {
-              uVar7 = Physics_GetDetailCollisionShapeCount(XVar11.modelDetailCollision);
+              uVar7 = Physics_GetDetailCollisionShapeCount(detailCollision.modelDetailCollision);
               if (1 < uVar7) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp"
@@ -1087,9 +1098,9 @@ void __cdecl StaticModels_CreateCollisionTileShapes(CollisionTile *param_1)
               }
               uVar6 = local_100;
               if (uVar7 == 1) {
-                phVar12 = hkMemHeapAllocator();
+                phVar10 = hkMemHeapAllocator();
                 if (local_f8._8_4_ == (local_f8._12_4_ & 0x3fffffff)) {
-                  hkArrayUtil::_reserveMore(phVar12,&local_f8,4);
+                  hkArrayUtil::_reserveMore(phVar10,&local_f8,4);
                 }
                 pvVar1 = (void *)(local_f8._0_8_ + (longlong)(int)local_f8._8_4_ * 4);
                 local_d4 = 0;
@@ -1105,23 +1116,23 @@ void __cdecl StaticModels_CreateCollisionTileShapes(CollisionTile *param_1)
                 } while (local_d4 < 1);
                 puVar2 = (ushort *)(local_f8._0_8_ + (longlong)(int)local_f8._8_4_ * 4);
                 local_f8._8_4_ = local_f8._8_4_ + 1;
-                uVar14 = *puVar2 | 0x4000;
-                *puVar2 = uVar14;
-                if (0xffff < uVar17) {
+                uVar12 = *puVar2 | 0x4000;
+                *puVar2 = uVar12;
+                if (0xffff < val_00) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",
                                      0x181,ASSERT_TYPE_ASSERT,"",
                                      "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
                 }
-                *puVar2 = ((ushort)uVar17 ^ uVar14) & 0x3fff ^ uVar14;
-                if (0xffff < uVar15) {
+                *puVar2 = ((ushort)val_00 ^ uVar12) & 0x3fff ^ uVar12;
+                if (0xffff < val) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",
                                      0x181,ASSERT_TYPE_ASSERT,"",
                                      "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
                 }
-                puVar2[1] = (ushort)uVar15;
-                uVar8 = Physics_GetDetailCollisionContents(XVar11.modelDetailCollision);
+                puVar2[1] = (ushort)val;
+                uVar8 = Physics_GetDetailCollisionContents(detailCollision.modelDetailCollision);
 LAB_141716b32:
                 uVar8 = local_104 | uVar8;
                 local_104 = uVar8;
@@ -1129,14 +1140,14 @@ LAB_141716b32:
                 uVar6 = local_100;
               }
             }
-            uVar15 = uVar15 + 1;
+            val = val + 1;
             iVar5 = local_cc;
-          } while (uVar15 < uVar6);
+          } while (val < uVar6);
         }
-        uVar17 = uVar17 + 1;
-        pSVar16 = local_c8;
+        val_00 = val_00 + 1;
+        pSVar13 = local_c8;
         uVar6 = uVar8;
-      } while (uVar17 < local_c8->numModels);
+      } while (val_00 < local_c8->numModels);
     }
     Sys_ProfEndNamedEvent();
     DB_UnlockTableForRead();
@@ -1149,10 +1160,10 @@ LAB_141716b32:
                         );
     }
     Sys_ProfBeginNamedEvent(0xffffffff,"Make simulation shape");
-    phVar13 = StaticModels_CreateCollisionTileShape
+    phVar11 = StaticModels_CreateCollisionTileShape
                         (&local_e8,&local_108,
                          STATICMODEL_COLLISION_COMPRESSEDMODEL_SHAPETYPE_SIMULATION,"Sim");
-    s_staticModels_TileSimulationShapes[local_108][local_107] = phVar13;
+    s_staticModels_TileSimulationShapes[local_108][local_107] = phVar11;
     Sys_ProfEndNamedEvent();
     if (s_staticModels_TileDetailShapes[local_108][local_107] != (hknpShape *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1163,26 +1174,26 @@ LAB_141716b32:
                         );
     }
     Sys_ProfBeginNamedEvent(0xffffffff,"Make detail shape");
-    phVar13 = StaticModels_CreateCollisionTileShape
+    phVar11 = StaticModels_CreateCollisionTileShape
                         (&local_f8,&local_108,STATICMODEL_COLLISION_COMPRESSEDMODEL_SHAPETYPE_DETAIL
                          ,"Detail");
-    s_staticModels_TileDetailShapes[local_108][local_107] = phVar13;
+    s_staticModels_TileDetailShapes[local_108][local_107] = phVar11;
     Sys_ProfEndNamedEvent();
     s_staticModels_TileShapeContents[local_108][local_107] = uVar8;
     pcVar9 = va("Tile %i %i");
     Core_strcpy(s_staticModels_TileShapeNames[local_108][local_107],0x40,pcVar9);
     Sys_ProfEndNamedEvent();
-    phVar12 = hkMemHeapAllocator();
+    phVar10 = hkMemHeapAllocator();
     local_f8._8_4_ = 0;
     if (-1 < (int)local_f8._12_4_) {
-      hkMemoryAllocator::bufFree2(phVar12,(void *)local_f8._0_8_,4,local_f8._12_4_ & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar10,(void *)local_f8._0_8_,4,local_f8._12_4_ & 0x3fffffff);
     }
     local_f8._0_8_ = 0;
     local_f8._12_4_ = 0x80000000;
-    phVar12 = hkMemHeapAllocator();
+    phVar10 = hkMemHeapAllocator();
     local_e8._8_4_ = 0;
     if (-1 < (int)local_e8._12_4_) {
-      hkMemoryAllocator::bufFree2(phVar12,(void *)local_e8._0_8_,4,local_e8._12_4_ & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar10,(void *)local_e8._0_8_,4,local_e8._12_4_ & 0x3fffffff);
     }
   }
   return;
@@ -1193,13 +1204,13 @@ LAB_141716b32:
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl StaticModels_DestroyClipmapShapes(uint param_1)
+void __cdecl StaticModels_DestroyClipmapShapes(uint staticModelZoneIdx)
 
 {
   char (*pacVar1) [64];
   
-  pacVar1 = s_staticModels_ShapeNames + param_1;
-  s_staticModels_ShapeContents[param_1] = 0;
+  pacVar1 = s_staticModels_ShapeNames + staticModelZoneIdx;
+  s_staticModels_ShapeContents[staticModelZoneIdx] = 0;
   *(char *)((longlong)pacVar1 + 0) = '\0';
   *(char *)((longlong)pacVar1 + 1) = '\0';
   *(char *)((longlong)pacVar1 + 2) = '\0';
@@ -1208,7 +1219,7 @@ void __cdecl StaticModels_DestroyClipmapShapes(uint param_1)
   *(char *)((longlong)pacVar1 + 5) = '\0';
   *(char *)((longlong)pacVar1 + 6) = '\0';
   *(char *)((longlong)pacVar1 + 7) = '\0';
-  pacVar1 = s_staticModels_ShapeNames + param_1;
+  pacVar1 = s_staticModels_ShapeNames + staticModelZoneIdx;
   *(char *)((longlong)pacVar1 + 8) = '\0';
   *(char *)((longlong)pacVar1 + 9) = '\0';
   *(char *)((longlong)pacVar1 + 10) = '\0';
@@ -1217,7 +1228,7 @@ void __cdecl StaticModels_DestroyClipmapShapes(uint param_1)
   *(char *)((longlong)pacVar1 + 0xd) = '\0';
   *(char *)((longlong)pacVar1 + 0xe) = '\0';
   *(char *)((longlong)pacVar1 + 0xf) = '\0';
-  pacVar1 = s_staticModels_ShapeNames + param_1;
+  pacVar1 = s_staticModels_ShapeNames + staticModelZoneIdx;
   *(char *)((longlong)pacVar1 + 0x10) = '\0';
   *(char *)((longlong)pacVar1 + 0x11) = '\0';
   *(char *)((longlong)pacVar1 + 0x12) = '\0';
@@ -1226,7 +1237,7 @@ void __cdecl StaticModels_DestroyClipmapShapes(uint param_1)
   *(char *)((longlong)pacVar1 + 0x15) = '\0';
   *(char *)((longlong)pacVar1 + 0x16) = '\0';
   *(char *)((longlong)pacVar1 + 0x17) = '\0';
-  pacVar1 = s_staticModels_ShapeNames + param_1;
+  pacVar1 = s_staticModels_ShapeNames + staticModelZoneIdx;
   *(char *)((longlong)pacVar1 + 0x18) = '\0';
   *(char *)((longlong)pacVar1 + 0x19) = '\0';
   *(char *)((longlong)pacVar1 + 0x1a) = '\0';
@@ -1235,7 +1246,7 @@ void __cdecl StaticModels_DestroyClipmapShapes(uint param_1)
   *(char *)((longlong)pacVar1 + 0x1d) = '\0';
   *(char *)((longlong)pacVar1 + 0x1e) = '\0';
   *(char *)((longlong)pacVar1 + 0x1f) = '\0';
-  pacVar1 = s_staticModels_ShapeNames + param_1;
+  pacVar1 = s_staticModels_ShapeNames + staticModelZoneIdx;
   *(char *)((longlong)pacVar1 + 0x20) = '\0';
   *(char *)((longlong)pacVar1 + 0x21) = '\0';
   *(char *)((longlong)pacVar1 + 0x22) = '\0';
@@ -1244,7 +1255,7 @@ void __cdecl StaticModels_DestroyClipmapShapes(uint param_1)
   *(char *)((longlong)pacVar1 + 0x25) = '\0';
   *(char *)((longlong)pacVar1 + 0x26) = '\0';
   *(char *)((longlong)pacVar1 + 0x27) = '\0';
-  pacVar1 = s_staticModels_ShapeNames + param_1;
+  pacVar1 = s_staticModels_ShapeNames + staticModelZoneIdx;
   *(char *)((longlong)pacVar1 + 0x28) = '\0';
   *(char *)((longlong)pacVar1 + 0x29) = '\0';
   *(char *)((longlong)pacVar1 + 0x2a) = '\0';
@@ -1253,7 +1264,7 @@ void __cdecl StaticModels_DestroyClipmapShapes(uint param_1)
   *(char *)((longlong)pacVar1 + 0x2d) = '\0';
   *(char *)((longlong)pacVar1 + 0x2e) = '\0';
   *(char *)((longlong)pacVar1 + 0x2f) = '\0';
-  pacVar1 = s_staticModels_ShapeNames + param_1;
+  pacVar1 = s_staticModels_ShapeNames + staticModelZoneIdx;
   *(char *)((longlong)pacVar1 + 0x30) = '\0';
   *(char *)((longlong)pacVar1 + 0x31) = '\0';
   *(char *)((longlong)pacVar1 + 0x32) = '\0';
@@ -1262,7 +1273,7 @@ void __cdecl StaticModels_DestroyClipmapShapes(uint param_1)
   *(char *)((longlong)pacVar1 + 0x35) = '\0';
   *(char *)((longlong)pacVar1 + 0x36) = '\0';
   *(char *)((longlong)pacVar1 + 0x37) = '\0';
-  pacVar1 = s_staticModels_ShapeNames + param_1;
+  pacVar1 = s_staticModels_ShapeNames + staticModelZoneIdx;
   *(char *)((longlong)pacVar1 + 0x38) = '\0';
   *(char *)((longlong)pacVar1 + 0x39) = '\0';
   *(char *)((longlong)pacVar1 + 0x3a) = '\0';
@@ -1272,17 +1283,19 @@ void __cdecl StaticModels_DestroyClipmapShapes(uint param_1)
   *(char *)((longlong)pacVar1 + 0x3e) = '\0';
   *(char *)((longlong)pacVar1 + 0x3f) = '\0';
   Sys_ProfBeginNamedEvent(0xffffffff,"Release Detail shape");
-  if (s_staticModels_DetailShapes[param_1] != (hknpShape *)0x0) {
-    StaticModels_Debug_ResetSimulationShapeInstanceCount(param_1);
-    Physics_ReleaseShape(PHYSICS_WORLD_ID_INVALID,s_staticModels_DetailShapes[param_1],true);
-    s_staticModels_DetailShapes[param_1] = (hknpShape *)0x0;
+  if (s_staticModels_DetailShapes[staticModelZoneIdx] != (hknpShape *)0x0) {
+    StaticModels_Debug_ResetSimulationShapeInstanceCount(staticModelZoneIdx);
+    Physics_ReleaseShape
+              (PHYSICS_WORLD_ID_INVALID,s_staticModels_DetailShapes[staticModelZoneIdx],true);
+    s_staticModels_DetailShapes[staticModelZoneIdx] = (hknpShape *)0x0;
   }
   Sys_ProfEndNamedEvent();
   Sys_ProfBeginNamedEvent(0xffffffff,"Release Simulation shape");
-  if (s_staticModels_SimulationShapes[param_1] != (hknpShape *)0x0) {
-    StaticModels_Debug_ResetDetailShapeInstanceCount(param_1);
-    Physics_ReleaseShape(PHYSICS_WORLD_ID_INVALID,s_staticModels_SimulationShapes[param_1],true);
-    s_staticModels_SimulationShapes[param_1] = (hknpShape *)0x0;
+  if (s_staticModels_SimulationShapes[staticModelZoneIdx] != (hknpShape *)0x0) {
+    StaticModels_Debug_ResetDetailShapeInstanceCount(staticModelZoneIdx);
+    Physics_ReleaseShape
+              (PHYSICS_WORLD_ID_INVALID,s_staticModels_SimulationShapes[staticModelZoneIdx],true);
+    s_staticModels_SimulationShapes[staticModelZoneIdx] = (hknpShape *)0x0;
   }
   Sys_ProfEndNamedEvent();
   return;
@@ -1293,37 +1306,37 @@ void __cdecl StaticModels_DestroyClipmapShapes(uint param_1)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl StaticModels_DestroyCollisionTileShapes(CollisionTile *param_1)
+void __cdecl StaticModels_DestroyCollisionTileShapes(CollisionTile *collisionTile)
 
 {
-  uint uVar1;
+  uint threadId;
   byte local_res8;
   byte local_res9;
   
-  local_res8 = param_1->gridId[0];
-  local_res9 = param_1->gridId[1];
-  uVar1 = Physics_GetThreadId();
+  local_res8 = collisionTile->gridId[0];
+  local_res9 = collisionTile->gridId[1];
+  threadId = Physics_GetThreadId();
   s_staticModels_TileShapeContents[local_res8][local_res9] = 0;
   s_staticModels_TileShapeNames[local_res8][local_res9][0] = '\0';
   Sys_ProfBeginNamedEvent(0xffffffff,"Release Detail shape");
   if (s_staticModels_TileDetailShapes[local_res8][local_res9] != (hknpShape *)0x0) {
     StaticModels_Debug_ResetTileSimulationShapeInstanceCount(&local_res8);
-    Physics_SetThreadHeapAllocationMapLocal(uVar1);
+    Physics_SetThreadHeapAllocationMapLocal(threadId);
     Physics_ReleaseShape
               (PHYSICS_WORLD_ID_INVALID,s_staticModels_TileDetailShapes[local_res8][local_res9],true
               );
-    Physics_SetThreadHeapAllocationGeneral(uVar1);
+    Physics_SetThreadHeapAllocationGeneral(threadId);
     s_staticModels_TileDetailShapes[local_res8][local_res9] = (hknpShape *)0x0;
   }
   Sys_ProfEndNamedEvent();
   Sys_ProfBeginNamedEvent(0xffffffff,"Release Simulation shape");
   if (s_staticModels_TileSimulationShapes[local_res8][local_res9] != (hknpShape *)0x0) {
     StaticModels_Debug_ResetTileDetailShapeInstanceCount(&local_res8);
-    Physics_SetThreadHeapAllocationMapLocal(uVar1);
+    Physics_SetThreadHeapAllocationMapLocal(threadId);
     Physics_ReleaseShape
               (PHYSICS_WORLD_ID_INVALID,s_staticModels_TileSimulationShapes[local_res8][local_res9],
                true);
-    Physics_SetThreadHeapAllocationGeneral(uVar1);
+    Physics_SetThreadHeapAllocationGeneral(threadId);
     s_staticModels_TileSimulationShapes[local_res8][local_res9] = (hknpShape *)0x0;
   }
   Sys_ProfEndNamedEvent();
@@ -1337,20 +1350,21 @@ void __cdecl StaticModels_DestroyCollisionTileShapes(CollisionTile *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl StaticModels_InstantiateCollisionForClipmapZone(Physics_WorldId param_1,uint param_2)
+void __cdecl
+StaticModels_InstantiateCollisionForClipmapZone(Physics_WorldId worldId,uint staticModelZoneIdx)
 
 {
   bool bVar1;
-  ushort uVar2;
-  int iVar3;
-  uint uVar4;
-  hknpShape *phVar5;
+  ushort id;
+  int ref;
+  uint uVar2;
+  hknpShape *shape;
   undefined1 auStackY_198 [32];
   char local_138 [256];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_198;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x340,
                        ASSERT_TYPE_ASSERT,
@@ -1359,26 +1373,25 @@ void __cdecl StaticModels_InstantiateCollisionForClipmapZone(Physics_WorldId par
                        "worldId not in [PHYSICS_WORLD_ID_FIRST, PHYSICS_WORLD_ID_LAST]\n\t%i not in [%i, %i]"
                       );
   }
-  if (param_2 < 0x20) {
-    bVar1 = Physics_IsDetailWorld(param_1);
-    if (s_staticModels_PhysicsInstances[param_2][(int)param_1] == 0xffffffff) {
+  if (staticModelZoneIdx < 0x20) {
+    bVar1 = Physics_IsDetailWorld(worldId);
+    if (s_staticModels_PhysicsInstances[staticModelZoneIdx][(int)worldId] == 0xffffffff) {
       if (bVar1) {
-        phVar5 = s_staticModels_DetailShapes[param_2];
+        shape = s_staticModels_DetailShapes[staticModelZoneIdx];
       }
       else {
-        phVar5 = s_staticModels_SimulationShapes[param_2];
+        shape = s_staticModels_SimulationShapes[staticModelZoneIdx];
       }
-      if (phVar5 != (hknpShape *)0x0) {
-        DB_Transients_GetSPTransientName(param_2);
+      if (shape != (hknpShape *)0x0) {
+        DB_Transients_GetSPTransientName(staticModelZoneIdx);
         Com_sprintf(local_138,0x100,"staticmodel-zone%d-%s");
-        uVar2 = truncate_cast<unsigned_short,unsigned_int>(param_2);
-        iVar3 = Physics_MakeRef(Physics_RefSystem_WorldGeo,Physics_RelationshipSystem_None,'\x01',
-                                uVar2);
-        uVar4 = Physics_InstantiateStaticBody
-                          (param_1,phVar5,iVar3,local_138,(char *)0x0,
-                           s_staticModels_ShapeContents[param_2],&vec3_origin,&quat_identity,true,
-                           true,false);
-        s_staticModels_PhysicsInstances[param_2][(int)param_1] = uVar4;
+        id = truncate_cast<unsigned_short,unsigned_int>(staticModelZoneIdx);
+        ref = Physics_MakeRef(Physics_RefSystem_WorldGeo,Physics_RelationshipSystem_None,'\x01',id);
+        uVar2 = Physics_InstantiateStaticBody
+                          (worldId,shape,ref,local_138,(char *)0x0,
+                           s_staticModels_ShapeContents[staticModelZoneIdx],&vec3_origin,
+                           &quat_identity,true,true,false);
+        s_staticModels_PhysicsInstances[staticModelZoneIdx][(int)worldId] = uVar2;
       }
     }
     return;
@@ -1399,22 +1412,23 @@ void __cdecl StaticModels_InstantiateCollisionForClipmapZone(Physics_WorldId par
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-StaticModels_InstantiateCollisionForCollisionTile(Physics_WorldId param_1,CollisionTile *param_2)
+StaticModels_InstantiateCollisionForCollisionTile
+          (Physics_WorldId worldId,CollisionTile *collisionTile)
 
 {
   byte bVar1;
   byte bVar2;
   bool bVar3;
-  ushort uVar4;
-  int iVar5;
-  hknpShape *phVar6;
-  uint uVar7;
+  ushort id;
+  int ref;
+  hknpShape *shape;
+  uint uVar4;
   undefined1 auStackY_198 [32];
   char local_138 [256];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_198;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x365,
                        ASSERT_TYPE_ASSERT,
@@ -1423,12 +1437,12 @@ StaticModels_InstantiateCollisionForCollisionTile(Physics_WorldId param_1,Collis
                        "worldId not in [PHYSICS_WORLD_ID_FIRST, PHYSICS_WORLD_ID_LAST]\n\t%i not in [%i, %i]"
                       );
   }
-  if (param_2 == (CollisionTile *)0x0) {
+  if (collisionTile == (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x366,
                        ASSERT_TYPE_ASSERT,"( collisionTile ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (0x1f < param_2->gridId[0]) {
+  if (0x1f < collisionTile->gridId[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x36a,
                        ASSERT_TYPE_ASSERT,
@@ -1436,20 +1450,20 @@ StaticModels_InstantiateCollisionForCollisionTile(Physics_WorldId param_1,Collis
                        "gridId[0] doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2->gridId[1] < 0x20) {
-    bVar3 = Physics_IsDetailWorld(param_1);
-    bVar1 = param_2->gridId[0];
-    bVar2 = param_2->gridId[1];
-    if (s_staticModels_TilePhysicsInstances[bVar1][bVar2][(int)param_1] == 0xffffffff) {
+  if (collisionTile->gridId[1] < 0x20) {
+    bVar3 = Physics_IsDetailWorld(worldId);
+    bVar1 = collisionTile->gridId[0];
+    bVar2 = collisionTile->gridId[1];
+    if (s_staticModels_TilePhysicsInstances[bVar1][bVar2][(int)worldId] == 0xffffffff) {
       if (bVar3) {
-        phVar6 = s_staticModels_TileDetailShapes[bVar1][bVar2];
+        shape = s_staticModels_TileDetailShapes[bVar1][bVar2];
       }
       else {
-        phVar6 = s_staticModels_TileSimulationShapes[bVar1][bVar2];
+        shape = s_staticModels_TileSimulationShapes[bVar1][bVar2];
       }
-      if (phVar6 != (hknpShape *)0x0) {
-        uVar7 = (uint)bVar2 * 0x20 + (uint)bVar1;
-        if (0x3ff < uVar7) {
+      if (shape != (hknpShape *)0x0) {
+        uVar4 = (uint)bVar2 * 0x20 + (uint)bVar1;
+        if (0x3ff < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",
                              0x37f,ASSERT_TYPE_ASSERT,
@@ -1458,15 +1472,15 @@ StaticModels_InstantiateCollisionForCollisionTile(Physics_WorldId param_1,Collis
           ;
         }
         Com_sprintf(local_138,0x100,"staticmodel-tile%d-grid%d,%d");
-        uVar4 = truncate_cast<unsigned_short,unsigned_int>(uVar7 + 0x20);
-        iVar5 = Physics_MakeRef(Physics_RefSystem_WorldGeo,Physics_RelationshipSystem_None,'\x01',
-                                uVar4);
-        uVar7 = Physics_InstantiateStaticBody
-                          (param_1,phVar6,iVar5,local_138,(char *)0x0,
-                           s_staticModels_TileShapeContents[param_2->gridId[0]][param_2->gridId[1]],
-                           &param_2->origin,&quat_identity,true,true,false);
-        s_staticModels_TilePhysicsInstances[param_2->gridId[0]][param_2->gridId[1]][(int)param_1] =
-             uVar7;
+        id = truncate_cast<unsigned_short,unsigned_int>(uVar4 + 0x20);
+        ref = Physics_MakeRef(Physics_RefSystem_WorldGeo,Physics_RelationshipSystem_None,'\x01',id);
+        uVar4 = Physics_InstantiateStaticBody
+                          (worldId,shape,ref,local_138,(char *)0x0,
+                           s_staticModels_TileShapeContents[collisionTile->gridId[0]]
+                           [collisionTile->gridId[1]],&collisionTile->origin,&quat_identity,true,
+                           true,false);
+        s_staticModels_TilePhysicsInstances[collisionTile->gridId[0]][collisionTile->gridId[1]]
+        [(int)worldId] = uVar4;
       }
     }
     return;
@@ -1483,10 +1497,11 @@ StaticModels_InstantiateCollisionForCollisionTile(Physics_WorldId param_1,Collis
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl StaticModels_ShutdownCollisionForClipmapZone(Physics_WorldId param_1,uint param_2)
+void __cdecl
+StaticModels_ShutdownCollisionForClipmapZone(Physics_WorldId worldId,uint staticModelZoneIdx)
 
 {
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x394,
                        ASSERT_TYPE_ASSERT,
@@ -1495,7 +1510,7 @@ void __cdecl StaticModels_ShutdownCollisionForClipmapZone(Physics_WorldId param_
                        "worldId not in [PHYSICS_WORLD_ID_FIRST, PHYSICS_WORLD_ID_LAST]\n\t%i not in [%i, %i]"
                       );
   }
-  if (0x1f < param_2) {
+  if (0x1f < staticModelZoneIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x395,
                        ASSERT_TYPE_ASSERT,
@@ -1503,9 +1518,10 @@ void __cdecl StaticModels_ShutdownCollisionForClipmapZone(Physics_WorldId param_
                        "staticModelZoneIdx doesn\'t index STATICMODELS_MAX_ZONES\n\t%i not in [0, %i)"
                       );
   }
-  if (s_staticModels_PhysicsInstances[param_2][(int)param_1] != 0xffffffff) {
-    Physics_DestroyInstance(param_1,s_staticModels_PhysicsInstances[param_2][(int)param_1],false);
-    s_staticModels_PhysicsInstances[param_2][(int)param_1] = 0xffffffff;
+  if (s_staticModels_PhysicsInstances[staticModelZoneIdx][(int)worldId] != 0xffffffff) {
+    Physics_DestroyInstance
+              (worldId,s_staticModels_PhysicsInstances[staticModelZoneIdx][(int)worldId],false);
+    s_staticModels_PhysicsInstances[staticModelZoneIdx][(int)worldId] = 0xffffffff;
   }
   return;
 }
@@ -1516,12 +1532,12 @@ void __cdecl StaticModels_ShutdownCollisionForClipmapZone(Physics_WorldId param_
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-StaticModels_ShutdownCollisionForCollisionTile(Physics_WorldId param_1,CollisionTile *param_2)
+StaticModels_ShutdownCollisionForCollisionTile(Physics_WorldId worldId,CollisionTile *collisionTile)
 
 {
-  uint uVar1;
+  uint instanceId;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x3a6,
                        ASSERT_TYPE_ASSERT,
@@ -1530,12 +1546,12 @@ StaticModels_ShutdownCollisionForCollisionTile(Physics_WorldId param_1,Collision
                        "worldId not in [PHYSICS_WORLD_ID_FIRST, PHYSICS_WORLD_ID_LAST]\n\t%i not in [%i, %i]"
                       );
   }
-  if (param_2 == (CollisionTile *)0x0) {
+  if (collisionTile == (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x3a8,
                        ASSERT_TYPE_ASSERT,"( collisionTile ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (0x1f < param_2->gridId[0]) {
+  if (0x1f < collisionTile->gridId[0]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x3ac,
                        ASSERT_TYPE_ASSERT,
@@ -1543,7 +1559,7 @@ StaticModels_ShutdownCollisionForCollisionTile(Physics_WorldId param_1,Collision
                        "gridId[0] doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                       );
   }
-  if (0x1f < param_2->gridId[1]) {
+  if (0x1f < collisionTile->gridId[1]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x3ad,
                        ASSERT_TYPE_ASSERT,
@@ -1551,11 +1567,12 @@ StaticModels_ShutdownCollisionForCollisionTile(Physics_WorldId param_1,Collision
                        "gridId[1] doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = s_staticModels_TilePhysicsInstances[param_2->gridId[0]][param_2->gridId[1]][(int)param_1];
-  if (uVar1 != 0xffffffff) {
-    Physics_DestroyInstance(param_1,uVar1,false);
-    s_staticModels_TilePhysicsInstances[param_2->gridId[0]][param_2->gridId[1]][(int)param_1] =
-         0xffffffff;
+  instanceId = s_staticModels_TilePhysicsInstances[collisionTile->gridId[0]]
+               [collisionTile->gridId[1]][(int)worldId];
+  if (instanceId != 0xffffffff) {
+    Physics_DestroyInstance(worldId,instanceId,false);
+    s_staticModels_TilePhysicsInstances[collisionTile->gridId[0]][collisionTile->gridId[1]]
+    [(int)worldId] = 0xffffffff;
   }
   return;
 }
@@ -1564,10 +1581,10 @@ StaticModels_ShutdownCollisionForCollisionTile(Physics_WorldId param_1,Collision
 // 14171A500  StaticModels_SetNumTilesToExpect  (staticmodels/staticmodels.cpp:957)
 // global s_staticModels_NumTilesToExpect 14eb1b8e0 HighGlobal uint (4)
 
-void __cdecl StaticModels_SetNumTilesToExpect(uint param_1)
+void __cdecl StaticModels_SetNumTilesToExpect(uint numTiles)
 
 {
-  s_staticModels_NumTilesToExpect = param_1;
+  s_staticModels_NumTilesToExpect = numTiles;
   return;
 }
 
@@ -1597,7 +1614,7 @@ hkArray<StaticModels_HavokShapeInstance,hkContainerHeapAllocator>::
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl StaticModels_InstantiateCollision(Physics_WorldId param_1)
+void __cdecl StaticModels_InstantiateCollision(Physics_WorldId worldId)
 
 {
   uint uVar1;
@@ -1609,7 +1626,7 @@ void __cdecl StaticModels_InstantiateCollision(Physics_WorldId param_1)
   uVar4 = 0;
   uVar5 = uVar4;
   do {
-    StaticModels_InstantiateCollisionForClipmapZone(param_1,(uint)uVar5);
+    StaticModels_InstantiateCollisionForClipmapZone(worldId,(uint)uVar5);
     uVar1 = (uint)uVar5 + 1;
     uVar5 = (ulonglong)uVar1;
   } while (uVar1 < 0x20);
@@ -1626,15 +1643,15 @@ void __cdecl StaticModels_InstantiateCollision(Physics_WorldId param_1)
       }
       uVar3 = 0x80000000 >> ((byte)uVar4 & 0x1f);
       if ((s_staticModels_TileSetupRequested.array[uVar5 >> 5] & uVar3) != 0) {
-        StaticModels_InstantiateCollisionForCollisionTile(param_1,*ppCVar2);
+        StaticModels_InstantiateCollisionForCollisionTile(worldId,*ppCVar2);
         if (0x3ff < uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        s_staticModels_TileSetup[(int)param_1].array[uVar5 >> 5] =
-             s_staticModels_TileSetup[(int)param_1].array[uVar5 >> 5] | uVar3;
+        s_staticModels_TileSetup[(int)worldId].array[uVar5 >> 5] =
+             s_staticModels_TileSetup[(int)worldId].array[uVar5 >> 5] | uVar3;
       }
     }
     uVar4 = (ulonglong)(uVar1 + 1);
@@ -1649,69 +1666,69 @@ void __cdecl StaticModels_InstantiateCollision(Physics_WorldId param_1)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl StaticModels_ShutdownCollision(Physics_WorldId param_1)
+void __cdecl StaticModels_ShutdownCollision(Physics_WorldId worldId)
 
 {
-  uint uVar1;
-  CollisionTile **ppCVar2;
-  longlong lVar3;
+  uint staticModelZoneIdx;
+  CollisionTile **ppCVar1;
+  longlong lVar2;
   
-  ppCVar2 = g_staticModels_CollisionTiles;
-  lVar3 = 0x400;
+  ppCVar1 = g_staticModels_CollisionTiles;
+  lVar2 = 0x400;
   do {
-    if (*ppCVar2 != (CollisionTile *)0x0) {
-      StaticModels_ShutdownCollisionForCollisionTile(param_1,*ppCVar2);
+    if (*ppCVar1 != (CollisionTile *)0x0) {
+      StaticModels_ShutdownCollisionForCollisionTile(worldId,*ppCVar1);
     }
-    ppCVar2 = ppCVar2 + 1;
-    lVar3 = lVar3 + -1;
-  } while (lVar3 != 0);
-  uVar1 = 0;
-  s_staticModels_TileSetup[(int)param_1].array[0] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[1] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[2] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[3] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[4] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[5] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[6] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[7] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[8] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[9] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[10] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[0xb] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[0xc] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[0xd] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[0xe] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[0xf] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[0x10] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[0x11] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[0x12] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[0x13] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[0x14] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[0x15] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[0x16] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[0x17] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[0x18] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[0x19] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[0x1a] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[0x1b] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[0x1c] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[0x1d] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[0x1e] = 0;
-  s_staticModels_TileSetup[(int)param_1].array[0x1f] = 0;
+    ppCVar1 = ppCVar1 + 1;
+    lVar2 = lVar2 + -1;
+  } while (lVar2 != 0);
+  staticModelZoneIdx = 0;
+  s_staticModels_TileSetup[(int)worldId].array[0] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[1] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[2] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[3] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[4] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[5] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[6] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[7] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[8] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[9] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[10] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[0xb] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[0xc] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[0xd] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[0xe] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[0xf] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[0x10] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[0x11] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[0x12] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[0x13] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[0x14] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[0x15] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[0x16] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[0x17] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[0x18] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[0x19] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[0x1a] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[0x1b] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[0x1c] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[0x1d] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[0x1e] = 0;
+  s_staticModels_TileSetup[(int)worldId].array[0x1f] = 0;
   do {
-    StaticModels_ShutdownCollisionForClipmapZone(param_1,uVar1);
-    uVar1 = uVar1 + 1;
-  } while (uVar1 < 0x20);
+    StaticModels_ShutdownCollisionForClipmapZone(worldId,staticModelZoneIdx);
+    staticModelZoneIdx = staticModelZoneIdx + 1;
+  } while (staticModelZoneIdx < 0x20);
   return;
 }
 
 
 // 141718380  StaticModels_HasClipmapZoneShapeData  (staticmodels/staticmodels.cpp:1009)
 
-bool __cdecl StaticModels_HasClipmapZoneShapeData(uint param_1)
+bool __cdecl StaticModels_HasClipmapZoneShapeData(uint worldTransientIndex)
 
 {
-  if (0x1f < param_1) {
+  if (0x1f < worldTransientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x3f2,
                        ASSERT_TYPE_ASSERT,
@@ -1719,8 +1736,8 @@ bool __cdecl StaticModels_HasClipmapZoneShapeData(uint param_1)
                        "worldTransientIndex doesn\'t index STATICMODELS_MAX_ZONES\n\t%i not in [0, %i)"
                       );
   }
-  if ((s_staticModels_SimulationShapes[param_1] == (hknpShape *)0x0) &&
-     (s_staticModels_DetailShapes[param_1] == (hknpShape *)0x0)) {
+  if ((s_staticModels_SimulationShapes[worldTransientIndex] == (hknpShape *)0x0) &&
+     (s_staticModels_DetailShapes[worldTransientIndex] == (hknpShape *)0x0)) {
     return false;
   }
   return true;
@@ -1729,10 +1746,10 @@ bool __cdecl StaticModels_HasClipmapZoneShapeData(uint param_1)
 
 // 141718790  StaticModels_HasCollisionTileShapeData  (staticmodels/staticmodels.cpp:1020)
 
-bool __cdecl StaticModels_HasCollisionTileShapeData(uint param_1,uint param_2)
+bool __cdecl StaticModels_HasCollisionTileShapeData(uint tileIndexX,uint tileIndexY)
 
 {
-  if (0x1f < param_1) {
+  if (0x1f < tileIndexX) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x3fd,
                        ASSERT_TYPE_ASSERT,
@@ -1740,7 +1757,7 @@ bool __cdecl StaticModels_HasCollisionTileShapeData(uint param_1,uint param_2)
                        "tileIndexX doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                       );
   }
-  if (0x1f < param_2) {
+  if (0x1f < tileIndexY) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x3fe,
                        ASSERT_TYPE_ASSERT,
@@ -1748,8 +1765,8 @@ bool __cdecl StaticModels_HasCollisionTileShapeData(uint param_1,uint param_2)
                        "tileIndexY doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                       );
   }
-  if ((s_staticModels_TileSimulationShapes[param_1][param_2] == (hknpShape *)0x0) &&
-     ((ulonglong)param_2 << 8 == -0x14eb1db70)) {
+  if ((s_staticModels_TileSimulationShapes[tileIndexX][tileIndexY] == (hknpShape *)0x0) &&
+     ((ulonglong)tileIndexY << 8 == -0x14eb1db70)) {
     return false;
   }
   return true;
@@ -1760,17 +1777,17 @@ bool __cdecl StaticModels_HasCollisionTileShapeData(uint param_1,uint param_2)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-bool __cdecl StaticModels_HasClipmapZoneCollision(Physics_WorldId param_1,uint param_2)
+bool __cdecl StaticModels_HasClipmapZoneCollision(Physics_WorldId worldId,uint worldTransientIndex)
 
 {
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x409,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( worldId ) < (unsigned)( PHYSICS_WORLD_ID_COUNT )",
                        "worldId doesn\'t index PHYSICS_WORLD_ID_COUNT\n\t%i not in [0, %i)");
   }
-  if (0x1f < param_2) {
+  if (0x1f < worldTransientIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x40a,
                        ASSERT_TYPE_ASSERT,
@@ -1778,7 +1795,7 @@ bool __cdecl StaticModels_HasClipmapZoneCollision(Physics_WorldId param_1,uint p
                        "worldTransientIndex doesn\'t index STATICMODELS_MAX_ZONES\n\t%i not in [0, %i)"
                       );
   }
-  return s_staticModels_PhysicsInstances[param_2][(int)param_1] != 0xffffffff;
+  return s_staticModels_PhysicsInstances[worldTransientIndex][(int)worldId] != 0xffffffff;
 }
 
 
@@ -1787,17 +1804,17 @@ bool __cdecl StaticModels_HasClipmapZoneCollision(Physics_WorldId param_1,uint p
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 bool __cdecl
-StaticModels_HasCollisionTileCollision(Physics_WorldId param_1,uint param_2,uint param_3)
+StaticModels_HasCollisionTileCollision(Physics_WorldId worldId,uint tileIndexX,uint tileIndexY)
 
 {
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x414,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( worldId ) < (unsigned)( PHYSICS_WORLD_ID_COUNT )",
                        "worldId doesn\'t index PHYSICS_WORLD_ID_COUNT\n\t%i not in [0, %i)");
   }
-  if (0x1f < param_2) {
+  if (0x1f < tileIndexX) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x415,
                        ASSERT_TYPE_ASSERT,
@@ -1805,7 +1822,7 @@ StaticModels_HasCollisionTileCollision(Physics_WorldId param_1,uint param_2,uint
                        "tileIndexX doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                       );
   }
-  if (0x1f < param_3) {
+  if (0x1f < tileIndexY) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x416,
                        ASSERT_TYPE_ASSERT,
@@ -1813,7 +1830,7 @@ StaticModels_HasCollisionTileCollision(Physics_WorldId param_1,uint param_2,uint
                        "tileIndexY doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                       );
   }
-  return s_staticModels_TilePhysicsInstances[param_2][param_3][(int)param_1] != 0xffffffff;
+  return s_staticModels_TilePhysicsInstances[tileIndexX][tileIndexY][(int)worldId] != 0xffffffff;
 }
 
 
@@ -1822,7 +1839,7 @@ StaticModels_HasCollisionTileCollision(Physics_WorldId param_1,uint param_2,uint
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-bool __cdecl StaticModels_IsCollisionReadyAt(Physics_WorldId param_1,vec2_t *param_2)
+bool __cdecl StaticModels_IsCollisionReadyAt(Physics_WorldId worldId,vec2_t *position)
 
 {
   ushort uVar1;
@@ -1830,26 +1847,26 @@ bool __cdecl StaticModels_IsCollisionReadyAt(Physics_WorldId param_1,vec2_t *par
   uint uVar3;
   uint uVar4;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x420,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( worldId ) < (unsigned)( PHYSICS_WORLD_ID_COUNT )",
                        "worldId doesn\'t index PHYSICS_WORLD_ID_COUNT\n\t%i not in [0, %i)");
   }
-  if ((((uint)param_2->v[0] & 0x7f800000) == 0x7f800000) ||
-     (((uint)param_2->v[1] & 0x7f800000) == 0x7f800000)) {
+  if ((((uint)position->v[0] & 0x7f800000) == 0x7f800000) ||
+     (((uint)position->v[1] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x421,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN( position[0] ) && !IS_NAN( position[1] ))","%s")
     ;
   }
   if (s_staticModels_NumTilesToExpect == 0) {
-    return s_staticModels_PhysicsInstances[0][(int)param_1] != 0xffffffff;
+    return s_staticModels_PhysicsInstances[0][(int)worldId] != 0xffffffff;
   }
-  uVar1 = (ushort)(int)((param_2->v[0] - -131072.0) * 0.00012207031);
+  uVar1 = (ushort)(int)((position->v[0] - -131072.0) * 0.00012207031);
   if ((uVar1 < 0x20) &&
-     (uVar2 = (ushort)(int)((param_2->v[1] - -131072.0) * 0.00012207031), uVar2 < 0x20)) {
+     (uVar2 = (ushort)(int)((position->v[1] - -131072.0) * 0.00012207031), uVar2 < 0x20)) {
     uVar3 = (uint)(short)uVar1;
     uVar4 = (uint)(short)uVar2;
     if (g_staticModels_CollisionTiles[uVar4 * 0x20 + uVar3] != (CollisionTile *)0x0) {
@@ -1857,7 +1874,7 @@ bool __cdecl StaticModels_IsCollisionReadyAt(Physics_WorldId param_1,vec2_t *par
       {
         return true;
       }
-      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",
                            0x414,ASSERT_TYPE_ASSERT,
@@ -1873,7 +1890,7 @@ bool __cdecl StaticModels_IsCollisionReadyAt(Physics_WorldId param_1,vec2_t *par
                           );
       }
       if (uVar4 < 0x20) {
-        return s_staticModels_TilePhysicsInstances[uVar3][uVar4][(int)param_1] != 0xffffffff;
+        return s_staticModels_TilePhysicsInstances[uVar3][uVar4][(int)worldId] != 0xffffffff;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",
@@ -1889,42 +1906,43 @@ bool __cdecl StaticModels_IsCollisionReadyAt(Physics_WorldId param_1,vec2_t *par
 
 // 141717C90  StaticModels_GetCollisionTileModelShape  (staticmodels/staticmodels.cpp:1106)
 
-void * __cdecl StaticModels_GetCollisionTileModelShape(bool param_1,uint param_2,uint param_3)
+void * __cdecl
+StaticModels_GetCollisionTileModelShape(bool isDetailCollision,uint tileIdx,uint modelIdx)
 
 {
   StaticModelCollisionCompressedModelList *pSVar1;
   void *pvVar2;
   
-  if (0x3ff < param_2) {
+  if (0x3ff < tileIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x454,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( tileIdx ) < (unsigned)( COLLISION_TILE_MAX_TILES )",
                        "tileIdx doesn\'t index COLLISION_TILE_MAX_TILES\n\t%i not in [0, %i)");
   }
-  if (g_staticModels_CollisionTiles[param_2] == (CollisionTile *)0x0) {
+  if (g_staticModels_CollisionTiles[tileIdx] == (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x456,
                        ASSERT_TYPE_ASSERT,"( collisionTile ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  pSVar1 = g_staticModels_CollisionTiles[param_2]->staticModelCollision;
+  pSVar1 = g_staticModels_CollisionTiles[tileIdx]->staticModelCollision;
   if (pSVar1 == (StaticModelCollisionCompressedModelList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x45a,
                        ASSERT_TYPE_ASSERT,"( tileModelList ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (pSVar1->numModels <= param_3) {
+  if (pSVar1->numModels <= modelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x45d,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( modelIdx ) < (unsigned)( tileModelList->numModels )",
                        "modelIdx doesn\'t index tileModelList->numModels\n\t%i not in [0, %i)");
   }
-  if (param_1) {
-    pvVar2 = pSVar1->models[param_3].shapes[1];
+  if (isDetailCollision) {
+    pvVar2 = pSVar1->models[modelIdx].shapes[1];
   }
   else {
-    pvVar2 = pSVar1->models[param_3].shapes[0];
+    pvVar2 = pSVar1->models[modelIdx].shapes[0];
   }
   return pvVar2;
 }
@@ -1932,42 +1950,43 @@ void * __cdecl StaticModels_GetCollisionTileModelShape(bool param_1,uint param_2
 
 // 141717E70  StaticModels_GetCollisionTileModelShapeTag  (staticmodels/staticmodels.cpp:1127)
 
-ushort __cdecl StaticModels_GetCollisionTileModelShapeTag(bool param_1,uint param_2,uint param_3)
+ushort __cdecl
+StaticModels_GetCollisionTileModelShapeTag(bool isDetailCollision,uint tileIdx,uint modelIdx)
 
 {
   StaticModelCollisionCompressedModelList *pSVar1;
   ushort uVar2;
   
-  if (0x3ff < param_2) {
+  if (0x3ff < tileIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x469,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( tileIdx ) < (unsigned)( COLLISION_TILE_MAX_TILES )",
                        "tileIdx doesn\'t index COLLISION_TILE_MAX_TILES\n\t%i not in [0, %i)");
   }
-  if (g_staticModels_CollisionTiles[param_2] == (CollisionTile *)0x0) {
+  if (g_staticModels_CollisionTiles[tileIdx] == (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x46b,
                        ASSERT_TYPE_ASSERT,"( collisionTile ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  pSVar1 = g_staticModels_CollisionTiles[param_2]->staticModelCollision;
+  pSVar1 = g_staticModels_CollisionTiles[tileIdx]->staticModelCollision;
   if (pSVar1 == (StaticModelCollisionCompressedModelList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x46f,
                        ASSERT_TYPE_ASSERT,"( tileModelList ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (pSVar1->numModels <= param_3) {
+  if (pSVar1->numModels <= modelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x472,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( modelIdx ) < (unsigned)( tileModelList->numModels )",
                        "modelIdx doesn\'t index tileModelList->numModels\n\t%i not in [0, %i)");
   }
-  if (param_1) {
-    uVar2 = pSVar1->models[param_3].shapeTags[1];
+  if (isDetailCollision) {
+    uVar2 = pSVar1->models[modelIdx].shapeTags[1];
   }
   else {
-    uVar2 = pSVar1->models[param_3].shapeTags[0];
+    uVar2 = pSVar1->models[modelIdx].shapeTags[0];
   }
   return uVar2;
 }
@@ -1976,45 +1995,45 @@ ushort __cdecl StaticModels_GetCollisionTileModelShapeTag(bool param_1,uint para
 // 141717800  StaticModels_GetCollisionTileModelInstanceScale  (staticmodels/staticmodels.cpp:1148)
 
 float __cdecl
-StaticModels_GetCollisionTileModelInstanceScale(uint param_1,uint param_2,uint param_3)
+StaticModels_GetCollisionTileModelInstanceScale(uint tileIdx,uint modelIdx,uint instanceIdx)
 
 {
   StaticModelCollisionCompressedModelList *pSVar1;
   float fVar2;
   
-  if (0x3ff < param_1) {
+  if (0x3ff < tileIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x47e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( tileIdx ) < (unsigned)( COLLISION_TILE_MAX_TILES )",
                        "tileIdx doesn\'t index COLLISION_TILE_MAX_TILES\n\t%i not in [0, %i)");
   }
-  if (g_staticModels_CollisionTiles[param_1] == (CollisionTile *)0x0) {
+  if (g_staticModels_CollisionTiles[tileIdx] == (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x480,
                        ASSERT_TYPE_ASSERT,"( collisionTile ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  pSVar1 = g_staticModels_CollisionTiles[param_1]->staticModelCollision;
+  pSVar1 = g_staticModels_CollisionTiles[tileIdx]->staticModelCollision;
   if (pSVar1 == (StaticModelCollisionCompressedModelList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x484,
                        ASSERT_TYPE_ASSERT,"( tileModelList ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (pSVar1->numModels <= param_2) {
+  if (pSVar1->numModels <= modelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x487,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( modelIdx ) < (unsigned)( tileModelList->numModels )",
                        "modelIdx doesn\'t index tileModelList->numModels\n\t%i not in [0, %i)");
   }
-  if (pSVar1->models[param_2].numInstances <= param_3) {
+  if (pSVar1->models[modelIdx].numInstances <= instanceIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x48b,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( instanceIdx ) < (unsigned)( staticModel->numInstances )",
                        "instanceIdx doesn\'t index staticModel->numInstances\n\t%i not in [0, %i)");
   }
-  fVar2 = FloatFromHalf(pSVar1->models[param_2].instances[param_3].scale);
+  fVar2 = FloatFromHalf(pSVar1->models[modelIdx].instances[instanceIdx].scale);
   return fVar2;
 }
 
@@ -2026,52 +2045,52 @@ StaticModels_GetCollisionTileModelInstanceScale(uint param_1,uint param_2,uint p
 
 void __cdecl
 StaticModels_GetCollisionTileModelInstanceTransform
-          (uint param_1,uint param_2,uint param_3,vec3_t *param_4,vec4_t *param_5)
+          (uint tileIdx,uint modelIdx,uint instanceIdx,vec3_t *origin,vec4_t *orientationAsQuat)
 
 {
   StaticModelCollisionCompressedModelList *pSVar1;
-  StaticModelCollisionCompressedInstance *pSVar2;
+  StaticModelCollisionCompressedInstance *from;
   undefined1 auStackY_b8 [32];
   vec3_t local_68;
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (0x3ff < param_1) {
+  if (0x3ff < tileIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x497,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( tileIdx ) < (unsigned)( COLLISION_TILE_MAX_TILES )",
                        "tileIdx doesn\'t index COLLISION_TILE_MAX_TILES\n\t%i not in [0, %i)");
   }
-  if (g_staticModels_CollisionTiles[param_1] == (CollisionTile *)0x0) {
+  if (g_staticModels_CollisionTiles[tileIdx] == (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x499,
                        ASSERT_TYPE_ASSERT,"( collisionTile ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  pSVar1 = g_staticModels_CollisionTiles[param_1]->staticModelCollision;
+  pSVar1 = g_staticModels_CollisionTiles[tileIdx]->staticModelCollision;
   if (pSVar1 == (StaticModelCollisionCompressedModelList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x49d,
                        ASSERT_TYPE_ASSERT,"( tileModelList ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (pSVar1->numModels <= param_2) {
+  if (pSVar1->numModels <= modelIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x4a0,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( modelIdx ) < (unsigned)( tileModelList->numModels )",
                        "modelIdx doesn\'t index tileModelList->numModels\n\t%i not in [0, %i)");
   }
-  if (pSVar1->models[param_2].numInstances <= param_3) {
+  if (pSVar1->models[modelIdx].numInstances <= instanceIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x4a4,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( instanceIdx ) < (unsigned)( staticModel->numInstances )",
                        "instanceIdx doesn\'t index staticModel->numInstances\n\t%i not in [0, %i)");
   }
-  pSVar2 = pSVar1->models[param_2].instances + param_3;
-  FloatFromHalf3(pSVar2->origin,param_4);
-  FloatFromHalf3(pSVar2->angles,&local_68);
-  AnglesToQuat(&local_68,param_5);
+  from = pSVar1->models[modelIdx].instances + instanceIdx;
+  FloatFromHalf3(from->origin,origin);
+  FloatFromHalf3(from->angles,&local_68);
+  AnglesToQuat(&local_68,orientationAsQuat);
   return;
 }
 
@@ -2080,7 +2099,7 @@ StaticModels_GetCollisionTileModelInstanceTransform
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-bool __cdecl StaticModels_HasCollisionForWorld(Physics_WorldId param_1)
+bool __cdecl StaticModels_HasCollisionForWorld(Physics_WorldId worldId)
 
 {
   byte bVar1;
@@ -2088,7 +2107,7 @@ bool __cdecl StaticModels_HasCollisionForWorld(Physics_WorldId param_1)
   uint uVar3;
   ulonglong uVar4;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x4b2,
                        ASSERT_TYPE_ASSERT,
@@ -2096,7 +2115,7 @@ bool __cdecl StaticModels_HasCollisionForWorld(Physics_WorldId param_1)
                        "worldId doesn\'t index PHYSICS_WORLD_ID_COUNT\n\t%i not in [0, %i)");
   }
   uVar3 = 0;
-  puVar2 = s_staticModels_PhysicsInstances[0] + (int)param_1;
+  puVar2 = s_staticModels_PhysicsInstances[0] + (int)worldId;
   do {
     if (*puVar2 != 0xffffffff) {
       return true;
@@ -2108,7 +2127,7 @@ bool __cdecl StaticModels_HasCollisionForWorld(Physics_WorldId param_1)
   do {
     bVar1 = 0;
     do {
-      if (s_staticModels_TilePhysicsInstances[uVar4][bVar1][(int)param_1] != 0xffffffff) {
+      if (s_staticModels_TilePhysicsInstances[uVar4][bVar1][(int)worldId] != 0xffffffff) {
         return true;
       }
       bVar1 = bVar1 + 1;
@@ -2193,7 +2212,7 @@ bool __cdecl StaticModels_HasCollision(void)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl StaticModels_AddClipMap(clipMap_t *param_1)
+void __cdecl StaticModels_AddClipMap(clipMap_t *clipMap)
 
 {
   StaticModels_CreateClipmapShapes(0);
@@ -2221,7 +2240,7 @@ void __cdecl StaticModels_AddClipMap(clipMap_t *param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl StaticModels_RemoveClipMap(clipMap_t *param_1)
+void __cdecl StaticModels_RemoveClipMap(clipMap_t *clipMap)
 
 {
   StaticModels_DestroyClipmapShapes(0);
@@ -2231,24 +2250,24 @@ void __cdecl StaticModels_RemoveClipMap(clipMap_t *param_1)
 
 // 14171A1D0  StaticModels_RemoveCollisionTile_Internal  (staticmodels/staticmodels.cpp:1286)
 
-void __cdecl StaticModels_RemoveCollisionTile_Internal(CollisionTile *param_1)
+void __cdecl StaticModels_RemoveCollisionTile_Internal(CollisionTile *collisionTile)
 
 {
-  if (param_1 == (CollisionTile *)0x0) {
+  if (collisionTile == (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x508,
                        ASSERT_TYPE_ASSERT,"( collisionTile ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (param_1->index != 0x400) {
-    if (g_staticModels_CollisionTiles[param_1->index] != param_1) {
+  if (collisionTile->index != 0x400) {
+    if (g_staticModels_CollisionTiles[collisionTile->index] != collisionTile) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",
                          0x50d,ASSERT_TYPE_ASSERT,
                          "( g_staticModels_CollisionTiles[collisionTile->index] ) == ( collisionTile )"
                          ,"%s == %s\n\t%p, %p");
     }
-    StaticModels_DestroyCollisionTileShapes(param_1);
-    g_staticModels_CollisionTiles[param_1->index] = (CollisionTile *)0x0;
+    StaticModels_DestroyCollisionTileShapes(collisionTile);
+    g_staticModels_CollisionTiles[collisionTile->index] = (CollisionTile *)0x0;
   }
   return;
 }
@@ -2256,16 +2275,16 @@ void __cdecl StaticModels_RemoveCollisionTile_Internal(CollisionTile *param_1)
 
 // 141715300  StaticModels_AddCollisionTile  (staticmodels/staticmodels.cpp:1305)
 
-void __cdecl StaticModels_AddCollisionTile(CollisionTile *param_1)
+void __cdecl StaticModels_AddCollisionTile(CollisionTile *collisionTile)
 
 {
-  if (param_1 == (CollisionTile *)0x0) {
+  if (collisionTile == (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x4ee,
                        ASSERT_TYPE_ASSERT,"( collisionTile ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (param_1->index != 0x400) {
-    if (0x3ff < param_1->index) {
+  if (collisionTile->index != 0x400) {
+    if (0x3ff < collisionTile->index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",
                          0x4f3,ASSERT_TYPE_ASSERT,
@@ -2274,7 +2293,7 @@ void __cdecl StaticModels_AddCollisionTile(CollisionTile *param_1)
                          "collisionTile->index doesn\'t index COLLISION_TILE_MAX_TILES\n\t%i not in [0, %i)"
                         );
     }
-    if (0x1f < param_1->gridId[0]) {
+    if (0x1f < collisionTile->gridId[0]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",
                          0x4f4,ASSERT_TYPE_ASSERT,
@@ -2283,7 +2302,7 @@ void __cdecl StaticModels_AddCollisionTile(CollisionTile *param_1)
                          "collisionTile->gridId[0] doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                         );
     }
-    if (0x1f < param_1->gridId[1]) {
+    if (0x1f < collisionTile->gridId[1]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",
                          0x4f5,ASSERT_TYPE_ASSERT,
@@ -2292,16 +2311,16 @@ void __cdecl StaticModels_AddCollisionTile(CollisionTile *param_1)
                          "collisionTile->gridId[1] doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                         );
     }
-    if (g_staticModels_CollisionTiles[param_1->index] != (CollisionTile *)0x0) {
+    if (g_staticModels_CollisionTiles[collisionTile->index] != (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",
                          0x4f8,ASSERT_TYPE_ASSERT,
                          "( g_staticModels_CollisionTiles[collisionTile->index] ) == ( nullptr )",
                          "%s == %s\n\t%p, %p");
     }
-    g_staticModels_CollisionTiles[param_1->index] = param_1;
-    StaticModels_CacheDataForCollisionTile(param_1);
-    StaticModels_CreateCollisionTileShapes(param_1);
+    g_staticModels_CollisionTiles[collisionTile->index] = collisionTile;
+    StaticModels_CacheDataForCollisionTile(collisionTile);
+    StaticModels_CreateCollisionTileShapes(collisionTile);
   }
   return;
 }
@@ -2309,17 +2328,17 @@ void __cdecl StaticModels_AddCollisionTile(CollisionTile *param_1)
 
 // 14171A090  StaticModels_RemoveCollisionTile  (staticmodels/staticmodels.cpp:1312)
 
-void __cdecl StaticModels_RemoveCollisionTile(CollisionTile *param_1)
+void __cdecl StaticModels_RemoveCollisionTile(CollisionTile *collisionTile)
 
 {
   uint uVar1;
   
-  if (param_1 == (CollisionTile *)0x0) {
+  if (collisionTile == (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x522,
                        ASSERT_TYPE_ASSERT,"(collisionTile)","%s");
   }
-  uVar1 = param_1->index;
+  uVar1 = collisionTile->index;
   if (uVar1 != 0x400) {
     if (0x3ff < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -2336,14 +2355,14 @@ void __cdecl StaticModels_RemoveCollisionTile(CollisionTile *param_1)
                          ,"%s");
     }
   }
-  StaticModels_RemoveCollisionTile_Internal(param_1);
+  StaticModels_RemoveCollisionTile_Internal(collisionTile);
   return;
 }
 
 
 // 14171B1F0  StaticModels_SwapCollisionTile  (staticmodels/staticmodels.cpp:1323)
 
-void __cdecl StaticModels_SwapCollisionTile(CollisionTile *param_1,CollisionTile *param_2)
+void __cdecl StaticModels_SwapCollisionTile(CollisionTile *from,CollisionTile *to)
 
 {
   return;
@@ -2352,48 +2371,48 @@ void __cdecl StaticModels_SwapCollisionTile(CollisionTile *param_1,CollisionTile
 
 // 141719D60  StaticModels_MovingCollisionTile  (staticmodels/staticmodels.cpp:1330)
 
-void __cdecl StaticModels_MovingCollisionTile(CollisionTile *param_1,CollisionTile *param_2)
+void __cdecl StaticModels_MovingCollisionTile(CollisionTile *from,CollisionTile *to)
 
 {
-  if (param_1 == (CollisionTile *)0x0) {
+  if (from == (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x534,
                        ASSERT_TYPE_ASSERT,"( from ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (param_1->index != 0x400) {
-    if (g_staticModels_CollisionTiles[param_1->index] != param_1) {
+  if (from->index != 0x400) {
+    if (g_staticModels_CollisionTiles[from->index] != from) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",
                          0x538,ASSERT_TYPE_ASSERT,
                          "( g_staticModels_CollisionTiles[from->index] ) == ( from )",
                          "%s == %s\n\t%p, %p");
     }
-    g_staticModels_CollisionTiles[param_1->index] = (CollisionTile *)0x0;
+    g_staticModels_CollisionTiles[from->index] = (CollisionTile *)0x0;
   }
-  StaticModels_RemoveCollisionTile_Internal(param_2);
+  StaticModels_RemoveCollisionTile_Internal(to);
   return;
 }
 
 
 // 141719B40  StaticModels_MovedCollisionTile  (staticmodels/staticmodels.cpp:1347)
 
-void __cdecl StaticModels_MovedCollisionTile(CollisionTile *param_1,CollisionTile *param_2)
+void __cdecl StaticModels_MovedCollisionTile(CollisionTile *from,CollisionTile *to)
 
 {
-  if (param_2 == (CollisionTile *)0x0) {
+  if (to == (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x545,
                        ASSERT_TYPE_ASSERT,"( to ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if (param_2->index != 0x400) {
-    if (0x3ff < param_2->index) {
+  if (to->index != 0x400) {
+    if (0x3ff < to->index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",
                          0x548,ASSERT_TYPE_ASSERT,
                          "(unsigned)( to->index ) < (unsigned)( COLLISION_TILE_MAX_TILES )",
                          "to->index doesn\'t index COLLISION_TILE_MAX_TILES\n\t%i not in [0, %i)");
     }
-    if (0x1f < param_2->gridId[0]) {
+    if (0x1f < to->gridId[0]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",
                          0x549,ASSERT_TYPE_ASSERT,
@@ -2402,7 +2421,7 @@ void __cdecl StaticModels_MovedCollisionTile(CollisionTile *param_1,CollisionTil
                          "to->gridId[0] doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                         );
     }
-    if (0x1f < param_2->gridId[1]) {
+    if (0x1f < to->gridId[1]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",
                          0x54a,ASSERT_TYPE_ASSERT,
@@ -2411,14 +2430,14 @@ void __cdecl StaticModels_MovedCollisionTile(CollisionTile *param_1,CollisionTil
                          "to->gridId[1] doesn\'t index COLLISION_TILE_MAX_RESOLUTION\n\t%i not in [0, %i)"
                         );
     }
-    if (g_staticModels_CollisionTiles[param_2->index] != (CollisionTile *)0x0) {
+    if (g_staticModels_CollisionTiles[to->index] != (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",
                          0x54d,ASSERT_TYPE_ASSERT,
                          "( g_staticModels_CollisionTiles[to->index] ) == ( nullptr )",
                          "%s == %s\n\t%p, %p");
     }
-    g_staticModels_CollisionTiles[param_2->index] = param_2;
+    g_staticModels_CollisionTiles[to->index] = to;
   }
   return;
 }
@@ -2426,7 +2445,7 @@ void __cdecl StaticModels_MovedCollisionTile(CollisionTile *param_1,CollisionTil
 
 // 141715AB0  StaticModels_CopyCollisionTile  (staticmodels/staticmodels.cpp:1365)
 
-void __cdecl StaticModels_CopyCollisionTile(CollisionTile *param_1,CollisionTile *param_2)
+void __cdecl StaticModels_CopyCollisionTile(CollisionTile *from,CollisionTile *to)
 
 {
   return;
@@ -2435,7 +2454,7 @@ void __cdecl StaticModels_CopyCollisionTile(CollisionTile *param_1,CollisionTile
 
 // 14171B200  StaticModels_TransientZoneLoadedDB  (staticmodels/staticmodels.cpp:1373)
 
-void __cdecl StaticModels_TransientZoneLoadedDB(uint param_1)
+void __cdecl StaticModels_TransientZoneLoadedDB(uint worldTransientIndex)
 
 {
   bool bVar1;
@@ -2452,7 +2471,7 @@ void __cdecl StaticModels_TransientZoneLoadedDB(uint param_1)
 
 // 14171B3A0  StaticModels_TransientZoneUnloadingDB  (staticmodels/staticmodels.cpp:1391)
 
-void __cdecl StaticModels_TransientZoneUnloadingDB(uint param_1)
+void __cdecl StaticModels_TransientZoneUnloadingDB(uint worldTransientIndex)
 
 {
   bool bVar1;
@@ -2472,13 +2491,13 @@ void __cdecl StaticModels_TransientZoneUnloadingDB(uint param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl StaticModels_TransientZoneLoadedMain(uint param_1)
+void __cdecl StaticModels_TransientZoneLoadedMain(uint worldTransientIndex)
 
 {
   bool bVar1;
   Physics_WorldId PVar2;
-  Physics_WorldId PVar3;
-  LocalClientNum_t LVar4;
+  Physics_WorldId worldId;
+  LocalClientNum_t localClientNum;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -2486,30 +2505,30 @@ void __cdecl StaticModels_TransientZoneLoadedMain(uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x581,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 < 0x20) {
-    if ((s_staticModels_SimulationShapes[param_1] == (hknpShape *)0x0) &&
-       (s_staticModels_DetailShapes[param_1] == (hknpShape *)0x0)) {
-      StaticModels_CreateClipmapShapes(param_1);
+  if (worldTransientIndex < 0x20) {
+    if ((s_staticModels_SimulationShapes[worldTransientIndex] == (hknpShape *)0x0) &&
+       (s_staticModels_DetailShapes[worldTransientIndex] == (hknpShape *)0x0)) {
+      StaticModels_CreateClipmapShapes(worldTransientIndex);
     }
     bVar1 = Physics_AreServerWorldsCreated();
-    LVar4 = LOCAL_CLIENT_0;
+    localClientNum = LOCAL_CLIENT_0;
     if (bVar1) {
       PVar2 = PHYSICS_WORLD_ID_FIRST;
       do {
-        StaticModels_InstantiateCollisionForClipmapZone(PVar2,param_1);
+        StaticModels_InstantiateCollisionForClipmapZone(PVar2,worldTransientIndex);
         PVar2 = PVar2 + PHYSICS_WORLD_ID_SERVER_DETAIL;
       } while ((int)PVar2 < 2);
     }
     PVar2 = PHYSICS_WORLD_ID_CLIENT0_FIRST;
     do {
-      bVar1 = Physics_AreClientWorldsCreated(LVar4);
+      bVar1 = Physics_AreClientWorldsCreated(localClientNum);
       if (bVar1) {
-        for (PVar3 = PVar2; (int)PVar3 <= (int)(PVar2 + PHYSICS_WORLD_ID_CLIENT0_FIRST);
-            PVar3 = PVar3 + PHYSICS_WORLD_ID_SERVER_DETAIL) {
-          StaticModels_InstantiateCollisionForClipmapZone(PVar3,param_1);
+        for (worldId = PVar2; (int)worldId <= (int)(PVar2 + PHYSICS_WORLD_ID_CLIENT0_FIRST);
+            worldId = worldId + PHYSICS_WORLD_ID_SERVER_DETAIL) {
+          StaticModels_InstantiateCollisionForClipmapZone(worldId,worldTransientIndex);
         }
       }
-      LVar4 = LVar4 + LOCAL_CLIENT_1;
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
       PVar2 = PVar2 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
     } while ((int)PVar2 < 6);
   }
@@ -2522,13 +2541,13 @@ void __cdecl StaticModels_TransientZoneLoadedMain(uint param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl StaticModels_TransientZoneUnloadingMain(uint param_1,bool param_2)
+void __cdecl StaticModels_TransientZoneUnloadingMain(uint worldTransientIndex,bool fullUnload)
 
 {
   bool bVar1;
+  Physics_WorldId worldId;
   Physics_WorldId PVar2;
-  Physics_WorldId PVar3;
-  LocalClientNum_t LVar4;
+  LocalClientNum_t localClientNum;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -2536,27 +2555,27 @@ void __cdecl StaticModels_TransientZoneUnloadingMain(uint param_1,bool param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x5af,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 < 0x20) {
-    LVar4 = LOCAL_CLIENT_0;
-    PVar3 = PHYSICS_WORLD_ID_CLIENT0_DETAIL;
+  if (worldTransientIndex < 0x20) {
+    localClientNum = LOCAL_CLIENT_0;
+    PVar2 = PHYSICS_WORLD_ID_CLIENT0_DETAIL;
     do {
-      bVar1 = Physics_AreClientWorldsCreated(LVar4);
+      bVar1 = Physics_AreClientWorldsCreated(localClientNum);
       if (bVar1) {
-        for (PVar2 = PVar3; (int)(PVar3 - PHYSICS_WORLD_ID_CLIENT0_FIRST) <= (int)PVar2;
-            PVar2 = PVar2 - PHYSICS_WORLD_ID_SERVER_DETAIL) {
-          StaticModels_ShutdownCollisionForClipmapZone(PVar2,param_1);
+        for (worldId = PVar2; (int)(PVar2 - PHYSICS_WORLD_ID_CLIENT0_FIRST) <= (int)worldId;
+            worldId = worldId - PHYSICS_WORLD_ID_SERVER_DETAIL) {
+          StaticModels_ShutdownCollisionForClipmapZone(worldId,worldTransientIndex);
         }
       }
-      LVar4 = LVar4 + LOCAL_CLIENT_1;
-      PVar3 = PVar3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
-    } while ((int)PVar3 < 8);
-    PVar3 = PHYSICS_WORLD_ID_SERVER_DETAIL;
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+      PVar2 = PVar2 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+    } while ((int)PVar2 < 8);
+    PVar2 = PHYSICS_WORLD_ID_SERVER_DETAIL;
     do {
-      StaticModels_ShutdownCollisionForClipmapZone(PVar3,param_1);
-      PVar3 = PVar3 - PHYSICS_WORLD_ID_SERVER_DETAIL;
-    } while (-1 < (int)PVar3);
-    if (param_2) {
-      StaticModels_DestroyClipmapShapes(param_1);
+      StaticModels_ShutdownCollisionForClipmapZone(PVar2,worldTransientIndex);
+      PVar2 = PVar2 - PHYSICS_WORLD_ID_SERVER_DETAIL;
+    } while (-1 < (int)PVar2);
+    if (fullUnload) {
+      StaticModels_DestroyClipmapShapes(worldTransientIndex);
       return;
     }
   }
@@ -2566,10 +2585,10 @@ void __cdecl StaticModels_TransientZoneUnloadingMain(uint param_1,bool param_2)
 
 // 14171A300  StaticModels_RequestSetupTile  (staticmodels/staticmodels.cpp:1497)
 
-void __cdecl StaticModels_RequestSetupTile(uint param_1)
+void __cdecl StaticModels_RequestSetupTile(uint collisionTileIdx)
 
 {
-  if (0x3ff < param_1) {
+  if (0x3ff < collisionTileIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x5da,
                        ASSERT_TYPE_ASSERT,
@@ -2577,19 +2596,19 @@ void __cdecl StaticModels_RequestSetupTile(uint param_1)
                        "collisionTileIdx doesn\'t index COLLISION_TILE_MAX_TILES\n\t%i not in [0, %i)"
                       );
   }
-  s_staticModels_TileSetupRequested.array[param_1 >> 5] =
-       s_staticModels_TileSetupRequested.array[param_1 >> 5] | 0x80000000U >> ((byte)param_1 & 0x1f)
-  ;
+  s_staticModels_TileSetupRequested.array[collisionTileIdx >> 5] =
+       s_staticModels_TileSetupRequested.array[collisionTileIdx >> 5] |
+       0x80000000U >> ((byte)collisionTileIdx & 0x1f);
   return;
 }
 
 
 // 14171A400  StaticModels_RequestShutdownTile  (staticmodels/staticmodels.cpp:1507)
 
-void __cdecl StaticModels_RequestShutdownTile(uint param_1)
+void __cdecl StaticModels_RequestShutdownTile(uint collisionTileIdx)
 
 {
-  if (0x3ff < param_1) {
+  if (0x3ff < collisionTileIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x5e4,
                        ASSERT_TYPE_ASSERT,
@@ -2597,9 +2616,9 @@ void __cdecl StaticModels_RequestShutdownTile(uint param_1)
                        "collisionTileIdx doesn\'t index COLLISION_TILE_MAX_TILES\n\t%i not in [0, %i)"
                       );
   }
-  s_staticModels_TileSetupRequested.array[param_1 >> 5] =
-       s_staticModels_TileSetupRequested.array[param_1 >> 5] &
-       ~(0x80000000U >> ((byte)param_1 & 0x1f));
+  s_staticModels_TileSetupRequested.array[collisionTileIdx >> 5] =
+       s_staticModels_TileSetupRequested.array[collisionTileIdx >> 5] &
+       ~(0x80000000U >> ((byte)collisionTileIdx & 0x1f));
   return;
 }
 
@@ -2608,7 +2627,7 @@ void __cdecl StaticModels_RequestShutdownTile(uint param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl StaticModels_IsTileSetup(uint param_1)
+bool __cdecl StaticModels_IsTileSetup(uint collisionTileIdx)
 
 {
   uint uVar1;
@@ -2630,17 +2649,17 @@ bool __cdecl StaticModels_IsTileSetup(uint param_1)
   if (bVar2) {
     local_res10 = 1;
     lVar6 = 2;
-    puVar3 = s_staticModels_TileSetup[0].array + (param_1 >> 5);
+    puVar3 = s_staticModels_TileSetup[0].array + (collisionTileIdx >> 5);
     bVar4 = bVar5;
     do {
-      if (0x3ff < param_1) {
+      if (0x3ff < collisionTileIdx) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
       bVar5 = 0;
-      if ((*puVar3 & 0x80000000U >> ((byte)param_1 & 0x1f)) != 0) {
+      if ((*puVar3 & 0x80000000U >> ((byte)collisionTileIdx & 0x1f)) != 0) {
         bVar5 = bVar4;
       }
       puVar3 = puVar3 + 0x20;
@@ -2655,10 +2674,10 @@ bool __cdecl StaticModels_IsTileSetup(uint param_1)
     bVar2 = Physics_AreClientWorldsCreated(local_res18);
     if ((bVar2) && (local_res10 = 1, lVar8 <= lVar6)) {
       puVar3 = (uint *)((longlong)s_staticModels_TileSetup[0].array +
-                       local_48 + (ulonglong)(param_1 >> 5) * 4);
+                       local_48 + (ulonglong)(collisionTileIdx >> 5) * 4);
       lVar7 = (lVar6 - lVar8) + 1;
       do {
-        if (0x3ff < param_1) {
+        if (0x3ff < collisionTileIdx) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
@@ -2666,7 +2685,7 @@ bool __cdecl StaticModels_IsTileSetup(uint param_1)
         }
         uVar1 = *puVar3;
         puVar3 = puVar3 + -0x20;
-        bVar5 = bVar5 & (uVar1 & 0x80000000U >> ((byte)param_1 & 0x1f)) != 0;
+        bVar5 = bVar5 & (uVar1 & 0x80000000U >> ((byte)collisionTileIdx & 0x1f)) != 0;
         lVar7 = lVar7 + -1;
       } while (lVar7 != 0);
     }
@@ -2684,7 +2703,7 @@ bool __cdecl StaticModels_IsTileSetup(uint param_1)
 /* WARNING: Removing unreachable block (ram,0x00014171a590) */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl StaticModels_SetupTileCollision(Physics_WorldId param_1)
+void __cdecl StaticModels_SetupTileCollision(Physics_WorldId worldId)
 
 {
   uint *puVar1;
@@ -2694,7 +2713,7 @@ void __cdecl StaticModels_SetupTileCollision(Physics_WorldId param_1)
   ulonglong uVar5;
   CollisionTile **ppCVar6;
   
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x60f,
                        ASSERT_TYPE_ASSERT,
@@ -2714,21 +2733,21 @@ void __cdecl StaticModels_SetupTileCollision(Physics_WorldId param_1)
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((s_staticModels_TileSetup[(int)param_1].array[uVar2] & uVar4) == 0) goto LAB_14171a705;
+      if ((s_staticModels_TileSetup[(int)worldId].array[uVar2] & uVar4) == 0) goto LAB_14171a705;
       if (*ppCVar6 == (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",
                            0x617,ASSERT_TYPE_ASSERT,"( collisionTile ) != ( nullptr )",
                            "%s != %s\n\t%p, %p");
       }
-      StaticModels_ShutdownCollisionForCollisionTile(param_1,*ppCVar6);
+      StaticModels_ShutdownCollisionForCollisionTile(worldId,*ppCVar6);
       if (0x3ff < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      puVar1 = s_staticModels_TileSetup[(int)param_1].array + uVar2;
+      puVar1 = s_staticModels_TileSetup[(int)worldId].array + uVar2;
       *puVar1 = *puVar1 & ~uVar4;
     }
     else {
@@ -2746,16 +2765,16 @@ LAB_14171a705:
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if (((s_staticModels_TileSetup[(int)param_1].array[uVar2] & uVar4) == 0) &&
+        if (((s_staticModels_TileSetup[(int)worldId].array[uVar2] & uVar4) == 0) &&
            (*ppCVar6 != (CollisionTile *)0x0)) {
-          StaticModels_InstantiateCollisionForCollisionTile(param_1,*ppCVar6);
+          StaticModels_InstantiateCollisionForCollisionTile(worldId,*ppCVar6);
           if (0x3ff < uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "%s < %s\n\t%u, %u");
           }
-          puVar1 = s_staticModels_TileSetup[(int)param_1].array + uVar2;
+          puVar1 = s_staticModels_TileSetup[(int)worldId].array + uVar2;
           *puVar1 = *puVar1 | uVar4;
         }
       }
@@ -2782,58 +2801,58 @@ void __cdecl StaticModels_ForceSyncSetupRequests(void)
   bool bVar1;
   ulonglong uVar2;
   uint uVar3;
-  Physics_WorldId PVar4;
+  Physics_WorldId worldId;
+  ulonglong uVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
-  uint uVar7;
-  Physics_WorldId PVar8;
-  ulonglong uVar9;
-  bitarray<1024> *pbVar10;
-  CollisionTile **ppCVar11;
+  uint uVar6;
+  Physics_WorldId PVar7;
+  ulonglong uVar8;
+  bitarray<1024> *pbVar9;
+  CollisionTile **ppCVar10;
   
   bVar1 = Physics_AreServerWorldsCreated();
-  uVar6 = 0;
+  uVar5 = 0;
   if (bVar1) {
-    pbVar10 = s_staticModels_TileSetup;
-    uVar5 = uVar6;
+    pbVar9 = s_staticModels_TileSetup;
+    uVar4 = uVar5;
     do {
-      PVar8 = (Physics_WorldId)uVar5;
-      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar8) {
+      PVar7 = (Physics_WorldId)uVar4;
+      if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < PVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",
                            0x60f,ASSERT_TYPE_ASSERT,
                            "(unsigned)( worldId ) < (unsigned)( PHYSICS_WORLD_ID_COUNT )",
                            "worldId doesn\'t index PHYSICS_WORLD_ID_COUNT\n\t%i not in [0, %i)");
       }
-      ppCVar11 = g_staticModels_CollisionTiles;
-      uVar5 = uVar6;
-      uVar9 = uVar6;
+      ppCVar10 = g_staticModels_CollisionTiles;
+      uVar4 = uVar5;
+      uVar8 = uVar5;
       do {
-        uVar3 = (uint)uVar5;
-        uVar2 = uVar9 >> 5;
-        uVar7 = 0x80000000 >> ((byte)uVar5 & 0x1f);
-        if ((s_staticModels_TileSetupRequested.array[uVar2] & uVar7) == 0) {
+        uVar3 = (uint)uVar4;
+        uVar2 = uVar8 >> 5;
+        uVar6 = 0x80000000 >> ((byte)uVar4 & 0x1f);
+        if ((s_staticModels_TileSetupRequested.array[uVar2] & uVar6) == 0) {
           if (0x3ff < uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((pbVar10->array[uVar2] & uVar7) == 0) goto LAB_141717579;
-          if (*ppCVar11 == (CollisionTile *)0x0) {
+          if ((pbVar9->array[uVar2] & uVar6) == 0) goto LAB_141717579;
+          if (*ppCVar10 == (CollisionTile *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp"
                                ,0x617,ASSERT_TYPE_ASSERT,"( collisionTile ) != ( nullptr )",
                                "%s != %s\n\t%p, %p");
           }
-          StaticModels_ShutdownCollisionForCollisionTile(PVar8,*ppCVar11);
+          StaticModels_ShutdownCollisionForCollisionTile(PVar7,*ppCVar10);
           if (0x3ff < uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "%s < %s\n\t%u, %u");
           }
-          pbVar10->array[uVar2] = pbVar10->array[uVar2] & ~uVar7;
+          pbVar9->array[uVar2] = pbVar9->array[uVar2] & ~uVar6;
         }
         else {
 LAB_141717579:
@@ -2843,45 +2862,45 @@ LAB_141717579:
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((s_staticModels_TileSetupRequested.array[uVar2] & uVar7) != 0) {
+          if ((s_staticModels_TileSetupRequested.array[uVar2] & uVar6) != 0) {
             if (0x3ff < uVar3) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "pos < impl()->getBitCount()\n\t%i, %i");
             }
-            if (((pbVar10->array[uVar2] & uVar7) == 0) && (*ppCVar11 != (CollisionTile *)0x0)) {
-              StaticModels_InstantiateCollisionForCollisionTile(PVar8,*ppCVar11);
+            if (((pbVar9->array[uVar2] & uVar6) == 0) && (*ppCVar10 != (CollisionTile *)0x0)) {
+              StaticModels_InstantiateCollisionForCollisionTile(PVar7,*ppCVar10);
               if (0x3ff < uVar3) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107
                                    ,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                    "%s < %s\n\t%u, %u");
               }
-              pbVar10->array[uVar2] = pbVar10->array[uVar2] | uVar7;
+              pbVar9->array[uVar2] = pbVar9->array[uVar2] | uVar6;
             }
           }
         }
-        uVar5 = (ulonglong)(uVar3 + 1);
-        uVar9 = uVar9 + 1;
-        ppCVar11 = ppCVar11 + 1;
+        uVar4 = (ulonglong)(uVar3 + 1);
+        uVar8 = uVar8 + 1;
+        ppCVar10 = ppCVar10 + 1;
       } while (uVar3 + 1 < 0x400);
-      uVar5 = (ulonglong)(PVar8 + PHYSICS_WORLD_ID_SERVER_DETAIL);
-      pbVar10 = pbVar10 + 1;
-    } while ((int)(PVar8 + PHYSICS_WORLD_ID_SERVER_DETAIL) < 2);
+      uVar4 = (ulonglong)(PVar7 + PHYSICS_WORLD_ID_SERVER_DETAIL);
+      pbVar9 = pbVar9 + 1;
+    } while ((int)(PVar7 + PHYSICS_WORLD_ID_SERVER_DETAIL) < 2);
   }
-  PVar8 = PHYSICS_WORLD_ID_CLIENT0_DETAIL;
+  PVar7 = PHYSICS_WORLD_ID_CLIENT0_DETAIL;
   do {
-    bVar1 = Physics_AreClientWorldsCreated((LocalClientNum_t)uVar6);
+    bVar1 = Physics_AreClientWorldsCreated((LocalClientNum_t)uVar5);
     if (bVar1) {
-      for (PVar4 = PVar8; (int)(PVar8 - PHYSICS_WORLD_ID_CLIENT0_FIRST) <= (int)PVar4;
-          PVar4 = PVar4 - PHYSICS_WORLD_ID_SERVER_DETAIL) {
-        StaticModels_SetupTileCollision(PVar4);
+      for (worldId = PVar7; (int)(PVar7 - PHYSICS_WORLD_ID_CLIENT0_FIRST) <= (int)worldId;
+          worldId = worldId - PHYSICS_WORLD_ID_SERVER_DETAIL) {
+        StaticModels_SetupTileCollision(worldId);
       }
     }
-    uVar6 = (ulonglong)((LocalClientNum_t)uVar6 + LOCAL_CLIENT_1);
-    PVar8 = PVar8 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
-  } while ((int)PVar8 < 10);
+    uVar5 = (ulonglong)((LocalClientNum_t)uVar5 + LOCAL_CLIENT_1);
+    PVar7 = PVar7 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+  } while ((int)PVar7 < 10);
   return;
 }
 
@@ -2892,7 +2911,7 @@ LAB_141717579:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl StaticModels_CheckTransientBudgets(LocalClientNum_t param_1)
+void __cdecl StaticModels_CheckTransientBudgets(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
@@ -2904,7 +2923,7 @@ void __cdecl StaticModels_CheckTransientBudgets(LocalClientNum_t param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  CL_GetViewPos(param_1,&local_28);
+  CL_GetViewPos(localClientNum,&local_28);
   uVar3 = CL_TransientCollisionMP_GetTileForPos(&local_28);
   if (((uVar3 < 0x400) && (g_staticModels_CollisionTiles[uVar3] != (CollisionTile *)0x0)) &&
      (pSVar2 = g_staticModels_CollisionTiles[uVar3]->staticModelCollision,
@@ -2930,7 +2949,7 @@ void __cdecl StaticModels_CheckTransientBudgets(LocalClientNum_t param_1)
 
 // 14171B520  StaticModels_Write  (staticmodels/staticmodels.cpp:1656)
 
-void __cdecl StaticModels_Write(MemoryFile *param_1)
+void __cdecl StaticModels_Write(MemoryFile *memFile)
 
 {
   uint *puVar1;
@@ -2940,7 +2959,7 @@ void __cdecl StaticModels_Write(MemoryFile *param_1)
   longlong lVar5;
   longlong lVar6;
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x679,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
@@ -2951,7 +2970,7 @@ void __cdecl StaticModels_Write(MemoryFile *param_1)
     lVar4 = 2;
     puVar1 = *pauVar2;
     do {
-      MemFile_WriteData(param_1,4,puVar1);
+      MemFile_WriteData(memFile,4,puVar1);
       puVar1 = puVar1 + 1;
       lVar4 = lVar4 + -1;
     } while (lVar4 != 0);
@@ -2966,7 +2985,7 @@ void __cdecl StaticModels_Write(MemoryFile *param_1)
       lVar5 = 2;
       puVar1 = (uint *)paauVar3;
       do {
-        MemFile_WriteData(param_1,4,puVar1);
+        MemFile_WriteData(memFile,4,puVar1);
         puVar1 = puVar1 + 1;
         lVar5 = lVar5 + -1;
       } while (lVar5 != 0);
@@ -2983,7 +3002,7 @@ void __cdecl StaticModels_Write(MemoryFile *param_1)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl StaticModels_Load(SaveGame *param_1)
+void __cdecl StaticModels_Load(SaveGame *save)
 
 {
   bool bVar1;
@@ -2994,17 +3013,17 @@ void __cdecl StaticModels_Load(SaveGame *param_1)
   uint (*paauVar6) [32] [8];
   longlong lVar7;
   longlong lVar8;
-  Physics_WorldId PVar9;
+  Physics_WorldId worldId;
   
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x696,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  PVar9 = PHYSICS_WORLD_ID_FIRST;
+  worldId = PHYSICS_WORLD_ID_FIRST;
   do {
-    StaticModels_ShutdownCollision(PVar9);
-    bVar1 = Physics_IsDetailWorld(PVar9);
+    StaticModels_ShutdownCollision(worldId);
+    bVar1 = Physics_IsDetailWorld(worldId);
     lVar3 = 0;
     lVar7 = 0x20;
     do {
@@ -3039,15 +3058,15 @@ void __cdecl StaticModels_Load(SaveGame *param_1)
       } while (lVar8 != 0);
       lVar7 = lVar7 + -1;
     } while (lVar7 != 0);
-    PVar9 = PVar9 + PHYSICS_WORLD_ID_SERVER_DETAIL;
-  } while ((int)PVar9 < 2);
+    worldId = worldId + PHYSICS_WORLD_ID_SERVER_DETAIL;
+  } while ((int)worldId < 2);
   pauVar5 = s_staticModels_PhysicsInstances;
   lVar3 = 0x20;
   do {
     lVar7 = 2;
     puVar4 = *pauVar5;
     do {
-      MemFile_ReadData(&param_1->memFile,4,puVar4);
+      MemFile_ReadData(&save->memFile,4,puVar4);
       puVar4 = puVar4 + 1;
       lVar7 = lVar7 + -1;
     } while (lVar7 != 0);
@@ -3062,7 +3081,7 @@ void __cdecl StaticModels_Load(SaveGame *param_1)
       lVar8 = 2;
       puVar4 = (uint *)paauVar6;
       do {
-        MemFile_ReadData(&param_1->memFile,4,puVar4);
+        MemFile_ReadData(&save->memFile,4,puVar4);
         puVar4 = puVar4 + 1;
         lVar8 = lVar8 + -1;
       } while (lVar8 != 0);
@@ -3079,20 +3098,20 @@ void __cdecl StaticModels_Load(SaveGame *param_1)
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-hknpShape * __cdecl StaticModels_GetShapeForLoad(Physics_WorldId param_1,uint param_2)
+hknpShape * __cdecl StaticModels_GetShapeForLoad(Physics_WorldId worldId,uint instanceId)
 
 {
   bool bVar1;
   byte bVar2;
   uint *puVar3;
-  int iVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  hknpShape *phVar7;
-  byte bVar8;
+  int line;
+  uint uVar4;
+  ulonglong uVar5;
+  hknpShape *phVar6;
+  byte bVar7;
   
-  uVar6 = 0;
-  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+  uVar5 = 0;
+  if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x6e5,
                        ASSERT_TYPE_ASSERT,
@@ -3101,55 +3120,55 @@ hknpShape * __cdecl StaticModels_GetShapeForLoad(Physics_WorldId param_1,uint pa
                        "worldId not in [PHYSICS_WORLD_ID_FIRST, PHYSICS_WORLD_ID_LAST]\n\t%i not in [%i, %i]"
                       );
   }
-  if (param_2 == 0xffffffff) {
+  if (instanceId == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",0x6e6,
                        ASSERT_TYPE_ASSERT,"(instanceId != 0xFFFFFFFF)","%s");
   }
-  bVar1 = Physics_IsDetailWorld(param_1);
-  puVar3 = s_staticModels_PhysicsInstances[0] + (int)param_1;
+  bVar1 = Physics_IsDetailWorld(worldId);
+  puVar3 = s_staticModels_PhysicsInstances[0] + (int)worldId;
   do {
-    if (*puVar3 == param_2) {
+    if (*puVar3 == instanceId) {
       if (bVar1) {
-        phVar7 = s_staticModels_DetailShapes[uVar6];
+        phVar6 = s_staticModels_DetailShapes[uVar5];
       }
       else {
-        phVar7 = s_staticModels_SimulationShapes[uVar6];
+        phVar6 = s_staticModels_SimulationShapes[uVar5];
       }
-      if (phVar7 != (hknpShape *)0x0) {
-        return phVar7;
+      if (phVar6 != (hknpShape *)0x0) {
+        return phVar6;
       }
-      iVar4 = 0x6f6;
+      line = 0x6f6;
 LAB_1417181ea:
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",
-                         iVar4,ASSERT_TYPE_ASSERT,"(shape)","%s");
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",line
+                         ,ASSERT_TYPE_ASSERT,"(shape)","%s");
     }
-    uVar5 = (int)uVar6 + 1;
-    uVar6 = (ulonglong)uVar5;
+    uVar4 = (int)uVar5 + 1;
+    uVar5 = (ulonglong)uVar4;
     puVar3 = puVar3 + 8;
-  } while (uVar5 < 0x20);
-  bVar8 = 0;
+  } while (uVar4 < 0x20);
+  bVar7 = 0;
   do {
     bVar2 = 0;
     do {
-      if (s_staticModels_TilePhysicsInstances[bVar8][bVar2][(int)param_1] == param_2) {
+      if (s_staticModels_TilePhysicsInstances[bVar7][bVar2][(int)worldId] == instanceId) {
         if (bVar1) {
-          phVar7 = s_staticModels_TileDetailShapes[bVar8][bVar2];
+          phVar6 = s_staticModels_TileDetailShapes[bVar7][bVar2];
         }
         else {
-          phVar7 = s_staticModels_TileSimulationShapes[bVar8][bVar2];
+          phVar6 = s_staticModels_TileSimulationShapes[bVar7][bVar2];
         }
-        if (phVar7 != (hknpShape *)0x0) {
-          return phVar7;
+        if (phVar6 != (hknpShape *)0x0) {
+          return phVar6;
         }
-        iVar4 = 0x708;
+        line = 0x708;
         goto LAB_1417181ea;
       }
       bVar2 = bVar2 + 1;
     } while (bVar2 < 0x20);
-    bVar8 = bVar8 + 1;
-    if (0x1f < bVar8) {
+    bVar7 = bVar7 + 1;
+    if (0x1f < bVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\staticmodels\\staticmodels.cpp",
                          0x710,ASSERT_TYPE_ASSERT,"(false)","%s");
@@ -3168,14 +3187,14 @@ void __cdecl StaticModels_MyChangesSaveAndShutdown(void)
 {
   bool bVar1;
   Physics_WorldId PVar2;
-  Physics_WorldId PVar3;
-  CollisionTile **ppCVar4;
-  uint uVar5;
-  longlong lVar6;
-  LocalClientNum_t LVar7;
+  Physics_WorldId worldId;
+  CollisionTile **ppCVar3;
+  uint staticModelZoneIdx;
+  longlong lVar4;
+  LocalClientNum_t localClientNum;
   
   bVar1 = Physics_AreServerWorldsCreated();
-  uVar5 = 0;
+  staticModelZoneIdx = 0;
   if (bVar1) {
     PVar2 = PHYSICS_WORLD_ID_FIRST;
     do {
@@ -3183,32 +3202,32 @@ void __cdecl StaticModels_MyChangesSaveAndShutdown(void)
       PVar2 = PVar2 + PHYSICS_WORLD_ID_SERVER_DETAIL;
     } while ((int)PVar2 < 2);
   }
-  LVar7 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   PVar2 = PHYSICS_WORLD_ID_CLIENT0_FIRST;
   do {
-    bVar1 = Physics_AreClientWorldsCreated(LVar7);
+    bVar1 = Physics_AreClientWorldsCreated(localClientNum);
     if (bVar1) {
-      for (PVar3 = PVar2; (int)PVar3 <= (int)(PVar2 + PHYSICS_WORLD_ID_CLIENT0_FIRST);
-          PVar3 = PVar3 + PHYSICS_WORLD_ID_SERVER_DETAIL) {
-        StaticModels_ShutdownCollision(PVar3);
+      for (worldId = PVar2; (int)worldId <= (int)(PVar2 + PHYSICS_WORLD_ID_CLIENT0_FIRST);
+          worldId = worldId + PHYSICS_WORLD_ID_SERVER_DETAIL) {
+        StaticModels_ShutdownCollision(worldId);
       }
     }
-    LVar7 = LVar7 + LOCAL_CLIENT_1;
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
     PVar2 = PVar2 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
   } while ((int)PVar2 < 6);
   do {
-    StaticModels_DestroyClipmapShapes(uVar5);
-    uVar5 = uVar5 + 1;
-  } while (uVar5 < 0x20);
-  ppCVar4 = g_staticModels_CollisionTiles;
-  lVar6 = 0x400;
+    StaticModels_DestroyClipmapShapes(staticModelZoneIdx);
+    staticModelZoneIdx = staticModelZoneIdx + 1;
+  } while (staticModelZoneIdx < 0x20);
+  ppCVar3 = g_staticModels_CollisionTiles;
+  lVar4 = 0x400;
   do {
-    if (*ppCVar4 != (CollisionTile *)0x0) {
-      StaticModels_DestroyCollisionTileShapes(*ppCVar4);
+    if (*ppCVar3 != (CollisionTile *)0x0) {
+      StaticModels_DestroyCollisionTileShapes(*ppCVar3);
     }
-    ppCVar4 = ppCVar4 + 1;
-    lVar6 = lVar6 + -1;
-  } while (lVar6 != 0);
+    ppCVar3 = ppCVar3 + 1;
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
   return;
 }
 
@@ -3222,51 +3241,52 @@ void __cdecl StaticModels_MyChangesInitAndLoad(void)
 
 {
   bool bVar1;
-  uint uVar2;
-  Physics_WorldId PVar3;
-  Physics_WorldId PVar4;
-  CollisionTile **ppCVar5;
-  LocalClientNum_t LVar6;
-  longlong lVar7;
+  uint transientIndex;
+  Physics_WorldId PVar2;
+  Physics_WorldId worldId;
+  CollisionTile **ppCVar3;
+  LocalClientNum_t localClientNum;
+  longlong lVar4;
   
-  LVar6 = LOCAL_CLIENT_0;
-  uVar2 = 0;
+  localClientNum = LOCAL_CLIENT_0;
+  transientIndex = 0;
   do {
-    if (((uVar2 == 0) || (bVar1 = Com_GameMode_SupportsFeature(PHYSICS_SERVER_TRANSIENTS), !bVar1))
-       || (bVar1 = CL_TransientsSP_IsGameSystemTransientLoaded(uVar2), bVar1)) {
-      StaticModels_CreateClipmapShapes(uVar2);
+    if (((transientIndex == 0) ||
+        (bVar1 = Com_GameMode_SupportsFeature(PHYSICS_SERVER_TRANSIENTS), !bVar1)) ||
+       (bVar1 = CL_TransientsSP_IsGameSystemTransientLoaded(transientIndex), bVar1)) {
+      StaticModels_CreateClipmapShapes(transientIndex);
     }
-    uVar2 = uVar2 + 1;
-  } while (uVar2 < 0x20);
-  ppCVar5 = g_staticModels_CollisionTiles;
-  lVar7 = 0x400;
+    transientIndex = transientIndex + 1;
+  } while (transientIndex < 0x20);
+  ppCVar3 = g_staticModels_CollisionTiles;
+  lVar4 = 0x400;
   do {
-    if (*ppCVar5 != (CollisionTile *)0x0) {
-      StaticModels_CreateCollisionTileShapes(*ppCVar5);
+    if (*ppCVar3 != (CollisionTile *)0x0) {
+      StaticModels_CreateCollisionTileShapes(*ppCVar3);
     }
-    ppCVar5 = ppCVar5 + 1;
-    lVar7 = lVar7 + -1;
-  } while (lVar7 != 0);
+    ppCVar3 = ppCVar3 + 1;
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
   bVar1 = Physics_AreServerWorldsCreated();
   if (bVar1) {
-    PVar3 = PHYSICS_WORLD_ID_FIRST;
+    PVar2 = PHYSICS_WORLD_ID_FIRST;
     do {
-      StaticModels_InstantiateCollision(PVar3);
-      PVar3 = PVar3 + PHYSICS_WORLD_ID_SERVER_DETAIL;
-    } while ((int)PVar3 < 2);
+      StaticModels_InstantiateCollision(PVar2);
+      PVar2 = PVar2 + PHYSICS_WORLD_ID_SERVER_DETAIL;
+    } while ((int)PVar2 < 2);
   }
-  PVar3 = PHYSICS_WORLD_ID_CLIENT0_FIRST;
+  PVar2 = PHYSICS_WORLD_ID_CLIENT0_FIRST;
   do {
-    bVar1 = Physics_AreClientWorldsCreated(LVar6);
+    bVar1 = Physics_AreClientWorldsCreated(localClientNum);
     if (bVar1) {
-      for (PVar4 = PVar3; (int)PVar4 <= (int)(PVar3 + PHYSICS_WORLD_ID_CLIENT0_FIRST);
-          PVar4 = PVar4 + PHYSICS_WORLD_ID_SERVER_DETAIL) {
-        StaticModels_InstantiateCollision(PVar4);
+      for (worldId = PVar2; (int)worldId <= (int)(PVar2 + PHYSICS_WORLD_ID_CLIENT0_FIRST);
+          worldId = worldId + PHYSICS_WORLD_ID_SERVER_DETAIL) {
+        StaticModels_InstantiateCollision(worldId);
       }
     }
-    LVar6 = LVar6 + LOCAL_CLIENT_1;
-    PVar3 = PVar3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
-  } while ((int)PVar3 < 6);
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
+    PVar2 = PVar2 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+  } while ((int)PVar2 < 6);
   return;
 }
 

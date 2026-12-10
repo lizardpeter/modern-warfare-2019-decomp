@@ -2,7 +2,7 @@
 
 // 1437F84D0  index2adr  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:52)
 
-TValue * __cdecl index2adr(lua_State *param_1,int param_2)
+TValue * __cdecl index2adr(lua_State *L,int idx)
 
 {
   ulong64 uVar1;
@@ -13,10 +13,9 @@ TValue * __cdecl index2adr(lua_State *param_1,int param_2)
   ulonglong uVar6;
   ulonglong uVar7;
   
-  if (param_2 < 1) {
-    if (-10000 < param_2) {
-      if (((param_2 == 0) ||
-          ((longlong)param_1->top - (longlong)param_1->base >> 3 < (longlong)-param_2)) &&
+  if (idx < 1) {
+    if (-10000 < idx) {
+      if (((idx == 0) || ((longlong)L->top - (longlong)L->base >> 3 < (longlong)-idx)) &&
          (iVar4 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                              ,0x39,"idx != 0 && -idx <= L->top - L->base"), iVar4 != 0)) {
@@ -24,17 +23,17 @@ TValue * __cdecl index2adr(lua_State *param_1,int param_2)
         pTVar5 = (TValue *)(*pcVar2)();
         return pTVar5;
       }
-      return param_1->top + param_2;
+      return L->top + idx;
     }
-    if (param_2 == -0x2712) {
-      uVar7 = (param_1->env).gcptr64;
-      uVar1 = (param_1->glref).ptr64;
+    if (idx == -0x2712) {
+      uVar7 = (L->env).gcptr64;
+      uVar1 = (L->glref).ptr64;
       uVar6 = uVar7 | 0xfffa000000000000;
       *(ulonglong *)(uVar1 + 0xe8) = uVar6;
       uVar3 = (uint)((longlong)uVar6 >> 0x2f);
       if (((0xfffffff6 < uVar3 + 4) &&
           ((uVar7 = uVar7 & 0x7fffffffffff, ~uVar3 != (uint)*(byte *)(uVar7 + 9) ||
-           ((~*(byte *)((param_1->glref).ptr64 + 0x40) & *(byte *)(uVar7 + 8) & 3) != 0)))) &&
+           ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(uVar7 + 8) & 3) != 0)))) &&
          (iVar4 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                              ,0x36e,
@@ -46,11 +45,11 @@ TValue * __cdecl index2adr(lua_State *param_1,int param_2)
       }
       pTVar5 = (TValue *)(uVar1 + 0xe8);
     }
-    else if (param_2 == -10000) {
-      pTVar5 = (TValue *)((param_1->glref).ptr64 + 0xe0);
+    else if (idx == -10000) {
+      pTVar5 = (TValue *)((L->glref).ptr64 + 0xe0);
     }
     else {
-      uVar7 = param_1->base[-2].u64 & 0x7fffffffffff;
+      uVar7 = L->base[-2].u64 & 0x7fffffffffff;
       if (((*(char *)(uVar7 + 9) != '\b') || (*(char *)(uVar7 + 10) == '\0')) &&
          (iVar4 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
@@ -59,15 +58,15 @@ TValue * __cdecl index2adr(lua_State *param_1,int param_2)
         pTVar5 = (TValue *)(*pcVar2)();
         return pTVar5;
       }
-      if (param_2 == -0x2711) {
+      if (idx == -0x2711) {
         uVar7 = *(ulonglong *)(uVar7 + 0x10);
-        uVar1 = (param_1->glref).ptr64;
+        uVar1 = (L->glref).ptr64;
         uVar6 = uVar7 | 0xfffa000000000000;
         *(ulonglong *)(uVar1 + 0xe8) = uVar6;
         uVar3 = (uint)((longlong)uVar6 >> 0x2f);
         if ((0xfffffff6 < uVar3 + 4) &&
            (((uVar7 = uVar7 & 0x7fffffffffff, ~uVar3 != (uint)*(byte *)(uVar7 + 9) ||
-             ((~*(byte *)((param_1->glref).ptr64 + 0x40) & *(byte *)(uVar7 + 8) & 3) != 0)) &&
+             ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(uVar7 + 8) & 3) != 0)) &&
             (iVar4 = CoreAssert_Handler_AssertTypeAssert
                                ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                                 ,0x36e,
@@ -79,8 +78,8 @@ TValue * __cdecl index2adr(lua_State *param_1,int param_2)
         }
         pTVar5 = (TValue *)(uVar1 + 0xe8);
       }
-      else if ((int)(uint)*(byte *)(uVar7 + 0xb) < -param_2 + -0x2712) {
-        if ((*(longlong *)((param_1->glref).ptr64 + 0xf8) != -1) &&
+      else if ((int)(uint)*(byte *)(uVar7 + 0xb) < -idx + -0x2712) {
+        if ((*(longlong *)((L->glref).ptr64 + 0xf8) != -1) &&
            (iVar4 = CoreAssert_Handler_AssertTypeAssert
                               ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                                ,0x4a,
@@ -90,17 +89,17 @@ TValue * __cdecl index2adr(lua_State *param_1,int param_2)
           pTVar5 = (TValue *)(*pcVar2)();
           return pTVar5;
         }
-        pTVar5 = (TValue *)((param_1->glref).ptr64 + 0xf8);
+        pTVar5 = (TValue *)((L->glref).ptr64 + 0xf8);
       }
       else {
-        pTVar5 = (TValue *)(uVar7 + 0x30 + (longlong)(-param_2 + -0x2713) * 8);
+        pTVar5 = (TValue *)(uVar7 + 0x30 + (longlong)(-idx + -0x2713) * 8);
       }
     }
   }
   else {
-    pTVar5 = param_1->base + (param_2 + -1);
-    if (param_1->top <= pTVar5) {
-      if ((*(longlong *)((param_1->glref).ptr64 + 0xf8) != -1) &&
+    pTVar5 = L->base + (idx + -1);
+    if (L->top <= pTVar5) {
+      if ((*(longlong *)((L->glref).ptr64 + 0xf8) != -1) &&
          (iVar4 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                              ,0x37,
@@ -110,7 +109,7 @@ TValue * __cdecl index2adr(lua_State *param_1,int param_2)
         pTVar5 = (TValue *)(*pcVar2)();
         return pTVar5;
       }
-      return (TValue *)((param_1->glref).ptr64 + 0xf8);
+      return (TValue *)((L->glref).ptr64 + 0xf8);
     }
   }
   return pTVar5;
@@ -119,7 +118,7 @@ TValue * __cdecl index2adr(lua_State *param_1,int param_2)
 
 // 1437F8840  index2adr_iw_check_index  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:80)
 
-TValue * __cdecl index2adr_iw_check_index(lua_State *param_1,int param_2)
+TValue * __cdecl index2adr_iw_check_index(lua_State *L,int idx)
 
 {
   ulong64 uVar1;
@@ -130,10 +129,9 @@ TValue * __cdecl index2adr_iw_check_index(lua_State *param_1,int param_2)
   ulonglong uVar6;
   ulonglong uVar7;
   
-  if (param_2 < 1) {
-    if (-10000 < param_2) {
-      if (((param_2 == 0) ||
-          ((longlong)param_1->top - (longlong)param_1->base >> 3 < (longlong)-param_2)) &&
+  if (idx < 1) {
+    if (-10000 < idx) {
+      if (((idx == 0) || ((longlong)L->top - (longlong)L->base >> 3 < (longlong)-idx)) &&
          (iVar4 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                              ,0x55,"idx != 0 && -idx <= L->top - L->base"), iVar4 != 0)) {
@@ -141,17 +139,17 @@ TValue * __cdecl index2adr_iw_check_index(lua_State *param_1,int param_2)
         pTVar5 = (TValue *)(*pcVar2)();
         return pTVar5;
       }
-      return param_1->top + param_2;
+      return L->top + idx;
     }
-    if (param_2 == -0x2712) {
-      uVar7 = (param_1->env).gcptr64;
-      uVar1 = (param_1->glref).ptr64;
+    if (idx == -0x2712) {
+      uVar7 = (L->env).gcptr64;
+      uVar1 = (L->glref).ptr64;
       uVar6 = uVar7 | 0xfffa000000000000;
       *(ulonglong *)(uVar1 + 0xe8) = uVar6;
       uVar3 = (uint)((longlong)uVar6 >> 0x2f);
       if (((0xfffffff6 < uVar3 + 4) &&
           ((uVar7 = uVar7 & 0x7fffffffffff, ~uVar3 != (uint)*(byte *)(uVar7 + 9) ||
-           ((~*(byte *)((param_1->glref).ptr64 + 0x40) & *(byte *)(uVar7 + 8) & 3) != 0)))) &&
+           ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(uVar7 + 8) & 3) != 0)))) &&
          (iVar4 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                              ,0x36e,
@@ -163,11 +161,11 @@ TValue * __cdecl index2adr_iw_check_index(lua_State *param_1,int param_2)
       }
       pTVar5 = (TValue *)(uVar1 + 0xe8);
     }
-    else if (param_2 == -10000) {
-      pTVar5 = (TValue *)((param_1->glref).ptr64 + 0xe0);
+    else if (idx == -10000) {
+      pTVar5 = (TValue *)((L->glref).ptr64 + 0xe0);
     }
     else {
-      uVar7 = param_1->base[-2].u64 & 0x7fffffffffff;
+      uVar7 = L->base[-2].u64 & 0x7fffffffffff;
       if (((*(char *)(uVar7 + 9) != '\b') || (*(char *)(uVar7 + 10) == '\0')) &&
          (iVar4 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
@@ -176,15 +174,15 @@ TValue * __cdecl index2adr_iw_check_index(lua_State *param_1,int param_2)
         pTVar5 = (TValue *)(*pcVar2)();
         return pTVar5;
       }
-      if (param_2 == -0x2711) {
+      if (idx == -0x2711) {
         uVar7 = *(ulonglong *)(uVar7 + 0x10);
-        uVar1 = (param_1->glref).ptr64;
+        uVar1 = (L->glref).ptr64;
         uVar6 = uVar7 | 0xfffa000000000000;
         *(ulonglong *)(uVar1 + 0xe8) = uVar6;
         uVar3 = (uint)((longlong)uVar6 >> 0x2f);
         if ((0xfffffff6 < uVar3 + 4) &&
            (((uVar7 = uVar7 & 0x7fffffffffff, ~uVar3 != (uint)*(byte *)(uVar7 + 9) ||
-             ((~*(byte *)((param_1->glref).ptr64 + 0x40) & *(byte *)(uVar7 + 8) & 3) != 0)) &&
+             ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(uVar7 + 8) & 3) != 0)) &&
             (iVar4 = CoreAssert_Handler_AssertTypeAssert
                                ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                                 ,0x36e,
@@ -196,8 +194,8 @@ TValue * __cdecl index2adr_iw_check_index(lua_State *param_1,int param_2)
         }
         pTVar5 = (TValue *)(uVar1 + 0xe8);
       }
-      else if ((int)(uint)*(byte *)(uVar7 + 0xb) < -param_2 + -0x2712) {
-        if ((*(longlong *)((param_1->glref).ptr64 + 0xf8) != -1) &&
+      else if ((int)(uint)*(byte *)(uVar7 + 0xb) < -idx + -0x2712) {
+        if ((*(longlong *)((L->glref).ptr64 + 0xf8) != -1) &&
            (iVar4 = CoreAssert_Handler_AssertTypeAssert
                               ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                                ,0x66,
@@ -207,17 +205,17 @@ TValue * __cdecl index2adr_iw_check_index(lua_State *param_1,int param_2)
           pTVar5 = (TValue *)(*pcVar2)();
           return pTVar5;
         }
-        pTVar5 = (TValue *)((param_1->glref).ptr64 + 0xf8);
+        pTVar5 = (TValue *)((L->glref).ptr64 + 0xf8);
       }
       else {
-        pTVar5 = (TValue *)(uVar7 + 0x30 + (longlong)(-param_2 + -0x2713) * 8);
+        pTVar5 = (TValue *)(uVar7 + 0x30 + (longlong)(-idx + -0x2713) * 8);
       }
     }
   }
   else {
-    pTVar5 = param_1->base + (param_2 + -1);
-    if (param_1->top <= pTVar5) {
-      if ((*(longlong *)((param_1->glref).ptr64 + 0xf8) != -1) &&
+    pTVar5 = L->base + (idx + -1);
+    if (L->top <= pTVar5) {
+      if ((*(longlong *)((L->glref).ptr64 + 0xf8) != -1) &&
          (iVar4 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                              ,0x53,
@@ -227,7 +225,7 @@ TValue * __cdecl index2adr_iw_check_index(lua_State *param_1,int param_2)
         pTVar5 = (TValue *)(*pcVar2)();
         return pTVar5;
       }
-      return (TValue *)((param_1->glref).ptr64 + 0xf8);
+      return (TValue *)((L->glref).ptr64 + 0xf8);
     }
   }
   return pTVar5;
@@ -236,16 +234,15 @@ TValue * __cdecl index2adr_iw_check_index(lua_State *param_1,int param_2)
 
 // 1437F8BB0  stkindex2adr  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:108)
 
-TValue * __cdecl stkindex2adr(lua_State *param_1,int param_2)
+TValue * __cdecl stkindex2adr(lua_State *L,int idx)
 
 {
   code *pcVar1;
   int iVar2;
   TValue *pTVar3;
   
-  if (param_2 < 1) {
-    if ((param_2 == 0) ||
-       ((longlong)param_1->top - (longlong)param_1->base >> 3 < (longlong)-param_2)) {
+  if (idx < 1) {
+    if ((idx == 0) || ((longlong)L->top - (longlong)L->base >> 3 < (longlong)-idx)) {
       iVar2 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                          ,0x72,"idx != 0 && -idx <= L->top - L->base");
@@ -255,12 +252,12 @@ TValue * __cdecl stkindex2adr(lua_State *param_1,int param_2)
         return pTVar3;
       }
     }
-    pTVar3 = param_1->top + param_2;
+    pTVar3 = L->top + idx;
   }
   else {
-    pTVar3 = param_1->base + (param_2 + -1);
-    if (param_1->top <= pTVar3) {
-      if (*(longlong *)((param_1->glref).ptr64 + 0xf8) != -1) {
+    pTVar3 = L->base + (idx + -1);
+    if (L->top <= pTVar3) {
+      if (*(longlong *)((L->glref).ptr64 + 0xf8) != -1) {
         iVar2 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                            ,0x6f,
@@ -272,7 +269,7 @@ TValue * __cdecl stkindex2adr(lua_State *param_1,int param_2)
           return pTVar3;
         }
       }
-      return (TValue *)((param_1->glref).ptr64 + 0xf8);
+      return (TValue *)((L->glref).ptr64 + 0xf8);
     }
   }
   return pTVar3;
@@ -281,24 +278,23 @@ TValue * __cdecl stkindex2adr(lua_State *param_1,int param_2)
 
 // 1437F4920  lua_status  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:128)
 
-int __cdecl lua_status(lua_State *param_1)
+int __cdecl lua_status(lua_State *L)
 
 {
-  return (int)param_1->status;
+  return (int)L->status;
 }
 
 
 // 1437F1560  lua_checkstack  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:133)
 
-int __cdecl lua_checkstack(lua_State *param_1,int param_2)
+int __cdecl lua_checkstack(lua_State *L,int size)
 
 {
-  if ((param_2 < 0x1f41) &&
-     (((longlong)param_1->top - (longlong)param_1->base >> 3) + (longlong)param_2 < 0x1f41)) {
-    if ((0 < param_2) &&
-       ((longlong)((param_1->maxstack).ptr64 - (longlong)param_1->top) <=
-        (longlong)((ulonglong)(uint)param_2 * 8))) {
-      lj_state_growstack(param_1,param_2);
+  if ((size < 0x1f41) && (((longlong)L->top - (longlong)L->base >> 3) + (longlong)size < 0x1f41)) {
+    if ((0 < size) &&
+       ((longlong)((L->maxstack).ptr64 - (longlong)L->top) <= (longlong)((ulonglong)(uint)size * 8))
+       ) {
+      lj_state_growstack(L,size);
     }
     return 1;
   }
@@ -308,18 +304,17 @@ int __cdecl lua_checkstack(lua_State *param_1,int param_2)
 
 // 1437F5620  luaL_checkstack  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:143)
 
-void __cdecl luaL_checkstack(lua_State *param_1,int param_2,char *param_3)
+void __cdecl luaL_checkstack(lua_State *L,int size,char *msg)
 
 {
-  if ((8000 < param_2) ||
-     (8000 < ((longlong)param_1->top - (longlong)param_1->base >> 3) + (longlong)param_2)) {
+  if ((8000 < size) || (8000 < ((longlong)L->top - (longlong)L->base >> 3) + (longlong)size)) {
                     /* WARNING: Subroutine does not return */
-    lj_err_callerv(param_1,LJ_ERR_STKOVM);
+    lj_err_callerv(L,LJ_ERR_STKOVM);
   }
-  if ((0 < param_2) &&
-     ((longlong)((param_1->maxstack).ptr64 - (longlong)param_1->top) <=
-      (longlong)((ulonglong)(uint)param_2 * 8))) {
-    lj_state_growstack(param_1,param_2);
+  if ((0 < size) &&
+     ((longlong)((L->maxstack).ptr64 - (longlong)L->top) <= (longlong)((ulonglong)(uint)size * 8)))
+  {
+    lj_state_growstack(L,size);
     return;
   }
   return;
@@ -328,7 +323,7 @@ void __cdecl luaL_checkstack(lua_State *param_1,int param_2,char *param_3)
 
 // 1437F15E0  lua_xmove  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:149)
 
-void __cdecl lua_xmove(lua_State *param_1,lua_State *param_2,int param_3)
+void __cdecl lua_xmove(lua_State *from,lua_State *to,int n)
 
 {
   TValue_s_4 TVar1;
@@ -340,8 +335,8 @@ void __cdecl lua_xmove(lua_State *param_1,lua_State *param_2,int param_3)
   TValue *pTVar7;
   longlong lVar8;
   
-  if (param_1 != param_2) {
-    if (((longlong)param_1->top - (longlong)param_1->base >> 3 < (longlong)param_3) &&
+  if (from != to) {
+    if (((longlong)from->top - (longlong)from->base >> 3 < (longlong)n) &&
        (iVar4 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                            ,0x98,"(n) <= (from->top - from->base)"), iVar4 != 0)) {
@@ -349,7 +344,7 @@ void __cdecl lua_xmove(lua_State *param_1,lua_State *param_2,int param_3)
       (*pcVar2)();
       return;
     }
-    if (((param_1->glref).ptr64 != (param_2->glref).ptr64) &&
+    if (((from->glref).ptr64 != (to->glref).ptr64) &&
        (iVar4 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                            ,0x99,
@@ -359,17 +354,16 @@ void __cdecl lua_xmove(lua_State *param_1,lua_State *param_2,int param_3)
       (*pcVar2)();
       return;
     }
-    pTVar6 = param_2->top;
-    if ((longlong)((param_2->maxstack).ptr64 - (longlong)pTVar6) <=
-        (longlong)((ulonglong)(uint)param_3 * 8)) {
-      lj_state_growstack(param_2,param_3);
-      pTVar6 = param_2->top;
+    pTVar6 = to->top;
+    if ((longlong)((to->maxstack).ptr64 - (longlong)pTVar6) <= (longlong)((ulonglong)(uint)n * 8)) {
+      lj_state_growstack(to,n);
+      pTVar6 = to->top;
     }
-    iVar4 = param_3 + -1;
-    pTVar7 = param_1->top;
-    param_2->top = pTVar6 + param_3;
+    iVar4 = n + -1;
+    pTVar7 = from->top;
+    to->top = pTVar6 + n;
     if (-1 < iVar4) {
-      lVar8 = (longlong)(pTVar6 + param_3) - (longlong)pTVar7;
+      lVar8 = (longlong)(pTVar6 + n) - (longlong)pTVar7;
       do {
         TVar1 = pTVar7[-1]._s_4;
         pTVar7 = pTVar7 + -1;
@@ -377,7 +371,7 @@ void __cdecl lua_xmove(lua_State *param_1,lua_State *param_2,int param_3)
         uVar3 = (int)TVar1.it >> 0xf;
         if ((0xfffffff6 < uVar3 + 4) &&
            (((~uVar3 != (uint)*(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 9) ||
-             ((~*(byte *)((param_2->glref).ptr64 + 0x40) &
+             ((~*(byte *)((to->glref).ptr64 + 0x40) &
                *(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 8) & 3) != 0)) &&
             (iVar5 = CoreAssert_Handler_AssertTypeAssert
                                ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
@@ -391,7 +385,7 @@ void __cdecl lua_xmove(lua_State *param_1,lua_State *param_2,int param_3)
         iVar4 = iVar4 + -1;
       } while (-1 < iVar4);
     }
-    param_1->top = pTVar7;
+    from->top = pTVar7;
   }
   return;
 }
@@ -399,7 +393,7 @@ void __cdecl lua_xmove(lua_State *param_1,lua_State *param_2,int param_3)
 
 // 1437F53E0  lua_version  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:162)
 
-double * __cdecl lua_version(lua_State *param_1)
+double * __cdecl lua_version(lua_State *L)
 
 {
   return &version;
@@ -408,16 +402,16 @@ double * __cdecl lua_version(lua_State *param_1)
 
 // 1437F1040  lua_gettop  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:171)
 
-int __cdecl lua_gettop(lua_State *param_1)
+int __cdecl lua_gettop(lua_State *L)
 
 {
-  return (int)((longlong)param_1->top - (longlong)param_1->base >> 3);
+  return (int)((longlong)L->top - (longlong)L->base >> 3);
 }
 
 
 // 1437F1060  lua_settop  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:176)
 
-void __cdecl lua_settop(lua_State *param_1,int param_2)
+void __cdecl lua_settop(lua_State *L,int idx)
 
 {
   TValue *pTVar1;
@@ -425,9 +419,9 @@ void __cdecl lua_settop(lua_State *param_1,int param_2)
   int iVar3;
   longlong lVar4;
   
-  lVar4 = (longlong)param_2;
-  if (param_2 < 0) {
-    if ((longlong)param_1->top - (longlong)param_1->base >> 3 < (longlong)~param_2) {
+  lVar4 = (longlong)idx;
+  if (idx < 0) {
+    if ((longlong)L->top - (longlong)L->base >> 3 < (longlong)~idx) {
       iVar3 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                          ,0xbc,"-(idx+1) <= (L->top - L->base)");
@@ -437,10 +431,10 @@ void __cdecl lua_settop(lua_State *param_1,int param_2)
         return;
       }
     }
-    param_1->top = param_1->top + (param_2 + 1);
+    L->top = L->top + (idx + 1);
     return;
   }
-  if ((longlong)((param_1->maxstack).ptr64 - (longlong)param_1->base) >> 3 < lVar4) {
+  if ((longlong)((L->maxstack).ptr64 - (longlong)L->base) >> 3 < lVar4) {
     iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0xb2,"idx <= (((TValue *)(void *)(L->maxstack).ptr64)) - L->base");
@@ -450,26 +444,25 @@ void __cdecl lua_settop(lua_State *param_1,int param_2)
       return;
     }
   }
-  pTVar1 = param_1->base + lVar4;
-  if (param_1->top < pTVar1) {
-    if ((TValue *)(param_1->maxstack).ptr64 <= pTVar1) {
-      lj_state_growstack(param_1,param_2 - (int)((longlong)param_1->top - (longlong)param_1->base >>
-                                                3));
+  pTVar1 = L->base + lVar4;
+  if (L->top < pTVar1) {
+    if ((TValue *)(L->maxstack).ptr64 <= pTVar1) {
+      lj_state_growstack(L,idx - (int)((longlong)L->top - (longlong)L->base >> 3));
     }
     do {
-      param_1->top->u64 = 0xffffffffffffffff;
-      param_1->top = param_1->top + 1;
-    } while (param_1->top < param_1->base + lVar4);
+      L->top->u64 = 0xffffffffffffffff;
+      L->top = L->top + 1;
+    } while (L->top < L->base + lVar4);
     return;
   }
-  param_1->top = pTVar1;
+  L->top = pTVar1;
   return;
 }
 
 
 // 1437F1240  lua_remove  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:194)
 
-void __cdecl lua_remove(lua_State *param_1,int param_2)
+void __cdecl lua_remove(lua_State *L,int idx)
 
 {
   TValue_s_4 TVar1;
@@ -479,8 +472,8 @@ void __cdecl lua_remove(lua_State *param_1,int param_2)
   TValue *pTVar5;
   TValue *pTVar6;
   
-  pTVar5 = stkindex2adr(param_1,param_2);
-  if ((*(longlong *)((param_1->glref).ptr64 + 0xf8) != -1) &&
+  pTVar5 = stkindex2adr(L,idx);
+  if ((*(longlong *)((L->glref).ptr64 + 0xf8) != -1) &&
      (iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                          ,0xc6,
@@ -490,7 +483,7 @@ void __cdecl lua_remove(lua_State *param_1,int param_2)
     (*pcVar2)();
     return;
   }
-  if ((pTVar5 == (TValue *)((param_1->glref).ptr64 + 0xf8)) &&
+  if ((pTVar5 == (TValue *)((L->glref).ptr64 + 0xf8)) &&
      (iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                          ,0xc6,
@@ -500,7 +493,7 @@ void __cdecl lua_remove(lua_State *param_1,int param_2)
     (*pcVar2)();
     return;
   }
-  pTVar6 = param_1->top;
+  pTVar6 = L->top;
   pTVar5 = pTVar5 + 1;
   if (pTVar5 < pTVar6) {
     do {
@@ -509,7 +502,7 @@ void __cdecl lua_remove(lua_State *param_1,int param_2)
       uVar3 = (int)TVar1.it >> 0xf;
       if ((0xfffffff6 < uVar3 + 4) &&
          (((~uVar3 != (uint)*(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 9) ||
-           ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
+           ((~*(byte *)((L->glref).ptr64 + 0x40) &
              *(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 8) & 3) != 0)) &&
           (iVar4 = CoreAssert_Handler_AssertTypeAssert
                              ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
@@ -520,18 +513,18 @@ void __cdecl lua_remove(lua_State *param_1,int param_2)
         (*pcVar2)();
         return;
       }
-      pTVar6 = param_1->top;
+      pTVar6 = L->top;
       pTVar5 = pTVar5 + 1;
     } while (pTVar5 < pTVar6);
   }
-  param_1->top = pTVar6 + -1;
+  L->top = pTVar6 + -1;
   return;
 }
 
 
 // 1437F1360  lua_insert  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:204)
 
-void __cdecl lua_insert(lua_State *param_1,int param_2)
+void __cdecl lua_insert(lua_State *L,int idx)
 
 {
   TValue *pTVar1;
@@ -542,8 +535,8 @@ void __cdecl lua_insert(lua_State *param_1,int param_2)
   TValue *pTVar6;
   TValue *pTVar7;
   
-  pTVar6 = stkindex2adr(param_1,param_2);
-  if ((*(longlong *)((param_1->glref).ptr64 + 0xf8) != -1) &&
+  pTVar6 = stkindex2adr(L,idx);
+  if ((*(longlong *)((L->glref).ptr64 + 0xf8) != -1) &&
      (iVar5 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                          ,0xd0,
@@ -553,7 +546,7 @@ void __cdecl lua_insert(lua_State *param_1,int param_2)
     (*pcVar3)();
     return;
   }
-  if ((pTVar6 == (TValue *)((param_1->glref).ptr64 + 0xf8)) &&
+  if ((pTVar6 == (TValue *)((L->glref).ptr64 + 0xf8)) &&
      (iVar5 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                          ,0xd0,
@@ -563,7 +556,7 @@ void __cdecl lua_insert(lua_State *param_1,int param_2)
     (*pcVar3)();
     return;
   }
-  pTVar7 = param_1->top;
+  pTVar7 = L->top;
   if (pTVar6 < pTVar7) {
     do {
       TVar2 = pTVar7[-1]._s_4;
@@ -572,7 +565,7 @@ void __cdecl lua_insert(lua_State *param_1,int param_2)
       uVar4 = (int)TVar2.it >> 0xf;
       if ((0xfffffff6 < uVar4 + 4) &&
          (((~uVar4 != (uint)*(byte *)(((ulonglong)TVar2 & 0x7fffffffffff) + 9) ||
-           ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
+           ((~*(byte *)((L->glref).ptr64 + 0x40) &
              *(byte *)(((ulonglong)TVar2 & 0x7fffffffffff) + 8) & 3) != 0)) &&
           (iVar5 = CoreAssert_Handler_AssertTypeAssert
                              ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
@@ -585,15 +578,15 @@ void __cdecl lua_insert(lua_State *param_1,int param_2)
       }
       pTVar7 = pTVar1;
     } while (pTVar6 < pTVar1);
-    pTVar7 = param_1->top;
+    pTVar7 = L->top;
   }
   TVar2 = pTVar7->_s_4;
   pTVar6->_s_4 = TVar2;
   uVar4 = (int)TVar2.it >> 0xf;
   if (((0xfffffff6 < uVar4 + 4) &&
       ((~uVar4 != (uint)*(byte *)(((ulonglong)TVar2 & 0x7fffffffffff) + 9) ||
-       ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-         *(byte *)(((ulonglong)TVar2 & 0x7fffffffffff) + 8) & 3) != 0)))) &&
+       ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)TVar2 & 0x7fffffffffff) + 8) &
+        3) != 0)))) &&
      (iVar5 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                          ,0x39d,
@@ -609,7 +602,7 @@ void __cdecl lua_insert(lua_State *param_1,int param_2)
 
 // 1437F8110  copy_slot  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:215)
 
-void __cdecl copy_slot(lua_State *param_1,TValue *param_2,int param_3)
+void __cdecl copy_slot(lua_State *L,TValue *f,int idx)
 
 {
   TValue TVar1;
@@ -617,10 +610,10 @@ void __cdecl copy_slot(lua_State *param_1,TValue *param_2,int param_3)
   int iVar3;
   TValue *pTVar4;
   uint uVar5;
-  GCobj *pGVar6;
+  GCobj *o;
   
-  if (param_3 == -0x2712) {
-    if (((int)(param_2->_s_4).it >> 0xf != -0xc) &&
+  if (idx == -0x2712) {
+    if (((int)(f->_s_4).it >> 0xf != -0xc) &&
        (iVar3 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                            ,0xd9,"(((uint32_t)((f)->it64 >> 47)) == (~11u))"), iVar3 != 0)) {
@@ -628,7 +621,7 @@ void __cdecl copy_slot(lua_State *param_1,TValue *param_2,int param_3)
       (*pcVar2)();
       return;
     }
-    if (((int)(param_2->_s_4).it >> 0xf != -0xc) &&
+    if (((int)(f->_s_4).it >> 0xf != -0xc) &&
        (iVar3 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                            ,0xdb,"(((uint32_t)((f)->it64 >> 47)) == (~11u))"), iVar3 != 0)) {
@@ -636,16 +629,16 @@ void __cdecl copy_slot(lua_State *param_1,TValue *param_2,int param_3)
       (*pcVar2)();
       return;
     }
-    (param_1->env).gcptr64 = param_2->u64 & 0x7fffffffffff;
+    (L->env).gcptr64 = f->u64 & 0x7fffffffffff;
     return;
   }
-  if (param_3 == -0x2711) {
-    pGVar6 = (GCobj *)(param_1->base[-2].u64 & 0x7fffffffffff);
-    if ((pGVar6->gch).gct != '\b') {
+  if (idx == -0x2711) {
+    o = (GCobj *)(L->base[-2].u64 & 0x7fffffffffff);
+    if ((o->gch).gct != '\b') {
                     /* WARNING: Subroutine does not return */
-      lj_err_msg(param_1,LJ_ERR_NOENV);
+      lj_err_msg(L,LJ_ERR_NOENV);
     }
-    if (((int)(param_2->_s_4).it >> 0xf != -0xc) &&
+    if (((int)(f->_s_4).it >> 0xf != -0xc) &&
        (iVar3 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                            ,0xe0,"(((uint32_t)((f)->it64 >> 47)) == (~11u))"), iVar3 != 0)) {
@@ -653,7 +646,7 @@ void __cdecl copy_slot(lua_State *param_1,TValue *param_2,int param_3)
       (*pcVar2)();
       return;
     }
-    if (((int)(param_2->_s_4).it >> 0xf != -0xc) &&
+    if (((int)(f->_s_4).it >> 0xf != -0xc) &&
        (iVar3 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                            ,0xe1,"(((uint32_t)((f)->it64 >> 47)) == (~11u))"), iVar3 != 0)) {
@@ -661,15 +654,15 @@ void __cdecl copy_slot(lua_State *param_1,TValue *param_2,int param_3)
       (*pcVar2)();
       return;
     }
-    (pGVar6->gch).env.gcptr64 = param_2->u64 & 0x7fffffffffff;
-    uVar5 = ((int)(param_2->_s_4).it >> 0xf) + 4;
+    (o->gch).env.gcptr64 = f->u64 & 0x7fffffffffff;
+    uVar5 = ((int)(f->_s_4).it >> 0xf) + 4;
     if (uVar5 < 0xfffffff7) {
       return;
     }
-    if ((*(byte *)(((ulonglong)param_2->_s_4 & 0x7fffffffffff) + 8) & 3) == 0) {
+    if ((*(byte *)(((ulonglong)f->_s_4 & 0x7fffffffffff) + 8) & 3) == 0) {
       return;
     }
-    if (((pGVar6->gch).marked & 4) == 0) {
+    if (((o->gch).marked & 4) == 0) {
       return;
     }
     if ((uVar5 < 0xfffffff7) &&
@@ -684,8 +677,8 @@ void __cdecl copy_slot(lua_State *param_1,TValue *param_2,int param_3)
     }
   }
   else {
-    pTVar4 = index2adr_iw_check_index(param_1,param_3);
-    if ((*(longlong *)((param_1->glref).ptr64 + 0xf8) != -1) &&
+    pTVar4 = index2adr_iw_check_index(L,idx);
+    if ((*(longlong *)((L->glref).ptr64 + 0xf8) != -1) &&
        (iVar3 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                            ,0xe7,
@@ -695,7 +688,7 @@ void __cdecl copy_slot(lua_State *param_1,TValue *param_2,int param_3)
       (*pcVar2)();
       return;
     }
-    if ((pTVar4 == (TValue *)((param_1->glref).ptr64 + 0xf8)) &&
+    if ((pTVar4 == (TValue *)((L->glref).ptr64 + 0xf8)) &&
        (iVar3 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                            ,0xe7,
@@ -705,33 +698,32 @@ void __cdecl copy_slot(lua_State *param_1,TValue *param_2,int param_3)
       (*pcVar2)();
       return;
     }
-    TVar1 = (TValue)*(TValue *)&param_2->_s_4;
+    TVar1 = (TValue)*(TValue *)&f->_s_4;
     *pTVar4 = TVar1;
     uVar5 = (int)TVar1._s_4.it >> 0xf;
     if ((0xfffffff6 < uVar5 + 4) &&
        (((~uVar5 != (uint)*(byte *)((TVar1.u64 & 0x7fffffffffff) + 9) ||
-         ((~*(byte *)((param_1->glref).ptr64 + 0x40) & *(byte *)((TVar1.u64 & 0x7fffffffffff) + 8) &
-          3) != 0)) &&
-        (iVar3 = CoreAssert_Handler_AssertTypeAssert
-                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
-                            ,0x39d,
-                            "!((((uint32_t)((o1)->it64 >> 47)) - ((~4u)+1)) > ((~13u) - ((~4u)+1))) || ((~((uint32_t)((o1)->it64 >> 47)) == ((GCobj *)((((o1)->gcr).gcptr64) & (((uint64_t)1 << 47) - 1)))->gch.gct) && !((((GCobj *)((((o1)->gcr).gcptr64) & (((uint64_t)1 << 47) - 1))))->gch.marked & ((((global_State *)(void *)(L->glref).ptr64))->gc.currentwhite ^ (0x01 | 0x02)) & (0x01 | 0x02)))"
-                           ), iVar3 != 0)))) {
+         ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)((TVar1.u64 & 0x7fffffffffff) + 8) & 3) !=
+          0)) && (iVar3 = CoreAssert_Handler_AssertTypeAssert
+                                    ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
+                                     ,0x39d,
+                                     "!((((uint32_t)((o1)->it64 >> 47)) - ((~4u)+1)) > ((~13u) - ((~4u)+1))) || ((~((uint32_t)((o1)->it64 >> 47)) == ((GCobj *)((((o1)->gcr).gcptr64) & (((uint64_t)1 << 47) - 1)))->gch.gct) && !((((GCobj *)((((o1)->gcr).gcptr64) & (((uint64_t)1 << 47) - 1))))->gch.marked & ((((global_State *)(void *)(L->glref).ptr64))->gc.currentwhite ^ (0x01 | 0x02)) & (0x01 | 0x02)))"
+                                    ), iVar3 != 0)))) {
       pcVar2 = (code *)swi(3);
       (*pcVar2)();
       return;
     }
-    if (-0x2713 < param_3) {
+    if (-0x2713 < idx) {
       return;
     }
-    uVar5 = ((int)(param_2->_s_4).it >> 0xf) + 4;
+    uVar5 = ((int)(f->_s_4).it >> 0xf) + 4;
     if (uVar5 < 0xfffffff7) {
       return;
     }
-    if ((*(byte *)(((ulonglong)param_2->_s_4 & 0x7fffffffffff) + 8) & 3) == 0) {
+    if ((*(byte *)(((ulonglong)f->_s_4 & 0x7fffffffffff) + 8) & 3) == 0) {
       return;
     }
-    if ((*(byte *)((param_1->base[-2].u64 & 0x7fffffffffff) + 8) & 4) == 0) {
+    if ((*(byte *)((L->base[-2].u64 & 0x7fffffffffff) + 8) & 4) == 0) {
       return;
     }
     if ((uVar5 < 0xfffffff7) &&
@@ -744,23 +736,22 @@ void __cdecl copy_slot(lua_State *param_1,TValue *param_2,int param_3)
       (*pcVar2)();
       return;
     }
-    pGVar6 = (GCobj *)(param_1->base[-2].u64 & 0x7fffffffffff);
+    o = (GCobj *)(L->base[-2].u64 & 0x7fffffffffff);
   }
-  lj_gc_barrierf((global_State *)(param_1->glref).ptr64,pGVar6,
-                 (GCobj *)(param_2->u64 & 0x7fffffffffff));
+  lj_gc_barrierf((global_State *)(L->glref).ptr64,o,(GCobj *)(f->u64 & 0x7fffffffffff));
   return;
 }
 
 
 // 1437F14E0  lua_replace  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:239)
 
-void __cdecl lua_replace(lua_State *param_1,int param_2)
+void __cdecl lua_replace(lua_State *L,int idx)
 
 {
   code *pcVar1;
   int iVar2;
   
-  if ((longlong)((longlong)param_1->top - (longlong)param_1->base & 0xfffffffffffffff8U) < 8) {
+  if ((longlong)((longlong)L->top - (longlong)L->base & 0xfffffffffffffff8U) < 8) {
     iVar2 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0xf0,"(1) <= (L->top - L->base)");
@@ -770,28 +761,28 @@ void __cdecl lua_replace(lua_State *param_1,int param_2)
       return;
     }
   }
-  copy_slot(param_1,param_1->top + -1,param_2);
-  param_1->top = param_1->top + -1;
+  copy_slot(L,L->top + -1,idx);
+  L->top = L->top + -1;
   return;
 }
 
 
 // 1437F5400  lua_copy  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:246)
 
-void __cdecl lua_copy(lua_State *param_1,int param_2,int param_3)
+void __cdecl lua_copy(lua_State *L,int fromidx,int toidx)
 
 {
-  TValue *pTVar1;
+  TValue *f;
   
-  pTVar1 = index2adr(param_1,param_2);
-  copy_slot(param_1,pTVar1,param_3);
+  f = index2adr(L,fromidx);
+  copy_slot(L,f,toidx);
   return;
 }
 
 
 // 1437F1180  lua_pushvalue  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:251)
 
-void __cdecl lua_pushvalue(lua_State *param_1,int param_2)
+void __cdecl lua_pushvalue(lua_State *L,int idx)
 
 {
   TValue TVar1;
@@ -800,14 +791,14 @@ void __cdecl lua_pushvalue(lua_State *param_1,int param_2)
   int iVar4;
   TValue *pTVar5;
   
-  pTVar5 = index2adr(param_1,param_2);
+  pTVar5 = index2adr(L,idx);
   TVar1 = (TValue)*(TValue *)&pTVar5->_s_4;
-  *param_1->top = TVar1;
+  *L->top = TVar1;
   uVar3 = (int)TVar1._s_4.it >> 0xf;
   if ((0xfffffff6 < uVar3 + 4) &&
      ((~uVar3 != (uint)*(byte *)((TVar1.u64 & 0x7fffffffffff) + 9) ||
-      ((~*(byte *)((param_1->glref).ptr64 + 0x40) & *(byte *)((TVar1.u64 & 0x7fffffffffff) + 8) & 3)
-       != 0)))) {
+      ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)((TVar1.u64 & 0x7fffffffffff) + 8) & 3) != 0)
+      ))) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                        ,0x39d,
@@ -819,9 +810,9 @@ void __cdecl lua_pushvalue(lua_State *param_1,int param_2)
       return;
     }
   }
-  param_1->top = param_1->top + 1;
-  if ((TValue *)(param_1->maxstack).ptr64 <= param_1->top) {
-    lj_state_growstack1(param_1);
+  L->top = L->top + 1;
+  if ((TValue *)(L->maxstack).ptr64 <= L->top) {
+    lj_state_growstack1(L);
     return;
   }
   return;
@@ -830,7 +821,7 @@ void __cdecl lua_pushvalue(lua_State *param_1,int param_2)
 
 // 1437F1880  lua_type  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:259)
 
-int __cdecl lua_type(lua_State *param_1,int param_2)
+int __cdecl lua_type(lua_State *L,int idx)
 
 {
   code *pcVar1;
@@ -838,11 +829,11 @@ int __cdecl lua_type(lua_State *param_1,int param_2)
   TValue *pTVar3;
   ulonglong uVar4;
   
-  pTVar3 = index2adr(param_1,param_2);
+  pTVar3 = index2adr(L,idx);
   if ((uint)((int)(pTVar3->_s_4).it >> 0xf) < 0xfffffff3) {
     return 3;
   }
-  if (*(longlong *)((param_1->glref).ptr64 + 0xf8) != -1) {
+  if (*(longlong *)((L->glref).ptr64 + 0xf8) != -1) {
     iVar2 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x10b,
@@ -854,7 +845,7 @@ int __cdecl lua_type(lua_State *param_1,int param_2)
       return iVar2;
     }
   }
-  if (pTVar3 == (TValue *)((param_1->glref).ptr64 + 0xf8)) {
+  if (pTVar3 == (TValue *)((L->glref).ptr64 + 0xf8)) {
     return -1;
   }
   uVar4 = 0x75a0698042110 >> ((byte)(~((int)(pTVar3->_s_4).it >> 0xf) << 2) & 0x3f);
@@ -874,7 +865,7 @@ int __cdecl lua_type(lua_State *param_1,int param_2)
 
 // 1437F56A0  luaL_checktype  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:282)
 
-void __cdecl luaL_checktype(lua_State *param_1,int param_2,int param_3)
+void __cdecl luaL_checktype(lua_State *L,int idx,int tt)
 
 {
   code *pcVar1;
@@ -883,12 +874,12 @@ void __cdecl luaL_checktype(lua_State *param_1,int param_2,int param_3)
   uint uVar4;
   ulonglong uVar5;
   
-  pTVar3 = index2adr(param_1,param_2);
+  pTVar3 = index2adr(L,idx);
   if ((uint)((int)(pTVar3->_s_4).it >> 0xf) < 0xfffffff3) {
     uVar4 = 3;
   }
   else {
-    if (*(longlong *)((param_1->glref).ptr64 + 0xf8) != -1) {
+    if (*(longlong *)((L->glref).ptr64 + 0xf8) != -1) {
       iVar2 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                          ,0x10b,
@@ -900,7 +891,7 @@ void __cdecl luaL_checktype(lua_State *param_1,int param_2,int param_3)
         return;
       }
     }
-    if (pTVar3 == (TValue *)((param_1->glref).ptr64 + 0xf8)) {
+    if (pTVar3 == (TValue *)((L->glref).ptr64 + 0xf8)) {
       uVar4 = 0xffffffff;
     }
     else {
@@ -918,24 +909,24 @@ void __cdecl luaL_checktype(lua_State *param_1,int param_2,int param_3)
       }
     }
   }
-  if (uVar4 == param_3) {
+  if (uVar4 == tt) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  lj_err_argt(param_1,param_2,param_3);
+  lj_err_argt(L,idx,tt);
 }
 
 
 // 1437F57A0  luaL_checkany  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:288)
 
-void __cdecl luaL_checkany(lua_State *param_1,int param_2)
+void __cdecl luaL_checkany(lua_State *L,int idx)
 
 {
   code *pcVar1;
   int iVar2;
   TValue *pTVar3;
   
-  if (*(longlong *)((param_1->glref).ptr64 + 0xf8) != -1) {
+  if (*(longlong *)((L->glref).ptr64 + 0xf8) != -1) {
     iVar2 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x121,
@@ -947,32 +938,32 @@ void __cdecl luaL_checkany(lua_State *param_1,int param_2)
       return;
     }
   }
-  pTVar3 = index2adr(param_1,param_2);
-  if (pTVar3 != (TValue *)((param_1->glref).ptr64 + 0xf8)) {
+  pTVar3 = index2adr(L,idx);
+  if (pTVar3 != (TValue *)((L->glref).ptr64 + 0xf8)) {
     return;
   }
                     /* WARNING: Subroutine does not return */
-  lj_err_arg(param_1,param_2,LJ_ERR_NOVAL);
+  lj_err_arg(L,idx,LJ_ERR_NOVAL);
 }
 
 
 // 1437F1960  lua_typename  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:294)
 
-char * __cdecl lua_typename(lua_State *param_1,int param_2)
+char * __cdecl lua_typename(lua_State *L,int t)
 
 {
-  return lj_obj_typename[(longlong)param_2 + 1];
+  return lj_obj_typename[(longlong)t + 1];
 }
 
 
 // 1437F17E0  lua_iscfunction  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:300)
 
-int __cdecl lua_iscfunction(lua_State *param_1,int param_2)
+int __cdecl lua_iscfunction(lua_State *L,int idx)
 
 {
   TValue *pTVar1;
   
-  pTVar1 = index2adr(param_1,param_2);
+  pTVar1 = index2adr(L,idx);
   if (((int)(pTVar1->_s_4).it >> 0xf == -9) &&
      (*(char *)(((ulonglong)pTVar1->_s_4 & 0x7fffffffffff) + 10) != '\0')) {
     return 1;
@@ -983,7 +974,7 @@ int __cdecl lua_iscfunction(lua_State *param_1,int param_2)
 
 // 1437F1740  lua_isnumber  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:306)
 
-int __cdecl lua_isnumber(lua_State *param_1,int param_2)
+int __cdecl lua_isnumber(lua_State *L,int idx)
 
 {
   uint uVar1;
@@ -991,7 +982,7 @@ int __cdecl lua_isnumber(lua_State *param_1,int param_2)
   TValue *pTVar3;
   TValue local_res18 [2];
   
-  pTVar3 = index2adr(param_1,param_2);
+  pTVar3 = index2adr(L,idx);
   uVar1 = (int)(pTVar3->_s_4).it >> 0xf;
   if (uVar1 < 0xfffffff3) {
     return 1;
@@ -1007,13 +998,13 @@ int __cdecl lua_isnumber(lua_State *param_1,int param_2)
 
 // 1437F17A0  lua_isstring  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:313)
 
-int __cdecl lua_isstring(lua_State *param_1,int param_2)
+int __cdecl lua_isstring(lua_State *L,int idx)
 
 {
   TValue *pTVar1;
   uint uVar2;
   
-  pTVar1 = index2adr(param_1,param_2);
+  pTVar1 = index2adr(L,idx);
   uVar2 = (int)(pTVar1->_s_4).it >> 0xf;
   if ((uVar2 != 0xfffffffb) && (0xfffffff2 < uVar2)) {
     return 0;
@@ -1024,13 +1015,13 @@ int __cdecl lua_isstring(lua_State *param_1,int param_2)
 
 // 1437F1840  lua_isuserdata  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:319)
 
-int __cdecl lua_isuserdata(lua_State *param_1,int param_2)
+int __cdecl lua_isuserdata(lua_State *L,int idx)
 
 {
   TValue *pTVar1;
   int iVar2;
   
-  pTVar1 = index2adr(param_1,param_2);
+  pTVar1 = index2adr(L,idx);
   iVar2 = (int)(pTVar1->_s_4).it >> 0xf;
   if ((iVar2 != -0xd) && (iVar2 != -4)) {
     return 0;
@@ -1041,18 +1032,18 @@ int __cdecl lua_isuserdata(lua_State *param_1,int param_2)
 
 // 1437F1C00  lua_rawequal  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:325)
 
-int __cdecl lua_rawequal(lua_State *param_1,int param_2,int param_3)
+int __cdecl lua_rawequal(lua_State *L,int idx1,int idx2)
 
 {
   code *pcVar1;
   int iVar2;
+  TValue *o1;
+  TValue *o2;
   TValue *pTVar3;
-  TValue *pTVar4;
-  TValue *pTVar5;
   
-  pTVar3 = index2adr(param_1,param_2);
-  pTVar4 = index2adr(param_1,param_3);
-  if (*(longlong *)((param_1->glref).ptr64 + 0xf8) != -1) {
+  o1 = index2adr(L,idx1);
+  o2 = index2adr(L,idx2);
+  if (*(longlong *)((L->glref).ptr64 + 0xf8) != -1) {
     iVar2 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x148,
@@ -1064,9 +1055,9 @@ int __cdecl lua_rawequal(lua_State *param_1,int param_2,int param_3)
       return iVar2;
     }
   }
-  pTVar5 = (TValue *)((param_1->glref).ptr64 + 0xf8);
-  if (pTVar3 != pTVar5) {
-    if (pTVar5->u64 != 0xffffffffffffffff) {
+  pTVar3 = (TValue *)((L->glref).ptr64 + 0xf8);
+  if (o1 != pTVar3) {
+    if (pTVar3->u64 != 0xffffffffffffffff) {
       iVar2 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                          ,0x148,
@@ -1078,8 +1069,8 @@ int __cdecl lua_rawequal(lua_State *param_1,int param_2,int param_3)
         return iVar2;
       }
     }
-    if (pTVar4 != (TValue *)((param_1->glref).ptr64 + 0xf8)) {
-      iVar2 = lj_obj_equal(pTVar3,pTVar4);
+    if (o2 != (TValue *)((L->glref).ptr64 + 0xf8)) {
+      iVar2 = lj_obj_equal(o1,o2);
       return iVar2;
     }
   }
@@ -1089,7 +1080,7 @@ int __cdecl lua_rawequal(lua_State *param_1,int param_2,int param_3)
 
 // 1437F1980  lua_equal  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:332)
 
-int __cdecl lua_equal(lua_State *param_1,int param_2,int param_3)
+int __cdecl lua_equal(lua_State *L,int idx1,int idx2)
 
 {
   code *pcVar1;
@@ -1101,8 +1092,8 @@ int __cdecl lua_equal(lua_State *param_1,int param_2,int param_3)
   uint uVar7;
   double dVar8;
   
-  pTVar4 = index2adr(param_1,param_2);
-  pTVar5 = index2adr(param_1,param_3);
+  pTVar4 = index2adr(L,idx1);
+  pTVar5 = index2adr(L,idx2);
   uVar7 = (int)(pTVar4->_s_4).it >> 0xf;
   if ((uVar7 < 0xfffffff3) && ((uint)((int)(pTVar5->_s_4).it >> 0xf) < 0xfffffff3)) {
     if ((0xfffffff1 < uVar7) &&
@@ -1154,19 +1145,19 @@ int __cdecl lua_equal(lua_State *param_1,int param_2,int param_3)
             iVar2 = (*pcVar1)();
             return iVar2;
           }
-          pTVar4 = lj_meta_equal(param_1,(GCobj *)(pTVar4->u64 & 0x7fffffffffff),
+          pTVar4 = lj_meta_equal(L,(GCobj *)(pTVar4->u64 & 0x7fffffffffff),
                                  (GCobj *)(pTVar5->u64 & 0x7fffffffffff),0);
           if ((TValue *)0x1 < pTVar4) {
-            param_1->top = pTVar4 + 2;
-            lj_vm_call(param_1,pTVar4,2);
-            param_1->top = param_1->top + -3;
-            return (int)((uint)((int)param_1->top[2]._s_4.it >> 0xf) < 0xfffffffe);
+            L->top = pTVar4 + 2;
+            lj_vm_call(L,pTVar4,2);
+            L->top = L->top + -3;
+            return (int)((uint)((int)L->top[2]._s_4.it >> 0xf) < 0xfffffffe);
           }
           goto LAB_1437f1be3;
         }
       }
       else {
-        if ((*(longlong *)((param_1->glref).ptr64 + 0xf8) != -1) &&
+        if ((*(longlong *)((L->glref).ptr64 + 0xf8) != -1) &&
            (iVar2 = CoreAssert_Handler_AssertTypeAssert
                               ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                                ,0x156,
@@ -1176,7 +1167,7 @@ int __cdecl lua_equal(lua_State *param_1,int param_2,int param_3)
           iVar2 = (*pcVar1)();
           return iVar2;
         }
-        pTVar6 = (TValue *)((param_1->glref).ptr64 + 0xf8);
+        pTVar6 = (TValue *)((L->glref).ptr64 + 0xf8);
         if (pTVar4 != pTVar6) {
           if ((pTVar6->u64 != 0xffffffffffffffff) &&
              (iVar2 = CoreAssert_Handler_AssertTypeAssert
@@ -1188,7 +1179,7 @@ int __cdecl lua_equal(lua_State *param_1,int param_2,int param_3)
             iVar2 = (*pcVar1)();
             return iVar2;
           }
-          if (pTVar5 != (TValue *)((param_1->glref).ptr64 + 0xf8)) {
+          if (pTVar5 != (TValue *)((L->glref).ptr64 + 0xf8)) {
             return 1;
           }
         }
@@ -1203,20 +1194,20 @@ LAB_1437f1be3:
 
 // 1437F1CE0  lua_lessthan  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:365)
 
-int __cdecl lua_lessthan(lua_State *param_1,int param_2,int param_3)
+int __cdecl lua_lessthan(lua_State *L,int idx1,int idx2)
 
 {
   code *pcVar1;
   int iVar2;
   TValue *pTVar3;
+  TValue *o2;
   TValue *pTVar4;
-  TValue *pTVar5;
-  uint uVar6;
-  double dVar7;
+  uint uVar5;
+  double dVar6;
   
-  pTVar3 = index2adr(param_1,param_2);
-  pTVar4 = index2adr(param_1,param_3);
-  if (*(longlong *)((param_1->glref).ptr64 + 0xf8) != -1) {
+  pTVar3 = index2adr(L,idx1);
+  o2 = index2adr(L,idx2);
+  if (*(longlong *)((L->glref).ptr64 + 0xf8) != -1) {
     iVar2 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x170,
@@ -1228,9 +1219,9 @@ int __cdecl lua_lessthan(lua_State *param_1,int param_2,int param_3)
       return iVar2;
     }
   }
-  pTVar5 = (TValue *)((param_1->glref).ptr64 + 0xf8);
-  if (pTVar3 != pTVar5) {
-    if (pTVar5->u64 != 0xffffffffffffffff) {
+  pTVar4 = (TValue *)((L->glref).ptr64 + 0xf8);
+  if (pTVar3 != pTVar4) {
+    if (pTVar4->u64 != 0xffffffffffffffff) {
       iVar2 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                          ,0x170,
@@ -1242,10 +1233,10 @@ int __cdecl lua_lessthan(lua_State *param_1,int param_2,int param_3)
         return iVar2;
       }
     }
-    if (pTVar4 != (TValue *)((param_1->glref).ptr64 + 0xf8)) {
-      uVar6 = (int)(pTVar3->_s_4).it >> 0xf;
-      if ((uVar6 < 0xfffffff3) && ((uint)((int)(pTVar4->_s_4).it >> 0xf) < 0xfffffff3)) {
-        if (0xfffffff1 < uVar6) {
+    if (o2 != (TValue *)((L->glref).ptr64 + 0xf8)) {
+      uVar5 = (int)(pTVar3->_s_4).it >> 0xf;
+      if ((uVar5 < 0xfffffff3) && ((uint)((int)(o2->_s_4).it >> 0xf) < 0xfffffff3)) {
+        if (0xfffffff1 < uVar5) {
           iVar2 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                              ,0x3ca,"(((uint32_t)((o)->it64 >> 47)) < (~13u))");
@@ -1255,8 +1246,8 @@ int __cdecl lua_lessthan(lua_State *param_1,int param_2,int param_3)
             return iVar2;
           }
         }
-        dVar7 = pTVar3->n;
-        if (0xfffffff1 < (uint)((int)(pTVar4->_s_4).it >> 0xf)) {
+        dVar6 = pTVar3->n;
+        if (0xfffffff1 < (uint)((int)(o2->_s_4).it >> 0xf)) {
           iVar2 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                              ,0x3ca,"(((uint32_t)((o)->it64 >> 47)) < (~13u))");
@@ -1266,14 +1257,14 @@ int __cdecl lua_lessthan(lua_State *param_1,int param_2,int param_3)
             return iVar2;
           }
         }
-        return (int)(dVar7 < pTVar4->n);
+        return (int)(dVar6 < o2->n);
       }
-      pTVar3 = lj_meta_comp(param_1,pTVar3,pTVar4,0);
+      pTVar3 = lj_meta_comp(L,pTVar3,o2,0);
       if ((TValue *)0x1 < pTVar3) {
-        param_1->top = pTVar3 + 2;
-        lj_vm_call(param_1,pTVar3,2);
-        param_1->top = param_1->top + -3;
-        return (int)((uint)((int)param_1->top[2]._s_4.it >> 0xf) < 0xfffffffe);
+        L->top = pTVar3 + 2;
+        lj_vm_call(L,pTVar3,2);
+        L->top = L->top + -3;
+        return (int)((uint)((int)L->top[2]._s_4.it >> 0xf) < 0xfffffffe);
       }
       goto LAB_1437f1e89;
     }
@@ -1286,7 +1277,7 @@ LAB_1437f1e89:
 
 // 1437F1EA0  lua_tonumber  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:388)
 
-double __cdecl lua_tonumber(lua_State *param_1,int param_2)
+double __cdecl lua_tonumber(lua_State *L,int idx)
 
 {
   code *pcVar1;
@@ -1296,7 +1287,7 @@ double __cdecl lua_tonumber(lua_State *param_1,int param_2)
   double dVar5;
   TValue local_res18 [2];
   
-  pTVar3 = index2adr(param_1,param_2);
+  pTVar3 = index2adr(L,idx);
   uVar4 = (int)(pTVar3->_s_4).it >> 0xf;
   if (0xfffffff2 < uVar4) {
     if (uVar4 == 0xfffffffb) {
@@ -1333,7 +1324,7 @@ double __cdecl lua_tonumber(lua_State *param_1,int param_2)
 
 // 1437F5440  lua_tonumberx  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:400)
 
-double __cdecl lua_tonumberx(lua_State *param_1,int param_2,int *param_3)
+double __cdecl lua_tonumberx(lua_State *L,int idx,int *ok)
 
 {
   code *pcVar1;
@@ -1344,15 +1335,15 @@ double __cdecl lua_tonumberx(lua_State *param_1,int param_2,int *param_3)
   double dVar6;
   TValue local_res20;
   
-  pTVar4 = index2adr(param_1,param_2);
+  pTVar4 = index2adr(L,idx);
   TVar5 = pTVar4->_s_4;
   uVar2 = (int)TVar5.it >> 0xf;
   if (0xfffffff2 < uVar2) {
     if (uVar2 == 0xfffffffb) {
       iVar3 = lj_strscan_num((GCstr *)((ulonglong)TVar5 & 0x7fffffffffff),&local_res20);
       if (iVar3 != 0) {
-        if (param_3 != (int *)0x0) {
-          *param_3 = 1;
+        if (ok != (int *)0x0) {
+          *ok = 1;
         }
         if (0xfffffff1 < (uint)((int)local_res20._s_4.it >> 0xf)) {
           iVar3 = CoreAssert_Handler_AssertTypeAssert
@@ -1367,13 +1358,13 @@ double __cdecl lua_tonumberx(lua_State *param_1,int param_2,int *param_3)
         return local_res20.n;
       }
     }
-    if (param_3 != (int *)0x0) {
-      *param_3 = 0;
+    if (ok != (int *)0x0) {
+      *ok = 0;
     }
     return 0.0;
   }
-  if (param_3 != (int *)0x0) {
-    *param_3 = 1;
+  if (ok != (int *)0x0) {
+    *ok = 1;
     TVar5 = pTVar4->_s_4;
   }
   if (0xfffffff1 < (uint)((int)TVar5.it >> 0xf)) {
@@ -1392,7 +1383,7 @@ double __cdecl lua_tonumberx(lua_State *param_1,int param_2,int *param_3)
 
 // 1437F5820  luaL_checknumber  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:416)
 
-double __cdecl luaL_checknumber(lua_State *param_1,int param_2)
+double __cdecl luaL_checknumber(lua_State *L,int idx)
 
 {
   code *pcVar1;
@@ -1402,7 +1393,7 @@ double __cdecl luaL_checknumber(lua_State *param_1,int param_2)
   double dVar5;
   TValue local_res18 [2];
   
-  pTVar3 = index2adr(param_1,param_2);
+  pTVar3 = index2adr(L,idx);
   uVar4 = (int)(pTVar3->_s_4).it >> 0xf;
   if (0xfffffff2 < uVar4) {
     if (uVar4 == 0xfffffffb) {
@@ -1422,7 +1413,7 @@ double __cdecl luaL_checknumber(lua_State *param_1,int param_2)
       }
     }
                     /* WARNING: Subroutine does not return */
-    lj_err_argt(param_1,param_2,3);
+    lj_err_argt(L,idx,3);
   }
   if (0xfffffff1 < uVar4) {
     iVar2 = CoreAssert_Handler_AssertTypeAssert
@@ -1440,7 +1431,7 @@ double __cdecl luaL_checknumber(lua_State *param_1,int param_2)
 
 // 1437F5920  luaL_optnumber  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:427)
 
-double __cdecl luaL_optnumber(lua_State *param_1,int param_2,double param_3)
+double __cdecl luaL_optnumber(lua_State *L,int idx,double def)
 
 {
   ulonglong uVar1;
@@ -1451,7 +1442,7 @@ double __cdecl luaL_optnumber(lua_State *param_1,int param_2,double param_3)
   double dVar6;
   TValue local_res20;
   
-  pTVar4 = index2adr(param_1,param_2);
+  pTVar4 = index2adr(L,idx);
   uVar1 = pTVar4->it64;
   uVar5 = (uint)((longlong)uVar1 >> 0x2f);
   if (uVar5 < 0xfffffff3) {
@@ -1463,32 +1454,32 @@ double __cdecl luaL_optnumber(lua_State *param_1,int param_2,double param_3)
       dVar6 = (double)(*pcVar2)();
       return dVar6;
     }
-    param_3 = pTVar4->n;
+    def = pTVar4->n;
   }
   else if (uVar1 != 0xffffffffffffffff) {
     if ((uVar5 != 0xfffffffb) ||
        (iVar3 = lj_strscan_num((GCstr *)(uVar1 & 0x7fffffffffff),&local_res20), iVar3 == 0)) {
                     /* WARNING: Subroutine does not return */
-      lj_err_argt(param_1,param_2,3);
+      lj_err_argt(L,idx,3);
     }
-    param_3 = local_res20.n;
+    def = local_res20.n;
     if ((0xfffffff1 < (uint)((int)local_res20._s_4.it >> 0xf)) &&
        (iVar3 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                            ,0x1b4,"(((uint32_t)((&tmp)->it64 >> 47)) < (~13u))"),
-       param_3 = local_res20.n, iVar3 != 0)) {
+       def = local_res20.n, iVar3 != 0)) {
       pcVar2 = (code *)swi(3);
       dVar6 = (double)(*pcVar2)();
       return dVar6;
     }
   }
-  return param_3;
+  return def;
 }
 
 
 // 1437F1F60  lua_tointeger  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:440)
 
-long64 __cdecl lua_tointeger(lua_State *param_1,int param_2)
+long64 __cdecl lua_tointeger(lua_State *L,int idx)
 
 {
   code *pcVar1;
@@ -1498,7 +1489,7 @@ long64 __cdecl lua_tointeger(lua_State *param_1,int param_2)
   uint uVar5;
   TValue local_res18 [2];
   
-  pTVar3 = index2adr(param_1,param_2);
+  pTVar3 = index2adr(L,idx);
   uVar5 = (int)(pTVar3->_s_4).it >> 0xf;
   if (uVar5 < 0xfffffff2) {
     return (longlong)pTVar3->n;
@@ -1525,7 +1516,7 @@ long64 __cdecl lua_tointeger(lua_State *param_1,int param_2)
 
 // 1437F5540  lua_tointegerx  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:463)
 
-long64 __cdecl lua_tointegerx(lua_State *param_1,int param_2,int *param_3)
+long64 __cdecl lua_tointegerx(lua_State *L,int idx,int *ok)
 
 {
   code *pcVar1;
@@ -1535,7 +1526,7 @@ long64 __cdecl lua_tointegerx(lua_State *param_1,int param_2,int *param_3)
   uint uVar5;
   TValue local_res20;
   
-  pTVar3 = index2adr(param_1,param_2);
+  pTVar3 = index2adr(L,idx);
   uVar5 = (int)(pTVar3->_s_4).it >> 0xf;
   if (uVar5 < 0xfffffff2) {
     local_res20 = (TValue)pTVar3->n;
@@ -1544,8 +1535,8 @@ long64 __cdecl lua_tointegerx(lua_State *param_1,int param_2,int *param_3)
     if ((uVar5 != 0xfffffffb) ||
        (iVar2 = lj_strscan_num((GCstr *)((ulonglong)pTVar3->_s_4 & 0x7fffffffffff),&local_res20),
        iVar2 == 0)) {
-      if (param_3 != (int *)0x0) {
-        *param_3 = 0;
+      if (ok != (int *)0x0) {
+        *ok = 0;
       }
       return 0;
     }
@@ -1558,8 +1549,8 @@ long64 __cdecl lua_tointegerx(lua_State *param_1,int param_2,int *param_3)
       return lVar4;
     }
   }
-  if (param_3 != (int *)0x0) {
-    *param_3 = 1;
+  if (ok != (int *)0x0) {
+    *ok = 1;
   }
   return (longlong)local_res20.n;
 }
@@ -1567,7 +1558,7 @@ long64 __cdecl lua_tointegerx(lua_State *param_1,int param_2,int *param_3)
 
 // 1437F5A20  luaL_checkinteger  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:492)
 
-long64 __cdecl luaL_checkinteger(lua_State *param_1,int param_2)
+long64 __cdecl luaL_checkinteger(lua_State *L,int idx)
 
 {
   code *pcVar1;
@@ -1577,7 +1568,7 @@ long64 __cdecl luaL_checkinteger(lua_State *param_1,int param_2)
   uint uVar5;
   TValue local_res18 [2];
   
-  pTVar3 = index2adr(param_1,param_2);
+  pTVar3 = index2adr(L,idx);
   uVar5 = (int)(pTVar3->_s_4).it >> 0xf;
   if (uVar5 < 0xfffffff2) {
     return (longlong)pTVar3->n;
@@ -1599,13 +1590,13 @@ long64 __cdecl luaL_checkinteger(lua_State *param_1,int param_2)
     }
   }
                     /* WARNING: Subroutine does not return */
-  lj_err_argt(param_1,param_2,3);
+  lj_err_argt(L,idx,3);
 }
 
 
 // 1437F5AE0  luaL_optinteger  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:515)
 
-long64 __cdecl luaL_optinteger(lua_State *param_1,int param_2,long64 param_3)
+long64 __cdecl luaL_optinteger(lua_State *L,int idx,long64 def)
 
 {
   ulonglong uVar1;
@@ -1616,14 +1607,14 @@ long64 __cdecl luaL_optinteger(lua_State *param_1,int param_2,long64 param_3)
   uint uVar6;
   TValue local_res20;
   
-  pTVar4 = index2adr(param_1,param_2);
+  pTVar4 = index2adr(L,idx);
   uVar1 = pTVar4->it64;
   uVar6 = (uint)((longlong)uVar1 >> 0x2f);
   if (uVar6 < 0xfffffff2) {
     return (longlong)pTVar4->n;
   }
   if (uVar1 == 0xffffffffffffffff) {
-    return param_3;
+    return def;
   }
   if (uVar6 == 0xfffffffb) {
     iVar3 = lj_strscan_num((GCstr *)(uVar1 & 0x7fffffffffff),&local_res20);
@@ -1642,25 +1633,25 @@ long64 __cdecl luaL_optinteger(lua_State *param_1,int param_2,long64 param_3)
     }
   }
                     /* WARNING: Subroutine does not return */
-  lj_err_argt(param_1,param_2,3);
+  lj_err_argt(L,idx,3);
 }
 
 
 // 1437F2000  lua_toboolean  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:540)
 
-int __cdecl lua_toboolean(lua_State *param_1,int param_2)
+int __cdecl lua_toboolean(lua_State *L,int idx)
 
 {
   TValue *pTVar1;
   
-  pTVar1 = index2adr(param_1,param_2);
+  pTVar1 = index2adr(L,idx);
   return (int)((uint)((int)(pTVar1->_s_4).it >> 0xf) < 0xfffffffe);
 }
 
 
 // 1437F2040  lua_tolstring  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:546)
 
-char * __cdecl lua_tolstring(lua_State *param_1,int param_2,ulong64 *param_3)
+char * __cdecl lua_tolstring(lua_State *L,int idx,ulong64 *len)
 
 {
   ulong64 uVar1;
@@ -1671,30 +1662,30 @@ char * __cdecl lua_tolstring(lua_State *param_1,int param_2,ulong64 *param_3)
   char *pcVar6;
   GCstr *pGVar7;
   
-  pTVar5 = index2adr(param_1,param_2);
+  pTVar5 = index2adr(L,idx);
   uVar3 = (int)(pTVar5->_s_4).it >> 0xf;
   if (uVar3 == 0xfffffffb) {
     pGVar7 = (GCstr *)((ulonglong)pTVar5->_s_4 & 0x7fffffffffff);
   }
   else {
     if (0xfffffff2 < uVar3) {
-      if (param_3 != (ulong64 *)0x0) {
-        *param_3 = 0;
+      if (len != (ulong64 *)0x0) {
+        *len = 0;
       }
       return (char *)0x0;
     }
-    uVar1 = (param_1->glref).ptr64;
+    uVar1 = (L->glref).ptr64;
     if (*(ulonglong *)(uVar1 + 0x38) <= *(ulonglong *)(uVar1 + 0x30)) {
-      lj_gc_step(param_1);
+      lj_gc_step(L);
     }
-    pTVar5 = index2adr_iw_check_index(param_1,param_2);
-    pGVar7 = lj_strfmt_number(param_1,pTVar5);
+    pTVar5 = index2adr_iw_check_index(L,idx);
+    pGVar7 = lj_strfmt_number(L,pTVar5);
     pTVar5->_s_4 = (TValue_s_4)((ulonglong)pGVar7 | 0xfffd800000000000);
     uVar3 = (int)SUB84((ulonglong)pGVar7 | 0xfffd800000000000,4) >> 0xf;
     if ((0xfffffff6 < uVar3 + 4) &&
        (((~uVar3 != (uint)*(byte *)(((ulonglong)pGVar7 & 0x7fffffffffff) + 9) ||
-         ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-           *(byte *)(((ulonglong)pGVar7 & 0x7fffffffffff) + 8) & 3) != 0)) &&
+         ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)pGVar7 & 0x7fffffffffff) + 8)
+          & 3) != 0)) &&
         (iVar4 = CoreAssert_Handler_AssertTypeAssert
                            ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                             ,0x36e,
@@ -1705,8 +1696,8 @@ char * __cdecl lua_tolstring(lua_State *param_1,int param_2,ulong64 *param_3)
       return pcVar6;
     }
   }
-  if (param_3 != (ulong64 *)0x0) {
-    *param_3 = (ulonglong)pGVar7->len;
+  if (len != (ulong64 *)0x0) {
+    *len = (ulonglong)pGVar7->len;
   }
   return (char *)(pGVar7 + 1);
 }
@@ -1714,7 +1705,7 @@ char * __cdecl lua_tolstring(lua_State *param_1,int param_2,ulong64 *param_3)
 
 // 1437F5BE0  luaL_checklstring  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:567)
 
-char * __cdecl luaL_checklstring(lua_State *param_1,int param_2,ulong64 *param_3)
+char * __cdecl luaL_checklstring(lua_State *L,int idx,ulong64 *len)
 
 {
   ulong64 uVar1;
@@ -1725,7 +1716,7 @@ char * __cdecl luaL_checklstring(lua_State *param_1,int param_2,ulong64 *param_3
   char *pcVar6;
   GCstr *pGVar7;
   
-  pTVar5 = index2adr(param_1,param_2);
+  pTVar5 = index2adr(L,idx);
   uVar3 = (int)(pTVar5->_s_4).it >> 0xf;
   if (uVar3 == 0xfffffffb) {
     pGVar7 = (GCstr *)((ulonglong)pTVar5->_s_4 & 0x7fffffffffff);
@@ -1733,20 +1724,20 @@ char * __cdecl luaL_checklstring(lua_State *param_1,int param_2,ulong64 *param_3
   else {
     if (0xfffffff2 < uVar3) {
                     /* WARNING: Subroutine does not return */
-      lj_err_argt(param_1,param_2,4);
+      lj_err_argt(L,idx,4);
     }
-    uVar1 = (param_1->glref).ptr64;
+    uVar1 = (L->glref).ptr64;
     if (*(ulonglong *)(uVar1 + 0x38) <= *(ulonglong *)(uVar1 + 0x30)) {
-      lj_gc_step(param_1);
+      lj_gc_step(L);
     }
-    pTVar5 = index2adr_iw_check_index(param_1,param_2);
-    pGVar7 = lj_strfmt_number(param_1,pTVar5);
+    pTVar5 = index2adr_iw_check_index(L,idx);
+    pGVar7 = lj_strfmt_number(L,pTVar5);
     pTVar5->_s_4 = (TValue_s_4)((ulonglong)pGVar7 | 0xfffd800000000000);
     uVar3 = (int)SUB84((ulonglong)pGVar7 | 0xfffd800000000000,4) >> 0xf;
     if ((0xfffffff6 < uVar3 + 4) &&
        ((~uVar3 != (uint)*(byte *)(((ulonglong)pGVar7 & 0x7fffffffffff) + 9) ||
-        ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-          *(byte *)(((ulonglong)pGVar7 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+        ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)pGVar7 & 0x7fffffffffff) + 8)
+         & 3) != 0)))) {
       iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                          ,0x36e,
@@ -1759,8 +1750,8 @@ char * __cdecl luaL_checklstring(lua_State *param_1,int param_2,ulong64 *param_3
       }
     }
   }
-  if (param_3 != (ulong64 *)0x0) {
-    *param_3 = (ulonglong)pGVar7->len;
+  if (len != (ulong64 *)0x0) {
+    *len = (ulonglong)pGVar7->len;
   }
   return (char *)(pGVar7 + 1);
 }
@@ -1768,7 +1759,7 @@ char * __cdecl luaL_checklstring(lua_State *param_1,int param_2,ulong64 *param_3
 
 // 1437F5D20  luaL_optlstring  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:588)
 
-char * __cdecl luaL_optlstring(lua_State *param_1,int param_2,char *param_3,ulong64 *param_4)
+char * __cdecl luaL_optlstring(lua_State *L,int idx,char *def,ulong64 *len)
 
 {
   ulonglong uVar1;
@@ -1780,7 +1771,7 @@ char * __cdecl luaL_optlstring(lua_State *param_1,int param_2,char *param_3,ulon
   char *pcVar7;
   GCstr *pGVar8;
   
-  pTVar5 = index2adr(param_1,param_2);
+  pTVar5 = index2adr(L,idx);
   uVar1 = pTVar5->it64;
   uVar3 = (uint)((longlong)uVar1 >> 0x2f);
   if (uVar3 == 0xfffffffb) {
@@ -1788,37 +1779,37 @@ char * __cdecl luaL_optlstring(lua_State *param_1,int param_2,char *param_3,ulon
   }
   else {
     if (uVar1 == 0xffffffffffffffff) {
-      if (param_4 == (ulong64 *)0x0) {
-        return param_3;
+      if (len == (ulong64 *)0x0) {
+        return def;
       }
-      if (param_3 == (char *)0x0) {
+      if (def == (char *)0x0) {
         uVar6 = 0;
       }
       else {
         uVar6 = 0xffffffffffffffff;
         do {
           uVar6 = uVar6 + 1;
-        } while (param_3[uVar6] != '\0');
+        } while (def[uVar6] != '\0');
       }
-      *param_4 = uVar6;
-      return param_3;
+      *len = uVar6;
+      return def;
     }
     if (0xfffffff2 < uVar3) {
                     /* WARNING: Subroutine does not return */
-      lj_err_argt(param_1,param_2,4);
+      lj_err_argt(L,idx,4);
     }
-    uVar6 = (param_1->glref).ptr64;
+    uVar6 = (L->glref).ptr64;
     if (*(ulonglong *)(uVar6 + 0x38) <= *(ulonglong *)(uVar6 + 0x30)) {
-      lj_gc_step(param_1);
+      lj_gc_step(L);
     }
-    pTVar5 = index2adr_iw_check_index(param_1,param_2);
-    pGVar8 = lj_strfmt_number(param_1,pTVar5);
+    pTVar5 = index2adr_iw_check_index(L,idx);
+    pGVar8 = lj_strfmt_number(L,pTVar5);
     pTVar5->_s_4 = (TValue_s_4)((ulonglong)pGVar8 | 0xfffd800000000000);
     uVar3 = (int)SUB84((ulonglong)pGVar8 | 0xfffd800000000000,4) >> 0xf;
     if ((0xfffffff6 < uVar3 + 4) &&
        (((~uVar3 != (uint)*(byte *)(((ulonglong)pGVar8 & 0x7fffffffffff) + 9) ||
-         ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-           *(byte *)(((ulonglong)pGVar8 & 0x7fffffffffff) + 8) & 3) != 0)) &&
+         ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)pGVar8 & 0x7fffffffffff) + 8)
+          & 3) != 0)) &&
         (iVar4 = CoreAssert_Handler_AssertTypeAssert
                            ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                             ,0x36e,
@@ -1829,8 +1820,8 @@ char * __cdecl luaL_optlstring(lua_State *param_1,int param_2,char *param_3,ulon
       return pcVar7;
     }
   }
-  if (param_4 != (ulong64 *)0x0) {
-    *param_4 = (ulonglong)pGVar8->len;
+  if (len != (ulong64 *)0x0) {
+    *len = (ulonglong)pGVar8->len;
   }
   return (char *)(pGVar8 + 1);
 }
@@ -1838,7 +1829,7 @@ char * __cdecl luaL_optlstring(lua_State *param_1,int param_2,char *param_3,ulon
 
 // 1437F5EA0  luaL_checkoption  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:612)
 
-int __cdecl luaL_checkoption(lua_State *param_1,int param_2,char *param_3,char **param_4)
+int __cdecl luaL_checkoption(lua_State *L,int idx,char *def,char **lst)
 
 {
   char cVar1;
@@ -1854,7 +1845,7 @@ int __cdecl luaL_checkoption(lua_State *param_1,int param_2,char *param_3,char *
   longlong lVar11;
   GCstr *pGVar12;
   
-  pTVar7 = index2adr(param_1,param_2);
+  pTVar7 = index2adr(L,idx);
   uVar5 = (int)(pTVar7->_s_4).it >> 0xf;
   if (uVar5 == 0xfffffffb) {
     pGVar9 = (GCstr *)((ulonglong)pTVar7->_s_4 & 0x7fffffffffff);
@@ -1863,18 +1854,18 @@ LAB_1437f5f9f:
     if (pGVar9 + 1 != (GCstr *)0x0) goto LAB_1437f5fb0;
   }
   else if (uVar5 < 0xfffffff3) {
-    uVar3 = (param_1->glref).ptr64;
+    uVar3 = (L->glref).ptr64;
     if (*(ulonglong *)(uVar3 + 0x38) <= *(ulonglong *)(uVar3 + 0x30)) {
-      lj_gc_step(param_1);
+      lj_gc_step(L);
     }
-    pTVar7 = index2adr_iw_check_index(param_1,param_2);
-    pGVar9 = lj_strfmt_number(param_1,pTVar7);
+    pTVar7 = index2adr_iw_check_index(L,idx);
+    pGVar9 = lj_strfmt_number(L,pTVar7);
     pTVar7->_s_4 = (TValue_s_4)((ulonglong)pGVar9 | 0xfffd800000000000);
     uVar5 = (int)SUB84((ulonglong)pGVar9 | 0xfffd800000000000,4) >> 0xf;
     if ((0xfffffff6 < uVar5 + 4) &&
        (((~uVar5 != (uint)*(byte *)(((ulonglong)pGVar9 & 0x7fffffffffff) + 9) ||
-         ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-           *(byte *)(((ulonglong)pGVar9 & 0x7fffffffffff) + 8) & 3) != 0)) &&
+         ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)pGVar9 & 0x7fffffffffff) + 8)
+          & 3) != 0)) &&
         (iVar6 = CoreAssert_Handler_AssertTypeAssert
                            ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                             ,0x36e,
@@ -1886,18 +1877,18 @@ LAB_1437f5f9f:
     }
     goto LAB_1437f5f9f;
   }
-  pGVar12 = (GCstr *)param_3;
-  if (param_3 == (char *)0x0) {
+  pGVar12 = (GCstr *)def;
+  if (def == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
-    lj_err_argt(param_1,param_2,4);
+    lj_err_argt(L,idx,4);
   }
 LAB_1437f5fb0:
-  pcVar8 = *param_4;
+  pcVar8 = *lst;
   lVar11 = 0;
   do {
     if (pcVar8 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
-      lj_err_argv(param_1,param_2,LJ_ERR_INVOPTM);
+      lj_err_argv(L,idx,LJ_ERR_INVOPTM);
     }
     lVar10 = (longlong)pGVar12 - (longlong)pcVar8;
     do {
@@ -1909,7 +1900,7 @@ LAB_1437f5fb0:
     if (cVar1 == cVar2) {
       return (int)lVar11;
     }
-    pcVar8 = param_4[lVar11 + 1];
+    pcVar8 = lst[lVar11 + 1];
     lVar11 = lVar11 + 1;
   } while( true );
 }
@@ -1917,19 +1908,19 @@ LAB_1437f5fb0:
 
 // 1437F2180  lua_objlen  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:624)
 
-ulong64 __cdecl lua_objlen(lua_State *param_1,int param_2)
+ulong64 __cdecl lua_objlen(lua_State *L,int idx)
 
 {
   ulonglong uVar1;
   code *pcVar2;
   uint uVar3;
   int iVar4;
-  TValue *pTVar5;
-  GCstr *pGVar6;
-  ulong64 uVar7;
+  TValue *o;
+  GCstr *pGVar5;
+  ulong64 uVar6;
   
-  pTVar5 = index2adr_iw_check_index(param_1,param_2);
-  uVar1 = pTVar5->u64;
+  o = index2adr_iw_check_index(L,idx);
+  uVar1 = o->u64;
   uVar3 = (uint)((longlong)uVar1 >> 0x2f);
   if (uVar3 == 0xfffffffb) {
     return (ulonglong)*(uint *)((uVar1 & 0x7fffffffffff) + 0x10);
@@ -1942,13 +1933,13 @@ ulong64 __cdecl lua_objlen(lua_State *param_1,int param_2)
     return (ulonglong)*(uint *)((uVar1 & 0x7fffffffffff) + 0x18);
   }
   if (uVar3 < 0xfffffff3) {
-    pGVar6 = lj_strfmt_number(param_1,pTVar5);
-    pTVar5->_s_4 = (TValue_s_4)((ulonglong)pGVar6 | 0xfffd800000000000);
-    uVar3 = (int)SUB84((ulonglong)pGVar6 | 0xfffd800000000000,4) >> 0xf;
+    pGVar5 = lj_strfmt_number(L,o);
+    o->_s_4 = (TValue_s_4)((ulonglong)pGVar5 | 0xfffd800000000000);
+    uVar3 = (int)SUB84((ulonglong)pGVar5 | 0xfffd800000000000,4) >> 0xf;
     if ((0xfffffff6 < uVar3 + 4) &&
-       ((~uVar3 != (uint)*(byte *)(((ulonglong)pGVar6 & 0x7fffffffffff) + 9) ||
-        ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-          *(byte *)(((ulonglong)pGVar6 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+       ((~uVar3 != (uint)*(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 9) ||
+        ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 8)
+         & 3) != 0)))) {
       iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                          ,0x36e,
@@ -1956,11 +1947,11 @@ ulong64 __cdecl lua_objlen(lua_State *param_1,int param_2)
                         );
       if (iVar4 != 0) {
         pcVar2 = (code *)swi(3);
-        uVar7 = (*pcVar2)();
-        return uVar7;
+        uVar6 = (*pcVar2)();
+        return uVar6;
       }
     }
-    return (ulonglong)pGVar6->len;
+    return (ulonglong)pGVar5->len;
   }
   return 0;
 }
@@ -1971,12 +1962,12 @@ ulong64 __cdecl lua_objlen(lua_State *param_1,int param_2)
 /* WARNING: Removing unreachable block (ram,0x0001437f2301) */
 /* WARNING: Removing unreachable block (ram,0x0001437f2324) */
 
-_func___cdecl_int_lua_State_ptr * __cdecl lua_tocfunction(lua_State *param_1,int param_2)
+_func___cdecl_int_lua_State_ptr * __cdecl lua_tocfunction(lua_State *L,int idx)
 
 {
   TValue *pTVar1;
   
-  pTVar1 = index2adr(param_1,param_2);
+  pTVar1 = index2adr(L,idx);
   if (((int)(pTVar1->_s_4).it >> 0xf == -9) &&
      (**(byte **)(((ulonglong)pTVar1->_s_4 & 0x7fffffffffff) + 0x20) - 0x5f < 2)) {
     return *(_func___cdecl_int_lua_State_ptr **)((pTVar1->u64 & 0x7fffffffffff) + 0x28);
@@ -1987,14 +1978,14 @@ _func___cdecl_int_lua_State_ptr * __cdecl lua_tocfunction(lua_State *param_1,int
 
 // 1437F2360  lua_touserdata  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:654)
 
-void * __cdecl lua_touserdata(lua_State *param_1,int param_2)
+void * __cdecl lua_touserdata(lua_State *L,int idx)
 
 {
   ulonglong uVar1;
   TValue *pTVar2;
   int iVar3;
   
-  pTVar2 = index2adr(param_1,param_2);
+  pTVar2 = index2adr(L,idx);
   uVar1 = pTVar2->u64;
   iVar3 = (int)((longlong)uVar1 >> 0x2f);
   if (iVar3 == -0xd) {
@@ -2009,13 +2000,13 @@ void * __cdecl lua_touserdata(lua_State *param_1,int param_2)
 
 // 1437F23C0  lua_tothread  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:665)
 
-lua_State * __cdecl lua_tothread(lua_State *param_1,int param_2)
+lua_State * __cdecl lua_tothread(lua_State *L,int idx)
 
 {
   TValue *pTVar1;
   lua_State *plVar2;
   
-  pTVar1 = index2adr(param_1,param_2);
+  pTVar1 = index2adr(L,idx);
   plVar2 = (lua_State *)0x0;
   if ((int)(pTVar1->_s_4).it >> 0xf == -7) {
     plVar2 = (lua_State *)((ulonglong)pTVar1->_s_4 & 0x7fffffffffff);
@@ -2026,134 +2017,134 @@ lua_State * __cdecl lua_tothread(lua_State *param_1,int param_2)
 
 // 1437F2400  lua_topointer  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:671)
 
-void * __cdecl lua_topointer(lua_State *param_1,int param_2)
+void * __cdecl lua_topointer(lua_State *L,int idx)
 
 {
-  TValue *pTVar1;
-  void *pvVar2;
+  TValue *o;
+  void *pvVar1;
   
-  pTVar1 = index2adr(param_1,param_2);
-  pvVar2 = lj_obj_ptr(pTVar1);
-  return pvVar2;
+  o = index2adr(L,idx);
+  pvVar1 = lj_obj_ptr(o);
+  return pvVar1;
 }
 
 
 // 1437F2420  lua_pushnil  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:678)
 
-void __cdecl lua_pushnil(lua_State *param_1)
+void __cdecl lua_pushnil(lua_State *L)
 
 {
   uint uVar1;
-  uint uVar2;
+  uint n;
   
-  param_1->top->u64 = 0xffffffffffffffff;
-  param_1->top = param_1->top + 1;
-  if (param_1->top < (TValue *)(param_1->maxstack).ptr64) {
+  L->top->u64 = 0xffffffffffffffff;
+  L->top = L->top + 1;
+  if (L->top < (TValue *)(L->maxstack).ptr64) {
     return;
   }
-  uVar1 = param_1->stacksize;
+  uVar1 = L->stacksize;
   if (uVar1 < 0xffe5) {
-    uVar2 = uVar1 + 1;
-    if (uVar2 < 0xffdd) {
+    n = uVar1 + 1;
+    if (n < 0xffdd) {
       uVar1 = uVar1 * 2;
-      if ((uVar2 < uVar1) && (uVar2 = uVar1, 0xffdb < uVar1)) {
-        uVar2 = 0xffdc;
+      if ((n < uVar1) && (n = uVar1, 0xffdb < uVar1)) {
+        n = 0xffdc;
       }
     }
     else {
-      uVar2 = uVar1 + 0x29;
+      n = uVar1 + 0x29;
     }
-    resizestack(param_1,uVar2);
-    if (param_1->stacksize < 0xffe5) {
+    resizestack(L,n);
+    if (L->stacksize < 0xffe5) {
       return;
     }
                     /* WARNING: Subroutine does not return */
-    lj_err_msg(param_1,LJ_ERR_STKOV);
+    lj_err_msg(L,LJ_ERR_STKOV);
   }
                     /* WARNING: Subroutine does not return */
-  lj_err_throw(param_1,5);
+  lj_err_throw(L,5);
 }
 
 
 // 1437F2460  lua_pushnumber  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:684)
 
-void __cdecl lua_pushnumber(lua_State *param_1,double param_2)
+void __cdecl lua_pushnumber(lua_State *L,double n)
 
 {
   uint uVar1;
   TValue *pTVar2;
-  uint uVar3;
+  uint n_00;
   
-  param_1->top->n = param_2;
-  pTVar2 = param_1->top;
-  param_1->top = pTVar2 + 1;
-  if (pTVar2 + 1 < (TValue *)(param_1->maxstack).ptr64) {
+  L->top->n = n;
+  pTVar2 = L->top;
+  L->top = pTVar2 + 1;
+  if (pTVar2 + 1 < (TValue *)(L->maxstack).ptr64) {
     return;
   }
-  uVar1 = param_1->stacksize;
+  uVar1 = L->stacksize;
   if (uVar1 < 0xffe5) {
-    uVar3 = uVar1 + 1;
-    if (uVar3 < 0xffdd) {
+    n_00 = uVar1 + 1;
+    if (n_00 < 0xffdd) {
       uVar1 = uVar1 * 2;
-      if ((uVar3 < uVar1) && (uVar3 = uVar1, 0xffdb < uVar1)) {
-        uVar3 = 0xffdc;
+      if ((n_00 < uVar1) && (n_00 = uVar1, 0xffdb < uVar1)) {
+        n_00 = 0xffdc;
       }
     }
     else {
-      uVar3 = uVar1 + 0x29;
+      n_00 = uVar1 + 0x29;
     }
-    resizestack(param_1,uVar3);
-    if (param_1->stacksize < 0xffe5) {
+    resizestack(L,n_00);
+    if (L->stacksize < 0xffe5) {
       return;
     }
                     /* WARNING: Subroutine does not return */
-    lj_err_msg(param_1,LJ_ERR_STKOV);
+    lj_err_msg(L,LJ_ERR_STKOV);
   }
                     /* WARNING: Subroutine does not return */
-  lj_err_throw(param_1,5);
+  lj_err_throw(L,5);
 }
 
 
 // 1437F24A0  lua_pushinteger  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:692)
 
-void __cdecl lua_pushinteger(lua_State *param_1,long64 param_2)
+void __cdecl lua_pushinteger(lua_State *L,long64 n)
 
 {
   uint uVar1;
-  uint uVar2;
+  uint n_00;
   
-  param_1->top->n = (double)param_2;
-  param_1->top = param_1->top + 1;
-  if (param_1->top < (TValue *)(param_1->maxstack).ptr64) {
+  L->top->n = (double)n;
+  L->top = L->top + 1;
+  if (L->top < (TValue *)(L->maxstack).ptr64) {
     return;
   }
-  uVar1 = param_1->stacksize;
+  uVar1 = L->stacksize;
   if (uVar1 < 0xffe5) {
-    uVar2 = uVar1 + 1;
-    if (uVar2 < 0xffdd) {
+    n_00 = uVar1 + 1;
+    if (n_00 < 0xffdd) {
       uVar1 = uVar1 * 2;
-      if ((uVar2 < uVar1) && (uVar2 = uVar1, 0xffdb < uVar1)) {
-        uVar2 = 0xffdc;
+      if ((n_00 < uVar1) && (n_00 = uVar1, 0xffdb < uVar1)) {
+        n_00 = 0xffdc;
       }
     }
     else {
-      uVar2 = uVar1 + 0x29;
+      n_00 = uVar1 + 0x29;
     }
-    resizestack(param_1,uVar2);
-    if (param_1->stacksize < 0xffe5) {
+    resizestack(L,n_00);
+    if (L->stacksize < 0xffe5) {
       return;
     }
                     /* WARNING: Subroutine does not return */
-    lj_err_msg(param_1,LJ_ERR_STKOV);
+    lj_err_msg(L,LJ_ERR_STKOV);
   }
                     /* WARNING: Subroutine does not return */
-  lj_err_throw(param_1,5);
+  lj_err_throw(L,5);
 }
 
 
 // 1437F24E0  lua_pushlstring  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:698)
 
-void __cdecl lua_pushlstring(lua_State *param_1,char *param_2,ulong64 param_3)
+void __cdecl lua_pushlstring(lua_State *L,char *str,ulong64 len)
 
 {
   ulong64 uVar1;
@@ -2162,17 +2153,17 @@ void __cdecl lua_pushlstring(lua_State *param_1,char *param_2,ulong64 param_3)
   int iVar4;
   GCstr *pGVar5;
   
-  uVar1 = (param_1->glref).ptr64;
+  uVar1 = (L->glref).ptr64;
   if (*(ulonglong *)(uVar1 + 0x38) <= *(ulonglong *)(uVar1 + 0x30)) {
-    lj_gc_step(param_1);
+    lj_gc_step(L);
   }
-  pGVar5 = lj_str_new(param_1,param_2,param_3);
-  param_1->top->_s_4 = (TValue_s_4)((ulonglong)pGVar5 | 0xfffd800000000000);
+  pGVar5 = lj_str_new(L,str,len);
+  L->top->_s_4 = (TValue_s_4)((ulonglong)pGVar5 | 0xfffd800000000000);
   uVar3 = (int)SUB84((ulonglong)pGVar5 | 0xfffd800000000000,4) >> 0xf;
   if ((0xfffffff6 < uVar3 + 4) &&
      ((~uVar3 != (uint)*(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 9) ||
-      ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-        *(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+      ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 8) &
+       3) != 0)))) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                        ,0x36e,
@@ -2184,9 +2175,9 @@ void __cdecl lua_pushlstring(lua_State *param_1,char *param_2,ulong64 param_3)
       return;
     }
   }
-  param_1->top = param_1->top + 1;
-  if ((TValue *)(param_1->maxstack).ptr64 <= param_1->top) {
-    lj_state_growstack1(param_1);
+  L->top = L->top + 1;
+  if ((TValue *)(L->maxstack).ptr64 <= L->top) {
+    lj_state_growstack1(L);
   }
   return;
 }
@@ -2194,7 +2185,7 @@ void __cdecl lua_pushlstring(lua_State *param_1,char *param_2,ulong64 param_3)
 
 // 1437F25C0  lua_pushstring  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:707)
 
-void __cdecl lua_pushstring(lua_State *param_1,char *param_2)
+void __cdecl lua_pushstring(lua_State *L,char *str)
 
 {
   code *pcVar1;
@@ -2203,25 +2194,25 @@ void __cdecl lua_pushstring(lua_State *param_1,char *param_2)
   GCstr *pGVar4;
   ulong64 uVar5;
   
-  if (param_2 == (char *)0x0) {
-    param_1->top->u64 = 0xffffffffffffffff;
+  if (str == (char *)0x0) {
+    L->top->u64 = 0xffffffffffffffff;
   }
   else {
-    uVar5 = (param_1->glref).ptr64;
+    uVar5 = (L->glref).ptr64;
     if (*(ulonglong *)(uVar5 + 0x38) <= *(ulonglong *)(uVar5 + 0x30)) {
-      lj_gc_step(param_1);
+      lj_gc_step(L);
     }
     uVar5 = 0xffffffffffffffff;
     do {
       uVar5 = uVar5 + 1;
-    } while (param_2[uVar5] != '\0');
-    pGVar4 = lj_str_new(param_1,param_2,uVar5);
-    param_1->top->_s_4 = (TValue_s_4)((ulonglong)pGVar4 | 0xfffd800000000000);
+    } while (str[uVar5] != '\0');
+    pGVar4 = lj_str_new(L,str,uVar5);
+    L->top->_s_4 = (TValue_s_4)((ulonglong)pGVar4 | 0xfffd800000000000);
     uVar2 = (int)SUB84((ulonglong)pGVar4 | 0xfffd800000000000,4) >> 0xf;
     if ((0xfffffff6 < uVar2 + 4) &&
        ((~uVar2 != (uint)*(byte *)(((ulonglong)pGVar4 & 0x7fffffffffff) + 9) ||
-        ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-          *(byte *)(((ulonglong)pGVar4 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+        ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)pGVar4 & 0x7fffffffffff) + 8)
+         & 3) != 0)))) {
       iVar3 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                          ,0x36e,
@@ -2234,9 +2225,9 @@ void __cdecl lua_pushstring(lua_State *param_1,char *param_2)
       }
     }
   }
-  param_1->top = param_1->top + 1;
-  if ((TValue *)(param_1->maxstack).ptr64 <= param_1->top) {
-    lj_state_growstack1(param_1);
+  L->top = L->top + 1;
+  if ((TValue *)(L->maxstack).ptr64 <= L->top) {
+    lj_state_growstack1(L);
   }
   return;
 }
@@ -2244,43 +2235,42 @@ void __cdecl lua_pushstring(lua_State *param_1,char *param_2)
 
 // 1437F26C0  lua_pushvfstring  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:721)
 
-char * __cdecl lua_pushvfstring(lua_State *param_1,char *param_2,char *param_3)
+char * __cdecl lua_pushvfstring(lua_State *L,char *fmt,char *argp)
 
 {
   ulong64 uVar1;
   char *pcVar2;
   
-  uVar1 = (param_1->glref).ptr64;
+  uVar1 = (L->glref).ptr64;
   if (*(ulonglong *)(uVar1 + 0x38) <= *(ulonglong *)(uVar1 + 0x30)) {
-    lj_gc_step(param_1);
+    lj_gc_step(L);
   }
-  pcVar2 = lj_strfmt_pushvf(param_1,param_2,param_3);
+  pcVar2 = lj_strfmt_pushvf(L,fmt,argp);
   return pcVar2;
 }
 
 
 // 1437F2720  lua_pushfstring  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:727)
 
-char * __cdecl lua_pushfstring(lua_State *param_1,char *param_2)
+char * __cdecl lua_pushfstring(lua_State *L,char *fmt)
 
 {
   ulong64 uVar1;
   char *pcVar2;
   char local_res18 [16];
   
-  uVar1 = (param_1->glref).ptr64;
+  uVar1 = (L->glref).ptr64;
   if (*(ulonglong *)(uVar1 + 0x38) <= *(ulonglong *)(uVar1 + 0x30)) {
-    lj_gc_step(param_1);
+    lj_gc_step(L);
   }
-  pcVar2 = lj_strfmt_pushvf(param_1,param_2,local_res18);
+  pcVar2 = lj_strfmt_pushvf(L,fmt,local_res18);
   return pcVar2;
 }
 
 
 // 1437F2780  lua_pushcclosure  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:738)
 
-void __cdecl
-lua_pushcclosure(lua_State *param_1,_func___cdecl_int_lua_State_ptr *param_2,int param_3)
+void __cdecl lua_pushcclosure(lua_State *L,_func___cdecl_int_lua_State_ptr *f,int n)
 
 {
   ulong64 uVar1;
@@ -2293,14 +2283,14 @@ lua_pushcclosure(lua_State *param_1,_func___cdecl_int_lua_State_ptr *param_2,int
   longlong lVar8;
   uint uVar9;
   ulonglong uVar10;
-  GCtab *pGVar11;
+  GCtab *env;
   
-  uVar1 = (param_1->glref).ptr64;
-  uVar10 = (ulonglong)param_3;
+  uVar1 = (L->glref).ptr64;
+  uVar10 = (ulonglong)n;
   if (*(ulonglong *)(uVar1 + 0x38) <= *(ulonglong *)(uVar1 + 0x30)) {
-    lj_gc_step(param_1);
+    lj_gc_step(L);
   }
-  if ((longlong)param_1->top - (longlong)param_1->base >> 3 < (longlong)uVar10) {
+  if ((longlong)L->top - (longlong)L->base >> 3 < (longlong)uVar10) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x2e5,"(n) <= (L->top - L->base)");
@@ -2310,29 +2300,29 @@ lua_pushcclosure(lua_State *param_1,_func___cdecl_int_lua_State_ptr *param_2,int
       return;
     }
   }
-  uVar6 = param_1->base[-2].u64 & 0x7fffffffffff;
+  uVar6 = L->base[-2].u64 & 0x7fffffffffff;
   if (*(char *)(uVar6 + 9) == '\b') {
-    pGVar11 = *(GCtab **)(uVar6 + 0x10);
+    env = *(GCtab **)(uVar6 + 0x10);
   }
   else {
-    pGVar11 = (GCtab *)(param_1->env).gcptr64;
+    env = (GCtab *)(L->env).gcptr64;
   }
-  pGVar5 = lj_func_newC(param_1,param_3,pGVar11);
-  (pGVar5->c).f = param_2;
-  param_1->top = param_1->top + -uVar10;
-  pTVar7 = param_1->top;
+  pGVar5 = lj_func_newC(L,n,env);
+  (pGVar5->c).f = f;
+  L->top = L->top + -uVar10;
+  pTVar7 = L->top;
   lVar8 = uVar10 * 8;
-  if (param_3 != 0) {
+  if (n != 0) {
     do {
       uVar9 = (int)uVar10 - 1;
       uVar10 = (ulonglong)uVar9;
-      uVar6 = *(ulonglong *)(lVar8 + -8 + (longlong)param_1->top);
+      uVar6 = *(ulonglong *)(lVar8 + -8 + (longlong)L->top);
       *(ulonglong *)((longlong)pGVar5 + lVar8 + 0x28) = uVar6;
       uVar3 = (uint)((longlong)uVar6 >> 0x2f);
       if ((0xfffffff6 < uVar3 + 4) &&
          ((~uVar3 != (uint)*(byte *)((uVar6 & 0x7fffffffffff) + 9) ||
-          ((~*(byte *)((param_1->glref).ptr64 + 0x40) & *(byte *)((uVar6 & 0x7fffffffffff) + 8) & 3)
-           != 0)))) {
+          ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)((uVar6 & 0x7fffffffffff) + 8) & 3) != 0)
+          ))) {
         iVar4 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                            ,0x39d,
@@ -2346,14 +2336,14 @@ lua_pushcclosure(lua_State *param_1,_func___cdecl_int_lua_State_ptr *param_2,int
       }
       lVar8 = lVar8 + -8;
     } while (uVar9 != 0);
-    pTVar7 = param_1->top;
+    pTVar7 = L->top;
   }
   pTVar7->_s_4 = (TValue_s_4)((ulonglong)pGVar5 | 0xfffb800000000000);
   uVar3 = (int)SUB84((ulonglong)pGVar5 | 0xfffb800000000000,4) >> 0xf;
   if ((0xfffffff6 < uVar3 + 4) &&
      ((~uVar3 != (uint)*(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 9) ||
-      ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-        *(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+      ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 8) &
+       3) != 0)))) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                        ,0x36e,
@@ -2375,9 +2365,9 @@ lua_pushcclosure(lua_State *param_1,_func___cdecl_int_lua_State_ptr *param_2,int
       return;
     }
   }
-  param_1->top = param_1->top + 1;
-  if ((TValue *)(param_1->maxstack).ptr64 <= param_1->top) {
-    lj_state_growstack1(param_1);
+  L->top = L->top + 1;
+  if ((TValue *)(L->maxstack).ptr64 <= L->top) {
+    lj_state_growstack1(L);
   }
   return;
 }
@@ -2385,54 +2375,54 @@ lua_pushcclosure(lua_State *param_1,_func___cdecl_int_lua_State_ptr *param_2,int
 
 // 1437F2980  lua_pushboolean  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:753)
 
-void __cdecl lua_pushboolean(lua_State *param_1,int param_2)
+void __cdecl lua_pushboolean(lua_State *L,int b)
 
 {
   uint uVar1;
-  uint uVar2;
+  uint n;
   
-  param_1->top->u64 = ~((ulonglong)(param_2 != 0) + 1 << 0x2f);
-  param_1->top = param_1->top + 1;
-  if (param_1->top < (TValue *)(param_1->maxstack).ptr64) {
+  L->top->u64 = ~((ulonglong)(b != 0) + 1 << 0x2f);
+  L->top = L->top + 1;
+  if (L->top < (TValue *)(L->maxstack).ptr64) {
     return;
   }
-  uVar1 = param_1->stacksize;
+  uVar1 = L->stacksize;
   if (uVar1 < 0xffe5) {
-    uVar2 = uVar1 + 1;
-    if (uVar2 < 0xffdd) {
+    n = uVar1 + 1;
+    if (n < 0xffdd) {
       uVar1 = uVar1 * 2;
-      if ((uVar2 < uVar1) && (uVar2 = uVar1, 0xffdb < uVar1)) {
-        uVar2 = 0xffdc;
+      if ((n < uVar1) && (n = uVar1, 0xffdb < uVar1)) {
+        n = 0xffdc;
       }
     }
     else {
-      uVar2 = uVar1 + 0x29;
+      n = uVar1 + 0x29;
     }
-    resizestack(param_1,uVar2);
-    if (param_1->stacksize < 0xffe5) {
+    resizestack(L,n);
+    if (L->stacksize < 0xffe5) {
       return;
     }
                     /* WARNING: Subroutine does not return */
-    lj_err_msg(param_1,LJ_ERR_STKOV);
+    lj_err_msg(L,LJ_ERR_STKOV);
   }
                     /* WARNING: Subroutine does not return */
-  lj_err_throw(param_1,5);
+  lj_err_throw(L,5);
 }
 
 
 // 1437F29C0  lua_pushlightuserdata  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:759)
 
-void __cdecl lua_pushlightuserdata(lua_State *param_1,void *param_2)
+void __cdecl lua_pushlightuserdata(lua_State *L,void *p)
 
 {
-  if ((void *)0x7fffffffffff < param_2) {
+  if ((void *)0x7fffffffffff < p) {
                     /* WARNING: Subroutine does not return */
-    lj_err_msg(param_1,LJ_ERR_BADLU);
+    lj_err_msg(L,LJ_ERR_BADLU);
   }
-  param_1->top->u64 = (ulonglong)param_2 | 0xfffe000000000000;
-  param_1->top = param_1->top + 1;
-  if ((TValue *)(param_1->maxstack).ptr64 <= param_1->top) {
-    lj_state_growstack1(param_1);
+  L->top->u64 = (ulonglong)p | 0xfffe000000000000;
+  L->top = L->top + 1;
+  if ((TValue *)(L->maxstack).ptr64 <= L->top) {
+    lj_state_growstack1(L);
     return;
   }
   return;
@@ -2441,7 +2431,7 @@ void __cdecl lua_pushlightuserdata(lua_State *param_1,void *param_2)
 
 // 1437F3100  lua_createtable  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:765)
 
-void __cdecl lua_createtable(lua_State *param_1,int param_2,int param_3)
+void __cdecl lua_createtable(lua_State *L,int narray,int nrec)
 
 {
   ulong64 uVar1;
@@ -2450,17 +2440,17 @@ void __cdecl lua_createtable(lua_State *param_1,int param_2,int param_3)
   int iVar4;
   GCtab *pGVar5;
   
-  uVar1 = (param_1->glref).ptr64;
+  uVar1 = (L->glref).ptr64;
   if (*(ulonglong *)(uVar1 + 0x38) <= *(ulonglong *)(uVar1 + 0x30)) {
-    lj_gc_step(param_1);
+    lj_gc_step(L);
   }
-  pGVar5 = lj_tab_new_ah(param_1,param_2,param_3);
-  param_1->top->_s_4 = (TValue_s_4)((ulonglong)pGVar5 | 0xfffa000000000000);
+  pGVar5 = lj_tab_new_ah(L,narray,nrec);
+  L->top->_s_4 = (TValue_s_4)((ulonglong)pGVar5 | 0xfffa000000000000);
   uVar3 = (int)SUB84((ulonglong)pGVar5 | 0xfffa000000000000,4) >> 0xf;
   if ((0xfffffff6 < uVar3 + 4) &&
      ((~uVar3 != (uint)*(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 9) ||
-      ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-        *(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+      ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 8) &
+       3) != 0)))) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                        ,0x36e,
@@ -2472,9 +2462,9 @@ void __cdecl lua_createtable(lua_State *param_1,int param_2,int param_3)
       return;
     }
   }
-  param_1->top = param_1->top + 1;
-  if ((TValue *)(param_1->maxstack).ptr64 <= param_1->top) {
-    lj_state_growstack1(param_1);
+  L->top = L->top + 1;
+  if ((TValue *)(L->maxstack).ptr64 <= L->top) {
+    lj_state_growstack1(L);
   }
   return;
 }
@@ -2482,22 +2472,22 @@ void __cdecl lua_createtable(lua_State *param_1,int param_2,int param_3)
 
 // 1437F6040  luaL_newmetatable  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:772)
 
-int __cdecl luaL_newmetatable(lua_State *param_1,char *param_2)
+int __cdecl luaL_newmetatable(lua_State *L,char *tname)
 
 {
   TValue *pTVar1;
   code *pcVar2;
   int iVar3;
-  GCstr *pGVar4;
-  TValue *pTVar5;
-  GCtab *pGVar6;
-  uint uVar7;
-  GCtab *pGVar8;
-  ulong64 uVar9;
-  TValue_s_4 TVar10;
-  uint uVar11;
+  GCstr *key;
+  TValue *pTVar4;
+  GCtab *pGVar5;
+  uint uVar6;
+  GCtab *t;
+  ulong64 uVar7;
+  TValue_s_4 TVar8;
+  uint uVar9;
   
-  if (((int)((longlong)*(undefined8 *)((param_1->glref).ptr64 + 0xe0) >> 0x2f) != -0xc) &&
+  if (((int)((longlong)*(undefined8 *)((L->glref).ptr64 + 0xe0) >> 0x2f) != -0xc) &&
      (iVar3 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                          ,0x305,
@@ -2507,23 +2497,23 @@ int __cdecl luaL_newmetatable(lua_State *param_1,char *param_2)
     iVar3 = (*pcVar2)();
     return iVar3;
   }
-  uVar9 = 0xffffffffffffffff;
-  pGVar8 = (GCtab *)(*(ulonglong *)((param_1->glref).ptr64 + 0xe0) & 0x7fffffffffff);
+  uVar7 = 0xffffffffffffffff;
+  t = (GCtab *)(*(ulonglong *)((L->glref).ptr64 + 0xe0) & 0x7fffffffffff);
   do {
-    uVar9 = uVar9 + 1;
-  } while (param_2[uVar9] != '\0');
-  pGVar4 = lj_str_new(param_1,param_2,uVar9);
-  pTVar5 = lj_tab_setstr(param_1,pGVar8,pGVar4);
-  if (pTVar5->u64 != 0xffffffffffffffff) {
-    pTVar1 = param_1->top;
-    param_1->top = pTVar1 + 1;
-    TVar10 = pTVar5->_s_4;
-    pTVar1->it64 = (long64)TVar10;
-    uVar7 = (int)TVar10.it >> 0xf;
-    if (((0xfffffff6 < uVar7 + 4) &&
-        ((~uVar7 != (uint)*(byte *)(((ulonglong)TVar10 & 0x7fffffffffff) + 9) ||
-         ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-           *(byte *)(((ulonglong)TVar10 & 0x7fffffffffff) + 8) & 3) != 0)))) &&
+    uVar7 = uVar7 + 1;
+  } while (tname[uVar7] != '\0');
+  key = lj_str_new(L,tname,uVar7);
+  pTVar4 = lj_tab_setstr(L,t,key);
+  if (pTVar4->u64 != 0xffffffffffffffff) {
+    pTVar1 = L->top;
+    L->top = pTVar1 + 1;
+    TVar8 = pTVar4->_s_4;
+    pTVar1->it64 = (long64)TVar8;
+    uVar6 = (int)TVar8.it >> 0xf;
+    if (((0xfffffff6 < uVar6 + 4) &&
+        ((~uVar6 != (uint)*(byte *)(((ulonglong)TVar8 & 0x7fffffffffff) + 9) ||
+         ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)TVar8 & 0x7fffffffffff) + 8)
+          & 3) != 0)))) &&
        (iVar3 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                            ,0x39d,
@@ -2535,16 +2525,16 @@ int __cdecl luaL_newmetatable(lua_State *param_1,char *param_2)
     }
     return 0;
   }
-  pGVar6 = lj_tab_new(param_1,0,1);
-  TVar10 = (TValue_s_4)((ulonglong)pGVar6 | 0xfffa000000000000);
-  pTVar5->_s_4 = TVar10;
-  uVar7 = (int)TVar10.it >> 0xf;
-  uVar11 = uVar7 + 4;
-  uVar7 = ~uVar7;
-  if ((0xfffffff6 < uVar11) &&
-     (((uVar7 != *(byte *)(((ulonglong)pGVar6 & 0x7fffffffffff) + 9) ||
-       ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-         *(byte *)(((ulonglong)pGVar6 & 0x7fffffffffff) + 8) & 3) != 0)) &&
+  pGVar5 = lj_tab_new(L,0,1);
+  TVar8 = (TValue_s_4)((ulonglong)pGVar5 | 0xfffa000000000000);
+  pTVar4->_s_4 = TVar8;
+  uVar6 = (int)TVar8.it >> 0xf;
+  uVar9 = uVar6 + 4;
+  uVar6 = ~uVar6;
+  if ((0xfffffff6 < uVar9) &&
+     (((uVar6 != *(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 9) ||
+       ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 8) &
+        3) != 0)) &&
       (iVar3 = CoreAssert_Handler_AssertTypeAssert
                          ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                           ,0x36e,
@@ -2554,13 +2544,13 @@ int __cdecl luaL_newmetatable(lua_State *param_1,char *param_2)
     iVar3 = (*pcVar2)();
     return iVar3;
   }
-  pTVar5 = param_1->top;
-  param_1->top = pTVar5 + 1;
-  pTVar5->_s_4 = TVar10;
-  if (((0xfffffff6 < uVar11) &&
-      ((uVar7 != *(byte *)(((ulonglong)pGVar6 & 0x7fffffffffff) + 9) ||
-       ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-         *(byte *)(((ulonglong)pGVar6 & 0x7fffffffffff) + 8) & 3) != 0)))) &&
+  pTVar4 = L->top;
+  L->top = pTVar4 + 1;
+  pTVar4->_s_4 = TVar8;
+  if (((0xfffffff6 < uVar9) &&
+      ((uVar6 != *(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 9) ||
+       ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 8) &
+        3) != 0)))) &&
      (iVar3 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                          ,0x36e,
@@ -2570,9 +2560,9 @@ int __cdecl luaL_newmetatable(lua_State *param_1,char *param_2)
     iVar3 = (*pcVar2)();
     return iVar3;
   }
-  if ((pGVar8->marked & 4) != 0) {
-    uVar9 = (param_1->glref).ptr64;
-    if (((~*(byte *)(uVar9 + 0x40) & pGVar8->marked & 3) != 0) &&
+  if ((t->marked & 4) != 0) {
+    uVar7 = (L->glref).ptr64;
+    if (((~*(byte *)(uVar7 + 0x40) & t->marked & 3) != 0) &&
        (iVar3 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_gc.h"
                            ,0x54,
@@ -2582,7 +2572,7 @@ int __cdecl luaL_newmetatable(lua_State *param_1,char *param_2)
       iVar3 = (*pcVar2)();
       return iVar3;
     }
-    if (((*(char *)(uVar9 + 0x41) == '\x05') || (*(char *)(uVar9 + 0x41) == '\0')) &&
+    if (((*(char *)(uVar7 + 0x41) == '\x05') || (*(char *)(uVar7 + 0x41) == '\0')) &&
        (iVar3 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_gc.h"
                            ,0x55,"g->gc.state != GCSfinalize && g->gc.state != GCSpause"),
@@ -2591,9 +2581,9 @@ int __cdecl luaL_newmetatable(lua_State *param_1,char *param_2)
       iVar3 = (*pcVar2)();
       return iVar3;
     }
-    pGVar8->marked = pGVar8->marked & 0xfb;
-    (pGVar8->gclist).gcptr64 = *(ulong64 *)(uVar9 + 0x60);
-    *(GCtab **)(uVar9 + 0x60) = pGVar8;
+    t->marked = t->marked & 0xfb;
+    (t->gclist).gcptr64 = *(ulong64 *)(uVar7 + 0x60);
+    *(GCtab **)(uVar7 + 0x60) = t;
   }
   return 1;
 }
@@ -2601,19 +2591,19 @@ int __cdecl luaL_newmetatable(lua_State *param_1,char *param_2)
 
 // 1437F2A20  lua_pushthread  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:788)
 
-int __cdecl lua_pushthread(lua_State *param_1)
+int __cdecl lua_pushthread(lua_State *L)
 
 {
   code *pcVar1;
   uint uVar2;
   int iVar3;
   
-  param_1->top->_s_4 = (TValue_s_4)((ulonglong)param_1 | 0xfffc800000000000);
-  uVar2 = (int)SUB84((ulonglong)param_1 | 0xfffc800000000000,4) >> 0xf;
+  L->top->_s_4 = (TValue_s_4)((ulonglong)L | 0xfffc800000000000);
+  uVar2 = (int)SUB84((ulonglong)L | 0xfffc800000000000,4) >> 0xf;
   if ((0xfffffff6 < uVar2 + 4) &&
-     ((~uVar2 != (uint)*(byte *)(((ulonglong)param_1 & 0x7fffffffffff) + 9) ||
-      ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-        *(byte *)(((ulonglong)param_1 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+     ((~uVar2 != (uint)*(byte *)(((ulonglong)L & 0x7fffffffffff) + 9) ||
+      ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)L & 0x7fffffffffff) + 8) & 3) !=
+       0)))) {
     iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                        ,0x36e,
@@ -2625,17 +2615,17 @@ int __cdecl lua_pushthread(lua_State *param_1)
       return iVar3;
     }
   }
-  param_1->top = param_1->top + 1;
-  if ((TValue *)(param_1->maxstack).ptr64 <= param_1->top) {
-    lj_state_growstack1(param_1);
+  L->top = L->top + 1;
+  if ((TValue *)(L->maxstack).ptr64 <= L->top) {
+    lj_state_growstack1(L);
   }
-  return (int)(*(lua_State **)((param_1->glref).ptr64 + 0xd8) == param_1);
+  return (int)(*(lua_State **)((L->glref).ptr64 + 0xd8) == L);
 }
 
 
 // 1437F0F60  lua_newthread  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:795)
 
-lua_State * __cdecl lua_newthread(lua_State *param_1)
+lua_State * __cdecl lua_newthread(lua_State *L)
 
 {
   ulong64 uVar1;
@@ -2644,17 +2634,17 @@ lua_State * __cdecl lua_newthread(lua_State *param_1)
   int iVar4;
   lua_State *plVar5;
   
-  uVar1 = (param_1->glref).ptr64;
+  uVar1 = (L->glref).ptr64;
   if (*(ulonglong *)(uVar1 + 0x38) <= *(ulonglong *)(uVar1 + 0x30)) {
-    lj_gc_step(param_1);
+    lj_gc_step(L);
   }
-  plVar5 = lj_state_new(param_1);
-  param_1->top->_s_4 = (TValue_s_4)((ulonglong)plVar5 | 0xfffc800000000000);
+  plVar5 = lj_state_new(L);
+  L->top->_s_4 = (TValue_s_4)((ulonglong)plVar5 | 0xfffc800000000000);
   uVar3 = (int)SUB84((ulonglong)plVar5 | 0xfffc800000000000,4) >> 0xf;
   if ((0xfffffff6 < uVar3 + 4) &&
      ((~uVar3 != (uint)*(byte *)(((ulonglong)plVar5 & 0x7fffffffffff) + 9) ||
-      ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-        *(byte *)(((ulonglong)plVar5 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+      ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)plVar5 & 0x7fffffffffff) + 8) &
+       3) != 0)))) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                        ,0x36e,
@@ -2666,9 +2656,9 @@ lua_State * __cdecl lua_newthread(lua_State *param_1)
       return plVar5;
     }
   }
-  param_1->top = param_1->top + 1;
-  if ((TValue *)(param_1->maxstack).ptr64 <= param_1->top) {
-    lj_state_growstack1(param_1);
+  L->top = L->top + 1;
+  if ((TValue *)(L->maxstack).ptr64 <= L->top) {
+    lj_state_growstack1(L);
   }
   return plVar5;
 }
@@ -2676,7 +2666,7 @@ lua_State * __cdecl lua_newthread(lua_State *param_1)
 
 // 1437F31E0  lua_newuserdata  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:805)
 
-void * __cdecl lua_newuserdata(lua_State *param_1,ulong64 param_2)
+void * __cdecl lua_newuserdata(lua_State *L,ulong64 size)
 
 {
   ulong64 uVar1;
@@ -2686,27 +2676,27 @@ void * __cdecl lua_newuserdata(lua_State *param_1,ulong64 param_2)
   GCudata *pGVar5;
   void *pvVar6;
   ulonglong uVar7;
-  GCtab *pGVar8;
+  GCtab *env;
   
-  uVar1 = (param_1->glref).ptr64;
+  uVar1 = (L->glref).ptr64;
   if (*(ulonglong *)(uVar1 + 0x38) <= *(ulonglong *)(uVar1 + 0x30)) {
-    lj_gc_step(param_1);
+    lj_gc_step(L);
   }
-  if (param_2 < 0x7fffff01) {
-    uVar7 = param_1->base[-2].u64 & 0x7fffffffffff;
+  if (size < 0x7fffff01) {
+    uVar7 = L->base[-2].u64 & 0x7fffffffffff;
     if (*(char *)(uVar7 + 9) == '\b') {
-      pGVar8 = *(GCtab **)(uVar7 + 0x10);
+      env = *(GCtab **)(uVar7 + 0x10);
     }
     else {
-      pGVar8 = (GCtab *)(param_1->env).gcptr64;
+      env = (GCtab *)(L->env).gcptr64;
     }
-    pGVar5 = lj_udata_new(param_1,(uint)param_2,pGVar8);
-    param_1->top->_s_4 = (TValue_s_4)((ulonglong)pGVar5 | 0xfff9800000000000);
+    pGVar5 = lj_udata_new(L,(uint)size,env);
+    L->top->_s_4 = (TValue_s_4)((ulonglong)pGVar5 | 0xfff9800000000000);
     uVar3 = (int)SUB84((ulonglong)pGVar5 | 0xfff9800000000000,4) >> 0xf;
     if ((0xfffffff6 < uVar3 + 4) &&
        ((~uVar3 != (uint)*(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 9) ||
-        ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-          *(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+        ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 8)
+         & 3) != 0)))) {
       iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                          ,0x36e,
@@ -2718,20 +2708,20 @@ void * __cdecl lua_newuserdata(lua_State *param_1,ulong64 param_2)
         return pvVar6;
       }
     }
-    param_1->top = param_1->top + 1;
-    if ((TValue *)(param_1->maxstack).ptr64 <= param_1->top) {
-      lj_state_growstack1(param_1);
+    L->top = L->top + 1;
+    if ((TValue *)(L->maxstack).ptr64 <= L->top) {
+      lj_state_growstack1(L);
     }
     return pGVar5 + 1;
   }
                     /* WARNING: Subroutine does not return */
-  lj_err_msg(param_1,LJ_ERR_UDATAOV);
+  lj_err_msg(L,LJ_ERR_UDATAOV);
 }
 
 
 // 1437F4C40  lua_concat  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:817)
 
-void __cdecl lua_concat(lua_State *param_1,int param_2)
+void __cdecl lua_concat(lua_State *L,int n)
 
 {
   TValue *pTVar1;
@@ -2743,7 +2733,7 @@ void __cdecl lua_concat(lua_State *param_1,int param_2)
   ulonglong uVar7;
   TValue_s_4 TVar8;
   
-  if ((longlong)param_1->top - (longlong)param_1->base >> 3 < (longlong)param_2) {
+  if ((longlong)L->top - (longlong)L->base >> 3 < (longlong)n) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x332,"(n) <= (L->top - L->base)");
@@ -2753,25 +2743,25 @@ void __cdecl lua_concat(lua_State *param_1,int param_2)
       return;
     }
   }
-  if (1 < param_2) {
-    iVar4 = param_2 + -1;
+  if (1 < n) {
+    iVar4 = n + -1;
     do {
-      pTVar6 = lj_meta_cat(param_1,param_1->top + -1,-iVar4);
-      pTVar1 = param_1->top;
+      pTVar6 = lj_meta_cat(L,L->top + -1,-iVar4);
+      pTVar1 = L->top;
       if (pTVar6 == (TValue *)0x0) {
-        param_1->top = pTVar1 + -(longlong)iVar4;
+        L->top = pTVar1 + -(longlong)iVar4;
         return;
       }
-      param_1->top = pTVar6 + 2;
-      lj_vm_call(param_1,pTVar6,2);
-      param_1->top = param_1->top + -2;
-      TVar8 = param_1->top[1]._s_4;
-      param_1->top[-1]._s_4 = TVar8;
+      L->top = pTVar6 + 2;
+      lj_vm_call(L,pTVar6,2);
+      L->top = L->top + -2;
+      TVar8 = L->top[1]._s_4;
+      L->top[-1]._s_4 = TVar8;
       uVar3 = (int)TVar8.it >> 0xf;
       if ((0xfffffff6 < uVar3 + 4) &&
          ((~uVar3 != (uint)*(byte *)(((ulonglong)TVar8 & 0x7fffffffffff) + 9) ||
-          ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-            *(byte *)(((ulonglong)TVar8 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+          ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)TVar8 & 0x7fffffffffff) + 8)
+           & 3) != 0)))) {
         iVar5 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                            ,0x39d,
@@ -2787,14 +2777,14 @@ void __cdecl lua_concat(lua_State *param_1,int param_2)
     } while (0 < iVar4);
     return;
   }
-  if (param_2 == 0) {
-    uVar7 = (param_1->glref).ptr64 + 0xb8;
+  if (n == 0) {
+    uVar7 = (L->glref).ptr64 + 0xb8;
     TVar8 = (TValue_s_4)(uVar7 | 0xfffd800000000000);
-    param_1->top->_s_4 = TVar8;
+    L->top->_s_4 = TVar8;
     uVar3 = (int)TVar8.it >> 0xf;
     if ((0xfffffff6 < uVar3 + 4) &&
        ((uVar7 = uVar7 & 0x7fffffffffff, ~uVar3 != (uint)*(byte *)(uVar7 + 9) ||
-        ((~*(byte *)((param_1->glref).ptr64 + 0x40) & *(byte *)(uVar7 + 8) & 3) != 0)))) {
+        ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(uVar7 + 8) & 3) != 0)))) {
       iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                          ,0x36e,
@@ -2806,9 +2796,9 @@ void __cdecl lua_concat(lua_State *param_1,int param_2)
         return;
       }
     }
-    param_1->top = param_1->top + 1;
-    if ((TValue *)(param_1->maxstack).ptr64 <= param_1->top) {
-      lj_state_growstack1(param_1);
+    L->top = L->top + 1;
+    if ((TValue *)(L->maxstack).ptr64 <= L->top) {
+      lj_state_growstack1(L);
     }
   }
   return;
@@ -2817,7 +2807,7 @@ void __cdecl lua_concat(lua_State *param_1,int param_2)
 
 // 1437F2AE0  lua_gettable  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:843)
 
-void __cdecl lua_gettable(lua_State *param_1,int param_2)
+void __cdecl lua_gettable(lua_State *L,int idx)
 
 {
   TValue TVar1;
@@ -2827,8 +2817,8 @@ void __cdecl lua_gettable(lua_State *param_1,int param_2)
   TValue *pTVar5;
   TValue *pTVar6;
   
-  pTVar5 = index2adr(param_1,param_2);
-  if (*(longlong *)((param_1->glref).ptr64 + 0xf8) != -1) {
+  pTVar5 = index2adr(L,idx);
+  if (*(longlong *)((L->glref).ptr64 + 0xf8) != -1) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x34d,
@@ -2840,7 +2830,7 @@ void __cdecl lua_gettable(lua_State *param_1,int param_2)
       return;
     }
   }
-  if (pTVar5 == (TValue *)((param_1->glref).ptr64 + 0xf8)) {
+  if (pTVar5 == (TValue *)((L->glref).ptr64 + 0xf8)) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x34d,
@@ -2852,13 +2842,13 @@ void __cdecl lua_gettable(lua_State *param_1,int param_2)
       return;
     }
   }
-  pTVar5 = lj_meta_tget(param_1,pTVar5,param_1->top + -1);
-  pTVar6 = param_1->top;
+  pTVar5 = lj_meta_tget(L,pTVar5,L->top + -1);
+  pTVar6 = L->top;
   if (pTVar5 == (TValue *)0x0) {
-    param_1->top = pTVar6 + 2;
-    lj_vm_call(param_1,pTVar6,2);
-    param_1->top = param_1->top + -3;
-    pTVar6 = param_1->top;
+    L->top = pTVar6 + 2;
+    lj_vm_call(L,pTVar6,2);
+    L->top = L->top + -3;
+    pTVar6 = L->top;
     pTVar5 = pTVar6 + 2;
   }
   TVar1 = (TValue)*(TValue *)&pTVar5->_s_4;
@@ -2866,8 +2856,8 @@ void __cdecl lua_gettable(lua_State *param_1,int param_2)
   uVar3 = (int)TVar1._s_4.it >> 0xf;
   if ((0xfffffff6 < uVar3 + 4) &&
      ((~uVar3 != (uint)*(byte *)((TVar1.u64 & 0x7fffffffffff) + 9) ||
-      ((~*(byte *)((param_1->glref).ptr64 + 0x40) & *(byte *)((TVar1.u64 & 0x7fffffffffff) + 8) & 3)
-       != 0)))) {
+      ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)((TVar1.u64 & 0x7fffffffffff) + 8) & 3) != 0)
+      ))) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                        ,0x39d,
@@ -2885,7 +2875,7 @@ void __cdecl lua_gettable(lua_State *param_1,int param_2)
 
 // 1437F2C20  lua_getfield  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:857)
 
-void __cdecl lua_getfield(lua_State *param_1,int param_2,char *param_3)
+void __cdecl lua_getfield(lua_State *L,int idx,char *k)
 
 {
   TValue_s_4 TVar1;
@@ -2895,11 +2885,11 @@ void __cdecl lua_getfield(lua_State *param_1,int param_2,char *param_3)
   TValue *pTVar5;
   GCstr *pGVar6;
   TValue *pTVar7;
-  ulong64 uVar8;
+  ulong64 lenx;
   TValue local_res8;
   
-  pTVar5 = index2adr(param_1,param_2);
-  if (*(longlong *)((param_1->glref).ptr64 + 0xf8) != -1) {
+  pTVar5 = index2adr(L,idx);
+  if (*(longlong *)((L->glref).ptr64 + 0xf8) != -1) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x35c,
@@ -2911,7 +2901,7 @@ void __cdecl lua_getfield(lua_State *param_1,int param_2,char *param_3)
       return;
     }
   }
-  if (pTVar5 == (TValue *)((param_1->glref).ptr64 + 0xf8)) {
+  if (pTVar5 == (TValue *)((L->glref).ptr64 + 0xf8)) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x35c,
@@ -2923,17 +2913,17 @@ void __cdecl lua_getfield(lua_State *param_1,int param_2,char *param_3)
       return;
     }
   }
-  uVar8 = 0xffffffffffffffff;
+  lenx = 0xffffffffffffffff;
   do {
-    uVar8 = uVar8 + 1;
-  } while (param_3[uVar8] != '\0');
-  pGVar6 = lj_str_new(param_1,param_3,uVar8);
+    lenx = lenx + 1;
+  } while (k[lenx] != '\0');
+  pGVar6 = lj_str_new(L,k,lenx);
   local_res8.u64 = (ulonglong)pGVar6 | 0xfffd800000000000;
   uVar3 = (int)local_res8._s_4.it >> 0xf;
   if ((0xfffffff6 < uVar3 + 4) &&
      ((~uVar3 != (uint)*(byte *)(((ulonglong)pGVar6 & 0x7fffffffffff) + 9) ||
-      ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-        *(byte *)(((ulonglong)pGVar6 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+      ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)pGVar6 & 0x7fffffffffff) + 8) &
+       3) != 0)))) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                        ,0x36e,
@@ -2945,25 +2935,25 @@ void __cdecl lua_getfield(lua_State *param_1,int param_2,char *param_3)
       return;
     }
   }
-  pTVar5 = lj_meta_tget(param_1,pTVar5,&local_res8);
+  pTVar5 = lj_meta_tget(L,pTVar5,&local_res8);
   if (pTVar5 == (TValue *)0x0) {
-    pTVar5 = param_1->top;
-    param_1->top = pTVar5 + 2;
-    lj_vm_call(param_1,pTVar5,2);
-    param_1->top = param_1->top + -3;
-    pTVar7 = param_1->top;
+    pTVar5 = L->top;
+    L->top = pTVar5 + 2;
+    lj_vm_call(L,pTVar5,2);
+    L->top = L->top + -3;
+    pTVar7 = L->top;
     pTVar5 = pTVar7 + 2;
   }
   else {
-    pTVar7 = param_1->top;
+    pTVar7 = L->top;
   }
   TVar1 = pTVar5->_s_4;
   pTVar7->_s_4 = TVar1;
   uVar3 = (int)TVar1.it >> 0xf;
   if ((0xfffffff6 < uVar3 + 4) &&
      ((~uVar3 != (uint)*(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 9) ||
-      ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-        *(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+      ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 8) & 3
+       ) != 0)))) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                        ,0x39d,
@@ -2975,9 +2965,9 @@ void __cdecl lua_getfield(lua_State *param_1,int param_2,char *param_3)
       return;
     }
   }
-  param_1->top = param_1->top + 1;
-  if ((TValue *)(param_1->maxstack).ptr64 <= param_1->top) {
-    lj_state_growstack1(param_1);
+  L->top = L->top + 1;
+  if ((TValue *)(L->maxstack).ptr64 <= L->top) {
+    lj_state_growstack1(L);
   }
   return;
 }
@@ -2985,7 +2975,7 @@ void __cdecl lua_getfield(lua_State *param_1,int param_2,char *param_3)
 
 // 1437F2E20  lua_rawget  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:874)
 
-void __cdecl lua_rawget(lua_State *param_1,int param_2)
+void __cdecl lua_rawget(lua_State *L,int idx)
 
 {
   TValue TVar1;
@@ -2994,7 +2984,7 @@ void __cdecl lua_rawget(lua_State *param_1,int param_2)
   int iVar4;
   TValue *pTVar5;
   
-  pTVar5 = index2adr(param_1,param_2);
+  pTVar5 = index2adr(L,idx);
   if ((int)(pTVar5->_s_4).it >> 0xf != -0xc) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
@@ -3015,14 +3005,14 @@ void __cdecl lua_rawget(lua_State *param_1,int param_2)
       return;
     }
   }
-  pTVar5 = lj_tab_get(param_1,(GCtab *)(pTVar5->u64 & 0x7fffffffffff),param_1->top + -1);
+  pTVar5 = lj_tab_get(L,(GCtab *)(pTVar5->u64 & 0x7fffffffffff),L->top + -1);
   TVar1 = (TValue)*(TValue *)&pTVar5->_s_4;
-  param_1->top[-1] = TVar1;
+  L->top[-1] = TVar1;
   uVar3 = (int)TVar1._s_4.it >> 0xf;
   if ((0xfffffff6 < uVar3 + 4) &&
      ((~uVar3 != (uint)*(byte *)((TVar1.u64 & 0x7fffffffffff) + 9) ||
-      ((~*(byte *)((param_1->glref).ptr64 + 0x40) & *(byte *)((TVar1.u64 & 0x7fffffffffff) + 8) & 3)
-       != 0)))) {
+      ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)((TVar1.u64 & 0x7fffffffffff) + 8) & 3) != 0)
+      ))) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                        ,0x39d,
@@ -3040,7 +3030,7 @@ void __cdecl lua_rawget(lua_State *param_1,int param_2)
 
 // 1437F2F40  lua_rawgeti  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:881)
 
-void __cdecl lua_rawgeti(lua_State *param_1,int param_2,int param_3)
+void __cdecl lua_rawgeti(lua_State *L,int idx,int n)
 
 {
   TValue_s_4 TVar1;
@@ -3049,7 +3039,7 @@ void __cdecl lua_rawgeti(lua_State *param_1,int param_2,int param_3)
   int iVar4;
   TValue *pTVar5;
   
-  pTVar5 = index2adr(param_1,param_2);
+  pTVar5 = index2adr(L,idx);
   if ((int)(pTVar5->_s_4).it >> 0xf != -0xc) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
@@ -3071,7 +3061,7 @@ void __cdecl lua_rawgeti(lua_State *param_1,int param_2,int param_3)
     }
   }
   iVar4 = (int)(pTVar5->_s_4).it >> 0xf;
-  if ((uint)param_3 < *(uint *)(((ulonglong)pTVar5->_s_4 & 0x7fffffffffff) + 0x30)) {
+  if ((uint)n < *(uint *)(((ulonglong)pTVar5->_s_4 & 0x7fffffffffff) + 0x30)) {
     if (iVar4 != -0xc) {
       iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
@@ -3082,8 +3072,7 @@ void __cdecl lua_rawgeti(lua_State *param_1,int param_2,int param_3)
         return;
       }
     }
-    pTVar5 = (TValue *)
-             (*(longlong *)((pTVar5->u64 & 0x7fffffffffff) + 0x10) + (longlong)param_3 * 8);
+    pTVar5 = (TValue *)(*(longlong *)((pTVar5->u64 & 0x7fffffffffff) + 0x10) + (longlong)n * 8);
   }
   else {
     if (iVar4 != -0xc) {
@@ -3096,19 +3085,19 @@ void __cdecl lua_rawgeti(lua_State *param_1,int param_2,int param_3)
         return;
       }
     }
-    pTVar5 = lj_tab_getinth((GCtab *)(pTVar5->u64 & 0x7fffffffffff),param_3);
+    pTVar5 = lj_tab_getinth((GCtab *)(pTVar5->u64 & 0x7fffffffffff),n);
   }
   if (pTVar5 == (TValue *)0x0) {
-    param_1->top->u64 = 0xffffffffffffffff;
+    L->top->u64 = 0xffffffffffffffff;
   }
   else {
     TVar1 = pTVar5->_s_4;
-    param_1->top->_s_4 = TVar1;
+    L->top->_s_4 = TVar1;
     uVar3 = (int)TVar1.it >> 0xf;
     if ((0xfffffff6 < uVar3 + 4) &&
        ((~uVar3 != (uint)*(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 9) ||
-        ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-          *(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+        ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 8) &
+         3) != 0)))) {
       iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                          ,0x39d,
@@ -3121,9 +3110,9 @@ void __cdecl lua_rawgeti(lua_State *param_1,int param_2,int param_3)
       }
     }
   }
-  param_1->top = param_1->top + 1;
-  if ((TValue *)(param_1->maxstack).ptr64 <= param_1->top) {
-    lj_state_growstack1(param_1);
+  L->top = L->top + 1;
+  if ((TValue *)(L->maxstack).ptr64 <= L->top) {
+    lj_state_growstack1(L);
   }
   return;
 }
@@ -3131,7 +3120,7 @@ void __cdecl lua_rawgeti(lua_State *param_1,int param_2,int param_3)
 
 // 1437F3300  lua_getmetatable  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:894)
 
-int __cdecl lua_getmetatable(lua_State *param_1,int param_2)
+int __cdecl lua_getmetatable(lua_State *L,int idx)
 
 {
   code *pcVar1;
@@ -3140,7 +3129,7 @@ int __cdecl lua_getmetatable(lua_State *param_1,int param_2)
   TValue *pTVar4;
   ulonglong uVar5;
   
-  pTVar4 = index2adr(param_1,param_2);
+  pTVar4 = index2adr(L,idx);
   uVar5 = pTVar4->u64;
   uVar2 = (uint)((longlong)uVar5 >> 0x2f);
   if (uVar2 == 0xfffffff4) {
@@ -3156,17 +3145,17 @@ int __cdecl lua_getmetatable(lua_State *param_1,int param_2)
     else {
       uVar2 = ~uVar2;
     }
-    uVar5 = *(ulonglong *)((param_1->glref).ptr64 + 0x180 + (ulonglong)(uVar2 + 0x14) * 8);
+    uVar5 = *(ulonglong *)((L->glref).ptr64 + 0x180 + (ulonglong)(uVar2 + 0x14) * 8);
   }
   if (uVar5 == 0) {
     return 0;
   }
-  param_1->top->_s_4 = (TValue_s_4)(uVar5 | 0xfffa000000000000);
+  L->top->_s_4 = (TValue_s_4)(uVar5 | 0xfffa000000000000);
   uVar2 = (int)SUB84(uVar5 | 0xfffa000000000000,4) >> 0xf;
   if ((0xfffffff6 < uVar2 + 4) &&
      ((~uVar2 != (uint)*(byte *)((uVar5 & 0x7fffffffffff) + 9) ||
-      ((~*(byte *)((param_1->glref).ptr64 + 0x40) & *(byte *)((uVar5 & 0x7fffffffffff) + 8) & 3) !=
-       0)))) {
+      ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)((uVar5 & 0x7fffffffffff) + 8) & 3) != 0))))
+  {
     iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                        ,0x36e,
@@ -3178,9 +3167,9 @@ int __cdecl lua_getmetatable(lua_State *param_1,int param_2)
       return iVar3;
     }
   }
-  param_1->top = param_1->top + 1;
-  if ((TValue *)(param_1->maxstack).ptr64 <= param_1->top) {
-    lj_state_growstack1(param_1);
+  L->top = L->top + 1;
+  if ((TValue *)(L->maxstack).ptr64 <= L->top) {
+    lj_state_growstack1(L);
   }
   return 1;
 }
@@ -3188,7 +3177,7 @@ int __cdecl lua_getmetatable(lua_State *param_1,int param_2)
 
 // 1437F6300  luaL_getmetafield  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:911)
 
-int __cdecl luaL_getmetafield(lua_State *param_1,int param_2,char *param_3)
+int __cdecl luaL_getmetafield(lua_State *L,int idx,char *field)
 
 {
   TValue TVar1;
@@ -3196,18 +3185,18 @@ int __cdecl luaL_getmetafield(lua_State *param_1,int param_2,char *param_3)
   uint uVar3;
   int iVar4;
   TValue *pTVar5;
-  GCstr *pGVar6;
-  ulonglong uVar7;
-  ulong64 uVar8;
+  GCstr *key;
+  ulonglong uVar6;
+  ulong64 lenx;
   
-  pTVar5 = index2adr(param_1,param_2);
-  uVar7 = pTVar5->u64;
-  uVar3 = (uint)((longlong)uVar7 >> 0x2f);
+  pTVar5 = index2adr(L,idx);
+  uVar6 = pTVar5->u64;
+  uVar3 = (uint)((longlong)uVar6 >> 0x2f);
   if (uVar3 == 0xfffffff4) {
-    uVar7 = *(ulonglong *)((uVar7 & 0x7fffffffffff) + 0x20);
+    uVar6 = *(ulonglong *)((uVar6 & 0x7fffffffffff) + 0x20);
   }
   else if (uVar3 == 0xfffffff3) {
-    uVar7 = *(ulonglong *)((uVar7 & 0x7fffffffffff) + 0x20);
+    uVar6 = *(ulonglong *)((uVar6 & 0x7fffffffffff) + 0x20);
   }
   else {
     if (uVar3 < 0xfffffff3) {
@@ -3216,15 +3205,15 @@ int __cdecl luaL_getmetafield(lua_State *param_1,int param_2,char *param_3)
     else {
       uVar3 = ~uVar3;
     }
-    uVar7 = *(ulonglong *)((param_1->glref).ptr64 + 0x180 + (ulonglong)(uVar3 + 0x14) * 8);
+    uVar6 = *(ulonglong *)((L->glref).ptr64 + 0x180 + (ulonglong)(uVar3 + 0x14) * 8);
   }
-  if (uVar7 != 0) {
-    param_1->top->_s_4 = (TValue_s_4)(uVar7 | 0xfffa000000000000);
-    uVar3 = (int)SUB84(uVar7 | 0xfffa000000000000,4) >> 0xf;
+  if (uVar6 != 0) {
+    L->top->_s_4 = (TValue_s_4)(uVar6 | 0xfffa000000000000);
+    uVar3 = (int)SUB84(uVar6 | 0xfffa000000000000,4) >> 0xf;
     if ((0xfffffff6 < uVar3 + 4) &&
-       ((~uVar3 != (uint)*(byte *)((uVar7 & 0x7fffffffffff) + 9) ||
-        ((~*(byte *)((param_1->glref).ptr64 + 0x40) & *(byte *)((uVar7 & 0x7fffffffffff) + 8) & 3)
-         != 0)))) {
+       ((~uVar3 != (uint)*(byte *)((uVar6 & 0x7fffffffffff) + 9) ||
+        ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)((uVar6 & 0x7fffffffffff) + 8) & 3) != 0)))
+       ) {
       iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                          ,0x36e,
@@ -3236,11 +3225,11 @@ int __cdecl luaL_getmetafield(lua_State *param_1,int param_2,char *param_3)
         return iVar4;
       }
     }
-    param_1->top = param_1->top + 1;
-    pTVar5 = param_1->top;
-    if ((TValue *)(param_1->maxstack).ptr64 <= pTVar5) {
-      lj_state_growstack1(param_1);
-      pTVar5 = param_1->top;
+    L->top = L->top + 1;
+    pTVar5 = L->top;
+    if ((TValue *)(L->maxstack).ptr64 <= pTVar5) {
+      lj_state_growstack1(L);
+      pTVar5 = L->top;
     }
     if ((int)pTVar5[-1]._s_4.it >> 0xf != -0xc) {
       iVar4 = CoreAssert_Handler_AssertTypeAssert
@@ -3252,20 +3241,20 @@ int __cdecl luaL_getmetafield(lua_State *param_1,int param_2,char *param_3)
         return iVar4;
       }
     }
-    uVar8 = 0xffffffffffffffff;
+    lenx = 0xffffffffffffffff;
     do {
-      uVar8 = uVar8 + 1;
-    } while (param_3[uVar8] != '\0');
-    pGVar6 = lj_str_new(param_1,param_3,uVar8);
-    pTVar5 = lj_tab_getstr((GCtab *)(param_1->top[-1].u64 & 0x7fffffffffff),pGVar6);
+      lenx = lenx + 1;
+    } while (field[lenx] != '\0');
+    key = lj_str_new(L,field,lenx);
+    pTVar5 = lj_tab_getstr((GCtab *)(L->top[-1].u64 & 0x7fffffffffff),key);
     if ((pTVar5 != (TValue *)0x0) && (TVar1 = (TValue)pTVar5->it64, TVar1.u64 != 0xffffffffffffffff)
        ) {
-      param_1->top[-1] = TVar1;
+      L->top[-1] = TVar1;
       uVar3 = (int)TVar1._s_4.it >> 0xf;
       if ((0xfffffff6 < uVar3 + 4) &&
          ((~uVar3 != (uint)*(byte *)((TVar1.u64 & 0x7fffffffffff) + 9) ||
-          ((~*(byte *)((param_1->glref).ptr64 + 0x40) & *(byte *)((TVar1.u64 & 0x7fffffffffff) + 8)
-           & 3) != 0)))) {
+          ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)((TVar1.u64 & 0x7fffffffffff) + 8) & 3)
+           != 0)))) {
         iVar4 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                            ,0x39d,
@@ -3279,7 +3268,7 @@ int __cdecl luaL_getmetafield(lua_State *param_1,int param_2,char *param_3)
       }
       return 1;
     }
-    param_1->top = param_1->top + -1;
+    L->top = L->top + -1;
   }
   return 0;
 }
@@ -3287,7 +3276,7 @@ int __cdecl luaL_getmetafield(lua_State *param_1,int param_2,char *param_3)
 
 // 1437F3400  lua_getfenv  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:924)
 
-void __cdecl lua_getfenv(lua_State *param_1,int param_2)
+void __cdecl lua_getfenv(lua_State *L,int idx)
 
 {
   code *pcVar1;
@@ -3296,8 +3285,8 @@ void __cdecl lua_getfenv(lua_State *param_1,int param_2)
   TValue *pTVar4;
   ulonglong uVar5;
   
-  pTVar4 = index2adr(param_1,param_2);
-  if (*(longlong *)((param_1->glref).ptr64 + 0xf8) != -1) {
+  pTVar4 = index2adr(L,idx);
+  if (*(longlong *)((L->glref).ptr64 + 0xf8) != -1) {
     iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x39e,
@@ -3309,7 +3298,7 @@ void __cdecl lua_getfenv(lua_State *param_1,int param_2)
       return;
     }
   }
-  if (pTVar4 == (TValue *)((param_1->glref).ptr64 + 0xf8)) {
+  if (pTVar4 == (TValue *)((L->glref).ptr64 + 0xf8)) {
     iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x39e,
@@ -3325,21 +3314,21 @@ void __cdecl lua_getfenv(lua_State *param_1,int param_2)
   iVar3 = (int)((longlong)uVar5 >> 0x2f);
   if ((iVar3 == -9) || (iVar3 == -0xd)) {
     uVar5 = *(ulonglong *)((uVar5 & 0x7fffffffffff) + 0x10) | 0xfffa000000000000;
-    param_1->top->u64 = uVar5;
+    L->top->u64 = uVar5;
   }
   else {
     if (iVar3 != -7) {
-      param_1->top->u64 = 0xffffffffffffffff;
+      L->top->u64 = 0xffffffffffffffff;
       goto LAB_1437f353d;
     }
     uVar5 = *(ulonglong *)((uVar5 & 0x7fffffffffff) + 0x48) | 0xfffa000000000000;
-    param_1->top->u64 = uVar5;
+    L->top->u64 = uVar5;
   }
   uVar2 = (uint)((longlong)uVar5 >> 0x2f);
   if ((0xfffffff6 < uVar2 + 4) &&
      ((~uVar2 != (uint)*(byte *)((uVar5 & 0x7fffffffffff) + 9) ||
-      ((~*(byte *)((param_1->glref).ptr64 + 0x40) & *(byte *)((uVar5 & 0x7fffffffffff) + 8) & 3) !=
-       0)))) {
+      ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)((uVar5 & 0x7fffffffffff) + 8) & 3) != 0))))
+  {
     iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                        ,0x36e,
@@ -3352,9 +3341,9 @@ void __cdecl lua_getfenv(lua_State *param_1,int param_2)
     }
   }
 LAB_1437f353d:
-  param_1->top = param_1->top + 1;
-  if ((TValue *)(param_1->maxstack).ptr64 <= param_1->top) {
-    lj_state_growstack1(param_1);
+  L->top = L->top + 1;
+  if ((TValue *)(L->maxstack).ptr64 <= L->top) {
+    lj_state_growstack1(L);
   }
   return;
 }
@@ -3362,14 +3351,14 @@ LAB_1437f353d:
 
 // 1437F4B60  lua_next  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:940)
 
-int __cdecl lua_next(lua_State *param_1,int param_2)
+int __cdecl lua_next(lua_State *L,int idx)
 
 {
   code *pcVar1;
   int iVar2;
   TValue *pTVar3;
   
-  pTVar3 = index2adr(param_1,param_2);
+  pTVar3 = index2adr(L,idx);
   if ((int)(pTVar3->_s_4).it >> 0xf != -0xc) {
     iVar2 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
@@ -3390,15 +3379,15 @@ int __cdecl lua_next(lua_State *param_1,int param_2)
       return iVar2;
     }
   }
-  iVar2 = lj_tab_next(param_1,(GCtab *)(pTVar3->u64 & 0x7fffffffffff),param_1->top + -1);
+  iVar2 = lj_tab_next(L,(GCtab *)(pTVar3->u64 & 0x7fffffffffff),L->top + -1);
   if (iVar2 == 0) {
-    param_1->top = param_1->top + -1;
+    L->top = L->top + -1;
   }
   else {
-    pTVar3 = param_1->top + 1;
-    param_1->top = pTVar3;
-    if ((TValue *)(param_1->maxstack).ptr64 <= pTVar3) {
-      lj_state_growstack1(param_1);
+    pTVar3 = L->top + 1;
+    L->top = pTVar3;
+    if ((TValue *)(L->maxstack).ptr64 <= pTVar3) {
+      lj_state_growstack1(L);
       return iVar2;
     }
   }
@@ -3408,48 +3397,48 @@ int __cdecl lua_next(lua_State *param_1,int param_2)
 
 // 1437F4EA0  lua_getupvalue  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:954)
 
-char * __cdecl lua_getupvalue(lua_State *param_1,int param_2,int param_3)
+char * __cdecl lua_getupvalue(lua_State *L,int idx,int n)
 
 {
   TValue_s_4 TVar1;
   code *pcVar2;
   uint uVar3;
   int iVar4;
-  TValue *pTVar5;
-  char *pcVar6;
+  TValue *o;
+  char *pcVar5;
   TValue *local_res20;
   
-  pTVar5 = index2adr(param_1,param_2);
-  pcVar6 = lj_debug_uvnamev(pTVar5,param_3 - 1,&local_res20);
-  if (pcVar6 != (char *)0x0) {
+  o = index2adr(L,idx);
+  pcVar5 = lj_debug_uvnamev(o,n - 1,&local_res20);
+  if (pcVar5 != (char *)0x0) {
     TVar1 = local_res20->_s_4;
-    param_1->top->_s_4 = TVar1;
+    L->top->_s_4 = TVar1;
     uVar3 = (int)TVar1.it >> 0xf;
     if ((0xfffffff6 < uVar3 + 4) &&
        (((~uVar3 != (uint)*(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 9) ||
-         ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-           *(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 8) & 3) != 0)) &&
+         ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 8)
+          & 3) != 0)) &&
         (iVar4 = CoreAssert_Handler_AssertTypeAssert
                            ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                             ,0x39d,
                             "!((((uint32_t)((o1)->it64 >> 47)) - ((~4u)+1)) > ((~13u) - ((~4u)+1))) || ((~((uint32_t)((o1)->it64 >> 47)) == ((GCobj *)((((o1)->gcr).gcptr64) & (((uint64_t)1 << 47) - 1)))->gch.gct) && !((((GCobj *)((((o1)->gcr).gcptr64) & (((uint64_t)1 << 47) - 1))))->gch.marked & ((((global_State *)(void *)(L->glref).ptr64))->gc.currentwhite ^ (0x01 | 0x02)) & (0x01 | 0x02)))"
                            ), iVar4 != 0)))) {
       pcVar2 = (code *)swi(3);
-      pcVar6 = (char *)(*pcVar2)();
-      return pcVar6;
+      pcVar5 = (char *)(*pcVar2)();
+      return pcVar5;
     }
-    param_1->top = param_1->top + 1;
-    if ((TValue *)(param_1->maxstack).ptr64 <= param_1->top) {
-      lj_state_growstack1(param_1);
+    L->top = L->top + 1;
+    if ((TValue *)(L->maxstack).ptr64 <= L->top) {
+      lj_state_growstack1(L);
     }
   }
-  return pcVar6;
+  return pcVar5;
 }
 
 
 // 1437F5180  lua_upvalueid  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:965)
 
-void * __cdecl lua_upvalueid(lua_State *param_1,int param_2,int param_3)
+void * __cdecl lua_upvalueid(lua_State *L,int idx,int n)
 
 {
   code *pcVar1;
@@ -3458,7 +3447,7 @@ void * __cdecl lua_upvalueid(lua_State *param_1,int param_2,int param_3)
   void *pvVar4;
   ulonglong uVar5;
   
-  pTVar3 = index2adr(param_1,param_2);
+  pTVar3 = index2adr(L,idx);
   if ((int)(pTVar3->_s_4).it >> 0xf != -9) {
     iVar2 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
@@ -3469,9 +3458,9 @@ void * __cdecl lua_upvalueid(lua_State *param_1,int param_2,int param_3)
       return pvVar4;
     }
   }
-  pTVar3 = index2adr(param_1,param_2);
+  pTVar3 = index2adr(L,idx);
   uVar5 = pTVar3->u64 & 0x7fffffffffff;
-  if ((uint)*(byte *)(uVar5 + 0xb) <= param_3 - 1U) {
+  if ((uint)*(byte *)(uVar5 + 0xb) <= n - 1U) {
     iVar2 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x3c8,"(uint32_t)n < fn->l.nupvalues");
@@ -3482,74 +3471,74 @@ void * __cdecl lua_upvalueid(lua_State *param_1,int param_2,int param_3)
     }
   }
   if (*(char *)(uVar5 + 10) == '\0') {
-    return *(void **)(uVar5 + 0x20 + (longlong)param_3 * 8);
+    return *(void **)(uVar5 + 0x20 + (longlong)n * 8);
   }
-  return (void *)(uVar5 + 0x28 + (longlong)param_3 * 8);
+  return (void *)(uVar5 + 0x28 + (longlong)n * 8);
 }
 
 
 // 1437F5260  lua_upvaluejoin  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:974)
 
-void __cdecl lua_upvaluejoin(lua_State *param_1,int param_2,int param_3,int param_4,int param_5)
+void __cdecl lua_upvaluejoin(lua_State *L,int idx1,int n1,int idx2,int n2)
 
 {
-  GCobj *pGVar1;
-  code *pcVar2;
-  int iVar3;
-  TValue *pTVar4;
-  GCobj *pGVar5;
-  ulonglong uVar6;
+  GCobj *v;
+  code *pcVar1;
+  int iVar2;
+  TValue *pTVar3;
+  GCobj *o;
+  ulonglong uVar4;
   
-  pTVar4 = index2adr(param_1,param_2);
-  if ((int)(pTVar4->_s_4).it >> 0xf != -9) {
-    iVar3 = CoreAssert_Handler_AssertTypeAssert
+  pTVar3 = index2adr(L,idx1);
+  if ((int)(pTVar3->_s_4).it >> 0xf != -9) {
+    iVar2 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x3cf,"(((uint32_t)((index2adr(L, idx1))->it64 >> 47)) == (~8u))");
-    if (iVar3 != 0) {
-      pcVar2 = (code *)swi(3);
-      (*pcVar2)();
+    if (iVar2 != 0) {
+      pcVar1 = (code *)swi(3);
+      (*pcVar1)();
       return;
     }
   }
-  pTVar4 = index2adr(param_1,param_2);
-  pGVar5 = (GCobj *)(pTVar4->u64 & 0x7fffffffffff);
-  pTVar4 = index2adr(param_1,param_4);
-  if ((int)(pTVar4->_s_4).it >> 0xf != -9) {
-    iVar3 = CoreAssert_Handler_AssertTypeAssert
+  pTVar3 = index2adr(L,idx1);
+  o = (GCobj *)(pTVar3->u64 & 0x7fffffffffff);
+  pTVar3 = index2adr(L,idx2);
+  if ((int)(pTVar3->_s_4).it >> 0xf != -9) {
+    iVar2 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x3d0,"(((uint32_t)((index2adr(L, idx2))->it64 >> 47)) == (~8u))");
-    if (iVar3 != 0) {
-      pcVar2 = (code *)swi(3);
-      (*pcVar2)();
+    if (iVar2 != 0) {
+      pcVar1 = (code *)swi(3);
+      (*pcVar1)();
       return;
     }
   }
-  pTVar4 = index2adr(param_1,param_4);
-  uVar6 = pTVar4->u64 & 0x7fffffffffff;
-  if (((pGVar5->gch).unused1 != '\0') || ((uint)(pGVar5->gch).unused2 <= param_3 - 1U)) {
-    iVar3 = CoreAssert_Handler_AssertTypeAssert
+  pTVar3 = index2adr(L,idx2);
+  uVar4 = pTVar3->u64 & 0x7fffffffffff;
+  if (((o->gch).unused1 != '\0') || ((uint)(o->gch).unused2 <= n1 - 1U)) {
+    iVar2 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x3d2,"((fn1)->c.ffid == 0) && (uint32_t)n1 < fn1->l.nupvalues");
-    if (iVar3 != 0) {
-      pcVar2 = (code *)swi(3);
-      (*pcVar2)();
+    if (iVar2 != 0) {
+      pcVar1 = (code *)swi(3);
+      (*pcVar1)();
       return;
     }
   }
-  if ((*(char *)(uVar6 + 10) != '\0') || ((uint)*(byte *)(uVar6 + 0xb) <= param_5 - 1U)) {
-    iVar3 = CoreAssert_Handler_AssertTypeAssert
+  if ((*(char *)(uVar4 + 10) != '\0') || ((uint)*(byte *)(uVar4 + 0xb) <= n2 - 1U)) {
+    iVar2 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x3d3,"((fn2)->c.ffid == 0) && (uint32_t)n2 < fn2->l.nupvalues");
-    if (iVar3 != 0) {
-      pcVar2 = (code *)swi(3);
-      (*pcVar2)();
+    if (iVar2 != 0) {
+      pcVar1 = (code *)swi(3);
+      (*pcVar1)();
       return;
     }
   }
-  pGVar1 = *(GCobj **)(uVar6 + 0x20 + (longlong)param_5 * 8);
-  *(GCobj **)((longlong)pGVar5 + (longlong)param_3 * 8 + 0x20) = pGVar1;
-  if ((((pGVar1->gch).marked & 3) != 0) && (((pGVar5->gch).marked & 4) != 0)) {
-    lj_gc_barrierf((global_State *)(param_1->glref).ptr64,pGVar5,pGVar1);
+  v = *(GCobj **)(uVar4 + 0x20 + (longlong)n2 * 8);
+  *(GCobj **)((longlong)o + (longlong)n1 * 8 + 0x20) = v;
+  if ((((v->gch).marked & 3) != 0) && (((o->gch).marked & 4) != 0)) {
+    lj_gc_barrierf((global_State *)(L->glref).ptr64,o,v);
   }
   return;
 }
@@ -3557,21 +3546,21 @@ void __cdecl lua_upvaluejoin(lua_State *param_1,int param_2,int param_3,int para
 
 // 1437F6500  luaL_testudata  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:985)
 
-void * __cdecl luaL_testudata(lua_State *param_1,int param_2,char *param_3)
+void * __cdecl luaL_testudata(lua_State *L,int idx,char *tname)
 
 {
   code *pcVar1;
   int iVar2;
   TValue *pTVar3;
   void *pvVar4;
-  GCstr *pGVar5;
-  ulonglong uVar6;
-  ulong64 uVar7;
+  GCstr *key;
+  ulonglong uVar5;
+  ulong64 lenx;
   
-  pTVar3 = index2adr(param_1,param_2);
+  pTVar3 = index2adr(L,idx);
   if ((int)(pTVar3->_s_4).it >> 0xf == -0xd) {
-    uVar6 = (ulonglong)pTVar3->_s_4 & 0x7fffffffffff;
-    if (((int)((longlong)*(undefined8 *)((param_1->glref).ptr64 + 0xe0) >> 0x2f) != -0xc) &&
+    uVar5 = (ulonglong)pTVar3->_s_4 & 0x7fffffffffff;
+    if (((int)((longlong)*(undefined8 *)((L->glref).ptr64 + 0xe0) >> 0x2f) != -0xc) &&
        (iVar2 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                            ,0x3dd,
@@ -3581,16 +3570,15 @@ void * __cdecl luaL_testudata(lua_State *param_1,int param_2,char *param_3)
       pvVar4 = (void *)(*pcVar1)();
       return pvVar4;
     }
-    uVar7 = 0xffffffffffffffff;
+    lenx = 0xffffffffffffffff;
     do {
-      uVar7 = uVar7 + 1;
-    } while (param_3[uVar7] != '\0');
-    pGVar5 = lj_str_new(param_1,param_3,uVar7);
-    pTVar3 = lj_tab_getstr((GCtab *)(*(ulonglong *)((param_1->glref).ptr64 + 0xe0) & 0x7fffffffffff)
-                           ,pGVar5);
+      lenx = lenx + 1;
+    } while (tname[lenx] != '\0');
+    key = lj_str_new(L,tname,lenx);
+    pTVar3 = lj_tab_getstr((GCtab *)(*(ulonglong *)((L->glref).ptr64 + 0xe0) & 0x7fffffffffff),key);
     if (((pTVar3 != (TValue *)0x0) && ((int)(pTVar3->_s_4).it >> 0xf == -0xc)) &&
-       (((ulonglong)pTVar3->_s_4 & 0x7fffffffffff) == *(ulonglong *)(uVar6 + 0x20))) {
-      return (void *)(uVar6 + 0x30);
+       (((ulonglong)pTVar3->_s_4 & 0x7fffffffffff) == *(ulonglong *)(uVar5 + 0x20))) {
+      return (void *)(uVar5 + 0x30);
     }
   }
   return (void *)0x0;
@@ -3599,21 +3587,21 @@ void * __cdecl luaL_testudata(lua_State *param_1,int param_2,char *param_3)
 
 // 1437F6600  luaL_checkudata  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:997)
 
-void * __cdecl luaL_checkudata(lua_State *param_1,int param_2,char *param_3)
+void * __cdecl luaL_checkudata(lua_State *L,int idx,char *tname)
 
 {
   code *pcVar1;
   int iVar2;
   TValue *pTVar3;
   void *pvVar4;
-  GCstr *pGVar5;
-  ulonglong uVar6;
-  ulong64 uVar7;
+  GCstr *key;
+  ulonglong uVar5;
+  ulong64 lenx;
   
-  pTVar3 = index2adr(param_1,param_2);
+  pTVar3 = index2adr(L,idx);
   if ((int)(pTVar3->_s_4).it >> 0xf == -0xd) {
-    uVar6 = (ulonglong)pTVar3->_s_4 & 0x7fffffffffff;
-    if ((int)((longlong)*(undefined8 *)((param_1->glref).ptr64 + 0xe0) >> 0x2f) != -0xc) {
+    uVar5 = (ulonglong)pTVar3->_s_4 & 0x7fffffffffff;
+    if ((int)((longlong)*(undefined8 *)((L->glref).ptr64 + 0xe0) >> 0x2f) != -0xc) {
       iVar2 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                          ,0x3dd,
@@ -3625,26 +3613,25 @@ void * __cdecl luaL_checkudata(lua_State *param_1,int param_2,char *param_3)
         return pvVar4;
       }
     }
-    uVar7 = 0xffffffffffffffff;
+    lenx = 0xffffffffffffffff;
     do {
-      uVar7 = uVar7 + 1;
-    } while (param_3[uVar7] != '\0');
-    pGVar5 = lj_str_new(param_1,param_3,uVar7);
-    pTVar3 = lj_tab_getstr((GCtab *)(*(ulonglong *)((param_1->glref).ptr64 + 0xe0) & 0x7fffffffffff)
-                           ,pGVar5);
+      lenx = lenx + 1;
+    } while (tname[lenx] != '\0');
+    key = lj_str_new(L,tname,lenx);
+    pTVar3 = lj_tab_getstr((GCtab *)(*(ulonglong *)((L->glref).ptr64 + 0xe0) & 0x7fffffffffff),key);
     if (((pTVar3 != (TValue *)0x0) && ((int)(pTVar3->_s_4).it >> 0xf == -0xc)) &&
-       (((ulonglong)pTVar3->_s_4 & 0x7fffffffffff) == *(ulonglong *)(uVar6 + 0x20))) {
-      return (void *)(uVar6 + 0x30);
+       (((ulonglong)pTVar3->_s_4 & 0x7fffffffffff) == *(ulonglong *)(uVar5 + 0x20))) {
+      return (void *)(uVar5 + 0x30);
     }
   }
                     /* WARNING: Subroutine does not return */
-  lj_err_argtype(param_1,param_2,param_3);
+  lj_err_argtype(L,idx,tname);
 }
 
 
 // 1437F3580  lua_settable  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:1006)
 
-void __cdecl lua_settable(lua_State *param_1,int param_2)
+void __cdecl lua_settable(lua_State *L,int idx)
 
 {
   TValue_s_4 TVar1;
@@ -3654,8 +3641,8 @@ void __cdecl lua_settable(lua_State *param_1,int param_2)
   TValue *pTVar5;
   TValue *pTVar6;
   
-  pTVar5 = index2adr(param_1,param_2);
-  if ((longlong)((longlong)param_1->top - (longlong)param_1->base & 0xfffffffffffffff8U) < 0x10) {
+  pTVar5 = index2adr(L,idx);
+  if ((longlong)((longlong)L->top - (longlong)L->base & 0xfffffffffffffff8U) < 0x10) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x3f2,"(2) <= (L->top - L->base)");
@@ -3665,7 +3652,7 @@ void __cdecl lua_settable(lua_State *param_1,int param_2)
       return;
     }
   }
-  if (*(longlong *)((param_1->glref).ptr64 + 0xf8) != -1) {
+  if (*(longlong *)((L->glref).ptr64 + 0xf8) != -1) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x3f3,
@@ -3677,7 +3664,7 @@ void __cdecl lua_settable(lua_State *param_1,int param_2)
       return;
     }
   }
-  if (pTVar5 == (TValue *)((param_1->glref).ptr64 + 0xf8)) {
+  if (pTVar5 == (TValue *)((L->glref).ptr64 + 0xf8)) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x3f3,
@@ -3689,16 +3676,16 @@ void __cdecl lua_settable(lua_State *param_1,int param_2)
       return;
     }
   }
-  pTVar6 = lj_meta_tset(param_1,pTVar5,param_1->top + -2);
-  pTVar5 = param_1->top;
+  pTVar6 = lj_meta_tset(L,pTVar5,L->top + -2);
+  pTVar5 = L->top;
   if (pTVar6 == (TValue *)0x0) {
     TVar1 = pTVar5[-5]._s_4;
     pTVar5[2]._s_4 = TVar1;
     uVar3 = (int)TVar1.it >> 0xf;
     if ((0xfffffff6 < uVar3 + 4) &&
        ((~uVar3 != (uint)*(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 9) ||
-        ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-          *(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+        ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 8) &
+         3) != 0)))) {
       iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                          ,0x39d,
@@ -3710,19 +3697,19 @@ void __cdecl lua_settable(lua_State *param_1,int param_2)
         return;
       }
     }
-    param_1->top = pTVar5 + 3;
-    lj_vm_call(param_1,pTVar5,1);
-    param_1->top = param_1->top + -4;
+    L->top = pTVar5 + 3;
+    lj_vm_call(L,pTVar5,1);
+    L->top = L->top + -4;
   }
   else {
-    param_1->top = pTVar5 + -2;
+    L->top = pTVar5 + -2;
     TVar1 = pTVar5[-1]._s_4;
     pTVar6->_s_4 = TVar1;
     uVar3 = (int)TVar1.it >> 0xf;
     if ((0xfffffff6 < uVar3 + 4) &&
        ((~uVar3 != (uint)*(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 9) ||
-        ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-          *(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+        ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 8) &
+         3) != 0)))) {
       iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                          ,0x39d,
@@ -3741,7 +3728,7 @@ void __cdecl lua_settable(lua_State *param_1,int param_2)
 
 // 1437F3780  lua_setfield  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:1027)
 
-void __cdecl lua_setfield(lua_State *param_1,int param_2,char *param_3)
+void __cdecl lua_setfield(lua_State *L,int idx,char *k)
 
 {
   TValue_s_4 TVar1;
@@ -3751,11 +3738,11 @@ void __cdecl lua_setfield(lua_State *param_1,int param_2,char *param_3)
   TValue *pTVar5;
   GCstr *pGVar6;
   TValue *pTVar7;
-  ulong64 uVar8;
+  ulong64 lenx;
   TValue local_res8;
   
-  pTVar5 = index2adr(param_1,param_2);
-  if ((longlong)((longlong)param_1->top - (longlong)param_1->base & 0xfffffffffffffff8U) < 8) {
+  pTVar5 = index2adr(L,idx);
+  if ((longlong)((longlong)L->top - (longlong)L->base & 0xfffffffffffffff8U) < 8) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x408,"(1) <= (L->top - L->base)");
@@ -3765,7 +3752,7 @@ void __cdecl lua_setfield(lua_State *param_1,int param_2,char *param_3)
       return;
     }
   }
-  if (*(longlong *)((param_1->glref).ptr64 + 0xf8) != -1) {
+  if (*(longlong *)((L->glref).ptr64 + 0xf8) != -1) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x409,
@@ -3777,7 +3764,7 @@ void __cdecl lua_setfield(lua_State *param_1,int param_2,char *param_3)
       return;
     }
   }
-  if (pTVar5 == (TValue *)((param_1->glref).ptr64 + 0xf8)) {
+  if (pTVar5 == (TValue *)((L->glref).ptr64 + 0xf8)) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x409,
@@ -3789,17 +3776,17 @@ void __cdecl lua_setfield(lua_State *param_1,int param_2,char *param_3)
       return;
     }
   }
-  uVar8 = 0xffffffffffffffff;
+  lenx = 0xffffffffffffffff;
   do {
-    uVar8 = uVar8 + 1;
-  } while (param_3[uVar8] != '\0');
-  pGVar6 = lj_str_new(param_1,param_3,uVar8);
+    lenx = lenx + 1;
+  } while (k[lenx] != '\0');
+  pGVar6 = lj_str_new(L,k,lenx);
   local_res8.u64 = (ulonglong)pGVar6 | 0xfffd800000000000;
   uVar3 = (int)local_res8._s_4.it >> 0xf;
   if ((0xfffffff6 < uVar3 + 4) &&
      ((~uVar3 != (uint)*(byte *)(((ulonglong)pGVar6 & 0x7fffffffffff) + 9) ||
-      ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-        *(byte *)(((ulonglong)pGVar6 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+      ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)pGVar6 & 0x7fffffffffff) + 8) &
+       3) != 0)))) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                        ,0x36e,
@@ -3811,16 +3798,16 @@ void __cdecl lua_setfield(lua_State *param_1,int param_2,char *param_3)
       return;
     }
   }
-  pTVar7 = lj_meta_tset(param_1,pTVar5,&local_res8);
-  pTVar5 = param_1->top;
+  pTVar7 = lj_meta_tset(L,pTVar5,&local_res8);
+  pTVar5 = L->top;
   if (pTVar7 == (TValue *)0x0) {
     TVar1 = pTVar5[-5]._s_4;
     pTVar5[2]._s_4 = TVar1;
     uVar3 = (int)TVar1.it >> 0xf;
     if ((0xfffffff6 < uVar3 + 4) &&
        ((~uVar3 != (uint)*(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 9) ||
-        ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-          *(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+        ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 8) &
+         3) != 0)))) {
       iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                          ,0x39d,
@@ -3832,19 +3819,19 @@ void __cdecl lua_setfield(lua_State *param_1,int param_2,char *param_3)
         return;
       }
     }
-    param_1->top = pTVar5 + 3;
-    lj_vm_call(param_1,pTVar5,1);
-    param_1->top = param_1->top + -3;
+    L->top = pTVar5 + 3;
+    lj_vm_call(L,pTVar5,1);
+    L->top = L->top + -3;
   }
   else {
-    param_1->top = pTVar5 + -1;
+    L->top = pTVar5 + -1;
     TVar1 = pTVar5[-1]._s_4;
     pTVar7->_s_4 = TVar1;
     uVar3 = (int)TVar1.it >> 0xf;
     if ((0xfffffff6 < uVar3 + 4) &&
        ((~uVar3 != (uint)*(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 9) ||
-        ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-          *(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+        ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 8) &
+         3) != 0)))) {
       iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                          ,0x39d,
@@ -3863,7 +3850,7 @@ void __cdecl lua_setfield(lua_State *param_1,int param_2,char *param_3)
 
 // 1437F3A00  lua_rawset  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:1049)
 
-void __cdecl lua_rawset(lua_State *param_1,int param_2)
+void __cdecl lua_rawset(lua_State *L,int idx)
 
 {
   TValue_s_4 TVar1;
@@ -3873,10 +3860,10 @@ void __cdecl lua_rawset(lua_State *param_1,int param_2)
   int iVar5;
   TValue *pTVar6;
   TValue *pTVar7;
-  TValue *pTVar8;
-  GCtab *pGVar9;
+  TValue *key;
+  GCtab *t;
   
-  pTVar6 = index2adr_iw_check_index(param_1,param_2);
+  pTVar6 = index2adr_iw_check_index(L,idx);
   if ((int)(pTVar6->_s_4).it >> 0xf != -0xc) {
     iVar5 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
@@ -3888,9 +3875,9 @@ void __cdecl lua_rawset(lua_State *param_1,int param_2)
       return;
     }
   }
-  pTVar6 = index2adr_iw_check_index(param_1,param_2);
-  pGVar9 = (GCtab *)(pTVar6->u64 & 0x7fffffffffff);
-  if ((longlong)((longlong)param_1->top - (longlong)param_1->base & 0xfffffffffffffff8U) < 0x10) {
+  pTVar6 = index2adr_iw_check_index(L,idx);
+  t = (GCtab *)(pTVar6->u64 & 0x7fffffffffff);
+  if ((longlong)((longlong)L->top - (longlong)L->base & 0xfffffffffffffff8U) < 0x10) {
     iVar5 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x41e,"(2) <= (L->top - L->base)");
@@ -3900,16 +3887,16 @@ void __cdecl lua_rawset(lua_State *param_1,int param_2)
       return;
     }
   }
-  pTVar6 = param_1->top;
-  pTVar8 = pTVar6 + -2;
-  pTVar7 = lj_tab_set(param_1,pGVar9,pTVar8);
+  pTVar6 = L->top;
+  key = pTVar6 + -2;
+  pTVar7 = lj_tab_set(L,t,key);
   TVar1 = pTVar6[-1]._s_4;
   pTVar7->_s_4 = TVar1;
   uVar4 = (int)TVar1.it >> 0xf;
   if ((0xfffffff6 < uVar4 + 4) &&
      ((~uVar4 != (uint)*(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 9) ||
-      ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-        *(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+      ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)TVar1 & 0x7fffffffffff) + 8) & 3
+       ) != 0)))) {
     iVar5 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                        ,0x39d,
@@ -3921,9 +3908,9 @@ void __cdecl lua_rawset(lua_State *param_1,int param_2)
       return;
     }
   }
-  if ((pGVar9->marked & 4) != 0) {
-    uVar2 = (param_1->glref).ptr64;
-    if ((~*(byte *)(uVar2 + 0x40) & pGVar9->marked & 3) != 0) {
+  if ((t->marked & 4) != 0) {
+    uVar2 = (L->glref).ptr64;
+    if ((~*(byte *)(uVar2 + 0x40) & t->marked & 3) != 0) {
       iVar5 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_gc.h"
                          ,0x54,
@@ -3945,18 +3932,18 @@ void __cdecl lua_rawset(lua_State *param_1,int param_2)
         return;
       }
     }
-    pGVar9->marked = pGVar9->marked & 0xfb;
-    (pGVar9->gclist).gcptr64 = *(ulong64 *)(uVar2 + 0x60);
-    *(GCtab **)(uVar2 + 0x60) = pGVar9;
+    t->marked = t->marked & 0xfb;
+    (t->gclist).gcptr64 = *(ulong64 *)(uVar2 + 0x60);
+    *(GCtab **)(uVar2 + 0x60) = t;
   }
-  param_1->top = pTVar8;
+  L->top = key;
   return;
 }
 
 
 // 1437F3BC0  lua_rawseti  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:1063)
 
-void __cdecl lua_rawseti(lua_State *param_1,int param_2,int param_3)
+void __cdecl lua_rawseti(lua_State *L,int idx,int n)
 
 {
   TValue *pTVar1;
@@ -3966,9 +3953,9 @@ void __cdecl lua_rawseti(lua_State *param_1,int param_2,int param_3)
   uint uVar5;
   int iVar6;
   TValue *pTVar7;
-  GCtab *pGVar8;
+  GCtab *t;
   
-  pTVar7 = index2adr_iw_check_index(param_1,param_2);
+  pTVar7 = index2adr_iw_check_index(L,idx);
   if ((int)(pTVar7->_s_4).it >> 0xf != -0xc) {
     iVar6 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
@@ -3980,9 +3967,9 @@ void __cdecl lua_rawseti(lua_State *param_1,int param_2,int param_3)
       return;
     }
   }
-  pTVar7 = index2adr_iw_check_index(param_1,param_2);
-  pGVar8 = (GCtab *)(pTVar7->u64 & 0x7fffffffffff);
-  if ((longlong)((longlong)param_1->top - (longlong)param_1->base & 0xfffffffffffffff8U) < 8) {
+  pTVar7 = index2adr_iw_check_index(L,idx);
+  t = (GCtab *)(pTVar7->u64 & 0x7fffffffffff);
+  if ((longlong)((longlong)L->top - (longlong)L->base & 0xfffffffffffffff8U) < 8) {
     iVar6 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x42c,"(1) <= (L->top - L->base)");
@@ -3992,20 +3979,20 @@ void __cdecl lua_rawseti(lua_State *param_1,int param_2,int param_3)
       return;
     }
   }
-  if ((uint)param_3 < pGVar8->asize) {
-    pTVar7 = (TValue *)((pGVar8->array).ptr64 + (longlong)param_3 * 8);
+  if ((uint)n < t->asize) {
+    pTVar7 = (TValue *)((t->array).ptr64 + (longlong)n * 8);
   }
   else {
-    pTVar7 = lj_tab_setinth(param_1,pGVar8,param_3);
+    pTVar7 = lj_tab_setinth(L,t,n);
   }
-  pTVar1 = param_1->top;
+  pTVar1 = L->top;
   TVar2 = pTVar1[-1]._s_4;
   pTVar7->_s_4 = TVar2;
   uVar5 = (int)TVar2.it >> 0xf;
   if ((0xfffffff6 < uVar5 + 4) &&
      ((~uVar5 != (uint)*(byte *)(((ulonglong)TVar2 & 0x7fffffffffff) + 9) ||
-      ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-        *(byte *)(((ulonglong)TVar2 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+      ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)TVar2 & 0x7fffffffffff) + 8) & 3
+       ) != 0)))) {
     iVar6 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                        ,0x39d,
@@ -4019,9 +4006,9 @@ void __cdecl lua_rawseti(lua_State *param_1,int param_2,int param_3)
   }
   if (((0xfffffff6 < ((int)(pTVar7->_s_4).it >> 0xf) + 4U) &&
       ((*(byte *)(((ulonglong)pTVar7->_s_4 & 0x7fffffffffff) + 8) & 3) != 0)) &&
-     ((pGVar8->marked & 4) != 0)) {
-    uVar3 = (param_1->glref).ptr64;
-    if ((~*(byte *)(uVar3 + 0x40) & pGVar8->marked & 3) != 0) {
+     ((t->marked & 4) != 0)) {
+    uVar3 = (L->glref).ptr64;
+    if ((~*(byte *)(uVar3 + 0x40) & t->marked & 3) != 0) {
       iVar6 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_gc.h"
                          ,0x54,
@@ -4043,18 +4030,18 @@ void __cdecl lua_rawseti(lua_State *param_1,int param_2,int param_3)
         return;
       }
     }
-    pGVar8->marked = pGVar8->marked & 0xfb;
-    (pGVar8->gclist).gcptr64 = *(ulong64 *)(uVar3 + 0x60);
-    *(GCtab **)(uVar3 + 0x60) = pGVar8;
+    t->marked = t->marked & 0xfb;
+    (t->gclist).gcptr64 = *(ulong64 *)(uVar3 + 0x60);
+    *(GCtab **)(uVar3 + 0x60) = t;
   }
-  param_1->top = pTVar1 + -1;
+  L->top = pTVar1 + -1;
   return;
 }
 
 
 // 1437F3DC0  lua_setmetatable  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:1077)
 
-int __cdecl lua_setmetatable(lua_State *param_1,int param_2)
+int __cdecl lua_setmetatable(lua_State *L,int idx)
 
 {
   ulong64 uVar1;
@@ -4062,11 +4049,11 @@ int __cdecl lua_setmetatable(lua_State *param_1,int param_2)
   int iVar3;
   TValue *pTVar4;
   uint uVar5;
-  GCobj *pGVar6;
-  ulonglong uVar7;
+  GCobj *v;
+  ulonglong uVar6;
   
-  pTVar4 = index2adr(param_1,param_2);
-  if ((longlong)((longlong)param_1->top - (longlong)param_1->base & 0xfffffffffffffff8U) < 8) {
+  pTVar4 = index2adr(L,idx);
+  if ((longlong)((longlong)L->top - (longlong)L->base & 0xfffffffffffffff8U) < 8) {
     iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x43a,"(1) <= (L->top - L->base)");
@@ -4076,7 +4063,7 @@ int __cdecl lua_setmetatable(lua_State *param_1,int param_2)
       return iVar3;
     }
   }
-  if (*(longlong *)((param_1->glref).ptr64 + 0xf8) != -1) {
+  if (*(longlong *)((L->glref).ptr64 + 0xf8) != -1) {
     iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x43b,
@@ -4088,7 +4075,7 @@ int __cdecl lua_setmetatable(lua_State *param_1,int param_2)
       return iVar3;
     }
   }
-  if (pTVar4 == (TValue *)((param_1->glref).ptr64 + 0xf8)) {
+  if (pTVar4 == (TValue *)((L->glref).ptr64 + 0xf8)) {
     iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x43b,
@@ -4100,11 +4087,11 @@ int __cdecl lua_setmetatable(lua_State *param_1,int param_2)
       return iVar3;
     }
   }
-  if (param_1->top[-1]._s_4 == (TValue_s_4)0xffffffffffffffff) {
-    pGVar6 = (GCobj *)0x0;
+  if (L->top[-1]._s_4 == (TValue_s_4)0xffffffffffffffff) {
+    v = (GCobj *)0x0;
   }
   else {
-    if ((int)param_1->top[-1]._s_4.it >> 0xf != -0xc) {
+    if ((int)L->top[-1]._s_4.it >> 0xf != -0xc) {
       iVar3 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                          ,0x43f,"(((uint32_t)((L->top-1)->it64 >> 47)) == (~11u))");
@@ -4114,7 +4101,7 @@ int __cdecl lua_setmetatable(lua_State *param_1,int param_2)
         return iVar3;
       }
     }
-    if ((int)param_1->top[-1]._s_4.it >> 0xf != -0xc) {
+    if ((int)L->top[-1]._s_4.it >> 0xf != -0xc) {
       iVar3 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                          ,0x440,"(((uint32_t)((L->top-1)->it64 >> 47)) == (~11u))");
@@ -4124,14 +4111,14 @@ int __cdecl lua_setmetatable(lua_State *param_1,int param_2)
         return iVar3;
       }
     }
-    pGVar6 = (GCobj *)(param_1->top[-1].u64 & 0x7fffffffffff);
+    v = (GCobj *)(L->top[-1].u64 & 0x7fffffffffff);
   }
-  uVar7 = pTVar4->u64;
-  uVar1 = (param_1->glref).ptr64;
-  uVar5 = (uint)((longlong)uVar7 >> 0x2f);
+  uVar6 = pTVar4->u64;
+  uVar1 = (L->glref).ptr64;
+  uVar5 = (uint)((longlong)uVar6 >> 0x2f);
   if (uVar5 == 0xfffffff4) {
-    *(GCobj **)((uVar7 & 0x7fffffffffff) + 0x20) = pGVar6;
-    if ((pGVar6 != (GCobj *)0x0) && (((pGVar6->gch).marked & 3) != 0)) {
+    *(GCobj **)((uVar6 & 0x7fffffffffff) + 0x20) = v;
+    if ((v != (GCobj *)0x0) && (((v->gch).marked & 3) != 0)) {
       if ((int)(pTVar4->_s_4).it >> 0xf != -0xc) {
         iVar3 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
@@ -4153,10 +4140,10 @@ int __cdecl lua_setmetatable(lua_State *param_1,int param_2)
             return iVar3;
           }
         }
-        uVar1 = (param_1->glref).ptr64;
-        uVar7 = pTVar4->u64 & 0x7fffffffffff;
-        if (((*(byte *)(uVar7 + 8) & 4) == 0) ||
-           ((~*(byte *)(uVar1 + 0x40) & *(byte *)(uVar7 + 8) & 3) != 0)) {
+        uVar1 = (L->glref).ptr64;
+        uVar6 = pTVar4->u64 & 0x7fffffffffff;
+        if (((*(byte *)(uVar6 + 8) & 4) == 0) ||
+           ((~*(byte *)(uVar1 + 0x40) & *(byte *)(uVar6 + 8) & 3) != 0)) {
           iVar3 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_gc.h"
                              ,0x54,
@@ -4178,15 +4165,15 @@ int __cdecl lua_setmetatable(lua_State *param_1,int param_2)
             return iVar3;
           }
         }
-        *(byte *)(uVar7 + 8) = *(byte *)(uVar7 + 8) & 0xfb;
-        *(undefined8 *)(uVar7 + 0x18) = *(undefined8 *)(uVar1 + 0x60);
-        *(ulonglong *)(uVar1 + 0x60) = uVar7;
+        *(byte *)(uVar6 + 8) = *(byte *)(uVar6 + 8) & 0xfb;
+        *(undefined8 *)(uVar6 + 0x18) = *(undefined8 *)(uVar1 + 0x60);
+        *(ulonglong *)(uVar1 + 0x60) = uVar6;
       }
     }
   }
   else if (uVar5 == 0xfffffff3) {
-    *(GCobj **)((uVar7 & 0x7fffffffffff) + 0x20) = pGVar6;
-    if ((pGVar6 != (GCobj *)0x0) && (((pGVar6->gch).marked & 3) != 0)) {
+    *(GCobj **)((uVar6 & 0x7fffffffffff) + 0x20) = v;
+    if ((v != (GCobj *)0x0) && (((v->gch).marked & 3) != 0)) {
       if ((int)(pTVar4->_s_4).it >> 0xf != -0xd) {
         iVar3 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
@@ -4208,50 +4195,49 @@ int __cdecl lua_setmetatable(lua_State *param_1,int param_2)
             return iVar3;
           }
         }
-        lj_gc_barrierf((global_State *)(param_1->glref).ptr64,
-                       (GCobj *)(pTVar4->u64 & 0x7fffffffffff),pGVar6);
+        lj_gc_barrierf((global_State *)(L->glref).ptr64,(GCobj *)(pTVar4->u64 & 0x7fffffffffff),v);
       }
     }
   }
   else if (uVar5 + 3 < 2) {
-    *(GCobj **)(uVar1 + 0x230) = pGVar6;
-    *(GCobj **)(uVar1 + 0x228) = pGVar6;
+    *(GCobj **)(uVar1 + 0x230) = v;
+    *(GCobj **)(uVar1 + 0x228) = v;
   }
   else if (uVar5 < 0xfffffff3) {
-    *(GCobj **)(uVar1 + 0x288) = pGVar6;
+    *(GCobj **)(uVar1 + 0x288) = v;
   }
   else {
-    *(GCobj **)(uVar1 + 0x180 + (ulonglong)(~uVar5 + 0x14) * 8) = pGVar6;
+    *(GCobj **)(uVar1 + 0x180 + (ulonglong)(~uVar5 + 0x14) * 8) = v;
   }
-  param_1->top = param_1->top + -1;
+  L->top = L->top + -1;
   return 1;
 }
 
 
 // 1437F6720  luaL_setmetatable  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:1117)
 
-void __cdecl luaL_setmetatable(lua_State *param_1,char *param_2)
+void __cdecl luaL_setmetatable(lua_State *L,char *tname)
 
 {
-  lua_getfield(param_1,-10000,param_2);
-  lua_setmetatable(param_1,-2);
+  lua_getfield(L,-10000,tname);
+  lua_setmetatable(L,-2);
   return;
 }
 
 
 // 1437F4140  lua_setfenv  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:1123)
 
-int __cdecl lua_setfenv(lua_State *param_1,int param_2)
+int __cdecl lua_setfenv(lua_State *L,int idx)
 
 {
   ulonglong uVar1;
   code *pcVar2;
   int iVar3;
   TValue *pTVar4;
-  GCobj *pGVar5;
+  GCobj *v;
   
-  pTVar4 = index2adr(param_1,param_2);
-  if (((longlong)((longlong)param_1->top - (longlong)param_1->base & 0xfffffffffffffff8U) < 8) &&
+  pTVar4 = index2adr(L,idx);
+  if (((longlong)((longlong)L->top - (longlong)L->base & 0xfffffffffffffff8U) < 8) &&
      (iVar3 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                          ,0x466,"(1) <= (L->top - L->base)"), iVar3 != 0)) {
@@ -4259,7 +4245,7 @@ int __cdecl lua_setfenv(lua_State *param_1,int param_2)
     iVar3 = (*pcVar2)();
     return iVar3;
   }
-  if ((*(longlong *)((param_1->glref).ptr64 + 0xf8) != -1) &&
+  if ((*(longlong *)((L->glref).ptr64 + 0xf8) != -1) &&
      (iVar3 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                          ,0x467,
@@ -4269,7 +4255,7 @@ int __cdecl lua_setfenv(lua_State *param_1,int param_2)
     iVar3 = (*pcVar2)();
     return iVar3;
   }
-  if ((pTVar4 == (TValue *)((param_1->glref).ptr64 + 0xf8)) &&
+  if ((pTVar4 == (TValue *)((L->glref).ptr64 + 0xf8)) &&
      (iVar3 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                          ,0x467,
@@ -4279,7 +4265,7 @@ int __cdecl lua_setfenv(lua_State *param_1,int param_2)
     iVar3 = (*pcVar2)();
     return iVar3;
   }
-  if (((int)param_1->top[-1]._s_4.it >> 0xf != -0xc) &&
+  if (((int)L->top[-1]._s_4.it >> 0xf != -0xc) &&
      (iVar3 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                          ,0x468,"(((uint32_t)((L->top-1)->it64 >> 47)) == (~11u))"), iVar3 != 0)) {
@@ -4287,7 +4273,7 @@ int __cdecl lua_setfenv(lua_State *param_1,int param_2)
     iVar3 = (*pcVar2)();
     return iVar3;
   }
-  if (((int)param_1->top[-1]._s_4.it >> 0xf != -0xc) &&
+  if (((int)L->top[-1]._s_4.it >> 0xf != -0xc) &&
      (iVar3 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                          ,0x469,"(((uint32_t)((L->top-1)->it64 >> 47)) == (~11u))"), iVar3 != 0)) {
@@ -4296,19 +4282,19 @@ int __cdecl lua_setfenv(lua_State *param_1,int param_2)
     return iVar3;
   }
   uVar1 = pTVar4->u64;
-  pGVar5 = (GCobj *)(param_1->top[-1].u64 & 0x7fffffffffff);
+  v = (GCobj *)(L->top[-1].u64 & 0x7fffffffffff);
   iVar3 = (int)((longlong)uVar1 >> 0x2f);
   if ((iVar3 + 0xdU & 0xfffffffb) == 0) {
-    *(GCobj **)((uVar1 & 0x7fffffffffff) + 0x10) = pGVar5;
+    *(GCobj **)((uVar1 & 0x7fffffffffff) + 0x10) = v;
   }
   else {
     if (iVar3 != -7) {
-      param_1->top = param_1->top + -1;
+      L->top = L->top + -1;
       return 0;
     }
-    *(GCobj **)((uVar1 & 0x7fffffffffff) + 0x48) = pGVar5;
+    *(GCobj **)((uVar1 & 0x7fffffffffff) + 0x48) = v;
   }
-  if (((pGVar5->gch).marked & 3) != 0) {
+  if (((v->gch).marked & 3) != 0) {
     if ((((int)(pTVar4->_s_4).it >> 0xf) + 4U < 0xfffffff7) &&
        (iVar3 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
@@ -4330,98 +4316,96 @@ int __cdecl lua_setfenv(lua_State *param_1,int param_2)
         iVar3 = (*pcVar2)();
         return iVar3;
       }
-      lj_gc_barrierf((global_State *)(param_1->glref).ptr64,(GCobj *)(pTVar4->u64 & 0x7fffffffffff),
-                     pGVar5);
+      lj_gc_barrierf((global_State *)(L->glref).ptr64,(GCobj *)(pTVar4->u64 & 0x7fffffffffff),v);
     }
   }
-  param_1->top = param_1->top + -1;
+  L->top = L->top + -1;
   return 1;
 }
 
 
 // 1437F4F80  lua_setupvalue  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:1146)
 
-char * __cdecl lua_setupvalue(lua_State *param_1,int param_2,int param_3)
+char * __cdecl lua_setupvalue(lua_State *L,int idx,int n)
 
 {
   TValue_s_4 TVar1;
   code *pcVar2;
   uint uVar3;
   int iVar4;
-  TValue *pTVar5;
-  char *pcVar6;
+  TValue *o;
+  char *pcVar5;
   TValue *local_res8;
   
-  pTVar5 = index2adr(param_1,param_2);
-  if (((longlong)((longlong)param_1->top - (longlong)param_1->base & 0xfffffffffffffff8U) < 8) &&
+  o = index2adr(L,idx);
+  if (((longlong)((longlong)L->top - (longlong)L->base & 0xfffffffffffffff8U) < 8) &&
      (iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                          ,0x47e,"(1) <= (L->top - L->base)"), iVar4 != 0)) {
     pcVar2 = (code *)swi(3);
-    pcVar6 = (char *)(*pcVar2)();
-    return pcVar6;
+    pcVar5 = (char *)(*pcVar2)();
+    return pcVar5;
   }
-  pcVar6 = lj_debug_uvnamev(pTVar5,param_3 - 1,&local_res8);
-  if (pcVar6 != (char *)0x0) {
-    param_1->top = param_1->top + -1;
-    TVar1 = param_1->top->_s_4;
+  pcVar5 = lj_debug_uvnamev(o,n - 1,&local_res8);
+  if (pcVar5 != (char *)0x0) {
+    L->top = L->top + -1;
+    TVar1 = L->top->_s_4;
     local_res8->_s_4 = TVar1;
     uVar3 = (int)TVar1.it >> 0xf;
     if ((0xfffffff6 < uVar3 + 4) &&
        (((~uVar3 != (uint)*(byte *)((local_res8->u64 & 0x7fffffffffff) + 9) ||
-         ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-           *(byte *)((local_res8->u64 & 0x7fffffffffff) + 8) & 3) != 0)) &&
+         ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)((local_res8->u64 & 0x7fffffffffff) + 8) &
+          3) != 0)) &&
         (iVar4 = CoreAssert_Handler_AssertTypeAssert
                            ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                             ,0x39d,
                             "!((((uint32_t)((o1)->it64 >> 47)) - ((~4u)+1)) > ((~13u) - ((~4u)+1))) || ((~((uint32_t)((o1)->it64 >> 47)) == ((GCobj *)((((o1)->gcr).gcptr64) & (((uint64_t)1 << 47) - 1)))->gch.gct) && !((((GCobj *)((((o1)->gcr).gcptr64) & (((uint64_t)1 << 47) - 1))))->gch.marked & ((((global_State *)(void *)(L->glref).ptr64))->gc.currentwhite ^ (0x01 | 0x02)) & (0x01 | 0x02)))"
                            ), iVar4 != 0)))) {
       pcVar2 = (code *)swi(3);
-      pcVar6 = (char *)(*pcVar2)();
-      return pcVar6;
+      pcVar5 = (char *)(*pcVar2)();
+      return pcVar5;
     }
-    if ((0xfffffff6 < ((int)(param_1->top->_s_4).it >> 0xf) + 4U) &&
-       ((*(byte *)(((ulonglong)param_1->top->_s_4 & 0x7fffffffffff) + 8) & 3) != 0)) {
-      if (((int)(pTVar5->_s_4).it >> 0xf != -9) &&
+    if ((0xfffffff6 < ((int)(L->top->_s_4).it >> 0xf) + 4U) &&
+       ((*(byte *)(((ulonglong)L->top->_s_4 & 0x7fffffffffff) + 8) & 3) != 0)) {
+      if (((int)(o->_s_4).it >> 0xf != -9) &&
          (iVar4 = CoreAssert_Handler_AssertTypeAssert
                             ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                              ,0x483,"(((uint32_t)((f)->it64 >> 47)) == (~8u))"), iVar4 != 0)) {
         pcVar2 = (code *)swi(3);
-        pcVar6 = (char *)(*pcVar2)();
-        return pcVar6;
+        pcVar5 = (char *)(*pcVar2)();
+        return pcVar5;
       }
-      if ((*(byte *)((pTVar5->u64 & 0x7fffffffffff) + 8) & 4) != 0) {
-        if ((((int)(param_1->top->_s_4).it >> 0xf) + 4U < 0xfffffff7) &&
+      if ((*(byte *)((o->u64 & 0x7fffffffffff) + 8) & 4) != 0) {
+        if ((((int)(L->top->_s_4).it >> 0xf) + 4U < 0xfffffff7) &&
            (iVar4 = CoreAssert_Handler_AssertTypeAssert
                               ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                                ,0x483,
                                "((((uint32_t)((L->top)->it64 >> 47)) - ((~4u)+1)) > ((~13u) - ((~4u)+1)))"
                               ), iVar4 != 0)) {
           pcVar2 = (code *)swi(3);
-          pcVar6 = (char *)(*pcVar2)();
-          return pcVar6;
+          pcVar5 = (char *)(*pcVar2)();
+          return pcVar5;
         }
-        if (((int)(pTVar5->_s_4).it >> 0xf != -9) &&
+        if (((int)(o->_s_4).it >> 0xf != -9) &&
            (iVar4 = CoreAssert_Handler_AssertTypeAssert
                               ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                                ,0x483,"(((uint32_t)((f)->it64 >> 47)) == (~8u))"), iVar4 != 0)) {
           pcVar2 = (code *)swi(3);
-          pcVar6 = (char *)(*pcVar2)();
-          return pcVar6;
+          pcVar5 = (char *)(*pcVar2)();
+          return pcVar5;
         }
-        lj_gc_barrierf((global_State *)(param_1->glref).ptr64,
-                       (GCobj *)(pTVar5->u64 & 0x7fffffffffff),
-                       (GCobj *)(param_1->top->u64 & 0x7fffffffffff));
+        lj_gc_barrierf((global_State *)(L->glref).ptr64,(GCobj *)(o->u64 & 0x7fffffffffff),
+                       (GCobj *)(L->top->u64 & 0x7fffffffffff));
       }
     }
   }
-  return pcVar6;
+  return pcVar5;
 }
 
 
 // 1437F8010  api_call_base  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:1164)
 
-TValue * __cdecl api_call_base(lua_State *param_1,int param_2)
+TValue * __cdecl api_call_base(lua_State *L,int nargs)
 
 {
   TValue *pTVar1;
@@ -4432,11 +4416,11 @@ TValue * __cdecl api_call_base(lua_State *param_1,int param_2)
   int iVar6;
   TValue *pTVar7;
   
-  pTVar7 = param_1->top;
-  param_1->top = pTVar7 + 1;
+  pTVar7 = L->top;
+  L->top = pTVar7 + 1;
   pTVar5 = pTVar7;
   do {
-    if (pTVar5 <= pTVar7 + -(longlong)param_2) {
+    if (pTVar5 <= pTVar7 + -(longlong)nargs) {
       pTVar5->u64 = 0xffffffffffffffff;
       return pTVar5 + 1;
     }
@@ -4447,7 +4431,7 @@ TValue * __cdecl api_call_base(lua_State *param_1,int param_2)
     pTVar5 = pTVar1;
   } while ((uVar4 + 4 < 0xfffffff7) ||
           (((~uVar4 == (uint)*(byte *)(((ulonglong)TVar2 & 0x7fffffffffff) + 9) &&
-            ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
+            ((~*(byte *)((L->glref).ptr64 + 0x40) &
               *(byte *)(((ulonglong)TVar2 & 0x7fffffffffff) + 8) & 3) == 0)) ||
            (iVar6 = CoreAssert_Handler_AssertTypeAssert
                               ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
@@ -4462,14 +4446,14 @@ TValue * __cdecl api_call_base(lua_State *param_1,int param_2)
 
 // 1437F4380  lua_call  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:1176)
 
-void __cdecl lua_call(lua_State *param_1,int param_2,int param_3)
+void __cdecl lua_call(lua_State *L,int nargs,int nresults)
 
 {
   code *pcVar1;
   int iVar2;
   TValue *pTVar3;
   
-  if ((param_1->status != '\0') && (param_1->status != '\x05')) {
+  if ((L->status != '\0') && (L->status != '\x05')) {
     iVar2 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x499,"L->status == 0 || L->status == 5");
@@ -4479,7 +4463,7 @@ void __cdecl lua_call(lua_State *param_1,int param_2,int param_3)
       return;
     }
   }
-  if ((longlong)param_1->top - (longlong)param_1->base >> 3 < (longlong)(param_2 + 1)) {
+  if ((longlong)L->top - (longlong)L->base >> 3 < (longlong)(nargs + 1)) {
     iVar2 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x49b,"(nargs+1) <= (L->top - L->base)");
@@ -4489,15 +4473,15 @@ void __cdecl lua_call(lua_State *param_1,int param_2,int param_3)
       return;
     }
   }
-  pTVar3 = api_call_base(param_1,param_2);
-  lj_vm_call(param_1,pTVar3,param_3 + 1);
+  pTVar3 = api_call_base(L,nargs);
+  lj_vm_call(L,pTVar3,nresults + 1);
   return;
 }
 
 
 // 1437F4440  lua_pcall  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:1184)
 
-int __cdecl lua_pcall(lua_State *param_1,int param_2,int param_3,int param_4)
+int __cdecl lua_pcall(lua_State *L,int nargs,int nresults,int errfunc)
 
 {
   byte bVar1;
@@ -4507,9 +4491,9 @@ int __cdecl lua_pcall(lua_State *param_1,int param_2,int param_3,int param_4)
   TValue *pTVar5;
   longlong lVar6;
   
-  uVar2 = (param_1->glref).ptr64;
+  uVar2 = (L->glref).ptr64;
   bVar1 = *(byte *)(uVar2 + 0xd1);
-  if ((param_1->status != '\0') && (param_1->status != '\x05')) {
+  if ((L->status != '\0') && (L->status != '\x05')) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x4a5,"L->status == 0 || L->status == 5");
@@ -4519,7 +4503,7 @@ int __cdecl lua_pcall(lua_State *param_1,int param_2,int param_3,int param_4)
       return iVar4;
     }
   }
-  if ((longlong)param_1->top - (longlong)param_1->base >> 3 < (longlong)(param_2 + 1)) {
+  if ((longlong)L->top - (longlong)L->base >> 3 < (longlong)(nargs + 1)) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x4a7,"(nargs+1) <= (L->top - L->base)");
@@ -4529,12 +4513,12 @@ int __cdecl lua_pcall(lua_State *param_1,int param_2,int param_3,int param_4)
       return iVar4;
     }
   }
-  if (param_4 == 0) {
+  if (errfunc == 0) {
     lVar6 = 0;
   }
   else {
-    pTVar5 = stkindex2adr(param_1,param_4);
-    if (*(longlong *)((param_1->glref).ptr64 + 0xf8) != -1) {
+    pTVar5 = stkindex2adr(L,errfunc);
+    if (*(longlong *)((L->glref).ptr64 + 0xf8) != -1) {
       iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                          ,0x4ac,
@@ -4546,7 +4530,7 @@ int __cdecl lua_pcall(lua_State *param_1,int param_2,int param_3,int param_4)
         return iVar4;
       }
     }
-    if (pTVar5 == (TValue *)((param_1->glref).ptr64 + 0xf8)) {
+    if (pTVar5 == (TValue *)((L->glref).ptr64 + 0xf8)) {
       iVar4 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                          ,0x4ac,
@@ -4558,10 +4542,10 @@ int __cdecl lua_pcall(lua_State *param_1,int param_2,int param_3,int param_4)
         return iVar4;
       }
     }
-    lVar6 = (longlong)pTVar5 - (param_1->stack).ptr64;
+    lVar6 = (longlong)pTVar5 - (L->stack).ptr64;
   }
-  pTVar5 = api_call_base(param_1,param_2);
-  iVar4 = lj_vm_pcall(param_1,pTVar5,param_3 + 1,lVar6);
+  pTVar5 = api_call_base(L,nargs);
+  iVar4 = lj_vm_pcall(L,pTVar5,nresults + 1,lVar6);
   if (iVar4 != 0) {
     *(byte *)(uVar2 + 0xd1) = *(byte *)(uVar2 + 0xd1) & 0xf;
     *(byte *)(uVar2 + 0xd1) = *(byte *)(uVar2 + 0xd1) | bVar1 & 0xf0;
@@ -4572,7 +4556,7 @@ int __cdecl lua_pcall(lua_State *param_1,int param_2,int param_3,int param_4)
 
 // 1437F6760  cpcall  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:1205)
 
-TValue * __cdecl cpcall(lua_State *param_1,_func___cdecl_int_lua_State_ptr *param_2,void *param_3)
+TValue * __cdecl cpcall(lua_State *L,_func___cdecl_int_lua_State_ptr *func,void *ud)
 
 {
   code *pcVar1;
@@ -4581,24 +4565,24 @@ TValue * __cdecl cpcall(lua_State *param_1,_func___cdecl_int_lua_State_ptr *para
   GCfunc *pGVar4;
   TValue *pTVar5;
   ulonglong uVar6;
-  GCtab *pGVar7;
+  GCtab *env;
   
-  uVar6 = param_1->base[-2].u64 & 0x7fffffffffff;
+  uVar6 = L->base[-2].u64 & 0x7fffffffffff;
   if (*(char *)(uVar6 + 9) == '\b') {
-    pGVar7 = *(GCtab **)(uVar6 + 0x10);
+    env = *(GCtab **)(uVar6 + 0x10);
   }
   else {
-    pGVar7 = (GCtab *)(param_1->env).gcptr64;
+    env = (GCtab *)(L->env).gcptr64;
   }
-  pGVar4 = lj_func_newC(param_1,0,pGVar7);
-  pTVar5 = param_1->top;
-  (pGVar4->c).f = param_2;
+  pGVar4 = lj_func_newC(L,0,env);
+  pTVar5 = L->top;
+  (pGVar4->c).f = func;
   pTVar5->_s_4 = (TValue_s_4)((ulonglong)pGVar4 | 0xfffb800000000000);
   uVar2 = (int)SUB84((ulonglong)pGVar4 | 0xfffb800000000000,4) >> 0xf;
   if ((0xfffffff6 < uVar2 + 4) &&
      ((~uVar2 != (uint)*(byte *)(((ulonglong)pGVar4 & 0x7fffffffffff) + 9) ||
-      ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-        *(byte *)(((ulonglong)pGVar4 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+      ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)pGVar4 & 0x7fffffffffff) + 8) &
+       3) != 0)))) {
     iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                        ,0x36e,
@@ -4611,20 +4595,20 @@ TValue * __cdecl cpcall(lua_State *param_1,_func___cdecl_int_lua_State_ptr *para
     }
   }
   pTVar5[1].u64 = 0xffffffffffffffff;
-  if (param_3 < (void *)0x800000000000) {
-    pTVar5[2].u64 = (ulonglong)param_3 | 0xfffe000000000000;
-    *(undefined4 *)((longlong)param_1->cframe + 0x50) = 1;
-    param_1->top = pTVar5 + 3;
+  if (ud < (void *)0x800000000000) {
+    pTVar5[2].u64 = (ulonglong)ud | 0xfffe000000000000;
+    *(undefined4 *)((longlong)L->cframe + 0x50) = 1;
+    L->top = pTVar5 + 3;
     return pTVar5 + 2;
   }
                     /* WARNING: Subroutine does not return */
-  lj_err_msg(param_1,LJ_ERR_BADLU);
+  lj_err_msg(L,LJ_ERR_BADLU);
 }
 
 
 // 1437F45C0  lua_cpcall  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:1218)
 
-int __cdecl lua_cpcall(lua_State *param_1,_func___cdecl_int_lua_State_ptr *param_2,void *param_3)
+int __cdecl lua_cpcall(lua_State *L,_func___cdecl_int_lua_State_ptr *func,void *ud)
 
 {
   byte bVar1;
@@ -4632,9 +4616,9 @@ int __cdecl lua_cpcall(lua_State *param_1,_func___cdecl_int_lua_State_ptr *param
   code *pcVar3;
   int iVar4;
   
-  uVar2 = (param_1->glref).ptr64;
+  uVar2 = (L->glref).ptr64;
   bVar1 = *(byte *)(uVar2 + 0xd1);
-  if ((param_1->status != '\0') && (param_1->status != '\x05')) {
+  if ((L->status != '\0') && (L->status != '\x05')) {
     iVar4 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_api.c"
                        ,0x4c6,"L->status == 0 || L->status == 5");
@@ -4644,7 +4628,7 @@ int __cdecl lua_cpcall(lua_State *param_1,_func___cdecl_int_lua_State_ptr *param
       return iVar4;
     }
   }
-  iVar4 = lj_vm_cpcall(param_1,param_2,param_3,cpcall);
+  iVar4 = lj_vm_cpcall(L,func,ud,cpcall);
   if (iVar4 != 0) {
     *(byte *)(uVar2 + 0xd1) = *(byte *)(uVar2 + 0xd1) & 0xf;
     *(byte *)(uVar2 + 0xd1) = *(byte *)(uVar2 + 0xd1) | bVar1 & 0xf0;
@@ -4655,7 +4639,7 @@ int __cdecl lua_cpcall(lua_State *param_1,_func___cdecl_int_lua_State_ptr *param
 
 // 1437F68A0  luaL_callmeta  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:1229)
 
-int __cdecl luaL_callmeta(lua_State *param_1,int param_2,char *param_3)
+int __cdecl luaL_callmeta(lua_State *L,int idx,char *field)
 
 {
   TValue *pTVar1;
@@ -4665,21 +4649,21 @@ int __cdecl luaL_callmeta(lua_State *param_1,int param_2,char *param_3)
   int iVar5;
   TValue *pTVar6;
   
-  iVar5 = luaL_getmetafield(param_1,param_2,param_3);
+  iVar5 = luaL_getmetafield(L,idx,field);
   if (iVar5 == 0) {
     return 0;
   }
-  pTVar1 = param_1->top;
-  param_1->top = pTVar1 + -1;
+  pTVar1 = L->top;
+  L->top = pTVar1 + -1;
   pTVar1->u64 = 0xffffffffffffffff;
-  pTVar6 = index2adr(param_1,param_2);
+  pTVar6 = index2adr(L,idx);
   TVar2 = (TValue)*(TValue *)&pTVar6->_s_4;
   pTVar1[1] = TVar2;
   uVar4 = (int)TVar2._s_4.it >> 0xf;
   if ((0xfffffff6 < uVar4 + 4) &&
      ((~uVar4 != (uint)*(byte *)((TVar2.u64 & 0x7fffffffffff) + 9) ||
-      ((~*(byte *)((param_1->glref).ptr64 + 0x40) & *(byte *)((TVar2.u64 & 0x7fffffffffff) + 8) & 3)
-       != 0)))) {
+      ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)((TVar2.u64 & 0x7fffffffffff) + 8) & 3) != 0)
+      ))) {
     iVar5 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                        ,0x39d,
@@ -4691,24 +4675,24 @@ int __cdecl luaL_callmeta(lua_State *param_1,int param_2,char *param_3)
       return iVar5;
     }
   }
-  param_1->top = pTVar1 + 2;
-  lj_vm_call(param_1,pTVar1 + 1,2);
+  L->top = pTVar1 + 2;
+  lj_vm_call(L,pTVar1 + 1,2);
   return 1;
 }
 
 
 // 1437F5600  lua_isyieldable  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:1244)
 
-int __cdecl lua_isyieldable(lua_State *param_1)
+int __cdecl lua_isyieldable(lua_State *L)
 
 {
-  return *(uint *)&param_1->cframe & 1;
+  return *(uint *)&L->cframe & 1;
 }
 
 
 // 1437F4680  lua_yield  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:1249)
 
-int __cdecl lua_yield(lua_State *param_1,int param_2)
+int __cdecl lua_yield(lua_State *L,int nresults)
 
 {
   byte bVar1;
@@ -4722,13 +4706,13 @@ int __cdecl lua_yield(lua_State *param_1,int param_2)
   TValue *pTVar9;
   TValue *pTVar10;
   
-  pvVar2 = param_1->cframe;
+  pvVar2 = L->cframe;
   if (((ulonglong)pvVar2 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
-    lj_err_msg(param_1,LJ_ERR_CYIELD);
+    lj_err_msg(L,LJ_ERR_CYIELD);
   }
-  uVar3 = (param_1->glref).ptr64;
-  pTVar9 = param_1->top;
+  uVar3 = (L->glref).ptr64;
+  pTVar9 = L->top;
   bVar1 = *(byte *)(uVar3 + 0xd1);
   if ((bVar1 & 0x10) != 0) {
     *(byte *)(uVar3 + 0xd1) = bVar1 & 0xef;
@@ -4736,23 +4720,23 @@ int __cdecl lua_yield(lua_State *param_1,int param_2)
     TVar8._s_4.i = *(uint *)(((ulonglong)pvVar2 & 0xfffffffffffffffc) + 0x20);
     *pTVar9 = TVar8;
     pTVar9[1].n = (double)lj_cont_hook;
-    pTVar9[2].u64 = (ulonglong)param_1 | 0xfffc800000000000;
-    pTVar9[3].u64 = (longlong)pTVar9 + (0x22 - (longlong)param_1->base);
-    param_1->base = pTVar9 + 4;
-    param_1->top = pTVar9 + 4;
+    pTVar9[2].u64 = (ulonglong)L | 0xfffc800000000000;
+    pTVar9[3].u64 = (longlong)pTVar9 + (0x22 - (longlong)L->base);
+    L->base = pTVar9 + 4;
+    L->top = pTVar9 + 4;
                     /* WARNING: Subroutine does not return */
-    lj_err_throw(param_1,1);
+    lj_err_throw(L,1);
   }
-  pTVar10 = param_1->base;
-  pTVar9 = pTVar9 + -(longlong)param_2;
+  pTVar10 = L->base;
+  pTVar9 = pTVar9 + -(longlong)nresults;
   if (pTVar10 < pTVar9) {
-    while (param_2 = param_2 + -1, -1 < param_2) {
+    while (nresults = nresults + -1, -1 < nresults) {
       TVar4 = pTVar9->_s_4;
       pTVar10->_s_4 = TVar4;
       uVar6 = (int)TVar4.it >> 0xf;
       if ((0xfffffff6 < uVar6 + 4) &&
          (((~uVar6 != (uint)*(byte *)(((ulonglong)TVar4 & 0x7fffffffffff) + 9) ||
-           ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
+           ((~*(byte *)((L->glref).ptr64 + 0x40) &
              *(byte *)(((ulonglong)TVar4 & 0x7fffffffffff) + 8) & 3) != 0)) &&
           (iVar7 = CoreAssert_Handler_AssertTypeAssert
                              ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
@@ -4766,17 +4750,17 @@ int __cdecl lua_yield(lua_State *param_1,int param_2)
       pTVar10 = pTVar10 + 1;
       pTVar9 = pTVar9 + 1;
     }
-    param_1->top = pTVar10;
+    L->top = pTVar10;
   }
-  param_1->cframe = (void *)0x0;
-  param_1->status = '\x01';
+  L->cframe = (void *)0x0;
+  L->status = '\x01';
   return -1;
 }
 
 
 // 1437F4800  lua_resume  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:1289)
 
-int __cdecl lua_resume(lua_State *param_1,int param_2)
+int __cdecl lua_resume(lua_State *L,int nargs)
 
 {
   code *pcVar1;
@@ -4785,23 +4769,23 @@ int __cdecl lua_resume(lua_State *param_1,int param_2)
   TValue *pTVar4;
   GCstr *pGVar5;
   
-  if ((param_1->cframe == (void *)0x0) && (param_1->status < 2)) {
-    if (param_1->status == 0) {
-      pTVar4 = api_call_base(param_1,param_2);
-      iVar3 = lj_vm_resume(param_1,pTVar4,0,0);
+  if ((L->cframe == (void *)0x0) && (L->status < 2)) {
+    if (L->status == 0) {
+      pTVar4 = api_call_base(L,nargs);
+      iVar3 = lj_vm_resume(L,pTVar4,0,0);
       return iVar3;
     }
-    iVar3 = lj_vm_resume(param_1,param_1->top + -(longlong)param_2,0,0);
+    iVar3 = lj_vm_resume(L,L->top + -(longlong)nargs,0,0);
     return iVar3;
   }
-  param_1->top = param_1->base;
-  pGVar5 = lj_err_str(param_1,LJ_ERR_COSUSP);
-  param_1->top->_s_4 = (TValue_s_4)((ulonglong)pGVar5 | 0xfffd800000000000);
+  L->top = L->base;
+  pGVar5 = lj_err_str(L,LJ_ERR_COSUSP);
+  L->top->_s_4 = (TValue_s_4)((ulonglong)pGVar5 | 0xfffd800000000000);
   uVar2 = (int)SUB84((ulonglong)pGVar5 | 0xfffd800000000000,4) >> 0xf;
   if ((0xfffffff6 < uVar2 + 4) &&
      ((~uVar2 != (uint)*(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 9) ||
-      ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-        *(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+      ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)pGVar5 & 0x7fffffffffff) + 8) &
+       3) != 0)))) {
     iVar3 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                        ,0x36e,
@@ -4813,9 +4797,9 @@ int __cdecl lua_resume(lua_State *param_1,int param_2)
       return iVar3;
     }
   }
-  param_1->top = param_1->top + 1;
-  if ((TValue *)(param_1->maxstack).ptr64 <= param_1->top) {
-    lj_state_growstack1(param_1);
+  L->top = L->top + 1;
+  if ((TValue *)(L->maxstack).ptr64 <= L->top) {
+    lj_state_growstack1(L);
   }
   return 2;
 }
@@ -4823,7 +4807,7 @@ int __cdecl lua_resume(lua_State *param_1,int param_2)
 
 // 1437F4940  lua_gc  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:1303)
 
-int __cdecl lua_gc(lua_State *param_1,int param_2,int param_3)
+int __cdecl lua_gc(lua_State *L,int what,int data)
 
 {
   ulong64 uVar1;
@@ -4834,16 +4818,16 @@ int __cdecl lua_gc(lua_State *param_1,int param_2,int param_3)
   longlong lVar6;
   int iVar7;
   
-  uVar1 = (param_1->glref).ptr64;
+  uVar1 = (L->glref).ptr64;
   iVar7 = 0;
   iVar4 = 0;
-  switch(param_2) {
+  switch(what) {
   case 0:
     *(undefined8 *)(uVar1 + 0x38) = 0x800000000000;
     return iVar4;
   case 1:
     uVar2 = *(ulonglong *)(uVar1 + 0x30);
-    if (param_3 == -1) {
+    if (data == -1) {
       auVar3._8_8_ = 0;
       auVar3._0_8_ = uVar2;
       lVar6 = SUB168(ZEXT816(0x47ae147ae147ae15) * auVar3,8);
@@ -4854,7 +4838,7 @@ int __cdecl lua_gc(lua_State *param_1,int param_2,int param_3)
     *(ulonglong *)(uVar1 + 0x38) = uVar2;
     return iVar4;
   case 2:
-    lj_gc_fullgc(param_1);
+    lj_gc_fullgc(L);
     return 0;
   case 3:
     return (int)(*(ulonglong *)(uVar1 + 0x30) >> 10);
@@ -4862,14 +4846,14 @@ int __cdecl lua_gc(lua_State *param_1,int param_2,int param_3)
     return *(uint *)(uVar1 + 0x30) & 0x3ff;
   case 5:
     uVar2 = *(ulonglong *)(uVar1 + 0x30);
-    uVar5 = uVar2 + (longlong)param_3 * -0x400;
-    if (uVar2 < (ulonglong)((longlong)param_3 * 0x400)) {
+    uVar5 = uVar2 + (longlong)data * -0x400;
+    if (uVar2 < (ulonglong)((longlong)data * 0x400)) {
       uVar5 = 0;
     }
     *(ulonglong *)(uVar1 + 0x38) = uVar5;
     if (uVar5 <= uVar2) {
       do {
-        iVar4 = lj_gc_step(param_1);
+        iVar4 = lj_gc_step(L);
         if (0 < iVar4) {
           return 1;
         }
@@ -4879,11 +4863,11 @@ int __cdecl lua_gc(lua_State *param_1,int param_2,int param_3)
     break;
   case 6:
     iVar4 = *(int *)(uVar1 + 0x8c);
-    *(int *)(uVar1 + 0x8c) = param_3;
+    *(int *)(uVar1 + 0x8c) = data;
     return iVar4;
   case 7:
     iVar4 = *(int *)(uVar1 + 0x88);
-    *(int *)(uVar1 + 0x88) = param_3;
+    *(int *)(uVar1 + 0x88) = data;
     return iVar4;
   default:
     iVar7 = -1;
@@ -4898,14 +4882,14 @@ int __cdecl lua_gc(lua_State *param_1,int param_2,int param_3)
 // 1437F4E40  lua_getallocf  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:1350)
 
 _func___cdecl_void_ptr_void_ptr_void_ptr_ulong64_ulong64 * __cdecl
-lua_getallocf(lua_State *param_1,void **param_2)
+lua_getallocf(lua_State *L,void **ud)
 
 {
   ulong64 uVar1;
   
-  uVar1 = (param_1->glref).ptr64;
-  if (param_2 != (void **)0x0) {
-    *param_2 = *(void **)(uVar1 + 0x18);
+  uVar1 = (L->glref).ptr64;
+  if (ud != (void **)0x0) {
+    *ud = *(void **)(uVar1 + 0x18);
   }
   return *(_func___cdecl_void_ptr_void_ptr_void_ptr_ulong64_ulong64 **)(uVar1 + 0x10);
 }
@@ -4914,30 +4898,28 @@ lua_getallocf(lua_State *param_1,void **param_2)
 // 1437F4E60  lua_setallocf  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:1357)
 
 void __cdecl
-lua_setallocf(lua_State *param_1,_func___cdecl_void_ptr_void_ptr_void_ptr_ulong64_ulong64 *param_2,
-             void *param_3)
+lua_setallocf(lua_State *L,_func___cdecl_void_ptr_void_ptr_void_ptr_ulong64_ulong64 *f,void *ud)
 
 {
   ulong64 uVar1;
   
-  uVar1 = (param_1->glref).ptr64;
-  *(void **)(uVar1 + 0x18) = param_3;
-  *(_func___cdecl_void_ptr_void_ptr_void_ptr_ulong64_ulong64 **)(uVar1 + 0x10) = param_2;
+  uVar1 = (L->glref).ptr64;
+  *(void **)(uVar1 + 0x18) = ud;
+  *(_func___cdecl_void_ptr_void_ptr_void_ptr_ulong64_ulong64 **)(uVar1 + 0x10) = f;
   return;
 }
 
 
 // 1437F4E80  lua_setloadfilef  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_api.c:1365)
 
-void __cdecl
-lua_setloadfilef(lua_State *param_1,_func___cdecl_int_lua_State_ptr_char_ptr *param_2,void *param_3)
+void __cdecl lua_setloadfilef(lua_State *L,_func___cdecl_int_lua_State_ptr_char_ptr *f,void *ud)
 
 {
   ulong64 uVar1;
   
-  uVar1 = (param_1->glref).ptr64;
-  *(void **)(uVar1 + 0x28) = param_3;
-  *(_func___cdecl_int_lua_State_ptr_char_ptr **)(uVar1 + 0x20) = param_2;
+  uVar1 = (L->glref).ptr64;
+  *(void **)(uVar1 + 0x28) = ud;
+  *(_func___cdecl_int_lua_State_ptr_char_ptr **)(uVar1 + 0x20) = f;
   return;
 }
 

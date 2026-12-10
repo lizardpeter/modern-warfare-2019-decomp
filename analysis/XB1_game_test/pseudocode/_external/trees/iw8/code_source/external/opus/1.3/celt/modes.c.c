@@ -2,7 +2,7 @@
 
 // 14350ADA0  opus_custom_mode_create  (<external>/trees/iw8/code_source/external/opus/1.3/celt/modes.c:225)
 
-OpusCustomMode * __cdecl opus_custom_mode_create(int param_1,int param_2,int *param_3)
+OpusCustomMode * __cdecl opus_custom_mode_create(int Fs,int frame_size,int *error)
 
 {
   OpusCustomMode *pOVar1;
@@ -16,10 +16,10 @@ OpusCustomMode * __cdecl opus_custom_mode_create(int param_1,int param_2,int *pa
     pOVar1 = *ppOVar4;
     iVar2 = 0;
     do {
-      if ((param_1 == pOVar1->Fs) &&
-         (param_2 << ((byte)iVar2 & 0x1f) == pOVar1->nbShortMdcts * pOVar1->shortMdctSize)) {
-        if (param_3 != (int *)0x0) {
-          *param_3 = 0;
+      if ((Fs == pOVar1->Fs) &&
+         (frame_size << ((byte)iVar2 & 0x1f) == pOVar1->nbShortMdcts * pOVar1->shortMdctSize)) {
+        if (error != (int *)0x0) {
+          *error = 0;
         }
         return static_mode_list[iVar3];
       }
@@ -28,8 +28,8 @@ OpusCustomMode * __cdecl opus_custom_mode_create(int param_1,int param_2,int *pa
     iVar3 = iVar3 + 1;
     ppOVar4 = ppOVar4 + 1;
     if (0x144684367 < (longlong)ppOVar4) {
-      if (param_3 != (int *)0x0) {
-        *param_3 = -1;
+      if (error != (int *)0x0) {
+        *error = -1;
       }
       return (OpusCustomMode *)0x0;
     }

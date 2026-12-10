@@ -2,10 +2,10 @@
 
 // 14268AB00  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdredeemablecode/bdredeemcoderesult.h:21)
 
-void __cdecl bdRedeemCodeResult::operator_delete(void *param_1)
+void __cdecl bdRedeemCodeResult::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -134,14 +134,14 @@ void __thiscall Online_Redeemables::Uninit(Online_Redeemables *this)
 
 bdRedeemCodeGrantedCurrency * __thiscall
 bdFastArray<bdRedeemCodeGrantedCurrency>::operator[]
-          (bdFastArray<bdRedeemCodeGrantedCurrency> *this,uint param_1)
+          (bdFastArray<bdRedeemCodeGrantedCurrency> *this,uint i)
 
 {
-  bdHandleAssert(param_1 < this->m_size,"rangeCheck(i)",
+  bdHandleAssert(i < this->m_size,"rangeCheck(i)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                  ,"bdFastArray<class bdRedeemCodeGrantedCurrency>::operator []",0x50,
                  "bdFastArray<T>::operator[], rangecheck failed");
-  return this->m_data + param_1;
+  return this->m_data + i;
 }
 
 
@@ -160,7 +160,7 @@ void __thiscall Online_Redeemables::Frame(Online_Redeemables *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Redeemables::ControllerFrame(Online_Redeemables *this,int param_1)
+void __thiscall Online_Redeemables::ControllerFrame(Online_Redeemables *this,int controllerIndex)
 
 {
   return;
@@ -172,7 +172,8 @@ void __thiscall Online_Redeemables::ControllerFrame(Online_Redeemables *this,int
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-Online_Redeemables::OnSignedIn(Online_Redeemables *this,int param_1,GenericSignInState param_2)
+Online_Redeemables::OnSignedIn
+          (Online_Redeemables *this,int controllerIndex,GenericSignInState signinState)
 
 {
   return;
@@ -184,7 +185,8 @@ Online_Redeemables::OnSignedIn(Online_Redeemables *this,int param_1,GenericSignI
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-Online_Redeemables::OnSignedOut(Online_Redeemables *this,int param_1,GenericSignOutState param_2)
+Online_Redeemables::OnSignedOut
+          (Online_Redeemables *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   return;
@@ -195,7 +197,7 @@ Online_Redeemables::OnSignedOut(Online_Redeemables *this,int param_1,GenericSign
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Redeemables::OnDisconnect(Online_Redeemables *this,ONLINE_DISCONNECT param_1)
+void __thiscall Online_Redeemables::OnDisconnect(Online_Redeemables *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -206,41 +208,41 @@ void __thiscall Online_Redeemables::OnDisconnect(Online_Redeemables *this,ONLINE
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LUI_CoD_LuaCall_RedeemCode(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_RedeemCode(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
-  double dVar3;
+  char *code;
+  double dVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Rewards.RedeemCode( <controller><code> )\n");
+    luaL_error(luaVM,"USAGE: Rewards.RedeemCode( <controller><code> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Rewards.RedeemCode( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Rewards.RedeemCode( <controller> )\n");
   }
-  iVar1 = lua_type(param_1,2);
+  iVar1 = lua_type(luaVM,2);
   if (iVar1 != 0) {
-    iVar1 = lua_isstring(param_1,2);
+    iVar1 = lua_isstring(luaVM,2);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-      luaL_error(param_1,"USAGE: Rewards.RedeemCode( <code> )\n");
+      luaL_error(luaVM,"USAGE: Rewards.RedeemCode( <code> )\n");
     }
   }
-  dVar3 = lua_tonumber(param_1,1);
-  pcVar2 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-  if (pcVar2 != (char *)0x0) {
-    Online_Redeemables::RedeemCodeOpenDialog(&Online_Redeemables::s_instance,(int)dVar3,pcVar2);
+  dVar2 = lua_tonumber(luaVM,1);
+  code = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+  if (code != (char *)0x0) {
+    Online_Redeemables::RedeemCodeOpenDialog(&Online_Redeemables::s_instance,(int)dVar2,code);
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -252,12 +254,11 @@ int __cdecl LUI_CoD_LuaCall_RedeemCode(lua_State *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall
-Online_Redeemables::RegisterLuaFunctions(Online_Redeemables *this,lua_State *param_1)
+void __thiscall Online_Redeemables::RegisterLuaFunctions(Online_Redeemables *this,lua_State *luaVM)
 
 {
-  luaL_register(param_1,"Redeemables",Redeemables_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"Redeemables",Redeemables_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 
@@ -266,7 +267,7 @@ Online_Redeemables::RegisterLuaFunctions(Online_Redeemables *this,lua_State *par
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Redeemables::OutputCurrentState(Online_Redeemables *this,int param_1)
+void __thiscall Online_Redeemables::OutputCurrentState(Online_Redeemables *this,int controllerIndex)
 
 {
   return;
@@ -281,86 +282,86 @@ void __thiscall Online_Redeemables::OutputCurrentState(Online_Redeemables *this,
 
 void __thiscall
 Online_Redeemables::NotifyLuiRedemptionComplete
-          (Online_Redeemables *this,int param_1,bool param_2,eRedeemableFailuresReasons param_3,
-          bool param_4,bdRedeemCodeResult *param_5)
+          (Online_Redeemables *this,int controllerIndex,bool wasSuccess,
+          eRedeemableFailuresReasons errorCode,bool failedToStart,bdRedeemCodeResult *pRedeemResult)
 
 {
   uint uVar1;
   bool bVar2;
   bdRedeemCodeGrantedCurrency *pbVar3;
-  char *pcVar4;
+  char *eventName;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
   
-  pcVar4 = "redemption_failed";
-  if (param_2) {
-    pcVar4 = "redemption_success";
+  eventName = "redemption_failed";
+  if (wasSuccess) {
+    eventName = "redemption_success";
   }
-  bVar2 = LUI_BeginEvent(LOCAL_CLIENT_0,pcVar4,LUI_luaVM);
+  bVar2 = LUI_BeginEvent(LOCAL_CLIENT_0,eventName,LUI_luaVM);
   if (bVar2) {
-    LUI_SetTableInt("controller",(longlong)param_1,LUI_luaVM);
-    LUI_SetTableInt("errorCode",(longlong)(int)param_3,LUI_luaVM);
-    LUI_SetTableBool("errorFailedToStart",param_4,LUI_luaVM);
-    if (param_3 == ALREADY_REDEEMED) {
+    LUI_SetTableInt("controller",(longlong)controllerIndex,LUI_luaVM);
+    LUI_SetTableInt("errorCode",(longlong)(int)errorCode,LUI_luaVM);
+    LUI_SetTableBool("errorFailedToStart",failedToStart,LUI_luaVM);
+    if (errorCode == ALREADY_REDEEMED) {
       LUI_SetTableBool("errorAlreadyRedeemed",true,LUI_luaVM);
       LUI_SetTableBool("errorCodeExpired",false,LUI_luaVM);
     }
     else {
       LUI_SetTableBool("errorAlreadyRedeemed",false,LUI_luaVM);
-      if (param_3 == CODE_EXPIRED) {
+      if (errorCode == CODE_EXPIRED) {
         LUI_SetTableBool("errorCodeExpired",true,LUI_luaVM);
       }
       else {
         LUI_SetTableBool("errorCodeExpired",false,LUI_luaVM);
-        if ((param_5 != (bdRedeemCodeResult *)0x0) && (param_2)) {
+        if ((pRedeemResult != (bdRedeemCodeResult *)0x0) && (wasSuccess)) {
           lua_createtable(LUI_luaVM,0,0);
-          uVar5 = 0;
-          if ((param_5->m_grantedCurrencies).m_size != 0) {
+          uVar4 = 0;
+          if ((pRedeemResult->m_grantedCurrencies).m_size != 0) {
             do {
               pbVar3 = bdFastArray<bdRedeemCodeGrantedCurrency>::operator[]
-                                 (&param_5->m_grantedCurrencies,uVar5);
+                                 (&pRedeemResult->m_grantedCurrencies,uVar4);
               uVar1 = pbVar3->m_currencyId;
               pbVar3 = bdFastArray<bdRedeemCodeGrantedCurrency>::operator[]
-                                 (&param_5->m_grantedCurrencies,uVar5);
-              uVar6 = pbVar3->m_balanceDelta;
+                                 (&pRedeemResult->m_grantedCurrencies,uVar4);
+              uVar5 = pbVar3->m_balanceDelta;
               if ((2 < uVar1 - 10) && (uVar1 != 0x14)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_redeemables.cpp"
                                    ,0xcd,ASSERT_TYPE_ASSERT,
                                    "(id == 11 || id == 12 || id == 20 || id == 10)","%s");
               }
-              uVar5 = uVar5 + 1;
-              LUI_BeginTable((ulonglong)uVar5,LUI_luaVM);
+              uVar4 = uVar4 + 1;
+              LUI_BeginTable((ulonglong)uVar4,LUI_luaVM);
               LUI_SetTableInt("itemID",(longlong)(int)uVar1,LUI_luaVM);
-              LUI_SetTableInt("amount",(longlong)(int)uVar6,LUI_luaVM);
+              LUI_SetTableInt("amount",(longlong)(int)uVar5,LUI_luaVM);
               LUI_EndTable(LUI_luaVM);
-            } while (uVar5 < (param_5->m_grantedCurrencies).m_size);
+            } while (uVar4 < (pRedeemResult->m_grantedCurrencies).m_size);
           }
           lua_setfield(LUI_luaVM,-2,"Currencies");
           lua_createtable(LUI_luaVM,0,0);
-          if ((param_5->m_grantedItems).m_size != 0) {
-            bVar2 = (param_5->m_grantedItems).m_size != 0;
-            uVar5 = 0;
+          if ((pRedeemResult->m_grantedItems).m_size != 0) {
+            bVar2 = (pRedeemResult->m_grantedItems).m_size != 0;
+            uVar4 = 0;
             do {
               bdHandleAssert(bVar2,"rangeCheck(i)",
                              "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                              ,"bdFastArray<class bdRedeemCodeGrantedItem>::operator []",0x50,
                              "bdFastArray<T>::operator[], rangecheck failed");
-              uVar1 = (param_5->m_grantedItems).m_data[uVar5].m_itemId;
-              bdHandleAssert(uVar5 < (param_5->m_grantedItems).m_size,"rangeCheck(i)",
+              uVar1 = (pRedeemResult->m_grantedItems).m_data[uVar4].m_itemId;
+              bdHandleAssert(uVar4 < (pRedeemResult->m_grantedItems).m_size,"rangeCheck(i)",
                              "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                              ,"bdFastArray<class bdRedeemCodeGrantedItem>::operator []",0x50,
                              "bdFastArray<T>::operator[], rangecheck failed");
-              uVar6 = uVar5 + 1;
-              uVar5 = (param_5->m_grantedItems).m_data[uVar5].m_itemQuantity;
-              LUI_BeginTable((ulonglong)uVar6,LUI_luaVM);
+              uVar5 = uVar4 + 1;
+              uVar4 = (pRedeemResult->m_grantedItems).m_data[uVar4].m_itemQuantity;
+              LUI_BeginTable((ulonglong)uVar5,LUI_luaVM);
               LUI_SetTableInt("itemID",(longlong)(int)uVar1,LUI_luaVM);
-              LUI_SetTableInt("newQuantity",(longlong)(int)uVar5,LUI_luaVM);
+              LUI_SetTableInt("newQuantity",(longlong)(int)uVar4,LUI_luaVM);
               LUI_SetTableBool("dupe",false,LUI_luaVM);
               LUI_EndTable(LUI_luaVM);
               bVar2 = true;
-              uVar5 = uVar6;
-            } while (uVar6 < (param_5->m_grantedItems).m_size);
+              uVar4 = uVar5;
+            } while (uVar5 < (pRedeemResult->m_grantedItems).m_size);
           }
           lua_setfield(LUI_luaVM,-2,"Items");
         }
@@ -377,104 +378,106 @@ Online_Redeemables::NotifyLuiRedemptionComplete
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Online_RedeemablesCallback(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl Online_RedeemablesCallback(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  uint uVar1;
-  int iVar2;
-  bdRedeemCodeResult *pbVar3;
+  uint quantity;
+  int iVar1;
+  bdRedeemCodeResult *pRedeemResult;
   bdRemoteTask *this;
-  bool bVar4;
-  bdLobbyErrorCode bVar5;
-  Online_Loot *pOVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  eRedeemableFailuresReasons eVar9;
+  bool bVar2;
+  bdLobbyErrorCode bVar3;
+  Online_Loot *pOVar4;
+  uint uVar5;
+  ulonglong uVar6;
+  eRedeemableFailuresReasons errorCode;
   
-  bVar4 = Sys_IsMainThread();
-  if (!bVar4) {
+  bVar2 = Sys_IsMainThread();
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_redeemables.cpp",0xed,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1 == (GenericTask *)0x0) {
+  if (pTask == (GenericTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_redeemables.cpp",0xee,
                        ASSERT_TYPE_ASSERT,"(pTask)","%s");
   }
-  if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+  if ((pTask->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_redeemables.cpp",0xef,
                        ASSERT_TYPE_ASSERT,"(pTask->m_remoteDemonwareTask)","%s");
   }
-  pbVar3 = param_1->m_appData;
-  if (pbVar3 != (bdRedeemCodeResult *)0x0) {
-    this = (param_1->m_remoteDemonwareTask).m_ptr;
-    uVar8 = 0;
-    eVar9 = ERROR_NONE;
-    param_1->m_appData = (void *)0x0;
-    bVar5 = bdRemoteTask::getErrorCode(this);
-    if (param_2 == TASKSTATE_SUCCESS) {
+  pRedeemResult = pTask->m_appData;
+  if (pRedeemResult != (bdRedeemCodeResult *)0x0) {
+    this = (pTask->m_remoteDemonwareTask).m_ptr;
+    uVar6 = 0;
+    errorCode = ERROR_NONE;
+    pTask->m_appData = (void *)0x0;
+    bVar3 = bdRemoteTask::getErrorCode(this);
+    if (taskState == TASKSTATE_SUCCESS) {
       Com_Printf(0x19,"Online_RedeemablesCallback SUCCESS! controller %d errorCode %d\n");
-      if ((pbVar3->m_grantedItems).m_size != 0) {
+      if ((pRedeemResult->m_grantedItems).m_size != 0) {
         do {
-          pOVar6 = Online_Loot::GetInstance();
-          uVar7 = (uint)uVar8;
-          bdHandleAssert(uVar7 < (pbVar3->m_grantedItems).m_size,"rangeCheck(i)",
+          pOVar4 = Online_Loot::GetInstance();
+          uVar5 = (uint)uVar6;
+          bdHandleAssert(uVar5 < (pRedeemResult->m_grantedItems).m_size,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                          ,"bdFastArray<class bdRedeemCodeGrantedItem>::operator []",0x50,
                          "bdFastArray<T>::operator[], rangecheck failed");
-          uVar1 = (pbVar3->m_grantedItems).m_data[uVar8].m_itemQuantity;
-          bdHandleAssert(uVar7 < (pbVar3->m_grantedItems).m_size,"rangeCheck(i)",
+          quantity = (pRedeemResult->m_grantedItems).m_data[uVar6].m_itemQuantity;
+          bdHandleAssert(uVar5 < (pRedeemResult->m_grantedItems).m_size,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                          ,"bdFastArray<class bdRedeemCodeGrantedItem>::operator []",0x50,
                          "bdFastArray<T>::operator[], rangecheck failed");
           Online_Loot::UpdateItemInInventory
-                    (pOVar6,param_1->m_controllerIndex,
-                     (pbVar3->m_grantedItems).m_data[uVar8].m_itemId,uVar1,true);
-          pOVar6 = Online_Loot::GetInstance();
-          bdHandleAssert(uVar7 < (pbVar3->m_grantedItems).m_size,"rangeCheck(i)",
+                    (pOVar4,pTask->m_controllerIndex,
+                     (pRedeemResult->m_grantedItems).m_data[uVar6].m_itemId,quantity,true);
+          pOVar4 = Online_Loot::GetInstance();
+          bdHandleAssert(uVar5 < (pRedeemResult->m_grantedItems).m_size,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                          ,"bdFastArray<class bdRedeemCodeGrantedItem>::operator []",0x50,
                          "bdFastArray<T>::operator[], rangecheck failed");
           Online_Loot::AddToLastLootDrops
-                    (pOVar6,param_1->m_controllerIndex,
-                     (pbVar3->m_grantedItems).m_data[uVar8].m_itemId);
-          uVar8 = (ulonglong)(uVar7 + 1);
-        } while (uVar7 + 1 < (pbVar3->m_grantedItems).m_size);
+                    (pOVar4,pTask->m_controllerIndex,
+                     (pRedeemResult->m_grantedItems).m_data[uVar6].m_itemId);
+          uVar6 = (ulonglong)(uVar5 + 1);
+        } while (uVar5 + 1 < (pRedeemResult->m_grantedItems).m_size);
       }
-      bVar4 = true;
+      bVar2 = true;
     }
     else {
       Com_PrintWarning(0x19,"Online_RedeemablesCallback FAILED! controller %d errorCode %d\n");
-      bVar4 = false;
+      bVar2 = false;
     }
-    if ((param_1->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
+    if ((pTask->m_remoteDemonwareTask).m_ptr == (bdRemoteTask *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_redeemables.cpp",
                          0x110,ASSERT_TYPE_ASSERT,"(pTask->m_remoteDemonwareTask)","%s");
     }
-    if (bVar5 == BD_REDEEMABLE_CODE_ALREADY_USED_BY_USER) {
-      eVar9 = ALREADY_REDEEMED;
+    if (bVar3 == BD_REDEEMABLE_CODE_ALREADY_USED_BY_USER) {
+      errorCode = ALREADY_REDEEMED;
     }
-    else if (bVar5 == BD_REDEEMABLE_CODE_EXPIRED) {
-      eVar9 = CODE_EXPIRED;
+    else if (bVar3 == BD_REDEEMABLE_CODE_EXPIRED) {
+      errorCode = CODE_EXPIRED;
     }
-    else if (bVar5 == BD_SERVICE_NOT_AVAILABLE) {
-      eVar9 = BACKEND_FAILURE;
+    else if (bVar3 == BD_SERVICE_NOT_AVAILABLE) {
+      errorCode = BACKEND_FAILURE;
       Com_PrintError(0x19,
                      "!!!!!!!!!!!!!!! Redeemable service FAILED with BD_SERVICE_NOT_AVAILABLE, verify it is set up on back end!!!!!!!!!!!!!!!!!!!!!!!!\n"
                     );
     }
     Online_Redeemables::NotifyLuiRedemptionComplete
-              (&Online_Redeemables::s_instance,param_1->m_controllerIndex,bVar4,eVar9,false,pbVar3);
-    if (pbVar3 == (bdRedeemCodeResult *)0x0) {
+              (&Online_Redeemables::s_instance,pTask->m_controllerIndex,bVar2,errorCode,false,
+               pRedeemResult);
+    if (pRedeemResult == (bdRedeemCodeResult *)0x0) {
       return;
     }
-    iVar2 = *(int *)(*(longlong *)&pbVar3->field_0x8 + 4);
+    iVar1 = *(int *)(*(longlong *)&pRedeemResult->field_0x8 + 4);
                     /* WARNING: Could not recover jumptable at 0x00014268b41d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*(code *)**(undefined8 **)(&pbVar3->field_0x8 + iVar2))(&pbVar3->field_0x8 + iVar2,1);
+    (*(code *)**(undefined8 **)(&pRedeemResult->field_0x8 + iVar1))
+              (&pRedeemResult->field_0x8 + iVar1,1);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -492,7 +495,7 @@ void __cdecl Online_RedeemablesCallback(GenericTask *param_1,eTaskManagerTaskSta
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __thiscall
-Online_Redeemables::RedeemCodeOpenDialog(Online_Redeemables *this,int param_1,char *param_2)
+Online_Redeemables::RedeemCodeOpenDialog(Online_Redeemables *this,int controllerIndex,char *code)
 
 {
   undefined1 *puVar1;
@@ -504,9 +507,9 @@ Online_Redeemables::RedeemCodeOpenDialog(Online_Redeemables *this,int param_1,ch
   bdRedeemCodeResult *pbVar7;
   DWServicesAccess *this_00;
   DWRedeemableCodes *this_01;
-  bdReference<bdRemoteTask> bVar8;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_02;
-  long64 lVar9;
+  long64 value;
   undefined1 auStackY_c8 [32];
   bdRedeemCodeResult *local_88;
   undefined8 local_80;
@@ -516,12 +519,12 @@ Online_Redeemables::RedeemCodeOpenDialog(Online_Redeemables *this,int param_1,ch
   
   local_80 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_2 == (char *)0x0) {
+  if (code == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_redeemables.cpp",0x12d,
                        ASSERT_TYPE_ASSERT,"(code)","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_redeemables.cpp",0x12e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -547,19 +550,19 @@ Online_Redeemables::RedeemCodeOpenDialog(Online_Redeemables *this,int param_1,ch
     if (!bVar5) {
       return false;
     }
-    LUI_SetTableInt("controller",(longlong)param_1,LUI_luaVM);
-    lVar9 = 8;
+    LUI_SetTableInt("controller",(longlong)controllerIndex,LUI_luaVM);
+    value = 8;
   }
   else {
     (this->m_redeemCodeRequest).m_appData = pbVar7;
-    (this->m_redeemCodeRequest).m_controllerIndex = param_1;
+    (this->m_redeemCodeRequest).m_controllerIndex = controllerIndex;
     this_00 = DWServicesAccess::GetInstance();
-    this_01 = DWServicesAccess::GetRedeemableCodes(this_00,param_1);
-    bVar8 = DWRedeemableCodes::redeemCode
-                      (this_01,(char *)&local_88,local_60,(bdRedeemCodeResult *)param_2);
+    this_01 = DWServicesAccess::GetRedeemableCodes(this_00,controllerIndex);
+    other = DWRedeemableCodes::redeemCode
+                      (this_01,(char *)&local_88,local_60,(bdRedeemCodeResult *)code);
     bdReference<bdRemoteTask>::operator=
               (&(this->m_redeemCodeRequest).m_remoteDemonwareTask,
-               (bdReference<bdRemoteTask> *)bVar8.m_ptr);
+               (bdReference<bdRemoteTask> *)other.m_ptr);
     if (local_88 != (bdRedeemCodeResult *)0x0) {
       LOCK();
       puVar1 = &local_88->field_0x8;
@@ -602,10 +605,10 @@ Online_Redeemables::RedeemCodeOpenDialog(Online_Redeemables *this,int param_1,ch
     if (!bVar5) {
       return false;
     }
-    LUI_SetTableInt("controller",(longlong)param_1,LUI_luaVM);
-    lVar9 = 7;
+    LUI_SetTableInt("controller",(longlong)controllerIndex,LUI_luaVM);
+    value = 7;
   }
-  LUI_SetTableInt("errorCode",lVar9,LUI_luaVM);
+  LUI_SetTableInt("errorCode",value,LUI_luaVM);
   LUI_SetTableBool("errorFailedToStart",true,LUI_luaVM);
   LUI_SetTableBool("errorAlreadyRedeemed",false,LUI_luaVM);
   LUI_SetTableBool("errorCodeExpired",false,LUI_luaVM);
@@ -623,7 +626,8 @@ Online_Redeemables::RedeemCodeOpenDialog(Online_Redeemables *this,int param_1,ch
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __thiscall
-Online_Redeemables::RedeemPayload(Online_Redeemables *this,int param_1,char *param_2,char *param_3)
+Online_Redeemables::RedeemPayload
+          (Online_Redeemables *this,int controllerIndex,char *payload,char *payloadSignature)
 
 {
   undefined1 *puVar1;
@@ -635,9 +639,9 @@ Online_Redeemables::RedeemPayload(Online_Redeemables *this,int param_1,char *par
   bdRedeemCodeResult *pbVar7;
   DWServicesAccess *this_00;
   DWRedeemableCodes *this_01;
-  bdReference<bdRemoteTask> bVar8;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_02;
-  long64 lVar9;
+  long64 value;
   undefined1 auStackY_d8 [32];
   bdRedeemCodeResult *local_98;
   undefined8 local_90;
@@ -647,18 +651,18 @@ Online_Redeemables::RedeemPayload(Online_Redeemables *this,int param_1,char *par
   
   local_90 = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_redeemables.cpp",0x160,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_2 == (char *)0x0) {
+  if (payload == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_redeemables.cpp",0x161,
                        ASSERT_TYPE_ASSERT,"(payload)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (payloadSignature == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_redeemables.cpp",0x162,
                        ASSERT_TYPE_ASSERT,"(payloadSignature)","%s");
@@ -681,19 +685,20 @@ Online_Redeemables::RedeemPayload(Online_Redeemables *this,int param_1,char *par
     if (!bVar5) {
       return false;
     }
-    LUI_SetTableInt("controller",(longlong)param_1,LUI_luaVM);
-    lVar9 = 8;
+    LUI_SetTableInt("controller",(longlong)controllerIndex,LUI_luaVM);
+    value = 8;
   }
   else {
     (this->m_redeemPayloadRequest).m_appData = pbVar7;
-    (this->m_redeemPayloadRequest).m_controllerIndex = param_1;
+    (this->m_redeemPayloadRequest).m_controllerIndex = controllerIndex;
     this_00 = DWServicesAccess::GetInstance();
-    this_01 = DWServicesAccess::GetRedeemableCodes(this_00,param_1);
-    bVar8 = DWRedeemableCodes::redeemPayload
-                      (this_01,(char *)&local_98,local_70,param_2,(bdRedeemCodeResult *)param_3);
+    this_01 = DWServicesAccess::GetRedeemableCodes(this_00,controllerIndex);
+    other = DWRedeemableCodes::redeemPayload
+                      (this_01,(char *)&local_98,local_70,payload,
+                       (bdRedeemCodeResult *)payloadSignature);
     bdReference<bdRemoteTask>::operator=
               (&(this->m_redeemPayloadRequest).m_remoteDemonwareTask,
-               (bdReference<bdRemoteTask> *)bVar8.m_ptr);
+               (bdReference<bdRemoteTask> *)other.m_ptr);
     if (local_98 != (bdRedeemCodeResult *)0x0) {
       LOCK();
       puVar1 = &local_98->field_0x8;
@@ -735,10 +740,10 @@ Online_Redeemables::RedeemPayload(Online_Redeemables *this,int param_1,char *par
     if (!bVar5) {
       return false;
     }
-    LUI_SetTableInt("controller",(longlong)param_1,LUI_luaVM);
-    lVar9 = 7;
+    LUI_SetTableInt("controller",(longlong)controllerIndex,LUI_luaVM);
+    value = 7;
   }
-  LUI_SetTableInt("errorCode",lVar9,LUI_luaVM);
+  LUI_SetTableInt("errorCode",value,LUI_luaVM);
   LUI_SetTableBool("errorFailedToStart",true,LUI_luaVM);
   LUI_SetTableBool("errorAlreadyRedeemed",false,LUI_luaVM);
   LUI_SetTableBool("errorCodeExpired",false,LUI_luaVM);

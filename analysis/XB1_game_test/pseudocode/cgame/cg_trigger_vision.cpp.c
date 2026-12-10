@@ -64,7 +64,7 @@ void __cdecl CG_ShutdownClientSideTriggersVision(void)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl CG_StartClientSideTriggerVision(LocalClientNum_t param_1)
+void __cdecl CG_StartClientSideTriggerVision(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
@@ -72,7 +72,7 @@ void __cdecl CG_StartClientSideTriggerVision(LocalClientNum_t param_1)
   memset(g_fogVisionSet,0,45000);
   memset(s_fogVisionSetNames,0,0x2400);
   s_fogVisionSetNameCount = '\0';
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   (pcVar1->cvsData).archived.prevTrigA = 0x4000;
   (pcVar1->cvsData).archived.prevTrigB = 0x4000;
   return;
@@ -115,25 +115,25 @@ void __cdecl CG_StartClientSideTriggerVision(LocalClientNum_t param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl CG_StartClientSideTriggersVisionTrigger(uint param_1)
+void __cdecl CG_StartClientSideTriggersVisionTrigger(uint triggerIter)
 
 {
   short sVar1;
   uchar uVar2;
   byte bVar3;
   int iVar4;
-  char *pcVar5;
-  XAssetHeader XVar6;
+  char *src;
+  XAssetHeader XVar5;
+  ulonglong uVar6;
   ulonglong uVar7;
-  ulonglong uVar8;
-  int iVar9;
+  int iVar8;
   undefined1 auStackY_b8 [32];
   char *local_88 [2];
   char local_78 [64];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_b8;
-  sVar1 = ((cm.mapEnts)->clientTrigger).visionSetTriggers[param_1];
+  sVar1 = ((cm.mapEnts)->clientTrigger).visionSetTriggers[triggerIter];
   if (sVar1 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_vision.cpp",0x9c,
@@ -142,13 +142,13 @@ void __cdecl CG_StartClientSideTriggersVisionTrigger(uint param_1)
   if (g_numActiveFogSets < 5000) {
     local_88[0] = ((cm.mapEnts)->clientTrigger).triggerString + sVar1;
     Com_BeginParseSession("clienttrigger");
-    iVar9 = 0;
+    iVar8 = 0;
     do {
-      pcVar5 = Com_Parse(local_88);
-      if (*pcVar5 == '\0') break;
-      uVar8 = (ulonglong)g_numActiveFogSets;
+      src = Com_Parse(local_88);
+      if (*src == '\0') break;
+      uVar7 = (ulonglong)g_numActiveFogSets;
       Com_sprintf(local_78,0x40,"vision/%s.vision");
-      XVar6 = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,local_78,1);
+      XVar5 = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,local_78,1);
       iVar4 = DB_IsXAssetDefault(ASSET_TYPE_RAWFILE,local_78);
       uVar2 = s_fogVisionSetNameCount;
       if (iVar4 != 0) {
@@ -164,17 +164,17 @@ void __cdecl CG_StartClientSideTriggersVisionTrigger(uint param_1)
       bVar3 = 0;
       if (s_fogVisionSetNameCount != '\0') {
         do {
-          if (s_fogVisionSetNames[bVar3].assetHeader.physicsLibrary == XVar6.physicsLibrary)
+          if (s_fogVisionSetNames[bVar3].assetHeader.physicsLibrary == XVar5.physicsLibrary)
           goto LAB_141d6457a;
           bVar3 = bVar3 + 1;
         } while (bVar3 < s_fogVisionSetNameCount);
       }
       bVar3 = 0x80;
 LAB_141d6457a:
-      g_fogVisionSet[uVar8].visionSets[g_fogVisionSet[uVar8].numVisionSets] = bVar3;
-      bVar3 = g_fogVisionSet[uVar8].numVisionSets;
-      if (g_fogVisionSet[uVar8].visionSets[bVar3] == 0x80) {
-        if (*pcVar5 == '\0') {
+      g_fogVisionSet[uVar7].visionSets[g_fogVisionSet[uVar7].numVisionSets] = bVar3;
+      bVar3 = g_fogVisionSet[uVar7].numVisionSets;
+      if (g_fogVisionSet[uVar7].visionSets[bVar3] == 0x80) {
+        if (*src == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_vision.cpp",
                              0x6a,ASSERT_TYPE_ASSERT,"(name && name[0])","%s");
@@ -186,19 +186,19 @@ LAB_141d6457a:
                              "(s_fogVisionSetNameCount < VISION_SET_NAME_MAX)","%s");
         }
         Com_DPrintf(0xe,"s_fogVisionSetNames[%3d] = %s\n");
-        uVar7 = (ulonglong)s_fogVisionSetNameCount;
-        s_fogVisionSetNames[uVar7].assetHeader = XVar6;
-        Core_strcpy(s_fogVisionSetNames[uVar7].name,0x40,pcVar5);
+        uVar6 = (ulonglong)s_fogVisionSetNameCount;
+        s_fogVisionSetNames[uVar6].assetHeader = XVar5;
+        Core_strcpy(s_fogVisionSetNames[uVar6].name,0x40,src);
         uVar2 = s_fogVisionSetNameCount + '\x01';
-        g_fogVisionSet[uVar8].visionSets[g_fogVisionSet[uVar8].numVisionSets] =
+        g_fogVisionSet[uVar7].visionSets[g_fogVisionSet[uVar7].numVisionSets] =
              s_fogVisionSetNameCount;
         s_fogVisionSetNameCount = uVar2;
-        bVar3 = g_fogVisionSet[uVar8].numVisionSets;
+        bVar3 = g_fogVisionSet[uVar7].numVisionSets;
       }
-      iVar9 = iVar9 + 1;
-      g_fogVisionSet[uVar8].numVisionSets = bVar3 + 1;
-    } while (iVar9 < 8);
-    g_triggerFogSetIndex[param_1] = g_numActiveFogSets;
+      iVar8 = iVar8 + 1;
+      g_fogVisionSet[uVar7].numVisionSets = bVar3 + 1;
+    } while (iVar8 < 8);
+    g_triggerFogSetIndex[triggerIter] = g_numActiveFogSets;
     g_numActiveFogSets = g_numActiveFogSets + 1;
 LAB_141d646a9:
     Com_EndParseSession();
@@ -254,7 +254,7 @@ LAB_141d646a9:
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl CG_TriggerSetVision(LocalClientNum_t param_1,int param_2,int param_3)
+void __cdecl CG_TriggerSetVision(LocalClientNum_t localClientNum,int trigA,int trigB)
 
 {
   byte bVar1;
@@ -263,13 +263,13 @@ void __cdecl CG_TriggerSetVision(LocalClientNum_t param_1,int param_2,int param_
   int iVar4;
   cg_t *pcVar5;
   
-  if (0x3fff < (uint)param_2) {
+  if (0x3fff < (uint)trigA) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_vision.cpp",0xe9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( trigA ) < (unsigned)( (16*1024) )",
                        "trigA doesn\'t index MAX_CLIENT_TRIGGERS\n\t%i not in [0, %i)");
   }
-  if (((cm.mapEnts)->clientTrigger).trigger.count <= (uint)param_2) {
+  if (((cm.mapEnts)->clientTrigger).trigger.count <= (uint)trigA) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_vision.cpp",0xea,
                        ASSERT_TYPE_ASSERT,
@@ -278,13 +278,13 @@ void __cdecl CG_TriggerSetVision(LocalClientNum_t param_1,int param_2,int param_
                        "trigA doesn\'t index cm.mapEnts->clientTrigger.trigger.count\n\t%i not in [0, %i)"
                       );
   }
-  if (0x3fff < (uint)param_3) {
+  if (0x3fff < (uint)trigB) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_vision.cpp",0xeb,
                        ASSERT_TYPE_ASSERT,"(unsigned)( trigB ) < (unsigned)( (16*1024) )",
                        "trigB doesn\'t index MAX_CLIENT_TRIGGERS\n\t%i not in [0, %i)");
   }
-  if (((cm.mapEnts)->clientTrigger).trigger.count <= (uint)param_3) {
+  if (((cm.mapEnts)->clientTrigger).trigger.count <= (uint)trigB) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_vision.cpp",0xec,
                        ASSERT_TYPE_ASSERT,
@@ -293,15 +293,15 @@ void __cdecl CG_TriggerSetVision(LocalClientNum_t param_1,int param_2,int param_
                        "trigB doesn\'t index cm.mapEnts->clientTrigger.trigger.count\n\t%i not in [0, %i)"
                       );
   }
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  uVar2 = g_triggerFogSetIndex[param_3];
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+  uVar2 = g_triggerFogSetIndex[trigB];
   iVar4 = 0;
-  if ((g_fogVisionSet[g_triggerFogSetIndex[param_2]].numVisionSets != 0) &&
+  if ((g_fogVisionSet[g_triggerFogSetIndex[trigA]].numVisionSets != 0) &&
      (iVar3 = (pcVar5->cvsData).archived.stagedVisionStateTo,
-     iVar3 < (int)(uint)g_fogVisionSet[g_triggerFogSetIndex[param_2]].numVisionSets)) {
+     iVar3 < (int)(uint)g_fogVisionSet[g_triggerFogSetIndex[trigA]].numVisionSets)) {
     iVar4 = iVar3;
   }
-  bVar1 = g_fogVisionSet[g_triggerFogSetIndex[param_2]].visionSets[iVar4];
+  bVar1 = g_fogVisionSet[g_triggerFogSetIndex[trigA]].visionSets[iVar4];
   if (s_fogVisionSetNameCount <= bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_vision.cpp",0xfb,
@@ -361,23 +361,25 @@ void __cdecl CG_TriggerSetVision(LocalClientNum_t param_1,int param_2,int param_
 
 void __cdecl
 CG_TriggersVisionBlend
-          (ClientVisionSetData *param_1,int param_2,int param_3,int param_4,bool param_5)
+          (ClientVisionSetData *cvsData,int forward,int duration,int clientTime,
+          bool playerTeleported)
 
 {
   int iVar1;
-  int iVar2;
+  int duration_00;
   
-  iVar2 = 0;
-  if (!param_5) {
-    iVar2 = param_3;
+  duration_00 = 0;
+  if (!playerTeleported) {
+    duration_00 = duration;
   }
-  iVar1 = CG_VisionSetIsBlending(param_1,VISIONSET_BLENDTYPE_CT_DELAY,param_4);
+  iVar1 = CG_VisionSetIsBlending(cvsData,VISIONSET_BLENDTYPE_CT_DELAY,clientTime);
   if (iVar1 == 0) {
     CG_VisionSetRegisterBlendStart
-              (param_1,VISIONSET_BLENDTYPE_CT_DELAY,param_4,iVar2,param_2,VISIONSETLERP_SMOOTH);
+              (cvsData,VISIONSET_BLENDTYPE_CT_DELAY,clientTime,duration_00,forward,
+               VISIONSETLERP_SMOOTH);
   }
   else {
-    CG_VisionSetReverseBlend(param_1,VISIONSET_BLENDTYPE_CT_DELAY,param_4,iVar2);
+    CG_VisionSetReverseBlend(cvsData,VISIONSET_BLENDTYPE_CT_DELAY,clientTime,duration_00);
   }
   return;
 }
@@ -420,84 +422,87 @@ CG_TriggersVisionBlend
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 void __cdecl
-CG_TriggerUpdateVision(LocalClientNum_t param_1,uint param_2,uint param_3,vec3_t *param_4)
+CG_TriggerUpdateVision
+          (LocalClientNum_t localClientNum,uint visionBlendTrigger,uint visionTrigger,
+          vec3_t *viewPos)
 
 {
   uint uVar1;
   float *pfVar2;
   undefined1 auVar3 [16];
-  uint uVar4;
-  cg_t *pcVar5;
-  int iVar6;
+  uint trigA;
+  cg_t *pcVar4;
+  int iVar5;
+  float fVar6;
   float fVar7;
-  float fVar8;
   uint local_res18 [2];
   uint local_38;
   float local_34 [7];
   
   local_res18[0] = 0x4000;
   local_38 = 0x4000;
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  if ((param_3 == 0x4000) && (pcVar5->playerTeleported != false)) {
-    CG_VisionSetSetBlendOff(&pcVar5->cvsData,VISIONSET_BLENDTYPE_CT_DELAY);
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  if ((visionTrigger == 0x4000) && (pcVar4->playerTeleported != false)) {
+    CG_VisionSetSetBlendOff(&pcVar4->cvsData,VISIONSET_BLENDTYPE_CT_DELAY);
     goto LAB_141d64fe3;
   }
-  if (param_2 != 0x4000) {
-    fVar8 = 0.0;
+  if (visionBlendTrigger != 0x4000) {
+    fVar7 = 0.0;
     local_34[0] = 0.0;
-    CG_TriggerLerpTriggers(param_1,param_2,param_4,local_res18,&local_38,local_34);
-    CG_VisionSetSetBlendPush(&pcVar5->cvsData,VISIONSET_BLENDTYPE_CT_BLEND,local_34[0]);
-    CG_TriggerSetVision(param_1,local_res18[0],local_38);
-    if ((pcVar5->cvsData).archived.prevTrigA != 0x4000) goto LAB_141d64db6;
+    CG_TriggerLerpTriggers(localClientNum,visionBlendTrigger,viewPos,local_res18,&local_38,local_34)
+    ;
+    CG_VisionSetSetBlendPush(&pcVar4->cvsData,VISIONSET_BLENDTYPE_CT_BLEND,local_34[0]);
+    CG_TriggerSetVision(localClientNum,local_res18[0],local_38);
+    if ((pcVar4->cvsData).archived.prevTrigA != 0x4000) goto LAB_141d64db6;
     pfVar2 = ((cm.mapEnts)->clientTrigger).scriptDelay;
-    fVar7 = pfVar2[local_res18[0]];
-    if (fVar7 == fVar8) {
+    fVar6 = pfVar2[local_res18[0]];
+    if (fVar6 == fVar7) {
 LAB_141d64d63:
-      fVar7 = pfVar2[local_38];
-      if (fVar7 == fVar8) {
-        iVar6 = 0;
+      fVar6 = pfVar2[local_38];
+      if (fVar6 == fVar7) {
+        iVar5 = 0;
       }
       else {
 LAB_141d64d6e:
-        auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar7 * 1000.0 + 0.5)),1);
-        iVar6 = (int)auVar3._0_4_;
+        auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar6 * 1000.0 + 0.5)),1);
+        iVar5 = (int)auVar3._0_4_;
       }
     }
     else {
-      if (pfVar2[local_38] == fVar8) {
-        if (fVar7 == fVar8) goto LAB_141d64d63;
+      if (pfVar2[local_38] == fVar7) {
+        if (fVar6 == fVar7) goto LAB_141d64d63;
         goto LAB_141d64d6e;
       }
-      auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar7 * 500.0 * pfVar2[local_38] + 0.5)),1);
-      iVar6 = (int)auVar3._0_4_;
+      auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar6 * 500.0 * pfVar2[local_38] + 0.5)),1);
+      iVar5 = (int)auVar3._0_4_;
     }
-    CG_TriggersVisionBlend(&pcVar5->cvsData,1,iVar6,pcVar5->time,pcVar5->playerTeleported);
+    CG_TriggersVisionBlend(&pcVar4->cvsData,1,iVar5,pcVar4->time,pcVar4->playerTeleported);
 LAB_141d64db6:
-    (pcVar5->cvsData).archived.prevTrigA = local_res18[0];
-    (pcVar5->cvsData).archived.prevTrigB = local_38;
+    (pcVar4->cvsData).archived.prevTrigA = local_res18[0];
+    (pcVar4->cvsData).archived.prevTrigB = local_38;
     return;
   }
-  if (param_3 != 0x4000) {
-    if (0x3fff < param_3) {
+  if (visionTrigger != 0x4000) {
+    if (0x3fff < visionTrigger) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_trigger_vision.cpp",0x16a,
                          ASSERT_TYPE_ASSERT,"(unsigned)( visionTrigger ) < (unsigned)( (16*1024) )",
                          "visionTrigger doesn\'t index MAX_CLIENT_TRIGGERS\n\t%i not in [0, %i)");
     }
-    if (param_3 < ((cm.mapEnts)->clientTrigger).trigger.count) {
-      CG_TriggerSetVision(param_1,param_3,param_3);
-      if ((pcVar5->cvsData).archived.prevTrigA == 0x4000) {
+    if (visionTrigger < ((cm.mapEnts)->clientTrigger).trigger.count) {
+      CG_TriggerSetVision(localClientNum,visionTrigger,visionTrigger);
+      if ((pcVar4->cvsData).archived.prevTrigA == 0x4000) {
         auVar3 = vroundss_avx(ZEXT816(0),
-                              ZEXT416((uint)(((cm.mapEnts)->clientTrigger).scriptDelay[param_3] *
-                                             1000.0 + 0.5)),1);
-        iVar6 = 0;
-        if (pcVar5->playerTeleported == false) {
-          iVar6 = (int)auVar3._0_4_;
+                              ZEXT416((uint)(((cm.mapEnts)->clientTrigger).scriptDelay
+                                             [visionTrigger] * 1000.0 + 0.5)),1);
+        iVar5 = 0;
+        if (pcVar4->playerTeleported == false) {
+          iVar5 = (int)auVar3._0_4_;
         }
-        CG_TriggersVisionBlend(&pcVar5->cvsData,1,iVar6,pcVar5->time,pcVar5->playerTeleported);
+        CG_TriggersVisionBlend(&pcVar4->cvsData,1,iVar5,pcVar4->time,pcVar4->playerTeleported);
       }
-      (pcVar5->cvsData).archived.prevTrigA = param_3;
-      (pcVar5->cvsData).archived.prevTrigB = param_3;
+      (pcVar4->cvsData).archived.prevTrigA = visionTrigger;
+      (pcVar4->cvsData).archived.prevTrigB = visionTrigger;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -508,45 +513,45 @@ LAB_141d64db6:
                        "visionTrigger doesn\'t index cm.mapEnts->clientTrigger.trigger.count\n\t%i not in [0, %i)"
                       );
   }
-  uVar4 = (pcVar5->cvsData).archived.prevTrigA;
-  if ((uVar4 != 0x4000) && (uVar1 = (pcVar5->cvsData).archived.prevTrigB, uVar1 != 0x4000)) {
-    CG_TriggerSetVision(param_1,uVar4,uVar1);
-    uVar4 = (pcVar5->cvsData).archived.prevTrigA;
+  trigA = (pcVar4->cvsData).archived.prevTrigA;
+  if ((trigA != 0x4000) && (uVar1 = (pcVar4->cvsData).archived.prevTrigB, uVar1 != 0x4000)) {
+    CG_TriggerSetVision(localClientNum,trigA,uVar1);
+    trigA = (pcVar4->cvsData).archived.prevTrigA;
   }
-  if (uVar4 == 0x4000) goto LAB_141d64fe3;
-  uVar1 = (pcVar5->cvsData).archived.prevTrigB;
+  if (trigA == 0x4000) goto LAB_141d64fe3;
+  uVar1 = (pcVar4->cvsData).archived.prevTrigB;
   pfVar2 = ((cm.mapEnts)->clientTrigger).scriptDelay;
-  if (uVar4 == uVar1) {
-    fVar8 = pfVar2[uVar4] * 1000.0;
+  if (trigA == uVar1) {
+    fVar7 = pfVar2[trigA] * 1000.0;
 LAB_141d64f74:
-    auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar8 + 0.5)),1);
-    iVar6 = (int)auVar3._0_4_;
+    auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar7 + 0.5)),1);
+    iVar5 = (int)auVar3._0_4_;
   }
   else {
-    fVar8 = pfVar2[uVar4];
-    if (fVar8 != 0.0) {
+    fVar7 = pfVar2[trigA];
+    if (fVar7 != 0.0) {
       if (pfVar2[uVar1] == 0.0) {
-        if (fVar8 == 0.0) goto LAB_141d64f92;
+        if (fVar7 == 0.0) goto LAB_141d64f92;
         goto LAB_141d64f9e;
       }
-      fVar8 = fVar8 * 500.0 * pfVar2[uVar1];
+      fVar7 = fVar7 * 500.0 * pfVar2[uVar1];
       goto LAB_141d64f74;
     }
 LAB_141d64f92:
-    fVar8 = pfVar2[uVar1];
-    if (fVar8 == 0.0) {
-      iVar6 = 0;
+    fVar7 = pfVar2[uVar1];
+    if (fVar7 == 0.0) {
+      iVar5 = 0;
     }
     else {
 LAB_141d64f9e:
-      auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar8 * 1000.0 + 0.5)),1);
-      iVar6 = (int)auVar3._0_4_;
+      auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar7 * 1000.0 + 0.5)),1);
+      iVar5 = (int)auVar3._0_4_;
     }
   }
-  CG_TriggersVisionBlend(&pcVar5->cvsData,0,iVar6,pcVar5->time,pcVar5->playerTeleported);
+  CG_TriggersVisionBlend(&pcVar4->cvsData,0,iVar5,pcVar4->time,pcVar4->playerTeleported);
 LAB_141d64fe3:
-  (pcVar5->cvsData).archived.prevTrigB = 0x4000;
-  (pcVar5->cvsData).archived.prevTrigA = 0x4000;
+  (pcVar4->cvsData).archived.prevTrigB = 0x4000;
+  (pcVar4->cvsData).archived.prevTrigA = 0x4000;
   return;
 }
 

@@ -68,14 +68,14 @@ RB_GetHalfVelocityRt(R_RT_ColorHandle *__return_storage_ptr__,GfxViewInfo *param
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl RB_DestroyHalfVelocityRt(GfxCmdBufContext *param_1)
+void __cdecl RB_DestroyHalfVelocityRt(GfxCmdBufContext *gfxContext)
 
 {
   GfxCmdBufContext local_38;
   R_RT_ColorHandle local_28;
   
-  local_38.source = param_1->source;
-  local_38.state = param_1->state;
+  local_38.source = gfxContext->source;
+  local_38.state = gfxContext->state;
   local_28._2_6_ = s_halfVelocityRt[0]._2_6_;
   local_28._0_2_ = s_halfVelocityRt[0]._0_2_;
   local_28._8_4_ = s_halfVelocityRt[0]._8_4_;
@@ -89,8 +89,8 @@ void __cdecl RB_DestroyHalfVelocityRt(GfxCmdBufContext *param_1)
   local_28._16_8_ = s_halfVelocityRt[1]._16_8_;
   local_28._24_8_ = s_halfVelocityRt[1]._24_8_;
   s_halfVelocityRt[0]._16_16_ = (undefined1  [16])0x0;
-  local_38.source = param_1->source;
-  local_38.state = param_1->state;
+  local_38.source = gfxContext->source;
+  local_38.state = gfxContext->state;
   s_halfVelocityRt[0]._0_2_ = 0;
   s_halfVelocityRt[0]._8_4_ = 0;
   R_RT_Destroy(&local_38,&local_28);
@@ -225,9 +225,9 @@ void __cdecl R_ShutdownVelocity(void)
 
 void __cdecl
 R_CompositeStaticVelocity_Internal
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,R_RT_ColorHandle *param_3,
-          R_RT_ColorHandle *param_4,R_RT_ColorHandle *param_5,R_RT_ColorHandle *param_6,
-          R_RT_ColorHandle *param_7,bool param_8)
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,R_RT_ColorHandle *srcVelocity,
+          R_RT_ColorHandle *srcFloatzFull,R_RT_ColorHandle *srcPackedStencil,
+          R_RT_ColorHandle *dstVelocityAA,R_RT_ColorHandle *dstVelocityMBlur,bool vrsInlineResolve)
 
 {
   uint *puVar1;
@@ -249,8 +249,8 @@ R_CompositeStaticVelocity_Internal
   longlong lVar17;
   uint uVar18;
   longlong lVar19;
-  ComputeCmdBufState *pCVar20;
-  R_RT_Image *pRVar21;
+  ComputeCmdBufState *state;
+  R_RT_Image *pRVar20;
   undefined1 auStackY_1c8 [32];
   GfxTexture *local_180;
   R_RT_Image *local_178;
@@ -288,23 +288,23 @@ R_CompositeStaticVelocity_Internal
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  local_168 = (GfxTexture *)param_5;
-  local_180 = (GfxTexture *)param_6;
-  local_170 = param_1;
-  local_158 = (R_RT_Handle *)param_4;
-  pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
-  pRVar14 = R_RT_Handle::GetSurface((R_RT_Handle *)param_5);
-  pRVar15 = R_RT_Handle::GetSurface((R_RT_Handle *)param_6);
-  if (*(short *)param_7 == 0) {
-    pRVar21 = (R_RT_Image *)0x0;
+  local_168 = (GfxTexture *)srcPackedStencil;
+  local_180 = (GfxTexture *)dstVelocityAA;
+  local_170 = computeState;
+  local_158 = (R_RT_Handle *)srcFloatzFull;
+  pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)srcVelocity);
+  pRVar14 = R_RT_Handle::GetSurface((R_RT_Handle *)srcPackedStencil);
+  pRVar15 = R_RT_Handle::GetSurface((R_RT_Handle *)dstVelocityAA);
+  if (*(short *)dstVelocityMBlur == 0) {
+    pRVar20 = (R_RT_Image *)0x0;
   }
   else {
-    pRVar16 = R_RT_Handle::GetSurface((R_RT_Handle *)param_7);
-    pRVar21 = &pRVar16->m_image;
+    pRVar16 = R_RT_Handle::GetSurface((R_RT_Handle *)dstVelocityMBlur);
+    pRVar20 = &pRVar16->m_image;
   }
   uVar11 = (uint)(pRVar15->m_image).m_base.width;
   uVar12 = (uint)(pRVar15->m_image).m_base.height;
-  local_178 = pRVar21;
+  local_178 = pRVar20;
   if ((pRVar13 == (R_RT_Surface *)&DAT_fffffffffffffff0) ||
      (pRVar14 == (R_RT_Surface *)&DAT_fffffffffffffff0)) {
                     /* WARNING: Subroutine does not return */
@@ -312,8 +312,10 @@ R_CompositeStaticVelocity_Internal
                        ASSERT_TYPE_ASSERT,
                        "(dstVelocityAAImage && srcVelocityImage && srcStencilImage)","%s");
   }
-  if (((uint)(pRVar13->m_image).m_base.width * (param_8 + 1) < (param_2->sceneViewport).width) ||
-     ((uint)(pRVar13->m_image).m_base.height * (param_8 + 1) < (param_2->sceneViewport).height)) {
+  if (((uint)(pRVar13->m_image).m_base.width * (vrsInlineResolve + 1) <
+       (viewInfo->sceneViewport).width) ||
+     ((uint)(pRVar13->m_image).m_base.height * (vrsInlineResolve + 1) <
+      (viewInfo->sceneViewport).height)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_velocity.cpp",0x67,
                        ASSERT_TYPE_ASSERT,
@@ -329,31 +331,31 @@ R_CompositeStaticVelocity_Internal
   }
   pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)local_168);
   local_78 = R_Texture_GetResident((pRVar13->m_image).m_base.textureId);
-  pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
+  pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)srcVelocity);
   local_70 = R_Texture_GetResident((pRVar13->m_image).m_base.textureId);
   pRVar13 = R_RT_Handle::GetSurface(local_158);
   local_68 = R_Texture_GetResident((pRVar13->m_image).m_base.textureId);
   pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)local_180);
   local_168 = R_Texture_GetResident((pRVar13->m_image).m_base.textureId);
-  if (*(short *)param_7 == 0) {
+  if (*(short *)dstVelocityMBlur == 0) {
     local_160 = (GfxTexture *)0x0;
   }
   else {
-    pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)param_7);
+    pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)dstVelocityMBlur);
     local_160 = R_Texture_GetResident((pRVar13->m_image).m_base.textureId);
   }
-  pCVar20 = local_170;
+  state = local_170;
   R_SetComputeTextures(local_170,0,3,&local_78);
-  if (param_8) {
-    pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
+  if (vrsInlineResolve) {
+    pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)srcVelocity);
     local_180 = R_Texture_GetResident(*(GfxTextureId *)((longlong)&pRVar13->field19_0x438 + 0x10));
-    R_SetComputeTextures(pCVar20,3,1,&local_180);
+    R_SetComputeTextures(state,3,1,&local_180);
   }
-  R_SetComputeRWTextures(pCVar20,0,(pRVar21 != (R_RT_Image *)0x0) + 1,&local_168);
-  vVar2 = (param_2->curToPrevPixelMatrix).m.m[0];
-  vVar3 = (param_2->curToPrevPixelMatrix).m.m[3];
-  vVar4 = (param_2->curToPrevPixelMatrix).m.m[1];
-  vVar5 = (param_2->curToPrevPixelMatrix).m.m[2];
+  R_SetComputeRWTextures(state,0,(pRVar20 != (R_RT_Image *)0x0) + 1,&local_168);
+  vVar2 = (viewInfo->curToPrevPixelMatrix).m.m[0];
+  vVar3 = (viewInfo->curToPrevPixelMatrix).m.m[3];
+  vVar4 = (viewInfo->curToPrevPixelMatrix).m.m[1];
+  vVar5 = (viewInfo->curToPrevPixelMatrix).m.m[2];
   auVar7 = vshufps_avx((undefined1  [16])vVar5,(undefined1  [16])vVar3,0x44);
   auVar8 = vshufps_avx((undefined1  [16])vVar5,(undefined1  [16])vVar3,0xee);
   auVar9 = vshufps_avx((undefined1  [16])vVar2,(undefined1  [16])vVar4,0x44);
@@ -361,28 +363,28 @@ R_CompositeStaticVelocity_Internal
   local_138 = vshufps_avx(auVar9,auVar7,0xdd);
   auVar7 = vshufps_avx((undefined1  [16])vVar2,(undefined1  [16])vVar4,0xee);
   local_118 = vshufps_avx(auVar7,auVar8,0xdd);
-  local_c8 = *(undefined8 *)((longlong)&param_2->field0_0x0 + 0x140);
-  uStack_c0 = *(undefined8 *)((longlong)&param_2->field0_0x0 + 0x148);
-  local_b8 = (float)(param_2->sceneViewport).width;
-  local_b4 = (float)(param_2->sceneViewport).height;
+  local_c8 = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x140);
+  uStack_c0 = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x148);
+  local_b8 = (float)(viewInfo->sceneViewport).width;
+  local_b4 = (float)(viewInfo->sceneViewport).height;
   local_128 = vshufps_avx(auVar7,auVar8,0x88);
   local_b0 = 1.0 / local_b8;
   local_ac = 1.0 / local_b4;
   local_a8 = (float)uVar11;
   local_a4 = (float)uVar12;
   local_a0 = 1.0 / local_a8;
-  local_98 = (param_2->motionBlur).velocityScale;
+  local_98 = (viewInfo->motionBlur).velocityScale;
   local_9c = 1.0 / local_a4;
-  local_94 = (param_2->motionBlur).velocityScaleViewModel;
-  local_90 = (param_2->motionBlur).velocityFpsCompensationScale;
+  local_94 = (viewInfo->motionBlur).velocityScaleViewModel;
+  local_90 = (viewInfo->motionBlur).velocityFpsCompensationScale;
   local_108 = local_148;
   local_f8 = local_138;
   local_e8 = local_128;
   local_d8 = local_118;
-  if (param_8) {
+  if (vrsInlineResolve) {
     uVar18 = 0;
     lVar19 = 0;
-    uVar6 = ((param_2->input).data)->frameCount;
+    uVar6 = ((viewInfo->input).data)->frameCount;
     do {
       uVar10 = uVar6 & 3;
       if ((r_vrsDebugFrameSamplePattern->current).integer != -1) {
@@ -415,14 +417,14 @@ R_CompositeStaticVelocity_Internal
     } while (uVar18 < 4);
     local_88 = local_158;
     uStack_80 = uStack_150;
-    pCVar20 = local_170;
-    pRVar21 = local_178;
+    state = local_170;
+    pRVar20 = local_178;
   }
-  R_UploadAndSetComputeConstants(pCVar20,0,local_108,0x90,(void *)0x0);
-  if (param_8) {
+  R_UploadAndSetComputeConstants(state,0,local_108,0x90,(void *)0x0);
+  if (vrsInlineResolve) {
     if (*(longlong *)
          ((longlong)rgp.motionVectorsStaticVrsInlineResolveComputeShader +
-         (ulonglong)(-(uint)(pRVar21 != (R_RT_Image *)0x0) & 8)) == 0) {
+         (ulonglong)(-(uint)(pRVar20 != (R_RT_Image *)0x0) & 8)) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_velocity.cpp",0xc0,
                          ASSERT_TYPE_ASSERT,
@@ -434,7 +436,7 @@ R_CompositeStaticVelocity_Internal
   else {
     if (*(longlong *)
          ((longlong)rgp.motionVectorsStaticComputeShader +
-         (ulonglong)(-(uint)(pRVar21 != (R_RT_Image *)0x0) & 8)) == 0) {
+         (ulonglong)(-(uint)(pRVar20 != (R_RT_Image *)0x0) & 8)) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_velocity.cpp",0xc6,
                          ASSERT_TYPE_ASSERT,
@@ -443,9 +445,9 @@ R_CompositeStaticVelocity_Internal
     }
     lVar19 = 0x152ad4670;
   }
-  R_SetComputeShader(pCVar20,*(ComputeShader **)
-                              ((ulonglong)(-(uint)(pRVar21 != (R_RT_Image *)0x0) & 8) + lVar19));
-  R_Dispatch(pCVar20,uVar11 + 7 >> 3,uVar12 + 7 >> 3,1);
+  R_SetComputeShader(state,*(ComputeShader **)
+                            ((ulonglong)(-(uint)(pRVar20 != (R_RT_Image *)0x0) & 8) + lVar19));
+  R_Dispatch(state,uVar11 + 7 >> 3,uVar12 + 7 >> 3,1);
   return;
 }
 
@@ -468,13 +470,14 @@ R_CompositeStaticVelocity_Internal
 
 void __cdecl
 R_CompositeStaticVelocity
-          (ComputeCmdBufState *param_1,GfxViewInfo *param_2,R_RT_ColorHandle *param_3,
-          R_RT_ColorHandle *param_4,R_RT_ColorHandle *param_5,R_RT_ColorHandle *param_6,
-          R_RT_ColorHandle *param_7,bool param_8)
+          (ComputeCmdBufState *computeState,GfxViewInfo *viewInfo,R_RT_ColorHandle *srcVelocity,
+          R_RT_ColorHandle *srcFloatzFull,R_RT_ColorHandle *srcPackedStencil,
+          R_RT_ColorHandle *dstVelocityAA,R_RT_ColorHandle *dstVelocityMBlur,bool vrsInlineResolve)
 
 {
   R_CompositeStaticVelocity_Internal
-            (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8);
+            (computeState,viewInfo,srcVelocity,srcFloatzFull,srcPackedStencil,dstVelocityAA,
+             dstVelocityMBlur,vrsInlineResolve);
   return;
 }
 
@@ -504,7 +507,7 @@ R_CompositeStaticVelocity
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-void __cdecl RB_CompositeStaticVelocity(ComputeCmdBufState *param_1,GfxViewInfo *param_2)
+void __cdecl RB_CompositeStaticVelocity(ComputeCmdBufState *computeState,GfxViewInfo *viewInfo)
 
 {
   dvar_t *pdVar1;
@@ -544,13 +547,13 @@ void __cdecl RB_CompositeStaticVelocity(ComputeCmdBufState *param_1,GfxViewInfo 
   Sys_ProfBeginNamedEvent(0xff00ffff,"R_RT_AllocationLockSentry");
   R_RT_AllocationLockSentry::R_RT_AllocationLockSentry(local_res10);
   Sys_ProfEndNamedEvent();
-  R_LockIfGfxImmediateContext((GfxDevice *)param_1->_padding_);
+  R_LockIfGfxImmediateContext((GfxDevice *)computeState->_padding_);
   pcVar15 = "Velocity";
-  bVar4 = R_PostAARequestPreviousFrameVelocities((param_2->postAA).mode);
-  if ((bVar4) || (bVar4 = R_SSAO_RequestPreviousFrameVelocities((uint)(param_2->ssao).mode), bVar4))
-  {
+  bVar4 = R_PostAARequestPreviousFrameVelocities((viewInfo->postAA).mode);
+  if ((bVar4) || (bVar4 = R_SSAO_RequestPreviousFrameVelocities((uint)(viewInfo->ssao).mode), bVar4)
+     ) {
     pcVar15 = "Velocity [0]";
-    if ((((param_2->input).data)->frameIndex & 1) != 0) {
+    if ((((viewInfo->input).data)->frameIndex & 1) != 0) {
       pcVar15 = "Velocity [1]";
     }
     RVar13 = 2;
@@ -592,8 +595,8 @@ void __cdecl RB_CompositeStaticVelocity(ComputeCmdBufState *param_1,GfxViewInfo 
 LAB_1420b0b7a:
     RVar6 = R_RT_Flag_RWView;
   }
-  uVar12 = (param_2->sceneRtInput).maxSceneRtHeight >> 1;
-  uVar11 = (param_2->sceneRtInput).maxSceneRtWidth >> 1;
+  uVar12 = (viewInfo->sceneRtInput).maxSceneRtHeight >> 1;
+  uVar11 = (viewInfo->sceneRtInput).maxSceneRtWidth >> 1;
   pRVar7 = R_RT_CreateInternal(&local_b8,uVar11,uVar12,uVar11,uVar12,1,1,1,DAT_148003aac,
                                RVar16 | RVar6,RVar13,&colorBlack,
                                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,pcVar15,0,
@@ -622,9 +625,9 @@ LAB_1420b0b7a:
     }
   }
   s_halfVelocityRt[0] = (R_RT_ColorHandle)local_128;
-  bVar4 = R_PostAARequestPreviousFrameVelocities((param_2->postAA).mode);
+  bVar4 = R_PostAARequestPreviousFrameVelocities((viewInfo->postAA).mode);
   if (!bVar4) {
-    R_SSAO_RequestPreviousFrameVelocities((uint)(param_2->ssao).mode);
+    R_SSAO_RequestPreviousFrameVelocities((uint)(viewInfo->ssao).mode);
   }
   RVar3 = local_128;
   local_108 = (R_RT_Handle)s_halfVelocityRt[0];
@@ -632,35 +635,36 @@ LAB_1420b0b7a:
   local_128.m_tracking._4_20_ = RVar3.m_tracking._4_20_;
   local_128.m_tracking.m_allocCounter = 0;
   local_128 = (R_RT_Handle)ZEXT1632((undefined1  [16])local_128._0_16_);
-  local_b8.m_surfaceID = *(ushort *)&(param_2->sceneRtInput).m_mainSceneEntityIDVelocityRt.field_0x0
-  ;
-  local_b8._2_6_ = *(undefined6 *)&(param_2->sceneRtInput).m_mainSceneEntityIDVelocityRt.field_0x2;
+  local_b8.m_surfaceID =
+       *(ushort *)&(viewInfo->sceneRtInput).m_mainSceneEntityIDVelocityRt.field_0x0;
+  local_b8._2_6_ = *(undefined6 *)&(viewInfo->sceneRtInput).m_mainSceneEntityIDVelocityRt.field_0x2;
   local_b8.m_tracking.m_allocCounter =
-       *(uint *)&(param_2->sceneRtInput).m_mainSceneEntityIDVelocityRt.field_0x8;
+       *(uint *)&(viewInfo->sceneRtInput).m_mainSceneEntityIDVelocityRt.field_0x8;
   local_b8.m_tracking._4_4_ =
-       *(undefined4 *)&(param_2->sceneRtInput).m_mainSceneEntityIDVelocityRt.field_0xc;
+       *(undefined4 *)&(viewInfo->sceneRtInput).m_mainSceneEntityIDVelocityRt.field_0xc;
   local_b8.m_tracking.m_name =
-       *(char **)&(param_2->sceneRtInput).m_mainSceneEntityIDVelocityRt.field_0x10;
+       *(char **)&(viewInfo->sceneRtInput).m_mainSceneEntityIDVelocityRt.field_0x10;
   local_b8.m_tracking.m_location =
-       *(char **)&(param_2->sceneRtInput).m_mainSceneEntityIDVelocityRt.field_0x18;
-  local_98._0_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_packedStencilRt;
-  local_98._8_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_packedStencilRt.field_0x8;
-  local_98._16_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_packedStencilRt.field_0x10;
-  local_98._24_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_packedStencilRt.field_0x18;
-  local_78._0_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_floatZFullRt;
-  local_78._8_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_floatZFullRt.field_0x8;
-  local_78._16_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_floatZFullRt.field_0x10;
-  local_78._24_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_floatZFullRt.field_0x18;
+       *(char **)&(viewInfo->sceneRtInput).m_mainSceneEntityIDVelocityRt.field_0x18;
+  local_98._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_packedStencilRt;
+  local_98._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_packedStencilRt.field_0x8;
+  local_98._16_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_packedStencilRt.field_0x10;
+  local_98._24_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_packedStencilRt.field_0x18;
+  local_78._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_floatZFullRt;
+  local_78._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_floatZFullRt.field_0x8;
+  local_78._16_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_floatZFullRt.field_0x10;
+  local_78._24_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_floatZFullRt.field_0x18;
   pRVar8 = R_RT_Handle::GetSurface(&local_108);
   pGVar9 = R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,pGVar9,0xffffffff,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE
-             ,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+            ((CmdBufState *)computeState,pGVar9,0xffffffff,
+             D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+             D3D12_RESOURCE_BARRIER_FLAG_NONE);
   pdVar1 = DCONST_DVARINT_r_dccPostFX;
-  bVar4 = (param_2->motionBlur).enabled;
+  bVar4 = (viewInfo->motionBlur).enabled;
   if (bVar4 == false) goto LAB_1420b1087;
-  uVar11 = (param_2->sceneRtInput).maxSceneRtWidth;
-  uVar12 = (param_2->sceneRtInput).maxSceneRtHeight;
+  uVar11 = (viewInfo->sceneRtInput).maxSceneRtWidth;
+  uVar12 = (viewInfo->sceneRtInput).maxSceneRtHeight;
   if (DCONST_DVARINT_r_dccPostFX == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -687,8 +691,8 @@ LAB_1420b0e1e:
     if ((pdVar1->current).enabled == false) goto LAB_1420b0e1e;
   }
   pRVar7 = R_RT_CreateInternal(&local_58,uVar11 >> 1,uVar12 >> 1,
-                               (param_2->sceneRtInput).maxSceneRtWidth >> 1,
-                               (param_2->sceneRtInput).maxSceneRtHeight >> 1,1,1,1,DAT_148003a68,
+                               (viewInfo->sceneRtInput).maxSceneRtWidth >> 1,
+                               (viewInfo->sceneRtInput).maxSceneRtHeight >> 1,1,1,1,DAT_148003a68,
                                RVar14 | RVar16,R_RT_FlagInternal_None,&colorBlack,
                                D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,"mblur velocity",0,
@@ -705,13 +709,13 @@ LAB_1420b0e1e:
   local_128.m_tracking.m_location._0_4_ = *(undefined4 *)&(pRVar7->m_tracking).m_location;
   local_128.m_tracking.m_location._4_4_ =
        *(undefined4 *)((longlong)&(pRVar7->m_tracking).m_location + 4);
-  uStack_cc = local_128.m_tracking._4_4_;
-  uStack_d4 = local_128._4_4_;
-  uStack_bc = local_128.m_tracking.m_location._4_4_;
-  uStack_c8 = local_128.m_tracking.m_name._0_4_;
-  local_d8 = local_128._0_4_;
   uStack_c0 = local_128.m_tracking.m_location._0_4_;
+  uStack_cc = local_128.m_tracking._4_4_;
+  uStack_bc = local_128.m_tracking.m_location._4_4_;
   uStack_c4 = local_128.m_tracking.m_name._4_4_;
+  local_d8 = local_128._0_4_;
+  uStack_d4 = local_128._4_4_;
+  uStack_c8 = local_128.m_tracking.m_name._0_4_;
   local_128 = *pRVar7;
   if ((local_128._0_4_ & 0xffff) == 0) {
     local_128.m_tracking.m_allocCounter = 0;
@@ -732,19 +736,19 @@ LAB_1420b0e1e:
                         );
     }
   }
-  *(undefined4 *)&(param_2->sceneRtInput).m_halfVelocityMBlurRt = local_128._0_4_;
-  *(undefined4 *)&(param_2->sceneRtInput).m_halfVelocityMBlurRt.field_0x4 = local_128._4_4_;
-  *(uint *)&(param_2->sceneRtInput).m_halfVelocityMBlurRt.field_0x8 =
+  *(undefined4 *)&(viewInfo->sceneRtInput).m_halfVelocityMBlurRt = local_128._0_4_;
+  *(undefined4 *)&(viewInfo->sceneRtInput).m_halfVelocityMBlurRt.field_0x4 = local_128._4_4_;
+  *(uint *)&(viewInfo->sceneRtInput).m_halfVelocityMBlurRt.field_0x8 =
        local_128.m_tracking.m_allocCounter;
-  *(undefined4 *)&(param_2->sceneRtInput).m_halfVelocityMBlurRt.field_0xc =
+  *(undefined4 *)&(viewInfo->sceneRtInput).m_halfVelocityMBlurRt.field_0xc =
        local_128.m_tracking._4_4_;
-  *(undefined4 *)&(param_2->sceneRtInput).m_halfVelocityMBlurRt.field_0x10 =
+  *(undefined4 *)&(viewInfo->sceneRtInput).m_halfVelocityMBlurRt.field_0x10 =
        local_128.m_tracking.m_name._0_4_;
-  *(undefined4 *)&(param_2->sceneRtInput).m_halfVelocityMBlurRt.field_0x14 =
+  *(undefined4 *)&(viewInfo->sceneRtInput).m_halfVelocityMBlurRt.field_0x14 =
        local_128.m_tracking.m_name._4_4_;
-  *(undefined4 *)&(param_2->sceneRtInput).m_halfVelocityMBlurRt.field_0x18 =
+  *(undefined4 *)&(viewInfo->sceneRtInput).m_halfVelocityMBlurRt.field_0x18 =
        local_128.m_tracking.m_location._0_4_;
-  *(undefined4 *)&(param_2->sceneRtInput).m_halfVelocityMBlurRt.field_0x1c =
+  *(undefined4 *)&(viewInfo->sceneRtInput).m_halfVelocityMBlurRt.field_0x1c =
        local_128.m_tracking.m_location._4_4_;
   pRVar8 = R_RT_Handle::GetSurface(&local_128);
   if (pRVar8 == (R_RT_Surface *)&DAT_fffffffffffffff0) {
@@ -773,36 +777,36 @@ LAB_1420b0e1e:
   pRVar8 = R_RT_Handle::GetSurface(&local_128);
   pGVar9 = R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,pGVar9,0xffffffff,
+            ((CmdBufState *)computeState,pGVar9,0xffffffff,
              D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
 LAB_1420b1087:
-  R_FlushResourceTransitions((CmdBufState *)param_1);
+  R_FlushResourceTransitions((CmdBufState *)computeState);
   Sys_ProfBeginNamedEvent(0xffff7f50,"velocity composite");
-  R_ProfBeginNamedEvent((CmdBufState *)param_1,"R_CompositeStaticVelocityAndDownsampleCS");
+  R_ProfBeginNamedEvent((CmdBufState *)computeState,"R_CompositeStaticVelocityAndDownsampleCS");
   R_GPU_BeginTimer(GPU_TIMER_VELOCITY_STATIC);
   R_CompositeStaticVelocity_Internal
-            (param_1,param_2,(R_RT_ColorHandle *)&local_b8,&local_78,&local_98,
+            (computeState,viewInfo,(R_RT_ColorHandle *)&local_b8,&local_78,&local_98,
              (R_RT_ColorHandle *)&local_108,(R_RT_ColorHandle *)&local_128,false);
   R_GPU_EndTimer();
-  R_ProfEndNamedEvent((CmdBufState *)param_1);
+  R_ProfEndNamedEvent((CmdBufState *)computeState);
   Sys_ProfEndNamedEvent();
   pRVar8 = R_RT_Handle::GetSurface(&local_108);
   pGVar9 = R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,pGVar9,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)computeState,pGVar9,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   if (bVar4 != false) {
     pRVar8 = R_RT_Handle::GetSurface(&local_128);
     pGVar9 = R_Texture_GetResident((pRVar8->m_image).m_base.textureId);
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,pGVar9,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+              ((CmdBufState *)computeState,pGVar9,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   }
-  R_FlushResourceTransitions((CmdBufState *)param_1);
-  R_UnlockIfGfxImmediateContext((GfxDevice *)param_1->_padding_);
+  R_FlushResourceTransitions((CmdBufState *)computeState);
+  R_UnlockIfGfxImmediateContext((GfxDevice *)computeState->_padding_);
   R_RT_AllocationLockSentry::~R_RT_AllocationLockSentry(local_res10);
   return;
 }

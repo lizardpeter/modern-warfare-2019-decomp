@@ -4,30 +4,32 @@
 
 hclStaticShadowBuffer * __thiscall
 hclStaticShadowBuffer::hclStaticShadowBuffer
-          (hclStaticShadowBuffer *this,hclStaticShadowBufferDefinition *param_1)
+          (hclStaticShadowBuffer *this,hclStaticShadowBufferDefinition *bufferDefinition)
 
 {
   hclBuffer::hclBuffer((hclBuffer *)this);
   *(undefined ***)this = vftable;
-  *(undefined4 *)&this->field_0x20 = *(undefined4 *)&(param_1->m_staticPositions).field_0x8;
-  *(undefined8 *)&this->field_0x18 = *(undefined8 *)&param_1->m_staticPositions;
+  *(undefined4 *)&this->field_0x20 = *(undefined4 *)&(bufferDefinition->m_staticPositions).field_0x8
+  ;
+  *(undefined8 *)&this->field_0x18 = *(undefined8 *)&bufferDefinition->m_staticPositions;
   this->field_0x24 = 0x10;
   *(undefined4 *)&this->field_0x28 = 1;
-  *(undefined4 *)&this->field_0x48 = *(undefined4 *)&(param_1->m_staticNormals).field_0x8;
-  *(undefined8 *)&this->field_0x40 = *(undefined8 *)&param_1->m_staticNormals;
+  *(undefined4 *)&this->field_0x48 = *(undefined4 *)&(bufferDefinition->m_staticNormals).field_0x8;
+  *(undefined8 *)&this->field_0x40 = *(undefined8 *)&bufferDefinition->m_staticNormals;
   this->field_0x4c = 0x10;
   *(undefined4 *)&this->field_0x50 = 1;
-  *(undefined4 *)&this->field_0x60 = *(undefined4 *)&(param_1->m_staticTangents).field_0x8;
-  *(undefined8 *)&this->field_0x58 = *(undefined8 *)&param_1->m_staticTangents;
+  *(undefined4 *)&this->field_0x60 = *(undefined4 *)&(bufferDefinition->m_staticTangents).field_0x8;
+  *(undefined8 *)&this->field_0x58 = *(undefined8 *)&bufferDefinition->m_staticTangents;
   this->field_0x64 = 0x10;
   *(undefined4 *)&this->field_0x68 = 1;
-  *(undefined4 *)&this->field_0x78 = *(undefined4 *)&(param_1->m_staticBiTangents).field_0x8;
-  *(undefined8 *)&this->field_0x70 = *(undefined8 *)&param_1->m_staticBiTangents;
+  *(undefined4 *)&this->field_0x78 =
+       *(undefined4 *)&(bufferDefinition->m_staticBiTangents).field_0x8;
+  *(undefined8 *)&this->field_0x70 = *(undefined8 *)&bufferDefinition->m_staticBiTangents;
   this->field_0x7c = 0x10;
   *(undefined4 *)&this->field_0x80 = 1;
-  *(undefined8 *)&this->field_0x30 = *(undefined8 *)&param_1->m_triangleIndices;
+  *(undefined8 *)&this->field_0x30 = *(undefined8 *)&bufferDefinition->m_triangleIndices;
   this->field_0x3c = 6;
-  *(undefined4 *)&this->field_0x38 = *(undefined4 *)((longlong)&param_1->_padding_ + 4);
+  *(undefined4 *)&this->field_0x38 = *(undefined4 *)((longlong)&bufferDefinition->_padding_ + 4);
   this->field_0x3d = 1;
   return this;
 }
@@ -44,10 +46,10 @@ uint __thiscall hclBuffer::_getRuntimeBufferSize(hclBuffer *this)
 
 // 142D9DCE0  _prepareRuntimeBuffers  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/buffer/hclbuffer.h:35)
 
-void * __thiscall hclBuffer::_prepareRuntimeBuffers(hclBuffer *this,void *param_1)
+void * __thiscall hclBuffer::_prepareRuntimeBuffers(hclBuffer *this,void *buffer)
 
 {
-  return param_1;
+  return buffer;
 }
 
 

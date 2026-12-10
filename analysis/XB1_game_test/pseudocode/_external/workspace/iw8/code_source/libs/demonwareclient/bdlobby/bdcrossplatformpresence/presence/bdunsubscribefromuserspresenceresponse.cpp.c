@@ -50,14 +50,14 @@ bdUnsubscribeFromUsersPresenceResponse::getNumErrors(bdUnsubscribeFromUsersPrese
 
 bdUserPresenceError * __thiscall
 bdUnsubscribeFromUsersPresenceResponse::getUserError
-          (bdUnsubscribeFromUsersPresenceResponse *this,uint param_1)
+          (bdUnsubscribeFromUsersPresenceResponse *this,uint index)
 
 {
-  bdHandleAssert(param_1 < (this->m_userErrors).m_size,"i < m_size",
+  bdHandleAssert(index < (this->m_userErrors).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<class bdUserPresenceError,100>::operator []",0x4d,
                  "i is out of range");
-  return (this->m_userErrors).m_elements + param_1;
+  return (this->m_userErrors).m_elements + index;
 }
 
 
@@ -81,15 +81,15 @@ bdUnsubscribeFromUsersPresenceResponse::reset(bdUnsubscribeFromUsersPresenceResp
 
 bdHandleStatus __thiscall
 bdUnsubscribeFromUsersPresenceResponse::handleReplySuccess
-          (bdUnsubscribeFromUsersPresenceResponse *this,bdRESTResponseMessage *param_1)
+          (bdUnsubscribeFromUsersPresenceResponse *this,bdRESTResponseMessage *reply)
 
 {
   bool bVar1;
   bool bVar2;
   uint uVar3;
   bdUserAccountID *this_00;
-  uint uVar4;
-  bool bVar5;
+  uint index;
+  bool bVar4;
   undefined1 auStackY_148 [32];
   bdJSONDeserializer local_108;
   undefined8 local_e8;
@@ -102,11 +102,11 @@ bdUnsubscribeFromUsersPresenceResponse::handleReplySuccess
   local_e8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_148;
   bdJSONDeserializer::bdJSONDeserializer(&local_c0);
-  bdRESTResponseMessage::getBodyAsJSON(param_1,&local_c0);
+  bdRESTResponseMessage::getBodyAsJSON(reply,&local_c0);
   bdJSONDeserializer::bdJSONDeserializer(&local_108);
   bVar1 = bdJSONDeserializer::getArray(&local_c0,"errorUsers",&local_108);
-  uVar4 = 0;
-  bVar5 = false;
+  index = 0;
+  bVar4 = false;
   if (bVar1) {
     uVar3 = 0;
     if ((this->m_userErrors).m_size != 0) {
@@ -118,12 +118,12 @@ bdUnsubscribeFromUsersPresenceResponse::handleReplySuccess
       uVar3 = (this->m_userErrors).m_size;
     }
     if (uVar3 + local_108.m_count < 0x65) {
-      bVar5 = true;
+      bVar4 = true;
       do {
-        if (local_108.m_count <= uVar4) break;
+        if (local_108.m_count <= index) break;
         bdUserPresenceError::bdUserPresenceError((bdUserPresenceError *)local_98);
         bdJSONDeserializer::bdJSONDeserializer(&local_e0);
-        bVar1 = bdJSONDeserializer::getObject(&local_108,uVar4,&local_e0);
+        bVar1 = bdJSONDeserializer::getObject(&local_108,index,&local_e0);
         if ((bVar1) &&
            (bVar2 = bdUserPresenceError::deserialize((bdUserPresenceError *)local_98,&local_e0),
            bVar2)) {
@@ -132,11 +132,11 @@ bdUnsubscribeFromUsersPresenceResponse::handleReplySuccess
         else {
           bVar2 = false;
         }
-        if (((bVar5) && (bVar1)) && (bVar2)) {
-          bVar5 = true;
+        if (((bVar4) && (bVar1)) && (bVar2)) {
+          bVar4 = true;
         }
         else {
-          bVar5 = false;
+          bVar4 = false;
         }
         if (bVar2) {
           bdHandleAssert((this->m_userErrors).m_size < 100,"canPushBack()",
@@ -154,16 +154,16 @@ bdUnsubscribeFromUsersPresenceResponse::handleReplySuccess
         bdJSONDeserializer::~bdJSONDeserializer(&local_e0);
         bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_98 + 0x38));
         bdReferencable::~bdReferencable((bdReferencable *)(local_98 + 0x38));
-        uVar4 = uVar4 + 1;
-      } while (bVar5);
+        index = index + 1;
+      } while (bVar4);
     }
     else {
-      bVar5 = false;
+      bVar4 = false;
     }
   }
   bdJSONDeserializer::~bdJSONDeserializer(&local_108);
   bdJSONDeserializer::~bdJSONDeserializer(&local_c0);
-  return (bdHandleStatus)bVar5;
+  return (bdHandleStatus)bVar4;
 }
 
 

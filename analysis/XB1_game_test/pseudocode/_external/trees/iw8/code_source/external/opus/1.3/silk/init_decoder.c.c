@@ -2,17 +2,17 @@
 
 // 14351FE40  silk_init_decoder  (<external>/trees/iw8/code_source/external/opus/1.3/silk/init_decoder.c:40)
 
-int __cdecl silk_init_decoder(silk_decoder_state *param_1)
+int __cdecl silk_init_decoder(silk_decoder_state *psDec)
 
 {
-  memset(param_1->exc_Q14,0,0x944);
-  memset(&param_1->field_0x94c,0,0x714);
-  memset(&param_1->sPLC,0,0x5c);
-  param_1->first_frame_after_reset = 1;
-  param_1->prev_gain_Q16 = 0x10000;
-  param_1->arch = 0;
-  silk_CNG_Reset(param_1);
-  silk_PLC_Reset(param_1);
+  memset(psDec->exc_Q14,0,0x944);
+  memset(&psDec->field_0x94c,0,0x714);
+  memset(&psDec->sPLC,0,0x5c);
+  psDec->first_frame_after_reset = 1;
+  psDec->prev_gain_Q16 = 0x10000;
+  psDec->arch = 0;
+  silk_CNG_Reset(psDec);
+  silk_PLC_Reset(psDec);
   return 0;
 }
 

@@ -5,15 +5,14 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-user_context * __thiscall
-xbox::services::user_context::user_context(user_context *this,User *param_1)
+user_context * __thiscall xbox::services::user_context::user_context(user_context *this,User *user)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this_00;
   int iVar1;
-  wchar_t *pwVar2;
-  undefined8 uVar3;
-  ulong64 uVar4;
+  wchar_t *_Ptr;
+  undefined8 uVar2;
+  ulong64 _Count;
   undefined1 auStack_78 [32];
   longlong local_58;
   undefined8 local_50;
@@ -26,10 +25,10 @@ xbox::services::user_context::user_context(user_context *this,User *param_1)
   local_48 = 0xfffffffffffffffe;
   local_10 = __security_cookie ^ (ulonglong)auStack_78;
   local_40 = this;
-  if (param_1 != (User *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+  if (user != (User *)0x0) {
+    (**(code **)(*(longlong *)user + 8))(user);
   }
-  this->m_user = param_1;
+  this->m_user = user;
   this_00 = &this->m_xboxUserId;
   *(undefined8 *)&(this->m_xboxUserId).field_0x10 = 0;
   *(undefined8 *)&(this->m_xboxUserId).field_0x18 = 7;
@@ -57,22 +56,22 @@ xbox::services::user_context::user_context(user_context *this,User *param_1)
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
-  uVar3 = 0;
+  uVar2 = 0;
   if ((local_58 != 0) &&
-     (iVar1 = __Platform_WindowsDuplicateString(local_58,&local_50), uVar3 = local_50, iVar1 < 0)) {
+     (iVar1 = __Platform_WindowsDuplicateString(local_58,&local_50), uVar2 = local_50, iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
   __Platform_WindowsDeleteString(local_58);
-  local_38 = uVar3;
-  pwVar2 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar3,0);
-  uVar4 = 0xffffffffffffffff;
+  local_38 = uVar2;
+  _Ptr = (wchar_t *)__Platform_WindowsGetStringRawBuffer(uVar2,0);
+  _Count = 0xffffffffffffffff;
   do {
-    uVar4 = uVar4 + 1;
-  } while (pwVar2[uVar4] != L'\0');
+    _Count = _Count + 1;
+  } while (_Ptr[_Count] != L'\0');
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-            (this_00,pwVar2,uVar4);
-  __Platform_WindowsDeleteString(uVar3);
+            (this_00,_Ptr,_Count);
+  __Platform_WindowsDeleteString(uVar2);
   return this;
 }
 
@@ -115,9 +114,9 @@ xbox::services::user_context::get_auth_result
   String *pSVar7;
   String *pSVar8;
   task<Windows::Xbox::System::GetTokenAndSignatureResult__> *ptVar9;
-  task_continuation_context *ptVar10;
-  task_options *ptVar11;
-  _CancellationTokenState *p_Var12;
+  task_continuation_context *_ContinuationContext;
+  task_options *ptVar10;
+  _CancellationTokenState *p_Var11;
   task_options *local_res18 [2];
   int local_3a8;
   int local_3a4;
@@ -162,7 +161,7 @@ xbox::services::user_context::get_auth_result
   undefined1 local_f8 [192];
   
   local_290 = (_Node *)0xfffffffffffffffe;
-  p_Var12 = (_CancellationTokenState *)0x0;
+  p_Var11 = (_CancellationTokenState *)0x0;
   local_res18[0] = (task_options *)0x0;
   if (7 < *(ulonglong *)&param_1->field_0x18) {
     param_1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_1;
@@ -203,7 +202,7 @@ xbox::services::user_context::get_auth_result
       local_398 = (_CancellationTokenState *)local_218;
       local_3a0 = (_CancellationTokenState *)local_320;
       local_res18[0] = Concurrency::task_options::task_options((task_options *)local_218);
-      local_320._8_8_ = p_Var12;
+      local_320._8_8_ = p_Var11;
       local_320._0_8_ = this;
       if ((pSVar5 != (String *)0x0) &&
          (iVar4 = __Platform_WindowsDuplicateString(pSVar5,&local_370), local_320._8_8_ = local_370,
@@ -211,14 +210,14 @@ xbox::services::user_context::get_auth_result
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar4);
       }
-      local_320._16_8_ = p_Var12;
+      local_320._16_8_ = p_Var11;
       if ((pSVar6 != (String *)0x0) &&
          (iVar4 = __Platform_WindowsDuplicateString(pSVar6,&local_368), local_320._16_8_ = local_368
          , iVar4 < 0)) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar4);
       }
-      local_308 = p_Var12;
+      local_308 = p_Var11;
       if ((pSVar7 != (String *)0x0) &&
          (iVar4 = __Platform_WindowsDuplicateString(pSVar7,&local_360), local_308 = local_360,
          iVar4 < 0)) {
@@ -237,7 +236,7 @@ xbox::services::user_context::get_auth_result
       local_398 = (_CancellationTokenState *)local_1b8;
       local_3a0 = (_CancellationTokenState *)local_2e0;
       local_res18[0] = Concurrency::task_options::task_options((task_options *)local_1b8);
-      local_2e0._8_8_ = p_Var12;
+      local_2e0._8_8_ = p_Var11;
       local_2e0._0_8_ = this;
       if ((pSVar5 != (String *)0x0) &&
          (iVar4 = __Platform_WindowsDuplicateString(pSVar5,&local_358), local_2e0._8_8_ = local_358,
@@ -245,21 +244,21 @@ xbox::services::user_context::get_auth_result
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar4);
       }
-      local_2e0._16_8_ = p_Var12;
+      local_2e0._16_8_ = p_Var11;
       if ((pSVar6 != (String *)0x0) &&
          (iVar4 = __Platform_WindowsDuplicateString(pSVar6,&local_350), local_2e0._16_8_ = local_350
          , iVar4 < 0)) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar4);
       }
-      local_2c8 = p_Var12;
+      local_2c8 = p_Var11;
       if ((pSVar7 != (String *)0x0) &&
          (iVar4 = __Platform_WindowsDuplicateString(pSVar7,&local_348), local_2c8 = local_348,
          iVar4 < 0)) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar4);
       }
-      local_2c0 = p_Var12;
+      local_2c0 = p_Var11;
       if ((pSVar8 != (String *)0x0) &&
          (iVar4 = __Platform_WindowsDuplicateString(pSVar8,&local_340), local_2c0 = local_340,
          iVar4 < 0)) {
@@ -281,7 +280,7 @@ xbox::services::user_context::get_auth_result
       local_398 = (_CancellationTokenState *)local_158;
       local_3a0 = (_CancellationTokenState *)local_300;
       local_res18[0] = Concurrency::task_options::task_options((task_options *)local_158);
-      local_300._8_8_ = p_Var12;
+      local_300._8_8_ = p_Var11;
       local_300._0_8_ = this;
       if ((pSVar5 != (String *)0x0) &&
          (iVar4 = __Platform_WindowsDuplicateString(pSVar5,&local_338), local_300._8_8_ = local_338,
@@ -289,14 +288,14 @@ xbox::services::user_context::get_auth_result
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar4);
       }
-      local_300._16_8_ = p_Var12;
+      local_300._16_8_ = p_Var11;
       if ((pSVar6 != (String *)0x0) &&
          (iVar4 = __Platform_WindowsDuplicateString(pSVar6,&local_380), local_300._16_8_ = local_380
          , iVar4 < 0)) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar4);
       }
-      local_2e8 = p_Var12;
+      local_2e8 = p_Var11;
       if ((pSVar7 != (String *)0x0) &&
          (iVar4 = __Platform_WindowsDuplicateString(pSVar7,&local_378), local_2e8 = local_378,
          iVar4 < 0)) {
@@ -314,7 +313,7 @@ xbox::services::user_context::get_auth_result
       local_378 = (_CancellationTokenState *)local_f8;
       local_380 = (_CancellationTokenState *)local_2b8;
       local_res18[0] = Concurrency::task_options::task_options((task_options *)local_f8);
-      local_2b8._8_8_ = p_Var12;
+      local_2b8._8_8_ = p_Var11;
       local_2b8._0_8_ = this;
       if ((pSVar5 != (String *)0x0) &&
          (iVar4 = __Platform_WindowsDuplicateString(pSVar5,&local_330), local_2b8._8_8_ = local_330,
@@ -322,21 +321,21 @@ xbox::services::user_context::get_auth_result
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar4);
       }
-      local_2b8._16_8_ = p_Var12;
+      local_2b8._16_8_ = p_Var11;
       if ((pSVar6 != (String *)0x0) &&
          (iVar4 = __Platform_WindowsDuplicateString(pSVar6,&local_328), local_2b8._16_8_ = local_328
          , iVar4 < 0)) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar4);
       }
-      local_2a0 = p_Var12;
+      local_2a0 = p_Var11;
       if ((pSVar7 != (String *)0x0) &&
          (iVar4 = __Platform_WindowsDuplicateString(pSVar7,&local_3a0), local_2a0 = local_3a0,
          iVar4 < 0)) {
                     /* WARNING: Subroutine does not return */
         __abi_WinRTraiseException(iVar4);
       }
-      local_298 = p_Var12;
+      local_298 = p_Var11;
       if ((pSVar8 != (String *)0x0) &&
          (iVar4 = __Platform_WindowsDuplicateString(pSVar8,&local_398), local_298 = local_398,
          iVar4 < 0)) {
@@ -369,12 +368,13 @@ xbox::services::user_context::get_auth_result
     }
   }
   local_res18[0] = (task_options *)((ulonglong)local_res18[0] & 0xffffffffffffff00);
-  ptVar10 = Concurrency::task_continuation_context::use_arbitrary(&local_248);
-  ptVar11 = Concurrency::task_options::task_options((task_options *)(local_f8 + 0x60),ptVar10);
+  _ContinuationContext = Concurrency::task_continuation_context::use_arbitrary(&local_248);
+  ptVar10 = Concurrency::task_options::task_options
+                      ((task_options *)(local_f8 + 0x60),_ContinuationContext);
   Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
   then<<lambda_7afe8e7a730c08d3feca3ef064f9eafe>_>
             ((task<Windows::Xbox::System::GetTokenAndSignatureResult__> *)local_390,
-             __return_storage_ptr__,(<lambda_7afe8e7a730c08d3feca3ef064f9eafe> *)local_res18,ptVar11
+             __return_storage_ptr__,(<lambda_7afe8e7a730c08d3feca3ef064f9eafe> *)local_res18,ptVar10
             );
   uVar3 = local_390._8_8_;
   if ((undefined8 *)local_390._8_8_ != (undefined8 *)0x0) {
@@ -558,20 +558,20 @@ undefined *
 
 {
   error_category *peVar1;
-  xbox_live_error_code xVar2;
-  error_code *peVar3;
+  xbox_live_error_code _Errcode;
+  error_code *peVar2;
   
-  xVar2 = xbox::services::utils::convert_exception_to_xbox_live_error_code();
+  _Errcode = xbox::services::utils::convert_exception_to_xbox_live_error_code();
   *(undefined8 *)(param_2 + 0xb0) = 0;
   *(undefined8 *)(param_2 + 0xb8) = 0xf;
   *(undefined1 *)(param_2 + 0xa0) = 0;
   std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
             ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)(param_2 + 0xa0),
              "Failed getting auth token",0x19);
-  peVar3 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0xe8),xVar2);
-  peVar1 = peVar3->_Mycat;
-  *(undefined8 *)(param_2 + 0x40) = *(undefined8 *)peVar3;
+  peVar2 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0xe8),_Errcode);
+  peVar1 = peVar2->_Mycat;
+  *(undefined8 *)(param_2 + 0x40) = *(undefined8 *)peVar2;
   *(error_category **)(param_2 + 0x48) = peVar1;
   xbox::services::xbox_live_result<xbox::services::user_context_auth_result>::
   xbox_live_result<xbox::services::user_context_auth_result>
@@ -604,7 +604,7 @@ xbox::services::user_context::get_auth_result
   task_options *ptVar7;
   shared_ptr<Concurrency::details::_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__>_>
   *psVar8;
-  task_continuation_context *ptVar9;
+  task_continuation_context *_ContinuationContext;
   undefined1 local_298 [16];
   undefined4 local_288;
   Array<unsigned_char,1> *local_280;
@@ -722,8 +722,8 @@ xbox::services::user_context::get_auth_result
     }
   }
   param_5 = false;
-  ptVar9 = Concurrency::task_continuation_context::use_arbitrary(&local_270);
-  ptVar7 = Concurrency::task_options::task_options(&local_98,ptVar9);
+  _ContinuationContext = Concurrency::task_continuation_context::use_arbitrary(&local_270);
+  ptVar7 = Concurrency::task_options::task_options(&local_98,_ContinuationContext);
   Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
   then<<lambda_6280ef37af9864a70a4dd6eef92c51d3>_>
             ((task<Windows::Xbox::System::GetTokenAndSignatureResult__> *)local_298,
@@ -763,41 +763,41 @@ IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> * __thiscal
 {
   longlong lVar1;
   IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *pIVar2;
-  long lVar3;
-  int iVar4;
+  long __hrArg;
+  int __hrArg_00;
+  String *pSVar3;
+  String *pSVar4;
   String *pSVar5;
-  String *pSVar6;
-  String *pSVar7;
-  wchar_t *pwVar8;
-  undefined8 uVar9;
-  undefined4 uVar10;
+  wchar_t *pwVar6;
+  undefined8 uVar7;
+  undefined4 uVar8;
   IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *local_res8;
   longlong *local_res10;
   String *local_res18;
   String *local_res20;
   Guid local_48;
   
-  uVar9 = 0;
+  uVar7 = 0;
   local_res8 = (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0;
-  pwVar8 = (wchar_t *)((longlong)this + 0x48);
+  pwVar6 = (wchar_t *)((longlong)this + 0x48);
   if (7 < *(ulonglong *)((longlong)this + 0x60)) {
-    pwVar8 = *(wchar_t **)pwVar8;
+    pwVar6 = *(wchar_t **)pwVar6;
   }
-  pSVar5 = Platform::String::String((String *)0x0,pwVar8);
+  pSVar3 = Platform::String::String((String *)0x0,pwVar6);
   local_res8 = (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0;
-  pwVar8 = (wchar_t *)((longlong)this + 0x28);
+  pwVar6 = (wchar_t *)((longlong)this + 0x28);
   if (7 < *(ulonglong *)((longlong)this + 0x40)) {
-    pwVar8 = *(wchar_t **)pwVar8;
+    pwVar6 = *(wchar_t **)pwVar6;
   }
-  local_res18 = pSVar5;
-  pSVar6 = Platform::String::String((String *)0x0,pwVar8);
+  local_res18 = pSVar3;
+  pSVar4 = Platform::String::String((String *)0x0,pwVar6);
   local_res8 = (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0;
-  pwVar8 = (wchar_t *)((longlong)this + 8);
+  pwVar6 = (wchar_t *)((longlong)this + 8);
   if (7 < *(ulonglong *)((longlong)this + 0x20)) {
-    pwVar8 = *(wchar_t **)pwVar8;
+    pwVar6 = *(wchar_t **)pwVar6;
   }
-  local_res20 = pSVar6;
-  pSVar7 = Platform::String::String((String *)0x0,pwVar8);
+  local_res20 = pSVar4;
+  pSVar5 = Platform::String::String((String *)0x0,pwVar6);
   lVar1 = *(longlong *)((longlong)this + 0x68);
   local_48.__a = 0xb4f23a93;
   local_48.__b = 0x7fc6;
@@ -811,24 +811,24 @@ IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> * __thiscal
   local_48.__j = 0x9e;
   local_48.__k = 'P';
   local_res10 = (longlong *)0x0;
-  lVar3 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Xbox.System.User",&local_48,&local_res10);
-  if (lVar3 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.System.User",&local_48,&local_res10);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar3);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res8 = (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0;
   if (lVar1 == 0) {
-    uVar10 = 0;
+    uVar8 = 0;
   }
   else {
-    uVar10 = *(undefined4 *)(lVar1 + 0x48);
-    uVar9 = *(undefined8 *)(lVar1 + 0x50);
+    uVar8 = *(undefined4 *)(lVar1 + 0x48);
+    uVar7 = *(undefined8 *)(lVar1 + 0x50);
   }
-  iVar4 = (**(code **)(*local_res10 + 0x80))
-                    (local_res10,pSVar7,pSVar6,pSVar5,uVar10,uVar9,&local_res8);
+  __hrArg_00 = (**(code **)(*local_res10 + 0x80))
+                         (local_res10,pSVar5,pSVar4,pSVar3,uVar8,uVar7,&local_res8);
   pIVar2 = local_res8;
-  if (-1 < iVar4) {
+  if (-1 < __hrArg_00) {
     if (local_res8 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
       (**(code **)(*(longlong *)local_res8 + 8))();
     }
@@ -840,13 +840,13 @@ IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> * __thiscal
       (**(code **)(*local_res10 + 0x10))();
     }
     local_res8 = (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0;
-    __Platform_WindowsDeleteString(pSVar7);
-    __Platform_WindowsDeleteString(pSVar6);
     __Platform_WindowsDeleteString(pSVar5);
+    __Platform_WindowsDeleteString(pSVar4);
+    __Platform_WindowsDeleteString(pSVar3);
     return pIVar2;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar4);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 
@@ -858,54 +858,54 @@ IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> * __thiscal
 {
   longlong lVar1;
   IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *pIVar2;
-  int iVar3;
+  int __hrArg;
+  String *pSVar3;
   String *pSVar4;
   String *pSVar5;
-  String *pSVar6;
-  wchar_t *pwVar7;
-  undefined8 uVar8;
-  undefined4 uVar9;
+  wchar_t *pwVar6;
+  undefined8 uVar7;
+  undefined4 uVar8;
   IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *local_res8;
   String *local_res10;
   String *local_res18;
   String *local_res20;
   
-  uVar8 = 0;
+  uVar7 = 0;
   local_res8 = (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0;
-  pwVar7 = (wchar_t *)((longlong)this + 0x48);
+  pwVar6 = (wchar_t *)((longlong)this + 0x48);
   if (7 < *(ulonglong *)((longlong)this + 0x60)) {
-    pwVar7 = *(wchar_t **)pwVar7;
+    pwVar6 = *(wchar_t **)pwVar6;
   }
-  pSVar4 = Platform::String::String((String *)0x0,pwVar7);
+  pSVar3 = Platform::String::String((String *)0x0,pwVar6);
   local_res8 = (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0;
-  pwVar7 = (wchar_t *)((longlong)this + 0x28);
+  pwVar6 = (wchar_t *)((longlong)this + 0x28);
   if (7 < *(ulonglong *)((longlong)this + 0x40)) {
-    pwVar7 = *(wchar_t **)pwVar7;
+    pwVar6 = *(wchar_t **)pwVar6;
   }
-  local_res10 = pSVar4;
-  pSVar5 = Platform::String::String((String *)0x0,pwVar7);
+  local_res10 = pSVar3;
+  pSVar4 = Platform::String::String((String *)0x0,pwVar6);
   local_res8 = (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0;
-  pwVar7 = (wchar_t *)((longlong)this + 8);
+  pwVar6 = (wchar_t *)((longlong)this + 8);
   if (7 < *(ulonglong *)((longlong)this + 0x20)) {
-    pwVar7 = *(wchar_t **)pwVar7;
+    pwVar6 = *(wchar_t **)pwVar6;
   }
-  local_res18 = pSVar5;
-  pSVar6 = Platform::String::String((String *)0x0,pwVar7);
+  local_res18 = pSVar4;
+  pSVar5 = Platform::String::String((String *)0x0,pwVar6);
   lVar1 = *(longlong *)((longlong)this + 0x68);
   local_res8 = (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0;
   if (lVar1 == 0) {
-    uVar9 = 0;
+    uVar8 = 0;
   }
   else {
-    uVar9 = *(undefined4 *)(lVar1 + 0x48);
-    uVar8 = *(undefined8 *)(lVar1 + 0x50);
+    uVar8 = *(undefined4 *)(lVar1 + 0x48);
+    uVar7 = *(undefined8 *)(lVar1 + 0x50);
   }
-  local_res20 = pSVar6;
-  iVar3 = (**(code **)(*(longlong *)**(undefined8 **)this + 0x88))
-                    ((longlong *)**(undefined8 **)this,pSVar6,pSVar5,pSVar4,uVar9,uVar8,&local_res8)
-  ;
+  local_res20 = pSVar5;
+  __hrArg = (**(code **)(*(longlong *)**(undefined8 **)this + 0x88))
+                      ((longlong *)**(undefined8 **)this,pSVar5,pSVar4,pSVar3,uVar8,uVar7,
+                       &local_res8);
   pIVar2 = local_res8;
-  if (-1 < iVar3) {
+  if (-1 < __hrArg) {
     if (local_res8 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
       (**(code **)(*(longlong *)local_res8 + 8))();
     }
@@ -913,13 +913,13 @@ IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> * __thiscal
       (**(code **)(*(longlong *)local_res8 + 0x10))();
     }
     local_res8 = (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0;
-    __Platform_WindowsDeleteString(pSVar6);
     __Platform_WindowsDeleteString(pSVar5);
     __Platform_WindowsDeleteString(pSVar4);
+    __Platform_WindowsDeleteString(pSVar3);
     return pIVar2;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar3);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -1078,20 +1078,20 @@ undefined *
 
 {
   error_category *peVar1;
-  xbox_live_error_code xVar2;
-  error_code *peVar3;
+  xbox_live_error_code _Errcode;
+  error_code *peVar2;
   
-  xVar2 = xbox::services::utils::convert_exception_to_xbox_live_error_code();
+  _Errcode = xbox::services::utils::convert_exception_to_xbox_live_error_code();
   *(undefined8 *)(param_2 + 0xb0) = 0;
   *(undefined8 *)(param_2 + 0xb8) = 0xf;
   *(undefined1 *)(param_2 + 0xa0) = 0;
   std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
             ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)(param_2 + 0xa0),
              "Failed getting auth token",0x19);
-  peVar3 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
-                     ((error_code *)(param_2 + 0xe8),xVar2);
-  peVar1 = peVar3->_Mycat;
-  *(undefined8 *)(param_2 + 0x40) = *(undefined8 *)peVar3;
+  peVar2 = std::error_code::error_code<enum_xbox::services::xbox_live_error_code,0>
+                     ((error_code *)(param_2 + 0xe8),_Errcode);
+  peVar1 = peVar2->_Mycat;
+  *(undefined8 *)(param_2 + 0x40) = *(undefined8 *)peVar2;
   *(error_category **)(param_2 + 0x48) = peVar1;
   xbox::services::xbox_live_result<xbox::services::user_context_auth_result>::
   xbox_live_result<xbox::services::user_context_auth_result>
@@ -1154,14 +1154,14 @@ bool __thiscall xbox::services::user_context::is_signed_in(user_context *this)
 
 {
   User *pUVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   undefined1 local_res8 [8];
   User *local_res10;
-  undefined8 uVar3;
+  undefined8 uVar2;
   
-  uVar3 = 0xfffffffffffffffe;
+  uVar2 = 0xfffffffffffffffe;
   pUVar1 = this->m_user;
   if (pUVar1 != (User *)0x0) {
     (**(code **)(*(longlong *)pUVar1 + 8))(pUVar1);
@@ -1173,13 +1173,13 @@ bool __thiscall xbox::services::user_context::is_signed_in(user_context *this)
           (**(code **)(*(longlong *)pUVar1 + 8))(pUVar1);
         }
         local_res10 = pUVar1;
-        iVar2 = (**(code **)(*(longlong *)pUVar1 + 0x58))(pUVar1,local_res8,in_R8,in_R9,uVar3);
-        if (-1 < iVar2) {
+        __hrArg = (**(code **)(*(longlong *)pUVar1 + 0x58))(pUVar1,local_res8,in_R8,in_R9,uVar2);
+        if (-1 < __hrArg) {
           (**(code **)(*(longlong *)pUVar1 + 0x10))(pUVar1);
           return (bool)local_res8[0];
         }
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar2);
+        __abi_WinRTraiseException(__hrArg);
       }
     }
   }
@@ -1191,7 +1191,7 @@ bool __thiscall xbox::services::user_context::is_signed_in(user_context *this)
 
 <lambda_061d230a146bb9a134ac932e8aacb6fd> * __thiscall
 <lambda_061d230a146bb9a134ac932e8aacb6fd>::<lambda_061d230a146bb9a134ac932e8aacb6fd>
-          (void *this,<lambda_061d230a146bb9a134ac932e8aacb6fd> *param_1)
+          (void *this,<lambda_061d230a146bb9a134ac932e8aacb6fd> *__that)
 
 {
   int iVar1;
@@ -1203,29 +1203,29 @@ bool __thiscall xbox::services::user_context::is_signed_in(user_context *this)
   undefined8 uVar4;
   
   uVar4 = 0xfffffffffffffffe;
-  *(user_context **)this = param_1->__this;
+  *(user_context **)this = __that->__this;
   uVar3 = 0;
   uVar2 = uVar3;
-  if ((param_1->platformHttp != (String *)0x0) &&
+  if ((__that->platformHttp != (String *)0x0) &&
      (iVar1 = __Platform_WindowsDuplicateString
-                        (param_1->platformHttp,&local_res8,in_R8,in_R9,0xfffffffffffffffe),
+                        (__that->platformHttp,&local_res8,in_R8,in_R9,0xfffffffffffffffe),
      uVar2 = local_res8, iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
   *(undefined8 *)((longlong)this + 8) = uVar2;
   uVar2 = uVar3;
-  if ((param_1->platformUrl != (String *)0x0) &&
-     (iVar1 = __Platform_WindowsDuplicateString(param_1->platformUrl,&local_res8,in_R8,in_R9,uVar4),
+  if ((__that->platformUrl != (String *)0x0) &&
+     (iVar1 = __Platform_WindowsDuplicateString(__that->platformUrl,&local_res8,in_R8,in_R9,uVar4),
      uVar2 = local_res8, iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
   *(undefined8 *)((longlong)this + 0x10) = uVar2;
-  if ((param_1->platformHeaders != (String *)0x0) &&
+  if ((__that->platformHeaders != (String *)0x0) &&
      (iVar1 = __Platform_WindowsDuplicateString
-                        (param_1->platformHeaders,&local_res8,in_R8,in_R9,uVar4), uVar3 = local_res8
-     , iVar1 < 0)) {
+                        (__that->platformHeaders,&local_res8,in_R8,in_R9,uVar4), uVar3 = local_res8,
+     iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
@@ -1238,26 +1238,26 @@ bool __thiscall xbox::services::user_context::is_signed_in(user_context *this)
 
 <lambda_212323bcb5f796932a55ae47856d5238> * __thiscall
 <lambda_212323bcb5f796932a55ae47856d5238>::<lambda_212323bcb5f796932a55ae47856d5238>
-          (void *this,<lambda_212323bcb5f796932a55ae47856d5238> *param_1)
+          (void *this,<lambda_212323bcb5f796932a55ae47856d5238> *__that)
 
 {
   Array<unsigned_char,1> *this_00;
   Array<unsigned_char,1> *pAVar1;
   
-  *(user_context **)this = param_1->__this;
+  *(user_context **)this = __that->__this;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
             ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             ((longlong)this + 8),&param_1->httpMethod);
+             ((longlong)this + 8),&__that->httpMethod);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
             ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             ((longlong)this + 0x28),&param_1->url);
+             ((longlong)this + 0x28),&__that->url);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
             ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             ((longlong)this + 0x48),&param_1->headers);
-  pAVar1 = param_1->byteArr;
+             ((longlong)this + 0x48),&__that->headers);
+  pAVar1 = __that->byteArr;
   if (pAVar1 != (Array<unsigned_char,1> *)0x0) {
     if (*(char *)((longlong)&pAVar1->_padding_ + 4) == '\0') {
       (**(code **)(pAVar1->_padding_ + 8))(pAVar1);
@@ -1277,26 +1277,26 @@ bool __thiscall xbox::services::user_context::is_signed_in(user_context *this)
 
 <lambda_5c3e9892d2cffa76839d51f4899fe824> * __thiscall
 <lambda_5c3e9892d2cffa76839d51f4899fe824>::<lambda_5c3e9892d2cffa76839d51f4899fe824>
-          (void *this,<lambda_5c3e9892d2cffa76839d51f4899fe824> *param_1)
+          (void *this,<lambda_5c3e9892d2cffa76839d51f4899fe824> *__that)
 
 {
   Array<unsigned_char,1> *this_00;
   Array<unsigned_char,1> *pAVar1;
   
-  *(user_context **)this = param_1->__this;
+  *(user_context **)this = __that->__this;
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
             ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             ((longlong)this + 8),&param_1->httpMethod);
+             ((longlong)this + 8),&__that->httpMethod);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
             ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             ((longlong)this + 0x28),&param_1->url);
+             ((longlong)this + 0x28),&__that->url);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>
             ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-             ((longlong)this + 0x48),&param_1->headers);
-  pAVar1 = param_1->byteArr;
+             ((longlong)this + 0x48),&__that->headers);
+  pAVar1 = __that->byteArr;
   if (pAVar1 != (Array<unsigned_char,1> *)0x0) {
     if (*(char *)((longlong)&pAVar1->_padding_ + 4) == '\0') {
       (**(code **)(pAVar1->_padding_ + 8))(pAVar1);
@@ -1316,7 +1316,7 @@ bool __thiscall xbox::services::user_context::is_signed_in(user_context *this)
 
 <lambda_846a7b3c08507d9d5569359c823fad2f> * __thiscall
 <lambda_846a7b3c08507d9d5569359c823fad2f>::<lambda_846a7b3c08507d9d5569359c823fad2f>
-          (void *this,<lambda_846a7b3c08507d9d5569359c823fad2f> *param_1)
+          (void *this,<lambda_846a7b3c08507d9d5569359c823fad2f> *__that)
 
 {
   int iVar1;
@@ -1328,29 +1328,29 @@ bool __thiscall xbox::services::user_context::is_signed_in(user_context *this)
   undefined8 uVar4;
   
   uVar4 = 0xfffffffffffffffe;
-  *(user_context **)this = param_1->__this;
+  *(user_context **)this = __that->__this;
   uVar3 = 0;
   uVar2 = uVar3;
-  if ((param_1->platformHttp != (String *)0x0) &&
+  if ((__that->platformHttp != (String *)0x0) &&
      (iVar1 = __Platform_WindowsDuplicateString
-                        (param_1->platformHttp,&local_res8,in_R8,in_R9,0xfffffffffffffffe),
+                        (__that->platformHttp,&local_res8,in_R8,in_R9,0xfffffffffffffffe),
      uVar2 = local_res8, iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
   *(undefined8 *)((longlong)this + 8) = uVar2;
   uVar2 = uVar3;
-  if ((param_1->platformUrl != (String *)0x0) &&
-     (iVar1 = __Platform_WindowsDuplicateString(param_1->platformUrl,&local_res8,in_R8,in_R9,uVar4),
+  if ((__that->platformUrl != (String *)0x0) &&
+     (iVar1 = __Platform_WindowsDuplicateString(__that->platformUrl,&local_res8,in_R8,in_R9,uVar4),
      uVar2 = local_res8, iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
   *(undefined8 *)((longlong)this + 0x10) = uVar2;
-  if ((param_1->platformHeaders != (String *)0x0) &&
+  if ((__that->platformHeaders != (String *)0x0) &&
      (iVar1 = __Platform_WindowsDuplicateString
-                        (param_1->platformHeaders,&local_res8,in_R8,in_R9,uVar4), uVar3 = local_res8
-     , iVar1 < 0)) {
+                        (__that->platformHeaders,&local_res8,in_R8,in_R9,uVar4), uVar3 = local_res8,
+     iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
@@ -1363,7 +1363,7 @@ bool __thiscall xbox::services::user_context::is_signed_in(user_context *this)
 
 <lambda_91d4bc894285bcd6f1408badbd3ba821> * __thiscall
 <lambda_91d4bc894285bcd6f1408badbd3ba821>::<lambda_91d4bc894285bcd6f1408badbd3ba821>
-          (void *this,<lambda_91d4bc894285bcd6f1408badbd3ba821> *param_1)
+          (void *this,<lambda_91d4bc894285bcd6f1408badbd3ba821> *__that)
 
 {
   int iVar1;
@@ -1375,37 +1375,37 @@ bool __thiscall xbox::services::user_context::is_signed_in(user_context *this)
   undefined8 uVar4;
   
   uVar4 = 0xfffffffffffffffe;
-  *(user_context **)this = param_1->__this;
+  *(user_context **)this = __that->__this;
   uVar3 = 0;
   uVar2 = uVar3;
-  if ((param_1->platformHttp != (String *)0x0) &&
+  if ((__that->platformHttp != (String *)0x0) &&
      (iVar1 = __Platform_WindowsDuplicateString
-                        (param_1->platformHttp,&local_res8,in_R8,in_R9,0xfffffffffffffffe),
+                        (__that->platformHttp,&local_res8,in_R8,in_R9,0xfffffffffffffffe),
      uVar2 = local_res8, iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
   *(undefined8 *)((longlong)this + 8) = uVar2;
   uVar2 = uVar3;
-  if ((param_1->platformUrl != (String *)0x0) &&
-     (iVar1 = __Platform_WindowsDuplicateString(param_1->platformUrl,&local_res8,in_R8,in_R9,uVar4),
+  if ((__that->platformUrl != (String *)0x0) &&
+     (iVar1 = __Platform_WindowsDuplicateString(__that->platformUrl,&local_res8,in_R8,in_R9,uVar4),
      uVar2 = local_res8, iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
   *(undefined8 *)((longlong)this + 0x10) = uVar2;
   uVar2 = uVar3;
-  if ((param_1->platformHeaders != (String *)0x0) &&
+  if ((__that->platformHeaders != (String *)0x0) &&
      (iVar1 = __Platform_WindowsDuplicateString
-                        (param_1->platformHeaders,&local_res8,in_R8,in_R9,uVar4), uVar2 = local_res8
-     , iVar1 < 0)) {
+                        (__that->platformHeaders,&local_res8,in_R8,in_R9,uVar4), uVar2 = local_res8,
+     iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
   *(undefined8 *)((longlong)this + 0x18) = uVar2;
-  if ((param_1->platformRequestBody != (String *)0x0) &&
+  if ((__that->platformRequestBody != (String *)0x0) &&
      (iVar1 = __Platform_WindowsDuplicateString
-                        (param_1->platformRequestBody,&local_res8,in_R8,in_R9,uVar4),
+                        (__that->platformRequestBody,&local_res8,in_R8,in_R9,uVar4),
      uVar3 = local_res8, iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
@@ -1419,7 +1419,7 @@ bool __thiscall xbox::services::user_context::is_signed_in(user_context *this)
 
 <lambda_bf23d5d0fa197b5e0634924cda6bafa8> * __thiscall
 <lambda_bf23d5d0fa197b5e0634924cda6bafa8>::<lambda_bf23d5d0fa197b5e0634924cda6bafa8>
-          (void *this,<lambda_bf23d5d0fa197b5e0634924cda6bafa8> *param_1)
+          (void *this,<lambda_bf23d5d0fa197b5e0634924cda6bafa8> *__that)
 
 {
   int iVar1;
@@ -1431,37 +1431,37 @@ bool __thiscall xbox::services::user_context::is_signed_in(user_context *this)
   undefined8 uVar4;
   
   uVar4 = 0xfffffffffffffffe;
-  *(user_context **)this = param_1->__this;
+  *(user_context **)this = __that->__this;
   uVar3 = 0;
   uVar2 = uVar3;
-  if ((param_1->platformHttp != (String *)0x0) &&
+  if ((__that->platformHttp != (String *)0x0) &&
      (iVar1 = __Platform_WindowsDuplicateString
-                        (param_1->platformHttp,&local_res8,in_R8,in_R9,0xfffffffffffffffe),
+                        (__that->platformHttp,&local_res8,in_R8,in_R9,0xfffffffffffffffe),
      uVar2 = local_res8, iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
   *(undefined8 *)((longlong)this + 8) = uVar2;
   uVar2 = uVar3;
-  if ((param_1->platformUrl != (String *)0x0) &&
-     (iVar1 = __Platform_WindowsDuplicateString(param_1->platformUrl,&local_res8,in_R8,in_R9,uVar4),
+  if ((__that->platformUrl != (String *)0x0) &&
+     (iVar1 = __Platform_WindowsDuplicateString(__that->platformUrl,&local_res8,in_R8,in_R9,uVar4),
      uVar2 = local_res8, iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
   *(undefined8 *)((longlong)this + 0x10) = uVar2;
   uVar2 = uVar3;
-  if ((param_1->platformHeaders != (String *)0x0) &&
+  if ((__that->platformHeaders != (String *)0x0) &&
      (iVar1 = __Platform_WindowsDuplicateString
-                        (param_1->platformHeaders,&local_res8,in_R8,in_R9,uVar4), uVar2 = local_res8
-     , iVar1 < 0)) {
+                        (__that->platformHeaders,&local_res8,in_R8,in_R9,uVar4), uVar2 = local_res8,
+     iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
   }
   *(undefined8 *)((longlong)this + 0x18) = uVar2;
-  if ((param_1->platformRequestBody != (String *)0x0) &&
+  if ((__that->platformRequestBody != (String *)0x0) &&
      (iVar1 = __Platform_WindowsDuplicateString
-                        (param_1->platformRequestBody,&local_res8,in_R8,in_R9,uVar4),
+                        (__that->platformRequestBody,&local_res8,in_R8,in_R9,uVar4),
      uVar3 = local_res8, iVar1 < 0)) {
                     /* WARNING: Subroutine does not return */
     __abi_WinRTraiseException(iVar1);
@@ -1476,7 +1476,7 @@ bool __thiscall xbox::services::user_context::is_signed_in(user_context *this)
 
 void __cdecl
 Concurrency::details::_ScheduleFuncWithAutoInline
-          (function<void___cdecl(void)> *param_1,_TaskInliningMode param_2)
+          (function<void___cdecl(void)> *_Func,_TaskInliningMode _InliningMode)
 
 {
   int *piVar1;
@@ -1502,14 +1502,14 @@ Concurrency::details::_ScheduleFuncWithAutoInline
   }
   else {
     ppuVar7[7] = (undefined *)0x0;
-    puVar4 = *(undefined8 **)&param_1->field_0x38;
+    puVar4 = *(undefined8 **)&_Func->field_0x38;
     local_res20 = ppuVar7;
     if (puVar4 != (undefined8 *)0x0) {
       puVar8 = (undefined *)(**(code **)*puVar4)(puVar4,ppuVar7);
       ppuVar7[7] = puVar8;
     }
   }
-  if (param_2 != _ForceInline) {
+  if (_InliningMode != _ForceInline) {
     psVar9 = get_ambient_scheduler();
     plVar10 = (longlong *)0x0;
     if (*(longlong *)&psVar9->field_0x8 != 0) {
@@ -1568,12 +1568,12 @@ Concurrency::details::_ScheduleFuncWithAutoInline
 void __thiscall
 Platform::Details::
 __abi_FunctorCapture<<lambda_9c99d0534574be7f22b4e2eea6b42f69>,void,Windows::Foundation::IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult_^>_^,enum_Windows::Foundation::AsyncStatus>
-::Invoke(void *this,IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *param_1,
-        AsyncStatus param_2)
+::Invoke(void *this,IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *<__args_0>
+        ,AsyncStatus <__args_1>)
 
 {
   <lambda_9c99d0534574be7f22b4e2eea6b42f69>::operator()
-            ((void *)((longlong)this + 8),param_1,param_2);
+            ((void *)((longlong)this + 8),<__args_0>,<__args_1>);
   return;
 }
 
@@ -1597,8 +1597,8 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__>,Concurrency::details::_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__>_>
           (shared_ptr<Concurrency::details::_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__>_>
-           *param_1,_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__> *param_2,
-          integral_constant<bool,0> param_3)
+           *__formal,_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__> *__formal_2,
+          integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -1611,9 +1611,9 @@ void __cdecl
 std::
 _Enable_shared_from_this1<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>_>
-           *param_1,
+           *__formal,
           _Task_impl<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>
-          *param_2,integral_constant<bool,0> param_3)
+          *__formal_2,integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -1626,7 +1626,7 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__>,Concurrency::details::_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__>_>
           (shared_ptr<Concurrency::details::_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__>_>
-           *param_1,_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__> *param_2)
+           *_This,_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__> *_Ptr)
 
 {
   return;
@@ -1639,9 +1639,8 @@ void __cdecl
 std::
 _Enable_shared_from_this<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>,Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>_>
           (shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>_>
-           *param_1,
-          _Task_impl<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>
-          *param_2)
+           *_This,_Task_impl<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>
+                  *_Ptr)
 
 {
   return;
@@ -1651,7 +1650,8 @@ _Enable_shared_from_this<Concurrency::details::_Task_impl<xbox::services::xbox_l
 // 14324DED0  task_options  (<external>/program files (x86)/microsoft durango xdk/180711/xdk/vs2017/vc/include/ppltasks.h:1139)
 
 task_options * __thiscall
-Concurrency::task_options::task_options(task_options *this,task_continuation_context *param_1)
+Concurrency::task_options::task_options
+          (task_options *this,task_continuation_context *_ContinuationContext)
 
 {
   int *piVar1;
@@ -1671,8 +1671,9 @@ Concurrency::task_options::task_options(task_options *this,task_continuation_con
   scheduler_ptr::scheduler_ptr(&this->_M_Scheduler,&local_30);
   (this->_M_CancellationToken)._M_Impl = (_CancellationTokenState *)0x0;
   Concurrency::details::_ContextCallback::_Assign
-            ((_ContextCallback *)&this->_M_ContinuationContext,(void *)param_1->_padding_);
-  (this->_M_ContinuationContext)._M_RunInline = param_1->_M_RunInline;
+            ((_ContextCallback *)&this->_M_ContinuationContext,
+             (void *)_ContinuationContext->_padding_);
+  (this->_M_ContinuationContext)._M_RunInline = _ContinuationContext->_M_RunInline;
   *(undefined8 *)&(this->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames = 0;
   *(undefined8 *)&(this->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames.field_0x8 = 0;
   *(undefined8 *)&(this->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames.field_0x10 = 0
@@ -1681,7 +1682,7 @@ Concurrency::task_options::task_options(task_options *this,task_continuation_con
   (this->_M_InternalTaskOptions)._M_hasPresetCreationCallstack = false;
   this->_M_HasCancellationToken = false;
   this->_M_HasScheduler = false;
-  Concurrency::details::_ContextCallback::_Reset((_ContextCallback *)param_1);
+  Concurrency::details::_ContextCallback::_Reset((_ContextCallback *)_ContinuationContext);
   return this;
 }
 
@@ -1693,13 +1694,13 @@ _Func_base<xbox::services::xbox_live_result<xbox::services::user_context_auth_re
 std::
 _Func_impl_no_alloc<<lambda_6280ef37af9864a70a4dd6eef92c51d3>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>,Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult_^>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_6280ef37af9864a70a4dd6eef92c51d3>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>,Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_6280ef37af9864a70a4dd6eef92c51d3>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>,Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult_^___ptr64>_>
        ::vftable;
-  return param_1;
+  return _Where;
 }
 
 
@@ -1710,13 +1711,13 @@ _Func_base<xbox::services::xbox_live_result<xbox::services::user_context_auth_re
 std::
 _Func_impl_no_alloc<<lambda_7afe8e7a730c08d3feca3ef064f9eafe>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>,Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult_^>_>
 ::_Copy(_Func_impl_no_alloc<<lambda_7afe8e7a730c08d3feca3ef064f9eafe>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>,Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_7afe8e7a730c08d3feca3ef064f9eafe>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>,Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult_^___ptr64>_>
        ::vftable;
-  return param_1;
+  return _Where;
 }
 
 
@@ -1724,13 +1725,13 @@ _Func_impl_no_alloc<<lambda_7afe8e7a730c08d3feca3ef064f9eafe>,xbox::services::xb
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_8055a23c5376a68b35ba5f6d358dfc16>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_8055a23c5376a68b35ba5f6d358dfc16>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_8055a23c5376a68b35ba5f6d358dfc16>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__> **)((longlong)param_1 + 8) =
+  *(undefined ***)_Where = vftable;
+  *(_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__> **)((longlong)_Where + 8) =
        (this->_Callee).__this;
-  return param_1;
+  return _Where;
 }
 
 
@@ -1738,13 +1739,13 @@ std::_Func_impl_no_alloc<<lambda_8055a23c5376a68b35ba5f6d358dfc16>,void>::_Copy
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_a453c31cc56e97e930f4ad7b7714a616>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_a453c31cc56e97e930f4ad7b7714a616>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_a453c31cc56e97e930f4ad7b7714a616>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_> **)
-   ((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+   ((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -1752,19 +1753,19 @@ std::_Func_impl_no_alloc<<lambda_a453c31cc56e97e930f4ad7b7714a616>,void>::_Copy
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_f503c8f1236b64d6d3562e00d275d805>,void>::_Copy
-          (_Func_impl_no_alloc<<lambda_f503c8f1236b64d6d3562e00d275d805>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_f503c8f1236b64d6d3562e00d275d805>,void> *this,void *_Where)
 
 {
   IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *pIVar1;
   
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   pIVar1 = (this->_Callee)._AsyncOp;
   if (pIVar1 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
   }
-  *(IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> **)((longlong)param_1 + 8)
-       = pIVar1;
-  return param_1;
+  *(IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> **)((longlong)_Where + 8) =
+       pIVar1;
+  return _Where;
 }
 
 
@@ -1775,13 +1776,13 @@ _Func_base<xbox::services::xbox_live_result<xbox::services::user_context_auth_re
 std::
 _Func_impl_no_alloc<<lambda_6280ef37af9864a70a4dd6eef92c51d3>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>,Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult_^>_>
 ::_Move(_Func_impl_no_alloc<<lambda_6280ef37af9864a70a4dd6eef92c51d3>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>,Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_6280ef37af9864a70a4dd6eef92c51d3>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>,Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult_^___ptr64>_>
        ::vftable;
-  return param_1;
+  return _Where;
 }
 
 
@@ -1792,13 +1793,13 @@ _Func_base<xbox::services::xbox_live_result<xbox::services::user_context_auth_re
 std::
 _Func_impl_no_alloc<<lambda_7afe8e7a730c08d3feca3ef064f9eafe>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>,Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult_^>_>
 ::_Move(_Func_impl_no_alloc<<lambda_7afe8e7a730c08d3feca3ef064f9eafe>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>,Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult__>_>
-        *this,void *param_1)
+        *this,void *_Where)
 
 {
-  *(undefined ***)param_1 =
+  *(undefined ***)_Where =
        _Func_impl_no_alloc<<lambda_7afe8e7a730c08d3feca3ef064f9eafe>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>,Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult_^___ptr64>_>
        ::vftable;
-  return param_1;
+  return _Where;
 }
 
 
@@ -1806,13 +1807,13 @@ _Func_impl_no_alloc<<lambda_7afe8e7a730c08d3feca3ef064f9eafe>,xbox::services::xb
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_8055a23c5376a68b35ba5f6d358dfc16>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_8055a23c5376a68b35ba5f6d358dfc16>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_8055a23c5376a68b35ba5f6d358dfc16>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
-  *(_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__> **)((longlong)param_1 + 8) =
+  *(undefined ***)_Where = vftable;
+  *(_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__> **)((longlong)_Where + 8) =
        (this->_Callee).__this;
-  return param_1;
+  return _Where;
 }
 
 
@@ -1820,13 +1821,13 @@ std::_Func_impl_no_alloc<<lambda_8055a23c5376a68b35ba5f6d358dfc16>,void>::_Move
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_a453c31cc56e97e930f4ad7b7714a616>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_a453c31cc56e97e930f4ad7b7714a616>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_a453c31cc56e97e930f4ad7b7714a616>,void> *this,void *_Where)
 
 {
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   *(_Task_impl<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_> **)
-   ((longlong)param_1 + 8) = (this->_Callee).__this;
-  return param_1;
+   ((longlong)_Where + 8) = (this->_Callee).__this;
+  return _Where;
 }
 
 
@@ -1834,19 +1835,19 @@ std::_Func_impl_no_alloc<<lambda_a453c31cc56e97e930f4ad7b7714a616>,void>::_Move
 
 _Func_base<void> * __thiscall
 std::_Func_impl_no_alloc<<lambda_f503c8f1236b64d6d3562e00d275d805>,void>::_Move
-          (_Func_impl_no_alloc<<lambda_f503c8f1236b64d6d3562e00d275d805>,void> *this,void *param_1)
+          (_Func_impl_no_alloc<<lambda_f503c8f1236b64d6d3562e00d275d805>,void> *this,void *_Where)
 
 {
   IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *pIVar1;
   
-  *(undefined ***)param_1 = vftable;
+  *(undefined ***)_Where = vftable;
   pIVar1 = (this->_Callee)._AsyncOp;
   if (pIVar1 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 8))(pIVar1);
   }
-  *(IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> **)((longlong)param_1 + 8)
-       = pIVar1;
-  return param_1;
+  *(IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> **)((longlong)_Where + 8) =
+       pIVar1;
+  return _Where;
 }
 
 
@@ -1974,10 +1975,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_6280ef37af9864a70a4dd6eef92c51d3>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>,Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult_^>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_6280ef37af9864a70a4dd6eef92c51d3>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>,Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult__>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -1991,10 +1992,10 @@ void __thiscall
 std::
 _Func_impl_no_alloc<<lambda_7afe8e7a730c08d3feca3ef064f9eafe>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>,Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult_^>_>
 ::_Delete_this(_Func_impl_no_alloc<<lambda_7afe8e7a730c08d3feca3ef064f9eafe>,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>,Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult__>_>
-               *this,bool param_1)
+               *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -2006,10 +2007,10 @@ _Func_impl_no_alloc<<lambda_7afe8e7a730c08d3feca3ef064f9eafe>,xbox::services::xb
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_8055a23c5376a68b35ba5f6d358dfc16>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_8055a23c5376a68b35ba5f6d358dfc16>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_8055a23c5376a68b35ba5f6d358dfc16>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -2021,10 +2022,10 @@ std::_Func_impl_no_alloc<<lambda_8055a23c5376a68b35ba5f6d358dfc16>,void>::_Delet
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_a453c31cc56e97e930f4ad7b7714a616>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_a453c31cc56e97e930f4ad7b7714a616>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_a453c31cc56e97e930f4ad7b7714a616>,void> *this,bool _Dealloc)
 
 {
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
     return;
   }
@@ -2036,7 +2037,7 @@ std::_Func_impl_no_alloc<<lambda_a453c31cc56e97e930f4ad7b7714a616>,void>::_Delet
 
 void __thiscall
 std::_Func_impl_no_alloc<<lambda_f503c8f1236b64d6d3562e00d275d805>,void>::_Delete_this
-          (_Func_impl_no_alloc<<lambda_f503c8f1236b64d6d3562e00d275d805>,void> *this,bool param_1)
+          (_Func_impl_no_alloc<<lambda_f503c8f1236b64d6d3562e00d275d805>,void> *this,bool _Dealloc)
 
 {
   IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *pIVar1;
@@ -2045,7 +2046,7 @@ std::_Func_impl_no_alloc<<lambda_f503c8f1236b64d6d3562e00d275d805>,void>::_Delet
   if (pIVar1 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
     (**(code **)(*(longlong *)pIVar1 + 0x10))();
   }
-  if (param_1) {
+  if (_Dealloc) {
     ::operator_delete(this,0x10);
   }
   return;
@@ -2149,7 +2150,7 @@ xbox_live_result<xbox::services::user_context_auth_result> * __thiscall
 xbox::services::xbox_live_result<xbox::services::user_context_auth_result>::
 xbox_live_result<xbox::services::user_context_auth_result>
           (xbox_live_result<xbox::services::user_context_auth_result> *this,
-          user_context_auth_result *param_1)
+          user_context_auth_result *payload)
 
 {
   undefined8 uVar1;
@@ -2160,38 +2161,38 @@ xbox_live_result<xbox::services::user_context_auth_result>
   
   *(undefined8 *)&(this->m_payload).m_token.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_token.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_token).field_0x8;
-  uVar2 = *(undefined8 *)&(param_1->m_token).field_0x10;
-  uVar3 = *(undefined8 *)&(param_1->m_token).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_token = *(undefined8 *)&param_1->m_token;
+  uVar1 = *(undefined8 *)&(payload->m_token).field_0x8;
+  uVar2 = *(undefined8 *)&(payload->m_token).field_0x10;
+  uVar3 = *(undefined8 *)&(payload->m_token).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_token = *(undefined8 *)&payload->m_token;
   *(undefined8 *)&(this->m_payload).m_token.field_0x8 = uVar1;
   *(undefined8 *)&(this->m_payload).m_token.field_0x10 = uVar2;
   *(undefined8 *)&(this->m_payload).m_token.field_0x18 = uVar3;
-  *(undefined8 *)&(param_1->m_token).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_token).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_token = 0;
+  *(undefined8 *)&(payload->m_token).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_token).field_0x18 = 7;
+  *(undefined2 *)&payload->m_token = 0;
   *(undefined8 *)&(this->m_payload).m_signature.field_0x10 = 0;
   *(undefined8 *)&(this->m_payload).m_signature.field_0x18 = 0;
-  uVar1 = *(undefined8 *)&(param_1->m_signature).field_0x8;
-  uVar2 = *(undefined8 *)&(param_1->m_signature).field_0x10;
-  uVar3 = *(undefined8 *)&(param_1->m_signature).field_0x18;
-  *(undefined8 *)&(this->m_payload).m_signature = *(undefined8 *)&param_1->m_signature;
+  uVar1 = *(undefined8 *)&(payload->m_signature).field_0x8;
+  uVar2 = *(undefined8 *)&(payload->m_signature).field_0x10;
+  uVar3 = *(undefined8 *)&(payload->m_signature).field_0x18;
+  *(undefined8 *)&(this->m_payload).m_signature = *(undefined8 *)&payload->m_signature;
   *(undefined8 *)&(this->m_payload).m_signature.field_0x8 = uVar1;
   *(undefined8 *)&(this->m_payload).m_signature.field_0x10 = uVar2;
   *(undefined8 *)&(this->m_payload).m_signature.field_0x18 = uVar3;
-  *(undefined8 *)&(param_1->m_signature).field_0x10 = 0;
-  *(undefined8 *)&(param_1->m_signature).field_0x18 = 7;
-  *(undefined2 *)&param_1->m_signature = 0;
+  *(undefined8 *)&(payload->m_signature).field_0x10 = 0;
+  *(undefined8 *)&(payload->m_signature).field_0x18 = 7;
+  *(undefined2 *)&payload->m_signature = 0;
   (this->m_errorCode)._Myval = 0;
   (this->m_errorCode)._Mycat = (error_category *)0x0;
   peVar4 = (error_category *)xbox_services_error_code_category();
-  local_20 = (ulonglong)param_1 & 0xffffffff00000000;
+  local_20 = (ulonglong)payload & 0xffffffff00000000;
   *(ulonglong *)&this->m_errorCode = local_20;
   (this->m_errorCode)._Mycat = peVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
   *(undefined1 *)&this->m_errorMessage = 0;
-  user_context_auth_result::~user_context_auth_result(param_1);
+  user_context_auth_result::~user_context_auth_result(payload);
   return this;
 }
 
@@ -2204,8 +2205,8 @@ xbox_live_result<xbox::services::user_context_auth_result>
 xbox_live_result<xbox::services::user_context_auth_result> * __thiscall
 xbox::services::xbox_live_result<xbox::services::user_context_auth_result>::
 xbox_live_result<xbox::services::user_context_auth_result>
-          (xbox_live_result<xbox::services::user_context_auth_result> *this,error_code *param_1,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_2)
+          (xbox_live_result<xbox::services::user_context_auth_result> *this,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -2215,8 +2216,8 @@ xbox_live_result<xbox::services::user_context_auth_result>
   undefined8 uVar5;
   undefined8 uVar6;
   undefined4 uVar7;
-  void *pvVar8;
-  ulong64 uVar9;
+  void *ptr;
+  ulong64 size;
   undefined1 auStack_48 [32];
   undefined8 local_28;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *local_20;
@@ -2224,43 +2225,43 @@ xbox_live_result<xbox::services::user_context_auth_result>
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_20 = param_2;
+  local_20 = errorMessage;
   user_context_auth_result::user_context_auth_result(&this->m_payload);
-  uVar7 = *(undefined4 *)&param_1->field_0x4;
-  peVar3 = param_1->_Mycat;
-  (this->m_errorCode)._Myval = param_1->_Myval;
+  uVar7 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  (this->m_errorCode)._Myval = errorCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar7;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_2->field_0x8;
-  uVar5 = *(undefined8 *)&param_2->field_0x10;
-  uVar6 = *(undefined8 *)&param_2->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_2;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
-  uVar1 = *(ulonglong *)&param_2->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    uVar9 = uVar1 + 1;
-    pvVar2 = *(void **)param_2;
-    pvVar8 = pvVar2;
-    if (0xfff < uVar9) {
-      uVar9 = uVar1 + 0x28;
-      pvVar8 = *(void **)((longlong)pvVar2 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
+    size = uVar1 + 1;
+    pvVar2 = *(void **)errorMessage;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      size = uVar1 + 0x28;
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar9);
+    ::operator_delete(ptr,size);
   }
-  *(undefined8 *)&param_2->field_0x10 = 0;
-  *(undefined8 *)&param_2->field_0x18 = 0xf;
-  *(undefined1 *)param_2 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 
@@ -2273,7 +2274,7 @@ std::
 shared_ptr<Concurrency::details::_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult_^>_>::
 operator=(shared_ptr<Concurrency::details::_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__>_>
           *this,shared_ptr<Concurrency::details::_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__>_>
-                *param_1)
+                *_Right)
 
 {
   longlong *plVar1;
@@ -2284,10 +2285,10 @@ operator=(shared_ptr<Concurrency::details::_Task_impl<Windows::Xbox::System::Get
   longlong *plVar6;
   longlong lVar7;
   
-  uVar4 = *(undefined8 *)&param_1->field_0x8;
-  uVar5 = *(undefined8 *)param_1;
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)&param_1->field_0x8 = 0;
+  uVar4 = *(undefined8 *)&_Right->field_0x8;
+  uVar5 = *(undefined8 *)_Right;
+  *(undefined8 *)_Right = 0;
+  *(undefined8 *)&_Right->field_0x8 = 0;
   *(undefined8 *)this = uVar5;
   plVar6 = *(longlong **)&this->field_0x8;
   *(undefined8 *)&this->field_0x8 = uVar4;
@@ -2649,8 +2650,8 @@ _PPLTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,Concurrency::
 {
   longlong *plVar1;
   bool bVar2;
-  <lambda_061d230a146bb9a134ac932e8aacb6fd> *p<Var3;
-  IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *pIVar4;
+  <lambda_061d230a146bb9a134ac932e8aacb6fd> *_func;
+  IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *_AsyncOp;
   undefined1 local_30 [40];
   
   bVar2 = _Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult_^>::_TransitionedToStarted
@@ -2661,18 +2662,18 @@ _PPLTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,Concurrency::
     (**(code **)(*plVar1 + 8))(plVar1,1,0,0,plVar1 + 2);
     return;
   }
-  p<Var3 = <lambda_061d230a146bb9a134ac932e8aacb6fd>::<lambda_061d230a146bb9a134ac932e8aacb6fd>
-                     (local_30,(<lambda_061d230a146bb9a134ac932e8aacb6fd> *)(this + 1));
-  pIVar4 = task<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
-           _InitialTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,<lambda_061d230a146bb9a134ac932e8aacb6fd>,Concurrency::details::_TypeSelectorAsyncOperation>
-           ::_LogWorkItemAndInvokeUserLambda<<lambda_061d230a146bb9a134ac932e8aacb6fd>_>
-                     ((_InitialTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult__,<lambda_061d230a146bb9a134ac932e8aacb6fd>,Concurrency::details::_TypeSelectorAsyncOperation>
-                       *)this,p<Var3);
+  _func = <lambda_061d230a146bb9a134ac932e8aacb6fd>::<lambda_061d230a146bb9a134ac932e8aacb6fd>
+                    (local_30,(<lambda_061d230a146bb9a134ac932e8aacb6fd> *)(this + 1));
+  _AsyncOp = task<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
+             _InitialTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,<lambda_061d230a146bb9a134ac932e8aacb6fd>,Concurrency::details::_TypeSelectorAsyncOperation>
+             ::_LogWorkItemAndInvokeUserLambda<<lambda_061d230a146bb9a134ac932e8aacb6fd>_>
+                       ((_InitialTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult__,<lambda_061d230a146bb9a134ac932e8aacb6fd>,Concurrency::details::_TypeSelectorAsyncOperation>
+                         *)this,_func);
   _Task_impl_base::
   _AsyncInit<Windows::Xbox::System::GetTokenAndSignatureResult__,Windows::Xbox::System::GetTokenAndSignatureResult__>
-            (&this->_M_pTask,pIVar4);
-  if (pIVar4 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
-    (**(code **)(*(longlong *)pIVar4 + 0x10))(pIVar4);
+            (&this->_M_pTask,_AsyncOp);
+  if (_AsyncOp != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
+    (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
   }
   _TaskEventLogger::_LogTaskExecutionCompleted
             ((_TaskEventLogger *)(*(longlong *)&this->_M_pTask + 0x160));
@@ -2692,7 +2693,7 @@ _PPLTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,Concurrency::
   longlong *plVar1;
   bool bVar2;
   <lambda_212323bcb5f796932a55ae47856d5238> *this_00;
-  IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *pIVar3;
+  IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *_AsyncOp;
   _TaskEventLogger *this_01;
   undefined1 local_a0 [120];
   
@@ -2704,18 +2705,18 @@ _PPLTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,Concurrency::
                         (local_a0,(<lambda_212323bcb5f796932a55ae47856d5238> *)(this + 1));
     this_01 = (_TaskEventLogger *)(*(longlong *)&this->_M_pTask + 0x160);
     _TaskEventLogger::_LogWorkItemStarted(this_01);
-    pIVar3 = <lambda_212323bcb5f796932a55ae47856d5238>::operator()(this_00);
-    if (pIVar3 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
-      (**(code **)(*(longlong *)pIVar3 + 8))(pIVar3);
-      (**(code **)(*(longlong *)pIVar3 + 0x10))(pIVar3);
+    _AsyncOp = <lambda_212323bcb5f796932a55ae47856d5238>::operator()(this_00);
+    if (_AsyncOp != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
     _TaskEventLogger::_LogWorkItemCompleted(this_01);
     <lambda_212323bcb5f796932a55ae47856d5238>::~<lambda_212323bcb5f796932a55ae47856d5238>(this_00);
     _Task_impl_base::
     _AsyncInit<Windows::Xbox::System::GetTokenAndSignatureResult__,Windows::Xbox::System::GetTokenAndSignatureResult__>
-              (&this->_M_pTask,pIVar3);
-    if (pIVar3 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
-      (**(code **)(*(longlong *)pIVar3 + 0x10))(pIVar3);
+              (&this->_M_pTask,_AsyncOp);
+    if (_AsyncOp != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
     _TaskEventLogger::_LogTaskExecutionCompleted
               ((_TaskEventLogger *)(*(longlong *)&this->_M_pTask + 0x160));
@@ -2739,7 +2740,7 @@ _PPLTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,Concurrency::
   longlong *plVar1;
   bool bVar2;
   <lambda_5c3e9892d2cffa76839d51f4899fe824> *this_00;
-  IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *pIVar3;
+  IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *_AsyncOp;
   _TaskEventLogger *this_01;
   undefined1 local_a0 [120];
   
@@ -2751,18 +2752,18 @@ _PPLTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,Concurrency::
                         (local_a0,(<lambda_5c3e9892d2cffa76839d51f4899fe824> *)(this + 1));
     this_01 = (_TaskEventLogger *)(*(longlong *)&this->_M_pTask + 0x160);
     _TaskEventLogger::_LogWorkItemStarted(this_01);
-    pIVar3 = <lambda_5c3e9892d2cffa76839d51f4899fe824>::operator()(this_00);
-    if (pIVar3 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
-      (**(code **)(*(longlong *)pIVar3 + 8))(pIVar3);
-      (**(code **)(*(longlong *)pIVar3 + 0x10))(pIVar3);
+    _AsyncOp = <lambda_5c3e9892d2cffa76839d51f4899fe824>::operator()(this_00);
+    if (_AsyncOp != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
+      (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
     _TaskEventLogger::_LogWorkItemCompleted(this_01);
     <lambda_5c3e9892d2cffa76839d51f4899fe824>::~<lambda_5c3e9892d2cffa76839d51f4899fe824>(this_00);
     _Task_impl_base::
     _AsyncInit<Windows::Xbox::System::GetTokenAndSignatureResult__,Windows::Xbox::System::GetTokenAndSignatureResult__>
-              (&this->_M_pTask,pIVar3);
-    if (pIVar3 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
-      (**(code **)(*(longlong *)pIVar3 + 0x10))(pIVar3);
+              (&this->_M_pTask,_AsyncOp);
+    if (_AsyncOp != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
     _TaskEventLogger::_LogTaskExecutionCompleted
               ((_TaskEventLogger *)(*(longlong *)&this->_M_pTask + 0x160));
@@ -2785,37 +2786,37 @@ _PPLTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,Concurrency::
 {
   longlong *plVar1;
   User *pUVar2;
-  IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *pIVar3;
-  bool bVar4;
-  int iVar5;
-  <lambda_846a7b3c08507d9d5569359c823fad2f> *p<Var6;
+  IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *_AsyncOp;
+  bool bVar3;
+  int __hrArg;
+  <lambda_846a7b3c08507d9d5569359c823fad2f> *p<Var4;
   _TaskEventLogger *this_00;
   IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *local_res10;
   _TaskEventLogger *local_res18;
   <lambda_846a7b3c08507d9d5569359c823fad2f> *local_res20;
   undefined1 local_50 [40];
   
-  bVar4 = _Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult_^>::_TransitionedToStarted
+  bVar3 = _Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult_^>::_TransitionedToStarted
                     (*(_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__> **)
                       &this->_M_pTask);
-  if (!bVar4) {
+  if (!bVar3) {
     plVar1 = *(longlong **)&this->_M_pTask;
     (**(code **)(*plVar1 + 8))(plVar1,1,0,0,plVar1 + 2);
     return;
   }
-  p<Var6 = <lambda_846a7b3c08507d9d5569359c823fad2f>::<lambda_846a7b3c08507d9d5569359c823fad2f>
+  p<Var4 = <lambda_846a7b3c08507d9d5569359c823fad2f>::<lambda_846a7b3c08507d9d5569359c823fad2f>
                      (local_50,(<lambda_846a7b3c08507d9d5569359c823fad2f> *)(this + 1));
   this_00 = (_TaskEventLogger *)(*(longlong *)&this->_M_pTask + 0x160);
   local_res18 = this_00;
-  local_res20 = p<Var6;
+  local_res20 = p<Var4;
   _TaskEventLogger::_LogWorkItemStarted(this_00);
-  pUVar2 = p<Var6->__this->m_user;
+  pUVar2 = p<Var4->__this->m_user;
   local_res10 = (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0;
-  iVar5 = (**(code **)(*(longlong *)pUVar2 + 0x80))
-                    (pUVar2,p<Var6->platformHttp,p<Var6->platformUrl,p<Var6->platformHeaders,
-                     &local_res10);
-  pIVar3 = local_res10;
-  if (-1 < iVar5) {
+  __hrArg = (**(code **)(*(longlong *)pUVar2 + 0x80))
+                      (pUVar2,p<Var4->platformHttp,p<Var4->platformUrl,p<Var4->platformHeaders,
+                       &local_res10);
+  _AsyncOp = local_res10;
+  if (-1 < __hrArg) {
     if (local_res10 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0)
     {
       (**(code **)(*(longlong *)local_res10 + 8))();
@@ -2826,22 +2827,22 @@ _PPLTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,Concurrency::
     }
     local_res18 = (_TaskEventLogger *)0x0;
     _TaskEventLogger::_LogWorkItemCompleted(this_00);
-    __Platform_WindowsDeleteString(p<Var6->platformHeaders);
-    __Platform_WindowsDeleteString(p<Var6->platformUrl);
-    __Platform_WindowsDeleteString(p<Var6->platformHttp);
-    local_res18 = (_TaskEventLogger *)pIVar3;
+    __Platform_WindowsDeleteString(p<Var4->platformHeaders);
+    __Platform_WindowsDeleteString(p<Var4->platformUrl);
+    __Platform_WindowsDeleteString(p<Var4->platformHttp);
+    local_res18 = (_TaskEventLogger *)_AsyncOp;
     _Task_impl_base::
     _AsyncInit<Windows::Xbox::System::GetTokenAndSignatureResult__,Windows::Xbox::System::GetTokenAndSignatureResult__>
-              (&this->_M_pTask,pIVar3);
-    if (pIVar3 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
-      (**(code **)(*(longlong *)pIVar3 + 0x10))(pIVar3);
+              (&this->_M_pTask,_AsyncOp);
+    if (_AsyncOp != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
     _TaskEventLogger::_LogTaskExecutionCompleted
               ((_TaskEventLogger *)(*(longlong *)&this->_M_pTask + 0x160));
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar5);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -2856,39 +2857,39 @@ _PPLTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,Concurrency::
 {
   longlong *plVar1;
   User *pUVar2;
-  IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *pIVar3;
-  bool bVar4;
-  int iVar5;
-  <lambda_91d4bc894285bcd6f1408badbd3ba821> *p<Var6;
+  IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *_AsyncOp;
+  bool bVar3;
+  int __hrArg;
+  <lambda_91d4bc894285bcd6f1408badbd3ba821> *p<Var4;
   _TaskEventLogger *this_00;
   IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *local_res10;
   _TaskEventLogger *local_res18;
   <lambda_91d4bc894285bcd6f1408badbd3ba821> *local_res20;
-  undefined8 uVar7;
+  undefined8 uVar5;
   undefined1 local_50 [40];
   
-  uVar7 = 0xfffffffffffffffe;
-  bVar4 = _Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult_^>::_TransitionedToStarted
+  uVar5 = 0xfffffffffffffffe;
+  bVar3 = _Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult_^>::_TransitionedToStarted
                     (*(_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__> **)
                       &this->_M_pTask);
-  if (!bVar4) {
+  if (!bVar3) {
     plVar1 = *(longlong **)&this->_M_pTask;
     (**(code **)(*plVar1 + 8))(plVar1,1,0,0,plVar1 + 2);
     return;
   }
-  p<Var6 = <lambda_91d4bc894285bcd6f1408badbd3ba821>::<lambda_91d4bc894285bcd6f1408badbd3ba821>
+  p<Var4 = <lambda_91d4bc894285bcd6f1408badbd3ba821>::<lambda_91d4bc894285bcd6f1408badbd3ba821>
                      (local_50,(<lambda_91d4bc894285bcd6f1408badbd3ba821> *)(this + 1));
   this_00 = (_TaskEventLogger *)(*(longlong *)&this->_M_pTask + 0x160);
   local_res18 = this_00;
-  local_res20 = p<Var6;
+  local_res20 = p<Var4;
   _TaskEventLogger::_LogWorkItemStarted(this_00);
-  pUVar2 = p<Var6->__this->m_user;
+  pUVar2 = p<Var4->__this->m_user;
   local_res10 = (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0;
-  iVar5 = (**(code **)(*(longlong *)pUVar2 + 0x90))
-                    (pUVar2,p<Var6->platformHttp,p<Var6->platformUrl,p<Var6->platformHeaders,
-                     p<Var6->platformRequestBody,&local_res10,uVar7);
-  pIVar3 = local_res10;
-  if (-1 < iVar5) {
+  __hrArg = (**(code **)(*(longlong *)pUVar2 + 0x90))
+                      (pUVar2,p<Var4->platformHttp,p<Var4->platformUrl,p<Var4->platformHeaders,
+                       p<Var4->platformRequestBody,&local_res10,uVar5);
+  _AsyncOp = local_res10;
+  if (-1 < __hrArg) {
     if (local_res10 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0)
     {
       (**(code **)(*(longlong *)local_res10 + 8))();
@@ -2899,23 +2900,23 @@ _PPLTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,Concurrency::
     }
     local_res18 = (_TaskEventLogger *)0x0;
     _TaskEventLogger::_LogWorkItemCompleted(this_00);
-    __Platform_WindowsDeleteString(p<Var6->platformRequestBody);
-    __Platform_WindowsDeleteString(p<Var6->platformHeaders);
-    __Platform_WindowsDeleteString(p<Var6->platformUrl);
-    __Platform_WindowsDeleteString(p<Var6->platformHttp);
-    local_res18 = (_TaskEventLogger *)pIVar3;
+    __Platform_WindowsDeleteString(p<Var4->platformRequestBody);
+    __Platform_WindowsDeleteString(p<Var4->platformHeaders);
+    __Platform_WindowsDeleteString(p<Var4->platformUrl);
+    __Platform_WindowsDeleteString(p<Var4->platformHttp);
+    local_res18 = (_TaskEventLogger *)_AsyncOp;
     _Task_impl_base::
     _AsyncInit<Windows::Xbox::System::GetTokenAndSignatureResult__,Windows::Xbox::System::GetTokenAndSignatureResult__>
-              (&this->_M_pTask,pIVar3);
-    if (pIVar3 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
-      (**(code **)(*(longlong *)pIVar3 + 0x10))(pIVar3);
+              (&this->_M_pTask,_AsyncOp);
+    if (_AsyncOp != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
+      (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
     }
     _TaskEventLogger::_LogTaskExecutionCompleted
               ((_TaskEventLogger *)(*(longlong *)&this->_M_pTask + 0x160));
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar5);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -2930,8 +2931,8 @@ _PPLTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,Concurrency::
 {
   longlong *plVar1;
   bool bVar2;
-  <lambda_bf23d5d0fa197b5e0634924cda6bafa8> *p<Var3;
-  IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *pIVar4;
+  <lambda_bf23d5d0fa197b5e0634924cda6bafa8> *_func;
+  IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *_AsyncOp;
   undefined1 local_30 [40];
   
   bVar2 = _Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult_^>::_TransitionedToStarted
@@ -2942,18 +2943,18 @@ _PPLTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,Concurrency::
     (**(code **)(*plVar1 + 8))(plVar1,1,0,0,plVar1 + 2);
     return;
   }
-  p<Var3 = <lambda_bf23d5d0fa197b5e0634924cda6bafa8>::<lambda_bf23d5d0fa197b5e0634924cda6bafa8>
-                     (local_30,(<lambda_bf23d5d0fa197b5e0634924cda6bafa8> *)(this + 1));
-  pIVar4 = task<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
-           _InitialTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,<lambda_bf23d5d0fa197b5e0634924cda6bafa8>,Concurrency::details::_TypeSelectorAsyncOperation>
-           ::_LogWorkItemAndInvokeUserLambda<<lambda_bf23d5d0fa197b5e0634924cda6bafa8>_>
-                     ((_InitialTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult__,<lambda_bf23d5d0fa197b5e0634924cda6bafa8>,Concurrency::details::_TypeSelectorAsyncOperation>
-                       *)this,p<Var3);
+  _func = <lambda_bf23d5d0fa197b5e0634924cda6bafa8>::<lambda_bf23d5d0fa197b5e0634924cda6bafa8>
+                    (local_30,(<lambda_bf23d5d0fa197b5e0634924cda6bafa8> *)(this + 1));
+  _AsyncOp = task<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
+             _InitialTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,<lambda_bf23d5d0fa197b5e0634924cda6bafa8>,Concurrency::details::_TypeSelectorAsyncOperation>
+             ::_LogWorkItemAndInvokeUserLambda<<lambda_bf23d5d0fa197b5e0634924cda6bafa8>_>
+                       ((_InitialTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult__,<lambda_bf23d5d0fa197b5e0634924cda6bafa8>,Concurrency::details::_TypeSelectorAsyncOperation>
+                         *)this,_func);
   _Task_impl_base::
   _AsyncInit<Windows::Xbox::System::GetTokenAndSignatureResult__,Windows::Xbox::System::GetTokenAndSignatureResult__>
-            (&this->_M_pTask,pIVar4);
-  if (pIVar4 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
-    (**(code **)(*(longlong *)pIVar4 + 0x10))(pIVar4);
+            (&this->_M_pTask,_AsyncOp);
+  if (_AsyncOp != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
+    (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
   }
   _TaskEventLogger::_LogTaskExecutionCompleted
             ((_TaskEventLogger *)(*(longlong *)&this->_M_pTask + 0x160));
@@ -3396,48 +3397,49 @@ _PPLTaskHandle<xbox::services::xbox_live_result<xbox::services::user_context_aut
 xbox_live_result<xbox::services::user_context_auth_result> * __thiscall
 xbox::services::xbox_live_result<xbox::services::user_context_auth_result>::operator=
           (xbox_live_result<xbox::services::user_context_auth_result> *this,
-          xbox_live_result<xbox::services::user_context_auth_result> *param_1)
+          xbox_live_result<xbox::services::user_context_auth_result> *other)
 
 {
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *this_00;
   error_category *peVar1;
   undefined4 uVar2;
-  xbox_live_result<xbox::services::user_context_auth_result> *pxVar3;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar4;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar5;
+  xbox_live_result<xbox::services::user_context_auth_result> *_Ptr;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *_Ptr_00;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *_Ptr_01;
   
-  if (this != param_1) {
-    pxVar3 = param_1;
-    if (7 < *(ulonglong *)&(param_1->m_payload).m_token.field_0x18) {
-      pxVar3 = *(xbox_live_result<xbox::services::user_context_auth_result> **)
-                &(param_1->m_payload).m_token;
+  if (this != other) {
+    _Ptr = other;
+    if (7 < *(ulonglong *)&(other->m_payload).m_token.field_0x18) {
+      _Ptr = *(xbox_live_result<xbox::services::user_context_auth_result> **)
+              &(other->m_payload).m_token;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
               ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)this,
-               (wchar_t *)pxVar3,*(ulong64 *)&(param_1->m_payload).m_token.field_0x10);
+               (wchar_t *)_Ptr,*(ulong64 *)&(other->m_payload).m_token.field_0x10);
   }
-  pbVar4 = &(param_1->m_payload).m_signature;
+  _Ptr_00 = &(other->m_payload).m_signature;
   this_00 = &(this->m_payload).m_signature;
-  if (this_00 != pbVar4) {
-    if (7 < *(ulonglong *)&(param_1->m_payload).m_signature.field_0x18) {
-      pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)pbVar4;
+  if (this_00 != _Ptr_00) {
+    if (7 < *(ulonglong *)&(other->m_payload).m_signature.field_0x18) {
+      _Ptr_00 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                 _Ptr_00;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
-              (this_00,(wchar_t *)pbVar4,*(ulong64 *)&(param_1->m_payload).m_signature.field_0x10);
+              (this_00,(wchar_t *)_Ptr_00,*(ulong64 *)&(other->m_payload).m_signature.field_0x10);
   }
-  uVar2 = *(undefined4 *)&(param_1->m_errorCode).field_0x4;
-  peVar1 = (param_1->m_errorCode)._Mycat;
-  pbVar5 = &param_1->m_errorMessage;
-  (this->m_errorCode)._Myval = (param_1->m_errorCode)._Myval;
+  uVar2 = *(undefined4 *)&(other->m_errorCode).field_0x4;
+  peVar1 = (other->m_errorCode)._Mycat;
+  _Ptr_01 = &other->m_errorMessage;
+  (this->m_errorCode)._Myval = (other->m_errorCode)._Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar2;
   (this->m_errorCode)._Mycat = peVar1;
-  if (&this->m_errorMessage != pbVar5) {
-    if (0xf < *(ulonglong *)&(param_1->m_errorMessage).field_0x18) {
-      pbVar5 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar5;
+  if (&this->m_errorMessage != _Ptr_01) {
+    if (0xf < *(ulonglong *)&(other->m_errorMessage).field_0x18) {
+      _Ptr_01 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)_Ptr_01;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              (&this->m_errorMessage,(char *)pbVar5,
-               *(ulong64 *)&(param_1->m_errorMessage).field_0x10);
+              (&this->m_errorMessage,(char *)_Ptr_01,*(ulong64 *)&(other->m_errorMessage).field_0x10
+              );
   }
   return this;
 }
@@ -3529,81 +3531,81 @@ shared_ptr<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbo
   longlong *plVar2;
   int iVar3;
   longlong lVar4;
-  _CancellationTokenState *p_Var5;
-  undefined8 *puVar6;
-  longlong *plVar7;
-  xbox_services_error_code_category_impl *pxVar8;
+  _CancellationTokenState *_PTokenState;
+  undefined8 *puVar5;
+  longlong *plVar6;
+  xbox_services_error_code_category_impl *pxVar7;
   ulonglong local_58;
   undefined1 local_30 [16];
   scheduler_interface *local_20;
   
-  puVar6 = ::operator_new(0x230);
-  if (puVar6 == (undefined8 *)0x0) {
-    puVar6 = (undefined8 *)0x0;
+  puVar5 = ::operator_new(0x230);
+  if (puVar5 == (undefined8 *)0x0) {
+    puVar5 = (undefined8 *)0x0;
   }
   else {
-    *(undefined4 *)(puVar6 + 1) = 1;
-    *(undefined4 *)((longlong)puVar6 + 0xc) = 1;
-    *puVar6 = _Ref_count_obj<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>_>
+    *(undefined4 *)(puVar5 + 1) = 1;
+    *(undefined4 *)((longlong)puVar5 + 0xc) = 1;
+    *puVar5 = _Ref_count_obj<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>_>
               ::vftable;
     lVar4 = *(longlong *)&(param_2->_M_sharedScheduler).field_0x8;
-    plVar7 = (longlong *)0x0;
+    plVar6 = (longlong *)0x0;
     if (lVar4 != 0) {
       LOCK();
       piVar1 = (int *)(lVar4 + 8);
       *piVar1 = *piVar1 + 1;
       UNLOCK();
-      plVar7 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
+      plVar6 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
     }
     local_30._0_8_ = *(undefined8 *)&param_2->_M_sharedScheduler;
     local_20 = param_2->_M_scheduler;
-    p_Var5 = *param_1;
-    if (plVar7 != (longlong *)0x0) {
+    _PTokenState = *param_1;
+    if (plVar6 != (longlong *)0x0) {
       LOCK();
-      *(int *)(plVar7 + 1) = (int)plVar7[1] + 1;
+      *(int *)(plVar6 + 1) = (int)plVar6[1] + 1;
       UNLOCK();
     }
-    local_30._8_8_ = plVar7;
+    local_30._8_8_ = plVar6;
     Concurrency::details::_Task_impl_base::_Task_impl_base
-              ((_Task_impl_base *)(puVar6 + 2),p_Var5,(scheduler_ptr *)local_30);
-    ((_Task_impl_base *)(puVar6 + 2))->_padding_ =
+              ((_Task_impl_base *)(puVar5 + 2),_PTokenState,(scheduler_ptr *)local_30);
+    ((_Task_impl_base *)(puVar5 + 2))->_padding_ =
          (longlong)
          Concurrency::details::
          _Task_impl<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>::
          vftable;
     xbox::services::user_context_auth_result::user_context_auth_result
-              ((user_context_auth_result *)(puVar6 + 0x30));
-    *(undefined4 *)(puVar6 + 0x38) = 0;
-    puVar6[0x39] = 0;
-    pxVar8 = xbox::services::xbox_services_error_code_category();
-    local_58 = (ulonglong)(puVar6 + 0x30) & 0xffffffff00000000;
-    puVar6[0x38] = local_58;
-    puVar6[0x39] = pxVar8;
-    puVar6[0x3c] = 0;
-    puVar6[0x3d] = 0xf;
-    *(undefined1 *)(puVar6 + 0x3a) = 0;
-    puVar6[0x45] = 0;
-    if (plVar7 != (longlong *)0x0) {
+              ((user_context_auth_result *)(puVar5 + 0x30));
+    *(undefined4 *)(puVar5 + 0x38) = 0;
+    puVar5[0x39] = 0;
+    pxVar7 = xbox::services::xbox_services_error_code_category();
+    local_58 = (ulonglong)(puVar5 + 0x30) & 0xffffffff00000000;
+    puVar5[0x38] = local_58;
+    puVar5[0x39] = pxVar7;
+    puVar5[0x3c] = 0;
+    puVar5[0x3d] = 0xf;
+    *(undefined1 *)(puVar5 + 0x3a) = 0;
+    puVar5[0x45] = 0;
+    if (plVar6 != (longlong *)0x0) {
       LOCK();
-      plVar2 = plVar7 + 1;
+      plVar2 = plVar6 + 1;
       lVar4 = *plVar2;
       *(int *)plVar2 = (int)*plVar2 + -1;
       UNLOCK();
       if ((int)lVar4 == 1) {
-        (**(code **)*plVar7)(plVar7);
+        (**(code **)*plVar6)(plVar6);
         LOCK();
-        piVar1 = (int *)((longlong)plVar7 + 0xc);
+        piVar1 = (int *)((longlong)plVar6 + 0xc);
         iVar3 = *piVar1;
         *piVar1 = *piVar1 + -1;
         UNLOCK();
         if (iVar3 == 1) {
-          (**(code **)(*plVar7 + 8))(plVar7);
+          (**(code **)(*plVar6 + 8))(plVar6);
         }
       }
     }
   }
-  *(undefined8 **)__return_storage_ptr__ = puVar6 + 2;
-  *(undefined8 **)&__return_storage_ptr__->field_0x8 = puVar6;
+  *(undefined8 **)__return_storage_ptr__ = puVar5 + 2;
+  *(undefined8 **)&__return_storage_ptr__->field_0x8 = puVar5;
   return __return_storage_ptr__;
 }
 
@@ -3614,41 +3616,42 @@ void __cdecl
 Concurrency::details::_Task_impl_base::
 _AsyncInit<Windows::Xbox::System::GetTokenAndSignatureResult__,Windows::Xbox::System::GetTokenAndSignatureResult__>
           (shared_ptr<Concurrency::details::_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__>_>
-           *param_1,IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *param_2)
+           *_OuterTask,
+          IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *_AsyncOp)
 
 {
   int *piVar1;
-  int iVar2;
-  AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__> *pAVar3;
+  int __hrArg;
+  AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__> *pAVar2;
   <lambda_9c99d0534574be7f22b4e2eea6b42f69> local_20;
   
-  pAVar3 = Platform::Details::Heap::Allocate(0x18,0x130);
+  pAVar2 = Platform::Details::Heap::Allocate(0x18,0x130);
   local_20._OuterTask._8_8_ = 0;
-  if (*(longlong *)&param_1->field_0x8 != 0) {
+  if (*(longlong *)&_OuterTask->field_0x8 != 0) {
     LOCK();
-    piVar1 = (int *)(*(longlong *)&param_1->field_0x8 + 8);
+    piVar1 = (int *)(*(longlong *)&_OuterTask->field_0x8 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    local_20._OuterTask._8_8_ = *(undefined8 *)&param_1->field_0x8;
+    local_20._OuterTask._8_8_ = *(undefined8 *)&_OuterTask->field_0x8;
   }
-  local_20._OuterTask._0_8_ = *(undefined8 *)param_1;
-  pAVar3 = Windows::Foundation::
+  local_20._OuterTask._0_8_ = *(undefined8 *)_OuterTask;
+  pAVar2 = Windows::Foundation::
            AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
            AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_9c99d0534574be7f22b4e2eea6b42f69>_>
-                     (pAVar3,&local_20,Any,false);
-  iVar2 = (**(code **)(*(longlong *)param_2 + 0x30))(param_2,pAVar3);
-  if (-1 < iVar2) {
-    if (pAVar3 != (AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__>
+                     (pAVar2,&local_20,Any,false);
+  __hrArg = (**(code **)(*(longlong *)_AsyncOp + 0x30))(_AsyncOp,pAVar2);
+  if (-1 < __hrArg) {
+    if (pAVar2 != (AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__>
                    *)0x0) {
-      (**(code **)(pAVar3->_padding_ + 0x10))(pAVar3);
+      (**(code **)(pAVar2->_padding_ + 0x10))(pAVar2);
     }
     _Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult_^>::_SetUnwrappedAsyncOp
-              (*(_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__> **)param_1,param_2)
-    ;
+              (*(_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__> **)_OuterTask,
+               _AsyncOp);
     return;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -3656,8 +3659,9 @@ _AsyncInit<Windows::Xbox::System::GetTokenAndSignatureResult__,Windows::Xbox::Sy
 
 void __thiscall
 <lambda_9c99d0534574be7f22b4e2eea6b42f69>::operator()
-          (void *this,IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *param_1,
-          AsyncStatus param_2)
+          (void *this,
+          IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *_Operation,
+          AsyncStatus _Status)
 
 {
   longlong *plVar1;
@@ -3680,16 +3684,16 @@ void __thiscall
   Exception *local_20;
   
   local_28 = 0xfffffffffffffffe;
-  if (param_2 == Canceled) {
+  if (_Status == Canceled) {
     plVar3 = *(longlong **)this;
     (**(code **)(*plVar3 + 8))(plVar3,1,0,0,plVar3 + 2);
   }
-  else if (param_2 == Error) {
+  else if (_Status == Error) {
     local_78 = (Exception *)0x0;
-    if ((param_1 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) &&
-       (iVar6 = (*(code *)**(undefined8 **)param_1)
-                          (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_78),
-       iVar6 < 0)) {
+    if ((_Operation != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0)
+       && (iVar6 = (*(code *)**(undefined8 **)_Operation)
+                             (_Operation,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_78),
+          iVar6 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar6);
     }
@@ -3724,7 +3728,7 @@ void __thiscall
   }
   else {
     local_res20 = (Exception *)0x0;
-    iVar6 = (**(code **)(*(longlong *)param_1 + 0x40))(param_1,&local_res20);
+    iVar6 = (**(code **)(*(longlong *)_Operation + 0x40))(_Operation,&local_res20);
     pEVar5 = local_res20;
     if (iVar6 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -3933,8 +3937,9 @@ _Task_impl<xbox::services::xbox_live_result<xbox::services::user_context_auth_re
 bool __thiscall
 Concurrency::details::_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
 _CancelAndRunContinuations
-          (_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__> *this,bool param_1,
-          bool param_2,bool param_3,shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+          (_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__> *this,
+          bool _SynchronousCancel,bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -3955,7 +3960,7 @@ _CancelAndRunContinuations
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_143250f31:
       iVar2 = _Mtx_unlock(local_78);
@@ -3965,9 +3970,10 @@ LAB_143250f31:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_143250f04:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -3980,7 +3986,7 @@ LAB_143250f04:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_143250f31;
     if ((int)this->_padding_ != 2) goto LAB_143250f04;
-    if (!param_1) goto LAB_143250f31;
+    if (!_SynchronousCancel) goto LAB_143250f31;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -4025,8 +4031,8 @@ Concurrency::details::
 _Task_impl<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>::
 _CancelAndRunContinuations
           (_Task_impl<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>
-           *this,bool param_1,bool param_2,bool param_3,
-          shared_ptr<Concurrency::details::_ExceptionHolder> *param_4)
+           *this,bool _SynchronousCancel,bool _UserException,bool _PropagatedFromAncestor,
+          shared_ptr<Concurrency::details::_ExceptionHolder> *_ExceptionHolder_arg)
 
 {
   longlong *plVar1;
@@ -4047,7 +4053,7 @@ _CancelAndRunContinuations
     std::_Throw_C_error(iVar2);
   }
   iVar2 = (int)this->_padding_;
-  if (param_2) {
+  if (_UserException) {
     if (iVar2 == 4) {
 LAB_143251131:
       iVar2 = _Mtx_unlock(local_78);
@@ -4057,9 +4063,10 @@ LAB_143251131:
       return false;
     }
     std::shared_ptr<Concurrency::details::_ExceptionHolder>::operator=
-              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,param_4);
+              ((shared_ptr<Concurrency::details::_ExceptionHolder> *)&this->_padding_,
+               _ExceptionHolder_arg);
 LAB_143251104:
-    if (!param_1) {
+    if (!_SynchronousCancel) {
       iVar2 = 0;
       if ((int)this->_padding_ == 1) {
         iVar2 = 2;
@@ -4072,7 +4079,7 @@ LAB_143251104:
   else {
     if ((iVar2 == 3) || ((int)this->_padding_ == 4)) goto LAB_143251131;
     if ((int)this->_padding_ != 2) goto LAB_143251104;
-    if (!param_1) goto LAB_143251131;
+    if (!_SynchronousCancel) goto LAB_143251131;
   }
   *(undefined4 *)&this->_padding_ = 4;
   iVar2 = 1;
@@ -4142,11 +4149,11 @@ void __thiscall
 Concurrency::details::_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
 _SetUnwrappedAsyncOp
           (_Task_impl<Windows::Xbox::System::GetTokenAndSignatureResult__> *this,
-          IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *param_1)
+          IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *_AsyncOp)
 
 {
   _Func_base<void> *p_Var1;
-  function<void___cdecl(void)> *this_00;
+  function<void___cdecl(void)> *_Right;
   bool bVar2;
   longlong *plVar3;
   undefined8 uVar4;
@@ -4163,13 +4170,13 @@ _SetUnwrappedAsyncOp
   
   local_b8 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_f8;
-  if (param_1 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
-    local_c8 = param_1;
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+  if (_AsyncOp != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
+    local_c8 = _AsyncOp;
+    (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
   }
   bVar2 = false;
   local_c0 = &this->_padding_;
-  local_c8 = param_1;
+  local_c8 = _AsyncOp;
   iVar5 = _Mtx_lock();
   if (iVar5 != 0) {
     std::_Throw_C_error(iVar5);
@@ -4180,24 +4187,24 @@ _SetUnwrappedAsyncOp
   }
   if (((int)this->_padding_ == 4) || ((int)this->_padding_ == 3)) goto LAB_143252270;
   *(undefined4 *)&this->_padding_ = 1;
-  if (param_1 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+  if (_AsyncOp != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
+    (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
+    (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
   }
-  this_00 = &this->_M_InternalCancellation;
+  _Right = &this->_M_InternalCancellation;
   local_a8._Mystorage._Dummy1 =
        (double)std::_Func_impl_no_alloc<<lambda_f503c8f1236b64d6d3562e00d275d805>,void>::vftable;
-  if (param_1 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 8))(param_1);
+  if (_AsyncOp != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
+    (**(code **)(*(longlong *)_AsyncOp + 8))(_AsyncOp);
   }
-  local_a8._Mystorage._Ptrs[1] = (_Func_base<void> *)param_1;
+  local_a8._Mystorage._Ptrs[1] = (_Func_base<void> *)_AsyncOp;
   local_a8._Mystorage._Ptrs[7] = (_Func_base<void> *)&local_a8;
-  if (param_1 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+  if (_AsyncOp != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
+    (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
   }
   if ((local_a8._Mystorage._Ptrs[7] == (_Func_base<void> *)&local_a8) ||
      (p_Var1 = *(_Func_base<void> **)&(this->_M_InternalCancellation).field_0x38,
-     (function<void___cdecl(void)> *)p_Var1 == this_00)) {
+     (function<void___cdecl(void)> *)p_Var1 == _Right)) {
     local_68._Mystorage._Ptrs[7] = (_Func_base<void> *)0x0;
     if (local_a8._Mystorage._Ptrs[7] != (_Func_base<void> *)0x0) {
       uVar4 = local_a8._Mystorage._Ptrs[7];
@@ -4217,8 +4224,8 @@ _SetUnwrappedAsyncOp
       local_a8._Mystorage._Ptrs[7] = (_Func_base<void> *)0x0;
     }
 LAB_143252213:
-    std::_Func_class<void>::_Reset_move(&local_a8,(_Func_class<void> *)this_00);
-    std::_Func_class<void>::_Reset_move((_Func_class<void> *)this_00,&local_68);
+    std::_Func_class<void>::_Reset_move(&local_a8,(_Func_class<void> *)_Right);
+    std::_Func_class<void>::_Reset_move((_Func_class<void> *)_Right,&local_68);
     if (local_68._Mystorage._Ptrs[7] != (_Func_base<void> *)0x0) {
       (**(code **)((longlong)*local_68._Mystorage._Ptrs[7] + 0x20))
                 (local_68._Mystorage._Ptrs[7],
@@ -4236,8 +4243,8 @@ LAB_143252213:
               (local_a8._Mystorage._Ptrs[7],
                local_a8._Mystorage._Ptrs[7] != (_Func_base<void> *)&local_a8);
   }
-  if (param_1 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+  if (_AsyncOp != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
+    (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
   }
 LAB_143252270:
   iVar5 = _Mtx_unlock(local_c0);
@@ -4246,9 +4253,9 @@ LAB_143252270:
   }
   if (bVar2) {
     local_d8 = (longlong *)0x0;
-    if ((param_1 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) &&
-       (iVar5 = (*(code *)**(undefined8 **)param_1)
-                          (param_1,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_d8),
+    if ((_AsyncOp != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) &&
+       (iVar5 = (*(code *)**(undefined8 **)_AsyncOp)
+                          (_AsyncOp,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_d8),
        iVar5 < 0)) {
                     /* WARNING: Subroutine does not return */
       __abi_WinRTraiseException(iVar5);
@@ -4262,8 +4269,8 @@ LAB_143252270:
     }
     (**(code **)(*plVar3 + 0x10))(plVar3);
   }
-  if (param_1 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
-    (**(code **)(*(longlong *)param_1 + 0x10))(param_1);
+  if (_AsyncOp != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
+    (**(code **)(*(longlong *)_AsyncOp + 0x10))(_AsyncOp);
   }
   return;
 }
@@ -4275,7 +4282,7 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__> * __thiscall
 Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
 task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_061d230a146bb9a134ac932e8aacb6fd>_>
           (task<Windows::Xbox::System::GetTokenAndSignatureResult__> *this,
-          <lambda_061d230a146bb9a134ac932e8aacb6fd> *param_1,task_options *param_2)
+          <lambda_061d230a146bb9a134ac932e8aacb6fd> *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -4284,11 +4291,11 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_061d230a146bb9
   _CancellationTokenState *p_Var4;
   _TaskProcHandle *p_Var5;
   void *pvVar6;
-  _CancellationTokenState *p_Var7;
-  _TaskCreationCallstack *p_Var8;
-  ulonglong uVar9;
-  _TaskProcHandle *p_Var10;
-  bool bVar11;
+  _CancellationTokenState *_Ct;
+  _TaskCreationCallstack *__that;
+  ulonglong uVar7;
+  _TaskProcHandle *_PTaskHandle;
+  bool bVar8;
   scheduler_ptr local_98;
   undefined1 local_80 [8];
   undefined1 local_78 [16];
@@ -4296,10 +4303,10 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_061d230a146bb9
   undefined1 local_60 [8];
   vector<void_*,std::allocator<void_*>_> local_58;
   
-  p_Var10 = (_TaskProcHandle *)0x0;
+  _PTaskHandle = (_TaskProcHandle *)0x0;
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar3 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar3 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_98._M_sharedScheduler._8_8_ = 0;
   if (lVar3 != 0) {
     LOCK();
@@ -4307,21 +4314,22 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_061d230a146bb9
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_98._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_98._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_98._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var4 = (param_2->_M_CancellationToken)._M_Impl;
+  local_98._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_98._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var4 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var4 == (_CancellationTokenState *)0x0) {
-    p_Var7 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var4->_padding_ = (int)p_Var4->_padding_ + 1;
     UNLOCK();
-    p_Var7 = p_Var4;
+    _Ct = p_Var4;
   }
-  _CreateImpl(this,p_Var7,&local_98);
+  _CreateImpl(this,_Ct,&local_98);
   if (p_Var4 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar2 = &p_Var4->_padding_;
@@ -4332,46 +4340,47 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_061d230a146bb9
       (**(code **)(p_Var4->_padding_ + 8))(p_Var4);
     }
   }
-  bVar11 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar11) {
+  bVar8 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar8) {
     local_78 = (undefined1  [16])0x0;
     local_68 = 0;
-    p_Var8 = (_TaskCreationCallstack *)local_80;
+    __that = (_TaskCreationCallstack *)local_80;
   }
   else {
     local_60 = (undefined1  [8])
-               (param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
+               (_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
     std::vector<void_*,std::allocator<void_*>_>::vector<void_*,std::allocator<void_*>_>
-              (&local_58,&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
-    p_Var8 = (_TaskCreationCallstack *)local_60;
+              (&local_58,
+               &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
+    __that = (_TaskCreationCallstack *)local_60;
   }
   Concurrency::details::_TaskCreationCallstack::operator=
-            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),p_Var8);
-  if ((bVar11) && ((void *)local_78._0_8_ != (void *)0x0)) {
-    uVar9 = (local_68 - local_78._0_8_ >> 3) * 8;
+            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),__that);
+  if ((bVar8) && ((void *)local_78._0_8_ != (void *)0x0)) {
+    uVar7 = (local_68 - local_78._0_8_ >> 3) * 8;
     pvVar6 = (void *)local_78._0_8_;
-    if (0xfff < uVar9) {
-      uVar9 = uVar9 + 0x27;
+    if (0xfff < uVar7) {
+      uVar7 = uVar7 + 0x27;
       pvVar6 = *(void **)(local_78._0_8_ + -8);
       if (0x1f < (ulonglong)(local_78._0_8_ + (-8 - (longlong)pvVar6))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar9);
+    ::operator_delete(pvVar6,uVar7);
   }
-  if ((!bVar11) && ((void *)local_58._0_8_ != (void *)0x0)) {
-    uVar9 = ((longlong)(local_58._16_8_ - local_58._0_8_) >> 3) * 8;
+  if ((!bVar8) && ((void *)local_58._0_8_ != (void *)0x0)) {
+    uVar7 = ((longlong)(local_58._16_8_ - local_58._0_8_) >> 3) * 8;
     pvVar6 = (void *)local_58._0_8_;
-    if (0xfff < uVar9) {
-      uVar9 = uVar9 + 0x27;
+    if (0xfff < uVar7) {
+      uVar7 = uVar7 + 0x27;
       pvVar6 = *(void **)(local_58._0_8_ + -8);
       if (0x1f < (ulonglong)(local_58._0_8_ + (-8 - (longlong)pvVar6))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar9);
+    ::operator_delete(pvVar6,uVar7);
   }
   *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xc) = 1;
   *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xd) = 1;
@@ -4399,14 +4408,14 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_061d230a146bb9
               _InitialTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^___ptr64,<lambda_061d230a146bb9a134ac932e8aacb6fd>,Concurrency::details::_TypeSelectorAsyncOperation>
               ::vftable;
     <lambda_061d230a146bb9a134ac932e8aacb6fd>::<lambda_061d230a146bb9a134ac932e8aacb6fd>
-              (p_Var5 + 3,param_1);
-    p_Var10 = p_Var5;
+              (p_Var5 + 3,_Param);
+    _PTaskHandle = p_Var5;
   }
   Concurrency::details::_Task_impl_base::_ScheduleTask
-            (*(_Task_impl_base **)&this->_M_Impl,p_Var10,_NoInline);
-  __Platform_WindowsDeleteString(param_1->platformHeaders);
-  __Platform_WindowsDeleteString(param_1->platformUrl);
-  __Platform_WindowsDeleteString(param_1->platformHttp);
+            (*(_Task_impl_base **)&this->_M_Impl,_PTaskHandle,_NoInline);
+  __Platform_WindowsDeleteString(_Param->platformHeaders);
+  __Platform_WindowsDeleteString(_Param->platformUrl);
+  __Platform_WindowsDeleteString(_Param->platformHttp);
   return this;
 }
 
@@ -4420,7 +4429,7 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__> * __thiscall
 Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
 task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_212323bcb5f796932a55ae47856d5238>_>
           (task<Windows::Xbox::System::GetTokenAndSignatureResult__> *this,
-          <lambda_212323bcb5f796932a55ae47856d5238> *param_1,task_options *param_2)
+          <lambda_212323bcb5f796932a55ae47856d5238> *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -4429,11 +4438,11 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_212323bcb5f796
   _CancellationTokenState *p_Var4;
   _TaskProcHandle *p_Var5;
   void *pvVar6;
-  _CancellationTokenState *p_Var7;
-  _TaskCreationCallstack *p_Var8;
-  ulonglong uVar9;
-  _TaskProcHandle *p_Var10;
-  uint uVar11;
+  _CancellationTokenState *_Ct;
+  _TaskCreationCallstack *__that;
+  ulonglong uVar7;
+  _TaskProcHandle *_PTaskHandle;
+  uint uVar8;
   undefined1 auStack_e8 [32];
   uint local_c8;
   _CancellationTokenState *local_c0;
@@ -4451,11 +4460,11 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_212323bcb5f796
   
   local_60 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStack_e8;
-  p_Var10 = (_TaskProcHandle *)0x0;
+  _PTaskHandle = (_TaskProcHandle *)0x0;
   local_c8 = 0;
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar3 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar3 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_b8._M_sharedScheduler._8_8_ = 0;
   if (lVar3 != 0) {
     LOCK();
@@ -4463,25 +4472,26 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_212323bcb5f796
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_b8._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_b8._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_b8._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var4 = (param_2->_M_CancellationToken)._M_Impl;
+  local_b8._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_b8._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var4 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var4 != (_CancellationTokenState *)0x0) {
     LOCK();
     *(int *)&p_Var4->_padding_ = (int)p_Var4->_padding_ + 1;
     UNLOCK();
   }
-  uVar11 = 2;
-  p_Var7 = p_Var4;
+  uVar8 = 2;
+  _Ct = p_Var4;
   if (p_Var4 == (_CancellationTokenState *)0x0) {
-    p_Var7 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   local_c0 = p_Var4;
   local_58 = this;
-  local_48 = param_1;
-  _CreateImpl(this,p_Var7,&local_b8);
+  local_48 = _Param;
+  _CreateImpl(this,_Ct,&local_b8);
   if (p_Var4 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar2 = &p_Var4->_padding_;
@@ -4492,51 +4502,52 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_212323bcb5f796
       (**(code **)(p_Var4->_padding_ + 8))(p_Var4);
     }
   }
-  if ((param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false) {
+  if ((_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false) {
     local_98 = (undefined1  [16])0x0;
     local_88 = 0;
-    p_Var8 = (_TaskCreationCallstack *)local_a0;
+    __that = (_TaskCreationCallstack *)local_a0;
   }
   else {
     local_80 = (undefined1  [8])
-               (param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
+               (_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
     std::vector<void_*,std::allocator<void_*>_>::vector<void_*,std::allocator<void_*>_>
-              (&local_78,&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
-    p_Var8 = (_TaskCreationCallstack *)local_80;
-    uVar11 = 1;
+              (&local_78,
+               &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
+    __that = (_TaskCreationCallstack *)local_80;
+    uVar8 = 1;
   }
-  local_c8 = uVar11;
+  local_c8 = uVar8;
   Concurrency::details::_TaskCreationCallstack::operator=
-            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),p_Var8);
-  if ((uVar11 & 2) != 0) {
-    uVar11 = uVar11 & 0xfffffffd;
-    local_c8 = uVar11;
+            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),__that);
+  if ((uVar8 & 2) != 0) {
+    uVar8 = uVar8 & 0xfffffffd;
+    local_c8 = uVar8;
     if ((void *)local_98._0_8_ != (void *)0x0) {
-      uVar9 = (local_88 - local_98._0_8_ >> 3) * 8;
+      uVar7 = (local_88 - local_98._0_8_ >> 3) * 8;
       pvVar6 = (void *)local_98._0_8_;
-      if (0xfff < uVar9) {
-        uVar9 = uVar9 + 0x27;
+      if (0xfff < uVar7) {
+        uVar7 = uVar7 + 0x27;
         pvVar6 = *(void **)(local_98._0_8_ + -8);
         if (0x1f < (ulonglong)(local_98._0_8_ + (-8 - (longlong)pvVar6))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar6,uVar9);
+      ::operator_delete(pvVar6,uVar7);
     }
   }
-  if (((uVar11 & 1) != 0) && ((void *)local_78._0_8_ != (void *)0x0)) {
-    uVar9 = ((longlong)(local_78._16_8_ - local_78._0_8_) >> 3) * 8;
+  if (((uVar8 & 1) != 0) && ((void *)local_78._0_8_ != (void *)0x0)) {
+    uVar7 = ((longlong)(local_78._16_8_ - local_78._0_8_) >> 3) * 8;
     pvVar6 = (void *)local_78._0_8_;
-    if (0xfff < uVar9) {
-      uVar9 = uVar9 + 0x27;
+    if (0xfff < uVar7) {
+      uVar7 = uVar7 + 0x27;
       pvVar6 = *(void **)(local_78._0_8_ + -8);
       if (0x1f < (ulonglong)(local_78._0_8_ + (-8 - (longlong)pvVar6))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar9);
+    ::operator_delete(pvVar6,uVar7);
   }
   *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xc) = 1;
   *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xd) = 1;
@@ -4565,12 +4576,12 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_212323bcb5f796
               _InitialTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^___ptr64,<lambda_212323bcb5f796932a55ae47856d5238>,Concurrency::details::_TypeSelectorAsyncOperation>
               ::vftable;
     <lambda_212323bcb5f796932a55ae47856d5238>::<lambda_212323bcb5f796932a55ae47856d5238>
-              (p_Var5 + 3,param_1);
-    p_Var10 = p_Var5;
+              (p_Var5 + 3,_Param);
+    _PTaskHandle = p_Var5;
   }
   Concurrency::details::_Task_impl_base::_ScheduleTask
-            (*(_Task_impl_base **)&this->_M_Impl,p_Var10,_NoInline);
-  <lambda_212323bcb5f796932a55ae47856d5238>::~<lambda_212323bcb5f796932a55ae47856d5238>(param_1);
+            (*(_Task_impl_base **)&this->_M_Impl,_PTaskHandle,_NoInline);
+  <lambda_212323bcb5f796932a55ae47856d5238>::~<lambda_212323bcb5f796932a55ae47856d5238>(_Param);
   return this;
 }
 
@@ -4584,7 +4595,7 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__> * __thiscall
 Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
 task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_5c3e9892d2cffa76839d51f4899fe824>_>
           (task<Windows::Xbox::System::GetTokenAndSignatureResult__> *this,
-          <lambda_5c3e9892d2cffa76839d51f4899fe824> *param_1,task_options *param_2)
+          <lambda_5c3e9892d2cffa76839d51f4899fe824> *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -4593,11 +4604,11 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_5c3e9892d2cffa
   _CancellationTokenState *p_Var4;
   _TaskProcHandle *p_Var5;
   void *pvVar6;
-  _CancellationTokenState *p_Var7;
-  _TaskCreationCallstack *p_Var8;
-  ulonglong uVar9;
-  _TaskProcHandle *p_Var10;
-  uint uVar11;
+  _CancellationTokenState *_Ct;
+  _TaskCreationCallstack *__that;
+  ulonglong uVar7;
+  _TaskProcHandle *_PTaskHandle;
+  uint uVar8;
   undefined1 auStack_e8 [32];
   uint local_c8;
   _CancellationTokenState *local_c0;
@@ -4615,11 +4626,11 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_5c3e9892d2cffa
   
   local_60 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStack_e8;
-  p_Var10 = (_TaskProcHandle *)0x0;
+  _PTaskHandle = (_TaskProcHandle *)0x0;
   local_c8 = 0;
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar3 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar3 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_b8._M_sharedScheduler._8_8_ = 0;
   if (lVar3 != 0) {
     LOCK();
@@ -4627,25 +4638,26 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_5c3e9892d2cffa
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_b8._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_b8._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_b8._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var4 = (param_2->_M_CancellationToken)._M_Impl;
+  local_b8._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_b8._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var4 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var4 != (_CancellationTokenState *)0x0) {
     LOCK();
     *(int *)&p_Var4->_padding_ = (int)p_Var4->_padding_ + 1;
     UNLOCK();
   }
-  uVar11 = 2;
-  p_Var7 = p_Var4;
+  uVar8 = 2;
+  _Ct = p_Var4;
   if (p_Var4 == (_CancellationTokenState *)0x0) {
-    p_Var7 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   local_c0 = p_Var4;
   local_58 = this;
-  local_48 = param_1;
-  _CreateImpl(this,p_Var7,&local_b8);
+  local_48 = _Param;
+  _CreateImpl(this,_Ct,&local_b8);
   if (p_Var4 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar2 = &p_Var4->_padding_;
@@ -4656,51 +4668,52 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_5c3e9892d2cffa
       (**(code **)(p_Var4->_padding_ + 8))(p_Var4);
     }
   }
-  if ((param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false) {
+  if ((_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false) {
     local_98 = (undefined1  [16])0x0;
     local_88 = 0;
-    p_Var8 = (_TaskCreationCallstack *)local_a0;
+    __that = (_TaskCreationCallstack *)local_a0;
   }
   else {
     local_80 = (undefined1  [8])
-               (param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
+               (_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
     std::vector<void_*,std::allocator<void_*>_>::vector<void_*,std::allocator<void_*>_>
-              (&local_78,&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
-    p_Var8 = (_TaskCreationCallstack *)local_80;
-    uVar11 = 1;
+              (&local_78,
+               &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
+    __that = (_TaskCreationCallstack *)local_80;
+    uVar8 = 1;
   }
-  local_c8 = uVar11;
+  local_c8 = uVar8;
   Concurrency::details::_TaskCreationCallstack::operator=
-            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),p_Var8);
-  if ((uVar11 & 2) != 0) {
-    uVar11 = uVar11 & 0xfffffffd;
-    local_c8 = uVar11;
+            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),__that);
+  if ((uVar8 & 2) != 0) {
+    uVar8 = uVar8 & 0xfffffffd;
+    local_c8 = uVar8;
     if ((void *)local_98._0_8_ != (void *)0x0) {
-      uVar9 = (local_88 - local_98._0_8_ >> 3) * 8;
+      uVar7 = (local_88 - local_98._0_8_ >> 3) * 8;
       pvVar6 = (void *)local_98._0_8_;
-      if (0xfff < uVar9) {
-        uVar9 = uVar9 + 0x27;
+      if (0xfff < uVar7) {
+        uVar7 = uVar7 + 0x27;
         pvVar6 = *(void **)(local_98._0_8_ + -8);
         if (0x1f < (ulonglong)(local_98._0_8_ + (-8 - (longlong)pvVar6))) {
                     /* WARNING: Subroutine does not return */
           _invalid_parameter_noinfo_noreturn();
         }
       }
-      ::operator_delete(pvVar6,uVar9);
+      ::operator_delete(pvVar6,uVar7);
     }
   }
-  if (((uVar11 & 1) != 0) && ((void *)local_78._0_8_ != (void *)0x0)) {
-    uVar9 = ((longlong)(local_78._16_8_ - local_78._0_8_) >> 3) * 8;
+  if (((uVar8 & 1) != 0) && ((void *)local_78._0_8_ != (void *)0x0)) {
+    uVar7 = ((longlong)(local_78._16_8_ - local_78._0_8_) >> 3) * 8;
     pvVar6 = (void *)local_78._0_8_;
-    if (0xfff < uVar9) {
-      uVar9 = uVar9 + 0x27;
+    if (0xfff < uVar7) {
+      uVar7 = uVar7 + 0x27;
       pvVar6 = *(void **)(local_78._0_8_ + -8);
       if (0x1f < (ulonglong)(local_78._0_8_ + (-8 - (longlong)pvVar6))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar9);
+    ::operator_delete(pvVar6,uVar7);
   }
   *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xc) = 1;
   *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xd) = 1;
@@ -4729,12 +4742,12 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_5c3e9892d2cffa
               _InitialTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^___ptr64,<lambda_5c3e9892d2cffa76839d51f4899fe824>,Concurrency::details::_TypeSelectorAsyncOperation>
               ::vftable;
     <lambda_5c3e9892d2cffa76839d51f4899fe824>::<lambda_5c3e9892d2cffa76839d51f4899fe824>
-              (p_Var5 + 3,param_1);
-    p_Var10 = p_Var5;
+              (p_Var5 + 3,_Param);
+    _PTaskHandle = p_Var5;
   }
   Concurrency::details::_Task_impl_base::_ScheduleTask
-            (*(_Task_impl_base **)&this->_M_Impl,p_Var10,_NoInline);
-  <lambda_5c3e9892d2cffa76839d51f4899fe824>::~<lambda_5c3e9892d2cffa76839d51f4899fe824>(param_1);
+            (*(_Task_impl_base **)&this->_M_Impl,_PTaskHandle,_NoInline);
+  <lambda_5c3e9892d2cffa76839d51f4899fe824>::~<lambda_5c3e9892d2cffa76839d51f4899fe824>(_Param);
   return this;
 }
 
@@ -4745,7 +4758,7 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__> * __thiscall
 Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
 task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_846a7b3c08507d9d5569359c823fad2f>_>
           (task<Windows::Xbox::System::GetTokenAndSignatureResult__> *this,
-          <lambda_846a7b3c08507d9d5569359c823fad2f> *param_1,task_options *param_2)
+          <lambda_846a7b3c08507d9d5569359c823fad2f> *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -4754,11 +4767,11 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_846a7b3c08507d
   _CancellationTokenState *p_Var4;
   _TaskProcHandle *p_Var5;
   void *pvVar6;
-  _CancellationTokenState *p_Var7;
-  _TaskCreationCallstack *p_Var8;
-  ulonglong uVar9;
-  _TaskProcHandle *p_Var10;
-  bool bVar11;
+  _CancellationTokenState *_Ct;
+  _TaskCreationCallstack *__that;
+  ulonglong uVar7;
+  _TaskProcHandle *_PTaskHandle;
+  bool bVar8;
   scheduler_ptr local_98;
   undefined1 local_80 [8];
   undefined1 local_78 [16];
@@ -4766,10 +4779,10 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_846a7b3c08507d
   undefined1 local_60 [8];
   vector<void_*,std::allocator<void_*>_> local_58;
   
-  p_Var10 = (_TaskProcHandle *)0x0;
+  _PTaskHandle = (_TaskProcHandle *)0x0;
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar3 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar3 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_98._M_sharedScheduler._8_8_ = 0;
   if (lVar3 != 0) {
     LOCK();
@@ -4777,21 +4790,22 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_846a7b3c08507d
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_98._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_98._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_98._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var4 = (param_2->_M_CancellationToken)._M_Impl;
+  local_98._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_98._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var4 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var4 == (_CancellationTokenState *)0x0) {
-    p_Var7 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var4->_padding_ = (int)p_Var4->_padding_ + 1;
     UNLOCK();
-    p_Var7 = p_Var4;
+    _Ct = p_Var4;
   }
-  _CreateImpl(this,p_Var7,&local_98);
+  _CreateImpl(this,_Ct,&local_98);
   if (p_Var4 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar2 = &p_Var4->_padding_;
@@ -4802,46 +4816,47 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_846a7b3c08507d
       (**(code **)(p_Var4->_padding_ + 8))(p_Var4);
     }
   }
-  bVar11 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar11) {
+  bVar8 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar8) {
     local_78 = (undefined1  [16])0x0;
     local_68 = 0;
-    p_Var8 = (_TaskCreationCallstack *)local_80;
+    __that = (_TaskCreationCallstack *)local_80;
   }
   else {
     local_60 = (undefined1  [8])
-               (param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
+               (_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
     std::vector<void_*,std::allocator<void_*>_>::vector<void_*,std::allocator<void_*>_>
-              (&local_58,&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
-    p_Var8 = (_TaskCreationCallstack *)local_60;
+              (&local_58,
+               &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
+    __that = (_TaskCreationCallstack *)local_60;
   }
   Concurrency::details::_TaskCreationCallstack::operator=
-            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),p_Var8);
-  if ((bVar11) && ((void *)local_78._0_8_ != (void *)0x0)) {
-    uVar9 = (local_68 - local_78._0_8_ >> 3) * 8;
+            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),__that);
+  if ((bVar8) && ((void *)local_78._0_8_ != (void *)0x0)) {
+    uVar7 = (local_68 - local_78._0_8_ >> 3) * 8;
     pvVar6 = (void *)local_78._0_8_;
-    if (0xfff < uVar9) {
-      uVar9 = uVar9 + 0x27;
+    if (0xfff < uVar7) {
+      uVar7 = uVar7 + 0x27;
       pvVar6 = *(void **)(local_78._0_8_ + -8);
       if (0x1f < (ulonglong)(local_78._0_8_ + (-8 - (longlong)pvVar6))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar9);
+    ::operator_delete(pvVar6,uVar7);
   }
-  if ((!bVar11) && ((void *)local_58._0_8_ != (void *)0x0)) {
-    uVar9 = ((longlong)(local_58._16_8_ - local_58._0_8_) >> 3) * 8;
+  if ((!bVar8) && ((void *)local_58._0_8_ != (void *)0x0)) {
+    uVar7 = ((longlong)(local_58._16_8_ - local_58._0_8_) >> 3) * 8;
     pvVar6 = (void *)local_58._0_8_;
-    if (0xfff < uVar9) {
-      uVar9 = uVar9 + 0x27;
+    if (0xfff < uVar7) {
+      uVar7 = uVar7 + 0x27;
       pvVar6 = *(void **)(local_58._0_8_ + -8);
       if (0x1f < (ulonglong)(local_58._0_8_ + (-8 - (longlong)pvVar6))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar9);
+    ::operator_delete(pvVar6,uVar7);
   }
   *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xc) = 1;
   *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xd) = 1;
@@ -4869,14 +4884,14 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_846a7b3c08507d
               _InitialTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^___ptr64,<lambda_846a7b3c08507d9d5569359c823fad2f>,Concurrency::details::_TypeSelectorAsyncOperation>
               ::vftable;
     <lambda_846a7b3c08507d9d5569359c823fad2f>::<lambda_846a7b3c08507d9d5569359c823fad2f>
-              (p_Var5 + 3,param_1);
-    p_Var10 = p_Var5;
+              (p_Var5 + 3,_Param);
+    _PTaskHandle = p_Var5;
   }
   Concurrency::details::_Task_impl_base::_ScheduleTask
-            (*(_Task_impl_base **)&this->_M_Impl,p_Var10,_NoInline);
-  __Platform_WindowsDeleteString(param_1->platformHeaders);
-  __Platform_WindowsDeleteString(param_1->platformUrl);
-  __Platform_WindowsDeleteString(param_1->platformHttp);
+            (*(_Task_impl_base **)&this->_M_Impl,_PTaskHandle,_NoInline);
+  __Platform_WindowsDeleteString(_Param->platformHeaders);
+  __Platform_WindowsDeleteString(_Param->platformUrl);
+  __Platform_WindowsDeleteString(_Param->platformHttp);
   return this;
 }
 
@@ -4887,7 +4902,7 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__> * __thiscall
 Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
 task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_91d4bc894285bcd6f1408badbd3ba821>_>
           (task<Windows::Xbox::System::GetTokenAndSignatureResult__> *this,
-          <lambda_91d4bc894285bcd6f1408badbd3ba821> *param_1,task_options *param_2)
+          <lambda_91d4bc894285bcd6f1408badbd3ba821> *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -4896,11 +4911,11 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_91d4bc894285bc
   _CancellationTokenState *p_Var4;
   _TaskProcHandle *p_Var5;
   void *pvVar6;
-  _CancellationTokenState *p_Var7;
-  _TaskCreationCallstack *p_Var8;
-  ulonglong uVar9;
-  _TaskProcHandle *p_Var10;
-  bool bVar11;
+  _CancellationTokenState *_Ct;
+  _TaskCreationCallstack *__that;
+  ulonglong uVar7;
+  _TaskProcHandle *_PTaskHandle;
+  bool bVar8;
   scheduler_ptr local_98;
   undefined1 local_80 [8];
   undefined1 local_78 [16];
@@ -4908,10 +4923,10 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_91d4bc894285bc
   undefined1 local_60 [8];
   vector<void_*,std::allocator<void_*>_> local_58;
   
-  p_Var10 = (_TaskProcHandle *)0x0;
+  _PTaskHandle = (_TaskProcHandle *)0x0;
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar3 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar3 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_98._M_sharedScheduler._8_8_ = 0;
   if (lVar3 != 0) {
     LOCK();
@@ -4919,21 +4934,22 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_91d4bc894285bc
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_98._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_98._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_98._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var4 = (param_2->_M_CancellationToken)._M_Impl;
+  local_98._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_98._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var4 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var4 == (_CancellationTokenState *)0x0) {
-    p_Var7 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var4->_padding_ = (int)p_Var4->_padding_ + 1;
     UNLOCK();
-    p_Var7 = p_Var4;
+    _Ct = p_Var4;
   }
-  _CreateImpl(this,p_Var7,&local_98);
+  _CreateImpl(this,_Ct,&local_98);
   if (p_Var4 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar2 = &p_Var4->_padding_;
@@ -4944,46 +4960,47 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_91d4bc894285bc
       (**(code **)(p_Var4->_padding_ + 8))(p_Var4);
     }
   }
-  bVar11 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar11) {
+  bVar8 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar8) {
     local_78 = (undefined1  [16])0x0;
     local_68 = 0;
-    p_Var8 = (_TaskCreationCallstack *)local_80;
+    __that = (_TaskCreationCallstack *)local_80;
   }
   else {
     local_60 = (undefined1  [8])
-               (param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
+               (_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
     std::vector<void_*,std::allocator<void_*>_>::vector<void_*,std::allocator<void_*>_>
-              (&local_58,&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
-    p_Var8 = (_TaskCreationCallstack *)local_60;
+              (&local_58,
+               &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
+    __that = (_TaskCreationCallstack *)local_60;
   }
   Concurrency::details::_TaskCreationCallstack::operator=
-            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),p_Var8);
-  if ((bVar11) && ((void *)local_78._0_8_ != (void *)0x0)) {
-    uVar9 = (local_68 - local_78._0_8_ >> 3) * 8;
+            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),__that);
+  if ((bVar8) && ((void *)local_78._0_8_ != (void *)0x0)) {
+    uVar7 = (local_68 - local_78._0_8_ >> 3) * 8;
     pvVar6 = (void *)local_78._0_8_;
-    if (0xfff < uVar9) {
-      uVar9 = uVar9 + 0x27;
+    if (0xfff < uVar7) {
+      uVar7 = uVar7 + 0x27;
       pvVar6 = *(void **)(local_78._0_8_ + -8);
       if (0x1f < (ulonglong)(local_78._0_8_ + (-8 - (longlong)pvVar6))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar9);
+    ::operator_delete(pvVar6,uVar7);
   }
-  if ((!bVar11) && ((void *)local_58._0_8_ != (void *)0x0)) {
-    uVar9 = ((longlong)(local_58._16_8_ - local_58._0_8_) >> 3) * 8;
+  if ((!bVar8) && ((void *)local_58._0_8_ != (void *)0x0)) {
+    uVar7 = ((longlong)(local_58._16_8_ - local_58._0_8_) >> 3) * 8;
     pvVar6 = (void *)local_58._0_8_;
-    if (0xfff < uVar9) {
-      uVar9 = uVar9 + 0x27;
+    if (0xfff < uVar7) {
+      uVar7 = uVar7 + 0x27;
       pvVar6 = *(void **)(local_58._0_8_ + -8);
       if (0x1f < (ulonglong)(local_58._0_8_ + (-8 - (longlong)pvVar6))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar9);
+    ::operator_delete(pvVar6,uVar7);
   }
   *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xc) = 1;
   *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xd) = 1;
@@ -5011,15 +5028,15 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_91d4bc894285bc
               _InitialTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^___ptr64,<lambda_91d4bc894285bcd6f1408badbd3ba821>,Concurrency::details::_TypeSelectorAsyncOperation>
               ::vftable;
     <lambda_91d4bc894285bcd6f1408badbd3ba821>::<lambda_91d4bc894285bcd6f1408badbd3ba821>
-              (p_Var5 + 3,param_1);
-    p_Var10 = p_Var5;
+              (p_Var5 + 3,_Param);
+    _PTaskHandle = p_Var5;
   }
   Concurrency::details::_Task_impl_base::_ScheduleTask
-            (*(_Task_impl_base **)&this->_M_Impl,p_Var10,_NoInline);
-  __Platform_WindowsDeleteString(param_1->platformRequestBody);
-  __Platform_WindowsDeleteString(param_1->platformHeaders);
-  __Platform_WindowsDeleteString(param_1->platformUrl);
-  __Platform_WindowsDeleteString(param_1->platformHttp);
+            (*(_Task_impl_base **)&this->_M_Impl,_PTaskHandle,_NoInline);
+  __Platform_WindowsDeleteString(_Param->platformRequestBody);
+  __Platform_WindowsDeleteString(_Param->platformHeaders);
+  __Platform_WindowsDeleteString(_Param->platformUrl);
+  __Platform_WindowsDeleteString(_Param->platformHttp);
   return this;
 }
 
@@ -5030,7 +5047,7 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__> * __thiscall
 Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
 task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_bf23d5d0fa197b5e0634924cda6bafa8>_>
           (task<Windows::Xbox::System::GetTokenAndSignatureResult__> *this,
-          <lambda_bf23d5d0fa197b5e0634924cda6bafa8> *param_1,task_options *param_2)
+          <lambda_bf23d5d0fa197b5e0634924cda6bafa8> *_Param,task_options *_TaskOptions)
 
 {
   int *piVar1;
@@ -5039,11 +5056,11 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_bf23d5d0fa197b
   _CancellationTokenState *p_Var4;
   _TaskProcHandle *p_Var5;
   void *pvVar6;
-  _CancellationTokenState *p_Var7;
-  _TaskCreationCallstack *p_Var8;
-  ulonglong uVar9;
-  _TaskProcHandle *p_Var10;
-  bool bVar11;
+  _CancellationTokenState *_Ct;
+  _TaskCreationCallstack *__that;
+  ulonglong uVar7;
+  _TaskProcHandle *_PTaskHandle;
+  bool bVar8;
   scheduler_ptr local_98;
   undefined1 local_80 [8];
   undefined1 local_78 [16];
@@ -5051,10 +5068,10 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_bf23d5d0fa197b
   undefined1 local_60 [8];
   vector<void_*,std::allocator<void_*>_> local_58;
   
-  p_Var10 = (_TaskProcHandle *)0x0;
+  _PTaskHandle = (_TaskProcHandle *)0x0;
   *(undefined8 *)&this->_M_Impl = 0;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = 0;
-  lVar3 = *(longlong *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+  lVar3 = *(longlong *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   local_98._M_sharedScheduler._8_8_ = 0;
   if (lVar3 != 0) {
     LOCK();
@@ -5062,21 +5079,22 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_bf23d5d0fa197b
     *piVar1 = *piVar1 + 1;
     UNLOCK();
     local_98._M_sharedScheduler._8_8_ =
-         *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler.field_0x8;
+         *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler.field_0x8;
   }
-  local_98._M_sharedScheduler._0_8_ = *(undefined8 *)&(param_2->_M_Scheduler)._M_sharedScheduler;
-  local_98._M_scheduler = (param_2->_M_Scheduler)._M_scheduler;
-  p_Var4 = (param_2->_M_CancellationToken)._M_Impl;
+  local_98._M_sharedScheduler._0_8_ =
+       *(undefined8 *)&(_TaskOptions->_M_Scheduler)._M_sharedScheduler;
+  local_98._M_scheduler = (_TaskOptions->_M_Scheduler)._M_scheduler;
+  p_Var4 = (_TaskOptions->_M_CancellationToken)._M_Impl;
   if (p_Var4 == (_CancellationTokenState *)0x0) {
-    p_Var7 = (_CancellationTokenState *)0x2;
+    _Ct = (_CancellationTokenState *)0x2;
   }
   else {
     LOCK();
     *(int *)&p_Var4->_padding_ = (int)p_Var4->_padding_ + 1;
     UNLOCK();
-    p_Var7 = p_Var4;
+    _Ct = p_Var4;
   }
-  _CreateImpl(this,p_Var7,&local_98);
+  _CreateImpl(this,_Ct,&local_98);
   if (p_Var4 != (_CancellationTokenState *)0x0) {
     LOCK();
     plVar2 = &p_Var4->_padding_;
@@ -5087,46 +5105,47 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_bf23d5d0fa197b
       (**(code **)(p_Var4->_padding_ + 8))(p_Var4);
     }
   }
-  bVar11 = (param_2->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
-  if (bVar11) {
+  bVar8 = (_TaskOptions->_M_InternalTaskOptions)._M_hasPresetCreationCallstack == false;
+  if (bVar8) {
     local_78 = (undefined1  [16])0x0;
     local_68 = 0;
-    p_Var8 = (_TaskCreationCallstack *)local_80;
+    __that = (_TaskCreationCallstack *)local_80;
   }
   else {
     local_60 = (undefined1  [8])
-               (param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
+               (_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_SingleFrame;
     std::vector<void_*,std::allocator<void_*>_>::vector<void_*,std::allocator<void_*>_>
-              (&local_58,&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
-    p_Var8 = (_TaskCreationCallstack *)local_60;
+              (&local_58,
+               &(_TaskOptions->_M_InternalTaskOptions)._M_presetCreationCallstack._M_frames);
+    __that = (_TaskCreationCallstack *)local_60;
   }
   Concurrency::details::_TaskCreationCallstack::operator=
-            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),p_Var8);
-  if ((bVar11) && ((void *)local_78._0_8_ != (void *)0x0)) {
-    uVar9 = (local_68 - local_78._0_8_ >> 3) * 8;
+            ((_TaskCreationCallstack *)(*(longlong *)&this->_M_Impl + 0x140),__that);
+  if ((bVar8) && ((void *)local_78._0_8_ != (void *)0x0)) {
+    uVar7 = (local_68 - local_78._0_8_ >> 3) * 8;
     pvVar6 = (void *)local_78._0_8_;
-    if (0xfff < uVar9) {
-      uVar9 = uVar9 + 0x27;
+    if (0xfff < uVar7) {
+      uVar7 = uVar7 + 0x27;
       pvVar6 = *(void **)(local_78._0_8_ + -8);
       if (0x1f < (ulonglong)(local_78._0_8_ + (-8 - (longlong)pvVar6))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar9);
+    ::operator_delete(pvVar6,uVar7);
   }
-  if ((!bVar11) && ((void *)local_58._0_8_ != (void *)0x0)) {
-    uVar9 = ((longlong)(local_58._16_8_ - local_58._0_8_) >> 3) * 8;
+  if ((!bVar8) && ((void *)local_58._0_8_ != (void *)0x0)) {
+    uVar7 = ((longlong)(local_58._16_8_ - local_58._0_8_) >> 3) * 8;
     pvVar6 = (void *)local_58._0_8_;
-    if (0xfff < uVar9) {
-      uVar9 = uVar9 + 0x27;
+    if (0xfff < uVar7) {
+      uVar7 = uVar7 + 0x27;
       pvVar6 = *(void **)(local_58._0_8_ + -8);
       if (0x1f < (ulonglong)(local_58._0_8_ + (-8 - (longlong)pvVar6))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar6,uVar9);
+    ::operator_delete(pvVar6,uVar7);
   }
   *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xc) = 1;
   *(undefined1 *)(*(longlong *)&this->_M_Impl + 0xd) = 1;
@@ -5154,15 +5173,15 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_bf23d5d0fa197b
               _InitialTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^___ptr64,<lambda_bf23d5d0fa197b5e0634924cda6bafa8>,Concurrency::details::_TypeSelectorAsyncOperation>
               ::vftable;
     <lambda_bf23d5d0fa197b5e0634924cda6bafa8>::<lambda_bf23d5d0fa197b5e0634924cda6bafa8>
-              (p_Var5 + 3,param_1);
-    p_Var10 = p_Var5;
+              (p_Var5 + 3,_Param);
+    _PTaskHandle = p_Var5;
   }
   Concurrency::details::_Task_impl_base::_ScheduleTask
-            (*(_Task_impl_base **)&this->_M_Impl,p_Var10,_NoInline);
-  __Platform_WindowsDeleteString(param_1->platformRequestBody);
-  __Platform_WindowsDeleteString(param_1->platformHeaders);
-  __Platform_WindowsDeleteString(param_1->platformUrl);
-  __Platform_WindowsDeleteString(param_1->platformHttp);
+            (*(_Task_impl_base **)&this->_M_Impl,_PTaskHandle,_NoInline);
+  __Platform_WindowsDeleteString(_Param->platformRequestBody);
+  __Platform_WindowsDeleteString(_Param->platformHeaders);
+  __Platform_WindowsDeleteString(_Param->platformUrl);
+  __Platform_WindowsDeleteString(_Param->platformHttp);
   return this;
 }
 
@@ -5172,7 +5191,7 @@ task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_bf23d5d0fa197b
 task<Windows::Xbox::System::GetTokenAndSignatureResult__> * __thiscall
 Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult_^>::operator=
           (task<Windows::Xbox::System::GetTokenAndSignatureResult__> *this,
-          task<Windows::Xbox::System::GetTokenAndSignatureResult__> *param_1)
+          task<Windows::Xbox::System::GetTokenAndSignatureResult__> *_Other)
 
 {
   longlong *plVar1;
@@ -5183,13 +5202,13 @@ Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult_^>::operator
   longlong *plVar6;
   longlong lVar7;
   
-  if (this == param_1) {
+  if (this == _Other) {
     return this;
   }
-  uVar4 = *(undefined8 *)&(param_1->_M_Impl).field_0x8;
-  uVar5 = *(undefined8 *)&param_1->_M_Impl;
-  *(undefined8 *)&param_1->_M_Impl = 0;
-  *(undefined8 *)&(param_1->_M_Impl).field_0x8 = 0;
+  uVar4 = *(undefined8 *)&(_Other->_M_Impl).field_0x8;
+  uVar5 = *(undefined8 *)&_Other->_M_Impl;
+  *(undefined8 *)&_Other->_M_Impl = 0;
+  *(undefined8 *)&(_Other->_M_Impl).field_0x8 = 0;
   *(undefined8 *)&this->_M_Impl = uVar5;
   plVar6 = *(longlong **)&(this->_M_Impl).field_0x8;
   *(undefined8 *)&(this->_M_Impl).field_0x8 = uVar4;
@@ -5558,7 +5577,7 @@ Low-level Error: Conditional execution: Illegal op in iblock
 void __thiscall
 Concurrency::task<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>::
 _CreateImpl(task<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_> *this,
-           _CancellationTokenState *param_1,scheduler_ptr *param_2)
+           _CancellationTokenState *_Ct,scheduler_ptr *_Scheduler)
 
 {
   int *piVar1;
@@ -5577,20 +5596,20 @@ _CreateImpl(task<xbox::services::xbox_live_result<xbox::services::user_context_a
   undefined1 local_40 [16];
   scheduler_interface *local_30;
   
-  lVar4 = *(longlong *)&(param_2->_M_sharedScheduler).field_0x8;
+  lVar4 = *(longlong *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   local_40._8_8_ = (longlong *)0x0;
   if (lVar4 != 0) {
     LOCK();
     piVar1 = (int *)(lVar4 + 8);
     *piVar1 = *piVar1 + 1;
     UNLOCK();
-    local_40._8_8_ = *(undefined8 *)&(param_2->_M_sharedScheduler).field_0x8;
+    local_40._8_8_ = *(undefined8 *)&(_Scheduler->_M_sharedScheduler).field_0x8;
   }
-  local_40._0_8_ = *(undefined8 *)&param_2->_M_sharedScheduler;
-  local_30 = param_2->_M_scheduler;
+  local_40._0_8_ = *(undefined8 *)&_Scheduler->_M_sharedScheduler;
+  local_30 = _Scheduler->_M_scheduler;
   local_res10 = local_40;
-  local_res8 = param_1;
-  local_res18 = param_2;
+  local_res8 = _Ct;
+  local_res18 = _Scheduler;
   std::
   make_shared<Concurrency::details::_Task_impl<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>_>,Concurrency::details::_CancellationTokenState_*_&,Concurrency::scheduler_ptr_&>
             (&local_50,&local_res8,(scheduler_ptr *)local_40);
@@ -5634,7 +5653,7 @@ _CreateImpl(task<xbox::services::xbox_live_result<xbox::services::user_context_a
       }
     }
   }
-  if (param_1 != (_CancellationTokenState *)0x2) {
+  if (_Ct != (_CancellationTokenState *)0x2) {
     lVar4 = *(longlong *)&(this->_M_Impl).field_0x8;
     uStack_58 = 0;
     if (lVar4 != 0) {
@@ -5649,7 +5668,7 @@ _CreateImpl(task<xbox::services::xbox_live_result<xbox::services::user_context_a
               (*(_Task_impl_base **)&this->_M_Impl,
                (weak_ptr<Concurrency::details::_Task_impl_base> *)&local_60);
   }
-  plVar5 = *(longlong **)&(param_2->_M_sharedScheduler).field_0x8;
+  plVar5 = *(longlong **)&(_Scheduler->_M_sharedScheduler).field_0x8;
   if (plVar5 != (longlong *)0x0) {
     LOCK();
     plVar2 = plVar5 + 1;
@@ -5853,15 +5872,15 @@ Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
 _InitialTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,<lambda_061d230a146bb9a134ac932e8aacb6fd>,Concurrency::details::_TypeSelectorAsyncOperation>
 ::_LogWorkItemAndInvokeUserLambda<<lambda_061d230a146bb9a134ac932e8aacb6fd>_>
           (_InitialTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult__,<lambda_061d230a146bb9a134ac932e8aacb6fd>,Concurrency::details::_TypeSelectorAsyncOperation>
-           *this,<lambda_061d230a146bb9a134ac932e8aacb6fd> *param_1)
+           *this,<lambda_061d230a146bb9a134ac932e8aacb6fd> *_func)
 
 {
   String *pSVar1;
   String *pSVar2;
   String *pSVar3;
   IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *pIVar4;
-  long lVar5;
-  int iVar6;
+  long __hrArg;
+  int __hrArg_00;
   _TaskEventLogger *this_00;
   IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *local_res8;
   <lambda_061d230a146bb9a134ac932e8aacb6fd> *local_res10;
@@ -5870,12 +5889,12 @@ _InitialTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,<lambda_0
   Guid local_50;
   
   this_00 = (_TaskEventLogger *)(this->_padding_ + 0x160);
-  local_res10 = param_1;
+  local_res10 = _func;
   local_res20 = this_00;
   Concurrency::details::_TaskEventLogger::_LogWorkItemStarted(this_00);
-  pSVar1 = param_1->platformHeaders;
-  pSVar2 = param_1->platformUrl;
-  pSVar3 = param_1->platformHttp;
+  pSVar1 = _func->platformHeaders;
+  pSVar2 = _func->platformUrl;
+  pSVar3 = _func->platformHttp;
   local_50.__a = 0xb4f23a93;
   local_50.__b = 0x7fc6;
   local_50.__c = 0x4a50;
@@ -5888,16 +5907,16 @@ _InitialTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,<lambda_0
   local_50.__j = 0x9e;
   local_50.__k = 'P';
   local_res18 = (longlong *)0x0;
-  lVar5 = __winRT::__getActivationFactoryByPCWSTR
-                    (L"Windows.Xbox.System.User",&local_50,&local_res18);
-  if (lVar5 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.System.User",&local_50,&local_res18);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar5);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res8 = (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0;
-  iVar6 = (**(code **)(*local_res18 + 0x78))(local_res18,pSVar3,pSVar2,pSVar1,&local_res8);
+  __hrArg_00 = (**(code **)(*local_res18 + 0x78))(local_res18,pSVar3,pSVar2,pSVar1,&local_res8);
   pIVar4 = local_res8;
-  if (-1 < iVar6) {
+  if (-1 < __hrArg_00) {
     if (local_res8 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
       (**(code **)(*(longlong *)local_res8 + 8))();
     }
@@ -5910,13 +5929,13 @@ _InitialTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,<lambda_0
     }
     local_res8 = (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0;
     Concurrency::details::_TaskEventLogger::_LogWorkItemCompleted(this_00);
-    __Platform_WindowsDeleteString(param_1->platformHeaders);
-    __Platform_WindowsDeleteString(param_1->platformUrl);
-    __Platform_WindowsDeleteString(param_1->platformHttp);
+    __Platform_WindowsDeleteString(_func->platformHeaders);
+    __Platform_WindowsDeleteString(_func->platformUrl);
+    __Platform_WindowsDeleteString(_func->platformHttp);
     return pIVar4;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar6);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 
@@ -5927,7 +5946,7 @@ Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
 _InitialTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,<lambda_bf23d5d0fa197b5e0634924cda6bafa8>,Concurrency::details::_TypeSelectorAsyncOperation>
 ::_LogWorkItemAndInvokeUserLambda<<lambda_bf23d5d0fa197b5e0634924cda6bafa8>_>
           (_InitialTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult__,<lambda_bf23d5d0fa197b5e0634924cda6bafa8>,Concurrency::details::_TypeSelectorAsyncOperation>
-           *this,<lambda_bf23d5d0fa197b5e0634924cda6bafa8> *param_1)
+           *this,<lambda_bf23d5d0fa197b5e0634924cda6bafa8> *_func)
 
 {
   String *pSVar1;
@@ -5935,25 +5954,25 @@ _InitialTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,<lambda_b
   String *pSVar3;
   String *pSVar4;
   IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *pIVar5;
-  long lVar6;
-  int iVar7;
+  long __hrArg;
+  int __hrArg_00;
   _TaskEventLogger *this_00;
   IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *local_res8;
   <lambda_bf23d5d0fa197b5e0634924cda6bafa8> *local_res10;
   longlong *local_res18;
   _TaskEventLogger *local_res20;
-  undefined8 uVar8;
+  undefined8 uVar6;
   Guid local_60 [2];
   
-  uVar8 = 0xfffffffffffffffe;
+  uVar6 = 0xfffffffffffffffe;
   this_00 = (_TaskEventLogger *)(this->_padding_ + 0x160);
-  local_res10 = param_1;
+  local_res10 = _func;
   local_res20 = this_00;
   Concurrency::details::_TaskEventLogger::_LogWorkItemStarted(this_00);
-  pSVar1 = param_1->platformRequestBody;
-  pSVar2 = param_1->platformHeaders;
-  pSVar3 = param_1->platformUrl;
-  pSVar4 = param_1->platformHttp;
+  pSVar1 = _func->platformRequestBody;
+  pSVar2 = _func->platformHeaders;
+  pSVar3 = _func->platformUrl;
+  pSVar4 = _func->platformHttp;
   local_60[0].__a = 0xb4f23a93;
   local_60[0].__b = 0x7fc6;
   local_60[0].__c = 0x4a50;
@@ -5966,17 +5985,17 @@ _InitialTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,<lambda_b
   local_60[0].__j = 0x9e;
   local_60[0].__k = 'P';
   local_res18 = (longlong *)0x0;
-  lVar6 = __winRT::__getActivationFactoryByPCWSTR(L"Windows.Xbox.System.User",local_60,&local_res18)
-  ;
-  if (lVar6 < 0) {
+  __hrArg = __winRT::__getActivationFactoryByPCWSTR
+                      (L"Windows.Xbox.System.User",local_60,&local_res18);
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(lVar6);
+    __abi_WinRTraiseException(__hrArg);
   }
   local_res8 = (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0;
-  iVar7 = (**(code **)(*local_res18 + 0x88))
-                    (local_res18,pSVar4,pSVar3,pSVar2,pSVar1,&local_res8,uVar8);
+  __hrArg_00 = (**(code **)(*local_res18 + 0x88))
+                         (local_res18,pSVar4,pSVar3,pSVar2,pSVar1,&local_res8,uVar6);
   pIVar5 = local_res8;
-  if (-1 < iVar7) {
+  if (-1 < __hrArg_00) {
     if (local_res8 != (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0) {
       (**(code **)(*(longlong *)local_res8 + 8))();
     }
@@ -5989,14 +6008,14 @@ _InitialTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,<lambda_b
     }
     local_res8 = (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0;
     Concurrency::details::_TaskEventLogger::_LogWorkItemCompleted(this_00);
-    __Platform_WindowsDeleteString(param_1->platformRequestBody);
-    __Platform_WindowsDeleteString(param_1->platformHeaders);
-    __Platform_WindowsDeleteString(param_1->platformUrl);
-    __Platform_WindowsDeleteString(param_1->platformHttp);
+    __Platform_WindowsDeleteString(_func->platformRequestBody);
+    __Platform_WindowsDeleteString(_func->platformHeaders);
+    __Platform_WindowsDeleteString(_func->platformUrl);
+    __Platform_WindowsDeleteString(_func->platformHttp);
     return pIVar5;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar7);
+  __abi_WinRTraiseException(__hrArg_00);
 }
 
 
@@ -6126,7 +6145,7 @@ void __thiscall
 Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
 _ContinuationTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>,std::function<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>___cdecl(Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult_^>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
 ::_Continue(_ContinuationTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult__,xbox::services::xbox_live_result<xbox::services::user_context_auth_result>,std::function<xbox::services::xbox_live_result<xbox::services::user_context_auth_result>___cdecl(Concurrency::task<Windows::Xbox::System::GetTokenAndSignatureResult__>)>,std::integral_constant<bool,1>,Concurrency::details::_TypeSelectorNoAsync>
-            *this,integral_constant<bool,1> param_1,_TypeSelectorNoAsync param_2)
+            *this,integral_constant<bool,1> __formal,_TypeSelectorNoAsync __formal_2)
 
 {
   int *piVar1;
@@ -6140,9 +6159,9 @@ _ContinuationTaskHandle<Windows::Xbox::System::GetTokenAndSignatureResult_^,xbox
   *pfVar6;
   int iVar7;
   _Task_impl_base *this_02;
-  _Task_impl_base *p_Var8;
-  mutex *pmVar9;
-  char *pcVar10;
+  _Task_impl_base *_Ptr;
+  mutex *_Ptr_00;
+  char *_Ptr_01;
   undefined1 auStack_158 [32];
   _Task_impl_base *local_138;
   undefined1 local_130 [16];
@@ -6228,36 +6247,36 @@ LAB_143251374:
   this_01 = (_Task_impl_base *)this->_padding_;
   local_138 = this_02;
   if (this_01 + 1 != this_02) {
-    p_Var8 = this_02;
+    _Ptr = this_02;
     if (7 < *(ulonglong *)&(this_02->_M_exceptionHolder).field_0x8) {
-      p_Var8 = (_Task_impl_base *)this_02->_padding_;
+      _Ptr = (_Task_impl_base *)this_02->_padding_;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
               ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-               (this_01 + 1),(wchar_t *)p_Var8,*(ulong64 *)&this_02->_M_exceptionHolder);
+               (this_01 + 1),(wchar_t *)_Ptr,*(ulong64 *)&this_02->_M_exceptionHolder);
   }
-  pmVar9 = &this_02->_M_ContinuationsCritSec;
-  if (&this_01[1]._M_ContinuationsCritSec != pmVar9) {
+  _Ptr_00 = &this_02->_M_ContinuationsCritSec;
+  if (&this_01[1]._M_ContinuationsCritSec != _Ptr_00) {
     if (7 < *(ulonglong *)&(this_02->_M_ContinuationsCritSec).field_0x18) {
-      pmVar9 = *(mutex **)pmVar9;
+      _Ptr_00 = *(mutex **)_Ptr_00;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::assign
               ((basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-               &this_01[1]._M_ContinuationsCritSec,(wchar_t *)pmVar9,
+               &this_01[1]._M_ContinuationsCritSec,(wchar_t *)_Ptr_00,
                *(ulong64 *)&(this_02->_M_ContinuationsCritSec).field_0x10);
   }
   uVar5 = *(undefined8 *)&(this_02->_M_ContinuationsCritSec).field_0x28;
   *(undefined8 *)&this_01[1]._M_ContinuationsCritSec.field_0x20 =
        *(undefined8 *)&(this_02->_M_ContinuationsCritSec).field_0x20;
   *(undefined8 *)&this_01[1]._M_ContinuationsCritSec.field_0x28 = uVar5;
-  pcVar10 = &(this_02->_M_ContinuationsCritSec).field_0x30;
+  _Ptr_01 = &(this_02->_M_ContinuationsCritSec).field_0x30;
   this_00 = &this_01[1]._M_ContinuationsCritSec.field_0x30;
-  if (this_00 != pcVar10) {
+  if (this_00 != _Ptr_01) {
     if (0xf < *(ulonglong *)&(this_02->_M_ContinuationsCritSec).field_0x48) {
-      pcVar10 = *(char **)pcVar10;
+      _Ptr_01 = *(char **)_Ptr_01;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::assign
-              ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)this_00,pcVar10,
+              ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)this_00,_Ptr_01,
                *(ulong64 *)&(this_02->_M_ContinuationsCritSec).field_0x40);
   }
   iVar7 = _Mtx_lock(&this_01->_M_ContinuationsCritSec);
@@ -6446,9 +6465,9 @@ Concurrency::create_task<<lambda_061d230a146bb9a134ac932e8aacb6fd>_>
           <lambda_061d230a146bb9a134ac932e8aacb6fd> *param_1,task_options *param_2)
 
 {
-  <lambda_061d230a146bb9a134ac932e8aacb6fd> *p<Var1;
-  void *pvVar2;
-  ulonglong uVar3;
+  <lambda_061d230a146bb9a134ac932e8aacb6fd> *_Param;
+  void *ptr;
+  ulonglong size;
   undefined1 local_40 [8];
   undefined1 local_38 [16];
   longlong local_28;
@@ -6460,23 +6479,23 @@ Concurrency::create_task<<lambda_061d230a146bb9a134ac932e8aacb6fd>_>
             (&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack,
              (_TaskCreationCallstack *)local_40);
   if ((void *)local_38._0_8_ != (void *)0x0) {
-    uVar3 = (local_28 - local_38._0_8_ >> 3) * 8;
-    pvVar2 = (void *)local_38._0_8_;
-    if (0xfff < uVar3) {
-      uVar3 = uVar3 + 0x27;
-      pvVar2 = *(void **)(local_38._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)pvVar2))) {
+    size = (local_28 - local_38._0_8_ >> 3) * 8;
+    ptr = (void *)local_38._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_38._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
-  p<Var1 = <lambda_061d230a146bb9a134ac932e8aacb6fd>::<lambda_061d230a146bb9a134ac932e8aacb6fd>
+  _Param = <lambda_061d230a146bb9a134ac932e8aacb6fd>::<lambda_061d230a146bb9a134ac932e8aacb6fd>
                      (local_40,param_1);
   task<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
   task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_061d230a146bb9a134ac932e8aacb6fd>_>
-            (__return_storage_ptr__,p<Var1,param_2);
+            (__return_storage_ptr__,_Param,param_2);
   __Platform_WindowsDeleteString(param_1->platformHeaders);
   __Platform_WindowsDeleteString(param_1->platformUrl);
   __Platform_WindowsDeleteString(param_1->platformHttp);
@@ -6496,9 +6515,9 @@ Concurrency::create_task<<lambda_212323bcb5f796932a55ae47856d5238>_>
           <lambda_212323bcb5f796932a55ae47856d5238> *param_1,task_options *param_2)
 
 {
-  <lambda_212323bcb5f796932a55ae47856d5238> *p<Var1;
-  void *pvVar2;
-  ulonglong uVar3;
+  <lambda_212323bcb5f796932a55ae47856d5238> *_Param;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_f8 [32];
   undefined1 local_d8 [8];
   undefined1 local_d0 [16];
@@ -6520,23 +6539,23 @@ Concurrency::create_task<<lambda_212323bcb5f796932a55ae47856d5238>_>
             (&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack,
              (_TaskCreationCallstack *)local_d8);
   if ((void *)local_d0._0_8_ != (void *)0x0) {
-    uVar3 = (local_c0 - local_d0._0_8_ >> 3) * 8;
-    pvVar2 = (void *)local_d0._0_8_;
-    if (0xfff < uVar3) {
-      uVar3 = uVar3 + 0x27;
-      pvVar2 = *(void **)(local_d0._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_d0._0_8_ + (-8 - (longlong)pvVar2))) {
+    size = (local_c0 - local_d0._0_8_ >> 3) * 8;
+    ptr = (void *)local_d0._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_d0._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_d0._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
-  p<Var1 = <lambda_212323bcb5f796932a55ae47856d5238>::<lambda_212323bcb5f796932a55ae47856d5238>
+  _Param = <lambda_212323bcb5f796932a55ae47856d5238>::<lambda_212323bcb5f796932a55ae47856d5238>
                      (local_a0,param_1);
   task<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
   task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_212323bcb5f796932a55ae47856d5238>_>
-            (__return_storage_ptr__,p<Var1,param_2);
+            (__return_storage_ptr__,_Param,param_2);
   <lambda_212323bcb5f796932a55ae47856d5238>::~<lambda_212323bcb5f796932a55ae47856d5238>(param_1);
   task_options::~task_options(param_2);
   return __return_storage_ptr__;
@@ -6554,9 +6573,9 @@ Concurrency::create_task<<lambda_5c3e9892d2cffa76839d51f4899fe824>_>
           <lambda_5c3e9892d2cffa76839d51f4899fe824> *param_1,task_options *param_2)
 
 {
-  <lambda_5c3e9892d2cffa76839d51f4899fe824> *p<Var1;
-  void *pvVar2;
-  ulonglong uVar3;
+  <lambda_5c3e9892d2cffa76839d51f4899fe824> *_Param;
+  void *ptr;
+  ulonglong size;
   undefined1 auStack_f8 [32];
   undefined1 local_d8 [8];
   undefined1 local_d0 [16];
@@ -6578,23 +6597,23 @@ Concurrency::create_task<<lambda_5c3e9892d2cffa76839d51f4899fe824>_>
             (&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack,
              (_TaskCreationCallstack *)local_d8);
   if ((void *)local_d0._0_8_ != (void *)0x0) {
-    uVar3 = (local_c0 - local_d0._0_8_ >> 3) * 8;
-    pvVar2 = (void *)local_d0._0_8_;
-    if (0xfff < uVar3) {
-      uVar3 = uVar3 + 0x27;
-      pvVar2 = *(void **)(local_d0._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_d0._0_8_ + (-8 - (longlong)pvVar2))) {
+    size = (local_c0 - local_d0._0_8_ >> 3) * 8;
+    ptr = (void *)local_d0._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_d0._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_d0._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
-  p<Var1 = <lambda_5c3e9892d2cffa76839d51f4899fe824>::<lambda_5c3e9892d2cffa76839d51f4899fe824>
+  _Param = <lambda_5c3e9892d2cffa76839d51f4899fe824>::<lambda_5c3e9892d2cffa76839d51f4899fe824>
                      (local_a0,param_1);
   task<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
   task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_5c3e9892d2cffa76839d51f4899fe824>_>
-            (__return_storage_ptr__,p<Var1,param_2);
+            (__return_storage_ptr__,_Param,param_2);
   <lambda_5c3e9892d2cffa76839d51f4899fe824>::~<lambda_5c3e9892d2cffa76839d51f4899fe824>(param_1);
   task_options::~task_options(param_2);
   return __return_storage_ptr__;
@@ -6609,9 +6628,9 @@ Concurrency::create_task<<lambda_846a7b3c08507d9d5569359c823fad2f>_>
           <lambda_846a7b3c08507d9d5569359c823fad2f> *param_1,task_options *param_2)
 
 {
-  <lambda_846a7b3c08507d9d5569359c823fad2f> *p<Var1;
-  void *pvVar2;
-  ulonglong uVar3;
+  <lambda_846a7b3c08507d9d5569359c823fad2f> *_Param;
+  void *ptr;
+  ulonglong size;
   undefined1 local_40 [8];
   undefined1 local_38 [16];
   longlong local_28;
@@ -6623,23 +6642,23 @@ Concurrency::create_task<<lambda_846a7b3c08507d9d5569359c823fad2f>_>
             (&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack,
              (_TaskCreationCallstack *)local_40);
   if ((void *)local_38._0_8_ != (void *)0x0) {
-    uVar3 = (local_28 - local_38._0_8_ >> 3) * 8;
-    pvVar2 = (void *)local_38._0_8_;
-    if (0xfff < uVar3) {
-      uVar3 = uVar3 + 0x27;
-      pvVar2 = *(void **)(local_38._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)pvVar2))) {
+    size = (local_28 - local_38._0_8_ >> 3) * 8;
+    ptr = (void *)local_38._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_38._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
-  p<Var1 = <lambda_846a7b3c08507d9d5569359c823fad2f>::<lambda_846a7b3c08507d9d5569359c823fad2f>
+  _Param = <lambda_846a7b3c08507d9d5569359c823fad2f>::<lambda_846a7b3c08507d9d5569359c823fad2f>
                      (local_40,param_1);
   task<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
   task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_846a7b3c08507d9d5569359c823fad2f>_>
-            (__return_storage_ptr__,p<Var1,param_2);
+            (__return_storage_ptr__,_Param,param_2);
   __Platform_WindowsDeleteString(param_1->platformHeaders);
   __Platform_WindowsDeleteString(param_1->platformUrl);
   __Platform_WindowsDeleteString(param_1->platformHttp);
@@ -6656,9 +6675,9 @@ Concurrency::create_task<<lambda_91d4bc894285bcd6f1408badbd3ba821>_>
           <lambda_91d4bc894285bcd6f1408badbd3ba821> *param_1,task_options *param_2)
 
 {
-  <lambda_91d4bc894285bcd6f1408badbd3ba821> *p<Var1;
-  void *pvVar2;
-  ulonglong uVar3;
+  <lambda_91d4bc894285bcd6f1408badbd3ba821> *_Param;
+  void *ptr;
+  ulonglong size;
   undefined1 local_40 [8];
   undefined1 local_38 [16];
   longlong local_28;
@@ -6670,23 +6689,23 @@ Concurrency::create_task<<lambda_91d4bc894285bcd6f1408badbd3ba821>_>
             (&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack,
              (_TaskCreationCallstack *)local_40);
   if ((void *)local_38._0_8_ != (void *)0x0) {
-    uVar3 = (local_28 - local_38._0_8_ >> 3) * 8;
-    pvVar2 = (void *)local_38._0_8_;
-    if (0xfff < uVar3) {
-      uVar3 = uVar3 + 0x27;
-      pvVar2 = *(void **)(local_38._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)pvVar2))) {
+    size = (local_28 - local_38._0_8_ >> 3) * 8;
+    ptr = (void *)local_38._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_38._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
-  p<Var1 = <lambda_91d4bc894285bcd6f1408badbd3ba821>::<lambda_91d4bc894285bcd6f1408badbd3ba821>
+  _Param = <lambda_91d4bc894285bcd6f1408badbd3ba821>::<lambda_91d4bc894285bcd6f1408badbd3ba821>
                      (local_40,param_1);
   task<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
   task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_91d4bc894285bcd6f1408badbd3ba821>_>
-            (__return_storage_ptr__,p<Var1,param_2);
+            (__return_storage_ptr__,_Param,param_2);
   __Platform_WindowsDeleteString(param_1->platformRequestBody);
   __Platform_WindowsDeleteString(param_1->platformHeaders);
   __Platform_WindowsDeleteString(param_1->platformUrl);
@@ -6704,9 +6723,9 @@ Concurrency::create_task<<lambda_bf23d5d0fa197b5e0634924cda6bafa8>_>
           <lambda_bf23d5d0fa197b5e0634924cda6bafa8> *param_1,task_options *param_2)
 
 {
-  <lambda_bf23d5d0fa197b5e0634924cda6bafa8> *p<Var1;
-  void *pvVar2;
-  ulonglong uVar3;
+  <lambda_bf23d5d0fa197b5e0634924cda6bafa8> *_Param;
+  void *ptr;
+  ulonglong size;
   undefined1 local_40 [8];
   undefined1 local_38 [16];
   longlong local_28;
@@ -6718,23 +6737,23 @@ Concurrency::create_task<<lambda_bf23d5d0fa197b5e0634924cda6bafa8>_>
             (&(param_2->_M_InternalTaskOptions)._M_presetCreationCallstack,
              (_TaskCreationCallstack *)local_40);
   if ((void *)local_38._0_8_ != (void *)0x0) {
-    uVar3 = (local_28 - local_38._0_8_ >> 3) * 8;
-    pvVar2 = (void *)local_38._0_8_;
-    if (0xfff < uVar3) {
-      uVar3 = uVar3 + 0x27;
-      pvVar2 = *(void **)(local_38._0_8_ + -8);
-      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)pvVar2))) {
+    size = (local_28 - local_38._0_8_ >> 3) * 8;
+    ptr = (void *)local_38._0_8_;
+    if (0xfff < size) {
+      size = size + 0x27;
+      ptr = *(void **)(local_38._0_8_ + -8);
+      if (0x1f < (ulonglong)(local_38._0_8_ + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar3);
+    ::operator_delete(ptr,size);
   }
-  p<Var1 = <lambda_bf23d5d0fa197b5e0634924cda6bafa8>::<lambda_bf23d5d0fa197b5e0634924cda6bafa8>
+  _Param = <lambda_bf23d5d0fa197b5e0634924cda6bafa8>::<lambda_bf23d5d0fa197b5e0634924cda6bafa8>
                      (local_40,param_1);
   task<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
   task<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_bf23d5d0fa197b5e0634924cda6bafa8>_>
-            (__return_storage_ptr__,p<Var1,param_2);
+            (__return_storage_ptr__,_Param,param_2);
   __Platform_WindowsDeleteString(param_1->platformRequestBody);
   __Platform_WindowsDeleteString(param_1->platformHeaders);
   __Platform_WindowsDeleteString(param_1->platformUrl);
@@ -6752,7 +6771,8 @@ Windows::Foundation::
 AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult_^>::
 AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__><<lambda_9c99d0534574be7f22b4e2eea6b42f69>_>
           (AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult__> *this
-          ,<lambda_9c99d0534574be7f22b4e2eea6b42f69> *param_1,CallbackContext param_2,bool param_3)
+          ,<lambda_9c99d0534574be7f22b4e2eea6b42f69> *__param0,CallbackContext __param_context,
+          bool __formal)
 
 {
   __abi_CapturePtr *p_Var1;
@@ -6776,23 +6796,24 @@ AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult
        (longlong)
        AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult_^___ptr64>::
        vftable;
-  (this->__abi_reference_count).__pUnkMarshal = (__abi_IUnknown *)((ulonglong)(param_2 != Any) - 1);
+  (this->__abi_reference_count).__pUnkMarshal =
+       (__abi_IUnknown *)((ulonglong)(__param_context != Any) - 1);
   if (__abi_module != (__abi_Module *)0x0) {
     (**(code **)*__abi_module)();
   }
   p_Var1 = &this->__capture;
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
   if (p_Var1 != (__abi_CapturePtr *)0x0) {
-    lVar5 = *(longlong *)&(param_1->_OuterTask).field_0x8;
+    lVar5 = *(longlong *)&(__param0->_OuterTask).field_0x8;
     plVar7 = (longlong *)0x0;
     if (lVar5 != 0) {
       LOCK();
       piVar2 = (int *)(lVar5 + 8);
       *piVar2 = *piVar2 + 1;
       UNLOCK();
-      plVar7 = *(longlong **)&(param_1->_OuterTask).field_0x8;
+      plVar7 = *(longlong **)&(__param0->_OuterTask).field_0x8;
     }
-    pcVar6 = *(char **)&param_1->_OuterTask;
+    pcVar6 = *(char **)&__param0->_OuterTask;
     p_Var1->smallCapture[0] =
          (char *)Platform::Details::
                  __abi_FunctorCapture<<lambda_9c99d0534574be7f22b4e2eea6b42f69>,void,Windows::Foundation::IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult_^___ptr64>_^___ptr64,Windows::Foundation::AsyncStatus>
@@ -6826,7 +6847,7 @@ AsyncOperationCompletedHandler<Windows::Xbox::System::GetTokenAndSignatureResult
     }
   }
   (this->__capture).ptr = (__abi_CaptureBase *)p_Var1;
-  plVar7 = *(longlong **)&(param_1->_OuterTask).field_0x8;
+  plVar7 = *(longlong **)&(__param0->_OuterTask).field_0x8;
   if (plVar7 != (longlong *)0x0) {
     LOCK();
     plVar3 = plVar7 + 1;
@@ -7191,23 +7212,23 @@ xbox::services::xbox_live_result<xbox::services::user_context_auth_result>::
 {
   ulonglong uVar1;
   void *pvVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  void *ptr;
+  ulong64 size;
   
   uVar1 = *(ulonglong *)&(this->m_errorMessage).field_0x18;
   if (0xf < uVar1) {
     pvVar2 = *(void **)&this->m_errorMessage;
-    uVar4 = uVar1 + 1;
-    pvVar3 = pvVar2;
-    if (0xfff < uVar4) {
-      pvVar3 = *(void **)((longlong)pvVar2 + -8);
-      uVar4 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar3))) {
+    size = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < size) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      size = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0xf;
@@ -7836,15 +7857,15 @@ __abi_FunctorCapture<<lambda_9c99d0534574be7f22b4e2eea6b42f69>,void,Windows::Fou
 
 IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> * __thiscall
 Windows::Xbox::System::IUser::GetTokenAndSignatureAsync
-          (IUser *this,String *param_1,String *param_2,String *param_3,String *param_4)
+          (IUser *this,String *__param0,String *__param1,String *__param2,String *__param3)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x90))();
-  if (iVar1 < 0) {
+  __hrArg = (**(code **)((longlong)*this + 0x90))();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0;
 }
@@ -7857,15 +7878,15 @@ Windows::Xbox::System::IUser::GetTokenAndSignatureAsync
 
 IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> * __thiscall
 Windows::Xbox::System::IUserStatics::GetTokenAndSignatureForAllUsersAsync
-          (IUserStatics *this,String *param_1,String *param_2,String *param_3,String *param_4)
+          (IUserStatics *this,String *__param0,String *__param1,String *__param2,String *__param3)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x88))();
-  if (iVar1 < 0) {
+  __hrArg = (**(code **)((longlong)*this + 0x88))();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0;
 }
@@ -7878,15 +7899,15 @@ Windows::Xbox::System::IUserStatics::GetTokenAndSignatureForAllUsersAsync
 
 IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> * __thiscall
 Windows::Xbox::System::IUserStatics::GetTokenAndSignatureForAllUsersAsync
-          (IUserStatics *this,String *param_1,String *param_2,String *param_3)
+          (IUserStatics *this,String *__param0,String *__param1,String *__param2)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x78))();
-  if (iVar1 < 0) {
+  __hrArg = (**(code **)((longlong)*this + 0x78))();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0;
 }
@@ -7899,16 +7920,16 @@ Windows::Xbox::System::IUserStatics::GetTokenAndSignatureForAllUsersAsync
 
 IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> * __thiscall
 Windows::Xbox::System::IUserStatics::GetTokenAndSignatureForAllUsersAsync
-          (IUserStatics *this,String *param_1,String *param_2,String *param_3,
-          Array<unsigned_char,1> *param_4)
+          (IUserStatics *this,String *__param0,String *__param1,String *__param2,
+          Array<unsigned_char,1> *__param3)
 
 {
-  int iVar1;
+  int __hrArg;
   
-  iVar1 = (**(code **)((longlong)*this + 0x80))();
-  if (iVar1 < 0) {
+  __hrArg = (**(code **)((longlong)*this + 0x80))();
+  if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-    __abi_WinRTraiseException(iVar1);
+    __abi_WinRTraiseException(__hrArg);
   }
   return (IAsyncOperation<Windows::Xbox::System::GetTokenAndSignatureResult__> *)0x0;
 }

@@ -35,7 +35,7 @@ bool __thiscall hkAabb::isValid(hkAabb *this)
 
 // 142B16F00  includePoints  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/geometry/aabb/hkaabb.cpp:34)
 
-void __thiscall hkAabb::includePoints(hkAabb *this,hkVector4f *param_1,int param_2)
+void __thiscall hkAabb::includePoints(hkAabb *this,hkVector4f *p,int numPoints)
 
 {
   __m128 _Var1;
@@ -45,13 +45,13 @@ void __thiscall hkAabb::includePoints(hkAabb *this,hkVector4f *param_1,int param
   ulong64 uVar5;
   longlong lVar6;
   
-  lVar6 = (longlong)param_2;
+  lVar6 = (longlong)numPoints;
   uVar3 = (this->m_min).m_quad.m128_u64[1];
   _Var2 = (this->m_min).m_quad;
   uVar4 = (this->m_max).m_quad.m128_u64[0];
   uVar5 = (this->m_max).m_quad.m128_u64[1];
   _Var1.m128_u64 = *(ulong64 (*) [2])&(this->m_max).m_quad;
-  if (param_2 < 1) {
+  if (numPoints < 1) {
     (this->m_min).m_quad.m128_u64[0] = (this->m_min).m_quad.m128_u64[0];
     (this->m_min).m_quad.m128_u64[1] = uVar3;
     (this->m_max).m_quad.m128_u64[0] = uVar4;
@@ -59,9 +59,9 @@ void __thiscall hkAabb::includePoints(hkAabb *this,hkVector4f *param_1,int param
     return;
   }
   do {
-    _Var2.m128_f32 = (float  [4])vminps_avx(_Var2.m128_f32,param_1->m_quad);
-    _Var1.m128_f32 = (float  [4])vmaxps_avx(_Var1.m128_f32,param_1->m_quad);
-    param_1 = param_1 + 1;
+    _Var2.m128_f32 = (float  [4])vminps_avx(_Var2.m128_f32,p->m_quad);
+    _Var1.m128_f32 = (float  [4])vmaxps_avx(_Var1.m128_f32,p->m_quad);
+    p = p + 1;
     lVar6 = lVar6 + -1;
   } while (lVar6 != 0);
   (this->m_min).m_quad = _Var2;
@@ -73,7 +73,8 @@ void __thiscall hkAabb::includePoints(hkAabb *this,hkVector4f *param_1,int param
 // 142B17010  signedDistanceToPoint  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/geometry/aabb/hkaabb.cpp:44)
 // global g_vectorfConstants 1486ecee0 HighGlobal __m128 (16)
 
-void __thiscall hkAabb::signedDistanceToPoint(hkAabb *this,hkVector4f *param_1,hkVector4f *param_2)
+void __thiscall
+hkAabb::signedDistanceToPoint(hkAabb *this,hkVector4f *point,hkVector4f *gradientAndDistanceOut)
 
 {
   longlong lVar1;
@@ -90,12 +91,12 @@ void __thiscall hkAabb::signedDistanceToPoint(hkAabb *this,hkVector4f *param_1,h
   float fVar12;
   float fVar13;
   
-  auVar5 = vmaxps_avx((undefined1  [16])param_1->m_quad,(undefined1  [16])(this->m_min).m_quad);
+  auVar5 = vmaxps_avx((undefined1  [16])point->m_quad,(undefined1  [16])(this->m_min).m_quad);
   auVar8 = vminps_avx(auVar5,(undefined1  [16])(this->m_max).m_quad);
-  auVar3 = vsubps_avx((undefined1  [16])param_1->m_quad,auVar8);
+  auVar3 = vsubps_avx((undefined1  [16])point->m_quad,auVar8);
   auVar7 = vdpps_avx(auVar3,auVar3,0x7f);
   auVar5 = vcmpps_avx(auVar7,ZEXT816(0) << 0x20,2);
-  *(undefined1 (*) [16])(param_2->m_quad).m128_f32 = auVar3;
+  *(undefined1 (*) [16])(gradientAndDistanceOut->m_quad).m128_f32 = auVar3;
   auVar6 = vsqrtps_avx(auVar7);
   auVar6 = vdivps_avx((undefined1  [16])g_vectorfConstants[6],auVar6);
   fVar10 = (float)(~auVar5._0_4_ & auVar6._0_4_);
@@ -111,7 +112,7 @@ void __thiscall hkAabb::signedDistanceToPoint(hkAabb *this,hkVector4f *param_1,h
   auVar5._8_4_ = auVar3._8_4_ * fVar12;
   auVar5._12_4_ = auVar3._12_4_ * fVar13;
   _Var9 = (__m128)vblendps_avx(auVar5,auVar6,8);
-  param_2->m_quad = _Var9;
+  gradientAndDistanceOut->m_quad = _Var9;
   auVar5 = vshufps_avx((undefined1  [16])_Var9,(undefined1  [16])_Var9,0xff);
   if (auVar5._0_4_ <= g_vectorfConstants[0x26].m128_f32[0]) {
     auVar5 = *(undefined1 (*) [16])(this->m_max).m_quad.m128_f32;
@@ -144,11 +145,11 @@ void __thiscall hkAabb::signedDistanceToPoint(hkAabb *this,hkVector4f *param_1,h
     _Var9._4_4_ = auVar5._4_4_ ^ *(uint *)((longlong)g_vectorfConstants + lVar1 + 0x204);
     _Var9._8_4_ = auVar5._8_4_ ^ *(uint *)((longlong)g_vectorfConstants + lVar1 + 0x208);
     _Var9._12_4_ = auVar5._12_4_ ^ *(uint *)((longlong)g_vectorfConstants + lVar1 + 0x20c);
-    param_2->m_quad = _Var9;
+    gradientAndDistanceOut->m_quad = _Var9;
     auVar5 = vpshufb_avx(auVar8,*(undefined1 (*) [16])
                                  (hkVector4f_indexToComponent32_SSE3 + cVar2 * 4));
     _Var9.m128_f32 = (float  [4])vblendps_avx(_Var9.m128_f32,auVar5,8);
-    param_2->m_quad = _Var9;
+    gradientAndDistanceOut->m_quad = _Var9;
   }
   return;
 }

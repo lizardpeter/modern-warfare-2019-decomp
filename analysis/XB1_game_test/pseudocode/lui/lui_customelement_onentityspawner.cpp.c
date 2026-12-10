@@ -25,11 +25,11 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 LUIOnEntityElementSpawner * __thiscall
 LUIOnEntityElementSpawner::LUIOnEntityElementSpawner
-          (LUIOnEntityElementSpawner *this,lua_State *param_1,LUIElement *param_2)
+          (LUIOnEntityElementSpawner *this,lua_State *luaVM,LUIElement *element)
 
 {
-  this->m_luaVM = param_1;
-  this->m_element = param_2;
+  this->m_luaVM = luaVM;
+  this->m_element = element;
   memset(&this->m_activeEntities,0,0x100);
   this->m_spawnAngle = 360.0;
   this->m_spawnAngleIsRelative = false;
@@ -42,7 +42,7 @@ LUIOnEntityElementSpawner::LUIOnEntityElementSpawner
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LUIOnEntityElementSpawner::ResetEntityFilters(LocalClientNum_t param_1)
+void __cdecl LUIOnEntityElementSpawner::ResetEntityFilters(LocalClientNum_t localClientNum)
 
 {
   memset(ms_filteredEntities,0,0x1800);
@@ -61,28 +61,28 @@ void __cdecl LUIOnEntityElementSpawner::ResetEntityFilters(LocalClientNum_t para
 
 LUIOnEntityElementSpawner * __cdecl
 LUI_LUIElement_AllocateCustomElementData<LUIOnEntityElementSpawner>
-          (LUIElement *param_1,lua_State *param_2)
+          (LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   LUIOnEntityElementSpawner *_Dst;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  _Dst = lua_newuserdata(param_2,0x128);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  _Dst = lua_newuserdata(luaVM,0x128);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = _Dst;
+  element->customElementData = _Dst;
   memset(_Dst,0,0x128);
   return _Dst;
 }
@@ -92,20 +92,20 @@ LUI_LUIElement_AllocateCustomElementData<LUIOnEntityElementSpawner>
 
 /* WARNING: Removing unreachable block (ram,0x0001425e789d) */
 
-void __cdecl LUIOnEntityElementSpawner::InsertFilteredEntity(EntityFilter param_1,int param_2)
+void __cdecl LUIOnEntityElementSpawner::InsertFilteredEntity(EntityFilter filter,int entityNum)
 
 {
-  if (SELF < param_1) {
+  if (SELF < filter) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_onentityspawner.cpp"
                        ,0x34,ASSERT_TYPE_ASSERT,"(unsigned)( filter ) < (unsigned)( NUM_FILTERS )",
                        "filter doesn\'t index NUM_FILTERS\n\t%i not in [0, %i)");
   }
-  if ((uint)param_2 < 0x800) {
+  if ((uint)entityNum < 0x800) {
     LOCK();
-    ms_filteredEntities[(int)param_1].entityMembers[(longlong)param_2 >> 5] =
-         ms_filteredEntities[(int)param_1].entityMembers[(longlong)param_2 >> 5] |
-         1 << ((byte)param_2 & 0x1f);
+    ms_filteredEntities[(int)filter].entityMembers[(longlong)entityNum >> 5] =
+         ms_filteredEntities[(int)filter].entityMembers[(longlong)entityNum >> 5] |
+         1 << ((byte)entityNum & 0x1f);
     UNLOCK();
     return;
   }
@@ -120,20 +120,20 @@ void __cdecl LUIOnEntityElementSpawner::InsertFilteredEntity(EntityFilter param_
 
 /* WARNING: Removing unreachable block (ram,0x0001425e963f) */
 
-void __cdecl LUIOnEntityElementSpawner::RemoveFilteredEntity(EntityFilter param_1,int param_2)
+void __cdecl LUIOnEntityElementSpawner::RemoveFilteredEntity(EntityFilter filter,int entityNum)
 
 {
-  if (SELF < param_1) {
+  if (SELF < filter) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_onentityspawner.cpp"
                        ,0x47,ASSERT_TYPE_ASSERT,"(unsigned)( filter ) < (unsigned)( NUM_FILTERS )",
                        "filter doesn\'t index NUM_FILTERS\n\t%i not in [0, %i)");
   }
-  if ((uint)param_2 < 0x800) {
+  if ((uint)entityNum < 0x800) {
     LOCK();
-    ms_filteredEntities[(int)param_1].entityMembers[(longlong)param_2 >> 5] =
-         ms_filteredEntities[(int)param_1].entityMembers[(longlong)param_2 >> 5] &
-         ~(1 << ((byte)param_2 & 0x1f));
+    ms_filteredEntities[(int)filter].entityMembers[(longlong)entityNum >> 5] =
+         ms_filteredEntities[(int)filter].entityMembers[(longlong)entityNum >> 5] &
+         ~(1 << ((byte)entityNum & 0x1f));
     UNLOCK();
     return;
   }
@@ -155,15 +155,15 @@ void __cdecl LUIOnEntityElementSpawner::RemoveFilteredEntity(EntityFilter param_
 
 LUIOnEntityElementSpawner * __cdecl
 LUI_LUIElement_RetrieveCustomElementData<LUIOnEntityElementSpawner>
-          (LUIElement *param_1,lua_State *param_2)
+          (LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -178,27 +178,28 @@ LUI_LUIElement_RetrieveCustomElementData<LUIOnEntityElementSpawner>
 
 void __thiscall
 LUIOnEntityElementSpawner::SpawnForEntity
-          (LUIOnEntityElementSpawner *this,LocalClientNum_t param_1,int param_2)
+          (LUIOnEntityElementSpawner *this,LocalClientNum_t localClientNum,int entityNum)
 
 {
   bool bVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_onentityspawner.cpp"
                        ,0x57,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entityNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_onentityspawner.cpp"
                        ,0x58,ASSERT_TYPE_ASSERT,"(unsigned)( entityNum ) < (unsigned)( ( 2048 ) )",
                        "entityNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  bVar1 = LUI_BeginEventWithElement(param_1,this->m_element,"onEntityElementSpawn",this->m_luaVM);
+  bVar1 = LUI_BeginEventWithElement
+                    (localClientNum,this->m_element,"onEntityElementSpawn",this->m_luaVM);
   if (bVar1) {
-    LUI_SetTableNumber("entityNum",(double)param_2,this->m_luaVM);
+    LUI_SetTableNumber("entityNum",(double)entityNum,this->m_luaVM);
     LUI_EndEventWithElement(this->m_luaVM);
   }
   return;
@@ -216,27 +217,28 @@ LUIOnEntityElementSpawner::SpawnForEntity
 
 void __thiscall
 LUIOnEntityElementSpawner::DespawnForEntity
-          (LUIOnEntityElementSpawner *this,LocalClientNum_t param_1,int param_2)
+          (LUIOnEntityElementSpawner *this,LocalClientNum_t localClientNum,int entityNum)
 
 {
   bool bVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_onentityspawner.cpp"
                        ,100,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entityNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_onentityspawner.cpp"
                        ,0x65,ASSERT_TYPE_ASSERT,"(unsigned)( entityNum ) < (unsigned)( ( 2048 ) )",
                        "entityNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  bVar1 = LUI_BeginEventWithElement(param_1,this->m_element,"onEntityElementDespawn",this->m_luaVM);
+  bVar1 = LUI_BeginEventWithElement
+                    (localClientNum,this->m_element,"onEntityElementDespawn",this->m_luaVM);
   if (bVar1) {
-    LUI_SetTableNumber("entityNum",(double)param_2,this->m_luaVM);
+    LUI_SetTableNumber("entityNum",(double)entityNum,this->m_luaVM);
     LUI_EndEventWithElement(this->m_luaVM);
   }
   return;
@@ -257,7 +259,7 @@ LUIOnEntityElementSpawner::DespawnForEntity
 
 void __thiscall
 LUIOnEntityElementSpawner::DespawnForAllEntities
-          (LUIOnEntityElementSpawner *this,LocalClientNum_t param_1)
+          (LUIOnEntityElementSpawner *this,LocalClientNum_t localClientNum)
 
 {
   int iVar1;
@@ -272,14 +274,14 @@ LUIOnEntityElementSpawner::DespawnForAllEntities
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_188;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (cg_t::ms_allocatedCount <= (int)param_1) {
+  if (cg_t::ms_allocatedCount <= (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_onentityspawner.cpp"
                        ,0x7a,ASSERT_TYPE_ASSERT,"(cg_t::IsClientAllocated( localClientNum ))","%s");
@@ -298,7 +300,7 @@ LUIOnEntityElementSpawner::DespawnForAllEntities
         for (uVar2 = uVar3; (uVar2 & 1) == 0; uVar2 = uVar2 >> 1 | 0x80000000) {
           iVar1 = iVar1 + 1;
         }
-        DespawnForEntity(this,param_1,iVar1 + iVar4);
+        DespawnForEntity(this,localClientNum,iVar1 + iVar4);
       }
       *(undefined4 *)((longlong)(this->m_activeEntities).entityMembers + lVar7) = 0;
       iVar4 = iVar4 + 0x20;
@@ -313,18 +315,18 @@ LUIOnEntityElementSpawner::DespawnForAllEntities
 
 // 1425E6850  LUIElement_EntitySpawner_DespawnForAllEntities  (lui/lui_customelement_onentityspawner.cpp:159)
 
-int __cdecl LUIElement_EntitySpawner_DespawnForAllEntities(lua_State *param_1)
+int __cdecl LUIElement_EntitySpawner_DespawnForAllEntities(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_EntitySpawner_DespawnForAllEntities_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_EntitySpawner_DespawnForAllEntities_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -344,56 +346,56 @@ int __cdecl LUIElement_EntitySpawner_DespawnForAllEntities(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_EntitySpawner_DespawnForAllEntities_impl(lua_State *param_1)
+int __cdecl LUIElement_EntitySpawner_DespawnForAllEntities_impl(lua_State *luaVM)
 
 {
   LUIOnEntityElementSpawner *this;
   int iVar1;
   uint uVar2;
   int iVar3;
-  LocalClientNum_t LVar4;
-  LUIElement *pLVar5;
-  uint uVar6;
+  LocalClientNum_t localClientNum;
+  LUIElement *pLVar4;
+  uint uVar5;
+  longlong lVar6;
   longlong lVar7;
-  longlong lVar8;
-  uint *puVar9;
+  uint *puVar8;
   undefined1 auStackY_178 [32];
   uint local_138 [64];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_178;
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar3 = lua_isuserdata(param_1,1);
+  iVar3 = lua_isuserdata(luaVM,1);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar3 = lua_isnumber(param_1,2);
+  iVar3 = lua_isnumber(luaVM,2);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar5 = LUI_ToElement(param_1,1);
-  if (pLVar5->customElementData == (void *)0x0) {
+  pLVar4 = LUI_ToElement(luaVM,1);
+  if (pLVar4->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  this = pLVar5->customElementData;
-  iVar3 = lui_tointeger32(param_1,2);
-  LVar4 = CL_Mgr_GetClientFromController(iVar3);
-  if (LOCAL_CLIENT_1 < LVar4) {
+  this = pLVar4->customElementData;
+  iVar3 = lui_tointeger32(luaVM,2);
+  localClientNum = CL_Mgr_GetClientFromController(iVar3);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (cg_t::ms_allocatedCount <= (int)LVar4) {
+  if (cg_t::ms_allocatedCount <= (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_onentityspawner.cpp"
                        ,0x7a,ASSERT_TYPE_ASSERT,"(cg_t::IsClientAllocated( localClientNum ))","%s");
@@ -401,25 +403,25 @@ int __cdecl LUIElement_EntitySpawner_DespawnForAllEntities_impl(lua_State *param
   if (this->m_entityFilter != 0) {
     memset(local_138,0,0x100);
     iVar3 = 0;
-    lVar7 = 0;
-    puVar9 = local_138;
-    lVar8 = 0x40;
+    lVar6 = 0;
+    puVar8 = local_138;
+    lVar7 = 0x40;
     do {
-      for (uVar6 = ~*puVar9 &
-                   *(uint *)((longlong)puVar9 + (longlong)this + (0x10 - (longlong)local_138));
-          uVar6 != 0; uVar6 = uVar6 & uVar6 - 1) {
+      for (uVar5 = ~*puVar8 &
+                   *(uint *)((longlong)puVar8 + (longlong)this + (0x10 - (longlong)local_138));
+          uVar5 != 0; uVar5 = uVar5 & uVar5 - 1) {
         iVar1 = 0;
-        for (uVar2 = uVar6; (uVar2 & 1) == 0; uVar2 = uVar2 >> 1 | 0x80000000) {
+        for (uVar2 = uVar5; (uVar2 & 1) == 0; uVar2 = uVar2 >> 1 | 0x80000000) {
           iVar1 = iVar1 + 1;
         }
-        LUIOnEntityElementSpawner::DespawnForEntity(this,LVar4,iVar1 + iVar3);
+        LUIOnEntityElementSpawner::DespawnForEntity(this,localClientNum,iVar1 + iVar3);
       }
-      *(undefined4 *)((longlong)(this->m_activeEntities).entityMembers + lVar7) = 0;
+      *(undefined4 *)((longlong)(this->m_activeEntities).entityMembers + lVar6) = 0;
       iVar3 = iVar3 + 0x20;
-      lVar7 = lVar7 + 4;
-      puVar9 = puVar9 + 1;
-      lVar8 = lVar8 + -1;
-    } while (lVar8 != 0);
+      lVar6 = lVar6 + 4;
+      puVar8 = puVar8 + 1;
+      lVar7 = lVar7 + -1;
+    } while (lVar7 != 0);
   }
   return 0;
 }
@@ -434,7 +436,7 @@ int __cdecl LUIElement_EntitySpawner_DespawnForAllEntities_impl(lua_State *param
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_EntitySpawner_SetSpawnDistance(lua_State *param_1)
+int __cdecl LUIElement_EntitySpawner_SetSpawnDistance(lua_State *luaVM)
 
 {
   void *pvVar1;
@@ -442,35 +444,35 @@ int __cdecl LUIElement_EntitySpawner_SetSpawnDistance(lua_State *param_1)
   LUIElement *pLVar3;
   float fVar4;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
+  pLVar3 = LUI_ToElement(luaVM,1);
   if (pLVar3->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
   pvVar1 = pLVar3->customElementData;
-  fVar4 = lui_tonumber32(param_1,2);
+  fVar4 = lui_tonumber32(luaVM,2);
   *(float *)((longlong)pvVar1 + 0x110) = fVar4 * fVar4;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -487,7 +489,7 @@ int __cdecl LUIElement_EntitySpawner_SetSpawnDistance(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_EntitySpawner_SetSpawnAngle(lua_State *param_1)
+int __cdecl LUIElement_EntitySpawner_SetSpawnAngle(lua_State *luaVM)
 
 {
   void *pvVar1;
@@ -495,35 +497,35 @@ int __cdecl LUIElement_EntitySpawner_SetSpawnAngle(lua_State *param_1)
   LUIElement *pLVar3;
   float fVar4;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
+  pLVar3 = LUI_ToElement(luaVM,1);
   if (pLVar3->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
   pvVar1 = pLVar3->customElementData;
-  fVar4 = lui_tonumber32(param_1,2);
+  fVar4 = lui_tonumber32(luaVM,2);
   *(float *)((longlong)pvVar1 + 0x114) = fVar4;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -540,42 +542,42 @@ int __cdecl LUIElement_EntitySpawner_SetSpawnAngle(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_EntitySpawner_SetEntityFilter(lua_State *param_1)
+int __cdecl LUIElement_EntitySpawner_SetEntityFilter(lua_State *luaVM)
 
 {
   void *pvVar1;
   int iVar2;
   LUIElement *pLVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
+  pLVar3 = LUI_ToElement(luaVM,1);
   if (pLVar3->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
   pvVar1 = pLVar3->customElementData;
-  iVar2 = lui_tointeger32(param_1,2);
+  iVar2 = lui_tointeger32(luaVM,2);
   *(int *)((longlong)pvVar1 + 0x11c) = iVar2;
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -592,34 +594,34 @@ int __cdecl LUIElement_EntitySpawner_SetEntityFilter(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_EntitySpawner_GetSpawnAngle(lua_State *param_1)
+int __cdecl LUIElement_EntitySpawner_GetSpawnAngle(lua_State *luaVM)
 
 {
   int iVar1;
   LUIElement *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
+  pLVar2 = LUI_ToElement(luaVM,1);
   if (pLVar2->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  lua_pushnumber(param_1,(double)*(float *)((longlong)pLVar2->customElementData + 0x114));
-  iVar1 = lua_gettop(param_1);
+  lua_pushnumber(luaVM,(double)*(float *)((longlong)pLVar2->customElementData + 0x114));
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -636,34 +638,34 @@ int __cdecl LUIElement_EntitySpawner_GetSpawnAngle(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_EntitySpawner_GetSpawnDistance(lua_State *param_1)
+int __cdecl LUIElement_EntitySpawner_GetSpawnDistance(lua_State *luaVM)
 
 {
   int iVar1;
   LUIElement *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
+  pLVar2 = LUI_ToElement(luaVM,1);
   if (pLVar2->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  lua_pushnumber(param_1,(double)SQRT(*(float *)((longlong)pLVar2->customElementData + 0x110)));
-  iVar1 = lua_gettop(param_1);
+  lua_pushnumber(luaVM,(double)SQRT(*(float *)((longlong)pLVar2->customElementData + 0x110)));
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -680,34 +682,34 @@ int __cdecl LUIElement_EntitySpawner_GetSpawnDistance(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_EntitySpawner_GetEntityFilter(lua_State *param_1)
+int __cdecl LUIElement_EntitySpawner_GetEntityFilter(lua_State *luaVM)
 
 {
   int iVar1;
   LUIElement *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar2 = LUI_ToElement(param_1,1);
+  pLVar2 = LUI_ToElement(luaVM,1);
   if (pLVar2->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  lua_pushinteger(param_1,(longlong)*(int *)((longlong)pLVar2->customElementData + 0x11c));
-  iVar1 = lua_gettop(param_1);
+  lua_pushinteger(luaVM,(longlong)*(int *)((longlong)pLVar2->customElementData + 0x11c));
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -754,54 +756,54 @@ int __cdecl LUIElement_EntitySpawner_GetEntityFilter(lua_State *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
 void __thiscall
-LUIOnEntityElementSpawner::Layout(LUIOnEntityElementSpawner *this,LocalClientNum_t param_1)
+LUIOnEntityElementSpawner::Layout(LUIOnEntityElementSpawner *this,LocalClientNum_t localClientNum)
 
 {
-  cpose_t *pcVar1;
-  float *pfVar2;
-  undefined1 auVar3 [16];
-  int iVar4;
-  uint uVar5;
-  float *pfVar6;
-  LocalClientNum_t LVar7;
-  LUIOnEntityElementSpawner *pLVar8;
-  CgGlobalsSP *pCVar9;
-  LocalClientNum_t LVar10;
+  cpose_t *pose;
+  float *pfVar1;
+  undefined1 auVar2 [16];
+  int iVar3;
+  uint uVar4;
+  float *pfVar5;
+  LocalClientNum_t localClient;
+  LUIOnEntityElementSpawner *pLVar6;
+  CgGlobalsSP *pCVar7;
+  LocalClientNum_t localClientNum_00;
   LUIOnEntityElementSpawner *this_00;
-  char cVar11;
-  bool bVar12;
-  uint uVar13;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var14;
-  cg_t *pcVar15;
-  characterInfo_t *pcVar16;
-  SuitDef *pSVar17;
-  float fVar18;
-  float fVar19;
-  longlong lVar20;
-  uint uVar21;
-  int iVar22;
-  ulonglong uVar23;
-  ulonglong uVar24;
-  uint uVar25;
-  RefdefViewOrg *pRVar26;
-  float *pfVar27;
-  ulonglong uVar28;
-  vec3_t *pvVar29;
-  uint *puVar30;
-  int *piVar31;
-  float fVar32;
-  float fVar33;
-  float fVar34;
-  undefined1 auVar35 [16];
+  char cVar8;
+  bool bVar9;
+  uint uVar10;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var11;
+  cg_t *pcVar12;
+  characterInfo_t *pcVar13;
+  SuitDef *pSVar14;
+  float fVar15;
+  float fVar16;
+  longlong lVar17;
+  uint uVar18;
+  int iVar19;
+  ulonglong uVar20;
+  ulonglong uVar21;
+  uint uVar22;
+  RefdefViewOrg *pRVar23;
+  float *pfVar24;
+  ulonglong uVar25;
+  vec3_t *pvVar26;
+  uint *puVar27;
+  int *piVar28;
+  float fVar29;
+  float fVar30;
+  float fVar31;
+  undefined1 auVar32 [16];
   undefined1 in_ZMM6 [64];
+  undefined1 auVar33 [64];
+  float fVar34;
+  float fVar35;
   undefined1 auVar36 [64];
-  float fVar37;
-  float fVar38;
-  undefined1 auVar39 [64];
+  undefined1 auVar37 [64];
+  double dVar38;
+  float fVar39;
   undefined1 auVar40 [64];
-  double dVar41;
-  float fVar42;
-  undefined1 auVar43 [64];
   undefined1 auStackY_508 [32];
   float local_4c8;
   uint local_4c4;
@@ -831,18 +833,18 @@ LUIOnEntityElementSpawner::Layout(LUIOnEntityElementSpawner *this,LocalClientNum
   local_458 = 0xfffffffffffffffe;
   local_48 = in_ZMM6._0_16_;
   local_e8 = __security_cookie ^ (ulonglong)auStackY_508;
-  uVar24 = 0;
+  uVar21 = 0;
   local_1f0 = 0;
-  local_480 = param_1;
+  local_480 = localClientNum;
   local_468 = this;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (cg_t::ms_allocatedCount <= (int)param_1) {
+  if (cg_t::ms_allocatedCount <= (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_onentityspawner.cpp"
                        ,0x117,ASSERT_TYPE_ASSERT,"(cg_t::IsClientAllocated( localClientNum ))","%s")
@@ -852,61 +854,61 @@ LUIOnEntityElementSpawner::Layout(LUIOnEntityElementSpawner *this,LocalClientNum
     Sys_ProfBeginNamedEvent(0xff0f0f0f,"LUIOnEntityElementSpawner");
     memset(local_1e8,0,0x100);
     local_4c4 = 0;
-    local_478 = (CgGlobalsSP *)CG_GetLocalClientGlobals(param_1);
+    local_478 = (CgGlobalsSP *)CG_GetLocalClientGlobals(localClientNum);
     if ((RefdefView *)&local_478->field_0x6930 == (RefdefView *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
                          ASSERT_TYPE_ASSERT,"(refdefView)","%s");
     }
     local_460 = *(uint *)&local_478->field_0x6994;
-    pRVar26 = (RefdefViewOrg *)&local_478->field_0x6938;
-    if (pRVar26 == (RefdefViewOrg *)0x0) {
+    pRVar23 = (RefdefViewOrg *)&local_478->field_0x6938;
+    if (pRVar23 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                          ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
     }
-    uVar13 = (uint)pRVar26 ^ local_460;
-    fVar18 = (float)((uVar13 + 2) * uVar13 ^ (uint)(pRVar26->org).v[0]);
-    uVar13 = (int)(RefdefView *)&local_478->field_0x6930 + 0xcU ^ local_460;
-    fVar19 = (float)((uVar13 + 2) * uVar13 ^ *(uint *)&local_478->field_0x693c);
+    uVar10 = (uint)pRVar23 ^ local_460;
+    fVar15 = (float)((uVar10 + 2) * uVar10 ^ (uint)(pRVar23->org).v[0]);
+    uVar10 = (int)(RefdefView *)&local_478->field_0x6930 + 0xcU ^ local_460;
+    fVar16 = (float)((uVar10 + 2) * uVar10 ^ *(uint *)&local_478->field_0x693c);
     local_450 = &local_478->field_0x6940;
     local_460 = (uint)local_450 ^ local_460;
     local_4a0 = (float)(*(uint *)local_450 ^ (local_460 + 2) * local_460);
     local_4c8 = 0.0;
     local_470 = (uint *)0x0;
-    dVar41 = 0.000244140625;
-    auVar40 = ZEXT1264(ZEXT812(0));
-    auVar43 = ZEXT464(0x3f800000);
-    fVar42 = 57.295776;
-    uVar23 = uVar24;
-    local_4a8 = fVar18;
-    local_4a4 = fVar19;
+    dVar38 = 0.000244140625;
+    auVar37 = ZEXT1264(ZEXT812(0));
+    auVar40 = ZEXT464(0x3f800000);
+    fVar39 = 57.295776;
+    uVar20 = uVar21;
+    local_4a8 = fVar15;
+    local_4a4 = fVar16;
     do {
-      uVar25 = 0xffffffff;
+      uVar22 = 0xffffffff;
       local_488 = CONCAT44(local_488._4_4_,0xffffffff);
-      uVar13 = this->m_entityFilter;
-      if (uVar13 == 0) goto LAB_1425e84c0;
+      uVar10 = this->m_entityFilter;
+      if (uVar10 == 0) goto LAB_1425e84c0;
       do {
-        uVar21 = 0;
-        for (uVar5 = uVar13; (uVar5 & 1) == 0; uVar5 = uVar5 >> 1 | 0x80000000) {
-          uVar21 = uVar21 + 1;
+        uVar18 = 0;
+        for (uVar4 = uVar10; (uVar4 & 1) == 0; uVar4 = uVar4 >> 1 | 0x80000000) {
+          uVar18 = uVar18 + 1;
         }
-        uVar25 = uVar25 & ms_filteredEntities[uVar21].entityMembers[(longlong)local_470];
-        uVar13 = uVar13 & uVar13 - 1;
-      } while (uVar13 != 0);
-      local_488 = CONCAT44(local_488._4_4_,uVar25);
-      uVar13 = (uint)uVar23;
-      fVar18 = local_4a8;
-      fVar19 = local_4a4;
-      uVar24 = local_1f0;
-      while (uVar25 != 0) {
+        uVar22 = uVar22 & ms_filteredEntities[uVar18].entityMembers[(longlong)local_470];
+        uVar10 = uVar10 & uVar10 - 1;
+      } while (uVar10 != 0);
+      local_488 = CONCAT44(local_488._4_4_,uVar22);
+      uVar10 = (uint)uVar20;
+      fVar15 = local_4a8;
+      fVar16 = local_4a4;
+      uVar21 = local_1f0;
+      while (uVar22 != 0) {
 LAB_1425e84c0:
-        iVar22 = 0;
-        for (; (uVar25 & 1) == 0; uVar25 = uVar25 >> 1 | 0x80000000) {
-          iVar22 = iVar22 + 1;
+        iVar19 = 0;
+        for (; (uVar22 & 1) == 0; uVar22 = uVar22 >> 1 | 0x80000000) {
+          iVar19 = iVar19 + 1;
         }
-        uVar13 = local_4c4 + iVar22;
-        if (0x7ff < uVar13) {
+        uVar10 = local_4c4 + iVar19;
+        if (0x7ff < uVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_onentityspawner.cpp"
                              ,0x142,ASSERT_TYPE_ASSERT,
@@ -920,7 +922,7 @@ LAB_1425e84c0:
                              "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                             );
         }
-        if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+        if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                              ASSERT_TYPE_ASSERT,
@@ -928,76 +930,77 @@ LAB_1425e84c0:
                              "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)")
           ;
         }
-        if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+        if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                              ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                              "%s\n\tTrying to access unallocated entity system for localClientNum %d\n"
                             );
         }
-        if (0x7ff < uVar13) {
+        if (0x7ff < uVar10) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )",
                              "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
         }
-        pcVar1 = &CgEntitySystem::ms_entitySystemArray[(int)param_1]->m_entities[(int)uVar13].pose;
-        if ((*(byte *)&pcVar1[2].angles & 1) != 0) {
-          if ((pcVar1->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+        pose = &CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities[(int)uVar10].
+                pose;
+        if ((*(byte *)&pose[2].angles & 1) != 0) {
+          if ((pose->origin).Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                                ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
           }
-          p_Var14 = ObfuscateGetFunctionPointer_origin((pcVar1->origin).Get_origin,pcVar1);
-          (*p_Var14)((vec4_t *)&(pcVar1->origin).origin,&local_498);
-          if (pcVar1->isPosePrecise != '\0') {
-            auVar3 = vcvtdq2pd_avx(ZEXT416((uint)local_498.v[0]));
-            local_498.v[0] = (float)(auVar3._0_8_ * dVar41);
-            auVar3 = vcvtdq2pd_avx(ZEXT416((uint)local_498.v[1]));
-            local_498.v[1] = (float)(auVar3._0_8_ * dVar41);
-            auVar3 = vcvtdq2pd_avx(ZEXT416((uint)local_498.v[2]));
-            local_498.v[2] = (float)(auVar3._0_8_ * dVar41);
+          p_Var11 = ObfuscateGetFunctionPointer_origin((pose->origin).Get_origin,pose);
+          (*p_Var11)((vec4_t *)&(pose->origin).origin,&local_498);
+          if (pose->isPosePrecise != '\0') {
+            auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_498.v[0]));
+            local_498.v[0] = (float)(auVar2._0_8_ * dVar38);
+            auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_498.v[1]));
+            local_498.v[1] = (float)(auVar2._0_8_ * dVar38);
+            auVar2 = vcvtdq2pd_avx(ZEXT416((uint)local_498.v[2]));
+            local_498.v[2] = (float)(auVar2._0_8_ * dVar38);
           }
-          fVar32 = (fVar19 - local_498.v[1]) * (fVar19 - local_498.v[1]) +
-                   (fVar18 - local_498.v[0]) * (fVar18 - local_498.v[0]) +
+          fVar29 = (fVar16 - local_498.v[1]) * (fVar16 - local_498.v[1]) +
+                   (fVar15 - local_498.v[0]) * (fVar15 - local_498.v[0]) +
                    (local_4a0 - local_498.v[2]) * (local_4a0 - local_498.v[2]);
-          auVar39 = ZEXT464((uint)fVar32);
-          if ((this->m_spawnDistanceSquared <= auVar40._0_4_) ||
-             (fVar32 <= this->m_spawnDistanceSquared)) {
-            fVar38 = local_498.v[0] - fVar18;
-            fVar37 = local_498.v[1] - fVar19;
-            auVar35 = ZEXT416((uint)SQRT(fVar37 * fVar37 + fVar38 * fVar38));
-            auVar3 = vcmpss_avx(auVar35,ZEXT416(0x80000000),2);
-            auVar3 = vblendvps_avx(auVar35,auVar43._0_16_,auVar3);
-            auVar36 = ZEXT1664(CONCAT124(auVar43._4_12_,auVar43._0_4_ / auVar3._0_4_));
-            pcVar15 = CG_GetLocalClientGlobals(param_1);
-            fVar32 = *(float *)&(pcVar15->refdef).view.axis;
-            fVar33 = *(float *)((longlong)&(pcVar15->refdef).view.axis + 4);
-            auVar35 = ZEXT416((uint)SQRT(fVar33 * fVar33 + fVar32 * fVar32));
-            auVar3 = vcmpss_avx(auVar35,ZEXT416(0x80000000),2);
-            auVar3 = vblendvps_avx(auVar35,auVar43._0_16_,auVar3);
-            fVar34 = auVar43._0_4_ / auVar3._0_4_;
-            fVar32 = acosf(fVar34 * fVar33 * auVar36._0_4_ * fVar37 +
-                           fVar34 * fVar32 * auVar36._0_4_ * fVar38);
-            pCVar9 = local_478;
-            fVar32 = fVar32 * fVar42;
+          auVar36 = ZEXT464((uint)fVar29);
+          if ((this->m_spawnDistanceSquared <= auVar37._0_4_) ||
+             (fVar29 <= this->m_spawnDistanceSquared)) {
+            fVar35 = local_498.v[0] - fVar15;
+            fVar34 = local_498.v[1] - fVar16;
+            auVar32 = ZEXT416((uint)SQRT(fVar34 * fVar34 + fVar35 * fVar35));
+            auVar2 = vcmpss_avx(auVar32,ZEXT416(0x80000000),2);
+            auVar2 = vblendvps_avx(auVar32,auVar40._0_16_,auVar2);
+            auVar33 = ZEXT1664(CONCAT124(auVar40._4_12_,auVar40._0_4_ / auVar2._0_4_));
+            pcVar12 = CG_GetLocalClientGlobals(localClientNum);
+            fVar29 = *(float *)&(pcVar12->refdef).view.axis;
+            fVar30 = *(float *)((longlong)&(pcVar12->refdef).view.axis + 4);
+            auVar32 = ZEXT416((uint)SQRT(fVar30 * fVar30 + fVar29 * fVar29));
+            auVar2 = vcmpss_avx(auVar32,ZEXT416(0x80000000),2);
+            auVar2 = vblendvps_avx(auVar32,auVar40._0_16_,auVar2);
+            fVar31 = auVar40._0_4_ / auVar2._0_4_;
+            fVar29 = acosf(fVar31 * fVar30 * auVar33._0_4_ * fVar34 +
+                           fVar31 * fVar29 * auVar33._0_4_ * fVar35);
+            pCVar7 = local_478;
+            fVar29 = fVar29 * fVar39;
             if ((this->m_spawnAngleIsRelative != false) &&
-               (cVar11 = (**(code **)(*(longlong *)local_478 + 0x48))(local_478,uVar13),
-               cVar11 != '\0')) {
-              if (auVar39._0_4_ < auVar40._0_4_) {
+               (cVar8 = (**(code **)(*(longlong *)local_478 + 0x48))(local_478,uVar10),
+               cVar8 != '\0')) {
+              if (auVar36._0_4_ < auVar37._0_4_) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_onentityspawner.cpp"
                                    ,0x163,ASSERT_TYPE_ASSERT,"(distanceSquared >= 0.0f)","%s");
               }
-              auVar36 = ZEXT1664(CONCAT124(auVar39._4_12_,SQRT(auVar39._0_4_)));
-              cVar11 = (**(code **)(*(longlong *)pCVar9 + 0x50))(pCVar9);
-              if (cVar11 == '\0') {
-                pcVar16 = CgGlobalsSP::GetCharacterInfo(pCVar9,uVar13);
+              auVar33 = ZEXT1664(CONCAT124(auVar36._4_12_,SQRT(auVar36._0_4_)));
+              cVar8 = (**(code **)(*(longlong *)pCVar7 + 0x50))(pCVar7);
+              if (cVar8 == '\0') {
+                pcVar13 = CgGlobalsSP::GetCharacterInfo(pCVar7,uVar10);
               }
               else {
-                if (*(uint *)(pCVar9->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c)
-                    <= uVar13) {
+                if (*(uint *)(pCVar7->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c)
+                    <= uVar10) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                                      ,0xc,ASSERT_TYPE_ASSERT,
@@ -1006,221 +1009,221 @@ LAB_1425e84c0:
                                      "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                                     );
                 }
-                pcVar16 = (characterInfo_t *)
-                          ((longlong)(int)uVar13 * 0x39c8 +
+                pcVar13 = (characterInfo_t *)
+                          ((longlong)(int)uVar10 * 0x39c8 +
                           *(longlong *)
                            (local_478->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc)
                           );
               }
-              if (pcVar16 == (characterInfo_t *)0x0) {
+              if (pcVar13 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_onentityspawner.cpp"
                                    ,0x167,ASSERT_TYPE_ASSERT,"(ci)","%s");
               }
-              pSVar17 = BG_GetSuitDef(pcVar16->suitIndex);
-              if (pSVar17 == (SuitDef *)0x0) {
+              pSVar14 = BG_GetSuitDef(pcVar13->suitIndex);
+              if (pSVar14 == (SuitDef *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_onentityspawner.cpp"
                                    ,0x16a,ASSERT_TYPE_ASSERT,"(suitDef)","%s");
               }
-              fVar33 = atan2f((float)pSVar17->bounds_radius,auVar36._0_4_);
-              if (((uint)(fVar33 * fVar42) & 0x7f800000) == 0x7f800000) {
+              fVar30 = atan2f((float)pSVar14->bounds_radius,auVar33._0_4_);
+              if (((uint)(fVar30 * fVar39) & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_onentityspawner.cpp"
                                    ,0x16f,ASSERT_TYPE_SANITY,"( !IS_NAN( boundRadiusAngle ) )","%s")
                 ;
               }
-              auVar3 = vmaxss_avx(ZEXT416((uint)(fVar32 - fVar33 * fVar42)),auVar40._0_16_);
-              fVar32 = auVar3._0_4_;
+              auVar2 = vmaxss_avx(ZEXT416((uint)(fVar29 - fVar30 * fVar39)),auVar37._0_16_);
+              fVar29 = auVar2._0_4_;
             }
-            if (fVar32 <= this->m_spawnAngle) {
-              fVar32 = auVar39._0_4_;
-              if (uVar24 == 0) {
+            if (fVar29 <= this->m_spawnAngle) {
+              fVar29 = auVar36._0_4_;
+              if (uVar21 == 0) {
 LAB_1425e89f1:
-                if ((ulonglong)(longlong)this->m_maxElements <= uVar24) goto LAB_1425e8b1f;
+                if ((ulonglong)(longlong)this->m_maxElements <= uVar21) goto LAB_1425e8b1f;
               }
               else {
-                if (0x31 < uVar24 - 1) {
+                if (0x31 < uVar21 - 1) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                                      ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
                 }
-                if (local_440[(uVar24 - 1) * 3] <= fVar32) goto LAB_1425e89f1;
+                if (local_440[(uVar21 - 1) * 3] <= fVar29) goto LAB_1425e89f1;
               }
-              if ((ulonglong)(longlong)this->m_maxElements <= uVar24) {
-                if (uVar24 == 0) {
+              if ((ulonglong)(longlong)this->m_maxElements <= uVar21) {
+                if (uVar21 == 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                      ,0xcc,ASSERT_TYPE_ASSERT,"( !empty() )",
                                      "Vector is empty, nothing to pop!");
                 }
-                uVar24 = uVar24 - 1;
-                local_1f0 = uVar24;
+                uVar21 = uVar21 - 1;
+                local_1f0 = uVar21;
               }
               local_4b8 = local_4c8;
-              iStack_4b4 = iVar22;
-              local_4b0 = fVar32;
-              if (uVar24 == 0) {
-                local_448 = CONCAT44(iVar22,local_4c8);
-                local_440[0] = fVar32;
+              iStack_4b4 = iVar19;
+              local_4b0 = fVar29;
+              if (uVar21 == 0) {
+                local_448 = CONCAT44(iVar19,local_4c8);
+                local_440[0] = fVar29;
                 local_1f0 = 1;
-                uVar24 = 1;
+                uVar21 = 1;
               }
               else {
-                pfVar27 = (float *)&local_448;
-                pfVar2 = (float *)((longlong)&local_448 + uVar24 * 0xc);
-                if ((float *)&local_448 != pfVar2) {
+                pfVar24 = (float *)&local_448;
+                pfVar1 = (float *)((longlong)&local_448 + uVar21 * 0xc);
+                if ((float *)&local_448 != pfVar1) {
 LAB_1425e8aa0:
-                  if (pfVar27[2] <= fVar32) goto code_r0x0001425e8aab;
-                  if (uVar24 == 0x32) {
+                  if (pfVar24[2] <= fVar29) goto code_r0x0001425e8aab;
+                  if (uVar21 == 0x32) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                        ,0x11c,ASSERT_TYPE_ASSERT,"( ( capacity() - size()) >= 1 )",
                                        "%s");
                   }
-                  if ((pfVar27 < &local_448) ||
-                     ((float *)((longlong)&local_448 + uVar24 * 0xc) < pfVar27)) {
+                  if ((pfVar24 < &local_448) ||
+                     ((float *)((longlong)&local_448 + uVar21 * 0xc) < pfVar24)) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                        ,0x1ee,ASSERT_TYPE_ASSERT,
                                        "( ( iter >= begin()) && ( iter <= end()) )","%s");
                   }
-                  if ((longlong)pfVar27 - (longlong)&local_448 !=
-                      ((ulonglong)((longlong)pfVar27 - (longlong)&local_448) / 0xc) * 0xc) {
+                  if ((longlong)pfVar24 - (longlong)&local_448 !=
+                      ((ulonglong)((longlong)pfVar24 - (longlong)&local_448) / 0xc) * 0xc) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                        ,0x1ef,ASSERT_TYPE_ASSERT,
                                        "( (( reinterpret_cast< ntl_size_t >( iter ) - reinterpret_cast< ntl_size_t >( begin())) % sizeof( value_type )) == 0 )"
                                        ,"%s");
                   }
-                  if ((pfVar27 <= &local_4b8) &&
-                     (&local_4b8 < (float *)((longlong)&local_448 + uVar24 * 0xc))) {
+                  if ((pfVar24 <= &local_4b8) &&
+                     (&local_4b8 < (float *)((longlong)&local_448 + uVar21 * 0xc))) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                        ,0x120,ASSERT_TYPE_ASSERT,
                                        "( !((( &r_value ) >= position ) && (( &r_value ) < end())) )"
                                        ,"%s");
                   }
-                  pfVar2 = (float *)((longlong)&local_448 + uVar24 * 0xc);
-                  if (pfVar27 != pfVar2) {
-                    pfVar6 = local_440 + uVar24 * 3 + 1;
-                    if (pfVar27 == pfVar6) {
+                  pfVar1 = (float *)((longlong)&local_448 + uVar21 * 0xc);
+                  if (pfVar24 != pfVar1) {
+                    pfVar5 = local_440 + uVar21 * 3 + 1;
+                    if (pfVar24 == pfVar5) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                          ,0x1dc,ASSERT_TYPE_ASSERT,"( first != result )","%s");
                     }
-                    if (pfVar2 == pfVar6) {
+                    if (pfVar1 == pfVar5) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                          ,0x1dd,ASSERT_TYPE_ASSERT,"( last != result )","%s");
                     }
-                    if (pfVar2 < pfVar27) {
+                    if (pfVar1 < pfVar24) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                          ,0x1df,ASSERT_TYPE_ASSERT,"( last >= first )","%s");
                     }
-                    while (pfVar27 < pfVar2) {
-                      *(undefined8 *)(pfVar6 + -3) = *(undefined8 *)(pfVar2 + -3);
-                      pfVar6[-1] = pfVar2[-1];
-                      pfVar2 = pfVar2 + -3;
-                      pfVar6 = pfVar6 + -3;
-                      uVar24 = local_1f0;
+                    while (pfVar24 < pfVar1) {
+                      *(undefined8 *)(pfVar5 + -3) = *(undefined8 *)(pfVar1 + -3);
+                      pfVar5[-1] = pfVar1[-1];
+                      pfVar1 = pfVar1 + -3;
+                      pfVar5 = pfVar5 + -3;
+                      uVar21 = local_1f0;
                     }
                   }
-                  local_1f0 = uVar24 + 1;
-                  *(ulonglong *)pfVar27 = CONCAT44(iVar22,local_4c8);
-                  pfVar27[2] = fVar32;
-                  uVar24 = local_1f0;
+                  local_1f0 = uVar21 + 1;
+                  *(ulonglong *)pfVar24 = CONCAT44(iVar19,local_4c8);
+                  pfVar24[2] = fVar29;
+                  uVar21 = local_1f0;
                   goto LAB_1425e8b1f;
                 }
 LAB_1425e8ab4:
-                if (0x31 < uVar24) {
+                if (0x31 < uVar21) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h"
                                      ,0xbe,ASSERT_TYPE_ASSERT,"( size() < max_size() )","%s");
                 }
-                *(ulonglong *)((longlong)&local_448 + uVar24 * 0xc) = CONCAT44(iVar22,local_4c8);
-                local_440[uVar24 * 3] = fVar32;
+                *(ulonglong *)((longlong)&local_448 + uVar21 * 0xc) = CONCAT44(iVar19,local_4c8);
+                local_440[uVar21 * 3] = fVar29;
                 local_1f0 = local_1f0 + 1;
-                uVar24 = local_1f0;
+                uVar21 = local_1f0;
               }
             }
           }
         }
 LAB_1425e8b1f:
-        uVar25 = (uint)local_488 & (uint)local_488 - 1;
-        local_488 = CONCAT44(local_488._4_4_,uVar25);
-        uVar13 = local_4c4;
+        uVar22 = (uint)local_488 & (uint)local_488 - 1;
+        local_488 = CONCAT44(local_488._4_4_,uVar22);
+        uVar10 = local_4c4;
       }
-      local_4c4 = uVar13 + 0x20;
-      uVar23 = (ulonglong)local_4c4;
+      local_4c4 = uVar10 + 0x20;
+      uVar20 = (ulonglong)local_4c4;
       local_4c8 = (float)((int)local_4c8 + 1);
       local_470 = (uint *)((longlong)local_470 + 1);
     } while ((int)local_4c8 < 0x40);
-    uVar23 = 0;
-    if (uVar24 != 0) {
-      piVar31 = (int *)&local_448;
-      uVar28 = uVar23;
+    uVar20 = 0;
+    if (uVar21 != 0) {
+      piVar28 = (int *)&local_448;
+      uVar25 = uVar20;
       do {
-        if (this->m_maxElements <= (int)uVar23) break;
-        if (uVar24 <= uVar28) {
+        if (this->m_maxElements <= (int)uVar20) break;
+        if (uVar21 <= uVar25) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0xf3,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
         }
-        if (0x31 < uVar28) {
+        if (0x31 < uVar25) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                              ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
         }
-        if (uVar24 <= uVar28) {
+        if (uVar21 <= uVar25) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\vector\\vector.h",
                              0xf3,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
         }
-        if (0x31 < uVar28) {
+        if (0x31 < uVar25) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                              ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
         }
-        local_1e8[*piVar31] = 1 << ((byte)piVar31[1] & 0x1f) | local_1e8[*piVar31];
-        uVar13 = (int)uVar23 + 1;
-        uVar23 = (ulonglong)uVar13;
-        uVar28 = uVar28 + 1;
-        piVar31 = piVar31 + 3;
-        uVar24 = local_1f0;
-      } while ((ulonglong)(longlong)(int)uVar13 < local_1f0);
+        local_1e8[*piVar28] = 1 << ((byte)piVar28[1] & 0x1f) | local_1e8[*piVar28];
+        uVar10 = (int)uVar20 + 1;
+        uVar20 = (ulonglong)uVar10;
+        uVar25 = uVar25 + 1;
+        piVar28 = piVar28 + 3;
+        uVar21 = local_1f0;
+      } while ((ulonglong)(longlong)(int)uVar10 < local_1f0);
     }
-    iVar22 = 0;
+    iVar19 = 0;
     local_4c0 = 0;
-    puVar30 = local_1e8;
+    puVar27 = local_1e8;
     local_488 = (longlong)this - (longlong)local_1e8;
     local_478 = (CgGlobalsSP *)0x40;
     do {
       this_00 = local_468;
-      pCVar9 = local_478;
-      LVar10 = local_480;
-      uVar13 = *puVar30;
-      uVar25 = *(uint *)(local_488 + 0x10 + (longlong)puVar30);
-      local_470 = puVar30;
-      LVar7 = local_480;
-      pLVar8 = local_468;
-      for (uVar21 = ~uVar13 & uVar25; local_480 = LVar7, local_468 = pLVar8, uVar21 != 0;
-          uVar21 = uVar21 & uVar21 - 1) {
-        iVar4 = 0;
-        for (uVar5 = uVar21; (uVar5 & 1) == 0; uVar5 = uVar5 >> 1 | 0x80000000) {
-          iVar4 = iVar4 + 1;
+      pCVar7 = local_478;
+      localClientNum_00 = local_480;
+      uVar10 = *puVar27;
+      uVar22 = *(uint *)(local_488 + 0x10 + (longlong)puVar27);
+      local_470 = puVar27;
+      localClient = local_480;
+      pLVar6 = local_468;
+      for (uVar18 = ~uVar10 & uVar22; local_480 = localClient, local_468 = pLVar6, uVar18 != 0;
+          uVar18 = uVar18 & uVar18 - 1) {
+        iVar3 = 0;
+        for (uVar4 = uVar18; (uVar4 & 1) == 0; uVar4 = uVar4 >> 1 | 0x80000000) {
+          iVar3 = iVar3 + 1;
         }
-        DespawnForEntity(this_00,LVar10,iVar4 + iVar22);
-        LVar7 = local_480;
-        pLVar8 = local_468;
+        DespawnForEntity(this_00,localClientNum_00,iVar3 + iVar19);
+        localClient = local_480;
+        pLVar6 = local_468;
       }
-      for (uVar25 = ~uVar25 & uVar13; uVar25 != 0; uVar25 = uVar25 & uVar25 - 1) {
-        iVar4 = 0;
-        for (uVar21 = uVar25; (uVar21 & 1) == 0; uVar21 = uVar21 >> 1 | 0x80000000) {
-          iVar4 = iVar4 + 1;
+      for (uVar22 = ~uVar22 & uVar10; uVar22 != 0; uVar22 = uVar22 & uVar22 - 1) {
+        iVar3 = 0;
+        for (uVar18 = uVar22; (uVar18 & 1) == 0; uVar18 = uVar18 >> 1 | 0x80000000) {
+          iVar3 = iVar3 + 1;
         }
-        if (LOCAL_CLIENT_1 < LVar7) {
+        if (LOCAL_CLIENT_1 < localClient) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_onentityspawner.cpp"
                              ,0x57,ASSERT_TYPE_ASSERT,
@@ -1228,56 +1231,56 @@ LAB_1425e8b1f:
                              "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        if (0x7ff < (uint)(iVar4 + iVar22)) {
+        if (0x7ff < (uint)(iVar3 + iVar19)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_onentityspawner.cpp"
                              ,0x58,ASSERT_TYPE_ASSERT,
                              "(unsigned)( entityNum ) < (unsigned)( ( 2048 ) )",
                              "entityNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
         }
-        bVar12 = LUI_BeginEventWithElement
-                           (LVar7,pLVar8->m_element,"onEntityElementSpawn",pLVar8->m_luaVM);
-        if (bVar12) {
-          LUI_SetTableNumber("entityNum",(double)(iVar4 + iVar22),pLVar8->m_luaVM);
-          LUI_EndEventWithElement(pLVar8->m_luaVM);
+        bVar9 = LUI_BeginEventWithElement
+                          (localClient,pLVar6->m_element,"onEntityElementSpawn",pLVar6->m_luaVM);
+        if (bVar9) {
+          LUI_SetTableNumber("entityNum",(double)(iVar3 + iVar19),pLVar6->m_luaVM);
+          LUI_EndEventWithElement(pLVar6->m_luaVM);
         }
-        puVar30 = local_470;
-        pCVar9 = local_478;
+        puVar27 = local_470;
+        pCVar7 = local_478;
       }
-      *(uint *)((longlong)(local_468->m_activeEntities).entityMembers + local_4c0) = uVar13;
-      iVar22 = iVar22 + 0x20;
+      *(uint *)((longlong)(local_468->m_activeEntities).entityMembers + local_4c0) = uVar10;
+      iVar19 = iVar19 + 0x20;
       local_4c0 = local_4c0 + 4;
-      puVar30 = puVar30 + 1;
-      local_478 = (CgGlobalsSP *)((longlong)pCVar9 + -1);
+      puVar27 = puVar27 + 1;
+      local_478 = (CgGlobalsSP *)((longlong)pCVar7 + -1);
     } while (local_478 != (CgGlobalsSP *)0x0);
-    local_470 = puVar30;
+    local_470 = puVar27;
     Sys_ProfEndNamedEvent();
-    pfVar27 = &local_4a8;
-    for (lVar20 = 0xc; lVar20 != 0; lVar20 = lVar20 + -1) {
-      *(undefined1 *)pfVar27 = 0;
-      pfVar27 = (float *)((longlong)pfVar27 + 1);
+    pfVar24 = &local_4a8;
+    for (lVar17 = 0xc; lVar17 != 0; lVar17 = lVar17 + -1) {
+      *(undefined1 *)pfVar24 = 0;
+      pfVar24 = (float *)((longlong)pfVar24 + 1);
     }
-    pvVar29 = &local_498;
-    for (lVar20 = 0xc; lVar20 != 0; lVar20 = lVar20 + -1) {
-      *(undefined1 *)pvVar29 = 0;
-      pvVar29 = (vec3_t *)((longlong)&(pvVar29->_s_1).x + 1);
+    pvVar26 = &local_498;
+    for (lVar17 = 0xc; lVar17 != 0; lVar17 = lVar17 + -1) {
+      *(undefined1 *)pvVar26 = 0;
+      pvVar26 = (vec3_t *)((longlong)&(pvVar26->_s_1).x + 1);
     }
   }
-  uVar24 = 0;
+  uVar21 = 0;
   if (local_1f0 != 0) {
     do {
-      if (0x31 < uVar24) {
+      if (0x31 < uVar21) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                            ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
       }
-      uVar24 = uVar24 + 1;
-    } while (uVar24 < local_1f0);
+      uVar21 = uVar21 + 1;
+    } while (uVar21 < local_1f0);
   }
   return;
 code_r0x0001425e8aab:
-  pfVar27 = pfVar27 + 3;
-  if (pfVar27 == pfVar2) goto LAB_1425e8ab4;
+  pfVar24 = pfVar24 + 3;
+  if (pfVar24 == pfVar1) goto LAB_1425e8ab4;
   goto LAB_1425e8aa0;
 }
 
@@ -1292,10 +1295,10 @@ code_r0x0001425e8aab:
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 void __thiscall
-LUIOnEntityElementSpawner::SetSpawnDistance(LUIOnEntityElementSpawner *this,float param_1)
+LUIOnEntityElementSpawner::SetSpawnDistance(LUIOnEntityElementSpawner *this,float distance)
 
 {
-  this->m_spawnDistanceSquared = param_1 * param_1;
+  this->m_spawnDistanceSquared = distance * distance;
   return;
 }
 
@@ -1310,10 +1313,10 @@ LUIOnEntityElementSpawner::SetSpawnDistance(LUIOnEntityElementSpawner *this,floa
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 void __thiscall
-LUIOnEntityElementSpawner::SetSpawnAngle(LUIOnEntityElementSpawner *this,float param_1)
+LUIOnEntityElementSpawner::SetSpawnAngle(LUIOnEntityElementSpawner *this,float angle)
 
 {
-  this->m_spawnAngle = param_1;
+  this->m_spawnAngle = angle;
   return;
 }
 
@@ -1328,10 +1331,11 @@ LUIOnEntityElementSpawner::SetSpawnAngle(LUIOnEntityElementSpawner *this,float p
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 void __thiscall
-LUIOnEntityElementSpawner::SetSpawnAngleIsRelative(LUIOnEntityElementSpawner *this,bool param_1)
+LUIOnEntityElementSpawner::SetSpawnAngleIsRelative
+          (LUIOnEntityElementSpawner *this,bool isRelativeToPlayerBox)
 
 {
-  this->m_spawnAngleIsRelative = param_1;
+  this->m_spawnAngleIsRelative = isRelativeToPlayerBox;
   return;
 }
 
@@ -1346,10 +1350,10 @@ LUIOnEntityElementSpawner::SetSpawnAngleIsRelative(LUIOnEntityElementSpawner *th
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 void __thiscall
-LUIOnEntityElementSpawner::SetEntityFilter(LUIOnEntityElementSpawner *this,int param_1)
+LUIOnEntityElementSpawner::SetEntityFilter(LUIOnEntityElementSpawner *this,int filter)
 
 {
-  this->m_entityFilter = param_1;
+  this->m_entityFilter = filter;
   return;
 }
 
@@ -1412,17 +1416,17 @@ int __thiscall LUIOnEntityElementSpawner::GetEntityFilter(LUIOnEntityElementSpaw
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 void __thiscall
-LUIOnEntityElementSpawner::SetMaxElements(LUIOnEntityElementSpawner *this,int param_1)
+LUIOnEntityElementSpawner::SetMaxElements(LUIOnEntityElementSpawner *this,int elements)
 
 {
-  if (param_1 < 0) {
+  if (elements < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_onentityspawner.cpp"
                        ,0x1f8,ASSERT_TYPE_ASSERT,"(elements >= 0)",
                        "%s\n\tLUIOnEntityElementSpawner: Can\'t set max elements to a negative number."
                       );
   }
-  this->m_maxElements = param_1;
+  this->m_maxElements = elements;
   return;
 }
 
@@ -1438,20 +1442,21 @@ LUIOnEntityElementSpawner::SetMaxElements(LUIOnEntityElementSpawner *this,int pa
 
 void __cdecl
 LUIElement_OnEntitySpawner_Layout
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
-  LUIElement *pLVar1;
+  LUIElement *element_00;
   
-  if (param_2->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  LUIOnEntityElementSpawner::Layout(param_2->customElementData,param_1);
-  for (pLVar1 = param_2->firstChild; pLVar1 != (LUIElement *)0x0; pLVar1 = pLVar1->nextSibling) {
-    LUIElement_Layout(param_1,pLVar1,param_3,param_4,param_5);
+  LUIOnEntityElementSpawner::Layout(element->customElementData,localClientNum);
+  for (element_00 = element->firstChild; element_00 != (LUIElement *)0x0;
+      element_00 = element_00->nextSibling) {
+    LUIElement_Layout(localClientNum,element_00,unitScale,deltaTime,luaVM);
   }
   return;
 }
@@ -1459,7 +1464,7 @@ LUIElement_OnEntitySpawner_Layout
 
 // 1425E76D0  GetEntityFilterEnumFromString  (lui/lui_customelement_onentityspawner.cpp:533)
 
-EntityFilter __cdecl LUIOnEntityElementSpawner::GetEntityFilterEnumFromString(char *param_1)
+EntityFilter __cdecl LUIOnEntityElementSpawner::GetEntityFilterEnumFromString(char *filterName)
 
 {
   char *pcVar1;
@@ -1469,20 +1474,20 @@ EntityFilter __cdecl LUIOnEntityElementSpawner::GetEntityFilterEnumFromString(ch
   char *pcVar5;
   char **ppcVar6;
   
-  iVar4 = (int)*param_1;
+  iVar4 = (int)*filterName;
   ppcVar6 = ENTITY_FILTER_ENUM_STRINGS;
   EVar3 = CHARACTER;
   do {
     iVar2 = (int)**ppcVar6;
     if ((-(uint)(iVar4 - 0x41U < 0x1a) & 0x20) + iVar4 ==
         (-(uint)(iVar2 - 0x41U < 0x1a) & 0x20) + iVar2) {
-      pcVar5 = param_1;
+      pcVar5 = filterName;
       iVar2 = iVar4;
       do {
         if (iVar2 == 0) {
           return EVar3;
         }
-        pcVar1 = pcVar5 + (longlong)(*ppcVar6 + (1 - (longlong)param_1));
+        pcVar1 = pcVar5 + (longlong)(*ppcVar6 + (1 - (longlong)filterName));
         pcVar5 = pcVar5 + 1;
         iVar2 = (int)*pcVar5;
       } while ((-(uint)(iVar2 - 0x41U < 0x1a) & 0x20) + iVar2 ==
@@ -1510,18 +1515,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupOnEntityElementSp
 
 // 1425E7CE0  LUI_LuaCall_LUIElement_SetupOnEntityElementSpawner  (lui/lui_customelement_onentityspawner.cpp:592)
 
-int __cdecl LUI_LuaCall_LUIElement_SetupOnEntityElementSpawner(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupOnEntityElementSpawner(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetupOnEntityElementSpawner_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetupOnEntityElementSpawner_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1538,106 +1543,106 @@ int __cdecl LUI_LuaCall_LUIElement_SetupOnEntityElementSpawner(lua_State *param_
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupOnEntityElementSpawner_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupOnEntityElementSpawner_impl(lua_State *luaVM)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
   int iVar3;
-  LUIElement *pLVar4;
-  undefined8 *puVar5;
+  LUIElement *element;
+  undefined8 *puVar4;
+  undefined1 auVar5 [64];
   undefined1 auVar6 [64];
   undefined1 auVar7 [64];
-  undefined1 auVar8 [64];
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
   
-  iVar3 = lua_gettop(param_1);
+  iVar3 = lua_gettop(luaVM);
   if (iVar3 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar3 = lua_isuserdata(param_1,1);
+  iVar3 = lua_isuserdata(luaVM,1);
   if (iVar3 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar3 = lua_type(param_1,2);
+  iVar3 = lua_type(luaVM,2);
   if (iVar3 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar4 = LUI_ToElement(param_1,1);
-  pLVar4->layoutFunction = LUIElement_OnEntitySpawner_Layout;
-  pLVar4->usageFlags = pLVar4->usageFlags | RUN_LAYOUT_EVERY_FRAME;
-  LUI_LUIElement_RegisterMethods(pLVar4,param_1,s_entitySpawnerMethods);
-  bVar2 = LUI_ElementHasWeakTableEntry(pLVar4,param_1);
+  element = LUI_ToElement(luaVM,1);
+  element->layoutFunction = LUIElement_OnEntitySpawner_Layout;
+  element->usageFlags = element->usageFlags | RUN_LAYOUT_EVERY_FRAME;
+  LUI_LUIElement_RegisterMethods(element,luaVM,s_entitySpawnerMethods);
+  bVar2 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(pLVar4,param_1);
-  puVar5 = lua_newuserdata(param_1,0x128);
-  lua_setfield(param_1,-2,"_customElementData");
-  lua_settop(param_1,-2);
-  if (pLVar4->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  puVar4 = lua_newuserdata(luaVM,0x128);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  pLVar4->customElementData = puVar5;
-  *(undefined4 *)(puVar5 + 0x22) = 0;
-  *(undefined4 *)((longlong)puVar5 + 0x119) = 0;
-  *(undefined2 *)((longlong)puVar5 + 0x11d) = 0;
-  *(undefined1 *)((longlong)puVar5 + 0x11f) = 0;
-  *(undefined4 *)((longlong)puVar5 + 0x124) = 0;
-  *puVar5 = param_1;
-  puVar5[1] = pLVar4;
-  memset(puVar5 + 2,0,0x100);
-  *(undefined4 *)((longlong)puVar5 + 0x114) = 0x43b40000;
-  *(undefined1 *)(puVar5 + 0x23) = 0;
-  *(undefined4 *)(puVar5 + 0x24) = 5;
-  lua_getfield(param_1,2,"spawnDistance");
-  iVar3 = lua_isnumber(param_1,-1);
-  auVar8 = ZEXT1264(ZEXT812(0));
+  element->customElementData = puVar4;
+  *(undefined4 *)(puVar4 + 0x22) = 0;
+  *(undefined4 *)((longlong)puVar4 + 0x119) = 0;
+  *(undefined2 *)((longlong)puVar4 + 0x11d) = 0;
+  *(undefined1 *)((longlong)puVar4 + 0x11f) = 0;
+  *(undefined4 *)((longlong)puVar4 + 0x124) = 0;
+  *puVar4 = luaVM;
+  puVar4[1] = element;
+  memset(puVar4 + 2,0,0x100);
+  *(undefined4 *)((longlong)puVar4 + 0x114) = 0x43b40000;
+  *(undefined1 *)(puVar4 + 0x23) = 0;
+  *(undefined4 *)(puVar4 + 0x24) = 5;
+  lua_getfield(luaVM,2,"spawnDistance");
+  iVar3 = lua_isnumber(luaVM,-1);
+  auVar7 = ZEXT1264(ZEXT812(0));
   if (iVar3 != 0) {
-    auVar6._0_4_ = lui_tonumber32(param_1,-1);
-    auVar6._4_60_ = extraout_var;
-    auVar1 = vmaxss_avx(auVar6._0_16_,auVar8._0_16_);
-    *(float *)(puVar5 + 0x22) = auVar1._0_4_ * auVar1._0_4_;
+    auVar5._0_4_ = lui_tonumber32(luaVM,-1);
+    auVar5._4_60_ = extraout_var;
+    auVar1 = vmaxss_avx(auVar5._0_16_,auVar7._0_16_);
+    *(float *)(puVar4 + 0x22) = auVar1._0_4_ * auVar1._0_4_;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"spawnAngle");
-  iVar3 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"spawnAngle");
+  iVar3 = lua_isnumber(luaVM,-1);
   if (iVar3 != 0) {
-    auVar7._0_4_ = lui_tonumber32(param_1,-1);
-    auVar7._4_60_ = extraout_var_00;
-    auVar1 = vmaxss_avx(auVar7._0_16_,auVar8._0_16_);
-    *(int *)((longlong)puVar5 + 0x114) = auVar1._0_4_;
+    auVar6._0_4_ = lui_tonumber32(luaVM,-1);
+    auVar6._4_60_ = extraout_var_00;
+    auVar1 = vmaxss_avx(auVar6._0_16_,auVar7._0_16_);
+    *(int *)((longlong)puVar4 + 0x114) = auVar1._0_4_;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"isSpawnAngleRelative");
-  iVar3 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"isSpawnAngleRelative");
+  iVar3 = lua_type(luaVM,-1);
   if (iVar3 == 1) {
-    iVar3 = lua_toboolean(param_1,-1);
-    *(bool *)(puVar5 + 0x23) = iVar3 != 0;
+    iVar3 = lua_toboolean(luaVM,-1);
+    *(bool *)(puVar4 + 0x23) = iVar3 != 0;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"targetEntities");
-  iVar3 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"targetEntities");
+  iVar3 = lua_isnumber(luaVM,-1);
   if (iVar3 != 0) {
-    iVar3 = lui_tointeger32(param_1,-1);
+    iVar3 = lui_tointeger32(luaVM,-1);
     if (iVar3 < 0) {
       iVar3 = 0;
     }
-    *(int *)((longlong)puVar5 + 0x11c) = iVar3;
+    *(int *)((longlong)puVar4 + 0x11c) = iVar3;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"maxVisibleElements");
-  iVar3 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"maxVisibleElements");
+  iVar3 = lua_isnumber(luaVM,-1);
   if (iVar3 != 0) {
-    iVar3 = lui_tointeger32(param_1,-1);
+    iVar3 = lui_tointeger32(luaVM,-1);
     if (iVar3 < 0) {
       iVar3 = 0;
     }
@@ -1648,9 +1653,9 @@ int __cdecl LUI_LuaCall_LUIElement_SetupOnEntityElementSpawner_impl(lua_State *p
                          "%s\n\tLUIOnEntityElementSpawner: Can\'t set max elements to a negative number."
                         );
     }
-    *(int *)(puVar5 + 0x24) = iVar3;
+    *(int *)(puVar4 + 0x24) = iVar3;
   }
-  lua_settop(param_1,-2);
+  lua_settop(luaVM,-2);
   return 0;
 }
 

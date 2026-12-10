@@ -2,13 +2,13 @@
 
 // 143A95FAC  WinMain  (<external>/agent/_work/3/s/src/vctools/winrt/vccorlib/winmain.cpp:11)
 
-int __cdecl WinMain(HINSTANCE__ *param_1,HINSTANCE__ *param_2,char *param_3,int param_4)
+int __cdecl WinMain(HINSTANCE__ *__formal,HINSTANCE__ *__formal_2,char *__formal_3,int __formal_4)
 
 {
   int iVar1;
   wchar_t **ppwVar2;
-  Array<Platform::String__,1> *pAVar3;
-  uint uVar4;
+  Array<Platform::String__,1> *__formal_00;
+  uint __positionArg;
   uint auStackX_8 [2];
   Array<Platform::String__,1> *pAStackX_10;
   Array<Platform::String__,1> *pAStackX_18;
@@ -16,25 +16,25 @@ int __cdecl WinMain(HINSTANCE__ *param_1,HINSTANCE__ *param_2,char *param_3,int 
   auStackX_8[0] = 0;
   ppwVar2 = Platform::Details::GetCmdArguments((int *)auStackX_8);
   pAStackX_10 = Platform::Details::Heap::Allocate(0x58,0x88);
-  pAVar3 = Platform::Array<Platform::String_^,1>::Array<Platform::String__,1>
-                     (pAStackX_10,auStackX_8[0]);
+  __formal_00 = Platform::Array<Platform::String_^,1>::Array<Platform::String__,1>
+                          (pAStackX_10,auStackX_8[0]);
   pAStackX_10 = (Array<Platform::String__,1> *)0x0;
-  uVar4 = 0;
-  pAStackX_18 = pAVar3;
+  __positionArg = 0;
+  pAStackX_18 = __formal_00;
   if (0 < (int)auStackX_8[0]) {
     do {
       pAStackX_10 = (Array<Platform::String__,1> *)0x0;
       pAStackX_10 = (Array<Platform::String__,1> *)Platform::String::String((String *)0x0,*ppwVar2);
       Platform::WriteOnlyArray<Platform::String_^,1>::set
-                ((WriteOnlyArray<Platform::String__,1> *)&pAVar3->_padding_,uVar4,
+                ((WriteOnlyArray<Platform::String__,1> *)&__formal_00->_padding_,__positionArg,
                  (String *)pAStackX_10);
       __Platform_WindowsDeleteString();
-      uVar4 = uVar4 + 1;
+      __positionArg = __positionArg + 1;
       ppwVar2 = ppwVar2 + 1;
-    } while ((int)uVar4 < (int)auStackX_8[0]);
+    } while ((int)__positionArg < (int)auStackX_8[0]);
   }
-  iVar1 = main(pAVar3);
-  if (pAVar3 != (Array<Platform::String__,1> *)0x0) {
+  iVar1 = main(__formal_00);
+  if (__formal_00 != (Array<Platform::String__,1> *)0x0) {
     _guard_dispatch_icall_nop();
   }
   return iVar1;

@@ -22,7 +22,7 @@ bdIPDiscoveryTelemetry::bdIPDiscoveryTelemetry(bdIPDiscoveryTelemetry *this)
 
 void __thiscall
 bdIPDiscoveryTelemetry::setResult
-          (bdIPDiscoveryTelemetry *this,int param_1,bdAddr *param_2,bdAddr *param_3)
+          (bdIPDiscoveryTelemetry *this,int result,bdAddr *serverAddr,bdAddr *publicAddr)
 
 {
   long64 lVar1;
@@ -34,85 +34,87 @@ bdIPDiscoveryTelemetry::setResult
   float fVar7;
   
   fVar7 = bdStopwatch::getElapsedTimeInSeconds(&this->m_age);
-  this->m_result = (uchar)param_1;
+  this->m_result = (uchar)result;
   this->m_duration = (uint)(longlong)(fVar7 * 1000.0);
-  lVar1 = (param_2->m_address).inUn.m_sockaddrStorage.__ss_align;
-  uVar2 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x18);
-  *(undefined8 *)&(this->m_serverAddr).m_address.inUn = *(undefined8 *)&(param_2->m_address).inUn;
+  lVar1 = (serverAddr->m_address).inUn.m_sockaddrStorage.__ss_align;
+  uVar2 = *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x18);
+  *(undefined8 *)&(this->m_serverAddr).m_address.inUn = *(undefined8 *)&(serverAddr->m_address).inUn
+  ;
   (this->m_serverAddr).m_address.inUn.m_sockaddrStorage.__ss_align = lVar1;
   *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x18) = uVar3;
-  uVar2 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x28);
-  uVar3 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x30);
-  uVar4 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x38);
+  uVar2 = *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x28);
+  uVar3 = *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x30);
+  uVar4 = *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x38);
   *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x20) =
-       *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x20);
+       *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x20);
   *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x28) = uVar2;
   *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x30) = uVar3;
   *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x38) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x48);
-  uVar3 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x50);
-  uVar4 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x58);
+  uVar2 = *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x48);
+  uVar3 = *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x50);
+  uVar4 = *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x58);
   *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x40) =
-       *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x40);
+       *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x40);
   *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x48) = uVar2;
   *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x50) = uVar3;
   *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x58) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x68);
-  uVar3 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x70);
-  uVar4 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x78);
+  uVar2 = *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x68);
+  uVar3 = *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x70);
+  uVar4 = *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x78);
   *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x60) =
-       *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x60);
+       *(undefined8 *)((longlong)&(serverAddr->m_address).inUn + 0x60);
   *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x68) = uVar2;
   *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x70) = uVar3;
   *(undefined8 *)((longlong)&(this->m_serverAddr).m_address.inUn + 0x78) = uVar4;
-  uVar5 = (param_2->m_relayRoute).m_relayRoutingID;
-  uVar6 = *(undefined4 *)&(param_2->m_relayRoute).field_0xc;
-  (this->m_serverAddr).m_relayRoute.m_relayID = (param_2->m_relayRoute).m_relayID;
+  uVar5 = (serverAddr->m_relayRoute).m_relayRoutingID;
+  uVar6 = *(undefined4 *)&(serverAddr->m_relayRoute).field_0xc;
+  (this->m_serverAddr).m_relayRoute.m_relayID = (serverAddr->m_relayRoute).m_relayID;
   (this->m_serverAddr).m_relayRoute.m_relayRoutingID = uVar5;
   *(undefined4 *)&(this->m_serverAddr).m_relayRoute.field_0xc = uVar6;
-  uVar6 = *(undefined4 *)&param_2->field_0x94;
-  (this->m_serverAddr).m_type = param_2->m_type;
+  uVar6 = *(undefined4 *)&serverAddr->field_0x94;
+  (this->m_serverAddr).m_type = serverAddr->m_type;
   *(undefined4 *)&(this->m_serverAddr).field_0x94 = uVar6;
-  lVar1 = (param_3->m_address).inUn.m_sockaddrStorage.__ss_align;
-  uVar2 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x18);
-  *(undefined8 *)&(this->m_publicAddr).m_address.inUn = *(undefined8 *)&(param_3->m_address).inUn;
+  lVar1 = (publicAddr->m_address).inUn.m_sockaddrStorage.__ss_align;
+  uVar2 = *(undefined8 *)((longlong)&(publicAddr->m_address).inUn + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(publicAddr->m_address).inUn + 0x18);
+  *(undefined8 *)&(this->m_publicAddr).m_address.inUn = *(undefined8 *)&(publicAddr->m_address).inUn
+  ;
   (this->m_publicAddr).m_address.inUn.m_sockaddrStorage.__ss_align = lVar1;
   *(undefined8 *)((longlong)&(this->m_publicAddr).m_address.inUn + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->m_publicAddr).m_address.inUn + 0x18) = uVar3;
-  uVar2 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x28);
-  uVar3 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x30);
-  uVar4 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x38);
+  uVar2 = *(undefined8 *)((longlong)&(publicAddr->m_address).inUn + 0x28);
+  uVar3 = *(undefined8 *)((longlong)&(publicAddr->m_address).inUn + 0x30);
+  uVar4 = *(undefined8 *)((longlong)&(publicAddr->m_address).inUn + 0x38);
   *(undefined8 *)((longlong)&(this->m_publicAddr).m_address.inUn + 0x20) =
-       *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x20);
+       *(undefined8 *)((longlong)&(publicAddr->m_address).inUn + 0x20);
   *(undefined8 *)((longlong)&(this->m_publicAddr).m_address.inUn + 0x28) = uVar2;
   *(undefined8 *)((longlong)&(this->m_publicAddr).m_address.inUn + 0x30) = uVar3;
   *(undefined8 *)((longlong)&(this->m_publicAddr).m_address.inUn + 0x38) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x48);
-  uVar3 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x50);
-  uVar4 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x58);
+  uVar2 = *(undefined8 *)((longlong)&(publicAddr->m_address).inUn + 0x48);
+  uVar3 = *(undefined8 *)((longlong)&(publicAddr->m_address).inUn + 0x50);
+  uVar4 = *(undefined8 *)((longlong)&(publicAddr->m_address).inUn + 0x58);
   *(undefined8 *)((longlong)&(this->m_publicAddr).m_address.inUn + 0x40) =
-       *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x40);
+       *(undefined8 *)((longlong)&(publicAddr->m_address).inUn + 0x40);
   *(undefined8 *)((longlong)&(this->m_publicAddr).m_address.inUn + 0x48) = uVar2;
   *(undefined8 *)((longlong)&(this->m_publicAddr).m_address.inUn + 0x50) = uVar3;
   *(undefined8 *)((longlong)&(this->m_publicAddr).m_address.inUn + 0x58) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x68);
-  uVar3 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x70);
-  uVar4 = *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x78);
+  uVar2 = *(undefined8 *)((longlong)&(publicAddr->m_address).inUn + 0x68);
+  uVar3 = *(undefined8 *)((longlong)&(publicAddr->m_address).inUn + 0x70);
+  uVar4 = *(undefined8 *)((longlong)&(publicAddr->m_address).inUn + 0x78);
   *(undefined8 *)((longlong)&(this->m_publicAddr).m_address.inUn + 0x60) =
-       *(undefined8 *)((longlong)&(param_3->m_address).inUn + 0x60);
+       *(undefined8 *)((longlong)&(publicAddr->m_address).inUn + 0x60);
   *(undefined8 *)((longlong)&(this->m_publicAddr).m_address.inUn + 0x68) = uVar2;
   *(undefined8 *)((longlong)&(this->m_publicAddr).m_address.inUn + 0x70) = uVar3;
   *(undefined8 *)((longlong)&(this->m_publicAddr).m_address.inUn + 0x78) = uVar4;
-  uVar5 = (param_3->m_relayRoute).m_relayRoutingID;
-  uVar6 = *(undefined4 *)&(param_3->m_relayRoute).field_0xc;
-  (this->m_publicAddr).m_relayRoute.m_relayID = (param_3->m_relayRoute).m_relayID;
+  uVar5 = (publicAddr->m_relayRoute).m_relayRoutingID;
+  uVar6 = *(undefined4 *)&(publicAddr->m_relayRoute).field_0xc;
+  (this->m_publicAddr).m_relayRoute.m_relayID = (publicAddr->m_relayRoute).m_relayID;
   (this->m_publicAddr).m_relayRoute.m_relayRoutingID = uVar5;
   *(undefined4 *)&(this->m_publicAddr).m_relayRoute.field_0xc = uVar6;
-  uVar6 = *(undefined4 *)&param_3->field_0x94;
-  (this->m_publicAddr).m_type = param_3->m_type;
+  uVar6 = *(undefined4 *)&publicAddr->field_0x94;
+  (this->m_publicAddr).m_type = publicAddr->m_type;
   *(undefined4 *)&(this->m_publicAddr).field_0x94 = uVar6;
   return;
 }

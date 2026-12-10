@@ -2,7 +2,7 @@
 
 // 1438B155C  _matherr  (<external>/agent/_work/3/s/src/vctools/crt/vcstartup/src/defaults/matherr.cpp:21)
 
-int __cdecl _matherr(_exception *param_1)
+int __cdecl _matherr(_exception *__formal)
 
 {
   return 0;

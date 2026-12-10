@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 14211F610  R_Mayhem_FindFrame  (gfx_d3d/r_mayhem.cpp:55)
 
-ushort __cdecl R_Mayhem_FindFrame(ushort *param_1,ushort *param_2,ushort param_3)
+ushort __cdecl R_Mayhem_FindFrame(ushort *beginFrame,ushort *endFrame,ushort tFrame)
 
 {
   longlong lVar1;
@@ -24,16 +24,16 @@ ushort __cdecl R_Mayhem_FindFrame(ushort *param_1,ushort *param_2,ushort param_3
   longlong lVar3;
   ulonglong uVar4;
   
-  lVar3 = (longlong)param_2 - (longlong)param_1 >> 1;
-  puVar2 = param_1;
+  lVar3 = (longlong)endFrame - (longlong)beginFrame >> 1;
+  puVar2 = beginFrame;
   while (lVar1 = lVar3, 0 < lVar1) {
     lVar3 = lVar1 >> 1;
-    if (puVar2[lVar3] < param_3) {
+    if (puVar2[lVar3] < tFrame) {
       puVar2 = puVar2 + lVar3 + 1;
       lVar3 = lVar1 + (-1 - lVar3);
     }
   }
-  uVar4 = (longlong)puVar2 - (longlong)param_1 >> 1;
+  uVar4 = (longlong)puVar2 - (longlong)beginFrame >> 1;
   if ((-1 < (longlong)uVar4) && (uVar4 < 0x10000)) {
     return (ushort)uVar4;
   }
@@ -49,8 +49,8 @@ ushort __cdecl R_Mayhem_FindFrame(ushort *param_1,ushort *param_2,ushort param_3
 
 void __cdecl
 R_Mayhem_SplineDecompressQuat<base_vec4_t<short>_>
-          (MayhemAnim *param_1,uint param_2,float param_3,ushort param_4,ushort *param_5,
-          base_vec4_t<short> *param_6,float4 *param_7)
+          (MayhemAnim *mayhemAnim,uint numFrames,float t,ushort absFrame,ushort *frameIndices,
+          base_vec4_t<short> *quatKeys,float4 *quatFrame)
 
 {
   undefined1 auVar1 [16];
@@ -73,23 +73,23 @@ R_Mayhem_SplineDecompressQuat<base_vec4_t<short>_>
   
   auVar16 = ZEXT464(0x3f800000);
   fVar15 = 1.0;
-  if ((param_3 < 0.0) || (1.0 < param_3)) {
+  if ((t < 0.0) || (1.0 < t)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mayhem.cpp",0x72,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( t ) && ( t ) <= ( 1.0f )",
                        "t not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  if ((uint)param_4 == param_1->numFrames) {
-    uVar11 = (short)param_2 - 1;
+  if ((uint)absFrame == mayhemAnim->numFrames) {
+    uVar11 = (short)numFrames - 1;
     auVar12 = auVar16._0_16_;
   }
   else {
-    uVar11 = R_Mayhem_FindFrame(param_5 + 1,param_5 + (param_2 - 1),param_4);
+    uVar11 = R_Mayhem_FindFrame(frameIndices + 1,frameIndices + (numFrames - 1),absFrame);
     uVar11 = uVar11 + 1;
     fVar15 = auVar16._0_4_;
-    fVar13 = fVar15 / (float)(param_1->numFrames - 1);
-    fVar5 = (float)param_5[(ulonglong)uVar11 - 1] * fVar13;
-    auVar12 = ZEXT416((uint)((param_3 - fVar5) / ((float)param_5[uVar11] * fVar13 - fVar5)));
+    fVar13 = fVar15 / (float)(mayhemAnim->numFrames - 1);
+    fVar5 = (float)frameIndices[(ulonglong)uVar11 - 1] * fVar13;
+    auVar12 = ZEXT416((uint)((t - fVar5) / ((float)frameIndices[uVar11] * fVar13 - fVar5)));
   }
   fVar17 = auVar12._0_4_;
   fVar6 = fVar17 * fVar17;
@@ -99,15 +99,15 @@ R_Mayhem_SplineDecompressQuat<base_vec4_t<short>_>
   fVar13 = auVar7._8_4_;
   fVar4 = auVar7._12_4_;
   uVar10 = (ulonglong)uVar11;
-  auVar7 = vlddqu_avx(*(undefined1 (*) [16])(param_6 + (ulonglong)uVar11 * 3 + -3));
+  auVar7 = vlddqu_avx(*(undefined1 (*) [16])(quatKeys + (ulonglong)uVar11 * 3 + -3));
   auVar7 = vpmovsxwd_avx(auVar7);
   auVar7 = vcvtdq2ps_avx(auVar7);
-  auVar1 = vlddqu_avx(*(undefined1 (*) [16])(param_6 + uVar10 * 3 + -2));
+  auVar1 = vlddqu_avx(*(undefined1 (*) [16])(quatKeys + uVar10 * 3 + -2));
   auVar1 = vpmovsxwd_avx(auVar1);
-  auVar2 = vlddqu_avx(*(undefined1 (*) [16])(param_6 + uVar10 * 3 + -1));
+  auVar2 = vlddqu_avx(*(undefined1 (*) [16])(quatKeys + uVar10 * 3 + -1));
   auVar1 = vcvtdq2ps_avx(auVar1);
   auVar2 = vpmovsxwd_avx(auVar2);
-  auVar3 = vlddqu_avx(*(undefined1 (*) [16])(param_6 + uVar10 * 3));
+  auVar3 = vlddqu_avx(*(undefined1 (*) [16])(quatKeys + uVar10 * 3));
   auVar2 = vcvtdq2ps_avx(auVar2);
   auVar3 = vpmovsxwd_avx(auVar3);
   auVar3 = vcvtdq2ps_avx(auVar3);
@@ -142,11 +142,11 @@ R_Mayhem_SplineDecompressQuat<base_vec4_t<short>_>
   auVar12 = vhaddps_avx(auVar12,auVar12);
   auVar12 = vsqrtps_avx(auVar12);
   auVar12 = vdivps_avx(auVar14,auVar12);
-  *(undefined1 (*) [16])(param_7->v).m128_f32 = auVar12;
+  *(undefined1 (*) [16])(quatFrame->v).m128_f32 = auVar12;
   if (((((auVar12._0_4_ & 0x7f800000) != 0x7f800000) &&
-       (((param_7->v).m128_u32[1] & 0x7f800000) != 0x7f800000)) &&
-      (((param_7->v).m128_u32[2] & 0x7f800000) != 0x7f800000)) &&
-     (((param_7->v).m128_u32[3] & 0x7f800000) != 0x7f800000)) {
+       (((quatFrame->v).m128_u32[1] & 0x7f800000) != 0x7f800000)) &&
+      (((quatFrame->v).m128_u32[2] & 0x7f800000) != 0x7f800000)) &&
+     (((quatFrame->v).m128_u32[3] & 0x7f800000) != 0x7f800000)) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -163,8 +163,8 @@ R_Mayhem_SplineDecompressQuat<base_vec4_t<short>_>
 
 void __cdecl
 R_Mayhem_SplineDecompressQuat<float4>
-          (MayhemAnim *param_1,uint param_2,float param_3,ushort param_4,ushort *param_5,
-          float4 *param_6,float4 *param_7)
+          (MayhemAnim *mayhemAnim,uint numFrames,float t,ushort absFrame,ushort *frameIndices,
+          float4 *quatKeys,float4 *quatFrame)
 
 {
   float4 *pfVar1;
@@ -185,23 +185,23 @@ R_Mayhem_SplineDecompressQuat<float4>
   
   auVar15 = ZEXT464(0x3f800000);
   fVar14 = 1.0;
-  if ((param_3 < 0.0) || (1.0 < param_3)) {
+  if ((t < 0.0) || (1.0 < t)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mayhem.cpp",0x72,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( t ) && ( t ) <= ( 1.0f )",
                        "t not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  if ((uint)param_4 == param_1->numFrames) {
-    uVar10 = (short)param_2 - 1;
+  if ((uint)absFrame == mayhemAnim->numFrames) {
+    uVar10 = (short)numFrames - 1;
     auVar11 = auVar15._0_16_;
   }
   else {
-    uVar10 = R_Mayhem_FindFrame(param_5 + 1,param_5 + (param_2 - 1),param_4);
+    uVar10 = R_Mayhem_FindFrame(frameIndices + 1,frameIndices + (numFrames - 1),absFrame);
     uVar10 = uVar10 + 1;
     fVar14 = auVar15._0_4_;
-    fVar12 = fVar14 / (float)(param_1->numFrames - 1);
-    fVar6 = (float)param_5[(ulonglong)uVar10 - 1] * fVar12;
-    auVar11 = ZEXT416((uint)((param_3 - fVar6) / ((float)param_5[uVar10] * fVar12 - fVar6)));
+    fVar12 = fVar14 / (float)(mayhemAnim->numFrames - 1);
+    fVar6 = (float)frameIndices[(ulonglong)uVar10 - 1] * fVar12;
+    auVar11 = ZEXT416((uint)((t - fVar6) / ((float)frameIndices[uVar10] * fVar12 - fVar6)));
   }
   fVar12 = auVar11._0_4_;
   fVar6 = fVar12 * fVar12;
@@ -213,11 +213,11 @@ R_Mayhem_SplineDecompressQuat<float4>
   fVar6 = auVar13._4_4_;
   fVar12 = auVar13._8_4_;
   fVar5 = auVar13._12_4_;
-  pfVar2 = param_6 + uVar9 * 3 + -1;
-  pfVar1 = param_6 + uVar9 * 3;
-  pfVar3 = param_6 + uVar9 * 3 + -2;
+  pfVar2 = quatKeys + uVar9 * 3 + -1;
+  pfVar1 = quatKeys + uVar9 * 3;
+  pfVar3 = quatKeys + uVar9 * 3 + -2;
   auVar11 = vshufps_avx(auVar11,auVar11,0);
-  pfVar4 = param_6 + (ulonglong)uVar10 * 3 + -3;
+  pfVar4 = quatKeys + (ulonglong)uVar10 * 3 + -3;
   auVar13._0_4_ =
        (pfVar2->v).m128_f32[0] * 3.0 * auVar7._0_4_ * fVar14 +
        auVar8._0_4_ * (pfVar1->v).m128_f32[0] +
@@ -245,11 +245,11 @@ R_Mayhem_SplineDecompressQuat<float4>
   auVar11 = vhaddps_avx(auVar11,auVar11);
   auVar11 = vsqrtps_avx(auVar11);
   auVar11 = vdivps_avx(auVar13,auVar11);
-  *(undefined1 (*) [16])(param_7->v).m128_f32 = auVar11;
+  *(undefined1 (*) [16])(quatFrame->v).m128_f32 = auVar11;
   if (((((auVar11._0_4_ & 0x7f800000) != 0x7f800000) &&
-       (((param_7->v).m128_u32[1] & 0x7f800000) != 0x7f800000)) &&
-      (((param_7->v).m128_u32[2] & 0x7f800000) != 0x7f800000)) &&
-     (((param_7->v).m128_u32[3] & 0x7f800000) != 0x7f800000)) {
+       (((quatFrame->v).m128_u32[1] & 0x7f800000) != 0x7f800000)) &&
+      (((quatFrame->v).m128_u32[2] & 0x7f800000) != 0x7f800000)) &&
+     (((quatFrame->v).m128_u32[3] & 0x7f800000) != 0x7f800000)) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -266,77 +266,77 @@ R_Mayhem_SplineDecompressQuat<float4>
 
 void __cdecl
 R_Mayhem_SplineDecompressPos<vec3_t>
-          (MayhemAnim *param_1,uint param_2,float param_3,ushort param_4,float4 *param_5,
-          float4 *param_6,ushort *param_7,vec3_t *param_8,float4 *param_9)
+          (MayhemAnim *mayhemAnim,uint numFrames,float t,ushort absFrame,float4 *transMin,
+          float4 *transSize,ushort *frameIndices,vec3_t *posKeys,float4 *posFrame)
 
 {
   longlong lVar1;
   longlong lVar2;
   ulonglong uVar3;
   undefined4 in_register_00000014;
-  float4 *pfVar4;
-  ushort uVar5;
+  float4 *p0;
+  ushort uVar4;
   float4 *in_R8;
   undefined6 in_register_0000008a;
-  float4 *pfVar6;
-  float fVar7;
+  float4 *p2;
+  float fVar5;
+  undefined1 auVar6 [16];
+  undefined1 auVar7 [16];
   undefined1 auVar8 [16];
   undefined1 auVar9 [16];
-  undefined1 auVar10 [16];
-  undefined1 auVar11 [16];
-  float fVar12;
+  float fVar10;
   float4 *in_stack_ffffffffffffff48;
   undefined1 local_88 [16];
   
-  pfVar6 = (float4 *)CONCAT62(in_register_0000008a,param_4);
-  pfVar4 = (float4 *)CONCAT44(in_register_00000014,param_2);
-  fVar7 = 1.0;
-  fVar12 = 1.0;
-  if ((param_3 < 0.0) || (1.0 < param_3)) {
+  p2 = (float4 *)CONCAT62(in_register_0000008a,absFrame);
+  p0 = (float4 *)CONCAT44(in_register_00000014,numFrames);
+  fVar5 = 1.0;
+  fVar10 = 1.0;
+  if ((t < 0.0) || (1.0 < t)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mayhem.cpp",0xc6,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( t ) && ( t ) <= ( 1.0f )",
                        "t not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  if ((uint)param_4 == param_1->numFrames) {
-    uVar5 = (short)param_2 - 1;
+  if ((uint)absFrame == mayhemAnim->numFrames) {
+    uVar4 = (short)numFrames - 1;
   }
   else {
-    in_R8 = (float4 *)(ulonglong)param_4;
-    pfVar4 = (float4 *)(param_7 + (param_2 - 1));
-    uVar5 = R_Mayhem_FindFrame(param_7 + 1,(ushort *)pfVar4,param_4);
-    uVar5 = uVar5 + 1;
-    fVar7 = fVar7 / (float)(param_1->numFrames - 1);
-    fVar12 = (float)param_7[(ulonglong)uVar5 - 1] * fVar7;
-    fVar12 = (param_3 - fVar12) / ((float)param_7[uVar5] * fVar7 - fVar12);
+    in_R8 = (float4 *)(ulonglong)absFrame;
+    p0 = (float4 *)(frameIndices + (numFrames - 1));
+    uVar4 = R_Mayhem_FindFrame(frameIndices + 1,(ushort *)p0,absFrame);
+    uVar4 = uVar4 + 1;
+    fVar5 = fVar5 / (float)(mayhemAnim->numFrames - 1);
+    fVar10 = (float)frameIndices[(ulonglong)uVar4 - 1] * fVar5;
+    fVar10 = (t - fVar10) / ((float)frameIndices[uVar4] * fVar5 - fVar10);
   }
-  uVar3 = (ulonglong)uVar5;
+  uVar3 = (ulonglong)uVar4;
   lVar1 = uVar3 * 9 + -9;
   lVar2 = uVar3 * 9 + -6;
-  auVar11._4_8_ = local_88._4_8_;
-  auVar11._0_4_ = param_8->v[lVar1];
-  auVar11._12_4_ = 0;
-  auVar8 = vinsertps_avx(auVar11,ZEXT416(*(uint *)((longlong)param_8 + lVar1 * 4 + 4)),0x10);
-  auVar8 = vinsertps_avx(auVar8,ZEXT416(*(uint *)((longlong)param_8 + lVar1 * 4 + 8)),0x20);
-  auVar10._4_8_ = auVar8._4_8_;
-  auVar10._0_4_ = param_8->v[lVar2];
-  auVar10._12_4_ = 0;
-  auVar8 = vinsertps_avx(auVar10,ZEXT416(*(uint *)((longlong)param_8 + lVar2 * 4 + 4)),0x10);
-  auVar8 = vinsertps_avx(auVar8,ZEXT416(*(uint *)((longlong)param_8 + lVar2 * 4 + 8)),0x20);
-  auVar8._4_8_ = auVar8._4_8_;
-  auVar8._0_4_ = param_8[uVar3 * 3 + -1].v[0];
-  auVar8._12_4_ = 0;
-  auVar8 = vinsertps_avx(auVar8,ZEXT416(*(uint *)((longlong)param_8 + uVar3 * 0x24 + -8)),0x10);
-  auVar8 = vinsertps_avx(auVar8,ZEXT416(*(uint *)((longlong)param_8 + uVar3 * 0x24 + -4)),0x20);
-  auVar9._4_8_ = auVar8._4_8_;
-  auVar9._0_4_ = param_8[uVar3 * 3].v[0];
+  auVar9._4_8_ = local_88._4_8_;
+  auVar9._0_4_ = posKeys->v[lVar1];
   auVar9._12_4_ = 0;
-  auVar8 = vinsertps_avx(auVar9,ZEXT416(*(uint *)((longlong)param_8 + uVar3 * 0x24 + 4)),0x10);
-  vinsertps_avx(auVar8,ZEXT416(*(uint *)((longlong)param_8 + uVar3 * 0x24 + 8)),0x20);
-  Float4EvalCubicBezierSpline(fVar12,pfVar4,in_R8,pfVar6,in_stack_ffffffffffffff48,param_9);
-  if (((((param_9->v).m128_u32[0] & 0x7f800000) != 0x7f800000) &&
-      (((param_9->v).m128_u32[1] & 0x7f800000) != 0x7f800000)) &&
-     (((param_9->v).m128_u32[2] & 0x7f800000) != 0x7f800000)) {
+  auVar6 = vinsertps_avx(auVar9,ZEXT416(*(uint *)((longlong)posKeys + lVar1 * 4 + 4)),0x10);
+  auVar6 = vinsertps_avx(auVar6,ZEXT416(*(uint *)((longlong)posKeys + lVar1 * 4 + 8)),0x20);
+  auVar8._4_8_ = auVar6._4_8_;
+  auVar8._0_4_ = posKeys->v[lVar2];
+  auVar8._12_4_ = 0;
+  auVar6 = vinsertps_avx(auVar8,ZEXT416(*(uint *)((longlong)posKeys + lVar2 * 4 + 4)),0x10);
+  auVar6 = vinsertps_avx(auVar6,ZEXT416(*(uint *)((longlong)posKeys + lVar2 * 4 + 8)),0x20);
+  auVar6._4_8_ = auVar6._4_8_;
+  auVar6._0_4_ = posKeys[uVar3 * 3 + -1].v[0];
+  auVar6._12_4_ = 0;
+  auVar6 = vinsertps_avx(auVar6,ZEXT416(*(uint *)((longlong)posKeys + uVar3 * 0x24 + -8)),0x10);
+  auVar6 = vinsertps_avx(auVar6,ZEXT416(*(uint *)((longlong)posKeys + uVar3 * 0x24 + -4)),0x20);
+  auVar7._4_8_ = auVar6._4_8_;
+  auVar7._0_4_ = posKeys[uVar3 * 3].v[0];
+  auVar7._12_4_ = 0;
+  auVar6 = vinsertps_avx(auVar7,ZEXT416(*(uint *)((longlong)posKeys + uVar3 * 0x24 + 4)),0x10);
+  vinsertps_avx(auVar6,ZEXT416(*(uint *)((longlong)posKeys + uVar3 * 0x24 + 8)),0x20);
+  Float4EvalCubicBezierSpline(fVar10,p0,in_R8,p2,in_stack_ffffffffffffff48,posFrame);
+  if (((((posFrame->v).m128_u32[0] & 0x7f800000) != 0x7f800000) &&
+      (((posFrame->v).m128_u32[1] & 0x7f800000) != 0x7f800000)) &&
+     (((posFrame->v).m128_u32[2] & 0x7f800000) != 0x7f800000)) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -353,8 +353,8 @@ R_Mayhem_SplineDecompressPos<vec3_t>
 
 void __cdecl
 R_Mayhem_SplineDecompressVec4<base_vec4_t<short>_>
-          (MayhemAnim *param_1,uint param_2,float param_3,ushort param_4,ushort *param_5,
-          base_vec4_t<short> *param_6,float4 *param_7)
+          (MayhemAnim *mayhemAnim,uint numFrames,float t,ushort absFrame,ushort *frameIndices,
+          base_vec4_t<short> *keys,float4 *frame)
 
 {
   undefined1 auVar1 [16];
@@ -363,49 +363,48 @@ R_Mayhem_SplineDecompressVec4<base_vec4_t<short>_>
   ushort uVar4;
   float4 *in_R8;
   undefined6 in_register_0000008a;
-  float4 *pfVar5;
+  float4 *p2;
+  float fVar5;
   float fVar6;
-  float fVar7;
   float4 *in_stack_ffffffffffffff98;
   
-  pfVar5 = (float4 *)CONCAT62(in_register_0000008a,param_4);
+  p2 = (float4 *)CONCAT62(in_register_0000008a,absFrame);
+  fVar5 = 1.0;
   fVar6 = 1.0;
-  fVar7 = 1.0;
-  if ((param_3 < 0.0) || (1.0 < param_3)) {
+  if ((t < 0.0) || (1.0 < t)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mayhem.cpp",0x117,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( t ) && ( t ) <= ( 1.0f )",
                        "t not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  if ((uint)param_4 == param_1->numFrames) {
-    uVar4 = (short)param_2 - 1;
+  if ((uint)absFrame == mayhemAnim->numFrames) {
+    uVar4 = (short)numFrames - 1;
   }
   else {
-    in_R8 = (float4 *)(ulonglong)param_4;
-    uVar4 = R_Mayhem_FindFrame(param_5 + 1,param_5 + (param_2 - 1),param_4);
+    in_R8 = (float4 *)(ulonglong)absFrame;
+    uVar4 = R_Mayhem_FindFrame(frameIndices + 1,frameIndices + (numFrames - 1),absFrame);
     uVar4 = uVar4 + 1;
-    fVar6 = fVar6 / (float)(param_1->numFrames - 1);
-    fVar7 = (float)param_5[(ulonglong)uVar4 - 1] * fVar6;
-    fVar7 = (param_3 - fVar7) / ((float)param_5[uVar4] * fVar6 - fVar7);
+    fVar5 = fVar5 / (float)(mayhemAnim->numFrames - 1);
+    fVar6 = (float)frameIndices[(ulonglong)uVar4 - 1] * fVar5;
+    fVar6 = (t - fVar6) / ((float)frameIndices[uVar4] * fVar5 - fVar6);
   }
   uVar3 = (ulonglong)uVar4;
-  auVar1 = vlddqu_avx(*(undefined1 (*) [16])(param_6 + (ulonglong)uVar4 * 3 + -3));
+  auVar1 = vlddqu_avx(*(undefined1 (*) [16])(keys + (ulonglong)uVar4 * 3 + -3));
   auVar1 = vpmovsxwd_avx(auVar1);
   vcvtdq2ps_avx(auVar1);
-  auVar1 = vlddqu_avx(*(undefined1 (*) [16])(param_6 + uVar3 * 3 + -2));
+  auVar1 = vlddqu_avx(*(undefined1 (*) [16])(keys + uVar3 * 3 + -2));
   auVar2 = vpmovsxwd_avx(auVar1);
-  auVar1 = vlddqu_avx(*(undefined1 (*) [16])(param_6 + uVar3 * 3 + -1));
+  auVar1 = vlddqu_avx(*(undefined1 (*) [16])(keys + uVar3 * 3 + -1));
   vcvtdq2ps_avx(auVar2);
   auVar2 = vpmovsxwd_avx(auVar1);
-  auVar1 = vlddqu_avx(*(undefined1 (*) [16])(param_6 + uVar3 * 3));
+  auVar1 = vlddqu_avx(*(undefined1 (*) [16])(keys + uVar3 * 3));
   vcvtdq2ps_avx(auVar2);
   auVar1 = vpmovsxwd_avx(auVar1);
   vcvtdq2ps_avx(auVar1);
-  Float4EvalCubicBezierSpline
-            (fVar7,(float4 *)&param_6->_s_1,in_R8,pfVar5,in_stack_ffffffffffffff98,param_7);
-  if (((((param_7->v).m128_u32[0] & 0x7f800000) != 0x7f800000) &&
-      (((param_7->v).m128_u32[1] & 0x7f800000) != 0x7f800000)) &&
-     (((param_7->v).m128_u32[2] & 0x7f800000) != 0x7f800000)) {
+  Float4EvalCubicBezierSpline(fVar6,(float4 *)&keys->_s_1,in_R8,p2,in_stack_ffffffffffffff98,frame);
+  if (((((frame->v).m128_u32[0] & 0x7f800000) != 0x7f800000) &&
+      (((frame->v).m128_u32[1] & 0x7f800000) != 0x7f800000)) &&
+     (((frame->v).m128_u32[2] & 0x7f800000) != 0x7f800000)) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -422,39 +421,38 @@ R_Mayhem_SplineDecompressVec4<base_vec4_t<short>_>
 
 void __cdecl
 R_Mayhem_SplineDecompressVec4<vec4_t>
-          (MayhemAnim *param_1,uint param_2,float param_3,ushort param_4,ushort *param_5,
-          vec4_t *param_6,float4 *param_7)
+          (MayhemAnim *mayhemAnim,uint numFrames,float t,ushort absFrame,ushort *frameIndices,
+          vec4_t *keys,float4 *frame)
 
 {
   ushort uVar1;
   float4 *in_R8;
   undefined6 in_register_0000008a;
-  float4 *pfVar2;
+  float4 *p2;
+  float fVar2;
   float fVar3;
-  float fVar4;
   float4 *in_stack_ffffffffffffffa8;
   
-  pfVar2 = (float4 *)CONCAT62(in_register_0000008a,param_4);
+  p2 = (float4 *)CONCAT62(in_register_0000008a,absFrame);
+  fVar2 = 1.0;
   fVar3 = 1.0;
-  fVar4 = 1.0;
-  if ((param_3 < 0.0) || (1.0 < param_3)) {
+  if ((t < 0.0) || (1.0 < t)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mayhem.cpp",0x117,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( t ) && ( t ) <= ( 1.0f )",
                        "t not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  if ((uint)param_4 != param_1->numFrames) {
-    in_R8 = (float4 *)(ulonglong)param_4;
-    uVar1 = R_Mayhem_FindFrame(param_5 + 1,param_5 + (param_2 - 1),param_4);
-    fVar3 = fVar3 / (float)(param_1->numFrames - 1);
-    fVar4 = (float)param_5[(ulonglong)(ushort)(uVar1 + 1) - 1] * fVar3;
-    fVar4 = (param_3 - fVar4) / ((float)param_5[(ushort)(uVar1 + 1)] * fVar3 - fVar4);
+  if ((uint)absFrame != mayhemAnim->numFrames) {
+    in_R8 = (float4 *)(ulonglong)absFrame;
+    uVar1 = R_Mayhem_FindFrame(frameIndices + 1,frameIndices + (numFrames - 1),absFrame);
+    fVar2 = fVar2 / (float)(mayhemAnim->numFrames - 1);
+    fVar3 = (float)frameIndices[(ulonglong)(ushort)(uVar1 + 1) - 1] * fVar2;
+    fVar3 = (t - fVar3) / ((float)frameIndices[(ushort)(uVar1 + 1)] * fVar2 - fVar3);
   }
-  Float4EvalCubicBezierSpline
-            (fVar4,(float4 *)&param_6->_s_1,in_R8,pfVar2,in_stack_ffffffffffffffa8,param_7);
-  if (((((param_7->v).m128_u32[0] & 0x7f800000) != 0x7f800000) &&
-      (((param_7->v).m128_u32[1] & 0x7f800000) != 0x7f800000)) &&
-     (((param_7->v).m128_u32[2] & 0x7f800000) != 0x7f800000)) {
+  Float4EvalCubicBezierSpline(fVar3,(float4 *)&keys->_s_1,in_R8,p2,in_stack_ffffffffffffffa8,frame);
+  if (((((frame->v).m128_u32[0] & 0x7f800000) != 0x7f800000) &&
+      (((frame->v).m128_u32[1] & 0x7f800000) != 0x7f800000)) &&
+     (((frame->v).m128_u32[2] & 0x7f800000) != 0x7f800000)) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -474,7 +472,8 @@ R_Mayhem_SplineDecompressVec4<vec4_t>
 
 void __cdecl
 R_Mayhem_ProcessSplineCompressedAnim<base_vec4_t<short>,unsigned_short_[3]>
-          (MayhemAnim *param_1,float param_2,DObjAnimMat *param_3,vec3_t *param_4,vec4_t *param_5)
+          (MayhemAnim *mayhemAnim,float t,DObjAnimMat *skel,vec3_t *placementPos,
+          vec4_t *placementQuat)
 
 {
   ushort uVar1;
@@ -490,16 +489,17 @@ R_Mayhem_ProcessSplineCompressedAnim<base_vec4_t<short>,unsigned_short_[3]>
   float fVar11;
   float fVar12;
   undefined1 auVar13 [16];
+  ushort tFrame;
   ushort uVar14;
-  ushort uVar15;
+  ulonglong uVar15;
   ulonglong uVar16;
-  ulonglong uVar17;
-  float *pfVar18;
-  ushort *puVar19;
-  longlong lVar20;
-  ushort *puVar21;
+  float *pfVar17;
+  ushort *puVar18;
+  longlong lVar19;
+  ushort *puVar20;
+  float fVar21;
   float fVar22;
-  float fVar23;
+  undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
   undefined1 auVar26 [16];
@@ -510,24 +510,23 @@ R_Mayhem_ProcessSplineCompressedAnim<base_vec4_t<short>,unsigned_short_[3]>
   undefined1 auVar31 [16];
   undefined1 auVar32 [16];
   undefined1 auVar33 [16];
-  undefined1 auVar34 [16];
-  float fVar35;
+  float fVar34;
+  float fVar36;
+  undefined1 auVar35 [16];
   float fVar37;
-  undefined1 auVar36 [16];
-  float fVar38;
+  undefined1 auVar38 [16];
   undefined1 auVar39 [16];
-  undefined1 auVar40 [16];
+  undefined1 auVar40 [64];
   undefined1 auVar41 [64];
-  undefined1 auVar42 [64];
-  float fVar43;
+  float fVar42;
+  float fVar45;
   float fVar46;
+  undefined1 auVar43 [16];
   float fVar47;
-  undefined1 auVar44 [16];
-  float fVar48;
-  undefined1 auVar45 [64];
-  undefined1 auVar49 [64];
-  float fVar50;
-  undefined1 auVar51 [64];
+  undefined1 auVar44 [64];
+  undefined1 auVar48 [64];
+  float fVar49;
+  undefined1 auVar50 [64];
   undefined1 auStackY_1b8 [32];
   uint local_170;
   ushort *local_168;
@@ -544,244 +543,244 @@ R_Mayhem_ProcessSplineCompressedAnim<base_vec4_t<short>,unsigned_short_[3]>
   ulonglong local_f8;
   
   local_f8 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  fVar22 = param_2 * param_1->frequency;
-  auVar49 = ZEXT464(0x3f800000);
-  fVar35 = 0.0;
-  if (param_1->isLooping == false) {
-    fVar22 = I_fclamp(fVar22,0.0,1.0);
+  fVar21 = t * mayhemAnim->frequency;
+  auVar48 = ZEXT464(0x3f800000);
+  fVar34 = 0.0;
+  if (mayhemAnim->isLooping == false) {
+    fVar21 = I_fclamp(fVar21,0.0,1.0);
   }
   else {
-    fVar22 = fmodf(fVar22,1.0);
+    fVar21 = fmodf(fVar21,1.0);
   }
-  if ((fVar22 < fVar35) || (auVar49._0_4_ < fVar22)) {
+  if ((fVar21 < fVar34) || (auVar48._0_4_ < fVar21)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mayhem.cpp",0x14d,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( t ) && ( t ) <= ( 1.0f )",
                        "t not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  pMVar4 = (param_1->frames).splineCompressedFrames;
+  pMVar4 = (mayhemAnim->frames).splineCompressedFrames;
   local_168 = pMVar4->diskQuatFrames;
   local_160 = pMVar4->diskPos;
   local_158 = (base_vec4_t<short> *)pMVar4->diskQuat;
-  puVar19 = pMVar4->diskPosFrames;
-  puVar21 = pMVar4->numDiskPosFrames;
+  puVar18 = pMVar4->diskPosFrames;
+  puVar20 = pMVar4->numDiskPosFrames;
   puVar5 = pMVar4->numDiskQuatFrames;
-  if (param_1->quantizeTrans == false) {
+  if (mayhemAnim->quantizeTrans == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mayhem.cpp",0x159,
                        ASSERT_TYPE_ASSERT,"(mayhemAnim->quantizeTrans)","%s");
   }
-  pMVar6 = ((param_1->frames).splineCompressedFrames)->transBounds;
+  pMVar6 = ((mayhemAnim->frames).splineCompressedFrames)->transBounds;
   if (((ulonglong)local_158 & 0xf) == 0) {
-    auVar13 = *(undefined1 (*) [16])param_5->v;
-    auVar30._4_8_ = local_138._4_8_;
-    auVar30._0_4_ = param_4->v[0];
-    auVar30._12_4_ = 0;
-    auVar30 = vinsertps_avx(auVar30,ZEXT416((uint)param_4->v[1]),0x10);
-    auVar30 = vinsertps_avx(auVar30,ZEXT416((uint)param_4->v[2]),0x20);
-    fVar23 = (float)roundf((float)param_1->numFrames * fVar22);
-    uVar14 = float_to_integral_cast<unsigned_short,float>(fVar23);
+    auVar13 = *(undefined1 (*) [16])placementQuat->v;
+    auVar29._4_8_ = local_138._4_8_;
+    auVar29._0_4_ = placementPos->v[0];
+    auVar29._12_4_ = 0;
+    auVar29 = vinsertps_avx(auVar29,ZEXT416((uint)placementPos->v[1]),0x10);
+    auVar29 = vinsertps_avx(auVar29,ZEXT416((uint)placementPos->v[2]),0x20);
+    fVar22 = (float)roundf((float)mayhemAnim->numFrames * fVar21);
+    tFrame = float_to_integral_cast<unsigned_short,float>(fVar22);
     local_170 = 0;
-    if (param_1->numBones != 0) {
-      pfVar18 = (pMVar6->size).v + 2;
-      lVar20 = (longlong)puVar5 - (longlong)puVar21;
-      local_150 = param_3;
+    if (mayhemAnim->numBones != 0) {
+      pfVar17 = (pMVar6->size).v + 2;
+      lVar19 = (longlong)puVar5 - (longlong)puVar20;
+      local_150 = skel;
       do {
-        uVar1 = *(ushort *)(lVar20 + (longlong)puVar21);
-        uVar2 = *puVar21;
-        auVar40._4_8_ = local_128._4_8_;
-        auVar40._0_4_ = pfVar18[-5];
-        auVar40._12_4_ = 0;
-        auVar40 = vinsertps_avx(auVar40,ZEXT416((uint)pfVar18[-4]),0x10);
-        local_128 = vinsertps_avx(auVar40,ZEXT416((uint)pfVar18[-3]),0x20);
-        auVar41 = ZEXT1664(local_128);
-        auVar44._4_8_ = local_118._4_8_;
-        auVar44._0_4_ = pfVar18[-2];
-        auVar44._12_4_ = 0;
-        auVar40 = vinsertps_avx(auVar44,ZEXT416((uint)pfVar18[-1]),0x10);
-        local_118 = vinsertps_avx(auVar40,ZEXT416((uint)*pfVar18),0x20);
-        auVar45 = ZEXT1664(local_118);
-        if ((fVar22 < fVar35) || (auVar49._0_4_ < fVar22)) {
+        uVar1 = *(ushort *)(lVar19 + (longlong)puVar20);
+        uVar2 = *puVar20;
+        auVar39._4_8_ = local_128._4_8_;
+        auVar39._0_4_ = pfVar17[-5];
+        auVar39._12_4_ = 0;
+        auVar39 = vinsertps_avx(auVar39,ZEXT416((uint)pfVar17[-4]),0x10);
+        local_128 = vinsertps_avx(auVar39,ZEXT416((uint)pfVar17[-3]),0x20);
+        auVar40 = ZEXT1664(local_128);
+        auVar43._4_8_ = local_118._4_8_;
+        auVar43._0_4_ = pfVar17[-2];
+        auVar43._12_4_ = 0;
+        auVar39 = vinsertps_avx(auVar43,ZEXT416((uint)pfVar17[-1]),0x10);
+        local_118 = vinsertps_avx(auVar39,ZEXT416((uint)*pfVar17),0x20);
+        auVar44 = ZEXT1664(local_118);
+        if ((fVar21 < fVar34) || (auVar48._0_4_ < fVar21)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mayhem.cpp",0xc6,
                              ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( t ) && ( t ) <= ( 1.0f )",
                              "t not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
         }
-        if ((uint)uVar14 == param_1->numFrames) {
-          uVar17 = (ulonglong)(uVar2 - 1);
-          auVar29 = auVar49._0_16_;
-          auVar40 = local_128;
-          auVar44 = local_118;
+        if ((uint)tFrame == mayhemAnim->numFrames) {
+          uVar16 = (ulonglong)(uVar2 - 1);
+          auVar28 = auVar48._0_16_;
+          auVar39 = local_128;
+          auVar43 = local_118;
         }
         else {
-          uVar15 = R_Mayhem_FindFrame(puVar19 + 1,puVar19 + (uVar2 - 1),uVar14);
-          auVar44 = auVar45._0_16_;
-          auVar40 = auVar41._0_16_;
-          uVar17 = (ulonglong)(ushort)(uVar15 + 1);
-          fVar23 = auVar49._0_4_ / (float)(param_1->numFrames - 1);
-          fVar35 = (float)puVar19[uVar17 - 1] * fVar23;
-          auVar29 = ZEXT416((uint)((fVar22 - fVar35) / ((float)puVar19[uVar17] * fVar23 - fVar35)));
+          uVar14 = R_Mayhem_FindFrame(puVar18 + 1,puVar18 + (uVar2 - 1),tFrame);
+          auVar43 = auVar44._0_16_;
+          auVar39 = auVar40._0_16_;
+          uVar16 = (ulonglong)(ushort)(uVar14 + 1);
+          fVar22 = auVar48._0_4_ / (float)(mayhemAnim->numFrames - 1);
+          fVar34 = (float)puVar18[uVar16 - 1] * fVar22;
+          auVar28 = ZEXT416((uint)((fVar21 - fVar34) / ((float)puVar18[uVar16] * fVar22 - fVar34)));
         }
-        fVar50 = auVar29._0_4_;
-        fVar12 = fVar50 * fVar50;
-        auVar24 = ZEXT416((uint)(auVar49._0_4_ - fVar50));
-        auVar24 = vshufps_avx(auVar24,auVar24,0);
-        fVar8 = auVar24._0_4_;
-        fVar9 = auVar24._4_4_;
-        fVar10 = auVar24._8_4_;
-        fVar11 = auVar24._12_4_;
-        uVar16 = uVar17 & 0xffff;
-        auVar24 = vlddqu_avx(*(undefined1 (*) [16])(local_160 + (uVar17 & 0xffff) * 0x12 + -0x12));
-        auVar24 = vpunpcklwd_avx(auVar24,(undefined1  [16])0x0);
-        auVar24 = vcvtdq2ps_avx(auVar24);
-        auVar25 = vinsertps_avx(auVar24,auVar24,8);
-        auVar24 = vlddqu_avx(*(undefined1 (*) [16])(local_160 + uVar16 * 0x12 + -0xc));
-        auVar24 = vpunpcklwd_avx(auVar24,(undefined1  [16])0x0);
-        auVar26 = vlddqu_avx(*(undefined1 (*) [16])(local_160 + uVar16 * 0x12 + -6));
-        auVar24 = vcvtdq2ps_avx(auVar24);
-        auVar36 = vpunpcklwd_avx(auVar26,(undefined1  [16])0x0);
-        auVar27 = vlddqu_avx(*(undefined1 (*) [16])(local_160 + uVar16 * 0x12));
-        auVar26 = vinsertps_avx(auVar24,auVar24,8);
-        auVar24 = vcvtdq2ps_avx(auVar36);
-        auVar36 = vpunpcklwd_avx(auVar27,(undefined1  [16])0x0);
-        auVar27 = vinsertps_avx(auVar24,auVar24,8);
-        auVar24 = vcvtdq2ps_avx(auVar36);
-        auVar24 = vinsertps_avx(auVar24,auVar24,8);
-        fVar43 = auVar44._0_4_;
-        fVar46 = auVar44._4_4_;
-        fVar47 = auVar44._8_4_;
-        fVar48 = auVar44._12_4_;
-        fVar35 = auVar40._0_4_;
-        fVar23 = auVar40._4_4_;
-        fVar37 = auVar40._8_4_;
-        fVar38 = auVar40._12_4_;
-        auVar40 = vshufps_avx(ZEXT416((uint)fVar12),ZEXT416((uint)fVar12),0);
-        auVar44 = vshufps_avx(ZEXT416((uint)(fVar12 * fVar50)),ZEXT416((uint)(fVar12 * fVar50)),0);
-        auVar29 = vshufps_avx(auVar29,auVar29,0);
-        auVar36._0_4_ =
-             (fVar43 * auVar27._0_4_ + fVar35) * 3.0 * auVar40._0_4_ * fVar8 +
-             (fVar43 * auVar24._0_4_ + fVar35) * auVar44._0_4_ +
-             (fVar43 * auVar26._0_4_ + fVar35) * 3.0 * auVar29._0_4_ * fVar8 * fVar8 +
-             (fVar43 * auVar25._0_4_ + fVar35) * fVar8 * fVar8 * fVar8;
-        auVar36._4_4_ =
-             (fVar46 * auVar27._4_4_ + fVar23) * 3.0 * auVar40._4_4_ * fVar9 +
-             (fVar46 * auVar24._4_4_ + fVar23) * auVar44._4_4_ +
-             (fVar46 * auVar26._4_4_ + fVar23) * 3.0 * auVar29._4_4_ * fVar9 * fVar9 +
-             (fVar46 * auVar25._4_4_ + fVar23) * fVar9 * fVar9 * fVar9;
-        auVar36._8_4_ =
-             (fVar47 * auVar27._8_4_ + fVar37) * 3.0 * auVar40._8_4_ * fVar10 +
-             (fVar47 * auVar24._8_4_ + fVar37) * auVar44._8_4_ +
-             (fVar47 * auVar26._8_4_ + fVar37) * 3.0 * auVar29._8_4_ * fVar10 * fVar10 +
-             (fVar47 * auVar25._8_4_ + fVar37) * fVar10 * fVar10 * fVar10;
-        auVar36._12_4_ =
-             (fVar48 * auVar27._12_4_ + fVar38) * 3.0 * auVar40._12_4_ * fVar11 +
-             (fVar48 * auVar24._12_4_ + fVar38) * auVar44._12_4_ +
-             (fVar48 * auVar26._12_4_ + fVar38) * 3.0 * auVar29._12_4_ * fVar11 * fVar11 +
-             (fVar48 * auVar25._12_4_ + fVar38) * fVar11 * fVar11 * fVar11;
-        if (((((uint)auVar36._0_4_ & 0x7f800000) == 0x7f800000) ||
-            (uVar3 = vextractps_avx(auVar36,1), (uVar3 & 0x7f800000) == 0x7f800000)) ||
-           (uVar3 = vextractps_avx(auVar36,2), (uVar3 & 0x7f800000) == 0x7f800000)) {
+        fVar49 = auVar28._0_4_;
+        fVar12 = fVar49 * fVar49;
+        auVar23 = ZEXT416((uint)(auVar48._0_4_ - fVar49));
+        auVar23 = vshufps_avx(auVar23,auVar23,0);
+        fVar8 = auVar23._0_4_;
+        fVar9 = auVar23._4_4_;
+        fVar10 = auVar23._8_4_;
+        fVar11 = auVar23._12_4_;
+        uVar15 = uVar16 & 0xffff;
+        auVar23 = vlddqu_avx(*(undefined1 (*) [16])(local_160 + (uVar16 & 0xffff) * 0x12 + -0x12));
+        auVar23 = vpunpcklwd_avx(auVar23,(undefined1  [16])0x0);
+        auVar23 = vcvtdq2ps_avx(auVar23);
+        auVar24 = vinsertps_avx(auVar23,auVar23,8);
+        auVar23 = vlddqu_avx(*(undefined1 (*) [16])(local_160 + uVar15 * 0x12 + -0xc));
+        auVar23 = vpunpcklwd_avx(auVar23,(undefined1  [16])0x0);
+        auVar25 = vlddqu_avx(*(undefined1 (*) [16])(local_160 + uVar15 * 0x12 + -6));
+        auVar23 = vcvtdq2ps_avx(auVar23);
+        auVar35 = vpunpcklwd_avx(auVar25,(undefined1  [16])0x0);
+        auVar26 = vlddqu_avx(*(undefined1 (*) [16])(local_160 + uVar15 * 0x12));
+        auVar25 = vinsertps_avx(auVar23,auVar23,8);
+        auVar23 = vcvtdq2ps_avx(auVar35);
+        auVar35 = vpunpcklwd_avx(auVar26,(undefined1  [16])0x0);
+        auVar26 = vinsertps_avx(auVar23,auVar23,8);
+        auVar23 = vcvtdq2ps_avx(auVar35);
+        auVar23 = vinsertps_avx(auVar23,auVar23,8);
+        fVar42 = auVar43._0_4_;
+        fVar45 = auVar43._4_4_;
+        fVar46 = auVar43._8_4_;
+        fVar47 = auVar43._12_4_;
+        fVar34 = auVar39._0_4_;
+        fVar22 = auVar39._4_4_;
+        fVar36 = auVar39._8_4_;
+        fVar37 = auVar39._12_4_;
+        auVar39 = vshufps_avx(ZEXT416((uint)fVar12),ZEXT416((uint)fVar12),0);
+        auVar43 = vshufps_avx(ZEXT416((uint)(fVar12 * fVar49)),ZEXT416((uint)(fVar12 * fVar49)),0);
+        auVar28 = vshufps_avx(auVar28,auVar28,0);
+        auVar35._0_4_ =
+             (fVar42 * auVar26._0_4_ + fVar34) * 3.0 * auVar39._0_4_ * fVar8 +
+             (fVar42 * auVar23._0_4_ + fVar34) * auVar43._0_4_ +
+             (fVar42 * auVar25._0_4_ + fVar34) * 3.0 * auVar28._0_4_ * fVar8 * fVar8 +
+             (fVar42 * auVar24._0_4_ + fVar34) * fVar8 * fVar8 * fVar8;
+        auVar35._4_4_ =
+             (fVar45 * auVar26._4_4_ + fVar22) * 3.0 * auVar39._4_4_ * fVar9 +
+             (fVar45 * auVar23._4_4_ + fVar22) * auVar43._4_4_ +
+             (fVar45 * auVar25._4_4_ + fVar22) * 3.0 * auVar28._4_4_ * fVar9 * fVar9 +
+             (fVar45 * auVar24._4_4_ + fVar22) * fVar9 * fVar9 * fVar9;
+        auVar35._8_4_ =
+             (fVar46 * auVar26._8_4_ + fVar36) * 3.0 * auVar39._8_4_ * fVar10 +
+             (fVar46 * auVar23._8_4_ + fVar36) * auVar43._8_4_ +
+             (fVar46 * auVar25._8_4_ + fVar36) * 3.0 * auVar28._8_4_ * fVar10 * fVar10 +
+             (fVar46 * auVar24._8_4_ + fVar36) * fVar10 * fVar10 * fVar10;
+        auVar35._12_4_ =
+             (fVar47 * auVar26._12_4_ + fVar37) * 3.0 * auVar39._12_4_ * fVar11 +
+             (fVar47 * auVar23._12_4_ + fVar37) * auVar43._12_4_ +
+             (fVar47 * auVar25._12_4_ + fVar37) * 3.0 * auVar28._12_4_ * fVar11 * fVar11 +
+             (fVar47 * auVar24._12_4_ + fVar37) * fVar11 * fVar11 * fVar11;
+        if (((((uint)auVar35._0_4_ & 0x7f800000) == 0x7f800000) ||
+            (uVar3 = vextractps_avx(auVar35,1), (uVar3 & 0x7f800000) == 0x7f800000)) ||
+           (uVar3 = vextractps_avx(auVar35,2), (uVar3 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mayhem.cpp",0xe4,
                              ASSERT_TYPE_SANITY,
                              "( !IS_NAN( ( *reinterpret_cast< vec3_t * >( posFrame ) )[0] ) && !IS_NAN( ( *reinterpret_cast< vec3_t * >( posFrame ) )[1] ) && !IS_NAN( ( *reinterpret_cast< vec3_t * >( posFrame ) )[2] ) )"
                              ,"%s");
         }
-        auVar51 = ZEXT1664(auVar13);
-        auVar40 = vshufps_avx(auVar36,auVar36,0xd2);
-        auVar44 = vshufps_avx(auVar36,auVar36,0xc9);
-        auVar29 = vshufps_avx(auVar13,auVar13,0xd2);
-        auVar45 = ZEXT1664(auVar29);
-        auVar27._0_4_ = auVar44._0_4_ * auVar29._0_4_;
-        auVar27._4_4_ = auVar44._4_4_ * auVar29._4_4_;
-        auVar27._8_4_ = auVar44._8_4_ * auVar29._8_4_;
-        auVar27._12_4_ = auVar44._12_4_ * auVar29._12_4_;
-        auVar44 = vshufps_avx(auVar13,auVar13,0xc9);
-        auVar41 = ZEXT1664(auVar44);
-        auVar31._0_4_ = auVar40._0_4_ * auVar44._0_4_;
-        auVar31._4_4_ = auVar40._4_4_ * auVar44._4_4_;
-        auVar31._8_4_ = auVar40._8_4_ * auVar44._8_4_;
-        auVar31._12_4_ = auVar40._12_4_ * auVar44._12_4_;
-        auVar40 = vsubps_avx(auVar31,auVar27);
-        auVar34._0_4_ = auVar40._0_4_ + auVar40._0_4_;
-        auVar34._4_4_ = auVar40._4_4_ + auVar40._4_4_;
-        auVar34._8_4_ = auVar40._8_4_ + auVar40._8_4_;
-        auVar34._12_4_ = auVar40._12_4_ + auVar40._12_4_;
-        auVar40 = vshufps_avx(auVar34,auVar34,0xd2);
-        auVar32._0_4_ = auVar40._0_4_ * auVar44._0_4_;
-        auVar32._4_4_ = auVar40._4_4_ * auVar44._4_4_;
-        auVar32._8_4_ = auVar40._8_4_ * auVar44._8_4_;
-        auVar32._12_4_ = auVar40._12_4_ * auVar44._12_4_;
-        auVar40 = vshufps_avx(auVar13,auVar13,0xff);
-        auVar42 = ZEXT1664(auVar40);
-        auVar44 = vshufps_avx(auVar34,auVar34,0xc9);
-        auVar28._0_4_ = auVar44._0_4_ * auVar29._0_4_;
-        auVar28._4_4_ = auVar44._4_4_ * auVar29._4_4_;
-        auVar28._8_4_ = auVar44._8_4_ * auVar29._8_4_;
-        auVar28._12_4_ = auVar44._12_4_ * auVar29._12_4_;
-        auVar44 = vsubps_avx(auVar32,auVar28);
-        fVar35 = auVar44._0_4_ + auVar40._0_4_ * auVar34._0_4_ + auVar36._0_4_;
-        fVar23 = auVar44._4_4_ + auVar40._4_4_ * auVar34._4_4_ + auVar36._4_4_;
-        fVar37 = auVar44._8_4_ + auVar40._8_4_ * auVar34._8_4_ + auVar36._8_4_;
-        fVar38 = auVar44._12_4_ + auVar40._12_4_ * auVar34._12_4_ + auVar36._12_4_;
+        auVar50 = ZEXT1664(auVar13);
+        auVar39 = vshufps_avx(auVar35,auVar35,0xd2);
+        auVar43 = vshufps_avx(auVar35,auVar35,0xc9);
+        auVar28 = vshufps_avx(auVar13,auVar13,0xd2);
+        auVar44 = ZEXT1664(auVar28);
+        auVar26._0_4_ = auVar43._0_4_ * auVar28._0_4_;
+        auVar26._4_4_ = auVar43._4_4_ * auVar28._4_4_;
+        auVar26._8_4_ = auVar43._8_4_ * auVar28._8_4_;
+        auVar26._12_4_ = auVar43._12_4_ * auVar28._12_4_;
+        auVar43 = vshufps_avx(auVar13,auVar13,0xc9);
+        auVar40 = ZEXT1664(auVar43);
+        auVar30._0_4_ = auVar39._0_4_ * auVar43._0_4_;
+        auVar30._4_4_ = auVar39._4_4_ * auVar43._4_4_;
+        auVar30._8_4_ = auVar39._8_4_ * auVar43._8_4_;
+        auVar30._12_4_ = auVar39._12_4_ * auVar43._12_4_;
+        auVar39 = vsubps_avx(auVar30,auVar26);
+        auVar33._0_4_ = auVar39._0_4_ + auVar39._0_4_;
+        auVar33._4_4_ = auVar39._4_4_ + auVar39._4_4_;
+        auVar33._8_4_ = auVar39._8_4_ + auVar39._8_4_;
+        auVar33._12_4_ = auVar39._12_4_ + auVar39._12_4_;
+        auVar39 = vshufps_avx(auVar33,auVar33,0xd2);
+        auVar31._0_4_ = auVar39._0_4_ * auVar43._0_4_;
+        auVar31._4_4_ = auVar39._4_4_ * auVar43._4_4_;
+        auVar31._8_4_ = auVar39._8_4_ * auVar43._8_4_;
+        auVar31._12_4_ = auVar39._12_4_ * auVar43._12_4_;
+        auVar39 = vshufps_avx(auVar13,auVar13,0xff);
+        auVar41 = ZEXT1664(auVar39);
+        auVar43 = vshufps_avx(auVar33,auVar33,0xc9);
+        auVar27._0_4_ = auVar43._0_4_ * auVar28._0_4_;
+        auVar27._4_4_ = auVar43._4_4_ * auVar28._4_4_;
+        auVar27._8_4_ = auVar43._8_4_ * auVar28._8_4_;
+        auVar27._12_4_ = auVar43._12_4_ * auVar28._12_4_;
+        auVar43 = vsubps_avx(auVar31,auVar27);
+        fVar34 = auVar43._0_4_ + auVar39._0_4_ * auVar33._0_4_ + auVar35._0_4_;
+        fVar22 = auVar43._4_4_ + auVar39._4_4_ * auVar33._4_4_ + auVar35._4_4_;
+        fVar36 = auVar43._8_4_ + auVar39._8_4_ * auVar33._8_4_ + auVar35._8_4_;
+        fVar37 = auVar43._12_4_ + auVar39._12_4_ * auVar33._12_4_ + auVar35._12_4_;
         R_Mayhem_SplineDecompressQuat<base_vec4_t<short>_>
-                  (param_1,(uint)uVar1,fVar22,uVar14,local_168,local_158,(float4 *)&local_108);
-        pfVar18 = pfVar18 + 6;
-        local_138 = auVar30._0_4_;
-        fStack_134 = auVar30._4_4_;
-        fStack_130 = auVar30._8_4_;
-        fStack_12c = auVar30._12_4_;
-        auVar39._0_4_ = fVar35 + local_138;
-        auVar39._4_4_ = fVar23 + fStack_134;
-        auVar39._8_4_ = fVar37 + fStack_130;
-        auVar39._12_4_ = fVar38 + fStack_12c;
-        puVar21 = puVar21 + 1;
-        auVar44 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xff);
-        auVar40 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xd2);
-        auVar33._0_4_ = auVar40._0_4_ * auVar41._0_4_;
-        auVar33._4_4_ = auVar40._4_4_ * auVar41._4_4_;
-        auVar33._8_4_ = auVar40._8_4_ * auVar41._8_4_;
-        auVar33._12_4_ = auVar40._12_4_ * auVar41._12_4_;
+                  (mayhemAnim,(uint)uVar1,fVar21,tFrame,local_168,local_158,(float4 *)&local_108);
+        pfVar17 = pfVar17 + 6;
+        local_138 = auVar29._0_4_;
+        fStack_134 = auVar29._4_4_;
+        fStack_130 = auVar29._8_4_;
+        fStack_12c = auVar29._12_4_;
+        auVar38._0_4_ = fVar34 + local_138;
+        auVar38._4_4_ = fVar22 + fStack_134;
+        auVar38._8_4_ = fVar36 + fStack_130;
+        auVar38._12_4_ = fVar37 + fStack_12c;
+        puVar20 = puVar20 + 1;
+        auVar43 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xff);
+        auVar39 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xd2);
+        auVar32._0_4_ = auVar39._0_4_ * auVar40._0_4_;
+        auVar32._4_4_ = auVar39._4_4_ * auVar40._4_4_;
+        auVar32._8_4_ = auVar39._8_4_ * auVar40._8_4_;
+        auVar32._12_4_ = auVar39._12_4_ * auVar40._12_4_;
         local_168 = local_168 + uVar1;
-        auVar40 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xc9);
-        auVar29._0_4_ = auVar40._0_4_ * auVar45._0_4_;
-        auVar29._4_4_ = auVar40._4_4_ * auVar45._4_4_;
-        auVar29._8_4_ = auVar40._8_4_ * auVar45._8_4_;
-        auVar29._12_4_ = auVar40._12_4_ * auVar45._12_4_;
-        auVar29 = vsubps_avx(auVar33,auVar29);
-        auVar24._0_4_ = local_108.m128_f32[0] * auVar51._0_4_;
-        auVar24._4_4_ = local_108.m128_f32[1] * auVar51._4_4_;
-        auVar24._8_4_ = local_108.m128_f32[2] * auVar51._8_4_;
-        auVar24._12_4_ = local_108.m128_f32[3] * auVar51._12_4_;
-        auVar40 = vinsertps_avx(auVar24,auVar24,8);
-        auVar40 = vhaddps_avx(auVar40,auVar40);
-        auVar25._0_4_ = auVar44._0_4_ * auVar42._0_4_;
-        auVar25._4_4_ = auVar44._4_4_ * auVar42._4_4_;
-        auVar25._8_4_ = auVar44._8_4_ * auVar42._8_4_;
-        auVar25._12_4_ = auVar44._12_4_ * auVar42._12_4_;
-        puVar19 = puVar19 + uVar2;
+        auVar39 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xc9);
+        auVar28._0_4_ = auVar39._0_4_ * auVar44._0_4_;
+        auVar28._4_4_ = auVar39._4_4_ * auVar44._4_4_;
+        auVar28._8_4_ = auVar39._8_4_ * auVar44._8_4_;
+        auVar28._12_4_ = auVar39._12_4_ * auVar44._12_4_;
+        auVar28 = vsubps_avx(auVar32,auVar28);
+        auVar23._0_4_ = local_108.m128_f32[0] * auVar50._0_4_;
+        auVar23._4_4_ = local_108.m128_f32[1] * auVar50._4_4_;
+        auVar23._8_4_ = local_108.m128_f32[2] * auVar50._8_4_;
+        auVar23._12_4_ = local_108.m128_f32[3] * auVar50._12_4_;
+        auVar39 = vinsertps_avx(auVar23,auVar23,8);
+        auVar39 = vhaddps_avx(auVar39,auVar39);
+        auVar24._0_4_ = auVar43._0_4_ * auVar41._0_4_;
+        auVar24._4_4_ = auVar43._4_4_ * auVar41._4_4_;
+        auVar24._8_4_ = auVar43._8_4_ * auVar41._8_4_;
+        auVar24._12_4_ = auVar43._12_4_ * auVar41._12_4_;
+        puVar18 = puVar18 + uVar2;
         local_160 = local_160 + (ulonglong)uVar2 * 0x12;
-        auVar40 = vhaddps_avx(auVar40,auVar40);
-        auVar24 = vsubps_avx(auVar25,auVar40);
-        auVar26._0_4_ =
-             auVar29._0_4_ + auVar51._0_4_ * auVar44._0_4_ + local_108.m128_f32[0] * auVar42._0_4_;
-        auVar26._4_4_ =
-             auVar29._4_4_ + auVar51._4_4_ * auVar44._4_4_ + local_108.m128_f32[1] * auVar42._4_4_;
-        auVar26._8_4_ =
-             auVar29._8_4_ + auVar51._8_4_ * auVar44._8_4_ + local_108.m128_f32[2] * auVar42._8_4_;
-        auVar26._12_4_ =
-             auVar29._12_4_ +
-             auVar51._12_4_ * auVar44._12_4_ + local_108.m128_f32[3] * auVar42._12_4_;
-        auVar40 = vblendps_avx(auVar39,___xmm_40000000400000004000000040000000,8);
+        auVar39 = vhaddps_avx(auVar39,auVar39);
+        auVar23 = vsubps_avx(auVar24,auVar39);
+        auVar25._0_4_ =
+             auVar28._0_4_ + auVar50._0_4_ * auVar43._0_4_ + local_108.m128_f32[0] * auVar41._0_4_;
+        auVar25._4_4_ =
+             auVar28._4_4_ + auVar50._4_4_ * auVar43._4_4_ + local_108.m128_f32[1] * auVar41._4_4_;
+        auVar25._8_4_ =
+             auVar28._8_4_ + auVar50._8_4_ * auVar43._8_4_ + local_108.m128_f32[2] * auVar41._8_4_;
+        auVar25._12_4_ =
+             auVar28._12_4_ +
+             auVar50._12_4_ * auVar43._12_4_ + local_108.m128_f32[3] * auVar41._12_4_;
+        auVar39 = vblendps_avx(auVar38,___xmm_40000000400000004000000040000000,8);
         local_158 = local_158 + (ulonglong)uVar1 * 3;
         local_170 = local_170 + 1;
-        vVar7 = (vec4_t)vblendps_avx(auVar24,auVar26,7);
+        vVar7 = (vec4_t)vblendps_avx(auVar23,auVar25,7);
         local_150->quat = vVar7;
-        local_150->trans = (vec3_t)auVar40._0_12_;
-        local_150->transWeight = (float)auVar40._12_4_;
+        local_150->trans = (vec3_t)auVar39._0_12_;
+        local_150->transWeight = (float)auVar39._12_4_;
         local_150 = local_150 + 1;
-        fVar35 = 0.0;
-      } while (local_170 < param_1->numBones);
+        fVar34 = 0.0;
+      } while (local_170 < mayhemAnim->numBones);
     }
     return;
   }
@@ -801,7 +800,8 @@ R_Mayhem_ProcessSplineCompressedAnim<base_vec4_t<short>,unsigned_short_[3]>
 
 void __cdecl
 R_Mayhem_ProcessSplineCompressedAnim<base_vec4_t<short>,vec3_t>
-          (MayhemAnim *param_1,float param_2,DObjAnimMat *param_3,vec3_t *param_4,vec4_t *param_5)
+          (MayhemAnim *mayhemAnim,float t,DObjAnimMat *skel,vec3_t *placementPos,
+          vec4_t *placementQuat)
 
 {
   ushort uVar1;
@@ -809,13 +809,16 @@ R_Mayhem_ProcessSplineCompressedAnim<base_vec4_t<short>,vec3_t>
   MayhemAnimFramesSplineCompressed *pMVar3;
   ushort *puVar4;
   vec4_t vVar5;
-  ushort uVar6;
-  base_vec4_t<short> *pbVar7;
-  ushort *puVar8;
-  longlong lVar9;
-  ushort *puVar10;
-  float fVar11;
-  float fVar12;
+  ushort absFrame;
+  base_vec4_t<short> *quatKeys;
+  ushort *frameIndices;
+  longlong lVar6;
+  ushort *puVar7;
+  float fVar8;
+  float fVar9;
+  undefined1 auVar10 [16];
+  undefined1 auVar11 [16];
+  undefined1 auVar12 [16];
   undefined1 auVar13 [16];
   undefined1 auVar14 [16];
   undefined1 auVar15 [16];
@@ -823,20 +826,17 @@ R_Mayhem_ProcessSplineCompressedAnim<base_vec4_t<short>,vec3_t>
   undefined1 auVar17 [16];
   undefined1 auVar18 [16];
   undefined1 auVar19 [16];
-  undefined1 auVar20 [16];
-  undefined1 auVar21 [16];
-  undefined1 auVar22 [16];
-  float fVar23;
-  float fVar24;
-  float fVar25;
-  undefined1 auVar26 [16];
-  undefined1 auVar27 [16];
+  float fVar20;
+  float fVar21;
+  float fVar22;
+  undefined1 auVar23 [16];
+  undefined1 auVar24 [16];
+  undefined1 auVar25 [64];
+  undefined1 auVar26 [64];
+  undefined1 auVar27 [64];
   undefined1 auVar28 [64];
   undefined1 auVar29 [64];
   undefined1 auVar30 [64];
-  undefined1 auVar31 [64];
-  undefined1 auVar32 [64];
-  undefined1 auVar33 [64];
   undefined1 auStackY_198 [32];
   uint local_144;
   ushort *local_140;
@@ -847,145 +847,145 @@ R_Mayhem_ProcessSplineCompressedAnim<base_vec4_t<short>,vec3_t>
   ulonglong local_f8;
   
   local_f8 = __security_cookie ^ (ulonglong)auStackY_198;
-  fVar11 = param_2 * param_1->frequency;
-  fVar12 = 1.0;
-  fVar23 = 0.0;
-  if (param_1->isLooping == false) {
-    fVar11 = I_fclamp(fVar11,0.0,1.0);
+  fVar8 = t * mayhemAnim->frequency;
+  fVar9 = 1.0;
+  fVar20 = 0.0;
+  if (mayhemAnim->isLooping == false) {
+    fVar8 = I_fclamp(fVar8,0.0,1.0);
   }
   else {
-    fVar11 = fmodf(fVar11,1.0);
+    fVar8 = fmodf(fVar8,1.0);
   }
-  if ((fVar11 < fVar23) || (fVar12 < fVar11)) {
+  if ((fVar8 < fVar20) || (fVar9 < fVar8)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mayhem.cpp",0x14d,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( t ) && ( t ) <= ( 1.0f )",
                        "t not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  pMVar3 = (param_1->frames).splineCompressedFrames;
+  pMVar3 = (mayhemAnim->frames).splineCompressedFrames;
   local_140 = pMVar3->diskQuatFrames;
-  puVar8 = pMVar3->diskPosFrames;
-  puVar10 = pMVar3->numDiskPosFrames;
+  frameIndices = pMVar3->diskPosFrames;
+  puVar7 = pMVar3->numDiskPosFrames;
   puVar4 = pMVar3->numDiskQuatFrames;
-  pbVar7 = (base_vec4_t<short> *)pMVar3->diskQuat;
+  quatKeys = (base_vec4_t<short> *)pMVar3->diskQuat;
   local_138 = (vec3_t *)pMVar3->diskPos;
-  if (param_1->quantizeTrans != false) {
+  if (mayhemAnim->quantizeTrans != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mayhem.cpp",0x15e,
                        ASSERT_TYPE_ASSERT,"(!mayhemAnim->quantizeTrans)","%s");
   }
   local_128._0_12_ = ZEXT812(0);
   local_128.m128_f32[3] = 0.0;
-  if (((ulonglong)pbVar7 & 0xf) == 0) {
-    auVar33 = ZEXT1664(___xmm_40000000400000004000000040000000);
-    auVar29 = ZEXT1664((undefined1  [16])*param_5);
+  if (((ulonglong)quatKeys & 0xf) == 0) {
+    auVar30 = ZEXT1664(___xmm_40000000400000004000000040000000);
+    auVar26 = ZEXT1664((undefined1  [16])*placementQuat);
     local_128.m128_f32[3] = 0.0;
-    auVar27._4_8_ = local_128._4_8_;
-    auVar27._0_4_ = param_4->v[0];
-    auVar27._12_4_ = 0;
-    auVar27 = vinsertps_avx(auVar27,ZEXT416((uint)param_4->v[1]),0x10);
-    auVar27 = vinsertps_avx(auVar27,ZEXT416((uint)param_4->v[2]),0x20);
-    auVar28 = ZEXT1664(auVar27);
-    fVar12 = (float)roundf((float)param_1->numFrames * fVar11);
-    uVar6 = float_to_integral_cast<unsigned_short,float>(fVar12);
+    auVar24._4_8_ = local_128._4_8_;
+    auVar24._0_4_ = placementPos->v[0];
+    auVar24._12_4_ = 0;
+    auVar24 = vinsertps_avx(auVar24,ZEXT416((uint)placementPos->v[1]),0x10);
+    auVar24 = vinsertps_avx(auVar24,ZEXT416((uint)placementPos->v[2]),0x20);
+    auVar25 = ZEXT1664(auVar24);
+    fVar9 = (float)roundf((float)mayhemAnim->numFrames * fVar8);
+    absFrame = float_to_integral_cast<unsigned_short,float>(fVar9);
     local_144 = 0;
-    if (param_1->numBones != 0) {
-      lVar9 = (longlong)puVar4 - (longlong)puVar10;
-      auVar13 = auVar29._0_16_;
-      auVar27 = vshufps_avx(auVar13,auVar13,0xff);
-      auVar32 = ZEXT1664(auVar27);
-      auVar27 = vshufps_avx(auVar13,auVar13,0xd2);
-      auVar30 = ZEXT1664(auVar27);
-      auVar27 = vshufps_avx(auVar13,auVar13,0xc9);
-      auVar31 = ZEXT1664(auVar27);
+    if (mayhemAnim->numBones != 0) {
+      lVar6 = (longlong)puVar4 - (longlong)puVar7;
+      auVar10 = auVar26._0_16_;
+      auVar24 = vshufps_avx(auVar10,auVar10,0xff);
+      auVar29 = ZEXT1664(auVar24);
+      auVar24 = vshufps_avx(auVar10,auVar10,0xd2);
+      auVar27 = ZEXT1664(auVar24);
+      auVar24 = vshufps_avx(auVar10,auVar10,0xc9);
+      auVar28 = ZEXT1664(auVar24);
       do {
-        uVar1 = *puVar10;
-        uVar2 = *(ushort *)(lVar9 + (longlong)puVar10);
+        uVar1 = *puVar7;
+        uVar2 = *(ushort *)(lVar6 + (longlong)puVar7);
         R_Mayhem_SplineDecompressPos<vec3_t>
-                  (param_1,(uint)uVar1,fVar11,uVar6,(float4 *)&local_128,(float4 *)&local_128,puVar8
-                   ,local_138,(float4 *)&local_118);
-        auVar27 = vshufps_avx((undefined1  [16])local_118,(undefined1  [16])local_118,0xd2);
-        auVar19._0_4_ = auVar27._0_4_ * auVar31._0_4_;
-        auVar19._4_4_ = auVar27._4_4_ * auVar31._4_4_;
-        auVar19._8_4_ = auVar27._8_4_ * auVar31._8_4_;
-        auVar19._12_4_ = auVar27._12_4_ * auVar31._12_4_;
-        auVar27 = vshufps_avx((undefined1  [16])local_118,(undefined1  [16])local_118,0xc9);
-        auVar16._0_4_ = auVar27._0_4_ * auVar30._0_4_;
-        auVar16._4_4_ = auVar27._4_4_ * auVar30._4_4_;
-        auVar16._8_4_ = auVar27._8_4_ * auVar30._8_4_;
-        auVar16._12_4_ = auVar27._12_4_ * auVar30._12_4_;
-        auVar27 = vsubps_avx(auVar19,auVar16);
-        auVar22._0_4_ = auVar27._0_4_ + auVar27._0_4_;
-        auVar22._4_4_ = auVar27._4_4_ + auVar27._4_4_;
-        auVar22._8_4_ = auVar27._8_4_ + auVar27._8_4_;
-        auVar22._12_4_ = auVar27._12_4_ + auVar27._12_4_;
-        auVar27 = vshufps_avx(auVar22,auVar22,0xd2);
-        auVar13 = vshufps_avx(auVar22,auVar22,0xc9);
-        auVar17._0_4_ = auVar13._0_4_ * auVar30._0_4_;
-        auVar17._4_4_ = auVar13._4_4_ * auVar30._4_4_;
-        auVar17._8_4_ = auVar13._8_4_ * auVar30._8_4_;
-        auVar17._12_4_ = auVar13._12_4_ * auVar30._12_4_;
-        auVar20._0_4_ = auVar27._0_4_ * auVar31._0_4_;
-        auVar20._4_4_ = auVar27._4_4_ * auVar31._4_4_;
-        auVar20._8_4_ = auVar27._8_4_ * auVar31._8_4_;
-        auVar20._12_4_ = auVar27._12_4_ * auVar31._12_4_;
-        auVar27 = vsubps_avx(auVar20,auVar17);
-        fVar12 = auVar27._0_4_ + auVar32._0_4_ * auVar22._0_4_ + local_118.m128_f32[0];
-        fVar23 = auVar27._4_4_ + auVar32._4_4_ * auVar22._4_4_ + local_118.m128_f32[1];
-        fVar24 = auVar27._8_4_ + auVar32._8_4_ * auVar22._8_4_ + local_118.m128_f32[2];
-        fVar25 = auVar27._12_4_ + auVar32._12_4_ * auVar22._12_4_ + local_118.m128_f32[3];
+                  (mayhemAnim,(uint)uVar1,fVar8,absFrame,(float4 *)&local_128,(float4 *)&local_128,
+                   frameIndices,local_138,(float4 *)&local_118);
+        auVar24 = vshufps_avx((undefined1  [16])local_118,(undefined1  [16])local_118,0xd2);
+        auVar16._0_4_ = auVar24._0_4_ * auVar28._0_4_;
+        auVar16._4_4_ = auVar24._4_4_ * auVar28._4_4_;
+        auVar16._8_4_ = auVar24._8_4_ * auVar28._8_4_;
+        auVar16._12_4_ = auVar24._12_4_ * auVar28._12_4_;
+        auVar24 = vshufps_avx((undefined1  [16])local_118,(undefined1  [16])local_118,0xc9);
+        auVar13._0_4_ = auVar24._0_4_ * auVar27._0_4_;
+        auVar13._4_4_ = auVar24._4_4_ * auVar27._4_4_;
+        auVar13._8_4_ = auVar24._8_4_ * auVar27._8_4_;
+        auVar13._12_4_ = auVar24._12_4_ * auVar27._12_4_;
+        auVar24 = vsubps_avx(auVar16,auVar13);
+        auVar19._0_4_ = auVar24._0_4_ + auVar24._0_4_;
+        auVar19._4_4_ = auVar24._4_4_ + auVar24._4_4_;
+        auVar19._8_4_ = auVar24._8_4_ + auVar24._8_4_;
+        auVar19._12_4_ = auVar24._12_4_ + auVar24._12_4_;
+        auVar24 = vshufps_avx(auVar19,auVar19,0xd2);
+        auVar10 = vshufps_avx(auVar19,auVar19,0xc9);
+        auVar14._0_4_ = auVar10._0_4_ * auVar27._0_4_;
+        auVar14._4_4_ = auVar10._4_4_ * auVar27._4_4_;
+        auVar14._8_4_ = auVar10._8_4_ * auVar27._8_4_;
+        auVar14._12_4_ = auVar10._12_4_ * auVar27._12_4_;
+        auVar17._0_4_ = auVar24._0_4_ * auVar28._0_4_;
+        auVar17._4_4_ = auVar24._4_4_ * auVar28._4_4_;
+        auVar17._8_4_ = auVar24._8_4_ * auVar28._8_4_;
+        auVar17._12_4_ = auVar24._12_4_ * auVar28._12_4_;
+        auVar24 = vsubps_avx(auVar17,auVar14);
+        fVar9 = auVar24._0_4_ + auVar29._0_4_ * auVar19._0_4_ + local_118.m128_f32[0];
+        fVar20 = auVar24._4_4_ + auVar29._4_4_ * auVar19._4_4_ + local_118.m128_f32[1];
+        fVar21 = auVar24._8_4_ + auVar29._8_4_ * auVar19._8_4_ + local_118.m128_f32[2];
+        fVar22 = auVar24._12_4_ + auVar29._12_4_ * auVar19._12_4_ + local_118.m128_f32[3];
         R_Mayhem_SplineDecompressQuat<base_vec4_t<short>_>
-                  (param_1,(uint)uVar2,fVar11,uVar6,local_140,pbVar7,(float4 *)&local_108);
-        auVar27 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xd2);
-        auVar21._0_4_ = auVar27._0_4_ * auVar31._0_4_;
-        auVar21._4_4_ = auVar27._4_4_ * auVar31._4_4_;
-        auVar21._8_4_ = auVar27._8_4_ * auVar31._8_4_;
-        auVar21._12_4_ = auVar27._12_4_ * auVar31._12_4_;
-        auVar27 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xc9);
-        auVar18._0_4_ = auVar27._0_4_ * auVar30._0_4_;
-        auVar18._4_4_ = auVar27._4_4_ * auVar30._4_4_;
-        auVar18._8_4_ = auVar27._8_4_ * auVar30._8_4_;
-        auVar18._12_4_ = auVar27._12_4_ * auVar30._12_4_;
-        auVar16 = vsubps_avx(auVar21,auVar18);
+                  (mayhemAnim,(uint)uVar2,fVar8,absFrame,local_140,quatKeys,(float4 *)&local_108);
+        auVar24 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xd2);
+        auVar18._0_4_ = auVar24._0_4_ * auVar28._0_4_;
+        auVar18._4_4_ = auVar24._4_4_ * auVar28._4_4_;
+        auVar18._8_4_ = auVar24._8_4_ * auVar28._8_4_;
+        auVar18._12_4_ = auVar24._12_4_ * auVar28._12_4_;
+        auVar24 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xc9);
+        auVar15._0_4_ = auVar24._0_4_ * auVar27._0_4_;
+        auVar15._4_4_ = auVar24._4_4_ * auVar27._4_4_;
+        auVar15._8_4_ = auVar24._8_4_ * auVar27._8_4_;
+        auVar15._12_4_ = auVar24._12_4_ * auVar27._12_4_;
+        auVar13 = vsubps_avx(auVar18,auVar15);
         local_140 = local_140 + uVar2;
-        puVar8 = puVar8 + uVar1;
-        auVar13._0_4_ = local_108.m128_f32[0] * auVar29._0_4_;
-        auVar13._4_4_ = local_108.m128_f32[1] * auVar29._4_4_;
-        auVar13._8_4_ = local_108.m128_f32[2] * auVar29._8_4_;
-        auVar13._12_4_ = local_108.m128_f32[3] * auVar29._12_4_;
-        auVar27 = vinsertps_avx(auVar13,auVar13,8);
-        auVar27 = vhaddps_avx(auVar27,auVar27);
-        puVar10 = puVar10 + 1;
-        auVar26._0_4_ = auVar28._0_4_ + fVar12;
-        auVar26._4_4_ = auVar28._4_4_ + fVar23;
-        auVar26._8_4_ = auVar28._8_4_ + fVar24;
-        auVar26._12_4_ = auVar28._12_4_ + fVar25;
-        auVar13 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xff);
-        auVar14._0_4_ = auVar13._0_4_ * auVar32._0_4_;
-        auVar14._4_4_ = auVar13._4_4_ * auVar32._4_4_;
-        auVar14._8_4_ = auVar13._8_4_ * auVar32._8_4_;
-        auVar14._12_4_ = auVar13._12_4_ * auVar32._12_4_;
+        frameIndices = frameIndices + uVar1;
+        auVar10._0_4_ = local_108.m128_f32[0] * auVar26._0_4_;
+        auVar10._4_4_ = local_108.m128_f32[1] * auVar26._4_4_;
+        auVar10._8_4_ = local_108.m128_f32[2] * auVar26._8_4_;
+        auVar10._12_4_ = local_108.m128_f32[3] * auVar26._12_4_;
+        auVar24 = vinsertps_avx(auVar10,auVar10,8);
+        auVar24 = vhaddps_avx(auVar24,auVar24);
+        puVar7 = puVar7 + 1;
+        auVar23._0_4_ = auVar25._0_4_ + fVar9;
+        auVar23._4_4_ = auVar25._4_4_ + fVar20;
+        auVar23._8_4_ = auVar25._8_4_ + fVar21;
+        auVar23._12_4_ = auVar25._12_4_ + fVar22;
+        auVar10 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xff);
+        auVar11._0_4_ = auVar10._0_4_ * auVar29._0_4_;
+        auVar11._4_4_ = auVar10._4_4_ * auVar29._4_4_;
+        auVar11._8_4_ = auVar10._8_4_ * auVar29._8_4_;
+        auVar11._12_4_ = auVar10._12_4_ * auVar29._12_4_;
         local_138 = local_138 + (ulonglong)uVar1 * 3;
-        pbVar7 = pbVar7 + (ulonglong)uVar2 * 3;
+        quatKeys = quatKeys + (ulonglong)uVar2 * 3;
         local_144 = local_144 + 1;
-        auVar27 = vhaddps_avx(auVar27,auVar27);
-        auVar27 = vsubps_avx(auVar14,auVar27);
-        auVar15._0_4_ =
-             auVar16._0_4_ + auVar29._0_4_ * auVar13._0_4_ + local_108.m128_f32[0] * auVar32._0_4_;
-        auVar15._4_4_ =
-             auVar16._4_4_ + auVar29._4_4_ * auVar13._4_4_ + local_108.m128_f32[1] * auVar32._4_4_;
-        auVar15._8_4_ =
-             auVar16._8_4_ + auVar29._8_4_ * auVar13._8_4_ + local_108.m128_f32[2] * auVar32._8_4_;
-        auVar15._12_4_ =
-             auVar16._12_4_ +
-             auVar29._12_4_ * auVar13._12_4_ + local_108.m128_f32[3] * auVar32._12_4_;
-        vVar5 = (vec4_t)vblendps_avx(auVar27,auVar15,7);
-        param_3->quat = vVar5;
-        auVar27 = vblendps_avx(auVar26,auVar33._0_16_,8);
-        param_3->trans = (vec3_t)auVar27._0_12_;
-        param_3->transWeight = (float)auVar27._12_4_;
-        param_3 = param_3 + 1;
-      } while (local_144 < param_1->numBones);
+        auVar24 = vhaddps_avx(auVar24,auVar24);
+        auVar24 = vsubps_avx(auVar11,auVar24);
+        auVar12._0_4_ =
+             auVar13._0_4_ + auVar26._0_4_ * auVar10._0_4_ + local_108.m128_f32[0] * auVar29._0_4_;
+        auVar12._4_4_ =
+             auVar13._4_4_ + auVar26._4_4_ * auVar10._4_4_ + local_108.m128_f32[1] * auVar29._4_4_;
+        auVar12._8_4_ =
+             auVar13._8_4_ + auVar26._8_4_ * auVar10._8_4_ + local_108.m128_f32[2] * auVar29._8_4_;
+        auVar12._12_4_ =
+             auVar13._12_4_ +
+             auVar26._12_4_ * auVar10._12_4_ + local_108.m128_f32[3] * auVar29._12_4_;
+        vVar5 = (vec4_t)vblendps_avx(auVar24,auVar12,7);
+        skel->quat = vVar5;
+        auVar24 = vblendps_avx(auVar23,auVar30._0_16_,8);
+        skel->trans = (vec3_t)auVar24._0_12_;
+        skel->transWeight = (float)auVar24._12_4_;
+        skel = skel + 1;
+      } while (local_144 < mayhemAnim->numBones);
     }
     return;
   }
@@ -1005,7 +1005,8 @@ R_Mayhem_ProcessSplineCompressedAnim<base_vec4_t<short>,vec3_t>
 
 void __cdecl
 R_Mayhem_ProcessSplineCompressedAnim<float4,unsigned_short_[3]>
-          (MayhemAnim *param_1,float param_2,DObjAnimMat *param_3,vec3_t *param_4,vec4_t *param_5)
+          (MayhemAnim *mayhemAnim,float t,DObjAnimMat *skel,vec3_t *placementPos,
+          vec4_t *placementQuat)
 
 {
   ushort uVar1;
@@ -1021,16 +1022,17 @@ R_Mayhem_ProcessSplineCompressedAnim<float4,unsigned_short_[3]>
   float fVar11;
   float fVar12;
   undefined1 auVar13 [16];
+  ushort tFrame;
   ushort uVar14;
-  ushort uVar15;
+  ulonglong uVar15;
   ulonglong uVar16;
-  ulonglong uVar17;
-  float *pfVar18;
-  ushort *puVar19;
-  longlong lVar20;
-  ushort *puVar21;
+  float *pfVar17;
+  ushort *puVar18;
+  longlong lVar19;
+  ushort *puVar20;
+  float fVar21;
   float fVar22;
-  float fVar23;
+  undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
   undefined1 auVar26 [16];
@@ -1041,24 +1043,23 @@ R_Mayhem_ProcessSplineCompressedAnim<float4,unsigned_short_[3]>
   undefined1 auVar31 [16];
   undefined1 auVar32 [16];
   undefined1 auVar33 [16];
-  undefined1 auVar34 [16];
-  float fVar35;
+  float fVar34;
+  float fVar36;
+  undefined1 auVar35 [16];
   float fVar37;
-  undefined1 auVar36 [16];
-  float fVar38;
+  undefined1 auVar38 [16];
   undefined1 auVar39 [16];
-  undefined1 auVar40 [16];
+  undefined1 auVar40 [64];
   undefined1 auVar41 [64];
-  undefined1 auVar42 [64];
-  float fVar43;
+  float fVar42;
+  float fVar45;
   float fVar46;
+  undefined1 auVar43 [16];
   float fVar47;
-  undefined1 auVar44 [16];
-  float fVar48;
-  undefined1 auVar45 [64];
-  undefined1 auVar49 [64];
-  float fVar50;
-  undefined1 auVar51 [64];
+  undefined1 auVar44 [64];
+  undefined1 auVar48 [64];
+  float fVar49;
+  undefined1 auVar50 [64];
   undefined1 auStackY_1b8 [32];
   uint local_170;
   ushort *local_168;
@@ -1075,244 +1076,244 @@ R_Mayhem_ProcessSplineCompressedAnim<float4,unsigned_short_[3]>
   ulonglong local_f8;
   
   local_f8 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  fVar22 = param_2 * param_1->frequency;
-  auVar49 = ZEXT464(0x3f800000);
-  fVar35 = 0.0;
-  if (param_1->isLooping == false) {
-    fVar22 = I_fclamp(fVar22,0.0,1.0);
+  fVar21 = t * mayhemAnim->frequency;
+  auVar48 = ZEXT464(0x3f800000);
+  fVar34 = 0.0;
+  if (mayhemAnim->isLooping == false) {
+    fVar21 = I_fclamp(fVar21,0.0,1.0);
   }
   else {
-    fVar22 = fmodf(fVar22,1.0);
+    fVar21 = fmodf(fVar21,1.0);
   }
-  if ((fVar22 < fVar35) || (auVar49._0_4_ < fVar22)) {
+  if ((fVar21 < fVar34) || (auVar48._0_4_ < fVar21)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mayhem.cpp",0x14d,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( t ) && ( t ) <= ( 1.0f )",
                        "t not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  pMVar4 = (param_1->frames).splineCompressedFrames;
+  pMVar4 = (mayhemAnim->frames).splineCompressedFrames;
   local_168 = pMVar4->diskQuatFrames;
   local_160 = pMVar4->diskPos;
   local_158 = (float4 *)pMVar4->diskQuat;
-  puVar19 = pMVar4->diskPosFrames;
-  puVar21 = pMVar4->numDiskPosFrames;
+  puVar18 = pMVar4->diskPosFrames;
+  puVar20 = pMVar4->numDiskPosFrames;
   puVar5 = pMVar4->numDiskQuatFrames;
-  if (param_1->quantizeTrans == false) {
+  if (mayhemAnim->quantizeTrans == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mayhem.cpp",0x159,
                        ASSERT_TYPE_ASSERT,"(mayhemAnim->quantizeTrans)","%s");
   }
-  pMVar6 = ((param_1->frames).splineCompressedFrames)->transBounds;
+  pMVar6 = ((mayhemAnim->frames).splineCompressedFrames)->transBounds;
   if (((ulonglong)local_158 & 0xf) == 0) {
-    auVar13 = *(undefined1 (*) [16])param_5->v;
-    auVar30._4_8_ = local_138._4_8_;
-    auVar30._0_4_ = param_4->v[0];
-    auVar30._12_4_ = 0;
-    auVar30 = vinsertps_avx(auVar30,ZEXT416((uint)param_4->v[1]),0x10);
-    auVar30 = vinsertps_avx(auVar30,ZEXT416((uint)param_4->v[2]),0x20);
-    fVar23 = (float)roundf((float)param_1->numFrames * fVar22);
-    uVar14 = float_to_integral_cast<unsigned_short,float>(fVar23);
+    auVar13 = *(undefined1 (*) [16])placementQuat->v;
+    auVar29._4_8_ = local_138._4_8_;
+    auVar29._0_4_ = placementPos->v[0];
+    auVar29._12_4_ = 0;
+    auVar29 = vinsertps_avx(auVar29,ZEXT416((uint)placementPos->v[1]),0x10);
+    auVar29 = vinsertps_avx(auVar29,ZEXT416((uint)placementPos->v[2]),0x20);
+    fVar22 = (float)roundf((float)mayhemAnim->numFrames * fVar21);
+    tFrame = float_to_integral_cast<unsigned_short,float>(fVar22);
     local_170 = 0;
-    if (param_1->numBones != 0) {
-      pfVar18 = (pMVar6->size).v + 2;
-      lVar20 = (longlong)puVar5 - (longlong)puVar21;
-      local_150 = param_3;
+    if (mayhemAnim->numBones != 0) {
+      pfVar17 = (pMVar6->size).v + 2;
+      lVar19 = (longlong)puVar5 - (longlong)puVar20;
+      local_150 = skel;
       do {
-        uVar1 = *(ushort *)(lVar20 + (longlong)puVar21);
-        uVar2 = *puVar21;
-        auVar40._4_8_ = local_128._4_8_;
-        auVar40._0_4_ = pfVar18[-5];
-        auVar40._12_4_ = 0;
-        auVar40 = vinsertps_avx(auVar40,ZEXT416((uint)pfVar18[-4]),0x10);
-        local_128 = vinsertps_avx(auVar40,ZEXT416((uint)pfVar18[-3]),0x20);
-        auVar41 = ZEXT1664(local_128);
-        auVar44._4_8_ = local_118._4_8_;
-        auVar44._0_4_ = pfVar18[-2];
-        auVar44._12_4_ = 0;
-        auVar40 = vinsertps_avx(auVar44,ZEXT416((uint)pfVar18[-1]),0x10);
-        local_118 = vinsertps_avx(auVar40,ZEXT416((uint)*pfVar18),0x20);
-        auVar45 = ZEXT1664(local_118);
-        if ((fVar22 < fVar35) || (auVar49._0_4_ < fVar22)) {
+        uVar1 = *(ushort *)(lVar19 + (longlong)puVar20);
+        uVar2 = *puVar20;
+        auVar39._4_8_ = local_128._4_8_;
+        auVar39._0_4_ = pfVar17[-5];
+        auVar39._12_4_ = 0;
+        auVar39 = vinsertps_avx(auVar39,ZEXT416((uint)pfVar17[-4]),0x10);
+        local_128 = vinsertps_avx(auVar39,ZEXT416((uint)pfVar17[-3]),0x20);
+        auVar40 = ZEXT1664(local_128);
+        auVar43._4_8_ = local_118._4_8_;
+        auVar43._0_4_ = pfVar17[-2];
+        auVar43._12_4_ = 0;
+        auVar39 = vinsertps_avx(auVar43,ZEXT416((uint)pfVar17[-1]),0x10);
+        local_118 = vinsertps_avx(auVar39,ZEXT416((uint)*pfVar17),0x20);
+        auVar44 = ZEXT1664(local_118);
+        if ((fVar21 < fVar34) || (auVar48._0_4_ < fVar21)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mayhem.cpp",0xc6,
                              ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( t ) && ( t ) <= ( 1.0f )",
                              "t not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
         }
-        if ((uint)uVar14 == param_1->numFrames) {
-          uVar17 = (ulonglong)(uVar2 - 1);
-          auVar29 = auVar49._0_16_;
-          auVar40 = local_128;
-          auVar44 = local_118;
+        if ((uint)tFrame == mayhemAnim->numFrames) {
+          uVar16 = (ulonglong)(uVar2 - 1);
+          auVar28 = auVar48._0_16_;
+          auVar39 = local_128;
+          auVar43 = local_118;
         }
         else {
-          uVar15 = R_Mayhem_FindFrame(puVar19 + 1,puVar19 + (uVar2 - 1),uVar14);
-          auVar44 = auVar45._0_16_;
-          auVar40 = auVar41._0_16_;
-          uVar17 = (ulonglong)(ushort)(uVar15 + 1);
-          fVar23 = auVar49._0_4_ / (float)(param_1->numFrames - 1);
-          fVar35 = (float)puVar19[uVar17 - 1] * fVar23;
-          auVar29 = ZEXT416((uint)((fVar22 - fVar35) / ((float)puVar19[uVar17] * fVar23 - fVar35)));
+          uVar14 = R_Mayhem_FindFrame(puVar18 + 1,puVar18 + (uVar2 - 1),tFrame);
+          auVar43 = auVar44._0_16_;
+          auVar39 = auVar40._0_16_;
+          uVar16 = (ulonglong)(ushort)(uVar14 + 1);
+          fVar22 = auVar48._0_4_ / (float)(mayhemAnim->numFrames - 1);
+          fVar34 = (float)puVar18[uVar16 - 1] * fVar22;
+          auVar28 = ZEXT416((uint)((fVar21 - fVar34) / ((float)puVar18[uVar16] * fVar22 - fVar34)));
         }
-        fVar50 = auVar29._0_4_;
-        fVar12 = fVar50 * fVar50;
-        auVar24 = ZEXT416((uint)(auVar49._0_4_ - fVar50));
-        auVar24 = vshufps_avx(auVar24,auVar24,0);
-        fVar8 = auVar24._0_4_;
-        fVar9 = auVar24._4_4_;
-        fVar10 = auVar24._8_4_;
-        fVar11 = auVar24._12_4_;
-        uVar16 = uVar17 & 0xffff;
-        auVar24 = vlddqu_avx(*(undefined1 (*) [16])(local_160 + (uVar17 & 0xffff) * 0x12 + -0x12));
-        auVar24 = vpunpcklwd_avx(auVar24,(undefined1  [16])0x0);
-        auVar24 = vcvtdq2ps_avx(auVar24);
-        auVar25 = vinsertps_avx(auVar24,auVar24,8);
-        auVar24 = vlddqu_avx(*(undefined1 (*) [16])(local_160 + uVar16 * 0x12 + -0xc));
-        auVar24 = vpunpcklwd_avx(auVar24,(undefined1  [16])0x0);
-        auVar26 = vlddqu_avx(*(undefined1 (*) [16])(local_160 + uVar16 * 0x12 + -6));
-        auVar24 = vcvtdq2ps_avx(auVar24);
-        auVar36 = vpunpcklwd_avx(auVar26,(undefined1  [16])0x0);
-        auVar27 = vlddqu_avx(*(undefined1 (*) [16])(local_160 + uVar16 * 0x12));
-        auVar26 = vinsertps_avx(auVar24,auVar24,8);
-        auVar24 = vcvtdq2ps_avx(auVar36);
-        auVar36 = vpunpcklwd_avx(auVar27,(undefined1  [16])0x0);
-        auVar27 = vinsertps_avx(auVar24,auVar24,8);
-        auVar24 = vcvtdq2ps_avx(auVar36);
-        auVar24 = vinsertps_avx(auVar24,auVar24,8);
-        fVar43 = auVar44._0_4_;
-        fVar46 = auVar44._4_4_;
-        fVar47 = auVar44._8_4_;
-        fVar48 = auVar44._12_4_;
-        fVar35 = auVar40._0_4_;
-        fVar23 = auVar40._4_4_;
-        fVar37 = auVar40._8_4_;
-        fVar38 = auVar40._12_4_;
-        auVar40 = vshufps_avx(ZEXT416((uint)fVar12),ZEXT416((uint)fVar12),0);
-        auVar44 = vshufps_avx(ZEXT416((uint)(fVar12 * fVar50)),ZEXT416((uint)(fVar12 * fVar50)),0);
-        auVar29 = vshufps_avx(auVar29,auVar29,0);
-        auVar36._0_4_ =
-             (fVar43 * auVar27._0_4_ + fVar35) * 3.0 * auVar40._0_4_ * fVar8 +
-             (fVar43 * auVar24._0_4_ + fVar35) * auVar44._0_4_ +
-             (fVar43 * auVar26._0_4_ + fVar35) * 3.0 * auVar29._0_4_ * fVar8 * fVar8 +
-             (fVar43 * auVar25._0_4_ + fVar35) * fVar8 * fVar8 * fVar8;
-        auVar36._4_4_ =
-             (fVar46 * auVar27._4_4_ + fVar23) * 3.0 * auVar40._4_4_ * fVar9 +
-             (fVar46 * auVar24._4_4_ + fVar23) * auVar44._4_4_ +
-             (fVar46 * auVar26._4_4_ + fVar23) * 3.0 * auVar29._4_4_ * fVar9 * fVar9 +
-             (fVar46 * auVar25._4_4_ + fVar23) * fVar9 * fVar9 * fVar9;
-        auVar36._8_4_ =
-             (fVar47 * auVar27._8_4_ + fVar37) * 3.0 * auVar40._8_4_ * fVar10 +
-             (fVar47 * auVar24._8_4_ + fVar37) * auVar44._8_4_ +
-             (fVar47 * auVar26._8_4_ + fVar37) * 3.0 * auVar29._8_4_ * fVar10 * fVar10 +
-             (fVar47 * auVar25._8_4_ + fVar37) * fVar10 * fVar10 * fVar10;
-        auVar36._12_4_ =
-             (fVar48 * auVar27._12_4_ + fVar38) * 3.0 * auVar40._12_4_ * fVar11 +
-             (fVar48 * auVar24._12_4_ + fVar38) * auVar44._12_4_ +
-             (fVar48 * auVar26._12_4_ + fVar38) * 3.0 * auVar29._12_4_ * fVar11 * fVar11 +
-             (fVar48 * auVar25._12_4_ + fVar38) * fVar11 * fVar11 * fVar11;
-        if (((((uint)auVar36._0_4_ & 0x7f800000) == 0x7f800000) ||
-            (uVar3 = vextractps_avx(auVar36,1), (uVar3 & 0x7f800000) == 0x7f800000)) ||
-           (uVar3 = vextractps_avx(auVar36,2), (uVar3 & 0x7f800000) == 0x7f800000)) {
+        fVar49 = auVar28._0_4_;
+        fVar12 = fVar49 * fVar49;
+        auVar23 = ZEXT416((uint)(auVar48._0_4_ - fVar49));
+        auVar23 = vshufps_avx(auVar23,auVar23,0);
+        fVar8 = auVar23._0_4_;
+        fVar9 = auVar23._4_4_;
+        fVar10 = auVar23._8_4_;
+        fVar11 = auVar23._12_4_;
+        uVar15 = uVar16 & 0xffff;
+        auVar23 = vlddqu_avx(*(undefined1 (*) [16])(local_160 + (uVar16 & 0xffff) * 0x12 + -0x12));
+        auVar23 = vpunpcklwd_avx(auVar23,(undefined1  [16])0x0);
+        auVar23 = vcvtdq2ps_avx(auVar23);
+        auVar24 = vinsertps_avx(auVar23,auVar23,8);
+        auVar23 = vlddqu_avx(*(undefined1 (*) [16])(local_160 + uVar15 * 0x12 + -0xc));
+        auVar23 = vpunpcklwd_avx(auVar23,(undefined1  [16])0x0);
+        auVar25 = vlddqu_avx(*(undefined1 (*) [16])(local_160 + uVar15 * 0x12 + -6));
+        auVar23 = vcvtdq2ps_avx(auVar23);
+        auVar35 = vpunpcklwd_avx(auVar25,(undefined1  [16])0x0);
+        auVar26 = vlddqu_avx(*(undefined1 (*) [16])(local_160 + uVar15 * 0x12));
+        auVar25 = vinsertps_avx(auVar23,auVar23,8);
+        auVar23 = vcvtdq2ps_avx(auVar35);
+        auVar35 = vpunpcklwd_avx(auVar26,(undefined1  [16])0x0);
+        auVar26 = vinsertps_avx(auVar23,auVar23,8);
+        auVar23 = vcvtdq2ps_avx(auVar35);
+        auVar23 = vinsertps_avx(auVar23,auVar23,8);
+        fVar42 = auVar43._0_4_;
+        fVar45 = auVar43._4_4_;
+        fVar46 = auVar43._8_4_;
+        fVar47 = auVar43._12_4_;
+        fVar34 = auVar39._0_4_;
+        fVar22 = auVar39._4_4_;
+        fVar36 = auVar39._8_4_;
+        fVar37 = auVar39._12_4_;
+        auVar39 = vshufps_avx(ZEXT416((uint)fVar12),ZEXT416((uint)fVar12),0);
+        auVar43 = vshufps_avx(ZEXT416((uint)(fVar12 * fVar49)),ZEXT416((uint)(fVar12 * fVar49)),0);
+        auVar28 = vshufps_avx(auVar28,auVar28,0);
+        auVar35._0_4_ =
+             (fVar42 * auVar26._0_4_ + fVar34) * 3.0 * auVar39._0_4_ * fVar8 +
+             (fVar42 * auVar23._0_4_ + fVar34) * auVar43._0_4_ +
+             (fVar42 * auVar25._0_4_ + fVar34) * 3.0 * auVar28._0_4_ * fVar8 * fVar8 +
+             (fVar42 * auVar24._0_4_ + fVar34) * fVar8 * fVar8 * fVar8;
+        auVar35._4_4_ =
+             (fVar45 * auVar26._4_4_ + fVar22) * 3.0 * auVar39._4_4_ * fVar9 +
+             (fVar45 * auVar23._4_4_ + fVar22) * auVar43._4_4_ +
+             (fVar45 * auVar25._4_4_ + fVar22) * 3.0 * auVar28._4_4_ * fVar9 * fVar9 +
+             (fVar45 * auVar24._4_4_ + fVar22) * fVar9 * fVar9 * fVar9;
+        auVar35._8_4_ =
+             (fVar46 * auVar26._8_4_ + fVar36) * 3.0 * auVar39._8_4_ * fVar10 +
+             (fVar46 * auVar23._8_4_ + fVar36) * auVar43._8_4_ +
+             (fVar46 * auVar25._8_4_ + fVar36) * 3.0 * auVar28._8_4_ * fVar10 * fVar10 +
+             (fVar46 * auVar24._8_4_ + fVar36) * fVar10 * fVar10 * fVar10;
+        auVar35._12_4_ =
+             (fVar47 * auVar26._12_4_ + fVar37) * 3.0 * auVar39._12_4_ * fVar11 +
+             (fVar47 * auVar23._12_4_ + fVar37) * auVar43._12_4_ +
+             (fVar47 * auVar25._12_4_ + fVar37) * 3.0 * auVar28._12_4_ * fVar11 * fVar11 +
+             (fVar47 * auVar24._12_4_ + fVar37) * fVar11 * fVar11 * fVar11;
+        if (((((uint)auVar35._0_4_ & 0x7f800000) == 0x7f800000) ||
+            (uVar3 = vextractps_avx(auVar35,1), (uVar3 & 0x7f800000) == 0x7f800000)) ||
+           (uVar3 = vextractps_avx(auVar35,2), (uVar3 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mayhem.cpp",0xe4,
                              ASSERT_TYPE_SANITY,
                              "( !IS_NAN( ( *reinterpret_cast< vec3_t * >( posFrame ) )[0] ) && !IS_NAN( ( *reinterpret_cast< vec3_t * >( posFrame ) )[1] ) && !IS_NAN( ( *reinterpret_cast< vec3_t * >( posFrame ) )[2] ) )"
                              ,"%s");
         }
-        auVar51 = ZEXT1664(auVar13);
-        auVar40 = vshufps_avx(auVar36,auVar36,0xd2);
-        auVar44 = vshufps_avx(auVar36,auVar36,0xc9);
-        auVar29 = vshufps_avx(auVar13,auVar13,0xd2);
-        auVar45 = ZEXT1664(auVar29);
-        auVar27._0_4_ = auVar44._0_4_ * auVar29._0_4_;
-        auVar27._4_4_ = auVar44._4_4_ * auVar29._4_4_;
-        auVar27._8_4_ = auVar44._8_4_ * auVar29._8_4_;
-        auVar27._12_4_ = auVar44._12_4_ * auVar29._12_4_;
-        auVar44 = vshufps_avx(auVar13,auVar13,0xc9);
-        auVar41 = ZEXT1664(auVar44);
-        auVar31._0_4_ = auVar40._0_4_ * auVar44._0_4_;
-        auVar31._4_4_ = auVar40._4_4_ * auVar44._4_4_;
-        auVar31._8_4_ = auVar40._8_4_ * auVar44._8_4_;
-        auVar31._12_4_ = auVar40._12_4_ * auVar44._12_4_;
-        auVar40 = vsubps_avx(auVar31,auVar27);
-        auVar34._0_4_ = auVar40._0_4_ + auVar40._0_4_;
-        auVar34._4_4_ = auVar40._4_4_ + auVar40._4_4_;
-        auVar34._8_4_ = auVar40._8_4_ + auVar40._8_4_;
-        auVar34._12_4_ = auVar40._12_4_ + auVar40._12_4_;
-        auVar40 = vshufps_avx(auVar34,auVar34,0xd2);
-        auVar32._0_4_ = auVar40._0_4_ * auVar44._0_4_;
-        auVar32._4_4_ = auVar40._4_4_ * auVar44._4_4_;
-        auVar32._8_4_ = auVar40._8_4_ * auVar44._8_4_;
-        auVar32._12_4_ = auVar40._12_4_ * auVar44._12_4_;
-        auVar40 = vshufps_avx(auVar13,auVar13,0xff);
-        auVar42 = ZEXT1664(auVar40);
-        auVar44 = vshufps_avx(auVar34,auVar34,0xc9);
-        auVar28._0_4_ = auVar44._0_4_ * auVar29._0_4_;
-        auVar28._4_4_ = auVar44._4_4_ * auVar29._4_4_;
-        auVar28._8_4_ = auVar44._8_4_ * auVar29._8_4_;
-        auVar28._12_4_ = auVar44._12_4_ * auVar29._12_4_;
-        auVar44 = vsubps_avx(auVar32,auVar28);
-        fVar35 = auVar44._0_4_ + auVar40._0_4_ * auVar34._0_4_ + auVar36._0_4_;
-        fVar23 = auVar44._4_4_ + auVar40._4_4_ * auVar34._4_4_ + auVar36._4_4_;
-        fVar37 = auVar44._8_4_ + auVar40._8_4_ * auVar34._8_4_ + auVar36._8_4_;
-        fVar38 = auVar44._12_4_ + auVar40._12_4_ * auVar34._12_4_ + auVar36._12_4_;
+        auVar50 = ZEXT1664(auVar13);
+        auVar39 = vshufps_avx(auVar35,auVar35,0xd2);
+        auVar43 = vshufps_avx(auVar35,auVar35,0xc9);
+        auVar28 = vshufps_avx(auVar13,auVar13,0xd2);
+        auVar44 = ZEXT1664(auVar28);
+        auVar26._0_4_ = auVar43._0_4_ * auVar28._0_4_;
+        auVar26._4_4_ = auVar43._4_4_ * auVar28._4_4_;
+        auVar26._8_4_ = auVar43._8_4_ * auVar28._8_4_;
+        auVar26._12_4_ = auVar43._12_4_ * auVar28._12_4_;
+        auVar43 = vshufps_avx(auVar13,auVar13,0xc9);
+        auVar40 = ZEXT1664(auVar43);
+        auVar30._0_4_ = auVar39._0_4_ * auVar43._0_4_;
+        auVar30._4_4_ = auVar39._4_4_ * auVar43._4_4_;
+        auVar30._8_4_ = auVar39._8_4_ * auVar43._8_4_;
+        auVar30._12_4_ = auVar39._12_4_ * auVar43._12_4_;
+        auVar39 = vsubps_avx(auVar30,auVar26);
+        auVar33._0_4_ = auVar39._0_4_ + auVar39._0_4_;
+        auVar33._4_4_ = auVar39._4_4_ + auVar39._4_4_;
+        auVar33._8_4_ = auVar39._8_4_ + auVar39._8_4_;
+        auVar33._12_4_ = auVar39._12_4_ + auVar39._12_4_;
+        auVar39 = vshufps_avx(auVar33,auVar33,0xd2);
+        auVar31._0_4_ = auVar39._0_4_ * auVar43._0_4_;
+        auVar31._4_4_ = auVar39._4_4_ * auVar43._4_4_;
+        auVar31._8_4_ = auVar39._8_4_ * auVar43._8_4_;
+        auVar31._12_4_ = auVar39._12_4_ * auVar43._12_4_;
+        auVar39 = vshufps_avx(auVar13,auVar13,0xff);
+        auVar41 = ZEXT1664(auVar39);
+        auVar43 = vshufps_avx(auVar33,auVar33,0xc9);
+        auVar27._0_4_ = auVar43._0_4_ * auVar28._0_4_;
+        auVar27._4_4_ = auVar43._4_4_ * auVar28._4_4_;
+        auVar27._8_4_ = auVar43._8_4_ * auVar28._8_4_;
+        auVar27._12_4_ = auVar43._12_4_ * auVar28._12_4_;
+        auVar43 = vsubps_avx(auVar31,auVar27);
+        fVar34 = auVar43._0_4_ + auVar39._0_4_ * auVar33._0_4_ + auVar35._0_4_;
+        fVar22 = auVar43._4_4_ + auVar39._4_4_ * auVar33._4_4_ + auVar35._4_4_;
+        fVar36 = auVar43._8_4_ + auVar39._8_4_ * auVar33._8_4_ + auVar35._8_4_;
+        fVar37 = auVar43._12_4_ + auVar39._12_4_ * auVar33._12_4_ + auVar35._12_4_;
         R_Mayhem_SplineDecompressQuat<float4>
-                  (param_1,(uint)uVar1,fVar22,uVar14,local_168,local_158,(float4 *)&local_108);
-        pfVar18 = pfVar18 + 6;
-        local_138 = auVar30._0_4_;
-        fStack_134 = auVar30._4_4_;
-        fStack_130 = auVar30._8_4_;
-        fStack_12c = auVar30._12_4_;
-        auVar39._0_4_ = fVar35 + local_138;
-        auVar39._4_4_ = fVar23 + fStack_134;
-        auVar39._8_4_ = fVar37 + fStack_130;
-        auVar39._12_4_ = fVar38 + fStack_12c;
-        puVar21 = puVar21 + 1;
-        auVar44 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xff);
-        auVar40 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xd2);
-        auVar33._0_4_ = auVar40._0_4_ * auVar41._0_4_;
-        auVar33._4_4_ = auVar40._4_4_ * auVar41._4_4_;
-        auVar33._8_4_ = auVar40._8_4_ * auVar41._8_4_;
-        auVar33._12_4_ = auVar40._12_4_ * auVar41._12_4_;
+                  (mayhemAnim,(uint)uVar1,fVar21,tFrame,local_168,local_158,(float4 *)&local_108);
+        pfVar17 = pfVar17 + 6;
+        local_138 = auVar29._0_4_;
+        fStack_134 = auVar29._4_4_;
+        fStack_130 = auVar29._8_4_;
+        fStack_12c = auVar29._12_4_;
+        auVar38._0_4_ = fVar34 + local_138;
+        auVar38._4_4_ = fVar22 + fStack_134;
+        auVar38._8_4_ = fVar36 + fStack_130;
+        auVar38._12_4_ = fVar37 + fStack_12c;
+        puVar20 = puVar20 + 1;
+        auVar43 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xff);
+        auVar39 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xd2);
+        auVar32._0_4_ = auVar39._0_4_ * auVar40._0_4_;
+        auVar32._4_4_ = auVar39._4_4_ * auVar40._4_4_;
+        auVar32._8_4_ = auVar39._8_4_ * auVar40._8_4_;
+        auVar32._12_4_ = auVar39._12_4_ * auVar40._12_4_;
         local_168 = local_168 + uVar1;
-        auVar40 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xc9);
-        auVar29._0_4_ = auVar40._0_4_ * auVar45._0_4_;
-        auVar29._4_4_ = auVar40._4_4_ * auVar45._4_4_;
-        auVar29._8_4_ = auVar40._8_4_ * auVar45._8_4_;
-        auVar29._12_4_ = auVar40._12_4_ * auVar45._12_4_;
-        auVar29 = vsubps_avx(auVar33,auVar29);
-        puVar19 = puVar19 + uVar2;
-        auVar24._0_4_ = local_108.m128_f32[0] * auVar51._0_4_;
-        auVar24._4_4_ = local_108.m128_f32[1] * auVar51._4_4_;
-        auVar24._8_4_ = local_108.m128_f32[2] * auVar51._8_4_;
-        auVar24._12_4_ = local_108.m128_f32[3] * auVar51._12_4_;
-        auVar40 = vinsertps_avx(auVar24,auVar24,8);
-        auVar40 = vhaddps_avx(auVar40,auVar40);
-        auVar25._0_4_ = auVar44._0_4_ * auVar42._0_4_;
-        auVar25._4_4_ = auVar44._4_4_ * auVar42._4_4_;
-        auVar25._8_4_ = auVar44._8_4_ * auVar42._8_4_;
-        auVar25._12_4_ = auVar44._12_4_ * auVar42._12_4_;
+        auVar39 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xc9);
+        auVar28._0_4_ = auVar39._0_4_ * auVar44._0_4_;
+        auVar28._4_4_ = auVar39._4_4_ * auVar44._4_4_;
+        auVar28._8_4_ = auVar39._8_4_ * auVar44._8_4_;
+        auVar28._12_4_ = auVar39._12_4_ * auVar44._12_4_;
+        auVar28 = vsubps_avx(auVar32,auVar28);
+        puVar18 = puVar18 + uVar2;
+        auVar23._0_4_ = local_108.m128_f32[0] * auVar50._0_4_;
+        auVar23._4_4_ = local_108.m128_f32[1] * auVar50._4_4_;
+        auVar23._8_4_ = local_108.m128_f32[2] * auVar50._8_4_;
+        auVar23._12_4_ = local_108.m128_f32[3] * auVar50._12_4_;
+        auVar39 = vinsertps_avx(auVar23,auVar23,8);
+        auVar39 = vhaddps_avx(auVar39,auVar39);
+        auVar24._0_4_ = auVar43._0_4_ * auVar41._0_4_;
+        auVar24._4_4_ = auVar43._4_4_ * auVar41._4_4_;
+        auVar24._8_4_ = auVar43._8_4_ * auVar41._8_4_;
+        auVar24._12_4_ = auVar43._12_4_ * auVar41._12_4_;
         local_160 = local_160 + (ulonglong)uVar2 * 0x12;
         local_170 = local_170 + 1;
-        auVar40 = vhaddps_avx(auVar40,auVar40);
-        auVar24 = vsubps_avx(auVar25,auVar40);
-        auVar26._0_4_ =
-             auVar29._0_4_ + auVar51._0_4_ * auVar44._0_4_ + local_108.m128_f32[0] * auVar42._0_4_;
-        auVar26._4_4_ =
-             auVar29._4_4_ + auVar51._4_4_ * auVar44._4_4_ + local_108.m128_f32[1] * auVar42._4_4_;
-        auVar26._8_4_ =
-             auVar29._8_4_ + auVar51._8_4_ * auVar44._8_4_ + local_108.m128_f32[2] * auVar42._8_4_;
-        auVar26._12_4_ =
-             auVar29._12_4_ +
-             auVar51._12_4_ * auVar44._12_4_ + local_108.m128_f32[3] * auVar42._12_4_;
-        auVar40 = vblendps_avx(auVar39,___xmm_40000000400000004000000040000000,8);
-        vVar7 = (vec4_t)vblendps_avx(auVar24,auVar26,7);
+        auVar39 = vhaddps_avx(auVar39,auVar39);
+        auVar23 = vsubps_avx(auVar24,auVar39);
+        auVar25._0_4_ =
+             auVar28._0_4_ + auVar50._0_4_ * auVar43._0_4_ + local_108.m128_f32[0] * auVar41._0_4_;
+        auVar25._4_4_ =
+             auVar28._4_4_ + auVar50._4_4_ * auVar43._4_4_ + local_108.m128_f32[1] * auVar41._4_4_;
+        auVar25._8_4_ =
+             auVar28._8_4_ + auVar50._8_4_ * auVar43._8_4_ + local_108.m128_f32[2] * auVar41._8_4_;
+        auVar25._12_4_ =
+             auVar28._12_4_ +
+             auVar50._12_4_ * auVar43._12_4_ + local_108.m128_f32[3] * auVar41._12_4_;
+        auVar39 = vblendps_avx(auVar38,___xmm_40000000400000004000000040000000,8);
+        vVar7 = (vec4_t)vblendps_avx(auVar23,auVar25,7);
         local_150->quat = vVar7;
-        local_150->trans = (vec3_t)auVar40._0_12_;
-        local_150->transWeight = (float)auVar40._12_4_;
+        local_150->trans = (vec3_t)auVar39._0_12_;
+        local_150->transWeight = (float)auVar39._12_4_;
         local_150 = local_150 + 1;
         local_158 = local_158 + (ulonglong)uVar1 * 3;
-        fVar35 = 0.0;
-      } while (local_170 < param_1->numBones);
+        fVar34 = 0.0;
+      } while (local_170 < mayhemAnim->numBones);
     }
     return;
   }
@@ -1332,7 +1333,8 @@ R_Mayhem_ProcessSplineCompressedAnim<float4,unsigned_short_[3]>
 
 void __cdecl
 R_Mayhem_ProcessSplineCompressedAnim<float4,vec3_t>
-          (MayhemAnim *param_1,float param_2,DObjAnimMat *param_3,vec3_t *param_4,vec4_t *param_5)
+          (MayhemAnim *mayhemAnim,float t,DObjAnimMat *skel,vec3_t *placementPos,
+          vec4_t *placementQuat)
 
 {
   ushort uVar1;
@@ -1340,13 +1342,16 @@ R_Mayhem_ProcessSplineCompressedAnim<float4,vec3_t>
   MayhemAnimFramesSplineCompressed *pMVar3;
   ushort *puVar4;
   vec4_t vVar5;
-  ushort uVar6;
-  float4 *pfVar7;
-  ushort *puVar8;
-  longlong lVar9;
-  ushort *puVar10;
-  float fVar11;
-  float fVar12;
+  ushort absFrame;
+  float4 *quatKeys;
+  ushort *frameIndices;
+  longlong lVar6;
+  ushort *puVar7;
+  float fVar8;
+  float fVar9;
+  undefined1 auVar10 [16];
+  undefined1 auVar11 [16];
+  undefined1 auVar12 [16];
   undefined1 auVar13 [16];
   undefined1 auVar14 [16];
   undefined1 auVar15 [16];
@@ -1354,20 +1359,17 @@ R_Mayhem_ProcessSplineCompressedAnim<float4,vec3_t>
   undefined1 auVar17 [16];
   undefined1 auVar18 [16];
   undefined1 auVar19 [16];
-  undefined1 auVar20 [16];
-  undefined1 auVar21 [16];
-  undefined1 auVar22 [16];
-  float fVar23;
-  float fVar24;
-  float fVar25;
-  undefined1 auVar26 [16];
-  undefined1 auVar27 [16];
+  float fVar20;
+  float fVar21;
+  float fVar22;
+  undefined1 auVar23 [16];
+  undefined1 auVar24 [16];
+  undefined1 auVar25 [64];
+  undefined1 auVar26 [64];
+  undefined1 auVar27 [64];
   undefined1 auVar28 [64];
   undefined1 auVar29 [64];
   undefined1 auVar30 [64];
-  undefined1 auVar31 [64];
-  undefined1 auVar32 [64];
-  undefined1 auVar33 [64];
   undefined1 auStackY_198 [32];
   uint local_144;
   ushort *local_140;
@@ -1378,145 +1380,145 @@ R_Mayhem_ProcessSplineCompressedAnim<float4,vec3_t>
   ulonglong local_f8;
   
   local_f8 = __security_cookie ^ (ulonglong)auStackY_198;
-  fVar11 = param_2 * param_1->frequency;
-  fVar12 = 1.0;
-  fVar23 = 0.0;
-  if (param_1->isLooping == false) {
-    fVar11 = I_fclamp(fVar11,0.0,1.0);
+  fVar8 = t * mayhemAnim->frequency;
+  fVar9 = 1.0;
+  fVar20 = 0.0;
+  if (mayhemAnim->isLooping == false) {
+    fVar8 = I_fclamp(fVar8,0.0,1.0);
   }
   else {
-    fVar11 = fmodf(fVar11,1.0);
+    fVar8 = fmodf(fVar8,1.0);
   }
-  if ((fVar11 < fVar23) || (fVar12 < fVar11)) {
+  if ((fVar8 < fVar20) || (fVar9 < fVar8)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mayhem.cpp",0x14d,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( t ) && ( t ) <= ( 1.0f )",
                        "t not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  pMVar3 = (param_1->frames).splineCompressedFrames;
+  pMVar3 = (mayhemAnim->frames).splineCompressedFrames;
   local_140 = pMVar3->diskQuatFrames;
-  puVar8 = pMVar3->diskPosFrames;
-  puVar10 = pMVar3->numDiskPosFrames;
+  frameIndices = pMVar3->diskPosFrames;
+  puVar7 = pMVar3->numDiskPosFrames;
   puVar4 = pMVar3->numDiskQuatFrames;
-  pfVar7 = (float4 *)pMVar3->diskQuat;
+  quatKeys = (float4 *)pMVar3->diskQuat;
   local_138 = (vec3_t *)pMVar3->diskPos;
-  if (param_1->quantizeTrans != false) {
+  if (mayhemAnim->quantizeTrans != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mayhem.cpp",0x15e,
                        ASSERT_TYPE_ASSERT,"(!mayhemAnim->quantizeTrans)","%s");
   }
   local_128._0_12_ = ZEXT812(0);
   local_128.m128_f32[3] = 0.0;
-  if (((ulonglong)pfVar7 & 0xf) == 0) {
-    auVar33 = ZEXT1664(___xmm_40000000400000004000000040000000);
-    auVar29 = ZEXT1664((undefined1  [16])*param_5);
+  if (((ulonglong)quatKeys & 0xf) == 0) {
+    auVar30 = ZEXT1664(___xmm_40000000400000004000000040000000);
+    auVar26 = ZEXT1664((undefined1  [16])*placementQuat);
     local_128.m128_f32[3] = 0.0;
-    auVar27._4_8_ = local_128._4_8_;
-    auVar27._0_4_ = param_4->v[0];
-    auVar27._12_4_ = 0;
-    auVar27 = vinsertps_avx(auVar27,ZEXT416((uint)param_4->v[1]),0x10);
-    auVar27 = vinsertps_avx(auVar27,ZEXT416((uint)param_4->v[2]),0x20);
-    auVar28 = ZEXT1664(auVar27);
-    fVar12 = (float)roundf((float)param_1->numFrames * fVar11);
-    uVar6 = float_to_integral_cast<unsigned_short,float>(fVar12);
+    auVar24._4_8_ = local_128._4_8_;
+    auVar24._0_4_ = placementPos->v[0];
+    auVar24._12_4_ = 0;
+    auVar24 = vinsertps_avx(auVar24,ZEXT416((uint)placementPos->v[1]),0x10);
+    auVar24 = vinsertps_avx(auVar24,ZEXT416((uint)placementPos->v[2]),0x20);
+    auVar25 = ZEXT1664(auVar24);
+    fVar9 = (float)roundf((float)mayhemAnim->numFrames * fVar8);
+    absFrame = float_to_integral_cast<unsigned_short,float>(fVar9);
     local_144 = 0;
-    if (param_1->numBones != 0) {
-      lVar9 = (longlong)puVar4 - (longlong)puVar10;
-      auVar13 = auVar29._0_16_;
-      auVar27 = vshufps_avx(auVar13,auVar13,0xff);
-      auVar32 = ZEXT1664(auVar27);
-      auVar27 = vshufps_avx(auVar13,auVar13,0xd2);
-      auVar30 = ZEXT1664(auVar27);
-      auVar27 = vshufps_avx(auVar13,auVar13,0xc9);
-      auVar31 = ZEXT1664(auVar27);
+    if (mayhemAnim->numBones != 0) {
+      lVar6 = (longlong)puVar4 - (longlong)puVar7;
+      auVar10 = auVar26._0_16_;
+      auVar24 = vshufps_avx(auVar10,auVar10,0xff);
+      auVar29 = ZEXT1664(auVar24);
+      auVar24 = vshufps_avx(auVar10,auVar10,0xd2);
+      auVar27 = ZEXT1664(auVar24);
+      auVar24 = vshufps_avx(auVar10,auVar10,0xc9);
+      auVar28 = ZEXT1664(auVar24);
       do {
-        uVar1 = *puVar10;
-        uVar2 = *(ushort *)(lVar9 + (longlong)puVar10);
+        uVar1 = *puVar7;
+        uVar2 = *(ushort *)(lVar6 + (longlong)puVar7);
         R_Mayhem_SplineDecompressPos<vec3_t>
-                  (param_1,(uint)uVar1,fVar11,uVar6,(float4 *)&local_128,(float4 *)&local_128,puVar8
-                   ,local_138,(float4 *)&local_118);
-        auVar27 = vshufps_avx((undefined1  [16])local_118,(undefined1  [16])local_118,0xd2);
-        auVar19._0_4_ = auVar27._0_4_ * auVar31._0_4_;
-        auVar19._4_4_ = auVar27._4_4_ * auVar31._4_4_;
-        auVar19._8_4_ = auVar27._8_4_ * auVar31._8_4_;
-        auVar19._12_4_ = auVar27._12_4_ * auVar31._12_4_;
-        auVar27 = vshufps_avx((undefined1  [16])local_118,(undefined1  [16])local_118,0xc9);
-        auVar16._0_4_ = auVar27._0_4_ * auVar30._0_4_;
-        auVar16._4_4_ = auVar27._4_4_ * auVar30._4_4_;
-        auVar16._8_4_ = auVar27._8_4_ * auVar30._8_4_;
-        auVar16._12_4_ = auVar27._12_4_ * auVar30._12_4_;
-        auVar27 = vsubps_avx(auVar19,auVar16);
-        auVar22._0_4_ = auVar27._0_4_ + auVar27._0_4_;
-        auVar22._4_4_ = auVar27._4_4_ + auVar27._4_4_;
-        auVar22._8_4_ = auVar27._8_4_ + auVar27._8_4_;
-        auVar22._12_4_ = auVar27._12_4_ + auVar27._12_4_;
-        auVar27 = vshufps_avx(auVar22,auVar22,0xd2);
-        auVar13 = vshufps_avx(auVar22,auVar22,0xc9);
-        auVar17._0_4_ = auVar13._0_4_ * auVar30._0_4_;
-        auVar17._4_4_ = auVar13._4_4_ * auVar30._4_4_;
-        auVar17._8_4_ = auVar13._8_4_ * auVar30._8_4_;
-        auVar17._12_4_ = auVar13._12_4_ * auVar30._12_4_;
-        auVar20._0_4_ = auVar27._0_4_ * auVar31._0_4_;
-        auVar20._4_4_ = auVar27._4_4_ * auVar31._4_4_;
-        auVar20._8_4_ = auVar27._8_4_ * auVar31._8_4_;
-        auVar20._12_4_ = auVar27._12_4_ * auVar31._12_4_;
-        auVar27 = vsubps_avx(auVar20,auVar17);
-        fVar12 = auVar27._0_4_ + auVar32._0_4_ * auVar22._0_4_ + local_118.m128_f32[0];
-        fVar23 = auVar27._4_4_ + auVar32._4_4_ * auVar22._4_4_ + local_118.m128_f32[1];
-        fVar24 = auVar27._8_4_ + auVar32._8_4_ * auVar22._8_4_ + local_118.m128_f32[2];
-        fVar25 = auVar27._12_4_ + auVar32._12_4_ * auVar22._12_4_ + local_118.m128_f32[3];
+                  (mayhemAnim,(uint)uVar1,fVar8,absFrame,(float4 *)&local_128,(float4 *)&local_128,
+                   frameIndices,local_138,(float4 *)&local_118);
+        auVar24 = vshufps_avx((undefined1  [16])local_118,(undefined1  [16])local_118,0xd2);
+        auVar16._0_4_ = auVar24._0_4_ * auVar28._0_4_;
+        auVar16._4_4_ = auVar24._4_4_ * auVar28._4_4_;
+        auVar16._8_4_ = auVar24._8_4_ * auVar28._8_4_;
+        auVar16._12_4_ = auVar24._12_4_ * auVar28._12_4_;
+        auVar24 = vshufps_avx((undefined1  [16])local_118,(undefined1  [16])local_118,0xc9);
+        auVar13._0_4_ = auVar24._0_4_ * auVar27._0_4_;
+        auVar13._4_4_ = auVar24._4_4_ * auVar27._4_4_;
+        auVar13._8_4_ = auVar24._8_4_ * auVar27._8_4_;
+        auVar13._12_4_ = auVar24._12_4_ * auVar27._12_4_;
+        auVar24 = vsubps_avx(auVar16,auVar13);
+        auVar19._0_4_ = auVar24._0_4_ + auVar24._0_4_;
+        auVar19._4_4_ = auVar24._4_4_ + auVar24._4_4_;
+        auVar19._8_4_ = auVar24._8_4_ + auVar24._8_4_;
+        auVar19._12_4_ = auVar24._12_4_ + auVar24._12_4_;
+        auVar24 = vshufps_avx(auVar19,auVar19,0xd2);
+        auVar10 = vshufps_avx(auVar19,auVar19,0xc9);
+        auVar14._0_4_ = auVar10._0_4_ * auVar27._0_4_;
+        auVar14._4_4_ = auVar10._4_4_ * auVar27._4_4_;
+        auVar14._8_4_ = auVar10._8_4_ * auVar27._8_4_;
+        auVar14._12_4_ = auVar10._12_4_ * auVar27._12_4_;
+        auVar17._0_4_ = auVar24._0_4_ * auVar28._0_4_;
+        auVar17._4_4_ = auVar24._4_4_ * auVar28._4_4_;
+        auVar17._8_4_ = auVar24._8_4_ * auVar28._8_4_;
+        auVar17._12_4_ = auVar24._12_4_ * auVar28._12_4_;
+        auVar24 = vsubps_avx(auVar17,auVar14);
+        fVar9 = auVar24._0_4_ + auVar29._0_4_ * auVar19._0_4_ + local_118.m128_f32[0];
+        fVar20 = auVar24._4_4_ + auVar29._4_4_ * auVar19._4_4_ + local_118.m128_f32[1];
+        fVar21 = auVar24._8_4_ + auVar29._8_4_ * auVar19._8_4_ + local_118.m128_f32[2];
+        fVar22 = auVar24._12_4_ + auVar29._12_4_ * auVar19._12_4_ + local_118.m128_f32[3];
         R_Mayhem_SplineDecompressQuat<float4>
-                  (param_1,(uint)uVar2,fVar11,uVar6,local_140,pfVar7,(float4 *)&local_108);
-        auVar27 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xd2);
-        auVar21._0_4_ = auVar27._0_4_ * auVar31._0_4_;
-        auVar21._4_4_ = auVar27._4_4_ * auVar31._4_4_;
-        auVar21._8_4_ = auVar27._8_4_ * auVar31._8_4_;
-        auVar21._12_4_ = auVar27._12_4_ * auVar31._12_4_;
-        auVar27 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xc9);
-        auVar18._0_4_ = auVar27._0_4_ * auVar30._0_4_;
-        auVar18._4_4_ = auVar27._4_4_ * auVar30._4_4_;
-        auVar18._8_4_ = auVar27._8_4_ * auVar30._8_4_;
-        auVar18._12_4_ = auVar27._12_4_ * auVar30._12_4_;
-        auVar16 = vsubps_avx(auVar21,auVar18);
+                  (mayhemAnim,(uint)uVar2,fVar8,absFrame,local_140,quatKeys,(float4 *)&local_108);
+        auVar24 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xd2);
+        auVar18._0_4_ = auVar24._0_4_ * auVar28._0_4_;
+        auVar18._4_4_ = auVar24._4_4_ * auVar28._4_4_;
+        auVar18._8_4_ = auVar24._8_4_ * auVar28._8_4_;
+        auVar18._12_4_ = auVar24._12_4_ * auVar28._12_4_;
+        auVar24 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xc9);
+        auVar15._0_4_ = auVar24._0_4_ * auVar27._0_4_;
+        auVar15._4_4_ = auVar24._4_4_ * auVar27._4_4_;
+        auVar15._8_4_ = auVar24._8_4_ * auVar27._8_4_;
+        auVar15._12_4_ = auVar24._12_4_ * auVar27._12_4_;
+        auVar13 = vsubps_avx(auVar18,auVar15);
         local_140 = local_140 + uVar2;
-        puVar8 = puVar8 + uVar1;
-        puVar10 = puVar10 + 1;
-        auVar13._0_4_ = local_108.m128_f32[0] * auVar29._0_4_;
-        auVar13._4_4_ = local_108.m128_f32[1] * auVar29._4_4_;
-        auVar13._8_4_ = local_108.m128_f32[2] * auVar29._8_4_;
-        auVar13._12_4_ = local_108.m128_f32[3] * auVar29._12_4_;
-        auVar27 = vinsertps_avx(auVar13,auVar13,8);
-        auVar27 = vhaddps_avx(auVar27,auVar27);
+        frameIndices = frameIndices + uVar1;
+        puVar7 = puVar7 + 1;
+        auVar10._0_4_ = local_108.m128_f32[0] * auVar26._0_4_;
+        auVar10._4_4_ = local_108.m128_f32[1] * auVar26._4_4_;
+        auVar10._8_4_ = local_108.m128_f32[2] * auVar26._8_4_;
+        auVar10._12_4_ = local_108.m128_f32[3] * auVar26._12_4_;
+        auVar24 = vinsertps_avx(auVar10,auVar10,8);
+        auVar24 = vhaddps_avx(auVar24,auVar24);
         local_138 = local_138 + (ulonglong)uVar1 * 3;
-        auVar26._0_4_ = auVar28._0_4_ + fVar12;
-        auVar26._4_4_ = auVar28._4_4_ + fVar23;
-        auVar26._8_4_ = auVar28._8_4_ + fVar24;
-        auVar26._12_4_ = auVar28._12_4_ + fVar25;
-        auVar13 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xff);
-        auVar14._0_4_ = auVar13._0_4_ * auVar32._0_4_;
-        auVar14._4_4_ = auVar13._4_4_ * auVar32._4_4_;
-        auVar14._8_4_ = auVar13._8_4_ * auVar32._8_4_;
-        auVar14._12_4_ = auVar13._12_4_ * auVar32._12_4_;
-        pfVar7 = pfVar7 + (ulonglong)uVar2 * 3;
+        auVar23._0_4_ = auVar25._0_4_ + fVar9;
+        auVar23._4_4_ = auVar25._4_4_ + fVar20;
+        auVar23._8_4_ = auVar25._8_4_ + fVar21;
+        auVar23._12_4_ = auVar25._12_4_ + fVar22;
+        auVar10 = vshufps_avx((undefined1  [16])local_108,(undefined1  [16])local_108,0xff);
+        auVar11._0_4_ = auVar10._0_4_ * auVar29._0_4_;
+        auVar11._4_4_ = auVar10._4_4_ * auVar29._4_4_;
+        auVar11._8_4_ = auVar10._8_4_ * auVar29._8_4_;
+        auVar11._12_4_ = auVar10._12_4_ * auVar29._12_4_;
+        quatKeys = quatKeys + (ulonglong)uVar2 * 3;
         local_144 = local_144 + 1;
-        auVar27 = vhaddps_avx(auVar27,auVar27);
-        auVar27 = vsubps_avx(auVar14,auVar27);
-        auVar15._0_4_ =
-             auVar16._0_4_ + auVar29._0_4_ * auVar13._0_4_ + local_108.m128_f32[0] * auVar32._0_4_;
-        auVar15._4_4_ =
-             auVar16._4_4_ + auVar29._4_4_ * auVar13._4_4_ + local_108.m128_f32[1] * auVar32._4_4_;
-        auVar15._8_4_ =
-             auVar16._8_4_ + auVar29._8_4_ * auVar13._8_4_ + local_108.m128_f32[2] * auVar32._8_4_;
-        auVar15._12_4_ =
-             auVar16._12_4_ +
-             auVar29._12_4_ * auVar13._12_4_ + local_108.m128_f32[3] * auVar32._12_4_;
-        vVar5 = (vec4_t)vblendps_avx(auVar27,auVar15,7);
-        param_3->quat = vVar5;
-        auVar27 = vblendps_avx(auVar26,auVar33._0_16_,8);
-        param_3->trans = (vec3_t)auVar27._0_12_;
-        param_3->transWeight = (float)auVar27._12_4_;
-        param_3 = param_3 + 1;
-      } while (local_144 < param_1->numBones);
+        auVar24 = vhaddps_avx(auVar24,auVar24);
+        auVar24 = vsubps_avx(auVar11,auVar24);
+        auVar12._0_4_ =
+             auVar13._0_4_ + auVar26._0_4_ * auVar10._0_4_ + local_108.m128_f32[0] * auVar29._0_4_;
+        auVar12._4_4_ =
+             auVar13._4_4_ + auVar26._4_4_ * auVar10._4_4_ + local_108.m128_f32[1] * auVar29._4_4_;
+        auVar12._8_4_ =
+             auVar13._8_4_ + auVar26._8_4_ * auVar10._8_4_ + local_108.m128_f32[2] * auVar29._8_4_;
+        auVar12._12_4_ =
+             auVar13._12_4_ +
+             auVar26._12_4_ * auVar10._12_4_ + local_108.m128_f32[3] * auVar29._12_4_;
+        vVar5 = (vec4_t)vblendps_avx(auVar24,auVar12,7);
+        skel->quat = vVar5;
+        auVar24 = vblendps_avx(auVar23,auVar30._0_16_,8);
+        skel->trans = (vec3_t)auVar24._0_12_;
+        skel->transWeight = (float)auVar24._12_4_;
+        skel = skel + 1;
+      } while (local_144 < mayhemAnim->numBones);
     }
     return;
   }
@@ -1534,7 +1536,8 @@ R_Mayhem_ProcessSplineCompressedAnim<float4,vec3_t>
 
 void __cdecl
 R_Mayhem_ProcessUncompressedAnim
-          (MayhemAnim *param_1,float param_2,DObjAnimMat *param_3,vec3_t *param_4,vec4_t *param_5)
+          (MayhemAnim *mayhemAnim,float t,DObjAnimMat *skel,vec3_t *placementPos,
+          vec4_t *placementQuat)
 
 {
   float fVar1;
@@ -1588,10 +1591,10 @@ R_Mayhem_ProcessUncompressedAnim
   undefined1 auVar32 [64];
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_1e8;
-  fVar19 = param_2 * param_1->frequency;
+  fVar19 = t * mayhemAnim->frequency;
   auVar24._0_4_ = 1.0;
   auVar29._0_4_ = 0.0;
-  if (param_1->isLooping == false) {
+  if (mayhemAnim->isLooping == false) {
     fVar19 = I_fclamp(fVar19,0.0,1.0);
   }
   else {
@@ -1603,26 +1606,26 @@ R_Mayhem_ProcessUncompressedAnim
                        ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( t ) && ( t ) <= ( 1.0f )",
                        "t not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  uVar12 = (ulonglong)param_1->numFrames;
+  uVar12 = (ulonglong)mayhemAnim->numFrames;
   auVar22._0_12_ = ZEXT812(0);
   auVar22._12_4_ = 0;
   auVar20._0_12_ = ZEXT812(0);
   auVar20._12_4_ = 0;
   uVar18 = 0;
-  auVar24 = ZEXT416((uint)((float)(param_1->numFrames - 1) * fVar19));
+  auVar24 = ZEXT416((uint)((float)(mayhemAnim->numFrames - 1) * fVar19));
   auVar29 = vroundss_avx(auVar22,auVar24,1);
   uVar7 = ((longlong)auVar29._0_4_ & 0xffffffffU) % uVar12;
   auVar20 = vroundss_avx(auVar20,auVar24,2);
-  uVar14 = param_1->numBones;
+  uVar14 = mayhemAnim->numBones;
   fVar19 = (fVar19 - (float)uVar7 / (float)uVar12) * (float)uVar12;
   auVar22 = vshufps_avx(ZEXT416((uint)fVar19),ZEXT416((uint)fVar19),0);
   if (uVar14 != 0) {
     do {
-      pMVar4 = (param_1->frames).splineCompressedFrames;
+      pMVar4 = (mayhemAnim->frames).splineCompressedFrames;
       iVar16 = (int)uVar7;
       iVar15 = (int)(((longlong)auVar20._0_4_ & 0xffffffffU) % uVar12);
       iVar17 = (int)uVar18;
-      if (param_1->quantizeTrans == false) {
+      if (mayhemAnim->quantizeTrans == false) {
         puVar6 = pMVar4->diskPos;
         uVar8 = uVar14 * iVar16 + iVar17;
         uVar9 = (ulonglong)uVar8;
@@ -1673,7 +1676,7 @@ R_Mayhem_ProcessUncompressedAnim
         local_f8 = (vec4_t)vshufps_avx(local_198,local_198,0xaa);
       }
       puVar6 = pMVar4->diskQuat;
-      if (param_1->quantizeQuats == false) {
+      if (mayhemAnim->quantizeQuats == false) {
         pfVar10 = (float *)(puVar6 + (ulonglong)uVar8 * 0x10);
         fVar1 = *pfVar10;
         fVar2 = pfVar10[1];
@@ -1720,7 +1723,7 @@ R_Mayhem_ProcessUncompressedAnim
       local_138.v[0] = ((float)local_198._0_4_ - auVar24._0_4_) * fVar19 + auVar24._0_4_;
       local_138.v[1] = (local_178 - local_188) * fVar19 + local_188;
       local_138.v[2] = (local_f8.v[0] - local_168) * fVar19 + local_168;
-      pvVar11 = &param_3[uVar18].quat;
+      pvVar11 = &skel[uVar18].quat;
       auVar24._0_4_ = 0.0;
       *(float *)((longlong)pvVar11 + 0x1c) = 2.0;
       auVar28 = auVar27;
@@ -1730,7 +1733,7 @@ R_Mayhem_ProcessUncompressedAnim
         auVar28._12_4_ = auVar27._12_4_ ^ 0x80000000;
       }
       auVar30 = ZEXT1664(auVar28);
-      QuatTransform(param_5,&local_138,&local_128);
+      QuatTransform(placementQuat,&local_138,&local_128);
       auVar25 = vsubps_avx(auVar30._0_16_,auVar32._0_16_);
       local_158 = auVar22._0_4_;
       fStack_154 = auVar22._4_4_;
@@ -1740,9 +1743,9 @@ R_Mayhem_ProcessUncompressedAnim
       auVar29._4_4_ = auVar25._4_4_ * fStack_154 + auVar32._4_4_;
       auVar29._8_4_ = auVar25._8_4_ * fStack_150 + auVar32._8_4_;
       auVar29._12_4_ = auVar25._12_4_ * fStack_14c + auVar32._12_4_;
-      pvVar11[1].v[0] = local_128.v[0] + param_4->v[0];
-      *(float *)((longlong)pvVar11 + 0x14) = local_128.v[1] + param_4->v[1];
-      *(float *)((longlong)pvVar11 + 0x18) = local_128.v[2] + param_4->v[2];
+      pvVar11[1].v[0] = local_128.v[0] + placementPos->v[0];
+      *(float *)((longlong)pvVar11 + 0x14) = local_128.v[1] + placementPos->v[1];
+      *(float *)((longlong)pvVar11 + 0x18) = local_128.v[2] + placementPos->v[2];
       auVar25 = vshufps_avx(auVar29,auVar29,0x55);
       fVar23 = auVar25._0_4_;
       auVar25 = vshufps_avx(auVar29,auVar29,0xaa);
@@ -1763,24 +1766,24 @@ R_Mayhem_ProcessUncompressedAnim
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x2d2,
                            ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
       }
-      if (param_5 == pvVar11) {
+      if (placementQuat == pvVar11) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x2d3,
                            ASSERT_TYPE_SANITY,"( &in2 != &out )","%s");
       }
       pvVar11->v[0] =
-           (auVar29._0_4_ * param_5->v[3] + fVar33 * param_5->v[0] + fVar34 * param_5->v[1]) -
-           fVar23 * param_5->v[2];
+           (auVar29._0_4_ * placementQuat->v[3] + fVar33 * placementQuat->v[0] +
+           fVar34 * placementQuat->v[1]) - fVar23 * placementQuat->v[2];
       pvVar11->v[1] =
-           (fVar23 * param_5->v[3] - fVar34 * param_5->v[0]) + fVar33 * param_5->v[1] +
-           auVar29._0_4_ * param_5->v[2];
+           (fVar23 * placementQuat->v[3] - fVar34 * placementQuat->v[0]) +
+           fVar33 * placementQuat->v[1] + auVar29._0_4_ * placementQuat->v[2];
       pvVar11->v[2] =
-           ((fVar34 * param_5->v[3] + fVar23 * param_5->v[0]) - auVar29._0_4_ * param_5->v[1]) +
-           fVar33 * param_5->v[2];
+           ((fVar34 * placementQuat->v[3] + fVar23 * placementQuat->v[0]) -
+           auVar29._0_4_ * placementQuat->v[1]) + fVar33 * placementQuat->v[2];
       pvVar11->v[3] =
-           ((fVar33 * param_5->v[3] - auVar29._0_4_ * param_5->v[0]) - fVar23 * param_5->v[1]) -
-           fVar34 * param_5->v[2];
-      uVar14 = param_1->numBones;
+           ((fVar33 * placementQuat->v[3] - auVar29._0_4_ * placementQuat->v[0]) -
+           fVar23 * placementQuat->v[1]) - fVar34 * placementQuat->v[2];
+      uVar14 = mayhemAnim->numBones;
       uVar18 = (ulonglong)(iVar17 + 1U);
     } while (iVar17 + 1U < uVar14);
   }
@@ -1806,7 +1809,7 @@ R_Mayhem_ProcessUncompressedAnim
 
 uchar * __cdecl
 R_Mayhem_BeginSetupDataChannelBuffer
-          (ComputeCmdBufState *param_1,int param_2,int param_3,int *param_4)
+          (ComputeCmdBufState *state,int elemSize,int elemCount,int *dstElemOffset)
 
 {
   GfxComputeBufferState *pGVar1;
@@ -1814,18 +1817,18 @@ R_Mayhem_BeginSetupDataChannelBuffer
   int iVar3;
   uint uVar4;
   
-  pGVar1 = param_1->data->mayhemChannelsBuffer;
-  if (param_3 < 1) {
+  pGVar1 = state->data->mayhemChannelsBuffer;
+  if (elemCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mayhem.cpp",0x1f6,
                        ASSERT_TYPE_ASSERT,"( ( elemCount > 0 ) )","( elemCount ) = %i");
   }
-  if (param_2 < 1) {
+  if (elemSize < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mayhem.cpp",0x1f7,
                        ASSERT_TYPE_ASSERT,"( ( elemSize > 0 ) )","( elemSize ) = %i");
   }
-  uVar4 = param_2 * param_3 + 0x3fU & 0xffffffc0;
+  uVar4 = elemSize * elemCount + 0x3fU & 0xffffffc0;
   if (((ulonglong)pGVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x4f,
@@ -1841,9 +1844,9 @@ R_Mayhem_BeginSetupDataChannelBuffer
     ;
     iVar3 = 0;
   }
-  *param_4 = iVar3;
+  *dstElemOffset = iVar3;
   pvVar2 = R_BeginWrappedBufferDataWrite((GfxWrappedBuffer *)&pGVar1->wrappedBuffer);
-  return (uchar *)((longlong)pvVar2 + (longlong)*param_4);
+  return (uchar *)((longlong)pvVar2 + (longlong)*dstElemOffset);
 }
 
 
@@ -1865,17 +1868,17 @@ R_Mayhem_BeginSetupDataChannelBuffer
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-R_Mayhem_RegisterCustomDataChannels(MayhemAnim *param_1,DObj *param_2,float param_3,uint param_4)
+R_Mayhem_RegisterCustomDataChannels(MayhemAnim *mayhemAnim,DObj *obj,float t,uint elemOffset)
 
 {
   undefined8 *puVar1;
   
-  if (param_1->dataChannelCount != 0) {
-    puVar1 = Com_GetCustomDataChannelRecord(param_2);
-    *(float *)(puVar1 + 2) = param_3;
+  if (mayhemAnim->dataChannelCount != 0) {
+    puVar1 = Com_GetCustomDataChannelRecord(obj);
+    *(float *)(puVar1 + 2) = t;
     *(undefined4 *)(puVar1 + 1) = 0;
-    *puVar1 = param_1;
-    *(uint *)((longlong)puVar1 + 0xc) = param_4;
+    *puVar1 = mayhemAnim;
+    *(uint *)((longlong)puVar1 + 0xc) = elemOffset;
   }
   return;
 }
@@ -1901,9 +1904,9 @@ R_Mayhem_RegisterCustomDataChannels(MayhemAnim *param_1,DObj *param_2,float para
 
 void __cdecl
 R_Mayhem_SetUncompressedCustomDataChannels
-          (MayhemAnim *param_1,DObjCustomDataChannelRecord *param_2,
-          MayhemDataKeysUncompressed *param_3,float param_4,int param_5,ComputeCmdBufState *param_6,
-          int param_7)
+          (MayhemAnim *mayhemAnim,DObjCustomDataChannelRecord *dobjChannelRecord,
+          MayhemDataKeysUncompressed *channel,float t,int objBufIndex,ComputeCmdBufState *state,
+          int startIndex)
 
 {
   uint uVar1;
@@ -1932,30 +1935,30 @@ R_Mayhem_SetUncompressedCustomDataChannels
   ulonglong local_80;
   
   local_80 = __security_cookie ^ (ulonglong)auStackY_d8;
-  uVar9 = (ulonglong)param_1->numFrames;
+  uVar9 = (ulonglong)mayhemAnim->numFrames;
   auVar16._0_12_ = ZEXT812(0);
   auVar16._12_4_ = 0;
-  fVar20 = (float)(param_1->numFrames - 1) * param_4;
+  fVar20 = (float)(mayhemAnim->numFrames - 1) * t;
   auVar19 = ZEXT464((uint)fVar20);
   auVar14 = vroundss_avx(auVar16,ZEXT416((uint)fVar20),1);
   uVar4 = ((longlong)auVar14._0_4_ & 0xffffffffU) % uVar9;
-  fVar20 = (param_4 - (float)uVar4 / (float)uVar9) * (float)uVar9;
-  puVar5 = R_Mayhem_BeginSetupDataChannelBuffer(param_6,0x10,param_3->numStreams,(int *)local_98);
-  uVar12 = (param_2->channel).userUint;
-  (param_2->channel).cacheOffset = local_98[0];
-  uVar1 = param_3->keyStride;
-  uVar2 = param_1->numFrames;
+  fVar20 = (t - (float)uVar4 / (float)uVar9) * (float)uVar9;
+  puVar5 = R_Mayhem_BeginSetupDataChannelBuffer(state,0x10,channel->numStreams,(int *)local_98);
+  uVar12 = (dobjChannelRecord->channel).userUint;
+  (dobjChannelRecord->channel).cacheOffset = local_98[0];
+  uVar1 = channel->keyStride;
+  uVar2 = mayhemAnim->numFrames;
   auVar14._0_12_ = ZEXT812(0);
   auVar14._12_4_ = 0;
   auVar14 = vroundss_avx(auVar14,auVar19._0_16_,2);
-  if (uVar12 < param_3->numStreams) {
+  if (uVar12 < channel->numStreams) {
     do {
       iVar10 = uVar1 * uVar2 * uVar12;
       pauVar11 = (undefined1 (*) [16])
-                 (param_3->keys +
+                 (channel->keys +
                  (iVar10 + (int)(((longlong)auVar14._0_4_ & 0xffffffffU) % uVar9) * uVar1));
-      pauVar8 = (undefined1 (*) [16])(param_3->keys + (uVar1 * (int)uVar4 + iVar10));
-      if (param_1->quantizeChannels == false) {
+      pauVar8 = (undefined1 (*) [16])(channel->keys + (uVar1 * (int)uVar4 + iVar10));
+      if (mayhemAnim->quantizeChannels == false) {
         auVar13._0_4_ = *(float *)*pauVar8;
         auVar13._4_4_ = *(float *)(*pauVar8 + 4);
         auVar13._8_4_ = *(float *)(*pauVar8 + 8);
@@ -1993,12 +1996,12 @@ R_Mayhem_SetUncompressedCustomDataChannels
       pfVar7[1] = (auVar15._4_4_ - auVar13._4_4_) * fVar20 + auVar13._4_4_;
       pfVar7[2] = (auVar15._8_4_ - auVar13._8_4_) * fVar20 + auVar13._8_4_;
       pfVar7[3] = (fVar18 - fVar17) * fVar20 + fVar17;
-    } while (uVar12 < param_3->numStreams);
+    } while (uVar12 < channel->numStreams);
   }
-  pGVar3 = param_6->data->mayhemChannelsBuffer;
+  pGVar3 = state->data->mayhemChannelsBuffer;
   R_EndWrappedBufferDataWrite((GfxWrappedBuffer *)&pGVar3->wrappedBuffer);
   R_SetComputeViewWithOffset
-            (param_6,param_7,(uchar *)(pGVar3->wrappedBuffer)._padding_,local_98[0],0x10,
+            (state,startIndex,(uchar *)(pGVar3->wrappedBuffer)._padding_,local_98[0],0x10,
              (GfxShaderBufferView *)&(pGVar3->wrappedBuffer)._padding_,
              (ID3D12Resource *)(pGVar3->wrappedBuffer)._padding_);
   return;
@@ -2021,84 +2024,85 @@ R_Mayhem_SetUncompressedCustomDataChannels
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_Mayhem_SetCustomDataChannels(int param_1,ComputeCmdBufState *param_2,int param_3)
+void __cdecl
+R_Mayhem_SetCustomDataChannels(int objBufIndex,ComputeCmdBufState *state,int startIndex)
 
 {
   ushort uVar1;
-  MayhemAnim *pMVar2;
-  MayhemDataKeysSplineCompressed *pMVar3;
-  ushort uVar4;
-  DObjCustomDataChannelRecord *pDVar5;
-  ulonglong uVar6;
-  uint uVar7;
-  GfxComputeBufferState *pGVar8;
-  ushort *puVar9;
-  base_vec4_t<short> *pbVar10;
-  vec4_t *pvVar11;
-  ushort *puVar12;
-  float fVar13;
-  undefined1 auVar15 [64];
-  undefined1 auVar16 [64];
-  undefined1 auVar17 [64];
-  float fVar18;
+  MayhemAnim *mayhemAnim;
+  MayhemDataKeysSplineCompressed *pMVar2;
+  ushort uVar3;
+  DObjCustomDataChannelRecord *dobjChannelRecord;
+  ulonglong uVar4;
+  uint uVar5;
+  GfxComputeBufferState *pGVar6;
+  ushort *puVar7;
+  base_vec4_t<short> *keys;
+  vec4_t *keys_00;
+  ushort *puVar8;
+  float fVar9;
+  undefined1 auVar11 [64];
+  undefined1 auVar12 [64];
+  undefined1 auVar13 [64];
+  float fVar14;
   GfxShaderBufferView *local_res20;
   uint local_98;
   uint local_94;
   uint local_90;
   DObjCustomDataChannelRecord *local_88;
   uchar *local_80;
-  undefined1 auVar14 [16];
+  undefined1 auVar10 [16];
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
   
-  pDVar5 = Com_GetCustomDataChannelRecordFromIndex(param_1);
-  pMVar2 = (pDVar5->channel).userDataPtr;
-  local_88 = pDVar5;
-  if (pMVar2 == (MayhemAnim *)0x0) {
+  dobjChannelRecord = Com_GetCustomDataChannelRecordFromIndex(objBufIndex);
+  mayhemAnim = (dobjChannelRecord->channel).userDataPtr;
+  local_88 = dobjChannelRecord;
+  if (mayhemAnim == (MayhemAnim *)0x0) {
     local_res20 = (GfxShaderBufferView *)&gfxBuf.dummyStructuredBuffer32._padding_;
-    R_SetComputeViews(param_2,param_3,1,&local_res20);
+    R_SetComputeViews(state,startIndex,1,&local_res20);
     return;
   }
-  if (pMVar2->dataChannelCount != 0) {
-    fVar13 = (pDVar5->channel).userFloat * pMVar2->frequency;
-    auVar17 = ZEXT464(0x3f800000);
-    fVar18 = 0.0;
-    if (pMVar2->isLooping == false) {
-      auVar16._0_4_ = I_fclamp(fVar13,0.0,1.0);
-      fVar13 = auVar17._0_4_;
-      auVar16._4_60_ = extraout_var_00;
-      auVar14 = auVar16._0_16_;
+  if (mayhemAnim->dataChannelCount != 0) {
+    fVar9 = (dobjChannelRecord->channel).userFloat * mayhemAnim->frequency;
+    auVar13 = ZEXT464(0x3f800000);
+    fVar14 = 0.0;
+    if (mayhemAnim->isLooping == false) {
+      auVar12._0_4_ = I_fclamp(fVar9,0.0,1.0);
+      fVar9 = auVar13._0_4_;
+      auVar12._4_60_ = extraout_var_00;
+      auVar10 = auVar12._0_16_;
     }
     else {
-      auVar15._0_4_ = fmodf(fVar13,1.0);
-      fVar13 = auVar17._0_4_;
-      auVar15._4_60_ = extraout_var;
-      auVar14 = auVar15._0_16_;
+      auVar11._0_4_ = fmodf(fVar9,1.0);
+      fVar9 = auVar13._0_4_;
+      auVar11._4_60_ = extraout_var;
+      auVar10 = auVar11._0_16_;
     }
-    auVar17 = ZEXT1664(auVar14);
-    if ((fVar18 <= auVar14._0_4_) && (auVar14._0_4_ <= fVar13)) {
-      if (pMVar2->dataChannelCount != 1) {
+    auVar13 = ZEXT1664(auVar10);
+    if ((fVar14 <= auVar10._0_4_) && (auVar10._0_4_ <= fVar9)) {
+      if (mayhemAnim->dataChannelCount != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mayhem.cpp",0x2c1,
                            ASSERT_TYPE_ASSERT,"( ( mayhemAnim->dataChannelCount == 1 ) )",
                            "( mayhemAnim->dataChannelCount ) = %i");
       }
       local_90 = 0;
-      if (pMVar2->dataChannelCount != 0) {
+      if (mayhemAnim->dataChannelCount != 0) {
         do {
-          uVar6 = (ulonglong)local_90;
-          if (pMVar2->isSplineCompressed == false) {
+          uVar4 = (ulonglong)local_90;
+          if (mayhemAnim->isSplineCompressed == false) {
             R_Mayhem_SetUncompressedCustomDataChannels
-                      (pMVar2,pDVar5,
+                      (mayhemAnim,dobjChannelRecord,
                        (MayhemDataKeysUncompressed *)
-                       (&((pMVar2->dataChannels).splineCompressedKeys)->keys + uVar6 * 2),
-                       auVar17._0_4_,param_1,param_2,param_3);
+                       (&((mayhemAnim->dataChannels).splineCompressedKeys)->keys + uVar4 * 2),
+                       auVar13._0_4_,objBufIndex,state,startIndex);
           }
           else {
-            pMVar3 = (pMVar2->dataChannels).splineCompressedKeys;
-            if (pMVar2->quantizeChannels == false) {
+            pMVar2 = (mayhemAnim->dataChannels).splineCompressedKeys;
+            if (mayhemAnim->quantizeChannels == false) {
               local_80 = R_Mayhem_BeginSetupDataChannelBuffer
-                                   (param_2,0x10,pMVar3[uVar6].numStreams,(int *)&local_94);
+                                   (state,0x10,pMVar2[uVar4].numStreams,(int *)&local_94);
               if (((ulonglong)local_80 & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mayhem.cpp",
@@ -2106,34 +2110,34 @@ void __cdecl R_Mayhem_SetCustomDataChannels(int param_1,ComputeCmdBufState *para
                                    "(( reinterpret_cast< uintptr_t >( bufStream ) & 0xf ) == 0)",
                                    "%s");
               }
-              uVar7 = (pDVar5->channel).userUint;
-              (pDVar5->channel).cacheOffset = local_94;
-              fVar13 = (float)roundf((float)pMVar2->numFrames * auVar17._0_4_);
-              uVar4 = float_to_integral_cast<unsigned_short,float>(fVar13);
-              puVar12 = pMVar3[uVar6].numKeys;
-              puVar9 = pMVar3[uVar6].keyFrames;
-              pvVar11 = (vec4_t *)pMVar3[uVar6].keys;
-              local_res20 = (GfxShaderBufferView *)CONCAT62(local_res20._2_6_,uVar4);
-              if (uVar7 < pMVar3[uVar6].numStreams) {
+              uVar5 = (dobjChannelRecord->channel).userUint;
+              (dobjChannelRecord->channel).cacheOffset = local_94;
+              fVar9 = (float)roundf((float)mayhemAnim->numFrames * auVar13._0_4_);
+              uVar3 = float_to_integral_cast<unsigned_short,float>(fVar9);
+              puVar8 = pMVar2[uVar4].numKeys;
+              puVar7 = pMVar2[uVar4].keyFrames;
+              keys_00 = (vec4_t *)pMVar2[uVar4].keys;
+              local_res20 = (GfxShaderBufferView *)CONCAT62(local_res20._2_6_,uVar3);
+              if (uVar5 < pMVar2[uVar4].numStreams) {
                 do {
-                  uVar1 = *puVar12;
+                  uVar1 = *puVar8;
                   R_Mayhem_SplineDecompressVec4<vec4_t>
-                            (pMVar2,(uint)uVar1,auVar17._0_4_,uVar4,puVar9,pvVar11,
-                             (float4 *)(local_80 + (ulonglong)uVar7 * 0x10));
-                  uVar7 = uVar7 + 1;
-                  puVar12 = puVar12 + 1;
-                  pvVar11 = pvVar11 + (ulonglong)uVar1 * 3;
-                  puVar9 = puVar9 + uVar1;
-                  uVar4 = (ushort)local_res20;
-                } while (uVar7 < pMVar3[uVar6].numStreams);
+                            (mayhemAnim,(uint)uVar1,auVar13._0_4_,uVar3,puVar7,keys_00,
+                             (float4 *)(local_80 + (ulonglong)uVar5 * 0x10));
+                  uVar5 = uVar5 + 1;
+                  puVar8 = puVar8 + 1;
+                  keys_00 = keys_00 + (ulonglong)uVar1 * 3;
+                  puVar7 = puVar7 + uVar1;
+                  uVar3 = (ushort)local_res20;
+                } while (uVar5 < pMVar2[uVar4].numStreams);
               }
-              pGVar8 = param_2->data->mayhemChannelsBuffer;
-              R_EndWrappedBufferDataWrite((GfxWrappedBuffer *)&pGVar8->wrappedBuffer);
-              uVar7 = local_94;
+              pGVar6 = state->data->mayhemChannelsBuffer;
+              R_EndWrappedBufferDataWrite((GfxWrappedBuffer *)&pGVar6->wrappedBuffer);
+              uVar5 = local_94;
             }
             else {
               local_80 = R_Mayhem_BeginSetupDataChannelBuffer
-                                   (param_2,0x10,pMVar3[uVar6].numStreams,(int *)&local_98);
+                                   (state,0x10,pMVar2[uVar4].numStreams,(int *)&local_98);
               if (((ulonglong)local_80 & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mayhem.cpp",
@@ -2141,39 +2145,39 @@ void __cdecl R_Mayhem_SetCustomDataChannels(int param_1,ComputeCmdBufState *para
                                    "(( reinterpret_cast< uintptr_t >( bufStream ) & 0xf ) == 0)",
                                    "%s");
               }
-              uVar7 = (pDVar5->channel).userUint;
-              (pDVar5->channel).cacheOffset = local_98;
-              fVar13 = (float)roundf((float)pMVar2->numFrames * auVar17._0_4_);
-              uVar4 = float_to_integral_cast<unsigned_short,float>(fVar13);
-              puVar12 = pMVar3[uVar6].numKeys;
-              puVar9 = pMVar3[uVar6].keyFrames;
-              pbVar10 = (base_vec4_t<short> *)pMVar3[uVar6].keys;
-              local_res20 = (GfxShaderBufferView *)CONCAT62(local_res20._2_6_,uVar4);
-              if (uVar7 < pMVar3[uVar6].numStreams) {
+              uVar5 = (dobjChannelRecord->channel).userUint;
+              (dobjChannelRecord->channel).cacheOffset = local_98;
+              fVar9 = (float)roundf((float)mayhemAnim->numFrames * auVar13._0_4_);
+              uVar3 = float_to_integral_cast<unsigned_short,float>(fVar9);
+              puVar8 = pMVar2[uVar4].numKeys;
+              puVar7 = pMVar2[uVar4].keyFrames;
+              keys = (base_vec4_t<short> *)pMVar2[uVar4].keys;
+              local_res20 = (GfxShaderBufferView *)CONCAT62(local_res20._2_6_,uVar3);
+              if (uVar5 < pMVar2[uVar4].numStreams) {
                 do {
-                  uVar1 = *puVar12;
+                  uVar1 = *puVar8;
                   R_Mayhem_SplineDecompressVec4<base_vec4_t<short>_>
-                            (pMVar2,(uint)uVar1,auVar17._0_4_,uVar4,puVar9,pbVar10,
-                             (float4 *)(local_80 + (ulonglong)uVar7 * 0x10));
-                  uVar7 = uVar7 + 1;
-                  pbVar10 = pbVar10 + (ulonglong)uVar1 * 3;
-                  puVar12 = puVar12 + 1;
-                  puVar9 = puVar9 + uVar1;
-                  uVar4 = (ushort)local_res20;
-                } while (uVar7 < pMVar3[uVar6].numStreams);
+                            (mayhemAnim,(uint)uVar1,auVar13._0_4_,uVar3,puVar7,keys,
+                             (float4 *)(local_80 + (ulonglong)uVar5 * 0x10));
+                  uVar5 = uVar5 + 1;
+                  keys = keys + (ulonglong)uVar1 * 3;
+                  puVar8 = puVar8 + 1;
+                  puVar7 = puVar7 + uVar1;
+                  uVar3 = (ushort)local_res20;
+                } while (uVar5 < pMVar2[uVar4].numStreams);
               }
-              pGVar8 = param_2->data->mayhemChannelsBuffer;
-              R_EndWrappedBufferDataWrite((GfxWrappedBuffer *)&pGVar8->wrappedBuffer);
-              uVar7 = local_98;
+              pGVar6 = state->data->mayhemChannelsBuffer;
+              R_EndWrappedBufferDataWrite((GfxWrappedBuffer *)&pGVar6->wrappedBuffer);
+              uVar5 = local_98;
             }
             R_SetComputeViewWithOffset
-                      (param_2,param_3,(uchar *)(pGVar8->wrappedBuffer)._padding_,uVar7,0x10,
-                       (GfxShaderBufferView *)&(pGVar8->wrappedBuffer)._padding_,
-                       (ID3D12Resource *)(pGVar8->wrappedBuffer)._padding_);
-            pDVar5 = local_88;
+                      (state,startIndex,(uchar *)(pGVar6->wrappedBuffer)._padding_,uVar5,0x10,
+                       (GfxShaderBufferView *)&(pGVar6->wrappedBuffer)._padding_,
+                       (ID3D12Resource *)(pGVar6->wrappedBuffer)._padding_);
+            dobjChannelRecord = local_88;
           }
           local_90 = local_90 + 1;
-        } while (local_90 < pMVar2->dataChannelCount);
+        } while (local_90 < mayhemAnim->dataChannelCount);
       }
       return;
     }
@@ -2192,57 +2196,58 @@ void __cdecl R_Mayhem_SetCustomDataChannels(int param_1,ComputeCmdBufState *para
 
 void __cdecl
 R_Mayhem_ProcessAnim
-          (MayhemAnim *param_1,float param_2,DObjAnimMat *param_3,vec3_t *param_4,vec4_t *param_5)
+          (MayhemAnim *mayhemAnim,float t,DObjAnimMat *skel,vec3_t *placementPos,
+          vec4_t *placementQuat)
 
 {
-  if (param_1->isSplineCompressed == false) {
-    R_Mayhem_ProcessUncompressedAnim(param_1,param_2,param_3,param_4,param_5);
+  if (mayhemAnim->isSplineCompressed == false) {
+    R_Mayhem_ProcessUncompressedAnim(mayhemAnim,t,skel,placementPos,placementQuat);
     return;
   }
-  if (param_1->quantizeQuats != false) {
-    if (param_1->quantizeTrans != false) {
+  if (mayhemAnim->quantizeQuats != false) {
+    if (mayhemAnim->quantizeTrans != false) {
       R_Mayhem_ProcessSplineCompressedAnim<base_vec4_t<short>,unsigned_short_[3]>
-                (param_1,param_2,param_3,param_4,param_5);
+                (mayhemAnim,t,skel,placementPos,placementQuat);
       return;
     }
     R_Mayhem_ProcessSplineCompressedAnim<base_vec4_t<short>,vec3_t>
-              (param_1,param_2,param_3,param_4,param_5);
+              (mayhemAnim,t,skel,placementPos,placementQuat);
     return;
   }
-  if (param_1->quantizeTrans != false) {
+  if (mayhemAnim->quantizeTrans != false) {
     R_Mayhem_ProcessSplineCompressedAnim<float4,unsigned_short_[3]>
-              (param_1,param_2,param_3,param_4,param_5);
+              (mayhemAnim,t,skel,placementPos,placementQuat);
     return;
   }
-  R_Mayhem_ProcessSplineCompressedAnim<float4,vec3_t>(param_1,param_2,param_3,param_4,param_5);
+  R_Mayhem_ProcessSplineCompressedAnim<float4,vec3_t>(mayhemAnim,t,skel,placementPos,placementQuat);
   return;
 }
 
 
 // 142120060  R_Mayhem_ReleaseAnimResources  (gfx_d3d/r_mayhem.cpp:766)
 
-void __cdecl R_Mayhem_ReleaseAnimResources(MayhemAnim *param_1,uint param_2)
+void __cdecl R_Mayhem_ReleaseAnimResources(MayhemAnim *mayhemAnims,uint numAnims)
 
 {
-  GfxWrappedBaseBuffer *pGVar1;
-  ulonglong uVar2;
+  GfxWrappedBaseBuffer *buffer;
+  ulonglong uVar1;
   
-  if (param_2 != 0) {
-    uVar2 = (ulonglong)param_2;
+  if (numAnims != 0) {
+    uVar1 = (ulonglong)numAnims;
     do {
-      if (param_1->isSplineCompressed == false) {
-        R_ShutdownGfxWrappedBuffer(&((param_1->frames).uncompressedFrames)->quat);
-        pGVar1 = &((param_1->frames).uncompressedFrames)->pos;
+      if (mayhemAnims->isSplineCompressed == false) {
+        R_ShutdownGfxWrappedBuffer(&((mayhemAnims->frames).uncompressedFrames)->quat);
+        buffer = &((mayhemAnims->frames).uncompressedFrames)->pos;
       }
       else {
         R_ShutdownGfxWrappedBuffer
-                  ((GfxWrappedBaseBuffer *)&(((param_1->frames).uncompressedFrames)->pos).view);
-        pGVar1 = &((param_1->frames).splineCompressedFrames)->pos;
+                  ((GfxWrappedBaseBuffer *)&(((mayhemAnims->frames).uncompressedFrames)->pos).view);
+        buffer = &((mayhemAnims->frames).splineCompressedFrames)->pos;
       }
-      R_ShutdownGfxWrappedBuffer(pGVar1);
-      param_1 = param_1 + 1;
-      uVar2 = uVar2 - 1;
-    } while (uVar2 != 0);
+      R_ShutdownGfxWrappedBuffer(buffer);
+      mayhemAnims = mayhemAnims + 1;
+      uVar1 = uVar1 - 1;
+    } while (uVar1 != 0);
   }
   return;
 }
@@ -2272,8 +2277,8 @@ void __cdecl R_Mayhem_ReleaseAnimResources(MayhemAnim *param_1,uint param_2)
 
 bool __cdecl
 R_AddMayhemChannelsComputeCmds
-          (ComputeCmdList *param_1,uint param_2,uchar *param_3,uint param_4,ushort param_5,
-          int param_6)
+          (ComputeCmdList *cmdList,uint numMayhemChannelVerts,uchar *modelSurfs,uint surfBufSize,
+          ushort surfaceCount,int objBufIndex)
 
 {
   int iVar1;
@@ -2281,11 +2286,11 @@ R_AddMayhemChannelsComputeCmds
   GfxVertexBufferState *pGVar3;
   longlong lVar4;
   bool bVar5;
+  int *data;
   int *piVar6;
   int *piVar7;
-  int *piVar8;
-  uint uVar9;
-  int *piVar10;
+  uint uVar8;
+  int *piVar9;
   
   if (frontEndDataOut == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2306,25 +2311,25 @@ R_AddMayhemChannelsComputeCmds
   }
   LOCK();
   iVar1 = pGVar3->used;
-  pGVar3->used = pGVar3->used + param_2 * 0x10;
+  pGVar3->used = pGVar3->used + numMayhemChannelVerts * 0x10;
   UNLOCK();
-  if (pGVar3->total < (int)(iVar1 + param_2 * 0x10)) {
+  if (pGVar3->total < (int)(iVar1 + numMayhemChannelVerts * 0x10)) {
     R_WarnOncePerFrame(R_WARN_MAYHEM_CHANNELS_VERTEX_BUFFER);
     return false;
   }
   Sys_EnterCriticalSection(CRITSECT_ADD_MAYHEM_COMPUTE_CMDS);
-  piVar6 = (int *)0x0;
-  piVar7 = (int *)param_3;
-  piVar8 = (int *)param_3;
-  piVar10 = piVar6;
-  if (param_5 != 0) {
+  data = (int *)0x0;
+  piVar6 = (int *)modelSurfs;
+  piVar7 = (int *)modelSurfs;
+  piVar9 = data;
+  if (surfaceCount != 0) {
     do {
-      iVar2 = *piVar7;
+      iVar2 = *piVar6;
       if (iVar2 == -3) {
-        piVar8 = piVar7 + 1;
+        piVar7 = piVar6 + 1;
       }
       else {
-        lVar4 = *(longlong *)(piVar7 + 0xe);
+        lVar4 = *(longlong *)(piVar6 + 0xe);
         if (iVar2 < -3) {
           if (0x80 < (int)(-iVar2 - 3U)) {
                     /* WARNING: Subroutine does not return */
@@ -2333,20 +2338,20 @@ R_AddMayhemChannelsComputeCmds
                                "( childCount ) <= ( ( XMODEL_MAX_RIGID_GROUPS ) )",
                                "%s <= %s\n\t%i, %i");
           }
-          piVar8 = piVar7 + (ulonglong)(-iVar2 - 3U) * 8 + 0x13;
+          piVar7 = piVar6 + (ulonglong)(-iVar2 - 3U) * 8 + 0x13;
         }
         else {
-          piVar8 = piVar7 + 0x22;
+          piVar7 = piVar6 + 0x22;
         }
-        if ((piVar7[1] != -1) &&
-           (piVar7[1] = piVar7[1] * 0x10 + iVar1, *(longlong *)(lVar4 + 0xb0) == 0)) {
-          piVar6 = R_AllocComputeCmdDataAligned(param_1,0x18,8);
-          if (piVar6 != (int *)0x0) {
-            *(longlong *)(piVar6 + 4) = lVar4;
-            piVar6[1] = piVar7[1];
-            *piVar6 = -1;
-            piVar6[2] = (uint)*(ushort *)(piVar7 + 10);
-            bVar5 = R_AddComputeCmd(param_1,COMPUTECMD_MAYHEM_CHANNELS,piVar6);
+        if ((piVar6[1] != -1) &&
+           (piVar6[1] = piVar6[1] * 0x10 + iVar1, *(longlong *)(lVar4 + 0xb0) == 0)) {
+          data = R_AllocComputeCmdDataAligned(cmdList,0x18,8);
+          if (data != (int *)0x0) {
+            *(longlong *)(data + 4) = lVar4;
+            data[1] = piVar6[1];
+            *data = -1;
+            data[2] = (uint)*(ushort *)(piVar6 + 10);
+            bVar5 = R_AddComputeCmd(cmdList,COMPUTECMD_MAYHEM_CHANNELS,data);
             if (bVar5) goto LAB_14211ed27;
           }
           bVar5 = false;
@@ -2354,15 +2359,15 @@ R_AddMayhemChannelsComputeCmds
         }
       }
 LAB_14211ed27:
-      uVar9 = (int)piVar10 + 1;
-      piVar10 = (int *)(ulonglong)uVar9;
-      piVar7 = piVar8;
-    } while (uVar9 < param_5);
-    if (piVar6 != (int *)0x0) {
-      *piVar6 = param_6;
+      uVar8 = (int)piVar9 + 1;
+      piVar9 = (int *)(ulonglong)uVar8;
+      piVar6 = piVar7;
+    } while (uVar8 < surfaceCount);
+    if (data != (int *)0x0) {
+      *data = objBufIndex;
     }
   }
-  if ((longlong)piVar8 - (longlong)param_3 != (ulonglong)param_4) {
+  if ((longlong)piVar7 - (longlong)modelSurfs != (ulonglong)surfBufSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mayhem.cpp",0x354,
                        ASSERT_TYPE_ASSERT,"(surfs - modelSurfs == surfBufSize)","%s");
@@ -2424,8 +2429,8 @@ void __cdecl R_ShutdownMayhemChannelsConstantBuffers(void)
 
 void __cdecl
 R_ExecuteMayhemChannelsComputeCmds
-          (ComputeCmdBufState *param_1,ComputeCmdList *param_2,ComputeCmdType param_3,
-          ComputeCmdHeader *param_4)
+          (ComputeCmdBufState *cmdBufState,ComputeCmdList *list,ComputeCmdType type,
+          ComputeCmdHeader *cmd)
 
 {
   byte bVar1;
@@ -2433,10 +2438,10 @@ R_ExecuteMayhemChannelsComputeCmds
   int *piVar3;
   GfxConstantBufferDesc *pGVar4;
   int *piVar5;
-  ComputeShader *pCVar6;
-  uint uVar7;
-  longlong lVar8;
-  ulonglong uVar9;
+  ComputeShader *computeShader;
+  uint uVar6;
+  longlong lVar7;
+  ulonglong uVar8;
   undefined1 auStackY_a8 [32];
   GfxShaderBufferRWView *local_78;
   GfxConstantBufferDesc local_70;
@@ -2449,52 +2454,52 @@ R_ExecuteMayhemChannelsComputeCmds
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_a8;
   do {
-    piVar3 = R_GetComputeCmdData(param_2,param_4);
+    piVar3 = R_GetComputeCmdData(list,cmd);
     pbVar2 = *(byte **)(piVar3 + 4);
     if (-1 < *piVar3) {
-      R_Mayhem_SetCustomDataChannels(*piVar3,param_1,0);
+      R_Mayhem_SetCustomDataChannels(*piVar3,cmdBufState,0);
     }
     local_4c = piVar3[2];
     local_48 = piVar3[1];
     local_44 = R_UOB_GetBlendInfoVPageStart(*(ushort *)(pbVar2 + 10));
     if ((*pbVar2 & 2) == 0) {
       bVar1 = pbVar2[8];
-      uVar7 = (uint)bVar1;
+      uVar6 = (uint)bVar1;
       local_50 = (uint)bVar1;
-      pGVar4 = R_BeginComputeConstants(&local_60,param_1,1,(uint)bVar1 * 4);
+      pGVar4 = R_BeginComputeConstants(&local_60,cmdBufState,1,(uint)bVar1 * 4);
       local_70.bufferData = pGVar4->bufferData;
       local_70.bufferSize = pGVar4->bufferSize;
       local_70._12_4_ = *(undefined4 *)&pGVar4->field_0xc;
       if (bVar1 != 0) {
-        uVar9 = (ulonglong)bVar1;
+        uVar8 = (ulonglong)bVar1;
         piVar5 = local_70.bufferData;
-        lVar8 = 0;
+        lVar7 = 0;
         do {
-          lVar8 = lVar8 + 8;
-          *piVar5 = (uint)*(ushort *)(*(longlong *)(pbVar2 + 0x58) + -8 + lVar8) + piVar3[2];
-          uVar9 = uVar9 - 1;
+          lVar7 = lVar7 + 8;
+          *piVar5 = (uint)*(ushort *)(*(longlong *)(pbVar2 + 0x58) + -8 + lVar7) + piVar3[2];
+          uVar8 = uVar8 - 1;
           piVar5 = piVar5 + 1;
-        } while (uVar9 != 0);
+        } while (uVar8 != 0);
       }
-      R_EndComputeConstants(param_1,&local_70);
-      pCVar6 = rgp.mayhemChannelsRigidComputeShader;
+      R_EndComputeConstants(cmdBufState,&local_70);
+      computeShader = rgp.mayhemChannelsRigidComputeShader;
     }
     else {
       local_78 = (GfxShaderBufferRWView *)&gfxBuf.unifiedOptBuffer._padding_;
-      R_SetComputeViews(param_1,1,1,(GfxShaderBufferView **)&local_78);
+      R_SetComputeViews(cmdBufState,1,1,(GfxShaderBufferView **)&local_78);
       local_78 = (GfxShaderBufferRWView *)&gfxBuf.uobVirtPageTableBuffer._padding_;
-      R_SetComputeViews(param_1,2,1,(GfxShaderBufferView **)&local_78);
-      uVar7 = (uint)*(ushort *)(pbVar2 + 2);
+      R_SetComputeViews(cmdBufState,2,1,(GfxShaderBufferView **)&local_78);
+      uVar6 = (uint)*(ushort *)(pbVar2 + 2);
       local_50 = (uint)*(ushort *)(pbVar2 + 2);
-      pCVar6 = rgp.mayhemChannelsSkinnedComputeShader;
+      computeShader = rgp.mayhemChannelsSkinnedComputeShader;
     }
-    R_SetComputeShader(param_1,pCVar6);
-    R_UploadAndSetComputeConstants(param_1,0,&local_50,0x10,(void *)0x0);
-    local_78 = &(param_1->data->mayhemChannelsVb->wrappedBuffer).rwView;
-    R_SetComputeRWViewsWithCounters(param_1,0,1,&local_78,(uint *)0x0);
-    R_Dispatch(param_1,uVar7 + 0x3f >> 6,1,1);
-    param_4 = R_NextComputeCmdOfSameType(param_2,param_4);
-  } while (param_4 != (ComputeCmdHeader *)0x0);
+    R_SetComputeShader(cmdBufState,computeShader);
+    R_UploadAndSetComputeConstants(cmdBufState,0,&local_50,0x10,(void *)0x0);
+    local_78 = &(cmdBufState->data->mayhemChannelsVb->wrappedBuffer).rwView;
+    R_SetComputeRWViewsWithCounters(cmdBufState,0,1,&local_78,(uint *)0x0);
+    R_Dispatch(cmdBufState,uVar6 + 0x3f >> 6,1,1);
+    cmd = R_NextComputeCmdOfSameType(list,cmd);
+  } while (cmd != (ComputeCmdHeader *)0x0);
   return;
 }
 
@@ -2542,11 +2547,11 @@ void __cdecl R_MayhemSelfVis_Shutdown(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_MayhemSelfVis_ShutdownWorld(GfxWorld *param_1)
+void __cdecl R_MayhemSelfVis_ShutdownWorld(GfxWorld *world)
 
 {
-  if ((param_1->mayhemSelfVis).selfVisBuffer._padding_ != 0) {
-    R_ShutdownGfxWrappedBuffer(&(param_1->mayhemSelfVis).selfVisBuffer);
+  if ((world->mayhemSelfVis).selfVisBuffer._padding_ != 0) {
+    R_ShutdownGfxWrappedBuffer(&(world->mayhemSelfVis).selfVisBuffer);
     return;
   }
   return;
@@ -2555,10 +2560,10 @@ void __cdecl R_MayhemSelfVis_ShutdownWorld(GfxWorld *param_1)
 
 // 14211F470  R_MayhemSelfVis_ToggleSmpFrame  (gfx_d3d/r_mayhem.cpp:1017)
 
-void __cdecl R_MayhemSelfVis_ToggleSmpFrame(uint param_1)
+void __cdecl R_MayhemSelfVis_ToggleSmpFrame(uint smpFrame)
 
 {
-  s_mayhemGlob.frameData[param_1].selfVisAnimDataCount = 0;
+  s_mayhemGlob.frameData[smpFrame].selfVisAnimDataCount = 0;
   return;
 }
 
@@ -2592,8 +2597,8 @@ void __cdecl R_MayhemSelfVis_ToggleSmpFrame(uint param_1)
 
 bool __cdecl
 R_MayhemSelfVis_GetPerModelData
-          (GfxBackEndData *param_1,GfxSceneEntity *param_2,DObj *param_3,XModel *param_4,
-          MayhemSelfVisChannel **param_5,uint *param_6)
+          (GfxBackEndData *data,GfxSceneEntity *sceneEnt,DObj *obj,XModel *model,
+          MayhemSelfVisChannel **outChannel,uint *outAnimDataIndex)
 
 {
   long *plVar1;
@@ -2607,15 +2612,14 @@ R_MayhemSelfVis_GetPerModelData
   float fVar9;
   MayhemAnimInfo local_48 [4];
   
-  if ((param_4->flags & 0x8000000) == 0) {
+  if ((model->flags & 0x8000000) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_mayhem.cpp",0x40e,
                        ASSERT_TYPE_ASSERT,"(model->flags & XMODEL_FLAG_HAS_MAYHEM_SELFVIS)","%s");
   }
-  bVar4 = Mayhem_GetAnimInfo((uint)((param_2->info).pose)->mayhemInstanceId,param_3,param_4,local_48
-                            );
+  bVar4 = Mayhem_GetAnimInfo((uint)((sceneEnt->info).pose)->mayhemInstanceId,obj,model,local_48);
   if (bVar4) {
-    uVar3 = param_1->smpFrame;
+    uVar3 = data->smpFrame;
     plVar1 = &s_mayhemGlob.frameData[uVar3].selfVisAnimDataCount;
     LOCK();
     uVar2 = *plVar1;
@@ -2640,8 +2644,8 @@ R_MayhemSelfVis_GetPerModelData
           auVar7 = vroundss_avx(auVar7,ZEXT416((uint)(fVar8 * fVar6)),1);
           s_mayhemGlob.frameData[uVar3].selfVisAnimData[uVar2].lerpValue =
                (fVar6 - (float)(((longlong)auVar7._0_4_ & 0xffffffffU) % uVar5) / fVar8) * fVar8;
-          *param_5 = &(local_48[0].anim)->selfVisChannel;
-          *param_6 = uVar2;
+          *outChannel = &(local_48[0].anim)->selfVisChannel;
+          *outAnimDataIndex = uVar2;
           return true;
         }
                     /* WARNING: Subroutine does not return */
@@ -2692,7 +2696,7 @@ R_MayhemSelfVis_GetPerModelData
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GPUTimerId": Some values do not have unique names */
 
-void __cdecl RB_MayhemSelfVis_UpdateAnimBuffer(ComputeCmdBufState *param_1,GfxBackEndData *param_2)
+void __cdecl RB_MayhemSelfVis_UpdateAnimBuffer(ComputeCmdBufState *state,GfxBackEndData *data)
 
 {
   uint uVar1;
@@ -2708,9 +2712,9 @@ void __cdecl RB_MayhemSelfVis_UpdateAnimBuffer(ComputeCmdBufState *param_1,GfxBa
   pGVar3 = rgp.world;
   local_28 = __security_cookie ^ (ulonglong)auStackY_78;
   if ((rgp.world != (GfxWorld *)0x0) && (((rgp.world)->mayhemSelfVis).selfVisBufferSize != 0)) {
-    uVar1 = param_2->smpFrame;
+    uVar1 = data->smpFrame;
     if (0 < s_mayhemGlob.frameData[uVar1].selfVisAnimDataCount) {
-      R_ProfBeginNamedEvent((CmdBufState *)param_1,"Mayhem SelfVis");
+      R_ProfBeginNamedEvent((CmdBufState *)state,"Mayhem SelfVis");
       R_GPU_BeginTimer(GPU_TIMER_MAYHEM_SELFVIS);
       iVar2 = s_mayhemGlob.frameData[uVar1].selfVisAnimDataCount;
       iVar4 = 0x100;
@@ -2720,26 +2724,26 @@ void __cdecl RB_MayhemSelfVis_UpdateAnimBuffer(ComputeCmdBufState *param_1,GfxBa
       R_UpdateGfxWrappedBuffer
                 (&s_mayhemGlob.selfVisAnimBuffer,s_mayhemGlob.frameData + uVar1,iVar4 * 4);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,(GfxWrappedBuffer *)&(pGVar3->mayhemSelfVis).selfVisBuffer,
+                ((CmdBufState *)state,(GfxWrappedBuffer *)&(pGVar3->mayhemSelfVis).selfVisBuffer,
                  0xffffffff,D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_FlushResourceTransitions((CmdBufState *)param_1);
+      R_FlushResourceTransitions((CmdBufState *)state);
       local_38[0] = iVar4;
-      R_UploadAndSetComputeConstants(param_1,0,local_38,0x10,(void *)0x0);
-      R_SetComputeShader(param_1,rgp.mayhemSelfVis);
+      R_UploadAndSetComputeConstants(state,0,local_38,0x10,(void *)0x0);
+      R_SetComputeShader(state,rgp.mayhemSelfVis);
       local_48 = (GfxShaderBufferView *)&s_mayhemGlob.selfVisAnimBuffer._padding_;
-      R_SetComputeViews(param_1,0,1,&local_48);
+      R_SetComputeViews(state,0,1,&local_48);
       local_40 = &(pGVar3->mayhemSelfVis).selfVisBuffer.rwView;
-      R_SetComputeRWViewsWithCounters(param_1,0,1,&local_40,(uint *)0x0);
-      R_Dispatch(param_1,iVar4 + 0x3fU >> 6,1,1);
-      R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
+      R_SetComputeRWViewsWithCounters(state,0,1,&local_40,(uint *)0x0);
+      R_Dispatch(state,iVar4 + 0x3fU >> 6,1,1);
+      R_ComputeWaitForCompute(state,PIPE_FLUSH_PARTIAL);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,(GfxWrappedBuffer *)&(pGVar3->mayhemSelfVis).selfVisBuffer,
+                ((CmdBufState *)state,(GfxWrappedBuffer *)&(pGVar3->mayhemSelfVis).selfVisBuffer,
                  0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                  D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_FlushResourceTransitions((CmdBufState *)param_1);
+      R_FlushResourceTransitions((CmdBufState *)state);
       R_GPU_EndTimer();
-      R_ProfEndNamedEvent((CmdBufState *)param_1);
+      R_ProfEndNamedEvent((CmdBufState *)state);
     }
   }
   return;

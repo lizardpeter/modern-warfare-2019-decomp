@@ -47,19 +47,19 @@ void __cdecl bfx::_dynamic_initializer_for__COLORIZE_TABLE__(void)
 
 // 142A743C0  LogObstacleDat  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:91)
 
-void __cdecl bfx::LogObstacleDat(ReplayLogOut *param_1,ObstacleDat *param_2)
+void __cdecl bfx::LogObstacleDat(ReplayLogOut *pLog,ObstacleDat *obstacleDat)
 
 {
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"obstacle_data");
-  (**(code **)(param_1->_padding_ + 0x48))(param_1,"affectedLayers",param_2->m_layerMask,1);
-  (**(code **)(param_1->_padding_ + 0x48))(param_1,"behavior",param_2->m_obstacleBehavior,0);
-  (**(code **)(param_1->_padding_ + 0x30))(param_1,"penalty",param_2->m_penaltyMult);
-  (**(code **)(param_1->_padding_ + 0x48))
-            (param_1,"blockageFlags",param_2->m_obstacleBlockageFlags,1);
-  (**(code **)(param_1->_padding_ + 0x40))(param_1,"userData",param_2->m_userData,1);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"obstacle_data");
+  (**(code **)(pLog->_padding_ + 0x48))(pLog,"affectedLayers",obstacleDat->m_layerMask,1);
+  (**(code **)(pLog->_padding_ + 0x48))(pLog,"behavior",obstacleDat->m_obstacleBehavior,0);
+  (**(code **)(pLog->_padding_ + 0x30))(pLog,"penalty",obstacleDat->m_penaltyMult);
+  (**(code **)(pLog->_padding_ + 0x48))(pLog,"blockageFlags",obstacleDat->m_obstacleBlockageFlags,1)
+  ;
+  (**(code **)(pLog->_padding_ + 0x40))(pLog,"userData",obstacleDat->m_userData,1);
                     /* WARNING: Could not recover jumptable at 0x000142a74469. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
   return;
 }
 
@@ -68,24 +68,24 @@ void __cdecl bfx::LogObstacleDat(ReplayLogOut *param_1,ObstacleDat *param_2)
 
 void __cdecl
 bfx::LogCreateObstacle
-          (SystemInstance *param_1,SpaceHandle *param_2,uint param_3,Vector3 *param_4,
-          Quaternion *param_5,BoxExtents *param_6,ObstacleDat *param_7)
+          (SystemInstance *pInstance,SpaceHandle *spaceHandle,uint replayID,Vector3 *pos,
+          Quaternion *rot,BoxExtents *boxExtents,ObstacleDat *obstacleDat)
 
 {
   uint uVar1;
-  ReplayLogOut *pRVar2;
+  ReplayLogOut *pLog;
   
-  pRVar2 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0,"CreateObstacle",0);
-  if (pRVar2 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_2);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"spaceID",uVar1,0);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"obstacleID",param_3,0);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"pos",param_4);
-    (**(code **)(pRVar2->_padding_ + 0x20))(pRVar2,"rot",param_5);
-    (**(code **)(pRVar2->_padding_ + 0x18))(pRVar2,"boxExtents",param_6);
-    LogObstacleDat(pRVar2,param_7);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0,"CreateObstacle",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    uVar1 = GetSpaceID(spaceHandle);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar1,0);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"obstacleID",replayID,0);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"pos",pos);
+    (**(code **)(pLog->_padding_ + 0x20))(pLog,"rot",rot);
+    (**(code **)(pLog->_padding_ + 0x18))(pLog,"boxExtents",boxExtents);
+    LogObstacleDat(pLog,obstacleDat);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -95,8 +95,8 @@ bfx::LogCreateObstacle
 
 void __cdecl
 bfx::LogCreateObstacle
-          (SystemInstance *param_1,SpaceHandle *param_2,uint param_3,Vector3 *param_4,
-          Quaternion *param_5,BoundaryPlane *param_6,int param_7,ObstacleDat *param_8)
+          (SystemInstance *pInstance,SpaceHandle *spaceHandle,uint replayID,Vector3 *pos,
+          Quaternion *rot,BoundaryPlane *pPlanes,int numPlanes,ObstacleDat *obstacleDat)
 
 {
   uint uVar1;
@@ -105,35 +105,35 @@ bfx::LogCreateObstacle
   float *pfVar4;
   
   pRVar2 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,1,
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,1,
                       "CreateConvexObstacle",0);
   if (pRVar2 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_2);
+    uVar1 = GetSpaceID(spaceHandle);
     (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"spaceID",uVar1,0);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"obstacleID",param_3,0);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"pos",param_4);
-    (**(code **)(pRVar2->_padding_ + 0x20))(pRVar2,"rot",param_5);
-    uVar3 = (ulonglong)(uint)param_7;
-    (**(code **)(pRVar2->_padding_ + 0x60))(pRVar2,"numPlanes",param_7);
-    if (0 < param_7) {
-      pfVar4 = &param_6->m_distFromCenter;
+    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"obstacleID",replayID,0);
+    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"pos",pos);
+    (**(code **)(pRVar2->_padding_ + 0x20))(pRVar2,"rot",rot);
+    uVar3 = (ulonglong)(uint)numPlanes;
+    (**(code **)(pRVar2->_padding_ + 0x60))(pRVar2,"numPlanes",numPlanes);
+    if (0 < numPlanes) {
+      pfVar4 = &pPlanes->m_distFromCenter;
       do {
-        (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"direction",param_6);
+        (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"direction",pPlanes);
         (**(code **)(pRVar2->_padding_ + 0x30))(pRVar2,"offset",*pfVar4);
-        param_6 = param_6 + 1;
+        pPlanes = pPlanes + 1;
         pfVar4 = pfVar4 + 4;
         uVar3 = uVar3 - 1;
       } while (uVar3 != 0);
     }
     (**(code **)(pRVar2->_padding_ + 0x88))(pRVar2,"obstacle_data");
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"affectedLayers",param_8->m_layerMask,1);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"behavior",param_8->m_obstacleBehavior,0);
-    (**(code **)(pRVar2->_padding_ + 0x30))(pRVar2,"penalty",param_8->m_penaltyMult);
+    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"affectedLayers",obstacleDat->m_layerMask,1);
+    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"behavior",obstacleDat->m_obstacleBehavior,0);
+    (**(code **)(pRVar2->_padding_ + 0x30))(pRVar2,"penalty",obstacleDat->m_penaltyMult);
     (**(code **)(pRVar2->_padding_ + 0x48))
-              (pRVar2,"blockageFlags",param_8->m_obstacleBlockageFlags,1);
-    (**(code **)(pRVar2->_padding_ + 0x40))(pRVar2,"userData",param_8->m_userData,1);
+              (pRVar2,"blockageFlags",obstacleDat->m_obstacleBlockageFlags,1);
+    (**(code **)(pRVar2->_padding_ + 0x40))(pRVar2,"userData",obstacleDat->m_userData,1);
     (**(code **)(pRVar2->_padding_ + 0x90))(pRVar2);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -141,16 +141,17 @@ bfx::LogCreateObstacle
 
 // 142A72CA0  LogDestroyObstacle  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:146)
 
-void __cdecl bfx::LogDestroyObstacle(SystemInstance *param_1,uint param_2)
+void __cdecl bfx::LogDestroyObstacle(SystemInstance *pInstance,uint replayID)
 
 {
   ReplayLogOut *pRVar1;
   
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,2,"DestroyObstacle",0);
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,2,"DestroyObstacle",0
+                     );
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"obstacleID",param_2,0);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"obstacleID",replayID,0);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -159,7 +160,8 @@ void __cdecl bfx::LogDestroyObstacle(SystemInstance *param_1,uint param_2)
 // 142A74560  LogObstacleModifyPenalty  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:159)
 
 void __cdecl
-bfx::LogObstacleModifyPenalty(SystemInstance *param_1,uint param_2,float param_3,bool param_4)
+bfx::LogObstacleModifyPenalty
+          (SystemInstance *pInstance,uint replayID,float penalty,bool updatePaths)
 
 {
   ReplayLogOut *pRVar1;
@@ -167,16 +169,16 @@ bfx::LogObstacleModifyPenalty(SystemInstance *param_1,uint param_2,float param_3
   undefined1 auVar2 [64];
   
   auVar2._4_60_ = in_register_00001284;
-  auVar2._0_4_ = param_3;
+  auVar2._0_4_ = penalty;
   auVar2 = ZEXT1664(auVar2._0_16_);
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,3,
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,3,
                       "ObstacleModifyPenalty",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"obstacleID",param_2,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"obstacleID",replayID,0);
     (**(code **)(pRVar1->_padding_ + 0x30))(pRVar1,"penalty",auVar2._0_8_);
-    (**(code **)(pRVar1->_padding_ + 0x60))(pRVar1,"updatePaths",param_4);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    (**(code **)(pRVar1->_padding_ + 0x60))(pRVar1,"updatePaths",updatePaths);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -184,18 +186,19 @@ bfx::LogObstacleModifyPenalty(SystemInstance *param_1,uint param_2,float param_3
 
 // 142A744A0  LogObstacleModifyBlockageFlags  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:174)
 
-void __cdecl bfx::LogObstacleModifyBlockageFlags(SystemInstance *param_1,uint param_2,uint param_3)
+void __cdecl
+bfx::LogObstacleModifyBlockageFlags(SystemInstance *pInstance,uint replayID,uint blockageFlags)
 
 {
   ReplayLogOut *pRVar1;
   
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,4,
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,4,
                       "ObstacleModifyBlockageFlags",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"obstacleID",param_2,0);
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"blockageFlags",param_3,0);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"obstacleID",replayID,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"blockageFlags",blockageFlags,0);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -203,46 +206,46 @@ void __cdecl bfx::LogObstacleModifyBlockageFlags(SystemInstance *param_1,uint pa
 
 // 142A74B10  LogQueryVolume  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:187)
 
-void __cdecl bfx::LogQueryVolume(ReplayLogOut *param_1,QueryVolume *param_2)
+void __cdecl bfx::LogQueryVolume(ReplayLogOut *pLog,QueryVolume *volume)
 
 {
   longlong lVar1;
   int iVar2;
   
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"QueryVolume");
-  (**(code **)(param_1->_padding_ + 0x28))(param_1,"m_centerPos",param_2);
-  (**(code **)(param_1->_padding_ + 0x30))(param_1,"m_radius",param_2->m_radius);
-  (**(code **)(param_1->_padding_ + 0x60))(param_1,"m_numPlanes",param_2->m_numPlanes);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"QueryVolume");
+  (**(code **)(pLog->_padding_ + 0x28))(pLog,"m_centerPos",volume);
+  (**(code **)(pLog->_padding_ + 0x30))(pLog,"m_radius",volume->m_radius);
+  (**(code **)(pLog->_padding_ + 0x60))(pLog,"m_numPlanes",volume->m_numPlanes);
   iVar2 = 0;
-  if (0 < param_2->m_numPlanes) {
+  if (0 < volume->m_numPlanes) {
     lVar1 = 0;
     do {
-      (**(code **)(param_1->_padding_ + 0x28))(param_1,"m_normal",param_2->m_pPlanes + iVar2);
-      (**(code **)(param_1->_padding_ + 0x30))
-                (param_1,"m_distFromCenter",
-                 *(undefined4 *)((longlong)&param_2->m_pPlanes->m_distFromCenter + lVar1));
+      (**(code **)(pLog->_padding_ + 0x28))(pLog,"m_normal",volume->m_pPlanes + iVar2);
+      (**(code **)(pLog->_padding_ + 0x30))
+                (pLog,"m_distFromCenter",
+                 *(undefined4 *)((longlong)&volume->m_pPlanes->m_distFromCenter + lVar1));
       iVar2 = iVar2 + 1;
       lVar1 = lVar1 + 0x10;
-    } while (iVar2 < param_2->m_numPlanes);
+    } while (iVar2 < volume->m_numPlanes);
   }
                     /* WARNING: Could not recover jumptable at 0x000142a74bda. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
   return;
 }
 
 
 // 142A74900  LogPenaltySpec  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:205)
 
-void __cdecl bfx::LogPenaltySpec(ReplayLogOut *param_1,PenaltySpec *param_2)
+void __cdecl bfx::LogPenaltySpec(ReplayLogOut *pLog,PenaltySpec *spec)
 
 {
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"PenaltySpec");
-  (**(code **)(param_1->_padding_ + 0x48))(param_1,"m_layerMask",param_2->m_layerMask,0);
-  (**(code **)(param_1->_padding_ + 0x38))(param_1,"m_invalidatePaths",param_2->m_invalidatePaths);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"PenaltySpec");
+  (**(code **)(pLog->_padding_ + 0x48))(pLog,"m_layerMask",spec->m_layerMask,0);
+  (**(code **)(pLog->_padding_ + 0x38))(pLog,"m_invalidatePaths",spec->m_invalidatePaths);
                     /* WARNING: Could not recover jumptable at 0x000142a7495b. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
   return;
 }
 
@@ -251,36 +254,36 @@ void __cdecl bfx::LogPenaltySpec(ReplayLogOut *param_1,PenaltySpec *param_2)
 
 void __cdecl
 bfx::LogSetAreaPenalties
-          (SpaceHandle *param_1,QueryVolume *param_2,PenaltySpec *param_3,float param_4,
-          _func___cdecl_float_Vector3_ptr_void_ptr *param_5)
+          (SpaceHandle *spaceHandle,QueryVolume *volume,PenaltySpec *spec,float penalty,
+          _func___cdecl_float_Vector3_ptr_void_ptr *penaltyCallback)
 
 {
   uint uVar1;
   Space *pSVar2;
-  ReplayLogOut *pRVar3;
-  SystemInstance *pSVar4;
+  ReplayLogOut *pLog;
+  SystemInstance *pSVar3;
   undefined1 in_register_000012c4 [12];
-  undefined1 auVar5 [64];
+  undefined1 auVar4 [64];
   
-  auVar5 = ZEXT1664(CONCAT124(in_register_000012c4,param_4));
-  pSVar2 = GetSpace(param_1);
-  pSVar4 = (SystemInstance *)0x0;
+  auVar4 = ZEXT1664(CONCAT124(in_register_000012c4,penalty));
+  pSVar2 = GetSpace(spaceHandle);
+  pSVar3 = (SystemInstance *)0x0;
   if (pSVar2 != (Space *)0x0) {
-    pSVar4 = pSVar2->m_pInstance;
+    pSVar3 = pSVar2->m_pInstance;
   }
-  if ((pSVar4 != (SystemInstance *)0x0) &&
-     (pRVar3 = ReplayRecorder::OpenLogEvent
-                         (pSVar4->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x33,
-                          "SetAreaPenalties",0), pRVar3 != (ReplayLogOut *)0x0)) {
-    uVar1 = GetSpaceID(param_1);
-    (**(code **)(pRVar3->_padding_ + 0x48))(pRVar3,"spaceID",uVar1,0);
-    LogQueryVolume(pRVar3,param_2);
-    LogPenaltySpec(pRVar3,param_3);
-    (**(code **)(pRVar3->_padding_ + 0x30))(pRVar3,"penalty",auVar5._0_8_);
-    (**(code **)(pRVar3->_padding_ + 0x48))
-              (pRVar3,"hasPenaltyCallback",
-               param_5 != (_func___cdecl_float_Vector3_ptr_void_ptr *)0x0,0);
-    ReplayRecorder::CloseLogEvent(pSVar4->m_pReplayRecorder);
+  if ((pSVar3 != (SystemInstance *)0x0) &&
+     (pLog = ReplayRecorder::OpenLogEvent
+                       (pSVar3->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x33,
+                        "SetAreaPenalties",0), pLog != (ReplayLogOut *)0x0)) {
+    uVar1 = GetSpaceID(spaceHandle);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar1,0);
+    LogQueryVolume(pLog,volume);
+    LogPenaltySpec(pLog,spec);
+    (**(code **)(pLog->_padding_ + 0x30))(pLog,"penalty",auVar4._0_8_);
+    (**(code **)(pLog->_padding_ + 0x48))
+              (pLog,"hasPenaltyCallback",
+               penaltyCallback != (_func___cdecl_float_Vector3_ptr_void_ptr *)0x0,0);
+    ReplayRecorder::CloseLogEvent(pSVar3->m_pReplayRecorder);
   }
   return;
 }
@@ -290,43 +293,43 @@ bfx::LogSetAreaPenalties
 
 void __cdecl
 bfx::LogSetAreaPenaltiesOutput
-          (SpaceHandle *param_1,PenaltySpec *param_2,Array<bfx::AreaPenaltyData> *param_3)
+          (SpaceHandle *spaceHandle,PenaltySpec *spec,Array<bfx::AreaPenaltyData> *areaPenaltyData)
 
 {
-  Planner *pPVar1;
-  AreaPenaltyData *pAVar2;
-  uint uVar3;
-  Space *pSVar4;
-  ReplayLogOut *pRVar5;
-  SystemInstance *pSVar6;
-  SystemInstance *pSVar7;
+  Planner *pPlanner;
+  AreaPenaltyData *pAVar1;
+  uint uVar2;
+  Space *pSVar3;
+  ReplayLogOut *pLog;
+  SystemInstance *pSVar4;
+  SystemInstance *pSVar5;
   
-  pSVar4 = GetSpace(param_1);
-  pSVar6 = (SystemInstance *)0x0;
-  pSVar7 = pSVar6;
-  if (pSVar4 != (Space *)0x0) {
-    pSVar7 = pSVar4->m_pInstance;
+  pSVar3 = GetSpace(spaceHandle);
+  pSVar4 = (SystemInstance *)0x0;
+  pSVar5 = pSVar4;
+  if (pSVar3 != (Space *)0x0) {
+    pSVar5 = pSVar3->m_pInstance;
   }
-  if ((pSVar7 != (SystemInstance *)0x0) &&
-     (pRVar5 = ReplayRecorder::OpenLogEvent
-                         (pSVar7->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x34,
-                          "SetAreaPenaltiesOutput",0), pRVar5 != (ReplayLogOut *)0x0)) {
-    uVar3 = GetSpaceID(param_1);
-    (**(code **)(pRVar5->_padding_ + 0x48))(pRVar5,"spaceID",uVar3,0);
-    LogPenaltySpec(pRVar5,param_2);
-    pSVar4 = GetSpace(param_1);
-    pPVar1 = (Planner *)(pSVar4->m_components).m_data[1];
-    (**(code **)(pRVar5->_padding_ + 0x48))(pRVar5,"numAreas",param_3->m_size,0);
-    if (0 < param_3->m_size) {
+  if ((pSVar5 != (SystemInstance *)0x0) &&
+     (pLog = ReplayRecorder::OpenLogEvent
+                       (pSVar5->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x34,
+                        "SetAreaPenaltiesOutput",0), pLog != (ReplayLogOut *)0x0)) {
+    uVar2 = GetSpaceID(spaceHandle);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar2,0);
+    LogPenaltySpec(pLog,spec);
+    pSVar3 = GetSpace(spaceHandle);
+    pPlanner = (Planner *)(pSVar3->m_components).m_data[1];
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"numAreas",areaPenaltyData->m_size,0);
+    if (0 < areaPenaltyData->m_size) {
       do {
-        pAVar2 = param_3->m_data;
-        LogArea(pRVar5,pPVar1,pAVar2[(int)pSVar6].m_pArea);
-        (**(code **)(pRVar5->_padding_ + 0x48))(pRVar5,"penalty",pAVar2[(int)pSVar6].m_penalty,0);
-        uVar3 = (int)pSVar6 + 1;
-        pSVar6 = (SystemInstance *)(ulonglong)uVar3;
-      } while ((int)uVar3 < param_3->m_size);
+        pAVar1 = areaPenaltyData->m_data;
+        LogArea(pLog,pPlanner,pAVar1[(int)pSVar4].m_pArea);
+        (**(code **)(pLog->_padding_ + 0x48))(pLog,"penalty",pAVar1[(int)pSVar4].m_penalty,0);
+        uVar2 = (int)pSVar4 + 1;
+        pSVar4 = (SystemInstance *)(ulonglong)uVar2;
+      } while ((int)uVar2 < areaPenaltyData->m_size);
     }
-    ReplayRecorder::CloseLogEvent(pSVar7->m_pReplayRecorder);
+    ReplayRecorder::CloseLogEvent(pSVar5->m_pReplayRecorder);
   }
   return;
 }
@@ -334,48 +337,48 @@ bfx::LogSetAreaPenaltiesOutput
 
 // 142A73C70  LogLinkFlowTune  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:261)
 
-void __cdecl bfx::LogLinkFlowTune(ReplayLogOut *param_1,LinkFlowTune *param_2)
+void __cdecl bfx::LogLinkFlowTune(ReplayLogOut *pLog,LinkFlowTune *linkFlowTune)
 
 {
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"link_flow_tune");
-  (**(code **)(param_1->_padding_ + 0x48))(param_1,"maxSimultaneous",param_2->m_maxSimultaneous,0);
-  (**(code **)(param_1->_padding_ + 0x30))
-            (param_1,"delayBeforeNextUser",param_2->m_delayBeforeNextUser);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"link_flow_tune");
+  (**(code **)(pLog->_padding_ + 0x48))(pLog,"maxSimultaneous",linkFlowTune->m_maxSimultaneous,0);
+  (**(code **)(pLog->_padding_ + 0x30))
+            (pLog,"delayBeforeNextUser",linkFlowTune->m_delayBeforeNextUser);
                     /* WARNING: Could not recover jumptable at 0x000142a73ccb. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
   return;
 }
 
 
 // 142A739D0  LogLinkDat  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:273)
 
-void __cdecl bfx::LogLinkDat(ReplayLogOut *param_1,LinkDat *param_2)
+void __cdecl bfx::LogLinkDat(ReplayLogOut *pLog,LinkDat *linkDat)
 
 {
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"link_data");
-  (**(code **)(param_1->_padding_ + 0x48))(param_1,"layerMask",param_2->m_layerMask,1);
-  (**(code **)(param_1->_padding_ + 0x48))(param_1,"type",param_2->m_type,0);
-  (**(code **)(param_1->_padding_ + 0x38))(param_1,"bidirectional",param_2->m_bidirectional);
-  (**(code **)(param_1->_padding_ + 0x48))
-            (param_1,"forwardLinkUsageFlags",param_2->m_forwardLinkUsageFlags,1);
-  (**(code **)(param_1->_padding_ + 0x48))
-            (param_1,"backwardLinkUsageFlags",param_2->m_backwardLinkUsageFlags,1);
-  (**(code **)(param_1->_padding_ + 0x30))(param_1,"penaltyMult",param_2->m_penaltyMult);
-  (**(code **)(param_1->_padding_ + 0x30))(param_1,"maxSnapDist",param_2->m_maxSnapDist);
-  (**(code **)(param_1->_padding_ + 0x30))(param_1,"mayUseDist",param_2->m_mayUseDist);
-  (**(code **)(param_1->_padding_ + 0x30))(param_1,"mustUseDist",param_2->m_mustUseDist);
-  (**(code **)(param_1->_padding_ + 0x38))(param_1,"stopToUseLink",param_2->m_stopToUseLink);
-  (**(code **)(param_1->_padding_ + 0x40))(param_1,"userData",param_2->m_userData,1);
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"link_flow_tune");
-  (**(code **)(param_1->_padding_ + 0x48))
-            (param_1,"maxSimultaneous",(param_2->m_flowTune).m_maxSimultaneous,0);
-  (**(code **)(param_1->_padding_ + 0x30))
-            (param_1,"delayBeforeNextUser",(param_2->m_flowTune).m_delayBeforeNextUser);
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"link_data");
+  (**(code **)(pLog->_padding_ + 0x48))(pLog,"layerMask",linkDat->m_layerMask,1);
+  (**(code **)(pLog->_padding_ + 0x48))(pLog,"type",linkDat->m_type,0);
+  (**(code **)(pLog->_padding_ + 0x38))(pLog,"bidirectional",linkDat->m_bidirectional);
+  (**(code **)(pLog->_padding_ + 0x48))
+            (pLog,"forwardLinkUsageFlags",linkDat->m_forwardLinkUsageFlags,1);
+  (**(code **)(pLog->_padding_ + 0x48))
+            (pLog,"backwardLinkUsageFlags",linkDat->m_backwardLinkUsageFlags,1);
+  (**(code **)(pLog->_padding_ + 0x30))(pLog,"penaltyMult",linkDat->m_penaltyMult);
+  (**(code **)(pLog->_padding_ + 0x30))(pLog,"maxSnapDist",linkDat->m_maxSnapDist);
+  (**(code **)(pLog->_padding_ + 0x30))(pLog,"mayUseDist",linkDat->m_mayUseDist);
+  (**(code **)(pLog->_padding_ + 0x30))(pLog,"mustUseDist",linkDat->m_mustUseDist);
+  (**(code **)(pLog->_padding_ + 0x38))(pLog,"stopToUseLink",linkDat->m_stopToUseLink);
+  (**(code **)(pLog->_padding_ + 0x40))(pLog,"userData",linkDat->m_userData,1);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"link_flow_tune");
+  (**(code **)(pLog->_padding_ + 0x48))
+            (pLog,"maxSimultaneous",(linkDat->m_flowTune).m_maxSimultaneous,0);
+  (**(code **)(pLog->_padding_ + 0x30))
+            (pLog,"delayBeforeNextUser",(linkDat->m_flowTune).m_delayBeforeNextUser);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
                     /* WARNING: Could not recover jumptable at 0x000142a73b47. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
   return;
 }
 
@@ -383,23 +386,23 @@ void __cdecl bfx::LogLinkDat(ReplayLogOut *param_1,LinkDat *param_2)
 // 142A72150  LogCreateLink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:295)
 
 void __cdecl
-bfx::LogCreateLink(SystemInstance *param_1,SpaceHandle *param_2,uint param_3,Vector3 *param_4,
-                  Vector3 *param_5,LinkDat *param_6)
+bfx::LogCreateLink(SystemInstance *pInstance,SpaceHandle *spaceHandle,uint linkID,Vector3 *start,
+                  Vector3 *end,LinkDat *linkDat)
 
 {
   uint uVar1;
-  ReplayLogOut *pRVar2;
+  ReplayLogOut *pLog;
   
-  pRVar2 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,5,"CreateLink",0);
-  if (pRVar2 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_2);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"spaceID",uVar1,0);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"linkID",param_3,0);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"start",param_4);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,&s_end,param_5);
-    LogLinkDat(pRVar2,param_6);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,5,"CreateLink",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    uVar1 = GetSpaceID(spaceHandle);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar1,0);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"linkID",linkID,0);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"start",start);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,&s_end,end);
+    LogLinkDat(pLog,linkDat);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -409,25 +412,25 @@ bfx::LogCreateLink(SystemInstance *param_1,SpaceHandle *param_2,uint param_3,Vec
 
 void __cdecl
 bfx::LogCreateLinkStrip
-          (SystemInstance *param_1,SpaceHandle *param_2,uint param_3,LineSegment *param_4,
-          LineSegment *param_5,LinkDat *param_6)
+          (SystemInstance *pInstance,SpaceHandle *spaceHandle,uint linkID,LineSegment *start,
+          LineSegment *end,LinkDat *linkDat)
 
 {
   uint uVar1;
-  ReplayLogOut *pRVar2;
+  ReplayLogOut *pLog;
   
-  pRVar2 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,6,"CreateLinkStrip",0);
-  if (pRVar2 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_2);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"spaceID",uVar1,0);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"linkID",param_3,0);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"start0",param_4);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"start1",&param_4->m_v1);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"end0",param_5);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"end1",&param_5->m_v1);
-    LogLinkDat(pRVar2,param_6);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,6,"CreateLinkStrip",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    uVar1 = GetSpaceID(spaceHandle);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar1,0);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"linkID",linkID,0);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"start0",start);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"start1",&start->m_v1);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"end0",end);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"end1",&end->m_v1);
+    LogLinkDat(pLog,linkDat);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -435,17 +438,17 @@ bfx::LogCreateLinkStrip
 
 // 142A73BB0  LogLinkEnable  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:331)
 
-void __cdecl bfx::LogLinkEnable(SystemInstance *param_1,uint param_2,bool param_3)
+void __cdecl bfx::LogLinkEnable(SystemInstance *pInstance,uint linkID,bool enable)
 
 {
   ReplayLogOut *pRVar1;
   
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,8,"LinkEnable",0);
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,8,"LinkEnable",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"linkID",param_2,0);
-    (**(code **)(pRVar1->_padding_ + 0x38))(pRVar1,"enable",param_3);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"linkID",linkID,0);
+    (**(code **)(pRVar1->_padding_ + 0x38))(pRVar1,"enable",enable);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -453,18 +456,18 @@ void __cdecl bfx::LogLinkEnable(SystemInstance *param_1,uint param_2,bool param_
 
 // 142A73CF0  LogLinkSetLayerMask  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:344)
 
-void __cdecl bfx::LogLinkSetLayerMask(SystemInstance *param_1,uint param_2,uint param_3)
+void __cdecl bfx::LogLinkSetLayerMask(SystemInstance *pInstance,uint linkID,uint layerMask)
 
 {
   ReplayLogOut *pRVar1;
   
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,9,"LinkSetLayerMask",0)
-  ;
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,9,"LinkSetLayerMask",
+                      0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"linkID",param_2,0);
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"layerMask",param_3,0);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"linkID",linkID,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"layerMask",layerMask,0);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -472,17 +475,17 @@ void __cdecl bfx::LogLinkSetLayerMask(SystemInstance *param_1,uint param_2,uint 
 
 // 142A73DB0  LogLinkSetLinkDat  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:357)
 
-void __cdecl bfx::LogLinkSetLinkDat(SystemInstance *param_1,uint param_2,LinkDat *param_3)
+void __cdecl bfx::LogLinkSetLinkDat(SystemInstance *pInstance,uint linkID,LinkDat *linkDat)
 
 {
-  ReplayLogOut *pRVar1;
+  ReplayLogOut *pLog;
   
-  pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,10,"LinkSetLinkDat",0);
-  if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"linkID",param_2,0);
-    LogLinkDat(pRVar1,param_3);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,10,"LinkSetLinkDat",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"linkID",linkID,0);
+    LogLinkDat(pLog,linkDat);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -495,7 +498,7 @@ void __cdecl bfx::LogLinkSetLinkDat(SystemInstance *param_1,uint param_2,LinkDat
 
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_>_>::expand_cap
-          (Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_>_> *this,int param_1)
+          (Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_>_> *this,int size)
 
 {
   uint uVar1;
@@ -509,8 +512,8 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_>_>::expand_cap
   longlong lVar8;
   
   pPVar4 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,(uint)(byte)this->m_flags
+                     );
   iVar6 = 0;
   if (0 < this->m_size) {
     lVar8 = -(longlong)pPVar4;
@@ -541,18 +544,18 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_>_>::expand_cap
       this_00 = g_pCurInstance->m_pMemoryManager;
       if (this_00->m_debugFlags != 0) {
         MemoryManager::Free(this_00,this->m_data);
-        this->m_cap = param_1;
+        this->m_cap = size;
         this->m_data = pPVar4;
         return;
       }
       (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
-      this->m_cap = param_1;
+      this->m_cap = size;
       this->m_data = pPVar4;
       return;
     }
     this->m_flags = this->m_flags & 0xfffffeff;
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pPVar4;
   return;
 }
@@ -565,7 +568,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_>_>::expand_cap
 
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_>_>::expand_cap
-          (Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_>_> *this,int param_1)
+          (Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_>_> *this,int size)
 
 {
   uint uVar1;
@@ -579,8 +582,8 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_>_>::expand_cap
   longlong lVar8;
   
   pPVar4 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,(uint)(byte)this->m_flags
+                     );
   iVar6 = 0;
   if (0 < this->m_size) {
     lVar8 = -(longlong)pPVar4;
@@ -611,18 +614,18 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_>_>::expand_cap
       this_00 = g_pCurInstance->m_pMemoryManager;
       if (this_00->m_debugFlags != 0) {
         MemoryManager::Free(this_00,this->m_data);
-        this->m_cap = param_1;
+        this->m_cap = size;
         this->m_data = pPVar4;
         return;
       }
       (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
-      this->m_cap = param_1;
+      this->m_cap = size;
       this->m_data = pPVar4;
       return;
     }
     this->m_flags = this->m_flags & 0xfffffeff;
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pPVar4;
   return;
 }
@@ -635,7 +638,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_>_>::expand_cap
 
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::MultiPathRCPtr>_>::expand_cap
-          (Array<bfx::Pair<unsigned_int,bfx::MultiPathRCPtr>_> *this,int param_1)
+          (Array<bfx::Pair<unsigned_int,bfx::MultiPathRCPtr>_> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -645,7 +648,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::MultiPathRCPtr>_>::expand_cap
   Pair<unsigned_int,bfx::MultiPathRCPtr> *pPVar4;
   
   pPVar1 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0xc,
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size * 0xc,
                       (uint)(byte)this->m_flags);
   iVar3 = 0;
   pPVar4 = pPVar1;
@@ -676,7 +679,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::MultiPathRCPtr>_>::expand_cap
     }
   }
   this->m_data = pPVar1;
-  this->m_cap = param_1;
+  this->m_cap = size;
   return;
 }
 
@@ -688,7 +691,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::MultiPathRCPtr>_>::expand_cap
 
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePathRCPtr>_>::expand_cap
-          (Array<bfx::Pair<unsigned_int,bfx::PolylinePathRCPtr>_> *this,int param_1)
+          (Array<bfx::Pair<unsigned_int,bfx::PolylinePathRCPtr>_> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -698,7 +701,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePathRCPtr>_>::expand_cap
   Pair<unsigned_int,bfx::PolylinePathRCPtr> *pPVar4;
   
   pPVar1 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0xc,
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size * 0xc,
                       (uint)(byte)this->m_flags);
   iVar3 = 0;
   pPVar4 = pPVar1;
@@ -729,7 +732,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePathRCPtr>_>::expand_cap
     }
   }
   this->m_data = pPVar1;
-  this->m_cap = param_1;
+  this->m_cap = size;
   return;
 }
 
@@ -739,8 +742,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePathRCPtr>_>::expand_cap
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall
-bfx::Array<bfx::MultiPathGoal>::expand_cap(Array<bfx::MultiPathGoal> *this,int param_1)
+void __thiscall bfx::Array<bfx::MultiPathGoal>::expand_cap(Array<bfx::MultiPathGoal> *this,int size)
 
 {
   MultiPathGoal *pMVar1;
@@ -752,7 +754,7 @@ bfx::Array<bfx::MultiPathGoal>::expand_cap(Array<bfx::MultiPathGoal> *this,int p
   undefined8 *puVar6;
   
   pMVar3 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0x28,
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size * 0x28,
                       (uint)(byte)this->m_flags);
   iVar4 = 0;
   if (0 < this->m_size) {
@@ -780,18 +782,18 @@ bfx::Array<bfx::MultiPathGoal>::expand_cap(Array<bfx::MultiPathGoal> *this,int p
       this_00 = g_pCurInstance->m_pMemoryManager;
       if (this_00->m_debugFlags != 0) {
         MemoryManager::Free(this_00,this->m_data);
-        this->m_cap = param_1;
+        this->m_cap = size;
         this->m_data = pMVar3;
         return;
       }
       (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
-      this->m_cap = param_1;
+      this->m_cap = size;
       this->m_data = pMVar3;
       return;
     }
     this->m_flags = this->m_flags & 0xfffffeff;
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pMVar3;
   return;
 }
@@ -802,7 +804,7 @@ bfx::Array<bfx::MultiPathGoal>::expand_cap(Array<bfx::MultiPathGoal> *this,int p
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-NavGraph * __thiscall bfx::NavLayer::GetNavGraph(NavLayer *this,int param_1)
+NavGraph * __thiscall bfx::NavLayer::GetNavGraph(NavLayer *this,int index)
 
 {
   int iVar1;
@@ -815,15 +817,15 @@ NavGraph * __thiscall bfx::NavLayer::GetNavGraph(NavLayer *this,int param_1)
   Array<bfx::NavGraph_*> local_28;
   
   iVar1 = (this->m_graphs).m_graphs.m_size;
-  if (iVar1 <= param_1) {
+  if (iVar1 <= index) {
     local_28.m_flags = (uint)(byte)(undefined1)MEM_BFXSYSTEM;
     lVar3 = 0;
     local_28.m_data = (NavGraph **)0x0;
     local_28.m_size = 0;
     local_28.m_cap = 0;
     iVar2 = 1;
-    if (1 < param_1) {
-      iVar2 = param_1;
+    if (1 < index) {
+      iVar2 = index;
     }
     iVar2 = iVar2 * 2;
     iVar6 = 0;
@@ -865,22 +867,22 @@ NavGraph * __thiscall bfx::NavLayer::GetNavGraph(NavLayer *this,int param_1)
       }
     }
   }
-  return (this->m_graphs).m_graphs.m_data[param_1];
+  return (this->m_graphs).m_graphs.m_data[index];
 }
 
 
 // 142A72B90  LogDestroyLink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:370)
 
-void __cdecl bfx::LogDestroyLink(SystemInstance *param_1,uint param_2)
+void __cdecl bfx::LogDestroyLink(SystemInstance *pInstance,uint linkID)
 
 {
   ReplayLogOut *pRVar1;
   
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,7,"DestroyLink",0);
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,7,"DestroyLink",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"linkID",param_2,0);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"linkID",linkID,0);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -890,7 +892,7 @@ void __cdecl bfx::LogDestroyLink(SystemInstance *param_1,uint param_2)
 
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_>_>::shrink
-          (Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_>_> *this,int param_1)
+          (Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_>_> *this,int size)
 
 {
   Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_> *pPVar1;
@@ -899,8 +901,8 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_>_>::shrink
   longlong lVar3;
   
   lVar2 = (longlong)(this->m_size + -1);
-  if (param_1 <= lVar2) {
-    lVar3 = (lVar2 - param_1) + 1;
+  if (size <= lVar2) {
+    lVar3 = (lVar2 - size) + 1;
     lVar2 = lVar2 << 4;
     do {
       pPVar1 = this->m_data;
@@ -912,10 +914,10 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_>_>::shrink
       lVar2 = lVar2 + -0x10;
       lVar3 = lVar3 + -1;
     } while (lVar3 != 0);
-    this->m_size = param_1;
+    this->m_size = size;
     return;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -924,7 +926,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_>_>::shrink
 
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_>_>::shrink
-          (Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_>_> *this,int param_1)
+          (Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_>_> *this,int size)
 
 {
   Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_> *pPVar1;
@@ -933,8 +935,8 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_>_>::shrink
   longlong lVar3;
   
   lVar2 = (longlong)(this->m_size + -1);
-  if (param_1 <= lVar2) {
-    lVar3 = (lVar2 - param_1) + 1;
+  if (size <= lVar2) {
+    lVar3 = (lVar2 - size) + 1;
     lVar2 = lVar2 << 4;
     do {
       pPVar1 = this->m_data;
@@ -946,10 +948,10 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_>_>::shrink
       lVar2 = lVar2 + -0x10;
       lVar3 = lVar3 + -1;
     } while (lVar3 != 0);
-    this->m_size = param_1;
+    this->m_size = size;
     return;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -958,7 +960,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_>_>::shrink
 
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::MultiPathRCPtr>_>::shrink
-          (Array<bfx::Pair<unsigned_int,bfx::MultiPathRCPtr>_> *this,int param_1)
+          (Array<bfx::Pair<unsigned_int,bfx::MultiPathRCPtr>_> *this,int size)
 
 {
   int iVar1;
@@ -966,9 +968,9 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::MultiPathRCPtr>_>::shrink
   ulonglong uVar3;
   
   iVar1 = this->m_size + -1;
-  if (param_1 <= iVar1) {
+  if (size <= iVar1) {
     lVar2 = (longlong)iVar1 * 0xc;
-    uVar3 = (ulonglong)((iVar1 - param_1) + 1);
+    uVar3 = (ulonglong)((iVar1 - size) + 1);
     do {
       MultiPathRCPtr::~MultiPathRCPtr
                 ((MultiPathRCPtr *)((longlong)&(this->m_data->m_second).m_pProxy + lVar2));
@@ -976,7 +978,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::MultiPathRCPtr>_>::shrink
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -985,7 +987,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::MultiPathRCPtr>_>::shrink
 
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePathRCPtr>_>::shrink
-          (Array<bfx::Pair<unsigned_int,bfx::PolylinePathRCPtr>_> *this,int param_1)
+          (Array<bfx::Pair<unsigned_int,bfx::PolylinePathRCPtr>_> *this,int size)
 
 {
   int iVar1;
@@ -993,9 +995,9 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePathRCPtr>_>::shrink
   ulonglong uVar3;
   
   iVar1 = this->m_size + -1;
-  if (param_1 <= iVar1) {
+  if (size <= iVar1) {
     lVar2 = (longlong)iVar1 * 0xc;
-    uVar3 = (ulonglong)((iVar1 - param_1) + 1);
+    uVar3 = (ulonglong)((iVar1 - size) + 1);
     do {
       PolylinePathRCPtr::~PolylinePathRCPtr
                 ((PolylinePathRCPtr *)((longlong)&(this->m_data->m_second).m_pProxy + lVar2));
@@ -1003,14 +1005,14 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePathRCPtr>_>::shrink
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 142A7FE10  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::MultiPathGoal>::shrink(Array<bfx::MultiPathGoal> *this,int param_1)
+void __thiscall bfx::Array<bfx::MultiPathGoal>::shrink(Array<bfx::MultiPathGoal> *this,int size)
 
 {
   int iVar1;
@@ -1018,9 +1020,9 @@ void __thiscall bfx::Array<bfx::MultiPathGoal>::shrink(Array<bfx::MultiPathGoal>
   ulonglong uVar3;
   
   iVar1 = this->m_size + -1;
-  if (param_1 <= iVar1) {
+  if (size <= iVar1) {
     lVar2 = (longlong)iVar1 * 0x28;
-    uVar3 = (ulonglong)((iVar1 - param_1) + 1);
+    uVar3 = (ulonglong)((iVar1 - size) + 1);
     do {
       AreaHandle::~AreaHandle
                 ((AreaHandle *)((longlong)&(this->m_data->m_goalArea).m_handleImpl + lVar2));
@@ -1028,31 +1030,31 @@ void __thiscall bfx::Array<bfx::MultiPathGoal>::shrink(Array<bfx::MultiPathGoal>
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 142A74980  LogPenaltyTable  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:382)
 
-void __cdecl bfx::LogPenaltyTable(ReplayLogOut *param_1,PenaltyTable *param_2)
+void __cdecl bfx::LogPenaltyTable(ReplayLogOut *pLog,PenaltyTable *table)
 
 {
   longlong lVar1;
   
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"PenaltyTable");
-  (**(code **)(param_1->_padding_ + 0x60))(param_1,"m_mode",param_2->m_mode);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"PenaltyTable");
+  (**(code **)(pLog->_padding_ + 0x60))(pLog,"m_mode",table->m_mode);
   lVar1 = 0;
   do {
-    (**(code **)(param_1->_padding_ + 0x78))
-              (param_1,"m_perFlagPenalties",param_2->m_perFlagPenalties[lVar1]);
+    (**(code **)(pLog->_padding_ + 0x78))
+              (pLog,"m_perFlagPenalties",table->m_perFlagPenalties[lVar1]);
     lVar1 = lVar1 + 1;
   } while (lVar1 < 0x20);
-  (**(code **)(param_1->_padding_ + 0x78))
-            (param_1,"m_fixedPointDenominator",param_2->m_fixedPointDenominator);
+  (**(code **)(pLog->_padding_ + 0x78))
+            (pLog,"m_fixedPointDenominator",table->m_fixedPointDenominator);
                     /* WARNING: Could not recover jumptable at 0x000142a74a03. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
   return;
 }
 
@@ -1062,7 +1064,7 @@ void __cdecl bfx::LogPenaltyTable(ReplayLogOut *param_1,PenaltyTable *param_2)
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_>_>::erase
           (Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_>_> *this,
-          Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_> *param_1)
+          Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_> *ptr)
 
 {
   int iVar1;
@@ -1073,10 +1075,10 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_>_>::erase
   
   iVar1 = this->m_size;
   pPVar3 = this->m_data;
-  if (param_1 < pPVar3 + (iVar1 + -1)) {
-    pHVar5 = &param_1->m_second;
+  if (ptr < pPVar3 + (iVar1 + -1)) {
+    pHVar5 = &ptr->m_second;
     do {
-      param_1->m_first = *(uint *)(pHVar5 + 1);
+      ptr->m_first = *(uint *)(pHVar5 + 1);
       if (pHVar5 + 2 != pHVar5) {
         if (pHVar5->m_pProxy != (HandleProxy *)0x0) {
           HandleProxy::DisconnectFromHandle(pHVar5->m_pProxy);
@@ -1088,14 +1090,14 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_>_>::erase
           *(uint *)&pHVar4->m_refCount = (uVar2 + 1 ^ uVar2) & 0xffffff ^ uVar2;
         }
       }
-      param_1 = param_1 + 1;
+      ptr = ptr + 1;
       pHVar5 = pHVar5 + 2;
-    } while (param_1 < pPVar3 + (iVar1 + -1));
+    } while (ptr < pPVar3 + (iVar1 + -1));
   }
-  pHVar4 = (param_1->m_second).m_pProxy;
+  pHVar4 = (ptr->m_second).m_pProxy;
   if (pHVar4 != (HandleProxy *)0x0) {
     HandleProxy::DisconnectFromHandle(pHVar4);
-    (param_1->m_second).m_pProxy = (HandleProxy *)0x0;
+    (ptr->m_second).m_pProxy = (HandleProxy *)0x0;
   }
   this->m_size = this->m_size + -1;
   return;
@@ -1107,7 +1109,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_>_>::erase
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_>_>::erase
           (Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_>_> *this,
-          Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_> *param_1)
+          Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_> *ptr)
 
 {
   int iVar1;
@@ -1118,10 +1120,10 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_>_>::erase
   
   iVar1 = this->m_size;
   pPVar3 = this->m_data;
-  if (param_1 < pPVar3 + (iVar1 + -1)) {
-    pHVar5 = &param_1->m_second;
+  if (ptr < pPVar3 + (iVar1 + -1)) {
+    pHVar5 = &ptr->m_second;
     do {
-      param_1->m_first = *(uint *)(pHVar5 + 1);
+      ptr->m_first = *(uint *)(pHVar5 + 1);
       if (pHVar5 + 2 != pHVar5) {
         if (pHVar5->m_pProxy != (HandleProxy *)0x0) {
           HandleProxy::DisconnectFromHandle(pHVar5->m_pProxy);
@@ -1133,14 +1135,14 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_>_>::erase
           *(uint *)&pHVar4->m_refCount = (uVar2 + 1 ^ uVar2) & 0xffffff ^ uVar2;
         }
       }
-      param_1 = param_1 + 1;
+      ptr = ptr + 1;
       pHVar5 = pHVar5 + 2;
-    } while (param_1 < pPVar3 + (iVar1 + -1));
+    } while (ptr < pPVar3 + (iVar1 + -1));
   }
-  pHVar4 = (param_1->m_second).m_pProxy;
+  pHVar4 = (ptr->m_second).m_pProxy;
   if (pHVar4 != (HandleProxy *)0x0) {
     HandleProxy::DisconnectFromHandle(pHVar4);
-    (param_1->m_second).m_pProxy = (HandleProxy *)0x0;
+    (ptr->m_second).m_pProxy = (HandleProxy *)0x0;
   }
   this->m_size = this->m_size + -1;
   return;
@@ -1152,7 +1154,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_>_>::erase
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::MultiPathRCPtr>_>::erase
           (Array<bfx::Pair<unsigned_int,bfx::MultiPathRCPtr>_> *this,
-          Pair<unsigned_int,bfx::MultiPathRCPtr> *param_1)
+          Pair<unsigned_int,bfx::MultiPathRCPtr> *ptr)
 
 {
   int iVar1;
@@ -1160,11 +1162,11 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::MultiPathRCPtr>_>::erase
   
   iVar1 = this->m_size;
   pPVar2 = this->m_data;
-  for (; param_1 < pPVar2 + (iVar1 + -1); param_1 = param_1 + 1) {
-    param_1->m_first = param_1[1].m_first;
-    MultiPathRCPtr::operator=(&param_1->m_second,&param_1[1].m_second);
+  for (; ptr < pPVar2 + (iVar1 + -1); ptr = ptr + 1) {
+    ptr->m_first = ptr[1].m_first;
+    MultiPathRCPtr::operator=(&ptr->m_second,&ptr[1].m_second);
   }
-  MultiPathRCPtr::~MultiPathRCPtr(&param_1->m_second);
+  MultiPathRCPtr::~MultiPathRCPtr(&ptr->m_second);
   this->m_size = this->m_size + -1;
   return;
 }
@@ -1175,7 +1177,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::MultiPathRCPtr>_>::erase
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePathRCPtr>_>::erase
           (Array<bfx::Pair<unsigned_int,bfx::PolylinePathRCPtr>_> *this,
-          Pair<unsigned_int,bfx::PolylinePathRCPtr> *param_1)
+          Pair<unsigned_int,bfx::PolylinePathRCPtr> *ptr)
 
 {
   int iVar1;
@@ -1183,11 +1185,11 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePathRCPtr>_>::erase
   
   iVar1 = this->m_size;
   pPVar2 = this->m_data;
-  for (; param_1 < pPVar2 + (iVar1 + -1); param_1 = param_1 + 1) {
-    param_1->m_first = param_1[1].m_first;
-    PolylinePathRCPtr::operator=(&param_1->m_second,&param_1[1].m_second);
+  for (; ptr < pPVar2 + (iVar1 + -1); ptr = ptr + 1) {
+    ptr->m_first = ptr[1].m_first;
+    PolylinePathRCPtr::operator=(&ptr->m_second,&ptr[1].m_second);
   }
-  PolylinePathRCPtr::~PolylinePathRCPtr(&param_1->m_second);
+  PolylinePathRCPtr::~PolylinePathRCPtr(&ptr->m_second);
   this->m_size = this->m_size + -1;
   return;
 }
@@ -1195,74 +1197,72 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePathRCPtr>_>::erase
 
 // 142A74710  LogPathSpec  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:398)
 
-void __cdecl bfx::LogPathSpec(ReplayLogOut *param_1,PathSpec *param_2)
+void __cdecl bfx::LogPathSpec(ReplayLogOut *pLog,PathSpec *pathSpec)
 
 {
   longlong lVar1;
   
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"PathSpec");
-  (**(code **)(param_1->_padding_ + 0x60))(param_1,"m_obstacleMode",param_2->m_obstacleMode);
-  (**(code **)(param_1->_padding_ + 0x48))
-            (param_1,"m_obstacleBlockageFlags",param_2->m_obstacleBlockageFlags,1);
-  (**(code **)(param_1->_padding_ + 0x48))(param_1,"m_areaUsageFlags",param_2->m_areaUsageFlags,1);
-  (**(code **)(param_1->_padding_ + 0x48))
-            (param_1,"m_areaPenaltyFlags",param_2->m_areaPenaltyFlags,1);
-  (**(code **)(param_1->_padding_ + 0x48))(param_1,"m_linkUsageFlags",param_2->m_linkUsageFlags,1);
-  (**(code **)(param_1->_padding_ + 0x38))
-            (param_1,"m_usePathSharingPenalty",param_2->m_usePathSharingPenalty);
-  (**(code **)(param_1->_padding_ + 0x30))
-            (param_1,"m_pathSharingPenalty",param_2->m_pathSharingPenalty);
-  (**(code **)(param_1->_padding_ + 0x30))
-            (param_1,"m_maxPathSharingPenalty",param_2->m_maxPathSharingPenalty);
-  (**(code **)(param_1->_padding_ + 0x30))(param_1,"m_maxSearchDist",param_2->m_maxSearchDist);
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"PenaltyTable");
-  (**(code **)(param_1->_padding_ + 0x60))(param_1,"m_mode",(param_2->m_penaltyTable).m_mode);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"PathSpec");
+  (**(code **)(pLog->_padding_ + 0x60))(pLog,"m_obstacleMode",pathSpec->m_obstacleMode);
+  (**(code **)(pLog->_padding_ + 0x48))
+            (pLog,"m_obstacleBlockageFlags",pathSpec->m_obstacleBlockageFlags,1);
+  (**(code **)(pLog->_padding_ + 0x48))(pLog,"m_areaUsageFlags",pathSpec->m_areaUsageFlags,1);
+  (**(code **)(pLog->_padding_ + 0x48))(pLog,"m_areaPenaltyFlags",pathSpec->m_areaPenaltyFlags,1);
+  (**(code **)(pLog->_padding_ + 0x48))(pLog,"m_linkUsageFlags",pathSpec->m_linkUsageFlags,1);
+  (**(code **)(pLog->_padding_ + 0x38))
+            (pLog,"m_usePathSharingPenalty",pathSpec->m_usePathSharingPenalty);
+  (**(code **)(pLog->_padding_ + 0x30))(pLog,"m_pathSharingPenalty",pathSpec->m_pathSharingPenalty);
+  (**(code **)(pLog->_padding_ + 0x30))
+            (pLog,"m_maxPathSharingPenalty",pathSpec->m_maxPathSharingPenalty);
+  (**(code **)(pLog->_padding_ + 0x30))(pLog,"m_maxSearchDist",pathSpec->m_maxSearchDist);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"PenaltyTable");
+  (**(code **)(pLog->_padding_ + 0x60))(pLog,"m_mode",(pathSpec->m_penaltyTable).m_mode);
   lVar1 = 0;
   do {
-    (**(code **)(param_1->_padding_ + 0x78))
-              (param_1,"m_perFlagPenalties",(param_2->m_penaltyTable).m_perFlagPenalties[lVar1]);
+    (**(code **)(pLog->_padding_ + 0x78))
+              (pLog,"m_perFlagPenalties",(pathSpec->m_penaltyTable).m_perFlagPenalties[lVar1]);
     lVar1 = lVar1 + 1;
   } while (lVar1 < 0x20);
-  (**(code **)(param_1->_padding_ + 0x78))
-            (param_1,"m_fixedPointDenominator",(param_2->m_penaltyTable).m_fixedPointDenominator);
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
-  (**(code **)(param_1->_padding_ + 0x60))(param_1,"m_snapMode",param_2->m_snapMode);
+  (**(code **)(pLog->_padding_ + 0x78))
+            (pLog,"m_fixedPointDenominator",(pathSpec->m_penaltyTable).m_fixedPointDenominator);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
+  (**(code **)(pLog->_padding_ + 0x60))(pLog,"m_snapMode",pathSpec->m_snapMode);
                     /* WARNING: Could not recover jumptable at 0x000142a74896. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
   return;
 }
 
 
 // 142A74650  LogPathCreationOptions  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:419)
 
-void __cdecl bfx::LogPathCreationOptions(ReplayLogOut *param_1,PathCreationOptions *param_2)
+void __cdecl bfx::LogPathCreationOptions(ReplayLogOut *pLog,PathCreationOptions *options)
 
 {
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"PathCreationOptions");
-  (**(code **)(param_1->_padding_ + 0x60))
-            (param_1,"m_performInitialNavProbe",param_2->m_performInitialNavProbe != false);
-  (**(code **)(param_1->_padding_ + 0x60))
-            (param_1,"m_performAdditionalSmoothing",param_2->m_performAdditionalSmoothing != false);
-  (**(code **)(param_1->_padding_ + 0x60))
-            (param_1,"m_forceFirstPosOntoNavGraph",param_2->m_forceFirstPosOntoNavGraph != false);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"PathCreationOptions");
+  (**(code **)(pLog->_padding_ + 0x60))
+            (pLog,"m_performInitialNavProbe",options->m_performInitialNavProbe != false);
+  (**(code **)(pLog->_padding_ + 0x60))
+            (pLog,"m_performAdditionalSmoothing",options->m_performAdditionalSmoothing != false);
+  (**(code **)(pLog->_padding_ + 0x60))
+            (pLog,"m_forceFirstPosOntoNavGraph",options->m_forceFirstPosOntoNavGraph != false);
                     /* WARNING: Could not recover jumptable at 0x000142a746d8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
   return;
 }
 
 
 // 142A74AB0  LogProbeSpec  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:432)
 
-void __cdecl bfx::LogProbeSpec(ReplayLogOut *param_1,ProbeSpec *param_2)
+void __cdecl bfx::LogProbeSpec(ReplayLogOut *pLog,ProbeSpec *probeSpec)
 
 {
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"ProbeSpec");
-  (**(code **)(param_1->_padding_ + 0x60))(param_1,"m_probeType",param_2->m_probeType);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"ProbeSpec");
+  (**(code **)(pLog->_padding_ + 0x60))(pLog,"m_probeType",probeSpec->m_probeType);
                     /* WARNING: Could not recover jumptable at 0x000142a74af3. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
   return;
 }
 
@@ -1430,30 +1430,28 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePathRCPtr>_>::clear
 // 142A740A0  LogNavProbe  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:443)
 
 void __cdecl
-bfx::LogNavProbe(SystemInstance *param_1,SpaceHandle *param_2,Vector3 *param_3,Vector3 *param_4,
-                float param_5,uint param_6,PathSpec *param_7,ProbeSpec *param_8,
-                ProbeResults *param_9)
+bfx::LogNavProbe(SystemInstance *pInstance,SpaceHandle *spaceHandle,Vector3 *startPos,Vector3 *dir,
+                float dist,uint layer,PathSpec *pathSpec,ProbeSpec *probeSpec,ProbeResults *results)
 
 {
   uint uVar1;
-  ReplayLogOut *pRVar2;
+  ReplayLogOut *pLog;
   
-  pRVar2 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0xb,"NavProbe",0);
-  if (pRVar2 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_2);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"spaceID",uVar1,0);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"startPos",param_3);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"dir",param_4);
-    (**(code **)(pRVar2->_padding_ + 0x30))(pRVar2,"dist",param_5);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"layer",param_6,0);
-    LogPathSpec(pRVar2,param_7);
-    (**(code **)(pRVar2->_padding_ + 0x88))(pRVar2,"ProbeSpec");
-    (**(code **)(pRVar2->_padding_ + 0x60))(pRVar2,"m_probeType",param_8->m_probeType);
-    (**(code **)(pRVar2->_padding_ + 0x90))(pRVar2);
-    (**(code **)(pRVar2->_padding_ + 0x38))(pRVar2,"results.m_generatePath",param_9->m_generatePath)
-    ;
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0xb,"NavProbe",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    uVar1 = GetSpaceID(spaceHandle);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar1,0);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"startPos",startPos);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"dir",dir);
+    (**(code **)(pLog->_padding_ + 0x30))(pLog,"dist",dist);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"layer",layer,0);
+    LogPathSpec(pLog,pathSpec);
+    (**(code **)(pLog->_padding_ + 0x88))(pLog,"ProbeSpec");
+    (**(code **)(pLog->_padding_ + 0x60))(pLog,"m_probeType",probeSpec->m_probeType);
+    (**(code **)(pLog->_padding_ + 0x90))(pLog);
+    (**(code **)(pLog->_padding_ + 0x38))(pLog,"results.m_generatePath",results->m_generatePath);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -1675,26 +1673,25 @@ bfx::Array<bfx::MultiPathGoal>::~Array<bfx::MultiPathGoal>(Array<bfx::MultiPathG
 // 142A74250  LogNavProbe  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:463)
 
 void __cdecl
-bfx::LogNavProbe(SystemInstance *param_1,AreaHandle *param_2,Vector3 *param_3,Vector3 *param_4,
-                float param_5,PathSpec *param_6,ProbeSpec *param_7,ProbeResults *param_8)
+bfx::LogNavProbe(SystemInstance *pInstance,AreaHandle *startArea,Vector3 *startPos,Vector3 *dir,
+                float dist,PathSpec *pathSpec,ProbeSpec *probeSpec,ProbeResults *results)
 
 {
-  ReplayLogOut *pRVar1;
+  ReplayLogOut *pLog;
   
-  pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0xc,"NavProbe",0);
-  if (pRVar1 != (ReplayLogOut *)0x0) {
-    LogAreaHandle(pRVar1,param_2);
-    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"startPos",param_3);
-    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"dir",param_4);
-    (**(code **)(pRVar1->_padding_ + 0x30))(pRVar1,"dist",param_5);
-    LogPathSpec(pRVar1,param_6);
-    (**(code **)(pRVar1->_padding_ + 0x88))(pRVar1,"ProbeSpec");
-    (**(code **)(pRVar1->_padding_ + 0x60))(pRVar1,"m_probeType",param_7->m_probeType);
-    (**(code **)(pRVar1->_padding_ + 0x90))(pRVar1);
-    (**(code **)(pRVar1->_padding_ + 0x38))(pRVar1,"results.m_generatePath",param_8->m_generatePath)
-    ;
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0xc,"NavProbe",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    LogAreaHandle(pLog,startArea);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"startPos",startPos);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"dir",dir);
+    (**(code **)(pLog->_padding_ + 0x30))(pLog,"dist",dist);
+    LogPathSpec(pLog,pathSpec);
+    (**(code **)(pLog->_padding_ + 0x88))(pLog,"ProbeSpec");
+    (**(code **)(pLog->_padding_ + 0x60))(pLog,"m_probeType",probeSpec->m_probeType);
+    (**(code **)(pLog->_padding_ + 0x90))(pLog);
+    (**(code **)(pLog->_padding_ + 0x38))(pLog,"results.m_generatePath",results->m_generatePath);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -1704,23 +1701,23 @@ bfx::LogNavProbe(SystemInstance *param_1,AreaHandle *param_2,Vector3 *param_3,Ve
 
 void __cdecl
 bfx::LogCollideLineSegmentAndNavGraph
-          (SystemInstance *param_1,SpaceHandle *param_2,Vector3 *param_3,Vector3 *param_4,
-          uint param_5)
+          (SystemInstance *pInstance,SpaceHandle *spaceHandle,Vector3 *startPos,Vector3 *endPos,
+          uint layer)
 
 {
   uint uVar1;
   ReplayLogOut *pRVar2;
   
   pRVar2 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0xd,
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0xd,
                       "CollideLineSegmentAndNavGraph",0);
   if (pRVar2 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_2);
+    uVar1 = GetSpaceID(spaceHandle);
     (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"spaceID",uVar1,0);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"startPos",param_3);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"endPos",param_4);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"layer",param_5,0);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"startPos",startPos);
+    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"endPos",endPos);
+    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"layer",layer,0);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -1730,19 +1727,19 @@ bfx::LogCollideLineSegmentAndNavGraph
 
 void __cdecl
 bfx::LogCollideLineSegmentAndNavGraphInAllSpaces
-          (SystemInstance *param_1,Vector3 *param_2,Vector3 *param_3,uint param_4)
+          (SystemInstance *pInstance,Vector3 *startPos,Vector3 *endPos,uint layer)
 
 {
   ReplayLogOut *pRVar1;
   
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0xe,
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0xe,
                       "CollideLineSegmentAndNavGraphInAllSpaces",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"startPos",param_2);
-    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"endPos",param_3);
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"layer",param_4,0);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"startPos",startPos);
+    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"endPos",endPos);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"layer",layer,0);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -1752,27 +1749,27 @@ bfx::LogCollideLineSegmentAndNavGraphInAllSpaces
 
 void __cdecl
 bfx::LogCheckCircleFit
-          (SystemInstance *param_1,SpaceHandle *param_2,Vector3 *param_3,float param_4,uint param_5,
-          PathSpec *param_6,CircleFitResults *param_7)
+          (SystemInstance *pInstance,SpaceHandle *spaceHandle,Vector3 *centerPos,float radius,
+          uint layer,PathSpec *pathSpec,CircleFitResults *__formal)
 
 {
   uint uVar1;
-  ReplayLogOut *pRVar2;
+  ReplayLogOut *pLog;
   undefined1 in_register_000012c4 [12];
-  undefined1 auVar3 [64];
+  undefined1 auVar2 [64];
   
-  auVar3 = ZEXT1664(CONCAT124(in_register_000012c4,param_4));
-  pRVar2 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0xf,"CheckCircleFit",0)
+  auVar2 = ZEXT1664(CONCAT124(in_register_000012c4,radius));
+  pLog = ReplayRecorder::OpenLogEvent
+                   (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0xf,"CheckCircleFit",0)
   ;
-  if (pRVar2 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_2);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"spaceID",uVar1,0);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"centerPos",param_3);
-    (**(code **)(pRVar2->_padding_ + 0x30))(pRVar2,"radius",auVar3._0_8_);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"layer",param_5,0);
-    LogPathSpec(pRVar2,param_6);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+  if (pLog != (ReplayLogOut *)0x0) {
+    uVar1 = GetSpaceID(spaceHandle);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar1,0);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"centerPos",centerPos);
+    (**(code **)(pLog->_padding_ + 0x30))(pLog,"radius",auVar2._0_8_);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"layer",layer,0);
+    LogPathSpec(pLog,pathSpec);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -1782,24 +1779,24 @@ bfx::LogCheckCircleFit
 
 void __cdecl
 bfx::LogCheckCircleFit
-          (SystemInstance *param_1,AreaHandle *param_2,Vector3 *param_3,float param_4,
-          PathSpec *param_5,CircleFitResults *param_6)
+          (SystemInstance *pInstance,AreaHandle *startingArea,Vector3 *centerPos,float radius,
+          PathSpec *pathSpec,CircleFitResults *__formal)
 
 {
-  ReplayLogOut *pRVar1;
+  ReplayLogOut *pLog;
   undefined1 in_register_000012c4 [12];
-  undefined1 auVar2 [64];
+  undefined1 auVar1 [64];
   
-  auVar2 = ZEXT1664(CONCAT124(in_register_000012c4,param_4));
-  pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x10,"CheckCircleFit",0
-                     );
-  if (pRVar1 != (ReplayLogOut *)0x0) {
-    LogAreaHandle(pRVar1,param_2);
-    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"centerPos",param_3);
-    (**(code **)(pRVar1->_padding_ + 0x30))(pRVar1,"radius",auVar2._0_8_);
-    LogPathSpec(pRVar1,param_5);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+  auVar1 = ZEXT1664(CONCAT124(in_register_000012c4,radius));
+  pLog = ReplayRecorder::OpenLogEvent
+                   (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x10,"CheckCircleFit",0
+                   );
+  if (pLog != (ReplayLogOut *)0x0) {
+    LogAreaHandle(pLog,startingArea);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"centerPos",centerPos);
+    (**(code **)(pLog->_padding_ + 0x30))(pLog,"radius",auVar1._0_8_);
+    LogPathSpec(pLog,pathSpec);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -1808,25 +1805,24 @@ bfx::LogCheckCircleFit
 // 142A71760  LogCheckBoxFit  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:544)
 
 void __cdecl
-bfx::LogCheckBoxFit(SystemInstance *param_1,SpaceHandle *param_2,Vector3 *param_3,
-                   Quaternion *param_4,BoxExtents *param_5,uint param_6,PathSpec *param_7,
-                   BoxFitResults *param_8)
+bfx::LogCheckBoxFit(SystemInstance *pInstance,SpaceHandle *spaceHandle,Vector3 *pos,Quaternion *rot,
+                   BoxExtents *extents,uint layer,PathSpec *pathSpec,BoxFitResults *__formal)
 
 {
   uint uVar1;
-  ReplayLogOut *pRVar2;
+  ReplayLogOut *pLog;
   
-  pRVar2 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x11,"CheckBoxFit",0);
-  if (pRVar2 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_2);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"spaceID",uVar1,0);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"pos",param_3);
-    (**(code **)(pRVar2->_padding_ + 0x20))(pRVar2,"rot",param_4);
-    (**(code **)(pRVar2->_padding_ + 0x18))(pRVar2,"extents",param_5);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"layer",param_6,0);
-    LogPathSpec(pRVar2,param_7);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x11,"CheckBoxFit",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    uVar1 = GetSpaceID(spaceHandle);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar1,0);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"pos",pos);
+    (**(code **)(pLog->_padding_ + 0x20))(pLog,"rot",rot);
+    (**(code **)(pLog->_padding_ + 0x18))(pLog,"extents",extents);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"layer",layer,0);
+    LogPathSpec(pLog,pathSpec);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -1837,7 +1833,7 @@ bfx::LogCheckBoxFit(SystemInstance *param_1,SpaceHandle *param_2,Vector3 *param_
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::BoundaryPlane>::resize(Array<bfx::BoundaryPlane> *this,int param_1)
+void __thiscall bfx::Array<bfx::BoundaryPlane>::resize(Array<bfx::BoundaryPlane> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -1848,10 +1844,10 @@ void __thiscall bfx::Array<bfx::BoundaryPlane>::resize(Array<bfx::BoundaryPlane>
   BoundaryPlane *pBVar5;
   int iVar6;
   
-  if (this->m_size < param_1) {
-    if (this->m_cap < param_1) {
+  if (this->m_size < size) {
+    if (this->m_cap < size) {
       pBVar4 = MemoryManager::MallocWrapper
-                         (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
+                         (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,
                           (uint)(byte)this->m_flags);
       iVar6 = 0;
       pBVar5 = pBVar4;
@@ -1875,28 +1871,28 @@ void __thiscall bfx::Array<bfx::BoundaryPlane>::resize(Array<bfx::BoundaryPlane>
           if (this_00->m_debugFlags == 0) {
             (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
             this->m_data = pBVar4;
-            this->m_cap = param_1;
-            this->m_size = param_1;
+            this->m_cap = size;
+            this->m_size = size;
             return;
           }
           MemoryManager::Free(this_00,this->m_data);
           this->m_data = pBVar4;
-          this->m_cap = param_1;
-          this->m_size = param_1;
+          this->m_cap = size;
+          this->m_size = size;
           return;
         }
         this->m_flags = this->m_flags & 0xfffffeff;
       }
       this->m_data = pBVar4;
-      this->m_cap = param_1;
-      this->m_size = param_1;
+      this->m_cap = size;
+      this->m_size = size;
       return;
     }
   }
-  else if (this->m_size <= param_1) {
+  else if (this->m_size <= size) {
     return;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1906,7 +1902,7 @@ void __thiscall bfx::Array<bfx::BoundaryPlane>::resize(Array<bfx::BoundaryPlane>
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::MultiPathGoal>::resize(Array<bfx::MultiPathGoal> *this,int param_1)
+void __thiscall bfx::Array<bfx::MultiPathGoal>::resize(Array<bfx::MultiPathGoal> *this,int size)
 
 {
   MultiPathGoal *pMVar1;
@@ -1920,10 +1916,10 @@ void __thiscall bfx::Array<bfx::MultiPathGoal>::resize(Array<bfx::MultiPathGoal>
   longlong lVar8;
   
   iVar4 = this->m_size;
-  if (iVar4 < param_1) {
-    if (this->m_cap < param_1) {
+  if (iVar4 < size) {
+    if (this->m_cap < size) {
       pMVar3 = MemoryManager::MallocWrapper
-                         (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0x28,
+                         (g_pCurInstance->m_pMemoryManager,(longlong)size * 0x28,
                           (uint)(byte)this->m_flags);
       iVar4 = 0;
       if (0 < this->m_size) {
@@ -1963,11 +1959,11 @@ void __thiscall bfx::Array<bfx::MultiPathGoal>::resize(Array<bfx::MultiPathGoal>
       }
       iVar4 = this->m_size;
       this->m_data = pMVar3;
-      this->m_cap = param_1;
+      this->m_cap = size;
     }
-    if (iVar4 < param_1) {
+    if (iVar4 < size) {
       lVar8 = (longlong)iVar4 * 0x28;
-      uVar6 = (ulonglong)(uint)(param_1 - iVar4);
+      uVar6 = (ulonglong)(uint)(size - iVar4);
       do {
         pMVar3 = (MultiPathGoal *)((longlong)&(this->m_data->m_goalPos).m_x + lVar8);
         if (pMVar3 != (MultiPathGoal *)0x0) {
@@ -1977,13 +1973,13 @@ void __thiscall bfx::Array<bfx::MultiPathGoal>::resize(Array<bfx::MultiPathGoal>
         uVar6 = uVar6 - 1;
       } while (uVar6 != 0);
     }
-    this->m_size = param_1;
+    this->m_size = size;
     return;
   }
-  if (iVar4 <= param_1) {
+  if (iVar4 <= size) {
     return;
   }
-  shrink(this,param_1);
+  shrink(this,size);
   return;
 }
 
@@ -1991,21 +1987,21 @@ void __thiscall bfx::Array<bfx::MultiPathGoal>::resize(Array<bfx::MultiPathGoal>
 // 142A718A0  LogCheckBoxFit  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:562)
 
 void __cdecl
-bfx::LogCheckBoxFit(SystemInstance *param_1,AreaHandle *param_2,Vector3 *param_3,Quaternion *param_4
-                   ,BoxExtents *param_5,PathSpec *param_6,BoxFitResults *param_7)
+bfx::LogCheckBoxFit(SystemInstance *pInstance,AreaHandle *startingArea,Vector3 *pos,Quaternion *rot,
+                   BoxExtents *extents,PathSpec *pathSpec,BoxFitResults *__formal)
 
 {
-  ReplayLogOut *pRVar1;
+  ReplayLogOut *pLog;
   
-  pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x12,"CheckBoxFit",0);
-  if (pRVar1 != (ReplayLogOut *)0x0) {
-    LogAreaHandle(pRVar1,param_2);
-    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"pos",param_3);
-    (**(code **)(pRVar1->_padding_ + 0x20))(pRVar1,"rot",param_4);
-    (**(code **)(pRVar1->_padding_ + 0x18))(pRVar1,"extents",param_5);
-    LogPathSpec(pRVar1,param_6);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x12,"CheckBoxFit",0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    LogAreaHandle(pLog,startingArea);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"pos",pos);
+    (**(code **)(pLog->_padding_ + 0x20))(pLog,"rot",rot);
+    (**(code **)(pLog->_padding_ + 0x18))(pLog,"extents",extents);
+    LogPathSpec(pLog,pathSpec);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -2016,7 +2012,7 @@ bfx::LogCheckBoxFit(SystemInstance *param_1,AreaHandle *param_2,Vector3 *param_3
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_>_>::push_back
           (Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_>_> *this,
-          Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_> *param_1)
+          Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_> *val)
 
 {
   uint uVar1;
@@ -2024,22 +2020,22 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_>_>::push_back
   HandleProxy *pHVar3;
   int iVar4;
   Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_> *pPVar5;
-  int iVar6;
+  int size;
   
   iVar4 = this->m_cap;
   if (iVar4 == this->m_size) {
-    uVar1 = param_1->m_first;
-    pHVar3 = (param_1->m_second).m_pProxy;
+    uVar1 = val->m_first;
+    pHVar3 = (val->m_second).m_pProxy;
     if (pHVar3 != (HandleProxy *)0x0) {
       uVar2 = *(uint *)&pHVar3->m_refCount;
       *(uint *)&pHVar3->m_refCount = (uVar2 + 1 ^ uVar2) & 0xffffff ^ uVar2;
       iVar4 = this->m_cap;
     }
-    iVar6 = iVar4 * 2;
+    size = iVar4 * 2;
     if (iVar4 == 0) {
-      iVar6 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar6);
+    expand_cap(this,size);
     pPVar5 = this->m_data + this->m_size;
     if (pPVar5 != (Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_> *)0x0) {
       pPVar5->m_first = uVar1;
@@ -2057,8 +2053,8 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_>_>::push_back
   }
   pPVar5 = this->m_data + this->m_size;
   if (pPVar5 != (Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_> *)0x0) {
-    pPVar5->m_first = param_1->m_first;
-    pHVar3 = (param_1->m_second).m_pProxy;
+    pPVar5->m_first = val->m_first;
+    pHVar3 = (val->m_second).m_pProxy;
     (pPVar5->m_second).m_pProxy = pHVar3;
     if (pHVar3 != (HandleProxy *)0x0) {
       uVar1 = *(uint *)&pHVar3->m_refCount;
@@ -2075,7 +2071,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_>_>::push_back
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_>_>::push_back
           (Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_>_> *this,
-          Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_> *param_1)
+          Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_> *val)
 
 {
   uint uVar1;
@@ -2083,22 +2079,22 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_>_>::push_back
   HandleProxy *pHVar3;
   int iVar4;
   Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_> *pPVar5;
-  int iVar6;
+  int size;
   
   iVar4 = this->m_cap;
   if (iVar4 == this->m_size) {
-    uVar1 = param_1->m_first;
-    pHVar3 = (param_1->m_second).m_pProxy;
+    uVar1 = val->m_first;
+    pHVar3 = (val->m_second).m_pProxy;
     if (pHVar3 != (HandleProxy *)0x0) {
       uVar2 = *(uint *)&pHVar3->m_refCount;
       *(uint *)&pHVar3->m_refCount = (uVar2 + 1 ^ uVar2) & 0xffffff ^ uVar2;
       iVar4 = this->m_cap;
     }
-    iVar6 = iVar4 * 2;
+    size = iVar4 * 2;
     if (iVar4 == 0) {
-      iVar6 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar6);
+    expand_cap(this,size);
     pPVar5 = this->m_data + this->m_size;
     if (pPVar5 != (Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_> *)0x0) {
       pPVar5->m_first = uVar1;
@@ -2116,8 +2112,8 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_>_>::push_back
   }
   pPVar5 = this->m_data + this->m_size;
   if (pPVar5 != (Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_> *)0x0) {
-    pPVar5->m_first = param_1->m_first;
-    pHVar3 = (param_1->m_second).m_pProxy;
+    pPVar5->m_first = val->m_first;
+    pHVar3 = (val->m_second).m_pProxy;
     (pPVar5->m_second).m_pProxy = pHVar3;
     if (pHVar3 != (HandleProxy *)0x0) {
       uVar1 = *(uint *)&pHVar3->m_refCount;
@@ -2134,24 +2130,24 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_>_>::push_back
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::MultiPathRCPtr>_>::push_back
           (Array<bfx::Pair<unsigned_int,bfx::MultiPathRCPtr>_> *this,
-          Pair<unsigned_int,bfx::MultiPathRCPtr> *param_1)
+          Pair<unsigned_int,bfx::MultiPathRCPtr> *val)
 
 {
   Pair<unsigned_int,bfx::MultiPathRCPtr> *pPVar1;
   uint uVar2;
-  int iVar3;
+  int size;
   MultiPathRCPtr local_14;
   
   if (this->m_cap == this->m_size) {
-    uVar2 = param_1->m_first;
-    MultiPathRCPtr::MultiPathRCPtr(&local_14,&param_1->m_second);
+    uVar2 = val->m_first;
+    MultiPathRCPtr::MultiPathRCPtr(&local_14,&val->m_second);
     if (this->m_cap == 0) {
-      iVar3 = 1;
+      size = 1;
     }
     else {
-      iVar3 = this->m_cap * 2;
+      size = this->m_cap * 2;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     pPVar1 = this->m_data + this->m_size;
     if (pPVar1 != (Pair<unsigned_int,bfx::MultiPathRCPtr> *)0x0) {
       pPVar1->m_first = uVar2;
@@ -2163,8 +2159,8 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::MultiPathRCPtr>_>::push_back
   }
   pPVar1 = this->m_data + this->m_size;
   if (pPVar1 != (Pair<unsigned_int,bfx::MultiPathRCPtr> *)0x0) {
-    pPVar1->m_first = param_1->m_first;
-    MultiPathRCPtr::MultiPathRCPtr(&pPVar1->m_second,&param_1->m_second);
+    pPVar1->m_first = val->m_first;
+    MultiPathRCPtr::MultiPathRCPtr(&pPVar1->m_second,&val->m_second);
   }
   this->m_size = this->m_size + 1;
   return;
@@ -2176,24 +2172,24 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::MultiPathRCPtr>_>::push_back
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePathRCPtr>_>::push_back
           (Array<bfx::Pair<unsigned_int,bfx::PolylinePathRCPtr>_> *this,
-          Pair<unsigned_int,bfx::PolylinePathRCPtr> *param_1)
+          Pair<unsigned_int,bfx::PolylinePathRCPtr> *val)
 
 {
   Pair<unsigned_int,bfx::PolylinePathRCPtr> *pPVar1;
   uint uVar2;
-  int iVar3;
+  int size;
   PolylinePathRCPtr local_14;
   
   if (this->m_cap == this->m_size) {
-    uVar2 = param_1->m_first;
-    PolylinePathRCPtr::PolylinePathRCPtr(&local_14,&param_1->m_second);
+    uVar2 = val->m_first;
+    PolylinePathRCPtr::PolylinePathRCPtr(&local_14,&val->m_second);
     if (this->m_cap == 0) {
-      iVar3 = 1;
+      size = 1;
     }
     else {
-      iVar3 = this->m_cap * 2;
+      size = this->m_cap * 2;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     pPVar1 = this->m_data + this->m_size;
     if (pPVar1 != (Pair<unsigned_int,bfx::PolylinePathRCPtr> *)0x0) {
       pPVar1->m_first = uVar2;
@@ -2205,8 +2201,8 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePathRCPtr>_>::push_back
   }
   pPVar1 = this->m_data + this->m_size;
   if (pPVar1 != (Pair<unsigned_int,bfx::PolylinePathRCPtr> *)0x0) {
-    pPVar1->m_first = param_1->m_first;
-    PolylinePathRCPtr::PolylinePathRCPtr(&pPVar1->m_second,&param_1->m_second);
+    pPVar1->m_first = val->m_first;
+    PolylinePathRCPtr::PolylinePathRCPtr(&pPVar1->m_second,&val->m_second);
   }
   this->m_size = this->m_size + 1;
   return;
@@ -2215,16 +2211,16 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::PolylinePathRCPtr>_>::push_back
 
 // 142A75550  LogTriangle  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:578)
 
-void __cdecl bfx::LogTriangle(ReplayLogOut *param_1,Triangle *param_2)
+void __cdecl bfx::LogTriangle(ReplayLogOut *pLog,Triangle *triangle)
 
 {
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"Triangle");
-  (**(code **)(param_1->_padding_ + 0x28))(param_1,"m_v0",param_2);
-  (**(code **)(param_1->_padding_ + 0x28))(param_1,"m_v1",&param_2->m_v1);
-  (**(code **)(param_1->_padding_ + 0x28))(param_1,"m_v2",&param_2->m_v2);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"Triangle");
+  (**(code **)(pLog->_padding_ + 0x28))(pLog,"m_v0",triangle);
+  (**(code **)(pLog->_padding_ + 0x28))(pLog,"m_v1",&triangle->m_v1);
+  (**(code **)(pLog->_padding_ + 0x28))(pLog,"m_v2",&triangle->m_v2);
                     /* WARNING: Could not recover jumptable at 0x000142a755bb. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
   return;
 }
 
@@ -2233,27 +2229,27 @@ void __cdecl bfx::LogTriangle(ReplayLogOut *param_1,Triangle *param_2)
 
 void __cdecl
 bfx::LogCheckTriangleFit
-          (SystemInstance *param_1,SpaceHandle *param_2,Triangle *param_3,float param_4,uint param_5
-          ,PathSpec *param_6)
+          (SystemInstance *pInstance,SpaceHandle *spaceHandle,Triangle *triangle,float height,
+          uint layer,PathSpec *pathSpec)
 
 {
   uint uVar1;
-  ReplayLogOut *pRVar2;
+  ReplayLogOut *pLog;
   undefined1 in_register_000012c4 [12];
-  undefined1 auVar3 [64];
+  undefined1 auVar2 [64];
   
-  auVar3 = ZEXT1664(CONCAT124(in_register_000012c4,param_4));
-  pRVar2 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x13,"CheckTriangleFit"
-                      ,0);
-  if (pRVar2 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_2);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"spaceID",uVar1,0);
-    LogTriangle(pRVar2,param_3);
-    (**(code **)(pRVar2->_padding_ + 0x30))(pRVar2,"height",auVar3._0_8_);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"layer",param_5,0);
-    LogPathSpec(pRVar2,param_6);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+  auVar2 = ZEXT1664(CONCAT124(in_register_000012c4,height));
+  pLog = ReplayRecorder::OpenLogEvent
+                   (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x13,"CheckTriangleFit"
+                    ,0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    uVar1 = GetSpaceID(spaceHandle);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar1,0);
+    LogTriangle(pLog,triangle);
+    (**(code **)(pLog->_padding_ + 0x30))(pLog,"height",auVar2._0_8_);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"layer",layer,0);
+    LogPathSpec(pLog,pathSpec);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -2263,24 +2259,24 @@ bfx::LogCheckTriangleFit
 
 void __cdecl
 bfx::LogCheckTriangleFit
-          (SystemInstance *param_1,AreaHandle *param_2,Triangle *param_3,float param_4,
-          PathSpec *param_5)
+          (SystemInstance *pInstance,AreaHandle *startingArea,Triangle *triangle,float height,
+          PathSpec *pathSpec)
 
 {
-  ReplayLogOut *pRVar1;
+  ReplayLogOut *pLog;
   undefined1 in_register_000012c4 [12];
-  undefined1 auVar2 [64];
+  undefined1 auVar1 [64];
   
-  auVar2 = ZEXT1664(CONCAT124(in_register_000012c4,param_4));
-  pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x14,"CheckTriangleFit"
-                      ,0);
-  if (pRVar1 != (ReplayLogOut *)0x0) {
-    LogAreaHandle(pRVar1,param_2);
-    LogTriangle(pRVar1,param_3);
-    (**(code **)(pRVar1->_padding_ + 0x30))(pRVar1,"height",auVar2._0_8_);
-    LogPathSpec(pRVar1,param_5);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+  auVar1 = ZEXT1664(CONCAT124(in_register_000012c4,height));
+  pLog = ReplayRecorder::OpenLogEvent
+                   (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x14,"CheckTriangleFit"
+                    ,0);
+  if (pLog != (ReplayLogOut *)0x0) {
+    LogAreaHandle(pLog,startingArea);
+    LogTriangle(pLog,triangle);
+    (**(code **)(pLog->_padding_ + 0x30))(pLog,"height",auVar1._0_8_);
+    LogPathSpec(pLog,pathSpec);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -2290,23 +2286,23 @@ bfx::LogCheckTriangleFit
 
 void __cdecl
 bfx::LogCheckVolumeFit
-          (SystemInstance *param_1,SpaceHandle *param_2,QueryVolume *param_3,uint param_4,
-          PathSpec *param_5)
+          (SystemInstance *pInstance,SpaceHandle *spaceHandle,QueryVolume *volume,uint layer,
+          PathSpec *pathSpec)
 
 {
   uint uVar1;
-  ReplayLogOut *pRVar2;
+  ReplayLogOut *pLog;
   
-  pRVar2 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x15,"CheckVolumeFit",0
-                     );
-  if (pRVar2 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_2);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"spaceID",uVar1,0);
-    LogQueryVolume(pRVar2,param_3);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"layer",param_4,0);
-    LogPathSpec(pRVar2,param_5);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x15,"CheckVolumeFit",0
+                   );
+  if (pLog != (ReplayLogOut *)0x0) {
+    uVar1 = GetSpaceID(spaceHandle);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar1,0);
+    LogQueryVolume(pLog,volume);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"layer",layer,0);
+    LogPathSpec(pLog,pathSpec);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -2316,19 +2312,20 @@ bfx::LogCheckVolumeFit
 
 void __cdecl
 bfx::LogCheckVolumeFit
-          (SystemInstance *param_1,AreaHandle *param_2,QueryVolume *param_3,PathSpec *param_4)
+          (SystemInstance *pInstance,AreaHandle *startingArea,QueryVolume *volume,PathSpec *pathSpec
+          )
 
 {
-  ReplayLogOut *pRVar1;
+  ReplayLogOut *pLog;
   
-  pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x16,"CheckVolumeFit",0
-                     );
-  if (pRVar1 != (ReplayLogOut *)0x0) {
-    LogAreaHandle(pRVar1,param_2);
-    LogQueryVolume(pRVar1,param_3);
-    LogPathSpec(pRVar1,param_4);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x16,"CheckVolumeFit",0
+                   );
+  if (pLog != (ReplayLogOut *)0x0) {
+    LogAreaHandle(pLog,startingArea);
+    LogQueryVolume(pLog,volume);
+    LogPathSpec(pLog,pathSpec);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -2338,23 +2335,23 @@ bfx::LogCheckVolumeFit
 
 void __cdecl
 bfx::LogGetClosestArea
-          (SystemInstance *param_1,SpaceHandle *param_2,Vector3 *param_3,uint param_4,
-          PathSpec *param_5)
+          (SystemInstance *pInstance,SpaceHandle *spaceHandle,Vector3 *pos,uint layer,
+          PathSpec *pathSpec)
 
 {
   uint uVar1;
-  ReplayLogOut *pRVar2;
+  ReplayLogOut *pLog;
   
-  pRVar2 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x17,"GetClosestArea",0
-                     );
-  if (pRVar2 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_2);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"spaceID",uVar1,0);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"pos",param_3);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"PlanLayer",param_4,0);
-    LogPathSpec(pRVar2,param_5);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x17,"GetClosestArea",0
+                   );
+  if (pLog != (ReplayLogOut *)0x0) {
+    uVar1 = GetSpaceID(spaceHandle);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar1,0);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"pos",pos);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"PlanLayer",layer,0);
+    LogPathSpec(pLog,pathSpec);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -2364,23 +2361,23 @@ bfx::LogGetClosestArea
 
 void __cdecl
 bfx::LogGetClosestLink
-          (SystemInstance *param_1,SpaceHandle *param_2,Vector3 *param_3,uint param_4,
-          PathSpec *param_5)
+          (SystemInstance *pInstance,SpaceHandle *spaceHandle,Vector3 *pos,uint layer,
+          PathSpec *pathSpec)
 
 {
   uint uVar1;
-  ReplayLogOut *pRVar2;
+  ReplayLogOut *pLog;
   
-  pRVar2 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x18,"GetClosestLink",0
-                     );
-  if (pRVar2 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_2);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"spaceID",uVar1,0);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"pos",param_3);
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"PlanLayer",param_4,0);
-    LogPathSpec(pRVar2,param_5);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+  pLog = ReplayRecorder::OpenLogEvent
+                   (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x18,"GetClosestLink",0
+                   );
+  if (pLog != (ReplayLogOut *)0x0) {
+    uVar1 = GetSpaceID(spaceHandle);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar1,0);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"pos",pos);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"PlanLayer",layer,0);
+    LogPathSpec(pLog,pathSpec);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -2390,34 +2387,34 @@ bfx::LogGetClosestLink
 
 void __cdecl
 bfx::LogGetClosestLinks
-          (SpaceHandle *param_1,Vector3 *param_2,uint param_3,PathSpec *param_4,float param_5,
-          int param_6)
+          (SpaceHandle *spaceHandle,Vector3 *pos,uint layer,PathSpec *pathSpec,float radius,
+          int maxNumLinks)
 
 {
   uint uVar1;
   Space *pSVar2;
-  ReplayLogOut *pRVar3;
-  SystemInstance *pSVar4;
+  ReplayLogOut *pLog;
+  SystemInstance *pSVar3;
   
-  pSVar2 = GetSpace(param_1);
+  pSVar2 = GetSpace(spaceHandle);
   if (pSVar2 == (Space *)0x0) {
-    pSVar4 = (SystemInstance *)0x0;
+    pSVar3 = (SystemInstance *)0x0;
   }
   else {
-    pSVar4 = pSVar2->m_pInstance;
+    pSVar3 = pSVar2->m_pInstance;
   }
-  if ((pSVar4 != (SystemInstance *)0x0) &&
-     (pRVar3 = ReplayRecorder::OpenLogEvent
-                         (pSVar4->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x19,
-                          "GetClosestLinks",0), pRVar3 != (ReplayLogOut *)0x0)) {
-    uVar1 = GetSpaceID(param_1);
-    (**(code **)(pRVar3->_padding_ + 0x48))(pRVar3,"spaceID",uVar1,0);
-    (**(code **)(pRVar3->_padding_ + 0x28))(pRVar3,"pos",param_2);
-    (**(code **)(pRVar3->_padding_ + 0x48))(pRVar3,"PlanLayer",param_3,0);
-    LogPathSpec(pRVar3,param_4);
-    (**(code **)(pRVar3->_padding_ + 0x30))(pRVar3,"radius",param_5);
-    (**(code **)(pRVar3->_padding_ + 0x60))(pRVar3,"maxNumLinks",param_6);
-    ReplayRecorder::CloseLogEvent(pSVar4->m_pReplayRecorder);
+  if ((pSVar3 != (SystemInstance *)0x0) &&
+     (pLog = ReplayRecorder::OpenLogEvent
+                       (pSVar3->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x19,"GetClosestLinks"
+                        ,0), pLog != (ReplayLogOut *)0x0)) {
+    uVar1 = GetSpaceID(spaceHandle);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar1,0);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"pos",pos);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"PlanLayer",layer,0);
+    LogPathSpec(pLog,pathSpec);
+    (**(code **)(pLog->_padding_ + 0x30))(pLog,"radius",radius);
+    (**(code **)(pLog->_padding_ + 0x60))(pLog,"maxNumLinks",maxNumLinks);
+    ReplayRecorder::CloseLogEvent(pSVar3->m_pReplayRecorder);
   }
   return;
 }
@@ -2425,7 +2422,7 @@ bfx::LogGetClosestLinks
 
 // 142A70F20  GetDynamicAreaIndex  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:704)
 
-int __cdecl bfx::GetDynamicAreaIndex(Area *param_1,Area *param_2)
+int __cdecl bfx::GetDynamicAreaIndex(Area *pStaticArea,Area *pDynArea)
 
 {
   uint *puVar1;
@@ -2435,7 +2432,7 @@ int __cdecl bfx::GetDynamicAreaIndex(Area *param_1,Area *param_2)
   uint uVar6;
   Area *pAVar4;
   
-  puVar1 = (uint *)(param_1->m_dynAreaData).m_data;
+  puVar1 = (uint *)(pStaticArea->m_dynAreaData).m_data;
   pAVar4 = (Area *)0x0;
   pAVar2 = (Area *)(puVar1 + 7);
   if (puVar1 == (uint *)0x0) {
@@ -2448,7 +2445,7 @@ int __cdecl bfx::GetDynamicAreaIndex(Area *param_1,Area *param_2)
   pAVar5 = pAVar4;
   if (uVar6 != 0) {
     do {
-      if (pAVar2 == param_2) {
+      if (pAVar2 == pDynArea) {
         return (int)pAVar5;
       }
       uVar3 = (int)pAVar4 + 1;
@@ -2464,7 +2461,7 @@ int __cdecl bfx::GetDynamicAreaIndex(Area *param_1,Area *param_2)
 
 // 142A71240  LogArea  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:722)
 
-void __cdecl bfx::LogArea(ReplayLogOut *param_1,Planner *param_2,Area *param_3)
+void __cdecl bfx::LogArea(ReplayLogOut *pLog,Planner *pPlanner,Area *pArea)
 
 {
   uint *puVar1;
@@ -2474,27 +2471,27 @@ void __cdecl bfx::LogArea(ReplayLogOut *param_1,Planner *param_2,Area *param_3)
   char *pcVar4;
   Area *pAVar5;
   uint uVar6;
+  uint index;
   uint uVar7;
-  uint uVar8;
+  Area *pAVar8;
   Area *pAVar9;
-  Area *pAVar10;
-  byte bVar11;
+  byte bVar10;
   
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"Area");
-  uVar8 = (param_3->m_flags).m_flags1;
-  uVar7 = *(ushort *)((longlong)&(param_3->m_flags).m_flags3 + 2) & 0x3fff;
-  uVar6 = (param_3->m_flags).m_flags2 >> 0xb & 0x1f;
-  this = NavLayer::GetNavGraph(param_2->m_layers[uVar6],uVar7);
-  (**(code **)(param_1->_padding_ + 0x48))(param_1,"PlanLayer",uVar6,0);
-  (**(code **)(param_1->_padding_ + 0x48))(param_1,"GraphIndex",uVar7,0);
-  bVar11 = (byte)(uVar8 >> 0x1e) & 1;
-  pAVar3 = param_3;
-  if ((uVar8 >> 0x1e & 1) != 0) {
-    pAVar3 = NavGraph::GetStaticAreaForDynamicArea(this,param_3);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"Area");
+  uVar7 = (pArea->m_flags).m_flags1;
+  index = *(ushort *)((longlong)&(pArea->m_flags).m_flags3 + 2) & 0x3fff;
+  uVar6 = (pArea->m_flags).m_flags2 >> 0xb & 0x1f;
+  this = NavLayer::GetNavGraph(pPlanner->m_layers[uVar6],index);
+  (**(code **)(pLog->_padding_ + 0x48))(pLog,"PlanLayer",uVar6,0);
+  (**(code **)(pLog->_padding_ + 0x48))(pLog,"GraphIndex",index,0);
+  bVar10 = (byte)(uVar7 >> 0x1e) & 1;
+  pAVar3 = pArea;
+  if ((uVar7 >> 0x1e & 1) != 0) {
+    pAVar3 = NavGraph::GetStaticAreaForDynamicArea(this,pArea);
   }
-  uVar8 = (pAVar3->m_flags).m_flags1;
-  (**(code **)(param_1->_padding_ + 0x38))(param_1,"IsAllocated",uVar8 >> 0x1f);
-  if ((int)uVar8 < 0) {
+  uVar7 = (pAVar3->m_flags).m_flags1;
+  (**(code **)(pLog->_padding_ + 0x38))(pLog,"IsAllocated",uVar7 >> 0x1f);
+  if ((int)uVar7 < 0) {
     iVar2 = NavGraph::GetIndexOfAllocatedArea(this,pAVar3);
     pcVar4 = "IndexOfAllocatedArea";
   }
@@ -2502,36 +2499,36 @@ void __cdecl bfx::LogArea(ReplayLogOut *param_1,Planner *param_2,Area *param_3)
     iVar2 = NavGraph::GetOffsetForArea(this,pAVar3);
     pcVar4 = "StaticAreaOffset";
   }
-  (**(code **)(param_1->_padding_ + 0x48))(param_1,pcVar4,iVar2,0);
-  (**(code **)(param_1->_padding_ + 0x38))(param_1,"IsDynamic",bVar11);
-  if (bVar11 != 0) {
+  (**(code **)(pLog->_padding_ + 0x48))(pLog,pcVar4,iVar2,0);
+  (**(code **)(pLog->_padding_ + 0x38))(pLog,"IsDynamic",bVar10);
+  if (bVar10 != 0) {
     puVar1 = (uint *)(pAVar3->m_dynAreaData).m_data;
     pAVar5 = (Area *)0x0;
-    pAVar10 = pAVar5;
+    pAVar9 = pAVar5;
     pAVar3 = pAVar5;
     if (puVar1 != (uint *)0x0) {
-      pAVar10 = (Area *)(ulonglong)*puVar1;
+      pAVar9 = (Area *)(ulonglong)*puVar1;
       pAVar3 = (Area *)(puVar1 + 7);
     }
-    pAVar9 = pAVar5;
-    if ((uint)pAVar10 != 0) {
+    pAVar8 = pAVar5;
+    if ((uint)pAVar9 != 0) {
       do {
         iVar2 = (int)pAVar5;
-        if (pAVar3 == param_3) goto LAB_142a713a5;
+        if (pAVar3 == pArea) goto LAB_142a713a5;
         pAVar5 = (Area *)(ulonglong)(iVar2 + 1);
-        uVar8 = (int)pAVar9 + 1;
+        uVar7 = (int)pAVar8 + 1;
         pAVar3 = (Area *)((longlong)&pAVar3->m_pSearchParent +
                          (ulonglong)(((pAVar3->m_flags).m_flags1 & 0x7f) * 0x20 + 0x48));
-        pAVar9 = (Area *)(ulonglong)uVar8;
-      } while (uVar8 != (uint)pAVar10);
+        pAVar8 = (Area *)(ulonglong)uVar7;
+      } while (uVar7 != (uint)pAVar9);
     }
     iVar2 = -1;
 LAB_142a713a5:
-    (**(code **)(param_1->_padding_ + 0x60))(param_1,"DynamicAreaIndex",iVar2);
+    (**(code **)(pLog->_padding_ + 0x60))(pLog,"DynamicAreaIndex",iVar2);
   }
                     /* WARNING: Could not recover jumptable at 0x000142a713d6. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
   return;
 }
 
@@ -2671,109 +2668,109 @@ void __thiscall bfx::Array<bfx::MultiPathGoal>::FreeData(Array<bfx::MultiPathGoa
 
 // 142A71450  LogAreaHandle  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:772)
 
-void __cdecl bfx::LogAreaHandle(ReplayLogOut *param_1,AreaHandle *param_2)
+void __cdecl bfx::LogAreaHandle(ReplayLogOut *pLog,AreaHandle *areaHandle)
 
 {
   code *pcVar1;
-  Planner *pPVar2;
-  bool bVar3;
-  uint uVar4;
-  Space *pSVar5;
-  Area *pAVar6;
+  Planner *pPlanner;
+  bool bVar2;
+  uint uVar3;
+  Space *pSpace;
+  Area *pArea;
   
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"AreaHandle");
-  bVar3 = AreaHandle::IsValid(param_2);
-  pcVar1 = *(code **)(param_1->_padding_ + 0x38);
-  if (bVar3) {
-    (*pcVar1)(param_1,"IsValid",CONCAT71((int7)((ulonglong)param_1->_padding_ >> 8),1));
-    pSVar5 = GetSpace(param_2);
-    uVar4 = GetSpaceID(pSVar5);
-    (**(code **)(param_1->_padding_ + 0x48))(param_1,"spaceID",uVar4,0);
-    pPVar2 = (Planner *)(pSVar5->m_components).m_data[1];
-    pAVar6 = GetArea(param_2);
-    LogArea(param_1,pPVar2,pAVar6);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"AreaHandle");
+  bVar2 = AreaHandle::IsValid(areaHandle);
+  pcVar1 = *(code **)(pLog->_padding_ + 0x38);
+  if (bVar2) {
+    (*pcVar1)(pLog,"IsValid",CONCAT71((int7)((ulonglong)pLog->_padding_ >> 8),1));
+    pSpace = GetSpace(areaHandle);
+    uVar3 = GetSpaceID(pSpace);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar3,0);
+    pPlanner = (Planner *)(pSpace->m_components).m_data[1];
+    pArea = GetArea(areaHandle);
+    LogArea(pLog,pPlanner,pArea);
   }
   else {
-    (*pcVar1)(param_1,"IsValid",0);
+    (*pcVar1)(pLog,"IsValid",0);
   }
                     /* WARNING: Could not recover jumptable at 0x000142a71500. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
   return;
 }
 
 
 // 142A71540  LogAreaHandleArray  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:796)
 
-void __cdecl bfx::LogAreaHandleArray(ReplayLogOut *param_1,int param_2,AreaHandle *param_3)
+void __cdecl bfx::LogAreaHandleArray(ReplayLogOut *pLog,int numAreas,AreaHandle *areasArray)
 
 {
   code *pcVar1;
-  Planner *pPVar2;
-  bool bVar3;
-  uint uVar4;
-  Space *pSVar5;
-  Area *pAVar6;
-  ulonglong uVar7;
+  Planner *pPlanner;
+  bool bVar2;
+  uint uVar3;
+  Space *pSpace;
+  Area *pArea;
+  ulonglong uVar4;
   
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"AreaHandleArray");
-  (**(code **)(param_1->_padding_ + 0x60))(param_1,"numAreas",param_2);
-  if (0 < param_2) {
-    uVar7 = (ulonglong)(uint)param_2;
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"AreaHandleArray");
+  (**(code **)(pLog->_padding_ + 0x60))(pLog,"numAreas",numAreas);
+  if (0 < numAreas) {
+    uVar4 = (ulonglong)(uint)numAreas;
     do {
-      (**(code **)(param_1->_padding_ + 0x88))(param_1,"AreaHandle");
-      bVar3 = AreaHandle::IsValid(param_3);
-      pcVar1 = *(code **)(param_1->_padding_ + 0x38);
-      if (bVar3) {
-        (*pcVar1)(param_1,"IsValid",1);
-        pSVar5 = GetSpace(param_3);
-        uVar4 = GetSpaceID(pSVar5);
-        (**(code **)(param_1->_padding_ + 0x48))(param_1,"spaceID",uVar4,0);
-        pPVar2 = (Planner *)(pSVar5->m_components).m_data[1];
-        pAVar6 = GetArea(param_3);
-        LogArea(param_1,pPVar2,pAVar6);
+      (**(code **)(pLog->_padding_ + 0x88))(pLog,"AreaHandle");
+      bVar2 = AreaHandle::IsValid(areasArray);
+      pcVar1 = *(code **)(pLog->_padding_ + 0x38);
+      if (bVar2) {
+        (*pcVar1)(pLog,"IsValid",1);
+        pSpace = GetSpace(areasArray);
+        uVar3 = GetSpaceID(pSpace);
+        (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar3,0);
+        pPlanner = (Planner *)(pSpace->m_components).m_data[1];
+        pArea = GetArea(areasArray);
+        LogArea(pLog,pPlanner,pArea);
       }
       else {
-        (*pcVar1)(param_1,"IsValid",0);
+        (*pcVar1)(pLog,"IsValid",0);
       }
-      (**(code **)(param_1->_padding_ + 0x90))(param_1);
-      param_3 = param_3 + 1;
-      uVar7 = uVar7 - 1;
-    } while (uVar7 != 0);
+      (**(code **)(pLog->_padding_ + 0x90))(pLog);
+      areasArray = areasArray + 1;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
   }
                     /* WARNING: Could not recover jumptable at 0x000142a71646. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
   return;
 }
 
 
 // 142A71690  LogAreaHandle_SetStaticPenaltyMult  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:811)
 
-void __cdecl bfx::LogAreaHandle_SetStaticPenaltyMult(AreaHandle *param_1,float param_2)
+void __cdecl bfx::LogAreaHandle_SetStaticPenaltyMult(AreaHandle *startArea,float penalty)
 
 {
   Space *pSVar1;
-  ReplayLogOut *pRVar2;
-  SystemInstance *pSVar3;
+  ReplayLogOut *pLog;
+  SystemInstance *pSVar2;
   undefined1 in_register_00001244 [12];
-  undefined1 auVar4 [64];
+  undefined1 auVar3 [64];
   
-  auVar4 = ZEXT1664(CONCAT124(in_register_00001244,param_2));
-  pSVar1 = GetSpace(param_1);
+  auVar3 = ZEXT1664(CONCAT124(in_register_00001244,penalty));
+  pSVar1 = GetSpace(startArea);
   if (pSVar1 == (Space *)0x0) {
-    pSVar3 = (SystemInstance *)0x0;
+    pSVar2 = (SystemInstance *)0x0;
   }
   else {
-    pSVar3 = pSVar1->m_pInstance;
+    pSVar2 = pSVar1->m_pInstance;
   }
-  if ((pSVar3 != (SystemInstance *)0x0) &&
-     (pRVar2 = ReplayRecorder::OpenLogEvent
-                         (pSVar3->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x32,
-                          "AreaHandle::SetStaticPenaltyMult",0), pRVar2 != (ReplayLogOut *)0x0)) {
-    LogAreaHandle(pRVar2,param_1);
-    (**(code **)(pRVar2->_padding_ + 0x30))(pRVar2,"penalty",auVar4._0_8_);
-    ReplayRecorder::CloseLogEvent(pSVar3->m_pReplayRecorder);
+  if ((pSVar2 != (SystemInstance *)0x0) &&
+     (pLog = ReplayRecorder::OpenLogEvent
+                       (pSVar2->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x32,
+                        "AreaHandle::SetStaticPenaltyMult",0), pLog != (ReplayLogOut *)0x0)) {
+    LogAreaHandle(pLog,startArea);
+    (**(code **)(pLog->_padding_ + 0x30))(pLog,"penalty",auVar3._0_8_);
+    ReplayRecorder::CloseLogEvent(pSVar2->m_pReplayRecorder);
   }
   return;
 }
@@ -2781,28 +2778,28 @@ void __cdecl bfx::LogAreaHandle_SetStaticPenaltyMult(AreaHandle *param_1,float p
 
 // 142A733A0  LogGetClosestReachableArea  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:826)
 
-void __cdecl bfx::LogGetClosestReachableArea(Vector3 *param_1,AreaHandle *param_2,PathSpec *param_3)
+void __cdecl bfx::LogGetClosestReachableArea(Vector3 *pos,AreaHandle *startArea,PathSpec *pathSpec)
 
 {
   Space *pSVar1;
-  ReplayLogOut *pRVar2;
-  SystemInstance *pSVar3;
+  ReplayLogOut *pLog;
+  SystemInstance *pSVar2;
   
-  pSVar1 = GetSpace(param_2);
+  pSVar1 = GetSpace(startArea);
   if (pSVar1 == (Space *)0x0) {
-    pSVar3 = (SystemInstance *)0x0;
+    pSVar2 = (SystemInstance *)0x0;
   }
   else {
-    pSVar3 = pSVar1->m_pInstance;
+    pSVar2 = pSVar1->m_pInstance;
   }
-  if ((pSVar3 != (SystemInstance *)0x0) &&
-     (pRVar2 = ReplayRecorder::OpenLogEvent
-                         (pSVar3->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x1a,
-                          "GetClosestReachableArea",0), pRVar2 != (ReplayLogOut *)0x0)) {
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"pos",param_1);
-    LogAreaHandle(pRVar2,param_2);
-    LogPathSpec(pRVar2,param_3);
-    ReplayRecorder::CloseLogEvent(pSVar3->m_pReplayRecorder);
+  if ((pSVar2 != (SystemInstance *)0x0) &&
+     (pLog = ReplayRecorder::OpenLogEvent
+                       (pSVar2->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x1a,
+                        "GetClosestReachableArea",0), pLog != (ReplayLogOut *)0x0)) {
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"pos",pos);
+    LogAreaHandle(pLog,startArea);
+    LogPathSpec(pLog,pathSpec);
+    ReplayRecorder::CloseLogEvent(pSVar2->m_pReplayRecorder);
   }
   return;
 }
@@ -2810,29 +2807,28 @@ void __cdecl bfx::LogGetClosestReachableArea(Vector3 *param_1,AreaHandle *param_
 
 // 142A736A0  LogIsAreaReachableFromArea  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:842)
 
-void __cdecl
-bfx::LogIsAreaReachableFromArea(AreaHandle *param_1,AreaHandle *param_2,PathSpec *param_3)
+void __cdecl bfx::LogIsAreaReachableFromArea(AreaHandle *areaA,AreaHandle *areaB,PathSpec *pathSpec)
 
 {
   Space *pSVar1;
-  ReplayLogOut *pRVar2;
-  SystemInstance *pSVar3;
+  ReplayLogOut *pLog;
+  SystemInstance *pSVar2;
   
-  pSVar1 = GetSpace(param_1);
+  pSVar1 = GetSpace(areaA);
   if (pSVar1 == (Space *)0x0) {
-    pSVar3 = (SystemInstance *)0x0;
+    pSVar2 = (SystemInstance *)0x0;
   }
   else {
-    pSVar3 = pSVar1->m_pInstance;
+    pSVar2 = pSVar1->m_pInstance;
   }
-  if ((pSVar3 != (SystemInstance *)0x0) &&
-     (pRVar2 = ReplayRecorder::OpenLogEvent
-                         (pSVar3->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x1b,
-                          "IsAreaReachableFromArea",0), pRVar2 != (ReplayLogOut *)0x0)) {
-    LogAreaHandle(pRVar2,param_1);
-    LogAreaHandle(pRVar2,param_2);
-    LogPathSpec(pRVar2,param_3);
-    ReplayRecorder::CloseLogEvent(pSVar3->m_pReplayRecorder);
+  if ((pSVar2 != (SystemInstance *)0x0) &&
+     (pLog = ReplayRecorder::OpenLogEvent
+                       (pSVar2->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x1b,
+                        "IsAreaReachableFromArea",0), pLog != (ReplayLogOut *)0x0)) {
+    LogAreaHandle(pLog,areaA);
+    LogAreaHandle(pLog,areaB);
+    LogPathSpec(pLog,pathSpec);
+    ReplayRecorder::CloseLogEvent(pSVar2->m_pReplayRecorder);
   }
   return;
 }
@@ -2842,32 +2838,32 @@ bfx::LogIsAreaReachableFromArea(AreaHandle *param_1,AreaHandle *param_2,PathSpec
 
 void __cdecl
 bfx::LogIsStraightLineReachable
-          (SpaceHandle *param_1,Vector3 *param_2,Vector3 *param_3,uint param_4,PathSpec *param_5)
+          (SpaceHandle *spaceHandle,Vector3 *startPos,Vector3 *endPos,uint layer,PathSpec *pathSpec)
 
 {
   uint uVar1;
   Space *pSVar2;
-  ReplayLogOut *pRVar3;
-  SystemInstance *pSVar4;
+  ReplayLogOut *pLog;
+  SystemInstance *pSVar3;
   
-  pSVar2 = GetSpace(param_1);
+  pSVar2 = GetSpace(spaceHandle);
   if (pSVar2 == (Space *)0x0) {
-    pSVar4 = (SystemInstance *)0x0;
+    pSVar3 = (SystemInstance *)0x0;
   }
   else {
-    pSVar4 = pSVar2->m_pInstance;
+    pSVar3 = pSVar2->m_pInstance;
   }
-  if ((pSVar4 != (SystemInstance *)0x0) &&
-     (pRVar3 = ReplayRecorder::OpenLogEvent
-                         (pSVar4->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x1c,
-                          "IsStraightLineReachable",0), pRVar3 != (ReplayLogOut *)0x0)) {
-    uVar1 = GetSpaceID(param_1);
-    (**(code **)(pRVar3->_padding_ + 0x48))(pRVar3,"spaceID",uVar1,0);
-    (**(code **)(pRVar3->_padding_ + 0x28))(pRVar3,"startPos",param_2);
-    (**(code **)(pRVar3->_padding_ + 0x28))(pRVar3,"endPos",param_3);
-    (**(code **)(pRVar3->_padding_ + 0x48))(pRVar3,"PlanLayer",param_4,0);
-    LogPathSpec(pRVar3,param_5);
-    ReplayRecorder::CloseLogEvent(pSVar4->m_pReplayRecorder);
+  if ((pSVar3 != (SystemInstance *)0x0) &&
+     (pLog = ReplayRecorder::OpenLogEvent
+                       (pSVar3->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x1c,
+                        "IsStraightLineReachable",0), pLog != (ReplayLogOut *)0x0)) {
+    uVar1 = GetSpaceID(spaceHandle);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar1,0);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"startPos",startPos);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"endPos",endPos);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"PlanLayer",layer,0);
+    LogPathSpec(pLog,pathSpec);
+    ReplayRecorder::CloseLogEvent(pSVar3->m_pReplayRecorder);
   }
   return;
 }
@@ -2877,31 +2873,31 @@ bfx::LogIsStraightLineReachable
 
 void __cdecl
 bfx::LogIsStraightLineReachable
-          (Vector3 *param_1,AreaHandle *param_2,Vector3 *param_3,AreaHandle *param_4,
-          PathSpec *param_5)
+          (Vector3 *startPos,AreaHandle *startArea,Vector3 *endPos,AreaHandle *endArea,
+          PathSpec *pathSpec)
 
 {
   Space *pSVar1;
-  ReplayLogOut *pRVar2;
-  SystemInstance *pSVar3;
+  ReplayLogOut *pLog;
+  SystemInstance *pSVar2;
   
-  pSVar1 = GetSpace(param_2);
+  pSVar1 = GetSpace(startArea);
   if (pSVar1 == (Space *)0x0) {
-    pSVar3 = (SystemInstance *)0x0;
+    pSVar2 = (SystemInstance *)0x0;
   }
   else {
-    pSVar3 = pSVar1->m_pInstance;
+    pSVar2 = pSVar1->m_pInstance;
   }
-  if ((pSVar3 != (SystemInstance *)0x0) &&
-     (pRVar2 = ReplayRecorder::OpenLogEvent
-                         (pSVar3->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x1d,
-                          "IsStraightLineReachable",0), pRVar2 != (ReplayLogOut *)0x0)) {
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"startPos",param_1);
-    LogAreaHandle(pRVar2,param_2);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"endPos",param_3);
-    LogAreaHandle(pRVar2,param_4);
-    LogPathSpec(pRVar2,param_5);
-    ReplayRecorder::CloseLogEvent(pSVar3->m_pReplayRecorder);
+  if ((pSVar2 != (SystemInstance *)0x0) &&
+     (pLog = ReplayRecorder::OpenLogEvent
+                       (pSVar2->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x1d,
+                        "IsStraightLineReachable",0), pLog != (ReplayLogOut *)0x0)) {
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"startPos",startPos);
+    LogAreaHandle(pLog,startArea);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"endPos",endPos);
+    LogAreaHandle(pLog,endArea);
+    LogPathSpec(pLog,pathSpec);
+    ReplayRecorder::CloseLogEvent(pSVar2->m_pReplayRecorder);
   }
   return;
 }
@@ -2911,34 +2907,34 @@ bfx::LogIsStraightLineReachable
 
 void __cdecl
 bfx::LogGetClosestAreas
-          (SpaceHandle *param_1,Vector3 *param_2,uint param_3,PathSpec *param_4,float param_5,
-          int param_6)
+          (SpaceHandle *spaceHandle,Vector3 *pos,uint layer,PathSpec *pathSpec,float radius,
+          int maxNumAreas)
 
 {
   uint uVar1;
   Space *pSVar2;
-  ReplayLogOut *pRVar3;
-  SystemInstance *pSVar4;
+  ReplayLogOut *pLog;
+  SystemInstance *pSVar3;
   
-  pSVar2 = GetSpace(param_1);
+  pSVar2 = GetSpace(spaceHandle);
   if (pSVar2 == (Space *)0x0) {
-    pSVar4 = (SystemInstance *)0x0;
+    pSVar3 = (SystemInstance *)0x0;
   }
   else {
-    pSVar4 = pSVar2->m_pInstance;
+    pSVar3 = pSVar2->m_pInstance;
   }
-  if ((pSVar4 != (SystemInstance *)0x0) &&
-     (pRVar3 = ReplayRecorder::OpenLogEvent
-                         (pSVar4->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x1e,
-                          "GetClosestAreas",0), pRVar3 != (ReplayLogOut *)0x0)) {
-    uVar1 = GetSpaceID(param_1);
-    (**(code **)(pRVar3->_padding_ + 0x48))(pRVar3,"spaceID",uVar1,0);
-    (**(code **)(pRVar3->_padding_ + 0x28))(pRVar3,"pos",param_2);
-    (**(code **)(pRVar3->_padding_ + 0x48))(pRVar3,"PlanLayer",param_3,0);
-    LogPathSpec(pRVar3,param_4);
-    (**(code **)(pRVar3->_padding_ + 0x30))(pRVar3,"radius",param_5);
-    (**(code **)(pRVar3->_padding_ + 0x60))(pRVar3,"maxNumAreas",param_6);
-    ReplayRecorder::CloseLogEvent(pSVar4->m_pReplayRecorder);
+  if ((pSVar3 != (SystemInstance *)0x0) &&
+     (pLog = ReplayRecorder::OpenLogEvent
+                       (pSVar3->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x1e,"GetClosestAreas"
+                        ,0), pLog != (ReplayLogOut *)0x0)) {
+    uVar1 = GetSpaceID(spaceHandle);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar1,0);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"pos",pos);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"PlanLayer",layer,0);
+    LogPathSpec(pLog,pathSpec);
+    (**(code **)(pLog->_padding_ + 0x30))(pLog,"radius",radius);
+    (**(code **)(pLog->_padding_ + 0x60))(pLog,"maxNumAreas",maxNumAreas);
+    ReplayRecorder::CloseLogEvent(pSVar3->m_pReplayRecorder);
   }
   return;
 }
@@ -2948,33 +2944,33 @@ bfx::LogGetClosestAreas
 
 void __cdecl
 bfx::LogGetClosestReachableAreas
-          (Vector3 *param_1,AreaHandle *param_2,PathSpec *param_3,float param_4,int param_5)
+          (Vector3 *pos,AreaHandle *startArea,PathSpec *pathSpec,float radius,int maxNumAreas)
 
 {
   Space *pSVar1;
-  ReplayLogOut *pRVar2;
-  SystemInstance *pSVar3;
+  ReplayLogOut *pLog;
+  SystemInstance *pSVar2;
   undefined1 in_register_000012c4 [12];
-  undefined1 auVar4 [64];
+  undefined1 auVar3 [64];
   
-  auVar4 = ZEXT1664(CONCAT124(in_register_000012c4,param_4));
-  pSVar1 = GetSpace(param_2);
+  auVar3 = ZEXT1664(CONCAT124(in_register_000012c4,radius));
+  pSVar1 = GetSpace(startArea);
   if (pSVar1 == (Space *)0x0) {
-    pSVar3 = (SystemInstance *)0x0;
+    pSVar2 = (SystemInstance *)0x0;
   }
   else {
-    pSVar3 = pSVar1->m_pInstance;
+    pSVar2 = pSVar1->m_pInstance;
   }
-  if ((pSVar3 != (SystemInstance *)0x0) &&
-     (pRVar2 = ReplayRecorder::OpenLogEvent
-                         (pSVar3->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x1f,
-                          "GetClosestReachableAreas",0), pRVar2 != (ReplayLogOut *)0x0)) {
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"pos",param_1);
-    LogAreaHandle(pRVar2,param_2);
-    LogPathSpec(pRVar2,param_3);
-    (**(code **)(pRVar2->_padding_ + 0x30))(pRVar2,"radius",auVar4._0_8_);
-    (**(code **)(pRVar2->_padding_ + 0x60))(pRVar2,"maxNumAreas",param_5);
-    ReplayRecorder::CloseLogEvent(pSVar3->m_pReplayRecorder);
+  if ((pSVar2 != (SystemInstance *)0x0) &&
+     (pLog = ReplayRecorder::OpenLogEvent
+                       (pSVar2->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x1f,
+                        "GetClosestReachableAreas",0), pLog != (ReplayLogOut *)0x0)) {
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"pos",pos);
+    LogAreaHandle(pLog,startArea);
+    LogPathSpec(pLog,pathSpec);
+    (**(code **)(pLog->_padding_ + 0x30))(pLog,"radius",auVar3._0_8_);
+    (**(code **)(pLog->_padding_ + 0x60))(pLog,"maxNumAreas",maxNumAreas);
+    ReplayRecorder::CloseLogEvent(pSVar2->m_pReplayRecorder);
   }
   return;
 }
@@ -2982,28 +2978,28 @@ bfx::LogGetClosestReachableAreas
 
 // 142A735C0  LogGetFloodFillAreas  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:933)
 
-void __cdecl bfx::LogGetFloodFillAreas(AreaHandle *param_1,PathSpec *param_2,int param_3)
+void __cdecl bfx::LogGetFloodFillAreas(AreaHandle *startArea,PathSpec *pathSpec,int maxNumAreas)
 
 {
   Space *pSVar1;
-  ReplayLogOut *pRVar2;
-  SystemInstance *pSVar3;
+  ReplayLogOut *pLog;
+  SystemInstance *pSVar2;
   
-  pSVar1 = GetSpace(param_1);
+  pSVar1 = GetSpace(startArea);
   if (pSVar1 == (Space *)0x0) {
-    pSVar3 = (SystemInstance *)0x0;
+    pSVar2 = (SystemInstance *)0x0;
   }
   else {
-    pSVar3 = pSVar1->m_pInstance;
+    pSVar2 = pSVar1->m_pInstance;
   }
-  if ((pSVar3 != (SystemInstance *)0x0) &&
-     (pRVar2 = ReplayRecorder::OpenLogEvent
-                         (pSVar3->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x20,
-                          "GetFloodFillAreas",0), pRVar2 != (ReplayLogOut *)0x0)) {
-    LogAreaHandle(pRVar2,param_1);
-    LogPathSpec(pRVar2,param_2);
-    (**(code **)(pRVar2->_padding_ + 0x60))(pRVar2,"maxNumAreas",param_3);
-    ReplayRecorder::CloseLogEvent(pSVar3->m_pReplayRecorder);
+  if ((pSVar2 != (SystemInstance *)0x0) &&
+     (pLog = ReplayRecorder::OpenLogEvent
+                       (pSVar2->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x20,
+                        "GetFloodFillAreas",0), pLog != (ReplayLogOut *)0x0)) {
+    LogAreaHandle(pLog,startArea);
+    LogPathSpec(pLog,pathSpec);
+    (**(code **)(pLog->_padding_ + 0x60))(pLog,"maxNumAreas",maxNumAreas);
+    ReplayRecorder::CloseLogEvent(pSVar2->m_pReplayRecorder);
   }
   return;
 }
@@ -3013,35 +3009,35 @@ void __cdecl bfx::LogGetFloodFillAreas(AreaHandle *param_1,PathSpec *param_2,int
 
 void __cdecl
 bfx::LogCreatePolylinePath
-          (SpaceHandle *param_1,uint param_2,Vector3 *param_3,Vector3 *param_4,uint param_5,
-          PathSpec *param_6,PathCreationOptions *param_7)
+          (SpaceHandle *spaceHandle,uint pathID,Vector3 *startPos,Vector3 *goalPos,uint layer,
+          PathSpec *pathSpec,PathCreationOptions *options)
 
 {
   uint uVar1;
   Space *pSVar2;
-  ReplayLogOut *pRVar3;
-  SystemInstance *pSVar4;
+  ReplayLogOut *pLog;
+  SystemInstance *pSVar3;
   
-  pSVar2 = GetSpace(param_1);
+  pSVar2 = GetSpace(spaceHandle);
   if (pSVar2 == (Space *)0x0) {
-    pSVar4 = (SystemInstance *)0x0;
+    pSVar3 = (SystemInstance *)0x0;
   }
   else {
-    pSVar4 = pSVar2->m_pInstance;
+    pSVar3 = pSVar2->m_pInstance;
   }
-  if ((pSVar4 != (SystemInstance *)0x0) &&
-     (pRVar3 = ReplayRecorder::OpenLogEvent
-                         (pSVar4->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x21,
-                          "CreatePolylinePath",0), pRVar3 != (ReplayLogOut *)0x0)) {
-    uVar1 = GetSpaceID(param_1);
-    (**(code **)(pRVar3->_padding_ + 0x48))(pRVar3,"spaceID",uVar1,0);
-    (**(code **)(pRVar3->_padding_ + 0x48))(pRVar3,"pathID",param_2,0);
-    (**(code **)(pRVar3->_padding_ + 0x28))(pRVar3,"startPos",param_3);
-    (**(code **)(pRVar3->_padding_ + 0x28))(pRVar3,"goalPos",param_4);
-    (**(code **)(pRVar3->_padding_ + 0x48))(pRVar3,"layer",param_5,0);
-    LogPathSpec(pRVar3,param_6);
-    LogPathCreationOptions(pRVar3,param_7);
-    ReplayRecorder::CloseLogEvent(pSVar4->m_pReplayRecorder);
+  if ((pSVar3 != (SystemInstance *)0x0) &&
+     (pLog = ReplayRecorder::OpenLogEvent
+                       (pSVar3->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x21,
+                        "CreatePolylinePath",0), pLog != (ReplayLogOut *)0x0)) {
+    uVar1 = GetSpaceID(spaceHandle);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar1,0);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"pathID",pathID,0);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"startPos",startPos);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"goalPos",goalPos);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"layer",layer,0);
+    LogPathSpec(pLog,pathSpec);
+    LogPathCreationOptions(pLog,options);
+    ReplayRecorder::CloseLogEvent(pSVar3->m_pReplayRecorder);
   }
   return;
 }
@@ -3051,32 +3047,32 @@ bfx::LogCreatePolylinePath
 
 void __cdecl
 bfx::LogCreatePolylinePath
-          (uint param_1,AreaHandle *param_2,Vector3 *param_3,Vector3 *param_4,PathSpec *param_5,
-          PathCreationOptions *param_6)
+          (uint pathID,AreaHandle *startArea,Vector3 *startPos,Vector3 *goalPos,PathSpec *pathSpec,
+          PathCreationOptions *options)
 
 {
   Space *pSVar1;
-  ReplayLogOut *pRVar2;
-  SystemInstance *pSVar3;
+  ReplayLogOut *pLog;
+  SystemInstance *pSVar2;
   
-  pSVar1 = GetSpace(param_2);
+  pSVar1 = GetSpace(startArea);
   if (pSVar1 == (Space *)0x0) {
-    pSVar3 = (SystemInstance *)0x0;
+    pSVar2 = (SystemInstance *)0x0;
   }
   else {
-    pSVar3 = pSVar1->m_pInstance;
+    pSVar2 = pSVar1->m_pInstance;
   }
-  if ((pSVar3 != (SystemInstance *)0x0) &&
-     (pRVar2 = ReplayRecorder::OpenLogEvent
-                         (pSVar3->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x22,
-                          "CreatePolylinePath",0), pRVar2 != (ReplayLogOut *)0x0)) {
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"pathID",param_1,0);
-    LogAreaHandle(pRVar2,param_2);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"startPos",param_3);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"goalPos",param_4);
-    LogPathSpec(pRVar2,param_5);
-    LogPathCreationOptions(pRVar2,param_6);
-    ReplayRecorder::CloseLogEvent(pSVar3->m_pReplayRecorder);
+  if ((pSVar2 != (SystemInstance *)0x0) &&
+     (pLog = ReplayRecorder::OpenLogEvent
+                       (pSVar2->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x22,
+                        "CreatePolylinePath",0), pLog != (ReplayLogOut *)0x0)) {
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"pathID",pathID,0);
+    LogAreaHandle(pLog,startArea);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"startPos",startPos);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"goalPos",goalPos);
+    LogPathSpec(pLog,pathSpec);
+    LogPathCreationOptions(pLog,options);
+    ReplayRecorder::CloseLogEvent(pSVar2->m_pReplayRecorder);
   }
   return;
 }
@@ -3086,33 +3082,33 @@ bfx::LogCreatePolylinePath
 
 void __cdecl
 bfx::LogCreatePolylinePath
-          (uint param_1,AreaHandle *param_2,Vector3 *param_3,AreaHandle *param_4,Vector3 *param_5,
-          PathSpec *param_6,PathCreationOptions *param_7)
+          (uint pathID,AreaHandle *startArea,Vector3 *startPos,AreaHandle *goalArea,Vector3 *goalPos
+          ,PathSpec *pathSpec,PathCreationOptions *options)
 
 {
   Space *pSVar1;
-  ReplayLogOut *pRVar2;
-  SystemInstance *pSVar3;
+  ReplayLogOut *pLog;
+  SystemInstance *pSVar2;
   
-  pSVar1 = GetSpace(param_2);
+  pSVar1 = GetSpace(startArea);
   if (pSVar1 == (Space *)0x0) {
-    pSVar3 = (SystemInstance *)0x0;
+    pSVar2 = (SystemInstance *)0x0;
   }
   else {
-    pSVar3 = pSVar1->m_pInstance;
+    pSVar2 = pSVar1->m_pInstance;
   }
-  if ((pSVar3 != (SystemInstance *)0x0) &&
-     (pRVar2 = ReplayRecorder::OpenLogEvent
-                         (pSVar3->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x23,
-                          "CreatePolylinePath",0), pRVar2 != (ReplayLogOut *)0x0)) {
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"pathID",param_1,0);
-    LogAreaHandle(pRVar2,param_2);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"startPos",param_3);
-    LogAreaHandle(pRVar2,param_4);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"goalPos",param_5);
-    LogPathSpec(pRVar2,param_6);
-    LogPathCreationOptions(pRVar2,param_7);
-    ReplayRecorder::CloseLogEvent(pSVar3->m_pReplayRecorder);
+  if ((pSVar2 != (SystemInstance *)0x0) &&
+     (pLog = ReplayRecorder::OpenLogEvent
+                       (pSVar2->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x23,
+                        "CreatePolylinePath",0), pLog != (ReplayLogOut *)0x0)) {
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"pathID",pathID,0);
+    LogAreaHandle(pLog,startArea);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"startPos",startPos);
+    LogAreaHandle(pLog,goalArea);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"goalPos",goalPos);
+    LogPathSpec(pLog,pathSpec);
+    LogPathCreationOptions(pLog,options);
+    ReplayRecorder::CloseLogEvent(pSVar2->m_pReplayRecorder);
   }
   return;
 }
@@ -3120,17 +3116,17 @@ bfx::LogCreatePolylinePath
 
 // 142A74A30  LogPolylinePathSync  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1010)
 
-void __cdecl bfx::LogPolylinePathSync(SystemInstance *param_1,uint param_2)
+void __cdecl bfx::LogPolylinePathSync(SystemInstance *pInstance,uint pathID)
 
 {
   ReplayLogOut *pRVar1;
   
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x24,"PolylinePathSync"
-                      ,0);
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x24,
+                      "PolylinePathSync",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"pathID",param_2,0);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"pathID",pathID,0);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -3138,17 +3134,17 @@ void __cdecl bfx::LogPolylinePathSync(SystemInstance *param_1,uint param_2)
 
 // 142A72DE0  LogDestroyPolylinePath  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1024)
 
-void __cdecl bfx::LogDestroyPolylinePath(SystemInstance *param_1,uint param_2)
+void __cdecl bfx::LogDestroyPolylinePath(SystemInstance *pInstance,uint pathID)
 
 {
   ReplayLogOut *pRVar1;
   
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x25,
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x25,
                       "DestroyPolylinePath",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"pathID",param_2,0);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"pathID",pathID,0);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -3156,67 +3152,68 @@ void __cdecl bfx::LogDestroyPolylinePath(SystemInstance *param_1,uint param_2)
 
 // 142A74010  LogMultiPathSpec  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1036)
 
-void __cdecl bfx::LogMultiPathSpec(ReplayLogOut *param_1,MultiPathSpec *param_2)
+void __cdecl bfx::LogMultiPathSpec(ReplayLogOut *pLog,MultiPathSpec *multiPathSpec)
 
 {
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"MultiPathSpec");
-  (**(code **)(param_1->_padding_ + 0x60))
-            (param_1,"m_generatePaths",param_2->m_generatePaths != false);
-  (**(code **)(param_1->_padding_ + 0x48))(param_1,"m_maxNumCorners",param_2->m_maxNumCorners,0);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"MultiPathSpec");
+  (**(code **)(pLog->_padding_ + 0x60))
+            (pLog,"m_generatePaths",multiPathSpec->m_generatePaths != false);
+  (**(code **)(pLog->_padding_ + 0x48))(pLog,"m_maxNumCorners",multiPathSpec->m_maxNumCorners,0);
                     /* WARNING: Could not recover jumptable at 0x000142a74071. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
   return;
 }
 
 
 // 142A73E60  LogMultiPathGoalArray  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1048)
 
-void __cdecl bfx::LogMultiPathGoalArray(ReplayLogOut *param_1,MultiPathGoal *param_2,int param_3)
+void __cdecl
+bfx::LogMultiPathGoalArray(ReplayLogOut *pLog,MultiPathGoal *pClientGoalArray,int numClientGoals)
 
 {
   code *pcVar1;
-  Planner *pPVar2;
-  bool bVar3;
-  uint uVar4;
-  Space *pSVar5;
-  Area *pAVar6;
+  Planner *pPlanner;
+  bool bVar2;
+  uint uVar3;
+  Space *pSpace;
+  Area *pArea;
   AreaHandle *this;
-  longlong lVar7;
+  longlong lVar4;
   
-  lVar7 = (longlong)param_3;
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"MultiPathGoal");
-  (**(code **)(param_1->_padding_ + 0x60))(param_1,"numGoals",param_3);
-  if (0 < param_3) {
-    this = &param_2->m_goalArea;
+  lVar4 = (longlong)numClientGoals;
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"MultiPathGoal");
+  (**(code **)(pLog->_padding_ + 0x60))(pLog,"numGoals",numClientGoals);
+  if (0 < numClientGoals) {
+    this = &pClientGoalArray->m_goalArea;
     do {
-      (**(code **)(param_1->_padding_ + 0x28))
-                (param_1,"m_goalPos",(undefined1 *)((longlong)&this[-1].m_handleImpl + 4));
-      (**(code **)(param_1->_padding_ + 0x88))(param_1,"AreaHandle");
-      bVar3 = AreaHandle::IsValid(this);
-      pcVar1 = *(code **)(param_1->_padding_ + 0x38);
-      if (bVar3) {
-        (*pcVar1)(param_1,"IsValid",1);
-        pSVar5 = GetSpace(this);
-        uVar4 = GetSpaceID(pSVar5);
-        (**(code **)(param_1->_padding_ + 0x48))(param_1,"spaceID",uVar4,0);
-        pPVar2 = (Planner *)(pSVar5->m_components).m_data[1];
-        pAVar6 = GetArea(this);
-        LogArea(param_1,pPVar2,pAVar6);
+      (**(code **)(pLog->_padding_ + 0x28))
+                (pLog,"m_goalPos",(undefined1 *)((longlong)&this[-1].m_handleImpl + 4));
+      (**(code **)(pLog->_padding_ + 0x88))(pLog,"AreaHandle");
+      bVar2 = AreaHandle::IsValid(this);
+      pcVar1 = *(code **)(pLog->_padding_ + 0x38);
+      if (bVar2) {
+        (*pcVar1)(pLog,"IsValid",1);
+        pSpace = GetSpace(this);
+        uVar3 = GetSpaceID(pSpace);
+        (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar3,0);
+        pPlanner = (Planner *)(pSpace->m_components).m_data[1];
+        pArea = GetArea(this);
+        LogArea(pLog,pPlanner,pArea);
       }
       else {
-        (*pcVar1)(param_1,"IsValid",0);
+        (*pcVar1)(pLog,"IsValid",0);
       }
-      (**(code **)(param_1->_padding_ + 0x90))(param_1);
-      (**(code **)(param_1->_padding_ + 0x40))(param_1,"m_userData",this[1].m_handleImpl,0);
-      (**(code **)(param_1->_padding_ + 0x38))(param_1,"m_skip",*(undefined1 *)&this[1].m_pSpace);
+      (**(code **)(pLog->_padding_ + 0x90))(pLog);
+      (**(code **)(pLog->_padding_ + 0x40))(pLog,"m_userData",this[1].m_handleImpl,0);
+      (**(code **)(pLog->_padding_ + 0x38))(pLog,"m_skip",*(undefined1 *)&this[1].m_pSpace);
       this = (AreaHandle *)&this[2].m_pSpace;
-      lVar7 = lVar7 + -1;
-    } while (lVar7 != 0);
+      lVar4 = lVar4 + -1;
+    } while (lVar4 != 0);
   }
                     /* WARNING: Could not recover jumptable at 0x000142a73fac. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
   return;
 }
 
@@ -3225,35 +3222,35 @@ void __cdecl bfx::LogMultiPathGoalArray(ReplayLogOut *param_1,MultiPathGoal *par
 
 void __cdecl
 bfx::LogSearchToMultipleGoals
-          (SpaceHandle *param_1,uint param_2,Vector3 *param_3,uint param_4,PathSpec *param_5,
-          MultiPathSpec *param_6,MultiPathGoal *param_7,int param_8)
+          (SpaceHandle *spaceHandle,uint multiPathID,Vector3 *startPos,uint layer,PathSpec *pathSpec
+          ,MultiPathSpec *multiPathSpec,MultiPathGoal *pClientGoalArray,int numClientGoals)
 
 {
   uint uVar1;
   Space *pSVar2;
-  ReplayLogOut *pRVar3;
-  SystemInstance *pSVar4;
+  ReplayLogOut *pLog;
+  SystemInstance *pSVar3;
   
-  pSVar2 = GetSpace(param_1);
+  pSVar2 = GetSpace(spaceHandle);
   if (pSVar2 == (Space *)0x0) {
-    pSVar4 = (SystemInstance *)0x0;
+    pSVar3 = (SystemInstance *)0x0;
   }
   else {
-    pSVar4 = pSVar2->m_pInstance;
+    pSVar3 = pSVar2->m_pInstance;
   }
-  if ((pSVar4 != (SystemInstance *)0x0) &&
-     (pRVar3 = ReplayRecorder::OpenLogEvent
-                         (pSVar4->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x26,
-                          "LogSearchToMultipleGoals1",0), pRVar3 != (ReplayLogOut *)0x0)) {
-    uVar1 = GetSpaceID(param_1);
-    (**(code **)(pRVar3->_padding_ + 0x48))(pRVar3,"spaceID",uVar1,0);
-    (**(code **)(pRVar3->_padding_ + 0x48))(pRVar3,"multiPathID",param_2,0);
-    (**(code **)(pRVar3->_padding_ + 0x28))(pRVar3,"startPos",param_3);
-    (**(code **)(pRVar3->_padding_ + 0x48))(pRVar3,"layer",param_4,0);
-    LogPathSpec(pRVar3,param_5);
-    LogMultiPathSpec(pRVar3,param_6);
-    LogMultiPathGoalArray(pRVar3,param_7,param_8);
-    ReplayRecorder::CloseLogEvent(pSVar4->m_pReplayRecorder);
+  if ((pSVar3 != (SystemInstance *)0x0) &&
+     (pLog = ReplayRecorder::OpenLogEvent
+                       (pSVar3->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x26,
+                        "LogSearchToMultipleGoals1",0), pLog != (ReplayLogOut *)0x0)) {
+    uVar1 = GetSpaceID(spaceHandle);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"spaceID",uVar1,0);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"multiPathID",multiPathID,0);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"startPos",startPos);
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"layer",layer,0);
+    LogPathSpec(pLog,pathSpec);
+    LogMultiPathSpec(pLog,multiPathSpec);
+    LogMultiPathGoalArray(pLog,pClientGoalArray,numClientGoals);
+    ReplayRecorder::CloseLogEvent(pSVar3->m_pReplayRecorder);
   }
   return;
 }
@@ -3263,32 +3260,32 @@ bfx::LogSearchToMultipleGoals
 
 void __cdecl
 bfx::LogSearchToMultipleGoals
-          (uint param_1,AreaHandle *param_2,Vector3 *param_3,PathSpec *param_4,
-          MultiPathSpec *param_5,MultiPathGoal *param_6,int param_7)
+          (uint multiPathID,AreaHandle *startArea,Vector3 *startPos,PathSpec *pathSpec,
+          MultiPathSpec *multiPathSpec,MultiPathGoal *pClientGoalArray,int numClientGoals)
 
 {
   Space *pSVar1;
-  ReplayLogOut *pRVar2;
-  SystemInstance *pSVar3;
+  ReplayLogOut *pLog;
+  SystemInstance *pSVar2;
   
-  pSVar1 = GetSpace(param_2);
+  pSVar1 = GetSpace(startArea);
   if (pSVar1 == (Space *)0x0) {
-    pSVar3 = (SystemInstance *)0x0;
+    pSVar2 = (SystemInstance *)0x0;
   }
   else {
-    pSVar3 = pSVar1->m_pInstance;
+    pSVar2 = pSVar1->m_pInstance;
   }
-  if ((pSVar3 != (SystemInstance *)0x0) &&
-     (pRVar2 = ReplayRecorder::OpenLogEvent
-                         (pSVar3->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x27,
-                          "LogSearchToMultipleGoals2",0), pRVar2 != (ReplayLogOut *)0x0)) {
-    (**(code **)(pRVar2->_padding_ + 0x48))(pRVar2,"multiPathID",param_1,0);
-    LogAreaHandle(pRVar2,param_2);
-    (**(code **)(pRVar2->_padding_ + 0x28))(pRVar2,"startPos",param_3);
-    LogPathSpec(pRVar2,param_4);
-    LogMultiPathSpec(pRVar2,param_5);
-    LogMultiPathGoalArray(pRVar2,param_6,param_7);
-    ReplayRecorder::CloseLogEvent(pSVar3->m_pReplayRecorder);
+  if ((pSVar2 != (SystemInstance *)0x0) &&
+     (pLog = ReplayRecorder::OpenLogEvent
+                       (pSVar2->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x27,
+                        "LogSearchToMultipleGoals2",0), pLog != (ReplayLogOut *)0x0)) {
+    (**(code **)(pLog->_padding_ + 0x48))(pLog,"multiPathID",multiPathID,0);
+    LogAreaHandle(pLog,startArea);
+    (**(code **)(pLog->_padding_ + 0x28))(pLog,"startPos",startPos);
+    LogPathSpec(pLog,pathSpec);
+    LogMultiPathSpec(pLog,multiPathSpec);
+    LogMultiPathGoalArray(pLog,pClientGoalArray,numClientGoals);
+    ReplayRecorder::CloseLogEvent(pSVar2->m_pReplayRecorder);
   }
   return;
 }
@@ -3296,23 +3293,23 @@ bfx::LogSearchToMultipleGoals
 
 // 142A72C10  LogDestroyMultiPath  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1111)
 
-void __cdecl bfx::LogDestroyMultiPath(Space *param_1,uint param_2)
+void __cdecl bfx::LogDestroyMultiPath(Space *pSpace,uint multiPathID)
 
 {
   ReplayLogOut *pRVar1;
   SystemInstance *pSVar2;
   
-  if (param_1 == (Space *)0x0) {
+  if (pSpace == (Space *)0x0) {
     pSVar2 = (SystemInstance *)0x0;
   }
   else {
-    pSVar2 = param_1->m_pInstance;
+    pSVar2 = pSpace->m_pInstance;
   }
   pRVar1 = ReplayRecorder::OpenLogEvent
                      (pSVar2->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x28,"DestroyMultiPath",
                       0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"multiPathID",param_2,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"multiPathID",multiPathID,0);
     ReplayRecorder::CloseLogEvent(pSVar2->m_pReplayRecorder);
   }
   return;
@@ -3321,17 +3318,17 @@ void __cdecl bfx::LogDestroyMultiPath(Space *param_1,uint param_2)
 
 // 142A72E60  LogEnableImprovedPenaltySearch  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1123)
 
-void __cdecl bfx::LogEnableImprovedPenaltySearch(SystemInstance *param_1,bool param_2)
+void __cdecl bfx::LogEnableImprovedPenaltySearch(SystemInstance *pInstance,bool enable)
 
 {
   ReplayLogOut *pRVar1;
   
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x29,
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x29,
                       "EnableImprovedPenaltySearch",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x38))(pRVar1,"enable",param_2);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    (**(code **)(pRVar1->_padding_ + 0x38))(pRVar1,"enable",enable);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -3342,7 +3339,7 @@ void __cdecl bfx::LogEnableImprovedPenaltySearch(SystemInstance *param_1,bool pa
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogSetSearchCallbackFunction(_func___cdecl_uint_CbkArea_ptr *param_1)
+void __cdecl bfx::LogSetSearchCallbackFunction(_func___cdecl_uint_CbkArea_ptr *function)
 
 {
   ReplayLogOut *pRVar1;
@@ -3351,7 +3348,7 @@ void __cdecl bfx::LogSetSearchCallbackFunction(_func___cdecl_uint_CbkArea_ptr *p
                      (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x2a,
                       "LogSetSearchCallbackFunction",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x40))(pRVar1,"function",param_1,0);
+    (**(code **)(pRVar1->_padding_ + 0x40))(pRVar1,"function",function,0);
     ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
     return;
   }
@@ -3361,25 +3358,25 @@ void __cdecl bfx::LogSetSearchCallbackFunction(_func___cdecl_uint_CbkArea_ptr *p
 
 // 142A752C0  LogSetPlannerSystemParams  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1152)
 
-void __cdecl bfx::LogSetPlannerSystemParams(SystemInstance *param_1,PlannerSystemParams *param_2)
+void __cdecl bfx::LogSetPlannerSystemParams(SystemInstance *pInstance,PlannerSystemParams *params)
 
 {
   ReplayLogOut *pRVar1;
   
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x2b,
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x2b,
                       "SetPlannerSystemParams",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
     (**(code **)(pRVar1->_padding_ + 0x30))
-              (pRVar1,"m_navgraphConnectionDist",param_2->m_navgraphConnectionDist);
+              (pRVar1,"m_navgraphConnectionDist",params->m_navgraphConnectionDist);
     (**(code **)(pRVar1->_padding_ + 0x60))
               (pRVar1,"m_maxObstacleOverlapsAtSingleLocation",
-               param_2->m_maxObstacleOverlapsAtSingleLocation);
+               params->m_maxObstacleOverlapsAtSingleLocation);
     (**(code **)(pRVar1->_padding_ + 0x60))
-              (pRVar1,"m_maxObstaclesToApplyPerFrame",param_2->m_maxObstaclesToApplyPerFrame);
+              (pRVar1,"m_maxObstaclesToApplyPerFrame",params->m_maxObstaclesToApplyPerFrame);
     (**(code **)(pRVar1->_padding_ + 0x38))
-              (pRVar1,"m_enableAggressiveLinkSnapping",param_2->m_enableAggressiveLinkSnapping);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+              (pRVar1,"m_enableAggressiveLinkSnapping",params->m_enableAggressiveLinkSnapping);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -3387,19 +3384,19 @@ void __cdecl bfx::LogSetPlannerSystemParams(SystemInstance *param_1,PlannerSyste
 
 // 142A75180  LogSetLayerParams  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1167)
 
-void __cdecl bfx::LogSetLayerParams(SystemInstance *param_1,uint param_2,LayerParams *param_3)
+void __cdecl bfx::LogSetLayerParams(SystemInstance *pInstance,uint layerIndex,LayerParams *params)
 
 {
   ReplayLogOut *pRVar1;
   
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x2c,"SetLayerParams",0
-                     );
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x2c,"SetLayerParams"
+                      ,0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"layerIndex",param_2,0);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"layerIndex",layerIndex,0);
     (**(code **)(pRVar1->_padding_ + 0x30))
-              (pRVar1,"m_navgraphConnectionDist",param_3->m_navgraphConnectionDist);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+              (pRVar1,"m_navgraphConnectionDist",params->m_navgraphConnectionDist);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -3409,17 +3406,17 @@ void __cdecl bfx::LogSetLayerParams(SystemInstance *param_1,uint param_2,LayerPa
 
 void __cdecl
 bfx::LogCreateObstacleAsync
-          (SystemInstance *param_1,SpaceHandle *param_2,Vector3 *param_3,Quaternion *param_4,
-          BoxExtents *param_5,ObstacleDat *param_6)
+          (SystemInstance *pInstance,SpaceHandle *__formal,Vector3 *__formal_2,
+          Quaternion *__formal_3,BoxExtents *__formal_4,ObstacleDat *__formal_5)
 
 {
   ReplayLogOut *pRVar1;
   
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x2d,
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x2d,
                       "CreateObstacleAsync",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
     return;
   }
   return;
@@ -3428,16 +3425,16 @@ bfx::LogCreateObstacleAsync
 
 // 142A72D20  LogDestroyObstacleAsync  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1192)
 
-void __cdecl bfx::LogDestroyObstacleAsync(SystemInstance *param_1,ObstacleHandle *param_2)
+void __cdecl bfx::LogDestroyObstacleAsync(SystemInstance *pInstance,ObstacleHandle *__formal)
 
 {
   ReplayLogOut *pRVar1;
   
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x2e,
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x2e,
                       "DestroyObstacleAsync",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
     return;
   }
   return;
@@ -3446,16 +3443,16 @@ void __cdecl bfx::LogDestroyObstacleAsync(SystemInstance *param_1,ObstacleHandle
 
 // 142A72D80  LogDestroyObstacleAsync  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1204)
 
-void __cdecl bfx::LogDestroyObstacleAsync(SystemInstance *param_1,Obstacle *param_2)
+void __cdecl bfx::LogDestroyObstacleAsync(SystemInstance *pInstance,Obstacle *__formal)
 
 {
   ReplayLogOut *pRVar1;
   
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x2f,
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x2f,
                       "DestroyObstacleAsync",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
     return;
   }
   return;
@@ -3464,17 +3461,17 @@ void __cdecl bfx::LogDestroyObstacleAsync(SystemInstance *param_1,Obstacle *para
 
 // 142A75240  LogSetPathQualityLevel  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1216)
 
-void __cdecl bfx::LogSetPathQualityLevel(SystemInstance *param_1,PathQualityLevel param_2)
+void __cdecl bfx::LogSetPathQualityLevel(SystemInstance *pInstance,PathQualityLevel qualityLevel)
 
 {
   ReplayLogOut *pRVar1;
   
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x30,
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x30,
                       "SetPathQualityLevel",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"qualityLevel",param_2,0);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"qualityLevel",qualityLevel,0);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -3483,30 +3480,31 @@ void __cdecl bfx::LogSetPathQualityLevel(SystemInstance *param_1,PathQualityLeve
 // 142A75430  LogSetUsageFlagsOnAreas  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1227)
 
 void __cdecl
-bfx::LogSetUsageFlagsOnAreas(SystemInstance *param_1,uint param_2,int param_3,AreaHandle *param_4)
+bfx::LogSetUsageFlagsOnAreas
+          (SystemInstance *pInstance,uint flags,int numAreas,AreaHandle *areasArray)
 
 {
-  ReplayLogOut *pRVar1;
-  ulonglong uVar2;
+  ReplayLogOut *pLog;
+  ulonglong uVar1;
   
-  if (param_1 != (SystemInstance *)0x0) {
-    uVar2 = (ulonglong)(uint)param_3;
-    pRVar1 = ReplayRecorder::OpenLogEvent
-                       (param_1->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x31,
-                        "SetUsageFlagsOnAreas",0);
-    if (pRVar1 != (ReplayLogOut *)0x0) {
-      (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"flags",param_2,0);
-      (**(code **)(pRVar1->_padding_ + 0x88))(pRVar1,"AreaHandleArray");
-      (**(code **)(pRVar1->_padding_ + 0x60))(pRVar1,"numAreas",uVar2);
-      if (0 < param_3) {
+  if (pInstance != (SystemInstance *)0x0) {
+    uVar1 = (ulonglong)(uint)numAreas;
+    pLog = ReplayRecorder::OpenLogEvent
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SURFACE_PLANNER,0x31,
+                      "SetUsageFlagsOnAreas",0);
+    if (pLog != (ReplayLogOut *)0x0) {
+      (**(code **)(pLog->_padding_ + 0x48))(pLog,"flags",flags,0);
+      (**(code **)(pLog->_padding_ + 0x88))(pLog,"AreaHandleArray");
+      (**(code **)(pLog->_padding_ + 0x60))(pLog,"numAreas",uVar1);
+      if (0 < numAreas) {
         do {
-          LogAreaHandle(pRVar1,param_4);
-          param_4 = param_4 + 1;
-          uVar2 = uVar2 - 1;
-        } while (uVar2 != 0);
+          LogAreaHandle(pLog,areasArray);
+          areasArray = areasArray + 1;
+          uVar1 = uVar1 - 1;
+        } while (uVar1 != 0);
       }
-      (**(code **)(pRVar1->_padding_ + 0x90))(pRVar1);
-      ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+      (**(code **)(pLog->_padding_ + 0x90))(pLog);
+      ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
     }
   }
   return;
@@ -3515,19 +3513,19 @@ bfx::LogSetUsageFlagsOnAreas(SystemInstance *param_1,uint param_2,int param_3,Ar
 
 // 142A71200  GetPRM  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1263)
 
-PlannerReplayManagerImpl * __cdecl bfx::GetPRM(ReplayLogIn *param_1)
+PlannerReplayManagerImpl * __cdecl bfx::GetPRM(ReplayLogIn *pLog)
 
 {
   longlong lVar1;
   
-  lVar1 = (**(code **)((longlong)*param_1 + 200))();
+  lVar1 = (**(code **)((longlong)*pLog + 200))();
   return *(PlannerReplayManagerImpl **)(*(longlong *)(*(longlong *)(lVar1 + 0x18) + 8) + 0x30);
 }
 
 
 // 142A70FC0  GetLinkWithReplayID  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1270)
 
-LinkBase * __cdecl bfx::GetLinkWithReplayID(ReplayLogIn *param_1,int param_2)
+LinkBase * __cdecl bfx::GetLinkWithReplayID(ReplayLogIn *pLog,int linkID)
 
 {
   longlong *plVar1;
@@ -3541,7 +3539,7 @@ LinkBase * __cdecl bfx::GetLinkWithReplayID(ReplayLogIn *param_1,int param_2)
   longlong local_res8;
   
   pLVar8 = (LinkBase *)0x0;
-  lVar5 = (**(code **)((longlong)*param_1 + 200))();
+  lVar5 = (**(code **)((longlong)*pLog + 200))();
   lVar5 = *(longlong *)(*(longlong *)(*(longlong *)(lVar5 + 0x18) + 8) + 0x30);
   iVar2 = *(int *)(lVar5 + 0x28);
   pLVar7 = pLVar8;
@@ -3551,7 +3549,7 @@ LinkBase * __cdecl bfx::GetLinkWithReplayID(ReplayLogIn *param_1,int param_2)
     do {
       iVar4 = (int)pLVar6;
       pLVar7 = (LinkBase *)0x0;
-      if (*(int *)(lVar5 + (longlong)iVar4 * 0x10) == param_2) {
+      if (*(int *)(lVar5 + (longlong)iVar4 * 0x10) == linkID) {
         plVar1 = (longlong *)(lVar5 + 8 + (longlong)iVar4 * 0x10);
         if (plVar1 != &local_res8) {
           pLVar7 = (LinkBase *)*plVar1;
@@ -3610,51 +3608,51 @@ void __thiscall bfx::PlannerReplayManagerImpl::Clear(PlannerReplayManagerImpl *t
   Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_> *pPVar2;
   MemoryManager *pMVar3;
   Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_> *pPVar4;
-  Pair<unsigned_int,bfx::PolylinePathRCPtr> *pPVar5;
-  Pair<unsigned_int,bfx::MultiPathRCPtr> *pPVar6;
-  LinkBase *pLVar7;
-  longlong lVar8;
-  uint uVar9;
-  int iVar10;
-  longlong lVar11;
-  LinkBase *pLVar12;
-  LinkBase *pLVar13;
+  Pair<unsigned_int,bfx::PolylinePathRCPtr> *ptr;
+  Pair<unsigned_int,bfx::MultiPathRCPtr> *ptr_00;
+  LinkBase *pLVar5;
+  longlong lVar6;
+  uint uVar7;
+  int iVar8;
+  longlong lVar9;
+  LinkBase *pLVar10;
+  LinkBase *pLVar11;
   
-  iVar10 = (this->m_obstacles).m_array.m_size;
-  pLVar13 = (LinkBase *)0x0;
-  pLVar12 = pLVar13;
-  if (0 < iVar10) {
+  iVar8 = (this->m_obstacles).m_array.m_size;
+  pLVar11 = (LinkBase *)0x0;
+  pLVar10 = pLVar11;
+  if (0 < iVar8) {
     do {
-      pHVar1 = (this->m_obstacles).m_array.m_data[(int)pLVar12].m_second.m_pProxy;
-      pLVar7 = pLVar13;
+      pHVar1 = (this->m_obstacles).m_array.m_data[(int)pLVar10].m_second.m_pProxy;
+      pLVar5 = pLVar11;
       if (pHVar1 != (HandleProxy *)0x0) {
-        pLVar7 = (LinkBase *)pHVar1->m_pTarget;
+        pLVar5 = (LinkBase *)pHVar1->m_pTarget;
       }
-      DestroyObstacleInternal((ObstacleImpl *)pLVar7);
-      iVar10 = (this->m_obstacles).m_array.m_size;
-      uVar9 = (int)pLVar12 + 1;
-      pLVar12 = (LinkBase *)(ulonglong)uVar9;
-    } while ((int)uVar9 < iVar10);
+      DestroyObstacleInternal((ObstacleImpl *)pLVar5);
+      iVar8 = (this->m_obstacles).m_array.m_size;
+      uVar7 = (int)pLVar10 + 1;
+      pLVar10 = (LinkBase *)(ulonglong)uVar7;
+    } while ((int)uVar7 < iVar8);
   }
-  lVar11 = (longlong)(iVar10 + -1);
-  if (-1 < iVar10 + -1) {
-    lVar8 = lVar11 << 4;
+  lVar9 = (longlong)(iVar8 + -1);
+  if (-1 < iVar8 + -1) {
+    lVar6 = lVar9 << 4;
     do {
       pPVar2 = (this->m_obstacles).m_array.m_data;
-      pHVar1 = *(HandleProxy **)((longlong)&(pPVar2->m_second).m_pProxy + lVar8);
+      pHVar1 = *(HandleProxy **)((longlong)&(pPVar2->m_second).m_pProxy + lVar6);
       if (pHVar1 != (HandleProxy *)0x0) {
         HandleProxy::DisconnectFromHandle(pHVar1);
-        *(undefined8 *)((longlong)&(pPVar2->m_second).m_pProxy + lVar8) = 0;
+        *(undefined8 *)((longlong)&(pPVar2->m_second).m_pProxy + lVar6) = 0;
       }
-      lVar8 = lVar8 + -0x10;
-      lVar11 = lVar11 + -1;
-    } while (-1 < lVar11);
+      lVar6 = lVar6 + -0x10;
+      lVar9 = lVar9 + -1;
+    } while (-1 < lVar9);
   }
   pPVar2 = (this->m_obstacles).m_array.m_data;
   (this->m_obstacles).m_array.m_size = 0;
   if (pPVar2 != (Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_> *)0x0) {
-    uVar9 = (this->m_obstacles).m_array.m_flags;
-    if ((uVar9 >> 8 & 1) == 0) {
+    uVar7 = (this->m_obstacles).m_array.m_flags;
+    if ((uVar7 >> 8 & 1) == 0) {
       pMVar3 = g_pCurInstance->m_pMemoryManager;
       if (pMVar3->m_debugFlags == 0) {
         (**(code **)((longlong)*pMVar3->m_pCustomAllocator + 0x10))();
@@ -3664,45 +3662,45 @@ void __thiscall bfx::PlannerReplayManagerImpl::Clear(PlannerReplayManagerImpl *t
       }
     }
     else {
-      (this->m_obstacles).m_array.m_flags = uVar9 & 0xfffffeff;
+      (this->m_obstacles).m_array.m_flags = uVar7 & 0xfffffeff;
     }
   }
   (this->m_obstacles).m_array.m_data = (Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_> *)0x0;
   (this->m_obstacles).m_array.m_cap = 0;
-  iVar10 = (this->m_links).m_array.m_size;
-  pLVar12 = pLVar13;
-  if (0 < iVar10) {
+  iVar8 = (this->m_links).m_array.m_size;
+  pLVar10 = pLVar11;
+  if (0 < iVar8) {
     do {
-      pHVar1 = (this->m_links).m_array.m_data[(int)pLVar12].m_second.m_pProxy;
-      pLVar7 = pLVar13;
+      pHVar1 = (this->m_links).m_array.m_data[(int)pLVar10].m_second.m_pProxy;
+      pLVar5 = pLVar11;
       if (pHVar1 != (HandleProxy *)0x0) {
-        pLVar7 = (LinkBase *)pHVar1->m_pTarget;
+        pLVar5 = (LinkBase *)pHVar1->m_pTarget;
       }
-      DestroyLinkInternal(pLVar7);
-      iVar10 = (this->m_links).m_array.m_size;
-      uVar9 = (int)pLVar12 + 1;
-      pLVar12 = (LinkBase *)(ulonglong)uVar9;
-    } while ((int)uVar9 < iVar10);
+      DestroyLinkInternal(pLVar5);
+      iVar8 = (this->m_links).m_array.m_size;
+      uVar7 = (int)pLVar10 + 1;
+      pLVar10 = (LinkBase *)(ulonglong)uVar7;
+    } while ((int)uVar7 < iVar8);
   }
-  lVar11 = (longlong)(iVar10 + -1);
-  if (-1 < iVar10 + -1) {
-    lVar8 = lVar11 << 4;
+  lVar9 = (longlong)(iVar8 + -1);
+  if (-1 < iVar8 + -1) {
+    lVar6 = lVar9 << 4;
     do {
       pPVar4 = (this->m_links).m_array.m_data;
-      pHVar1 = *(HandleProxy **)((longlong)&(pPVar4->m_second).m_pProxy + lVar8);
+      pHVar1 = *(HandleProxy **)((longlong)&(pPVar4->m_second).m_pProxy + lVar6);
       if (pHVar1 != (HandleProxy *)0x0) {
         HandleProxy::DisconnectFromHandle(pHVar1);
-        *(undefined8 *)((longlong)&(pPVar4->m_second).m_pProxy + lVar8) = 0;
+        *(undefined8 *)((longlong)&(pPVar4->m_second).m_pProxy + lVar6) = 0;
       }
-      lVar8 = lVar8 + -0x10;
-      lVar11 = lVar11 + -1;
-    } while (-1 < lVar11);
+      lVar6 = lVar6 + -0x10;
+      lVar9 = lVar9 + -1;
+    } while (-1 < lVar9);
   }
   pPVar4 = (this->m_links).m_array.m_data;
   (this->m_links).m_array.m_size = 0;
   if (pPVar4 != (Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_> *)0x0) {
-    uVar9 = (this->m_links).m_array.m_flags;
-    if ((uVar9 >> 8 & 1) == 0) {
+    uVar7 = (this->m_links).m_array.m_flags;
+    if ((uVar7 >> 8 & 1) == 0) {
       pMVar3 = g_pCurInstance->m_pMemoryManager;
       if (pMVar3->m_debugFlags == 0) {
         (**(code **)((longlong)*pMVar3->m_pCustomAllocator + 0x10))();
@@ -3712,60 +3710,60 @@ void __thiscall bfx::PlannerReplayManagerImpl::Clear(PlannerReplayManagerImpl *t
       }
     }
     else {
-      (this->m_links).m_array.m_flags = uVar9 & 0xfffffeff;
+      (this->m_links).m_array.m_flags = uVar7 & 0xfffffeff;
     }
   }
   (this->m_links).m_array.m_data = (Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_> *)0x0;
   (this->m_links).m_array.m_cap = 0;
-  iVar10 = (this->m_paths).m_array.m_size + -1;
-  if (-1 < iVar10) {
-    lVar11 = (longlong)iVar10 * 0xc;
+  iVar8 = (this->m_paths).m_array.m_size + -1;
+  if (-1 < iVar8) {
+    lVar9 = (longlong)iVar8 * 0xc;
     do {
       PolylinePathRCPtr::~PolylinePathRCPtr
                 ((PolylinePathRCPtr *)
-                 ((longlong)&(((this->m_paths).m_array.m_data)->m_second).m_pProxy + lVar11));
-      iVar10 = iVar10 + -1;
-      lVar11 = lVar11 + -0xc;
-    } while (-1 < iVar10);
+                 ((longlong)&(((this->m_paths).m_array.m_data)->m_second).m_pProxy + lVar9));
+      iVar8 = iVar8 + -1;
+      lVar9 = lVar9 + -0xc;
+    } while (-1 < iVar8);
   }
-  pPVar5 = (this->m_paths).m_array.m_data;
+  ptr = (this->m_paths).m_array.m_data;
   (this->m_paths).m_array.m_size = 0;
-  if (pPVar5 != (Pair<unsigned_int,bfx::PolylinePathRCPtr> *)0x0) {
-    uVar9 = (this->m_paths).m_array.m_flags;
-    if ((uVar9 >> 8 & 1) == 0) {
+  if (ptr != (Pair<unsigned_int,bfx::PolylinePathRCPtr> *)0x0) {
+    uVar7 = (this->m_paths).m_array.m_flags;
+    if ((uVar7 >> 8 & 1) == 0) {
       pMVar3 = g_pCurInstance->m_pMemoryManager;
       if (pMVar3->m_debugFlags == 0) {
         (**(code **)((longlong)*pMVar3->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(pMVar3,pPVar5);
+        MemoryManager::Free(pMVar3,ptr);
       }
     }
     else {
-      (this->m_paths).m_array.m_flags = uVar9 & 0xfffffeff;
+      (this->m_paths).m_array.m_flags = uVar7 & 0xfffffeff;
     }
   }
   (this->m_paths).m_array.m_data = (Pair<unsigned_int,bfx::PolylinePathRCPtr> *)0x0;
   (this->m_paths).m_array.m_cap = 0;
-  iVar10 = (this->m_multiPaths).m_array.m_size + -1;
-  if (-1 < iVar10) {
-    lVar11 = (longlong)iVar10 * 0xc;
+  iVar8 = (this->m_multiPaths).m_array.m_size + -1;
+  if (-1 < iVar8) {
+    lVar9 = (longlong)iVar8 * 0xc;
     do {
       MultiPathRCPtr::~MultiPathRCPtr
                 ((MultiPathRCPtr *)
-                 ((longlong)&(((this->m_multiPaths).m_array.m_data)->m_second).m_pProxy + lVar11));
-      iVar10 = iVar10 + -1;
-      lVar11 = lVar11 + -0xc;
-    } while (-1 < iVar10);
+                 ((longlong)&(((this->m_multiPaths).m_array.m_data)->m_second).m_pProxy + lVar9));
+      iVar8 = iVar8 + -1;
+      lVar9 = lVar9 + -0xc;
+    } while (-1 < iVar8);
   }
-  pPVar6 = (this->m_multiPaths).m_array.m_data;
+  ptr_00 = (this->m_multiPaths).m_array.m_data;
   (this->m_multiPaths).m_array.m_size = 0;
-  if (pPVar6 != (Pair<unsigned_int,bfx::MultiPathRCPtr> *)0x0) {
-    uVar9 = (this->m_multiPaths).m_array.m_flags;
-    if ((uVar9 >> 8 & 1) == 0) {
+  if (ptr_00 != (Pair<unsigned_int,bfx::MultiPathRCPtr> *)0x0) {
+    uVar7 = (this->m_multiPaths).m_array.m_flags;
+    if ((uVar7 >> 8 & 1) == 0) {
       pMVar3 = g_pCurInstance->m_pMemoryManager;
       if (pMVar3->m_debugFlags != 0) {
-        MemoryManager::Free(pMVar3,pPVar6);
+        MemoryManager::Free(pMVar3,ptr_00);
         (this->m_multiPaths).m_array.m_cap = 0;
         (this->m_multiPaths).m_array.m_data = (Pair<unsigned_int,bfx::MultiPathRCPtr> *)0x0;
         return;
@@ -3775,7 +3773,7 @@ void __thiscall bfx::PlannerReplayManagerImpl::Clear(PlannerReplayManagerImpl *t
       (this->m_multiPaths).m_array.m_data = (Pair<unsigned_int,bfx::MultiPathRCPtr> *)0x0;
       return;
     }
-    (this->m_multiPaths).m_array.m_flags = uVar9 & 0xfffffeff;
+    (this->m_multiPaths).m_array.m_flags = uVar7 & 0xfffffeff;
   }
   (this->m_multiPaths).m_array.m_cap = 0;
   (this->m_multiPaths).m_array.m_data = (Pair<unsigned_int,bfx::MultiPathRCPtr> *)0x0;
@@ -3785,12 +3783,12 @@ void __thiscall bfx::PlannerReplayManagerImpl::Clear(PlannerReplayManagerImpl *t
 
 // 142A70AD0  ClearPlannerReplayer  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1317)
 
-void __cdecl bfx::ClearPlannerReplayer(SystemInstance *param_1)
+void __cdecl bfx::ClearPlannerReplayer(SystemInstance *pInstance)
 
 {
   PlannerReplayManagerImpl::Clear
-            ((PlannerReplayManagerImpl *)param_1->m_pComponentManager->m_components[1][3]._padding_)
-  ;
+            ((PlannerReplayManagerImpl *)
+             pInstance->m_pComponentManager->m_components[1][3]._padding_);
   return;
 }
 
@@ -3801,7 +3799,7 @@ void __cdecl bfx::ClearPlannerReplayer(SystemInstance *param_1)
 // global MEM_REPLAY 1564a4090 HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-PlannerReplayManager * __cdecl bfx::CreatePlannerReplayer(ReplayPlayer *param_1)
+PlannerReplayManager * __cdecl bfx::CreatePlannerReplayer(ReplayPlayer *pReplayPlayer)
 
 {
   MemoryManager *this;
@@ -3842,7 +3840,7 @@ PlannerReplayManager * __cdecl bfx::CreatePlannerReplayer(ReplayPlayer *param_1)
   pPVar2[0xb] = (PlannerReplayManager)0x0;
   *(bfxMemTag *)(pPVar2 + 0xc) = bVar1;
   ReplayPlayer::RegisterReplayComponent
-            (param_1,COMPONENTID_SURFACE_PLANNER,ReplayEvent_Planner,ClearPlannerReplayer,
+            (pReplayPlayer,COMPONENTID_SURFACE_PLANNER,ReplayEvent_Planner,ClearPlannerReplayer,
              (_func___cdecl_char_ptr_ushort *)0x0,1.0);
   return pPVar2;
 }
@@ -3850,13 +3848,13 @@ PlannerReplayManager * __cdecl bfx::CreatePlannerReplayer(ReplayPlayer *param_1)
 
 // 142A70C60  DestroyPlannerReplayer  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1330)
 
-void __cdecl bfx::DestroyPlannerReplayer(PlannerReplayManager *param_1)
+void __cdecl bfx::DestroyPlannerReplayer(PlannerReplayManager *pPlannerReplayManager)
 
 {
-  if (param_1 != (PlannerReplayManager *)0x0) {
+  if (pPlannerReplayManager != (PlannerReplayManager *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142a70c6d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)*param_1)(param_1,1);
+    (**(code **)*pPlannerReplayManager)(pPlannerReplayManager,1);
     return;
   }
   return;
@@ -3865,37 +3863,37 @@ void __cdecl bfx::DestroyPlannerReplayer(PlannerReplayManager *param_1)
 
 // 142A75E60  ReadObstacleDat  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1336)
 
-bool __cdecl bfx::ReadObstacleDat(ReplayLogIn *param_1,ObstacleDat *param_2)
+bool __cdecl bfx::ReadObstacleDat(ReplayLogIn *pLog,ObstacleDat *obstacleDat)
 
 {
   ObstacleBehavior local_res8 [2];
   ulong64 local_res10;
   
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"obstacle_data");
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"affectedLayers",param_2,1);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"obstacle_data");
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"affectedLayers",obstacleDat,1);
   local_res8[0] = OBSTACLE_BEHAVIOR_AUTOMATIC;
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"behavior",local_res8,0);
-  param_2->m_obstacleBehavior = local_res8[0];
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"penalty",&param_2->m_penaltyMult);
-  (**(code **)((longlong)*param_1 + 0x48))
-            (param_1,"blockageFlags",&param_2->m_obstacleBlockageFlags,1);
-  (**(code **)((longlong)*param_1 + 0x40))(param_1,"userData",&local_res10,1);
-  param_2->m_userData = local_res10;
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"behavior",local_res8,0);
+  obstacleDat->m_obstacleBehavior = local_res8[0];
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"penalty",&obstacleDat->m_penaltyMult);
+  (**(code **)((longlong)*pLog + 0x48))
+            (pLog,"blockageFlags",&obstacleDat->m_obstacleBlockageFlags,1);
+  (**(code **)((longlong)*pLog + 0x40))(pLog,"userData",&local_res10,1);
+  obstacleDat->m_userData = local_res10;
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
   return true;
 }
 
 
 // 142A77430  ReplayCreateConvexObstacle  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1384)
 
-bool __cdecl bfx::ReplayCreateConvexObstacle(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayCreateConvexObstacle(ReplayLogIn *pLog)
 
 {
   uint uVar1;
-  SpaceHandle *pSVar2;
-  ObstacleImpl *pOVar3;
-  longlong lVar4;
-  int iVar5;
+  SpaceHandle *spaceHandle;
+  ObstacleImpl *pTarget;
+  longlong lVar2;
+  int iVar3;
   int local_res8 [2];
   uint local_res10 [2];
   uint local_res18 [2];
@@ -3905,20 +3903,20 @@ bool __cdecl bfx::ReplayCreateConvexObstacle(ReplayLogIn *param_1)
   Quaternion local_f8;
   BoundaryPlane local_e8 [12];
   
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",local_res18,0);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",local_res18,0);
   local_res10[0] = 0xffffffff;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"obstacleID",local_res10);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"pos",&local_108);
-  (**(code **)((longlong)*param_1 + 0x20))(param_1,"rot",&local_f8);
-  iVar5 = 0;
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"obstacleID",local_res10);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&local_108);
+  (**(code **)((longlong)*pLog + 0x20))(pLog,"rot",&local_f8);
+  iVar3 = 0;
   local_res8[0] = 0;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"numPlanes",local_res8);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"numPlanes",local_res8);
   if (0 < local_res8[0]) {
     do {
-      (**(code **)((longlong)*param_1 + 0x28))(param_1,"direction",local_e8 + iVar5);
-      (**(code **)((longlong)*param_1 + 0x30))(param_1,"offset",&local_e8[iVar5].m_distFromCenter);
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < local_res8[0]);
+      (**(code **)((longlong)*pLog + 0x28))(pLog,"direction",local_e8 + iVar3);
+      (**(code **)((longlong)*pLog + 0x30))(pLog,"offset",&local_e8[iVar3].m_distFromCenter);
+      iVar3 = iVar3 + 1;
+    } while (iVar3 < local_res8[0]);
   }
   local_128.m_layerMask = 0xffffffff;
   local_128.m_obstacleBehavior = OBSTACLE_BEHAVIOR_AUTOMATIC;
@@ -3926,18 +3924,19 @@ bool __cdecl bfx::ReplayCreateConvexObstacle(ReplayLogIn *param_1)
   local_128.m_obstacleBlockageFlags = 0xffffffff;
   local_128.m_userData = 0;
   local_128.m_obstacleName = (char *)0x0;
-  ReadObstacleDat(param_1,&local_128);
-  pSVar2 = GetSpace(local_res18[0]);
-  pOVar3 = CreateObstacleInternal(pSVar2,&local_108,&local_f8,local_e8,local_res8[0],&local_128);
-  Handle<bfx::ObstacleImpl>::Handle<bfx::ObstacleImpl>(&local_res20,pOVar3);
-  lVar4 = (**(code **)((longlong)*param_1 + 200))(param_1);
-  lVar4 = *(longlong *)(*(longlong *)(*(longlong *)(lVar4 + 0x18) + 8) + 0x30);
+  ReadObstacleDat(pLog,&local_128);
+  spaceHandle = GetSpace(local_res18[0]);
+  pTarget = CreateObstacleInternal
+                      (spaceHandle,&local_108,&local_f8,local_e8,local_res8[0],&local_128);
+  Handle<bfx::ObstacleImpl>::Handle<bfx::ObstacleImpl>(&local_res20,pTarget);
+  lVar2 = (**(code **)((longlong)*pLog + 200))(pLog);
+  lVar2 = *(longlong *)(*(longlong *)(*(longlong *)(lVar2 + 0x18) + 8) + 0x30);
   if (local_res20.m_pProxy != (HandleProxy *)0x0) {
     uVar1 = *(uint *)&(local_res20.m_pProxy)->m_refCount;
     *(uint *)&(local_res20.m_pProxy)->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
   }
   ArrayMap<bfx::Handle<bfx::ObstacleImpl>_>::add
-            ((ArrayMap<bfx::Handle<bfx::ObstacleImpl>_> *)(lVar4 + 8),local_res10[0],
+            ((ArrayMap<bfx::Handle<bfx::ObstacleImpl>_> *)(lVar2 + 8),local_res10[0],
              (HandleProxy *)&local_res20);
   if (local_res20.m_pProxy != (HandleProxy *)0x0) {
     HandleProxy::DisconnectFromHandle(local_res20.m_pProxy);
@@ -3948,7 +3947,7 @@ bool __cdecl bfx::ReplayCreateConvexObstacle(ReplayLogIn *param_1)
 
 // 142A782C0  ReplayDestroyObstacle  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1416)
 
-bool __cdecl bfx::ReplayDestroyObstacle(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayDestroyObstacle(ReplayLogIn *pLog)
 
 {
   int iVar1;
@@ -3956,18 +3955,18 @@ bool __cdecl bfx::ReplayDestroyObstacle(ReplayLogIn *param_1)
   longlong lVar3;
   longlong lVar4;
   int iVar5;
-  ObstacleImpl *pOVar6;
+  ObstacleImpl *pObstacle;
   HandleProxy *this;
-  undefined4 *puVar7;
-  longlong *plVar8;
-  undefined4 *puVar9;
+  undefined4 *puVar6;
+  longlong *plVar7;
+  undefined4 *puVar8;
   int local_res8 [2];
   longlong local_res10;
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"obstacleID",local_res8);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"obstacleID",local_res8);
   this = (HandleProxy *)0x0;
-  lVar4 = (**(code **)((longlong)*param_1 + 200))();
+  lVar4 = (**(code **)((longlong)*pLog + 200))();
   iVar5 = 0;
   lVar4 = *(longlong *)(*(longlong *)(*(longlong *)(lVar4 + 0x18) + 8) + 0x30);
   iVar1 = *(int *)(lVar4 + 0x10);
@@ -3975,12 +3974,12 @@ bool __cdecl bfx::ReplayDestroyObstacle(ReplayLogIn *param_1)
     lVar4 = *(longlong *)(lVar4 + 8);
     do {
       if (*(int *)(lVar4 + (longlong)iVar5 * 0x10) == local_res8[0]) {
-        plVar8 = (longlong *)(lVar4 + 8 + (longlong)iVar5 * 0x10);
-        if ((plVar8 != &local_res10) && (this = (HandleProxy *)*plVar8, this != (HandleProxy *)0x0))
+        plVar7 = (longlong *)(lVar4 + 8 + (longlong)iVar5 * 0x10);
+        if ((plVar7 != &local_res10) && (this = (HandleProxy *)*plVar7, this != (HandleProxy *)0x0))
         {
           uVar2 = *(uint *)&this->m_refCount;
           *(uint *)&this->m_refCount = (uVar2 + 1 ^ uVar2) & 0xffffff ^ uVar2;
-          pOVar6 = (ObstacleImpl *)this->m_pTarget;
+          pObstacle = (ObstacleImpl *)this->m_pTarget;
           goto LAB_142a78338;
         }
         break;
@@ -3988,41 +3987,41 @@ bool __cdecl bfx::ReplayDestroyObstacle(ReplayLogIn *param_1)
       iVar5 = iVar5 + 1;
     } while (iVar5 < iVar1);
   }
-  pOVar6 = (ObstacleImpl *)0x0;
+  pObstacle = (ObstacleImpl *)0x0;
 LAB_142a78338:
-  DestroyObstacleInternal(pOVar6);
-  lVar4 = (**(code **)((longlong)*param_1 + 200))(param_1);
+  DestroyObstacleInternal(pObstacle);
+  lVar4 = (**(code **)((longlong)*pLog + 200))(pLog);
   iVar5 = 0;
   lVar4 = *(longlong *)(*(longlong *)(*(longlong *)(lVar4 + 0x18) + 8) + 0x30);
   iVar1 = *(int *)(lVar4 + 0x10);
   if (0 < iVar1) {
     lVar3 = *(longlong *)(lVar4 + 8);
     do {
-      puVar9 = (undefined4 *)((longlong)iVar5 * 0x10 + lVar3);
+      puVar8 = (undefined4 *)((longlong)iVar5 * 0x10 + lVar3);
       if (*(int *)((longlong)iVar5 * 0x10 + lVar3) == local_res8[0]) {
-        puVar7 = (undefined4 *)((longlong)(iVar1 + -1) * 0x10 + lVar3);
-        if (puVar9 < puVar7) {
-          plVar8 = (longlong *)(puVar9 + 2);
+        puVar6 = (undefined4 *)((longlong)(iVar1 + -1) * 0x10 + lVar3);
+        if (puVar8 < puVar6) {
+          plVar7 = (longlong *)(puVar8 + 2);
           do {
-            *puVar9 = (int)plVar8[1];
-            if (plVar8 + 2 != plVar8) {
-              if ((HandleProxy *)*plVar8 != (HandleProxy *)0x0) {
-                HandleProxy::DisconnectFromHandle((HandleProxy *)*plVar8);
+            *puVar8 = (int)plVar7[1];
+            if (plVar7 + 2 != plVar7) {
+              if ((HandleProxy *)*plVar7 != (HandleProxy *)0x0) {
+                HandleProxy::DisconnectFromHandle((HandleProxy *)*plVar7);
               }
-              lVar3 = plVar8[2];
-              *plVar8 = lVar3;
+              lVar3 = plVar7[2];
+              *plVar7 = lVar3;
               if (lVar3 != 0) {
                 uVar2 = *(uint *)(lVar3 + 8);
                 *(uint *)(lVar3 + 8) = (uVar2 + 1 ^ uVar2) & 0xffffff ^ uVar2;
               }
             }
-            puVar9 = puVar9 + 4;
-            plVar8 = plVar8 + 2;
-          } while (puVar9 < puVar7);
+            puVar8 = puVar8 + 4;
+            plVar7 = plVar7 + 2;
+          } while (puVar8 < puVar6);
         }
-        if (*(HandleProxy **)(puVar9 + 2) != (HandleProxy *)0x0) {
-          HandleProxy::DisconnectFromHandle(*(HandleProxy **)(puVar9 + 2));
-          *(undefined8 *)(puVar9 + 2) = 0;
+        if (*(HandleProxy **)(puVar8 + 2) != (HandleProxy *)0x0) {
+          HandleProxy::DisconnectFromHandle(*(HandleProxy **)(puVar8 + 2));
+          *(undefined8 *)(puVar8 + 2) = 0;
         }
         *(int *)(lVar4 + 0x10) = *(int *)(lVar4 + 0x10) + -1;
         break;
@@ -4043,7 +4042,7 @@ LAB_142a78338:
 // ptradd PTRSUB 1564a4080 8 1
 
 bool __cdecl
-bfx::ReadQueryVolume(ReplayLogIn *param_1,QueryVolume *param_2,Array<bfx::BoundaryPlane> *param_3)
+bfx::ReadQueryVolume(ReplayLogIn *pLog,QueryVolume *volume,Array<bfx::BoundaryPlane> *tmpPlaneArray)
 
 {
   undefined8 *puVar1;
@@ -4056,24 +4055,24 @@ bfx::ReadQueryVolume(ReplayLogIn *param_1,QueryVolume *param_2,Array<bfx::Bounda
   int iVar7;
   int iVar8;
   
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"QueryVolume");
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"m_centerPos",param_2);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"m_radius",&param_2->m_radius);
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"m_numPlanes",&param_2->m_numPlanes);
-  iVar2 = param_2->m_numPlanes;
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"QueryVolume");
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"m_centerPos",volume);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"m_radius",&volume->m_radius);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"m_numPlanes",&volume->m_numPlanes);
+  iVar2 = volume->m_numPlanes;
   iVar7 = 0;
-  if (param_3->m_size < iVar2) {
-    if (param_3->m_cap < iVar2) {
+  if (tmpPlaneArray->m_size < iVar2) {
+    if (tmpPlaneArray->m_cap < iVar2) {
       pBVar5 = MemoryManager::MallocWrapper
                          (g_pCurInstance->m_pMemoryManager,(longlong)iVar2 << 4,
-                          (uint)(byte)param_3->m_flags);
+                          (uint)(byte)tmpPlaneArray->m_flags);
       iVar8 = 0;
       pBVar6 = pBVar5;
-      if (0 < param_3->m_size) {
+      if (0 < tmpPlaneArray->m_size) {
         do {
           if (pBVar6 != (BoundaryPlane *)0x0) {
             puVar1 = (undefined8 *)
-                     ((longlong)pBVar6 + ((longlong)param_3->m_data - (longlong)pBVar5));
+                     ((longlong)pBVar6 + ((longlong)tmpPlaneArray->m_data - (longlong)pBVar5));
             uVar3 = *puVar1;
             uVar4 = puVar1[1];
             (pBVar6->m_normal).m_x = (float)(int)uVar3;
@@ -4082,56 +4081,56 @@ bfx::ReadQueryVolume(ReplayLogIn *param_1,QueryVolume *param_2,Array<bfx::Bounda
           }
           iVar8 = iVar8 + 1;
           pBVar6 = pBVar6 + 1;
-        } while (iVar8 < param_3->m_size);
+        } while (iVar8 < tmpPlaneArray->m_size);
       }
-      if (param_3->m_data != (BoundaryPlane *)0x0) {
-        if ((param_3->m_flags >> 8 & 1) == 0) {
+      if (tmpPlaneArray->m_data != (BoundaryPlane *)0x0) {
+        if ((tmpPlaneArray->m_flags >> 8 & 1) == 0) {
           this = g_pCurInstance->m_pMemoryManager;
           if (this->m_debugFlags == 0) {
             (**(code **)((longlong)*this->m_pCustomAllocator + 0x10))();
-            param_3->m_data = pBVar5;
-            param_3->m_cap = iVar2;
+            tmpPlaneArray->m_data = pBVar5;
+            tmpPlaneArray->m_cap = iVar2;
           }
           else {
-            MemoryManager::Free(this,param_3->m_data);
-            param_3->m_data = pBVar5;
-            param_3->m_cap = iVar2;
+            MemoryManager::Free(this,tmpPlaneArray->m_data);
+            tmpPlaneArray->m_data = pBVar5;
+            tmpPlaneArray->m_cap = iVar2;
           }
           goto LAB_142a7657c;
         }
-        param_3->m_flags = param_3->m_flags & 0xfffffeff;
+        tmpPlaneArray->m_flags = tmpPlaneArray->m_flags & 0xfffffeff;
       }
-      param_3->m_data = pBVar5;
-      param_3->m_cap = iVar2;
+      tmpPlaneArray->m_data = pBVar5;
+      tmpPlaneArray->m_cap = iVar2;
     }
   }
-  else if (param_3->m_size <= iVar2) goto LAB_142a7657f;
+  else if (tmpPlaneArray->m_size <= iVar2) goto LAB_142a7657f;
 LAB_142a7657c:
-  param_3->m_size = iVar2;
+  tmpPlaneArray->m_size = iVar2;
 LAB_142a7657f:
-  if (0 < param_2->m_numPlanes) {
+  if (0 < volume->m_numPlanes) {
     do {
-      (**(code **)((longlong)*param_1 + 0x28))(param_1,"m_normal",param_3->m_data + iVar7);
-      (**(code **)((longlong)*param_1 + 0x30))
-                (param_1,"m_distFromCenter",&param_3->m_data[iVar7].m_distFromCenter);
+      (**(code **)((longlong)*pLog + 0x28))(pLog,"m_normal",tmpPlaneArray->m_data + iVar7);
+      (**(code **)((longlong)*pLog + 0x30))
+                (pLog,"m_distFromCenter",&tmpPlaneArray->m_data[iVar7].m_distFromCenter);
       iVar7 = iVar7 + 1;
-    } while (iVar7 < param_2->m_numPlanes);
+    } while (iVar7 < volume->m_numPlanes);
   }
-  param_2->m_pPlanes = param_3->m_data;
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
+  volume->m_pPlanes = tmpPlaneArray->m_data;
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
   return true;
 }
 
 
 // 142A76270  ReadPenaltySpec  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1485)
 
-bool __cdecl bfx::ReadPenaltySpec(ReplayLogIn *param_1,PenaltySpec *param_2)
+bool __cdecl bfx::ReadPenaltySpec(ReplayLogIn *pLog,PenaltySpec *spec)
 
 {
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"PenaltySpec");
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"m_layerMask",param_2,0);
-  (**(code **)((longlong)*param_1 + 0x38))(param_1,"m_invalidatePaths",&param_2->m_invalidatePaths);
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"PenaltySpec");
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"m_layerMask",spec,0);
+  (**(code **)((longlong)*pLog + 0x38))(pLog,"m_invalidatePaths",&spec->m_invalidatePaths);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
   return true;
 }
 
@@ -4141,11 +4140,11 @@ bool __cdecl bfx::ReadPenaltySpec(ReplayLogIn *param_1,PenaltySpec *param_2)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-bool __cdecl bfx::ReplaySetAreaPenalties(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplaySetAreaPenalties(ReplayLogIn *pLog)
 
 {
   MemoryManager *this;
-  SpaceHandle *pSVar1;
+  SpaceHandle *space;
   uint local_res8 [2];
   float local_res10 [2];
   undefined1 local_res18 [8];
@@ -4153,25 +4152,24 @@ bool __cdecl bfx::ReplaySetAreaPenalties(ReplayLogIn *param_1)
   Array<bfx::BoundaryPlane> local_48;
   QueryVolume local_30;
   
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",local_res8,0);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",local_res8,0);
   local_30.m_pPlanes = (BoundaryPlane *)0x0;
   local_30.m_numPlanes = 0;
   local_48.m_data = (BoundaryPlane *)0x0;
   local_48.m_size = 0;
   local_48.m_cap = 0;
   local_48.m_flags = (uint)(byte)(undefined1)MEM_BFXPLANNER;
-  ReadQueryVolume(param_1,&local_30,&local_48);
+  ReadQueryVolume(pLog,&local_30,&local_48);
   local_res20.m_layerMask = 0xffffffff;
   local_res20.m_invalidatePaths = false;
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"PenaltySpec");
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"m_layerMask",&local_res20,0);
-  (**(code **)((longlong)*param_1 + 0x38))
-            (param_1,"m_invalidatePaths",&local_res20.m_invalidatePaths);
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"penalty",local_res10);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"hasPenaltyCallback",local_res18,0);
-  pSVar1 = GetSpace(local_res8[0]);
-  SetAreaPenalties(pSVar1,&local_30,&local_res20,local_res10[0]);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"PenaltySpec");
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"m_layerMask",&local_res20,0);
+  (**(code **)((longlong)*pLog + 0x38))(pLog,"m_invalidatePaths",&local_res20.m_invalidatePaths);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"penalty",local_res10);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"hasPenaltyCallback",local_res18,0);
+  space = GetSpace(local_res8[0]);
+  SetAreaPenalties(space,&local_30,&local_res20,local_res10[0]);
   if ((local_48.m_data != (BoundaryPlane *)0x0) && ((local_48.m_flags >> 8 & 1) == 0)) {
     this = g_pCurInstance->m_pMemoryManager;
     if (this->m_debugFlags == 0) {
@@ -4186,17 +4184,17 @@ bool __cdecl bfx::ReplaySetAreaPenalties(ReplayLogIn *param_1)
 
 // 142A7D700  ReplaySetAreaPenaltiesOutput  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1523)
 
-bool __cdecl bfx::ReplaySetAreaPenaltiesOutput(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplaySetAreaPenaltiesOutput(ReplayLogIn *pLog)
 
 {
   uint uVar1;
-  Planner *pPVar2;
-  XGraph *pXVar3;
-  SpaceHandle *pSVar4;
-  Space *pSVar5;
-  Area *pAVar6;
-  uint uVar7;
-  uint uVar8;
+  Planner *pPlanner;
+  XGraph *pXVar2;
+  SpaceHandle *rhs;
+  Space *pSVar3;
+  Area *pAVar4;
+  uint uVar5;
+  uint uVar6;
   uint local_res8 [2];
   uint local_res10 [2];
   uint local_res18 [2];
@@ -4204,48 +4202,48 @@ bool __cdecl bfx::ReplaySetAreaPenaltiesOutput(ReplayLogIn *param_1)
   char local_res24 [4];
   SpaceHandle local_48 [2];
   
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",local_res18,0);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",local_res18,0);
   local_res20 = 0xffffffff;
   local_res24[0] = '\0';
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"PenaltySpec");
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"m_layerMask",&local_res20,0);
-  (**(code **)((longlong)*param_1 + 0x38))(param_1,"m_invalidatePaths",local_res24);
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
-  pSVar4 = GetSpace(local_res18[0]);
-  SpaceHandle::SpaceHandle(local_48,pSVar4);
-  pSVar5 = GetSpace(local_48);
-  pPVar2 = (Planner *)(pSVar5->m_components).m_data[1];
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"numAreas",local_res10,0);
-  uVar8 = 0;
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"PenaltySpec");
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"m_layerMask",&local_res20,0);
+  (**(code **)((longlong)*pLog + 0x38))(pLog,"m_invalidatePaths",local_res24);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
+  rhs = GetSpace(local_res18[0]);
+  SpaceHandle::SpaceHandle(local_48,rhs);
+  pSVar3 = GetSpace(local_48);
+  pPlanner = (Planner *)(pSVar3->m_components).m_data[1];
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"numAreas",local_res10,0);
+  uVar6 = 0;
   if (local_res10[0] != 0) {
     do {
-      pAVar6 = ReadArea(param_1,pPVar2,true);
-      uVar1 = (pAVar6->m_flags).m_flags2;
-      (**(code **)((longlong)*param_1 + 0x48))(param_1,"penalty",local_res8,0);
+      pAVar4 = ReadArea(pLog,pPlanner,true);
+      uVar1 = (pAVar4->m_flags).m_flags2;
+      (**(code **)((longlong)*pLog + 0x48))(pLog,"penalty",local_res8,0);
       if (local_res8[0] < 0x10) {
-        uVar7 = local_res8[0];
+        uVar5 = local_res8[0];
         if (local_res8[0] == 0) {
-          uVar7 = 1;
+          uVar5 = 1;
         }
       }
       else {
-        uVar7 = 0xf;
+        uVar5 = 0xf;
       }
-      uVar7 = (uVar7 << 0x14 ^ (pAVar6->m_flags).m_flags2) & 0xf00000 ^ (pAVar6->m_flags).m_flags2;
-      (pAVar6->m_flags).m_flags2 = uVar7;
+      uVar5 = (uVar5 << 0x14 ^ (pAVar4->m_flags).m_flags2) & 0xf00000 ^ (pAVar4->m_flags).m_flags2;
+      (pAVar4->m_flags).m_flags2 = uVar5;
       if (local_res8[0] != (uVar1 >> 0x14 & 0xf)) {
-        if ((local_res24[0] != '\0') && (pAVar6->m_pProxy != (AreaProxy *)0x0)) {
-          pAVar6->m_pProxy->m_pArea = (Area *)0x0;
-          uVar7 = (pAVar6->m_flags).m_flags2;
-          pAVar6->m_pProxy = (AreaProxy *)0x0;
+        if ((local_res24[0] != '\0') && (pAVar4->m_pProxy != (AreaProxy *)0x0)) {
+          pAVar4->m_pProxy->m_pArea = (Area *)0x0;
+          uVar5 = (pAVar4->m_flags).m_flags2;
+          pAVar4->m_pProxy = (AreaProxy *)0x0;
         }
-        pXVar3 = pPVar2->m_layers[uVar7 >> 0xb & 0x1f]->m_pXGraph;
-        if (pXVar3 != (XGraph *)0x0) {
-          (**(code **)((longlong)*pXVar3 + 0x18))(pXVar3,pAVar6);
+        pXVar2 = pPlanner->m_layers[uVar5 >> 0xb & 0x1f]->m_pXGraph;
+        if (pXVar2 != (XGraph *)0x0) {
+          (**(code **)((longlong)*pXVar2 + 0x18))(pXVar2,pAVar4);
         }
       }
-      uVar8 = uVar8 + 1;
-    } while (uVar8 < local_res10[0]);
+      uVar6 = uVar6 + 1;
+    } while (uVar6 < local_res10[0]);
   }
   SpaceHandle::~SpaceHandle(local_48);
   return true;
@@ -4254,61 +4252,61 @@ bool __cdecl bfx::ReplaySetAreaPenaltiesOutput(ReplayLogIn *param_1)
 
 // 142A75C20  ReadLinkFlowTune  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1559)
 
-bool __cdecl bfx::ReadLinkFlowTune(ReplayLogIn *param_1,LinkFlowTune *param_2)
+bool __cdecl bfx::ReadLinkFlowTune(ReplayLogIn *pLog,LinkFlowTune *linkFlowTune)
 
 {
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"link_flow_tune");
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"maxSimultaneous",param_2,0);
-  (**(code **)((longlong)*param_1 + 0x30))
-            (param_1,"delayBeforeNextUser",&param_2->m_delayBeforeNextUser);
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"link_flow_tune");
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"maxSimultaneous",linkFlowTune,0);
+  (**(code **)((longlong)*pLog + 0x30))
+            (pLog,"delayBeforeNextUser",&linkFlowTune->m_delayBeforeNextUser);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
   return true;
 }
 
 
 // 142A75A30  ReadLinkDat  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1573)
 
-bool __cdecl bfx::ReadLinkDat(ReplayLogIn *param_1,LinkDat *param_2)
+bool __cdecl bfx::ReadLinkDat(ReplayLogIn *pLog,LinkDat *linkDat)
 
 {
   LinkType local_res8 [2];
   ulong64 local_res10;
   
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"link_data");
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"layerMask",param_2,1);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"type",local_res8,0);
-  param_2->m_type = local_res8[0];
-  (**(code **)((longlong)*param_1 + 0x38))(param_1,"bidirectional",&param_2->m_bidirectional);
-  (**(code **)((longlong)*param_1 + 0x48))
-            (param_1,"forwardLinkUsageFlags",&param_2->m_forwardLinkUsageFlags,1);
-  (**(code **)((longlong)*param_1 + 0x48))
-            (param_1,"backwardLinkUsageFlags",&param_2->m_backwardLinkUsageFlags,1);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"penaltyMult",&param_2->m_penaltyMult);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"maxSnapDist",&param_2->m_maxSnapDist);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"mayUseDist",&param_2->m_mayUseDist);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"mustUseDist",&param_2->m_mustUseDist);
-  (**(code **)((longlong)*param_1 + 0x38))(param_1,"stopToUseLink",&param_2->m_stopToUseLink);
-  (**(code **)((longlong)*param_1 + 0x40))(param_1,"userData",&local_res10,1);
-  param_2->m_userData = local_res10;
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"link_flow_tune");
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"maxSimultaneous",&param_2->m_flowTune,0);
-  (**(code **)((longlong)*param_1 + 0x30))
-            (param_1,"delayBeforeNextUser",&(param_2->m_flowTune).m_delayBeforeNextUser);
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"link_data");
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"layerMask",linkDat,1);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"type",local_res8,0);
+  linkDat->m_type = local_res8[0];
+  (**(code **)((longlong)*pLog + 0x38))(pLog,"bidirectional",&linkDat->m_bidirectional);
+  (**(code **)((longlong)*pLog + 0x48))
+            (pLog,"forwardLinkUsageFlags",&linkDat->m_forwardLinkUsageFlags,1);
+  (**(code **)((longlong)*pLog + 0x48))
+            (pLog,"backwardLinkUsageFlags",&linkDat->m_backwardLinkUsageFlags,1);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"penaltyMult",&linkDat->m_penaltyMult);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"maxSnapDist",&linkDat->m_maxSnapDist);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"mayUseDist",&linkDat->m_mayUseDist);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"mustUseDist",&linkDat->m_mustUseDist);
+  (**(code **)((longlong)*pLog + 0x38))(pLog,"stopToUseLink",&linkDat->m_stopToUseLink);
+  (**(code **)((longlong)*pLog + 0x40))(pLog,"userData",&local_res10,1);
+  linkDat->m_userData = local_res10;
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"link_flow_tune");
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"maxSimultaneous",&linkDat->m_flowTune,0);
+  (**(code **)((longlong)*pLog + 0x30))
+            (pLog,"delayBeforeNextUser",&(linkDat->m_flowTune).m_delayBeforeNextUser);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
   return true;
 }
 
 
 // 142A77640  ReplayCreateLink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1601)
 
-bool __cdecl bfx::ReplayCreateLink(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayCreateLink(ReplayLogIn *pLog)
 
 {
   uint uVar1;
-  SpaceHandle *pSVar2;
-  LinkBase *pLVar3;
-  longlong lVar4;
+  SpaceHandle *spaceHandle;
+  LinkBase *pTarget;
+  longlong lVar2;
   uint local_res8 [2];
   uint local_res10 [2];
   Handle<bfx::LinkBase> local_res18;
@@ -4316,11 +4314,11 @@ bool __cdecl bfx::ReplayCreateLink(ReplayLogIn *param_1)
   Vector3 local_58;
   LinkDat local_48;
   
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",local_res10,0);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",local_res10,0);
   local_res8[0] = 0xffffffff;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"linkID",local_res8);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"start",&local_58);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,&s_end,&local_68);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"linkID",local_res8);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"start",&local_58);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,&s_end,&local_68);
   local_48.m_penaltyMult = 1.0;
   local_48.m_layerMask = 0xffffffff;
   local_48.m_type = JUMP_LINK;
@@ -4335,18 +4333,18 @@ bool __cdecl bfx::ReplayCreateLink(ReplayLogIn *param_1)
   local_48.m_flowTune.m_maxSimultaneous = 0;
   local_48.m_mustUseDist = 0.0;
   local_48.m_flowTune.m_delayBeforeNextUser = 0.0;
-  ReadLinkDat(param_1,&local_48);
-  pSVar2 = GetSpace(local_res10[0]);
-  pLVar3 = CreateLinkInternal(pSVar2,&local_58,&local_68,&local_48);
-  Handle<bfx::LinkBase>::Handle<bfx::LinkBase>(&local_res18,pLVar3);
-  lVar4 = (**(code **)((longlong)*param_1 + 200))(param_1);
-  lVar4 = *(longlong *)(*(longlong *)(*(longlong *)(lVar4 + 0x18) + 8) + 0x30);
+  ReadLinkDat(pLog,&local_48);
+  spaceHandle = GetSpace(local_res10[0]);
+  pTarget = CreateLinkInternal(spaceHandle,&local_58,&local_68,&local_48);
+  Handle<bfx::LinkBase>::Handle<bfx::LinkBase>(&local_res18,pTarget);
+  lVar2 = (**(code **)((longlong)*pLog + 200))(pLog);
+  lVar2 = *(longlong *)(*(longlong *)(*(longlong *)(lVar2 + 0x18) + 8) + 0x30);
   if (local_res18.m_pProxy != (HandleProxy *)0x0) {
     uVar1 = *(uint *)&(local_res18.m_pProxy)->m_refCount;
     *(uint *)&(local_res18.m_pProxy)->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
   }
   ArrayMap<bfx::Handle<bfx::LinkBase>_>::add
-            ((ArrayMap<bfx::Handle<bfx::LinkBase>_> *)(lVar4 + 0x20),local_res8[0],
+            ((ArrayMap<bfx::Handle<bfx::LinkBase>_> *)(lVar2 + 0x20),local_res8[0],
              (HandleProxy *)&local_res18);
   if (local_res18.m_pProxy != (HandleProxy *)0x0) {
     HandleProxy::DisconnectFromHandle(local_res18.m_pProxy);
@@ -4357,13 +4355,13 @@ bool __cdecl bfx::ReplayCreateLink(ReplayLogIn *param_1)
 
 // 142A77810  ReplayCreateLinkStrip  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1624)
 
-bool __cdecl bfx::ReplayCreateLinkStrip(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayCreateLinkStrip(ReplayLogIn *pLog)
 
 {
   uint uVar1;
-  SpaceHandle *pSVar2;
-  LinkBase *pLVar3;
-  longlong lVar4;
+  SpaceHandle *spaceHandle;
+  LinkBase *pTarget;
+  longlong lVar2;
   uint local_res8 [2];
   uint local_res10 [2];
   Handle<bfx::LinkBase> local_res18;
@@ -4371,13 +4369,13 @@ bool __cdecl bfx::ReplayCreateLinkStrip(ReplayLogIn *param_1)
   LineSegment local_60;
   LinkDat local_48;
   
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",local_res10,0);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",local_res10,0);
   local_res8[0] = 0xffffffff;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"linkID",local_res8);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"start0",&local_60);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"start1",&local_60.m_v1);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"end0",&local_78);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"end1",&local_78.m_v1);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"linkID",local_res8);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"start0",&local_60);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"start1",&local_60.m_v1);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"end0",&local_78);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"end1",&local_78.m_v1);
   local_48.m_penaltyMult = 1.0;
   local_48.m_layerMask = 0xffffffff;
   local_48.m_type = JUMP_LINK;
@@ -4392,18 +4390,18 @@ bool __cdecl bfx::ReplayCreateLinkStrip(ReplayLogIn *param_1)
   local_48.m_flowTune.m_maxSimultaneous = 0;
   local_48.m_mustUseDist = 0.0;
   local_48.m_flowTune.m_delayBeforeNextUser = 0.0;
-  ReadLinkDat(param_1,&local_48);
-  pSVar2 = GetSpace(local_res10[0]);
-  pLVar3 = CreateLinkStripInternal(pSVar2,&local_60,&local_78,&local_48);
-  Handle<bfx::LinkBase>::Handle<bfx::LinkBase>(&local_res18,pLVar3);
-  lVar4 = (**(code **)((longlong)*param_1 + 200))(param_1);
-  lVar4 = *(longlong *)(*(longlong *)(*(longlong *)(lVar4 + 0x18) + 8) + 0x30);
+  ReadLinkDat(pLog,&local_48);
+  spaceHandle = GetSpace(local_res10[0]);
+  pTarget = CreateLinkStripInternal(spaceHandle,&local_60,&local_78,&local_48);
+  Handle<bfx::LinkBase>::Handle<bfx::LinkBase>(&local_res18,pTarget);
+  lVar2 = (**(code **)((longlong)*pLog + 200))(pLog);
+  lVar2 = *(longlong *)(*(longlong *)(*(longlong *)(lVar2 + 0x18) + 8) + 0x30);
   if (local_res18.m_pProxy != (HandleProxy *)0x0) {
     uVar1 = *(uint *)&(local_res18.m_pProxy)->m_refCount;
     *(uint *)&(local_res18.m_pProxy)->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
   }
   ArrayMap<bfx::Handle<bfx::LinkBase>_>::add
-            ((ArrayMap<bfx::Handle<bfx::LinkBase>_> *)(lVar4 + 0x20),local_res8[0],
+            ((ArrayMap<bfx::Handle<bfx::LinkBase>_> *)(lVar2 + 0x20),local_res8[0],
              (HandleProxy *)&local_res18);
   if (local_res18.m_pProxy != (HandleProxy *)0x0) {
     HandleProxy::DisconnectFromHandle(local_res18.m_pProxy);
@@ -4414,7 +4412,7 @@ bool __cdecl bfx::ReplayCreateLinkStrip(ReplayLogIn *param_1)
 
 // 142A77F60  ReplayDestroyLink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1649)
 
-bool __cdecl bfx::ReplayDestroyLink(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayDestroyLink(ReplayLogIn *pLog)
 
 {
   int iVar1;
@@ -4422,18 +4420,18 @@ bool __cdecl bfx::ReplayDestroyLink(ReplayLogIn *param_1)
   longlong lVar3;
   longlong lVar4;
   int iVar5;
-  LinkBase *pLVar6;
+  LinkBase *pLinkBase;
   HandleProxy *this;
-  undefined4 *puVar7;
-  longlong *plVar8;
-  undefined4 *puVar9;
+  undefined4 *puVar6;
+  longlong *plVar7;
+  undefined4 *puVar8;
   int local_res8 [2];
   longlong local_res10;
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"linkID",local_res8);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"linkID",local_res8);
   this = (HandleProxy *)0x0;
-  lVar4 = (**(code **)((longlong)*param_1 + 200))();
+  lVar4 = (**(code **)((longlong)*pLog + 200))();
   iVar5 = 0;
   lVar4 = *(longlong *)(*(longlong *)(*(longlong *)(lVar4 + 0x18) + 8) + 0x30);
   iVar1 = *(int *)(lVar4 + 0x28);
@@ -4441,12 +4439,12 @@ bool __cdecl bfx::ReplayDestroyLink(ReplayLogIn *param_1)
     lVar4 = *(longlong *)(lVar4 + 0x20);
     do {
       if (*(int *)(lVar4 + (longlong)iVar5 * 0x10) == local_res8[0]) {
-        plVar8 = (longlong *)(lVar4 + 8 + (longlong)iVar5 * 0x10);
-        if ((plVar8 != &local_res10) && (this = (HandleProxy *)*plVar8, this != (HandleProxy *)0x0))
+        plVar7 = (longlong *)(lVar4 + 8 + (longlong)iVar5 * 0x10);
+        if ((plVar7 != &local_res10) && (this = (HandleProxy *)*plVar7, this != (HandleProxy *)0x0))
         {
           uVar2 = *(uint *)&this->m_refCount;
           *(uint *)&this->m_refCount = (uVar2 + 1 ^ uVar2) & 0xffffff ^ uVar2;
-          pLVar6 = (LinkBase *)this->m_pTarget;
+          pLinkBase = (LinkBase *)this->m_pTarget;
           goto LAB_142a77fd8;
         }
         break;
@@ -4454,41 +4452,41 @@ bool __cdecl bfx::ReplayDestroyLink(ReplayLogIn *param_1)
       iVar5 = iVar5 + 1;
     } while (iVar5 < iVar1);
   }
-  pLVar6 = (LinkBase *)0x0;
+  pLinkBase = (LinkBase *)0x0;
 LAB_142a77fd8:
-  DestroyLinkInternal(pLVar6);
-  lVar4 = (**(code **)((longlong)*param_1 + 200))(param_1);
+  DestroyLinkInternal(pLinkBase);
+  lVar4 = (**(code **)((longlong)*pLog + 200))(pLog);
   iVar5 = 0;
   lVar4 = *(longlong *)(*(longlong *)(*(longlong *)(lVar4 + 0x18) + 8) + 0x30);
   iVar1 = *(int *)(lVar4 + 0x28);
   if (0 < iVar1) {
     lVar3 = *(longlong *)(lVar4 + 0x20);
     do {
-      puVar9 = (undefined4 *)((longlong)iVar5 * 0x10 + lVar3);
+      puVar8 = (undefined4 *)((longlong)iVar5 * 0x10 + lVar3);
       if (*(int *)((longlong)iVar5 * 0x10 + lVar3) == local_res8[0]) {
-        puVar7 = (undefined4 *)((longlong)(iVar1 + -1) * 0x10 + lVar3);
-        if (puVar9 < puVar7) {
-          plVar8 = (longlong *)(puVar9 + 2);
+        puVar6 = (undefined4 *)((longlong)(iVar1 + -1) * 0x10 + lVar3);
+        if (puVar8 < puVar6) {
+          plVar7 = (longlong *)(puVar8 + 2);
           do {
-            *puVar9 = (int)plVar8[1];
-            if (plVar8 + 2 != plVar8) {
-              if ((HandleProxy *)*plVar8 != (HandleProxy *)0x0) {
-                HandleProxy::DisconnectFromHandle((HandleProxy *)*plVar8);
+            *puVar8 = (int)plVar7[1];
+            if (plVar7 + 2 != plVar7) {
+              if ((HandleProxy *)*plVar7 != (HandleProxy *)0x0) {
+                HandleProxy::DisconnectFromHandle((HandleProxy *)*plVar7);
               }
-              lVar3 = plVar8[2];
-              *plVar8 = lVar3;
+              lVar3 = plVar7[2];
+              *plVar7 = lVar3;
               if (lVar3 != 0) {
                 uVar2 = *(uint *)(lVar3 + 8);
                 *(uint *)(lVar3 + 8) = (uVar2 + 1 ^ uVar2) & 0xffffff ^ uVar2;
               }
             }
-            puVar9 = puVar9 + 4;
-            plVar8 = plVar8 + 2;
-          } while (puVar9 < puVar7);
+            puVar8 = puVar8 + 4;
+            plVar7 = plVar7 + 2;
+          } while (puVar8 < puVar6);
         }
-        if (*(HandleProxy **)(puVar9 + 2) != (HandleProxy *)0x0) {
-          HandleProxy::DisconnectFromHandle(*(HandleProxy **)(puVar9 + 2));
-          *(undefined8 *)(puVar9 + 2) = 0;
+        if (*(HandleProxy **)(puVar8 + 2) != (HandleProxy *)0x0) {
+          HandleProxy::DisconnectFromHandle(*(HandleProxy **)(puVar8 + 2));
+          *(undefined8 *)(puVar8 + 2) = 0;
         }
         *(int *)(lVar4 + 0x28) = *(int *)(lVar4 + 0x28) + -1;
         break;
@@ -4505,7 +4503,7 @@ LAB_142a77fd8:
 
 // 142A7C820  ReplayLinkEnable  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1664)
 
-bool __cdecl bfx::ReplayLinkEnable(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayLinkEnable(ReplayLogIn *pLog)
 
 {
   longlong *plVar1;
@@ -4521,9 +4519,9 @@ bool __cdecl bfx::ReplayLinkEnable(ReplayLogIn *param_1)
   longlong local_res18 [2];
   
   local_res10[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"linkID",local_res10);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"linkID",local_res10);
   this = (HandleTargetBase *)0x0;
-  lVar5 = (**(code **)((longlong)*param_1 + 200))(param_1);
+  lVar5 = (**(code **)((longlong)*pLog + 200))(pLog);
   lVar5 = *(longlong *)(*(longlong *)(*(longlong *)(lVar5 + 0x18) + 8) + 0x30);
   iVar2 = *(int *)(lVar5 + 0x28);
   pHVar7 = this;
@@ -4547,7 +4545,7 @@ bool __cdecl bfx::ReplayLinkEnable(ReplayLogIn *param_1)
       pHVar6 = (HandleTargetBase *)(ulonglong)(iVar4 + 1U);
     } while ((int)(iVar4 + 1U) < iVar2);
   }
-  (**(code **)((longlong)*param_1 + 0x38))(param_1,"enable",local_res8);
+  (**(code **)((longlong)*pLog + 0x38))(pLog,"enable",local_res8);
   Link::Enable((Link *)this,local_res8[0]);
   if (pHVar7 != (HandleTargetBase *)0x0) {
     HandleProxy::DisconnectFromHandle((HandleProxy *)pHVar7);
@@ -4558,7 +4556,7 @@ bool __cdecl bfx::ReplayLinkEnable(ReplayLogIn *param_1)
 
 // 142A7C940  ReplayLinkSetLayerMask  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1680)
 
-bool __cdecl bfx::ReplayLinkSetLayerMask(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayLinkSetLayerMask(ReplayLogIn *pLog)
 
 {
   longlong *plVar1;
@@ -4574,9 +4572,9 @@ bool __cdecl bfx::ReplayLinkSetLayerMask(ReplayLogIn *param_1)
   longlong local_res18 [2];
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"linkID",local_res8);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"linkID",local_res8);
   this = (HandleTargetBase *)0x0;
-  lVar5 = (**(code **)((longlong)*param_1 + 200))(param_1);
+  lVar5 = (**(code **)((longlong)*pLog + 200))(pLog);
   lVar5 = *(longlong *)(*(longlong *)(*(longlong *)(lVar5 + 0x18) + 8) + 0x30);
   iVar2 = *(int *)(lVar5 + 0x28);
   pHVar7 = this;
@@ -4600,7 +4598,7 @@ bool __cdecl bfx::ReplayLinkSetLayerMask(ReplayLogIn *param_1)
       pHVar6 = (HandleTargetBase *)(ulonglong)(iVar4 + 1U);
     } while ((int)(iVar4 + 1U) < iVar2);
   }
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"layerMask",local_res10,0);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"layerMask",local_res10,0);
   Link::SetLayerMask((Link *)this,local_res10[0]);
   if (pHVar7 != (HandleTargetBase *)0x0) {
     HandleProxy::DisconnectFromHandle((HandleProxy *)pHVar7);
@@ -4633,7 +4631,7 @@ bfx::Handle<bfx::ObstacleImpl>::Handle<bfx::ObstacleImpl>(Handle<bfx::ObstacleIm
 
 // 142A7CA60  ReplayLinkSetLinkDat  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1696)
 
-bool __cdecl bfx::ReplayLinkSetLinkDat(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayLinkSetLinkDat(ReplayLogIn *pLog)
 
 {
   longlong *plVar1;
@@ -4648,9 +4646,9 @@ bool __cdecl bfx::ReplayLinkSetLinkDat(ReplayLogIn *param_1)
   LinkDat local_48;
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"linkID",local_res8);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"linkID",local_res8);
   this = (HandleProxy *)0x0;
-  lVar4 = (**(code **)((longlong)*param_1 + 200))();
+  lVar4 = (**(code **)((longlong)*pLog + 200))();
   iVar5 = 0;
   lVar4 = *(longlong *)(*(longlong *)(*(longlong *)(lVar4 + 0x18) + 8) + 0x30);
   iVar2 = *(int *)(lVar4 + 0x28);
@@ -4687,7 +4685,7 @@ LAB_142a7cadd:
   local_48.m_flowTune.m_maxSimultaneous = 0;
   local_48.m_mustUseDist = 0.0;
   local_48.m_flowTune.m_delayBeforeNextUser = 0.0;
-  ReadLinkDat(param_1,&local_48);
+  ReadLinkDat(pLog,&local_48);
   Link::SetLinkDat((Link *)this_00,&local_48);
   if (this != (HandleProxy *)0x0) {
     HandleProxy::DisconnectFromHandle(this);
@@ -4698,34 +4696,34 @@ LAB_142a7cadd:
 
 // 142A762F0  ReadPenaltyTable  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1712)
 
-void __cdecl bfx::ReadPenaltyTable(ReplayLogIn *param_1,PenaltyTable *param_2)
+void __cdecl bfx::ReadPenaltyTable(ReplayLogIn *pLog,PenaltyTable *table)
 
 {
   longlong lVar1;
   char *pcVar2;
   PenaltyTableMode local_res8 [2];
   
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"PenaltyTable");
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"PenaltyTable");
   local_res8[0] = PENALTY_MODE_DISABLED;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"m_mode",local_res8);
-  pcVar2 = param_2->m_perFlagPenalties;
-  param_2->m_mode = local_res8[0];
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"m_mode",local_res8);
+  pcVar2 = table->m_perFlagPenalties;
+  table->m_mode = local_res8[0];
   lVar1 = 0x20;
   do {
-    (**(code **)((longlong)*param_1 + 0x78))(param_1,"m_perFlagPenalties",pcVar2);
+    (**(code **)((longlong)*pLog + 0x78))(pLog,"m_perFlagPenalties",pcVar2);
     pcVar2 = pcVar2 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  (**(code **)((longlong)*param_1 + 0x78))
-            (param_1,"m_fixedPointDenominator",&param_2->m_fixedPointDenominator);
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
+  (**(code **)((longlong)*pLog + 0x78))
+            (pLog,"m_fixedPointDenominator",&table->m_fixedPointDenominator);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
   return;
 }
 
 
 // 142A76040  ReadPathSpec  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1730)
 
-void __cdecl bfx::ReadPathSpec(ReplayLogIn *param_1,PathSpec *param_2)
+void __cdecl bfx::ReadPathSpec(ReplayLogIn *pLog,PathSpec *pathSpec)
 
 {
   longlong lVar1;
@@ -4734,91 +4732,90 @@ void __cdecl bfx::ReadPathSpec(ReplayLogIn *param_1,PathSpec *param_2)
   PenaltyTableMode local_res10 [2];
   SnapMode local_res18 [2];
   
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"PathSpec");
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"PathSpec");
   local_res8[0] = BLOCKED_IF_ANY_MATCH;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"m_obstacleMode",local_res8);
-  param_2->m_obstacleMode = local_res8[0];
-  (**(code **)((longlong)*param_1 + 0x48))
-            (param_1,"m_obstacleBlockageFlags",&param_2->m_obstacleBlockageFlags,1);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"m_areaUsageFlags",&param_2->m_areaUsageFlags,1);
-  (**(code **)((longlong)*param_1 + 0x48))
-            (param_1,"m_areaPenaltyFlags",&param_2->m_areaPenaltyFlags,1);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"m_linkUsageFlags",&param_2->m_linkUsageFlags,1);
-  (**(code **)((longlong)*param_1 + 0x38))
-            (param_1,"m_usePathSharingPenalty",&param_2->m_usePathSharingPenalty);
-  (**(code **)((longlong)*param_1 + 0x30))
-            (param_1,"m_pathSharingPenalty",&param_2->m_pathSharingPenalty);
-  (**(code **)((longlong)*param_1 + 0x30))
-            (param_1,"m_maxPathSharingPenalty",&param_2->m_maxPathSharingPenalty);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"m_maxSearchDist",&param_2->m_maxSearchDist);
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"PenaltyTable");
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"m_obstacleMode",local_res8);
+  pathSpec->m_obstacleMode = local_res8[0];
+  (**(code **)((longlong)*pLog + 0x48))
+            (pLog,"m_obstacleBlockageFlags",&pathSpec->m_obstacleBlockageFlags,1);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"m_areaUsageFlags",&pathSpec->m_areaUsageFlags,1);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"m_areaPenaltyFlags",&pathSpec->m_areaPenaltyFlags,1);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"m_linkUsageFlags",&pathSpec->m_linkUsageFlags,1);
+  (**(code **)((longlong)*pLog + 0x38))
+            (pLog,"m_usePathSharingPenalty",&pathSpec->m_usePathSharingPenalty);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"m_pathSharingPenalty",&pathSpec->m_pathSharingPenalty)
+  ;
+  (**(code **)((longlong)*pLog + 0x30))
+            (pLog,"m_maxPathSharingPenalty",&pathSpec->m_maxPathSharingPenalty);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"m_maxSearchDist",&pathSpec->m_maxSearchDist);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"PenaltyTable");
   local_res10[0] = PENALTY_MODE_DISABLED;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"m_mode",local_res10);
-  pcVar2 = (param_2->m_penaltyTable).m_perFlagPenalties;
-  (param_2->m_penaltyTable).m_mode = local_res10[0];
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"m_mode",local_res10);
+  pcVar2 = (pathSpec->m_penaltyTable).m_perFlagPenalties;
+  (pathSpec->m_penaltyTable).m_mode = local_res10[0];
   lVar1 = 0x20;
   do {
-    (**(code **)((longlong)*param_1 + 0x78))(param_1,"m_perFlagPenalties",pcVar2);
+    (**(code **)((longlong)*pLog + 0x78))(pLog,"m_perFlagPenalties",pcVar2);
     pcVar2 = pcVar2 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  (**(code **)((longlong)*param_1 + 0x78))
-            (param_1,"m_fixedPointDenominator",&(param_2->m_penaltyTable).m_fixedPointDenominator);
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
+  (**(code **)((longlong)*pLog + 0x78))
+            (pLog,"m_fixedPointDenominator",&(pathSpec->m_penaltyTable).m_fixedPointDenominator);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
   local_res18[0] = SNAP_CLOSEST;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"m_snapMode",local_res18);
-  param_2->m_snapMode = local_res18[0];
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"m_snapMode",local_res18);
+  pathSpec->m_snapMode = local_res18[0];
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
   return;
 }
 
 
 // 142A763D0  ReadProbeSpec  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1755)
 
-void __cdecl bfx::ReadProbeSpec(ReplayLogIn *param_1,ProbeSpec *param_2)
+void __cdecl bfx::ReadProbeSpec(ReplayLogIn *pLog,ProbeSpec *probeSpec)
 
 {
   ProbeSpec local_res8 [2];
   
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"ProbeSpec");
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"ProbeSpec");
   local_res8[0].m_probeType = NAVPROBE_TYPE_FULL3D;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"m_probeType",local_res8);
-  param_2->m_probeType = (NavProbeType)local_res8[0];
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"m_probeType",local_res8);
+  probeSpec->m_probeType = (NavProbeType)local_res8[0];
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
   return;
 }
 
 
 // 142A75F60  ReadPathCreationOptions  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1768)
 
-void __cdecl bfx::ReadPathCreationOptions(ReplayLogIn *param_1,PathCreationOptions *param_2)
+void __cdecl bfx::ReadPathCreationOptions(ReplayLogIn *pLog,PathCreationOptions *options)
 
 {
   int local_res8 [2];
   int local_res10 [2];
   int local_res18 [2];
   
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"PathCreationOptions");
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"PathCreationOptions");
   local_res8[0] = 0;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"m_performInitialNavProbe",local_res8);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"m_performInitialNavProbe",local_res8);
   local_res10[0] = 0;
-  param_2->m_performInitialNavProbe = local_res8[0] != 0;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"m_performAdditionalSmoothing",local_res10);
+  options->m_performInitialNavProbe = local_res8[0] != 0;
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"m_performAdditionalSmoothing",local_res10);
   local_res18[0] = 0;
-  param_2->m_performAdditionalSmoothing = local_res10[0] != 0;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"m_forceFirstPosOntoNavGraph",local_res18);
-  param_2->m_forceFirstPosOntoNavGraph = local_res18[0] != 0;
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
+  options->m_performAdditionalSmoothing = local_res10[0] != 0;
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"m_forceFirstPosOntoNavGraph",local_res18);
+  options->m_forceFirstPosOntoNavGraph = local_res18[0] != 0;
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
   return;
 }
 
 
 // 142A7CC20  ReplayNavProbe1  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1787)
 
-bool __cdecl bfx::ReplayNavProbe1(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayNavProbe1(ReplayLogIn *pLog)
 
 {
-  SpaceHandle *pSVar1;
+  SpaceHandle *spaceHandle;
   NavProbeType local_res8 [2];
   ProbeSpec local_res10 [2];
   uint local_res18 [2];
@@ -4846,21 +4843,21 @@ bool __cdecl bfx::ReplayNavProbe1(ReplayLogIn *param_1)
   local_c0.m_collideEdgeIndex = -1;
   local_c0.m_generatePath = false;
   PolylinePathRCPtr::PolylinePathRCPtr(&local_c0.m_path);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",local_res18,0);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"startPos",&local_78);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"dir",&local_88);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"dist",local_c8);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"layer",local_res20,0);
-  ReadPathSpec(param_1,&local_68);
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"ProbeSpec");
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",local_res18,0);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"startPos",&local_78);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"dir",&local_88);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"dist",local_c8);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"layer",local_res20,0);
+  ReadPathSpec(pLog,&local_68);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"ProbeSpec");
   local_res8[0] = NAVPROBE_TYPE_FULL3D;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"m_probeType",local_res8);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"m_probeType",local_res8);
   local_res10[0].m_probeType = local_res8[0];
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
-  (**(code **)((longlong)*param_1 + 0x38))
-            (param_1,"results.m_generatePath",&local_c0.m_generatePath);
-  pSVar1 = GetSpace(local_res18[0]);
-  NavProbe(pSVar1,&local_78,&local_88,local_c8[0],local_res20[0],&local_68,local_res10,&local_c0);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
+  (**(code **)((longlong)*pLog + 0x38))(pLog,"results.m_generatePath",&local_c0.m_generatePath);
+  spaceHandle = GetSpace(local_res18[0]);
+  NavProbe(spaceHandle,&local_78,&local_88,local_c8[0],local_res20[0],&local_68,local_res10,
+           &local_c0);
   PolylinePathRCPtr::~PolylinePathRCPtr(&local_c0.m_path);
   AreaHandle::~AreaHandle(&local_c0.m_endArea);
   return true;
@@ -4869,7 +4866,7 @@ bool __cdecl bfx::ReplayNavProbe1(ReplayLogIn *param_1)
 
 // 142A7CE20  ReplayNavProbe2  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1814)
 
-bool __cdecl bfx::ReplayNavProbe2(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayNavProbe2(ReplayLogIn *pLog)
 
 {
   NavProbeType local_res8 [2];
@@ -4899,18 +4896,17 @@ bool __cdecl bfx::ReplayNavProbe2(ReplayLogIn *param_1)
   local_c8.m_collideEdgeIndex = -1;
   local_c8.m_generatePath = false;
   PolylinePathRCPtr::PolylinePathRCPtr(&local_c8.m_path);
-  ReadAreaHandle(param_1,&local_d8);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"startPos",local_80);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"dir",&local_90);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"dist",local_res18);
-  ReadPathSpec(param_1,&local_68);
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"ProbeSpec");
+  ReadAreaHandle(pLog,&local_d8);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"startPos",local_80);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"dir",&local_90);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"dist",local_res18);
+  ReadPathSpec(pLog,&local_68);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"ProbeSpec");
   local_res8[0] = NAVPROBE_TYPE_FULL3D;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"m_probeType",local_res8);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"m_probeType",local_res8);
   local_res10[0].m_probeType = local_res8[0];
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
-  (**(code **)((longlong)*param_1 + 0x38))
-            (param_1,"results.m_generatePath",&local_c8.m_generatePath);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
+  (**(code **)((longlong)*pLog + 0x38))(pLog,"results.m_generatePath",&local_c8.m_generatePath);
   NavProbe(&local_d8,local_80,&local_90,local_res18[0],&local_68,local_res10,&local_c8);
   PolylinePathRCPtr::~PolylinePathRCPtr(&local_c8.m_path);
   AreaHandle::~AreaHandle(&local_c8.m_endArea);
@@ -4921,24 +4917,24 @@ bool __cdecl bfx::ReplayNavProbe2(ReplayLogIn *param_1)
 
 // 142A77290  ReplayCollideLineSegmentAndNavGraph  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1838)
 
-bool __cdecl bfx::ReplayCollideLineSegmentAndNavGraph(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayCollideLineSegmentAndNavGraph(ReplayLogIn *pLog)
 
 {
-  SpaceHandle *pSVar1;
+  SpaceHandle *spaceHandle;
   uint local_res8 [2];
   uint local_res10 [6];
   Vector3 local_48;
   Vector3 local_38;
   CollideLineSegmentResults local_28;
   
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",local_res8,0);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"startPos",&local_38);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"endPos",&local_48);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"layer",local_res10,0);
-  pSVar1 = GetSpace(local_res8[0]);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",local_res8,0);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"startPos",&local_38);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"endPos",&local_48);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"layer",local_res10,0);
+  spaceHandle = GetSpace(local_res8[0]);
   AreaHandle::AreaHandle(&local_28.m_collideArea);
   local_28.m_collided = false;
-  CollideLineSegmentAndNavGraph(pSVar1,&local_38,&local_48,local_res10[0],&local_28);
+  CollideLineSegmentAndNavGraph(spaceHandle,&local_38,&local_48,local_res10[0],&local_28);
   AreaHandle::~AreaHandle(&local_28.m_collideArea);
   return true;
 }
@@ -4946,7 +4942,7 @@ bool __cdecl bfx::ReplayCollideLineSegmentAndNavGraph(ReplayLogIn *param_1)
 
 // 142A77380  ReplayCollideLineSegmentAndNavGraphInAllSpaces  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1860)
 
-bool __cdecl bfx::ReplayCollideLineSegmentAndNavGraphInAllSpaces(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayCollideLineSegmentAndNavGraphInAllSpaces(ReplayLogIn *pLog)
 
 {
   uint local_res8 [8];
@@ -4954,9 +4950,9 @@ bool __cdecl bfx::ReplayCollideLineSegmentAndNavGraphInAllSpaces(ReplayLogIn *pa
   Vector3 local_38;
   CollideLineSegmentResults local_28;
   
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"startPos",&local_38);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"endPos",&local_48);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"layer",local_res8,0);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"startPos",&local_38);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"endPos",&local_48);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"layer",local_res8,0);
   AreaHandle::AreaHandle(&local_28.m_collideArea);
   local_28.m_collided = false;
   CollideLineSegmentAndNavGraphInAllSpaces(&local_38,&local_48,local_res8[0],&local_28);
@@ -4967,10 +4963,10 @@ bool __cdecl bfx::ReplayCollideLineSegmentAndNavGraphInAllSpaces(ReplayLogIn *pa
 
 // 142A76A20  ReplayCheckCircleFit1  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1877)
 
-bool __cdecl bfx::ReplayCheckCircleFit1(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayCheckCircleFit1(ReplayLogIn *pLog)
 
 {
-  SpaceHandle *pSVar1;
+  SpaceHandle *spaceHandle;
   uint local_res8 [2];
   uint local_res10 [2];
   float local_res18 [4];
@@ -4988,20 +4984,21 @@ bool __cdecl bfx::ReplayCheckCircleFit1(ReplayLogIn *param_1)
   local_58.m_usePathSharingPenalty = false;
   PenaltyTable::PenaltyTable(&local_58.m_penaltyTable);
   local_58.m_snapMode = SNAP_CLOSEST;
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",local_res8,0);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"centerPos",&local_68);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"radius",local_res18);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"layer",local_res10,0);
-  ReadPathSpec(param_1,&local_58);
-  pSVar1 = GetSpace(local_res8[0]);
-  CheckCircleFit(pSVar1,&local_68,local_res18[0],local_res10[0],&local_58,(CircleFitResults *)0x0);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",local_res8,0);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"centerPos",&local_68);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"radius",local_res18);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"layer",local_res10,0);
+  ReadPathSpec(pLog,&local_58);
+  spaceHandle = GetSpace(local_res8[0]);
+  CheckCircleFit(spaceHandle,&local_68,local_res18[0],local_res10[0],&local_58,
+                 (CircleFitResults *)0x0);
   return true;
 }
 
 
 // 142A76B70  ReplayCheckCircleFit2  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1898)
 
-bool __cdecl bfx::ReplayCheckCircleFit2(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayCheckCircleFit2(ReplayLogIn *pLog)
 
 {
   float local_res8 [8];
@@ -5021,10 +5018,10 @@ bool __cdecl bfx::ReplayCheckCircleFit2(ReplayLogIn *param_1)
   local_58.m_usePathSharingPenalty = false;
   PenaltyTable::PenaltyTable(&local_58.m_penaltyTable);
   local_58.m_snapMode = SNAP_CLOSEST;
-  ReadAreaHandle(param_1,&local_68);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"centerPos",&local_78);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"radius",local_res8);
-  ReadPathSpec(param_1,&local_58);
+  ReadAreaHandle(pLog,&local_68);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"centerPos",&local_78);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"radius",local_res8);
+  ReadPathSpec(pLog,&local_58);
   CheckCircleFit(&local_68,&local_78,local_res8[0],&local_58,(CircleFitResults *)0x0);
   AreaHandle::~AreaHandle(&local_68);
   return true;
@@ -5033,10 +5030,10 @@ bool __cdecl bfx::ReplayCheckCircleFit2(ReplayLogIn *param_1)
 
 // 142A76760  ReplayCheckBoxFit1  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1916)
 
-bool __cdecl bfx::ReplayCheckBoxFit1(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayCheckBoxFit1(ReplayLogIn *pLog)
 
 {
-  SpaceHandle *pSVar1;
+  SpaceHandle *spaceHandle;
   uint local_res8 [2];
   uint local_res10 [6];
   BoxExtents local_88;
@@ -5055,21 +5052,22 @@ bool __cdecl bfx::ReplayCheckBoxFit1(ReplayLogIn *param_1)
   local_58.m_usePathSharingPenalty = false;
   PenaltyTable::PenaltyTable(&local_58.m_penaltyTable);
   local_58.m_snapMode = SNAP_CLOSEST;
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",local_res8,0);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"pos",&local_78);
-  (**(code **)((longlong)*param_1 + 0x20))(param_1,"rot",&local_68);
-  (**(code **)((longlong)*param_1 + 0x18))(param_1,"extents",&local_88);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"layer",local_res10,0);
-  ReadPathSpec(param_1,&local_58);
-  pSVar1 = GetSpace(local_res8[0]);
-  CheckBoxFit(pSVar1,&local_78,&local_68,&local_88,local_res10[0],&local_58,(BoxFitResults *)0x0);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",local_res8,0);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&local_78);
+  (**(code **)((longlong)*pLog + 0x20))(pLog,"rot",&local_68);
+  (**(code **)((longlong)*pLog + 0x18))(pLog,"extents",&local_88);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"layer",local_res10,0);
+  ReadPathSpec(pLog,&local_58);
+  spaceHandle = GetSpace(local_res8[0]);
+  CheckBoxFit(spaceHandle,&local_78,&local_68,&local_88,local_res10[0],&local_58,
+              (BoxFitResults *)0x0);
   return true;
 }
 
 
 // 142A768D0  ReplayCheckBoxFit2  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1939)
 
-bool __cdecl bfx::ReplayCheckBoxFit2(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayCheckBoxFit2(ReplayLogIn *pLog)
 
 {
   AreaHandle local_98;
@@ -5090,11 +5088,11 @@ bool __cdecl bfx::ReplayCheckBoxFit2(ReplayLogIn *param_1)
   local_68.m_usePathSharingPenalty = false;
   PenaltyTable::PenaltyTable(&local_68.m_penaltyTable);
   local_68.m_snapMode = SNAP_CLOSEST;
-  ReadAreaHandle(param_1,&local_98);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"pos",&local_78);
-  (**(code **)((longlong)*param_1 + 0x20))(param_1,"rot",&local_18);
-  (**(code **)((longlong)*param_1 + 0x18))(param_1,"extents",&local_88);
-  ReadPathSpec(param_1,&local_68);
+  ReadAreaHandle(pLog,&local_98);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&local_78);
+  (**(code **)((longlong)*pLog + 0x20))(pLog,"rot",&local_18);
+  (**(code **)((longlong)*pLog + 0x18))(pLog,"extents",&local_88);
+  ReadPathSpec(pLog,&local_68);
   CheckBoxFit(&local_98,&local_78,&local_18,&local_88,&local_68,(BoxFitResults *)0x0);
   AreaHandle::~AreaHandle(&local_98);
   return true;
@@ -5105,7 +5103,7 @@ bool __cdecl bfx::ReplayCheckBoxFit2(ReplayLogIn *param_1)
 
 void __thiscall
 bfx::ArrayMap<bfx::Handle<bfx::LinkBase>_>::add
-          (ArrayMap<bfx::Handle<bfx::LinkBase>_> *this,uint param_1,Handle<bfx::LinkBase> param_2)
+          (ArrayMap<bfx::Handle<bfx::LinkBase>_> *this,uint key,Handle<bfx::LinkBase> val)
 
 {
   int *piVar1;
@@ -5121,13 +5119,13 @@ bfx::ArrayMap<bfx::Handle<bfx::LinkBase>_>::add
   if (0 < iVar6) {
     pPVar4 = (this->m_array).m_data;
     do {
-      if (pPVar4[iVar7].m_first == param_1) {
+      if (pPVar4[iVar7].m_first == key) {
         pHVar2 = &pPVar4[iVar7].m_second;
-        if (param_2.m_pProxy != (HandleProxy *)pHVar2) {
+        if (val.m_pProxy != (HandleProxy *)pHVar2) {
           if (pHVar2->m_pProxy != (HandleProxy *)0x0) {
             HandleProxy::DisconnectFromHandle(pHVar2->m_pProxy);
           }
-          pHVar3 = (param_2.m_pProxy)->m_pTarget;
+          pHVar3 = (val.m_pProxy)->m_pTarget;
           pHVar2->m_pProxy = (HandleProxy *)pHVar3;
           if (pHVar3 != (HandleTargetBase *)0x0) {
             uVar5 = *(uint *)&pHVar3->m_pProxy;
@@ -5139,7 +5137,7 @@ bfx::ArrayMap<bfx::Handle<bfx::LinkBase>_>::add
       iVar7 = iVar7 + 1;
     } while (iVar7 < iVar6);
   }
-  pHVar3 = (param_2.m_pProxy)->m_pTarget;
+  pHVar3 = (val.m_pProxy)->m_pTarget;
   if (pHVar3 != (HandleTargetBase *)0x0) {
     uVar5 = *(uint *)&pHVar3->m_pProxy;
     uVar5 = (uVar5 + 1 ^ uVar5) & 0xffffff ^ uVar5;
@@ -5164,7 +5162,7 @@ bfx::ArrayMap<bfx::Handle<bfx::LinkBase>_>::add
     Array<bfx::Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_>_>::expand_cap(&this->m_array,iVar6);
     pPVar4 = (this->m_array).m_data + (this->m_array).m_size;
     if (pPVar4 != (Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_> *)0x0) {
-      pPVar4->m_first = param_1;
+      pPVar4->m_first = key;
       (pPVar4->m_second).m_pProxy = (HandleProxy *)pHVar3;
       if (pHVar3 == (HandleTargetBase *)0x0) goto LAB_142a7dc15;
       uVar5 = *(uint *)&pHVar3->m_pProxy;
@@ -5177,7 +5175,7 @@ bfx::ArrayMap<bfx::Handle<bfx::LinkBase>_>::add
   else {
     pPVar4 = (this->m_array).m_data + iVar6;
     if (pPVar4 != (Pair<unsigned_int,bfx::Handle<bfx::LinkBase>_> *)0x0) {
-      pPVar4->m_first = param_1;
+      pPVar4->m_first = key;
       (pPVar4->m_second).m_pProxy = (HandleProxy *)pHVar3;
       if (pHVar3 != (HandleTargetBase *)0x0) {
         uVar5 = *(uint *)&pHVar3->m_pProxy;
@@ -5192,9 +5190,9 @@ LAB_142a7dc15:
     HandleProxy::DisconnectFromHandle((HandleProxy *)pHVar3);
   }
 LAB_142a7dc25:
-  if ((param_2.m_pProxy)->m_pTarget != (HandleTargetBase *)0x0) {
-    HandleProxy::DisconnectFromHandle((HandleProxy *)(param_2.m_pProxy)->m_pTarget);
-    (param_2.m_pProxy)->m_pTarget = (HandleTargetBase *)0x0;
+  if ((val.m_pProxy)->m_pTarget != (HandleTargetBase *)0x0) {
+    HandleProxy::DisconnectFromHandle((HandleProxy *)(val.m_pProxy)->m_pTarget);
+    (val.m_pProxy)->m_pTarget = (HandleTargetBase *)0x0;
   }
   return;
 }
@@ -5204,8 +5202,7 @@ LAB_142a7dc25:
 
 void __thiscall
 bfx::ArrayMap<bfx::Handle<bfx::ObstacleImpl>_>::add
-          (ArrayMap<bfx::Handle<bfx::ObstacleImpl>_> *this,uint param_1,
-          Handle<bfx::ObstacleImpl> param_2)
+          (ArrayMap<bfx::Handle<bfx::ObstacleImpl>_> *this,uint key,Handle<bfx::ObstacleImpl> val)
 
 {
   int *piVar1;
@@ -5221,13 +5218,13 @@ bfx::ArrayMap<bfx::Handle<bfx::ObstacleImpl>_>::add
   if (0 < iVar6) {
     pPVar4 = (this->m_array).m_data;
     do {
-      if (pPVar4[iVar7].m_first == param_1) {
+      if (pPVar4[iVar7].m_first == key) {
         pHVar2 = &pPVar4[iVar7].m_second;
-        if (param_2.m_pProxy != (HandleProxy *)pHVar2) {
+        if (val.m_pProxy != (HandleProxy *)pHVar2) {
           if (pHVar2->m_pProxy != (HandleProxy *)0x0) {
             HandleProxy::DisconnectFromHandle(pHVar2->m_pProxy);
           }
-          pHVar3 = (param_2.m_pProxy)->m_pTarget;
+          pHVar3 = (val.m_pProxy)->m_pTarget;
           pHVar2->m_pProxy = (HandleProxy *)pHVar3;
           if (pHVar3 != (HandleTargetBase *)0x0) {
             uVar5 = *(uint *)&pHVar3->m_pProxy;
@@ -5239,7 +5236,7 @@ bfx::ArrayMap<bfx::Handle<bfx::ObstacleImpl>_>::add
       iVar7 = iVar7 + 1;
     } while (iVar7 < iVar6);
   }
-  pHVar3 = (param_2.m_pProxy)->m_pTarget;
+  pHVar3 = (val.m_pProxy)->m_pTarget;
   if (pHVar3 != (HandleTargetBase *)0x0) {
     uVar5 = *(uint *)&pHVar3->m_pProxy;
     uVar5 = (uVar5 + 1 ^ uVar5) & 0xffffff ^ uVar5;
@@ -5265,7 +5262,7 @@ bfx::ArrayMap<bfx::Handle<bfx::ObstacleImpl>_>::add
               (&this->m_array,iVar6);
     pPVar4 = (this->m_array).m_data + (this->m_array).m_size;
     if (pPVar4 != (Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_> *)0x0) {
-      pPVar4->m_first = param_1;
+      pPVar4->m_first = key;
       (pPVar4->m_second).m_pProxy = (HandleProxy *)pHVar3;
       if (pHVar3 == (HandleTargetBase *)0x0) goto LAB_142a7de35;
       uVar5 = *(uint *)&pHVar3->m_pProxy;
@@ -5278,7 +5275,7 @@ bfx::ArrayMap<bfx::Handle<bfx::ObstacleImpl>_>::add
   else {
     pPVar4 = (this->m_array).m_data + iVar6;
     if (pPVar4 != (Pair<unsigned_int,bfx::Handle<bfx::ObstacleImpl>_> *)0x0) {
-      pPVar4->m_first = param_1;
+      pPVar4->m_first = key;
       (pPVar4->m_second).m_pProxy = (HandleProxy *)pHVar3;
       if (pHVar3 != (HandleTargetBase *)0x0) {
         uVar5 = *(uint *)&pHVar3->m_pProxy;
@@ -5293,9 +5290,9 @@ LAB_142a7de35:
     HandleProxy::DisconnectFromHandle((HandleProxy *)pHVar3);
   }
 LAB_142a7de45:
-  if ((param_2.m_pProxy)->m_pTarget != (HandleTargetBase *)0x0) {
-    HandleProxy::DisconnectFromHandle((HandleProxy *)(param_2.m_pProxy)->m_pTarget);
-    (param_2.m_pProxy)->m_pTarget = (HandleTargetBase *)0x0;
+  if ((val.m_pProxy)->m_pTarget != (HandleTargetBase *)0x0) {
+    HandleProxy::DisconnectFromHandle((HandleProxy *)(val.m_pProxy)->m_pTarget);
+    (val.m_pProxy)->m_pTarget = (HandleTargetBase *)0x0;
   }
   return;
 }
@@ -5305,12 +5302,12 @@ LAB_142a7de45:
 
 void __thiscall
 bfx::ArrayMap<bfx::MultiPathRCPtr>::add
-          (ArrayMap<bfx::MultiPathRCPtr> *this,uint param_1,MultiPathRCPtr param_2)
+          (ArrayMap<bfx::MultiPathRCPtr> *this,uint key,MultiPathRCPtr val)
 
 {
   int *piVar1;
   Pair<unsigned_int,bfx::MultiPathRCPtr> *pPVar2;
-  MultiPathRCPtr *this_00;
+  MultiPathRCPtr *rhs;
   int iVar3;
   int iVar4;
   MultiPathRCPtr local_res8;
@@ -5323,19 +5320,19 @@ bfx::ArrayMap<bfx::MultiPathRCPtr>::add
   if (0 < iVar3) {
     pPVar2 = (this->m_array).m_data;
     do {
-      if (pPVar2[iVar4].m_first == param_1) {
-        MultiPathRCPtr::operator=(&pPVar2[iVar4].m_second,param_2.m_pProxy);
+      if (pPVar2[iVar4].m_first == key) {
+        MultiPathRCPtr::operator=(&pPVar2[iVar4].m_second,val.m_pProxy);
         goto LAB_142a7dffd;
       }
       iVar4 = iVar4 + 1;
     } while (iVar4 < iVar3);
   }
-  this_00 = MultiPathRCPtr::MultiPathRCPtr(&local_res8,param_2.m_pProxy);
-  MultiPathRCPtr::MultiPathRCPtr(&local_24,this_00);
-  MultiPathRCPtr::~MultiPathRCPtr(this_00);
+  rhs = MultiPathRCPtr::MultiPathRCPtr(&local_res8,val.m_pProxy);
+  MultiPathRCPtr::MultiPathRCPtr(&local_24,rhs);
+  MultiPathRCPtr::~MultiPathRCPtr(rhs);
   iVar3 = (this->m_array).m_size;
   if ((this->m_array).m_cap == iVar3) {
-    local_18 = param_1;
+    local_18 = key;
     MultiPathRCPtr::MultiPathRCPtr(&local_14,&local_24);
     iVar3 = (this->m_array).m_cap;
     if (iVar3 == 0) {
@@ -5355,7 +5352,7 @@ bfx::ArrayMap<bfx::MultiPathRCPtr>::add
   else {
     pPVar2 = (this->m_array).m_data + iVar3;
     if (pPVar2 != (Pair<unsigned_int,bfx::MultiPathRCPtr> *)0x0) {
-      pPVar2->m_first = param_1;
+      pPVar2->m_first = key;
       MultiPathRCPtr::MultiPathRCPtr(&pPVar2->m_second,&local_24);
     }
   }
@@ -5363,7 +5360,7 @@ bfx::ArrayMap<bfx::MultiPathRCPtr>::add
   *piVar1 = *piVar1 + 1;
   MultiPathRCPtr::~MultiPathRCPtr(&local_24);
 LAB_142a7dffd:
-  MultiPathRCPtr::~MultiPathRCPtr(param_2.m_pProxy);
+  MultiPathRCPtr::~MultiPathRCPtr(val.m_pProxy);
   return;
 }
 
@@ -5372,12 +5369,12 @@ LAB_142a7dffd:
 
 void __thiscall
 bfx::ArrayMap<bfx::PolylinePathRCPtr>::add
-          (ArrayMap<bfx::PolylinePathRCPtr> *this,uint param_1,PolylinePathRCPtr param_2)
+          (ArrayMap<bfx::PolylinePathRCPtr> *this,uint key,PolylinePathRCPtr val)
 
 {
   int *piVar1;
   Pair<unsigned_int,bfx::PolylinePathRCPtr> *pPVar2;
-  PolylinePathRCPtr *this_00;
+  PolylinePathRCPtr *rhs;
   int iVar3;
   int iVar4;
   PolylinePathRCPtr local_res8;
@@ -5390,19 +5387,19 @@ bfx::ArrayMap<bfx::PolylinePathRCPtr>::add
   if (0 < iVar3) {
     pPVar2 = (this->m_array).m_data;
     do {
-      if (pPVar2[iVar4].m_first == param_1) {
-        PolylinePathRCPtr::operator=(&pPVar2[iVar4].m_second,param_2.m_pProxy);
+      if (pPVar2[iVar4].m_first == key) {
+        PolylinePathRCPtr::operator=(&pPVar2[iVar4].m_second,val.m_pProxy);
         goto LAB_142a7e19d;
       }
       iVar4 = iVar4 + 1;
     } while (iVar4 < iVar3);
   }
-  this_00 = PolylinePathRCPtr::PolylinePathRCPtr(&local_res8,param_2.m_pProxy);
-  PolylinePathRCPtr::PolylinePathRCPtr(&local_24,this_00);
-  PolylinePathRCPtr::~PolylinePathRCPtr(this_00);
+  rhs = PolylinePathRCPtr::PolylinePathRCPtr(&local_res8,val.m_pProxy);
+  PolylinePathRCPtr::PolylinePathRCPtr(&local_24,rhs);
+  PolylinePathRCPtr::~PolylinePathRCPtr(rhs);
   iVar3 = (this->m_array).m_size;
   if ((this->m_array).m_cap == iVar3) {
-    local_18 = param_1;
+    local_18 = key;
     PolylinePathRCPtr::PolylinePathRCPtr(&local_14,&local_24);
     iVar3 = (this->m_array).m_cap;
     if (iVar3 == 0) {
@@ -5422,7 +5419,7 @@ bfx::ArrayMap<bfx::PolylinePathRCPtr>::add
   else {
     pPVar2 = (this->m_array).m_data + iVar3;
     if (pPVar2 != (Pair<unsigned_int,bfx::PolylinePathRCPtr> *)0x0) {
-      pPVar2->m_first = param_1;
+      pPVar2->m_first = key;
       PolylinePathRCPtr::PolylinePathRCPtr(&pPVar2->m_second,&local_24);
     }
   }
@@ -5430,23 +5427,23 @@ bfx::ArrayMap<bfx::PolylinePathRCPtr>::add
   *piVar1 = *piVar1 + 1;
   PolylinePathRCPtr::~PolylinePathRCPtr(&local_24);
 LAB_142a7e19d:
-  PolylinePathRCPtr::~PolylinePathRCPtr(param_2.m_pProxy);
+  PolylinePathRCPtr::~PolylinePathRCPtr(val.m_pProxy);
   return;
 }
 
 
 // 142A76660  ReadTriangle  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1959)
 
-void __cdecl bfx::ReadTriangle(ReplayLogIn *param_1,Triangle *param_2)
+void __cdecl bfx::ReadTriangle(ReplayLogIn *pLog,Triangle *triangle)
 
 {
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"Triangle");
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"m_v0",param_2);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"m_v1",&param_2->m_v1);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"m_v2",&param_2->m_v2);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"Triangle");
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"m_v0",triangle);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"m_v1",&triangle->m_v1);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"m_v2",&triangle->m_v2);
                     /* WARNING: Could not recover jumptable at 0x000142a766cb. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
   return;
 }
 
@@ -5455,7 +5452,7 @@ void __cdecl bfx::ReadTriangle(ReplayLogIn *param_1,Triangle *param_2)
 
 void __thiscall
 bfx::ArrayMap<bfx::Handle<bfx::LinkBase>_>::remove
-          (ArrayMap<bfx::Handle<bfx::LinkBase>_> *this,uint param_1)
+          (ArrayMap<bfx::Handle<bfx::LinkBase>_> *this,uint key)
 
 {
   int *piVar1;
@@ -5471,7 +5468,7 @@ bfx::ArrayMap<bfx::Handle<bfx::LinkBase>_>::remove
   iVar8 = 0;
   if (0 < iVar2) {
     pPVar6 = (this->m_array).m_data;
-    while (pPVar5 = pPVar6 + iVar8, pPVar5->m_first != param_1) {
+    while (pPVar5 = pPVar6 + iVar8, pPVar5->m_first != key) {
       iVar8 = iVar8 + 1;
       if (iVar2 <= iVar8) {
         return;
@@ -5513,7 +5510,7 @@ bfx::ArrayMap<bfx::Handle<bfx::LinkBase>_>::remove
 
 void __thiscall
 bfx::ArrayMap<bfx::Handle<bfx::ObstacleImpl>_>::remove
-          (ArrayMap<bfx::Handle<bfx::ObstacleImpl>_> *this,uint param_1)
+          (ArrayMap<bfx::Handle<bfx::ObstacleImpl>_> *this,uint key)
 
 {
   int *piVar1;
@@ -5529,7 +5526,7 @@ bfx::ArrayMap<bfx::Handle<bfx::ObstacleImpl>_>::remove
   iVar8 = 0;
   if (0 < iVar2) {
     pPVar6 = (this->m_array).m_data;
-    while (pPVar5 = pPVar6 + iVar8, pPVar5->m_first != param_1) {
+    while (pPVar5 = pPVar6 + iVar8, pPVar5->m_first != key) {
       iVar8 = iVar8 + 1;
       if (iVar2 <= iVar8) {
         return;
@@ -5570,7 +5567,7 @@ bfx::ArrayMap<bfx::Handle<bfx::ObstacleImpl>_>::remove
 // 142A7F700  remove  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1967)
 
 void __thiscall
-bfx::ArrayMap<bfx::MultiPathRCPtr>::remove(ArrayMap<bfx::MultiPathRCPtr> *this,uint param_1)
+bfx::ArrayMap<bfx::MultiPathRCPtr>::remove(ArrayMap<bfx::MultiPathRCPtr> *this,uint key)
 
 {
   int *piVar1;
@@ -5583,7 +5580,7 @@ bfx::ArrayMap<bfx::MultiPathRCPtr>::remove(ArrayMap<bfx::MultiPathRCPtr> *this,u
   iVar5 = 0;
   if (0 < iVar2) {
     pPVar3 = (this->m_array).m_data;
-    while (pPVar4 = pPVar3 + iVar5, pPVar3[iVar5].m_first != param_1) {
+    while (pPVar4 = pPVar3 + iVar5, pPVar3[iVar5].m_first != key) {
       iVar5 = iVar5 + 1;
       if (iVar2 <= iVar5) {
         return;
@@ -5604,7 +5601,7 @@ bfx::ArrayMap<bfx::MultiPathRCPtr>::remove(ArrayMap<bfx::MultiPathRCPtr> *this,u
 // 142A7F7C0  remove  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1967)
 
 void __thiscall
-bfx::ArrayMap<bfx::PolylinePathRCPtr>::remove(ArrayMap<bfx::PolylinePathRCPtr> *this,uint param_1)
+bfx::ArrayMap<bfx::PolylinePathRCPtr>::remove(ArrayMap<bfx::PolylinePathRCPtr> *this,uint key)
 
 {
   int *piVar1;
@@ -5617,7 +5614,7 @@ bfx::ArrayMap<bfx::PolylinePathRCPtr>::remove(ArrayMap<bfx::PolylinePathRCPtr> *
   iVar5 = 0;
   if (0 < iVar2) {
     pPVar3 = (this->m_array).m_data;
-    while (pPVar4 = pPVar3 + iVar5, pPVar3[iVar5].m_first != param_1) {
+    while (pPVar4 = pPVar3 + iVar5, pPVar3[iVar5].m_first != key) {
       iVar5 = iVar5 + 1;
       if (iVar2 <= iVar5) {
         return;
@@ -5637,10 +5634,10 @@ bfx::ArrayMap<bfx::PolylinePathRCPtr>::remove(ArrayMap<bfx::PolylinePathRCPtr> *
 
 // 142A76C90  ReplayCheckTriangleFit1  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1972)
 
-bool __cdecl bfx::ReplayCheckTriangleFit1(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayCheckTriangleFit1(ReplayLogIn *pLog)
 
 {
-  SpaceHandle *pSVar1;
+  SpaceHandle *spaceHandle;
   uint local_res8 [2];
   uint local_res10 [2];
   float local_res18 [4];
@@ -5658,17 +5655,17 @@ bool __cdecl bfx::ReplayCheckTriangleFit1(ReplayLogIn *param_1)
   local_58.m_usePathSharingPenalty = false;
   PenaltyTable::PenaltyTable(&local_58.m_penaltyTable);
   local_58.m_snapMode = SNAP_CLOSEST;
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",local_res8,0);
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"Triangle");
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"m_v0",&local_88);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"m_v1",&local_88.m_v1);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"m_v2",&local_88.m_v2);
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"height",local_res18);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"layer",local_res10,0);
-  ReadPathSpec(param_1,&local_58);
-  pSVar1 = GetSpace(local_res8[0]);
-  CheckTriangleFit(pSVar1,&local_88,local_res18[0],local_res10[0],&local_58,
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",local_res8,0);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"Triangle");
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"m_v0",&local_88);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"m_v1",&local_88.m_v1);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"m_v2",&local_88.m_v2);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"height",local_res18);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"layer",local_res10,0);
+  ReadPathSpec(pLog,&local_58);
+  spaceHandle = GetSpace(local_res8[0]);
+  CheckTriangleFit(spaceHandle,&local_88,local_res18[0],local_res10[0],&local_58,
                    (TriangleFitResults *)0x0);
   return true;
 }
@@ -5676,7 +5673,7 @@ bool __cdecl bfx::ReplayCheckTriangleFit1(ReplayLogIn *param_1)
 
 // 142A76E40  ReplayCheckTriangleFit2  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:1993)
 
-bool __cdecl bfx::ReplayCheckTriangleFit2(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayCheckTriangleFit2(ReplayLogIn *pLog)
 
 {
   float local_res8 [8];
@@ -5696,14 +5693,14 @@ bool __cdecl bfx::ReplayCheckTriangleFit2(ReplayLogIn *param_1)
   local_88.m_usePathSharingPenalty = false;
   PenaltyTable::PenaltyTable(&local_88.m_penaltyTable);
   local_88.m_snapMode = SNAP_CLOSEST;
-  ReadAreaHandle(param_1,&local_98);
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"Triangle");
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"m_v0",&local_38);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"m_v1",&local_38.m_v1);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"m_v2",&local_38.m_v2);
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"height",local_res8);
-  ReadPathSpec(param_1,&local_88);
+  ReadAreaHandle(pLog,&local_98);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"Triangle");
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"m_v0",&local_38);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"m_v1",&local_38.m_v1);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"m_v2",&local_38.m_v2);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"height",local_res8);
+  ReadPathSpec(pLog,&local_88);
   CheckTriangleFit(&local_98,&local_38,local_res8[0],&local_88,(TriangleFitResults *)0x0);
   AreaHandle::~AreaHandle(&local_98);
   return true;
@@ -5714,7 +5711,7 @@ bool __cdecl bfx::ReplayCheckTriangleFit2(ReplayLogIn *param_1)
 
 bool __thiscall
 bfx::ArrayMap<bfx::Handle<bfx::LinkBase>_>::find
-          (ArrayMap<bfx::Handle<bfx::LinkBase>_> *this,uint param_1,Handle<bfx::LinkBase> *param_2)
+          (ArrayMap<bfx::Handle<bfx::LinkBase>_> *this,uint key,Handle<bfx::LinkBase> *valOut)
 
 {
   Handle<bfx::LinkBase> *pHVar1;
@@ -5729,14 +5726,14 @@ bfx::ArrayMap<bfx::Handle<bfx::LinkBase>_>::find
   if (0 < iVar2) {
     pPVar4 = (this->m_array).m_data;
     do {
-      if (pPVar4[iVar6].m_first == param_1) {
+      if (pPVar4[iVar6].m_first == key) {
         pHVar1 = &pPVar4[iVar6].m_second;
-        if (pHVar1 != param_2) {
-          if (param_2->m_pProxy != (HandleProxy *)0x0) {
-            HandleProxy::DisconnectFromHandle(param_2->m_pProxy);
+        if (pHVar1 != valOut) {
+          if (valOut->m_pProxy != (HandleProxy *)0x0) {
+            HandleProxy::DisconnectFromHandle(valOut->m_pProxy);
           }
           pHVar5 = pHVar1->m_pProxy;
-          param_2->m_pProxy = pHVar5;
+          valOut->m_pProxy = pHVar5;
           if (pHVar5 != (HandleProxy *)0x0) {
             uVar3 = *(uint *)&pHVar5->m_refCount;
             *(uint *)&pHVar5->m_refCount = (uVar3 + 1 ^ uVar3) & 0xffffff ^ uVar3;
@@ -5755,8 +5752,8 @@ bfx::ArrayMap<bfx::Handle<bfx::LinkBase>_>::find
 
 bool __thiscall
 bfx::ArrayMap<bfx::Handle<bfx::ObstacleImpl>_>::find
-          (ArrayMap<bfx::Handle<bfx::ObstacleImpl>_> *this,uint param_1,
-          Handle<bfx::ObstacleImpl> *param_2)
+          (ArrayMap<bfx::Handle<bfx::ObstacleImpl>_> *this,uint key,
+          Handle<bfx::ObstacleImpl> *valOut)
 
 {
   Handle<bfx::ObstacleImpl> *pHVar1;
@@ -5771,14 +5768,14 @@ bfx::ArrayMap<bfx::Handle<bfx::ObstacleImpl>_>::find
   if (0 < iVar2) {
     pPVar4 = (this->m_array).m_data;
     do {
-      if (pPVar4[iVar6].m_first == param_1) {
+      if (pPVar4[iVar6].m_first == key) {
         pHVar1 = &pPVar4[iVar6].m_second;
-        if (pHVar1 != param_2) {
-          if (param_2->m_pProxy != (HandleProxy *)0x0) {
-            HandleProxy::DisconnectFromHandle(param_2->m_pProxy);
+        if (pHVar1 != valOut) {
+          if (valOut->m_pProxy != (HandleProxy *)0x0) {
+            HandleProxy::DisconnectFromHandle(valOut->m_pProxy);
           }
           pHVar5 = pHVar1->m_pProxy;
-          param_2->m_pProxy = pHVar5;
+          valOut->m_pProxy = pHVar5;
           if (pHVar5 != (HandleProxy *)0x0) {
             uVar3 = *(uint *)&pHVar5->m_refCount;
             *(uint *)&pHVar5->m_refCount = (uVar3 + 1 ^ uVar3) & 0xffffff ^ uVar3;
@@ -5797,7 +5794,7 @@ bfx::ArrayMap<bfx::Handle<bfx::ObstacleImpl>_>::find
 
 bool __thiscall
 bfx::ArrayMap<bfx::PolylinePathRCPtr>::find
-          (ArrayMap<bfx::PolylinePathRCPtr> *this,uint param_1,PolylinePathRCPtr *param_2)
+          (ArrayMap<bfx::PolylinePathRCPtr> *this,uint key,PolylinePathRCPtr *valOut)
 
 {
   int iVar1;
@@ -5809,8 +5806,8 @@ bfx::ArrayMap<bfx::PolylinePathRCPtr>::find
   if (0 < iVar1) {
     pPVar2 = (this->m_array).m_data;
     do {
-      if (pPVar2[iVar3].m_first == param_1) {
-        PolylinePathRCPtr::operator=(param_2,&pPVar2[iVar3].m_second);
+      if (pPVar2[iVar3].m_first == key) {
+        PolylinePathRCPtr::operator=(valOut,&pPVar2[iVar3].m_second);
         return true;
       }
       iVar3 = iVar3 + 1;
@@ -5825,11 +5822,11 @@ bfx::ArrayMap<bfx::PolylinePathRCPtr>::find
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-bool __cdecl bfx::ReplayCheckVolumeFit1(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayCheckVolumeFit1(ReplayLogIn *pLog)
 
 {
   MemoryManager *this;
-  SpaceHandle *pSVar1;
+  SpaceHandle *spaceHandle;
   uint local_res8 [2];
   uint local_res10 [2];
   Array<bfx::BoundaryPlane> local_98;
@@ -5849,16 +5846,16 @@ bool __cdecl bfx::ReplayCheckVolumeFit1(ReplayLogIn *param_1)
   local_78.m_linkUsageFlags = 0xffffffff;
   PenaltyTable::PenaltyTable(&local_78.m_penaltyTable);
   local_78.m_snapMode = SNAP_CLOSEST;
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",local_res8,0);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",local_res8,0);
   local_98.m_flags = (uint)(byte)(undefined1)MEM_BFXPLANNER;
   local_98.m_data = (BoundaryPlane *)0x0;
   local_98.m_size = 0;
   local_98.m_cap = 0;
-  ReadQueryVolume(param_1,&local_28,&local_98);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"layer",local_res10,0);
-  ReadPathSpec(param_1,&local_78);
-  pSVar1 = GetSpace(local_res8[0]);
-  CheckVolumeFit(pSVar1,&local_28,local_res10[0],&local_78,(VolumeFitResults *)0x0);
+  ReadQueryVolume(pLog,&local_28,&local_98);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"layer",local_res10,0);
+  ReadPathSpec(pLog,&local_78);
+  spaceHandle = GetSpace(local_res8[0]);
+  CheckVolumeFit(spaceHandle,&local_28,local_res10[0],&local_78,(VolumeFitResults *)0x0);
   if ((local_98.m_data != (BoundaryPlane *)0x0) && ((local_98.m_flags >> 8 & 1) == 0)) {
     this = g_pCurInstance->m_pMemoryManager;
     if (this->m_debugFlags == 0) {
@@ -5877,7 +5874,7 @@ bool __cdecl bfx::ReplayCheckVolumeFit1(ReplayLogIn *param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-bool __cdecl bfx::ReplayCheckVolumeFit2(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayCheckVolumeFit2(ReplayLogIn *pLog)
 
 {
   MemoryManager *this;
@@ -5900,13 +5897,13 @@ bool __cdecl bfx::ReplayCheckVolumeFit2(ReplayLogIn *param_1)
   local_78.m_usePathSharingPenalty = false;
   PenaltyTable::PenaltyTable(&local_78.m_penaltyTable);
   local_78.m_snapMode = SNAP_CLOSEST;
-  ReadAreaHandle(param_1,&local_90);
+  ReadAreaHandle(pLog,&local_90);
   local_a8.m_flags = (uint)(byte)(undefined1)MEM_BFXPLANNER;
   local_a8.m_data = (BoundaryPlane *)0x0;
   local_a8.m_size = 0;
   local_a8.m_cap = 0;
-  ReadQueryVolume(param_1,&local_28,&local_a8);
-  ReadPathSpec(param_1,&local_78);
+  ReadQueryVolume(pLog,&local_28,&local_a8);
+  ReadPathSpec(pLog,&local_78);
   CheckVolumeFit(&local_90,&local_28,&local_78,(VolumeFitResults *)0x0);
   if ((local_a8.m_data != (BoundaryPlane *)0x0) && ((local_a8.m_flags >> 8 & 1) == 0)) {
     this = g_pCurInstance->m_pMemoryManager;
@@ -5924,7 +5921,7 @@ bool __cdecl bfx::ReplayCheckVolumeFit2(ReplayLogIn *param_1)
 
 // 142A7B9A0  ReplayGetClosestArea  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2046)
 
-bool __cdecl bfx::ReplayGetClosestArea(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayGetClosestArea(ReplayLogIn *pLog)
 
 {
   SpaceHandle *pSVar1;
@@ -5945,10 +5942,10 @@ bool __cdecl bfx::ReplayGetClosestArea(ReplayLogIn *param_1)
   local_58.m_usePathSharingPenalty = false;
   PenaltyTable::PenaltyTable(&local_58.m_penaltyTable);
   local_58.m_snapMode = SNAP_CLOSEST;
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",local_res8,0);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"pos",&local_78);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"PlanLayer",local_res10,0);
-  ReadPathSpec(param_1,&local_58);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",local_res8,0);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&local_78);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"PlanLayer",local_res10,0);
+  ReadPathSpec(pLog,&local_58);
   pSVar1 = GetSpace(local_res8[0]);
   GetClosestArea(&local_68,pSVar1,&local_78,local_res10[0],&local_58);
   AreaHandle::~AreaHandle(&local_68);
@@ -5958,7 +5955,7 @@ bool __cdecl bfx::ReplayGetClosestArea(ReplayLogIn *param_1)
 
 // 142A7BCD0  ReplayGetClosestLink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2065)
 
-bool __cdecl bfx::ReplayGetClosestLink(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayGetClosestLink(ReplayLogIn *pLog)
 
 {
   SpaceHandle *pSVar1;
@@ -5979,10 +5976,10 @@ bool __cdecl bfx::ReplayGetClosestLink(ReplayLogIn *param_1)
   local_58.m_usePathSharingPenalty = false;
   PenaltyTable::PenaltyTable(&local_58.m_penaltyTable);
   local_58.m_snapMode = SNAP_CLOSEST;
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",local_res8,0);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"pos",&local_78);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"PlanLayer",local_res10,0);
-  ReadPathSpec(param_1,&local_58);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",local_res8,0);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&local_78);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"PlanLayer",local_res10,0);
+  ReadPathSpec(pLog,&local_58);
   pSVar1 = GetSpace(local_res8[0]);
   GetClosestLink(&local_68,pSVar1,&local_78,local_res10[0],&local_58);
   LinkHandle::~LinkHandle(&local_68);
@@ -5996,15 +5993,15 @@ bool __cdecl bfx::ReplayGetClosestLink(ReplayLogIn *param_1)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-bool __cdecl bfx::ReplayGetClosestLinks(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayGetClosestLinks(ReplayLogIn *pLog)
 
 {
   MemoryManager *this;
   int iVar1;
-  LinkHandle *pLVar2;
-  SpaceHandle *pSVar3;
-  int iVar4;
-  int iVar5;
+  LinkHandle *linksOutArray;
+  SpaceHandle *spaceHandle;
+  int iVar2;
+  int iVar3;
   int local_res8 [2];
   uint local_res10 [2];
   float local_res18 [2];
@@ -6014,7 +6011,7 @@ bool __cdecl bfx::ReplayGetClosestLinks(ReplayLogIn *param_1)
   
   local_78.m_obstacleBlockageFlags = 0xffffffff;
   local_78.m_areaUsageFlags = 0xffffffff;
-  iVar5 = 0;
+  iVar3 = 0;
   local_78.m_areaPenaltyFlags = 0xffffffff;
   local_78.m_linkUsageFlags = 0xffffffff;
   local_78.m_obstacleMode = BLOCKED_IF_ANY_MATCH;
@@ -6024,46 +6021,48 @@ bool __cdecl bfx::ReplayGetClosestLinks(ReplayLogIn *param_1)
   local_78.m_usePathSharingPenalty = false;
   PenaltyTable::PenaltyTable(&local_78.m_penaltyTable);
   local_78.m_snapMode = SNAP_CLOSEST;
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",local_res10,0);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"pos",&local_88);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"PlanLayer",local_res20,0);
-  ReadPathSpec(param_1,&local_78);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"radius",local_res18);
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"maxNumLinks",local_res8);
-  pLVar2 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)local_res8[0] << 4,MEM_BFXPLANNER);
-  iVar4 = 0;
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",local_res10,0);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&local_88);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"PlanLayer",local_res20,0);
+  ReadPathSpec(pLog,&local_78);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"radius",local_res18);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"maxNumLinks",local_res8);
+  linksOutArray =
+       MemoryManager::MallocWrapper
+                 (g_pCurInstance->m_pMemoryManager,(longlong)local_res8[0] << 4,MEM_BFXPLANNER);
+  iVar2 = 0;
   iVar1 = local_res8[0];
   if (0 < local_res8[0]) {
     do {
-      if (pLVar2 + iVar4 != (LinkHandle *)0x0) {
-        LinkHandle::LinkHandle(pLVar2 + iVar4);
+      if (linksOutArray + iVar2 != (LinkHandle *)0x0) {
+        LinkHandle::LinkHandle(linksOutArray + iVar2);
         iVar1 = local_res8[0];
       }
-      iVar4 = iVar4 + 1;
-    } while (iVar4 < iVar1);
+      iVar2 = iVar2 + 1;
+    } while (iVar2 < iVar1);
   }
-  pSVar3 = GetSpace(local_res10[0]);
-  GetClosestLinks(pSVar3,&local_88,local_res20[0],&local_78,local_res18[0],local_res8[0],pLVar2);
+  spaceHandle = GetSpace(local_res10[0]);
+  GetClosestLinks(spaceHandle,&local_88,local_res20[0],&local_78,local_res18[0],local_res8[0],
+                  linksOutArray);
   if (0 < local_res8[0]) {
     do {
-      LinkHandle::~LinkHandle(pLVar2 + iVar5);
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < local_res8[0]);
+      LinkHandle::~LinkHandle(linksOutArray + iVar3);
+      iVar3 = iVar3 + 1;
+    } while (iVar3 < local_res8[0]);
   }
   this = g_pCurInstance->m_pMemoryManager;
   if (this->m_debugFlags == 0) {
     (**(code **)((longlong)*this->m_pCustomAllocator + 0x10))();
     return true;
   }
-  MemoryManager::Free(this,pLVar2);
+  MemoryManager::Free(this,linksOutArray);
   return true;
 }
 
 
 // 142A70EC0  GetDynamicAreaFromIndex  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2118)
 
-Area * __cdecl bfx::GetDynamicAreaFromIndex(Area *param_1,int param_2)
+Area * __cdecl bfx::GetDynamicAreaFromIndex(Area *pBaseArea,int index)
 
 {
   int *piVar1;
@@ -6071,11 +6070,11 @@ Area * __cdecl bfx::GetDynamicAreaFromIndex(Area *param_1,int param_2)
   Area *pAVar3;
   
   iVar2 = 0;
-  piVar1 = (int *)(param_1->m_dynAreaData).m_data;
+  piVar1 = (int *)(pBaseArea->m_dynAreaData).m_data;
   pAVar3 = (Area *)(piVar1 + 7);
   if ((piVar1 != (int *)0x0) && (*piVar1 != 0)) {
     do {
-      if (iVar2 == param_2) {
+      if (iVar2 == index) {
         return pAVar3;
       }
       iVar2 = iVar2 + 1;
@@ -6089,14 +6088,14 @@ Area * __cdecl bfx::GetDynamicAreaFromIndex(Area *param_1,int param_2)
 
 // 142A755E0  ReadArea  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2138)
 
-Area * __cdecl bfx::ReadArea(ReplayLogIn *param_1,Planner *param_2,bool param_3)
+Area * __cdecl bfx::ReadArea(ReplayLogIn *pLog,Planner *pPlanner,bool considerHiddenStaticAreas)
 
 {
   int *piVar1;
   NavGraph *this;
-  Area *pAVar2;
+  Area *pBaseArea;
+  int iVar2;
   int iVar3;
-  int iVar4;
   NavLayer *this_00;
   char local_res8 [8];
   char local_res20 [8];
@@ -6105,92 +6104,93 @@ Area * __cdecl bfx::ReadArea(ReplayLogIn *param_1,Planner *param_2,bool param_3)
   int local_10;
   int local_c;
   
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"Area");
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"PlanLayer",&local_18,0);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"GraphIndex",&local_14,0);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"Area");
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"PlanLayer",&local_18,0);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"GraphIndex",&local_14,0);
   if (local_18 < 0x20) {
-    this_00 = param_2->m_layers[local_18];
+    this_00 = pPlanner->m_layers[local_18];
   }
   else {
     this_00 = (NavLayer *)0x0;
   }
   this = NavLayer::GetNavGraph(this_00,local_14);
-  (**(code **)((longlong)*param_1 + 0x38))(param_1,"IsAllocated",local_res8);
+  (**(code **)((longlong)*pLog + 0x38))(pLog,"IsAllocated",local_res8);
   if (local_res8[0] == '\0') {
-    (**(code **)((longlong)*param_1 + 0x48))(param_1,"StaticAreaOffset",&local_10);
-    pAVar2 = NavGraph::GetAreaFromOffset(this,local_10);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"StaticAreaOffset",&local_10);
+    pBaseArea = NavGraph::GetAreaFromOffset(this,local_10);
   }
   else {
-    (**(code **)((longlong)*param_1 + 0x48))(param_1,"IndexOfAllocatedArea");
-    pAVar2 = NavGraph::GetIthAllocatedArea(this,local_10);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"IndexOfAllocatedArea");
+    pBaseArea = NavGraph::GetIthAllocatedArea(this,local_10);
   }
-  (**(code **)((longlong)*param_1 + 0x38))(param_1,"IsDynamic",local_res20);
+  (**(code **)((longlong)*pLog + 0x38))(pLog,"IsDynamic",local_res20);
   if (local_res20[0] == '\0') {
-    if (((param_3) || (piVar1 = (int *)(pAVar2->m_dynAreaData).m_data, piVar1 == (int *)0x0)) ||
-       (*piVar1 == 0)) goto LAB_142a7577d;
-    iVar4 = 0;
-    pAVar2 = (Area *)(piVar1 + 7);
+    if (((considerHiddenStaticAreas) ||
+        (piVar1 = (int *)(pBaseArea->m_dynAreaData).m_data, piVar1 == (int *)0x0)) || (*piVar1 == 0)
+       ) goto LAB_142a7577d;
+    iVar3 = 0;
+    pBaseArea = (Area *)(piVar1 + 7);
     do {
-      if (iVar4 == 0) goto LAB_142a7577d;
-      iVar4 = iVar4 + 1;
-      pAVar2 = (Area *)((longlong)&pAVar2->m_pSearchParent +
-                       (ulonglong)(((pAVar2->m_flags).m_flags1 & 0x7f) * 0x20 + 0x48));
-    } while (iVar4 != *piVar1);
+      if (iVar3 == 0) goto LAB_142a7577d;
+      iVar3 = iVar3 + 1;
+      pBaseArea = (Area *)((longlong)&pBaseArea->m_pSearchParent +
+                          (ulonglong)(((pBaseArea->m_flags).m_flags1 & 0x7f) * 0x20 + 0x48));
+    } while (iVar3 != *piVar1);
   }
   else {
-    (**(code **)((longlong)*param_1 + 0x60))(param_1,"DynamicAreaIndex",&local_c);
-    piVar1 = (int *)(pAVar2->m_dynAreaData).m_data;
-    if ((piVar1 == (int *)0x0) || (iVar4 = *piVar1, iVar4 < 1)) goto LAB_142a7577d;
-    if (local_c < iVar4) {
-      pAVar2 = GetDynamicAreaFromIndex(pAVar2,local_c);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"DynamicAreaIndex",&local_c);
+    piVar1 = (int *)(pBaseArea->m_dynAreaData).m_data;
+    if ((piVar1 == (int *)0x0) || (iVar3 = *piVar1, iVar3 < 1)) goto LAB_142a7577d;
+    if (local_c < iVar3) {
+      pBaseArea = GetDynamicAreaFromIndex(pBaseArea,local_c);
       goto LAB_142a7577d;
     }
-    iVar3 = 0;
-    pAVar2 = (Area *)(piVar1 + 7);
-    if (iVar4 != 0) {
+    iVar2 = 0;
+    pBaseArea = (Area *)(piVar1 + 7);
+    if (iVar3 != 0) {
       do {
-        if (iVar3 == 0) goto LAB_142a7577d;
-        iVar3 = iVar3 + 1;
-        pAVar2 = (Area *)((longlong)&pAVar2->m_pSearchParent +
-                         (ulonglong)(((pAVar2->m_flags).m_flags1 & 0x7f) * 0x20 + 0x48));
-      } while (iVar3 != iVar4);
+        if (iVar2 == 0) goto LAB_142a7577d;
+        iVar2 = iVar2 + 1;
+        pBaseArea = (Area *)((longlong)&pBaseArea->m_pSearchParent +
+                            (ulonglong)(((pBaseArea->m_flags).m_flags1 & 0x7f) * 0x20 + 0x48));
+      } while (iVar2 != iVar3);
     }
   }
-  pAVar2 = (Area *)0x0;
+  pBaseArea = (Area *)0x0;
 LAB_142a7577d:
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
-  return pAVar2;
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
+  return pBaseArea;
 }
 
 
 // 142A75810  ReadAreaHandle  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2213)
 // global g_invalidAreaHandle 1564a41d8 HighGlobal AreaHandle * (8)
 
-void __cdecl bfx::ReadAreaHandle(ReplayLogIn *param_1,AreaHandle *param_2)
+void __cdecl bfx::ReadAreaHandle(ReplayLogIn *pLog,AreaHandle *areaHandle)
 
 {
-  SpaceHandle *pSVar1;
-  Space *pSVar2;
-  Area *pAVar3;
+  SpaceHandle *rhs;
+  Space *pSpace;
+  Area *pArea;
   char local_res8 [16];
   uint local_res18 [2];
   SpaceHandle local_res20;
   
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"AreaHandle");
-  (**(code **)((longlong)*param_1 + 0x38))(param_1,"IsValid",local_res8);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"AreaHandle");
+  (**(code **)((longlong)*pLog + 0x38))(pLog,"IsValid",local_res8);
   if (local_res8[0] == '\0') {
-    AreaHandle::operator=(param_2,g_invalidAreaHandle);
+    AreaHandle::operator=(areaHandle,g_invalidAreaHandle);
   }
   else {
-    (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",local_res18,0);
-    pSVar1 = GetSpace(local_res18[0]);
-    SpaceHandle::SpaceHandle(&local_res20,pSVar1);
-    pSVar2 = GetSpace(&local_res20);
-    pAVar3 = ReadArea(param_1,(Planner *)(pSVar2->m_components).m_data[1],false);
-    SetAreaHandle(param_2,pSVar2,pAVar3);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",local_res18,0);
+    rhs = GetSpace(local_res18[0]);
+    SpaceHandle::SpaceHandle(&local_res20,rhs);
+    pSpace = GetSpace(&local_res20);
+    pArea = ReadArea(pLog,(Planner *)(pSpace->m_components).m_data[1],false);
+    SetAreaHandle(areaHandle,pSpace,pArea);
     SpaceHandle::~SpaceHandle(&local_res20);
   }
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
   return;
 }
 
@@ -6200,41 +6200,41 @@ void __cdecl bfx::ReadAreaHandle(ReplayLogIn *param_1,AreaHandle *param_2)
 // global MEM_REPLAY 1564a4090 HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-AreaHandle * __cdecl bfx::ReadAreaHandleArray(ReplayLogIn *param_1,int *param_2)
+AreaHandle * __cdecl bfx::ReadAreaHandleArray(ReplayLogIn *pLog,int *numAreas)
 
 {
   AreaHandle *pAVar1;
   int iVar2;
   int iVar3;
   
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"AreaHandleArray");
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"numAreas",param_2);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"AreaHandleArray");
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"numAreas",numAreas);
   pAVar1 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)*param_2 << 4,MEM_REPLAY);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)*numAreas << 4,MEM_REPLAY);
   iVar3 = 0;
   iVar2 = 0;
-  if (0 < *param_2) {
+  if (0 < *numAreas) {
     do {
       if (pAVar1 + iVar2 != (AreaHandle *)0x0) {
         AreaHandle::AreaHandle(pAVar1 + iVar2);
       }
       iVar2 = iVar2 + 1;
-    } while (iVar2 < *param_2);
-    if (0 < *param_2) {
+    } while (iVar2 < *numAreas);
+    if (0 < *numAreas) {
       do {
-        ReadAreaHandle(param_1,pAVar1 + iVar3);
+        ReadAreaHandle(pLog,pAVar1 + iVar3);
         iVar3 = iVar3 + 1;
-      } while (iVar3 < *param_2);
+      } while (iVar3 < *numAreas);
     }
   }
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
   return pAVar1;
 }
 
 
 // 142A7C000  ReplayGetClosestReachableArea  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2262)
 
-bool __cdecl bfx::ReplayGetClosestReachableArea(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayGetClosestReachableArea(ReplayLogIn *pLog)
 
 {
   Vector3 local_88;
@@ -6254,9 +6254,9 @@ bool __cdecl bfx::ReplayGetClosestReachableArea(ReplayLogIn *param_1)
   local_58.m_usePathSharingPenalty = false;
   PenaltyTable::PenaltyTable(&local_58.m_penaltyTable);
   local_58.m_snapMode = SNAP_CLOSEST;
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"pos",&local_88);
-  ReadAreaHandle(param_1,&local_78);
-  ReadPathSpec(param_1,&local_58);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&local_88);
+  ReadAreaHandle(pLog,&local_78);
+  ReadPathSpec(pLog,&local_58);
   GetClosestReachableArea(&local_68,&local_88,&local_78,&local_58);
   AreaHandle::~AreaHandle(&local_68);
   AreaHandle::~AreaHandle(&local_78);
@@ -6266,15 +6266,15 @@ bool __cdecl bfx::ReplayGetClosestReachableArea(ReplayLogIn *param_1)
 
 // 142A766F0  ReplayAreaHandle_SetStaticPenaltyMult  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2278)
 
-bool __cdecl bfx::ReplayAreaHandle_SetStaticPenaltyMult(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayAreaHandle_SetStaticPenaltyMult(ReplayLogIn *pLog)
 
 {
   float local_res8 [8];
   AreaHandle local_18;
   
   AreaHandle::AreaHandle(&local_18);
-  ReadAreaHandle(param_1,&local_18);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"penalty",local_res8);
+  ReadAreaHandle(pLog,&local_18);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"penalty",local_res8);
   AreaHandle::SetStaticPenaltyMult(&local_18,local_res8[0]);
   AreaHandle::~AreaHandle(&local_18);
   return true;
@@ -6283,7 +6283,7 @@ bool __cdecl bfx::ReplayAreaHandle_SetStaticPenaltyMult(ReplayLogIn *param_1)
 
 // 142A7C490  ReplayIsAreaReachableFromArea  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2292)
 
-bool __cdecl bfx::ReplayIsAreaReachableFromArea(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayIsAreaReachableFromArea(ReplayLogIn *pLog)
 
 {
   AreaHandle local_78;
@@ -6303,9 +6303,9 @@ bool __cdecl bfx::ReplayIsAreaReachableFromArea(ReplayLogIn *param_1)
   local_58.m_usePathSharingPenalty = false;
   PenaltyTable::PenaltyTable(&local_58.m_penaltyTable);
   local_58.m_snapMode = SNAP_CLOSEST;
-  ReadAreaHandle(param_1,&local_68);
-  ReadAreaHandle(param_1,&local_78);
-  ReadPathSpec(param_1,&local_58);
+  ReadAreaHandle(pLog,&local_68);
+  ReadAreaHandle(pLog,&local_78);
+  ReadPathSpec(pLog,&local_58);
   IsAreaReachableFromArea(&local_68,&local_78,&local_58);
   AreaHandle::~AreaHandle(&local_78);
   AreaHandle::~AreaHandle(&local_68);
@@ -6315,10 +6315,10 @@ bool __cdecl bfx::ReplayIsAreaReachableFromArea(ReplayLogIn *param_1)
 
 // 142A7C590  ReplayIsStraightLineReachable1  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2308)
 
-bool __cdecl bfx::ReplayIsStraightLineReachable1(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayIsStraightLineReachable1(ReplayLogIn *pLog)
 
 {
-  SpaceHandle *pSVar1;
+  SpaceHandle *spaceHandle;
   uint local_res8 [2];
   uint local_res10 [6];
   Vector3 local_78;
@@ -6336,20 +6336,20 @@ bool __cdecl bfx::ReplayIsStraightLineReachable1(ReplayLogIn *param_1)
   local_58.m_usePathSharingPenalty = false;
   PenaltyTable::PenaltyTable(&local_58.m_penaltyTable);
   local_58.m_snapMode = SNAP_CLOSEST;
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",local_res8,0);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"startPos",&local_68);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"endPos",&local_78);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"PlanLayer",local_res10,0);
-  ReadPathSpec(param_1,&local_58);
-  pSVar1 = GetSpace(local_res8[0]);
-  IsStraightLineReachable(pSVar1,&local_68,&local_78,local_res10[0],&local_58);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",local_res8,0);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"startPos",&local_68);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"endPos",&local_78);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"PlanLayer",local_res10,0);
+  ReadPathSpec(pLog,&local_58);
+  spaceHandle = GetSpace(local_res8[0]);
+  IsStraightLineReachable(spaceHandle,&local_68,&local_78,local_res10[0],&local_58);
   return true;
 }
 
 
 // 142A7C6D0  ReplayIsStraightLineReachable2  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2328)
 
-bool __cdecl bfx::ReplayIsStraightLineReachable2(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayIsStraightLineReachable2(ReplayLogIn *pLog)
 
 {
   AreaHandle local_98;
@@ -6371,11 +6371,11 @@ bool __cdecl bfx::ReplayIsStraightLineReachable2(ReplayLogIn *param_1)
   local_58.m_usePathSharingPenalty = false;
   PenaltyTable::PenaltyTable(&local_58.m_penaltyTable);
   local_58.m_snapMode = SNAP_CLOSEST;
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"startPos",&local_68);
-  ReadAreaHandle(param_1,&local_88);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"endPos",&local_78);
-  ReadAreaHandle(param_1,&local_98);
-  ReadPathSpec(param_1,&local_58);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"startPos",&local_68);
+  ReadAreaHandle(pLog,&local_88);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"endPos",&local_78);
+  ReadAreaHandle(pLog,&local_98);
+  ReadPathSpec(pLog,&local_58);
   IsStraightLineReachable(&local_68,&local_88,&local_78,&local_98,&local_58);
   AreaHandle::~AreaHandle(&local_98);
   AreaHandle::~AreaHandle(&local_88);
@@ -6389,15 +6389,15 @@ bool __cdecl bfx::ReplayIsStraightLineReachable2(ReplayLogIn *param_1)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-bool __cdecl bfx::ReplayGetClosestAreas(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayGetClosestAreas(ReplayLogIn *pLog)
 
 {
   MemoryManager *this;
   int iVar1;
-  AreaHandle *pAVar2;
-  SpaceHandle *pSVar3;
-  int iVar4;
-  int iVar5;
+  AreaHandle *areasOutArray;
+  SpaceHandle *spaceHandle;
+  int iVar2;
+  int iVar3;
   int local_res8 [2];
   uint local_res10 [2];
   float local_res18 [2];
@@ -6407,7 +6407,7 @@ bool __cdecl bfx::ReplayGetClosestAreas(ReplayLogIn *param_1)
   
   local_78.m_obstacleBlockageFlags = 0xffffffff;
   local_78.m_areaUsageFlags = 0xffffffff;
-  iVar5 = 0;
+  iVar3 = 0;
   local_78.m_areaPenaltyFlags = 0xffffffff;
   local_78.m_linkUsageFlags = 0xffffffff;
   local_78.m_obstacleMode = BLOCKED_IF_ANY_MATCH;
@@ -6417,39 +6417,41 @@ bool __cdecl bfx::ReplayGetClosestAreas(ReplayLogIn *param_1)
   local_78.m_usePathSharingPenalty = false;
   PenaltyTable::PenaltyTable(&local_78.m_penaltyTable);
   local_78.m_snapMode = SNAP_CLOSEST;
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",local_res10,0);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"pos",&local_88);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"PlanLayer",local_res20,0);
-  ReadPathSpec(param_1,&local_78);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"radius",local_res18);
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"maxNumAreas",local_res8);
-  pAVar2 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)local_res8[0] << 4,MEM_BFXPLANNER);
-  iVar4 = 0;
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",local_res10,0);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&local_88);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"PlanLayer",local_res20,0);
+  ReadPathSpec(pLog,&local_78);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"radius",local_res18);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"maxNumAreas",local_res8);
+  areasOutArray =
+       MemoryManager::MallocWrapper
+                 (g_pCurInstance->m_pMemoryManager,(longlong)local_res8[0] << 4,MEM_BFXPLANNER);
+  iVar2 = 0;
   iVar1 = local_res8[0];
   if (0 < local_res8[0]) {
     do {
-      if (pAVar2 + iVar4 != (AreaHandle *)0x0) {
-        AreaHandle::AreaHandle(pAVar2 + iVar4);
+      if (areasOutArray + iVar2 != (AreaHandle *)0x0) {
+        AreaHandle::AreaHandle(areasOutArray + iVar2);
         iVar1 = local_res8[0];
       }
-      iVar4 = iVar4 + 1;
-    } while (iVar4 < iVar1);
+      iVar2 = iVar2 + 1;
+    } while (iVar2 < iVar1);
   }
-  pSVar3 = GetSpace(local_res10[0]);
-  GetClosestAreas(pSVar3,&local_88,local_res20[0],&local_78,local_res18[0],local_res8[0],pAVar2);
+  spaceHandle = GetSpace(local_res10[0]);
+  GetClosestAreas(spaceHandle,&local_88,local_res20[0],&local_78,local_res18[0],local_res8[0],
+                  areasOutArray);
   if (0 < local_res8[0]) {
     do {
-      AreaHandle::~AreaHandle(pAVar2 + iVar5);
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < local_res8[0]);
+      AreaHandle::~AreaHandle(areasOutArray + iVar3);
+      iVar3 = iVar3 + 1;
+    } while (iVar3 < local_res8[0]);
   }
   this = g_pCurInstance->m_pMemoryManager;
   if (this->m_debugFlags == 0) {
     (**(code **)((longlong)*this->m_pCustomAllocator + 0x10))();
     return true;
   }
-  MemoryManager::Free(this,pAVar2);
+  MemoryManager::Free(this,areasOutArray);
   return true;
 }
 
@@ -6460,14 +6462,14 @@ bool __cdecl bfx::ReplayGetClosestAreas(ReplayLogIn *param_1)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-bool __cdecl bfx::ReplayGetClosestReachableAreas(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayGetClosestReachableAreas(ReplayLogIn *pLog)
 
 {
   MemoryManager *this;
+  int maxNumAreas;
+  AreaHandle *areasOutArray;
   int iVar1;
-  AreaHandle *pAVar2;
-  int iVar3;
-  int iVar4;
+  int iVar2;
   int local_res8 [2];
   float local_res10 [2];
   Vector3 local_88;
@@ -6475,7 +6477,7 @@ bool __cdecl bfx::ReplayGetClosestReachableAreas(ReplayLogIn *param_1)
   PathSpec local_68;
   
   AreaHandle::AreaHandle(&local_78);
-  iVar4 = 0;
+  iVar2 = 0;
   local_68.m_obstacleBlockageFlags = 0xffffffff;
   local_68.m_areaUsageFlags = 0xffffffff;
   local_68.m_obstacleMode = BLOCKED_IF_ANY_MATCH;
@@ -6487,37 +6489,38 @@ bool __cdecl bfx::ReplayGetClosestReachableAreas(ReplayLogIn *param_1)
   local_68.m_usePathSharingPenalty = false;
   PenaltyTable::PenaltyTable(&local_68.m_penaltyTable);
   local_68.m_snapMode = SNAP_CLOSEST;
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"pos",&local_88);
-  ReadAreaHandle(param_1,&local_78);
-  ReadPathSpec(param_1,&local_68);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"radius",local_res10);
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"maxNumAreas",local_res8);
-  pAVar2 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)local_res8[0] << 4,MEM_BFXPLANNER);
-  iVar3 = 0;
-  iVar1 = local_res8[0];
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&local_88);
+  ReadAreaHandle(pLog,&local_78);
+  ReadPathSpec(pLog,&local_68);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"radius",local_res10);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"maxNumAreas",local_res8);
+  areasOutArray =
+       MemoryManager::MallocWrapper
+                 (g_pCurInstance->m_pMemoryManager,(longlong)local_res8[0] << 4,MEM_BFXPLANNER);
+  iVar1 = 0;
+  maxNumAreas = local_res8[0];
   if (0 < local_res8[0]) {
     do {
-      if (pAVar2 + iVar3 != (AreaHandle *)0x0) {
-        AreaHandle::AreaHandle(pAVar2 + iVar3);
-        iVar1 = local_res8[0];
+      if (areasOutArray + iVar1 != (AreaHandle *)0x0) {
+        AreaHandle::AreaHandle(areasOutArray + iVar1);
+        maxNumAreas = local_res8[0];
       }
-      iVar3 = iVar3 + 1;
-    } while (iVar3 < iVar1);
+      iVar1 = iVar1 + 1;
+    } while (iVar1 < maxNumAreas);
   }
-  GetClosestReachableAreas(&local_88,&local_78,&local_68,local_res10[0],iVar1,pAVar2);
+  GetClosestReachableAreas(&local_88,&local_78,&local_68,local_res10[0],maxNumAreas,areasOutArray);
   if (0 < local_res8[0]) {
     do {
-      AreaHandle::~AreaHandle(pAVar2 + iVar4);
-      iVar4 = iVar4 + 1;
-    } while (iVar4 < local_res8[0]);
+      AreaHandle::~AreaHandle(areasOutArray + iVar2);
+      iVar2 = iVar2 + 1;
+    } while (iVar2 < local_res8[0]);
   }
   this = g_pCurInstance->m_pMemoryManager;
   if (this->m_debugFlags == 0) {
     (**(code **)((longlong)*this->m_pCustomAllocator + 0x10))();
   }
   else {
-    MemoryManager::Free(this,pAVar2);
+    MemoryManager::Free(this,areasOutArray);
   }
   AreaHandle::~AreaHandle(&local_78);
   return true;
@@ -6530,20 +6533,20 @@ bool __cdecl bfx::ReplayGetClosestReachableAreas(ReplayLogIn *param_1)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-bool __cdecl bfx::ReplayGetFloodFillAreas(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayGetFloodFillAreas(ReplayLogIn *pLog)
 
 {
   MemoryManager *this;
-  AreaHandle *pAVar1;
+  AreaHandle *areasOutArray;
+  int iVar1;
   int iVar2;
-  int iVar3;
-  int iVar4;
+  int maxNumAreas;
   int local_res8 [2];
   AreaHandle local_68;
   PathSpec local_58;
   
   AreaHandle::AreaHandle(&local_68);
-  iVar3 = 0;
+  iVar2 = 0;
   local_58.m_obstacleBlockageFlags = 0xffffffff;
   local_58.m_areaUsageFlags = 0xffffffff;
   local_58.m_obstacleMode = BLOCKED_IF_ANY_MATCH;
@@ -6555,35 +6558,36 @@ bool __cdecl bfx::ReplayGetFloodFillAreas(ReplayLogIn *param_1)
   local_58.m_usePathSharingPenalty = false;
   PenaltyTable::PenaltyTable(&local_58.m_penaltyTable);
   local_58.m_snapMode = SNAP_CLOSEST;
-  ReadAreaHandle(param_1,&local_68);
-  ReadPathSpec(param_1,&local_58);
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"maxNumAreas",local_res8);
-  pAVar1 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)local_res8[0] << 4,MEM_BFXPLANNER);
-  iVar2 = 0;
-  iVar4 = local_res8[0];
+  ReadAreaHandle(pLog,&local_68);
+  ReadPathSpec(pLog,&local_58);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"maxNumAreas",local_res8);
+  areasOutArray =
+       MemoryManager::MallocWrapper
+                 (g_pCurInstance->m_pMemoryManager,(longlong)local_res8[0] << 4,MEM_BFXPLANNER);
+  iVar1 = 0;
+  maxNumAreas = local_res8[0];
   if (0 < local_res8[0]) {
     do {
-      if (pAVar1 + iVar2 != (AreaHandle *)0x0) {
-        AreaHandle::AreaHandle(pAVar1 + iVar2);
-        iVar4 = local_res8[0];
+      if (areasOutArray + iVar1 != (AreaHandle *)0x0) {
+        AreaHandle::AreaHandle(areasOutArray + iVar1);
+        maxNumAreas = local_res8[0];
       }
-      iVar2 = iVar2 + 1;
-    } while (iVar2 < iVar4);
+      iVar1 = iVar1 + 1;
+    } while (iVar1 < maxNumAreas);
   }
-  GetFloodFillAreas(&local_68,&local_58,iVar4,pAVar1);
+  GetFloodFillAreas(&local_68,&local_58,maxNumAreas,areasOutArray);
   if (0 < local_res8[0]) {
     do {
-      AreaHandle::~AreaHandle(pAVar1 + iVar3);
-      iVar3 = iVar3 + 1;
-    } while (iVar3 < local_res8[0]);
+      AreaHandle::~AreaHandle(areasOutArray + iVar2);
+      iVar2 = iVar2 + 1;
+    } while (iVar2 < local_res8[0]);
   }
   this = g_pCurInstance->m_pMemoryManager;
   if (this->m_debugFlags == 0) {
     (**(code **)((longlong)*this->m_pCustomAllocator + 0x10))();
   }
   else {
-    MemoryManager::Free(this,pAVar1);
+    MemoryManager::Free(this,areasOutArray);
   }
   AreaHandle::~AreaHandle(&local_68);
   return true;
@@ -6592,13 +6596,13 @@ bool __cdecl bfx::ReplayGetFloodFillAreas(ReplayLogIn *param_1)
 
 // 142A77A20  ReplayCreatePolylinePath  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2442)
 
-bool __cdecl bfx::ReplayCreatePolylinePath(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayCreatePolylinePath(ReplayLogIn *pLog)
 
 {
   bool bVar1;
-  Vector3 *pVVar2;
-  longlong lVar3;
-  PolylinePathRCPtr PVar4;
+  Vector3 *startPos;
+  longlong lVar2;
+  PolylinePathRCPtr val;
   PathCreationOptions local_res8 [2];
   uint local_res10 [2];
   undefined4 local_res18 [2];
@@ -6624,24 +6628,24 @@ bool __cdecl bfx::ReplayCreatePolylinePath(ReplayLogIn *param_1)
   local_res8[0].m_performInitialNavProbe = true;
   local_res8[0].m_performAdditionalSmoothing = true;
   local_res8[0].m_forceFirstPosOntoNavGraph = false;
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",local_res10,0);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"pathID",local_res20,0);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"startPos",local_90);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"goalPos",local_a0);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"layer",local_res18,0);
-  ReadPathSpec(param_1,&local_78);
-  ReadPathCreationOptions(param_1,local_res8);
-  pVVar2 = (Vector3 *)GetSpace(local_res10[0]);
-  CreatePolylinePath(&local_a8,pVVar2,local_90,(uint)local_a0,
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",local_res10,0);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"pathID",local_res20,0);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"startPos",local_90);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"goalPos",local_a0);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"layer",local_res18,0);
+  ReadPathSpec(pLog,&local_78);
+  ReadPathCreationOptions(pLog,local_res8);
+  startPos = (Vector3 *)GetSpace(local_res10[0]);
+  CreatePolylinePath(&local_a8,startPos,local_90,(uint)local_a0,
                      (PathSpec *)CONCAT44(in_stack_ffffffffffffff3c,local_res18[0]),
                      (PathCreationOptions *)&local_78);
   bVar1 = IsRCPtrNULL((PolylinePathRCPtr *)&local_a8);
   if (!bVar1) {
-    lVar3 = (**(code **)((longlong)*param_1 + 200))(param_1);
-    lVar3 = *(longlong *)(*(longlong *)(*(longlong *)(lVar3 + 0x18) + 8) + 0x30);
-    PVar4.m_pProxy = PolylinePathRCPtr::PolylinePathRCPtr(local_28,(PolylinePathRCPtr *)&local_a8);
+    lVar2 = (**(code **)((longlong)*pLog + 200))(pLog);
+    lVar2 = *(longlong *)(*(longlong *)(*(longlong *)(lVar2 + 0x18) + 8) + 0x30);
+    val.m_pProxy = PolylinePathRCPtr::PolylinePathRCPtr(local_28,(PolylinePathRCPtr *)&local_a8);
     ArrayMap<bfx::PolylinePathRCPtr>::add
-              ((ArrayMap<bfx::PolylinePathRCPtr> *)(lVar3 + 0x38),local_res20[0],PVar4);
+              ((ArrayMap<bfx::PolylinePathRCPtr> *)(lVar2 + 0x38),local_res20[0],val);
   }
   PolylinePathRCPtr::~PolylinePathRCPtr((PolylinePathRCPtr *)&local_a8);
   return true;
@@ -6650,12 +6654,12 @@ bool __cdecl bfx::ReplayCreatePolylinePath(ReplayLogIn *param_1)
 
 // 142A77DC0  ReplayCreatePolylinePathWithStartArea  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2470)
 
-bool __cdecl bfx::ReplayCreatePolylinePathWithStartArea(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayCreatePolylinePathWithStartArea(ReplayLogIn *pLog)
 
 {
   bool bVar1;
   longlong lVar2;
-  PolylinePathRCPtr PVar3;
+  PolylinePathRCPtr val;
   PathCreationOptions local_res8 [2];
   uint local_res10 [2];
   AreaHandle local_res18;
@@ -6678,23 +6682,23 @@ bool __cdecl bfx::ReplayCreatePolylinePathWithStartArea(ReplayLogIn *param_1)
   local_res8[0].m_performInitialNavProbe = true;
   local_res8[0].m_performAdditionalSmoothing = true;
   local_res8[0].m_forceFirstPosOntoNavGraph = false;
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"pathID",local_res10,0);
-  ReadAreaHandle(param_1,&local_78);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"startPos",local_98 + 0x10);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"goalPos",local_98);
-  ReadPathSpec(param_1,&local_68);
-  ReadPathCreationOptions(param_1,local_res8);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"pathID",local_res10,0);
+  ReadAreaHandle(pLog,&local_78);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"startPos",local_98 + 0x10);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"goalPos",local_98);
+  ReadPathSpec(pLog,&local_68);
+  ReadPathCreationOptions(pLog,local_res8);
   CreatePolylinePath(&local_res18,(Vector3 *)&local_78,(Vector3 *)(local_98 + 0x10),
                      (PathSpec *)local_98,(PathCreationOptions *)&local_68);
   bVar1 = IsRCPtrNULL((PolylinePathRCPtr *)&local_res18);
   if (!bVar1) {
-    lVar2 = (**(code **)((longlong)*param_1 + 200))(param_1);
+    lVar2 = (**(code **)((longlong)*pLog + 200))(pLog);
     lVar2 = *(longlong *)(*(longlong *)(*(longlong *)(lVar2 + 0x18) + 8) + 0x30);
-    PVar3.m_pProxy =
-         PolylinePathRCPtr::PolylinePathRCPtr
-                   ((PolylinePathRCPtr *)&local_res18.m_pSpace,(PolylinePathRCPtr *)&local_res18);
+    val.m_pProxy = PolylinePathRCPtr::PolylinePathRCPtr
+                             ((PolylinePathRCPtr *)&local_res18.m_pSpace,
+                              (PolylinePathRCPtr *)&local_res18);
     ArrayMap<bfx::PolylinePathRCPtr>::add
-              ((ArrayMap<bfx::PolylinePathRCPtr> *)(lVar2 + 0x38),local_res10[0],PVar3);
+              ((ArrayMap<bfx::PolylinePathRCPtr> *)(lVar2 + 0x38),local_res10[0],val);
   }
   PolylinePathRCPtr::~PolylinePathRCPtr((PolylinePathRCPtr *)&local_res18);
   AreaHandle::~AreaHandle(&local_78);
@@ -6704,12 +6708,12 @@ bool __cdecl bfx::ReplayCreatePolylinePathWithStartArea(ReplayLogIn *param_1)
 
 // 142A77BF0  ReplayCreatePolylinePathWithBothAreas  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2495)
 
-bool __cdecl bfx::ReplayCreatePolylinePathWithBothAreas(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayCreatePolylinePathWithBothAreas(ReplayLogIn *pLog)
 
 {
   bool bVar1;
   longlong lVar2;
-  PolylinePathRCPtr PVar3;
+  PolylinePathRCPtr val;
   PathCreationOptions local_res8 [2];
   uint local_res10 [2];
   AreaHandle local_res18;
@@ -6750,24 +6754,24 @@ bool __cdecl bfx::ReplayCreatePolylinePathWithBothAreas(ReplayLogIn *param_1)
   local_res8[0].m_performInitialNavProbe = true;
   local_res8[0].m_performAdditionalSmoothing = true;
   local_res8[0].m_forceFirstPosOntoNavGraph = false;
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"pathID",local_res10,0);
-  ReadAreaHandle(param_1,&local_98);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"startPos",local_88 + 0x10);
-  ReadAreaHandle(param_1,&local_a8);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"goalPos",local_88);
-  ReadPathSpec(param_1,(PathSpec *)local_68);
-  ReadPathCreationOptions(param_1,local_res8);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"pathID",local_res10,0);
+  ReadAreaHandle(pLog,&local_98);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"startPos",local_88 + 0x10);
+  ReadAreaHandle(pLog,&local_a8);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"goalPos",local_88);
+  ReadPathSpec(pLog,(PathSpec *)local_68);
+  ReadPathCreationOptions(pLog,local_res8);
   CreatePolylinePath(&local_res18,(Vector3 *)&local_98,(AreaHandle *)(local_88 + 0x10),
                      (Vector3 *)&local_a8,(PathSpec *)local_88,(PathCreationOptions *)local_68);
   bVar1 = IsRCPtrNULL((PolylinePathRCPtr *)&local_res18);
   if (!bVar1) {
-    lVar2 = (**(code **)((longlong)*param_1 + 200))(param_1);
+    lVar2 = (**(code **)((longlong)*pLog + 200))(pLog);
     lVar2 = *(longlong *)(*(longlong *)(*(longlong *)(lVar2 + 0x18) + 8) + 0x30);
-    PVar3.m_pProxy =
-         PolylinePathRCPtr::PolylinePathRCPtr
-                   ((PolylinePathRCPtr *)&local_res18.m_pSpace,(PolylinePathRCPtr *)&local_res18);
+    val.m_pProxy = PolylinePathRCPtr::PolylinePathRCPtr
+                             ((PolylinePathRCPtr *)&local_res18.m_pSpace,
+                              (PolylinePathRCPtr *)&local_res18);
     ArrayMap<bfx::PolylinePathRCPtr>::add
-              ((ArrayMap<bfx::PolylinePathRCPtr> *)(lVar2 + 0x38),local_res10[0],PVar3);
+              ((ArrayMap<bfx::PolylinePathRCPtr> *)(lVar2 + 0x38),local_res10[0],val);
   }
   PolylinePathRCPtr::~PolylinePathRCPtr((PolylinePathRCPtr *)&local_res18);
   AreaHandle::~AreaHandle(&local_a8);
@@ -6778,7 +6782,7 @@ bool __cdecl bfx::ReplayCreatePolylinePathWithBothAreas(ReplayLogIn *param_1)
 
 // 142A7D000  ReplayPolylinePathSync  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2522)
 
-bool __cdecl bfx::ReplayPolylinePathSync(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayPolylinePathSync(ReplayLogIn *pLog)
 
 {
   int iVar1;
@@ -6789,9 +6793,9 @@ bool __cdecl bfx::ReplayPolylinePathSync(ReplayLogIn *param_1)
   PolylinePathRCPtr local_res10 [3];
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"pathID",local_res8);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"pathID",local_res8);
   PolylinePathRCPtr::PolylinePathRCPtr(local_res10);
-  lVar4 = (**(code **)((longlong)*param_1 + 200))(param_1);
+  lVar4 = (**(code **)((longlong)*pLog + 200))(pLog);
   lVar4 = *(longlong *)(*(longlong *)(*(longlong *)(lVar4 + 0x18) + 8) + 0x30);
   iVar3 = 0;
   iVar1 = *(int *)(lVar4 + 0x40);
@@ -6817,7 +6821,7 @@ bool __cdecl bfx::ReplayPolylinePathSync(ReplayLogIn *param_1)
 
 // 142A78520  ReplayDestroyPolylinePath  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2538)
 
-bool __cdecl bfx::ReplayDestroyPolylinePath(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayDestroyPolylinePath(ReplayLogIn *pLog)
 
 {
   undefined4 *puVar1;
@@ -6828,8 +6832,8 @@ bool __cdecl bfx::ReplayDestroyPolylinePath(ReplayLogIn *param_1)
   int local_res8 [2];
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"pathID",local_res8);
-  lVar4 = (**(code **)((longlong)*param_1 + 200))(param_1);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"pathID",local_res8);
+  lVar4 = (**(code **)((longlong)*pLog + 200))(pLog);
   iVar5 = 0;
   lVar4 = *(longlong *)(*(longlong *)(*(longlong *)(lVar4 + 0x18) + 8) + 0x30);
   iVar2 = *(int *)(lVar4 + 0x40);
@@ -6856,24 +6860,24 @@ bool __cdecl bfx::ReplayDestroyPolylinePath(ReplayLogIn *param_1)
 
 // 142A75DC0  ReadMultiPathSpec  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2549)
 
-void __cdecl bfx::ReadMultiPathSpec(ReplayLogIn *param_1,MultiPathSpec *param_2)
+void __cdecl bfx::ReadMultiPathSpec(ReplayLogIn *pLog,MultiPathSpec *multiPathSpec)
 
 {
   int local_res8 [2];
   
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"MultiPathSpec");
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"MultiPathSpec");
   local_res8[0] = 0;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"m_generatePaths",local_res8);
-  param_2->m_generatePaths = local_res8[0] == 1;
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"m_maxNumCorners",&param_2->m_maxNumCorners,0);
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"m_generatePaths",local_res8);
+  multiPathSpec->m_generatePaths = local_res8[0] == 1;
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"m_maxNumCorners",&multiPathSpec->m_maxNumCorners,0);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
   return;
 }
 
 
 // 142A75CA0  ReadMultiPathGoalData  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2563)
 
-void __cdecl bfx::ReadMultiPathGoalData(ReplayLogIn *param_1,Array<bfx::MultiPathGoal> *param_2)
+void __cdecl bfx::ReadMultiPathGoalData(ReplayLogIn *pLog,Array<bfx::MultiPathGoal> *goalsOut)
 
 {
   int iVar1;
@@ -6882,25 +6886,25 @@ void __cdecl bfx::ReadMultiPathGoalData(ReplayLogIn *param_1,Array<bfx::MultiPat
   int local_res8 [2];
   undefined8 local_res18;
   
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"MultiPathGoal");
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"MultiPathGoal");
   iVar1 = 0;
   local_res8[0] = 0;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"numGoals",local_res8);
-  Array<bfx::MultiPathGoal>::resize(param_2,local_res8[0]);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"numGoals",local_res8);
+  Array<bfx::MultiPathGoal>::resize(goalsOut,local_res8[0]);
   if (0 < local_res8[0]) {
     lVar3 = 0;
     do {
-      lVar2 = (longlong)&(param_2->m_data->m_goalPos).m_x + lVar3;
-      (**(code **)((longlong)*param_1 + 0x28))(param_1,"m_goalPos",lVar2);
-      ReadAreaHandle(param_1,(AreaHandle *)(lVar2 + 0xc));
-      (**(code **)((longlong)*param_1 + 0x40))(param_1,"m_userData",&local_res18,0);
+      lVar2 = (longlong)&(goalsOut->m_data->m_goalPos).m_x + lVar3;
+      (**(code **)((longlong)*pLog + 0x28))(pLog,"m_goalPos",lVar2);
+      ReadAreaHandle(pLog,(AreaHandle *)(lVar2 + 0xc));
+      (**(code **)((longlong)*pLog + 0x40))(pLog,"m_userData",&local_res18,0);
       *(undefined8 *)(lVar2 + 0x1c) = local_res18;
-      (**(code **)((longlong)*param_1 + 0x38))(param_1,"m_skip",lVar2 + 0x24);
+      (**(code **)((longlong)*pLog + 0x38))(pLog,"m_skip",lVar2 + 0x24);
       iVar1 = iVar1 + 1;
       lVar3 = lVar3 + 0x28;
     } while (iVar1 < local_res8[0]);
   }
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
   return;
 }
 
@@ -6908,14 +6912,14 @@ void __cdecl bfx::ReadMultiPathGoalData(ReplayLogIn *param_1,Array<bfx::MultiPat
 // 142A7D0E0  ReplaySearchToMultipleGoals1  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2586)
 // global MEM_REPLAY 1564a4090 HighGlobal undefined1 (1)
 
-bool __cdecl bfx::ReplaySearchToMultipleGoals1(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplaySearchToMultipleGoals1(ReplayLogIn *pLog)
 
 {
   bool bVar1;
-  Vector3 *pVVar2;
-  longlong lVar3;
-  MultiPathRCPtr MVar4;
-  MultiPathGoal *pMVar5;
+  Vector3 *startPos;
+  longlong lVar2;
+  MultiPathRCPtr val;
+  MultiPathGoal *pMVar3;
   MultiPathRCPtr local_res8;
   uint local_res10 [2];
   uint local_res18 [2];
@@ -6942,34 +6946,34 @@ bool __cdecl bfx::ReplaySearchToMultipleGoals1(ReplayLogIn *param_1)
   local_98.m_data = (MultiPathGoal *)0x0;
   local_98.m_size = 0;
   local_98.m_cap = 0;
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",local_res10,0);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"multiPathID",local_res20,0);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"startPos",local_80);
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"layer",local_res18,0);
-  ReadPathSpec(param_1,&local_68);
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"MultiPathSpec");
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",local_res10,0);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"multiPathID",local_res20,0);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"startPos",local_80);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"layer",local_res18,0);
+  ReadPathSpec(pLog,&local_68);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"MultiPathSpec");
   local_res8.m_pProxy._0_4_ = 0;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"m_generatePaths",&local_res8);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"m_generatePaths",&local_res8);
   local_a8[0] = (int)local_res8.m_pProxy == 1;
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"m_maxNumCorners",local_a8 + 4,0);
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
-  ReadMultiPathGoalData(param_1,&local_98);
-  pVVar2 = (Vector3 *)GetSpace(local_res10[0]);
-  pMVar5 = local_98.m_data;
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"m_maxNumCorners",local_a8 + 4,0);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
+  ReadMultiPathGoalData(pLog,&local_98);
+  startPos = (Vector3 *)GetSpace(local_res10[0]);
+  pMVar3 = local_98.m_data;
   if (local_98.m_size == 0) {
-    pMVar5 = (MultiPathGoal *)0x0;
+    pMVar3 = (MultiPathGoal *)0x0;
   }
   SearchToMultipleGoals
-            ((SpaceHandle *)(local_a8 + 8),pVVar2,(uint)local_80,
+            ((SpaceHandle *)(local_a8 + 8),startPos,(uint)local_80,
              (PathSpec *)(ulonglong)local_res18[0],(MultiPathSpec *)&local_68,
-             (MultiPathGoal *)local_a8,(int)pMVar5);
+             (MultiPathGoal *)local_a8,(int)pMVar3);
   bVar1 = IsRCPtrNULL((MultiPathRCPtr *)(local_a8 + 8));
   if (!bVar1) {
-    lVar3 = (**(code **)((longlong)*param_1 + 200))(param_1);
-    lVar3 = *(longlong *)(*(longlong *)(*(longlong *)(lVar3 + 0x18) + 8) + 0x30);
-    MVar4.m_pProxy = MultiPathRCPtr::MultiPathRCPtr(&local_res8,(MultiPathRCPtr *)(local_a8 + 8));
+    lVar2 = (**(code **)((longlong)*pLog + 200))(pLog);
+    lVar2 = *(longlong *)(*(longlong *)(*(longlong *)(lVar2 + 0x18) + 8) + 0x30);
+    val.m_pProxy = MultiPathRCPtr::MultiPathRCPtr(&local_res8,(MultiPathRCPtr *)(local_a8 + 8));
     ArrayMap<bfx::MultiPathRCPtr>::add
-              ((ArrayMap<bfx::MultiPathRCPtr> *)(lVar3 + 0x50),local_res20[0],MVar4);
+              ((ArrayMap<bfx::MultiPathRCPtr> *)(lVar2 + 0x50),local_res20[0],val);
   }
   MultiPathRCPtr::~MultiPathRCPtr((MultiPathRCPtr *)(local_a8 + 8));
   Array<bfx::MultiPathGoal>::~Array<bfx::MultiPathGoal>(&local_98);
@@ -6980,13 +6984,13 @@ bool __cdecl bfx::ReplaySearchToMultipleGoals1(ReplayLogIn *param_1)
 // 142A7D330  ReplaySearchToMultipleGoals2  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2613)
 // global MEM_REPLAY 1564a4090 HighGlobal undefined1 (1)
 
-bool __cdecl bfx::ReplaySearchToMultipleGoals2(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplaySearchToMultipleGoals2(ReplayLogIn *pLog)
 
 {
   bool bVar1;
   longlong lVar2;
-  MultiPathRCPtr MVar3;
-  MultiPathGoal *pMVar4;
+  MultiPathRCPtr val;
+  MultiPathGoal *pMVar3;
   MultiPathRCPtr local_res8;
   uint local_res10 [2];
   undefined1 local_res18;
@@ -7024,31 +7028,31 @@ bool __cdecl bfx::ReplaySearchToMultipleGoals2(ReplayLogIn *param_1)
   local_a8.m_data = (MultiPathGoal *)0x0;
   local_a8.m_size = 0;
   local_a8.m_cap = 0;
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"multiPathID",local_res10,0);
-  ReadAreaHandle(param_1,&local_90);
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"startPos",local_80);
-  ReadPathSpec(param_1,(PathSpec *)local_68);
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"MultiPathSpec");
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"multiPathID",local_res10,0);
+  ReadAreaHandle(pLog,&local_90);
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"startPos",local_80);
+  ReadPathSpec(pLog,(PathSpec *)local_68);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"MultiPathSpec");
   local_res8.m_pProxy._0_4_ = 0;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"m_generatePaths",&local_res8);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"m_generatePaths",&local_res8);
   local_res18 = (int)local_res8.m_pProxy == 1;
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"m_maxNumCorners",&local_res1c,0);
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
-  ReadMultiPathGoalData(param_1,&local_a8);
-  pMVar4 = local_a8.m_data;
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"m_maxNumCorners",&local_res1c,0);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
+  ReadMultiPathGoalData(pLog,&local_a8);
+  pMVar3 = local_a8.m_data;
   if (local_a8.m_size == 0) {
-    pMVar4 = (MultiPathGoal *)0x0;
+    pMVar3 = (MultiPathGoal *)0x0;
   }
   SearchToMultipleGoals
             ((AreaHandle *)&local_res20,(Vector3 *)&local_90,(PathSpec *)local_80,
-             (MultiPathSpec *)local_68,(MultiPathGoal *)&local_res18,(int)pMVar4);
+             (MultiPathSpec *)local_68,(MultiPathGoal *)&local_res18,(int)pMVar3);
   bVar1 = IsRCPtrNULL(&local_res20);
   if (!bVar1) {
-    lVar2 = (**(code **)((longlong)*param_1 + 200))(param_1);
+    lVar2 = (**(code **)((longlong)*pLog + 200))(pLog);
     lVar2 = *(longlong *)(*(longlong *)(*(longlong *)(lVar2 + 0x18) + 8) + 0x30);
-    MVar3.m_pProxy = MultiPathRCPtr::MultiPathRCPtr(&local_res8,&local_res20);
+    val.m_pProxy = MultiPathRCPtr::MultiPathRCPtr(&local_res8,&local_res20);
     ArrayMap<bfx::MultiPathRCPtr>::add
-              ((ArrayMap<bfx::MultiPathRCPtr> *)(lVar2 + 0x50),local_res10[0],MVar3);
+              ((ArrayMap<bfx::MultiPathRCPtr> *)(lVar2 + 0x50),local_res10[0],val);
   }
   MultiPathRCPtr::~MultiPathRCPtr(&local_res20);
   Array<bfx::MultiPathGoal>::~Array<bfx::MultiPathGoal>(&local_a8);
@@ -7059,7 +7063,7 @@ bool __cdecl bfx::ReplaySearchToMultipleGoals2(ReplayLogIn *param_1)
 
 // 142A781A0  ReplayDestroyMultiPath  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2637)
 
-bool __cdecl bfx::ReplayDestroyMultiPath(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayDestroyMultiPath(ReplayLogIn *pLog)
 
 {
   undefined4 *puVar1;
@@ -7070,8 +7074,8 @@ bool __cdecl bfx::ReplayDestroyMultiPath(ReplayLogIn *param_1)
   int local_res8 [2];
   
   local_res8[0] = -1;
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"multiPathID",local_res8);
-  lVar4 = (**(code **)((longlong)*param_1 + 200))(param_1);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"multiPathID",local_res8);
+  lVar4 = (**(code **)((longlong)*pLog + 200))(pLog);
   iVar5 = 0;
   lVar4 = *(longlong *)(*(longlong *)(*(longlong *)(lVar4 + 0x18) + 8) + 0x30);
   iVar2 = *(int *)(lVar4 + 0x58);
@@ -7097,13 +7101,13 @@ bool __cdecl bfx::ReplayDestroyMultiPath(ReplayLogIn *param_1)
 
 // 142A78630  ReplayEnableImprovedPenaltySearch  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2650)
 
-bool __cdecl bfx::ReplayEnableImprovedPenaltySearch(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayEnableImprovedPenaltySearch(ReplayLogIn *pLog)
 
 {
   bool local_res8 [32];
   
   local_res8[0] = false;
-  (**(code **)((longlong)*param_1 + 0x38))(param_1,"enable",local_res8);
+  (**(code **)((longlong)*pLog + 0x38))(pLog,"enable",local_res8);
   EnableImprovedPenaltySearch(local_res8[0]);
   return true;
 }
@@ -7112,12 +7116,12 @@ bool __cdecl bfx::ReplayEnableImprovedPenaltySearch(ReplayLogIn *param_1)
 // 142A7DA50  ReplaySetSearchCallbackFunction  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2666)
 // global g_searchCallbacksEnabledNotification 1564a4ae0 HighGlobal _func___cdecl_void * (8)
 
-bool __cdecl bfx::ReplaySetSearchCallbackFunction(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplaySetSearchCallbackFunction(ReplayLogIn *pLog)
 
 {
   longlong local_res8 [4];
   
-  (**(code **)((longlong)*param_1 + 0x40))(param_1,"function",local_res8,0);
+  (**(code **)((longlong)*pLog + 0x40))(pLog,"function",local_res8,0);
   if ((local_res8[0] != 0) && (g_searchCallbacksEnabledNotification != (_func___cdecl_void *)0x0)) {
     (*g_searchCallbacksEnabledNotification)();
   }
@@ -7127,20 +7131,20 @@ bool __cdecl bfx::ReplaySetSearchCallbackFunction(ReplayLogIn *param_1)
 
 // 142A7D9B0  ReplaySetPlannerSystemParameters  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2676)
 
-bool __cdecl bfx::ReplaySetPlannerSystemParameters(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplaySetPlannerSystemParameters(ReplayLogIn *pLog)
 
 {
   PlannerSystemParams local_18;
   
   PlannerSystemParams::PlannerSystemParams(&local_18);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"m_navgraphConnectionDist",&local_18);
-  (**(code **)((longlong)*param_1 + 0x60))
-            (param_1,"m_maxObstacleOverlapsAtSingleLocation",
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"m_navgraphConnectionDist",&local_18);
+  (**(code **)((longlong)*pLog + 0x60))
+            (pLog,"m_maxObstacleOverlapsAtSingleLocation",
              &local_18.m_maxObstacleOverlapsAtSingleLocation);
-  (**(code **)((longlong)*param_1 + 0x60))
-            (param_1,"m_maxObstaclesToApplyPerFrame",&local_18.m_maxObstaclesToApplyPerFrame);
-  (**(code **)((longlong)*param_1 + 0x38))
-            (param_1,"m_enableAggressiveLinkSnapping",&local_18.m_enableAggressiveLinkSnapping);
+  (**(code **)((longlong)*pLog + 0x60))
+            (pLog,"m_maxObstaclesToApplyPerFrame",&local_18.m_maxObstaclesToApplyPerFrame);
+  (**(code **)((longlong)*pLog + 0x38))
+            (pLog,"m_enableAggressiveLinkSnapping",&local_18.m_enableAggressiveLinkSnapping);
   SetPlannerSystemParams(&local_18);
   return true;
 }
@@ -7148,15 +7152,15 @@ bool __cdecl bfx::ReplaySetPlannerSystemParameters(ReplayLogIn *param_1)
 
 // 142A7D940  ReplaySetLayerParameters  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2690)
 
-bool __cdecl bfx::ReplaySetLayerParameters(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplaySetLayerParameters(ReplayLogIn *pLog)
 
 {
   LayerParams local_res8 [2];
   uint local_res10 [6];
   
   LayerParams::LayerParams(local_res8);
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"layerIndex",local_res10);
-  (**(code **)((longlong)*param_1 + 0x30))(param_1,"m_navgraphConnectionDist",local_res8);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"layerIndex",local_res10);
+  (**(code **)((longlong)*pLog + 0x30))(pLog,"m_navgraphConnectionDist",local_res8);
   SetLayerParams(local_res10[0],local_res8);
   return true;
 }
@@ -7164,7 +7168,7 @@ bool __cdecl bfx::ReplaySetLayerParameters(ReplayLogIn *param_1)
 
 // 142A77A10  ReplayCreateObstacleAsync  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2703)
 
-bool __cdecl bfx::ReplayCreateObstacleAsync(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayCreateObstacleAsync(ReplayLogIn *__formal)
 
 {
   return true;
@@ -7173,7 +7177,7 @@ bool __cdecl bfx::ReplayCreateObstacleAsync(ReplayLogIn *param_1)
 
 // 142A78500  ReplayDestroyObstacleAsyncHandle  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2711)
 
-bool __cdecl bfx::ReplayDestroyObstacleAsyncHandle(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayDestroyObstacleAsyncHandle(ReplayLogIn *__formal)
 
 {
   return true;
@@ -7182,7 +7186,7 @@ bool __cdecl bfx::ReplayDestroyObstacleAsyncHandle(ReplayLogIn *param_1)
 
 // 142A78510  ReplayDestroyObstacleAsyncPtr  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner/bfxplannerreplay.cpp:2719)
 
-bool __cdecl bfx::ReplayDestroyObstacleAsyncPtr(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayDestroyObstacleAsyncPtr(ReplayLogIn *__formal)
 
 {
   return true;
@@ -7206,7 +7210,7 @@ bool __cdecl bfx::ReplayDestroyObstacleAsyncPtr(ReplayLogIn *param_1)
 // ptradd PTRSUB 1564a4080 8 1
 
 bool __cdecl
-bfx::ReplayEvent_Planner(ushort param_1,uint param_2,ReplayLogIn *param_3,void *param_4)
+bfx::ReplayEvent_Planner(ushort eventID,uint __formal,ReplayLogIn *pLog,void *__formal_2)
 
 {
   undefined4 *puVar1;
@@ -7216,18 +7220,18 @@ bfx::ReplayEvent_Planner(ushort param_1,uint param_2,ReplayLogIn *param_3,void *
   LayerParams LVar5;
   ObstacleImpl *pOVar6;
   SpaceHandle *pSVar7;
-  LinkBase *pLVar8;
-  Vector3 *pVVar9;
-  PolylinePathRCPtr PVar10;
-  longlong lVar11;
-  AreaHandle *pAVar12;
-  ObstacleImpl *pOVar13;
-  MemoryManager *pMVar14;
-  int iVar15;
-  int iVar16;
+  LinkBase *pTarget;
+  Vector3 *startPos;
+  PolylinePathRCPtr PVar8;
+  longlong lVar9;
+  AreaHandle *pAVar10;
+  ObstacleImpl *pOVar11;
+  MemoryManager *pMVar12;
+  int iVar13;
+  int iVar14;
   LayerParams aLStackX_8 [2];
   undefined8 in_stack_fffffffffffffe98;
-  undefined4 uVar17;
+  undefined4 uVar15;
   float afStack_148 [2];
   AreaHandle AStack_140;
   PathSpec PStack_128;
@@ -7247,66 +7251,65 @@ bfx::ReplayEvent_Planner(ushort param_1,uint param_2,ReplayLogIn *param_3,void *
   float afStack_60 [4];
   LinkDat LStack_50;
   
-  uVar17 = (undefined4)((ulonglong)in_stack_fffffffffffffe98 >> 0x20);
-  switch(param_1) {
+  uVar15 = (undefined4)((ulonglong)in_stack_fffffffffffffe98 >> 0x20);
+  switch(eventID) {
   case 0:
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",afStack_60,0);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",afStack_60,0);
     aLStackX_8[0].m_navgraphConnectionDist = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"obstacleID",aLStackX_8);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"pos",auStack_d8);
-    (**(code **)((longlong)*param_3 + 0x20))(param_3,"rot",auStack_a8);
-    (**(code **)((longlong)*param_3 + 0x18))(param_3,"boxExtents",&BStack_70);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"obstacleID",aLStackX_8);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",auStack_d8);
+    (**(code **)((longlong)*pLog + 0x20))(pLog,"rot",auStack_a8);
+    (**(code **)((longlong)*pLog + 0x18))(pLog,"boxExtents",&BStack_70);
     auStack_c8._0_4_ = -NAN;
     auStack_c8._4_4_ = 0.0;
     auStack_c8._12_4_ = -NAN;
     auStack_c8._8_4_ = 15.0;
     auStack_c8._16_8_ = (BoundaryPlane *)0x0;
     pcStack_b0 = (char *)0x0;
-    ReadObstacleDat(param_3,(ObstacleDat *)auStack_c8);
+    ReadObstacleDat(pLog,(ObstacleDat *)auStack_c8);
     pSVar7 = GetSpace((uint)afStack_60[0]);
     pOVar6 = CreateObstacleInternal
                        (pSVar7,(Vector3 *)auStack_d8,(Quaternion *)auStack_a8,&BStack_70,
                         (ObstacleDat *)auStack_c8);
     Handle<bfx::ObstacleImpl>::Handle<bfx::ObstacleImpl>
               ((Handle<bfx::ObstacleImpl> *)&AStack_140,pOVar6);
-    lVar11 = (**(code **)((longlong)*param_3 + 200))(param_3);
-    lVar11 = *(longlong *)(*(longlong *)(*(longlong *)(lVar11 + 0x18) + 8) + 0x30);
+    lVar9 = (**(code **)((longlong)*pLog + 200))(pLog);
+    lVar9 = *(longlong *)(*(longlong *)(*(longlong *)(lVar9 + 0x18) + 8) + 0x30);
     if (AStack_140.m_handleImpl != (ObstacleImpl *)0x0) {
       uVar2 = *(uint *)((longlong)AStack_140.m_handleImpl + 8);
       *(uint *)((longlong)AStack_140.m_handleImpl + 8) = (uVar2 + 1 ^ uVar2) & 0xffffff ^ uVar2;
     }
     ArrayMap<bfx::Handle<bfx::ObstacleImpl>_>::add
-              ((ArrayMap<bfx::Handle<bfx::ObstacleImpl>_> *)(lVar11 + 8),
+              ((ArrayMap<bfx::Handle<bfx::ObstacleImpl>_> *)(lVar9 + 8),
                (uint)aLStackX_8[0].m_navgraphConnectionDist,(HandleProxy *)&AStack_140);
     goto LAB_142a78fcc;
   case 1:
-    bVar4 = ReplayCreateConvexObstacle(param_3);
+    bVar4 = ReplayCreateConvexObstacle(pLog);
     break;
   case 2:
-    bVar4 = ReplayDestroyObstacle(param_3);
+    bVar4 = ReplayDestroyObstacle(pLog);
     break;
   case 3:
     aLStackX_8[0].m_navgraphConnectionDist = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"obstacleID",aLStackX_8);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"penalty",afStack_148);
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"updatePaths",afStack_60);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"obstacleID",aLStackX_8);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"penalty",afStack_148);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"updatePaths",afStack_60);
     bVar4 = afStack_60[0] != 0.0;
     pOVar6 = (ObstacleImpl *)0x0;
-    lVar11 = (**(code **)((longlong)*param_3 + 200))(param_3);
-    lVar11 = *(longlong *)(*(longlong *)(*(longlong *)(lVar11 + 0x18) + 8) + 0x30);
-    iVar15 = *(int *)(lVar11 + 0x10);
+    lVar9 = (**(code **)((longlong)*pLog + 200))(pLog);
+    lVar9 = *(longlong *)(*(longlong *)(*(longlong *)(lVar9 + 0x18) + 8) + 0x30);
+    iVar13 = *(int *)(lVar9 + 0x10);
     AStack_140.m_handleImpl = pOVar6;
-    if (0 < iVar15) {
-      lVar11 = *(longlong *)(lVar11 + 8);
-      pOVar13 = pOVar6;
+    if (0 < iVar13) {
+      lVar9 = *(longlong *)(lVar9 + 8);
+      pOVar11 = pOVar6;
       do {
-        iVar16 = (int)pOVar13;
+        iVar14 = (int)pOVar11;
         AStack_140.m_handleImpl = (ObstacleImpl *)0x0;
-        if (*(float *)((longlong)iVar16 * 0x10 + lVar11) == aLStackX_8[0].m_navgraphConnectionDist)
-        {
-          pAVar12 = (AreaHandle *)(lVar11 + 8 + (longlong)iVar16 * 0x10);
-          if ((pAVar12 != &AStack_140) &&
-             (AStack_140.m_handleImpl = pAVar12->m_handleImpl, pOVar6 = (ObstacleImpl *)0x0,
+        if (*(float *)((longlong)iVar14 * 0x10 + lVar9) == aLStackX_8[0].m_navgraphConnectionDist) {
+          pAVar10 = (AreaHandle *)(lVar9 + 8 + (longlong)iVar14 * 0x10);
+          if ((pAVar10 != &AStack_140) &&
+             (AStack_140.m_handleImpl = pAVar10->m_handleImpl, pOVar6 = (ObstacleImpl *)0x0,
              AStack_140.m_handleImpl != (ObstacleImpl *)0x0)) {
             uVar2 = *(uint *)&((ObstacleImpl *)AStack_140.m_handleImpl)->_padding_;
             *(uint *)&((ObstacleImpl *)AStack_140.m_handleImpl)->_padding_ =
@@ -7315,35 +7318,34 @@ bfx::ReplayEvent_Planner(ushort param_1,uint param_2,ReplayLogIn *param_3,void *
           }
           break;
         }
-        pOVar13 = (ObstacleImpl *)(ulonglong)(iVar16 + 1U);
-      } while ((int)(iVar16 + 1U) < iVar15);
+        pOVar11 = (ObstacleImpl *)(ulonglong)(iVar14 + 1U);
+      } while ((int)(iVar14 + 1U) < iVar13);
     }
     ObstacleImpl::ModifyPenalty(pOVar6,afStack_148[0],bVar4);
     goto LAB_142a78fcc;
   case 4:
     aLStackX_8[0].m_navgraphConnectionDist = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"obstacleID",aLStackX_8);
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"blockageFlags",afStack_148,0);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"obstacleID",aLStackX_8);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"blockageFlags",afStack_148,0);
     pOVar6 = (ObstacleImpl *)0x0;
-    lVar11 = (**(code **)((longlong)*param_3 + 200))(param_3);
-    lVar11 = *(longlong *)(*(longlong *)(*(longlong *)(lVar11 + 0x18) + 8) + 0x30);
-    iVar15 = *(int *)(lVar11 + 0x10);
+    lVar9 = (**(code **)((longlong)*pLog + 200))(pLog);
+    lVar9 = *(longlong *)(*(longlong *)(*(longlong *)(lVar9 + 0x18) + 8) + 0x30);
+    iVar13 = *(int *)(lVar9 + 0x10);
     AStack_140.m_handleImpl = pOVar6;
-    if (iVar15 < 1) {
+    if (iVar13 < 1) {
 LAB_142a789b8:
       ObstacleImpl::ModifyBlockageFlags(pOVar6,(uint)afStack_148[0]);
     }
     else {
-      lVar11 = *(longlong *)(lVar11 + 8);
-      pOVar13 = pOVar6;
+      lVar9 = *(longlong *)(lVar9 + 8);
+      pOVar11 = pOVar6;
       do {
-        iVar16 = (int)pOVar13;
-        if (*(float *)((longlong)iVar16 * 0x10 + lVar11) == aLStackX_8[0].m_navgraphConnectionDist)
-        {
-          pAVar12 = (AreaHandle *)(lVar11 + 8 + (longlong)iVar16 * 0x10);
+        iVar14 = (int)pOVar11;
+        if (*(float *)((longlong)iVar14 * 0x10 + lVar9) == aLStackX_8[0].m_navgraphConnectionDist) {
+          pAVar10 = (AreaHandle *)(lVar9 + 8 + (longlong)iVar14 * 0x10);
           AStack_140.m_handleImpl = (ObstacleImpl *)0x0;
-          if ((pAVar12 != &AStack_140) &&
-             (AStack_140.m_handleImpl = pAVar12->m_handleImpl,
+          if ((pAVar10 != &AStack_140) &&
+             (AStack_140.m_handleImpl = pAVar10->m_handleImpl,
              AStack_140.m_handleImpl != (ObstacleImpl *)0x0)) {
             uVar2 = *(uint *)&((ObstacleImpl *)AStack_140.m_handleImpl)->_padding_;
             *(uint *)&((ObstacleImpl *)AStack_140.m_handleImpl)->_padding_ =
@@ -7352,17 +7354,17 @@ LAB_142a789b8:
           }
           goto LAB_142a789b8;
         }
-        pOVar13 = (ObstacleImpl *)(ulonglong)(iVar16 + 1U);
-      } while ((int)(iVar16 + 1U) < iVar15);
+        pOVar11 = (ObstacleImpl *)(ulonglong)(iVar14 + 1U);
+      } while ((int)(iVar14 + 1U) < iVar13);
       ObstacleImpl::ModifyBlockageFlags((ObstacleImpl *)0x0,(uint)afStack_148[0]);
     }
     goto LAB_142a78fcc;
   case 5:
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",afStack_148,0);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",afStack_148,0);
     aLStackX_8[0].m_navgraphConnectionDist = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"linkID",aLStackX_8);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"start",auStack_d8);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,&s_end,&BStack_70);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"linkID",aLStackX_8);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"start",auStack_d8);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,&s_end,&BStack_70);
     fStack_8c = 1.0;
     auStack_a8._0_8_ = (AreaHandle *)0xffffffff;
     auStack_a8._8_8_ = (void *)0x0;
@@ -7374,19 +7376,19 @@ LAB_142a789b8:
     uStack_7c._0_4_ = SNAP_CLOSEST;
     fStack_80 = 0.0;
     uStack_7c._4_4_ = 0.0;
-    ReadLinkDat(param_3,(LinkDat *)auStack_a8);
+    ReadLinkDat(pLog,(LinkDat *)auStack_a8);
     pSVar7 = GetSpace((uint)afStack_148[0]);
-    pLVar8 = CreateLinkInternal(pSVar7,(Vector3 *)auStack_d8,(Vector3 *)&BStack_70,
-                                (LinkDat *)auStack_a8);
+    pTarget = CreateLinkInternal(pSVar7,(Vector3 *)auStack_d8,(Vector3 *)&BStack_70,
+                                 (LinkDat *)auStack_a8);
     goto LAB_142a78cdd;
   case 6:
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",afStack_148,0);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",afStack_148,0);
     aLStackX_8[0].m_navgraphConnectionDist = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"linkID",aLStackX_8);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"start0",auStack_c8);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"start1",auStack_c8 + 0xc);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"end0",auStack_a8);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"end1",auStack_a8 + 0xc);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"linkID",aLStackX_8);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"start0",auStack_c8);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"start1",auStack_c8 + 0xc);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"end0",auStack_a8);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"end1",auStack_a8 + 0xc);
     LStack_50.m_layerMask = 0xffffffff;
     LStack_50.m_penaltyMult = 1.0;
     LStack_50.m_type = JUMP_LINK;
@@ -7401,43 +7403,43 @@ LAB_142a789b8:
     LStack_50.m_flowTune.m_maxSimultaneous = 0;
     LStack_50.m_mustUseDist = 0.0;
     LStack_50.m_flowTune.m_delayBeforeNextUser = 0.0;
-    ReadLinkDat(param_3,&LStack_50);
+    ReadLinkDat(pLog,&LStack_50);
     pSVar7 = GetSpace((uint)afStack_148[0]);
-    pLVar8 = CreateLinkStripInternal
-                       (pSVar7,(LineSegment *)auStack_c8,(LineSegment *)auStack_a8,&LStack_50);
+    pTarget = CreateLinkStripInternal
+                        (pSVar7,(LineSegment *)auStack_c8,(LineSegment *)auStack_a8,&LStack_50);
 LAB_142a78cdd:
-    Handle<bfx::LinkBase>::Handle<bfx::LinkBase>((Handle<bfx::LinkBase> *)&AStack_140,pLVar8);
-    lVar11 = (**(code **)((longlong)*param_3 + 200))(param_3);
-    lVar11 = *(longlong *)(*(longlong *)(*(longlong *)(lVar11 + 0x18) + 8) + 0x30);
+    Handle<bfx::LinkBase>::Handle<bfx::LinkBase>((Handle<bfx::LinkBase> *)&AStack_140,pTarget);
+    lVar9 = (**(code **)((longlong)*pLog + 200))(pLog);
+    lVar9 = *(longlong *)(*(longlong *)(*(longlong *)(lVar9 + 0x18) + 8) + 0x30);
     if (AStack_140.m_handleImpl != (ObstacleImpl *)0x0) {
       uVar2 = *(uint *)((longlong)AStack_140.m_handleImpl + 8);
       *(uint *)((longlong)AStack_140.m_handleImpl + 8) = (uVar2 + 1 ^ uVar2) & 0xffffff ^ uVar2;
     }
     ArrayMap<bfx::Handle<bfx::LinkBase>_>::add
-              ((ArrayMap<bfx::Handle<bfx::LinkBase>_> *)(lVar11 + 0x20),
+              ((ArrayMap<bfx::Handle<bfx::LinkBase>_> *)(lVar9 + 0x20),
                (uint)aLStackX_8[0].m_navgraphConnectionDist,(HandleProxy *)&AStack_140);
     goto LAB_142a78fcc;
   case 7:
-    bVar4 = ReplayDestroyLink(param_3);
+    bVar4 = ReplayDestroyLink(pLog);
     break;
   case 8:
     afStack_60[0] = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"linkID",afStack_60);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"linkID",afStack_60);
     pOVar6 = (ObstacleImpl *)0x0;
-    lVar11 = (**(code **)((longlong)*param_3 + 200))(param_3);
-    lVar11 = *(longlong *)(*(longlong *)(*(longlong *)(lVar11 + 0x18) + 8) + 0x30);
-    iVar15 = *(int *)(lVar11 + 0x28);
+    lVar9 = (**(code **)((longlong)*pLog + 200))(pLog);
+    lVar9 = *(longlong *)(*(longlong *)(*(longlong *)(lVar9 + 0x18) + 8) + 0x30);
+    iVar13 = *(int *)(lVar9 + 0x28);
     AStack_140.m_handleImpl = pOVar6;
-    if (0 < iVar15) {
-      lVar11 = *(longlong *)(lVar11 + 0x20);
-      pOVar13 = pOVar6;
+    if (0 < iVar13) {
+      lVar9 = *(longlong *)(lVar9 + 0x20);
+      pOVar11 = pOVar6;
       do {
-        iVar16 = (int)pOVar13;
+        iVar14 = (int)pOVar11;
         AStack_140.m_handleImpl = (ObstacleImpl *)0x0;
-        if (*(float *)(lVar11 + (longlong)iVar16 * 0x10) == afStack_60[0]) {
-          pAVar12 = (AreaHandle *)(lVar11 + 8 + (longlong)iVar16 * 0x10);
-          if ((pAVar12 != &AStack_140) &&
-             (AStack_140.m_handleImpl = pAVar12->m_handleImpl, pOVar6 = (ObstacleImpl *)0x0,
+        if (*(float *)(lVar9 + (longlong)iVar14 * 0x10) == afStack_60[0]) {
+          pAVar10 = (AreaHandle *)(lVar9 + 8 + (longlong)iVar14 * 0x10);
+          if ((pAVar10 != &AStack_140) &&
+             (AStack_140.m_handleImpl = pAVar10->m_handleImpl, pOVar6 = (ObstacleImpl *)0x0,
              AStack_140.m_handleImpl != (ObstacleImpl *)0x0)) {
             uVar2 = *(uint *)&((ObstacleImpl *)AStack_140.m_handleImpl)->_padding_;
             *(uint *)&((ObstacleImpl *)AStack_140.m_handleImpl)->_padding_ =
@@ -7446,31 +7448,30 @@ LAB_142a78cdd:
           }
           break;
         }
-        pOVar13 = (ObstacleImpl *)(ulonglong)(iVar16 + 1U);
-      } while ((int)(iVar16 + 1U) < iVar15);
+        pOVar11 = (ObstacleImpl *)(ulonglong)(iVar14 + 1U);
+      } while ((int)(iVar14 + 1U) < iVar13);
     }
-    (**(code **)((longlong)*param_3 + 0x38))(param_3,"enable",aLStackX_8);
+    (**(code **)((longlong)*pLog + 0x38))(pLog,"enable",aLStackX_8);
     Link::Enable((Link *)pOVar6,aLStackX_8[0].m_navgraphConnectionDist._0_1_);
     goto LAB_142a78fcc;
   case 9:
     aLStackX_8[0].m_navgraphConnectionDist = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"linkID",aLStackX_8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"linkID",aLStackX_8);
     pOVar6 = (ObstacleImpl *)0x0;
-    lVar11 = (**(code **)((longlong)*param_3 + 200))(param_3);
-    lVar11 = *(longlong *)(*(longlong *)(*(longlong *)(lVar11 + 0x18) + 8) + 0x30);
-    iVar15 = *(int *)(lVar11 + 0x28);
+    lVar9 = (**(code **)((longlong)*pLog + 200))(pLog);
+    lVar9 = *(longlong *)(*(longlong *)(*(longlong *)(lVar9 + 0x18) + 8) + 0x30);
+    iVar13 = *(int *)(lVar9 + 0x28);
     AStack_140.m_handleImpl = pOVar6;
-    if (0 < iVar15) {
-      lVar11 = *(longlong *)(lVar11 + 0x20);
-      pOVar13 = pOVar6;
+    if (0 < iVar13) {
+      lVar9 = *(longlong *)(lVar9 + 0x20);
+      pOVar11 = pOVar6;
       do {
-        iVar16 = (int)pOVar13;
+        iVar14 = (int)pOVar11;
         AStack_140.m_handleImpl = (ObstacleImpl *)0x0;
-        if (*(float *)(lVar11 + (longlong)iVar16 * 0x10) == aLStackX_8[0].m_navgraphConnectionDist)
-        {
-          pAVar12 = (AreaHandle *)(lVar11 + 8 + (longlong)iVar16 * 0x10);
-          if ((pAVar12 != &AStack_140) &&
-             (AStack_140.m_handleImpl = pAVar12->m_handleImpl, pOVar6 = (ObstacleImpl *)0x0,
+        if (*(float *)(lVar9 + (longlong)iVar14 * 0x10) == aLStackX_8[0].m_navgraphConnectionDist) {
+          pAVar10 = (AreaHandle *)(lVar9 + 8 + (longlong)iVar14 * 0x10);
+          if ((pAVar10 != &AStack_140) &&
+             (AStack_140.m_handleImpl = pAVar10->m_handleImpl, pOVar6 = (ObstacleImpl *)0x0,
              AStack_140.m_handleImpl != (ObstacleImpl *)0x0)) {
             uVar2 = *(uint *)&((ObstacleImpl *)AStack_140.m_handleImpl)->_padding_;
             *(uint *)&((ObstacleImpl *)AStack_140.m_handleImpl)->_padding_ =
@@ -7479,31 +7480,30 @@ LAB_142a78cdd:
           }
           break;
         }
-        pOVar13 = (ObstacleImpl *)(ulonglong)(iVar16 + 1U);
-      } while ((int)(iVar16 + 1U) < iVar15);
+        pOVar11 = (ObstacleImpl *)(ulonglong)(iVar14 + 1U);
+      } while ((int)(iVar14 + 1U) < iVar13);
     }
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"layerMask",afStack_148,0);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"layerMask",afStack_148,0);
     Link::SetLayerMask((Link *)pOVar6,(uint)afStack_148[0]);
     goto LAB_142a78fcc;
   case 10:
     aLStackX_8[0].m_navgraphConnectionDist = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"linkID",aLStackX_8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"linkID",aLStackX_8);
     pOVar6 = (ObstacleImpl *)0x0;
-    lVar11 = (**(code **)((longlong)*param_3 + 200))(param_3);
-    lVar11 = *(longlong *)(*(longlong *)(*(longlong *)(lVar11 + 0x18) + 8) + 0x30);
-    iVar15 = *(int *)(lVar11 + 0x28);
+    lVar9 = (**(code **)((longlong)*pLog + 200))(pLog);
+    lVar9 = *(longlong *)(*(longlong *)(*(longlong *)(lVar9 + 0x18) + 8) + 0x30);
+    iVar13 = *(int *)(lVar9 + 0x28);
     AStack_140.m_handleImpl = pOVar6;
-    if (0 < iVar15) {
-      lVar11 = *(longlong *)(lVar11 + 0x20);
-      pOVar13 = pOVar6;
+    if (0 < iVar13) {
+      lVar9 = *(longlong *)(lVar9 + 0x20);
+      pOVar11 = pOVar6;
       do {
-        iVar16 = (int)pOVar13;
+        iVar14 = (int)pOVar11;
         AStack_140.m_handleImpl = (ObstacleImpl *)0x0;
-        if (*(float *)((longlong)iVar16 * 0x10 + lVar11) == aLStackX_8[0].m_navgraphConnectionDist)
-        {
-          pAVar12 = (AreaHandle *)(lVar11 + 8 + (longlong)iVar16 * 0x10);
-          if ((pAVar12 != &AStack_140) &&
-             (AStack_140.m_handleImpl = pAVar12->m_handleImpl,
+        if (*(float *)((longlong)iVar14 * 0x10 + lVar9) == aLStackX_8[0].m_navgraphConnectionDist) {
+          pAVar10 = (AreaHandle *)(lVar9 + 8 + (longlong)iVar14 * 0x10);
+          if ((pAVar10 != &AStack_140) &&
+             (AStack_140.m_handleImpl = pAVar10->m_handleImpl,
              AStack_140.m_handleImpl != (ObstacleImpl *)0x0)) {
             uVar2 = *(uint *)&((ObstacleImpl *)AStack_140.m_handleImpl)->_padding_;
             *(uint *)&((ObstacleImpl *)AStack_140.m_handleImpl)->_padding_ =
@@ -7512,8 +7512,8 @@ LAB_142a78cdd:
           }
           break;
         }
-        pOVar13 = (ObstacleImpl *)(ulonglong)(iVar16 + 1U);
-      } while ((int)(iVar16 + 1U) < iVar15);
+        pOVar11 = (ObstacleImpl *)(ulonglong)(iVar14 + 1U);
+      } while ((int)(iVar14 + 1U) < iVar13);
     }
     fStack_8c = 1.0;
     auStack_a8._0_8_ = (AreaHandle *)0xffffffff;
@@ -7526,7 +7526,7 @@ LAB_142a78cdd:
     uStack_7c._0_4_ = SNAP_CLOSEST;
     fStack_80 = 0.0;
     uStack_7c._4_4_ = 0.0;
-    ReadLinkDat(param_3,(LinkDat *)auStack_a8);
+    ReadLinkDat(pLog,(LinkDat *)auStack_a8);
     Link::SetLinkDat((Link *)pOVar6,(LinkDat *)auStack_a8);
 LAB_142a78fcc:
     if (AStack_140.m_handleImpl == (ObstacleImpl *)0x0) {
@@ -7556,18 +7556,18 @@ switchD_142a786ba_caseD_2d:
     local_88 = -NAN;
     fStack_80 = (float)((uint)fStack_80 & 0xffffff00);
     PolylinePathRCPtr::PolylinePathRCPtr((PolylinePathRCPtr *)&uStack_7c);
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",afStack_148,0);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"startPos",&LStack_50);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"dir",&BStack_70);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"dist",&AStack_140);
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"layer",auStack_d8,0);
-    ReadPathSpec(param_3,&PStack_128);
-    (**(code **)((longlong)*param_3 + 0x88))(param_3,"ProbeSpec");
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",afStack_148,0);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"startPos",&LStack_50);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"dir",&BStack_70);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"dist",&AStack_140);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"layer",auStack_d8,0);
+    ReadPathSpec(pLog,&PStack_128);
+    (**(code **)((longlong)*pLog + 0x88))(pLog,"ProbeSpec");
     aLStackX_8[0].m_navgraphConnectionDist = 0.0;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"m_probeType",aLStackX_8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"m_probeType",aLStackX_8);
     afStack_60[0] = aLStackX_8[0].m_navgraphConnectionDist;
-    (**(code **)((longlong)*param_3 + 0x90))(param_3);
-    (**(code **)((longlong)*param_3 + 0x38))(param_3,"results.m_generatePath",&fStack_80);
+    (**(code **)((longlong)*pLog + 0x90))(pLog);
+    (**(code **)((longlong)*pLog + 0x38))(pLog,"results.m_generatePath",&fStack_80);
     pSVar7 = GetSpace((uint)afStack_148[0]);
     NavProbe(pSVar7,(Vector3 *)&LStack_50,(Vector3 *)&BStack_70,AStack_140.m_handleImpl._0_4_,
              (uint)auStack_d8,&PStack_128,(ProbeSpec *)afStack_60,(ProbeResults *)auStack_a8);
@@ -7594,28 +7594,28 @@ switchD_142a786ba_caseD_2d:
     local_88 = -NAN;
     fStack_80 = (float)((uint)fStack_80 & 0xffffff00);
     PolylinePathRCPtr::PolylinePathRCPtr((PolylinePathRCPtr *)&uStack_7c);
-    ReadAreaHandle(param_3,(AreaHandle *)auStack_c8);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"startPos",&BStack_70);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"dir",&LStack_50);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"dist",&AStack_140);
-    ReadPathSpec(param_3,&PStack_128);
-    (**(code **)((longlong)*param_3 + 0x88))(param_3,"ProbeSpec");
+    ReadAreaHandle(pLog,(AreaHandle *)auStack_c8);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"startPos",&BStack_70);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"dir",&LStack_50);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"dist",&AStack_140);
+    ReadPathSpec(pLog,&PStack_128);
+    (**(code **)((longlong)*pLog + 0x88))(pLog,"ProbeSpec");
     aLStackX_8[0].m_navgraphConnectionDist = 0.0;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"m_probeType",aLStackX_8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"m_probeType",aLStackX_8);
     afStack_60[0] = aLStackX_8[0].m_navgraphConnectionDist;
-    (**(code **)((longlong)*param_3 + 0x90))(param_3);
-    (**(code **)((longlong)*param_3 + 0x38))(param_3,"results.m_generatePath",&fStack_80);
+    (**(code **)((longlong)*pLog + 0x90))(pLog);
+    (**(code **)((longlong)*pLog + 0x38))(pLog,"results.m_generatePath",&fStack_80);
     NavProbe((AreaHandle *)auStack_c8,(Vector3 *)&BStack_70,(Vector3 *)&LStack_50,
              AStack_140.m_handleImpl._0_4_,&PStack_128,(ProbeSpec *)afStack_60,
              (ProbeResults *)auStack_a8);
     PolylinePathRCPtr::~PolylinePathRCPtr((PolylinePathRCPtr *)&uStack_7c);
-    pAVar12 = (AreaHandle *)(auStack_a8 + 0xc);
+    pAVar10 = (AreaHandle *)(auStack_a8 + 0xc);
     goto LAB_142a7930a;
   case 0xd:
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",aLStackX_8,0);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"startPos",&BStack_70);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"endPos",&LStack_50);
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"layer",&AStack_140,0);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",aLStackX_8,0);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"startPos",&BStack_70);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"endPos",&LStack_50);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"layer",&AStack_140,0);
     pSVar7 = GetSpace((uint)aLStackX_8[0].m_navgraphConnectionDist);
     AreaHandle::AreaHandle((AreaHandle *)(auStack_a8 + 0xc));
     fStack_8c = (float)((uint)fStack_8c & 0xffffff00);
@@ -7626,9 +7626,9 @@ switchD_142a786ba_caseD_2d:
     bVar4 = true;
     break;
   case 0xe:
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"startPos",&BStack_70);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"endPos",&LStack_50);
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"layer",aLStackX_8,0);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"startPos",&BStack_70);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"endPos",&LStack_50);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"layer",aLStackX_8,0);
     AreaHandle::AreaHandle((AreaHandle *)(auStack_a8 + 0xc));
     fStack_8c = (float)((uint)fStack_8c & 0xffffff00);
     CollideLineSegmentAndNavGraphInAllSpaces
@@ -7650,11 +7650,11 @@ switchD_142a786ba_caseD_2d:
     PStack_128.m_linkUsageFlags = 0xffffffff;
     PenaltyTable::PenaltyTable(&PStack_128.m_penaltyTable);
     PStack_128.m_snapMode = SNAP_CLOSEST;
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",aLStackX_8,0);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"centerPos",&LStack_50);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"radius",auStack_d8);
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"layer",&AStack_140,0);
-    ReadPathSpec(param_3,&PStack_128);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",aLStackX_8,0);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"centerPos",&LStack_50);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"radius",auStack_d8);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"layer",&AStack_140,0);
+    ReadPathSpec(pLog,&PStack_128);
     pSVar7 = GetSpace((uint)aLStackX_8[0].m_navgraphConnectionDist);
     CheckCircleFit(pSVar7,(Vector3 *)&LStack_50,(float)auStack_d8,
                    (uint)AStack_140.m_handleImpl._0_4_,&PStack_128,(CircleFitResults *)0x0);
@@ -7673,10 +7673,10 @@ switchD_142a786ba_caseD_2d:
     PStack_128.m_usePathSharingPenalty = false;
     PenaltyTable::PenaltyTable(&PStack_128.m_penaltyTable);
     PStack_128.m_snapMode = SNAP_CLOSEST;
-    ReadAreaHandle(param_3,(AreaHandle *)auStack_c8);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"centerPos",&LStack_50);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"radius",aLStackX_8);
-    ReadPathSpec(param_3,&PStack_128);
+    ReadAreaHandle(pLog,(AreaHandle *)auStack_c8);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"centerPos",&LStack_50);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"radius",aLStackX_8);
+    ReadPathSpec(pLog,&PStack_128);
     CheckCircleFit((AreaHandle *)auStack_c8,(Vector3 *)&LStack_50,
                    aLStackX_8[0].m_navgraphConnectionDist,&PStack_128,(CircleFitResults *)0x0);
     AreaHandle::~AreaHandle((AreaHandle *)auStack_c8);
@@ -7694,12 +7694,12 @@ switchD_142a786ba_caseD_2d:
     PStack_128.m_linkUsageFlags = 0xffffffff;
     PenaltyTable::PenaltyTable(&PStack_128.m_penaltyTable);
     PStack_128.m_snapMode = SNAP_CLOSEST;
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",aLStackX_8,0);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"pos",&BStack_70);
-    (**(code **)((longlong)*param_3 + 0x20))(param_3,"rot",auStack_a8);
-    (**(code **)((longlong)*param_3 + 0x18))(param_3,"extents",&LStack_50);
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"layer",&AStack_140,0);
-    ReadPathSpec(param_3,&PStack_128);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",aLStackX_8,0);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&BStack_70);
+    (**(code **)((longlong)*pLog + 0x20))(pLog,"rot",auStack_a8);
+    (**(code **)((longlong)*pLog + 0x18))(pLog,"extents",&LStack_50);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"layer",&AStack_140,0);
+    ReadPathSpec(pLog,&PStack_128);
     pSVar7 = GetSpace((uint)aLStackX_8[0].m_navgraphConnectionDist);
     CheckBoxFit(pSVar7,(Vector3 *)&BStack_70,(Quaternion *)auStack_a8,(BoxExtents *)&LStack_50,
                 (uint)AStack_140.m_handleImpl._0_4_,&PStack_128,(BoxFitResults *)0x0);
@@ -7718,11 +7718,11 @@ switchD_142a786ba_caseD_2d:
     PStack_128.m_usePathSharingPenalty = false;
     PenaltyTable::PenaltyTable(&PStack_128.m_penaltyTable);
     PStack_128.m_snapMode = SNAP_CLOSEST;
-    ReadAreaHandle(param_3,(AreaHandle *)auStack_c8);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"pos",&BStack_70);
-    (**(code **)((longlong)*param_3 + 0x20))(param_3,"rot",auStack_a8);
-    (**(code **)((longlong)*param_3 + 0x18))(param_3,"extents",&LStack_50);
-    ReadPathSpec(param_3,&PStack_128);
+    ReadAreaHandle(pLog,(AreaHandle *)auStack_c8);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&BStack_70);
+    (**(code **)((longlong)*pLog + 0x20))(pLog,"rot",auStack_a8);
+    (**(code **)((longlong)*pLog + 0x18))(pLog,"extents",&LStack_50);
+    ReadPathSpec(pLog,&PStack_128);
     CheckBoxFit((AreaHandle *)auStack_c8,(Vector3 *)&BStack_70,(Quaternion *)auStack_a8,
                 (BoxExtents *)&LStack_50,&PStack_128,(BoxFitResults *)0x0);
     AreaHandle::~AreaHandle((AreaHandle *)auStack_c8);
@@ -7740,15 +7740,15 @@ switchD_142a786ba_caseD_2d:
     PStack_128.m_linkUsageFlags = 0xffffffff;
     PenaltyTable::PenaltyTable(&PStack_128.m_penaltyTable);
     PStack_128.m_snapMode = SNAP_CLOSEST;
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",aLStackX_8,0);
-    (**(code **)((longlong)*param_3 + 0x88))(param_3,"Triangle");
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"m_v0",auStack_a8);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"m_v1",auStack_a8 + 0xc);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"m_v2",(longlong)&uStack_94 + 4);
-    (**(code **)((longlong)*param_3 + 0x90))(param_3);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"height",auStack_d8);
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"layer",&AStack_140,0);
-    ReadPathSpec(param_3,&PStack_128);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",aLStackX_8,0);
+    (**(code **)((longlong)*pLog + 0x88))(pLog,"Triangle");
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"m_v0",auStack_a8);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"m_v1",auStack_a8 + 0xc);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"m_v2",(longlong)&uStack_94 + 4);
+    (**(code **)((longlong)*pLog + 0x90))(pLog);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"height",auStack_d8);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"layer",&AStack_140,0);
+    ReadPathSpec(pLog,&PStack_128);
     pSVar7 = GetSpace((uint)aLStackX_8[0].m_navgraphConnectionDist);
     CheckTriangleFit(pSVar7,(Triangle *)auStack_a8,(float)auStack_d8,
                      (uint)AStack_140.m_handleImpl._0_4_,&PStack_128,(TriangleFitResults *)0x0);
@@ -7767,14 +7767,14 @@ switchD_142a786ba_caseD_2d:
     PStack_128.m_usePathSharingPenalty = false;
     PenaltyTable::PenaltyTable(&PStack_128.m_penaltyTable);
     PStack_128.m_snapMode = SNAP_CLOSEST;
-    ReadAreaHandle(param_3,(AreaHandle *)auStack_c8);
-    (**(code **)((longlong)*param_3 + 0x88))(param_3,"Triangle");
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"m_v0",auStack_a8);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"m_v1",auStack_a8 + 0xc);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"m_v2",(longlong)&uStack_94 + 4);
-    (**(code **)((longlong)*param_3 + 0x90))(param_3);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"height",aLStackX_8);
-    ReadPathSpec(param_3,&PStack_128);
+    ReadAreaHandle(pLog,(AreaHandle *)auStack_c8);
+    (**(code **)((longlong)*pLog + 0x88))(pLog,"Triangle");
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"m_v0",auStack_a8);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"m_v1",auStack_a8 + 0xc);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"m_v2",(longlong)&uStack_94 + 4);
+    (**(code **)((longlong)*pLog + 0x90))(pLog);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"height",aLStackX_8);
+    ReadPathSpec(pLog,&PStack_128);
     CheckTriangleFit((AreaHandle *)auStack_c8,(Triangle *)auStack_a8,
                      aLStackX_8[0].m_navgraphConnectionDist,&PStack_128,(TriangleFitResults *)0x0);
     AreaHandle::~AreaHandle((AreaHandle *)auStack_c8);
@@ -7794,21 +7794,21 @@ switchD_142a786ba_caseD_2d:
     PStack_128.m_linkUsageFlags = 0xffffffff;
     PenaltyTable::PenaltyTable(&PStack_128.m_penaltyTable);
     PStack_128.m_snapMode = SNAP_CLOSEST;
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",aLStackX_8,0);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",aLStackX_8,0);
     fStack_98 = (float)(MEM_BFXPLANNER & __MEM_TAG_MAX);
     auStack_a8._0_8_ = (AreaHandle *)0x0;
     auStack_a8._8_8_ = (void *)0x0;
-    ReadQueryVolume(param_3,(QueryVolume *)auStack_c8,(Array<bfx::BoundaryPlane> *)auStack_a8);
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"layer",&AStack_140,0);
-    ReadPathSpec(param_3,&PStack_128);
+    ReadQueryVolume(pLog,(QueryVolume *)auStack_c8,(Array<bfx::BoundaryPlane> *)auStack_a8);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"layer",&AStack_140,0);
+    ReadPathSpec(pLog,&PStack_128);
     pSVar7 = GetSpace((uint)aLStackX_8[0].m_navgraphConnectionDist);
     CheckVolumeFit(pSVar7,(QueryVolume *)auStack_c8,(uint)AStack_140.m_handleImpl._0_4_,&PStack_128,
                    (VolumeFitResults *)0x0);
     if (((AreaHandle *)auStack_a8._0_8_ == (AreaHandle *)0x0) || (((uint)fStack_98 >> 8 & 1) != 0))
     goto switchD_142a786ba_caseD_2d;
-    pMVar14 = g_pCurInstance->m_pMemoryManager;
-    bVar4 = pMVar14->m_debugFlags == 0;
-    pAVar12 = (AreaHandle *)auStack_a8._0_8_;
+    pMVar12 = g_pCurInstance->m_pMemoryManager;
+    bVar4 = pMVar12->m_debugFlags == 0;
+    pAVar10 = (AreaHandle *)auStack_a8._0_8_;
     goto LAB_142a7ae5b;
   case 0x16:
     AreaHandle::AreaHandle((AreaHandle *)auStack_c8);
@@ -7828,23 +7828,23 @@ switchD_142a786ba_caseD_2d:
     PStack_128.m_usePathSharingPenalty = false;
     PenaltyTable::PenaltyTable(&PStack_128.m_penaltyTable);
     PStack_128.m_snapMode = SNAP_CLOSEST;
-    ReadAreaHandle(param_3,(AreaHandle *)auStack_c8);
+    ReadAreaHandle(pLog,(AreaHandle *)auStack_c8);
     fStack_98 = (float)(MEM_BFXPLANNER & __MEM_TAG_MAX);
     auStack_a8._0_8_ = (BoundaryPlane *)0x0;
     auStack_a8._8_8_ = (void *)0x0;
-    ReadQueryVolume(param_3,(QueryVolume *)&LStack_50,(Array<bfx::BoundaryPlane> *)auStack_a8);
-    ReadPathSpec(param_3,&PStack_128);
+    ReadQueryVolume(pLog,(QueryVolume *)&LStack_50,(Array<bfx::BoundaryPlane> *)auStack_a8);
+    ReadPathSpec(pLog,&PStack_128);
     CheckVolumeFit((AreaHandle *)auStack_c8,(QueryVolume *)&LStack_50,&PStack_128,
                    (VolumeFitResults *)0x0);
     if (((BoundaryPlane *)auStack_a8._0_8_ != (BoundaryPlane *)0x0) &&
        (((uint)fStack_98 >> 8 & 1) == 0)) {
-      pMVar14 = g_pCurInstance->m_pMemoryManager;
-      if (pMVar14->m_debugFlags == 0) {
-        (**(code **)((longlong)*pMVar14->m_pCustomAllocator + 0x10))();
+      pMVar12 = g_pCurInstance->m_pMemoryManager;
+      if (pMVar12->m_debugFlags == 0) {
+        (**(code **)((longlong)*pMVar12->m_pCustomAllocator + 0x10))();
         AreaHandle::~AreaHandle((AreaHandle *)auStack_c8);
         return true;
       }
-      MemoryManager::Free(pMVar14,(void *)auStack_a8._0_8_);
+      MemoryManager::Free(pMVar12,(void *)auStack_a8._0_8_);
     }
     AreaHandle::~AreaHandle((AreaHandle *)auStack_c8);
     bVar4 = true;
@@ -7861,10 +7861,10 @@ switchD_142a786ba_caseD_2d:
     PStack_128.m_linkUsageFlags = 0xffffffff;
     PenaltyTable::PenaltyTable(&PStack_128.m_penaltyTable);
     PStack_128.m_snapMode = SNAP_CLOSEST;
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",aLStackX_8,0);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"pos",&LStack_50);
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"PlanLayer",&AStack_140,0);
-    ReadPathSpec(param_3,&PStack_128);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",aLStackX_8,0);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&LStack_50);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"PlanLayer",&AStack_140,0);
+    ReadPathSpec(pLog,&PStack_128);
     pSVar7 = GetSpace((uint)aLStackX_8[0].m_navgraphConnectionDist);
     GetClosestArea((AreaHandle *)auStack_a8,pSVar7,(Vector3 *)&LStack_50,
                    (uint)AStack_140.m_handleImpl._0_4_,&PStack_128);
@@ -7883,10 +7883,10 @@ switchD_142a786ba_caseD_2d:
     PStack_128.m_linkUsageFlags = 0xffffffff;
     PenaltyTable::PenaltyTable(&PStack_128.m_penaltyTable);
     PStack_128.m_snapMode = SNAP_CLOSEST;
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",aLStackX_8,0);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"pos",&LStack_50);
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"PlanLayer",&AStack_140,0);
-    ReadPathSpec(param_3,&PStack_128);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",aLStackX_8,0);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&LStack_50);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"PlanLayer",&AStack_140,0);
+    ReadPathSpec(pLog,&PStack_128);
     pSVar7 = GetSpace((uint)aLStackX_8[0].m_navgraphConnectionDist);
     GetClosestLink((LinkHandle *)auStack_a8,pSVar7,(Vector3 *)&LStack_50,
                    (uint)AStack_140.m_handleImpl._0_4_,&PStack_128);
@@ -7894,7 +7894,7 @@ switchD_142a786ba_caseD_2d:
     bVar4 = true;
     break;
   case 0x19:
-    iVar16 = 0;
+    iVar14 = 0;
     PStack_128.m_obstacleBlockageFlags = 0xffffffff;
     PStack_128.m_areaUsageFlags = 0xffffffff;
     PStack_128.m_obstacleMode = BLOCKED_IF_ANY_MATCH;
@@ -7906,34 +7906,34 @@ switchD_142a786ba_caseD_2d:
     PStack_128.m_linkUsageFlags = 0xffffffff;
     PenaltyTable::PenaltyTable(&PStack_128.m_penaltyTable);
     PStack_128.m_snapMode = SNAP_CLOSEST;
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",&AStack_140,0);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"pos",&LStack_50);
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"PlanLayer",afStack_148,0);
-    ReadPathSpec(param_3,&PStack_128);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"radius",auStack_d8);
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"maxNumLinks",aLStackX_8);
-    pAVar12 = MemoryManager::MallocWrapper
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",&AStack_140,0);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&LStack_50);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"PlanLayer",afStack_148,0);
+    ReadPathSpec(pLog,&PStack_128);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"radius",auStack_d8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"maxNumLinks",aLStackX_8);
+    pAVar10 = MemoryManager::MallocWrapper
                         (g_pCurInstance->m_pMemoryManager,
                          (longlong)(int)aLStackX_8[0].m_navgraphConnectionDist << 4,MEM_BFXPLANNER);
-    iVar15 = 0;
+    iVar13 = 0;
     LVar5.m_navgraphConnectionDist = aLStackX_8[0].m_navgraphConnectionDist;
     if (0 < (int)aLStackX_8[0].m_navgraphConnectionDist) {
       do {
-        if (pAVar12 + iVar15 != (AreaHandle *)0x0) {
-          LinkHandle::LinkHandle((LinkHandle *)(pAVar12 + iVar15));
+        if (pAVar10 + iVar13 != (AreaHandle *)0x0) {
+          LinkHandle::LinkHandle((LinkHandle *)(pAVar10 + iVar13));
           LVar5.m_navgraphConnectionDist = aLStackX_8[0].m_navgraphConnectionDist;
         }
-        iVar15 = iVar15 + 1;
-      } while (iVar15 < (int)LVar5.m_navgraphConnectionDist);
+        iVar13 = iVar13 + 1;
+      } while (iVar13 < (int)LVar5.m_navgraphConnectionDist);
     }
     pSVar7 = GetSpace((uint)AStack_140.m_handleImpl._0_4_);
     GetClosestLinks(pSVar7,(Vector3 *)&LStack_50,(uint)afStack_148[0],&PStack_128,(float)auStack_d8,
-                    (int)aLStackX_8[0].m_navgraphConnectionDist,(LinkHandle *)pAVar12);
+                    (int)aLStackX_8[0].m_navgraphConnectionDist,(LinkHandle *)pAVar10);
     if (0 < (int)aLStackX_8[0].m_navgraphConnectionDist) {
       do {
-        LinkHandle::~LinkHandle((LinkHandle *)(pAVar12 + iVar16));
-        iVar16 = iVar16 + 1;
-      } while (iVar16 < (int)aLStackX_8[0].m_navgraphConnectionDist);
+        LinkHandle::~LinkHandle((LinkHandle *)(pAVar10 + iVar14));
+        iVar14 = iVar14 + 1;
+      } while (iVar14 < (int)aLStackX_8[0].m_navgraphConnectionDist);
     }
     goto LAB_142a7ae4c;
   case 0x1a:
@@ -7949,14 +7949,14 @@ switchD_142a786ba_caseD_2d:
     PStack_128.m_usePathSharingPenalty = false;
     PenaltyTable::PenaltyTable(&PStack_128.m_penaltyTable);
     PStack_128.m_snapMode = SNAP_CLOSEST;
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"pos",&LStack_50);
-    ReadAreaHandle(param_3,(AreaHandle *)auStack_c8);
-    ReadPathSpec(param_3,&PStack_128);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&LStack_50);
+    ReadAreaHandle(pLog,(AreaHandle *)auStack_c8);
+    ReadPathSpec(pLog,&PStack_128);
     GetClosestReachableArea
               ((AreaHandle *)auStack_a8,(Vector3 *)&LStack_50,(AreaHandle *)auStack_c8,&PStack_128);
-    pAVar12 = (AreaHandle *)auStack_a8;
+    pAVar10 = (AreaHandle *)auStack_a8;
 LAB_142a7930a:
-    AreaHandle::~AreaHandle(pAVar12);
+    AreaHandle::~AreaHandle(pAVar10);
     AreaHandle::~AreaHandle((AreaHandle *)auStack_c8);
     goto switchD_142a786ba_caseD_2d;
   case 0x1b:
@@ -7973,9 +7973,9 @@ LAB_142a7930a:
     PStack_128.m_usePathSharingPenalty = false;
     PenaltyTable::PenaltyTable(&PStack_128.m_penaltyTable);
     PStack_128.m_snapMode = SNAP_CLOSEST;
-    ReadAreaHandle(param_3,(AreaHandle *)&LStack_50);
-    ReadAreaHandle(param_3,(AreaHandle *)auStack_c8);
-    ReadPathSpec(param_3,&PStack_128);
+    ReadAreaHandle(pLog,(AreaHandle *)&LStack_50);
+    ReadAreaHandle(pLog,(AreaHandle *)auStack_c8);
+    ReadPathSpec(pLog,&PStack_128);
     IsAreaReachableFromArea((AreaHandle *)&LStack_50,(AreaHandle *)auStack_c8,&PStack_128);
     AreaHandle::~AreaHandle((AreaHandle *)auStack_c8);
     AreaHandle::~AreaHandle((AreaHandle *)&LStack_50);
@@ -7993,11 +7993,11 @@ LAB_142a7930a:
     PStack_128.m_linkUsageFlags = 0xffffffff;
     PenaltyTable::PenaltyTable(&PStack_128.m_penaltyTable);
     PStack_128.m_snapMode = SNAP_CLOSEST;
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",aLStackX_8,0);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"startPos",&BStack_70);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"endPos",&LStack_50);
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"PlanLayer",&AStack_140,0);
-    ReadPathSpec(param_3,&PStack_128);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",aLStackX_8,0);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"startPos",&BStack_70);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"endPos",&LStack_50);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"PlanLayer",&AStack_140,0);
+    ReadPathSpec(pLog,&PStack_128);
     pSVar7 = GetSpace((uint)aLStackX_8[0].m_navgraphConnectionDist);
     IsStraightLineReachable
               (pSVar7,(Vector3 *)&BStack_70,(Vector3 *)&LStack_50,
@@ -8018,11 +8018,11 @@ LAB_142a7930a:
     PStack_128.m_usePathSharingPenalty = false;
     PenaltyTable::PenaltyTable(&PStack_128.m_penaltyTable);
     PStack_128.m_snapMode = SNAP_CLOSEST;
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"startPos",&BStack_70);
-    ReadAreaHandle(param_3,&AStack_140);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"endPos",&LStack_50);
-    ReadAreaHandle(param_3,(AreaHandle *)auStack_c8);
-    ReadPathSpec(param_3,&PStack_128);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"startPos",&BStack_70);
+    ReadAreaHandle(pLog,&AStack_140);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"endPos",&LStack_50);
+    ReadAreaHandle(pLog,(AreaHandle *)auStack_c8);
+    ReadPathSpec(pLog,&PStack_128);
     IsStraightLineReachable
               ((Vector3 *)&BStack_70,&AStack_140,(Vector3 *)&LStack_50,(AreaHandle *)auStack_c8,
                &PStack_128);
@@ -8031,7 +8031,7 @@ LAB_142a7930a:
     bVar4 = true;
     break;
   case 0x1e:
-    iVar16 = 0;
+    iVar14 = 0;
     PStack_128.m_obstacleBlockageFlags = 0xffffffff;
     PStack_128.m_areaUsageFlags = 0xffffffff;
     PStack_128.m_obstacleMode = BLOCKED_IF_ANY_MATCH;
@@ -8043,39 +8043,39 @@ LAB_142a7930a:
     PStack_128.m_linkUsageFlags = 0xffffffff;
     PenaltyTable::PenaltyTable(&PStack_128.m_penaltyTable);
     PStack_128.m_snapMode = SNAP_CLOSEST;
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",&AStack_140,0);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"pos",&LStack_50);
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"PlanLayer",afStack_148,0);
-    ReadPathSpec(param_3,&PStack_128);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"radius",auStack_d8);
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"maxNumAreas",aLStackX_8);
-    pAVar12 = MemoryManager::MallocWrapper
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",&AStack_140,0);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&LStack_50);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"PlanLayer",afStack_148,0);
+    ReadPathSpec(pLog,&PStack_128);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"radius",auStack_d8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"maxNumAreas",aLStackX_8);
+    pAVar10 = MemoryManager::MallocWrapper
                         (g_pCurInstance->m_pMemoryManager,
                          (longlong)(int)aLStackX_8[0].m_navgraphConnectionDist << 4,MEM_BFXPLANNER);
-    iVar15 = 0;
+    iVar13 = 0;
     LVar5.m_navgraphConnectionDist = aLStackX_8[0].m_navgraphConnectionDist;
     if (0 < (int)aLStackX_8[0].m_navgraphConnectionDist) {
       do {
-        if (pAVar12 + iVar15 != (AreaHandle *)0x0) {
-          AreaHandle::AreaHandle(pAVar12 + iVar15);
+        if (pAVar10 + iVar13 != (AreaHandle *)0x0) {
+          AreaHandle::AreaHandle(pAVar10 + iVar13);
           LVar5.m_navgraphConnectionDist = aLStackX_8[0].m_navgraphConnectionDist;
         }
-        iVar15 = iVar15 + 1;
-      } while (iVar15 < (int)LVar5.m_navgraphConnectionDist);
+        iVar13 = iVar13 + 1;
+      } while (iVar13 < (int)LVar5.m_navgraphConnectionDist);
     }
     pSVar7 = GetSpace((uint)AStack_140.m_handleImpl._0_4_);
     GetClosestAreas(pSVar7,(Vector3 *)&LStack_50,(uint)afStack_148[0],&PStack_128,(float)auStack_d8,
-                    (int)aLStackX_8[0].m_navgraphConnectionDist,pAVar12);
+                    (int)aLStackX_8[0].m_navgraphConnectionDist,pAVar10);
     if (0 < (int)aLStackX_8[0].m_navgraphConnectionDist) {
       do {
-        AreaHandle::~AreaHandle(pAVar12 + iVar16);
-        iVar16 = iVar16 + 1;
-      } while (iVar16 < (int)aLStackX_8[0].m_navgraphConnectionDist);
+        AreaHandle::~AreaHandle(pAVar10 + iVar14);
+        iVar14 = iVar14 + 1;
+      } while (iVar14 < (int)aLStackX_8[0].m_navgraphConnectionDist);
     }
     goto LAB_142a7ae4c;
   case 0x1f:
     AreaHandle::AreaHandle((AreaHandle *)auStack_c8);
-    iVar16 = 0;
+    iVar14 = 0;
     PStack_128.m_obstacleBlockageFlags = 0xffffffff;
     PStack_128.m_areaUsageFlags = 0xffffffff;
     PStack_128.m_obstacleMode = BLOCKED_IF_ANY_MATCH;
@@ -8087,38 +8087,38 @@ LAB_142a7930a:
     PStack_128.m_usePathSharingPenalty = false;
     PenaltyTable::PenaltyTable(&PStack_128.m_penaltyTable);
     PStack_128.m_snapMode = SNAP_CLOSEST;
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"pos",&LStack_50);
-    ReadAreaHandle(param_3,(AreaHandle *)auStack_c8);
-    ReadPathSpec(param_3,&PStack_128);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"radius",&AStack_140);
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"maxNumAreas",aLStackX_8);
-    pAVar12 = MemoryManager::MallocWrapper
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&LStack_50);
+    ReadAreaHandle(pLog,(AreaHandle *)auStack_c8);
+    ReadPathSpec(pLog,&PStack_128);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"radius",&AStack_140);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"maxNumAreas",aLStackX_8);
+    pAVar10 = MemoryManager::MallocWrapper
                         (g_pCurInstance->m_pMemoryManager,
                          (longlong)(int)aLStackX_8[0].m_navgraphConnectionDist << 4,MEM_BFXPLANNER);
-    iVar15 = 0;
+    iVar13 = 0;
     LVar5.m_navgraphConnectionDist = aLStackX_8[0].m_navgraphConnectionDist;
     if (0 < (int)aLStackX_8[0].m_navgraphConnectionDist) {
       do {
-        if (pAVar12 + iVar15 != (AreaHandle *)0x0) {
-          AreaHandle::AreaHandle(pAVar12 + iVar15);
+        if (pAVar10 + iVar13 != (AreaHandle *)0x0) {
+          AreaHandle::AreaHandle(pAVar10 + iVar13);
           LVar5.m_navgraphConnectionDist = aLStackX_8[0].m_navgraphConnectionDist;
         }
-        iVar15 = iVar15 + 1;
-      } while (iVar15 < (int)LVar5.m_navgraphConnectionDist);
+        iVar13 = iVar13 + 1;
+      } while (iVar13 < (int)LVar5.m_navgraphConnectionDist);
     }
     GetClosestReachableAreas
               ((Vector3 *)&LStack_50,(AreaHandle *)auStack_c8,&PStack_128,
-               AStack_140.m_handleImpl._0_4_,(int)LVar5.m_navgraphConnectionDist,pAVar12);
+               AStack_140.m_handleImpl._0_4_,(int)LVar5.m_navgraphConnectionDist,pAVar10);
     if (0 < (int)aLStackX_8[0].m_navgraphConnectionDist) {
       do {
-        AreaHandle::~AreaHandle(pAVar12 + iVar16);
-        iVar16 = iVar16 + 1;
-      } while (iVar16 < (int)aLStackX_8[0].m_navgraphConnectionDist);
+        AreaHandle::~AreaHandle(pAVar10 + iVar14);
+        iVar14 = iVar14 + 1;
+      } while (iVar14 < (int)aLStackX_8[0].m_navgraphConnectionDist);
     }
     goto LAB_142a7a470;
   case 0x20:
     AreaHandle::AreaHandle((AreaHandle *)auStack_c8);
-    iVar16 = 0;
+    iVar14 = 0;
     PStack_128.m_obstacleBlockageFlags = 0xffffffff;
     PStack_128.m_areaUsageFlags = 0xffffffff;
     PStack_128.m_obstacleMode = BLOCKED_IF_ANY_MATCH;
@@ -8130,40 +8130,40 @@ LAB_142a7930a:
     PStack_128.m_usePathSharingPenalty = false;
     PenaltyTable::PenaltyTable(&PStack_128.m_penaltyTable);
     PStack_128.m_snapMode = SNAP_CLOSEST;
-    ReadAreaHandle(param_3,(AreaHandle *)auStack_c8);
-    ReadPathSpec(param_3,&PStack_128);
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"maxNumAreas",aLStackX_8);
-    pAVar12 = MemoryManager::MallocWrapper
+    ReadAreaHandle(pLog,(AreaHandle *)auStack_c8);
+    ReadPathSpec(pLog,&PStack_128);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"maxNumAreas",aLStackX_8);
+    pAVar10 = MemoryManager::MallocWrapper
                         (g_pCurInstance->m_pMemoryManager,
                          (longlong)(int)aLStackX_8[0].m_navgraphConnectionDist << 4,MEM_BFXPLANNER);
-    iVar15 = 0;
+    iVar13 = 0;
     LVar5.m_navgraphConnectionDist = aLStackX_8[0].m_navgraphConnectionDist;
     if (0 < (int)aLStackX_8[0].m_navgraphConnectionDist) {
       do {
-        if (pAVar12 + iVar15 != (AreaHandle *)0x0) {
-          AreaHandle::AreaHandle(pAVar12 + iVar15);
+        if (pAVar10 + iVar13 != (AreaHandle *)0x0) {
+          AreaHandle::AreaHandle(pAVar10 + iVar13);
           LVar5.m_navgraphConnectionDist = aLStackX_8[0].m_navgraphConnectionDist;
         }
-        iVar15 = iVar15 + 1;
-      } while (iVar15 < (int)LVar5.m_navgraphConnectionDist);
+        iVar13 = iVar13 + 1;
+      } while (iVar13 < (int)LVar5.m_navgraphConnectionDist);
     }
     GetFloodFillAreas((AreaHandle *)auStack_c8,&PStack_128,(int)LVar5.m_navgraphConnectionDist,
-                      pAVar12);
+                      pAVar10);
     if (0 < (int)aLStackX_8[0].m_navgraphConnectionDist) {
       do {
-        AreaHandle::~AreaHandle(pAVar12 + iVar16);
-        iVar16 = iVar16 + 1;
-      } while (iVar16 < (int)aLStackX_8[0].m_navgraphConnectionDist);
+        AreaHandle::~AreaHandle(pAVar10 + iVar14);
+        iVar14 = iVar14 + 1;
+      } while (iVar14 < (int)aLStackX_8[0].m_navgraphConnectionDist);
     }
 LAB_142a7a470:
-    pMVar14 = g_pCurInstance->m_pMemoryManager;
-    if (pMVar14->m_debugFlags == 0) {
-      (**(code **)((longlong)*pMVar14->m_pCustomAllocator + 0x10))();
+    pMVar12 = g_pCurInstance->m_pMemoryManager;
+    if (pMVar12->m_debugFlags == 0) {
+      (**(code **)((longlong)*pMVar12->m_pCustomAllocator + 0x10))();
       AreaHandle::~AreaHandle((AreaHandle *)auStack_c8);
       bVar4 = true;
     }
     else {
-      MemoryManager::Free(pMVar14,pAVar12);
+      MemoryManager::Free(pMVar12,pAVar10);
       AreaHandle::~AreaHandle((AreaHandle *)auStack_c8);
       bVar4 = true;
     }
@@ -8181,25 +8181,25 @@ LAB_142a7a470:
     PenaltyTable::PenaltyTable(&PStack_128.m_penaltyTable);
     PStack_128.m_snapMode = SNAP_CLOSEST;
     aLStackX_8[0].m_navgraphConnectionDist._0_3_ = 0x101;
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",&AStack_140,0);
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"pathID",afStack_148,0);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"startPos",auStack_c8);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"goalPos",&LStack_50);
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"layer",auStack_d8,0);
-    ReadPathSpec(param_3,&PStack_128);
-    ReadPathCreationOptions(param_3,(PathCreationOptions *)aLStackX_8);
-    pVVar9 = (Vector3 *)GetSpace((uint)AStack_140.m_handleImpl._0_4_);
-    CreatePolylinePath((SpaceHandle *)afStack_60,pVVar9,(Vector3 *)auStack_c8,(uint)&LStack_50,
-                       (PathSpec *)CONCAT44(uVar17,auStack_d8),(PathCreationOptions *)&PStack_128);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",&AStack_140,0);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"pathID",afStack_148,0);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"startPos",auStack_c8);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"goalPos",&LStack_50);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"layer",auStack_d8,0);
+    ReadPathSpec(pLog,&PStack_128);
+    ReadPathCreationOptions(pLog,(PathCreationOptions *)aLStackX_8);
+    startPos = (Vector3 *)GetSpace((uint)AStack_140.m_handleImpl._0_4_);
+    CreatePolylinePath((SpaceHandle *)afStack_60,startPos,(Vector3 *)auStack_c8,(uint)&LStack_50,
+                       (PathSpec *)CONCAT44(uVar15,auStack_d8),(PathCreationOptions *)&PStack_128);
     bVar4 = IsRCPtrNULL((PolylinePathRCPtr *)afStack_60);
     if (!bVar4) {
-      lVar11 = (**(code **)((longlong)*param_3 + 200))(param_3);
-      lVar11 = *(longlong *)(*(longlong *)(*(longlong *)(lVar11 + 0x18) + 8) + 0x30);
-      PVar10.m_pProxy =
+      lVar9 = (**(code **)((longlong)*pLog + 200))(pLog);
+      lVar9 = *(longlong *)(*(longlong *)(*(longlong *)(lVar9 + 0x18) + 8) + 0x30);
+      PVar8.m_pProxy =
            PolylinePathRCPtr::PolylinePathRCPtr
                      ((PolylinePathRCPtr *)&BStack_70,(PolylinePathRCPtr *)afStack_60);
       ArrayMap<bfx::PolylinePathRCPtr>::add
-                ((ArrayMap<bfx::PolylinePathRCPtr> *)(lVar11 + 0x38),(uint)afStack_148[0],PVar10);
+                ((ArrayMap<bfx::PolylinePathRCPtr> *)(lVar9 + 0x38),(uint)afStack_148[0],PVar8);
     }
     PolylinePathRCPtr::~PolylinePathRCPtr((PolylinePathRCPtr *)afStack_60);
     bVar4 = true;
@@ -8218,24 +8218,24 @@ LAB_142a7a470:
     PenaltyTable::PenaltyTable(&PStack_128.m_penaltyTable);
     PStack_128.m_snapMode = SNAP_CLOSEST;
     aLStackX_8[0].m_navgraphConnectionDist._0_3_ = 0x101;
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"pathID",&AStack_140,0);
-    ReadAreaHandle(param_3,(AreaHandle *)afStack_60);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"startPos",&LStack_50);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"goalPos",auStack_c8);
-    ReadPathSpec(param_3,&PStack_128);
-    ReadPathCreationOptions(param_3,(PathCreationOptions *)aLStackX_8);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"pathID",&AStack_140,0);
+    ReadAreaHandle(pLog,(AreaHandle *)afStack_60);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"startPos",&LStack_50);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"goalPos",auStack_c8);
+    ReadPathSpec(pLog,&PStack_128);
+    ReadPathCreationOptions(pLog,(PathCreationOptions *)aLStackX_8);
     CreatePolylinePath((AreaHandle *)auStack_d8,(Vector3 *)afStack_60,(Vector3 *)&LStack_50,
                        (PathSpec *)auStack_c8,(PathCreationOptions *)&PStack_128);
     bVar4 = IsRCPtrNULL((PolylinePathRCPtr *)auStack_d8);
     if (!bVar4) {
-      lVar11 = (**(code **)((longlong)*param_3 + 200))(param_3);
-      lVar11 = *(longlong *)(*(longlong *)(*(longlong *)(lVar11 + 0x18) + 8) + 0x30);
-      PVar10.m_pProxy =
+      lVar9 = (**(code **)((longlong)*pLog + 200))(pLog);
+      lVar9 = *(longlong *)(*(longlong *)(*(longlong *)(lVar9 + 0x18) + 8) + 0x30);
+      PVar8.m_pProxy =
            PolylinePathRCPtr::PolylinePathRCPtr
                      ((PolylinePathRCPtr *)&BStack_70,(PolylinePathRCPtr *)auStack_d8);
       ArrayMap<bfx::PolylinePathRCPtr>::add
-                ((ArrayMap<bfx::PolylinePathRCPtr> *)(lVar11 + 0x38),
-                 (uint)AStack_140.m_handleImpl._0_4_,PVar10);
+                ((ArrayMap<bfx::PolylinePathRCPtr> *)(lVar9 + 0x38),
+                 (uint)AStack_140.m_handleImpl._0_4_,PVar8);
     }
     PolylinePathRCPtr::~PolylinePathRCPtr((PolylinePathRCPtr *)auStack_d8);
     AreaHandle::~AreaHandle((AreaHandle *)afStack_60);
@@ -8256,26 +8256,26 @@ LAB_142a7a470:
     PenaltyTable::PenaltyTable(&PStack_128.m_penaltyTable);
     PStack_128.m_snapMode = SNAP_CLOSEST;
     aLStackX_8[0].m_navgraphConnectionDist._0_3_ = 0x101;
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"pathID",&AStack_140,0);
-    ReadAreaHandle(param_3,(AreaHandle *)auStack_a8);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"startPos",&LStack_50);
-    ReadAreaHandle(param_3,(AreaHandle *)afStack_60);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"goalPos",auStack_c8);
-    ReadPathSpec(param_3,&PStack_128);
-    ReadPathCreationOptions(param_3,(PathCreationOptions *)aLStackX_8);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"pathID",&AStack_140,0);
+    ReadAreaHandle(pLog,(AreaHandle *)auStack_a8);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"startPos",&LStack_50);
+    ReadAreaHandle(pLog,(AreaHandle *)afStack_60);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"goalPos",auStack_c8);
+    ReadPathSpec(pLog,&PStack_128);
+    ReadPathCreationOptions(pLog,(PathCreationOptions *)aLStackX_8);
     CreatePolylinePath((AreaHandle *)auStack_d8,(Vector3 *)auStack_a8,(AreaHandle *)&LStack_50,
                        (Vector3 *)afStack_60,(PathSpec *)auStack_c8,
                        (PathCreationOptions *)&PStack_128);
     bVar4 = IsRCPtrNULL((PolylinePathRCPtr *)auStack_d8);
     if (!bVar4) {
-      lVar11 = (**(code **)((longlong)*param_3 + 200))(param_3);
-      lVar11 = *(longlong *)(*(longlong *)(*(longlong *)(lVar11 + 0x18) + 8) + 0x30);
-      PVar10.m_pProxy =
+      lVar9 = (**(code **)((longlong)*pLog + 200))(pLog);
+      lVar9 = *(longlong *)(*(longlong *)(*(longlong *)(lVar9 + 0x18) + 8) + 0x30);
+      PVar8.m_pProxy =
            PolylinePathRCPtr::PolylinePathRCPtr
                      ((PolylinePathRCPtr *)&BStack_70,(PolylinePathRCPtr *)auStack_d8);
       ArrayMap<bfx::PolylinePathRCPtr>::add
-                ((ArrayMap<bfx::PolylinePathRCPtr> *)(lVar11 + 0x38),
-                 (uint)AStack_140.m_handleImpl._0_4_,PVar10);
+                ((ArrayMap<bfx::PolylinePathRCPtr> *)(lVar9 + 0x38),
+                 (uint)AStack_140.m_handleImpl._0_4_,PVar8);
     }
     PolylinePathRCPtr::~PolylinePathRCPtr((PolylinePathRCPtr *)auStack_d8);
     AreaHandle::~AreaHandle((AreaHandle *)afStack_60);
@@ -8284,23 +8284,23 @@ LAB_142a7a470:
     break;
   case 0x24:
     aLStackX_8[0].m_navgraphConnectionDist = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"pathID",aLStackX_8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"pathID",aLStackX_8);
     PolylinePathRCPtr::PolylinePathRCPtr((PolylinePathRCPtr *)&AStack_140);
-    lVar11 = (**(code **)((longlong)*param_3 + 200))(param_3);
-    iVar16 = 0;
-    lVar11 = *(longlong *)(*(longlong *)(*(longlong *)(lVar11 + 0x18) + 8) + 0x30);
-    iVar15 = *(int *)(lVar11 + 0x40);
-    if (0 < iVar15) {
-      lVar11 = *(longlong *)(lVar11 + 0x38);
+    lVar9 = (**(code **)((longlong)*pLog + 200))(pLog);
+    iVar14 = 0;
+    lVar9 = *(longlong *)(*(longlong *)(*(longlong *)(lVar9 + 0x18) + 8) + 0x30);
+    iVar13 = *(int *)(lVar9 + 0x40);
+    if (0 < iVar13) {
+      lVar9 = *(longlong *)(lVar9 + 0x38);
       do {
-        if (*(float *)(lVar11 + (longlong)iVar16 * 0xc) == aLStackX_8[0].m_navgraphConnectionDist) {
+        if (*(float *)(lVar9 + (longlong)iVar14 * 0xc) == aLStackX_8[0].m_navgraphConnectionDist) {
           PolylinePathRCPtr::operator=
                     ((PolylinePathRCPtr *)&AStack_140,
-                     (PolylinePathRCPtr *)(lVar11 + 4 + (longlong)iVar16 * 0xc));
+                     (PolylinePathRCPtr *)(lVar9 + 4 + (longlong)iVar14 * 0xc));
           break;
         }
-        iVar16 = iVar16 + 1;
-      } while (iVar16 < iVar15);
+        iVar14 = iVar14 + 1;
+      } while (iVar14 < iVar13);
     }
     bVar4 = PolylinePathRCPtr::IsValid((PolylinePathRCPtr *)&AStack_140);
     if (bVar4) {
@@ -8311,72 +8311,72 @@ LAB_142a7a470:
     break;
   case 0x25:
     aLStackX_8[0].m_navgraphConnectionDist = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"pathID",aLStackX_8);
-    lVar11 = (**(code **)((longlong)*param_3 + 200))(param_3);
-    iVar16 = 0;
-    lVar11 = *(longlong *)(*(longlong *)(*(longlong *)(lVar11 + 0x18) + 8) + 0x30);
-    iVar15 = *(int *)(lVar11 + 0x40);
-    if (0 < iVar15) {
-      lVar3 = *(longlong *)(lVar11 + 0x38);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"pathID",aLStackX_8);
+    lVar9 = (**(code **)((longlong)*pLog + 200))(pLog);
+    iVar14 = 0;
+    lVar9 = *(longlong *)(*(longlong *)(*(longlong *)(lVar9 + 0x18) + 8) + 0x30);
+    iVar13 = *(int *)(lVar9 + 0x40);
+    if (0 < iVar13) {
+      lVar3 = *(longlong *)(lVar9 + 0x38);
       do {
-        puVar1 = (undefined4 *)(lVar3 + (longlong)iVar16 * 0xc);
-        if (*(float *)(lVar3 + (longlong)iVar16 * 0xc) == aLStackX_8[0].m_navgraphConnectionDist) {
-          for (; puVar1 < (undefined4 *)(lVar3 + (longlong)(iVar15 + -1) * 0xc); puVar1 = puVar1 + 3
+        puVar1 = (undefined4 *)(lVar3 + (longlong)iVar14 * 0xc);
+        if (*(float *)(lVar3 + (longlong)iVar14 * 0xc) == aLStackX_8[0].m_navgraphConnectionDist) {
+          for (; puVar1 < (undefined4 *)(lVar3 + (longlong)(iVar13 + -1) * 0xc); puVar1 = puVar1 + 3
               ) {
             *puVar1 = puVar1[3];
             PolylinePathRCPtr::operator=
                       ((PolylinePathRCPtr *)(puVar1 + 1),(PolylinePathRCPtr *)(puVar1 + 4));
           }
           PolylinePathRCPtr::~PolylinePathRCPtr((PolylinePathRCPtr *)(puVar1 + 1));
-          *(int *)(lVar11 + 0x40) = *(int *)(lVar11 + 0x40) + -1;
+          *(int *)(lVar9 + 0x40) = *(int *)(lVar9 + 0x40) + -1;
           return true;
         }
-        iVar16 = iVar16 + 1;
-      } while (iVar16 < iVar15);
+        iVar14 = iVar14 + 1;
+      } while (iVar14 < iVar13);
       return true;
     }
     goto switchD_142a786ba_caseD_2d;
   case 0x26:
-    bVar4 = ReplaySearchToMultipleGoals1(param_3);
+    bVar4 = ReplaySearchToMultipleGoals1(pLog);
     break;
   case 0x27:
-    bVar4 = ReplaySearchToMultipleGoals2(param_3);
+    bVar4 = ReplaySearchToMultipleGoals2(pLog);
     break;
   case 0x28:
     aLStackX_8[0].m_navgraphConnectionDist = -NAN;
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"multiPathID",aLStackX_8);
-    lVar11 = (**(code **)((longlong)*param_3 + 200))(param_3);
-    iVar16 = 0;
-    lVar11 = *(longlong *)(*(longlong *)(*(longlong *)(lVar11 + 0x18) + 8) + 0x30);
-    iVar15 = *(int *)(lVar11 + 0x58);
-    if (0 < iVar15) {
-      lVar3 = *(longlong *)(lVar11 + 0x50);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"multiPathID",aLStackX_8);
+    lVar9 = (**(code **)((longlong)*pLog + 200))(pLog);
+    iVar14 = 0;
+    lVar9 = *(longlong *)(*(longlong *)(*(longlong *)(lVar9 + 0x18) + 8) + 0x30);
+    iVar13 = *(int *)(lVar9 + 0x58);
+    if (0 < iVar13) {
+      lVar3 = *(longlong *)(lVar9 + 0x50);
       do {
-        puVar1 = (undefined4 *)(lVar3 + (longlong)iVar16 * 0xc);
-        if (*(float *)(lVar3 + (longlong)iVar16 * 0xc) == aLStackX_8[0].m_navgraphConnectionDist) {
-          for (; puVar1 < (undefined4 *)(lVar3 + (longlong)(iVar15 + -1) * 0xc); puVar1 = puVar1 + 3
+        puVar1 = (undefined4 *)(lVar3 + (longlong)iVar14 * 0xc);
+        if (*(float *)(lVar3 + (longlong)iVar14 * 0xc) == aLStackX_8[0].m_navgraphConnectionDist) {
+          for (; puVar1 < (undefined4 *)(lVar3 + (longlong)(iVar13 + -1) * 0xc); puVar1 = puVar1 + 3
               ) {
             *puVar1 = puVar1[3];
             MultiPathRCPtr::operator=((MultiPathRCPtr *)(puVar1 + 1),(MultiPathRCPtr *)(puVar1 + 4))
             ;
           }
           MultiPathRCPtr::~MultiPathRCPtr((MultiPathRCPtr *)(puVar1 + 1));
-          *(int *)(lVar11 + 0x58) = *(int *)(lVar11 + 0x58) + -1;
+          *(int *)(lVar9 + 0x58) = *(int *)(lVar9 + 0x58) + -1;
           return true;
         }
-        iVar16 = iVar16 + 1;
-      } while (iVar16 < iVar15);
+        iVar14 = iVar14 + 1;
+      } while (iVar14 < iVar13);
       return true;
     }
     goto switchD_142a786ba_caseD_2d;
   case 0x29:
     aLStackX_8[0].m_navgraphConnectionDist = aLStackX_8[0].m_navgraphConnectionDist & 0xffffff00;
-    (**(code **)((longlong)*param_3 + 0x38))(param_3,"enable",aLStackX_8);
+    (**(code **)((longlong)*pLog + 0x38))(pLog,"enable",aLStackX_8);
     EnableImprovedPenaltySearch(aLStackX_8[0].m_navgraphConnectionDist._0_1_);
     bVar4 = true;
     break;
   case 0x2a:
-    (**(code **)((longlong)*param_3 + 0x40))(param_3,"function",&AStack_140,0);
+    (**(code **)((longlong)*pLog + 0x40))(pLog,"function",&AStack_140,0);
     if ((AStack_140.m_handleImpl != (ObstacleImpl *)0x0) &&
        (g_searchCallbacksEnabledNotification != (_func___cdecl_void *)0x0)) {
       (*g_searchCallbacksEnabledNotification)();
@@ -8385,20 +8385,18 @@ LAB_142a7a470:
     goto switchD_142a786ba_caseD_2d;
   case 0x2b:
     PlannerSystemParams::PlannerSystemParams((PlannerSystemParams *)auStack_c8);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"m_navgraphConnectionDist",auStack_c8);
-    (**(code **)((longlong)*param_3 + 0x60))
-              (param_3,"m_maxObstacleOverlapsAtSingleLocation",auStack_c8 + 4);
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"m_maxObstaclesToApplyPerFrame",auStack_c8 + 8)
-    ;
-    (**(code **)((longlong)*param_3 + 0x38))
-              (param_3,"m_enableAggressiveLinkSnapping",auStack_c8 + 0xc);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"m_navgraphConnectionDist",auStack_c8);
+    (**(code **)((longlong)*pLog + 0x60))
+              (pLog,"m_maxObstacleOverlapsAtSingleLocation",auStack_c8 + 4);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"m_maxObstaclesToApplyPerFrame",auStack_c8 + 8);
+    (**(code **)((longlong)*pLog + 0x38))(pLog,"m_enableAggressiveLinkSnapping",auStack_c8 + 0xc);
     SetPlannerSystemParams((PlannerSystemParams *)auStack_c8);
     bVar4 = true;
     break;
   case 0x2c:
     LayerParams::LayerParams(aLStackX_8);
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"layerIndex",&AStack_140);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"m_navgraphConnectionDist",aLStackX_8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"layerIndex",&AStack_140);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"m_navgraphConnectionDist",aLStackX_8);
     SetLayerParams((uint)AStack_140.m_handleImpl._0_4_,aLStackX_8);
     bVar4 = true;
     break;
@@ -8407,96 +8405,96 @@ LAB_142a7a470:
   case 0x2f:
     goto switchD_142a786ba_caseD_2d;
   case 0x30:
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"qualityLevel",aLStackX_8,0);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"qualityLevel",aLStackX_8,0);
     SetPathQualityLevel((PathQualityLevel)aLStackX_8[0].m_navgraphConnectionDist);
     bVar4 = true;
     break;
   case 0x31:
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"flags",&AStack_140,0);
-    (**(code **)((longlong)*param_3 + 0x88))(param_3,"AreaHandleArray");
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"numAreas",aLStackX_8);
-    pAVar12 = MemoryManager::MallocWrapper
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"flags",&AStack_140,0);
+    (**(code **)((longlong)*pLog + 0x88))(pLog,"AreaHandleArray");
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"numAreas",aLStackX_8);
+    pAVar10 = MemoryManager::MallocWrapper
                         (g_pCurInstance->m_pMemoryManager,
                          (longlong)(int)aLStackX_8[0].m_navgraphConnectionDist << 4,MEM_REPLAY);
-    iVar16 = 0;
-    iVar15 = 0;
+    iVar14 = 0;
+    iVar13 = 0;
     LVar5.m_navgraphConnectionDist = aLStackX_8[0].m_navgraphConnectionDist;
     if (0 < (int)aLStackX_8[0].m_navgraphConnectionDist) {
       do {
-        if (pAVar12 + iVar15 != (AreaHandle *)0x0) {
-          AreaHandle::AreaHandle(pAVar12 + iVar15);
+        if (pAVar10 + iVar13 != (AreaHandle *)0x0) {
+          AreaHandle::AreaHandle(pAVar10 + iVar13);
           LVar5.m_navgraphConnectionDist = aLStackX_8[0].m_navgraphConnectionDist;
         }
-        iVar15 = iVar15 + 1;
-      } while (iVar15 < (int)LVar5.m_navgraphConnectionDist);
+        iVar13 = iVar13 + 1;
+      } while (iVar13 < (int)LVar5.m_navgraphConnectionDist);
     }
-    iVar15 = 0;
+    iVar13 = 0;
     if (0 < (int)LVar5.m_navgraphConnectionDist) {
       do {
-        ReadAreaHandle(param_3,pAVar12 + iVar15);
-        iVar15 = iVar15 + 1;
-      } while (iVar15 < (int)aLStackX_8[0].m_navgraphConnectionDist);
+        ReadAreaHandle(pLog,pAVar10 + iVar13);
+        iVar13 = iVar13 + 1;
+      } while (iVar13 < (int)aLStackX_8[0].m_navgraphConnectionDist);
     }
-    (**(code **)((longlong)*param_3 + 0x90))(param_3);
+    (**(code **)((longlong)*pLog + 0x90))(pLog);
     SetUsageFlagsOnAreas
               ((uint)AStack_140.m_handleImpl._0_4_,(int)aLStackX_8[0].m_navgraphConnectionDist,
-               pAVar12);
+               pAVar10);
     if (0 < (int)aLStackX_8[0].m_navgraphConnectionDist) {
       do {
-        AreaHandle::~AreaHandle(pAVar12 + iVar16);
-        iVar16 = iVar16 + 1;
-      } while (iVar16 < (int)aLStackX_8[0].m_navgraphConnectionDist);
+        AreaHandle::~AreaHandle(pAVar10 + iVar14);
+        iVar14 = iVar14 + 1;
+      } while (iVar14 < (int)aLStackX_8[0].m_navgraphConnectionDist);
     }
 LAB_142a7ae4c:
-    pMVar14 = g_pCurInstance->m_pMemoryManager;
-    bVar4 = pMVar14->m_debugFlags == 0;
+    pMVar12 = g_pCurInstance->m_pMemoryManager;
+    bVar4 = pMVar12->m_debugFlags == 0;
 LAB_142a7ae5b:
     if (bVar4) {
-      (**(code **)((longlong)*pMVar14->m_pCustomAllocator + 0x10))();
+      (**(code **)((longlong)*pMVar12->m_pCustomAllocator + 0x10))();
       bVar4 = true;
     }
     else {
-      MemoryManager::Free(pMVar14,pAVar12);
+      MemoryManager::Free(pMVar12,pAVar10);
       bVar4 = true;
     }
     break;
   case 0x32:
     AreaHandle::AreaHandle((AreaHandle *)auStack_c8);
-    ReadAreaHandle(param_3,(AreaHandle *)auStack_c8);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"penalty",aLStackX_8);
+    ReadAreaHandle(pLog,(AreaHandle *)auStack_c8);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"penalty",aLStackX_8);
     AreaHandle::SetStaticPenaltyMult
               ((AreaHandle *)auStack_c8,aLStackX_8[0].m_navgraphConnectionDist);
     AreaHandle::~AreaHandle((AreaHandle *)auStack_c8);
     bVar4 = true;
     break;
   case 0x33:
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",aLStackX_8,0);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",aLStackX_8,0);
     fStack_98 = (float)(MEM_BFXPLANNER & __MEM_TAG_MAX);
     auStack_c8._16_8_ = (BoundaryPlane *)0x0;
     pcStack_b0 = (char *)((ulonglong)pcStack_b0 & 0xffffffff00000000);
     auStack_a8._0_8_ = (AreaHandle *)0x0;
     auStack_a8._8_8_ = (void *)0x0;
-    ReadQueryVolume(param_3,(QueryVolume *)auStack_c8,(Array<bfx::BoundaryPlane> *)auStack_a8);
+    ReadQueryVolume(pLog,(QueryVolume *)auStack_c8,(Array<bfx::BoundaryPlane> *)auStack_a8);
     auStack_d8 = (undefined1  [4])0xffffffff;
     auStack_d4[0] = false;
-    (**(code **)((longlong)*param_3 + 0x88))(param_3,"PenaltySpec");
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"m_layerMask",auStack_d8,0);
-    (**(code **)((longlong)*param_3 + 0x38))(param_3,"m_invalidatePaths",auStack_d4);
-    (**(code **)((longlong)*param_3 + 0x90))(param_3);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"penalty",afStack_148);
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"hasPenaltyCallback",&AStack_140,0);
+    (**(code **)((longlong)*pLog + 0x88))(pLog,"PenaltySpec");
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"m_layerMask",auStack_d8,0);
+    (**(code **)((longlong)*pLog + 0x38))(pLog,"m_invalidatePaths",auStack_d4);
+    (**(code **)((longlong)*pLog + 0x90))(pLog);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"penalty",afStack_148);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"hasPenaltyCallback",&AStack_140,0);
     pSVar7 = GetSpace((uint)aLStackX_8[0].m_navgraphConnectionDist);
     SetAreaPenalties(pSVar7,(QueryVolume *)auStack_c8,(PenaltySpec *)auStack_d8,afStack_148[0]);
     if (((AreaHandle *)auStack_a8._0_8_ != (AreaHandle *)0x0) && (((uint)fStack_98 >> 8 & 1) == 0))
     {
-      pMVar14 = g_pCurInstance->m_pMemoryManager;
-      bVar4 = pMVar14->m_debugFlags == 0;
-      pAVar12 = (AreaHandle *)auStack_a8._0_8_;
+      pMVar12 = g_pCurInstance->m_pMemoryManager;
+      bVar4 = pMVar12->m_debugFlags == 0;
+      pAVar10 = (AreaHandle *)auStack_a8._0_8_;
       goto LAB_142a7ae5b;
     }
     goto switchD_142a786ba_caseD_2d;
   case 0x34:
-    bVar4 = ReplaySetAreaPenaltiesOutput(param_3);
+    bVar4 = ReplaySetAreaPenaltiesOutput(pLog);
     break;
   default:
     bVar4 = false;
@@ -8510,7 +8508,7 @@ LAB_142a7ae5b:
 
 PlannerReplayManagerImpl * __thiscall
 bfx::PlannerReplayManagerImpl::PlannerReplayManagerImpl
-          (PlannerReplayManagerImpl *this,ReplayPlayer *param_1)
+          (PlannerReplayManagerImpl *this,ReplayPlayer *pReplayPlayer)
 
 {
   bfxMemTag bVar1;
@@ -8536,7 +8534,7 @@ bfx::PlannerReplayManagerImpl::PlannerReplayManagerImpl
   (this->m_multiPaths).m_array.m_cap = 0;
   (this->m_multiPaths).m_array.m_flags = bVar1;
   ReplayPlayer::RegisterReplayComponent
-            (param_1,COMPONENTID_SURFACE_PLANNER,ReplayEvent_Planner,ClearPlannerReplayer,
+            (pReplayPlayer,COMPONENTID_SURFACE_PLANNER,ReplayEvent_Planner,ClearPlannerReplayer,
              (_func___cdecl_char_ptr_ushort *)0x0,1.0);
   return this;
 }

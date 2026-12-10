@@ -3,44 +3,44 @@
 // 140F47710  Write  (universal/circular_buffer.h:35)
 
 int __thiscall
-CircularBuffer<131072>::Write(CircularBuffer<131072> *this,void *param_1,int param_2,uint param_3)
+CircularBuffer<131072>::Write(CircularBuffer<131072> *this,void *data,int length,uint offset)
 
 {
   int iVar1;
   
-  if (0x20000 < param_2) {
+  if (0x20000 < length) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\circular_buffer.h",0x4e,
                        ASSERT_TYPE_ASSERT,"(length <= circCapacity)","%s");
   }
-  iVar1 = 0x20000 - (param_3 & 0x1ffff);
-  if (param_2 < iVar1) {
-    iVar1 = param_2;
+  iVar1 = 0x20000 - (offset & 0x1ffff);
+  if (length < iVar1) {
+    iVar1 = length;
   }
-  memcpy(this->m_data + (param_3 & 0x1ffff),param_1,(longlong)iVar1);
-  memcpy(this,(void *)((longlong)iVar1 + (longlong)param_1),(longlong)(param_2 - iVar1));
-  return param_2;
+  memcpy(this->m_data + (offset & 0x1ffff),data,(longlong)iVar1);
+  memcpy(this,(void *)((longlong)iVar1 + (longlong)data),(longlong)(length - iVar1));
+  return length;
 }
 
 
 // 140F47100  Com_Challenges_WriteData  (qcommon/com_challenges.cpp:38)
 
-bool __cdecl Com_Challenges_WriteData(ChallengeEventBuffer *param_1,void *param_2,uint param_3)
+bool __cdecl Com_Challenges_WriteData(ChallengeEventBuffer *buffer,void *data,uint length)
 
 {
   bool bVar1;
   
-  if (param_2 == (void *)0x0) {
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_challenges.cpp",0x27,
                        ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
   }
-  if (param_1 != (ChallengeEventBuffer *)0x0) {
-    if (param_1->readDataSize <= param_1->writeDataSize) {
-      bVar1 = param_1->writeEventOffset + param_3 <= param_1->readDataSize + 0x20000;
+  if (buffer != (ChallengeEventBuffer *)0x0) {
+    if (buffer->readDataSize <= buffer->writeDataSize) {
+      bVar1 = buffer->writeEventOffset + length <= buffer->readDataSize + 0x20000;
       if (bVar1) {
-        CircularBuffer<131072>::Write(&param_1->data,param_2,param_3,param_1->writeEventOffset);
-        param_1->writeEventOffset = param_1->writeEventOffset + param_3;
+        CircularBuffer<131072>::Write(&buffer->data,data,length,buffer->writeEventOffset);
+        buffer->writeEventOffset = buffer->writeEventOffset + length;
       }
       return bVar1;
     }
@@ -57,43 +57,43 @@ bool __cdecl Com_Challenges_WriteData(ChallengeEventBuffer *param_1,void *param_
 
 // 140F45A20  Clear  (universal/circular_buffer.h:41)
 
-void __thiscall CircularBuffer<131072>::Clear(CircularBuffer<131072> *this,int param_1,uint param_2)
+void __thiscall CircularBuffer<131072>::Clear(CircularBuffer<131072> *this,int length,uint offset)
 
 {
   int iVar1;
   
-  if (0x20000 < param_1) {
+  if (0x20000 < length) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\circular_buffer.h",0x2a,
                        ASSERT_TYPE_ASSERT,"(length <= CAPACITY)","%s");
   }
-  iVar1 = 0x20000 - (param_2 & 0x1ffff);
-  if (param_1 < iVar1) {
-    iVar1 = param_1;
+  iVar1 = 0x20000 - (offset & 0x1ffff);
+  if (length < iVar1) {
+    iVar1 = length;
   }
-  memset(this->m_data + (param_2 & 0x1ffff),0,(longlong)iVar1);
-  memset(this,0,(longlong)(param_1 - iVar1));
+  memset(this->m_data + (offset & 0x1ffff),0,(longlong)iVar1);
+  memset(this,0,(longlong)(length - iVar1));
   return;
 }
 
 
 // 140F46C00  Com_Challenges_ReadData  (qcommon/com_challenges.cpp:57)
 
-bool __cdecl Com_Challenges_ReadData(ChallengeEventBuffer *param_1,void *param_2,uint param_3)
+bool __cdecl Com_Challenges_ReadData(ChallengeEventBuffer *buffer,void *data,uint length)
 
 {
   bool bVar1;
   
-  if (param_2 == (void *)0x0) {
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_challenges.cpp",0x3a,
                        ASSERT_TYPE_ASSERT,"(data != nullptr)","%s");
   }
-  if (param_1 != (ChallengeEventBuffer *)0x0) {
-    bVar1 = param_1->readEventOffset + param_3 <= param_1->writeDataSize;
+  if (buffer != (ChallengeEventBuffer *)0x0) {
+    bVar1 = buffer->readEventOffset + length <= buffer->writeDataSize;
     if (bVar1) {
-      CircularBuffer<131072>::Read(&param_1->data,param_2,param_3,param_1->readEventOffset);
-      param_1->readEventOffset = param_1->readEventOffset + param_3;
+      CircularBuffer<131072>::Read(&buffer->data,data,length,buffer->readEventOffset);
+      buffer->readEventOffset = buffer->readEventOffset + length;
     }
     return bVar1;
   }
@@ -106,32 +106,32 @@ bool __cdecl Com_Challenges_ReadData(ChallengeEventBuffer *param_1,void *param_2
 // 140F47620  Read  (universal/circular_buffer.h:57)
 
 int __thiscall
-CircularBuffer<131072>::Read(CircularBuffer<131072> *this,void *param_1,int param_2,uint param_3)
+CircularBuffer<131072>::Read(CircularBuffer<131072> *this,void *buffer,int capacity,uint offset)
 
 {
   int iVar1;
   
-  if (0x20000 < param_2) {
+  if (0x20000 < capacity) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\circular_buffer.h",0x5f,
                        ASSERT_TYPE_ASSERT,"(capacity <= circCapacity)","%s");
   }
-  iVar1 = 0x20000 - (param_3 & 0x1ffff);
-  if (param_2 < iVar1) {
-    iVar1 = param_2;
+  iVar1 = 0x20000 - (offset & 0x1ffff);
+  if (capacity < iVar1) {
+    iVar1 = capacity;
   }
-  memcpy(param_1,this->m_data + (param_3 & 0x1ffff),(longlong)iVar1);
-  memcpy((void *)((longlong)iVar1 + (longlong)param_1),this,(longlong)(param_2 - iVar1));
-  return param_2;
+  memcpy(buffer,this->m_data + (offset & 0x1ffff),(longlong)iVar1);
+  memcpy((void *)((longlong)iVar1 + (longlong)buffer),this,(longlong)(capacity - iVar1));
+  return capacity;
 }
 
 
 // 140F47700  ReadByte  (universal/circular_buffer.h:63)
 
-uchar __thiscall CircularBuffer<131072>::ReadByte(CircularBuffer<131072> *this,uint param_1)
+uchar __thiscall CircularBuffer<131072>::ReadByte(CircularBuffer<131072> *this,uint offset)
 
 {
-  return this->m_data[param_1 & 0x1ffff];
+  return this->m_data[offset & 0x1ffff];
 }
 
 
@@ -146,33 +146,33 @@ int __thiscall CircularBuffer<131072>::Capacity(CircularBuffer<131072> *this)
 
 // 140F47450  Com_Challenges_WriteString  (qcommon/com_challenges.cpp:75)
 
-bool __cdecl Com_Challenges_WriteString(ChallengeEventBuffer *param_1,char *param_2,uint param_3)
+bool __cdecl Com_Challenges_WriteString(ChallengeEventBuffer *buffer,char *str,uint length)
 
 {
   bool bVar1;
-  int iVar2;
+  int length_00;
   
-  if (param_2 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_challenges.cpp",0x4e,
                        ASSERT_TYPE_ASSERT,"(str != nullptr)","%s");
   }
-  if (param_2[param_3] != '\0') {
+  if (str[length] != '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_challenges.cpp",0x4f,
                        ASSERT_TYPE_ASSERT,"(str[length] == \'\\0\')","%s");
   }
-  if (param_1 == (ChallengeEventBuffer *)0x0) {
+  if (buffer == (ChallengeEventBuffer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_challenges.cpp",0x50,
                        ASSERT_TYPE_ASSERT,"(buffer != nullptr)","%s");
   }
-  if (param_1->readDataSize <= param_1->writeDataSize) {
-    iVar2 = param_3 + 1;
-    bVar1 = param_1->writeEventOffset + iVar2 <= param_1->readDataSize + 0x20000;
+  if (buffer->readDataSize <= buffer->writeDataSize) {
+    length_00 = length + 1;
+    bVar1 = buffer->writeEventOffset + length_00 <= buffer->readDataSize + 0x20000;
     if (bVar1) {
-      CircularBuffer<131072>::Write(&param_1->data,param_2,iVar2,param_1->writeEventOffset);
-      param_1->writeEventOffset = param_1->writeEventOffset + iVar2;
+      CircularBuffer<131072>::Write(&buffer->data,str,length_00,buffer->writeEventOffset);
+      buffer->writeEventOffset = buffer->writeEventOffset + length_00;
     }
     return bVar1;
   }
@@ -186,35 +186,36 @@ bool __cdecl Com_Challenges_WriteString(ChallengeEventBuffer *param_1,char *para
 // 140F46F40  Com_Challenges_ReadString  (qcommon/com_challenges.cpp:98)
 
 bool __cdecl
-Com_Challenges_ReadString(ChallengeEventBuffer *param_1,char *param_2,uint *param_3,uint param_4)
+Com_Challenges_ReadString
+          (ChallengeEventBuffer *buffer,char *outStr,uint *outLength,uint maxStrLength)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  if (param_2 == (char *)0x0) {
+  if (outStr == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_challenges.cpp",99,
                        ASSERT_TYPE_ASSERT,"(outStr != nullptr)","%s");
   }
-  if (param_3 == (uint *)0x0) {
+  if (outLength == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_challenges.cpp",100,
                        ASSERT_TYPE_ASSERT,"(outLength != nullptr)","%s");
   }
   uVar2 = 0;
-  *param_3 = 0;
-  uVar1 = param_1->readEventOffset;
-  if (uVar1 < param_1->writeDataSize) {
+  *outLength = 0;
+  uVar1 = buffer->readEventOffset;
+  if (uVar1 < buffer->writeDataSize) {
     do {
-      if (param_4 <= (uint)uVar2) {
+      if (maxStrLength <= (uint)uVar2) {
         return false;
       }
-      param_2[uVar2] = (param_1->data).m_data[uVar1 & 0x1ffff];
-      uVar1 = param_1->readEventOffset + 1;
-      param_1->readEventOffset = uVar1;
-      if (param_2[*param_3] == '\0') {
-        if (param_1->writeDataSize < uVar1) {
+      outStr[uVar2] = (buffer->data).m_data[uVar1 & 0x1ffff];
+      uVar1 = buffer->readEventOffset + 1;
+      buffer->readEventOffset = uVar1;
+      if (outStr[*outLength] == '\0') {
+        if (buffer->writeDataSize < uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_challenges.cpp",
                              0x74,ASSERT_TYPE_ASSERT,
@@ -223,11 +224,11 @@ Com_Challenges_ReadString(ChallengeEventBuffer *param_1,char *param_2,uint *para
         }
         return true;
       }
-      uVar1 = *param_3 + 1;
+      uVar1 = *outLength + 1;
       uVar2 = (ulonglong)uVar1;
-      *param_3 = uVar1;
-      uVar1 = param_1->readEventOffset;
-    } while (uVar1 < param_1->writeDataSize);
+      *outLength = uVar1;
+      uVar1 = buffer->readEventOffset;
+    } while (uVar1 < buffer->writeDataSize);
   }
   return false;
 }
@@ -245,7 +246,7 @@ uint __cdecl Com_Challenges_GetAllocationSize(void)
 // 140F45AF0  Com_Challenges_AllocateMemory  (qcommon/com_challenges.cpp:139)
 // global s_comEventBuffer 14b88f970 HighGlobal ChallengeEventBuffer * (8)
 
-void __cdecl Com_Challenges_AllocateMemory(HunkUser *param_1)
+void __cdecl Com_Challenges_AllocateMemory(HunkUser *hunkUser)
 
 {
   if (s_comEventBuffer != (ChallengeEventBuffer *)0x0) {
@@ -254,7 +255,7 @@ void __cdecl Com_Challenges_AllocateMemory(HunkUser *param_1)
                        ASSERT_TYPE_ASSERT,"( s_comEventBuffer == nullptr )","%s");
   }
   s_comEventBuffer =
-       Mem_HunkUser_AllocInternal(param_1,0x20018,0x80,"Com_Challenges_AllocateMemory");
+       Mem_HunkUser_AllocInternal(hunkUser,0x20018,0x80,"Com_Challenges_AllocateMemory");
   memset(s_comEventBuffer,0,0x20018);
   return;
 }
@@ -282,22 +283,22 @@ void __cdecl Com_Challenges_ShutdownMemory(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl Com_Challenges_BeginWriteEvent(XUID param_1,char *param_2,uint param_3)
+bool __cdecl Com_Challenges_BeginWriteEvent(XUID playerXuid,char *eventName,uint eventNameLength)
 
 {
-  ChallengeEventBuffer *pCVar1;
-  bool bVar2;
-  uint uVar3;
+  ChallengeEventBuffer *buffer;
+  bool bVar1;
+  uint length;
   XUID local_res8 [3];
   undefined1 auStackY_98 [32];
   undefined4 local_48 [2];
   char local_40 [24];
   ulonglong local_28;
   
-  pCVar1 = s_comEventBuffer;
+  buffer = s_comEventBuffer;
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  local_res8[0].m_id = param_1.m_id;
-  if (param_2 == (char *)0x0) {
+  local_res8[0].m_id = playerXuid.m_id;
+  if (eventName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_challenges.cpp",0x9f,
                        ASSERT_TYPE_ASSERT,"(eventName != nullptr)","%s");
@@ -321,13 +322,13 @@ bool __cdecl Com_Challenges_BeginWriteEvent(XUID param_1,char *param_2,uint para
                          "( buffer->writeParamCount ) = %i");
     }
     local_48[0] = 0;
-    bVar2 = Com_Challenges_WriteData(s_comEventBuffer,local_48,4);
-    if (((bVar2) && (bVar2 = Com_Challenges_WriteData(pCVar1,local_48,4), bVar2)) &&
-       (bVar2 = Com_Challenges_WriteData(pCVar1,local_48,4), bVar2)) {
+    bVar1 = Com_Challenges_WriteData(s_comEventBuffer,local_48,4);
+    if (((bVar1) && (bVar1 = Com_Challenges_WriteData(buffer,local_48,4), bVar1)) &&
+       (bVar1 = Com_Challenges_WriteData(buffer,local_48,4), bVar1)) {
       XUID::ToUint64(local_res8);
-      uVar3 = Com_sprintf<21>((char (*) [21])local_40,"%zu");
-      if (((-1 < (int)uVar3) && (bVar2 = Com_Challenges_WriteString(pCVar1,local_40,uVar3), bVar2))
-         && (bVar2 = Com_Challenges_WriteString(pCVar1,param_2,param_3), bVar2)) {
+      length = Com_sprintf<21>((char (*) [21])local_40,"%zu");
+      if (((-1 < (int)length) && (bVar1 = Com_Challenges_WriteString(buffer,local_40,length), bVar1)
+          ) && (bVar1 = Com_Challenges_WriteString(buffer,eventName,eventNameLength), bVar1)) {
         return true;
       }
     }
@@ -347,14 +348,14 @@ bool __cdecl Com_Challenges_BeginWriteEvent(XUID param_1,char *param_2,uint para
 // ptradd PTRSUB 14b88f970 131080 1
 // ptradd PTRSUB 14b88f970 131088 1
 
-bool __cdecl Com_Challenges_WriteParam(char *param_1,uint param_2)
+bool __cdecl Com_Challenges_WriteParam(char *param,uint paramLength)
 
 {
   ChallengeEventBuffer *pCVar1;
   bool bVar2;
   
   pCVar1 = s_comEventBuffer;
-  if (param_1 == (char *)0x0) {
+  if (param == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_challenges.cpp",0xd1,
                        ASSERT_TYPE_ASSERT,"(param != nullptr)","%s");
@@ -376,7 +377,7 @@ bool __cdecl Com_Challenges_WriteParam(char *param_1,uint param_2)
                        ASSERT_TYPE_ASSERT,"( buffer->writeEventOffset ) > ( buffer->writeDataSize )"
                        ,"%s > %s\n\t%i, %i");
   }
-  bVar2 = Com_Challenges_WriteString(s_comEventBuffer,param_1,param_2);
+  bVar2 = Com_Challenges_WriteString(s_comEventBuffer,param,paramLength);
   if (bVar2) {
     pCVar1->writeParamCount = pCVar1->writeParamCount + 1;
   }
@@ -463,10 +464,10 @@ void __cdecl Com_Challenges_FinishWriteEvent(void)
 void __cdecl Com_Challenges_DiscardWriteEvent(void)
 
 {
-  uint uVar1;
-  ChallengeEventBuffer *pCVar2;
+  uint offset;
+  ChallengeEventBuffer *pCVar1;
   
-  pCVar2 = s_comEventBuffer;
+  pCVar1 = s_comEventBuffer;
   if (s_comEventBuffer == (ChallengeEventBuffer *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_challenges.cpp",0x109,
@@ -478,14 +479,14 @@ void __cdecl Com_Challenges_DiscardWriteEvent(void)
                        ASSERT_TYPE_ASSERT,"( buffer->writeDataSize ) >= ( buffer->readDataSize )",
                        "%s >= %s\n\t%i, %i");
   }
-  uVar1 = s_comEventBuffer->writeDataSize;
-  if (uVar1 < s_comEventBuffer->writeEventOffset) {
+  offset = s_comEventBuffer->writeDataSize;
+  if (offset < s_comEventBuffer->writeEventOffset) {
     CircularBuffer<131072>::Clear
-              (&s_comEventBuffer->data,s_comEventBuffer->writeEventOffset - uVar1,uVar1);
+              (&s_comEventBuffer->data,s_comEventBuffer->writeEventOffset - offset,offset);
     LOCK();
     UNLOCK();
-    pCVar2->writeEventOffset = pCVar2->writeDataSize;
-    pCVar2->writeParamCount = 0;
+    pCVar1->writeEventOffset = pCVar1->writeDataSize;
+    pCVar1->writeParamCount = 0;
   }
   return;
 }
@@ -497,10 +498,12 @@ void __cdecl Com_Challenges_DiscardWriteEvent(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl Com_Challenges_BeginReadEvent(XUID *param_1,char *param_2,uint param_3,uint *param_4)
+bool __cdecl
+Com_Challenges_BeginReadEvent
+          (XUID *outXuid,char *outEventName,uint eventNameSize,uint *outParamCount)
 
 {
-  ChallengeEventBuffer *this;
+  ChallengeEventBuffer *buffer;
   bool bVar1;
   XUID XVar2;
   ulonglong uVar3;
@@ -510,81 +513,81 @@ bool __cdecl Com_Challenges_BeginReadEvent(XUID *param_1,char *param_2,uint para
   uchar local_60 [24];
   ulonglong local_48;
   
-  this = s_comEventBuffer;
+  buffer = s_comEventBuffer;
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (XUID *)0x0) {
+  if (outXuid == (XUID *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_challenges.cpp",0x11f,
                        ASSERT_TYPE_ASSERT,"(outXuid != nullptr)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (outEventName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_challenges.cpp",0x120,
                        ASSERT_TYPE_ASSERT,"(outEventName != nullptr)","%s");
   }
-  if (param_4 == (uint *)0x0) {
+  if (outParamCount == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_challenges.cpp",0x121,
                        ASSERT_TYPE_ASSERT,"(outParamCount != nullptr)","%s");
   }
   XVar2 = XUID::NullXUID();
-  XUID::operator=(param_1,(XUID *)XVar2.m_id);
-  if (this != (ChallengeEventBuffer *)0x0) {
-    if (this->writeDataSize < this->readDataSize) {
+  XUID::operator=(outXuid,(XUID *)XVar2.m_id);
+  if (buffer != (ChallengeEventBuffer *)0x0) {
+    if (buffer->writeDataSize < buffer->readDataSize) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_challenges.cpp",0x12d,
                          ASSERT_TYPE_ASSERT,"( buffer->writeDataSize ) >= ( buffer->readDataSize )",
                          "%s >= %s\n\t%i, %i");
     }
-    if (this->readEventOffset != this->readDataSize) {
+    if (buffer->readEventOffset != buffer->readDataSize) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_challenges.cpp",0x12e,
                          ASSERT_TYPE_ASSERT,
                          "( buffer->readEventOffset ) == ( buffer->readDataSize )",
                          "%s == %s\n\t%i, %i");
     }
-    if (this->readParamCount != 0) {
+    if (buffer->readParamCount != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_challenges.cpp",0x12f,
                          ASSERT_TYPE_ASSERT,"( ( buffer->readParamCount == 0 ) )",
                          "( buffer->readParamCount ) = %i");
     }
-    if (this->readDataSize < this->writeDataSize) {
-      if (this->readEventOffset + 4 <= this->writeDataSize) {
-        CircularBuffer<131072>::Read(&this->data,local_68,4,this->readEventOffset);
-        this->readEventOffset = this->readEventOffset + 4;
-        if (this->readEventOffset + 4 <= this->writeDataSize) {
-          CircularBuffer<131072>::Read(&this->data,local_68,4,this->readEventOffset);
-          this->readEventOffset = this->readEventOffset + 4;
-          bVar1 = Com_Challenges_ReadData(this,param_4,4);
+    if (buffer->readDataSize < buffer->writeDataSize) {
+      if (buffer->readEventOffset + 4 <= buffer->writeDataSize) {
+        CircularBuffer<131072>::Read(&buffer->data,local_68,4,buffer->readEventOffset);
+        buffer->readEventOffset = buffer->readEventOffset + 4;
+        if (buffer->readEventOffset + 4 <= buffer->writeDataSize) {
+          CircularBuffer<131072>::Read(&buffer->data,local_68,4,buffer->readEventOffset);
+          buffer->readEventOffset = buffer->readEventOffset + 4;
+          bVar1 = Com_Challenges_ReadData(buffer,outParamCount,4);
           if ((bVar1) && (local_68[0] == 0xcdeadbed)) {
-            uVar4 = this->readEventOffset;
+            uVar4 = buffer->readEventOffset;
             uVar3 = 0;
             local_68[0] = 0;
-            if (uVar4 < this->writeDataSize) {
+            if (uVar4 < buffer->writeDataSize) {
               while ((uint)uVar3 < 0x15) {
-                local_60[uVar3] = (this->data).m_data[uVar4 & 0x1ffff];
-                uVar4 = this->readEventOffset + 1;
-                this->readEventOffset = uVar4;
+                local_60[uVar3] = (buffer->data).m_data[uVar4 & 0x1ffff];
+                uVar4 = buffer->readEventOffset + 1;
+                buffer->readEventOffset = uVar4;
                 if (local_60[uVar3] == '\0') {
-                  if (this->writeDataSize < uVar4) {
+                  if (buffer->writeDataSize < uVar4) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_challenges.cpp"
                                        ,0x74,ASSERT_TYPE_ASSERT,
                                        "( buffer->readEventOffset ) <= ( buffer->writeDataSize )",
                                        "%s <= %s\n\t%i, %i");
                   }
-                  bVar1 = Com_Challenges_ReadString(this,param_2,local_68,param_3);
+                  bVar1 = Com_Challenges_ReadString(buffer,outEventName,local_68,eventNameSize);
                   if (!bVar1) {
                     return true;
                   }
                   XVar2 = XUID::FromString((char *)local_68);
-                  XUID::operator=(param_1,(XUID *)XVar2.m_id);
+                  XUID::operator=(outXuid,(XUID *)XVar2.m_id);
                   return true;
                 }
                 local_68[0] = (uint)uVar3 + 1;
                 uVar3 = (ulonglong)local_68[0];
-                if (this->writeDataSize <= uVar4) {
+                if (buffer->writeDataSize <= uVar4) {
                   return true;
                 }
               }
@@ -606,17 +609,17 @@ bool __cdecl Com_Challenges_BeginReadEvent(XUID *param_1,char *param_2,uint para
 // ptradd PTRSUB 14b88f970 131084 1
 // ptradd PTRSUB 14b88f970 131092 1
 
-bool __cdecl Com_Challenges_ReadParam(char *param_1,uint param_2,uint *param_3)
+bool __cdecl Com_Challenges_ReadParam(char *outParam,uint paramSize,uint *outParamLen)
 
 {
   bool bVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (outParam == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_challenges.cpp",0x165,
                        ASSERT_TYPE_ASSERT,"(outParam != nullptr)","%s");
   }
-  if (param_3 == (uint *)0x0) {
+  if (outParamLen == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_challenges.cpp",0x166,
                        ASSERT_TYPE_ASSERT,"(outParamLen != nullptr)","%s");
@@ -638,7 +641,7 @@ bool __cdecl Com_Challenges_ReadParam(char *param_1,uint param_2,uint *param_3)
                        ASSERT_TYPE_ASSERT,"( buffer->readEventOffset ) > ( buffer->readDataSize )",
                        "%s > %s\n\t%i, %i");
   }
-  bVar1 = Com_Challenges_ReadString(s_comEventBuffer,param_1,param_3,param_2);
+  bVar1 = Com_Challenges_ReadString(s_comEventBuffer,outParam,outParamLen,paramSize);
   return bVar1;
 }
 
@@ -730,7 +733,7 @@ void __cdecl Com_Challenges_DiscardReadEvent(void)
   ChallengeEventBuffer *this;
   uint uVar1;
   int iVar2;
-  uint uVar3;
+  uint offset;
   uint local_res8 [2];
   int local_res10 [2];
   
@@ -746,19 +749,19 @@ void __cdecl Com_Challenges_DiscardReadEvent(void)
                        ASSERT_TYPE_ASSERT,"( buffer->writeDataSize ) >= ( buffer->readDataSize )",
                        "%s >= %s\n\t%i, %i");
   }
-  uVar3 = s_comEventBuffer->readDataSize;
-  if (uVar3 < s_comEventBuffer->readEventOffset) {
-    iVar2 = 0x20000 - (uVar3 & 0x1ffff);
+  offset = s_comEventBuffer->readDataSize;
+  if (offset < s_comEventBuffer->readEventOffset) {
+    iVar2 = 0x20000 - (offset & 0x1ffff);
     if (4 < iVar2) {
       iVar2 = 4;
     }
-    memcpy(local_res8,(s_comEventBuffer->data).m_data + (uVar3 & 0x1ffff),(longlong)iVar2);
+    memcpy(local_res8,(s_comEventBuffer->data).m_data + (offset & 0x1ffff),(longlong)iVar2);
     memcpy((void *)((longlong)local_res8 + (longlong)iVar2),this,(longlong)(4 - iVar2));
     if (0x20000 < local_res8[0]) {
       Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x143ed59a8);
-      uVar3 = this->readDataSize;
+      offset = this->readDataSize;
     }
-    uVar1 = uVar3 + 4 & 0x1ffff;
+    uVar1 = offset + 4 & 0x1ffff;
     iVar2 = 0x20000 - uVar1;
     if (4 < iVar2) {
       iVar2 = 4;
@@ -767,10 +770,10 @@ void __cdecl Com_Challenges_DiscardReadEvent(void)
     memcpy((void *)((longlong)local_res10 + (longlong)iVar2),this,(longlong)(4 - iVar2));
     if (local_res10[0] != -0x32152413) {
       Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x143ed59a8);
-      uVar3 = this->readDataSize;
+      offset = this->readDataSize;
     }
-    this->readEventOffset = uVar3 + local_res8[0];
-    CircularBuffer<131072>::Clear(&this->data,(uVar3 + local_res8[0]) - uVar3,uVar3);
+    this->readEventOffset = offset + local_res8[0];
+    CircularBuffer<131072>::Clear(&this->data,(offset + local_res8[0]) - offset,offset);
     LOCK();
     UNLOCK();
     this->readDataSize = this->readEventOffset;

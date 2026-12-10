@@ -4,14 +4,14 @@
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-hkResult __cdecl hkSingletonUtil::initWith<hknpGlobals,hknpGlobals>(hkRefPtr<hknpGlobals> *param_1)
+hkResult __cdecl hkSingletonUtil::initWith<hknpGlobals,hknpGlobals>(hkRefPtr<hknpGlobals> *ptr)
 
 {
   hknpGlobals *this;
   hkMemoryRouter *phVar1;
   hknpGlobals *phVar2;
   
-  if (param_1->m_ptr == (hknpGlobals *)0x0) {
+  if (ptr->m_ptr == (hknpGlobals *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -23,12 +23,12 @@ hkResult __cdecl hkSingletonUtil::initWith<hknpGlobals,hknpGlobals>(hkRefPtr<hkn
     else {
       phVar2 = hknpGlobals::hknpGlobals(phVar2);
     }
-    this = param_1->m_ptr;
+    this = ptr->m_ptr;
     if (phVar2 != this) {
       if (this != (hknpGlobals *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = phVar2;
+      ptr->m_ptr = phVar2;
     }
     return (hkResult)0;
   }
@@ -76,18 +76,18 @@ hknpGlobals * __thiscall hknpGlobals::hknpGlobals(hknpGlobals *this)
   int iVar7;
   int iVar8;
   short sVar9;
-  uint uVar10;
-  short sVar11;
-  int iVar12;
+  uint numElem;
+  short sVar10;
+  int iVar11;
+  ulonglong uVar12;
   ulonglong uVar13;
-  ulonglong uVar14;
-  float fVar15;
+  float fVar14;
   undefined1 auStack_78 [32];
   __m128 local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_78;
-  uVar14 = 0;
+  uVar13 = 0;
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined4 *)&this->field_0x10 = 0x1ffff;
   *(undefined ***)this = vftable;
@@ -98,39 +98,39 @@ hknpGlobals * __thiscall hknpGlobals::hknpGlobals(hknpGlobals *this)
   *(undefined4 *)&(this->m_convexShapeDisplayExpansionNormals).field_0xc = 0x80000000;
   (this->m_fixedBody).m_shape = (hknpShape *)0x0;
   this->m_destroyedSignal = (DestroyedSignal)0x0;
-  uVar13 = uVar14;
+  uVar12 = uVar13;
   do {
     iVar7 = -1;
-    uVar6 = uVar14;
+    uVar6 = uVar13;
     do {
-      if ((uVar13 == 0) && (uVar6 == 0)) {
+      if ((uVar12 == 0) && (uVar6 == 0)) {
         uVar5 = 0xff;
       }
       else {
         iVar2 = iVar7;
-        if (uVar13 != 0) {
+        if (uVar12 != 0) {
           iVar2 = iVar8;
         }
-        iVar12 = iVar2;
+        iVar11 = iVar2;
         if (uVar6 != 0) {
-          iVar12 = iVar7;
+          iVar11 = iVar7;
         }
         sVar9 = (short)iVar2;
-        sVar11 = (short)iVar12;
-        if (iVar12 < iVar2) {
-          uVar5 = (short)((int)(short)(sVar9 + 1) * (int)sVar9 >> 1) + sVar11;
+        sVar10 = (short)iVar11;
+        if (iVar11 < iVar2) {
+          uVar5 = (short)((int)(short)(sVar9 + 1) * (int)sVar9 >> 1) + sVar10;
         }
         else {
-          uVar5 = (short)((int)(short)(sVar11 + 1) * (int)sVar11 >> 1) + sVar9;
+          uVar5 = (short)((int)(short)(sVar10 + 1) * (int)sVar10 >> 1) + sVar9;
         }
       }
       iVar7 = iVar7 + 1;
-      this->m_cellPairToLinkIdlookup[uVar6 * 0x21 + uVar13] = uVar5;
+      this->m_cellPairToLinkIdlookup[uVar6 * 0x21 + uVar12] = uVar5;
       uVar6 = uVar6 + 1;
     } while ((longlong)uVar6 < 0x21);
     iVar8 = iVar8 + 1;
-    uVar13 = uVar13 + 1;
-  } while ((longlong)uVar13 < 0x21);
+    uVar12 = uVar12 + 1;
+  } while ((longlong)uVar12 < 0x21);
   phVar4 = hkMemHeapAllocator();
   uVar3 = *(uint *)&(this->m_convexShapeDisplayExpansionNormals).field_0xc & 0x3fffffff;
   if (uVar3 < 0x31) {
@@ -138,19 +138,19 @@ hknpGlobals * __thiscall hknpGlobals::hknpGlobals(hknpGlobals *this)
     if (0x3ffffffe < uVar3) {
       uVar3 = 0x3ffffffe;
     }
-    uVar10 = 0x31;
+    numElem = 0x31;
     if (0x31 < uVar3) {
-      uVar10 = uVar3;
+      numElem = uVar3;
     }
-    hkArrayUtil::_reserve(phVar4,&this->m_convexShapeDisplayExpansionNormals,uVar10,0x10);
+    hkArrayUtil::_reserve(phVar4,&this->m_convexShapeDisplayExpansionNormals,numElem,0x10);
   }
-  fVar15 = 0.16666667;
-  uVar13 = uVar14;
+  fVar14 = 0.16666667;
+  uVar12 = uVar13;
   do {
-    local_58.m128_f32[0] = (float)(int)uVar13 * fVar15;
-    uVar6 = uVar14;
+    local_58.m128_f32[0] = (float)(int)uVar12 * fVar14;
+    uVar6 = uVar13;
     do {
-      local_58.m128_f32[1] = (float)(int)uVar6 * fVar15;
+      local_58.m128_f32[1] = (float)(int)uVar6 * fVar14;
       phVar4 = hkMemHeapAllocator();
       uVar3 = *(uint *)&(this->m_convexShapeDisplayExpansionNormals).field_0x8;
       if (uVar3 == (*(uint *)&(this->m_convexShapeDisplayExpansionNormals).field_0xc & 0x3fffffff))
@@ -165,8 +165,8 @@ hknpGlobals * __thiscall hknpGlobals::hknpGlobals(hknpGlobals *this)
       uVar3 = (int)uVar6 + 1;
       uVar6 = (ulonglong)uVar3;
     } while ((int)uVar3 < 7);
-    uVar3 = (int)uVar13 + 1;
-    uVar13 = (ulonglong)uVar3;
+    uVar3 = (int)uVar12 + 1;
+    uVar12 = (ulonglong)uVar3;
   } while ((int)uVar3 < 7);
   (this->m_fixedBody).m_motionId = (hknpMotionId)0x0;
   (this->m_fixedBody).m_materialId = (hknpMaterialId)0x0;
@@ -188,14 +188,14 @@ hknpGlobals * __thiscall hknpGlobals::hknpGlobals(hknpGlobals *this)
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-hkResult __cdecl hkSingletonUtil::init<hknpGlobals>(hkRefPtr<hknpGlobals> *param_1)
+hkResult __cdecl hkSingletonUtil::init<hknpGlobals>(hkRefPtr<hknpGlobals> *ptr)
 
 {
   hknpGlobals *this;
   hkMemoryRouter *phVar1;
   hknpGlobals *phVar2;
   
-  if (param_1->m_ptr == (hknpGlobals *)0x0) {
+  if (ptr->m_ptr == (hknpGlobals *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -207,12 +207,12 @@ hkResult __cdecl hkSingletonUtil::init<hknpGlobals>(hkRefPtr<hknpGlobals> *param
     else {
       phVar2 = hknpGlobals::hknpGlobals(phVar2);
     }
-    this = param_1->m_ptr;
+    this = ptr->m_ptr;
     if (phVar2 != this) {
       if (this != (hknpGlobals *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this);
       }
-      param_1->m_ptr = phVar2;
+      ptr->m_ptr = phVar2;
     }
     return (hkResult)0;
   }
@@ -222,22 +222,22 @@ hkResult __cdecl hkSingletonUtil::init<hknpGlobals>(hkRefPtr<hknpGlobals> *param
 
 // 142F0FD50  quit<hknpGlobals>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/object/hksingleton.h:36)
 
-hkResult __cdecl hkSingletonUtil::quit<hknpGlobals>(hkRefPtr<hknpGlobals> *param_1)
+hkResult __cdecl hkSingletonUtil::quit<hknpGlobals>(hkRefPtr<hknpGlobals> *ptr)
 
 {
   hknpGlobals *this;
   hknpGlobals *this_00;
   
-  this = param_1->m_ptr;
+  this = ptr->m_ptr;
   this_00 = (hknpGlobals *)0x0;
   if (this != (hknpGlobals *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)this);
-    this_00 = param_1->m_ptr;
+    this_00 = ptr->m_ptr;
   }
   if (this_00 != (hknpGlobals *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this_00);
   }
-  param_1->m_ptr = (hknpGlobals *)0x0;
+  ptr->m_ptr = (hknpGlobals *)0x0;
   if (this != (hknpGlobals *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this);
   }

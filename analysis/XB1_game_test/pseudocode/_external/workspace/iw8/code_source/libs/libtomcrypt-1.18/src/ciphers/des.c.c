@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl deskey(uchar *param_1,short param_2,uint *param_3)
+void __cdecl deskey(uchar *key,short edf,uint *keyout)
 
 {
   byte bVar1;
@@ -111,37 +111,33 @@ void __cdecl deskey(uchar *param_1,short param_2,uint *param_3)
   do {
     bVar1 = "80( \x18\x10\b"[uVar11 + 1];
     acStack_a8[uVar11] =
-         ((uint)param_1["80( \x18\x10\b"[uVar11] >> 3] & bytebit["80( \x18\x10\b"[uVar11] & 7]) ==
+         ((uint)key["80( \x18\x10\b"[uVar11] >> 3] & bytebit["80( \x18\x10\b"[uVar11] & 7]) ==
          bytebit["80( \x18\x10\b"[uVar11] & 7];
     bVar2 = "80( \x18\x10\b"[uVar11 + 2];
-    acStack_a8[uVar11 + 1] = ((uint)param_1[bVar1 >> 3] & bytebit[bVar1 & 7]) == bytebit[bVar1 & 7];
+    acStack_a8[uVar11 + 1] = ((uint)key[bVar1 >> 3] & bytebit[bVar1 & 7]) == bytebit[bVar1 & 7];
     bVar1 = "80( \x18\x10\b"[uVar11 + 3];
-    acStack_a8[uVar11 + 2] = ((uint)param_1[bVar2 >> 3] & bytebit[bVar2 & 7]) == bytebit[bVar2 & 7];
+    acStack_a8[uVar11 + 2] = ((uint)key[bVar2 >> 3] & bytebit[bVar2 & 7]) == bytebit[bVar2 & 7];
     bVar2 = "80( \x18\x10\b"[uVar11 + 4];
-    acStack_a8[uVar11 + 3] = ((uint)param_1[bVar1 >> 3] & bytebit[bVar1 & 7]) == bytebit[bVar1 & 7];
+    acStack_a8[uVar11 + 3] = ((uint)key[bVar1 >> 3] & bytebit[bVar1 & 7]) == bytebit[bVar1 & 7];
     bVar1 = "80( \x18\x10\b"[uVar11 + 5];
-    acStack_a8[uVar11 + 4] = ((uint)param_1[bVar2 >> 3] & bytebit[bVar2 & 7]) == bytebit[bVar2 & 7];
+    acStack_a8[uVar11 + 4] = ((uint)key[bVar2 >> 3] & bytebit[bVar2 & 7]) == bytebit[bVar2 & 7];
     bVar2 = "80( \x18\x10\b"[uVar11 + 6];
-    acStack_a8[uVar11 + 5] = ((uint)param_1[bVar1 >> 3] & bytebit[bVar1 & 7]) == bytebit[bVar1 & 7];
+    acStack_a8[uVar11 + 5] = ((uint)key[bVar1 >> 3] & bytebit[bVar1 & 7]) == bytebit[bVar1 & 7];
     bVar1 = "80( \x18\x10\b"[uVar11 + 7];
-    acStack_a8[uVar11 + 6] = ((uint)param_1[bVar2 >> 3] & bytebit[bVar2 & 7]) == bytebit[bVar2 & 7];
+    acStack_a8[uVar11 + 6] = ((uint)key[bVar2 >> 3] & bytebit[bVar2 & 7]) == bytebit[bVar2 & 7];
     bVar2 = "80( \x18\x10\b"[uVar11 + 8];
-    acStack_a8[uVar11 + 7] = ((uint)param_1[bVar1 >> 3] & bytebit[bVar1 & 7]) == bytebit[bVar1 & 7];
+    acStack_a8[uVar11 + 7] = ((uint)key[bVar1 >> 3] & bytebit[bVar1 & 7]) == bytebit[bVar1 & 7];
     bVar1 = "80( \x18\x10\b"[uVar11 + 9];
-    acStack_a8[uVar11 + 8] = ((uint)param_1[bVar2 >> 3] & bytebit[bVar2 & 7]) == bytebit[bVar2 & 7];
+    acStack_a8[uVar11 + 8] = ((uint)key[bVar2 >> 3] & bytebit[bVar2 & 7]) == bytebit[bVar2 & 7];
     bVar2 = "80( \x18\x10\b"[uVar11 + 10];
-    acStack_a8[uVar11 + 9] = ((uint)param_1[bVar1 >> 3] & bytebit[bVar1 & 7]) == bytebit[bVar1 & 7];
+    acStack_a8[uVar11 + 9] = ((uint)key[bVar1 >> 3] & bytebit[bVar1 & 7]) == bytebit[bVar1 & 7];
     bVar1 = "80( \x18\x10\b"[uVar11 + 0xb];
-    acStack_a8[uVar11 + 10] = ((uint)param_1[bVar2 >> 3] & bytebit[bVar2 & 7]) == bytebit[bVar2 & 7]
-    ;
+    acStack_a8[uVar11 + 10] = ((uint)key[bVar2 >> 3] & bytebit[bVar2 & 7]) == bytebit[bVar2 & 7];
     bVar2 = "80( \x18\x10\b"[uVar11 + 0xc];
-    acStack_a8[uVar11 + 0xb] =
-         ((uint)param_1[bVar1 >> 3] & bytebit[bVar1 & 7]) == bytebit[bVar1 & 7];
+    acStack_a8[uVar11 + 0xb] = ((uint)key[bVar1 >> 3] & bytebit[bVar1 & 7]) == bytebit[bVar1 & 7];
     bVar1 = "80( \x18\x10\b"[uVar11 + 0xd];
-    acStack_a8[uVar11 + 0xc] =
-         ((uint)param_1[bVar2 >> 3] & bytebit[bVar2 & 7]) == bytebit[bVar2 & 7];
-    acStack_a8[uVar11 + 0xd] =
-         ((uint)param_1[bVar1 >> 3] & bytebit[bVar1 & 7]) == bytebit[bVar1 & 7];
+    acStack_a8[uVar11 + 0xc] = ((uint)key[bVar2 >> 3] & bytebit[bVar2 & 7]) == bytebit[bVar2 & 7];
+    acStack_a8[uVar11 + 0xd] = ((uint)key[bVar1 >> 3] & bytebit[bVar1 & 7]) == bytebit[bVar1 & 7];
     lVar14 = lVar14 + -1;
     uVar11 = uVar11 + 0xe;
   } while (lVar14 != 0);
@@ -149,7 +145,7 @@ void __cdecl deskey(uchar *param_1,short param_2,uint *param_3)
   local_1c4 = 0;
   do {
     iVar6 = (int)uVar5;
-    if (param_2 == 1) {
+    if (edf == 1) {
       iVar6 = 0xf - iVar6;
     }
     uVar3 = iVar6 * 2;
@@ -562,29 +558,29 @@ void __cdecl deskey(uchar *param_1,short param_2,uint *param_3)
     lVar14 = lVar14 + -1;
     puVar15 = puVar15 + 2;
   } while (lVar14 != 0);
-  *(undefined8 *)param_3 = local_128;
-  *(undefined8 *)(param_3 + 2) = uStack_120;
-  *(undefined8 *)(param_3 + 4) = uStack_118;
-  *(undefined8 *)(param_3 + 6) = uStack_110;
-  *(undefined8 *)(param_3 + 8) = local_108;
-  *(undefined8 *)(param_3 + 10) = uStack_100;
-  *(undefined8 *)(param_3 + 0xc) = uStack_f8;
-  *(undefined8 *)(param_3 + 0xe) = uStack_f0;
-  *(undefined8 *)(param_3 + 0x10) = local_e8;
-  *(undefined8 *)(param_3 + 0x12) = uStack_e0;
-  *(undefined8 *)(param_3 + 0x14) = uStack_d8;
-  *(undefined8 *)(param_3 + 0x16) = uStack_d0;
-  *(undefined8 *)(param_3 + 0x18) = local_c8;
-  *(undefined8 *)(param_3 + 0x1a) = uStack_c0;
-  *(undefined8 *)(param_3 + 0x1c) = uStack_b8;
-  *(undefined8 *)(param_3 + 0x1e) = uStack_b0;
+  *(undefined8 *)keyout = local_128;
+  *(undefined8 *)(keyout + 2) = uStack_120;
+  *(undefined8 *)(keyout + 4) = uStack_118;
+  *(undefined8 *)(keyout + 6) = uStack_110;
+  *(undefined8 *)(keyout + 8) = local_108;
+  *(undefined8 *)(keyout + 10) = uStack_100;
+  *(undefined8 *)(keyout + 0xc) = uStack_f8;
+  *(undefined8 *)(keyout + 0xe) = uStack_f0;
+  *(undefined8 *)(keyout + 0x10) = local_e8;
+  *(undefined8 *)(keyout + 0x12) = uStack_e0;
+  *(undefined8 *)(keyout + 0x14) = uStack_d8;
+  *(undefined8 *)(keyout + 0x16) = uStack_d0;
+  *(undefined8 *)(keyout + 0x18) = local_c8;
+  *(undefined8 *)(keyout + 0x1a) = uStack_c0;
+  *(undefined8 *)(keyout + 0x1c) = uStack_b8;
+  *(undefined8 *)(keyout + 0x1e) = uStack_b0;
   return;
 }
 
 
 // 1437A9E80  desfunc  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/ciphers/des.c:1402)
 
-void __cdecl desfunc(uint *param_1,uint *param_2)
+void __cdecl desfunc(uint *block,uint *keys)
 
 {
   uint uVar1;
@@ -595,8 +591,8 @@ void __cdecl desfunc(uint *param_1,uint *param_2)
   uint uVar6;
   ulonglong uVar7;
   
-  uVar1 = param_1[1];
-  uVar3 = *param_1;
+  uVar1 = block[1];
+  uVar3 = *block;
   lVar4 = 2;
   uVar2 = des_ip[7][uVar1 >> 0x18] ^ des_ip[6][uVar1 >> 0x10 & 0xff] ^ des_ip[3][uVar3 >> 0x18] ^
           des_ip[5][uVar1 >> 8 & 0xff] ^ des_ip[2][uVar3 >> 0x10 & 0xff] ^
@@ -604,131 +600,130 @@ void __cdecl desfunc(uint *param_1,uint *param_2)
   uVar7 = uVar2 >> 0x20;
   do {
     uVar1 = (uint)uVar2;
-    uVar3 = param_2[1] ^ uVar1;
-    uVar5 = (uVar1 >> 4 | uVar1 << 0x1c) ^ *param_2;
+    uVar3 = keys[1] ^ uVar1;
+    uVar5 = (uVar1 >> 4 | uVar1 << 0x1c) ^ *keys;
     uVar6 = (uint)uVar7 ^
             SP2[uVar3 >> 0x18 & 0x3f] ^ SP4[uVar3 >> 0x10 & 0x3f] ^ SP6[uVar3 >> 8 & 0x3f] ^
             SP1[uVar5 >> 0x18 & 0x3f] ^ SP3[uVar5 >> 0x10 & 0x3f] ^ SP5[uVar5 >> 8 & 0x3f] ^
             SP8[uVar3 & 0x3f] ^ SP7[uVar5 & 0x3f];
-    uVar3 = param_2[3] ^ uVar6;
-    uVar5 = (uVar6 >> 4 | uVar6 << 0x1c) ^ param_2[2];
+    uVar3 = keys[3] ^ uVar6;
+    uVar5 = (uVar6 >> 4 | uVar6 << 0x1c) ^ keys[2];
     uVar1 = uVar1 ^ SP2[uVar3 >> 0x18 & 0x3f] ^ SP4[uVar3 >> 0x10 & 0x3f] ^ SP6[uVar3 >> 8 & 0x3f] ^
                     SP1[uVar5 >> 0x18 & 0x3f] ^ SP3[uVar5 >> 0x10 & 0x3f] ^ SP5[uVar5 >> 8 & 0x3f] ^
                     SP8[uVar3 & 0x3f] ^ SP7[uVar5 & 0x3f];
-    uVar3 = param_2[5] ^ uVar1;
-    uVar5 = (uVar1 >> 4 | uVar1 << 0x1c) ^ param_2[4];
+    uVar3 = keys[5] ^ uVar1;
+    uVar5 = (uVar1 >> 4 | uVar1 << 0x1c) ^ keys[4];
     uVar6 = uVar6 ^ SP2[uVar3 >> 0x18 & 0x3f] ^ SP4[uVar3 >> 0x10 & 0x3f] ^ SP6[uVar3 >> 8 & 0x3f] ^
                     SP1[uVar5 >> 0x18 & 0x3f] ^ SP3[uVar5 >> 0x10 & 0x3f] ^ SP5[uVar5 >> 8 & 0x3f] ^
                     SP8[uVar3 & 0x3f] ^ SP7[uVar5 & 0x3f];
-    uVar3 = (uVar6 >> 4 | uVar6 << 0x1c) ^ param_2[6];
-    uVar5 = param_2[7] ^ uVar6;
+    uVar3 = (uVar6 >> 4 | uVar6 << 0x1c) ^ keys[6];
+    uVar5 = keys[7] ^ uVar6;
     uVar1 = uVar1 ^ SP1[uVar3 >> 0x18 & 0x3f] ^ SP3[uVar3 >> 0x10 & 0x3f] ^ SP5[uVar3 >> 8 & 0x3f] ^
                     SP7[uVar3 & 0x3f] ^
             SP2[uVar5 >> 0x18 & 0x3f] ^ SP4[uVar5 >> 0x10 & 0x3f] ^ SP6[uVar5 >> 8 & 0x3f] ^
             SP8[uVar5 & 0x3f];
-    uVar3 = (uVar1 >> 4 | uVar1 << 0x1c) ^ param_2[8];
-    uVar5 = param_2[9] ^ uVar1;
+    uVar3 = (uVar1 >> 4 | uVar1 << 0x1c) ^ keys[8];
+    uVar5 = keys[9] ^ uVar1;
     uVar6 = uVar6 ^ SP1[uVar3 >> 0x18 & 0x3f] ^ SP3[uVar3 >> 0x10 & 0x3f] ^ SP5[uVar3 >> 8 & 0x3f] ^
                     SP7[uVar3 & 0x3f] ^
             SP2[uVar5 >> 0x18 & 0x3f] ^ SP4[uVar5 >> 0x10 & 0x3f] ^ SP6[uVar5 >> 8 & 0x3f] ^
             SP8[uVar5 & 0x3f];
-    uVar3 = (uVar6 >> 4 | uVar6 << 0x1c) ^ param_2[10];
-    uVar5 = param_2[0xb] ^ uVar6;
+    uVar3 = (uVar6 >> 4 | uVar6 << 0x1c) ^ keys[10];
+    uVar5 = keys[0xb] ^ uVar6;
     uVar1 = uVar1 ^ SP1[uVar3 >> 0x18 & 0x3f] ^ SP3[uVar3 >> 0x10 & 0x3f] ^ SP5[uVar3 >> 8 & 0x3f] ^
                     SP7[uVar3 & 0x3f] ^
             SP2[uVar5 >> 0x18 & 0x3f] ^ SP4[uVar5 >> 0x10 & 0x3f] ^ SP6[uVar5 >> 8 & 0x3f] ^
             SP8[uVar5 & 0x3f];
-    uVar3 = (uVar1 >> 4 | uVar1 << 0x1c) ^ param_2[0xc];
-    uVar5 = param_2[0xd] ^ uVar1;
+    uVar3 = (uVar1 >> 4 | uVar1 << 0x1c) ^ keys[0xc];
+    uVar5 = keys[0xd] ^ uVar1;
     uVar6 = uVar6 ^ SP1[uVar3 >> 0x18 & 0x3f] ^ SP3[uVar3 >> 0x10 & 0x3f] ^ SP5[uVar3 >> 8 & 0x3f] ^
                     SP7[uVar3 & 0x3f] ^
             SP2[uVar5 >> 0x18 & 0x3f] ^ SP4[uVar5 >> 0x10 & 0x3f] ^ SP6[uVar5 >> 8 & 0x3f] ^
             SP8[uVar5 & 0x3f];
     uVar7 = (ulonglong)uVar6;
-    uVar3 = (uVar6 >> 4 | uVar6 << 0x1c) ^ param_2[0xe];
-    uVar5 = param_2[0xf] ^ uVar6;
+    uVar3 = (uVar6 >> 4 | uVar6 << 0x1c) ^ keys[0xe];
+    uVar5 = keys[0xf] ^ uVar6;
     uVar1 = uVar1 ^ SP1[uVar3 >> 0x18 & 0x3f] ^ SP3[uVar3 >> 0x10 & 0x3f] ^ SP5[uVar3 >> 8 & 0x3f] ^
                     SP7[uVar3 & 0x3f] ^
             SP2[uVar5 >> 0x18 & 0x3f] ^ SP4[uVar5 >> 0x10 & 0x3f] ^ SP6[uVar5 >> 8 & 0x3f] ^
             SP8[uVar5 & 0x3f];
     uVar2 = (ulonglong)uVar1;
     lVar4 = lVar4 + -1;
-    param_2 = param_2 + 0x10;
+    keys = keys + 0x10;
   } while (lVar4 != 0);
   uVar2 = des_fp[7][uVar1 >> 0x18] ^ des_fp[6][uVar1 >> 0x10 & 0xff] ^ des_fp[3][uVar6 >> 0x18] ^
           des_fp[5][uVar1 >> 8 & 0xff] ^ des_fp[2][uVar6 >> 0x10 & 0xff] ^
           des_fp[1][uVar6 >> 8 & 0xff] ^ des_fp[0][uVar7 & 0xff] ^ des_fp[4][(byte)uVar1];
-  *param_1 = (uint)uVar2;
-  param_1[1] = (uint)(uVar2 >> 0x20);
+  *block = (uint)uVar2;
+  block[1] = (uint)(uVar2 >> 0x20);
   return;
 }
 
 
 // 1437A9A60  des_setup  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/ciphers/des.c:1528)
 
-int __cdecl des_setup(uchar *param_1,int param_2,int param_3,Symmetric_key *param_4)
+int __cdecl des_setup(uchar *key,int keylen,int num_rounds,Symmetric_key *skey)
 
 {
-  if ((param_3 & 0xffffffefU) != 0) {
+  if ((num_rounds & 0xffffffefU) != 0) {
     return 4;
   }
-  if (param_2 != 8) {
+  if (keylen != 8) {
     return 3;
   }
-  deskey(param_1,0,(uint *)param_4);
-  deskey(param_1,1,(param_4->des).dk);
+  deskey(key,0,(uint *)skey);
+  deskey(key,1,(skey->des).dk);
   return 0;
 }
 
 
 // 1437A9BE0  des3_setup  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/ciphers/des.c:1555)
 
-int __cdecl des3_setup(uchar *param_1,int param_2,int param_3,Symmetric_key *param_4)
+int __cdecl des3_setup(uchar *key,int keylen,int num_rounds,Symmetric_key *skey)
 
 {
-  uchar *puVar1;
+  uchar *key_00;
   
-  if ((param_3 & 0xffffffefU) != 0) {
+  if ((num_rounds & 0xffffffefU) != 0) {
     return 4;
   }
-  if ((param_2 - 0x10U & 0xfffffff7) != 0) {
+  if ((keylen - 0x10U & 0xfffffff7) != 0) {
     return 3;
   }
-  deskey(param_1,0,(uint *)param_4);
-  deskey(param_1 + 8,1,(param_4->des).dk);
-  puVar1 = param_1;
-  if (param_2 == 0x18) {
-    puVar1 = param_1 + 0x10;
+  deskey(key,0,(uint *)skey);
+  deskey(key + 8,1,(skey->des).dk);
+  key_00 = key;
+  if (keylen == 0x18) {
+    key_00 = key + 0x10;
   }
-  deskey(puVar1,0,(param_4->rijndael).dK + 4);
-  deskey(param_1,1,(param_4->des3).dk[2]);
-  deskey(param_1 + 8,0,(param_4->des3).dk[1]);
-  if (param_2 == 0x18) {
-    param_1 = param_1 + 0x10;
+  deskey(key_00,0,(skey->rijndael).dK + 4);
+  deskey(key,1,(skey->des3).dk[2]);
+  deskey(key + 8,0,(skey->des3).dk[1]);
+  if (keylen == 0x18) {
+    key = key + 0x10;
   }
-  deskey(param_1,1,(param_4->rijndael).dK + 0x24);
+  deskey(key,1,(skey->rijndael).dK + 0x24);
   return 0;
 }
 
 
 // 1437A9AF0  des_ecb_encrypt  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/ciphers/des.c:1596)
 
-int __cdecl des_ecb_encrypt(uchar *param_1,uchar *param_2,Symmetric_key *param_3)
+int __cdecl des_ecb_encrypt(uchar *pt,uchar *ct,Symmetric_key *skey)
 
 {
   uint uVar1;
   uint local_res8;
   uint local_resc;
   
-  uVar1 = *(uint *)param_1;
+  uVar1 = *(uint *)pt;
   local_res8 = uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | uVar1 << 0x18;
-  uVar1 = *(uint *)(param_1 + 4);
+  uVar1 = *(uint *)(pt + 4);
   local_resc = uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | uVar1 << 0x18;
-  desfunc(&local_res8,(uint *)param_3);
-  *(uint *)param_2 =
-       local_res8 >> 0x18 | (local_res8 & 0xff0000) >> 8 | (local_res8 & 0xff00) << 8 |
-       local_res8 << 0x18;
-  *(uint *)(param_2 + 4) =
+  desfunc(&local_res8,(uint *)skey);
+  *(uint *)ct = local_res8 >> 0x18 | (local_res8 & 0xff0000) >> 8 | (local_res8 & 0xff00) << 8 |
+                local_res8 << 0x18;
+  *(uint *)(ct + 4) =
        local_resc >> 0x18 | (local_resc & 0xff0000) >> 8 | (local_resc & 0xff00) << 8 |
        local_resc << 0x18;
   return 0;
@@ -737,22 +732,21 @@ int __cdecl des_ecb_encrypt(uchar *param_1,uchar *param_2,Symmetric_key *param_3
 
 // 1437A9B40  des_ecb_decrypt  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/ciphers/des.c:1617)
 
-int __cdecl des_ecb_decrypt(uchar *param_1,uchar *param_2,Symmetric_key *param_3)
+int __cdecl des_ecb_decrypt(uchar *ct,uchar *pt,Symmetric_key *skey)
 
 {
   uint uVar1;
   uint local_res8;
   uint local_resc;
   
-  uVar1 = *(uint *)param_1;
+  uVar1 = *(uint *)ct;
   local_res8 = uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | uVar1 << 0x18;
-  uVar1 = *(uint *)(param_1 + 4);
+  uVar1 = *(uint *)(ct + 4);
   local_resc = uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | uVar1 << 0x18;
-  desfunc(&local_res8,(param_3->des).dk);
-  *(uint *)param_2 =
-       local_res8 >> 0x18 | (local_res8 & 0xff0000) >> 8 | (local_res8 & 0xff00) << 8 |
-       local_res8 << 0x18;
-  *(uint *)(param_2 + 4) =
+  desfunc(&local_res8,(skey->des).dk);
+  *(uint *)pt = local_res8 >> 0x18 | (local_res8 & 0xff0000) >> 8 | (local_res8 & 0xff00) << 8 |
+                local_res8 << 0x18;
+  *(uint *)(pt + 4) =
        local_resc >> 0x18 | (local_resc & 0xff0000) >> 8 | (local_resc & 0xff00) << 8 |
        local_resc << 0x18;
   return 0;
@@ -761,24 +755,23 @@ int __cdecl des_ecb_decrypt(uchar *param_1,uchar *param_2,Symmetric_key *param_3
 
 // 1437A9D20  des3_ecb_encrypt  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/ciphers/des.c:1638)
 
-int __cdecl des3_ecb_encrypt(uchar *param_1,uchar *param_2,Symmetric_key *param_3)
+int __cdecl des3_ecb_encrypt(uchar *pt,uchar *ct,Symmetric_key *skey)
 
 {
   uint uVar1;
   uint local_res8;
   uint local_resc;
   
-  uVar1 = *(uint *)param_1;
+  uVar1 = *(uint *)pt;
   local_res8 = uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | uVar1 << 0x18;
-  uVar1 = *(uint *)(param_1 + 4);
+  uVar1 = *(uint *)(pt + 4);
   local_resc = uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | uVar1 << 0x18;
-  desfunc(&local_res8,(uint *)param_3);
-  desfunc(&local_res8,(param_3->des).dk);
-  desfunc(&local_res8,(param_3->rijndael).dK + 4);
-  *(uint *)param_2 =
-       local_res8 >> 0x18 | (local_res8 & 0xff0000) >> 8 | (local_res8 & 0xff00) << 8 |
-       local_res8 << 0x18;
-  *(uint *)(param_2 + 4) =
+  desfunc(&local_res8,(uint *)skey);
+  desfunc(&local_res8,(skey->des).dk);
+  desfunc(&local_res8,(skey->rijndael).dK + 4);
+  *(uint *)ct = local_res8 >> 0x18 | (local_res8 & 0xff0000) >> 8 | (local_res8 & 0xff00) << 8 |
+                local_res8 << 0x18;
+  *(uint *)(ct + 4) =
        local_resc >> 0x18 | (local_resc & 0xff0000) >> 8 | (local_resc & 0xff00) << 8 |
        local_resc << 0x18;
   return 0;
@@ -787,24 +780,23 @@ int __cdecl des3_ecb_encrypt(uchar *param_1,uchar *param_2,Symmetric_key *param_
 
 // 1437A9DB0  des3_ecb_decrypt  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/ciphers/des.c:1662)
 
-int __cdecl des3_ecb_decrypt(uchar *param_1,uchar *param_2,Symmetric_key *param_3)
+int __cdecl des3_ecb_decrypt(uchar *ct,uchar *pt,Symmetric_key *skey)
 
 {
   uint uVar1;
   uint local_res8;
   uint local_resc;
   
-  uVar1 = *(uint *)param_1;
+  uVar1 = *(uint *)ct;
   local_res8 = uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | uVar1 << 0x18;
-  uVar1 = *(uint *)(param_1 + 4);
+  uVar1 = *(uint *)(ct + 4);
   local_resc = uVar1 >> 0x18 | (uVar1 & 0xff0000) >> 8 | (uVar1 & 0xff00) << 8 | uVar1 << 0x18;
-  desfunc(&local_res8,(param_3->rijndael).dK + 0x24);
-  desfunc(&local_res8,(param_3->des3).dk[1]);
-  desfunc(&local_res8,(param_3->des3).dk[2]);
-  *(uint *)param_2 =
-       local_res8 >> 0x18 | (local_res8 & 0xff0000) >> 8 | (local_res8 & 0xff00) << 8 |
-       local_res8 << 0x18;
-  *(uint *)(param_2 + 4) =
+  desfunc(&local_res8,(skey->rijndael).dK + 0x24);
+  desfunc(&local_res8,(skey->des3).dk[1]);
+  desfunc(&local_res8,(skey->des3).dk[2]);
+  *(uint *)pt = local_res8 >> 0x18 | (local_res8 & 0xff0000) >> 8 | (local_res8 & 0xff00) << 8 |
+                local_res8 << 0x18;
+  *(uint *)(pt + 4) =
        local_resc >> 0x18 | (local_resc & 0xff0000) >> 8 | (local_resc & 0xff00) << 8 |
        local_resc << 0x18;
   return 0;
@@ -831,7 +823,7 @@ int __cdecl des3_test(void)
 
 // 1437A9BB0  des_done  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/ciphers/des.c:2035)
 
-void __cdecl des_done(Symmetric_key *param_1)
+void __cdecl des_done(Symmetric_key *skey)
 
 {
   return;
@@ -840,7 +832,7 @@ void __cdecl des_done(Symmetric_key *param_1)
 
 // 1437A9E50  des3_done  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/ciphers/des.c:2043)
 
-void __cdecl des3_done(Symmetric_key *param_1)
+void __cdecl des3_done(Symmetric_key *skey)
 
 {
   return;
@@ -849,26 +841,26 @@ void __cdecl des3_done(Symmetric_key *param_1)
 
 // 1437A9BC0  des_keysize  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/ciphers/des.c:2054)
 
-int __cdecl des_keysize(int *param_1)
+int __cdecl des_keysize(int *keysize)
 
 {
-  if (*param_1 < 8) {
+  if (*keysize < 8) {
     return 3;
   }
-  *param_1 = 8;
+  *keysize = 8;
   return 0;
 }
 
 
 // 1437A9E60  des3_keysize  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/ciphers/des.c:2069)
 
-int __cdecl des3_keysize(int *param_1)
+int __cdecl des3_keysize(int *keysize)
 
 {
-  if (*param_1 < 0x18) {
+  if (*keysize < 0x18) {
     return 3;
   }
-  *param_1 = 0x18;
+  *keysize = 0x18;
   return 0;
 }
 

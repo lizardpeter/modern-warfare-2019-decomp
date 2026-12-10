@@ -30,8 +30,7 @@ bdClientAuthTokenResult::bdClientAuthTokenResult(bdClientAuthTokenResult *this)
 /* WARNING: Type propagation algorithm not settling */
 
 bool __thiscall
-bdClientAuthTokenResult::deserialize
-          (bdClientAuthTokenResult *this,bdReference<bdByteBuffer> param_1)
+bdClientAuthTokenResult::deserialize(bdClientAuthTokenResult *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -50,8 +49,8 @@ bdClientAuthTokenResult::deserialize
   local_88[3] = 0xffffffff;
   local_18 = __security_cookie ^ (ulonglong)auStack_b8;
   local_88[0] = 0x4d;
-  local_78 = param_1.m_ptr;
-  bVar4 = bdByteBuffer::readBlob((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_68,local_88);
+  local_78 = buffer.m_ptr;
+  bVar4 = bdByteBuffer::readBlob((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_68,local_88);
   if (bVar4) {
     local_88[1] = 0;
     local_98 = local_88 + 1;
@@ -60,18 +59,18 @@ bdClientAuthTokenResult::deserialize
   else {
     uVar5 = 0;
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return (bool)uVar5;

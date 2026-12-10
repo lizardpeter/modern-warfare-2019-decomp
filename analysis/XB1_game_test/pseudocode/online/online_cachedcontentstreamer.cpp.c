@@ -106,10 +106,10 @@ void __cdecl StaticOnPublisherVariablesFetched(void)
 {
   dvar_t *pdVar1;
   int iVar2;
-  int iVar3;
+  int onGenericConfig;
   
   pdVar1 = DVARINT_ccs_purgeCacheRequestId;
-  iVar3 = 0;
+  onGenericConfig = 0;
   if (DVARINT_ccs_purgeCacheRequestId == (dvar_t *)0x0) {
     iVar2 = 0;
   }
@@ -139,9 +139,9 @@ void __cdecl StaticOnPublisherVariablesFetched(void)
   pdVar1 = DVARINT_dcache_genericConfig;
   if (DVARINT_dcache_genericConfig != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_dcache_genericConfig);
-    iVar3 = (pdVar1->current).integer;
+    onGenericConfig = (pdVar1->current).integer;
   }
-  DCache_TOC_OnGenericConfig(iVar3);
+  DCache_TOC_OnGenericConfig(onGenericConfig);
   return;
 }
 
@@ -275,26 +275,27 @@ void __thiscall Online_CachedContentStreamer::Reset(Online_CachedContentStreamer
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-Online_CachedContentStreamer::ResetForController(Online_CachedContentStreamer *this,int param_1)
+Online_CachedContentStreamer::ResetForController
+          (Online_CachedContentStreamer *this,int controllerIndex)
 
 {
-  uint uVar1;
-  ccsStreamRequestInfo_t *pcVar2;
+  uint streamIndex;
+  ccsStreamRequestInfo_t *pcVar1;
   
-  pcVar2 = this->m_streamList;
-  uVar1 = 0;
+  pcVar1 = this->m_streamList;
+  streamIndex = 0;
   do {
-    if ((pcVar2->state != CCS_STATE_INACTIVE) && (pcVar2->controllerIndex == param_1)) {
-      if (this->m_currentStreamIndex == uVar1) {
+    if ((pcVar1->state != CCS_STATE_INACTIVE) && (pcVar1->controllerIndex == controllerIndex)) {
+      if (this->m_currentStreamIndex == streamIndex) {
         ClearCurrentStreamRequest(this);
       }
       else {
-        ClearStreamRequestAtIndex(this,uVar1);
+        ClearStreamRequestAtIndex(this,streamIndex);
       }
     }
-    uVar1 = uVar1 + 1;
-    pcVar2 = pcVar2 + 1;
-  } while ((int)uVar1 < 0x80);
+    streamIndex = streamIndex + 1;
+    pcVar1 = pcVar1 + 1;
+  } while ((int)streamIndex < 0x80);
   return;
 }
 
@@ -493,8 +494,8 @@ bool __thiscall Online_CachedContentStreamer::ShowLogOutput(Online_CachedContent
 
 void __thiscall
 Online_CachedContentStreamer::HandleDownload
-          (Online_CachedContentStreamer *this,void *param_1,uint param_2,uint param_3,uint param_4,
-          ulong64 param_5)
+          (Online_CachedContentStreamer *this,void *data,uint dataSize,uint bytesDownloaded,
+          uint fileSize,ulong64 fileID)
 
 {
   ushort uVar1;
@@ -524,7 +525,7 @@ Online_CachedContentStreamer::HandleDownload
         pOVar6 = Online_ErrorReporting::GetInstancePtr();
         Online_ErrorReporting::ReportError(pOVar6,CONTROLLER_INVALID_ON_DOWNLOADING,local_448);
       }
-      else if (param_2 == 0) {
+      else if (dataSize == 0) {
         sprintf_s(local_448,0x400,
                   "handle dl. early exit on 0 data size. bytes downloaded:%d, file size:%d.\n");
         OnlineSystem::DebugLog((OnlineSystem *)this,local_448);
@@ -539,7 +540,7 @@ Online_CachedContentStreamer::HandleDownload
                              "m_currentStreamIndex doesn\'t index CCS_DOWNLOAD_LIST_MAX\n\t%i not in [0, %i)"
                             );
         }
-        if (this->m_streamList[this->m_currentStreamIndex].streamFileID != param_5) {
+        if (this->m_streamList[this->m_currentStreamIndex].streamFileID != fileID) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_cachedcontentstreamer.cpp"
                              ,0x11f,ASSERT_TYPE_ASSERT,
@@ -554,17 +555,17 @@ Online_CachedContentStreamer::HandleDownload
                              ,"%s == %s\n\t%i, %i");
         }
         uVar4 = DCache_StreamToCache
-                          (this->m_streamList[this->m_currentStreamIndex].cacheType,param_5,
-                           this->m_streamList[this->m_currentStreamIndex].locationType,param_3,
-                           param_2,param_1);
-        if (uVar4 == param_2) {
+                          (this->m_streamList[this->m_currentStreamIndex].cacheType,fileID,
+                           this->m_streamList[this->m_currentStreamIndex].locationType,
+                           bytesDownloaded,dataSize,data);
+        if (uVar4 == dataSize) {
           uVar1 = this->m_currentStreamIndex;
           p_Var3 = this->m_streamList[uVar1].OnProgress;
           if (p_Var3 != (_func___cdecl_void_CCSPatchType_dcacheType_t_ulong64_dcacheLocation_t_uint_uint_uint
                          *)0x0) {
             (*p_Var3)(this->m_streamList[uVar1].patchType,this->m_streamList[uVar1].cacheType,
                       this->m_streamList[uVar1].streamFileID,this->m_streamList[uVar1].locationType,
-                      param_2,param_3,param_4);
+                      dataSize,bytesDownloaded,fileSize);
           }
           iVar5 = Sys_Milliseconds();
           this->m_streamList[this->m_currentStreamIndex].lastAccessTime = iVar5;
@@ -599,13 +600,14 @@ Online_CachedContentStreamer::HandleDownload
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-Online_CachedContentStreamer::OnDownloadFilesFailed(Online_CachedContentStreamer *this,int param_1)
+Online_CachedContentStreamer::OnDownloadFilesFailed
+          (Online_CachedContentStreamer *this,int controllerIndex)
 
 {
   ccsStreamState cVar1;
   _func___cdecl_void_CCSPatchType_Online_Error_CAT_CCS_t *p_Var2;
   Online_ErrorReporting *pOVar3;
-  char *pcVar4;
+  char *msg;
   undefined1 auStackY_468 [32];
   char local_418 [1024];
   ulonglong local_18;
@@ -622,14 +624,14 @@ Online_CachedContentStreamer::OnDownloadFilesFailed(Online_CachedContentStreamer
   cVar1 = this->m_streamList[this->m_currentStreamIndex].state;
   if (cVar1 != CCS_STATE_INACTIVE) {
     if (cVar1 == CCS_STATE_ACTIVE_DOWNLOAD) {
-      if (this->m_streamList[this->m_currentStreamIndex].controllerIndex != param_1) {
+      if (this->m_streamList[this->m_currentStreamIndex].controllerIndex != controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_cachedcontentstreamer.cpp"
                            ,0x15c,ASSERT_TYPE_ASSERT,
                            "( m_streamList[m_currentStreamIndex].controllerIndex ) == ( controllerIndex )"
                            ,"%s == %s\n\t%i, %i");
       }
-      if (this->m_streamList[this->m_currentStreamIndex].controllerIndex == param_1) {
+      if (this->m_streamList[this->m_currentStreamIndex].controllerIndex == controllerIndex) {
         Sys_LockWrite(&s_dcacheStreamCritSect);
         if (this->m_streamList[this->m_currentStreamIndex].state != CCS_STATE_ACTIVE_DOWNLOAD) {
                     /* WARNING: Subroutine does not return */
@@ -645,10 +647,10 @@ Online_CachedContentStreamer::OnDownloadFilesFailed(Online_CachedContentStreamer
         GetErrorReportingContext(this,local_418,0x400);
         pOVar3 = Online_ErrorReporting::GetInstancePtr();
         Online_ErrorReporting::ReportError(pOVar3,FILE_DOWNLOAD,local_418);
-        pcVar4 = va(
-                   "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
-                   );
-        OnlineSystem::DebugLog((OnlineSystem *)this,pcVar4);
+        msg = ::va(
+                  "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
+                  );
+        OnlineSystem::DebugLog((OnlineSystem *)this,msg);
         ClearCurrentStreamRequest(this);
         Sys_UnlockWrite(&s_dcacheStreamCritSect);
       }
@@ -676,7 +678,7 @@ Online_CachedContentStreamer::OnDownloadFilesFailed(Online_CachedContentStreamer
 
 void __thiscall
 Online_CachedContentStreamer::OnDownloadFilesSuccess
-          (Online_CachedContentStreamer *this,int param_1,ulong64 param_2,uint param_3)
+          (Online_CachedContentStreamer *this,int controllerIndex,ulong64 fileID,uint fileSize)
 
 {
   ushort uVar1;
@@ -685,7 +687,7 @@ Online_CachedContentStreamer::OnDownloadFilesSuccess
   _func___cdecl_void_CCSPatchType_Online_Error_CAT_CCS_t *p_Var4;
   bool bVar5;
   Online_ErrorReporting *pOVar6;
-  char *pcVar7;
+  char *msg;
   undefined1 auStackY_488 [32];
   char local_438 [1024];
   ulonglong local_38;
@@ -702,14 +704,14 @@ Online_CachedContentStreamer::OnDownloadFilesSuccess
   cVar2 = this->m_streamList[this->m_currentStreamIndex].state;
   if (cVar2 != CCS_STATE_INACTIVE) {
     if (cVar2 == CCS_STATE_ACTIVE_DOWNLOAD) {
-      if (this->m_streamList[this->m_currentStreamIndex].controllerIndex != param_1) {
+      if (this->m_streamList[this->m_currentStreamIndex].controllerIndex != controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_cachedcontentstreamer.cpp"
                            ,0x18c,ASSERT_TYPE_ASSERT,
                            "( m_streamList[m_currentStreamIndex].controllerIndex ) == ( controllerIndex )"
                            ,"%s == %s\n\t%i, %i");
       }
-      if (this->m_streamList[this->m_currentStreamIndex].controllerIndex == param_1) {
+      if (this->m_streamList[this->m_currentStreamIndex].controllerIndex == controllerIndex) {
         Sys_LockWrite(&s_dcacheStreamCritSect);
         if (this->m_streamList[this->m_currentStreamIndex].state != CCS_STATE_ACTIVE_DOWNLOAD) {
                     /* WARNING: Subroutine does not return */
@@ -720,8 +722,8 @@ Online_CachedContentStreamer::OnDownloadFilesSuccess
         }
         uVar1 = this->m_currentStreamIndex;
         bVar5 = DCache_StreamToCacheComplete
-                          (this->m_streamList[uVar1].cacheType,param_2,
-                           this->m_streamList[uVar1].locationType,param_3,
+                          (this->m_streamList[uVar1].cacheType,fileID,
+                           this->m_streamList[uVar1].locationType,fileSize,
                            this->m_streamList[uVar1].createTime,
                            this->m_streamList[uVar1].modifiedTime);
         uVar1 = this->m_currentStreamIndex;
@@ -731,7 +733,7 @@ Online_CachedContentStreamer::OnDownloadFilesSuccess
                          *)0x0) {
             (*p_Var3)(this->m_streamList[uVar1].patchType,this->m_streamList[uVar1].cacheType,
                       this->m_streamList[uVar1].streamFileID,this->m_streamList[uVar1].locationType,
-                      param_3,false);
+                      fileSize,false);
           }
         }
         else {
@@ -743,10 +745,10 @@ Online_CachedContentStreamer::OnDownloadFilesSuccess
           pOVar6 = Online_ErrorReporting::GetInstancePtr();
           Online_ErrorReporting::ReportError(pOVar6,END_STREAM_CACHE_WRITE,local_438);
         }
-        pcVar7 = va(
-                   "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
-                   );
-        OnlineSystem::DebugLog((OnlineSystem *)this,pcVar7);
+        msg = ::va(
+                  "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
+                  );
+        OnlineSystem::DebugLog((OnlineSystem *)this,msg);
         ClearCurrentStreamRequest(this);
         Sys_UnlockWrite(&s_dcacheStreamCritSect);
       }
@@ -773,13 +775,14 @@ Online_CachedContentStreamer::OnDownloadFilesSuccess
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-Online_CachedContentStreamer::OnListFilesFailed(Online_CachedContentStreamer *this,int param_1)
+Online_CachedContentStreamer::OnListFilesFailed
+          (Online_CachedContentStreamer *this,int controllerIndex)
 
 {
   ccsStreamState cVar1;
   _func___cdecl_void_CCSPatchType_Online_Error_CAT_CCS_t *p_Var2;
   Online_ErrorReporting *pOVar3;
-  char *pcVar4;
+  char *msg;
   undefined1 auStackY_468 [32];
   char local_418 [1024];
   ulonglong local_18;
@@ -796,7 +799,7 @@ Online_CachedContentStreamer::OnListFilesFailed(Online_CachedContentStreamer *th
   cVar1 = this->m_streamList[this->m_currentStreamIndex].state;
   if (cVar1 != CCS_STATE_INACTIVE) {
     if (cVar1 == CCS_STATE_WAIT_LISTING_END) {
-      if (this->m_streamList[this->m_currentStreamIndex].controllerIndex != param_1) {
+      if (this->m_streamList[this->m_currentStreamIndex].controllerIndex != controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_cachedcontentstreamer.cpp"
                            ,0x1dc,ASSERT_TYPE_ASSERT,
@@ -804,7 +807,7 @@ Online_CachedContentStreamer::OnListFilesFailed(Online_CachedContentStreamer *th
                            ,"%s == %s\n\t%i, %i");
       }
       GetErrorReportingContext(this,local_418,0x400);
-      if (this->m_streamList[this->m_currentStreamIndex].controllerIndex == param_1) {
+      if (this->m_streamList[this->m_currentStreamIndex].controllerIndex == controllerIndex) {
         Sys_LockWrite(&s_dcacheStreamCritSect);
         if (this->m_streamList[this->m_currentStreamIndex].state != CCS_STATE_WAIT_LISTING_END) {
                     /* WARNING: Subroutine does not return */
@@ -819,10 +822,10 @@ Online_CachedContentStreamer::OnListFilesFailed(Online_CachedContentStreamer *th
         }
         pOVar3 = Online_ErrorReporting::GetInstancePtr();
         Online_ErrorReporting::ReportError(pOVar3,FILE_LISTING,local_418);
-        pcVar4 = va(
-                   "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
-                   );
-        OnlineSystem::DebugLog((OnlineSystem *)this,pcVar4);
+        msg = ::va(
+                  "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
+                  );
+        OnlineSystem::DebugLog((OnlineSystem *)this,msg);
         ClearCurrentStreamRequest(this);
         Sys_UnlockWrite(&s_dcacheStreamCritSect);
       }
@@ -848,12 +851,13 @@ Online_CachedContentStreamer::OnListFilesFailed(Online_CachedContentStreamer *th
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-Online_CachedContentStreamer::OnListFilesSuccess(Online_CachedContentStreamer *this,int param_1)
+Online_CachedContentStreamer::OnListFilesSuccess
+          (Online_CachedContentStreamer *this,int controllerIndex)
 
 {
   ccsStreamState cVar1;
   Online_ErrorReporting *pOVar2;
-  char *pcVar3;
+  char *msg;
   undefined1 auStackY_468 [32];
   char local_418 [1024];
   ulonglong local_18;
@@ -870,14 +874,14 @@ Online_CachedContentStreamer::OnListFilesSuccess(Online_CachedContentStreamer *t
   cVar1 = this->m_streamList[this->m_currentStreamIndex].state;
   if (cVar1 != CCS_STATE_INACTIVE) {
     if (cVar1 == CCS_STATE_WAIT_LISTING_END) {
-      if (this->m_streamList[this->m_currentStreamIndex].controllerIndex != param_1) {
+      if (this->m_streamList[this->m_currentStreamIndex].controllerIndex != controllerIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_cachedcontentstreamer.cpp"
                            ,0x20d,ASSERT_TYPE_ASSERT,
                            "( m_streamList[m_currentStreamIndex].controllerIndex ) == ( controllerIndex )"
                            ,"%s == %s\n\t%i, %i");
       }
-      if (this->m_streamList[this->m_currentStreamIndex].controllerIndex == param_1) {
+      if (this->m_streamList[this->m_currentStreamIndex].controllerIndex == controllerIndex) {
         if (this->m_streamList[this->m_currentStreamIndex].state != CCS_STATE_WAIT_LISTING_END) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_cachedcontentstreamer.cpp"
@@ -885,10 +889,10 @@ Online_CachedContentStreamer::OnListFilesSuccess(Online_CachedContentStreamer *t
                              "( m_streamList[m_currentStreamIndex].state ) == ( CCS_STATE_WAIT_LISTING_END )"
                              ,"%s == %s\n\t%i, %i");
         }
-        pcVar3 = va(
-                   "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
-                   );
-        OnlineSystem::DebugLog((OnlineSystem *)this,pcVar3);
+        msg = ::va(
+                  "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
+                  );
+        OnlineSystem::DebugLog((OnlineSystem *)this,msg);
         SetCurrentStreamState(this,CCS_STATE_WAIT_DOWNLOAD_START);
         TryStartCurrentDownload(this);
       }
@@ -913,7 +917,7 @@ Online_CachedContentStreamer::OnListFilesSuccess(Online_CachedContentStreamer *t
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-Online_CachedContentStreamer::OnCSShutdown(Online_CachedContentStreamer *this,int param_1)
+Online_CachedContentStreamer::OnCSShutdown(Online_CachedContentStreamer *this,int controllerIndex)
 
 {
   ushort uVar1;
@@ -928,7 +932,7 @@ Online_CachedContentStreamer::OnCSShutdown(Online_CachedContentStreamer *this,in
                       );
   }
   uVar1 = this->m_currentStreamIndex;
-  if (((this->m_streamList[uVar1].controllerIndex == param_1) &&
+  if (((this->m_streamList[uVar1].controllerIndex == controllerIndex) &&
       (this->m_streamList[uVar1].state != CCS_STATE_INACTIVE)) &&
      (p_Var2 = this->m_streamList[uVar1].OnFailure,
      p_Var2 != (_func___cdecl_void_CCSPatchType_Online_Error_CAT_CCS_t *)0x0)) {
@@ -942,7 +946,7 @@ Online_CachedContentStreamer::OnCSShutdown(Online_CachedContentStreamer *this,in
                this->m_streamList[uVar1].locationType);
   }
   Sys_UnlockWrite(&s_dcacheStreamCritSect);
-  ResetForController(this,param_1);
+  ResetForController(this,controllerIndex);
   return;
 }
 
@@ -952,7 +956,8 @@ Online_CachedContentStreamer::OnCSShutdown(Online_CachedContentStreamer *this,in
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-Online_CachedContentStreamer::ControllerFrame(Online_CachedContentStreamer *this,int param_1)
+Online_CachedContentStreamer::ControllerFrame
+          (Online_CachedContentStreamer *this,int controllerIndex)
 
 {
   return;
@@ -965,7 +970,7 @@ Online_CachedContentStreamer::ControllerFrame(Online_CachedContentStreamer *this
 
 void __thiscall
 Online_CachedContentStreamer::OnSignedIn
-          (Online_CachedContentStreamer *this,int param_1,GenericSignInState param_2)
+          (Online_CachedContentStreamer *this,int controllerIndex,GenericSignInState signinState)
 
 {
   if (0x7f < this->m_currentStreamIndex) {
@@ -977,8 +982,8 @@ Online_CachedContentStreamer::OnSignedIn
                       );
   }
   if ((this->m_streamList[this->m_currentStreamIndex].state != CCS_STATE_INACTIVE) &&
-     ((int)param_2 < 3)) {
-    ResetForController(this,param_1);
+     ((int)signinState < 3)) {
+    ResetForController(this,controllerIndex);
   }
   return;
 }
@@ -990,26 +995,26 @@ Online_CachedContentStreamer::OnSignedIn
 
 void __thiscall
 Online_CachedContentStreamer::OnSignedOut
-          (Online_CachedContentStreamer *this,int param_1,GenericSignOutState param_2)
+          (Online_CachedContentStreamer *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
-  uint uVar1;
-  ccsStreamRequestInfo_t *pcVar2;
+  uint streamIndex;
+  ccsStreamRequestInfo_t *pcVar1;
   
-  pcVar2 = this->m_streamList;
-  uVar1 = 0;
+  pcVar1 = this->m_streamList;
+  streamIndex = 0;
   do {
-    if ((pcVar2->state != CCS_STATE_INACTIVE) && (pcVar2->controllerIndex == param_1)) {
-      if (this->m_currentStreamIndex == uVar1) {
+    if ((pcVar1->state != CCS_STATE_INACTIVE) && (pcVar1->controllerIndex == controllerIndex)) {
+      if (this->m_currentStreamIndex == streamIndex) {
         ClearCurrentStreamRequest(this);
       }
       else {
-        ClearStreamRequestAtIndex(this,uVar1);
+        ClearStreamRequestAtIndex(this,streamIndex);
       }
     }
-    uVar1 = uVar1 + 1;
-    pcVar2 = pcVar2 + 1;
-  } while ((int)uVar1 < 0x80);
+    streamIndex = streamIndex + 1;
+    pcVar1 = pcVar1 + 1;
+  } while ((int)streamIndex < 0x80);
   return;
 }
 
@@ -1020,7 +1025,7 @@ Online_CachedContentStreamer::OnSignedOut
 
 void __thiscall
 Online_CachedContentStreamer::OnDisconnect
-          (Online_CachedContentStreamer *this,ONLINE_DISCONNECT param_1)
+          (Online_CachedContentStreamer *this,ONLINE_DISCONNECT reason)
 
 {
   uint uVar1;
@@ -1054,7 +1059,7 @@ Online_CachedContentStreamer::OnDisconnect
 
 void __thiscall
 Online_CachedContentStreamer::RegisterLuaFunctions
-          (Online_CachedContentStreamer *this,lua_State *param_1)
+          (Online_CachedContentStreamer *this,lua_State *luaVM)
 
 {
   return;
@@ -1069,12 +1074,13 @@ Online_CachedContentStreamer::RegisterLuaFunctions
 
 bool __thiscall
 Online_CachedContentStreamer::TryRequestStreamToCache
-          (Online_CachedContentStreamer *this,int param_1,dcacheType_t param_2,
-          dcacheLocation_t param_3,char *param_4,uint param_5,bool param_6,CCSPatchType param_7,
-          _func___cdecl_void_CCSPatchType_dcacheType_t_ulong64_dcacheLocation_t_uint_bool *param_8,
-          _func___cdecl_void_CCSPatchType_Online_Error_CAT_CCS_t *param_9,
+          (Online_CachedContentStreamer *this,int controllerIndex,dcacheType_t cacheType,
+          dcacheLocation_t location,char *fileName,uint fileVersion,bool forceOverWrite,
+          CCSPatchType ccsPatchType,
+          _func___cdecl_void_CCSPatchType_dcacheType_t_ulong64_dcacheLocation_t_uint_bool *OnSuccess
+          ,_func___cdecl_void_CCSPatchType_Online_Error_CAT_CCS_t *OnFailure,
           _func___cdecl_void_CCSPatchType_dcacheType_t_ulong64_dcacheLocation_t_uint_uint_uint
-          *param_10)
+          *OnProgress)
 
 {
   ushort uVar1;
@@ -1096,24 +1102,24 @@ Online_CachedContentStreamer::TryRequestStreamToCache
                        "m_currentStreamIndex doesn\'t index CCS_DOWNLOAD_LIST_MAX\n\t%i not in [0, %i)"
                       );
   }
-  if ((param_6) ||
-     (bVar2 = DCache_TOC_GetFileIDByFilename(param_4,param_2,param_3,local_458), !bVar2)) {
+  if ((forceOverWrite) ||
+     (bVar2 = DCache_TOC_GetFileIDByFilename(fileName,cacheType,location,local_458), !bVar2)) {
     uVar1 = this->m_currentStreamIndex;
     uVar3 = (uint)uVar1;
     if (this->m_streamList[uVar1].state == CCS_STATE_INACTIVE) {
 LAB_140df39c8:
-      this->m_streamList[(int)uVar3].controllerIndex = param_1;
+      this->m_streamList[(int)uVar3].controllerIndex = controllerIndex;
       this->m_streamList[(int)uVar3].state = CCS_STATE_WAIT_LISTING_START;
-      this->m_streamList[(int)uVar3].cacheType = param_2;
-      this->m_streamList[(int)uVar3].locationType = param_3;
-      this->m_streamList[(int)uVar3].streamFileVersion = param_5;
+      this->m_streamList[(int)uVar3].cacheType = cacheType;
+      this->m_streamList[(int)uVar3].locationType = location;
+      this->m_streamList[(int)uVar3].streamFileVersion = fileVersion;
       iVar5 = Sys_Milliseconds();
       this->m_streamList[(int)uVar3].lastAccessTime = iVar5;
-      Core_strcpy(this->m_streamList[(int)uVar3].streamFileName,0x80,param_4);
-      this->m_streamList[(int)uVar3].patchType = param_7;
-      this->m_streamList[(int)uVar3].OnSuccess = param_8;
-      this->m_streamList[(int)uVar3].OnFailure = param_9;
-      this->m_streamList[(int)uVar3].OnProgress = param_10;
+      Core_strcpy(this->m_streamList[(int)uVar3].streamFileName,0x80,fileName);
+      this->m_streamList[(int)uVar3].patchType = ccsPatchType;
+      this->m_streamList[(int)uVar3].OnSuccess = OnSuccess;
+      this->m_streamList[(int)uVar3].OnFailure = OnFailure;
+      this->m_streamList[(int)uVar3].OnProgress = OnProgress;
       DumpSystemState(this);
       bVar2 = true;
     }
@@ -1179,17 +1185,17 @@ Online_CachedContentStreamer::GetNextInactiveStreamListIndex(Online_CachedConten
 
 void __thiscall
 Online_CachedContentStreamer::ClearStreamRequestAtIndex
-          (Online_CachedContentStreamer *this,int param_1)
+          (Online_CachedContentStreamer *this,int streamIndex)
 
 {
-  if (0x7f < (uint)param_1) {
+  if (0x7f < (uint)streamIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_cachedcontentstreamer.cpp"
                        ,0x2b1,ASSERT_TYPE_ASSERT,"(unsigned)( streamIndex ) < (unsigned)( 128 )",
                        "streamIndex doesn\'t index CCS_DOWNLOAD_LIST_MAX\n\t%i not in [0, %i)");
   }
-  memset(&this->m_streamList[param_1].state,0,0xc4);
-  this->m_streamList[param_1].controllerIndex = -1;
+  memset(&this->m_streamList[streamIndex].state,0,0xc4);
+  this->m_streamList[streamIndex].controllerIndex = -1;
   return;
 }
 
@@ -1221,45 +1227,46 @@ Online_CachedContentStreamer::ClearCurrentStreamRequest(Online_CachedContentStre
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnDownloadPublisherStorageFilesComplete(OnlineStorageTask *param_1)
+void __cdecl OnDownloadPublisherStorageFilesComplete(OnlineStorageTask *storageTask)
 
 {
   bool bVar1;
-  uint uVar2;
-  bdObjectStoreErrorWrappedObject *pbVar3;
-  bdObjectStoreObject *pbVar4;
-  bdObjectStoreMetadata *pbVar5;
+  uint fileSize;
+  bdObjectStoreErrorWrappedObject *pbVar2;
+  bdObjectStoreObject *pbVar3;
+  bdObjectStoreMetadata *pbVar4;
   bdObjectStoreObjectID *this;
-  ulong64 uVar6;
-  ulong64 uVar7;
+  ulong64 fileID;
+  ulong64 val;
   
-  if (param_1 == (OnlineStorageTask *)0x0) {
+  if (storageTask == (OnlineStorageTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_cachedcontentstreamer.cpp"
                        ,0x2c8,ASSERT_TYPE_ASSERT,"(storageTask != 0)","%s");
   }
-  pbVar3 = bdObjectStoreGetPublisherObjectsResponse::getObjectList
-                     (param_1->getPublisherStorageResponse);
-  bVar1 = bdObjectStoreErrorWrappedObject::hasError(pbVar3);
-  if ((param_1->status == SUCCESS) && (!bVar1)) {
-    pbVar3 = bdObjectStoreGetPublisherObjectsResponse::getObjectList
-                       (param_1->getPublisherStorageResponse);
-    pbVar4 = bdObjectStoreErrorWrappedObject::getObject(pbVar3);
-    pbVar5 = bdObjectStoreObject::getMetadata(pbVar4);
-    this = bdObjectStoreMetadata::getObjectID(pbVar5);
-    uVar6 = bdObjectStoreObjectID::getID(this);
-    pbVar3 = bdObjectStoreGetPublisherObjectsResponse::getObjectList
-                       (param_1->getPublisherStorageResponse);
-    pbVar4 = bdObjectStoreErrorWrappedObject::getObject(pbVar3);
-    pbVar5 = bdObjectStoreObject::getMetadata(pbVar4);
-    uVar7 = bdObjectStoreMetadata::getContentLength(pbVar5);
-    uVar2 = truncate_cast<unsigned_int,unsigned___int64>(uVar7);
+  pbVar2 = bdObjectStoreGetPublisherObjectsResponse::getObjectList
+                     (storageTask->getPublisherStorageResponse);
+  bVar1 = bdObjectStoreErrorWrappedObject::hasError(pbVar2);
+  if ((storageTask->status == SUCCESS) && (!bVar1)) {
+    pbVar2 = bdObjectStoreGetPublisherObjectsResponse::getObjectList
+                       (storageTask->getPublisherStorageResponse);
+    pbVar3 = bdObjectStoreErrorWrappedObject::getObject(pbVar2);
+    pbVar4 = bdObjectStoreObject::getMetadata(pbVar3);
+    this = bdObjectStoreMetadata::getObjectID(pbVar4);
+    fileID = bdObjectStoreObjectID::getID(this);
+    pbVar2 = bdObjectStoreGetPublisherObjectsResponse::getObjectList
+                       (storageTask->getPublisherStorageResponse);
+    pbVar3 = bdObjectStoreErrorWrappedObject::getObject(pbVar2);
+    pbVar4 = bdObjectStoreObject::getMetadata(pbVar3);
+    val = bdObjectStoreMetadata::getContentLength(pbVar4);
+    fileSize = truncate_cast<unsigned_int,unsigned___int64>(val);
     Online_CachedContentStreamer::OnDownloadFilesSuccess
-              (&Online_CachedContentStreamer::s_instance,param_1->controllerIndex,uVar6,uVar2);
+              (&Online_CachedContentStreamer::s_instance,storageTask->controllerIndex,fileID,
+               fileSize);
     return;
   }
   Online_CachedContentStreamer::OnDownloadFilesFailed
-            (&Online_CachedContentStreamer::s_instance,param_1->controllerIndex);
+            (&Online_CachedContentStreamer::s_instance,storageTask->controllerIndex);
   return;
 }
 
@@ -1270,12 +1277,13 @@ void __cdecl OnDownloadPublisherStorageFilesComplete(OnlineStorageTask *param_1)
 
 uint __cdecl
 OnDownloadPublisherStorageFilesHandleDownload
-          (void *param_1,uint param_2,uint param_3,uint param_4,ulong64 param_5)
+          (void *data,uint dataSize,uint bytesDownloaded,uint fileSize,ulong64 fileID)
 
 {
   Online_CachedContentStreamer::HandleDownload
-            (&Online_CachedContentStreamer::s_instance,param_1,param_2,param_3,param_4,param_5);
-  return param_2;
+            (&Online_CachedContentStreamer::s_instance,data,dataSize,bytesDownloaded,fileSize,fileID
+            );
+  return dataSize;
 }
 
 
@@ -1308,21 +1316,21 @@ Online_CachedContentStreamer::TryStartCurrentDownload(Online_CachedContentStream
   bool bVar6;
   bool bVar7;
   OnlineStoragePlatform OVar8;
+  uint bufferSize;
   uint uVar9;
   uint uVar10;
   uint uVar11;
-  uint uVar12;
-  int iVar13;
-  char *pcVar14;
-  bdObjectStoreErrorWrappedMetadata *pbVar15;
-  bdObjectStoreMetadata *pbVar16;
-  bdObjectStoreObjectID *pbVar17;
-  ulong64 uVar18;
-  ulong64 uVar19;
-  ulonglong uVar20;
-  Online_ErrorReporting *pOVar21;
-  XUID XVar22;
-  OnlineStorage *pOVar23;
+  int iVar12;
+  char *pcVar13;
+  bdObjectStoreErrorWrappedMetadata *pbVar14;
+  bdObjectStoreMetadata *pbVar15;
+  bdObjectStoreObjectID *pbVar16;
+  ulong64 fileID;
+  ulong64 uVar17;
+  ulonglong uVar18;
+  Online_ErrorReporting *pOVar19;
+  XUID xuid;
+  OnlineStorage *pOVar20;
   undefined1 auStackY_1b28 [32];
   dcacheFileDetails_t local_1aa8;
   OnlineStorageTask local_19d8;
@@ -1439,10 +1447,10 @@ Online_CachedContentStreamer::TryStartCurrentDownload(Online_CachedContentStream
      (bVar6 = LiveStorage_CS_IsTaskInProgress
                         (this->m_streamList[this->m_currentStreamIndex].controllerIndex,
                          "downloadpublisherfile"), bVar6)) {
-    pcVar14 = va(
-                "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
-                );
-    OnlineSystem::DebugLog((OnlineSystem *)this,pcVar14);
+    pcVar13 = ::va(
+                  "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
+                  );
+    OnlineSystem::DebugLog((OnlineSystem *)this,pcVar13);
     return false;
   }
   pdVar5 = DVARINT_online_ccs_file_transport;
@@ -1453,61 +1461,61 @@ Online_CachedContentStreamer::TryStartCurrentDownload(Online_CachedContentStream
   }
   Dvar_CheckFrontendServerThread(DVARINT_online_ccs_file_transport);
   if ((pdVar5->current).integer == 1) {
-    pbVar15 = bdObjectStoreGetPublisherObjectMetadatasResponse::getMetadataList
+    pbVar14 = bdObjectStoreGetPublisherObjectMetadatasResponse::getMetadataList
                         (&s_getPublisherObjectMetadatasResponse);
-    pbVar16 = bdObjectStoreErrorWrappedMetadata::getMetadata(pbVar15);
-    pbVar17 = bdObjectStoreMetadata::getObjectID(pbVar16);
-    uVar18 = bdObjectStoreObjectID::getID(pbVar17);
-    pbVar15 = bdObjectStoreGetPublisherObjectMetadatasResponse::getMetadataList
+    pbVar15 = bdObjectStoreErrorWrappedMetadata::getMetadata(pbVar14);
+    pbVar16 = bdObjectStoreMetadata::getObjectID(pbVar15);
+    fileID = bdObjectStoreObjectID::getID(pbVar16);
+    pbVar14 = bdObjectStoreGetPublisherObjectMetadatasResponse::getMetadataList
                         (&s_getPublisherObjectMetadatasResponse);
-    pbVar16 = bdObjectStoreErrorWrappedMetadata::getMetadata(pbVar15);
-    uVar19 = bdObjectStoreMetadata::getContentLength(pbVar16);
-    uVar9 = truncate_cast<unsigned_int,unsigned___int64>(uVar19);
-    pbVar15 = bdObjectStoreGetPublisherObjectMetadatasResponse::getMetadataList
+    pbVar15 = bdObjectStoreErrorWrappedMetadata::getMetadata(pbVar14);
+    uVar17 = bdObjectStoreMetadata::getContentLength(pbVar15);
+    bufferSize = truncate_cast<unsigned_int,unsigned___int64>(uVar17);
+    pbVar14 = bdObjectStoreGetPublisherObjectMetadatasResponse::getMetadataList
                         (&s_getPublisherObjectMetadatasResponse);
-    pbVar16 = bdObjectStoreErrorWrappedMetadata::getMetadata(pbVar15);
-    pbVar17 = bdObjectStoreMetadata::getObjectID(pbVar16);
-    pcVar14 = bdObjectStoreObjectID::getObjectName(pbVar17);
-    cVar1 = *pcVar14;
+    pbVar15 = bdObjectStoreErrorWrappedMetadata::getMetadata(pbVar14);
+    pbVar16 = bdObjectStoreMetadata::getObjectID(pbVar15);
+    pcVar13 = bdObjectStoreObjectID::getObjectName(pbVar16);
+    cVar1 = *pcVar13;
     while (cVar1 != '_') {
-      pcVar14 = pcVar14 + 1;
-      cVar1 = *pcVar14;
+      pcVar13 = pcVar13 + 1;
+      cVar1 = *pcVar13;
     }
-    Core_strcpy(local_4b8,0x80,pcVar14 + 1);
-    pbVar15 = bdObjectStoreGetPublisherObjectMetadatasResponse::getMetadataList
+    Core_strcpy(local_4b8,0x80,pcVar13 + 1);
+    pbVar14 = bdObjectStoreGetPublisherObjectMetadatasResponse::getMetadataList
                         (&s_getPublisherObjectMetadatasResponse);
-    pbVar16 = bdObjectStoreErrorWrappedMetadata::getMetadata(pbVar15);
-    uVar20 = bdObjectStoreMetadata::getCreated(pbVar16);
-    uVar10 = truncate_cast<unsigned_int,unsigned___int64>(uVar20 & 0xffffffff);
-    pbVar15 = bdObjectStoreGetPublisherObjectMetadatasResponse::getMetadataList
+    pbVar15 = bdObjectStoreErrorWrappedMetadata::getMetadata(pbVar14);
+    uVar18 = bdObjectStoreMetadata::getCreated(pbVar15);
+    uVar9 = truncate_cast<unsigned_int,unsigned___int64>(uVar18 & 0xffffffff);
+    pbVar14 = bdObjectStoreGetPublisherObjectMetadatasResponse::getMetadataList
                         (&s_getPublisherObjectMetadatasResponse);
-    pbVar16 = bdObjectStoreErrorWrappedMetadata::getMetadata(pbVar15);
-    uVar20 = bdObjectStoreMetadata::getModified(pbVar16);
-    uVar11 = truncate_cast<unsigned_int,unsigned___int64>(uVar20 & 0xffffffff);
-    pbVar15 = bdObjectStoreGetPublisherObjectMetadatasResponse::getMetadataList
+    pbVar15 = bdObjectStoreErrorWrappedMetadata::getMetadata(pbVar14);
+    uVar18 = bdObjectStoreMetadata::getModified(pbVar15);
+    uVar10 = truncate_cast<unsigned_int,unsigned___int64>(uVar18 & 0xffffffff);
+    pbVar14 = bdObjectStoreGetPublisherObjectMetadatasResponse::getMetadataList
                         (&s_getPublisherObjectMetadatasResponse);
-    pbVar16 = bdObjectStoreErrorWrappedMetadata::getMetadata(pbVar15);
-    pcVar14 = bdObjectStoreMetadata::getCategory(pbVar16);
-    atoi(pcVar14);
-    pbVar15 = bdObjectStoreGetPublisherObjectMetadatasResponse::getMetadataList
+    pbVar15 = bdObjectStoreErrorWrappedMetadata::getMetadata(pbVar14);
+    pcVar13 = bdObjectStoreMetadata::getCategory(pbVar15);
+    atoi(pcVar13);
+    pbVar14 = bdObjectStoreGetPublisherObjectMetadatasResponse::getMetadataList
                         (&s_getPublisherObjectMetadatasResponse);
-    pbVar16 = bdObjectStoreErrorWrappedMetadata::getMetadata(pbVar15);
-    pcVar14 = bdObjectStoreMetadata::getContentChecksum(pbVar16);
-    strcpy_s(local_530,0x1d,pcVar14);
+    pbVar15 = bdObjectStoreErrorWrappedMetadata::getMetadata(pbVar14);
+    pcVar13 = bdObjectStoreMetadata::getContentChecksum(pbVar15);
+    strcpy_s(local_530,0x1d,pcVar13);
     bdBase64::decode(local_530,0x1d,(schar *)&local_548,0x15);
   }
   else {
-    uVar18 = (this->m_cachedContentFileMetaData).m_fileID;
-    uVar9 = (this->m_cachedContentFileMetaData).m_fileSize;
+    fileID = (this->m_cachedContentFileMetaData).m_fileID;
+    bufferSize = (this->m_cachedContentFileMetaData).m_fileSize;
     Core_strcpy(local_4b8,0x80,(this->m_cachedContentFileMetaData).m_fileName);
-    uVar10 = (this->m_cachedContentFileMetaData).m_createTime;
-    uVar11 = (this->m_cachedContentFileMetaData).m_modifedTime;
+    uVar9 = (this->m_cachedContentFileMetaData).m_createTime;
+    uVar10 = (this->m_cachedContentFileMetaData).m_modifedTime;
   }
-  if ((uVar18 == 0) || (uVar9 == 0)) {
-    pcVar14 = va(
-                "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
-                );
-    OnlineSystem::DebugLog((OnlineSystem *)this,pcVar14);
+  if ((fileID == 0) || (bufferSize == 0)) {
+    pcVar13 = ::va(
+                  "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
+                  );
+    OnlineSystem::DebugLog((OnlineSystem *)this,pcVar13);
     p_Var4 = this->m_streamList[this->m_currentStreamIndex].OnFailure;
     if (p_Var4 != (_func___cdecl_void_CCSPatchType_Online_Error_CAT_CCS_t *)0x0) {
       (*p_Var4)(this->m_streamList[this->m_currentStreamIndex].patchType,FILE_LIST_RESULTS);
@@ -1515,13 +1523,13 @@ Online_CachedContentStreamer::TryStartCurrentDownload(Online_CachedContentStream
     ClearCurrentStreamRequest(this);
     return false;
   }
-  uVar19 = DCache_GetFileIDByFilename
+  uVar17 = DCache_GetFileIDByFilename
                      (local_4b8,this->m_streamList[this->m_currentStreamIndex].cacheType,
                       this->m_streamList[this->m_currentStreamIndex].locationType);
   bVar6 = false;
-  if ((uVar19 == 0) ||
+  if ((uVar17 == 0) ||
      (bVar7 = DCache_TOC_GetFileDetails
-                        (this->m_streamList[this->m_currentStreamIndex].cacheType,uVar19,
+                        (this->m_streamList[this->m_currentStreamIndex].cacheType,uVar17,
                          this->m_streamList[this->m_currentStreamIndex].locationType,&local_1aa8),
      !bVar7)) goto LAB_140df4265;
   local_1328.hashBytes[0] = '\0';
@@ -1557,7 +1565,7 @@ Online_CachedContentStreamer::TryStartCurrentDownload(Online_CachedContentStream
   local_1328.hashBytes[0x1e] = '\0';
   local_1328.hashBytes[0x1f] = '\0';
   bVar7 = DCache_IO_CalculateHash
-                    (this->m_streamList[this->m_currentStreamIndex].cacheType,uVar19,
+                    (this->m_streamList[this->m_currentStreamIndex].cacheType,uVar17,
                      this->m_streamList[this->m_currentStreamIndex].locationType,&local_1328);
   if ((bVar7) &&
      (((local_1328.hashBytes._0_8_ == local_548 && (local_1328.hashBytes._8_8_ == local_540)) &&
@@ -1565,28 +1573,28 @@ Online_CachedContentStreamer::TryStartCurrentDownload(Online_CachedContentStream
     bVar6 = true;
   }
   if (DVARINT_ccs_hashCheckMode == (dvar_t *)0x0) {
-    uVar12 = 0;
+    uVar11 = 0;
   }
   else {
-    uVar12 = Dvar_GetInt_Internal_DebugName(DVARINT_ccs_hashCheckMode,"ccs_hashCheckMode");
+    uVar11 = Dvar_GetInt_Internal_DebugName(DVARINT_ccs_hashCheckMode,"ccs_hashCheckMode");
   }
-  if ((uVar12 & 2) == 0) {
+  if ((uVar11 & 2) == 0) {
 LAB_140df41d7:
-    if (((local_1aa8.m_serverCreateTime == uVar10) && (local_1aa8.m_serverModifiedTime == uVar11))
-       && (((uVar12 & 1) == 0 || (bVar6)))) {
+    if (((local_1aa8.m_serverCreateTime == uVar9) && (local_1aa8.m_serverModifiedTime == uVar10)) &&
+       (((uVar11 & 1) == 0 || (bVar6)))) {
       uVar2 = this->m_currentStreamIndex;
       p_Var3 = this->m_streamList[uVar2].OnSuccess;
       if (p_Var3 != (_func___cdecl_void_CCSPatchType_dcacheType_t_ulong64_dcacheLocation_t_uint_bool
                      *)0x0) {
-        (*p_Var3)(this->m_streamList[uVar2].patchType,this->m_streamList[uVar2].cacheType,uVar19,
+        (*p_Var3)(this->m_streamList[uVar2].patchType,this->m_streamList[uVar2].cacheType,uVar17,
                   this->m_streamList[uVar2].locationType,local_1aa8.m_size,true);
       }
       ClearCurrentStreamRequest(this);
       return true;
     }
   }
-  else if (local_1aa8.m_serverCreateTime == uVar10) {
-    if ((local_1aa8.m_serverModifiedTime == uVar11) && (!bVar6)) {
+  else if (local_1aa8.m_serverCreateTime == uVar9) {
+    if ((local_1aa8.m_serverModifiedTime == uVar10) && (!bVar6)) {
       local_508[0] = '\0';
       local_508[1] = '\0';
       local_508[2] = '\0';
@@ -1654,29 +1662,29 @@ LAB_140df41d7:
       local_508[0x40] = 0;
       ByteBufferToHexString(local_1328.hashBytes,0x20,local_508,0x41);
       GetErrorReportingContext(this,local_438,0x400);
-      pOVar21 = Online_ErrorReporting::GetInstancePtr();
-      pcVar14 = va("[%d, %d],[%d, %d],[%s, %s] %s");
-      Online_ErrorReporting::ReportError(pOVar21,HASH_MISMATCH_ON_SAME_TIMESTAMP,pcVar14);
+      pOVar19 = Online_ErrorReporting::GetInstancePtr();
+      pcVar13 = ::va("[%d, %d],[%d, %d],[%s, %s] %s");
+      Online_ErrorReporting::ReportError(pOVar19,HASH_MISMATCH_ON_SAME_TIMESTAMP,pcVar13);
     }
     goto LAB_140df41d7;
   }
   DCache_DeleteFromCache
-            (this->m_streamList[this->m_currentStreamIndex].cacheType,uVar19,
+            (this->m_streamList[this->m_currentStreamIndex].cacheType,uVar17,
              this->m_streamList[this->m_currentStreamIndex].locationType);
 LAB_140df4265:
-  this->m_streamList[this->m_currentStreamIndex].createTime = uVar10;
-  this->m_streamList[this->m_currentStreamIndex].modifiedTime = uVar11;
+  this->m_streamList[this->m_currentStreamIndex].createTime = uVar9;
+  this->m_streamList[this->m_currentStreamIndex].modifiedTime = uVar10;
   Sys_LockWrite(&s_dcacheStreamCritSect);
   uVar2 = this->m_currentStreamIndex;
-  bVar6 = DCache_WriteToCache(this->m_streamList[uVar2].cacheType,uVar18,
+  bVar6 = DCache_WriteToCache(this->m_streamList[uVar2].cacheType,fileID,
                               this->m_streamList[uVar2].locationType,
                               (short)this->m_streamList[uVar2].patchType,local_4b8,0x80,
-                              this->m_streamList[uVar2].streamFileVersion,0,0,true,uVar9,
+                              this->m_streamList[uVar2].streamFileVersion,0,0,true,bufferSize,
                               (uchar *)0x0);
   if (bVar6) {
-    iVar13 = Dvar_GetInt_Internal_DebugName
+    iVar12 = Dvar_GetInt_Internal_DebugName
                        (DVARINT_online_ccs_file_transport,"online_ccs_file_transport");
-    if (iVar13 == 1) {
+    if (iVar12 == 1) {
       OnlineStorageTask::OnlineStorageTask(&local_19d8);
       memset(&local_19d8,0,0x6b0);
       local_19d8.fileEntryCount = 0;
@@ -1693,16 +1701,16 @@ LAB_140df4265:
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_cachedcontentstreamer.cpp"
                            ,0x392,ASSERT_TYPE_ASSERT,"(storageTask.fileEntryCount < 1)","%s");
       }
-      pbVar15 = bdObjectStoreGetPublisherObjectMetadatasResponse::getMetadataList
+      pbVar14 = bdObjectStoreGetPublisherObjectMetadatasResponse::getMetadataList
                           (&s_getPublisherObjectMetadatasResponse);
-      pbVar16 = bdObjectStoreErrorWrappedMetadata::getMetadata(pbVar15);
-      pbVar17 = bdObjectStoreMetadata::getObjectID(pbVar16);
-      pcVar14 = bdObjectStoreObjectID::getObjectName(pbVar17);
-      Core_strcpy(local_19d8.fileEntries[local_19d8.fileEntryCount].fileName,0x40,pcVar14);
-      XVar22 = XUID::NullXUID();
-      XUID::operator=(&local_19d8.fileEntries[local_19d8.fileEntryCount].xuid,(XUID *)XVar22.m_id);
-      pOVar23 = OnlineStorage::GetInstance();
-      OVar8 = OnlineStorage::GetCurrentPlatform(pOVar23);
+      pbVar15 = bdObjectStoreErrorWrappedMetadata::getMetadata(pbVar14);
+      pbVar16 = bdObjectStoreMetadata::getObjectID(pbVar15);
+      pcVar13 = bdObjectStoreObjectID::getObjectName(pbVar16);
+      Core_strcpy(local_19d8.fileEntries[local_19d8.fileEntryCount].fileName,0x40,pcVar13);
+      xuid = XUID::NullXUID();
+      XUID::operator=(&local_19d8.fileEntries[local_19d8.fileEntryCount].xuid,(XUID *)xuid.m_id);
+      pOVar20 = OnlineStorage::GetInstance();
+      OVar8 = OnlineStorage::GetCurrentPlatform(pOVar20);
       local_19d8.fileEntries[local_19d8.fileEntryCount].platform = OVar8;
       if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                    0x6ec) < DAT_14b342fac) &&
@@ -1716,8 +1724,8 @@ LAB_140df4265:
       }
       downloadInterceptor.m_callback = OnDownloadPublisherStorageFilesHandleDownload;
       downloadInterceptor.m_bytesDownloaded = 0;
-      downloadInterceptor.m_fileID = uVar18;
-      downloadInterceptor.m_fileSize = uVar9;
+      downloadInterceptor.m_fileID = fileID;
+      downloadInterceptor.m_fileSize = bufferSize;
       bdObjectStoreObject::bdObjectStoreObject
                 (&local_1308,(bdObjectStoreDownloadInterceptor *)&downloadInterceptor);
       bdObjectStoreErrorWrappedObject::reset(s_responseObjects + local_19d8.fileEntryCount);
@@ -1732,12 +1740,12 @@ LAB_140df4265:
       bdObjectStoreGetPublisherObjectsResponse::setObjectList
                 (local_19d8.getPublisherStorageResponse,s_responseObjects,local_19d8.fileEntryCount)
       ;
-      pOVar23 = OnlineStorage::GetInstance();
-      bVar6 = OnlineStorage::EnqueueTask(pOVar23,&local_19d8);
+      pOVar20 = OnlineStorage::GetInstance();
+      bVar6 = OnlineStorage::EnqueueTask(pOVar20,&local_19d8);
       if (bVar6) {
         SetCurrentStreamState(this,CCS_STATE_ACTIVE_DOWNLOAD);
-        this->m_streamList[this->m_currentStreamIndex].streamFileID = uVar18;
-        this->m_streamList[this->m_currentStreamIndex].streamFileSize = uVar9;
+        this->m_streamList[this->m_currentStreamIndex].streamFileID = fileID;
+        this->m_streamList[this->m_currentStreamIndex].streamFileSize = bufferSize;
         DebugLogCCSState(this,"Successfully started downloading, waiting for results");
         Sys_UnlockWrite(&s_dcacheStreamCritSect);
         TaskCreateRequest::~TaskCreateRequest(&local_19d8.taskCreateRequest);
@@ -1752,8 +1760,8 @@ LAB_140df4265:
       (this->m_readCachedContentFileInfo).m_isStreamed = true;
       *(undefined4 *)&(this->m_readCachedContentFileInfo).field_0x3a = 0;
       *(undefined2 *)&(this->m_readCachedContentFileInfo).field_0x3e = 0;
-      (this->m_readCachedContentFileInfo).m_fileID = uVar18;
-      (this->m_readCachedContentFileInfo).m_fileSize = uVar9;
+      (this->m_readCachedContentFileInfo).m_fileID = fileID;
+      (this->m_readCachedContentFileInfo).m_fileSize = bufferSize;
       (this->m_readCachedContentFileInfo).m_buffer = (char *)0x0;
       (this->m_readCachedContentFileInfo).m_outDescriptors = &this->m_cachedContentFileMetaData;
       (this->m_readCachedContentFileInfo).m_startByte = 0;
@@ -1766,13 +1774,13 @@ LAB_140df4265:
            Online_CachedContentStreamer_OnDownloadFilesSuccess;
       (this->m_readCachedContentFileInfo).m_failureCallback =
            Online_CachedContentStreamer_OnDownloadFilesFailed;
-      iVar13 = LiveStorage_CS_ReadPublisherFile
+      iVar12 = LiveStorage_CS_ReadPublisherFile
                          (this->m_streamList[this->m_currentStreamIndex].controllerIndex,
                           &this->m_readCachedContentFileInfo);
-      if (iVar13 != 0) {
+      if (iVar12 != 0) {
         SetCurrentStreamState(this,CCS_STATE_ACTIVE_DOWNLOAD);
-        this->m_streamList[this->m_currentStreamIndex].streamFileID = uVar18;
-        this->m_streamList[this->m_currentStreamIndex].streamFileSize = uVar9;
+        this->m_streamList[this->m_currentStreamIndex].streamFileID = fileID;
+        this->m_streamList[this->m_currentStreamIndex].streamFileSize = bufferSize;
         DebugLogCCSState(this,"Successfully started downloading, waiting for results");
         Sys_UnlockWrite(&s_dcacheStreamCritSect);
         return true;
@@ -1780,12 +1788,12 @@ LAB_140df4265:
     }
   }
   GetErrorReportingContext(this,local_438,0x400);
-  pOVar21 = Online_ErrorReporting::GetInstancePtr();
-  Online_ErrorReporting::ReportError(pOVar21,FILE_DOWNLOAD_START,local_438);
-  pcVar14 = va(
-              "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
-              );
-  OnlineSystem::DebugLog((OnlineSystem *)this,pcVar14);
+  pOVar19 = Online_ErrorReporting::GetInstancePtr();
+  Online_ErrorReporting::ReportError(pOVar19,FILE_DOWNLOAD_START,local_438);
+  pcVar13 = ::va(
+                "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
+                );
+  OnlineSystem::DebugLog((OnlineSystem *)this,pcVar13);
   Sys_UnlockWrite(&s_dcacheStreamCritSect);
   return false;
 }
@@ -1795,27 +1803,27 @@ LAB_140df4265:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnListPublisherStorageFilesComplete(OnlineStorageTask *param_1)
+void __cdecl OnListPublisherStorageFilesComplete(OnlineStorageTask *storageTask)
 
 {
-  if (param_1 == (OnlineStorageTask *)0x0) {
+  if (storageTask == (OnlineStorageTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_cachedcontentstreamer.cpp"
                        ,0x3e6,ASSERT_TYPE_ASSERT,"(storageTask != 0)","%s");
   }
-  if (param_1->status == SUCCESS) {
+  if (storageTask->status == SUCCESS) {
     Online_CachedContentStreamer::OnListFilesSuccess
-              (&Online_CachedContentStreamer::s_instance,param_1->controllerIndex);
+              (&Online_CachedContentStreamer::s_instance,storageTask->controllerIndex);
     return;
   }
-  if (param_1->status != FAILURE) {
+  if (storageTask->status != FAILURE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_cachedcontentstreamer.cpp"
                        ,0x3ee,ASSERT_TYPE_ASSERT,
                        "(storageTask->status == OnlineStorageTaskStatus::FAILURE)","%s");
   }
   Online_CachedContentStreamer::OnListFilesFailed
-            (&Online_CachedContentStreamer::s_instance,param_1->controllerIndex);
+            (&Online_CachedContentStreamer::s_instance,storageTask->controllerIndex);
   return;
 }
 
@@ -1833,16 +1841,16 @@ bool __thiscall
 Online_CachedContentStreamer::TryStartCurrentFileList(Online_CachedContentStreamer *this)
 
 {
-  contentServerListAllPublisherFilesInfo *pcVar1;
-  ushort uVar2;
-  dvar_t *pdVar3;
-  bool bVar4;
-  OnlineStoragePlatform OVar5;
-  int iVar6;
-  char *pcVar7;
-  XUID XVar8;
-  OnlineStorage *pOVar9;
-  longlong lVar10;
+  contentServerListAllPublisherFilesInfo *listInfo;
+  ushort uVar1;
+  dvar_t *pdVar2;
+  bool bVar3;
+  OnlineStoragePlatform OVar4;
+  int iVar5;
+  char *pcVar6;
+  XUID xuid;
+  OnlineStorage *pOVar7;
+  longlong lVar8;
   OnlineStorageTaskFileEntry *this_00;
   undefined1 auStackY_1508 [32];
   OnlineStorageTask local_14a8;
@@ -1850,7 +1858,7 @@ Online_CachedContentStreamer::TryStartCurrentFileList(Online_CachedContentStream
   ulonglong local_38;
   undefined8 local_30;
   
-  pdVar3 = DVARBOOL_online_ccs_cs_support_enabled;
+  pdVar2 = DVARBOOL_online_ccs_cs_support_enabled;
   local_30 = 0x140df4c0c;
   local_38 = __security_cookie ^ (ulonglong)auStackY_1508;
   if (0x7f < this->m_currentStreamIndex) {
@@ -1877,14 +1885,14 @@ Online_CachedContentStreamer::TryStartCurrentFileList(Online_CachedContentStream
   }
   if (DVARBOOL_online_ccs_cs_support_enabled != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARBOOL_online_ccs_cs_support_enabled);
-    if (((pdVar3->current).enabled == false) ||
-       (bVar4 = LiveStorage_CS_IsTaskInProgress
+    if (((pdVar2->current).enabled == false) ||
+       (bVar3 = LiveStorage_CS_IsTaskInProgress
                           (this->m_streamList[this->m_currentStreamIndex].controllerIndex,
-                           "listpublisherfiles"), !bVar4)) {
+                           "listpublisherfiles"), !bVar3)) {
       bdFileMetaData::reset(&this->m_cachedContentFileMetaData);
       this->m_outCachedContentMetaDataCount = 0;
       Sys_LockWrite(&s_dcacheStreamCritSect);
-      pdVar3 = DVARINT_online_ccs_file_transport;
+      pdVar2 = DVARINT_online_ccs_file_transport;
       if (DVARINT_online_ccs_file_transport == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1892,7 +1900,7 @@ Online_CachedContentStreamer::TryStartCurrentFileList(Online_CachedContentStream
                           );
       }
       Dvar_CheckFrontendServerThread(DVARINT_online_ccs_file_transport);
-      if ((pdVar3->current).integer == 1) {
+      if ((pdVar2->current).integer == 1) {
         local_14a8.taskCreateRequest.m_asyncInfo = (IAsyncInfo *)0x0;
         local_14a8.taskCreateRequest.m_controllerIndex = -1;
         local_14a8.taskCreateRequest.m_appTaskType = -1;
@@ -1906,12 +1914,12 @@ Online_CachedContentStreamer::TryStartCurrentFileList(Online_CachedContentStream
         local_14a8.taskCreateRequest.m_cancelTaskOnSignoutEvent = true;
         local_14a8.taskCreateRequest.m_timeoutInSeconds = 0;
         this_00 = local_14a8.fileEntries;
-        lVar10 = 0x10;
+        lVar8 = 0x10;
         do {
           OnlineStorageTaskFileEntry::OnlineStorageTaskFileEntry(this_00);
           this_00 = this_00 + 1;
-          lVar10 = lVar10 + -1;
-        } while (lVar10 != 0);
+          lVar8 = lVar8 + -1;
+        } while (lVar8 != 0);
         memset(&local_14a8,0,0x6b0);
         local_14a8.fileEntryCount = 0;
         local_14a8.operation = GET_INFO;
@@ -1929,11 +1937,11 @@ Online_CachedContentStreamer::TryStartCurrentFileList(Online_CachedContentStream
                              ,0x421,ASSERT_TYPE_ASSERT,"(storageTask.fileEntryCount < 1)","%s");
         }
         Com_sprintf<64>(local_14a8.fileEntries[0].fileName,"%d_%s");
-        XVar8 = XUID::NullXUID();
-        XUID::operator=(&local_14a8.fileEntries[local_14a8.fileEntryCount].xuid,(XUID *)XVar8.m_id);
-        pOVar9 = OnlineStorage::GetInstance();
-        OVar5 = OnlineStorage::GetCurrentPlatform(pOVar9);
-        local_14a8.fileEntries[local_14a8.fileEntryCount].platform = OVar5;
+        xuid = XUID::NullXUID();
+        XUID::operator=(&local_14a8.fileEntries[local_14a8.fileEntryCount].xuid,(XUID *)xuid.m_id);
+        pOVar7 = OnlineStorage::GetInstance();
+        OVar4 = OnlineStorage::GetCurrentPlatform(pOVar7);
+        local_14a8.fileEntries[local_14a8.fileEntryCount].platform = OVar4;
         bdObjectStoreObject::bdObjectStoreObject(&local_df8,(uchar *)0x0,0);
         local_14a8.fileEntryCount = local_14a8.fileEntryCount + 1;
         bdMemory::deallocate(local_df8.m_metadata.m_tags.m_data);
@@ -1951,14 +1959,14 @@ Online_CachedContentStreamer::TryStartCurrentFileList(Online_CachedContentStream
         bdObjectStoreGetPublisherObjectMetadatasResponse::setMetadataList
                   (local_14a8.getPublisherStorageMetadatasResponse,s_responseObjectMetadatas,
                    local_14a8.fileEntryCount);
-        pOVar9 = OnlineStorage::GetInstance();
-        bVar4 = OnlineStorage::EnqueueTask(pOVar9,&local_14a8);
-        if (bVar4) {
+        pOVar7 = OnlineStorage::GetInstance();
+        bVar3 = OnlineStorage::EnqueueTask(pOVar7,&local_14a8);
+        if (bVar3) {
           SetCurrentStreamState(this,CCS_STATE_WAIT_LISTING_END);
-          pcVar7 = va(
-                     "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
-                     );
-          OnlineSystem::DebugLog((OnlineSystem *)this,pcVar7);
+          pcVar6 = ::va(
+                       "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
+                       );
+          OnlineSystem::DebugLog((OnlineSystem *)this,pcVar6);
           Sys_UnlockWrite(&s_dcacheStreamCritSect);
           TaskCreateRequest::~TaskCreateRequest(&local_14a8.taskCreateRequest);
           return true;
@@ -1966,10 +1974,10 @@ Online_CachedContentStreamer::TryStartCurrentFileList(Online_CachedContentStream
         TaskCreateRequest::~TaskCreateRequest(&local_14a8.taskCreateRequest);
       }
       else {
-        pcVar1 = &this->m_listCachedContentFilesInfo;
-        pcVar1->m_startDate = 0;
-        pcVar1->m_category = 0;
-        *(undefined2 *)&pcVar1->field_0x6 = 0;
+        listInfo = &this->m_listCachedContentFilesInfo;
+        listInfo->m_startDate = 0;
+        listInfo->m_category = 0;
+        *(undefined2 *)&listInfo->field_0x6 = 0;
         (this->m_listCachedContentFilesInfo).m_outDescriptors = (bdFileMetaData *)0x0;
         *(undefined8 *)&(this->m_listCachedContentFilesInfo).m_maxNumResults = 0;
         (this->m_listCachedContentFilesInfo).m_outDescriptorCount = (int *)0x0;
@@ -1978,41 +1986,41 @@ Online_CachedContentStreamer::TryStartCurrentFileList(Online_CachedContentStream
         (this->m_listCachedContentFilesInfo).m_successCallback = (_func___cdecl_void_int_int *)0x0;
         (this->m_listCachedContentFilesInfo).m_failureCallback =
              (_func___cdecl_void_int_int_bdLobbyErrorCode *)0x0;
-        uVar2 = this->m_currentStreamIndex;
+        uVar1 = this->m_currentStreamIndex;
         (this->m_listCachedContentFilesInfo).m_category =
-             (ushort)this->m_streamList[uVar2].streamFileVersion;
+             (ushort)this->m_streamList[uVar1].streamFileVersion;
         (this->m_listCachedContentFilesInfo).m_outDescriptors = &this->m_cachedContentFileMetaData;
         (this->m_listCachedContentFilesInfo).m_maxNumResults = 1;
         (this->m_listCachedContentFilesInfo).m_outDescriptorCount =
              &this->m_outCachedContentMetaDataCount;
-        (this->m_listCachedContentFilesInfo).m_fileName = this->m_streamList[uVar2].streamFileName;
+        (this->m_listCachedContentFilesInfo).m_fileName = this->m_streamList[uVar1].streamFileName;
         (this->m_listCachedContentFilesInfo).m_successCallback =
              Online_CachedContentStreamer_OnListFilesSuccess;
         (this->m_listCachedContentFilesInfo).m_failureCallback =
              Online_CachedContentStreamer_OnListFilesFailed;
-        iVar6 = LiveStorage_CS_ListAllPublisherFiles
-                          (this->m_streamList[uVar2].controllerIndex,pcVar1);
-        if (iVar6 != 0) {
+        iVar5 = LiveStorage_CS_ListAllPublisherFiles
+                          (this->m_streamList[uVar1].controllerIndex,listInfo);
+        if (iVar5 != 0) {
           SetCurrentStreamState(this,CCS_STATE_WAIT_LISTING_END);
-          pcVar7 = va(
-                     "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
-                     );
-          OnlineSystem::DebugLog((OnlineSystem *)this,pcVar7);
+          pcVar6 = ::va(
+                       "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
+                       );
+          OnlineSystem::DebugLog((OnlineSystem *)this,pcVar6);
           Sys_UnlockWrite(&s_dcacheStreamCritSect);
           return true;
         }
       }
-      pcVar7 = va(
-                 "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
-                 );
-      OnlineSystem::DebugLog((OnlineSystem *)this,pcVar7);
+      pcVar6 = ::va(
+                   "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
+                   );
+      OnlineSystem::DebugLog((OnlineSystem *)this,pcVar6);
       Sys_UnlockWrite(&s_dcacheStreamCritSect);
     }
     else {
-      pcVar7 = va(
-                 "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
-                 );
-      OnlineSystem::DebugLog((OnlineSystem *)this,pcVar7);
+      pcVar6 = ::va(
+                   "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
+                   );
+      OnlineSystem::DebugLog((OnlineSystem *)this,pcVar6);
     }
     return false;
   }
@@ -2028,11 +2036,11 @@ Online_CachedContentStreamer::TryStartCurrentFileList(Online_CachedContentStream
 
 void __thiscall
 Online_CachedContentStreamer::SetCurrentStreamState
-          (Online_CachedContentStreamer *this,ccsStreamState param_1)
+          (Online_CachedContentStreamer *this,ccsStreamState nextState)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *msg;
   
   if (0x7f < this->m_currentStreamIndex) {
                     /* WARNING: Subroutine does not return */
@@ -2042,12 +2050,11 @@ Online_CachedContentStreamer::SetCurrentStreamState
                        "m_currentStreamIndex doesn\'t index CCS_DOWNLOAD_LIST_MAX\n\t%i not in [0, %i)"
                       );
   }
-  va("SetCurrentState: State Transition [%d]->[%d] for file %s. \n");
-  pcVar2 = va(
-             "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
-             );
-  OnlineSystem::DebugLog((OnlineSystem *)this,pcVar2);
-  this->m_streamList[this->m_currentStreamIndex].state = param_1;
+  ::va("SetCurrentState: State Transition [%d]->[%d] for file %s. \n");
+  msg = ::va("ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
+            );
+  OnlineSystem::DebugLog((OnlineSystem *)this,msg);
+  this->m_streamList[this->m_currentStreamIndex].state = nextState;
   iVar1 = Sys_Milliseconds();
   this->m_streamList[this->m_currentStreamIndex].lastAccessTime = iVar1;
   return;
@@ -2062,7 +2069,7 @@ Online_CachedContentStreamer::SetCurrentStreamState
 
 void __thiscall
 Online_CachedContentStreamer::GetErrorReportingContext
-          (Online_CachedContentStreamer *this,char *param_1,int param_2)
+          (Online_CachedContentStreamer *this,char *outData,int outLength)
 
 {
   uint uVar1;
@@ -2159,7 +2166,7 @@ Online_CachedContentStreamer::GetErrorReportingContext
     puVar5 = puVar5 + 1;
   } while (uVar4 < 5);
   Sys_Milliseconds();
-  Com_sprintf(param_1,(longlong)param_2,
+  Com_sprintf(outData,(longlong)outLength,
               "%d,%d,%d,%d,%d,%s,%zu,%u,%u,%d,%d,%d,(%u,%u,%u,%u,%u,%u),(%u,%u,%u,%u,%u)");
   return;
 }
@@ -2179,10 +2186,10 @@ Online_CachedContentStreamer::OnPublisherVariablesFetched(Online_CachedContentSt
 {
   dvar_t *pdVar1;
   int iVar2;
-  int iVar3;
+  int onGenericConfig;
   
   pdVar1 = DVARINT_ccs_purgeCacheRequestId;
-  iVar3 = 0;
+  onGenericConfig = 0;
   if (DVARINT_ccs_purgeCacheRequestId == (dvar_t *)0x0) {
     iVar2 = 0;
   }
@@ -2212,9 +2219,9 @@ Online_CachedContentStreamer::OnPublisherVariablesFetched(Online_CachedContentSt
   pdVar1 = DVARINT_dcache_genericConfig;
   if (DVARINT_dcache_genericConfig != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_dcache_genericConfig);
-    iVar3 = (pdVar1->current).integer;
+    onGenericConfig = (pdVar1->current).integer;
   }
-  DCache_TOC_OnGenericConfig(iVar3);
+  DCache_TOC_OnGenericConfig(onGenericConfig);
   return;
 }
 
@@ -2225,12 +2232,13 @@ Online_CachedContentStreamer::OnPublisherVariablesFetched(Online_CachedContentSt
 
 void __cdecl
 Online_CachedContentStreamer_HandleDownload
-          (void *param_1,uint param_2,uint param_3,uint param_4,dwCSReadPublisherFileTask *param_5)
+          (void *data,uint dataSize,uint bytesDownloaded,uint fileSize,
+          dwCSReadPublisherFileTask *task)
 
 {
   Online_CachedContentStreamer::HandleDownload
-            (&Online_CachedContentStreamer::s_instance,param_1,param_2,param_3,param_4,
-             param_5->m_fileID);
+            (&Online_CachedContentStreamer::s_instance,data,dataSize,bytesDownloaded,fileSize,
+             task->m_fileID);
   return;
 }
 
@@ -2240,11 +2248,11 @@ Online_CachedContentStreamer_HandleDownload
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-Online_CachedContentStreamer_OnDownloadFilesFailed(int param_1,bdLobbyErrorCode param_2)
+Online_CachedContentStreamer_OnDownloadFilesFailed(int controllerIndex,bdLobbyErrorCode errorCode)
 
 {
   Online_CachedContentStreamer::OnDownloadFilesFailed
-            (&Online_CachedContentStreamer::s_instance,param_1);
+            (&Online_CachedContentStreamer::s_instance,controllerIndex);
   return;
 }
 
@@ -2254,12 +2262,13 @@ Online_CachedContentStreamer_OnDownloadFilesFailed(int param_1,bdLobbyErrorCode 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-Online_CachedContentStreamer_OnDownloadFilesSuccess(int param_1,dwCSReadPublisherFileTask *param_2)
+Online_CachedContentStreamer_OnDownloadFilesSuccess
+          (int controllerIndex,dwCSReadPublisherFileTask *task)
 
 {
   Online_CachedContentStreamer::OnDownloadFilesSuccess
-            (&Online_CachedContentStreamer::s_instance,param_1,param_2->m_fileID,param_2->m_fileSize
-            );
+            (&Online_CachedContentStreamer::s_instance,controllerIndex,task->m_fileID,
+             task->m_fileSize);
   return;
 }
 
@@ -2269,11 +2278,12 @@ Online_CachedContentStreamer_OnDownloadFilesSuccess(int param_1,dwCSReadPublishe
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-Online_CachedContentStreamer_OnListFilesFailed(int param_1,int param_2,bdLobbyErrorCode param_3)
+Online_CachedContentStreamer_OnListFilesFailed
+          (int controllerIndex,int category,bdLobbyErrorCode error)
 
 {
-  Online_CachedContentStreamer::OnListFilesFailed(&Online_CachedContentStreamer::s_instance,param_1)
-  ;
+  Online_CachedContentStreamer::OnListFilesFailed
+            (&Online_CachedContentStreamer::s_instance,controllerIndex);
   return;
 }
 
@@ -2282,11 +2292,11 @@ Online_CachedContentStreamer_OnListFilesFailed(int param_1,int param_2,bdLobbyEr
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Online_CachedContentStreamer_OnListFilesSuccess(int param_1,int param_2)
+void __cdecl Online_CachedContentStreamer_OnListFilesSuccess(int controllerIndex,int category)
 
 {
   Online_CachedContentStreamer::OnListFilesSuccess
-            (&Online_CachedContentStreamer::s_instance,param_1);
+            (&Online_CachedContentStreamer::s_instance,controllerIndex);
   return;
 }
 
@@ -2304,13 +2314,13 @@ void __thiscall Online_CachedContentStreamer::DumpSystemState(Online_CachedConte
   char *pcVar3;
   int iVar4;
   
-  pcVar3 = va("ccs: %20s %20s %20s %20s %20s %30s\n");
+  pcVar3 = ::va("ccs: %20s %20s %20s %20s %20s %30s\n");
   OnlineSystem::DebugLog((OnlineSystem *)this,pcVar3);
   pcVar3 = this->m_streamList[0].streamFileName;
   iVar4 = 0;
   do {
     if (*(ccsStreamState *)(pcVar3 + -0xc) != CCS_STATE_INACTIVE) {
-      va("ccs: %20d %20d %20d %20d %20d %30s\n");
+      ::va("ccs: %20d %20d %20d %20d %20d %30s\n");
       pdVar1 = DVARINT_onlineSystemDebugAll;
       if (DVARINT_onlineSystemDebugAll == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2340,15 +2350,15 @@ LAB_140df17b6:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-Online_CachedContentStreamer::DebugLogCCSState(Online_CachedContentStreamer *this,char *param_1)
+Online_CachedContentStreamer::DebugLogCCSState(Online_CachedContentStreamer *this,char *msg)
 
 {
-  char *pcVar1;
+  char *msg_00;
   
-  pcVar1 = va(
-             "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
-             );
-  OnlineSystem::DebugLog((OnlineSystem *)this,pcVar1);
+  msg_00 = ::va(
+               "ccs state: %s. [ Context: Idx:%d, ContIdx:%d, file:%s, category:%d, cacheType:%d ].\n"
+               );
+  OnlineSystem::DebugLog((OnlineSystem *)this,msg_00);
   return;
 }
 
@@ -2358,7 +2368,8 @@ Online_CachedContentStreamer::DebugLogCCSState(Online_CachedContentStreamer *thi
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-Online_CachedContentStreamer::OutputCurrentState(Online_CachedContentStreamer *this,int param_1)
+Online_CachedContentStreamer::OutputCurrentState
+          (Online_CachedContentStreamer *this,int controllerIndex)
 
 {
   Com_Printf(0x19,"CACHEDCONTENTSTREAMER SYSTEM DUMP START controllerIndex %d\n");
@@ -2384,8 +2395,8 @@ void __cdecl CCS_DumpSystemState_f(void)
 
 void __cdecl
 CCSStressFileSuccess
-          (CCSPatchType param_1,dcacheType_t param_2,ulong64 param_3,dcacheLocation_t param_4,
-          uint param_5,bool param_6)
+          (CCSPatchType patchType,dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location,
+          uint fileSize,bool existingFile)
 
 {
   successCount = successCount + 1;
@@ -2397,7 +2408,7 @@ CCSStressFileSuccess
 // 140DF1270  CCSStressFileFailure  (online/online_cachedcontentstreamer.cpp:1302)
 // global faileCount register:00000088 HighGlobal int (4)
 
-void __cdecl CCSStressFileFailure(CCSPatchType param_1,Online_Error_CAT_CCS_t param_2)
+void __cdecl CCSStressFileFailure(CCSPatchType patchType,Online_Error_CAT_CCS_t error)
 
 {
   faileCount = faileCount + 1;
@@ -2410,8 +2421,8 @@ void __cdecl CCSStressFileFailure(CCSPatchType param_1,Online_Error_CAT_CCS_t pa
 
 void __cdecl
 CCSStressFileProgress
-          (CCSPatchType param_1,dcacheType_t param_2,ulong64 param_3,dcacheLocation_t param_4,
-          uint param_5,uint param_6,uint param_7)
+          (CCSPatchType patchType,dcacheType_t cacheType,ulong64 fileID,dcacheLocation_t location,
+          uint packetBytes,uint currentDownloadBytes,uint totalSizeBytes)
 
 {
   Com_Printf(0x19,"CCSStressFileProgress: %zu, %u, %u, %u, %u, %u \n");

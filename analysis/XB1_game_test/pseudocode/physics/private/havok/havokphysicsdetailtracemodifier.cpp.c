@@ -78,8 +78,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 HavokPhysicsHitCollector_DetailTraceModifier * __thiscall
 HavokPhysicsHitCollector_DetailTraceModifier::HavokPhysicsHitCollector_DetailTraceModifier
-          (HavokPhysicsHitCollector_DetailTraceModifier *this,Physics_WorldId param_1,uchar *param_2
-          )
+          (HavokPhysicsHitCollector_DetailTraceModifier *this,Physics_WorldId worldId,
+          uchar *priorityMap)
 
 {
   hknpInplaceTriangleShape *this_00;
@@ -118,10 +118,10 @@ HavokPhysicsHitCollector_DetailTraceModifier::HavokPhysicsHitCollector_DetailTra
   (this->m_targetShapeFilterData).m_materialId = (hknpMaterialId)0xffff;
   (this->m_targetShapeFilterData).m_collisionFilterInfo = 0;
   (this->m_targetShapeFilterData).m_userData = 0;
-  this->m_worldId = param_1;
-  LVar1 = Physics_GetLocalClientForWorld(param_1);
+  this->m_worldId = worldId;
+  LVar1 = Physics_GetLocalClientForWorld(worldId);
   this->m_localClientNum = LVar1;
-  this->m_priorityMap = param_2;
+  this->m_priorityMap = priorityMap;
   phVar2 = HavokPhysics_GetWorld(this->m_worldId);
   if (phVar2 == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -141,31 +141,31 @@ HavokPhysicsHitCollector_DetailTraceModifier::HavokPhysicsHitCollector_DetailTra
 
 void __thiscall
 HavokPhysicsHitCollector_DetailTraceModifier::ModifyHit
-          (HavokPhysicsHitCollector_DetailTraceModifier *this,HavokPhysicsHitCollector *param_1,
-          hknpCollisionResult *param_2)
+          (HavokPhysicsHitCollector_DetailTraceModifier *this,HavokPhysicsHitCollector *collector,
+          hknpCollisionResult *hit)
 
 {
   bool bVar1;
   uchar uVar2;
-  ushort uVar3;
-  int iVar4;
-  Physics_RefSystem PVar5;
+  ushort entNum;
+  int ref;
+  Physics_RefSystem PVar3;
   
-  iVar4 = HavokPhysics_GetRef(this->m_worldId,
-                              (hknpBodyId)(param_2->m_hitBodyInfo).m_bodyId.m_serialAndIndex);
-  bVar1 = Physics_GetRefDetailFlag(iVar4);
-  PVar5 = Physics_GetRefSystem(iVar4);
+  ref = HavokPhysics_GetRef(this->m_worldId,
+                            (hknpBodyId)(hit->m_hitBodyInfo).m_bodyId.m_serialAndIndex);
+  bVar1 = Physics_GetRefDetailFlag(ref);
+  PVar3 = Physics_GetRefSystem(ref);
   if (bVar1) {
-    ModifyHitForDetailBounds(this,param_1,param_2);
+    ModifyHitForDetailBounds(this,collector,hit);
   }
-  else if (((PVar5 - Physics_RefSystem_GCharacterProxies & 0xfffffffd) == 0) &&
-          (uVar2 = Physics_GetRefSubSystem(iVar4), uVar2 == '\0')) {
-    uVar3 = Physics_GetRefId(iVar4);
+  else if (((PVar3 - Physics_RefSystem_GCharacterProxies & 0xfffffffd) == 0) &&
+          (uVar2 = Physics_GetRefSubSystem(ref), uVar2 == '\0')) {
+    entNum = Physics_GetRefId(ref);
     ModifyHitForCharacterProxy
-              (this,param_1,param_2,PVar5 == Physics_RefSystem_GCharacterProxies,uVar3);
+              (this,collector,hit,PVar3 == Physics_RefSystem_GCharacterProxies,entNum);
     return;
   }
-  AddDetailHitData(this,param_1,param_2,(DObjTrace_s *)0x0);
+  AddDetailHitData(this,collector,hit,(DObjTrace_s *)0x0);
   return;
 }
 
@@ -193,15 +193,15 @@ HavokPhysicsHitCollector_DetailTraceModifier::GetNumDetailHitDatas
 
 Physics_DetailHitData * __thiscall
 HavokPhysicsHitCollector_DetailTraceModifier::GetDetailHitData
-          (HavokPhysicsHitCollector_DetailTraceModifier *this,int param_1)
+          (HavokPhysicsHitCollector_DetailTraceModifier *this,int index)
 
 {
-  if (*(int *)&(this->m_detailHitData).field_0x8 <= param_1) {
+  if (*(int *)&(this->m_detailHitData).field_0x8 <= index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsdetailtracemodifier.cpp"
                        ,0x7d,ASSERT_TYPE_ASSERT,"(index < m_detailHitData.getSize())","%s");
   }
-  return (Physics_DetailHitData *)(*(longlong *)&this->m_detailHitData + (longlong)param_1 * 0x14);
+  return (Physics_DetailHitData *)(*(longlong *)&this->m_detailHitData + (longlong)index * 0x14);
 }
 
 
@@ -222,8 +222,9 @@ HavokPhysicsHitCollector_DetailTraceModifier::GetDetailHitData
 
 void __thiscall
 HavokPhysicsHitCollector_DetailTraceModifier::ModifyHitForDetailBoundsRay
-          (HavokPhysicsHitCollector_DetailTraceModifier *this,hknpClosestHitCollector *param_1,
-          uint param_2,DObjPartBits *param_3,HavokPhysicsHitCollector *param_4,uint param_5)
+          (HavokPhysicsHitCollector_DetailTraceModifier *this,hknpClosestHitCollector *chc,
+          uint instanceId,DObjPartBits *partBits,HavokPhysicsHitCollector *collector,
+          uint extraContentsFlags)
 
 {
   hknpShape *phVar1;
@@ -267,17 +268,17 @@ HavokPhysicsHitCollector_DetailTraceModifier::ModifyHitForDetailBoundsRay
   undefined1 local_48 [16];
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_148;
-  local_e8 = param_4;
-  local_f8 = param_3;
+  local_e8 = collector;
+  local_f8 = partBits;
   local_f0 = HavokPhysics_GetWorld(this->m_worldId);
   if (local_f0 == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsdetailtracemodifier.cpp"
                        ,0x86,ASSERT_TYPE_ASSERT,"( world )","%s");
   }
-  phVar5 = HavokPhysicsHitCollector::GetModifierRaycastQuery(param_4);
-  phVar6 = (hknpRayCastQuery *)HavokPhysicsHitCollector::GetModifierBatchRaycastQuery(param_4);
-  HavokPhysicsHitCollector::GetModifierBatchRaycastFlags(param_4);
+  phVar5 = HavokPhysicsHitCollector::GetModifierRaycastQuery(collector);
+  phVar6 = (hknpRayCastQuery *)HavokPhysicsHitCollector::GetModifierBatchRaycastQuery(collector);
+  HavokPhysicsHitCollector::GetModifierBatchRaycastFlags(collector);
   if (phVar5 == (hknpRayCastQuery *)0x0) {
     phVar10 = &local_100;
   }
@@ -296,9 +297,9 @@ HavokPhysicsHitCollector_DetailTraceModifier::ModifyHitForDetailBoundsRay
   local_c0 = *(longlong **)&phVar6->field_0x8;
   local_b8[0] = *(undefined2 *)&phVar6->field_0x10;
   local_b0 = *(undefined8 *)&phVar6->field_0x18;
-  local_b4 = *(uint *)&phVar6->field_0x14 | param_5;
+  local_b4 = *(uint *)&phVar6->field_0x14 | extraContentsFlags;
   local_a8 = *(undefined4 *)&phVar6->field_0x20;
-  local_104 = Physics_GetNumRigidBodys(this->m_worldId,param_2);
+  local_104 = Physics_GetNumRigidBodys(this->m_worldId,instanceId);
   if (local_104 == 1) {
     local_104 = 1;
   }
@@ -312,9 +313,9 @@ HavokPhysicsHitCollector_DetailTraceModifier::ModifyHitForDetailBoundsRay
   local_48 = in_ZMM6._0_16_;
   uVar11 = 0;
   do {
-    if (param_3 == (DObjPartBits *)0x0) {
+    if (partBits == (DObjPartBits *)0x0) {
 LAB_141b82c61:
-      HavokPhysics_GetRigidBodyID((Physics_WorldId)&local_fc,this->m_worldId,param_2);
+      HavokPhysics_GetRigidBodyID((Physics_WorldId)&local_fc,this->m_worldId,instanceId);
       if ((local_fc & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsdetailtracemodifier.cpp"
@@ -325,7 +326,7 @@ LAB_141b82c61:
                          (&local_f0->field_0x20,local_fc);
       phVar1 = phVar7->m_shape;
       cVar4 = (**(code **)(*local_c0 + 0x30))(local_c0,1,local_b8,phVar7);
-      param_3 = local_f8;
+      partBits = local_f8;
       if (cVar4 != '\0') {
         p_Var8 = &HavokPhysicsHitCollector::GetModifierCastStart(local_e8)->m_quad;
         auVar14 = vsubps_avx((undefined1  [16])*p_Var8,
@@ -380,15 +381,15 @@ LAB_141b82c61:
         if (phVar9 != (hkMonitorStream *)0x0) {
           hkMonitorStream::timerBegin(phVar9,"TtRaycast_Body_Detail_HK");
         }
-        auVar2._0_8_ = param_1->_padding_;
-        auVar2._8_8_ = param_1->_padding_;
+        auVar2._0_8_ = chc->_padding_;
+        auVar2._8_8_ = chc->_padding_;
         auVar15._4_4_ = local_88._12_4_;
         auVar15._0_4_ = local_88._12_4_;
         auVar15._8_4_ = local_88._12_4_;
         auVar15._12_4_ = local_88._12_4_;
         auVar2 = vminps_avx(auVar2,auVar15);
-        param_1->_padding_ = auVar2._0_8_;
-        param_1->_padding_ = auVar2._8_8_;
+        chc->_padding_ = auVar2._0_8_;
+        chc->_padding_ = auVar2._8_8_;
         if ((local_c8 == (longlong *)0x0) || ((*(byte *)(local_c8 + 3) & 1) == 0)) {
           phVar12 = &this->m_targetShapeFilterData;
         }
@@ -402,10 +403,10 @@ LAB_141b82c61:
         }
         (**(code **)(phVar1->_padding_ + 0xb8))(phVar1,&this->m_queryContext,&local_c8,phVar12);
         phVar9 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-        param_3 = local_f8;
+        partBits = local_f8;
         if (phVar9 != (hkMonitorStream *)0x0) {
           hkMonitorStream::timerEnd(phVar9,"Et");
-          param_3 = local_f8;
+          partBits = local_f8;
         }
       }
     }
@@ -416,8 +417,8 @@ LAB_141b82c61:
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((*(uint *)(&param_3->field_0x0 + (uVar13 >> 5) * 4) & 0x80000000U >> ((byte)uVar11 & 0x1f)
-          ) != 0) goto LAB_141b82c61;
+      if ((*(uint *)(&partBits->field_0x0 + (uVar13 >> 5) * 4) &
+          0x80000000U >> ((byte)uVar11 & 0x1f)) != 0) goto LAB_141b82c61;
     }
     uVar11 = uVar11 + 1;
     uVar13 = uVar13 + 1;
@@ -448,36 +449,36 @@ LAB_141b82c61:
 
 void __thiscall
 HavokPhysicsHitCollector_DetailTraceModifier::ModifyHitForDetailBoundsShape
-          (HavokPhysicsHitCollector_DetailTraceModifier *this,hknpClosestHitCollector *param_1,
-          uint param_2,DObjPartBits *param_3,HavokPhysicsHitCollector *param_4)
+          (HavokPhysicsHitCollector_DetailTraceModifier *this,hknpClosestHitCollector *chc,
+          uint instanceId,DObjPartBits *partBits,HavokPhysicsHitCollector *collector)
 
 {
-  hknpShape *phVar1;
-  __m128 _Var2;
+  hknpShape *targetShape;
+  __m128 _Var1;
+  undefined1 auVar2 [16];
   undefined1 auVar3 [16];
-  undefined1 auVar4 [16];
-  uint auVar5 [4];
-  char cVar6;
-  hknpWorld *phVar7;
-  hknpShapeCastQuery *phVar8;
-  hkQuaternionf *phVar9;
-  hknpBody *phVar10;
-  hkMonitorStream *phVar11;
-  ulonglong uVar12;
-  uint uVar13;
+  uint auVar4 [4];
+  char cVar5;
+  hknpWorld *phVar6;
+  hknpShapeCastQuery *queryIn;
+  hkQuaternionf *qi;
+  hknpBody *phVar7;
+  hkMonitorStream *phVar8;
+  ulonglong uVar9;
+  uint uVar10;
+  undefined1 auVar12 [16];
+  undefined1 auVar13 [16];
+  undefined1 auVar14 [16];
   undefined1 auVar15 [16];
-  undefined1 auVar16 [16];
-  undefined1 auVar17 [16];
-  undefined1 auVar18 [16];
-  __m128 _Var19;
+  __m128 _Var16;
   undefined1 in_ZMM6 [64];
   undefined1 in_ZMM7 [64];
-  __m128 _Var20;
+  __m128 _Var17;
   undefined1 in_ZMM8 [64];
-  undefined1 auVar21 [16];
-  undefined1 auVar22 [64];
-  undefined1 auVar23 [64];
-  undefined1 auVar24 [64];
+  undefined1 auVar18 [16];
+  undefined1 auVar19 [64];
+  undefined1 auVar20 [64];
+  undefined1 auVar21 [64];
   undefined1 auStackY_1a8 [32];
   uint local_164;
   uint local_160 [2];
@@ -489,27 +490,27 @@ HavokPhysicsHitCollector_DetailTraceModifier::ModifyHitForDetailBoundsShape
   undefined1 local_68 [16];
   undefined1 local_58 [16];
   undefined1 local_48 [16];
-  ulonglong uVar14;
+  ulonglong uVar11;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  local_150 = param_1;
-  phVar7 = HavokPhysics_GetWorld(this->m_worldId);
-  local_158 = phVar7;
-  if (phVar7 == (hknpWorld *)0x0) {
+  local_150 = chc;
+  phVar6 = HavokPhysics_GetWorld(this->m_worldId);
+  local_158 = phVar6;
+  if (phVar6 == (hknpWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsdetailtracemodifier.cpp"
                        ,0xcd,ASSERT_TYPE_ASSERT,"( world )","%s");
   }
-  phVar8 = HavokPhysicsHitCollector::GetModifierShapecastQuery(param_4);
-  if (phVar8 == (hknpShapeCastQuery *)0x0) {
+  queryIn = HavokPhysicsHitCollector::GetModifierShapecastQuery(collector);
+  if (queryIn == (hknpShapeCastQuery *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsdetailtracemodifier.cpp"
                        ,0xd0,ASSERT_TYPE_ASSERT,"(query)","%s");
   }
-  auVar21 = *(undefined1 (*) [16])(phVar8->m_ray).m_direction.m_quad.m128_f32;
-  auVar15 = *(undefined1 (*) [16])(phVar8->m_ray).m_origin.m_quad.m128_f32;
-  auVar23 = ZEXT1664(auVar15);
-  auVar17 = vshufps_avx(auVar21,auVar21,0xff);
+  auVar18 = *(undefined1 (*) [16])(queryIn->m_ray).m_direction.m_quad.m128_f32;
+  auVar12 = *(undefined1 (*) [16])(queryIn->m_ray).m_origin.m_quad.m128_f32;
+  auVar20 = ZEXT1664(auVar12);
+  auVar14 = vshufps_avx(auVar18,auVar18,0xff);
   local_e8.m_rotation._0_8_ = g_vectorfConstants[0x20].m128_u64[0];
   local_e8.m_rotation._8_8_ = g_vectorfConstants[0x20].m128_u64[1];
   local_e8.m_rotation._16_8_ = g_vectorfConstants[0x21].m128_u64[0];
@@ -518,17 +519,17 @@ HavokPhysicsHitCollector_DetailTraceModifier::ModifyHitForDetailBoundsShape
   local_e8.m_rotation._40_8_ = g_vectorfConstants[0x22].m128_u64[1];
   local_e8.m_translation.m_quad.m128_u64[1] = g_vectorfConstants[0x23].m128_u64[1];
   local_e8.m_translation.m_quad.m128_u64[0] = g_vectorfConstants[0x23].m128_u64[0];
-  auVar24 = ZEXT1664(CONCAT412(auVar17._12_4_ * auVar21._12_4_ + auVar15._12_4_,
-                               CONCAT48(auVar17._8_4_ * auVar21._8_4_ + auVar15._8_4_,
-                                        CONCAT44(auVar17._4_4_ * auVar21._4_4_ + auVar15._4_4_,
-                                                 auVar17._0_4_ * auVar21._0_4_ + auVar15._0_4_))));
-  phVar9 = HavokPhysicsHitCollector::GetModifierShapecastRotation(param_4);
-  hkRotationImpl<float>::set(&local_e8.m_rotation,phVar9);
-  uVar12 = 0;
+  auVar21 = ZEXT1664(CONCAT412(auVar14._12_4_ * auVar18._12_4_ + auVar12._12_4_,
+                               CONCAT48(auVar14._8_4_ * auVar18._8_4_ + auVar12._8_4_,
+                                        CONCAT44(auVar14._4_4_ * auVar18._4_4_ + auVar12._4_4_,
+                                                 auVar14._0_4_ * auVar18._0_4_ + auVar12._0_4_))));
+  qi = HavokPhysicsHitCollector::GetModifierShapecastRotation(collector);
+  hkRotationImpl<float>::set(&local_e8.m_rotation,qi);
+  uVar9 = 0;
   local_148.m_scalingInternals.m_scale.m_quad.m128_u64[0] = 0x3f8000003f800000;
   local_148.m_scalingInternals.m_scale.m_quad.m128_u64[1] = 0x3f8000003f800000;
   local_148.m_scalingInternals.m_convexRadius = 0.0;
-  local_e8.m_translation.m_quad = auVar23._0_16_;
+  local_e8.m_translation.m_quad = auVar20._0_16_;
   local_148.m_shapeKeyPath.m_key.m_value = 0xffffffff;
   local_148.m_shapeKeyPath.m_size = 0;
   local_148.m_body = (hknpBody *)0x0;
@@ -538,13 +539,13 @@ HavokPhysicsHitCollector_DetailTraceModifier::ModifyHitForDetailBoundsShape
   local_148.m_scalingInternals.m_mode = 0;
   local_148.m_scalingInternals.m_offset.m_quad._0_12_ = ZEXT812(0);
   local_148.m_scalingInternals.m_offset.m_quad.m128_f32[3] = 0.0;
-  auVar22 = ZEXT1664((undefined1  [16])local_148.m_scalingInternals.m_offset.m_quad);
-  local_148.m_rootShape = phVar8->m_shape;
+  auVar19 = ZEXT1664((undefined1  [16])local_148.m_scalingInternals.m_offset.m_quad);
+  local_148.m_rootShape = queryIn->m_shape;
   local_148.m_shapeToWorld = &local_e8;
-  local_164 = Physics_GetNumRigidBodys(this->m_worldId,param_2);
-  auVar21 = auVar22._0_16_;
-  auVar15 = auVar24._0_16_;
-  _Var20 = auVar23._0_16_;
+  local_164 = Physics_GetNumRigidBodys(this->m_worldId,instanceId);
+  auVar18 = auVar19._0_16_;
+  auVar12 = auVar21._0_16_;
+  _Var17 = auVar20._0_16_;
   if (local_164 == 1) {
     local_164 = 1;
   }
@@ -555,127 +556,127 @@ HavokPhysicsHitCollector_DetailTraceModifier::ModifyHitForDetailBoundsShape
   local_48 = in_ZMM6._0_16_;
   local_58 = in_ZMM7._0_16_;
   local_68 = in_ZMM8._0_16_;
-  uVar14 = uVar12;
+  uVar11 = uVar9;
   do {
-    if (param_3 == (DObjPartBits *)0x0) {
+    if (partBits == (DObjPartBits *)0x0) {
 LAB_141b832d6:
-      HavokPhysics_GetRigidBodyID((Physics_WorldId)local_160,this->m_worldId,param_2);
+      HavokPhysics_GetRigidBodyID((Physics_WorldId)local_160,this->m_worldId,instanceId);
       if ((local_160[0] & 0xffffff) == 0xffffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsdetailtracemodifier.cpp"
                            ,0xed,ASSERT_TYPE_ASSERT,"( bodyId.isValid() )","%s");
       }
-      phVar10 = (hknpBody *)
-                (**(code **)(*(longlong *)&phVar7->field_0x20 + 0x68))
-                          (&phVar7->field_0x20,local_160[0]);
-      phVar1 = phVar10->m_shape;
-      cVar6 = (**(code **)(*(longlong *)phVar8->_padding_ + 0x30))
-                        ((longlong *)phVar8->_padding_,1,&phVar8->_padding_,phVar10);
-      auVar5 = hkMath::hkSse_floatTwo;
-      if (cVar6 != '\0') {
-        auVar3 = vsubps_avx(auVar23._0_16_,
-                            (undefined1  [16])(phVar10->m_transform).m_translation.m_quad);
-        auVar21 = *(undefined1 (*) [16])&(phVar10->m_transform).m_rotation;
-        auVar15 = *(undefined1 (*) [16])&(phVar10->m_transform).m_rotation.field_0x10;
-        auVar17 = *(undefined1 (*) [16])&(phVar10->m_transform).m_rotation.field_0x20;
-        auVar16 = vdpps_avx(auVar21,auVar3,0x71);
-        auVar18 = vdpps_avx(auVar15,auVar3,0x72);
-        auVar3 = vdpps_avx(auVar17,auVar3,0x74);
-        auVar4 = vsubps_avx(auVar24._0_16_,
-                            (undefined1  [16])(phVar10->m_transform).m_translation.m_quad);
-        _Var20 = (__m128)(auVar16 | auVar18 | auVar3);
-        auVar21 = vdpps_avx(auVar21,auVar4,0x71);
-        auVar15 = vdpps_avx(auVar15,auVar4,0x72);
-        auVar17 = vdpps_avx(auVar17,auVar4,0x74);
-        auVar21 = vsubps_avx(auVar21 | auVar15 | auVar17,(undefined1  [16])_Var20);
-        auVar21 = vblendps_avx(auVar21,(undefined1  [16])g_vectorfConstants[6],8);
-        (phVar8->m_ray).m_origin.m_quad = _Var20;
-        auVar15 = vcmpps_avx(auVar22._0_16_,auVar21,0);
-        _Var20._0_4_ = (float)(~auVar15._0_4_ & auVar21._0_4_);
-        _Var20._4_4_ = (float)(~auVar15._4_4_ & auVar21._4_4_);
-        _Var20._8_4_ = (float)(~auVar15._8_4_ & auVar21._8_4_);
-        _Var20._12_4_ = (float)(~auVar15._12_4_ & auVar21._12_4_);
-        (phVar8->m_ray).m_direction.m_quad = _Var20;
-        auVar21 = vrcpps_avx((undefined1  [16])_Var20);
-        auVar15._0_4_ = auVar21._0_4_ * _Var20._0_4_;
-        auVar15._4_4_ = auVar21._4_4_ * _Var20._4_4_;
-        auVar15._8_4_ = auVar21._8_4_ * _Var20._8_4_;
-        auVar15._12_4_ = auVar21._12_4_ * _Var20._12_4_;
-        auVar15 = vsubps_avx((undefined1  [16])auVar5,auVar15);
-        auVar17._0_4_ = auVar15._0_4_ * auVar21._0_4_;
-        auVar17._4_4_ = auVar15._4_4_ * auVar21._4_4_;
-        auVar17._8_4_ = auVar15._8_4_ * auVar21._8_4_;
-        auVar17._12_4_ = auVar15._12_4_ * auVar21._12_4_;
-        auVar21 = vcmpps_avx(auVar22._0_16_,(undefined1  [16])_Var20,0);
-        _Var20 = (__m128)vblendvps_avx(auVar17,___xmm_7f7fffee7f7fffee7f7fffee7f7fffee,auVar21);
-        (phVar8->m_ray).m_invDirection.m_quad = _Var20;
-        (this->m_targetShapeInfo).m_body = phVar10;
-        (this->m_targetShapeInfo).m_rootShape = phVar10->m_shape;
+      phVar7 = (hknpBody *)
+               (**(code **)(*(longlong *)&phVar6->field_0x20 + 0x68))
+                         (&phVar6->field_0x20,local_160[0]);
+      targetShape = phVar7->m_shape;
+      cVar5 = (**(code **)(*(longlong *)queryIn->_padding_ + 0x30))
+                        ((longlong *)queryIn->_padding_,1,&queryIn->_padding_,phVar7);
+      auVar4 = hkMath::hkSse_floatTwo;
+      if (cVar5 != '\0') {
+        auVar2 = vsubps_avx(auVar20._0_16_,
+                            (undefined1  [16])(phVar7->m_transform).m_translation.m_quad);
+        auVar18 = *(undefined1 (*) [16])&(phVar7->m_transform).m_rotation;
+        auVar12 = *(undefined1 (*) [16])&(phVar7->m_transform).m_rotation.field_0x10;
+        auVar14 = *(undefined1 (*) [16])&(phVar7->m_transform).m_rotation.field_0x20;
+        auVar13 = vdpps_avx(auVar18,auVar2,0x71);
+        auVar15 = vdpps_avx(auVar12,auVar2,0x72);
+        auVar2 = vdpps_avx(auVar14,auVar2,0x74);
+        auVar3 = vsubps_avx(auVar21._0_16_,
+                            (undefined1  [16])(phVar7->m_transform).m_translation.m_quad);
+        _Var17 = (__m128)(auVar13 | auVar15 | auVar2);
+        auVar18 = vdpps_avx(auVar18,auVar3,0x71);
+        auVar12 = vdpps_avx(auVar12,auVar3,0x72);
+        auVar14 = vdpps_avx(auVar14,auVar3,0x74);
+        auVar18 = vsubps_avx(auVar18 | auVar12 | auVar14,(undefined1  [16])_Var17);
+        auVar18 = vblendps_avx(auVar18,(undefined1  [16])g_vectorfConstants[6],8);
+        (queryIn->m_ray).m_origin.m_quad = _Var17;
+        auVar12 = vcmpps_avx(auVar19._0_16_,auVar18,0);
+        _Var17._0_4_ = (float)(~auVar12._0_4_ & auVar18._0_4_);
+        _Var17._4_4_ = (float)(~auVar12._4_4_ & auVar18._4_4_);
+        _Var17._8_4_ = (float)(~auVar12._8_4_ & auVar18._8_4_);
+        _Var17._12_4_ = (float)(~auVar12._12_4_ & auVar18._12_4_);
+        (queryIn->m_ray).m_direction.m_quad = _Var17;
+        auVar18 = vrcpps_avx((undefined1  [16])_Var17);
+        auVar12._0_4_ = auVar18._0_4_ * _Var17._0_4_;
+        auVar12._4_4_ = auVar18._4_4_ * _Var17._4_4_;
+        auVar12._8_4_ = auVar18._8_4_ * _Var17._8_4_;
+        auVar12._12_4_ = auVar18._12_4_ * _Var17._12_4_;
+        auVar12 = vsubps_avx((undefined1  [16])auVar4,auVar12);
+        auVar14._0_4_ = auVar12._0_4_ * auVar18._0_4_;
+        auVar14._4_4_ = auVar12._4_4_ * auVar18._4_4_;
+        auVar14._8_4_ = auVar12._8_4_ * auVar18._8_4_;
+        auVar14._12_4_ = auVar12._12_4_ * auVar18._12_4_;
+        auVar18 = vcmpps_avx(auVar19._0_16_,(undefined1  [16])_Var17,0);
+        _Var17 = (__m128)vblendvps_avx(auVar14,___xmm_7f7fffee7f7fffee7f7fffee7f7fffee,auVar18);
+        (queryIn->m_ray).m_invDirection.m_quad = _Var17;
+        (this->m_targetShapeInfo).m_body = phVar7;
+        (this->m_targetShapeInfo).m_rootShape = phVar7->m_shape;
         (this->m_targetShapeInfo).m_parentShape = (hknpShape *)0x0;
         (this->m_targetShapeInfo).m_shapeKeyPath.m_key.m_value = 0xffffffff;
         (this->m_targetShapeInfo).m_shapeKeyPath.m_size = 0;
-        (this->m_targetShapeInfo).m_shapeToWorld = (hkTransformf *)phVar10;
+        (this->m_targetShapeInfo).m_shapeToWorld = (hkTransformf *)phVar7;
         (this->m_targetShapeInfo).m_shapeKeyMask = (hknpShapeKeyMask *)0x0;
-        (this->m_targetShapeFilterData).m_materialId = phVar10->m_materialId;
-        (this->m_targetShapeFilterData).m_collisionFilterInfo = phVar10->m_collisionFilterInfo;
-        (this->m_targetShapeFilterData).m_userData = phVar10->m_userData;
-        (**(code **)(s_shapeTagCodec->_padding_ + 0x18))(s_shapeTagCodec,2,phVar10,phVar1);
-        phVar11 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-        if (phVar11 != (hkMonitorStream *)0x0) {
-          hkMonitorStream::timerBegin(phVar11,"TtShapecast_Body_Detail_HK");
+        (this->m_targetShapeFilterData).m_materialId = phVar7->m_materialId;
+        (this->m_targetShapeFilterData).m_collisionFilterInfo = phVar7->m_collisionFilterInfo;
+        (this->m_targetShapeFilterData).m_userData = phVar7->m_userData;
+        (**(code **)(s_shapeTagCodec->_padding_ + 0x18))(s_shapeTagCodec,2,phVar7,targetShape);
+        phVar8 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+        if (phVar8 != (hkMonitorStream *)0x0) {
+          hkMonitorStream::timerBegin(phVar8,"TtShapecast_Body_Detail_HK");
         }
         hknpShapeQueryInterface::castShape
-                  (&this->m_queryContext,phVar8,&local_148,phVar1,&this->m_targetShapeFilterData,
-                   &this->m_targetShapeInfo,(hknpCollisionQueryCollector *)local_150,
-                   (hknpCollisionQueryCollector *)0x0);
-        phVar11 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-        phVar7 = local_158;
-        if (phVar11 != (hkMonitorStream *)0x0) {
-          hkMonitorStream::timerEnd(phVar11,"Et");
-          phVar7 = local_158;
+                  (&this->m_queryContext,queryIn,&local_148,targetShape,
+                   &this->m_targetShapeFilterData,&this->m_targetShapeInfo,
+                   (hknpCollisionQueryCollector *)local_150,(hknpCollisionQueryCollector *)0x0);
+        phVar8 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+        phVar6 = local_158;
+        if (phVar8 != (hkMonitorStream *)0x0) {
+          hkMonitorStream::timerEnd(phVar8,"Et");
+          phVar6 = local_158;
         }
       }
     }
     else {
-      if (0xff < (uint)uVar14) {
+      if (0xff < (uint)uVar11) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((*(uint *)(&param_3->field_0x0 + (uVar12 >> 5) * 4) & 0x80000000U >> ((byte)uVar14 & 0x1f)
+      if ((*(uint *)(&partBits->field_0x0 + (uVar9 >> 5) * 4) & 0x80000000U >> ((byte)uVar11 & 0x1f)
           ) != 0) goto LAB_141b832d6;
     }
-    auVar21 = auVar22._0_16_;
-    auVar15 = auVar24._0_16_;
-    _Var20 = auVar23._0_16_;
-    uVar13 = (uint)uVar14 + 1;
-    uVar14 = (ulonglong)uVar13;
-    uVar12 = uVar12 + 1;
-  } while (uVar13 < local_164);
+    auVar18 = auVar19._0_16_;
+    auVar12 = auVar21._0_16_;
+    _Var17 = auVar20._0_16_;
+    uVar10 = (uint)uVar11 + 1;
+    uVar11 = (ulonglong)uVar10;
+    uVar9 = uVar9 + 1;
+  } while (uVar10 < local_164);
 LAB_141b83535:
-  auVar15 = vsubps_avx(auVar15,(undefined1  [16])_Var20);
-  auVar15 = vblendps_avx(auVar15,(undefined1  [16])g_vectorfConstants[6],8);
-  auVar17 = vcmpps_avx(auVar21,auVar15,0);
-  _Var19._0_4_ = (float)(~auVar17._0_4_ & auVar15._0_4_);
-  _Var19._4_4_ = (float)(~auVar17._4_4_ & auVar15._4_4_);
-  _Var19._8_4_ = (float)(~auVar17._8_4_ & auVar15._8_4_);
-  _Var19._12_4_ = (float)(~auVar17._12_4_ & auVar15._12_4_);
-  auVar15 = vrcpps_avx((undefined1  [16])_Var19);
-  auVar16._0_4_ = auVar15._0_4_ * _Var19._0_4_;
-  auVar16._4_4_ = auVar15._4_4_ * _Var19._4_4_;
-  auVar16._8_4_ = auVar15._8_4_ * _Var19._8_4_;
-  auVar16._12_4_ = auVar15._12_4_ * _Var19._12_4_;
-  auVar17 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar16);
-  auVar18._0_4_ = auVar17._0_4_ * auVar15._0_4_;
-  auVar18._4_4_ = auVar17._4_4_ * auVar15._4_4_;
-  auVar18._8_4_ = auVar17._8_4_ * auVar15._8_4_;
-  auVar18._12_4_ = auVar17._12_4_ * auVar15._12_4_;
-  auVar21 = vcmpps_avx(auVar21,(undefined1  [16])_Var19,0);
-  _Var2 = (__m128)vblendvps_avx(auVar18,___xmm_7f7fffee7f7fffee7f7fffee7f7fffee,auVar21);
-  (phVar8->m_ray).m_invDirection.m_quad = _Var2;
-  (phVar8->m_ray).m_direction.m_quad = _Var19;
-  (phVar8->m_ray).m_origin.m_quad = _Var20;
+  auVar12 = vsubps_avx(auVar12,(undefined1  [16])_Var17);
+  auVar12 = vblendps_avx(auVar12,(undefined1  [16])g_vectorfConstants[6],8);
+  auVar14 = vcmpps_avx(auVar18,auVar12,0);
+  _Var16._0_4_ = (float)(~auVar14._0_4_ & auVar12._0_4_);
+  _Var16._4_4_ = (float)(~auVar14._4_4_ & auVar12._4_4_);
+  _Var16._8_4_ = (float)(~auVar14._8_4_ & auVar12._8_4_);
+  _Var16._12_4_ = (float)(~auVar14._12_4_ & auVar12._12_4_);
+  auVar12 = vrcpps_avx((undefined1  [16])_Var16);
+  auVar13._0_4_ = auVar12._0_4_ * _Var16._0_4_;
+  auVar13._4_4_ = auVar12._4_4_ * _Var16._4_4_;
+  auVar13._8_4_ = auVar12._8_4_ * _Var16._8_4_;
+  auVar13._12_4_ = auVar12._12_4_ * _Var16._12_4_;
+  auVar14 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar13);
+  auVar15._0_4_ = auVar14._0_4_ * auVar12._0_4_;
+  auVar15._4_4_ = auVar14._4_4_ * auVar12._4_4_;
+  auVar15._8_4_ = auVar14._8_4_ * auVar12._8_4_;
+  auVar15._12_4_ = auVar14._12_4_ * auVar12._12_4_;
+  auVar18 = vcmpps_avx(auVar18,(undefined1  [16])_Var16,0);
+  _Var1 = (__m128)vblendvps_avx(auVar15,___xmm_7f7fffee7f7fffee7f7fffee7f7fffee,auVar18);
+  (queryIn->m_ray).m_invDirection.m_quad = _Var1;
+  (queryIn->m_ray).m_direction.m_quad = _Var16;
+  (queryIn->m_ray).m_origin.m_quad = _Var17;
   return;
 }
 
@@ -708,8 +709,8 @@ LAB_141b83535:
 
 void __thiscall
 HavokPhysicsHitCollector_DetailTraceModifier::ModifyHitForDetailBounds
-          (HavokPhysicsHitCollector_DetailTraceModifier *this,HavokPhysicsHitCollector *param_1,
-          hknpCollisionResult *param_2)
+          (HavokPhysicsHitCollector_DetailTraceModifier *this,HavokPhysicsHitCollector *collector,
+          hknpCollisionResult *hit)
 
 {
   LocalClientNum_t LVar1;
@@ -719,7 +720,7 @@ HavokPhysicsHitCollector_DetailTraceModifier::ModifyHitForDetailBounds
   hknpCollisionQueryCollector *phVar5;
   int iVar6;
   uint uVar7;
-  char *pcVar8;
+  char *expr;
   undefined1 auStackY_138 [32];
   DObjPartBits *local_f8;
   undefined8 local_f0;
@@ -743,7 +744,7 @@ HavokPhysicsHitCollector_DetailTraceModifier::ModifyHitForDetailBounds
   local_f0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_138;
   uVar3 = HavokPhysics_GetRef(this->m_worldId,
-                              (hknpBodyId)(param_2->m_hitBodyInfo).m_bodyId.m_serialAndIndex);
+                              (hknpBodyId)(hit->m_hitBodyInfo).m_bodyId.m_serialAndIndex);
   PVar4 = Physics_GetRefSystem(uVar3);
   Physics_LockWorld(this->m_worldId);
   local_f8 = (DObjPartBits *)0x0;
@@ -795,12 +796,12 @@ HavokPhysicsHitCollector_DetailTraceModifier::ModifyHitForDetailBounds
       uVar3 = g_scriptableSv_instanceContexts[uVar7].collisionContext.scriptableCollisionDetail;
       uVar7 = Physics_GetNumRigidBodys(PHYSICS_WORLD_ID_SERVER_DETAIL,uVar3);
       if (uVar7 != 1) {
-        pcVar8 = "(Physics_GetNumRigidBodys( PHYSICS_WORLD_ID_SERVER_DETAIL, instanceId ) == 1)";
+        expr = "(Physics_GetNumRigidBodys( PHYSICS_WORLD_ID_SERVER_DETAIL, instanceId ) == 1)";
         iVar6 = 0x14a;
 LAB_141b82687:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsdetailtracemodifier.cpp"
-                           ,iVar6,ASSERT_TYPE_ASSERT,pcVar8,"%s");
+                           ,iVar6,ASSERT_TYPE_ASSERT,expr,"%s");
       }
     }
     else {
@@ -836,7 +837,7 @@ LAB_141b82687:
       uVar7 = Physics_GetNumRigidBodys
                         (this->m_localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_DETAIL,uVar3);
       if (uVar7 != 1) {
-        pcVar8 = 
+        expr = 
         "(Physics_GetNumRigidBodys( Physics_GetClientDetailWorldId( m_localClientNum ), instanceId ) == 1)"
         ;
         iVar6 = 0x151;
@@ -874,46 +875,46 @@ LAB_141b82687:
   hStack_60 = (hknpMaterialId)0xffff;
   uStack_5c = 0;
   uStack_58 = 0;
-  phVar5 = HavokPhysicsHitCollector::GetCollector(param_1);
+  phVar5 = HavokPhysicsHitCollector::GetCollector(collector);
   auStack_e8._16_16_ = *(undefined1 (*) [16])&(phVar5->m_earlyOutThreshold).m_real;
-  if (param_2->m_queryType == RAY_CAST) {
-    ModifyHitForDetailBoundsRay(this,(hknpClosestHitCollector *)auStack_e8,uVar3,local_f8,param_1,0)
-    ;
+  if (hit->m_queryType == RAY_CAST) {
+    ModifyHitForDetailBoundsRay
+              (this,(hknpClosestHitCollector *)auStack_e8,uVar3,local_f8,collector,0);
   }
   else {
-    if (param_2->m_queryType != SHAPE_CAST) {
+    if (hit->m_queryType != SHAPE_CAST) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsdetailtracemodifier.cpp"
                          ,0x170,ASSERT_TYPE_ASSERT,"","Unsupported detail bound query type %i");
     }
-    ModifyHitForDetailBoundsShape(this,(hknpClosestHitCollector *)auStack_e8,uVar3,local_f8,param_1)
-    ;
+    ModifyHitForDetailBoundsShape
+              (this,(hknpClosestHitCollector *)auStack_e8,uVar3,local_f8,collector);
   }
   Physics_UnlockWorld(this->m_worldId);
   if (auStack_e8._12_4_ == 0) {
-    param_2->m_fraction = 1.0;
-    (param_2->m_rayCastResult).m_value = 0;
+    hit->m_fraction = 1.0;
+    (hit->m_rayCastResult).m_value = 0;
   }
   else {
-    (param_2->m_position).m_quad.m128_u64[0] = auStack_b8._0_8_;
-    (param_2->m_position).m_quad.m128_u64[1] = auStack_b8._8_8_;
-    (param_2->m_normal).m_quad.m128_u64[0] = auStack_b8._16_8_;
-    (param_2->m_normal).m_quad.m128_u64[1] = auStack_b8._24_8_;
-    param_2->m_fraction = fStack_98;
-    (param_2->m_queryBodyInfo).m_bodyId.m_serialAndIndex = hStack_90.m_serialAndIndex;
-    (param_2->m_queryBodyInfo).m_shapeKey.m_value = uStack_8c._0_4_;
-    (param_2->m_queryBodyInfo).m_levelOfDetail = uStack_8c._4_4_;
-    (param_2->m_queryBodyInfo).m_filterData.m_materialId = hStack_80;
-    (param_2->m_queryBodyInfo).m_filterData.m_collisionFilterInfo = uStack_7c;
-    (param_2->m_queryBodyInfo).m_filterData.m_userData = uStack_78;
-    (param_2->m_hitBodyInfo).m_bodyId.m_serialAndIndex = hStack_70.m_serialAndIndex;
-    (param_2->m_hitBodyInfo).m_shapeKey.m_value = uStack_6c._0_4_;
-    (param_2->m_hitBodyInfo).m_levelOfDetail = uStack_6c._4_4_;
-    (param_2->m_hitBodyInfo).m_filterData.m_materialId = hStack_60;
-    (param_2->m_hitBodyInfo).m_filterData.m_collisionFilterInfo = uStack_5c;
-    (param_2->m_hitBodyInfo).m_filterData.m_userData = uStack_58;
-    param_2->m_queryType = (Enum)uStack_50;
-    (param_2->m_rayCastResult).m_value = uStack_50._4_4_;
+    (hit->m_position).m_quad.m128_u64[0] = auStack_b8._0_8_;
+    (hit->m_position).m_quad.m128_u64[1] = auStack_b8._8_8_;
+    (hit->m_normal).m_quad.m128_u64[0] = auStack_b8._16_8_;
+    (hit->m_normal).m_quad.m128_u64[1] = auStack_b8._24_8_;
+    hit->m_fraction = fStack_98;
+    (hit->m_queryBodyInfo).m_bodyId.m_serialAndIndex = hStack_90.m_serialAndIndex;
+    (hit->m_queryBodyInfo).m_shapeKey.m_value = uStack_8c._0_4_;
+    (hit->m_queryBodyInfo).m_levelOfDetail = uStack_8c._4_4_;
+    (hit->m_queryBodyInfo).m_filterData.m_materialId = hStack_80;
+    (hit->m_queryBodyInfo).m_filterData.m_collisionFilterInfo = uStack_7c;
+    (hit->m_queryBodyInfo).m_filterData.m_userData = uStack_78;
+    (hit->m_hitBodyInfo).m_bodyId.m_serialAndIndex = hStack_70.m_serialAndIndex;
+    (hit->m_hitBodyInfo).m_shapeKey.m_value = uStack_6c._0_4_;
+    (hit->m_hitBodyInfo).m_levelOfDetail = uStack_6c._4_4_;
+    (hit->m_hitBodyInfo).m_filterData.m_materialId = hStack_60;
+    (hit->m_hitBodyInfo).m_filterData.m_collisionFilterInfo = uStack_5c;
+    (hit->m_hitBodyInfo).m_filterData.m_userData = uStack_58;
+    hit->m_queryType = (Enum)uStack_50;
+    (hit->m_rayCastResult).m_value = uStack_50._4_4_;
   }
   auStack_e8._0_8_ = hknpCollisionQueryCollector::vftable;
   hkBaseObject::~hkBaseObject((hkBaseObject *)auStack_e8);
@@ -957,14 +958,14 @@ LAB_141b82687:
 
 bool __cdecl
 HavokPhysicsHitCollector_DetailTraceModifier::ServerModifyHitForShield
-          (DObj *param_1,XModel *param_2,void *param_3)
+          (DObj *obj,XModel *model,void *args)
 
 {
   uint uVar1;
-  gentity_s *pgVar2;
-  G_PhysicsObject *pGVar3;
-  hknpCollisionQueryCollector *phVar4;
-  bool bVar5;
+  gentity_s *ent;
+  G_PhysicsObject *pGVar2;
+  hknpCollisionQueryCollector *phVar3;
+  bool bVar4;
   undefined1 auStackY_118 [32];
   DObjPartBits *local_e8;
   undefined8 local_e0;
@@ -988,8 +989,8 @@ HavokPhysicsHitCollector_DetailTraceModifier::ServerModifyHitForShield
   
   local_e0 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_118;
-  pgVar2 = SV_GentityNum(*(int *)((longlong)param_3 + 0x10));
-  pGVar3 = G_PhysicsObject_Get(pgVar2);
+  ent = SV_GentityNum(*(int *)((longlong)args + 0x10));
+  pGVar2 = G_PhysicsObject_Get(ent);
   Physics_LockWorld(PHYSICS_WORLD_ID_SERVER_DETAIL);
   local_c8[8] = 0;
   local_c8._0_8_ = hknpClosestHitCollector::vftable;
@@ -1012,48 +1013,48 @@ HavokPhysicsHitCollector_DetailTraceModifier::ServerModifyHitForShield
   local_40 = (hknpMaterialId)0xffff;
   local_3c = 0;
   local_38 = 0;
-  phVar4 = HavokPhysicsHitCollector::GetCollector
-                     (*(HavokPhysicsHitCollector **)((longlong)param_3 + 8));
-  local_c8._16_16_ = *(undefined1 (*) [16])&(phVar4->m_earlyOutThreshold).m_real;
-  AnglesToQuat(&(pgVar2->r).currentAngles,&local_d8);
-  if (pGVar3 == (G_PhysicsObject *)0x0) {
+  phVar3 = HavokPhysicsHitCollector::GetCollector
+                     (*(HavokPhysicsHitCollector **)((longlong)args + 8));
+  local_c8._16_16_ = *(undefined1 (*) [16])&(phVar3->m_earlyOutThreshold).m_real;
+  AnglesToQuat(&(ent->r).currentAngles,&local_d8);
+  if (pGVar2 == (G_PhysicsObject *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\g_physicsobject.inl",
                        0xe,ASSERT_TYPE_ASSERT,"(physicsObject)","%s");
   }
-  (pGVar3->detailCache).position.v[0] = (pgVar2->r).currentOrigin.v[0];
-  (pGVar3->detailCache).position.v[1] = (pgVar2->r).currentOrigin.v[1];
-  (pGVar3->detailCache).position.v[2] = (pgVar2->r).currentOrigin.v[2];
-  if (((pgVar2->r).modelType - 1 & 0xfd) == 0) {
-    (pGVar3->detailCache).orientationAsQuat.v[0] = 0.0;
-    (pGVar3->detailCache).orientationAsQuat.v[1] = 0.0;
-    (pGVar3->detailCache).orientationAsQuat.v[2] = 0.0;
+  (pGVar2->detailCache).position.v[0] = (ent->r).currentOrigin.v[0];
+  (pGVar2->detailCache).position.v[1] = (ent->r).currentOrigin.v[1];
+  (pGVar2->detailCache).position.v[2] = (ent->r).currentOrigin.v[2];
+  if (((ent->r).modelType - 1 & 0xfd) == 0) {
+    (pGVar2->detailCache).orientationAsQuat.v[0] = 0.0;
+    (pGVar2->detailCache).orientationAsQuat.v[1] = 0.0;
+    (pGVar2->detailCache).orientationAsQuat.v[2] = 0.0;
     local_d8.v[3] = 1.0;
   }
   else {
-    (pGVar3->detailCache).orientationAsQuat.v[0] = local_d8.v[0];
-    (pGVar3->detailCache).orientationAsQuat.v[1] = local_d8.v[1];
-    (pGVar3->detailCache).orientationAsQuat.v[2] = local_d8.v[2];
+    (pGVar2->detailCache).orientationAsQuat.v[0] = local_d8.v[0];
+    (pGVar2->detailCache).orientationAsQuat.v[1] = local_d8.v[1];
+    (pGVar2->detailCache).orientationAsQuat.v[2] = local_d8.v[2];
   }
-  (pGVar3->detailCache).orientationAsQuat.v[3] = local_d8.v[3];
-  (pGVar3->detailCache).cached = false;
+  (pGVar2->detailCache).orientationAsQuat.v[3] = local_d8.v[3];
+  (pGVar2->detailCache).cached = false;
   uVar1 = G_PhysicsObject_GetInstance
-                    (PHYSICS_WORLD_ID_SERVER_DETAIL,*(int *)((longlong)param_3 + 0x10));
+                    (PHYSICS_WORLD_ID_SERVER_DETAIL,*(int *)((longlong)args + 0x10));
   if (uVar1 != 0xffffffff) {
     local_e8 = (DObjPartBits *)0x0;
     uVar1 = G_PhysicsObject_UpdateDetailWorldInstance
                       (PHYSICS_WORLD_ID_FIRST,PHYSICS_WORLD_ID_SERVER_DETAIL,
-                       *(int *)((longlong)param_3 + 0x10),&local_e8);
+                       *(int *)((longlong)args + 0x10),&local_e8);
     ModifyHitForDetailBoundsRay
-              (*(HavokPhysicsHitCollector_DetailTraceModifier **)param_3,
+              (*(HavokPhysicsHitCollector_DetailTraceModifier **)args,
                (hknpClosestHitCollector *)local_c8,uVar1,local_e8,
-               *(HavokPhysicsHitCollector **)((longlong)param_3 + 8),0x2181);
+               *(HavokPhysicsHitCollector **)((longlong)args + 8),0x2181);
   }
   Physics_UnlockWorld(PHYSICS_WORLD_ID_SERVER_DETAIL);
-  bVar5 = local_c8._12_4_ != 0;
+  bVar4 = local_c8._12_4_ != 0;
   local_c8._0_8_ = hknpCollisionQueryCollector::vftable;
   hkBaseObject::~hkBaseObject((hkBaseObject *)local_c8);
-  return bVar5;
+  return bVar4;
 }
 
 
@@ -1084,21 +1085,21 @@ HavokPhysicsHitCollector_DetailTraceModifier::ServerModifyHitForShield
 
 bool __cdecl
 HavokPhysicsHitCollector_DetailTraceModifier::ClientModifyHitForShield
-          (DObj *param_1,XModel *param_2,void *param_3)
+          (DObj *obj,XModel *model,void *args)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
-  Physics_WorldId PVar3;
-  undefined1 auVar4 [16];
-  uint uVar5;
-  centity_t *pcVar6;
-  CG_PhysicsObject *pCVar7;
-  hknpCollisionQueryCollector *phVar8;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var9;
-  longlong lVar10;
-  vec3_t *pvVar11;
-  bool bVar12;
+  LocalClientNum_t localClientNum;
+  int entityIndex;
+  Physics_WorldId worldId;
+  undefined1 auVar1 [16];
+  uint uVar2;
+  centity_t *pose;
+  CG_PhysicsObject *pCVar3;
+  hknpCollisionQueryCollector *phVar4;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var5;
+  longlong lVar6;
+  vec3_t *pvVar7;
+  bool bVar8;
   undefined1 auStackY_148 [32];
   vec3_t local_118;
   DObjPartBits *local_108;
@@ -1124,12 +1125,12 @@ HavokPhysicsHitCollector_DetailTraceModifier::ClientModifyHitForShield
   
   local_100 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_148;
-  LVar1 = *(LocalClientNum_t *)(*(longlong *)param_3 + 0x1c);
-  iVar2 = *(int *)((longlong)param_3 + 0x10);
-  PVar3 = *(Physics_WorldId *)(*(longlong *)param_3 + 0x18);
-  pcVar6 = CG_GetEntity(LVar1,iVar2);
-  pCVar7 = CG_PhysicsObject_Get(iVar2,LVar1);
-  Physics_LockWorld(PVar3);
+  localClientNum = *(LocalClientNum_t *)(*(longlong *)args + 0x1c);
+  entityIndex = *(int *)((longlong)args + 0x10);
+  worldId = *(Physics_WorldId *)(*(longlong *)args + 0x18);
+  pose = CG_GetEntity(localClientNum,entityIndex);
+  pCVar3 = CG_PhysicsObject_Get(entityIndex,localClientNum);
+  Physics_LockWorld(worldId);
   local_d8[8] = 0;
   local_d8._0_8_ = hknpClosestHitCollector::vftable;
   local_d8._12_4_ = 0;
@@ -1151,62 +1152,62 @@ HavokPhysicsHitCollector_DetailTraceModifier::ClientModifyHitForShield
   local_50 = (hknpMaterialId)0xffff;
   local_4c = 0;
   local_48 = 0;
-  phVar8 = HavokPhysicsHitCollector::GetCollector
-                     (*(HavokPhysicsHitCollector **)((longlong)param_3 + 8));
-  local_d8._16_16_ = *(undefined1 (*) [16])&(phVar8->m_earlyOutThreshold).m_real;
-  if (pcVar6 == (centity_t *)0x0) {
+  phVar4 = HavokPhysicsHitCollector::GetCollector
+                     (*(HavokPhysicsHitCollector **)((longlong)args + 8));
+  local_d8._16_16_ = *(undefined1 (*) [16])&(phVar4->m_earlyOutThreshold).m_real;
+  if (pose == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17b,
                        ASSERT_TYPE_ASSERT,"(pose)","%s");
   }
-  if ((pcVar6->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+  if ((pose->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                        ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
   }
-  p_Var9 = ObfuscateGetFunctionPointer_origin((pcVar6->pose).origin.Get_origin,&pcVar6->pose);
-  (*p_Var9)((vec4_t *)&(pcVar6->pose).origin.origin,&local_118);
-  if ((pcVar6->pose).isPosePrecise != '\0') {
-    auVar4 = vcvtdq2pd_avx(ZEXT416((uint)local_118.v[0]));
-    local_118.v[0] = (float)(auVar4._0_8_ * 0.000244140625);
-    auVar4 = vcvtdq2pd_avx(ZEXT416((uint)local_118.v[1]));
-    local_118.v[1] = (float)(auVar4._0_8_ * 0.000244140625);
-    auVar4 = vcvtdq2pd_avx(ZEXT416((uint)local_118.v[2]));
-    local_118.v[2] = (float)(auVar4._0_8_ * 0.000244140625);
+  p_Var5 = ObfuscateGetFunctionPointer_origin((pose->pose).origin.Get_origin,&pose->pose);
+  (*p_Var5)((vec4_t *)&(pose->pose).origin.origin,&local_118);
+  if ((pose->pose).isPosePrecise != '\0') {
+    auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_118.v[0]));
+    local_118.v[0] = (float)(auVar1._0_8_ * 0.000244140625);
+    auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_118.v[1]));
+    local_118.v[1] = (float)(auVar1._0_8_ * 0.000244140625);
+    auVar1 = vcvtdq2pd_avx(ZEXT416((uint)local_118.v[2]));
+    local_118.v[2] = (float)(auVar1._0_8_ * 0.000244140625);
   }
-  local_f8.v[0] = (pcVar6->pose).angles.v[0];
-  local_f8.v[1] = (pcVar6->pose).angles.v[1];
-  local_f8.v[2] = (pcVar6->pose).angles.v[2];
+  local_f8.v[0] = (pose->pose).angles.v[0];
+  local_f8.v[1] = (pose->pose).angles.v[1];
+  local_f8.v[2] = (pose->pose).angles.v[2];
   AnglesToQuat(&local_f8,&local_e8);
-  (pCVar7->detailCache).position.v[0] = local_118.v[0];
-  (pCVar7->detailCache).position.v[1] = local_118.v[1];
-  (pCVar7->detailCache).position.v[2] = local_118.v[2];
-  (pCVar7->detailCache).orientationAsQuat.v[0] = local_e8.v[0];
-  (pCVar7->detailCache).orientationAsQuat.v[1] = local_e8.v[1];
-  (pCVar7->detailCache).orientationAsQuat.v[2] = local_e8.v[2];
-  (pCVar7->detailCache).orientationAsQuat.v[3] = local_e8.v[3];
-  (pCVar7->detailCache).cached = false;
-  uVar5 = CG_PhysicsObject_GetInstance(PVar3,iVar2,LVar1);
-  if (uVar5 != 0xffffffff) {
+  (pCVar3->detailCache).position.v[0] = local_118.v[0];
+  (pCVar3->detailCache).position.v[1] = local_118.v[1];
+  (pCVar3->detailCache).position.v[2] = local_118.v[2];
+  (pCVar3->detailCache).orientationAsQuat.v[0] = local_e8.v[0];
+  (pCVar3->detailCache).orientationAsQuat.v[1] = local_e8.v[1];
+  (pCVar3->detailCache).orientationAsQuat.v[2] = local_e8.v[2];
+  (pCVar3->detailCache).orientationAsQuat.v[3] = local_e8.v[3];
+  (pCVar3->detailCache).cached = false;
+  uVar2 = CG_PhysicsObject_GetInstance(worldId,entityIndex,localClientNum);
+  if (uVar2 != 0xffffffff) {
     local_108 = (DObjPartBits *)0x0;
-    uVar5 = CG_PhysicsObject_UpdateDetailWorldInstance
-                      (LVar1 * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,PVar3,iVar2,LVar1,
-                       &local_108);
+    uVar2 = CG_PhysicsObject_UpdateDetailWorldInstance
+                      (localClientNum * 3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE,worldId,
+                       entityIndex,localClientNum,&local_108);
     ModifyHitForDetailBoundsRay
-              (*(HavokPhysicsHitCollector_DetailTraceModifier **)param_3,
-               (hknpClosestHitCollector *)local_d8,uVar5,local_108,
-               *(HavokPhysicsHitCollector **)((longlong)param_3 + 8),0x2181);
+              (*(HavokPhysicsHitCollector_DetailTraceModifier **)args,
+               (hknpClosestHitCollector *)local_d8,uVar2,local_108,
+               *(HavokPhysicsHitCollector **)((longlong)args + 8),0x2181);
   }
-  Physics_UnlockWorld(PVar3);
-  bVar12 = local_d8._12_4_ != 0;
-  pvVar11 = &local_118;
-  for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
-    *(undefined1 *)pvVar11 = 0;
-    pvVar11 = (vec3_t *)((longlong)&(pvVar11->_s_1).x + 1);
+  Physics_UnlockWorld(worldId);
+  bVar8 = local_d8._12_4_ != 0;
+  pvVar7 = &local_118;
+  for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
+    *(undefined1 *)pvVar7 = 0;
+    pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
   }
   local_d8._0_8_ = hknpCollisionQueryCollector::vftable;
   hkBaseObject::~hkBaseObject((hkBaseObject *)local_d8);
-  return bVar12;
+  return bVar8;
 }
 
 
@@ -1247,8 +1248,8 @@ HavokPhysicsHitCollector_DetailTraceModifier::ClientModifyHitForShield
 
 void __thiscall
 HavokPhysicsHitCollector_DetailTraceModifier::ModifyHitForCharacterProxy
-          (HavokPhysicsHitCollector_DetailTraceModifier *this,HavokPhysicsHitCollector *param_1,
-          hknpCollisionResult *param_2,bool param_3,short param_4)
+          (HavokPhysicsHitCollector_DetailTraceModifier *this,HavokPhysicsHitCollector *collector,
+          hknpCollisionResult *hit,bool isServerCharacterProxy,short entNum)
 
 {
   float fVar1;
@@ -1258,20 +1259,20 @@ HavokPhysicsHitCollector_DetailTraceModifier::ModifyHitForCharacterProxy
   char cVar5;
   int iVar6;
   hkVector4f *phVar7;
-  gentity_s *pgVar8;
+  gentity_s *entity;
+  DObj *pDVar8;
+  playerState_s *ps;
+  GHandler *handler;
+  SvAntilagArchiveInfo *antilagInfo;
+  centity_t *pose;
   DObj *pDVar9;
-  playerState_s *ppVar10;
-  GHandler *pGVar11;
-  SvAntilagArchiveInfo *pSVar12;
-  centity_t *pcVar13;
-  DObj *pDVar14;
-  cg_t *pcVar15;
-  __m128 *p_Var16;
-  __m128 *p_Var17;
-  int iVar18;
-  float fVar19;
-  undefined1 auVar20 [64];
-  float fVar21;
+  cg_t *pcVar10;
+  __m128 *p_Var11;
+  __m128 *p_Var12;
+  int entityIndex;
+  float fVar13;
+  undefined1 auVar14 [64];
+  float fVar15;
   undefined1 auStackY_1a8 [32];
   HavokPhysicsHitCollector_DetailTraceModifier *local_160;
   HavokPhysicsHitCollector *local_158;
@@ -1287,60 +1288,59 @@ HavokPhysicsHitCollector_DetailTraceModifier::ModifyHitForCharacterProxy
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  iVar18 = (int)param_4;
+  entityIndex = (int)entNum;
   Profile_Begin(0x2fc);
-  phVar7 = HavokPhysicsHitCollector::GetModifierCastStart(param_1);
-  fVar19 = 32.0;
+  phVar7 = HavokPhysicsHitCollector::GetModifierCastStart(collector);
+  fVar13 = 32.0;
   local_148.v[0] = (phVar7->m_quad).m128_f32[0] * 32.0;
   local_148.v[1] = (phVar7->m_quad).m128_f32[1] * 32.0;
   local_148.v[2] = (phVar7->m_quad).m128_f32[2] * 32.0;
-  phVar7 = HavokPhysicsHitCollector::GetModifierCastEnd(param_1);
-  fVar21 = 1.0;
-  local_138.v[0] = fVar19 * (phVar7->m_quad).m128_f32[0];
-  local_138.v[1] = fVar19 * (phVar7->m_quad).m128_f32[1];
-  local_138.v[2] = fVar19 * (phVar7->m_quad).m128_f32[2];
+  phVar7 = HavokPhysicsHitCollector::GetModifierCastEnd(collector);
+  fVar15 = 1.0;
+  local_138.v[0] = fVar13 * (phVar7->m_quad).m128_f32[0];
+  local_138.v[1] = fVar13 * (phVar7->m_quad).m128_f32[1];
+  local_138.v[2] = fVar13 * (phVar7->m_quad).m128_f32[2];
   local_128.fraction = 1.0;
-  if (param_3) {
-    pgVar8 = SV_GentityNum(iVar18);
-    if (pgVar8 == (gentity_s *)0x0) {
+  if (isServerCharacterProxy) {
+    entity = SV_GentityNum(entityIndex);
+    if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsdetailtracemodifier.cpp"
                          ,0x1e5,ASSERT_TYPE_ASSERT,"(touch)","%s");
     }
-    pDVar9 = Com_GetServerDObjForEntnum(iVar18);
-    if (pDVar9 != (DObj *)0x0) {
-      AnglesAndOriginToMatrix43(&(pgVar8->r).currentAngles,&(pgVar8->r).currentOrigin,&local_e8);
+    pDVar8 = Com_GetServerDObjForEntnum(entityIndex);
+    if (pDVar8 != (DObj *)0x0) {
+      AnglesAndOriginToMatrix43(&(entity->r).currentAngles,&(entity->r).currentOrigin,&local_e8);
       pGVar4 = GAntiLag::ms_gAntiLagData;
       if (GAntiLag::ms_gAntiLagData == (GAntiLag *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_antilag.h",0xd1,
                            ASSERT_TYPE_ASSERT,"( ms_gAntiLagData )","%s");
       }
-      ppVar10 = G_GetEntityPlayerState(pgVar8);
-      if ((ppVar10 != (playerState_s *)0x0) &&
-         (cVar5 = (**(code **)(pGVar4->_padding_ + 0x18))(pGVar4,ppVar10->clientNum), cVar5 == '\0')
-         ) {
-        pGVar11 = GHandler::getHandler();
-        WorldUpReferenceFrame::WorldUpReferenceFrame(&local_98,ppVar10,(BgHandler *)pGVar11);
+      ps = G_GetEntityPlayerState(entity);
+      if ((ps != (playerState_s *)0x0) &&
+         (cVar5 = (**(code **)(pGVar4->_padding_ + 0x18))(pGVar4,ps->clientNum), cVar5 == '\0')) {
+        handler = GHandler::getHandler();
+        WorldUpReferenceFrame::WorldUpReferenceFrame(&local_98,ps,(BgHandler *)handler);
         WorldUpReferenceFrame::ApplyReferenceFrameToAxis(&local_98,(tmat33_t<vec3_t> *)&local_e8);
       }
       MatrixTransposeTransformVector43(&local_148,&local_e8,&local_108);
       MatrixTransposeTransformVector43(&local_138,&local_e8,&local_f8);
-      DObjTracelinePartBits(pDVar9,&local_b8);
-      pSVar12 = (SvAntilagArchiveInfo *)(**(code **)(pGVar4->_padding_ + 0xb0))(pGVar4);
-      if (pSVar12 == (SvAntilagArchiveInfo *)0x0) {
-        G_Utils_DObjCalcPose(pgVar8,&local_b8);
+      DObjTracelinePartBits(pDVar8,&local_b8);
+      antilagInfo = (SvAntilagArchiveInfo *)(**(code **)(pGVar4->_padding_ + 0xb0))(pGVar4);
+      if (antilagInfo == (SvAntilagArchiveInfo *)0x0) {
+        G_Utils_DObjCalcPose(entity,&local_b8);
       }
       else {
-        G_Utils_DObjCalcAntilagPose(pgVar8,pSVar12,&local_b8);
+        G_Utils_DObjCalcAntilagPose(entity,antilagInfo,&local_b8);
       }
       local_160 = this;
-      local_158 = param_1;
-      local_150 = iVar18;
-      DObjTraceline(pDVar9,&local_108,&local_f8,this->m_priorityMap,&local_128,
+      local_158 = collector;
+      local_150 = entityIndex;
+      DObjTraceline(pDVar8,&local_108,&local_f8,this->m_priorityMap,&local_128,
                     ServerModifyHitForShield,&local_160);
-      if (local_128.fraction < fVar21) {
-        fVar19 = local_128.normal.v[1] * (float)local_e8._12_4_;
+      if (local_128.fraction < fVar15) {
+        fVar13 = local_128.normal.v[1] * (float)local_e8._12_4_;
         fVar1 = local_128.normal.v[2] * (float)local_e8._24_4_;
         fVar2 = local_128.normal.v[1] * (float)local_e8._20_4_;
         local_128.normal.v[1] =
@@ -1350,79 +1350,79 @@ HavokPhysicsHitCollector_DetailTraceModifier::ModifyHitForCharacterProxy
         local_128.normal.v[2] =
              local_128.normal.v[0] * (float)local_e8._8_4_ + fVar2 +
              local_128.normal.v[2] * (float)local_e8._32_4_;
-        local_128.normal.v[0] = local_128.normal.v[0] * (float)local_e8._0_4_ + fVar19 + fVar1;
+        local_128.normal.v[0] = local_128.normal.v[0] * (float)local_e8._0_4_ + fVar13 + fVar1;
 LAB_141b821bc:
-        if (local_128.fraction < fVar21) {
+        if (local_128.fraction < fVar15) {
           auVar3 = vshufps_avx(ZEXT416((uint)local_128.fraction),ZEXT416((uint)local_128.fraction),0
                               );
-          auVar20 = ZEXT1664(auVar3);
-          p_Var16 = &HavokPhysicsHitCollector::GetModifierCastEnd(param_1)->m_quad;
-          p_Var17 = &HavokPhysicsHitCollector::GetModifierCastStart(param_1)->m_quad;
-          auVar3 = vsubps_avx((undefined1  [16])*p_Var16,(undefined1  [16])*p_Var17);
-          fVar21 = p_Var17->m128_f32[1];
-          fVar19 = p_Var17->m128_f32[2];
-          fVar1 = p_Var17->m128_f32[3];
-          (param_2->m_position).m_quad.m128_f32[0] =
-               auVar3._0_4_ * auVar20._0_4_ + p_Var17->m128_f32[0];
-          (param_2->m_position).m_quad.m128_f32[1] = auVar3._4_4_ * auVar20._4_4_ + fVar21;
-          (param_2->m_position).m_quad.m128_f32[2] = auVar3._8_4_ * auVar20._8_4_ + fVar19;
-          (param_2->m_position).m_quad.m128_f32[3] = auVar3._12_4_ * auVar20._12_4_ + fVar1;
-          (param_2->m_normal).m_quad.m128_f32[0] = local_128.normal.v[0];
-          (param_2->m_normal).m_quad.m128_f32[1] = local_128.normal.v[1];
-          (param_2->m_normal).m_quad.m128_f32[2] = local_128.normal.v[2];
-          param_2->m_fraction = local_128.fraction;
+          auVar14 = ZEXT1664(auVar3);
+          p_Var11 = &HavokPhysicsHitCollector::GetModifierCastEnd(collector)->m_quad;
+          p_Var12 = &HavokPhysicsHitCollector::GetModifierCastStart(collector)->m_quad;
+          auVar3 = vsubps_avx((undefined1  [16])*p_Var11,(undefined1  [16])*p_Var12);
+          fVar15 = p_Var12->m128_f32[1];
+          fVar13 = p_Var12->m128_f32[2];
+          fVar1 = p_Var12->m128_f32[3];
+          (hit->m_position).m_quad.m128_f32[0] = auVar3._0_4_ * auVar14._0_4_ + p_Var12->m128_f32[0]
+          ;
+          (hit->m_position).m_quad.m128_f32[1] = auVar3._4_4_ * auVar14._4_4_ + fVar15;
+          (hit->m_position).m_quad.m128_f32[2] = auVar3._8_4_ * auVar14._8_4_ + fVar13;
+          (hit->m_position).m_quad.m128_f32[3] = auVar3._12_4_ * auVar14._12_4_ + fVar1;
+          (hit->m_normal).m_quad.m128_f32[0] = local_128.normal.v[0];
+          (hit->m_normal).m_quad.m128_f32[1] = local_128.normal.v[1];
+          (hit->m_normal).m_quad.m128_f32[2] = local_128.normal.v[2];
+          hit->m_fraction = local_128.fraction;
           goto LAB_141b8203d;
         }
       }
     }
   }
   else {
-    pcVar13 = CG_GetEntity(this->m_localClientNum,iVar18);
-    if (pcVar13 == (centity_t *)0x0) {
+    pose = CG_GetEntity(this->m_localClientNum,entityIndex);
+    if (pose == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsdetailtracemodifier.cpp"
                          ,0x227,ASSERT_TYPE_ASSERT,"(touch)","%s");
     }
-    pDVar9 = Com_GetClientDObj(iVar18,this->m_localClientNum);
-    while (pDVar9 != (DObj *)0x0) {
-      DObjLock(pDVar9);
-      pDVar14 = Com_GetClientDObj(iVar18,this->m_localClientNum);
-      if (pDVar9 == pDVar14) {
-        if (pDVar9 != (DObj *)0x0) {
-          pcVar15 = CG_GetLocalClientGlobals(this->m_localClientNum);
-          local_f8.v[0] = local_148.v[0] - (pcVar15->refdef).viewOffset.v[0];
-          local_f8.v[1] = local_148.v[1] - (pcVar15->refdef).viewOffset.v[1];
-          local_f8.v[2] = local_148.v[2] - (pcVar15->refdef).viewOffset.v[2];
-          local_108.v[0] = local_138.v[0] - (pcVar15->refdef).viewOffset.v[0];
-          local_108.v[1] = local_138.v[1] - (pcVar15->refdef).viewOffset.v[1];
-          local_108.v[2] = local_138.v[2] - (pcVar15->refdef).viewOffset.v[2];
-          DObjTracelinePartBits(pDVar9,&local_b8);
-          CG_Pose_CalcDObjPose(&pcVar13->pose,pDVar9,&local_b8);
-          iVar6 = DObjSkelAreBonesUpToDate(pDVar9,&local_b8);
+    pDVar8 = Com_GetClientDObj(entityIndex,this->m_localClientNum);
+    while (pDVar8 != (DObj *)0x0) {
+      DObjLock(pDVar8);
+      pDVar9 = Com_GetClientDObj(entityIndex,this->m_localClientNum);
+      if (pDVar8 == pDVar9) {
+        if (pDVar8 != (DObj *)0x0) {
+          pcVar10 = CG_GetLocalClientGlobals(this->m_localClientNum);
+          local_f8.v[0] = local_148.v[0] - (pcVar10->refdef).viewOffset.v[0];
+          local_f8.v[1] = local_148.v[1] - (pcVar10->refdef).viewOffset.v[1];
+          local_f8.v[2] = local_148.v[2] - (pcVar10->refdef).viewOffset.v[2];
+          local_108.v[0] = local_138.v[0] - (pcVar10->refdef).viewOffset.v[0];
+          local_108.v[1] = local_138.v[1] - (pcVar10->refdef).viewOffset.v[1];
+          local_108.v[2] = local_138.v[2] - (pcVar10->refdef).viewOffset.v[2];
+          DObjTracelinePartBits(pDVar8,&local_b8);
+          CG_Pose_CalcDObjPose(&pose->pose,pDVar8,&local_b8);
+          iVar6 = DObjSkelAreBonesUpToDate(pDVar8,&local_b8);
           if (iVar6 == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsdetailtracemodifier.cpp"
                                ,0x254,ASSERT_TYPE_ASSERT,
                                "(DObjSkelAreBonesUpToDate( obj, &partBits ))","%s");
           }
-          DObjUnlock(pDVar9);
+          DObjUnlock(pDVar8);
           local_160 = this;
-          local_158 = param_1;
-          local_150 = iVar18;
-          DObjTraceline(pDVar9,&local_f8,&local_108,this->m_priorityMap,&local_128,
+          local_158 = collector;
+          local_150 = entityIndex;
+          DObjTraceline(pDVar8,&local_f8,&local_108,this->m_priorityMap,&local_128,
                         ClientModifyHitForShield,&local_160);
           goto LAB_141b821bc;
         }
         break;
       }
-      DObjUnlock(pDVar9);
-      pDVar9 = pDVar14;
+      DObjUnlock(pDVar8);
+      pDVar8 = pDVar9;
     }
   }
-  (param_2->m_rayCastResult).m_value = 0;
-  param_2->m_fraction = 1.0;
+  (hit->m_rayCastResult).m_value = 0;
+  hit->m_fraction = 1.0;
 LAB_141b8203d:
-  AddDetailHitData(this,param_1,param_2,&local_128);
+  AddDetailHitData(this,collector,hit,&local_128);
   Profile_EndInternal((double *)0x0);
   return;
 }
@@ -1436,39 +1436,39 @@ LAB_141b8203d:
 
 void __thiscall
 HavokPhysicsHitCollector_DetailTraceModifier::AddDetailHitData
-          (HavokPhysicsHitCollector_DetailTraceModifier *this,HavokPhysicsHitCollector *param_1,
-          hknpCollisionResult *param_2,DObjTrace_s *param_3)
+          (HavokPhysicsHitCollector_DetailTraceModifier *this,HavokPhysicsHitCollector *collector,
+          hknpCollisionResult *hit,DObjTrace_s *objTrace)
 
 {
   int iVar1;
   longlong lVar2;
   bool bVar3;
-  hkMemoryAllocator *phVar4;
-  longlong lVar5;
-  uint uVar6;
+  hkMemoryAllocator *mem;
+  longlong lVar4;
+  uint uVar5;
   
-  bVar3 = HavokPhysicsHitCollector::WillBeIgnored(param_1,param_2);
+  bVar3 = HavokPhysicsHitCollector::WillBeIgnored(collector,hit);
   if (!bVar3) {
-    bVar3 = HavokPhysicsHitCollector::WillHitReplaceCurrentHit(param_1,param_2);
+    bVar3 = HavokPhysicsHitCollector::WillHitReplaceCurrentHit(collector,hit);
     if ((bVar3) && (iVar1 = *(int *)&(this->m_detailHitData).field_0x8, 0 < iVar1)) {
       *(int *)&(this->m_detailHitData).field_0x8 = iVar1 + -1;
     }
-    phVar4 = hkMemHeapAllocator();
-    uVar6 = *(uint *)&(this->m_detailHitData).field_0x8;
-    if (uVar6 == (*(uint *)&(this->m_detailHitData).field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar4,&this->m_detailHitData,0x14);
-      uVar6 = *(uint *)&(this->m_detailHitData).field_0x8;
+    mem = hkMemHeapAllocator();
+    uVar5 = *(uint *)&(this->m_detailHitData).field_0x8;
+    if (uVar5 == (*(uint *)&(this->m_detailHitData).field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(mem,&this->m_detailHitData,0x14);
+      uVar5 = *(uint *)&(this->m_detailHitData).field_0x8;
     }
     lVar2 = *(longlong *)&this->m_detailHitData;
-    lVar5 = (longlong)(int)uVar6;
-    *(uint *)&(this->m_detailHitData).field_0x8 = uVar6 + 1;
-    *(undefined1 *)(lVar2 + lVar5 * 0x14) = 0;
-    if ((param_3 != (DObjTrace_s *)0x0) && (param_3->fraction < 1.0)) {
-      *(undefined1 *)(lVar2 + lVar5 * 0x14) = 1;
-      *(int *)(lVar2 + 4 + lVar5 * 0x14) = param_3->surfaceflags;
-      *(ushort *)(lVar2 + 8 + lVar5 * 0x14) = param_3->modelIndex;
-      *(scr_string_t *)(lVar2 + 0xc + lVar5 * 0x14) = param_3->partName;
-      *(ushort *)(lVar2 + 0x10 + lVar5 * 0x14) = param_3->partGroup;
+    lVar4 = (longlong)(int)uVar5;
+    *(uint *)&(this->m_detailHitData).field_0x8 = uVar5 + 1;
+    *(undefined1 *)(lVar2 + lVar4 * 0x14) = 0;
+    if ((objTrace != (DObjTrace_s *)0x0) && (objTrace->fraction < 1.0)) {
+      *(undefined1 *)(lVar2 + lVar4 * 0x14) = 1;
+      *(int *)(lVar2 + 4 + lVar4 * 0x14) = objTrace->surfaceflags;
+      *(ushort *)(lVar2 + 8 + lVar4 * 0x14) = objTrace->modelIndex;
+      *(scr_string_t *)(lVar2 + 0xc + lVar4 * 0x14) = objTrace->partName;
+      *(ushort *)(lVar2 + 0x10 + lVar4 * 0x14) = objTrace->partGroup;
     }
   }
   return;

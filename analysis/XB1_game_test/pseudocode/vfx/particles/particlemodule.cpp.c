@@ -16,19 +16,19 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1427BF3D0  GetModuleTypeFlags  (vfx/particles/particlemodule.cpp:203)
 
-uint __cdecl ParticleModule::GetModuleTypeFlags(uint param_1)
+uint __cdecl ParticleModule::GetModuleTypeFlags(uint moduleType)
 
 {
-  return s_particleModuleTypeFlagsData[param_1];
+  return s_particleModuleTypeFlagsData[moduleType];
 }
 
 
 // 1427BF1C0  GetDataFlags  (vfx/particles/particlemodule.cpp:281)
 
-ParticleDataFlags __cdecl ParticleModule::GetDataFlags(uint param_1)
+ParticleDataFlags __cdecl ParticleModule::GetDataFlags(uint moduleType)
 
 {
-  return s_particleModuleDataFlags[param_1];
+  return s_particleModuleDataFlags[moduleType];
 }
 
 
@@ -73,14 +73,14 @@ ParticleModuleUpdateData * __cdecl ParticleModule::GetUpdateData(void)
 
 /* WARNING: Enum "ParticleModuleType": Some values do not have unique names */
 
-ParticleModuleType __cdecl ParticleModule::GetBeginIndex(ParticleModuleGroup param_1)
+ParticleModuleType __cdecl ParticleModule::GetBeginIndex(ParticleModuleGroup group)
 
 {
-  if (param_1 == PARTICLE_MODULE_GROUP_INIT) {
+  if (group == PARTICLE_MODULE_GROUP_INIT) {
     return PARTICLE_MODULE_INIT_ATLAS;
   }
-  if (param_1 != PARTICLE_MODULE_GROUP_UPDATE) {
-    if (param_1 != PARTICLE_MODULE_GROUP_TEST) {
+  if (group != PARTICLE_MODULE_GROUP_UPDATE) {
+    if (group != PARTICLE_MODULE_GROUP_TEST) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemodule.cpp",
                          0x14b,ASSERT_TYPE_ASSERT,"","Invalid particle module group");
@@ -95,14 +95,14 @@ ParticleModuleType __cdecl ParticleModule::GetBeginIndex(ParticleModuleGroup par
 
 /* WARNING: Enum "ParticleModuleType": Some values do not have unique names */
 
-ParticleModuleType __cdecl ParticleModule::GetEndIndex(ParticleModuleGroup param_1)
+ParticleModuleType __cdecl ParticleModule::GetEndIndex(ParticleModuleGroup group)
 
 {
-  if (param_1 == PARTICLE_MODULE_GROUP_INIT) {
+  if (group == PARTICLE_MODULE_GROUP_INIT) {
     return PARTICLE_MODULE_INIT_DISMEMBER;
   }
-  if (param_1 != PARTICLE_MODULE_GROUP_UPDATE) {
-    if (param_1 != PARTICLE_MODULE_GROUP_TEST) {
+  if (group != PARTICLE_MODULE_GROUP_UPDATE) {
+    if (group != PARTICLE_MODULE_GROUP_TEST) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemodule.cpp",
                          0x15f,ASSERT_TYPE_ASSERT,"","Invalid particle module group");
@@ -132,12 +132,13 @@ ParticleModuleType __cdecl ParticleModule::GetEndIndex(ParticleModuleGroup param
 
 ParticleModuleColorGraph * __cdecl
 ParticleModule::FindModule<ParticleModuleColorGraph>
-          (ParticleModuleGroupDef *param_1,ParticleModuleType param_2,uint param_3)
+          (ParticleModuleGroupDef *moduleGroupDefs,ParticleModuleType moduleType,uint moduleHasFlags
+          )
 
 {
   ParticleModuleDef *pPVar1;
   
-  pPVar1 = FindModuleDef(param_1,param_2,param_3);
+  pPVar1 = FindModuleDef(moduleGroupDefs,moduleType,moduleHasFlags);
   if (pPVar1 != (ParticleModuleDef *)0x0) {
     return (ParticleModuleColorGraph *)&pPVar1->moduleData;
   }
@@ -164,12 +165,13 @@ ParticleModule::FindModule<ParticleModuleColorGraph>
 
 ParticleModuleColorLerp * __cdecl
 ParticleModule::FindModule<ParticleModuleColorLerp>
-          (ParticleModuleGroupDef *param_1,ParticleModuleType param_2,uint param_3)
+          (ParticleModuleGroupDef *moduleGroupDefs,ParticleModuleType moduleType,uint moduleHasFlags
+          )
 
 {
   ParticleModuleDef *pPVar1;
   
-  pPVar1 = FindModuleDef(param_1,param_2,param_3);
+  pPVar1 = FindModuleDef(moduleGroupDefs,moduleType,moduleHasFlags);
   if (pPVar1 != (ParticleModuleDef *)0x0) {
     return (ParticleModuleColorLerp *)&pPVar1->moduleData;
   }
@@ -196,12 +198,13 @@ ParticleModule::FindModule<ParticleModuleColorLerp>
 
 ParticleModuleEmissionGraph * __cdecl
 ParticleModule::FindModule<ParticleModuleEmissionGraph>
-          (ParticleModuleGroupDef *param_1,ParticleModuleType param_2,uint param_3)
+          (ParticleModuleGroupDef *moduleGroupDefs,ParticleModuleType moduleType,uint moduleHasFlags
+          )
 
 {
   ParticleModuleDef *pPVar1;
   
-  pPVar1 = FindModuleDef(param_1,param_2,param_3);
+  pPVar1 = FindModuleDef(moduleGroupDefs,moduleType,moduleHasFlags);
   if (pPVar1 != (ParticleModuleDef *)0x0) {
     return (ParticleModuleEmissionGraph *)&pPVar1->moduleData;
   }
@@ -228,12 +231,13 @@ ParticleModule::FindModule<ParticleModuleEmissionGraph>
 
 ParticleModuleEmissiveGraph * __cdecl
 ParticleModule::FindModule<ParticleModuleEmissiveGraph>
-          (ParticleModuleGroupDef *param_1,ParticleModuleType param_2,uint param_3)
+          (ParticleModuleGroupDef *moduleGroupDefs,ParticleModuleType moduleType,uint moduleHasFlags
+          )
 
 {
   ParticleModuleDef *pPVar1;
   
-  pPVar1 = FindModuleDef(param_1,param_2,param_3);
+  pPVar1 = FindModuleDef(moduleGroupDefs,moduleType,moduleHasFlags);
   if (pPVar1 != (ParticleModuleDef *)0x0) {
     return (ParticleModuleEmissiveGraph *)&pPVar1->moduleData;
   }
@@ -260,12 +264,13 @@ ParticleModule::FindModule<ParticleModuleEmissiveGraph>
 
 ParticleModuleForce * __cdecl
 ParticleModule::FindModule<ParticleModuleForce>
-          (ParticleModuleGroupDef *param_1,ParticleModuleType param_2,uint param_3)
+          (ParticleModuleGroupDef *moduleGroupDefs,ParticleModuleType moduleType,uint moduleHasFlags
+          )
 
 {
   ParticleModuleDef *pPVar1;
   
-  pPVar1 = FindModuleDef(param_1,param_2,param_3);
+  pPVar1 = FindModuleDef(moduleGroupDefs,moduleType,moduleHasFlags);
   if (pPVar1 != (ParticleModuleDef *)0x0) {
     return (ParticleModuleForce *)&pPVar1->moduleData;
   }
@@ -292,12 +297,13 @@ ParticleModule::FindModule<ParticleModuleForce>
 
 ParticleModuleInitSpawn * __cdecl
 ParticleModule::FindModule<ParticleModuleInitSpawn>
-          (ParticleModuleGroupDef *param_1,ParticleModuleType param_2,uint param_3)
+          (ParticleModuleGroupDef *moduleGroupDefs,ParticleModuleType moduleType,uint moduleHasFlags
+          )
 
 {
   ParticleModuleDef *pPVar1;
   
-  pPVar1 = FindModuleDef(param_1,param_2,param_3);
+  pPVar1 = FindModuleDef(moduleGroupDefs,moduleType,moduleHasFlags);
   if (pPVar1 != (ParticleModuleDef *)0x0) {
     return (ParticleModuleInitSpawn *)&pPVar1->moduleData;
   }
@@ -324,12 +330,13 @@ ParticleModule::FindModule<ParticleModuleInitSpawn>
 
 ParticleModuleIntensityGraph * __cdecl
 ParticleModule::FindModule<ParticleModuleIntensityGraph>
-          (ParticleModuleGroupDef *param_1,ParticleModuleType param_2,uint param_3)
+          (ParticleModuleGroupDef *moduleGroupDefs,ParticleModuleType moduleType,uint moduleHasFlags
+          )
 
 {
   ParticleModuleDef *pPVar1;
   
-  pPVar1 = FindModuleDef(param_1,param_2,param_3);
+  pPVar1 = FindModuleDef(moduleGroupDefs,moduleType,moduleHasFlags);
   if (pPVar1 != (ParticleModuleDef *)0x0) {
     return (ParticleModuleIntensityGraph *)&pPVar1->moduleData;
   }
@@ -356,12 +363,13 @@ ParticleModule::FindModule<ParticleModuleIntensityGraph>
 
 ParticleModulePositionGraph * __cdecl
 ParticleModule::FindModule<ParticleModulePositionGraph>
-          (ParticleModuleGroupDef *param_1,ParticleModuleType param_2,uint param_3)
+          (ParticleModuleGroupDef *moduleGroupDefs,ParticleModuleType moduleType,uint moduleHasFlags
+          )
 
 {
   ParticleModuleDef *pPVar1;
   
-  pPVar1 = FindModuleDef(param_1,param_2,param_3);
+  pPVar1 = FindModuleDef(moduleGroupDefs,moduleType,moduleHasFlags);
   if (pPVar1 != (ParticleModuleDef *)0x0) {
     return (ParticleModulePositionGraph *)&pPVar1->moduleData;
   }
@@ -388,12 +396,13 @@ ParticleModule::FindModule<ParticleModulePositionGraph>
 
 ParticleModuleShaderGraph * __cdecl
 ParticleModule::FindModule<ParticleModuleShaderGraph>
-          (ParticleModuleGroupDef *param_1,ParticleModuleType param_2,uint param_3)
+          (ParticleModuleGroupDef *moduleGroupDefs,ParticleModuleType moduleType,uint moduleHasFlags
+          )
 
 {
   ParticleModuleDef *pPVar1;
   
-  pPVar1 = FindModuleDef(param_1,param_2,param_3);
+  pPVar1 = FindModuleDef(moduleGroupDefs,moduleType,moduleHasFlags);
   if (pPVar1 != (ParticleModuleDef *)0x0) {
     return (ParticleModuleShaderGraph *)&pPVar1->moduleData;
   }
@@ -420,12 +429,13 @@ ParticleModule::FindModule<ParticleModuleShaderGraph>
 
 ParticleModuleSizeGraph * __cdecl
 ParticleModule::FindModule<ParticleModuleSizeGraph>
-          (ParticleModuleGroupDef *param_1,ParticleModuleType param_2,uint param_3)
+          (ParticleModuleGroupDef *moduleGroupDefs,ParticleModuleType moduleType,uint moduleHasFlags
+          )
 
 {
   ParticleModuleDef *pPVar1;
   
-  pPVar1 = FindModuleDef(param_1,param_2,param_3);
+  pPVar1 = FindModuleDef(moduleGroupDefs,moduleType,moduleHasFlags);
   if (pPVar1 != (ParticleModuleDef *)0x0) {
     return (ParticleModuleSizeGraph *)&pPVar1->moduleData;
   }
@@ -452,12 +462,13 @@ ParticleModule::FindModule<ParticleModuleSizeGraph>
 
 ParticleModuleSizeLerp * __cdecl
 ParticleModule::FindModule<ParticleModuleSizeLerp>
-          (ParticleModuleGroupDef *param_1,ParticleModuleType param_2,uint param_3)
+          (ParticleModuleGroupDef *moduleGroupDefs,ParticleModuleType moduleType,uint moduleHasFlags
+          )
 
 {
   ParticleModuleDef *pPVar1;
   
-  pPVar1 = FindModuleDef(param_1,param_2,param_3);
+  pPVar1 = FindModuleDef(moduleGroupDefs,moduleType,moduleHasFlags);
   if (pPVar1 != (ParticleModuleDef *)0x0) {
     return (ParticleModuleSizeLerp *)&pPVar1->moduleData;
   }
@@ -484,12 +495,13 @@ ParticleModule::FindModule<ParticleModuleSizeLerp>
 
 ParticleModuleTemperatureGraph * __cdecl
 ParticleModule::FindModule<ParticleModuleTemperatureGraph>
-          (ParticleModuleGroupDef *param_1,ParticleModuleType param_2,uint param_3)
+          (ParticleModuleGroupDef *moduleGroupDefs,ParticleModuleType moduleType,uint moduleHasFlags
+          )
 
 {
   ParticleModuleDef *pPVar1;
   
-  pPVar1 = FindModuleDef(param_1,param_2,param_3);
+  pPVar1 = FindModuleDef(moduleGroupDefs,moduleType,moduleHasFlags);
   if (pPVar1 != (ParticleModuleDef *)0x0) {
     return (ParticleModuleTemperatureGraph *)&pPVar1->moduleData;
   }
@@ -516,12 +528,13 @@ ParticleModule::FindModule<ParticleModuleTemperatureGraph>
 
 ParticleModuleVectorFieldGraph * __cdecl
 ParticleModule::FindModule<ParticleModuleVectorFieldGraph>
-          (ParticleModuleGroupDef *param_1,ParticleModuleType param_2,uint param_3)
+          (ParticleModuleGroupDef *moduleGroupDefs,ParticleModuleType moduleType,uint moduleHasFlags
+          )
 
 {
   ParticleModuleDef *pPVar1;
   
-  pPVar1 = FindModuleDef(param_1,param_2,param_3);
+  pPVar1 = FindModuleDef(moduleGroupDefs,moduleType,moduleHasFlags);
   if (pPVar1 != (ParticleModuleDef *)0x0) {
     return (ParticleModuleVectorFieldGraph *)&pPVar1->moduleData;
   }
@@ -548,12 +561,13 @@ ParticleModule::FindModule<ParticleModuleVectorFieldGraph>
 
 ParticleModuleVelocityGraph * __cdecl
 ParticleModule::FindModule<ParticleModuleVelocityGraph>
-          (ParticleModuleGroupDef *param_1,ParticleModuleType param_2,uint param_3)
+          (ParticleModuleGroupDef *moduleGroupDefs,ParticleModuleType moduleType,uint moduleHasFlags
+          )
 
 {
   ParticleModuleDef *pPVar1;
   
-  pPVar1 = FindModuleDef(param_1,param_2,param_3);
+  pPVar1 = FindModuleDef(moduleGroupDefs,moduleType,moduleHasFlags);
   if (pPVar1 != (ParticleModuleDef *)0x0) {
     return (ParticleModuleVelocityGraph *)&pPVar1->moduleData;
   }
@@ -580,40 +594,41 @@ ParticleModule::FindModule<ParticleModuleVelocityGraph>
 
 ParticleModuleDef * __cdecl
 ParticleModule::FindModuleDef
-          (ParticleModuleGroupDef *param_1,ParticleModuleType param_2,uint param_3)
+          (ParticleModuleGroupDef *moduleGroupDefs,ParticleModuleType moduleType,uint moduleHasFlags
+          )
 
 {
   uint uVar1;
   ParticleModuleDef *pPVar2;
   uint uVar3;
   
-  if (param_1 == (ParticleModuleGroupDef *)0x0) {
+  if (moduleGroupDefs == (ParticleModuleGroupDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemodule.cpp",
                        0x172,ASSERT_TYPE_ASSERT,"(moduleGroupDefs)","%s");
   }
-  if ((short)param_2 < 0x37) {
-    if (0x20 < (short)param_2) {
-      param_1 = param_1 + 1;
+  if ((short)moduleType < 0x37) {
+    if (0x20 < (short)moduleType) {
+      moduleGroupDefs = moduleGroupDefs + 1;
     }
   }
   else {
-    param_1 = param_1 + 2;
+    moduleGroupDefs = moduleGroupDefs + 2;
   }
-  if (param_1 != (ParticleModuleGroupDef *)0x0) {
+  if (moduleGroupDefs != (ParticleModuleGroupDef *)0x0) {
     uVar3 = 0;
-    pPVar2 = param_1->moduleDefs;
-    if (param_1->numModules != 0) {
+    pPVar2 = moduleGroupDefs->moduleDefs;
+    if (moduleGroupDefs->numModules != 0) {
       do {
         uVar1 = (pPVar2->moduleData).moduleBase.m_flags;
         if (((uVar1 & 1) == 0) &&
-           (((param_3 == 0xffffffff || ((param_3 & uVar1) != 0)) && (pPVar2->moduleType == param_2))
-           )) {
+           (((moduleHasFlags == 0xffffffff || ((moduleHasFlags & uVar1) != 0)) &&
+            (pPVar2->moduleType == moduleType)))) {
           return pPVar2;
         }
         uVar3 = uVar3 + 1;
         pPVar2 = pPVar2 + 1;
-      } while (uVar3 < (uint)param_1->numModules);
+      } while (uVar3 < (uint)moduleGroupDefs->numModules);
     }
     return (ParticleModuleDef *)0x0;
   }
@@ -688,11 +703,11 @@ ParticleCurveDef * __thiscall ParticleModule::GetModuleCurveList(ParticleModule 
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-ParticleModule * __cdecl ParticleModule::ConvertFromModuleDef(ParticleModuleDef *param_1)
+ParticleModule * __cdecl ParticleModule::ConvertFromModuleDef(ParticleModuleDef *pModuleDef)
 
 {
-  if (param_1 != (ParticleModuleDef *)0x0) {
-    switch(param_1->moduleType) {
+  if (pModuleDef != (ParticleModuleDef *)0x0) {
+    switch(pModuleDef->moduleType) {
     case PARTICLE_MODULE_INIT_ATLAS:
     case PARTICLE_MODULE_INIT_ATTRIBUTES:
     case PARTICLE_MODULE_INIT_BEAM:
@@ -755,7 +770,7 @@ ParticleModule * __cdecl ParticleModule::ConvertFromModuleDef(ParticleModuleDef 
     case PARTICLE_MODULE_TEST_IMPACT:
     case PARTICLE_MODULE_TEST_POS:
     case PARTICLE_MODULE_TEST_END:
-      return (ParticleModule *)&param_1->moduleData;
+      return (ParticleModule *)&pModuleDef->moduleData;
     default:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemodule.cpp",
@@ -792,38 +807,38 @@ ParticleModule * __cdecl ParticleModule::ConvertFromModuleDef(ParticleModuleDef 
 
 void __cdecl
 ParticleModule::ParseToModuleDef
-          (ParticleSystemDef *param_1,ParticleEmitterDef *param_2,ParticleStateDef *param_3,
-          ParticleModuleDef *param_4,char *param_5)
+          (ParticleSystemDef *pParticleSystemDef,ParticleEmitterDef *pParticleEmitterDef,
+          ParticleStateDef *pParticleStateDef,ParticleModuleDef *pModuleDef,char *pData)
 
 {
-  if (param_1 == (ParticleSystemDef *)0x0) {
+  if (pParticleSystemDef == (ParticleSystemDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemodule.cpp",
                        0x290,ASSERT_TYPE_ASSERT,"(pParticleSystemDef)","%s");
   }
-  if (param_2 == (ParticleEmitterDef *)0x0) {
+  if (pParticleEmitterDef == (ParticleEmitterDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemodule.cpp",
                        0x291,ASSERT_TYPE_ASSERT,"(pParticleEmitterDef)","%s");
   }
-  if (param_3 == (ParticleStateDef *)0x0) {
+  if (pParticleStateDef == (ParticleStateDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemodule.cpp",
                        0x292,ASSERT_TYPE_ASSERT,"(pParticleStateDef)","%s");
   }
-  if (param_4 == (ParticleModuleDef *)0x0) {
+  if (pModuleDef == (ParticleModuleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemodule.cpp",
                        0x293,ASSERT_TYPE_ASSERT,"(pModuleDef)","%s");
   }
-  if (param_5 == (char *)0x0) {
+  if (pData == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\vfx\\particles\\particlemodule.cpp",
                        0x294,ASSERT_TYPE_ASSERT,"(pData)","%s");
   }
-  (*s_particleModuleUpdateData[(short)param_4->moduleType].parseFunc)
-            (param_1,param_2,param_3,param_5,(uchar **)0x0,(ParticleModule *)&param_4->moduleData,
-             false);
+  (*s_particleModuleUpdateData[(short)pModuleDef->moduleType].parseFunc)
+            (pParticleSystemDef,pParticleEmitterDef,pParticleStateDef,pData,(uchar **)0x0,
+             (ParticleModule *)&pModuleDef->moduleData,false);
   return;
 }
 

@@ -80,10 +80,10 @@ int __cdecl LiveRegionInfo_NeedsRegionSync(void)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveRegionInfo_Init(bool param_1)
+void __cdecl LiveRegionInfo_Init(bool forceRetry)
 
 {
-  if ((s_dmlState != DML_STATE_COMPLETE) || (param_1)) {
+  if ((s_dmlState != DML_STATE_COMPLETE) || (forceRetry)) {
     s_dmlState = DML_STATE_IDLE;
     dwClearTask(&s_task);
     s_task.active = false;
@@ -123,7 +123,7 @@ void __cdecl LiveRegionInfo_RegisterDvars(void)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LiveRegionInfo_Pump(int param_1)
+void __cdecl LiveRegionInfo_Pump(int controller)
 
 {
   byte bVar1;
@@ -286,10 +286,10 @@ LAB_1419a6f4c:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl dwReportIP(overlappedTask *param_1)
+int __cdecl dwReportIP(overlappedTask *task)
 
 {
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwregioninfo.cpp",0x140,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
@@ -305,7 +305,7 @@ int __cdecl dwReportIP(overlappedTask *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl dwRetrieveRegion(overlappedTask *param_1)
+int __cdecl dwRetrieveRegion(overlappedTask *task)
 
 {
   int *piVar1;
@@ -313,70 +313,70 @@ int __cdecl dwRetrieveRegion(overlappedTask *param_1)
   longlong lVar3;
   bool bVar4;
   CLIENT_MANAGER_MODE CVar5;
-  int iVar6;
-  DWOnlineStatus DVar7;
-  int iVar8;
-  DWServicesAccess *pDVar9;
+  int controllerIndex;
+  DWOnlineStatus DVar6;
+  int iVar7;
+  DWServicesAccess *pDVar8;
   DWDML *this;
-  bdReference<bdRemoteTask> bVar10;
-  bdRemoteTask *pbVar11;
-  int iVar12;
+  bdReference<bdRemoteTask> bVar9;
+  bdRemoteTask *pbVar10;
+  int iVar11;
   bdReference<bdRemoteTask> local_res8;
   undefined8 *local_res10;
-  int iVar13;
+  int iVar12;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwregioninfo.cpp",0x149,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
+  iVar11 = 0;
   iVar12 = 0;
-  iVar13 = 0;
-  pbVar11 = (bdRemoteTask *)0x0;
+  pbVar10 = (bdRemoteTask *)0x0;
   local_res8.m_ptr = (bdRemoteTask *)0x0;
   CVar5 = CL_Mgr_GetMode();
   if (CVar5 == CLIENT_MANAGER_MODE_NO_CLIENTS) {
-    iVar6 = CL_Mgr_GetNthController_Safe(CLIENT_MANAGER_CONTROLLER_FIRST_ACTIVE);
+    controllerIndex = CL_Mgr_GetNthController_Safe(CLIENT_MANAGER_CONTROLLER_FIRST_ACTIVE);
   }
   else {
-    iVar6 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+    controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
   }
-  DVar7 = dwGetLogOnStatus(iVar6);
-  bVar10.m_ptr = (bdRemoteTask *)0x0;
-  if (DVar7 == DW_LIVE_CONNECTED) {
-    iVar8 = Sys_Milliseconds();
-    bVar10.m_ptr = pbVar11;
-    if (((retry_time <= iVar8) && (retry_count < 0xea61)) &&
-       (iVar12 = iVar13, param_1 != (overlappedTask *)0x0)) {
-      pDVar9 = DWServicesAccess::GetInstance();
-      bVar4 = DWServicesAccess::isReady(pDVar9,iVar6);
+  DVar6 = dwGetLogOnStatus(controllerIndex);
+  bVar9.m_ptr = (bdRemoteTask *)0x0;
+  if (DVar6 == DW_LIVE_CONNECTED) {
+    iVar7 = Sys_Milliseconds();
+    bVar9.m_ptr = pbVar10;
+    if (((retry_time <= iVar7) && (retry_count < 0xea61)) &&
+       (iVar11 = iVar12, task != (overlappedTask *)0x0)) {
+      pDVar8 = DWServicesAccess::GetInstance();
+      bVar4 = DWServicesAccess::isReady(pDVar8,controllerIndex);
       if (bVar4) {
-        param_1->controllerIndex = (uchar)iVar6;
-        pDVar9 = DWServicesAccess::GetInstance();
-        this = DWServicesAccess::GetDML(pDVar9,iVar6);
-        bVar10 = DWDML::getUserData(this,(bdDMLInfo *)&local_res10);
-        bdReference<bdRemoteTask>::operator=(&local_res8,(bdReference<bdRemoteTask> *)bVar10.m_ptr);
+        task->controllerIndex = (uchar)controllerIndex;
+        pDVar8 = DWServicesAccess::GetInstance();
+        this = DWServicesAccess::GetDML(pDVar8,controllerIndex);
+        bVar9 = DWDML::getUserData(this,(bdDMLInfo *)&local_res10);
+        bdReference<bdRemoteTask>::operator=(&local_res8,(bdReference<bdRemoteTask> *)bVar9.m_ptr);
         if (local_res10 != (undefined8 *)0x0) {
           LOCK();
           piVar1 = (int *)(local_res10 + 1);
-          iVar13 = *piVar1;
+          iVar12 = *piVar1;
           *piVar1 = *piVar1 + -1;
           UNLOCK();
-          if ((iVar13 == 1) && (local_res10 != (undefined8 *)0x0)) {
+          if ((iVar12 == 1) && (local_res10 != (undefined8 *)0x0)) {
             (**(code **)*local_res10)(local_res10,1);
           }
         }
-        bVar10.m_ptr = local_res8.m_ptr;
+        bVar9.m_ptr = local_res8.m_ptr;
         if (local_res8.m_ptr != (bdRemoteTask *)0x0) {
-          bdReference<bdRemoteTask>::operator=(&(param_1->u).remoteTask,&local_res8);
-          iVar12 = 1;
+          bdReference<bdRemoteTask>::operator=(&(task->u).remoteTask,&local_res8);
+          iVar11 = 1;
         }
       }
     }
   }
-  if (bVar10.m_ptr != (bdRemoteTask *)0x0) {
+  if (bVar9.m_ptr != (bdRemoteTask *)0x0) {
     LOCK();
-    plVar2 = &(bVar10.m_ptr)->_padding_;
+    plVar2 = &(bVar9.m_ptr)->_padding_;
     lVar3 = *plVar2;
     *(int *)plVar2 = (int)*plVar2 + -1;
     UNLOCK();
@@ -384,7 +384,7 @@ int __cdecl dwRetrieveRegion(overlappedTask *param_1)
       (**(code **)(local_res8.m_ptr)->_padding_)(local_res8.m_ptr,1);
     }
   }
-  return iVar12;
+  return iVar11;
 }
 
 
@@ -392,38 +392,38 @@ int __cdecl dwRetrieveRegion(overlappedTask *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl dwReportIPComplete(overlappedTask *param_1)
+taskCompleteResults __cdecl dwReportIPComplete(overlappedTask *task)
 
 {
   bool bVar1;
   DWOnlineStatus DVar2;
-  bdStatus bVar3;
-  bdLobbyErrorCode bVar4;
-  taskCompleteResults tVar5;
+  bdStatus taskStatus;
+  bdLobbyErrorCode errorCode;
+  taskCompleteResults tVar3;
   DWServicesAccess *this;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwregioninfo.cpp",0x182,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  DVar2 = dwGetLogOnStatus((uint)param_1->controllerIndex);
+  DVar2 = dwGetLogOnStatus((uint)task->controllerIndex);
   if (DVar2 == DW_LIVE_CONNECTED) {
-    if ((param_1->u).remoteTask.m_ptr != (bdRemoteTask *)0x0) {
+    if ((task->u).remoteTask.m_ptr != (bdRemoteTask *)0x0) {
       this = DWServicesAccess::GetInstance();
-      bVar1 = DWServicesAccess::isReady(this,(uint)param_1->controllerIndex);
+      bVar1 = DWServicesAccess::isReady(this,(uint)task->controllerIndex);
       if (bVar1) {
-        bVar3 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-        bVar4 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-        if ((bVar3 == BD_DONE) && (bVar4 != BD_NO_ERROR)) {
-          dwRegionHandleTaskError(param_1,bVar4);
+        taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+        errorCode = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+        if ((taskStatus == BD_DONE) && (errorCode != BD_NO_ERROR)) {
+          dwRegionHandleTaskError(task,errorCode);
         }
-        tVar5 = dwTaskStatusConvert(bVar3,bVar4);
-        return tVar5;
+        tVar3 = dwTaskStatusConvert(taskStatus,errorCode);
+        return tVar3;
       }
     }
     Com_Printf(0x20019,"Failed to report IP\n");
-    dwRegionHandleTaskError(param_1,BD_HANDLE_TASK_FAILED);
+    dwRegionHandleTaskError(task,BD_HANDLE_TASK_FAILED);
   }
   return TASK_ERROR;
 }
@@ -433,38 +433,38 @@ taskCompleteResults __cdecl dwReportIPComplete(overlappedTask *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl dwRetrieveRegionComplete(overlappedTask *param_1)
+taskCompleteResults __cdecl dwRetrieveRegionComplete(overlappedTask *task)
 
 {
   bool bVar1;
   DWOnlineStatus DVar2;
-  bdStatus bVar3;
-  bdLobbyErrorCode bVar4;
-  taskCompleteResults tVar5;
+  bdStatus taskStatus;
+  bdLobbyErrorCode errorCode;
+  taskCompleteResults tVar3;
   DWServicesAccess *this;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwregioninfo.cpp",0x1a3,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  DVar2 = dwGetLogOnStatus((uint)param_1->controllerIndex);
+  DVar2 = dwGetLogOnStatus((uint)task->controllerIndex);
   if (DVar2 == DW_LIVE_CONNECTED) {
-    if ((param_1->u).remoteTask.m_ptr != (bdRemoteTask *)0x0) {
+    if ((task->u).remoteTask.m_ptr != (bdRemoteTask *)0x0) {
       this = DWServicesAccess::GetInstance();
-      bVar1 = DWServicesAccess::isReady(this,(uint)param_1->controllerIndex);
+      bVar1 = DWServicesAccess::isReady(this,(uint)task->controllerIndex);
       if (bVar1) {
-        bVar3 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-        bVar4 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-        if ((bVar3 == BD_DONE) && (bVar4 != BD_NO_ERROR)) {
-          dwRegionHandleTaskError(param_1,bVar4);
+        taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+        errorCode = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+        if ((taskStatus == BD_DONE) && (errorCode != BD_NO_ERROR)) {
+          dwRegionHandleTaskError(task,errorCode);
         }
-        tVar5 = dwTaskStatusConvert(bVar3,bVar4);
-        return tVar5;
+        tVar3 = dwTaskStatusConvert(taskStatus,errorCode);
+        return tVar3;
       }
     }
     Com_Printf(0x20019,"Failed to report IP\n");
-    dwRegionHandleTaskError(param_1,BD_HANDLE_TASK_FAILED);
+    dwRegionHandleTaskError(task,BD_HANDLE_TASK_FAILED);
   }
   return TASK_ERROR;
 }
@@ -483,7 +483,7 @@ char * __cdecl LiveRegionInfo_GetCountryCodeString(void)
 // global s_dmlState 1509e4158 HighGlobal DmlState (4)
 // global s_regionInfo 1509e4021 HighGlobal char (1)
 
-int __cdecl LiveRegionInfo_GetCountryCode(uint *param_1)
+int __cdecl LiveRegionInfo_GetCountryCode(uint *countryCode)
 
 {
   char *pcVar1;
@@ -493,13 +493,13 @@ int __cdecl LiveRegionInfo_GetCountryCode(uint *param_1)
   longlong lVar5;
   bool bVar6;
   
-  if (param_1 == (uint *)0x0) {
+  if (countryCode == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwregioninfo.cpp",0x1c9,
                        ASSERT_TYPE_ASSERT,"(countryCode)","%s");
   }
   bVar6 = s_dmlState == DML_STATE_COMPLETE;
-  *param_1 = 0x5355;
+  *countryCode = 0x5355;
   if (bVar6) {
     lVar3 = 0;
     lVar5 = 0x7fffffff;
@@ -512,7 +512,7 @@ int __cdecl LiveRegionInfo_GetCountryCode(uint *param_1)
       }
       if (*pcVar1 != *pcVar2) {
         uVar4 = s_regionInfo.m_countryCode[1] * 0x100 + (int)s_regionInfo.m_countryCode[0];
-        *param_1 = uVar4;
+        *countryCode = uVar4;
         if (uVar4 < 0x10000) {
           return 1;
         }
@@ -531,27 +531,27 @@ int __cdecl LiveRegionInfo_GetCountryCode(uint *param_1)
 // global s_dmlState 1509e4158 HighGlobal DmlState (4)
 // global s_regionInfo 1509e4130 HighGlobal float (4)
 
-int __cdecl LiveRegionInfo_GetLatLong(float *param_1,float *param_2)
+int __cdecl LiveRegionInfo_GetLatLong(float *lat,float *lon)
 
 {
   bool bVar1;
   
-  if (param_1 == (float *)0x0) {
+  if (lat == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwregioninfo.cpp",0x1df,
                        ASSERT_TYPE_ASSERT,"(lat)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (lon == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwregioninfo.cpp",0x1e0,
                        ASSERT_TYPE_ASSERT,"(lon)","%s");
   }
   bVar1 = s_dmlState == DML_STATE_COMPLETE;
-  *param_1 = 0.0;
-  *param_2 = 0.0;
+  *lat = 0.0;
+  *lon = 0.0;
   if (bVar1) {
-    *param_1 = s_regionInfo.m_latitude;
-    *param_2 = s_regionInfo.m_longitude;
+    *lat = s_regionInfo.m_latitude;
+    *lon = s_regionInfo.m_longitude;
   }
   return (uint)bVar1;
 }
@@ -561,28 +561,28 @@ int __cdecl LiveRegionInfo_GetLatLong(float *param_1,float *param_2)
 // global s_dmlState 1509e4158 HighGlobal DmlState (4)
 // global s_regionInfo 1509e4130 HighGlobal float (4)
 
-int __cdecl LiveRegionInfo_GetCartesian2DLatLong(float *param_1,float *param_2)
+int __cdecl LiveRegionInfo_GetCartesian2DLatLong(float *lat,float *lon)
 
 {
   bool bVar1;
   
-  if (param_1 == (float *)0x0) {
+  if (lat == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwregioninfo.cpp",0x1f0,
                        ASSERT_TYPE_ASSERT,"(lat)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (lon == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwregioninfo.cpp",0x1f1,
                        ASSERT_TYPE_ASSERT,"(lon)","%s");
   }
   bVar1 = s_dmlState == DML_STATE_COMPLETE;
-  *param_1 = 0.0;
-  *param_2 = 0.0;
+  *lat = 0.0;
+  *lon = 0.0;
   if (bVar1) {
-    *param_1 = s_regionInfo.m_latitude;
-    *param_2 = s_regionInfo.m_longitude;
-    bdDMLInfo::get2DCartesianLocation(&s_regionInfo,param_1,param_2,45.0);
+    *lat = s_regionInfo.m_latitude;
+    *lon = s_regionInfo.m_longitude;
+    bdDMLInfo::get2DCartesianLocation(&s_regionInfo,lat,lon,45.0);
   }
   return (uint)bVar1;
 }
@@ -592,22 +592,22 @@ int __cdecl LiveRegionInfo_GetCartesian2DLatLong(float *param_1,float *param_2)
 // global s_dmlState 1509e4158 HighGlobal DmlState (4)
 // global s_regionInfo 1509e4138 HighGlobal uint (4)
 
-int __cdecl LiveRegionInfo_GetASN(uint *param_1)
+int __cdecl LiveRegionInfo_GetASN(uint *asn)
 
 {
   bool bVar1;
   
-  if (param_1 == (uint *)0x0) {
+  if (asn == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwregioninfo.cpp",0x204,
                        ASSERT_TYPE_ASSERT,"(asn)","%s");
   }
   bVar1 = s_dmlState != DML_STATE_COMPLETE;
-  *param_1 = 0;
+  *asn = 0;
   if (bVar1) {
     return 0;
   }
-  *param_1 = s_regionInfo.m_asn;
+  *asn = s_regionInfo.m_asn;
   return 1;
 }
 
@@ -618,7 +618,7 @@ int __cdecl LiveRegionInfo_GetASN(uint *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl dwRegionHandleTaskError(overlappedTask *param_1,bdLobbyErrorCode param_2)
+void __cdecl dwRegionHandleTaskError(overlappedTask *task,bdLobbyErrorCode errorCode)
 
 {
   undefined1 auStackY_88 [32];
@@ -626,17 +626,17 @@ void __cdecl dwRegionHandleTaskError(overlappedTask *param_1,bdLobbyErrorCode pa
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwregioninfo.cpp",0x212,
                        ASSERT_TYPE_ASSERT,"(task)","%s");
   }
   Com_Printf(0x20019,"%s()\n");
-  dwLobbyErrorCodeToString(param_2,local_58,0x40);
+  dwLobbyErrorCodeToString(errorCode,local_58,0x40);
   Com_PrintError(0x20019,"\t DW region info task type %d errorCode %i - \'%s\'\n");
-  dwClearTask(param_1);
-  param_1->active = false;
-  if (param_2 == BD_TOO_MANY_TASKS) {
+  dwClearTask(task);
+  task->active = false;
+  if (errorCode == BD_TOO_MANY_TASKS) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwregioninfo.cpp",0x221,
                        ASSERT_TYPE_ASSERT,"(errorCode != BD_TOO_MANY_TASKS)","%s");

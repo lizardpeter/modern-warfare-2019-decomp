@@ -2,14 +2,14 @@
 
 // 143877030  start_pass_merged_upsample  (<external>/workspace/iw8/code_source/libs/libjpeg/jdmerge.c:127)
 
-void __cdecl start_pass_merged_upsample(jpeg_decompress_struct *param_1)
+void __cdecl start_pass_merged_upsample(jpeg_decompress_struct *cinfo)
 
 {
   jpeg_upsampler *pjVar1;
   
-  pjVar1 = param_1->upsample;
+  pjVar1 = cinfo->upsample;
   *(undefined1 *)&pjVar1[3].start_pass = 0;
-  *(uint *)&pjVar1[3].upsample = param_1->output_height;
+  *(uint *)&pjVar1[3].upsample = cinfo->output_height;
   return;
 }
 
@@ -17,39 +17,39 @@ void __cdecl start_pass_merged_upsample(jpeg_decompress_struct *param_1)
 // 143876F10  merged_2v_upsample  (<external>/workspace/iw8/code_source/libs/libjpeg/jdmerge.c:150)
 
 void __cdecl
-merged_2v_upsample(jpeg_decompress_struct *param_1,uchar ***param_2,uint *param_3,uint param_4,
-                  uchar **param_5,uint *param_6,uint param_7)
+merged_2v_upsample(jpeg_decompress_struct *cinfo,uchar ***input_buf,uint *in_row_group_ctr,
+                  uint in_row_groups_avail,uchar **output_buf,uint *out_row_ctr,uint out_rows_avail)
 
 {
   jpeg_upsampler *pjVar1;
   uint uVar2;
   uint uVar3;
   
-  pjVar1 = param_1->upsample;
+  pjVar1 = cinfo->upsample;
   if (*(char *)&pjVar1[3].start_pass == '\0') {
     uVar2 = 2;
     if (*(uint *)&pjVar1[3].upsample < 2) {
       uVar2 = *(uint *)&pjVar1[3].upsample;
     }
-    uVar3 = param_7 - *param_6;
-    if (uVar2 <= param_7 - *param_6) {
+    uVar3 = out_rows_avail - *out_row_ctr;
+    if (uVar2 <= out_rows_avail - *out_row_ctr) {
       uVar3 = uVar2;
     }
     if (uVar3 < 2) {
       *(undefined1 *)&pjVar1[3].start_pass = 1;
     }
-    (*pjVar1[1].start_pass)(param_1);
+    (*pjVar1[1].start_pass)(cinfo);
   }
   else {
     uVar3 = 1;
-    jcopy_sample_rows((uchar **)&pjVar1[2].need_context_rows,0,param_5 + *param_6,0,1,
+    jcopy_sample_rows((uchar **)&pjVar1[2].need_context_rows,0,output_buf + *out_row_ctr,0,1,
                       *(uint *)((longlong)&pjVar1[3].start_pass + 4));
     *(undefined1 *)&pjVar1[3].start_pass = 0;
   }
-  *param_6 = *param_6 + uVar3;
+  *out_row_ctr = *out_row_ctr + uVar3;
   *(uint *)&pjVar1[3].upsample = *(int *)&pjVar1[3].upsample - uVar3;
   if (*(char *)&pjVar1[3].start_pass == '\0') {
-    *param_3 = *param_3 + 1;
+    *in_row_group_ctr = *in_row_group_ctr + 1;
   }
   return;
 }
@@ -58,13 +58,13 @@ merged_2v_upsample(jpeg_decompress_struct *param_1,uchar ***param_2,uint *param_
 // 143876EC0  merged_1v_upsample  (<external>/workspace/iw8/code_source/libs/libjpeg/jdmerge.c:199)
 
 void __cdecl
-merged_1v_upsample(jpeg_decompress_struct *param_1,uchar ***param_2,uint *param_3,uint param_4,
-                  uchar **param_5,uint *param_6,uint param_7)
+merged_1v_upsample(jpeg_decompress_struct *cinfo,uchar ***input_buf,uint *in_row_group_ctr,
+                  uint in_row_groups_avail,uchar **output_buf,uint *out_row_ctr,uint out_rows_avail)
 
 {
-  (*param_1->upsample[1].start_pass)(param_1);
-  *param_6 = *param_6 + 1;
-  *param_3 = *param_3 + 1;
+  (*cinfo->upsample[1].start_pass)(cinfo);
+  *out_row_ctr = *out_row_ctr + 1;
+  *in_row_group_ctr = *in_row_group_ctr + 1;
   return;
 }
 
@@ -72,7 +72,9 @@ merged_1v_upsample(jpeg_decompress_struct *param_1,uchar ***param_2,uint *param_
 // 143876800  h2v1_merged_upsample  (<external>/workspace/iw8/code_source/libs/libjpeg/jdmerge.c:229)
 
 void __cdecl
-h2v1_merged_upsample(jpeg_decompress_struct *param_1,uchar ***param_2,uint param_3,uchar **param_4)
+h2v1_merged_upsample
+          (jpeg_decompress_struct *cinfo,uchar ***input_buf,uint in_row_group_ctr,uchar **output_buf
+          )
 
 {
   byte bVar1;
@@ -95,17 +97,17 @@ h2v1_merged_upsample(jpeg_decompress_struct *param_1,uchar ***param_2,uint param
   byte *pbVar16;
   byte *pbVar17;
   
-  pjVar5 = param_1->upsample;
-  puVar6 = param_1->sample_range_limit;
-  puVar15 = *param_4;
+  pjVar5 = cinfo->upsample;
+  puVar6 = cinfo->sample_range_limit;
+  puVar15 = *output_buf;
   p_Var7 = pjVar5[2].start_pass;
   p_Var8 = pjVar5[1].upsample;
   lVar9 = *(longlong *)&pjVar5[1].need_context_rows;
   p_Var10 = pjVar5[2].upsample;
-  pbVar13 = (*param_2)[param_3];
-  pbVar16 = param_2[1][param_3];
-  pbVar17 = param_2[2][param_3];
-  uVar11 = param_1->output_width;
+  pbVar13 = (*input_buf)[in_row_group_ctr];
+  pbVar16 = input_buf[1][in_row_group_ctr];
+  pbVar17 = input_buf[2][in_row_group_ctr];
+  uVar11 = cinfo->output_width;
   uVar12 = uVar11 >> 1;
   if (uVar12 != 0) {
     do {
@@ -129,7 +131,7 @@ h2v1_merged_upsample(jpeg_decompress_struct *param_1,uchar ***param_2,uint param
       puVar15 = puVar15 + 6;
       uVar12 = uVar12 - 1;
     } while (uVar12 != 0);
-    uVar11 = param_1->output_width;
+    uVar11 = cinfo->output_width;
   }
   if ((uVar11 & 1) != 0) {
     iVar3 = *(int *)((ulonglong)*pbVar16 * 4 + lVar9);
@@ -147,7 +149,9 @@ h2v1_merged_upsample(jpeg_decompress_struct *param_1,uchar ***param_2,uint param
 // 1438769F0  h2v2_merged_upsample  (<external>/workspace/iw8/code_source/libs/libjpeg/jdmerge.c:291)
 
 void __cdecl
-h2v2_merged_upsample(jpeg_decompress_struct *param_1,uchar ***param_2,uint param_3,uchar **param_4)
+h2v2_merged_upsample
+          (jpeg_decompress_struct *cinfo,uchar ***input_buf,uint in_row_group_ctr,uchar **output_buf
+          )
 
 {
   byte bVar1;
@@ -172,19 +176,19 @@ h2v2_merged_upsample(jpeg_decompress_struct *param_1,uchar ***param_2,uint param
   byte *pbVar18;
   byte *pbVar19;
   
-  pjVar5 = param_1->upsample;
-  puVar6 = param_1->sample_range_limit;
+  pjVar5 = cinfo->upsample;
+  puVar6 = cinfo->sample_range_limit;
   p_Var7 = pjVar5[1].upsample;
-  puVar13 = param_4[1];
+  puVar13 = output_buf[1];
   lVar8 = *(longlong *)&pjVar5[1].need_context_rows;
-  pbVar18 = (*param_2)[param_3 * 2];
-  pbVar19 = (*param_2)[param_3 * 2 + 1];
+  pbVar18 = (*input_buf)[in_row_group_ctr * 2];
+  pbVar19 = (*input_buf)[in_row_group_ctr * 2 + 1];
   p_Var9 = pjVar5[2].start_pass;
   p_Var10 = pjVar5[2].upsample;
-  pbVar16 = param_2[1][param_3];
-  pbVar17 = param_2[2][param_3];
-  puVar11 = *param_4;
-  uVar14 = param_1->output_width;
+  pbVar16 = input_buf[1][in_row_group_ctr];
+  pbVar17 = input_buf[2][in_row_group_ctr];
+  puVar11 = *output_buf;
+  uVar14 = cinfo->output_width;
   uVar12 = uVar14 >> 1;
   if (uVar12 != 0) {
     do {
@@ -218,7 +222,7 @@ h2v2_merged_upsample(jpeg_decompress_struct *param_1,uchar ***param_2,uint param
       puVar13 = puVar13 + 6;
       uVar12 = uVar12 - 1;
     } while (uVar12 != 0);
-    uVar14 = param_1->output_width;
+    uVar14 = cinfo->output_width;
   }
   if ((uVar14 & 1) != 0) {
     iVar3 = *(int *)(p_Var7 + (ulonglong)*pbVar17 * 4);
@@ -240,7 +244,7 @@ h2v2_merged_upsample(jpeg_decompress_struct *param_1,uchar ***param_2,uint param
 
 // 143876CE0  jinit_merged_upsampler  (<external>/workspace/iw8/code_source/libs/libjpeg/jdmerge.c:371)
 
-void __cdecl jinit_merged_upsampler(jpeg_decompress_struct *param_1)
+void __cdecl jinit_merged_upsampler(jpeg_decompress_struct *cinfo)
 
 {
   jpeg_upsampler *pjVar1;
@@ -255,17 +259,17 @@ void __cdecl jinit_merged_upsampler(jpeg_decompress_struct *param_1)
   int iVar9;
   int iVar10;
   
-  pjVar1 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x58);
-  param_1->upsample = pjVar1;
+  pjVar1 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x58);
+  cinfo->upsample = pjVar1;
   pvVar8 = (void *)0x0;
   pjVar1->start_pass = start_pass_merged_upsample;
   pjVar1->need_context_rows = '\0';
-  iVar5 = param_1->out_color_components * param_1->output_width;
+  iVar5 = cinfo->out_color_components * cinfo->output_width;
   *(int *)((longlong)&pjVar1[3].start_pass + 4) = iVar5;
-  if (param_1->max_v_samp_factor == 2) {
+  if (cinfo->max_v_samp_factor == 2) {
     pjVar1->upsample = merged_2v_upsample;
     pjVar1[1].start_pass = h2v2_merged_upsample;
-    pvVar2 = (*param_1->mem->alloc_large)((jpeg_common_struct *)param_1,1,(ulong64)iVar5);
+    pvVar2 = (*cinfo->mem->alloc_large)((jpeg_common_struct *)cinfo,1,(ulong64)iVar5);
   }
   else {
     pjVar1->upsample = merged_1v_upsample;
@@ -273,14 +277,14 @@ void __cdecl jinit_merged_upsampler(jpeg_decompress_struct *param_1)
     pvVar2 = pvVar8;
   }
   *(void **)&pjVar1[2].need_context_rows = pvVar2;
-  pjVar1 = param_1->upsample;
-  p_Var3 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x400);
+  pjVar1 = cinfo->upsample;
+  p_Var3 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x400);
   pjVar1[1].upsample = p_Var3;
-  pvVar2 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x400);
+  pvVar2 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x400);
   *(void **)&pjVar1[1].need_context_rows = pvVar2;
-  p_Var4 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x400);
+  p_Var4 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x400);
   pjVar1[2].start_pass = p_Var4;
-  p_Var3 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x400);
+  p_Var3 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x400);
   pjVar1[2].upsample = p_Var3;
   iVar7 = 0x5b6900;
   iVar9 = 0x2c8d00;

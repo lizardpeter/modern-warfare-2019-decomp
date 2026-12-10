@@ -2,7 +2,7 @@
 
 // 1437B5300  _qsort_helper  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/set/der_encode_setof.c:24)
 
-int __cdecl _qsort_helper(void *param_1,void *param_2)
+int __cdecl _qsort_helper(void *a,void *b)
 
 {
   void *_Buf2;
@@ -12,10 +12,10 @@ int __cdecl _qsort_helper(void *param_1,void *param_2)
   uint uVar3;
   uint uVar4;
   
-  uVar4 = *(uint *)((longlong)param_1 + 8);
-  uVar3 = *(uint *)((longlong)param_2 + 8);
-  _Buf2 = *(void **)param_2;
-  _Buf1 = *(void **)param_1;
+  uVar4 = *(uint *)((longlong)a + 8);
+  uVar3 = *(uint *)((longlong)b + 8);
+  _Buf2 = *(void **)b;
+  _Buf1 = *(void **)a;
   uVar1 = uVar4;
   if (uVar3 <= uVar4) {
     uVar1 = uVar3;
@@ -46,14 +46,14 @@ int __cdecl _qsort_helper(void *param_1,void *param_2)
 // global ltc_calloc 148741550 HighGlobal _func___cdecl_void_ptr_ulong64_ulong64 * (8)
 // global ltc_free 148741558 HighGlobal _func___cdecl_void_void_ptr * (8)
 
-int __cdecl der_encode_setof(ltc_asn1_list_ *param_1,ulong param_2,uchar *param_3,ulong *param_4)
+int __cdecl der_encode_setof(ltc_asn1_list_ *list,ulong inlen,uchar *out,ulong *outlen)
 
 {
   byte bVar1;
   ltc_asn1_list_ *plVar2;
   int iVar3;
   uint uVar4;
-  uchar *_Src;
+  uchar *out_00;
   void *_Base;
   uint uVar5;
   uchar *puVar6;
@@ -67,35 +67,35 @@ int __cdecl der_encode_setof(ltc_asn1_list_ *param_1,ulong param_2,uchar *param_
   undefined8 *puVar12;
   
   uVar11 = 1;
-  _NumOfElements = (ulonglong)param_2;
-  plVar2 = param_1;
-  if (1 < param_2) {
+  _NumOfElements = (ulonglong)inlen;
+  plVar2 = list;
+  if (1 < inlen) {
     do {
-      if (plVar2[1].type != param_1[uVar11 - 1].type) {
+      if (plVar2[1].type != list[uVar11 - 1].type) {
         return 0x10;
       }
       uVar11 = uVar11 + 1;
       plVar2 = plVar2 + 1;
-    } while (uVar11 < param_2);
+    } while (uVar11 < inlen);
   }
-  _Src = (*ltc_calloc)(1,(ulong64)*param_4);
-  if (_Src != (uchar *)0x0) {
-    iVar3 = der_encode_sequence_ex(param_1,param_2,_Src,param_4,0xf);
+  out_00 = (*ltc_calloc)(1,(ulong64)*outlen);
+  if (out_00 != (uchar *)0x0) {
+    iVar3 = der_encode_sequence_ex(list,inlen,out_00,outlen,0xf);
     if (iVar3 == 0) {
       _Base = (*ltc_calloc)(_NumOfElements,0x10);
       if (_Base == (void *)0x0) {
-        (*ltc_free)(_Src);
+        (*ltc_free)(out_00);
         iVar3 = 0xd;
       }
       else {
-        puVar6 = _Src + 2;
-        if (0x7f < _Src[1]) {
-          puVar6 = puVar6 + (_Src[1] & 0x7f);
+        puVar6 = out_00 + 2;
+        if (0x7f < out_00[1]) {
+          puVar6 = puVar6 + (out_00[1] & 0x7f);
         }
         uVar7 = 0;
-        _Size = (longlong)puVar6 - (longlong)_Src;
+        _Size = (longlong)puVar6 - (longlong)out_00;
         uVar11 = uVar7;
-        if (puVar6 < _Src + *param_4) {
+        if (puVar6 < out_00 + *outlen) {
           do {
             uVar10 = 2;
             uVar9 = 2;
@@ -120,26 +120,26 @@ int __cdecl der_encode_setof(ltc_asn1_list_ *param_1,ulong param_2,uchar *param_
             uVar11 = uVar11 + 1;
             puVar6 = puVar6 + (uVar4 + uVar9);
             *(uint *)(puVar12 + 1) = uVar4 + uVar9;
-          } while (puVar6 < _Src + *param_4);
+          } while (puVar6 < out_00 + *outlen);
         }
         qsort(_Base,_NumOfElements,0x10,_qsort_helper);
-        memcpy(param_3,_Src,_Size);
-        if (param_2 != 0) {
+        memcpy(out,out_00,_Size);
+        if (inlen != 0) {
           puVar8 = (uint *)((longlong)_Base + 8);
           do {
-            memcpy(param_3 + (_Size & 0xffffffff),*(void **)(puVar8 + -2),(ulonglong)*puVar8);
+            memcpy(out + (_Size & 0xffffffff),*(void **)(puVar8 + -2),(ulonglong)*puVar8);
             _Size = (ulonglong)((int)_Size + *puVar8);
             puVar8 = puVar8 + 4;
             _NumOfElements = _NumOfElements - 1;
           } while (_NumOfElements != 0);
         }
         (*ltc_free)(_Base);
-        (*ltc_free)(_Src);
+        (*ltc_free)(out_00);
         iVar3 = 0;
       }
       return iVar3;
     }
-    (*ltc_free)(_Src);
+    (*ltc_free)(out_00);
     return iVar3;
   }
   return 0xd;

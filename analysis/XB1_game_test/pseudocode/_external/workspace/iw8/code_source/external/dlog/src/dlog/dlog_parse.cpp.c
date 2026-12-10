@@ -6,7 +6,7 @@
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-ulong64 __cdecl DLog_CalculateProtoGuid(Json *param_1,Json *param_2,ulong64 param_3)
+ulong64 __cdecl DLog_CalculateProtoGuid(Json *schema,Json *event,ulong64 seed)
 
 {
   char cVar1;
@@ -94,11 +94,11 @@ ulong64 __cdecl DLog_CalculateProtoGuid(Json *param_1,Json *param_2,ulong64 para
   pcStack_10958 = "bytes";
   apcStack_109d8[2] = "";
   apcStack_109d8[3] = "";
-  pJStack_10b18 = param_2;
-  JStack_10ac0.m_key = (char *)param_1;
-  uStack_10a90 = param_3;
-  Json::Name(param_2);
-  pJVar5 = Json::operator[](param_1,&JStack_109f8,"project");
+  pJStack_10b18 = event;
+  JStack_10ac0.m_key = (char *)schema;
+  uStack_10a90 = seed;
+  Json::Name(event);
+  pJVar5 = Json::operator[](schema,&JStack_109f8,"project");
   Json::ToString(pJVar5,"");
   uVar6 = DLog_sprintf(acStack_10048,0x10000,"//schemata: %s.%s.proto ");
   pcVar10 = acStack_10048 + uVar6;
@@ -106,7 +106,7 @@ ulong64 __cdecl DLog_CalculateProtoGuid(Json *param_1,Json *param_2,ulong64 para
   uVar20 = 0;
   iVar19 = 0;
   pcVar10 = pcVar10 + uVar6;
-  pJVar5 = Json::operator[](param_2,&JStack_10ae0,"rows");
+  pJVar5 = Json::operator[](event,&JStack_10ae0,"rows");
   pJVar5 = Json::ToArray(pJVar5,&JStack_10b00);
   Json::begin(pJVar5,&JStack_10b28);
   pJVar5 = Json::end(&JStack_10b00);
@@ -115,7 +115,7 @@ ulong64 __cdecl DLog_CalculateProtoGuid(Json *param_1,Json *param_2,ulong64 para
   uVar18 = uVar20;
   if (bVar3) {
     do {
-      pJVar5 = Json::operator[](param_1,&JStack_10ae0,"rows");
+      pJVar5 = Json::operator[](schema,&JStack_10ae0,"rows");
       pJVar7 = Json::operator[](&JStack_10b28,&JStack_10a68,"type");
       pcVar8 = Json::ToString(pJVar7,"");
       Json::operator[](pJVar5,&JStack_10b38,pcVar8);
@@ -126,7 +126,7 @@ ulong64 __cdecl DLog_CalculateProtoGuid(Json *param_1,Json *param_2,ulong64 para
       bVar3 = Json::operator!=(&JStack_10b58,pJVar5);
       if (bVar3) {
         do {
-          pJVar5 = Json::operator[](param_1,&JStack_10a38,"types");
+          pJVar5 = Json::operator[](schema,&JStack_10a38,"types");
           pJVar7 = Json::operator[](&JStack_10b58,&JStack_10a28,"type");
           pcVar8 = Json::ToString(pJVar7,"");
           pJVar5 = Json::operator[](pJVar5,&JStack_10a88,pcVar8);
@@ -168,11 +168,11 @@ LAB_143783cf8:
       Json::operator++(&JStack_10b28,&JStack_10b10);
       pJVar5 = Json::end(&JStack_10b00);
       bVar3 = Json::operator!=(&JStack_10b28,pJVar5);
-      param_2 = pJStack_10b18;
+      event = pJStack_10b18;
     } while (bVar3);
   }
   iVar17 = (int)uVar18;
-  pJVar5 = Json::operator[](param_2,&JStack_10b10,"columns");
+  pJVar5 = Json::operator[](event,&JStack_10b10,"columns");
   pJVar5 = Json::ToArray(pJVar5,&JStack_10ad0);
   Json::begin(pJVar5,&JStack_10b58);
   pJVar5 = Json::end(&JStack_10af0);
@@ -180,7 +180,7 @@ LAB_143783cf8:
   if (bVar3) {
     lVar12 = (longlong)iVar17;
     do {
-      pJVar5 = Json::operator[](param_1,&JStack_10b10,"types");
+      pJVar5 = Json::operator[](schema,&JStack_10b10,"types");
       pJVar7 = Json::operator[](&JStack_10b58,&JStack_10ad0,"type");
       pcVar8 = Json::ToString(pJVar7,"");
       pJVar5 = Json::operator[](pJVar5,&JStack_10ab0,pcVar8);
@@ -217,10 +217,10 @@ LAB_143783e82:
       Json::operator++(&JStack_10b58,&JStack_10a88);
       pJVar5 = Json::end(&JStack_10af0);
       bVar3 = Json::operator!=(&JStack_10b58,pJVar5);
-      param_2 = pJStack_10b18;
+      event = pJStack_10b18;
     } while (bVar3);
   }
-  pJVar5 = Json::operator[](param_2,&JStack_10b10,"rows");
+  pJVar5 = Json::operator[](event,&JStack_10b10,"rows");
   pJVar5 = Json::ToArray(pJVar5,&JStack_10ad0);
   Json::begin(pJVar5,&JStack_10b58);
   pJVar5 = Json::end(&JStack_10b00);
@@ -264,7 +264,7 @@ LAB_143783fbd:
   if (0 < (longlong)iVar17) {
     do {
       pcVar8 = *(char **)(acStack_10948 + lVar13 * 8);
-      pJVar5 = Json::operator[](param_1,&JStack_10b10,"types");
+      pJVar5 = Json::operator[](schema,&JStack_10b10,"types");
       pJVar5 = Json::operator[](pJVar5,&JStack_10ad0,pcVar8);
       Json::operator[](pJVar5,&JStack_10b00,"values");
       uVar6 = DLog_sprintf(pcVar10,(longlong)local_48 - (longlong)pcVar10,
@@ -344,7 +344,7 @@ LAB_143783fbd:
       uVar6 = DLog_sprintf(pcVar10,(longlong)local_48 - (longlong)pcVar10,"} ");
       JStack_10b48.m_key = pcVar9 + 1;
       pcVar10 = pcVar10 + uVar6;
-      param_1 = (Json *)JStack_10ac0.m_key;
+      schema = (Json *)JStack_10ac0.m_key;
     } while ((longlong)JStack_10b48.m_key < (longlong)JStack_10b38.m_key);
   }
   pJVar5 = pJStack_10b18;
@@ -369,7 +369,7 @@ LAB_143783fbd:
       Json::operator++(&JStack_10b48,&JStack_10b10);
       pJVar7 = Json::end(&JStack_10ae0);
       bVar3 = Json::operator!=(&JStack_10b48,pJVar7);
-      param_1 = (Json *)JStack_10ac0.m_key;
+      schema = (Json *)JStack_10ac0.m_key;
     } while (bVar3);
   }
   pJVar5 = Json::operator[](pJVar5,&JStack_10aa0,"columns");
@@ -387,12 +387,12 @@ LAB_143783fbd:
       if (*apcStack_109d8[DVar4] == '\0') {
         pJVar5 = Json::operator[](&JStack_10b38,&JStack_10ad0,"type");
         pcVar8 = Json::ToString(pJVar5,"");
-        pJVar5 = Json::operator[](param_1,&JStack_10ab0,"types");
+        pJVar5 = Json::operator[](schema,&JStack_10ab0,"types");
         pJVar5 = Json::operator[](pJVar5,&JStack_10a78,pcVar8);
         pJVar5 = Json::operator[](pJVar5,&JStack_10a88,"values");
         bVar3 = Json::IsUndefined(pJVar5);
         if (bVar3) {
-          pJVar5 = Json::operator[](param_1,&JStack_10a28,"types");
+          pJVar5 = Json::operator[](schema,&JStack_10a28,"types");
           pJVar5 = Json::operator[](pJVar5,&JStack_10a38,pcVar8);
           pJVar5 = Json::operator[](pJVar5,&JStack_10a48,"type");
           Json::ToString(pJVar5,"");
@@ -421,7 +421,7 @@ LAB_143783fbd:
 
 // 143784BB0  DLog_FinalizeSchema  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_parse.cpp:315)
 
-void __cdecl DLog_FinalizeSchema(DLogSchema *param_1)
+void __cdecl DLog_FinalizeSchema(DLogSchema *schema)
 
 {
   DLogHashTable *pDVar1;
@@ -432,19 +432,19 @@ void __cdecl DLog_FinalizeSchema(DLogSchema *param_1)
   int iVar6;
   longlong lVar7;
   
-  iVar6 = param_1->eventCount;
+  iVar6 = schema->eventCount;
   pDVar3 = (DLogHash *)0x0;
   if (0 < iVar6) {
     pDVar3 = DLog_Alloc((longlong)iVar6 << 3);
-    iVar6 = param_1->eventCount;
+    iVar6 = schema->eventCount;
   }
-  DLog_HashTableCreate(&param_1->eventHashTable,pDVar3,iVar6);
+  DLog_HashTableCreate(&schema->eventHashTable,pDVar3,iVar6);
   iVar6 = 0;
-  if (0 < param_1->eventCount) {
+  if (0 < schema->eventCount) {
     lVar7 = 0;
     do {
-      pDVar2 = param_1->events;
-      DLog_HashTableAdd(&param_1->eventHashTable,*(char **)((longlong)&pDVar2->name + lVar7),iVar6);
+      pDVar2 = schema->events;
+      DLog_HashTableAdd(&schema->eventHashTable,*(char **)((longlong)&pDVar2->name + lVar7),iVar6);
       iVar5 = *(int *)((longlong)&pDVar2->rowCount + lVar7);
       pDVar3 = (DLogHash *)0x0;
       if (0 < iVar5) {
@@ -485,33 +485,33 @@ void __cdecl DLog_FinalizeSchema(DLogSchema *param_1)
       DLog_HashTableSort(pDVar1);
       iVar6 = iVar6 + 1;
       lVar7 = lVar7 + 0x70;
-    } while (iVar6 < param_1->eventCount);
+    } while (iVar6 < schema->eventCount);
   }
-  DLog_HashTableSort(&param_1->eventHashTable);
+  DLog_HashTableSort(&schema->eventHashTable);
   return;
 }
 
 
 // 143783920  DLog_AllocString  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_parse.cpp:359)
 
-char * __cdecl DLog_AllocString(char *param_1)
+char * __cdecl DLog_AllocString(char *string)
 
 {
-  char *_Dst;
+  char *dest;
   longlong lVar1;
-  ulong64 _Size;
+  ulong64 size;
   longlong lVar2;
   
   lVar1 = -1;
   do {
     lVar2 = lVar1;
     lVar1 = lVar2 + 1;
-  } while (param_1[lVar1] != '\0');
-  _Size = lVar2 + 2;
-  _Dst = DLog_Alloc(_Size);
-  memset(_Dst,0,_Size);
-  DLog_strcpy(_Dst,_Size,param_1);
-  return _Dst;
+  } while (string[lVar1] != '\0');
+  size = lVar2 + 2;
+  dest = DLog_Alloc(size);
+  memset(dest,0,size);
+  DLog_strcpy(dest,size,string);
+  return dest;
 }
 
 
@@ -520,7 +520,7 @@ char * __cdecl DLog_AllocString(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl DLog_ParseChannel(Json *param_1,DLogChannel *param_2)
+bool __cdecl DLog_ParseChannel(Json *jsonChannel,DLogChannel *channel)
 
 {
   char cVar1;
@@ -550,41 +550,41 @@ bool __cdecl DLog_ParseChannel(Json *param_1,DLogChannel *param_2)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_168;
-  param_2->name = (char *)0x0;
-  param_2->serializers = (DLogSerializer **)0x0;
-  *(undefined8 *)&param_2->serializerCount = 0;
-  param_2->postSerializers = (DLogSerializer **)0x0;
-  *(undefined8 *)&param_2->postSerializerCount = 0;
-  param_2->endpoint = (DLogEndpoint *)0x0;
-  param_2->bufferSize = 0;
-  param_2->bufferTimeMilliseconds = 0;
-  param_2->bufferFlushSize = 0;
-  param_2->envs = 0;
-  param_2->platforms = 0;
-  param_2->requireSchema = false;
-  *(undefined3 *)&param_2->field_0x45 = 0;
-  pcVar5 = Json::Name(param_1);
+  channel->name = (char *)0x0;
+  channel->serializers = (DLogSerializer **)0x0;
+  *(undefined8 *)&channel->serializerCount = 0;
+  channel->postSerializers = (DLogSerializer **)0x0;
+  *(undefined8 *)&channel->postSerializerCount = 0;
+  channel->endpoint = (DLogEndpoint *)0x0;
+  channel->bufferSize = 0;
+  channel->bufferTimeMilliseconds = 0;
+  channel->bufferFlushSize = 0;
+  channel->envs = 0;
+  channel->platforms = 0;
+  channel->requireSchema = false;
+  *(undefined3 *)&channel->field_0x45 = 0;
+  pcVar5 = Json::Name(jsonChannel);
   pcVar5 = DLog_AllocString(pcVar5);
-  param_2->name = pcVar5;
-  param_2->requireSchema = false;
-  pJVar6 = Json::operator[](param_1,&local_118,"buffer_size");
-  bVar4 = Json::GetInt32(pJVar6,&param_2->bufferSize);
+  channel->name = pcVar5;
+  channel->requireSchema = false;
+  pJVar6 = Json::operator[](jsonChannel,&local_118,"buffer_size");
+  bVar4 = Json::GetInt32(pJVar6,&channel->bufferSize);
   if (bVar4) {
-    if (param_2->bufferSize < 0x40001) {
-      pJVar6 = Json::operator[](param_1,&local_118,"buffer_flush_size");
-      bVar4 = Json::GetInt32(pJVar6,&param_2->bufferFlushSize);
+    if (channel->bufferSize < 0x40001) {
+      pJVar6 = Json::operator[](jsonChannel,&local_118,"buffer_flush_size");
+      bVar4 = Json::GetInt32(pJVar6,&channel->bufferFlushSize);
       if (!bVar4) {
-        param_2->bufferFlushSize = param_2->bufferSize;
+        channel->bufferFlushSize = channel->bufferSize;
       }
-      param_2->bufferTimeMilliseconds = 0;
-      pJVar6 = Json::operator[](param_1,&local_118,"buffer_time");
-      Json::GetInt32(pJVar6,&param_2->bufferTimeMilliseconds);
+      channel->bufferTimeMilliseconds = 0;
+      pJVar6 = Json::operator[](jsonChannel,&local_118,"buffer_time");
+      Json::GetInt32(pJVar6,&channel->bufferTimeMilliseconds);
       Json::Json(&local_108);
-      pJVar6 = Json::operator[](param_1,&local_118,"serializer");
+      pJVar6 = Json::operator[](jsonChannel,&local_118,"serializer");
       bVar4 = Json::GetArray(pJVar6,&local_108);
       if ((bVar4) && (uVar7 = Json::Size(&local_108), uVar7 != 0)) {
         ppDVar8 = DLog_Alloc(uVar7 * 8);
-        param_2->serializers = ppDVar8;
+        channel->serializers = ppDVar8;
         memset(ppDVar8,0,uVar7 * 8);
         Json::begin(&local_108,&local_138);
         pJVar6 = Json::end(&local_128);
@@ -599,12 +599,12 @@ bool __cdecl DLog_ParseChannel(Json *param_1,DLogChannel *param_2)
             pcVar5 = Json::ToString(&local_138,"");
             pcVar5 = DLog_AllocString(pcVar5);
             pDVar9->name = pcVar5;
-            DLog_Assert((ulonglong)(longlong)param_2->serializerCount < uVar7,
+            DLog_Assert((ulonglong)(longlong)channel->serializerCount < uVar7,
                         "channel->serializerCount < jsonSerializerCount",
                         "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_parse.cpp"
                         ,"DLog_ParseChannel",0x249);
-            param_2->serializers[param_2->serializerCount] = pDVar9;
-            param_2->serializerCount = param_2->serializerCount + 1;
+            channel->serializers[channel->serializerCount] = pDVar9;
+            channel->serializerCount = channel->serializerCount + 1;
             Json::operator++(&local_138,&local_118);
             pJVar6 = Json::end(&local_128);
             bVar4 = Json::operator!=(&local_138,pJVar6);
@@ -612,11 +612,11 @@ bool __cdecl DLog_ParseChannel(Json *param_1,DLogChannel *param_2)
         }
       }
       Json::Json(&local_f8);
-      pJVar6 = Json::operator[](param_1,&local_118,"post_serializer");
+      pJVar6 = Json::operator[](jsonChannel,&local_118,"post_serializer");
       bVar4 = Json::GetArray(pJVar6,&local_f8);
       if ((bVar4) && (uVar7 = Json::Size(&local_f8), uVar7 != 0)) {
         ppDVar8 = DLog_Alloc(uVar7 * 8);
-        param_2->postSerializers = ppDVar8;
+        channel->postSerializers = ppDVar8;
         memset(ppDVar8,0,uVar7 * 8);
         Json::begin(&local_f8,&local_138);
         pJVar6 = Json::end(&local_128);
@@ -631,19 +631,19 @@ bool __cdecl DLog_ParseChannel(Json *param_1,DLogChannel *param_2)
             pcVar5 = Json::ToString(&local_138,"");
             pcVar5 = DLog_AllocString(pcVar5);
             pDVar9->name = pcVar5;
-            DLog_Assert((ulonglong)(longlong)param_2->postSerializerCount < uVar7,
+            DLog_Assert((ulonglong)(longlong)channel->postSerializerCount < uVar7,
                         "channel->postSerializerCount < jsonPostSerializerCount",
                         "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_parse.cpp"
                         ,"DLog_ParseChannel",0x25d);
-            param_2->postSerializers[param_2->postSerializerCount] = pDVar9;
-            param_2->postSerializerCount = param_2->postSerializerCount + 1;
+            channel->postSerializers[channel->postSerializerCount] = pDVar9;
+            channel->postSerializerCount = channel->postSerializerCount + 1;
             Json::operator++(&local_138,&local_118);
             pJVar6 = Json::end(&local_128);
             bVar4 = Json::operator!=(&local_138,pJVar6);
           } while (bVar4);
         }
       }
-      pJVar6 = Json::operator[](param_1,&local_118,"endpoint");
+      pJVar6 = Json::operator[](jsonChannel,&local_118,"endpoint");
       bVar4 = Json::GetString(pJVar6,local_b8,0x80);
       if (bVar4) {
         pDVar10 = DLog_Alloc(0x18);
@@ -660,13 +660,13 @@ bool __cdecl DLog_ParseChannel(Json *param_1,DLogChannel *param_2)
         memset(pcVar5,0,uVar7);
         DLog_strcpy(pcVar5,uVar7,local_b8);
         pDVar10->name = pcVar5;
-        param_2->endpoint = pDVar10;
+        channel->endpoint = pDVar10;
         Json::Json(&local_e8);
-        param_2->platforms = 0xffffffff;
-        pJVar6 = Json::operator[](param_1,&local_118,"platforms");
+        channel->platforms = 0xffffffff;
+        pJVar6 = Json::operator[](jsonChannel,&local_118,"platforms");
         bVar4 = Json::GetArray(pJVar6,&local_e8);
         if (bVar4) {
-          param_2->platforms = 0;
+          channel->platforms = 0;
           Json::begin(&local_e8,&local_128);
           pJVar6 = Json::end(&local_118);
           bVar4 = Json::operator!=(&local_128,pJVar6);
@@ -693,7 +693,7 @@ bool __cdecl DLog_ParseChannel(Json *param_1,DLogChannel *param_2)
                       pcVar11 = pcVar11 + 1;
                     } while (cVar2 != '\0');
                     if (cVar1 == cVar2) {
-                      param_2->platforms = param_2->platforms | 1 << ((byte)uVar13 & 0x1f);
+                      channel->platforms = channel->platforms | 1 << ((byte)uVar13 & 0x1f);
                       goto LAB_14378649e;
                     }
                     uVar13 = uVar13 + 1;
@@ -713,11 +713,11 @@ LAB_14378649e:
           }
         }
         Json::Json(&local_d8);
-        param_2->envs = 0xffffffff;
-        pJVar6 = Json::operator[](param_1,&local_c8,"envs");
+        channel->envs = 0xffffffff;
+        pJVar6 = Json::operator[](jsonChannel,&local_c8,"envs");
         bVar4 = Json::GetArray(pJVar6,&local_d8);
         if (bVar4) {
-          param_2->envs = 0;
+          channel->envs = 0;
           Json::begin(&local_d8,&local_128);
           pJVar6 = Json::end(&local_118);
           bVar4 = Json::operator!=(&local_128,pJVar6);
@@ -744,7 +744,7 @@ LAB_14378649e:
                       pcVar11 = pcVar11 + 1;
                     } while (cVar2 != '\0');
                     if (cVar1 == cVar2) {
-                      param_2->envs = param_2->envs | 1 << ((byte)uVar13 & 0x1f);
+                      channel->envs = channel->envs | 1 << ((byte)uVar13 & 0x1f);
                       goto LAB_143786618;
                     }
                     uVar13 = uVar13 + 1;
@@ -794,7 +794,7 @@ LAB_143786618:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl DLog_ParseColumn(Json *param_1,Json *param_2,DLogColumn *param_3)
+bool __cdecl DLog_ParseColumn(Json *jsonColumn,Json *jsonTypes,DLogColumn *column)
 
 {
   char cVar1;
@@ -806,7 +806,7 @@ bool __cdecl DLog_ParseColumn(Json *param_1,Json *param_2,DLogColumn *param_3)
   char *pcVar7;
   longlong lVar8;
   int iVar9;
-  ulong64 _Size;
+  ulong64 size;
   longlong lVar10;
   undefined1 auStack_178 [32];
   Json local_158;
@@ -816,12 +816,12 @@ bool __cdecl DLog_ParseColumn(Json *param_1,Json *param_2,DLogColumn *param_3)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_178;
-  param_3->name = (char *)0x0;
-  param_3->type = 0;
-  param_3->stringSize = 0;
-  *(undefined8 *)&param_3->arrayCount = 0;
-  param_3->enumRef = (DLogEnum *)0x0;
-  pJVar5 = Json::operator[](param_1,&local_158,"name");
+  column->name = (char *)0x0;
+  column->type = 0;
+  column->stringSize = 0;
+  *(undefined8 *)&column->arrayCount = 0;
+  column->enumRef = (DLogEnum *)0x0;
+  pJVar5 = Json::operator[](jsonColumn,&local_158,"name");
   bVar3 = Json::GetString(pJVar5,local_b8,0x80);
   if (bVar3) {
     lVar10 = -1;
@@ -829,31 +829,31 @@ bool __cdecl DLog_ParseColumn(Json *param_1,Json *param_2,DLogColumn *param_3)
       lVar8 = lVar10;
       lVar10 = lVar8 + 1;
     } while (local_b8[lVar8 + 1] != '\0');
-    _Size = lVar8 + 2;
-    pcVar6 = DLog_Alloc(_Size);
-    memset(pcVar6,0,_Size);
-    DLog_strcpy(pcVar6,_Size,local_b8);
-    param_3->name = pcVar6;
-    pJVar5 = Json::operator[](param_1,&local_158,"type");
+    size = lVar8 + 2;
+    pcVar6 = DLog_Alloc(size);
+    memset(pcVar6,0,size);
+    DLog_strcpy(pcVar6,size,local_b8);
+    column->name = pcVar6;
+    pJVar5 = Json::operator[](jsonColumn,&local_158,"type");
     bVar3 = Json::GetString(pJVar5,local_138,0x80);
     if (bVar3) {
       DVar4 = DLog_TypeFromString(local_138);
-      param_3->type = (uint)DVar4;
-      pJVar5 = Json::operator[](param_1,&local_158,"size");
-      bVar3 = Json::GetInt32(pJVar5,&param_3->stringSize);
-      if ((bVar3) && (1 < param_3->type - 0xfU)) {
-        DLog_TypeToString((DLogType)param_3->type);
+      column->type = (uint)DVar4;
+      pJVar5 = Json::operator[](jsonColumn,&local_158,"size");
+      bVar3 = Json::GetInt32(pJVar5,&column->stringSize);
+      if ((bVar3) && (1 < column->type - 0xfU)) {
+        DLog_TypeToString((DLogType)column->type);
         DLog_PrintError(
                        "Column \'%s\' of type \'%s\' has a \'size\' which is only valid \'string\' or \'bytes\'\n"
                        );
         bVar3 = false;
       }
       else {
-        pJVar5 = Json::operator[](param_1,&local_158,"count");
-        Json::GetInt32(pJVar5,&param_3->arrayCount);
-        if (param_3->type == 0) {
+        pJVar5 = Json::operator[](jsonColumn,&local_158,"count");
+        Json::GetInt32(pJVar5,&column->arrayCount);
+        if (column->type == 0) {
           Json::Json(&local_158);
-          pJVar5 = Json::operator[](param_2,&local_148,local_138);
+          pJVar5 = Json::operator[](jsonTypes,&local_148,local_138);
           bVar3 = Json::GetObject(pJVar5,&local_158);
           if (!bVar3) {
             DLog_PrintError(
@@ -864,14 +864,14 @@ bool __cdecl DLog_ParseColumn(Json *param_1,Json *param_2,DLogColumn *param_3)
           pJVar5 = Json::operator[](&local_158,&local_148,"type");
           Json::GetString(pJVar5,local_138,0x80);
           DVar4 = DLog_TypeFromString(local_138);
-          param_3->type = (uint)DVar4;
+          column->type = (uint)DVar4;
           pJVar5 = Json::operator[](&local_158,&local_148,"size");
-          Json::GetInt32(pJVar5,&param_3->stringSize);
+          Json::GetInt32(pJVar5,&column->stringSize);
           iVar9 = 0;
           if (0 < s_enumCount) {
             lVar10 = 0;
             do {
-              pJVar5 = Json::operator[](param_1,&local_148,"type");
+              pJVar5 = Json::operator[](jsonColumn,&local_148,"type");
               pcVar7 = Json::ToString(pJVar5,"");
               pcVar6 = *(char **)((longlong)&s_enums->name + lVar10);
               lVar8 = (longlong)pcVar7 - (longlong)pcVar6;
@@ -882,7 +882,7 @@ bool __cdecl DLog_ParseColumn(Json *param_1,Json *param_2,DLogColumn *param_3)
                 pcVar6 = pcVar6 + 1;
               } while (cVar2 != '\0');
               if (cVar1 == cVar2) {
-                param_3->enumRef = s_enums + iVar9;
+                column->enumRef = s_enums + iVar9;
               }
               iVar9 = iVar9 + 1;
               lVar10 = lVar10 + 0x18;
@@ -907,7 +907,7 @@ bool __cdecl DLog_ParseColumn(Json *param_1,Json *param_2,DLogColumn *param_3)
 
 // 1437879A0  DLog_ParseRow  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_parse.cpp:738)
 
-bool __cdecl DLog_ParseRow(Json *param_1,Json *param_2,DLogRow *param_3)
+bool __cdecl DLog_ParseRow(Json *jsonRow,Json *jsonTypes,DLogRow *row)
 
 {
   bool bVar1;
@@ -915,7 +915,7 @@ bool __cdecl DLog_ParseRow(Json *param_1,Json *param_2,DLogRow *param_3)
   Json *pJVar3;
   ulong64 uVar4;
   DLogColumn *pDVar5;
-  ulong64 _Size;
+  ulong64 size;
   Json local_78;
   Json local_68;
   Json local_58;
@@ -923,49 +923,49 @@ bool __cdecl DLog_ParseRow(Json *param_1,Json *param_2,DLogRow *param_3)
   Json local_38;
   Json local_28;
   
-  param_3->name = (char *)0x0;
-  param_3->type = (char *)0x0;
-  param_3->columns = (DLogColumn *)0x0;
-  param_3->columnCount = 0;
-  param_3->arrayCount = 0;
-  (param_3->columnHashTable).list = (DLogHash *)0x0;
-  (param_3->columnHashTable).count = 0;
-  (param_3->columnHashTable).max = 0;
-  param_3->autoFill = (_func___cdecl_void_DLogContext_ptr_DLogEvent_ptr *)0x0;
-  pcVar2 = Json::Name(param_1);
+  row->name = (char *)0x0;
+  row->type = (char *)0x0;
+  row->columns = (DLogColumn *)0x0;
+  row->columnCount = 0;
+  row->arrayCount = 0;
+  (row->columnHashTable).list = (DLogHash *)0x0;
+  (row->columnHashTable).count = 0;
+  (row->columnHashTable).max = 0;
+  row->autoFill = (_func___cdecl_void_DLogContext_ptr_DLogEvent_ptr *)0x0;
+  pcVar2 = Json::Name(jsonRow);
   pcVar2 = DLog_AllocString(pcVar2);
-  param_3->type = pcVar2;
+  row->type = pcVar2;
   Json::Json(&local_68);
-  pJVar3 = Json::operator[](param_1,&local_38,"columns");
+  pJVar3 = Json::operator[](jsonRow,&local_38,"columns");
   bVar1 = Json::GetArray(pJVar3,&local_68);
   if (!bVar1) {
-    Json::Name(param_1);
+    Json::Name(jsonRow);
     DLog_PrintError("Row \'%s\' required field \'columns\' not found\n");
   }
   uVar4 = Json::Size(&local_68);
   if (uVar4 != 0) {
-    _Size = (uVar4 + 1) * 0x20;
-    pDVar5 = DLog_Alloc(_Size);
-    param_3->columns = pDVar5;
-    memset(pDVar5,0,_Size);
+    size = (uVar4 + 1) * 0x20;
+    pDVar5 = DLog_Alloc(size);
+    row->columns = pDVar5;
+    memset(pDVar5,0,size);
     Json::begin(&local_68,&local_78);
     pJVar3 = Json::end(&local_38);
     bVar1 = Json::operator!=(&local_78,pJVar3);
     if (bVar1) {
       do {
-        DLog_Assert((ulonglong)(longlong)param_3->columnCount < uVar4,
+        DLog_Assert((ulonglong)(longlong)row->columnCount < uVar4,
                     "row->columnCount < jsonRowColumnCount",
                     "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_parse.cpp",
                     "DLog_ParseRow",0x2f6);
-        local_58.m_key = param_2->m_key;
-        local_58.m_value = param_2->m_value;
-        pDVar5 = param_3->columns + param_3->columnCount;
-        param_3->columnCount = param_3->columnCount + 1;
+        local_58.m_key = jsonTypes->m_key;
+        local_58.m_value = jsonTypes->m_value;
+        pDVar5 = row->columns + row->columnCount;
+        row->columnCount = row->columnCount + 1;
         local_48.m_key = local_78.m_key;
         local_48.m_value = local_78.m_value;
         bVar1 = DLog_ParseColumn(&local_48,&local_58,pDVar5);
         if (!bVar1) {
-          Json::Name(param_1);
+          Json::Name(jsonRow);
           DLog_PrintError("Row \'%s\' column \'%s\' failed to parse\n");
           DLog_Free(pDVar5->name);
           pDVar5->name = (char *)0x0;
@@ -973,7 +973,7 @@ bool __cdecl DLog_ParseRow(Json *param_1,Json *param_2,DLogRow *param_3)
           pDVar5->stringSize = 0;
           *(undefined8 *)&pDVar5->arrayCount = 0;
           pDVar5->enumRef = (DLogEnum *)0x0;
-          param_3->columnCount = param_3->columnCount + -1;
+          row->columnCount = row->columnCount + -1;
         }
         Json::operator++(&local_78,&local_28);
         pJVar3 = Json::end(&local_38);
@@ -990,7 +990,8 @@ bool __cdecl DLog_ParseRow(Json *param_1,Json *param_2,DLogRow *param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl DLog_ParseChannelRef(Json *param_1,DLogSchema *param_2,DLogChannelRef *param_3)
+bool __cdecl
+DLog_ParseChannelRef(Json *jsonChannel,DLogSchema *schemaRoot,DLogChannelRef *channelRef)
 
 {
   char cVar1;
@@ -1004,7 +1005,7 @@ bool __cdecl DLog_ParseChannelRef(Json *param_1,DLogSchema *param_2,DLogChannelR
   uint uVar9;
   longlong lVar10;
   int iVar11;
-  ulong64 _Size;
+  ulong64 size;
   longlong lVar12;
   uint uVar13;
   char **ppcVar14;
@@ -1018,17 +1019,17 @@ bool __cdecl DLog_ParseChannelRef(Json *param_1,DLogSchema *param_2,DLogChannelR
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_138;
   iVar11 = 0;
-  param_3->channel = (DLogChannel *)0x0;
-  param_3->categoryName = (char *)0x0;
-  param_3->sample[0] = DLOG_SAMPLE_NONE;
-  param_3->sample[1] = DLOG_SAMPLE_NONE;
-  param_3->sample[2] = DLOG_SAMPLE_NONE;
-  *(undefined5 *)&param_3->field_0x13 = 0;
-  if (0 < param_2->channelCount) {
+  channelRef->channel = (DLogChannel *)0x0;
+  channelRef->categoryName = (char *)0x0;
+  channelRef->sample[0] = DLOG_SAMPLE_NONE;
+  channelRef->sample[1] = DLOG_SAMPLE_NONE;
+  channelRef->sample[2] = DLOG_SAMPLE_NONE;
+  *(undefined5 *)&channelRef->field_0x13 = 0;
+  if (0 < schemaRoot->channelCount) {
     lVar10 = 0;
     do {
-      pDVar3 = param_2->channels;
-      pcVar5 = Json::Name(param_1);
+      pDVar3 = schemaRoot->channels;
+      pcVar5 = Json::Name(jsonChannel);
       lVar12 = *(longlong *)((longlong)&pDVar3->name + lVar10) - (longlong)pcVar5;
       do {
         cVar1 = *pcVar5;
@@ -1037,13 +1038,13 @@ bool __cdecl DLog_ParseChannelRef(Json *param_1,DLogSchema *param_2,DLogChannelR
         pcVar5 = pcVar5 + 1;
       } while (cVar2 != '\0');
       if (cVar1 == cVar2) {
-        pDVar8 = param_3->sample;
-        param_3->channel = param_2->channels + iVar11;
+        pDVar8 = channelRef->sample;
+        channelRef->channel = schemaRoot->channels + iVar11;
         *pDVar8 = DLOG_SAMPLE_ALL;
-        param_3->sample[1] = DLOG_SAMPLE_ALL;
-        param_3->sample[2] = DLOG_SAMPLE_ALL;
+        channelRef->sample[1] = DLOG_SAMPLE_ALL;
+        channelRef->sample[2] = DLOG_SAMPLE_ALL;
         Json::Json(&local_f8);
-        pJVar6 = Json::operator[](param_1,&local_108,"sample");
+        pJVar6 = Json::operator[](jsonChannel,&local_108,"sample");
         bVar4 = Json::GetObject(pJVar6,&local_f8);
         if (bVar4) {
           local_d8[0] = "dev";
@@ -1090,7 +1091,7 @@ LAB_143786a84:
             pDVar8 = pDVar8 + 1;
           } while (uVar9 < 3);
         }
-        pJVar6 = Json::operator[](param_1,&local_e8,"category");
+        pJVar6 = Json::operator[](jsonChannel,&local_e8,"category");
         bVar4 = Json::GetString(pJVar6,local_b8,0x80);
         if (bVar4) {
           lVar10 = -1;
@@ -1098,19 +1099,19 @@ LAB_143786a84:
             lVar12 = lVar10;
             lVar10 = lVar12 + 1;
           } while (local_b8[lVar12 + 1] != '\0');
-          _Size = lVar12 + 2;
-          pcVar5 = DLog_Alloc(_Size);
-          memset(pcVar5,0,_Size);
-          DLog_strcpy(pcVar5,_Size,local_b8);
-          param_3->categoryName = pcVar5;
+          size = lVar12 + 2;
+          pcVar5 = DLog_Alloc(size);
+          memset(pcVar5,0,size);
+          DLog_strcpy(pcVar5,size,local_b8);
+          channelRef->categoryName = pcVar5;
         }
         return true;
       }
       iVar11 = iVar11 + 1;
       lVar10 = lVar10 + 0x48;
-    } while (iVar11 < param_2->channelCount);
+    } while (iVar11 < schemaRoot->channelCount);
   }
-  Json::Name(param_1);
+  Json::Name(jsonChannel);
   DLog_PrintError("ChannelRef channel \'%s\' not found\n");
   return false;
 }
@@ -1122,8 +1123,8 @@ LAB_143786a84:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-DLog_ParseEvent(Json *param_1,DLogSchema *param_2,DLogEvent *param_3,Json *param_4,
-               DLogEvent *param_5)
+DLog_ParseEvent(Json *jsonEvent,DLogSchema *schemaRoot,DLogEvent *dlogRows,Json *jsonTypes,
+               DLogEvent *event)
 
 {
   DLogSampleGroup *pDVar1;
@@ -1169,34 +1170,34 @@ DLog_ParseEvent(Json *param_1,DLogSchema *param_2,DLogEvent *param_3,Json *param
   longlong lVar18;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_248;
-  local_200 = param_1;
-  local_1f8.m_key = (char *)param_4;
-  local_1c8.m_key = (char *)param_2;
-  memset(param_5,0,0x70);
-  pcVar7 = Json::Name(param_1);
+  local_200 = jsonEvent;
+  local_1f8.m_key = (char *)jsonTypes;
+  local_1c8.m_key = (char *)schemaRoot;
+  memset(event,0,0x70);
+  pcVar7 = Json::Name(jsonEvent);
   pcVar7 = DLog_AllocString(pcVar7);
-  param_5->name = pcVar7;
+  event->name = pcVar7;
   Json::Json(&local_1a8);
-  pJVar8 = Json::operator[](param_1,&local_1d8,"rows");
+  pJVar8 = Json::operator[](jsonEvent,&local_1d8,"rows");
   bVar6 = Json::GetArray(pJVar8,&local_1a8);
   uVar23 = 0;
   if ((bVar6) &&
-     (uVar9 = Json::Size(&local_1a8), param_2 = (DLogSchema *)local_1c8.m_key, uVar9 != 0)) {
+     (uVar9 = Json::Size(&local_1a8), schemaRoot = (DLogSchema *)local_1c8.m_key, uVar9 != 0)) {
     pDVar10 = DLog_Alloc(uVar9 * 0x38);
-    param_5->rows = pDVar10;
+    event->rows = pDVar10;
     memset(pDVar10,0,uVar9 * 0x38);
     Json::begin(&local_1a8,&local_218);
     pJVar8 = Json::end(&local_1d8);
     bVar6 = Json::operator!=(&local_218,pJVar8);
-    param_2 = (DLogSchema *)local_1c8.m_key;
+    schemaRoot = (DLogSchema *)local_1c8.m_key;
     if (bVar6) {
       do {
-        DLog_Assert((ulonglong)(longlong)param_5->rowCount < uVar9,
+        DLog_Assert((ulonglong)(longlong)event->rowCount < uVar9,
                     "event->rowCount < jsonEventRowCount",
                     "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_parse.cpp",
                     "DLog_ParseEvent",0x353);
-        pDVar10 = param_5->rows + param_5->rowCount;
-        param_5->rowCount = param_5->rowCount + 1;
+        pDVar10 = event->rows + event->rowCount;
+        event->rowCount = event->rowCount + 1;
         pDVar10->name = (char *)0x0;
         pDVar10->type = (char *)0x0;
         pDVar10->columns = (DLogColumn *)0x0;
@@ -1215,8 +1216,8 @@ DLog_ParseEvent(Json *param_1,DLogSchema *param_2,DLogEvent *param_3,Json *param
             local_208[0] = 0;
             pJVar8 = Json::operator[](&local_218,&local_158,"count");
             Json::GetInt32(pJVar8,local_208);
-            if (0 < param_3->rowCount) {
-              ppcVar19 = &param_3->rows->type;
+            if (0 < dlogRows->rowCount) {
+              ppcVar19 = &dlogRows->rows->type;
               uVar20 = uVar23;
               uVar21 = uVar23;
 LAB_1437871a8:
@@ -1229,7 +1230,7 @@ LAB_1437871a8:
                 pcVar7 = pcVar7 + 1;
               } while (cVar2 != '\0');
               if (cVar3 != cVar2) goto code_r0x0001437871db;
-              pDVar14 = param_3->rows + (int)uVar21;
+              pDVar14 = dlogRows->rows + (int)uVar21;
               if (pDVar14 != (DLogRow *)0x0) {
                 pcVar7 = pDVar14->type;
                 pDVar11 = pDVar14->columns;
@@ -1270,38 +1271,38 @@ LAB_1437871ea:
         else {
           DLog_PrintError("Event \'%s\' rowRef required field \'name\' not found\n");
         }
-        param_5->rowCount = param_5->rowCount + -1;
+        event->rowCount = event->rowCount + -1;
 LAB_143787206:
         Json::operator++(&local_218,&local_1e8);
         pJVar8 = Json::end(&local_1d8);
         bVar6 = Json::operator!=(&local_218,pJVar8);
-        param_1 = local_200;
-        param_2 = (DLogSchema *)local_1c8.m_key;
-        param_4 = (Json *)local_1f8.m_key;
+        jsonEvent = local_200;
+        schemaRoot = (DLogSchema *)local_1c8.m_key;
+        jsonTypes = (Json *)local_1f8.m_key;
       } while (bVar6);
     }
   }
   Json::Json(&local_198);
-  pJVar8 = Json::operator[](param_1,&local_1e8,"columns");
+  pJVar8 = Json::operator[](jsonEvent,&local_1e8,"columns");
   bVar6 = Json::GetArray(pJVar8,&local_198);
   if ((bVar6) && (uVar9 = Json::Size(&local_198), uVar9 != 0)) {
     uVar16 = (uVar9 + 1) * 0x20;
     pDVar11 = DLog_Alloc(uVar16);
-    param_5->columns = pDVar11;
+    event->columns = pDVar11;
     memset(pDVar11,0,uVar16);
     Json::begin(&local_198,&local_218);
     pJVar8 = Json::end(&local_1c8);
     bVar6 = Json::operator!=(&local_218,pJVar8);
     if (bVar6) {
       do {
-        DLog_Assert((ulonglong)(longlong)param_5->columnCount < uVar9,
+        DLog_Assert((ulonglong)(longlong)event->columnCount < uVar9,
                     "event->columnCount < jsonEventColumnCount",
                     "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_parse.cpp",
                     "DLog_ParseEvent",0x38e);
-        local_1d8.m_key = param_4->m_key;
-        local_1d8.m_value = param_4->m_value;
-        pDVar11 = param_5->columns + param_5->columnCount;
-        param_5->columnCount = param_5->columnCount + 1;
+        local_1d8.m_key = jsonTypes->m_key;
+        local_1d8.m_value = jsonTypes->m_value;
+        pDVar11 = event->columns + event->columnCount;
+        event->columnCount = event->columnCount + 1;
         local_1f8.m_key = local_218.m_key;
         local_1f8.m_value = local_218.m_value;
         bVar6 = DLog_ParseColumn(&local_1f8,&local_1d8,pDVar11);
@@ -1313,7 +1314,7 @@ LAB_143787206:
           pDVar11->stringSize = 0;
           *(undefined8 *)&pDVar11->arrayCount = 0;
           pDVar11->enumRef = (DLogEnum *)0x0;
-          param_5->columnCount = param_5->columnCount + -1;
+          event->columnCount = event->columnCount + -1;
         }
         Json::operator++(&local_218,&local_1e8);
         pJVar8 = Json::end(&local_1c8);
@@ -1321,8 +1322,8 @@ LAB_143787206:
       } while (bVar6);
     }
   }
-  pDVar1 = &param_5->sampleGroup;
-  (param_5->sampleGroup).rate = 1.0;
+  pDVar1 = &event->sampleGroup;
+  (event->sampleGroup).rate = 1.0;
   pDVar1->type = DLOG_SAMPLE_TYPE_NONE;
   Json::Json(&local_1b8);
   pJVar8 = local_200;
@@ -1356,7 +1357,7 @@ LAB_143787206:
               bVar6 = Json::GetString(pJVar12,&local_1f8.m_key);
               if (bVar6) {
                 pcVar7 = DLog_AllocString(local_1f8.m_key);
-                (param_5->sampleGroup).name = pcVar7;
+                (event->sampleGroup).name = pcVar7;
               }
               else {
                 DLog_PrintError("Event \'%s\' field \'group\' required field \'name\' not found\n");
@@ -1366,7 +1367,7 @@ LAB_143787206:
               pJVar12 = Json::operator[](&local_1b8,&local_1e8,"rate");
               bVar6 = Json::GetFloat64(pJVar12,(double *)&local_1f8);
               if (bVar6) {
-                (param_5->sampleGroup).rate = (float)((double)local_1f8.m_key * 0.01);
+                (event->sampleGroup).rate = (float)((double)local_1f8.m_key * 0.01);
               }
               else {
                 DLog_PrintError("Event \'%s\' field \'group\' required field \'rate\' not found\n");
@@ -1392,22 +1393,22 @@ LAB_143787554:
     uVar9 = Json::Size(&local_188);
     if (uVar9 != 0) {
       pDVar13 = DLog_Alloc(uVar9 * 0x18);
-      param_5->channelRefs = pDVar13;
+      event->channelRefs = pDVar13;
       memset(pDVar13,0,uVar9 * 0x18);
       Json::begin(&local_188,&local_218);
       pJVar8 = Json::end(&local_1f8);
       bVar6 = Json::operator!=(&local_218,pJVar8);
       if (bVar6) {
         do {
-          DLog_Assert((ulonglong)(longlong)param_5->channelRefCount < uVar9,
+          DLog_Assert((ulonglong)(longlong)event->channelRefCount < uVar9,
                       "event->channelRefCount < jsonEventChannelCount",
                       "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_parse.cpp",
                       "DLog_ParseEvent",0x3db);
           local_1d8.m_key = local_218.m_key;
           local_1d8.m_value = local_218.m_value;
-          pDVar13 = param_5->channelRefs + param_5->channelRefCount;
-          param_5->channelRefCount = param_5->channelRefCount + 1;
-          bVar6 = DLog_ParseChannelRef(&local_1d8,param_2,pDVar13);
+          pDVar13 = event->channelRefs + event->channelRefCount;
+          event->channelRefCount = event->channelRefCount + 1;
+          bVar6 = DLog_ParseChannelRef(&local_1d8,schemaRoot,pDVar13);
           if (!bVar6) {
             Json::Name(&local_218);
             DLog_PrintError("Event \'%s\' channelRef \'%s\' failed to parse\n");
@@ -1418,7 +1419,7 @@ LAB_143787554:
             pDVar13->sample[1] = DLOG_SAMPLE_NONE;
             pDVar13->sample[2] = DLOG_SAMPLE_NONE;
             *(undefined5 *)&pDVar13->field_0x13 = 0;
-            param_5->channelRefCount = param_5->channelRefCount + -1;
+            event->channelRefCount = event->channelRefCount + -1;
           }
           Json::operator++(&local_218,&local_1e8);
           pJVar8 = Json::end(&local_1f8);
@@ -1437,7 +1438,7 @@ code_r0x0001437871db:
   uVar21 = (ulonglong)((int)uVar21 + 1);
   uVar20 = uVar20 + 1;
   ppcVar19 = ppcVar19 + 7;
-  if ((longlong)param_3->rowCount <= (longlong)uVar20) goto LAB_1437871ea;
+  if ((longlong)dlogRows->rowCount <= (longlong)uVar20) goto LAB_1437871ea;
   goto LAB_1437871a8;
 }
 
@@ -1450,36 +1451,36 @@ code_r0x0001437871db:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-DLogSchema * __cdecl DLog_Parse(char *param_1)
+DLogSchema * __cdecl DLog_Parse(char *text)
 
 {
-  DLogHashTable *pDVar1;
-  DLogChannel **ppDVar2;
-  DLogEnum *pDVar3;
-  DLogSchema *pDVar4;
-  bool bVar5;
+  DLogHashTable *table;
+  DLogChannel **ppDVar1;
+  DLogEnum *pDVar2;
+  DLogSchema *pDVar3;
+  bool bVar4;
+  int iVar5;
   int iVar6;
-  int iVar7;
-  DLogSchema *_Dst;
-  Json *pJVar8;
-  char *pcVar9;
-  ulong64 uVar10;
-  DLogVar *pDVar11;
-  char *pcVar12;
-  DLogHash *pDVar13;
-  DLogChannel *pDVar14;
-  DLogEvent *pDVar15;
-  byte bVar16;
-  DLogChannelRef *pDVar17;
-  ulong64 uVar18;
-  DLogRow *pDVar19;
+  DLogSchema *schemaRoot;
+  Json *pJVar7;
+  char *pcVar8;
+  ulong64 uVar9;
+  DLogVar *pDVar10;
+  char *pcVar11;
+  DLogHash *pDVar12;
+  DLogChannel *pDVar13;
+  DLogEvent *pDVar14;
+  byte bVar15;
+  DLogChannelRef *pDVar16;
+  ulong64 uVar17;
+  DLogRow *pDVar18;
+  longlong lVar19;
   longlong lVar20;
-  longlong lVar21;
-  undefined8 *puVar23;
-  longlong *plVar24;
-  ulonglong uVar25;
-  longlong *plVar26;
-  int iVar27;
+  undefined8 *puVar22;
+  longlong *plVar23;
+  ulonglong uVar24;
+  longlong *plVar25;
+  int iVar26;
   undefined1 auStackY_328 [32];
   Json local_2f8;
   Json local_2e8;
@@ -1506,446 +1507,446 @@ DLogSchema * __cdecl DLog_Parse(char *param_1)
   Json local_148;
   char local_138 [256];
   ulonglong local_38;
-  longlong lVar22;
+  longlong lVar21;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_328;
   Json::Json(&local_2c8);
-  bVar5 = Json::Parse(&local_2c8,param_1,local_138,0x100);
-  if (bVar5) {
-    _Dst = DLog_Alloc(0x58);
-    local_288 = _Dst;
-    memset(_Dst,0,0x58);
-    pJVar8 = Json::operator[](&local_2c8,&local_2d8,"project");
-    pcVar9 = Json::ToString(pJVar8,"");
-    pcVar9 = DLog_AllocString(pcVar9);
-    _Dst->project = pcVar9;
-    pJVar8 = Json::operator[](&local_2c8,&local_2d8,"vars");
-    uVar10 = Json::Size(pJVar8);
-    pDVar11 = DLog_Alloc(uVar10 << 4);
-    _Dst->vars = pDVar11;
-    pJVar8 = Json::operator[](&local_2c8,&local_2d8,"vars");
-    Json::begin(pJVar8,&local_2e8);
-    pJVar8 = Json::end(&local_2b0);
-    bVar5 = Json::operator!=(&local_2e8,pJVar8);
-    if (bVar5) {
+  bVar4 = Json::Parse(&local_2c8,text,local_138,0x100);
+  if (bVar4) {
+    schemaRoot = DLog_Alloc(0x58);
+    local_288 = schemaRoot;
+    memset(schemaRoot,0,0x58);
+    pJVar7 = Json::operator[](&local_2c8,&local_2d8,"project");
+    pcVar8 = Json::ToString(pJVar7,"");
+    pcVar8 = DLog_AllocString(pcVar8);
+    schemaRoot->project = pcVar8;
+    pJVar7 = Json::operator[](&local_2c8,&local_2d8,"vars");
+    uVar9 = Json::Size(pJVar7);
+    pDVar10 = DLog_Alloc(uVar9 << 4);
+    schemaRoot->vars = pDVar10;
+    pJVar7 = Json::operator[](&local_2c8,&local_2d8,"vars");
+    Json::begin(pJVar7,&local_2e8);
+    pJVar7 = Json::end(&local_2b0);
+    bVar4 = Json::operator!=(&local_2e8,pJVar7);
+    if (bVar4) {
       do {
-        pcVar9 = Json::Name(&local_2e8);
-        lVar20 = -1;
+        pcVar8 = Json::Name(&local_2e8);
+        lVar19 = -1;
         do {
-          lVar21 = lVar20;
-          lVar20 = lVar21 + 1;
-        } while (pcVar9[lVar20] != '\0');
-        uVar10 = lVar21 + 2;
-        pcVar12 = DLog_Alloc(uVar10);
-        memset(pcVar12,0,uVar10);
-        DLog_strcpy(pcVar12,uVar10,pcVar9);
-        _Dst->vars[_Dst->varCount].name = pcVar12;
-        pcVar9 = Json::ToString(&local_2e8,"");
-        lVar20 = -1;
+          lVar20 = lVar19;
+          lVar19 = lVar20 + 1;
+        } while (pcVar8[lVar19] != '\0');
+        uVar9 = lVar20 + 2;
+        pcVar11 = DLog_Alloc(uVar9);
+        memset(pcVar11,0,uVar9);
+        DLog_strcpy(pcVar11,uVar9,pcVar8);
+        schemaRoot->vars[schemaRoot->varCount].name = pcVar11;
+        pcVar8 = Json::ToString(&local_2e8,"");
+        lVar19 = -1;
         do {
-          lVar21 = lVar20;
-          lVar20 = lVar21 + 1;
-        } while (pcVar9[lVar20] != '\0');
-        uVar10 = lVar21 + 2;
-        pcVar12 = DLog_Alloc(uVar10);
-        memset(pcVar12,0,uVar10);
-        DLog_strcpy(pcVar12,uVar10,pcVar9);
-        _Dst->vars[_Dst->varCount].value = pcVar12;
-        _Dst->varCount = _Dst->varCount + 1;
+          lVar20 = lVar19;
+          lVar19 = lVar20 + 1;
+        } while (pcVar8[lVar19] != '\0');
+        uVar9 = lVar20 + 2;
+        pcVar11 = DLog_Alloc(uVar9);
+        memset(pcVar11,0,uVar9);
+        DLog_strcpy(pcVar11,uVar9,pcVar8);
+        schemaRoot->vars[schemaRoot->varCount].value = pcVar11;
+        schemaRoot->varCount = schemaRoot->varCount + 1;
         Json::operator++(&local_2e8,&local_2d8);
-        pJVar8 = Json::end(&local_2b0);
-        bVar5 = Json::operator!=(&local_2e8,pJVar8);
-      } while (bVar5);
+        pJVar7 = Json::end(&local_2b0);
+        bVar4 = Json::operator!=(&local_2e8,pJVar7);
+      } while (bVar4);
     }
-    pJVar8 = Json::operator[](&local_2c8,&local_2d8,"guid_seed");
-    bVar5 = Json::GetString(pJVar8,&local_250);
-    if (bVar5) {
-      uVar10 = strtoull(local_250,&local_2e8,0x10);
-      _Dst->guidSeed = uVar10;
+    pJVar7 = Json::operator[](&local_2c8,&local_2d8,"guid_seed");
+    bVar4 = Json::GetString(pJVar7,&local_250);
+    if (bVar4) {
+      uVar9 = strtoull(local_250,&local_2e8,0x10);
+      schemaRoot->guidSeed = uVar9;
     }
     Json::operator[](&local_2c8,&local_208,"types");
     s_enumCount = 0;
-    pJVar8 = Json::operator[](&local_2c8,&local_2d8,"types");
-    Json::ToObject(pJVar8,&local_2b0);
+    pJVar7 = Json::operator[](&local_2c8,&local_2d8,"types");
+    Json::ToObject(pJVar7,&local_2b0);
     Json::begin(&local_2b0,&local_2e8);
     Json::end(&local_2f8);
-    bVar5 = Json::operator!=(&local_2e8,&local_2f8);
-    if (bVar5) {
+    bVar4 = Json::operator!=(&local_2e8,&local_2f8);
+    if (bVar4) {
       do {
-        pJVar8 = Json::operator*(&local_2e8);
-        local_260.m_key = pJVar8->m_key;
-        local_260.m_value = pJVar8->m_value;
-        pJVar8 = Json::operator[](&local_260,&local_2d8,"values");
-        pJVar8 = Json::ToObject(pJVar8,&local_298);
-        bVar5 = Json::IsUndefined(pJVar8);
-        if (!bVar5) {
+        pJVar7 = Json::operator*(&local_2e8);
+        local_260.m_key = pJVar7->m_key;
+        local_260.m_value = pJVar7->m_value;
+        pJVar7 = Json::operator[](&local_260,&local_2d8,"values");
+        pJVar7 = Json::ToObject(pJVar7,&local_298);
+        bVar4 = Json::IsUndefined(pJVar7);
+        if (!bVar4) {
           s_enumCount = s_enumCount + 1;
         }
         Json::operator++(&local_2e8,&local_218);
-        bVar5 = Json::operator!=(&local_2e8,&local_2f8);
-      } while (bVar5);
+        bVar4 = Json::operator!=(&local_2e8,&local_2f8);
+      } while (bVar4);
     }
     s_enums = DLog_Alloc((longlong)s_enumCount * 0x18);
     memset(s_enums,0,(longlong)s_enumCount * 0x18);
-    iVar27 = 0;
-    pJVar8 = Json::operator[](&local_2c8,&local_2d8,"types");
-    Json::ToObject(pJVar8,&local_298);
+    iVar26 = 0;
+    pJVar7 = Json::operator[](&local_2c8,&local_2d8,"types");
+    Json::ToObject(pJVar7,&local_298);
     Json::begin(&local_298,&local_2f8);
     Json::end(&local_2b0);
-    bVar5 = Json::operator!=(&local_2f8,&local_2b0);
-    if (bVar5) {
-      lVar20 = 0;
+    bVar4 = Json::operator!=(&local_2f8,&local_2b0);
+    if (bVar4) {
+      lVar19 = 0;
       do {
-        pJVar8 = Json::operator*(&local_2f8);
-        local_2e8.m_key = pJVar8->m_key;
-        local_2e8.m_value = pJVar8->m_value;
-        pJVar8 = Json::operator[](&local_2e8,&local_148,"values");
-        pJVar8 = Json::ToObject(pJVar8,&local_188);
-        bVar5 = Json::IsUndefined(pJVar8);
-        if ((!bVar5) &&
-           (DLog_Assert(iVar27 < s_enumCount,"enumIndex < s_enumCount",
+        pJVar7 = Json::operator*(&local_2f8);
+        local_2e8.m_key = pJVar7->m_key;
+        local_2e8.m_value = pJVar7->m_value;
+        pJVar7 = Json::operator[](&local_2e8,&local_148,"values");
+        pJVar7 = Json::ToObject(pJVar7,&local_188);
+        bVar4 = Json::IsUndefined(pJVar7);
+        if ((!bVar4) &&
+           (DLog_Assert(iVar26 < s_enumCount,"enumIndex < s_enumCount",
                         "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_parse.cpp"
-                        ,"DLog_Parse",0x429), iVar27 < s_enumCount)) {
-          pcVar9 = Json::Name(&local_2e8);
-          lVar21 = -1;
+                        ,"DLog_Parse",0x429), iVar26 < s_enumCount)) {
+          pcVar8 = Json::Name(&local_2e8);
+          lVar20 = -1;
           do {
-            lVar22 = lVar21;
-            lVar21 = lVar22 + 1;
-          } while (pcVar9[lVar21] != '\0');
-          uVar10 = lVar22 + 2;
-          pcVar12 = DLog_Alloc(uVar10);
-          memset(pcVar12,0,uVar10);
-          DLog_strcpy(pcVar12,uVar10,pcVar9);
-          pDVar3 = s_enums;
-          lVar21 = (longlong)iVar27;
-          iVar27 = iVar27 + 1;
-          *(char **)((longlong)&s_enums->name + lVar20) = pcVar12;
-          lVar20 = lVar20 + 0x18;
-          pDVar1 = &pDVar3[lVar21].values;
-          pJVar8 = Json::operator[](&local_2e8,&local_178,"values");
-          uVar10 = Json::Size(pJVar8);
-          uVar18 = (longlong)(int)uVar10 << 3;
-          pDVar13 = DLog_Alloc(uVar18);
-          memset(pDVar13,0,uVar18);
-          DLog_HashTableCreate(pDVar1,pDVar13,(int)uVar10);
-          pJVar8 = Json::operator[](&local_2e8,&local_168,"values");
-          Json::ToObject(pJVar8,&local_2d8);
+            lVar21 = lVar20;
+            lVar20 = lVar21 + 1;
+          } while (pcVar8[lVar20] != '\0');
+          uVar9 = lVar21 + 2;
+          pcVar11 = DLog_Alloc(uVar9);
+          memset(pcVar11,0,uVar9);
+          DLog_strcpy(pcVar11,uVar9,pcVar8);
+          pDVar2 = s_enums;
+          lVar20 = (longlong)iVar26;
+          iVar26 = iVar26 + 1;
+          *(char **)((longlong)&s_enums->name + lVar19) = pcVar11;
+          lVar19 = lVar19 + 0x18;
+          table = &pDVar2[lVar20].values;
+          pJVar7 = Json::operator[](&local_2e8,&local_178,"values");
+          uVar9 = Json::Size(pJVar7);
+          uVar17 = (longlong)(int)uVar9 << 3;
+          pDVar12 = DLog_Alloc(uVar17);
+          memset(pDVar12,0,uVar17);
+          DLog_HashTableCreate(table,pDVar12,(int)uVar9);
+          pJVar7 = Json::operator[](&local_2e8,&local_168,"values");
+          Json::ToObject(pJVar7,&local_2d8);
           Json::begin(&local_2d8,&local_270);
           Json::end(&local_260);
-          bVar5 = Json::operator!=(&local_270,&local_260);
-          if (bVar5) {
+          bVar4 = Json::operator!=(&local_270,&local_260);
+          if (bVar4) {
             do {
-              pJVar8 = Json::operator*(&local_270);
-              local_218.m_key = pJVar8->m_key;
-              local_218.m_value = pJVar8->m_value;
-              pcVar9 = Json::Name(&local_218);
-              iVar6 = atoi(pcVar9);
-              pcVar9 = Json::ToString(&local_218,"");
-              DLog_HashTableAdd(pDVar1,pcVar9,iVar6);
+              pJVar7 = Json::operator*(&local_270);
+              local_218.m_key = pJVar7->m_key;
+              local_218.m_value = pJVar7->m_value;
+              pcVar8 = Json::Name(&local_218);
+              iVar5 = atoi(pcVar8);
+              pcVar8 = Json::ToString(&local_218,"");
+              DLog_HashTableAdd(table,pcVar8,iVar5);
               Json::operator++(&local_270,&local_158);
-              bVar5 = Json::operator!=(&local_270,&local_260);
-            } while (bVar5);
+              bVar4 = Json::operator!=(&local_270,&local_260);
+            } while (bVar4);
           }
-          DLog_HashTableSort(pDVar1);
+          DLog_HashTableSort(table);
         }
         Json::operator++(&local_2f8,&local_280);
-        bVar5 = Json::operator!=(&local_2f8,&local_2b0);
-      } while (bVar5);
+        bVar4 = Json::operator!=(&local_2f8,&local_2b0);
+      } while (bVar4);
     }
     Json::Json(&local_248);
-    pJVar8 = Json::operator[](&local_2c8,&local_280,"channels");
-    bVar5 = Json::GetObject(pJVar8,&local_248);
-    if (!bVar5) {
+    pJVar7 = Json::operator[](&local_2c8,&local_280,"channels");
+    bVar4 = Json::GetObject(pJVar7,&local_248);
+    if (!bVar4) {
       DLog_PrintError("Schema required field \'channels\' not found\n");
     }
-    uVar10 = Json::Size(&local_248);
-    if (uVar10 != 0) {
-      pDVar14 = DLog_Alloc(uVar10 * 0x48);
-      _Dst->channels = pDVar14;
-      memset(pDVar14,0,uVar10 * 0x48);
+    uVar9 = Json::Size(&local_248);
+    if (uVar9 != 0) {
+      pDVar13 = DLog_Alloc(uVar9 * 0x48);
+      schemaRoot->channels = pDVar13;
+      memset(pDVar13,0,uVar9 * 0x48);
       Json::begin(&local_248,&local_2f8);
-      pJVar8 = Json::end(&local_298);
-      bVar5 = Json::operator!=(&local_2f8,pJVar8);
-      if (bVar5) {
+      pJVar7 = Json::end(&local_298);
+      bVar4 = Json::operator!=(&local_2f8,pJVar7);
+      if (bVar4) {
         do {
-          DLog_Assert((ulonglong)(longlong)_Dst->channelCount < uVar10,
+          DLog_Assert((ulonglong)(longlong)schemaRoot->channelCount < uVar9,
                       "schemaRoot->channelCount < jsonChannelCount",
                       "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_parse.cpp",
                       "DLog_Parse",0x44e);
           local_2d8.m_key = local_2f8.m_key;
           local_2d8.m_value = local_2f8.m_value;
-          pDVar14 = _Dst->channels + _Dst->channelCount;
-          _Dst->channelCount = _Dst->channelCount + 1;
-          bVar5 = DLog_ParseChannel(&local_2d8,pDVar14);
-          if (!bVar5) {
-            DLog_Free(pDVar14->name);
-            DLog_Free(pDVar14->serializers);
-            DLog_Free(pDVar14->postSerializers);
-            pDVar14->name = (char *)0x0;
-            pDVar14->serializers = (DLogSerializer **)0x0;
-            *(undefined8 *)&pDVar14->serializerCount = 0;
-            pDVar14->postSerializers = (DLogSerializer **)0x0;
-            *(undefined8 *)&pDVar14->postSerializerCount = 0;
-            pDVar14->endpoint = (DLogEndpoint *)0x0;
-            pDVar14->bufferSize = 0;
-            pDVar14->bufferTimeMilliseconds = 0;
-            pDVar14->bufferFlushSize = 0;
-            pDVar14->envs = 0;
-            pDVar14->platforms = 0;
-            pDVar14->requireSchema = false;
-            *(undefined3 *)&pDVar14->field_0x45 = 0;
-            _Dst->channelCount = _Dst->channelCount + -1;
+          pDVar13 = schemaRoot->channels + schemaRoot->channelCount;
+          schemaRoot->channelCount = schemaRoot->channelCount + 1;
+          bVar4 = DLog_ParseChannel(&local_2d8,pDVar13);
+          if (!bVar4) {
+            DLog_Free(pDVar13->name);
+            DLog_Free(pDVar13->serializers);
+            DLog_Free(pDVar13->postSerializers);
+            pDVar13->name = (char *)0x0;
+            pDVar13->serializers = (DLogSerializer **)0x0;
+            *(undefined8 *)&pDVar13->serializerCount = 0;
+            pDVar13->postSerializers = (DLogSerializer **)0x0;
+            *(undefined8 *)&pDVar13->postSerializerCount = 0;
+            pDVar13->endpoint = (DLogEndpoint *)0x0;
+            pDVar13->bufferSize = 0;
+            pDVar13->bufferTimeMilliseconds = 0;
+            pDVar13->bufferFlushSize = 0;
+            pDVar13->envs = 0;
+            pDVar13->platforms = 0;
+            pDVar13->requireSchema = false;
+            *(undefined3 *)&pDVar13->field_0x45 = 0;
+            schemaRoot->channelCount = schemaRoot->channelCount + -1;
           }
           Json::operator++(&local_2f8,&local_280);
-          pJVar8 = Json::end(&local_298);
-          bVar5 = Json::operator!=(&local_2f8,pJVar8);
-        } while (bVar5);
+          pJVar7 = Json::end(&local_298);
+          bVar4 = Json::operator!=(&local_2f8,pJVar7);
+        } while (bVar4);
       }
     }
     Json::Json(&local_238);
-    pJVar8 = Json::operator[](&local_2c8,&local_280,"rows");
-    bVar5 = Json::GetObject(pJVar8,&local_238);
-    if (!bVar5) {
+    pJVar7 = Json::operator[](&local_2c8,&local_280,"rows");
+    bVar4 = Json::GetObject(pJVar7,&local_238);
+    if (!bVar4) {
       DLog_PrintError("Schema required field \'rows\' not found\n");
     }
-    uVar10 = Json::Size(&local_238);
+    uVar9 = Json::Size(&local_238);
     memset(&local_1f8,0,0x70);
-    if (uVar10 != 0) {
-      local_1f8.rows = DLog_Alloc(uVar10 * 0x58);
-      memset(local_1f8.rows,0,uVar10 * 0x58);
+    if (uVar9 != 0) {
+      local_1f8.rows = DLog_Alloc(uVar9 * 0x58);
+      memset(local_1f8.rows,0,uVar9 * 0x58);
       Json::begin(&local_238,&local_2f8);
-      pJVar8 = Json::end(&local_2b0);
-      bVar5 = Json::operator!=(&local_2f8,pJVar8);
-      if (bVar5) {
+      pJVar7 = Json::end(&local_2b0);
+      bVar4 = Json::operator!=(&local_2f8,pJVar7);
+      if (bVar4) {
         do {
-          DLog_Assert((ulonglong)(longlong)local_1f8.rowCount < uVar10,
+          DLog_Assert((ulonglong)(longlong)local_1f8.rowCount < uVar9,
                       "dlogRows.rowCount < jsonRowCount",
                       "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_parse.cpp",
                       "DLog_Parse",0x46b);
-          lVar20 = (longlong)local_1f8.rowCount;
+          lVar19 = (longlong)local_1f8.rowCount;
           local_1f8.rowCount = local_1f8.rowCount + 1;
-          pDVar19 = local_1f8.rows + lVar20;
+          pDVar18 = local_1f8.rows + lVar19;
           local_2d8.m_key = local_208.m_key;
           local_2d8.m_value = local_208.m_value;
           local_298.m_key = local_2f8.m_key;
           local_298.m_value = local_2f8.m_value;
-          bVar5 = DLog_ParseRow(&local_298,&local_2d8,pDVar19);
-          if (!bVar5) {
-            DLog_Free(pDVar19);
+          bVar4 = DLog_ParseRow(&local_298,&local_2d8,pDVar18);
+          if (!bVar4) {
+            DLog_Free(pDVar18);
             local_1f8.rowCount = local_1f8.rowCount + -1;
           }
           Json::operator++(&local_2f8,&local_280);
-          pJVar8 = Json::end(&local_2b0);
-          bVar5 = Json::operator!=(&local_2f8,pJVar8);
-        } while (bVar5);
+          pJVar7 = Json::end(&local_2b0);
+          bVar4 = Json::operator!=(&local_2f8,pJVar7);
+        } while (bVar4);
       }
     }
-    pDVar13 = (DLogHash *)0x0;
+    pDVar12 = (DLogHash *)0x0;
     if (0 < local_1f8.rowCount) {
-      pDVar13 = DLog_Alloc((longlong)local_1f8.rowCount << 3);
+      pDVar12 = DLog_Alloc((longlong)local_1f8.rowCount << 3);
     }
-    DLog_HashTableCreate(&local_1f8.rowHashTable,pDVar13,local_1f8.rowCount);
-    iVar27 = 0;
+    DLog_HashTableCreate(&local_1f8.rowHashTable,pDVar12,local_1f8.rowCount);
+    iVar26 = 0;
     if (0 < local_1f8.rowCount) {
-      lVar20 = 0;
+      lVar19 = 0;
       do {
-        pDVar19 = local_1f8.rows;
+        pDVar18 = local_1f8.rows;
         DLog_HashTableAdd(&local_1f8.rowHashTable,
-                          *(char **)((longlong)&(local_1f8.rows)->type + lVar20),iVar27);
-        iVar6 = *(int *)((longlong)&pDVar19->columnCount + lVar20);
-        pDVar13 = (DLogHash *)0x0;
-        if (0 < iVar6) {
-          pDVar13 = DLog_Alloc((longlong)iVar6 << 3);
-          iVar6 = *(int *)((longlong)&pDVar19->columnCount + lVar20);
+                          *(char **)((longlong)&(local_1f8.rows)->type + lVar19),iVar26);
+        iVar5 = *(int *)((longlong)&pDVar18->columnCount + lVar19);
+        pDVar12 = (DLogHash *)0x0;
+        if (0 < iVar5) {
+          pDVar12 = DLog_Alloc((longlong)iVar5 << 3);
+          iVar5 = *(int *)((longlong)&pDVar18->columnCount + lVar19);
         }
         DLog_HashTableCreate
-                  ((DLogHashTable *)((longlong)&(pDVar19->columnHashTable).list + lVar20),pDVar13,
-                   iVar6);
-        iVar6 = 0;
-        if (0 < *(int *)((longlong)&pDVar19->columnCount + lVar20)) {
-          lVar21 = 0;
+                  ((DLogHashTable *)((longlong)&(pDVar18->columnHashTable).list + lVar19),pDVar12,
+                   iVar5);
+        iVar5 = 0;
+        if (0 < *(int *)((longlong)&pDVar18->columnCount + lVar19)) {
+          lVar20 = 0;
           do {
-            DLog_HashTableAdd((DLogHashTable *)((longlong)&(pDVar19->columnHashTable).list + lVar20)
-                              ,*(char **)(lVar21 + *(longlong *)
-                                                    ((longlong)&pDVar19->columns + lVar20)),iVar6);
-            iVar6 = iVar6 + 1;
-            lVar21 = lVar21 + 0x20;
-          } while (iVar6 < *(int *)((longlong)&pDVar19->columnCount + lVar20));
+            DLog_HashTableAdd((DLogHashTable *)((longlong)&(pDVar18->columnHashTable).list + lVar19)
+                              ,*(char **)(lVar20 + *(longlong *)
+                                                    ((longlong)&pDVar18->columns + lVar19)),iVar5);
+            iVar5 = iVar5 + 1;
+            lVar20 = lVar20 + 0x20;
+          } while (iVar5 < *(int *)((longlong)&pDVar18->columnCount + lVar19));
         }
-        DLog_HashTableSort((DLogHashTable *)((longlong)&(pDVar19->columnHashTable).list + lVar20));
-        iVar27 = iVar27 + 1;
-        lVar20 = lVar20 + 0x38;
-      } while (iVar27 < local_1f8.rowCount);
+        DLog_HashTableSort((DLogHashTable *)((longlong)&(pDVar18->columnHashTable).list + lVar19));
+        iVar26 = iVar26 + 1;
+        lVar19 = lVar19 + 0x38;
+      } while (iVar26 < local_1f8.rowCount);
     }
     DLog_HashTableSort(&local_1f8.rowHashTable);
     Json::Json(&local_228);
-    pJVar8 = Json::operator[](&local_2c8,&local_280,"events");
-    bVar5 = Json::GetObject(pJVar8,&local_228);
-    if (!bVar5) {
+    pJVar7 = Json::operator[](&local_2c8,&local_280,"events");
+    bVar4 = Json::GetObject(pJVar7,&local_228);
+    if (!bVar4) {
       DLog_PrintError("Schema required field \'events\' not found\n");
     }
-    pcVar9 = (char *)Json::Size(&local_228);
-    local_2e8.m_key = pcVar9;
-    if (pcVar9 != (char *)0x0) {
-      pDVar15 = DLog_Alloc((longlong)pcVar9 * 0x70);
-      _Dst->events = pDVar15;
-      memset(pDVar15,0,(longlong)pcVar9 * 0x70);
+    pcVar8 = (char *)Json::Size(&local_228);
+    local_2e8.m_key = pcVar8;
+    if (pcVar8 != (char *)0x0) {
+      pDVar14 = DLog_Alloc((longlong)pcVar8 * 0x70);
+      schemaRoot->events = pDVar14;
+      memset(pDVar14,0,(longlong)pcVar8 * 0x70);
       Json::begin(&local_228,&local_2f8);
-      pJVar8 = Json::end(&local_2b0);
-      bVar5 = Json::operator!=(&local_2f8,pJVar8);
-      if (bVar5) {
+      pJVar7 = Json::end(&local_2b0);
+      bVar4 = Json::operator!=(&local_2f8,pJVar7);
+      if (bVar4) {
         do {
-          DLog_Assert((char *)(longlong)_Dst->eventCount < pcVar9,
+          DLog_Assert((char *)(longlong)schemaRoot->eventCount < pcVar8,
                       "schemaRoot->eventCount < jsonEventCount",
                       "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_parse.cpp",
                       "DLog_Parse",0x487);
-          pDVar15 = _Dst->events + _Dst->eventCount;
-          _Dst->eventCount = _Dst->eventCount + 1;
+          pDVar14 = schemaRoot->events + schemaRoot->eventCount;
+          schemaRoot->eventCount = schemaRoot->eventCount + 1;
           local_2d8.m_key = local_208.m_key;
           local_2d8.m_value = local_208.m_value;
           local_298.m_key = local_2f8.m_key;
           local_298.m_value = local_2f8.m_value;
-          bVar5 = DLog_ParseEvent(&local_298,_Dst,&local_1f8,&local_2d8,pDVar15);
-          if (bVar5) {
-            if (0 < pDVar15->channelRefCount) {
-              bVar16 = pDVar15->requireSchema;
-              uVar25 = (ulonglong)(uint)pDVar15->channelRefCount;
-              pDVar17 = pDVar15->channelRefs;
+          bVar4 = DLog_ParseEvent(&local_298,schemaRoot,&local_1f8,&local_2d8,pDVar14);
+          if (bVar4) {
+            if (0 < pDVar14->channelRefCount) {
+              bVar15 = pDVar14->requireSchema;
+              uVar24 = (ulonglong)(uint)pDVar14->channelRefCount;
+              pDVar16 = pDVar14->channelRefs;
               do {
-                ppDVar2 = &pDVar17->channel;
-                pDVar17 = pDVar17 + 1;
-                bVar16 = bVar16 | (*ppDVar2)->requireSchema;
-                pDVar15->requireSchema = (bool)bVar16;
-                uVar25 = uVar25 - 1;
-              } while (uVar25 != 0);
+                ppDVar1 = &pDVar16->channel;
+                pDVar16 = pDVar16 + 1;
+                bVar15 = bVar15 | (*ppDVar1)->requireSchema;
+                pDVar14->requireSchema = (bool)bVar15;
+                uVar24 = uVar24 - 1;
+              } while (uVar24 != 0);
             }
           }
           else {
-            DLog_Free(pDVar15->name);
-            iVar27 = 0;
-            if (0 < pDVar15->rowCount) {
-              lVar20 = 0;
+            DLog_Free(pDVar14->name);
+            iVar26 = 0;
+            if (0 < pDVar14->rowCount) {
+              lVar19 = 0;
               do {
-                pDVar19 = pDVar15->rows;
-                DLog_Free(*(void **)((longlong)&pDVar19->name + lVar20));
-                DLog_Free(*(void **)((longlong)&pDVar19->type + lVar20));
-                iVar6 = 0;
-                if (0 < *(int *)((longlong)&pDVar19->columnCount + lVar20)) {
-                  lVar21 = 0;
+                pDVar18 = pDVar14->rows;
+                DLog_Free(*(void **)((longlong)&pDVar18->name + lVar19));
+                DLog_Free(*(void **)((longlong)&pDVar18->type + lVar19));
+                iVar5 = 0;
+                if (0 < *(int *)((longlong)&pDVar18->columnCount + lVar19)) {
+                  lVar20 = 0;
                   do {
-                    puVar23 = (undefined8 *)
-                              (*(longlong *)((longlong)&pDVar19->columns + lVar20) + lVar21);
-                    DLog_Free((void *)*puVar23);
-                    iVar6 = iVar6 + 1;
-                    *puVar23 = 0;
-                    lVar21 = lVar21 + 0x20;
-                    puVar23[1] = 0;
-                    puVar23[2] = 0;
-                    puVar23[3] = 0;
-                  } while (iVar6 < *(int *)((longlong)&pDVar19->columnCount + lVar20));
+                    puVar22 = (undefined8 *)
+                              (*(longlong *)((longlong)&pDVar18->columns + lVar19) + lVar20);
+                    DLog_Free((void *)*puVar22);
+                    iVar5 = iVar5 + 1;
+                    *puVar22 = 0;
+                    lVar20 = lVar20 + 0x20;
+                    puVar22[1] = 0;
+                    puVar22[2] = 0;
+                    puVar22[3] = 0;
+                  } while (iVar5 < *(int *)((longlong)&pDVar18->columnCount + lVar19));
                 }
-                DLog_Free(*(void **)((longlong)&pDVar19->columns + lVar20));
-                iVar27 = iVar27 + 1;
-                *(undefined8 *)((longlong)&pDVar19->name + lVar20) = 0;
-                *(undefined8 *)((longlong)&pDVar19->type + lVar20) = 0;
-                *(undefined8 *)((longlong)&pDVar19->columns + lVar20) = 0;
-                *(undefined8 *)((longlong)&pDVar19->columnCount + lVar20) = 0;
-                *(undefined8 *)((longlong)&(pDVar19->columnHashTable).list + lVar20) = 0;
-                *(undefined8 *)((longlong)&(pDVar19->columnHashTable).count + lVar20) = 0;
-                *(undefined8 *)((longlong)&pDVar19->autoFill + lVar20) = 0;
-                lVar20 = lVar20 + 0x38;
-                pcVar9 = local_2e8.m_key;
-              } while (iVar27 < pDVar15->rowCount);
+                DLog_Free(*(void **)((longlong)&pDVar18->columns + lVar19));
+                iVar26 = iVar26 + 1;
+                *(undefined8 *)((longlong)&pDVar18->name + lVar19) = 0;
+                *(undefined8 *)((longlong)&pDVar18->type + lVar19) = 0;
+                *(undefined8 *)((longlong)&pDVar18->columns + lVar19) = 0;
+                *(undefined8 *)((longlong)&pDVar18->columnCount + lVar19) = 0;
+                *(undefined8 *)((longlong)&(pDVar18->columnHashTable).list + lVar19) = 0;
+                *(undefined8 *)((longlong)&(pDVar18->columnHashTable).count + lVar19) = 0;
+                *(undefined8 *)((longlong)&pDVar18->autoFill + lVar19) = 0;
+                lVar19 = lVar19 + 0x38;
+                pcVar8 = local_2e8.m_key;
+              } while (iVar26 < pDVar14->rowCount);
             }
-            iVar27 = 0;
-            if (0 < pDVar15->columnCount) {
+            iVar26 = 0;
+            if (0 < pDVar14->columnCount) {
               do {
-                DLog_Free(pDVar15->columns + iVar27);
-                iVar27 = iVar27 + 1;
-              } while (iVar27 < pDVar15->columnCount);
+                DLog_Free(pDVar14->columns + iVar26);
+                iVar26 = iVar26 + 1;
+              } while (iVar26 < pDVar14->columnCount);
             }
-            iVar27 = 0;
-            if (0 < pDVar15->channelRefCount) {
+            iVar26 = 0;
+            if (0 < pDVar14->channelRefCount) {
               do {
-                DLog_Free(pDVar15->channelRefs + iVar27);
-                iVar27 = iVar27 + 1;
-              } while (iVar27 < pDVar15->channelRefCount);
+                DLog_Free(pDVar14->channelRefs + iVar26);
+                iVar26 = iVar26 + 1;
+              } while (iVar26 < pDVar14->channelRefCount);
             }
-            DLog_Free(pDVar15->rows);
-            DLog_Free(pDVar15->columns);
-            DLog_Free(pDVar15->channelRefs);
-            memset(pDVar15,0,0x70);
+            DLog_Free(pDVar14->rows);
+            DLog_Free(pDVar14->columns);
+            DLog_Free(pDVar14->channelRefs);
+            memset(pDVar14,0,0x70);
             local_288->eventCount = local_288->eventCount + -1;
-            _Dst = local_288;
+            schemaRoot = local_288;
           }
           Json::operator++(&local_2f8,&local_280);
-          pJVar8 = Json::end(&local_2b0);
-          bVar5 = Json::operator!=(&local_2f8,pJVar8);
-        } while (bVar5);
+          pJVar7 = Json::end(&local_2b0);
+          bVar4 = Json::operator!=(&local_2f8,pJVar7);
+        } while (bVar4);
       }
     }
-    DLog_FinalizeSchema(_Dst);
+    DLog_FinalizeSchema(schemaRoot);
     DLog_Free(local_1f8.rows);
     local_2b8 = 0;
-    if (0 < _Dst->eventCount) {
+    if (0 < schemaRoot->eventCount) {
       local_2e8.m_key = (char *)0x0;
 LAB_1437859ad:
-      local_288 = (DLogSchema *)(local_2e8.m_key + (longlong)&_Dst->events->name);
-      iVar27 = 0;
+      local_288 = (DLogSchema *)(local_2e8.m_key + (longlong)&schemaRoot->events->name);
+      iVar26 = 0;
       if (0 < *(int *)((longlong)local_288 + 0x50)) {
-        plVar26 = *(longlong **)((longlong)local_288 + 0x48);
+        plVar25 = *(longlong **)((longlong)local_288 + 0x48);
         do {
-          lVar20 = *plVar26;
-          lVar21 = 0;
-          iVar6 = *(int *)(lVar20 + 0x10);
-          if (0 < iVar6) {
-            plVar24 = *(longlong **)(lVar20 + 8);
+          lVar19 = *plVar25;
+          lVar20 = 0;
+          iVar5 = *(int *)(lVar19 + 0x10);
+          if (0 < iVar5) {
+            plVar23 = *(longlong **)(lVar19 + 8);
             do {
-              iVar7 = strcmp(*(char **)(*plVar24 + 8),"protobuf");
-              if (iVar7 == 0) goto LAB_143785a4b;
-              lVar21 = lVar21 + 1;
-              plVar24 = plVar24 + 1;
-            } while (lVar21 < iVar6);
+              iVar6 = strcmp(*(char **)(*plVar23 + 8),"protobuf");
+              if (iVar6 == 0) goto LAB_143785a4b;
+              lVar20 = lVar20 + 1;
+              plVar23 = plVar23 + 1;
+            } while (lVar20 < iVar5);
           }
-          iVar6 = *(int *)(lVar20 + 0x20);
-          lVar21 = 0;
-          if (0 < iVar6) {
-            plVar24 = *(longlong **)(lVar20 + 0x18);
+          iVar5 = *(int *)(lVar19 + 0x20);
+          lVar20 = 0;
+          if (0 < iVar5) {
+            plVar23 = *(longlong **)(lVar19 + 0x18);
             do {
-              iVar7 = strcmp(*(char **)(*plVar24 + 8),"protobuf");
-              if (iVar7 == 0) goto LAB_143785a4b;
-              lVar21 = lVar21 + 1;
-              plVar24 = plVar24 + 1;
-            } while (lVar21 < iVar6);
+              iVar6 = strcmp(*(char **)(*plVar23 + 8),"protobuf");
+              if (iVar6 == 0) goto LAB_143785a4b;
+              lVar20 = lVar20 + 1;
+              plVar23 = plVar23 + 1;
+            } while (lVar20 < iVar5);
           }
-          iVar27 = iVar27 + 1;
-          plVar26 = plVar26 + 3;
-        } while (iVar27 < *(int *)((longlong)local_288 + 0x50));
+          iVar26 = iVar26 + 1;
+          plVar25 = plVar25 + 3;
+        } while (iVar26 < *(int *)((longlong)local_288 + 0x50));
       }
       goto LAB_143785b1b;
     }
   }
   else {
     DLog_PrintError("DLog_ParseSchema failed: %s\n");
-    _Dst = (DLogSchema *)0x0;
+    schemaRoot = (DLogSchema *)0x0;
   }
-  return _Dst;
+  return schemaRoot;
 LAB_143785a4b:
-  pJVar8 = Json::operator[](&local_2c8,&local_280,"events");
-  pDVar4 = local_288;
-  pJVar8 = Json::operator[](pJVar8,&local_158,local_288->name);
-  pJVar8 = Json::operator[](pJVar8,&local_168,"guid");
-  pcVar9 = Json::ToString(pJVar8,"");
-  uVar10 = strtoull(pcVar9,0,0x10);
-  pJVar8 = Json::operator[](&local_2c8,&local_178,"events");
-  pJVar8 = Json::operator[](pJVar8,&local_188,pDVar4->name);
-  local_2d8.m_key = pJVar8->m_key;
-  local_2d8.m_value = pJVar8->m_value;
+  pJVar7 = Json::operator[](&local_2c8,&local_280,"events");
+  pDVar3 = local_288;
+  pJVar7 = Json::operator[](pJVar7,&local_158,local_288->name);
+  pJVar7 = Json::operator[](pJVar7,&local_168,"guid");
+  pcVar8 = Json::ToString(pJVar7,"");
+  uVar9 = strtoull(pcVar8,0,0x10);
+  pJVar7 = Json::operator[](&local_2c8,&local_178,"events");
+  pJVar7 = Json::operator[](pJVar7,&local_188,pDVar3->name);
+  local_2d8.m_key = pJVar7->m_key;
+  local_2d8.m_value = pJVar7->m_value;
   local_298.m_key = local_2c8.m_key;
   local_298.m_value = local_2c8.m_value;
-  uVar18 = DLog_CalculateProtoGuid(&local_298,&local_2d8,0);
-  *(ulong64 *)((longlong)pDVar4 + 0x68) = uVar18;
-  if (uVar18 != uVar10) {
+  uVar17 = DLog_CalculateProtoGuid(&local_298,&local_2d8,0);
+  *(ulong64 *)((longlong)pDVar3 + 0x68) = uVar17;
+  if (uVar17 != uVar9) {
     DLog_PrintWarning(
                      "Event %s calculated guid %016zx != generated guid %016zx!  Guid calculation logic may have changed, please run game/bin/dlog_generate.bat to regenerate DLog schema!\n"
                      );
@@ -1953,8 +1954,8 @@ LAB_143785a4b:
 LAB_143785b1b:
   local_2b8 = local_2b8 + 1;
   local_2e8.m_key = local_2e8.m_key + 0x70;
-  if (_Dst->eventCount <= local_2b8) {
-    return _Dst;
+  if (schemaRoot->eventCount <= local_2b8) {
+    return schemaRoot;
   }
   goto LAB_1437859ad;
 }
@@ -1962,7 +1963,7 @@ LAB_143785b1b:
 
 // 143787C40  DLog_PostLoad  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_parse.cpp:1202)
 
-void __cdecl DLog_PostLoad(DLogSchema *param_1)
+void __cdecl DLog_PostLoad(DLogSchema *dlogSchema)
 
 {
   char cVar1;
@@ -1990,10 +1991,10 @@ void __cdecl DLog_PostLoad(DLogSchema *param_1)
   DLogEndpoint *local_res18;
   
   iVar19 = 0;
-  if (0 < param_1->channelCount) {
+  if (0 < dlogSchema->channelCount) {
     lVar20 = 0;
     do {
-      pDVar3 = param_1->channels;
+      pDVar3 = dlogSchema->channels;
       iVar5 = DLog_GetSerializers(&local_res10);
       iVar11 = 0;
       uVar21 = (ulonglong)iVar5;
@@ -2094,14 +2095,14 @@ LAB_143787d82:
 LAB_143787e02:
       iVar19 = iVar19 + 1;
       lVar20 = lVar20 + 0x48;
-    } while (iVar19 < param_1->channelCount);
+    } while (iVar19 < dlogSchema->channelCount);
   }
   iVar19 = 0;
-  if (0 < param_1->eventCount) {
+  if (0 < dlogSchema->eventCount) {
     local_res18 = (DLogEndpoint *)0x0;
     do {
       pDVar4 = local_res18;
-      ppcVar17 = &param_1->events->name;
+      ppcVar17 = &dlogSchema->events->name;
       uVar6 = DLog_GetAutoFills((DLogAutoFill **)&local_res10);
       iVar5 = 0;
       pDVar12 = pDVar4;
@@ -2151,7 +2152,7 @@ LAB_143787e02:
       }
       local_res18 = (DLogEndpoint *)&pDVar12[4].endpoint;
       iVar19 = iVar19 + 1;
-    } while (iVar19 < param_1->eventCount);
+    } while (iVar19 < dlogSchema->eventCount);
   }
   return;
 }

@@ -16,11 +16,11 @@ bdCrossPlatformUserMetadata::bdCrossPlatformUserMetadata(bdCrossPlatformUserMeta
 
 bdCrossPlatformUserMetadata * __thiscall
 bdCrossPlatformUserMetadata::bdCrossPlatformUserMetadata
-          (bdCrossPlatformUserMetadata *this,bdCrossPlatformUserMetadata *param_1)
+          (bdCrossPlatformUserMetadata *this,bdCrossPlatformUserMetadata *other)
 
 {
   this->_padding_ = (longlong)&_vftable_;
-  bdJSONValue::bdJSONValue(&this->m_jsonValue,&param_1->m_jsonValue);
+  bdJSONValue::bdJSONValue(&this->m_jsonValue,&other->m_jsonValue);
   return this;
 }
 
@@ -29,11 +29,11 @@ bdCrossPlatformUserMetadata::bdCrossPlatformUserMetadata
 
 bdCrossPlatformUserMetadata * __thiscall
 bdCrossPlatformUserMetadata::operator=
-          (bdCrossPlatformUserMetadata *this,bdCrossPlatformUserMetadata *param_1)
+          (bdCrossPlatformUserMetadata *this,bdCrossPlatformUserMetadata *other)
 
 {
-  if (this != param_1) {
-    bdJSONValue::operator=(&this->m_jsonValue,&param_1->m_jsonValue);
+  if (this != other) {
+    bdJSONValue::operator=(&this->m_jsonValue,&other->m_jsonValue);
   }
   return this;
 }
@@ -54,8 +54,7 @@ bdCrossPlatformUserMetadata::~bdCrossPlatformUserMetadata(bdCrossPlatformUserMet
 // 14369F520  writeString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformcommon/bdcrossplatformusermetadata.cpp:39)
 
 bool __thiscall
-bdCrossPlatformUserMetadata::writeString
-          (bdCrossPlatformUserMetadata *this,char *param_1,char *param_2)
+bdCrossPlatformUserMetadata::writeString(bdCrossPlatformUserMetadata *this,char *key,char *value)
 
 {
   char cVar1;
@@ -70,13 +69,13 @@ LAB_14369f56b:
     bVar2 = false;
   }
   else {
-    cVar1 = (**(code **)(this->_padding_ + 0x28))(this,param_2);
+    cVar1 = (**(code **)(this->_padding_ + 0x28))(this,value);
     if (cVar1 == '\0') goto LAB_14369f56b;
     bVar2 = true;
   }
   this_00 = bdJSONValue::getObject(&this->m_jsonValue);
-  bdJSONValue::bdJSONValue(&local_20,param_2);
-  this_01 = bdJSONObject::operator[](this_00,param_1);
+  bdJSONValue::bdJSONValue(&local_20,value);
+  this_01 = bdJSONObject::operator[](this_00,key);
   bdJSONValue::operator=(this_01,&local_20);
   if (bVar2) {
     cVar1 = (**(code **)(this->_padding_ + 0x18))(this);
@@ -95,7 +94,7 @@ LAB_14369f5b8:
 // 14369F440  writeBool  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformcommon/bdcrossplatformusermetadata.cpp:55)
 
 bool __thiscall
-bdCrossPlatformUserMetadata::writeBool(bdCrossPlatformUserMetadata *this,char *param_1,bool param_2)
+bdCrossPlatformUserMetadata::writeBool(bdCrossPlatformUserMetadata *this,char *key,bool value)
 
 {
   char cVar1;
@@ -106,8 +105,8 @@ bdCrossPlatformUserMetadata::writeBool(bdCrossPlatformUserMetadata *this,char *p
   
   cVar1 = (**(code **)(this->_padding_ + 0x20))();
   this_00 = bdJSONValue::getObject(&this->m_jsonValue);
-  bdJSONValue::bdJSONValue(&local_20,param_2);
-  this_01 = bdJSONObject::operator[](this_00,param_1);
+  bdJSONValue::bdJSONValue(&local_20,value);
+  this_01 = bdJSONObject::operator[](this_00,key);
   bdJSONValue::operator=(this_01,&local_20);
   if (cVar1 != '\0') {
     cVar1 = (**(code **)(this->_padding_ + 0x18))(this);
@@ -126,8 +125,7 @@ LAB_14369f4c4:
 // 14369F610  writeUInt32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformcommon/bdcrossplatformusermetadata.cpp:70)
 
 bool __thiscall
-bdCrossPlatformUserMetadata::writeUInt32
-          (bdCrossPlatformUserMetadata *this,char *param_1,uint param_2)
+bdCrossPlatformUserMetadata::writeUInt32(bdCrossPlatformUserMetadata *this,char *key,uint value)
 
 {
   char cVar1;
@@ -138,8 +136,8 @@ bdCrossPlatformUserMetadata::writeUInt32
   
   cVar1 = (**(code **)(this->_padding_ + 0x20))();
   this_00 = bdJSONValue::getObject(&this->m_jsonValue);
-  bdJSONValue::bdJSONValue(&local_20,param_2);
-  this_01 = bdJSONObject::operator[](this_00,param_1);
+  bdJSONValue::bdJSONValue(&local_20,value);
+  this_01 = bdJSONObject::operator[](this_00,key);
   bdJSONValue::operator=(this_01,&local_20);
   if (cVar1 != '\0') {
     cVar1 = (**(code **)(this->_padding_ + 0x18))(this);
@@ -158,23 +156,22 @@ LAB_14369f691:
 // 14369EDB0  readString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformcommon/bdcrossplatformusermetadata.cpp:85)
 
 bool __thiscall
-bdCrossPlatformUserMetadata::readString
-          (bdCrossPlatformUserMetadata *this,char *param_1,bdString *param_2)
+bdCrossPlatformUserMetadata::readString(bdCrossPlatformUserMetadata *this,char *key,bdString *value)
 
 {
   bool bVar1;
   bdJSONObject *this_00;
-  bdJSONValue *pbVar2;
+  bdJSONValue *other;
   bdJSONValue local_20;
   
   this_00 = bdJSONValue::getObject(&this->m_jsonValue);
-  bVar1 = bdJSONObject::containsKey(this_00,param_1);
+  bVar1 = bdJSONObject::containsKey(this_00,key);
   if (!bVar1) {
     return false;
   }
-  pbVar2 = bdJSONObject::operator[](this_00,param_1);
-  bdJSONValue::bdJSONValue(&local_20,pbVar2);
-  bVar1 = bdJSONValue::getString(&local_20,param_2);
+  other = bdJSONObject::operator[](this_00,key);
+  bdJSONValue::bdJSONValue(&local_20,other);
+  bVar1 = bdJSONValue::getString(&local_20,value);
   bdJSONValue::~bdJSONValue(&local_20);
   return bVar1;
 }
@@ -183,22 +180,22 @@ bdCrossPlatformUserMetadata::readString
 // 14369ECF0  readBool  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformcommon/bdcrossplatformusermetadata.cpp:98)
 
 bool __thiscall
-bdCrossPlatformUserMetadata::readBool(bdCrossPlatformUserMetadata *this,char *param_1,bool *param_2)
+bdCrossPlatformUserMetadata::readBool(bdCrossPlatformUserMetadata *this,char *key,bool *value)
 
 {
   bool bVar1;
   bdJSONObject *this_00;
-  bdJSONValue *pbVar2;
+  bdJSONValue *other;
   bdJSONValue local_20;
   
   this_00 = bdJSONValue::getObject(&this->m_jsonValue);
-  bVar1 = bdJSONObject::containsKey(this_00,param_1);
+  bVar1 = bdJSONObject::containsKey(this_00,key);
   if (!bVar1) {
     return false;
   }
-  pbVar2 = bdJSONObject::operator[](this_00,param_1);
-  bdJSONValue::bdJSONValue(&local_20,pbVar2);
-  bVar1 = bdJSONValue::getBool(&local_20,param_2);
+  other = bdJSONObject::operator[](this_00,key);
+  bdJSONValue::bdJSONValue(&local_20,other);
+  bVar1 = bdJSONValue::getBool(&local_20,value);
   bdJSONValue::~bdJSONValue(&local_20);
   return bVar1;
 }
@@ -207,23 +204,22 @@ bdCrossPlatformUserMetadata::readBool(bdCrossPlatformUserMetadata *this,char *pa
 // 14369EE70  readUInt32  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformcommon/bdcrossplatformusermetadata.cpp:111)
 
 bool __thiscall
-bdCrossPlatformUserMetadata::readUInt32
-          (bdCrossPlatformUserMetadata *this,char *param_1,uint *param_2)
+bdCrossPlatformUserMetadata::readUInt32(bdCrossPlatformUserMetadata *this,char *key,uint *value)
 
 {
   bool bVar1;
   bdJSONObject *this_00;
-  bdJSONValue *pbVar2;
+  bdJSONValue *other;
   bdJSONValue local_20;
   
   this_00 = bdJSONValue::getObject(&this->m_jsonValue);
-  bVar1 = bdJSONObject::containsKey(this_00,param_1);
+  bVar1 = bdJSONObject::containsKey(this_00,key);
   if (!bVar1) {
     return false;
   }
-  pbVar2 = bdJSONObject::operator[](this_00,param_1);
-  bdJSONValue::bdJSONValue(&local_20,pbVar2);
-  bVar1 = bdJSONValue::getUInt32(&local_20,param_2);
+  other = bdJSONObject::operator[](this_00,key);
+  bdJSONValue::bdJSONValue(&local_20,other);
+  bVar1 = bdJSONValue::getUInt32(&local_20,value);
   bdJSONValue::~bdJSONValue(&local_20);
   return bVar1;
 }
@@ -233,21 +229,21 @@ bdCrossPlatformUserMetadata::readUInt32
 
 bool __thiscall
 bdCrossPlatformUserMetadata::serialize
-          (bdCrossPlatformUserMetadata *this,char *param_1,bdJSONSerializer *param_2)
+          (bdCrossPlatformUserMetadata *this,char *metadataKey,bdJSONSerializer *serializer)
 
 {
   bool bVar1;
   bool bVar2;
   bdJSONType bVar3;
   bdJSONObject *this_00;
-  bdJSONValue *pbVar4;
-  char *pcVar5;
-  char *pcVar6;
-  char cVar7;
+  bdJSONValue *other;
+  char *pcVar4;
+  char *key;
+  char cVar5;
   bdString *this_01;
-  ulonglong uVar8;
-  ulonglong uVar9;
-  uint uVar10;
+  ulonglong uVar6;
+  ulonglong uVar7;
+  uint uVar8;
   bool local_res18 [8];
   uint local_res20 [2];
   bdString local_78;
@@ -257,32 +253,32 @@ bdCrossPlatformUserMetadata::serialize
   bdJSONValue local_50;
   
   local_68 = 0xfffffffffffffffe;
-  if (param_2 == (bdJSONSerializer *)0x0) {
+  if (serializer == (bdJSONSerializer *)0x0) {
     return true;
   }
-  bVar1 = bdJSONSerializer::writeBeginObject(param_2,param_1);
+  bVar1 = bdJSONSerializer::writeBeginObject(serializer,metadataKey);
   this_00 = bdJSONValue::getObject(&this->m_jsonValue);
-  uVar9 = 0;
+  uVar7 = 0;
   local_60.m_data = (bdString *)0x0;
   local_60.m_capacity = 0;
   local_60.m_size = 0;
   bdJSONObject::getAllKeys(this_00,&local_60);
-  uVar8 = (ulonglong)bVar1;
+  uVar6 = (ulonglong)bVar1;
   if (10 < local_60.m_size) {
-    uVar8 = uVar9;
+    uVar6 = uVar7;
   }
-  cVar7 = (char)uVar8;
+  cVar5 = (char)uVar6;
   if (local_60.m_size != 0) {
     do {
-      uVar10 = local_60.m_size;
-      if ((char)uVar8 == '\0') goto LAB_14369f1a7;
-      bdHandleAssert((uint)uVar9 < local_60.m_size,"rangeCheck(i)",
+      uVar8 = local_60.m_size;
+      if ((char)uVar6 == '\0') goto LAB_14369f1a7;
+      bdHandleAssert((uint)uVar7 < local_60.m_size,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<class bdString>::operator []",0x68,
                      "bdArray<T>::operator[], rangecheck failed");
-      bdString::bdString(&local_78,local_60.m_data + uVar9);
-      pbVar4 = bdJSONObject::operator[](this_00,&local_78);
-      bdJSONValue::bdJSONValue(&local_50,pbVar4);
+      bdString::bdString(&local_78,local_60.m_data + uVar7);
+      other = bdJSONObject::operator[](this_00,&local_78);
+      bdJSONValue::bdJSONValue(&local_50,other);
       local_res18[0] = false;
       local_res20[0] = 0;
       bdString::bdString(&local_70);
@@ -290,20 +286,20 @@ bdCrossPlatformUserMetadata::serialize
       if (bVar3 == BD_JSON_STRING) {
         bVar1 = bdJSONValue::getString(&local_50,&local_70);
         if (!bVar1) goto LAB_14369f15a;
-        pcVar5 = bdString::getBuffer(&local_70);
-        pcVar6 = bdString::getBuffer(&local_78);
-        bVar1 = bdJSONSerializer::writeString(param_2,pcVar6,pcVar5);
+        pcVar4 = bdString::getBuffer(&local_70);
+        key = bdString::getBuffer(&local_78);
+        bVar1 = bdJSONSerializer::writeString(serializer,key,pcVar4);
 LAB_14369f152:
         if (bVar1 == false) goto LAB_14369f15a;
-        uVar8 = 1;
+        uVar6 = 1;
       }
       else {
         if (bVar3 == BD_JSON_NUMBER) {
           bVar1 = bdJSONValue::getUInt32(&local_50,local_res20);
-          uVar10 = local_res20[0];
+          uVar8 = local_res20[0];
           if (bVar1) {
-            pcVar5 = bdString::getBuffer(&local_78);
-            bVar1 = bdJSONSerializer::writeUInt32(param_2,pcVar5,uVar10,false);
+            pcVar4 = bdString::getBuffer(&local_78);
+            bVar1 = bdJSONSerializer::writeUInt32(serializer,pcVar4,uVar8,false);
             goto LAB_14369f152;
           }
         }
@@ -320,27 +316,27 @@ LAB_14369f152:
           bVar2 = bdJSONValue::getBool(&local_50,local_res18);
           bVar1 = local_res18[0];
           if (bVar2) {
-            pcVar5 = bdString::getBuffer(&local_78);
-            bVar1 = bdJSONSerializer::writeBoolean(param_2,pcVar5,bVar1);
+            pcVar4 = bdString::getBuffer(&local_78);
+            bVar1 = bdJSONSerializer::writeBoolean(serializer,pcVar4,bVar1);
             goto LAB_14369f152;
           }
         }
 LAB_14369f15a:
-        uVar8 = 0;
+        uVar6 = 0;
       }
 LAB_14369f15c:
-      cVar7 = (char)uVar8;
+      cVar5 = (char)uVar6;
       bdString::~bdString(&local_70);
       bdJSONValue::~bdJSONValue(&local_50);
       bdString::~bdString(&local_78);
-      uVar10 = (uint)uVar9 + 1;
-      uVar9 = (ulonglong)uVar10;
-    } while (uVar10 < local_60.m_size);
+      uVar8 = (uint)uVar7 + 1;
+      uVar7 = (ulonglong)uVar8;
+    } while (uVar8 < local_60.m_size);
   }
-  uVar10 = local_60.m_size;
-  if (cVar7 != '\0') {
-    bVar1 = bdJSONSerializer::writeEndObject(param_2);
-    uVar10 = local_60.m_size;
+  uVar8 = local_60.m_size;
+  if (cVar5 != '\0') {
+    bVar1 = bdJSONSerializer::writeEndObject(serializer);
+    uVar8 = local_60.m_size;
     if (bVar1) {
       bVar1 = true;
       goto LAB_14369f1aa;
@@ -349,14 +345,14 @@ LAB_14369f15c:
 LAB_14369f1a7:
   bVar1 = false;
 LAB_14369f1aa:
-  if (uVar10 != 0) {
-    uVar8 = (ulonglong)uVar10;
+  if (uVar8 != 0) {
+    uVar6 = (ulonglong)uVar8;
     this_01 = local_60.m_data;
     do {
       bdString::~bdString(this_01);
       this_01 = this_01 + 1;
-      uVar8 = uVar8 - 1;
-    } while (uVar8 != 0);
+      uVar6 = uVar6 - 1;
+    } while (uVar6 != 0);
   }
   bdMemory::deallocate(local_60.m_data);
   return bVar1;
@@ -370,16 +366,16 @@ LAB_14369f1aa:
 
 bool __thiscall
 bdCrossPlatformUserMetadata::deserialize
-          (bdCrossPlatformUserMetadata *this,char *param_1,bdJSONDeserializer *param_2)
+          (bdCrossPlatformUserMetadata *this,char *metadataKey,bdJSONDeserializer *deserializer)
 
 {
-  uint uVar1;
-  bool bVar2;
-  char cVar3;
-  bdJSONObject *pbVar4;
-  bdJSONValue *pbVar5;
-  uint uVar6;
-  bool bVar7;
+  uint number;
+  bool bVar1;
+  char cVar2;
+  bdJSONObject *pbVar3;
+  bdJSONValue *pbVar4;
+  uint index;
+  bool bVar5;
   undefined1 auStackY_228 [32];
   bool local_1e8 [4];
   uint local_1e4;
@@ -396,104 +392,104 @@ bdCrossPlatformUserMetadata::deserialize
   local_170 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_228;
   bdJSONDeserializer::bdJSONDeserializer(&local_1e0);
-  bVar2 = bdJSONDeserializer::getObject(param_2,param_1,&local_1e0);
-  uVar6 = 0;
+  bVar1 = bdJSONDeserializer::getObject(deserializer,metadataKey,&local_1e0);
+  index = 0;
   if (local_1e0.m_count != 0) {
     do {
-      bVar7 = bVar2 == false;
-      bVar2 = false;
-      if (bVar7) break;
+      bVar5 = bVar1 == false;
+      bVar1 = false;
+      if (bVar5) break;
       bdJSONDeserializer::bdJSONDeserializer(&local_190);
-      bVar2 = bdJSONDeserializer::getFieldByIndex(&local_1e0,uVar6,local_168,0x18,&local_190);
-      if (bVar2) {
-        bVar2 = true;
-        bVar7 = bdJSONDeserializer::isNumber(&local_190);
-        if (bVar7) {
+      bVar1 = bdJSONDeserializer::getFieldByIndex(&local_1e0,index,local_168,0x18,&local_190);
+      if (bVar1) {
+        bVar1 = true;
+        bVar5 = bdJSONDeserializer::isNumber(&local_190);
+        if (bVar5) {
           local_1e4 = 0;
-          bVar2 = bdJSONDeserializer::getUInt32(&local_1e0,local_168,&local_1e4);
-          uVar1 = local_1e4;
-          if (bVar2) {
-            cVar3 = (**(code **)(this->_padding_ + 0x20))(this,local_168);
-            pbVar4 = bdJSONValue::getObject(&this->m_jsonValue);
-            bdJSONValue::bdJSONValue(&local_1c0,uVar1);
-            pbVar5 = bdJSONObject::operator[](pbVar4,local_168);
-            bdJSONValue::operator=(pbVar5,&local_1c0);
-            if ((cVar3 == '\0') ||
-               (cVar3 = (**(code **)(this->_padding_ + 0x18))(this), cVar3 == '\0')) {
-              bVar2 = false;
+          bVar1 = bdJSONDeserializer::getUInt32(&local_1e0,local_168,&local_1e4);
+          number = local_1e4;
+          if (bVar1) {
+            cVar2 = (**(code **)(this->_padding_ + 0x20))(this,local_168);
+            pbVar3 = bdJSONValue::getObject(&this->m_jsonValue);
+            bdJSONValue::bdJSONValue(&local_1c0,number);
+            pbVar4 = bdJSONObject::operator[](pbVar3,local_168);
+            bdJSONValue::operator=(pbVar4,&local_1c0);
+            if ((cVar2 == '\0') ||
+               (cVar2 = (**(code **)(this->_padding_ + 0x18))(this), cVar2 == '\0')) {
+              bVar1 = false;
             }
             else {
-              bVar2 = true;
+              bVar1 = true;
             }
             bdJSONValue::~bdJSONValue(&local_1c0);
-            if (bVar2) {
-              bVar2 = true;
+            if (bVar1) {
+              bVar1 = true;
               goto LAB_14369eb9d;
             }
           }
         }
         else {
-          bVar7 = bdJSONDeserializer::isString(&local_190);
-          if (bVar7) {
+          bVar5 = bdJSONDeserializer::isString(&local_190);
+          if (bVar5) {
             memset(local_148,0,0x100);
-            bVar2 = bdJSONDeserializer::getString(&local_1e0,local_168,local_148,0x100);
-            if (bVar2) {
-              cVar3 = (**(code **)(this->_padding_ + 0x20))(this,local_168);
-              if ((cVar3 == '\0') ||
-                 (cVar3 = (**(code **)(this->_padding_ + 0x28))(this,local_148), cVar3 == '\0')) {
-                bVar2 = false;
+            bVar1 = bdJSONDeserializer::getString(&local_1e0,local_168,local_148,0x100);
+            if (bVar1) {
+              cVar2 = (**(code **)(this->_padding_ + 0x20))(this,local_168);
+              if ((cVar2 == '\0') ||
+                 (cVar2 = (**(code **)(this->_padding_ + 0x28))(this,local_148), cVar2 == '\0')) {
+                bVar1 = false;
               }
               else {
-                bVar2 = true;
+                bVar1 = true;
               }
-              pbVar4 = bdJSONValue::getObject(&this->m_jsonValue);
+              pbVar3 = bdJSONValue::getObject(&this->m_jsonValue);
               bdJSONValue::bdJSONValue(&local_1b0,local_148);
-              pbVar5 = bdJSONObject::operator[](pbVar4,local_168);
-              bdJSONValue::operator=(pbVar5,&local_1b0);
-              if ((bVar2) && (cVar3 = (**(code **)(this->_padding_ + 0x18))(this), cVar3 != '\0')) {
-                bVar2 = true;
+              pbVar4 = bdJSONObject::operator[](pbVar3,local_168);
+              bdJSONValue::operator=(pbVar4,&local_1b0);
+              if ((bVar1) && (cVar2 = (**(code **)(this->_padding_ + 0x18))(this), cVar2 != '\0')) {
+                bVar1 = true;
               }
               else {
-                bVar2 = false;
+                bVar1 = false;
               }
               bdJSONValue::~bdJSONValue(&local_1b0);
-              if (bVar2) {
-                bVar2 = true;
+              if (bVar1) {
+                bVar1 = true;
                 goto LAB_14369eb9d;
               }
             }
           }
           else {
-            bVar7 = bdJSONDeserializer::isBoolean(&local_190);
-            if (!bVar7) goto LAB_14369eb62;
+            bVar5 = bdJSONDeserializer::isBoolean(&local_190);
+            if (!bVar5) goto LAB_14369eb62;
             local_1e8[0] = false;
-            bVar7 = bdJSONDeserializer::getBoolean(&local_1e0,local_168,local_1e8);
-            bVar2 = local_1e8[0];
-            if (bVar7) {
-              cVar3 = (**(code **)(this->_padding_ + 0x20))(this,local_168);
-              pbVar4 = bdJSONValue::getObject(&this->m_jsonValue);
-              bdJSONValue::bdJSONValue(&local_1a0,bVar2);
-              pbVar5 = bdJSONObject::operator[](pbVar4,local_168);
-              bdJSONValue::operator=(pbVar5,&local_1a0);
-              if ((cVar3 == '\0') ||
-                 (cVar3 = (**(code **)(this->_padding_ + 0x18))(this), cVar3 == '\0')) {
-                bVar2 = false;
+            bVar5 = bdJSONDeserializer::getBoolean(&local_1e0,local_168,local_1e8);
+            bVar1 = local_1e8[0];
+            if (bVar5) {
+              cVar2 = (**(code **)(this->_padding_ + 0x20))(this,local_168);
+              pbVar3 = bdJSONValue::getObject(&this->m_jsonValue);
+              bdJSONValue::bdJSONValue(&local_1a0,bVar1);
+              pbVar4 = bdJSONObject::operator[](pbVar3,local_168);
+              bdJSONValue::operator=(pbVar4,&local_1a0);
+              if ((cVar2 == '\0') ||
+                 (cVar2 = (**(code **)(this->_padding_ + 0x18))(this), cVar2 == '\0')) {
+                bVar1 = false;
               }
               else {
-                bVar2 = true;
+                bVar1 = true;
               }
               bdJSONValue::~bdJSONValue(&local_1a0);
-              if (bVar2) {
-                bVar2 = true;
+              if (bVar1) {
+                bVar1 = true;
                 goto LAB_14369eb9d;
               }
             }
           }
         }
-        bVar2 = false;
+        bVar1 = false;
       }
       else {
-        bVar2 = false;
+        bVar1 = false;
 LAB_14369eb62:
         bdLogMessage(BD_LOG_WARNING,"warn/","bdCrossPlatformUserMetadata",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformcommon\\bdcrossplatformusermetadata.cpp"
@@ -502,11 +498,11 @@ LAB_14369eb62:
       }
 LAB_14369eb9d:
       bdJSONDeserializer::~bdJSONDeserializer(&local_190);
-      uVar6 = uVar6 + 1;
-    } while (uVar6 < local_1e0.m_count);
+      index = index + 1;
+    } while (index < local_1e0.m_count);
   }
   bdJSONDeserializer::~bdJSONDeserializer(&local_1e0);
-  return bVar2;
+  return bVar1;
 }
 
 
@@ -543,18 +539,18 @@ bool __thiscall bdCrossPlatformUserMetadata::validateSize(bdCrossPlatformUserMet
 // 14369F2B0  validateKey  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformcommon/bdcrossplatformusermetadata.cpp:235)
 
 bool __thiscall
-bdCrossPlatformUserMetadata::validateKey(bdCrossPlatformUserMetadata *this,char *param_1)
+bdCrossPlatformUserMetadata::validateKey(bdCrossPlatformUserMetadata *this,char *key)
 
 {
   ulonglong uVar1;
   
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(key != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar1 = 0xffffffffffffffff;
   do {
     uVar1 = uVar1 + 1;
-  } while (param_1[uVar1] != '\0');
+  } while (key[uVar1] != '\0');
   return uVar1 < 0x19;
 }
 
@@ -562,18 +558,18 @@ bdCrossPlatformUserMetadata::validateKey(bdCrossPlatformUserMetadata *this,char 
 // 14369F3C0  validateString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformcommon/bdcrossplatformusermetadata.cpp:240)
 
 bool __thiscall
-bdCrossPlatformUserMetadata::validateString(bdCrossPlatformUserMetadata *this,char *param_1)
+bdCrossPlatformUserMetadata::validateString(bdCrossPlatformUserMetadata *this,char *value)
 
 {
   ulonglong uVar1;
   
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(value != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   uVar1 = 0xffffffffffffffff;
   do {
     uVar1 = uVar1 + 1;
-  } while (param_1[uVar1] != '\0');
+  } while (value[uVar1] != '\0');
   return uVar1 < 0x101;
 }
 

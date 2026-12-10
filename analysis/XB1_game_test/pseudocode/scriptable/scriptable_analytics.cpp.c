@@ -45,10 +45,10 @@ void __cdecl Scriptable_Analytics_InitServer(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Scriptable_Analytics_InitClient(LocalClientNum_t param_1)
+void __cdecl Scriptable_Analytics_InitClient(LocalClientNum_t localClientNum)
 
 {
-  if (param_1 == LOCAL_CLIENT_0) {
+  if (localClientNum == LOCAL_CLIENT_0) {
     memset(s_scriptableAnalyticsData.scriptableCount + 4,0,0x200);
     memset(s_scriptableAnalyticsData.partCount + 4,0,0x200);
     memset(s_scriptableAnalyticsData.runtimeMemoryCount + 4,0,0x200);
@@ -64,13 +64,14 @@ void __cdecl Scriptable_Analytics_InitClient(LocalClientNum_t param_1)
 // 14144C9D0  Scriptable_Analytics_AddScriptableCount  (scriptable/scriptable_analytics.cpp:106)
 // global s_scriptableAnalyticsData 14d2d6240 HighGlobal uint (4)
 
-void __cdecl Scriptable_Analytics_AddScriptableCount(Scriptable_Analytics_Zone param_1,int param_2)
+void __cdecl
+Scriptable_Analytics_AddScriptableCount(Scriptable_Analytics_Zone zone,int scriptableCount)
 
 {
   int *piVar1;
   uint uVar2;
   
-  if (Scriptable_Analytics_Zone_C_Clipmap < param_1) {
+  if (Scriptable_Analytics_Zone_C_Clipmap < zone) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_analytics.cpp",
                        0x6b,ASSERT_TYPE_ASSERT,
@@ -78,11 +79,11 @@ void __cdecl Scriptable_Analytics_AddScriptableCount(Scriptable_Analytics_Zone p
                        "zone doesn\'t index Scriptable_Analytics_Zone_Count\n\t%i not in [0, %i)");
   }
   uVar2 = s_scriptableAnalyticsData.serverStartIdx;
-  if (param_1 == Scriptable_Analytics_Zone_C_Clipmap) {
+  if (zone == Scriptable_Analytics_Zone_C_Clipmap) {
     uVar2 = s_scriptableAnalyticsData.clientStartIdx;
   }
-  piVar1 = s_scriptableAnalyticsData.scriptableCount[(int)param_1] + uVar2;
-  *piVar1 = *piVar1 + param_2;
+  piVar1 = s_scriptableAnalyticsData.scriptableCount[(int)zone] + uVar2;
+  *piVar1 = *piVar1 + scriptableCount;
   return;
 }
 
@@ -90,13 +91,13 @@ void __cdecl Scriptable_Analytics_AddScriptableCount(Scriptable_Analytics_Zone p
 // 14144C890  Scriptable_Analytics_AddPartCount  (scriptable/scriptable_analytics.cpp:119)
 // global s_scriptableAnalyticsData 14d2d6240 HighGlobal uint (4)
 
-void __cdecl Scriptable_Analytics_AddPartCount(Scriptable_Analytics_Zone param_1,int param_2)
+void __cdecl Scriptable_Analytics_AddPartCount(Scriptable_Analytics_Zone zone,int partCount)
 
 {
   int *piVar1;
   uint uVar2;
   
-  if (Scriptable_Analytics_Zone_C_Clipmap < param_1) {
+  if (Scriptable_Analytics_Zone_C_Clipmap < zone) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_analytics.cpp",
                        0x78,ASSERT_TYPE_ASSERT,
@@ -104,11 +105,11 @@ void __cdecl Scriptable_Analytics_AddPartCount(Scriptable_Analytics_Zone param_1
                        "zone doesn\'t index Scriptable_Analytics_Zone_Count\n\t%i not in [0, %i)");
   }
   uVar2 = s_scriptableAnalyticsData.serverStartIdx;
-  if (param_1 == Scriptable_Analytics_Zone_C_Clipmap) {
+  if (zone == Scriptable_Analytics_Zone_C_Clipmap) {
     uVar2 = s_scriptableAnalyticsData.clientStartIdx;
   }
-  piVar1 = s_scriptableAnalyticsData.partCount[(int)param_1] + uVar2;
-  *piVar1 = *piVar1 + param_2;
+  piVar1 = s_scriptableAnalyticsData.partCount[(int)zone] + uVar2;
+  *piVar1 = *piVar1 + partCount;
   return;
 }
 
@@ -119,20 +120,20 @@ void __cdecl Scriptable_Analytics_AddPartCount(Scriptable_Analytics_Zone param_1
 /* WARNING: Removing unreachable block (ram,0x00014144c816) */
 
 void __cdecl
-Scriptable_Analytics_AddCollisionInstanceCount(Scriptable_Analytics_Zone param_1,int param_2)
+Scriptable_Analytics_AddCollisionInstanceCount(Scriptable_Analytics_Zone zone,int activationCount)
 
 {
   int *piVar1;
   uint uVar2;
   
-  if (param_1 < Scriptable_Analytics_Zone_Count) {
+  if (zone < Scriptable_Analytics_Zone_Count) {
     uVar2 = s_scriptableAnalyticsData.serverStartIdx;
-    if (param_1 == Scriptable_Analytics_Zone_C_Clipmap) {
+    if (zone == Scriptable_Analytics_Zone_C_Clipmap) {
       uVar2 = s_scriptableAnalyticsData.clientStartIdx;
     }
-    piVar1 = s_scriptableAnalyticsData.collisionInstanceCount[(int)param_1] + uVar2;
+    piVar1 = s_scriptableAnalyticsData.collisionInstanceCount[(int)zone] + uVar2;
     LOCK();
-    *piVar1 = *piVar1 + param_2;
+    *piVar1 = *piVar1 + activationCount;
     UNLOCK();
     return;
   }
@@ -151,20 +152,20 @@ Scriptable_Analytics_AddCollisionInstanceCount(Scriptable_Analytics_Zone param_1
 
 void __cdecl
 Scriptable_Analytics_AddClientCollisionActivationCount
-          (Scriptable_Analytics_Zone param_1,int param_2)
+          (Scriptable_Analytics_Zone zone,int activationCount)
 
 {
   int *piVar1;
   uint uVar2;
   
-  if (param_1 < Scriptable_Analytics_Zone_Count) {
+  if (zone < Scriptable_Analytics_Zone_Count) {
     uVar2 = s_scriptableAnalyticsData.serverStartIdx;
-    if (param_1 == Scriptable_Analytics_Zone_C_Clipmap) {
+    if (zone == Scriptable_Analytics_Zone_C_Clipmap) {
       uVar2 = s_scriptableAnalyticsData.clientStartIdx;
     }
-    piVar1 = s_scriptableAnalyticsData.collisionActivationCount[(int)param_1] + uVar2;
+    piVar1 = s_scriptableAnalyticsData.collisionActivationCount[(int)zone] + uVar2;
     LOCK();
-    *piVar1 = *piVar1 + param_2;
+    *piVar1 = *piVar1 + activationCount;
     UNLOCK();
     return;
   }
@@ -179,14 +180,13 @@ Scriptable_Analytics_AddClientCollisionActivationCount
 // 14144C930  Scriptable_Analytics_AddRuntimeMemoryCount  (scriptable/scriptable_analytics.cpp:158)
 // global s_scriptableAnalyticsData 14d2d6240 HighGlobal uint (4)
 
-void __cdecl
-Scriptable_Analytics_AddRuntimeMemoryCount(Scriptable_Analytics_Zone param_1,int param_2)
+void __cdecl Scriptable_Analytics_AddRuntimeMemoryCount(Scriptable_Analytics_Zone zone,int bytes)
 
 {
   int *piVar1;
   uint uVar2;
   
-  if (Scriptable_Analytics_Zone_C_Clipmap < param_1) {
+  if (Scriptable_Analytics_Zone_C_Clipmap < zone) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_analytics.cpp",
                        0x9f,ASSERT_TYPE_ASSERT,
@@ -194,11 +194,11 @@ Scriptable_Analytics_AddRuntimeMemoryCount(Scriptable_Analytics_Zone param_1,int
                        "zone doesn\'t index Scriptable_Analytics_Zone_Count\n\t%i not in [0, %i)");
   }
   uVar2 = s_scriptableAnalyticsData.serverStartIdx;
-  if (param_1 == Scriptable_Analytics_Zone_C_Clipmap) {
+  if (zone == Scriptable_Analytics_Zone_C_Clipmap) {
     uVar2 = s_scriptableAnalyticsData.clientStartIdx;
   }
-  piVar1 = s_scriptableAnalyticsData.runtimeMemoryCount[(int)param_1] + uVar2;
-  *piVar1 = *piVar1 + param_2;
+  piVar1 = s_scriptableAnalyticsData.runtimeMemoryCount[(int)zone] + uVar2;
+  *piVar1 = *piVar1 + bytes;
   return;
 }
 
@@ -208,20 +208,21 @@ Scriptable_Analytics_AddRuntimeMemoryCount(Scriptable_Analytics_Zone param_1,int
 
 /* WARNING: Removing unreachable block (ram,0x00014144cae6) */
 
-void __cdecl Scriptable_Analytics_AddStateChangeCount(Scriptable_Analytics_Zone param_1,int param_2)
+void __cdecl
+Scriptable_Analytics_AddStateChangeCount(Scriptable_Analytics_Zone zone,int changeCount)
 
 {
   int *piVar1;
   uint uVar2;
   
-  if (param_1 < Scriptable_Analytics_Zone_Count) {
+  if (zone < Scriptable_Analytics_Zone_Count) {
     uVar2 = s_scriptableAnalyticsData.serverStartIdx;
-    if (param_1 == Scriptable_Analytics_Zone_C_Clipmap) {
+    if (zone == Scriptable_Analytics_Zone_C_Clipmap) {
       uVar2 = s_scriptableAnalyticsData.clientStartIdx;
     }
-    piVar1 = s_scriptableAnalyticsData.stateChangeCount[(int)param_1] + uVar2;
+    piVar1 = s_scriptableAnalyticsData.stateChangeCount[(int)zone] + uVar2;
     LOCK();
-    *piVar1 = *piVar1 + param_2;
+    *piVar1 = *piVar1 + changeCount;
     UNLOCK();
     return;
   }
@@ -239,60 +240,61 @@ void __cdecl Scriptable_Analytics_AddStateChangeCount(Scriptable_Analytics_Zone 
 void __cdecl Scriptable_Analytics_FlipServerFrame(void)
 
 {
-  char *pcVar1;
-  int iVar2;
-  ulonglong uVar3;
-  uint uVar4;
+  char *description;
+  int value;
+  ulonglong uVar1;
+  uint uVar2;
   
-  uVar3 = (ulonglong)s_scriptableAnalyticsData.serverStartIdx;
-  uVar4 = s_scriptableAnalyticsData.serverStartIdx + 1 & 0x7f;
-  iVar2 = s_scriptableAnalyticsData.stateChangeCount[2][s_scriptableAnalyticsData.serverStartIdx] +
+  uVar1 = (ulonglong)s_scriptableAnalyticsData.serverStartIdx;
+  uVar2 = s_scriptableAnalyticsData.serverStartIdx + 1 & 0x7f;
+  value = s_scriptableAnalyticsData.stateChangeCount[2][s_scriptableAnalyticsData.serverStartIdx] +
           s_scriptableAnalyticsData.stateChangeCount[0][s_scriptableAnalyticsData.serverStartIdx];
-  s_scriptableAnalyticsData.serverStartIdx = uVar4;
-  if (0x80 < iVar2) {
-    pcVar1 = va("Scriptables changed %i server/client states this frame - budget %i");
-    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_SCRIPTABLE_STATE_CHANGE_SC,3000,pcVar1,iVar2);
+  s_scriptableAnalyticsData.serverStartIdx = uVar2;
+  if (0x80 < value) {
+    description = va("Scriptables changed %i server/client states this frame - budget %i");
+    StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_SCRIPTABLE_STATE_CHANGE_SC,3000,description,
+                    value);
   }
-  s_scriptableAnalyticsData.scriptableCount[0][uVar4] =
-       s_scriptableAnalyticsData.scriptableCount[0][uVar3];
-  s_scriptableAnalyticsData.partCount[0][uVar4] = s_scriptableAnalyticsData.partCount[0][uVar3];
-  s_scriptableAnalyticsData.runtimeMemoryCount[0][uVar4] =
-       s_scriptableAnalyticsData.runtimeMemoryCount[0][uVar3];
-  s_scriptableAnalyticsData.stateChangeCount[0][uVar4] = 0;
-  s_scriptableAnalyticsData.collisionInstanceCount[0][uVar4] =
-       s_scriptableAnalyticsData.collisionInstanceCount[0][uVar3];
-  s_scriptableAnalyticsData.collisionActivationCount[0][uVar4] =
-       s_scriptableAnalyticsData.collisionActivationCount[0][uVar3];
-  s_scriptableAnalyticsData.scriptableCount[1][uVar4] =
-       s_scriptableAnalyticsData.scriptableCount[1][uVar3];
-  s_scriptableAnalyticsData.partCount[1][uVar4] = s_scriptableAnalyticsData.partCount[1][uVar3];
-  s_scriptableAnalyticsData.runtimeMemoryCount[1][uVar4] =
-       s_scriptableAnalyticsData.runtimeMemoryCount[1][uVar3];
-  s_scriptableAnalyticsData.stateChangeCount[1][uVar4] = 0;
-  s_scriptableAnalyticsData.collisionInstanceCount[1][uVar4] =
-       s_scriptableAnalyticsData.collisionInstanceCount[1][uVar3];
-  s_scriptableAnalyticsData.collisionActivationCount[1][uVar4] =
-       s_scriptableAnalyticsData.collisionActivationCount[1][uVar3];
-  s_scriptableAnalyticsData.scriptableCount[2][uVar4] =
-       s_scriptableAnalyticsData.scriptableCount[2][uVar3];
-  s_scriptableAnalyticsData.partCount[2][uVar4] = s_scriptableAnalyticsData.partCount[2][uVar3];
-  s_scriptableAnalyticsData.runtimeMemoryCount[2][uVar4] =
-       s_scriptableAnalyticsData.runtimeMemoryCount[2][uVar3];
-  s_scriptableAnalyticsData.stateChangeCount[2][uVar4] = 0;
-  s_scriptableAnalyticsData.collisionInstanceCount[2][uVar4] =
-       s_scriptableAnalyticsData.collisionInstanceCount[2][uVar3];
-  s_scriptableAnalyticsData.collisionActivationCount[2][uVar4] =
-       s_scriptableAnalyticsData.collisionActivationCount[2][uVar3];
-  s_scriptableAnalyticsData.scriptableCount[3][uVar4] =
-       s_scriptableAnalyticsData.scriptableCount[3][uVar3];
-  s_scriptableAnalyticsData.partCount[3][uVar4] = s_scriptableAnalyticsData.partCount[3][uVar3];
-  s_scriptableAnalyticsData.runtimeMemoryCount[3][uVar4] =
-       s_scriptableAnalyticsData.runtimeMemoryCount[3][uVar3];
-  s_scriptableAnalyticsData.stateChangeCount[3][uVar4] = 0;
-  s_scriptableAnalyticsData.collisionInstanceCount[3][uVar4] =
-       s_scriptableAnalyticsData.collisionInstanceCount[3][uVar3];
-  s_scriptableAnalyticsData.collisionActivationCount[3][uVar4] =
-       s_scriptableAnalyticsData.collisionActivationCount[3][uVar3];
+  s_scriptableAnalyticsData.scriptableCount[0][uVar2] =
+       s_scriptableAnalyticsData.scriptableCount[0][uVar1];
+  s_scriptableAnalyticsData.partCount[0][uVar2] = s_scriptableAnalyticsData.partCount[0][uVar1];
+  s_scriptableAnalyticsData.runtimeMemoryCount[0][uVar2] =
+       s_scriptableAnalyticsData.runtimeMemoryCount[0][uVar1];
+  s_scriptableAnalyticsData.stateChangeCount[0][uVar2] = 0;
+  s_scriptableAnalyticsData.collisionInstanceCount[0][uVar2] =
+       s_scriptableAnalyticsData.collisionInstanceCount[0][uVar1];
+  s_scriptableAnalyticsData.collisionActivationCount[0][uVar2] =
+       s_scriptableAnalyticsData.collisionActivationCount[0][uVar1];
+  s_scriptableAnalyticsData.scriptableCount[1][uVar2] =
+       s_scriptableAnalyticsData.scriptableCount[1][uVar1];
+  s_scriptableAnalyticsData.partCount[1][uVar2] = s_scriptableAnalyticsData.partCount[1][uVar1];
+  s_scriptableAnalyticsData.runtimeMemoryCount[1][uVar2] =
+       s_scriptableAnalyticsData.runtimeMemoryCount[1][uVar1];
+  s_scriptableAnalyticsData.stateChangeCount[1][uVar2] = 0;
+  s_scriptableAnalyticsData.collisionInstanceCount[1][uVar2] =
+       s_scriptableAnalyticsData.collisionInstanceCount[1][uVar1];
+  s_scriptableAnalyticsData.collisionActivationCount[1][uVar2] =
+       s_scriptableAnalyticsData.collisionActivationCount[1][uVar1];
+  s_scriptableAnalyticsData.scriptableCount[2][uVar2] =
+       s_scriptableAnalyticsData.scriptableCount[2][uVar1];
+  s_scriptableAnalyticsData.partCount[2][uVar2] = s_scriptableAnalyticsData.partCount[2][uVar1];
+  s_scriptableAnalyticsData.runtimeMemoryCount[2][uVar2] =
+       s_scriptableAnalyticsData.runtimeMemoryCount[2][uVar1];
+  s_scriptableAnalyticsData.stateChangeCount[2][uVar2] = 0;
+  s_scriptableAnalyticsData.collisionInstanceCount[2][uVar2] =
+       s_scriptableAnalyticsData.collisionInstanceCount[2][uVar1];
+  s_scriptableAnalyticsData.collisionActivationCount[2][uVar2] =
+       s_scriptableAnalyticsData.collisionActivationCount[2][uVar1];
+  s_scriptableAnalyticsData.scriptableCount[3][uVar2] =
+       s_scriptableAnalyticsData.scriptableCount[3][uVar1];
+  s_scriptableAnalyticsData.partCount[3][uVar2] = s_scriptableAnalyticsData.partCount[3][uVar1];
+  s_scriptableAnalyticsData.runtimeMemoryCount[3][uVar2] =
+       s_scriptableAnalyticsData.runtimeMemoryCount[3][uVar1];
+  s_scriptableAnalyticsData.stateChangeCount[3][uVar2] = 0;
+  s_scriptableAnalyticsData.collisionInstanceCount[3][uVar2] =
+       s_scriptableAnalyticsData.collisionInstanceCount[3][uVar1];
+  s_scriptableAnalyticsData.collisionActivationCount[3][uVar2] =
+       s_scriptableAnalyticsData.collisionActivationCount[3][uVar1];
   return;
 }
 
@@ -302,34 +304,34 @@ void __cdecl Scriptable_Analytics_FlipServerFrame(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl Scriptable_Analytics_FlipClientFrame(LocalClientNum_t param_1)
+void __cdecl Scriptable_Analytics_FlipClientFrame(LocalClientNum_t localClientNum)
 
 {
-  int iVar1;
-  ulonglong uVar2;
-  char *pcVar3;
-  uint uVar4;
+  int value;
+  ulonglong uVar1;
+  char *description;
+  uint uVar2;
   
-  if (param_1 == LOCAL_CLIENT_0) {
-    uVar2 = (ulonglong)s_scriptableAnalyticsData.clientStartIdx;
-    uVar4 = s_scriptableAnalyticsData.clientStartIdx + 1 & 0x7f;
-    iVar1 = s_scriptableAnalyticsData.stateChangeCount[4][uVar2];
-    s_scriptableAnalyticsData.clientStartIdx = uVar4;
-    if (0x80 < iVar1) {
-      pcVar3 = va("Scriptables changed %i client states this frame - budget %i");
-      StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_SCRIPTABLE_STATE_CHANGE_C,3000,pcVar3,iVar1)
-      ;
+  if (localClientNum == LOCAL_CLIENT_0) {
+    uVar1 = (ulonglong)s_scriptableAnalyticsData.clientStartIdx;
+    uVar2 = s_scriptableAnalyticsData.clientStartIdx + 1 & 0x7f;
+    value = s_scriptableAnalyticsData.stateChangeCount[4][uVar1];
+    s_scriptableAnalyticsData.clientStartIdx = uVar2;
+    if (0x80 < value) {
+      description = va("Scriptables changed %i client states this frame - budget %i");
+      StatMon_Warning(STATMON_CLASS_BUDGET,STATMON_TYPE_SCRIPTABLE_STATE_CHANGE_C,3000,description,
+                      value);
     }
-    s_scriptableAnalyticsData.scriptableCount[4][uVar4] =
-         s_scriptableAnalyticsData.scriptableCount[4][uVar2];
-    s_scriptableAnalyticsData.partCount[4][uVar4] = s_scriptableAnalyticsData.partCount[4][uVar2];
-    s_scriptableAnalyticsData.runtimeMemoryCount[4][uVar4] =
-         s_scriptableAnalyticsData.runtimeMemoryCount[4][uVar2];
-    s_scriptableAnalyticsData.stateChangeCount[4][uVar4] = 0;
-    s_scriptableAnalyticsData.collisionInstanceCount[4][uVar4] =
-         s_scriptableAnalyticsData.collisionInstanceCount[4][uVar2];
-    s_scriptableAnalyticsData.collisionActivationCount[4][uVar4] =
-         s_scriptableAnalyticsData.collisionActivationCount[4][uVar2];
+    s_scriptableAnalyticsData.scriptableCount[4][uVar2] =
+         s_scriptableAnalyticsData.scriptableCount[4][uVar1];
+    s_scriptableAnalyticsData.partCount[4][uVar2] = s_scriptableAnalyticsData.partCount[4][uVar1];
+    s_scriptableAnalyticsData.runtimeMemoryCount[4][uVar2] =
+         s_scriptableAnalyticsData.runtimeMemoryCount[4][uVar1];
+    s_scriptableAnalyticsData.stateChangeCount[4][uVar2] = 0;
+    s_scriptableAnalyticsData.collisionInstanceCount[4][uVar2] =
+         s_scriptableAnalyticsData.collisionInstanceCount[4][uVar1];
+    s_scriptableAnalyticsData.collisionActivationCount[4][uVar2] =
+         s_scriptableAnalyticsData.collisionActivationCount[4][uVar1];
   }
   return;
 }
@@ -346,7 +348,7 @@ void __cdecl Scriptable_Analytics_FlipClientFrame(LocalClientNum_t param_1)
 
 void __cdecl
 Scriptable_Analytics_DebugDraw
-          (ScreenPlacement *param_1,float *param_2,float *param_3,float param_4,float param_5)
+          (ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,float charHeight)
 
 {
   bool bVar1;
@@ -355,629 +357,630 @@ Scriptable_Analytics_DebugDraw
   int (*paiVar4) [128];
   int (*paiVar5) [128];
   longlong lVar6;
-  uint uVar7;
-  uint uVar8;
-  longlong lVar9;
-  float fVar10;
+  uint dataStartIdx;
+  uint dataStartIdx_00;
+  longlong lVar7;
+  float fVar8;
+  undefined1 auVar9 [16];
+  undefined1 auVar10 [16];
   undefined1 auVar11 [16];
-  undefined1 auVar12 [16];
-  undefined1 auVar13 [16];
+  undefined1 auVar12 [64];
+  undefined1 auVar13 [64];
   undefined1 auVar14 [64];
-  undefined1 auVar15 [64];
+  float min;
+  float fVar15;
   undefined1 auVar16 [64];
   float fVar17;
+  float height;
+  float width;
   float fVar18;
-  undefined1 auVar19 [64];
-  float fVar20;
-  float fVar21;
-  float fVar22;
-  float fVar23;
   
-  uVar7 = s_scriptableAnalyticsData.serverStartIdx - 1 & 0x7f;
-  uVar8 = s_scriptableAnalyticsData.clientStartIdx - 1 & 0x7f;
+  dataStartIdx = s_scriptableAnalyticsData.serverStartIdx - 1 & 0x7f;
+  dataStartIdx_00 = s_scriptableAnalyticsData.clientStartIdx - 1 & 0x7f;
   bVar1 = Dvar_GetBool_Internal_DebugName
                     (DVARBOOL_scriptable_debugAnalytics_Count,"scriptable_debugAnalytics_Count");
-  fVar18 = 1080.0;
-  fVar20 = 10.0;
-  auVar19 = ZEXT464(0x44800000);
-  fVar21 = 100.0;
-  fVar22 = 512.0;
-  fVar23 = 110.0;
-  fVar17 = 0.0;
-  lVar9 = 0x10;
+  fVar15 = 1080.0;
+  fVar17 = 10.0;
+  auVar16 = ZEXT464(0x44800000);
+  height = 100.0;
+  width = 512.0;
+  fVar18 = 110.0;
+  min = 0.0;
+  lVar7 = 0x10;
   if (bVar1) {
-    fVar10 = *param_3;
-    if ((0.0 < fVar10) && (fVar10 < 1080.0)) {
-      CG_DrawStringExt(param_1,*param_2,fVar10,"Scriptable Analytics: Count",&colorWhite,0,1,param_5
-                       ,0);
-      fVar10 = *param_3;
+    fVar8 = *y;
+    if ((0.0 < fVar8) && (fVar8 < 1080.0)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,"Scriptable Analytics: Count",&colorWhite,0,1,charHeight,0)
+      ;
+      fVar8 = *y;
     }
-    *param_3 = fVar10 + param_5;
-    *param_2 = param_4 + *param_2;
+    *y = fVar8 + charHeight;
+    *x = tabWidth + *x;
     pcVar2 = va("Server/Client Clipmap:  %i");
-    fVar10 = *param_3;
-    if ((fVar17 < fVar10) && (fVar10 < fVar18)) {
-      CG_DrawStringExt(param_1,*param_2,fVar10,pcVar2,&colorBlue,0,1,param_5,0);
-      fVar10 = *param_3;
+    fVar8 = *y;
+    if ((min < fVar8) && (fVar8 < fVar15)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,pcVar2,&colorBlue,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_3 = fVar10 + param_5;
+    *y = fVar8 + charHeight;
     pcVar2 = va("Server/Client Reserved: %i");
-    fVar10 = *param_3;
-    if ((fVar17 < fVar10) && (fVar10 < fVar18)) {
-      CG_DrawStringExt(param_1,*param_2,fVar10,pcVar2,&colorRed,0,1,param_5,0);
-      fVar10 = *param_3;
+    fVar8 = *y;
+    if ((min < fVar8) && (fVar8 < fVar15)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,pcVar2,&colorRed,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_3 = fVar10 + param_5;
+    *y = fVar8 + charHeight;
     pcVar2 = va("Client Only Clipmap:    %i");
-    fVar10 = *param_3;
-    if ((fVar17 < fVar10) && (fVar10 < fVar18)) {
-      CG_DrawStringExt(param_1,*param_2,fVar10,pcVar2,&colorGreen,0,1,param_5,0);
-      fVar10 = *param_3;
+    fVar8 = *y;
+    if ((min < fVar8) && (fVar8 < fVar15)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,pcVar2,&colorGreen,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    fVar10 = fVar10 + param_5 + fVar20;
-    *param_3 = fVar10;
-    auVar16 = ZEXT1664((undefined1  [16])0x0);
+    fVar8 = fVar8 + charHeight + fVar17;
+    *y = fVar8;
     auVar14 = ZEXT1664((undefined1  [16])0x0);
-    auVar15 = ZEXT1664((undefined1  [16])0x0);
+    auVar12 = ZEXT1664((undefined1  [16])0x0);
+    auVar13 = ZEXT1664((undefined1  [16])0x0);
     paiVar5 = s_scriptableAnalyticsData.scriptableCount + 2;
-    lVar6 = lVar9;
+    lVar6 = lVar7;
     do {
-      auVar12 = vpmaxsd_avx(auVar14._0_16_,*(undefined1 (*) [16])*paiVar5);
-      auVar14 = ZEXT1664(auVar12);
-      auVar11 = vpmaxsd_avx(auVar15._0_16_,*(undefined1 (*) [16])(*paiVar5 + 4));
-      auVar15 = ZEXT1664(auVar11);
+      auVar10 = vpmaxsd_avx(auVar12._0_16_,*(undefined1 (*) [16])*paiVar5);
+      auVar12 = ZEXT1664(auVar10);
+      auVar9 = vpmaxsd_avx(auVar13._0_16_,*(undefined1 (*) [16])(*paiVar5 + 4));
+      auVar13 = ZEXT1664(auVar9);
       paiVar5 = (int (*) [128])(*paiVar5 + 8);
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,8);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,4);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar12 = vmaxss_avx(ZEXT416((uint)(float)auVar12._0_4_),auVar19._0_16_);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,8);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,4);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar10 = vmaxss_avx(ZEXT416((uint)(float)auVar10._0_4_),auVar16._0_16_);
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,fVar10,fVar22,fVar21,fVar17,auVar12._0_4_,
-               s_scriptableAnalyticsData.scriptableCount[2],0x80,uVar7,&colorBlue);
-    CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar22,fVar21,&colorWhite);
-    *param_3 = fVar23 + *param_3;
-    auVar12 = auVar16._0_16_;
+              (scrPlace,*x,fVar8,width,height,min,auVar10._0_4_,
+               s_scriptableAnalyticsData.scriptableCount[2],0x80,dataStartIdx,&colorBlue);
+    CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,width,height,&colorWhite);
+    *y = fVar18 + *y;
+    auVar10 = auVar14._0_16_;
     pSVar3 = &s_scriptableAnalyticsData;
-    lVar6 = lVar9;
-    auVar11 = auVar12;
+    lVar6 = lVar7;
+    auVar9 = auVar10;
     do {
-      auVar12 = vpmaxsd_avx(auVar12,*(undefined1 (*) [16])pSVar3->scriptableCount[0]);
-      auVar11 = vpmaxsd_avx(auVar11,*(undefined1 (*) [16])(pSVar3->scriptableCount[0] + 4));
+      auVar10 = vpmaxsd_avx(auVar10,*(undefined1 (*) [16])pSVar3->scriptableCount[0]);
+      auVar9 = vpmaxsd_avx(auVar9,*(undefined1 (*) [16])(pSVar3->scriptableCount[0] + 4));
       pSVar3 = (Scriptable_Analytics_Data *)(pSVar3->scriptableCount[0] + 8);
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,8);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,4);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,8);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,4);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
     ScriptableCommon_AssertCountsInitialized();
-    auVar11._0_4_ = (float)g_scriptableWorldCounts.runtimeInstanceCount;
-    auVar11._4_8_ = SUB128(ZEXT812(0),4);
-    auVar11._12_4_ = 0;
-    auVar12._0_4_ = (float)auVar12._0_4_;
-    auVar12._4_8_ = SUB128(ZEXT812(0),4);
-    auVar12._12_4_ = 0;
-    auVar12 = vmaxss_avx(auVar11,auVar12);
+    auVar9._0_4_ = (float)g_scriptableWorldCounts.runtimeInstanceCount;
+    auVar9._4_8_ = SUB128(ZEXT812(0),4);
+    auVar9._12_4_ = 0;
+    auVar10._0_4_ = (float)auVar10._0_4_;
+    auVar10._4_8_ = SUB128(ZEXT812(0),4);
+    auVar10._12_4_ = 0;
+    auVar10 = vmaxss_avx(auVar9,auVar10);
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,*param_3,fVar22,fVar21,fVar17,auVar12._0_4_,
-               (int *)&s_scriptableAnalyticsData,0x80,uVar7,&colorRed);
-    CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar22,fVar21,&colorWhite);
-    fVar10 = *param_3;
-    *param_3 = fVar23 + fVar10;
+              (scrPlace,*x,*y,width,height,min,auVar10._0_4_,(int *)&s_scriptableAnalyticsData,0x80,
+               dataStartIdx,&colorRed);
+    CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,width,height,&colorWhite);
+    fVar8 = *y;
+    *y = fVar18 + fVar8;
     paiVar5 = s_scriptableAnalyticsData.scriptableCount + 4;
-    auVar12 = auVar16._0_16_;
-    lVar6 = lVar9;
+    auVar10 = auVar14._0_16_;
+    lVar6 = lVar7;
     do {
-      auVar11 = vpmaxsd_avx(auVar16._0_16_,*(undefined1 (*) [16])*paiVar5);
-      auVar16 = ZEXT1664(auVar11);
-      auVar12 = vpmaxsd_avx(auVar12,*(undefined1 (*) [16])(*paiVar5 + 4));
+      auVar9 = vpmaxsd_avx(auVar14._0_16_,*(undefined1 (*) [16])*paiVar5);
+      auVar14 = ZEXT1664(auVar9);
+      auVar10 = vpmaxsd_avx(auVar10,*(undefined1 (*) [16])(*paiVar5 + 4));
       paiVar5 = (int (*) [128])(*paiVar5 + 8);
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
-    auVar12 = vpmaxsd_avx(auVar11,auVar12);
-    auVar11 = vpsrldq_avx(auVar12,8);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,4);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar12 = vmaxss_avx(ZEXT416((uint)(float)auVar12._0_4_),auVar19._0_16_);
+    auVar10 = vpmaxsd_avx(auVar9,auVar10);
+    auVar9 = vpsrldq_avx(auVar10,8);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,4);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar10 = vmaxss_avx(ZEXT416((uint)(float)auVar10._0_4_),auVar16._0_16_);
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,fVar23 + fVar10,fVar22,fVar21,fVar17,auVar12._0_4_,
-               s_scriptableAnalyticsData.scriptableCount[4],0x80,uVar8,&colorGreen);
-    CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar22,fVar21,&colorWhite);
-    *param_3 = fVar23 + *param_3;
-    *param_2 = *param_2 - param_4;
+              (scrPlace,*x,fVar18 + fVar8,width,height,min,auVar10._0_4_,
+               s_scriptableAnalyticsData.scriptableCount[4],0x80,dataStartIdx_00,&colorGreen);
+    CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,width,height,&colorWhite);
+    *y = fVar18 + *y;
+    *x = *x - tabWidth;
   }
   bVar1 = Dvar_GetBool_Internal_DebugName
                     (DVARBOOL_scriptable_debugAnalytics_PartCount,
                      "scriptable_debugAnalytics_PartCount");
   if (bVar1) {
-    fVar10 = *param_3;
-    if ((fVar17 < fVar10) && (fVar10 < fVar18)) {
-      CG_DrawStringExt(param_1,*param_2,fVar10,"Scriptable Analytics: Part Count",&colorWhite,0,1,
-                       param_5,0);
-      fVar10 = *param_3;
+    fVar8 = *y;
+    if ((min < fVar8) && (fVar8 < fVar15)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,"Scriptable Analytics: Part Count",&colorWhite,0,1,
+                       charHeight,0);
+      fVar8 = *y;
     }
-    *param_3 = fVar10 + param_5;
-    *param_2 = param_4 + *param_2;
+    *y = fVar8 + charHeight;
+    *x = tabWidth + *x;
     pcVar2 = va("Server/Client Clipmap:  %i");
-    fVar10 = *param_3;
-    if ((fVar17 < fVar10) && (fVar10 < fVar18)) {
-      CG_DrawStringExt(param_1,*param_2,fVar10,pcVar2,&colorBlue,0,1,param_5,0);
-      fVar10 = *param_3;
+    fVar8 = *y;
+    if ((min < fVar8) && (fVar8 < fVar15)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,pcVar2,&colorBlue,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_3 = fVar10 + param_5;
+    *y = fVar8 + charHeight;
     pcVar2 = va("Server/Client Reserved: %i");
-    fVar10 = *param_3;
-    if ((fVar17 < fVar10) && (fVar10 < fVar18)) {
-      CG_DrawStringExt(param_1,*param_2,fVar10,pcVar2,&colorRed,0,1,param_5,0);
-      fVar10 = *param_3;
+    fVar8 = *y;
+    if ((min < fVar8) && (fVar8 < fVar15)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,pcVar2,&colorRed,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_3 = fVar10 + param_5;
+    *y = fVar8 + charHeight;
     pcVar2 = va("Client Only Clipmap:    %i");
-    fVar10 = *param_3;
-    if ((fVar17 < fVar10) && (fVar10 < fVar18)) {
-      CG_DrawStringExt(param_1,*param_2,fVar10,pcVar2,&colorGreen,0,1,param_5,0);
-      fVar10 = *param_3;
+    fVar8 = *y;
+    if ((min < fVar8) && (fVar8 < fVar15)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,pcVar2,&colorGreen,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    fVar10 = fVar10 + param_5 + fVar20;
-    *param_3 = fVar10;
-    auVar16 = ZEXT1664((undefined1  [16])0x0);
+    fVar8 = fVar8 + charHeight + fVar17;
+    *y = fVar8;
     auVar14 = ZEXT1664((undefined1  [16])0x0);
-    auVar15 = ZEXT1664((undefined1  [16])0x0);
+    auVar12 = ZEXT1664((undefined1  [16])0x0);
+    auVar13 = ZEXT1664((undefined1  [16])0x0);
     paiVar5 = s_scriptableAnalyticsData.partCount + 2;
-    lVar6 = lVar9;
+    lVar6 = lVar7;
     do {
-      auVar12 = vpmaxsd_avx(auVar14._0_16_,*(undefined1 (*) [16])*paiVar5);
-      auVar14 = ZEXT1664(auVar12);
-      auVar11 = vpmaxsd_avx(auVar15._0_16_,*(undefined1 (*) [16])(*paiVar5 + 4));
-      auVar15 = ZEXT1664(auVar11);
+      auVar10 = vpmaxsd_avx(auVar12._0_16_,*(undefined1 (*) [16])*paiVar5);
+      auVar12 = ZEXT1664(auVar10);
+      auVar9 = vpmaxsd_avx(auVar13._0_16_,*(undefined1 (*) [16])(*paiVar5 + 4));
+      auVar13 = ZEXT1664(auVar9);
       paiVar5 = (int (*) [128])(*paiVar5 + 8);
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,8);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,4);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar12 = vmaxss_avx(ZEXT416((uint)(float)auVar12._0_4_),ZEXT416(0x461c4000));
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,8);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,4);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar10 = vmaxss_avx(ZEXT416((uint)(float)auVar10._0_4_),ZEXT416(0x461c4000));
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,fVar10,fVar22,fVar21,fVar17,auVar12._0_4_,
-               s_scriptableAnalyticsData.partCount[2],0x80,uVar7,&colorBlue);
-    CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar22,fVar21,&colorWhite);
-    fVar10 = *param_3;
-    *param_3 = fVar23 + fVar10;
+              (scrPlace,*x,fVar8,width,height,min,auVar10._0_4_,
+               s_scriptableAnalyticsData.partCount[2],0x80,dataStartIdx,&colorBlue);
+    CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,width,height,&colorWhite);
+    fVar8 = *y;
+    *y = fVar18 + fVar8;
     paiVar5 = s_scriptableAnalyticsData.partCount;
-    auVar12 = auVar16._0_16_;
-    lVar6 = lVar9;
-    auVar11 = auVar12;
+    auVar10 = auVar14._0_16_;
+    lVar6 = lVar7;
+    auVar9 = auVar10;
     do {
-      auVar12 = vpmaxsd_avx(auVar12,*(undefined1 (*) [16])*paiVar5);
-      auVar11 = vpmaxsd_avx(auVar11,*(undefined1 (*) [16])(*paiVar5 + 4));
+      auVar10 = vpmaxsd_avx(auVar10,*(undefined1 (*) [16])*paiVar5);
+      auVar9 = vpmaxsd_avx(auVar9,*(undefined1 (*) [16])(*paiVar5 + 4));
       paiVar5 = (int (*) [128])(*paiVar5 + 8);
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,8);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,4);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar12 = vmaxss_avx(ZEXT416((uint)(float)auVar12._0_4_),ZEXT416(0x45200000));
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,8);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,4);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar10 = vmaxss_avx(ZEXT416((uint)(float)auVar10._0_4_),ZEXT416(0x45200000));
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,fVar23 + fVar10,fVar22,fVar21,fVar17,auVar12._0_4_,
-               s_scriptableAnalyticsData.partCount[0],0x80,uVar7,&colorRed);
-    CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar22,fVar21,&colorWhite);
-    fVar10 = *param_3;
-    *param_3 = fVar23 + fVar10;
+              (scrPlace,*x,fVar18 + fVar8,width,height,min,auVar10._0_4_,
+               s_scriptableAnalyticsData.partCount[0],0x80,dataStartIdx,&colorRed);
+    CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,width,height,&colorWhite);
+    fVar8 = *y;
+    *y = fVar18 + fVar8;
     paiVar5 = s_scriptableAnalyticsData.partCount + 4;
-    auVar12 = auVar16._0_16_;
-    lVar6 = lVar9;
+    auVar10 = auVar14._0_16_;
+    lVar6 = lVar7;
     do {
-      auVar11 = vpmaxsd_avx(auVar16._0_16_,*(undefined1 (*) [16])*paiVar5);
-      auVar16 = ZEXT1664(auVar11);
-      auVar12 = vpmaxsd_avx(auVar12,*(undefined1 (*) [16])(*paiVar5 + 4));
+      auVar9 = vpmaxsd_avx(auVar14._0_16_,*(undefined1 (*) [16])*paiVar5);
+      auVar14 = ZEXT1664(auVar9);
+      auVar10 = vpmaxsd_avx(auVar10,*(undefined1 (*) [16])(*paiVar5 + 4));
       paiVar5 = (int (*) [128])(*paiVar5 + 8);
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
-    auVar12 = vpmaxsd_avx(auVar11,auVar12);
-    auVar11 = vpsrldq_avx(auVar12,8);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,4);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar12 = vmaxss_avx(ZEXT416((uint)(float)auVar12._0_4_),auVar19._0_16_);
+    auVar10 = vpmaxsd_avx(auVar9,auVar10);
+    auVar9 = vpsrldq_avx(auVar10,8);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,4);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar10 = vmaxss_avx(ZEXT416((uint)(float)auVar10._0_4_),auVar16._0_16_);
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,fVar23 + fVar10,fVar22,fVar21,fVar17,auVar12._0_4_,
-               s_scriptableAnalyticsData.partCount[4],0x80,uVar8,&colorGreen);
-    CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar22,fVar21,&colorWhite);
-    *param_3 = fVar23 + *param_3;
-    *param_2 = *param_2 - param_4;
+              (scrPlace,*x,fVar18 + fVar8,width,height,min,auVar10._0_4_,
+               s_scriptableAnalyticsData.partCount[4],0x80,dataStartIdx_00,&colorGreen);
+    CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,width,height,&colorWhite);
+    *y = fVar18 + *y;
+    *x = *x - tabWidth;
   }
   bVar1 = Dvar_GetBool_Internal_DebugName
                     (DVARBOOL_scriptable_debugAnalytics_Memory,"scriptable_debugAnalytics_Memory");
   paiVar5 = s_scriptableAnalyticsData.runtimeMemoryCount + 2;
   if (bVar1) {
-    fVar10 = *param_3;
-    if ((fVar17 < fVar10) && (fVar10 < fVar18)) {
-      CG_DrawStringExt(param_1,*param_2,fVar10,"Scriptable Analytics: Event Buffer Memory",
-                       &colorWhite,0,1,param_5,0);
-      fVar10 = *param_3;
+    fVar8 = *y;
+    if ((min < fVar8) && (fVar8 < fVar15)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,"Scriptable Analytics: Event Buffer Memory",&colorWhite,0,1
+                       ,charHeight,0);
+      fVar8 = *y;
     }
-    *param_3 = fVar10 + param_5;
-    *param_2 = param_4 + *param_2;
+    *y = fVar8 + charHeight;
+    *x = tabWidth + *x;
     pcVar2 = va("Server/Client Clipmap:  %i bytes S %i bytes C");
-    fVar10 = *param_3;
-    if ((fVar17 < fVar10) && (fVar10 < fVar18)) {
-      CG_DrawStringExt(param_1,*param_2,fVar10,pcVar2,&colorBlue,0,1,param_5,0);
-      fVar10 = *param_3;
+    fVar8 = *y;
+    if ((min < fVar8) && (fVar8 < fVar15)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,pcVar2,&colorBlue,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_3 = fVar10 + param_5;
+    *y = fVar8 + charHeight;
     pcVar2 = va("Server/Client Reserved: %i bytes %i bytes C");
-    fVar10 = *param_3;
-    if ((fVar17 < fVar10) && (fVar10 < fVar18)) {
-      CG_DrawStringExt(param_1,*param_2,fVar10,pcVar2,&colorRed,0,1,param_5,0);
-      fVar10 = *param_3;
+    fVar8 = *y;
+    if ((min < fVar8) && (fVar8 < fVar15)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,pcVar2,&colorRed,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_3 = fVar10 + param_5;
+    *y = fVar8 + charHeight;
     pcVar2 = va("Client Only Clipmap:    %i bytes");
-    fVar10 = *param_3;
-    if ((fVar17 < fVar10) && (fVar10 < fVar18)) {
-      CG_DrawStringExt(param_1,*param_2,fVar10,pcVar2,&colorGreen,0,1,param_5,0);
-      fVar10 = *param_3;
+    fVar8 = *y;
+    if ((min < fVar8) && (fVar8 < fVar15)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,pcVar2,&colorGreen,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    fVar20 = fVar10 + param_5 + fVar20;
-    *param_3 = fVar20;
-    auVar15 = ZEXT1664((undefined1  [16])0x0);
-    auVar19 = ZEXT1664((undefined1  [16])0x0);
-    auVar14 = ZEXT1664((undefined1  [16])0x0);
+    fVar17 = fVar8 + charHeight + fVar17;
+    *y = fVar17;
+    auVar13 = ZEXT1664((undefined1  [16])0x0);
+    auVar16 = ZEXT1664((undefined1  [16])0x0);
+    auVar12 = ZEXT1664((undefined1  [16])0x0);
     paiVar4 = s_scriptableAnalyticsData.runtimeMemoryCount + 2;
-    lVar6 = lVar9;
+    lVar6 = lVar7;
     do {
-      auVar12 = vpmaxsd_avx(auVar19._0_16_,*(undefined1 (*) [16])*paiVar4);
-      auVar19 = ZEXT1664(auVar12);
-      auVar11 = vpmaxsd_avx(auVar14._0_16_,*(undefined1 (*) [16])(*paiVar4 + 4));
-      auVar14 = ZEXT1664(auVar11);
+      auVar10 = vpmaxsd_avx(auVar16._0_16_,*(undefined1 (*) [16])*paiVar4);
+      auVar16 = ZEXT1664(auVar10);
+      auVar9 = vpmaxsd_avx(auVar12._0_16_,*(undefined1 (*) [16])(*paiVar4 + 4));
+      auVar12 = ZEXT1664(auVar9);
       paiVar4 = (int (*) [128])(*paiVar4 + 8);
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
-    auVar16 = ZEXT464(0x46800000);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,8);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,4);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar19 = ZEXT1664((undefined1  [16])0x0);
-    auVar12 = vmaxss_avx(ZEXT416((uint)(float)auVar12._0_4_),auVar16._0_16_);
-    auVar14 = ZEXT1664((undefined1  [16])0x0);
+    auVar14 = ZEXT464(0x46800000);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,8);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,4);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar16 = ZEXT1664((undefined1  [16])0x0);
+    auVar10 = vmaxss_avx(ZEXT416((uint)(float)auVar10._0_4_),auVar14._0_16_);
+    auVar12 = ZEXT1664((undefined1  [16])0x0);
     paiVar4 = s_scriptableAnalyticsData.runtimeMemoryCount;
-    lVar6 = lVar9;
+    lVar6 = lVar7;
     do {
-      auVar11 = vpmaxsd_avx(auVar19._0_16_,*(undefined1 (*) [16])*paiVar4);
-      auVar19 = ZEXT1664(auVar11);
-      auVar13 = vpmaxsd_avx(auVar14._0_16_,*(undefined1 (*) [16])(*paiVar4 + 4));
-      auVar14 = ZEXT1664(auVar13);
+      auVar9 = vpmaxsd_avx(auVar16._0_16_,*(undefined1 (*) [16])*paiVar4);
+      auVar16 = ZEXT1664(auVar9);
+      auVar11 = vpmaxsd_avx(auVar12._0_16_,*(undefined1 (*) [16])(*paiVar4 + 4));
+      auVar12 = ZEXT1664(auVar11);
       paiVar4 = (int (*) [128])(*paiVar4 + 8);
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
-    auVar11 = vpmaxsd_avx(auVar11,auVar13);
-    auVar13 = vpsrldq_avx(auVar11,8);
-    auVar11 = vpmaxsd_avx(auVar11,auVar13);
-    auVar13 = vpsrldq_avx(auVar11,4);
-    auVar11 = vpmaxsd_avx(auVar11,auVar13);
-    auVar12 = vmaxss_avx(ZEXT416((uint)(float)auVar11._0_4_),auVar12);
-    auVar19 = ZEXT1664(auVar12);
+    auVar9 = vpmaxsd_avx(auVar9,auVar11);
+    auVar11 = vpsrldq_avx(auVar9,8);
+    auVar9 = vpmaxsd_avx(auVar9,auVar11);
+    auVar11 = vpsrldq_avx(auVar9,4);
+    auVar9 = vpmaxsd_avx(auVar9,auVar11);
+    auVar10 = vmaxss_avx(ZEXT416((uint)(float)auVar9._0_4_),auVar10);
+    auVar16 = ZEXT1664(auVar10);
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,fVar20,fVar22,fVar21,fVar17,auVar12._0_4_,
-               s_scriptableAnalyticsData.runtimeMemoryCount[2],0x80,uVar7,&colorBlue);
+              (scrPlace,*x,fVar17,width,height,min,auVar10._0_4_,
+               s_scriptableAnalyticsData.runtimeMemoryCount[2],0x80,dataStartIdx,&colorBlue);
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,*param_3,fVar22,fVar21,fVar17,auVar19._0_4_,
-               s_scriptableAnalyticsData.runtimeMemoryCount[0],0x80,uVar7,&colorRed);
-    CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar22,fVar21,&colorWhite);
-    fVar20 = *param_3;
-    auVar13 = auVar15._0_16_;
-    *param_3 = fVar23 + fVar20;
+              (scrPlace,*x,*y,width,height,min,auVar16._0_4_,
+               s_scriptableAnalyticsData.runtimeMemoryCount[0],0x80,dataStartIdx,&colorRed);
+    CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,width,height,&colorWhite);
+    fVar17 = *y;
+    auVar11 = auVar13._0_16_;
+    *y = fVar18 + fVar17;
     paiVar4 = s_scriptableAnalyticsData.runtimeMemoryCount + 3;
-    lVar6 = lVar9;
-    auVar12 = auVar13;
-    auVar11 = auVar13;
+    lVar6 = lVar7;
+    auVar10 = auVar11;
+    auVar9 = auVar11;
     do {
-      auVar12 = vpmaxsd_avx(auVar12,*(undefined1 (*) [16])*paiVar4);
-      auVar11 = vpmaxsd_avx(auVar11,*(undefined1 (*) [16])(*paiVar4 + 4));
+      auVar10 = vpmaxsd_avx(auVar10,*(undefined1 (*) [16])*paiVar4);
+      auVar9 = vpmaxsd_avx(auVar9,*(undefined1 (*) [16])(*paiVar4 + 4));
       paiVar4 = (int (*) [128])(*paiVar4 + 8);
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,8);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,4);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar12 = vmaxss_avx(ZEXT416((uint)(float)auVar12._0_4_),auVar16._0_16_);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,8);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,4);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar10 = vmaxss_avx(ZEXT416((uint)(float)auVar10._0_4_),auVar14._0_16_);
     paiVar4 = s_scriptableAnalyticsData.runtimeMemoryCount + 1;
-    lVar6 = lVar9;
-    auVar11 = auVar13;
+    lVar6 = lVar7;
+    auVar9 = auVar11;
     do {
-      auVar13 = vpmaxsd_avx(auVar13,*(undefined1 (*) [16])*paiVar4);
-      auVar11 = vpmaxsd_avx(auVar11,*(undefined1 (*) [16])(*paiVar4 + 4));
+      auVar11 = vpmaxsd_avx(auVar11,*(undefined1 (*) [16])*paiVar4);
+      auVar9 = vpmaxsd_avx(auVar9,*(undefined1 (*) [16])(*paiVar4 + 4));
       paiVar4 = (int (*) [128])(*paiVar4 + 8);
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
-    auVar11 = vpmaxsd_avx(auVar13,auVar11);
-    auVar13 = vpsrldq_avx(auVar11,8);
-    auVar11 = vpmaxsd_avx(auVar11,auVar13);
-    auVar13 = vpsrldq_avx(auVar11,4);
-    auVar11 = vpmaxsd_avx(auVar11,auVar13);
-    auVar12 = vmaxss_avx(ZEXT416((uint)(float)auVar11._0_4_),auVar12);
-    auVar19 = ZEXT1664(auVar12);
+    auVar9 = vpmaxsd_avx(auVar11,auVar9);
+    auVar11 = vpsrldq_avx(auVar9,8);
+    auVar9 = vpmaxsd_avx(auVar9,auVar11);
+    auVar11 = vpsrldq_avx(auVar9,4);
+    auVar9 = vpmaxsd_avx(auVar9,auVar11);
+    auVar10 = vmaxss_avx(ZEXT416((uint)(float)auVar9._0_4_),auVar10);
+    auVar16 = ZEXT1664(auVar10);
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,fVar23 + fVar20,fVar22,fVar21,fVar17,auVar12._0_4_,
-               s_scriptableAnalyticsData.runtimeMemoryCount[3],0x80,uVar7,&colorBlue);
+              (scrPlace,*x,fVar18 + fVar17,width,height,min,auVar10._0_4_,
+               s_scriptableAnalyticsData.runtimeMemoryCount[3],0x80,dataStartIdx,&colorBlue);
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,*param_3,fVar22,fVar21,fVar17,auVar19._0_4_,
-               s_scriptableAnalyticsData.runtimeMemoryCount[1],0x80,uVar7,&colorRed);
-    CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar22,fVar21,&colorWhite);
-    fVar20 = *param_3;
-    *param_3 = fVar23 + fVar20;
+              (scrPlace,*x,*y,width,height,min,auVar16._0_4_,
+               s_scriptableAnalyticsData.runtimeMemoryCount[1],0x80,dataStartIdx,&colorRed);
+    CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,width,height,&colorWhite);
+    fVar17 = *y;
+    *y = fVar18 + fVar17;
     paiVar4 = s_scriptableAnalyticsData.runtimeMemoryCount + 4;
-    auVar12 = auVar15._0_16_;
-    lVar6 = lVar9;
+    auVar10 = auVar13._0_16_;
+    lVar6 = lVar7;
     do {
-      auVar11 = vpmaxsd_avx(auVar15._0_16_,*(undefined1 (*) [16])*paiVar4);
-      auVar15 = ZEXT1664(auVar11);
-      auVar12 = vpmaxsd_avx(auVar12,*(undefined1 (*) [16])(*paiVar4 + 4));
+      auVar9 = vpmaxsd_avx(auVar13._0_16_,*(undefined1 (*) [16])*paiVar4);
+      auVar13 = ZEXT1664(auVar9);
+      auVar10 = vpmaxsd_avx(auVar10,*(undefined1 (*) [16])(*paiVar4 + 4));
       paiVar4 = (int (*) [128])(*paiVar4 + 8);
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
-    auVar12 = vpmaxsd_avx(auVar11,auVar12);
-    auVar11 = vpsrldq_avx(auVar12,8);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,4);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar12 = vmaxss_avx(ZEXT416((uint)(float)auVar12._0_4_),auVar16._0_16_);
+    auVar10 = vpmaxsd_avx(auVar9,auVar10);
+    auVar9 = vpsrldq_avx(auVar10,8);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,4);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar10 = vmaxss_avx(ZEXT416((uint)(float)auVar10._0_4_),auVar14._0_16_);
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,fVar23 + fVar20,fVar22,fVar21,fVar17,auVar12._0_4_,
-               s_scriptableAnalyticsData.runtimeMemoryCount[4],0x80,uVar8,&colorGreen);
-    CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar22,fVar21,&colorWhite);
-    fVar20 = 10.0;
-    *param_3 = fVar23 + *param_3;
-    *param_2 = *param_2 - param_4;
+              (scrPlace,*x,fVar18 + fVar17,width,height,min,auVar10._0_4_,
+               s_scriptableAnalyticsData.runtimeMemoryCount[4],0x80,dataStartIdx_00,&colorGreen);
+    CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,width,height,&colorWhite);
+    fVar17 = 10.0;
+    *y = fVar18 + *y;
+    *x = *x - tabWidth;
   }
   bVar1 = Dvar_GetBool_Internal_DebugName
                     (DVARBOOL_scriptable_debugAnalytics_StateChange,
                      "scriptable_debugAnalytics_StateChange");
   if (bVar1) {
-    fVar10 = *param_3;
-    if ((fVar17 < fVar10) && (fVar10 < fVar18)) {
-      CG_DrawStringExt(param_1,*param_2,fVar10,"Scriptable Analytics: State Change Count",
-                       &colorWhite,0,1,param_5,0);
-      fVar10 = *param_3;
+    fVar8 = *y;
+    if ((min < fVar8) && (fVar8 < fVar15)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,"Scriptable Analytics: State Change Count",&colorWhite,0,1,
+                       charHeight,0);
+      fVar8 = *y;
     }
-    *param_3 = fVar10 + param_5;
-    *param_2 = param_4 + *param_2;
+    *y = fVar8 + charHeight;
+    *x = tabWidth + *x;
     pcVar2 = va("Server/Client Clipmap:  %i");
-    fVar10 = *param_3;
-    if ((fVar17 < fVar10) && (fVar10 < fVar18)) {
-      CG_DrawStringExt(param_1,*param_2,fVar10,pcVar2,&colorBlue,0,1,param_5,0);
-      fVar10 = *param_3;
+    fVar8 = *y;
+    if ((min < fVar8) && (fVar8 < fVar15)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,pcVar2,&colorBlue,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_3 = fVar10 + param_5;
+    *y = fVar8 + charHeight;
     pcVar2 = va("Server/Client Reserved: %i");
-    fVar10 = *param_3;
-    if ((fVar17 < fVar10) && (fVar10 < fVar18)) {
-      CG_DrawStringExt(param_1,*param_2,fVar10,pcVar2,&colorRed,0,1,param_5,0);
-      fVar10 = *param_3;
+    fVar8 = *y;
+    if ((min < fVar8) && (fVar8 < fVar15)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,pcVar2,&colorRed,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_3 = fVar10 + param_5;
+    *y = fVar8 + charHeight;
     pcVar2 = va("Client Only Clipmap:    %i");
-    fVar10 = *param_3;
-    if ((fVar17 < fVar10) && (fVar10 < fVar18)) {
-      CG_DrawStringExt(param_1,*param_2,fVar10,pcVar2,&colorGreen,0,1,param_5,0);
-      fVar10 = *param_3;
+    fVar8 = *y;
+    if ((min < fVar8) && (fVar8 < fVar15)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,pcVar2,&colorGreen,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    fVar10 = fVar10 + param_5 + fVar20;
-    *param_3 = fVar10;
-    auVar15 = ZEXT1664((undefined1  [16])0x0);
-    auVar19 = ZEXT1664((undefined1  [16])0x0);
-    auVar14 = ZEXT1664((undefined1  [16])0x0);
-    lVar6 = lVar9;
+    fVar8 = fVar8 + charHeight + fVar17;
+    *y = fVar8;
+    auVar13 = ZEXT1664((undefined1  [16])0x0);
+    auVar16 = ZEXT1664((undefined1  [16])0x0);
+    auVar12 = ZEXT1664((undefined1  [16])0x0);
+    lVar6 = lVar7;
     do {
-      auVar12 = vpmaxsd_avx(auVar19._0_16_,*(undefined1 (*) [16])*paiVar5);
-      auVar19 = ZEXT1664(auVar12);
-      auVar11 = vpmaxsd_avx(auVar14._0_16_,*(undefined1 (*) [16])(*paiVar5 + 4));
-      auVar14 = ZEXT1664(auVar11);
+      auVar10 = vpmaxsd_avx(auVar16._0_16_,*(undefined1 (*) [16])*paiVar5);
+      auVar16 = ZEXT1664(auVar10);
+      auVar9 = vpmaxsd_avx(auVar12._0_16_,*(undefined1 (*) [16])(*paiVar5 + 4));
+      auVar12 = ZEXT1664(auVar9);
       paiVar5 = (int (*) [128])(*paiVar5 + 8);
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
-    auVar19 = ZEXT464(0x43000000);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,8);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,4);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar12 = vmaxss_avx(ZEXT416((uint)(float)auVar12._0_4_),auVar19._0_16_);
+    auVar16 = ZEXT464(0x43000000);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,8);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,4);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar10 = vmaxss_avx(ZEXT416((uint)(float)auVar10._0_4_),auVar16._0_16_);
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,fVar10,fVar22,fVar21,fVar17,auVar12._0_4_,
-               s_scriptableAnalyticsData.stateChangeCount[2],0x80,uVar7,&colorBlue);
-    CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar22,fVar21,&colorWhite);
-    fVar10 = *param_3;
-    *param_3 = fVar23 + fVar10;
+              (scrPlace,*x,fVar8,width,height,min,auVar10._0_4_,
+               s_scriptableAnalyticsData.stateChangeCount[2],0x80,dataStartIdx,&colorBlue);
+    CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,width,height,&colorWhite);
+    fVar8 = *y;
+    *y = fVar18 + fVar8;
     paiVar5 = s_scriptableAnalyticsData.stateChangeCount;
-    auVar12 = auVar15._0_16_;
-    lVar6 = lVar9;
-    auVar11 = auVar12;
+    auVar10 = auVar13._0_16_;
+    lVar6 = lVar7;
+    auVar9 = auVar10;
     do {
-      auVar12 = vpmaxsd_avx(auVar12,*(undefined1 (*) [16])*paiVar5);
-      auVar11 = vpmaxsd_avx(auVar11,*(undefined1 (*) [16])(*paiVar5 + 4));
+      auVar10 = vpmaxsd_avx(auVar10,*(undefined1 (*) [16])*paiVar5);
+      auVar9 = vpmaxsd_avx(auVar9,*(undefined1 (*) [16])(*paiVar5 + 4));
       paiVar5 = (int (*) [128])(*paiVar5 + 8);
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,8);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,4);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar12 = vmaxss_avx(ZEXT416((uint)(float)auVar12._0_4_),auVar19._0_16_);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,8);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,4);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar10 = vmaxss_avx(ZEXT416((uint)(float)auVar10._0_4_),auVar16._0_16_);
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,fVar23 + fVar10,fVar22,fVar21,fVar17,auVar12._0_4_,
-               s_scriptableAnalyticsData.stateChangeCount[0],0x80,uVar7,&colorRed);
-    CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar22,fVar21,&colorWhite);
-    fVar10 = *param_3;
-    *param_3 = fVar23 + fVar10;
+              (scrPlace,*x,fVar18 + fVar8,width,height,min,auVar10._0_4_,
+               s_scriptableAnalyticsData.stateChangeCount[0],0x80,dataStartIdx,&colorRed);
+    CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,width,height,&colorWhite);
+    fVar8 = *y;
+    *y = fVar18 + fVar8;
     paiVar5 = s_scriptableAnalyticsData.stateChangeCount + 4;
-    auVar12 = auVar15._0_16_;
-    lVar6 = lVar9;
+    auVar10 = auVar13._0_16_;
+    lVar6 = lVar7;
     do {
-      auVar11 = vpmaxsd_avx(auVar15._0_16_,*(undefined1 (*) [16])*paiVar5);
-      auVar15 = ZEXT1664(auVar11);
-      auVar12 = vpmaxsd_avx(auVar12,*(undefined1 (*) [16])(*paiVar5 + 4));
+      auVar9 = vpmaxsd_avx(auVar13._0_16_,*(undefined1 (*) [16])*paiVar5);
+      auVar13 = ZEXT1664(auVar9);
+      auVar10 = vpmaxsd_avx(auVar10,*(undefined1 (*) [16])(*paiVar5 + 4));
       paiVar5 = (int (*) [128])(*paiVar5 + 8);
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
-    auVar12 = vpmaxsd_avx(auVar11,auVar12);
-    auVar11 = vpsrldq_avx(auVar12,8);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,4);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar12 = vmaxss_avx(ZEXT416((uint)(float)auVar12._0_4_),auVar19._0_16_);
+    auVar10 = vpmaxsd_avx(auVar9,auVar10);
+    auVar9 = vpsrldq_avx(auVar10,8);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,4);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar10 = vmaxss_avx(ZEXT416((uint)(float)auVar10._0_4_),auVar16._0_16_);
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,fVar23 + fVar10,fVar22,fVar21,fVar17,auVar12._0_4_,
-               s_scriptableAnalyticsData.stateChangeCount[4],0x80,uVar8,&colorGreen);
-    CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar22,fVar21,&colorWhite);
-    *param_3 = fVar23 + *param_3;
-    *param_2 = *param_2 - param_4;
+              (scrPlace,*x,fVar18 + fVar8,width,height,min,auVar10._0_4_,
+               s_scriptableAnalyticsData.stateChangeCount[4],0x80,dataStartIdx_00,&colorGreen);
+    CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,width,height,&colorWhite);
+    *y = fVar18 + *y;
+    *x = *x - tabWidth;
   }
   bVar1 = Dvar_GetBool_Internal_DebugName
                     (DVARBOOL_scriptable_debugAnalytics_CollisionActivation,
                      "scriptable_debugAnalytics_CollisionActivation");
   if (bVar1) {
-    fVar10 = *param_3;
-    if ((fVar17 < fVar10) && (fVar10 < fVar18)) {
-      CG_DrawStringExt(param_1,*param_2,fVar10,
-                       "Scriptable Analytics: Collision Active/Instance Count",&colorWhite,0,1,
-                       param_5,0);
-      fVar10 = *param_3;
+    fVar8 = *y;
+    if ((min < fVar8) && (fVar8 < fVar15)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,"Scriptable Analytics: Collision Active/Instance Count",
+                       &colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_3 = fVar10 + param_5;
-    *param_2 = param_4 + *param_2;
+    *y = fVar8 + charHeight;
+    *x = tabWidth + *x;
     pcVar2 = va("Server/Client Clipmap Server Instances: %i");
-    fVar10 = *param_3;
-    if ((fVar17 < fVar10) && (fVar10 < fVar18)) {
-      CG_DrawStringExt(param_1,*param_2,fVar10,pcVar2,&colorWhite,0,1,param_5,0);
-      fVar10 = *param_3;
+    fVar8 = *y;
+    if ((min < fVar8) && (fVar8 < fVar15)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,pcVar2,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_3 = fVar10 + param_5;
+    *y = fVar8 + charHeight;
     pcVar2 = va("Server/Client Reserved Server Instances: %i");
-    fVar10 = *param_3;
-    if ((fVar17 < fVar10) && (fVar10 < fVar18)) {
-      CG_DrawStringExt(param_1,*param_2,fVar10,pcVar2,&colorWhite,0,1,param_5,0);
-      fVar10 = *param_3;
+    fVar8 = *y;
+    if ((min < fVar8) && (fVar8 < fVar15)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,pcVar2,&colorWhite,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_3 = fVar10 + param_5;
+    *y = fVar8 + charHeight;
     pcVar2 = va("Server/Client Clipmap Client Active/Instances: %i / %i");
-    fVar10 = *param_3;
-    if ((fVar17 < fVar10) && (fVar10 < fVar18)) {
-      CG_DrawStringExt(param_1,*param_2,fVar10,pcVar2,&colorBlue,0,1,param_5,0);
-      fVar10 = *param_3;
+    fVar8 = *y;
+    if ((min < fVar8) && (fVar8 < fVar15)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,pcVar2,&colorBlue,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_3 = fVar10 + param_5;
+    *y = fVar8 + charHeight;
     pcVar2 = va("Server/Client Reserved Client Active/Instances: %i / %i");
-    fVar10 = *param_3;
-    if ((fVar17 < fVar10) && (fVar10 < fVar18)) {
-      CG_DrawStringExt(param_1,*param_2,fVar10,pcVar2,&colorRed,0,1,param_5,0);
-      fVar10 = *param_3;
+    fVar8 = *y;
+    if ((min < fVar8) && (fVar8 < fVar15)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,pcVar2,&colorRed,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    *param_3 = fVar10 + param_5;
+    *y = fVar8 + charHeight;
     pcVar2 = va("Client Only Clipmap Active/Instances:    %i / %i");
-    fVar10 = *param_3;
-    if ((fVar17 < fVar10) && (fVar10 < fVar18)) {
-      CG_DrawStringExt(param_1,*param_2,fVar10,pcVar2,&colorGreen,0,1,param_5,0);
-      fVar10 = *param_3;
+    fVar8 = *y;
+    if ((min < fVar8) && (fVar8 < fVar15)) {
+      CG_DrawStringExt(scrPlace,*x,fVar8,pcVar2,&colorGreen,0,1,charHeight,0);
+      fVar8 = *y;
     }
-    fVar20 = fVar10 + param_5 + fVar20;
-    *param_3 = fVar20;
-    auVar15 = ZEXT1664((undefined1  [16])0x0);
-    auVar19 = ZEXT1664((undefined1  [16])0x0);
-    auVar14 = ZEXT1664((undefined1  [16])0x0);
+    fVar17 = fVar8 + charHeight + fVar17;
+    *y = fVar17;
+    auVar13 = ZEXT1664((undefined1  [16])0x0);
+    auVar16 = ZEXT1664((undefined1  [16])0x0);
+    auVar12 = ZEXT1664((undefined1  [16])0x0);
     paiVar5 = s_scriptableAnalyticsData.collisionInstanceCount + 3;
-    lVar6 = lVar9;
+    lVar6 = lVar7;
     do {
-      auVar12 = vpmaxsd_avx(auVar19._0_16_,*(undefined1 (*) [16])*paiVar5);
-      auVar19 = ZEXT1664(auVar12);
-      auVar11 = vpmaxsd_avx(auVar14._0_16_,*(undefined1 (*) [16])(*paiVar5 + 4));
-      auVar14 = ZEXT1664(auVar11);
+      auVar10 = vpmaxsd_avx(auVar16._0_16_,*(undefined1 (*) [16])*paiVar5);
+      auVar16 = ZEXT1664(auVar10);
+      auVar9 = vpmaxsd_avx(auVar12._0_16_,*(undefined1 (*) [16])(*paiVar5 + 4));
+      auVar12 = ZEXT1664(auVar9);
       paiVar5 = (int (*) [128])(*paiVar5 + 8);
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
-    auVar14 = ZEXT464(0x43fa0000);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,8);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,4);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar12 = vmaxss_avx(ZEXT416((uint)(float)auVar12._0_4_),auVar14._0_16_);
-    auVar19 = ZEXT1664(auVar12);
+    auVar12 = ZEXT464(0x43fa0000);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,8);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,4);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar10 = vmaxss_avx(ZEXT416((uint)(float)auVar10._0_4_),auVar12._0_16_);
+    auVar16 = ZEXT1664(auVar10);
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,fVar20,fVar22,fVar21,fVar17,auVar12._0_4_,
-               s_scriptableAnalyticsData.collisionActivationCount[3],0x80,uVar7,&colorBlue);
+              (scrPlace,*x,fVar17,width,height,min,auVar10._0_4_,
+               s_scriptableAnalyticsData.collisionActivationCount[3],0x80,dataStartIdx,&colorBlue);
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,*param_3,fVar22,fVar21,fVar17,auVar19._0_4_,
-               s_scriptableAnalyticsData.collisionInstanceCount[3],0x80,uVar7,&colorLtBlue);
-    CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar22,fVar21,&colorWhite);
-    fVar20 = *param_3;
-    *param_3 = fVar23 + fVar20;
-    auVar12 = auVar15._0_16_;
+              (scrPlace,*x,*y,width,height,min,auVar16._0_4_,
+               s_scriptableAnalyticsData.collisionInstanceCount[3],0x80,dataStartIdx,&colorLtBlue);
+    CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,width,height,&colorWhite);
+    fVar17 = *y;
+    *y = fVar18 + fVar17;
+    auVar10 = auVar13._0_16_;
     paiVar5 = s_scriptableAnalyticsData.collisionInstanceCount + 1;
-    lVar6 = lVar9;
-    auVar11 = auVar12;
+    lVar6 = lVar7;
+    auVar9 = auVar10;
     do {
-      auVar12 = vpmaxsd_avx(auVar12,*(undefined1 (*) [16])*paiVar5);
-      auVar11 = vpmaxsd_avx(auVar11,*(undefined1 (*) [16])(*paiVar5 + 4));
+      auVar10 = vpmaxsd_avx(auVar10,*(undefined1 (*) [16])*paiVar5);
+      auVar9 = vpmaxsd_avx(auVar9,*(undefined1 (*) [16])(*paiVar5 + 4));
       paiVar5 = (int (*) [128])(*paiVar5 + 8);
       lVar6 = lVar6 + -1;
     } while (lVar6 != 0);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,8);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,4);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar12 = vmaxss_avx(ZEXT416((uint)(float)auVar12._0_4_),auVar14._0_16_);
-    auVar19 = ZEXT1664(auVar12);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,8);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,4);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar10 = vmaxss_avx(ZEXT416((uint)(float)auVar10._0_4_),auVar12._0_16_);
+    auVar16 = ZEXT1664(auVar10);
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,fVar23 + fVar20,fVar22,fVar21,fVar17,auVar12._0_4_,
-               s_scriptableAnalyticsData.collisionActivationCount[1],0x80,uVar7,&colorRed);
+              (scrPlace,*x,fVar18 + fVar17,width,height,min,auVar10._0_4_,
+               s_scriptableAnalyticsData.collisionActivationCount[1],0x80,dataStartIdx,&colorRed);
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,*param_3,fVar22,fVar21,fVar17,auVar19._0_4_,
-               s_scriptableAnalyticsData.collisionInstanceCount[1],0x80,uVar7,&colorLtRed);
-    CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar22,fVar21,&colorWhite);
-    fVar20 = *param_3;
-    *param_3 = fVar23 + fVar20;
-    auVar12 = auVar15._0_16_;
+              (scrPlace,*x,*y,width,height,min,auVar16._0_4_,
+               s_scriptableAnalyticsData.collisionInstanceCount[1],0x80,dataStartIdx,&colorLtRed);
+    CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,width,height,&colorWhite);
+    fVar17 = *y;
+    *y = fVar18 + fVar17;
+    auVar10 = auVar13._0_16_;
     paiVar5 = s_scriptableAnalyticsData.collisionInstanceCount + 4;
     do {
-      auVar11 = vpmaxsd_avx(auVar15._0_16_,*(undefined1 (*) [16])*paiVar5);
-      auVar15 = ZEXT1664(auVar11);
-      auVar12 = vpmaxsd_avx(auVar12,*(undefined1 (*) [16])(*paiVar5 + 4));
+      auVar9 = vpmaxsd_avx(auVar13._0_16_,*(undefined1 (*) [16])*paiVar5);
+      auVar13 = ZEXT1664(auVar9);
+      auVar10 = vpmaxsd_avx(auVar10,*(undefined1 (*) [16])(*paiVar5 + 4));
       paiVar5 = (int (*) [128])(*paiVar5 + 8);
-      lVar9 = lVar9 + -1;
-    } while (lVar9 != 0);
-    auVar12 = vpmaxsd_avx(auVar11,auVar12);
-    auVar11 = vpsrldq_avx(auVar12,8);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar11 = vpsrldq_avx(auVar12,4);
-    auVar12 = vpmaxsd_avx(auVar12,auVar11);
-    auVar12 = vmaxss_avx(ZEXT416((uint)(float)auVar12._0_4_),auVar14._0_16_);
-    auVar19 = ZEXT1664(auVar12);
+      lVar7 = lVar7 + -1;
+    } while (lVar7 != 0);
+    auVar10 = vpmaxsd_avx(auVar9,auVar10);
+    auVar9 = vpsrldq_avx(auVar10,8);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar9 = vpsrldq_avx(auVar10,4);
+    auVar10 = vpmaxsd_avx(auVar10,auVar9);
+    auVar10 = vmaxss_avx(ZEXT416((uint)(float)auVar10._0_4_),auVar12._0_16_);
+    auVar16 = ZEXT1664(auVar10);
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,fVar23 + fVar20,fVar22,fVar21,fVar17,auVar12._0_4_,
-               s_scriptableAnalyticsData.collisionActivationCount[4],0x80,uVar8,&colorGreen);
+              (scrPlace,*x,fVar18 + fVar17,width,height,min,auVar10._0_4_,
+               s_scriptableAnalyticsData.collisionActivationCount[4],0x80,dataStartIdx_00,
+               &colorGreen);
     CG_DebugGraphs_DrawGraphData
-              (param_1,*param_2,*param_3,fVar22,fVar21,fVar17,auVar19._0_4_,
-               s_scriptableAnalyticsData.collisionInstanceCount[4],0x80,uVar8,&colorLtGreen);
-    CG_DebugGraphs_DrawAxes(param_1,*param_2,*param_3,fVar22,fVar21,&colorWhite);
-    *param_3 = fVar23 + *param_3;
-    *param_2 = *param_2 - param_4;
+              (scrPlace,*x,*y,width,height,min,auVar16._0_4_,
+               s_scriptableAnalyticsData.collisionInstanceCount[4],0x80,dataStartIdx_00,
+               &colorLtGreen);
+    CG_DebugGraphs_DrawAxes(scrPlace,*x,*y,width,height,&colorWhite);
+    *y = fVar18 + *y;
+    *x = *x - tabWidth;
   }
   return;
 }

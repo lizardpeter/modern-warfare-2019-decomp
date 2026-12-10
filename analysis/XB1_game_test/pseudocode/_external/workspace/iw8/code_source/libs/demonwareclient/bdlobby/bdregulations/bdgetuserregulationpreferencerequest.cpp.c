@@ -6,19 +6,19 @@
 
 bdGetUserRegulationPreferenceRequest * __thiscall
 bdGetUserRegulationPreferenceRequest::bdGetUserRegulationPreferenceRequest
-          (bdGetUserRegulationPreferenceRequest *this,bdUserAccountID *param_1,char *param_2)
+          (bdGetUserRegulationPreferenceRequest *this,bdUserAccountID *userAccount,char *authToken)
 
 {
   this->_padding_ = (longlong)&_vftable_;
-  bdUserAccountID::bdUserAccountID(&this->m_userAccount,param_1);
-  bdHandleAssert(param_2 != (char *)0x0,"authToken != BD_NULL",
+  bdUserAccountID::bdUserAccountID(&this->m_userAccount,userAccount);
+  bdHandleAssert(authToken != (char *)0x0,"authToken != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdregulations\\bdgetuserregulationpreferencerequest.cpp"
                  ,"bdGetUserRegulationPreferenceRequest::bdGetUserRegulationPreferenceRequest",0x11,
                  "Must instantiate bdGetUserRegulationPreferenceRequest with a valid authorization token."
                 );
-  bdStrlcpy(this->m_authToken,param_2,0x1a80);
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdStrlcpy(this->m_authToken,authToken,0x1a80);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&userAccount->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&userAccount->field_0x38);
   return this;
 }
 
@@ -33,7 +33,7 @@ bdGetUserRegulationPreferenceRequest::bdGetUserRegulationPreferenceRequest
 
 bool __thiscall
 bdGetUserRegulationPreferenceRequest::restSerializeRequest
-          (bdGetUserRegulationPreferenceRequest *this,bdRESTRequestBuilder *param_1)
+          (bdGetUserRegulationPreferenceRequest *this,bdRESTRequestBuilder *builder)
 
 {
   bool bVar1;
@@ -51,9 +51,9 @@ bdGetUserRegulationPreferenceRequest::restSerializeRequest
   
   uStack_20 = 0x143691cd2;
   local_28 = __security_cookie ^ (ulonglong)auStack_1ba8;
-  bVar1 = bdRESTRequestBuilder::setServiceName(param_1,"umbrella");
-  if ((bVar1) && (bVar1 = bdRESTRequestBuilder::setMethod(param_1,BD_GET), bVar1)) {
-    pbVar2 = bdRESTRequestBuilder::headers(param_1);
+  bVar1 = bdRESTRequestBuilder::setServiceName(builder,"umbrella");
+  if ((bVar1) && (bVar1 = bdRESTRequestBuilder::setMethod(builder,BD_GET), bVar1)) {
+    pbVar2 = bdRESTRequestBuilder::headers(builder);
     bVar1 = bdRESTHeaders::setFieldAccept(pbVar2,BD_MIME_JSON,BD_MIME_RAW);
     if (!bVar1) goto LAB_143691d32;
     bVar1 = true;
@@ -64,10 +64,10 @@ LAB_143691d32:
   }
   bdSnprintf(local_1aa8,0x1a80,"Bearer  %s");
   if (bVar1) {
-    pbVar2 = bdRESTRequestBuilder::headers(param_1);
+    pbVar2 = bdRESTRequestBuilder::headers(builder);
     bVar1 = bdRESTHeaders::addField(pbVar2,"Authorization",local_1aa8);
     if ((bVar1) &&
-       (bVar1 = bdRESTRequestBuilder::setResourceName(param_1,"Regulations","getUserPreference"),
+       (bVar1 = bdRESTRequestBuilder::setResourceName(builder,"Regulations","getUserPreference"),
        bVar1)) {
       bVar1 = true;
       goto LAB_143691d9a;
@@ -80,11 +80,11 @@ LAB_143691d9a:
   local_1b88 = uVar3;
   bdSnprintf(local_1b78,200,"/v1.0/accounts/%s/%llu/optouts/");
   if (bVar1) {
-    pbVar4 = bdRESTRequestBuilder::uri(param_1);
+    pbVar4 = bdRESTRequestBuilder::uri(builder);
     bVar1 = bdRESTURI::formatPath(pbVar4,local_1b78);
     if (bVar1) {
-      pbVar4 = bdRESTRequestBuilder::uri(param_1);
-      this_00 = bdRESTRequestBuilder::lobbyService(param_1);
+      pbVar4 = bdRESTRequestBuilder::uri(builder);
+      this_00 = bdRESTRequestBuilder::lobbyService(builder);
       pbVar5 = bdLobbyService::getAuthInfo(this_00);
       bVar1 = bdRESTURI::addQueryParam(pbVar4,"client",pbVar5->m_clientID);
       if (bVar1) {

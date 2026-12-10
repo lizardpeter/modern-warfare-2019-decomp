@@ -51,8 +51,8 @@ bdDTLSInit * __thiscall bdDTLSInit::bdDTLSInit(bdDTLSInit *this)
 
 bdDTLSInit * __thiscall
 bdDTLSInit::bdDTLSInit
-          (bdDTLSInit *this,ushort param_1,bdSecurityID *param_2,bdDTLSRandom *param_3,
-          ushort *param_4)
+          (bdDTLSInit *this,ushort initTag,bdSecurityID *secID,bdDTLSRandom *randomData,
+          ushort *cypherSuite)
 
 {
   undefined8 uVar1;
@@ -61,17 +61,17 @@ bdDTLSInit::bdDTLSInit
   
   bdDTLSHeader::bdDTLSHeader((bdDTLSHeader *)this,BD_DTLS_INIT,0,0);
   this->_padding_ = (longlong)&_vftable_;
-  this->m_initTag = param_1;
-  bdSecurityID::bdSecurityID(&this->m_secID,param_2);
-  uVar1 = *(undefined8 *)(param_3->m_dtlsRandom + 8);
-  uVar2 = *(undefined8 *)(param_3->m_dtlsRandom + 0x10);
-  uVar3 = *(undefined8 *)(param_3->m_dtlsRandom + 0x18);
-  *(undefined8 *)(this->m_random).m_dtlsRandom = *(undefined8 *)param_3->m_dtlsRandom;
+  this->m_initTag = initTag;
+  bdSecurityID::bdSecurityID(&this->m_secID,secID);
+  uVar1 = *(undefined8 *)(randomData->m_dtlsRandom + 8);
+  uVar2 = *(undefined8 *)(randomData->m_dtlsRandom + 0x10);
+  uVar3 = *(undefined8 *)(randomData->m_dtlsRandom + 0x18);
+  *(undefined8 *)(this->m_random).m_dtlsRandom = *(undefined8 *)randomData->m_dtlsRandom;
   *(undefined8 *)((this->m_random).m_dtlsRandom + 8) = uVar1;
   *(undefined8 *)((this->m_random).m_dtlsRandom + 0x10) = uVar2;
   *(undefined8 *)((this->m_random).m_dtlsRandom + 0x18) = uVar3;
   (this->m_random).m_initialized = true;
-  this->m_cypherSuite = *param_4;
+  this->m_cypherSuite = *cypherSuite;
   return this;
 }
 
@@ -93,18 +93,17 @@ void __thiscall bdDTLSInit::~bdDTLSInit(bdDTLSInit *this)
 // global BD_DTLS_VERSION 148740a9e HighGlobal uchar (1)
 
 bool __thiscall
-bdDTLSInit::serialize(bdDTLSInit *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+bdDTLSInit::serialize(bdDTLSInit *this,void *data,uint size,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   
-  *param_4 = param_3;
-  bVar1 = bdDTLSHeader::serialize((bdDTLSHeader *)this,param_1,param_2,param_3,param_4);
+  *newOffset = offset;
+  bVar1 = bdDTLSHeader::serialize((bdDTLSHeader *)this,data,size,offset,newOffset);
   if (((bVar1) &&
       (bVar1 = bdBytePacker::appendBasicType<unsigned_short>
-                         (param_1,param_2,*param_4,param_4,&this->m_initTag), bVar1)) &&
-     (bVar1 = bdBytePacker::appendBuffer(param_1,param_2,*param_4,param_4,&this->m_secID,8), bVar1))
-  {
+                         (data,size,*newOffset,newOffset,&this->m_initTag), bVar1)) &&
+     (bVar1 = bdBytePacker::appendBuffer(data,size,*newOffset,newOffset,&this->m_secID,8), bVar1)) {
     bVar1 = true;
   }
   else {
@@ -117,16 +116,16 @@ bdDTLSInit::serialize(bdDTLSInit *this,void *param_1,uint param_2,uint param_3,u
   }
   else if ((bVar1 != false) &&
           (bVar1 = bdBytePacker::appendBasicType<unsigned_short>
-                             (param_1,param_2,*param_4,param_4,&this->m_cypherSuite), bVar1)) {
+                             (data,size,*newOffset,newOffset,&this->m_cypherSuite), bVar1)) {
     bdHandleAssert((this->m_random).m_initialized,"m_initialized",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bddtlsrandom.h"
                    ,"bdDTLSRandom::getData",0x41,"bdDTLSRandom not initialized before access");
-    bVar1 = bdBytePacker::appendBuffer(param_1,param_2,*param_4,param_4,&this->m_random,0x20);
+    bVar1 = bdBytePacker::appendBuffer(data,size,*newOffset,newOffset,&this->m_random,0x20);
     if (bVar1) {
       return true;
     }
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return false;
 }
 
@@ -139,7 +138,8 @@ bdDTLSInit::serialize(bdDTLSInit *this,void *param_1,uint param_2,uint param_3,u
 
 bool __thiscall
 bdDTLSInit::deserialize
-          (bdDTLSInit *this,void *param_1,uint param_2,uint param_3,uint *param_4,ushort param_5)
+          (bdDTLSInit *this,void *data,uint size,uint offset,uint *newOffset,
+          ushort expectedCypherSuite)
 
 {
   bool bVar1;
@@ -151,13 +151,12 @@ bdDTLSInit::deserialize
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  *param_4 = param_3;
-  bVar1 = bdDTLSHeader::deserialize((bdDTLSHeader *)this,param_1,param_2,param_3,param_4);
+  *newOffset = offset;
+  bVar1 = bdDTLSHeader::deserialize((bdDTLSHeader *)this,data,size,offset,newOffset);
   if (((bVar1) &&
       (bVar1 = bdBytePacker::removeBasicType<unsigned_short>
-                         (param_1,param_2,*param_4,param_4,&this->m_initTag), bVar1)) &&
-     (bVar1 = bdBytePacker::removeBuffer(param_1,param_2,*param_4,param_4,&this->m_secID,8), bVar1))
-  {
+                         (data,size,*newOffset,newOffset,&this->m_initTag), bVar1)) &&
+     (bVar1 = bdBytePacker::removeBuffer(data,size,*newOffset,newOffset,&this->m_secID,8), bVar1)) {
     bVar1 = true;
   }
   else {
@@ -170,10 +169,9 @@ bdDTLSInit::deserialize
   }
   else if (bVar1 != false) {
     bVar1 = bdBytePacker::removeBasicType<unsigned_short>
-                      (param_1,param_2,*param_4,param_4,&this->m_cypherSuite);
-    if (((bVar1) && (param_5 == this->m_cypherSuite)) &&
-       (bVar1 = bdBytePacker::removeBuffer(param_1,param_2,*param_4,param_4,&local_58,0x20), bVar1))
-    {
+                      (data,size,*newOffset,newOffset,&this->m_cypherSuite);
+    if (((bVar1) && (expectedCypherSuite == this->m_cypherSuite)) &&
+       (bVar1 = bdBytePacker::removeBuffer(data,size,*newOffset,newOffset,&local_58,0x20), bVar1)) {
       *(undefined8 *)(this->m_random).m_dtlsRandom = local_58;
       *(undefined8 *)((this->m_random).m_dtlsRandom + 8) = uStack_50;
       *(undefined8 *)((this->m_random).m_dtlsRandom + 0x10) = uStack_48;
@@ -182,7 +180,7 @@ bdDTLSInit::deserialize
       return true;
     }
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return false;
 }
 
@@ -198,10 +196,10 @@ ushort __thiscall bdDTLSInit::getInitTag(bdDTLSInit *this)
 
 // 143767A50  getSecID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bddtls/bdpacket/bddtlsinit.cpp:102)
 
-void __thiscall bdDTLSInit::getSecID(bdDTLSInit *this,bdSecurityID *param_1)
+void __thiscall bdDTLSInit::getSecID(bdDTLSInit *this,bdSecurityID *secID)
 
 {
-  *(undefined8 *)param_1->ab = *(undefined8 *)(this->m_secID).ab;
+  *(undefined8 *)secID->ab = *(undefined8 *)(this->m_secID).ab;
   return;
 }
 

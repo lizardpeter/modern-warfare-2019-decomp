@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl fast_s_mp_mul_digs(mp_int *param_1,mp_int *param_2,mp_int *param_3,int param_4)
+int __cdecl fast_s_mp_mul_digs(mp_int *a,mp_int *b,mp_int *c,int digs)
 
 {
   uint uVar1;
@@ -28,18 +28,18 @@ int __cdecl fast_s_mp_mul_digs(mp_int *param_1,mp_int *param_2,mp_int *param_3,i
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_878;
-  local_858 = param_3;
-  if ((param_4 <= param_3->alloc) || (iVar3 = mp_grow(param_3,param_4), iVar3 == 0)) {
-    iVar14 = param_1->used;
-    iVar3 = param_2->used + iVar14;
-    if (iVar3 <= param_4) {
-      param_4 = iVar3;
+  local_858 = c;
+  if ((digs <= c->alloc) || (iVar3 = mp_grow(c,digs), iVar3 == 0)) {
+    iVar14 = a->used;
+    iVar3 = b->used + iVar14;
+    if (iVar3 <= digs) {
+      digs = iVar3;
     }
     uVar9 = 0;
-    if (0 < param_4) {
-      puVar8 = param_2->dp;
-      puVar2 = param_1->dp;
-      iVar3 = param_2->used + -1;
+    if (0 < digs) {
+      puVar8 = b->dp;
+      puVar2 = a->dp;
+      iVar3 = b->used + -1;
       uVar12 = uVar9;
       uVar11 = uVar9;
       do {
@@ -70,13 +70,13 @@ int __cdecl fast_s_mp_mul_digs(mp_int *param_1,mp_int *param_2,mp_int *param_3,i
         uVar9 = uVar9 >> 0x1c;
         local_848[uVar12] = uVar10 & 0xfffffff;
         uVar12 = uVar12 + 1;
-        param_3 = local_858;
-      } while ((longlong)uVar12 < (longlong)param_4);
+        c = local_858;
+      } while ((longlong)uVar12 < (longlong)digs);
     }
-    iVar3 = param_3->used;
-    iVar6 = param_4 + 1;
-    puVar8 = param_3->dp;
-    param_3->used = param_4;
+    iVar3 = c->used;
+    iVar6 = digs + 1;
+    puVar8 = c->dp;
+    c->used = digs;
     iVar14 = 0;
     if (0 < iVar6) {
       memcpy(puVar8,local_848,(longlong)iVar6 << 2);
@@ -89,7 +89,7 @@ int __cdecl fast_s_mp_mul_digs(mp_int *param_1,mp_int *param_2,mp_int *param_3,i
         puVar8 = puVar8 + 1;
       }
     }
-    mp_clamp(param_3);
+    mp_clamp(c);
     iVar3 = 0;
   }
   return iVar3;

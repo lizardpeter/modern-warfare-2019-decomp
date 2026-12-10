@@ -36,8 +36,8 @@ hclBendLinkConstraintSet::hclBendLinkConstraintSet(hclBendLinkConstraintSet *thi
 // global g_vectorfConstants 1486eced0 HighGlobal __m128 (16)
 
 void __cdecl
-solveBendLinkBatch(int param_1,hkVector4f *param_2,ParticleData *param_3,void *param_4,
-                  hkSimdFloat32 *param_5)
+solveBendLinkBatch(int batchSize,hkVector4f *positions,ParticleData *datas,void *linkData,
+                  hkSimdFloat32 *constraintStiffness)
 
 {
   hkVector4f *phVar1;
@@ -65,18 +65,18 @@ solveBendLinkBatch(int param_1,hkVector4f *param_2,ParticleData *param_3,void *p
   float fVar23;
   undefined1 auVar24 [16];
   
-  if (0 < param_1) {
+  if (0 < batchSize) {
     auVar24._0_12_ = ZEXT812(0);
     auVar24._12_4_ = 0;
-    uVar10 = (ulonglong)(uint)param_1;
-    puVar11 = (undefined4 *)((longlong)param_4 + 8);
+    uVar10 = (ulonglong)(uint)batchSize;
+    puVar11 = (undefined4 *)((longlong)linkData + 8);
     do {
       uVar7 = *(ushort *)((longlong)puVar11 + -6);
       uVar8 = *(ushort *)(puVar11 + -2);
-      fVar3 = param_3[uVar8].m_invMass;
-      auVar15 = vsubps_avx((undefined1  [16])param_2[uVar7].m_quad,
-                           (undefined1  [16])param_2[uVar8].m_quad);
-      fVar4 = param_3[uVar7].m_invMass;
+      fVar3 = datas[uVar8].m_invMass;
+      auVar15 = vsubps_avx((undefined1  [16])positions[uVar7].m_quad,
+                           (undefined1  [16])positions[uVar8].m_quad);
+      fVar4 = datas[uVar7].m_invMass;
       auVar13 = vdpps_avx(auVar15,auVar15,0x7f);
       auVar12 = vcmpps_avx(auVar13,auVar24,2);
       auVar14 = vrsqrtps_avx(auVar13);
@@ -113,15 +113,15 @@ solveBendLinkBatch(int param_1,hkVector4f *param_2,ParticleData *param_3,void *p
       auVar13._8_4_ = auVar12._8_4_ * fVar6;
       auVar13._12_4_ = auVar12._12_4_ * fVar6;
       auVar12 = vsubps_avx(auVar13,auVar17);
-      fVar16 = auVar12._0_4_ * (param_5->m_real).m128_f32[0] * fVar20 * auVar15._0_4_;
-      fVar18 = auVar12._4_4_ * (param_5->m_real).m128_f32[1] * fVar21 * auVar15._4_4_;
-      fVar22 = auVar12._8_4_ * (param_5->m_real).m128_f32[2] * fVar22 * auVar15._8_4_;
-      fVar23 = auVar12._12_4_ * (param_5->m_real).m128_f32[3] * fVar23 * auVar15._12_4_;
-      phVar1 = param_2 + uVar8;
+      fVar16 = auVar12._0_4_ * (constraintStiffness->m_real).m128_f32[0] * fVar20 * auVar15._0_4_;
+      fVar18 = auVar12._4_4_ * (constraintStiffness->m_real).m128_f32[1] * fVar21 * auVar15._4_4_;
+      fVar22 = auVar12._8_4_ * (constraintStiffness->m_real).m128_f32[2] * fVar22 * auVar15._8_4_;
+      fVar23 = auVar12._12_4_ * (constraintStiffness->m_real).m128_f32[3] * fVar23 * auVar15._12_4_;
+      phVar1 = positions + uVar8;
       fVar6 = (phVar1->m_quad).m128_f32[1];
       fVar20 = (phVar1->m_quad).m128_f32[2];
       fVar21 = (phVar1->m_quad).m128_f32[3];
-      phVar2 = param_2 + uVar8;
+      phVar2 = positions + uVar8;
       (phVar2->m_quad).m128_f32[0] = fVar16 * fVar3 + (phVar1->m_quad).m128_f32[0];
       (phVar2->m_quad).m128_f32[1] = fVar18 * fVar3 + fVar6;
       (phVar2->m_quad).m128_f32[2] = fVar22 * fVar3 + fVar20;
@@ -130,8 +130,8 @@ solveBendLinkBatch(int param_1,hkVector4f *param_2,ParticleData *param_3,void *p
       auVar15._4_4_ = fVar18 * fVar4;
       auVar15._8_4_ = fVar22 * fVar4;
       auVar15._12_4_ = fVar23 * fVar4;
-      hVar9.m_quad = (__m128)vsubps_avx((undefined1  [16])param_2[uVar7].m_quad,auVar15);
-      param_2[uVar7].m_quad = hVar9.m_quad;
+      hVar9.m_quad = (__m128)vsubps_avx((undefined1  [16])positions[uVar7].m_quad,auVar15);
+      positions[uVar7].m_quad = hVar9.m_quad;
       uVar10 = uVar10 - 1;
       puVar11 = puVar11 + 5;
     } while (uVar10 != 0);
@@ -145,27 +145,28 @@ solveBendLinkBatch(int param_1,hkVector4f *param_2,ParticleData *param_3,void *p
 
 void __thiscall
 hclBendLinkConstraintSet::apply
-          (hclBendLinkConstraintSet *this,hclSimClothInstance *param_1,float param_2,bool param_3)
+          (hclBendLinkConstraintSet *this,hclSimClothInstance *simClothInstance,
+          float constraintStiffness,bool preserveVelocity)
 
 {
-  ParticleData *pPVar1;
-  hkVector4f *phVar2;
+  ParticleData *datas;
+  hkVector4f *positions;
   hkMonitorStream *this_00;
   undefined1 in_register_00001284 [12];
-  undefined1 auVar3 [64];
+  undefined1 auVar1 [64];
   __m128 local_28 [2];
   
-  auVar3 = ZEXT1664(CONCAT124(in_register_00001284,param_2));
-  if (0.0 < param_2) {
-    pPVar1 = *(ParticleData **)&param_1->m_simClothData->m_particleDatas;
-    phVar2 = *(hkVector4f **)&param_1->m_particlePositions;
+  auVar1 = ZEXT1664(CONCAT124(in_register_00001284,constraintStiffness));
+  if (0.0 < constraintStiffness) {
+    datas = *(ParticleData **)&simClothInstance->m_simClothData->m_particleDatas;
+    positions = *(hkVector4f **)&simClothInstance->m_particlePositions;
     this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
     if (this_00 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerBegin(this_00,"TtBend Link Constraints");
     }
     hclClothIWProfileStart("Bend Link Constraints");
-    local_28[0] = (__m128)vshufps_avx(auVar3._0_16_,auVar3._0_16_,0);
-    solveBendLinkBatch(*(int *)&(this->m_links).field_0x8,phVar2,pPVar1,*(void **)&this->m_links,
+    local_28[0] = (__m128)vshufps_avx(auVar1._0_16_,auVar1._0_16_,0);
+    solveBendLinkBatch(*(int *)&(this->m_links).field_0x8,positions,datas,*(void **)&this->m_links,
                        (hkSimdFloat32 *)local_28);
     hclClothIWProfileEnd();
     if (this_00 != (hkMonitorStream *)0x0) {

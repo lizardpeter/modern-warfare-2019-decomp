@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-base_vec2_t<unsigned_int> __cdecl Vec4PackUnitVecToUint2(vec4_t *param_1)
+base_vec2_t<unsigned_int> __cdecl Vec4PackUnitVecToUint2(vec4_t *unitVec)
 
 {
   base_vec2_t<unsigned_int> bVar1;
@@ -16,35 +16,35 @@ base_vec2_t<unsigned_int> __cdecl Vec4PackUnitVecToUint2(vec4_t *param_1)
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   undefined1 auVar8 [16];
+  float max;
   float fVar9;
   float fVar10;
-  float fVar11;
   undefined1 auStack_88 [32];
   undefined4 local_68;
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStack_88;
-  fVar9 = 1.0;
+  max = 1.0;
   fVar5 = -1.0;
-  fVar4 = I_fclamp(param_1->v[0],-1.0,1.0);
-  fVar11 = 32767.5;
-  fVar10 = 32768.0;
+  fVar4 = I_fclamp(unitVec->v[0],-1.0,1.0);
+  fVar10 = 32767.5;
+  fVar9 = 32768.0;
   auVar6._0_12_ = ZEXT412(0);
   auVar6._12_4_ = 0;
   auVar6 = vroundss_avx(auVar6,ZEXT416((uint)(fVar4 * 32767.5 + 32768.0)),1);
-  fVar4 = I_fclamp(param_1->v[1],fVar5,fVar9);
+  fVar4 = I_fclamp(unitVec->v[1],fVar5,max);
   auVar7._0_12_ = ZEXT812(0);
   auVar7._12_4_ = 0;
-  auVar7 = vroundss_avx(auVar7,ZEXT416((uint)(fVar4 * fVar11 + fVar10)),1);
+  auVar7 = vroundss_avx(auVar7,ZEXT416((uint)(fVar4 * fVar10 + fVar9)),1);
   uVar2 = truncate_cast<unsigned_short,unsigned_int>((uint)(longlong)auVar7._0_4_);
   uVar3 = truncate_cast<unsigned_short,unsigned_int>((uint)(longlong)auVar6._0_4_);
   local_68 = CONCAT22(uVar2,uVar3);
-  fVar4 = I_fclamp(param_1->v[2],fVar5,fVar9);
-  fVar5 = I_fclamp(param_1->v[3],fVar5,fVar9);
+  fVar4 = I_fclamp(unitVec->v[2],fVar5,max);
+  fVar5 = I_fclamp(unitVec->v[3],fVar5,max);
   auVar8._0_12_ = ZEXT812(0);
   auVar8._12_4_ = 0;
-  auVar6 = vroundss_avx(auVar8,ZEXT416((uint)(fVar5 * fVar11 + fVar10)),1);
-  auVar7 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar4 * fVar11 + fVar10)),1);
+  auVar6 = vroundss_avx(auVar8,ZEXT416((uint)(fVar5 * fVar10 + fVar9)),1);
+  auVar7 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar4 * fVar10 + fVar9)),1);
   uVar2 = truncate_cast<unsigned_short,unsigned_int>((uint)(longlong)auVar7._0_4_);
   uVar3 = truncate_cast<unsigned_short,unsigned_int>((uint)(longlong)auVar6._0_4_);
   bVar1.v[1]._2_2_ = uVar3;
@@ -56,29 +56,27 @@ base_vec2_t<unsigned_int> __cdecl Vec4PackUnitVecToUint2(vec4_t *param_1)
 
 // 14182FB30  Vec4UnpackUnitVecFromUint2  (universal/com_pack.cpp:29)
 
-void __cdecl Vec4UnpackUnitVecFromUint2(base_vec2_t<unsigned_int> param_1,vec4_t *param_2)
+void __cdecl Vec4UnpackUnitVecFromUint2(base_vec2_t<unsigned_int> in,vec4_t *out)
 
 {
   float fVar1;
+  float min;
   float fVar2;
+  float max;
   float fVar3;
-  float fVar4;
-  float fVar5;
   
-  fVar2 = -1.0;
-  fVar3 = 2.0;
-  fVar4 = 1.0;
-  fVar5 = 1.5259022e-05;
-  fVar1 = I_fclamp((float)((ulonglong)param_1 & 0xffff) * 1.5259022e-05 * 2.0 - 1.0,-1.0,1.0);
-  param_2->v[0] = fVar1;
-  fVar1 = I_fclamp((float)((ulonglong)param_1 >> 0x10 & 0xffff) * fVar5 * fVar3 - fVar4,fVar2,fVar4)
-  ;
-  param_2->v[1] = fVar1;
-  fVar1 = I_fclamp((float)((ulonglong)param_1 >> 0x20 & 0xffff) * fVar5 * fVar3 - fVar4,fVar2,fVar4)
-  ;
-  param_2->v[2] = fVar1;
-  fVar1 = I_fclamp((float)((ulonglong)param_1 >> 0x30) * fVar5 * fVar3 - fVar4,fVar2,fVar4);
-  param_2->v[3] = fVar1;
+  min = -1.0;
+  fVar2 = 2.0;
+  max = 1.0;
+  fVar3 = 1.5259022e-05;
+  fVar1 = I_fclamp((float)((ulonglong)in & 0xffff) * 1.5259022e-05 * 2.0 - 1.0,-1.0,1.0);
+  out->v[0] = fVar1;
+  fVar1 = I_fclamp((float)((ulonglong)in >> 0x10 & 0xffff) * fVar3 * fVar2 - max,min,max);
+  out->v[1] = fVar1;
+  fVar1 = I_fclamp((float)((ulonglong)in >> 0x20 & 0xffff) * fVar3 * fVar2 - max,min,max);
+  out->v[2] = fVar1;
+  fVar1 = I_fclamp((float)((ulonglong)in >> 0x30) * fVar3 * fVar2 - max,min,max);
+  out->v[3] = fVar1;
   return;
 }
 
@@ -88,7 +86,7 @@ void __cdecl Vec4UnpackUnitVecFromUint2(base_vec2_t<unsigned_int> param_1,vec4_t
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-base_vec2_t<unsigned_int> __cdecl Vec4PackUnisgnedUnitVecToUint2(vec4_t *param_1)
+base_vec2_t<unsigned_int> __cdecl Vec4PackUnisgnedUnitVecToUint2(vec4_t *unitVec)
 
 {
   base_vec2_t<unsigned_int> bVar1;
@@ -107,21 +105,21 @@ base_vec2_t<unsigned_int> __cdecl Vec4PackUnisgnedUnitVecToUint2(vec4_t *param_1
   
   local_50 = __security_cookie ^ (ulonglong)auStack_78;
   fVar5 = 1.0;
-  fVar4 = I_fclamp(param_1->v[0],0.0,1.0);
+  fVar4 = I_fclamp(unitVec->v[0],0.0,1.0);
   fVar10 = 65535.0;
   fVar9 = 0.5;
   auVar6._0_12_ = ZEXT412(0);
   auVar6._12_4_ = 0;
   auVar6 = vroundss_avx(auVar6,ZEXT416((uint)(fVar4 * 65535.0 + 0.5)),1);
-  fVar4 = I_fclamp(param_1->v[1],0.0,fVar5);
+  fVar4 = I_fclamp(unitVec->v[1],0.0,fVar5);
   auVar7._0_12_ = ZEXT812(0);
   auVar7._12_4_ = 0;
   auVar7 = vroundss_avx(auVar7,ZEXT416((uint)(fVar4 * fVar10 + fVar9)),1);
   uVar2 = truncate_cast<unsigned_short,unsigned_int>((uint)(longlong)auVar7._0_4_);
   uVar3 = truncate_cast<unsigned_short,unsigned_int>((uint)(longlong)auVar6._0_4_);
   local_58 = CONCAT22(uVar2,uVar3);
-  fVar4 = I_fclamp(param_1->v[2],0.0,fVar5);
-  fVar5 = I_fclamp(param_1->v[3],0.0,fVar5);
+  fVar4 = I_fclamp(unitVec->v[2],0.0,fVar5);
+  fVar5 = I_fclamp(unitVec->v[3],0.0,fVar5);
   auVar8._0_12_ = ZEXT812(0);
   auVar8._12_4_ = 0;
   auVar6 = vroundss_avx(auVar8,ZEXT416((uint)(fVar5 * fVar10 + fVar9)),1);
@@ -137,30 +135,30 @@ base_vec2_t<unsigned_int> __cdecl Vec4PackUnisgnedUnitVecToUint2(vec4_t *param_1
 
 // 14182FA10  Vec4UnpackUnisgnedUnitVecFromUint2  (universal/com_pack.cpp:62)
 
-void __cdecl Vec4UnpackUnisgnedUnitVecFromUint2(base_vec2_t<unsigned_int> param_1,vec4_t *param_2)
+void __cdecl Vec4UnpackUnisgnedUnitVecFromUint2(base_vec2_t<unsigned_int> in,vec4_t *out)
 
 {
   float fVar1;
+  float max;
   float fVar2;
-  float fVar3;
   
-  fVar2 = 1.0;
-  fVar3 = 1.5259022e-05;
-  fVar1 = I_fclamp((float)((ulonglong)param_1 & 0xffff) * 1.5259022e-05,0.0,1.0);
-  param_2->v[0] = fVar1;
-  fVar1 = I_fclamp((float)((ulonglong)param_1 >> 0x10 & 0xffff) * fVar3,0.0,fVar2);
-  param_2->v[1] = fVar1;
-  fVar1 = I_fclamp((float)((ulonglong)param_1 >> 0x20 & 0xffff) * fVar3,0.0,fVar2);
-  param_2->v[2] = fVar1;
-  fVar1 = I_fclamp((float)((ulonglong)param_1 >> 0x30) * fVar3,0.0,fVar2);
-  param_2->v[3] = fVar1;
+  max = 1.0;
+  fVar2 = 1.5259022e-05;
+  fVar1 = I_fclamp((float)((ulonglong)in & 0xffff) * 1.5259022e-05,0.0,1.0);
+  out->v[0] = fVar1;
+  fVar1 = I_fclamp((float)((ulonglong)in >> 0x10 & 0xffff) * fVar2,0.0,max);
+  out->v[1] = fVar1;
+  fVar1 = I_fclamp((float)((ulonglong)in >> 0x20 & 0xffff) * fVar2,0.0,max);
+  out->v[2] = fVar1;
+  fVar1 = I_fclamp((float)((ulonglong)in >> 0x30) * fVar2,0.0,max);
+  out->v[3] = fVar1;
   return;
 }
 
 
 // 14182EF60  Vec3PackUnitVec  (universal/com_pack.cpp:72)
 
-PackedUnitVec __cdecl Vec3PackUnitVec(vec3_t *param_1)
+PackedUnitVec __cdecl Vec3PackUnitVec(vec3_t *unitVec)
 
 {
   undefined1 auVar1 [16];
@@ -170,9 +168,9 @@ PackedUnitVec __cdecl Vec3PackUnitVec(vec3_t *param_1)
   float fVar5;
   undefined1 auVar6 [16];
   
-  fVar3 = I_fclamp(param_1->v[0],-1.0,1.0);
-  fVar4 = I_fclamp(param_1->v[1],-1.0,1.0);
-  fVar5 = I_fclamp(param_1->v[2],-1.0,1.0);
+  fVar3 = I_fclamp(unitVec->v[0],-1.0,1.0);
+  fVar4 = I_fclamp(unitVec->v[1],-1.0,1.0);
+  fVar5 = I_fclamp(unitVec->v[2],-1.0,1.0);
   auVar6._0_12_ = ZEXT812(0);
   auVar6._12_4_ = 0;
   auVar6 = vroundss_avx(auVar6,ZEXT416((uint)(fVar5 * 511.5 + 512.0)),1);
@@ -188,34 +186,34 @@ PackedUnitVec __cdecl Vec3PackUnitVec(vec3_t *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Vec3UnpackUnitVec(PackedUnitVec param_1,vec3_t *param_2)
+void __cdecl Vec3UnpackUnitVec(PackedUnitVec in,vec3_t *out)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   
-  auVar2._0_4_ = param_1.packed & g_packMask1010102.v._0_4_;
-  auVar2._4_4_ = param_1.packed & g_packMask1010102.v._4_4_;
-  auVar2._8_4_ = param_1.packed & g_packMask1010102.v._8_4_;
-  auVar2._12_4_ = param_1.packed & g_packMask1010102.v._12_4_;
+  auVar2._0_4_ = in.packed & g_packMask1010102.v._0_4_;
+  auVar2._4_4_ = in.packed & g_packMask1010102.v._4_4_;
+  auVar2._8_4_ = in.packed & g_packMask1010102.v._8_4_;
+  auVar2._12_4_ = in.packed & g_packMask1010102.v._12_4_;
   auVar2 = vcvtdq2ps_avx(auVar2);
   auVar3._0_4_ = (auVar2._0_4_ + g_packAdd1010102.v._0_4_) * g_packMul1010102.v._0_4_;
   auVar3._4_4_ = (auVar2._4_4_ + g_packAdd1010102.v._4_4_) * g_packMul1010102.v._4_4_;
   auVar3._8_4_ = (auVar2._8_4_ + g_packAdd1010102.v._8_4_) * g_packMul1010102.v._8_4_;
   auVar3._12_4_ = (auVar2._12_4_ + g_packAdd1010102.v._12_4_) * g_packMul1010102.v._12_4_;
-  param_2->v[0] = auVar3._0_4_;
+  out->v[0] = auVar3._0_4_;
   fVar1 = (float)vextractps_avx(auVar3,1);
-  param_2->v[1] = fVar1;
+  out->v[1] = fVar1;
   fVar1 = (float)vextractps_avx(auVar3,2);
-  param_2->v[2] = fVar1;
+  out->v[2] = fVar1;
   return;
 }
 
 
 // 14182F080  Vec3PackUnitVecWithAlpha  (universal/com_pack.cpp:114)
 
-PackedUnitVec __cdecl Vec3PackUnitVecWithAlpha(vec3_t *param_1,float param_2)
+PackedUnitVec __cdecl Vec3PackUnitVecWithAlpha(vec3_t *unitVec,float alpha)
 
 {
   undefined1 auVar1 [16];
@@ -226,15 +224,15 @@ PackedUnitVec __cdecl Vec3PackUnitVecWithAlpha(vec3_t *param_1,float param_2)
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
   
-  fVar3 = I_fclamp(param_1->v[0],-1.0,1.0);
-  fVar4 = I_fclamp(param_1->v[1],-1.0,1.0);
-  fVar5 = I_fclamp(param_1->v[2],-1.0,1.0);
+  fVar3 = I_fclamp(unitVec->v[0],-1.0,1.0);
+  fVar4 = I_fclamp(unitVec->v[1],-1.0,1.0);
+  fVar5 = I_fclamp(unitVec->v[2],-1.0,1.0);
   auVar6._0_12_ = ZEXT412(0);
   auVar6._12_4_ = 0;
   auVar7._0_12_ = ZEXT812(0);
   auVar7._12_4_ = 0;
   auVar7 = vroundss_avx(auVar7,ZEXT416((uint)(fVar5 * 511.5 + 512.0)),1);
-  auVar6 = vroundss_avx(auVar6,ZEXT416((uint)(param_2 * 3.0 + 0.5)),1);
+  auVar6 = vroundss_avx(auVar6,ZEXT416((uint)(alpha * 3.0 + 0.5)),1);
   auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar4 * 511.5 + 512.0)),1);
   auVar2 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(fVar3 * 511.5 + 512.0)),1);
   return (PackedUnitVec)
@@ -245,46 +243,46 @@ PackedUnitVec __cdecl Vec3PackUnitVecWithAlpha(vec3_t *param_1,float param_2)
 
 // 14182F3F0  Vec3UnpackUnitVecWithAlpha  (universal/com_pack.cpp:128)
 
-void __cdecl Vec3UnpackUnitVecWithAlpha(PackedUnitVec param_1,vec3_t *param_2,float *param_3)
+void __cdecl Vec3UnpackUnitVecWithAlpha(PackedUnitVec in,vec3_t *out,float *alpha)
 
 {
-  param_2->v[0] = (float)(param_1.packed & 0x3ff) * 0.0009775171 * 2.0 - 1.0;
-  param_2->v[1] = (float)(param_1.packed >> 10 & 0x3ff) * 0.0009775171 * 2.0 - 1.0;
-  param_2->v[2] = (float)(param_1.packed >> 0x14 & 0x3ff) * 0.0009775171 * 2.0 - 1.0;
-  *param_3 = (float)(param_1.packed >> 0x1e) * 0.33333334;
+  out->v[0] = (float)(in.packed & 0x3ff) * 0.0009775171 * 2.0 - 1.0;
+  out->v[1] = (float)(in.packed >> 10 & 0x3ff) * 0.0009775171 * 2.0 - 1.0;
+  out->v[2] = (float)(in.packed >> 0x14 & 0x3ff) * 0.0009775171 * 2.0 - 1.0;
+  *alpha = (float)(in.packed >> 0x1e) * 0.33333334;
   return;
 }
 
 
 // 14182EC40  Vec3PackNormAxis  (universal/com_pack.cpp:137)
 
-void __cdecl Vec3PackNormAxis(tmat33_t<vec3_t> *param_1,tmat33_t<vec3_t> *param_2)
+void __cdecl Vec3PackNormAxis(tmat33_t<vec3_t> *axis,tmat33_t<vec3_t> *result)
 
 {
-  *(undefined4 *)param_2 = *(undefined4 *)param_1;
-  (param_2->_s_1).row0.v[1] = (param_1->_s_1).row0.v[1];
-  (param_2->_s_1).row0.v[2] = (param_1->_s_1).row0.v[2];
-  param_2->m[1].v[0] = param_1->m[1].v[0];
-  (param_2->_s_1).row1.v[1] = (param_1->_s_1).row1.v[1];
-  (param_2->_s_1).row1.v[2] = (param_1->_s_1).row1.v[2];
-  param_2->m[2].v[0] = param_1->m[2].v[0];
-  (param_2->_s_1).row2.v[1] = (param_1->_s_1).row2.v[1];
-  (param_2->_s_1).row2.v[2] = (param_1->_s_1).row2.v[2];
+  *(undefined4 *)result = *(undefined4 *)axis;
+  (result->_s_1).row0.v[1] = (axis->_s_1).row0.v[1];
+  (result->_s_1).row0.v[2] = (axis->_s_1).row0.v[2];
+  result->m[1].v[0] = axis->m[1].v[0];
+  (result->_s_1).row1.v[1] = (axis->_s_1).row1.v[1];
+  (result->_s_1).row1.v[2] = (axis->_s_1).row1.v[2];
+  result->m[2].v[0] = axis->m[2].v[0];
+  (result->_s_1).row2.v[1] = (axis->_s_1).row2.v[1];
+  (result->_s_1).row2.v[2] = (axis->_s_1).row2.v[2];
   return;
 }
 
 
 // 14182EAB0  Vec2PackTexCoords  (universal/com_pack.cpp:145)
 
-PackedTexCoords __cdecl Vec2PackTexCoords(vec2_t *param_1)
+PackedTexCoords __cdecl Vec2PackTexCoords(vec2_t *in)
 
 {
   undefined1 auVar1 [16];
   
   auVar1._0_12_ = ZEXT812(0);
   auVar1._12_4_ = 0;
-  auVar1 = vinsertps_avx(auVar1,ZEXT416((uint)param_1->v[0]),0);
-  auVar1 = vinsertps_avx(auVar1,ZEXT416((uint)param_1->v[1]),0x10);
+  auVar1 = vinsertps_avx(auVar1,ZEXT416((uint)in->v[0]),0);
+  auVar1 = vinsertps_avx(auVar1,ZEXT416((uint)in->v[1]),0x10);
   auVar1 = vcvtps2ph_f16c(auVar1,0);
   return (PackedTexCoords)auVar1._0_4_;
 }
@@ -292,7 +290,7 @@ PackedTexCoords __cdecl Vec2PackTexCoords(vec2_t *param_1)
 
 // 14182EC30  Vec2UnpackTexCoords  (universal/com_pack.cpp:158)
 
-void __cdecl Vec2UnpackTexCoords(PackedTexCoords param_1,vec2_t *param_2)
+void __cdecl Vec2UnpackTexCoords(PackedTexCoords in,vec2_t *out)
 
 {
   float fVar1;
@@ -300,28 +298,27 @@ void __cdecl Vec2UnpackTexCoords(PackedTexCoords param_1,vec2_t *param_2)
   uint uVar3;
   
   fVar2 = 0.0;
-  if ((param_1.packed & 0xffff) == 0) {
+  if ((in.packed & 0xffff) == 0) {
     fVar1 = 0.0;
   }
   else {
-    fVar1 = (float)(((param_1.packed & 0x3fff) * 0x4000 -
-                     (~((param_1.packed & 0xffff) << 0xe) & 0x10000000) ^ 0x80000001) >> 1 |
-                   (param_1.packed & 0x8000) << 0x10);
+    fVar1 = (float)(((in.packed & 0x3fff) * 0x4000 - (~((in.packed & 0xffff) << 0xe) & 0x10000000) ^
+                    0x80000001) >> 1 | (in.packed & 0x8000) << 0x10);
   }
-  uVar3 = param_1.packed >> 0x10;
-  param_2->v[0] = fVar1;
+  uVar3 = in.packed >> 0x10;
+  out->v[0] = fVar1;
   if (uVar3 != 0) {
     fVar2 = (float)(((uVar3 & 0x3fff) * 0x4000 - (~(uVar3 << 0xe) & 0x10000000) ^ 0x80000001) >> 1 |
                    (uVar3 & 0xffff8000) << 0x10);
   }
-  param_2->v[1] = fVar2;
+  out->v[1] = fVar2;
   return;
 }
 
 
 // 14182E930  Vec2PackLmapCoords  (universal/com_pack.cpp:169)
 
-PackedLmapCoords __cdecl Vec2PackLmapCoords(vec2_t *param_1)
+PackedLmapCoords __cdecl Vec2PackLmapCoords(vec2_t *in)
 
 {
   ushort uVar1;
@@ -331,30 +328,30 @@ PackedLmapCoords __cdecl Vec2PackLmapCoords(vec2_t *param_1)
   undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
+  float max;
   float fVar8;
   float fVar9;
-  float fVar10;
   
-  fVar4 = param_1->v[1];
-  fVar8 = 1.0;
-  fVar3 = I_fclamp(param_1->v[0],0.0,1.0);
-  fVar10 = 65535.0;
-  fVar9 = 0.5;
+  fVar4 = in->v[1];
+  max = 1.0;
+  fVar3 = I_fclamp(in->v[0],0.0,1.0);
+  fVar9 = 65535.0;
+  fVar8 = 0.5;
   auVar5._0_12_ = ZEXT812(0);
   auVar5._12_4_ = 0;
   auVar5 = vroundss_avx(auVar5,ZEXT416((uint)(fVar3 * 65535.0 + 0.5)),1);
-  fVar4 = I_fclamp(fVar4,0.0,fVar8);
+  fVar4 = I_fclamp(fVar4,0.0,max);
   auVar6._0_12_ = ZEXT812(0);
   auVar6._12_4_ = 0;
-  auVar6 = vroundss_avx(auVar6,ZEXT416((uint)(fVar4 * fVar10 + fVar9)),1);
+  auVar6 = vroundss_avx(auVar6,ZEXT416((uint)(fVar4 * fVar9 + fVar8)),1);
   uVar1 = truncate_cast<unsigned_short,unsigned_int>((uint)(longlong)auVar6._0_4_);
   uVar2 = truncate_cast<unsigned_short,unsigned_int>((uint)(longlong)auVar5._0_4_);
-  fVar4 = I_fclamp(0.0,0.0,fVar8);
-  fVar3 = I_fclamp(0.0,0.0,fVar8);
+  fVar4 = I_fclamp(0.0,0.0,max);
+  fVar3 = I_fclamp(0.0,0.0,max);
   auVar7._0_12_ = ZEXT812(0);
   auVar7._12_4_ = 0;
-  auVar5 = vroundss_avx(auVar7,ZEXT416((uint)(fVar3 * fVar10 + fVar9)),1);
-  auVar6 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar4 * fVar10 + fVar9)),1);
+  auVar5 = vroundss_avx(auVar7,ZEXT416((uint)(fVar3 * fVar9 + fVar8)),1);
+  auVar6 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar4 * fVar9 + fVar8)),1);
   truncate_cast<unsigned_short,unsigned_int>((uint)(longlong)auVar6._0_4_);
   truncate_cast<unsigned_short,unsigned_int>((uint)(longlong)auVar5._0_4_);
   return (PackedLmapCoords)CONCAT22(uVar1,uVar2);
@@ -366,27 +363,27 @@ PackedLmapCoords __cdecl Vec2PackLmapCoords(vec2_t *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-vec2_t __cdecl Vec2UnpackLmapCoords(PackedLmapCoords *param_1)
+vec2_t __cdecl Vec2UnpackLmapCoords(PackedLmapCoords *in)
 
 {
   uint uVar1;
   vec2_t vVar2;
   float fVar3;
   float fVar4;
+  float max;
   float fVar5;
-  float fVar6;
   undefined1 auStack_78 [36];
   uint uStack_54;
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStack_78;
-  uVar1 = param_1->packed;
-  fVar6 = 1.5259022e-05;
-  fVar5 = 1.0;
+  uVar1 = in->packed;
+  fVar5 = 1.5259022e-05;
+  max = 1.0;
   fVar3 = I_fclamp((float)(uVar1 & 0xffff) * 1.5259022e-05,0.0,1.0);
-  fVar4 = I_fclamp((float)(uVar1 >> 0x10) * fVar6,0.0,fVar5);
-  I_fclamp((float)(uStack_54 & 0xffff) * fVar6,0.0,fVar5);
-  I_fclamp((float)(uStack_54 >> 0x10) * fVar6,0.0,fVar5);
+  fVar4 = I_fclamp((float)(uVar1 >> 0x10) * fVar5,0.0,max);
+  I_fclamp((float)(uStack_54 & 0xffff) * fVar5,0.0,max);
+  I_fclamp((float)(uStack_54 >> 0x10) * fVar5,0.0,max);
   vVar2.v[1] = fVar4;
   vVar2.v[0] = fVar3;
   return vVar2;
@@ -395,7 +392,7 @@ vec2_t __cdecl Vec2UnpackLmapCoords(PackedLmapCoords *param_1)
 
 // 14182F4C0  Vec4PackNormalTransform  (universal/com_pack.cpp:188)
 
-PackedNormalTransform __cdecl Vec4PackNormalTransform(vec4_t *param_1)
+PackedNormalTransform __cdecl Vec4PackNormalTransform(vec4_t *in)
 
 {
   undefined1 auVar1 [16];
@@ -407,10 +404,10 @@ PackedNormalTransform __cdecl Vec4PackNormalTransform(vec4_t *param_1)
   auVar4._12_4_ = 0;
   auVar3._0_12_ = ZEXT812(0);
   auVar3._12_4_ = 0;
-  auVar3 = vroundss_avx(auVar3,ZEXT416((uint)(param_1->v[2] * 127.5 + 128.0)),1);
-  auVar4 = vroundss_avx(auVar4,ZEXT416((uint)(param_1->v[3] * 127.5 + 128.0)),1);
-  auVar1 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(param_1->v[1] * 127.5 + 128.0)),1);
-  auVar2 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(param_1->v[0] * 127.5 + 128.0)),1);
+  auVar3 = vroundss_avx(auVar3,ZEXT416((uint)(in->v[2] * 127.5 + 128.0)),1);
+  auVar4 = vroundss_avx(auVar4,ZEXT416((uint)(in->v[3] * 127.5 + 128.0)),1);
+  auVar1 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(in->v[1] * 127.5 + 128.0)),1);
+  auVar2 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(in->v[0] * 127.5 + 128.0)),1);
   return (PackedNormalTransform)
          ((((uint)(longlong)auVar3._0_4_ & 0xff | (int)(longlong)auVar4._0_4_ << 8) << 8 |
           (uint)(longlong)auVar1._0_4_ & 0xff) << 8 | (uint)(longlong)auVar2._0_4_ & 0xff);
@@ -419,13 +416,13 @@ PackedNormalTransform __cdecl Vec4PackNormalTransform(vec4_t *param_1)
 
 // 14182F930  Vec4UnpackNormalTransform  (universal/com_pack.cpp:204)
 
-void __cdecl Vec4UnpackNormalTransform(PackedNormalTransform param_1,vec4_t *param_2)
+void __cdecl Vec4UnpackNormalTransform(PackedNormalTransform in,vec4_t *out)
 
 {
-  param_2->v[0] = (float)(param_1.packed & 0xff) * 0.003921569 * 2.0 - 1.0;
-  param_2->v[1] = (float)(param_1.packed >> 8 & 0xff) * 0.003921569 * 2.0 - 1.0;
-  param_2->v[2] = (float)(param_1.packed >> 0x10 & 0xff) * 0.003921569 * 2.0 - 1.0;
-  param_2->v[3] = (float)(param_1.packed >> 0x18) * 0.003921569 * 2.0 - 1.0;
+  out->v[0] = (float)(in.packed & 0xff) * 0.003921569 * 2.0 - 1.0;
+  out->v[1] = (float)(in.packed >> 8 & 0xff) * 0.003921569 * 2.0 - 1.0;
+  out->v[2] = (float)(in.packed >> 0x10 & 0xff) * 0.003921569 * 2.0 - 1.0;
+  out->v[3] = (float)(in.packed >> 0x18) * 0.003921569 * 2.0 - 1.0;
   return;
 }
 
@@ -526,27 +523,27 @@ Bounds * __cdecl UnpackBounds(Bounds *__return_storage_ptr__,PackedBounds *param
 
 // 14182E910  UnpackUnitVecAlpha  (universal/com_pack.cpp:257)
 
-float __cdecl UnpackUnitVecAlpha(PackedUnitVec param_1)
+float __cdecl UnpackUnitVecAlpha(PackedUnitVec in)
 
 {
-  return (float)(param_1.packed >> 0x1e) * 0.33333334;
+  return (float)(in.packed >> 0x1e) * 0.33333334;
 }
 
 
 // 14182E2B0  FloatPack11F  (universal/com_pack.cpp:265)
 
-uint __cdecl FloatPack11F(float param_1)
+uint __cdecl FloatPack11F(float v)
 
 {
   int iVar1;
   
-  if (0.0 <= param_1) {
-    iVar1 = ((int)param_1 >> 0x17) + -0x70;
+  if (0.0 <= v) {
+    iVar1 = ((int)v >> 0x17) + -0x70;
     if (0x1e < iVar1) {
       return 0x7bf;
     }
     if (0 < iVar1) {
-      return iVar1 * 0x40 | (int)param_1 >> 0x11 & 0x3fU;
+      return iVar1 * 0x40 | (int)v >> 0x11 & 0x3fU;
     }
   }
   return 0;
@@ -555,18 +552,18 @@ uint __cdecl FloatPack11F(float param_1)
 
 // 14182E1D0  FloatPack10F  (universal/com_pack.cpp:288)
 
-uint __cdecl FloatPack10F(float param_1)
+uint __cdecl FloatPack10F(float v)
 
 {
   int iVar1;
   
-  if (0.0 <= param_1) {
-    iVar1 = ((int)param_1 >> 0x17) + -0x70;
+  if (0.0 <= v) {
+    iVar1 = ((int)v >> 0x17) + -0x70;
     if (0x1e < iVar1) {
       return 0x3df;
     }
     if (0 < iVar1) {
-      return iVar1 * 0x20 | (int)param_1 >> 0x12 & 0x1fU;
+      return iVar1 * 0x20 | (int)v >> 0x12 & 0x1fU;
     }
   }
   return 0;
@@ -575,85 +572,83 @@ uint __cdecl FloatPack10F(float param_1)
 
 // 14182E300  FloatPack11FHQ  (universal/com_pack.cpp:311)
 
-uint __cdecl FloatPack11FHQ(float param_1)
+uint __cdecl FloatPack11FHQ(float v)
 
 {
   uint uVar1;
   
-  if (param_1 < 4.7683716e-07) {
+  if (v < 4.7683716e-07) {
     return 0;
   }
-  if (64768.0 <= param_1) {
+  if (64768.0 <= v) {
     return 0x7bf;
   }
-  uVar1 = (uint)param_1 >> 0x17;
+  uVar1 = (uint)v >> 0x17;
   if (uVar1 < 0x71) {
-    return (((uint)param_1 & 0x7fffff | 0x800000) >> (0x71U - (char)uVar1 & 0x1f)) + 0x10000 >> 0x11
-    ;
+    return (((uint)v & 0x7fffff | 0x800000) >> (0x71U - (char)uVar1 & 0x1f)) + 0x10000 >> 0x11;
   }
-  return ((uVar1 - 0x70) * 0x800000 | (uint)param_1 & 0x7fffff) + 0x10000 >> 0x11;
+  return ((uVar1 - 0x70) * 0x800000 | (uint)v & 0x7fffff) + 0x10000 >> 0x11;
 }
 
 
 // 14182E220  FloatPack10FHQ  (universal/com_pack.cpp:357)
 
-uint __cdecl FloatPack10FHQ(float param_1)
+uint __cdecl FloatPack10FHQ(float v)
 
 {
   uint uVar1;
   
-  if (param_1 < 9.536743e-07) {
+  if (v < 9.536743e-07) {
     return 0;
   }
-  if (64000.0 <= param_1) {
+  if (64000.0 <= v) {
     return 0x3df;
   }
-  uVar1 = (uint)param_1 >> 0x17;
+  uVar1 = (uint)v >> 0x17;
   if (uVar1 < 0x71) {
-    return (((uint)param_1 & 0x7fffff | 0x800000) >> (0x71U - (char)uVar1 & 0x1f)) + 0x20000 >> 0x12
-    ;
+    return (((uint)v & 0x7fffff | 0x800000) >> (0x71U - (char)uVar1 & 0x1f)) + 0x20000 >> 0x12;
   }
-  return ((uVar1 - 0x70) * 0x800000 | (uint)param_1 & 0x7fffff) + 0x20000 >> 0x12;
+  return ((uVar1 - 0x70) * 0x800000 | (uint)v & 0x7fffff) + 0x20000 >> 0x12;
 }
 
 
 // 14182E580  FloatUnpack11FHQ  (universal/com_pack.cpp:407)
 
-float __cdecl FloatUnpack11FHQ(uint param_1)
+float __cdecl FloatUnpack11FHQ(uint packedInt)
 
 {
-  if ((param_1 & 0xfffff800) != 0) {
+  if ((packedInt & 0xfffff800) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_pack.cpp",0x19c,
                        ASSERT_TYPE_ASSERT,"(!( packedInt & 0xFFFFF800UL ))","%s");
   }
-  if (param_1 >> 6 == 0) {
-    return (float)((param_1 & 0x3f) + 0x41000000) - 8.0;
+  if (packedInt >> 6 == 0) {
+    return (float)((packedInt & 0x3f) + 0x41000000) - 8.0;
   }
-  return (float)(((param_1 >> 6) + 0x70) * 0x800000 | (param_1 & 0x3f) << 0x11);
+  return (float)(((packedInt >> 6) + 0x70) * 0x800000 | (packedInt & 0x3f) << 0x11);
 }
 
 
 // 14182E430  FloatUnpack10FHQ  (universal/com_pack.cpp:436)
 
-float __cdecl FloatUnpack10FHQ(uint param_1)
+float __cdecl FloatUnpack10FHQ(uint packedInt)
 
 {
-  if ((param_1 & 0xfffffc00) != 0) {
+  if ((packedInt & 0xfffffc00) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_pack.cpp",0x1b9,
                        ASSERT_TYPE_ASSERT,"(!( packedInt & 0xFFFFFC00UL ))","%s");
   }
-  if (param_1 >> 5 == 0) {
-    return (float)((param_1 & 0x1f) + 0x41800000) - 16.0;
+  if (packedInt >> 5 == 0) {
+    return (float)((packedInt & 0x1f) + 0x41800000) - 16.0;
   }
-  return (float)(((param_1 >> 5) + 0x70) * 0x800000 | (param_1 & 0x1f) << 0x12);
+  return (float)(((packedInt >> 5) + 0x70) * 0x800000 | (packedInt & 0x1f) << 0x12);
 }
 
 
 // 14182EC90  Vec3PackR11G11B10F  (universal/com_pack.cpp:466)
 
-uint __cdecl Vec3PackR11G11B10F(vec3_t *param_1)
+uint __cdecl Vec3PackR11G11B10F(vec3_t *vec)
 
 {
   float fVar1;
@@ -663,9 +658,9 @@ uint __cdecl Vec3PackR11G11B10F(vec3_t *param_1)
   int iVar5;
   uint uVar6;
   
-  uVar2 = FloatPack11FHQ(param_1->v[0]);
-  uVar3 = FloatPack11FHQ(param_1->v[1]);
-  fVar1 = param_1->v[2];
+  uVar2 = FloatPack11FHQ(vec->v[0]);
+  uVar3 = FloatPack11FHQ(vec->v[1]);
+  fVar1 = vec->v[2];
   if (9.536743e-07 <= fVar1) {
     if (fVar1 < 64000.0) {
       iVar5 = 0;
@@ -692,7 +687,7 @@ uint __cdecl Vec3PackR11G11B10F(vec3_t *param_1)
 
 // 14182ED60  Vec3PackR9G9B9E5SharedExp  (universal/com_pack.cpp:524)
 
-uint __cdecl Vec3PackR9G9B9E5SharedExp(vec3_t *param_1)
+uint __cdecl Vec3PackR9G9B9E5SharedExp(vec3_t *vec)
 
 {
   undefined1 auVar1 [16];
@@ -708,13 +703,13 @@ uint __cdecl Vec3PackR9G9B9E5SharedExp(vec3_t *param_1)
   undefined1 auVar9 [64];
   undefined1 extraout_var_01 [60];
   
-  auVar8._0_4_ = I_fclamp(param_1->v[0],0.0,65408.0);
+  auVar8._0_4_ = I_fclamp(vec->v[0],0.0,65408.0);
   auVar8._4_60_ = extraout_var;
   auVar8 = ZEXT1664(auVar8._0_16_);
-  auVar9._0_4_ = I_fclamp(param_1->v[1],0.0,65408.0);
+  auVar9._0_4_ = I_fclamp(vec->v[1],0.0,65408.0);
   auVar9._4_60_ = extraout_var_00;
   auVar9 = ZEXT1664(auVar9._0_16_);
-  auVar7._0_4_ = I_fclamp(param_1->v[2],0.0,65408.0);
+  auVar7._0_4_ = I_fclamp(vec->v[2],0.0,65408.0);
   auVar7._4_60_ = extraout_var_01;
   auVar1 = vmaxss_avx(auVar9._0_16_,auVar8._0_16_);
   auVar1 = vmaxss_avx(auVar1,auVar7._0_16_);
@@ -746,56 +741,56 @@ uint __cdecl Vec3PackR9G9B9E5SharedExp(vec3_t *param_1)
 
 // 14182F2B0  Vec3UnpackR9G9B9E5SharedExp  (universal/com_pack.cpp:580)
 
-void __cdecl Vec3UnpackR9G9B9E5SharedExp(uint param_1,vec3_t *param_2)
+void __cdecl Vec3UnpackR9G9B9E5SharedExp(uint in,vec3_t *out)
 
 {
   float fVar1;
   
-  fVar1 = powf(2.0,(float)(param_1 >> 0x1b) - 24.0);
-  param_2->v[0] = (float)(param_1 & 0x1ff) * fVar1;
-  param_2->v[2] = (float)(param_1 >> 0x12 & 0x1ff) * fVar1;
-  param_2->v[1] = (float)(param_1 >> 9 & 0x1ff) * fVar1;
+  fVar1 = powf(2.0,(float)(in >> 0x1b) - 24.0);
+  out->v[0] = (float)(in & 0x1ff) * fVar1;
+  out->v[2] = (float)(in >> 0x12 & 0x1ff) * fVar1;
+  out->v[1] = (float)(in >> 9 & 0x1ff) * fVar1;
   return;
 }
 
 
 // 14182E390  FloatUnpack10F  (universal/com_pack.cpp:602)
 
-float __cdecl FloatUnpack10F(uint param_1)
+float __cdecl FloatUnpack10F(uint packedInt)
 
 {
-  if ((param_1 & 0xfffffc00) != 0) {
+  if ((packedInt & 0xfffffc00) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_pack.cpp",0x25f,
                        ASSERT_TYPE_ASSERT,"(!( packedInt & 0xFFFFFC00UL ))","%s");
   }
-  if (param_1 >> 5 == 0) {
+  if (packedInt >> 5 == 0) {
     return 0.0;
   }
-  return (float)(((param_1 >> 5) + 0x70) * 0x800000 | (param_1 & 0x1f) << 0x12);
+  return (float)(((packedInt >> 5) + 0x70) * 0x800000 | (packedInt & 0x1f) << 0x12);
 }
 
 
 // 14182E4E0  FloatUnpack11F  (universal/com_pack.cpp:622)
 
-float __cdecl FloatUnpack11F(uint param_1)
+float __cdecl FloatUnpack11F(uint packedInt)
 
 {
-  if ((param_1 & 0xfffff800) != 0) {
+  if ((packedInt & 0xfffff800) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_pack.cpp",0x273,
                        ASSERT_TYPE_ASSERT,"(!( packedInt & 0xFFFFF800UL ))","%s");
   }
-  if (param_1 >> 6 == 0) {
+  if (packedInt >> 6 == 0) {
     return 0.0;
   }
-  return (float)(((param_1 >> 6) + 0x70) * 0x800000 | (param_1 & 0x3f) << 0x11);
+  return (float)(((packedInt >> 6) + 0x70) * 0x800000 | (packedInt & 0x3f) << 0x11);
 }
 
 
 // 14182E100  Float4UnpackFloat16_2  (universal/com_vector4_pc.h:632)
 
-void Float4UnpackFloat16_2(uint param_1,vec2_t *param_2)
+void Float4UnpackFloat16_2(uint packed,vec2_t *result)
 
 {
   float fVar1;
@@ -803,42 +798,42 @@ void Float4UnpackFloat16_2(uint param_1,vec2_t *param_2)
   uint uVar3;
   
   fVar2 = 0.0;
-  if ((param_1 & 0xffff) == 0) {
+  if ((packed & 0xffff) == 0) {
     fVar1 = 0.0;
   }
   else {
-    fVar1 = (float)(((param_1 & 0x3fff) * 0x4000 - (~((param_1 & 0xffff) << 0xe) & 0x10000000) ^
-                    0x80000001) >> 1 | (param_1 & 0x8000) << 0x10);
+    fVar1 = (float)(((packed & 0x3fff) * 0x4000 - (~((packed & 0xffff) << 0xe) & 0x10000000) ^
+                    0x80000001) >> 1 | (packed & 0x8000) << 0x10);
   }
-  uVar3 = param_1 >> 0x10;
-  param_2->v[0] = fVar1;
+  uVar3 = packed >> 0x10;
+  result->v[0] = fVar1;
   if (uVar3 != 0) {
     fVar2 = (float)(((uVar3 & 0x3fff) * 0x4000 - (~(uVar3 << 0xe) & 0x10000000) ^ 0x80000001) >> 1 |
                    (uVar3 & 0xffff8000) << 0x10);
   }
-  param_2->v[1] = fVar2;
+  result->v[1] = fVar2;
   return;
 }
 
 
 // 14182F1E0  Vec3UnpackR11G11B10F  (universal/com_pack.cpp:640)
 
-void __cdecl Vec3UnpackR11G11B10F(uint param_1,vec3_t *param_2)
+void __cdecl Vec3UnpackR11G11B10F(uint rgb,vec3_t *vec)
 
 {
   uint uVar1;
   float fVar2;
   
-  fVar2 = FloatUnpack11FHQ(param_1 & 0x7ff);
-  param_2->v[0] = fVar2;
-  fVar2 = FloatUnpack11FHQ(param_1 >> 0xb & 0x7ff);
-  uVar1 = param_1 >> 0x16 & 0x1f;
-  param_2->v[1] = fVar2;
-  if (param_1 >> 0x1b == 0) {
-    param_2->v[2] = (float)(uVar1 + 0x41800000) - 16.0;
+  fVar2 = FloatUnpack11FHQ(rgb & 0x7ff);
+  vec->v[0] = fVar2;
+  fVar2 = FloatUnpack11FHQ(rgb >> 0xb & 0x7ff);
+  uVar1 = rgb >> 0x16 & 0x1f;
+  vec->v[1] = fVar2;
+  if (rgb >> 0x1b == 0) {
+    vec->v[2] = (float)(uVar1 + 0x41800000) - 16.0;
     return;
   }
-  param_2->v[2] = (float)(((param_1 >> 0x1b) + 0x70) * 0x800000 | uVar1 << 0x12);
+  vec->v[2] = (float)(((rgb >> 0x1b) + 0x70) * 0x800000 | uVar1 << 0x12);
   return;
 }
 

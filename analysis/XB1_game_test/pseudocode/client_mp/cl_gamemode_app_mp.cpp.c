@@ -26,12 +26,12 @@ void __thiscall ClGameModeApplicationMP::InitGameMode(ClGameModeApplicationMP *t
 {
   dvar_t *pdVar1;
   GameModeType GVar2;
-  int iVar3;
+  int value;
   
   ClGameModeApplication::InitGameMode((ClGameModeApplication *)this);
   GVar2 = Com_GameMode_GetActiveGameMode();
   if (GVar2 == MP) {
-    iVar3 = 0x14;
+    value = 0x14;
   }
   else {
     if (GVar2 != CP) {
@@ -39,9 +39,9 @@ void __thiscall ClGameModeApplicationMP::InitGameMode(ClGameModeApplicationMP *t
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_gamemode_app_mp.cpp",
                          0x5a,ASSERT_TYPE_ASSERT,"","Unexpected game mode type in MP application");
     }
-    iVar3 = 4;
+    value = 4;
   }
-  Dvar_SetInt_Internal(DVARINT_party_maxPrivatePartyPlayers,iVar3);
+  Dvar_SetInt_Internal(DVARINT_party_maxPrivatePartyPlayers,value);
   pdVar1 = DVARINT_party_maxPrivatePartyPlayers;
   if (DVARINT_party_maxPrivatePartyPlayers == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -84,14 +84,14 @@ void __thiscall ClGameModeApplicationMP::ShutdownGameMode(ClGameModeApplicationM
 void __thiscall ClGameModeApplicationMP::InitAllGameModeClients(ClGameModeApplicationMP *this)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
   
   CL_MainMP_InitGameMode();
-  LVar1 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   do {
-    CL_MainMP_InitGameModeClient(LVar1);
-    LVar1 = LVar1 + LOCAL_CLIENT_1;
-  } while ((int)LVar1 < 2);
+    CL_MainMP_InitGameModeClient(localClientNum);
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
+  } while ((int)localClientNum < 2);
   return;
 }
 
@@ -103,13 +103,13 @@ void __thiscall ClGameModeApplicationMP::InitAllGameModeClients(ClGameModeApplic
 void __thiscall ClGameModeApplicationMP::ShutdownAllGameModeClients(ClGameModeApplicationMP *this)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
   
-  LVar1 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   do {
-    CL_MainMP_ShutdownGameModeClient(LVar1);
-    LVar1 = LVar1 + LOCAL_CLIENT_1;
-  } while ((int)LVar1 < 2);
+    CL_MainMP_ShutdownGameModeClient(localClientNum);
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
+  } while ((int)localClientNum < 2);
   CL_MainMP_ShutdownGameMode();
   return;
 }
@@ -118,10 +118,10 @@ void __thiscall ClGameModeApplicationMP::ShutdownAllGameModeClients(ClGameModeAp
 // 141A861C0  RegisterGameModeFunctions  (client_mp/cl_gamemode_app_mp.cpp:158)
 
 void __thiscall
-ClGameModeApplicationMP::RegisterGameModeFunctions(ClGameModeApplicationMP *this,lua_State *param_1)
+ClGameModeApplicationMP::RegisterGameModeFunctions(ClGameModeApplicationMP *this,lua_State *luaVM)
 
 {
-  LUI_CoD_GameMP_RegisterFunctions(param_1);
+  LUI_CoD_GameMP_RegisterFunctions(luaVM);
   return;
 }
 
@@ -136,11 +136,11 @@ void __thiscall ClGameModeApplicationMP::ShutdownHunkUsers(ClGameModeApplication
 {
   bool bVar1;
   LocalClientNum_t LVar2;
-  uint uVar3;
+  uint globalWorldId;
+  Physics_WorldId worldId;
+  LocalClientNum_t localClientNum;
+  Physics_WorldId PVar3;
   Physics_WorldId PVar4;
-  LocalClientNum_t LVar5;
-  Physics_WorldId PVar6;
-  Physics_WorldId PVar7;
   
   bVar1 = Com_FrontEndScene_IsActive();
   if (((!bVar1) && (bVar1 = Com_IsAnyLocalServerStarting(), !bVar1)) &&
@@ -148,7 +148,7 @@ void __thiscall ClGameModeApplicationMP::ShutdownHunkUsers(ClGameModeApplication
     BG_TransientsInfilMP_Shutdown();
     BG_Omnvar_ClearTables();
   }
-  LVar5 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   LVar2 = LOCAL_CLIENT_0;
   do {
     CL_CGameMP_Shutdown(LVar2);
@@ -182,47 +182,47 @@ void __thiscall ClGameModeApplicationMP::ShutdownHunkUsers(ClGameModeApplication
     }
     LVar2 = LVar2 + LOCAL_CLIENT_1;
   } while ((int)LVar2 < 2);
-  uVar3 = 0;
+  globalWorldId = 0;
   do {
-    bVar1 = Cloth_HasGlobalWorld(uVar3);
+    bVar1 = Cloth_HasGlobalWorld(globalWorldId);
     if (bVar1) {
-      Cloth_DestroyGlobalWorld(uVar3);
+      Cloth_DestroyGlobalWorld(globalWorldId);
     }
-    uVar3 = uVar3 + 1;
-  } while ((int)uVar3 < 2);
-  PVar7 = PHYSICS_WORLD_ID_CLIENT0_DETAIL;
-  PVar6 = PHYSICS_WORLD_ID_CLIENT0_DETAIL;
+    globalWorldId = globalWorldId + 1;
+  } while ((int)globalWorldId < 2);
+  PVar4 = PHYSICS_WORLD_ID_CLIENT0_DETAIL;
+  PVar3 = PHYSICS_WORLD_ID_CLIENT0_DETAIL;
   do {
-    bVar1 = Physics_AreClientWorldsCreated(LVar5);
+    bVar1 = Physics_AreClientWorldsCreated(localClientNum);
     if (bVar1) {
-      for (PVar4 = PVar6; (int)(PVar6 - PHYSICS_WORLD_ID_CLIENT0_FIRST) <= (int)PVar4;
-          PVar4 = PVar4 - PHYSICS_WORLD_ID_SERVER_DETAIL) {
-        PatchCollision_ShutdownCollision(PVar4);
-        StaticModels_ShutdownCollision(PVar4);
-        WorldCollision_ShutdownCollision(PVar4);
+      for (worldId = PVar3; (int)(PVar3 - PHYSICS_WORLD_ID_CLIENT0_FIRST) <= (int)worldId;
+          worldId = worldId - PHYSICS_WORLD_ID_SERVER_DETAIL) {
+        PatchCollision_ShutdownCollision(worldId);
+        StaticModels_ShutdownCollision(worldId);
+        WorldCollision_ShutdownCollision(worldId);
       }
     }
-    LVar5 = LVar5 + LOCAL_CLIENT_1;
-    PVar6 = PVar6 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
-  } while ((int)PVar6 < 10);
+    localClientNum = localClientNum + LOCAL_CLIENT_1;
+    PVar3 = PVar3 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+  } while ((int)PVar3 < 10);
   do {
-    for (PVar6 = PVar7; (int)(PVar7 - PHYSICS_WORLD_ID_CLIENT0_FIRST) <= (int)PVar6;
-        PVar6 = PVar6 - PHYSICS_WORLD_ID_SERVER_DETAIL) {
-      bVar1 = PatchCollision_HasCollisionForWorld(PVar6);
+    for (PVar3 = PVar4; (int)(PVar4 - PHYSICS_WORLD_ID_CLIENT0_FIRST) <= (int)PVar3;
+        PVar3 = PVar3 - PHYSICS_WORLD_ID_SERVER_DETAIL) {
+      bVar1 = PatchCollision_HasCollisionForWorld(PVar3);
       if (bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_gamemode_app_mp.cpp"
                            ,0x106,ASSERT_TYPE_ASSERT,
                            "(!PatchCollision_HasCollisionForWorld( worldId ))","%s");
       }
-      bVar1 = StaticModels_HasCollisionForWorld(PVar6);
+      bVar1 = StaticModels_HasCollisionForWorld(PVar3);
       if (bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_gamemode_app_mp.cpp"
                            ,0x107,ASSERT_TYPE_ASSERT,
                            "(!StaticModels_HasCollisionForWorld( worldId ))","%s");
       }
-      bVar1 = WorldCollision_HasCollisionForWorld(PVar6);
+      bVar1 = WorldCollision_HasCollisionForWorld(PVar3);
       if (bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_gamemode_app_mp.cpp"
@@ -230,8 +230,8 @@ void __thiscall ClGameModeApplicationMP::ShutdownHunkUsers(ClGameModeApplication
                            "(!WorldCollision_HasCollisionForWorld( worldId ))","%s");
       }
     }
-    PVar7 = PVar7 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
-    if (9 < (int)PVar7) {
+    PVar4 = PVar4 + PHYSICS_WORLD_ID_CLIENT0_AUTHORITATIVE;
+    if (9 < (int)PVar4) {
       CL_TransientsCollisionMP_UpdateTransientFlags(true);
       bVar1 = Physics_AreServerWorldsCreated();
       if ((!bVar1) && (bVar1 = CL_TransientsCollisionMP_HasCollision(), bVar1)) {
@@ -255,12 +255,12 @@ void __thiscall ClGameModeApplicationMP::ShutdownHunkUsers(ClGameModeApplication
 
 bool __thiscall
 ClGameModeApplicationMP::HandleSplitscreenSignIn
-          (ClGameModeApplicationMP *this,int param_1,bool param_2)
+          (ClGameModeApplicationMP *this,int controllerIndex,bool isJoining)
 
 {
   bool bVar1;
   
-  bVar1 = CL_Mgr_HandleSignIn(param_1,param_2);
+  bVar1 = CL_Mgr_HandleSignIn(controllerIndex,isJoining);
   return bVar1;
 }
 
@@ -269,12 +269,12 @@ ClGameModeApplicationMP::HandleSplitscreenSignIn
 
 bool __thiscall
 ClGameModeApplicationMP::DrawGameScene
-          (ClGameModeApplicationMP *this,Scr_UpdateFrame_State param_1,bool *param_2)
+          (ClGameModeApplicationMP *this,Scr_UpdateFrame_State state,bool *outFrameToggled)
 
 {
   bool bVar1;
   
-  bVar1 = CL_ScreenMP_DrawGameScene(param_2);
+  bVar1 = CL_ScreenMP_DrawGameScene(outFrameToggled);
   return bVar1;
 }
 
@@ -285,10 +285,10 @@ ClGameModeApplicationMP::DrawGameScene
 
 void __thiscall
 ClGameModeApplicationMP::DrawUIScene
-          (ClGameModeApplicationMP *this,LocalClientNum_t param_1,bool param_2)
+          (ClGameModeApplicationMP *this,LocalClientNum_t localClientNum,bool runLUI)
 
 {
-  CL_ScreenMP_DrawUI(param_1,param_2);
+  CL_ScreenMP_DrawUI(localClientNum,runLUI);
   return;
 }
 
@@ -298,10 +298,10 @@ ClGameModeApplicationMP::DrawUIScene
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ClGameModeApplicationMP::DrawOverlay(ClGameModeApplicationMP *this,LocalClientNum_t param_1)
+ClGameModeApplicationMP::DrawOverlay(ClGameModeApplicationMP *this,LocalClientNum_t localClientNum)
 
 {
-  CL_ScreenMP_DrawOverlay(param_1);
+  CL_ScreenMP_DrawOverlay(localClientNum);
   return;
 }
 
@@ -311,14 +311,15 @@ ClGameModeApplicationMP::DrawOverlay(ClGameModeApplicationMP *this,LocalClientNu
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ClGameModeApplicationMP::UpdateSkinningCache(ClGameModeApplicationMP *this,LocalClientNum_t param_1)
+ClGameModeApplicationMP::UpdateSkinningCache
+          (ClGameModeApplicationMP *this,LocalClientNum_t localClientNum)
 
 {
   int iVar1;
   
   iVar1 = R_SkinCacheReachedCorpseThreshold();
   if (iVar1 != 0) {
-    CG_PlayerCorpseMP_FreeClientCorpse(param_1);
+    CG_PlayerCorpseMP_FreeClientCorpse(localClientNum);
     return;
   }
   return;
@@ -330,26 +331,27 @@ ClGameModeApplicationMP::UpdateSkinningCache(ClGameModeApplicationMP *this,Local
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ClGameModeApplicationMP::ControlRemoved(ClGameModeApplicationMP *this,LocalClientNum_t param_1)
+ClGameModeApplicationMP::ControlRemoved
+          (ClGameModeApplicationMP *this,LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xb6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (clientUIActives[(int)param_1].connectionState != CA_DISCONNECTED) {
-      CL_MainMP_Pause(param_1,true,PAUSE_FOR_KEY_INPUT);
+    if (clientUIActives[(int)localClientNum].connectionState != CA_DISCONNECTED) {
+      CL_MainMP_Pause(localClientNum,true,PAUSE_FOR_KEY_INPUT);
     }
   }
   return;
@@ -361,10 +363,10 @@ ClGameModeApplicationMP::ControlRemoved(ClGameModeApplicationMP *this,LocalClien
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ClGameModeApplicationMP::Disconnect(ClGameModeApplicationMP *this,LocalClientNum_t param_1)
+ClGameModeApplicationMP::Disconnect(ClGameModeApplicationMP *this,LocalClientNum_t localClientNum)
 
 {
-  CL_MainMP_Disconnect(param_1);
+  CL_MainMP_Disconnect(localClientNum);
   return;
 }
 
@@ -375,10 +377,10 @@ ClGameModeApplicationMP::Disconnect(ClGameModeApplicationMP *this,LocalClientNum
 
 void __thiscall
 ClGameModeApplicationMP::DisconnectLocalClient
-          (ClGameModeApplicationMP *this,LocalClientNum_t param_1,bool param_2)
+          (ClGameModeApplicationMP *this,LocalClientNum_t localClientNum,bool declineInvite)
 
 {
-  CL_MainMP_DisconnectLocalClient(param_1,param_2);
+  CL_MainMP_DisconnectLocalClient(localClientNum,declineInvite);
   return;
 }
 
@@ -386,7 +388,7 @@ ClGameModeApplicationMP::DisconnectLocalClient
 // 141A86210  RunAuthenticationManager  (client_mp/cl_gamemode_app_mp.cpp:356)
 
 void __thiscall
-ClGameModeApplicationMP::RunAuthenticationManager(ClGameModeApplicationMP *this,int param_1)
+ClGameModeApplicationMP::RunAuthenticationManager(ClGameModeApplicationMP *this,int msec)
 
 {
   return;
@@ -412,11 +414,11 @@ void __thiscall ClGameModeApplicationMP::RunDvarValidation(ClGameModeApplication
 void __thiscall ClGameModeApplicationMP::RunFrameTimeClamp(ClGameModeApplicationMP *this)
 
 {
-  int iVar1;
+  int max;
+  dvar_t *pdVar1;
   dvar_t *pdVar2;
-  dvar_t *pdVar3;
   
-  pdVar3 = DCONST_DVARINT_com_userCmdMaxTimeStep;
+  pdVar2 = DCONST_DVARINT_com_userCmdMaxTimeStep;
   frame_msec = com_frameTime - old_com_frameTime;
   if (DCONST_DVARINT_com_userCmdMaxTimeStep == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -424,15 +426,15 @@ void __thiscall ClGameModeApplicationMP::RunFrameTimeClamp(ClGameModeApplication
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_com_userCmdMaxTimeStep);
-  pdVar2 = DCONST_DVARINT_com_userCmdMinTimeStep;
-  iVar1 = (pdVar3->current).integer;
+  pdVar1 = DCONST_DVARINT_com_userCmdMinTimeStep;
+  max = (pdVar2->current).integer;
   if (DCONST_DVARINT_com_userCmdMinTimeStep == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_com_userCmdMinTimeStep);
-  frame_msec = I_clamp(frame_msec,(pdVar2->current).integer,iVar1);
+  frame_msec = I_clamp(frame_msec,(pdVar1->current).integer,max);
   old_com_frameTime = com_frameTime;
   return;
 }
@@ -463,10 +465,11 @@ void __thiscall ClGameModeApplicationMP::RunTransientProcessing(ClGameModeApplic
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ClGameModeApplicationMP::RunClientFrame(ClGameModeApplicationMP *this,LocalClientNum_t param_1)
+ClGameModeApplicationMP::RunClientFrame
+          (ClGameModeApplicationMP *this,LocalClientNum_t localClientNum)
 
 {
-  CL_MainMP_ClientFrame(param_1);
+  CL_MainMP_ClientFrame(localClientNum);
   return;
 }
 
@@ -503,12 +506,13 @@ void __thiscall ClGameModeApplicationMP::ClearWaitingForServer(ClGameModeApplica
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-ClGameModeApplicationMP::RenderSceneCallback(ClGameModeApplicationMP *this,LocalClientNum_t param_1)
+ClGameModeApplicationMP::RenderSceneCallback
+          (ClGameModeApplicationMP *this,LocalClientNum_t localClientNum)
 
 {
-  CG_PlayersMP_StartUpdateClientWeaponVisibility(param_1);
+  CG_PlayersMP_StartUpdateClientWeaponVisibility(localClientNum);
   Sys_ProfBeginNamedEvent(0xffff7f50,"aim assist client");
-  AimTargetMP_StartTargetVisibilityWorkers(param_1);
+  AimTargetMP_StartTargetVisibilityWorkers(localClientNum);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -521,29 +525,29 @@ ClGameModeApplicationMP::RenderSceneCallback(ClGameModeApplicationMP *this,Local
 
 bool __thiscall
 ClGameModeApplicationMP::ConnectionLessPacketDispatch
-          (ClGameModeApplicationMP *this,LocalClientNum_t param_1,netadr_t *param_2,msg_t *param_3,
-          int param_4)
+          (ClGameModeApplicationMP *this,LocalClientNum_t localClientNum,netadr_t *from,msg_t *msg,
+          int time)
 
 {
   bool bVar1;
   netadr_t local_28;
   
-  if (param_2 == (netadr_t *)0x0) {
+  if (from == (netadr_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_gamemode_app_mp.cpp",
                        0x1b8,ASSERT_TYPE_ASSERT,"(from)","%s");
   }
-  local_28.type = param_2->type;
-  local_28.ip[0] = param_2->ip[0];
-  local_28.ip[1] = param_2->ip[1];
-  local_28.ip[2] = param_2->ip[2];
-  local_28.ip[3] = param_2->ip[3];
-  local_28.port = param_2->port;
-  local_28.flags = param_2->flags;
-  local_28.localNetID = param_2->localNetID;
-  local_28._13_3_ = *(undefined3 *)&param_2->field_0xd;
-  local_28.addrHandleIndex = param_2->addrHandleIndex;
-  bVar1 = CL_MainMP_DispatchConnectionlessPacket(param_1,&local_28,param_3,param_4);
+  local_28.type = from->type;
+  local_28.ip[0] = from->ip[0];
+  local_28.ip[1] = from->ip[1];
+  local_28.ip[2] = from->ip[2];
+  local_28.ip[3] = from->ip[3];
+  local_28.port = from->port;
+  local_28.flags = from->flags;
+  local_28.localNetID = from->localNetID;
+  local_28._13_3_ = *(undefined3 *)&from->field_0xd;
+  local_28.addrHandleIndex = from->addrHandleIndex;
+  bVar1 = CL_MainMP_DispatchConnectionlessPacket(localClientNum,&local_28,msg,time);
   return bVar1;
 }
 
@@ -552,19 +556,19 @@ ClGameModeApplicationMP::ConnectionLessPacketDispatch
 
 bool __thiscall
 ClGameModeApplicationMP::LoadModel
-          (ClGameModeApplicationMP *this,char *param_1,AssetStreamingPriority param_2)
+          (ClGameModeApplicationMP *this,char *modelName,AssetStreamingPriority priority)
 
 {
   bool bVar1;
   char *local_res10 [3];
   
-  local_res10[0] = param_1;
-  if (param_1 == (char *)0x0) {
+  local_res10[0] = modelName;
+  if (modelName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_gamemode_app_mp.cpp",
                        0x1c2,ASSERT_TYPE_ASSERT,"(modelName)","%s");
   }
-  bVar1 = CL_TransientsCommonMP_LoadModels(local_res10,1,param_2);
+  bVar1 = CL_TransientsCommonMP_LoadModels(local_res10,1,priority);
   return bVar1;
 }
 
@@ -573,31 +577,31 @@ ClGameModeApplicationMP::LoadModel
 
 void __thiscall
 ClGameModeApplicationMP::SetLoadPriority
-          (ClGameModeApplicationMP *this,char *param_1,AssetStreamingPriority param_2)
+          (ClGameModeApplicationMP *this,char *modelName,AssetStreamingPriority priority)
 
 {
   char *local_res10 [3];
   
-  local_res10[0] = param_1;
-  if (param_1 == (char *)0x0) {
+  local_res10[0] = modelName;
+  if (modelName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_gamemode_app_mp.cpp",
                        0x1ce,ASSERT_TYPE_ASSERT,"(modelName)","%s");
   }
-  CL_TransientsCommonMP_SetLoadPriorities(local_res10,1,param_2);
+  CL_TransientsCommonMP_SetLoadPriorities(local_res10,1,priority);
   return;
 }
 
 
 // 141A867F0  UnloadModel  (client_mp/cl_gamemode_app_mp.cpp:471)
 
-void __thiscall ClGameModeApplicationMP::UnloadModel(ClGameModeApplicationMP *this,char *param_1)
+void __thiscall ClGameModeApplicationMP::UnloadModel(ClGameModeApplicationMP *this,char *modelName)
 
 {
   char *local_res10 [3];
   
-  local_res10[0] = param_1;
-  if (param_1 == (char *)0x0) {
+  local_res10[0] = modelName;
+  if (modelName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_gamemode_app_mp.cpp",
                        0x1d8,ASSERT_TYPE_ASSERT,"(modelName)","%s");
@@ -625,23 +629,22 @@ void __thiscall ClGameModeApplicationMP::UnloadModel(ClGameModeApplicationMP *th
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-bool __thiscall
-ClGameModeApplicationMP::IsModelLoaded(ClGameModeApplicationMP *this,XModel *param_1)
+bool __thiscall ClGameModeApplicationMP::IsModelLoaded(ClGameModeApplicationMP *this,XModel *model)
 
 {
   bool bVar1;
   int iVar2;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_gamemode_app_mp.cpp",
                        0x1e2,ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  bVar1 = CL_TransientsMP_IsXModelLoaded(param_1);
+  bVar1 = CL_TransientsMP_IsXModelLoaded(model);
   if (bVar1) {
-    bVar1 = CL_TransientsMP_IsRegisteredAsset(param_1->name,ASSET_TYPE_XMODEL);
+    bVar1 = CL_TransientsMP_IsRegisteredAsset(model->name,ASSET_TYPE_XMODEL);
     if (bVar1) {
-      iVar2 = DB_XAssetExists(ASSET_TYPE_XMODEL,param_1->name);
+      iVar2 = DB_XAssetExists(ASSET_TYPE_XMODEL,model->name);
       if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_gamemode_app_mp.cpp"
@@ -661,22 +664,22 @@ ClGameModeApplicationMP::IsModelLoaded(ClGameModeApplicationMP *this,XModel *par
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
 bool __thiscall
-ClGameModeApplicationMP::IsModelNameLoaded(ClGameModeApplicationMP *this,char *param_1)
+ClGameModeApplicationMP::IsModelNameLoaded(ClGameModeApplicationMP *this,char *modelName)
 
 {
   bool bVar1;
   int iVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (modelName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_gamemode_app_mp.cpp",500
                        ,ASSERT_TYPE_ASSERT,"(modelName)","%s");
   }
-  bVar1 = CL_TransientsMP_IsXModelNameLoaded(param_1);
+  bVar1 = CL_TransientsMP_IsXModelNameLoaded(modelName);
   if (bVar1) {
-    bVar1 = CL_TransientsMP_IsRegisteredAsset(param_1,ASSET_TYPE_XMODEL);
+    bVar1 = CL_TransientsMP_IsRegisteredAsset(modelName,ASSET_TYPE_XMODEL);
     if (bVar1) {
-      iVar2 = DB_XAssetExists(ASSET_TYPE_XMODEL,param_1);
+      iVar2 = DB_XAssetExists(ASSET_TYPE_XMODEL,modelName);
       if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_gamemode_app_mp.cpp"

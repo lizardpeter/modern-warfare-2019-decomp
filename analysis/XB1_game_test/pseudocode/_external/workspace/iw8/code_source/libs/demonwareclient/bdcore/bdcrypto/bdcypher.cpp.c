@@ -2,13 +2,13 @@
 
 // 1435996E0  bdCypher  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcrypto/bdcypher.cpp:20)
 
-bdCypher * __thiscall bdCypher::bdCypher(bdCypher *this,uint param_1,bdCypherModes param_2)
+bdCypher * __thiscall bdCypher::bdCypher(bdCypher *this,uint blockSize,bdCypherModes cypherMode)
 
 {
-  this->m_blockSize = param_1;
+  this->m_blockSize = blockSize;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_cypherMode = param_2;
-  bdHandleAssert(param_1 < 0x11,"(blockSize <= BD_CYPHER_BLOCK_SIZE_MAX)",
+  this->m_cypherMode = cypherMode;
+  bdHandleAssert(blockSize < 0x11,"(blockSize <= BD_CYPHER_BLOCK_SIZE_MAX)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcrypto\\bdcypher.cpp"
                  ,"bdCypher::bdCypher",0x16,
                  "BD_CYPHER_BLOCK_SIZE_MAX too small for cypher of block size[%d]");

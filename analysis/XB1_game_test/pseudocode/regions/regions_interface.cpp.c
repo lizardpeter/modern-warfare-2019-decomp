@@ -4,16 +4,16 @@
 
 /* WARNING: Enum "AssetRegion": Some values do not have unique names */
 
-AssetRegion * __cdecl operator++(AssetRegion *param_1)
+AssetRegion * __cdecl operator++(AssetRegion *s)
 
 {
-  *param_1 = *param_1 + Japan;
-  if (5 < (int)*param_1) {
+  *s = *s + Japan;
+  if (5 < (int)*s) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\regions\\regions_interface.cpp",0x19,
                        ASSERT_TYPE_ASSERT,"(s <= AssetRegion::End)","%s");
   }
-  return param_1;
+  return s;
 }
 
 
@@ -67,7 +67,7 @@ char * __cdecl RG_GetCurrentRegionName(void)
 
 /* WARNING: Enum "AssetRegion": Some values do not have unique names */
 
-void __cdecl RG_SetCurrentRegion(AssetRegion param_1)
+void __cdecl RG_SetCurrentRegion(AssetRegion regionID)
 
 {
   if (g_currentRegion != Unknown) {
@@ -75,7 +75,7 @@ void __cdecl RG_SetCurrentRegion(AssetRegion param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\regions\\regions_interface.cpp",0x2a,
                        ASSERT_TYPE_ASSERT,"(g_currentRegion == AssetRegion::Unknown)","%s");
   }
-  g_currentRegion = param_1;
+  g_currentRegion = regionID;
   return;
 }
 
@@ -99,9 +99,9 @@ void __cdecl RG_SetRegionFromPlatform(void)
   uint uVar7;
   byte *pbVar8;
   uint uVar9;
-  AssetRegion AVar10;
+  AssetRegion regionID;
+  longlong lVar10;
   longlong lVar11;
-  longlong lVar12;
   
   AVar6 = Sys_GetStartupRegion();
   pdVar4 = DVARSTR_com_force_region;
@@ -121,9 +121,9 @@ void __cdecl RG_SetRegionFromPlatform(void)
                       );
   }
   pcVar3 = (pdVar4->current).string;
-  AVar10 = First;
+  regionID = First;
   do {
-    pbVar8 = (byte *)RG_GetRegionName(AVar10);
+    pbVar8 = (byte *)RG_GetRegionName(regionID);
     if (pcVar3 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
@@ -134,14 +134,14 @@ void __cdecl RG_SetRegionFromPlatform(void)
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar12 = (longlong)pcVar3 - (longlong)pbVar8;
-    lVar11 = 0x7fffffff;
+    lVar11 = (longlong)pcVar3 - (longlong)pbVar8;
+    lVar10 = 0x7fffffff;
     while( true ) {
-      bVar1 = pbVar8[lVar12];
+      bVar1 = pbVar8[lVar11];
       uVar7 = (uint)bVar1;
       bVar2 = *pbVar8;
       pbVar8 = pbVar8 + 1;
-      if (lVar11 == 0) goto LAB_141448e9e;
+      if (lVar10 == 0) goto LAB_141448e9e;
       if ((uint)bVar1 == (uint)bVar2) goto LAB_141448e9a;
       uVar7 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
@@ -153,22 +153,22 @@ void __cdecl RG_SetRegionFromPlatform(void)
       }
       if (uVar7 != uVar9) break;
 LAB_141448e9a:
-      lVar11 = lVar11 + -1;
+      lVar10 = lVar10 + -1;
       if (uVar7 == 0) {
 LAB_141448e9e:
-        if (AVar10 != Unknown) {
-          AVar6 = AVar10;
+        if (regionID != Unknown) {
+          AVar6 = regionID;
         }
         goto LAB_141448ea4;
       }
     }
-    AVar10 = AVar10 + Japan;
-    if (5 < (int)AVar10) {
+    regionID = regionID + Japan;
+    if (5 < (int)regionID) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\regions\\regions_interface.cpp",0x19
                          ,ASSERT_TYPE_ASSERT,"(s <= AssetRegion::End)","%s");
     }
-  } while ((int)AVar10 < 5);
+  } while ((int)regionID < 5);
 LAB_141448ea4:
   if (g_currentRegion == Unknown) {
     g_currentRegion = AVar6;
@@ -184,10 +184,10 @@ LAB_141448ea4:
 
 /* WARNING: Enum "AssetRegion": Some values do not have unique names */
 
-char * __cdecl RG_GetRegionCode(AssetRegion param_1)
+char * __cdecl RG_GetRegionCode(AssetRegion regionID)
 
 {
-  switch(param_1) {
+  switch(regionID) {
   case First:
     return "ww";
   case Japan:
@@ -213,10 +213,10 @@ char * __cdecl RG_GetRegionCode(AssetRegion param_1)
 
 /* WARNING: Enum "AssetRegion": Some values do not have unique names */
 
-char * __cdecl RG_GetRegionName(AssetRegion param_1)
+char * __cdecl RG_GetRegionName(AssetRegion regionID)
 
 {
-  switch(param_1) {
+  switch(regionID) {
   case First:
     return "worldwide";
   case Japan:
@@ -244,7 +244,7 @@ char * __cdecl RG_GetRegionName(AssetRegion param_1)
 
 /* WARNING: Enum "AssetRegion": Some values do not have unique names */
 
-AssetRegion __cdecl RG_FindRegionByName(char *param_1)
+AssetRegion __cdecl RG_FindRegionByName(char *regionName)
 
 {
   byte bVar1;
@@ -252,14 +252,14 @@ AssetRegion __cdecl RG_FindRegionByName(char *param_1)
   uint uVar3;
   byte *pbVar4;
   uint uVar5;
-  AssetRegion AVar6;
+  AssetRegion regionID;
+  longlong lVar6;
   longlong lVar7;
-  longlong lVar8;
   
-  AVar6 = First;
+  regionID = First;
 LAB_14144877d:
-  pbVar4 = (byte *)RG_GetRegionName(AVar6);
-  if (param_1 == (char *)0x0) {
+  pbVar4 = (byte *)RG_GetRegionName(regionID);
+  if (regionName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -269,15 +269,15 @@ LAB_14144877d:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar8 = (longlong)param_1 - (longlong)pbVar4;
-  lVar7 = 0x7fffffff;
+  lVar7 = (longlong)regionName - (longlong)pbVar4;
+  lVar6 = 0x7fffffff;
   do {
-    bVar1 = pbVar4[lVar8];
+    bVar1 = pbVar4[lVar7];
     uVar3 = (uint)bVar1;
     bVar2 = *pbVar4;
     pbVar4 = pbVar4 + 1;
-    if (lVar7 == 0) {
-      return AVar6;
+    if (lVar6 == 0) {
+      return regionID;
     }
     if ((uint)bVar1 != (uint)bVar2) {
       uVar3 = bVar1 + 0x20;
@@ -290,18 +290,18 @@ LAB_14144877d:
       }
       if (uVar3 != uVar5) break;
     }
-    lVar7 = lVar7 + -1;
+    lVar6 = lVar6 + -1;
     if (uVar3 == 0) {
-      return AVar6;
+      return regionID;
     }
   } while( true );
-  AVar6 = AVar6 + Japan;
-  if (5 < (int)AVar6) {
+  regionID = regionID + Japan;
+  if (5 < (int)regionID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\regions\\regions_interface.cpp",0x19,
                        ASSERT_TYPE_ASSERT,"(s <= AssetRegion::End)","%s");
   }
-  if (4 < (int)AVar6) {
+  if (4 < (int)regionID) {
     return Unknown;
   }
   goto LAB_14144877d;

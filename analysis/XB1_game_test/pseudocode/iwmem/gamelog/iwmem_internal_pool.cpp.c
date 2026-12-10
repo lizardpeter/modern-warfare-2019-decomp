@@ -2,7 +2,7 @@
 
 // 140B38490  IWMem_InternalPool_ReserveMemory  (iwmem/gamelog/iwmem_internal_pool.cpp:15)
 
-void * __cdecl IWMem_InternalPool_ReserveMemory(ulong64 param_1)
+void * __cdecl IWMem_InternalPool_ReserveMemory(ulong64 byteSizeReserve)
 
 {
   bool bVar1;
@@ -14,18 +14,18 @@ void * __cdecl IWMem_InternalPool_ReserveMemory(ulong64 param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_internal_pool.cpp"
                        ,0x10,ASSERT_TYPE_ASSERT,"(!Mem_Paged_IsInitialized())","%s");
   }
-  if (param_1 == 0) {
+  if (byteSizeReserve == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_internal_pool.cpp"
                        ,0x11,ASSERT_TYPE_ASSERT,"(byteSizeReserve)","%s");
   }
-  if ((short)param_1 != 0) {
+  if ((short)byteSizeReserve != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_internal_pool.cpp"
                        ,0x12,ASSERT_TYPE_ASSERT,
                        "(IsAligned( byteSizeReserve, MEM_PHYSICAL_PAGE_SIZE ))","%s");
   }
-  pvVar2 = Mem_Paged_PreInitReserveAddressRange(param_1);
+  pvVar2 = Mem_Paged_PreInitReserveAddressRange(byteSizeReserve);
   if (pvVar2 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_internal_pool.cpp"
@@ -38,7 +38,7 @@ void * __cdecl IWMem_InternalPool_ReserveMemory(ulong64 param_1)
 // 140B37F00  IWMem_InternalPool_CommitMemory  (iwmem/gamelog/iwmem_internal_pool.cpp:28)
 // global s_iwMemPreinitCommitSize 149e9b168 HighGlobal ulong64 (8)
 
-void __cdecl IWMem_InternalPool_CommitMemory(void *param_1,ulong64 param_2)
+void __cdecl IWMem_InternalPool_CommitMemory(void *ptr,ulong64 byteSizeCommit)
 
 {
   bool bVar1;
@@ -49,24 +49,24 @@ void __cdecl IWMem_InternalPool_CommitMemory(void *param_1,ulong64 param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_internal_pool.cpp"
                        ,0x1d,ASSERT_TYPE_ASSERT,"(!Mem_Paged_IsInitialized())","%s");
   }
-  if (param_1 == (void *)0x0) {
+  if (ptr == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_internal_pool.cpp"
                        ,0x1e,ASSERT_TYPE_ASSERT,"(ptr)","%s");
   }
-  if (param_2 == 0) {
+  if (byteSizeCommit == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_internal_pool.cpp"
                        ,0x1f,ASSERT_TYPE_ASSERT,"(byteSizeCommit)","%s");
   }
-  if ((short)param_2 != 0) {
+  if ((short)byteSizeCommit != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_internal_pool.cpp"
                        ,0x20,ASSERT_TYPE_ASSERT,
                        "(IsAligned( byteSizeCommit, MEM_PHYSICAL_PAGE_SIZE ))","%s");
   }
-  Mem_Paged_PreInitCommitMemory(param_1,(uchar *)((longlong)param_1 + param_2));
-  s_iwMemPreinitCommitSize = s_iwMemPreinitCommitSize + param_2;
+  Mem_Paged_PreInitCommitMemory(ptr,(uchar *)((longlong)ptr + byteSizeCommit));
+  s_iwMemPreinitCommitSize = s_iwMemPreinitCommitSize + byteSizeCommit;
   return;
 }
 
@@ -78,7 +78,7 @@ void __cdecl IWMem_InternalPool_CommitMemory(void *param_1,ulong64 param_2)
 
 void * __cdecl
 IWMem_InternalPool_PoolAddToCommit
-          (void *param_1,ulong64 param_2,ulong64 param_3,uint param_4,void *param_5)
+          (void *basePtr,ulong64 existingCommit,ulong64 addCommit,uint entrySize,void *curFreeList)
 
 {
   longlong *plVar1;
@@ -88,54 +88,54 @@ IWMem_InternalPool_PoolAddToCommit
   uint uVar5;
   int iVar6;
   ulonglong uVar7;
-  longlong *plVar8;
-  ulonglong uVar9;
+  longlong *start;
+  ulonglong uVar8;
   
-  uVar9 = CONCAT44(0,param_4);
-  if (param_1 == (void *)0x0) {
+  uVar8 = CONCAT44(0,entrySize);
+  if (basePtr == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_internal_pool.cpp"
                        ,0x2b,ASSERT_TYPE_ASSERT,"(basePtr)","%s");
   }
-  if (param_3 == 0) {
+  if (addCommit == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_internal_pool.cpp"
                        ,0x2c,ASSERT_TYPE_ASSERT,"(addCommit)","%s");
   }
-  if (param_4 == 0) {
+  if (entrySize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_internal_pool.cpp"
                        ,0x2d,ASSERT_TYPE_ASSERT,"(entrySize)","%s");
   }
-  if ((param_3 & 0xffff) != 0) {
+  if ((addCommit & 0xffff) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_internal_pool.cpp"
                        ,0x2e,ASSERT_TYPE_ASSERT,"(IsAligned( addCommit, MEM_PHYSICAL_PAGE_SIZE ))",
                        "%s");
   }
-  plVar8 = (longlong *)((longlong)param_1 + param_2);
+  start = (longlong *)((longlong)basePtr + existingCommit);
   bVar4 = Mem_Paged_IsInitialized();
   if (bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_internal_pool.cpp"
                        ,0x1d,ASSERT_TYPE_ASSERT,"(!Mem_Paged_IsInitialized())","%s");
   }
-  if (plVar8 == (longlong *)0x0) {
+  if (start == (longlong *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_internal_pool.cpp"
                        ,0x1e,ASSERT_TYPE_ASSERT,"(ptr)","%s");
   }
-  if (param_3 == 0) {
+  if (addCommit == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_internal_pool.cpp"
                        ,0x1f,ASSERT_TYPE_ASSERT,"(byteSizeCommit)","%s");
   }
-  Mem_Paged_PreInitCommitMemory((uchar *)plVar8,(uchar *)((longlong)plVar8 + param_3));
-  s_iwMemPreinitCommitSize = s_iwMemPreinitCommitSize + param_3;
+  Mem_Paged_PreInitCommitMemory((uchar *)start,(uchar *)((longlong)start + addCommit));
+  s_iwMemPreinitCommitSize = s_iwMemPreinitCommitSize + addCommit;
   auVar2._8_8_ = 0;
-  auVar2._0_8_ = uVar9;
+  auVar2._0_8_ = uVar8;
   auVar3._8_8_ = 0;
-  auVar3._0_8_ = param_3;
+  auVar3._0_8_ = addCommit;
   iVar6 = SUB164(auVar3 / auVar2,0);
   if (SUB168(auVar3 / auVar2,0) < 0x100000000) {
     if (iVar6 == 0) {
@@ -143,22 +143,22 @@ IWMem_InternalPool_PoolAddToCommit
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_internal_pool.cpp"
                          ,0x35,ASSERT_TYPE_ASSERT,"(numAddedEntries)","%s");
     }
-    uVar5 = (iVar6 + -1) * param_4;
-    plVar1 = (longlong *)((ulonglong)uVar5 + (longlong)plVar8);
+    uVar5 = (iVar6 + -1) * entrySize;
+    plVar1 = (longlong *)((ulonglong)uVar5 + (longlong)start);
     uVar7 = (ulonglong)uVar5;
-    *plVar1 = (longlong)param_5;
+    *plVar1 = (longlong)curFreeList;
     while (uVar7 != 0) {
-      if (uVar7 < uVar9) {
+      if (uVar7 < uVar8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_internal_pool.cpp"
                            ,0x40,ASSERT_TYPE_ASSERT,"(commitOffset >= entrySize)","%s");
       }
-      uVar7 = uVar7 - uVar9;
-      *(longlong *)(uVar7 + (longlong)plVar8) = (longlong)plVar1;
-      plVar1 = (longlong *)(uVar7 + (longlong)plVar8);
+      uVar7 = uVar7 - uVar8;
+      *(longlong *)(uVar7 + (longlong)start) = (longlong)plVar1;
+      plVar1 = (longlong *)(uVar7 + (longlong)start);
     }
-    if (plVar1 == plVar8) {
-      return plVar8;
+    if (plVar1 == start) {
+      return start;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\iwmem\\gamelog\\iwmem_internal_pool.cpp"

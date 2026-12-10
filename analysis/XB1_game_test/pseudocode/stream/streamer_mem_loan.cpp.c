@@ -19,42 +19,41 @@ void __cdecl _dynamic_initializer_for__s_streamerMemLoanTracking__(void)
 
 // 1417246B0  PagesForPool  (stream/streamer_mem_loan.h:31)
 
-uint __thiscall
-StreamerMemPageCounts::PagesForPool(StreamerMemPageCounts *this,StreamMemPool param_1)
+uint __thiscall StreamerMemPageCounts::PagesForPool(StreamerMemPageCounts *this,StreamMemPool pool)
 
 {
-  if (GPU < param_1) {
+  if (GPU < pool) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",0x20,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                        ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
   }
-  return this->pages[param_1];
+  return this->pages[pool];
 }
 
 
 // 141723CF0  AddPages  (stream/streamer_mem_loan.h:47)
 
 void __thiscall
-StreamerMemPageCounts::AddPages(StreamerMemPageCounts *this,StreamMemPool param_1,uint param_2)
+StreamerMemPageCounts::AddPages(StreamerMemPageCounts *this,StreamMemPool pool,uint pageCount)
 
 {
-  if (GPU < param_1) {
+  if (GPU < pool) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",0x30,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                        ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
   }
-  this->pages[param_1] = this->pages[param_1] + param_2;
+  this->pages[pool] = this->pages[pool] + pageCount;
   return;
 }
 
 
 // 141723D80  DecrementStreamerMemLoanPages  (stream/streamer_mem_loan.cpp:49)
 
-void __cdecl DecrementStreamerMemLoanPages(StreamerMemPageCounts *param_1)
+void __cdecl DecrementStreamerMemLoanPages(StreamerMemPageCounts *pages)
 
 {
   uint *puVar1;
@@ -64,10 +63,10 @@ void __cdecl DecrementStreamerMemLoanPages(StreamerMemPageCounts *param_1)
   ulonglong uVar5;
   
   uVar2 = 0;
-  puVar1 = param_1->pages;
+  puVar1 = pages->pages;
   uVar3 = uVar2;
   uVar5 = uVar2;
-  if (param_1 <= param_1 + 1) {
+  if (pages <= pages + 1) {
     do {
       uVar4 = (int)uVar5 + *puVar1;
       uVar5 = (ulonglong)uVar4;
@@ -92,7 +91,7 @@ void __cdecl DecrementStreamerMemLoanPages(StreamerMemPageCounts *param_1)
                              "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                              ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
         }
-        if (s_streamerMemLoanTracking.pages.pages[uVar3] < param_1->pages[uVar3]) {
+        if (s_streamerMemLoanTracking.pages.pages[uVar3] < pages->pages[uVar3]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",
                              0x3f,ASSERT_TYPE_ASSERT,
@@ -100,7 +99,7 @@ void __cdecl DecrementStreamerMemLoanPages(StreamerMemPageCounts *param_1)
                              "%s >= %s\n\t%u, %u");
         }
         puVar1 = s_streamerMemLoanTracking.pages.pages + uVar3;
-        *puVar1 = *puVar1 - param_1->pages[uVar3];
+        *puVar1 = *puVar1 - pages->pages[uVar3];
         uVar2 = uVar2 + 1;
       } while (uVar2 < 2);
       Sys_UnlockWrite(&s_streamerMemLoanTracking.lock);
@@ -113,23 +112,23 @@ void __cdecl DecrementStreamerMemLoanPages(StreamerMemPageCounts *param_1)
 // 1417247B0  RemovePages  (stream/streamer_mem_loan.h:61)
 
 void __thiscall
-StreamerMemPageCounts::RemovePages(StreamerMemPageCounts *this,StreamMemPool param_1,uint param_2)
+StreamerMemPageCounts::RemovePages(StreamerMemPageCounts *this,StreamMemPool pool,uint pageCount)
 
 {
-  if (GPU < param_1) {
+  if (GPU < pool) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",0x3e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                        ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
   }
-  if (this->pages[param_1] < param_2) {
+  if (this->pages[pool] < pageCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",0x3f,
                        ASSERT_TYPE_ASSERT,"( pages[static_cast<size_t>( pool )] ) >= ( pageCount )",
                        "%s >= %s\n\t%u, %u");
   }
-  this->pages[param_1] = this->pages[param_1] - param_2;
+  this->pages[pool] = this->pages[pool] - pageCount;
   return;
 }
 
@@ -179,13 +178,13 @@ StreamerMemPageCounts __cdecl StreamerMemLoan::GetTotalPagesForAllLoans(void)
 // 141723AE0  StreamerMemLoan  (stream/streamer_mem_loan.cpp:116)
 
 StreamerMemLoan * __thiscall
-StreamerMemLoan::StreamerMemLoan(StreamerMemLoan *this,StreamerMemLoan *param_1)
+StreamerMemLoan::StreamerMemLoan(StreamerMemLoan *this,StreamerMemLoan *other)
 
 {
   this->mUpdateID = 0;
   *(undefined8 *)(this->mPages).pages = 0;
   this->mCookie = 0xc0c0beef;
-  Move(this,param_1);
+  Move(this,other);
   return this;
 }
 
@@ -195,26 +194,26 @@ StreamerMemLoan::StreamerMemLoan(StreamerMemLoan *this,StreamerMemLoan *param_1)
 void __thiscall StreamerMemLoan::~StreamerMemLoan(StreamerMemLoan *this)
 
 {
-  StreamerMemPageCounts *pSVar1;
-  ulonglong uVar2;
-  StreamerMemPageCounts *pSVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  StreamerMemPageCounts *pages;
+  ulonglong uVar1;
+  StreamerMemPageCounts *pSVar2;
+  uint uVar3;
+  ulonglong uVar4;
   
-  pSVar1 = &this->mPages;
-  DecrementStreamerMemLoanPages(pSVar1);
-  uVar2 = 0;
-  pSVar3 = pSVar1;
-  uVar5 = uVar2;
-  if (pSVar1 <= &this->mCookie) {
+  pages = &this->mPages;
+  DecrementStreamerMemLoanPages(pages);
+  uVar1 = 0;
+  pSVar2 = pages;
+  uVar4 = uVar1;
+  if (pages <= &this->mCookie) {
     do {
-      uVar4 = (int)uVar5 + pSVar3->pages[0];
-      uVar5 = (ulonglong)uVar4;
-      pSVar3 = (StreamerMemPageCounts *)(pSVar3->pages + 1);
-      uVar2 = uVar2 + 1;
-    } while (uVar2 != 2);
-    if (uVar4 != 0) {
-      Stream_Alloc_ReturnPagesFromMemPaged(pSVar1,this->mUpdateID);
+      uVar3 = (int)uVar4 + pSVar2->pages[0];
+      uVar4 = (ulonglong)uVar3;
+      pSVar2 = (StreamerMemPageCounts *)(pSVar2->pages + 1);
+      uVar1 = uVar1 + 1;
+    } while (uVar1 != 2);
+    if (uVar3 != 0) {
+      Stream_Alloc_ReturnPagesFromMemPaged(pages,this->mUpdateID);
     }
   }
   return;
@@ -224,43 +223,43 @@ void __thiscall StreamerMemLoan::~StreamerMemLoan(StreamerMemLoan *this)
 // 141723BB0  operator=  (stream/streamer_mem_loan.cpp:132)
 
 StreamerMemLoan * __thiscall
-StreamerMemLoan::operator=(StreamerMemLoan *this,StreamerMemLoan *param_1)
+StreamerMemLoan::operator=(StreamerMemLoan *this,StreamerMemLoan *other)
 
 {
+  StreamerMemPageCounts *pages;
   StreamerMemPageCounts *pSVar1;
-  StreamerMemPageCounts *pSVar2;
-  ulonglong uVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  ulonglong uVar2;
+  uint uVar3;
+  ulonglong uVar4;
   
   if (this->mCookie != 0xc0c0beef) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.cpp",0x85,
                        ASSERT_TYPE_ASSERT,"(mCookie == 0xC0C0BEEF)","%s");
   }
-  if (param_1->mCookie != 0xc0c0beef) {
+  if (other->mCookie != 0xc0c0beef) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.cpp",0x86,
                        ASSERT_TYPE_ASSERT,"(other.mCookie == 0xC0C0BEEF)","%s");
   }
-  if (param_1 != this) {
-    pSVar1 = &this->mPages;
-    DecrementStreamerMemLoanPages(pSVar1);
-    uVar3 = 0;
-    pSVar2 = pSVar1;
-    uVar5 = uVar3;
-    if (pSVar1 <= &this->mCookie) {
+  if (other != this) {
+    pages = &this->mPages;
+    DecrementStreamerMemLoanPages(pages);
+    uVar2 = 0;
+    pSVar1 = pages;
+    uVar4 = uVar2;
+    if (pages <= &this->mCookie) {
       do {
-        uVar4 = (int)uVar5 + pSVar2->pages[0];
-        uVar5 = (ulonglong)uVar4;
-        pSVar2 = (StreamerMemPageCounts *)(pSVar2->pages + 1);
-        uVar3 = uVar3 + 1;
-      } while (uVar3 != 2);
-      if (uVar4 != 0) {
-        Stream_Alloc_ReturnPagesFromMemPaged(pSVar1,this->mUpdateID);
+        uVar3 = (int)uVar4 + pSVar1->pages[0];
+        uVar4 = (ulonglong)uVar3;
+        pSVar1 = (StreamerMemPageCounts *)(pSVar1->pages + 1);
+        uVar2 = uVar2 + 1;
+      } while (uVar2 != 2);
+      if (uVar3 != 0) {
+        Stream_Alloc_ReturnPagesFromMemPaged(pages,this->mUpdateID);
       }
     }
-    Move(this,param_1);
+    Move(this,other);
   }
   return this;
 }
@@ -268,7 +267,7 @@ StreamerMemLoan::operator=(StreamerMemLoan *this,StreamerMemLoan *param_1)
 
 // 141724150  GiveLoan  (stream/streamer_mem_loan.cpp:150)
 
-void __thiscall StreamerMemLoan::GiveLoan(StreamerMemLoan *this,StreamerMemLoan *param_1)
+void __thiscall StreamerMemLoan::GiveLoan(StreamerMemLoan *this,StreamerMemLoan *subLoan)
 
 {
   uint *puVar1;
@@ -280,23 +279,23 @@ void __thiscall StreamerMemLoan::GiveLoan(StreamerMemLoan *this,StreamerMemLoan 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"(mCookie == 0xC0C0BEEF)","%s");
   }
-  if (param_1->mCookie != 0xc0c0beef) {
+  if (subLoan->mCookie != 0xc0c0beef) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.cpp",0x98,
                        ASSERT_TYPE_ASSERT,"(subLoan.mCookie == 0xC0C0BEEF)","%s");
   }
-  uVar2 = TotalPages(param_1);
+  uVar2 = TotalPages(subLoan);
   if (uVar2 != 0) {
-    (this->mPages).pages[0] = (this->mPages).pages[0] + (param_1->mPages).pages[0];
+    (this->mPages).pages[0] = (this->mPages).pages[0] + (subLoan->mPages).pages[0];
     puVar1 = (this->mPages).pages + 1;
-    *puVar1 = *puVar1 + (param_1->mPages).pages[1];
-    *(undefined8 *)(param_1->mPages).pages = 0;
-    SVar3 = param_1->mUpdateID;
-    if (param_1->mUpdateID < this->mUpdateID) {
+    *puVar1 = *puVar1 + (subLoan->mPages).pages[1];
+    *(undefined8 *)(subLoan->mPages).pages = 0;
+    SVar3 = subLoan->mUpdateID;
+    if (subLoan->mUpdateID < this->mUpdateID) {
       SVar3 = this->mUpdateID;
     }
     this->mUpdateID = SVar3;
-    param_1->mUpdateID = 0;
+    subLoan->mUpdateID = 0;
   }
   return;
 }
@@ -309,7 +308,8 @@ void __thiscall StreamerMemLoan::GiveLoan(StreamerMemLoan *this,StreamerMemLoan 
 
 bool __thiscall
 StreamerMemLoan::TryResizeInternal
-          (StreamerMemLoan *this,StreamMemPool param_1,ulong64 param_2,bool param_3)
+          (StreamerMemLoan *this,StreamMemPool poolPreference,ulong64 size,bool backendFlushPossible
+          )
 
 {
   uint uVar1;
@@ -319,8 +319,8 @@ StreamerMemLoan::TryResizeInternal
   ulonglong uVar5;
   ulonglong uVar6;
   ulonglong uVar7;
-  StreamMemPool SVar8;
-  ulonglong uVar9;
+  StreamMemPool pool;
+  ulonglong uVar8;
   undefined1 auStackY_b8 [32];
   StreamerMemPageCounts local_68;
   StreamerMemPageCounts local_60;
@@ -333,11 +333,11 @@ StreamerMemLoan::TryResizeInternal
                        ASSERT_TYPE_ASSERT,"(mCookie == 0xC0C0BEEF)","%s");
   }
   uVar5 = 0;
-  if (param_2 == 0) {
+  if (size == 0) {
     uVar2 = 0;
   }
   else {
-    uVar2 = (uint)(param_2 + 0xffff >> 0x10);
+    uVar2 = (uint)(size + 0xffff >> 0x10);
   }
   uVar1 = TotalPages(this);
   uVar1 = uVar1 - uVar2;
@@ -350,14 +350,15 @@ StreamerMemLoan::TryResizeInternal
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.cpp",
                            0x58,ASSERT_TYPE_ASSERT,"(pageCount > 0)","%s");
       }
-      Stream_Alloc_RequestPagesForMemPaged(param_1,-uVar1,param_3,&this->mUpdateID,&local_68);
+      Stream_Alloc_RequestPagesForMemPaged
+                (poolPreference,-uVar1,backendFlushPossible,&this->mUpdateID,&local_68);
       (this->mPages).pages[0] = (this->mPages).pages[0] + local_68.pages[0];
       puVar4 = (this->mPages).pages + 1;
       *puVar4 = *puVar4 + local_68.pages[1];
       puVar4 = local_68.pages;
-      uVar9 = 2;
+      uVar8 = 2;
       if (&local_60 < &local_68) {
-        uVar9 = uVar5;
+        uVar8 = uVar5;
       }
       uVar6 = uVar5;
       uVar7 = uVar5;
@@ -367,7 +368,7 @@ StreamerMemLoan::TryResizeInternal
           uVar7 = (ulonglong)uVar1;
           puVar4 = puVar4 + 1;
           uVar6 = uVar6 + 1;
-        } while (uVar6 != uVar9);
+        } while (uVar6 != uVar8);
         if (uVar1 != 0) {
           Sys_LockWrite(&s_streamerMemLoanTracking.lock);
           do {
@@ -395,40 +396,40 @@ StreamerMemLoan::TryResizeInternal
       uVar1 = TotalPages(this);
       return uVar1 == uVar2;
     }
-    uVar9 = uVar5;
+    uVar8 = uVar5;
     do {
-      SVar8 = (StreamMemPool)uVar9;
-      if ((SVar8 != param_1) &&
-         (uVar2 = StreamerMemPageCounts::PagesForPool(&this->mPages,SVar8), uVar2 != 0)) {
-        uVar3 = StreamerMemPageCounts::PagesForPool(&this->mPages,SVar8);
+      pool = (StreamMemPool)uVar8;
+      if ((pool != poolPreference) &&
+         (uVar2 = StreamerMemPageCounts::PagesForPool(&this->mPages,pool), uVar2 != 0)) {
+        uVar3 = StreamerMemPageCounts::PagesForPool(&this->mPages,pool);
         uVar2 = uVar1;
         if (uVar3 < uVar1) {
           uVar2 = uVar3;
         }
-        RemovePagesInternal(this,SVar8,uVar2);
+        RemovePagesInternal(this,pool,uVar2);
         uVar1 = uVar1 - uVar2;
-        if (GPU < SVar8) {
+        if (GPU < pool) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",
                              0x30,ASSERT_TYPE_ASSERT,
                              "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                              ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
         }
-        local_68.pages[uVar9 & 0xffffffff] = local_68.pages[uVar9 & 0xffffffff] + uVar2;
+        local_68.pages[uVar8 & 0xffffffff] = local_68.pages[uVar8 & 0xffffffff] + uVar2;
         if (uVar1 == 0) goto LAB_14172542b;
       }
-      uVar9 = uVar9 + 1;
-    } while (uVar9 < 2);
+      uVar8 = uVar8 + 1;
+    } while (uVar8 < 2);
     if (uVar1 != 0) {
-      if (GPU < param_1) {
+      if (GPU < poolPreference) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",0x20,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                            ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
       }
-      if ((this->mPages).pages[param_1] < uVar1) {
-        if (param_1 < COUNT) {
+      if ((this->mPages).pages[poolPreference] < uVar1) {
+        if (poolPreference < COUNT) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.cpp",
                              200,ASSERT_TYPE_ASSERT,
@@ -442,23 +443,23 @@ StreamerMemLoan::TryResizeInternal
                            ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
       }
       Sys_LockWrite(&s_streamerMemLoanTracking.lock);
-      StreamerMemPageCounts::RemovePages(&s_streamerMemLoanTracking.pages,param_1,uVar1);
+      StreamerMemPageCounts::RemovePages(&s_streamerMemLoanTracking.pages,poolPreference,uVar1);
       Sys_UnlockWrite(&s_streamerMemLoanTracking.lock);
-      StreamerMemPageCounts::RemovePages(&this->mPages,param_1,uVar1);
-      if (GPU < param_1) {
+      StreamerMemPageCounts::RemovePages(&this->mPages,poolPreference,uVar1);
+      if (GPU < poolPreference) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",0x30,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                            ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
       }
-      local_68.pages[param_1] = local_68.pages[param_1] + uVar1;
+      local_68.pages[poolPreference] = local_68.pages[poolPreference] + uVar1;
     }
 LAB_14172542b:
     puVar4 = local_68.pages;
-    uVar9 = 2;
+    uVar8 = 2;
     if (&local_60 < &local_68) {
-      uVar9 = uVar5;
+      uVar8 = uVar5;
     }
     uVar6 = uVar5;
     if (&local_68 <= &local_60) {
@@ -467,7 +468,7 @@ LAB_14172542b:
         uVar6 = (ulonglong)uVar2;
         uVar5 = uVar5 + 1;
         puVar4 = puVar4 + 1;
-      } while (uVar5 != uVar9);
+      } while (uVar5 != uVar8);
       if (uVar2 != 0) {
         Stream_Alloc_ReturnPagesFromMemPaged(&local_68,this->mUpdateID);
       }
@@ -481,7 +482,8 @@ LAB_14172542b:
 
 bool __thiscall
 StreamerMemLoan::TryGrowInternal
-          (StreamerMemLoan *this,StreamMemPool param_1,ulong64 param_2,bool param_3)
+          (StreamerMemLoan *this,StreamMemPool poolPreference,ulong64 size,bool backendFlushPossible
+          )
 
 {
   bool bVar1;
@@ -498,8 +500,8 @@ StreamerMemLoan::TryGrowInternal
                        ASSERT_TYPE_ASSERT,"(mCookie == 0xC0C0BEEF)","%s");
   }
   uVar2 = TotalPages(this);
-  if ((ulonglong)uVar2 << 0x10 < param_2) {
-    bVar1 = TryResizeInternal(this,param_1,param_2,param_3);
+  if ((ulonglong)uVar2 << 0x10 < size) {
+    bVar1 = TryResizeInternal(this,poolPreference,size,backendFlushPossible);
   }
   else {
     bVar1 = true;
@@ -511,12 +513,12 @@ StreamerMemLoan::TryGrowInternal
 // 1417251A0  TryResize  (stream/streamer_mem_loan.cpp:239)
 
 bool __thiscall
-StreamerMemLoan::TryResize(StreamerMemLoan *this,StreamMemPool param_1,ulong64 param_2)
+StreamerMemLoan::TryResize(StreamerMemLoan *this,StreamMemPool poolPreference,ulong64 size)
 
 {
   bool bVar1;
   
-  bVar1 = TryResizeInternal(this,param_1,param_2,false);
+  bVar1 = TryResizeInternal(this,poolPreference,size,false);
   return bVar1;
 }
 
@@ -524,12 +526,12 @@ StreamerMemLoan::TryResize(StreamerMemLoan *this,StreamMemPool param_1,ulong64 p
 // 141725080  TryGrow  (stream/streamer_mem_loan.cpp:245)
 
 bool __thiscall
-StreamerMemLoan::TryGrow(StreamerMemLoan *this,StreamMemPool param_1,ulong64 param_2)
+StreamerMemLoan::TryGrow(StreamerMemLoan *this,StreamMemPool poolPreference,ulong64 size)
 
 {
   bool bVar1;
   
-  bVar1 = TryGrowInternal(this,param_1,param_2,false);
+  bVar1 = TryGrowInternal(this,poolPreference,size,false);
   return bVar1;
 }
 
@@ -619,7 +621,7 @@ uint __thiscall StreamerMemLoan::TotalPages(StreamerMemLoan *this)
 
 // 1417245E0  PagesForPool  (stream/streamer_mem_loan.cpp:282)
 
-uint __thiscall StreamerMemLoan::PagesForPool(StreamerMemLoan *this,StreamMemPool param_1)
+uint __thiscall StreamerMemLoan::PagesForPool(StreamerMemLoan *this,StreamMemPool pool)
 
 {
   if (this->mCookie != 0xc0c0beef) {
@@ -627,14 +629,14 @@ uint __thiscall StreamerMemLoan::PagesForPool(StreamerMemLoan *this,StreamMemPoo
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.cpp",0x11b,
                        ASSERT_TYPE_ASSERT,"(mCookie == 0xC0C0BEEF)","%s");
   }
-  if (GPU < param_1) {
+  if (GPU < pool) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",0x20,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                        ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
   }
-  return (this->mPages).pages[param_1];
+  return (this->mPages).pages[pool];
 }
 
 
@@ -660,18 +662,18 @@ bool __thiscall StreamerMemLoan::Ready(StreamerMemLoan *this)
 
 // 141724550  Move  (stream/streamer_mem_loan.cpp:299)
 
-void __thiscall StreamerMemLoan::Move(StreamerMemLoan *this,StreamerMemLoan *param_1)
+void __thiscall StreamerMemLoan::Move(StreamerMemLoan *this,StreamerMemLoan *other)
 
 {
-  if (this == param_1) {
+  if (this == other) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.cpp",300,
                        ASSERT_TYPE_ASSERT,"(this != &other)","%s");
   }
-  *(undefined8 *)(this->mPages).pages = *(undefined8 *)(param_1->mPages).pages;
-  this->mUpdateID = param_1->mUpdateID;
-  *(undefined8 *)(param_1->mPages).pages = 0;
-  param_1->mUpdateID = 0;
+  *(undefined8 *)(this->mPages).pages = *(undefined8 *)(other->mPages).pages;
+  this->mUpdateID = other->mUpdateID;
+  *(undefined8 *)(other->mPages).pages = 0;
+  other->mUpdateID = 0;
   return;
 }
 
@@ -679,12 +681,12 @@ void __thiscall StreamerMemLoan::Move(StreamerMemLoan *this,StreamerMemLoan *par
 // 141724500  MakeReady  (stream/streamer_mem_loan.cpp:310)
 
 bool __thiscall
-StreamerMemLoan::MakeReady(StreamerMemLoan *this,StreamMemPool param_1,ulong64 param_2)
+StreamerMemLoan::MakeReady(StreamerMemLoan *this,StreamMemPool poolPreference,ulong64 size)
 
 {
   bool bVar1;
   
-  bVar1 = TryGrowInternal(this,param_1,param_2,true);
+  bVar1 = TryGrowInternal(this,poolPreference,size,true);
   if (bVar1) {
     bVar1 = Ready(this);
     if (!bVar1) {
@@ -700,7 +702,8 @@ StreamerMemLoan::MakeReady(StreamerMemLoan *this,StreamMemPool param_1,ulong64 p
 
 void __thiscall
 StreamerMemLoan::TakePages
-          (StreamerMemLoan *this,StreamMemPool param_1,uint param_2,StreamerMemPageCounts *param_3)
+          (StreamerMemLoan *this,StreamMemPool poolPreference,uint pageCount,
+          StreamerMemPageCounts *pagesTaken)
 
 {
   StreamerMemPageCounts *this_00;
@@ -710,9 +713,9 @@ StreamerMemLoan::TakePages
   StreamerMemPageCounts *pSVar4;
   ulonglong uVar5;
   ulonglong uVar6;
-  StreamMemPool SVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  StreamMemPool pool;
+  uint uVar7;
+  ulonglong uVar8;
   
   if (this->mCookie != 0xc0c0beef) {
                     /* WARNING: Subroutine does not return */
@@ -733,39 +736,39 @@ StreamerMemLoan::TakePages
   this_00 = &this->mPages;
   pSVar4 = this_00;
   uVar5 = uVar6;
-  uVar9 = uVar6;
+  uVar8 = uVar6;
   uVar1 = uVar6;
   if (this_00 <= &this->mCookie) {
     do {
-      uVar9 = (ulonglong)((int)uVar9 + pSVar4->pages[0]);
+      uVar8 = (ulonglong)((int)uVar8 + pSVar4->pages[0]);
       pSVar4 = (StreamerMemPageCounts *)(pSVar4->pages + 1);
       uVar5 = uVar5 + 1;
       uVar1 = 2;
     } while (uVar5 != 2);
   }
-  if (param_2 <= (uint)uVar9) {
-    if (GPU < param_1) {
+  if (pageCount <= (uint)uVar8) {
+    if (GPU < poolPreference) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",0x20,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                          ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
     }
-    if (this_00->pages[param_1] != 0) {
-      uVar3 = StreamerMemPageCounts::PagesForPool(this_00,param_1);
-      uVar8 = param_2;
-      if (uVar3 < param_2) {
-        uVar8 = uVar3;
+    if (this_00->pages[poolPreference] != 0) {
+      uVar3 = StreamerMemPageCounts::PagesForPool(this_00,poolPreference);
+      uVar7 = pageCount;
+      if (uVar3 < pageCount) {
+        uVar7 = uVar3;
       }
-      RemovePagesInternal(this,param_1,uVar8);
-      param_2 = param_2 - uVar8;
-      StreamerMemPageCounts::AddPages(param_3,param_1,uVar8);
+      RemovePagesInternal(this,poolPreference,uVar7);
+      pageCount = pageCount - uVar7;
+      StreamerMemPageCounts::AddPages(pagesTaken,poolPreference,uVar7);
     }
-    if (param_2 != 0) {
+    if (pageCount != 0) {
       do {
-        SVar7 = (StreamMemPool)uVar6;
-        if (SVar7 != param_1) {
-          if (GPU < SVar7) {
+        pool = (StreamMemPool)uVar6;
+        if (pool != poolPreference) {
+          if (GPU < pool) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",
                                0x20,ASSERT_TYPE_ASSERT,
@@ -773,20 +776,20 @@ StreamerMemLoan::TakePages
                                ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
           }
           if (this_00->pages[uVar6 & 0xffffffff] != 0) {
-            uVar3 = StreamerMemPageCounts::PagesForPool(this_00,SVar7);
-            uVar8 = param_2;
-            if (uVar3 < param_2) {
-              uVar8 = uVar3;
+            uVar3 = StreamerMemPageCounts::PagesForPool(this_00,pool);
+            uVar7 = pageCount;
+            if (uVar3 < pageCount) {
+              uVar7 = uVar3;
             }
-            if (uVar8 != 0) {
+            if (uVar7 != 0) {
               Sys_LockWrite(&s_streamerMemLoanTracking.lock);
-              StreamerMemPageCounts::RemovePages(&s_streamerMemLoanTracking.pages,SVar7,uVar8);
+              StreamerMemPageCounts::RemovePages(&s_streamerMemLoanTracking.pages,pool,uVar7);
               Sys_UnlockWrite(&s_streamerMemLoanTracking.lock);
             }
-            StreamerMemPageCounts::RemovePages(this_00,SVar7,uVar8);
-            StreamerMemPageCounts::AddPages(param_3,SVar7,uVar8);
-            param_2 = param_2 - uVar8;
-            if (param_2 == 0) {
+            StreamerMemPageCounts::RemovePages(this_00,pool,uVar7);
+            StreamerMemPageCounts::AddPages(pagesTaken,pool,uVar7);
+            pageCount = pageCount - uVar7;
+            if (pageCount == 0) {
               return;
             }
           }
@@ -814,7 +817,8 @@ StreamerMemLoan::TakePages
 
 // 1417249A0  TakeAllPages  (stream/streamer_mem_loan.cpp:377)
 
-void __thiscall StreamerMemLoan::TakeAllPages(StreamerMemLoan *this,StreamerMemPageCounts *param_1)
+void __thiscall
+StreamerMemLoan::TakeAllPages(StreamerMemLoan *this,StreamerMemPageCounts *pagesTaken)
 
 {
   bool bVar1;
@@ -833,8 +837,8 @@ void __thiscall StreamerMemLoan::TakeAllPages(StreamerMemLoan *this,StreamerMemP
     }
   }
   DecrementStreamerMemLoanPages(&this->mPages);
-  param_1->pages[0] = param_1->pages[0] + (this->mPages).pages[0];
-  param_1->pages[1] = param_1->pages[1] + (this->mPages).pages[1];
+  pagesTaken->pages[0] = pagesTaken->pages[0] + (this->mPages).pages[0];
+  pagesTaken->pages[1] = pagesTaken->pages[1] + (this->mPages).pages[1];
   *(undefined8 *)(this->mPages).pages = 0;
   return;
 }
@@ -843,46 +847,46 @@ void __thiscall StreamerMemLoan::TakeAllPages(StreamerMemLoan *this,StreamerMemP
 // 1417248A0  RemovePagesInternal  (stream/streamer_mem_loan.cpp:390)
 
 void __thiscall
-StreamerMemLoan::RemovePagesInternal(StreamerMemLoan *this,StreamMemPool param_1,uint param_2)
+StreamerMemLoan::RemovePagesInternal(StreamerMemLoan *this,StreamMemPool pool,uint pageCount)
 
 {
-  if (param_2 != 0) {
+  if (pageCount != 0) {
     Sys_LockWrite(&s_streamerMemLoanTracking.lock);
-    StreamerMemPageCounts::RemovePages(&s_streamerMemLoanTracking.pages,param_1,param_2);
+    StreamerMemPageCounts::RemovePages(&s_streamerMemLoanTracking.pages,pool,pageCount);
     Sys_UnlockWrite(&s_streamerMemLoanTracking.lock);
   }
-  StreamerMemPageCounts::RemovePages(&this->mPages,param_1,param_2);
+  StreamerMemPageCounts::RemovePages(&this->mPages,pool,pageCount);
   return;
 }
 
 
 // 1417243F0  GivePages  (stream/streamer_mem_loan.cpp:400)
 
-void __thiscall StreamerMemLoan::GivePages(StreamerMemLoan *this,StreamMemPool param_1,uint param_2)
+void __thiscall StreamerMemLoan::GivePages(StreamerMemLoan *this,StreamMemPool pool,uint pageCount)
 
 {
   uint *puVar1;
   
-  if (GPU < param_1) {
+  if (GPU < pool) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",0x30,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                        ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
   }
-  puVar1 = (this->mPages).pages + param_1;
-  *puVar1 = *puVar1 + param_2;
-  if (param_2 != 0) {
+  puVar1 = (this->mPages).pages + pool;
+  *puVar1 = *puVar1 + pageCount;
+  if (pageCount != 0) {
     Sys_LockWrite(&s_streamerMemLoanTracking.lock);
-    if (GPU < param_1) {
+    if (GPU < pool) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\streamer_mem_loan.h",0x30,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( pool ) < (unsigned)( ( sizeof( *array_counter( pages ) ) + 0 ) )"
                          ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
     }
-    puVar1 = s_streamerMemLoanTracking.pages.pages + param_1;
-    *puVar1 = *puVar1 + param_2;
+    puVar1 = s_streamerMemLoanTracking.pages.pages + pool;
+    *puVar1 = *puVar1 + pageCount;
     Sys_UnlockWrite(&s_streamerMemLoanTracking.lock);
   }
   return;
@@ -891,7 +895,7 @@ void __thiscall StreamerMemLoan::GivePages(StreamerMemLoan *this,StreamMemPool p
 
 // 141724260  GivePages  (stream/streamer_mem_loan.cpp:410)
 
-void __thiscall StreamerMemLoan::GivePages(StreamerMemLoan *this,StreamerMemPageCounts *param_1)
+void __thiscall StreamerMemLoan::GivePages(StreamerMemLoan *this,StreamerMemPageCounts *pages)
 
 {
   uint *puVar1;
@@ -901,13 +905,13 @@ void __thiscall StreamerMemLoan::GivePages(StreamerMemLoan *this,StreamerMemPage
   ulonglong uVar5;
   
   uVar2 = 0;
-  (this->mPages).pages[0] = (this->mPages).pages[0] + param_1->pages[0];
+  (this->mPages).pages[0] = (this->mPages).pages[0] + pages->pages[0];
   puVar1 = (this->mPages).pages + 1;
-  *puVar1 = *puVar1 + param_1->pages[1];
-  puVar1 = param_1->pages;
+  *puVar1 = *puVar1 + pages->pages[1];
+  puVar1 = pages->pages;
   uVar3 = uVar2;
   uVar5 = uVar2;
-  if (param_1 <= param_1 + 1) {
+  if (pages <= pages + 1) {
     do {
       uVar4 = (int)uVar5 + *puVar1;
       uVar3 = uVar3 + 1;
@@ -932,7 +936,7 @@ void __thiscall StreamerMemLoan::GivePages(StreamerMemLoan *this,StreamerMemPage
                              ,"pool doesn\'t index ARRAY_COUNT( pages )\n\t%i not in [0, %i)");
         }
         puVar1 = s_streamerMemLoanTracking.pages.pages + (uVar2 & 0xffffffff);
-        *puVar1 = *puVar1 + param_1->pages[uVar2 & 0xffffffff];
+        *puVar1 = *puVar1 + pages->pages[uVar2 & 0xffffffff];
         uVar2 = uVar2 + 1;
       } while (uVar2 < 2);
       Sys_UnlockWrite(&s_streamerMemLoanTracking.lock);

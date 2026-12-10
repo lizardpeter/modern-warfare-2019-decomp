@@ -32,42 +32,42 @@
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_ScriptStringCustom(scr_string_t *param_1)
+void __cdecl Load_ScriptStringCustom(scr_string_t *var)
 
 {
   char *pcVar1;
   
-  if (param_1 == (scr_string_t *)0x0) {
+  if (var == (scr_string_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stringtable_load.cpp",10,
                        ASSERT_TYPE_ASSERT,"(var)","%s");
   }
-  if ((uint)(varXAssetList->stringList).count <= *param_1) {
+  if ((uint)(varXAssetList->stringList).count <= *var) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stringtable_load.cpp",0xd
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( deref ) < (unsigned)( varXAssetList->stringList.count )",
                        "deref doesn\'t index varXAssetList->stringList.count\n\t%i not in [0, %i)");
   }
-  pcVar1 = (varXAssetList->stringList).strings[(int)*param_1];
+  pcVar1 = (varXAssetList->stringList).strings[(int)*var];
   if ((char *)((ulonglong)pcVar1 & 0xffffffff) != pcVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_stringtable_load.h",0x16,
                        ASSERT_TYPE_SANITY,"( ( stringValue & SCRIPTSTRING_MASK ) == stringValue )",
                        "%s");
   }
-  *param_1 = (scr_string_t)pcVar1;
+  *var = (scr_string_t)pcVar1;
   return;
 }
 
 
 // 1411B5410  Mark_ScriptStringCustom  (database/db_stringtable_load.cpp:22)
 
-void __cdecl Mark_ScriptStringCustom(scr_string_t *param_1)
+void __cdecl Mark_ScriptStringCustom(scr_string_t *var)
 
 {
-  if (*param_1 != 0) {
-    SL_AddUser(*param_1,4);
+  if (*var != 0) {
+    SL_AddUser(*var,4);
     return;
   }
   return;

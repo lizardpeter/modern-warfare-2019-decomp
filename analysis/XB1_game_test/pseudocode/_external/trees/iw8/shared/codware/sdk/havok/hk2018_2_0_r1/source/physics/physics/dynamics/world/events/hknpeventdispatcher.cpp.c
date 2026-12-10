@@ -4,7 +4,7 @@
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpEventDispatcher::exec(hknpEventDispatcher *this,hkCommand *param_1)
+void __thiscall hknpEventDispatcher::exec(hknpEventDispatcher *this,hkCommand *command)
 
 {
   uint uVar2;
@@ -28,17 +28,17 @@ void __thiscall hknpEventDispatcher::exec(hknpEventDispatcher *this,hkCommand *p
     lVar3 = *(longlong *)&this->m_entryPool;
     do {
       uVar5 = (ulonglong)uVar1;
-      if (param_1->m_secondaryType == *(ushort *)(lVar3 + 2 + uVar5 * 0x10)) {
+      if (command->m_secondaryType == *(ushort *)(lVar3 + 2 + uVar5 * 0x10)) {
         hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>::fire
                   ((hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&> *)
-                   (lVar3 + uVar5 * 0x10 + 8),&local_48,(hknpEvent *)param_1);
+                   (lVar3 + uVar5 * 0x10 + 8),&local_48,(hknpEvent *)command);
         lVar3 = *(longlong *)&this->m_entryPool;
       }
       uVar1 = *(ushort *)(lVar3 + uVar5 * 0x10);
     } while (uVar1 != 0xffff);
   }
-  if (param_1->m_secondaryType < 0xc) {
-    puVar7 = &param_1[1].m_filterBits;
+  if (command->m_secondaryType < 0xc) {
+    puVar7 = &command[1].m_filterBits;
     uVar5 = uVar6;
     do {
       uVar2 = *(uint *)puVar7 & 0xffffff;
@@ -51,10 +51,10 @@ void __thiscall hknpEventDispatcher::exec(hknpEventDispatcher *this,hkCommand *p
         lVar3 = *(longlong *)&this->m_entryPool;
         do {
           uVar5 = (ulonglong)uVar1;
-          if (param_1->m_secondaryType == *(ushort *)(lVar3 + 2 + uVar5 * 0x10)) {
+          if (command->m_secondaryType == *(ushort *)(lVar3 + 2 + uVar5 * 0x10)) {
             hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>::fire
                       ((hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&> *)
-                       (lVar3 + uVar5 * 0x10 + 8),&local_48,(hknpEvent *)param_1);
+                       (lVar3 + uVar5 * 0x10 + 8),&local_48,(hknpEvent *)command);
             lVar3 = *(longlong *)&this->m_entryPool;
           }
           uVar1 = *(ushort *)(lVar3 + uVar5 * 0x10);
@@ -64,9 +64,9 @@ void __thiscall hknpEventDispatcher::exec(hknpEventDispatcher *this,hkCommand *p
       puVar7 = puVar7 + 4;
     } while ((int)(uVar4 + 1) < 2);
   }
-  else if (((ushort)(param_1->m_secondaryType - 0xd) < 0xc) &&
-          (uVar2._0_1_ = param_1[1].m_filterBits, uVar2._1_1_ = param_1[1].m_primaryType,
-          uVar2._2_2_ = param_1[1].m_secondaryType,
+  else if (((ushort)(command->m_secondaryType - 0xd) < 0xc) &&
+          (uVar2._0_1_ = command[1].m_filterBits, uVar2._1_1_ = command[1].m_primaryType,
+          uVar2._2_2_ = command[1].m_secondaryType,
           (uVar2 & 0xffffff) < *(uint *)&(this->m_bodyToEntryMap).field_0x8)) {
     local_48.m_bodiesAreReversed = 0;
     uVar1 = *(ushort *)(*(longlong *)&this->m_bodyToEntryMap + (ulonglong)(uVar2 & 0xffffff) * 2);
@@ -74,10 +74,10 @@ void __thiscall hknpEventDispatcher::exec(hknpEventDispatcher *this,hkCommand *p
       lVar3 = *(longlong *)&this->m_entryPool;
       do {
         uVar5 = (ulonglong)uVar1;
-        if (param_1->m_secondaryType == *(ushort *)(lVar3 + 2 + uVar5 * 0x10)) {
+        if (command->m_secondaryType == *(ushort *)(lVar3 + 2 + uVar5 * 0x10)) {
           hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>::fire
                     ((hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&> *)
-                     (lVar3 + uVar5 * 0x10 + 8),&local_48,(hknpEvent *)param_1);
+                     (lVar3 + uVar5 * 0x10 + 8),&local_48,(hknpEvent *)command);
           lVar3 = *(longlong *)&this->m_entryPool;
         }
         uVar1 = *(ushort *)(lVar3 + uVar5 * 0x10);
@@ -104,7 +104,7 @@ void __thiscall hknpEventDispatcher::exec(hknpEventDispatcher *this,hkCommand *p
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hknpEventDispatcher * __thiscall
-hknpEventDispatcher::hknpEventDispatcher(hknpEventDispatcher *this,hknpWorld *param_1)
+hknpEventDispatcher::hknpEventDispatcher(hknpEventDispatcher *this,hknpWorld *world)
 
 {
   int iVar1;
@@ -114,7 +114,7 @@ hknpEventDispatcher::hknpEventDispatcher(hknpEventDispatcher *this,hknpWorld *pa
   longlong lVar5;
   int iVar6;
   undefined2 *puVar7;
-  uint uVar8;
+  uint numElem;
   
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
@@ -128,7 +128,7 @@ hknpEventDispatcher::hknpEventDispatcher(hknpEventDispatcher *this,hknpWorld *pa
   *(undefined8 *)&this->m_dirtyFirstEntryIndices = 0;
   *(undefined4 *)&(this->m_dirtyFirstEntryIndices).field_0x8 = 0;
   *(undefined4 *)&(this->m_dirtyFirstEntryIndices).field_0xc = 0x80000000;
-  this->m_world = param_1;
+  this->m_world = world;
   this->m_solverData = (hknpSolverData *)0x0;
   this->m_simulationThreadContext = (hknpSimulationThreadContext *)0x0;
   this->m_commandWriter = (Writer *)0x0;
@@ -154,11 +154,11 @@ hknpEventDispatcher::hknpEventDispatcher(hknpEventDispatcher *this,hknpWorld *pa
     if (0x3ffffffe < uVar4) {
       uVar4 = 0x3ffffffe;
     }
-    uVar8 = uVar2;
+    numElem = uVar2;
     if ((int)uVar2 < (int)uVar4) {
-      uVar8 = uVar4;
+      numElem = uVar4;
     }
-    hkArrayUtil::_reserve(phVar3,&this->m_bodyToEntryMap,uVar8,2);
+    hkArrayUtil::_reserve(phVar3,&this->m_bodyToEntryMap,numElem,2);
   }
   iVar1 = *(int *)&(this->m_bodyToEntryMap).field_0x8;
   iVar6 = uVar2 - iVar1;
@@ -180,61 +180,61 @@ hknpEventDispatcher::hknpEventDispatcher(hknpEventDispatcher *this,hknpWorld *pa
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-Entry * __thiscall hknpEventDispatcher::allocateEntry(hknpEventDispatcher *this,hknpBodyId param_1)
+Entry * __thiscall hknpEventDispatcher::allocateEntry(hknpEventDispatcher *this,hknpBodyId id)
 
 {
   uint uVar1;
-  hkMemoryAllocator *phVar2;
+  hkMemoryAllocator *mem;
+  longlong lVar2;
   longlong lVar3;
-  longlong lVar4;
-  ushort uVar5;
-  uint uVar6;
-  int iVar7;
-  Entry *pEVar8;
-  longlong lVar9;
+  ushort uVar4;
+  uint numElem;
+  int iVar5;
+  Entry *pEVar6;
+  longlong lVar7;
   
-  uVar5 = this->m_firstFreeElement;
-  if (uVar5 == 0xffff) {
-    uVar5 = *(ushort *)&(this->m_entryPool).field_0x8;
-    phVar2 = hkMemHeapAllocator();
-    iVar7 = *(int *)&(this->m_entryPool).field_0x8;
-    lVar9 = (longlong)iVar7;
+  uVar4 = this->m_firstFreeElement;
+  if (uVar4 == 0xffff) {
+    uVar4 = *(ushort *)&(this->m_entryPool).field_0x8;
+    mem = hkMemHeapAllocator();
+    iVar5 = *(int *)&(this->m_entryPool).field_0x8;
+    lVar7 = (longlong)iVar5;
     uVar1 = *(uint *)&(this->m_entryPool).field_0xc & 0x3fffffff;
-    uVar6 = iVar7 + 1;
-    if ((int)uVar1 < (int)uVar6) {
+    numElem = iVar5 + 1;
+    if ((int)uVar1 < (int)numElem) {
       uVar1 = uVar1 * 2;
       if (0x3ffffffe < uVar1) {
         uVar1 = 0x3ffffffe;
       }
-      if ((int)uVar6 < (int)uVar1) {
-        uVar6 = uVar1;
+      if ((int)numElem < (int)uVar1) {
+        numElem = uVar1;
       }
-      hkArrayUtil::_reserve(phVar2,&this->m_entryPool,uVar6,0x10);
-      iVar7 = *(int *)&(this->m_entryPool).field_0x8;
+      hkArrayUtil::_reserve(mem,&this->m_entryPool,numElem,0x10);
+      iVar5 = *(int *)&(this->m_entryPool).field_0x8;
     }
-    lVar4 = *(longlong *)&this->m_entryPool;
-    lVar3 = (longlong)iVar7 * 0x10 + lVar4;
-    if (lVar3 != 0) {
-      *(undefined8 *)(lVar3 + 8) = 0;
-      iVar7 = *(int *)&(this->m_entryPool).field_0x8;
-      lVar4 = *(longlong *)&this->m_entryPool;
+    lVar3 = *(longlong *)&this->m_entryPool;
+    lVar2 = (longlong)iVar5 * 0x10 + lVar3;
+    if (lVar2 != 0) {
+      *(undefined8 *)(lVar2 + 8) = 0;
+      iVar5 = *(int *)&(this->m_entryPool).field_0x8;
+      lVar3 = *(longlong *)&this->m_entryPool;
     }
-    pEVar8 = (Entry *)(lVar9 * 0x10 + lVar4);
-    *(int *)&(this->m_entryPool).field_0x8 = iVar7 + 1;
+    pEVar6 = (Entry *)(lVar7 * 0x10 + lVar3);
+    *(int *)&(this->m_entryPool).field_0x8 = iVar5 + 1;
   }
   else {
-    pEVar8 = (Entry *)((ulonglong)uVar5 * 0x10 + *(longlong *)&this->m_entryPool);
-    this->m_firstFreeElement = pEVar8->m_nextEntry;
+    pEVar6 = (Entry *)((ulonglong)uVar4 * 0x10 + *(longlong *)&this->m_entryPool);
+    this->m_firstFreeElement = pEVar6->m_nextEntry;
   }
-  if ((param_1.m_serialAndIndex & 0xffffff) != 0xffffff) {
-    lVar9 = (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 2;
-    pEVar8->m_nextEntry = *(ushort *)(lVar9 + *(longlong *)&this->m_bodyToEntryMap);
-    *(ushort *)(lVar9 + *(longlong *)&this->m_bodyToEntryMap) = uVar5;
-    return pEVar8;
+  if ((id.m_serialAndIndex & 0xffffff) != 0xffffff) {
+    lVar7 = (ulonglong)(id.m_serialAndIndex & 0xffffff) * 2;
+    pEVar6->m_nextEntry = *(ushort *)(lVar7 + *(longlong *)&this->m_bodyToEntryMap);
+    *(ushort *)(lVar7 + *(longlong *)&this->m_bodyToEntryMap) = uVar4;
+    return pEVar6;
   }
-  pEVar8->m_nextEntry = this->m_globalEntry;
-  this->m_globalEntry = uVar5;
-  return pEVar8;
+  pEVar6->m_nextEntry = this->m_globalEntry;
+  this->m_globalEntry = uVar4;
+  return pEVar6;
 }
 
 
@@ -242,8 +242,7 @@ Entry * __thiscall hknpEventDispatcher::allocateEntry(hknpEventDispatcher *this,
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall
-hknpEventDispatcher::freeEntry(hknpEventDispatcher *this,hknpBodyId param_1,Entry *param_2)
+void __thiscall hknpEventDispatcher::freeEntry(hknpEventDispatcher *this,hknpBodyId id,Entry *entry)
 
 {
   ushort uVar1;
@@ -253,10 +252,9 @@ hknpEventDispatcher::freeEntry(hknpEventDispatcher *this,hknpBodyId param_1,Entr
   ushort uVar5;
   
   lVar2 = *(longlong *)&this->m_entryPool;
-  lVar4 = (longlong)param_2 - lVar2 >> 4;
+  lVar4 = (longlong)entry - lVar2 >> 4;
   uVar3 = *(ushort *)
-           (*(longlong *)&this->m_bodyToEntryMap +
-           (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 2);
+           (*(longlong *)&this->m_bodyToEntryMap + (ulonglong)(id.m_serialAndIndex & 0xffffff) * 2);
   uVar5 = 0xffff;
   if (uVar3 != 0xffff) {
     do {
@@ -266,15 +264,15 @@ hknpEventDispatcher::freeEntry(hknpEventDispatcher *this,hknpBodyId param_1,Entr
       uVar3 = uVar1;
     } while (uVar1 != 0xffff);
     if (uVar5 != 0xffff) {
-      *(ushort *)(lVar2 + (ulonglong)uVar5 * 0x10) = param_2->m_nextEntry;
+      *(ushort *)(lVar2 + (ulonglong)uVar5 * 0x10) = entry->m_nextEntry;
       goto LAB_142f7b27e;
     }
   }
   *(ushort *)
-   (*(longlong *)&this->m_bodyToEntryMap + (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 2) =
-       param_2->m_nextEntry;
+   (*(longlong *)&this->m_bodyToEntryMap + (ulonglong)(id.m_serialAndIndex & 0xffffff) * 2) =
+       entry->m_nextEntry;
 LAB_142f7b27e:
-  param_2->m_nextEntry = this->m_firstFreeElement;
+  entry->m_nextEntry = this->m_firstFreeElement;
   this->m_firstFreeElement = (ushort)lVar4;
   return;
 }
@@ -295,20 +293,20 @@ void __thiscall hknpEventDispatcher::flushRemainingEvents(hknpEventDispatcher *t
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpEventDispatcher::freeEntries(hknpEventDispatcher *this,ushort param_1)
+void __thiscall hknpEventDispatcher::freeEntries(hknpEventDispatcher *this,ushort firstEntryIdx)
 
 {
   ushort uVar1;
   ushort *puVar2;
   
-  uVar1 = param_1;
+  uVar1 = firstEntryIdx;
   do {
     puVar2 = (ushort *)((ulonglong)uVar1 * 0x10 + *(longlong *)&this->m_entryPool);
     hkSignal::reset((hkSignal *)(puVar2 + 4));
     uVar1 = *puVar2;
   } while (uVar1 != 0xffff);
   *puVar2 = this->m_firstFreeElement;
-  this->m_firstFreeElement = param_1;
+  this->m_firstFreeElement = firstEntryIdx;
   return;
 }
 
@@ -318,60 +316,59 @@ void __thiscall hknpEventDispatcher::freeEntries(hknpEventDispatcher *this,ushor
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hknpEventSignal * __thiscall
-hknpEventDispatcher::getSignal(hknpEventDispatcher *this,Enum param_1,hknpBodyId param_2)
+hknpEventDispatcher::getSignal(hknpEventDispatcher *this,Enum eventType,hknpBodyId id)
 
 {
   uint uVar1;
   int iVar2;
-  uint uVar3;
-  hkMemoryAllocator *phVar4;
-  Entry *pEVar5;
-  uint uVar6;
-  longlong lVar7;
-  ushort uVar8;
-  int iVar9;
-  undefined2 *puVar10;
+  uint numElem;
+  hkMemoryAllocator *mem;
+  Entry *pEVar3;
+  uint uVar4;
+  longlong lVar5;
+  ushort uVar6;
+  int iVar7;
+  undefined2 *puVar8;
   
   uVar1 = *(uint *)&(this->m_world->m_bodyManager).m_bodies.m_objects.field_0x8;
   if (*(uint *)&(this->m_bodyToEntryMap).field_0x8 < uVar1) {
-    phVar4 = hkMemHeapAllocator();
-    uVar6 = *(uint *)&(this->m_bodyToEntryMap).field_0xc & 0x3fffffff;
-    if ((int)uVar6 < (int)uVar1) {
-      uVar6 = uVar6 * 2;
-      if (0x3ffffffe < uVar6) {
-        uVar6 = 0x3ffffffe;
+    mem = hkMemHeapAllocator();
+    uVar4 = *(uint *)&(this->m_bodyToEntryMap).field_0xc & 0x3fffffff;
+    if ((int)uVar4 < (int)uVar1) {
+      uVar4 = uVar4 * 2;
+      if (0x3ffffffe < uVar4) {
+        uVar4 = 0x3ffffffe;
       }
-      uVar3 = uVar1;
-      if ((int)uVar1 < (int)uVar6) {
-        uVar3 = uVar6;
+      numElem = uVar1;
+      if ((int)uVar1 < (int)uVar4) {
+        numElem = uVar4;
       }
-      hkArrayUtil::_reserve(phVar4,&this->m_bodyToEntryMap,uVar3,2);
+      hkArrayUtil::_reserve(mem,&this->m_bodyToEntryMap,numElem,2);
     }
     iVar2 = *(int *)&(this->m_bodyToEntryMap).field_0x8;
-    iVar9 = uVar1 - iVar2;
-    if (0 < iVar9) {
-      puVar10 = (undefined2 *)(*(longlong *)&this->m_bodyToEntryMap + (longlong)iVar2 * 2);
-      for (lVar7 = (longlong)iVar9; lVar7 != 0; lVar7 = lVar7 + -1) {
-        *puVar10 = 0xffff;
-        puVar10 = puVar10 + 1;
+    iVar7 = uVar1 - iVar2;
+    if (0 < iVar7) {
+      puVar8 = (undefined2 *)(*(longlong *)&this->m_bodyToEntryMap + (longlong)iVar2 * 2);
+      for (lVar5 = (longlong)iVar7; lVar5 != 0; lVar5 = lVar5 + -1) {
+        *puVar8 = 0xffff;
+        puVar8 = puVar8 + 1;
       }
     }
     *(uint *)&(this->m_bodyToEntryMap).field_0x8 = uVar1;
   }
-  uVar8 = *(ushort *)
-           (*(longlong *)&this->m_bodyToEntryMap +
-           (ulonglong)(param_2.m_serialAndIndex & 0xffffff) * 2);
-  if (uVar8 != 0xffff) {
+  uVar6 = *(ushort *)
+           (*(longlong *)&this->m_bodyToEntryMap + (ulonglong)(id.m_serialAndIndex & 0xffffff) * 2);
+  if (uVar6 != 0xffff) {
     do {
-      pEVar5 = (Entry *)((ulonglong)uVar8 * 0x10 + *(longlong *)&this->m_entryPool);
-      if ((pEVar5->m_eventType).m_storage == (ushort)param_1) goto LAB_142f7b44d;
-      uVar8 = pEVar5->m_nextEntry;
-    } while (uVar8 != 0xffff);
+      pEVar3 = (Entry *)((ulonglong)uVar6 * 0x10 + *(longlong *)&this->m_entryPool);
+      if ((pEVar3->m_eventType).m_storage == (ushort)eventType) goto LAB_142f7b44d;
+      uVar6 = pEVar3->m_nextEntry;
+    } while (uVar6 != 0xffff);
   }
-  pEVar5 = allocateEntry(this,param_2);
-  (pEVar5->m_eventType).m_storage = (ushort)param_1;
+  pEVar3 = allocateEntry(this,id);
+  (pEVar3->m_eventType).m_storage = (ushort)eventType;
 LAB_142f7b44d:
-  return &pEVar5->m_signal;
+  return &pEVar3->m_signal;
 }
 
 
@@ -379,7 +376,8 @@ LAB_142f7b44d:
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-hknpEventSignal * __thiscall hknpEventDispatcher::getSignal(hknpEventDispatcher *this,Enum param_1)
+hknpEventSignal * __thiscall
+hknpEventDispatcher::getSignal(hknpEventDispatcher *this,Enum eventType)
 
 {
   ushort uVar1;
@@ -389,12 +387,12 @@ hknpEventSignal * __thiscall hknpEventDispatcher::getSignal(hknpEventDispatcher 
   if (uVar1 != 0xffff) {
     do {
       pEVar2 = (Entry *)((ulonglong)uVar1 * 0x10 + *(longlong *)&this->m_entryPool);
-      if ((pEVar2->m_eventType).m_storage == (ushort)param_1) goto LAB_142f7b327;
+      if ((pEVar2->m_eventType).m_storage == (ushort)eventType) goto LAB_142f7b327;
       uVar1 = pEVar2->m_nextEntry;
     } while (uVar1 != 0xffff);
   }
   pEVar2 = allocateEntry(this,(hknpBodyId)0xffffff);
-  (pEVar2->m_eventType).m_storage = (ushort)param_1;
+  (pEVar2->m_eventType).m_storage = (ushort)eventType;
 LAB_142f7b327:
   return &pEVar2->m_signal;
 }
@@ -404,34 +402,34 @@ LAB_142f7b327:
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall
-hknpEventDispatcher::unsubscribeAllSignals(hknpEventDispatcher *this,hknpBodyId param_1)
+void __thiscall hknpEventDispatcher::unsubscribeAllSignals(hknpEventDispatcher *this,hknpBodyId id)
 
 {
   undefined1 *puVar1;
-  ushort uVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
+  ushort firstEntryIdx;
+  hkMemoryAllocator *mem;
+  uint uVar2;
   
-  if ((param_1.m_serialAndIndex & 0xffffff) < *(uint *)&(this->m_bodyToEntryMap).field_0x8) {
-    uVar2 = *(ushort *)
-             (*(longlong *)&this->m_bodyToEntryMap +
-             (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 2);
-    if (uVar2 != 0xffff) {
+  if ((id.m_serialAndIndex & 0xffffff) < *(uint *)&(this->m_bodyToEntryMap).field_0x8) {
+    firstEntryIdx =
+         *(ushort *)
+          (*(longlong *)&this->m_bodyToEntryMap + (ulonglong)(id.m_serialAndIndex & 0xffffff) * 2);
+    if (firstEntryIdx != 0xffff) {
       *(undefined2 *)
-       (*(longlong *)&this->m_bodyToEntryMap + (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 2)
-           = 0xffff;
+       (*(longlong *)&this->m_bodyToEntryMap + (ulonglong)(id.m_serialAndIndex & 0xffffff) * 2) =
+           0xffff;
       if ((this->m_lockSignalsUnsubscriptions).m_bool == '\0') {
-        freeEntries(this,uVar2);
+        freeEntries(this,firstEntryIdx);
         return;
       }
-      phVar3 = hkMemHeapAllocator();
-      uVar4 = *(uint *)&(this->m_dirtyFirstEntryIndices).field_0x8;
-      if (uVar4 == (*(uint *)&(this->m_dirtyFirstEntryIndices).field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar3,&this->m_dirtyFirstEntryIndices,2);
-        uVar4 = *(uint *)&(this->m_dirtyFirstEntryIndices).field_0x8;
+      mem = hkMemHeapAllocator();
+      uVar2 = *(uint *)&(this->m_dirtyFirstEntryIndices).field_0x8;
+      if (uVar2 == (*(uint *)&(this->m_dirtyFirstEntryIndices).field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(mem,&this->m_dirtyFirstEntryIndices,2);
+        uVar2 = *(uint *)&(this->m_dirtyFirstEntryIndices).field_0x8;
       }
-      *(ushort *)(*(longlong *)&this->m_dirtyFirstEntryIndices + (longlong)(int)uVar4 * 2) = uVar2;
+      *(ushort *)(*(longlong *)&this->m_dirtyFirstEntryIndices + (longlong)(int)uVar2 * 2) =
+           firstEntryIdx;
       puVar1 = &(this->m_dirtyFirstEntryIndices).field_0x8;
       *(int *)puVar1 = *(int *)puVar1 + 1;
     }
@@ -447,7 +445,7 @@ hknpEventDispatcher::unsubscribeAllSignals(hknpEventDispatcher *this,hknpBodyId 
 void __thiscall
 hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>::fire
           (hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&> *this,
-          hknpEventHandlerInput *param_1,hknpEvent *param_2)
+          hknpEventHandlerInput *p0,hknpEvent *p1)
 
 {
   hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&> hVar1;
@@ -468,7 +466,7 @@ hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>::fire
       phVar6 = (hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -492,81 +490,81 @@ hkSignal2<hknpEventHandlerInput_const_&,hknpEvent_const_&>::fire
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpEventDispatcher::print(hknpEventDispatcher *this,hkCommand *param_1,hkOstream *param_2)
+hknpEventDispatcher::print(hknpEventDispatcher *this,hkCommand *command,hkOstream *stream)
 
 {
-  switch(param_1->m_secondaryType) {
+  switch(command->m_secondaryType) {
   case 0:
-    hknpTriggerEvent::printCommand((hknpTriggerEvent *)param_1,this->m_world,param_2);
+    hknpTriggerEvent::printCommand((hknpTriggerEvent *)command,this->m_world,stream);
     return;
   case 1:
-    hknpManifoldEvent::printCommand((hknpManifoldEvent *)param_1,this->m_world,param_2);
+    hknpManifoldEvent::printCommand((hknpManifoldEvent *)command,this->m_world,stream);
     return;
   case 2:
-    hknpContactImpulseEvent::printCommand((hknpContactImpulseEvent *)param_1,this->m_world,param_2);
+    hknpContactImpulseEvent::printCommand((hknpContactImpulseEvent *)command,this->m_world,stream);
     return;
   case 3:
     hknpContactImpulseClippedEvent::printCommand
-              ((hknpContactImpulseClippedEvent *)param_1,this->m_world,param_2);
+              ((hknpContactImpulseClippedEvent *)command,this->m_world,stream);
     return;
   case 4:
     hknpDeflectedLinearCastCollisionEvent::printCommand
-              ((hknpDeflectedLinearCastCollisionEvent *)param_1,this->m_world,param_2);
+              ((hknpDeflectedLinearCastCollisionEvent *)command,this->m_world,stream);
     return;
   case 5:
     hknpFullCastCollisionEvent::printCommand
-              ((hknpFullCastCollisionEvent *)param_1,this->m_world,param_2);
+              ((hknpFullCastCollisionEvent *)command,this->m_world,stream);
     return;
   case 6:
-    hknpBinaryBodyDebugEvent::printCommand
-              ((hknpBinaryBodyDebugEvent *)param_1,this->m_world,param_2);
+    hknpBinaryBodyDebugEvent::printCommand((hknpBinaryBodyDebugEvent *)command,this->m_world,stream)
+    ;
     return;
   case 7:
     hknpParticleBodyImpulseAppliedEvent::printCommand
-              ((hknpParticleBodyImpulseAppliedEvent *)param_1,this->m_world,param_2);
+              ((hknpParticleBodyImpulseAppliedEvent *)command,this->m_world,stream);
     return;
   default:
     return;
   case 0xd:
     hknpBodyExitedBroadPhaseEvent::printCommand
-              ((hknpBodyExitedBroadPhaseEvent *)param_1,this->m_world,param_2);
+              ((hknpBodyExitedBroadPhaseEvent *)command,this->m_world,stream);
     return;
   case 0xe:
     hknpLinearIntegrationClippedEvent::printCommand
-              ((hknpLinearIntegrationClippedEvent *)param_1,this->m_world,param_2);
+              ((hknpLinearIntegrationClippedEvent *)command,this->m_world,stream);
     return;
   case 0x10:
-    hknpUnaryBodyDebugEvent::printCommand((hknpUnaryBodyDebugEvent *)param_1,this->m_world,param_2);
+    hknpUnaryBodyDebugEvent::printCommand((hknpUnaryBodyDebugEvent *)command,this->m_world,stream);
     return;
   case 0x11:
     hknpParticlesCollidedWithBodiesEvent::printCommand
-              ((hknpParticlesCollidedWithBodiesEvent *)param_1,this->m_world,param_2);
+              ((hknpParticlesCollidedWithBodiesEvent *)command,this->m_world,stream);
     return;
   case 0x12:
     hknpParticlesCollidedWithParticlesEvent::printCommand
-              ((hknpParticlesCollidedWithParticlesEvent *)param_1,this->m_world,param_2);
+              ((hknpParticlesCollidedWithParticlesEvent *)command,this->m_world,stream);
     return;
   case 0x13:
     hknpParticleParticleImpulseAppliedEvent::printCommand
-              ((hknpParticleParticleImpulseAppliedEvent *)param_1,this->m_world,param_2);
+              ((hknpParticleParticleImpulseAppliedEvent *)command,this->m_world,stream);
     return;
   case 0x14:
     hknpParticlesExitedBroadPhaseEvent::printCommand
-              ((hknpParticlesExitedBroadPhaseEvent *)param_1,this->m_world,param_2);
+              ((hknpParticlesExitedBroadPhaseEvent *)command,this->m_world,stream);
     return;
   case 0x1a:
-    hknpConstraintForceEvent::printCommand
-              ((hknpConstraintForceEvent *)param_1,this->m_world,param_2);
+    hknpConstraintForceEvent::printCommand((hknpConstraintForceEvent *)command,this->m_world,stream)
+    ;
     return;
   case 0x1b:
     hknpConstraintForceExceededEvent::printCommand
-              ((hknpConstraintForceExceededEvent *)param_1,this->m_world,param_2);
+              ((hknpConstraintForceExceededEvent *)command,this->m_world,stream);
     return;
   case 0x1c:
-    hknpReserved0Event::printCommand((hknpReserved0Event *)param_1,this->m_world,param_2);
+    hknpReserved0Event::printCommand((hknpReserved0Event *)command,this->m_world,stream);
     return;
   case 0x1d:
-    hknpReserved1Event::printCommand((hknpReserved1Event *)param_1,this->m_world,param_2);
+    hknpReserved1Event::printCommand((hknpReserved1Event *)command,this->m_world,stream);
     return;
   }
 }

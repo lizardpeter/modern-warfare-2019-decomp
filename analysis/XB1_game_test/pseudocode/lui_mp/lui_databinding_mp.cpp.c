@@ -45,7 +45,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-void __cdecl LUI_DataBindingMP_SpectatingUpdate(LocalClientNum_t param_1)
+void __cdecl LUI_DataBindingMP_SpectatingUpdate(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
@@ -55,18 +55,18 @@ void __cdecl LUI_DataBindingMP_SpectatingUpdate(LocalClientNum_t param_1)
   ushort uVar5;
   ushort uVar6;
   int iVar7;
-  uint uVar8;
-  OmnvarData *pOVar9;
+  uint omnIdx;
+  OmnvarData *pOVar8;
   CgMLGSpectator *this;
-  char *pcVar10;
-  bool bVar11;
+  char *newValue;
+  bool newValue_00;
   uint local_res10 [2];
   
   bVar2 = LUI_CoD_InFrontend();
   if (!bVar2) {
-    iVar7 = CL_Mgr_GetControllerFromClient(param_1);
+    iVar7 = CL_Mgr_GetControllerFromClient(localClientNum);
     uVar5 = LUI_Model_GetModelForController(iVar7);
-    if ((uint)cg_t::ms_allocatedCount <= param_1) {
+    if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                          ASSERT_TYPE_ASSERT,
@@ -74,7 +74,7 @@ void __cdecl LUI_DataBindingMP_SpectatingUpdate(LocalClientNum_t param_1)
                          "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)"
                         );
     }
-    if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+    if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                          ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -89,13 +89,13 @@ void __cdecl LUI_DataBindingMP_SpectatingUpdate(LocalClientNum_t param_1)
                          "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                         );
     }
-    pcVar1 = cg_t::ms_cgArray[(int)param_1];
+    pcVar1 = cg_t::ms_cgArray[(int)localClientNum];
     bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
             TestFlagStrict(&(pcVar1->predictedPlayerState).otherFlags,SPECTATE);
     bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
             TestFlagStrict(&(pcVar1->predictedPlayerState).otherFlags,SPEC_ALLOW_FREELOOK);
-    uVar8 = BG_Omnvar_GetIndexByName("ui_session_state");
-    pOVar9 = CG_Omnvar_GetData(param_1,uVar8);
+    omnIdx = BG_Omnvar_GetIndexByName("ui_session_state");
+    pOVar8 = CG_Omnvar_GetData(localClientNum,omnIdx);
     iVar7 = NetConstStrings_GetLuiStringIndex("spectator",local_res10);
     if (iVar7 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -104,10 +104,10 @@ void __cdecl LUI_DataBindingMP_SpectatingUpdate(LocalClientNum_t param_1)
                          "(NetConstStrings_GetLuiStringIndex( \"spectator\", &currentSessionState ))"
                          ,"%s");
     }
-    bVar11 = (pOVar9->current).integer == local_res10[0];
+    newValue_00 = (pOVar8->current).integer == local_res10[0];
     uVar6 = LUI_Model_CreateModelFromPath(uVar5,"cg.spectating.isSpectating");
-    LUI_Model_SetBool(uVar6,bVar11);
-    if (bVar11) {
+    LUI_Model_SetBool(uVar6,newValue_00);
+    if (newValue_00) {
       uVar6 = LUI_Model_CreateModelFromPath(uVar5,"cg.spectating.isSpectatingPlayer");
       LUI_Model_SetBool(uVar6,bVar2);
       uVar6 = LUI_Model_CreateModelFromPath(uVar5,"cg.spectating.isSpectatingThirdPerson");
@@ -115,38 +115,38 @@ void __cdecl LUI_DataBindingMP_SpectatingUpdate(LocalClientNum_t param_1)
       uVar6 = LUI_Model_CreateModelFromPath(uVar5,"cg.spectating.nextViewModeText");
       GVar4 = Com_GameMode_GetActiveGameMode();
       if (GVar4 == CP) {
-        pcVar10 = "";
+        newValue = "";
       }
       else if (bVar2) {
         bVar2 = Dvar_GetBool_Internal_DebugName
                           (DCONST_DVARBOOL_helmetCamFollowEnabled,"helmetCamFollowEnabled");
-        if ((((!bVar2) || (bVar2 = CG_Utils_IsActionCamActive(param_1), bVar2)) ||
+        if ((((!bVar2) || (bVar2 = CG_Utils_IsActionCamActive(localClientNum), bVar2)) ||
             (pcVar1->renderingThirdPerson != 0)) || (pcVar1->spectatingThirdPerson != 0)) {
           bVar2 = Dvar_GetBool_Internal_DebugName
                             (DVARBOOL_camera_allow3rdspectate,"camera_allow3rdspectate");
           if ((bVar2) && (pcVar1->renderingThirdPerson == 0)) {
-            pcVar10 = "PLATFORM/THIRDPERSON";
+            newValue = "PLATFORM/THIRDPERSON";
           }
           else if (bVar3) {
-            pcVar10 = "PLATFORM/FOLLOWSTOP";
+            newValue = "PLATFORM/FOLLOWSTOP";
           }
           else {
             bVar2 = Dvar_GetBool_Internal_DebugName
                               (DVARBOOL_camera_allow3rdspectate,"camera_allow3rdspectate");
-            pcVar10 = "PLATFORM/FIRSTPERSON";
+            newValue = "PLATFORM/FIRSTPERSON";
             if (!bVar2) {
-              pcVar10 = "";
+              newValue = "";
             }
           }
         }
         else {
-          pcVar10 = "PLATFORM/FIRSTPERSON_HELMET";
+          newValue = "PLATFORM/FIRSTPERSON_HELMET";
         }
       }
       else {
-        pcVar10 = "PLATFORM/FIRSTPERSON";
+        newValue = "PLATFORM/FIRSTPERSON";
       }
-      LUI_Model_SetString(uVar6,pcVar10);
+      LUI_Model_SetString(uVar6,newValue);
       uVar6 = LUI_Model_CreateModelFromPath(uVar5,"cg.spectating.isAllowedToSwitchPlayer");
       bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
               ::TestFlagStrict(&(pcVar1->predictedPlayerState).otherFlags,SPEC_ALLOW_CYCLE);
@@ -156,7 +156,7 @@ void __cdecl LUI_DataBindingMP_SpectatingUpdate(LocalClientNum_t param_1)
               ::TestFlagStrict(&(pcVar1->predictedPlayerState).otherFlags,SPEC_CYCLE_LOADING);
       LUI_Model_SetBool(uVar6,bVar2);
       if (pcVar1->m_isMLGSpectator != false) {
-        this = CgMLGSpectator::GetMLGSpectator(param_1);
+        this = CgMLGSpectator::GetMLGSpectator(localClientNum);
         uVar5 = LUI_Model_CreateModelFromPath(uVar5,"cg.spectating.followDroneActive");
         iVar7 = CgMLGSpectator::IsFollowDroneActive(this,pcVar1->clientNum);
         LUI_Model_SetBool(uVar5,iVar7 != 0);
@@ -176,7 +176,7 @@ void __cdecl LUI_DataBindingMP_SpectatingUpdate(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __cdecl
-LUI_DataBindingMP_PushBroshotData(LocalClientNum_t param_1,PodiumData *param_2,int param_3)
+LUI_DataBindingMP_PushBroshotData(LocalClientNum_t localClientNum,PodiumData *data,int dataCount)
 
 {
   bool bVar1;
@@ -184,19 +184,19 @@ LUI_DataBindingMP_PushBroshotData(LocalClientNum_t param_1,PodiumData *param_2,i
   ushort uVar3;
   ushort uVar4;
   ushort uVar5;
-  ushort uVar6;
-  ushort uVar7;
-  ushort uVar8;
-  ushort uVar9;
+  ushort nodeIndex;
+  ushort nodeIndex_00;
+  ushort nodeIndex_01;
+  ushort nodeIndex_02;
+  int controllerIndex;
+  PlayerCardCache PVar6;
+  LUIModelDataType LVar7;
+  char *pcVar8;
+  int iVar9;
+  char *newValue;
   int iVar10;
-  PlayerCardCache PVar11;
-  LUIModelDataType LVar12;
-  char *pcVar13;
-  int iVar14;
-  char *pcVar15;
-  int iVar16;
-  bool bVar17;
-  int *piVar18;
+  bool bVar11;
+  int *piVar12;
   undefined1 auStackY_b598 [32];
   XUID local_b558;
   XUID local_b550;
@@ -208,84 +208,84 @@ LUI_DataBindingMP_PushBroshotData(LocalClientNum_t param_1,PodiumData *param_2,i
   
   uStack_40 = 0x142643c9a;
   local_48 = __security_cookie ^ (ulonglong)auStackY_b598;
-  if (param_2 == (PodiumData *)0x0) {
+  if (data == (PodiumData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_databinding_mp.cpp",0x8f,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
   uVar3 = LUI_Model_GetGlobalModel();
   uVar3 = LUI_Model_CreateModelFromPath(uVar3,"cg.MP.broShot.players");
-  iVar10 = CL_Mgr_GetControllerFromClient(param_1);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
   Live_GetXuid((int)&local_b550);
-  bVar17 = false;
+  bVar11 = false;
   bVar2 = false;
-  piVar18 = &param_2->headIndex;
-  iVar16 = 0;
-  pcVar15 = param_2->name;
+  piVar12 = &data->headIndex;
+  iVar10 = 0;
+  newValue = data->name;
   do {
     Com_sprintf(local_488,0x40,"%i");
     uVar4 = LUI_Model_CreateModelFromPath(uVar3,local_488);
     uVar5 = LUI_Model_CreateModelFromPath(uVar4,"rigIndex");
-    LUI_Model_SetInt(uVar5,piVar18[-1]);
+    LUI_Model_SetInt(uVar5,piVar12[-1]);
     uVar5 = LUI_Model_CreateModelFromPath(uVar4,"headIndex");
-    LUI_Model_SetInt(uVar5,*piVar18);
+    LUI_Model_SetInt(uVar5,*piVar12);
     uVar5 = LUI_Model_CreateModelFromPath(uVar4,"bodyIndex");
-    LUI_Model_SetInt(uVar5,piVar18[1]);
+    LUI_Model_SetInt(uVar5,piVar12[1]);
     uVar5 = LUI_Model_CreateModelFromPath(uVar4,"clanTag");
-    LUI_Model_SetString(uVar5,pcVar15 + -0xc);
+    LUI_Model_SetString(uVar5,newValue + -0xc);
     uVar5 = LUI_Model_CreateModelFromPath(uVar4,"name");
-    LUI_Model_SetString(uVar5,pcVar15);
+    LUI_Model_SetString(uVar5,newValue);
     uVar5 = LUI_Model_CreateModelFromPath(uVar4,"shouldShow");
-    LUI_Model_SetBool(uVar5,iVar16 < param_3);
-    BG_GetWeaponName((Weapon *)(pcVar15 + -0x48),local_448,0x400);
+    LUI_Model_SetBool(uVar5,iVar10 < dataCount);
+    BG_GetWeaponName((Weapon *)(newValue + -0x48),local_448,0x400);
     uVar5 = LUI_Model_CreateModelFromPath(uVar4,"weapon");
     LUI_Model_SetString(uVar5,local_448);
     uVar5 = LUI_Model_CreateModelFromPath(uVar4,"xuidString");
-    uVar6 = LUI_Model_CreateModelFromPath(uVar4,"backgroundIndex");
-    uVar7 = LUI_Model_CreateModelFromPath(uVar4,"emblem");
-    uVar8 = LUI_Model_CreateModelFromPath(uVar4,"customEmblemEquipped");
-    uVar9 = LUI_Model_CreateModelFromPath(uVar4,"rank");
+    nodeIndex = LUI_Model_CreateModelFromPath(uVar4,"backgroundIndex");
+    nodeIndex_00 = LUI_Model_CreateModelFromPath(uVar4,"emblem");
+    nodeIndex_01 = LUI_Model_CreateModelFromPath(uVar4,"customEmblemEquipped");
+    nodeIndex_02 = LUI_Model_CreateModelFromPath(uVar4,"rank");
     uVar4 = LUI_Model_CreateModelFromPath(uVar4,"prestige");
-    local_b558.m_id = (((PodiumData *)(piVar18 + -3))->xuid).m_id;
-    PVar11 = PlayerCardData_GetCacheLocation();
-    pcVar13 = XUID::ToString(&local_b558);
-    LUI_Model_SetString(uVar5,pcVar13);
-    if (*(char *)(piVar18 + 0x14) != '\0') {
-      PlayercardCache_GetPlayercard(local_b558,pcVar15,&local_b548);
-      LUI_Model_SetInt(uVar6,local_b548.customization_background[(int)PVar11]);
-      LUI_Model_SetBool(uVar8,false);
-      pcVar13 = PlayerCards_GetPatchImageNameByRef(local_b548.customization_patch[(int)PVar11]);
-      LUI_Model_SetString(uVar7,pcVar13);
-      iVar14 = local_b548.rank_alien;
-      if (PVar11 == PLAYERCARDCACHE_RANKED) {
-        iVar14 = local_b548.rank_mp;
+    local_b558.m_id = (((PodiumData *)(piVar12 + -3))->xuid).m_id;
+    PVar6 = PlayerCardData_GetCacheLocation();
+    pcVar8 = XUID::ToString(&local_b558);
+    LUI_Model_SetString(uVar5,pcVar8);
+    if (*(char *)(piVar12 + 0x14) != '\0') {
+      PlayercardCache_GetPlayercard(local_b558,newValue,&local_b548);
+      LUI_Model_SetInt(nodeIndex,local_b548.customization_background[(int)PVar6]);
+      LUI_Model_SetBool(nodeIndex_01,false);
+      pcVar8 = PlayerCards_GetPatchImageNameByRef(local_b548.customization_patch[(int)PVar6]);
+      LUI_Model_SetString(nodeIndex_00,pcVar8);
+      iVar9 = local_b548.rank_alien;
+      if (PVar6 == PLAYERCARDCACHE_RANKED) {
+        iVar9 = local_b548.rank_mp;
       }
-      LUI_Model_SetInt(uVar9,iVar14);
-      iVar14 = local_b548.prestige_alien;
-      if (PVar11 == PLAYERCARDCACHE_RANKED) {
-        iVar14 = local_b548.prestige_mp;
+      LUI_Model_SetInt(nodeIndex_02,iVar9);
+      iVar9 = local_b548.prestige_alien;
+      if (PVar6 == PLAYERCARDCACHE_RANKED) {
+        iVar9 = local_b548.prestige_mp;
       }
-      LUI_Model_SetInt(uVar4,iVar14);
-      if (iVar16 < 3) {
-        bVar1 = XUID::operator==(&local_b550,(XUID *)(pcVar15 + -0x5c));
-        bVar2 = bVar17;
+      LUI_Model_SetInt(uVar4,iVar9);
+      if (iVar10 < 3) {
+        bVar1 = XUID::operator==(&local_b550,(XUID *)(newValue + -0x5c));
+        bVar2 = bVar11;
         if (bVar1) {
-          bVar17 = true;
+          bVar11 = true;
           bVar2 = true;
         }
       }
     }
-    iVar16 = iVar16 + 1;
-    pcVar15 = pcVar15 + 0x80;
-    piVar18 = piVar18 + 0x20;
-  } while (iVar16 < 6);
-  uVar4 = LUI_Model_GetModelForController(iVar10);
+    iVar10 = iVar10 + 1;
+    newValue = newValue + 0x80;
+    piVar12 = piVar12 + 0x20;
+  } while (iVar10 < 6);
+  uVar4 = LUI_Model_GetModelForController(controllerIndex);
   uVar4 = LUI_Model_CreateModelFromPath(uVar4,"cg.MP.broShot");
   uVar4 = LUI_Model_CreateModelFromPath(uVar4,"showTaunt");
   LUI_Model_SetBool(uVar4,bVar2);
   uVar3 = LUI_Model_CreateModelFromPath(uVar3,"notify");
-  LVar12 = LUI_Model_GetDataType(uVar3);
-  if (LVar12 == LUI_MODEL_DT_BOOL) {
+  LVar7 = LUI_Model_GetDataType(uVar3);
+  if (LVar7 == LUI_MODEL_DT_BOOL) {
     bVar2 = LUI_Model_GetBool(uVar3);
     bVar2 = !bVar2;
   }

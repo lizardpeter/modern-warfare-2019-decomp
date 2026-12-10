@@ -25,7 +25,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __cdecl
-CG_Wristwatch_ApplyScriptAngleOverrides(playerState_s *param_1,float *param_2,float *param_3)
+CG_Wristwatch_ApplyScriptAngleOverrides(playerState_s *ps,float *hourAngle,float *minuteAngle)
 
 {
   int iVar1;
@@ -41,8 +41,8 @@ CG_Wristwatch_ApplyScriptAngleOverrides(playerState_s *param_1,float *param_2,fl
   int local_68;
   int local_64 [15];
   
-  if (param_1 != (playerState_s *)0x0) {
-    BG_GetScriptWristwatchTime(param_1,local_res20,local_64,&local_68,local_res8);
+  if (ps != (playerState_s *)0x0) {
+    BG_GetScriptWristwatchTime(ps,local_res20,local_64,&local_68,local_res8);
     pdVar2 = DCONST_DVARINT_cg_wristwatch_script_transition_time_ms;
     if (DCONST_DVARINT_cg_wristwatch_script_transition_time_ms == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -53,8 +53,8 @@ CG_Wristwatch_ApplyScriptAngleOverrides(playerState_s *param_1,float *param_2,fl
     pdVar3 = DCONST_DVARINT_cg_wristwatch_script_transition_additional_rot_hour;
     iVar1 = (pdVar2->current).integer;
     iVar4 = 0x7fffffff;
-    if (param_1->watchTimeChangedTime != 0) {
-      iVar4 = param_1->serverTime - param_1->watchTimeChangedTime;
+    if (ps->watchTimeChangedTime != 0) {
+      iVar4 = ps->serverTime - ps->watchTimeChangedTime;
     }
     if ((local_res20[0] != false) || ((local_res8[0] != false && (iVar4 < iVar1)))) {
       fVar8 = (float)local_68 * -6.0000005;
@@ -94,14 +94,14 @@ CG_Wristwatch_ApplyScriptAngleOverrides(playerState_s *param_1,float *param_2,fl
       if (local_res20[0] == false) {
         fVar5 = fVar7 - fVar5;
       }
-      fVar7 = *param_3;
+      fVar7 = *minuteAngle;
       fVar5 = ((fVar5 * 6.0 - 15.0) * fVar5 + 10.0) * fVar5 * fVar5 * fVar5;
-      *param_2 = (fVar6 - *param_2) * fVar5 + *param_2;
-      *param_3 = (fVar8 - fVar7) * fVar5 + *param_3;
-      fVar6 = AngleNormalize360(*param_2);
-      *param_2 = fVar6;
-      fVar6 = AngleNormalize360(*param_3);
-      *param_3 = fVar6;
+      *hourAngle = (fVar6 - *hourAngle) * fVar5 + *hourAngle;
+      *minuteAngle = (fVar8 - fVar7) * fVar5 + *minuteAngle;
+      fVar6 = AngleNormalize360(*hourAngle);
+      *hourAngle = fVar6;
+      fVar6 = AngleNormalize360(*minuteAngle);
+      *minuteAngle = fVar6;
     }
   }
   return;
@@ -140,8 +140,8 @@ CG_Wristwatch_ApplyScriptAngleOverrides(playerState_s *param_1,float *param_2,fl
 
 void __cdecl
 CG_WristWatch_CalcXAnimParameters
-          (DObj *param_1,LocalClientNum_t param_2,playerState_s *param_3,ushort param_4,
-          ushort param_5,ushort param_6,ushort param_7)
+          (DObj *obj,LocalClientNum_t localClientNum,playerState_s *ps,ushort hourParamIndex,
+          ushort minParamIndex,ushort secParamIndex,ushort oscFracParamIndex)
 
 {
   cg_t *pcVar1;
@@ -159,7 +159,7 @@ CG_WristWatch_CalcXAnimParameters
   bVar2 = CL_Pause_IsGamePaused();
   if (!bVar2) {
     Sys_ProfBeginNamedEvent(0xff000000,"CG_WristWatch_CalcXAnimParameters");
-    if ((uint)cg_t::ms_allocatedCount <= param_2) {
+    if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                          ASSERT_TYPE_ASSERT,
@@ -167,7 +167,7 @@ CG_WristWatch_CalcXAnimParameters
                          "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)"
                         );
     }
-    if (cg_t::ms_cgArray[(int)param_2] == (cg_t *)0x0) {
+    if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                          ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -182,7 +182,7 @@ CG_WristWatch_CalcXAnimParameters
                          "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                         );
     }
-    pcVar1 = cg_t::ms_cgArray[(int)param_2];
+    pcVar1 = cg_t::ms_cgArray[(int)localClientNum];
     pCVar4 = CL_Main_GetCLStatic();
     iVar3 = Sys_Milliseconds();
     if (((pcVar1->watchState).m_initialized == false) ||
@@ -191,7 +191,7 @@ CG_WristWatch_CalcXAnimParameters
     }
     (pcVar1->watchState).m_prevSeconds = (pCVar4->m_realTime).tm_sec;
     (pcVar1->watchState).m_initialized = true;
-    if (param_1 != (DObj *)0x0) {
+    if (obj != (DObj *)0x0) {
       iVar3 = iVar3 - (pcVar1->watchState).m_syncMilliseconds;
       iVar5 = 999;
       if (iVar3 < 999) {
@@ -203,11 +203,11 @@ CG_WristWatch_CalcXAnimParameters
       local_54[0] = fVar6 * -6.0000005 - fVar7 * 0.025000002;
       local_58 = (float)((pCVar4->m_realTime).tm_hour % 0xc) * -30.0 -
                  (fVar7 * 0.0020833337 + fVar6 * 0.50000006);
-      CG_Wristwatch_ApplyScriptAngleOverrides(param_3,&local_58,local_54);
+      CG_Wristwatch_ApplyScriptAngleOverrides(ps,&local_58,local_54);
       Sys_ProfBeginNamedEvent(0xff0000ff,"XAnimSetFloatGameParameterByIndex");
-      XAnimSetFloatGameParameterByIndex(param_1,param_4,local_58);
-      XAnimSetFloatGameParameterByIndex(param_1,param_5,local_54[0]);
-      XAnimSetFloatGameParameterByIndex(param_1,param_6,fVar7 * -1.5000001);
+      XAnimSetFloatGameParameterByIndex(obj,hourParamIndex,local_58);
+      XAnimSetFloatGameParameterByIndex(obj,minParamIndex,local_54[0]);
+      XAnimSetFloatGameParameterByIndex(obj,secParamIndex,fVar7 * -1.5000001);
       fVar7 = 0.0;
       fVar6 = I_fclamp((float)(iVar5 % 500) * 0.002,0.0,1.0);
       if ((fVar6 < fVar7) || (1.0 < fVar6)) {
@@ -217,7 +217,7 @@ CG_WristWatch_CalcXAnimParameters
                            "( 0.0f ) <= ( oscillationFraction ) && ( oscillationFraction ) <= ( 1.0f )"
                            ,"oscillationFraction not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
       }
-      XAnimSetFloatGameParameterByIndex(param_1,param_7,fVar6);
+      XAnimSetFloatGameParameterByIndex(obj,oscFracParamIndex,fVar6);
       Sys_ProfEndNamedEvent();
     }
     Sys_ProfEndNamedEvent();

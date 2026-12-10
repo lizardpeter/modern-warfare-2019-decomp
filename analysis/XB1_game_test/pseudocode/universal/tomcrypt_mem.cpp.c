@@ -3,13 +3,13 @@
 // 1418AEEB0  tom_game_malloc  (universal/tomcrypt_mem.cpp:14)
 // global m_allocateFunc 1564c4ca8 HighGlobal _func___cdecl_void_ptr_ulong64 * (8)
 
-void * __cdecl tom_game_malloc(ulong64 param_1)
+void * __cdecl tom_game_malloc(ulong64 size)
 
 {
   void *pvVar1;
   
   if (bdMemory::m_allocateFunc != (_func___cdecl_void_ptr_ulong64 *)0x0) {
-    pvVar1 = (*bdMemory::m_allocateFunc)(param_1);
+    pvVar1 = (*bdMemory::m_allocateFunc)(size);
     if (pvVar1 == (void *)0x0) {
       DebugBreak();
     }
@@ -22,13 +22,13 @@ void * __cdecl tom_game_malloc(ulong64 param_1)
 // 1418AEEC0  tom_game_realloc  (universal/tomcrypt_mem.cpp:19)
 // global m_reallocateFunc 1564c4cb8 HighGlobal _func___cdecl_void_ptr_void_ptr_ulong64 * (8)
 
-void * __cdecl tom_game_realloc(void *param_1,ulong64 param_2)
+void * __cdecl tom_game_realloc(void *ptr,ulong64 size)
 
 {
   void *pvVar1;
   
   if (bdMemory::m_reallocateFunc != (_func___cdecl_void_ptr_void_ptr_ulong64 *)0x0) {
-    pvVar1 = (*bdMemory::m_reallocateFunc)(param_1,param_2);
+    pvVar1 = (*bdMemory::m_reallocateFunc)(ptr,size);
     if (pvVar1 == (void *)0x0) {
       DebugBreak();
     }
@@ -40,14 +40,14 @@ void * __cdecl tom_game_realloc(void *param_1,ulong64 param_2)
 
 // 1418AEE50  tom_game_calloc  (universal/tomcrypt_mem.cpp:24)
 
-void * __cdecl tom_game_calloc(ulong64 param_1,ulong64 param_2)
+void * __cdecl tom_game_calloc(ulong64 num,ulong64 size)
 
 {
   void *_Dst;
   
-  _Dst = bdMemory::allocate(param_1 * param_2);
+  _Dst = bdMemory::allocate(num * size);
   if (_Dst != (void *)0x0) {
-    memset(_Dst,0,param_1 * param_2);
+    memset(_Dst,0,num * size);
   }
   return _Dst;
 }
@@ -56,13 +56,13 @@ void * __cdecl tom_game_calloc(ulong64 param_1,ulong64 param_2)
 // 1418AEEA0  tom_game_free  (universal/tomcrypt_mem.cpp:34)
 // global m_deallocateFunc 1564c4cb0 HighGlobal _func___cdecl_void_void_ptr * (8)
 
-void __cdecl tom_game_free(void *param_1)
+void __cdecl tom_game_free(void *ptr)
 
 {
   if (bdMemory::m_deallocateFunc != (_func___cdecl_void_void_ptr *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x00014358682c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*bdMemory::m_deallocateFunc)(param_1);
+    (*bdMemory::m_deallocateFunc)(ptr);
     return;
   }
   return;

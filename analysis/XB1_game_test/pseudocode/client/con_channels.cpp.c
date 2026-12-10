@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 141A57710  Con_OpenChannel  (client/con_channels.cpp:99)
 
-bool __cdecl Con_OpenChannel(char *param_1,bool param_2)
+bool __cdecl Con_OpenChannel(char *name,bool allowScript)
 
 {
   byte bVar1;
@@ -39,8 +39,8 @@ LAB_141a5783b:
         return false;
       }
       if (!bVar3) {
-        Core_strcpy_truncate_or_fill_zero(pcGlob.openChannels[iVar7].name,0x20,param_1);
-        *(bool *)((longlong)iVar7 * 0x21 + 0x150ba1250) = param_2;
+        Core_strcpy_truncate_or_fill_zero(pcGlob.openChannels[iVar7].name,0x20,name);
+        *(bool *)((longlong)iVar7 * 0x21 + 0x150ba1250) = allowScript;
       }
       return true;
     }
@@ -49,15 +49,15 @@ LAB_141a5783b:
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    if (param_1 == (char *)0x0) {
+    if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    pbVar6 = (byte *)param_1;
+    pbVar6 = (byte *)name;
     lVar8 = 0x20;
     while( true ) {
-      bVar1 = pbVar6[(longlong)&pcGlob + ((longlong)iVar7 * 0x21 - (longlong)param_1)];
+      bVar1 = pbVar6[(longlong)&pcGlob + ((longlong)iVar7 * 0x21 - (longlong)name)];
       uVar4 = (uint)bVar1;
       bVar2 = *pbVar6;
       pbVar6 = pbVar6 + 1;
@@ -91,7 +91,7 @@ LAB_141a57831:
 
 // 141A56470  Con_CloseChannelInternal  (client/con_channels.cpp:130)
 
-void __cdecl Con_CloseChannelInternal(int param_1)
+void __cdecl Con_CloseChannelInternal(int channel)
 
 {
   uint *puVar1;
@@ -100,8 +100,8 @@ void __cdecl Con_CloseChannelInternal(int param_1)
   longlong lVar4;
   uint uVar5;
   
-  lVar2 = (longlong)param_1;
-  if (0xff < (uint)param_1) {
+  lVar2 = (longlong)channel;
+  if (0xff < (uint)channel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\con_channels.cpp",0x85,
                        ASSERT_TYPE_ASSERT,"(unsigned)( channel ) < (unsigned)( CON_MAX_CHANNELS )",
@@ -109,7 +109,7 @@ void __cdecl Con_CloseChannelInternal(int param_1)
   }
   if (pcGlob.openChannels[lVar2].name[0] != '\0') {
     lVar4 = 8;
-    uVar5 = ~(1 << ((byte)param_1 & 0x1f));
+    uVar5 = ~(1 << ((byte)channel & 0x1f));
     pcGlob.openChannels[lVar2].name[0] = '\0';
     puVar1 = (uint *)((lVar2 >> 5) * 4);
     puVar3 = puVar1 + 0x542e8d0c;
@@ -136,11 +136,11 @@ void __cdecl Con_CloseChannelInternal(int param_1)
 
 // 141A57D90  Con_ScriptHasPermission  (client/con_channels.cpp:151)
 
-bool __cdecl Con_ScriptHasPermission(int param_1)
+bool __cdecl Con_ScriptHasPermission(int channel)
 
 {
-  if (((uint)param_1 < 0x100) && (pcGlob.openChannels[param_1].name[0] != '\0')) {
-    return pcGlob.openChannels[param_1].allowScript;
+  if (((uint)channel < 0x100) && (pcGlob.openChannels[channel].name[0] != '\0')) {
+    return pcGlob.openChannels[channel].allowScript;
   }
   return false;
 }
@@ -148,7 +148,7 @@ bool __cdecl Con_ScriptHasPermission(int param_1)
 
 // 141A56D00  Con_GetChannel  (client/con_channels.cpp:163)
 
-bool __cdecl Con_GetChannel(char *param_1,int *param_2)
+bool __cdecl Con_GetChannel(char *name,int *channel_result)
 
 {
   int iVar1;
@@ -158,7 +158,7 @@ bool __cdecl Con_GetChannel(char *param_1,int *param_2)
   pPVar3 = &pcGlob;
   iVar2 = 0;
   while ((pPVar3->openChannels[0].name[0] == '\0' ||
-         (iVar1 = I_strnicmp(param_1,pcGlob.openChannels[iVar2].name,0x7fffffff), iVar1 != 0))) {
+         (iVar1 = I_strnicmp(name,pcGlob.openChannels[iVar2].name,0x7fffffff), iVar1 != 0))) {
     iVar2 = iVar2 + 1;
     pPVar3 = (PrintChannelGlob *)(pPVar3->openChannels + 1);
     if (0xff < iVar2) {
@@ -166,18 +166,18 @@ LAB_141a56d60:
       return iVar2 < 0x100;
     }
   }
-  *param_2 = iVar2;
+  *channel_result = iVar2;
   goto LAB_141a56d60;
 }
 
 
 // 141A574D0  Con_IsChannelOpen  (client/con_channels.cpp:181)
 
-bool __cdecl Con_IsChannelOpen(int param_1)
+bool __cdecl Con_IsChannelOpen(int channel)
 
 {
-  if ((uint)param_1 < 0x100) {
-    return pcGlob.openChannels[param_1].name[0] != '\0';
+  if ((uint)channel < 0x100) {
+    return pcGlob.openChannels[channel].name[0] != '\0';
   }
   return false;
 }
@@ -187,7 +187,7 @@ bool __cdecl Con_IsChannelOpen(int param_1)
 
 /* WARNING: Enum "print_msg_dest_t": Some values do not have unique names */
 
-void __cdecl Con_FilterChannel(print_msg_dest_t param_1,char *param_2,print_msg_filter_t param_3)
+void __cdecl Con_FilterChannel(print_msg_dest_t dest,char *channelName,print_msg_filter_t filter)
 
 {
   uint *puVar1;
@@ -196,22 +196,22 @@ void __cdecl Con_FilterChannel(print_msg_dest_t param_1,char *param_2,print_msg_
   longlong lVar4;
   uint uVar5;
   PrintChannel *pPVar6;
-  PrintChannel *pPVar7;
-  longlong lVar8;
+  PrintChannel *s;
+  longlong lVar7;
   longlong local_res20;
   
   uVar5 = 2;
   pPVar6 = pcGlob.openChannels;
   local_res20 = 0xff;
-  lVar8 = 1;
-  pPVar7 = pcGlob.openChannels;
+  lVar7 = 1;
+  s = pcGlob.openChannels;
   do {
-    pPVar7 = pPVar7 + 1;
+    s = s + 1;
     pPVar6 = pPVar6 + 1;
-    if ((pPVar6->name[0] != '\0') && (iVar3 = I_stricmpwild(param_2,pPVar7->name), iVar3 == 0)) {
-      lVar4 = lVar8 >> 5;
-      if (param_3 == CON_FILTER_DISABLED) {
-        lVar2 = (longlong)(int)param_1 * 0x20 + 0x150ba3330;
+    if ((pPVar6->name[0] != '\0') && (iVar3 = I_stricmpwild(channelName,s->name), iVar3 == 0)) {
+      lVar4 = lVar7 >> 5;
+      if (filter == CON_FILTER_DISABLED) {
+        lVar2 = (longlong)(int)dest * 0x20 + 0x150ba3330;
         if (lVar2 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x1c,
@@ -219,7 +219,7 @@ void __cdecl Con_FilterChannel(print_msg_dest_t param_1,char *param_2,print_msg_
         }
         puVar1 = (uint *)(lVar4 * 4 + lVar2);
         *puVar1 = *puVar1 & ~uVar5;
-        lVar2 = (longlong)(int)param_1 * 0x20 + 0x150ba3430;
+        lVar2 = (longlong)(int)dest * 0x20 + 0x150ba3430;
         if (lVar2 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x1c,
@@ -228,8 +228,8 @@ void __cdecl Con_FilterChannel(print_msg_dest_t param_1,char *param_2,print_msg_
         puVar1 = (uint *)(lVar4 * 4 + lVar2);
         *puVar1 = *puVar1 & ~uVar5;
       }
-      else if (param_3 == CON_FILTER_ENABLED) {
-        lVar2 = (longlong)(int)param_1 * 0x20 + 0x150ba3330;
+      else if (filter == CON_FILTER_ENABLED) {
+        lVar2 = (longlong)(int)dest * 0x20 + 0x150ba3330;
         if (lVar2 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x14,
@@ -237,7 +237,7 @@ void __cdecl Con_FilterChannel(print_msg_dest_t param_1,char *param_2,print_msg_
         }
         puVar1 = (uint *)(lVar2 + lVar4 * 4);
         *puVar1 = *puVar1 | uVar5;
-        lVar2 = (longlong)(int)param_1 * 0x20 + 0x150ba3430;
+        lVar2 = (longlong)(int)dest * 0x20 + 0x150ba3430;
         if (lVar2 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x1c,
@@ -246,8 +246,8 @@ void __cdecl Con_FilterChannel(print_msg_dest_t param_1,char *param_2,print_msg_
         puVar1 = (uint *)(lVar2 + lVar4 * 4);
         *puVar1 = *puVar1 & ~uVar5;
       }
-      else if (param_3 == CON_FILTER_VERBOSE) {
-        lVar2 = (longlong)(int)param_1 * 0x20 + 0x150ba3330;
+      else if (filter == CON_FILTER_VERBOSE) {
+        lVar2 = (longlong)(int)dest * 0x20 + 0x150ba3330;
         if (lVar2 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x14,
@@ -255,7 +255,7 @@ void __cdecl Con_FilterChannel(print_msg_dest_t param_1,char *param_2,print_msg_
         }
         puVar1 = (uint *)(lVar2 + lVar4 * 4);
         *puVar1 = *puVar1 | uVar5;
-        lVar2 = (longlong)(int)param_1 * 0x20 + 0x150ba3430;
+        lVar2 = (longlong)(int)dest * 0x20 + 0x150ba3430;
         if (lVar2 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x14,
@@ -265,7 +265,7 @@ void __cdecl Con_FilterChannel(print_msg_dest_t param_1,char *param_2,print_msg_
         *puVar1 = *puVar1 | uVar5;
       }
     }
-    lVar8 = lVar8 + 1;
+    lVar7 = lVar7 + 1;
     uVar5 = uVar5 << 1 | (uint)((int)uVar5 < 0);
     local_res20 = local_res20 + -1;
     if (local_res20 == 0) {
@@ -279,16 +279,16 @@ void __cdecl Con_FilterChannel(print_msg_dest_t param_1,char *param_2,print_msg_
 
 /* WARNING: Enum "print_msg_dest_t": Some values do not have unique names */
 
-void __cdecl Con_FilterChannel(print_msg_dest_t param_1,int param_2,print_msg_filter_t param_3)
+void __cdecl Con_FilterChannel(print_msg_dest_t dest,int channel,print_msg_filter_t filter)
 
 {
-  if (0xff < (uint)param_2) {
+  if (0xff < (uint)channel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\con_channels.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,"(unsigned)( channel ) < (unsigned)( CON_MAX_CHANNELS )",
                        "channel doesn\'t index CON_MAX_CHANNELS\n\t%i not in [0, %i)");
   }
-  Con_FilterChannel(param_1,pcGlob.openChannels[param_2].name,param_3);
+  Con_FilterChannel(dest,pcGlob.openChannels[channel].name,filter);
   return;
 }
 
@@ -299,62 +299,62 @@ void __cdecl Con_FilterChannel(print_msg_dest_t param_1,int param_2,print_msg_fi
 /* WARNING: Type propagation algorithm not settling */
 /* WARNING: Enum "print_msg_dest_t": Some values do not have unique names */
 
-bool __cdecl Con_IsChannelVisible(print_msg_dest_t param_1,int param_2,int param_3)
+bool __cdecl Con_IsChannelVisible(print_msg_dest_t dest,int channel,int flags)
 
 {
-  uint (*pauVar1) [8];
-  int iVar2;
-  bool bVar3;
+  uint (*array) [8];
+  int iVar1;
+  bool bVar2;
+  longlong lVar3;
   longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
   
-  if (0xff < (uint)param_2) {
+  if (0xff < (uint)channel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\con_channels.cpp",0xe2,
                        ASSERT_TYPE_ASSERT,"( ( channel >= 0 && channel < CON_MAX_CHANNELS ) )",
                        "( channel ) = %i");
   }
-  if (pcGlob.openChannels[param_2].name[0] == '\0') {
+  if (pcGlob.openChannels[channel].name[0] == '\0') {
     if (!pcGlob.channelsInited) {
       return true;
     }
     return false;
   }
-  if (param_1 == CON_DEST_MINICON) {
-    if (param_2 - 2U < 3) {
+  if (dest == CON_DEST_MINICON) {
+    if (channel - 2U < 3) {
       return false;
     }
-    param_1 = CON_DEST_CONSOLE;
+    dest = CON_DEST_CONSOLE;
   }
-  else if ((param_1 != CON_DEST_CONSOLE) && (param_1 != CON_DEST_FILE)) goto LAB_141a575c0;
-  if (param_2 == 0) {
+  else if ((dest != CON_DEST_CONSOLE) && (dest != CON_DEST_FILE)) goto LAB_141a575c0;
+  if (channel == 0) {
     return true;
   }
 LAB_141a575c0:
-  lVar4 = (longlong)param_2 >> 5;
-  if (((uint)param_3 >> 0x12 & 1) != 0) {
-    lVar5 = (longlong)(int)param_1 * 0x20;
-    lVar6 = lVar5 + 0x150ba3430;
-    if (lVar6 == 0) {
-      iVar2 = (int)lVar5;
+  lVar3 = (longlong)channel >> 5;
+  if (((uint)flags >> 0x12 & 1) != 0) {
+    lVar4 = (longlong)(int)dest * 0x20;
+    lVar5 = lVar4 + 0x150ba3430;
+    if (lVar5 == 0) {
+      iVar1 = (int)lVar4;
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",
-                         iVar2 + 0x50ba343c,iVar2 + 0x50ba3431,"( array )","%s");
+                         iVar1 + 0x50ba343c,iVar1 + 0x50ba3431,"( array )","%s");
     }
-    if ((*(uint *)(lVar6 + lVar4 * 4) >> (param_2 & 0x1fU) & 1) == 0) {
+    if ((*(uint *)(lVar5 + lVar3 * 4) >> (channel & 0x1fU) & 1) == 0) {
       return false;
     }
   }
-  pauVar1 = pcGlob.enabled + (int)param_1;
-  if (pauVar1 == (uint (*) [8])0x0) {
+  array = pcGlob.enabled + (int)dest;
+  if (array == (uint (*) [8])0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                        ASSERT_TYPE_SANITY,"( array )","%s");
   }
-  if ((((*pauVar1)[lVar4] >> (param_2 & 0x1fU) & 1) == 0) &&
-     (((((byte)param_3 & 0xc0) != 0xc0 && (((byte)param_3 & 0xc0) != 0x80)) ||
-      (bVar3 = Com_BitCheckAssert(*pauVar1,1,0), !bVar3)))) {
+  if ((((*array)[lVar3] >> (channel & 0x1fU) & 1) == 0) &&
+     (((((byte)flags & 0xc0) != 0xc0 && (((byte)flags & 0xc0) != 0x80)) ||
+      (bVar2 = Com_BitCheckAssert(*array,1,0), !bVar2)))) {
     return false;
   }
   return true;
@@ -395,13 +395,13 @@ void __cdecl Con_ChannelList_f(void)
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Con_FilterAdd(print_msg_filter_t param_1)
+void __cdecl Con_FilterAdd(print_msg_filter_t filter)
 
 {
   int iVar1;
-  char *pcVar2;
-  scrContext_t *psVar3;
-  int iVar4;
+  char *channelName;
+  scrContext_t *scrContext;
+  int argIndex;
   
   iVar1 = Cmd_Argc();
   if (iVar1 < 2) {
@@ -409,13 +409,13 @@ void __cdecl Con_FilterAdd(print_msg_filter_t param_1)
     Com_Printf(0,"USAGE: %s <channel>\n<channel> may include wildcards */?\n");
     return;
   }
-  iVar4 = 1;
+  argIndex = 1;
   if (1 < iVar1) {
     do {
-      pcVar2 = Cmd_Argv(iVar4);
-      Con_FilterChannel(CON_DEST_CONSOLE,pcVar2,param_1);
-      iVar4 = iVar4 + 1;
-    } while (iVar4 < iVar1);
+      channelName = Cmd_Argv(argIndex);
+      Con_FilterChannel(CON_DEST_CONSOLE,channelName,filter);
+      argIndex = argIndex + 1;
+    } while (argIndex < iVar1);
   }
   Sys_EnterCriticalSection(CRITSECT_CBUF);
   iVar1 = strlen_noncrt("updategamerprofile\n");
@@ -423,8 +423,8 @@ void __cdecl Con_FilterAdd(print_msg_filter_t param_1)
     memcpy_noncrt(s_cmd_textArray[0].data + s_cmd_textArray[0].cmdsize,"updategamerprofile\n",
                   (longlong)(iVar1 + 1));
     s_cmd_textArray[0].cmdsize = s_cmd_textArray[0].cmdsize + iVar1;
-    psVar3 = ScriptContext_Server();
-    Scr_MonitorCommand(psVar3,"updategamerprofile\n");
+    scrContext = ScriptContext_Server();
+    Scr_MonitorCommand(scrContext,"updategamerprofile\n");
   }
   else {
     Com_Printf(0x10,"Cbuf_AddText: overflow (adding \'%s\')\n");
@@ -499,14 +499,14 @@ LAB_141a56c70:
 // 141A57E30  Con_WriteFilterConfigString  (client/con_channels.cpp:342)
 // global pcGlob 150ba3530 HighGlobal bool (1)
 
-void __cdecl Con_WriteFilterConfigString(fileHandle_t param_1)
+void __cdecl Con_WriteFilterConfigString(fileHandle_t f)
 
 {
   PrintChannelGlob *pPVar1;
   uint uVar2;
   uint uVar3;
   
-  FS_Printf(param_1,"con_hidechannel *; con_showchannel");
+  FS_Printf(f,"con_hidechannel *; con_showchannel");
   uVar3 = 0;
   pPVar1 = &pcGlob;
   uVar2 = 1;
@@ -520,7 +520,7 @@ void __cdecl Con_WriteFilterConfigString(fileHandle_t param_1)
     if (pPVar1->openChannels[0].name[0] == '\0') {
       if (pcGlob.channelsInited == false) {
 LAB_141a57ec4:
-        FS_Printf(param_1," %s");
+        FS_Printf(f," %s");
       }
     }
     else if ((uVar3 == 0) || ((pcGlob.enabled[0][(longlong)(int)uVar3 >> 5] & uVar2) != 0))
@@ -529,7 +529,7 @@ LAB_141a57ec4:
     uVar2 = uVar2 << 1 | (uint)((int)uVar2 < 0);
     pPVar1 = (PrintChannelGlob *)(pPVar1->openChannels + 1);
     if (0xff < (int)uVar3) {
-      FS_Printf(param_1,"\n");
+      FS_Printf(f,"\n");
       return;
     }
   } while( true );
@@ -538,12 +538,12 @@ LAB_141a57ec4:
 
 // 141A563F0  Core_strcpy_truncate_or_fill_zero<32>  (<external>/workspace/iw8/shared/codware/core/core_string.h:347)
 
-bool __cdecl Core_strcpy_truncate_or_fill_zero<32>(char (*param_1) [32],char *param_2)
+bool __cdecl Core_strcpy_truncate_or_fill_zero<32>(char (*dest) [32],char *src)
 
 {
   bool bVar1;
   
-  bVar1 = Core_strcpy_truncate_or_fill_zero(*param_1,0x20,param_2);
+  bVar1 = Core_strcpy_truncate_or_fill_zero(*dest,0x20,src);
   return bVar1;
 }
 
@@ -561,33 +561,33 @@ void __cdecl Con_InitGameMsgChannels(void)
   bool bVar2;
   longlong lVar3;
   dvar_t *pdVar4;
-  char (*pacVar5) [25];
+  char (*dest) [25];
   ulonglong _Size;
-  ulonglong uVar6;
-  uint uVar7;
-  char (*pacVar8) [91];
-  ulonglong uVar9;
-  dvar_t **ppdVar10;
-  longlong lVar11;
-  ulonglong uVar12;
-  print_msg_dest_t pVar13;
+  ulonglong uVar5;
+  uint uVar6;
+  char (*dest_00) [91];
+  ulonglong uVar7;
+  dvar_t **ppdVar8;
+  longlong lVar9;
+  ulonglong uVar10;
+  print_msg_dest_t dest_01;
   undefined1 auStackY_168 [32];
   char local_138 [256];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_168;
   Dvar_BeginPermanentRegistration();
-  uVar7 = 0;
-  pacVar8 = con_gameMsgWindowNFilter_Descs;
-  lVar11 = 0;
-  pacVar5 = con_gameMsgWindowNFilter_Names;
-  ppdVar10 = con_gameMsgWindowNFilter;
+  uVar6 = 0;
+  dest_00 = con_gameMsgWindowNFilter_Descs;
+  lVar9 = 0;
+  dest = con_gameMsgWindowNFilter_Names;
+  ppdVar8 = con_gameMsgWindowNFilter;
   while( true ) {
-    Com_sprintf(*pacVar5,0x19,"con_gameMsgWindow%dFilter");
+    Com_sprintf(*dest,0x19,"con_gameMsgWindow%dFilter");
     lVar3 = -1;
     do {
       lVar3 = lVar3 + 1;
-    } while ((*pacVar5)[lVar3] != '\0');
+    } while ((*dest)[lVar3] != '\0');
     if (lVar3 != 0x18) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\con_channels.cpp",0x1a1,
@@ -595,66 +595,66 @@ void __cdecl Con_InitGameMsgChannels(void)
                          "(strlen( dvarName ) == sizeof( con_gameMsgWindowNFilter_Names[gameWindowIndex] ) - 1)"
                          ,"%s");
     }
-    Com_sprintf(*pacVar8,0x5b,
+    Com_sprintf(*dest_00,0x5b,
                 "Space-separated list of console channels that should be displayed in game message window %d"
                );
     lVar3 = -1;
     do {
       lVar3 = lVar3 + 1;
-    } while ((*pacVar8)[lVar3] != '\0');
+    } while ((*dest_00)[lVar3] != '\0');
     if (lVar3 != 0x5a) break;
-    pdVar4 = Dvar_RegisterString(*pacVar5,*(char **)((longlong)defaultGameWindowFilters + lVar11),2,
-                                 *pacVar8);
-    *(dvar_t **)((longlong)con_gameMsgWindowNFilter + lVar11) = pdVar4;
-    uVar7 = uVar7 + 1;
-    lVar11 = lVar11 + 8;
-    pacVar5 = pacVar5 + 1;
-    pacVar8 = pacVar8 + 1;
-    if (3 < uVar7) {
+    pdVar4 = Dvar_RegisterString(*dest,*(char **)((longlong)defaultGameWindowFilters + lVar9),2,
+                                 *dest_00);
+    *(dvar_t **)((longlong)con_gameMsgWindowNFilter + lVar9) = pdVar4;
+    uVar6 = uVar6 + 1;
+    lVar9 = lVar9 + 8;
+    dest = dest + 1;
+    dest_00 = dest_00 + 1;
+    if (3 < uVar6) {
       Dvar_EndPermanentRegistration();
-      pVar13 = CON_DEST_GAME1;
+      dest_01 = CON_DEST_GAME1;
       do {
-        pcVar1 = ((*ppdVar10)->current).string;
+        pcVar1 = ((*ppdVar8)->current).string;
         if (pcVar1 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\con_channels.cpp",0x16c,
                              ASSERT_TYPE_ASSERT,"(channelNames)","%s");
         }
-        uVar6 = 0xffffffffffffffff;
+        uVar5 = 0xffffffffffffffff;
         do {
-          uVar6 = uVar6 + 1;
-        } while (pcVar1[uVar6] != '\0');
+          uVar5 = uVar5 + 1;
+        } while (pcVar1[uVar5] != '\0');
         bVar2 = false;
-        uVar12 = 0;
-        Con_FilterChannel(pVar13,"*",CON_FILTER_DISABLED);
-        uVar9 = 0;
+        uVar10 = 0;
+        Con_FilterChannel(dest_01,"*",CON_FILTER_DISABLED);
+        uVar7 = 0;
         do {
-          if (((byte)pcVar1[uVar9] < 0x2d) &&
-             ((0x100100000001U >> ((longlong)pcVar1[uVar9] & 0x3fU) & 1) != 0)) {
+          if (((byte)pcVar1[uVar7] < 0x2d) &&
+             ((0x100100000001U >> ((longlong)pcVar1[uVar7] & 0x3fU) & 1) != 0)) {
             if (bVar2) {
-              _Size = uVar9 - uVar12;
+              _Size = uVar7 - uVar10;
               if (0x100 < _Size + 1) {
                 Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144206608);
               }
-              memcpy(local_138,pcVar1 + uVar12,_Size);
+              memcpy(local_138,pcVar1 + uVar10,_Size);
               if (0xff < _Size) {
                     /* WARNING: Subroutine does not return */
                 __report_rangecheckfailure();
               }
               local_138[_Size] = '\0';
-              Con_FilterChannel(pVar13,local_138,CON_FILTER_ENABLED);
+              Con_FilterChannel(dest_01,local_138,CON_FILTER_ENABLED);
               bVar2 = false;
             }
           }
           else if (!bVar2) {
             bVar2 = true;
-            uVar12 = uVar9;
+            uVar10 = uVar7;
           }
-          uVar9 = uVar9 + 1;
-        } while (uVar9 <= uVar6);
-        pVar13 = pVar13 + CON_DEST_MINICON;
-        ppdVar10 = ppdVar10 + 1;
-        if (CON_DEST_GAME4 < pVar13) {
+          uVar7 = uVar7 + 1;
+        } while (uVar7 <= uVar5);
+        dest_01 = dest_01 + CON_DEST_MINICON;
+        ppdVar8 = ppdVar8 + 1;
+        if (CON_DEST_GAME4 < dest_01) {
           return;
         }
       } while( true );
@@ -680,91 +680,91 @@ void __cdecl Con_InitChannels(void)
 {
   byte bVar1;
   byte bVar2;
-  byte *pbVar3;
-  bool bVar4;
-  uint uVar5;
-  char *pcVar6;
-  uint uVar7;
-  byte *pbVar8;
-  int iVar9;
+  byte *src;
+  bool bVar3;
+  uint uVar4;
+  char *pcVar5;
+  uint uVar6;
+  byte *pbVar7;
+  int iVar8;
+  longlong lVar9;
   longlong lVar10;
-  longlong lVar11;
-  char **ppcVar12;
-  PrintChannelGlob *pPVar13;
+  char **ppcVar11;
+  PrintChannelGlob *pPVar12;
   longlong local_res10;
   
   memset(&pcGlob,0,0x2100);
   local_res10 = 0x25;
-  ppcVar12 = builtinChannels;
+  ppcVar11 = builtinChannels;
   do {
-    pbVar3 = (byte *)*ppcVar12;
-    iVar9 = 0;
-    lVar11 = 0;
-    pPVar13 = &pcGlob;
+    src = (byte *)*ppcVar11;
+    iVar8 = 0;
+    lVar10 = 0;
+    pPVar12 = &pcGlob;
     do {
-      if (pPVar13->openChannels[0].name[0] == '\0') {
-        bVar4 = false;
+      if (pPVar12->openChannels[0].name[0] == '\0') {
+        bVar3 = false;
 LAB_141a56f3a:
-        if ((iVar9 < 0x100) && (!bVar4)) {
-          Core_strcpy_truncate_or_fill_zero(pcGlob.openChannels[iVar9].name,0x20,(char *)pbVar3);
-          pcGlob.openChannels[lVar11].allowScript = false;
+        if ((iVar8 < 0x100) && (!bVar3)) {
+          Core_strcpy_truncate_or_fill_zero(pcGlob.openChannels[iVar8].name,0x20,(char *)src);
+          pcGlob.openChannels[lVar10].allowScript = false;
         }
         break;
       }
-      if ((longlong)iVar9 * 0x21 == -0x150ba1230) {
+      if ((longlong)iVar8 * 0x21 == -0x150ba1230) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      if (pbVar3 == (byte *)0x0) {
+      if (src == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      pbVar8 = pbVar3;
-      lVar10 = 0x20;
+      pbVar7 = src;
+      lVar9 = 0x20;
       while( true ) {
-        bVar1 = pbVar8[(longlong)&pcGlob + ((longlong)iVar9 * 0x21 - (longlong)pbVar3)];
-        uVar5 = (uint)bVar1;
-        bVar2 = *pbVar8;
-        pbVar8 = pbVar8 + 1;
-        if (lVar10 == 0) goto LAB_141a56ef8;
+        bVar1 = pbVar7[(longlong)&pcGlob + ((longlong)iVar8 * 0x21 - (longlong)src)];
+        uVar4 = (uint)bVar1;
+        bVar2 = *pbVar7;
+        pbVar7 = pbVar7 + 1;
+        if (lVar9 == 0) goto LAB_141a56ef8;
         if ((uint)bVar1 == (uint)bVar2) goto LAB_141a56ef4;
-        uVar5 = bVar1 + 0x20;
+        uVar4 = bVar1 + 0x20;
         if (0x19 < bVar1 - 0x41) {
-          uVar5 = (uint)bVar1;
+          uVar4 = (uint)bVar1;
         }
-        uVar7 = bVar2 + 0x20;
+        uVar6 = bVar2 + 0x20;
         if (0x19 < bVar2 - 0x41) {
-          uVar7 = (uint)bVar2;
+          uVar6 = (uint)bVar2;
         }
-        if (uVar5 != uVar7) break;
+        if (uVar4 != uVar6) break;
 LAB_141a56ef4:
-        lVar10 = lVar10 + -1;
-        if (uVar5 == 0) {
+        lVar9 = lVar9 + -1;
+        if (uVar4 == 0) {
 LAB_141a56ef8:
-          bVar4 = true;
+          bVar3 = true;
           goto LAB_141a56f3a;
         }
       }
-      iVar9 = iVar9 + 1;
-      lVar11 = lVar11 + 1;
-      pPVar13 = (PrintChannelGlob *)(pPVar13->openChannels + 1);
-    } while (iVar9 < 0x100);
-    ppcVar12 = ppcVar12 + 1;
+      iVar8 = iVar8 + 1;
+      lVar10 = lVar10 + 1;
+      pPVar12 = (PrintChannelGlob *)(pPVar12->openChannels + 1);
+    } while (iVar8 < 0x100);
+    ppcVar11 = ppcVar11 + 1;
     local_res10 = local_res10 + -1;
     if (local_res10 == 0) {
       pcGlob.channelsInited = true;
       pcGlob.openChannels[0x18].allowScript = true;
-      pcVar6 = Dvar_GetString_Internal_DebugName
+      pcVar5 = Dvar_GetString_Internal_DebugName
                          (DVARSTR_con_default_console_filter,"con_default_console_filter");
-      Con_FilterChannel(CON_DEST_CONSOLE,pcVar6,CON_FILTER_ENABLED);
+      Con_FilterChannel(CON_DEST_CONSOLE,pcVar5,CON_FILTER_ENABLED);
       Con_FilterChannel(CON_DEST_MINICON,"std",CON_FILTER_ENABLED);
       Con_FilterChannel(CON_DEST_MINICON,"error",CON_FILTER_ENABLED);
       Con_FilterChannel(CON_DEST_ERROR,"error",CON_FILTER_ENABLED);
-      pcVar6 = Dvar_GetString_Internal_DebugName
+      pcVar5 = Dvar_GetString_Internal_DebugName
                          (DVARSTR_con_default_file_filter,"con_default_file_filter");
-      Con_FilterChannel(CON_DEST_FILE,pcVar6,CON_FILTER_ENABLED);
+      Con_FilterChannel(CON_DEST_FILE,pcVar5,CON_FILTER_ENABLED);
       Con_InitGameMsgChannels();
       Cmd_AddCommandInternal("con_channellist",Con_ChannelList_f,(cmd_function_s *)&DAT_150ba3ca0);
       Cmd_AddCommandInternal("con_showchannel",Con_FilterAdd_f,(cmd_function_s *)&DAT_150ba3cd0);
@@ -783,17 +783,17 @@ LAB_141a56ef8:
 void __cdecl Con_ShutdownChannels(void)
 
 {
-  int iVar1;
+  int channel;
   
   Cmd_RemoveCommand("con_channellist");
   Cmd_RemoveCommand("con_showchannel");
   Cmd_RemoveCommand("con_hidechannel");
   Cmd_RemoveCommand("con_visiblechannellist");
-  iVar1 = 0;
+  channel = 0;
   do {
-    Con_CloseChannelInternal(iVar1);
-    iVar1 = iVar1 + 1;
-  } while (iVar1 < 0x100);
+    Con_CloseChannelInternal(channel);
+    channel = channel + 1;
+  } while (channel < 0x100);
   pcGlob.channelsInited = false;
   return;
 }
@@ -801,20 +801,20 @@ void __cdecl Con_ShutdownChannels(void)
 
 // 141A57B80  Con_SaveChannels  (client/con_channels.cpp:511)
 
-void __cdecl Con_SaveChannels(MemoryFile *param_1)
+void __cdecl Con_SaveChannels(MemoryFile *memFile)
 
 {
   int iVar1;
   int iVar2;
   PrintChannel *pPVar3;
-  ulonglong uVar4;
-  PrintChannelGlob *pPVar6;
-  int iVar7;
-  PrintChannelGlob *pPVar8;
+  ulonglong byteCount;
+  PrintChannelGlob *pPVar5;
+  int iVar6;
+  PrintChannelGlob *p;
   int local_res10 [2];
-  ulonglong uVar5;
+  ulonglong uVar4;
   
-  iVar7 = 0;
+  iVar6 = 0;
   pPVar3 = pcGlob.openChannels + 1;
   local_res10[0] = 0;
   do {
@@ -836,31 +836,31 @@ void __cdecl Con_SaveChannels(MemoryFile *param_1)
     }
     pPVar3 = pPVar3 + 4;
   } while ((longlong)pPVar3 < 0x150ba3351);
-  MemFile_WriteData(param_1,4,local_res10);
-  pPVar6 = &pcGlob;
-  pPVar8 = &pcGlob;
+  MemFile_WriteData(memFile,4,local_res10);
+  pPVar5 = &pcGlob;
+  p = &pcGlob;
   do {
-    if (pPVar6->openChannels[0].name[0] != '\0') {
-      uVar4 = 0xffffffffffffffff;
+    if (pPVar5->openChannels[0].name[0] != '\0') {
+      byteCount = 0xffffffffffffffff;
       do {
-        uVar5 = uVar4;
-        uVar4 = uVar5 + 1;
-      } while (pPVar8->openChannels[0].name[uVar4] != '\0');
-      local_res10[0] = iVar7;
-      MemFile_WriteData(param_1,4,local_res10);
-      if ((0x7fffffffffffffff < uVar4) || (0xffffffff < uVar5 + 0x80000001)) {
+        uVar4 = byteCount;
+        byteCount = uVar4 + 1;
+      } while (p->openChannels[0].name[byteCount] != '\0');
+      local_res10[0] = iVar6;
+      MemFile_WriteData(memFile,4,local_res10);
+      if ((0x7fffffffffffffff < byteCount) || (0xffffffff < uVar4 + 0x80000001)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      local_res10[0] = (int)uVar4;
-      MemFile_WriteData(param_1,4,local_res10);
-      MemFile_WriteData(param_1,uVar4,pPVar8);
+      local_res10[0] = (int)byteCount;
+      MemFile_WriteData(memFile,4,local_res10);
+      MemFile_WriteData(memFile,byteCount,p);
     }
-    iVar7 = iVar7 + 1;
-    pPVar8 = (PrintChannelGlob *)(pPVar8->openChannels + 1);
-    pPVar6 = (PrintChannelGlob *)(pPVar6->openChannels + 1);
-    if (0xff < iVar7) {
+    iVar6 = iVar6 + 1;
+    p = (PrintChannelGlob *)(p->openChannels + 1);
+    pPVar5 = (PrintChannelGlob *)(pPVar5->openChannels + 1);
+    if (0xff < iVar6) {
       return;
     }
   } while( true );
@@ -872,19 +872,19 @@ void __cdecl Con_SaveChannels(MemoryFile *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Con_RestoreChannels(MemoryFile *param_1)
+void __cdecl Con_RestoreChannels(MemoryFile *memFile)
 
 {
   byte bVar1;
   byte bVar2;
+  uint channel;
   uint uVar3;
   uint uVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  byte *pbVar7;
-  longlong lVar8;
-  PrintChannel *pPVar9;
-  uint uVar10;
+  ulonglong byteCount;
+  byte *pbVar5;
+  longlong lVar6;
+  PrintChannel *dest;
+  uint uVar7;
   undefined1 auStackY_88 [32];
   uint local_58;
   int local_54;
@@ -892,66 +892,66 @@ void __cdecl Con_RestoreChannels(MemoryFile *param_1)
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_88;
-  MemFile_ReadData(param_1,4,&local_58);
-  uVar10 = local_58;
+  MemFile_ReadData(memFile,4,&local_58);
+  uVar7 = local_58;
   do {
-    if (uVar10 == 0) {
+    if (uVar7 == 0) {
       return;
     }
-    MemFile_ReadData(param_1,4,&local_58);
-    uVar3 = local_58;
-    lVar8 = (longlong)(int)local_58;
+    MemFile_ReadData(memFile,4,&local_58);
+    channel = local_58;
+    lVar6 = (longlong)(int)local_58;
     if (0xff < local_58) {
       Sys_Error((ObfuscateErrorText)0x143fefb68);
     }
-    MemFile_ReadData(param_1,4,&local_54);
-    uVar6 = (ulonglong)local_54;
+    MemFile_ReadData(memFile,4,&local_54);
+    byteCount = (ulonglong)local_54;
     if ((local_54 == 0) || (0x1e < local_54)) {
       Sys_Error((ObfuscateErrorText)0x143fefb68);
     }
-    MemFile_ReadData(param_1,uVar6,local_50);
-    if (0x1f < uVar6) {
+    MemFile_ReadData(memFile,byteCount,local_50);
+    if (0x1f < byteCount) {
                     /* WARNING: Subroutine does not return */
       __report_rangecheckfailure();
     }
-    local_50[uVar6] = 0;
-    pPVar9 = pcGlob.openChannels + lVar8;
-    if (pPVar9->name[0] == '\0') {
+    local_50[byteCount] = 0;
+    dest = pcGlob.openChannels + lVar6;
+    if (dest->name[0] == '\0') {
 LAB_141a57a99:
-      Core_strcpy_truncate_or_fill_zero(pPVar9->name,0x20,(char *)local_50);
+      Core_strcpy_truncate_or_fill_zero(dest->name,0x20,(char *)local_50);
     }
     else {
-      pbVar7 = local_50;
-      if (pPVar9 == (PrintChannel *)0x0) {
+      pbVar5 = local_50;
+      if (dest == (PrintChannel *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
-                           uVar3 * 0x21 + 0x50ba1231,"( s0 )","%s");
+                           channel * 0x21 + 0x50ba1231,"( s0 )","%s");
       }
-      lVar8 = 0x7fffffff;
+      lVar6 = 0x7fffffff;
       do {
-        bVar1 = pbVar7[(longlong)pPVar9 - (longlong)local_50];
-        uVar4 = (uint)bVar1;
-        bVar2 = *pbVar7;
-        pbVar7 = pbVar7 + 1;
-        if (lVar8 == 0) break;
+        bVar1 = pbVar5[(longlong)dest - (longlong)local_50];
+        uVar3 = (uint)bVar1;
+        bVar2 = *pbVar5;
+        pbVar5 = pbVar5 + 1;
+        if (lVar6 == 0) break;
         if ((uint)bVar1 != (uint)bVar2) {
-          uVar4 = bVar1 + 0x20;
+          uVar3 = bVar1 + 0x20;
           if (0x19 < bVar1 - 0x41) {
-            uVar4 = (uint)bVar1;
+            uVar3 = (uint)bVar1;
           }
-          uVar5 = bVar2 + 0x20;
+          uVar4 = bVar2 + 0x20;
           if (0x19 < bVar2 - 0x41) {
-            uVar5 = (uint)bVar2;
+            uVar4 = (uint)bVar2;
           }
-          if (uVar4 != uVar5) {
-            Con_CloseChannelInternal(uVar3);
+          if (uVar3 != uVar4) {
+            Con_CloseChannelInternal(channel);
             goto LAB_141a57a99;
           }
         }
-        lVar8 = lVar8 + -1;
-      } while (uVar4 != 0);
+        lVar6 = lVar6 + -1;
+      } while (uVar3 != 0);
     }
-    uVar10 = uVar10 - 1;
+    uVar7 = uVar7 - 1;
   } while( true );
 }
 

@@ -2,12 +2,12 @@
 
 // 14190B890  SetNext  (xanim/proceduralbones/proceduralbones_allocator.cpp:54)
 
-void __thiscall XAnimProcBonesInstance::SetNext(XAnimProcBonesInstance *this,ushort param_1)
+void __thiscall XAnimProcBonesInstance::SetNext(XAnimProcBonesInstance *this,ushort next)
 
 {
-  this->nextLow = (uchar)param_1;
-  this->field_0xf = this->field_0xf ^ ((byte)(param_1 >> 8) ^ this->nextHigh) & 0xf;
-  if ((ushort)(this->nextHigh << 8 | param_1 & 0xff) != param_1) {
+  this->nextLow = (uchar)next;
+  this->field_0xf = this->field_0xf ^ ((byte)(next >> 8) ^ this->nextHigh) & 0xf;
+  if ((ushort)(this->nextHigh << 8 | next & 0xff) != next) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                        ,0x39,ASSERT_TYPE_ASSERT,"( Next() ) == ( next )","%s == %s\n\t%u, %u");
@@ -18,12 +18,12 @@ void __thiscall XAnimProcBonesInstance::SetNext(XAnimProcBonesInstance *this,ush
 
 // 14190B940  SetPrev  (xanim/proceduralbones/proceduralbones_allocator.cpp:66)
 
-void __thiscall XAnimProcBonesInstance::SetPrev(XAnimProcBonesInstance *this,ushort param_1)
+void __thiscall XAnimProcBonesInstance::SetPrev(XAnimProcBonesInstance *this,ushort prev)
 
 {
-  this->prevHigh = param_1 >> 8;
-  this->prevLow = (uchar)param_1;
-  if ((ushort)((ushort)((byte)(param_1 >> 8) & 0xf) << 8 | param_1 & 0xff) != param_1) {
+  this->prevHigh = prev >> 8;
+  this->prevLow = (uchar)prev;
+  if ((ushort)((ushort)((byte)(prev >> 8) & 0xf) << 8 | prev & 0xff) != prev) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                        ,0x45,ASSERT_TYPE_ASSERT,"( Prev() ) == ( prev )","%s == %s\n\t%u, %u");
@@ -34,7 +34,7 @@ void __thiscall XAnimProcBonesInstance::SetPrev(XAnimProcBonesInstance *this,ush
 
 // 14190B720  UNUSED_VAR<FastCriticalSection_const_*>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<FastCriticalSection_const_*>(FastCriticalSection **param_1)
+void __cdecl UNUSED_VAR<FastCriticalSection_const_*>(FastCriticalSection **__formal)
 
 {
   return;
@@ -55,7 +55,7 @@ void __cdecl _dynamic_initializer_for__s_procBonesGlob__(void)
 
 // 14190E9A0  XAnimProceduralBonesAllocator_GetServerAllocationSizeSP  (xanim/proceduralbones/proceduralbones_allocator.cpp:136)
 
-uint __cdecl XAnimProceduralBonesAllocator_GetServerAllocationSizeSP(int param_1)
+uint __cdecl XAnimProceduralBonesAllocator_GetServerAllocationSizeSP(int maxClients)
 
 {
   return 0x19000;
@@ -64,13 +64,13 @@ uint __cdecl XAnimProceduralBonesAllocator_GetServerAllocationSizeSP(int param_1
 
 // 14190E980  XAnimProceduralBonesAllocator_GetServerAllocationSizeMP  (xanim/proceduralbones/proceduralbones_allocator.cpp:142)
 
-uint __cdecl XAnimProceduralBonesAllocator_GetServerAllocationSizeMP(int param_1)
+uint __cdecl XAnimProceduralBonesAllocator_GetServerAllocationSizeMP(int maxClients)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 * 0x44c + 0x2000;
+  uVar2 = maxClients * 0x44c + 0x2000;
   uVar1 = 0x19000;
   if (0x19000 < uVar2) {
     uVar1 = uVar2;
@@ -81,7 +81,7 @@ uint __cdecl XAnimProceduralBonesAllocator_GetServerAllocationSizeMP(int param_1
 
 // 14190E320  XAnimProceduralBonesAllocator_GetClientAllocationSizeSP  (xanim/proceduralbones/proceduralbones_allocator.cpp:149)
 
-uint __cdecl XAnimProceduralBonesAllocator_GetClientAllocationSizeSP(int param_1)
+uint __cdecl XAnimProceduralBonesAllocator_GetClientAllocationSizeSP(int maxLocalClients)
 
 {
   return 0x89800;
@@ -90,7 +90,8 @@ uint __cdecl XAnimProceduralBonesAllocator_GetClientAllocationSizeSP(int param_1
 
 // 14190E310  XAnimProceduralBonesAllocator_GetClientAllocationSizeMP  (xanim/proceduralbones/proceduralbones_allocator.cpp:155)
 
-uint __cdecl XAnimProceduralBonesAllocator_GetClientAllocationSizeMP(int param_1,int param_2)
+uint __cdecl
+XAnimProceduralBonesAllocator_GetClientAllocationSizeMP(int maxLocalClients,int maxCharacters)
 
 {
   return 0x89800;
@@ -100,31 +101,31 @@ uint __cdecl XAnimProceduralBonesAllocator_GetClientAllocationSizeMP(int param_1
 // 14190BCF0  XAnimProcBonesSubAllocator_Init  (xanim/proceduralbones/proceduralbones_allocator.cpp:174)
 
 void __cdecl
-XAnimProcBonesSubAllocator_Init(XAnimProcBonesSubAllocator *param_1,void *param_2,ulong64 param_3)
+XAnimProcBonesSubAllocator_Init(XAnimProcBonesSubAllocator *subAlloc,void *mem,ulong64 sizeBytes)
 
 {
   char *pcVar1;
   char *pcVar2;
   
-  if (param_1->initialized != false) {
+  if (subAlloc->initialized != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                        ,0xaf,ASSERT_TYPE_ASSERT,"(!subAlloc->initialized)","%s");
   }
-  if (param_3 == 0) {
-    ntl::nxheap::clear((nxheap *)param_1);
+  if (sizeBytes == 0) {
+    ntl::nxheap::clear((nxheap *)subAlloc);
   }
   else {
-    if (param_2 == (void *)0x0) {
+    if (mem == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\buffer_allocator.h"
                          ,0x47,ASSERT_TYPE_ASSERT,"( p_buffer_start )","%s");
     }
-    ntl::nxheap::shutdown((nxheap *)param_1);
-    ntl::nxheap_region::shutdown((nxheap_region *)&(param_1->heap)._padding_);
-    pcVar1 = (char *)(param_1->heap)._padding_;
+    ntl::nxheap::shutdown((nxheap *)subAlloc);
+    ntl::nxheap_region::shutdown((nxheap_region *)&(subAlloc->heap)._padding_);
+    pcVar1 = (char *)(subAlloc->heap)._padding_;
     if (pcVar1 != (char *)0x0) {
-      pcVar2 = (param_1->heap).m_allocator.m_data.m_buffer;
+      pcVar2 = (subAlloc->heap).m_allocator.m_data.m_buffer;
       if ((pcVar1 != pcVar2) && (pcVar2 != (char *)0x0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\buffer_allocator.h"
@@ -132,16 +133,16 @@ XAnimProcBonesSubAllocator_Init(XAnimProcBonesSubAllocator *param_1,void *param_
                            "( ( p_ptr == m_data.begin() ) || ( p_ptr == 0 ) || ( m_data.begin() == 0 ) )"
                            ,"%s");
       }
-      (param_1->heap)._padding_ = 0;
-      (param_1->heap)._padding_ = 0;
+      (subAlloc->heap)._padding_ = 0;
+      (subAlloc->heap)._padding_ = 0;
     }
-    (param_1->heap).m_allocator.m_data.m_buffer = param_2;
-    (param_1->heap).m_allocator.m_data.m_size = param_3;
-    ntl::nxheap::shutdown((nxheap *)param_1);
-    ntl::nxheap_region::shutdown((nxheap_region *)&(param_1->heap)._padding_);
-    pcVar1 = (char *)(param_1->heap)._padding_;
+    (subAlloc->heap).m_allocator.m_data.m_buffer = mem;
+    (subAlloc->heap).m_allocator.m_data.m_size = sizeBytes;
+    ntl::nxheap::shutdown((nxheap *)subAlloc);
+    ntl::nxheap_region::shutdown((nxheap_region *)&(subAlloc->heap)._padding_);
+    pcVar1 = (char *)(subAlloc->heap)._padding_;
     if (pcVar1 != (char *)0x0) {
-      pcVar2 = (param_1->heap).m_allocator.m_data.m_buffer;
+      pcVar2 = (subAlloc->heap).m_allocator.m_data.m_buffer;
       if ((pcVar1 != pcVar2) && (pcVar2 != (char *)0x0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\buffer_allocator.h"
@@ -149,95 +150,97 @@ XAnimProcBonesSubAllocator_Init(XAnimProcBonesSubAllocator *param_1,void *param_
                            "( ( p_ptr == m_data.begin() ) || ( p_ptr == 0 ) || ( m_data.begin() == 0 ) )"
                            ,"%s");
       }
-      (param_1->heap)._padding_ = 0;
-      (param_1->heap)._padding_ = 0;
+      (subAlloc->heap)._padding_ = 0;
+      (subAlloc->heap)._padding_ = 0;
     }
-    if ((param_1->heap).m_allocator.m_data.m_size < param_3) {
+    if ((subAlloc->heap).m_allocator.m_data.m_size < sizeBytes) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\buffer_allocator.h"
                          ,0x38,ASSERT_TYPE_ASSERT,"( size_bytes <= m_data.size_in_bytes() )","%s");
     }
-    (param_1->heap)._padding_ = (longlong)(param_1->heap).m_allocator.m_data.m_buffer;
-    (param_1->heap)._padding_ = param_3;
-    if ((param_1->heap)._padding_ != 0) {
+    (subAlloc->heap)._padding_ = (longlong)(subAlloc->heap).m_allocator.m_data.m_buffer;
+    (subAlloc->heap)._padding_ = sizeBytes;
+    if ((subAlloc->heap)._padding_ != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\heap_allocator.h"
                          ,0xce,ASSERT_TYPE_ASSERT,"( !m_region.is_inited() )","%s");
     }
     ntl::nxheap_region::init
-              ((nxheap_region *)&(param_1->heap)._padding_,(void *)(param_1->heap)._padding_,
-               (param_1->heap)._padding_);
-    if ((param_1->heap)._padding_ != 0) {
+              ((nxheap_region *)&(subAlloc->heap)._padding_,(void *)(subAlloc->heap)._padding_,
+               (subAlloc->heap)._padding_);
+    if ((subAlloc->heap)._padding_ != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\heap_allocator.h"
                          ,0xd1,ASSERT_TYPE_ASSERT,"( !heap().is_inited() )","%s");
     }
-    ntl::nxheap::init((nxheap *)param_1,(nxheap_region *)&(param_1->heap)._padding_,DIR_BOTTOM_UP);
+    ntl::nxheap::init((nxheap *)subAlloc,(nxheap_region *)&(subAlloc->heap)._padding_,DIR_BOTTOM_UP)
+    ;
   }
-  (param_1->usedHandles).array[0] = 0;
-  (param_1->usedHandles).array[1] = 0;
-  (param_1->usedHandles).array[2] = 0;
-  (param_1->usedHandles).array[3] = 0;
-  (param_1->usedHandles).array[4] = 0;
-  (param_1->usedHandles).array[5] = 0;
-  (param_1->usedHandles).array[6] = 0;
-  (param_1->usedHandles).array[7] = 0;
-  (param_1->usedHandles).array[8] = 0;
-  (param_1->usedHandles).array[9] = 0;
-  (param_1->usedHandles).array[10] = 0;
-  (param_1->usedHandles).array[0xb] = 0;
-  (param_1->usedHandles).array[0xc] = 0;
-  (param_1->usedHandles).array[0xd] = 0;
-  (param_1->usedHandles).array[0xe] = 0;
-  (param_1->usedHandles).array[0xf] = 0;
-  (param_1->usedHandles).array[0x10] = 0;
-  (param_1->usedHandles).array[0x11] = 0;
-  (param_1->usedHandles).array[0x12] = 0;
-  (param_1->usedHandles).array[0x13] = 0;
-  (param_1->usedHandles).array[0x14] = 0;
-  (param_1->usedHandles).array[0x15] = 0;
-  (param_1->usedHandles).array[0x16] = 0;
-  (param_1->usedHandles).array[0x17] = 0;
-  (param_1->usedHandles).array[0x18] = 0;
-  (param_1->usedHandles).array[0x19] = 0;
-  (param_1->usedHandles).array[0x1a] = 0;
-  (param_1->usedHandles).array[0x1b] = 0;
-  (param_1->usedHandles).array[0x1c] = 0;
-  (param_1->usedHandles).array[0x1d] = 0;
-  (param_1->usedHandles).array[0x1e] = 0;
-  (param_1->usedHandles).array[0x1f] = 0;
-  memset(&param_1->instances,0,16000);
-  XAnimProcBonesInstance::SetNext((param_1->instances).m_data,0);
-  XAnimProcBonesInstance::SetPrev((param_1->instances).m_data,0);
-  bitarray_base<bitarray<1024>_>::setBit((bitarray_base<bitarray<1024>_> *)&param_1->usedHandles,0);
-  param_1->numAllocations = 0;
-  param_1->peakAllocations = 0;
-  param_1->peakInstances = 0;
-  param_1->numReclaimableAllocations = 0;
-  param_1->numFailedAllocations = 0;
-  param_1->peakRequestedBytes = 0;
-  param_1->peakUsedBytes = 0;
-  param_1->numInstances = 0;
-  param_1->salt = '\0';
-  param_1->initialized = true;
+  (subAlloc->usedHandles).array[0] = 0;
+  (subAlloc->usedHandles).array[1] = 0;
+  (subAlloc->usedHandles).array[2] = 0;
+  (subAlloc->usedHandles).array[3] = 0;
+  (subAlloc->usedHandles).array[4] = 0;
+  (subAlloc->usedHandles).array[5] = 0;
+  (subAlloc->usedHandles).array[6] = 0;
+  (subAlloc->usedHandles).array[7] = 0;
+  (subAlloc->usedHandles).array[8] = 0;
+  (subAlloc->usedHandles).array[9] = 0;
+  (subAlloc->usedHandles).array[10] = 0;
+  (subAlloc->usedHandles).array[0xb] = 0;
+  (subAlloc->usedHandles).array[0xc] = 0;
+  (subAlloc->usedHandles).array[0xd] = 0;
+  (subAlloc->usedHandles).array[0xe] = 0;
+  (subAlloc->usedHandles).array[0xf] = 0;
+  (subAlloc->usedHandles).array[0x10] = 0;
+  (subAlloc->usedHandles).array[0x11] = 0;
+  (subAlloc->usedHandles).array[0x12] = 0;
+  (subAlloc->usedHandles).array[0x13] = 0;
+  (subAlloc->usedHandles).array[0x14] = 0;
+  (subAlloc->usedHandles).array[0x15] = 0;
+  (subAlloc->usedHandles).array[0x16] = 0;
+  (subAlloc->usedHandles).array[0x17] = 0;
+  (subAlloc->usedHandles).array[0x18] = 0;
+  (subAlloc->usedHandles).array[0x19] = 0;
+  (subAlloc->usedHandles).array[0x1a] = 0;
+  (subAlloc->usedHandles).array[0x1b] = 0;
+  (subAlloc->usedHandles).array[0x1c] = 0;
+  (subAlloc->usedHandles).array[0x1d] = 0;
+  (subAlloc->usedHandles).array[0x1e] = 0;
+  (subAlloc->usedHandles).array[0x1f] = 0;
+  memset(&subAlloc->instances,0,16000);
+  XAnimProcBonesInstance::SetNext((subAlloc->instances).m_data,0);
+  XAnimProcBonesInstance::SetPrev((subAlloc->instances).m_data,0);
+  bitarray_base<bitarray<1024>_>::setBit((bitarray_base<bitarray<1024>_> *)&subAlloc->usedHandles,0)
+  ;
+  subAlloc->numAllocations = 0;
+  subAlloc->peakAllocations = 0;
+  subAlloc->peakInstances = 0;
+  subAlloc->numReclaimableAllocations = 0;
+  subAlloc->numFailedAllocations = 0;
+  subAlloc->peakRequestedBytes = 0;
+  subAlloc->peakUsedBytes = 0;
+  subAlloc->numInstances = 0;
+  subAlloc->salt = '\0';
+  subAlloc->initialized = true;
   return;
 }
 
 
 // 14190BA00  Sys_CheckLockWrite  (qcommon/threads_interlock.h:214)
 
-void __cdecl Sys_CheckLockWrite(FastCriticalSection *param_1)
+void __cdecl Sys_CheckLockWrite(FastCriticalSection *critSect)
 
 {
   threadId_t tVar1;
   
-  if (param_1 == (FastCriticalSection *)0x0) {
+  if (critSect == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xd8,
                        ASSERT_TYPE_ASSERT,"(critSect)","%s");
   }
   tVar1 = Sys_GetCurrentThreadId();
-  if (param_1->writeThreadId != tVar1) {
+  if (critSect->writeThreadId != tVar1) {
     Sys_GetCurrentThreadId();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xd9,
@@ -245,7 +248,7 @@ void __cdecl Sys_CheckLockWrite(FastCriticalSection *param_1)
                        "( critSect->writeThreadId ) == ( Sys_GetCurrentThreadId() )",
                        "%s == %s\n\t%i, %i");
   }
-  if (param_1->writeCount == 0) {
+  if (critSect->writeCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xda,
                        ASSERT_TYPE_ASSERT,"(critSect->writeCount)","%s");
@@ -256,34 +259,35 @@ void __cdecl Sys_CheckLockWrite(FastCriticalSection *param_1)
 
 // 14190E9B0  XAnimProceduralBonesAllocator_InitClientMemory  (xanim/proceduralbones/proceduralbones_allocator.cpp:219)
 
-void __cdecl XAnimProceduralBonesAllocator_InitClientMemory(void *param_1,ulong64 param_2)
+void __cdecl XAnimProceduralBonesAllocator_InitClientMemory(void *buffer,ulong64 size)
 
 {
-  XAnimProcBonesSubAllocator_Init(&s_procBonesGlob.clientAlloc,param_1,param_2);
+  XAnimProcBonesSubAllocator_Init(&s_procBonesGlob.clientAlloc,buffer,size);
   return;
 }
 
 
 // 14190E9D0  XAnimProceduralBonesAllocator_InitServerMemory  (xanim/proceduralbones/proceduralbones_allocator.cpp:225)
 
-void __cdecl XAnimProceduralBonesAllocator_InitServerMemory(void *param_1,ulong64 param_2)
+void __cdecl XAnimProceduralBonesAllocator_InitServerMemory(void *buffer,ulong64 size)
 
 {
-  XAnimProcBonesSubAllocator_Init(&s_procBonesGlob.serverAlloc,param_1,param_2);
+  XAnimProcBonesSubAllocator_Init(&s_procBonesGlob.serverAlloc,buffer,size);
   return;
 }
 
 
 // 14190CF60  XAnimProceduralBonesAllocator_AllocateClientMemorySP  (xanim/proceduralbones/proceduralbones_allocator.cpp:231)
 
-void __cdecl XAnimProceduralBonesAllocator_AllocateClientMemorySP(HunkUser *param_1,int param_2)
+void __cdecl
+XAnimProceduralBonesAllocator_AllocateClientMemorySP(HunkUser *hunkUser,int maxLocalClients)
 
 {
-  void *pvVar1;
+  void *mem;
   
-  pvVar1 = Mem_HunkUser_AllocInternal
-                     (param_1,0x89800,0x10,"XAnimProceduralBonesAllocator_AllocateClientMemorySP");
-  XAnimProcBonesSubAllocator_Init(&s_procBonesGlob.clientAlloc,pvVar1,0x89800);
+  mem = Mem_HunkUser_AllocInternal
+                  (hunkUser,0x89800,0x10,"XAnimProceduralBonesAllocator_AllocateClientMemorySP");
+  XAnimProcBonesSubAllocator_Init(&s_procBonesGlob.clientAlloc,mem,0x89800);
   return;
 }
 
@@ -291,50 +295,51 @@ void __cdecl XAnimProceduralBonesAllocator_AllocateClientMemorySP(HunkUser *para
 // 14190CF10  XAnimProceduralBonesAllocator_AllocateClientMemoryMP  (xanim/proceduralbones/proceduralbones_allocator.cpp:240)
 
 void __cdecl
-XAnimProceduralBonesAllocator_AllocateClientMemoryMP(HunkUser *param_1,int param_2,int param_3)
+XAnimProceduralBonesAllocator_AllocateClientMemoryMP
+          (HunkUser *hunkUser,int maxLocalClients,int maxCharacters)
 
 {
-  void *pvVar1;
+  void *mem;
   
-  pvVar1 = Mem_HunkUser_AllocInternal
-                     (param_1,0x89800,0x10,"XAnimProceduralBonesAllocator_AllocateClientMemoryMP");
-  XAnimProcBonesSubAllocator_Init(&s_procBonesGlob.clientAlloc,pvVar1,0x89800);
+  mem = Mem_HunkUser_AllocInternal
+                  (hunkUser,0x89800,0x10,"XAnimProceduralBonesAllocator_AllocateClientMemoryMP");
+  XAnimProcBonesSubAllocator_Init(&s_procBonesGlob.clientAlloc,mem,0x89800);
   return;
 }
 
 
 // 14190D6D0  XAnimProceduralBonesAllocator_AllocateServerMemorySP  (xanim/proceduralbones/proceduralbones_allocator.cpp:249)
 
-void __cdecl XAnimProceduralBonesAllocator_AllocateServerMemorySP(HunkUser *param_1,int param_2)
+void __cdecl XAnimProceduralBonesAllocator_AllocateServerMemorySP(HunkUser *hunkUser,int maxClients)
 
 {
-  void *pvVar1;
+  void *mem;
   
-  pvVar1 = Mem_HunkUser_AllocInternal
-                     (param_1,0x19000,0x10,"XAnimProceduralBonesAllocator_AllocateServerMemorySP");
-  XAnimProcBonesSubAllocator_Init(&s_procBonesGlob.serverAlloc,pvVar1,0x19000);
+  mem = Mem_HunkUser_AllocInternal
+                  (hunkUser,0x19000,0x10,"XAnimProceduralBonesAllocator_AllocateServerMemorySP");
+  XAnimProcBonesSubAllocator_Init(&s_procBonesGlob.serverAlloc,mem,0x19000);
   return;
 }
 
 
 // 14190D670  XAnimProceduralBonesAllocator_AllocateServerMemoryMP  (xanim/proceduralbones/proceduralbones_allocator.cpp:258)
 
-void __cdecl XAnimProceduralBonesAllocator_AllocateServerMemoryMP(HunkUser *param_1,int param_2)
+void __cdecl XAnimProceduralBonesAllocator_AllocateServerMemoryMP(HunkUser *hunkUser,int maxClients)
 
 {
   uint uVar1;
-  void *pvVar2;
-  uint uVar3;
+  void *mem;
+  uint uVar2;
   
-  uVar3 = param_2 * 0x44c + 0x2000;
+  uVar2 = maxClients * 0x44c + 0x2000;
   uVar1 = 0x19000;
-  if (0x19000 < uVar3) {
-    uVar1 = uVar3;
+  if (0x19000 < uVar2) {
+    uVar1 = uVar2;
   }
-  pvVar2 = Mem_HunkUser_AllocInternal
-                     (param_1,(ulonglong)uVar1,0x10,
-                      "XAnimProceduralBonesAllocator_AllocateServerMemoryMP");
-  XAnimProcBonesSubAllocator_Init(&s_procBonesGlob.serverAlloc,pvVar2,(ulonglong)uVar1);
+  mem = Mem_HunkUser_AllocInternal
+                  (hunkUser,(ulonglong)uVar1,0x10,
+                   "XAnimProceduralBonesAllocator_AllocateServerMemoryMP");
+  XAnimProcBonesSubAllocator_Init(&s_procBonesGlob.serverAlloc,mem,(ulonglong)uVar1);
   return;
 }
 
@@ -342,17 +347,17 @@ void __cdecl XAnimProceduralBonesAllocator_AllocateServerMemoryMP(HunkUser *para
 // 14190F570  setBit  (qcommon/bitarray.h:262)
 
 void __thiscall
-bitarray_base<bitarray<1024>_>::setBit(bitarray_base<bitarray<1024>_> *this,uint param_1)
+bitarray_base<bitarray<1024>_>::setBit(bitarray_base<bitarray<1024>_> *this,uint pos)
 
 {
-  if (0x3ff < param_1) {
+  if (0x3ff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) =
-       *(uint *)(this + (ulonglong)(param_1 >> 5) * 4) | 0x80000000U >> ((byte)param_1 & 0x1f);
+  *(uint *)(this + (ulonglong)(pos >> 5) * 4) =
+       *(uint *)(this + (ulonglong)(pos >> 5) * 4) | 0x80000000U >> ((byte)pos & 0x1f);
   return;
 }
 
@@ -455,7 +460,8 @@ void __cdecl XAnimProceduralBonesAllocator_FreeServerMemory(void)
 
 // 14190E330  XAnimProceduralBonesAllocator_GetDebugInfo  (xanim/proceduralbones/proceduralbones_allocator.cpp:281)
 
-void __cdecl XAnimProceduralBonesAllocator_GetDebugInfo(XAnimProcBonesAllocatorDebugInfo *param_1)
+void __cdecl
+XAnimProceduralBonesAllocator_GetDebugInfo(XAnimProcBonesAllocatorDebugInfo *outDebugInfo)
 
 {
   longlong *plVar1;
@@ -472,16 +478,16 @@ void __cdecl XAnimProceduralBonesAllocator_GetDebugInfo(XAnimProcBonesAllocatorD
   XAnimProcBonesAllocatorDebugInfo *local_38;
   XAnimProcBonesSubAllocatorDebugInfo *local_30;
   
-  if (param_1 == (XAnimProcBonesAllocatorDebugInfo *)0x0) {
+  if (outDebugInfo == (XAnimProcBonesAllocatorDebugInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                        ,0x11a,ASSERT_TYPE_ASSERT,"(outDebugInfo)","%s");
   }
-  memset(param_1,0,0x70);
+  memset(outDebugInfo,0,0x70);
   local_48[0] = &s_procBonesGlob;
-  local_38 = param_1;
+  local_38 = outDebugInfo;
   local_48[1] = (XAnimProcBonesAllocatorGlob *)0x14fffac08;
-  local_30 = &param_1->client;
+  local_30 = &outDebugInfo->client;
   lVar9 = 0;
   local_res8 = 2;
   do {
@@ -568,19 +574,20 @@ void __cdecl XAnimProceduralBonesAllocator_GetDebugInfo(XAnimProcBonesAllocatorD
 
 void __cdecl
 XAnimProceduralBonesAllocator_PrintSubAllocatorDebugInfoToBuffer
-          (XAnimProcBonesSubAllocatorDebugInfo *param_1,char *param_2,int *param_3,ulong64 param_4)
+          (XAnimProcBonesSubAllocatorDebugInfo *debugInfo,char *buffer,int *bufferPos,
+          ulong64 bufferSize)
 
 {
-  if (param_3 == (int *)0x0) {
+  if (bufferPos == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                        ,0x149,ASSERT_TYPE_ASSERT,"(bufferPos)","%s");
   }
-  Com_sprintfPos_truncate(param_2,param_4,param_3,"^7%zu / %zuKb used (%lu%%), %zuKb peak\n");
-  Com_sprintfPos_truncate(param_2,param_4,param_3,"%s%zu^7Kb peak requested\n");
+  Com_sprintfPos_truncate(buffer,bufferSize,bufferPos,"^7%zu / %zuKb used (%lu%%), %zuKb peak\n");
+  Com_sprintfPos_truncate(buffer,bufferSize,bufferPos,"%s%zu^7Kb peak requested\n");
   Com_sprintfPos_truncate
-            (param_2,param_4,param_3,"^7%d / %d instances, %d peak, %s%d ^7reclaimable\n");
-  Com_sprintfPos_truncate(param_2,param_4,param_3,"^7%d allocations, %s%d ^7failed\n");
+            (buffer,bufferSize,bufferPos,"^7%d / %d instances, %d peak, %s%d ^7reclaimable\n");
+  Com_sprintfPos_truncate(buffer,bufferSize,bufferPos,"^7%d allocations, %s%d ^7failed\n");
   return;
 }
 
@@ -591,7 +598,7 @@ XAnimProceduralBonesAllocator_PrintSubAllocatorDebugInfoToBuffer
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-XAnimProceduralBonesAllocator_PrintDebugInfoToBuffer(char *param_1,int *param_2,ulong64 param_3)
+XAnimProceduralBonesAllocator_PrintDebugInfoToBuffer(char *buffer,int *bufferPos,ulong64 bufferSize)
 
 {
   undefined1 auStack_b8 [32];
@@ -600,13 +607,13 @@ XAnimProceduralBonesAllocator_PrintDebugInfoToBuffer(char *param_1,int *param_2,
   
   local_28 = __security_cookie ^ (ulonglong)auStack_b8;
   XAnimProceduralBonesAllocator_GetDebugInfo(&local_98);
-  Com_sprintfPos_truncate(param_1,param_3,param_2,"^3CLIENT\n");
+  Com_sprintfPos_truncate(buffer,bufferSize,bufferPos,"^3CLIENT\n");
   XAnimProceduralBonesAllocator_PrintSubAllocatorDebugInfoToBuffer
-            (&local_98.client,param_1,param_2,param_3);
-  Com_sprintfPos_truncate(param_1,param_3,param_2,"\n");
-  Com_sprintfPos_truncate(param_1,param_3,param_2,"^6SERVER\n");
+            (&local_98.client,buffer,bufferPos,bufferSize);
+  Com_sprintfPos_truncate(buffer,bufferSize,bufferPos,"\n");
+  Com_sprintfPos_truncate(buffer,bufferSize,bufferPos,"^6SERVER\n");
   XAnimProceduralBonesAllocator_PrintSubAllocatorDebugInfoToBuffer
-            (&local_98.server,param_1,param_2,param_3);
+            (&local_98.server,buffer,bufferPos,bufferSize);
   return;
 }
 
@@ -649,7 +656,7 @@ void __cdecl XAnimProceduralBonesAllocator_PrintDebugInfoToConsole(void)
 // global s_procBonesGlob 14fff6d01 HighGlobal bool (1)
 
 XAnimProcBonesInstance * __cdecl
-XAnimProceduralBonesAllocator_GetInstance(DObjProceduralBonesHandle param_1)
+XAnimProceduralBonesAllocator_GetInstance(DObjProceduralBonesHandle handle)
 
 {
   ushort uVar1;
@@ -657,13 +664,13 @@ XAnimProceduralBonesAllocator_GetInstance(DObjProceduralBonesHandle param_1)
   longlong lVar3;
   byte bVar4;
   
-  bVar4 = (byte)(param_1.m_value >> 0x1e) & 1;
-  if (param_1.m_value == 0) {
+  bVar4 = (byte)(handle.m_value >> 0x1e) & 1;
+  if (handle.m_value == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x1b9,
                        ASSERT_TYPE_ASSERT,"(IsValid())","%s");
   }
-  uVar1 = truncate_cast<unsigned_short,unsigned_int>(param_1.m_value & 0x1fff);
+  uVar1 = truncate_cast<unsigned_short,unsigned_int>(handle.m_value & 0x1fff);
   if (999 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
@@ -714,7 +721,7 @@ XAnimProceduralBonesAllocator_GetInstance(DObjProceduralBonesHandle param_1)
 /* WARNING: Removing unreachable block (ram,0x00014190ccd1) */
 
 void __cdecl
-XAnimProcBonsSubAllocator_LRUList_Unlink(XAnimProcBonesSubAllocator *param_1,ushort param_2)
+XAnimProcBonsSubAllocator_LRUList_Unlink(XAnimProcBonesSubAllocator *subAlloc,ushort index)
 
 {
   XAnimProcBonesInstance *this;
@@ -730,13 +737,13 @@ XAnimProcBonsSubAllocator_LRUList_Unlink(XAnimProcBonesSubAllocator *param_1,ush
   ulonglong uVar10;
   ushort uVar11;
   
-  Sys_CheckLockWrite(&param_1->cs);
-  if (999 < (ulonglong)param_2) {
+  Sys_CheckLockWrite(&subAlloc->cs);
+  if (999 < (ulonglong)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",0x57,
                        ASSERT_TYPE_ASSERT,"( index < size() )","%s");
   }
-  this = (param_1->instances).m_data + param_2;
+  this = (subAlloc->instances).m_data + index;
   uVar9 = ((ulonglong)(byte)this->field_0xf & 0xfffffffffffffff0) << 4 | (ulonglong)this->prevLow;
   if (999 < uVar9) {
                     /* WARNING: Subroutine does not return */
@@ -749,35 +756,35 @@ XAnimProcBonsSubAllocator_LRUList_Unlink(XAnimProcBonesSubAllocator *param_1,ush
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",0x57,
                        ASSERT_TYPE_ASSERT,"( index < size() )","%s");
   }
-  puVar1 = &(param_1->instances).m_data[uVar9].nextLow;
-  puVar2 = &(param_1->instances).m_data[uVar9].field_0xf;
-  if ((CONCAT11(*puVar2,*puVar1) & 0xfff) != param_2) {
+  puVar1 = &(subAlloc->instances).m_data[uVar9].nextLow;
+  puVar2 = &(subAlloc->instances).m_data[uVar9].field_0xf;
+  if ((CONCAT11(*puVar2,*puVar1) & 0xfff) != index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                        ,0x196,ASSERT_TYPE_ASSERT,"( prevEntry->Next() ) == ( index )",
                        "%s == %s\n\t%i, %i");
   }
-  puVar3 = &(param_1->instances).m_data[uVar10].prevLow;
-  if (CONCAT11((param_1->instances).m_data[uVar10].prevHigh,*puVar3) != param_2) {
+  puVar3 = &(subAlloc->instances).m_data[uVar10].prevLow;
+  if (CONCAT11((subAlloc->instances).m_data[uVar10].prevHigh,*puVar3) != index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                        ,0x197,ASSERT_TYPE_ASSERT,"( nextEntry->Prev() ) == ( index )",
                        "%s == %s\n\t%i, %i");
   }
-  if (0x3ff < param_2) {
+  if (0x3ff < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  if (((param_1->usedHandles).array[param_2 >> 5] & 0x80000000U >> ((byte)param_2 & 0x1f)) == 0) {
+  if (((subAlloc->usedHandles).array[index >> 5] & 0x80000000U >> ((byte)index & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                        ,0x199,ASSERT_TYPE_ASSERT,"(subAlloc->usedHandles.testBit( index ))","%s");
   }
   uVar8 = ((byte)this->field_0xf & 0xfffffff0) << 4 | (uint)this->prevLow;
   if (uVar8 < 0x400) {
-    if (((param_1->usedHandles).array[uVar8 >> 5] & 0x80000000U >> (this->prevLow & 0x1f)) == 0) {
+    if (((subAlloc->usedHandles).array[uVar8 >> 5] & 0x80000000U >> (this->prevLow & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                          ,0x19a,ASSERT_TYPE_ASSERT,
@@ -790,7 +797,7 @@ XAnimProcBonsSubAllocator_LRUList_Unlink(XAnimProcBonesSubAllocator *param_1,ush
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "pos < impl()->getBitCount()\n\t%i, %i");
     }
-    if (((param_1->usedHandles).array[uVar8 >> 5] & 0x80000000U >> (this->nextLow & 0x1f)) == 0) {
+    if (((subAlloc->usedHandles).array[uVar8 >> 5] & 0x80000000U >> (this->nextLow & 0x1f)) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                          ,0x19b,ASSERT_TYPE_ASSERT,
@@ -803,11 +810,11 @@ XAnimProcBonsSubAllocator_LRUList_Unlink(XAnimProcBonesSubAllocator *param_1,ush
     *puVar2 = bVar7 | *puVar2 & 0xf0;
     if (CONCAT11(bVar7,uVar5) == uVar11) {
       *puVar3 = this->prevLow;
-      (param_1->instances).m_data[uVar10].prevHigh = this->prevHigh;
-      XAnimProcBonesInstance::SetNext(this,param_2);
-      this->prevHigh = param_2 >> 8;
-      this->prevLow = (byte)param_2;
-      if ((ushort)((ushort)((byte)(param_2 >> 8) & 0xf) << 8 | param_2 & 0xff) == param_2) {
+      (subAlloc->instances).m_data[uVar10].prevHigh = this->prevHigh;
+      XAnimProcBonesInstance::SetNext(this,index);
+      this->prevHigh = index >> 8;
+      this->prevLow = (byte)index;
+      if ((ushort)((ushort)((byte)(index >> 8) & 0xf) << 8 | index & 0xff) == index) {
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -830,7 +837,7 @@ XAnimProcBonsSubAllocator_LRUList_Unlink(XAnimProcBonesSubAllocator *param_1,ush
 /* WARNING: Removing unreachable block (ram,0x00014190c2b5) */
 
 void __cdecl
-XAnimProcBonesSubAllocator_LRUList_PushBack(XAnimProcBonesSubAllocator *param_1,ushort param_2)
+XAnimProcBonesSubAllocator_LRUList_PushBack(XAnimProcBonesSubAllocator *subAlloc,ushort index)
 
 {
   undefined1 *puVar1;
@@ -839,21 +846,21 @@ XAnimProcBonesSubAllocator_LRUList_PushBack(XAnimProcBonesSubAllocator *param_1,
   XAnimProcBonesInstance *this;
   ulonglong uVar4;
   
-  uVar4 = (ulonglong)param_2;
-  Sys_CheckLockWrite(&param_1->cs);
+  uVar4 = (ulonglong)index;
+  Sys_CheckLockWrite(&subAlloc->cs);
   if (999 < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",0x57,
                        ASSERT_TYPE_ASSERT,"( index < size() )","%s");
   }
-  uVar3 = ((ulonglong)(byte)(param_1->instances).m_data[0].field_0xf & 0xfffffffffffffff0) << 4 |
-          (ulonglong)(param_1->instances).m_data[0].prevLow;
+  uVar3 = ((ulonglong)(byte)(subAlloc->instances).m_data[0].field_0xf & 0xfffffffffffffff0) << 4 |
+          (ulonglong)(subAlloc->instances).m_data[0].prevLow;
   if (999 < uVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",0x57,
                        ASSERT_TYPE_ASSERT,"( index < size() )","%s");
   }
-  this = (param_1->instances).m_data + uVar3;
+  this = (subAlloc->instances).m_data + uVar3;
   if ((CONCAT11(this->field_0xf,this->nextLow) & 0xfff) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
@@ -861,16 +868,16 @@ XAnimProcBonesSubAllocator_LRUList_PushBack(XAnimProcBonesSubAllocator *param_1,
                        "( ( prevEntry->Next() == XANIM_PROCEDURALBONES_LRU_LIST_SENTINEL_INDEX ) )",
                        "( prevEntry->Next() ) = %u");
   }
-  (param_1->instances).m_data[uVar4].nextHigh = '\0';
-  (param_1->instances).m_data[uVar4].nextLow = '\0';
-  (param_1->instances).m_data[uVar4].prevLow = (param_1->instances).m_data[0].prevLow;
-  puVar1 = &(param_1->instances).m_data[uVar4].field_0xf;
-  (param_1->instances).m_data[uVar4].nextHigh = '\0';
-  (param_1->instances).m_data[uVar4].prevHigh = (param_1->instances).m_data[0].prevHigh;
-  (param_1->instances).m_data[0].prevHigh = param_2 >> 8;
-  (param_1->instances).m_data[0].prevLow = (uchar)param_2;
-  if ((ushort)((ushort)((byte)(param_2 >> 8) & 0xf) << 8 | param_2 & 0xff) == param_2) {
-    XAnimProcBonesInstance::SetNext(this,param_2);
+  (subAlloc->instances).m_data[uVar4].nextHigh = '\0';
+  (subAlloc->instances).m_data[uVar4].nextLow = '\0';
+  (subAlloc->instances).m_data[uVar4].prevLow = (subAlloc->instances).m_data[0].prevLow;
+  puVar1 = &(subAlloc->instances).m_data[uVar4].field_0xf;
+  (subAlloc->instances).m_data[uVar4].nextHigh = '\0';
+  (subAlloc->instances).m_data[uVar4].prevHigh = (subAlloc->instances).m_data[0].prevHigh;
+  (subAlloc->instances).m_data[0].prevHigh = index >> 8;
+  (subAlloc->instances).m_data[0].prevLow = (uchar)index;
+  if ((ushort)((ushort)((byte)(index >> 8) & 0xf) << 8 | index & 0xff) == index) {
+    XAnimProcBonesInstance::SetNext(this,index);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -881,13 +888,13 @@ XAnimProcBonesSubAllocator_LRUList_PushBack(XAnimProcBonesSubAllocator *param_1,
 
 // 14190BB30  XAnimProcBonesInstance_Lock  (xanim/proceduralbones/proceduralbones_allocator.cpp:444)
 
-void __cdecl XAnimProcBonesInstance_Lock(XAnimProcBonesInstance *param_1)
+void __cdecl XAnimProcBonesInstance_Lock(XAnimProcBonesInstance *instance)
 
 {
   long *plVar1;
   int iVar2;
   
-  plVar1 = &param_1->locked;
+  plVar1 = &instance->locked;
   do {
     if (*plVar1 == 0) {
       if (((ulonglong)plVar1 & 3) != 0) {
@@ -914,14 +921,14 @@ void __cdecl XAnimProcBonesInstance_Lock(XAnimProcBonesInstance *param_1)
 
 // 14190BBC0  XAnimProcBonesInstance_TryLock  (xanim/proceduralbones/proceduralbones_allocator.cpp:452)
 
-bool __cdecl XAnimProcBonesInstance_TryLock(XAnimProcBonesInstance *param_1)
+bool __cdecl XAnimProcBonesInstance_TryLock(XAnimProcBonesInstance *instance)
 
 {
   long *plVar1;
   int iVar2;
   
-  plVar1 = &param_1->locked;
-  if (param_1->locked == 0) {
+  plVar1 = &instance->locked;
+  if (instance->locked == 0) {
     if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -944,22 +951,22 @@ bool __cdecl XAnimProcBonesInstance_TryLock(XAnimProcBonesInstance *param_1)
 
 // 14190BC40  XAnimProcBonesInstance_Unlock  (xanim/proceduralbones/proceduralbones_allocator.cpp:459)
 
-void __cdecl XAnimProcBonesInstance_Unlock(XAnimProcBonesInstance *param_1)
+void __cdecl XAnimProcBonesInstance_Unlock(XAnimProcBonesInstance *instance)
 
 {
-  if (param_1->locked == 0) {
+  if (instance->locked == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                        ,0x1cc,ASSERT_TYPE_ASSERT,"(instance->locked)","%s");
   }
-  if (((ulonglong)&param_1->locked & 3) != 0) {
+  if (((ulonglong)&instance->locked & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x96,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( addr, sizeof( volatile_int32 ) ) ) )",
                        "( addr ) = %p");
   }
   LOCK();
-  param_1->locked = 0;
+  instance->locked = 0;
   UNLOCK();
   return;
 }
@@ -967,44 +974,45 @@ void __cdecl XAnimProcBonesInstance_Unlock(XAnimProcBonesInstance *param_1)
 
 // 14190C430  XAnimProcBonesSubAllocator_UpdateLRUList  (xanim/proceduralbones/proceduralbones_allocator.cpp:468)
 
-void __cdecl XAnimProcBonesSubAllocator_UpdateLRUList(XAnimProcBonesSubAllocator *param_1)
+void __cdecl XAnimProcBonesSubAllocator_UpdateLRUList(XAnimProcBonesSubAllocator *subAlloc)
 
 {
   long *plVar1;
-  FastCriticalSection *pFVar2;
-  int iVar3;
-  undefined1 uVar4;
-  uchar uVar5;
-  ushort uVar6;
-  ushort uVar7;
-  XAnimProcBonesInstance *pXVar8;
+  FastCriticalSection *critSect;
+  int iVar2;
+  undefined1 uVar3;
+  uchar uVar4;
+  ushort uVar5;
+  ushort index;
+  XAnimProcBonesInstance *pXVar6;
   
-  if (param_1->initialized == false) {
+  if (subAlloc->initialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                        ,0x1d8,ASSERT_TYPE_ASSERT,"(subAlloc->initialized)","%s");
   }
-  pFVar2 = &param_1->cs;
-  if (pFVar2 == (FastCriticalSection *)0x0) {
+  critSect = &subAlloc->cs;
+  if (critSect == (FastCriticalSection *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xe4,
                        ASSERT_TYPE_ASSERT,"(cs)","%s");
   }
-  Sys_LockWrite(pFVar2);
-  uVar5 = (param_1->instances).m_data[0].prevLow;
-  param_1->numReclaimableAllocations = 0;
-  uVar6 = CONCAT11((param_1->instances).m_data[0].field_0xf,(param_1->instances).m_data[0].nextLow);
+  Sys_LockWrite(critSect);
+  uVar4 = (subAlloc->instances).m_data[0].prevLow;
+  subAlloc->numReclaimableAllocations = 0;
+  uVar5 = CONCAT11((subAlloc->instances).m_data[0].field_0xf,(subAlloc->instances).m_data[0].nextLow
+                  );
   do {
-    uVar7 = uVar6 & 0xfff;
-    if (uVar7 == 0) break;
-    if (999 < (ulonglong)uVar7) {
+    index = uVar5 & 0xfff;
+    if (index == 0) break;
+    if (999 < (ulonglong)index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                          0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
     }
-    pXVar8 = (param_1->instances).m_data + uVar7;
-    uVar6 = CONCAT11(pXVar8->field_0xf,pXVar8->nextLow);
-    plVar1 = &pXVar8->locked;
+    pXVar6 = (subAlloc->instances).m_data + index;
+    uVar5 = CONCAT11(pXVar6->field_0xf,pXVar6->nextLow);
+    plVar1 = &pXVar6->locked;
     if (*plVar1 != 0) {
 LAB_14190c5d4:
                     /* WARNING: Subroutine does not return */
@@ -1019,24 +1027,24 @@ LAB_14190c5d4:
                          "( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )","( target ) = %p");
     }
     LOCK();
-    iVar3 = *plVar1;
-    if (iVar3 == 0) {
+    iVar2 = *plVar1;
+    if (iVar2 == 0) {
       *plVar1 = 1;
     }
     UNLOCK();
-    if (iVar3 != 0) goto LAB_14190c5d4;
-    if (pXVar8->procBones == (DObjProceduralBones *)0x0) {
+    if (iVar2 != 0) goto LAB_14190c5d4;
+    if (pXVar6->procBones == (DObjProceduralBones *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                          ,0x1ea,ASSERT_TYPE_ASSERT,"(instance->procBones != nullptr)","%s");
     }
-    if (pXVar8->active == 0) {
-      param_1->numReclaimableAllocations = param_1->numReclaimableAllocations + 1;
+    if (pXVar6->active == 0) {
+      subAlloc->numReclaimableAllocations = subAlloc->numReclaimableAllocations + 1;
     }
     else {
-      XAnimProcBonsSubAllocator_LRUList_Unlink(param_1,uVar7);
-      XAnimProcBonesSubAllocator_LRUList_PushBack(param_1,uVar7);
-      pXVar8->active = '\0';
+      XAnimProcBonsSubAllocator_LRUList_Unlink(subAlloc,index);
+      XAnimProcBonesSubAllocator_LRUList_PushBack(subAlloc,index);
+      pXVar6->active = '\0';
     }
     if (*plVar1 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1052,8 +1060,8 @@ LAB_14190c5d4:
     LOCK();
     *plVar1 = 0;
     UNLOCK();
-  } while (uVar7 != CONCAT11((param_1->instances).m_data[0].prevHigh,uVar5));
-  Sys_UnlockWrite(pFVar2);
+  } while (index != CONCAT11((subAlloc->instances).m_data[0].prevHigh,uVar4));
+  Sys_UnlockWrite(critSect);
   return;
 }
 
@@ -1083,14 +1091,14 @@ void __cdecl XAnimProceduralBonesAllocator_BeginServerFrame(void)
 
 bool __cdecl
 XAnimProceduralBonesAllocator_EnoughMemoryForAllocation
-          (XAnimProcBonesSubAllocator *param_1,ulong64 param_2)
+          (XAnimProcBonesSubAllocator *subAlloc,ulong64 size)
 
 {
   int iVar1;
   ulong64 uVar2;
   ulong64 uVar3;
   
-  uVar2 = ntl::nxheap::largest_aligned_free_block((nxheap *)param_1,0x10);
+  uVar2 = ntl::nxheap::largest_aligned_free_block((nxheap *)subAlloc,0x10);
   iVar1 = Dvar_GetInt_Internal_DebugName
                     (DCONST_DVARINT_xanim_proceduralBonesDebugMemoryBudget,
                      "xanim_proceduralBonesDebugMemoryBudget");
@@ -1100,26 +1108,26 @@ XAnimProceduralBonesAllocator_EnoughMemoryForAllocation
                       (DCONST_DVARINT_xanim_proceduralBonesDebugMemoryBudget,
                        "xanim_proceduralBonesDebugMemoryBudget");
     uVar3 = 0;
-    if ((ulonglong)(param_1->heap)._padding_ <= (ulonglong)(longlong)(iVar1 << 10)) {
-      uVar3 = (longlong)(iVar1 << 10) - (param_1->heap)._padding_;
+    if ((ulonglong)(subAlloc->heap)._padding_ <= (ulonglong)(longlong)(iVar1 << 10)) {
+      uVar3 = (longlong)(iVar1 << 10) - (subAlloc->heap)._padding_;
     }
     if (uVar2 < uVar3) {
       uVar3 = uVar2;
     }
   }
-  return param_2 < uVar3;
+  return size < uVar3;
 }
 
 
 // 14190E030  XAnimProceduralBonesAllocator_FreeInstanceData  (xanim/proceduralbones/proceduralbones_allocator.cpp:552)
 
 void __cdecl
-XAnimProceduralBonesAllocator_FreeInstanceData(XAnimProcBonesSubAllocator *param_1,ushort param_2)
+XAnimProceduralBonesAllocator_FreeInstanceData(XAnimProcBonesSubAllocator *subAlloc,ushort index)
 
 {
   ulonglong uVar1;
   
-  if (999 < param_2) {
+  if (999 < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                        ,0x229,ASSERT_TYPE_ASSERT,
@@ -1127,59 +1135,59 @@ XAnimProceduralBonesAllocator_FreeInstanceData(XAnimProcBonesSubAllocator *param
                        "index doesn\'t index XANIM_PROCEDURALBONES_MAX_INSTANCES\n\t%i not in [0, %i)"
                       );
   }
-  uVar1 = (ulonglong)param_2;
+  uVar1 = (ulonglong)index;
   if (999 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",0x57,
                        ASSERT_TYPE_ASSERT,"( index < size() )","%s");
   }
-  Sys_CheckLockWrite(&param_1->cs);
-  if ((param_1->instances).m_data[uVar1].locked == 0) {
+  Sys_CheckLockWrite(&subAlloc->cs);
+  if ((subAlloc->instances).m_data[uVar1].locked == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                        ,0x22e,ASSERT_TYPE_ASSERT,"(instance->locked)","%s");
   }
-  if ((param_1->instances).m_data[uVar1].procBones == (DObjProceduralBones *)0x0) {
+  if ((subAlloc->instances).m_data[uVar1].procBones == (DObjProceduralBones *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                        ,0x22f,ASSERT_TYPE_ASSERT,"(instance->procBones != nullptr)","%s");
   }
-  ntl::nxheap::free((nxheap *)param_1,(param_1->instances).m_data[uVar1].procBones);
-  (param_1->instances).m_data[uVar1].procBones = (DObjProceduralBones *)0x0;
-  if (param_1->numAllocations == 0) {
+  ntl::nxheap::free((nxheap *)subAlloc,(subAlloc->instances).m_data[uVar1].procBones);
+  (subAlloc->instances).m_data[uVar1].procBones = (DObjProceduralBones *)0x0;
+  if (subAlloc->numAllocations == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                        ,0x235,ASSERT_TYPE_ASSERT,"(subAlloc->numAllocations > 0)","%s");
   }
-  param_1->numAllocations = param_1->numAllocations - 1;
-  XAnimProcBonsSubAllocator_LRUList_Unlink(param_1,param_2);
+  subAlloc->numAllocations = subAlloc->numAllocations - 1;
+  XAnimProcBonsSubAllocator_LRUList_Unlink(subAlloc,index);
   return;
 }
 
 
 // 14190E9F0  XAnimProceduralBonesAllocator_Lock  (xanim/proceduralbones/proceduralbones_allocator.cpp:575)
 
-void __cdecl XAnimProceduralBonesAllocator_Lock(DObjProceduralBonesHandle param_1)
+void __cdecl XAnimProceduralBonesAllocator_Lock(DObjProceduralBonesHandle handle)
 
 {
-  XAnimProcBonesInstance *pXVar1;
+  XAnimProcBonesInstance *instance;
   
-  if (param_1.m_value == 0) {
+  if (handle.m_value == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                        ,0x240,ASSERT_TYPE_ASSERT,"(handle.IsValid())","%s");
   }
-  pXVar1 = XAnimProceduralBonesAllocator_GetInstance(param_1);
-  XAnimProcBonesInstance_Lock(pXVar1);
-  if (param_1.m_value == 0) {
+  instance = XAnimProceduralBonesAllocator_GetInstance(handle);
+  XAnimProcBonesInstance_Lock(instance);
+  if (handle.m_value == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x1c0,
                        ASSERT_TYPE_ASSERT,"(IsValid())","%s");
   }
-  if (((byte)(param_1.m_value >> 0xd) & 0x7f) == pXVar1->salt) {
+  if (((byte)(handle.m_value >> 0xd) & 0x7f) == instance->salt) {
     return;
   }
-  if (param_1.m_value == 0) {
+  if (handle.m_value == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x1c0,
                        ASSERT_TYPE_ASSERT,"(IsValid())","%s");
@@ -1193,18 +1201,18 @@ void __cdecl XAnimProceduralBonesAllocator_Lock(DObjProceduralBonesHandle param_
 
 // 14190F500  XAnimProceduralBonesAllocator_Unlock  (xanim/proceduralbones/proceduralbones_allocator.cpp:585)
 
-void __cdecl XAnimProceduralBonesAllocator_Unlock(DObjProceduralBonesHandle param_1)
+void __cdecl XAnimProceduralBonesAllocator_Unlock(DObjProceduralBonesHandle handle)
 
 {
-  XAnimProcBonesInstance *pXVar1;
+  XAnimProcBonesInstance *instance;
   
-  if (param_1.m_value == 0) {
+  if (handle.m_value == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                        ,0x24a,ASSERT_TYPE_ASSERT,"(handle.IsValid())","%s");
   }
-  pXVar1 = XAnimProceduralBonesAllocator_GetInstance(param_1);
-  XAnimProcBonesInstance_Unlock(pXVar1);
+  instance = XAnimProceduralBonesAllocator_GetInstance(handle);
+  XAnimProcBonesInstance_Unlock(instance);
   return;
 }
 
@@ -1213,68 +1221,70 @@ void __cdecl XAnimProceduralBonesAllocator_Unlock(DObjProceduralBonesHandle para
 // global DCONST_DVARINT_xanim_proceduralBonesDebugMemoryBudget 150000988 HighGlobal dvar_t * (8)
 
 bool __cdecl
-XAnimProceduralBonesAllocator_ReclaimMemory(XAnimProcBonesSubAllocator *param_1,ulong64 param_2)
+XAnimProceduralBonesAllocator_ReclaimMemory
+          (XAnimProcBonesSubAllocator *subAlloc,ulong64 requiredBytes)
 
 {
   ushort uVar1;
-  ushort uVar2;
-  bool bVar3;
-  int iVar4;
+  ushort index;
+  bool bVar2;
+  int iVar3;
+  ulong64 uVar4;
   ulong64 uVar5;
-  ulong64 uVar6;
-  ulonglong uVar7;
-  XAnimProcBonesInstance *pXVar8;
+  ulonglong uVar6;
+  XAnimProcBonesInstance *instance;
   
-  Sys_CheckLockWrite(&param_1->cs);
-  uVar1 = CONCAT11((param_1->instances).m_data[0].field_0xf,(param_1->instances).m_data[0].nextLow);
-  while (uVar2 = uVar1 & 0xfff, uVar2 != 0) {
-    uVar5 = ntl::nxheap::largest_aligned_free_block((nxheap *)param_1,0x10);
-    iVar4 = Dvar_GetInt_Internal_DebugName
+  Sys_CheckLockWrite(&subAlloc->cs);
+  uVar1 = CONCAT11((subAlloc->instances).m_data[0].field_0xf,(subAlloc->instances).m_data[0].nextLow
+                  );
+  while (index = uVar1 & 0xfff, index != 0) {
+    uVar4 = ntl::nxheap::largest_aligned_free_block((nxheap *)subAlloc,0x10);
+    iVar3 = Dvar_GetInt_Internal_DebugName
                       (DCONST_DVARINT_xanim_proceduralBonesDebugMemoryBudget,
                        "xanim_proceduralBonesDebugMemoryBudget");
-    uVar6 = uVar5;
-    if (-1 < iVar4) {
-      iVar4 = Dvar_GetInt_Internal_DebugName
+    uVar5 = uVar4;
+    if (-1 < iVar3) {
+      iVar3 = Dvar_GetInt_Internal_DebugName
                         (DCONST_DVARINT_xanim_proceduralBonesDebugMemoryBudget,
                          "xanim_proceduralBonesDebugMemoryBudget");
-      uVar6 = 0;
-      if ((ulonglong)(param_1->heap)._padding_ <= (ulonglong)(longlong)(iVar4 << 10)) {
-        uVar6 = (longlong)(iVar4 << 10) - (param_1->heap)._padding_;
+      uVar5 = 0;
+      if ((ulonglong)(subAlloc->heap)._padding_ <= (ulonglong)(longlong)(iVar3 << 10)) {
+        uVar5 = (longlong)(iVar3 << 10) - (subAlloc->heap)._padding_;
       }
-      if (uVar5 < uVar6) {
-        uVar6 = uVar5;
+      if (uVar4 < uVar5) {
+        uVar5 = uVar4;
       }
     }
-    if (param_2 < uVar6) break;
-    uVar7 = (ulonglong)uVar2;
-    if (999 < uVar7) {
+    if (requiredBytes < uVar5) break;
+    uVar6 = (ulonglong)index;
+    if (999 < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                          0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
     }
-    uVar1 = CONCAT11((param_1->instances).m_data[uVar7].field_0xf,
-                     (param_1->instances).m_data[uVar7].nextLow);
-    if (999 < uVar7) {
+    uVar1 = CONCAT11((subAlloc->instances).m_data[uVar6].field_0xf,
+                     (subAlloc->instances).m_data[uVar6].nextLow);
+    if (999 < uVar6) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                          0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
     }
-    pXVar8 = (param_1->instances).m_data + uVar7;
-    bVar3 = XAnimProcBonesInstance_TryLock(pXVar8);
-    if (bVar3) {
-      if (pXVar8->procBones == (DObjProceduralBones *)0x0) {
+    instance = (subAlloc->instances).m_data + uVar6;
+    bVar2 = XAnimProcBonesInstance_TryLock(instance);
+    if (bVar2) {
+      if (instance->procBones == (DObjProceduralBones *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                            ,0x25a,ASSERT_TYPE_ASSERT,"(instance->procBones != nullptr)","%s");
       }
-      if ((pXVar8->active == 0) && (pXVar8->procBones != (DObjProceduralBones *)0x0)) {
-        XAnimProceduralBonesAllocator_FreeInstanceData(param_1,uVar2);
+      if ((instance->active == 0) && (instance->procBones != (DObjProceduralBones *)0x0)) {
+        XAnimProceduralBonesAllocator_FreeInstanceData(subAlloc,index);
       }
-      XAnimProcBonesInstance_Unlock(pXVar8);
+      XAnimProcBonesInstance_Unlock(instance);
     }
   }
-  bVar3 = XAnimProceduralBonesAllocator_EnoughMemoryForAllocation(param_1,param_2);
-  return bVar3;
+  bVar2 = XAnimProceduralBonesAllocator_EnoughMemoryForAllocation(subAlloc,requiredBytes);
+  return bVar2;
 }
 
 
@@ -1282,60 +1292,60 @@ XAnimProceduralBonesAllocator_ReclaimMemory(XAnimProcBonesSubAllocator *param_1,
 // global DCONST_DVARINT_xanim_proceduralBonesDebugMemoryBudget 150000988 HighGlobal dvar_t * (8)
 
 DObjProceduralBones * __cdecl
-XAnimProceduralBonesAllocator_AllocateInstance(DObjProceduralBonesHandle param_1,ulong64 param_2)
+XAnimProceduralBonesAllocator_AllocateInstance(DObjProceduralBonesHandle handle,ulong64 size)
 
 {
-  FastCriticalSection *pFVar1;
-  uint *puVar2;
-  ushort *puVar3;
-  XAnimProcBonesInstance *pXVar4;
-  bool bVar5;
-  ushort uVar6;
-  int iVar7;
+  FastCriticalSection *critSect;
+  uint *puVar1;
+  ushort *puVar2;
+  XAnimProcBonesInstance *pXVar3;
+  bool bVar4;
+  ushort uVar5;
+  int iVar6;
+  DObjProceduralBones *pDVar7;
   DObjProceduralBones *pDVar8;
-  DObjProceduralBones *pDVar9;
-  ulonglong uVar10;
-  XAnimProcBonesAllocatorGlob *this;
-  DObjProceduralBones *pDVar11;
+  ulonglong uVar9;
+  XAnimProcBonesAllocatorGlob *subAlloc;
+  DObjProceduralBones *pDVar10;
   
-  if (param_1.m_value == 0) {
+  if (handle.m_value == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                        ,0x28c,ASSERT_TYPE_ASSERT,"(handle.IsValid())","%s");
   }
-  this = &s_procBonesGlob;
-  if ((param_1.m_value >> 0x1e & 1) != 0) {
-    this = (XAnimProcBonesAllocatorGlob *)&s_procBonesGlob.clientAlloc;
+  subAlloc = &s_procBonesGlob;
+  if ((handle.m_value >> 0x1e & 1) != 0) {
+    subAlloc = (XAnimProcBonesAllocatorGlob *)&s_procBonesGlob.clientAlloc;
   }
-  if (param_1.m_value == 0) {
+  if (handle.m_value == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x1b9,
                        ASSERT_TYPE_ASSERT,"(IsValid())","%s");
   }
-  uVar6 = truncate_cast<unsigned_short,unsigned_int>(param_1.m_value & 0x1fff);
-  if (999 < (ulonglong)uVar6) {
+  uVar5 = truncate_cast<unsigned_short,unsigned_int>(handle.m_value & 0x1fff);
+  if (999 < (ulonglong)uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",0x57,
                        ASSERT_TYPE_ASSERT,"( index < size() )","%s");
   }
-  pXVar4 = (this->serverAlloc).instances.m_data + uVar6;
-  if (pXVar4->locked == 0) {
+  pXVar3 = (subAlloc->serverAlloc).instances.m_data + uVar5;
+  if (pXVar3->locked == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                        ,0x290,ASSERT_TYPE_ASSERT,"(instance->locked)","%s");
   }
-  if (pXVar4->procBones != (DObjProceduralBones *)0x0) {
+  if (pXVar3->procBones != (DObjProceduralBones *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                        ,0x291,ASSERT_TYPE_ASSERT,"(instance->procBones == nullptr)","%s");
   }
-  if (param_1.m_value == 0) {
+  if (handle.m_value == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x1c0,
                        ASSERT_TYPE_ASSERT,"(IsValid())","%s");
   }
-  if (((byte)(param_1.m_value >> 0xd) & 0x7f) != pXVar4->salt) {
-    if (param_1.m_value != 0) {
+  if (((byte)(handle.m_value >> 0xd) & 0x7f) != pXVar3->salt) {
+    if (handle.m_value != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                          ,0x292,ASSERT_TYPE_ASSERT,"( handle.Salt() ) == ( instance->salt )",
@@ -1345,59 +1355,60 @@ XAnimProceduralBonesAllocator_AllocateInstance(DObjProceduralBonesHandle param_1
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x1c0,
                        ASSERT_TYPE_ASSERT,"(IsValid())","%s");
   }
-  pFVar1 = &(this->serverAlloc).cs;
-  if (pFVar1 != (FastCriticalSection *)0x0) {
-    Sys_LockWrite(pFVar1);
-    pXVar4->active = '\x01';
-    uVar10 = (this->serverAlloc).heap._padding_ + param_2;
-    if ((this->serverAlloc).peakRequestedBytes < uVar10) {
-      (this->serverAlloc).peakRequestedBytes = uVar10;
+  critSect = &(subAlloc->serverAlloc).cs;
+  if (critSect != (FastCriticalSection *)0x0) {
+    Sys_LockWrite(critSect);
+    pXVar3->active = '\x01';
+    uVar9 = (subAlloc->serverAlloc).heap._padding_ + size;
+    if ((subAlloc->serverAlloc).peakRequestedBytes < uVar9) {
+      (subAlloc->serverAlloc).peakRequestedBytes = uVar9;
     }
-    pDVar8 = (DObjProceduralBones *)ntl::nxheap::largest_aligned_free_block((nxheap *)this,0x10);
-    iVar7 = Dvar_GetInt_Internal_DebugName
+    pDVar7 = (DObjProceduralBones *)ntl::nxheap::largest_aligned_free_block((nxheap *)subAlloc,0x10)
+    ;
+    iVar6 = Dvar_GetInt_Internal_DebugName
                       (DCONST_DVARINT_xanim_proceduralBonesDebugMemoryBudget,
                        "xanim_proceduralBonesDebugMemoryBudget");
-    pDVar9 = (DObjProceduralBones *)0x0;
-    pDVar11 = pDVar8;
-    if (-1 < iVar7) {
-      iVar7 = Dvar_GetInt_Internal_DebugName
+    pDVar8 = (DObjProceduralBones *)0x0;
+    pDVar10 = pDVar7;
+    if (-1 < iVar6) {
+      iVar6 = Dvar_GetInt_Internal_DebugName
                         (DCONST_DVARINT_xanim_proceduralBonesDebugMemoryBudget,
                          "xanim_proceduralBonesDebugMemoryBudget");
-      pDVar11 = pDVar9;
-      if ((ulonglong)(this->serverAlloc).heap._padding_ <= (ulonglong)(longlong)(iVar7 << 10)) {
-        pDVar11 = (DObjProceduralBones *)
-                  ((longlong)(iVar7 << 10) - (this->serverAlloc).heap._padding_);
+      pDVar10 = pDVar8;
+      if ((ulonglong)(subAlloc->serverAlloc).heap._padding_ <= (ulonglong)(longlong)(iVar6 << 10)) {
+        pDVar10 = (DObjProceduralBones *)
+                  ((longlong)(iVar6 << 10) - (subAlloc->serverAlloc).heap._padding_);
       }
-      if (pDVar8 < pDVar11) {
-        pDVar11 = pDVar8;
+      if (pDVar7 < pDVar10) {
+        pDVar10 = pDVar7;
       }
     }
-    if ((param_2 < pDVar11) ||
-       (bVar5 = XAnimProceduralBonesAllocator_ReclaimMemory(&this->serverAlloc,param_2), bVar5)) {
-      puVar3 = &(this->serverAlloc).numAllocations;
-      *puVar3 = *puVar3 + 1;
-      uVar6 = (this->serverAlloc).numAllocations;
-      if ((this->serverAlloc).peakAllocations < uVar6) {
-        (this->serverAlloc).peakAllocations = uVar6;
+    if ((size < pDVar10) ||
+       (bVar4 = XAnimProceduralBonesAllocator_ReclaimMemory(&subAlloc->serverAlloc,size), bVar4)) {
+      puVar2 = &(subAlloc->serverAlloc).numAllocations;
+      *puVar2 = *puVar2 + 1;
+      uVar5 = (subAlloc->serverAlloc).numAllocations;
+      if ((subAlloc->serverAlloc).peakAllocations < uVar5) {
+        (subAlloc->serverAlloc).peakAllocations = uVar5;
       }
-      pDVar9 = ntl::nxheap::allocate((nxheap *)this,param_2,0x10,false);
-      if (pDVar9 == (DObjProceduralBones *)0x0) {
+      pDVar8 = ntl::nxheap::allocate((nxheap *)subAlloc,size,0x10,false);
+      if (pDVar8 == (DObjProceduralBones *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                            ,0x2af,ASSERT_TYPE_ASSERT,"(instanceData != nullptr)","%s");
       }
-      uVar10 = (this->serverAlloc).heap._padding_;
-      if ((this->serverAlloc).peakUsedBytes < uVar10) {
-        (this->serverAlloc).peakUsedBytes = uVar10;
+      uVar9 = (subAlloc->serverAlloc).heap._padding_;
+      if ((subAlloc->serverAlloc).peakUsedBytes < uVar9) {
+        (subAlloc->serverAlloc).peakUsedBytes = uVar9;
       }
-      if (param_1.m_value == 0) {
+      if (handle.m_value == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x1b9,
                            ASSERT_TYPE_ASSERT,"(IsValid())","%s");
       }
-      uVar6 = truncate_cast<unsigned_short,unsigned_int>(param_1.m_value & 0x1fff);
-      uVar10 = (ulonglong)uVar6;
-      if (999 < uVar6) {
+      uVar5 = truncate_cast<unsigned_short,unsigned_int>(handle.m_value & 0x1fff);
+      uVar9 = (ulonglong)uVar5;
+      if (999 < uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                            ,0x27d,ASSERT_TYPE_ASSERT,
@@ -1406,35 +1417,35 @@ XAnimProceduralBonesAllocator_AllocateInstance(DObjProceduralBonesHandle param_1
                            "index doesn\'t index XANIM_PROCEDURALBONES_MAX_INSTANCES\n\t%i not in [0, %i)"
                           );
       }
-      if (999 < uVar10) {
+      if (999 < uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                            0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      if ((this->serverAlloc).instances.m_data[uVar10].locked == 0) {
+      if ((subAlloc->serverAlloc).instances.m_data[uVar9].locked == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                            ,0x280,ASSERT_TYPE_ASSERT,"(instance->locked)","%s");
       }
-      if ((this->serverAlloc).instances.m_data[uVar10].procBones != (DObjProceduralBones *)0x0) {
+      if ((subAlloc->serverAlloc).instances.m_data[uVar9].procBones != (DObjProceduralBones *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                            ,0x281,ASSERT_TYPE_ASSERT,"(instance->procBones == nullptr)","%s");
       }
-      if (pDVar9 == (DObjProceduralBones *)0x0) {
+      if (pDVar8 == (DObjProceduralBones *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                            ,0x282,ASSERT_TYPE_ASSERT,"(procBones != nullptr)","%s");
       }
-      (this->serverAlloc).instances.m_data[uVar10].procBones = pDVar9;
-      XAnimProcBonesSubAllocator_LRUList_PushBack(&this->serverAlloc,uVar6);
+      (subAlloc->serverAlloc).instances.m_data[uVar9].procBones = pDVar8;
+      XAnimProcBonesSubAllocator_LRUList_PushBack(&subAlloc->serverAlloc,uVar5);
     }
     else {
-      puVar2 = &(this->serverAlloc).numFailedAllocations;
-      *puVar2 = *puVar2 + 1;
+      puVar1 = &(subAlloc->serverAlloc).numFailedAllocations;
+      *puVar1 = *puVar1 + 1;
     }
-    Sys_UnlockWrite(pFVar1);
-    return pDVar9;
+    Sys_UnlockWrite(critSect);
+    return pDVar8;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0xe4,
@@ -1448,7 +1459,7 @@ XAnimProceduralBonesAllocator_AllocateInstance(DObjProceduralBonesHandle param_1
 // global s_procBonesGlob 14fff6d00 HighGlobal uchar (1)
 
 DObjProceduralBonesHandle __cdecl
-XAnimProceduralBonesAllocator_CreateHandle(bool param_1,bool param_2)
+XAnimProceduralBonesAllocator_CreateHandle(bool isClientDObj,bool hasDynamicBones)
 
 {
   XAnimProcBonesSubAllocator *pXVar1;
@@ -1464,14 +1475,14 @@ XAnimProceduralBonesAllocator_CreateHandle(bool param_1,bool param_2)
   ushort uVar10;
   uint uVar11;
   longlong lVar12;
-  XAnimProcBonesInstance *this;
+  XAnimProcBonesInstance *instance;
   char in_R8B;
   ushort uVar13;
   bitarray<1024> *pbVar14;
   
-  puVar9 = (uint *)CONCAT71(in_register_00000009,param_1);
+  puVar9 = (uint *)CONCAT71(in_register_00000009,isClientDObj);
   bVar4 = s_procBonesGlob.serverAlloc.initialized;
-  if (param_2) {
+  if (hasDynamicBones) {
     bVar4 = s_procBonesGlob.clientAlloc.initialized;
   }
   if (bVar4 == false) {
@@ -1480,13 +1491,13 @@ XAnimProceduralBonesAllocator_CreateHandle(bool param_1,bool param_2)
                        ,0x2c1,ASSERT_TYPE_ASSERT,"(subAlloc->initialized)","%s");
   }
   pXVar1 = &s_procBonesGlob.serverAlloc;
-  if (param_2) {
+  if (hasDynamicBones) {
     pXVar1 = &s_procBonesGlob.clientAlloc;
   }
   Sys_LockWrite(&pXVar1->cs);
   *puVar9 = 0;
   uVar5 = s_procBonesGlob.serverAlloc.numInstances;
-  if (param_2) {
+  if (hasDynamicBones) {
     uVar5 = s_procBonesGlob.clientAlloc.numInstances;
   }
   if (999 < uVar5) {
@@ -1497,7 +1508,7 @@ XAnimProceduralBonesAllocator_CreateHandle(bool param_1,bool param_2)
                        "%s < %s\n\t%i, %i");
   }
   pXVar2 = &s_procBonesGlob.serverAlloc;
-  if (param_2) {
+  if (hasDynamicBones) {
     pXVar2 = &s_procBonesGlob.clientAlloc;
   }
   uVar8 = 0;
@@ -1512,7 +1523,7 @@ XAnimProceduralBonesAllocator_CreateHandle(bool param_1,bool param_2)
   uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar8);
   if (uVar5 < 0x400) {
     lVar12 = 0x14fff6d08;
-    if (param_2) {
+    if (hasDynamicBones) {
       lVar12 = 0x14ffface0;
     }
     if (999 < (ulonglong)uVar5) {
@@ -1520,8 +1531,8 @@ XAnimProceduralBonesAllocator_CreateHandle(bool param_1,bool param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                          0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
     }
-    this = (XAnimProcBonesInstance *)((ulonglong)uVar5 * 0x10 + lVar12);
-    bVar4 = XAnimProcBonesInstance_TryLock(this);
+    instance = (XAnimProcBonesInstance *)((ulonglong)uVar5 * 0x10 + lVar12);
+    bVar4 = XAnimProcBonesInstance_TryLock(instance);
     if (!bVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
@@ -1529,11 +1540,11 @@ XAnimProceduralBonesAllocator_CreateHandle(bool param_1,bool param_2)
                          "XAnimProceduralBonesAllocator_CreateHandle: new instance %d unexpectedly locked by another thread (stale handle?)"
                         );
     }
-    this->procBones = (DObjProceduralBones *)0x0;
-    this->active = '\0';
+    instance->procBones = (DObjProceduralBones *)0x0;
+    instance->active = '\0';
     pXVar3 = &s_procBonesGlob.serverAlloc;
     uVar6 = s_procBonesGlob.serverAlloc.salt;
-    if (param_2) {
+    if (hasDynamicBones) {
       pXVar3 = &s_procBonesGlob.clientAlloc;
       uVar6 = s_procBonesGlob.clientAlloc.salt;
     }
@@ -1543,8 +1554,8 @@ XAnimProceduralBonesAllocator_CreateHandle(bool param_1,bool param_2)
       pXVar3->salt = '\x01';
       bVar7 = 1;
     }
-    this->salt = '\0';
-    this->field_0xc = this->field_0xc | bVar7 * '\x02';
+    instance->salt = '\0';
+    instance->field_0xc = instance->field_0xc | bVar7 * '\x02';
     bitarray_base<bitarray<1024>_>::setBit
               ((bitarray_base<bitarray<1024>_> *)&pXVar2->usedHandles,(uint)uVar5);
     if (0x1fff < uVar5) {
@@ -1553,38 +1564,38 @@ XAnimProceduralBonesAllocator_CreateHandle(bool param_1,bool param_2)
                          ASSERT_TYPE_ASSERT,"( index ) <= ( INDEX_MASK )",
                          "index not in [0, INDEX_MASK]\n\t%u not in [0, %u]");
     }
-    uVar8 = this->salt << 0xd | uVar5 & 0x1fff;
+    uVar8 = instance->salt << 0xd | uVar5 & 0x1fff;
     *puVar9 = uVar8;
     if (in_R8B != '\0') {
       uVar8 = uVar8 | 0xa0000000;
       *puVar9 = uVar8;
     }
     uVar13 = s_procBonesGlob.serverAlloc.numInstances;
-    if (param_2) {
+    if (hasDynamicBones) {
       *puVar9 = uVar8 | 0x40000000;
       uVar13 = s_procBonesGlob.clientAlloc.numInstances;
     }
     uVar13 = uVar13 + 1;
     pXVar2 = &s_procBonesGlob.serverAlloc;
-    if (param_2) {
+    if (hasDynamicBones) {
       pXVar2 = &s_procBonesGlob.clientAlloc;
     }
     pXVar2->numInstances = uVar13;
     uVar10 = s_procBonesGlob.serverAlloc.peakInstances;
-    if (param_2) {
+    if (hasDynamicBones) {
       uVar10 = s_procBonesGlob.clientAlloc.peakInstances;
     }
     if (uVar10 < uVar13) {
       uVar10 = uVar13;
     }
     pXVar2 = &s_procBonesGlob.serverAlloc;
-    if (param_2) {
+    if (hasDynamicBones) {
       pXVar2 = &s_procBonesGlob.clientAlloc;
     }
     pXVar2->peakInstances = uVar10;
-    XAnimProcBonesInstance::SetNext(this,uVar5);
-    XAnimProcBonesInstance::SetPrev(this,uVar5);
-    XAnimProcBonesInstance_Unlock(this);
+    XAnimProcBonesInstance::SetNext(instance,uVar5);
+    XAnimProcBonesInstance::SetPrev(instance,uVar5);
+    XAnimProcBonesInstance_Unlock(instance);
   }
   Sys_UnlockWrite(&pXVar1->cs);
   return (DObjProceduralBonesHandle)(uint)puVar9;
@@ -1593,67 +1604,67 @@ XAnimProceduralBonesAllocator_CreateHandle(bool param_1,bool param_2)
 
 // 14190DBC0  XAnimProceduralBonesAllocator_DestroyHandle  (xanim/proceduralbones/proceduralbones_allocator.cpp:748)
 
-void __cdecl XAnimProceduralBonesAllocator_DestroyHandle(DObjProceduralBonesHandle param_1)
+void __cdecl XAnimProceduralBonesAllocator_DestroyHandle(DObjProceduralBonesHandle handle)
 
 {
   ushort *puVar1;
   uint *puVar2;
   ushort uVar3;
-  XAnimProcBonesInstance *pXVar4;
-  XAnimProcBonesAllocatorGlob *pXVar5;
+  XAnimProcBonesInstance *instance;
+  XAnimProcBonesAllocatorGlob *subAlloc;
   
-  if (param_1.m_value != 0) {
-    pXVar5 = &s_procBonesGlob;
-    if ((param_1.m_value >> 0x1e & 1) != 0) {
-      pXVar5 = (XAnimProcBonesAllocatorGlob *)&s_procBonesGlob.clientAlloc;
+  if (handle.m_value != 0) {
+    subAlloc = &s_procBonesGlob;
+    if ((handle.m_value >> 0x1e & 1) != 0) {
+      subAlloc = (XAnimProcBonesAllocatorGlob *)&s_procBonesGlob.clientAlloc;
     }
-    pXVar4 = XAnimProceduralBonesAllocator_GetInstance(param_1);
-    if ((pXVar5->serverAlloc).initialized == false) {
+    instance = XAnimProceduralBonesAllocator_GetInstance(handle);
+    if ((subAlloc->serverAlloc).initialized == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                          ,0x2f5,ASSERT_TYPE_ASSERT,"(subAlloc->initialized)","%s");
     }
-    if (pXVar4->locked != 0) {
+    if (instance->locked != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                          ,0x2f8,ASSERT_TYPE_ASSERT,"(!instance->locked)","%s");
     }
-    XAnimProcBonesInstance_Lock(pXVar4);
-    pXVar4->active = '\0';
-    pXVar4->salt = '\0';
-    Sys_LockWrite(&(pXVar5->serverAlloc).cs);
-    if (pXVar4->procBones != (DObjProceduralBones *)0x0) {
-      if (param_1.m_value == 0) {
+    XAnimProcBonesInstance_Lock(instance);
+    instance->active = '\0';
+    instance->salt = '\0';
+    Sys_LockWrite(&(subAlloc->serverAlloc).cs);
+    if (instance->procBones != (DObjProceduralBones *)0x0) {
+      if (handle.m_value == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x1b9,
                            ASSERT_TYPE_ASSERT,"(IsValid())","%s");
       }
-      uVar3 = truncate_cast<unsigned_short,unsigned_int>(param_1.m_value & 0x1fff);
-      XAnimProceduralBonesAllocator_FreeInstanceData(&pXVar5->serverAlloc,uVar3);
+      uVar3 = truncate_cast<unsigned_short,unsigned_int>(handle.m_value & 0x1fff);
+      XAnimProceduralBonesAllocator_FreeInstanceData(&subAlloc->serverAlloc,uVar3);
     }
-    if ((pXVar5->serverAlloc).numInstances == 0) {
+    if ((subAlloc->serverAlloc).numInstances == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                          ,0x308,ASSERT_TYPE_ASSERT,"(subAlloc->numInstances > 0)","%s");
     }
-    puVar1 = &(pXVar5->serverAlloc).numInstances;
+    puVar1 = &(subAlloc->serverAlloc).numInstances;
     *puVar1 = *puVar1 - 1;
-    if (param_1.m_value == 0) {
+    if (handle.m_value == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x1b9,
                          ASSERT_TYPE_ASSERT,"(IsValid())","%s");
     }
-    uVar3 = truncate_cast<unsigned_short,unsigned_int>(param_1.m_value & 0x1fff);
+    uVar3 = truncate_cast<unsigned_short,unsigned_int>(handle.m_value & 0x1fff);
     if (0x3ff < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "%s < %s\n\t%u, %u");
     }
-    puVar2 = (pXVar5->serverAlloc).usedHandles.array + (uVar3 >> 5);
+    puVar2 = (subAlloc->serverAlloc).usedHandles.array + (uVar3 >> 5);
     *puVar2 = *puVar2 & ~(0x80000000U >> ((byte)uVar3 & 0x1f));
-    XAnimProcBonesInstance_Unlock(pXVar4);
-    Sys_UnlockWrite(&(pXVar5->serverAlloc).cs);
+    XAnimProcBonesInstance_Unlock(instance);
+    Sys_UnlockWrite(&(subAlloc->serverAlloc).cs);
   }
   return;
 }
@@ -1663,29 +1674,29 @@ void __cdecl XAnimProceduralBonesAllocator_DestroyHandle(DObjProceduralBonesHand
 
 bool __cdecl
 XAnimProceduralBonesAllocator_TryGetProceduralBones
-          (DObjProceduralBonesHandle param_1,DObjProceduralBones **param_2)
+          (DObjProceduralBonesHandle handle,DObjProceduralBones **outProcBones)
 
 {
   XAnimProcBonesInstance *pXVar1;
   
-  if (param_2 == (DObjProceduralBones **)0x0) {
+  if (outProcBones == (DObjProceduralBones **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                        ,0x316,ASSERT_TYPE_ASSERT,"(outProcBones)","%s");
   }
-  pXVar1 = XAnimProceduralBonesAllocator_GetInstance(param_1);
+  pXVar1 = XAnimProceduralBonesAllocator_GetInstance(handle);
   if (pXVar1->locked == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                        ,0x31a,ASSERT_TYPE_ASSERT,"(instance->locked)","%s");
   }
-  if (param_1.m_value == 0) {
+  if (handle.m_value == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_local.h",0x1c0,
                        ASSERT_TYPE_ASSERT,"(IsValid())","%s");
   }
-  if (((byte)(param_1.m_value >> 0xd) & 0x7f) == pXVar1->salt) {
-    *param_2 = pXVar1->procBones;
+  if (((byte)(handle.m_value >> 0xd) & 0x7f) == pXVar1->salt) {
+    *outProcBones = pXVar1->procBones;
     if (pXVar1->procBones == (DObjProceduralBones *)0x0) {
       if (pXVar1->active == 0) {
         return true;
@@ -1707,29 +1718,29 @@ XAnimProceduralBonesAllocator_TryGetProceduralBones
 // 14190F450  XAnimProceduralBonesAllocator_TryLock  (xanim/proceduralbones/proceduralbones_allocator.cpp:819)
 
 DObjProceduralBones * __cdecl
-XAnimProceduralBonesAllocator_TryLock(DObjProceduralBonesHandle param_1)
+XAnimProceduralBonesAllocator_TryLock(DObjProceduralBonesHandle handle)
 
 {
-  XAnimProcBonesInstance *pXVar1;
-  DObjProceduralBones *pDVar2;
+  XAnimProcBonesInstance *instance;
+  DObjProceduralBones *pDVar1;
   
-  if (param_1.m_value == 0) {
+  if (handle.m_value == 0) {
     return (DObjProceduralBones *)0x0;
   }
-  pXVar1 = XAnimProceduralBonesAllocator_GetInstance(param_1);
-  XAnimProcBonesInstance_Lock(pXVar1);
-  if (((byte)(param_1.m_value >> 0xd) & 0x7f) != pXVar1->salt) {
+  instance = XAnimProceduralBonesAllocator_GetInstance(handle);
+  XAnimProcBonesInstance_Lock(instance);
+  if (((byte)(handle.m_value >> 0xd) & 0x7f) != instance->salt) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\proceduralbones\\proceduralbones_allocator.cpp"
                        ,0x33f,ASSERT_TYPE_ASSERT,"",
                        "XAnimProceduralBonesAllocator_TryLock: handle used after being destroyed");
   }
-  pDVar2 = pXVar1->procBones;
-  if (pDVar2 == (DObjProceduralBones *)0x0) {
-    XAnimProcBonesInstance_Unlock(pXVar1);
-    pDVar2 = (DObjProceduralBones *)0x0;
+  pDVar1 = instance->procBones;
+  if (pDVar1 == (DObjProceduralBones *)0x0) {
+    XAnimProcBonesInstance_Unlock(instance);
+    pDVar1 = (DObjProceduralBones *)0x0;
   }
-  return pDVar2;
+  return pDVar1;
 }
 
 

@@ -23,7 +23,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-playerState_s * __cdecl SV_GameMP_GetEffectivePlayerstateForClientNum(int param_1)
+playerState_s * __cdecl SV_GameMP_GetEffectivePlayerstateForClientNum(int num)
 
 {
   playerState_s *ppVar1;
@@ -33,7 +33,7 @@ playerState_s * __cdecl SV_GameMP_GetEffectivePlayerstateForClientNum(int param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x7b,
                        ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
   }
-  if (ComCharacterLimits::ms_gameData.m_characterCount <= (uint)param_1) {
+  if (ComCharacterLimits::ms_gameData.m_characterCount <= (uint)num) {
     if (!ComCharacterLimits::ms_isGameDataValid) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
@@ -47,7 +47,7 @@ playerState_s * __cdecl SV_GameMP_GetEffectivePlayerstateForClientNum(int param_
                        "num doesn\'t index ComCharacterLimits::GetCharacterMaxCount()\n\t%i not in [0, %i)"
                       );
   }
-  ppVar1 = SV_Game_GetPlayerstateForClientNum(param_1);
+  ppVar1 = SV_Game_GetPlayerstateForClientNum(num);
   if (ppVar1 == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_game_mp.cpp",0x2e,
@@ -174,29 +174,29 @@ char * __cdecl SV_GameMP_GetHostName(void)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl SV_GameMP_UpdatePresenceGametype(SvServerInitSettings *param_1)
+void __cdecl SV_GameMP_UpdatePresenceGametype(SvServerInitSettings *initSettings)
 
 {
   bool bVar1;
   int iVar2;
-  PartyData *pPVar3;
+  PartyData *party;
   PartyActiveClient local_res8;
   
-  if (param_1 == (SvServerInitSettings *)0x0) {
+  if (initSettings == (SvServerInitSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_game_mp.cpp",0x5c,
                        ASSERT_TYPE_ASSERT,"( initSettings )","%s");
   }
-  if ((param_1->isRestart == false) && (param_1->isSaveGame == false)) {
-    pPVar3 = SV_MainMP_GetServerLobby();
-    bVar1 = Session_IsValid(pPVar3->session);
+  if ((initSettings->isRestart == false) && (initSettings->isSaveGame == false)) {
+    party = SV_MainMP_GetServerLobby();
+    bVar1 = Session_IsValid(party->session);
     if (bVar1) {
-      iVar2 = Party_GetStartingControllerIndex(pPVar3);
-      Live_SetGametype(iVar2,param_1->gameType);
+      iVar2 = Party_GetStartingControllerIndex(party);
+      Live_SetGametype(iVar2,initSettings->gameType);
     }
-    iVar2 = Party_GetSecondaryActiveClient(pPVar3,&local_res8);
+    iVar2 = Party_GetSecondaryActiveClient(party,&local_res8);
     if (iVar2 != 0) {
-      Live_SetGametype(local_res8.localControllerIndex,param_1->gameType);
+      Live_SetGametype(local_res8.localControllerIndex,initSettings->gameType);
     }
   }
   return;
@@ -231,7 +231,7 @@ void __cdecl SV_GameMP_UpdatePresenceGametype(SvServerInitSettings *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl SV_GameMP_InitGameVM(SvServerInitSettings *param_1)
+void __cdecl SV_GameMP_InitGameVM(SvServerInitSettings *initSettings)
 
 {
   longlong lVar1;
@@ -240,16 +240,16 @@ void __cdecl SV_GameMP_InitGameVM(SvServerInitSettings *param_1)
   SvClient *pSVar4;
   SvGameModeAppMP *this;
   SvPersistentGlobalsMP *pSVar5;
-  scrContext_t *psVar6;
-  uint uVar7;
-  char *pcVar8;
+  scrContext_t *scrContext;
+  uint uVar6;
+  char *pcVar7;
   
-  if (param_1 == (SvServerInitSettings *)0x0) {
+  if (initSettings == (SvServerInitSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_game_mp.cpp",0x7a,
                        ASSERT_TYPE_ASSERT,"(initSettings)","%s");
   }
-  if (param_1->serverThreadStartup == false) {
+  if (initSettings->serverThreadStartup == false) {
     LOCK();
     iVar3 = g_serverThreadOwnership;
     if (g_serverThreadOwnership == 0) {
@@ -258,7 +258,7 @@ void __cdecl SV_GameMP_InitGameVM(SvServerInitSettings *param_1)
     }
     UNLOCK();
     if (iVar3 == 1) goto LAB_1415c130c;
-    pcVar8 = 
+    pcVar7 = 
     "( ( Sys_InterlockedCompareExchange( (volatile_int32 *)&g_serverThreadOwnership, 1, 0 ) == 1 ) )"
     ;
     iVar3 = 0x81;
@@ -268,7 +268,7 @@ void __cdecl SV_GameMP_InitGameVM(SvServerInitSettings *param_1)
 LAB_1415c130c:
       Scr_ResetEntityParsePoint();
       SV_Game_ResetSkeletonCache();
-      uVar7 = 0;
+      uVar6 = 0;
       if (0 < (int)SvClient::ms_clientCount) {
         do {
           if (SvClient::ms_allocatedType != MP) {
@@ -277,17 +277,17 @@ LAB_1415c130c:
                                0x3bd,ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )",
                                "%s");
           }
-          pSVar4 = SvClient::GetCommonClient(uVar7);
-          uVar7 = uVar7 + 1;
+          pSVar4 = SvClient::GetCommonClient(uVar6);
+          uVar6 = uVar6 + 1;
           pSVar4->gentity = (gentity_s *)0x0;
-        } while ((int)uVar7 < (int)SvClient::ms_clientCount);
+        } while ((int)uVar6 < (int)SvClient::ms_clientCount);
       }
       this = SvGameModeAppMP::GetActiveServerApplicationMP();
       pSVar5 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
       *(int *)&this->_padding_ = pSVar5->time;
       GStatic::SetActiveStatics();
       ProfLoad_Begin("G_InitGame");
-      uVar7 = Sys_MillisecondsRaw();
+      uVar6 = Sys_MillisecondsRaw();
       if ((int)this->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_gamemode_app.h",0xa2,
@@ -296,19 +296,20 @@ LAB_1415c130c:
       }
       lVar1 = this->_padding_;
       pSVar5 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-      G_MainMP_InitGame(param_1,pSVar5->time,(int)lVar1,uVar7);
+      G_MainMP_InitGame(initSettings,pSVar5->time,(int)lVar1,uVar6);
       ProfLoad_End();
       SV_ClientAntiCheatMP_Init();
       GStatic::ClearActiveStatics();
       pSVar5 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
       *(int *)&this->_padding_ = pSVar5->time;
-      pcVar8 = va("%i");
-      SV_SetConfigstring(0x212,pcVar8);
+      pcVar7 = va("%i");
+      SV_SetConfigstring(0x212,pcVar7);
       Migration_Shutdown();
       bVar2 = SV_DemoMP_UsingDemoHistory();
-      if ((!bVar2) && ((bVar2 = SV_IsDemoPlaying(), bVar2 || (param_1->isSaveGame == false)))) {
+      if ((!bVar2) && ((bVar2 = SV_IsDemoPlaying(), bVar2 || (initSettings->isSaveGame == false))))
+      {
         Path_InitPaths();
-        if (param_1->isFrontEnd == false) {
+        if (initSettings->isFrontEnd == false) {
           ProfLoad_Begin("Path_AutoDisconnectPaths");
           Path_AutoDisconnectPaths();
           ProfLoad_End();
@@ -316,18 +317,18 @@ LAB_1415c130c:
         SvGameModeAppMP::RunSettleFrames(this);
         if ((script_usage_tracking != (dvar_t *)0x0) &&
            ((script_usage_tracking->current).integer != 0)) {
-          psVar6 = ScriptContext_Server();
-          Profile_ClearScriptUsageValues(psVar6);
+          scrContext = ScriptContext_Server();
+          Profile_ClearScriptUsageValues(scrContext);
         }
       }
       return;
     }
-    pcVar8 = "( ( g_serverThreadOwnership == 1 ) )";
+    pcVar7 = "( ( g_serverThreadOwnership == 1 ) )";
     iVar3 = 0x7d;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_game_mp.cpp",iVar3,
-                     ASSERT_TYPE_ASSERT,pcVar8,"( g_serverThreadOwnership ) = %i");
+                     ASSERT_TYPE_ASSERT,pcVar7,"( g_serverThreadOwnership ) = %i");
 }
 
 
@@ -338,7 +339,7 @@ LAB_1415c130c:
 
 /* WARNING: Removing unreachable block (ram,0x0001415c1a24) */
 
-void __cdecl SV_GameMP_ShutdownGameVM(bool param_1)
+void __cdecl SV_GameMP_ShutdownGameVM(bool fullClear)
 
 {
   int iVar1;
@@ -362,11 +363,11 @@ void __cdecl SV_GameMP_ShutdownGameVM(bool param_1)
   *(undefined8 *)
    (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x110) = 0;
   GStatic::SetActiveStatics();
-  if (param_1) {
+  if (fullClear) {
     BG_TransientsInfilMP_Shutdown();
     BG_Omnvar_ClearTables();
   }
-  G_MainMP_ShutdownGame(param_1);
+  G_MainMP_ShutdownGame(fullClear);
   GStatic::ClearActiveStatics();
   return;
 }
@@ -378,7 +379,7 @@ void __cdecl SV_GameMP_ShutdownGameVM(bool param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SV_GameMP_InitGameProgs(SvServerInitSettings *param_1)
+void __cdecl SV_GameMP_InitGameProgs(SvServerInitSettings *initSettings)
 
 {
   undefined8 uVar1;
@@ -387,59 +388,59 @@ void __cdecl SV_GameMP_InitGameProgs(SvServerInitSettings *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_1 == (SvServerInitSettings *)0x0) {
+  if (initSettings == (SvServerInitSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_game_mp.cpp",0x114,
                        ASSERT_TYPE_ASSERT,"(initSettings)","%s");
   }
-  if (param_1->registerDvars == false) {
+  if (initSettings->registerDvars == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_game_mp.cpp",0x115,
                        ASSERT_TYPE_ASSERT,"(initSettings->registerDvars)","%s");
   }
-  local_f8.mapName._0_8_ = *(undefined8 *)param_1->mapName;
-  local_f8.mapName._8_8_ = *(undefined8 *)(param_1->mapName + 8);
-  local_f8.mapName._16_8_ = *(undefined8 *)(param_1->mapName + 0x10);
-  local_f8.mapName._24_8_ = *(undefined8 *)(param_1->mapName + 0x18);
-  local_f8.serverHostName._0_8_ = *(undefined8 *)param_1->serverHostName;
-  local_f8.serverHostName._8_8_ = *(undefined8 *)(param_1->serverHostName + 8);
-  local_f8.serverHostName._16_8_ = *(undefined8 *)(param_1->serverHostName + 0x10);
-  local_f8.serverHostName._24_8_ = *(undefined8 *)(param_1->serverHostName + 0x18);
+  local_f8.mapName._0_8_ = *(undefined8 *)initSettings->mapName;
+  local_f8.mapName._8_8_ = *(undefined8 *)(initSettings->mapName + 8);
+  local_f8.mapName._16_8_ = *(undefined8 *)(initSettings->mapName + 0x10);
+  local_f8.mapName._24_8_ = *(undefined8 *)(initSettings->mapName + 0x18);
+  local_f8.serverHostName._0_8_ = *(undefined8 *)initSettings->serverHostName;
+  local_f8.serverHostName._8_8_ = *(undefined8 *)(initSettings->serverHostName + 8);
+  local_f8.serverHostName._16_8_ = *(undefined8 *)(initSettings->serverHostName + 0x10);
+  local_f8.serverHostName._24_8_ = *(undefined8 *)(initSettings->serverHostName + 0x18);
   s_gameInitializedMP = 1;
-  local_f8.mapName._32_8_ = *(undefined8 *)(param_1->mapName + 0x20);
-  local_f8.mapName._40_8_ = *(undefined8 *)(param_1->mapName + 0x28);
-  local_f8.mapName._48_8_ = *(undefined8 *)(param_1->mapName + 0x30);
-  local_f8.mapName._56_8_ = *(undefined8 *)(param_1->mapName + 0x38);
-  local_f8.gameType._0_8_ = *(undefined8 *)param_1->gameType;
-  local_f8.gameType._8_8_ = *(undefined8 *)(param_1->gameType + 8);
-  local_f8.gameType._16_8_ = *(undefined8 *)(param_1->gameType + 0x10);
-  local_f8.gameType._24_8_ = *(undefined8 *)(param_1->gameType + 0x18);
-  local_f8.gameType._32_8_ = *(undefined8 *)(param_1->gameType + 0x20);
-  local_f8.gameType._40_8_ = *(undefined8 *)(param_1->gameType + 0x28);
-  local_f8.gameType._48_8_ = *(undefined8 *)(param_1->gameType + 0x30);
-  local_f8.gameType._56_8_ = *(undefined8 *)(param_1->gameType + 0x38);
-  local_f8.serverHostName._32_8_ = *(undefined8 *)(param_1->serverHostName + 0x20);
-  local_f8.serverHostName._40_8_ = *(undefined8 *)(param_1->serverHostName + 0x28);
-  local_f8.serverHostName._48_8_ = *(undefined8 *)(param_1->serverHostName + 0x30);
-  local_f8.serverHostName._56_8_ = *(undefined8 *)(param_1->serverHostName + 0x38);
-  local_f8.hardcoreMode = param_1->hardcoreMode;
-  local_f8._193_3_ = *(undefined3 *)&param_1->field_0xc1;
-  local_f8.maxClientCount = param_1->maxClientCount;
-  local_f8.maxAgentCount = param_1->maxAgentCount;
-  local_f8.frameDuration = param_1->frameDuration;
-  uVar1._0_2_ = param_1->weaponMapLargeRuntimeSize;
-  uVar1._2_1_ = param_1->isMapPreloaded;
-  uVar1._3_1_ = param_1->isSaveGame;
-  uVar1._4_1_ = param_1->isRestart;
-  uVar1._5_1_ = param_1->isFrontEnd;
-  uVar1._6_1_ = param_1->useCheats;
-  uVar1._7_1_ = param_1->registerDvars;
-  local_f8.savePersist = param_1->savePersist;
-  local_f8.serverThreadStartup = param_1->serverThreadStartup;
-  local_f8.isDevMigration = param_1->isDevMigration;
-  local_f8.devMoreSnapshotEntities = param_1->devMoreSnapshotEntities;
-  local_f8.loadScripts = param_1->loadScripts;
-  local_f8._221_3_ = *(undefined3 *)&param_1->field_0xdd;
+  local_f8.mapName._32_8_ = *(undefined8 *)(initSettings->mapName + 0x20);
+  local_f8.mapName._40_8_ = *(undefined8 *)(initSettings->mapName + 0x28);
+  local_f8.mapName._48_8_ = *(undefined8 *)(initSettings->mapName + 0x30);
+  local_f8.mapName._56_8_ = *(undefined8 *)(initSettings->mapName + 0x38);
+  local_f8.gameType._0_8_ = *(undefined8 *)initSettings->gameType;
+  local_f8.gameType._8_8_ = *(undefined8 *)(initSettings->gameType + 8);
+  local_f8.gameType._16_8_ = *(undefined8 *)(initSettings->gameType + 0x10);
+  local_f8.gameType._24_8_ = *(undefined8 *)(initSettings->gameType + 0x18);
+  local_f8.gameType._32_8_ = *(undefined8 *)(initSettings->gameType + 0x20);
+  local_f8.gameType._40_8_ = *(undefined8 *)(initSettings->gameType + 0x28);
+  local_f8.gameType._48_8_ = *(undefined8 *)(initSettings->gameType + 0x30);
+  local_f8.gameType._56_8_ = *(undefined8 *)(initSettings->gameType + 0x38);
+  local_f8.serverHostName._32_8_ = *(undefined8 *)(initSettings->serverHostName + 0x20);
+  local_f8.serverHostName._40_8_ = *(undefined8 *)(initSettings->serverHostName + 0x28);
+  local_f8.serverHostName._48_8_ = *(undefined8 *)(initSettings->serverHostName + 0x30);
+  local_f8.serverHostName._56_8_ = *(undefined8 *)(initSettings->serverHostName + 0x38);
+  local_f8.hardcoreMode = initSettings->hardcoreMode;
+  local_f8._193_3_ = *(undefined3 *)&initSettings->field_0xc1;
+  local_f8.maxClientCount = initSettings->maxClientCount;
+  local_f8.maxAgentCount = initSettings->maxAgentCount;
+  local_f8.frameDuration = initSettings->frameDuration;
+  uVar1._0_2_ = initSettings->weaponMapLargeRuntimeSize;
+  uVar1._2_1_ = initSettings->isMapPreloaded;
+  uVar1._3_1_ = initSettings->isSaveGame;
+  uVar1._4_1_ = initSettings->isRestart;
+  uVar1._5_1_ = initSettings->isFrontEnd;
+  uVar1._6_1_ = initSettings->useCheats;
+  uVar1._7_1_ = initSettings->registerDvars;
+  local_f8.savePersist = initSettings->savePersist;
+  local_f8.serverThreadStartup = initSettings->serverThreadStartup;
+  local_f8.isDevMigration = initSettings->isDevMigration;
+  local_f8.devMoreSnapshotEntities = initSettings->devMoreSnapshotEntities;
+  local_f8.loadScripts = initSettings->loadScripts;
+  local_f8._221_3_ = *(undefined3 *)&initSettings->field_0xdd;
   local_f8._208_4_ = SUB84(uVar1,0);
   local_f8.isRestart = false;
   local_f8.isFrontEnd = (bool)uVar1._5_1_;
@@ -456,17 +457,17 @@ void __cdecl SV_GameMP_InitGameProgs(SvServerInitSettings *param_1)
 
 /* WARNING: Removing unreachable block (ram,0x0001415c167f) */
 
-void __cdecl SV_GameMP_RestartGameProgs(SvServerInitSettings *param_1)
+void __cdecl SV_GameMP_RestartGameProgs(SvServerInitSettings *initSettings)
 
 {
   int iVar1;
   
-  if (param_1 == (SvServerInitSettings *)0x0) {
+  if (initSettings == (SvServerInitSettings *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_game_mp.cpp",0x124,
                        ASSERT_TYPE_ASSERT,"(initSettings)","%s");
   }
-  if (param_1->isRestart == false) {
+  if (initSettings->isRestart == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_game_mp.cpp",0x125,
                        ASSERT_TYPE_ASSERT,"(initSettings->isRestart)","%s");
@@ -487,7 +488,7 @@ void __cdecl SV_GameMP_RestartGameProgs(SvServerInitSettings *param_1)
   }
   SV_GameMP_ShutdownGameVM(false);
   com_fixedConsolePosition = 0;
-  SV_GameMP_InitGameVM(param_1);
+  SV_GameMP_InitGameVM(initSettings);
   return;
 }
 
@@ -619,7 +620,7 @@ void __thiscall SvGameModeAppMP::LogScriptError(SvGameModeAppMP *this)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall SvGameModeAppMP::NotifyClientsSRE(SvGameModeAppMP *this,char *param_1)
+void __thiscall SvGameModeAppMP::NotifyClientsSRE(SvGameModeAppMP *this,char *message)
 
 {
   int iVar1;
@@ -640,7 +641,7 @@ void __thiscall SvGameModeAppMP::NotifyClientsSRE(SvGameModeAppMP *this,char *pa
        iVar1 < pSVar3->time - pSVar3->lastSRETime)) {
       MSG_Init(&local_458,local_418,0x400);
       MSG_WriteByte(&local_458,0x5f);
-      MSG_WriteString(&local_458,param_1);
+      MSG_WriteString(&local_458,message);
       SV_Game_BroadcastServerCommandMsg(SV_CMD_CAN_IGNORE,&local_458);
       pSVar3->lastSRETime = pSVar3->time;
     }
@@ -672,28 +673,28 @@ void __thiscall SvGameModeAppMP::NotifyClientsSRE(SvGameModeAppMP *this,char *pa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-char * __cdecl SV_GameMP_GetGuid(int param_1)
+char * __cdecl SV_GameMP_GetGuid(int entNum)
 
 {
   int iVar1;
   SvClientMP *pSVar2;
   SvGameGlobals *pSVar3;
   
-  if (-1 < param_1) {
-    if (param_1 < (int)SvClient::ms_clientCount) {
-      pSVar2 = SV_Client_GetMpClient(param_1);
+  if (-1 < entNum) {
+    if (entNum < (int)SvClient::ms_clientCount) {
+      pSVar2 = SV_Client_GetMpClient(entNum);
       return pSVar2->playerGuid;
     }
-    if (param_1 < 0x800) {
-      iVar1 = SV_IsAgent(param_1);
+    if (entNum < 0x800) {
+      iVar1 = SV_IsAgent(entNum);
       if (iVar1 != 0) {
         pSVar3 = SvGameGlobals::GetSvGameGlobalsCommon();
-        if (pSVar3->gentities[param_1].agent == (gagent_s *)0x0) {
+        if (pSVar3->gentities[entNum].agent == (gagent_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_game_mp.cpp",0x181
                              ,ASSERT_TYPE_ASSERT,"( agentEnt->agent )","%s");
         }
-        return (pSVar3->gentities[param_1].agent)->agentGuid;
+        return (pSVar3->gentities[entNum].agent)->agentGuid;
       }
     }
   }
@@ -711,14 +712,14 @@ char * __cdecl SV_GameMP_GetGuid(int param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __cdecl SV_GameMP_DropClient(int param_1,char *param_2)
+void __cdecl SV_GameMP_DropClient(int clientNum,char *reason)
 
 {
-  SvClientMP *pSVar1;
+  SvClientMP *drop;
   
-  if ((-1 < param_1) && (param_1 < (int)SvClient::ms_clientCount)) {
-    pSVar1 = SV_Client_GetMpClient(param_1);
-    SV_ClientMP_DropClient(pSVar1,param_2,true);
+  if ((-1 < clientNum) && (clientNum < (int)SvClient::ms_clientCount)) {
+    drop = SV_Client_GetMpClient(clientNum);
+    SV_ClientMP_DropClient(drop,reason,true);
   }
   return;
 }
@@ -742,24 +743,24 @@ void __cdecl SV_GameMP_DropClient(int param_1,char *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_GameMP_SetMapCenter(vec3_t *param_1)
+void __cdecl SV_GameMP_SetMapCenter(vec3_t *mapCenter)
 
 {
   SvPersistentGlobalsMP *pSVar1;
-  char *pcVar2;
+  char *val;
   
   pSVar1 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-  (pSVar1->mapCenter).v[0] = param_1->v[0];
-  (pSVar1->mapCenter).v[1] = param_1->v[1];
-  (pSVar1->mapCenter).v[2] = param_1->v[2];
-  pcVar2 = va("%f %f %f");
-  SV_SetConfigstring(0x216,pcVar2);
-  (pSVar1->mapCenterBoundsMin).v[0] = param_1->v[0] - 130972.0;
-  (pSVar1->mapCenterBoundsMin).v[1] = param_1->v[1] - 130972.0;
-  (pSVar1->mapCenterBoundsMin).v[2] = param_1->v[2] - 32668.0;
-  (pSVar1->mapCenterBoundsMax).v[0] = param_1->v[0] + 130971.0;
-  (pSVar1->mapCenterBoundsMax).v[1] = param_1->v[1] + 130971.0;
-  (pSVar1->mapCenterBoundsMax).v[2] = param_1->v[2] + 32667.0;
+  (pSVar1->mapCenter).v[0] = mapCenter->v[0];
+  (pSVar1->mapCenter).v[1] = mapCenter->v[1];
+  (pSVar1->mapCenter).v[2] = mapCenter->v[2];
+  val = va("%f %f %f");
+  SV_SetConfigstring(0x216,val);
+  (pSVar1->mapCenterBoundsMin).v[0] = mapCenter->v[0] - 130972.0;
+  (pSVar1->mapCenterBoundsMin).v[1] = mapCenter->v[1] - 130972.0;
+  (pSVar1->mapCenterBoundsMin).v[2] = mapCenter->v[2] - 32668.0;
+  (pSVar1->mapCenterBoundsMax).v[0] = mapCenter->v[0] + 130971.0;
+  (pSVar1->mapCenterBoundsMax).v[1] = mapCenter->v[1] + 130971.0;
+  (pSVar1->mapCenterBoundsMax).v[2] = mapCenter->v[2] + 32667.0;
   return;
 }
 
@@ -797,12 +798,12 @@ vec3_t * __cdecl SV_GameMP_GetMapCenter(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SV_GameMP_SetGameEndTime(int param_1)
+void __cdecl SV_GameMP_SetGameEndTime(int gameEndTime)
 
 {
   int iVar1;
-  char *pcVar2;
-  uint uVar3;
+  char *val;
+  uint uVar2;
   undefined1 auStack_48 [32];
   char local_28 [16];
   ulonglong local_18;
@@ -810,10 +811,10 @@ void __cdecl SV_GameMP_SetGameEndTime(int param_1)
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
   SV_GetConfigstring(0x215,local_28,0xc);
   iVar1 = atoi(local_28);
-  uVar3 = iVar1 - param_1 >> 0x1f;
-  if (500 < (int)((iVar1 - param_1 ^ uVar3) - uVar3)) {
-    pcVar2 = va("%i");
-    SV_SetConfigstring(0x215,pcVar2);
+  uVar2 = iVar1 - gameEndTime >> 0x1f;
+  if (500 < (int)((iVar1 - gameEndTime ^ uVar2) - uVar2)) {
+    val = va("%i");
+    SV_SetConfigstring(0x215,val);
   }
   return;
 }
@@ -854,8 +855,8 @@ void __cdecl SV_GameMP_UpdateCommandDuration(void)
   SvGameModeAppMP *pSVar7;
   SvClient *pSVar8;
   SvGameGlobals *pSVar9;
-  uint uVar10;
-  longlong lVar11;
+  uint clientNum;
+  longlong lVar10;
   undefined1 auStackY_4c8 [32];
   msg_t local_478;
   uchar local_438 [1024];
@@ -886,21 +887,21 @@ void __cdecl SV_GameMP_UpdateCommandDuration(void)
   uVar6 = Com_GetUserCommandConstantMsec();
   if ((uVar6 < uVar2) || (uVar6 < uVar1)) {
     iVar5 = 0;
-    uVar10 = 0;
+    clientNum = 0;
     if (0 < (int)SvClient::ms_clientCount) {
-      lVar11 = 0;
+      lVar10 = 0;
       do {
-        pSVar8 = SvClient::GetCommonClient(uVar10);
+        pSVar8 = SvClient::GetCommonClient(clientNum);
         if (pSVar8->state == CS_ACTIVE) {
           pSVar9 = SvGameGlobals::GetSvGameGlobalsCommon();
-          lVar3 = *(longlong *)((longlong)(&pSVar9->gentities->flags + -10) + lVar11);
+          lVar3 = *(longlong *)((longlong)(&pSVar9->gentities->flags + -10) + lVar10);
           if ((lVar3 != 0) && (*(int *)(lVar3 + 0x53ac) == 0)) {
             iVar5 = iVar5 + 1;
           }
         }
-        uVar10 = uVar10 + 1;
-        lVar11 = lVar11 + 0x5b0;
-      } while ((int)uVar10 < (int)SvClient::ms_clientCount);
+        clientNum = clientNum + 1;
+        lVar10 = lVar10 + 0x5b0;
+      } while ((int)clientNum < (int)SvClient::ms_clientCount);
     }
     pdVar4 = DVARINT_sv_cmdMinCommandTimeClientCutoff;
     if (DVARINT_sv_cmdMinCommandTimeClientCutoff == (dvar_t *)0x0) {
@@ -1002,7 +1003,8 @@ uint __cdecl SV_GameMP_GetAgentCount(void)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl SV_GameMP_GetExtrapolatedData(int param_1,int param_2,ClientExtrapData *param_3)
+void __cdecl
+SV_GameMP_GetExtrapolatedData(int clientNum,int commandTime,ClientExtrapData *outExtrapData)
 
 {
   bool bVar1;
@@ -1017,22 +1019,22 @@ void __cdecl SV_GameMP_GetExtrapolatedData(int param_1,int param_2,ClientExtrapD
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  this = (SvClientMP *)SvClient::GetCommonClient(param_1);
-  bVar1 = SvClientMP::GetPredictedOrigin(this,param_2,&local_68);
+  this = (SvClientMP *)SvClient::GetCommonClient(clientNum);
+  bVar1 = SvClientMP::GetPredictedOrigin(this,commandTime,&local_68);
   if (bVar1) {
-    *(undefined8 *)&param_3->offset = local_68.extrapData.offset._0_8_;
-    *(undefined8 *)((longlong)&param_3->offset + 8) = local_68.extrapData._8_8_;
-    param_3->inputTime = local_68.extrapData.inputTime;
-    param_3->packedBobCycle[0] = local_68.extrapData.packedBobCycle[0];
+    *(undefined8 *)&outExtrapData->offset = local_68.extrapData.offset._0_8_;
+    *(undefined8 *)((longlong)&outExtrapData->offset + 8) = local_68.extrapData._8_8_;
+    outExtrapData->inputTime = local_68.extrapData.inputTime;
+    outExtrapData->packedBobCycle[0] = local_68.extrapData.packedBobCycle[0];
   }
   else {
     local_68.extrapData.packedBobCycle[1] = 0;
-    *(undefined8 *)&param_3->offset = 0;
-    *(undefined8 *)((longlong)&param_3->offset + 8) = 0;
-    param_3->inputTime = 0;
-    param_3->packedBobCycle[0] = 0;
+    *(undefined8 *)&outExtrapData->offset = 0;
+    *(undefined8 *)((longlong)&outExtrapData->offset + 8) = 0;
+    outExtrapData->inputTime = 0;
+    outExtrapData->packedBobCycle[0] = 0;
   }
-  param_3->packedBobCycle[1] = local_68.extrapData.packedBobCycle[1];
+  outExtrapData->packedBobCycle[1] = local_68.extrapData.packedBobCycle[1];
   return;
 }
 
@@ -1057,7 +1059,7 @@ void __cdecl SV_GameMP_GetExtrapolatedData(int param_1,int param_2,ClientExtrapD
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __thiscall
-SvPersistentGlobalsMP::KeepPointInPlayableBounds(SvPersistentGlobalsMP *this,vec3_t *param_1)
+SvPersistentGlobalsMP::KeepPointInPlayableBounds(SvPersistentGlobalsMP *this,vec3_t *pos)
 
 {
   uint uVar1;
@@ -1067,7 +1069,7 @@ SvPersistentGlobalsMP::KeepPointInPlayableBounds(SvPersistentGlobalsMP *this,vec
   uVar1 = 0;
   do {
     lVar2 = (longlong)(int)uVar1;
-    if (*(float *)(this->challenges[0].adr.ip + lVar2 * 4 + -0x24) <= param_1->v[lVar2]) {
+    if (*(float *)(this->challenges[0].adr.ip + lVar2 * 4 + -0x24) <= pos->v[lVar2]) {
       if (2 < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -1075,7 +1077,7 @@ SvPersistentGlobalsMP::KeepPointInPlayableBounds(SvPersistentGlobalsMP *this,vec
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      if (*(float *)((longlong)(&this->challenges[0].adr + -1) + lVar2 * 4) < param_1->v[lVar2]) {
+      if (*(float *)((longlong)(&this->challenges[0].adr + -1) + lVar2 * 4) < pos->v[lVar2]) {
         if (2 < uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -1104,7 +1106,7 @@ LAB_1415c0926:
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      param_1->v[lVar2] = fVar3;
+      pos->v[lVar2] = fVar3;
     }
     uVar1 = uVar1 + 1;
     if (2 < uVar1) {
@@ -1133,7 +1135,7 @@ LAB_1415c0926:
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __thiscall
-SvPersistentGlobalsMP::CheckOriginIsInPlayableBounds(SvPersistentGlobalsMP *this,vec3_t *param_1)
+SvPersistentGlobalsMP::CheckOriginIsInPlayableBounds(SvPersistentGlobalsMP *this,vec3_t *origin)
 
 {
   undefined1 auVar1 [16];
@@ -1145,7 +1147,7 @@ SvPersistentGlobalsMP::CheckOriginIsInPlayableBounds(SvPersistentGlobalsMP *this
   
   uVar2 = 0;
   fVar6 = 0.5;
-  lVar3 = (longlong)this + (100 - (longlong)param_1);
+  lVar3 = (longlong)this + (100 - (longlong)origin);
   bVar4 = true;
   auVar5 = ZEXT1264(ZEXT812(0));
   do {
@@ -1156,7 +1158,7 @@ SvPersistentGlobalsMP::CheckOriginIsInPlayableBounds(SvPersistentGlobalsMP *this
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    auVar1 = vroundss_avx(auVar5._0_16_,ZEXT416((uint)(fVar6 + param_1->v[0])),1);
+    auVar1 = vroundss_avx(auVar5._0_16_,ZEXT416((uint)(fVar6 + origin->v[0])),1);
     if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -1164,7 +1166,7 @@ SvPersistentGlobalsMP::CheckOriginIsInPlayableBounds(SvPersistentGlobalsMP *this
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    if ((float)(int)auVar1._0_4_ < *(float *)(lVar3 + -0xc + (longlong)param_1)) {
+    if ((float)(int)auVar1._0_4_ < *(float *)(lVar3 + -0xc + (longlong)origin)) {
 LAB_1415c0580:
       if (2 < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1186,10 +1188,10 @@ LAB_1415c0580:
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      if (*(float *)(lVar3 + (longlong)param_1) < (float)(int)auVar1._0_4_) goto LAB_1415c0580;
+      if (*(float *)(lVar3 + (longlong)origin) < (float)(int)auVar1._0_4_) goto LAB_1415c0580;
     }
     uVar2 = uVar2 + 1;
-    param_1 = (vec3_t *)(param_1->v + 1);
+    origin = (vec3_t *)(origin->v + 1);
     if (2 < (int)uVar2) {
       return bVar4;
     }
@@ -1216,10 +1218,10 @@ LAB_1415c0580:
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __thiscall
-SvPersistentGlobalsMP::CheckFontScaleRange(SvPersistentGlobalsMP *this,float param_1)
+SvPersistentGlobalsMP::CheckFontScaleRange(SvPersistentGlobalsMP *this,float fontScale)
 
 {
-  if ((0.0 <= param_1) && (param_1 <= 6.4)) {
+  if ((0.0 <= fontScale) && (fontScale <= 6.4)) {
     return true;
   }
   return false;
@@ -1247,14 +1249,13 @@ SvPersistentGlobalsMP::CheckFontScaleRange(SvPersistentGlobalsMP *this,float par
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __thiscall
-SvPersistentGlobalsMP::HandleDevelopmentKeyEvent
-          (SvPersistentGlobalsMP *this,int param_1,bool param_2)
+SvPersistentGlobalsMP::HandleDevelopmentKeyEvent(SvPersistentGlobalsMP *this,int key,bool isDown)
 
 {
   bool bVar1;
   
   if ((net_showprofile->current).integer != 0) {
-    bVar1 = SV_SnapshotProfileMP_KeyEvent(param_1,param_2);
+    bVar1 = SV_SnapshotProfileMP_KeyEvent(key,isDown);
     if (bVar1) {
       return true;
     }

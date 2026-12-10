@@ -18,8 +18,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 int __cdecl
 CM_AddSimpleBrushPoint
-          (vec4_t *param_1,int param_2,vec4_t (*param_3) [6],short (*param_4) [3],vec3_t *param_5,
-          int param_6,ShowCollisionBrushPt *param_7)
+          (vec4_t *planes,int count,vec4_t (*axialPlanes) [6],short (*sideIndices) [3],vec3_t *xyz,
+          int ptCount,ShowCollisionBrushPt *brushPts)
 
 {
   float fVar1;
@@ -30,53 +30,52 @@ CM_AddSimpleBrushPoint
   longlong lVar7;
   ulonglong uVar4;
   
-  if (param_1 == (vec4_t *)0x0) {
+  if (planes == (vec4_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_showcollision.cpp",0x2f,
                        ASSERT_TYPE_ASSERT,"(planes)","%s");
   }
-  if (param_7 != (ShowCollisionBrushPt *)0x0) {
-    pfVar2 = (*param_3)[0].v + 2;
+  if (brushPts != (ShowCollisionBrushPt *)0x0) {
+    pfVar2 = (*axialPlanes)[0].v + 2;
     uVar6 = 0;
-    fVar1 = param_5->v[0];
+    fVar1 = xyz->v[0];
     uVar4 = uVar6;
     do {
-      if (0.1 < (param_5->v[1] * pfVar2[-1] + fVar1 * pfVar2[-2] + param_5->v[2] * *pfVar2) -
-                pfVar2[1]) {
-        return param_6;
+      if (0.1 < (xyz->v[1] * pfVar2[-1] + fVar1 * pfVar2[-2] + xyz->v[2] * *pfVar2) - pfVar2[1]) {
+        return ptCount;
       }
       uVar3 = (int)uVar4 + 1;
       uVar4 = (ulonglong)uVar3;
       pfVar2 = pfVar2 + 4;
     } while (uVar3 < 6);
-    if (0 < param_2) {
-      pvVar5 = param_1;
+    if (0 < count) {
+      pvVar5 = planes;
       do {
-        if ((((pvVar5 != param_1 + (longlong)(*param_4)[0] + -6) &&
-             (pvVar5 != param_1 + (longlong)(*param_4)[1] + -6)) &&
-            (pvVar5 != param_1 + (longlong)(*param_4)[2] + -6)) &&
-           (0.1 < (param_5->v[1] * pvVar5->v[1] + fVar1 * pvVar5->v[0] +
-                  param_5->v[2] * pvVar5->v[2]) - pvVar5->v[3])) {
-          return param_6;
+        if ((((pvVar5 != planes + (longlong)(*sideIndices)[0] + -6) &&
+             (pvVar5 != planes + (longlong)(*sideIndices)[1] + -6)) &&
+            (pvVar5 != planes + (longlong)(*sideIndices)[2] + -6)) &&
+           (0.1 < (xyz->v[1] * pvVar5->v[1] + fVar1 * pvVar5->v[0] + xyz->v[2] * pvVar5->v[2]) -
+                  pvVar5->v[3])) {
+          return ptCount;
         }
         uVar6 = uVar6 + 1;
         pvVar5 = pvVar5 + 1;
-      } while ((longlong)uVar6 < (longlong)param_2);
+      } while ((longlong)uVar6 < (longlong)count);
     }
-    lVar7 = (longlong)param_6;
-    if ((uint)param_6 < 0x4c0) {
-      param_7[lVar7].xyz.v[0] = fVar1;
-      param_7[lVar7].xyz.v[1] = param_5->v[1];
-      param_7[lVar7].xyz.v[2] = param_5->v[2];
-      param_7[lVar7].sideIndex[0] = (*param_4)[0];
-      param_7[lVar7].sideIndex[1] = (*param_4)[1];
-      param_7[lVar7].sideIndex[2] = (*param_4)[2];
-      param_6 = param_6 + 1;
+    lVar7 = (longlong)ptCount;
+    if ((uint)ptCount < 0x4c0) {
+      brushPts[lVar7].xyz.v[0] = fVar1;
+      brushPts[lVar7].xyz.v[1] = xyz->v[1];
+      brushPts[lVar7].xyz.v[2] = xyz->v[2];
+      brushPts[lVar7].sideIndex[0] = (*sideIndices)[0];
+      brushPts[lVar7].sideIndex[1] = (*sideIndices)[1];
+      brushPts[lVar7].sideIndex[2] = (*sideIndices)[2];
+      ptCount = ptCount + 1;
     }
     else {
       Com_PrintWarning(0x14,"More than %i points from plane intersections on %i-sided brush\n");
     }
-    return param_6;
+    return ptCount;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_showcollision.cpp",0x30,
@@ -91,7 +90,7 @@ CM_AddSimpleBrushPoint
 
 int __cdecl
 CM_ForEachBrushPlaneIntersection
-          (vec4_t *param_1,int param_2,vec4_t (*param_3) [6],ShowCollisionBrushPt *param_4)
+          (vec4_t *planes,int planeCount,vec4_t (*axialPlanes) [6],ShowCollisionBrushPt *brushPts)
 
 {
   ushort uVar1;
@@ -122,7 +121,7 @@ CM_ForEachBrushPlaneIntersection
   ulonglong local_70;
   
   local_70 = __security_cookie ^ (ulonglong)auStackY_108;
-  if (param_4 == (ShowCollisionBrushPt *)0x0) {
+  if (brushPts == (ShowCollisionBrushPt *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_showcollision.cpp",0x69,
                        ASSERT_TYPE_ASSERT,"(brushPts)","%s");
@@ -130,7 +129,7 @@ CM_ForEachBrushPlaneIntersection
   iVar8 = 0;
   local_c8 = 0;
   local_78 = 0;
-  if (0 < param_2 + 4) {
+  if (0 < planeCount + 4) {
     auVar9 = ZEXT464(0x3c23d70a);
     auVar10 = ZEXT464(0x3e800000);
     iVar6 = 0;
@@ -138,31 +137,31 @@ CM_ForEachBrushPlaneIntersection
       sVar2 = local_78;
       uVar7 = (ulonglong)(short)iVar6;
       if (uVar7 < 6) {
-        if (param_3 == (vec4_t (*) [6])0x0) {
+        if (axialPlanes == (vec4_t (*) [6])0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_showcollision.cpp",
                              0x55,ASSERT_TYPE_ASSERT,"(axialPlanes)","%s");
         }
-        pvVar5 = *param_3 + uVar7;
+        pvVar5 = *axialPlanes + uVar7;
         local_a8.v[0] = pvVar5->v[0];
         local_a8.v[1] = pvVar5->v[1];
         local_a8.v[2] = pvVar5->v[2];
         local_a8.v[3] = pvVar5->v[3];
       }
       else {
-        if (param_1 == (vec4_t *)0x0) {
+        if (planes == (vec4_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_showcollision.cpp",
                              0x5a,ASSERT_TYPE_ASSERT,"(planes)","%s");
         }
-        pvVar5 = param_1 + (uVar7 - 6);
+        pvVar5 = planes + (uVar7 - 6);
         local_a8.v[0] = pvVar5->v[0];
         local_a8.v[1] = pvVar5->v[1];
         local_a8.v[2] = pvVar5->v[2];
         local_a8.v[3] = pvVar5->v[3];
       }
       local_76 = local_78 + 1;
-      if ((int)(short)local_76 < param_2 + 5) {
+      if ((int)(short)local_76 < planeCount + 5) {
         do {
           uVar3 = local_76;
           if ((((ulonglong)(longlong)sVar2 < 6) || (local_76 < 6)) ||
@@ -170,54 +169,54 @@ CM_ForEachBrushPlaneIntersection
             uVar7 = (ulonglong)(short)local_76;
             uVar1 = local_76;
             if (uVar7 < 6) {
-              if (param_3 == (vec4_t (*) [6])0x0) {
+              if (axialPlanes == (vec4_t (*) [6])0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_showcollision.cpp"
                                    ,0x55,ASSERT_TYPE_ASSERT,"(axialPlanes)","%s");
               }
-              pvVar5 = *param_3 + uVar7;
+              pvVar5 = *axialPlanes + uVar7;
               local_98 = pvVar5->v[0];
               local_94 = pvVar5->v[1];
               local_90 = pvVar5->v[2];
               local_8c = pvVar5->v[3];
             }
             else {
-              if (param_1 == (vec4_t *)0x0) {
+              if (planes == (vec4_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_showcollision.cpp"
                                    ,0x5a,ASSERT_TYPE_ASSERT,"(planes)","%s");
               }
-              pvVar5 = param_1 + (uVar7 - 6);
+              pvVar5 = planes + (uVar7 - 6);
               local_98 = pvVar5->v[0];
               local_94 = pvVar5->v[1];
               local_90 = pvVar5->v[2];
               local_8c = pvVar5->v[3];
             }
-            while (uVar1 = uVar1 + 1, local_74 = uVar1, (int)(short)uVar1 < param_2 + 6) {
+            while (uVar1 = uVar1 + 1, local_74 = uVar1, (int)(short)uVar1 < planeCount + 6) {
               if (((((ulonglong)(longlong)sVar2 < 6) || (uVar1 < 6)) ||
                   ((longlong)sVar2 * 0x10 != (longlong)(short)uVar1 * 0x10)) &&
                  ((((ulonglong)(longlong)(short)uVar3 < 6 || (uVar1 < 6)) ||
                   ((longlong)(short)uVar3 * 0x10 != (longlong)(short)uVar1 * 0x10)))) {
                 uVar7 = (ulonglong)(short)uVar1;
                 if (uVar7 < 6) {
-                  if (param_3 == (vec4_t (*) [6])0x0) {
+                  if (axialPlanes == (vec4_t (*) [6])0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_showcollision.cpp"
                                        ,0x55,ASSERT_TYPE_ASSERT,"(axialPlanes)","%s");
                   }
-                  pvVar5 = *param_3 + uVar7;
+                  pvVar5 = *axialPlanes + uVar7;
                   local_88 = pvVar5->v[0];
                   local_84 = pvVar5->v[1];
                   local_80 = pvVar5->v[2];
                   local_7c = pvVar5->v[3];
                 }
                 else {
-                  if (param_1 == (vec4_t *)0x0) {
+                  if (planes == (vec4_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_showcollision.cpp"
                                        ,0x5a,ASSERT_TYPE_ASSERT,"(planes)","%s");
                   }
-                  pvVar5 = param_1 + (uVar7 - 6);
+                  pvVar5 = planes + (uVar7 - 6);
                   local_88 = pvVar5->v[0];
                   local_84 = pvVar5->v[1];
                   local_80 = pvVar5->v[2];
@@ -229,19 +228,19 @@ CM_ForEachBrushPlaneIntersection
                   SnapPointToIntersectingPlanes
                             ((vec4_t (*) [3])&local_a8,&local_b8,auVar10._0_4_,auVar9._0_4_);
                   local_c8 = CM_AddSimpleBrushPoint
-                                       (param_1,param_2,param_3,(short (*) [3])&local_78,&local_b8,
-                                        local_c8,param_4);
+                                       (planes,planeCount,axialPlanes,(short (*) [3])&local_78,
+                                        &local_b8,local_c8,brushPts);
                   iVar8 = local_c8;
                 }
               }
             }
           }
           local_76 = uVar3 + 1;
-        } while ((int)(short)local_76 < param_2 + 5);
+        } while ((int)(short)local_76 < planeCount + 5);
       }
       local_78 = sVar2 + 1;
       iVar6 = (int)local_78;
-    } while (iVar6 < param_2 + 4);
+    } while (iVar6 < planeCount + 4);
   }
   return iVar8;
 }
@@ -249,59 +248,56 @@ CM_ForEachBrushPlaneIntersection
 
 // 14138FFF0  CM_SignedAreaForPointsProjected  (qcommon/cm_showcollision.cpp:195)
 
-float __cdecl
-CM_SignedAreaForPointsProjected
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,int param_4,int param_5)
+float __cdecl CM_SignedAreaForPointsProjected(vec3_t *pt0,vec3_t *pt1,vec3_t *pt2,int i,int j)
 
 {
   longlong lVar1;
   
-  if (2 < (uint)param_4) {
+  if (2 < (uint)i) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  lVar1 = (longlong)param_5;
-  if (2 < (uint)param_5) {
+  lVar1 = (longlong)j;
+  if (2 < (uint)j) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  if (2 < (uint)param_4) {
+  if (2 < (uint)i) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  if (2 < (uint)param_5) {
+  if (2 < (uint)j) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  if (2 < (uint)param_4) {
+  if (2 < (uint)i) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  if (2 < (uint)param_5) {
+  if (2 < (uint)j) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x30,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  return (param_1->v[lVar1] - param_3->v[lVar1]) * param_2->v[param_4] +
-         (param_3->v[lVar1] - param_2->v[lVar1]) * param_1->v[param_4] +
-         (param_2->v[lVar1] - param_1->v[lVar1]) * param_3->v[param_4];
+  return (pt0->v[lVar1] - pt2->v[lVar1]) * pt1->v[i] + (pt2->v[lVar1] - pt1->v[lVar1]) * pt0->v[i] +
+         (pt1->v[lVar1] - pt0->v[lVar1]) * pt2->v[i];
 }
 
 
@@ -309,7 +305,7 @@ CM_SignedAreaForPointsProjected
 
 void __cdecl
 CM_AddColinearExteriorPointToWindingProjected
-          (winding_t *param_1,vec3_t *param_2,int param_3,int param_4,int param_5,int param_6)
+          (winding_t *w,vec3_t *pt,int i,int j,int index0,int index1)
 
 {
   undefined1 auVar1 [16];
@@ -322,26 +318,26 @@ CM_AddColinearExteriorPointToWindingProjected
   float fVar8;
   float fVar9;
   
-  lVar7 = (longlong)param_3;
-  lVar6 = (longlong)param_4;
-  if (2 < (uint)param_3) {
+  lVar7 = (longlong)i;
+  lVar6 = (longlong)j;
+  if (2 < (uint)i) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  if (*(float *)((longlong)param_1->p + lVar7 * 4 + (longlong)param_6 * 0xc) ==
-      *(float *)((longlong)param_1->p + lVar7 * 4 + (longlong)param_5 * 0xc)) {
-    if (2 < (uint)param_4) {
+  if (*(float *)((longlong)w->p + lVar7 * 4 + (longlong)index1 * 0xc) ==
+      *(float *)((longlong)w->p + lVar7 * 4 + (longlong)index0 * 0xc)) {
+    if (2 < (uint)j) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    if (*(float *)((longlong)param_1->p + lVar6 * 4 + (longlong)param_6 * 0xc) ==
-        *(float *)((longlong)param_1->p + lVar6 * 4 + (longlong)param_5 * 0xc)) {
+    if (*(float *)((longlong)w->p + lVar6 * 4 + (longlong)index1 * 0xc) ==
+        *(float *)((longlong)w->p + lVar6 * 4 + (longlong)index0 * 0xc)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_showcollision.cpp",0xcf,
                          ASSERT_TYPE_ASSERT,
@@ -349,100 +345,99 @@ CM_AddColinearExteriorPointToWindingProjected
                          ,"%s");
     }
   }
-  if (2 < (uint)param_3) {
+  if (2 < (uint)i) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  fVar2 = *(float *)((longlong)param_1->p + lVar7 * 4 + (longlong)param_6 * 0xc) -
-          *(float *)((longlong)param_1->p + lVar7 * 4 + (longlong)param_5 * 0xc);
-  if (2 < (uint)param_4) {
+  fVar2 = *(float *)((longlong)w->p + lVar7 * 4 + (longlong)index1 * 0xc) -
+          *(float *)((longlong)w->p + lVar7 * 4 + (longlong)index0 * 0xc);
+  if (2 < (uint)j) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  fVar3 = *(float *)((longlong)param_1->p + lVar6 * 4 + (longlong)param_6 * 0xc) -
-          *(float *)((longlong)param_1->p + lVar6 * 4 + (longlong)param_5 * 0xc);
+  fVar3 = *(float *)((longlong)w->p + lVar6 * 4 + (longlong)index1 * 0xc) -
+          *(float *)((longlong)w->p + lVar6 * 4 + (longlong)index0 * 0xc);
   fVar8 = ABS(fVar3);
   fVar9 = ABS(fVar2);
   auVar1 = vcmpss_avx(ZEXT416((uint)fVar8),ZEXT416((uint)fVar9),2);
   auVar1 = vblendvps_avx(ZEXT416((uint)fVar3),ZEXT416((uint)fVar2),auVar1);
   if (fVar9 < fVar8) {
-    param_3 = param_4;
+    i = j;
   }
   if (auVar1._0_4_ <= 0.0) {
-    if (2 < (uint)param_3) {
+    if (2 < (uint)i) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    lVar6 = (longlong)param_3;
-    if (*(float *)((longlong)param_1->p + lVar6 * 4 + (longlong)param_5 * 0xc) <=
-        *(float *)((longlong)param_1->p + lVar6 * 4 + (longlong)param_6 * 0xc)) {
+    lVar6 = (longlong)i;
+    if (*(float *)((longlong)w->p + lVar6 * 4 + (longlong)index0 * 0xc) <=
+        *(float *)((longlong)w->p + lVar6 * 4 + (longlong)index1 * 0xc)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_showcollision.cpp",0xe8,
                          ASSERT_TYPE_ASSERT,"(w->p[index0][axis] > w->p[index1][axis])","%s");
     }
-    if (2 < (uint)param_3) {
+    if (2 < (uint)i) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    if (*(float *)((longlong)param_1->p + lVar6 * 4 + (longlong)param_5 * 0xc) < param_2->v[lVar6])
+    if (*(float *)((longlong)w->p + lVar6 * 4 + (longlong)index0 * 0xc) < pt->v[lVar6])
     goto LAB_14138e92d;
-    pfVar4 = vec3_t::operator[]((vec3_t *)&param_2->_s_1,param_3);
-    pfVar5 = vec3_t::operator[]((vec3_t *)(param_1->p + param_6),param_3);
+    pfVar4 = vec3_t::operator[]((vec3_t *)&pt->_s_1,i);
+    pfVar5 = vec3_t::operator[]((vec3_t *)(w->p + index1),i);
     if (*pfVar5 <= *pfVar4) {
       return;
     }
   }
   else {
-    if (2 < (uint)param_3) {
+    if (2 < (uint)i) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    lVar6 = (longlong)param_3;
-    if (*(float *)((longlong)param_1->p + lVar6 * 4 + (longlong)param_6 * 0xc) <=
-        *(float *)((longlong)param_1->p + lVar6 * 4 + (longlong)param_5 * 0xc)) {
+    lVar6 = (longlong)i;
+    if (*(float *)((longlong)w->p + lVar6 * 4 + (longlong)index1 * 0xc) <=
+        *(float *)((longlong)w->p + lVar6 * 4 + (longlong)index0 * 0xc)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_showcollision.cpp",0xe0,
                          ASSERT_TYPE_ASSERT,"(w->p[index0][axis] < w->p[index1][axis])","%s");
     }
-    if (2 < (uint)param_3) {
+    if (2 < (uint)i) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    if (param_2->v[lVar6] < *(float *)((longlong)param_1->p + lVar6 * 4 + (longlong)param_5 * 0xc))
-    {
+    if (pt->v[lVar6] < *(float *)((longlong)w->p + lVar6 * 4 + (longlong)index0 * 0xc)) {
 LAB_14138e92d:
-      param_1->p[param_5].v[0] = param_2->v[0];
-      *(float *)((longlong)param_1->p + (longlong)param_5 * 0xc + 4) = param_2->v[1];
-      *(float *)((longlong)param_1->p + (longlong)param_5 * 0xc + 8) = param_2->v[2];
+      w->p[index0].v[0] = pt->v[0];
+      *(float *)((longlong)w->p + (longlong)index0 * 0xc + 4) = pt->v[1];
+      *(float *)((longlong)w->p + (longlong)index0 * 0xc + 8) = pt->v[2];
       return;
     }
-    pfVar4 = vec3_t::operator[]((vec3_t *)&param_2->_s_1,param_3);
-    pfVar5 = vec3_t::operator[]((vec3_t *)(param_1->p + param_6),param_3);
+    pfVar4 = vec3_t::operator[]((vec3_t *)&pt->_s_1,i);
+    pfVar5 = vec3_t::operator[]((vec3_t *)(w->p + index1),i);
     if (*pfVar4 <= *pfVar5) {
       return;
     }
   }
-  param_1->p[param_6].v[0] = param_2->v[0];
-  *(float *)((longlong)param_1->p + (longlong)param_6 * 0xc + 4) = param_2->v[1];
-  *(float *)((longlong)param_1->p + (longlong)param_6 * 0xc + 8) = param_2->v[2];
+  w->p[index1].v[0] = pt->v[0];
+  *(float *)((longlong)w->p + (longlong)index1 * 0xc + 4) = pt->v[1];
+  *(float *)((longlong)w->p + (longlong)index1 * 0xc + 8) = pt->v[2];
   return;
 }
 
@@ -455,7 +450,8 @@ LAB_14138e92d:
 
 bool __cdecl
 CM_BuildBrushWindingForSide
-          (winding_t *param_1,vec3_t *param_2,int param_3,ShowCollisionBrushPt *param_4,int param_5)
+          (winding_t *winding,vec3_t *planeNormal,int sideIndex,ShowCollisionBrushPt *pts,
+          int ptCount)
 
 {
   undefined1 auVar1 [16];
@@ -465,31 +461,31 @@ CM_BuildBrushWindingForSide
   int iVar5;
   bool bVar6;
   longlong lVar7;
-  uint uVar8;
+  uint j;
+  int iVar8;
   int iVar9;
-  int iVar10;
-  float *pfVar11;
-  int iVar12;
-  short *psVar13;
-  float *pfVar14;
-  uint uVar15;
+  float *pfVar10;
+  int iVar11;
+  short *psVar12;
+  float *pfVar13;
+  uint uVar14;
+  int iVar15;
   int iVar16;
-  int iVar17;
-  winding_t *pwVar20;
+  winding_t *pwVar19;
+  int iVar20;
   int iVar21;
   int iVar22;
-  int iVar23;
+  ulonglong uVar23;
   ulonglong uVar24;
   ulonglong uVar25;
   ulonglong uVar26;
-  ulonglong uVar27;
-  vec3_t *pvVar28;
+  vec3_t *pt1;
+  float fVar27;
+  float fVar28;
   float fVar29;
-  float fVar30;
+  undefined1 auVar30 [64];
   float fVar31;
-  undefined1 auVar32 [64];
-  float fVar33;
-  float fVar34;
+  float fVar32;
   undefined1 auStackY_3148 [32];
   int local_3118;
   longlong local_3108;
@@ -500,206 +496,207 @@ CM_BuildBrushWindingForSide
   undefined4 local_30d4;
   vec3_t local_30d0 [1022];
   ulonglong local_e8;
+  ulonglong uVar17;
   ulonglong uVar18;
-  ulonglong uVar19;
   
   local_e8 = __security_cookie ^ (ulonglong)auStackY_3148;
-  if (param_1 == (winding_t *)0x0) {
+  if (winding == (winding_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_showcollision.cpp",0x157,
                        ASSERT_TYPE_ASSERT,"(winding)","%s");
   }
-  if (param_4 == (ShowCollisionBrushPt *)0x0) {
+  if (pts == (ShowCollisionBrushPt *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_showcollision.cpp",0x158,
                        ASSERT_TYPE_ASSERT,"(pts)","%s");
   }
-  uVar19 = 0;
-  if (0 < param_5) {
-    auVar32 = ZEXT464(0x3dcccccd);
-    psVar13 = param_4->sideIndex + 1;
-    uVar27 = (ulonglong)(uint)param_5;
-    uVar25 = uVar19;
-    uVar26 = uVar19;
+  uVar18 = 0;
+  if (0 < ptCount) {
+    auVar30 = ZEXT464(0x3dcccccd);
+    psVar12 = pts->sideIndex + 1;
+    uVar26 = (ulonglong)(uint)ptCount;
+    uVar24 = uVar18;
+    uVar25 = uVar18;
     do {
-      uVar24 = uVar25;
-      if (((param_3 == psVar13[-1]) || (param_3 == *psVar13)) || (param_3 == psVar13[1])) {
-        iVar10 = (int)uVar26;
-        uVar18 = uVar19;
-        if (0 < iVar10) {
+      uVar23 = uVar24;
+      if (((sideIndex == psVar12[-1]) || (sideIndex == *psVar12)) || (sideIndex == psVar12[1])) {
+        iVar9 = (int)uVar25;
+        uVar17 = uVar18;
+        if (0 < iVar9) {
           do {
             bVar6 = VecNCompareCustomEpsilon
-                              ((float *)((longlong)&local_30e8 + (longlong)(int)uVar18 * 0xc),
-                               (float *)param_4,auVar32._0_4_,3);
+                              ((float *)((longlong)&local_30e8 + (longlong)(int)uVar17 * 0xc),
+                               (float *)pts,auVar30._0_4_,3);
             if (bVar6) goto LAB_14138ef3b;
-            uVar15 = (int)uVar18 + 1;
-            uVar18 = (ulonglong)uVar15;
-          } while ((int)uVar15 < iVar10);
+            uVar14 = (int)uVar17 + 1;
+            uVar17 = (ulonglong)uVar14;
+          } while ((int)uVar14 < iVar9);
         }
-        if (uVar25 == 0x400) {
+        if (uVar24 == 0x400) {
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143ffd0a0);
         }
-        *(float *)((longlong)&local_30e8 + uVar25 * 0xc) =
-             (((ShowCollisionBrushPt *)(psVar13 + -7))->xyz).v[0];
-        uVar26 = (ulonglong)(iVar10 + 1);
-        uVar24 = uVar25 + 1;
-        *(undefined4 *)((longlong)&local_30e8 + uVar25 * 0xc + 4) = *(undefined4 *)(psVar13 + -5);
-        *(undefined4 *)((longlong)&uStack_30e0 + uVar25 * 0xc) = *(undefined4 *)(psVar13 + -3);
+        *(float *)((longlong)&local_30e8 + uVar24 * 0xc) =
+             (((ShowCollisionBrushPt *)(psVar12 + -7))->xyz).v[0];
+        uVar25 = (ulonglong)(iVar9 + 1);
+        uVar23 = uVar24 + 1;
+        *(undefined4 *)((longlong)&local_30e8 + uVar24 * 0xc + 4) = *(undefined4 *)(psVar12 + -5);
+        *(undefined4 *)((longlong)&uStack_30e0 + uVar24 * 0xc) = *(undefined4 *)(psVar12 + -3);
       }
 LAB_14138ef3b:
-      param_4 = param_4 + 1;
-      psVar13 = psVar13 + 10;
-      uVar27 = uVar27 - 1;
-      uVar25 = uVar24;
-    } while (uVar27 != 0);
-    iVar10 = (int)uVar26;
-    if (2 < iVar10) {
+      pts = pts + 1;
+      psVar12 = psVar12 + 10;
+      uVar26 = uVar26 - 1;
+      uVar24 = uVar23;
+    } while (uVar26 != 0);
+    iVar9 = (int)uVar25;
+    if (2 < iVar9) {
       local_3118 = 2;
-      iVar16 = 2;
-      uVar15 = (uint)(ABS(param_2->v[0]) < ABS(param_2->v[1]));
-      if (ABS(param_2->v[ABS(param_2->v[0]) < ABS(param_2->v[1])]) < ABS(param_2->v[2])) {
-        uVar15 = 2;
+      iVar15 = 2;
+      uVar14 = (uint)(ABS(planeNormal->v[0]) < ABS(planeNormal->v[1]));
+      if (ABS(planeNormal->v[ABS(planeNormal->v[0]) < ABS(planeNormal->v[1])]) <
+          ABS(planeNormal->v[2])) {
+        uVar14 = 2;
       }
-      uVar8 = ~uVar15 & 2;
-      *(undefined8 *)param_1->p = local_30e8;
-      *(undefined8 *)((longlong)param_1->p + 8) = uStack_30e0;
-      uVar15 = ~uVar15 & 1;
-      *(undefined4 *)((longlong)param_1->p + 0x10) = local_30d8;
-      *(undefined4 *)((longlong)param_1->p + 0x14) = local_30d4;
-      param_1->numpoints = 2;
-      if (2 < (longlong)iVar10) {
-        fVar31 = 3.4028235e+38;
-        fVar33 = -0.001;
-        fVar34 = 0.001;
-        pvVar28 = local_30d0;
-        local_3108 = (longlong)iVar10 + -2;
+      j = ~uVar14 & 2;
+      *(undefined8 *)winding->p = local_30e8;
+      *(undefined8 *)((longlong)winding->p + 8) = uStack_30e0;
+      uVar14 = ~uVar14 & 1;
+      *(undefined4 *)((longlong)winding->p + 0x10) = local_30d8;
+      *(undefined4 *)((longlong)winding->p + 0x14) = local_30d4;
+      winding->numpoints = 2;
+      if (2 < (longlong)iVar9) {
+        fVar29 = 3.4028235e+38;
+        fVar31 = -0.001;
+        fVar32 = 0.001;
+        pt1 = local_30d0;
+        local_3108 = (longlong)iVar9 + -2;
         do {
-          uVar27 = 0;
-          iVar10 = iVar16 + -1;
-          uVar26 = 0xffffffff;
-          uVar25 = 0xffffffffffffffff;
-          uVar19 = uVar27;
-          fVar30 = fVar31;
-          if (iVar16 < 1) {
+          uVar26 = 0;
+          iVar9 = iVar15 + -1;
+          uVar25 = 0xffffffff;
+          uVar24 = 0xffffffffffffffff;
+          uVar18 = uVar26;
+          fVar28 = fVar29;
+          if (iVar15 < 1) {
 LAB_14138f08b:
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_showcollision.cpp"
                                ,0x105,ASSERT_TYPE_ASSERT,"(bestIndex >= 0)","%s");
           }
           do {
-            iVar16 = (int)uVar19;
-            fVar29 = CM_SignedAreaForPointsProjected
-                               (param_1->p + iVar10,pvVar28,param_1->p + iVar16,uVar15,uVar8);
-            if (fVar29 < fVar31) {
-              uVar25 = uVar27;
-              uVar26 = uVar19;
-              fVar31 = fVar29;
+            iVar15 = (int)uVar18;
+            fVar27 = CM_SignedAreaForPointsProjected
+                               (winding->p + iVar9,pt1,winding->p + iVar15,uVar14,j);
+            if (fVar27 < fVar29) {
+              uVar24 = uVar26;
+              uVar25 = uVar18;
+              fVar29 = fVar27;
             }
-            uVar27 = uVar27 + 1;
-            uVar19 = (ulonglong)(iVar16 + 1U);
-            iVar10 = iVar16;
-          } while ((int)(iVar16 + 1U) < param_1->numpoints);
-          iVar10 = (int)uVar26;
-          if (iVar10 < 0) goto LAB_14138f08b;
-          if (fVar31 < fVar33) {
-            memmove(param_1->p + (iVar10 + 1),param_1->p + iVar10,
-                    (longlong)(param_1->numpoints - iVar10) * 0xc);
-            param_1->p[uVar25].v[0] = pvVar28->v[0];
-            *(float *)((longlong)param_1->p + uVar25 * 0xc + 4) = pvVar28->v[1];
-            *(float *)((longlong)param_1->p + uVar25 * 0xc + 8) = pvVar28->v[2];
-            param_1->numpoints = param_1->numpoints + 1;
-            fVar31 = fVar30;
+            uVar26 = uVar26 + 1;
+            uVar18 = (ulonglong)(iVar15 + 1U);
+            iVar9 = iVar15;
+          } while ((int)(iVar15 + 1U) < winding->numpoints);
+          iVar9 = (int)uVar25;
+          if (iVar9 < 0) goto LAB_14138f08b;
+          if (fVar29 < fVar31) {
+            memmove(winding->p + (iVar9 + 1),winding->p + iVar9,
+                    (longlong)(winding->numpoints - iVar9) * 0xc);
+            winding->p[uVar24].v[0] = pt1->v[0];
+            *(float *)((longlong)winding->p + uVar24 * 0xc + 4) = pt1->v[1];
+            *(float *)((longlong)winding->p + uVar24 * 0xc + 8) = pt1->v[2];
+            winding->numpoints = winding->numpoints + 1;
+            fVar29 = fVar28;
           }
           else {
-            bVar6 = fVar31 <= fVar34;
-            fVar31 = fVar30;
+            bVar6 = fVar29 <= fVar32;
+            fVar29 = fVar28;
             if (bVar6) {
               CM_AddColinearExteriorPointToWindingProjected
-                        (param_1,pvVar28,uVar15,uVar8,
-                         (param_1->numpoints + -1 + iVar10) % param_1->numpoints,iVar10);
-              fVar31 = fVar30;
+                        (winding,pt1,uVar14,j,(winding->numpoints + -1 + iVar9) % winding->numpoints
+                         ,iVar9);
+              fVar29 = fVar28;
             }
           }
-          iVar16 = param_1->numpoints;
-          pvVar28 = pvVar28 + 1;
+          iVar15 = winding->numpoints;
+          pt1 = pt1 + 1;
           local_3108 = local_3108 + -1;
-          local_3118 = iVar16;
+          local_3118 = iVar15;
         } while (local_3108 != 0);
       }
-      iVar23 = 0;
-      iVar16 = 2;
-      iVar10 = 1;
-      iVar21 = 2;
-      auVar32 = ZEXT1264(ZEXT812(0));
+      iVar22 = 0;
+      iVar15 = 2;
+      iVar9 = 1;
+      iVar20 = 2;
+      auVar30 = ZEXT1264(ZEXT812(0));
       if (2 < local_3118) {
-        pfVar14 = (float *)((longlong)param_1->p + 0x20);
-        iVar22 = iVar23;
+        pfVar13 = (float *)((longlong)winding->p + 0x20);
+        iVar21 = iVar22;
         do {
-          iVar9 = 1;
-          if (1 < iVar21) {
-            pfVar11 = (float *)((longlong)param_1->p + 0x14);
+          iVar8 = 1;
+          if (1 < iVar20) {
+            pfVar10 = (float *)((longlong)winding->p + 0x14);
             do {
-              fVar31 = pfVar14[-2] - pfVar11[-2];
-              fVar33 = pfVar14[-1] - pfVar11[-1];
-              fVar34 = *pfVar14 - *pfVar11;
-              if (0 < iVar9) {
-                pwVar3 = param_1;
-                iVar17 = iVar23;
-                iVar12 = iVar16;
+              fVar29 = pfVar13[-2] - pfVar10[-2];
+              fVar31 = pfVar13[-1] - pfVar10[-1];
+              fVar32 = *pfVar13 - *pfVar10;
+              if (0 < iVar8) {
+                pwVar3 = winding;
+                iVar16 = iVar22;
+                iVar11 = iVar15;
                 do {
-                  fVar30 = pwVar3->p[0].v[0] - pfVar11[-2];
-                  fVar29 = (float)((winding_t *)(pwVar3->p[0].v + 2))->numpoints - *pfVar11;
-                  fVar2 = pwVar3->p[0].v[1] - pfVar11[-1];
-                  fVar30 = ABS((fVar31 * fVar29 - fVar34 * fVar30) * param_2->v[1] +
-                               (fVar34 * fVar2 - fVar33 * fVar29) * param_2->v[0] +
-                               (fVar33 * fVar30 - fVar31 * fVar2) * param_2->v[2]);
-                  auVar1 = vmaxss_avx(ZEXT416((uint)fVar30),auVar32._0_16_);
-                  iVar16 = iVar21;
-                  iVar4 = iVar9;
-                  iVar5 = iVar17;
-                  if (fVar30 <= auVar32._0_4_) {
-                    iVar16 = iVar12;
-                    iVar4 = iVar10;
-                    iVar5 = iVar22;
+                  fVar28 = pwVar3->p[0].v[0] - pfVar10[-2];
+                  fVar27 = (float)((winding_t *)(pwVar3->p[0].v + 2))->numpoints - *pfVar10;
+                  fVar2 = pwVar3->p[0].v[1] - pfVar10[-1];
+                  fVar28 = ABS((fVar29 * fVar27 - fVar32 * fVar28) * planeNormal->v[1] +
+                               (fVar32 * fVar2 - fVar31 * fVar27) * planeNormal->v[0] +
+                               (fVar31 * fVar28 - fVar29 * fVar2) * planeNormal->v[2]);
+                  auVar1 = vmaxss_avx(ZEXT416((uint)fVar28),auVar30._0_16_);
+                  iVar15 = iVar20;
+                  iVar4 = iVar8;
+                  iVar5 = iVar16;
+                  if (fVar28 <= auVar30._0_4_) {
+                    iVar15 = iVar11;
+                    iVar4 = iVar9;
+                    iVar5 = iVar21;
                   }
-                  iVar22 = iVar5;
-                  iVar10 = iVar4;
-                  iVar17 = iVar17 + 1;
-                  auVar32 = ZEXT1664(auVar1);
+                  iVar21 = iVar5;
+                  iVar9 = iVar4;
+                  iVar16 = iVar16 + 1;
+                  auVar30 = ZEXT1664(auVar1);
                   pwVar3 = (winding_t *)(pwVar3->p[0].v + 2);
-                  iVar12 = iVar16;
-                } while (iVar17 < iVar9);
+                  iVar11 = iVar15;
+                } while (iVar16 < iVar8);
               }
-              iVar9 = iVar9 + 1;
-              pfVar11 = pfVar11 + 3;
-            } while (iVar9 < iVar21);
+              iVar8 = iVar8 + 1;
+              pfVar10 = pfVar10 + 3;
+            } while (iVar8 < iVar20);
           }
-          iVar21 = iVar21 + 1;
-          pfVar14 = pfVar14 + 3;
-        } while (iVar21 < local_3118);
-        if (0.001 <= auVar32._0_4_) {
-          PlaneFromPoints(&local_30f8,param_1->p + iVar22,param_1->p + iVar10,param_1->p + iVar16,
+          iVar20 = iVar20 + 1;
+          pfVar13 = pfVar13 + 3;
+        } while (iVar20 < local_3118);
+        if (0.001 <= auVar30._0_4_) {
+          PlaneFromPoints(&local_30f8,winding->p + iVar21,winding->p + iVar9,winding->p + iVar15,
                           0.001);
-          if ((0.0 < local_30f8.v[0] * param_2->v[0] + local_30f8.v[1] * param_2->v[1] +
-                     local_30f8.v[2] * param_2->v[2]) &&
-             (pwVar3 = param_1, 0 < param_1->numpoints / 2)) {
+          if ((0.0 < local_30f8.v[0] * planeNormal->v[0] + local_30f8.v[1] * planeNormal->v[1] +
+                     local_30f8.v[2] * planeNormal->v[2]) &&
+             (pwVar3 = winding, 0 < winding->numpoints / 2)) {
             do {
-              pwVar20 = (winding_t *)(pwVar3->p[0].v + 2);
-              lVar7 = (longlong)(param_1->numpoints - iVar23);
-              fVar31 = pwVar3->p[0].v[0];
-              fVar33 = pwVar3->p[0].v[1];
-              fVar34 = (float)pwVar20->numpoints;
-              pwVar3->p[0].v[0] = param_1->p[lVar7 + -1].v[0];
-              pwVar3->p[0].v[1] = *(float *)((longlong)param_1->p + lVar7 * 0xc + -8);
-              pwVar20->numpoints = (int)*(float *)((longlong)param_1->p + lVar7 * 0xc + -4);
-              iVar10 = param_1->numpoints - iVar23;
-              iVar23 = iVar23 + 1;
-              lVar7 = (longlong)iVar10;
-              param_1->p[lVar7 + -1].v[0] = fVar31;
-              *(float *)((longlong)param_1->p + lVar7 * 0xc + -8) = fVar33;
-              *(float *)((longlong)param_1->p + lVar7 * 0xc + -4) = fVar34;
-              pwVar3 = pwVar20;
-            } while (iVar23 < param_1->numpoints / 2);
+              pwVar19 = (winding_t *)(pwVar3->p[0].v + 2);
+              lVar7 = (longlong)(winding->numpoints - iVar22);
+              fVar29 = pwVar3->p[0].v[0];
+              fVar31 = pwVar3->p[0].v[1];
+              fVar32 = (float)pwVar19->numpoints;
+              pwVar3->p[0].v[0] = winding->p[lVar7 + -1].v[0];
+              pwVar3->p[0].v[1] = *(float *)((longlong)winding->p + lVar7 * 0xc + -8);
+              pwVar19->numpoints = (int)*(float *)((longlong)winding->p + lVar7 * 0xc + -4);
+              iVar9 = winding->numpoints - iVar22;
+              iVar22 = iVar22 + 1;
+              lVar7 = (longlong)iVar9;
+              winding->p[lVar7 + -1].v[0] = fVar29;
+              *(float *)((longlong)winding->p + lVar7 * 0xc + -8) = fVar31;
+              *(float *)((longlong)winding->p + lVar7 * 0xc + -4) = fVar32;
+              pwVar3 = pwVar19;
+            } while (iVar22 < winding->numpoints / 2);
           }
           return true;
         }
@@ -720,15 +717,16 @@ LAB_14138f08b:
 
 void __cdecl
 CM_ShowSingleBrushCollision
-          (Bounds *param_1,vec4_t *param_2,int param_3,vec4_t *param_4,bool param_5,vec4_t *param_6,
-          _func___cdecl_void_int_vec3_t_ptr_vec4_t_ptr_bool_vec4_t_ptr *param_7)
+          (Bounds *bounds,vec4_t *planes,int planeCount,vec4_t *color,bool drawSolid,
+          vec4_t *interiorColor,
+          _func___cdecl_void_int_vec3_t_ptr_vec4_t_ptr_bool_vec4_t_ptr *drawCollisionPoly)
 
 {
   bool bVar1;
-  int iVar2;
-  ulonglong uVar3;
-  uint uVar4;
-  int iVar5;
+  int ptCount;
+  ulonglong uVar2;
+  uint sideIndex;
+  int sideIndex_00;
   undefined1 auStackY_5fe8 [32];
   vec4_t local_5fa8;
   undefined4 local_5f98;
@@ -757,17 +755,17 @@ CM_ShowSingleBrushCollision
   
   uStack_40 = 0x14138fce2;
   local_48 = __security_cookie ^ (ulonglong)auStackY_5fe8;
-  if (param_2 == (vec4_t *)0x0) {
+  if (planes == (vec4_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_showcollision.cpp",0x17c,
                        ASSERT_TYPE_ASSERT,"(planes)","%s");
   }
-  local_5fa8.v[3] = (param_1->halfSize).v[0] - (param_1->midPoint).v[0];
-  local_5f8c = (param_1->halfSize).v[0] + (param_1->midPoint).v[0];
-  local_5f7c = (param_1->halfSize).v[1] - (param_1->midPoint).v[1];
-  local_5f6c = (param_1->halfSize).v[1] + (param_1->midPoint).v[1];
-  local_5f5c = (param_1->halfSize).v[2] - (param_1->midPoint).v[2];
-  local_5f4c = (param_1->halfSize).v[2] + (param_1->midPoint).v[2];
+  local_5fa8.v[3] = (bounds->halfSize).v[0] - (bounds->midPoint).v[0];
+  local_5f8c = (bounds->halfSize).v[0] + (bounds->midPoint).v[0];
+  local_5f7c = (bounds->halfSize).v[1] - (bounds->midPoint).v[1];
+  local_5f6c = (bounds->halfSize).v[1] + (bounds->midPoint).v[1];
+  local_5f5c = (bounds->halfSize).v[2] - (bounds->midPoint).v[2];
+  local_5f4c = (bounds->halfSize).v[2] + (bounds->midPoint).v[2];
   local_5fa8.v[0] = -1.0;
   local_5fa8.v[1] = 0.0;
   local_5fa8.v[2] = 0.0;
@@ -786,32 +784,36 @@ CM_ShowSingleBrushCollision
   local_5f58 = 0;
   local_5f54 = 0;
   local_5f50 = 0x3f800000;
-  iVar2 = CM_ForEachBrushPlaneIntersection(param_2,param_3,(vec4_t (*) [6])&local_5fa8,local_5f48);
-  if (3 < iVar2) {
+  ptCount = CM_ForEachBrushPlaneIntersection
+                      (planes,planeCount,(vec4_t (*) [6])&local_5fa8,local_5f48);
+  if (3 < ptCount) {
     Sys_EnterCriticalSection(CRITSECT_SHOW_COLLISION);
-    uVar4 = 0;
+    sideIndex = 0;
     do {
       bVar1 = CM_BuildBrushWindingForSide
-                        ((winding_t *)s_windingPool,&(&local_5fa8)[(int)uVar4].xyz,uVar4,local_5f48,
-                         iVar2);
+                        ((winding_t *)s_windingPool,&(&local_5fa8)[(int)sideIndex].xyz,sideIndex,
+                         local_5f48,ptCount);
       if (bVar1) {
-        (*param_7)(s_windingPool._0_4_,(vec3_t *)(s_windingPool + 4),param_4,param_5,param_6);
+        (*drawCollisionPoly)
+                  (s_windingPool._0_4_,(vec3_t *)(s_windingPool + 4),color,drawSolid,interiorColor);
       }
-      uVar4 = uVar4 + 1;
-    } while (uVar4 < 6);
-    iVar5 = 6;
-    if (6 < (longlong)param_3 + 6U) {
-      uVar3 = 6;
+      sideIndex = sideIndex + 1;
+    } while (sideIndex < 6);
+    sideIndex_00 = 6;
+    if (6 < (longlong)planeCount + 6U) {
+      uVar2 = 6;
       do {
         bVar1 = CM_BuildBrushWindingForSide
-                          ((winding_t *)s_windingPool,&param_2[uVar3 - 6].xyz,iVar5,local_5f48,iVar2
-                          );
+                          ((winding_t *)s_windingPool,&planes[uVar2 - 6].xyz,sideIndex_00,local_5f48
+                           ,ptCount);
         if (bVar1) {
-          (*param_7)(s_windingPool._0_4_,(vec3_t *)(s_windingPool + 4),param_4,param_5,param_6);
+          (*drawCollisionPoly)
+                    (s_windingPool._0_4_,(vec3_t *)(s_windingPool + 4),color,drawSolid,interiorColor
+                    );
         }
-        iVar5 = iVar5 + 1;
-        uVar3 = (ulonglong)iVar5;
-      } while (uVar3 < (longlong)param_3 + 6U);
+        sideIndex_00 = sideIndex_00 + 1;
+        uVar2 = (ulonglong)sideIndex_00;
+      } while (uVar2 < (longlong)planeCount + 6U);
     }
     Sys_LeaveCriticalSection(CRITSECT_SHOW_COLLISION);
   }
@@ -826,9 +828,9 @@ CM_ShowSingleBrushCollision
 
 void __cdecl
 CM_ShowTriggerModelCollision_Internal<ClientMapTriggers,ClientTriggerModel,ClientTriggerHull>
-          (ClientMapTriggers *param_1,ClientTriggerModel *param_2,vec3_t *param_3,vec4_t *param_4,
-          bool param_5,vec4_t *param_6,
-          _func___cdecl_void_int_vec3_t_ptr_vec4_t_ptr_bool_vec4_t_ptr *param_7)
+          (ClientMapTriggers *triggerSrc,ClientTriggerModel *trigger,vec3_t *prebakedOrigin,
+          vec4_t *color,bool drawSolid,vec4_t *interiorColor,
+          _func___cdecl_void_int_vec3_t_ptr_vec4_t_ptr_bool_vec4_t_ptr *drawCollisionPoly)
 
 {
   float fVar1;
@@ -854,18 +856,18 @@ CM_ShowTriggerModelCollision_Internal<ClientMapTriggers,ClientTriggerModel,Clien
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_718;
   local_6d8 = 0;
-  if (param_2->hullCount != 0) {
+  if (trigger->hullCount != 0) {
     uVar12 = 0x80000000;
     do {
       uVar7 = 0;
-      if (param_1->hullCount <= param_2->firstHull + (uint)local_6d8) {
+      if (triggerSrc->hullCount <= trigger->firstHull + (uint)local_6d8) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_showcollision.cpp",
                            0x1b2,ASSERT_TYPE_ASSERT,
                            "(static_cast<uint>(trigger->firstHull + hullIter) < triggerSrc->hullCount)"
                            ,"%s");
       }
-      pCVar8 = param_1->hulls + (param_2->firstHull + (uint)local_6d8);
+      pCVar8 = triggerSrc->hulls + (trigger->firstHull + (uint)local_6d8);
       if (pCVar8 == (ClientTriggerHull *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_showcollision.cpp",
@@ -880,14 +882,14 @@ CM_ShowTriggerModelCollision_Internal<ClientMapTriggers,ClientTriggerModel,Clien
       if (pCVar8->slabCount != 0) {
         pfVar9 = (float *)(local_698 + 8);
         do {
-          if (param_1->slabCount <= pCVar8->firstSlab + uVar11) {
+          if (triggerSrc->slabCount <= pCVar8->firstSlab + uVar11) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_showcollision.cpp"
                                ,0x1bc,ASSERT_TYPE_ASSERT,
                                "(static_cast<uint>(hull->firstSlab + slabIter) < triggerSrc->slabCount)"
                                ,"%s");
           }
-          pTVar4 = param_1->slabs;
+          pTVar4 = triggerSrc->slabs;
           uVar6 = pCVar8->firstSlab + uVar11;
           if (99 < uVar7) {
                     /* WARNING: Subroutine does not return */
@@ -925,10 +927,10 @@ CM_ShowTriggerModelCollision_Internal<ClientMapTriggers,ClientTriggerModel,Clien
         } while (uVar10 < uVar5);
       }
       CM_ShowSingleBrushCollision
-                ((Bounds *)local_6b0,(vec4_t *)local_698,(uint)uVar5 * 2,param_4,param_5,param_6,
-                 param_7);
+                ((Bounds *)local_6b0,(vec4_t *)local_698,(uint)uVar5 * 2,color,drawSolid,
+                 interiorColor,drawCollisionPoly);
       local_6d8 = local_6d8 + 1;
-    } while (local_6d8 < param_2->hullCount);
+    } while (local_6d8 < trigger->hullCount);
   }
   return;
 }
@@ -941,8 +943,9 @@ CM_ShowTriggerModelCollision_Internal<ClientMapTriggers,ClientTriggerModel,Clien
 
 void __cdecl
 CM_ShowTriggerModelCollision_Internal<MapTriggers,TriggerModel,TriggerHull>
-          (MapTriggers *param_1,TriggerModel *param_2,vec3_t *param_3,vec4_t *param_4,bool param_5,
-          vec4_t *param_6,_func___cdecl_void_int_vec3_t_ptr_vec4_t_ptr_bool_vec4_t_ptr *param_7)
+          (MapTriggers *triggerSrc,TriggerModel *trigger,vec3_t *prebakedOrigin,vec4_t *color,
+          bool drawSolid,vec4_t *interiorColor,
+          _func___cdecl_void_int_vec3_t_ptr_vec4_t_ptr_bool_vec4_t_ptr *drawCollisionPoly)
 
 {
   float fVar1;
@@ -970,32 +973,32 @@ CM_ShowTriggerModelCollision_Internal<MapTriggers,TriggerModel,TriggerHull>
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_728;
   local_6e8 = 0;
-  if (param_2->hullCount != 0) {
+  if (trigger->hullCount != 0) {
     uVar13 = 0x80000000;
     do {
       uVar8 = 0;
-      if (param_1->hullCount <= (uint)local_6e8 + (uint)param_2->firstHull) {
+      if (triggerSrc->hullCount <= (uint)local_6e8 + (uint)trigger->firstHull) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_showcollision.cpp",
                            0x1b2,ASSERT_TYPE_ASSERT,
                            "(static_cast<uint>(trigger->firstHull + hullIter) < triggerSrc->hullCount)"
                            ,"%s");
       }
-      pTVar9 = param_1->hulls + (ulonglong)local_6e8 + (ulonglong)param_2->firstHull;
+      pTVar9 = triggerSrc->hulls + (ulonglong)local_6e8 + (ulonglong)trigger->firstHull;
       if (pTVar9 == (TriggerHull *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_showcollision.cpp",
                            0x19b,ASSERT_TYPE_ASSERT,"(hull)","%s");
       }
-      if (param_3 == (vec3_t *)0x0) {
+      if (prebakedOrigin == (vec3_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_showcollision.cpp",
                            0x19c,ASSERT_TYPE_ASSERT,"(prebakedOrigin)","%s");
       }
-      local_6b8.v[0] = (pTVar9->bounds).midPoint.v[0] - param_3->v[0];
-      local_6b8.v[1] = (pTVar9->bounds).midPoint.v[1] - param_3->v[1];
+      local_6b8.v[0] = (pTVar9->bounds).midPoint.v[0] - prebakedOrigin->v[0];
+      local_6b8.v[1] = (pTVar9->bounds).midPoint.v[1] - prebakedOrigin->v[1];
       local_6ac = (pTVar9->bounds).halfSize.v[0];
-      local_6b8.v[2] = (pTVar9->bounds).midPoint.v[2] - param_3->v[2];
+      local_6b8.v[2] = (pTVar9->bounds).midPoint.v[2] - prebakedOrigin->v[2];
       local_6a8 = (pTVar9->bounds).halfSize.v[1];
       local_6a4 = (pTVar9->bounds).halfSize.v[2];
       uVar5 = 0;
@@ -1003,14 +1006,14 @@ CM_ShowTriggerModelCollision_Internal<MapTriggers,TriggerModel,TriggerHull>
         pfVar10 = (float *)(local_698 + 8);
         uVar12 = uVar8;
         do {
-          if (param_1->slabCount <= (uint)pTVar9->firstSlab + (int)uVar12) {
+          if (triggerSrc->slabCount <= (uint)pTVar9->firstSlab + (int)uVar12) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\cm_showcollision.cpp"
                                ,0x1bc,ASSERT_TYPE_ASSERT,
                                "(static_cast<uint>(hull->firstSlab + slabIter) < triggerSrc->slabCount)"
                                ,"%s");
           }
-          pTVar4 = param_1->slabs;
+          pTVar4 = triggerSrc->slabs;
           lVar6 = pTVar9->firstSlab + uVar12;
           uVar7 = (uint)uVar8;
           if (99 < uVar7) {
@@ -1049,10 +1052,10 @@ CM_ShowTriggerModelCollision_Internal<MapTriggers,TriggerModel,TriggerHull>
         } while (uVar11 < uVar5);
       }
       CM_ShowSingleBrushCollision
-                ((Bounds *)&local_6b8._s_1,(vec4_t *)local_698,(uint)uVar5 * 2,param_4,param_5,
-                 param_6,param_7);
+                ((Bounds *)&local_6b8._s_1,(vec4_t *)local_698,(uint)uVar5 * 2,color,drawSolid,
+                 interiorColor,drawCollisionPoly);
       local_6e8 = local_6e8 + 1;
-    } while (local_6e8 < param_2->hullCount);
+    } while (local_6e8 < trigger->hullCount);
   }
   return;
 }
@@ -1062,12 +1065,13 @@ CM_ShowTriggerModelCollision_Internal<MapTriggers,TriggerModel,TriggerHull>
 
 void __cdecl
 CM_ShowTriggerModelCollision
-          (MapTriggers *param_1,TriggerModel *param_2,vec3_t *param_3,vec4_t *param_4,bool param_5,
-          vec4_t *param_6,_func___cdecl_void_int_vec3_t_ptr_vec4_t_ptr_bool_vec4_t_ptr *param_7)
+          (MapTriggers *triggerSrc,TriggerModel *trigger,vec3_t *prebakedOrigin,vec4_t *color,
+          bool drawSolid,vec4_t *interiorColor,
+          _func___cdecl_void_int_vec3_t_ptr_vec4_t_ptr_bool_vec4_t_ptr *drawCollisionPoly)
 
 {
   CM_ShowTriggerModelCollision_Internal<MapTriggers,TriggerModel,TriggerHull>
-            (param_1,param_2,param_3,param_4,param_5,param_6,param_7);
+            (triggerSrc,trigger,prebakedOrigin,color,drawSolid,interiorColor,drawCollisionPoly);
   return;
 }
 
@@ -1076,12 +1080,13 @@ CM_ShowTriggerModelCollision
 
 void __cdecl
 CM_ShowClientTriggerModelCollision
-          (ClientMapTriggers *param_1,ClientTriggerModel *param_2,vec4_t *param_3,bool param_4,
-          vec4_t *param_5,_func___cdecl_void_int_vec3_t_ptr_vec4_t_ptr_bool_vec4_t_ptr *param_6)
+          (ClientMapTriggers *triggerSrc,ClientTriggerModel *trigger,vec4_t *color,bool drawSolid,
+          vec4_t *interiorColor,
+          _func___cdecl_void_int_vec3_t_ptr_vec4_t_ptr_bool_vec4_t_ptr *drawCollisionPoly)
 
 {
   CM_ShowTriggerModelCollision_Internal<ClientMapTriggers,ClientTriggerModel,ClientTriggerHull>
-            (param_1,param_2,(vec3_t *)0x0,param_3,param_4,param_5,param_6);
+            (triggerSrc,trigger,(vec3_t *)0x0,color,drawSolid,interiorColor,drawCollisionPoly);
   return;
 }
 

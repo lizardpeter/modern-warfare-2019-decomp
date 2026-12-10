@@ -4,7 +4,7 @@
 // global TOOM_MUL_CUTOFF 148741580 HighGlobal int (4)
 // global KARATSUBA_MUL_CUTOFF 148741578 HighGlobal int (4)
 
-int __cdecl mp_mul(mp_int *param_1,mp_int *param_2,mp_int *param_3)
+int __cdecl mp_mul(mp_int *a,mp_int *b,mp_int *c)
 
 {
   int iVar1;
@@ -14,11 +14,11 @@ int __cdecl mp_mul(mp_int *param_1,mp_int *param_2,mp_int *param_3)
   int iVar5;
   uint uVar6;
   
-  iVar1 = param_2->sign;
-  iVar2 = param_1->sign;
+  iVar1 = b->sign;
+  iVar2 = a->sign;
   uVar6 = 0;
-  iVar3 = param_2->used;
-  iVar5 = param_1->used;
+  iVar3 = b->used;
+  iVar5 = a->used;
   iVar4 = iVar5;
   if (iVar3 <= iVar5) {
     iVar4 = iVar3;
@@ -27,23 +27,23 @@ int __cdecl mp_mul(mp_int *param_1,mp_int *param_2,mp_int *param_3)
     if (iVar4 < KARATSUBA_MUL_CUTOFF) {
       iVar5 = iVar3 + 1 + iVar5;
       if ((iVar5 < 0x200) && (iVar4 < 0x101)) {
-        iVar5 = fast_s_mp_mul_digs(param_1,param_2,param_3,iVar5);
+        iVar5 = fast_s_mp_mul_digs(a,b,c,iVar5);
       }
       else {
-        iVar5 = s_mp_mul_digs(param_1,param_2,param_3,iVar5);
+        iVar5 = s_mp_mul_digs(a,b,c,iVar5);
       }
     }
     else {
-      iVar5 = mp_karatsuba_mul(param_1,param_2,param_3);
+      iVar5 = mp_karatsuba_mul(a,b,c);
     }
   }
   else {
-    iVar5 = mp_toom_mul(param_1,param_2,param_3);
+    iVar5 = mp_toom_mul(a,b,c);
   }
-  if (0 < param_3->used) {
+  if (0 < c->used) {
     uVar6 = (uint)(iVar2 != iVar1);
   }
-  param_3->sign = uVar6;
+  c->sign = uVar6;
   return iVar5;
 }
 

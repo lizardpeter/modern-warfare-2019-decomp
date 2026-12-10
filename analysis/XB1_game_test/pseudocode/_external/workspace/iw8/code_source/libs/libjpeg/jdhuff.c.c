@@ -2,73 +2,72 @@
 
 // 1438704C0  start_pass_huff_decoder  (<external>/workspace/iw8/code_source/libs/libjpeg/jdhuff.c:87)
 
-void __cdecl start_pass_huff_decoder(jpeg_decompress_struct *param_1)
+void __cdecl start_pass_huff_decoder(jpeg_decompress_struct *cinfo)
 
 {
-  int iVar1;
-  int iVar2;
-  jpeg_entropy_decoder *pjVar3;
-  jpeg_component_info *pjVar4;
-  bool bVar5;
-  uchar *puVar6;
+  int tblno;
+  int tblno_00;
+  jpeg_entropy_decoder *pjVar1;
+  jpeg_component_info *pjVar2;
+  bool bVar3;
+  uchar *puVar4;
+  int iVar5;
+  _func___cdecl_uchar_jpeg_decompress_struct_ptr_short_64__ptr_ptr **pp_Var6;
   int iVar7;
-  _func___cdecl_uchar_jpeg_decompress_struct_ptr_short_64__ptr_ptr **pp_Var8;
-  int iVar9;
-  int *piVar10;
-  jpeg_component_info **ppjVar11;
+  int *piVar8;
+  jpeg_component_info **ppjVar9;
   
-  pjVar3 = param_1->entropy;
-  if ((((param_1->Ss != 0) || (param_1->Se != 0x3f)) || (param_1->Ah != 0)) || (param_1->Al != 0)) {
-    param_1->err->msg_code = 0x7a;
-    (*param_1->err->emit_message)((jpeg_common_struct *)param_1,-1);
+  pjVar1 = cinfo->entropy;
+  if ((((cinfo->Ss != 0) || (cinfo->Se != 0x3f)) || (cinfo->Ah != 0)) || (cinfo->Al != 0)) {
+    cinfo->err->msg_code = 0x7a;
+    (*cinfo->err->emit_message)((jpeg_common_struct *)cinfo,-1);
   }
-  iVar9 = 0;
-  if (0 < param_1->comps_in_scan) {
-    pp_Var8 = &pjVar3[1].decode_mcu;
-    ppjVar11 = param_1->cur_comp_info;
-    iVar7 = iVar9;
+  iVar7 = 0;
+  if (0 < cinfo->comps_in_scan) {
+    pp_Var6 = &pjVar1[1].decode_mcu;
+    ppjVar9 = cinfo->cur_comp_info;
+    iVar5 = iVar7;
     do {
-      iVar1 = (*ppjVar11)->dc_tbl_no;
-      iVar2 = (*ppjVar11)->ac_tbl_no;
+      tblno = (*ppjVar9)->dc_tbl_no;
+      tblno_00 = (*ppjVar9)->ac_tbl_no;
+      jpeg_make_d_derived_tbl(cinfo,'\x01',tblno,(d_derived_tbl **)(&pjVar1[2].decode_mcu + tblno));
       jpeg_make_d_derived_tbl
-                (param_1,'\x01',iVar1,(d_derived_tbl **)(&pjVar3[2].decode_mcu + iVar1));
-      jpeg_make_d_derived_tbl
-                (param_1,'\0',iVar2,
-                 (d_derived_tbl **)(&pjVar3[3].insufficient_data + (longlong)iVar2 * 8));
-      *(undefined4 *)pp_Var8 = 0;
-      ppjVar11 = ppjVar11 + 1;
-      iVar7 = iVar7 + 1;
-      pp_Var8 = (_func___cdecl_uchar_jpeg_decompress_struct_ptr_short_64__ptr_ptr **)
-                ((longlong)pp_Var8 + 4);
-    } while (iVar7 < param_1->comps_in_scan);
+                (cinfo,'\0',tblno_00,
+                 (d_derived_tbl **)(&pjVar1[3].insufficient_data + (longlong)tblno_00 * 8));
+      *(undefined4 *)pp_Var6 = 0;
+      ppjVar9 = ppjVar9 + 1;
+      iVar5 = iVar5 + 1;
+      pp_Var6 = (_func___cdecl_uchar_jpeg_decompress_struct_ptr_short_64__ptr_ptr **)
+                ((longlong)pp_Var6 + 4);
+    } while (iVar5 < cinfo->comps_in_scan);
   }
-  if (0 < param_1->blocks_in_MCU) {
-    puVar6 = &pjVar3[0xb].insufficient_data;
-    pp_Var8 = &pjVar3[8].decode_mcu;
-    piVar10 = param_1->MCU_membership;
+  if (0 < cinfo->blocks_in_MCU) {
+    puVar4 = &pjVar1[0xb].insufficient_data;
+    pp_Var6 = &pjVar1[8].decode_mcu;
+    piVar8 = cinfo->MCU_membership;
     do {
-      pjVar4 = param_1->cur_comp_info[*piVar10];
-      pp_Var8[-10] = (&pjVar3[2].decode_mcu)[pjVar4->dc_tbl_no];
-      *pp_Var8 = *(_func___cdecl_uchar_jpeg_decompress_struct_ptr_short_64__ptr_ptr **)
-                  (&pjVar3[3].insufficient_data + (longlong)pjVar4->ac_tbl_no * 8);
-      if (pjVar4->component_needed == '\0') {
-        *puVar6 = '\0';
-        bVar5 = false;
+      pjVar2 = cinfo->cur_comp_info[*piVar8];
+      pp_Var6[-10] = (&pjVar1[2].decode_mcu)[pjVar2->dc_tbl_no];
+      *pp_Var6 = *(_func___cdecl_uchar_jpeg_decompress_struct_ptr_short_64__ptr_ptr **)
+                  (&pjVar1[3].insufficient_data + (longlong)pjVar2->ac_tbl_no * 8);
+      if (pjVar2->component_needed == '\0') {
+        *puVar4 = '\0';
+        bVar3 = false;
       }
       else {
-        *puVar6 = '\x01';
-        bVar5 = 1 < pjVar4->DCT_scaled_size;
+        *puVar4 = '\x01';
+        bVar3 = 1 < pjVar2->DCT_scaled_size;
       }
-      puVar6[10] = bVar5;
-      iVar9 = iVar9 + 1;
-      puVar6 = puVar6 + 1;
-      piVar10 = piVar10 + 1;
-      pp_Var8 = pp_Var8 + 1;
-    } while (iVar9 < param_1->blocks_in_MCU);
+      puVar4[10] = bVar3;
+      iVar7 = iVar7 + 1;
+      puVar4 = puVar4 + 1;
+      piVar8 = piVar8 + 1;
+      pp_Var6 = pp_Var6 + 1;
+    } while (iVar7 < cinfo->blocks_in_MCU);
   }
-  pjVar3[1].start_pass = (_func___cdecl_void_jpeg_decompress_struct_ptr *)0x0;
-  pjVar3->insufficient_data = '\0';
-  *(uint *)&pjVar3[2].start_pass = param_1->restart_interval;
+  pjVar1[1].start_pass = (_func___cdecl_void_jpeg_decompress_struct_ptr *)0x0;
+  pjVar1->insufficient_data = '\0';
+  *(uint *)&pjVar1[2].start_pass = cinfo->restart_interval;
   return;
 }
 
@@ -79,8 +78,7 @@ void __cdecl start_pass_huff_decoder(jpeg_decompress_struct *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-jpeg_make_d_derived_tbl
-          (jpeg_decompress_struct *param_1,uchar param_2,int param_3,d_derived_tbl **param_4)
+jpeg_make_d_derived_tbl(jpeg_decompress_struct *cinfo,uchar isDC,int tblno,d_derived_tbl **pdtbl)
 
 {
   d_derived_tbl *pdVar1;
@@ -116,28 +114,28 @@ jpeg_make_d_derived_tbl
   ulonglong uVar12;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_5a8;
-  local_588 = param_2;
-  if (3 < (uint)param_3) {
-    param_1->err->msg_code = 0x32;
-    (param_1->err->msg_parm).i[0] = param_3;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  local_588 = isDC;
+  if (3 < (uint)tblno) {
+    cinfo->err->msg_code = 0x32;
+    (cinfo->err->msg_parm).i[0] = tblno;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  if (param_2 == '\0') {
-    pJVar16 = param_1->ac_huff_tbl_ptrs[param_3];
+  if (isDC == '\0') {
+    pJVar16 = cinfo->ac_huff_tbl_ptrs[tblno];
   }
   else {
-    pJVar16 = param_1->dc_huff_tbl_ptrs[param_3];
+    pJVar16 = cinfo->dc_huff_tbl_ptrs[tblno];
   }
   local_580 = pJVar16;
   if (pJVar16 == (JHUFF_TBL *)0x0) {
-    param_1->err->msg_code = 0x32;
-    (param_1->err->msg_parm).i[0] = param_3;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+    cinfo->err->msg_code = 0x32;
+    (cinfo->err->msg_parm).i[0] = tblno;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  local_578 = *param_4;
+  local_578 = *pdtbl;
   if (local_578 == (d_derived_tbl *)0x0) {
-    local_578 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x598);
-    *param_4 = local_578;
+    local_578 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x598);
+    *pdtbl = local_578;
   }
   uVar23 = 0;
   local_578->pub = pJVar16;
@@ -148,8 +146,8 @@ jpeg_make_d_derived_tbl
     pJVar16 = (JHUFF_TBL *)(pJVar16->bits + 1);
     bVar3 = pJVar16->bits[0];
     if (0x100 < (int)((uint)bVar3 + (int)uVar12)) {
-      param_1->err->msg_code = 8;
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+      cinfo->err->msg_code = 8;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
     }
     if (bVar3 != 0) {
       uVar12 = (ulonglong)((int)uVar12 + (uint)bVar3);
@@ -182,8 +180,8 @@ jpeg_make_d_derived_tbl
           uVar12 = (ulonglong)uVar10;
         }
         if ((int)uVar13 <= (int)uVar10) {
-          param_1->err->msg_code = 8;
-          (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+          cinfo->err->msg_code = 8;
+          (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
         }
         uVar4 = (uint)local_158[uVar22];
         uVar12 = (ulonglong)(uVar10 * 2);
@@ -250,8 +248,8 @@ jpeg_make_d_derived_tbl
     if ((local_588 != '\0') && (0 < (longlong)local_570)) {
       do {
         if (0xf < pJVar16->huffval[uVar23]) {
-          param_1->err->msg_code = 8;
-          (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+          cinfo->err->msg_code = 8;
+          (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
         }
         uVar23 = uVar23 + 1;
       } while ((longlong)uVar23 < (longlong)uVar12);
@@ -266,7 +264,7 @@ jpeg_make_d_derived_tbl
 // 14386FE00  jpeg_fill_bit_buffer  (<external>/workspace/iw8/code_source/libs/libjpeg/jdhuff.c:296)
 
 uchar __cdecl
-jpeg_fill_bit_buffer(bitread_working_state *param_1,long param_2,int param_3,int param_4)
+jpeg_fill_bit_buffer(bitread_working_state *state,long get_buffer,int bits_left,int nbits)
 
 {
   byte bVar1;
@@ -277,11 +275,11 @@ jpeg_fill_bit_buffer(bitread_working_state *param_1,long param_2,int param_3,int
   ulong64 uVar6;
   byte *pbVar7;
   
-  pjVar2 = param_1->cinfo;
-  pbVar7 = param_1->next_input_byte;
-  uVar6 = param_1->bytes_in_buffer;
+  pjVar2 = state->cinfo;
+  pbVar7 = state->next_input_byte;
+  uVar6 = state->bytes_in_buffer;
   if (pjVar2->unread_marker == 0) {
-    for (; param_3 < 0x19; param_3 = param_3 + 8) {
+    for (; bits_left < 0x19; bits_left = bits_left + 8) {
       if (uVar6 == 0) {
         uVar4 = (*pjVar2->src->fill_input_buffer)(pjVar2);
         if (uVar4 == '\0') {
@@ -314,26 +312,26 @@ jpeg_fill_bit_buffer(bitread_working_state *param_1,long param_2,int param_3,int
         }
         uVar5 = 0xff;
       }
-      param_2 = param_2 << 8 | uVar5;
+      get_buffer = get_buffer << 8 | uVar5;
     }
   }
   else {
 LAB_14386fecb:
-    if (param_3 < param_4) {
+    if (bits_left < nbits) {
       if (pjVar2->entropy->insufficient_data == '\0') {
         pjVar2->err->msg_code = 0x75;
         (*pjVar2->err->emit_message)((jpeg_common_struct *)pjVar2,-1);
         pjVar2->entropy->insufficient_data = '\x01';
       }
-      cVar3 = (char)param_3;
-      param_3 = 0x19;
-      param_2 = param_2 << (0x19U - cVar3 & 0x1f);
+      cVar3 = (char)bits_left;
+      bits_left = 0x19;
+      get_buffer = get_buffer << (0x19U - cVar3 & 0x1f);
     }
   }
-  param_1->next_input_byte = pbVar7;
-  param_1->bytes_in_buffer = uVar6;
-  param_1->get_buffer = param_2;
-  param_1->bits_left = param_3;
+  state->next_input_byte = pbVar7;
+  state->bytes_in_buffer = uVar6;
+  state->get_buffer = get_buffer;
+  state->bits_left = bits_left;
   return '\x01';
 }
 
@@ -341,53 +339,53 @@ LAB_14386fecb:
 // 14386FFA0  jpeg_huff_decode  (<external>/workspace/iw8/code_source/libs/libjpeg/jdhuff.c:401)
 
 int __cdecl
-jpeg_huff_decode(bitread_working_state *param_1,long param_2,int param_3,d_derived_tbl *param_4,
-                int param_5)
+jpeg_huff_decode(bitread_working_state *state,long get_buffer,int bits_left,d_derived_tbl *htbl,
+                int min_bits)
 
 {
   uchar uVar1;
   uint uVar2;
   long *plVar3;
   ulonglong uVar4;
-  int iVar5;
+  int bits_left_00;
   
-  uVar4 = (ulonglong)param_5;
-  if (param_3 < param_5) {
-    uVar1 = jpeg_fill_bit_buffer(param_1,param_2,param_3,param_5);
+  uVar4 = (ulonglong)min_bits;
+  if (bits_left < min_bits) {
+    uVar1 = jpeg_fill_bit_buffer(state,get_buffer,bits_left,min_bits);
     if (uVar1 == '\0') {
       return -1;
     }
-    param_2 = param_1->get_buffer;
-    param_3 = param_1->bits_left;
+    get_buffer = state->get_buffer;
+    bits_left = state->bits_left;
   }
-  iVar5 = param_3 - param_5;
-  plVar3 = param_4->maxcode + uVar4;
-  uVar2 = param_2 >> ((byte)iVar5 & 0x1f) & (1 << ((byte)param_5 & 0x1f)) - 1U;
+  bits_left_00 = bits_left - min_bits;
+  plVar3 = htbl->maxcode + uVar4;
+  uVar2 = get_buffer >> ((byte)bits_left_00 & 0x1f) & (1 << ((byte)min_bits & 0x1f)) - 1U;
   if (*plVar3 < (int)uVar2) {
     do {
-      if (iVar5 < 1) {
-        uVar1 = jpeg_fill_bit_buffer(param_1,param_2,iVar5,1);
+      if (bits_left_00 < 1) {
+        uVar1 = jpeg_fill_bit_buffer(state,get_buffer,bits_left_00,1);
         if (uVar1 == '\0') {
           return -1;
         }
-        param_2 = param_1->get_buffer;
-        iVar5 = param_1->bits_left;
+        get_buffer = state->get_buffer;
+        bits_left_00 = state->bits_left;
       }
-      iVar5 = iVar5 + -1;
+      bits_left_00 = bits_left_00 + -1;
       plVar3 = plVar3 + 1;
-      param_5 = (int)uVar4 + 1;
-      uVar4 = (ulonglong)(uint)param_5;
-      uVar2 = uVar2 * 2 | param_2 >> ((byte)iVar5 & 0x1f) & 1U;
+      min_bits = (int)uVar4 + 1;
+      uVar4 = (ulonglong)(uint)min_bits;
+      uVar2 = uVar2 * 2 | get_buffer >> ((byte)bits_left_00 & 0x1f) & 1U;
     } while (*plVar3 < (int)uVar2);
   }
-  param_1->get_buffer = param_2;
-  param_1->bits_left = iVar5;
-  if (param_5 < 0x11) {
-    uVar2 = (uint)param_4->pub->huffval[(int)(param_4->valoffset[param_5] + uVar2)];
+  state->get_buffer = get_buffer;
+  state->bits_left = bits_left_00;
+  if (min_bits < 0x11) {
+    uVar2 = (uint)htbl->pub->huffval[(int)(htbl->valoffset[min_bits] + uVar2)];
   }
   else {
-    param_1->cinfo->err->msg_code = 0x76;
-    (*param_1->cinfo->err->emit_message)((jpeg_common_struct *)param_1->cinfo,-1);
+    state->cinfo->err->msg_code = 0x76;
+    (*state->cinfo->err->emit_message)((jpeg_common_struct *)state->cinfo,-1);
     uVar2 = 0;
   }
   return uVar2;
@@ -399,26 +397,26 @@ jpeg_huff_decode(bitread_working_state *param_1,long param_2,int param_3,d_deriv
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uchar __cdecl decode_mcu(jpeg_decompress_struct *param_1,short (**param_2) [64])
+uchar __cdecl decode_mcu(jpeg_decompress_struct *cinfo,short (**MCU_data) [64])
 
 {
   uint *puVar1;
   int *piVar2;
   jpeg_entropy_decoder *pjVar3;
   undefined2 *puVar4;
-  d_derived_tbl *pdVar5;
-  d_derived_tbl *pdVar6;
-  longlong lVar7;
-  uchar uVar8;
-  uint uVar9;
-  _func___cdecl_uchar_jpeg_decompress_struct_ptr_short_64__ptr_ptr **pp_Var10;
-  int iVar11;
+  d_derived_tbl *htbl;
+  d_derived_tbl *htbl_00;
+  longlong lVar5;
+  uchar uVar6;
+  uint uVar7;
+  _func___cdecl_uchar_jpeg_decompress_struct_ptr_short_64__ptr_ptr **pp_Var8;
+  int iVar9;
+  int iVar10;
+  jpeg_source_mgr *pjVar11;
   int iVar12;
-  jpeg_source_mgr *pjVar13;
+  uint uVar13;
+  long get_buffer;
   int iVar14;
-  uint uVar15;
-  long lVar16;
-  int iVar17;
   undefined1 auStackY_c8 [32];
   bitread_working_state local_98;
   int *local_78;
@@ -430,205 +428,205 @@ uchar __cdecl decode_mcu(jpeg_decompress_struct *param_1,short (**param_2) [64])
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
-  pjVar3 = param_1->entropy;
-  iVar17 = 0;
-  if ((param_1->restart_interval != 0) && (*(int *)&pjVar3[2].start_pass == 0)) {
-    iVar11 = *(int *)((longlong)&pjVar3[1].start_pass + 4);
-    puVar1 = &param_1->marker->discarded_bytes;
-    *puVar1 = *puVar1 + ((int)(iVar11 + (iVar11 >> 0x1f & 7U)) >> 3);
+  pjVar3 = cinfo->entropy;
+  iVar14 = 0;
+  if ((cinfo->restart_interval != 0) && (*(int *)&pjVar3[2].start_pass == 0)) {
+    iVar9 = *(int *)((longlong)&pjVar3[1].start_pass + 4);
+    puVar1 = &cinfo->marker->discarded_bytes;
+    *puVar1 = *puVar1 + ((int)(iVar9 + (iVar9 >> 0x1f & 7U)) >> 3);
     *(undefined4 *)((longlong)&pjVar3[1].start_pass + 4) = 0;
-    uVar8 = (*param_1->marker->read_restart_marker)(param_1);
-    if (uVar8 == '\0') {
+    uVar6 = (*cinfo->marker->read_restart_marker)(cinfo);
+    if (uVar6 == '\0') {
       return '\0';
     }
-    if (0 < param_1->comps_in_scan) {
-      pp_Var10 = &pjVar3[1].decode_mcu;
-      iVar11 = iVar17;
+    if (0 < cinfo->comps_in_scan) {
+      pp_Var8 = &pjVar3[1].decode_mcu;
+      iVar9 = iVar14;
       do {
-        *(undefined4 *)pp_Var10 = 0;
-        pp_Var10 = (_func___cdecl_uchar_jpeg_decompress_struct_ptr_short_64__ptr_ptr **)
-                   ((longlong)pp_Var10 + 4);
-        iVar11 = iVar11 + 1;
-      } while (iVar11 < param_1->comps_in_scan);
+        *(undefined4 *)pp_Var8 = 0;
+        pp_Var8 = (_func___cdecl_uchar_jpeg_decompress_struct_ptr_short_64__ptr_ptr **)
+                  ((longlong)pp_Var8 + 4);
+        iVar9 = iVar9 + 1;
+      } while (iVar9 < cinfo->comps_in_scan);
     }
-    *(uint *)&pjVar3[2].start_pass = param_1->restart_interval;
-    if (param_1->unread_marker == 0) {
+    *(uint *)&pjVar3[2].start_pass = cinfo->restart_interval;
+    if (cinfo->unread_marker == 0) {
       pjVar3->insufficient_data = '\0';
     }
   }
   if (pjVar3->insufficient_data == '\0') {
-    pjVar13 = param_1->src;
+    pjVar11 = cinfo->src;
     local_58 = pjVar3[1].decode_mcu;
     uStack_50 = *(undefined8 *)&pjVar3[1].insufficient_data;
-    lVar16 = *(long *)&pjVar3[1].start_pass;
-    iVar11 = *(int *)((longlong)&pjVar3[1].start_pass + 4);
-    local_98.next_input_byte = pjVar13->next_input_byte;
-    local_98.bytes_in_buffer = pjVar13->bytes_in_buffer;
-    if (0 < param_1->blocks_in_MCU) {
-      local_78 = param_1->MCU_membership;
+    get_buffer = *(long *)&pjVar3[1].start_pass;
+    iVar9 = *(int *)((longlong)&pjVar3[1].start_pass + 4);
+    local_98.next_input_byte = pjVar11->next_input_byte;
+    local_98.bytes_in_buffer = pjVar11->bytes_in_buffer;
+    if (0 < cinfo->blocks_in_MCU) {
+      local_78 = cinfo->MCU_membership;
       local_70 = 0;
       local_68 = &pjVar3[8].decode_mcu;
-      local_60 = (longlong)param_2 + (-200 - (longlong)pjVar3);
-      local_98.cinfo = param_1;
+      local_60 = (longlong)MCU_data + (-200 - (longlong)pjVar3);
+      local_98.cinfo = cinfo;
       do {
-        lVar7 = local_70;
+        lVar5 = local_70;
         puVar4 = *(undefined2 **)(local_60 + (longlong)local_68);
-        pdVar5 = (d_derived_tbl *)local_68[-10];
-        pdVar6 = (d_derived_tbl *)*local_68;
-        if (iVar11 < 8) {
-          uVar8 = jpeg_fill_bit_buffer(&local_98,lVar16,iVar11,0);
-          if (uVar8 == '\0') {
+        htbl = (d_derived_tbl *)local_68[-10];
+        htbl_00 = (d_derived_tbl *)*local_68;
+        if (iVar9 < 8) {
+          uVar6 = jpeg_fill_bit_buffer(&local_98,get_buffer,iVar9,0);
+          if (uVar6 == '\0') {
             return '\0';
           }
-          lVar16 = local_98.get_buffer;
-          iVar11 = local_98.bits_left;
+          get_buffer = local_98.get_buffer;
+          iVar9 = local_98.bits_left;
           if (7 < local_98.bits_left) goto LAB_14386f8fc;
-          iVar14 = 1;
+          iVar12 = 1;
 LAB_14386f923:
-          uVar9 = jpeg_huff_decode(&local_98,lVar16,iVar11,pdVar5,iVar14);
-          lVar16 = local_98.get_buffer;
-          iVar11 = local_98.bits_left;
-          if ((int)uVar9 < 0) {
+          uVar7 = jpeg_huff_decode(&local_98,get_buffer,iVar9,htbl,iVar12);
+          get_buffer = local_98.get_buffer;
+          iVar9 = local_98.bits_left;
+          if ((int)uVar7 < 0) {
             return '\0';
           }
         }
         else {
 LAB_14386f8fc:
-          uVar15 = lVar16 >> ((char)iVar11 - 8U & 0x1f) & 0xff;
-          if (pdVar5->look_nbits[uVar15] == 0) {
-            iVar14 = 9;
+          uVar13 = get_buffer >> ((char)iVar9 - 8U & 0x1f) & 0xff;
+          if (htbl->look_nbits[uVar13] == 0) {
+            iVar12 = 9;
             goto LAB_14386f923;
           }
-          uVar9 = (uint)pdVar5->look_sym[uVar15];
-          iVar11 = iVar11 - pdVar5->look_nbits[uVar15];
+          uVar7 = (uint)htbl->look_sym[uVar13];
+          iVar9 = iVar9 - htbl->look_nbits[uVar13];
         }
-        uVar15 = 0;
-        if (uVar9 != 0) {
-          if ((iVar11 < (int)uVar9) &&
-             (uVar8 = jpeg_fill_bit_buffer(&local_98,lVar16,iVar11,uVar9),
-             lVar16 = local_98.get_buffer, iVar11 = local_98.bits_left, uVar8 == '\0')) {
+        uVar13 = 0;
+        if (uVar7 != 0) {
+          if ((iVar9 < (int)uVar7) &&
+             (uVar6 = jpeg_fill_bit_buffer(&local_98,get_buffer,iVar9,uVar7),
+             get_buffer = local_98.get_buffer, iVar9 = local_98.bits_left, uVar6 == '\0')) {
             return '\0';
           }
-          iVar11 = iVar11 - uVar9;
-          uVar15 = (1 << ((byte)uVar9 & 0x1f)) - 1U & lVar16 >> ((byte)iVar11 & 0x1f);
-          if ((int)uVar15 < extend_test[(int)uVar9]) {
-            uVar15 = extend_offset[(int)uVar9] + uVar15;
+          iVar9 = iVar9 - uVar7;
+          uVar13 = (1 << ((byte)uVar7 & 0x1f)) - 1U & get_buffer >> ((byte)iVar9 & 0x1f);
+          if ((int)uVar13 < extend_test[(int)uVar7]) {
+            uVar13 = extend_offset[(int)uVar7] + uVar13;
           }
         }
-        if ((&pjVar3[0xb].insufficient_data)[lVar7] != '\0') {
-          iVar14 = *local_78;
-          piVar2 = (int *)((longlong)&local_58 + (longlong)iVar14 * 4);
-          *piVar2 = *piVar2 + uVar15;
-          *puVar4 = (short)*(undefined4 *)((longlong)&local_58 + (longlong)iVar14 * 4);
+        if ((&pjVar3[0xb].insufficient_data)[lVar5] != '\0') {
+          iVar12 = *local_78;
+          piVar2 = (int *)((longlong)&local_58 + (longlong)iVar12 * 4);
+          *piVar2 = *piVar2 + uVar13;
+          *puVar4 = (short)*(undefined4 *)((longlong)&local_58 + (longlong)iVar12 * 4);
         }
-        if (*(char *)((longlong)&pjVar3[0xc].start_pass + lVar7 + 2) == '\0') {
-          iVar14 = 1;
+        if (*(char *)((longlong)&pjVar3[0xc].start_pass + lVar5 + 2) == '\0') {
+          iVar12 = 1;
           do {
-            if (iVar11 < 8) {
-              uVar8 = jpeg_fill_bit_buffer(&local_98,lVar16,iVar11,0);
-              if (uVar8 == '\0') {
+            if (iVar9 < 8) {
+              uVar6 = jpeg_fill_bit_buffer(&local_98,get_buffer,iVar9,0);
+              if (uVar6 == '\0') {
                 return '\0';
               }
-              lVar16 = local_98.get_buffer;
-              iVar11 = local_98.bits_left;
+              get_buffer = local_98.get_buffer;
+              iVar9 = local_98.bits_left;
               if (7 < local_98.bits_left) goto LAB_14386fb2b;
-              iVar12 = 1;
+              iVar10 = 1;
 LAB_14386fb54:
-              uVar9 = jpeg_huff_decode(&local_98,lVar16,iVar11,pdVar6,iVar12);
-              lVar16 = local_98.get_buffer;
-              iVar11 = local_98.bits_left;
-              if ((int)uVar9 < 0) {
+              uVar7 = jpeg_huff_decode(&local_98,get_buffer,iVar9,htbl_00,iVar10);
+              get_buffer = local_98.get_buffer;
+              iVar9 = local_98.bits_left;
+              if ((int)uVar7 < 0) {
                 return '\0';
               }
             }
             else {
 LAB_14386fb2b:
-              uVar15 = lVar16 >> ((char)iVar11 - 8U & 0x1f) & 0xff;
-              if (pdVar6->look_nbits[uVar15] == 0) {
-                iVar12 = 9;
+              uVar13 = get_buffer >> ((char)iVar9 - 8U & 0x1f) & 0xff;
+              if (htbl_00->look_nbits[uVar13] == 0) {
+                iVar10 = 9;
                 goto LAB_14386fb54;
               }
-              uVar9 = (uint)pdVar6->look_sym[uVar15];
-              iVar11 = iVar11 - pdVar6->look_nbits[uVar15];
+              uVar7 = (uint)htbl_00->look_sym[uVar13];
+              iVar9 = iVar9 - htbl_00->look_nbits[uVar13];
             }
-            uVar15 = uVar9 & 0xf;
-            if (uVar15 == 0) {
-              if ((int)uVar9 >> 4 != 0xf) break;
+            uVar13 = uVar7 & 0xf;
+            if (uVar13 == 0) {
+              if ((int)uVar7 >> 4 != 0xf) break;
             }
             else {
-              if ((iVar11 < (int)uVar15) &&
-                 (uVar8 = jpeg_fill_bit_buffer(&local_98,lVar16,iVar11,uVar15),
-                 lVar16 = local_98.get_buffer, iVar11 = local_98.bits_left, uVar8 == '\0')) {
+              if ((iVar9 < (int)uVar13) &&
+                 (uVar6 = jpeg_fill_bit_buffer(&local_98,get_buffer,iVar9,uVar13),
+                 get_buffer = local_98.get_buffer, iVar9 = local_98.bits_left, uVar6 == '\0')) {
                 return '\0';
               }
-              iVar11 = iVar11 - uVar15;
+              iVar9 = iVar9 - uVar13;
             }
-            iVar14 = iVar14 + 1 + ((int)uVar9 >> 4);
-          } while (iVar14 < 0x40);
+            iVar12 = iVar12 + 1 + ((int)uVar7 >> 4);
+          } while (iVar12 < 0x40);
         }
         else {
-          iVar14 = 1;
+          iVar12 = 1;
           do {
-            if (iVar11 < 8) {
-              uVar8 = jpeg_fill_bit_buffer(&local_98,lVar16,iVar11,0);
-              if (uVar8 == '\0') {
+            if (iVar9 < 8) {
+              uVar6 = jpeg_fill_bit_buffer(&local_98,get_buffer,iVar9,0);
+              if (uVar6 == '\0') {
                 return '\0';
               }
-              lVar16 = local_98.get_buffer;
-              iVar11 = local_98.bits_left;
+              get_buffer = local_98.get_buffer;
+              iVar9 = local_98.bits_left;
               if (7 < local_98.bits_left) goto LAB_14386fa13;
-              iVar12 = 1;
+              iVar10 = 1;
 LAB_14386fa3c:
-              uVar9 = jpeg_huff_decode(&local_98,lVar16,iVar11,pdVar6,iVar12);
-              lVar16 = local_98.get_buffer;
-              iVar11 = local_98.bits_left;
-              if ((int)uVar9 < 0) {
+              uVar7 = jpeg_huff_decode(&local_98,get_buffer,iVar9,htbl_00,iVar10);
+              get_buffer = local_98.get_buffer;
+              iVar9 = local_98.bits_left;
+              if ((int)uVar7 < 0) {
                 return '\0';
               }
             }
             else {
 LAB_14386fa13:
-              uVar15 = lVar16 >> ((char)iVar11 - 8U & 0x1f) & 0xff;
-              if (pdVar6->look_nbits[uVar15] == 0) {
-                iVar12 = 9;
+              uVar13 = get_buffer >> ((char)iVar9 - 8U & 0x1f) & 0xff;
+              if (htbl_00->look_nbits[uVar13] == 0) {
+                iVar10 = 9;
                 goto LAB_14386fa3c;
               }
-              uVar9 = (uint)pdVar6->look_sym[uVar15];
-              iVar11 = iVar11 - pdVar6->look_nbits[uVar15];
+              uVar7 = (uint)htbl_00->look_sym[uVar13];
+              iVar9 = iVar9 - htbl_00->look_nbits[uVar13];
             }
-            iVar12 = (int)uVar9 >> 4;
-            uVar9 = uVar9 & 0xf;
-            if (uVar9 == 0) {
-              if (iVar12 != 0xf) break;
+            iVar10 = (int)uVar7 >> 4;
+            uVar7 = uVar7 & 0xf;
+            if (uVar7 == 0) {
+              if (iVar10 != 0xf) break;
             }
             else {
-              if ((iVar11 < (int)uVar9) &&
-                 (uVar8 = jpeg_fill_bit_buffer(&local_98,lVar16,iVar11,uVar9),
-                 lVar16 = local_98.get_buffer, iVar11 = local_98.bits_left, uVar8 == '\0')) {
+              if ((iVar9 < (int)uVar7) &&
+                 (uVar6 = jpeg_fill_bit_buffer(&local_98,get_buffer,iVar9,uVar7),
+                 get_buffer = local_98.get_buffer, iVar9 = local_98.bits_left, uVar6 == '\0')) {
                 return '\0';
               }
-              iVar11 = iVar11 - uVar9;
-              uVar15 = (1 << (sbyte)uVar9) - 1U & lVar16 >> ((byte)iVar11 & 0x1f);
-              if ((int)uVar15 < extend_test[uVar9]) {
-                uVar15 = uVar15 + extend_offset[uVar9];
+              iVar9 = iVar9 - uVar7;
+              uVar13 = (1 << (sbyte)uVar7) - 1U & get_buffer >> ((byte)iVar9 & 0x1f);
+              if ((int)uVar13 < extend_test[uVar7]) {
+                uVar13 = uVar13 + extend_offset[uVar7];
               }
-              puVar4[*(int *)(&jpeg_natural_order + (longlong)(iVar14 + iVar12) * 4)] =
-                   (short)uVar15;
+              puVar4[*(int *)(&jpeg_natural_order + (longlong)(iVar12 + iVar10) * 4)] =
+                   (short)uVar13;
             }
-            iVar14 = iVar14 + iVar12 + 1;
-          } while (iVar14 < 0x40);
+            iVar12 = iVar12 + iVar10 + 1;
+          } while (iVar12 < 0x40);
         }
-        iVar17 = iVar17 + 1;
+        iVar14 = iVar14 + 1;
         local_70 = local_70 + 1;
         local_78 = local_78 + 1;
         local_68 = local_68 + 1;
-      } while (iVar17 < param_1->blocks_in_MCU);
-      pjVar13 = param_1->src;
+      } while (iVar14 < cinfo->blocks_in_MCU);
+      pjVar11 = cinfo->src;
     }
-    pjVar13->next_input_byte = local_98.next_input_byte;
-    param_1->src->bytes_in_buffer = local_98.bytes_in_buffer;
-    *(long *)&pjVar3[1].start_pass = lVar16;
-    *(int *)((longlong)&pjVar3[1].start_pass + 4) = iVar11;
+    pjVar11->next_input_byte = local_98.next_input_byte;
+    cinfo->src->bytes_in_buffer = local_98.bytes_in_buffer;
+    *(long *)&pjVar3[1].start_pass = get_buffer;
+    *(int *)((longlong)&pjVar3[1].start_pass + 4) = iVar9;
     pjVar3[1].decode_mcu = local_58;
     *(undefined8 *)&pjVar3[1].insufficient_data = uStack_50;
   }
@@ -639,13 +637,13 @@ LAB_14386fa13:
 
 // 14386FD80  jinit_huff_decoder  (<external>/workspace/iw8/code_source/libs/libjpeg/jdhuff.c:636)
 
-void __cdecl jinit_huff_decoder(jpeg_decompress_struct *param_1)
+void __cdecl jinit_huff_decoder(jpeg_decompress_struct *cinfo)
 
 {
   jpeg_entropy_decoder *pjVar1;
   
-  pjVar1 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x130);
-  param_1->entropy = pjVar1;
+  pjVar1 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x130);
+  cinfo->entropy = pjVar1;
   pjVar1->start_pass = start_pass_huff_decoder;
   pjVar1->decode_mcu = decode_mcu;
   *(undefined8 *)&pjVar1[3].insufficient_data = 0;

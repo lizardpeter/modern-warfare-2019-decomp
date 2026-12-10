@@ -6,8 +6,8 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-Particle_DebugBox(vec3_t *param_1,Bounds *param_2,vec3_t *param_3,vec4_t *param_4,bool param_5,
-                 int param_6)
+Particle_DebugBox(vec3_t *origin,Bounds *bounds,vec3_t *rotation,vec4_t *color,bool depthTest,
+                 int duration)
 
 {
   undefined1 auStackY_78 [32];
@@ -15,8 +15,8 @@ Particle_DebugBox(vec3_t *param_1,Bounds *param_2,vec3_t *param_3,vec4_t *param_
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_78;
-  AnglesToAxis(param_3,&local_48);
-  CG_DebugBoxOriented(param_1,param_2,&local_48,param_4,(uint)param_5,param_6);
+  AnglesToAxis(rotation,&local_48);
+  CG_DebugBoxOriented(origin,bounds,&local_48,color,(uint)depthTest,duration);
   return;
 }
 
@@ -42,7 +42,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 Particle_DebugCircle
-          (vec3_t *param_1,float param_2,vec3_t *param_3,vec4_t *param_4,bool param_5,int param_6)
+          (vec3_t *center,float radius,vec3_t *rotation,vec4_t *color,bool depthTest,int duration)
 
 {
   undefined1 auStackY_88 [32];
@@ -50,8 +50,8 @@ Particle_DebugCircle
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_88;
-  AnglesToAxis(param_3,(tmat33_t<vec3_t> *)local_58);
-  CG_DebugCircle(param_1,param_2,(vec3_t *)(local_58 + 0x18),param_4,(uint)param_5,param_6);
+  AnglesToAxis(rotation,(tmat33_t<vec3_t> *)local_58);
+  CG_DebugCircle(center,radius,(vec3_t *)(local_58 + 0x18),color,(uint)depthTest,duration);
   return;
 }
 
@@ -63,8 +63,8 @@ Particle_DebugCircle
 
 void __cdecl
 Particle_DebugCylinder
-          (vec3_t *param_1,vec3_t *param_2,float param_3,vec3_t *param_4,vec4_t *param_5,
-          bool param_6,int param_7)
+          (vec3_t *start,vec3_t *end,float radius,vec3_t *rotation,vec4_t *color,bool depthTest,
+          int duration)
 
 {
   float fVar1;
@@ -77,15 +77,15 @@ Particle_DebugCylinder
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_c8;
-  AnglesToAxis(param_4,&local_98);
-  if (param_1 == &local_60) {
+  AnglesToAxis(rotation,&local_98);
+  if (start == &local_60) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                        ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
   }
-  fVar1 = param_1->v[0];
-  fVar2 = param_1->v[1];
-  fVar3 = param_1->v[2];
+  fVar1 = start->v[0];
+  fVar2 = start->v[1];
+  fVar3 = start->v[2];
   local_60.v[0] =
        fVar1 * (float)local_98._0_4_ + fVar2 * (float)local_98._12_4_ +
        fVar3 * (float)local_98._24_4_;
@@ -95,14 +95,14 @@ Particle_DebugCylinder
   local_60.v[2] =
        fVar1 * (float)local_98._8_4_ + fVar2 * (float)local_98._20_4_ +
        fVar3 * (float)local_98._32_4_;
-  if (param_2 == &local_70) {
+  if (end == &local_70) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
                        ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
   }
-  fVar1 = param_2->v[1];
-  fVar2 = param_2->v[0];
-  fVar3 = param_2->v[2];
+  fVar1 = end->v[1];
+  fVar2 = end->v[0];
+  fVar3 = end->v[2];
   local_70.v[0] =
        fVar2 * (float)local_98._0_4_ + fVar1 * (float)local_98._12_4_ +
        fVar3 * (float)local_98._24_4_;
@@ -112,7 +112,7 @@ Particle_DebugCylinder
   local_70.v[2] =
        fVar2 * (float)local_98._8_4_ + fVar1 * (float)local_98._20_4_ +
        fVar3 * (float)local_98._32_4_;
-  CG_DebugCylinder(&local_60,&local_70,param_3,param_5,(uint)param_6,param_7);
+  CG_DebugCylinder(&local_60,&local_70,radius,color,(uint)depthTest,duration);
   return;
 }
 
@@ -124,7 +124,7 @@ Particle_DebugCylinder
 
 void __cdecl
 Particle_DebugEllipsoid
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec4_t *param_4,bool param_5,int param_6)
+          (vec3_t *center,vec3_t *rotation,vec3_t *size,vec4_t *color,bool depthTest,int duration)
 
 {
   undefined1 auStackY_98 [32];
@@ -132,20 +132,19 @@ Particle_DebugEllipsoid
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_98;
-  AnglesToAxis(param_2,(tmat33_t<vec3_t> *)local_48);
-  CG_DebugEllipsoid(param_1,(vec3_t *)local_48,(vec3_t *)(local_48 + 0xc),param_3->v[0],
-                    param_3->v[1],param_3->v[2],param_4,(uint)param_5,param_6);
+  AnglesToAxis(rotation,(tmat33_t<vec3_t> *)local_48);
+  CG_DebugEllipsoid(center,(vec3_t *)local_48,(vec3_t *)(local_48 + 0xc),size->v[0],size->v[1],
+                    size->v[2],color,(uint)depthTest,duration);
   return;
 }
 
 
 // 1427910E0  Particle_DebugLine  (vfx/particles/particledebugdraw.cpp:118)
 
-void __cdecl
-Particle_DebugLine(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,bool param_4,int param_5)
+void __cdecl Particle_DebugLine(vec3_t *start,vec3_t *end,vec4_t *color,bool depthTest,int duration)
 
 {
-  CG_DebugLine(param_1,param_2,param_3,(uint)param_4,param_5);
+  CG_DebugLine(start,end,color,(uint)depthTest,duration);
   return;
 }
 
@@ -157,29 +156,28 @@ Particle_DebugLine(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,bool param_4,
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-Particle_DebugVector
-          (vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,bool param_5,int param_6)
+Particle_DebugVector(vec3_t *start,vec3_t *end,float size,vec4_t *color,bool depthTest,int duration)
 
 {
   __m128 _Var1;
   __m128 *p_Var2;
-  vector4 *pvVar3;
-  __m128 **pp_Var4;
-  longlong lVar5;
+  vector4 *outMatrix;
+  __m128 **pp_Var3;
+  longlong lVar4;
   vector4 *in_R8;
-  uint uVar6;
-  __m128 *p_Var7;
-  undefined1 auVar8 [16];
-  ulong64 uVar9;
-  undefined1 auVar10 [64];
-  undefined1 auVar11 [16];
+  uint depthTest_00;
+  __m128 *p_Var5;
+  undefined1 auVar6 [16];
+  ulong64 uVar7;
+  undefined1 auVar8 [64];
+  undefined1 auVar9 [16];
   undefined1 in_register_00001284 [60];
-  undefined1 auVar12 [64];
-  ulong64 uVar13;
-  undefined1 auVar14 [16];
-  undefined1 auVar15 [16];
-  undefined1 auVar16 [64];
-  undefined1 auVar17 [64];
+  undefined1 auVar10 [64];
+  ulong64 uVar11;
+  undefined1 auVar12 [16];
+  undefined1 auVar13 [16];
+  undefined1 auVar14 [64];
+  undefined1 auVar15 [64];
   undefined1 auStackY_1a8 [32];
   undefined1 local_178 [48];
   __m128 local_148;
@@ -198,98 +196,98 @@ Particle_DebugVector
   ulong64 uStack_70;
   ulonglong local_68;
   
-  auVar10._4_60_ = in_register_00001284;
-  auVar10._0_4_ = param_3;
+  auVar8._4_60_ = in_register_00001284;
+  auVar8._0_4_ = size;
   local_68 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  uVar6 = (uint)param_5;
+  depthTest_00 = (uint)depthTest;
   local_148 = g_unit.v;
-  auVar14._4_8_ = local_f8._4_8_;
-  auVar14._0_4_ = param_1->v[0];
-  auVar14._12_4_ = 0;
-  auVar8 = vinsertps_avx(auVar14,ZEXT416((uint)param_1->v[1]),0x10);
-  auVar8 = vinsertps_avx(auVar8,ZEXT416((uint)param_1->v[2]),0x20);
-  auVar15._4_8_ = auVar8._4_8_;
-  auVar15._0_4_ = param_2->v[0];
-  auVar15._12_4_ = 0;
-  auVar14 = vinsertps_avx(auVar15,ZEXT416((uint)param_2->v[1]),0x10);
-  _Var1 = (__m128)vinsertps_avx(auVar14,ZEXT416((uint)param_2->v[2]),0x20);
-  auVar16 = ZEXT1664((undefined1  [16])_Var1);
-  auVar17 = ZEXT1664(auVar10._0_16_);
-  local_f8 = (__m128)vsubps_avx((undefined1  [16])_Var1,auVar8);
-  auVar12 = ZEXT1664((undefined1  [16])local_f8);
-  auVar8._0_4_ = local_f8.m128_f32[0] * local_f8.m128_f32[0];
-  auVar8._4_4_ = local_f8.m128_f32[1] * local_f8.m128_f32[1];
-  auVar8._8_4_ = local_f8.m128_f32[2] * local_f8.m128_f32[2];
-  auVar8._12_4_ = local_f8.m128_f32[3] * local_f8.m128_f32[3];
-  auVar8 = vhaddps_avx(auVar8,auVar8);
-  auVar10 = ZEXT1664(auVar8);
-  auVar8 = vhaddps_avx(auVar8,auVar8);
-  if (0.001 <= auVar8._0_4_) {
-    pvVar3 = &local_138;
+  auVar12._4_8_ = local_f8._4_8_;
+  auVar12._0_4_ = start->v[0];
+  auVar12._12_4_ = 0;
+  auVar6 = vinsertps_avx(auVar12,ZEXT416((uint)start->v[1]),0x10);
+  auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)start->v[2]),0x20);
+  auVar13._4_8_ = auVar6._4_8_;
+  auVar13._0_4_ = end->v[0];
+  auVar13._12_4_ = 0;
+  auVar12 = vinsertps_avx(auVar13,ZEXT416((uint)end->v[1]),0x10);
+  _Var1 = (__m128)vinsertps_avx(auVar12,ZEXT416((uint)end->v[2]),0x20);
+  auVar14 = ZEXT1664((undefined1  [16])_Var1);
+  auVar15 = ZEXT1664(auVar8._0_16_);
+  local_f8 = (__m128)vsubps_avx((undefined1  [16])_Var1,auVar6);
+  auVar10 = ZEXT1664((undefined1  [16])local_f8);
+  auVar6._0_4_ = local_f8.m128_f32[0] * local_f8.m128_f32[0];
+  auVar6._4_4_ = local_f8.m128_f32[1] * local_f8.m128_f32[1];
+  auVar6._8_4_ = local_f8.m128_f32[2] * local_f8.m128_f32[2];
+  auVar6._12_4_ = local_f8.m128_f32[3] * local_f8.m128_f32[3];
+  auVar6 = vhaddps_avx(auVar6,auVar6);
+  auVar8 = ZEXT1664(auVar6);
+  auVar6 = vhaddps_avx(auVar6,auVar6);
+  if (0.001 <= auVar6._0_4_) {
+    outMatrix = &local_138;
     p_Var2 = &local_f8;
-    Particle_GenerateMatrixFromLookAt((float4 *)p_Var2,(vector3 *)pvVar3);
-    p_Var7 = (__m128 *)0xc016cbe400000000;
-    uVar9 = 0xbf490fdb;
-    local_138.w.v = auVar16._0_16_;
-    Float4RadianToQuat((float4 *)p_Var2,(float4 *)pvVar3);
-    Float4UnitQuatToAxis((vector3 *)p_Var2,(float4 *)pvVar3);
-    auStack_98._0_8_ = auVar10._0_8_;
-    auStack_98._8_8_ = auVar10._8_8_;
+    Particle_GenerateMatrixFromLookAt((float4 *)p_Var2,(vector3 *)outMatrix);
+    p_Var5 = (__m128 *)0xc016cbe400000000;
+    uVar7 = 0xbf490fdb;
+    local_138.w.v = auVar14._0_16_;
+    Float4RadianToQuat((float4 *)p_Var2,(float4 *)outMatrix);
+    Float4UnitQuatToAxis((vector3 *)p_Var2,(float4 *)outMatrix);
+    auStack_98._0_8_ = auVar8._0_8_;
+    auStack_98._8_8_ = auVar8._8_8_;
     local_178._16_8_ = auStack_98._0_8_;
     local_178._24_8_ = auStack_98._8_8_;
-    local_178._32_16_ = auVar12._0_16_;
-    p_Var2 = p_Var7;
-    uVar13 = uVar9;
-    local_178._0_8_ = p_Var7;
-    local_178._8_8_ = uVar9;
-    local_a8[0] = p_Var7;
-    local_a8[1] = (__m128 *)uVar9;
-    auStack_98 = auVar10._0_16_;
+    local_178._32_16_ = auVar10._0_16_;
+    p_Var2 = p_Var5;
+    uVar11 = uVar7;
+    local_178._0_8_ = p_Var5;
+    local_178._8_8_ = uVar7;
+    local_a8[0] = p_Var5;
+    local_a8[1] = (__m128 *)uVar7;
+    auStack_98 = auVar8._0_16_;
     Float4x4Mul((vector4 *)local_178,&local_138,in_R8);
-    local_88 = auVar12._0_16_;
-    auVar14 = local_88;
-    auStack_98._0_8_ = auVar10._0_8_;
+    local_88 = auVar10._0_16_;
+    auVar12 = local_88;
+    auStack_98._0_8_ = auVar8._0_8_;
     _Stack_d8.m128_u64[0] = auStack_98._0_8_;
-    auStack_98._8_8_ = auVar10._8_8_;
+    auStack_98._8_8_ = auVar8._8_8_;
     local_a8[0] = &local_e8;
-    pp_Var4 = local_a8;
-    lVar5 = 3;
+    pp_Var3 = local_a8;
+    lVar4 = 3;
     local_a8[1] = &_Stack_d8;
     puStack_78 = (undefined8 *)p_Var2;
-    uStack_70 = uVar13;
-    local_88._0_8_ = auVar12._0_8_;
-    local_88._8_8_ = auVar12._8_8_;
+    uStack_70 = uVar11;
+    local_88._0_8_ = auVar10._0_8_;
+    local_88._8_8_ = auVar10._8_8_;
     auStack_98._0_8_ = &local_c8;
     _Stack_d8.m128_u64[1] = auStack_98._8_8_;
     local_c8 = local_88._0_8_;
     uStack_c0 = local_88._8_8_;
-    auVar8 = vshufps_avx(auVar17._0_16_,auVar17._0_16_,0);
-    auVar10 = ZEXT1664(auVar8);
-    local_e8.m128_u64[0] = (ulong64)p_Var7;
-    local_e8.m128_u64[1] = uVar9;
+    auVar6 = vshufps_avx(auVar15._0_16_,auVar15._0_16_,0);
+    auVar8 = ZEXT1664(auVar6);
+    local_e8.m128_u64[0] = (ulong64)p_Var5;
+    local_e8.m128_u64[1] = uVar7;
     puStack_b8 = (undefined8 *)p_Var2;
-    uStack_b0 = uVar13;
-    local_88 = auVar14;
+    uStack_b0 = uVar11;
+    local_88 = auVar12;
     do {
       _Var1 = local_f8;
-      p_Var2 = *pp_Var4;
-      auVar11._0_4_ = auVar16._0_4_ + auVar10._0_4_ * p_Var2->m128_f32[0];
-      auVar11._4_4_ = auVar16._4_4_ + auVar10._4_4_ * p_Var2->m128_f32[1];
-      auVar11._8_4_ = auVar16._8_4_ + auVar10._8_4_ * p_Var2->m128_f32[2];
-      auVar11._12_4_ = auVar16._12_4_ + auVar10._12_4_ * p_Var2->m128_f32[3];
-      local_f8.m128_f32[1] = (float)vextractps_avx(auVar11,1);
-      local_f8.m128_f32[0] = auVar11._0_4_;
-      local_f8.m128_f32[2] = (float)vextractps_avx(auVar11,2);
+      p_Var2 = *pp_Var3;
+      auVar9._0_4_ = auVar14._0_4_ + auVar8._0_4_ * p_Var2->m128_f32[0];
+      auVar9._4_4_ = auVar14._4_4_ + auVar8._4_4_ * p_Var2->m128_f32[1];
+      auVar9._8_4_ = auVar14._8_4_ + auVar8._8_4_ * p_Var2->m128_f32[2];
+      auVar9._12_4_ = auVar14._12_4_ + auVar8._12_4_ * p_Var2->m128_f32[3];
+      local_f8.m128_f32[1] = (float)vextractps_avx(auVar9,1);
+      local_f8.m128_f32[0] = auVar9._0_4_;
+      local_f8.m128_f32[2] = (float)vextractps_avx(auVar9,2);
       local_f8.m128_i32[3] = _Var1.m128_i32[3];
-      CG_DebugLine((vec3_t *)&local_f8,param_2,param_4,uVar6,param_6);
-      pp_Var4 = pp_Var4 + 1;
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
-    CG_DebugLine(param_1,param_2,param_4,uVar6,param_6);
+      CG_DebugLine((vec3_t *)&local_f8,end,color,depthTest_00,duration);
+      pp_Var3 = pp_Var3 + 1;
+      lVar4 = lVar4 + -1;
+    } while (lVar4 != 0);
+    CG_DebugLine(start,end,color,depthTest_00,duration);
   }
   else {
     local_f8 = _Var1;
-    CG_DebugSphere(param_1,param_3 * 0.25,param_4,uVar6,param_6);
+    CG_DebugSphere(start,size * 0.25,color,depthTest_00,duration);
   }
   return;
 }
@@ -298,10 +296,10 @@ Particle_DebugVector
 // 1427910F0  Particle_DebugSphere  (vfx/particles/particledebugdraw.cpp:180)
 
 void __cdecl
-Particle_DebugSphere(vec3_t *param_1,float param_2,vec4_t *param_3,bool param_4,int param_5)
+Particle_DebugSphere(vec3_t *center,float radius,vec4_t *color,bool depthTest,int duration)
 
 {
-  CG_DebugSphere(param_1,param_2,param_3,(uint)param_4,param_5);
+  CG_DebugSphere(center,radius,color,(uint)depthTest,duration);
   return;
 }
 
@@ -309,11 +307,11 @@ Particle_DebugSphere(vec3_t *param_1,float param_2,vec4_t *param_3,bool param_4,
 // 142790D90  Particle_DebugCone  (vfx/particles/particledebugdraw.cpp:196)
 
 void __cdecl
-Particle_DebugCone(vec3_t *param_1,tmat33_t<vec3_t> *param_2,float param_3,float param_4,
-                  vec4_t *param_5,bool param_6,int param_7)
+Particle_DebugCone(vec3_t *center,tmat33_t<vec3_t> *rotation,float height,float radius,vec4_t *color
+                  ,bool depthTest,int duration)
 
 {
-  CG_DebugCone(param_1,param_2->m + 2,param_4,param_3,param_5,(uint)param_6,param_7);
+  CG_DebugCone(center,rotation->m + 2,radius,height,color,(uint)depthTest,duration);
   return;
 }
 
@@ -327,7 +325,7 @@ Particle_DebugCone(vec3_t *param_1,tmat33_t<vec3_t> *param_2,float param_3,float
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __cdecl Particle_GenerateMatrixFromLookAt(float4 *param_1,vector3 *param_2)
+void __cdecl Particle_GenerateMatrixFromLookAt(float4 *lookAtInput,vector3 *outMatrix)
 
 {
   __m128 _Var1;
@@ -342,23 +340,23 @@ void __cdecl Particle_GenerateMatrixFromLookAt(float4 *param_1,vector3 *param_2)
   undefined1 auVar10 [16];
   __m128 _Var11;
   
-  if ((param_1->v).m128_f32[3] == 0.0) {
-    auVar8._0_4_ = ~g_negativeZero.v._0_4_ & (param_1->v).m128_u32[0];
-    auVar8._4_4_ = ~g_negativeZero.v._4_4_ & (param_1->v).m128_u32[1];
-    auVar8._8_4_ = ~g_negativeZero.v._8_4_ & (param_1->v).m128_u32[2];
-    auVar8._12_4_ = ~g_negativeZero.v._12_4_ & (param_1->v).m128_u32[3];
+  if ((lookAtInput->v).m128_f32[3] == 0.0) {
+    auVar8._0_4_ = ~g_negativeZero.v._0_4_ & (lookAtInput->v).m128_u32[0];
+    auVar8._4_4_ = ~g_negativeZero.v._4_4_ & (lookAtInput->v).m128_u32[1];
+    auVar8._8_4_ = ~g_negativeZero.v._8_4_ & (lookAtInput->v).m128_u32[2];
+    auVar8._12_4_ = ~g_negativeZero.v._12_4_ & (lookAtInput->v).m128_u32[3];
     auVar8 = vcmpps_avx((undefined1  [16])g_equalsEpsilon.v,auVar8,1);
     uVar2 = vmovmskps_avx(auVar8);
     if ((uVar2 & 0xf) == 0) {
-      (param_2->x).v.m128_u64[0] = 0x3f800000;
-      (param_2->x).v.m128_u64[1] = 0;
-      (param_2->y).v.m128_u64[0] = 0x3f80000000000000;
-      (param_2->y).v.m128_u64[1] = 0;
-      (param_2->z).v.m128_u64[0] = 0;
-      (param_2->z).v.m128_u64[1] = 0x3f800000;
+      (outMatrix->x).v.m128_u64[0] = 0x3f800000;
+      (outMatrix->x).v.m128_u64[1] = 0;
+      (outMatrix->y).v.m128_u64[0] = 0x3f80000000000000;
+      (outMatrix->y).v.m128_u64[1] = 0;
+      (outMatrix->z).v.m128_u64[0] = 0;
+      (outMatrix->z).v.m128_u64[1] = 0x3f800000;
     }
     else {
-      auVar8 = *(undefined1 (*) [16])(param_1->v).m128_f32;
+      auVar8 = *(undefined1 (*) [16])(lookAtInput->v).m128_f32;
       auVar6._0_4_ = auVar8._0_4_ * auVar8._0_4_;
       auVar6._4_4_ = auVar8._4_4_ * auVar8._4_4_;
       auVar6._8_4_ = auVar8._8_4_ * auVar8._8_4_;
@@ -416,12 +414,12 @@ void __cdecl Particle_GenerateMatrixFromLookAt(float4 *param_1,vector3 *param_2)
       auVar5._8_4_ = auVar6._8_4_ * auVar3._8_4_;
       auVar5._12_4_ = auVar6._12_4_ * auVar3._12_4_;
       _Var1 = (__m128)vsubps_avx(auVar5,auVar10);
-      (param_2->z).v = _Var1;
-      (param_2->x).v = _Var11;
-      *(undefined1 (*) [16])(param_2->y).v.m128_f32 = auVar8;
-      Particle_AssertFloat4IsNormalized(&param_2->x);
-      Particle_AssertFloat4IsNormalized(&param_2->y);
-      Particle_AssertFloat4IsNormalized(&param_2->z);
+      (outMatrix->z).v = _Var1;
+      (outMatrix->x).v = _Var11;
+      *(undefined1 (*) [16])(outMatrix->y).v.m128_f32 = auVar8;
+      Particle_AssertFloat4IsNormalized(&outMatrix->x);
+      Particle_AssertFloat4IsNormalized(&outMatrix->y);
+      Particle_AssertFloat4IsNormalized(&outMatrix->z);
     }
     return;
   }

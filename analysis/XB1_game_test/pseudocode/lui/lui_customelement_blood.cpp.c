@@ -45,33 +45,33 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 LUIElement_Blood_Render
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
-  GfxImage *pGVar1;
-  ScreenPlacement *pSVar2;
-  bool bVar3;
-  cg_t *pcVar4;
-  int iVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
-  float fVar10;
-  float fVar11;
-  char *pcVar12;
+  GfxImage *material;
+  ScreenPlacement *pSVar1;
+  bool bVar2;
+  cg_t *pcVar3;
+  int line;
+  float fVar4;
+  float maskHeight;
+  float fVar5;
+  float maskWidth;
+  float maskRotation;
+  float alphaScale;
+  char *fmt;
   
-  bVar3 = LUIElement_IsImageLike(param_2);
-  if (!bVar3) {
+  bVar2 = LUIElement_IsImageLike(element);
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_blood.cpp",0x52
                        ,ASSERT_TYPE_ASSERT,"(LUIElement_IsImageLike( element ))","%s");
   }
-  bVar3 = CG_View_IsKillCamEntityView(param_1);
-  if (!bVar3) {
-    pcVar4 = CG_GetLocalClientGlobals(param_1);
-    switch((pcVar4->predictedPlayerState).pm_type) {
+  bVar2 = CG_View_IsKillCamEntityView(localClientNum);
+  if (!bVar2) {
+    pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+    switch((pcVar3->predictedPlayerState).pm_type) {
     case 2:
     case 3:
     case 5:
@@ -79,21 +79,21 @@ LUIElement_Blood_Render
       break;
     case 7:
     case 8:
-      bVar3 = Com_GameMode_SupportsFeature(BLOOD_OVERLAY_DRAWN_WHEN_DEAD);
-      if (!bVar3) {
+      bVar2 = Com_GameMode_SupportsFeature(BLOOD_OVERLAY_DRAWN_WHEN_DEAD);
+      if (!bVar2) {
         return;
       }
     default:
-      pcVar4 = CG_GetLocalClientGlobals(param_1);
-      bVar3 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
-              ::TestFlagInternal(&(pcVar4->predictedPlayerState).otherFlags,ACTIVE,0xb);
-      fVar11 = 1.0;
-      if (bVar3) {
-        fVar6 = 0.0;
+      pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+      bVar2 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
+              ::TestFlagInternal(&(pcVar3->predictedPlayerState).otherFlags,ACTIVE,0xb);
+      alphaScale = 1.0;
+      if (bVar2) {
+        fVar4 = 0.0;
       }
       else {
-        fVar6 = CG_PlayerState_CalcPlayerHealth(param_1,&pcVar4->predictedPlayerState);
-        if ((fVar6 < 0.0) || (fVar11 < fVar6)) {
+        fVar4 = CG_PlayerState_CalcPlayerHealth(localClientNum,&pcVar3->predictedPlayerState);
+        if ((fVar4 < 0.0) || (alphaScale < fVar4)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_blood.cpp"
                              ,0x36,ASSERT_TYPE_ASSERT,
@@ -101,54 +101,55 @@ LUIElement_Blood_Render
                              "healthRatio not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
         }
       }
-      fVar10 = 0.0;
-      if (((pcVar4->predictedPlayerState).linkFlags.m_flags[0] >> 2 & 1) == 0) {
-        fVar6 = fVar11 - fVar6 * fVar6;
+      maskRotation = 0.0;
+      if (((pcVar3->predictedPlayerState).linkFlags.m_flags[0] >> 2 & 1) == 0) {
+        fVar4 = alphaScale - fVar4 * fVar4;
       }
       else {
-        fVar6 = 0.0;
+        fVar4 = 0.0;
       }
-      fVar8 = pcVar4->bloodOverlayAlpha;
-      if (fVar6 < fVar8) {
-        fVar8 = fVar8 - (float)pcVar4->frametime * 0.003;
-        pcVar4->bloodOverlayAlpha = fVar8;
+      fVar5 = pcVar3->bloodOverlayAlpha;
+      if (fVar4 < fVar5) {
+        fVar5 = fVar5 - (float)pcVar3->frametime * 0.003;
+        pcVar3->bloodOverlayAlpha = fVar5;
       }
-      if (fVar8 < fVar6) {
-        pcVar4->bloodOverlayAlpha = fVar6;
+      if (fVar5 < fVar4) {
+        pcVar3->bloodOverlayAlpha = fVar4;
       }
-      pcVar4 = CG_GetLocalClientGlobals(param_1);
-      if (pcVar4->bloodOverlayAlpha != fVar10) {
+      pcVar3 = CG_GetLocalClientGlobals(localClientNum);
+      if (pcVar3->bloodOverlayAlpha != maskRotation) {
         if (activeScreenPlacementMode == SCRMODE_FULL) {
-          pSVar2 = &scrPlaceFull;
+          pSVar1 = &scrPlaceFull;
         }
         else {
           if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
             if (activeScreenPlacementMode == SCRMODE_INVALID) {
-              iVar5 = 0x7f;
-              pcVar12 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+              line = 0x7f;
+              fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
             }
             else {
-              iVar5 = 0x82;
-              pcVar12 = "Unsupported activeScreenPlacementMode";
+              line = 0x82;
+              fmt = "Unsupported activeScreenPlacementMode";
             }
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",
-                               iVar5,ASSERT_TYPE_ASSERT,"",pcVar12);
+                               line,ASSERT_TYPE_ASSERT,"",fmt);
           }
-          pSVar2 = scrPlaceViewDisplay + (int)param_1;
+          pSVar1 = scrPlaceViewDisplay + (int)localClientNum;
         }
-        pGVar1 = (param_2->field36_0x110).imageData.image;
-        fVar9 = (float)vidConfig.displayWidth;
-        fVar6 = fVar9 * 0.5;
-        fVar7 = (float)vidConfig.displayHeight;
-        fVar8 = fVar7 * 0.5;
-        LUI_Render_PushMask(param_1,fVar6,fVar8,fVar9,fVar7,fVar10,fVar11,pcVar4->bloodOverlayAlpha,
-                            false,fVar10,fVar10,fVar11,fVar11,&pSVar2->realViewportSize,
-                            (param_2->currentAnimationState).field7_0x48.userDataImage);
+        material = (element->field36_0x110).imageData.image;
+        maskWidth = (float)vidConfig.displayWidth;
+        fVar4 = maskWidth * 0.5;
+        maskHeight = (float)vidConfig.displayHeight;
+        fVar5 = maskHeight * 0.5;
+        LUI_Render_PushMask(localClientNum,fVar4,fVar5,maskWidth,maskHeight,maskRotation,alphaScale,
+                            pcVar3->bloodOverlayAlpha,false,maskRotation,maskRotation,alphaScale,
+                            alphaScale,&pSVar1->realViewportSize,
+                            (element->currentAnimationState).field7_0x48.userDataImage);
         LUI_Render_DrawQuadRotated
-                  (param_1,param_2,fVar6,fVar8,fVar9,fVar7,fVar11,fVar10,fVar10,fVar11,fVar10,
-                   param_5,param_6,param_7,fVar11,pGVar1,param_8);
-        LUI_Render_PopMask(param_1);
+                  (localClientNum,element,fVar4,fVar5,maskWidth,maskHeight,alphaScale,maskRotation,
+                   maskRotation,alphaScale,maskRotation,red,green,blue,alphaScale,material,luaVM);
+        LUI_Render_PopMask(localClientNum);
       }
     }
   }
@@ -178,41 +179,41 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupBlood__(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupBlood(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupBlood(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LUIElement *pLVar3;
-  GfxImage *pGVar4;
+  LUIElement *element;
+  GfxImage *pGVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
-  pLVar3->usageFlags = pLVar3->usageFlags | (LOWRES_OVERLAY|DISABLE_QUADCACHE);
-  LUI_LUIElement_SetupUIBaseImage(pLVar3,LUIElement_Blood_Render);
-  bVar1 = LUIElement_IsImageLike(pLVar3);
+  element = LUI_ToElement(luaVM,1);
+  element->usageFlags = element->usageFlags | (LOWRES_OVERLAY|DISABLE_QUADCACHE);
+  LUI_LUIElement_SetupUIBaseImage(element,LUIElement_Blood_Render);
+  bVar1 = LUIElement_IsImageLike(element);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pGVar4 = Image_Register("blood_overlay",IMAGE_TRACK_HUD);
-  (pLVar3->field36_0x110).imageData.image = pGVar4;
-  pGVar4 = Image_Register("blood_overlay_mask",IMAGE_TRACK_HUD);
-  (pLVar3->currentAnimationState).field7_0x48.userDataImage = pGVar4;
-  iVar2 = lua_gettop(param_1);
+  pGVar3 = Image_Register("blood_overlay",IMAGE_TRACK_HUD);
+  (element->field36_0x110).imageData.image = pGVar3;
+  pGVar3 = Image_Register("blood_overlay_mask",IMAGE_TRACK_HUD);
+  (element->currentAnimationState).field7_0x48.userDataImage = pGVar3;
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }

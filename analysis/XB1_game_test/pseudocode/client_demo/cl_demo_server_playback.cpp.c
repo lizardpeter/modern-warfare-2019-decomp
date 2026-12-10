@@ -19,12 +19,12 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Demo_ServerPlaybackCompleted(LocalClientNum_t param_1)
+void __cdecl CL_Demo_ServerPlaybackCompleted(LocalClientNum_t localClientNum)
 
 {
   Com_Printf(0xe,"CL_Demo_ServerPlaybackCompleted\n");
   s_demoServerPlaybackData = (ClDemoServerPlayback *)0x0;
-  CL_MainMP_DisconnectLocalClient(param_1,false);
+  CL_MainMP_DisconnectLocalClient(localClientNum,false);
   return;
 }
 
@@ -47,7 +47,7 @@ void __cdecl CL_Demo_ServerPlaybackCompleted(LocalClientNum_t param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_DemoServerPlayback_ReadDemoNetworkPacket(LocalClientNum_t param_1,bool param_2)
+void __cdecl CL_DemoServerPlayback_ReadDemoNetworkPacket(LocalClientNum_t localClientNum,bool init)
 
 {
   _func___cdecl_int_void_ptr_int_int *p_Var1;
@@ -58,23 +58,23 @@ void __cdecl CL_DemoServerPlayback_ReadDemoNetworkPacket(LocalClientNum_t param_
   msg_t local_58;
   
   Mem_LargeLocal::Mem_LargeLocal(&local_70,0x243d8,"max_msg_buf bufData");
-  pCVar3 = ClConnectionMP::GetClientConnectionData(param_1);
+  pCVar3 = ClConnectionMP::GetClientConnectionData(localClientNum);
   if ((pCVar3->demoCommon).readDemo == (_func___cdecl_int_void_ptr_int_int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_demo\\cl_demo_server_playback.cpp"
                        ,0x44,ASSERT_TYPE_ASSERT,"(clcData->demoCommon.readDemo)","%s");
   }
   p_Var1 = (pCVar3->demoCommon).readDemo;
-  iVar2 = (*p_Var1)(local_res18,4,param_1);
+  iVar2 = (*p_Var1)(local_res18,4,localClientNum);
   if (iVar2 == 4) {
     pCVar3->serverMessageSequence = local_res18[0];
-    if (param_2) {
-      iVar2 = (*p_Var1)(local_res18,4,param_1);
+    if (init) {
+      iVar2 = (*p_Var1)(local_res18,4,localClientNum);
       if (iVar2 != 4) goto LAB_141a755d5;
       pCVar3->lastExecutedServerCommand = local_res18[0];
     }
     MSG_Init(&local_58,local_70.m_ptr,0x243d8);
-    iVar2 = (*p_Var1)(&local_58.cursize,4,param_1);
+    iVar2 = (*p_Var1)(&local_58.cursize,4,localClientNum);
     if (iVar2 == 4) {
       if (local_58.cursize < -1) {
                     /* WARNING: Subroutine does not return */
@@ -85,7 +85,7 @@ void __cdecl CL_DemoServerPlayback_ReadDemoNetworkPacket(LocalClientNum_t param_
         if (local_58.maxsize < local_58.cursize) {
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14420e378);
         }
-        iVar2 = (*p_Var1)(local_58.data,local_58.cursize,param_1);
+        iVar2 = (*p_Var1)(local_58.data,local_58.cursize,localClientNum);
         if (iVar2 == local_58.cursize) {
           pCVar3->lastPacketTime = cls.realtime;
           local_58.readcount = 0;
@@ -100,20 +100,20 @@ void __cdecl CL_DemoServerPlayback_ReadDemoNetworkPacket(LocalClientNum_t param_
                       );
           }
           else {
-            CL_ParseMP_ParseServerMessage(param_1,&local_58);
+            CL_ParseMP_ParseServerMessage(localClientNum,&local_58);
           }
           goto LAB_141a75723;
         }
         Com_Printf(0xe,"Demo file was truncated.\n");
       }
-      CL_Demo_ServerPlaybackCompleted(param_1);
+      CL_Demo_ServerPlaybackCompleted(localClientNum);
       goto LAB_141a75723;
     }
   }
 LAB_141a755d5:
   Com_Printf(0xe,"CL_Demo_ServerPlaybackCompleted\n");
   s_demoServerPlaybackData = (ClDemoServerPlayback *)0x0;
-  CL_MainMP_DisconnectLocalClient(param_1,false);
+  CL_MainMP_DisconnectLocalClient(localClientNum,false);
 LAB_141a75723:
   Mem_LargeLocal::~Mem_LargeLocal(&local_70);
   return;
@@ -127,12 +127,13 @@ LAB_141a75723:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-ClConnectionDataMP * __cdecl ClConnectionMP::GetClientConnectionData(LocalClientNum_t param_1)
+ClConnectionDataMP * __cdecl
+ClConnectionMP::GetClientConnectionData(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.h",0x8a,
                        ASSERT_TYPE_ASSERT,
@@ -146,12 +147,12 @@ ClConnectionDataMP * __cdecl ClConnectionMP::GetClientConnectionData(LocalClient
                        ASSERT_TYPE_ASSERT,
                        "(BG_GameInterface_GameModeIsMP( ms_activeConnectionType ))","%s");
   }
-  if (ClConnection::ms_connections[(int)param_1] == (ClConnection *)0x0) {
+  if (ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.h",0x8c,
                        ASSERT_TYPE_ASSERT,"(ms_connections[localClientNum])","%s");
   }
-  return (ClConnectionDataMP *)(ClConnection::ms_connections[(int)param_1] + 1);
+  return (ClConnectionDataMP *)(ClConnection::ms_connections[(int)localClientNum] + 1);
 }
 
 
@@ -173,7 +174,7 @@ ClConnectionDataMP * __cdecl ClConnectionMP::GetClientConnectionData(LocalClient
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CL_ReadDemoClientArchive(LocalClientNum_t param_1)
+void __cdecl CL_ReadDemoClientArchive(LocalClientNum_t localClientNum)
 
 {
   ClActiveClientMP *this;
@@ -188,8 +189,8 @@ void __cdecl CL_ReadDemoClientArchive(LocalClientNum_t param_1)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_128;
-  pCVar4 = ClConnectionMP::GetClientConnectionData(param_1);
-  if ((uint)cl_maxLocalClients <= param_1) {
+  pCVar4 = ClConnectionMP::GetClientConnectionData(localClientNum);
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.h",0xa6
                        ,ASSERT_TYPE_ASSERT,
@@ -203,37 +204,37 @@ void __cdecl CL_ReadDemoClientArchive(LocalClientNum_t param_1)
                        ,ASSERT_TYPE_ASSERT,"(BG_GameInterface_GameModeIsMP( ms_activeClientType ))",
                        "%s");
   }
-  if (ClActiveClient::ms_activeClients[(int)param_1] == (ClActiveClient *)0x0) {
+  if (ClActiveClient::ms_activeClients[(int)localClientNum] == (ClActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_active_client_mp.h",0xa8
                        ,ASSERT_TYPE_ASSERT,"(ms_activeClients[localClientNum])","%s");
   }
-  this = (ClActiveClientMP *)ClActiveClient::ms_activeClients[(int)param_1];
+  this = (ClActiveClientMP *)ClActiveClient::ms_activeClients[(int)localClientNum];
   if ((pCVar4->demoCommon).readDemo == (_func___cdecl_int_void_ptr_int_int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_demo\\cl_demo_server_playback.cpp"
                        ,0xa5,ASSERT_TYPE_ASSERT,"(clcData->demoCommon.readDemo)","%s");
   }
   p_Var1 = (pCVar4->demoCommon).readDemo;
-  iVar3 = (*p_Var1)(&local_e8,4,param_1);
+  iVar3 = (*p_Var1)(&local_e8,4,localClientNum);
   if (iVar3 == 4) {
-    (*p_Var1)(local_e4,4,param_1);
-    (*p_Var1)(&local_d8.inputTime,4,param_1);
-    (*p_Var1)(&local_d8.origin,0xc,param_1);
-    (*p_Var1)(&local_d8.velocity,0xc,param_1);
-    (*p_Var1)(&local_d8.movementDir,4,param_1);
-    (*p_Var1)(&local_d8.vehicle,0x54,param_1);
-    (*p_Var1)(&local_d8.viewangles,0xc,param_1);
-    (*p_Var1)(&local_d8.footstepCount,2,param_1);
-    (*p_Var1)(&local_d8.extrapData,0xc,param_1);
-    (*p_Var1)(&local_d8.extrapData.time,4,param_1);
-    (*p_Var1)(local_d8.extrapData.packedBobCycle,8,param_1);
+    (*p_Var1)(local_e4,4,localClientNum);
+    (*p_Var1)(&local_d8.inputTime,4,localClientNum);
+    (*p_Var1)(&local_d8.origin,0xc,localClientNum);
+    (*p_Var1)(&local_d8.velocity,0xc,localClientNum);
+    (*p_Var1)(&local_d8.movementDir,4,localClientNum);
+    (*p_Var1)(&local_d8.vehicle,0x54,localClientNum);
+    (*p_Var1)(&local_d8.viewangles,0xc,localClientNum);
+    (*p_Var1)(&local_d8.footstepCount,2,localClientNum);
+    (*p_Var1)(&local_d8.extrapData,0xc,localClientNum);
+    (*p_Var1)(&local_d8.extrapData.time,4,localClientNum);
+    (*p_Var1)(local_d8.extrapData.packedBobCycle,8,localClientNum);
     ClActiveClientMP::SetPredictedData(this,local_e8 & 0x7f,local_e4[0],&local_d8);
   }
   else {
     Com_Printf(0xe,"CL_Demo_ServerPlaybackCompleted\n");
     s_demoServerPlaybackData = (ClDemoServerPlayback *)0x0;
-    CL_MainMP_DisconnectLocalClient(param_1,false);
+    CL_MainMP_DisconnectLocalClient(localClientNum,false);
   }
   return;
 }
@@ -245,7 +246,7 @@ void __cdecl CL_ReadDemoClientArchive(LocalClientNum_t param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl CL_DemoServerPlayback_ReadMsg(LocalClientNum_t param_1)
+void __cdecl CL_DemoServerPlayback_ReadMsg(LocalClientNum_t localClientNum)
 
 {
   _func___cdecl_int_void_ptr_int_int *p_Var1;
@@ -257,7 +258,7 @@ void __cdecl CL_DemoServerPlayback_ReadMsg(LocalClientNum_t param_1)
   char local_res10 [8];
   int local_res18 [2];
   
-  if (param_1 != LOCAL_CLIENT_0) {
+  if (localClientNum != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_demo\\cl_demo_server_playback.cpp"
                        ,0xe2,ASSERT_TYPE_ASSERT,"( localClientNum ) == ( LOCAL_CLIENT_0 )",
@@ -343,12 +344,12 @@ void __cdecl CL_DemoServerPlayback_ReadMsg(LocalClientNum_t param_1)
 
 void __cdecl
 CL_DemoServerPlayback_SvInitClientPlayback
-          (_func___cdecl_int_void_ptr_int_int *param_1,uchar *param_2,uint param_3)
+          (_func___cdecl_int_void_ptr_int_int *demoread,uchar *playbackBuf,uint playbackBufSize)
 
 {
   bool bVar1;
-  int iVar2;
-  ClConnectionDataMP *pCVar3;
+  int controllerIndex;
+  ClConnectionDataMP *pCVar2;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -356,36 +357,36 @@ CL_DemoServerPlayback_SvInitClientPlayback
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_demo\\cl_demo_server_playback.cpp"
                        ,0x113,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_2 == (uchar *)0x0) {
+  if (playbackBuf == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_demo\\cl_demo_server_playback.cpp"
                        ,0x114,ASSERT_TYPE_ASSERT,"(playbackBuf)","%s");
   }
-  if (param_3 == 0) {
+  if (playbackBufSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_demo\\cl_demo_server_playback.cpp"
                        ,0x115,ASSERT_TYPE_ASSERT,"(playbackBufSize)","%s");
   }
   ClConnectionMP::ClearClientConnection(LOCAL_CLIENT_0);
   CL_Demo_SetDemoState(LOCAL_CLIENT_0,CLIENT_DEMO_STATE_PLAYING_SERVER);
-  pCVar3 = ClConnectionMP::GetClientConnectionData(LOCAL_CLIENT_0);
-  Core_strcpy((pCVar3->demoCommon).name,0x100,"");
-  (pCVar3->demoCommon).readDemo = param_1;
+  pCVar2 = ClConnectionMP::GetClientConnectionData(LOCAL_CLIENT_0);
+  Core_strcpy((pCVar2->demoCommon).name,0x100,"");
+  (pCVar2->demoCommon).readDemo = demoread;
   CL_SetLocalClientActive(LOCAL_CLIENT_0,true);
   Com_Printf(0xe,"CL_SetLocalConnectionState %i -> %i.\n");
   clientUIActives[0].connectionState = CA_CONNECTED;
   CL_StreamSync_ClientSetup(LOCAL_CLIENT_0);
   Core_strcpy(cls.servername,0x100,"");
-  if (param_3 < 0x10470) {
+  if (playbackBufSize < 0x10470) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_demo\\cl_demo_server_playback.cpp"
                        ,0x12a,ASSERT_TYPE_ASSERT,
                        "( playbackBufSize ) >= ( sizeof( ClDemoServerPlayback ) )",
                        "%s >= %s\n\t%i, %i");
   }
-  s_demoServerPlaybackData = (ClDemoServerPlayback *)param_2;
-  iVar2 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-  LuaShared_PlayerData_SetupForDemoPlayback(iVar2);
+  s_demoServerPlaybackData = (ClDemoServerPlayback *)playbackBuf;
+  controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  LuaShared_PlayerData_SetupForDemoPlayback(controllerIndex);
   memset(s_demoServerPlaybackData,0,0x10470);
   return;
 }
@@ -396,12 +397,12 @@ CL_DemoServerPlayback_SvInitClientPlayback
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-uchar * __cdecl CL_DemoServerPlayback_GetClientPlayerData(LocalClientNum_t param_1)
+uchar * __cdecl CL_DemoServerPlayback_GetClientPlayerData(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  bVar1 = CL_Demo_IsPlayingServer(param_1);
+  bVar1 = CL_Demo_IsPlayingServer(localClientNum);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_demo\\cl_demo_server_playback.cpp"
@@ -422,20 +423,21 @@ uchar * __cdecl CL_DemoServerPlayback_GetClientPlayerData(LocalClientNum_t param
 
 void __cdecl
 CL_DemoServerPlayback_SvWriteClientStats
-          (_func___cdecl_void_void_ptr_int_int *param_1,int param_2,uchar *param_3,uint param_4)
+          (_func___cdecl_void_void_ptr_int_int *write,int clientNum,uchar *statsBuf,
+          uint statsBufSize)
 
 {
   undefined1 local_res8 [8];
   undefined1 local_res18 [8];
   uint local_res20 [2];
   
-  local_res20[0] = param_4;
-  if (param_1 == (_func___cdecl_void_void_ptr_int_int *)0x0) {
+  local_res20[0] = statsBufSize;
+  if (write == (_func___cdecl_void_void_ptr_int_int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_demo\\cl_demo_server_playback.cpp"
                        ,0x141,ASSERT_TYPE_ASSERT,"(write)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (statsBuf == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_demo\\cl_demo_server_playback.cpp"
                        ,0x142,ASSERT_TYPE_ASSERT,"(statsBuf)","%s");
@@ -445,7 +447,7 @@ CL_DemoServerPlayback_SvWriteClientStats
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_demo\\cl_demo_server_playback.cpp"
                        ,0x143,ASSERT_TYPE_ASSERT,"(s_demoServerPlaybackData != nullptr)","%s");
   }
-  if (param_4 != 0x10470) {
+  if (statsBufSize != 0x10470) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_demo\\cl_demo_server_playback.cpp"
                        ,0x144,ASSERT_TYPE_ASSERT,
@@ -454,10 +456,10 @@ CL_DemoServerPlayback_SvWriteClientStats
   }
   local_res8[0] = 1;
   local_res18[0] = 5;
-  (*param_1)(local_res8,1,param_2);
-  (*param_1)(local_res20,4,param_2);
-  (*param_1)(param_3,local_res20[0],param_2);
-  (*param_1)(local_res18,1,param_2);
+  (*write)(local_res8,1,clientNum);
+  (*write)(local_res20,4,clientNum);
+  (*write)(statsBuf,local_res20[0],clientNum);
+  (*write)(local_res18,1,clientNum);
   return;
 }
 
@@ -466,8 +468,8 @@ CL_DemoServerPlayback_SvWriteClientStats
 
 void __cdecl
 CL_DemoServerPlayback_SvWriteGamestate
-          (_func___cdecl_void_void_ptr_int_int *param_1,int param_2,int param_3,int param_4,
-          uchar *param_5,int param_6)
+          (_func___cdecl_void_void_ptr_int_int *write,int clientNum,int serverMessageSequence,
+          int reliableSequence,uchar *compressedBuf,int compressedSize)
 
 {
   undefined1 local_res8 [16];
@@ -475,26 +477,26 @@ CL_DemoServerPlayback_SvWriteGamestate
   int local_res20 [2];
   undefined1 local_28 [16];
   
-  local_res18[0] = param_3;
-  local_res20[0] = param_4;
-  if (param_1 == (_func___cdecl_void_void_ptr_int_int *)0x0) {
+  local_res18[0] = serverMessageSequence;
+  local_res20[0] = reliableSequence;
+  if (write == (_func___cdecl_void_void_ptr_int_int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_demo\\cl_demo_server_playback.cpp"
                        ,0x154,ASSERT_TYPE_ASSERT,"(write)","%s");
   }
-  if (param_5 == (uchar *)0x0) {
+  if (compressedBuf == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_demo\\cl_demo_server_playback.cpp"
                        ,0x155,ASSERT_TYPE_ASSERT,"(compressedBuf)","%s");
   }
   local_res8[0] = 3;
   local_28[0] = 5;
-  (*param_1)(local_res8,1,param_2);
-  (*param_1)(local_res18,4,param_2);
-  (*param_1)(local_res20,4,param_2);
-  (*param_1)(&param_6,4,param_2);
-  (*param_1)(param_5,param_6,param_2);
-  (*param_1)(local_28,1,param_2);
+  (*write)(local_res8,1,clientNum);
+  (*write)(local_res18,4,clientNum);
+  (*write)(local_res20,4,clientNum);
+  (*write)(&compressedSize,4,clientNum);
+  (*write)(compressedBuf,compressedSize,clientNum);
+  (*write)(local_28,1,clientNum);
   return;
 }
 
@@ -503,37 +505,37 @@ CL_DemoServerPlayback_SvWriteGamestate
 
 void __cdecl
 CL_DemoServerPlayback_SvWriteRawMessage
-          (_func___cdecl_void_void_ptr_int_int *param_1,int param_2,int param_3,uchar *param_4,
-          int param_5)
+          (_func___cdecl_void_void_ptr_int_int *write,int clientNum,int serverMessageSequence,
+          uchar *data,int len)
 
 {
   undefined1 local_res8 [8];
   int local_res18 [2];
   undefined1 local_res20 [8];
   
-  local_res18[0] = param_3;
-  if (param_1 == (_func___cdecl_void_void_ptr_int_int *)0x0) {
+  local_res18[0] = serverMessageSequence;
+  if (write == (_func___cdecl_void_void_ptr_int_int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_demo\\cl_demo_server_playback.cpp"
                        ,0x16c,ASSERT_TYPE_ASSERT,"(write)","%s");
   }
-  if (param_4 == (uchar *)0x0) {
+  if (data == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_demo\\cl_demo_server_playback.cpp"
                        ,0x16d,ASSERT_TYPE_ASSERT,"(data)","%s");
   }
   local_res8[0] = 2;
   local_res20[0] = 5;
-  (*param_1)(local_res8,1,param_2);
-  (*param_1)(local_res18,4,param_2);
-  if (param_5 < 0) {
+  (*write)(local_res8,1,clientNum);
+  (*write)(local_res18,4,clientNum);
+  if (len < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_demo\\cl_demo_server_playback.cpp"
                        ,0x178,ASSERT_TYPE_ASSERT,"(len >= 0)","%s");
   }
-  (*param_1)(&param_5,4,param_2);
-  (*param_1)(param_4,param_5,param_2);
-  (*param_1)(local_res20,1,param_2);
+  (*write)(&len,4,clientNum);
+  (*write)(data,len,clientNum);
+  (*write)(local_res20,1,clientNum);
   return;
 }
 
@@ -550,8 +552,8 @@ CL_DemoServerPlayback_SvWriteRawMessage
 
 void __cdecl
 CL_DemoServerPlayback_SvWriteClientArchive
-          (_func___cdecl_void_void_ptr_int_int *param_1,playerState_s *param_2,
-          ClientExtrapData *param_3,int param_4,int param_5)
+          (_func___cdecl_void_void_ptr_int_int *write,playerState_s *ps,ClientExtrapData *extrapData
+          ,int clientNum,int index)
 
 {
   dvar_t *pdVar1;
@@ -571,12 +573,12 @@ CL_DemoServerPlayback_SvWriteClientArchive
   
   pdVar1 = DCONST_DVARFLT_com_userCmdMaxExtrapTranslation;
   local_70 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (_func___cdecl_void_void_ptr_int_int *)0x0) {
+  if (write == (_func___cdecl_void_void_ptr_int_int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_demo\\cl_demo_server_playback.cpp"
                        ,0x18a,ASSERT_TYPE_ASSERT,"(write)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_demo\\cl_demo_server_playback.cpp"
                        ,0x18b,ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -588,12 +590,12 @@ CL_DemoServerPlayback_SvWriteClientArchive
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_com_userCmdMaxExtrapTranslation);
   fVar5 = 32767.0 / (pdVar1->current).value;
-  fVar3 = (param_3->offset).v[1];
-  fVar4 = (param_3->offset).v[2];
+  fVar3 = (extrapData->offset).v[1];
+  fVar4 = (extrapData->offset).v[2];
   auVar6._0_12_ = ZEXT812(0);
   auVar6._12_4_ = 0;
   auVar7 = ZEXT1664(auVar6);
-  auVar6 = vroundss_avx(auVar6,ZEXT416((uint)(fVar5 * (param_3->offset).v[0] + 0.5)),1);
+  auVar6 = vroundss_avx(auVar6,ZEXT416((uint)(fVar5 * (extrapData->offset).v[0] + 0.5)),1);
   sVar2 = truncate_cast<short,int>((int)auVar6._0_4_);
   local_80 = (int)sVar2;
   auVar6 = vroundss_avx(auVar7._0_16_,ZEXT416((uint)(fVar5 * fVar3 + 0.5)),1);
@@ -604,20 +606,20 @@ CL_DemoServerPlayback_SvWriteClientArchive
   local_78 = (int)sVar2;
   local_88 = 0;
   local_87[0] = 5;
-  (*param_1)(&local_88,1,param_4);
-  (*param_1)(&param_5,4,param_4);
-  (*param_1)(param_2,4,param_4);
-  (*param_1)(&param_2->inputTime,4,param_4);
-  (*param_1)(&param_2->origin,0xc,param_4);
-  (*param_1)(&param_2->velocity,0xc,param_4);
-  (*param_1)(&param_2->movementDir,4,param_4);
-  (*param_1)(&param_2->vehicleState,0x54,param_4);
-  (*param_1)(&param_2->viewangles,0xc,param_4);
-  (*param_1)(&param_2->footstepCount,2,param_4);
-  (*param_1)(&local_80,0xc,param_4);
-  (*param_1)(&param_3->time,4,param_4);
-  (*param_1)(param_3->packedBobCycle,8,param_4);
-  (*param_1)(local_87,1,param_4);
+  (*write)(&local_88,1,clientNum);
+  (*write)(&index,4,clientNum);
+  (*write)(ps,4,clientNum);
+  (*write)(&ps->inputTime,4,clientNum);
+  (*write)(&ps->origin,0xc,clientNum);
+  (*write)(&ps->velocity,0xc,clientNum);
+  (*write)(&ps->movementDir,4,clientNum);
+  (*write)(&ps->vehicleState,0x54,clientNum);
+  (*write)(&ps->viewangles,0xc,clientNum);
+  (*write)(&ps->footstepCount,2,clientNum);
+  (*write)(&local_80,0xc,clientNum);
+  (*write)(&extrapData->time,4,clientNum);
+  (*write)(extrapData->packedBobCycle,8,clientNum);
+  (*write)(local_87,1,clientNum);
   return;
 }
 

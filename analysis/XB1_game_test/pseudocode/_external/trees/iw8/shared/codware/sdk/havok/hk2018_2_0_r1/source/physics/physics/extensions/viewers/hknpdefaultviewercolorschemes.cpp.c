@@ -2,7 +2,7 @@
 
 // 142FE9660  getPaletteColor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/hknpdefaultviewercolorschemes.cpp:23)
 
-uint __cdecl `anonymous_namespace'::getPaletteColor(int param_1,float param_2)
+uint __cdecl `anonymous_namespace'::getPaletteColor(int i,float alpha)
 
 {
   undefined1 auVar1 [16];
@@ -11,7 +11,7 @@ uint __cdecl `anonymous_namespace'::getPaletteColor(int param_1,float param_2)
   undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   
-  auVar3 = vcvtdq2ps_avx(ZEXT416((uint)param_1));
+  auVar3 = vcvtdq2ps_avx(ZEXT416((uint)i));
   auVar5 = ZEXT416((uint)(auVar3._0_4_ * 0.618034));
   auVar3 = vdivps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0));
   auVar1 = vroundps_avx(auVar3,1);
@@ -23,7 +23,7 @@ uint __cdecl `anonymous_namespace'::getPaletteColor(int param_1,float param_2)
   auVar4._8_4_ = auVar1._8_4_ * 0.0;
   auVar4._12_4_ = auVar1._12_4_ * 0.0;
   auVar1 = vsubps_avx(auVar5,auVar4);
-  uVar2 = hkColor::rgbFromHSV((float)(~auVar3._0_4_ & auVar1._0_4_),0.8,0.95,param_2);
+  uVar2 = hkColor::rgbFromHSV((float)(~auVar3._0_4_ & auVar1._0_4_),0.8,0.95,alpha);
   return uVar2;
 }
 
@@ -45,8 +45,7 @@ hkSignal3<hknpProcessContext_&,hknpWorld_const_*,hknpBodyId>::Slot::~Slot(Slot *
 
 uint __thiscall
 hknpDefaultViewerColorScheme::getBodyColor
-          (hknpDefaultViewerColorScheme *this,hknpWorld *param_1,hknpBodyId param_2,
-          hknpViewer *param_3)
+          (hknpDefaultViewerColorScheme *this,hknpWorld *world,hknpBodyId bodyId,hknpViewer *viewer)
 
 {
   ushort uVar1;
@@ -64,12 +63,12 @@ hknpDefaultViewerColorScheme::getBodyColor
   puVar6 = (uint *)0x0;
   local_res18[0] = 0xf000;
   local_res10 = (PropertyBuffer *)0x0;
-  uVar7 = param_2.m_serialAndIndex & 0xffffff;
+  uVar7 = bodyId.m_serialAndIndex & 0xffffff;
   uVar8 = (ulonglong)uVar7;
   ppPVar3 = hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
             ::getWithDefault((hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-                              *)&(param_1->m_bodyManager).m_propertyManager.m_propertyMap,
-                             local_res18,&local_res10);
+                              *)&(world->m_bodyManager).m_propertyManager.m_propertyMap,local_res18,
+                             &local_res10);
   pPVar2 = *ppPVar3;
   if (pPVar2 != (PropertyBuffer *)0x0) {
     puVar5 = puVar6;
@@ -86,8 +85,8 @@ hknpDefaultViewerColorScheme::getBodyColor
   local_res18[0] = 0xf002;
   ppPVar3 = hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
             ::getWithDefault((hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-                              *)&(param_1->m_bodyManager).m_propertyManager.m_propertyMap,
-                             local_res18,&local_res10);
+                              *)&(world->m_bodyManager).m_propertyManager.m_propertyMap,local_res18,
+                             &local_res10);
   pPVar2 = *ppPVar3;
   if ((((pPVar2 == (PropertyBuffer *)0x0) || (*(uint *)&(pPVar2->m_occupancy).field_0x10 <= uVar7))
       || ((*(uint *)(*(longlong *)&pPVar2->m_occupancy + (ulonglong)(uVar7 >> 5) * 4) >>
@@ -97,26 +96,26 @@ hknpDefaultViewerColorScheme::getBodyColor
     local_res18[0] = 0xf001;
     ppPVar3 = hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
               ::getWithDefault((hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
-                                *)&(param_1->m_bodyManager).m_propertyManager.m_propertyMap,
+                                *)&(world->m_bodyManager).m_propertyManager.m_propertyMap,
                                local_res18,&local_res10);
     pPVar2 = *ppPVar3;
     if (pPVar2 != (PropertyBuffer *)0x0) {
       if ((uVar7 < *(uint *)&(pPVar2->m_occupancy).field_0x10) &&
          ((*(uint *)(*(longlong *)&pPVar2->m_occupancy + (ulonglong)(uVar7 >> 5) * 4) >>
-           ((byte)param_2.m_serialAndIndex & 0x1f) & 1) != 0)) {
+           ((byte)bodyId.m_serialAndIndex & 0x1f) & 1) != 0)) {
         puVar6 = (uint *)((longlong)pPVar2->m_properties + uVar8 * 8);
       }
       if (puVar6 != (uint *)0x0) {
-        uVar7 = (**(code **)(*(longlong *)this + 0x18))(this,*(undefined8 *)puVar6,param_3);
+        uVar7 = (**(code **)(*(longlong *)this + 0x18))(this,*(undefined8 *)puVar6,viewer);
         return uVar7;
       }
     }
-    lVar9 = (ulonglong)(param_2.m_serialAndIndex & 0xffffff) * 0xb0 +
-            *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects;
+    lVar9 = (ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 0xb0 +
+            *(longlong *)&(world->m_bodyManager).m_bodies.m_objects;
     if ((*(uint *)(lVar9 + 0x44) & 0x20) == 0) {
       if ((*(uint *)(lVar9 + 0x44) >> 8 & 1) == 0) {
         uVar1 = *(ushort *)(lVar9 + 0x6a);
-        lVar4 = (**(code **)(*(longlong *)&param_1->field_0x20 + 0x28))(&param_1->field_0x20);
+        lVar4 = (**(code **)(*(longlong *)&world->field_0x20 + 0x28))(&world->field_0x20);
         if ((*(uint *)((ulonglong)uVar1 * 0x70 + 0x2c + *(longlong *)(lVar4 + 0x48)) & 0x200000) ==
             0) {
           if ((*(uint *)(lVar9 + 0x44) & 1) == 0) {
@@ -139,9 +138,9 @@ hknpDefaultViewerColorScheme::getBodyColor
     }
     else {
       uVar7 = (**(code **)(*(longlong *)this + 0x10))
-                        (this,param_1,
+                        (this,world,
                          *(undefined4 *)(*(longlong *)(*(longlong *)(lVar9 + 0x60) + 0x48) + 0x16c),
-                         param_3);
+                         viewer);
     }
   }
   else {
@@ -159,7 +158,7 @@ void __thiscall
 hkSignal3<hknpProcessContext_&,hknpWorld_const_*,hknpBodyId>::
 MemberSlot<`anonymous_namespace'::HideFilteredBodiesEx,void_(__cdecl_A0xbc47c8d5::HideFilteredBodiesEx::*)(hknpProcessContext_&,hknpWorld_const_*,hknpBodyId)>
 ::call(MemberSlot<_anonymous_namespace_::HideFilteredBodiesEx,void_(__cdecl_A0xbc47c8d5::HideFilteredBodiesEx::*)(hknpProcessContext_&,hknpWorld_const_*,hknpBodyId)>
-       *this,hknpProcessContext *param_1,hknpWorld *param_2,hknpBodyId param_3)
+       *this,hknpProcessContext *p0,hknpWorld *p1,hknpBodyId p2)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142fe9037. Too many branches */
@@ -175,10 +174,10 @@ uint __thiscall
 hkSignal3<hknpProcessContext_&,hknpWorld_const_*,hknpBodyId>::
 MemberSlot<`anonymous_namespace'::HideFilteredBodiesEx,void_(__cdecl_A0xbc47c8d5::HideFilteredBodiesEx::*)(hknpProcessContext_&,hknpWorld_const_*,hknpBodyId)>
 ::matchMethod(MemberSlot<_anonymous_namespace_::HideFilteredBodiesEx,void_(__cdecl_A0xbc47c8d5::HideFilteredBodiesEx::*)(hknpProcessContext_&,hknpWorld_const_*,hknpBodyId)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
-  if ((param_2 == 8) && (*(pmf_64faf59f *)param_1 == this->m_method)) {
+  if ((methodLength == 8) && (*(pmf_64faf59f *)methodData == this->m_method)) {
     return 1;
   }
   return 0;
@@ -191,11 +190,11 @@ void __thiscall
 hkSignal3<hknpProcessContext_&,hknpWorld_const_*,hknpBodyId>::
 MemberSlot<`anonymous_namespace'::HideFilteredBodiesEx,void_(__cdecl_A0xbc47c8d5::HideFilteredBodiesEx::*)(hknpProcessContext_&,hknpWorld_const_*,hknpBodyId)>
 ::subscribe(MemberSlot<_anonymous_namespace_::HideFilteredBodiesEx,void_(__cdecl_A0xbc47c8d5::HideFilteredBodiesEx::*)(hknpProcessContext_&,hknpWorld_const_*,hknpBodyId)>
-            *this,hkSignal3<hknpProcessContext_&,hknpWorld_const_*,hknpBodyId> *param_1)
+            *this,hkSignal3<hknpProcessContext_&,hknpWorld_const_*,hknpBodyId> *signal)
 
 {
   subscribe<_anonymous_namespace_::HideFilteredBodiesEx,void_(__cdecl_A0xbc47c8d5::HideFilteredBodiesEx::*)(hknpProcessContext_&,hknpWorld_const_*,hknpBodyId)>
-            (param_1,(HideFilteredBodiesEx *)this->_padding_,this->m_method,"Unnamed");
+            (signal,(HideFilteredBodiesEx *)this->_padding_,this->m_method,"Unnamed");
   return;
 }
 
@@ -206,11 +205,11 @@ void __thiscall
 hkSignal3<hknpProcessContext_&,hknpWorld_const_*,hknpBodyId>::
 MemberSlot<`anonymous_namespace'::HideFilteredBodiesEx,void_(__cdecl_A0xbc47c8d5::HideFilteredBodiesEx::*)(hknpProcessContext_&,hknpWorld_const_*,hknpBodyId)>
 ::getMethod(MemberSlot<_anonymous_namespace_::HideFilteredBodiesEx,void_(__cdecl_A0xbc47c8d5::HideFilteredBodiesEx::*)(hknpProcessContext_&,hknpWorld_const_*,hknpBodyId)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 8;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 8;
   return;
 }
 
@@ -219,7 +218,7 @@ MemberSlot<`anonymous_namespace'::HideFilteredBodiesEx,void_(__cdecl_A0xbc47c8d5
 
 uint __thiscall
 hknpDefaultViewerColorScheme::getCharacterProxyColor
-          (hknpDefaultViewerColorScheme *this,hknpCharacterProxy *param_1,hknpViewer *param_2)
+          (hknpDefaultViewerColorScheme *this,hknpCharacterProxy *characterProxy,hknpViewer *viewer)
 
 {
   return 0x44ff0000;
@@ -232,8 +231,8 @@ hknpDefaultViewerColorScheme::getCharacterProxyColor
 
 uint __thiscall
 hknpDefaultViewerColorScheme::getParticleColor
-          (hknpDefaultViewerColorScheme *this,hknpWorld *param_1,hknpParticlesColliderId param_2,
-          hknpViewer *param_3)
+          (hknpDefaultViewerColorScheme *this,hknpWorld *world,hknpParticlesColliderId colliderId,
+          hknpViewer *viewer)
 
 {
   return 0xff009999;
@@ -246,11 +245,11 @@ hknpDefaultViewerColorScheme::getParticleColor
 
 bool __thiscall
 hknpDefaultViewerColorScheme::getQueryColor
-          (hknpDefaultViewerColorScheme *this,hknpCollisionQuery *param_1,Enum param_2,float param_3
-          ,uint *param_4)
+          (hknpDefaultViewerColorScheme *this,hknpCollisionQuery *query,Enum queryType,
+          float timeTaken,uint *colorOut)
 
 {
-  *param_4 = 0xffffffff;
+  *colorOut = 0xffffffff;
   return true;
 }
 
@@ -261,8 +260,7 @@ hknpDefaultViewerColorScheme::getQueryColor
 
 bool __thiscall
 hknpDefaultViewerColorScheme::isBodyVisible
-          (hknpDefaultViewerColorScheme *this,hknpWorld *param_1,hknpBodyId param_2,
-          hknpViewer *param_3)
+          (hknpDefaultViewerColorScheme *this,hknpWorld *world,hknpBodyId bodyId,hknpViewer *viewer)
 
 {
   hkMap<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>,hkContainerHeapAllocator>
@@ -274,10 +272,10 @@ hknpDefaultViewerColorScheme::isBodyVisible
   PropertyBuffer *local_res10;
   ushort local_res18 [8];
   
-  this_00 = &(param_1->m_bodyManager).m_propertyManager.m_propertyMap;
+  this_00 = &(world->m_bodyManager).m_propertyManager.m_propertyMap;
   local_res10 = (PropertyBuffer *)0x0;
   local_res18[0] = 0xf000;
-  uVar4 = param_2.m_serialAndIndex & 0xffffff;
+  uVar4 = bodyId.m_serialAndIndex & 0xffffff;
   ppPVar2 = hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
             ::getWithDefault((hkMapBase<unsigned_short,hknpPropertyManager::PropertyBuffer_*,hkMapOperations<unsigned_short>_>
                               *)this_00,local_res18,&local_res10);
@@ -303,7 +301,7 @@ hknpDefaultViewerColorScheme::isBodyVisible
   pPVar1 = *ppPVar2;
   if ((((pPVar1 != (PropertyBuffer *)0x0) && (uVar4 < *(uint *)&(pPVar1->m_occupancy).field_0x10))
       && ((*(uint *)(*(longlong *)&pPVar1->m_occupancy + (ulonglong)(uVar4 >> 5) * 4) >>
-           ((byte)param_2.m_serialAndIndex & 0x1f) & 1) != 0)) &&
+           ((byte)bodyId.m_serialAndIndex & 0x1f) & 1) != 0)) &&
      ((void *)((longlong)pPVar1->m_properties + (ulonglong)uVar4 * 8) != (void *)0x0)) {
     return false;
   }
@@ -319,7 +317,7 @@ Slot * __thiscall
 hkSignal3<hknpProcessContext_&,hknpWorld_const_*,hknpBodyId>::
 subscribe<_anonymous_namespace_::HideFilteredBodiesEx,void_(__cdecl_A0xbc47c8d5::HideFilteredBodiesEx::*)(hknpProcessContext_&,hknpWorld_const_*,hknpBodyId)>
           (hkSignal3<hknpProcessContext_&,hknpWorld_const_*,hknpBodyId> *this,
-          HideFilteredBodiesEx *param_1,pmf_64faf59f param_2,char *param_3)
+          HideFilteredBodiesEx *object,pmf_64faf59f method,char *name)
 
 {
   hkMemoryRouter *phVar1;
@@ -333,7 +331,7 @@ subscribe<_anonymous_namespace_::HideFilteredBodiesEx,void_(__cdecl_A0xbc47c8d5:
   if (pSVar2 != (Slot *)0x0) {
     *(undefined ***)pSVar2 = hkSlot::vftable;
     *(ulonglong *)&pSVar2->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(HideFilteredBodiesEx **)&pSVar2->field_0x10 = param_1;
+    *(HideFilteredBodiesEx **)&pSVar2->field_0x10 = object;
     *this = (hkSignal3<hknpProcessContext_&,hknpWorld_const_*,hknpBodyId>)((ulonglong)*this & 3);
     *this = (hkSignal3<hknpProcessContext_&,hknpWorld_const_*,hknpBodyId>)
             ((ulonglong)*this | (ulonglong)pSVar2);
@@ -341,7 +339,7 @@ subscribe<_anonymous_namespace_::HideFilteredBodiesEx,void_(__cdecl_A0xbc47c8d5:
          hkSignal3<hknpProcessContext&___ptr64,hknpWorld_const*___ptr64,hknpBodyId>::
          MemberSlot<_anon_BC47C8D5::HideFilteredBodiesEx,void_(__cdecl__anon_BC47C8D5::HideFilteredBodiesEx::*)(hknpProcessContext&___ptr64,hknpWorld_const*___ptr64,hknpBodyId)___ptr64>
          ::vftable;
-    *(pmf_64faf59f *)(pSVar2 + 1) = param_2;
+    *(pmf_64faf59f *)(pSVar2 + 1) = method;
     return pSVar2;
   }
   return (Slot *)0x0;
@@ -354,15 +352,15 @@ subscribe<_anonymous_namespace_::HideFilteredBodiesEx,void_(__cdecl_A0xbc47c8d5:
 
 uint __thiscall
 hknpDefaultViewerColorModifiers::ByBodyId::getBodyColor
-          (ByBodyId *this,hknpWorld *param_1,hknpBodyId param_2,hknpViewer *param_3)
+          (ByBodyId *this,hknpWorld *world,hknpBodyId bodyId,hknpViewer *viewer)
 
 {
   uint uVar1;
   
-  uVar1 = hknpViewerColorModifier::getBodyColor
-                    ((hknpViewerColorModifier *)this,param_1,param_2,param_3);
+  uVar1 = hknpViewerColorModifier::getBodyColor((hknpViewerColorModifier *)this,world,bodyId,viewer)
+  ;
   uVar1 = `anonymous_namespace'::getPaletteColor
-                    (param_2.m_serialAndIndex & 0xffffff,(float)(uVar1 >> 0x18) * 0.003921569);
+                    (bodyId.m_serialAndIndex & 0xffffff,(float)(uVar1 >> 0x18) * 0.003921569);
   return uVar1;
 }
 
@@ -373,20 +371,20 @@ hknpDefaultViewerColorModifiers::ByBodyId::getBodyColor
 
 uint __thiscall
 hknpDefaultViewerColorModifiers::ByShapeType::getBodyColor
-          (ByShapeType *this,hknpWorld *param_1,hknpBodyId param_2,hknpViewer *param_3)
+          (ByShapeType *this,hknpWorld *world,hknpBodyId bodyId,hknpViewer *viewer)
 
 {
   uint uVar1;
   
-  uVar1 = hknpViewerColorModifier::getBodyColor
-                    ((hknpViewerColorModifier *)this,param_1,param_2,param_3);
+  uVar1 = hknpViewerColorModifier::getBodyColor((hknpViewerColorModifier *)this,world,bodyId,viewer)
+  ;
   uVar1 = `anonymous_namespace'::getPaletteColor
                     ((int)((double)*(byte *)(*(longlong *)
-                                              ((ulonglong)(param_2.m_serialAndIndex & 0xffffff) *
+                                              ((ulonglong)(bodyId.m_serialAndIndex & 0xffffff) *
                                                0xb0 + 0x60 +
                                               *(longlong *)
-                                               &(param_1->m_bodyManager).m_bodies.m_objects) + 0x1a)
-                          * 1.5),(float)(uVar1 >> 0x18) * 0.003921569);
+                                               &(world->m_bodyManager).m_bodies.m_objects) + 0x1a) *
+                          1.5),(float)(uVar1 >> 0x18) * 0.003921569);
   return uVar1;
 }
 
@@ -397,18 +395,18 @@ hknpDefaultViewerColorModifiers::ByShapeType::getBodyColor
 
 uint __thiscall
 hknpDefaultViewerColorModifiers::ByFilterInfo::getBodyColor
-          (ByFilterInfo *this,hknpWorld *param_1,hknpBodyId param_2,hknpViewer *param_3)
+          (ByFilterInfo *this,hknpWorld *world,hknpBodyId bodyId,hknpViewer *viewer)
 
 {
-  int iVar1;
-  uint uVar2;
+  int i;
+  uint uVar1;
   
-  iVar1 = *(int *)((ulonglong)(param_2.m_serialAndIndex & 0xffffff) * 0xb0 + 0x6c +
-                  *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects);
-  uVar2 = hknpViewerColorModifier::getBodyColor
-                    ((hknpViewerColorModifier *)this,param_1,param_2,param_3);
-  uVar2 = `anonymous_namespace'::getPaletteColor(iVar1,(float)(uVar2 >> 0x18) * 0.003921569);
-  return uVar2;
+  i = *(int *)((ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 0xb0 + 0x6c +
+              *(longlong *)&(world->m_bodyManager).m_bodies.m_objects);
+  uVar1 = hknpViewerColorModifier::getBodyColor((hknpViewerColorModifier *)this,world,bodyId,viewer)
+  ;
+  uVar1 = `anonymous_namespace'::getPaletteColor(i,(float)(uVar1 >> 0x18) * 0.003921569);
+  return uVar1;
 }
 
 
@@ -416,7 +414,7 @@ hknpDefaultViewerColorModifiers::ByFilterInfo::getBodyColor
 
 void __thiscall
 hkSignal1<hknpViewerColorScheme_&>::fire
-          (hkSignal1<hknpViewerColorScheme_&> *this,hknpViewerColorScheme *param_1)
+          (hkSignal1<hknpViewerColorScheme_&> *this,hknpViewerColorScheme *p0)
 
 {
   hkSignal1<hknpViewerColorScheme_&> hVar1;
@@ -436,7 +434,7 @@ hkSignal1<hknpViewerColorScheme_&>::fire
       phVar6 = (hkSignal1<hknpViewerColorScheme_&> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -460,7 +458,7 @@ hkSignal1<hknpViewerColorScheme_&>::fire
 
 uint __thiscall
 hknpDefaultViewerColorModifiers::HideTriggerBodies::getBodyColor
-          (HideTriggerBodies *this,hknpWorld *param_1,hknpBodyId param_2,hknpViewer *param_3)
+          (HideTriggerBodies *this,hknpWorld *world,hknpBodyId bodyId,hknpViewer *viewer)
 
 {
   ushort uVar1;
@@ -468,12 +466,12 @@ hknpDefaultViewerColorModifiers::HideTriggerBodies::getBodyColor
   longlong lVar3;
   
   uVar1 = *(ushort *)
-           ((ulonglong)(param_2.m_serialAndIndex & 0xffffff) * 0xb0 + 0x6a +
-           *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects);
-  lVar3 = (**(code **)(*(longlong *)&param_1->field_0x20 + 0x28))();
+           ((ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 0xb0 + 0x6a +
+           *(longlong *)&(world->m_bodyManager).m_bodies.m_objects);
+  lVar3 = (**(code **)(*(longlong *)&world->field_0x20 + 0x28))();
   if (*(char *)((ulonglong)uVar1 * 0x70 + 0x30 + *(longlong *)(lVar3 + 0x48)) == '\0') {
     uVar2 = (**(code **)(**(longlong **)&this->field_0x10 + 8))
-                      (*(longlong **)&this->field_0x10,param_1,param_2.m_serialAndIndex,param_3);
+                      (*(longlong **)&this->field_0x10,world,bodyId.m_serialAndIndex,viewer);
   }
   else {
     uVar2 = 0;
@@ -488,7 +486,7 @@ hknpDefaultViewerColorModifiers::HideTriggerBodies::getBodyColor
 
 bool __thiscall
 hknpDefaultViewerColorModifiers::HideTriggerBodies::isBodyVisible
-          (HideTriggerBodies *this,hknpWorld *param_1,hknpBodyId param_2,hknpViewer *param_3)
+          (HideTriggerBodies *this,hknpWorld *world,hknpBodyId bodyId,hknpViewer *viewer)
 
 {
   ushort uVar1;
@@ -496,12 +494,12 @@ hknpDefaultViewerColorModifiers::HideTriggerBodies::isBodyVisible
   longlong lVar3;
   
   uVar1 = *(ushort *)
-           ((ulonglong)(param_2.m_serialAndIndex & 0xffffff) * 0xb0 + 0x6a +
-           *(longlong *)&(param_1->m_bodyManager).m_bodies.m_objects);
-  lVar3 = (**(code **)(*(longlong *)&param_1->field_0x20 + 0x28))();
+           ((ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 0xb0 + 0x6a +
+           *(longlong *)&(world->m_bodyManager).m_bodies.m_objects);
+  lVar3 = (**(code **)(*(longlong *)&world->field_0x20 + 0x28))();
   if (*(char *)((ulonglong)uVar1 * 0x70 + 0x30 + *(longlong *)(lVar3 + 0x48)) == '\0') {
     uVar2 = (**(code **)(**(longlong **)&this->field_0x10 + 0x28))
-                      (*(longlong **)&this->field_0x10,param_1,param_2.m_serialAndIndex,param_3);
+                      (*(longlong **)&this->field_0x10,world,bodyId.m_serialAndIndex,viewer);
   }
   else {
     uVar2 = 0;
@@ -516,16 +514,16 @@ hknpDefaultViewerColorModifiers::HideTriggerBodies::isBodyVisible
 
 void __thiscall
 _anon_BC47C8D5::HideFilteredBodiesEx::onBodyPickedSignal
-          (HideFilteredBodiesEx *this,hknpProcessContext *param_1,hknpWorld *param_2,
-          hknpBodyId param_3)
+          (HideFilteredBodiesEx *this,hknpProcessContext *context,hknpWorld *world,hknpBodyId bodyId
+          )
 
 {
-  if ((param_2 == *(hknpWorld **)&this->field_0x20) &&
-     (param_3.m_serialAndIndex == *(uint *)&this->field_0x28)) {
+  if ((world == *(hknpWorld **)&this->field_0x20) &&
+     (bodyId.m_serialAndIndex == *(uint *)&this->field_0x28)) {
     return;
   }
-  *(hknpWorld **)&this->field_0x20 = param_2;
-  *(uint *)&this->field_0x28 = param_3.m_serialAndIndex;
+  *(hknpWorld **)&this->field_0x20 = world;
+  *(uint *)&this->field_0x28 = bodyId.m_serialAndIndex;
   hkSignal1<hknpViewerColorScheme_&>::fire
             ((hkSignal1<hknpViewerColorScheme_&> *)&this->field_0x8,(hknpViewerColorScheme *)this);
   return;
@@ -538,18 +536,18 @@ _anon_BC47C8D5::HideFilteredBodiesEx::onBodyPickedSignal
 
 HideFilteredBodies * __thiscall
 hknpDefaultViewerColorModifiers::HideFilteredBodies::HideFilteredBodies
-          (HideFilteredBodies *this,hknpProcessContext *param_1)
+          (HideFilteredBodies *this,hknpProcessContext *context)
 
 {
   this->_padding_ = 0;
   this->m_pickedWorld = (hknpWorld *)0x0;
-  this->m_context = param_1;
+  this->m_context = context;
   this->_padding_ = (longlong)vftable;
   (this->m_pickedBodyId).m_serialAndIndex = 0xffffff;
   hkSignal3<hknpProcessContext_&,hknpWorld_const_*,hknpBodyId>::
   subscribe<_anonymous_namespace_::HideFilteredBodiesEx,void_(__cdecl_A0xbc47c8d5::HideFilteredBodiesEx::*)(hknpProcessContext_&,hknpWorld_const_*,hknpBodyId)>
             ((hkSignal3<hknpProcessContext_&,hknpWorld_const_*,hknpBodyId> *)
-             &param_1->m_bodyPickedSignal,(HideFilteredBodiesEx *)this,(pmf_64faf59f)0x142fe99d0,
+             &context->m_bodyPickedSignal,(HideFilteredBodiesEx *)this,(pmf_64faf59f)0x142fe99d0,
              (char *)0x0);
   return this;
 }
@@ -577,7 +575,7 @@ hknpDefaultViewerColorModifiers::HideFilteredBodies::~HideFilteredBodies(HideFil
 
 uint __thiscall
 hknpDefaultViewerColorModifiers::HideFilteredBodies::getBodyColor
-          (HideFilteredBodies *this,hknpWorld *param_1,hknpBodyId param_2,hknpViewer *param_3)
+          (HideFilteredBodies *this,hknpWorld *world,hknpBodyId bodyId,hknpViewer *viewer)
 
 {
   hknpCollisionFilter *phVar1;
@@ -586,17 +584,17 @@ hknpDefaultViewerColorModifiers::HideFilteredBodies::getBodyColor
   uint local_res8;
   uint local_resc;
   
-  if ((this->m_pickedWorld == param_1) &&
-     (phVar1 = (param_1->m_collisionFilter).m_ptr, phVar1 != (hknpCollisionFilter *)0x0)) {
+  if ((this->m_pickedWorld == world) &&
+     (phVar1 = (world->m_collisionFilter).m_ptr, phVar1 != (hknpCollisionFilter *)0x0)) {
     local_resc = (this->m_pickedBodyId).m_serialAndIndex;
-    local_res8 = param_2.m_serialAndIndex;
-    iVar2 = (**(code **)(phVar1->_padding_ + 0x18))(phVar1,param_1,&local_res8,1);
+    local_res8 = bodyId.m_serialAndIndex;
+    iVar2 = (**(code **)(phVar1->_padding_ + 0x18))(phVar1,world,&local_res8,1);
     if (iVar2 == 0) {
       return 0;
     }
   }
   uVar3 = (**(code **)(*(longlong *)this->_padding_ + 8))
-                    ((longlong *)this->_padding_,param_1,param_2.m_serialAndIndex,param_3);
+                    ((longlong *)this->_padding_,world,bodyId.m_serialAndIndex,viewer);
   return uVar3;
 }
 
@@ -607,7 +605,7 @@ hknpDefaultViewerColorModifiers::HideFilteredBodies::getBodyColor
 
 bool __thiscall
 hknpDefaultViewerColorModifiers::HideFilteredBodies::isBodyVisible
-          (HideFilteredBodies *this,hknpWorld *param_1,hknpBodyId param_2,hknpViewer *param_3)
+          (HideFilteredBodies *this,hknpWorld *world,hknpBodyId bodyId,hknpViewer *viewer)
 
 {
   hknpCollisionFilter *phVar1;
@@ -616,17 +614,17 @@ hknpDefaultViewerColorModifiers::HideFilteredBodies::isBodyVisible
   uint local_res8;
   uint local_resc;
   
-  if ((this->m_pickedWorld == param_1) &&
-     (phVar1 = (param_1->m_collisionFilter).m_ptr, phVar1 != (hknpCollisionFilter *)0x0)) {
+  if ((this->m_pickedWorld == world) &&
+     (phVar1 = (world->m_collisionFilter).m_ptr, phVar1 != (hknpCollisionFilter *)0x0)) {
     local_resc = (this->m_pickedBodyId).m_serialAndIndex;
-    local_res8 = param_2.m_serialAndIndex;
-    iVar3 = (**(code **)(phVar1->_padding_ + 0x18))(phVar1,param_1,&local_res8,1);
+    local_res8 = bodyId.m_serialAndIndex;
+    iVar3 = (**(code **)(phVar1->_padding_ + 0x18))(phVar1,world,&local_res8,1);
     if (iVar3 == 0) {
       return false;
     }
   }
   uVar2 = (**(code **)(*(longlong *)this->_padding_ + 0x28))
-                    ((longlong *)this->_padding_,param_1,param_2.m_serialAndIndex,param_3);
+                    ((longlong *)this->_padding_,world,bodyId.m_serialAndIndex,viewer);
   return (bool)uVar2;
 }
 

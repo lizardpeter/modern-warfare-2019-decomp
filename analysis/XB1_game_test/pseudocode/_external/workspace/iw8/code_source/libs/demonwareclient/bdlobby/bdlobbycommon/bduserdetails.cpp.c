@@ -175,7 +175,7 @@ void __thiscall bdUserDetails::reset(bdUserDetails *this)
 
 // 1435A1880  bdUserDetails  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduserdetails.cpp:32)
 
-bdUserDetails * __thiscall bdUserDetails::bdUserDetails(bdUserDetails *this,bdUserDetails *param_1)
+bdUserDetails * __thiscall bdUserDetails::bdUserDetails(bdUserDetails *this,bdUserDetails *other)
 
 {
   int in_R8D;
@@ -193,18 +193,18 @@ bdUserDetails * __thiscall bdUserDetails::bdUserDetails(bdUserDetails *this,bdUs
   *(undefined ***)
    (this->m_accountType + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x20) =
        &_vftable__for__bdReferencable__;
-  this->m_userID = param_1->m_userID;
-  this->m_usernameHash = param_1->m_usernameHash;
-  this->m_hasUsername = param_1->m_hasUsername;
-  bdStrlcpy(this->m_accountType,param_1->m_accountType,10);
-  bdStrlcpy(this->m_username,param_1->m_username,0x40);
+  this->m_userID = other->m_userID;
+  this->m_usernameHash = other->m_usernameHash;
+  this->m_hasUsername = other->m_hasUsername;
+  bdStrlcpy(this->m_accountType,other->m_accountType,10);
+  bdStrlcpy(this->m_username,other->m_username,0x40);
   return this;
 }
 
 
 // 1435A1AF0  bdUserDetails  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduserdetails.cpp:41)
 
-bdUserDetails * __thiscall bdUserDetails::bdUserDetails(bdUserDetails *this,ulong64 *param_1)
+bdUserDetails * __thiscall bdUserDetails::bdUserDetails(bdUserDetails *this,ulong64 *userID)
 
 {
   int in_R8D;
@@ -222,7 +222,7 @@ bdUserDetails * __thiscall bdUserDetails::bdUserDetails(bdUserDetails *this,ulon
   *(undefined ***)
    (this->m_accountType + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x20) =
        &_vftable__for__bdReferencable__;
-  this->m_userID = *param_1;
+  this->m_userID = *userID;
   this->m_usernameHash = 0xffffffff;
   this->m_hasUsername = false;
   this->m_accountType[0] = '\0';
@@ -298,8 +298,7 @@ bdUserDetails * __thiscall bdUserDetails::bdUserDetails(bdUserDetails *this,ulon
 
 // 1435A19B0  bdUserDetails  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduserdetails.cpp:50)
 
-bdUserDetails * __thiscall
-bdUserDetails::bdUserDetails(bdUserDetails *this,bdUserAccountID *param_1)
+bdUserDetails * __thiscall bdUserDetails::bdUserDetails(bdUserDetails *this,bdUserAccountID *userID)
 
 {
   int in_R8D;
@@ -317,10 +316,10 @@ bdUserDetails::bdUserDetails(bdUserDetails *this,bdUserAccountID *param_1)
   *(undefined ***)
    (this->m_accountType + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x20) =
        &_vftable__for__bdReferencable__;
-  this->m_userID = param_1->m_userID;
+  this->m_userID = userID->m_userID;
   this->m_usernameHash = 0xffffffff;
   this->m_hasUsername = false;
-  bdStrlcpy(this->m_accountType,param_1->m_accountType,10);
+  bdStrlcpy(this->m_accountType,userID->m_accountType,10);
   this->m_username[0] = '\0';
   this->m_username[1] = '\0';
   this->m_username[2] = '\0';
@@ -392,7 +391,7 @@ bdUserDetails::bdUserDetails(bdUserDetails *this,bdUserAccountID *param_1)
 // 1435A1EA0  bdUserDetails  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduserdetails.cpp:60)
 
 bdUserDetails * __thiscall
-bdUserDetails::bdUserDetails(bdUserDetails *this,ulong64 *param_1,char *param_2)
+bdUserDetails::bdUserDetails(bdUserDetails *this,ulong64 *userID,char *accountType)
 
 {
   int in_R9D;
@@ -410,10 +409,10 @@ bdUserDetails::bdUserDetails(bdUserDetails *this,ulong64 *param_1,char *param_2)
   *(undefined ***)
    (this->m_accountType + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x20) =
        &_vftable__for__bdReferencable__;
-  this->m_userID = *param_1;
+  this->m_userID = *userID;
   this->m_usernameHash = 0xffffffff;
   this->m_hasUsername = false;
-  bdStrlcpy(this->m_accountType,param_2,10);
+  bdStrlcpy(this->m_accountType,accountType,10);
   this->m_username[0] = '\0';
   this->m_username[1] = '\0';
   this->m_username[2] = '\0';
@@ -485,7 +484,7 @@ bdUserDetails::bdUserDetails(bdUserDetails *this,ulong64 *param_1,char *param_2)
 // 1435A1C20  bdUserDetails  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduserdetails.cpp:70)
 
 bdUserDetails * __thiscall
-bdUserDetails::bdUserDetails(bdUserDetails *this,ulong64 *param_1,char *param_2,char *param_3)
+bdUserDetails::bdUserDetails(bdUserDetails *this,ulong64 *userID,char *accountType,char *username)
 
 {
   ulong64 uVar1;
@@ -504,10 +503,10 @@ bdUserDetails::bdUserDetails(bdUserDetails *this,ulong64 *param_1,char *param_2,
   *(undefined ***)
    (this->m_accountType + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x20) =
        &_vftable__for__bdReferencable__;
-  this->m_userID = *param_1;
+  this->m_userID = *userID;
   this->m_usernameHash = 0xffffffff;
-  bdStrlcpy(this->m_accountType,param_2,10);
-  uVar1 = bdStrlcpy(this->m_username,param_3,0x40);
+  bdStrlcpy(this->m_accountType,accountType,10);
+  uVar1 = bdStrlcpy(this->m_username,username,0x40);
   this->m_hasUsername = uVar1 != 0;
   return this;
 }
@@ -517,7 +516,7 @@ bdUserDetails::bdUserDetails(bdUserDetails *this,ulong64 *param_1,char *param_2,
 
 bdUserDetails * __thiscall
 bdUserDetails::bdUserDetails
-          (bdUserDetails *this,ulong64 *param_1,char *param_2,char *param_3,uint param_4)
+          (bdUserDetails *this,ulong64 *userID,char *accountType,char *username,uint usernameHash)
 
 {
   ulong64 uVar1;
@@ -536,10 +535,10 @@ bdUserDetails::bdUserDetails
   *(undefined ***)
    (this->m_accountType + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x20) =
        &_vftable__for__bdReferencable__;
-  this->m_userID = *param_1;
-  this->m_usernameHash = param_4;
-  bdStrlcpy(this->m_accountType,param_2,10);
-  uVar1 = bdStrlcpy(this->m_username,param_3,0x40);
+  this->m_userID = *userID;
+  this->m_usernameHash = usernameHash;
+  bdStrlcpy(this->m_accountType,accountType,10);
+  uVar1 = bdStrlcpy(this->m_username,username,0x40);
   this->m_hasUsername = uVar1 != 0;
   return this;
 }
@@ -563,27 +562,27 @@ void __thiscall bdUserDetails::~bdUserDetails(bdUserDetails *this)
 
 // 1435A2160  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduserdetails.cpp:91)
 
-bdUserDetails * __thiscall bdUserDetails::operator=(bdUserDetails *this,bdUserDetails *param_1)
+bdUserDetails * __thiscall bdUserDetails::operator=(bdUserDetails *this,bdUserDetails *other)
 
 {
-  this->m_userID = param_1->m_userID;
-  bdStrlcpy(this->m_accountType,param_1->m_accountType,10);
-  bdStrlcpy(this->m_username,param_1->m_username,0x40);
-  this->m_usernameHash = param_1->m_usernameHash;
-  this->m_hasUsername = param_1->m_hasUsername;
+  this->m_userID = other->m_userID;
+  bdStrlcpy(this->m_accountType,other->m_accountType,10);
+  bdStrlcpy(this->m_username,other->m_username,0x40);
+  this->m_usernameHash = other->m_usernameHash;
+  this->m_hasUsername = other->m_hasUsername;
   return this;
 }
 
 
 // 1435A21D0  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduserdetails.cpp:101)
 
-bool __thiscall bdUserDetails::operator==(bdUserDetails *this,bdUserDetails *param_1)
+bool __thiscall bdUserDetails::operator==(bdUserDetails *this,bdUserDetails *other)
 
 {
   int iVar1;
   
-  iVar1 = strncmp(this->m_accountType,param_1->m_accountType,10);
-  if ((iVar1 == 0) && (this->m_userID == param_1->m_userID)) {
+  iVar1 = strncmp(this->m_accountType,other->m_accountType,10);
+  if ((iVar1 == 0) && (this->m_userID == other->m_userID)) {
     return true;
   }
   return false;
@@ -592,13 +591,13 @@ bool __thiscall bdUserDetails::operator==(bdUserDetails *this,bdUserDetails *par
 
 // 1435A2230  operator!=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduserdetails.cpp:108)
 
-bool __thiscall bdUserDetails::operator!=(bdUserDetails *this,bdUserDetails *param_1)
+bool __thiscall bdUserDetails::operator!=(bdUserDetails *this,bdUserDetails *other)
 
 {
   int iVar1;
   
-  iVar1 = strncmp(this->m_accountType,param_1->m_accountType,10);
-  if ((iVar1 == 0) && (this->m_userID == param_1->m_userID)) {
+  iVar1 = strncmp(this->m_accountType,other->m_accountType,10);
+  if ((iVar1 == 0) && (this->m_userID == other->m_userID)) {
     return false;
   }
   return true;
@@ -625,10 +624,10 @@ ulong64 __thiscall bdUserDetails::getUserID(bdUserDetails *this)
 
 // 1435A2B80  setUserID  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduserdetails.cpp:122)
 
-void __thiscall bdUserDetails::setUserID(bdUserDetails *this,ulong64 param_1)
+void __thiscall bdUserDetails::setUserID(bdUserDetails *this,ulong64 userID)
 
 {
-  this->m_userID = param_1;
+  this->m_userID = userID;
   return;
 }
 
@@ -644,10 +643,10 @@ char * __thiscall bdUserDetails::getAccountType(bdUserDetails *this)
 
 // 1435A2B60  setAccountType  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduserdetails.cpp:131)
 
-void __thiscall bdUserDetails::setAccountType(bdUserDetails *this,char *param_1)
+void __thiscall bdUserDetails::setAccountType(bdUserDetails *this,char *accountType)
 
 {
-  bdStrlcpy(this->m_accountType,param_1,10);
+  bdStrlcpy(this->m_accountType,accountType,10);
   return;
 }
 
@@ -663,12 +662,12 @@ char * __thiscall bdUserDetails::getUsername(bdUserDetails *this)
 
 // 1435A2B90  setUsername  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduserdetails.cpp:140)
 
-void __thiscall bdUserDetails::setUsername(bdUserDetails *this,char *param_1)
+void __thiscall bdUserDetails::setUsername(bdUserDetails *this,char *username)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_username,param_1,0x40);
+  uVar1 = bdStrlcpy(this->m_username,username,0x40);
   this->m_hasUsername = uVar1 != 0;
   return;
 }
@@ -685,22 +684,22 @@ uint __thiscall bdUserDetails::getUsernameHash(bdUserDetails *this)
 
 // 1435A2BC0  setUsernameHash  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduserdetails.cpp:149)
 
-void __thiscall bdUserDetails::setUsernameHash(bdUserDetails *this,uint param_1)
+void __thiscall bdUserDetails::setUsernameHash(bdUserDetails *this,uint usernameHash)
 
 {
-  this->m_usernameHash = param_1;
+  this->m_usernameHash = usernameHash;
   return;
 }
 
 
 // 1435A2830  getUsernameWithHash  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduserdetails.cpp:154)
 
-bool __thiscall bdUserDetails::getUsernameWithHash(bdUserDetails *this,char *param_1)
+bool __thiscall bdUserDetails::getUsernameWithHash(bdUserDetails *this,char *usernameWithHash)
 
 {
   int iVar1;
   
-  iVar1 = bdSnprintf(param_1,0x61,"%s%s%u");
+  iVar1 = bdSnprintf(usernameWithHash,0x61,"%s%s%u");
   return iVar1 - 1U < 0x60;
 }
 
@@ -716,12 +715,12 @@ bool __thiscall bdUserDetails::hasUsername(bdUserDetails *this)
 
 // 1435A2BD0  setUsernameWithHash  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduserdetails.cpp:165)
 
-void __thiscall bdUserDetails::setUsernameWithHash(bdUserDetails *this,char *param_1)
+void __thiscall bdUserDetails::setUsernameWithHash(bdUserDetails *this,char *usernameWithHash)
 
 {
   bool bVar1;
   
-  bVar1 = unpackUsernameAndHash(this,param_1,this->m_username,&this->m_usernameHash,false);
+  bVar1 = unpackUsernameAndHash(this,usernameWithHash,this->m_username,&this->m_usernameHash,false);
   this->m_hasUsername = bVar1;
   return;
 }
@@ -729,12 +728,13 @@ void __thiscall bdUserDetails::setUsernameWithHash(bdUserDetails *this,char *par
 
 // 1435A2C00  setUsernameWithOptionalHash  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduserdetails.cpp:170)
 
-bool __thiscall bdUserDetails::setUsernameWithOptionalHash(bdUserDetails *this,char *param_1)
+bool __thiscall
+bdUserDetails::setUsernameWithOptionalHash(bdUserDetails *this,char *usernameWithHash)
 
 {
   bool bVar1;
   
-  bVar1 = unpackUsernameAndHash(this,param_1,this->m_username,&this->m_usernameHash,true);
+  bVar1 = unpackUsernameAndHash(this,usernameWithHash,this->m_username,&this->m_usernameHash,true);
   this->m_hasUsername = bVar1;
   return bVar1;
 }
@@ -743,12 +743,13 @@ bool __thiscall bdUserDetails::setUsernameWithOptionalHash(bdUserDetails *this,c
 // 1435A28A0  packUsernameAndHash  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduserdetails.cpp:179)
 
 bool __thiscall
-bdUserDetails::packUsernameAndHash(bdUserDetails *this,char *param_1,char *param_2,uint param_3)
+bdUserDetails::packUsernameAndHash
+          (bdUserDetails *this,char *usernameWithHash,char *username,uint usernameHash)
 
 {
   int iVar1;
   
-  iVar1 = bdSnprintf(param_1,0x61,"%s%s%u");
+  iVar1 = bdSnprintf(usernameWithHash,0x61,"%s%s%u");
   return iVar1 - 1U < 0x60;
 }
 
@@ -760,7 +761,8 @@ bdUserDetails::packUsernameAndHash(bdUserDetails *this,char *param_1,char *param
 
 bool __thiscall
 bdUserDetails::unpackUsernameAndHash
-          (bdUserDetails *this,char *param_1,char *param_2,uint *param_3,bool param_4)
+          (bdUserDetails *this,char *usernameWithHash,char *username,uint *usernameHash,
+          bool hashOptional)
 
 {
   ulong uVar1;
@@ -813,7 +815,7 @@ bdUserDetails::unpackUsernameAndHash
   local_50[0x1e] = '\0';
   local_50[0x1f] = '\0';
   local_60 = (char *)0x0;
-  uVar2 = bdStrnGetToken(param_1,0x61,local_68,2,param_2,0x40,&local_60);
+  uVar2 = bdStrnGetToken(usernameWithHash,0x61,local_68,2,username,0x40,&local_60);
   if ((uVar2 == 0) || (*local_60 == '\0')) {
     if (uVar2 == 0) {
       return false;
@@ -853,12 +855,12 @@ LAB_1435a2d80:
     bVar5 = *piVar3 == 0x22;
     goto LAB_1435a2d80;
   }
-  *param_3 = uVar1;
+  *usernameHash = uVar1;
   if (uVar1 != 0) {
     return true;
   }
 LAB_1435a2d90:
-  if (param_4) {
+  if (hashOptional) {
     return true;
   }
   return false;
@@ -870,7 +872,7 @@ LAB_1435a2d90:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdUserDetails::serialize(bdUserDetails *this,bdByteBuffer *param_1)
+bool __thiscall bdUserDetails::serialize(bdUserDetails *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
@@ -884,13 +886,13 @@ bool __thiscall bdUserDetails::serialize(bdUserDetails *this,bdByteBuffer *param
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
   memset(local_88,0,0x61);
-  bVar1 = bdByteBuffer::writeUInt64(param_1,*(ulong64 *)&this->field_0x10);
-  if ((bVar1) && (bVar1 = bdByteBuffer::writeString(param_1,&this->field_0x18,10), bVar1)) {
+  bVar1 = bdByteBuffer::writeUInt64(buffer,*(ulong64 *)&this->field_0x10);
+  if ((bVar1) && (bVar1 = bdByteBuffer::writeString(buffer,&this->field_0x18,10), bVar1)) {
     local_a0 = *(undefined4 *)(this->m_username + 0x32);
     local_a8 = local_98;
     local_98[0] = 0x23;
     iVar2 = bdSnprintf(local_88,0x61,"%s%s%u");
-    if ((iVar2 - 1U < 0x60) && (bVar1 = bdByteBuffer::writeString(param_1,local_88,0x61), bVar1)) {
+    if ((iVar2 - 1U < 0x60) && (bVar1 = bdByteBuffer::writeString(buffer,local_88,0x61), bVar1)) {
       return true;
     }
   }
@@ -903,7 +905,7 @@ bool __thiscall bdUserDetails::serialize(bdUserDetails *this,bdByteBuffer *param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdUserDetails::deserialize(bdUserDetails *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdUserDetails::deserialize(bdUserDetails *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -916,10 +918,10 @@ bool __thiscall bdUserDetails::deserialize(bdUserDetails *this,bdReference<bdByt
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_f8;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_userID);
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_userID);
   if (bVar4) {
     bVar4 = bdByteBuffer::readString
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_accountType,10);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_accountType,10);
     if (!bVar4) goto LAB_1435a2674;
     bVar4 = true;
   }
@@ -929,7 +931,7 @@ LAB_1435a2674:
   }
   memset(local_98,0,0x61);
   if (bVar4) {
-    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_98,0x61);
+    bVar4 = bdByteBuffer::readString((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_98,0x61);
     if (bVar4) {
       bVar4 = true;
       this->m_hasUsername = local_98[0] != '\0';
@@ -948,18 +950,18 @@ LAB_1435a2674:
   }
   bVar4 = false;
 LAB_1435a2730:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -1008,7 +1010,7 @@ bdStructUserDetails * __thiscall bdStructUserDetails::bdStructUserDetails(bdStru
 // 1435A1070  bdStructUserDetails  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduserdetails.cpp:299)
 
 bdStructUserDetails * __thiscall
-bdStructUserDetails::bdStructUserDetails(bdStructUserDetails *this,bdUserDetails *param_1)
+bdStructUserDetails::bdStructUserDetails(bdStructUserDetails *this,bdUserDetails *other)
 
 {
   int in_R8D;
@@ -1028,11 +1030,11 @@ bdStructUserDetails::bdStructUserDetails(bdStructUserDetails *this,bdUserDetails
   *(undefined ***)&this->field_0x80 = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  *(ulong64 *)&this->field_0x20 = param_1->m_userID;
-  bdStrlcpy(&this->field_0x28,param_1->m_accountType,10);
-  bdStrlcpy(&this->field_0x32,param_1->m_username,0x40);
-  *(uint *)&this->field_0x74 = param_1->m_usernameHash;
-  this->field_0x78 = param_1->m_hasUsername;
+  *(ulong64 *)&this->field_0x20 = other->m_userID;
+  bdStrlcpy(&this->field_0x28,other->m_accountType,10);
+  bdStrlcpy(&this->field_0x32,other->m_username,0x40);
+  *(uint *)&this->field_0x74 = other->m_usernameHash;
+  this->field_0x78 = other->m_hasUsername;
   return this;
 }
 
@@ -1040,7 +1042,7 @@ bdStructUserDetails::bdStructUserDetails(bdStructUserDetails *this,bdUserDetails
 // 1435A0F20  bdStructUserDetails  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduserdetails.cpp:308)
 
 bdStructUserDetails * __thiscall
-bdStructUserDetails::bdStructUserDetails(bdStructUserDetails *this,bdStructUserDetails *param_1)
+bdStructUserDetails::bdStructUserDetails(bdStructUserDetails *this,bdStructUserDetails *other)
 
 {
   int in_R8D;
@@ -1060,11 +1062,11 @@ bdStructUserDetails::bdStructUserDetails(bdStructUserDetails *this,bdStructUserD
   *(undefined ***)&this->field_0x80 = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  *(undefined8 *)&this->field_0x20 = *(undefined8 *)&param_1->field_0x20;
-  bdStrlcpy(&this->field_0x28,&param_1->field_0x28,10);
-  bdStrlcpy(&this->field_0x32,&param_1->field_0x32,0x40);
-  *(undefined4 *)&this->field_0x74 = *(undefined4 *)&param_1->field_0x74;
-  this->field_0x78 = param_1->field_0x78;
+  *(undefined8 *)&this->field_0x20 = *(undefined8 *)&other->field_0x20;
+  bdStrlcpy(&this->field_0x28,&other->field_0x28,10);
+  bdStrlcpy(&this->field_0x32,&other->field_0x32,0x40);
+  *(undefined4 *)&this->field_0x74 = *(undefined4 *)&other->field_0x74;
+  this->field_0x78 = other->field_0x78;
   return this;
 }
 
@@ -1072,7 +1074,7 @@ bdStructUserDetails::bdStructUserDetails(bdStructUserDetails *this,bdStructUserD
 // 1435A11C0  bdStructUserDetails  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduserdetails.cpp:317)
 
 bdStructUserDetails * __thiscall
-bdStructUserDetails::bdStructUserDetails(bdStructUserDetails *this,ulong64 *param_1)
+bdStructUserDetails::bdStructUserDetails(bdStructUserDetails *this,ulong64 *other)
 
 {
   int in_R8D;
@@ -1092,7 +1094,7 @@ bdStructUserDetails::bdStructUserDetails(bdStructUserDetails *this,ulong64 *para
   *(undefined ***)&this->field_0x80 = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  *(ulong64 *)&this->field_0x20 = *param_1;
+  *(ulong64 *)&this->field_0x20 = *other;
   *(undefined8 *)&this->field_0x28 = 0;
   *(undefined8 *)&this->field_0x30 = 0;
   *(undefined8 *)&this->field_0x38 = 0;
@@ -1112,7 +1114,7 @@ bdStructUserDetails::bdStructUserDetails(bdStructUserDetails *this,ulong64 *para
 // 1435A15D0  bdStructUserDetails  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bduserdetails.cpp:327)
 
 bdStructUserDetails * __thiscall
-bdStructUserDetails::bdStructUserDetails(bdStructUserDetails *this,ulong64 *param_1,char *param_2)
+bdStructUserDetails::bdStructUserDetails(bdStructUserDetails *this,ulong64 *other,char *accountType)
 
 {
   int in_R9D;
@@ -1132,8 +1134,8 @@ bdStructUserDetails::bdStructUserDetails(bdStructUserDetails *this,ulong64 *para
   *(undefined ***)&this->field_0x80 = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  *(ulong64 *)&this->field_0x20 = *param_1;
-  bdStrlcpy(&this->field_0x28,param_2,10);
+  *(ulong64 *)&this->field_0x20 = *other;
+  bdStrlcpy(&this->field_0x28,accountType,10);
   *(undefined8 *)&this->field_0x32 = 0;
   *(undefined8 *)&this->field_0x3a = 0;
   *(undefined8 *)&this->field_0x42 = 0;
@@ -1152,7 +1154,7 @@ bdStructUserDetails::bdStructUserDetails(bdStructUserDetails *this,ulong64 *para
 
 bdStructUserDetails * __thiscall
 bdStructUserDetails::bdStructUserDetails
-          (bdStructUserDetails *this,ulong64 *param_1,char *param_2,char *param_3)
+          (bdStructUserDetails *this,ulong64 *other,char *accountType,char *username)
 
 {
   ulong64 uVar1;
@@ -1173,9 +1175,9 @@ bdStructUserDetails::bdStructUserDetails
   *(undefined ***)&this->field_0x80 = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  *(ulong64 *)&this->field_0x20 = *param_1;
-  bdStrlcpy(&this->field_0x28,param_2,10);
-  uVar1 = bdStrlcpy(&this->field_0x32,param_3,0x40);
+  *(ulong64 *)&this->field_0x20 = *other;
+  bdStrlcpy(&this->field_0x28,accountType,10);
+  uVar1 = bdStrlcpy(&this->field_0x32,username,0x40);
   this->field_0x78 = uVar1 != 0;
   *(undefined4 *)&this->field_0x74 = 0xffffffff;
   return this;
@@ -1186,7 +1188,8 @@ bdStructUserDetails::bdStructUserDetails
 
 bdStructUserDetails * __thiscall
 bdStructUserDetails::bdStructUserDetails
-          (bdStructUserDetails *this,ulong64 *param_1,char *param_2,char *param_3,uint param_4)
+          (bdStructUserDetails *this,ulong64 *other,char *accountType,char *username,
+          uint usernameHash)
 
 {
   ulong64 uVar1;
@@ -1207,11 +1210,11 @@ bdStructUserDetails::bdStructUserDetails
   *(undefined ***)&this->field_0x80 = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  *(ulong64 *)&this->field_0x20 = *param_1;
-  bdStrlcpy(&this->field_0x28,param_2,10);
-  uVar1 = bdStrlcpy(&this->field_0x32,param_3,0x40);
+  *(ulong64 *)&this->field_0x20 = *other;
+  bdStrlcpy(&this->field_0x28,accountType,10);
+  uVar1 = bdStrlcpy(&this->field_0x32,username,0x40);
   this->field_0x78 = uVar1 != 0;
-  *(uint *)&this->field_0x74 = param_4;
+  *(uint *)&this->field_0x74 = usernameHash;
   return this;
 }
 
@@ -1222,7 +1225,7 @@ bdStructUserDetails::bdStructUserDetails
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdStructUserDetails::serialize(bdStructUserDetails *this,bdStructBufferSerializer *param_1)
+bdStructUserDetails::serialize(bdStructUserDetails *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
@@ -1236,9 +1239,9 @@ bdStructUserDetails::serialize(bdStructUserDetails *this,bdStructBufferSerialize
   
   local_18 = __security_cookie ^ (ulonglong)auStack_c8;
   memset(local_88,0,0x61);
-  bVar1 = bdStructBufferSerializer::writeUInt64(param_1,1,*(ulong64 *)&this[-1].field_0x40);
+  bVar1 = bdStructBufferSerializer::writeUInt64(serializer,1,*(ulong64 *)&this[-1].field_0x40);
   if ((bVar1) &&
-     (bVar1 = bdStructBufferSerializer::writeString(param_1,2,&this[-1].field_0x48,10), bVar1)) {
+     (bVar1 = bdStructBufferSerializer::writeString(serializer,2,&this[-1].field_0x48,10), bVar1)) {
     local_a0 = *(undefined4 *)&this[-1].field_0x94;
     local_a8 = local_98;
     local_98[0] = 0x23;
@@ -1257,7 +1260,7 @@ bdStructUserDetails::serialize(bdStructUserDetails *this,bdStructBufferSerialize
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdStructUserDetails::deserialize(bdStructUserDetails *this,bdStructBufferDeserializer *param_1)
+bdStructUserDetails::deserialize(bdStructUserDetails *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
@@ -1266,16 +1269,18 @@ bdStructUserDetails::deserialize(bdStructUserDetails *this,bdStructBufferDeseria
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_e8;
-  bVar1 = bdStructBufferDeserializer::readUInt64(param_1,1,(ulong64 *)&this[-1].field_0x40);
+  bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,1,(ulong64 *)&this[-1].field_0x40);
   if ((bVar1) &&
-     (bVar1 = bdStructBufferDeserializer::readString(param_1,2,&this[-1].field_0x48,10), bVar1)) {
+     (bVar1 = bdStructBufferDeserializer::readString(deserializer,2,&this[-1].field_0x48,10), bVar1)
+     ) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
   memset(local_98,0,0x61);
-  if ((bVar1) && (bVar1 = bdStructBufferDeserializer::readString(param_1,3,local_98,0x61), bVar1)) {
+  if ((bVar1) &&
+     (bVar1 = bdStructBufferDeserializer::readString(deserializer,3,local_98,0x61), bVar1)) {
     this[-1].field_0x98 = local_98[0] != '\0';
     if ((local_98[0] == '\0') ||
        (bVar1 = bdUserDetails::unpackUsernameAndHash

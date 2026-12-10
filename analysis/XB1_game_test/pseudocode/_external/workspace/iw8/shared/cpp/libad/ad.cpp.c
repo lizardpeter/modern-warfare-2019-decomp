@@ -12,22 +12,22 @@
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
 void __cdecl
-AD_Init(_func___cdecl_void_AD_MixerServiceCallbackData_ptr *param_1,
-       _func___cdecl_void_AD_MixerServiceCallbackData_ptr *param_2,
-       _func___cdecl_void_ptr_uint_uint *param_3,_func___cdecl_void_void_ptr *param_4,
-       _func___cdecl_void_ptr_Name__func___cdecl_void_void_ptr_ptr_void_ptr *param_5,
-       _func___cdecl_void_Name *param_6,
-       _func___cdecl_void_char_ptr_char_ptr_AD_LogCategory_char_ptr *param_7,bool param_8,
-       bool param_9)
+AD_Init(_func___cdecl_void_AD_MixerServiceCallbackData_ptr *mixerCallback,
+       _func___cdecl_void_AD_MixerServiceCallbackData_ptr *voiceChatCallback,
+       _func___cdecl_void_ptr_uint_uint *externalMalloc,_func___cdecl_void_void_ptr *externalFree,
+       _func___cdecl_void_ptr_Name__func___cdecl_void_void_ptr_ptr_void_ptr *spawnExternalThread,
+       _func___cdecl_void_Name *cleanupExternalThread,
+       _func___cdecl_void_char_ptr_char_ptr_AD_LogCategory_char_ptr *externalLogging,
+       bool supportSpatialAudio,bool restrictedBGM)
 
 {
   code *pcVar1;
   bool bVar2;
   AD_LogCategory AVar3;
-  AD_MasterBusMixer *pAVar4;
-  AD_Interface *pAVar5;
-  char *pcVar6;
-  char *pcVar7;
+  AD_MasterBusMixer *existingMixer;
+  AD_Interface *existingInterface;
+  char *line;
+  char *string;
   undefined1 auStack_98 [32];
   AD_RT_Options local_78;
   AD_BK_Options local_48;
@@ -39,34 +39,34 @@ AD_Init(_func___cdecl_void_AD_MixerServiceCallbackData_ptr *param_1,
   local_78.projectName = "ad";
   local_48.outputMixBedConfig[2] = Mono;
   local_48.outputMixBedConfig[3] = Mono;
-  local_78.externalLogging = param_7;
-  local_48.supportSpatialAudio = param_8;
+  local_78.externalLogging = externalLogging;
+  local_48.supportSpatialAudio = supportSpatialAudio;
   local_48.interfaceThreadAffinity = All;
   local_48.mixerThreadAffinity = All;
-  local_78.externalSpawnThread = param_5;
-  local_78.externalCleanupThread = param_6;
-  local_78.externalMalloc = param_3;
-  local_78.externalFree = param_4;
+  local_78.externalSpawnThread = spawnExternalThread;
+  local_78.externalCleanupThread = cleanupExternalThread;
+  local_78.externalMalloc = externalMalloc;
+  local_78.externalFree = externalFree;
   AD_RT_Init(&local_78);
-  local_48.restrictedBGM = param_9;
-  pAVar4 = AD_GetStaticMixerInstance();
-  pAVar5 = AD_GetStaticInterfaceInstance();
-  s_adGlobals.iface = AD_BK_Init(&local_48,pAVar5,pAVar4);
+  local_48.restrictedBGM = restrictedBGM;
+  existingMixer = AD_GetStaticMixerInstance();
+  existingInterface = AD_GetStaticInterfaceInstance();
+  s_adGlobals.iface = AD_BK_Init(&local_48,existingInterface,existingMixer);
   if (s_adGlobals.iface == (AD_Interface *)0x0) {
-    pcVar7 = "Could not instantiate interface";
-    pcVar6 = "81";
+    string = "Could not instantiate interface";
+    line = "81";
   }
   else {
-    bVar2 = AD_InterfaceConnect(s_adGlobals.iface,param_1,param_2);
+    bVar2 = AD_InterfaceConnect(s_adGlobals.iface,mixerCallback,voiceChatCallback);
     if (bVar2) {
       return;
     }
     AD_BK_Destroy(s_adGlobals.iface,true,true);
-    pcVar7 = "Could not connect interface";
-    pcVar6 = "87";
+    string = "Could not connect interface";
+    line = "87";
   }
   s_adGlobals.iface = (AD_Interface *)0x0;
-  AD_LogFunc("c:\\workspace\\iw8\\shared\\cpp\\libad\\ad.cpp",pcVar6,Critical,pcVar7);
+  AD_LogFunc("c:\\workspace\\iw8\\shared\\cpp\\libad\\ad.cpp",line,Critical,string);
   AVar3 = AD_GetLogBreakLevel();
   if (Critical < AVar3) {
     return;
@@ -127,12 +127,12 @@ void __cdecl AD_Force_Wakeup(void)
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-uint __cdecl AD_ActivateUser(AD_UserInfo *param_1)
+uint __cdecl AD_ActivateUser(AD_UserInfo *userInfo)
 
 {
   uint uVar1;
   
-  uVar1 = AD_InterfaceActivateUser(s_adGlobals.iface,param_1);
+  uVar1 = AD_InterfaceActivateUser(s_adGlobals.iface,userInfo);
   return uVar1;
 }
 
@@ -145,10 +145,10 @@ uint __cdecl AD_ActivateUser(AD_UserInfo *param_1)
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-void __cdecl AD_DeactivateUser(AD_UserInfo *param_1)
+void __cdecl AD_DeactivateUser(AD_UserInfo *userInfo)
 
 {
-  AD_InterfaceDeactivateUser(s_adGlobals.iface,param_1);
+  AD_InterfaceDeactivateUser(s_adGlobals.iface,userInfo);
   return;
 }
 
@@ -162,12 +162,12 @@ void __cdecl AD_DeactivateUser(AD_UserInfo *param_1)
 /* WARNING: Enum "AD_MixBed": Some values do not have unique names */
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 
-bool __cdecl AD_GetDeviceConfig(AD_DeviceConfig *param_1,AD_OutputEndpoints param_2)
+bool __cdecl AD_GetDeviceConfig(AD_DeviceConfig *destDevInfo,AD_OutputEndpoints endpoint)
 
 {
   bool bVar1;
   
-  bVar1 = AD_GetDeviceConfig(s_adGlobals.iface,param_1,param_2);
+  bVar1 = AD_GetDeviceConfig(s_adGlobals.iface,destDevInfo,endpoint);
   return bVar1;
 }
 
@@ -181,12 +181,12 @@ bool __cdecl AD_GetDeviceConfig(AD_DeviceConfig *param_1,AD_OutputEndpoints para
 /* WARNING: Enum "AD_MixBed": Some values do not have unique names */
 /* WARNING: Enum "AD_OutputEndpoints": Some values do not have unique names */
 
-bool __cdecl AD_GetDeviceConfig(AD_DeviceConfig *param_1,AD_InputEndpoints param_2)
+bool __cdecl AD_GetDeviceConfig(AD_DeviceConfig *destDevInfo,AD_InputEndpoints endpoint)
 
 {
   bool bVar1;
   
-  bVar1 = AD_GetDeviceConfig(s_adGlobals.iface,param_1,param_2);
+  bVar1 = AD_GetDeviceConfig(s_adGlobals.iface,destDevInfo,endpoint);
   return bVar1;
 }
 
@@ -199,12 +199,12 @@ bool __cdecl AD_GetDeviceConfig(AD_DeviceConfig *param_1,AD_InputEndpoints param
 /* WARNING: Enum "AD_InputEndpoints": Some values do not have unique names */
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-bool __cdecl AD_SetDeviceConfig(AD_DeviceConfigRequest *param_1,AD_OutputEndpoints param_2)
+bool __cdecl AD_SetDeviceConfig(AD_DeviceConfigRequest *configRequest,AD_OutputEndpoints endpoint)
 
 {
   bool bVar1;
   
-  bVar1 = AD_SetDeviceConfig(s_adGlobals.iface,param_1,param_2);
+  bVar1 = AD_SetDeviceConfig(s_adGlobals.iface,configRequest,endpoint);
   return bVar1;
 }
 
@@ -217,12 +217,12 @@ bool __cdecl AD_SetDeviceConfig(AD_DeviceConfigRequest *param_1,AD_OutputEndpoin
 /* WARNING: Enum "AD_OutputEndpoints": Some values do not have unique names */
 /* WARNING: Enum "AD_EndpointFormat": Some values do not have unique names */
 
-bool __cdecl AD_SetDeviceConfig(AD_DeviceConfigRequest *param_1,AD_InputEndpoints param_2)
+bool __cdecl AD_SetDeviceConfig(AD_DeviceConfigRequest *configRequest,AD_InputEndpoints endpoint)
 
 {
   bool bVar1;
   
-  bVar1 = AD_SetDeviceConfig(s_adGlobals.iface,param_1,param_2);
+  bVar1 = AD_SetDeviceConfig(s_adGlobals.iface,configRequest,endpoint);
   return bVar1;
 }
 

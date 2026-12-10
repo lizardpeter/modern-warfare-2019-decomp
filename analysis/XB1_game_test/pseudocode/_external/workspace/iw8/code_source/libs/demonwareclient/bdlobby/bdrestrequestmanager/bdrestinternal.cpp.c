@@ -44,12 +44,12 @@ bdRESTLSGRequestMessage::bdRESTLSGRequestMessage(bdRESTLSGRequestMessage *this)
 
 bool __thiscall
 bdRESTLSGRequestMessage::serialize
-          (bdRESTLSGRequestMessage *this,bdReference<bdByteBuffer> param_1,uint *param_2)
+          (bdRESTLSGRequestMessage *this,bdReference<bdByteBuffer> buffer,uint *retryTokenOffset)
 
 {
   int *piVar1;
   int iVar2;
-  char *_Buf;
+  char *value;
   undefined8 *puVar3;
   bool bVar4;
   bool bVar5;
@@ -72,7 +72,7 @@ bdRESTLSGRequestMessage::serialize
   
   local_138 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_188;
-  local_148 = (param_1.m_ptr)->_padding_;
+  local_148 = (buffer.m_ptr)->_padding_;
   if (local_148 != 0) {
     LOCK();
     *(int *)(local_148 + 8) = *(int *)(local_148 + 8) + 1;
@@ -80,7 +80,7 @@ bdRESTLSGRequestMessage::serialize
   }
   bVar6 = false;
   bVar5 = false;
-  local_130 = param_1.m_ptr;
+  local_130 = buffer.m_ptr;
   bdStructBufferSerializer::bdStructBufferSerializer
             (&local_128,(bdByteBuffer *)&local_148,
              (*(int *)(local_148 + 0x18) - *(int *)(local_148 + 0x28)) + *(int *)(local_148 + 0x10),
@@ -101,8 +101,8 @@ bdRESTLSGRequestMessage::serialize
   else {
     bVar4 = false;
   }
-  uVar7 = bdByteBuffer::getDataSize((bdByteBuffer *)(param_1.m_ptr)->_padding_);
-  *param_2 = uVar7 - 0x100;
+  uVar7 = bdByteBuffer::getDataSize((bdByteBuffer *)(buffer.m_ptr)->_padding_);
+  *retryTokenOffset = uVar7 - 0x100;
   puVar13 = this->m_params->m_restResourceName;
   pvVar8 = memchr(puVar13,0,0x40);
   uVar7 = 0x40;
@@ -188,14 +188,14 @@ LAB_1436fa09f:
       pbVar10 = bdRESTHeaders::end(this->m_headers);
     } while (pbVar9 != pbVar10);
   }
-  _Buf = this->m_serviceName;
-  pvVar8 = memchr(_Buf,0,0x40);
+  value = this->m_serviceName;
+  pvVar8 = memchr(value,0,0x40);
   uVar7 = 0x40;
   if (pvVar8 != (void *)0x0) {
-    uVar7 = (int)pvVar8 - (int)_Buf;
+    uVar7 = (int)pvVar8 - (int)value;
   }
-  if ((bVar4) && (bVar5 = bdStructBufferSerializer::writeString(&local_128,0x65,_Buf,uVar7), bVar5))
-  {
+  if ((bVar4) && (bVar5 = bdStructBufferSerializer::writeString(&local_128,0x65,value,uVar7), bVar5)
+     ) {
     bVar5 = true;
     uVar12 = 0;
     uVar7 = (this->m_accepts).m_size;
@@ -239,18 +239,18 @@ LAB_1436fa19f:
     }
   }
   bdStructBufferSerializer::~bdStructBufferSerializer(&local_128);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar5;
@@ -294,8 +294,8 @@ bdReference<bdRESTLegacyTask>::~bdReference<bdRESTLegacyTask>(bdReference<bdREST
 
 bool __thiscall
 bdStructBufferSerializer::writeUnsignedFixedSizeArray<enum_bdREST::bdMimeType,3>
-          (bdStructBufferSerializer *this,uint param_1,
-          bdStructFixedSizeArray<bdREST::bdMimeType,3> *param_2)
+          (bdStructBufferSerializer *this,uint tag,
+          bdStructFixedSizeArray<bdREST::bdMimeType,3> *values)
 
 {
   bool bVar1;
@@ -303,7 +303,7 @@ bdStructBufferSerializer::writeUnsignedFixedSizeArray<enum_bdREST::bdMimeType,3>
   ulonglong uVar3;
   uint uVar4;
   
-  uVar4 = param_2->m_size;
+  uVar4 = values->m_size;
   uVar3 = 0;
   bVar1 = true;
   if (uVar4 != 0) {
@@ -317,11 +317,11 @@ LAB_1436f828f:
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                        ,"bdStructFixedSizeArray<enum bdREST::bdMimeType,3>::operator []",0x54,
                        "i is out of range");
-        bVar1 = writeUInt64(this,param_1,(longlong)(int)param_2->m_elements[uVar3]);
+        bVar1 = writeUInt64(this,tag,(longlong)(int)values->m_elements[uVar3]);
         if (!bVar1) goto LAB_1436f828f;
         bVar1 = true;
       }
-      uVar4 = param_2->m_size;
+      uVar4 = values->m_size;
       uVar2 = (uint)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
     } while (uVar2 < uVar4);
@@ -332,10 +332,10 @@ LAB_1436f828f:
 
 // 1436F8C20  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdrestresponsemessage.h:87)
 
-void __cdecl bdRESTResponseMessage::operator_delete(void *param_1)
+void __cdecl bdRESTResponseMessage::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -498,7 +498,7 @@ void __thiscall bdRESTLSGRequestMessage::dumpToLog(bdRESTLSGRequestMessage *this
   bdRESTHeaderField *pbVar1;
   bdRESTHeaderField *pbVar2;
   uint uVar3;
-  bool bVar4;
+  bool expr;
   
   bdRESTInternal::methodEnumToString(this->m_method);
   bdLogMessage(BD_LOG_INFO,"info/","bdREST",
@@ -516,9 +516,9 @@ void __thiscall bdRESTLSGRequestMessage::dumpToLog(bdRESTLSGRequestMessage *this
                ,"bdRESTLSGRequestMessage::dumpToLog",200,"defaultAcceptType:   %s");
   uVar3 = 0;
   if ((this->m_accepts).m_size != 0) {
-    bVar4 = (this->m_accepts).m_size != 0;
+    expr = (this->m_accepts).m_size != 0;
     do {
-      bdHandleAssert(bVar4,"i < m_size",
+      bdHandleAssert(expr,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,"bdStructFixedSizeArray<enum bdREST::bdMimeType,3>::operator []",0x54,
                      "i is out of range");
@@ -527,7 +527,7 @@ void __thiscall bdRESTLSGRequestMessage::dumpToLog(bdRESTLSGRequestMessage *this
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestinternal.cpp"
                    ,"bdRESTLSGRequestMessage::dumpToLog",0xcc,"accepts[%d]:          %s");
       uVar3 = uVar3 + 1;
-      bVar4 = true;
+      expr = true;
     } while (uVar3 < (this->m_accepts).m_size);
   }
   bdRESTInternal::mimeTypeEnumToString(this->m_contentType);
@@ -551,10 +551,10 @@ void __thiscall bdRESTLSGRequestMessage::dumpToLog(bdRESTLSGRequestMessage *this
 
 // 1436F8C00  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdrestrequestmanager/bdrestresponse.h:205)
 
-void __cdecl bdRESTLegacyTask::operator_delete(void *param_1)
+void __cdecl bdRESTLegacyTask::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -566,9 +566,9 @@ void __cdecl bdRESTLegacyTask::operator_delete(void *param_1)
 
 bdRESTLSGRequest * __thiscall
 bdRESTLSGRequest::bdRESTLSGRequest
-          (bdRESTLSGRequest *this,bdMethod param_1,char *param_2,bdRESTURI *param_3,
-          bdRESTHeaders *param_4,void *param_5,uint param_6,bdRESTLSGRequestParamsMessage *param_7,
-          bdRESTConfig *param_8)
+          (bdRESTLSGRequest *this,bdMethod method,char *serviceName,bdRESTURI *uri,
+          bdRESTHeaders *headers,void *body,uint bodySize,
+          bdRESTLSGRequestParamsMessage *requestParams,bdRESTConfig *config)
 
 {
   uint *puVar1;
@@ -577,26 +577,26 @@ bdRESTLSGRequest::bdRESTLSGRequest
   bdMimeType bVar4;
   uint uVar5;
   char *pcVar6;
-  uint uVar7;
-  bool bVar8;
+  uint index;
+  bool bVar7;
   
-  uVar7 = 0;
+  index = 0;
   (this->m_http1req).m_defaultAcceptType = BD_MIME_INVALID;
   (this->m_http1req).m_serviceName = (char *)0x0;
   (this->m_http1req).m_target = (char *)0x0;
   *(undefined8 *)&(this->m_http1req).m_accepts.m_size = 0;
   (this->m_http1req).m_headers = (bdRESTHeaders *)0x0;
-  this->m_body = param_5;
-  this->m_bodySize = param_6;
+  this->m_body = body;
+  this->m_bodySize = bodySize;
   this->m_isValid = false;
-  (this->m_http1req).m_method = param_1;
-  (this->m_http1req).m_params = param_7;
-  bVar4 = bdRESTHeaders::getErrorAcceptType(param_4);
+  (this->m_http1req).m_method = method;
+  (this->m_http1req).m_params = requestParams;
+  bVar4 = bdRESTHeaders::getErrorAcceptType(headers);
   (this->m_http1req).m_defaultAcceptType = bVar4;
-  uVar5 = bdRESTHeaders::getAcceptTypesCount(param_4);
+  uVar5 = bdRESTHeaders::getAcceptTypesCount(headers);
   if (uVar5 != 0) {
     do {
-      bVar4 = bdRESTHeaders::getAcceptType(param_4,uVar7);
+      bVar4 = bdRESTHeaders::getAcceptType(headers,index);
       bdHandleAssert((this->m_http1req).m_accepts.m_size < 3,"canPushBack()",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,"bdStructFixedSizeArray<enum bdREST::bdMimeType,3>::pushBack",0x40,
@@ -607,46 +607,46 @@ bdRESTLSGRequest::bdRESTLSGRequest
         puVar1 = &(this->m_http1req).m_accepts.m_size;
         *puVar1 = *puVar1 + 1;
       }
-      uVar7 = uVar7 + 1;
-      uVar5 = bdRESTHeaders::getAcceptTypesCount(param_4);
-    } while (uVar7 < uVar5);
+      index = index + 1;
+      uVar5 = bdRESTHeaders::getAcceptTypesCount(headers);
+    } while (index < uVar5);
   }
-  bVar4 = bdRESTHeaders::getContentType(param_4);
+  bVar4 = bdRESTHeaders::getContentType(headers);
   (this->m_http1req).m_contentType = bVar4;
-  (this->m_http1req).m_headers = param_4;
-  (this->m_http1req).m_serviceName = param_2;
-  if (param_7 == (bdRESTLSGRequestParamsMessage *)0x0) {
+  (this->m_http1req).m_headers = headers;
+  (this->m_http1req).m_serviceName = serviceName;
+  if (requestParams == (bdRESTLSGRequestParamsMessage *)0x0) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdREST",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestinternal.cpp"
                  ,"bdRESTLSGRequest::bdRESTLSGRequest",0xf5,
                  "request\'s params is NULL. This must be set a valid pointer.");
   }
-  bVar2 = bdRESTHeaders::isOK(param_4);
+  bVar2 = bdRESTHeaders::isOK(headers);
   if (!bVar2) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdREST",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestinternal.cpp"
                  ,"bdRESTLSGRequest::bdRESTLSGRequest",0xfb,"Headers are invalid");
   }
-  bVar3 = bdRESTURI::isOK(param_3);
+  bVar3 = bdRESTURI::isOK(uri);
   if (!bVar3) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdREST",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestinternal.cpp"
                  ,"bdRESTLSGRequest::bdRESTLSGRequest",0x105,"URI is invalid");
   }
   else {
-    pcVar6 = bdRESTURI::getURIString(param_3);
+    pcVar6 = bdRESTURI::getURIString(uri);
     (this->m_http1req).m_target = pcVar6;
   }
   uVar5 = this->m_bodySize;
-  bVar8 = uVar5 < 0xffff;
-  if (!bVar8) {
+  bVar7 = uVar5 < 0xffff;
+  if (!bVar7) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdREST",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestinternal.cpp"
                  ,"bdRESTLSGRequest::bdRESTLSGRequest",0x10b,
                  "Invalid body length [%d]. expected: 0 < m_bodySize < %d");
     uVar5 = this->m_bodySize;
   }
-  bVar8 = bVar8 && (bVar3 && (bVar2 && param_7 != (bdRESTLSGRequestParamsMessage *)0x0));
+  bVar7 = bVar7 && (bVar3 && (bVar2 && requestParams != (bdRESTLSGRequestParamsMessage *)0x0));
   if (uVar5 == 0) {
 LAB_1436f86d1:
     if (this->m_body != (void *)0x0) goto LAB_1436f86d7;
@@ -656,7 +656,7 @@ LAB_1436f86d1:
       bdLogMessage(BD_LOG_ERROR,"err/","bdREST",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestinternal.cpp"
                    ,"bdRESTLSGRequest::bdRESTLSGRequest",0x111,"m_bodySize > 0 but m_body is NULL");
-      bVar8 = false;
+      bVar7 = false;
       goto LAB_1436f86d1;
     }
 LAB_1436f86d7:
@@ -666,7 +666,7 @@ LAB_1436f86d7:
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestinternal.cpp"
                    ,"bdRESTLSGRequest::bdRESTLSGRequest",0x117,
                    "If body exists then content type must be valid but got: [%d]");
-      bVar8 = false;
+      bVar7 = false;
     }
     if (this->m_body != (void *)0x0) goto LAB_1436f8771;
   }
@@ -675,11 +675,11 @@ LAB_1436f86d7:
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestinternal.cpp"
                  ,"bdRESTLSGRequest::bdRESTLSGRequest",0x11d,
                  "If body is NULL then the content type must be BD_MIME_INVALID but got: [%d]");
-    bVar8 = false;
+    bVar7 = false;
   }
 LAB_1436f8771:
   bVar2 = bdRESTLSGRequestMessage::validate(&this->m_http1req);
-  if ((bVar8) && (bVar2)) {
+  if ((bVar7) && (bVar2)) {
     bVar2 = true;
   }
   else {
@@ -709,7 +709,7 @@ LAB_1436f8771:
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
 bool __thiscall
-bdRESTLSGRequest::serialize(bdRESTLSGRequest *this,bdTaskParams *param_1,uint *param_2)
+bdRESTLSGRequest::serialize(bdRESTLSGRequest *this,bdTaskParams *params,uint *retryTokenOffset)
 
 {
   int *piVar1;
@@ -774,30 +774,30 @@ bdRESTLSGRequest::serialize(bdRESTLSGRequest *this,bdTaskParams *param_1,uint *p
   }
   bVar5 = false;
 LAB_1436f9ac4:
-  cVar6 = (**(code **)(param_1->_padding_ + 8))(param_1,4,1);
+  cVar6 = (**(code **)(params->_padding_ + 8))(params,4,1);
   if (cVar6 != '\0') {
-    if ((char)param_1->_padding_ != '\0') {
-      piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+    if ((char)params->_padding_ != '\0') {
+      piVar1 = (int *)((longlong)&params->_padding_ + 4);
       *piVar1 = *piVar1 + -1;
     }
-    if (((char)param_1->_padding_ == '\0') ||
-       (bVar7 = bdByteBuffer::writeUInt32((bdByteBuffer *)param_1->_padding_,1), !bVar7)) {
+    if (((char)params->_padding_ == '\0') ||
+       (bVar7 = bdByteBuffer::writeUInt32((bdByteBuffer *)params->_padding_,1), !bVar7)) {
       uVar8 = 0;
     }
     else {
       uVar8 = 1;
     }
-    *(undefined1 *)&param_1->_padding_ = uVar8;
+    *(undefined1 *)&params->_padding_ = uVar8;
   }
   uVar9 = bdByteBuffer::getDataSize(this_01);
-  bdBufferParams::addBlob((bdBufferParams *)param_1,this_01->m_data,uVar9);
-  if ((char)param_1->_padding_ == '\0') {
+  bdBufferParams::addBlob((bdBufferParams *)params,this_01->m_data,uVar9);
+  if ((char)params->_padding_ == '\0') {
     bdLogMessage(BD_LOG_ERROR,"err/","bdLobbyCommon/bdTaskParams",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdtaskparams.inl"
                  ,"bdTaskParams::getTaskBuffer",0x13,
                  "Failed to serialize one or more task parameters.");
   }
-  this_00 = (param_1->m_taskBuffer).m_ptr;
+  this_00 = (params->m_taskBuffer).m_ptr;
   if (this_00 != (bdTaskByteBuffer *)0x0) {
     LOCK();
     *(int *)&this_00->_padding_ = (int)this_00->_padding_ + 1;
@@ -807,7 +807,7 @@ LAB_1436f9ac4:
   uVar9 = bdByteBuffer::getDataSize(this_01);
   iVar11 = (int)local_res8 - uVar9;
   uVar9 = bdByteBuffer::getDataSize((bdByteBuffer *)this_00);
-  *param_2 = uVar9 + iVar11;
+  *retryTokenOffset = uVar9 + iVar11;
   if (this_00 != (bdTaskByteBuffer *)0x0) {
     LOCK();
     plVar2 = &this_00->_padding_;
@@ -819,33 +819,33 @@ LAB_1436f9ac4:
     }
   }
   pvVar3 = this->m_body;
-  cVar6 = (**(code **)(param_1->_padding_ + 8))(param_1,1,1);
+  cVar6 = (**(code **)(params->_padding_ + 8))(params,1,1);
   if (cVar6 != '\0') {
-    if ((char)param_1->_padding_ != '\0') {
-      piVar1 = (int *)((longlong)&param_1->_padding_ + 4);
+    if ((char)params->_padding_ != '\0') {
+      piVar1 = (int *)((longlong)&params->_padding_ + 4);
       *piVar1 = *piVar1 + -1;
     }
-    if (((char)param_1->_padding_ == '\0') ||
-       (bVar7 = bdByteBuffer::writeBool((bdByteBuffer *)param_1->_padding_,pvVar3 != (void *)0x0),
+    if (((char)params->_padding_ == '\0') ||
+       (bVar7 = bdByteBuffer::writeBool((bdByteBuffer *)params->_padding_,pvVar3 != (void *)0x0),
        !bVar7)) {
       uVar8 = 0;
     }
     else {
       uVar8 = 1;
     }
-    *(undefined1 *)&param_1->_padding_ = uVar8;
+    *(undefined1 *)&params->_padding_ = uVar8;
   }
-  bdBufferParams::addBlob((bdBufferParams *)param_1,this->m_body,this->m_bodySize);
+  bdBufferParams::addBlob((bdBufferParams *)params,this->m_body,this->m_bodySize);
   if ((bVar5) &&
-     ((((piVar1 = (int *)((longlong)&param_1->_padding_ + 4), (char)param_1->_padding_ == '\0' &&
+     ((((piVar1 = (int *)((longlong)&params->_padding_ + 4), (char)params->_padding_ == '\0' &&
         (*piVar1 == 0)) ||
        ((bdLogMessage(BD_LOG_WARNING,"warn/","bdLobbyCommon/bdBufferParams",
                       "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdbufferparams.inl"
                       ,"bdBufferParams::serializedOk",0xec,
                       "Did you forget to call arrayEnd() at the correct time (remaining = %u)?"),
-        (char)param_1->_padding_ == '\0' && (*piVar1 == 0)))) &&
-      ((((char)param_1->_padding_ != '\0' && (param_1->_padding_ != 0)) &&
-       (*(longlong *)(param_1->_padding_ + 0x18) != 0)))))) {
+        (char)params->_padding_ == '\0' && (*piVar1 == 0)))) &&
+      ((((char)params->_padding_ != '\0' && (params->_padding_ != 0)) &&
+       (*(longlong *)(params->_padding_ + 0x18) != 0)))))) {
     bVar5 = true;
   }
   else {
@@ -937,7 +937,7 @@ bdRESTInternalResponse::bdRESTInternalResponse(bdRESTInternalResponse *this)
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
 bool __thiscall
-bdRESTInternalResponse::deserialize(bdRESTInternalResponse *this,bdReference<bdByteBuffer> param_1)
+bdRESTInternalResponse::deserialize(bdRESTInternalResponse *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -956,7 +956,7 @@ bdRESTInternalResponse::deserialize(bdRESTInternalResponse *this,bdReference<bdB
   unique_ptr<bdRESTResponseMessage,std::default_delete<bdRESTResponseMessage>_> local_res18;
   
   this->m_state = BD_FINISHED;
-  local_res10 = param_1.m_ptr;
+  local_res10 = buffer.m_ptr;
   local_res8 = bdMemory::allocate(0x3d18);
   if (local_res8 == (bdRESTResponseMessage *)0x0) {
     this_00 = (unique_ptr<bdRESTResponseMessage,std::default_delete<bdRESTResponseMessage>_>)0x0;
@@ -965,7 +965,7 @@ bdRESTInternalResponse::deserialize(bdRESTInternalResponse *this,bdReference<bdB
     this_00 = (unique_ptr<bdRESTResponseMessage,std::default_delete<bdRESTResponseMessage>_>)
               bdRESTResponseMessage::bdRESTResponseMessage(local_res8);
   }
-  local_res8 = (bdRESTResponseMessage *)(param_1.m_ptr)->_padding_;
+  local_res8 = (bdRESTResponseMessage *)(buffer.m_ptr)->_padding_;
   if (local_res8 != (bdRESTResponseMessage *)0x0) {
     LOCK();
     *(int *)((longlong)local_res8 + 8) = *(int *)((longlong)local_res8 + 8) + 1;
@@ -1056,18 +1056,18 @@ bdRESTInternalResponse::deserialize(bdRESTInternalResponse *this,bdReference<bdB
   }
   std::unique_ptr<bdRESTResponseMessage,std::default_delete<bdRESTResponseMessage>_>::
   ~unique_ptr<bdRESTResponseMessage,std::default_delete<bdRESTResponseMessage>_>(&local_res18);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar9 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar9 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar9 != (undefined8 *)0x0) {
         (**(code **)*puVar9)(puVar9,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -1080,19 +1080,18 @@ bdRESTInternalResponse::deserialize(bdRESTInternalResponse *this,bdReference<bdB
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
 void __thiscall
-bdRESTInternalResponse::doResultHandling
-          (bdRESTInternalResponse *this,bdRESTResponseMessage *param_1)
+bdRESTInternalResponse::doResultHandling(bdRESTInternalResponse *this,bdRESTResponseMessage *msg)
 
 {
   bdRESTLegacyTask *pbVar1;
   bool bVar2;
-  bdHTTPStatus bVar3;
-  int iVar4;
-  bdRESTErrorMap *pbVar5;
-  bdRESTResponse *pbVar6;
-  ulong64 uVar7;
-  undefined4 uVar8;
-  bdStatus bVar9;
+  bdHTTPStatus status;
+  int iVar3;
+  bdRESTErrorMap *pbVar4;
+  bdRESTResponse *pbVar5;
+  ulong64 uVar6;
+  undefined4 uVar7;
+  bdStatus bVar8;
   undefined4 local_res8 [2];
   char *local_res18;
   char *local_res20;
@@ -1101,30 +1100,30 @@ bdRESTInternalResponse::doResultHandling
   bdRESTErrorMap local_48;
   bdRESTErrorMap local_38;
   
-  bVar3 = bdRESTResponseMessage::getHTTPStatusCode(param_1);
-  bVar2 = bdREST::isStatusSuccess(bVar3);
-  pbVar6 = this->m_result;
+  status = bdRESTResponseMessage::getHTTPStatusCode(msg);
+  bVar2 = bdREST::isStatusSuccess(status);
+  pbVar5 = this->m_result;
   if (bVar2) {
-    if (pbVar6 == (bdRESTResponse *)0x0) {
-      iVar4 = 2;
+    if (pbVar5 == (bdRESTResponse *)0x0) {
+      iVar3 = 2;
     }
     else {
-      iVar4 = (**(code **)(pbVar6->_padding_ + 8))(pbVar6,param_1);
-      if (iVar4 == 0) {
-        bVar9 = BD_FINISHED_FAIL;
+      iVar3 = (**(code **)(pbVar5->_padding_ + 8))(pbVar5,msg);
+      if (iVar3 == 0) {
+        bVar8 = BD_FINISHED_FAIL;
         *(undefined4 *)&((this->m_legacyTask).m_ptr)->field_0x1c = 3;
         *(undefined4 *)&((this->m_legacyTask).m_ptr)->field_0x50 = 4;
         goto LAB_1436f9373;
       }
     }
     pbVar1 = (this->m_legacyTask).m_ptr;
-    if (iVar4 - 1U < 2) {
-      bVar9 = BD_FINISHED_OK;
+    if (iVar3 - 1U < 2) {
+      bVar8 = BD_FINISHED_OK;
       *(undefined4 *)&pbVar1->field_0x1c = 2;
       *(undefined4 *)&((this->m_legacyTask).m_ptr)->field_0x50 = 0;
     }
     else {
-      bVar9 = BD_FINISHED_FAIL;
+      bVar8 = BD_FINISHED_FAIL;
       *(undefined4 *)&pbVar1->field_0x1c = 3;
       *(undefined4 *)&((this->m_legacyTask).m_ptr)->field_0x50 = 4;
       bdHandleAssert(false,"false",
@@ -1133,65 +1132,65 @@ bdRESTInternalResponse::doResultHandling
     }
     goto LAB_1436f9373;
   }
-  if (pbVar6 == (bdRESTResponse *)0x0) {
-    iVar4 = 2;
+  if (pbVar5 == (bdRESTResponse *)0x0) {
+    iVar3 = 2;
   }
   else {
-    iVar4 = (**(code **)(pbVar6->_padding_ + 0x10))(pbVar6,param_1);
+    iVar3 = (**(code **)(pbVar5->_padding_ + 0x10))(pbVar5,msg);
   }
-  if (iVar4 == 0) {
-    bVar9 = BD_FINISHED_FAIL;
+  if (iVar3 == 0) {
+    bVar8 = BD_FINISHED_FAIL;
     *(undefined4 *)&((this->m_legacyTask).m_ptr)->field_0x1c = 3;
     *(undefined4 *)&((this->m_legacyTask).m_ptr)->field_0x50 = 4;
     goto LAB_1436f9373;
   }
-  if (iVar4 == 1) {
-    bVar9 = BD_FINISHED_OK;
+  if (iVar3 == 1) {
+    bVar8 = BD_FINISHED_OK;
     *(undefined4 *)&((this->m_legacyTask).m_ptr)->field_0x1c = 2;
     *(undefined4 *)&((this->m_legacyTask).m_ptr)->field_0x50 = 0;
     goto LAB_1436f9373;
   }
-  if (iVar4 == 2) {
+  if (iVar3 == 2) {
     local_res18 = (char *)0x0;
-    bVar2 = bdRESTResponseMessage::getErrorName(param_1,&local_res18);
+    bVar2 = bdRESTResponseMessage::getErrorName(msg,&local_res18);
     if (bVar2) {
-      iVar4 = strcmp(local_res18,"Error:ClientError:RequestTimeout");
-      uVar8 = 4;
-      if (iVar4 != 0) goto LAB_1436f9196;
+      iVar3 = strcmp(local_res18,"Error:ClientError:RequestTimeout");
+      uVar7 = 4;
+      if (iVar3 != 0) goto LAB_1436f9196;
     }
     else {
 LAB_1436f9196:
-      uVar8 = 3;
+      uVar7 = 3;
     }
     local_res8[0] = 4;
-    *(undefined4 *)&((this->m_legacyTask).m_ptr)->field_0x1c = uVar8;
-    bVar2 = bdRESTResponseMessage::getErrorName(param_1,&local_res20);
+    *(undefined4 *)&((this->m_legacyTask).m_ptr)->field_0x1c = uVar7;
+    bVar2 = bdRESTResponseMessage::getErrorName(msg,&local_res20);
     if (bVar2) {
-      pbVar6 = this->m_result;
-      if (pbVar6 == (bdRESTResponse *)0x0) {
-        pbVar5 = bdRESTErrorMap::bdRESTErrorMap(&local_68,(bdEntry *)0x0,0);
+      pbVar5 = this->m_result;
+      if (pbVar5 == (bdRESTResponse *)0x0) {
+        pbVar4 = bdRESTErrorMap::bdRESTErrorMap(&local_68,(bdEntry *)0x0,0);
       }
       else {
-        pbVar5 = (bdRESTErrorMap *)(**(code **)(pbVar6->_padding_ + 0x18))(pbVar6,local_58);
+        pbVar4 = (bdRESTErrorMap *)(**(code **)(pbVar5->_padding_ + 0x18))(pbVar5,local_58);
       }
-      local_48.m_entries = pbVar5->m_entries;
-      local_48.m_length = pbVar5->m_length;
-      local_48._12_4_ = *(undefined4 *)&pbVar5->field_0xc;
+      local_48.m_entries = pbVar4->m_entries;
+      local_48.m_length = pbVar4->m_length;
+      local_48._12_4_ = *(undefined4 *)&pbVar4->field_0xc;
       bdRESTErrorMap::bdRESTErrorMap(&local_38,bdRESTInternal::BD_REST_STANDARD_ERRORS,0x17);
       bdRESTErrorMap::errorNameToCode(&local_48,2,local_res20,local_res8);
     }
     *(uint *)&((this->m_legacyTask).m_ptr)->field_0x50 = local_res8[0];
   }
   else {
-    bVar9 = BD_FINISHED_FAIL;
+    bVar8 = BD_FINISHED_FAIL;
     *(undefined4 *)&((this->m_legacyTask).m_ptr)->field_0x1c = 3;
     *(undefined4 *)&((this->m_legacyTask).m_ptr)->field_0x50 = 4;
     bdHandleAssert(false,"false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestinternal.cpp"
                    ,"bdRESTInternalResponse::doResultHandling",0x1cd,"bad handled result");
-    if (iVar4 != 2) goto LAB_1436f9373;
+    if (iVar3 != 2) goto LAB_1436f9373;
   }
-  bVar2 = bdRESTResponseMessage::getErrorName(param_1,(char **)local_res8);
+  bVar2 = bdRESTResponseMessage::getErrorName(msg,(char **)local_res8);
   if (bVar2) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdREST",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestinternal.cpp"
@@ -1203,36 +1202,36 @@ LAB_1436f9196:
                  ,"bdRESTInternalResponse::doResultHandling",0x1dd,"No error name found in response"
                 );
   }
-  bVar2 = bdRESTResponseMessage::getErrorMessage(param_1,&local_res18);
+  bVar2 = bdRESTResponseMessage::getErrorMessage(msg,&local_res18);
   if (bVar2) {
     bdLogMessage(BD_LOG_ERROR,"err/","bdREST",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestinternal.cpp"
                  ,"bdRESTInternalResponse::doResultHandling",0x1e2,"error message: %s");
-    bVar9 = BD_FINISHED_FAIL;
+    bVar8 = BD_FINISHED_FAIL;
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdREST",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestinternal.cpp"
                  ,"bdRESTInternalResponse::doResultHandling",0x1e6,
                  "No error message found in response");
-    bVar9 = BD_FINISHED_FAIL;
+    bVar8 = BD_FINISHED_FAIL;
   }
 LAB_1436f9373:
   bdHandleAssert(true,"restResultStatus != bdRESTResponse::BD_INVALID",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdrestrequestmanager\\bdrestinternal.cpp"
                  ,"bdRESTInternalResponse::doResultHandling",0x1eb,
                  "response\'s rest status cannot be BD_INVALID. Ensure all cases are covered.");
-  pbVar6 = (bdRESTResponse *)0x0;
+  pbVar5 = (bdRESTResponse *)0x0;
   if (this->m_result != (bdRESTResponse *)0x0) {
-    this->m_result->m_bdrest_status = bVar9;
-    pbVar6 = this->m_result;
+    this->m_result->m_bdrest_status = bVar8;
+    pbVar5 = this->m_result;
   }
-  if ((pbVar6 != (bdRESTResponse *)0x0) && (pbVar6->m_bdrest_handlerSetErrorCode != false)) {
+  if ((pbVar5 != (bdRESTResponse *)0x0) && (pbVar5->m_bdrest_handlerSetErrorCode != false)) {
     *(bdLobbyErrorCode *)&((this->m_legacyTask).m_ptr)->field_0x50 =
-         pbVar6->m_bdrest_handlerErrorCode;
+         pbVar5->m_bdrest_handlerErrorCode;
   }
-  uVar7 = bdRESTResponseMessage::getTransactionID(param_1);
-  *(ulong64 *)&((this->m_legacyTask).m_ptr)->field_0x48 = uVar7;
+  uVar6 = bdRESTResponseMessage::getTransactionID(msg);
+  *(ulong64 *)&((this->m_legacyTask).m_ptr)->field_0x48 = uVar6;
   return;
 }
 
@@ -1243,7 +1242,7 @@ LAB_1436f9373:
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
 uint __thiscall
-bdRESTInternalResponse::findErrorCode(bdRESTInternalResponse *this,bdRESTResponseMessage *param_1)
+bdRESTInternalResponse::findErrorCode(bdRESTInternalResponse *this,bdRESTResponseMessage *msg)
 
 {
   bdRESTResponse *pbVar1;
@@ -1257,7 +1256,7 @@ bdRESTInternalResponse::findErrorCode(bdRESTInternalResponse *this,bdRESTRespons
   bdRESTErrorMap local_18;
   
   local_res18[0] = 4;
-  bVar2 = bdRESTResponseMessage::getErrorName(param_1,&local_res20);
+  bVar2 = bdRESTResponseMessage::getErrorName(msg,&local_res20);
   if (bVar2) {
     pbVar1 = this->m_result;
     if (pbVar1 == (bdRESTResponse *)0x0) {
@@ -1283,7 +1282,7 @@ bdRESTInternalResponse::findErrorCode(bdRESTInternalResponse *this,bdRESTRespons
 
 void __thiscall
 bdRESTInternalResponse::finishResponseLocally
-          (bdRESTInternalResponse *this,bdHTTPStatus param_1,char *param_2,char *param_3)
+          (bdRESTInternalResponse *this,bdHTTPStatus statusCode,char *errorName,char *errorMessage)
 
 {
   unique_ptr<bdRESTResponseMessage,std::default_delete<bdRESTResponseMessage>_> this_00;
@@ -1302,7 +1301,8 @@ bdRESTInternalResponse::finishResponseLocally
   }
   local_res8 = this_00;
   bdRESTResponseMessage::initFromLocalStatus
-            ((bdRESTResponseMessage *)this_00,this->m_lobbyService,param_1,param_2,param_3);
+            ((bdRESTResponseMessage *)this_00,this->m_lobbyService,statusCode,errorName,errorMessage
+            );
   doResultHandling(this,(bdRESTResponseMessage *)this_00);
   std::unique_ptr<bdRESTResponseMessage,std::default_delete<bdRESTResponseMessage>_>::
   ~unique_ptr<bdRESTResponseMessage,std::default_delete<bdRESTResponseMessage>_>(&local_res8);
@@ -1329,34 +1329,34 @@ std::unique_ptr<bdRESTResponseMessage,std::default_delete<bdRESTResponseMessage>
           (unique_ptr<bdRESTResponseMessage,std::default_delete<bdRESTResponseMessage>_> *this)
 
 {
-  unique_ptr<bdRESTResponseMessage,std::default_delete<bdRESTResponseMessage>_> uVar1;
-  void *pvVar2;
-  ulonglong uVar3;
+  unique_ptr<bdRESTResponseMessage,std::default_delete<bdRESTResponseMessage>_> p;
+  void *pvVar1;
+  ulonglong uVar2;
   
-  uVar1 = *this;
-  if (uVar1 != (unique_ptr<bdRESTResponseMessage,std::default_delete<bdRESTResponseMessage>_>)0x0) {
-    pvVar2 = memchr((void *)((longlong)uVar1 + 0x3c03),0,0x101);
-    uVar3 = 0x101;
-    if (pvVar2 != (void *)0x0) {
-      uVar3 = (longlong)pvVar2 - ((longlong)uVar1 + 0x3c03);
+  p = *this;
+  if (p != (unique_ptr<bdRESTResponseMessage,std::default_delete<bdRESTResponseMessage>_>)0x0) {
+    pvVar1 = memchr((void *)((longlong)p + 0x3c03),0,0x101);
+    uVar2 = 0x101;
+    if (pvVar1 != (void *)0x0) {
+      uVar2 = (longlong)pvVar1 - ((longlong)p + 0x3c03);
     }
-    bdHandleAssert(uVar3 < 0x101,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
+    bdHandleAssert(uVar2 < 0x101,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
                    ,"bdStructFixedSizeString<256>::~bdStructFixedSizeString",0x1f,
                    "Buffer overrun detected");
-    pvVar2 = memchr((void *)((longlong)uVar1 + 0x3b82),0,0x81);
-    uVar3 = 0x81;
-    if (pvVar2 != (void *)0x0) {
-      uVar3 = (longlong)pvVar2 - ((longlong)uVar1 + 0x3b82);
+    pvVar1 = memchr((void *)((longlong)p + 0x3b82),0,0x81);
+    uVar2 = 0x81;
+    if (pvVar1 != (void *)0x0) {
+      uVar2 = (longlong)pvVar1 - ((longlong)p + 0x3b82);
     }
-    bdHandleAssert(uVar3 < 0x81,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
+    bdHandleAssert(uVar2 < 0x81,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
                    ,"bdStructFixedSizeString<128>::~bdStructFixedSizeString",0x1f,
                    "Buffer overrun detected");
     bdStructBufferSerializable::~bdStructBufferSerializable
-              ((bdStructBufferSerializable *)((longlong)uVar1 + 0x3b80));
-    bdReferencable::~bdReferencable((bdReferencable *)((longlong)uVar1 + 0x3d08));
-    bdMemory::deallocate((void *)uVar1);
+              ((bdStructBufferSerializable *)((longlong)p + 0x3b80));
+    bdReferencable::~bdReferencable((bdReferencable *)((longlong)p + 0x3d08));
+    bdMemory::deallocate((void *)p);
   }
   return;
 }

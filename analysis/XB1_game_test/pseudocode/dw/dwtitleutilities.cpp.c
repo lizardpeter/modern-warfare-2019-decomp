@@ -16,25 +16,25 @@ void __cdecl _dynamic_initializer_for__s_returnedUserInfoList__(void)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl dwGetServerTime(int param_1,overlappedTask *param_2,bdTimeStamp *param_3)
+void __cdecl dwGetServerTime(int controllerIndex,overlappedTask *task,bdTimeStamp *timeStamp)
 
 {
   int *piVar1;
   int iVar2;
-  bdRemoteTask *pbVar3;
-  bool bVar4;
-  DWServicesAccess *pDVar5;
+  bdRemoteTask *p;
+  bool bVar3;
+  DWServicesAccess *pDVar4;
   DWTitleUtilities *this;
-  bdReference<bdRemoteTask> bVar6;
+  bdReference<bdRemoteTask> bVar5;
   undefined8 *local_res20;
   
-  pDVar5 = DWServicesAccess::GetInstance();
-  bVar4 = DWServicesAccess::isReady(pDVar5,param_1);
-  if ((bVar4) && (param_2 != (overlappedTask *)0x0)) {
-    pDVar5 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetTitleUtilities(pDVar5,param_1);
-    bVar6 = DWTitleUtilities::getServerTime(this,(bdTimeStamp *)&local_res20);
-    pbVar3 = (bdRemoteTask *)(bVar6.m_ptr)->_padding_;
+  pDVar4 = DWServicesAccess::GetInstance();
+  bVar3 = DWServicesAccess::isReady(pDVar4,controllerIndex);
+  if ((bVar3) && (task != (overlappedTask *)0x0)) {
+    pDVar4 = DWServicesAccess::GetInstance();
+    this = DWServicesAccess::GetTitleUtilities(pDVar4,controllerIndex);
+    bVar5 = DWTitleUtilities::getServerTime(this,(bdTimeStamp *)&local_res20);
+    p = (bdRemoteTask *)(bVar5.m_ptr)->_padding_;
     if (local_res20 != (undefined8 *)0x0) {
       LOCK();
       piVar1 = (int *)(local_res20 + 1);
@@ -48,11 +48,11 @@ void __cdecl dwGetServerTime(int param_1,overlappedTask *param_2,bdTimeStamp *pa
         local_res20 = (undefined8 *)0x0;
       }
     }
-    if (pbVar3 != (bdRemoteTask *)0x0) {
-      bdReference<bdRemoteTask>::operator=(&(param_2->u).remoteTask,pbVar3);
+    if (p != (bdRemoteTask *)0x0) {
+      bdReference<bdRemoteTask>::operator=(&(task->u).remoteTask,p);
       return;
     }
-    TaskManager_ClearTask(param_2);
+    TaskManager_ClearTask(task);
     dwConnectionErrorHandler(6);
   }
   return;
@@ -79,47 +79,47 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl dwGetServerTimeComplete(int param_1,overlappedTask *param_2)
+taskCompleteResults __cdecl dwGetServerTimeComplete(int controllerIndex,overlappedTask *task)
 
 {
   bool bVar1;
-  bdStatus bVar2;
-  bdLobbyErrorCode bVar3;
-  taskCompleteResults tVar4;
-  DWServicesAccess *pDVar5;
-  DWLobbyService *pDVar6;
+  bdStatus taskStatus;
+  bdLobbyErrorCode code;
+  taskCompleteResults tVar2;
+  DWServicesAccess *pDVar3;
+  DWLobbyService *pDVar4;
   undefined1 auStack_78 [32];
   char local_58 [64];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  pDVar5 = DWServicesAccess::GetInstance();
-  bVar1 = DWServicesAccess::isReady(pDVar5,param_1);
-  if (((bVar1) && (param_2 != (overlappedTask *)0x0)) &&
-     ((param_2->u).remoteTask.m_ptr != (bdRemoteTask *)0x0)) {
-    pDVar5 = DWServicesAccess::GetInstance();
-    pDVar6 = DWServicesAccess::GetDWLobbyService(pDVar5,(uint)param_2->controllerIndex);
-    (**(code **)(pDVar6->_padding_ + 8))(pDVar6);
-    bVar2 = (**(code **)(((param_2->u).remoteTask.m_ptr)->_padding_ + 8))();
-    bVar3 = bdRemoteTask::getErrorCode((param_2->u).remoteTask.m_ptr);
-    if (bVar3 != BD_NO_ERROR) {
-      TaskManager_ClearTask(param_2);
-      if (bVar3 == BD_TOO_MANY_TASKS) {
+  pDVar3 = DWServicesAccess::GetInstance();
+  bVar1 = DWServicesAccess::isReady(pDVar3,controllerIndex);
+  if (((bVar1) && (task != (overlappedTask *)0x0)) &&
+     ((task->u).remoteTask.m_ptr != (bdRemoteTask *)0x0)) {
+    pDVar3 = DWServicesAccess::GetInstance();
+    pDVar4 = DWServicesAccess::GetDWLobbyService(pDVar3,(uint)task->controllerIndex);
+    (**(code **)(pDVar4->_padding_ + 8))(pDVar4);
+    taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+    code = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+    if (code != BD_NO_ERROR) {
+      TaskManager_ClearTask(task);
+      if (code == BD_TOO_MANY_TASKS) {
         OnlineErrorManager::SetLastRecordedErrorCode
                   (&g_onlineMgr.m_errorManager,DEMONWARE_GET_SERVER_TIME_TOO_MANY_TASKS_ERROR,
                    (char *)0x0);
         Live_ThrowError(ERR_DROP,"XBOXLIVE/TOOMANYTASKS");
       }
-      dwLobbyErrorCodeToString(bVar3,local_58,0x40);
+      dwLobbyErrorCodeToString(code,local_58,0x40);
       Com_PrintError(0x19,"DW get server time error %i - \'%s\'\n");
     }
-    tVar4 = dwTaskStatusConvert(bVar2,bVar3);
+    tVar2 = dwTaskStatusConvert(taskStatus,code);
   }
   else {
     Com_Printf(0x19,"Failed to retrieve server time task status\n");
-    tVar4 = TASK_ERROR;
+    tVar2 = TASK_ERROR;
   }
-  return tVar4;
+  return tVar2;
 }
 
 
@@ -129,43 +129,42 @@ taskCompleteResults __cdecl dwGetServerTimeComplete(int param_1,overlappedTask *
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl dwGetTitleUtilitiesComplete(overlappedTask *param_1)
+taskCompleteResults __cdecl dwGetTitleUtilitiesComplete(overlappedTask *task)
 
 {
   bool bVar1;
-  bdStatus bVar2;
-  bdLobbyErrorCode bVar3;
-  taskCompleteResults tVar4;
-  DWServicesAccess *pDVar5;
-  DWLobbyService *pDVar6;
+  bdStatus taskStatus;
+  bdLobbyErrorCode code;
+  taskCompleteResults tVar2;
+  DWServicesAccess *pDVar3;
+  DWLobbyService *pDVar4;
   undefined1 auStack_78 [32];
   char local_58 [64];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_78;
-  if ((param_1 != (overlappedTask *)0x0) && ((param_1->u).remoteTask.m_ptr != (bdRemoteTask *)0x0))
-  {
-    pDVar5 = DWServicesAccess::GetInstance();
-    bVar1 = DWServicesAccess::isReady(pDVar5,(uint)param_1->controllerIndex);
+  if ((task != (overlappedTask *)0x0) && ((task->u).remoteTask.m_ptr != (bdRemoteTask *)0x0)) {
+    pDVar3 = DWServicesAccess::GetInstance();
+    bVar1 = DWServicesAccess::isReady(pDVar3,(uint)task->controllerIndex);
     if (bVar1) {
-      pDVar5 = DWServicesAccess::GetInstance();
-      pDVar6 = DWServicesAccess::GetDWLobbyService(pDVar5,(uint)param_1->controllerIndex);
-      (**(code **)(pDVar6->_padding_ + 8))(pDVar6);
-      bVar2 = (**(code **)(((param_1->u).remoteTask.m_ptr)->_padding_ + 8))();
-      bVar3 = bdRemoteTask::getErrorCode((param_1->u).remoteTask.m_ptr);
-      if (bVar3 != BD_NO_ERROR) {
-        TaskManager_ClearTask(param_1);
-        if (bVar3 == BD_TOO_MANY_TASKS) {
+      pDVar3 = DWServicesAccess::GetInstance();
+      pDVar4 = DWServicesAccess::GetDWLobbyService(pDVar3,(uint)task->controllerIndex);
+      (**(code **)(pDVar4->_padding_ + 8))(pDVar4);
+      taskStatus = (**(code **)(((task->u).remoteTask.m_ptr)->_padding_ + 8))();
+      code = bdRemoteTask::getErrorCode((task->u).remoteTask.m_ptr);
+      if (code != BD_NO_ERROR) {
+        TaskManager_ClearTask(task);
+        if (code == BD_TOO_MANY_TASKS) {
           OnlineErrorManager::SetLastRecordedErrorCode
                     (&g_onlineMgr.m_errorManager,DEMONWARE_GET_SERVER_TIME_TOO_MANY_TASKS_ERROR,
                      (char *)0x0);
           Live_ThrowError(ERR_DROP,"XBOXLIVE/TOOMANYTASKS");
         }
-        dwLobbyErrorCodeToString(bVar3,local_58,0x40);
+        dwLobbyErrorCodeToString(code,local_58,0x40);
         Com_PrintError(0x19,"DW title utilities error %i - \'%s\'\n");
       }
-      tVar4 = dwTaskStatusConvert(bVar2,bVar3);
-      return tVar4;
+      tVar2 = dwTaskStatusConvert(taskStatus,code);
+      return tVar2;
     }
   }
   Com_Printf(0x19,"Failed to retrieve title utilities status\n");
@@ -179,18 +178,17 @@ taskCompleteResults __cdecl dwGetTitleUtilitiesComplete(overlappedTask *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl
-dwGetAccountIdsFromUserNamesComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl dwGetAccountIdsFromUserNamesComplete(GenericTask *task,eTaskManagerTaskState state)
 
 {
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (state == TASKSTATE_SUCCESS) {
     (*s_getAccountIdCallback)
-              (param_1->m_controllerIndex,s_returnedUserInfoList[0].m_userID != 0,
+              (task->m_controllerIndex,s_returnedUserInfoList[0].m_userID != 0,
                s_returnedUserInfoList);
     s_getAccountIdCallback = (_func___cdecl_void_int_bool_bdUserInfo_ptr *)0x0;
     return;
   }
-  bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+  bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
   Com_PrintError(0x19,"%s error %i\n");
   dwConnectionErrorHandler(0x16);
   s_getAccountIdCallback = (_func___cdecl_void_int_bool_bdUserInfo_ptr *)0x0;
@@ -205,7 +203,7 @@ dwGetAccountIdsFromUserNamesComplete(GenericTask *param_1,eTaskManagerTaskState 
 
 bool __cdecl
 dwGetAccountIdFromUsername
-          (int param_1,char *param_2,_func___cdecl_void_int_bool_bdUserInfo_ptr *param_3)
+          (int controllerIndex,char *username,_func___cdecl_void_int_bool_bdUserInfo_ptr *callback)
 
 {
   longlong *plVar1;
@@ -238,7 +236,7 @@ dwGetAccountIdFromUsername
   local_2c = 0;
   local_80.m_localTaskId = 0;
   local_80.m_task = (GenericTask *)0x0;
-  if (param_3 == (_func___cdecl_void_int_bool_bdUserInfo_ptr *)0x0) {
+  if (callback == (_func___cdecl_void_int_bool_bdUserInfo_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwtitleutilities.cpp",0x96,
                        ASSERT_TYPE_ASSERT,"(callback)","%s");
@@ -248,12 +246,12 @@ dwGetAccountIdFromUsername
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwtitleutilities.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"(s_getAccountIdCallback == nullptr)","%s");
   }
-  local_res20 = param_2;
+  local_res20 = username;
   pDVar6 = DWServicesAccess::GetInstance();
-  bVar5 = DWServicesAccess::isReady(pDVar6,param_1);
+  bVar5 = DWServicesAccess::isReady(pDVar6,controllerIndex);
   if (bVar5) {
     pDVar6 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetTitleUtilities(pDVar6,param_1);
+    this = DWServicesAccess::GetTitleUtilities(pDVar6,controllerIndex);
     bVar7 = DWTitleUtilities::getUserIDs(this,&local_res18,(uint)&local_res20,(bdUserInfo *)0x1);
     if (bVar7.m_ptr != (bdRemoteTask *)(local_68 + 0x20)) {
       if ((bdRemoteTask *)local_68._32_8_ != (bdRemoteTask *)0x0) {
@@ -285,13 +283,13 @@ dwGetAccountIdFromUsername
       }
     }
     local_40 = dwGetAccountIdsFromUserNamesComplete;
-    local_68._0_4_ = param_1;
+    local_68._0_4_ = controllerIndex;
     if ((bdRemoteTask *)local_68._32_8_ != (bdRemoteTask *)0x0) {
       this_00 = TaskManager::GetInstance();
       bVar5 = TaskManager::CreateTask(this_00,(TaskCreateRequest *)local_68,&local_80);
       if (bVar5) {
         bVar5 = true;
-        s_getAccountIdCallback = param_3;
+        s_getAccountIdCallback = callback;
         goto LAB_1419af546;
       }
     }
@@ -332,8 +330,8 @@ LAB_1419af546:
 
 bool __cdecl
 dwGetUsernamesFromAccountIds
-          (int param_1,ulong64 *param_2,int param_3,bdUserInfo *param_4,
-          _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *param_5,void *param_6)
+          (int controllerIndex,ulong64 *userIDs,int numUserIDs,bdUserInfo *usernamesBuffer,
+          _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *callback,void *payload)
 
 {
   longlong *plVar1;
@@ -353,7 +351,7 @@ dwGetUsernamesFromAccountIds
   bool local_30;
   uint local_2c;
   
-  p_Var5 = param_5;
+  p_Var5 = callback;
   local_68._24_8_ = (IAsyncInfo *)0x0;
   local_68._0_4_ = -1;
   local_68._4_4_ = -1;
@@ -366,29 +364,29 @@ dwGetUsernamesFromAccountIds
   local_2c = 0;
   local_80.m_localTaskId = 0;
   local_80.m_task = (GenericTask *)0x0;
-  if (param_5 == (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0) {
+  if (callback == (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwtitleutilities.cpp",0xb8,
                        ASSERT_TYPE_ASSERT,"(callback)","%s");
   }
-  if (param_2 == (ulong64 *)0x0) {
+  if (userIDs == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwtitleutilities.cpp",0xb9,
                        ASSERT_TYPE_ASSERT,"(userIDs)","%s");
   }
-  if (param_4 == (bdUserInfo *)0x0) {
+  if (usernamesBuffer == (bdUserInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwtitleutilities.cpp",0xba,
                        ASSERT_TYPE_ASSERT,"(usernamesBuffer)","%s");
   }
   pDVar7 = DWServicesAccess::GetInstance();
-  bVar6 = DWServicesAccess::isReady(pDVar7,param_1);
+  bVar6 = DWServicesAccess::isReady(pDVar7,controllerIndex);
   if (bVar6) {
     pDVar7 = DWServicesAccess::GetInstance();
-    this = DWServicesAccess::GetTitleUtilities(pDVar7,param_1);
+    this = DWServicesAccess::GetTitleUtilities(pDVar7,controllerIndex);
     bVar8 = DWTitleUtilities::getUserNames
-                      (this,(ulong64 *)&param_5,(uint)param_2,(bdUserInfo *)(ulonglong)(uint)param_3
-                      );
+                      (this,(ulong64 *)&callback,(uint)userIDs,
+                       (bdUserInfo *)(ulonglong)(uint)numUserIDs);
     if (bVar8.m_ptr != (bdRemoteTask *)(local_68 + 0x20)) {
       if ((bdRemoteTask *)local_68._32_8_ != (bdRemoteTask *)0x0) {
         LOCK();
@@ -408,20 +406,20 @@ dwGetUsernamesFromAccountIds
         UNLOCK();
       }
     }
-    if (param_5 != (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0) {
+    if (callback != (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0) {
       LOCK();
-      pcVar2 = param_5 + 8;
+      pcVar2 = callback + 8;
       iVar3 = *(int *)pcVar2;
       *(int *)pcVar2 = *(int *)pcVar2 + -1;
       UNLOCK();
       if ((iVar3 == 1) &&
-         (param_5 != (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0)) {
-        (*(code *)**(undefined8 **)param_5)(param_5,1);
+         (callback != (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0)) {
+        (*(code *)**(undefined8 **)callback)(callback,1);
       }
     }
     local_40 = p_Var5;
-    local_68._0_4_ = param_1;
-    local_68._8_8_ = param_6;
+    local_68._0_4_ = controllerIndex;
+    local_68._8_8_ = payload;
     if ((bdRemoteTask *)local_68._32_8_ != (bdRemoteTask *)0x0) {
       this_00 = TaskManager::GetInstance();
       bVar6 = TaskManager::CreateTask(this_00,(TaskCreateRequest *)local_68,&local_80);

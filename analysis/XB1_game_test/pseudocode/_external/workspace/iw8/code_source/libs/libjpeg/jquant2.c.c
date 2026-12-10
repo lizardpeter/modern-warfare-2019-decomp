@@ -3,7 +3,7 @@
 // 143875E20  prescan_quantize  (<external>/workspace/iw8/code_source/libs/libjpeg/jquant2.c:226)
 
 void __cdecl
-prescan_quantize(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param_3,int param_4)
+prescan_quantize(jpeg_decompress_struct *cinfo,uchar **input_buf,uchar **output_buf,int num_rows)
 
 {
   short *psVar1;
@@ -16,12 +16,12 @@ prescan_quantize(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param_3
   longlong lVar8;
   uint uVar9;
   
-  if (0 < param_4) {
-    uVar2 = param_1->output_width;
+  if (0 < num_rows) {
+    uVar2 = cinfo->output_width;
     lVar8 = 0;
-    p_Var3 = param_1->cquantize[1].finish_pass;
+    p_Var3 = cinfo->cquantize[1].finish_pass;
     do {
-      pbVar5 = param_2[lVar8];
+      pbVar5 = input_buf[lVar8];
       for (uVar9 = uVar2; uVar9 != 0; uVar9 = uVar9 - 1) {
         lVar7 = (ulonglong)(pbVar5[1] >> 2) * 0x20 + (ulonglong)(pbVar5[2] >> 3);
         lVar4 = *(longlong *)(p_Var3 + (ulonglong)(*pbVar5 >> 3) * 8);
@@ -34,7 +34,7 @@ prescan_quantize(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param_3
         pbVar5 = pbVar5 + 3;
       }
       lVar8 = lVar8 + 1;
-    } while (lVar8 < param_4);
+    } while (lVar8 < num_rows);
   }
   return;
 }
@@ -42,7 +42,7 @@ prescan_quantize(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param_3
 
 // 1438763A0  update_box  (<external>/workspace/iw8/code_source/libs/libjpeg/jquant2.c:316)
 
-void __cdecl update_box(jpeg_decompress_struct *param_1,box *param_2)
+void __cdecl update_box(jpeg_decompress_struct *cinfo,box *boxp)
 
 {
   short sVar1;
@@ -65,15 +65,15 @@ void __cdecl update_box(jpeg_decompress_struct *param_1,box *param_2)
   int iVar18;
   int local_res18;
   
-  iVar3 = param_2->c0max;
-  iVar18 = param_2->c1min;
-  iVar8 = param_2->c1max;
-  p_Var2 = param_1->cquantize[1].finish_pass;
-  local_res18 = param_2->c0min;
+  iVar3 = boxp->c0max;
+  iVar18 = boxp->c1min;
+  iVar8 = boxp->c1max;
+  p_Var2 = cinfo->cquantize[1].finish_pass;
+  local_res18 = boxp->c0min;
   lVar4 = (longlong)local_res18;
-  iVar16 = param_2->c2min;
+  iVar16 = boxp->c2min;
   lVar17 = (longlong)iVar16;
-  iVar10 = param_2->c2max;
+  iVar10 = boxp->c2max;
   iVar9 = local_res18;
   if (local_res18 < iVar3) {
     for (; lVar4 <= iVar3; lVar4 = lVar4 + 1) {
@@ -86,7 +86,7 @@ void __cdecl update_box(jpeg_decompress_struct *param_1,box *param_2)
             sVar1 = *psVar7;
             psVar7 = psVar7 + 1;
             if (sVar1 != 0) {
-              param_2->c0min = iVar9;
+              boxp->c0min = iVar9;
               local_res18 = iVar9;
               goto LAB_143876452;
             }
@@ -111,7 +111,7 @@ LAB_143876452:
             sVar1 = *psVar7;
             psVar7 = psVar7 + 1;
             if (sVar1 != 0) {
-              param_2->c0max = iVar9;
+              boxp->c0max = iVar9;
               iVar3 = iVar9;
               goto LAB_1438764b3;
             }
@@ -136,7 +136,7 @@ LAB_1438764b3:
             sVar1 = *psVar7;
             psVar7 = psVar7 + 1;
             if (sVar1 != 0) {
-              param_2->c1min = iVar9;
+              boxp->c1min = iVar9;
               iVar18 = iVar9;
               goto LAB_143876533;
             }
@@ -159,7 +159,7 @@ LAB_143876533:
               sVar1 = *psVar7;
               psVar7 = psVar7 + 1;
               if (sVar1 != 0) {
-                param_2->c1max = iVar9;
+                boxp->c1max = iVar9;
                 iVar8 = iVar9;
                 goto LAB_143876589;
               }
@@ -182,7 +182,7 @@ LAB_143876589:
                             ((longlong)iVar18 * 0x20 + (longlong)iVar9) * 2);
           for (iVar11 = iVar18; iVar11 <= iVar8; iVar11 = iVar11 + 1) {
             if (*psVar7 != 0) {
-              param_2->c2min = iVar9;
+              boxp->c2min = iVar9;
               iVar16 = iVar9;
               goto LAB_1438765f7;
             }
@@ -204,7 +204,7 @@ LAB_1438765f7:
                               ((longlong)iVar18 * 0x20 + (longlong)iVar9) * 2);
             for (iVar11 = iVar18; iVar11 <= iVar8; iVar11 = iVar11 + 1) {
               if (*psVar7 != 0) {
-                param_2->c2max = iVar9;
+                boxp->c2max = iVar9;
                 iVar10 = iVar9;
                 goto LAB_143876651;
               }
@@ -222,7 +222,7 @@ LAB_143876651:
   iVar9 = 0;
   iVar3 = (iVar10 - iVar16) * 0x10;
   iVar11 = (iVar8 - iVar18) * 0xc;
-  param_2->volume = iVar3 * iVar3 + iVar11 * iVar11 + iVar5 * iVar5;
+  boxp->volume = iVar3 * iVar3 + iVar11 * iVar11 + iVar5 * iVar5;
   if (lVar4 <= lVar14) {
     do {
       if (iVar18 <= iVar8) {
@@ -250,220 +250,220 @@ LAB_143876651:
       }
       lVar4 = lVar4 + 1;
     } while (lVar4 <= lVar14);
-    param_2->colorcount = iVar9;
+    boxp->colorcount = iVar9;
     return;
   }
-  param_2->colorcount = 0;
+  boxp->colorcount = 0;
   return;
 }
 
 
 // 143875380  median_cut  (<external>/workspace/iw8/code_source/libs/libjpeg/jquant2.c:427)
 
-int __cdecl median_cut(jpeg_decompress_struct *param_1,box *param_2,int param_3,int param_4)
+int __cdecl median_cut(jpeg_decompress_struct *cinfo,box *boxlist,int numboxes,int desired_colors)
 
 {
-  box *pbVar1;
-  long *plVar2;
+  box *boxp;
+  long *plVar1;
+  int iVar2;
   int iVar3;
-  int iVar4;
+  box *pbVar4;
   box *pbVar5;
-  box *pbVar6;
-  int iVar7;
-  uint uVar8;
-  ulonglong uVar9;
-  int iVar10;
-  int *piVar11;
-  char cVar12;
-  box *pbVar13;
+  int iVar6;
+  uint uVar7;
+  ulonglong uVar8;
+  int iVar9;
+  int *piVar10;
+  char cVar11;
+  box *pbVar12;
   
-  uVar9 = (ulonglong)param_3;
-  if (param_4 <= param_3) {
-    return param_3;
+  uVar8 = (ulonglong)numboxes;
+  if (desired_colors <= numboxes) {
+    return numboxes;
   }
-  iVar10 = param_3 * 2;
-  piVar11 = &param_2[uVar9].c1max;
+  iVar9 = numboxes * 2;
+  piVar10 = &boxlist[uVar8].c1max;
   while( true ) {
-    pbVar1 = (box *)0x0;
-    iVar7 = (int)uVar9;
-    if (param_4 < iVar10) {
-      if (0 < iVar7) {
-        uVar9 = uVar9 & 0xffffffff;
-        pbVar5 = pbVar1;
-        pbVar6 = pbVar1;
-        pbVar13 = param_2;
+    boxp = (box *)0x0;
+    iVar6 = (int)uVar8;
+    if (desired_colors < iVar9) {
+      if (0 < iVar6) {
+        uVar8 = uVar8 & 0xffffffff;
+        pbVar4 = boxp;
+        pbVar5 = boxp;
+        pbVar12 = boxlist;
         do {
-          uVar8 = pbVar13->volume;
-          pbVar1 = pbVar13;
-          if ((int)uVar8 <= (int)pbVar5) {
-            pbVar1 = pbVar6;
+          uVar7 = pbVar12->volume;
+          boxp = pbVar12;
+          if ((int)uVar7 <= (int)pbVar4) {
+            boxp = pbVar5;
           }
-          pbVar13 = pbVar13 + 1;
-          pbVar6 = (box *)(ulonglong)uVar8;
-          if ((int)uVar8 <= (int)pbVar5) {
-            pbVar6 = pbVar5;
+          pbVar12 = pbVar12 + 1;
+          pbVar5 = (box *)(ulonglong)uVar7;
+          if ((int)uVar7 <= (int)pbVar4) {
+            pbVar5 = pbVar4;
           }
-          uVar9 = uVar9 - 1;
-          pbVar5 = pbVar6;
-          pbVar6 = pbVar1;
-        } while (uVar9 != 0);
+          uVar8 = uVar8 - 1;
+          pbVar4 = pbVar5;
+          pbVar5 = boxp;
+        } while (uVar8 != 0);
       }
     }
-    else if (0 < iVar7) {
-      plVar2 = &param_2->volume;
-      uVar9 = uVar9 & 0xffffffff;
-      pbVar5 = pbVar1;
+    else if (0 < iVar6) {
+      plVar1 = &boxlist->volume;
+      uVar8 = uVar8 & 0xffffffff;
+      pbVar4 = boxp;
       do {
-        if (((int)pbVar5 < plVar2[1]) && (0 < *plVar2)) {
-          pbVar1 = (box *)(plVar2 + -6);
-          pbVar5 = (box *)(ulonglong)(uint)plVar2[1];
+        if (((int)pbVar4 < plVar1[1]) && (0 < *plVar1)) {
+          boxp = (box *)(plVar1 + -6);
+          pbVar4 = (box *)(ulonglong)(uint)plVar1[1];
         }
-        plVar2 = plVar2 + 8;
-        uVar9 = uVar9 - 1;
-      } while (uVar9 != 0);
+        plVar1 = plVar1 + 8;
+        uVar8 = uVar8 - 1;
+      } while (uVar8 != 0);
     }
-    if (pbVar1 == (box *)0x0) break;
-    piVar11[-2] = pbVar1->c0max;
-    *piVar11 = pbVar1->c1max;
-    piVar11[2] = pbVar1->c2max;
-    ((box *)(piVar11 + -3))->c0min = pbVar1->c0min;
-    piVar11[-1] = pbVar1->c1min;
-    piVar11[1] = pbVar1->c2min;
-    iVar3 = (pbVar1->c1max - pbVar1->c1min) * 0xc;
-    iVar4 = (pbVar1->c2max - pbVar1->c2min) * 0x10;
-    cVar12 = (iVar3 < iVar4) + '\x01';
-    if (iVar4 <= iVar3) {
-      iVar4 = iVar3;
+    if (boxp == (box *)0x0) break;
+    piVar10[-2] = boxp->c0max;
+    *piVar10 = boxp->c1max;
+    piVar10[2] = boxp->c2max;
+    ((box *)(piVar10 + -3))->c0min = boxp->c0min;
+    piVar10[-1] = boxp->c1min;
+    piVar10[1] = boxp->c2min;
+    iVar2 = (boxp->c1max - boxp->c1min) * 0xc;
+    iVar3 = (boxp->c2max - boxp->c2min) * 0x10;
+    cVar11 = (iVar2 < iVar3) + '\x01';
+    if (iVar3 <= iVar2) {
+      iVar3 = iVar2;
     }
-    if (iVar4 < (pbVar1->c0max - pbVar1->c0min) * 8) {
-      cVar12 = '\0';
+    if (iVar3 < (boxp->c0max - boxp->c0min) * 8) {
+      cVar11 = '\0';
     }
-    if (cVar12 == '\0') {
-      iVar4 = (pbVar1->c0min + pbVar1->c0max) / 2;
-      pbVar1->c0max = iVar4;
-      ((box *)(piVar11 + -3))->c0min = iVar4 + 1;
+    if (cVar11 == '\0') {
+      iVar3 = (boxp->c0min + boxp->c0max) / 2;
+      boxp->c0max = iVar3;
+      ((box *)(piVar10 + -3))->c0min = iVar3 + 1;
     }
-    else if (cVar12 == '\x01') {
-      iVar4 = (pbVar1->c1min + pbVar1->c1max) / 2;
-      pbVar1->c1max = iVar4;
-      piVar11[-1] = iVar4 + 1;
+    else if (cVar11 == '\x01') {
+      iVar3 = (boxp->c1min + boxp->c1max) / 2;
+      boxp->c1max = iVar3;
+      piVar10[-1] = iVar3 + 1;
     }
-    else if (cVar12 == '\x02') {
-      iVar4 = (pbVar1->c2min + pbVar1->c2max) / 2;
-      pbVar1->c2max = iVar4;
-      piVar11[1] = iVar4 + 1;
+    else if (cVar11 == '\x02') {
+      iVar3 = (boxp->c2min + boxp->c2max) / 2;
+      boxp->c2max = iVar3;
+      piVar10[1] = iVar3 + 1;
     }
-    update_box(param_1,pbVar1);
-    update_box(param_1,(box *)(piVar11 + -3));
-    uVar8 = iVar7 + 1;
-    uVar9 = (ulonglong)uVar8;
-    iVar10 = iVar10 + 2;
-    piVar11 = piVar11 + 8;
-    if (param_4 <= (int)uVar8) {
-      return uVar8;
+    update_box(cinfo,boxp);
+    update_box(cinfo,(box *)(piVar10 + -3));
+    uVar7 = iVar6 + 1;
+    uVar8 = (ulonglong)uVar7;
+    iVar9 = iVar9 + 2;
+    piVar10 = piVar10 + 8;
+    if (desired_colors <= (int)uVar7) {
+      return uVar7;
     }
   }
-  return iVar7;
+  return iVar6;
 }
 
 
 // 143875EE0  select_colors  (<external>/workspace/iw8/code_source/libs/libjpeg/jquant2.c:541)
 
-void __cdecl select_colors(jpeg_decompress_struct *param_1,int param_2)
+void __cdecl select_colors(jpeg_decompress_struct *cinfo,int desired_colors)
 
 {
   ushort uVar1;
   int iVar2;
   int iVar3;
   uint uVar4;
-  box *pbVar5;
-  longlong lVar6;
+  box *boxp;
+  longlong lVar5;
+  int iVar6;
   int iVar7;
   int iVar8;
   int iVar9;
   int iVar10;
   int iVar11;
-  int iVar12;
-  ushort *puVar13;
-  ulonglong uVar14;
+  ushort *puVar12;
+  ulonglong uVar13;
+  int iVar14;
   int iVar15;
-  int iVar16;
-  ulonglong uVar17;
-  int *piVar18;
-  ushort *puVar19;
+  ulonglong uVar16;
+  int *piVar17;
+  ushort *puVar18;
   longlong local_70;
   
-  pbVar5 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,(longlong)param_2 << 5);
-  pbVar5->c1max = 0x3f;
-  piVar18 = &pbVar5->c1max;
-  pbVar5->c0min = 0;
-  pbVar5->c0max = 0x1f;
-  pbVar5->c1min = 0;
-  pbVar5->c2min = 0;
-  pbVar5->c2max = 0x1f;
-  update_box(param_1,pbVar5);
-  iVar3 = median_cut(param_1,pbVar5,1,param_2);
+  boxp = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,(longlong)desired_colors << 5);
+  boxp->c1max = 0x3f;
+  piVar17 = &boxp->c1max;
+  boxp->c0min = 0;
+  boxp->c0max = 0x1f;
+  boxp->c1min = 0;
+  boxp->c2min = 0;
+  boxp->c2max = 0x1f;
+  update_box(cinfo,boxp);
+  iVar3 = median_cut(cinfo,boxp,1,desired_colors);
   if (0 < iVar3) {
     local_70 = 0;
     do {
-      lVar6 = (longlong)((box *)(piVar18 + -3))->c0min;
-      iVar16 = 0;
-      iVar8 = 0;
-      iVar12 = piVar18[-1];
-      iVar11 = 0;
+      lVar5 = (longlong)((box *)(piVar17 + -3))->c0min;
+      iVar15 = 0;
+      iVar7 = 0;
+      iVar11 = piVar17[-1];
       iVar10 = 0;
-      iVar2 = piVar18[1];
-      if (lVar6 <= piVar18[-2]) {
-        iVar9 = ((box *)(piVar18 + -3))->c0min * 8 + 4;
+      iVar9 = 0;
+      iVar2 = piVar17[1];
+      if (lVar5 <= piVar17[-2]) {
+        iVar8 = ((box *)(piVar17 + -3))->c0min * 8 + 4;
         do {
-          if (iVar12 <= *piVar18) {
-            iVar15 = iVar12 * 4 + 2;
-            uVar17 = (ulonglong)((*piVar18 - iVar12) + 1);
-            puVar19 = (ushort *)
-                      (*(longlong *)(param_1->cquantize[1].finish_pass + lVar6 * 8) +
-                      ((longlong)iVar12 * 0x20 + (longlong)iVar2) * 2);
+          if (iVar11 <= *piVar17) {
+            iVar14 = iVar11 * 4 + 2;
+            uVar16 = (ulonglong)((*piVar17 - iVar11) + 1);
+            puVar18 = (ushort *)
+                      (*(longlong *)(cinfo->cquantize[1].finish_pass + lVar5 * 8) +
+                      ((longlong)iVar11 * 0x20 + (longlong)iVar2) * 2);
             do {
-              if (iVar2 <= piVar18[2]) {
-                iVar7 = iVar2 * 8 + 4;
-                uVar14 = (ulonglong)((piVar18[2] - iVar2) + 1);
-                puVar13 = puVar19;
+              if (iVar2 <= piVar17[2]) {
+                iVar6 = iVar2 * 8 + 4;
+                uVar13 = (ulonglong)((piVar17[2] - iVar2) + 1);
+                puVar12 = puVar18;
                 do {
-                  uVar1 = *puVar13;
-                  puVar13 = puVar13 + 1;
+                  uVar1 = *puVar12;
+                  puVar12 = puVar12 + 1;
                   if (uVar1 != 0) {
                     uVar4 = (uint)uVar1;
-                    iVar16 = iVar16 + uVar4;
-                    iVar8 = iVar8 + iVar9 * uVar4;
-                    iVar11 = iVar11 + iVar15 * uVar4;
-                    iVar10 = iVar10 + iVar7 * uVar4;
+                    iVar15 = iVar15 + uVar4;
+                    iVar7 = iVar7 + iVar8 * uVar4;
+                    iVar10 = iVar10 + iVar14 * uVar4;
+                    iVar9 = iVar9 + iVar6 * uVar4;
                   }
-                  iVar7 = iVar7 + 8;
-                  uVar14 = uVar14 - 1;
-                } while (uVar14 != 0);
+                  iVar6 = iVar6 + 8;
+                  uVar13 = uVar13 - 1;
+                } while (uVar13 != 0);
               }
-              puVar19 = puVar19 + 0x20;
-              iVar15 = iVar15 + 4;
-              uVar17 = uVar17 - 1;
-            } while (uVar17 != 0);
+              puVar18 = puVar18 + 0x20;
+              iVar14 = iVar14 + 4;
+              uVar16 = uVar16 - 1;
+            } while (uVar16 != 0);
           }
-          lVar6 = lVar6 + 1;
-          iVar9 = iVar9 + 8;
-        } while (lVar6 <= piVar18[-2]);
+          lVar5 = lVar5 + 1;
+          iVar8 = iVar8 + 8;
+        } while (lVar5 <= piVar17[-2]);
       }
-      iVar12 = iVar16 >> 1;
-      piVar18 = piVar18 + 8;
-      (*param_1->colormap)[local_70] = (uchar)((iVar12 + iVar8) / iVar16);
-      param_1->colormap[1][local_70] = (uchar)((iVar12 + iVar11) / iVar16);
-      param_1->colormap[2][local_70] = (uchar)((iVar12 + iVar10) / iVar16);
+      iVar11 = iVar15 >> 1;
+      piVar17 = piVar17 + 8;
+      (*cinfo->colormap)[local_70] = (uchar)((iVar11 + iVar7) / iVar15);
+      cinfo->colormap[1][local_70] = (uchar)((iVar11 + iVar10) / iVar15);
+      cinfo->colormap[2][local_70] = (uchar)((iVar11 + iVar9) / iVar15);
       local_70 = local_70 + 1;
     } while (local_70 < iVar3);
   }
-  param_1->actual_number_of_colors = iVar3;
-  param_1->err->msg_code = 0x60;
-  (param_1->err->msg_parm).i[0] = iVar3;
+  cinfo->actual_number_of_colors = iVar3;
+  cinfo->err->msg_code = 0x60;
+  (cinfo->err->msg_parm).i[0] = iVar3;
                     /* WARNING: Could not recover jumptable at 0x000143876158. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*param_1->err->emit_message)((jpeg_common_struct *)param_1,1);
+  (*cinfo->err->emit_message)((jpeg_common_struct *)cinfo,1);
   return;
 }
 
@@ -474,8 +474,7 @@ void __cdecl select_colors(jpeg_decompress_struct *param_1,int param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-find_nearby_colors(jpeg_decompress_struct *param_1,int param_2,int param_3,int param_4,
-                  uchar *param_5)
+find_nearby_colors(jpeg_decompress_struct *cinfo,int minc0,int minc1,int minc2,uchar *colorlist)
 
 {
   byte bVar1;
@@ -503,14 +502,14 @@ find_nearby_colors(jpeg_decompress_struct *param_1,int param_2,int param_3,int p
   
   local_38 = __security_cookie ^ (ulonglong)local_468;
   iVar13 = 0;
-  uVar2 = param_1->actual_number_of_colors;
+  uVar2 = cinfo->actual_number_of_colors;
   local_450 = (ulonglong)uVar2;
   iVar10 = 0x7fffffff;
-  iVar15 = param_4 + 0x18;
-  iVar16 = param_2 + 0x18;
-  iVar17 = param_3 + 0x1c;
+  iVar15 = minc2 + 0x18;
+  iVar16 = minc0 + 0x18;
+  iVar17 = minc1 + 0x1c;
   if (0 < (int)uVar2) {
-    ppuVar3 = param_1->colormap;
+    ppuVar3 = cinfo->colormap;
     local_458 = local_438;
     pbVar9 = ppuVar3[1];
     lVar14 = (longlong)*ppuVar3 - (longlong)pbVar9;
@@ -518,8 +517,8 @@ find_nearby_colors(jpeg_decompress_struct *param_1,int param_2,int param_3,int p
     do {
       bVar1 = pbVar9[lVar14];
       uVar4 = (uint)bVar1;
-      if ((int)(uint)bVar1 < param_2) {
-        iVar12 = (uint)bVar1 - param_2;
+      if ((int)(uint)bVar1 < minc0) {
+        iVar12 = (uint)bVar1 - minc0;
         iVar5 = uVar4 - iVar16;
         iVar12 = iVar12 * iVar12;
       }
@@ -529,18 +528,18 @@ find_nearby_colors(jpeg_decompress_struct *param_1,int param_2,int param_3,int p
         }
         else {
           iVar12 = 0;
-          if ((int)uVar4 <= param_2 + iVar16 >> 1) {
+          if ((int)uVar4 <= minc0 + iVar16 >> 1) {
             iVar5 = uVar4 - iVar16;
             goto LAB_143874d2c;
           }
         }
-        iVar5 = (uint)bVar1 - param_2;
+        iVar5 = (uint)bVar1 - minc0;
       }
 LAB_143874d2c:
       bVar1 = *pbVar9;
       uVar4 = (uint)bVar1;
-      if ((int)(uint)bVar1 < param_3) {
-        iVar11 = ((uint)bVar1 - param_3) * 3;
+      if ((int)(uint)bVar1 < minc1) {
+        iVar11 = ((uint)bVar1 - minc1) * 3;
         iVar12 = iVar12 + iVar11 * iVar11;
         iVar11 = uVar4 - iVar17;
       }
@@ -549,17 +548,17 @@ LAB_143874d2c:
           iVar11 = (uVar4 - iVar17) * 3;
           iVar12 = iVar12 + iVar11 * iVar11;
         }
-        else if ((int)uVar4 <= iVar17 + param_3 >> 1) {
+        else if ((int)uVar4 <= iVar17 + minc1 >> 1) {
           iVar11 = uVar4 - iVar17;
           goto LAB_143874d6e;
         }
-        iVar11 = (uint)bVar1 - param_3;
+        iVar11 = (uint)bVar1 - minc1;
       }
 LAB_143874d6e:
       bVar1 = pbVar9[lVar6];
       uVar4 = (uint)bVar1;
-      if ((int)(uint)bVar1 < param_4) {
-        iVar7 = ((uint)bVar1 - param_4) * 2;
+      if ((int)(uint)bVar1 < minc2) {
+        iVar7 = ((uint)bVar1 - minc2) * 2;
         iVar12 = iVar12 + iVar7 * iVar7;
         iVar7 = uVar4 - iVar15;
       }
@@ -568,11 +567,11 @@ LAB_143874d6e:
           iVar7 = (uVar4 - iVar15) * 2;
           iVar12 = iVar12 + iVar7 * iVar7;
         }
-        else if ((int)uVar4 <= iVar15 + param_4 >> 1) {
+        else if ((int)uVar4 <= iVar15 + minc2 >> 1) {
           iVar7 = uVar4 - iVar15;
           goto LAB_143874dbc;
         }
-        iVar7 = (uint)bVar1 - param_4;
+        iVar7 = (uint)bVar1 - minc2;
       }
 LAB_143874dbc:
       iVar5 = iVar11 * 3 * iVar11 * 3 + iVar5 * iVar5 + iVar7 * 2 * iVar7 * 2;
@@ -592,8 +591,8 @@ LAB_143874dbc:
     do {
       if (*piVar8 <= iVar10) {
         iVar13 = iVar13 + 1;
-        *param_5 = (uchar)iVar15;
-        param_5 = param_5 + 1;
+        *colorlist = (uchar)iVar15;
+        colorlist = colorlist + 1;
       }
       iVar15 = iVar15 + 1;
       piVar8 = piVar8 + 1;
@@ -609,8 +608,8 @@ LAB_143874dbc:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-find_best_colors(jpeg_decompress_struct *param_1,int param_2,int param_3,int param_4,int param_5,
-                uchar *param_6,uchar *param_7)
+find_best_colors(jpeg_decompress_struct *cinfo,int minc0,int minc1,int minc2,int numcolors,
+                uchar *colorlist,uchar *bestcolor)
 
 {
   int iVar1;
@@ -760,25 +759,25 @@ find_best_colors(jpeg_decompress_struct *param_1,int param_2,int param_3,int par
   local_238[0x7d] = 0x7fffffff;
   local_238[0x7e] = 0x7fffffff;
   local_238[0x7f] = 0x7fffffff;
-  if (0 < param_5) {
+  if (0 < numcolors) {
     local_258 = 0;
     do {
-      ppuVar4 = param_1->colormap;
+      ppuVar4 = cinfo->colormap;
       iVar11 = 3;
-      bVar2 = param_6[local_258];
-      iVar9 = param_2 - (uint)(*ppuVar4)[bVar2];
+      bVar2 = colorlist[local_258];
+      iVar9 = minc0 - (uint)(*ppuVar4)[bVar2];
       bVar3 = ppuVar4[1][bVar2];
-      iVar12 = (param_3 - (uint)bVar3) * 3;
-      iVar13 = (param_4 - (uint)ppuVar4[2][bVar2]) * 2;
-      iVar8 = (param_4 - (uint)ppuVar4[2][bVar2]) * 0x40;
+      iVar12 = (minc1 - (uint)bVar3) * 3;
+      iVar13 = (minc2 - (uint)ppuVar4[2][bVar2]) * 2;
+      iVar8 = (minc2 - (uint)ppuVar4[2][bVar2]) * 0x40;
       iVar12 = iVar13 * iVar13 + iVar12 * iVar12 + iVar9 * iVar9;
       piVar5 = local_238;
       iVar13 = (iVar9 + 4) * 0x10;
-      pbVar6 = param_7;
+      pbVar6 = bestcolor;
       do {
         iVar7 = 7;
         iVar9 = iVar12;
-        iVar10 = ((param_3 - (uint)bVar3) * 9 + 0x12) * 8;
+        iVar10 = ((minc1 - (uint)bVar3) * 9 + 0x12) * 8;
         do {
           if (iVar9 < *piVar5) {
             *piVar5 = iVar9;
@@ -810,7 +809,7 @@ find_best_colors(jpeg_decompress_struct *param_1,int param_2,int param_3,int par
         iVar11 = iVar11 + -1;
       } while (-1 < iVar11);
       local_258 = local_258 + 1;
-    } while (local_258 < param_5);
+    } while (local_258 < numcolors);
   }
   return;
 }
@@ -821,52 +820,52 @@ find_best_colors(jpeg_decompress_struct *param_1,int param_2,int param_3,int par
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl fill_inverse_cmap(jpeg_decompress_struct *param_1,int param_2,int param_3,int param_4)
+void __cdecl fill_inverse_cmap(jpeg_decompress_struct *cinfo,int c0,int c1,int c2)
 
 {
   byte *pbVar1;
-  int iVar2;
-  byte *pbVar3;
-  short *psVar4;
+  int numcolors;
+  byte *pbVar2;
+  short *psVar3;
+  int iVar4;
   int iVar5;
   int iVar6;
-  int iVar7;
+  longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
-  _func___cdecl_void_jpeg_decompress_struct_ptr *p_Var10;
-  longlong lVar11;
+  _func___cdecl_void_jpeg_decompress_struct_ptr *p_Var9;
+  longlong lVar10;
   undefined1 auStackY_218 [32];
   byte local_1d8 [128];
   uchar local_158 [256];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_218;
-  p_Var10 = param_1->cquantize[1].finish_pass;
-  iVar6 = (param_2 >> 2) * 0x20;
-  iVar7 = (param_3 >> 3) * 0x20;
-  iVar5 = (param_4 >> 2) * 0x20;
-  iVar2 = find_nearby_colors(param_1,iVar6 + 4,iVar7 + 2,iVar5 + 4,local_158);
-  find_best_colors(param_1,iVar6 + 4,iVar7 + 2,iVar5 + 4,iVar2,local_158,local_1d8);
-  pbVar3 = local_1d8;
-  lVar11 = 4;
-  p_Var10 = p_Var10 + (longlong)((param_2 >> 2) * 4) * 8;
+  p_Var9 = cinfo->cquantize[1].finish_pass;
+  iVar5 = (c0 >> 2) * 0x20;
+  iVar6 = (c1 >> 3) * 0x20;
+  iVar4 = (c2 >> 2) * 0x20;
+  numcolors = find_nearby_colors(cinfo,iVar5 + 4,iVar6 + 2,iVar4 + 4,local_158);
+  find_best_colors(cinfo,iVar5 + 4,iVar6 + 2,iVar4 + 4,numcolors,local_158,local_1d8);
+  pbVar2 = local_1d8;
+  lVar10 = 4;
+  p_Var9 = p_Var9 + (longlong)((c0 >> 2) * 4) * 8;
   do {
-    lVar9 = 8;
-    lVar8 = ((longlong)((param_3 >> 3) << 3) * 0x20 + (longlong)((param_4 >> 2) << 2)) * 2;
+    lVar8 = 8;
+    lVar7 = ((longlong)((c1 >> 3) << 3) * 0x20 + (longlong)((c2 >> 2) << 2)) * 2;
     do {
-      psVar4 = (short *)(*(longlong *)p_Var10 + lVar8);
-      lVar8 = lVar8 + 0x40;
-      *psVar4 = *pbVar3 + 1;
-      psVar4[1] = pbVar3[1] + 1;
-      psVar4[2] = pbVar3[2] + 1;
-      pbVar1 = pbVar3 + 3;
-      pbVar3 = pbVar3 + 4;
-      psVar4[3] = *pbVar1 + 1;
-      lVar9 = lVar9 + -1;
-    } while (lVar9 != 0);
-    p_Var10 = p_Var10 + 8;
-    lVar11 = lVar11 + -1;
-  } while (lVar11 != 0);
+      psVar3 = (short *)(*(longlong *)p_Var9 + lVar7);
+      lVar7 = lVar7 + 0x40;
+      *psVar3 = *pbVar2 + 1;
+      psVar3[1] = pbVar2[1] + 1;
+      psVar3[2] = pbVar2[2] + 1;
+      pbVar1 = pbVar2 + 3;
+      pbVar2 = pbVar2 + 4;
+      psVar3[3] = *pbVar1 + 1;
+      lVar8 = lVar8 + -1;
+    } while (lVar8 != 0);
+    p_Var9 = p_Var9 + 8;
+    lVar10 = lVar10 + -1;
+  } while (lVar10 != 0);
   return;
 }
 
@@ -877,7 +876,7 @@ void __cdecl fill_inverse_cmap(jpeg_decompress_struct *param_1,int param_2,int p
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-pass2_no_dither(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param_3,int param_4)
+pass2_no_dither(jpeg_decompress_struct *cinfo,uchar **input_buf,uchar **output_buf,int num_rows)
 
 {
   byte *pbVar1;
@@ -887,84 +886,84 @@ pass2_no_dither(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param_3,
   _func___cdecl_void_jpeg_decompress_struct_ptr *p_Var5;
   byte *pbVar6;
   ushort uVar7;
-  int iVar8;
-  longlong lVar9;
-  byte *pbVar10;
-  short *psVar11;
+  int numcolors;
+  longlong lVar8;
+  byte *pbVar9;
+  short *psVar10;
+  int iVar11;
   int iVar12;
   int iVar13;
-  int iVar14;
-  longlong lVar15;
-  uchar *puVar16;
-  uint uVar17;
-  longlong lVar18;
-  _func___cdecl_void_jpeg_decompress_struct_ptr *p_Var19;
+  longlong lVar14;
+  uchar *puVar15;
+  uint uVar16;
+  longlong lVar17;
+  _func___cdecl_void_jpeg_decompress_struct_ptr *p_Var18;
+  longlong lVar19;
   longlong lVar20;
-  longlong lVar21;
+  int iVar21;
   int iVar22;
   int iVar23;
-  int iVar24;
   undefined1 auStackY_248 [32];
   byte local_1c8 [128];
   uchar local_148 [256];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_248;
-  p_Var5 = param_1->cquantize[1].finish_pass;
-  uVar4 = param_1->output_width;
-  lVar9 = (longlong)param_4;
-  if (0 < param_4) {
-    lVar20 = (longlong)param_2 - (longlong)param_3;
+  p_Var5 = cinfo->cquantize[1].finish_pass;
+  uVar4 = cinfo->output_width;
+  lVar8 = (longlong)num_rows;
+  if (0 < num_rows) {
+    lVar19 = (longlong)input_buf - (longlong)output_buf;
     do {
-      pbVar6 = *(byte **)(lVar20 + (longlong)param_3);
-      puVar16 = *param_3;
-      for (uVar17 = uVar4; uVar17 != 0; uVar17 = uVar17 - 1) {
-        pbVar10 = pbVar6 + 1;
+      pbVar6 = *(byte **)(lVar19 + (longlong)output_buf);
+      puVar15 = *output_buf;
+      for (uVar16 = uVar4; uVar16 != 0; uVar16 = uVar16 - 1) {
+        pbVar9 = pbVar6 + 1;
         bVar3 = *pbVar6;
         pbVar1 = pbVar6 + 2;
         pbVar6 = pbVar6 + 3;
         puVar2 = (ushort *)
                  (*(longlong *)(p_Var5 + (ulonglong)(uint)(bVar3 >> 3) * 8) +
-                 ((ulonglong)(uint)(*pbVar10 >> 2) * 0x20 + (ulonglong)(uint)(*pbVar1 >> 3)) * 2);
+                 ((ulonglong)(uint)(*pbVar9 >> 2) * 0x20 + (ulonglong)(uint)(*pbVar1 >> 3)) * 2);
         uVar7 = *puVar2;
         if (uVar7 == 0) {
-          iVar24 = (int)(uint)(bVar3 >> 3) >> 2;
-          iVar22 = (int)(uint)(*pbVar10 >> 2) >> 3;
-          iVar23 = (int)(uint)(*pbVar1 >> 3) >> 2;
-          p_Var19 = param_1->cquantize[1].finish_pass;
-          iVar13 = iVar24 * 0x20;
-          iVar14 = iVar22 * 0x20;
+          iVar23 = (int)(uint)(bVar3 >> 3) >> 2;
+          iVar21 = (int)(uint)(*pbVar9 >> 2) >> 3;
+          iVar22 = (int)(uint)(*pbVar1 >> 3) >> 2;
+          p_Var18 = cinfo->cquantize[1].finish_pass;
           iVar12 = iVar23 * 0x20;
-          iVar8 = find_nearby_colors(param_1,iVar13 + 4,iVar14 + 2,iVar12 + 4,local_148);
-          find_best_colors(param_1,iVar13 + 4,iVar14 + 2,iVar12 + 4,iVar8,local_148,local_1c8);
-          lVar21 = 4;
-          pbVar10 = local_1c8;
-          p_Var19 = p_Var19 + (ulonglong)(uint)(iVar24 * 4) * 8;
+          iVar13 = iVar21 * 0x20;
+          iVar11 = iVar22 * 0x20;
+          numcolors = find_nearby_colors(cinfo,iVar12 + 4,iVar13 + 2,iVar11 + 4,local_148);
+          find_best_colors(cinfo,iVar12 + 4,iVar13 + 2,iVar11 + 4,numcolors,local_148,local_1c8);
+          lVar20 = 4;
+          pbVar9 = local_1c8;
+          p_Var18 = p_Var18 + (ulonglong)(uint)(iVar23 * 4) * 8;
           do {
-            lVar18 = 8;
-            lVar15 = ((ulonglong)(uint)(iVar22 * 8) * 0x20 + (ulonglong)(uint)(iVar23 * 4)) * 2;
+            lVar17 = 8;
+            lVar14 = ((ulonglong)(uint)(iVar21 * 8) * 0x20 + (ulonglong)(uint)(iVar22 * 4)) * 2;
             do {
-              psVar11 = (short *)(*(longlong *)p_Var19 + lVar15);
-              lVar15 = lVar15 + 0x40;
-              *psVar11 = *pbVar10 + 1;
-              psVar11[1] = pbVar10[1] + 1;
-              psVar11[2] = pbVar10[2] + 1;
-              pbVar1 = pbVar10 + 3;
-              pbVar10 = pbVar10 + 4;
-              psVar11[3] = *pbVar1 + 1;
-              lVar18 = lVar18 + -1;
-            } while (lVar18 != 0);
-            p_Var19 = p_Var19 + 8;
-            lVar21 = lVar21 + -1;
-          } while (lVar21 != 0);
+              psVar10 = (short *)(*(longlong *)p_Var18 + lVar14);
+              lVar14 = lVar14 + 0x40;
+              *psVar10 = *pbVar9 + 1;
+              psVar10[1] = pbVar9[1] + 1;
+              psVar10[2] = pbVar9[2] + 1;
+              pbVar1 = pbVar9 + 3;
+              pbVar9 = pbVar9 + 4;
+              psVar10[3] = *pbVar1 + 1;
+              lVar17 = lVar17 + -1;
+            } while (lVar17 != 0);
+            p_Var18 = p_Var18 + 8;
+            lVar20 = lVar20 + -1;
+          } while (lVar20 != 0);
           uVar7 = (ushort)(byte)*puVar2;
         }
-        *puVar16 = (char)uVar7 + 0xff;
-        puVar16 = puVar16 + 1;
+        *puVar15 = (char)uVar7 + 0xff;
+        puVar15 = puVar15 + 1;
       }
-      param_3 = param_3 + 1;
-      lVar9 = lVar9 + -1;
-    } while (lVar9 != 0);
+      output_buf = output_buf + 1;
+      lVar8 = lVar8 + -1;
+    } while (lVar8 != 0);
   }
   return;
 }
@@ -973,7 +972,7 @@ pass2_no_dither(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param_3,
 // 143875620  pass2_fs_dither  (<external>/workspace/iw8/code_source/libs/libjpeg/jquant2.c:952)
 
 void __cdecl
-pass2_fs_dither(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param_3,int param_4)
+pass2_fs_dither(jpeg_decompress_struct *cinfo,uchar **input_buf,uchar **output_buf,int num_rows)
 
 {
   uint uVar1;
@@ -1019,23 +1018,23 @@ pass2_fs_dither(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param_3,
   longlong local_b0;
   longlong local_90;
   
-  uVar6 = param_1->output_width;
-  pjVar7 = param_1->cquantize;
+  uVar6 = cinfo->output_width;
+  pjVar7 = cinfo->cquantize;
   p_Var8 = pjVar7[1].finish_pass;
-  puVar9 = param_1->sample_range_limit;
+  puVar9 = cinfo->sample_range_limit;
   p_Var10 = pjVar7[2].finish_pass;
-  ppuVar11 = param_1->colormap;
+  ppuVar11 = cinfo->colormap;
   puVar12 = *ppuVar11;
   puVar13 = ppuVar11[1];
   puVar14 = ppuVar11[2];
-  local_90 = (longlong)param_4;
-  if (0 < param_4) {
-    lVar19 = (longlong)param_2 - (longlong)param_3;
+  local_90 = (longlong)num_rows;
+  if (0 < num_rows) {
+    lVar19 = (longlong)input_buf - (longlong)output_buf;
     do {
       sVar29 = 0;
       bVar34 = *(char *)&pjVar7[2].color_quantize == '\0';
-      pbVar22 = *(byte **)(lVar19 + (longlong)param_3);
-      puVar33 = *param_3;
+      pbVar22 = *(byte **)(lVar19 + (longlong)output_buf);
+      puVar33 = *output_buf;
       p_Var21 = pjVar7[2].start_pass;
       if (bVar34) {
         lVar17 = 6;
@@ -1082,7 +1081,7 @@ pass2_fs_dither(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param_3,
         lVar20 = (ulonglong)(bVar3 >> 2) * 0x20 + (ulonglong)(bVar4 >> 3);
         lVar15 = *(longlong *)(p_Var8 + ((ulonglong)bVar2 & 0xfffffffffffffff8));
         if (*(short *)(lVar15 + lVar20 * 2) == 0) {
-          fill_inverse_cmap(param_1,(uint)(bVar2 >> 3),(uint)(bVar3 >> 2),(uint)(bVar4 >> 3));
+          fill_inverse_cmap(cinfo,(uint)(bVar2 >> 3),(uint)(bVar3 >> 2),(uint)(bVar4 >> 3));
         }
         uVar5 = *(ushort *)(lVar15 + lVar20 * 2);
         pbVar22 = pbVar22 + lVar30;
@@ -1108,7 +1107,7 @@ pass2_fs_dither(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param_3,
         local_d0 = iVar23;
         local_d8 = iVar25;
       }
-      param_3 = param_3 + 1;
+      output_buf = output_buf + 1;
       local_90 = local_90 + -1;
       *(short *)p_Var21 = sVar29;
       *(short *)(p_Var21 + 2) = sVar28;
@@ -1121,7 +1120,7 @@ pass2_fs_dither(jpeg_decompress_struct *param_1,uchar **param_2,uchar **param_3,
 
 // 143874F80  init_error_limit  (<external>/workspace/iw8/code_source/libs/libjpeg/jquant2.c:1110)
 
-void __cdecl init_error_limit(jpeg_decompress_struct *param_1)
+void __cdecl init_error_limit(jpeg_decompress_struct *cinfo)
 
 {
   _func___cdecl_void_jpeg_decompress_struct_ptr *p_Var1;
@@ -1134,8 +1133,8 @@ void __cdecl init_error_limit(jpeg_decompress_struct *param_1)
   _func___cdecl_void_jpeg_decompress_struct_ptr *p_Var8;
   int *piVar9;
   
-  pjVar2 = param_1->cquantize;
-  pvVar4 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x7fc);
+  pjVar2 = cinfo->cquantize;
+  pvVar4 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x7fc);
   p_Var1 = (_func___cdecl_void_jpeg_decompress_struct_ptr *)((longlong)pvVar4 + 0x3fc);
   iVar3 = 0x10;
   pjVar2[2].finish_pass = p_Var1;
@@ -1196,14 +1195,14 @@ void __cdecl init_error_limit(jpeg_decompress_struct *param_1)
 
 // 143874F20  finish_pass1  (<external>/workspace/iw8/code_source/libs/libjpeg/jquant2.c:1144)
 
-void __cdecl finish_pass1(jpeg_decompress_struct *param_1)
+void __cdecl finish_pass1(jpeg_decompress_struct *cinfo)
 
 {
   jpeg_color_quantizer *pjVar1;
   
-  pjVar1 = param_1->cquantize;
-  param_1->colormap = (uchar **)pjVar1[1].start_pass;
-  select_colors(param_1,*(int *)&pjVar1[1].color_quantize);
+  pjVar1 = cinfo->cquantize;
+  cinfo->colormap = (uchar **)pjVar1[1].start_pass;
+  select_colors(cinfo,*(int *)&pjVar1[1].color_quantize);
   *(undefined1 *)&pjVar1[1].new_color_map = 1;
   return;
 }
@@ -1211,7 +1210,7 @@ void __cdecl finish_pass1(jpeg_decompress_struct *param_1)
 
 // 143874F60  finish_pass2  (<external>/workspace/iw8/code_source/libs/libjpeg/jquant2.c:1157)
 
-void __cdecl finish_pass2(jpeg_decompress_struct *param_1)
+void __cdecl finish_pass2(jpeg_decompress_struct *cinfo)
 
 {
   return;
@@ -1220,52 +1219,52 @@ void __cdecl finish_pass2(jpeg_decompress_struct *param_1)
 
 // 143876200  start_pass_2_quant  (<external>/workspace/iw8/code_source/libs/libjpeg/jquant2.c:1168)
 
-void __cdecl start_pass_2_quant(jpeg_decompress_struct *param_1,uchar param_2)
+void __cdecl start_pass_2_quant(jpeg_decompress_struct *cinfo,uchar is_pre_scan)
 
 {
   int iVar1;
   jpeg_color_quantizer *pjVar2;
   _func___cdecl_void_jpeg_decompress_struct_ptr *p_Var3;
-  ulong64 uVar4;
-  code *pcVar5;
-  _func___cdecl_void_jpeg_decompress_struct_ptr_uchar *p_Var6;
-  longlong lVar7;
-  bool bVar8;
+  ulong64 bytestozero;
+  code *pcVar4;
+  _func___cdecl_void_jpeg_decompress_struct_ptr_uchar *target;
+  longlong lVar5;
+  bool bVar6;
   
-  pjVar2 = param_1->cquantize;
+  pjVar2 = cinfo->cquantize;
   p_Var3 = pjVar2[1].finish_pass;
-  bVar8 = param_1->dither_mode != JDITHER_NONE;
-  if (bVar8) {
-    param_1->dither_mode = JDITHER_FS;
+  bVar6 = cinfo->dither_mode != JDITHER_NONE;
+  if (bVar6) {
+    cinfo->dither_mode = JDITHER_FS;
   }
-  if (param_2 == '\0') {
-    pcVar5 = pass2_fs_dither;
-    if (!bVar8) {
-      pcVar5 = pass2_no_dither;
+  if (is_pre_scan == '\0') {
+    pcVar4 = pass2_fs_dither;
+    if (!bVar6) {
+      pcVar4 = pass2_no_dither;
     }
-    pjVar2->color_quantize = pcVar5;
+    pjVar2->color_quantize = pcVar4;
     pjVar2->finish_pass = finish_pass2;
-    iVar1 = param_1->actual_number_of_colors;
+    iVar1 = cinfo->actual_number_of_colors;
     if (iVar1 < 1) {
-      param_1->err->msg_code = 0x38;
-      (param_1->err->msg_parm).i[0] = 1;
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+      cinfo->err->msg_code = 0x38;
+      (cinfo->err->msg_parm).i[0] = 1;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
     }
     if (0x100 < iVar1) {
-      param_1->err->msg_code = 0x39;
-      (param_1->err->msg_parm).i[0] = 0x100;
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+      cinfo->err->msg_code = 0x39;
+      (cinfo->err->msg_parm).i[0] = 0x100;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
     }
-    if (param_1->dither_mode == JDITHER_FS) {
-      p_Var6 = pjVar2[2].start_pass;
-      uVar4 = (ulonglong)(param_1->output_width + 2) * 6;
-      if (p_Var6 == (_func___cdecl_void_jpeg_decompress_struct_ptr_uchar *)0x0) {
-        p_Var6 = (*param_1->mem->alloc_large)((jpeg_common_struct *)param_1,1,uVar4);
-        pjVar2[2].start_pass = p_Var6;
+    if (cinfo->dither_mode == JDITHER_FS) {
+      target = pjVar2[2].start_pass;
+      bytestozero = (ulonglong)(cinfo->output_width + 2) * 6;
+      if (target == (_func___cdecl_void_jpeg_decompress_struct_ptr_uchar *)0x0) {
+        target = (*cinfo->mem->alloc_large)((jpeg_common_struct *)cinfo,1,bytestozero);
+        pjVar2[2].start_pass = target;
       }
-      jzero_far(p_Var6,uVar4);
+      jzero_far(target,bytestozero);
       if (pjVar2[2].finish_pass == (_func___cdecl_void_jpeg_decompress_struct_ptr *)0x0) {
-        init_error_limit(param_1);
+        init_error_limit(cinfo);
       }
       *(undefined1 *)&pjVar2[2].color_quantize = 0;
     }
@@ -1276,11 +1275,11 @@ void __cdecl start_pass_2_quant(jpeg_decompress_struct *param_1,uchar param_2)
     pjVar2->finish_pass = finish_pass1;
   }
   if (*(char *)&pjVar2[1].new_color_map != '\0') {
-    lVar7 = 0;
+    lVar5 = 0;
     do {
-      jzero_far(*(void **)(p_Var3 + lVar7 * 8),0x1000);
-      lVar7 = lVar7 + 1;
-    } while (lVar7 < 0x20);
+      jzero_far(*(void **)(p_Var3 + lVar5 * 8),0x1000);
+      lVar5 = lVar5 + 1;
+    } while (lVar5 < 0x20);
     *(undefined1 *)&pjVar2[1].new_color_map = 0;
   }
   return;
@@ -1289,17 +1288,17 @@ void __cdecl start_pass_2_quant(jpeg_decompress_struct *param_1,uchar param_2)
 
 // 143875610  new_color_map_2_quant  (<external>/workspace/iw8/code_source/libs/libjpeg/jquant2.c:1231)
 
-void __cdecl new_color_map_2_quant(jpeg_decompress_struct *param_1)
+void __cdecl new_color_map_2_quant(jpeg_decompress_struct *cinfo)
 
 {
-  *(undefined1 *)&param_1->cquantize[1].new_color_map = 1;
+  *(undefined1 *)&cinfo->cquantize[1].new_color_map = 1;
   return;
 }
 
 
 // 143875190  jinit_2pass_quantizer  (<external>/workspace/iw8/code_source/libs/libjpeg/jquant2.c:1245)
 
-void __cdecl jinit_2pass_quantizer(jpeg_decompress_struct *param_1)
+void __cdecl jinit_2pass_quantizer(jpeg_decompress_struct *cinfo)
 
 {
   uint uVar1;
@@ -1310,48 +1309,48 @@ void __cdecl jinit_2pass_quantizer(jpeg_decompress_struct *param_1)
   _func___cdecl_void_jpeg_decompress_struct_ptr_uchar *p_Var6;
   uchar **ppuVar7;
   
-  pjVar2 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x58);
-  param_1->cquantize = pjVar2;
+  pjVar2 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x58);
+  cinfo->cquantize = pjVar2;
   ppuVar5 = (uchar **)0x0;
   pjVar2->start_pass = start_pass_2_quant;
   pjVar2->new_color_map = new_color_map_2_quant;
   pjVar2[2].start_pass = (_func___cdecl_void_jpeg_decompress_struct_ptr_uchar *)0x0;
   pjVar2[2].finish_pass = (_func___cdecl_void_jpeg_decompress_struct_ptr *)0x0;
-  if (param_1->out_color_components != 3) {
-    param_1->err->msg_code = 0x2f;
-    (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+  if (cinfo->out_color_components != 3) {
+    cinfo->err->msg_code = 0x2f;
+    (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
   }
-  p_Var3 = (*param_1->mem->alloc_small)((jpeg_common_struct *)param_1,1,0x100);
+  p_Var3 = (*cinfo->mem->alloc_small)((jpeg_common_struct *)cinfo,1,0x100);
   pjVar2[1].finish_pass = p_Var3;
   ppuVar7 = ppuVar5;
   do {
-    pvVar4 = (*param_1->mem->alloc_large)((jpeg_common_struct *)param_1,1,0x1000);
+    pvVar4 = (*cinfo->mem->alloc_large)((jpeg_common_struct *)cinfo,1,0x1000);
     *(void **)((longlong)ppuVar7 + (longlong)pjVar2[1].finish_pass) = pvVar4;
     ppuVar7 = ppuVar7 + 1;
   } while ((longlong)ppuVar7 < 0x100);
   *(undefined1 *)&pjVar2[1].new_color_map = 1;
-  if (param_1->enable_2pass_quant != '\0') {
-    uVar1 = param_1->desired_number_of_colors;
+  if (cinfo->enable_2pass_quant != '\0') {
+    uVar1 = cinfo->desired_number_of_colors;
     if ((int)uVar1 < 8) {
-      param_1->err->msg_code = 0x38;
-      (param_1->err->msg_parm).i[0] = 8;
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+      cinfo->err->msg_code = 0x38;
+      (cinfo->err->msg_parm).i[0] = 8;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
     }
     if (0x100 < (int)uVar1) {
-      param_1->err->msg_code = 0x39;
-      (param_1->err->msg_parm).i[0] = 0x100;
-      (*param_1->err->error_exit)((jpeg_common_struct *)param_1);
+      cinfo->err->msg_code = 0x39;
+      (cinfo->err->msg_parm).i[0] = 0x100;
+      (*cinfo->err->error_exit)((jpeg_common_struct *)cinfo);
     }
-    ppuVar5 = (*param_1->mem->alloc_sarray)((jpeg_common_struct *)param_1,1,uVar1,3);
+    ppuVar5 = (*cinfo->mem->alloc_sarray)((jpeg_common_struct *)cinfo,1,uVar1,3);
     *(uint *)&pjVar2[1].color_quantize = uVar1;
   }
   pjVar2[1].start_pass = (_func___cdecl_void_jpeg_decompress_struct_ptr_uchar *)ppuVar5;
-  if (param_1->dither_mode != JDITHER_NONE) {
-    param_1->dither_mode = JDITHER_FS;
-    p_Var6 = (*param_1->mem->alloc_large)
-                       ((jpeg_common_struct *)param_1,1,(ulonglong)(param_1->output_width + 2) * 6);
+  if (cinfo->dither_mode != JDITHER_NONE) {
+    cinfo->dither_mode = JDITHER_FS;
+    p_Var6 = (*cinfo->mem->alloc_large)
+                       ((jpeg_common_struct *)cinfo,1,(ulonglong)(cinfo->output_width + 2) * 6);
     pjVar2[2].start_pass = p_Var6;
-    init_error_limit(param_1);
+    init_error_limit(cinfo);
   }
   return;
 }

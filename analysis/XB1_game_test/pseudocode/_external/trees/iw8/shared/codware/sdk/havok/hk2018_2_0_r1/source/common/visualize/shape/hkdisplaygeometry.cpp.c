@@ -5,19 +5,19 @@
 
 hkDisplayGeometry * __thiscall
 hkDisplayGeometry::hkDisplayGeometry
-          (hkDisplayGeometry *this,hkGeometry *param_1,hkGeometryDecorations *param_2)
+          (hkDisplayGeometry *this,hkGeometry *geom,hkGeometryDecorations *geomDecorations)
 
 {
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined ***)this = vftable;
   *(undefined4 *)&this->field_0x10 = 0x1ffff;
-  (this->m_geometry).m_ptr = param_1;
-  if (param_1 != (hkGeometry *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  (this->m_geometry).m_ptr = geom;
+  if (geom != (hkGeometry *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)geom);
   }
-  (this->m_decorations).m_ptr = param_2;
-  if (param_2 != (hkGeometryDecorations *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_2);
+  (this->m_decorations).m_ptr = geomDecorations;
+  if (geomDecorations != (hkGeometryDecorations *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)geomDecorations);
   }
   this->m_type = HK_DISPLAY_ANY;
   *(__m128 *)&(this->m_transform).m_rotation = g_vectorfConstants[0x20];
@@ -76,7 +76,7 @@ void __thiscall hkDisplayGeometry::releaseGeometry(hkDisplayGeometry *this)
 
 void __thiscall
 hkDisplayGeometry::getWireframeGeometry
-          (hkDisplayGeometry *this,hkArrayBase<hkVector4f> *param_1,hkMemoryAllocator *param_2)
+          (hkDisplayGeometry *this,hkArrayBase<hkVector4f> *lines,hkMemoryAllocator *a)
 
 {
   int iVar1;
@@ -103,7 +103,7 @@ hkDisplayGeometry::getWireframeGeometry
   iVar4 = *(int *)&(phVar5->m_triangles).field_0x8 + -1;
   lVar7 = (longlong)iVar4;
   if (-1 < iVar4) {
-    uVar6 = param_1->m_size;
+    uVar6 = lines->m_size;
     lVar12 = lVar7 << 4;
     do {
       phVar5 = (this->m_geometry).m_ptr;
@@ -112,78 +112,78 @@ hkDisplayGeometry::getWireframeGeometry
       iVar4 = *(int *)(lVar9 + 8 + lVar12);
       iVar1 = *(int *)(lVar9 + 4 + lVar12);
       lVar9 = (longlong)*(int *)(lVar9 + lVar12) * 0x10;
-      if (uVar6 == (param_1->m_capacityAndFlags & 0x3fffffffU)) {
-        hkArrayUtil::_reserveMore(param_2,param_1,0x10);
-        uVar6 = param_1->m_size;
+      if (uVar6 == (lines->m_capacityAndFlags & 0x3fffffffU)) {
+        hkArrayUtil::_reserveMore(a,lines,0x10);
+        uVar6 = lines->m_size;
       }
       puVar10 = (ulong64 *)(lVar11 + lVar9);
       uVar3 = puVar10[1];
-      phVar2 = param_1->m_data;
+      phVar2 = lines->m_data;
       lVar8 = (longlong)iVar1 * 0x10;
       phVar2[(int)uVar6].m_quad.m128_u64[0] = *puVar10;
       phVar2[(int)uVar6].m_quad.m128_u64[1] = uVar3;
-      uVar6 = param_1->m_size + 1;
-      param_1->m_size = uVar6;
+      uVar6 = lines->m_size + 1;
+      lines->m_size = uVar6;
       lVar11 = *(longlong *)&((this->m_geometry).m_ptr)->m_vertices;
-      if (uVar6 == (param_1->m_capacityAndFlags & 0x3fffffffU)) {
-        hkArrayUtil::_reserveMore(param_2,param_1,0x10);
-        uVar6 = param_1->m_size;
+      if (uVar6 == (lines->m_capacityAndFlags & 0x3fffffffU)) {
+        hkArrayUtil::_reserveMore(a,lines,0x10);
+        uVar6 = lines->m_size;
       }
       puVar10 = (ulong64 *)(lVar11 + lVar8);
       uVar3 = puVar10[1];
-      phVar2 = param_1->m_data;
+      phVar2 = lines->m_data;
       phVar2[(int)uVar6].m_quad.m128_u64[0] = *puVar10;
       phVar2[(int)uVar6].m_quad.m128_u64[1] = uVar3;
-      uVar6 = param_1->m_size + 1;
-      param_1->m_size = uVar6;
+      uVar6 = lines->m_size + 1;
+      lines->m_size = uVar6;
       puVar10 = (ulong64 *)(lVar9 + *(longlong *)&((this->m_geometry).m_ptr)->m_vertices);
-      if (uVar6 == (param_1->m_capacityAndFlags & 0x3fffffffU)) {
-        hkArrayUtil::_reserveMore(param_2,param_1,0x10);
-        uVar6 = param_1->m_size;
+      if (uVar6 == (lines->m_capacityAndFlags & 0x3fffffffU)) {
+        hkArrayUtil::_reserveMore(a,lines,0x10);
+        uVar6 = lines->m_size;
       }
       uVar3 = puVar10[1];
-      phVar2 = param_1->m_data;
+      phVar2 = lines->m_data;
       lVar11 = (longlong)iVar4 * 0x10;
       phVar2[(int)uVar6].m_quad.m128_u64[0] = *puVar10;
       phVar2[(int)uVar6].m_quad.m128_u64[1] = uVar3;
-      uVar6 = param_1->m_size + 1;
-      param_1->m_size = uVar6;
+      uVar6 = lines->m_size + 1;
+      lines->m_size = uVar6;
       lVar9 = *(longlong *)&((this->m_geometry).m_ptr)->m_vertices;
-      if (uVar6 == (param_1->m_capacityAndFlags & 0x3fffffffU)) {
-        hkArrayUtil::_reserveMore(param_2,param_1,0x10);
-        uVar6 = param_1->m_size;
+      if (uVar6 == (lines->m_capacityAndFlags & 0x3fffffffU)) {
+        hkArrayUtil::_reserveMore(a,lines,0x10);
+        uVar6 = lines->m_size;
       }
       puVar10 = (ulong64 *)(lVar9 + lVar11);
       uVar3 = puVar10[1];
-      phVar2 = param_1->m_data;
+      phVar2 = lines->m_data;
       phVar2[(int)uVar6].m_quad.m128_u64[0] = *puVar10;
       phVar2[(int)uVar6].m_quad.m128_u64[1] = uVar3;
-      uVar6 = param_1->m_size + 1;
-      param_1->m_size = uVar6;
+      uVar6 = lines->m_size + 1;
+      lines->m_size = uVar6;
       puVar10 = (ulong64 *)(lVar8 + *(longlong *)&((this->m_geometry).m_ptr)->m_vertices);
-      if (uVar6 == (param_1->m_capacityAndFlags & 0x3fffffffU)) {
-        hkArrayUtil::_reserveMore(param_2,param_1,0x10);
-        uVar6 = param_1->m_size;
+      if (uVar6 == (lines->m_capacityAndFlags & 0x3fffffffU)) {
+        hkArrayUtil::_reserveMore(a,lines,0x10);
+        uVar6 = lines->m_size;
       }
       uVar3 = puVar10[1];
-      phVar2 = param_1->m_data;
+      phVar2 = lines->m_data;
       phVar2[(int)uVar6].m_quad.m128_u64[0] = *puVar10;
       phVar2[(int)uVar6].m_quad.m128_u64[1] = uVar3;
-      uVar6 = param_1->m_size + 1;
-      param_1->m_size = uVar6;
+      uVar6 = lines->m_size + 1;
+      lines->m_size = uVar6;
       puVar10 = (ulong64 *)(lVar11 + *(longlong *)&((this->m_geometry).m_ptr)->m_vertices);
-      if (uVar6 == (param_1->m_capacityAndFlags & 0x3fffffffU)) {
-        hkArrayUtil::_reserveMore(param_2,param_1,0x10);
-        uVar6 = param_1->m_size;
+      if (uVar6 == (lines->m_capacityAndFlags & 0x3fffffffU)) {
+        hkArrayUtil::_reserveMore(a,lines,0x10);
+        uVar6 = lines->m_size;
       }
       uVar3 = puVar10[1];
       lVar12 = lVar12 + -0x10;
-      phVar2 = param_1->m_data;
+      phVar2 = lines->m_data;
       phVar2[(int)uVar6].m_quad.m128_u64[0] = *puVar10;
       phVar2[(int)uVar6].m_quad.m128_u64[1] = uVar3;
-      uVar6 = param_1->m_size + 1;
+      uVar6 = lines->m_size + 1;
       lVar7 = lVar7 + -1;
-      param_1->m_size = uVar6;
+      lines->m_size = uVar6;
     } while (-1 < lVar7);
   }
   return;

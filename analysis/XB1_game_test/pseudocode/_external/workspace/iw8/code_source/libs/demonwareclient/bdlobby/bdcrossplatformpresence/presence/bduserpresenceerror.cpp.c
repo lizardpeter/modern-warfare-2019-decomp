@@ -15,32 +15,32 @@ bdUserPresenceError * __thiscall bdUserPresenceError::bdUserPresenceError(bdUser
 
 bdUserPresenceError * __thiscall
 bdUserPresenceError::bdUserPresenceError
-          (bdUserPresenceError *this,bdUserAccountID *param_1,uint param_2)
+          (bdUserPresenceError *this,bdUserAccountID *user,uint errorCode)
 
 {
-  bdUserAccountID::bdUserAccountID(&this->m_user,param_1);
-  this->m_errorCode = param_2;
+  bdUserAccountID::bdUserAccountID(&this->m_user,user);
+  this->m_errorCode = errorCode;
   return this;
 }
 
 
 // 1436F1D60  setUser  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresenceerror.cpp:25)
 
-void __thiscall bdUserPresenceError::setUser(bdUserPresenceError *this,bdUserAccountID *param_1)
+void __thiscall bdUserPresenceError::setUser(bdUserPresenceError *this,bdUserAccountID *user)
 
 {
-  bdStrlcpy((this->m_user).m_accountType,param_1->m_accountType,10);
-  (this->m_user).m_userID = param_1->m_userID;
+  bdStrlcpy((this->m_user).m_accountType,user->m_accountType,10);
+  (this->m_user).m_userID = user->m_userID;
   return;
 }
 
 
 // 1436F1D50  setErrorCode  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformpresence/presence/bduserpresenceerror.cpp:30)
 
-void __thiscall bdUserPresenceError::setErrorCode(bdUserPresenceError *this,uint param_1)
+void __thiscall bdUserPresenceError::setErrorCode(bdUserPresenceError *this,uint errorCode)
 
 {
-  this->m_errorCode = param_1;
+  this->m_errorCode = errorCode;
   return;
 }
 
@@ -71,7 +71,7 @@ uint __thiscall bdUserPresenceError::getErrorCode(bdUserPresenceError *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdUserPresenceError::deserialize(bdUserPresenceError *this,bdJSONDeserializer *param_1)
+bdUserPresenceError::deserialize(bdUserPresenceError *this,bdJSONDeserializer *deserializer)
 
 {
   bool bVar1;
@@ -91,11 +91,11 @@ bdUserPresenceError::deserialize(bdUserPresenceError *this,bdJSONDeserializer *p
   local_20 = '\0';
   cStack_1f = '\0';
   local_98[0] = 0;
-  bVar1 = bdJSONDeserializer::getUInt64(param_1,"userID",local_90);
+  bVar1 = bdJSONDeserializer::getUInt64(deserializer,"userID",local_90);
   if (((bVar1) &&
       (bVar1 = bdJSONDeserializer::getString
-                         (param_1,"accountType",(char *)&stack0xffffffffffffffd8,10), bVar1)) &&
-     (bVar1 = bdJSONDeserializer::getUInt32(param_1,"errorCode",local_98), bVar1)) {
+                         (deserializer,"accountType",(char *)&stack0xffffffffffffffd8,10), bVar1))
+     && (bVar1 = bdJSONDeserializer::getUInt32(deserializer,"errorCode",local_98), bVar1)) {
     bdUserAccountID::bdUserAccountID
               ((bdUserAccountID *)local_78,local_90,(char *)&stack0xffffffffffffffd8);
     bdUserAccountID::operator=(&this->m_user,(bdUserAccountID *)local_78);

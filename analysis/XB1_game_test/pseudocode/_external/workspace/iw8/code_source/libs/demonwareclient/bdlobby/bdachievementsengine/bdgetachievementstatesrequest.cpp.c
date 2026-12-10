@@ -4,19 +4,19 @@
 
 bool __thiscall
 bdStructBufferSerializer::writeString<1024>
-          (bdStructBufferSerializer *this,uint param_1,bdStructFixedSizeString<1024> *param_2)
+          (bdStructBufferSerializer *this,uint tag,bdStructFixedSizeString<1024> *string)
 
 {
   bool bVar1;
   void *pvVar2;
-  uint uVar3;
+  uint size;
   
-  pvVar2 = memchr(param_2,0,0x400);
-  uVar3 = 0x400;
+  pvVar2 = memchr(string,0,0x400);
+  size = 0x400;
   if (pvVar2 != (void *)0x0) {
-    uVar3 = (int)pvVar2 - (int)param_2;
+    size = (int)pvVar2 - (int)string;
   }
-  bVar1 = writeString(this,param_1,param_2->m_buffer,uVar3);
+  bVar1 = writeString(this,tag,string->m_buffer,size);
   return bVar1;
 }
 
@@ -25,12 +25,12 @@ bdStructBufferSerializer::writeString<1024>
 
 bdStructFixedSizeString<1024> * __thiscall
 bdStructFixedSizeString<1024>::bdStructFixedSizeString<1024>
-          (bdStructFixedSizeString<1024> *this,char *param_1)
+          (bdStructFixedSizeString<1024> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x401);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x401);
   if (0x400 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -49,8 +49,8 @@ bdStructFixedSizeString<1024>::bdStructFixedSizeString<1024>
 
 bdGetAchievementStatesRequest * __thiscall
 bdGetAchievementStatesRequest::bdGetAchievementStatesRequest
-          (bdGetAchievementStatesRequest *this,char *param_1,ushort param_2,ushort param_3,
-          char *param_4)
+          (bdGetAchievementStatesRequest *this,char *context,ushort kind,ushort limit,
+          char *pageToken)
 
 {
   uint *puVar1;
@@ -67,11 +67,11 @@ bdGetAchievementStatesRequest::bdGetAchievementStatesRequest
   *(undefined ***)
    ((this->m_context).m_buffer + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  bdStructFixedSizeString<20>::bdStructFixedSizeString<20>(&this->m_context,param_1);
+  bdStructFixedSizeString<20>::bdStructFixedSizeString<20>(&this->m_context,context);
   (this->m_kinds).m_size = 0;
-  this->m_limit = param_3;
+  this->m_limit = limit;
   this->m_includeUninitialized = false;
-  bdStructFixedSizeString<1024>::bdStructFixedSizeString<1024>(&this->m_pageToken,param_4);
+  bdStructFixedSizeString<1024>::bdStructFixedSizeString<1024>(&this->m_pageToken,pageToken);
   (this->m_statuses).m_size = 0;
   _eh_vector_constructor_iterator_
             (&this->m_achievementNames,0x65,3,
@@ -91,7 +91,7 @@ bdGetAchievementStatesRequest::bdGetAchievementStatesRequest
                  "No more capacity for pushBack");
   uVar2 = (this->m_kinds).m_size;
   if (uVar2 < 0x14) {
-    (this->m_kinds).m_elements[uVar2] = param_2;
+    (this->m_kinds).m_elements[uVar2] = kind;
     puVar1 = &(this->m_kinds).m_size;
     *puVar1 = *puVar1 + 1;
   }
@@ -134,7 +134,7 @@ bdStructOptionalObject<bdStructUserAccountID>::~bdStructOptionalObject<bdStructU
 
 bdGetAchievementStatesRequest * __thiscall
 bdGetAchievementStatesRequest::bdGetAchievementStatesRequest
-          (bdGetAchievementStatesRequest *this,char *param_1,ushort param_2,char *param_3)
+          (bdGetAchievementStatesRequest *this,char *context,ushort limit,char *pageToken)
 
 {
   int in_stack_00000028;
@@ -149,11 +149,11 @@ bdGetAchievementStatesRequest::bdGetAchievementStatesRequest
   *(undefined ***)
    ((this->m_context).m_buffer + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  bdStructFixedSizeString<20>::bdStructFixedSizeString<20>(&this->m_context,param_1);
+  bdStructFixedSizeString<20>::bdStructFixedSizeString<20>(&this->m_context,context);
   (this->m_kinds).m_size = 0;
-  this->m_limit = param_2;
+  this->m_limit = limit;
   this->m_includeUninitialized = false;
-  bdStructFixedSizeString<1024>::bdStructFixedSizeString<1024>(&this->m_pageToken,param_3);
+  bdStructFixedSizeString<1024>::bdStructFixedSizeString<1024>(&this->m_pageToken,pageToken);
   (this->m_statuses).m_size = 0;
   _eh_vector_constructor_iterator_
             (&this->m_achievementNames,0x65,3,
@@ -174,7 +174,7 @@ bdGetAchievementStatesRequest::bdGetAchievementStatesRequest
 // 1435BC4F0  addKind  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdgetachievementstatesrequest.cpp:43)
 
 bdGetAchievementStatesRequest * __thiscall
-bdGetAchievementStatesRequest::addKind(bdGetAchievementStatesRequest *this,ushort param_1)
+bdGetAchievementStatesRequest::addKind(bdGetAchievementStatesRequest *this,ushort kind)
 
 {
   uint *puVar1;
@@ -186,7 +186,7 @@ bdGetAchievementStatesRequest::addKind(bdGetAchievementStatesRequest *this,ushor
                  "No more capacity for pushBack");
   uVar2 = (this->m_kinds).m_size;
   if (uVar2 < 0x14) {
-    (this->m_kinds).m_elements[uVar2] = param_1;
+    (this->m_kinds).m_elements[uVar2] = kind;
     puVar1 = &(this->m_kinds).m_size;
     *puVar1 = *puVar1 + 1;
   }
@@ -197,7 +197,7 @@ bdGetAchievementStatesRequest::addKind(bdGetAchievementStatesRequest *this,ushor
 // 1435BC570  addStatus  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdgetachievementstatesrequest.cpp:49)
 
 bdGetAchievementStatesRequest * __thiscall
-bdGetAchievementStatesRequest::addStatus(bdGetAchievementStatesRequest *this,Enum param_1)
+bdGetAchievementStatesRequest::addStatus(bdGetAchievementStatesRequest *this,Enum status)
 
 {
   uint *puVar1;
@@ -209,7 +209,7 @@ bdGetAchievementStatesRequest::addStatus(bdGetAchievementStatesRequest *this,Enu
                  "No more capacity for pushBack");
   uVar2 = (this->m_statuses).m_size;
   if (uVar2 < 5) {
-    (this->m_statuses).m_elements[uVar2] = param_1;
+    (this->m_statuses).m_elements[uVar2] = status;
     puVar1 = &(this->m_statuses).m_size;
     *puVar1 = *puVar1 + 1;
   }
@@ -221,8 +221,8 @@ bdGetAchievementStatesRequest::addStatus(bdGetAchievementStatesRequest *this,Enu
 
 bool __thiscall
 bdStructBufferSerializer::writeUInt16Array<20>
-          (bdStructBufferSerializer *this,uint param_1,
-          bdStructFixedSizeArray<unsigned_short,20> *param_2)
+          (bdStructBufferSerializer *this,uint tag,bdStructFixedSizeArray<unsigned_short,20> *values
+          )
 
 {
   bool bVar1;
@@ -230,7 +230,7 @@ bdStructBufferSerializer::writeUInt16Array<20>
   ulonglong uVar3;
   uint uVar4;
   
-  uVar4 = param_2->m_size;
+  uVar4 = values->m_size;
   uVar3 = 0;
   bVar1 = true;
   if (uVar4 != 0) {
@@ -244,11 +244,11 @@ LAB_1435bbb70:
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                        ,"bdStructFixedSizeArray<unsigned short,20>::operator []",0x54,
                        "i is out of range");
-        bVar1 = writeUInt16(this,param_1,param_2->m_elements[uVar3]);
+        bVar1 = writeUInt16(this,tag,values->m_elements[uVar3]);
         if (!bVar1) goto LAB_1435bbb70;
         bVar1 = true;
       }
-      uVar4 = param_2->m_size;
+      uVar4 = values->m_size;
       uVar2 = (uint)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
     } while (uVar2 < uVar4);
@@ -280,7 +280,8 @@ ulong64 __thiscall bdStructFixedSizeString<1024>::getLength(bdStructFixedSizeStr
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bdGetAchievementStatesRequest * __thiscall
-bdGetAchievementStatesRequest::addAchievementName(bdGetAchievementStatesRequest *this,char *param_1)
+bdGetAchievementStatesRequest::addAchievementName
+          (bdGetAchievementStatesRequest *this,char *achievementName)
 
 {
   uint *puVar1;
@@ -309,7 +310,7 @@ bdGetAchievementStatesRequest::addAchievementName(bdGetAchievementStatesRequest 
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_d8;
-  uVar5 = bdStrlcpy((char *)&local_88,param_1,0x65);
+  uVar5 = bdStrlcpy((char *)&local_88,achievementName,0x65);
   if (100 < uVar5) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -365,7 +366,8 @@ bdGetAchievementStatesRequest::addAchievementName(bdGetAchievementStatesRequest 
 // 1435BC210  addAchievementId  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdgetachievementstatesrequest.cpp:61)
 
 bdGetAchievementStatesRequest * __thiscall
-bdGetAchievementStatesRequest::addAchievementId(bdGetAchievementStatesRequest *this,ulong64 param_1)
+bdGetAchievementStatesRequest::addAchievementId
+          (bdGetAchievementStatesRequest *this,ulong64 achievementId)
 
 {
   uint *puVar1;
@@ -377,7 +379,7 @@ bdGetAchievementStatesRequest::addAchievementId(bdGetAchievementStatesRequest *t
                  "No more capacity for pushBack");
   uVar2 = (this->m_achievementIds).m_size;
   if (uVar2 < 3) {
-    (this->m_achievementIds).m_elements[uVar2] = param_1;
+    (this->m_achievementIds).m_elements[uVar2] = achievementId;
     puVar1 = &(this->m_achievementIds).m_size;
     *puVar1 = *puVar1 + 1;
   }
@@ -398,10 +400,10 @@ char * __thiscall bdStructFixedSizeString<1024>::getBuffer(bdStructFixedSizeStri
 
 bdGetAchievementStatesRequest * __thiscall
 bdGetAchievementStatesRequest::setIncludeUninitialized
-          (bdGetAchievementStatesRequest *this,bool param_1)
+          (bdGetAchievementStatesRequest *this,bool includeUninitialized)
 
 {
-  this->m_includeUninitialized = param_1;
+  this->m_includeUninitialized = includeUninitialized;
   return this;
 }
 
@@ -413,8 +415,8 @@ bdGetAchievementStatesRequest::setIncludeUninitialized
 
 bdGetAchievementStatesRequest * __thiscall
 bdGetAchievementStatesRequest::setUser
-          (bdGetAchievementStatesRequest *this,bdUserAccountID *param_1,bdUserAccountID *param_2,
-          bdPlatformID param_3)
+          (bdGetAchievementStatesRequest *this,bdUserAccountID *user,bdUserAccountID *firstPartyUser
+          ,bdPlatformID platform)
 
 {
   bdStructOptionalObject<bdStructUserAccountID> *pbVar1;
@@ -429,7 +431,7 @@ bdGetAchievementStatesRequest::setUser
   
   local_108 = 0xfffffffffffffffe;
   local_50._24_8_ = __security_cookie ^ (ulonglong)auStack_128;
-  bdStructUserAccountID::bdStructUserAccountID((bdStructUserAccountID *)(local_a8 + 0x10),param_1);
+  bdStructUserAccountID::bdStructUserAccountID((bdStructUserAccountID *)(local_a8 + 0x10),user);
   local_f8[0] = true;
   bdStructUserAccountID::bdStructUserAccountID
             ((bdStructUserAccountID *)local_f0,(bdStructUserAccountID *)(local_a8 + 0x10));
@@ -450,7 +452,8 @@ bdGetAchievementStatesRequest::setUser
   bdStructBufferSerializable::~bdStructBufferSerializable(&local_50);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_a8 + 0x48));
   bdReferencable::~bdReferencable((bdReferencable *)&local_50);
-  bdStructUserAccountID::bdStructUserAccountID((bdStructUserAccountID *)(local_a8 + 0x10),param_2);
+  bdStructUserAccountID::bdStructUserAccountID
+            ((bdStructUserAccountID *)(local_a8 + 0x10),firstPartyUser);
   local_f8[0] = true;
   bdStructUserAccountID::bdStructUserAccountID
             ((bdStructUserAccountID *)local_f0,(bdStructUserAccountID *)(local_a8 + 0x10));
@@ -473,7 +476,7 @@ bdGetAchievementStatesRequest::setUser
   bdReferencable::~bdReferencable((bdReferencable *)&local_50);
   if (&this->m_platform != (bdStructOptionalObject<bdPlatformID> *)local_100) {
     (this->m_platform).m_hasValue = true;
-    (this->m_platform).m_value = param_3;
+    (this->m_platform).m_value = platform;
   }
   return this;
 }
@@ -483,27 +486,27 @@ bdGetAchievementStatesRequest::setUser
 
 bool __thiscall
 bdGetAchievementStatesRequest::serialize
-          (bdGetAchievementStatesRequest *this,bdStructBufferSerializer *param_1)
+          (bdGetAchievementStatesRequest *this,bdStructBufferSerializer *serializer)
 
 {
-  bdStructFixedSizeString<20> *_Buf;
-  bdStructFixedSizeString<1024> *_Buf_00;
+  bdStructFixedSizeString<20> *value;
+  bdStructFixedSizeString<1024> *value_00;
   bool bVar1;
   bool bVar2;
   void *pvVar3;
   uint uVar4;
   uint uVar5;
   ulonglong uVar7;
-  bdStructFixedSizeString<100> *_Buf_01;
+  bdStructFixedSizeString<100> *value_01;
   ulonglong uVar6;
   
-  _Buf = &this->m_context;
-  pvVar3 = memchr(_Buf,0,0x14);
+  value = &this->m_context;
+  pvVar3 = memchr(value,0,0x14);
   uVar5 = 0x14;
   if (pvVar3 != (void *)0x0) {
-    uVar5 = (int)pvVar3 - (int)_Buf;
+    uVar5 = (int)pvVar3 - (int)value;
   }
-  bVar2 = bdStructBufferSerializer::writeString(param_1,1,_Buf->m_buffer,uVar5);
+  bVar2 = bdStructBufferSerializer::writeString(serializer,1,value->m_buffer,uVar5);
   uVar7 = 0;
   if (bVar2) {
     uVar5 = (this->m_kinds).m_size;
@@ -516,8 +519,8 @@ bdGetAchievementStatesRequest::serialize
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                          ,"bdStructFixedSizeArray<unsigned short,20>::operator []",0x54,
                          "i is out of range");
-          bVar2 = bdStructBufferSerializer::writeUInt16(param_1,2,(this->m_kinds).m_elements[uVar6])
-          ;
+          bVar2 = bdStructBufferSerializer::writeUInt16
+                            (serializer,2,(this->m_kinds).m_elements[uVar6]);
           if (!bVar2) goto LAB_1435bc836;
           bVar2 = true;
         }
@@ -531,15 +534,15 @@ LAB_1435bc836:
       } while (uVar4 < uVar5);
       if (!bVar2) goto LAB_1435bc899;
     }
-    bVar2 = bdStructBufferSerializer::writeUInt16(param_1,3,this->m_limit);
+    bVar2 = bdStructBufferSerializer::writeUInt16(serializer,3,this->m_limit);
     if (!bVar2) goto LAB_1435bc899;
-    _Buf_00 = &this->m_pageToken;
-    pvVar3 = memchr(_Buf_00,0,0x400);
+    value_00 = &this->m_pageToken;
+    pvVar3 = memchr(value_00,0,0x400);
     uVar5 = 0x400;
     if (pvVar3 != (void *)0x0) {
-      uVar5 = (int)pvVar3 - (int)_Buf_00;
+      uVar5 = (int)pvVar3 - (int)value_00;
     }
-    bVar2 = bdStructBufferSerializer::writeString(param_1,4,_Buf_00->m_buffer,uVar5);
+    bVar2 = bdStructBufferSerializer::writeString(serializer,4,value_00->m_buffer,uVar5);
     if (!bVar2) goto LAB_1435bc899;
     bVar2 = true;
   }
@@ -556,7 +559,7 @@ LAB_1435bc899:
                        ,"bdStructFixedSizeArray<enum bdAchievementStatus::Enum,5>::operator []",0x54
                        ,"i is out of range");
         bVar2 = bdStructBufferSerializer::writeUInt16
-                          (param_1,5,(short)(this->m_statuses).m_elements[uVar6]);
+                          (serializer,5,(short)(this->m_statuses).m_elements[uVar6]);
         if (!bVar2) goto LAB_1435bc8fc;
         bVar2 = true;
       }
@@ -576,13 +579,13 @@ LAB_1435bc8fc:
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                        ,"bdStructFixedSizeArray<class bdStructFixedSizeString<100>,3>::operator []",
                        0x54,"i is out of range");
-        _Buf_01 = (this->m_achievementNames).m_elements + uVar6;
-        pvVar3 = memchr(_Buf_01,0,100);
+        value_01 = (this->m_achievementNames).m_elements + uVar6;
+        pvVar3 = memchr(value_01,0,100);
         uVar5 = 100;
         if (pvVar3 != (void *)0x0) {
-          uVar5 = (int)pvVar3 - (int)_Buf_01;
+          uVar5 = (int)pvVar3 - (int)value_01;
         }
-        bVar2 = bdStructBufferSerializer::writeString(param_1,6,_Buf_01->m_buffer,uVar5);
+        bVar2 = bdStructBufferSerializer::writeString(serializer,6,value_01->m_buffer,uVar5);
         if (!bVar2) goto LAB_1435bc999;
         bVar2 = true;
       }
@@ -602,7 +605,7 @@ LAB_1435bc999:
                        ,"bdStructFixedSizeArray<unsigned __int64,3>::operator []",0x54,
                        "i is out of range");
         bVar2 = bdStructBufferSerializer::writeUInt64
-                          (param_1,7,(this->m_achievementIds).m_elements[uVar7]);
+                          (serializer,7,(this->m_achievementIds).m_elements[uVar7]);
         if (!bVar2) goto LAB_1435bca07;
         bVar2 = true;
       }
@@ -615,7 +618,8 @@ LAB_1435bca07:
     } while (uVar5 < (this->m_achievementIds).m_size);
   }
   if ((bVar2) &&
-     (bVar2 = bdStructBufferSerializer::writeBool(param_1,8,this->m_includeUninitialized), bVar2)) {
+     (bVar2 = bdStructBufferSerializer::writeBool(serializer,8,this->m_includeUninitialized), bVar2)
+     ) {
     bVar2 = true;
   }
   else {
@@ -629,8 +633,8 @@ LAB_1435bca07:
                      ,"bdStructOptionalObject<class bdStructUserAccountID>::getValue",0x3c,
                      "Has no value");
       bVar2 = bdStructBufferSerializer::writeObject
-                        (param_1,9,(bdStructBufferSerializable *)&(this->m_user).m_value.field_0x38)
-      ;
+                        (serializer,9,
+                         (bdStructBufferSerializable *)&(this->m_user).m_value.field_0x38);
       if (bVar2) {
         bVar2 = true;
         goto LAB_1435bca91;
@@ -647,7 +651,7 @@ LAB_1435bca91:
                      ,"bdStructOptionalObject<class bdStructUserAccountID>::getValue",0x3c,
                      "Has no value");
       bVar2 = bdStructBufferSerializer::writeObject
-                        (param_1,10,
+                        (serializer,10,
                          (bdStructBufferSerializable *)&(this->m_firstPartyUser).m_value.field_0x38)
       ;
       if (bVar2) {
@@ -664,7 +668,8 @@ LAB_1435bcae8:
       bdHandleAssert(bVar1,"m_hasValue",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructoptionalobject.inl"
                      ,"bdStructOptionalObject<enum bdPlatformID>::getValue",0x3c,"Has no value");
-      bVar2 = bdStructBufferSerializer::writeUByte8(param_1,0xb,(char)(this->m_platform).m_value);
+      bVar2 = bdStructBufferSerializer::writeUByte8(serializer,0xb,(char)(this->m_platform).m_value)
+      ;
       if (bVar2) {
         return true;
       }
@@ -677,13 +682,12 @@ LAB_1435bcae8:
 
 // 1435BC600  copy  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:84)
 
-void __thiscall
-bdStructFixedSizeString<1024>::copy(bdStructFixedSizeString<1024> *this,char *param_1)
+void __thiscall bdStructFixedSizeString<1024>::copy(bdStructFixedSizeString<1024> *this,char *s)
 
 {
   ulong64 uVar1;
   
-  uVar1 = bdStrlcpy(this->m_buffer,param_1,0x401);
+  uVar1 = bdStrlcpy(this->m_buffer,s,0x401);
   if (0x400 < uVar1) {
     bdHandleAssert(false,"\"sLength <= MaxLength\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
@@ -702,7 +706,7 @@ bdStructFixedSizeString<1024>::copy(bdStructFixedSizeString<1024> *this,char *pa
 
 bool __thiscall
 bdGetAchievementStatesRequest::deserialize
-          (bdGetAchievementStatesRequest *this,bdStructBufferDeserializer *param_1)
+          (bdGetAchievementStatesRequest *this,bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",

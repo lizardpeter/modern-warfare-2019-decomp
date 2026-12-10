@@ -6,8 +6,8 @@
 
 hkResult __cdecl
 hkPlaneEquationUtil::findTriPlaneIntersectionPoint
-          (hkArray<hkVector4f,hkContainerHeapAllocator> *param_1,int param_2,int param_3,int param_4
-          ,IntersectionPoint *param_5)
+          (hkArray<hkVector4f,hkContainerHeapAllocator> *planeEquations,int planeAIndex,
+          int planeBIndex,int planeCIndex,IntersectionPoint *intersectionPointOut)
 
 {
   undefined1 auVar1 [16];
@@ -28,10 +28,10 @@ hkPlaneEquationUtil::findTriPlaneIntersectionPoint
   float fVar16;
   undefined1 auVar17 [16];
   
-  lVar2 = *(longlong *)param_1;
-  auVar1 = *(undefined1 (*) [16])(lVar2 + (longlong)param_3 * 0x10);
+  lVar2 = *(longlong *)planeEquations;
+  auVar1 = *(undefined1 (*) [16])(lVar2 + (longlong)planeBIndex * 0x10);
   auVar3 = vshufps_avx(auVar1,auVar1,0xc9);
-  auVar11 = *(undefined1 (*) [16])(lVar2 + (longlong)param_4 * 0x10);
+  auVar11 = *(undefined1 (*) [16])(lVar2 + (longlong)planeCIndex * 0x10);
   auVar8 = vshufps_avx(auVar11,auVar11,0xc9);
   auVar6._0_4_ = auVar8._0_4_ * auVar1._0_4_;
   auVar6._4_4_ = auVar8._4_4_ * auVar1._4_4_;
@@ -43,7 +43,7 @@ hkPlaneEquationUtil::findTriPlaneIntersectionPoint
   auVar9._12_4_ = auVar11._12_4_ * auVar3._12_4_;
   auVar6 = vsubps_avx(auVar6,auVar9);
   auVar9 = vshufps_avx(auVar6,auVar6,0xc9);
-  auVar6 = *(undefined1 (*) [16])(lVar2 + (longlong)param_2 * 0x10);
+  auVar6 = *(undefined1 (*) [16])(lVar2 + (longlong)planeAIndex * 0x10);
   auVar12 = vshufps_avx(auVar6,auVar6,0xc9);
   auVar7._0_4_ = auVar12._0_4_ * auVar11._0_4_;
   auVar7._4_4_ = auVar12._4_4_ * auVar11._4_4_;
@@ -91,26 +91,26 @@ hkPlaneEquationUtil::findTriPlaneIntersectionPoint
     fVar16 = auVar1._12_4_ * auVar12._12_4_ + auVar11._12_4_ * auVar9._12_4_ +
              auVar6._12_4_ * auVar8._12_4_;
     auVar1 = vrcpps_avx(auVar3);
-    (param_5->m_location).m_quad.m128_f32[0] = fVar13;
-    (param_5->m_location).m_quad.m128_f32[1] = fVar14;
-    (param_5->m_location).m_quad.m128_f32[2] = fVar15;
-    (param_5->m_location).m_quad.m128_f32[3] = fVar16;
+    (intersectionPointOut->m_location).m_quad.m128_f32[0] = fVar13;
+    (intersectionPointOut->m_location).m_quad.m128_f32[1] = fVar14;
+    (intersectionPointOut->m_location).m_quad.m128_f32[2] = fVar15;
+    (intersectionPointOut->m_location).m_quad.m128_f32[3] = fVar16;
     auVar4 = hkMath::hkSse_floatTwo;
-    param_5->m_planeA = param_2;
-    param_5->m_planeB = param_3;
-    param_5->m_planeC = param_4;
+    intersectionPointOut->m_planeA = planeAIndex;
+    intersectionPointOut->m_planeB = planeBIndex;
+    intersectionPointOut->m_planeC = planeCIndex;
     auVar11._0_4_ = auVar1._0_4_ * auVar3._0_4_;
     auVar11._4_4_ = auVar1._4_4_ * auVar3._4_4_;
     auVar11._8_4_ = auVar1._8_4_ * auVar3._8_4_;
     auVar11._12_4_ = auVar1._12_4_ * auVar3._12_4_;
     auVar11 = vsubps_avx((undefined1  [16])auVar4,auVar11);
-    (param_5->m_location).m_quad.m128_f32[0] = fVar13 * auVar11._0_4_ * auVar1._0_4_;
-    (param_5->m_location).m_quad.m128_f32[1] = fVar14 * auVar11._4_4_ * auVar1._4_4_;
-    (param_5->m_location).m_quad.m128_f32[2] = fVar15 * auVar11._8_4_ * auVar1._8_4_;
-    (param_5->m_location).m_quad.m128_f32[3] = fVar16 * auVar11._12_4_ * auVar1._12_4_;
-    if (param_3 < param_2) {
-      param_5->m_planeA = param_3;
-      param_5->m_planeB = param_2;
+    (intersectionPointOut->m_location).m_quad.m128_f32[0] = fVar13 * auVar11._0_4_ * auVar1._0_4_;
+    (intersectionPointOut->m_location).m_quad.m128_f32[1] = fVar14 * auVar11._4_4_ * auVar1._4_4_;
+    (intersectionPointOut->m_location).m_quad.m128_f32[2] = fVar15 * auVar11._8_4_ * auVar1._8_4_;
+    (intersectionPointOut->m_location).m_quad.m128_f32[3] = fVar16 * auVar11._12_4_ * auVar1._12_4_;
+    if (planeBIndex < planeAIndex) {
+      intersectionPointOut->m_planeA = planeBIndex;
+      intersectionPointOut->m_planeB = planeAIndex;
     }
     iVar5 = 0;
   }
@@ -126,8 +126,9 @@ hkPlaneEquationUtil::findTriPlaneIntersectionPoint
 
 hkResult __cdecl
 hkPlaneEquationUtil::findPlanarIntersections
-          (hkVector4f *param_1,hkArray<hkVector4f,hkContainerHeapAllocator> *param_2,int param_3,
-          int param_4,IntersectionPoint *param_5,IntersectionPoint *param_6)
+          (hkVector4f *intersectionLineDir,
+          hkArray<hkVector4f,hkContainerHeapAllocator> *planeEquations,int planeAIndex,
+          int planeBIndex,IntersectionPoint *upperPointOut,IntersectionPoint *lowerPointOut)
 
 {
   undefined1 auVar1 [16];
@@ -152,44 +153,44 @@ hkPlaneEquationUtil::findPlanarIntersections
   
   iVar5 = 0;
   bVar2 = false;
-  param_5->m_planeA = -1;
-  param_5->m_planeB = -1;
-  param_5->m_planeC = -1;
-  param_6->m_planeA = -1;
-  param_6->m_planeB = -1;
-  param_6->m_planeC = -1;
-  if (0 < *(int *)&param_2->field_0x8) {
+  upperPointOut->m_planeA = -1;
+  upperPointOut->m_planeB = -1;
+  upperPointOut->m_planeC = -1;
+  lowerPointOut->m_planeA = -1;
+  lowerPointOut->m_planeB = -1;
+  lowerPointOut->m_planeC = -1;
+  if (0 < *(int *)&planeEquations->field_0x8) {
     lVar4 = 0;
     uVar13 = 0xc7c35000;
     local_38 = in_ZMM6._0_16_;
     do {
-      if (((iVar5 != param_3) && (iVar5 != param_4)) &&
+      if (((iVar5 != planeAIndex) && (iVar5 != planeBIndex)) &&
          (hVar3 = findTriPlaneIntersectionPoint
-                            (param_2,param_3,param_4,iVar5,(IntersectionPoint *)&local_68),
-         -1 < hVar3.m_code)) {
+                            (planeEquations,planeAIndex,planeBIndex,iVar5,
+                             (IntersectionPoint *)&local_68), -1 < hVar3.m_code)) {
         if (!bVar2) {
           bVar2 = true;
           auVar7._4_8_ = SUB128(ZEXT812(0),4);
           auVar7._0_4_ = uVar13;
           auVar7._12_4_ = 0;
           auVar7 = vshufps_avx(auVar7,auVar7,0);
-          fVar8 = auVar7._0_4_ * (param_1->m_quad).m128_f32[0] + local_68.m128_f32[0];
-          fVar9 = auVar7._4_4_ * (param_1->m_quad).m128_f32[1] + local_68.m128_f32[1];
-          fVar10 = auVar7._8_4_ * (param_1->m_quad).m128_f32[2] + local_68.m128_f32[2];
-          fVar11 = auVar7._12_4_ * (param_1->m_quad).m128_f32[3] + local_68.m128_f32[3];
+          fVar8 = auVar7._0_4_ * (intersectionLineDir->m_quad).m128_f32[0] + local_68.m128_f32[0];
+          fVar9 = auVar7._4_4_ * (intersectionLineDir->m_quad).m128_f32[1] + local_68.m128_f32[1];
+          fVar10 = auVar7._8_4_ * (intersectionLineDir->m_quad).m128_f32[2] + local_68.m128_f32[2];
+          fVar11 = auVar7._12_4_ * (intersectionLineDir->m_quad).m128_f32[3] + local_68.m128_f32[3];
           auVar7 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
           auVar7 = vpshufd_avx(auVar7,0);
-          (param_6->m_location).m_quad.m128_f32[0] = fVar8;
-          (param_6->m_location).m_quad.m128_f32[1] = fVar9;
-          (param_6->m_location).m_quad.m128_f32[2] = fVar10;
-          (param_6->m_location).m_quad.m128_f32[3] = fVar11;
-          (param_5->m_location).m_quad.m128_u32[0] = (uint)fVar8 ^ auVar7._0_4_;
-          (param_5->m_location).m_quad.m128_u32[1] = (uint)fVar9 ^ auVar7._4_4_;
-          (param_5->m_location).m_quad.m128_u32[2] = (uint)fVar10 ^ auVar7._8_4_;
-          (param_5->m_location).m_quad.m128_u32[3] = (uint)fVar11 ^ auVar7._12_4_;
+          (lowerPointOut->m_location).m_quad.m128_f32[0] = fVar8;
+          (lowerPointOut->m_location).m_quad.m128_f32[1] = fVar9;
+          (lowerPointOut->m_location).m_quad.m128_f32[2] = fVar10;
+          (lowerPointOut->m_location).m_quad.m128_f32[3] = fVar11;
+          (upperPointOut->m_location).m_quad.m128_u32[0] = (uint)fVar8 ^ auVar7._0_4_;
+          (upperPointOut->m_location).m_quad.m128_u32[1] = (uint)fVar9 ^ auVar7._4_4_;
+          (upperPointOut->m_location).m_quad.m128_u32[2] = (uint)fVar10 ^ auVar7._8_4_;
+          (upperPointOut->m_location).m_quad.m128_u32[3] = (uint)fVar11 ^ auVar7._12_4_;
         }
-        lVar6 = *(longlong *)param_2;
-        auVar7 = vsubps_avx((undefined1  [16])(param_6->m_location).m_quad,
+        lVar6 = *(longlong *)planeEquations;
+        auVar7 = vsubps_avx((undefined1  [16])(lowerPointOut->m_location).m_quad,
                             (undefined1  [16])local_68);
         auVar12._0_12_ = ZEXT812(0);
         auVar12._12_4_ = 0;
@@ -197,45 +198,45 @@ hkPlaneEquationUtil::findPlanarIntersections
         auVar1 = vsubps_avx(auVar12,(undefined1  [16])g_vectorfConstants[0x26]);
         if (auVar1._0_4_ < auVar7._0_4_) {
                     /* WARNING: Store size is inaccurate */
-          *(__m128 *)(param_6->m_location).m_quad.m128_f32 = local_68;
-          param_6->m_planeA = local_58;
-          param_6->m_planeB = local_54;
-          param_6->m_planeC = local_50;
-          lVar6 = *(longlong *)param_2;
+          *(__m128 *)(lowerPointOut->m_location).m_quad.m128_f32 = local_68;
+          lowerPointOut->m_planeA = local_58;
+          lowerPointOut->m_planeB = local_54;
+          lowerPointOut->m_planeC = local_50;
+          lVar6 = *(longlong *)planeEquations;
         }
-        auVar7 = vsubps_avx((undefined1  [16])(param_5->m_location).m_quad,
+        auVar7 = vsubps_avx((undefined1  [16])(upperPointOut->m_location).m_quad,
                             (undefined1  [16])local_68);
         auVar7 = vdpps_avx(*(undefined1 (*) [16])(lVar6 + lVar4),auVar7,0x7f);
         auVar1 = vsubps_avx(auVar12,(undefined1  [16])g_vectorfConstants[0x26]);
         if (auVar1._0_4_ < auVar7._0_4_) {
                     /* WARNING: Store size is inaccurate */
-          *(__m128 *)(param_5->m_location).m_quad.m128_f32 = local_68;
-          param_5->m_planeA = local_58;
-          param_5->m_planeB = local_54;
-          param_5->m_planeC = local_50;
+          *(__m128 *)(upperPointOut->m_location).m_quad.m128_f32 = local_68;
+          upperPointOut->m_planeA = local_58;
+          upperPointOut->m_planeB = local_54;
+          upperPointOut->m_planeC = local_50;
         }
       }
       iVar5 = iVar5 + 1;
       lVar4 = lVar4 + 0x10;
-    } while (iVar5 < *(int *)&param_2->field_0x8);
+    } while (iVar5 < *(int *)&planeEquations->field_0x8);
   }
-  iVar5 = param_5->m_planeA;
+  iVar5 = upperPointOut->m_planeA;
   if (iVar5 == -1) {
-    iVar5 = param_6->m_planeA;
+    iVar5 = lowerPointOut->m_planeA;
     if (iVar5 == -1) {
       return (hkResult)-0x7ffbfe00;
     }
-    param_5->m_planeA = iVar5;
-    param_5->m_planeB = param_6->m_planeB;
-    param_5->m_planeC = param_6->m_planeC;
+    upperPointOut->m_planeA = iVar5;
+    upperPointOut->m_planeB = lowerPointOut->m_planeB;
+    upperPointOut->m_planeC = lowerPointOut->m_planeC;
   }
-  if (param_6->m_planeA == -1) {
+  if (lowerPointOut->m_planeA == -1) {
     if (iVar5 == -1) {
       return (hkResult)-0x7ffbfe00;
     }
-    param_6->m_planeA = iVar5;
-    param_6->m_planeB = param_5->m_planeB;
-    param_6->m_planeC = param_5->m_planeC;
+    lowerPointOut->m_planeA = iVar5;
+    lowerPointOut->m_planeB = upperPointOut->m_planeB;
+    lowerPointOut->m_planeC = upperPointOut->m_planeC;
   }
   return (hkResult)0;
 }
@@ -247,9 +248,10 @@ hkPlaneEquationUtil::findPlanarIntersections
 
 hkBool __cdecl
 hkPlaneEquationUtil::isNextIntersectionPoint
-          (hkVector4f *param_1,hkArray<hkVector4f,hkContainerHeapAllocator> *param_2,int param_3,
-          int param_4,hkVector4f *param_5,
-          hkArray<hkPlaneEquationUtil::IntersectionPoint,hkContainerHeapAllocator> *param_6)
+          (hkVector4f *intersectionLineDir,
+          hkArray<hkVector4f,hkContainerHeapAllocator> *planeEquations,int planeAIndex,
+          int planeBIndex,hkVector4f *vertex,
+          hkArray<hkPlaneEquationUtil::IntersectionPoint,hkContainerHeapAllocator> *pointsOut)
 
 {
   hkArray<hkPlaneEquationUtil::IntersectionPoint,hkContainerHeapAllocator> hVar1;
@@ -258,79 +260,81 @@ hkPlaneEquationUtil::isNextIntersectionPoint
   hkMemoryAllocator *phVar4;
   IntersectionPoint *pIVar5;
   uint uVar6;
-  int iVar7;
+  int planeCIndex;
   undefined4 in_register_00000084;
-  hkArray<hkVector4f,hkContainerHeapAllocator> *phVar8;
-  char cVar9;
-  longlong lVar10;
-  undefined1 auVar11 [16];
+  hkArray<hkVector4f,hkContainerHeapAllocator> *planeEquations_00;
+  char cVar7;
+  longlong lVar8;
+  undefined1 auVar9 [16];
+  undefined1 auVar10 [16];
+  float fVar11;
   undefined1 auVar12 [16];
-  float fVar13;
-  undefined1 auVar14 [16];
   undefined1 in_ZMM6 [64];
-  undefined1 auVar16 [64];
-  undefined1 auVar17 [64];
-  uint uVar18;
-  uint uVar19;
+  undefined1 auVar14 [64];
+  undefined1 auVar15 [64];
+  uint uVar16;
+  uint uVar17;
   longlong *in_stack_00000038;
   IntersectionPoint local_a8 [3];
   undefined1 local_48 [16];
-  undefined1 auVar15 [64];
+  undefined1 auVar13 [64];
   
-  phVar8 = (hkArray<hkVector4f,hkContainerHeapAllocator> *)CONCAT44(in_register_00000084,param_3);
-  cVar9 = '\0';
-  iVar7 = 0;
-  auVar16 = ZEXT1664((undefined1  [16])g_vectorfConstants[0x24]);
-  if (*(int *)&phVar8->field_0x8 < 1) {
-    (param_1->m_quad).m128_i8[0] = '\0';
+  planeEquations_00 =
+       (hkArray<hkVector4f,hkContainerHeapAllocator> *)CONCAT44(in_register_00000084,planeAIndex);
+  cVar7 = '\0';
+  planeCIndex = 0;
+  auVar14 = ZEXT1664((undefined1  [16])g_vectorfConstants[0x24]);
+  if (*(int *)&planeEquations_00->field_0x8 < 1) {
+    (intersectionLineDir->m_quad).m128_i8[0] = '\0';
   }
   else {
-    lVar10 = 0;
-    uVar18 = 0x322bcc77;
-    uVar19 = 0x38d1b717;
+    lVar8 = 0;
+    uVar16 = 0x322bcc77;
+    uVar17 = 0x38d1b717;
     local_48 = in_ZMM6._0_16_;
     do {
-      if ((iVar7 != param_4) && (iVar7 != (int)param_5)) {
-        auVar14 = vdpps_avx(*(undefined1 (*) [16])(*(longlong *)phVar8 + lVar10),
-                            (undefined1  [16])*param_2,0x7f);
-        auVar2 = vshufps_avx(ZEXT416(uVar18),ZEXT416(uVar18),0);
-        if (auVar2._0_4_ < auVar14._0_4_) {
+      if ((planeCIndex != planeBIndex) && (planeCIndex != (int)vertex)) {
+        auVar12 = vdpps_avx(*(undefined1 (*) [16])(*(longlong *)planeEquations_00 + lVar8),
+                            (undefined1  [16])*planeEquations,0x7f);
+        auVar2 = vshufps_avx(ZEXT416(uVar16),ZEXT416(uVar16),0);
+        if (auVar2._0_4_ < auVar12._0_4_) {
           hVar1 = (hkArray<hkPlaneEquationUtil::IntersectionPoint,hkContainerHeapAllocator>)
-                  vblendps_avx((undefined1  [16])*param_6,(undefined1  [16])g_vectorfConstants[6],8)
-          ;
-          *param_6 = hVar1;
-          auVar11._0_8_ = auVar14._0_8_ & 0x7fffffff7fffffff;
-          auVar11._8_4_ = ABS(auVar14._8_4_);
-          auVar11._12_4_ = ABS(auVar14._12_4_);
-          auVar2 = vrcpps_avx(auVar11);
-          auVar12._0_4_ = ABS(auVar14._0_4_) * auVar2._0_4_;
-          auVar12._4_4_ = ABS(auVar14._4_4_) * auVar2._4_4_;
-          auVar12._8_4_ = auVar11._8_4_ * auVar2._8_4_;
-          auVar12._12_4_ = auVar11._12_4_ * auVar2._12_4_;
-          auVar11 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar12);
-          auVar14 = vdpps_avx(*(undefined1 (*) [16])(*(longlong *)phVar8 + lVar10),
+                  vblendps_avx((undefined1  [16])*pointsOut,(undefined1  [16])g_vectorfConstants[6],
+                               8);
+          *pointsOut = hVar1;
+          auVar9._0_8_ = auVar12._0_8_ & 0x7fffffff7fffffff;
+          auVar9._8_4_ = ABS(auVar12._8_4_);
+          auVar9._12_4_ = ABS(auVar12._12_4_);
+          auVar2 = vrcpps_avx(auVar9);
+          auVar10._0_4_ = ABS(auVar12._0_4_) * auVar2._0_4_;
+          auVar10._4_4_ = ABS(auVar12._4_4_) * auVar2._4_4_;
+          auVar10._8_4_ = auVar9._8_4_ * auVar2._8_4_;
+          auVar10._12_4_ = auVar9._12_4_ * auVar2._12_4_;
+          auVar9 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar10);
+          auVar12 = vdpps_avx(*(undefined1 (*) [16])(*(longlong *)planeEquations_00 + lVar8),
                               (undefined1  [16])hVar1,0xff);
-          auVar12 = vsubps_avx(ZEXT816(0) << 0x20,auVar14);
-          auVar14 = vshufps_avx(ZEXT416(uVar19),ZEXT416(uVar19),0);
-          auVar17 = ZEXT1664(auVar14);
-          fVar13 = auVar11._0_4_ * auVar2._0_4_ * auVar12._0_4_;
-          auVar15 = ZEXT1664(CONCAT412(auVar11._12_4_ * auVar2._12_4_ * auVar12._12_4_,
-                                       CONCAT48(auVar11._8_4_ * auVar2._8_4_ * auVar12._8_4_,
-                                                CONCAT44(auVar11._4_4_ * auVar2._4_4_ *
-                                                         auVar12._4_4_,fVar13))));
-          if ((fVar13 < auVar14._0_4_ + auVar16._0_4_) &&
-             (hVar3 = findTriPlaneIntersectionPoint(phVar8,param_4,(int)param_5,iVar7,local_a8),
+          auVar10 = vsubps_avx(ZEXT816(0) << 0x20,auVar12);
+          auVar12 = vshufps_avx(ZEXT416(uVar17),ZEXT416(uVar17),0);
+          auVar15 = ZEXT1664(auVar12);
+          fVar11 = auVar9._0_4_ * auVar2._0_4_ * auVar10._0_4_;
+          auVar13 = ZEXT1664(CONCAT412(auVar9._12_4_ * auVar2._12_4_ * auVar10._12_4_,
+                                       CONCAT48(auVar9._8_4_ * auVar2._8_4_ * auVar10._8_4_,
+                                                CONCAT44(auVar9._4_4_ * auVar2._4_4_ * auVar10._4_4_
+                                                         ,fVar11))));
+          if ((fVar11 < auVar12._0_4_ + auVar14._0_4_) &&
+             (hVar3 = findTriPlaneIntersectionPoint
+                                (planeEquations_00,planeBIndex,(int)vertex,planeCIndex,local_a8),
              -1 < hVar3.m_code)) {
-            auVar14 = vsubps_avx(auVar15._0_16_,auVar16._0_16_);
-            cVar9 = '\x01';
-            if (auVar17._0_4_ <= (float)(~hkMath::hkSse_signMask[0] & auVar14._0_4_)) {
+            auVar12 = vsubps_avx(auVar13._0_16_,auVar14._0_16_);
+            cVar7 = '\x01';
+            if (auVar15._0_4_ <= (float)(~hkMath::hkSse_signMask[0] & auVar12._0_4_)) {
               *(undefined4 *)(in_stack_00000038 + 1) = 0;
               phVar4 = hkMemHeapAllocator();
-              auVar14 = auVar15._0_16_;
+              auVar12 = auVar13._0_16_;
               uVar6 = *(uint *)(in_stack_00000038 + 1);
               if (uVar6 == (*(uint *)((longlong)in_stack_00000038 + 0xc) & 0x3fffffff)) {
                 hkArrayUtil::_reserveMore(phVar4,in_stack_00000038,0x20);
-                auVar14 = auVar15._0_16_;
+                auVar12 = auVar13._0_16_;
                 uVar6 = *(uint *)(in_stack_00000038 + 1);
               }
               pIVar5 = (IntersectionPoint *)((longlong)(int)uVar6 * 0x20 + *in_stack_00000038);
@@ -338,7 +342,7 @@ hkPlaneEquationUtil::isNextIntersectionPoint
                 *pIVar5 = local_a8[0];
                 uVar6 = *(uint *)(in_stack_00000038 + 1);
               }
-              auVar16 = ZEXT1664(auVar14);
+              auVar14 = ZEXT1664(auVar12);
             }
             else {
               phVar4 = hkMemHeapAllocator();
@@ -357,12 +361,12 @@ hkPlaneEquationUtil::isNextIntersectionPoint
           }
         }
       }
-      iVar7 = iVar7 + 1;
-      lVar10 = lVar10 + 0x10;
-    } while (iVar7 < *(int *)&phVar8->field_0x8);
-    (param_1->m_quad).m128_i8[0] = cVar9;
+      planeCIndex = planeCIndex + 1;
+      lVar8 = lVar8 + 0x10;
+    } while (planeCIndex < *(int *)&planeEquations_00->field_0x8);
+    (intersectionLineDir->m_quad).m128_i8[0] = cVar7;
   }
-  return (hkBool)(char)param_1;
+  return (hkBool)(char)intersectionLineDir;
 }
 
 
@@ -374,8 +378,9 @@ hkPlaneEquationUtil::isNextIntersectionPoint
 
 hkResult __cdecl
 hkPlaneEquationUtil::getStartingPoint
-          (hkArray<hkVector4f,hkContainerHeapAllocator> *param_1,int *param_2,int *param_3,
-          IntersectionPoint *param_4,IntersectionPoint *param_5)
+          (hkArray<hkVector4f,hkContainerHeapAllocator> *planeEquations,
+          int *nearlyParallelPlaneLower,int *nearlyParallelPlaneUpper,IntersectionPoint *lowerPoint,
+          IntersectionPoint *upperPoint)
 
 {
   undefined1 auVar1 [16];
@@ -409,7 +414,7 @@ hkPlaneEquationUtil::getStartingPoint
   local_180 = 0;
   local_17c = 0x80000020;
   do {
-    iVar6 = *(int *)&param_1->field_0x8;
+    iVar6 = *(int *)&planeEquations->field_0x8;
     local_1b8 = -1;
     uVar8 = 0xffffffff;
     auVar15 = ZEXT1664((undefined1  [16])g_vectorfConstants[0x29]);
@@ -426,8 +431,9 @@ LAB_143946fca:
       lVar2 = lVar9;
       if ((int)uVar11 < iVar6) {
         do {
-          auVar1 = vdpps_avx(*(undefined1 (*) [16])(lVar9 + *(longlong *)param_1),
-                             *(undefined1 (*) [16])(lVar2 + 0x10 + *(longlong *)param_1),0x7f);
+          auVar1 = vdpps_avx(*(undefined1 (*) [16])(lVar9 + *(longlong *)planeEquations),
+                             *(undefined1 (*) [16])(lVar2 + 0x10 + *(longlong *)planeEquations),0x7f
+                            );
           if ((auVar15._0_4_ < auVar1._0_4_) &&
              (auVar13 = vshufps_avx(ZEXT416(uVar16),ZEXT416(uVar16),0), auVar1._0_4_ < auVar13._0_4_
              )) {
@@ -444,14 +450,14 @@ LAB_143946fca:
                 lVar4 = lVar4 + 1;
               } while (lVar4 < (int)local_180);
             }
-            *param_2 = uVar10;
-            *param_3 = uVar7;
+            *nearlyParallelPlaneLower = uVar10;
+            *nearlyParallelPlaneUpper = uVar7;
             auVar15 = ZEXT1664(auVar1);
             local_1b8 = (ulonglong)uVar7 << 0x20;
             uVar8 = uVar10;
           }
 LAB_143946eaf:
-          iVar6 = *(int *)&param_1->field_0x8;
+          iVar6 = *(int *)&planeEquations->field_0x8;
           uVar7 = uVar7 + 1;
           lVar2 = lVar2 + 0x10;
         } while ((int)uVar7 < iVar6);
@@ -469,8 +475,10 @@ LAB_143946eaf:
       *(longlong *)(local_188 + (longlong)(int)local_180 * 8) = local_1b8;
     }
     local_180 = local_180 + 1;
-    auVar1 = *(undefined1 (*) [16])(*(longlong *)param_1 + (longlong)*param_2 * 0x10);
-    auVar13 = *(undefined1 (*) [16])(*(longlong *)param_1 + (longlong)*param_3 * 0x10);
+    auVar1 = *(undefined1 (*) [16])
+              (*(longlong *)planeEquations + (longlong)*nearlyParallelPlaneLower * 0x10);
+    auVar13 = *(undefined1 (*) [16])
+               (*(longlong *)planeEquations + (longlong)*nearlyParallelPlaneUpper * 0x10);
     auVar12 = vshufps_avx(auVar13,auVar13,0xc9);
     auVar14._0_4_ = auVar12._0_4_ * auVar1._0_4_;
     auVar14._4_4_ = auVar12._4_4_ * auVar1._4_4_;
@@ -485,10 +493,11 @@ LAB_143946eaf:
     local_198 = (__m128)vshufps_avx(auVar1,auVar1,0xc9);
     auVar15 = ZEXT1664((undefined1  [16])local_198);
     hVar3 = findPlanarIntersections
-                      ((hkVector4f *)&local_198,param_1,*param_2,*param_3,param_5,param_4);
+                      ((hkVector4f *)&local_198,planeEquations,*nearlyParallelPlaneLower,
+                       *nearlyParallelPlaneUpper,upperPoint,lowerPoint);
     if (hVar3.m_code < 0) goto LAB_143946fca;
-    auVar1 = vsubps_avx((undefined1  [16])(param_5->m_location).m_quad,
-                        (undefined1  [16])(param_4->m_location).m_quad);
+    auVar1 = vsubps_avx((undefined1  [16])(upperPoint->m_location).m_quad,
+                        (undefined1  [16])(lowerPoint->m_location).m_quad);
     auVar13._0_12_ = ZEXT812(0);
     auVar13._12_4_ = 0;
     auVar13 = vsubps_avx(auVar13,(undefined1  [16])g_vectorfConstants[0x26]);
@@ -509,24 +518,24 @@ LAB_143946fcf:
 
 hkResult __cdecl
 hkPlaneEquationUtil::getConvexVerticesFromPlaneEquations
-          (hkArray<hkVector4f,hkContainerHeapAllocator> *param_1,
-          hkArray<hkVector4f,hkContainerHeapAllocator> *param_2)
+          (hkArray<hkVector4f,hkContainerHeapAllocator> *planeEquationsIn,
+          hkArray<hkVector4f,hkContainerHeapAllocator> *vertexCloudOut)
 
 {
-  hkVector4f *phVar1;
-  int iVar2;
-  BuildConfig *pBVar3;
+  hkVector4f *planes;
+  int iVar1;
+  BuildConfig *config;
   BuildConfig local_48;
   hkgpConvexHull local_38;
   
-  if (3 < *(int *)&param_1->field_0x8) {
+  if (3 < *(int *)&planeEquationsIn->field_0x8) {
     hkgpConvexHull::hkgpConvexHull(&local_38);
-    iVar2 = *(int *)&param_1->field_0x8;
-    phVar1 = *(hkVector4f **)param_1;
-    pBVar3 = hkgpConvexHull::BuildConfig::BuildConfig(&local_48);
-    iVar2 = hkgpConvexHull::buildFromPlanes(&local_38,phVar1,iVar2,pBVar3);
-    if (iVar2 != -1) {
-      hkgpConvexHull::fetchPositions(&local_38,INTERNAL_VERTICES,param_2);
+    iVar1 = *(int *)&planeEquationsIn->field_0x8;
+    planes = *(hkVector4f **)planeEquationsIn;
+    config = hkgpConvexHull::BuildConfig::BuildConfig(&local_48);
+    iVar1 = hkgpConvexHull::buildFromPlanes(&local_38,planes,iVar1,config);
+    if (iVar1 != -1) {
+      hkgpConvexHull::fetchPositions(&local_38,INTERNAL_VERTICES,vertexCloudOut);
       hkgpConvexHull::~hkgpConvexHull(&local_38);
       return (hkResult)0;
     }
@@ -540,8 +549,8 @@ hkPlaneEquationUtil::getConvexVerticesFromPlaneEquations
 
 void __cdecl
 hkPlaneEquationUtil::calculateIntersectionLine
-          (hkArray<hkVector4f,hkContainerHeapAllocator> *param_1,int param_2,int param_3,int param_4
-          ,hkVector4f *param_5)
+          (hkArray<hkVector4f,hkContainerHeapAllocator> *planeEquations,int planeAIndex,
+          int planeBIndex,int planeCIndex,hkVector4f *intersectionLineDir)
 
 {
   undefined1 auVar1 [16];
@@ -549,8 +558,8 @@ hkPlaneEquationUtil::calculateIntersectionLine
   undefined1 auVar3 [16];
   undefined1 auVar4 [16];
   
-  auVar2 = *(undefined1 (*) [16])(*(longlong *)param_1 + (longlong)param_3 * 0x10);
-  auVar1 = *(undefined1 (*) [16])(*(longlong *)param_1 + (longlong)param_2 * 0x10);
+  auVar2 = *(undefined1 (*) [16])(*(longlong *)planeEquations + (longlong)planeBIndex * 0x10);
+  auVar1 = *(undefined1 (*) [16])(*(longlong *)planeEquations + (longlong)planeAIndex * 0x10);
   auVar3 = vshufps_avx(auVar1,auVar1,0xc9);
   auVar4._0_4_ = auVar3._0_4_ * auVar2._0_4_;
   auVar4._4_4_ = auVar3._4_4_ * auVar2._4_4_;
@@ -563,16 +572,16 @@ hkPlaneEquationUtil::calculateIntersectionLine
   auVar3._12_4_ = auVar2._12_4_ * auVar1._12_4_;
   auVar2 = vsubps_avx(auVar3,auVar4);
   auVar1 = vshufps_avx(auVar2,auVar2,0xc9);
-  *(undefined1 (*) [16])(param_5->m_quad).m128_f32 = auVar1;
-  auVar2 = vdpps_avx(auVar1,*(undefined1 (*) [16])(*(longlong *)param_1 + (longlong)param_4 * 0x10),
-                     0x7f);
+  *(undefined1 (*) [16])(intersectionLineDir->m_quad).m128_f32 = auVar1;
+  auVar2 = vdpps_avx(auVar1,*(undefined1 (*) [16])
+                             (*(longlong *)planeEquations + (longlong)planeCIndex * 0x10),0x7f);
   auVar2 = vcmpps_avx(ZEXT816(0) << 0x20,auVar2,1);
   auVar2 = vpsrld_avx(auVar2,0x1f);
   auVar2 = vpslld_avx(auVar2,0x1f);
-  (param_5->m_quad).m128_u32[0] = auVar1._0_4_ ^ auVar2._0_4_;
-  (param_5->m_quad).m128_u32[1] = auVar1._4_4_ ^ auVar2._4_4_;
-  (param_5->m_quad).m128_u32[2] = auVar1._8_4_ ^ auVar2._8_4_;
-  (param_5->m_quad).m128_u32[3] = auVar1._12_4_ ^ auVar2._12_4_;
+  (intersectionLineDir->m_quad).m128_u32[0] = auVar1._0_4_ ^ auVar2._0_4_;
+  (intersectionLineDir->m_quad).m128_u32[1] = auVar1._4_4_ ^ auVar2._4_4_;
+  (intersectionLineDir->m_quad).m128_u32[2] = auVar1._8_4_ ^ auVar2._8_4_;
+  (intersectionLineDir->m_quad).m128_u32[3] = auVar1._12_4_ ^ auVar2._12_4_;
   return;
 }
 
@@ -584,9 +593,9 @@ hkPlaneEquationUtil::calculateIntersectionLine
 
 void __cdecl
 hkPlaneEquationUtil::walkAlongEdge
-          (VisitedEdge *param_1,hkArray<hkVector4f,hkContainerHeapAllocator> *param_2,
-          hkArray<hkPlaneEquationUtil::VisitedEdge,hkContainerHeapAllocator> *param_3,
-          hkArray<hkVector4f,hkContainerHeapAllocator> *param_4)
+          (VisitedEdge *v,hkArray<hkVector4f,hkContainerHeapAllocator> *planeEquations,
+          hkArray<hkPlaneEquationUtil::VisitedEdge,hkContainerHeapAllocator> *visitedEdges,
+          hkArray<hkVector4f,hkContainerHeapAllocator> *vertexCloudOut)
 
 {
   undefined8 uVar1;
@@ -615,12 +624,12 @@ hkPlaneEquationUtil::walkAlongEdge
   uVar13 = (undefined4)((ulonglong)in_stack_ffffffffffffff38 >> 0x20);
   local_48 = __security_cookie ^ (ulonglong)auStackY_e8;
   iVar12 = 0;
-  if (0 < *(int *)&param_3->field_0x8) {
-    piVar7 = *(int **)param_3;
+  if (0 < *(int *)&visitedEdges->field_0x8) {
+    piVar7 = *(int **)visitedEdges;
     lVar11 = 0;
     do {
-      if (((*piVar7 == param_1->m_planeA) && (piVar7[1] == param_1->m_planeB)) ||
-         ((piVar7[1] == param_1->m_planeA && (*piVar7 == param_1->m_planeB)))) {
+      if (((*piVar7 == v->m_planeA) && (piVar7[1] == v->m_planeB)) ||
+         ((piVar7[1] == v->m_planeA && (*piVar7 == v->m_planeB)))) {
         if (iVar12 != -1) {
           return;
         }
@@ -629,50 +638,49 @@ hkPlaneEquationUtil::walkAlongEdge
       iVar12 = iVar12 + 1;
       lVar11 = lVar11 + 1;
       piVar7 = piVar7 + 8;
-    } while (lVar11 < *(int *)&param_3->field_0x8);
+    } while (lVar11 < *(int *)&visitedEdges->field_0x8);
   }
   phVar8 = hkMemHeapAllocator();
-  uVar10 = *(uint *)&param_3->field_0x8;
-  if (uVar10 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar8,param_3,0x20);
-    uVar10 = *(uint *)&param_3->field_0x8;
+  uVar10 = *(uint *)&visitedEdges->field_0x8;
+  if (uVar10 == (*(uint *)&visitedEdges->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(phVar8,visitedEdges,0x20);
+    uVar10 = *(uint *)&visitedEdges->field_0x8;
   }
-  puVar9 = (undefined8 *)((longlong)(int)uVar10 * 0x20 + *(longlong *)param_3);
+  puVar9 = (undefined8 *)((longlong)(int)uVar10 * 0x20 + *(longlong *)visitedEdges);
   if (puVar9 != (undefined8 *)0x0) {
-    pIVar2 = param_1->m_fromPoint;
-    uVar3 = (param_1->m_intersectionLineDir).m_quad.m128_u64[0];
-    uVar4 = (param_1->m_intersectionLineDir).m_quad.m128_u64[1];
-    *puVar9 = *(undefined8 *)param_1;
+    pIVar2 = v->m_fromPoint;
+    uVar3 = (v->m_intersectionLineDir).m_quad.m128_u64[0];
+    uVar4 = (v->m_intersectionLineDir).m_quad.m128_u64[1];
+    *puVar9 = *(undefined8 *)v;
     puVar9[1] = pIVar2;
     puVar9[2] = uVar3;
     puVar9[3] = uVar4;
-    uVar10 = *(uint *)&param_3->field_0x8;
+    uVar10 = *(uint *)&visitedEdges->field_0x8;
   }
   local_a8.m_quad.m128_u64[1] = 0;
-  *(uint *)&param_3->field_0x8 = uVar10 + 1;
+  *(uint *)&visitedEdges->field_0x8 = uVar10 + 1;
   local_98 = 0;
   local_94 = 0x80000000;
   hVar6 = isNextIntersectionPoint
                     (&local_a8,
-                     (hkArray<hkVector4f,hkContainerHeapAllocator> *)&param_1->m_intersectionLineDir
-                     ,(int)param_2,param_1->m_planeA,
-                     (hkVector4f *)CONCAT44(uVar13,param_1->m_planeB),
+                     (hkArray<hkVector4f,hkContainerHeapAllocator> *)&v->m_intersectionLineDir,
+                     (int)planeEquations,v->m_planeA,(hkVector4f *)CONCAT44(uVar13,v->m_planeB),
                      (hkArray<hkPlaneEquationUtil::IntersectionPoint,hkContainerHeapAllocator> *)
-                     param_1->m_fromPoint);
+                     v->m_fromPoint);
   uVar5 = local_a8.m_quad.m128_u64[1];
   if (*(char *)CONCAT71(extraout_var,hVar6.m_bool) != '\0') {
     phVar8 = hkMemHeapAllocator();
-    uVar10 = *(uint *)&param_4->field_0x8;
-    if (uVar10 == (*(uint *)&param_4->field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar8,param_4,0x10);
-      uVar10 = *(uint *)&param_4->field_0x8;
+    uVar10 = *(uint *)&vertexCloudOut->field_0x8;
+    if (uVar10 == (*(uint *)&vertexCloudOut->field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar8,vertexCloudOut,0x10);
+      uVar10 = *(uint *)&vertexCloudOut->field_0x8;
     }
     uVar1 = *(undefined8 *)(uVar5 + 8);
     iVar12 = 0;
-    puVar9 = (undefined8 *)((longlong)(int)uVar10 * 0x10 + *(longlong *)param_4);
+    puVar9 = (undefined8 *)((longlong)(int)uVar10 * 0x10 + *(longlong *)vertexCloudOut);
     *puVar9 = *(undefined8 *)uVar5;
     puVar9[1] = uVar1;
-    *(int *)&param_4->field_0x8 = *(int *)&param_4->field_0x8 + 1;
+    *(int *)&vertexCloudOut->field_0x8 = *(int *)&vertexCloudOut->field_0x8 + 1;
     if (0 < local_98) {
       lVar11 = 0;
       do {
@@ -681,21 +689,21 @@ hkPlaneEquationUtil::walkAlongEdge
         local_88.m_fromPoint =
              (IntersectionPoint *)((longlong)iVar12 * 0x20 + local_a8.m_quad.m128_u64[1]);
         calculateIntersectionLine
-                  (param_2,*(int *)(lVar11 + 0x10 + local_a8.m_quad.m128_u64[1]),
+                  (planeEquations,*(int *)(lVar11 + 0x10 + local_a8.m_quad.m128_u64[1]),
                    *(int *)(lVar11 + 0x18 + local_a8.m_quad.m128_u64[1]),
                    *(int *)(lVar11 + 0x14 + local_a8.m_quad.m128_u64[1]),
                    &local_88.m_intersectionLineDir);
-        walkAlongEdge(&local_88,param_2,param_3,param_4);
+        walkAlongEdge(&local_88,planeEquations,visitedEdges,vertexCloudOut);
         local_68.m_planeA = *(int *)(lVar11 + 0x14 + local_a8.m_quad.m128_u64[1]);
         local_68.m_planeB = *(int *)(lVar11 + 0x18 + local_a8.m_quad.m128_u64[1]);
         local_68.m_fromPoint =
              (IntersectionPoint *)((longlong)iVar12 * 0x20 + local_a8.m_quad.m128_u64[1]);
         calculateIntersectionLine
-                  (param_2,*(int *)(lVar11 + 0x14 + local_a8.m_quad.m128_u64[1]),
+                  (planeEquations,*(int *)(lVar11 + 0x14 + local_a8.m_quad.m128_u64[1]),
                    *(int *)(lVar11 + 0x18 + local_a8.m_quad.m128_u64[1]),
                    *(int *)(lVar11 + 0x10 + local_a8.m_quad.m128_u64[1]),
                    &local_68.m_intersectionLineDir);
-        walkAlongEdge(&local_68,param_2,param_3,param_4);
+        walkAlongEdge(&local_68,planeEquations,visitedEdges,vertexCloudOut);
         iVar12 = iVar12 + 1;
         lVar11 = lVar11 + 0x20;
       } while (iVar12 < local_98);
@@ -715,7 +723,7 @@ hkPlaneEquationUtil::walkAlongEdge
 
 void __cdecl
 hkPlaneEquationUtil::weldXsortedVertices
-          (float param_1,hkArray<hkVector4f,hkContainerHeapAllocator> *param_2,int *param_3)
+          (float weldTolerance,hkArray<hkVector4f,hkContainerHeapAllocator> *verts,int *numVertices)
 
 {
   undefined1 auVar1 [16];
@@ -723,80 +731,80 @@ hkPlaneEquationUtil::weldXsortedVertices
   undefined1 auVar3 [16];
   int iVar4;
   undefined8 uVar5;
-  hkMemoryAllocator *phVar6;
-  uint uVar7;
+  hkMemoryAllocator *mem;
+  uint uVar6;
+  undefined1 (*pauVar7) [16];
   undefined1 (*pauVar8) [16];
+  int numElem;
   undefined1 (*pauVar9) [16];
-  int iVar10;
-  undefined1 (*pauVar11) [16];
-  undefined1 (*pauVar12) [16];
-  int iVar13;
-  undefined1 auVar14 [16];
-  undefined1 auVar15 [16];
+  undefined1 (*pauVar10) [16];
+  int iVar11;
+  undefined1 auVar12 [16];
+  undefined1 auVar13 [16];
   
-  iVar13 = *(int *)&param_2->field_0x8 + -1;
-  pauVar9 = *(undefined1 (**) [16])param_2;
-  auVar14._4_8_ = SUB128(ZEXT812(0),4);
-  auVar14._0_4_ = param_1;
-  auVar14._12_4_ = 0;
-  auVar14 = vshufps_avx(auVar14,auVar14,0);
-  pauVar12 = pauVar9;
-  if (-1 < iVar13) {
-    pauVar12 = pauVar9 + -1;
-    pauVar11 = pauVar9;
+  iVar11 = *(int *)&verts->field_0x8 + -1;
+  pauVar8 = *(undefined1 (**) [16])verts;
+  auVar12._4_8_ = SUB128(ZEXT812(0),4);
+  auVar12._0_4_ = weldTolerance;
+  auVar12._12_4_ = 0;
+  auVar12 = vshufps_avx(auVar12,auVar12,0);
+  pauVar10 = pauVar8;
+  if (-1 < iVar11) {
+    pauVar10 = pauVar8 + -1;
+    pauVar9 = pauVar8;
     do {
-      if (*(undefined1 (**) [16])param_2 <= pauVar12) {
-        auVar1 = *pauVar11;
-        auVar15._12_4_ = 0;
-        auVar15._4_8_ = SUB128(ZEXT812(0),4);
-        auVar15._0_4_ = 0x3c23d70a;
-        auVar15 = vshufps_avx(auVar15,auVar15,0);
+      if (*(undefined1 (**) [16])verts <= pauVar10) {
+        auVar1 = *pauVar9;
+        auVar13._12_4_ = 0;
+        auVar13._4_8_ = SUB128(ZEXT812(0),4);
+        auVar13._0_4_ = 0x3c23d70a;
+        auVar13 = vshufps_avx(auVar13,auVar13,0);
         auVar2 = vshufps_avx(auVar1,auVar1,0);
-        auVar15 = vsubps_avx(auVar2,auVar15);
-        pauVar8 = pauVar12;
+        auVar13 = vsubps_avx(auVar2,auVar13);
+        pauVar7 = pauVar10;
         do {
-          auVar2 = *pauVar8;
+          auVar2 = *pauVar7;
           auVar3 = vshufps_avx(auVar2,auVar2,0);
-          if (auVar3._0_4_ < auVar15._0_4_) break;
+          if (auVar3._0_4_ < auVar13._0_4_) break;
           auVar3 = vsubps_avx(auVar2,auVar1);
           auVar3 = vdpps_avx(auVar3,auVar3,0x7f);
-          iVar4 = iVar13;
-          if (auVar3._0_4_ < auVar14._0_4_) goto joined_r0x0001439478a1;
-          pauVar8 = pauVar8 + -1;
-        } while (*(undefined1 (**) [16])param_2 <= pauVar8);
+          iVar4 = iVar11;
+          if (auVar3._0_4_ < auVar12._0_4_) goto joined_r0x0001439478a1;
+          pauVar7 = pauVar7 + -1;
+        } while (*(undefined1 (**) [16])verts <= pauVar7);
       }
-      uVar5 = *(undefined8 *)(*pauVar11 + 8);
-      pauVar12 = pauVar12 + 1;
-      *(undefined8 *)*pauVar9 = *(undefined8 *)*pauVar11;
-      *(undefined8 *)(*pauVar9 + 8) = uVar5;
-      pauVar9 = pauVar9 + 1;
+      uVar5 = *(undefined8 *)(*pauVar9 + 8);
+      pauVar10 = pauVar10 + 1;
+      *(undefined8 *)*pauVar8 = *(undefined8 *)*pauVar9;
+      *(undefined8 *)(*pauVar8 + 8) = uVar5;
+      pauVar8 = pauVar8 + 1;
 LAB_14394783e:
-      pauVar11 = pauVar11 + 1;
-      iVar13 = iVar13 + -1;
-    } while (-1 < iVar13);
-    pauVar12 = *(undefined1 (**) [16])param_2;
+      pauVar9 = pauVar9 + 1;
+      iVar11 = iVar11 + -1;
+    } while (-1 < iVar11);
+    pauVar10 = *(undefined1 (**) [16])verts;
   }
-  iVar13 = (int)((longlong)pauVar9 - (longlong)pauVar12 >> 4);
-  *param_3 = iVar13;
-  phVar6 = hkMemHeapAllocator();
-  uVar7 = *(uint *)&param_2->field_0xc & 0x3fffffff;
-  if ((int)uVar7 < iVar13) {
-    iVar4 = uVar7 * 2;
-    iVar10 = iVar13;
-    if (iVar13 < iVar4) {
-      iVar10 = iVar4;
+  iVar11 = (int)((longlong)pauVar8 - (longlong)pauVar10 >> 4);
+  *numVertices = iVar11;
+  mem = hkMemHeapAllocator();
+  uVar6 = *(uint *)&verts->field_0xc & 0x3fffffff;
+  if ((int)uVar6 < iVar11) {
+    iVar4 = uVar6 * 2;
+    numElem = iVar11;
+    if (iVar11 < iVar4) {
+      numElem = iVar4;
     }
-    hkArrayUtil::_reserve(phVar6,param_2,iVar10,0x10);
+    hkArrayUtil::_reserve(mem,verts,numElem,0x10);
   }
-  *(int *)&param_2->field_0x8 = iVar13;
+  *(int *)&verts->field_0x8 = iVar11;
   return;
 joined_r0x0001439478a1:
   if (iVar4 + -1 < 0) goto LAB_14394783e;
-  auVar1 = vsubps_avx(auVar2,pauVar11[1]);
+  auVar1 = vsubps_avx(auVar2,pauVar9[1]);
   auVar1 = vdpps_avx(auVar1,auVar1,0x7f);
-  if (auVar14._0_4_ <= auVar1._0_4_) goto LAB_14394783e;
-  pauVar11 = pauVar11 + 1;
-  iVar13 = iVar13 + -1;
+  if (auVar12._0_4_ <= auVar1._0_4_) goto LAB_14394783e;
+  pauVar9 = pauVar9 + 1;
+  iVar11 = iVar11 + -1;
   iVar4 = iVar4 + -1;
   goto joined_r0x0001439478a1;
 }

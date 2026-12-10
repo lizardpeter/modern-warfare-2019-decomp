@@ -4,7 +4,8 @@
 
 void __cdecl
 BG_AssetStreaming_AssignItem
-          (AssetStreamingRequestItem *param_1,uint param_2,Weapon *param_3,uint param_4,int param_5)
+          (AssetStreamingRequestItem *outItem,uint assetIndex,Weapon *weapon,uint sourceMask,
+          int frame)
 
 {
   undefined8 uVar1;
@@ -17,49 +18,49 @@ BG_AssetStreaming_AssignItem
   uchar uVar8;
   uchar uVar9;
   
-  param_1->assetIndex = param_2;
-  if (param_3 == (Weapon *)0x0) {
-    if (param_2 == 0xffffffff) {
+  outItem->assetIndex = assetIndex;
+  if (weapon == (Weapon *)0x0) {
+    if (assetIndex == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_asset_streaming.cpp",0x24,
                          ASSERT_TYPE_ASSERT,"(assetIndex != ASSET_STREAMING_INDEX_WEAPON)","%s");
     }
   }
   else {
-    if (param_2 != 0xffffffff) {
+    if (assetIndex != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_asset_streaming.cpp",0x1f,
                          ASSERT_TYPE_ASSERT,"(assetIndex == ASSET_STREAMING_INDEX_WEAPON)","%s");
     }
-    uVar4 = param_3->stickerIndices[0];
-    uVar5 = param_3->stickerIndices[1];
-    uVar6 = param_3->stickerIndices[2];
-    uVar1 = *(undefined8 *)(param_3->stickerIndices + 3);
-    uVar2 = *(undefined8 *)(param_3->weaponAttachments + 2);
-    uVar3 = *(undefined8 *)(param_3->weaponAttachments + 10);
-    (param_1->weapon).weaponIdx = param_3->weaponIdx;
-    (param_1->weapon).stickerIndices[0] = uVar4;
-    (param_1->weapon).stickerIndices[1] = uVar5;
-    (param_1->weapon).stickerIndices[2] = uVar6;
-    *(undefined8 *)((param_1->weapon).stickerIndices + 3) = uVar1;
-    *(undefined8 *)((param_1->weapon).weaponAttachments + 2) = uVar2;
-    *(undefined8 *)((param_1->weapon).weaponAttachments + 10) = uVar3;
-    uVar1 = *(undefined8 *)(param_3->attachmentVariationIndices + 0xd);
-    *(undefined8 *)((param_1->weapon).attachmentVariationIndices + 5) =
-         *(undefined8 *)(param_3->attachmentVariationIndices + 5);
-    *(undefined8 *)((param_1->weapon).attachmentVariationIndices + 0xd) = uVar1;
-    *(undefined8 *)((param_1->weapon).attachmentVariationIndices + 0x15) =
-         *(undefined8 *)(param_3->attachmentVariationIndices + 0x15);
-    uVar7 = param_3->weaponLootId;
-    uVar8 = param_3->scopeVariation;
-    uVar9 = param_3->visualAttachmentHighAddr;
-    (param_1->weapon).weaponCamo = param_3->weaponCamo;
-    (param_1->weapon).weaponLootId = uVar7;
-    (param_1->weapon).scopeVariation = uVar8;
-    (param_1->weapon).visualAttachmentHighAddr = uVar9;
+    uVar4 = weapon->stickerIndices[0];
+    uVar5 = weapon->stickerIndices[1];
+    uVar6 = weapon->stickerIndices[2];
+    uVar1 = *(undefined8 *)(weapon->stickerIndices + 3);
+    uVar2 = *(undefined8 *)(weapon->weaponAttachments + 2);
+    uVar3 = *(undefined8 *)(weapon->weaponAttachments + 10);
+    (outItem->weapon).weaponIdx = weapon->weaponIdx;
+    (outItem->weapon).stickerIndices[0] = uVar4;
+    (outItem->weapon).stickerIndices[1] = uVar5;
+    (outItem->weapon).stickerIndices[2] = uVar6;
+    *(undefined8 *)((outItem->weapon).stickerIndices + 3) = uVar1;
+    *(undefined8 *)((outItem->weapon).weaponAttachments + 2) = uVar2;
+    *(undefined8 *)((outItem->weapon).weaponAttachments + 10) = uVar3;
+    uVar1 = *(undefined8 *)(weapon->attachmentVariationIndices + 0xd);
+    *(undefined8 *)((outItem->weapon).attachmentVariationIndices + 5) =
+         *(undefined8 *)(weapon->attachmentVariationIndices + 5);
+    *(undefined8 *)((outItem->weapon).attachmentVariationIndices + 0xd) = uVar1;
+    *(undefined8 *)((outItem->weapon).attachmentVariationIndices + 0x15) =
+         *(undefined8 *)(weapon->attachmentVariationIndices + 0x15);
+    uVar7 = weapon->weaponLootId;
+    uVar8 = weapon->scopeVariation;
+    uVar9 = weapon->visualAttachmentHighAddr;
+    (outItem->weapon).weaponCamo = weapon->weaponCamo;
+    (outItem->weapon).weaponLootId = uVar7;
+    (outItem->weapon).scopeVariation = uVar8;
+    (outItem->weapon).visualAttachmentHighAddr = uVar9;
   }
-  param_1->sourceMask = param_4;
-  param_1->frame = param_5;
+  outItem->sourceMask = sourceMask;
+  outItem->frame = frame;
   return;
 }
 
@@ -82,8 +83,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 bool __cdecl
 BG_AssetStreaming_AddAssetRequestInternal
-          (AssetStreamingRequestItem *param_1,uint param_2,uint param_3,Weapon *param_4,
-          AssetStreamingRequestSource param_5,int param_6)
+          (AssetStreamingRequestItem *requestList,uint requestListSize,uint assetIndex,
+          Weapon *weapon,AssetStreamingRequestSource source,int frame)
 
 {
   uint uVar1;
@@ -93,68 +94,68 @@ BG_AssetStreaming_AddAssetRequestInternal
   uint *puVar5;
   uint uVar6;
   uint uVar7;
+  uint sourceMask;
   uint uVar8;
   uint uVar9;
-  uint uVar10;
-  bool bVar11;
+  bool bVar10;
   
-  if (param_1 == (AssetStreamingRequestItem *)0x0) {
+  if (requestList == (AssetStreamingRequestItem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_asset_streaming.cpp",0x33,
                        ASSERT_TYPE_ASSERT,"( requestList )","%s");
   }
-  if (param_5 == ASSET_STREAMING_REQUEST_NONE) {
+  if (source == ASSET_STREAMING_REQUEST_NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_asset_streaming.cpp",0x34,
                        ASSERT_TYPE_ASSERT,"( source != ASSET_STREAMING_REQUEST_NONE )","%s");
   }
-  uVar8 = 1 << ((char)param_5 - 1U & 0x1f);
-  uVar10 = 0x7fffffff;
-  uVar9 = 0;
+  sourceMask = 1 << ((char)source - 1U & 0x1f);
+  uVar9 = 0x7fffffff;
+  uVar8 = 0;
   AVar4 = 0x7fffffff;
-  param_5 = 0x7fffffff;
-  if (param_2 != 0) {
-    puVar5 = &param_1->sourceMask;
-    uVar7 = param_2;
-    uVar6 = param_2;
+  source = 0x7fffffff;
+  if (requestListSize != 0) {
+    puVar5 = &requestList->sourceMask;
+    uVar7 = requestListSize;
+    uVar6 = requestListSize;
     do {
-      if (param_3 == ((AssetStreamingRequestItem *)(puVar5 + -1))->assetIndex) {
+      if (assetIndex == ((AssetStreamingRequestItem *)(puVar5 + -1))->assetIndex) {
         if (((AssetStreamingRequestItem *)(puVar5 + -1))->assetIndex != 0xffffffff) {
-          if (param_4 != (Weapon *)0x0) {
+          if (weapon != (Weapon *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_asset_streaming.cpp"
                                ,0x12,ASSERT_TYPE_ASSERT,"(!weapon)","%s");
           }
           goto LAB_14025fedc;
         }
-        if (param_4 == (Weapon *)0x0) {
+        if (weapon == (Weapon *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_asset_streaming.cpp",
                              0xd,ASSERT_TYPE_ASSERT,"(weapon)","%s");
         }
-        iVar3 = memcmp((Weapon *)(puVar5 + 2),param_4,0x3c);
-        bVar11 = iVar3 == 0;
-        AVar4 = param_5;
+        iVar3 = memcmp((Weapon *)(puVar5 + 2),weapon,0x3c);
+        bVar10 = iVar3 == 0;
+        AVar4 = source;
       }
       else {
-        bVar11 = false;
+        bVar10 = false;
       }
-      if (bVar11) {
+      if (bVar10) {
 LAB_14025fedc:
-        *puVar5 = *puVar5 | uVar8;
-        puVar5[1] = param_6;
+        *puVar5 = *puVar5 | sourceMask;
+        puVar5[1] = frame;
         return true;
       }
       uVar1 = *puVar5;
       if (uVar1 == 0) {
-        param_5 = puVar5[1];
-        uVar10 = uVar9;
+        source = puVar5[1];
+        uVar9 = uVar8;
         if (AVar4 <= puVar5[1]) {
-          param_5 = AVar4;
-          uVar10 = uVar7;
+          source = AVar4;
+          uVar9 = uVar7;
         }
-        uVar7 = uVar10;
-        if (param_2 <= uVar7) {
+        uVar7 = uVar9;
+        if (requestListSize <= uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_asset_streaming.cpp",
                              0x54,ASSERT_TYPE_ASSERT,
@@ -162,20 +163,20 @@ LAB_14025fedc:
                              "availableRequestIndex doesn\'t index requestListSize\n\t%i not in [0, %i)"
                             );
         }
-        uVar10 = 0;
-        AVar4 = param_5;
-        uVar6 = uVar9;
+        uVar9 = 0;
+        AVar4 = source;
+        uVar6 = uVar8;
       }
-      else if (uVar1 < uVar8) {
-        uVar2 = uVar9;
-        if (uVar10 <= uVar1) {
-          uVar1 = uVar10;
+      else if (uVar1 < sourceMask) {
+        uVar2 = uVar8;
+        if (uVar9 <= uVar1) {
+          uVar1 = uVar9;
           uVar2 = uVar6;
         }
         uVar6 = uVar2;
-        uVar10 = uVar1;
-        AVar4 = param_5;
-        if (param_2 <= uVar6) {
+        uVar9 = uVar1;
+        AVar4 = source;
+        if (requestListSize <= uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_asset_streaming.cpp",
                              100,ASSERT_TYPE_ASSERT,
@@ -184,11 +185,11 @@ LAB_14025fedc:
                             );
         }
       }
-      uVar9 = uVar9 + 1;
+      uVar8 = uVar8 + 1;
       puVar5 = puVar5 + 0x12;
-    } while (uVar9 < param_2);
-    if (uVar7 != param_2) {
-      if (param_2 <= uVar7) {
+    } while (uVar8 < requestListSize);
+    if (uVar7 != requestListSize) {
+      if (requestListSize <= uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_asset_streaming.cpp",
                            0x6b,ASSERT_TYPE_ASSERT,
@@ -196,8 +197,8 @@ LAB_14025fedc:
                            "availableRequestIndex doesn\'t index requestListSize\n\t%i not in [0, %i)"
                           );
       }
-      if (param_1[uVar7].sourceMask == 0) {
-        BG_AssetStreaming_AssignItem(param_1 + uVar7,param_3,param_4,uVar8,param_6);
+      if (requestList[uVar7].sourceMask == 0) {
+        BG_AssetStreaming_AssignItem(requestList + uVar7,assetIndex,weapon,sourceMask,frame);
         return true;
       }
                     /* WARNING: Subroutine does not return */
@@ -205,8 +206,8 @@ LAB_14025fedc:
                          ASSERT_TYPE_ASSERT,
                          "( requestItem->sourceMask == ASSET_STREAMING_REQUEST_NONE )","%s");
     }
-    if (uVar6 != param_2) {
-      if (param_2 <= uVar6) {
+    if (uVar6 != requestListSize) {
+      if (requestListSize <= uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_asset_streaming.cpp",
                            0x77,ASSERT_TYPE_ASSERT,
@@ -214,8 +215,8 @@ LAB_14025fedc:
                            "priorityRequestIndex doesn\'t index requestListSize\n\t%i not in [0, %i)"
                           );
       }
-      if (param_1[uVar6].sourceMask != 0) {
-        BG_AssetStreaming_AssignItem(param_1 + uVar6,param_3,param_4,uVar8,param_6);
+      if (requestList[uVar6].sourceMask != 0) {
+        BG_AssetStreaming_AssignItem(requestList + uVar6,assetIndex,weapon,sourceMask,frame);
         return true;
       }
                     /* WARNING: Subroutine does not return */
@@ -232,19 +233,19 @@ LAB_14025fedc:
 
 bool __cdecl
 BG_AssetStreaming_AddAssetRequest
-          (AssetStreamingRequestItem *param_1,uint param_2,uint param_3,
-          AssetStreamingRequestSource param_4,uint param_5)
+          (AssetStreamingRequestItem *requestList,uint requestListSize,uint assetIndex,
+          AssetStreamingRequestSource source,uint frame)
 
 {
   bool bVar1;
   
-  if (param_3 == 0xffffffff) {
+  if (assetIndex == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_asset_streaming.cpp",0x8a,
                        ASSERT_TYPE_ASSERT,"( assetIndex != ASSET_STREAMING_INDEX_WEAPON )","%s");
   }
   bVar1 = BG_AssetStreaming_AddAssetRequestInternal
-                    (param_1,param_2,param_3,(Weapon *)0x0,param_4,param_5);
+                    (requestList,requestListSize,assetIndex,(Weapon *)0x0,source,frame);
   return bVar1;
 }
 
@@ -253,14 +254,14 @@ BG_AssetStreaming_AddAssetRequest
 
 bool __cdecl
 BG_AssetStreaming_AddWeaponAssetRequest
-          (AssetStreamingRequestItem *param_1,uint param_2,Weapon *param_3,
-          AssetStreamingRequestSource param_4,uint param_5)
+          (AssetStreamingRequestItem *requestList,uint requestListSize,Weapon *weapon,
+          AssetStreamingRequestSource source,uint frame)
 
 {
   bool bVar1;
   
   bVar1 = BG_AssetStreaming_AddAssetRequestInternal
-                    (param_1,param_2,0xffffffff,param_3,param_4,param_5);
+                    (requestList,requestListSize,0xffffffff,weapon,source,frame);
   return bVar1;
 }
 
@@ -269,27 +270,28 @@ BG_AssetStreaming_AddWeaponAssetRequest
 
 void __cdecl
 BG_AssetStreaming_RemoveRequestsFromSource
-          (AssetStreamingRequestItem *param_1,uint param_2,AssetStreamingRequestSource param_3)
+          (AssetStreamingRequestItem *requestList,uint requestListSize,
+          AssetStreamingRequestSource source)
 
 {
   uint *puVar1;
   ulonglong uVar2;
   
-  uVar2 = (ulonglong)param_2;
-  if (param_1 == (AssetStreamingRequestItem *)0x0) {
+  uVar2 = (ulonglong)requestListSize;
+  if (requestList == (AssetStreamingRequestItem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_asset_streaming.cpp",0x9a,
                        ASSERT_TYPE_ASSERT,"( requestList )","%s");
   }
-  if (param_3 == ASSET_STREAMING_REQUEST_NONE) {
+  if (source == ASSET_STREAMING_REQUEST_NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_asset_streaming.cpp",0x9b,
                        ASSERT_TYPE_ASSERT,"( source != ASSET_STREAMING_REQUEST_NONE )","%s");
   }
-  if (param_2 != 0) {
-    puVar1 = &param_1->sourceMask;
+  if (requestListSize != 0) {
+    puVar1 = &requestList->sourceMask;
     do {
-      *puVar1 = *puVar1 & ~(1 << ((char)param_3 - 1U & 0x1f));
+      *puVar1 = *puVar1 & ~(1 << ((char)source - 1U & 0x1f));
       puVar1 = puVar1 + 0x12;
       uVar2 = uVar2 - 1;
     } while (uVar2 != 0);
@@ -301,17 +303,17 @@ BG_AssetStreaming_RemoveRequestsFromSource
 // 140260210  BG_AssetStreaming_GetRequestSource  (bgame/bg_asset_streaming.cpp:171)
 
 AssetStreamingRequestSource __cdecl
-BG_AssetStreaming_GetRequestSource(AssetStreamingRequestItem *param_1)
+BG_AssetStreaming_GetRequestSource(AssetStreamingRequestItem *requestItem)
 
 {
   AssetStreamingRequestSource AVar1;
   
-  if (param_1 == (AssetStreamingRequestItem *)0x0) {
+  if (requestItem == (AssetStreamingRequestItem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_asset_streaming.cpp",0xac,
                        ASSERT_TYPE_ASSERT,"( requestItem )","%s");
   }
-  AVar1 = Com_Streaming_GetRequestSourceFromMask(param_1->sourceMask);
+  AVar1 = Com_Streaming_GetRequestSourceFromMask(requestItem->sourceMask);
   return AVar1;
 }
 

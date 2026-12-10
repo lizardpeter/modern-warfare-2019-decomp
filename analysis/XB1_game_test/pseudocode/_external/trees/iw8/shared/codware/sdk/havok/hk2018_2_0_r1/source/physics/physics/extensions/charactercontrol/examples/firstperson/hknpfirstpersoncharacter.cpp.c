@@ -10,7 +10,7 @@
 
 void __thiscall
 hknpFirstPersonCharacter::createDefaultCharacterController
-          (hknpFirstPersonCharacter *this,hknpFirstPersonCharacterCinfo *param_1)
+          (hknpFirstPersonCharacter *this,hknpFirstPersonCharacterCinfo *info)
 
 {
   hknpWorld *phVar1;
@@ -20,7 +20,7 @@ hknpFirstPersonCharacter::createDefaultCharacterController
   hknpCharacterRigidBody *phVar4;
   hkMemoryRouter *phVar5;
   hknpCharacterRigidBody *phVar6;
-  float fVar7;
+  float radius;
   undefined1 auStack_138 [32];
   float local_118 [4];
   hknpCharacterRigidBodyCinfo local_108;
@@ -29,25 +29,25 @@ hknpFirstPersonCharacter::createDefaultCharacterController
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_138;
-  fVar7 = param_1->m_capsuleRadius;
-  local_118[0] = param_1->m_capsuleHeight * 0.5 - fVar7;
+  radius = info->m_capsuleRadius;
+  local_118[0] = info->m_capsuleHeight * 0.5 - radius;
   auVar3 = vshufps_avx(ZEXT416((uint)local_118[0]),ZEXT416((uint)local_118[0]),0);
-  local_48.m128_f32[0] = auVar3._0_4_ * (param_1->m_up).m_quad.m128_f32[0];
-  local_48.m128_f32[1] = auVar3._4_4_ * (param_1->m_up).m_quad.m128_f32[1];
-  local_48.m128_f32[2] = auVar3._8_4_ * (param_1->m_up).m_quad.m128_f32[2];
-  local_48.m128_f32[3] = auVar3._12_4_ * (param_1->m_up).m_quad.m128_f32[3];
+  local_48.m128_f32[0] = auVar3._0_4_ * (info->m_up).m_quad.m128_f32[0];
+  local_48.m128_f32[1] = auVar3._4_4_ * (info->m_up).m_quad.m128_f32[1];
+  local_48.m128_f32[2] = auVar3._8_4_ * (info->m_up).m_quad.m128_f32[2];
+  local_48.m128_f32[3] = auVar3._12_4_ * (info->m_up).m_quad.m128_f32[3];
   auVar3 = vsubps_avx(ZEXT816(0),auVar3);
-  local_58.m128_f32[0] = auVar3._0_4_ * (param_1->m_up).m_quad.m128_f32[0];
-  local_58.m128_f32[1] = auVar3._4_4_ * (param_1->m_up).m_quad.m128_f32[1];
-  local_58.m128_f32[2] = auVar3._8_4_ * (param_1->m_up).m_quad.m128_f32[2];
-  local_58.m128_f32[3] = auVar3._12_4_ * (param_1->m_up).m_quad.m128_f32[3];
+  local_58.m128_f32[0] = auVar3._0_4_ * (info->m_up).m_quad.m128_f32[0];
+  local_58.m128_f32[1] = auVar3._4_4_ * (info->m_up).m_quad.m128_f32[1];
+  local_58.m128_f32[2] = auVar3._8_4_ * (info->m_up).m_quad.m128_f32[2];
+  local_58.m128_f32[3] = auVar3._12_4_ * (info->m_up).m_quad.m128_f32[3];
   this_00 = hknpConvexShape::allocateConvexShape(2,0x40,(int *)local_118);
   phVar6 = (hknpCharacterRigidBody *)0x0;
   phVar4 = phVar6;
   if (this_00 != (hknpCapsuleShape *)0x0) {
     phVar4 = (hknpCharacterRigidBody *)
              hknpCapsuleShape::hknpCapsuleShape
-                       (this_00,(hkVector4f *)&local_48,(hkVector4f *)&local_58,fVar7);
+                       (this_00,(hkVector4f *)&local_48,(hkVector4f *)&local_58,radius);
   }
   *(undefined2 *)&phVar4->field_0x10 = local_118[0]._0_2_;
   hknpCharacterRigidBodyCinfo::hknpCharacterRigidBodyCinfo(&local_108);
@@ -55,12 +55,12 @@ hknpFirstPersonCharacter::createDefaultCharacterController
   if (local_108.m_shape.m_ptr != (hknpShape *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)local_108.m_shape.m_ptr);
   }
-  local_108.m_position.m_quad.m128_u64[0] = (param_1->m_position).m_quad.m128_u64[0];
-  local_108.m_position.m_quad.m128_u64[1] = (param_1->m_position).m_quad.m128_u64[1];
-  phVar1 = param_1->m_world;
-  local_108.m_up.m_quad.m128_u64[0] = (param_1->m_up).m_quad.m128_u64[0];
-  local_108.m_up.m_quad.m128_u64[1] = (param_1->m_up).m_quad.m128_u64[1];
-  local_108.m_mass = param_1->m_mass;
+  local_108.m_position.m_quad.m128_u64[0] = (info->m_position).m_quad.m128_u64[0];
+  local_108.m_position.m_quad.m128_u64[1] = (info->m_position).m_quad.m128_u64[1];
+  phVar1 = info->m_world;
+  local_108.m_up.m_quad.m128_u64[0] = (info->m_up).m_quad.m128_u64[0];
+  local_108.m_up.m_quad.m128_u64[1] = (info->m_up).m_quad.m128_u64[1];
+  local_108.m_mass = info->m_mass;
   if (phVar1 == (hknpWorld *)0x0) {
     local_108.m_worldReader = (hknpWorldReader *)0x0;
     local_108.m_worldWriter = (hknpWorldWriter *)0x0;
@@ -205,8 +205,8 @@ hknpFirstPersonCharacter::createDefaultCharacterContext(hknpFirstPersonCharacter
 
 void __thiscall
 hknpCharacterState::enterState
-          (hknpCharacterState *this,hknpCharacterContext *param_1,hknpCharacterStateType param_2,
-          hknpCharacterInput *param_3,hknpCharacterOutput *param_4)
+          (hknpCharacterState *this,hknpCharacterContext *context,hknpCharacterStateType prevState,
+          hknpCharacterInput *input,hknpCharacterOutput *output)
 
 {
   return;
@@ -217,8 +217,8 @@ hknpCharacterState::enterState
 
 void __thiscall
 hknpCharacterState::leaveState
-          (hknpCharacterState *this,hknpCharacterContext *param_1,hknpCharacterStateType param_2,
-          hknpCharacterInput *param_3,hknpCharacterOutput *param_4)
+          (hknpCharacterState *this,hknpCharacterContext *context,hknpCharacterStateType nextState,
+          hknpCharacterInput *input,hknpCharacterOutput *output)
 
 {
   return;
@@ -231,7 +231,7 @@ hknpCharacterState::leaveState
 
 void __thiscall
 hknpFirstPersonCharacter::setCharacterInputFromCharacterRb
-          (hknpFirstPersonCharacter *this,hknpCharacterInput *param_1)
+          (hknpFirstPersonCharacter *this,hknpCharacterInput *input)
 
 {
   hknpWorldReader *phVar1;
@@ -253,17 +253,17 @@ hknpFirstPersonCharacter::setCharacterInputFromCharacterRb
            (**(code **)((longlong)*phVar1 + 0x98))
                      (phVar1,(this->m_characterRb->m_bodyId).m_serialAndIndex);
   uVar3 = puVar7[1];
-  (param_1->m_velocity).m_quad.m128_u64[0] = *puVar7;
-  (param_1->m_velocity).m_quad.m128_u64[1] = uVar3;
+  (input->m_velocity).m_quad.m128_u64[0] = *puVar7;
+  (input->m_velocity).m_quad.m128_u64[1] = uVar3;
   phVar1 = this->m_characterRb->m_worldReader;
   lVar8 = (**(code **)((longlong)*phVar1 + 0x80))
                     (phVar1,(this->m_characterRb->m_bodyId).m_serialAndIndex);
   uVar3 = *(ulong64 *)(lVar8 + 0x38);
-  (param_1->m_position).m_quad.m128_u64[0] = *(ulong64 *)(lVar8 + 0x30);
-  (param_1->m_position).m_quad.m128_u64[1] = uVar3;
+  (input->m_position).m_quad.m128_u64[0] = *(ulong64 *)(lVar8 + 0x30);
+  (input->m_position).m_quad.m128_u64[1] = uVar3;
   uVar3 = (this->m_characterRb->m_up).m_quad.m128_u64[1];
-  (param_1->m_up).m_quad.m128_u64[0] = (this->m_characterRb->m_up).m_quad.m128_u64[0];
-  (param_1->m_up).m_quad.m128_u64[1] = uVar3;
+  (input->m_up).m_quad.m128_u64[0] = (this->m_characterRb->m_up).m_quad.m128_u64[0];
+  (input->m_up).m_quad.m128_u64[1] = uVar3;
   if ((this->m_specialGravity).m_bool == '\0') {
     auVar10 = ZEXT464((uint)this->m_gravityStrength);
     pfVar9 = (float *)(*(code *)**(undefined8 **)&this->m_world->field_0x20)();
@@ -271,20 +271,20 @@ hknpFirstPersonCharacter::setCharacterInputFromCharacterRb
     fVar4 = pfVar9[1];
     fVar5 = pfVar9[2];
     fVar6 = pfVar9[3];
-    (param_1->m_characterGravity).m_quad.m128_f32[0] = auVar2._0_4_ * *pfVar9;
-    (param_1->m_characterGravity).m_quad.m128_f32[1] = auVar2._4_4_ * fVar4;
-    (param_1->m_characterGravity).m_quad.m128_f32[2] = auVar2._8_4_ * fVar5;
-    (param_1->m_characterGravity).m_quad.m128_f32[3] = auVar2._12_4_ * fVar6;
+    (input->m_characterGravity).m_quad.m128_f32[0] = auVar2._0_4_ * *pfVar9;
+    (input->m_characterGravity).m_quad.m128_f32[1] = auVar2._4_4_ * fVar4;
+    (input->m_characterGravity).m_quad.m128_f32[2] = auVar2._8_4_ * fVar5;
+    (input->m_characterGravity).m_quad.m128_f32[3] = auVar2._12_4_ * fVar6;
   }
   else {
     uVar3 = (this->m_gravity).m_quad.m128_u64[1];
-    (param_1->m_characterGravity).m_quad.m128_u64[0] = (this->m_gravity).m_quad.m128_u64[0];
-    (param_1->m_characterGravity).m_quad.m128_u64[1] = uVar3;
+    (input->m_characterGravity).m_quad.m128_u64[0] = (this->m_gravity).m_quad.m128_u64[0];
+    (input->m_characterGravity).m_quad.m128_u64[1] = uVar3;
   }
   local_20 = 0x3c888889;
   local_1c = 0x42700000;
   (**(code **)(*(longlong *)this->m_characterRb + 0x20))
-            (this->m_characterRb,local_28,&param_1->m_surfaceInfo);
+            (this->m_characterRb,local_28,&input->m_surfaceInfo);
   return;
 }
 
@@ -299,7 +299,8 @@ hknpFirstPersonCharacter::setCharacterInputFromCharacterRb
 
 void __thiscall
 hknpFirstPersonCharacter::update
-          (hknpFirstPersonCharacter *this,float param_1,CharacterControls *param_2,bool param_3)
+          (hknpFirstPersonCharacter *this,float timestep,CharacterControls *controls,
+          bool showForwardDirection)
 
 {
   undefined1 auVar1 [16];
@@ -324,7 +325,7 @@ hknpFirstPersonCharacter::update
   ulonglong local_68;
   
   auVar13._4_60_ = in_register_00001244;
-  auVar13._0_4_ = param_1;
+  auVar13._0_4_ = timestep;
   local_68 = __security_cookie ^ (ulonglong)auStack_178;
   local_158[0x40] = '\0';
   local_158[0x41] = '\x02';
@@ -339,7 +340,7 @@ hknpFirstPersonCharacter::update
   auVar10._4_4_ = (float)(auVar4._4_4_ ^ puVar2[1]);
   auVar10._8_4_ = (float)(auVar4._8_4_ ^ puVar2[2]);
   auVar10._12_4_ = (float)(auVar4._12_4_ ^ puVar2[3]);
-  local_158[8] = (param_2->m_wantJump).m_bool;
+  local_158[8] = (controls->m_wantJump).m_bool;
   auVar1 = vdpps_avx(auVar10,auVar10,0x7f);
   auVar3 = vrsqrtps_avx(auVar1);
   auVar12._0_12_ = ZEXT812(0);
@@ -373,8 +374,8 @@ hknpFirstPersonCharacter::update
   auVar4._8_4_ = auVar1._8_4_ * fVar8 * fVar8;
   auVar4._12_4_ = auVar1._12_4_ * fVar9 * fVar9;
   auVar3 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar4);
-  local_158._32_8_ = (param_2->m_forward).m_quad.m128_u64[0];
-  local_158._40_8_ = (param_2->m_forward).m_quad.m128_u64[1];
+  local_158._32_8_ = (controls->m_forward).m_quad.m128_u64[0];
+  local_158._40_8_ = (controls->m_forward).m_quad.m128_u64[1];
   auVar4 = vcmpps_avx(auVar1,auVar12,2);
   auVar6._0_4_ = ~auVar4._0_4_ & (uint)(auVar3._0_4_ * fVar5 * (float)0x3f000000 * auVar1._0_4_);
   auVar6._4_4_ = ~auVar4._4_4_ & (uint)(auVar3._4_4_ * fVar7 * (float)0x3f000000 * auVar1._4_4_);
@@ -385,8 +386,8 @@ hknpFirstPersonCharacter::update
   local_158._80_16_ = vblendvps_avx(auVar11,local_158._80_16_,auVar4);
   local_d0 = auVar13._0_4_;
   local_cc = 1.0 / local_d0;
-  local_158._0_4_ = param_2->m_strafeLeftRight;
-  local_158._4_4_ = param_2->m_forwardBack;
+  local_158._0_4_ = controls->m_strafeLeftRight;
+  local_158._4_4_ = controls->m_forwardBack;
   local_158[0x30] = '\0';
   setCharacterInputFromCharacterRb(this,(hknpCharacterInput *)local_158);
   hknpCharacterContext::updateInternal
@@ -455,7 +456,7 @@ hknpFirstPersonCharacterCinfo::~hknpFirstPersonCharacterCinfo(hknpFirstPersonCha
 
 hknpFirstPersonCharacter * __thiscall
 hknpFirstPersonCharacter::hknpFirstPersonCharacter
-          (hknpFirstPersonCharacter *this,hknpFirstPersonCharacterCinfo *param_1)
+          (hknpFirstPersonCharacter *this,hknpFirstPersonCharacterCinfo *info)
 
 {
   hknpCharacterRigidBody *this_00;
@@ -482,17 +483,17 @@ hknpFirstPersonCharacter::hknpFirstPersonCharacter
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined4 *)&this->field_0x10 = 0x1ffff;
   *(undefined ***)this = vftable;
-  this->m_world = param_1->m_world;
-  this_00 = param_1->m_characterRb;
-  p_Var1 = (__m128 *)param_1;
+  this->m_world = info->m_world;
+  this_00 = info->m_characterRb;
+  p_Var1 = (__m128 *)info;
   if (this_00 == (hknpCharacterRigidBody *)0x0) {
-    createDefaultCharacterController(this,param_1);
+    createDefaultCharacterController(this,info);
   }
   else {
     this->m_characterRb = this_00;
     hkReferencedObject::addReference((hkReferencedObject *)this_00);
   }
-  this_01 = param_1->m_context;
+  this_01 = info->m_context;
   if (this_01 == (hknpCharacterContext *)0x0) {
     createDefaultCharacterContext(this);
   }
@@ -502,7 +503,7 @@ hknpFirstPersonCharacter::hknpFirstPersonCharacter
   }
   this->m_currentAngle = 1.5707964;
   this->m_currentElevation = 0.0;
-  auVar5 = *(undefined1 (*) [16])(param_1->m_direction).m_quad.m128_f32;
+  auVar5 = *(undefined1 (*) [16])(info->m_direction).m_quad.m128_f32;
   auVar16 = vdpps_avx(auVar5,auVar5,0x7f);
   auVar2 = vrsqrtps_avx(auVar16);
   fVar4 = auVar2._0_4_;
@@ -533,7 +534,7 @@ hknpFirstPersonCharacter::hknpFirstPersonCharacter
   auVar17 = ZEXT1664(auVar16);
   auVar5 = vcmpss_avx(auVar2,auVar14,0);
   if ((auVar5._0_4_ & 1) == 0) {
-    auVar5 = vdpps_avx((undefined1  [16])(param_1->m_up).m_quad,auVar16,0x7f);
+    auVar5 = vdpps_avx((undefined1  [16])(info->m_up).m_quad,auVar16,0x7f);
     auVar5 = vmaxps_avx(auVar5,(undefined1  [16])g_vectorfConstants[4]);
     auVar5 = vminps_avx(auVar5,(undefined1  [16])g_vectorfConstants[6]);
     auVar13 = ZEXT1664(auVar5);
@@ -544,21 +545,21 @@ hknpFirstPersonCharacter::hknpFirstPersonCharacter
     auVar5 = vsubps_avx((undefined1  [16])hkMath::hkSse_piOver2,auVar3._0_16_);
     fVar7 = 1.5707964 - auVar5._0_4_;
     this->m_currentElevation = fVar7;
-    fVar4 = param_1->m_maxUpDownAngle;
+    fVar4 = info->m_maxUpDownAngle;
     fVar6 = fVar4;
     if (fVar4 < fVar7) {
       this->m_currentElevation = fVar4;
-      fVar6 = param_1->m_maxUpDownAngle;
+      fVar6 = info->m_maxUpDownAngle;
       fVar7 = fVar4;
     }
     if (fVar7 < -fVar6) {
       this->m_currentElevation = -fVar6;
     }
     auVar5 = vsubps_avx(auVar15._0_16_,auVar13._0_16_);
-    auVar12._0_4_ = auVar5._0_4_ * (param_1->m_up).m_quad.m128_f32[0] + auVar17._0_4_;
-    auVar12._4_4_ = auVar5._4_4_ * (param_1->m_up).m_quad.m128_f32[1] + auVar17._4_4_;
-    auVar12._8_4_ = auVar5._8_4_ * (param_1->m_up).m_quad.m128_f32[2] + auVar17._8_4_;
-    auVar12._12_4_ = auVar5._12_4_ * (param_1->m_up).m_quad.m128_f32[3] + auVar17._12_4_;
+    auVar12._0_4_ = auVar5._0_4_ * (info->m_up).m_quad.m128_f32[0] + auVar17._0_4_;
+    auVar12._4_4_ = auVar5._4_4_ * (info->m_up).m_quad.m128_f32[1] + auVar17._4_4_;
+    auVar12._8_4_ = auVar5._8_4_ * (info->m_up).m_quad.m128_f32[2] + auVar17._8_4_;
+    auVar12._12_4_ = auVar5._12_4_ * (info->m_up).m_quad.m128_f32[3] + auVar17._12_4_;
     auVar2 = vdpps_avx(auVar12,auVar12,0x7f);
     auVar16 = vrsqrtps_avx(auVar2);
     auVar5 = vcmpps_avx(auVar2,auVar15._0_16_,2);
@@ -592,33 +593,33 @@ hknpFirstPersonCharacter::hknpFirstPersonCharacter
   else {
     this->m_currentAngle = 0.0;
   }
-  this->m_gravityStrength = param_1->m_gravityStrength;
-  fVar4 = param_1->m_gravityStrength;
+  this->m_gravityStrength = info->m_gravityStrength;
+  fVar4 = info->m_gravityStrength;
   auVar5._4_4_ = fVar4;
   auVar5._0_4_ = fVar4;
   auVar5._8_4_ = fVar4;
   auVar5._12_4_ = fVar4;
   auVar5 = vsubps_avx(auVar14,auVar5);
-  fVar4 = (param_1->m_up).m_quad.m128_f32[1];
-  fVar6 = (param_1->m_up).m_quad.m128_f32[2];
-  fVar7 = (param_1->m_up).m_quad.m128_f32[3];
-  (this->m_gravity).m_quad.m128_f32[0] = auVar5._0_4_ * (param_1->m_up).m_quad.m128_f32[0];
+  fVar4 = (info->m_up).m_quad.m128_f32[1];
+  fVar6 = (info->m_up).m_quad.m128_f32[2];
+  fVar7 = (info->m_up).m_quad.m128_f32[3];
+  (this->m_gravity).m_quad.m128_f32[0] = auVar5._0_4_ * (info->m_up).m_quad.m128_f32[0];
   (this->m_gravity).m_quad.m128_f32[1] = auVar5._4_4_ * fVar4;
   (this->m_gravity).m_quad.m128_f32[2] = auVar5._8_4_ * fVar6;
   (this->m_gravity).m_quad.m128_f32[3] = auVar5._12_4_ * fVar7;
   (this->m_specialGravity).m_bool = '\0';
   this->m_gunCounter = 0;
   this->m_gunCounterRmb = 0;
-  this->m_flags = param_1->m_flags | (MAKE_OCCLUDING_OBJECTS_TRANSPARENT|HAS_USER_CONTROL);
-  this->m_verticalSensitivity = param_1->m_verticalSensitivity;
-  this->m_horizontalSensitivity = param_1->m_horizontalSensitivity;
-  this->m_sensivityPadX = param_1->m_sensivityPadX;
-  this->m_sensivityPadY = param_1->m_sensivityPadY;
-  this->m_eyeHeight = param_1->m_eyeHeight;
-  this->m_maxUpDownAngle = param_1->m_maxUpDownAngle;
-  this->m_numFramesPerShot = param_1->m_numFramesPerShot;
-  this->m_forwardBackwardSpeedModifier = param_1->m_forwardBackwardSpeedModifier;
-  this->m_leftRightSpeedModifier = param_1->m_leftRightSpeedModifier;
+  this->m_flags = info->m_flags | (MAKE_OCCLUDING_OBJECTS_TRANSPARENT|HAS_USER_CONTROL);
+  this->m_verticalSensitivity = info->m_verticalSensitivity;
+  this->m_horizontalSensitivity = info->m_horizontalSensitivity;
+  this->m_sensivityPadX = info->m_sensivityPadX;
+  this->m_sensivityPadY = info->m_sensivityPadY;
+  this->m_eyeHeight = info->m_eyeHeight;
+  this->m_maxUpDownAngle = info->m_maxUpDownAngle;
+  this->m_numFramesPerShot = info->m_numFramesPerShot;
+  this->m_forwardBackwardSpeedModifier = info->m_forwardBackwardSpeedModifier;
+  this->m_leftRightSpeedModifier = info->m_leftRightSpeedModifier;
   this->m_currentGun = (hknpFirstPersonGun *)0x0;
   return this;
 }
@@ -658,7 +659,7 @@ void __thiscall hknpFirstPersonCharacter::~hknpFirstPersonCharacter(hknpFirstPer
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpFirstPersonCharacter::getForwardDir(hknpFirstPersonCharacter *this,hkVector4f *param_1)
+hknpFirstPersonCharacter::getForwardDir(hknpFirstPersonCharacter *this,hkVector4f *forward)
 
 {
   undefined1 auVar1 [16];
@@ -683,10 +684,10 @@ hknpFirstPersonCharacter::getForwardDir(hknpFirstPersonCharacter *this,hkVector4
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_88;
-  param_1->m_quad = g_vectorfConstants[0x20];
+  forward->m_quad = g_vectorfConstants[0x20];
   hkQuaternionf::setAxisAngle
             ((hkQuaternionf *)&local_68,&this->m_characterRb->m_up,this->m_currentAngle);
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(forward->m_quad).m128_f32;
   auVar2 = vshufps_avx(auVar1,auVar1,0xc9);
   auVar12._0_4_ = auVar2._0_4_ * local_68.m128_f32[0];
   auVar12._4_4_ = auVar2._4_4_ * local_68.m128_f32[1];
@@ -719,7 +720,7 @@ hknpFirstPersonCharacter::getForwardDir(hknpFirstPersonCharacter *this,hkVector4
   _Var9._4_4_ = fVar6 + fVar6;
   _Var9._8_4_ = fVar7 + fVar7;
   _Var9._12_4_ = fVar8 + fVar8;
-  param_1->m_quad = _Var9;
+  forward->m_quad = _Var9;
   auVar1 = *(undefined1 (*) [16])(this->m_characterRb->m_up).m_quad.m128_f32;
   auVar2 = vshufps_avx(auVar1,auVar1,0xc9);
   auVar15._0_4_ = auVar2._0_4_ * _Var9._0_4_;
@@ -735,7 +736,7 @@ hknpFirstPersonCharacter::getForwardDir(hknpFirstPersonCharacter *this,hkVector4
   local_58 = (__m128)vshufps_avx(auVar1,auVar1,0xc9);
   hkQuaternionf::setAxisAngle
             ((hkQuaternionf *)&local_48,(hkVector4f *)&local_58,this->m_currentElevation);
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(forward->m_quad).m128_f32;
   auVar2 = vshufps_avx(auVar1,auVar1,0xc9);
   auVar14._0_4_ = auVar2._0_4_ * local_48.m128_f32[0];
   auVar14._4_4_ = auVar2._4_4_ * local_48.m128_f32[1];
@@ -764,10 +765,10 @@ hknpFirstPersonCharacter::getForwardDir(hknpFirstPersonCharacter *this,hkVector4
   fVar7 = auVar4._8_4_ * auVar1._8_4_ + auVar2._8_4_ * local_48.m128_f32[2] + auVar10._8_4_ * fVar7;
   fVar8 = auVar4._12_4_ * auVar1._12_4_ + auVar2._12_4_ * local_48.m128_f32[3] +
           auVar10._12_4_ * fVar8;
-  (param_1->m_quad).m128_f32[0] = fVar3 + fVar3;
-  (param_1->m_quad).m128_f32[1] = fVar6 + fVar6;
-  (param_1->m_quad).m128_f32[2] = fVar7 + fVar7;
-  (param_1->m_quad).m128_f32[3] = fVar8 + fVar8;
+  (forward->m_quad).m128_f32[0] = fVar3 + fVar3;
+  (forward->m_quad).m128_f32[1] = fVar6 + fVar6;
+  (forward->m_quad).m128_f32[2] = fVar7 + fVar7;
+  (forward->m_quad).m128_f32[3] = fVar8 + fVar8;
   return;
 }
 
@@ -781,7 +782,7 @@ hknpFirstPersonCharacter::getForwardDir(hknpFirstPersonCharacter *this,hkVector4
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpFirstPersonCharacter::setForwardDir(hknpFirstPersonCharacter *this,hkVector4f *param_1)
+hknpFirstPersonCharacter::setForwardDir(hknpFirstPersonCharacter *this,hkVector4f *forward)
 
 {
   hknpCharacterRigidBody *phVar1;
@@ -804,12 +805,12 @@ hknpFirstPersonCharacter::setForwardDir(hknpFirstPersonCharacter *this,hkVector4
   
   local_28 = __security_cookie ^ (ulonglong)auStack_88;
   phVar1 = this->m_characterRb;
-  local_58.m128_f32 = (float  [4])vdpps_avx(param_1->m_quad,(phVar1->m_up).m_quad,0x7f);
+  local_58.m128_f32 = (float  [4])vdpps_avx(forward->m_quad,(phVar1->m_up).m_quad,0x7f);
   auVar6._0_4_ = local_58.m128_f32[0] * (phVar1->m_up).m_quad.m128_f32[0];
   auVar6._4_4_ = local_58.m128_f32[1] * (phVar1->m_up).m_quad.m128_f32[1];
   auVar6._8_4_ = local_58.m128_f32[2] * (phVar1->m_up).m_quad.m128_f32[2];
   auVar6._12_4_ = local_58.m128_f32[3] * (phVar1->m_up).m_quad.m128_f32[3];
-  auVar6 = vsubps_avx((undefined1  [16])param_1->m_quad,auVar6);
+  auVar6 = vsubps_avx((undefined1  [16])forward->m_quad,auVar6);
   auVar10 = vdpps_avx(auVar6,auVar6,0x7f);
   auVar8 = vrsqrtps_avx(auVar10);
   auVar6 = vcmpps_avx(auVar10,ZEXT416(0) << 0x20,2);
@@ -844,11 +845,11 @@ hknpFirstPersonCharacter::setForwardDir(hknpFirstPersonCharacter *this,hkVector4
   auVar10._4_4_ = auVar8._4_4_ * g_vectorfConstants[0x20].m128_f32[1];
   auVar10._8_4_ = auVar8._8_4_ * g_vectorfConstants[0x20].m128_f32[2];
   auVar10._12_4_ = auVar8._12_4_ * g_vectorfConstants[0x20].m128_f32[3];
-  local_48.m128_f32 = (float  [4])vdpps_avx(g_vectorfConstants[0x20].m128_f32,param_1->m_quad,0x7f);
+  local_48.m128_f32 = (float  [4])vdpps_avx(g_vectorfConstants[0x20].m128_f32,forward->m_quad,0x7f);
   auVar7 = ZEXT1664((undefined1  [16])local_48);
   auVar6 = vsubps_avx(auVar9,auVar10);
   auVar6 = vshufps_avx(auVar6,auVar6,0xc9);
-  local_38.m128_f32 = (float  [4])vdpps_avx(auVar6,param_1->m_quad,0x7f);
+  local_38.m128_f32 = (float  [4])vdpps_avx(auVar6,forward->m_quad,0x7f);
   hkMath::quadAtan2(&local_38,&local_48,in_R8);
   this->m_currentAngle = auVar7._0_4_;
   return;
@@ -860,24 +861,24 @@ hknpFirstPersonCharacter::setForwardDir(hknpFirstPersonCharacter *this,hkVector4
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 hknpFirstPersonGun * __thiscall
-hknpFirstPersonCharacter::setGun(hknpFirstPersonCharacter *this,hknpFirstPersonGun *param_1)
+hknpFirstPersonCharacter::setGun(hknpFirstPersonCharacter *this,hknpFirstPersonGun *gun)
 
 {
   hknpFirstPersonGun *phVar1;
   
-  if (param_1 != (hknpFirstPersonGun *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if (gun != (hknpFirstPersonGun *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)gun);
   }
   phVar1 = this->m_currentGun;
   if (phVar1 != (hknpFirstPersonGun *)0x0) {
     (**(code **)(phVar1->_padding_ + 0x30))(phVar1,this->m_world);
     hkReferencedObject::removeReference((hkReferencedObject *)this->m_currentGun);
   }
-  this->m_currentGun = param_1;
-  if (param_1 != (hknpFirstPersonGun *)0x0) {
-    (**(code **)(param_1->_padding_ + 0x18))(param_1,this->m_world);
+  this->m_currentGun = gun;
+  if (gun != (hknpFirstPersonGun *)0x0) {
+    (**(code **)(gun->_padding_ + 0x18))(gun,this->m_world);
   }
-  return param_1;
+  return gun;
 }
 
 
@@ -887,7 +888,8 @@ hknpFirstPersonCharacter::setGun(hknpFirstPersonCharacter *this,hknpFirstPersonG
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpFirstPersonCharacter::getViewTransform(hknpFirstPersonCharacter *this,hkTransformf *param_1)
+hknpFirstPersonCharacter::getViewTransform
+          (hknpFirstPersonCharacter *this,hkTransformf *viewTransformOut)
 
 {
   hknpWorldReader *phVar1;
@@ -925,11 +927,11 @@ hknpFirstPersonCharacter::getViewTransform(hknpFirstPersonCharacter *this,hkTran
   fVar17 = *(float *)(lVar6 + 0x34);
   fVar4 = *(float *)(lVar6 + 0x38);
   fVar5 = *(float *)(lVar6 + 0x3c);
-  (param_1->m_translation).m_quad.m128_f32[0] =
+  (viewTransformOut->m_translation).m_quad.m128_f32[0] =
        auVar3._0_4_ * (phVar2->m_up).m_quad.m128_f32[0] + *(float *)(lVar6 + 0x30);
-  (param_1->m_translation).m_quad.m128_f32[1] = auVar3._4_4_ * fVar12 + fVar17;
-  (param_1->m_translation).m_quad.m128_f32[2] = auVar3._8_4_ * fVar15 + fVar4;
-  (param_1->m_translation).m_quad.m128_f32[3] = auVar3._12_4_ * fVar16 + fVar5;
+  (viewTransformOut->m_translation).m_quad.m128_f32[1] = auVar3._4_4_ * fVar12 + fVar17;
+  (viewTransformOut->m_translation).m_quad.m128_f32[2] = auVar3._8_4_ * fVar15 + fVar4;
+  (viewTransformOut->m_translation).m_quad.m128_f32[3] = auVar3._12_4_ * fVar16 + fVar5;
   getForwardDir(this,(hkVector4f *)local_78);
   auVar3 = vdpps_avx((undefined1  [16])local_78[0],(undefined1  [16])local_78[0],0x7f);
   auVar7 = vrsqrtps_avx(auVar3);
@@ -1014,15 +1016,15 @@ hknpFirstPersonCharacter::getViewTransform(hknpFirstPersonCharacter *this,hkTran
   auVar11._12_4_ = fVar17 * auVar3._12_4_ * fVar17;
   auVar8 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar11);
   auVar3 = vcmpps_avx(auVar3,auVar21,2);
-  *(undefined1 (*) [16])&param_1->m_rotation = auVar20;
-  *(undefined1 (*) [16])&(param_1->m_rotation).field_0x20 = auVar19;
-  *(float *)&(param_1->m_rotation).field_0x10 =
+  *(undefined1 (*) [16])&viewTransformOut->m_rotation = auVar20;
+  *(undefined1 (*) [16])&(viewTransformOut->m_rotation).field_0x20 = auVar19;
+  *(float *)&(viewTransformOut->m_rotation).field_0x10 =
        (float)(~auVar3._0_4_ & (uint)(auVar8._0_4_ * fVar12 * (float)0x3f000000)) * auVar7._0_4_;
-  *(float *)&(param_1->m_rotation).field_0x14 =
+  *(float *)&(viewTransformOut->m_rotation).field_0x14 =
        (float)(~auVar3._4_4_ & (uint)(auVar8._4_4_ * fVar15 * (float)0x3f000000)) * auVar7._4_4_;
-  *(float *)&(param_1->m_rotation).field_0x18 =
+  *(float *)&(viewTransformOut->m_rotation).field_0x18 =
        (float)(~auVar3._8_4_ & (uint)(auVar8._8_4_ * fVar16 * (float)0x3f000000)) * auVar7._8_4_;
-  *(float *)&(param_1->m_rotation).field_0x1c =
+  *(float *)&(viewTransformOut->m_rotation).field_0x1c =
        (float)(~auVar3._12_4_ & (uint)(auVar8._12_4_ * fVar17 * (float)0x3f000000)) * auVar7._12_4_;
   return;
 }

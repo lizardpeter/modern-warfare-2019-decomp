@@ -3,28 +3,29 @@
 // 14382FDA0  RenderOrderModifiers  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/compiler.cpp:26)
 
 RenderOrderModifiers * __thiscall
-tg::RenderOrderModifiers::RenderOrderModifiers(RenderOrderModifiers *this,bool param_1,bool param_2)
+tg::RenderOrderModifiers::RenderOrderModifiers
+          (RenderOrderModifiers *this,bool _batchCompute,bool tileCache)
 
 {
   int iVar1;
   
   iVar1 = 1;
-  if (!param_2) {
+  if (!tileCache) {
     iVar1 = 8;
   }
-  this->renderPassCompatible = -(uint)param_2 & 0xffffffec;
+  this->renderPassCompatible = -(uint)tileCache & 0xffffffec;
   this->pipelineBarrier = iVar1;
   this->renderTextureCompatible = 0;
   this->releasesResources = -1;
   this->identicalInputsOutputs = -1;
-  this->batchCompute = -(uint)param_1 & 0xfffffff1;
+  this->batchCompute = -(uint)_batchCompute & 0xfffffff1;
   return this;
 }
 
 
 // 143832D50  Print  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/compiler.cpp:61)
 
-void __thiscall tg::DebugLog::Print(DebugLog *this,char *param_1)
+void __thiscall tg::DebugLog::Print(DebugLog *this,char *format)
 
 {
   ulong64 uVar1;
@@ -41,7 +42,7 @@ void __thiscall tg::DebugLog::Print(DebugLog *this,char *param_1)
     pcVar3 = this->m_pBuffer;
     uVar4 = this->m_bufferUsed;
     puVar5 = __local_stdio_printf_options();
-    __stdio_common_vsprintf_s(*puVar5,pcVar3 + uVar4,uVar1 - uVar2,param_1,0,local_res18);
+    __stdio_common_vsprintf_s(*puVar5,pcVar3 + uVar4,uVar1 - uVar2,format,0,local_res18);
     lVar6 = -1;
     do {
       lVar6 = lVar6 + 1;
@@ -83,7 +84,7 @@ void __thiscall tg::CompilerDynAlloc::~CompilerDynAlloc(CompilerDynAlloc *this)
 
 // 143832C80  NewTask  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/compiler.cpp:99)
 
-Task * __thiscall tg::CompilerDynAlloc::NewTask(CompilerDynAlloc *this,char *param_1)
+Task * __thiscall tg::CompilerDynAlloc::NewTask(CompilerDynAlloc *this,char *pName)
 
 {
   TaskWithAttachments *this_00;
@@ -93,7 +94,7 @@ Task * __thiscall tg::CompilerDynAlloc::NewTask(CompilerDynAlloc *this,char *par
     this_00 = (TaskWithAttachments *)0x0;
   }
   else {
-    Task::Task(&this_00->task,param_1);
+    Task::Task(&this_00->task,pName);
     (this_00->task).m_attachments = this_00->attachments;
     (this_00->task).m_attachmentLimit = 0x20;
     (this_00->task).m_descs = (ResourceDesc *)(this_00->attachments + 0x20);
@@ -107,7 +108,7 @@ Task * __thiscall tg::CompilerDynAlloc::NewTask(CompilerDynAlloc *this,char *par
 
 // 143832680  HashRaw  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/taskgraphcompilepch.h:105)
 
-uint __cdecl tg::HashRaw(uchar *param_1,uint param_2,uint param_3)
+uint __cdecl tg::HashRaw(uchar *k,uint length,uint initval)
 
 {
   byte *pbVar1;
@@ -124,20 +125,18 @@ uint __cdecl tg::HashRaw(uchar *param_1,uint param_2,uint param_3)
   
   uVar7 = 0x9e3779b9;
   uVar8 = 0x9e3779b9;
-  uVar6 = param_2;
-  if (0xb < param_2) {
-    uVar5 = (ulonglong)param_2 / 0xc;
+  uVar6 = length;
+  if (0xb < length) {
+    uVar5 = (ulonglong)length / 0xc;
     do {
       uVar6 = uVar6 - 0xc;
-      iVar9 = uVar7 + param_1[4] +
-              (((uint)param_1[7] * 0x100 + (uint)param_1[6]) * 0x100 + (uint)param_1[5]) * 0x100;
-      pbVar1 = param_1 + 2;
-      uVar7 = param_3 + param_1[8] +
-              (((uint)param_1[0xb] * 0x100 + (uint)param_1[10]) * 0x100 + (uint)param_1[9]) * 0x100;
-      pbVar2 = param_1 + 3;
-      pbVar3 = param_1 + 1;
-      bVar4 = *param_1;
-      param_1 = param_1 + 0xc;
+      iVar9 = uVar7 + k[4] + (((uint)k[7] * 0x100 + (uint)k[6]) * 0x100 + (uint)k[5]) * 0x100;
+      pbVar1 = k + 2;
+      uVar7 = initval + k[8] + (((uint)k[0xb] * 0x100 + (uint)k[10]) * 0x100 + (uint)k[9]) * 0x100;
+      pbVar2 = k + 3;
+      pbVar3 = k + 1;
+      bVar4 = *k;
+      k = k + 0xc;
       uVar11 = uVar8 + ((((((uint)*pbVar2 * 0x100 + (uint)*pbVar1) * 0x100 + (uint)*pbVar3) * 0x100
                          + (uint)bVar4) - uVar7) - iVar9) ^ uVar7 >> 0xd;
       uVar10 = (iVar9 - uVar7) - uVar11 ^ uVar11 << 8;
@@ -147,34 +146,34 @@ uint __cdecl tg::HashRaw(uchar *param_1,uint param_2,uint param_3)
       uVar10 = (uVar8 - uVar7) - uVar11 ^ uVar7 >> 5;
       uVar8 = (uVar11 - uVar10) - uVar7 ^ uVar10 >> 3;
       uVar7 = (uVar7 - uVar10) - uVar8 ^ uVar8 << 10;
-      param_3 = (uVar10 - uVar7) - uVar8 ^ uVar7 >> 0xf;
+      initval = (uVar10 - uVar7) - uVar8 ^ uVar7 >> 0xf;
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
-  uVar10 = param_3 + param_2;
+  uVar10 = initval + length;
   switch(uVar6) {
   case 0xb:
-    uVar10 = uVar10 + (uint)param_1[10] * 0x1000000;
+    uVar10 = uVar10 + (uint)k[10] * 0x1000000;
   case 10:
-    uVar10 = uVar10 + (uint)param_1[9] * 0x10000;
+    uVar10 = uVar10 + (uint)k[9] * 0x10000;
   case 9:
-    uVar10 = uVar10 + (uint)param_1[8] * 0x100;
+    uVar10 = uVar10 + (uint)k[8] * 0x100;
   case 8:
-    uVar7 = uVar7 + (uint)param_1[7] * 0x1000000;
+    uVar7 = uVar7 + (uint)k[7] * 0x1000000;
   case 7:
-    uVar7 = uVar7 + (uint)param_1[6] * 0x10000;
+    uVar7 = uVar7 + (uint)k[6] * 0x10000;
   case 6:
-    uVar7 = uVar7 + (uint)param_1[5] * 0x100;
+    uVar7 = uVar7 + (uint)k[5] * 0x100;
   case 5:
-    uVar7 = uVar7 + param_1[4];
+    uVar7 = uVar7 + k[4];
   case 4:
-    uVar8 = uVar8 + (uint)param_1[3] * 0x1000000;
+    uVar8 = uVar8 + (uint)k[3] * 0x1000000;
   case 3:
-    uVar8 = uVar8 + (uint)param_1[2] * 0x10000;
+    uVar8 = uVar8 + (uint)k[2] * 0x10000;
   case 2:
-    uVar8 = uVar8 + (uint)param_1[1] * 0x100;
+    uVar8 = uVar8 + (uint)k[1] * 0x100;
   case 1:
-    uVar8 = uVar8 + *param_1;
+    uVar8 = uVar8 + *k;
   default:
     uVar11 = (uVar8 - uVar10) - uVar7 ^ uVar10 >> 0xd;
     uVar8 = (uVar7 - uVar10) - uVar11 ^ uVar11 << 8;
@@ -242,7 +241,7 @@ void __thiscall tg::Compiler::~Compiler(Compiler *this)
 
 // 143830600  AddTaskGraph  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/compiler.cpp:126)
 
-void __thiscall tg::Compiler::AddTaskGraph(Compiler *this,TaskGraphDesc *param_1)
+void __thiscall tg::Compiler::AddTaskGraph(Compiler *this,TaskGraphDesc *taskGraphDesc)
 
 {
   uint uVar1;
@@ -256,10 +255,10 @@ void __thiscall tg::Compiler::AddTaskGraph(Compiler *this,TaskGraphDesc *param_1
   ResourceDesc *pRVar9;
   
   uVar6 = 0;
-  pRVar3 = param_1->pCreateResourceDescs;
-  uVar7 = (ulonglong)param_1->createResourceCount;
-  ppcVar8 = param_1->ppCreateResourceNames;
-  if (param_1->createResourceCount == 0) {
+  pRVar3 = taskGraphDesc->pCreateResourceDescs;
+  uVar7 = (ulonglong)taskGraphDesc->createResourceCount;
+  ppcVar8 = taskGraphDesc->ppCreateResourceNames;
+  if (taskGraphDesc->createResourceCount == 0) {
     uVar5 = this->m_taskCount;
   }
   else {
@@ -279,10 +278,10 @@ void __thiscall tg::Compiler::AddTaskGraph(Compiler *this,TaskGraphDesc *param_1
     this->m_taskCount = this->m_taskCount + 1;
     uVar5 = this->m_taskCount;
   }
-  pRVar3 = param_1->pExternalResourceDescs;
-  ppcVar8 = param_1->ppExternalResourceNames;
-  if (param_1->externalResourceCount != 0) {
-    uVar7 = (ulonglong)param_1->externalResourceCount;
+  pRVar3 = taskGraphDesc->pExternalResourceDescs;
+  ppcVar8 = taskGraphDesc->ppExternalResourceNames;
+  if (taskGraphDesc->externalResourceCount != 0) {
+    uVar7 = (ulonglong)taskGraphDesc->externalResourceCount;
     pRVar9 = pRVar3;
     do {
       pTVar2 = (Task *)(**(code **)(this->_padding_ + 8))(this,*ppcVar8);
@@ -301,18 +300,18 @@ void __thiscall tg::Compiler::AddTaskGraph(Compiler *this,TaskGraphDesc *param_1
     } while (uVar7 != 0);
   }
   uVar1 = 0;
-  if (param_1->taskDescCount != 0) {
+  if (taskGraphDesc->taskDescCount != 0) {
     do {
-      AddTask(this,param_1->pTaskDescs + uVar6);
-      uVar1 = param_1->taskDescCount;
+      AddTask(this,taskGraphDesc->pTaskDescs + uVar6);
+      uVar1 = taskGraphDesc->taskDescCount;
       uVar5 = (int)uVar6 + 1;
       uVar6 = (ulonglong)uVar5;
     } while (uVar5 < uVar1);
     uVar5 = this->m_taskCount;
   }
-  if (param_1->taskDependencyCount != 0) {
-    uVar6 = (ulonglong)param_1->taskDependencyCount;
-    pTVar4 = param_1->pTaskDependencies;
+  if (taskGraphDesc->taskDependencyCount != 0) {
+    uVar6 = (ulonglong)taskGraphDesc->taskDependencyCount;
+    pTVar4 = taskGraphDesc->pTaskDependencies;
     do {
       pTVar2 = this->m_tasks[(uint)pTVar4->dstTask + (uVar5 - uVar1)];
       pTVar2->m_dependencies[pTVar2->m_dependencyCount] = (short)(uVar5 - uVar1) + pTVar4->srcTask;
@@ -322,18 +321,18 @@ void __thiscall tg::Compiler::AddTaskGraph(Compiler *this,TaskGraphDesc *param_1
       pTVar4 = pTVar4 + 1;
     } while (uVar6 != 0);
   }
-  this->m_queueCount = param_1->queueCount;
-  (this->m_dynamicSizeData).stepCount = param_1->dynamicSizeStepCount;
+  this->m_queueCount = taskGraphDesc->queueCount;
+  (this->m_dynamicSizeData).stepCount = taskGraphDesc->dynamicSizeStepCount;
   return;
 }
 
 
 // 143830560  AddTask  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/compiler.cpp:137)
 
-void __thiscall tg::Compiler::AddTask(Compiler *this,Task *param_1)
+void __thiscall tg::Compiler::AddTask(Compiler *this,Task *pTask)
 
 {
-  this->m_tasks[this->m_taskCount] = param_1;
+  this->m_tasks[this->m_taskCount] = pTask;
   this->m_taskCount = this->m_taskCount + 1;
   return;
 }
@@ -341,7 +340,7 @@ void __thiscall tg::Compiler::AddTask(Compiler *this,Task *param_1)
 
 // 1438302C0  AddTask  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/compiler.cpp:142)
 
-void __thiscall tg::Compiler::AddTask(Compiler *this,TaskDesc *param_1)
+void __thiscall tg::Compiler::AddTask(Compiler *this,TaskDesc *taskDesc)
 
 {
   DepthSurfaceDesc *pDVar1;
@@ -352,60 +351,60 @@ void __thiscall tg::Compiler::AddTask(Compiler *this,TaskDesc *param_1)
   AttachmentDesc *pAVar6;
   ulonglong uVar3;
   
-  this_00 = (Task *)(**(code **)(this->_padding_ + 8))(this,param_1->pName);
-  this_00->m_flags = param_1->flags;
-  Task::SetOrderHint(this_00,param_1->orderHint);
-  this_00->m_typeIndex = param_1->typeIndex;
-  Task::SetUserData(this_00,param_1->pUserData,param_1->userDataCount);
-  Task::SetSystemData(this_00,param_1->pSystemData,param_1->systemDataCount);
-  Task::SetCondition(this_00,param_1->conditionType,param_1->conditionIndex);
+  this_00 = (Task *)(**(code **)(this->_padding_ + 8))(this,taskDesc->pName);
+  this_00->m_flags = taskDesc->flags;
+  Task::SetOrderHint(this_00,taskDesc->orderHint);
+  this_00->m_typeIndex = taskDesc->typeIndex;
+  Task::SetUserData(this_00,taskDesc->pUserData,taskDesc->userDataCount);
+  Task::SetSystemData(this_00,taskDesc->pSystemData,taskDesc->systemDataCount);
+  Task::SetCondition(this_00,taskDesc->conditionType,taskDesc->conditionIndex);
   uVar4 = 0;
   uVar3 = uVar4;
-  if (param_1->colourSurfaceCount != 0) {
+  if (taskDesc->colourSurfaceCount != 0) {
     do {
-      pCVar5 = param_1->pColourSurfaces + uVar3;
+      pCVar5 = taskDesc->pColourSurfaces + uVar3;
       Task::AddColourSurface
                 (this_00,&this->m_logs,pCVar5->pName,pCVar5->arrayIndex,pCVar5->levelIndex,
                  pCVar5->segmentIndex,pCVar5->temporalIndex,pCVar5->flags,pCVar5->pData,
                  pCVar5->pOutputName);
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
-    } while (uVar2 < param_1->colourSurfaceCount);
+    } while (uVar2 < taskDesc->colourSurfaceCount);
   }
-  pDVar1 = param_1->pDepthSurface;
+  pDVar1 = taskDesc->pDepthSurface;
   if (pDVar1 != (DepthSurfaceDesc *)0x0) {
     Task::AddDepthSurface
               (this_00,&this->m_logs,pDVar1->pName,pDVar1->readOnly,pDVar1->flags,pDVar1->pData,
                pDVar1->pOutputName);
   }
   uVar3 = uVar4;
-  if (param_1->attachmentCount != 0) {
+  if (taskDesc->attachmentCount != 0) {
     do {
-      pAVar6 = param_1->pAttachments + uVar3;
+      pAVar6 = taskDesc->pAttachments + uVar3;
       Task::AddAttachment(this_00,&this->m_logs,pAVar6->pNameInput,pAVar6->pNameOutput,pAVar6->type,
                           pAVar6->state,pAVar6->access,pAVar6->arrayIndex,pAVar6->levelIndex,
                           pAVar6->segmentIndex,pAVar6->temporalIndex,pAVar6->flags,pAVar6->pData);
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
-    } while (uVar2 < param_1->attachmentCount);
+    } while (uVar2 < taskDesc->attachmentCount);
   }
   uVar3 = uVar4;
-  if (param_1->createResourceCount != 0) {
+  if (taskDesc->createResourceCount != 0) {
     do {
       Task::CreateResource
-                (this_00,param_1->pCreateResources[uVar3].pName,
-                 (ResourceDesc *)(param_1->pCreateResources + uVar3));
+                (this_00,taskDesc->pCreateResources[uVar3].pName,
+                 (ResourceDesc *)(taskDesc->pCreateResources + uVar3));
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
-    } while (uVar2 < param_1->createResourceCount);
+    } while (uVar2 < taskDesc->createResourceCount);
   }
-  if (param_1->dependencyCount != 0) {
+  if (taskDesc->dependencyCount != 0) {
     do {
-      this_00->m_dependencies[uVar4] = param_1->pDependencies[uVar4];
+      this_00->m_dependencies[uVar4] = taskDesc->pDependencies[uVar4];
       uVar2 = (int)uVar4 + 1;
       uVar4 = (ulonglong)uVar2;
       this_00->m_dependencyCount = this_00->m_dependencyCount + 1;
-    } while (uVar2 < param_1->dependencyCount);
+    } while (uVar2 < taskDesc->dependencyCount);
   }
   Task::ProcessAttachments(this_00);
   this->m_tasks[this->m_taskCount] = this_00;
@@ -417,26 +416,26 @@ void __thiscall tg::Compiler::AddTask(Compiler *this,TaskDesc *param_1)
 // 143830020  AddCreateResources  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/compiler.cpp:187)
 
 void __thiscall
-tg::Compiler::AddCreateResources(Compiler *this,char **param_1,ResourceDesc *param_2,uint param_3)
+tg::Compiler::AddCreateResources(Compiler *this,char **pNames,ResourceDesc *pDescs,uint descCount)
 
 {
   Task *this_00;
-  ResourceDesc *pRVar1;
-  ulonglong uVar2;
+  ResourceDesc *pDesc;
+  ulonglong uVar1;
   
-  if (param_3 != 0) {
-    uVar2 = (ulonglong)param_3;
+  if (descCount != 0) {
+    uVar1 = (ulonglong)descCount;
     this_00 = (Task *)(**(code **)(this->_padding_ + 8))(this,"start_resources");
     this_00->m_flags = 4;
-    pRVar1 = param_2;
+    pDesc = pDescs;
     do {
       Task::CreateOutputResource
-                (this_00,&this->m_logs,*param_1,param_2->type,eResourceState_Write,0,0,pRVar1);
-      pRVar1 = pRVar1 + 1;
-      param_2 = param_2 + 1;
-      param_1 = param_1 + 1;
-      uVar2 = uVar2 - 1;
-    } while (uVar2 != 0);
+                (this_00,&this->m_logs,*pNames,pDescs->type,eResourceState_Write,0,0,pDesc);
+      pDesc = pDesc + 1;
+      pDescs = pDescs + 1;
+      pNames = pNames + 1;
+      uVar1 = uVar1 - 1;
+    } while (uVar1 != 0);
     Task::ProcessAttachments(this_00);
     this->m_tasks[this->m_taskCount] = this_00;
     this->m_taskCount = this->m_taskCount + 1;
@@ -448,26 +447,26 @@ tg::Compiler::AddCreateResources(Compiler *this,char **param_1,ResourceDesc *par
 // 143830120  AddExternalResources  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/compiler.cpp:203)
 
 void __thiscall
-tg::Compiler::AddExternalResources(Compiler *this,char **param_1,ResourceDesc *param_2,uint param_3)
+tg::Compiler::AddExternalResources(Compiler *this,char **pNames,ResourceDesc *pDescs,uint descCount)
 
 {
   Task *this_00;
   ResourceDesc *pRVar1;
   ulonglong uVar2;
   
-  if (param_3 != 0) {
-    uVar2 = (ulonglong)param_3;
-    pRVar1 = param_2;
+  if (descCount != 0) {
+    uVar2 = (ulonglong)descCount;
+    pRVar1 = pDescs;
     do {
-      this_00 = (Task *)(**(code **)(this->_padding_ + 8))(this,*param_1);
+      this_00 = (Task *)(**(code **)(this->_padding_ + 8))(this,*pNames);
       this_00->m_flags = 4;
-      Task::AddAttachment(this_00,&this->m_logs,*param_1,(char *)0x0,pRVar1->type,
+      Task::AddAttachment(this_00,&this->m_logs,*pNames,(char *)0x0,pRVar1->type,
                           eResourceState_Initial,0,0xff,0xff,0xff,'\0',0,(void *)0x0);
-      Task::SetAttachmentResource(this_00,0,param_2);
+      Task::SetAttachmentResource(this_00,0,pDescs);
       Task::ProcessAttachments(this_00);
       pRVar1 = pRVar1 + 1;
-      param_2 = param_2 + 1;
-      param_1 = param_1 + 1;
+      pDescs = pDescs + 1;
+      pNames = pNames + 1;
       this->m_tasks[this->m_taskCount] = this_00;
       this->m_taskCount = this->m_taskCount + 1;
       uVar2 = uVar2 - 1;
@@ -480,23 +479,24 @@ tg::Compiler::AddExternalResources(Compiler *this,char **param_1,ResourceDesc *p
 // 143830580  AddTaskDependencies  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/compiler.cpp:222)
 
 void __thiscall
-tg::Compiler::AddTaskDependencies(Compiler *this,TaskDependency *param_1,uint param_2,uint param_3)
+tg::Compiler::AddTaskDependencies
+          (Compiler *this,TaskDependency *pDependencies,uint count,uint totalTaskCount)
 
 {
   Task *pTVar1;
   ulonglong uVar2;
   int iVar3;
   
-  iVar3 = this->m_taskCount - param_3;
-  if (param_2 != 0) {
-    uVar2 = (ulonglong)param_2;
+  iVar3 = this->m_taskCount - totalTaskCount;
+  if (count != 0) {
+    uVar2 = (ulonglong)count;
     do {
-      pTVar1 = this->m_tasks[(uint)param_1->dstTask + iVar3];
-      pTVar1->m_dependencies[pTVar1->m_dependencyCount] = (short)iVar3 + param_1->srcTask;
+      pTVar1 = this->m_tasks[(uint)pDependencies->dstTask + iVar3];
+      pTVar1->m_dependencies[pTVar1->m_dependencyCount] = (short)iVar3 + pDependencies->srcTask;
       pTVar1->m_dependencyCount = pTVar1->m_dependencyCount + 1;
       pTVar1->m_flags = pTVar1->m_flags & 0xffffffef;
       uVar2 = uVar2 - 1;
-      param_1 = param_1 + 1;
+      pDependencies = pDependencies + 1;
     } while (uVar2 != 0);
   }
   return;
@@ -505,7 +505,7 @@ tg::Compiler::AddTaskDependencies(Compiler *this,TaskDependency *param_1,uint pa
 
 // 143830270  AddRenderTask  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/compiler.cpp:235)
 
-bool __thiscall tg::Compiler::AddRenderTask(Compiler *this,Task *param_1,uint param_2)
+bool __thiscall tg::Compiler::AddRenderTask(Compiler *this,Task *pTask,uint flags)
 
 {
   uint uVar1;
@@ -513,8 +513,8 @@ bool __thiscall tg::Compiler::AddRenderTask(Compiler *this,Task *param_1,uint pa
   uVar1 = this->m_taskCount;
   if (uVar1 < 0x150) {
     this->m_taskCount = uVar1 + 1;
-    param_1->m_flags = param_1->m_flags | param_2;
-    this->m_tasks[uVar1] = param_1;
+    pTask->m_flags = pTask->m_flags | flags;
+    this->m_tasks[uVar1] = pTask;
     return true;
   }
   return false;
@@ -523,19 +523,19 @@ bool __thiscall tg::Compiler::AddRenderTask(Compiler *this,Task *param_1,uint pa
 
 // 143831D20  GetConditionCount  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/compiler.cpp:248)
 
-uint __thiscall tg::Compiler::GetConditionCount(Compiler *this,uint param_1)
+uint __thiscall tg::Compiler::GetConditionCount(Compiler *this,uint conditionType)
 
 {
-  return (this->m_resourceTracker).m_conditionCount[param_1];
+  return (this->m_resourceTracker).m_conditionCount[conditionType];
 }
 
 
 // 143831D00  GetCondition  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/compiler.cpp:254)
 
-uint __thiscall tg::Compiler::GetCondition(Compiler *this,uint param_1,uint param_2)
+uint __thiscall tg::Compiler::GetCondition(Compiler *this,uint conditionType,uint conditionIndex)
 
 {
-  return (this->m_resourceTracker).m_conditions[param_1][param_2];
+  return (this->m_resourceTracker).m_conditions[conditionType][conditionIndex];
 }
 
 
@@ -561,7 +561,8 @@ uint __thiscall tg::Compiler::GetResourceInfoCount(Compiler *this)
 
 void __thiscall
 tg::Compiler::GetResourceInfo
-          (Compiler *this,uint param_1,uint param_2,uint param_3,ResourceGlobalInfo *param_4)
+          (Compiler *this,uint resourceIndex,uint temporalIndex,uint disableConditions,
+          ResourceGlobalInfo *pOut)
 
 {
   undefined8 *puVar1;
@@ -576,91 +577,90 @@ tg::Compiler::GetResourceInfo
   float *pfVar10;
   uchar uVar11;
   
-  uVar4 = (ulonglong)param_1;
-  snprintf(param_4->name,0x80,"%s");
+  uVar4 = (ulonglong)resourceIndex;
+  snprintf(pOut->name,0x80,"%s");
   puVar1 = *(undefined8 **)((longlong)&this->m_buildDependencyBitVector + uVar4 * 0xf8 + 0x78);
   uVar6 = *puVar1;
   SVar7 = *(Size *)(puVar1 + 1);
   uVar8 = puVar1[2];
   uVar9 = puVar1[3];
-  (param_4->desc).type = (int)uVar6;
-  (param_4->desc).resourceFlags = (int)((ulonglong)uVar6 >> 0x20);
-  (param_4->desc).size = SVar7;
-  (param_4->desc).depth = (int)uVar8;
-  (param_4->desc).arraySize = (int)((ulonglong)uVar8 >> 0x20);
-  (param_4->desc).levels = (int)uVar9;
-  (param_4->desc).count = (int)((ulonglong)uVar9 >> 0x20);
+  (pOut->desc).type = (int)uVar6;
+  (pOut->desc).resourceFlags = (int)((ulonglong)uVar6 >> 0x20);
+  (pOut->desc).size = SVar7;
+  (pOut->desc).depth = (int)uVar8;
+  (pOut->desc).arraySize = (int)((ulonglong)uVar8 >> 0x20);
+  (pOut->desc).levels = (int)uVar9;
+  (pOut->desc).count = (int)((ulonglong)uVar9 >> 0x20);
   uVar6 = puVar1[4];
   uVar8 = puVar1[5];
   uVar9 = puVar1[6];
   pfVar10 = (float *)puVar1[7];
-  (param_4->desc).surfaceFormat = (int)uVar6;
-  (param_4->desc).textureFormat = (int)((ulonglong)uVar6 >> 0x20);
-  (param_4->desc).multisample = (int)uVar8;
-  (param_4->desc).displayFlags = (int)((ulonglong)uVar8 >> 0x20);
-  (param_4->desc).conditionType = (int)uVar9;
-  (param_4->desc).conditionFlag = (int)((ulonglong)uVar9 >> 0x20);
-  (param_4->desc).pClear = pfVar10;
+  (pOut->desc).surfaceFormat = (int)uVar6;
+  (pOut->desc).textureFormat = (int)((ulonglong)uVar6 >> 0x20);
+  (pOut->desc).multisample = (int)uVar8;
+  (pOut->desc).displayFlags = (int)((ulonglong)uVar8 >> 0x20);
+  (pOut->desc).conditionType = (int)uVar9;
+  (pOut->desc).conditionFlag = (int)((ulonglong)uVar9 >> 0x20);
+  (pOut->desc).pClear = pfVar10;
   pSVar5 = (Size *)puVar1[9];
-  (param_4->desc).pResource = (void *)puVar1[8];
-  (param_4->desc).pDynamicSizes = pSVar5;
+  (pOut->desc).pResource = (void *)puVar1[8];
+  (pOut->desc).pDynamicSizes = pSVar5;
   pRVar3 = (this->m_resourceTracker).m_physicalResourceInfos[uVar4].pFirstInfo;
   for (pRVar2 = (this->m_resourceTracker).m_physicalResourceInfos[uVar4].pLastInfo;
       (pRVar2 != (ResourceAttachment *)0x0 &&
-      (((pRVar2->conditionFlag & param_3) != 0 ||
-       ((pRVar2->temporalIndex != param_2 && ((param_2 != 1 || ((pRVar2->flags & 0x20) == 0))))))));
-      pRVar2 = pRVar2->pPrev) {
+      (((pRVar2->conditionFlag & disableConditions) != 0 ||
+       ((pRVar2->temporalIndex != temporalIndex &&
+        ((temporalIndex != 1 || ((pRVar2->flags & 0x20) == 0)))))))); pRVar2 = pRVar2->pPrev) {
   }
   if (pRVar2 == (ResourceAttachment *)0x0) {
-    (param_4->last).type = eResourceType_Unknown;
+    (pOut->last).type = eResourceType_Unknown;
     uVar11 = 0xff;
-    (param_4->last).state = eResourceState_Initial;
-    (param_4->last).access = 0;
-    (param_4->last).taskIndex = 0xffff;
-    (param_4->last).arrayIndex = 0xff;
-    (param_4->last).levelIndex = 0xff;
+    (pOut->last).state = eResourceState_Initial;
+    (pOut->last).access = 0;
+    (pOut->last).taskIndex = 0xffff;
+    (pOut->last).arrayIndex = 0xff;
+    (pOut->last).levelIndex = 0xff;
   }
   else {
-    (param_4->last).type = pRVar2->type;
-    (param_4->last).state = pRVar2->state;
-    (param_4->last).access = pRVar2->access;
-    (param_4->last).taskIndex = pRVar2->cmdIndex;
-    (param_4->last).arrayIndex = pRVar2->arrayIndex;
-    (param_4->last).levelIndex = pRVar2->levelIndex;
+    (pOut->last).type = pRVar2->type;
+    (pOut->last).state = pRVar2->state;
+    (pOut->last).access = pRVar2->access;
+    (pOut->last).taskIndex = pRVar2->cmdIndex;
+    (pOut->last).arrayIndex = pRVar2->arrayIndex;
+    (pOut->last).levelIndex = pRVar2->levelIndex;
     uVar11 = pRVar2->subresourceIndex;
   }
-  (param_4->last).subresourceIndex = uVar11;
+  (pOut->last).subresourceIndex = uVar11;
   if (pRVar3 == (ResourceAttachment *)0x0) {
-    (param_4->first).type = eResourceType_Unknown;
+    (pOut->first).type = eResourceType_Unknown;
     uVar11 = 0xff;
-    (param_4->first).state = eResourceState_Initial;
-    (param_4->first).access = 0;
-    (param_4->first).taskIndex = 0xffff;
-    (param_4->first).arrayIndex = 0xff;
-    (param_4->first).levelIndex = 0xff;
+    (pOut->first).state = eResourceState_Initial;
+    (pOut->first).access = 0;
+    (pOut->first).taskIndex = 0xffff;
+    (pOut->first).arrayIndex = 0xff;
+    (pOut->first).levelIndex = 0xff;
   }
   else {
-    (param_4->first).type = pRVar3->type;
-    (param_4->first).state = pRVar3->state;
-    (param_4->first).access = pRVar3->access;
-    (param_4->first).taskIndex = pRVar3->cmdIndex;
-    (param_4->first).arrayIndex = pRVar3->arrayIndex;
-    (param_4->first).levelIndex = pRVar3->levelIndex;
+    (pOut->first).type = pRVar3->type;
+    (pOut->first).state = pRVar3->state;
+    (pOut->first).access = pRVar3->access;
+    (pOut->first).taskIndex = pRVar3->cmdIndex;
+    (pOut->first).arrayIndex = pRVar3->arrayIndex;
+    (pOut->first).levelIndex = pRVar3->levelIndex;
     uVar11 = pRVar3->subresourceIndex;
   }
-  (param_4->first).subresourceIndex = uVar11;
-  param_4->temporalIndex = param_2;
-  param_4->seenCmdIndexFirst[0] =
+  (pOut->first).subresourceIndex = uVar11;
+  pOut->temporalIndex = temporalIndex;
+  pOut->seenCmdIndexFirst[0] =
        (this->m_resourceTracker).m_physicalResourceInfos[uVar4].seenCmdIndexFirst[0];
-  param_4->seenCmdIndexFirst[1] =
+  pOut->seenCmdIndexFirst[1] =
        (this->m_resourceTracker).m_physicalResourceInfos[uVar4].seenCmdIndexFirst[1];
-  param_4->seenCmdIndexLast =
-       (this->m_resourceTracker).m_physicalResourceInfos[uVar4].seenCmdIndexLast;
-  param_4->seenRopReadWrite =
-       (this->m_resourceTracker).m_physicalResourceInfos[uVar4].seenRopReadWrite;
-  param_4->seenShaderWrite =
-       (this->m_resourceTracker).m_physicalResourceInfos[uVar4].seenShaderWrite;
-  param_4->external =
+  pOut->seenCmdIndexLast = (this->m_resourceTracker).m_physicalResourceInfos[uVar4].seenCmdIndexLast
+  ;
+  pOut->seenRopReadWrite = (this->m_resourceTracker).m_physicalResourceInfos[uVar4].seenRopReadWrite
+  ;
+  pOut->seenShaderWrite = (this->m_resourceTracker).m_physicalResourceInfos[uVar4].seenShaderWrite;
+  pOut->external =
        *(longlong *)
         (*(longlong *)((longlong)&this->m_buildDependencyBitVector + uVar4 * 0xf8 + 0x78) + 0x40) !=
        0;
@@ -671,7 +671,7 @@ tg::Compiler::GetResourceInfo
 // 143831FC0  GetResourceInfo  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/compiler.cpp:327)
 
 void __thiscall
-tg::Compiler::GetResourceInfo(Compiler *this,ResourceGlobalInfo *param_1,uint param_2,uint *param_3)
+tg::Compiler::GetResourceInfo(Compiler *this,ResourceGlobalInfo *pOut,uint __formal,uint *outSize)
 
 {
   undefined8 *puVar1;
@@ -685,54 +685,54 @@ tg::Compiler::GetResourceInfo(Compiler *this,ResourceGlobalInfo *param_1,uint pa
   longlong lVar9;
   ResourceAttachment *pRVar10;
   uchar uVar11;
-  ResourceGlobalInfo *pRVar12;
-  uint uVar13;
-  ulonglong uVar14;
+  ResourceGlobalInfo *_Buffer;
+  uint uVar12;
+  ulonglong uVar13;
   
-  uVar14 = 0;
-  *param_3 = (this->m_resourceTracker).m_physicalResourceInfoCount;
+  uVar13 = 0;
+  *outSize = (this->m_resourceTracker).m_physicalResourceInfoCount;
   if ((this->m_resourceTracker).m_physicalResourceInfoCount != 0) {
     do {
-      lVar9 = uVar14 * 0xf8;
-      pRVar12 = param_1 + uVar14;
-      snprintf(pRVar12->name,0x80,"%s");
+      lVar9 = uVar13 * 0xf8;
+      _Buffer = pOut + uVar13;
+      snprintf(_Buffer->name,0x80,"%s");
       puVar1 = *(undefined8 **)((longlong)&this->m_buildDependencyBitVector + lVar9 + 0x78);
       uVar4 = *puVar1;
       SVar5 = *(Size *)(puVar1 + 1);
       uVar6 = puVar1[2];
       uVar7 = puVar1[3];
-      (pRVar12->desc).type = (int)uVar4;
-      (pRVar12->desc).resourceFlags = (int)((ulonglong)uVar4 >> 0x20);
-      (pRVar12->desc).size = SVar5;
-      (pRVar12->desc).depth = (int)uVar6;
-      (pRVar12->desc).arraySize = (int)((ulonglong)uVar6 >> 0x20);
-      (pRVar12->desc).levels = (int)uVar7;
-      (pRVar12->desc).count = (int)((ulonglong)uVar7 >> 0x20);
+      (_Buffer->desc).type = (int)uVar4;
+      (_Buffer->desc).resourceFlags = (int)((ulonglong)uVar4 >> 0x20);
+      (_Buffer->desc).size = SVar5;
+      (_Buffer->desc).depth = (int)uVar6;
+      (_Buffer->desc).arraySize = (int)((ulonglong)uVar6 >> 0x20);
+      (_Buffer->desc).levels = (int)uVar7;
+      (_Buffer->desc).count = (int)((ulonglong)uVar7 >> 0x20);
       uVar4 = puVar1[4];
       uVar6 = puVar1[5];
       uVar7 = puVar1[6];
       pfVar8 = (float *)puVar1[7];
-      (pRVar12->desc).surfaceFormat = (int)uVar4;
-      (pRVar12->desc).textureFormat = (int)((ulonglong)uVar4 >> 0x20);
-      (pRVar12->desc).multisample = (int)uVar6;
-      (pRVar12->desc).displayFlags = (int)((ulonglong)uVar6 >> 0x20);
-      (pRVar12->desc).conditionType = (int)uVar7;
-      (pRVar12->desc).conditionFlag = (int)((ulonglong)uVar7 >> 0x20);
-      (pRVar12->desc).pClear = pfVar8;
+      (_Buffer->desc).surfaceFormat = (int)uVar4;
+      (_Buffer->desc).textureFormat = (int)((ulonglong)uVar4 >> 0x20);
+      (_Buffer->desc).multisample = (int)uVar6;
+      (_Buffer->desc).displayFlags = (int)((ulonglong)uVar6 >> 0x20);
+      (_Buffer->desc).conditionType = (int)uVar7;
+      (_Buffer->desc).conditionFlag = (int)((ulonglong)uVar7 >> 0x20);
+      (_Buffer->desc).pClear = pfVar8;
       pSVar3 = (Size *)puVar1[9];
-      (pRVar12->desc).pResource = (void *)puVar1[8];
-      (pRVar12->desc).pDynamicSizes = pSVar3;
-      pRVar10 = (this->m_resourceTracker).m_physicalResourceInfos[uVar14].pLastInfo;
-      pRVar2 = (this->m_resourceTracker).m_physicalResourceInfos[uVar14].pFirstInfo;
+      (_Buffer->desc).pResource = (void *)puVar1[8];
+      (_Buffer->desc).pDynamicSizes = pSVar3;
+      pRVar10 = (this->m_resourceTracker).m_physicalResourceInfos[uVar13].pLastInfo;
+      pRVar2 = (this->m_resourceTracker).m_physicalResourceInfos[uVar13].pFirstInfo;
       if (pRVar10 == (ResourceAttachment *)0x0) {
 LAB_1438320c2:
-        (pRVar12->last).type = eResourceType_Unknown;
+        (_Buffer->last).type = eResourceType_Unknown;
         uVar11 = 0xff;
-        (pRVar12->last).state = eResourceState_Initial;
-        (pRVar12->last).access = 0;
-        (pRVar12->last).taskIndex = 0xffff;
-        (pRVar12->last).arrayIndex = 0xff;
-        (pRVar12->last).levelIndex = 0xff;
+        (_Buffer->last).state = eResourceState_Initial;
+        (_Buffer->last).access = 0;
+        (_Buffer->last).taskIndex = 0xffff;
+        (_Buffer->last).arrayIndex = 0xff;
+        (_Buffer->last).levelIndex = 0xff;
       }
       else {
         do {
@@ -740,51 +740,51 @@ LAB_1438320c2:
           pRVar10 = pRVar10->pPrev;
         } while (pRVar10 != (ResourceAttachment *)0x0);
         if (pRVar10 == (ResourceAttachment *)0x0) goto LAB_1438320c2;
-        (pRVar12->last).type = pRVar10->type;
-        (pRVar12->last).state = pRVar10->state;
-        (pRVar12->last).access = pRVar10->access;
-        (pRVar12->last).taskIndex = pRVar10->cmdIndex;
-        (pRVar12->last).arrayIndex = pRVar10->arrayIndex;
-        (pRVar12->last).levelIndex = pRVar10->levelIndex;
+        (_Buffer->last).type = pRVar10->type;
+        (_Buffer->last).state = pRVar10->state;
+        (_Buffer->last).access = pRVar10->access;
+        (_Buffer->last).taskIndex = pRVar10->cmdIndex;
+        (_Buffer->last).arrayIndex = pRVar10->arrayIndex;
+        (_Buffer->last).levelIndex = pRVar10->levelIndex;
         uVar11 = pRVar10->subresourceIndex;
       }
-      (pRVar12->last).subresourceIndex = uVar11;
+      (_Buffer->last).subresourceIndex = uVar11;
       if (pRVar2 == (ResourceAttachment *)0x0) {
-        (pRVar12->first).type = eResourceType_Unknown;
+        (_Buffer->first).type = eResourceType_Unknown;
         uVar11 = 0xff;
-        (pRVar12->first).state = eResourceState_Initial;
-        (pRVar12->first).access = 0;
-        (pRVar12->first).taskIndex = 0xffff;
-        (pRVar12->first).arrayIndex = 0xff;
-        (pRVar12->first).levelIndex = 0xff;
+        (_Buffer->first).state = eResourceState_Initial;
+        (_Buffer->first).access = 0;
+        (_Buffer->first).taskIndex = 0xffff;
+        (_Buffer->first).arrayIndex = 0xff;
+        (_Buffer->first).levelIndex = 0xff;
       }
       else {
-        (pRVar12->first).type = pRVar2->type;
-        (pRVar12->first).state = pRVar2->state;
-        (pRVar12->first).access = pRVar2->access;
-        (pRVar12->first).taskIndex = pRVar2->cmdIndex;
-        (pRVar12->first).arrayIndex = pRVar2->arrayIndex;
-        (pRVar12->first).levelIndex = pRVar2->levelIndex;
+        (_Buffer->first).type = pRVar2->type;
+        (_Buffer->first).state = pRVar2->state;
+        (_Buffer->first).access = pRVar2->access;
+        (_Buffer->first).taskIndex = pRVar2->cmdIndex;
+        (_Buffer->first).arrayIndex = pRVar2->arrayIndex;
+        (_Buffer->first).levelIndex = pRVar2->levelIndex;
         uVar11 = pRVar2->subresourceIndex;
       }
-      (pRVar12->first).subresourceIndex = uVar11;
-      pRVar12->temporalIndex = 0;
-      pRVar12->seenCmdIndexFirst[0] =
-           (this->m_resourceTracker).m_physicalResourceInfos[uVar14].seenCmdIndexFirst[0];
-      pRVar12->seenCmdIndexFirst[1] =
-           (this->m_resourceTracker).m_physicalResourceInfos[uVar14].seenCmdIndexFirst[1];
-      pRVar12->seenCmdIndexLast =
-           (this->m_resourceTracker).m_physicalResourceInfos[uVar14].seenCmdIndexLast;
-      pRVar12->seenRopReadWrite =
-           (this->m_resourceTracker).m_physicalResourceInfos[uVar14].seenRopReadWrite;
-      pRVar12->seenShaderWrite =
-           (this->m_resourceTracker).m_physicalResourceInfos[uVar14].seenShaderWrite;
-      uVar13 = (int)uVar14 + 1;
-      uVar14 = (ulonglong)uVar13;
-      pRVar12->external =
+      (_Buffer->first).subresourceIndex = uVar11;
+      _Buffer->temporalIndex = 0;
+      _Buffer->seenCmdIndexFirst[0] =
+           (this->m_resourceTracker).m_physicalResourceInfos[uVar13].seenCmdIndexFirst[0];
+      _Buffer->seenCmdIndexFirst[1] =
+           (this->m_resourceTracker).m_physicalResourceInfos[uVar13].seenCmdIndexFirst[1];
+      _Buffer->seenCmdIndexLast =
+           (this->m_resourceTracker).m_physicalResourceInfos[uVar13].seenCmdIndexLast;
+      _Buffer->seenRopReadWrite =
+           (this->m_resourceTracker).m_physicalResourceInfos[uVar13].seenRopReadWrite;
+      _Buffer->seenShaderWrite =
+           (this->m_resourceTracker).m_physicalResourceInfos[uVar13].seenShaderWrite;
+      uVar12 = (int)uVar13 + 1;
+      uVar13 = (ulonglong)uVar12;
+      _Buffer->external =
            *(longlong *)
             (*(longlong *)((longlong)&this->m_buildDependencyBitVector + lVar9 + 0x78) + 0x40) != 0;
-    } while (uVar13 < (this->m_resourceTracker).m_physicalResourceInfoCount);
+    } while (uVar12 < (this->m_resourceTracker).m_physicalResourceInfoCount);
   }
   return;
 }
@@ -792,11 +792,11 @@ LAB_1438320c2:
 
 // 143831B20  GetAttachmentInfoCount  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/compiler.cpp:338)
 
-uint __thiscall tg::Compiler::GetAttachmentInfoCount(Compiler *this,uint param_1)
+uint __thiscall tg::Compiler::GetAttachmentInfoCount(Compiler *this,uint cmdIndex)
 
 {
-  if (param_1 < this->m_cmdCount) {
-    return this->m_cmds[param_1]->m_attachmentCount;
+  if (cmdIndex < this->m_cmdCount) {
+    return this->m_cmds[cmdIndex]->m_attachmentCount;
   }
   return 0;
 }
@@ -806,8 +806,8 @@ uint __thiscall tg::Compiler::GetAttachmentInfoCount(Compiler *this,uint param_1
 
 void __cdecl
 tg::WriteAttachmentInfo
-          (ResourceAttachment *param_1,uint param_2,bool param_3,uint param_4,
-          AttachmentInfo *param_5)
+          (ResourceAttachment *res,uint disableConditions,bool findAsyncDependency,uint queueIndex,
+          AttachmentInfo *out)
 
 {
   ResourceAttachment *pRVar1;
@@ -817,25 +817,25 @@ tg::WriteAttachmentInfo
   uchar uVar5;
   uint uVar6;
   
-  param_5->resourceIndex = param_1->resourceIndex;
-  param_5->flags = param_1->flags;
-  param_5->temporalIndex = param_1->temporalIndex;
-  param_5->asyncTaskIndexPrev = 0xffff;
-  param_5->asyncTaskIndexNext = 0xffff;
-  param_5->state[0].type = param_1->type;
-  param_5->state[0].state = param_1->state;
-  param_5->state[0].access = param_1->access;
-  param_5->state[0].taskIndex = param_1->cmdIndex;
-  param_5->state[0].arrayIndex = param_1->arrayIndex;
-  param_5->state[0].levelIndex = param_1->levelIndex;
-  param_5->state[0].subresourceIndex = param_1->subresourceIndex;
-  pRVar2 = param_1->pNext;
-  for (pRVar1 = param_1->pPrev; pRVar1 != (ResourceAttachment *)0x0; pRVar1 = pRVar1->pPrev) {
-    if ((pRVar1->conditionFlag & param_2) == 0) {
-      if ((((param_1->subresourceIndex == 0xff) || (pRVar1->subresourceIndex == 0xff)) ||
-          (param_1->subresourceIndex == pRVar1->subresourceIndex)) &&
-         ((param_1->temporalIndex == 0xff || (param_1->temporalIndex == pRVar1->temporalIndex)))) {
-        uVar6 = param_1->flags & 0x10;
+  out->resourceIndex = res->resourceIndex;
+  out->flags = res->flags;
+  out->temporalIndex = res->temporalIndex;
+  out->asyncTaskIndexPrev = 0xffff;
+  out->asyncTaskIndexNext = 0xffff;
+  out->state[0].type = res->type;
+  out->state[0].state = res->state;
+  out->state[0].access = res->access;
+  out->state[0].taskIndex = res->cmdIndex;
+  out->state[0].arrayIndex = res->arrayIndex;
+  out->state[0].levelIndex = res->levelIndex;
+  out->state[0].subresourceIndex = res->subresourceIndex;
+  pRVar2 = res->pNext;
+  for (pRVar1 = res->pPrev; pRVar1 != (ResourceAttachment *)0x0; pRVar1 = pRVar1->pPrev) {
+    if ((pRVar1->conditionFlag & disableConditions) == 0) {
+      if ((((res->subresourceIndex == 0xff) || (pRVar1->subresourceIndex == 0xff)) ||
+          (res->subresourceIndex == pRVar1->subresourceIndex)) &&
+         ((res->temporalIndex == 0xff || (res->temporalIndex == pRVar1->temporalIndex)))) {
+        uVar6 = res->flags & 0x10;
         if ((uVar6 == 0) || ((pRVar1->flags & 0x20) != 0)) {
           bVar3 = false;
         }
@@ -848,19 +848,19 @@ tg::WriteAttachmentInfo
         else {
           bVar4 = false;
         }
-        if (((!bVar3) && (!bVar4)) && (param_1->cmdIndex != pRVar1->cmdIndex)) break;
+        if (((!bVar3) && (!bVar4)) && (res->cmdIndex != pRVar1->cmdIndex)) break;
       }
-      if ((((param_1->flags & 0x10) != 0) && (pRVar1->temporalIndex == '\x01')) ||
-         ((param_1->temporalIndex == '\x01' && ((pRVar1->flags & 0x10) != 0)))) break;
+      if ((((res->flags & 0x10) != 0) && (pRVar1->temporalIndex == '\x01')) ||
+         ((res->temporalIndex == '\x01' && ((pRVar1->flags & 0x10) != 0)))) break;
     }
   }
   do {
     if (pRVar2 == (ResourceAttachment *)0x0) break;
-    if ((pRVar2->conditionFlag & param_2) == 0) {
-      if ((((param_1->subresourceIndex == 0xff) || (pRVar2->subresourceIndex == 0xff)) ||
-          (param_1->subresourceIndex == pRVar2->subresourceIndex)) &&
-         ((param_1->temporalIndex == 0xff || (param_1->temporalIndex == pRVar2->temporalIndex)))) {
-        uVar6 = param_1->flags & 0x20;
+    if ((pRVar2->conditionFlag & disableConditions) == 0) {
+      if ((((res->subresourceIndex == 0xff) || (pRVar2->subresourceIndex == 0xff)) ||
+          (res->subresourceIndex == pRVar2->subresourceIndex)) &&
+         ((res->temporalIndex == 0xff || (res->temporalIndex == pRVar2->temporalIndex)))) {
+        uVar6 = res->flags & 0x20;
         if ((uVar6 == 0) || ((pRVar2->flags & 0x10) != 0)) {
           bVar3 = false;
         }
@@ -873,60 +873,60 @@ tg::WriteAttachmentInfo
         else {
           bVar4 = false;
         }
-        if (((!bVar3) && (!bVar4)) && (param_1->cmdIndex != pRVar2->cmdIndex)) break;
+        if (((!bVar3) && (!bVar4)) && (res->cmdIndex != pRVar2->cmdIndex)) break;
       }
-      if ((((param_1->flags & 0x10) != 0) && (pRVar2->temporalIndex == '\x01')) ||
-         ((param_1->temporalIndex == '\x01' && ((pRVar2->flags & 0x10) != 0)))) break;
+      if ((((res->flags & 0x10) != 0) && (pRVar2->temporalIndex == '\x01')) ||
+         ((res->temporalIndex == '\x01' && ((pRVar2->flags & 0x10) != 0)))) break;
     }
     pRVar2 = pRVar2->pNext;
   } while( true );
   if (pRVar1 == (ResourceAttachment *)0x0) {
-    param_5->state[1].type = eResourceType_Unknown;
+    out->state[1].type = eResourceType_Unknown;
     uVar5 = 0xff;
-    param_5->state[1].state = eResourceState_Initial;
-    param_5->state[1].access = 0;
-    param_5->state[1].taskIndex = 0xffff;
-    param_5->state[1].arrayIndex = 0xff;
-    param_5->state[1].levelIndex = 0xff;
+    out->state[1].state = eResourceState_Initial;
+    out->state[1].access = 0;
+    out->state[1].taskIndex = 0xffff;
+    out->state[1].arrayIndex = 0xff;
+    out->state[1].levelIndex = 0xff;
   }
   else {
-    param_5->state[1].type = pRVar1->type;
-    param_5->state[1].state = pRVar1->state;
-    param_5->state[1].access = pRVar1->access;
-    param_5->state[1].taskIndex = pRVar1->cmdIndex;
-    param_5->state[1].arrayIndex = pRVar1->arrayIndex;
-    param_5->state[1].levelIndex = pRVar1->levelIndex;
+    out->state[1].type = pRVar1->type;
+    out->state[1].state = pRVar1->state;
+    out->state[1].access = pRVar1->access;
+    out->state[1].taskIndex = pRVar1->cmdIndex;
+    out->state[1].arrayIndex = pRVar1->arrayIndex;
+    out->state[1].levelIndex = pRVar1->levelIndex;
     uVar5 = pRVar1->subresourceIndex;
   }
-  param_5->state[1].subresourceIndex = uVar5;
+  out->state[1].subresourceIndex = uVar5;
   if (pRVar2 == (ResourceAttachment *)0x0) {
-    param_5->state[2].type = eResourceType_Unknown;
+    out->state[2].type = eResourceType_Unknown;
     uVar5 = 0xff;
-    param_5->state[2].state = eResourceState_Initial;
-    param_5->state[2].access = 0;
-    param_5->state[2].taskIndex = 0xffff;
-    param_5->state[2].arrayIndex = 0xff;
-    param_5->state[2].levelIndex = 0xff;
+    out->state[2].state = eResourceState_Initial;
+    out->state[2].access = 0;
+    out->state[2].taskIndex = 0xffff;
+    out->state[2].arrayIndex = 0xff;
+    out->state[2].levelIndex = 0xff;
   }
   else {
-    param_5->state[2].type = pRVar2->type;
-    param_5->state[2].state = pRVar2->state;
-    param_5->state[2].access = pRVar2->access;
-    param_5->state[2].taskIndex = pRVar2->cmdIndex;
-    param_5->state[2].arrayIndex = pRVar2->arrayIndex;
-    param_5->state[2].levelIndex = pRVar2->levelIndex;
+    out->state[2].type = pRVar2->type;
+    out->state[2].state = pRVar2->state;
+    out->state[2].access = pRVar2->access;
+    out->state[2].taskIndex = pRVar2->cmdIndex;
+    out->state[2].arrayIndex = pRVar2->arrayIndex;
+    out->state[2].levelIndex = pRVar2->levelIndex;
     uVar5 = pRVar2->subresourceIndex;
   }
-  param_5->state[2].subresourceIndex = uVar5;
-  if (!param_3) {
+  out->state[2].subresourceIndex = uVar5;
+  if (!findAsyncDependency) {
     return;
   }
   for (; pRVar1 != (ResourceAttachment *)0x0; pRVar1 = pRVar1->pPrev) {
-    if ((pRVar1->conditionFlag & param_2) == 0) {
-      if ((((param_1->subresourceIndex == 0xff) || (pRVar1->subresourceIndex == 0xff)) ||
-          (param_1->subresourceIndex == pRVar1->subresourceIndex)) &&
-         ((param_1->temporalIndex == 0xff || (param_1->temporalIndex == pRVar1->temporalIndex)))) {
-        uVar6 = param_1->flags & 0x10;
+    if ((pRVar1->conditionFlag & disableConditions) == 0) {
+      if ((((res->subresourceIndex == 0xff) || (pRVar1->subresourceIndex == 0xff)) ||
+          (res->subresourceIndex == pRVar1->subresourceIndex)) &&
+         ((res->temporalIndex == 0xff || (res->temporalIndex == pRVar1->temporalIndex)))) {
+        uVar6 = res->flags & 0x10;
         if ((uVar6 == 0) || ((pRVar1->flags & 0x20) != 0)) {
           bVar3 = false;
         }
@@ -939,20 +939,19 @@ tg::WriteAttachmentInfo
         else {
           bVar4 = false;
         }
-        if (((bVar3) || (bVar4)) || (param_1->cmdIndex == pRVar1->cmdIndex)) goto LAB_143833391;
+        if (((bVar3) || (bVar4)) || (res->cmdIndex == pRVar1->cmdIndex)) goto LAB_143833391;
       }
       else {
 LAB_143833391:
-        if ((((param_1->flags & 0x10) == 0) || (pRVar1->temporalIndex != '\x01')) &&
-           ((param_1->temporalIndex != '\x01' || ((pRVar1->flags & 0x10) == 0))))
-        goto LAB_143833403;
+        if ((((res->flags & 0x10) == 0) || (pRVar1->temporalIndex != '\x01')) &&
+           ((res->temporalIndex != '\x01' || ((pRVar1->flags & 0x10) == 0)))) goto LAB_143833403;
       }
-      if ((((param_1->state != eResourceState_Write) && ((param_1->access & 0x10000) == 0)) ||
+      if ((((res->state != eResourceState_Write) && ((res->access & 0x10000) == 0)) ||
           ((pRVar1->state == eResourceState_Write ||
-           (((pRVar1->access & 0x10000) != 0 || (param_1->queueIndex != pRVar1->queueIndex)))))) &&
-         ((param_1->state == eResourceState_Write ||
-          (((((param_1->access & 0x10000) != 0 || (pRVar1->state == eResourceState_Write)) ||
-            ((pRVar1->access & 0x10000) != 0)) || (param_1->queueIndex == pRVar1->queueIndex))))))
+           (((pRVar1->access & 0x10000) != 0 || (res->queueIndex != pRVar1->queueIndex)))))) &&
+         ((res->state == eResourceState_Write ||
+          (((((res->access & 0x10000) != 0 || (pRVar1->state == eResourceState_Write)) ||
+            ((pRVar1->access & 0x10000) != 0)) || (res->queueIndex == pRVar1->queueIndex))))))
       break;
     }
 LAB_143833403:
@@ -960,23 +959,23 @@ LAB_143833403:
   do {
     if (pRVar2 == (ResourceAttachment *)0x0) {
 LAB_1438334f7:
-      if ((pRVar1 != (ResourceAttachment *)0x0) && (pRVar1->queueIndex != param_4)) {
-        param_5->asyncTaskIndexPrev = pRVar1->cmdIndex;
+      if ((pRVar1 != (ResourceAttachment *)0x0) && (pRVar1->queueIndex != queueIndex)) {
+        out->asyncTaskIndexPrev = pRVar1->cmdIndex;
       }
       if (pRVar2 == (ResourceAttachment *)0x0) {
         return;
       }
-      if (pRVar2->queueIndex == param_4) {
+      if (pRVar2->queueIndex == queueIndex) {
         return;
       }
-      param_5->asyncTaskIndexNext = pRVar2->cmdIndex;
+      out->asyncTaskIndexNext = pRVar2->cmdIndex;
       return;
     }
-    if ((pRVar2->conditionFlag & param_2) == 0) {
-      if ((((param_1->subresourceIndex == 0xff) || (pRVar2->subresourceIndex == 0xff)) ||
-          (param_1->subresourceIndex == pRVar2->subresourceIndex)) &&
-         ((param_1->temporalIndex == 0xff || (param_1->temporalIndex == pRVar2->temporalIndex)))) {
-        uVar6 = param_1->flags & 0x20;
+    if ((pRVar2->conditionFlag & disableConditions) == 0) {
+      if ((((res->subresourceIndex == 0xff) || (pRVar2->subresourceIndex == 0xff)) ||
+          (res->subresourceIndex == pRVar2->subresourceIndex)) &&
+         ((res->temporalIndex == 0xff || (res->temporalIndex == pRVar2->temporalIndex)))) {
+        uVar6 = res->flags & 0x20;
         if ((uVar6 == 0) || ((pRVar2->flags & 0x10) != 0)) {
           bVar3 = false;
         }
@@ -989,20 +988,19 @@ LAB_1438334f7:
         else {
           bVar4 = false;
         }
-        if (((bVar3) || (bVar4)) || (param_1->cmdIndex == pRVar2->cmdIndex)) goto LAB_143833480;
+        if (((bVar3) || (bVar4)) || (res->cmdIndex == pRVar2->cmdIndex)) goto LAB_143833480;
       }
       else {
 LAB_143833480:
-        if ((((param_1->flags & 0x10) == 0) || (pRVar2->temporalIndex != '\x01')) &&
-           ((param_1->temporalIndex != '\x01' || ((pRVar2->flags & 0x10) == 0))))
-        goto LAB_1438334ea;
+        if ((((res->flags & 0x10) == 0) || (pRVar2->temporalIndex != '\x01')) &&
+           ((res->temporalIndex != '\x01' || ((pRVar2->flags & 0x10) == 0)))) goto LAB_1438334ea;
       }
-      if ((((param_1->state != eResourceState_Write) && ((param_1->access & 0x10000) == 0)) ||
+      if ((((res->state != eResourceState_Write) && ((res->access & 0x10000) == 0)) ||
           ((pRVar2->state == eResourceState_Write ||
-           (((pRVar2->access & 0x10000) != 0 || (param_1->queueIndex != pRVar2->queueIndex)))))) &&
-         (((param_1->state == eResourceState_Write ||
-           ((((param_1->access & 0x10000) != 0 || (pRVar2->state == eResourceState_Write)) ||
-            ((pRVar2->access & 0x10000) != 0)))) || (param_1->queueIndex == pRVar2->queueIndex))))
+           (((pRVar2->access & 0x10000) != 0 || (res->queueIndex != pRVar2->queueIndex)))))) &&
+         (((res->state == eResourceState_Write ||
+           ((((res->access & 0x10000) != 0 || (pRVar2->state == eResourceState_Write)) ||
+            ((pRVar2->access & 0x10000) != 0)))) || (res->queueIndex == pRVar2->queueIndex))))
       goto LAB_1438334f7;
     }
 LAB_1438334ea:
@@ -1015,23 +1013,23 @@ LAB_1438334ea:
 
 void __thiscall
 tg::Compiler::GetAttachmentInfo
-          (Compiler *this,uint param_1,uint param_2,AttachmentInfo *param_3,uint param_4,
-          uint *param_5)
+          (Compiler *this,uint cmdIndex,uint disableConditions,AttachmentInfo *pOut,uint __formal,
+          uint *outSize)
 
 {
   Task *pTVar1;
   uint uVar2;
   
-  if (param_1 < this->m_cmdCount) {
+  if (cmdIndex < this->m_cmdCount) {
     uVar2 = 0;
-    pTVar1 = this->m_cmds[param_1];
-    *param_5 = 0;
+    pTVar1 = this->m_cmds[cmdIndex];
+    *outSize = 0;
     if (pTVar1->m_attachmentCount != 0) {
       do {
         if (pTVar1->m_attachments[uVar2].state != eResourceState_Reference) {
-          WriteAttachmentInfo(pTVar1->m_attachments + uVar2,param_2,1 < this->m_queueCount,
-                              pTVar1->m_queueIndex,param_3 + *param_5);
-          *param_5 = *param_5 + 1;
+          WriteAttachmentInfo(pTVar1->m_attachments + uVar2,disableConditions,1 < this->m_queueCount
+                              ,pTVar1->m_queueIndex,pOut + *outSize);
+          *outSize = *outSize + 1;
         }
         uVar2 = uVar2 + 1;
       } while (uVar2 < pTVar1->m_attachmentCount);
@@ -1045,8 +1043,8 @@ tg::Compiler::GetAttachmentInfo
 
 void __thiscall
 tg::Compiler::GetAttachmentSubresourceInfo
-          (Compiler *this,uint param_1,uint param_2,bool param_3,uint param_4,
-          AttachmentState *param_5,uint param_6,uint *param_7)
+          (Compiler *this,uint cmdIndex,uint attachIndex,bool prev,uint disableConditions,
+          AttachmentState *pOut,uint __formal,uint *outSize)
 
 {
   AttachmentState *pAVar1;
@@ -1059,20 +1057,20 @@ tg::Compiler::GetAttachmentSubresourceInfo
   ResourceAttachment *pRVar8;
   uint uVar9;
   
-  if (param_1 < this->m_cmdCount) {
+  if (cmdIndex < this->m_cmdCount) {
     uVar7 = 0;
-    pRVar8 = this->m_cmds[param_1]->m_attachments + param_2;
+    pRVar8 = this->m_cmds[cmdIndex]->m_attachments + attachIndex;
     uVar2 = pRVar8->pDesc->arraySize;
     uVar3 = pRVar8->pDesc->levels;
-    *param_7 = 0;
+    *outSize = 0;
     if (uVar2 != 0) {
       do {
         uVar6 = 0;
         if (uVar3 != 0) {
-          uVar9 = *param_7;
+          uVar9 = *outSize;
           do {
-            pAVar1 = param_5 + uVar9;
-            if (param_3) {
+            pAVar1 = pOut + uVar9;
+            if (prev) {
               pRVar5 = pRVar8->pPrev;
             }
             else {
@@ -1091,8 +1089,8 @@ LAB_143831c4a:
             else {
               do {
                 if (((pRVar5->subresourceIndex == uVar9) || (pRVar5->subresourceIndex == 0xff)) &&
-                   ((pRVar5->conditionFlag & param_4) == 0)) break;
-                if (param_3) {
+                   ((pRVar5->conditionFlag & disableConditions) == 0)) break;
+                if (prev) {
                   pRVar5 = pRVar5->pPrev;
                 }
                 else {
@@ -1106,12 +1104,12 @@ LAB_143831c4a:
               pAVar1->taskIndex = pRVar5->cmdIndex;
               pAVar1->arrayIndex = (uchar)uVar7;
               pAVar1->levelIndex = (uchar)uVar6;
-              uVar4 = (uchar)*param_7;
+              uVar4 = (uchar)*outSize;
             }
             pAVar1->subresourceIndex = uVar4;
             uVar6 = uVar6 + 1;
-            *param_7 = *param_7 + 1;
-            uVar9 = *param_7;
+            *outSize = *outSize + 1;
+            uVar9 = *outSize;
           } while (uVar6 < uVar3);
         }
         uVar7 = uVar7 + 1;
@@ -1124,8 +1122,7 @@ LAB_143831c4a:
 
 // 143832470  GetTaskInfo  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/compiler.cpp:500)
 
-void __thiscall
-tg::Compiler::GetTaskInfo(Compiler *this,TaskInfo *param_1,uint param_2,uint *param_3)
+void __thiscall tg::Compiler::GetTaskInfo(Compiler *this,TaskInfo *pOut,uint __formal,uint *outSize)
 
 {
   ushort uVar1;
@@ -1137,12 +1134,12 @@ tg::Compiler::GetTaskInfo(Compiler *this,TaskInfo *param_1,uint param_2,uint *pa
   ulonglong uVar7;
   AttachmentInfo local_78;
   
-  *param_3 = this->m_cmdCount;
+  *outSize = this->m_cmdCount;
   uVar6 = this->m_cmdCount;
   uVar5 = 0;
   if (uVar6 != 0) {
     do {
-      pTVar4 = param_1 + uVar5;
+      pTVar4 = pOut + uVar5;
       if (uVar5 < uVar6) {
         pTVar2 = this->m_cmds[uVar5];
         pTVar4->pName = pTVar2->m_pName;
@@ -1194,7 +1191,7 @@ tg::Compiler::GetTaskInfo(Compiler *this,TaskInfo *param_1,uint param_2,uint *pa
 // 143832270  GetTaskInfo  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/compiler.cpp:511)
 
 void __thiscall
-tg::Compiler::GetTaskInfo(Compiler *this,uint param_1,bool param_2,TaskInfo *param_3)
+tg::Compiler::GetTaskInfo(Compiler *this,uint cmdIndex,bool getChildInfo,TaskInfo *pOut)
 
 {
   ushort uVar1;
@@ -1205,51 +1202,51 @@ tg::Compiler::GetTaskInfo(Compiler *this,uint param_1,bool param_2,TaskInfo *par
   uint uVar6;
   AttachmentInfo local_58;
   
-  if (param_1 < this->m_cmdCount) {
+  if (cmdIndex < this->m_cmdCount) {
     uVar6 = 0;
-    pTVar2 = this->m_cmds[param_1];
-    param_3->pName = pTVar2->m_pName;
-    param_3->typeIndex = pTVar2->m_typeIndex;
-    param_3->scriptIndex = (uint)pTVar2->m_taskIndex;
-    param_3->queueIndex = pTVar2->m_queueIndex;
-    param_3->conditionType = pTVar2->m_conditionType;
-    param_3->conditionFlag = pTVar2->m_conditionFlag;
-    param_3->childCount = 0;
-    if ((param_2) && (uVar5 = 0, pTVar2->m_nextCount != 0)) {
+    pTVar2 = this->m_cmds[cmdIndex];
+    pOut->pName = pTVar2->m_pName;
+    pOut->typeIndex = pTVar2->m_typeIndex;
+    pOut->scriptIndex = (uint)pTVar2->m_taskIndex;
+    pOut->queueIndex = pTVar2->m_queueIndex;
+    pOut->conditionType = pTVar2->m_conditionType;
+    pOut->conditionFlag = pTVar2->m_conditionFlag;
+    pOut->childCount = 0;
+    if ((getChildInfo) && (uVar5 = 0, pTVar2->m_nextCount != 0)) {
       do {
         uVar1 = this->m_tasks[pTVar2->m_next[uVar5]]->m_cmdIndex;
         if (uVar1 != 0xffff) {
-          param_3->child[param_3->childCount] = uVar1 & 0xff;
-          param_3->childCount = param_3->childCount + 1;
+          pOut->child[pOut->childCount] = uVar1 & 0xff;
+          pOut->childCount = pOut->childCount + 1;
         }
         uVar4 = (int)uVar5 + 1;
         uVar5 = (ulonglong)uVar4;
       } while (uVar4 < pTVar2->m_nextCount);
     }
-    param_3->pUserData = pTVar2->m_pUserData;
-    param_3->userDataCount = pTVar2->m_userDataCount;
-    param_3->pSystemData = pTVar2->m_pSystemData;
-    param_3->systemDataCount = pTVar2->m_systemDataCount;
-    param_3->asyncTaskIndexPrev = 0xffff;
-    param_3->asyncTaskIndexNext = 0xffff;
+    pOut->pUserData = pTVar2->m_pUserData;
+    pOut->userDataCount = pTVar2->m_userDataCount;
+    pOut->pSystemData = pTVar2->m_pSystemData;
+    pOut->systemDataCount = pTVar2->m_systemDataCount;
+    pOut->asyncTaskIndexPrev = 0xffff;
+    pOut->asyncTaskIndexNext = 0xffff;
     if ((this->m_queueCount == 2) && (pTVar2->m_attachmentCount != 0)) {
       do {
         WriteAttachmentInfo(pTVar2->m_attachments + uVar6,0,true,pTVar2->m_queueIndex,&local_58);
         if (local_58.asyncTaskIndexNext != 0xffff) {
-          uVar1 = param_3->asyncTaskIndexNext;
+          uVar1 = pOut->asyncTaskIndexNext;
           uVar3 = local_58.asyncTaskIndexNext;
           if ((uVar1 != 0xffff) && (uVar1 < local_58.asyncTaskIndexNext)) {
             uVar3 = uVar1;
           }
-          param_3->asyncTaskIndexNext = uVar3;
+          pOut->asyncTaskIndexNext = uVar3;
         }
         if (local_58.asyncTaskIndexPrev != 0xffff) {
-          uVar1 = param_3->asyncTaskIndexPrev;
+          uVar1 = pOut->asyncTaskIndexPrev;
           uVar3 = local_58.asyncTaskIndexPrev;
           if ((uVar1 != 0xffff) && (local_58.asyncTaskIndexPrev < uVar1)) {
             uVar3 = uVar1;
           }
-          param_3->asyncTaskIndexPrev = uVar3;
+          pOut->asyncTaskIndexPrev = uVar3;
         }
         uVar6 = uVar6 + 1;
       } while (uVar6 < pTVar2->m_attachmentCount);
@@ -1282,13 +1279,15 @@ void __thiscall tg::Compiler::ClearResources(Compiler *this)
 // 1438313E0  Compile  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/compiler.cpp:575)
 
 bool __thiscall
-tg::Compiler::Compile(Compiler *this,void *param_1,TaskGraphDesc *param_2,CompileOptions *param_3)
+tg::Compiler::Compile
+          (Compiler *this,void *pContext,TaskGraphDesc *taskGraphDesc,CompileOptions *pOptions)
 
 {
   bool bVar1;
   
-  AddTaskGraph(this,param_2);
-  bVar1 = Compile(this,param_1,param_2->ppOutputResourceNames,param_2->outputResourceCount,param_3);
+  AddTaskGraph(this,taskGraphDesc);
+  bVar1 = Compile(this,pContext,taskGraphDesc->ppOutputResourceNames,
+                  taskGraphDesc->outputResourceCount,pOptions);
   return bVar1;
 }
 
@@ -1300,7 +1299,8 @@ tg::Compiler::Compile(Compiler *this,void *param_1,TaskGraphDesc *param_2,Compil
 
 bool __thiscall
 tg::Compiler::Compile
-          (Compiler *this,void *param_1,char **param_2,uint param_3,CompileOptions *param_4)
+          (Compiler *this,void *pContext,char **ppOutputResources,uint outputResourceCount,
+          CompileOptions *pOptions)
 
 {
   Task **ppTVar1;
@@ -1332,9 +1332,9 @@ tg::Compiler::Compile
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_2b8;
-  uVar16 = (ulonglong)param_3;
-  local_270 = param_2;
-  local_268 = param_1;
+  uVar16 = (ulonglong)outputResourceCount;
+  local_270 = ppOutputResources;
+  local_268 = pContext;
   if (this->m_taskCount == 0) {
     DebugLog::Print((DebugLog *)&(this->m_logs).error,"ERROR: No tasks to compile!\n");
     return false;
@@ -1344,7 +1344,7 @@ tg::Compiler::Compile
                     "ERROR: Too many tasks to compile. %u exceeds maximum of %u!!\n");
     return false;
   }
-  if ((param_4 == (CompileOptions *)0x0) || (param_4->verbose == false)) {
+  if ((pOptions == (CompileOptions *)0x0) || (pOptions->verbose == false)) {
     uVar5 = 0;
   }
   else {
@@ -1354,17 +1354,17 @@ tg::Compiler::Compile
   local_298 = 0;
   iVar9 = 0;
   iVar17 = 0;
-  if (param_3 != 0) {
+  if (outputResourceCount != 0) {
     puVar11 = local_258;
     uVar13 = uVar16;
     do {
       lVar10 = -1;
       do {
         lVar10 = lVar10 + 1;
-      } while ((*param_2)[lVar10] != '\0');
-      uVar8 = HashRaw((uchar *)*param_2,(uint)lVar10,0);
+      } while ((*ppOutputResources)[lVar10] != '\0');
+      uVar8 = HashRaw((uchar *)*ppOutputResources,(uint)lVar10,0);
       *puVar11 = uVar8;
-      param_2 = param_2 + 1;
+      ppOutputResources = ppOutputResources + 1;
       puVar11 = puVar11 + 1;
       uVar13 = uVar13 - 1;
     } while (uVar13 != 0);
@@ -1428,12 +1428,12 @@ tg::Compiler::Compile
     DebugLog::Print((DebugLog *)&(this->m_logs).error,"ERROR: Failed to build dependency graph.\n");
     return bVar6;
   }
-  if (param_4 == (CompileOptions *)0x0) {
+  if (pOptions == (CompileOptions *)0x0) {
     cVar7 = '\0';
   }
   else {
-    cVar7 = param_4->batchCompute;
-    if (param_4->tileCache != false) {
+    cVar7 = pOptions->batchCompute;
+    if (pOptions->tileCache != false) {
       local_290.renderPassCompatible = -0x14;
       local_290.pipelineBarrier = 1;
       goto LAB_1438316f8;
@@ -1445,17 +1445,17 @@ LAB_1438316f8:
   local_290.releasesResources = -1;
   local_290.identicalInputsOutputs = -1;
   local_290.batchCompute = -(uint)(cVar7 != '\0') & 0xfffffff1;
-  if (param_4 == (CompileOptions *)0x0) {
+  if (pOptions == (CompileOptions *)0x0) {
     local_290.scriptOrder = false;
   }
   else {
-    local_290.scriptOrder = param_4->useScriptOrder;
+    local_290.scriptOrder = pOptions->useScriptOrder;
   }
   this->m_pOrderModifiers = &local_290;
   local_290.renderTextureCompatible = 0;
   bVar6 = BuildRenderOrder(this);
   if (bVar6) {
-    if ((param_4 != (CompileOptions *)0x0) && (param_4->mergeReadAccess != false)) {
+    if ((pOptions != (CompileOptions *)0x0) && (pOptions->mergeReadAccess != false)) {
       MergeReadAccess(this);
     }
     if (this->m_cmdCount != 0) {
@@ -1506,19 +1506,20 @@ LAB_1438316f8:
 
 void __thiscall
 tg::Compiler::SelectBestTask
-          (Compiler *this,TaskPtr *param_1,uint param_2,uint *param_3,uint *param_4,uint *param_5)
+          (Compiler *this,TaskPtr *validTasks,uint validCount,uint *scheduledTasks,uint *taskIndex,
+          uint *queueIndex)
 
 {
-  Task *pTVar1;
-  RenderOrderModifiers *pRVar2;
-  uint uVar3;
-  bool bVar4;
+  Task *pTask;
+  RenderOrderModifiers *pRVar1;
+  uint uVar2;
+  bool bVar3;
+  int iVar4;
   int iVar5;
   int iVar6;
-  int iVar7;
+  uint uVar7;
   uint uVar8;
-  uint uVar9;
-  Task **ppTVar10;
+  Task **ppTVar9;
   bool local_res20 [8];
   bool local_58 [4];
   int local_54;
@@ -1526,88 +1527,88 @@ tg::Compiler::SelectBestTask
   uint local_4c;
   uint local_48;
   
-  uVar9 = 0xffffffff;
-  iVar5 = 0x7fffffff;
+  uVar8 = 0xffffffff;
+  iVar4 = 0x7fffffff;
   local_4c = 0xffffffff;
-  if (*param_3 < param_3[1]) {
+  if (*scheduledTasks < scheduledTasks[1]) {
     local_54 = 0;
   }
   else {
     local_54 = -1;
-    if (param_3[1] < *param_3) {
+    if (scheduledTasks[1] < *scheduledTasks) {
       local_54 = 1;
     }
   }
-  uVar8 = 0;
-  if (param_2 != 0) {
-    ppTVar10 = &param_1->pTask;
+  uVar7 = 0;
+  if (validCount != 0) {
+    ppTVar9 = &validTasks->pTask;
     do {
-      pTVar1 = *ppTVar10;
-      if ((pTVar1->m_flags & 4) != 0) {
-        *param_4 = uVar8;
-        *param_5 = 0;
+      pTask = *ppTVar9;
+      if ((pTask->m_flags & 4) != 0) {
+        *taskIndex = uVar7;
+        *queueIndex = 0;
         return;
       }
       local_res20[0] = false;
       local_58[0] = false;
       local_50 = 0;
-      local_48 = uVar9;
-      ResourceTracker::EvaluateTask
-                (&this->m_resourceTracker,pTVar1,0,local_res20,local_58,&local_50);
-      iVar6 = pTVar1->m_typeOrderHint + pTVar1->m_orderHint;
-      pRVar2 = this->m_pOrderModifiers;
-      iVar7 = iVar6 + -5;
+      local_48 = uVar8;
+      ResourceTracker::EvaluateTask(&this->m_resourceTracker,pTask,0,local_res20,local_58,&local_50)
+      ;
+      iVar5 = pTask->m_typeOrderHint + pTask->m_orderHint;
+      pRVar1 = this->m_pOrderModifiers;
+      iVar6 = iVar5 + -5;
       if (local_54 != 0) {
-        iVar7 = iVar6;
+        iVar6 = iVar5;
       }
       if (local_res20[0] != false) {
-        iVar7 = iVar7 + pRVar2->renderPassCompatible;
+        iVar6 = iVar6 + pRVar1->renderPassCompatible;
       }
       if (local_58[0] != false) {
-        iVar7 = iVar7 + pRVar2->renderTextureCompatible;
+        iVar6 = iVar6 + pRVar1->renderTextureCompatible;
       }
       if (((this->m_resourceTracker).m_renderPass.active == false) &&
-         ((pTVar1->m_flags & 0x100) != 0)) {
-        iVar7 = iVar7 + pRVar2->batchCompute;
+         ((pTask->m_flags & 0x100) != 0)) {
+        iVar6 = iVar6 + pRVar1->batchCompute;
       }
-      if ((pTVar1->m_flags & 0x20) != 0) {
-        iVar7 = iVar7 + pRVar2->identicalInputsOutputs;
+      if ((pTask->m_flags & 0x20) != 0) {
+        iVar6 = iVar6 + pRVar1->identicalInputsOutputs;
       }
-      bVar4 = ResourceTracker::HasPendingReleaseResources(&this->m_resourceTracker,pTVar1);
-      pRVar2 = this->m_pOrderModifiers;
-      if (bVar4) {
-        iVar7 = iVar7 + pRVar2->releasesResources;
+      bVar3 = ResourceTracker::HasPendingReleaseResources(&this->m_resourceTracker,pTask);
+      pRVar1 = this->m_pOrderModifiers;
+      if (bVar3) {
+        iVar6 = iVar6 + pRVar1->releasesResources;
       }
-      iVar6 = iVar7 + -1;
-      if (pTVar1->m_pClearDepth == (float *)0x0) {
-        iVar6 = iVar7;
+      iVar5 = iVar6 + -1;
+      if (pTask->m_pClearDepth == (float *)0x0) {
+        iVar5 = iVar6;
       }
-      if (pRVar2->scriptOrder != false) {
-        iVar6 = iVar6 + (uint)pTVar1->m_taskIndex * 100;
+      if (pRVar1->scriptOrder != false) {
+        iVar5 = iVar5 + (uint)pTask->m_taskIndex * 100;
       }
       if (local_50 != 0) {
-        iVar6 = iVar6 + pRVar2->pipelineBarrier;
+        iVar5 = iVar5 + pRVar1->pipelineBarrier;
       }
-      uVar9 = uVar8;
-      uVar3 = 0;
-      if (iVar5 <= iVar6) {
-        iVar6 = iVar5;
-        uVar9 = local_48;
-        uVar3 = local_4c;
+      uVar8 = uVar7;
+      uVar2 = 0;
+      if (iVar4 <= iVar5) {
+        iVar5 = iVar4;
+        uVar8 = local_48;
+        uVar2 = local_4c;
       }
-      local_4c = uVar3;
-      iVar5 = iVar6;
-      uVar8 = uVar8 + 1;
-      ppTVar10 = ppTVar10 + 3;
-    } while (uVar8 < param_2);
+      local_4c = uVar2;
+      iVar4 = iVar5;
+      uVar7 = uVar7 + 1;
+      ppTVar9 = ppTVar9 + 3;
+    } while (uVar7 < validCount);
   }
   if ((this->m_queueCount == 2) &&
-     (((param_1[uVar9].pTask)->m_flags >> 10 & 1) != 0 &&
-      ((param_1[uVar9].pTask)->m_flags & 0x300) != 0)) {
+     (((validTasks[uVar8].pTask)->m_flags >> 10 & 1) != 0 &&
+      ((validTasks[uVar8].pTask)->m_flags & 0x300) != 0)) {
     local_4c = 1;
   }
-  *param_4 = uVar9;
-  *param_5 = local_4c;
+  *taskIndex = uVar8;
+  *queueIndex = local_4c;
   return;
 }
 
@@ -1620,18 +1621,18 @@ tg::Compiler::SelectBestTask
 bool __thiscall tg::Compiler::BuildRenderOrder(Compiler *this)
 
 {
-  ushort uVar1;
+  ushort cmdIndex;
+  Task *pTVar1;
   Task *pTVar2;
-  Task *pTVar3;
-  undefined4 uVar4;
-  bool bVar5;
-  ulonglong uVar6;
-  Task **ppTVar7;
-  uint uVar8;
-  ulonglong uVar9;
-  uint uVar10;
-  ulonglong uVar11;
-  uint uVar12;
+  undefined4 uVar3;
+  bool bVar4;
+  ulonglong uVar5;
+  Task **ppTVar6;
+  uint uVar7;
+  ulonglong uVar8;
+  uint uVar9;
+  ulonglong uVar10;
+  uint uVar11;
   undefined1 auStackY_678 [32];
   uint local_648;
   uint local_644;
@@ -1642,95 +1643,96 @@ bool __thiscall tg::Compiler::BuildRenderOrder(Compiler *this)
   local_38 = __security_cookie ^ (ulonglong)auStackY_678;
   local_640[0] = 0;
   local_640[1] = 0;
-  uVar12 = 0;
   uVar11 = 0;
-  uVar6 = 0;
+  uVar10 = 0;
+  uVar5 = 0;
   if (this->m_taskCount != 0) {
     do {
-      pTVar2 = this->m_tasks[uVar11];
-      if ((pTVar2->m_renderOrder != 0) &&
-         (ResourceTracker::AddLogicalResources(&this->m_resourceTracker,pTVar2),
-         (pTVar2->m_flags & 4) == 0)) {
-        uVar12 = uVar12 + 1;
+      pTVar1 = this->m_tasks[uVar10];
+      if ((pTVar1->m_renderOrder != 0) &&
+         (ResourceTracker::AddLogicalResources(&this->m_resourceTracker,pTVar1),
+         (pTVar1->m_flags & 4) == 0)) {
+        uVar11 = uVar11 + 1;
       }
-      uVar9 = uVar6;
-      if ((pTVar2->m_flags & 0x10) != 0) {
-        local_638[uVar6].pName = pTVar2->m_pName;
-        uVar9 = (ulonglong)((int)uVar6 + 1);
-        local_638[uVar6].pTask = pTVar2;
+      uVar8 = uVar5;
+      if ((pTVar1->m_flags & 0x10) != 0) {
+        local_638[uVar5].pName = pTVar1->m_pName;
+        uVar8 = (ulonglong)((int)uVar5 + 1);
+        local_638[uVar5].pTask = pTVar1;
       }
-      uVar10 = (int)uVar11 + 1;
-      uVar11 = (ulonglong)uVar10;
-      uVar6 = uVar9;
-    } while (uVar10 < this->m_taskCount);
-    if ((int)uVar9 != 0) {
+      uVar9 = (int)uVar10 + 1;
+      uVar10 = (ulonglong)uVar9;
+      uVar5 = uVar8;
+    } while (uVar9 < this->m_taskCount);
+    if ((int)uVar8 != 0) {
       do {
-        SelectBestTask(this,local_638,(uint)uVar9,local_640,&local_648,&local_644);
-        uVar6 = (ulonglong)local_648;
-        pTVar2 = local_638[uVar6].pTask;
+        SelectBestTask(this,local_638,(uint)uVar8,local_640,&local_648,&local_644);
+        uVar5 = (ulonglong)local_648;
+        pTVar1 = local_638[uVar5].pTask;
         Task::UpdateAttachmentsAndDescs
-                  (pTVar2,this->m_tasks,local_644,&this->m_logs,&this->m_dynamicSizeData);
-        ResourceTracker::RemoveLogicalResources(&this->m_resourceTracker,pTVar2);
-        ResourceTracker::UpdateConditions(&this->m_resourceTracker,pTVar2);
-        if ((pTVar2->m_flags & 4) == 0) {
-          uVar1 = (ushort)this->m_cmdCount;
-          bVar5 = ResourceTracker::UpdatePhysicalResources(&this->m_resourceTracker,pTVar2,uVar1);
-          if (!bVar5) {
+                  (pTVar1,this->m_tasks,local_644,&this->m_logs,&this->m_dynamicSizeData);
+        ResourceTracker::RemoveLogicalResources(&this->m_resourceTracker,pTVar1);
+        ResourceTracker::UpdateConditions(&this->m_resourceTracker,pTVar1);
+        if ((pTVar1->m_flags & 4) == 0) {
+          cmdIndex = (ushort)this->m_cmdCount;
+          bVar4 = ResourceTracker::UpdatePhysicalResources(&this->m_resourceTracker,pTVar1,cmdIndex)
+          ;
+          if (!bVar4) {
             return false;
           }
-          pTVar2->m_cmdIndex = uVar1;
-          this->m_cmds[this->m_cmdCount] = pTVar2;
+          pTVar1->m_cmdIndex = cmdIndex;
+          this->m_cmds[this->m_cmdCount] = pTVar1;
           this->m_cmdCount = this->m_cmdCount + 1;
         }
         else {
-          pTVar2->m_cmdIndex = 0xffff;
-          this->m_resourceCmds[this->m_resourceCmdCount] = pTVar2;
+          pTVar1->m_cmdIndex = 0xffff;
+          this->m_resourceCmds[this->m_resourceCmdCount] = pTVar1;
           this->m_resourceCmdCount = this->m_resourceCmdCount + 1;
         }
-        uVar9 = (ulonglong)((uint)uVar9 - 1);
-        pTVar3 = local_638[uVar9].pTask;
-        local_638[uVar6].pName = local_638[uVar9].pName;
-        local_638[uVar6].pTask = pTVar3;
-        uVar4 = *(undefined4 *)&local_638[uVar9].field_0x14;
-        local_638[uVar6].key = local_638[uVar9].key;
-        *(undefined4 *)&local_638[uVar6].field_0x14 = uVar4;
-        local_638[uVar9].pName = (char *)0x0;
-        uVar11 = 0;
-        local_638[uVar9].pTask = (Task *)0x0;
-        *(undefined8 *)&local_638[uVar9].key = 0;
-        uVar6 = uVar9;
-        if (pTVar2->m_nextCount != 0) {
+        uVar8 = (ulonglong)((uint)uVar8 - 1);
+        pTVar2 = local_638[uVar8].pTask;
+        local_638[uVar5].pName = local_638[uVar8].pName;
+        local_638[uVar5].pTask = pTVar2;
+        uVar3 = *(undefined4 *)&local_638[uVar8].field_0x14;
+        local_638[uVar5].key = local_638[uVar8].key;
+        *(undefined4 *)&local_638[uVar5].field_0x14 = uVar3;
+        local_638[uVar8].pName = (char *)0x0;
+        uVar10 = 0;
+        local_638[uVar8].pTask = (Task *)0x0;
+        *(undefined8 *)&local_638[uVar8].key = 0;
+        uVar5 = uVar8;
+        if (pTVar1->m_nextCount != 0) {
           do {
-            pTVar3 = this->m_tasks[pTVar2->m_next[uVar11]];
-            bVar5 = Task::AllInputDependenciesResolved(pTVar3);
-            uVar9 = uVar6;
-            if (bVar5) {
-              uVar10 = 0;
-              uVar8 = (uint)uVar6;
-              if (uVar8 != 0) {
-                ppTVar7 = &local_638[0].pTask;
+            pTVar2 = this->m_tasks[pTVar1->m_next[uVar10]];
+            bVar4 = Task::AllInputDependenciesResolved(pTVar2);
+            uVar8 = uVar5;
+            if (bVar4) {
+              uVar9 = 0;
+              uVar7 = (uint)uVar5;
+              if (uVar7 != 0) {
+                ppTVar6 = &local_638[0].pTask;
                 do {
-                  if (pTVar3 == *ppTVar7) break;
-                  uVar10 = uVar10 + 1;
-                  ppTVar7 = ppTVar7 + 3;
-                } while (uVar10 < uVar8);
+                  if (pTVar2 == *ppTVar6) break;
+                  uVar9 = uVar9 + 1;
+                  ppTVar6 = ppTVar6 + 3;
+                } while (uVar9 < uVar7);
               }
-              if (uVar10 == uVar8) {
-                local_638[uVar6].pName = pTVar3->m_pName;
-                uVar9 = (ulonglong)(uVar8 + 1);
-                local_638[uVar6].pTask = pTVar3;
+              if (uVar9 == uVar7) {
+                local_638[uVar5].pName = pTVar2->m_pName;
+                uVar8 = (ulonglong)(uVar7 + 1);
+                local_638[uVar5].pTask = pTVar2;
               }
             }
-            uVar10 = (int)uVar11 + 1;
-            uVar11 = (ulonglong)uVar10;
-            uVar6 = uVar9;
-          } while (uVar10 < pTVar2->m_nextCount);
+            uVar9 = (int)uVar10 + 1;
+            uVar10 = (ulonglong)uVar9;
+            uVar5 = uVar8;
+          } while (uVar9 < pTVar1->m_nextCount);
         }
-      } while ((int)uVar9 != 0);
+      } while ((int)uVar8 != 0);
     }
   }
-  bVar5 = this->m_cmdCount == uVar12;
-  if (bVar5) {
+  bVar4 = this->m_cmdCount == uVar11;
+  if (bVar4) {
     DebugLog::Print((DebugLog *)&this->m_logs," - %u render tasks\n");
     if ((this->m_resourceTracker).m_conditionCount[0] != 0) {
       DebugLog::Print((DebugLog *)&this->m_logs,
@@ -1750,7 +1752,7 @@ bool __thiscall tg::Compiler::BuildRenderOrder(Compiler *this)
       DebugLog::Print((DebugLog *)&(this->m_logs).error,"Last successfully added task \'%s\'\n");
     }
   }
-  return bVar5;
+  return bVar4;
 }
 
 
@@ -1943,7 +1945,7 @@ LAB_1438309e7:
 
 // 143830B20  BuildDependencyGraphForEachTask  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/compiler.cpp:1011)
 
-bool __thiscall tg::Compiler::BuildDependencyGraphForEachTask(Compiler *this,Task *param_1)
+bool __thiscall tg::Compiler::BuildDependencyGraphForEachTask(Compiler *this,Task *pTask)
 
 {
   uint *puVar1;
@@ -1960,11 +1962,11 @@ bool __thiscall tg::Compiler::BuildDependencyGraphForEachTask(Compiler *this,Tas
   
   this->m_renderOrder = this->m_renderOrder + 1;
   uVar8 = 0;
-  param_1->m_renderOrder = this->m_renderOrder;
+  pTask->m_renderOrder = this->m_renderOrder;
   bVar4 = 1;
-  if (param_1->m_attachmentCount != 0) {
-    pRVar7 = param_1->m_attachments;
-    uVar9 = (ulonglong)param_1->m_attachmentCount;
+  if (pTask->m_attachmentCount != 0) {
+    pRVar7 = pTask->m_attachments;
+    uVar9 = (ulonglong)pTask->m_attachmentCount;
     do {
       ppRVar2 = &pRVar7->pDesc;
       pRVar7 = pRVar7 + 1;
@@ -1977,24 +1979,24 @@ bool __thiscall tg::Compiler::BuildDependencyGraphForEachTask(Compiler *this,Tas
     } while (uVar9 != 0);
     if (bVar4 != 1) goto LAB_143830b92;
   }
-  if (param_1->m_dependencyCount == 0) {
-    param_1->m_flags = param_1->m_flags | 0x10;
+  if (pTask->m_dependencyCount == 0) {
+    pTask->m_flags = pTask->m_flags | 0x10;
     return true;
   }
 LAB_143830b92:
   bVar10 = true;
-  puVar1 = (this->m_buildDependencyBitVector).bits + (param_1->m_taskIndex >> 5);
-  *puVar1 = *puVar1 | 1 << ((byte)param_1->m_taskIndex & 0x1f);
+  puVar1 = (this->m_buildDependencyBitVector).bits + (pTask->m_taskIndex >> 5);
+  *puVar1 = *puVar1 | 1 << ((byte)pTask->m_taskIndex & 0x1f);
   if (this->m_taskCount != 0) {
     do {
       uVar6 = 1 << ((byte)uVar8 & 0x1f);
-      if ((((param_1->m_dependencyBitVector).bits[uVar8 >> 5] & uVar6) != 0) &&
+      if ((((pTask->m_dependencyBitVector).bits[uVar8 >> 5] & uVar6) != 0) &&
          (((this->m_buildDependencyBitVector).bits[uVar8 >> 5] & uVar6) == 0)) {
         this_00 = this->m_tasks[uVar8];
-        uVar6 = Task::FindNext(this_00,param_1);
+        uVar6 = Task::FindNext(this_00,pTask);
         if (uVar6 == 0xffffffff) {
-          Task::AddNext(this_00,param_1);
-          Task::AddPrevious(param_1,this_00);
+          Task::AddNext(this_00,pTask);
+          Task::AddPrevious(pTask,this_00);
           bVar3 = BuildDependencyGraphForEachTask(this,this->m_tasks[uVar8]);
           bVar10 = (bool)(bVar10 & bVar3);
         }
@@ -2003,23 +2005,23 @@ LAB_143830b92:
       uVar8 = (ulonglong)uVar6;
     } while (uVar6 < this->m_taskCount);
   }
-  puVar1 = (this->m_buildDependencyBitVector).bits + (param_1->m_taskIndex >> 5);
-  *puVar1 = *puVar1 & ~(1 << ((byte)param_1->m_taskIndex & 0x1f));
+  puVar1 = (this->m_buildDependencyBitVector).bits + (pTask->m_taskIndex >> 5);
+  *puVar1 = *puVar1 & ~(1 << ((byte)pTask->m_taskIndex & 0x1f));
   return bVar10;
 }
 
 
 // 14382FFB0  AddBranch  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/compiler.cpp:1051)
 
-bool __thiscall tg::Compiler::AddBranch(Compiler *this,Task *param_1,Task *param_2)
+bool __thiscall tg::Compiler::AddBranch(Compiler *this,Task *pLhs,Task *pRhs)
 
 {
   uint uVar1;
   
-  uVar1 = Task::FindNext(param_1,param_2);
+  uVar1 = Task::FindNext(pLhs,pRhs);
   if (uVar1 == 0xffffffff) {
-    Task::AddNext(param_1,param_2);
-    Task::AddPrevious(param_2,param_1);
+    Task::AddNext(pLhs,pRhs);
+    Task::AddPrevious(pRhs,pLhs);
     return true;
   }
   return false;
@@ -2028,15 +2030,15 @@ bool __thiscall tg::Compiler::AddBranch(Compiler *this,Task *param_1,Task *param
 
 // 143831330  ClearBranch  (<external>/workspace/iw8/shared/cpp/taskgraph_compile/source/compiler.cpp:1062)
 
-void __thiscall tg::Compiler::ClearBranch(Compiler *this,Task *param_1,Task *param_2)
+void __thiscall tg::Compiler::ClearBranch(Compiler *this,Task *pLhs,Task *pRhs)
 
 {
   uint uVar1;
   
-  uVar1 = Task::FindNext(param_1,param_2);
+  uVar1 = Task::FindNext(pLhs,pRhs);
   if (uVar1 != 0xffffffff) {
-    Task::ClearNext(param_1,param_2);
-    Task::ClearPrevious(param_2,param_1);
+    Task::ClearNext(pLhs,pRhs);
+    Task::ClearPrevious(pRhs,pLhs);
   }
   return;
 }

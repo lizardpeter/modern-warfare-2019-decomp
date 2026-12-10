@@ -2,7 +2,7 @@
 
 // 140BC36F0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmw4/bdclans/bdclansgroupmembershipinfo.h:17)
 
-void __cdecl bdClansGroupMembershipInfo::operator_delete(void *param_1,void *param_2)
+void __cdecl bdClansGroupMembershipInfo::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -55,29 +55,29 @@ bdArray<bdClansFailedMembershipProposal>::~bdArray<bdClansFailedMembershipPropos
   longlong lVar1;
   longlong lVar2;
   longlong lVar3;
-  bdClansFailedMembershipProposal *pbVar4;
+  bdClansFailedMembershipProposal *p;
   undefined8 in_R9;
-  ulonglong uVar5;
-  undefined8 uVar6;
+  ulonglong uVar4;
+  undefined8 uVar5;
   
-  uVar6 = 0xfffffffffffffffe;
-  pbVar4 = this->m_data;
+  uVar5 = 0xfffffffffffffffe;
+  p = this->m_data;
   if (this->m_size != 0) {
     lVar3 = 0;
     lVar2 = 0;
-    uVar5 = (ulonglong)this->m_size;
+    uVar4 = (ulonglong)this->m_size;
     do {
-      lVar1 = (longlong)*(int *)(*(longlong *)(&pbVar4->field_0x8 + lVar3) + 4);
-      (*(code *)**(undefined8 **)(&pbVar4->field_0x8 + lVar1 + lVar3))
-                (&pbVar4->field_0x8 + lVar1 + lVar2,0,
-                 *(undefined8 **)(&pbVar4->field_0x8 + lVar1 + lVar3),in_R9,uVar6);
+      lVar1 = (longlong)*(int *)(*(longlong *)(&p->field_0x8 + lVar3) + 4);
+      (*(code *)**(undefined8 **)(&p->field_0x8 + lVar1 + lVar3))
+                (&p->field_0x8 + lVar1 + lVar2,0,*(undefined8 **)(&p->field_0x8 + lVar1 + lVar3),
+                 in_R9,uVar5);
       lVar2 = lVar2 + 0x108;
       lVar3 = lVar3 + 0x108;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
-    pbVar4 = this->m_data;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
+    p = this->m_data;
   }
-  bdMemory::deallocate(pbVar4);
+  bdMemory::deallocate(p);
   this->m_data = (bdClansFailedMembershipProposal *)0x0;
   this->m_capacity = 0;
   this->m_size = 0;
@@ -95,28 +95,28 @@ bdArray<bdClansGroupInfo>::~bdArray<bdClansGroupInfo>(bdArray<bdClansGroupInfo> 
   longlong lVar2;
   longlong lVar3;
   longlong lVar4;
-  bdClansGroupInfo *pbVar5;
+  bdClansGroupInfo *p;
   undefined8 in_R9;
-  ulonglong uVar6;
-  undefined8 uVar7;
+  ulonglong uVar5;
+  undefined8 uVar6;
   
-  uVar7 = 0xfffffffffffffffe;
-  pbVar5 = this->m_data;
+  uVar6 = 0xfffffffffffffffe;
+  p = this->m_data;
   if (this->m_size != 0) {
     lVar4 = 0;
     lVar3 = 0;
-    uVar6 = (ulonglong)this->m_size;
+    uVar5 = (ulonglong)this->m_size;
     do {
-      lVar2 = (longlong)*(int *)(*(longlong *)((pbVar5->m_name).m_buffer + lVar4 + -0x28) + 4);
-      puVar1 = *(undefined8 **)((pbVar5->m_name).m_buffer + lVar2 + lVar4 + -0x28);
-      (*(code *)*puVar1)((pbVar5->m_name).m_buffer + lVar2 + lVar3 + -0x28,0,puVar1,in_R9,uVar7);
+      lVar2 = (longlong)*(int *)(*(longlong *)((p->m_name).m_buffer + lVar4 + -0x28) + 4);
+      puVar1 = *(undefined8 **)((p->m_name).m_buffer + lVar2 + lVar4 + -0x28);
+      (*(code *)*puVar1)((p->m_name).m_buffer + lVar2 + lVar3 + -0x28,0,puVar1,in_R9,uVar6);
       lVar3 = lVar3 + 0x2b8;
       lVar4 = lVar4 + 0x2b8;
-      uVar6 = uVar6 - 1;
-    } while (uVar6 != 0);
-    pbVar5 = this->m_data;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
+    p = this->m_data;
   }
-  bdMemory::deallocate(pbVar5);
+  bdMemory::deallocate(p);
   this->m_data = (bdClansGroupInfo *)0x0;
   this->m_capacity = 0;
   this->m_size = 0;
@@ -134,29 +134,29 @@ bdArray<bdClansGroupMemberInfo>::~bdArray<bdClansGroupMemberInfo>
   longlong lVar1;
   longlong lVar2;
   longlong lVar3;
-  bdClansGroupMemberInfo *pbVar4;
+  bdClansGroupMemberInfo *p;
   undefined8 in_R9;
-  ulonglong uVar5;
-  undefined8 uVar6;
+  ulonglong uVar4;
+  undefined8 uVar5;
   
-  uVar6 = 0xfffffffffffffffe;
-  pbVar4 = this->m_data;
+  uVar5 = 0xfffffffffffffffe;
+  p = this->m_data;
   if (this->m_size != 0) {
     lVar3 = 0;
     lVar2 = 0;
-    uVar5 = (ulonglong)this->m_size;
+    uVar4 = (ulonglong)this->m_size;
     do {
-      lVar1 = (longlong)*(int *)(*(longlong *)(&pbVar4->field_0x8 + lVar3) + 4);
-      (*(code *)**(undefined8 **)(&pbVar4->field_0x8 + lVar1 + lVar3))
-                (&pbVar4->field_0x8 + lVar1 + lVar2,0,
-                 *(undefined8 **)(&pbVar4->field_0x8 + lVar1 + lVar3),in_R9,uVar6);
+      lVar1 = (longlong)*(int *)(*(longlong *)(&p->field_0x8 + lVar3) + 4);
+      (*(code *)**(undefined8 **)(&p->field_0x8 + lVar1 + lVar3))
+                (&p->field_0x8 + lVar1 + lVar2,0,*(undefined8 **)(&p->field_0x8 + lVar1 + lVar3),
+                 in_R9,uVar5);
       lVar2 = lVar2 + 0xd8;
       lVar3 = lVar3 + 0xd8;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
-    pbVar4 = this->m_data;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
+    p = this->m_data;
   }
-  bdMemory::deallocate(pbVar4);
+  bdMemory::deallocate(p);
   this->m_data = (bdClansGroupMemberInfo *)0x0;
   this->m_capacity = 0;
   this->m_size = 0;
@@ -190,29 +190,29 @@ bdArray<bdClansGroupMembershipProposal>::~bdArray<bdClansGroupMembershipProposal
   longlong lVar1;
   longlong lVar2;
   longlong lVar3;
-  bdClansGroupMembershipProposal *pbVar4;
+  bdClansGroupMembershipProposal *p;
   undefined8 in_R9;
-  ulonglong uVar5;
-  undefined8 uVar6;
+  ulonglong uVar4;
+  undefined8 uVar5;
   
-  uVar6 = 0xfffffffffffffffe;
-  pbVar4 = this->m_data;
+  uVar5 = 0xfffffffffffffffe;
+  p = this->m_data;
   if (this->m_size != 0) {
     lVar3 = 0;
     lVar2 = 0;
-    uVar5 = (ulonglong)this->m_size;
+    uVar4 = (ulonglong)this->m_size;
     do {
-      lVar1 = (longlong)*(int *)(*(longlong *)(&pbVar4->field_0x8 + lVar3) + 4);
-      (*(code *)**(undefined8 **)(&pbVar4->field_0x8 + lVar1 + lVar3))
-                (&pbVar4->field_0x8 + lVar1 + lVar2,0,
-                 *(undefined8 **)(&pbVar4->field_0x8 + lVar1 + lVar3),in_R9,uVar6);
+      lVar1 = (longlong)*(int *)(*(longlong *)(&p->field_0x8 + lVar3) + 4);
+      (*(code *)**(undefined8 **)(&p->field_0x8 + lVar1 + lVar3))
+                (&p->field_0x8 + lVar1 + lVar2,0,*(undefined8 **)(&p->field_0x8 + lVar1 + lVar3),
+                 in_R9,uVar5);
       lVar2 = lVar2 + 0x5c0;
       lVar3 = lVar3 + 0x5c0;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
-    pbVar4 = this->m_data;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
+    p = this->m_data;
   }
-  bdMemory::deallocate(pbVar4);
+  bdMemory::deallocate(p);
   this->m_data = (bdClansGroupMembershipProposal *)0x0;
   this->m_capacity = 0;
   this->m_size = 0;
@@ -230,29 +230,29 @@ bdArray<bdClansRemovedMembershipProposal>::~bdArray<bdClansRemovedMembershipProp
   longlong lVar1;
   longlong lVar2;
   longlong lVar3;
-  bdClansRemovedMembershipProposal *pbVar4;
+  bdClansRemovedMembershipProposal *p;
   undefined8 in_R9;
-  ulonglong uVar5;
-  undefined8 uVar6;
+  ulonglong uVar4;
+  undefined8 uVar5;
   
-  uVar6 = 0xfffffffffffffffe;
-  pbVar4 = this->m_data;
+  uVar5 = 0xfffffffffffffffe;
+  p = this->m_data;
   if (this->m_size != 0) {
     lVar3 = 0;
     lVar2 = 0;
-    uVar5 = (ulonglong)this->m_size;
+    uVar4 = (ulonglong)this->m_size;
     do {
-      lVar1 = (longlong)*(int *)(*(longlong *)(&pbVar4->field_0x8 + lVar3) + 4);
-      (*(code *)**(undefined8 **)(&pbVar4->field_0x8 + lVar1 + lVar3))
-                (&pbVar4->field_0x8 + lVar1 + lVar2,0,
-                 *(undefined8 **)(&pbVar4->field_0x8 + lVar1 + lVar3),in_R9,uVar6);
+      lVar1 = (longlong)*(int *)(*(longlong *)(&p->field_0x8 + lVar3) + 4);
+      (*(code *)**(undefined8 **)(&p->field_0x8 + lVar1 + lVar3))
+                (&p->field_0x8 + lVar1 + lVar2,0,*(undefined8 **)(&p->field_0x8 + lVar1 + lVar3),
+                 in_R9,uVar5);
       lVar2 = lVar2 + 0x110;
       lVar3 = lVar3 + 0x110;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
-    pbVar4 = this->m_data;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
+    p = this->m_data;
   }
-  bdMemory::deallocate(pbVar4);
+  bdMemory::deallocate(p);
   this->m_data = (bdClansRemovedMembershipProposal *)0x0;
   this->m_capacity = 0;
   this->m_size = 0;
@@ -264,86 +264,85 @@ bdArray<bdClansRemovedMembershipProposal>::~bdArray<bdClansRemovedMembershipProp
 
 void __thiscall
 bdArray<bdClansGroupMembershipInfo>::operator=
-          (bdArray<bdClansGroupMembershipInfo> *this,bdArray<bdClansGroupMembershipInfo> *param_1)
+          (bdArray<bdClansGroupMembershipInfo> *this,bdArray<bdClansGroupMembershipInfo> *a)
 
 {
   bdClansGroupMembershipInfo *pbVar1;
+  uint n;
   uint uVar2;
   uint uVar3;
-  uint uVar4;
+  bdClansGroupMembershipInfo *pbVar4;
   bdClansGroupMembershipInfo *pbVar5;
-  bdClansGroupMembershipInfo *pbVar6;
   
-  if (this != param_1) {
-    uVar3 = this->m_size;
-    uVar2 = param_1->m_size;
-    if (this->m_capacity < uVar2) {
-      destruct(this,this->m_data,uVar3);
+  if (this != a) {
+    uVar2 = this->m_size;
+    n = a->m_size;
+    if (this->m_capacity < n) {
+      destruct(this,this->m_data,uVar2);
       bdMemory::deallocate(this->m_data);
       pbVar1 = (bdClansGroupMembershipInfo *)0x0;
       this->m_data = (bdClansGroupMembershipInfo *)0x0;
       this->m_capacity = 0;
       this->m_size = 0;
-      if (param_1->m_capacity != 0) {
-        pbVar1 = bdMemory::allocate((ulonglong)param_1->m_capacity * 0x70);
-        copyConstructArrayArray(this,pbVar1,param_1->m_data,param_1->m_size);
+      if (a->m_capacity != 0) {
+        pbVar1 = bdMemory::allocate((ulonglong)a->m_capacity * 0x70);
+        copyConstructArrayArray(this,pbVar1,a->m_data,a->m_size);
       }
       this->m_data = pbVar1;
-      uVar3 = param_1->m_capacity;
-      this->m_size = uVar2;
-      this->m_capacity = uVar3;
+      uVar2 = a->m_capacity;
+      this->m_size = n;
+      this->m_capacity = uVar2;
       return;
     }
     pbVar1 = (bdClansGroupMembershipInfo *)0x0;
-    if (uVar3 < uVar2) {
-      uVar4 = 0;
-      if (uVar3 != 0) {
-        do {
-          bdHandleAssert((uint)pbVar1 < param_1->m_size,"rangeCheck(i)",
-                         "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
-                         ,"bdArray<class bdClansGroupMembershipInfo>::operator []",0x70,
-                         "bdArray<T>::operator[], rangecheck failed");
-          bdClansGroupMembershipInfo::operator=
-                    (this->m_data + (longlong)pbVar1,param_1->m_data + (longlong)pbVar1);
-          uVar4 = this->m_size;
-          uVar3 = (uint)pbVar1 + 1;
-          pbVar1 = (bdClansGroupMembershipInfo *)(ulonglong)uVar3;
-        } while (uVar3 < uVar4);
-      }
-      copyConstructArrayArray(this,this->m_data + uVar4,param_1->m_data + uVar4,uVar2 - uVar4);
-      this->m_size = uVar2;
-    }
-    else {
-      pbVar5 = pbVar1;
-      pbVar6 = pbVar1;
+    if (uVar2 < n) {
+      uVar3 = 0;
       if (uVar2 != 0) {
         do {
-          bdHandleAssert((uint)pbVar5 < param_1->m_size,"rangeCheck(i)",
+          bdHandleAssert((uint)pbVar1 < a->m_size,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<class bdClansGroupMembershipInfo>::operator []",0x70,
                          "bdArray<T>::operator[], rangecheck failed");
           bdClansGroupMembershipInfo::operator=
-                    ((bdClansGroupMembershipInfo *)(&pbVar6->field_0x0 + (longlong)this->m_data),
-                     (bdClansGroupMembershipInfo *)(&pbVar6->field_0x0 + (longlong)param_1->m_data))
-          ;
-          uVar3 = (uint)pbVar5 + 1;
-          pbVar5 = (bdClansGroupMembershipInfo *)(ulonglong)uVar3;
-          pbVar6 = pbVar6 + 1;
-        } while (uVar3 < uVar2);
-        uVar3 = this->m_size;
+                    (this->m_data + (longlong)pbVar1,a->m_data + (longlong)pbVar1);
+          uVar3 = this->m_size;
+          uVar2 = (uint)pbVar1 + 1;
+          pbVar1 = (bdClansGroupMembershipInfo *)(ulonglong)uVar2;
+        } while (uVar2 < uVar3);
       }
-      destruct(this,this->m_data + uVar2,uVar3 - uVar2);
-      uVar3 = this->m_capacity;
-      this->m_size = uVar2;
-      if (uVar2 * 4 < uVar3) {
-        uVar3 = uVar3 - (uVar3 >> 1);
-        this->m_capacity = uVar3;
-        if (uVar3 != 0) {
-          pbVar1 = bdMemory::allocate((ulonglong)uVar3 * 0x70);
+      copyConstructArrayArray(this,this->m_data + uVar3,a->m_data + uVar3,n - uVar3);
+      this->m_size = n;
+    }
+    else {
+      pbVar4 = pbVar1;
+      pbVar5 = pbVar1;
+      if (n != 0) {
+        do {
+          bdHandleAssert((uint)pbVar4 < a->m_size,"rangeCheck(i)",
+                         "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
+                         ,"bdArray<class bdClansGroupMembershipInfo>::operator []",0x70,
+                         "bdArray<T>::operator[], rangecheck failed");
+          bdClansGroupMembershipInfo::operator=
+                    ((bdClansGroupMembershipInfo *)(&pbVar5->field_0x0 + (longlong)this->m_data),
+                     (bdClansGroupMembershipInfo *)(&pbVar5->field_0x0 + (longlong)a->m_data));
+          uVar2 = (uint)pbVar4 + 1;
+          pbVar4 = (bdClansGroupMembershipInfo *)(ulonglong)uVar2;
+          pbVar5 = pbVar5 + 1;
+        } while (uVar2 < n);
+        uVar2 = this->m_size;
+      }
+      destruct(this,this->m_data + n,uVar2 - n);
+      uVar2 = this->m_capacity;
+      this->m_size = n;
+      if (n * 4 < uVar2) {
+        uVar2 = uVar2 - (uVar2 >> 1);
+        this->m_capacity = uVar2;
+        if (uVar2 != 0) {
+          pbVar1 = bdMemory::allocate((ulonglong)uVar2 * 0x70);
           copyConstructArrayArray(this,pbVar1,this->m_data,this->m_size);
-          uVar2 = this->m_size;
+          n = this->m_size;
         }
-        destruct(this,this->m_data,uVar2);
+        destruct(this,this->m_data,n);
         bdMemory::deallocate(this->m_data);
         this->m_data = pbVar1;
       }
@@ -398,19 +397,19 @@ void __cdecl OnlineClan_InitActiveClanData(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ActiveClanData * __cdecl GetActiveClanData(int param_1)
+ActiveClanData * __cdecl GetActiveClanData(int controllerIndex)
 
 {
   bool bVar1;
   LocalClientNum_t LVar2;
   
-  bVar1 = CL_Mgr_IsControllerActive(param_1);
+  bVar1 = CL_Mgr_IsControllerActive(controllerIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_clan.cpp",0x7a,
                        ASSERT_TYPE_ASSERT,"(CL_Mgr_IsControllerActive( controllerIndex ))","%s");
   }
-  LVar2 = CL_Mgr_GetClientFromController(param_1);
+  LVar2 = CL_Mgr_GetClientFromController(controllerIndex);
   return s_activeClanData + (int)LVar2;
 }
 
@@ -422,46 +421,46 @@ ActiveClanData * __cdecl GetActiveClanData(int param_1)
 
 void __cdecl
 OnlineClan_SendLuaClanNotification
-          (int param_1,bool param_2,ulong64 param_3,char *param_4,char *param_5,char *param_6,
-          int param_7)
+          (int controllerIndex,bool success,ulong64 clanId,char *clanName,char *clanTag,
+          char *luiEvent,int errorCode)
 
 {
-  lua_State *plVar1;
-  bool bVar2;
-  LocalClientNum_t LVar3;
-  uint uVar4;
-  ClanFailureEntry *pCVar5;
-  int iVar6;
-  double dVar7;
+  lua_State *luaVM;
+  bool bVar1;
+  LocalClientNum_t localClient;
+  uint uVar2;
+  ClanFailureEntry *pCVar3;
+  int iVar4;
+  double value;
   
-  plVar1 = LUI_luaVM;
-  LVar3 = CL_Mgr_GetClientFromController(param_1);
-  bVar2 = LUI_BeginEvent(LVar3,"clans_notification",plVar1);
-  if (bVar2) {
+  luaVM = LUI_luaVM;
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar1 = LUI_BeginEvent(localClient,"clans_notification",luaVM);
+  if (bVar1) {
     LUI_BeginTable("options",0,2,LUI_luaVM);
-    LUI_SetTableString("genEventName",param_6,LUI_luaVM);
-    LUI_SetTableInt("controllerIndex",(longlong)param_1,LUI_luaVM);
-    LUI_SetTableBool("success",param_2,LUI_luaVM);
-    dVar7 = (double)(longlong)param_3;
-    if ((longlong)param_3 < 0) {
-      dVar7 = dVar7 + 1.8446744073709552e+19;
+    LUI_SetTableString("genEventName",luiEvent,LUI_luaVM);
+    LUI_SetTableInt("controllerIndex",(longlong)controllerIndex,LUI_luaVM);
+    LUI_SetTableBool("success",success,LUI_luaVM);
+    value = (double)(longlong)clanId;
+    if ((longlong)clanId < 0) {
+      value = value + 1.8446744073709552e+19;
     }
-    LUI_SetTableNumber("clanId",dVar7,LUI_luaVM);
-    LUI_SetTableString("clanName",param_4,LUI_luaVM);
-    LUI_SetTableString("clanTag",param_5,LUI_luaVM);
-    if (!param_2) {
-      iVar6 = 0;
-      pCVar5 = s_clanFailureEntries;
-      uVar4 = 0;
+    LUI_SetTableNumber("clanId",value,LUI_luaVM);
+    LUI_SetTableString("clanName",clanName,LUI_luaVM);
+    LUI_SetTableString("clanTag",clanTag,LUI_luaVM);
+    if (!success) {
+      iVar4 = 0;
+      pCVar3 = s_clanFailureEntries;
+      uVar2 = 0;
       do {
-        if (pCVar5->error == param_7) {
-          iVar6 = s_clanFailureEntries[(int)uVar4].luiError;
+        if (pCVar3->error == errorCode) {
+          iVar4 = s_clanFailureEntries[(int)uVar2].luiError;
           break;
         }
-        uVar4 = uVar4 + 1;
-        pCVar5 = pCVar5 + 1;
-      } while (uVar4 < 0xe);
-      LUI_SetTableInt("error",(longlong)iVar6,LUI_luaVM);
+        uVar2 = uVar2 + 1;
+        pCVar3 = pCVar3 + 1;
+      } while (uVar2 < 0xe);
+      LUI_SetTableInt("error",(longlong)iVar4,LUI_luaVM);
     }
     LUI_EndTable(LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
@@ -476,37 +475,38 @@ OnlineClan_SendLuaClanNotification
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-OnlineClan_SendLuaClanGenericNotification(int param_1,char *param_2,bool param_3,int param_4)
+OnlineClan_SendLuaClanGenericNotification
+          (int controllerIndex,char *luiEvent,bool success,int errorCode)
 
 {
-  lua_State *plVar1;
-  bool bVar2;
-  LocalClientNum_t LVar3;
-  uint uVar4;
-  ClanFailureEntry *pCVar5;
-  int iVar6;
+  lua_State *luaVM;
+  bool bVar1;
+  LocalClientNum_t localClient;
+  uint uVar2;
+  ClanFailureEntry *pCVar3;
+  int iVar4;
   
-  plVar1 = LUI_luaVM;
-  LVar3 = CL_Mgr_GetClientFromController(param_1);
-  bVar2 = LUI_BeginEvent(LVar3,"send_toast_notification",plVar1);
-  if (bVar2) {
+  luaVM = LUI_luaVM;
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar1 = LUI_BeginEvent(localClient,"send_toast_notification",luaVM);
+  if (bVar1) {
     LUI_BeginTable("options",0,3,LUI_luaVM);
-    LUI_SetTableString("genEventName",param_2,LUI_luaVM);
-    LUI_SetTableInt("controllerIndex",(longlong)param_1,LUI_luaVM);
-    LUI_SetTableInt("success",(ulonglong)param_3,LUI_luaVM);
-    if (!param_3) {
-      iVar6 = 0;
-      uVar4 = 0;
-      pCVar5 = s_clanFailureEntries;
+    LUI_SetTableString("genEventName",luiEvent,LUI_luaVM);
+    LUI_SetTableInt("controllerIndex",(longlong)controllerIndex,LUI_luaVM);
+    LUI_SetTableInt("success",(ulonglong)success,LUI_luaVM);
+    if (!success) {
+      iVar4 = 0;
+      uVar2 = 0;
+      pCVar3 = s_clanFailureEntries;
       do {
-        if (pCVar5->error == param_4) {
-          iVar6 = s_clanFailureEntries[(int)uVar4].luiError;
+        if (pCVar3->error == errorCode) {
+          iVar4 = s_clanFailureEntries[(int)uVar2].luiError;
           break;
         }
-        uVar4 = uVar4 + 1;
-        pCVar5 = pCVar5 + 1;
-      } while (uVar4 < 0xe);
-      LUI_SetTableInt("error",(longlong)iVar6,LUI_luaVM);
+        uVar2 = uVar2 + 1;
+        pCVar3 = pCVar3 + 1;
+      } while (uVar2 < 0xe);
+      LUI_SetTableInt("error",(longlong)iVar4,LUI_luaVM);
     }
     LUI_EndTable(LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
@@ -517,30 +517,30 @@ OnlineClan_SendLuaClanGenericNotification(int param_1,char *param_2,bool param_3
 
 // 140BCBC10  SetHappyHourChallenge  (online/online_clan.cpp:192)
 
-void __cdecl SetHappyHourChallenge(int param_1)
+void __cdecl SetHappyHourChallenge(int controllerIndex)
 
 {
   OnlineClan *pOVar1;
   uint uVar2;
   ActiveClanData *pAVar3;
   OnlineChallengesManager *this;
-  char *pcVar4;
-  XUID XVar5;
+  char *eventParams;
+  XUID XVar4;
   undefined1 local_res10 [8];
   
-  pAVar3 = GetActiveClanData(param_1);
+  pAVar3 = GetActiveClanData(controllerIndex);
   if ((pAVar3->happyHour).isSetup != false) {
     this = OnlineChallengesManager::GetInstance();
     uVar2 = LiveStorage_GetUTC();
-    pcVar4 = va("%d");
-    XVar5 = Live_GetXuid((int)local_res10);
+    eventParams = va("%d");
+    XVar4 = Live_GetXuid((int)local_res10);
                     /* WARNING: Load size is inaccurate */
     OnlineChallengesManager::RecordEventForPlayer
-              (this,param_1,(XUID)*XVar5.m_id,"happy_hour",pcVar4,(ulonglong)uVar2);
+              (this,controllerIndex,(XUID)*XVar4.m_id,"happy_hour",eventParams,(ulonglong)uVar2);
     pOVar1 = pAVar3->clan;
     OnlineClan_SendLuaClanNotification
-              (param_1,true,pOVar1->m_id,pOVar1->m_name,pOVar1->m_clanTag,"clans_happy_hour_updated"
-               ,0);
+              (controllerIndex,true,pOVar1->m_id,pOVar1->m_name,pOVar1->m_clanTag,
+               "clans_happy_hour_updated",0);
   }
   return;
 }
@@ -549,21 +549,22 @@ void __cdecl SetHappyHourChallenge(int param_1)
 // 140BC3080  ClanDataNotification_HappyHour  (online/online_clan.cpp:214)
 
 void __cdecl
-ClanDataNotification_HappyHour(ActiveClanData *param_1,XUID param_2,void *param_3,uint param_4)
+ClanDataNotification_HappyHour
+          (ActiveClanData *activeData,XUID fromXUID,void *message,uint messageSize)
 
 {
   OnlineClanRole OVar1;
   
-  if (param_4 != 8) {
+  if (messageSize != 8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_clan.cpp",0xd7,
                        ASSERT_TYPE_ASSERT,"(messageSize == sizeof( OnlineClanHappyHour ))",
                        "%s\n\tmessagesize %u is not equal to happy hour size %zu");
   }
-  OVar1 = OnlineClan::GetMemberRole(param_1->clan,param_2);
+  OVar1 = OnlineClan::GetMemberRole(activeData->clan,fromXUID);
   if (OVar1 != MEMBER) {
-    param_1->happyHour = *(OnlineClanHappyHour *)param_3;
-    SetHappyHourChallenge(param_1->clan->m_controllerIndex);
+    activeData->happyHour = *(OnlineClanHappyHour *)message;
+    SetHappyHourChallenge(activeData->clan->m_controllerIndex);
   }
   return;
 }
@@ -573,43 +574,38 @@ ClanDataNotification_HappyHour(ActiveClanData *param_1,XUID param_2,void *param_
 
 bool __thiscall
 bdArray<bdClansFailedMembershipProposal>::get
-          (bdArray<bdClansFailedMembershipProposal> *this,uint param_1,
-          bdClansFailedMembershipProposal *param_2)
+          (bdArray<bdClansFailedMembershipProposal> *this,uint i,
+          bdClansFailedMembershipProposal *value)
 
 {
   bdClansFailedMembershipProposal *pbVar1;
   bool bVar2;
   
-  bVar2 = param_1 < this->m_size;
+  bVar2 = i < this->m_size;
   if (bVar2) {
     pbVar1 = this->m_data;
     bdReferencable::operator=
-              ((bdReferencable *)
-               (&param_2->field_0x8 + *(int *)(*(longlong *)&param_2->field_0x8 + 4)),
+              ((bdReferencable *)(&value->field_0x8 + *(int *)(*(longlong *)&value->field_0x8 + 4)),
                (bdReferencable *)
-               (&pbVar1[param_1].field_0x8 + *(int *)(*(longlong *)&pbVar1[param_1].field_0x8 + 4)))
-    ;
-    bdUserDetails::operator=
-              ((bdUserDetails *)&param_2->m_user,(bdUserDetails *)&pbVar1[param_1].m_user);
+               (&pbVar1[i].field_0x8 + *(int *)(*(longlong *)&pbVar1[i].field_0x8 + 4)));
+    bdUserDetails::operator=((bdUserDetails *)&value->m_user,(bdUserDetails *)&pbVar1[i].m_user);
     bdReferencable::operator=
               ((bdReferencable *)
-               (&(param_2->m_user).field_0x88 +
-               *(int *)(*(longlong *)&(param_2->m_user).field_0x88 + 4)),
-               (bdReferencable *)
-               (&pbVar1[param_1].m_user.field_0x88 +
-               *(int *)(*(longlong *)&pbVar1[param_1].m_user.field_0x88 + 4)));
+               (&(value->m_user).field_0x88 + *(int *)(*(longlong *)&(value->m_user).field_0x88 + 4)
+               ),(bdReferencable *)
+                 (&pbVar1[i].m_user.field_0x88 +
+                 *(int *)(*(longlong *)&pbVar1[i].m_user.field_0x88 + 4)));
     bdReferencable::operator=
               ((bdReferencable *)
-               (&(param_2->m_group).field_0x8 +
-               *(int *)(*(longlong *)&(param_2->m_group).field_0x8 + 4)),
-               (bdReferencable *)
-               (&pbVar1[param_1].m_group.field_0x8 +
-               *(int *)(*(longlong *)&pbVar1[param_1].m_group.field_0x8 + 4)));
-    (param_2->m_group).m_kind = pbVar1[param_1].m_group.m_kind;
-    (param_2->m_group).m_id = pbVar1[param_1].m_group.m_id;
-    (param_2->m_group).m_rootKind = pbVar1[param_1].m_group.m_rootKind;
-    (param_2->m_group).m_rootID = pbVar1[param_1].m_group.m_rootID;
-    param_2->m_reason = pbVar1[param_1].m_reason;
+               (&(value->m_group).field_0x8 + *(int *)(*(longlong *)&(value->m_group).field_0x8 + 4)
+               ),(bdReferencable *)
+                 (&pbVar1[i].m_group.field_0x8 +
+                 *(int *)(*(longlong *)&pbVar1[i].m_group.field_0x8 + 4)));
+    (value->m_group).m_kind = pbVar1[i].m_group.m_kind;
+    (value->m_group).m_id = pbVar1[i].m_group.m_id;
+    (value->m_group).m_rootKind = pbVar1[i].m_group.m_rootKind;
+    (value->m_group).m_rootID = pbVar1[i].m_group.m_rootID;
+    value->m_reason = pbVar1[i].m_reason;
   }
   return bVar2;
 }
@@ -619,8 +615,8 @@ bdArray<bdClansFailedMembershipProposal>::get
 
 bool __thiscall
 bdArray<bdClansGroupMembershipProposal>::get
-          (bdArray<bdClansGroupMembershipProposal> *this,uint param_1,
-          bdClansGroupMembershipProposal *param_2)
+          (bdArray<bdClansGroupMembershipProposal> *this,uint i,
+          bdClansGroupMembershipProposal *value)
 
 {
   bdClansGroupMembershipProposal *pbVar1;
@@ -629,60 +625,56 @@ bdArray<bdClansGroupMembershipProposal>::get
   longlong lVar4;
   bool bVar5;
   
-  bVar5 = param_1 < this->m_size;
+  bVar5 = i < this->m_size;
   if (bVar5) {
     pbVar1 = this->m_data;
     bdReferencable::operator=
-              ((bdReferencable *)
-               (&param_2->field_0x8 + *(int *)(*(longlong *)&param_2->field_0x8 + 4)),
+              ((bdReferencable *)(&value->field_0x8 + *(int *)(*(longlong *)&value->field_0x8 + 4)),
                (bdReferencable *)
-               (&pbVar1[param_1].field_0x8 + *(int *)(*(longlong *)&pbVar1[param_1].field_0x8 + 4)))
+               (&pbVar1[i].field_0x8 + *(int *)(*(longlong *)&pbVar1[i].field_0x8 + 4)));
+    bdUserDetails::operator=
+              ((bdUserDetails *)&value->m_proposingUser,(bdUserDetails *)&pbVar1[i].m_proposingUser)
     ;
+    bdReferencable::operator=
+              ((bdReferencable *)
+               (&(value->m_proposingUser).field_0x88 +
+               *(int *)(*(longlong *)&(value->m_proposingUser).field_0x88 + 4)),
+               (bdReferencable *)
+               (&pbVar1[i].m_proposingUser.field_0x88 +
+               *(int *)(*(longlong *)&pbVar1[i].m_proposingUser.field_0x88 + 4)));
     bdUserDetails::operator=
-              ((bdUserDetails *)&param_2->m_proposingUser,
-               (bdUserDetails *)&pbVar1[param_1].m_proposingUser);
+              ((bdUserDetails *)&value->m_targetUser,(bdUserDetails *)&pbVar1[i].m_targetUser);
     bdReferencable::operator=
               ((bdReferencable *)
-               (&(param_2->m_proposingUser).field_0x88 +
-               *(int *)(*(longlong *)&(param_2->m_proposingUser).field_0x88 + 4)),
+               (value->m_attachment +
+               (longlong)*(int *)(*(longlong *)&(value->m_targetUser).field_0x88 + 4) + -0x6c),
                (bdReferencable *)
-               (&pbVar1[param_1].m_proposingUser.field_0x88 +
-               *(int *)(*(longlong *)&pbVar1[param_1].m_proposingUser.field_0x88 + 4)));
-    bdUserDetails::operator=
-              ((bdUserDetails *)&param_2->m_targetUser,
-               (bdUserDetails *)&pbVar1[param_1].m_targetUser);
+               (pbVar1[i].m_attachment +
+               (longlong)*(int *)(*(longlong *)&pbVar1[i].m_targetUser.field_0x88 + 4) + -0x6c));
+    value->m_role = pbVar1[i].m_role;
     bdReferencable::operator=
               ((bdReferencable *)
-               (param_2->m_attachment +
-               (longlong)*(int *)(*(longlong *)&(param_2->m_targetUser).field_0x88 + 4) + -0x6c),
+               (value->m_attachment +
+               (longlong)*(int *)(*(longlong *)&(value->m_group).field_0x8 + 4) + -0x44),
                (bdReferencable *)
-               (pbVar1[param_1].m_attachment +
-               (longlong)*(int *)(*(longlong *)&pbVar1[param_1].m_targetUser.field_0x88 + 4) + -0x6c
-               ));
-    param_2->m_role = pbVar1[param_1].m_role;
-    bdReferencable::operator=
-              ((bdReferencable *)
-               (param_2->m_attachment +
-               (longlong)*(int *)(*(longlong *)&(param_2->m_group).field_0x8 + 4) + -0x44),
-               (bdReferencable *)
-               (pbVar1[param_1].m_attachment +
-               (longlong)*(int *)(*(longlong *)&pbVar1[param_1].m_group.field_0x8 + 4) + -0x44));
-    puVar2 = param_2->m_attachment;
-    lVar4 = (longlong)pbVar1 + ((ulonglong)param_1 * 0x5c0 - (longlong)param_2);
-    (param_2->m_group).m_kind = pbVar1[param_1].m_group.m_kind;
+               (pbVar1[i].m_attachment +
+               (longlong)*(int *)(*(longlong *)&pbVar1[i].m_group.field_0x8 + 4) + -0x44));
+    puVar2 = value->m_attachment;
+    lVar4 = (longlong)pbVar1 + ((ulonglong)i * 0x5c0 - (longlong)value);
+    (value->m_group).m_kind = pbVar1[i].m_group.m_kind;
     lVar3 = 0x200;
-    (param_2->m_group).m_id = pbVar1[param_1].m_group.m_id;
-    (param_2->m_group).m_rootKind = pbVar1[param_1].m_group.m_rootKind;
-    (param_2->m_group).m_rootID = pbVar1[param_1].m_group.m_rootID;
-    param_2->m_replacesGroupID = pbVar1[param_1].m_replacesGroupID;
-    param_2->m_attachmentSize = pbVar1[param_1].m_attachmentSize;
+    (value->m_group).m_id = pbVar1[i].m_group.m_id;
+    (value->m_group).m_rootKind = pbVar1[i].m_group.m_rootKind;
+    (value->m_group).m_rootID = pbVar1[i].m_group.m_rootID;
+    value->m_replacesGroupID = pbVar1[i].m_replacesGroupID;
+    value->m_attachmentSize = pbVar1[i].m_attachmentSize;
     do {
       *puVar2 = puVar2[lVar4];
       puVar2[1] = puVar2[lVar4 + 1];
       puVar2 = puVar2 + 2;
       lVar3 = lVar3 + -1;
     } while (lVar3 != 0);
-    param_2->m_updatedTimestamp = pbVar1[param_1].m_updatedTimestamp;
+    value->m_updatedTimestamp = pbVar1[i].m_updatedTimestamp;
   }
   return bVar5;
 }
@@ -692,8 +684,8 @@ bdArray<bdClansGroupMembershipProposal>::get
 
 bool __thiscall
 bdArray<bdClansRemovedMembershipProposal>::get
-          (bdArray<bdClansRemovedMembershipProposal> *this,uint param_1,
-          bdClansRemovedMembershipProposal *param_2)
+          (bdArray<bdClansRemovedMembershipProposal> *this,uint i,
+          bdClansRemovedMembershipProposal *value)
 
 {
   bdStructOptionalObject<bdStructUserDetails> *pbVar1;
@@ -701,42 +693,39 @@ bdArray<bdClansRemovedMembershipProposal>::get
   bdClansRemovedMembershipProposal *pbVar3;
   bool bVar4;
   
-  bVar4 = param_1 < this->m_size;
+  bVar4 = i < this->m_size;
   if (bVar4) {
     pbVar3 = this->m_data;
     bdReferencable::operator=
-              ((bdReferencable *)
-               (&param_2->field_0x8 + *(int *)(*(longlong *)&param_2->field_0x8 + 4)),
+              ((bdReferencable *)(&value->field_0x8 + *(int *)(*(longlong *)&value->field_0x8 + 4)),
                (bdReferencable *)
-               (&pbVar3[param_1].field_0x8 + *(int *)(*(longlong *)&pbVar3[param_1].field_0x8 + 4)))
-    ;
-    pbVar1 = &pbVar3[param_1].m_targetUser;
-    pbVar2 = &param_2->m_targetUser;
+               (&pbVar3[i].field_0x8 + *(int *)(*(longlong *)&pbVar3[i].field_0x8 + 4)));
+    pbVar1 = &pbVar3[i].m_targetUser;
+    pbVar2 = &value->m_targetUser;
     if (pbVar2 != pbVar1) {
       pbVar2->m_hasValue = pbVar1->m_hasValue;
       bdUserDetails::operator=
-                ((bdUserDetails *)&(param_2->m_targetUser).m_value,
-                 (bdUserDetails *)&pbVar3[param_1].m_targetUser.m_value);
+                ((bdUserDetails *)&(value->m_targetUser).m_value,
+                 (bdUserDetails *)&pbVar3[i].m_targetUser.m_value);
       bdReferencable::operator=
                 ((bdReferencable *)
                  (&(pbVar2->m_value).field_0x88 +
-                 *(int *)(*(longlong *)&(param_2->m_targetUser).m_value.field_0x88 + 4)),
+                 *(int *)(*(longlong *)&(value->m_targetUser).m_value.field_0x88 + 4)),
                  (bdReferencable *)
                  (&(pbVar1->m_value).field_0x88 +
-                 *(int *)(*(longlong *)&pbVar3[param_1].m_targetUser.m_value.field_0x88 + 4)));
+                 *(int *)(*(longlong *)&pbVar3[i].m_targetUser.m_value.field_0x88 + 4)));
     }
     bdReferencable::operator=
               ((bdReferencable *)
-               (&(param_2->m_group).field_0x8 +
-               *(int *)(*(longlong *)&(param_2->m_group).field_0x8 + 4)),
-               (bdReferencable *)
-               (&pbVar3[param_1].m_group.field_0x8 +
-               *(int *)(*(longlong *)&pbVar3[param_1].m_group.field_0x8 + 4)));
-    (param_2->m_group).m_kind = pbVar3[param_1].m_group.m_kind;
-    (param_2->m_group).m_id = pbVar3[param_1].m_group.m_id;
-    (param_2->m_group).m_rootKind = pbVar3[param_1].m_group.m_rootKind;
-    (param_2->m_group).m_rootID = pbVar3[param_1].m_group.m_rootID;
-    param_2->m_cooldown = pbVar3[param_1].m_cooldown;
+               (&(value->m_group).field_0x8 + *(int *)(*(longlong *)&(value->m_group).field_0x8 + 4)
+               ),(bdReferencable *)
+                 (&pbVar3[i].m_group.field_0x8 +
+                 *(int *)(*(longlong *)&pbVar3[i].m_group.field_0x8 + 4)));
+    (value->m_group).m_kind = pbVar3[i].m_group.m_kind;
+    (value->m_group).m_id = pbVar3[i].m_group.m_id;
+    (value->m_group).m_rootKind = pbVar3[i].m_group.m_rootKind;
+    (value->m_group).m_rootID = pbVar3[i].m_group.m_rootID;
+    value->m_cooldown = pbVar3[i].m_cooldown;
   }
   return bVar4;
 }
@@ -746,47 +735,47 @@ bdArray<bdClansRemovedMembershipProposal>::get
 
 void __cdecl
 OnlineClan_ReceiveClanDataNotification
-          (ulong64 param_1,int param_2,XUID param_3,void *param_4,uint param_5)
+          (ulong64 clanId,int clanDataType,XUID fromXUID,void *message,uint messageSize)
 
 {
   bool bVar1;
   ActiveClanData *pAVar2;
   ClanDataNotificationDirectory *pCVar3;
-  int iVar4;
-  longlong lVar5;
+  int controllerIndex;
+  longlong lVar4;
   
-  iVar4 = 0;
+  controllerIndex = 0;
   do {
-    bVar1 = CL_Mgr_IsControllerActive(iVar4);
-    if (((bVar1) && (bVar1 = Live_IsConnectedToDemonware(iVar4), bVar1)) &&
-       (bVar1 = Live_XUIDIsLocalPlayer(param_3), !bVar1)) {
-      pAVar2 = GetActiveClanData(iVar4);
+    bVar1 = CL_Mgr_IsControllerActive(controllerIndex);
+    if (((bVar1) && (bVar1 = Live_IsConnectedToDemonware(controllerIndex), bVar1)) &&
+       (bVar1 = Live_XUIDIsLocalPlayer(fromXUID), !bVar1)) {
+      pAVar2 = GetActiveClanData(controllerIndex);
       if (pAVar2->clan == (OnlineClan *)0x0) {
         Com_PrintError(0xe,
                        "[Clan] %s: {%i} received message type %i from clan data channel %zu, but we have no active clan!\n"
                       );
         return;
       }
-      if (pAVar2->clan->m_id != param_1) {
+      if (pAVar2->clan->m_id != clanId) {
         Com_PrintError(0xe,
                        "[Clan] %s: {%i} received message type %i from clan data channel %zu, but we are in clan %zu!\n"
                       );
         return;
       }
-      lVar5 = 0;
+      lVar4 = 0;
       pCVar3 = s_clanDataNotificationDirectory;
       do {
-        if (param_2 == pCVar3->notificationType) {
-          (*s_clanDataNotificationDirectory[lVar5].notification)
-                    (pAVar2,(XUID)param_3.m_id,param_4,param_5);
+        if (clanDataType == pCVar3->notificationType) {
+          (*s_clanDataNotificationDirectory[lVar4].notification)
+                    (pAVar2,(XUID)fromXUID.m_id,message,messageSize);
           break;
         }
-        lVar5 = lVar5 + 1;
+        lVar4 = lVar4 + 1;
         pCVar3 = pCVar3 + 1;
       } while ((longlong)pCVar3 < 0x14786a070);
     }
-    iVar4 = iVar4 + 1;
-    if (7 < iVar4) {
+    controllerIndex = controllerIndex + 1;
+    if (7 < controllerIndex) {
       return;
     }
   } while( true );
@@ -797,10 +786,10 @@ OnlineClan_ReceiveClanDataNotification
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl SendClanNotificationComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl SendClanNotificationComplete(GenericTask *task,eTaskManagerTaskState state)
 
 {
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (state == TASKSTATE_SUCCESS) {
     Com_Printf(0xe,"[Clan] %s: Successfully sent clan data type %i for clan %zu (controller %i)\n");
     return;
   }
@@ -813,7 +802,9 @@ void __cdecl SendClanNotificationComplete(GenericTask *param_1,eTaskManagerTaskS
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl SendClanNotificationForActiveClan(int param_1,int param_2,void *param_3,uint param_4)
+void __cdecl
+SendClanNotificationForActiveClan
+          (int controllerIndex,int clanDataType,void *message,uint messageSize)
 
 {
   longlong *plVar1;
@@ -836,7 +827,7 @@ void __cdecl SendClanNotificationForActiveClan(int param_1,int param_2,void *par
   uint local_2c;
   
   local_90 = 0xfffffffffffffffe;
-  pAVar6 = GetActiveClanData(param_1);
+  pAVar6 = GetActiveClanData(controllerIndex);
   if (pAVar6->clan == (OnlineClan *)0x0) {
     Com_PrintError(0xe,"[Clan] %s: no active clan\n");
     return;
@@ -854,10 +845,10 @@ void __cdecl SendClanNotificationForActiveClan(int param_1,int param_2,void *par
   local_88.m_localTaskId = 0;
   local_88.m_task = (GenericTask *)0x0;
   this = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetMessaging(this,param_1);
+  this_00 = DWServicesAccess::GetMessaging(this,controllerIndex);
   bVar7 = DWMessaging::sendToChannel
-                    (this_00,(char *)&local_98,0x143de7c20,(void *)pAVar6->clan->m_id,(uint)param_3,
-                     param_4);
+                    (this_00,(char *)&local_98,0x143de7c20,(void *)pAVar6->clan->m_id,(uint)message,
+                     messageSize);
   if (bVar7.m_ptr != (bdRemoteTask *)(local_68 + 0x20)) {
     if ((bdRemoteTask *)local_68._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
@@ -889,8 +880,8 @@ void __cdecl SendClanNotificationForActiveClan(int param_1,int param_2,void *par
   }
   local_68._8_8_ = pAVar6->clan;
   local_40 = SendClanNotificationComplete;
-  local_68._4_4_ = param_2;
-  local_68._0_4_ = param_1;
+  local_68._4_4_ = clanDataType;
+  local_68._0_4_ = controllerIndex;
   if ((bdRemoteTask *)local_68._32_8_ != (bdRemoteTask *)0x0) {
     this_01 = TaskManager::GetInstance();
     bVar5 = TaskManager::CreateTask(this_01,(TaskCreateRequest *)local_68,&local_88);
@@ -934,27 +925,27 @@ LAB_140bcb318:
 
 // 140BC3150  Core_strcpy<31>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<31>(char (*param_1) [31],char *param_2)
+void __cdecl Core_strcpy<31>(char (*dest) [31],char *src)
 
 {
-  Core_strcpy(*param_1,0x1f,param_2);
+  Core_strcpy(*dest,0x1f,src);
   return;
 }
 
 
 // 140BC97D0  OnlineClan_GetActiveClan  (online/online_clan.cpp:324)
 
-bool __cdecl OnlineClan_GetActiveClan(int param_1,OnlineClan **param_2)
+bool __cdecl OnlineClan_GetActiveClan(int controllerIndex,OnlineClan **clanOut)
 
 {
   bool bVar1;
   ActiveClanData *pAVar2;
   
-  bVar1 = CL_Mgr_IsControllerActive(param_1);
+  bVar1 = CL_Mgr_IsControllerActive(controllerIndex);
   if (bVar1) {
-    pAVar2 = GetActiveClanData(param_1);
+    pAVar2 = GetActiveClanData(controllerIndex);
     if (pAVar2->clan != (OnlineClan *)0x0) {
-      *param_2 = pAVar2->clan;
+      *clanOut = pAVar2->clan;
       return true;
     }
   }
@@ -967,12 +958,12 @@ bool __cdecl OnlineClan_GetActiveClan(int param_1,OnlineClan **param_2)
 
 // 140BC3160  Core_strcpy_truncate<64>  (<external>/workspace/iw8/shared/codware/core/core_string.h:332)
 
-bool __cdecl Core_strcpy_truncate<64>(char (*param_1) [64],char *param_2)
+bool __cdecl Core_strcpy_truncate<64>(char (*dest) [64],char *src)
 
 {
   bool bVar1;
   
-  bVar1 = Core_strcpy_truncate(*param_1,0x40,param_2);
+  bVar1 = Core_strcpy_truncate(*dest,0x40,src);
   return bVar1;
 }
 
@@ -984,25 +975,25 @@ bool __cdecl Core_strcpy_truncate<64>(char (*param_1) [64],char *param_2)
 OnlineClanRole __thiscall OnlineClan::GetLocalControllerRole(OnlineClan *this)
 
 {
-  int iVar1;
-  bool bVar2;
-  OnlineClanRole OVar3;
-  LocalClientNum_t LVar4;
+  int controllerIndex;
+  bool bVar1;
+  OnlineClanRole OVar2;
+  LocalClientNum_t LVar3;
   XUID local_res8;
   
-  iVar1 = this->m_controllerIndex;
-  if (iVar1 != -1) {
-    bVar2 = CL_Mgr_IsControllerActive(iVar1);
-    if (!bVar2) {
+  controllerIndex = this->m_controllerIndex;
+  if (controllerIndex != -1) {
+    bVar1 = CL_Mgr_IsControllerActive(controllerIndex);
+    if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_clan.cpp",0x7a,
                          ASSERT_TYPE_ASSERT,"(CL_Mgr_IsControllerActive( controllerIndex ))","%s");
     }
-    LVar4 = CL_Mgr_GetClientFromController(iVar1);
-    if (s_activeClanData[(int)LVar4].clan == this) {
+    LVar3 = CL_Mgr_GetClientFromController(controllerIndex);
+    if (s_activeClanData[(int)LVar3].clan == this) {
       Live_GetXuid((int)&local_res8);
-      OVar3 = GetMemberRole(this,local_res8);
-      return OVar3;
+      OVar2 = GetMemberRole(this,local_res8);
+      return OVar2;
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -1060,14 +1051,13 @@ void __thiscall OnlineClan::ActivationFailed(OnlineClan *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl
-OnlineClan::JoinClanDataChannelCallback(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnlineClan::JoinClanDataChannelCallback(GenericTask *task,eTaskManagerTaskState state)
 
 {
   OnlineClan *this;
   
-  this = param_1->m_appData;
-  if (param_2 == TASKSTATE_SUCCESS) {
+  this = task->m_appData;
+  if (state == TASKSTATE_SUCCESS) {
     Com_Printf(0xe,"[Clan] %s: Successfully joined the clan data message chnanel for %zu\n");
     this->m_state = ACTIVATED;
     Com_Printf(0xe,"[Clan] %s: activation of clan id %zu succeeded\n");
@@ -1076,8 +1066,8 @@ OnlineClan::JoinClanDataChannelCallback(GenericTask *param_1,eTaskManagerTaskSta
                "clans_activated_clan",0);
     return;
   }
-  bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-  bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+  bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
+  bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
   Com_PrintError(0xe,
                  "[Clan] %s: failed to join the clan data message channel transid: %zu, error code: %i\n"
                 );
@@ -1206,15 +1196,15 @@ LAB_140bc8d67:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnlineClan::GetHappyHourCallback(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnlineClan::GetHappyHourCallback(GenericTask *task,eTaskManagerTaskState state)
 
 {
   OnlineClan *this;
   bdLobbyErrorCode bVar1;
   
-  this = param_1->m_appData;
-  if (param_2 != TASKSTATE_SUCCESS) {
-    bVar1 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+  this = task->m_appData;
+  if (state != TASKSTATE_SUCCESS) {
+    bVar1 = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
     if (bVar1 != BD_CLANS_GROUP_FILE_DOES_NOT_EXIST) {
       Com_PrintError(0xe,"[Clan] %s: unable to fetch clan happy hour for clan %zu (controller %i)\n"
                     );
@@ -1350,8 +1340,8 @@ LAB_140bc73e6:
 
 void __thiscall
 bdArray<bdClansGroupMembershipInfo>::copyConstructArrayArray
-          (bdArray<bdClansGroupMembershipInfo> *this,bdClansGroupMembershipInfo *param_1,
-          bdClansGroupMembershipInfo *param_2,uint param_3)
+          (bdArray<bdClansGroupMembershipInfo> *this,bdClansGroupMembershipInfo *dest,
+          bdClansGroupMembershipInfo *src,uint n)
 
 {
   bdStructBufferSerializable *pbVar1;
@@ -1360,10 +1350,10 @@ bdArray<bdClansGroupMembershipInfo>::copyConstructArrayArray
   ulonglong uVar4;
   longlong lVar5;
   
-  if (param_3 != 0) {
-    plVar3 = (longlong *)&(param_1->m_group).field_0x8;
-    lVar5 = (longlong)param_2 - (longlong)param_1;
-    uVar4 = (ulonglong)param_3;
+  if (n != 0) {
+    plVar3 = (longlong *)&(dest->m_group).field_0x8;
+    lVar5 = (longlong)src - (longlong)dest;
+    uVar4 = (ulonglong)n;
     do {
       pbVar1 = (bdStructBufferSerializable *)(plVar3 + -4);
       if (pbVar1 != (bdStructBufferSerializable *)0x0) {
@@ -1385,7 +1375,7 @@ bdArray<bdClansGroupMembershipInfo>::copyConstructArrayArray
         pbVar2 = (bdStructBufferSerializable *)(lVar5 + -8 + (longlong)plVar3);
         bdReferencable::bdReferencable
                   ((bdReferencable *)
-                   (lVar5 + (longlong)plVar3 + (longlong)param_1 + (0x28 - (longlong)param_2)),
+                   (lVar5 + (longlong)plVar3 + (longlong)dest + (0x28 - (longlong)src)),
                    (bdReferencable *)
                    (&pbVar2->field_0x8 + *(int *)(*(longlong *)(lVar5 + (longlong)plVar3) + 4)));
         bdStructBufferSerializable::bdStructBufferSerializable(pbVar1,pbVar2);
@@ -1411,13 +1401,13 @@ bdArray<bdClansGroupMembershipInfo>::copyConstructArrayArray
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnlineClan::SetDWActiveClanCallback(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnlineClan::SetDWActiveClanCallback(GenericTask *task,eTaskManagerTaskState state)
 
 {
   OnlineClan *this;
   
-  this = param_1->m_appData;
-  if (param_2 != TASKSTATE_SUCCESS) {
+  this = task->m_appData;
+  if (state != TASKSTATE_SUCCESS) {
     Com_PrintError(0xe,"[Clan] %s: unable to fetch clan invites for channel %zu (controller %i)\n");
     ActivationFailed(this);
     return;
@@ -1553,8 +1543,7 @@ LAB_140bcb5ea:
 
 void __thiscall
 bdArray<bdClansGroupMembershipInfo>::destruct
-          (bdArray<bdClansGroupMembershipInfo> *this,bdClansGroupMembershipInfo *param_1,
-          uint param_2)
+          (bdArray<bdClansGroupMembershipInfo> *this,bdClansGroupMembershipInfo *src,uint n)
 
 {
   longlong lVar1;
@@ -1562,14 +1551,14 @@ bdArray<bdClansGroupMembershipInfo>::destruct
   ulonglong uVar3;
   longlong lVar4;
   
-  if (param_2 != 0) {
+  if (n != 0) {
     lVar2 = 0;
-    uVar3 = (ulonglong)param_2;
+    uVar3 = (ulonglong)n;
     lVar4 = lVar2;
     do {
-      lVar1 = (longlong)*(int *)(*(longlong *)(&param_1->field_0x8 + lVar2) + 4);
-      (*(code *)**(undefined8 **)(&param_1->field_0x8 + lVar1 + lVar2))
-                (&param_1->field_0x8 + lVar1 + lVar4,0);
+      lVar1 = (longlong)*(int *)(*(longlong *)(&src->field_0x8 + lVar2) + 4);
+      (*(code *)**(undefined8 **)(&src->field_0x8 + lVar1 + lVar2))
+                (&src->field_0x8 + lVar1 + lVar4,0);
       lVar4 = lVar4 + 0x70;
       lVar2 = lVar2 + 0x70;
       uVar3 = uVar3 - 1;
@@ -1583,17 +1572,18 @@ bdArray<bdClansGroupMembershipInfo>::destruct
 
 void __cdecl
 OnlineClan::JoinClanChatCallback
-          (int param_1,OnlineChatId *param_2,OnlineChatType *param_3,bool param_4,int param_5)
+          (int controllerIndex,OnlineChatId *chatId,OnlineChatType *chatType,bool success,
+          int errorCode)
 
 {
   OnlineClan *this;
   ActiveClanData *pAVar1;
   
-  pAVar1 = GetActiveClanData(param_1);
-  if ((param_4) && (pAVar1->clan != (OnlineClan *)0x0)) {
+  pAVar1 = GetActiveClanData(controllerIndex);
+  if ((success) && (pAVar1->clan != (OnlineClan *)0x0)) {
     Com_Printf(0xe,"[Clan] %s: successfully joined chat for clan %zu\n");
     this = pAVar1->clan;
-    (pAVar1->chatId).m_id = param_2->m_id;
+    (pAVar1->chatId).m_id = chatId->m_id;
     SetDWActiveClan(this);
     return;
   }
@@ -1691,8 +1681,7 @@ void __thiscall OnlineClan::LeaveClanChat(OnlineClan *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl
-OnlineClan::FetchClanInvitesCallback(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnlineClan::FetchClanInvitesCallback(GenericTask *task,eTaskManagerTaskState state)
 
 {
   OnlineClan *this;
@@ -1703,13 +1692,13 @@ OnlineClan::FetchClanInvitesCallback(GenericTask *param_1,eTaskManagerTaskState 
   bdArray<bdClansGroupMembershipProposal> *pbVar5;
   ulonglong uVar6;
   bdUserAccountID *this_00;
-  XUID XVar7;
+  XUID xuid;
   bdUserDetails *this_01;
-  char *pcVar8;
-  ulonglong uVar9;
-  longlong *plVar10;
-  uint uVar11;
-  ulonglong uVar13;
+  char *src;
+  ulonglong uVar7;
+  longlong *plVar8;
+  uint uVar9;
+  ulonglong uVar11;
   undefined1 auStack_6e8 [32];
   ulong64 local_6c8;
   int local_6c0;
@@ -1736,102 +1725,102 @@ OnlineClan::FetchClanInvitesCallback(GenericTask *param_1,eTaskManagerTaskState 
   ulong64 local_50;
   bdReferencable local_48;
   ulonglong local_38;
-  ulonglong uVar12;
+  ulonglong uVar10;
   
   local_6a0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_6e8;
-  this = param_1->m_appData;
-  if (param_2 == TASKSTATE_SUCCESS) {
+  this = task->m_appData;
+  if (state == TASKSTATE_SUCCESS) {
     if (this->m_state == IDLE) {
-      local_6c8 = CONCAT44(local_6c8._4_4_,param_1->m_controllerIndex);
+      local_6c8 = CONCAT44(local_6c8._4_4_,task->m_controllerIndex);
       Com_PrintError(0xe,
                      "[Clan] %s: fetch clan invites completed for channel %zu (controller %i) but clan is IDLE, perhaps user signed out?\n"
                     );
     }
     else {
-      pAVar4 = GetActiveClanData(param_1->m_controllerIndex);
+      pAVar4 = GetActiveClanData(task->m_controllerIndex);
       local_6a8 = pAVar4;
       pbVar5 = bdClansGetMembershipProposalsByGroupResponse::getProposals
                          (&this->m_getMembershipProposalsByGroupResponse,&local_6b8);
-      uVar11 = 100;
+      uVar9 = 100;
       if ((int)pbVar5->m_size < 100) {
-        uVar11 = pbVar5->m_size;
+        uVar9 = pbVar5->m_size;
       }
-      pAVar4->numClanInvites = uVar11;
+      pAVar4->numClanInvites = uVar9;
       bdArray<bdClansGroupMembershipProposal>::~bdArray<bdClansGroupMembershipProposal>(&local_6b8);
-      local_6c0 = param_1->m_controllerIndex;
+      local_6c0 = task->m_controllerIndex;
       local_6c8 = this->m_id;
       Com_Printf(0xe,"[Clan] %s: Successfully fetched %i invites for clan %zu (controller %i)\n");
-      uVar12 = 0;
+      uVar10 = 0;
       if (pAVar4->numClanInvites != 0) {
         do {
-          uVar9 = 0;
+          uVar7 = 0;
           bdClansGroupMembershipProposal::bdClansGroupMembershipProposal
                     ((bdClansGroupMembershipProposal *)(local_608 + 0x10));
           pbVar5 = bdClansGetMembershipProposalsByGroupResponse::getProposals
                              (&this->m_getMembershipProposalsByGroupResponse,&local_6b8);
-          if ((uint)uVar12 < pbVar5->m_size) {
+          if ((uint)uVar10 < pbVar5->m_size) {
             pbVar1 = pbVar5->m_data;
             bdReferencable::operator=
                       ((bdReferencable *)(local_5f0 + *(int *)(local_5f0._0_8_ + 4)),
                        (bdReferencable *)
-                       (&pbVar1[uVar12].field_0x8 +
-                       *(int *)(*(longlong *)&pbVar1[uVar12].field_0x8 + 4)));
+                       (&pbVar1[uVar10].field_0x8 +
+                       *(int *)(*(longlong *)&pbVar1[uVar10].field_0x8 + 4)));
             bdUserDetails::operator=
                       ((bdUserDetails *)(local_5f0 + 8),
-                       (bdUserDetails *)&pbVar1[uVar12].m_proposingUser);
+                       (bdUserDetails *)&pbVar1[uVar10].m_proposingUser);
             bdReferencable::operator=
                       ((bdReferencable *)(local_558 + (longlong)*(int *)(local_568._8_8_ + 4) + -8),
                        (bdReferencable *)
-                       (&pbVar1[uVar12].m_proposingUser.field_0x88 +
-                       *(int *)(*(longlong *)&pbVar1[uVar12].m_proposingUser.field_0x88 + 4)));
+                       (&pbVar1[uVar10].m_proposingUser.field_0x88 +
+                       *(int *)(*(longlong *)&pbVar1[uVar10].m_proposingUser.field_0x88 + 4)));
             bdUserDetails::operator=
                       ((bdUserDetails *)(local_558 + 0x10),
-                       (bdUserDetails *)&pbVar1[uVar12].m_targetUser);
+                       (bdUserDetails *)&pbVar1[uVar10].m_targetUser);
             bdReferencable::operator=
                       ((bdReferencable *)(local_4c8 + (longlong)*(int *)(local_4c8._8_8_ + 4) + 8),
                        (bdReferencable *)
-                       (pbVar1[uVar12].m_attachment +
-                       (longlong)*(int *)(*(longlong *)&pbVar1[uVar12].m_targetUser.field_0x88 + 4)
+                       (pbVar1[uVar10].m_attachment +
+                       (longlong)*(int *)(*(longlong *)&pbVar1[uVar10].m_targetUser.field_0x88 + 4)
                        + -0x6c));
-            local_4b8._16_2_ = pbVar1[uVar12].m_role;
+            local_4b8._16_2_ = pbVar1[uVar10].m_role;
             bdReferencable::operator=
                       ((bdReferencable *)(local_498 + *(int *)(local_498._0_8_ + 4)),
                        (bdReferencable *)
-                       (pbVar1[uVar12].m_attachment +
-                       (longlong)*(int *)(*(longlong *)&pbVar1[uVar12].m_group.field_0x8 + 4) +
+                       (pbVar1[uVar10].m_attachment +
+                       (longlong)*(int *)(*(longlong *)&pbVar1[uVar10].m_group.field_0x8 + 4) +
                        -0x44));
-            local_498._8_2_ = pbVar1[uVar12].m_group.m_kind;
-            local_488 = pbVar1[uVar12].m_group.m_id;
-            local_480 = pbVar1[uVar12].m_group.m_rootKind;
-            local_478 = pbVar1[uVar12].m_group.m_rootID;
-            local_460 = pbVar1[uVar12].m_replacesGroupID;
-            local_458 = pbVar1[uVar12].m_attachmentSize;
-            lVar2 = uVar12 * 0x5c0 - (longlong)local_454;
-            uVar6 = uVar9;
+            local_498._8_2_ = pbVar1[uVar10].m_group.m_kind;
+            local_488 = pbVar1[uVar10].m_group.m_id;
+            local_480 = pbVar1[uVar10].m_group.m_rootKind;
+            local_478 = pbVar1[uVar10].m_group.m_rootID;
+            local_460 = pbVar1[uVar10].m_replacesGroupID;
+            local_458 = pbVar1[uVar10].m_attachmentSize;
+            lVar2 = uVar10 * 0x5c0 - (longlong)local_454;
+            uVar6 = uVar7;
             do {
               local_454[uVar6] = local_454[(longlong)pbVar1 + uVar6 + lVar2 + 0x1a4];
               local_454[uVar6 + 1] = local_454[(longlong)pbVar1 + uVar6 + lVar2 + 0x1a5];
               uVar6 = uVar6 + 2;
             } while (uVar6 < 0x400);
-            local_50 = pbVar1[uVar12].m_updatedTimestamp;
+            local_50 = pbVar1[uVar10].m_updatedTimestamp;
             pAVar4 = local_6a8;
           }
           pbVar1 = local_6b8.m_data;
           if (local_6b8.m_size != 0) {
-            plVar10 = (longlong *)&(local_6b8.m_data)->field_0x8;
-            uVar13 = (ulonglong)local_6b8.m_size;
-            uVar6 = uVar9;
+            plVar8 = (longlong *)&(local_6b8.m_data)->field_0x8;
+            uVar11 = (ulonglong)local_6b8.m_size;
+            uVar6 = uVar7;
             do {
               (*(code *)**(undefined8 **)
-                          (&pbVar1->field_0x8 + uVar9 + (longlong)*(int *)(*plVar10 + 4)))
-                        (&pbVar1->field_0x8 + (longlong)*(int *)(*plVar10 + 4) + uVar6,0);
+                          (&pbVar1->field_0x8 + uVar7 + (longlong)*(int *)(*plVar8 + 4)))
+                        (&pbVar1->field_0x8 + (longlong)*(int *)(*plVar8 + 4) + uVar6,0);
               uVar6 = uVar6 + 0x5c0;
-              uVar9 = uVar9 + 0x5c0;
-              plVar10 = plVar10 + 0xb8;
-              uVar13 = uVar13 - 1;
+              uVar7 = uVar7 + 0x5c0;
+              plVar8 = plVar8 + 0xb8;
+              uVar11 = uVar11 - 1;
               pAVar4 = local_6a8;
-            } while (uVar13 != 0);
+            } while (uVar11 != 0);
           }
           bdMemory::deallocate(local_6b8.m_data);
           local_6b8.m_capacity = 0;
@@ -1841,18 +1830,18 @@ OnlineClan::FetchClanInvitesCallback(GenericTask *param_1,eTaskManagerTaskState 
                               ((bdClansGroupMembershipProposal *)(local_608 + 0x10),
                                (bdUserAccountID *)local_688);
           bdUserAccountID::getUserID(this_00);
-          XVar7 = XUID::FromUniversalId((ulong64)local_698);
-          XUID::operator=(&pAVar4->clanInvites[uVar12].xuid,(XUID *)XVar7.m_id);
+          xuid = XUID::FromUniversalId((ulong64)local_698);
+          XUID::operator=(&pAVar4->clanInvites[uVar10].xuid,(XUID *)xuid.m_id);
           bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_688 + 0x38));
           bdReferencable::~bdReferencable((bdReferencable *)(local_688 + 0x38));
           OVar3 = bdClansGroupMembershipProposal::getRole
                             ((bdClansGroupMembershipProposal *)(local_608 + 0x10));
-          pAVar4->clanInvites[uVar12].role = OVar3;
+          pAVar4->clanInvites[uVar10].role = OVar3;
           this_01 = bdClansGroupMembershipProposal::getTargetUserDetails
                               ((bdClansGroupMembershipProposal *)(local_608 + 0x10),
                                (bdUserDetails *)local_688);
-          pcVar8 = bdUserDetails::getUsername(this_01);
-          Core_strcpy(pAVar4->clanInvites[uVar12].name,0x24,pcVar8);
+          src = bdUserDetails::getUsername(this_01);
+          Core_strcpy(pAVar4->clanInvites[uVar10].name,0x24,src);
           bdUserDetails::~bdUserDetails((bdUserDetails *)local_608);
           bdReferencable::~bdReferencable((bdReferencable *)local_608);
           bdStructBufferSerializable::~bdStructBufferSerializable
@@ -1868,15 +1857,15 @@ OnlineClan::FetchClanInvitesCallback(GenericTask *param_1,eTaskManagerTaskState 
           bdStructBufferSerializable::~bdStructBufferSerializable
                     ((bdStructBufferSerializable *)(local_5f0 + 8));
           bdReferencable::~bdReferencable(&local_48);
-          uVar11 = (uint)uVar12 + 1;
-          uVar12 = (ulonglong)uVar11;
-        } while (uVar11 < pAVar4->numClanInvites);
+          uVar9 = (uint)uVar10 + 1;
+          uVar10 = (ulonglong)uVar9;
+        } while (uVar9 < pAVar4->numClanInvites);
       }
       JoinClanChat(this);
     }
   }
   else {
-    local_6c8 = CONCAT44(local_6c8._4_4_,param_1->m_controllerIndex);
+    local_6c8 = CONCAT44(local_6c8._4_4_,task->m_controllerIndex);
     Com_PrintError(0xe,"[Clan] %s: unable to fetch clan invites for channel %zu (controller %i)\n");
     ActivationFailed(this);
   }
@@ -2003,20 +1992,20 @@ LAB_140bc5a80:
 
 void __thiscall
 OnlineClan::AddPlayerNotification
-          (OnlineClan *this,XUID param_1,char *param_2,char *param_3,OnlineClanRole param_4,
-          bool param_5)
+          (OnlineClan *this,XUID xuid,char *name,char *nameWithHash,OnlineClanRole role,
+          bool isActiveClan)
 
 {
   bool bVar1;
   ActiveClanData *pAVar2;
   ActiveClanData *pAVar3;
   OnlinePresenceNotifications *this_00;
-  char *pcVar4;
-  OnlineClanMember *pOVar5;
+  char *fmt;
+  OnlineClanMember *dest;
   OnlineClanMember *local_res8;
   XUID local_res10;
   
-  local_res10.m_id = param_1.m_id;
+  local_res10.m_id = xuid.m_id;
   pAVar2 = GetActiveClanData(this->m_controllerIndex);
   if (pAVar2->numClanMembers < 0xfa) {
     bVar1 = IsUserInvited(this,local_res10);
@@ -2026,17 +2015,17 @@ OnlineClan::AddPlayerNotification
     if ((this->m_controllerIndex == -1) ||
        (pAVar3 = GetActiveClanData(this->m_controllerIndex), pAVar3->clan != this)) {
       XUID::ToString(&local_res10);
-      pcVar4 = "[Clan] %s: couldn\'t add member %s because this clan %zu isn\'t active\n";
+      fmt = "[Clan] %s: couldn\'t add member %s because this clan %zu isn\'t active\n";
     }
     else {
       bVar1 = GetMember(this,local_res10,&local_res8);
       if (!bVar1) {
-        pOVar5 = pAVar2->members + pAVar2->numClanMembers;
-        XUID::operator=(&pOVar5->xuid,&local_res10);
-        Core_strcpy(pOVar5->name,0x24,param_2);
-        Core_strcpy(pOVar5->nameWithHash,0x40,param_3);
-        pOVar5->role = param_4;
-        pOVar5->isActiveClan = param_5;
+        dest = pAVar2->members + pAVar2->numClanMembers;
+        XUID::operator=(&dest->xuid,&local_res10);
+        Core_strcpy(dest->name,0x24,name);
+        Core_strcpy(dest->nameWithHash,0x40,nameWithHash);
+        dest->role = role;
+        dest->isActiveClan = isActiveClan;
         pAVar2->numClanMembers = pAVar2->numClanMembers + 1;
         this->m_deactivatedNumMembers = pAVar2->numClanMembers;
         bVar1 = Live_XUIDIsLocalPlayer(local_res10);
@@ -2049,23 +2038,21 @@ OnlineClan::AddPlayerNotification
         return;
       }
       XUID::ToString(&local_res10);
-      pcVar4 = "[Clan] %s: couldn\'t add member %s because the member is already in this clan %zu\n"
-      ;
+      fmt = "[Clan] %s: couldn\'t add member %s because the member is already in this clan %zu\n";
     }
   }
   else {
     XUID::ToString(&local_res10);
-    pcVar4 = 
-    "[Clan] %s: couldn\'t add member %s because our member list is full for this clan %zu\n";
+    fmt = "[Clan] %s: couldn\'t add member %s because our member list is full for this clan %zu\n";
   }
-  Com_PrintError(0xe,pcVar4);
+  Com_PrintError(0xe,fmt);
   return;
 }
 
 
 // 140BCCE10  UpdatePlayerActiveClan  (online/online_clan.cpp:696)
 
-void __thiscall OnlineClan::UpdatePlayerActiveClan(OnlineClan *this,XUID param_1,bool param_2)
+void __thiscall OnlineClan::UpdatePlayerActiveClan(OnlineClan *this,XUID xuid,bool isActiveClan)
 
 {
   bool bVar1;
@@ -2074,7 +2061,7 @@ void __thiscall OnlineClan::UpdatePlayerActiveClan(OnlineClan *this,XUID param_1
   OnlineClanMember *local_res8;
   XUID local_res10;
   
-  local_res10.m_id = param_1.m_id;
+  local_res10.m_id = xuid.m_id;
   if ((this->m_controllerIndex != -1) &&
      (pAVar2 = GetActiveClanData(this->m_controllerIndex), pAVar2->clan == this)) {
     bVar1 = GetMember(this,local_res10,&local_res8);
@@ -2091,7 +2078,7 @@ void __thiscall OnlineClan::UpdatePlayerActiveClan(OnlineClan *this,XUID param_1
       do {
         bVar1 = XUID::operator==(&pAVar2->members[uVar3].xuid,&local_res10);
         if (bVar1) {
-          pAVar2->members[uVar3].isActiveClan = param_2;
+          pAVar2->members[uVar3].isActiveClan = isActiveClan;
           return;
         }
         uVar3 = uVar3 + 1;
@@ -2111,20 +2098,20 @@ void __thiscall OnlineClan::UpdatePlayerActiveClan(OnlineClan *this,XUID param_1
 
 void __thiscall
 OnlineClan::UpdatePlayerNotification
-          (OnlineClan *this,XUID param_1,char *param_2,char *param_3,OnlineClanRole param_4)
+          (OnlineClan *this,XUID xuid,char *name,char *nameWithHash,OnlineClanRole role)
 
 {
   int iVar1;
   bool bVar2;
   LocalClientNum_t LVar3;
   ActiveClanData *pAVar4;
-  OnlineClanMember *pOVar5;
-  char *pcVar6;
-  uint uVar7;
+  OnlineClanMember *dest;
+  char *luiEvent;
+  uint uVar5;
   XUID local_res10;
   
-  local_res10.m_id = param_1.m_id;
-  if (param_2 == (char *)0x0) {
+  local_res10.m_id = xuid.m_id;
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_clan.cpp",0x2d4,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
@@ -2142,23 +2129,23 @@ OnlineClan::UpdatePlayerNotification
     return;
   }
   pAVar4 = GetActiveClanData(this->m_controllerIndex);
-  uVar7 = 0;
+  uVar5 = 0;
   if (pAVar4->numClanMembers != 0) {
     do {
-      pOVar5 = pAVar4->members + uVar7;
-      bVar2 = XUID::operator==(&pOVar5->xuid,&local_res10);
+      dest = pAVar4->members + uVar5;
+      bVar2 = XUID::operator==(&dest->xuid,&local_res10);
       if (bVar2) {
-        Core_strcpy(pOVar5->name,0x24,param_2);
-        Core_strcpy(pOVar5->nameWithHash,0x40,param_3);
-        pOVar5->role = param_4;
-        if (param_4 != OWNER) break;
+        Core_strcpy(dest->name,0x24,name);
+        Core_strcpy(dest->nameWithHash,0x40,nameWithHash);
+        dest->role = role;
+        if (role != OWNER) break;
         XUID::operator=(&this->m_owner,&local_res10);
       }
-      else if ((param_4 == OWNER) && (pOVar5->role == OWNER)) {
-        pOVar5->role = OFFICER;
+      else if ((role == OWNER) && (dest->role == OWNER)) {
+        dest->role = OFFICER;
       }
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < pAVar4->numClanMembers);
+      uVar5 = uVar5 + 1;
+    } while (uVar5 < pAVar4->numClanMembers);
   }
   iVar1 = this->m_controllerIndex;
   if (iVar1 != -1) {
@@ -2187,22 +2174,22 @@ OnlineClan::UpdatePlayerNotification
   }
   bVar2 = Live_XUIDIsLocalPlayer(local_res10);
   if (bVar2) {
-    if (param_4 == OWNER) {
-      pcVar6 = "clans_promoted_to_owner";
+    if (role == OWNER) {
+      luiEvent = "clans_promoted_to_owner";
     }
-    else if (param_4 == OFFICER) {
-      pcVar6 = "clans_promoted_to_officer";
+    else if (role == OFFICER) {
+      luiEvent = "clans_promoted_to_officer";
     }
     else {
-      if (param_4 != MEMBER) {
+      if (role != MEMBER) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_clan.cpp",0x30b,
                            ASSERT_TYPE_ASSERT,"","invalid role");
       }
-      pcVar6 = "clans_demoted_to_member";
+      luiEvent = "clans_demoted_to_member";
     }
     OnlineClan_SendLuaClanNotification
-              (this->m_controllerIndex,true,this->m_id,this->m_name,this->m_clanTag,pcVar6,0);
+              (this->m_controllerIndex,true,this->m_id,this->m_name,this->m_clanTag,luiEvent,0);
   }
   return;
 }
@@ -2212,20 +2199,20 @@ OnlineClan::UpdatePlayerNotification
 
 void __thiscall
 OnlineClan::ClanUpdateNotification
-          (OnlineClan *this,char *param_1,char *param_2,int param_3,int param_4)
+          (OnlineClan *this,char *name,char *clanTag,int memberCount,int onlineMemberCount)
 
 {
-  Core_strcpy(this->m_name,0x1f,param_1);
-  Core_strcpy(this->m_clanTag,6,param_2);
-  this->m_deactivatedNumMembers = param_3;
-  this->m_deactivatedNumOnlineMembers = param_4;
+  Core_strcpy(this->m_name,0x1f,name);
+  Core_strcpy(this->m_clanTag,6,clanTag);
+  this->m_deactivatedNumMembers = memberCount;
+  this->m_deactivatedNumOnlineMembers = onlineMemberCount;
   return;
 }
 
 
 // 140BCA050  RemoveInviteNotification  (online/online_clan.cpp:798)
 
-void __thiscall OnlineClan::RemoveInviteNotification(OnlineClan *this,XUID param_1)
+void __thiscall OnlineClan::RemoveInviteNotification(OnlineClan *this,XUID xuid)
 
 {
   uint uVar1;
@@ -2235,7 +2222,7 @@ void __thiscall OnlineClan::RemoveInviteNotification(OnlineClan *this,XUID param
   uint uVar4;
   XUID local_res10;
   
-  local_res10.m_id = param_1.m_id;
+  local_res10.m_id = xuid.m_id;
   if ((this->m_controllerIndex != -1) &&
      (pAVar3 = GetActiveClanData(this->m_controllerIndex), pAVar3->clan == this)) {
     pAVar3 = GetActiveClanData(this->m_controllerIndex);
@@ -2271,13 +2258,13 @@ void __thiscall OnlineClan::RemoveInviteNotification(OnlineClan *this,XUID param
 
 // 140BCBD20  SortMember  (online/online_clan.cpp:828)
 
-int __cdecl SortMember(void *param_1,void *param_2)
+int __cdecl SortMember(void *c1,void *c2)
 
 {
-  if (*(ushort *)((longlong)param_1 + 0x70) < *(ushort *)((longlong)param_2 + 0x70)) {
+  if (*(ushort *)((longlong)c1 + 0x70) < *(ushort *)((longlong)c2 + 0x70)) {
     return 1;
   }
-  return -(uint)(*(ushort *)((longlong)param_2 + 0x70) < *(ushort *)((longlong)param_1 + 0x70));
+  return -(uint)(*(ushort *)((longlong)c2 + 0x70) < *(ushort *)((longlong)c1 + 0x70));
 }
 
 
@@ -2311,36 +2298,35 @@ void __thiscall OnlineClan::SortMembers(OnlineClan *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl
-OnlineClan::FetchClanMembersCallback(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnlineClan::FetchClanMembersCallback(GenericTask *task,eTaskManagerTaskState state)
 
 {
   uint uVar1;
-  int iVar2;
-  bdClansGroupMemberInfo *pbVar3;
-  bdClansGroupMembershipInfo *pbVar4;
-  ulong64 uVar5;
-  bool bVar6;
-  OnlineClanRole OVar7;
-  LocalClientNum_t LVar8;
-  bdArray<bdClansGroupMemberInfo> *pbVar9;
-  bdArray<bdClansGroupMembershipInfo> *pbVar10;
+  int controllerIndex;
+  bdClansGroupMemberInfo *pbVar2;
+  bdClansGroupMembershipInfo *pbVar3;
+  ulong64 uVar4;
+  bool bVar5;
+  OnlineClanRole OVar6;
+  LocalClientNum_t LVar7;
+  bdArray<bdClansGroupMemberInfo> *pbVar8;
+  bdArray<bdClansGroupMembershipInfo> *pbVar9;
   bdClansGroupIdentifier *this;
-  ulong64 uVar11;
-  bdUserDetails *pbVar12;
-  char *pcVar13;
+  ulong64 uVar10;
+  bdUserDetails *pbVar11;
+  char *pcVar12;
   bdUserAccountID *this_00;
-  ActiveClanData *pAVar14;
+  ActiveClanData *pAVar13;
   OnlinePresenceNotifications *this_01;
-  OnlineClanMember *pOVar15;
-  longlong lVar16;
+  OnlineClanMember *dest;
+  longlong lVar14;
   bdClansGetGroupMembersResponse *this_02;
-  longlong lVar17;
-  uint uVar18;
-  longlong *plVar19;
+  longlong lVar15;
+  uint uVar16;
+  longlong *plVar17;
   OnlineClan *this_03;
-  ulonglong uVar20;
-  ulonglong uVar21;
+  ulonglong uVar18;
+  ulonglong uVar19;
   undefined1 auStackY_358 [32];
   bool local_328;
   XUID local_320;
@@ -2377,79 +2363,79 @@ OnlineClan::FetchClanMembersCallback(GenericTask *param_1,eTaskManagerTaskState 
   
   local_2b8 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_358;
-  this_03 = param_1->m_appData;
+  this_03 = task->m_appData;
   local_310 = this_03;
   if (this_03->m_state == IDLE) {
     Com_PrintError(0xe,
                    "[Clan] %s: fetch clan invites completed for channel %zu (controller %i) but clan is IDLE, perhaps user signed out?\n"
                   );
   }
-  else if (param_2 == TASKSTATE_SUCCESS) {
-    uVar21 = 0;
+  else if (state == TASKSTATE_SUCCESS) {
+    uVar19 = 0;
     this_02 = &this_03->m_getGroupMembersResponse;
     local_2c8 = this_02;
     while( true ) {
-      lVar16 = 0;
-      uVar18 = (uint)uVar21;
-      local_314 = uVar18;
-      pbVar9 = bdClansGetGroupMembersResponse::getMembers(this_02,&local_308);
-      pbVar3 = local_308.m_data;
-      uVar1 = pbVar9->m_size;
+      lVar14 = 0;
+      uVar16 = (uint)uVar19;
+      local_314 = uVar16;
+      pbVar8 = bdClansGetGroupMembersResponse::getMembers(this_02,&local_308);
+      pbVar2 = local_308.m_data;
+      uVar1 = pbVar8->m_size;
       if (local_308.m_size != 0) {
-        plVar19 = (longlong *)&(local_308.m_data)->field_0x8;
-        uVar20 = (ulonglong)local_308.m_size;
-        lVar17 = lVar16;
+        plVar17 = (longlong *)&(local_308.m_data)->field_0x8;
+        uVar18 = (ulonglong)local_308.m_size;
+        lVar15 = lVar14;
         do {
-          (*(code *)**(undefined8 **)(&pbVar3->field_0x8 + *(int *)(*plVar19 + 4) + lVar17))
-                    (&pbVar3->field_0x8 + *(int *)(*plVar19 + 4) + lVar16,0);
-          lVar16 = lVar16 + 0xd8;
-          lVar17 = lVar17 + 0xd8;
-          plVar19 = plVar19 + 0x1b;
-          uVar20 = uVar20 - 1;
+          (*(code *)**(undefined8 **)(&pbVar2->field_0x8 + *(int *)(*plVar17 + 4) + lVar15))
+                    (&pbVar2->field_0x8 + *(int *)(*plVar17 + 4) + lVar14,0);
+          lVar14 = lVar14 + 0xd8;
+          lVar15 = lVar15 + 0xd8;
+          plVar17 = plVar17 + 0x1b;
+          uVar18 = uVar18 - 1;
           this_02 = local_2c8;
           this_03 = local_310;
-        } while (uVar20 != 0);
+        } while (uVar18 != 0);
       }
-      lVar16 = 0;
+      lVar14 = 0;
       bdMemory::deallocate(local_308.m_data);
       local_308.m_data = (bdClansGroupMemberInfo *)0x0;
       local_308.m_capacity = 0;
       local_308.m_size = 0;
-      if (uVar1 <= uVar18) break;
+      if (uVar1 <= uVar16) break;
       bdClansGroupMemberInfo::bdClansGroupMemberInfo((bdClansGroupMemberInfo *)(local_228 + 0x10));
-      pbVar9 = bdClansGetGroupMembersResponse::getMembers(this_02,&local_2f8);
-      if (uVar18 < pbVar9->m_size) {
-        pbVar3 = pbVar9->m_data;
+      pbVar8 = bdClansGetGroupMembersResponse::getMembers(this_02,&local_2f8);
+      if (uVar16 < pbVar8->m_size) {
+        pbVar2 = pbVar8->m_data;
         bdReferencable::operator=
                   ((bdReferencable *)(local_208 + (longlong)*(int *)((longlong)local_210 + 4) + -8),
                    (bdReferencable *)
-                   (&pbVar3[uVar21].field_0x8 + *(int *)(*(longlong *)&pbVar3[uVar21].field_0x8 + 4)
+                   (&pbVar2[uVar19].field_0x8 + *(int *)(*(longlong *)&pbVar2[uVar19].field_0x8 + 4)
                    ));
-        bdUserDetails::operator=((bdUserDetails *)local_208,(bdUserDetails *)&pbVar3[uVar21].m_user)
+        bdUserDetails::operator=((bdUserDetails *)local_208,(bdUserDetails *)&pbVar2[uVar19].m_user)
         ;
         bdReferencable::operator=
                   ((bdReferencable *)(local_178 + (longlong)*(int *)((longlong)local_180 + 4) + -8),
                    (bdReferencable *)
-                   (&pbVar3[uVar21].m_user.field_0x88 +
-                   *(int *)(*(longlong *)&pbVar3[uVar21].m_user.field_0x88 + 4)));
-        bdArray<bdClansGroupMembershipInfo>::operator=(&local_168,&pbVar3[uVar21].m_memberships);
-        local_158 = pbVar3[uVar21].m_onlineStatus;
+                   (&pbVar2[uVar19].m_user.field_0x88 +
+                   *(int *)(*(longlong *)&pbVar2[uVar19].m_user.field_0x88 + 4)));
+        bdArray<bdClansGroupMembershipInfo>::operator=(&local_168,&pbVar2[uVar19].m_memberships);
+        local_158 = pbVar2[uVar19].m_onlineStatus;
       }
-      pbVar3 = local_2f8.m_data;
+      pbVar2 = local_2f8.m_data;
       if (local_2f8.m_size != 0) {
-        plVar19 = (longlong *)&(local_2f8.m_data)->field_0x8;
-        uVar21 = (ulonglong)local_2f8.m_size;
-        lVar17 = lVar16;
+        plVar17 = (longlong *)&(local_2f8.m_data)->field_0x8;
+        uVar19 = (ulonglong)local_2f8.m_size;
+        lVar15 = lVar14;
         do {
-          (*(code *)**(undefined8 **)(&pbVar3->field_0x8 + *(int *)(*plVar19 + 4) + lVar17))
-                    (&pbVar3->field_0x8 + *(int *)(*plVar19 + 4) + lVar16,0);
-          lVar16 = lVar16 + 0xd8;
-          lVar17 = lVar17 + 0xd8;
-          plVar19 = plVar19 + 0x1b;
-          uVar21 = uVar21 - 1;
-        } while (uVar21 != 0);
+          (*(code *)**(undefined8 **)(&pbVar2->field_0x8 + *(int *)(*plVar17 + 4) + lVar15))
+                    (&pbVar2->field_0x8 + *(int *)(*plVar17 + 4) + lVar14,0);
+          lVar14 = lVar14 + 0xd8;
+          lVar15 = lVar15 + 0xd8;
+          plVar17 = plVar17 + 0x1b;
+          uVar19 = uVar19 - 1;
+        } while (uVar19 != 0);
       }
-      uVar21 = 0;
+      uVar19 = 0;
       bdMemory::deallocate(local_2f8.m_data);
       local_2f8.m_data = (bdClansGroupMemberInfo *)0x0;
       local_2f8.m_capacity = 0;
@@ -2457,69 +2443,69 @@ OnlineClan::FetchClanMembersCallback(GenericTask *param_1,eTaskManagerTaskState 
       local_318 = MEMBER;
       local_328 = false;
       while( true ) {
-        lVar16 = 0;
-        pbVar10 = bdClansGroupMemberInfo::getMemberships
-                            ((bdClansGroupMemberInfo *)(local_228 + 0x10),&local_2e8);
-        pbVar4 = local_2e8.m_data;
-        uVar1 = pbVar10->m_size;
+        lVar14 = 0;
+        pbVar9 = bdClansGroupMemberInfo::getMemberships
+                           ((bdClansGroupMemberInfo *)(local_228 + 0x10),&local_2e8);
+        pbVar3 = local_2e8.m_data;
+        uVar1 = pbVar9->m_size;
         if (local_2e8.m_size != 0) {
-          plVar19 = (longlong *)&(local_2e8.m_data)->field_0x8;
-          uVar20 = (ulonglong)local_2e8.m_size;
-          lVar17 = lVar16;
+          plVar17 = (longlong *)&(local_2e8.m_data)->field_0x8;
+          uVar18 = (ulonglong)local_2e8.m_size;
+          lVar15 = lVar14;
           do {
-            (*(code *)**(undefined8 **)(&pbVar4->field_0x8 + *(int *)(*plVar19 + 4) + lVar17))
-                      (&pbVar4->field_0x8 + *(int *)(*plVar19 + 4) + lVar16,0);
-            lVar16 = lVar16 + 0x70;
-            lVar17 = lVar17 + 0x70;
-            plVar19 = plVar19 + 0xe;
-            uVar20 = uVar20 - 1;
-          } while (uVar20 != 0);
+            (*(code *)**(undefined8 **)(&pbVar3->field_0x8 + *(int *)(*plVar17 + 4) + lVar15))
+                      (&pbVar3->field_0x8 + *(int *)(*plVar17 + 4) + lVar14,0);
+            lVar14 = lVar14 + 0x70;
+            lVar15 = lVar15 + 0x70;
+            plVar17 = plVar17 + 0xe;
+            uVar18 = uVar18 - 1;
+          } while (uVar18 != 0);
         }
-        lVar16 = 0;
+        lVar14 = 0;
         bdMemory::deallocate(local_2e8.m_data);
         local_2e8.m_data = (bdClansGroupMembershipInfo *)0x0;
         local_2e8.m_capacity = 0;
         local_2e8.m_size = 0;
-        uVar18 = (uint)uVar21;
+        uVar16 = (uint)uVar19;
         this_03 = local_310;
-        OVar7 = local_318;
-        if (uVar1 <= uVar18) goto LAB_140bc6896;
+        OVar6 = local_318;
+        if (uVar1 <= uVar16) goto LAB_140bc6896;
         bdClansGroupMembershipInfo::bdClansGroupMembershipInfo
                   ((bdClansGroupMembershipInfo *)local_2a8);
-        pbVar10 = bdClansGroupMemberInfo::getMemberships
-                            ((bdClansGroupMemberInfo *)(local_228 + 0x10),&local_2d8);
-        if (uVar18 < pbVar10->m_size) {
-          pbVar4 = pbVar10->m_data;
+        pbVar9 = bdClansGroupMemberInfo::getMemberships
+                           ((bdClansGroupMemberInfo *)(local_228 + 0x10),&local_2d8);
+        if (uVar16 < pbVar9->m_size) {
+          pbVar3 = pbVar9->m_data;
           bdReferencable::operator=
                     ((bdReferencable *)(local_298 + (longlong)*(int *)(local_2a8._8_8_ + 4) + -8),
                      (bdReferencable *)
-                     (&pbVar4[uVar21].field_0x8 +
-                     *(int *)(*(longlong *)&pbVar4[uVar21].field_0x8 + 4)));
-          local_298._0_2_ = pbVar4[uVar21].m_role;
+                     (&pbVar3[uVar19].field_0x8 +
+                     *(int *)(*(longlong *)&pbVar3[uVar19].field_0x8 + 4)));
+          local_298._0_2_ = pbVar3[uVar19].m_role;
           bdReferencable::operator=
                     ((bdReferencable *)(local_298 + (longlong)*(int *)(local_298._16_8_ + 4) + 0x10)
                      ,(bdReferencable *)
-                      (&pbVar4[uVar21].m_group.field_0x8 +
-                      *(int *)(*(longlong *)&pbVar4[uVar21].m_group.field_0x8 + 4)));
-          local_280._0_2_ = pbVar4[uVar21].m_group.m_kind;
-          local_280._8_8_ = pbVar4[uVar21].m_group.m_id;
-          local_280._16_2_ = pbVar4[uVar21].m_group.m_rootKind;
-          local_280._24_8_ = pbVar4[uVar21].m_group.m_rootID;
-          local_250 = pbVar4[uVar21].m_isActiveGroup;
+                      (&pbVar3[uVar19].m_group.field_0x8 +
+                      *(int *)(*(longlong *)&pbVar3[uVar19].m_group.field_0x8 + 4)));
+          local_280._0_2_ = pbVar3[uVar19].m_group.m_kind;
+          local_280._8_8_ = pbVar3[uVar19].m_group.m_id;
+          local_280._16_2_ = pbVar3[uVar19].m_group.m_rootKind;
+          local_280._24_8_ = pbVar3[uVar19].m_group.m_rootID;
+          local_250 = pbVar3[uVar19].m_isActiveGroup;
         }
-        pbVar4 = local_2d8.m_data;
+        pbVar3 = local_2d8.m_data;
         if (local_2d8.m_size != 0) {
-          plVar19 = (longlong *)&(local_2d8.m_data)->field_0x8;
-          uVar21 = (ulonglong)local_2d8.m_size;
-          lVar17 = lVar16;
+          plVar17 = (longlong *)&(local_2d8.m_data)->field_0x8;
+          uVar19 = (ulonglong)local_2d8.m_size;
+          lVar15 = lVar14;
           do {
-            (*(code *)**(undefined8 **)(&pbVar4->field_0x8 + lVar17 + *(int *)(*plVar19 + 4)))
-                      (&pbVar4->field_0x8 + lVar16 + *(int *)(*plVar19 + 4),0);
-            lVar16 = lVar16 + 0x70;
-            lVar17 = lVar17 + 0x70;
-            plVar19 = plVar19 + 0xe;
-            uVar21 = uVar21 - 1;
-          } while (uVar21 != 0);
+            (*(code *)**(undefined8 **)(&pbVar3->field_0x8 + lVar15 + *(int *)(*plVar17 + 4)))
+                      (&pbVar3->field_0x8 + lVar14 + *(int *)(*plVar17 + 4),0);
+            lVar14 = lVar14 + 0x70;
+            lVar15 = lVar15 + 0x70;
+            plVar17 = plVar17 + 0xe;
+            uVar19 = uVar19 - 1;
+          } while (uVar19 != 0);
         }
         bdMemory::deallocate(local_2d8.m_data);
         local_2d8.m_data = (bdClansGroupMembershipInfo *)0x0;
@@ -2529,20 +2515,20 @@ OnlineClan::FetchClanMembersCallback(GenericTask *param_1,eTaskManagerTaskState 
                          ((bdClansGroupMembershipInfo *)local_2a8,
                           (bdClansGroupIdentifier *)local_138);
         this_03 = local_310;
-        uVar5 = local_310->m_id;
-        uVar11 = bdClansGroupIdentifier::getID(this);
+        uVar4 = local_310->m_id;
+        uVar10 = bdClansGroupIdentifier::getID(this);
         bdStructBufferSerializable::~bdStructBufferSerializable
                   ((bdStructBufferSerializable *)(local_138 + 0x10));
         bdReferencable::~bdReferencable((bdReferencable *)local_108);
-        if (uVar11 == uVar5) break;
+        if (uVar10 == uVar4) break;
         bdStructBufferSerializable::~bdStructBufferSerializable(&local_280);
         bdReferencable::~bdReferencable(&local_260);
         bdStructBufferSerializable::~bdStructBufferSerializable
                   ((bdStructBufferSerializable *)local_298);
         bdReferencable::~bdReferencable(local_248);
-        uVar21 = (ulonglong)(uVar18 + 1);
+        uVar19 = (ulonglong)(uVar16 + 1);
       }
-      OVar7 = bdClansGroupMembershipInfo::getRole((bdClansGroupMembershipInfo *)local_2a8);
+      OVar6 = bdClansGroupMembershipInfo::getRole((bdClansGroupMembershipInfo *)local_2a8);
       local_328 = bdClansGroupMembershipInfo::isActiveGroup((bdClansGroupMembershipInfo *)local_2a8)
       ;
       bdStructBufferSerializable::~bdStructBufferSerializable(&local_280);
@@ -2552,17 +2538,17 @@ OnlineClan::FetchClanMembersCallback(GenericTask *param_1,eTaskManagerTaskState 
       bdReferencable::~bdReferencable(local_248);
 LAB_140bc6896:
       local_100._24_1_ = 0;
-      pbVar12 = bdClansGroupMemberInfo::getUserDetails
+      pbVar11 = bdClansGroupMemberInfo::getUserDetails
                           ((bdClansGroupMemberInfo *)(local_228 + 0x10),(bdUserDetails *)local_2a8);
-      bVar6 = bdUserDetails::getUsernameWithHash(pbVar12,local_a8);
+      bVar5 = bdUserDetails::getUsernameWithHash(pbVar11,local_a8);
       bdUserDetails::~bdUserDetails((bdUserDetails *)local_228);
       bdReferencable::~bdReferencable((bdReferencable *)local_228);
-      if (bVar6) {
+      if (bVar5) {
         Core_strcpy_truncate(&local_100.field_0x18,0x40,local_a8);
       }
-      pbVar12 = bdClansGroupMemberInfo::getUserDetails
+      pbVar11 = bdClansGroupMemberInfo::getUserDetails
                           ((bdClansGroupMemberInfo *)(local_228 + 0x10),(bdUserDetails *)local_2a8);
-      pcVar13 = bdUserDetails::getUsername(pbVar12);
+      pcVar12 = bdUserDetails::getUsername(pbVar11);
       this_00 = bdClansGroupMemberInfo::getUser
                           ((bdClansGroupMemberInfo *)(local_228 + 0x10),(bdUserAccountID *)local_138
                           );
@@ -2570,46 +2556,45 @@ LAB_140bc6896:
       local_320 = XUID::FromUniversalId((ulong64)local_2b0);
                     /* WARNING: Load size is inaccurate */
       local_320.m_id = *local_320.m_id;
-      iVar2 = this_03->m_controllerIndex;
-      bVar6 = CL_Mgr_IsControllerActive(iVar2);
-      if (!bVar6) {
+      controllerIndex = this_03->m_controllerIndex;
+      bVar5 = CL_Mgr_IsControllerActive(controllerIndex);
+      if (!bVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_clan.cpp",0x7a,
                            ASSERT_TYPE_ASSERT,"(CL_Mgr_IsControllerActive( controllerIndex ))","%s")
         ;
       }
-      LVar8 = CL_Mgr_GetClientFromController(iVar2);
-      if (s_activeClanData[(int)LVar8].numClanMembers < 0xfa) {
-        bVar6 = IsUserInvited(this_03,local_320);
-        if (bVar6) {
+      LVar7 = CL_Mgr_GetClientFromController(controllerIndex);
+      if (s_activeClanData[(int)LVar7].numClanMembers < 0xfa) {
+        bVar5 = IsUserInvited(this_03,local_320);
+        if (bVar5) {
           RemoveInviteNotification(this_03,local_320);
         }
         if ((this_03->m_controllerIndex == -1) ||
-           (pAVar14 = GetActiveClanData(this_03->m_controllerIndex), pAVar14->clan != this_03)) {
+           (pAVar13 = GetActiveClanData(this_03->m_controllerIndex), pAVar13->clan != this_03)) {
           XUID::ToString(&local_320);
-          pcVar13 = "[Clan] %s: couldn\'t add member %s because this clan %zu isn\'t active\n";
+          pcVar12 = "[Clan] %s: couldn\'t add member %s because this clan %zu isn\'t active\n";
           goto LAB_140bc6ac3;
         }
         local_2c0 = (OnlineClanMember *)0x0;
-        bVar6 = GetMember(this_03,local_320,&local_2c0);
-        if (bVar6) {
+        bVar5 = GetMember(this_03,local_320,&local_2c0);
+        if (bVar5) {
           XUID::ToString(&local_320);
-          pcVar13 = 
+          pcVar12 = 
           "[Clan] %s: couldn\'t add member %s because the member is already in this clan %zu\n";
           goto LAB_140bc6ac3;
         }
-        pOVar15 = s_activeClanData[(int)LVar8].members + s_activeClanData[(int)LVar8].numClanMembers
-        ;
-        XUID::operator=(&pOVar15->xuid,&local_320);
-        Core_strcpy(pOVar15->name,0x24,pcVar13);
-        Core_strcpy(pOVar15->nameWithHash,0x40,&local_100.field_0x18);
-        pOVar15->role = OVar7;
-        pOVar15->isActiveClan = local_328;
-        s_activeClanData[(int)LVar8].numClanMembers =
-             s_activeClanData[(int)LVar8].numClanMembers + 1;
-        this_03->m_deactivatedNumMembers = s_activeClanData[(int)LVar8].numClanMembers;
-        bVar6 = Live_XUIDIsLocalPlayer(local_320);
-        if (!bVar6) {
+        dest = s_activeClanData[(int)LVar7].members + s_activeClanData[(int)LVar7].numClanMembers;
+        XUID::operator=(&dest->xuid,&local_320);
+        Core_strcpy(dest->name,0x24,pcVar12);
+        Core_strcpy(dest->nameWithHash,0x40,&local_100.field_0x18);
+        dest->role = OVar6;
+        dest->isActiveClan = local_328;
+        s_activeClanData[(int)LVar7].numClanMembers =
+             s_activeClanData[(int)LVar7].numClanMembers + 1;
+        this_03->m_deactivatedNumMembers = s_activeClanData[(int)LVar7].numClanMembers;
+        bVar5 = Live_XUIDIsLocalPlayer(local_320);
+        if (!bVar5) {
           this_01 = OnlinePresenceNotifications::GetInstance();
           OnlinePresenceNotifications::SubscribeToUser
                     (this_01,this_03->m_controllerIndex,local_320,ClanMember);
@@ -2617,10 +2602,10 @@ LAB_140bc6896:
       }
       else {
         XUID::ToString(&local_320);
-        pcVar13 = 
+        pcVar12 = 
         "[Clan] %s: couldn\'t add member %s because our member list is full for this clan %zu\n";
 LAB_140bc6ac3:
-        Com_PrintError(0xe,pcVar13);
+        Com_PrintError(0xe,pcVar12);
       }
       bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_108 + 8));
       bdReferencable::~bdReferencable((bdReferencable *)(local_108 + 8));
@@ -2638,14 +2623,14 @@ LAB_140bc6ac3:
       bdStructBufferSerializable::~bdStructBufferSerializable
                 ((bdStructBufferSerializable *)local_208);
       bdReferencable::~bdReferencable(&local_150);
-      uVar21 = (ulonglong)(local_314 + 1);
+      uVar19 = (ulonglong)(local_314 + 1);
       this_02 = &this_03->m_getGroupMembersResponse;
     }
     if ((this_03->m_controllerIndex != -1) &&
-       (pAVar14 = GetActiveClanData(this_03->m_controllerIndex), pAVar14->clan == this_03)) {
-      pAVar14 = GetActiveClanData(this_03->m_controllerIndex);
-      if (pAVar14->numClanMembers != 0) {
-        qsort(pAVar14,(ulonglong)pAVar14->numClanMembers,0x78,SortMember);
+       (pAVar13 = GetActiveClanData(this_03->m_controllerIndex), pAVar13->clan == this_03)) {
+      pAVar13 = GetActiveClanData(this_03->m_controllerIndex);
+      if (pAVar13->numClanMembers != 0) {
+        qsort(pAVar13,(ulonglong)pAVar13->numClanMembers,0x78,SortMember);
       }
     }
     FetchClanInvites(this_03);
@@ -2802,12 +2787,12 @@ void __thiscall OnlineClan::Activate_Internal(OnlineClan *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall OnlineClan::ApplyClanInfo(OnlineClan *this,bdClansGroupInfo *param_1)
+void __thiscall OnlineClan::ApplyClanInfo(OnlineClan *this,bdClansGroupInfo *info)
 
 {
   uint uVar1;
   char *pcVar2;
-  XUID XVar3;
+  XUID xuid;
   undefined1 auStack_98 [32];
   undefined8 local_78;
   undefined1 local_70 [8];
@@ -2816,20 +2801,20 @@ void __thiscall OnlineClan::ApplyClanInfo(OnlineClan *this,bdClansGroupInfo *par
   
   local_78 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_98;
-  pcVar2 = bdClansGroupInfo::getName(param_1);
+  pcVar2 = bdClansGroupInfo::getName(info);
   Core_strcpy(this->m_name,0x1f,pcVar2);
-  pcVar2 = bdClansGroupInfo::getUniqueTag(param_1);
+  pcVar2 = bdClansGroupInfo::getUniqueTag(info);
   Core_strcpy(this->m_clanTag,6,pcVar2);
-  bdClansGroupInfo::getOwner(param_1,(bdUserAccountID *)local_68);
-  XVar3 = XUID::FromUniversalId((ulong64)local_70);
-  XUID::operator=(&this->m_owner,(XUID *)XVar3.m_id);
+  bdClansGroupInfo::getOwner(info,(bdUserAccountID *)local_68);
+  xuid = XUID::FromUniversalId((ulong64)local_70);
+  XUID::operator=(&this->m_owner,(XUID *)xuid.m_id);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&stack0xffffffffffffffd0);
   bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffd0);
-  uVar1 = bdClansGroupInfo::getCreatedTimestamp(param_1);
+  uVar1 = bdClansGroupInfo::getCreatedTimestamp(info);
   this->m_createdTimestamp = uVar1;
-  uVar1 = bdClansGroupInfo::getMemberCount(param_1);
+  uVar1 = bdClansGroupInfo::getMemberCount(info);
   this->m_deactivatedNumMembers = uVar1;
-  uVar1 = bdClansGroupInfo::getOnlineMemberCount(param_1);
+  uVar1 = bdClansGroupInfo::getOnlineMemberCount(info);
   this->m_deactivatedNumOnlineMembers = uVar1;
   this->m_state = INITIALIZED;
   if (this->m_activateAfterInit != false) {
@@ -2845,7 +2830,7 @@ void __thiscall OnlineClan::ApplyClanInfo(OnlineClan *this,bdClansGroupInfo *par
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnlineClan::FetchClanInfoCallback(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnlineClan::FetchClanInfoCallback(GenericTask *task,eTaskManagerTaskState state)
 
 {
   bdStructOptionalObject<bdStructUserAccountID> *pbVar1;
@@ -2853,12 +2838,12 @@ void __cdecl OnlineClan::FetchClanInfoCallback(GenericTask *param_1,eTaskManager
   OnlineClan *this;
   bdClansGroupInfo *pbVar3;
   undefined8 uVar4;
-  bdLobbyErrorCode bVar5;
-  bdArray<bdClansGroupInfo> *pbVar6;
-  bdStructFixedSizeString<255> *pbVar7;
-  char *pcVar8;
+  bdLobbyErrorCode errorCode;
+  bdArray<bdClansGroupInfo> *pbVar5;
+  bdStructFixedSizeString<255> *pbVar6;
+  char *pcVar7;
+  longlong lVar8;
   longlong lVar9;
-  longlong lVar10;
   undefined1 auStackY_358 [32];
   bdArray<bdClansGroupInfo> local_318;
   undefined8 local_308;
@@ -2876,24 +2861,24 @@ void __cdecl OnlineClan::FetchClanInfoCallback(GenericTask *param_1,eTaskManager
   
   local_308 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_358;
-  this = param_1->m_appData;
-  if (param_2 == TASKSTATE_SUCCESS) {
-    pbVar6 = bdClansGetGroupInfosResponse::getGroupInfos(&this->m_getGroupInfoResponse,&local_318);
-    uVar2 = pbVar6->m_size;
+  this = task->m_appData;
+  if (state == TASKSTATE_SUCCESS) {
+    pbVar5 = bdClansGetGroupInfosResponse::getGroupInfos(&this->m_getGroupInfoResponse,&local_318);
+    uVar2 = pbVar5->m_size;
     bdArray<bdClansGroupInfo>::~bdArray<bdClansGroupInfo>(&local_318);
     if (uVar2 == 0) {
       Com_PrintError(0xe,
                      "[Clan] %s: fetched clan info for %zu (controller %i) but no clan was returned, uninitiailizing clan\n"
                     );
-      param_2 = TASKSTATE_ERROR;
+      state = TASKSTATE_ERROR;
       Uninit(this);
     }
     else {
       bdClansGroupInfo::bdClansGroupInfo((bdClansGroupInfo *)local_2f8);
-      pbVar6 = bdClansGetGroupInfosResponse::getGroupInfos(&this->m_getGroupInfoResponse,&local_318)
+      pbVar5 = bdClansGetGroupInfosResponse::getGroupInfos(&this->m_getGroupInfoResponse,&local_318)
       ;
-      if (pbVar6->m_size != 0) {
-        pbVar3 = pbVar6->m_data;
+      if (pbVar5->m_size != 0) {
+        pbVar3 = pbVar5->m_data;
         bdReferencable::operator=
                   ((bdReferencable *)(local_2f8 + (longlong)*(int *)(local_2f8._8_8_ + 4) + 8),
                    (bdReferencable *)
@@ -2903,70 +2888,70 @@ void __cdecl OnlineClan::FetchClanInfoCallback(GenericTask *param_1,eTaskManager
         local_2e8._8_8_ = *(undefined8 *)&pbVar3->field_0x18;
         local_2e8._16_2_ = *(undefined2 *)&pbVar3->field_0x20;
         local_2e8._24_8_ = *(undefined8 *)&pbVar3->field_0x28;
-        pbVar7 = &pbVar3->m_name;
+        pbVar6 = &pbVar3->m_name;
+        lVar8 = 2;
         lVar9 = 2;
-        lVar10 = 2;
-        pcVar8 = local_2c8.m_buffer;
+        pcVar7 = local_2c8.m_buffer;
         do {
-          uVar4 = *(undefined8 *)(pbVar7->m_buffer + 8);
-          *(undefined8 *)pcVar8 = *(undefined8 *)pbVar7->m_buffer;
-          *(undefined8 *)(pcVar8 + 8) = uVar4;
-          uVar4 = *(undefined8 *)(pbVar7->m_buffer + 0x18);
-          *(undefined8 *)(pcVar8 + 0x10) = *(undefined8 *)(pbVar7->m_buffer + 0x10);
-          *(undefined8 *)(pcVar8 + 0x18) = uVar4;
-          uVar4 = *(undefined8 *)(pbVar7->m_buffer + 0x28);
-          *(undefined8 *)(pcVar8 + 0x20) = *(undefined8 *)(pbVar7->m_buffer + 0x20);
-          *(undefined8 *)(pcVar8 + 0x28) = uVar4;
-          uVar4 = *(undefined8 *)(pbVar7->m_buffer + 0x38);
-          *(undefined8 *)(pcVar8 + 0x30) = *(undefined8 *)(pbVar7->m_buffer + 0x30);
-          *(undefined8 *)(pcVar8 + 0x38) = uVar4;
-          uVar4 = *(undefined8 *)(pbVar7->m_buffer + 0x48);
-          *(undefined8 *)(pcVar8 + 0x40) = *(undefined8 *)(pbVar7->m_buffer + 0x40);
-          *(undefined8 *)(pcVar8 + 0x48) = uVar4;
-          uVar4 = *(undefined8 *)(pbVar7->m_buffer + 0x58);
-          *(undefined8 *)(pcVar8 + 0x50) = *(undefined8 *)(pbVar7->m_buffer + 0x50);
-          *(undefined8 *)(pcVar8 + 0x58) = uVar4;
-          uVar4 = *(undefined8 *)(pbVar7->m_buffer + 0x68);
-          *(undefined8 *)(pcVar8 + 0x60) = *(undefined8 *)(pbVar7->m_buffer + 0x60);
-          *(undefined8 *)(pcVar8 + 0x68) = uVar4;
-          uVar4 = *(undefined8 *)(pbVar7->m_buffer + 0x78);
-          *(undefined8 *)(pcVar8 + 0x70) = *(undefined8 *)(pbVar7->m_buffer + 0x70);
-          *(undefined8 *)(pcVar8 + 0x78) = uVar4;
-          pbVar7 = (bdStructFixedSizeString<255> *)(pbVar7->m_buffer + 0x80);
-          lVar10 = lVar10 + -1;
-          pcVar8 = pcVar8 + 0x80;
-        } while (lVar10 != 0);
-        pbVar7 = &pbVar3->m_uniqueTag;
-        pcVar8 = local_1c8.m_buffer;
-        do {
-          uVar4 = *(undefined8 *)(pbVar7->m_buffer + 8);
-          *(undefined8 *)pcVar8 = *(undefined8 *)pbVar7->m_buffer;
-          *(undefined8 *)(pcVar8 + 8) = uVar4;
-          uVar4 = *(undefined8 *)(pbVar7->m_buffer + 0x18);
-          *(undefined8 *)(pcVar8 + 0x10) = *(undefined8 *)(pbVar7->m_buffer + 0x10);
-          *(undefined8 *)(pcVar8 + 0x18) = uVar4;
-          uVar4 = *(undefined8 *)(pbVar7->m_buffer + 0x28);
-          *(undefined8 *)(pcVar8 + 0x20) = *(undefined8 *)(pbVar7->m_buffer + 0x20);
-          *(undefined8 *)(pcVar8 + 0x28) = uVar4;
-          uVar4 = *(undefined8 *)(pbVar7->m_buffer + 0x38);
-          *(undefined8 *)(pcVar8 + 0x30) = *(undefined8 *)(pbVar7->m_buffer + 0x30);
-          *(undefined8 *)(pcVar8 + 0x38) = uVar4;
-          uVar4 = *(undefined8 *)(pbVar7->m_buffer + 0x48);
-          *(undefined8 *)(pcVar8 + 0x40) = *(undefined8 *)(pbVar7->m_buffer + 0x40);
-          *(undefined8 *)(pcVar8 + 0x48) = uVar4;
-          uVar4 = *(undefined8 *)(pbVar7->m_buffer + 0x58);
-          *(undefined8 *)(pcVar8 + 0x50) = *(undefined8 *)(pbVar7->m_buffer + 0x50);
-          *(undefined8 *)(pcVar8 + 0x58) = uVar4;
-          uVar4 = *(undefined8 *)(pbVar7->m_buffer + 0x68);
-          *(undefined8 *)(pcVar8 + 0x60) = *(undefined8 *)(pbVar7->m_buffer + 0x60);
-          *(undefined8 *)(pcVar8 + 0x68) = uVar4;
-          uVar4 = *(undefined8 *)(pbVar7->m_buffer + 0x78);
-          *(undefined8 *)(pcVar8 + 0x70) = *(undefined8 *)(pbVar7->m_buffer + 0x70);
-          *(undefined8 *)(pcVar8 + 0x78) = uVar4;
-          pbVar7 = (bdStructFixedSizeString<255> *)(pbVar7->m_buffer + 0x80);
+          uVar4 = *(undefined8 *)(pbVar6->m_buffer + 8);
+          *(undefined8 *)pcVar7 = *(undefined8 *)pbVar6->m_buffer;
+          *(undefined8 *)(pcVar7 + 8) = uVar4;
+          uVar4 = *(undefined8 *)(pbVar6->m_buffer + 0x18);
+          *(undefined8 *)(pcVar7 + 0x10) = *(undefined8 *)(pbVar6->m_buffer + 0x10);
+          *(undefined8 *)(pcVar7 + 0x18) = uVar4;
+          uVar4 = *(undefined8 *)(pbVar6->m_buffer + 0x28);
+          *(undefined8 *)(pcVar7 + 0x20) = *(undefined8 *)(pbVar6->m_buffer + 0x20);
+          *(undefined8 *)(pcVar7 + 0x28) = uVar4;
+          uVar4 = *(undefined8 *)(pbVar6->m_buffer + 0x38);
+          *(undefined8 *)(pcVar7 + 0x30) = *(undefined8 *)(pbVar6->m_buffer + 0x30);
+          *(undefined8 *)(pcVar7 + 0x38) = uVar4;
+          uVar4 = *(undefined8 *)(pbVar6->m_buffer + 0x48);
+          *(undefined8 *)(pcVar7 + 0x40) = *(undefined8 *)(pbVar6->m_buffer + 0x40);
+          *(undefined8 *)(pcVar7 + 0x48) = uVar4;
+          uVar4 = *(undefined8 *)(pbVar6->m_buffer + 0x58);
+          *(undefined8 *)(pcVar7 + 0x50) = *(undefined8 *)(pbVar6->m_buffer + 0x50);
+          *(undefined8 *)(pcVar7 + 0x58) = uVar4;
+          uVar4 = *(undefined8 *)(pbVar6->m_buffer + 0x68);
+          *(undefined8 *)(pcVar7 + 0x60) = *(undefined8 *)(pbVar6->m_buffer + 0x60);
+          *(undefined8 *)(pcVar7 + 0x68) = uVar4;
+          uVar4 = *(undefined8 *)(pbVar6->m_buffer + 0x78);
+          *(undefined8 *)(pcVar7 + 0x70) = *(undefined8 *)(pbVar6->m_buffer + 0x70);
+          *(undefined8 *)(pcVar7 + 0x78) = uVar4;
+          pbVar6 = (bdStructFixedSizeString<255> *)(pbVar6->m_buffer + 0x80);
           lVar9 = lVar9 + -1;
-          pcVar8 = pcVar8 + 0x80;
+          pcVar7 = pcVar7 + 0x80;
         } while (lVar9 != 0);
+        pbVar6 = &pbVar3->m_uniqueTag;
+        pcVar7 = local_1c8.m_buffer;
+        do {
+          uVar4 = *(undefined8 *)(pbVar6->m_buffer + 8);
+          *(undefined8 *)pcVar7 = *(undefined8 *)pbVar6->m_buffer;
+          *(undefined8 *)(pcVar7 + 8) = uVar4;
+          uVar4 = *(undefined8 *)(pbVar6->m_buffer + 0x18);
+          *(undefined8 *)(pcVar7 + 0x10) = *(undefined8 *)(pbVar6->m_buffer + 0x10);
+          *(undefined8 *)(pcVar7 + 0x18) = uVar4;
+          uVar4 = *(undefined8 *)(pbVar6->m_buffer + 0x28);
+          *(undefined8 *)(pcVar7 + 0x20) = *(undefined8 *)(pbVar6->m_buffer + 0x20);
+          *(undefined8 *)(pcVar7 + 0x28) = uVar4;
+          uVar4 = *(undefined8 *)(pbVar6->m_buffer + 0x38);
+          *(undefined8 *)(pcVar7 + 0x30) = *(undefined8 *)(pbVar6->m_buffer + 0x30);
+          *(undefined8 *)(pcVar7 + 0x38) = uVar4;
+          uVar4 = *(undefined8 *)(pbVar6->m_buffer + 0x48);
+          *(undefined8 *)(pcVar7 + 0x40) = *(undefined8 *)(pbVar6->m_buffer + 0x40);
+          *(undefined8 *)(pcVar7 + 0x48) = uVar4;
+          uVar4 = *(undefined8 *)(pbVar6->m_buffer + 0x58);
+          *(undefined8 *)(pcVar7 + 0x50) = *(undefined8 *)(pbVar6->m_buffer + 0x50);
+          *(undefined8 *)(pcVar7 + 0x58) = uVar4;
+          uVar4 = *(undefined8 *)(pbVar6->m_buffer + 0x68);
+          *(undefined8 *)(pcVar7 + 0x60) = *(undefined8 *)(pbVar6->m_buffer + 0x60);
+          *(undefined8 *)(pcVar7 + 0x68) = uVar4;
+          uVar4 = *(undefined8 *)(pbVar6->m_buffer + 0x78);
+          *(undefined8 *)(pcVar7 + 0x70) = *(undefined8 *)(pbVar6->m_buffer + 0x70);
+          *(undefined8 *)(pcVar7 + 0x78) = uVar4;
+          pbVar6 = (bdStructFixedSizeString<255> *)(pbVar6->m_buffer + 0x80);
+          lVar8 = lVar8 + -1;
+          pcVar7 = pcVar7 + 0x80;
+        } while (lVar8 != 0);
         local_c8 = pbVar3->m_privacyLevel;
         pbVar1 = &pbVar3->m_owner;
         if ((bdStructOptionalObject<bdStructUserAccountID> *)local_c0 != pbVar1) {
@@ -3002,10 +2987,10 @@ void __cdecl OnlineClan::FetchClanInfoCallback(GenericTask *param_1,eTaskManager
                   );
     Uninit(this);
   }
-  bVar5 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+  errorCode = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
   OnlineClan_SendLuaClanNotification
-            (param_1->m_controllerIndex,param_2 == TASKSTATE_SUCCESS,this->m_id,this->m_name,
-             this->m_clanTag,"clans_initialized_clan",bVar5);
+            (task->m_controllerIndex,state == TASKSTATE_SUCCESS,this->m_id,this->m_name,
+             this->m_clanTag,"clans_initialized_clan",errorCode);
   return;
 }
 
@@ -3129,7 +3114,8 @@ LAB_140bc5392:
 // 140BC7A20  Init  (online/online_clan.cpp:1031)
 
 void __thiscall
-OnlineClan::Init(OnlineClan *this,int param_1,ulong64 param_2,bool param_3,bool param_4)
+OnlineClan::Init(OnlineClan *this,int controllerIndex,ulong64 id,bool isActive,
+                bool isActiveOnDemonware)
 
 {
   if (this->m_state != IDLE) {
@@ -3140,21 +3126,21 @@ OnlineClan::Init(OnlineClan *this,int param_1,ulong64 param_2,bool param_3,bool 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_clan.cpp",0x411,
                        ASSERT_TYPE_ASSERT,"","Clan already initialized");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_clan.cpp",0x415,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_2 == 0) {
+  if (id == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_clan.cpp",0x416,
                        ASSERT_TYPE_ASSERT,"(id != 0)","%s");
   }
-  this->m_isActiveOnDemonware = param_4;
-  this->m_controllerIndex = param_1;
-  this->m_id = param_2;
-  this->m_activateAfterInit = param_3;
+  this->m_isActiveOnDemonware = isActiveOnDemonware;
+  this->m_controllerIndex = controllerIndex;
+  this->m_id = id;
+  this->m_activateAfterInit = isActive;
   FetchClanInfo(this);
   return;
 }
@@ -3163,8 +3149,8 @@ OnlineClan::Init(OnlineClan *this,int param_1,ulong64 param_2,bool param_3,bool 
 // 140BC7BA0  Init  (online/online_clan.cpp:1037)
 
 void __thiscall
-OnlineClan::Init(OnlineClan *this,int param_1,ulong64 param_2,bool param_3,bool param_4,
-                bdClansGroupInfo *param_5)
+OnlineClan::Init(OnlineClan *this,int controllerIndex,ulong64 id,bool isActive,
+                bool isActiveOnDemonware,bdClansGroupInfo *groupInfo)
 
 {
   if (this->m_state != IDLE) {
@@ -3175,26 +3161,26 @@ OnlineClan::Init(OnlineClan *this,int param_1,ulong64 param_2,bool param_3,bool 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_clan.cpp",0x411,
                        ASSERT_TYPE_ASSERT,"","Clan already initialized");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_clan.cpp",0x415,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_2 == 0) {
+  if (id == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_clan.cpp",0x416,
                        ASSERT_TYPE_ASSERT,"(id != 0)","%s");
   }
-  this->m_controllerIndex = param_1;
-  this->m_id = param_2;
-  this->m_activateAfterInit = param_3;
-  this->m_isActiveOnDemonware = param_4;
-  if (param_5 == (bdClansGroupInfo *)0x0) {
+  this->m_controllerIndex = controllerIndex;
+  this->m_id = id;
+  this->m_activateAfterInit = isActive;
+  this->m_isActiveOnDemonware = isActiveOnDemonware;
+  if (groupInfo == (bdClansGroupInfo *)0x0) {
     FetchClanInfo(this);
   }
   else {
-    ApplyClanInfo(this,param_5);
+    ApplyClanInfo(this,groupInfo);
   }
   return;
 }
@@ -3208,9 +3194,9 @@ void __thiscall OnlineClan::Uninit(OnlineClan *this)
   ActiveClanData *pAVar1;
   OnlineChatManager *pOVar2;
   OnlinePresenceNotifications *this_00;
-  XUID XVar3;
-  ulonglong uVar4;
-  uint uVar5;
+  XUID xuid;
+  ulonglong uVar3;
+  uint uVar4;
   OnlineChatType local_res8 [2];
   
   if (this->m_state == IDLE) {
@@ -3219,7 +3205,7 @@ void __thiscall OnlineClan::Uninit(OnlineClan *this)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_clan.cpp",0x42d,
                        ASSERT_TYPE_ASSERT,"","Clan never initialized");
   }
-  uVar4 = 0;
+  uVar3 = 0;
   this->m_isActiveOnDemonware = false;
   if (this->m_controllerIndex != -1) {
     pAVar1 = GetActiveClanData(this->m_controllerIndex);
@@ -3237,11 +3223,11 @@ void __thiscall OnlineClan::Uninit(OnlineClan *this)
         do {
           this_00 = OnlinePresenceNotifications::GetInstance();
           OnlinePresenceNotifications::UnsubscribeFromUser
-                    (this_00,this->m_controllerIndex,(XUID)pAVar1->members[uVar4].xuid.m_id,
+                    (this_00,this->m_controllerIndex,(XUID)pAVar1->members[uVar3].xuid.m_id,
                      ClanMember);
-          uVar5 = (int)uVar4 + 1;
-          uVar4 = (ulonglong)uVar5;
-        } while (uVar5 < pAVar1->numClanMembers);
+          uVar4 = (int)uVar3 + 1;
+          uVar3 = (ulonglong)uVar4;
+        } while (uVar4 < pAVar1->numClanMembers);
       }
       if (pAVar1->clan == (OnlineClan *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3269,8 +3255,8 @@ LAB_140bcbfa2:
   this->m_controllerIndex = -1;
   this->m_id = 0;
   this->m_state = IDLE;
-  XVar3 = XUID::FromUInt64((ulong64)local_res8);
-  XUID::operator=(&this->m_owner,(XUID *)XVar3.m_id);
+  xuid = XUID::FromUInt64((ulong64)local_res8);
+  XUID::operator=(&this->m_owner,(XUID *)xuid.m_id);
   this->m_createdTimestamp = 0;
   this->m_deactivatedNumMembers = 0;
   this->m_deactivatedNumOnlineMembers = 0;
@@ -3287,20 +3273,20 @@ LAB_140bcbfa2:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnlineClan::UpdateInfoCallback(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnlineClan::UpdateInfoCallback(GenericTask *task,eTaskManagerTaskState state)
 
 {
-  char *pcVar1;
-  OnlineClan *pOVar2;
+  char *s0;
+  OnlineClan *pOVar1;
   bdRemoteTask *this;
-  bool bVar3;
-  int iVar4;
-  bdLobbyErrorCode bVar5;
-  ActiveClanData *pAVar6;
-  char *pcVar7;
+  bool bVar2;
+  int iVar3;
+  bdLobbyErrorCode bVar4;
+  ActiveClanData *pAVar5;
+  char *pcVar6;
   bdUserAccountID *this_00;
-  uint uVar8;
-  char *pcVar9;
+  uint uVar7;
+  char *s0_00;
   undefined1 auStackY_f8 [32];
   XUID local_b0;
   undefined8 local_a8;
@@ -3309,93 +3295,92 @@ void __cdecl OnlineClan::UpdateInfoCallback(GenericTask *param_1,eTaskManagerTas
   
   local_a8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_f8;
-  pOVar2 = param_1->m_appData;
-  if ((pOVar2->m_controllerIndex == -1) ||
-     (pAVar6 = GetActiveClanData(pOVar2->m_controllerIndex), pAVar6->clan != pOVar2)) {
+  pOVar1 = task->m_appData;
+  if ((pOVar1->m_controllerIndex == -1) ||
+     (pAVar5 = GetActiveClanData(pOVar1->m_controllerIndex), pAVar5->clan != pOVar1)) {
     Com_PrintError(0xe,"[Clan] %s: clan isn\'t active\n");
   }
   else {
-    if (param_2 == TASKSTATE_SUCCESS) {
-      pcVar7 = bdClansGroupInfo::getName(&pOVar2->m_groupInfoResponse);
-      pcVar1 = pOVar2->m_name;
-      iVar4 = I_strcmp(pcVar1,pcVar7);
-      if (iVar4 != 0) {
-        pcVar7 = bdClansGroupInfo::getName(&pOVar2->m_groupInfoResponse);
-        Core_strcpy(pcVar1,0x1f,pcVar7);
-        bVar5 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+    if (state == TASKSTATE_SUCCESS) {
+      pcVar6 = bdClansGroupInfo::getName(&pOVar1->m_groupInfoResponse);
+      s0 = pOVar1->m_name;
+      iVar3 = I_strcmp(s0,pcVar6);
+      if (iVar3 != 0) {
+        pcVar6 = bdClansGroupInfo::getName(&pOVar1->m_groupInfoResponse);
+        Core_strcpy(s0,0x1f,pcVar6);
+        bVar4 = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
         OnlineClan_SendLuaClanNotification
-                  (param_1->m_controllerIndex,true,pOVar2->m_id,pcVar1,pOVar2->m_clanTag,
-                   "clans_name_updated",bVar5);
+                  (task->m_controllerIndex,true,pOVar1->m_id,s0,pOVar1->m_clanTag,
+                   "clans_name_updated",bVar4);
       }
-      pcVar9 = pOVar2->m_clanTag;
-      pcVar7 = bdClansGroupInfo::getUniqueTag(&pOVar2->m_groupInfoResponse);
-      iVar4 = I_strcmp(pcVar9,pcVar7);
-      if (iVar4 != 0) {
-        pcVar7 = bdClansGroupInfo::getUniqueTag(&pOVar2->m_groupInfoResponse);
-        Core_strcpy(pcVar9,6,pcVar7);
-        bVar5 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+      s0_00 = pOVar1->m_clanTag;
+      pcVar6 = bdClansGroupInfo::getUniqueTag(&pOVar1->m_groupInfoResponse);
+      iVar3 = I_strcmp(s0_00,pcVar6);
+      if (iVar3 != 0) {
+        pcVar6 = bdClansGroupInfo::getUniqueTag(&pOVar1->m_groupInfoResponse);
+        Core_strcpy(s0_00,6,pcVar6);
+        bVar4 = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
         OnlineClan_SendLuaClanNotification
-                  (param_1->m_controllerIndex,true,pOVar2->m_id,pcVar1,pcVar9,"clans_tag_updated",
-                   bVar5);
+                  (task->m_controllerIndex,true,pOVar1->m_id,s0,s0_00,"clans_tag_updated",bVar4);
       }
-      this_00 = bdClansGroupInfo::getOwner(&pOVar2->m_groupInfoResponse,(bdUserAccountID *)local_98)
+      this_00 = bdClansGroupInfo::getOwner(&pOVar1->m_groupInfoResponse,(bdUserAccountID *)local_98)
       ;
       bdUserAccountID::getUserID(this_00);
       XUID::FromUniversalId((ulong64)&local_b0);
       bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_98 + 0x38));
       bdReferencable::~bdReferencable((bdReferencable *)(local_98 + 0x38));
-      bVar3 = XUID::operator!=(&pOVar2->m_owner,&local_b0);
-      if (bVar3) {
-        pAVar6 = GetActiveClanData(pOVar2->m_controllerIndex);
-        uVar8 = 0;
-        if (pAVar6->numClanMembers != 0) {
+      bVar2 = XUID::operator!=(&pOVar1->m_owner,&local_b0);
+      if (bVar2) {
+        pAVar5 = GetActiveClanData(pOVar1->m_controllerIndex);
+        uVar7 = 0;
+        if (pAVar5->numClanMembers != 0) {
           do {
-            bVar3 = XUID::operator==(&pAVar6->members[uVar8].xuid,&local_b0);
-            if (bVar3) {
-              pAVar6->members[uVar8].role = OWNER;
+            bVar2 = XUID::operator==(&pAVar5->members[uVar7].xuid,&local_b0);
+            if (bVar2) {
+              pAVar5->members[uVar7].role = OWNER;
             }
-            else if (pAVar6->members[uVar8].role == OWNER) {
-              pAVar6->members[uVar8].role = OFFICER;
+            else if (pAVar5->members[uVar7].role == OWNER) {
+              pAVar5->members[uVar7].role = OFFICER;
             }
-            uVar8 = uVar8 + 1;
-          } while (uVar8 < pAVar6->numClanMembers);
+            uVar7 = uVar7 + 1;
+          } while (uVar7 < pAVar5->numClanMembers);
         }
-        bVar3 = Live_XUIDIsLocalPlayer((XUID)(pOVar2->m_owner).m_id);
-        if (bVar3) {
-          bVar5 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+        bVar2 = Live_XUIDIsLocalPlayer((XUID)(pOVar1->m_owner).m_id);
+        if (bVar2) {
+          bVar4 = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
           OnlineClan_SendLuaClanNotification
-                    (param_1->m_controllerIndex,true,pOVar2->m_id,pOVar2->m_name,pcVar9,
-                     "clans_demoted_to_officer",bVar5);
+                    (task->m_controllerIndex,true,pOVar1->m_id,pOVar1->m_name,s0_00,
+                     "clans_demoted_to_officer",bVar4);
         }
-        XUID::operator=(&pOVar2->m_owner,&local_b0);
+        XUID::operator=(&pOVar1->m_owner,&local_b0);
       }
-      if ((pOVar2->m_controllerIndex != -1) &&
-         (pAVar6 = GetActiveClanData(pOVar2->m_controllerIndex), pAVar6->clan == pOVar2)) {
-        pAVar6 = GetActiveClanData(pOVar2->m_controllerIndex);
-        if (pAVar6->numClanMembers != 0) {
-          qsort(pAVar6,(ulonglong)pAVar6->numClanMembers,0x78,SortMember);
+      if ((pOVar1->m_controllerIndex != -1) &&
+         (pAVar5 = GetActiveClanData(pOVar1->m_controllerIndex), pAVar5->clan == pOVar1)) {
+        pAVar5 = GetActiveClanData(pOVar1->m_controllerIndex);
+        if (pAVar5->numClanMembers != 0) {
+          qsort(pAVar5,(ulonglong)pAVar5->numClanMembers,0x78,SortMember);
         }
       }
     }
     else {
-      bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-      bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
       Com_PrintError(0xe,"[Clan] %s: Failed for clan %s (code: %i transid: %zu)\n");
     }
-    pOVar2->m_updatingClan = false;
-    bVar5 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-    this = (param_1->m_remoteDemonwareTask).m_ptr;
-    if (bVar5 == BD_CLANS_MAX_GROUP_OWNERSHIPS_REACHED) {
-      bVar5 = bdRemoteTask::getErrorCode(this);
+    pOVar1->m_updatingClan = false;
+    bVar4 = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
+    this = (task->m_remoteDemonwareTask).m_ptr;
+    if (bVar4 == BD_CLANS_MAX_GROUP_OWNERSHIPS_REACHED) {
+      bVar4 = bdRemoteTask::getErrorCode(this);
       OnlineClan_SendLuaClanNotification
-                (param_1->m_controllerIndex,param_2 == TASKSTATE_SUCCESS,pOVar2->m_id,pOVar2->m_name
-                 ,pOVar2->m_clanTag,"clans_max_clans_owned",bVar5);
+                (task->m_controllerIndex,state == TASKSTATE_SUCCESS,pOVar1->m_id,pOVar1->m_name,
+                 pOVar1->m_clanTag,"clans_max_clans_owned",bVar4);
     }
     else {
-      bVar5 = bdRemoteTask::getErrorCode(this);
+      bVar4 = bdRemoteTask::getErrorCode(this);
       OnlineClan_SendLuaClanNotification
-                (param_1->m_controllerIndex,param_2 == TASKSTATE_SUCCESS,pOVar2->m_id,pOVar2->m_name
-                 ,pOVar2->m_clanTag,"clans_info_updated",bVar5);
+                (task->m_controllerIndex,state == TASKSTATE_SUCCESS,pOVar1->m_id,pOVar1->m_name,
+                 pOVar1->m_clanTag,"clans_info_updated",bVar4);
     }
   }
   return;
@@ -3404,20 +3389,20 @@ void __cdecl OnlineClan::UpdateInfoCallback(GenericTask *param_1,eTaskManagerTas
 
 // 140BCCD40  UpdateName  (online/online_clan.cpp:1168)
 
-bool __thiscall OnlineClan::UpdateName(OnlineClan *this,char *param_1)
+bool __thiscall OnlineClan::UpdateName(OnlineClan *this,char *name)
 
 {
   bool bVar1;
   int iVar2;
   longlong lVar3;
   
-  if (param_1 != (char *)0x0) {
+  if (name != (char *)0x0) {
     lVar3 = -1;
     do {
       lVar3 = lVar3 + 1;
-    } while (param_1[lVar3] != '\0');
-    if (((uint)lVar3 < 0x20) && (iVar2 = I_strcmp(param_1,""), iVar2 != 0)) {
-      bVar1 = UpdateInfo(this,param_1,this->m_clanTag,(XUID)(this->m_owner).m_id);
+    } while (name[lVar3] != '\0');
+    if (((uint)lVar3 < 0x20) && (iVar2 = I_strcmp(name,""), iVar2 != 0)) {
+      bVar1 = UpdateInfo(this,name,this->m_clanTag,(XUID)(this->m_owner).m_id);
       return bVar1;
     }
   }
@@ -3428,19 +3413,19 @@ bool __thiscall OnlineClan::UpdateName(OnlineClan *this,char *param_1)
 
 // 140BCD380  UpdateTag  (online/online_clan.cpp:1180)
 
-bool __thiscall OnlineClan::UpdateTag(OnlineClan *this,char *param_1)
+bool __thiscall OnlineClan::UpdateTag(OnlineClan *this,char *clanTag)
 
 {
   bool bVar1;
   longlong lVar2;
   
-  if (param_1 != (char *)0x0) {
+  if (clanTag != (char *)0x0) {
     lVar2 = -1;
     do {
       lVar2 = lVar2 + 1;
-    } while (param_1[lVar2] != '\0');
-    if (((uint)lVar2 < 7) && (*param_1 != '\0')) {
-      bVar1 = UpdateInfo(this,this->m_name,param_1,(XUID)(this->m_owner).m_id);
+    } while (clanTag[lVar2] != '\0');
+    if (((uint)lVar2 < 7) && (*clanTag != '\0')) {
+      bVar1 = UpdateInfo(this,this->m_name,clanTag,(XUID)(this->m_owner).m_id);
       return bVar1;
     }
   }
@@ -3451,15 +3436,15 @@ bool __thiscall OnlineClan::UpdateTag(OnlineClan *this,char *param_1)
 
 // 140BC9FD0  PromoteToOwner  (online/online_clan.cpp:1192)
 
-bool __thiscall OnlineClan::PromoteToOwner(OnlineClan *this,XUID param_1)
+bool __thiscall OnlineClan::PromoteToOwner(OnlineClan *this,XUID xuid)
 
 {
   bool bVar1;
   XUID local_res10;
   OnlineClanMember *local_res18 [2];
   
-  local_res10.m_id = param_1.m_id;
-  bVar1 = GetMember(this,param_1,local_res18);
+  local_res10.m_id = xuid.m_id;
+  bVar1 = GetMember(this,xuid,local_res18);
   if (!bVar1) {
     XUID::ToString(&local_res10);
     Com_PrintError(0xe,"[Clan] %s: %s not in clan\n");
@@ -3474,7 +3459,7 @@ bool __thiscall OnlineClan::PromoteToOwner(OnlineClan *this,XUID param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall OnlineClan::UpdateInfo(OnlineClan *this,char *param_1,char *param_2,XUID param_3)
+bool __thiscall OnlineClan::UpdateInfo(OnlineClan *this,char *name,char *clanTag,XUID owner)
 
 {
   longlong *plVar1;
@@ -3486,8 +3471,8 @@ bool __thiscall OnlineClan::UpdateInfo(OnlineClan *this,char *param_1,char *para
   ActiveClanData *pAVar7;
   DWServicesAccess *this_00;
   DWClans *this_01;
-  bdClansGroupInfo *pbVar8;
-  bdReference<bdRemoteTask> bVar9;
+  bdClansGroupInfo *response;
+  bdReference<bdRemoteTask> bVar8;
   TaskManager *this_02;
   undefined8 *local_res8;
   XUID local_res20;
@@ -3502,7 +3487,7 @@ bool __thiscall OnlineClan::UpdateInfo(OnlineClan *this,char *param_1,char *para
   bdUserAccountID local_78;
   
   local_a0 = 0xfffffffffffffffe;
-  local_res20.m_id = param_3.m_id;
+  local_res20.m_id = owner.m_id;
   if (this->m_state != ACTIVATED) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_clan.cpp",0x4b6,
@@ -3540,10 +3525,10 @@ bool __thiscall OnlineClan::UpdateInfo(OnlineClan *this,char *param_1,char *para
   this_00 = DWServicesAccess::GetInstance();
   this_01 = DWServicesAccess::GetClans(this_00,this->m_controllerIndex);
   local_a8.m_ptr = (bdByteBuffer *)XUID::ToUint64(&local_res20);
-  pbVar8 = (bdClansGroupInfo *)bdUserAccountID::bdUserAccountID(&local_78,(ulong64 *)&local_a8);
-  bVar9 = DWClans::updateClan(this_01,(ulong64)&local_res8,(char *)this->m_id,param_1,
-                              (bdUserAccountID *)param_2,pbVar8);
-  if (bVar9.m_ptr != (bdRemoteTask *)(local_e8 + 0x20)) {
+  response = (bdClansGroupInfo *)bdUserAccountID::bdUserAccountID(&local_78,(ulong64 *)&local_a8);
+  bVar8 = DWClans::updateClan(this_01,(ulong64)&local_res8,(char *)this->m_id,name,
+                              (bdUserAccountID *)clanTag,response);
+  if (bVar8.m_ptr != (bdRemoteTask *)(local_e8 + 0x20)) {
     if ((bdRemoteTask *)local_e8._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_e8._32_8_ + 8);
@@ -3554,7 +3539,7 @@ bool __thiscall OnlineClan::UpdateInfo(OnlineClan *this,char *param_1,char *para
         (**(code **)*(longlong *)local_e8._32_8_)(local_e8._32_8_,1);
       }
     }
-    local_e8._32_8_ = (bVar9.m_ptr)->_padding_;
+    local_e8._32_8_ = (bVar8.m_ptr)->_padding_;
     if ((bdRemoteTask *)local_e8._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       *(int *)&((bdRemoteTask *)local_e8._32_8_)->_padding_ =
@@ -3595,15 +3580,15 @@ LAB_140bcc2df:
 
 // 140BC9F50  PromoteToOfficer  (online/online_clan.cpp:1250)
 
-bool __thiscall OnlineClan::PromoteToOfficer(OnlineClan *this,XUID param_1)
+bool __thiscall OnlineClan::PromoteToOfficer(OnlineClan *this,XUID xuid)
 
 {
   bool bVar1;
   OnlineClanRole OVar2;
   XUID local_res10 [3];
   
-  local_res10[0].m_id = param_1.m_id;
-  OVar2 = GetMemberRole(this,param_1);
+  local_res10[0].m_id = xuid.m_id;
+  OVar2 = GetMemberRole(this,xuid);
   if (OVar2 != MEMBER) {
     XUID::ToString(local_res10);
     Com_PrintError(0xe,"[Clan] %s: We can\'t promote a non-member %s to officer\n");
@@ -3616,7 +3601,7 @@ bool __thiscall OnlineClan::PromoteToOfficer(OnlineClan *this,XUID param_1)
 
 // 140BC5180  DemoteToMember  (online/online_clan.cpp:1262)
 
-bool __thiscall OnlineClan::DemoteToMember(OnlineClan *this,XUID param_1)
+bool __thiscall OnlineClan::DemoteToMember(OnlineClan *this,XUID xuid)
 
 {
   bool bVar1;
@@ -3628,7 +3613,7 @@ bool __thiscall OnlineClan::DemoteToMember(OnlineClan *this,XUID param_1)
     Com_PrintError(0xe,"[Clan] %s: We need to be the owner to demote players (our role: %i)\n");
     return false;
   }
-  bVar1 = UpdateMemberRole(this,param_1,MEMBER);
+  bVar1 = UpdateMemberRole(this,xuid,MEMBER);
   return bVar1;
 }
 
@@ -3639,8 +3624,7 @@ bool __thiscall OnlineClan::DemoteToMember(OnlineClan *this,XUID param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl
-OnlineClan::UpdateMemberRoleCallback(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnlineClan::UpdateMemberRoleCallback(GenericTask *task,eTaskManagerTaskState state)
 
 {
   OnlineClan *pOVar1;
@@ -3659,14 +3643,14 @@ OnlineClan::UpdateMemberRoleCallback(GenericTask *param_1,eTaskManagerTaskState 
   
   local_98 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_c8;
-  pOVar1 = param_1->m_appData;
+  pOVar1 = task->m_appData;
   if ((pOVar1->m_controllerIndex == -1) ||
      (pAVar3 = GetActiveClanData(pOVar1->m_controllerIndex), pAVar3->clan != pOVar1)) {
     Com_PrintError(0xe,"[Clan] %s: clan not active\n");
   }
   else {
-    if (param_2 == TASKSTATE_SUCCESS) {
-      pAVar3 = GetActiveClanData(param_1->m_controllerIndex);
+    if (state == TASKSTATE_SUCCESS) {
+      pAVar3 = GetActiveClanData(task->m_controllerIndex);
       uVar6 = 0;
       if (pAVar3->numClanMembers != 0) {
         do {
@@ -3686,8 +3670,8 @@ OnlineClan::UpdateMemberRoleCallback(GenericTask *param_1,eTaskManagerTaskState 
       }
     }
     else {
-      uVar4 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-      local_a8 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+      uVar4 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+      local_a8 = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
       local_a0 = uVar4;
       Com_PrintError(0xe,"[Clan] %s: Failed for clan %s (code: %i transid: %zu)\n");
     }
@@ -3708,7 +3692,7 @@ OnlineClan::UpdateMemberRoleCallback(GenericTask *param_1,eTaskManagerTaskState 
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall OnlineClan::UpdateMemberRole(OnlineClan *this,XUID param_1,OnlineClanRole param_2)
+bool __thiscall OnlineClan::UpdateMemberRole(OnlineClan *this,XUID xuid,OnlineClanRole newRole)
 
 {
   int *piVar1;
@@ -3719,9 +3703,9 @@ bool __thiscall OnlineClan::UpdateMemberRole(OnlineClan *this,XUID param_1,Onlin
   DWServicesAccess *this_00;
   DWClans *this_01;
   bdUserAccountID *pbVar6;
-  bdReference<bdRemoteTask> bVar7;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_02;
-  char *pcVar8;
+  char *fmt;
   undefined8 *local_res8;
   XUID local_res10 [2];
   ulong64 local_res20;
@@ -3733,18 +3717,18 @@ bool __thiscall OnlineClan::UpdateMemberRole(OnlineClan *this,XUID param_1,Onlin
   bdUserAccountID local_78;
   
   local_a8 = 0xfffffffffffffffe;
-  local_res10[0].m_id = param_1.m_id;
+  local_res10[0].m_id = xuid.m_id;
   if ((this->m_controllerIndex == -1) ||
      (pAVar5 = GetActiveClanData(this->m_controllerIndex), pAVar5->clan != this)) {
     XUID::ToString(local_res10);
-    pcVar8 = "[Clan] %s: Failed to update player %s in clan %zu isn\'t active.\n";
+    fmt = "[Clan] %s: Failed to update player %s in clan %zu isn\'t active.\n";
 LAB_140bcca53:
-    Com_PrintError(0xe,pcVar8);
+    Com_PrintError(0xe,fmt);
     return false;
   }
   if (this->m_updatingMember != false) {
     XUID::ToString(local_res10);
-    pcVar8 = 
+    fmt = 
     "[Clan] %s: Failed to update player %s in clan %zu because we are updating another member at the moment.\n"
     ;
     goto LAB_140bcca53;
@@ -3752,14 +3736,14 @@ LAB_140bcca53:
   bVar3 = GetMember(this,local_res10[0],local_a0);
   if (!bVar3) {
     XUID::ToString(local_res10);
-    pcVar8 = "[Clan] %s: Failed to find a player %s in clan %zu\n";
+    fmt = "[Clan] %s: Failed to find a player %s in clan %zu\n";
     goto LAB_140bcca53;
   }
   OVar4 = GetLocalControllerRole(this);
   if (OVar4 == MEMBER) {
     XUID::ToString(local_res10);
-    pcVar8 = 
-    "[Clan] %s: Unable to change player %s because we are only a member (controllerindex: %i)";
+    fmt = "[Clan] %s: Unable to change player %s because we are only a member (controllerindex: %i)"
+    ;
     goto LAB_140bcca53;
   }
   local_e8.m_asyncInfo = (IAsyncInfo *)0x0;
@@ -3778,12 +3762,12 @@ LAB_140bcca53:
   this_01 = DWServicesAccess::GetClans(this_00,this->m_controllerIndex);
   local_res20 = XUID::ToUint64(local_res10);
   pbVar6 = bdUserAccountID::bdUserAccountID(&local_78,&local_res20);
-  bVar7 = DWClans::updateMemberRole
+  other = DWClans::updateMemberRole
                     (this_01,(ulong64)&local_res8,(bdUserAccountID *)this->m_id,(ushort)pbVar6,
                      (bdClansAddOrUpdateGroupMemberResponse *)
-                     CONCAT62((int6)((ulonglong)in_stack_ffffffffffffff08 >> 0x10),param_2));
+                     CONCAT62((int6)((ulonglong)in_stack_ffffffffffffff08 >> 0x10),newRole));
   bdReference<bdRemoteTask>::operator=
-            (&local_e8.m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar7.m_ptr);
+            (&local_e8.m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
   if (local_res8 != (undefined8 *)0x0) {
     LOCK();
     piVar1 = (int *)(local_res8 + 1);
@@ -3825,26 +3809,26 @@ LAB_140bcca1f:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl OnlineClan::InviteMemberCallback(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnlineClan::InviteMemberCallback(GenericTask *task,eTaskManagerTaskState state)
 
 {
   OnlineClan *pOVar1;
-  lua_State *plVar2;
-  bool bVar3;
-  bdLobbyErrorCode bVar4;
-  LocalClientNum_t LVar5;
-  uint uVar6;
-  ActiveClanData *pAVar7;
-  bdArray<bdClansFailedMembershipProposal> *pbVar8;
-  ulong64 uVar9;
-  bdUserAccountID *pbVar10;
-  bdArray<bdClansGroupMembershipProposal> *pbVar11;
-  XUID XVar12;
+  lua_State *luaVM;
+  bool bVar2;
+  bdLobbyErrorCode bVar3;
+  LocalClientNum_t localClient;
+  uint uVar4;
+  ActiveClanData *pAVar5;
+  bdArray<bdClansFailedMembershipProposal> *pbVar6;
+  ulong64 uVar7;
+  bdUserAccountID *pbVar8;
+  bdArray<bdClansGroupMembershipProposal> *pbVar9;
+  XUID xuid;
   bdUserDetails *this;
-  char *pcVar13;
-  ClanFailureEntry *pCVar14;
-  int iVar15;
-  bool bVar16;
+  char *src;
+  ClanFailureEntry *pCVar10;
+  int iVar11;
+  bool bVar12;
   undefined1 auStack_6d8 [32];
   ulong64 local_6b8;
   ulong64 local_6b0;
@@ -3863,69 +3847,69 @@ void __cdecl OnlineClan::InviteMemberCallback(GenericTask *param_1,eTaskManagerT
   
   local_698 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_6d8;
-  pOVar1 = param_1->m_appData;
+  pOVar1 = task->m_appData;
   if ((pOVar1->m_controllerIndex == -1) ||
-     (pAVar7 = GetActiveClanData(pOVar1->m_controllerIndex), pAVar7->clan != pOVar1)) {
+     (pAVar5 = GetActiveClanData(pOVar1->m_controllerIndex), pAVar5->clan != pOVar1)) {
     Com_PrintError(0xe,"[Clan] %s: clan not active\n");
   }
   else {
-    bVar16 = param_2 == TASKSTATE_SUCCESS;
-    if (param_2 == TASKSTATE_SUCCESS) {
-      pbVar8 = bdClansProposeMembershipsResponse::getFailedProposals
+    bVar12 = state == TASKSTATE_SUCCESS;
+    if (state == TASKSTATE_SUCCESS) {
+      pbVar6 = bdClansProposeMembershipsResponse::getFailedProposals
                          (&pOVar1->m_proposeMembershipsResponse,
                           (bdArray<bdClansFailedMembershipProposal> *)&local_6a8);
-      uVar6 = pbVar8->m_size;
+      uVar4 = pbVar6->m_size;
       bdArray<bdClansFailedMembershipProposal>::~bdArray<bdClansFailedMembershipProposal>
                 ((bdArray<bdClansFailedMembershipProposal> *)&local_6a8);
-      if (uVar6 == 0) {
-        pbVar11 = bdClansProposeMembershipsResponse::getProposals
-                            (&pOVar1->m_proposeMembershipsResponse,&local_6a8);
-        uVar6 = pbVar11->m_size;
+      if (uVar4 == 0) {
+        pbVar9 = bdClansProposeMembershipsResponse::getProposals
+                           (&pOVar1->m_proposeMembershipsResponse,&local_6a8);
+        uVar4 = pbVar9->m_size;
         bdArray<bdClansGroupMembershipProposal>::~bdArray<bdClansGroupMembershipProposal>
                   (&local_6a8);
-        if (uVar6 == 0) {
-          local_6b8 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+        if (uVar4 == 0) {
+          local_6b8 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
           Com_PrintError(0xe,
                          "[Clan] %s: zero failed proposals and zero proposals were returned for clan %s, something has gone wrong, tid %zu\n"
                         );
-          bVar16 = false;
+          bVar12 = false;
         }
         else {
           bdClansGroupMembershipProposal::bdClansGroupMembershipProposal
                     ((bdClansGroupMembershipProposal *)local_5f8);
-          pbVar11 = bdClansProposeMembershipsResponse::getProposals
-                              (&pOVar1->m_proposeMembershipsResponse,&local_6a8);
+          pbVar9 = bdClansProposeMembershipsResponse::getProposals
+                             (&pOVar1->m_proposeMembershipsResponse,&local_6a8);
           bdArray<bdClansGroupMembershipProposal>::get
-                    (pbVar11,0,(bdClansGroupMembershipProposal *)local_5f8);
+                    (pbVar9,0,(bdClansGroupMembershipProposal *)local_5f8);
           bdArray<bdClansGroupMembershipProposal>::~bdArray<bdClansGroupMembershipProposal>
                     (&local_6a8);
-          uVar9 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-          pbVar10 = bdClansGroupMembershipProposal::getTargetUser
-                              ((bdClansGroupMembershipProposal *)local_5f8,
-                               (bdUserAccountID *)local_688);
-          bdUserAccountID::getUserID(pbVar10);
-          local_6b8 = uVar9;
+          uVar7 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+          pbVar8 = bdClansGroupMembershipProposal::getTargetUser
+                             ((bdClansGroupMembershipProposal *)local_5f8,
+                              (bdUserAccountID *)local_688);
+          bdUserAccountID::getUserID(pbVar8);
+          local_6b8 = uVar7;
           Com_Printf(0xe,"[Clan] %s: Successfully sent invite to player %zu, tid: %zu\n");
           bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_688 + 0x38));
           bdReferencable::~bdReferencable((bdReferencable *)(local_688 + 0x38));
-          pAVar7 = GetActiveClanData(param_1->m_controllerIndex);
-          if (pAVar7->numClanInvites < 100) {
-            pbVar10 = bdClansGroupMembershipProposal::getTargetUser
-                                ((bdClansGroupMembershipProposal *)local_5f8,
-                                 (bdUserAccountID *)local_688);
-            bdUserAccountID::getUserID(pbVar10);
-            XVar12 = XUID::FromUniversalId((ulong64)&local_6a8);
-            XUID::operator=(&pAVar7->clanInvites[pAVar7->numClanInvites].xuid,(XUID *)XVar12.m_id);
+          pAVar5 = GetActiveClanData(task->m_controllerIndex);
+          if (pAVar5->numClanInvites < 100) {
+            pbVar8 = bdClansGroupMembershipProposal::getTargetUser
+                               ((bdClansGroupMembershipProposal *)local_5f8,
+                                (bdUserAccountID *)local_688);
+            bdUserAccountID::getUserID(pbVar8);
+            xuid = XUID::FromUniversalId((ulong64)&local_6a8);
+            XUID::operator=(&pAVar5->clanInvites[pAVar5->numClanInvites].xuid,(XUID *)xuid.m_id);
             bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_688 + 0x38));
             bdReferencable::~bdReferencable((bdReferencable *)(local_688 + 0x38));
             this = bdClansGroupMembershipProposal::getTargetUserDetails
                              ((bdClansGroupMembershipProposal *)local_5f8,(bdUserDetails *)local_688
                              );
-            pcVar13 = bdUserDetails::getUsername(this);
-            Core_strcpy(pAVar7->clanInvites[pAVar7->numClanInvites].name,0x24,pcVar13);
+            src = bdUserDetails::getUsername(this);
+            Core_strcpy(pAVar5->clanInvites[pAVar5->numClanInvites].name,0x24,src);
             bdUserDetails::~bdUserDetails((bdUserDetails *)local_608);
             bdReferencable::~bdReferencable((bdReferencable *)local_608);
-            pAVar7->numClanInvites = pAVar7->numClanInvites + 1;
+            pAVar5->numClanInvites = pAVar5->numClanInvites + 1;
           }
           bdClansGroupMembershipProposal::_vbase_destructor_
                     ((bdClansGroupMembershipProposal *)local_5f8);
@@ -3934,23 +3918,23 @@ void __cdecl OnlineClan::InviteMemberCallback(GenericTask *param_1,eTaskManagerT
       else {
         bdClansFailedMembershipProposal::bdClansFailedMembershipProposal
                   ((bdClansFailedMembershipProposal *)local_5f8);
-        pbVar8 = bdClansProposeMembershipsResponse::getFailedProposals
+        pbVar6 = bdClansProposeMembershipsResponse::getFailedProposals
                            (&pOVar1->m_proposeMembershipsResponse,
                             (bdArray<bdClansFailedMembershipProposal> *)&local_6a8);
         bdArray<bdClansFailedMembershipProposal>::get
-                  (pbVar8,0,(bdClansFailedMembershipProposal *)local_5f8);
+                  (pbVar6,0,(bdClansFailedMembershipProposal *)local_5f8);
         bdArray<bdClansFailedMembershipProposal>::~bdArray<bdClansFailedMembershipProposal>
                   ((bdArray<bdClansFailedMembershipProposal> *)&local_6a8);
-        uVar9 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-        pbVar10 = bdClansFailedMembershipProposal::getUser
-                            ((bdClansFailedMembershipProposal *)local_5f8,
-                             (bdUserAccountID *)local_688);
-        bdUserAccountID::getUserID(pbVar10);
-        local_6b8 = uVar9;
+        uVar7 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+        pbVar8 = bdClansFailedMembershipProposal::getUser
+                           ((bdClansFailedMembershipProposal *)local_5f8,
+                            (bdUserAccountID *)local_688);
+        bdUserAccountID::getUserID(pbVar8);
+        local_6b8 = uVar7;
         Com_PrintError(0xe,"[Clan] %s: Failed to send invite to player %zu, tid %zu\n");
         bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_688 + 0x38));
         bdReferencable::~bdReferencable((bdReferencable *)(local_688 + 0x38));
-        bVar16 = false;
+        bVar12 = false;
         bdStructBufferSerializable::~bdStructBufferSerializable(&local_538);
         bdReferencable::~bdReferencable(&local_518);
         bdStructBufferSerializable::~bdStructBufferSerializable
@@ -3963,35 +3947,35 @@ void __cdecl OnlineClan::InviteMemberCallback(GenericTask *param_1,eTaskManagerT
       }
     }
     else {
-      uVar9 = bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-      bVar4 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-      local_6b8 = CONCAT44(local_6b8._4_4_,bVar4);
-      local_6b0 = uVar9;
+      uVar7 = bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+      bVar3 = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
+      local_6b8 = CONCAT44(local_6b8._4_4_,bVar3);
+      local_6b0 = uVar7;
       Com_PrintError(0xe,"[Clan] %s: Failed for clan %s (code: %i transid: %zu)\n");
     }
-    bVar4 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-    plVar2 = LUI_luaVM;
-    iVar15 = param_1->m_controllerIndex;
-    LVar5 = CL_Mgr_GetClientFromController(iVar15);
-    bVar3 = LUI_BeginEvent(LVar5,"send_toast_notification",plVar2);
-    if (bVar3) {
+    bVar3 = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
+    luaVM = LUI_luaVM;
+    iVar11 = task->m_controllerIndex;
+    localClient = CL_Mgr_GetClientFromController(iVar11);
+    bVar2 = LUI_BeginEvent(localClient,"send_toast_notification",luaVM);
+    if (bVar2) {
       LUI_BeginTable("options",0,3,LUI_luaVM);
       LUI_SetTableString("genEventName","clans_invite_sent",LUI_luaVM);
-      LUI_SetTableInt("controllerIndex",(longlong)iVar15,LUI_luaVM);
-      LUI_SetTableInt("success",(ulonglong)bVar16,LUI_luaVM);
-      if (bVar16 == false) {
-        iVar15 = 0;
-        uVar6 = 0;
-        pCVar14 = s_clanFailureEntries;
+      LUI_SetTableInt("controllerIndex",(longlong)iVar11,LUI_luaVM);
+      LUI_SetTableInt("success",(ulonglong)bVar12,LUI_luaVM);
+      if (bVar12 == false) {
+        iVar11 = 0;
+        uVar4 = 0;
+        pCVar10 = s_clanFailureEntries;
         do {
-          if (pCVar14->error == bVar4) {
-            iVar15 = s_clanFailureEntries[(int)uVar6].luiError;
+          if (pCVar10->error == bVar3) {
+            iVar11 = s_clanFailureEntries[(int)uVar4].luiError;
             break;
           }
-          uVar6 = uVar6 + 1;
-          pCVar14 = pCVar14 + 1;
-        } while (uVar6 < 0xe);
-        LUI_SetTableInt("error",(longlong)iVar15,LUI_luaVM);
+          uVar4 = uVar4 + 1;
+          pCVar10 = pCVar10 + 1;
+        } while (uVar4 < 0xe);
+        LUI_SetTableInt("error",(longlong)iVar11,LUI_luaVM);
       }
       LUI_EndTable(LUI_luaVM);
       LUI_EndEvent(LUI_luaVM);
@@ -4007,7 +3991,7 @@ void __cdecl OnlineClan::InviteMemberCallback(GenericTask *param_1,eTaskManagerT
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall OnlineClan::InviteMember(OnlineClan *this,XUID param_1)
+bool __thiscall OnlineClan::InviteMember(OnlineClan *this,XUID xuid)
 
 {
   longlong *plVar1;
@@ -4038,7 +4022,7 @@ bool __thiscall OnlineClan::InviteMember(OnlineClan *this,XUID param_1)
   
   local_a0 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_128;
-  local_res10.m_id = param_1.m_id;
+  local_res10.m_id = xuid.m_id;
   if ((this->m_controllerIndex == -1) ||
      (pAVar6 = GetActiveClanData(this->m_controllerIndex), pAVar6->clan != this)) {
     Com_PrintError(0xe,"[Clan] %s: not active\n");
@@ -4132,7 +4116,7 @@ LAB_140bc7f76:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-OnlineClan::CancelMemberInvitationCallback(GenericTask *param_1,eTaskManagerTaskState param_2)
+OnlineClan::CancelMemberInvitationCallback(GenericTask *task,eTaskManagerTaskState state)
 
 {
   OnlineClanMember *pOVar1;
@@ -4146,16 +4130,16 @@ OnlineClan::CancelMemberInvitationCallback(GenericTask *param_1,eTaskManagerTask
   bool bVar9;
   bool bVar10;
   undefined4 uVar11;
-  bdLobbyErrorCode bVar12;
-  ActiveClanData *pAVar13;
-  bdArray<bdClansFailedMembershipProposal> *pbVar14;
-  bdUserAccountID *pbVar15;
-  bdArray<bdClansRemovedMembershipProposal> *pbVar16;
+  bdLobbyErrorCode errorCode;
+  ActiveClanData *pAVar12;
+  bdArray<bdClansFailedMembershipProposal> *pbVar13;
+  bdUserAccountID *pbVar14;
+  bdArray<bdClansRemovedMembershipProposal> *pbVar15;
+  ulong64 uVar16;
   ulong64 uVar17;
-  ulong64 uVar18;
-  uint uVar19;
-  ulonglong uVar20;
-  bool bVar21;
+  uint uVar18;
+  ulonglong uVar19;
+  bool success;
   undefined1 auStackY_208 [32];
   bdArray<bdClansRemovedMembershipProposal> local_1c0;
   undefined8 local_1b0;
@@ -4172,114 +4156,114 @@ OnlineClan::CancelMemberInvitationCallback(GenericTask *param_1,eTaskManagerTask
   
   local_1b0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_208;
-  pOVar3 = param_1->m_appData;
+  pOVar3 = task->m_appData;
   if ((pOVar3->m_controllerIndex == -1) ||
-     (pAVar13 = GetActiveClanData(pOVar3->m_controllerIndex), pAVar13->clan != pOVar3)) {
+     (pAVar12 = GetActiveClanData(pOVar3->m_controllerIndex), pAVar12->clan != pOVar3)) {
     Com_PrintError(0xe,"[Clan] %s: clan not active\n");
   }
   else {
-    bVar21 = param_2 == TASKSTATE_SUCCESS;
-    if (param_2 == TASKSTATE_SUCCESS) {
-      pbVar14 = bdClansRemoveProposalsResponse::getFailedProposals
+    success = state == TASKSTATE_SUCCESS;
+    if (state == TASKSTATE_SUCCESS) {
+      pbVar13 = bdClansRemoveProposalsResponse::getFailedProposals
                           (&pOVar3->m_removeProposalsResponse,
                            (bdArray<bdClansFailedMembershipProposal> *)&local_1c0);
-      uVar19 = pbVar14->m_size;
+      uVar18 = pbVar13->m_size;
       bdArray<bdClansFailedMembershipProposal>::~bdArray<bdClansFailedMembershipProposal>
                 ((bdArray<bdClansFailedMembershipProposal> *)&local_1c0);
-      if (uVar19 == 0) {
-        pbVar16 = bdClansRemoveProposalsResponse::getProposals
+      if (uVar18 == 0) {
+        pbVar15 = bdClansRemoveProposalsResponse::getProposals
                             (&pOVar3->m_removeProposalsResponse,&local_1c0);
-        uVar19 = pbVar16->m_size;
+        uVar18 = pbVar15->m_size;
         bdArray<bdClansRemovedMembershipProposal>::~bdArray<bdClansRemovedMembershipProposal>
                   (&local_1c0);
-        if (uVar19 == 0) {
-          bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+        if (uVar18 == 0) {
+          bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
           Com_PrintError(0xe,
                          "[Clan] %s: zero failed proposals and zero proposals were returned for clan %s, something has gone wrong, tid %zu\n"
                         );
-          bVar21 = false;
+          success = false;
         }
         else {
           bdClansRemovedMembershipProposal::bdClansRemovedMembershipProposal
                     ((bdClansRemovedMembershipProposal *)local_158);
-          pbVar16 = bdClansRemoveProposalsResponse::getProposals
+          pbVar15 = bdClansRemoveProposalsResponse::getProposals
                               (&pOVar3->m_removeProposalsResponse,&local_1c0);
           bdArray<bdClansRemovedMembershipProposal>::get
-                    (pbVar16,0,(bdClansRemovedMembershipProposal *)local_158);
+                    (pbVar15,0,(bdClansRemovedMembershipProposal *)local_158);
           bdArray<bdClansRemovedMembershipProposal>::~bdArray<bdClansRemovedMembershipProposal>
                     (&local_1c0);
-          pbVar15 = bdClansRemovedMembershipProposal::getTargetUser
+          pbVar14 = bdClansRemovedMembershipProposal::getTargetUser
                               ((bdClansRemovedMembershipProposal *)local_158,
                                (bdUserAccountID *)local_1a8);
-          bdUserAccountID::getUserID(pbVar15);
+          bdUserAccountID::getUserID(pbVar14);
           Com_Printf(0xe,"[Clan] %s: Successfully canceled invite to player %zu\n");
           bdUserAccountID::~bdUserAccountID((bdUserAccountID *)local_170);
           bdReferencable::~bdReferencable((bdReferencable *)local_170);
-          pAVar13 = GetActiveClanData(param_1->m_controllerIndex);
-          if (pAVar13->numClanInvites == 0) {
+          pAVar12 = GetActiveClanData(task->m_controllerIndex);
+          if (pAVar12->numClanInvites == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_clan.cpp",0x5ce
                                ,ASSERT_TYPE_ASSERT,"(activeData->numClanInvites > 0)","%s");
           }
-          uVar20 = 0;
-          if (pAVar13->numClanInvites != 0) {
+          uVar19 = 0;
+          if (pAVar12->numClanInvites != 0) {
             do {
-              pbVar15 = bdClansRemovedMembershipProposal::getTargetUser
+              pbVar14 = bdClansRemovedMembershipProposal::getTargetUser
                                   ((bdClansRemovedMembershipProposal *)local_158,
                                    (bdUserAccountID *)local_1a8);
-              uVar17 = XUID::ToUint64(&pAVar13->clanInvites[uVar20].xuid);
-              uVar18 = bdUserAccountID::getUserID(pbVar15);
+              uVar16 = XUID::ToUint64(&pAVar12->clanInvites[uVar19].xuid);
+              uVar17 = bdUserAccountID::getUserID(pbVar14);
               bdUserAccountID::~bdUserAccountID((bdUserAccountID *)local_170);
               bdReferencable::~bdReferencable((bdReferencable *)local_170);
-              if (uVar17 == uVar18) {
-                uVar19 = pAVar13->numClanInvites - 1;
-                pOVar1 = pAVar13->clanInvites + uVar19;
+              if (uVar16 == uVar17) {
+                uVar18 = pAVar12->numClanInvites - 1;
+                pOVar1 = pAVar12->clanInvites + uVar18;
                 uVar4 = *(undefined8 *)(pOVar1->name + 8);
                 uVar5 = *(undefined8 *)(pOVar1->name + 0x10);
                 uVar6 = *(undefined8 *)(pOVar1->name + 0x18);
-                pOVar2 = pAVar13->clanInvites + uVar20;
+                pOVar2 = pAVar12->clanInvites + uVar19;
                 *(undefined8 *)pOVar2->name = *(undefined8 *)pOVar1->name;
                 *(undefined8 *)(pOVar2->name + 8) = uVar4;
                 *(undefined8 *)(pOVar2->name + 0x10) = uVar5;
                 *(undefined8 *)(pOVar2->name + 0x18) = uVar6;
-                pcVar7 = pAVar13->clanInvites[uVar19].name;
+                pcVar7 = pAVar12->clanInvites[uVar18].name;
                 uVar4 = *(undefined8 *)(pcVar7 + 0x28);
                 uVar5 = *(undefined8 *)(pcVar7 + 0x30);
                 uVar6 = *(undefined8 *)(pcVar7 + 0x38);
-                pcVar8 = pAVar13->clanInvites[uVar20].name;
+                pcVar8 = pAVar12->clanInvites[uVar19].name;
                 *(undefined8 *)(pcVar8 + 0x20) = *(undefined8 *)(pcVar7 + 0x20);
                 *(undefined8 *)(pcVar8 + 0x28) = uVar4;
                 *(undefined8 *)(pcVar8 + 0x30) = uVar5;
                 *(undefined8 *)(pcVar8 + 0x38) = uVar6;
-                pcVar7 = pAVar13->clanInvites[uVar19].nameWithHash;
+                pcVar7 = pAVar12->clanInvites[uVar18].nameWithHash;
                 uVar4 = *(undefined8 *)(pcVar7 + 0x24);
                 uVar5 = *(undefined8 *)(pcVar7 + 0x2c);
                 uVar6 = *(undefined8 *)(pcVar7 + 0x34);
-                pcVar8 = pAVar13->clanInvites[uVar20].nameWithHash;
+                pcVar8 = pAVar12->clanInvites[uVar19].nameWithHash;
                 *(undefined8 *)(pcVar8 + 0x1c) = *(undefined8 *)(pcVar7 + 0x1c);
                 *(undefined8 *)(pcVar8 + 0x24) = uVar4;
                 *(undefined8 *)(pcVar8 + 0x2c) = uVar5;
                 *(undefined8 *)(pcVar8 + 0x34) = uVar6;
-                pcVar7 = pAVar13->clanInvites[uVar19].nameWithHash;
-                uVar17 = ((XUID *)(pcVar7 + 0x44))->m_id;
-                pcVar8 = pAVar13->clanInvites[uVar20].nameWithHash;
+                pcVar7 = pAVar12->clanInvites[uVar18].nameWithHash;
+                uVar16 = ((XUID *)(pcVar7 + 0x44))->m_id;
+                pcVar8 = pAVar12->clanInvites[uVar19].nameWithHash;
                 *(undefined8 *)(pcVar8 + 0x3c) = *(undefined8 *)(pcVar7 + 0x3c);
-                ((XUID *)(pcVar8 + 0x44))->m_id = uVar17;
-                pOVar1 = pAVar13->clanInvites + uVar19;
+                ((XUID *)(pcVar8 + 0x44))->m_id = uVar16;
+                pOVar1 = pAVar12->clanInvites + uVar18;
                 bVar9 = pOVar1->isActiveClan;
                 bVar10 = pOVar1->isOnline;
                 uVar11 = *(undefined4 *)&pOVar1->field_0x74;
-                pOVar2 = pAVar13->clanInvites + uVar20;
+                pOVar2 = pAVar12->clanInvites + uVar19;
                 pOVar2->role = pOVar1->role;
                 pOVar2->isActiveClan = bVar9;
                 pOVar2->isOnline = bVar10;
                 *(undefined4 *)&pOVar2->field_0x74 = uVar11;
-                pAVar13->numClanInvites = pAVar13->numClanInvites - 1;
+                pAVar12->numClanInvites = pAVar12->numClanInvites - 1;
                 break;
               }
-              uVar19 = (int)uVar20 + 1;
-              uVar20 = (ulonglong)uVar19;
-            } while (uVar19 < pAVar13->numClanInvites);
+              uVar18 = (int)uVar19 + 1;
+              uVar19 = (ulonglong)uVar18;
+            } while (uVar18 < pAVar12->numClanInvites);
           }
           bdStructBufferSerializable::~bdStructBufferSerializable
                     ((bdStructBufferSerializable *)local_90);
@@ -4296,21 +4280,21 @@ OnlineClan::CancelMemberInvitationCallback(GenericTask *param_1,eTaskManagerTask
       else {
         bdClansFailedMembershipProposal::bdClansFailedMembershipProposal
                   ((bdClansFailedMembershipProposal *)local_158);
-        pbVar14 = bdClansRemoveProposalsResponse::getFailedProposals
+        pbVar13 = bdClansRemoveProposalsResponse::getFailedProposals
                             (&pOVar3->m_removeProposalsResponse,
                              (bdArray<bdClansFailedMembershipProposal> *)&local_1c0);
         bdArray<bdClansFailedMembershipProposal>::get
-                  (pbVar14,0,(bdClansFailedMembershipProposal *)local_158);
+                  (pbVar13,0,(bdClansFailedMembershipProposal *)local_158);
         bdArray<bdClansFailedMembershipProposal>::~bdArray<bdClansFailedMembershipProposal>
                   ((bdArray<bdClansFailedMembershipProposal> *)&local_1c0);
-        pbVar15 = bdClansFailedMembershipProposal::getUser
+        pbVar14 = bdClansFailedMembershipProposal::getUser
                             ((bdClansFailedMembershipProposal *)local_158,
                              (bdUserAccountID *)local_1a8);
-        bdUserAccountID::getUserID(pbVar15);
+        bdUserAccountID::getUserID(pbVar14);
         Com_PrintError(0xe,"[Clan] %s: Failed to cancel invite to player %zu\n");
         bdUserAccountID::~bdUserAccountID((bdUserAccountID *)local_170);
         bdReferencable::~bdReferencable((bdReferencable *)local_170);
-        bVar21 = false;
+        success = false;
         bdStructBufferSerializable::~bdStructBufferSerializable
                   ((bdStructBufferSerializable *)(local_b0 + 0x18));
         bdReferencable::~bdReferencable((bdReferencable *)(local_90 + 0x18));
@@ -4324,14 +4308,14 @@ OnlineClan::CancelMemberInvitationCallback(GenericTask *param_1,eTaskManagerTask
       }
     }
     else {
-      bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-      bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
       Com_PrintError(0xe,"[Clan] %s: Failed for clan %s (code: %i transid: %zu)\n");
     }
-    bVar12 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+    errorCode = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
     OnlineClan_SendLuaClanNotification
-              (param_1->m_controllerIndex,bVar21,pOVar3->m_id,pOVar3->m_name,pOVar3->m_clanTag,
-               "clans_invite_canceled",bVar12);
+              (task->m_controllerIndex,success,pOVar3->m_id,pOVar3->m_name,pOVar3->m_clanTag,
+               "clans_invite_canceled",errorCode);
   }
   return;
 }
@@ -4341,7 +4325,7 @@ OnlineClan::CancelMemberInvitationCallback(GenericTask *param_1,eTaskManagerTask
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall OnlineClan::CancelMemberInvitation(OnlineClan *this,XUID param_1)
+bool __thiscall OnlineClan::CancelMemberInvitation(OnlineClan *this,XUID xuid)
 
 {
   longlong *plVar1;
@@ -4352,8 +4336,8 @@ bool __thiscall OnlineClan::CancelMemberInvitation(OnlineClan *this,XUID param_1
   ActiveClanData *pAVar6;
   DWServicesAccess *this_00;
   DWClans *this_01;
-  bdUserAccountID *pbVar7;
-  bdReference<bdRemoteTask> bVar8;
+  bdUserAccountID *response;
+  bdReference<bdRemoteTask> bVar7;
   TaskManager *this_02;
   undefined8 *local_res8;
   XUID local_res10;
@@ -4368,7 +4352,7 @@ bool __thiscall OnlineClan::CancelMemberInvitation(OnlineClan *this,XUID param_1
   bdUserAccountID local_78;
   
   local_98 = 0xfffffffffffffffe;
-  local_res10.m_id = param_1.m_id;
+  local_res10.m_id = xuid.m_id;
   if ((this->m_controllerIndex == -1) ||
      (pAVar6 = GetActiveClanData(this->m_controllerIndex), pAVar6->clan != this)) {
     Com_PrintError(0xe,"[Clan] %s: not active\n");
@@ -4389,11 +4373,11 @@ bool __thiscall OnlineClan::CancelMemberInvitation(OnlineClan *this,XUID param_1
   this_00 = DWServicesAccess::GetInstance();
   this_01 = DWServicesAccess::GetClans(this_00,this->m_controllerIndex);
   local_res18[0] = XUID::ToUint64(&local_res10);
-  pbVar7 = bdUserAccountID::bdUserAccountID(&local_78,local_res18);
-  bVar8 = DWClans::cancelInvite
+  response = bdUserAccountID::bdUserAccountID(&local_78,local_res18);
+  bVar7 = DWClans::cancelInvite
                     (this_01,(ulong64)&local_res8,(bdUserAccountID *)this->m_id,
-                     (bdClansRemoveProposalsResponse *)pbVar7);
-  if (bVar8.m_ptr != (bdRemoteTask *)(local_d8 + 0x20)) {
+                     (bdClansRemoveProposalsResponse *)response);
+  if (bVar7.m_ptr != (bdRemoteTask *)(local_d8 + 0x20)) {
     if ((bdRemoteTask *)local_d8._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_d8._32_8_ + 8);
@@ -4404,7 +4388,7 @@ bool __thiscall OnlineClan::CancelMemberInvitation(OnlineClan *this,XUID param_1
         (**(code **)*(longlong *)local_d8._32_8_)(local_d8._32_8_,1);
       }
     }
-    local_d8._32_8_ = (bVar8.m_ptr)->_padding_;
+    local_d8._32_8_ = (bVar7.m_ptr)->_padding_;
     if ((bdRemoteTask *)local_d8._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       *(int *)&((bdRemoteTask *)local_d8._32_8_)->_padding_ =
@@ -4467,7 +4451,7 @@ LAB_140bc46c7:
 
 // 140BCA8A0  RemovePlayerNotification  (online/online_clan.cpp:1544)
 
-void __thiscall OnlineClan::RemovePlayerNotification(OnlineClan *this,XUID param_1)
+void __thiscall OnlineClan::RemovePlayerNotification(OnlineClan *this,XUID xuid)
 
 {
   OnlineClanMember *pOVar1;
@@ -4487,7 +4471,7 @@ void __thiscall OnlineClan::RemovePlayerNotification(OnlineClan *this,XUID param
   uint uVar14;
   XUID local_res10;
   
-  local_res10.m_id = param_1.m_id;
+  local_res10.m_id = xuid.m_id;
   if ((this->m_controllerIndex == -1) ||
      (pAVar12 = GetActiveClanData(this->m_controllerIndex), pAVar12->clan != this)) {
     Com_Printf(0xe,
@@ -4564,7 +4548,7 @@ void __thiscall OnlineClan::RemovePlayerNotification(OnlineClan *this,XUID param
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnlineClan::RemoveMemberCallback(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnlineClan::RemoveMemberCallback(GenericTask *task,eTaskManagerTaskState state)
 
 {
   OnlineClanMember *pOVar1;
@@ -4581,25 +4565,25 @@ void __cdecl OnlineClan::RemoveMemberCallback(GenericTask *param_1,eTaskManagerT
   bool bVar12;
   undefined4 uVar13;
   bool bVar14;
-  bdLobbyErrorCode bVar15;
-  ActiveClanData *pAVar16;
+  bdLobbyErrorCode errorCode;
+  ActiveClanData *pAVar15;
   OnlinePresenceNotifications *this;
+  uint uVar16;
   uint uVar17;
-  uint uVar18;
   XUID local_res8;
   
-  pvVar3 = param_1->m_appData;
+  pvVar3 = task->m_appData;
   pOVar4 = *(OnlineClan **)((longlong)pvVar3 + 0x28);
   if ((pOVar4->m_controllerIndex == -1) ||
-     (pAVar16 = GetActiveClanData(pOVar4->m_controllerIndex), pAVar16->clan != pOVar4)) {
+     (pAVar15 = GetActiveClanData(pOVar4->m_controllerIndex), pAVar15->clan != pOVar4)) {
     Com_PrintError(0xe,"[Clan] %s: clan not active\n");
     return;
   }
-  if (param_2 == TASKSTATE_SUCCESS) {
-    pAVar16 = GetActiveClanData(param_1->m_controllerIndex);
+  if (state == TASKSTATE_SUCCESS) {
+    pAVar15 = GetActiveClanData(task->m_controllerIndex);
     XUID::ToString((XUID *)((longlong)pvVar3 + 0x20));
     Com_Printf(0xe,"[Clan] %s: Successfully removed player %s\n");
-    if (pAVar16->numClanMembers == 0) {
+    if (pAVar15->numClanMembers == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_clan.cpp",0x638,
                          ASSERT_TYPE_ASSERT,"(activeData->numClanMembers > 0)","%s");
@@ -4607,88 +4591,88 @@ void __cdecl OnlineClan::RemoveMemberCallback(GenericTask *param_1,eTaskManagerT
     pOVar5 = *(OnlineClan **)((longlong)pvVar3 + 0x28);
     local_res8.m_id = ((XUID *)((longlong)pvVar3 + 0x20))->m_id;
     if ((pOVar5->m_controllerIndex == -1) ||
-       (pAVar16 = GetActiveClanData(pOVar5->m_controllerIndex), pAVar16->clan != pOVar5)) {
+       (pAVar15 = GetActiveClanData(pOVar5->m_controllerIndex), pAVar15->clan != pOVar5)) {
       Com_Printf(0xe,
                  "[Clan] %s: ignoring player remove notification since this clan %zu isn\'t active\n"
                 );
     }
     else {
-      pAVar16 = GetActiveClanData(pOVar5->m_controllerIndex);
-      uVar18 = 0;
+      pAVar15 = GetActiveClanData(pOVar5->m_controllerIndex);
       uVar17 = 0;
-      if (pAVar16->numClanMembers == 0) {
+      uVar16 = 0;
+      if (pAVar15->numClanMembers == 0) {
 LAB_140bca716:
-        pOVar5->m_deactivatedNumMembers = uVar17;
+        pOVar5->m_deactivatedNumMembers = uVar16;
       }
       else {
         do {
-          bVar14 = XUID::operator==(&pAVar16->members[uVar18].xuid,&local_res8);
-          uVar17 = pAVar16->numClanMembers;
+          bVar14 = XUID::operator==(&pAVar15->members[uVar17].xuid,&local_res8);
+          uVar16 = pAVar15->numClanMembers;
           if (bVar14) {
-            uVar17 = uVar17 - 1;
-            pOVar1 = pAVar16->members + uVar17;
+            uVar16 = uVar16 - 1;
+            pOVar1 = pAVar15->members + uVar16;
             uVar7 = *(undefined8 *)(pOVar1->name + 8);
             uVar8 = *(undefined8 *)(pOVar1->name + 0x10);
             uVar9 = *(undefined8 *)(pOVar1->name + 0x18);
-            pOVar2 = pAVar16->members + uVar18;
+            pOVar2 = pAVar15->members + uVar17;
             *(undefined8 *)pOVar2->name = *(undefined8 *)pOVar1->name;
             *(undefined8 *)(pOVar2->name + 8) = uVar7;
             *(undefined8 *)(pOVar2->name + 0x10) = uVar8;
             *(undefined8 *)(pOVar2->name + 0x18) = uVar9;
-            pcVar10 = pAVar16->members[uVar17].name;
+            pcVar10 = pAVar15->members[uVar16].name;
             uVar7 = *(undefined8 *)(pcVar10 + 0x28);
             uVar8 = *(undefined8 *)(pcVar10 + 0x30);
             uVar9 = *(undefined8 *)(pcVar10 + 0x38);
-            pcVar11 = pAVar16->members[uVar18].name;
+            pcVar11 = pAVar15->members[uVar17].name;
             *(undefined8 *)(pcVar11 + 0x20) = *(undefined8 *)(pcVar10 + 0x20);
             *(undefined8 *)(pcVar11 + 0x28) = uVar7;
             *(undefined8 *)(pcVar11 + 0x30) = uVar8;
             *(undefined8 *)(pcVar11 + 0x38) = uVar9;
-            pcVar10 = pAVar16->members[uVar17].nameWithHash;
+            pcVar10 = pAVar15->members[uVar16].nameWithHash;
             uVar7 = *(undefined8 *)(pcVar10 + 0x24);
             uVar8 = *(undefined8 *)(pcVar10 + 0x2c);
             uVar9 = *(undefined8 *)(pcVar10 + 0x34);
-            pcVar11 = pAVar16->members[uVar18].nameWithHash;
+            pcVar11 = pAVar15->members[uVar17].nameWithHash;
             *(undefined8 *)(pcVar11 + 0x1c) = *(undefined8 *)(pcVar10 + 0x1c);
             *(undefined8 *)(pcVar11 + 0x24) = uVar7;
             *(undefined8 *)(pcVar11 + 0x2c) = uVar8;
             *(undefined8 *)(pcVar11 + 0x34) = uVar9;
-            pcVar10 = pAVar16->members[uVar17].nameWithHash;
+            pcVar10 = pAVar15->members[uVar16].nameWithHash;
             uVar6 = ((XUID *)(pcVar10 + 0x44))->m_id;
-            pcVar11 = pAVar16->members[uVar18].nameWithHash;
+            pcVar11 = pAVar15->members[uVar17].nameWithHash;
             *(undefined8 *)(pcVar11 + 0x3c) = *(undefined8 *)(pcVar10 + 0x3c);
             ((XUID *)(pcVar11 + 0x44))->m_id = uVar6;
-            pOVar1 = pAVar16->members + uVar17;
+            pOVar1 = pAVar15->members + uVar16;
             bVar14 = pOVar1->isActiveClan;
             bVar12 = pOVar1->isOnline;
             uVar13 = *(undefined4 *)&pOVar1->field_0x74;
-            pOVar2 = pAVar16->members + uVar18;
+            pOVar2 = pAVar15->members + uVar17;
             pOVar2->role = pOVar1->role;
             pOVar2->isActiveClan = bVar14;
             pOVar2->isOnline = bVar12;
             *(undefined4 *)&pOVar2->field_0x74 = uVar13;
-            pAVar16->numClanMembers = pAVar16->numClanMembers - 1;
+            pAVar15->numClanMembers = pAVar15->numClanMembers - 1;
             this = OnlinePresenceNotifications::GetInstance();
             OnlinePresenceNotifications::UnsubscribeFromUser
                       (this,pOVar5->m_controllerIndex,local_res8,ClanMember);
-            uVar17 = pAVar16->numClanMembers;
+            uVar16 = pAVar15->numClanMembers;
             goto LAB_140bca716;
           }
-          uVar18 = uVar18 + 1;
-        } while (uVar18 < uVar17);
-        pOVar5->m_deactivatedNumMembers = uVar17;
+          uVar17 = uVar17 + 1;
+        } while (uVar17 < uVar16);
+        pOVar5->m_deactivatedNumMembers = uVar16;
       }
     }
   }
   else {
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
     Com_PrintError(0xe,"[Clan] %s: Failed for clan %s (code: %i transid: %zu)\n");
   }
-  bVar15 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+  errorCode = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
   OnlineClan_SendLuaClanNotification
-            (param_1->m_controllerIndex,param_2 == TASKSTATE_SUCCESS,pOVar4->m_id,pOVar4->m_name,
-             pOVar4->m_clanTag,"clans_member_removed",bVar15);
+            (task->m_controllerIndex,state == TASKSTATE_SUCCESS,pOVar4->m_id,pOVar4->m_name,
+             pOVar4->m_clanTag,"clans_member_removed",errorCode);
   return;
 }
 
@@ -4697,7 +4681,7 @@ LAB_140bca716:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall OnlineClan::RemoveMember(OnlineClan *this,XUID param_1)
+bool __thiscall OnlineClan::RemoveMember(OnlineClan *this,XUID xuid)
 
 {
   longlong *plVar1;
@@ -4709,8 +4693,8 @@ bool __thiscall OnlineClan::RemoveMember(OnlineClan *this,XUID param_1)
   ActiveClanData *pAVar7;
   DWServicesAccess *this_00;
   DWClans *this_01;
-  bdUserAccountID *pbVar8;
-  bdReference<bdRemoteTask> bVar9;
+  bdUserAccountID *response;
+  bdReference<bdRemoteTask> bVar8;
   TaskManager *this_02;
   undefined8 *local_res8;
   XUID local_res10;
@@ -4726,7 +4710,7 @@ bool __thiscall OnlineClan::RemoveMember(OnlineClan *this,XUID param_1)
   bdUserAccountID local_70;
   
   local_98 = 0xfffffffffffffffe;
-  local_res10.m_id = param_1.m_id;
+  local_res10.m_id = xuid.m_id;
   if (this->m_controllerIndex == -1) {
 LAB_140bca494:
     Com_PrintError(0xe,"[Clan] %s: not active\n");
@@ -4765,11 +4749,11 @@ LAB_140bca494:
   this_00 = DWServicesAccess::GetInstance();
   this_01 = DWServicesAccess::GetClans(this_00,this->m_controllerIndex);
   local_res18 = XUID::ToUint64(&local_res10);
-  pbVar8 = bdUserAccountID::bdUserAccountID(&local_70,&local_res18);
-  bVar9 = DWClans::removeClanMember
+  response = bdUserAccountID::bdUserAccountID(&local_70,&local_res18);
+  bVar8 = DWClans::removeClanMember
                     (this_01,(ulong64)&local_res8,(bdUserAccountID *)this->m_id,
-                     (bdClansRemoveGroupMemberResponse *)pbVar8);
-  if (bVar9.m_ptr != (bdRemoteTask *)(local_d8 + 0x20)) {
+                     (bdClansRemoveGroupMemberResponse *)response);
+  if (bVar8.m_ptr != (bdRemoteTask *)(local_d8 + 0x20)) {
     if ((bdRemoteTask *)local_d8._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_d8._32_8_ + 8);
@@ -4780,7 +4764,7 @@ LAB_140bca494:
         (**(code **)*(longlong *)local_d8._32_8_)(local_d8._32_8_,1);
       }
     }
-    local_d8._32_8_ = (bVar9.m_ptr)->_padding_;
+    local_d8._32_8_ = (bVar8.m_ptr)->_padding_;
     if ((bdRemoteTask *)local_d8._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       *(int *)&((bdRemoteTask *)local_d8._32_8_)->_padding_ =
@@ -4822,7 +4806,7 @@ LAB_140bca47a:
 
 // 140BC8810  IsUserInvited  (online/online_clan.cpp:1654)
 
-bool __thiscall OnlineClan::IsUserInvited(OnlineClan *this,XUID param_1)
+bool __thiscall OnlineClan::IsUserInvited(OnlineClan *this,XUID xuid)
 
 {
   bool bVar1;
@@ -4830,7 +4814,7 @@ bool __thiscall OnlineClan::IsUserInvited(OnlineClan *this,XUID param_1)
   uint uVar3;
   XUID local_res10 [3];
   
-  local_res10[0].m_id = param_1.m_id;
+  local_res10[0].m_id = xuid.m_id;
   if (this->m_controllerIndex != -1) {
     pAVar2 = GetActiveClanData(this->m_controllerIndex);
     if (pAVar2->clan == this) {
@@ -4855,7 +4839,7 @@ bool __thiscall OnlineClan::IsUserInvited(OnlineClan *this,XUID param_1)
 
 // 140BC76F0  GetMemberRole  (online/online_clan.cpp:1676)
 
-OnlineClanRole __thiscall OnlineClan::GetMemberRole(OnlineClan *this,XUID param_1)
+OnlineClanRole __thiscall OnlineClan::GetMemberRole(OnlineClan *this,XUID xuid)
 
 {
   bool bVar1;
@@ -4863,7 +4847,7 @@ OnlineClanRole __thiscall OnlineClan::GetMemberRole(OnlineClan *this,XUID param_
   uint uVar3;
   XUID local_res10;
   
-  local_res10.m_id = param_1.m_id;
+  local_res10.m_id = xuid.m_id;
   if (this->m_controllerIndex != -1) {
     pAVar2 = GetActiveClanData(this->m_controllerIndex);
     if (pAVar2->clan == this) {
@@ -4899,42 +4883,42 @@ OnlineClanRole __thiscall OnlineClan::GetMemberRole(OnlineClan *this,XUID param_
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnlineClan::LeaveClanCallback(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnlineClan::LeaveClanCallback(GenericTask *task,eTaskManagerTaskState state)
 
 {
   OnlineClan *this;
-  bdLobbyErrorCode bVar1;
-  ActiveClanData *pAVar2;
-  char *pcVar3;
-  bool bVar4;
+  bdLobbyErrorCode errorCode;
+  ActiveClanData *pAVar1;
+  char *luiEvent;
+  bool bVar2;
   
-  this = param_1->m_appData;
+  this = task->m_appData;
   if (this->m_state != LEAVING) {
     Com_PrintError(0xe,"[Clan] %s: clan not in leaving state\n");
     return;
   }
   if (this->m_controllerIndex == -1) {
-    bVar4 = false;
+    bVar2 = false;
   }
   else {
-    pAVar2 = GetActiveClanData(this->m_controllerIndex);
-    bVar4 = pAVar2->clan == this;
+    pAVar1 = GetActiveClanData(this->m_controllerIndex);
+    bVar2 = pAVar1->clan == this;
   }
-  bVar1 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-  pcVar3 = "clans_left_clan_inactive";
-  if (bVar4) {
-    pcVar3 = "clans_left_clan_active";
+  errorCode = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
+  luiEvent = "clans_left_clan_inactive";
+  if (bVar2) {
+    luiEvent = "clans_left_clan_active";
   }
   OnlineClan_SendLuaClanNotification
-            (param_1->m_controllerIndex,param_2 == TASKSTATE_SUCCESS,this->m_id,this->m_name,
-             this->m_clanTag,pcVar3,bVar1);
-  if (param_2 == TASKSTATE_SUCCESS) {
+            (task->m_controllerIndex,state == TASKSTATE_SUCCESS,this->m_id,this->m_name,
+             this->m_clanTag,luiEvent,errorCode);
+  if (state == TASKSTATE_SUCCESS) {
     Com_Printf(0xe,"[Clan] %s: Successfully left clan %s, uninitializing\n");
     Uninit(this);
   }
   else {
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
     Com_PrintError(0xe,"[Clan] %s: Failed to leave clan %s (code: %i transid: %zu)\n");
   }
   return;
@@ -4957,10 +4941,10 @@ bool __thiscall OnlineClan::LeaveClan(OnlineClan *this)
   XUID this_00;
   DWServicesAccess *this_01;
   DWClans *this_02;
-  bdUserAccountID *pbVar7;
-  bdReference<bdRemoteTask> bVar8;
+  bdUserAccountID *response;
+  bdReference<bdRemoteTask> bVar7;
   TaskManager *this_03;
-  uint uVar9;
+  uint uVar8;
   undefined8 *local_res8;
   XUID local_res10;
   XUID local_res18;
@@ -4982,16 +4966,16 @@ bool __thiscall OnlineClan::LeaveClan(OnlineClan *this)
   }
   if ((this->m_controllerIndex == -1) ||
      (pAVar6 = GetActiveClanData(this->m_controllerIndex), pAVar6->clan != this)) {
-    uVar9 = this->m_deactivatedNumMembers;
+    uVar8 = this->m_deactivatedNumMembers;
   }
   else {
     pAVar6 = GetActiveClanData(this->m_controllerIndex);
-    uVar9 = pAVar6->numClanMembers;
+    uVar8 = pAVar6->numClanMembers;
   }
   this_00 = Live_GetXuid((int)local_b0);
   local_res18.m_id = (this->m_owner).m_id;
   bVar5 = XUID::operator==((XUID *)this_00.m_id,&local_res18);
-  if ((bVar5) && (1 < uVar9)) {
+  if ((bVar5) && (1 < uVar8)) {
     Com_PrintError(0xe,
                    "[Clan] %s: local controller %i needs to transfer ownership of %s %zu before leaving\n"
                   );
@@ -5013,11 +4997,11 @@ bool __thiscall OnlineClan::LeaveClan(OnlineClan *this)
   this_01 = DWServicesAccess::GetInstance();
   this_02 = DWServicesAccess::GetClans(this_01,this->m_controllerIndex);
   local_res20 = XUID::ToUint64(&local_res10);
-  pbVar7 = bdUserAccountID::bdUserAccountID(&local_88,&local_res20);
-  bVar8 = DWClans::removeClanMember
+  response = bdUserAccountID::bdUserAccountID(&local_88,&local_res20);
+  bVar7 = DWClans::removeClanMember
                     (this_02,(ulong64)&local_res8,(bdUserAccountID *)this->m_id,
-                     (bdClansRemoveGroupMemberResponse *)pbVar7);
-  if (bVar8.m_ptr != (bdRemoteTask *)(local_f8 + 0x20)) {
+                     (bdClansRemoveGroupMemberResponse *)response);
+  if (bVar7.m_ptr != (bdRemoteTask *)(local_f8 + 0x20)) {
     if ((bdRemoteTask *)local_f8._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_f8._32_8_ + 8);
@@ -5028,7 +5012,7 @@ bool __thiscall OnlineClan::LeaveClan(OnlineClan *this)
         (**(code **)*(longlong *)local_f8._32_8_)(local_f8._32_8_,1);
       }
     }
-    local_f8._32_8_ = (bVar8.m_ptr)->_padding_;
+    local_f8._32_8_ = (bVar7.m_ptr)->_padding_;
     if ((bdRemoteTask *)local_f8._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       *(int *)&((bdRemoteTask *)local_f8._32_8_)->_padding_ =
@@ -5198,30 +5182,30 @@ bool __thiscall OnlineClan::IsActiveClan(OnlineClan *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnlineClan::SetHappyHourCallback(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnlineClan::SetHappyHourCallback(GenericTask *task,eTaskManagerTaskState state)
 
 {
-  int iVar1;
-  OnlineClan *pOVar2;
-  ActiveClanData *pAVar3;
+  int controllerIndex;
+  OnlineClan *pOVar1;
+  ActiveClanData *pAVar2;
   
-  if (param_2 == TASKSTATE_SUCCESS) {
-    pOVar2 = param_1->m_appData;
-    iVar1 = pOVar2->m_controllerIndex;
-    if (iVar1 != -1) {
-      pAVar3 = GetActiveClanData(iVar1);
-      if (pAVar3->clan == pOVar2) {
-        pAVar3 = GetActiveClanData(param_1->m_controllerIndex);
-        pAVar3->happyHour = pAVar3->pendingHappyHour;
-        SetHappyHourChallenge(param_1->m_controllerIndex);
-        SendClanNotificationForActiveClan(param_1->m_controllerIndex,0,&pAVar3->happyHour,8);
+  if (state == TASKSTATE_SUCCESS) {
+    pOVar1 = task->m_appData;
+    controllerIndex = pOVar1->m_controllerIndex;
+    if (controllerIndex != -1) {
+      pAVar2 = GetActiveClanData(controllerIndex);
+      if (pAVar2->clan == pOVar1) {
+        pAVar2 = GetActiveClanData(task->m_controllerIndex);
+        pAVar2->happyHour = pAVar2->pendingHappyHour;
+        SetHappyHourChallenge(task->m_controllerIndex);
+        SendClanNotificationForActiveClan(task->m_controllerIndex,0,&pAVar2->happyHour,8);
         Com_Printf(0xe,"[Clan] %s: successfully set happy hour to %i\n");
         return;
       }
     }
   }
-  bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-  bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+  bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+  bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
   Com_PrintError(0xe,"[Clan] %s: unsuccessfully set happy hour (error %i) (trans: %zu)\n");
   return;
 }
@@ -5232,7 +5216,7 @@ void __cdecl OnlineClan::SetHappyHourCallback(GenericTask *param_1,eTaskManagerT
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall OnlineClan::SetHappyHour(OnlineClan *this,ushort param_1)
+bool __thiscall OnlineClan::SetHappyHour(OnlineClan *this,ushort startMinutes)
 
 {
   int *piVar1;
@@ -5244,16 +5228,16 @@ bool __thiscall OnlineClan::SetHappyHour(OnlineClan *this,ushort param_1)
   ActiveClanData *pAVar7;
   DWServicesAccess *this_00;
   DWClans *this_01;
-  bdReference<bdRemoteTask> bVar8;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_02;
   undefined8 *local_res18 [2];
   undefined8 in_stack_ffffffffffffff70;
-  undefined4 uVar9;
+  undefined4 uVar8;
   TaskCreateResult local_70;
   TaskCreateRequest local_58;
   
-  uVar9 = (undefined4)((ulonglong)in_stack_ffffffffffffff70 >> 0x20);
-  if (0x59f < param_1) {
+  uVar8 = (undefined4)((ulonglong)in_stack_ffffffffffffff70 >> 0x20);
+  if (0x59f < startMinutes) {
     Com_PrintError(0xe,"[Clan] %s: Hours for happy hour must be between 0 and %i\n");
     return false;
   }
@@ -5285,7 +5269,7 @@ bool __thiscall OnlineClan::SetHappyHour(OnlineClan *this,ushort param_1)
     return false;
   }
   (pAVar7->pendingHappyHour).isSetup = true;
-  (pAVar7->pendingHappyHour).timeStart = param_1;
+  (pAVar7->pendingHappyHour).timeStart = startMinutes;
   (pAVar7->pendingHappyHour).lastUpdateTime = uVar6;
   local_58.m_asyncInfo = (IAsyncInfo *)0x0;
   local_58.m_controllerIndex = -1;
@@ -5301,12 +5285,12 @@ bool __thiscall OnlineClan::SetHappyHour(OnlineClan *this,ushort param_1)
   local_70.m_task = (GenericTask *)0x0;
   this_00 = DWServicesAccess::GetInstance();
   this_01 = DWServicesAccess::GetClans(this_00,this->m_controllerIndex);
-  bVar8 = DWClans::uploadGroupFile
+  other = DWClans::uploadGroupFile
                     (this_01,(ulong64)local_res18,(char *)this->m_id,(uchar *)"happyHour",
                      (uint)&pAVar7->pendingHappyHour,
-                     (bdClansUploadGroupFileResponse *)CONCAT44(uVar9,8));
+                     (bdClansUploadGroupFileResponse *)CONCAT44(uVar8,8));
   bdReference<bdRemoteTask>::operator=
-            (&local_58.m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar8.m_ptr);
+            (&local_58.m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
   if (local_res18[0] != (undefined8 *)0x0) {
     LOCK();
     piVar1 = (int *)(local_res18[0] + 1);
@@ -5342,7 +5326,7 @@ LAB_140bcba10:
 
 // 140BC70F0  GetHappyHour  (online/online_clan.cpp:1928)
 
-bool __thiscall OnlineClan::GetHappyHour(OnlineClan *this,ushort *param_1,int *param_2)
+bool __thiscall OnlineClan::GetHappyHour(OnlineClan *this,ushort *happyHour,int *lastUpdateTime)
 
 {
   ActiveClanData *pAVar1;
@@ -5353,8 +5337,8 @@ bool __thiscall OnlineClan::GetHappyHour(OnlineClan *this,ushort *param_1,int *p
     if ((pAVar1->happyHour).isSetup == false) {
       return false;
     }
-    *param_1 = (pAVar1->happyHour).timeStart;
-    *param_2 = (pAVar1->happyHour).lastUpdateTime;
+    *happyHour = (pAVar1->happyHour).timeStart;
+    *lastUpdateTime = (pAVar1->happyHour).lastUpdateTime;
     return true;
   }
   Com_PrintError(0xe,"[Clan] %s: not the active clan\n");
@@ -5369,14 +5353,13 @@ bool __thiscall OnlineClan::GetHappyHour(OnlineClan *this,ushort *param_1,int *p
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl
-OnlineClan::RevokeInvitationComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnlineClan::RevokeInvitationComplete(GenericTask *task,eTaskManagerTaskState state)
 
 {
   uint uVar1;
   OnlineClan *this;
-  bdLobbyErrorCode bVar2;
-  bdArray<bdClansRemovedMembershipProposal> *pbVar3;
+  bdLobbyErrorCode errorCode;
+  bdArray<bdClansRemovedMembershipProposal> *pbVar2;
   bdUserAccountID *this_00;
   undefined1 auStackY_1f8 [32];
   bdArray<bdClansRemovedMembershipProposal> local_1b8;
@@ -5393,27 +5376,27 @@ OnlineClan::RevokeInvitationComplete(GenericTask *param_1,eTaskManagerTaskState 
   
   local_1a8 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  this = param_1->m_appData;
-  if (param_2 == TASKSTATE_SUCCESS) {
-    pbVar3 = bdClansRemoveProposalsResponse::getProposals
+  this = task->m_appData;
+  if (state == TASKSTATE_SUCCESS) {
+    pbVar2 = bdClansRemoveProposalsResponse::getProposals
                        (&s_revokeInviteTaskData.removeProposalsResponse,&local_1b8);
-    uVar1 = pbVar3->m_size;
+    uVar1 = pbVar2->m_size;
     bdArray<bdClansRemovedMembershipProposal>::~bdArray<bdClansRemovedMembershipProposal>
               (&local_1b8);
     if (uVar1 == 0) {
-      bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
+      bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
       Com_PrintError(0xe,
                      "[Clan] %s: Failed to revoke clan invite, task succeeded but zero proposals: tid %zu\n"
                     );
-      param_2 = TASKSTATE_ERROR;
+      state = TASKSTATE_ERROR;
     }
     else {
       bdClansRemovedMembershipProposal::bdClansRemovedMembershipProposal
                 ((bdClansRemovedMembershipProposal *)(local_150 + 0x18));
-      pbVar3 = bdClansRemoveProposalsResponse::getProposals
+      pbVar2 = bdClansRemoveProposalsResponse::getProposals
                          (&s_revokeInviteTaskData.removeProposalsResponse,&local_1a0);
       bdArray<bdClansRemovedMembershipProposal>::get
-                (pbVar3,0,(bdClansRemovedMembershipProposal *)(local_150 + 0x18));
+                (pbVar2,0,(bdClansRemovedMembershipProposal *)(local_150 + 0x18));
       bdArray<bdClansRemovedMembershipProposal>::~bdArray<bdClansRemovedMembershipProposal>
                 (&local_1a0);
       this_00 = bdClansRemovedMembershipProposal::getTargetUser
@@ -5434,14 +5417,14 @@ OnlineClan::RevokeInvitationComplete(GenericTask *param_1,eTaskManagerTaskState 
     }
   }
   else {
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getTransactionID((task->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
     Com_PrintError(0xe,"[Clan] %s: Failed to revoke clan invite, code %i tid %zu\n");
   }
-  bVar2 = bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+  errorCode = bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
   OnlineClan_SendLuaClanNotification
-            (param_1->m_controllerIndex,param_2 == TASKSTATE_SUCCESS,this->m_id,this->m_name,
-             this->m_clanTag,"clans_invite_canceled",bVar2);
+            (task->m_controllerIndex,state == TASKSTATE_SUCCESS,this->m_id,this->m_name,
+             this->m_clanTag,"clans_invite_canceled",errorCode);
   s_revokeInviteTaskData.taskActive = false;
   return;
 }
@@ -5452,7 +5435,7 @@ OnlineClan::RevokeInvitationComplete(GenericTask *param_1,eTaskManagerTaskState 
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall OnlineClan::RevokeInvitation(OnlineClan *this,XUID param_1)
+bool __thiscall OnlineClan::RevokeInvitation(OnlineClan *this,XUID xuid)
 
 {
   longlong *plVar1;
@@ -5465,11 +5448,11 @@ bool __thiscall OnlineClan::RevokeInvitation(OnlineClan *this,XUID param_1)
   ActiveClanData *pAVar8;
   DWServicesAccess *this_00;
   DWClans *this_01;
-  bdUserAccountID *pbVar9;
-  bdReference<bdRemoteTask> bVar10;
+  bdUserAccountID *response;
+  bdReference<bdRemoteTask> bVar9;
   TaskManager *this_02;
-  char *pcVar11;
-  uint uVar12;
+  char *fmt;
+  uint uVar10;
   undefined8 *local_res8;
   XUID local_res10;
   ulong64 local_res18 [2];
@@ -5481,38 +5464,38 @@ bool __thiscall OnlineClan::RevokeInvitation(OnlineClan *this,XUID param_1)
   undefined8 local_a8;
   TaskCreateResult local_a0;
   bdUserAccountID local_88;
-  ulonglong uVar13;
+  ulonglong uVar11;
   
   local_a8 = 0xfffffffffffffffe;
-  local_res10.m_id = param_1.m_id;
+  local_res10.m_id = xuid.m_id;
   if ((this->m_controllerIndex == -1) ||
      (pAVar8 = GetActiveClanData(this->m_controllerIndex), pAVar8->clan != this)) {
-    pcVar11 = "[Clan] %s: not the active clan\n";
+    fmt = "[Clan] %s: not the active clan\n";
 LAB_140bcad28:
-    Com_PrintError(0xe,pcVar11);
+    Com_PrintError(0xe,fmt);
     return false;
   }
   pAVar8 = GetActiveClanData(this->m_controllerIndex);
   if (pAVar8->numClanInvites == 0) {
-    pcVar11 = "[Clan] %s: no invites to revoke\n";
+    fmt = "[Clan] %s: no invites to revoke\n";
     goto LAB_140bcad28;
   }
   bVar6 = false;
-  uVar13 = 0;
+  uVar11 = 0;
   if (pAVar8->numClanInvites != 0) {
     do {
-      bVar5 = XUID::operator==(&pAVar8->clanInvites[uVar13].xuid,&local_res10);
+      bVar5 = XUID::operator==(&pAVar8->clanInvites[uVar11].xuid,&local_res10);
       if (bVar5) {
         bVar6 = true;
         break;
       }
-      uVar12 = (int)uVar13 + 1;
-      uVar13 = (ulonglong)uVar12;
-    } while (uVar12 < pAVar8->numClanInvites);
+      uVar10 = (int)uVar11 + 1;
+      uVar11 = (ulonglong)uVar10;
+    } while (uVar10 < pAVar8->numClanInvites);
   }
   OVar7 = GetLocalControllerRole(this);
   if (OVar7 == MEMBER) {
-    pcVar11 = "[Clan] %s: only officers or the owner can revoke invitations\n";
+    fmt = "[Clan] %s: only officers or the owner can revoke invitations\n";
     goto LAB_140bcad28;
   }
   if (!bVar6) {
@@ -5521,7 +5504,7 @@ LAB_140bcad28:
     return false;
   }
   if (s_revokeInviteTaskData.taskActive != false) {
-    pcVar11 = "[Clan] %s: cancel invite in progress\n";
+    fmt = "[Clan] %s: cancel invite in progress\n";
     goto LAB_140bcad28;
   }
   local_e8._24_8_ = (IAsyncInfo *)0x0;
@@ -5539,11 +5522,11 @@ LAB_140bcad28:
   this_00 = DWServicesAccess::GetInstance();
   this_01 = DWServicesAccess::GetClans(this_00,this->m_controllerIndex);
   local_res18[0] = XUID::ToUint64(&local_res10);
-  pbVar9 = bdUserAccountID::bdUserAccountID(&local_88,local_res18);
-  bVar10 = DWClans::cancelInvite
-                     (this_01,(ulong64)&local_res8,(bdUserAccountID *)this->m_id,
-                      (bdClansRemoveProposalsResponse *)pbVar9);
-  if (bVar10.m_ptr != (bdRemoteTask *)(local_e8 + 0x20)) {
+  response = bdUserAccountID::bdUserAccountID(&local_88,local_res18);
+  bVar9 = DWClans::cancelInvite
+                    (this_01,(ulong64)&local_res8,(bdUserAccountID *)this->m_id,
+                     (bdClansRemoveProposalsResponse *)response);
+  if (bVar9.m_ptr != (bdRemoteTask *)(local_e8 + 0x20)) {
     if ((bdRemoteTask *)local_e8._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_e8._32_8_ + 8);
@@ -5554,7 +5537,7 @@ LAB_140bcad28:
         (**(code **)*(longlong *)local_e8._32_8_)(local_e8._32_8_,1);
       }
     }
-    local_e8._32_8_ = (bVar10.m_ptr)->_padding_;
+    local_e8._32_8_ = (bVar9.m_ptr)->_padding_;
     if ((bdRemoteTask *)local_e8._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
       *(int *)&((bdRemoteTask *)local_e8._32_8_)->_padding_ =
@@ -5622,7 +5605,7 @@ LAB_140bcacaa:
 
 // 140BC7600  GetMember  (online/online_clan.cpp:2050)
 
-bool __thiscall OnlineClan::GetMember(OnlineClan *this,XUID param_1,OnlineClanMember **param_2)
+bool __thiscall OnlineClan::GetMember(OnlineClan *this,XUID xuid,OnlineClanMember **member)
 
 {
   bool bVar1;
@@ -5630,7 +5613,7 @@ bool __thiscall OnlineClan::GetMember(OnlineClan *this,XUID param_1,OnlineClanMe
   uint uVar3;
   XUID local_res10;
   
-  local_res10.m_id = param_1.m_id;
+  local_res10.m_id = xuid.m_id;
   if ((this->m_controllerIndex != -1) &&
      (pAVar2 = GetActiveClanData(this->m_controllerIndex), pAVar2->clan == this)) {
     pAVar2 = GetActiveClanData(this->m_controllerIndex);
@@ -5639,7 +5622,7 @@ bool __thiscall OnlineClan::GetMember(OnlineClan *this,XUID param_1,OnlineClanMe
       do {
         bVar1 = XUID::operator==(&pAVar2->members[uVar3].xuid,&local_res10);
         if (bVar1) {
-          *param_2 = pAVar2->members + uVar3;
+          *member = pAVar2->members + uVar3;
           return true;
         }
         uVar3 = uVar3 + 1;
@@ -5654,7 +5637,7 @@ bool __thiscall OnlineClan::GetMember(OnlineClan *this,XUID param_1,OnlineClanMe
 
 // 140BC7870  GetMembers  (online/online_clan.cpp:2073)
 
-bool __thiscall OnlineClan::GetMembers(OnlineClan *this,OnlineClanMember **param_1,uint *param_2)
+bool __thiscall OnlineClan::GetMembers(OnlineClan *this,OnlineClanMember **members,uint *numMembers)
 
 {
   ActiveClanData *pAVar1;
@@ -5663,8 +5646,8 @@ bool __thiscall OnlineClan::GetMembers(OnlineClan *this,OnlineClanMember **param
     pAVar1 = GetActiveClanData(this->m_controllerIndex);
     if (pAVar1->clan == this) {
       pAVar1 = GetActiveClanData(this->m_controllerIndex);
-      *param_1 = pAVar1->members;
-      *param_2 = pAVar1->numClanMembers;
+      *members = pAVar1->members;
+      *numMembers = pAVar1->numClanMembers;
       return true;
     }
   }
@@ -5675,7 +5658,7 @@ bool __thiscall OnlineClan::GetMembers(OnlineClan *this,OnlineClanMember **param
 // 140BC7990  GetOutgoingInvites  (online/online_clan.cpp:2089)
 
 bool __thiscall
-OnlineClan::GetOutgoingInvites(OnlineClan *this,OnlineClanMember **param_1,uint *param_2)
+OnlineClan::GetOutgoingInvites(OnlineClan *this,OnlineClanMember **members,uint *numInvites)
 
 {
   ActiveClanData *pAVar1;
@@ -5684,8 +5667,8 @@ OnlineClan::GetOutgoingInvites(OnlineClan *this,OnlineClanMember **param_1,uint 
     pAVar1 = GetActiveClanData(this->m_controllerIndex);
     if (pAVar1->clan == this) {
       pAVar1 = GetActiveClanData(this->m_controllerIndex);
-      *param_1 = pAVar1->clanInvites;
-      *param_2 = pAVar1->numClanInvites;
+      *members = pAVar1->clanInvites;
+      *numInvites = pAVar1->numClanInvites;
       return true;
     }
   }
@@ -5718,11 +5701,10 @@ int __thiscall OnlineClan::GetNumOnlineMembers(OnlineClan *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl
-OnlineClan::LeaveClanDataChannelCallback(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnlineClan::LeaveClanDataChannelCallback(GenericTask *task,eTaskManagerTaskState state)
 
 {
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (state == TASKSTATE_SUCCESS) {
     Com_Printf(0xe,"[Clan] %s: Successfully left clan data channel\n");
     return;
   }
@@ -5864,7 +5846,7 @@ int __thiscall OnlineClan::GetNumMembers(OnlineClan *this)
 // 140BC8670  IsMemberInvitable  (online/online_clan.cpp:2166)
 
 bool __thiscall
-OnlineClan::IsMemberInvitable(OnlineClan *this,XUID param_1,char **param_2,char **param_3)
+OnlineClan::IsMemberInvitable(OnlineClan *this,XUID xuid,char **errorString,char **devErrorString)
 
 {
   bool bVar1;
@@ -5874,19 +5856,19 @@ OnlineClan::IsMemberInvitable(OnlineClan *this,XUID param_1,char **param_2,char 
   
   if ((this->m_controllerIndex == -1) ||
      (pAVar2 = GetActiveClanData(this->m_controllerIndex), pAVar2->clan != this)) {
-    *param_2 = "ONLINE/CANT_INVITE_REGIMENT_NOT_ACTIVE";
+    *errorString = "ONLINE/CANT_INVITE_REGIMENT_NOT_ACTIVE";
     pcVar3 = "IsActiveClan returned false";
   }
   else {
-    bVar1 = GetMember(this,param_1,&local_res8);
+    bVar1 = GetMember(this,xuid,&local_res8);
     if (bVar1) {
-      bVar1 = Social_IsUserInvitable(this->m_controllerIndex,param_1,param_2,param_3);
+      bVar1 = Social_IsUserInvitable(this->m_controllerIndex,xuid,errorString,devErrorString);
       return bVar1;
     }
-    *param_2 = "ONLINE/CANT_INVITE_NOT_MEMBER_OF_REGIMENT";
+    *errorString = "ONLINE/CANT_INVITE_NOT_MEMBER_OF_REGIMENT";
     pcVar3 = "GetMember returned false";
   }
-  *param_3 = pcVar3;
+  *devErrorString = pcVar3;
   return false;
 }
 
@@ -5894,7 +5876,7 @@ OnlineClan::IsMemberInvitable(OnlineClan *this,XUID param_1,char **param_2,char 
 // 140BC8740  IsMemberJoinable  (online/online_clan.cpp:2195)
 
 bool __thiscall
-OnlineClan::IsMemberJoinable(OnlineClan *this,XUID param_1,char **param_2,char **param_3)
+OnlineClan::IsMemberJoinable(OnlineClan *this,XUID xuid,char **errorString,char **devErrorString)
 
 {
   bool bVar1;
@@ -5904,19 +5886,19 @@ OnlineClan::IsMemberJoinable(OnlineClan *this,XUID param_1,char **param_2,char *
   
   if ((this->m_controllerIndex == -1) ||
      (pAVar2 = GetActiveClanData(this->m_controllerIndex), pAVar2->clan != this)) {
-    *param_2 = "ONLINE/CANT_INVITE_JOIN_NOT_MEMBER_OF_REGIMENT";
+    *errorString = "ONLINE/CANT_INVITE_JOIN_NOT_MEMBER_OF_REGIMENT";
     pcVar3 = "IsActiveClan returned false";
   }
   else {
-    bVar1 = GetMember(this,param_1,&local_res8);
+    bVar1 = GetMember(this,xuid,&local_res8);
     if (bVar1) {
-      bVar1 = Social_IsUserJoinable(this->m_controllerIndex,param_1,false,param_2,param_3);
+      bVar1 = Social_IsUserJoinable(this->m_controllerIndex,xuid,false,errorString,devErrorString);
       return bVar1;
     }
-    *param_2 = "ONLINE/CANT_INVITE_JOIN_NOT_MEMBER_OF_REGIMENT";
+    *errorString = "ONLINE/CANT_INVITE_JOIN_NOT_MEMBER_OF_REGIMENT";
     pcVar3 = "GetMember returned false";
   }
-  *param_3 = pcVar3;
+  *devErrorString = pcVar3;
   return false;
 }
 
@@ -6082,25 +6064,25 @@ ActiveClanData * __thiscall ActiveClanData::ActiveClanData(ActiveClanData *this)
 
 bdClansGroupMembershipInfo * __thiscall
 bdClansGroupMembershipInfo::operator=
-          (bdClansGroupMembershipInfo *this,bdClansGroupMembershipInfo *param_1)
+          (bdClansGroupMembershipInfo *this,bdClansGroupMembershipInfo *__that)
 
 {
   bdReferencable::operator=
             ((bdReferencable *)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)),
-             (bdReferencable *)
-             (&param_1->field_0x8 + *(int *)(*(longlong *)&param_1->field_0x8 + 4)));
-  this->m_role = param_1->m_role;
+             (bdReferencable *)(&__that->field_0x8 + *(int *)(*(longlong *)&__that->field_0x8 + 4)))
+  ;
+  this->m_role = __that->m_role;
   bdReferencable::operator=
             ((bdReferencable *)
              (&(this->m_group).field_0x8 + *(int *)(*(longlong *)&(this->m_group).field_0x8 + 4)),
              (bdReferencable *)
-             (&(param_1->m_group).field_0x8 +
-             *(int *)(*(longlong *)&(param_1->m_group).field_0x8 + 4)));
-  (this->m_group).m_kind = (param_1->m_group).m_kind;
-  (this->m_group).m_id = (param_1->m_group).m_id;
-  (this->m_group).m_rootKind = (param_1->m_group).m_rootKind;
-  (this->m_group).m_rootID = (param_1->m_group).m_rootID;
-  this->m_isActiveGroup = param_1->m_isActiveGroup;
+             (&(__that->m_group).field_0x8 + *(int *)(*(longlong *)&(__that->m_group).field_0x8 + 4)
+             ));
+  (this->m_group).m_kind = (__that->m_group).m_kind;
+  (this->m_group).m_id = (__that->m_group).m_id;
+  (this->m_group).m_rootKind = (__that->m_group).m_rootKind;
+  (this->m_group).m_rootID = (__that->m_group).m_rootID;
+  this->m_isActiveGroup = __that->m_isActiveGroup;
   return this;
 }
 

@@ -3,22 +3,22 @@
 // 141407200  PIXBeginEventAllocate  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/um/pixeventsgenerated.h:17)
 // global SystemReserved1 ff000002a8 HighGlobal void * (8)
 
-void __cdecl PIXBeginEventAllocate(ulong64 param_1,char *param_2)
+void __cdecl PIXBeginEventAllocate(ulong64 color,char *formatString)
 
 {
   void *pvVar1;
   longlong lVar2;
-  ulong64 *puVar3;
+  ulong64 *limit;
   ulong64 *local_res18 [2];
   
   lVar2 = PIXEventsReplaceBlock(0);
   pvVar1 = SystemReserved1[0x33];
   if ((lVar2 != 0) && (SystemReserved1[0x33] < SystemReserved1[0x32])) {
-    puVar3 = (ulong64 *)((longlong)SystemReserved1[0x32] + 0x1f0);
+    limit = (ulong64 *)((longlong)SystemReserved1[0x32] + 0x1f0);
     *(ulonglong *)SystemReserved1[0x33] = lVar2 << 0x14 | 0x800;
     local_res18[0] = (ulong64 *)((longlong)pvVar1 + 0x10);
-    *(ulong64 *)((longlong)pvVar1 + 8) = param_1;
-    PIXCopyEventArgument<char_const_*>(local_res18,puVar3,param_2);
+    *(ulong64 *)((longlong)pvVar1 + 8) = color;
+    PIXCopyEventArgument<char_const_*>(local_res18,limit,formatString);
     *local_res18[0] = 0xfff80;
     SystemReserved1[0x33] = local_res18[0];
   }
@@ -31,43 +31,43 @@ void __cdecl PIXBeginEventAllocate(ulong64 param_1,char *param_2)
 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl Sys_ProfBeginNamedEvent(uint param_1,char *param_2)
+void __cdecl Sys_ProfBeginNamedEvent(uint color,char *str)
 
 {
-  ulong64 *puVar1;
-  ulonglong uVar2;
-  void *pvVar3;
-  bool bVar4;
-  ThreadContext TVar5;
+  ulong64 *limit;
+  ulonglong uVar1;
+  void *pvVar2;
+  bool bVar3;
+  ThreadContext threadContext;
   undefined8 in_RAX;
   ulong64 *local_res10;
   
-  pvVar3 = SystemReserved1[0x33];
+  pvVar2 = SystemReserved1[0x33];
   if (SystemReserved1[0x33] < SystemReserved1[0x32]) {
-    uVar2 = rdtsc();
-    puVar1 = (ulong64 *)((longlong)SystemReserved1[0x32] + 0x1f0);
+    uVar1 = rdtsc();
+    limit = (ulong64 *)((longlong)SystemReserved1[0x32] + 0x1f0);
     *(ulonglong *)SystemReserved1[0x33] =
-         (CONCAT44((int)((ulonglong)in_RAX >> 0x20),(int)uVar2) | uVar2 & 0xffffffff00000000) <<
+         (CONCAT44((int)((ulonglong)in_RAX >> 0x20),(int)uVar1) | uVar1 & 0xffffffff00000000) <<
          0x14 | 0x800;
-    local_res10 = (ulong64 *)((longlong)pvVar3 + 0x10);
-    *(ulonglong *)((longlong)pvVar3 + 8) = (ulonglong)param_1;
-    PIXCopyEventArgument<char_const_*>(&local_res10,puVar1,param_2);
+    local_res10 = (ulong64 *)((longlong)pvVar2 + 0x10);
+    *(ulonglong *)((longlong)pvVar2 + 8) = (ulonglong)color;
+    PIXCopyEventArgument<char_const_*>(&local_res10,limit,str);
     *local_res10 = 0xfff80;
     SystemReserved1[0x33] = local_res10;
   }
   else if (SystemReserved1[0x32] != (void *)0x0) {
-    PIXBeginEventAllocate((ulonglong)param_1,param_2);
+    PIXBeginEventAllocate((ulonglong)color,str);
   }
-  bVar4 = Sys_TLSInitialized();
-  if (bVar4) {
-    bVar4 = Sys_HasValidCurrentThreadContext();
-    if (bVar4) {
-      TVar5 = Sys_GetCurrentThreadContext();
+  bVar3 = Sys_TLSInitialized();
+  if (bVar3) {
+    bVar3 = Sys_HasValidCurrentThreadContext();
+    if (bVar3) {
+      threadContext = Sys_GetCurrentThreadContext();
     }
     else {
-      TVar5 = THREAD_CONTEXT_COUNT;
+      threadContext = THREAD_CONTEXT_COUNT;
     }
-    CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar5,-1,param_2,param_1);
+    CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,-1,str,color);
   }
   return;
 }
@@ -83,7 +83,7 @@ void __cdecl Sys_ProfEndNamedEvent(void)
 {
   ulonglong uVar1;
   bool bVar2;
-  ThreadContext TVar3;
+  ThreadContext threadContext;
   
   if (SystemReserved1[0x33] < SystemReserved1[0x32]) {
     uVar1 = rdtsc();
@@ -100,8 +100,8 @@ void __cdecl Sys_ProfEndNamedEvent(void)
   if (bVar2) {
     bVar2 = Sys_HasValidCurrentThreadContext();
     if (bVar2) {
-      TVar3 = Sys_GetCurrentThreadContext();
-      CPUTimelineProfiler::EndSample(&g_cpuProfiler,TVar3);
+      threadContext = Sys_GetCurrentThreadContext();
+      CPUTimelineProfiler::EndSample(&g_cpuProfiler,threadContext);
       return;
     }
     CPUTimelineProfiler::EndSample(&g_cpuProfiler,THREAD_CONTEXT_COUNT);
@@ -114,31 +114,31 @@ void __cdecl Sys_ProfEndNamedEvent(void)
 // 141407840  Sys_ProfSetMarker  (qcommon/sys_profile.cpp:53)
 // global SystemReserved1 ff000002a8 HighGlobal void * (8)
 
-void __cdecl Sys_ProfSetMarker(uint param_1,char *param_2)
+void __cdecl Sys_ProfSetMarker(uint color,char *str)
 
 {
-  ulong64 *puVar1;
-  ulonglong uVar2;
-  void *pvVar3;
+  ulong64 *limit;
+  ulonglong uVar1;
+  void *pvVar2;
   undefined8 in_RAX;
   ulong64 *local_res10 [3];
   
-  pvVar3 = SystemReserved1[0x33];
+  pvVar2 = SystemReserved1[0x33];
   if (SystemReserved1[0x33] < SystemReserved1[0x32]) {
-    uVar2 = rdtsc();
-    puVar1 = (ulong64 *)((longlong)SystemReserved1[0x32] + 0x1f0);
+    uVar1 = rdtsc();
+    limit = (ulong64 *)((longlong)SystemReserved1[0x32] + 0x1f0);
     *(ulonglong *)SystemReserved1[0x33] =
-         (CONCAT44((int)((ulonglong)in_RAX >> 0x20),(int)uVar2) | uVar2 & 0xffffffff00000000) <<
+         (CONCAT44((int)((ulonglong)in_RAX >> 0x20),(int)uVar1) | uVar1 & 0xffffffff00000000) <<
          0x14 | 0x2000;
-    local_res10[0] = (ulong64 *)((longlong)pvVar3 + 0x10);
-    *(ulonglong *)((longlong)pvVar3 + 8) = (ulonglong)param_1;
-    PIXCopyEventArgument<char_const_*>(local_res10,puVar1,param_2);
+    local_res10[0] = (ulong64 *)((longlong)pvVar2 + 0x10);
+    *(ulonglong *)((longlong)pvVar2 + 8) = (ulonglong)color;
+    PIXCopyEventArgument<char_const_*>(local_res10,limit,str);
     *local_res10[0] = 0xfff80;
     SystemReserved1[0x33] = local_res10[0];
     return;
   }
   if (SystemReserved1[0x32] != (void *)0x0) {
-    PIXSetMarkerAllocate((ulonglong)param_1,param_2);
+    PIXSetMarkerAllocate((ulonglong)color,str);
     return;
   }
   return;
@@ -180,7 +180,7 @@ bool __cdecl Sys_ProfIsCapturingInstrumented(void)
 
 // 1414072B0  PIXCopyEventArgumentSlow  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/um/pixeventscommon.h:237)
 
-void __cdecl PIXCopyEventArgumentSlow(ulong64 **param_1,ulong64 *param_2,char *param_3)
+void __cdecl PIXCopyEventArgumentSlow(ulong64 **destination,ulong64 *limit,char *argument)
 
 {
   char *pcVar1;
@@ -188,19 +188,19 @@ void __cdecl PIXCopyEventArgumentSlow(ulong64 **param_1,ulong64 *param_2,char *p
   char *pcVar3;
   ulonglong *puVar4;
   
-  **param_1 = 0x440000000000000;
-  puVar4 = *param_1 + 1;
-  *param_1 = puVar4;
-  if (((ulonglong)param_3 & 7) == 0) {
+  **destination = 0x440000000000000;
+  puVar4 = *destination + 1;
+  *destination = puVar4;
+  if (((ulonglong)argument & 7) == 0) {
     do {
-      if (param_2 <= puVar4) {
+      if (limit <= puVar4) {
         return;
       }
-      uVar2 = *(ulonglong *)param_3;
-      param_3 = (char *)((longlong)param_3 + 8);
+      uVar2 = *(ulonglong *)argument;
+      argument = (char *)((longlong)argument + 8);
       *puVar4 = uVar2;
-      puVar4 = *param_1 + 1;
-      *param_1 = puVar4;
+      puVar4 = *destination + 1;
+      *destination = puVar4;
     } while ((char)uVar2 != '\0' &&
              ((uVar2 & 0xff00) != 0 &&
              (((uVar2 & 0xff000000) != 0 &&
@@ -208,13 +208,13 @@ void __cdecl PIXCopyEventArgumentSlow(ulong64 **param_1,ulong64 *param_2,char *p
                ((uVar2 & 0xff00000000000000) != 0 && (uVar2 & 0xff000000000000) != 0)) &&
               (uVar2 & 0xff00000000) != 0)) && (uVar2 & 0xff0000) != 0)));
   }
-  else if (puVar4 < param_2) {
-    pcVar3 = param_3 + 2;
+  else if (puVar4 < limit) {
+    pcVar3 = argument + 2;
     while( true ) {
       uVar2 = (ulonglong)pcVar3[-2];
       if (uVar2 == 0) {
         *puVar4 = 0;
-        *param_1 = *param_1 + 1;
+        *destination = *destination + 1;
         return;
       }
       if ((longlong)pcVar3[-1] == 0) break;
@@ -233,14 +233,14 @@ void __cdecl PIXCopyEventArgumentSlow(ulong64 **param_1,ulong64 *param_2,char *p
       if ((longlong)*pcVar1 == 0) break;
       pcVar3 = pcVar3 + 8;
       *puVar4 = (longlong)*pcVar1 << 0x38 | uVar2;
-      *param_1 = *param_1 + 1;
-      puVar4 = *param_1;
-      if (param_2 <= puVar4) {
+      *destination = *destination + 1;
+      puVar4 = *destination;
+      if (limit <= puVar4) {
         return;
       }
     }
     *puVar4 = uVar2;
-    *param_1 = *param_1 + 1;
+    *destination = *destination + 1;
     return;
   }
   return;
@@ -249,35 +249,35 @@ void __cdecl PIXCopyEventArgumentSlow(ulong64 **param_1,ulong64 *param_2,char *p
 
 // 141407120  PIXCopyEventArgument<char_const_*>  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/um/pixeventscommon.h:268)
 
-void __cdecl PIXCopyEventArgument<char_const_*>(ulong64 **param_1,ulong64 *param_2,char *param_3)
+void __cdecl PIXCopyEventArgument<char_const_*>(ulong64 **destination,ulong64 *limit,char *argument)
 
 {
   undefined1 auVar1 [16];
   ulong64 *puVar2;
   undefined1 (*pauVar3) [16];
   
-  puVar2 = *param_1;
-  if (puVar2 < param_2) {
-    if (param_3 == (char *)0x0) {
+  puVar2 = *destination;
+  if (puVar2 < limit) {
+    if (argument == (char *)0x0) {
       *puVar2 = 0;
-      *param_1 = *param_1 + 1;
+      *destination = *destination + 1;
     }
     else {
-      if (((ulonglong)param_3 & 0xf) != 0) {
-        PIXCopyEventArgumentSlow(param_1,param_2,param_3);
+      if (((ulonglong)argument & 0xf) != 0) {
+        PIXCopyEventArgumentSlow(destination,limit,argument);
         return;
       }
       *puVar2 = 0x840000000000000;
-      *param_1 = *param_1 + 1;
-      pauVar3 = (undefined1 (*) [16])*param_1;
-      if (pauVar3 < param_2) {
+      *destination = *destination + 1;
+      pauVar3 = (undefined1 (*) [16])*destination;
+      if (pauVar3 < limit) {
         if (((ulonglong)pauVar3 & 0xf) == 0) {
           while( true ) {
-            auVar1 = *(undefined1 (*) [16])param_3;
+            auVar1 = *(undefined1 (*) [16])argument;
             *pauVar3 = auVar1;
-            pauVar3 = (undefined1 (*) [16])(*param_1 + 2);
+            pauVar3 = (undefined1 (*) [16])(*destination + 2);
             auVar1 = vpcmpeqb_avx(auVar1,(undefined1  [16])0x0);
-            *param_1 = (ulong64 *)pauVar3;
+            *destination = (ulong64 *)pauVar3;
             if ((((((((((((((((SUB161(auVar1 >> 7,0) & 1) != 0 || (SUB161(auVar1 >> 0xf,0) & 1) != 0
                              ) || (SUB161(auVar1 >> 0x17,0) & 1) != 0) ||
                            (SUB161(auVar1 >> 0x1f,0) & 1) != 0) ||
@@ -288,19 +288,19 @@ void __cdecl PIXCopyEventArgument<char_const_*>(ulong64 **param_1,ulong64 *param
                     || (SUB161(auVar1 >> 0x57,0) & 1) != 0) || (SUB161(auVar1 >> 0x5f,0) & 1) != 0)
                   || (SUB161(auVar1 >> 0x67,0) & 1) != 0) || (SUB161(auVar1 >> 0x6f,0) & 1) != 0) ||
                 (SUB161(auVar1 >> 0x77,0) & 1) != 0) || auVar1[0xf] < '\0') break;
-            param_3 = (char *)((longlong)param_3 + 0x10);
-            if (param_2 <= pauVar3) {
+            argument = (char *)((longlong)argument + 0x10);
+            if (limit <= pauVar3) {
               return;
             }
           }
         }
         else {
           while( true ) {
-            auVar1 = *(undefined1 (*) [16])param_3;
+            auVar1 = *(undefined1 (*) [16])argument;
             *pauVar3 = auVar1;
-            pauVar3 = (undefined1 (*) [16])(*param_1 + 2);
+            pauVar3 = (undefined1 (*) [16])(*destination + 2);
             auVar1 = vpcmpeqb_avx(auVar1,(undefined1  [16])0x0);
-            *param_1 = (ulong64 *)pauVar3;
+            *destination = (ulong64 *)pauVar3;
             if ((((((((((((((((SUB161(auVar1 >> 7,0) & 1) != 0 || (SUB161(auVar1 >> 0xf,0) & 1) != 0
                              ) || (SUB161(auVar1 >> 0x17,0) & 1) != 0) ||
                            (SUB161(auVar1 >> 0x1f,0) & 1) != 0) ||
@@ -311,8 +311,8 @@ void __cdecl PIXCopyEventArgument<char_const_*>(ulong64 **param_1,ulong64 *param
                     || (SUB161(auVar1 >> 0x57,0) & 1) != 0) || (SUB161(auVar1 >> 0x5f,0) & 1) != 0)
                   || (SUB161(auVar1 >> 0x67,0) & 1) != 0) || (SUB161(auVar1 >> 0x6f,0) & 1) != 0) ||
                 (SUB161(auVar1 >> 0x77,0) & 1) != 0) || auVar1[0xf] < '\0') break;
-            param_3 = (char *)((longlong)param_3 + 0x10);
-            if (param_2 <= pauVar3) {
+            argument = (char *)((longlong)argument + 0x10);
+            if (limit <= pauVar3) {
               return;
             }
           }
@@ -327,22 +327,22 @@ void __cdecl PIXCopyEventArgument<char_const_*>(ulong64 **param_1,ulong64 *param
 // 141407570  PIXSetMarkerAllocate  (<external>/workspace/iw8/code_source/external/xb3sdk/xdk/include/um/pixeventsgenerated.h:2121)
 // global SystemReserved1 ff000002a8 HighGlobal void * (8)
 
-void __cdecl PIXSetMarkerAllocate(ulong64 param_1,char *param_2)
+void __cdecl PIXSetMarkerAllocate(ulong64 color,char *formatString)
 
 {
   void *pvVar1;
   longlong lVar2;
-  ulong64 *puVar3;
+  ulong64 *limit;
   ulong64 *local_res18 [2];
   
   lVar2 = PIXEventsReplaceBlock(0);
   pvVar1 = SystemReserved1[0x33];
   if ((lVar2 != 0) && (SystemReserved1[0x33] < SystemReserved1[0x32])) {
-    puVar3 = (ulong64 *)((longlong)SystemReserved1[0x32] + 0x1f0);
+    limit = (ulong64 *)((longlong)SystemReserved1[0x32] + 0x1f0);
     *(ulonglong *)SystemReserved1[0x33] = lVar2 << 0x14 | 0x2000;
     local_res18[0] = (ulong64 *)((longlong)pvVar1 + 0x10);
-    *(ulong64 *)((longlong)pvVar1 + 8) = param_1;
-    PIXCopyEventArgument<char_const_*>(local_res18,puVar3,param_2);
+    *(ulong64 *)((longlong)pvVar1 + 8) = color;
+    PIXCopyEventArgument<char_const_*>(local_res18,limit,formatString);
     *local_res18[0] = 0xfff80;
     SystemReserved1[0x33] = local_res18[0];
   }

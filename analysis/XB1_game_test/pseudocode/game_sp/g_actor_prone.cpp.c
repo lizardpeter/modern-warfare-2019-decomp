@@ -2,31 +2,31 @@
 
 // 140DD8F30  CG_GetClientActorProneInfo  (game_sp/g_actor_prone.cpp:13)
 
-actor_prone_info_t * __cdecl CG_GetClientActorProneInfo(int param_1)
+actor_prone_info_t * __cdecl CG_GetClientActorProneInfo(int iEntNum)
 
 {
-  if (0x41 < g_cgameData.specialIndex[param_1]) {
+  if (0x41 < g_cgameData.specialIndex[iEntNum]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_actor_prone.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(unsigned)( actorIndex ) < (unsigned)( ((32 + 6) + 28) )"
                        ,"actorIndex doesn\'t index NUM_PRONE_INFO\n\t%i not in [0, %i)");
   }
-  return g_cgameData.actorProneInfo + g_cgameData.specialIndex[param_1];
+  return g_cgameData.actorProneInfo + g_cgameData.specialIndex[iEntNum];
 }
 
 
 // 140DD8EB0  CG_GetClientActorPrevProneInfo  (game_sp/g_actor_prone.cpp:22)
 
-actor_prone_info_lerp_t * __cdecl CG_GetClientActorPrevProneInfo(int param_1)
+actor_prone_info_lerp_t * __cdecl CG_GetClientActorPrevProneInfo(int iEntNum)
 
 {
-  if (0x41 < g_cgameData.specialIndex[param_1]) {
+  if (0x41 < g_cgameData.specialIndex[iEntNum]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_actor_prone.cpp",0x1a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( actorIndex ) < (unsigned)( ((32 + 6) + 28) )"
                        ,"actorIndex doesn\'t index NUM_PRONE_INFO\n\t%i not in [0, %i)");
   }
-  return g_cgameData.prevActorProneInfo + g_cgameData.specialIndex[param_1];
+  return g_cgameData.prevActorProneInfo + g_cgameData.specialIndex[iEntNum];
 }
 
 
@@ -126,7 +126,8 @@ void __thiscall AIScriptedInterface::InitProneInfo(AIScriptedInterface *this)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-AIScriptedInterface::EnterProne(AIScriptedInterface *this,int param_1,FeetDirection param_2)
+AIScriptedInterface::EnterProne
+          (AIScriptedInterface *this,int iTransTime,FeetDirection feetDirection)
 
 {
   ai_scripted_t *paVar1;
@@ -134,44 +135,44 @@ AIScriptedInterface::EnterProne(AIScriptedInterface *this,int param_1,FeetDirect
   undefined1 auVar3 [16];
   bool bVar4;
   int iVar5;
-  GHandler *pGVar6;
-  float fVar7;
+  GHandler *handler;
+  float fVar6;
   
-  iVar5 = BG_ActorIsProne(&this->m_pAI->ProneInfo,level.time);
+  iVar5 = BG_ActorIsProne(&this->m_pAI->ProneInfo,::level.time);
   paVar1 = this->m_pAI;
   if (iVar5 == 0) {
     (paVar1->ProneInfo).bCorpseOrientation = false;
-    (this->m_pAI->ProneInfo).iProneTime = level.time;
+    (this->m_pAI->ProneInfo).iProneTime = ::level.time;
     (this->m_pAI->ProneInfo).prone = true;
-    (this->m_pAI->ProneInfo).iProneTrans = param_1;
+    (this->m_pAI->ProneInfo).iProneTrans = iTransTime;
     (this->m_pAI->Physics).prone = true;
-    (this->m_pAI->prone).feetDirection = (uchar)param_2;
-    pGVar6 = GHandler::getHandler();
+    (this->m_pAI->prone).feetDirection = (uchar)feetDirection;
+    handler = GHandler::getHandler();
     paVar1 = this->m_pAI;
     psVar2 = (short *)paVar1->_padding_;
-    auVar3 = vpcmpeqd_avx(ZEXT416(param_2),ZEXT416(1));
+    auVar3 = vpcmpeqd_avx(ZEXT416(feetDirection),ZEXT416(1));
     auVar3 = vblendvps_avx(SUB6416(ZEXT464(0x41c80000),0),SUB6416(ZEXT464(0x42480000),0),auVar3);
     bVar4 = BG_CheckProneValid((int)*psVar2,(vec3_t *)(psVar2 + 0x98),15.0,48.0,
                                *(float *)(psVar2 + 0xa0),
                                &(paVar1->ProneInfo).field6_0x10.fTorsoPitch,
                                &(paVar1->ProneInfo).field7_0x14.fWaistPitch,0,1,1,
-                               (BgHandler *)pGVar6,PHYSICS_WORLD_ID_FIRST,PCT_ACTOR,auVar3._0_4_,
-                               param_2,(int *)0x0,(int *)0x0);
+                               (BgHandler *)handler,PHYSICS_WORLD_ID_FIRST,PCT_ACTOR,auVar3._0_4_,
+                               feetDirection,(int *)0x0,(int *)0x0);
     (this->m_pAI->prone).bProneOK = bVar4;
   }
   else {
     iVar5 = (paVar1->ProneInfo).iProneTrans;
-    if ((iVar5 != 0) && (param_1 != iVar5)) {
-      fVar7 = BG_GetActorProneFraction(&paVar1->ProneInfo,level.time);
-      if ((fVar7 < 1.0) &&
-         ((this->m_pAI->ProneInfo).iProneTime = level.time - (int)((float)param_1 * fVar7),
+    if ((iVar5 != 0) && (iTransTime != iVar5)) {
+      fVar6 = BG_GetActorProneFraction(&paVar1->ProneInfo,::level.time);
+      if ((fVar6 < 1.0) &&
+         ((this->m_pAI->ProneInfo).iProneTime = ::level.time - (int)((float)iTransTime * fVar6),
          (this->m_pAI->ProneInfo).prone == false)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_actor_prone.cpp",0x35,
                            ASSERT_TYPE_ASSERT,"(m_pAI->ProneInfo.prone)","%s");
       }
-      (this->m_pAI->ProneInfo).iProneTrans = param_1;
-      (this->m_pAI->prone).feetDirection = (uchar)param_2;
+      (this->m_pAI->ProneInfo).iProneTrans = iTransTime;
+      (this->m_pAI->prone).feetDirection = (uchar)feetDirection;
     }
   }
   iVar5 = BG_ActorGoalIsProne(&this->m_pAI->ProneInfo);
@@ -218,30 +219,30 @@ AIScriptedInterface::EnterProne(AIScriptedInterface *this,int param_1,FeetDirect
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __thiscall AIScriptedInterface::ExitProne(AIScriptedInterface *this,int param_1)
+void __thiscall AIScriptedInterface::ExitProne(AIScriptedInterface *this,int iTransTime)
 
 {
   ai_scripted_t *paVar1;
   int iVar2;
   float fVar3;
   
-  iVar2 = BG_ActorIsProne(&this->m_pAI->ProneInfo,level.time);
+  iVar2 = BG_ActorIsProne(&this->m_pAI->ProneInfo,::level.time);
   if (iVar2 != 0) {
     paVar1 = this->m_pAI;
     iVar2 = (paVar1->ProneInfo).iProneTrans;
-    if ((iVar2 == 0) || (param_1 == iVar2)) {
-      (paVar1->ProneInfo).iProneTime = level.time;
+    if ((iVar2 == 0) || (iTransTime == iVar2)) {
+      (paVar1->ProneInfo).iProneTime = ::level.time;
     }
     else {
-      fVar3 = BG_GetActorProneFraction(&paVar1->ProneInfo,level.time);
-      (this->m_pAI->ProneInfo).iProneTime = level.time - (int)((float)param_1 * fVar3);
+      fVar3 = BG_GetActorProneFraction(&paVar1->ProneInfo,::level.time);
+      (this->m_pAI->ProneInfo).iProneTime = ::level.time - (int)((float)iTransTime * fVar3);
     }
     if ((this->m_pAI->ProneInfo).prone == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_actor_prone.cpp",0x61,
                          ASSERT_TYPE_ASSERT,"(m_pAI->ProneInfo.prone)","%s");
     }
-    (this->m_pAI->ProneInfo).iProneTrans = -param_1;
+    (this->m_pAI->ProneInfo).iProneTrans = -iTransTime;
   }
   iVar2 = BG_ActorGoalIsProne(&this->m_pAI->ProneInfo);
   if (iVar2 != 0) {

@@ -6,8 +6,8 @@
 
 void __cdecl
 hk1dAngularBilateralConstraintBuildJacobian
-          (hkp1dAngularBilateralConstraintInfo *param_1,hkpConstraintQueryIn *param_2,
-          hkpConstraintQueryOut *param_3)
+          (hkp1dAngularBilateralConstraintInfo *info,hkpConstraintQueryIn *in,
+          hkpConstraintQueryOut *out)
 
 {
   float fVar1;
@@ -23,10 +23,10 @@ hk1dAngularBilateralConstraintBuildJacobian
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   
-  phVar2 = param_2->m_bodyA;
-  auVar5 = *(undefined1 (*) [16])(param_1->m_constrainedDofW).m_quad.m128_f32;
-  phVar3 = param_3->m_jacobianSchemas;
-  phVar4 = param_2->m_bodyB;
+  phVar2 = in->m_bodyA;
+  auVar5 = *(undefined1 (*) [16])(info->m_constrainedDofW).m_quad.m128_f32;
+  phVar3 = out->m_jacobianSchemas;
+  phVar4 = in->m_bodyB;
   auVar7 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar7 = vpshufd_avx(auVar7,0);
   auVar11._0_4_ = auVar5._0_4_ ^ auVar7._0_4_;
@@ -91,16 +91,16 @@ hk1dAngularBilateralConstraintBuildJacobian
   auVar8._8_4_ = auVar7._8_4_ * auVar5._8_4_;
   auVar8._12_4_ = auVar7._12_4_ * auVar5._12_4_;
   auVar7 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar8);
-  fVar1 = *(float *)&param_2->field_0x24;
+  fVar1 = *(float *)&in->field_0x24;
   auVar6._0_4_ = auVar7._0_4_ * auVar5._0_4_ * fVar1;
   auVar6._4_4_ = auVar7._4_4_ * auVar5._4_4_ * fVar1;
   auVar6._8_4_ = auVar7._8_4_ * auVar5._8_4_ * fVar1;
   auVar6._12_4_ = auVar7._12_4_ * auVar5._12_4_ * fVar1;
   auVar5 = vblendps_avx(auVar10,auVar6,8);
   *(undefined1 (*) [16])phVar3 = auVar5;
-  auVar5 = vdpps_avx((undefined1  [16])(param_1->m_zeroErrorAxisAinW).m_quad,
-                     (undefined1  [16])(param_1->m_perpZeroErrorAxisBinW).m_quad,0x7f);
-  fVar1 = *(float *)&param_2->field_0x20;
+  auVar5 = vdpps_avx((undefined1  [16])(info->m_zeroErrorAxisAinW).m_quad,
+                     (undefined1  [16])(info->m_perpZeroErrorAxisBinW).m_quad,0x7f);
+  fVar1 = *(float *)&in->field_0x20;
   auVar5 = vsubps_avx(ZEXT816(0) << 0x20,auVar5);
   auVar9._0_4_ = auVar5._0_4_ * fVar1;
   auVar9._4_4_ = auVar5._4_4_ * fVar1;
@@ -110,7 +110,7 @@ hk1dAngularBilateralConstraintBuildJacobian
   *(undefined1 (*) [16])(phVar3 + 0x10) = auVar5;
   *(float *)&phVar3->field_0x0 = *(float *)&phVar3->field_0x0 + 1.1920929e-07;
   phVar3->field_0x0 = 0xc;
-  param_3->m_jacobianSchemas = phVar3 + 0x20;
+  out->m_jacobianSchemas = phVar3 + 0x20;
   return;
 }
 
@@ -121,8 +121,8 @@ hk1dAngularBilateralConstraintBuildJacobian
 
 void __cdecl
 hk1dAngularBilateralConstraintUserTauBuildJacobian
-          (hkp1dAngularBilateralUserTauConstraintInfo *param_1,hkpConstraintQueryIn *param_2,
-          hkpConstraintQueryOut *param_3)
+          (hkp1dAngularBilateralUserTauConstraintInfo *info,hkpConstraintQueryIn *in,
+          hkpConstraintQueryOut *out)
 
 {
   float fVar1;
@@ -138,10 +138,10 @@ hk1dAngularBilateralConstraintUserTauBuildJacobian
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   
-  auVar5 = *(undefined1 (*) [16])&param_1->field_0x10;
-  phVar2 = param_2->m_bodyA;
-  phVar3 = param_2->m_bodyB;
-  phVar4 = param_3->m_jacobianSchemas;
+  auVar5 = *(undefined1 (*) [16])&info->field_0x10;
+  phVar2 = in->m_bodyA;
+  phVar3 = in->m_bodyB;
+  phVar4 = out->m_jacobianSchemas;
   auVar7 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
   auVar7 = vpshufd_avx(auVar7,0);
   auVar11._0_4_ = auVar5._0_4_ ^ auVar7._0_4_;
@@ -206,34 +206,34 @@ hk1dAngularBilateralConstraintUserTauBuildJacobian
   auVar8._8_4_ = auVar7._8_4_ * auVar5._8_4_;
   auVar8._12_4_ = auVar7._12_4_ * auVar5._12_4_;
   auVar7 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar8);
-  fVar1 = *(float *)&param_2->field_0x24;
+  fVar1 = *(float *)&in->field_0x24;
   auVar6._0_4_ = auVar7._0_4_ * auVar5._0_4_ * fVar1;
   auVar6._4_4_ = auVar7._4_4_ * auVar5._4_4_ * fVar1;
   auVar6._8_4_ = auVar7._8_4_ * auVar5._8_4_ * fVar1;
   auVar6._12_4_ = auVar7._12_4_ * auVar5._12_4_ * fVar1;
   auVar5 = vblendps_avx(auVar10,auVar6,8);
   *(undefined1 (*) [16])phVar4 = auVar5;
-  auVar5 = vdpps_avx(*(undefined1 (*) [16])param_1,*(undefined1 (*) [16])&param_1->field_0x20,0x7f);
-  fVar1 = *(float *)&param_2->field_0x20;
+  auVar5 = vdpps_avx(*(undefined1 (*) [16])info,*(undefined1 (*) [16])&info->field_0x20,0x7f);
+  fVar1 = *(float *)&in->field_0x20;
   auVar5 = vsubps_avx(ZEXT816(0) << 0x20,auVar5);
   auVar9._0_4_ = auVar5._0_4_ * fVar1;
   auVar9._4_4_ = auVar5._4_4_ * fVar1;
   auVar9._8_4_ = auVar5._8_4_ * fVar1;
   auVar9._12_4_ = auVar5._12_4_ * fVar1;
-  fVar1 = param_1->m_tau;
+  fVar1 = info->m_tau;
   auVar5 = vblendps_avx(auVar12,auVar9,8);
   *(undefined1 (*) [16])(phVar4 + 0x10) = auVar5;
-  if ((0.0 <= fVar1) && (0.0 <= param_1->m_damping)) {
+  if ((0.0 <= fVar1) && (0.0 <= info->m_damping)) {
     fVar1 = *(float *)&phVar4->field_0x0;
-    param_3->m_jacobianSchemas = phVar4 + 0x30;
-    *(float *)&phVar4[0x20].field_0x0 = param_1->m_tau;
-    *(float *)(phVar4 + 0x24) = param_1->m_damping;
+    out->m_jacobianSchemas = phVar4 + 0x30;
+    *(float *)&phVar4[0x20].field_0x0 = info->m_tau;
+    *(float *)(phVar4 + 0x24) = info->m_damping;
     *(float *)&phVar4->field_0x0 = fVar1 + 1.1920929e-07;
     phVar4->field_0x0 = 0xd;
     return;
   }
   *(float *)&phVar4->field_0x0 = *(float *)&phVar4->field_0x0 + 1.1920929e-07;
-  param_3->m_jacobianSchemas = phVar4 + 0x20;
+  out->m_jacobianSchemas = phVar4 + 0x20;
   phVar4->field_0x0 = 0xc;
   return;
 }
@@ -245,8 +245,7 @@ hk1dAngularBilateralConstraintUserTauBuildJacobian
 
 void __cdecl
 hk1dLinearFrictionBuildJacobian
-          (hkp1dLinearFrictionInfo *param_1,hkpConstraintQueryIn *param_2,
-          hkpConstraintQueryOut *param_3)
+          (hkp1dLinearFrictionInfo *info,hkpConstraintQueryIn *in,hkpConstraintQueryOut *out)
 
 {
   uint uVar1;
@@ -271,14 +270,14 @@ hk1dLinearFrictionBuildJacobian
   undefined1 auVar20 [16];
   undefined1 auVar21 [16];
   
-  phVar7 = param_3->m_jacobianSchemas;
-  phVar8 = param_2->m_bodyA;
-  phVar9 = param_2->m_bodyB;
-  _Var5 = (param_1->m_pivot).m_quad;
+  phVar7 = out->m_jacobianSchemas;
+  phVar8 = in->m_bodyA;
+  phVar9 = in->m_bodyB;
+  _Var5 = (info->m_pivot).m_quad;
   auVar17 = vsubps_avx((undefined1  [16])_Var5,(undefined1  [16])(phVar8->m_scratch3).m_quad);
   auVar12 = vsubps_avx((undefined1  [16])_Var5,(undefined1  [16])(phVar9->m_scratch3).m_quad);
   auVar16 = vshufps_avx(auVar17,auVar17,0xc9);
-  auVar6 = *(undefined1 (*) [16])(param_1->m_constrainedDofW).m_quad.m128_f32;
+  auVar6 = *(undefined1 (*) [16])(info->m_constrainedDofW).m_quad.m128_f32;
   auVar18._0_4_ = auVar16._0_4_ * auVar6._0_4_;
   auVar18._4_4_ = auVar16._4_4_ * auVar6._4_4_;
   auVar18._8_4_ = auVar16._8_4_ * auVar6._8_4_;
@@ -304,7 +303,7 @@ hk1dLinearFrictionBuildJacobian
   auVar6 = vshufps_avx(auVar6,auVar6,0xc9);
   auVar16 = vshufps_avx(auVar17,auVar17,0x55);
   auVar12 = vshufps_avx(auVar17,auVar17,0);
-  uVar1 = *(uint *)&param_2->field_0x24;
+  uVar1 = *(uint *)&in->field_0x24;
   auVar17 = vshufps_avx(auVar17,auVar17,0xaa);
   auVar21._0_4_ =
        auVar16._0_4_ * (phVar8->m_scratch1).m_quad.m128_f32[0] +
@@ -333,7 +332,7 @@ hk1dLinearFrictionBuildJacobian
   auVar12._4_4_ = fVar3 + (phVar9->m_invMasses).m_quad.m128_f32[1];
   auVar12._8_4_ = fVar4 + (phVar9->m_invMasses).m_quad.m128_f32[2];
   auVar12._12_4_ = fVar11 + (phVar9->m_invMasses).m_quad.m128_f32[3];
-  phVar10 = param_1->m_lastSolverResults;
+  phVar10 = info->m_lastSolverResults;
   auVar20._0_4_ =
        auVar16._0_4_ * (phVar9->m_scratch1).m_quad.m128_f32[0] +
        auVar17._0_4_ * (phVar9->m_scratch0).m_quad.m128_f32[0] +
@@ -382,11 +381,11 @@ hk1dLinearFrictionBuildJacobian
   auVar13._12_4_ = auVar17._12_4_ * auVar6._12_4_ * auVar16._12_4_;
   auVar6 = vblendps_avx(auVar21,auVar13,8);
   *(undefined1 (*) [16])(phVar7 + 0x10) = auVar6;
-  *(float *)(phVar7 + 0xc) = fVar2 * *(float *)&param_2->field_0x20;
+  *(float *)(phVar7 + 0xc) = fVar2 * *(float *)&in->field_0x20;
   fVar2 = *(float *)phVar7;
-  param_3->m_jacobianSchemas = phVar7 + 0x40;
-  fVar3 = param_1->m_maxFrictionForce;
-  fVar4 = *(float *)&param_2->field_0x4;
+  out->m_jacobianSchemas = phVar7 + 0x40;
+  fVar3 = info->m_maxFrictionForce;
+  fVar4 = *(float *)&in->field_0x4;
   *(float *)phVar7 = fVar2 + 1.1920929e-07;
   *phVar7 = (hkpJacobianSchema)0x9;
   *(float *)(phVar7 + 0x30) = fVar3 * fVar4;
@@ -400,8 +399,8 @@ hk1dLinearFrictionBuildJacobian
 
 void __cdecl
 hk1dLinearBilateralConstraintBuildJacobian
-          (hkp1dLinearBilateralConstraintInfo *param_1,hkpConstraintQueryIn *param_2,
-          hkpConstraintQueryOut *param_3)
+          (hkp1dLinearBilateralConstraintInfo *info,hkpConstraintQueryIn *in,
+          hkpConstraintQueryOut *out)
 
 {
   uint uVar1;
@@ -429,15 +428,15 @@ hk1dLinearBilateralConstraintBuildJacobian
   undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   
-  phVar5 = param_2->m_bodyB;
-  phVar6 = param_2->m_bodyA;
-  phVar7 = param_3->m_jacobianSchemas;
-  uVar1 = *(uint *)&param_2->field_0x24;
-  _Var3 = (param_1->m_pivotA).m_quad;
+  phVar5 = in->m_bodyB;
+  phVar6 = in->m_bodyA;
+  phVar7 = out->m_jacobianSchemas;
+  uVar1 = *(uint *)&in->field_0x24;
+  _Var3 = (info->m_pivotA).m_quad;
   auVar18 = vsubps_avx((undefined1  [16])_Var3,(undefined1  [16])(phVar5->m_scratch3).m_quad);
   auVar13 = vsubps_avx((undefined1  [16])_Var3,(undefined1  [16])(phVar6->m_scratch3).m_quad);
   auVar8 = vshufps_avx(auVar13,auVar13,0xc9);
-  auVar4 = *(undefined1 (*) [16])(param_1->m_constrainedDofW).m_quad.m128_f32;
+  auVar4 = *(undefined1 (*) [16])(info->m_constrainedDofW).m_quad.m128_f32;
   auVar19._0_4_ = auVar8._0_4_ * auVar4._0_4_;
   auVar19._4_4_ = auVar8._4_4_ * auVar4._4_4_;
   auVar19._8_4_ = auVar8._8_4_ * auVar4._8_4_;
@@ -524,7 +523,7 @@ hk1dLinearBilateralConstraintBuildJacobian
   auVar8 = vhaddps_avx(auVar8,auVar8);
   auVar17 = vhaddps_avx(auVar8,auVar8);
   auVar8 = vblendps_avx(auVar23,auVar17,8);
-  uVar2 = *(uint *)&param_2->field_0x20;
+  uVar2 = *(uint *)&in->field_0x20;
   *(undefined1 (*) [16])(phVar7 + 0x20) = auVar8;
   auVar8 = vrcpps_avx(auVar17);
   auVar18._0_4_ = auVar17._0_4_ * auVar8._0_4_;
@@ -539,7 +538,7 @@ hk1dLinearBilateralConstraintBuildJacobian
   auVar14._12_4_ = auVar18._12_4_ * auVar8._12_4_ * auVar17._12_4_;
   auVar8 = vblendps_avx(auVar24,auVar14,8);
   *(undefined1 (*) [16])(phVar7 + 0x10) = auVar8;
-  auVar8 = vsubps_avx((undefined1  [16])(param_1->m_pivotB).m_quad,(undefined1  [16])_Var3);
+  auVar8 = vsubps_avx((undefined1  [16])(info->m_pivotB).m_quad,(undefined1  [16])_Var3);
   auVar8 = vdpps_avx(auVar8,auVar4,0x7f);
   auVar17 = vsubps_avx((undefined1  [16])_Var3,(undefined1  [16])_Var3);
   auVar4 = vdpps_avx(auVar17,auVar4,0x7f);
@@ -558,7 +557,7 @@ hk1dLinearBilateralConstraintBuildJacobian
   *(undefined1 (*) [16])phVar7 = auVar4;
   *(float *)phVar7 = auVar4._0_4_ + 1.1920929e-07;
   *phVar7 = (hkpJacobianSchema)0x5;
-  param_3->m_jacobianSchemas = phVar7 + 0x30;
+  out->m_jacobianSchemas = phVar7 + 0x30;
   return;
 }
 
@@ -569,8 +568,8 @@ hk1dLinearBilateralConstraintBuildJacobian
 
 void __cdecl
 hk1dLinearBilateralConstraintBuildJacobianWithCustomRhs
-          (hkp1dLinearBilateralConstraintInfo *param_1,hkpConstraintQueryIn *param_2,
-          hkpConstraintQueryOut *param_3,float param_4)
+          (hkp1dLinearBilateralConstraintInfo *info,hkpConstraintQueryIn *in,
+          hkpConstraintQueryOut *out,float customRhs)
 
 {
   uint uVar1;
@@ -594,20 +593,20 @@ hk1dLinearBilateralConstraintBuildJacobianWithCustomRhs
   undefined1 auVar19 [16];
   undefined1 auVar20 [16];
   
-  phVar5 = param_3->m_jacobianSchemas;
-  phVar6 = param_2->m_bodyA;
-  phVar7 = param_2->m_bodyB;
-  _Var3 = (param_1->m_pivotA).m_quad;
+  phVar5 = out->m_jacobianSchemas;
+  phVar6 = in->m_bodyA;
+  phVar7 = in->m_bodyB;
+  _Var3 = (info->m_pivotA).m_quad;
   auVar16 = vsubps_avx((undefined1  [16])_Var3,(undefined1  [16])(phVar6->m_scratch3).m_quad);
   auVar11 = vsubps_avx((undefined1  [16])_Var3,(undefined1  [16])(phVar7->m_scratch3).m_quad);
   auVar15 = vshufps_avx(auVar16,auVar16,0xc9);
-  auVar4 = *(undefined1 (*) [16])(param_1->m_constrainedDofW).m_quad.m128_f32;
+  auVar4 = *(undefined1 (*) [16])(info->m_constrainedDofW).m_quad.m128_f32;
   auVar17._0_4_ = auVar15._0_4_ * auVar4._0_4_;
   auVar17._4_4_ = auVar15._4_4_ * auVar4._4_4_;
   auVar17._8_4_ = auVar15._8_4_ * auVar4._8_4_;
   auVar17._12_4_ = auVar15._12_4_ * auVar4._12_4_;
   *(undefined1 (*) [16])phVar5 = auVar4;
-  uVar1 = *(uint *)&param_2->field_0x24;
+  uVar1 = *(uint *)&in->field_0x24;
   auVar15 = vshufps_avx(auVar4,auVar4,0xc9);
   auVar13._0_4_ = auVar15._0_4_ * auVar16._0_4_;
   auVar13._4_4_ = auVar15._4_4_ * auVar16._4_4_;
@@ -696,7 +695,7 @@ hk1dLinearBilateralConstraintBuildJacobianWithCustomRhs
   auVar16._8_4_ = auVar15._8_4_ * auVar4._8_4_;
   auVar16._12_4_ = auVar15._12_4_ * auVar4._12_4_;
   auVar16 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar16);
-  fVar2 = *(float *)&param_2->field_0x20;
+  fVar2 = *(float *)&in->field_0x20;
   auVar15 = vshufps_avx(ZEXT416(uVar1),ZEXT416(uVar1),0);
   auVar12._0_4_ = auVar16._0_4_ * auVar4._0_4_ * auVar15._0_4_;
   auVar12._4_4_ = auVar16._4_4_ * auVar4._4_4_ * auVar15._4_4_;
@@ -704,10 +703,10 @@ hk1dLinearBilateralConstraintBuildJacobianWithCustomRhs
   auVar12._12_4_ = auVar16._12_4_ * auVar4._12_4_ * auVar15._12_4_;
   auVar4 = vblendps_avx(auVar20,auVar12,8);
   *(undefined1 (*) [16])(phVar5 + 0x10) = auVar4;
-  *(float *)(phVar5 + 0xc) = param_4 * fVar2;
+  *(float *)(phVar5 + 0xc) = customRhs * fVar2;
   *(float *)phVar5 = *(float *)phVar5 + 1.1920929e-07;
   *phVar5 = (hkpJacobianSchema)0x5;
-  param_3->m_jacobianSchemas = phVar5 + 0x30;
+  out->m_jacobianSchemas = phVar5 + 0x30;
   return;
 }
 
@@ -718,8 +717,8 @@ hk1dLinearBilateralConstraintBuildJacobianWithCustomRhs
 
 void __cdecl
 hk1dLinearBilateralConstraintBuildJacobianWithCustomRhs_noSchema
-          (hkp1dLinearBilateralConstraintInfo *param_1,hkpConstraintQueryIn *param_2,
-          hkp1Lin2AngJacobian *param_3,float param_4)
+          (hkp1dLinearBilateralConstraintInfo *info,hkpConstraintQueryIn *in,
+          hkp1Lin2AngJacobian *jac,float customRhs)
 
 {
   uint uVar1;
@@ -743,18 +742,18 @@ hk1dLinearBilateralConstraintBuildJacobianWithCustomRhs_noSchema
   undefined1 auVar19 [16];
   undefined1 auVar20 [16];
   
-  phVar5 = param_2->m_bodyB;
-  phVar6 = param_2->m_bodyA;
-  _Var3 = (param_1->m_pivotA).m_quad;
+  phVar5 = in->m_bodyB;
+  phVar6 = in->m_bodyA;
+  _Var3 = (info->m_pivotA).m_quad;
   auVar11 = vsubps_avx((undefined1  [16])_Var3,(undefined1  [16])(phVar5->m_scratch3).m_quad);
   auVar16 = vsubps_avx((undefined1  [16])_Var3,(undefined1  [16])(phVar6->m_scratch3).m_quad);
   auVar15 = vshufps_avx(auVar16,auVar16,0xc9);
-  auVar4 = *(undefined1 (*) [16])(param_1->m_constrainedDofW).m_quad.m128_f32;
+  auVar4 = *(undefined1 (*) [16])(info->m_constrainedDofW).m_quad.m128_f32;
   auVar17._0_4_ = auVar15._0_4_ * auVar4._0_4_;
   auVar17._4_4_ = auVar15._4_4_ * auVar4._4_4_;
   auVar17._8_4_ = auVar15._8_4_ * auVar4._8_4_;
   auVar17._12_4_ = auVar15._12_4_ * auVar4._12_4_;
-  uVar1 = *(uint *)&param_2->field_0x24;
+  uVar1 = *(uint *)&in->field_0x24;
   auVar15 = vshufps_avx(auVar4,auVar4,0xc9);
   auVar13._0_4_ = auVar15._0_4_ * auVar16._0_4_;
   auVar13._4_4_ = auVar15._4_4_ * auVar16._4_4_;
@@ -766,7 +765,7 @@ hk1dLinearBilateralConstraintBuildJacobianWithCustomRhs_noSchema
   auVar14._4_4_ = auVar15._4_4_ * auVar11._4_4_;
   auVar14._8_4_ = auVar15._8_4_ * auVar11._8_4_;
   auVar14._12_4_ = auVar15._12_4_ * auVar11._12_4_;
-  *(undefined1 (*) [16])(param_3->m_linear0).m_quad.m128_f32 = auVar4;
+  *(undefined1 (*) [16])(jac->m_linear0).m_quad.m128_f32 = auVar4;
   auVar15 = vshufps_avx(auVar11,auVar11,0xc9);
   auVar18._0_4_ = auVar15._0_4_ * auVar4._0_4_;
   auVar18._4_4_ = auVar15._4_4_ * auVar4._4_4_;
@@ -838,21 +837,21 @@ hk1dLinearBilateralConstraintBuildJacobianWithCustomRhs_noSchema
   auVar4 = vhaddps_avx(auVar4,auVar4);
   hVar7.m_quad = (__m128)vblendps_avx(auVar19,auVar4,8);
   auVar15 = vrcpps_avx(auVar4);
-  param_3->m_angular[1].m_quad = hVar7.m_quad;
+  jac->m_angular[1].m_quad = hVar7.m_quad;
   auVar16._0_4_ = auVar4._0_4_ * auVar15._0_4_;
   auVar16._4_4_ = auVar4._4_4_ * auVar15._4_4_;
   auVar16._8_4_ = auVar4._8_4_ * auVar15._8_4_;
   auVar16._12_4_ = auVar4._12_4_ * auVar15._12_4_;
   auVar16 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatTwo,auVar16);
-  fVar2 = *(float *)&param_2->field_0x20;
+  fVar2 = *(float *)&in->field_0x20;
   auVar4 = vshufps_avx(ZEXT416(uVar1),ZEXT416(uVar1),0);
   auVar12._0_4_ = auVar16._0_4_ * auVar15._0_4_ * auVar4._0_4_;
   auVar12._4_4_ = auVar16._4_4_ * auVar15._4_4_ * auVar4._4_4_;
   auVar12._8_4_ = auVar16._8_4_ * auVar15._8_4_ * auVar4._8_4_;
   auVar12._12_4_ = auVar16._12_4_ * auVar15._12_4_ * auVar4._12_4_;
   _Var3 = (__m128)vblendps_avx(auVar20,auVar12,8);
-  param_3->m_angular[0].m_quad = _Var3;
-  (param_3->m_linear0).m_quad.m128_f32[3] = param_4 * fVar2;
+  jac->m_angular[0].m_quad = _Var3;
+  (jac->m_linear0).m_quad.m128_f32[3] = customRhs * fVar2;
   return;
 }
 
@@ -863,8 +862,8 @@ hk1dLinearBilateralConstraintBuildJacobianWithCustomRhs_noSchema
 
 void __cdecl
 hk1dLinearBilateralConstraintUserTauBuildJacobian
-          (hkp1dLinearBilateralUserTauConstraintInfo *param_1,hkpConstraintQueryIn *param_2,
-          hkpConstraintQueryOut *param_3)
+          (hkp1dLinearBilateralUserTauConstraintInfo *info,hkpConstraintQueryIn *in,
+          hkpConstraintQueryOut *out)
 
 {
   float fVar1;
@@ -890,15 +889,15 @@ hk1dLinearBilateralConstraintUserTauBuildJacobian
   undefined1 auVar21 [16];
   undefined1 auVar22 [16];
   
-  phVar5 = param_3->m_jacobianSchemas;
-  phVar6 = param_2->m_bodyA;
-  phVar7 = param_2->m_bodyB;
-  auVar20 = *(undefined1 (*) [16])&param_1->field_0x10;
+  phVar5 = out->m_jacobianSchemas;
+  phVar6 = in->m_bodyA;
+  phVar7 = in->m_bodyB;
+  auVar20 = *(undefined1 (*) [16])&info->field_0x10;
   auVar13 = vsubps_avx(auVar20,(undefined1  [16])(phVar7->m_scratch3).m_quad);
-  auVar2 = *(undefined1 (*) [16])param_1;
+  auVar2 = *(undefined1 (*) [16])info;
   auVar12 = vsubps_avx(auVar2,(undefined1  [16])(phVar6->m_scratch3).m_quad);
   auVar8 = vshufps_avx(auVar12,auVar12,0xc9);
-  auVar3 = *(undefined1 (*) [16])&param_1->field_0x20;
+  auVar3 = *(undefined1 (*) [16])&info->field_0x20;
   auVar18._0_4_ = auVar8._0_4_ * auVar3._0_4_;
   auVar18._4_4_ = auVar8._4_4_ * auVar3._4_4_;
   auVar18._8_4_ = auVar8._8_4_ * auVar3._8_4_;
@@ -952,7 +951,7 @@ hk1dLinearBilateralConstraintUserTauBuildJacobian
   auVar12._4_4_ = fVar9 + (phVar7->m_invMasses).m_quad.m128_f32[1];
   auVar12._8_4_ = fVar10 + (phVar7->m_invMasses).m_quad.m128_f32[2];
   auVar12._12_4_ = fVar11 + (phVar7->m_invMasses).m_quad.m128_f32[3];
-  fVar4 = param_1->m_tau;
+  fVar4 = info->m_tau;
   auVar21._0_4_ =
        auVar8._0_4_ * (phVar7->m_scratch1).m_quad.m128_f32[0] +
        auVar13._0_4_ * (phVar7->m_scratch0).m_quad.m128_f32[0] +
@@ -1002,7 +1001,7 @@ hk1dLinearBilateralConstraintUserTauBuildJacobian
   auVar2 = vdpps_avx(auVar2,auVar3,0x7f);
   auVar20 = vblendps_avx(auVar22,auVar13,8);
   *(undefined1 (*) [16])(phVar5 + 0x10) = auVar20;
-  fVar1 = *(float *)&param_2->field_0x20;
+  fVar1 = *(float *)&in->field_0x20;
   auVar20._0_4_ = auVar2._0_4_ * fVar1;
   auVar20._4_4_ = auVar2._4_4_ * fVar1;
   auVar20._8_4_ = auVar2._8_4_ * fVar1;
@@ -1010,11 +1009,11 @@ hk1dLinearBilateralConstraintUserTauBuildJacobian
   auVar20 = vblendps_avx(*(undefined1 (*) [16])phVar5,auVar20,8);
   *(undefined1 (*) [16])phVar5 = auVar20;
   *(float *)&phVar5[0x30].field_0x0 = fVar4;
-  fVar1 = param_1->m_damping;
+  fVar1 = info->m_damping;
   *(float *)&phVar5->field_0x0 = *(float *)&phVar5->field_0x0 + 1.1920929e-07;
   phVar5->field_0x0 = 7;
   *(float *)(phVar5 + 0x34) = fVar1;
-  param_3->m_jacobianSchemas = phVar5 + 0x40;
+  out->m_jacobianSchemas = phVar5 + 0x40;
   return;
 }
 
@@ -1025,8 +1024,7 @@ hk1dLinearBilateralConstraintUserTauBuildJacobian
 
 void __cdecl
 hk1dLinearLimitBuildJacobian
-          (hkp1dLinearLimitInfo *param_1,hkpConstraintQueryIn *param_2,
-          hkpConstraintQueryOut *param_3)
+          (hkp1dLinearLimitInfo *info,hkpConstraintQueryIn *in,hkpConstraintQueryOut *out)
 
 {
   uint uVar1;
@@ -1052,19 +1050,19 @@ hk1dLinearLimitBuildJacobian
   undefined1 auVar21 [16];
   undefined1 auVar22 [16];
   
-  phVar5 = param_3->m_jacobianSchemas;
-  phVar6 = param_2->m_bodyA;
-  phVar7 = param_2->m_bodyB;
-  uVar1 = *(uint *)&param_2->field_0x24;
-  auVar8._0_8_ = param_1->_padding_;
-  auVar8._8_8_ = param_1->_padding_;
+  phVar5 = out->m_jacobianSchemas;
+  phVar6 = in->m_bodyA;
+  phVar7 = in->m_bodyB;
+  uVar1 = *(uint *)&in->field_0x24;
+  auVar8._0_8_ = info->_padding_;
+  auVar8._8_8_ = info->_padding_;
   auVar13 = vsubps_avx(auVar8,(undefined1  [16])(phVar7->m_scratch3).m_quad);
-  auVar9._0_8_ = param_1->_padding_;
-  auVar9._8_8_ = param_1->_padding_;
+  auVar9._0_8_ = info->_padding_;
+  auVar9._8_8_ = info->_padding_;
   auVar12 = vsubps_avx(auVar9,(undefined1  [16])(phVar6->m_scratch3).m_quad);
   auVar20 = vshufps_avx(auVar12,auVar12,0xc9);
-  auVar4._0_8_ = param_1->_padding_;
-  auVar4._8_8_ = param_1->_padding_;
+  auVar4._0_8_ = info->_padding_;
+  auVar4._8_8_ = info->_padding_;
   auVar18._0_4_ = auVar20._0_4_ * (float)auVar4._0_8_;
   fVar2 = (float)((ulonglong)auVar4._0_8_ >> 0x20);
   auVar18._4_4_ = auVar20._4_4_ * fVar2;
@@ -1168,21 +1166,21 @@ hk1dLinearLimitBuildJacobian
   auVar13._12_4_ = auVar16._12_4_ * auVar20._12_4_ * auVar8._12_4_;
   auVar8 = vblendps_avx(auVar22,auVar13,8);
   *(undefined1 (*) [16])(phVar5 + 0x10) = auVar8;
-  fVar2 = *(float *)&param_2->field_0x20;
+  fVar2 = *(float *)&in->field_0x20;
   auVar8 = vdpps_avx(auVar9,auVar4,0x7f);
   auVar20._0_4_ = auVar8._0_4_ * fVar2;
   auVar20._4_4_ = auVar8._4_4_ * fVar2;
   auVar20._8_4_ = auVar8._8_4_ * fVar2;
   auVar20._12_4_ = auVar8._12_4_ * fVar2;
-  fVar2 = *(float *)&param_2->field_0x20;
+  fVar2 = *(float *)&in->field_0x20;
   auVar8 = vblendps_avx(*(undefined1 (*) [16])phVar5,auVar20,8);
-  fVar3 = param_1->m_max;
+  fVar3 = info->m_max;
   *(undefined1 (*) [16])phVar5 = auVar8;
-  *(float *)&phVar5[0x30].field_0x0 = -fVar2 * param_1->m_min;
+  *(float *)&phVar5[0x30].field_0x0 = -fVar2 * info->m_min;
   *(float *)(phVar5 + 0x34) = -fVar2 * fVar3;
-  param_3->m_jacobianSchemas = phVar5 + 0x40;
-  *(float *)(phVar5 + 0x38) = param_1->m_tau;
-  fVar2 = param_1->m_damping;
+  out->m_jacobianSchemas = phVar5 + 0x40;
+  *(float *)(phVar5 + 0x38) = info->m_tau;
+  fVar2 = info->m_damping;
   *(float *)&phVar5->field_0x0 = *(float *)&phVar5->field_0x0 + 1.1920929e-07;
   phVar5->field_0x0 = 8;
   *(float *)(phVar5 + 0x3c) = fVar2;
@@ -1193,21 +1191,21 @@ hk1dLinearLimitBuildJacobian
 // 1430A0E40  hkSetInvMassBuildJacobian  (<external>/clients/infinityward/2018_2/source/physics/constraintsolver/constraint/bilateral/hkp1dbilateralconstraintbuildjacobian.cpp:178)
 
 void __cdecl
-hkSetInvMassBuildJacobian(hkVector4f *param_1,hkVector4f *param_2,hkpConstraintQueryOut *param_3)
+hkSetInvMassBuildJacobian(hkVector4f *invMassA,hkVector4f *invMassB,hkpConstraintQueryOut *out)
 
 {
   hkpJacobianSchema *phVar1;
   ulong64 uVar2;
   
-  phVar1 = param_3->m_jacobianSchemas;
-  uVar2 = (param_1->m_quad).m128_u64[1];
-  *(ulong64 *)phVar1 = (param_1->m_quad).m128_u64[0];
+  phVar1 = out->m_jacobianSchemas;
+  uVar2 = (invMassA->m_quad).m128_u64[1];
+  *(ulong64 *)phVar1 = (invMassA->m_quad).m128_u64[0];
   *(ulong64 *)(phVar1 + 8) = uVar2;
-  uVar2 = (param_2->m_quad).m128_u64[1];
-  *(ulong64 *)(phVar1 + 0x10) = (param_2->m_quad).m128_u64[0];
+  uVar2 = (invMassB->m_quad).m128_u64[1];
+  *(ulong64 *)(phVar1 + 0x10) = (invMassB->m_quad).m128_u64[0];
   *(ulong64 *)(phVar1 + 0x18) = uVar2;
   *phVar1 = (hkpJacobianSchema)0x1e;
-  param_3->m_jacobianSchemas = phVar1 + 0x20;
+  out->m_jacobianSchemas = phVar1 + 0x20;
   return;
 }
 
@@ -1215,7 +1213,7 @@ hkSetInvMassBuildJacobian(hkVector4f *param_1,hkVector4f *param_2,hkpConstraintQ
 // 1430A0DA0  hkAddVelocityBuildJacobian  (<external>/clients/infinityward/2018_2/source/physics/constraintsolver/constraint/bilateral/hkp1dbilateralconstraintbuildjacobian.cpp:186)
 
 void __cdecl
-hkAddVelocityBuildJacobian(hkVector4f *param_1,int param_2,hkpConstraintQueryOut *param_3)
+hkAddVelocityBuildJacobian(hkVector4f *deltaVel,int bodyIndex,hkpConstraintQueryOut *out)
 
 {
   hkpJacobianSchema *phVar1;
@@ -1224,19 +1222,19 @@ hkAddVelocityBuildJacobian(hkVector4f *param_1,int param_2,hkpConstraintQueryOut
   float fVar4;
   float fVar5;
   
-  phVar1 = param_3->m_jacobianSchemas;
-  fVar2 = (param_1->m_quad).m128_f32[0];
-  fVar3 = (param_1->m_quad).m128_f32[1];
-  fVar4 = (param_1->m_quad).m128_f32[2];
-  fVar5 = (param_1->m_quad).m128_f32[3];
+  phVar1 = out->m_jacobianSchemas;
+  fVar2 = (deltaVel->m_quad).m128_f32[0];
+  fVar3 = (deltaVel->m_quad).m128_f32[1];
+  fVar4 = (deltaVel->m_quad).m128_f32[2];
+  fVar5 = (deltaVel->m_quad).m128_f32[3];
   *(float *)phVar1 = fVar2;
   *(float *)(phVar1 + 4) = fVar3;
   *(float *)(phVar1 + 8) = fVar4;
   *(float *)(phVar1 + 0xc) = fVar5;
   *(float *)phVar1 = fVar2 + 1.1920929e-07;
   *phVar1 = (hkpJacobianSchema)0x1f;
-  *(int *)(phVar1 + 0x10) = param_2;
-  param_3->m_jacobianSchemas = phVar1 + 0x20;
+  *(int *)(phVar1 + 0x10) = bodyIndex;
+  out->m_jacobianSchemas = phVar1 + 0x20;
   return;
 }
 
@@ -1245,35 +1243,35 @@ hkAddVelocityBuildJacobian(hkVector4f *param_1,int param_2,hkpConstraintQueryOut
 
 void __cdecl
 hkSetCenterOfMassBuildJacobian
-          (hkMatrix3Impl<float> *param_1,hkMatrix3Impl<float> *param_2,
-          hkpConstraintQueryOut *param_3)
+          (hkMatrix3Impl<float> *angToLinVelA,hkMatrix3Impl<float> *angToLinVelB,
+          hkpConstraintQueryOut *out)
 
 {
   hkpJacobianSchema *phVar1;
   ulong64 uVar2;
   
-  phVar1 = param_3->m_jacobianSchemas;
-  uVar2 = (param_1->m_col0).m_quad.m128_u64[1];
-  *(ulong64 *)phVar1 = (param_1->m_col0).m_quad.m128_u64[0];
+  phVar1 = out->m_jacobianSchemas;
+  uVar2 = (angToLinVelA->m_col0).m_quad.m128_u64[1];
+  *(ulong64 *)phVar1 = (angToLinVelA->m_col0).m_quad.m128_u64[0];
   *(ulong64 *)(phVar1 + 8) = uVar2;
-  uVar2 = (param_1->m_col1).m_quad.m128_u64[1];
-  *(ulong64 *)(phVar1 + 0x10) = (param_1->m_col1).m_quad.m128_u64[0];
+  uVar2 = (angToLinVelA->m_col1).m_quad.m128_u64[1];
+  *(ulong64 *)(phVar1 + 0x10) = (angToLinVelA->m_col1).m_quad.m128_u64[0];
   *(ulong64 *)(phVar1 + 0x18) = uVar2;
-  uVar2 = (param_1->m_col2).m_quad.m128_u64[1];
-  *(ulong64 *)(phVar1 + 0x20) = (param_1->m_col2).m_quad.m128_u64[0];
+  uVar2 = (angToLinVelA->m_col2).m_quad.m128_u64[1];
+  *(ulong64 *)(phVar1 + 0x20) = (angToLinVelA->m_col2).m_quad.m128_u64[0];
   *(ulong64 *)(phVar1 + 0x28) = uVar2;
-  uVar2 = (param_2->m_col0).m_quad.m128_u64[1];
-  *(ulong64 *)(phVar1 + 0x30) = (param_2->m_col0).m_quad.m128_u64[0];
+  uVar2 = (angToLinVelB->m_col0).m_quad.m128_u64[1];
+  *(ulong64 *)(phVar1 + 0x30) = (angToLinVelB->m_col0).m_quad.m128_u64[0];
   *(ulong64 *)(phVar1 + 0x38) = uVar2;
-  uVar2 = (param_2->m_col1).m_quad.m128_u64[1];
-  *(ulong64 *)(phVar1 + 0x40) = (param_2->m_col1).m_quad.m128_u64[0];
+  uVar2 = (angToLinVelB->m_col1).m_quad.m128_u64[1];
+  *(ulong64 *)(phVar1 + 0x40) = (angToLinVelB->m_col1).m_quad.m128_u64[0];
   *(ulong64 *)(phVar1 + 0x48) = uVar2;
-  uVar2 = (param_2->m_col2).m_quad.m128_u64[1];
-  *(ulong64 *)(phVar1 + 0x50) = (param_2->m_col2).m_quad.m128_u64[0];
+  uVar2 = (angToLinVelB->m_col2).m_quad.m128_u64[1];
+  *(ulong64 *)(phVar1 + 0x50) = (angToLinVelB->m_col2).m_quad.m128_u64[0];
   *(ulong64 *)(phVar1 + 0x58) = uVar2;
   *(float *)phVar1 = *(float *)phVar1 + 1.1920929e-07;
   *phVar1 = (hkpJacobianSchema)0x20;
-  param_3->m_jacobianSchemas = phVar1 + 0x60;
+  out->m_jacobianSchemas = phVar1 + 0x60;
   return;
 }
 

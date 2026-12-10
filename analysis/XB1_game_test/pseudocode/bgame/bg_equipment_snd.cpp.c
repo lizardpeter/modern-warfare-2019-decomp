@@ -43,7 +43,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl BG_FindEquipmentSoundClothIndex(char *param_1)
+int __cdecl BG_FindEquipmentSoundClothIndex(char *szClothName)
 
 {
   byte bVar1;
@@ -57,7 +57,7 @@ int __cdecl BG_FindEquipmentSoundClothIndex(char *param_1)
   longlong lVar9;
   longlong lVar10;
   
-  iVar3 = I_stricmp(param_1,"none");
+  iVar3 = I_stricmp(szClothName,"none");
   if (iVar3 == 0) {
     return 0xf;
   }
@@ -76,7 +76,7 @@ int __cdecl BG_FindEquipmentSoundClothIndex(char *param_1)
   }
 LAB_140fadee1:
   pbVar7 = *(byte **)((XVar5.physicsFXShape)->soundAlias + (ulonglong)uVar8 * 0x10);
-  if (param_1 == (char *)0x0) {
+  if (szClothName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -86,7 +86,7 @@ LAB_140fadee1:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar10 = (longlong)param_1 - (longlong)pbVar7;
+  lVar10 = (longlong)szClothName - (longlong)pbVar7;
   lVar9 = 0x7fffffff;
   do {
     bVar1 = pbVar7[lVar10];
@@ -149,7 +149,7 @@ LAB_140fadee1:
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-char * __cdecl BG_GetEquipmentSoundFoleyName(int param_1)
+char * __cdecl BG_GetEquipmentSoundFoleyName(int clothIndex)
 
 {
   int iVar1;
@@ -159,7 +159,7 @@ char * __cdecl BG_GetEquipmentSoundFoleyName(int param_1)
   if (XVar2.physicsLibrary != (PhysicsLibrary *)0x0) {
     iVar1 = DB_IsXAssetDefault(ASSET_TYPE_EQUIPMENT_SND_TABLE,"sound/settings/equipment_snd.def");
     if (iVar1 == 0) {
-      return *(char **)((XVar2.physicsFXShape)->soundAlias + (longlong)param_1 * 0x10);
+      return *(char **)((XVar2.physicsFXShape)->soundAlias + (longlong)clothIndex * 0x10);
     }
   }
   Com_PrintError(10,"Missing equipment sound table \"%s\".\n");
@@ -198,7 +198,7 @@ char * __cdecl BG_GetEquipmentSoundFoleyName(int param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-char * __cdecl BG_GetEquipmentSoundFootstepName(int param_1)
+char * __cdecl BG_GetEquipmentSoundFootstepName(int clothIndex)
 
 {
   int iVar1;
@@ -208,7 +208,8 @@ char * __cdecl BG_GetEquipmentSoundFootstepName(int param_1)
   if (XVar2.physicsLibrary != (PhysicsLibrary *)0x0) {
     iVar1 = DB_IsXAssetDefault(ASSET_TYPE_EQUIPMENT_SND_TABLE,"sound/settings/equipment_snd.def");
     if (iVar1 == 0) {
-      return (char *)(&(((XVar2.computeShader)->prog).derivedCS)->_padding_)[(longlong)param_1 * 2];
+      return (char *)(&(((XVar2.computeShader)->prog).derivedCS)->_padding_)
+                     [(longlong)clothIndex * 2];
     }
   }
   Com_PrintError(10,"Missing equipment sound table \"%s\".\n");
@@ -229,7 +230,7 @@ char * __cdecl BG_GetActionCamSubmixName(void)
 
 // 140FAEBF0  BG_GetEquipmentMoveType  (bgame/bg_equipment_snd.cpp:183)
 
-EquipmentMoveType_t __cdecl BG_GetEquipmentMoveType(char *param_1)
+EquipmentMoveType_t __cdecl BG_GetEquipmentMoveType(char *szMoveTypeName)
 
 {
   byte bVar1;
@@ -246,7 +247,7 @@ EquipmentMoveType_t __cdecl BG_GetEquipmentMoveType(char *param_1)
   uVar6 = 0;
 LAB_140faec2d:
   pbVar5 = (byte *)*ppcVar9;
-  if (param_1 == (char *)0x0) {
+  if (szMoveTypeName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -256,7 +257,7 @@ LAB_140faec2d:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar8 = (longlong)param_1 - (longlong)pbVar5;
+  lVar8 = (longlong)szMoveTypeName - (longlong)pbVar5;
   lVar7 = 0x7fffffff;
   do {
     bVar1 = pbVar5[lVar8];
@@ -294,17 +295,17 @@ LAB_140faecdd:
 // global DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds 155c53e48 HighGlobal dvar_t * (8)
 // global DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds 155c53e50 HighGlobal dvar_t * (8)
 
-SndAliasList * __cdecl BG_Equipment_Snd_FindAlias(char *param_1,bool param_2)
+SndAliasList * __cdecl BG_Equipment_Snd_FindAlias(char *name,bool notifyOnMissing)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   SndAliasList *pSVar3;
   
-  pSVar3 = SND_TryFindAlias(param_1);
+  pSVar3 = SND_TryFindAlias(name);
   pdVar1 = DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds;
   if ((pSVar3 == (SndAliasList *)0x0) &&
-     (((param_2 ||
+     (((notifyOnMissing ||
        ((DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds != (dvar_t *)0x0 &&
         (Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds),
         (pdVar1->current).enabled != false)))) &&
@@ -334,9 +335,9 @@ SndAliasList * __cdecl BG_Equipment_Snd_FindAlias(char *param_1,bool param_2)
 
 void __cdecl
 BG_BuildFootstepSound
-          (EquipmentSoundTable *param_1,int param_2,FootstepActionType_t param_3,
-          FootstepMoveType_t param_4,int param_5,int param_6,char *param_7,char *param_8,int param_9
-          )
+          (EquipmentSoundTable *soundTable,int clothType,FootstepActionType_t actionType,
+          FootstepMoveType_t moveType,int isLeftFoot,int isPlayerView,char *suffix,
+          char *resultString,int resultSize)
 
 {
   bool bVar1;
@@ -352,33 +353,33 @@ BG_BuildFootstepSound
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_238;
-  if (param_1 == (EquipmentSoundTable *)0x0) {
+  if (soundTable == (EquipmentSoundTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0xfa,
                        ASSERT_TYPE_ASSERT,"(soundTable)","%s");
   }
-  if (param_1->numClothTypes <= (uint)param_2) {
+  if (soundTable->numClothTypes <= (uint)clothType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0xfb,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clothType ) < (unsigned)( soundTable->numClothTypes )",
                        "clothType doesn\'t index soundTable->numClothTypes\n\t%i not in [0, %i)");
   }
-  if (FOOTSTEP_ACTION_TYPE_STEP_STAIR_DOWN < param_3) {
+  if (FOOTSTEP_ACTION_TYPE_STEP_STAIR_DOWN < actionType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0xfc,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( actionType ) < (unsigned)( FOOTSTEP_ACTION_TYPE_COUNT )",
                        "actionType doesn\'t index FOOTSTEP_ACTION_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if (FOOTSTEP_MOVE_TYPE_JUMP < param_4) {
+  if (FOOTSTEP_MOVE_TYPE_JUMP < moveType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0xfd,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( moveType ) < (unsigned)( FOOTSTEP_MOVE_TYPE_COUNT )",
                        "moveType doesn\'t index FOOTSTEP_MOVE_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_8 == (char *)0x0) {
+  if (resultString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0xfe,
                        ASSERT_TYPE_ASSERT,"(resultString)","%s");
@@ -387,14 +388,14 @@ BG_BuildFootstepSound
   Com_sprintf(local_1d8,0x40,"%s_%s_%s_%s_%s%s");
   Com_sprintf(local_198,0x40,"%s_%s_%s_%s%s");
   lVar5 = 2;
-  bVar1 = param_3 - FOOTSTEP_ACTION_TYPE_STEP_STAIR_UP < 2;
+  bVar1 = actionType - FOOTSTEP_ACTION_TYPE_STEP_STAIR_UP < 2;
   if (bVar1) {
     Com_sprintf(local_158,0x40,"%s_%s_%s_%s_%s%s");
     Com_sprintf(local_118,0x40,"%s_%s_%s_%s%s");
     lVar5 = 4;
   }
   uVar4 = (uint)lVar5;
-  if ((param_3 == FOOTSTEP_ACTION_TYPE_STEP_STAIR) || (bVar1)) {
+  if ((actionType == FOOTSTEP_ACTION_TYPE_STEP_STAIR) || (bVar1)) {
     Com_sprintf(local_1d8 + lVar5 * 0x40,0x40,"%s_%s_%s_%s_%s%s");
     Com_sprintf(local_1d8 + (ulonglong)(uVar4 + 1) * 0x40,0x40,"%s_%s_%s_%s%s");
     uVar4 = uVar4 + 2;
@@ -407,7 +408,7 @@ BG_BuildFootstepSound
                        "%s <= %s\n\t%i, %i");
   }
   uVar3 = 0;
-  *param_8 = '\0';
+  *resultString = '\0';
   if (uVar4 != 0) {
     do {
       if (6 < uVar3) {
@@ -419,13 +420,13 @@ BG_BuildFootstepSound
       }
       pSVar2 = BG_Equipment_Snd_FindAlias(local_1d8 + (longlong)(int)uVar3 * 0x40,false);
       if (pSVar2 != (SndAliasList *)0x0) {
-        strncpy(param_8,local_1d8 + (longlong)(int)uVar3 * 0x40,(longlong)param_9);
+        strncpy(resultString,local_1d8 + (longlong)(int)uVar3 * 0x40,(longlong)resultSize);
         break;
       }
       uVar3 = uVar3 + 1;
     } while ((int)uVar3 < (int)uVar4);
-    if (*param_8 == '\0') {
-      strncpy(param_8,&stack0xfffffffffffffde8 + (ulonglong)uVar4 * 0x40,(longlong)param_9);
+    if (*resultString == '\0') {
+      strncpy(resultString,&stack0xfffffffffffffde8 + (ulonglong)uVar4 * 0x40,(longlong)resultSize);
     }
   }
   return;
@@ -436,38 +437,38 @@ BG_BuildFootstepSound
 
 void __cdecl
 BG_BuildMeleeAttackSoundPLR
-          (EquipmentSoundTable *param_1,char *param_2,int param_3,MeleeImpactType param_4,
-          WeaponMaterialType param_5,bool param_6,int param_7,MeleeResult param_8,int param_9,
-          char *param_10,int param_11)
+          (EquipmentSoundTable *soundTable,char *prefix,int clothType,MeleeImpactType impactType,
+          WeaponMaterialType materialType,bool isAltMelee,int variant,MeleeResult resultType,
+          int isPlayerView,char *resultString,int resultSize)
 
 {
   SndAliasList *pSVar1;
   
-  if (param_1 == (EquipmentSoundTable *)0x0) {
+  if (soundTable == (EquipmentSoundTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x15b,
                        ASSERT_TYPE_ASSERT,"(soundTable)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (prefix == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x15c,
                        ASSERT_TYPE_ASSERT,"(prefix)","%s");
   }
-  if (param_1->numClothTypes <= (uint)param_3) {
+  if (soundTable->numClothTypes <= (uint)clothType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x15d,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clothType ) < (unsigned)( soundTable->numClothTypes )",
                        "clothType doesn\'t index soundTable->numClothTypes\n\t%i not in [0, %i)");
   }
-  if (MELEE_IMPACT_TYPE_USER8 < param_4) {
+  if (MELEE_IMPACT_TYPE_USER8 < impactType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x15e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( impactType ) < (unsigned)( MELEE_IMPACT_TYPE_COUNT )",
                        "impactType doesn\'t index MELEE_IMPACT_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if (OTHER < param_5) {
+  if (OTHER < materialType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x15f,
                        ASSERT_TYPE_ASSERT,
@@ -475,35 +476,35 @@ BG_BuildMeleeAttackSoundPLR
                        "materialType doesn\'t index WeaponMaterialType::COUNT\n\t%i not in [0, %i)")
     ;
   }
-  if (true < param_6) {
+  if (true < isAltMelee) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x160,
                        ASSERT_TYPE_ASSERT,"(unsigned)( isAltMelee ) < (unsigned)( 2 )",
                        "isAltMelee doesn\'t index 2\n\t%i not in [0, %i)");
   }
-  if (3 < (uint)param_7) {
+  if (3 < (uint)variant) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x161,
                        ASSERT_TYPE_ASSERT,"(unsigned)( variant ) < (unsigned)( (4) )",
                        "variant doesn\'t index MAX_RANDOM_MELEE_ANIM_PACKAGES\n\t%i not in [0, %i)")
     ;
   }
-  if (FATAL < param_8) {
+  if (FATAL < resultType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x162,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( resultType ) < (unsigned)( MeleeResult::NUM_RESULT )",
                        "resultType doesn\'t index MeleeResult::NUM_RESULT\n\t%i not in [0, %i)");
   }
-  if (param_10 == (char *)0x0) {
+  if (resultString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x163,
                        ASSERT_TYPE_ASSERT,"(resultString)","%s");
   }
-  Com_sprintf(param_10,(longlong)param_11,"%s_%s_%s_%s_%s_%s_%s_%s");
-  pSVar1 = BG_Equipment_Snd_FindAlias(param_10,false);
+  Com_sprintf(resultString,(longlong)resultSize,"%s_%s_%s_%s_%s_%s_%s_%s");
+  pSVar1 = BG_Equipment_Snd_FindAlias(resultString,false);
   if (pSVar1 == (SndAliasList *)0x0) {
-    Com_sprintf(param_10,(longlong)param_11,"%s_%s_%s_%s_%s_%s_%s_%s");
+    Com_sprintf(resultString,(longlong)resultSize,"%s_%s_%s_%s_%s_%s_%s_%s");
   }
   return;
 }
@@ -512,38 +513,39 @@ BG_BuildMeleeAttackSoundPLR
 // 140FAA7B0  BG_BuildMeleeSound  (bgame/bg_equipment_snd.cpp:388)
 
 void __cdecl
-BG_BuildMeleeSound(EquipmentSoundTable *param_1,char *param_2,int param_3,MeleeAnimType param_4,
-                  WeaponMaterialType param_5,bool param_6,int param_7,MeleeResult param_8,
-                  MeleeResult param_9,int param_10,char *param_11,int param_12)
+BG_BuildMeleeSound(EquipmentSoundTable *soundTable,char *prefix,int clothType,
+                  MeleeAnimType wmAnimType,WeaponMaterialType materialType,bool isAltMelee,
+                  int variant,MeleeResult resultType,MeleeResult fallbackResultType,int isPlayerView
+                  ,char *resultString,int resultSize)
 
 {
   SndAliasList *pSVar1;
   
-  if (param_1 == (EquipmentSoundTable *)0x0) {
+  if (soundTable == (EquipmentSoundTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x185,
                        ASSERT_TYPE_ASSERT,"(soundTable)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (prefix == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x186,
                        ASSERT_TYPE_ASSERT,"(prefix)","%s");
   }
-  if (param_1->numClothTypes <= (uint)param_3) {
+  if (soundTable->numClothTypes <= (uint)clothType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x187,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clothType ) < (unsigned)( soundTable->numClothTypes )",
                        "clothType doesn\'t index soundTable->numClothTypes\n\t%i not in [0, %i)");
   }
-  if (DLC_2 < param_4) {
+  if (DLC_2 < wmAnimType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x188,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( wmAnimType ) < (unsigned)( MeleeAnimType::COUNT )",
                        "wmAnimType doesn\'t index MeleeAnimType::COUNT\n\t%i not in [0, %i)");
   }
-  if (OTHER < param_5) {
+  if (OTHER < materialType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x189,
                        ASSERT_TYPE_ASSERT,
@@ -551,27 +553,27 @@ BG_BuildMeleeSound(EquipmentSoundTable *param_1,char *param_2,int param_3,MeleeA
                        "materialType doesn\'t index WeaponMaterialType::COUNT\n\t%i not in [0, %i)")
     ;
   }
-  if (true < param_6) {
+  if (true < isAltMelee) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x18a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( isAltMelee ) < (unsigned)( 2 )",
                        "isAltMelee doesn\'t index 2\n\t%i not in [0, %i)");
   }
-  if (3 < (uint)param_7) {
+  if (3 < (uint)variant) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x18b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( variant ) < (unsigned)( (4) )",
                        "variant doesn\'t index MAX_RANDOM_MELEE_ANIM_PACKAGES\n\t%i not in [0, %i)")
     ;
   }
-  if (FATAL < param_8) {
+  if (FATAL < resultType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x18c,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( resultType ) < (unsigned)( MeleeResult::NUM_RESULT )",
                        "resultType doesn\'t index MeleeResult::NUM_RESULT\n\t%i not in [0, %i)");
   }
-  if (FATAL < param_9) {
+  if (FATAL < fallbackResultType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x18d,
                        ASSERT_TYPE_ASSERT,
@@ -579,15 +581,15 @@ BG_BuildMeleeSound(EquipmentSoundTable *param_1,char *param_2,int param_3,MeleeA
                        "fallbackResultType doesn\'t index MeleeResult::NUM_RESULT\n\t%i not in [0, %i)"
                       );
   }
-  if (param_11 == (char *)0x0) {
+  if (resultString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x18e,
                        ASSERT_TYPE_ASSERT,"(resultString)","%s");
   }
-  Com_sprintf(param_11,(longlong)param_12,"%s_%s_%s_%s_%s_%s_%s_%s");
-  pSVar1 = BG_Equipment_Snd_FindAlias(param_11,false);
+  Com_sprintf(resultString,(longlong)resultSize,"%s_%s_%s_%s_%s_%s_%s_%s");
+  pSVar1 = BG_Equipment_Snd_FindAlias(resultString,false);
   if (pSVar1 == (SndAliasList *)0x0) {
-    Com_sprintf(param_11,(longlong)param_12,"%s_%s_%s_%s_%s_%s_%s_%s");
+    Com_sprintf(resultString,(longlong)resultSize,"%s_%s_%s_%s_%s_%s_%s_%s");
   }
   return;
 }
@@ -597,30 +599,31 @@ BG_BuildMeleeSound(EquipmentSoundTable *param_1,char *param_2,int param_3,MeleeA
 
 void __cdecl
 BG_BuildMeleeWorldSound
-          (EquipmentSoundTable *param_1,char *param_2,MeleeAnimType param_3,
-          WeaponMaterialType param_4,bool param_5,int param_6,int param_7,char *param_8,int param_9)
+          (EquipmentSoundTable *soundTable,char *prefix,MeleeAnimType wmAnimType,
+          WeaponMaterialType materialType,bool isAltMelee,int variant,int isPlayerView,
+          char *resultString,int resultSize)
 
 {
   SndAliasList *pSVar1;
   
-  if (param_1 == (EquipmentSoundTable *)0x0) {
+  if (soundTable == (EquipmentSoundTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x1b0,
                        ASSERT_TYPE_ASSERT,"(soundTable)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (prefix == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x1b1,
                        ASSERT_TYPE_ASSERT,"(prefix)","%s");
   }
-  if (DLC_2 < param_3) {
+  if (DLC_2 < wmAnimType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x1b2,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( wmAnimType ) < (unsigned)( MeleeAnimType::COUNT )",
                        "wmAnimType doesn\'t index MeleeAnimType::COUNT\n\t%i not in [0, %i)");
   }
-  if (OTHER < param_4) {
+  if (OTHER < materialType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x1b3,
                        ASSERT_TYPE_ASSERT,
@@ -628,28 +631,28 @@ BG_BuildMeleeWorldSound
                        "materialType doesn\'t index WeaponMaterialType::COUNT\n\t%i not in [0, %i)")
     ;
   }
-  if (true < param_5) {
+  if (true < isAltMelee) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x1b4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( isAltMelee ) < (unsigned)( 2 )",
                        "isAltMelee doesn\'t index 2\n\t%i not in [0, %i)");
   }
-  if (3 < (uint)param_6) {
+  if (3 < (uint)variant) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x1b5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( variant ) < (unsigned)( (4) )",
                        "variant doesn\'t index MAX_RANDOM_MELEE_ANIM_PACKAGES\n\t%i not in [0, %i)")
     ;
   }
-  if (param_8 == (char *)0x0) {
+  if (resultString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x1b6,
                        ASSERT_TYPE_ASSERT,"(resultString)","%s");
   }
-  Com_sprintf(param_8,(longlong)param_9,"%s_%s_%s_%s_%s_%s");
-  pSVar1 = BG_Equipment_Snd_FindAlias(param_8,false);
+  Com_sprintf(resultString,(longlong)resultSize,"%s_%s_%s_%s_%s_%s");
+  pSVar1 = BG_Equipment_Snd_FindAlias(resultString,false);
   if (pSVar1 == (SndAliasList *)0x0) {
-    Com_sprintf(param_8,(longlong)param_9,"%s_%s_%s_%s_%s_%s");
+    Com_sprintf(resultString,(longlong)resultSize,"%s_%s_%s_%s_%s_%s");
   }
   return;
 }
@@ -659,46 +662,47 @@ BG_BuildMeleeWorldSound
 
 void __cdecl
 BG_BuildMountEnterExitSound
-          (EquipmentSoundTable *param_1,bool param_2,bool param_3,char *param_4,int param_5,
-          bool param_6,char *param_7,int param_8,SndAliasList **param_9)
+          (EquipmentSoundTable *soundTable,bool isMountEnter,bool isMountTop,char *customString,
+          int clothType,bool isPlayerView,char *outResultString,int resultSize,
+          SndAliasList **outAliasList)
 
 {
   SndAliasList *pSVar1;
   
-  if (param_1 == (EquipmentSoundTable *)0x0) {
+  if (soundTable == (EquipmentSoundTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x1d4,
                        ASSERT_TYPE_ASSERT,"(soundTable)","%s");
   }
-  if (param_4 == (char *)0x0) {
+  if (customString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x1d5,
                        ASSERT_TYPE_ASSERT,"(customString)","%s");
   }
-  if (param_1->numClothTypes <= (uint)param_5) {
+  if (soundTable->numClothTypes <= (uint)clothType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x1d6,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clothType ) < (unsigned)( soundTable->numClothTypes )",
                        "clothType doesn\'t index soundTable->numClothTypes\n\t%i not in [0, %i)");
   }
-  if (param_7 == (char *)0x0) {
+  if (outResultString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x1d7,
                        ASSERT_TYPE_ASSERT,"(outResultString)","%s");
   }
-  if (param_9 == (SndAliasList **)0x0) {
+  if (outAliasList == (SndAliasList **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x1d8,
                        ASSERT_TYPE_ASSERT,"(outAliasList)","%s");
   }
-  Com_sprintf(param_7,(longlong)param_8,"%s_%s_%s_%s_%s");
-  pSVar1 = SND_TryFindAlias(param_7);
-  *param_9 = pSVar1;
+  Com_sprintf(outResultString,(longlong)resultSize,"%s_%s_%s_%s_%s");
+  pSVar1 = SND_TryFindAlias(outResultString);
+  *outAliasList = pSVar1;
   if (pSVar1 == (SndAliasList *)0x0) {
-    Com_sprintf(param_7,(longlong)param_8,"%s_%s_%s_%s_%s");
-    pSVar1 = SND_TryFindAlias(param_7);
-    *param_9 = pSVar1;
+    Com_sprintf(outResultString,(longlong)resultSize,"%s_%s_%s_%s_%s");
+    pSVar1 = SND_TryFindAlias(outResultString);
+    *outAliasList = pSVar1;
   }
   return;
 }
@@ -708,29 +712,30 @@ BG_BuildMountEnterExitSound
 
 void __cdecl
 BG_BuildMountImpactSound
-          (bool param_1,char *param_2,bool param_3,char *param_4,int param_5,SndAliasList **param_6)
+          (bool isMountTop,char *customString,bool isPlayerView,char *outResultString,int resultSize
+          ,SndAliasList **outAliasList)
 
 {
   SndAliasList *pSVar1;
   
-  if (param_2 == (char *)0x0) {
+  if (customString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x1fd,
                        ASSERT_TYPE_ASSERT,"(customString)","%s");
   }
-  if (param_4 == (char *)0x0) {
+  if (outResultString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x1fe,
                        ASSERT_TYPE_ASSERT,"(outResultString)","%s");
   }
-  if (param_6 == (SndAliasList **)0x0) {
+  if (outAliasList == (SndAliasList **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x1ff,
                        ASSERT_TYPE_ASSERT,"(outAliasList)","%s");
   }
-  Com_sprintf(param_4,(longlong)param_5,"mount_impact_%s_%s_%s");
-  pSVar1 = SND_TryFindAlias(param_4);
-  *param_6 = pSVar1;
+  Com_sprintf(outResultString,(longlong)resultSize,"mount_impact_%s_%s_%s");
+  pSVar1 = SND_TryFindAlias(outResultString);
+  *outAliasList = pSVar1;
   return;
 }
 
@@ -742,8 +747,9 @@ BG_BuildMountImpactSound
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 
 void __cdecl
-BG_BuildMantleSound(EquipmentSoundTable *param_1,int param_2,gestureAnimType_t param_3,int param_4,
-                   char *param_5,int param_6)
+BG_BuildMantleSound(EquipmentSoundTable *soundTable,int clothType,
+                   gestureAnimType_t mantleGestureType,int isPlayerView,char *resultString,
+                   int resultSize)
 
 {
   undefined1 auStackY_1a8 [32];
@@ -788,25 +794,25 @@ BG_BuildMantleSound(EquipmentSoundTable *param_1,int param_2,gestureAnimType_t p
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  if (param_1 == (EquipmentSoundTable *)0x0) {
+  if (soundTable == (EquipmentSoundTable *)0x0) {
     local_180 = "soundTable";
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x222,
                        ASSERT_TYPE_ASSERT,"(soundTable)","%s");
   }
-  if (param_1->numClothTypes <= (uint)param_2) {
-    local_178 = (char *)CONCAT44(local_178._4_4_,param_1->numClothTypes);
-    local_180 = (char *)CONCAT44(local_180._4_4_,param_2);
+  if (soundTable->numClothTypes <= (uint)clothType) {
+    local_178 = (char *)CONCAT44(local_178._4_4_,soundTable->numClothTypes);
+    local_180 = (char *)CONCAT44(local_180._4_4_,clothType);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x223,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clothType ) < (unsigned)( soundTable->numClothTypes )",
                        "clothType doesn\'t index soundTable->numClothTypes\n\t%i not in [0, %i)");
   }
-  if (0x22 < param_3 - GESTUREANIMTYPE_MANTLE_FIRST) {
+  if (0x22 < mantleGestureType - GESTUREANIMTYPE_MANTLE_FIRST) {
     local_170 = 0x25;
     local_178 = (char *)CONCAT44(local_178._4_4_,3);
-    local_180 = (char *)CONCAT44(local_180._4_4_,param_3);
+    local_180 = (char *)CONCAT44(local_180._4_4_,mantleGestureType);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x224,
                        ASSERT_TYPE_ASSERT,
@@ -815,7 +821,7 @@ BG_BuildMantleSound(EquipmentSoundTable *param_1,int param_2,gestureAnimType_t p
                        "mantleGestureType not in [GESTUREANIMTYPE_MANTLE_FIRST, GESTUREANIMTYPE_MANTLE_LAST]\n\t%i not in [%i, %i]"
                       );
   }
-  if (param_5 == (char *)0x0) {
+  if (resultString == (char *)0x0) {
     local_180 = "resultString";
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x225,
@@ -825,7 +831,7 @@ BG_BuildMantleSound(EquipmentSoundTable *param_1,int param_2,gestureAnimType_t p
   local_160 = "on_forward_middle";
   local_180 = "npc";
   local_158 = "on_forward_high";
-  if (param_4 != 0) {
+  if (isPlayerView != 0) {
     local_180 = "plr";
   }
   local_150 = "on_forward_extreme";
@@ -860,8 +866,8 @@ BG_BuildMantleSound(EquipmentSoundTable *param_1,int param_2,gestureAnimType_t p
   local_68 = "ladder_low";
   local_60 = "ladder_midle";
   local_58 = "ladder_high";
-  local_178 = (&local_180)[(int)param_3];
-  Com_sprintf(param_5,(longlong)param_6,"%s_%s_%s_%s");
+  local_178 = (&local_180)[(int)mantleGestureType];
+  Com_sprintf(resultString,(longlong)resultSize,"%s_%s_%s_%s");
   return;
 }
 
@@ -869,42 +875,44 @@ BG_BuildMantleSound(EquipmentSoundTable *param_1,int param_2,gestureAnimType_t p
 // 140FAB4D0  BG_BuildStanceSound  (bgame/bg_equipment_snd.cpp:595)
 
 void __cdecl
-BG_BuildStanceSound(EquipmentSoundTable *param_1,int param_2,EquipmentStanceType_t param_3,
-                   int param_4,char *param_5,int param_6)
+BG_BuildStanceSound(EquipmentSoundTable *soundTable,int clothType,EquipmentStanceType_t stanceType,
+                   int isPlayerView,char *resultString,int resultSize)
 
 {
-  if (param_1 == (EquipmentSoundTable *)0x0) {
+  if (soundTable == (EquipmentSoundTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x254,
                        ASSERT_TYPE_ASSERT,"(soundTable)","%s");
   }
-  if (param_1->numClothTypes <= (uint)param_2) {
+  if (soundTable->numClothTypes <= (uint)clothType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x255,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( clothType ) < (unsigned)( soundTable->numClothTypes )",
                        "clothType doesn\'t index soundTable->numClothTypes\n\t%i not in [0, %i)");
   }
-  if (param_1->numStanceTypes <= param_3) {
+  if (soundTable->numStanceTypes <= stanceType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x256,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( stanceType ) < (unsigned)( soundTable->numStanceTypes )",
                        "stanceType doesn\'t index soundTable->numStanceTypes\n\t%i not in [0, %i)");
   }
-  if (param_5 == (char *)0x0) {
+  if (resultString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",599,
                        ASSERT_TYPE_ASSERT,"(resultString)","%s");
   }
-  if ((((param_3 != EQUIPMENT_STANCE_TO_PRONE) && (param_3 != EQUIPMENT_STANCE_PRONE_TO_CROUCH)) &&
-      (param_3 != EQUIPMENT_STANCE_STAND_TO_CROUCH)) && (param_3 != EQUIPMENT_STANCE_TO_STAND)) {
+  if ((((stanceType != EQUIPMENT_STANCE_TO_PRONE) &&
+       (stanceType != EQUIPMENT_STANCE_PRONE_TO_CROUCH)) &&
+      (stanceType != EQUIPMENT_STANCE_STAND_TO_CROUCH)) && (stanceType != EQUIPMENT_STANCE_TO_STAND)
+     ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x269,
                        ASSERT_TYPE_ASSERT,"(false)",
                        "%s\n\tUnexpected stance type encountered in BuildStanceSound()");
   }
-  Com_sprintf(param_5,(longlong)param_6,"%s_%s_%s_%s");
+  Com_sprintf(resultString,(longlong)resultSize,"%s_%s_%s_%s");
   return;
 }
 
@@ -954,30 +962,30 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
   bool bVar4;
   bool bVar5;
   int iVar6;
-  XAssetHeader XVar7;
-  SndAliasList *pSVar8;
-  longlong lVar9;
-  ulonglong uVar10;
+  XAssetHeader soundTable;
+  SndAliasList *pSVar7;
+  longlong lVar8;
+  ulonglong uVar9;
+  XAssetHeader XVar10;
   XAssetHeader XVar11;
-  XAssetHeader XVar12;
-  ulonglong uVar13;
+  ulonglong uVar12;
+  uint uVar13;
   uint uVar14;
-  uint uVar15;
-  gestureAnimType_t gVar16;
-  EquipmentStanceType_t EVar17;
+  gestureAnimType_t mantleGestureType;
+  EquipmentStanceType_t stanceType;
+  ulonglong uVar15;
+  SndAliasList **ppSVar16;
+  MeleeImpactType impactType;
+  FootstepActionType_t actionType;
+  MeleeResult resultType;
+  WeaponMaterialType materialType;
   ulonglong uVar18;
-  SndAliasList **ppSVar19;
-  MeleeImpactType MVar20;
-  FootstepActionType_t FVar22;
-  MeleeResult MVar23;
-  WeaponMaterialType WVar24;
-  ulonglong uVar25;
-  MeleeAnimType MVar26;
-  ulonglong uVar27;
-  ulonglong uVar28;
-  FootstepMoveType_t FVar29;
-  longlong lVar30;
-  ulonglong uVar31;
+  MeleeAnimType MVar19;
+  ulonglong uVar20;
+  ulonglong uVar21;
+  FootstepMoveType_t moveType;
+  longlong lVar22;
+  ulonglong uVar23;
   undefined1 auStackY_128 [32];
   uint local_c4;
   WeaponMaterialType local_b8;
@@ -989,31 +997,32 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
   longlong local_90;
   char local_78 [64];
   ulonglong local_38;
-  ulonglong uVar21;
+  ulonglong uVar17;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_128;
-  XVar7 = DB_FindXAssetHeader(ASSET_TYPE_EQUIPMENT_SND_TABLE,"sound/settings/equipment_snd.def",0);
-  XVar12.physicsLibrary = (PhysicsLibrary *)0x0;
-  if ((XVar7.physicsLibrary == (PhysicsLibrary *)0x0) ||
+  soundTable = DB_FindXAssetHeader(ASSET_TYPE_EQUIPMENT_SND_TABLE,"sound/settings/equipment_snd.def"
+                                   ,0);
+  XVar11.physicsLibrary = (PhysicsLibrary *)0x0;
+  if ((soundTable.physicsLibrary == (PhysicsLibrary *)0x0) ||
      (iVar6 = DB_IsXAssetDefault(ASSET_TYPE_EQUIPMENT_SND_TABLE,"sound/settings/equipment_snd.def"),
      iVar6 != 0)) {
     Com_PrintError(10,"Missing equipment sound table \"%s\".\n");
-    XVar7.physicsLibrary = XVar12.physicsLibrary;
+    soundTable.physicsLibrary = XVar11.physicsLibrary;
   }
-  cgMedia.equipmentSoundTable = XVar7.equipSndTable;
-  if (XVar7.physicsLibrary == (PhysicsLibrary *)0x0) {
+  cgMedia.equipmentSoundTable = soundTable.equipSndTable;
+  if (soundTable.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x288,
                        ASSERT_TYPE_ASSERT,"(cgMedia.equipmentSoundTable)","%s");
   }
   local_c4 = 0;
-  if ((XVar7.physicsSFXEventAsset)->priority != 0) {
+  if ((soundTable.physicsSFXEventAsset)->priority != 0) {
     do {
-      uVar15 = 0;
-      lVar30 = 0;
-      XVar11 = XVar12;
+      uVar14 = 0;
+      lVar22 = 0;
+      XVar10 = XVar11;
       while( true ) {
-        if ((XVar7.physicsFXShape)->havokDataSize <= XVar11._0_4_) {
+        if ((soundTable.physicsFXShape)->havokDataSize <= XVar10._0_4_) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",
                              0xca,ASSERT_TYPE_ASSERT,
@@ -1021,7 +1030,7 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                              "clothType doesn\'t index soundTable->numClothTypes\n\t%i not in [0, %i)"
                             );
         }
-        if (7 < uVar15) {
+        if (7 < uVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",
                              0xcb,ASSERT_TYPE_ASSERT,
@@ -1030,8 +1039,8 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                             );
         }
         Com_sprintf(local_78,0x40,"%s_%s_%s_%s%s");
-        pSVar8 = SND_TryFindAlias(local_78);
-        if ((pSVar8 == (SndAliasList *)0x0) &&
+        pSVar7 = SND_TryFindAlias(local_78);
+        if ((pSVar7 == (SndAliasList *)0x0) &&
            (bVar4 = SND_Active(), pdVar3 = DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds, bVar4)
            ) {
           if ((DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds == (dvar_t *)0x0) ||
@@ -1048,9 +1057,9 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
           }
         }
         *(SndAliasList **)
-         ((longlong)(XVar7.parts)->notify[(longlong)XVar12.physicsLibrary * 2] + 8 + lVar30) =
-             pSVar8;
-        if ((XVar7.physicsFXShape)->havokDataSize <= local_c4) {
+         ((longlong)(soundTable.parts)->notify[(longlong)XVar11.physicsLibrary * 2] + 8 + lVar22) =
+             pSVar7;
+        if ((soundTable.physicsFXShape)->havokDataSize <= local_c4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",
                              0xca,ASSERT_TYPE_ASSERT,
@@ -1058,7 +1067,7 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                              "clothType doesn\'t index soundTable->numClothTypes\n\t%i not in [0, %i)"
                             );
         }
-        if (7 < uVar15) {
+        if (7 < uVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",
                              0xcb,ASSERT_TYPE_ASSERT,
@@ -1067,8 +1076,8 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                             );
         }
         Com_sprintf(local_78,0x40,"%s_%s_%s_%s%s");
-        pSVar8 = SND_TryFindAlias(local_78);
-        if ((pSVar8 == (SndAliasList *)0x0) &&
+        pSVar7 = SND_TryFindAlias(local_78);
+        if ((pSVar7 == (SndAliasList *)0x0) &&
            (bVar4 = SND_Active(), pdVar3 = DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds, bVar4)
            ) {
           if ((DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds == (dvar_t *)0x0) ||
@@ -1085,9 +1094,9 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
           }
         }
         *(SndAliasList **)
-         ((longlong)((XVar7.material)->textureTable[(longlong)XVar12].image)->streams +
-         lVar30 + -0x30) = pSVar8;
-        if ((XVar7.physicsFXShape)->havokDataSize <= local_c4) {
+         ((longlong)((soundTable.material)->textureTable[(longlong)XVar11].image)->streams +
+         lVar22 + -0x30) = pSVar7;
+        if ((soundTable.physicsFXShape)->havokDataSize <= local_c4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",
                              0xca,ASSERT_TYPE_ASSERT,
@@ -1095,7 +1104,7 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                              "clothType doesn\'t index soundTable->numClothTypes\n\t%i not in [0, %i)"
                             );
         }
-        if (7 < uVar15) {
+        if (7 < uVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",
                              0xcb,ASSERT_TYPE_ASSERT,
@@ -1104,8 +1113,8 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                             );
         }
         Com_sprintf(local_78,0x40,"%s_%s_%s_%s%s");
-        pSVar8 = SND_TryFindAlias(local_78);
-        if ((pSVar8 == (SndAliasList *)0x0) &&
+        pSVar7 = SND_TryFindAlias(local_78);
+        if ((pSVar7 == (SndAliasList *)0x0) &&
            (bVar4 = SND_Active(), pdVar3 = DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds, bVar4)
            ) {
           if ((DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds == (dvar_t *)0x0) ||
@@ -1122,8 +1131,9 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
           }
         }
         *(SndAliasList **)
-         (lVar30 + (longlong)(XVar7.parts)->notify[(longlong)XVar12.physicsLibrary * 2]) = pSVar8;
-        if ((XVar7.physicsFXShape)->havokDataSize <= local_c4) {
+         (lVar22 + (longlong)(soundTable.parts)->notify[(longlong)XVar11.physicsLibrary * 2]) =
+             pSVar7;
+        if ((soundTable.physicsFXShape)->havokDataSize <= local_c4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",
                              0xca,ASSERT_TYPE_ASSERT,
@@ -1131,7 +1141,7 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                              "clothType doesn\'t index soundTable->numClothTypes\n\t%i not in [0, %i)"
                             );
         }
-        if (7 < uVar15) {
+        if (7 < uVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",
                              0xcb,ASSERT_TYPE_ASSERT,
@@ -1140,8 +1150,8 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                             );
         }
         Com_sprintf(local_78,0x40,"%s_%s_%s_%s%s");
-        pSVar8 = SND_TryFindAlias(local_78);
-        if ((pSVar8 == (SndAliasList *)0x0) &&
+        pSVar7 = SND_TryFindAlias(local_78);
+        if ((pSVar7 == (SndAliasList *)0x0) &&
            (bVar4 = SND_Active(), pdVar3 = DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds, bVar4)
            ) {
           if ((DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds == (dvar_t *)0x0) ||
@@ -1157,108 +1167,29 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                           );
           }
         }
-        uVar15 = uVar15 + 1;
+        uVar14 = uVar14 + 1;
         *(SndAliasList **)
-         ((longlong)((XVar7.material)->textureTable[(longlong)XVar12].image)->streams +
-         lVar30 + -0x38) = pSVar8;
-        lVar30 = lVar30 + 0x10;
-        if (7 < uVar15) break;
-        XVar11._4_4_ = 0;
-        XVar11._0_4_ = local_c4;
+         ((longlong)((soundTable.material)->textureTable[(longlong)XVar11].image)->streams +
+         lVar22 + -0x38) = pSVar7;
+        lVar22 = lVar22 + 0x10;
+        if (7 < uVar14) break;
+        XVar10._4_4_ = 0;
+        XVar10._0_4_ = local_c4;
       }
-      FVar22 = FOOTSTEP_ACTION_TYPE_STEP;
+      actionType = FOOTSTEP_ACTION_TYPE_STEP;
       local_98 = 0;
       do {
-        uVar27 = 0;
+        uVar20 = 0;
         local_a8 = 0;
-        uVar13 = uVar27;
+        uVar12 = uVar20;
         do {
-          lVar30 = local_a8 + ((longlong)XVar12.physicsLibrary * 4 + local_98) * 0x16;
-          FVar29 = (FootstepMoveType_t)uVar13;
-          ppPVar1 = (XVar7.physicsAsset)->sfxEventAssets;
-          BG_BuildFootstepSound(XVar7.equipSndTable,local_c4,FVar22,FVar29,1,0,"",local_78,0x40);
-          pSVar8 = SND_TryFindAlias(local_78);
-          if ((pSVar8 == (SndAliasList *)0x0) &&
-             (bVar4 = SND_Active(), pdVar3 = DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds,
-             bVar4)) {
-            if ((DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds == (dvar_t *)0x0) ||
-               (Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds),
-               (pdVar3->current).enabled == false)) {
-              Com_Printf(9,
-                         "BG_Equipment_Snd cannot find a sound alias: %s.  This may be fine as some equipment types are not supported in every level, but we output here for future error tracking.\n"
-                        );
-            }
-            else {
-              Com_PrintError(9,
-                             "Error: BG_Equipment_Snd cannot find a sound alias: %s.  This may be fine as some equipment types are not supported in every level, but we output here for future error tracking.\n"
-                            );
-            }
-          }
-          (ppPVar1 + lVar30 * 2)[1] = (PhysicsSFXEventAsset *)pSVar8;
-          BG_BuildFootstepSound(XVar7.equipSndTable,local_c4,FVar22,FVar29,1,1,"",local_78,0x40);
-          pSVar8 = SND_TryFindAlias(local_78);
-          if ((pSVar8 == (SndAliasList *)0x0) &&
-             (bVar4 = SND_Active(), pdVar3 = DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds,
-             bVar4)) {
-            if ((DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds == (dvar_t *)0x0) ||
-               (Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds),
-               (pdVar3->current).enabled == false)) {
-              Com_Printf(9,
-                         "BG_Equipment_Snd cannot find a sound alias: %s.  This may be fine as some equipment types are not supported in every level, but we output here for future error tracking.\n"
-                        );
-            }
-            else {
-              Com_PrintError(9,
-                             "Error: BG_Equipment_Snd cannot find a sound alias: %s.  This may be fine as some equipment types are not supported in every level, but we output here for future error tracking.\n"
-                            );
-            }
-          }
-          ppPVar1[lVar30 * 2] = (PhysicsSFXEventAsset *)pSVar8;
-          ppPVar1 = (XVar7.physicsAsset)->sfxEventAssets;
-          BG_BuildFootstepSound(XVar7.equipSndTable,local_c4,FVar22,FVar29,0,0,"",local_78,0x40);
-          pSVar8 = SND_TryFindAlias(local_78);
-          if ((pSVar8 == (SndAliasList *)0x0) &&
-             (bVar4 = SND_Active(), pdVar3 = DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds,
-             bVar4)) {
-            if ((DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds == (dvar_t *)0x0) ||
-               (Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds),
-               (pdVar3->current).enabled == false)) {
-              Com_Printf(9,
-                         "BG_Equipment_Snd cannot find a sound alias: %s.  This may be fine as some equipment types are not supported in every level, but we output here for future error tracking.\n"
-                        );
-            }
-            else {
-              Com_PrintError(9,
-                             "Error: BG_Equipment_Snd cannot find a sound alias: %s.  This may be fine as some equipment types are not supported in every level, but we output here for future error tracking.\n"
-                            );
-            }
-          }
-          (ppPVar1 + (lVar30 + 0xb) * 2)[1] = (PhysicsSFXEventAsset *)pSVar8;
-          BG_BuildFootstepSound(XVar7.equipSndTable,local_c4,FVar22,FVar29,0,1,"",local_78,0x40);
-          pSVar8 = SND_TryFindAlias(local_78);
-          if ((pSVar8 == (SndAliasList *)0x0) &&
-             (bVar4 = SND_Active(), pdVar3 = DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds,
-             bVar4)) {
-            if ((DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds == (dvar_t *)0x0) ||
-               (Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds),
-               (pdVar3->current).enabled == false)) {
-              Com_Printf(9,
-                         "BG_Equipment_Snd cannot find a sound alias: %s.  This may be fine as some equipment types are not supported in every level, but we output here for future error tracking.\n"
-                        );
-            }
-            else {
-              Com_PrintError(9,
-                             "Error: BG_Equipment_Snd cannot find a sound alias: %s.  This may be fine as some equipment types are not supported in every level, but we output here for future error tracking.\n"
-                            );
-            }
-          }
-          lVar9 = (longlong)XVar12.physicsLibrary * 4 + local_98;
-          ppPVar1[(lVar30 + 0xb) * 2] = (PhysicsSFXEventAsset *)pSVar8;
-          ppPVar2 = (XVar7.physicsAsset)->vfxEventAssets;
+          lVar22 = local_a8 + ((longlong)XVar11.physicsLibrary * 4 + local_98) * 0x16;
+          moveType = (FootstepMoveType_t)uVar12;
+          ppPVar1 = (soundTable.physicsAsset)->sfxEventAssets;
           BG_BuildFootstepSound
-                    (XVar7.equipSndTable,local_c4,FVar22,FVar29,1,0,"_ceiling",local_78,0x40);
-          pSVar8 = SND_TryFindAlias(local_78);
-          if ((pSVar8 == (SndAliasList *)0x0) &&
+                    (soundTable.equipSndTable,local_c4,actionType,moveType,1,0,"",local_78,0x40);
+          pSVar7 = SND_TryFindAlias(local_78);
+          if ((pSVar7 == (SndAliasList *)0x0) &&
              (bVar4 = SND_Active(), pdVar3 = DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds,
              bVar4)) {
             if ((DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds == (dvar_t *)0x0) ||
@@ -1274,11 +1205,11 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                             );
             }
           }
-          *(SndAliasList **)((longlong)ppPVar2 + uVar27 + lVar9 * 0x160 + 8) = pSVar8;
+          (ppPVar1 + lVar22 * 2)[1] = (PhysicsSFXEventAsset *)pSVar7;
           BG_BuildFootstepSound
-                    (XVar7.equipSndTable,local_c4,FVar22,FVar29,1,0,"_ceiling",local_78,0x40);
-          pSVar8 = SND_TryFindAlias(local_78);
-          if ((pSVar8 == (SndAliasList *)0x0) &&
+                    (soundTable.equipSndTable,local_c4,actionType,moveType,1,1,"",local_78,0x40);
+          pSVar7 = SND_TryFindAlias(local_78);
+          if ((pSVar7 == (SndAliasList *)0x0) &&
              (bVar4 = SND_Active(), pdVar3 = DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds,
              bVar4)) {
             if ((DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds == (dvar_t *)0x0) ||
@@ -1294,21 +1225,106 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                             );
             }
           }
-          uVar13 = (ulonglong)(FVar29 + FOOTSTEP_MOVE_TYPE_WALK);
+          ppPVar1[lVar22 * 2] = (PhysicsSFXEventAsset *)pSVar7;
+          ppPVar1 = (soundTable.physicsAsset)->sfxEventAssets;
+          BG_BuildFootstepSound
+                    (soundTable.equipSndTable,local_c4,actionType,moveType,0,0,"",local_78,0x40);
+          pSVar7 = SND_TryFindAlias(local_78);
+          if ((pSVar7 == (SndAliasList *)0x0) &&
+             (bVar4 = SND_Active(), pdVar3 = DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds,
+             bVar4)) {
+            if ((DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds == (dvar_t *)0x0) ||
+               (Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds),
+               (pdVar3->current).enabled == false)) {
+              Com_Printf(9,
+                         "BG_Equipment_Snd cannot find a sound alias: %s.  This may be fine as some equipment types are not supported in every level, but we output here for future error tracking.\n"
+                        );
+            }
+            else {
+              Com_PrintError(9,
+                             "Error: BG_Equipment_Snd cannot find a sound alias: %s.  This may be fine as some equipment types are not supported in every level, but we output here for future error tracking.\n"
+                            );
+            }
+          }
+          (ppPVar1 + (lVar22 + 0xb) * 2)[1] = (PhysicsSFXEventAsset *)pSVar7;
+          BG_BuildFootstepSound
+                    (soundTable.equipSndTable,local_c4,actionType,moveType,0,1,"",local_78,0x40);
+          pSVar7 = SND_TryFindAlias(local_78);
+          if ((pSVar7 == (SndAliasList *)0x0) &&
+             (bVar4 = SND_Active(), pdVar3 = DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds,
+             bVar4)) {
+            if ((DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds == (dvar_t *)0x0) ||
+               (Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds),
+               (pdVar3->current).enabled == false)) {
+              Com_Printf(9,
+                         "BG_Equipment_Snd cannot find a sound alias: %s.  This may be fine as some equipment types are not supported in every level, but we output here for future error tracking.\n"
+                        );
+            }
+            else {
+              Com_PrintError(9,
+                             "Error: BG_Equipment_Snd cannot find a sound alias: %s.  This may be fine as some equipment types are not supported in every level, but we output here for future error tracking.\n"
+                            );
+            }
+          }
+          lVar8 = (longlong)XVar11.physicsLibrary * 4 + local_98;
+          ppPVar1[(lVar22 + 0xb) * 2] = (PhysicsSFXEventAsset *)pSVar7;
+          ppPVar2 = (soundTable.physicsAsset)->vfxEventAssets;
+          BG_BuildFootstepSound
+                    (soundTable.equipSndTable,local_c4,actionType,moveType,1,0,"_ceiling",local_78,
+                     0x40);
+          pSVar7 = SND_TryFindAlias(local_78);
+          if ((pSVar7 == (SndAliasList *)0x0) &&
+             (bVar4 = SND_Active(), pdVar3 = DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds,
+             bVar4)) {
+            if ((DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds == (dvar_t *)0x0) ||
+               (Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds),
+               (pdVar3->current).enabled == false)) {
+              Com_Printf(9,
+                         "BG_Equipment_Snd cannot find a sound alias: %s.  This may be fine as some equipment types are not supported in every level, but we output here for future error tracking.\n"
+                        );
+            }
+            else {
+              Com_PrintError(9,
+                             "Error: BG_Equipment_Snd cannot find a sound alias: %s.  This may be fine as some equipment types are not supported in every level, but we output here for future error tracking.\n"
+                            );
+            }
+          }
+          *(SndAliasList **)((longlong)ppPVar2 + uVar20 + lVar8 * 0x160 + 8) = pSVar7;
+          BG_BuildFootstepSound
+                    (soundTable.equipSndTable,local_c4,actionType,moveType,1,0,"_ceiling",local_78,
+                     0x40);
+          pSVar7 = SND_TryFindAlias(local_78);
+          if ((pSVar7 == (SndAliasList *)0x0) &&
+             (bVar4 = SND_Active(), pdVar3 = DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds,
+             bVar4)) {
+            if ((DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds == (dvar_t *)0x0) ||
+               (Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds),
+               (pdVar3->current).enabled == false)) {
+              Com_Printf(9,
+                         "BG_Equipment_Snd cannot find a sound alias: %s.  This may be fine as some equipment types are not supported in every level, but we output here for future error tracking.\n"
+                        );
+            }
+            else {
+              Com_PrintError(9,
+                             "Error: BG_Equipment_Snd cannot find a sound alias: %s.  This may be fine as some equipment types are not supported in every level, but we output here for future error tracking.\n"
+                            );
+            }
+          }
+          uVar12 = (ulonglong)(moveType + FOOTSTEP_MOVE_TYPE_WALK);
           local_a8 = local_a8 + 1;
-          *(SndAliasList **)((longlong)ppPVar2 + uVar27 + lVar9 * 0x160 + 0xb8) = pSVar8;
-          uVar27 = uVar27 + 0x10;
-        } while ((int)(FVar29 + FOOTSTEP_MOVE_TYPE_WALK) < 0xb);
+          *(SndAliasList **)((longlong)ppPVar2 + uVar20 + lVar8 * 0x160 + 0xb8) = pSVar7;
+          uVar20 = uVar20 + 0x10;
+        } while ((int)(moveType + FOOTSTEP_MOVE_TYPE_WALK) < 0xb);
         local_98 = local_98 + 1;
-        FVar22 = FVar22 + FOOTSTEP_ACTION_TYPE_STEP_STAIR;
-      } while ((int)FVar22 < 4);
-      lVar30 = (longlong)XVar12.physicsLibrary * 0x230;
-      gVar16 = GESTUREANIMTYPE_MANTLE_FIRST;
+        actionType = actionType + FOOTSTEP_ACTION_TYPE_STEP_STAIR;
+      } while ((int)actionType < 4);
+      lVar22 = (longlong)XVar11.physicsLibrary * 0x230;
+      mantleGestureType = GESTUREANIMTYPE_MANTLE_FIRST;
       do {
-        BG_BuildMantleSound(XVar7.equipSndTable,local_c4,gVar16,0,local_78,0x40);
-        pSVar8 = SND_TryFindAlias(local_78);
+        BG_BuildMantleSound(soundTable.equipSndTable,local_c4,mantleGestureType,0,local_78,0x40);
+        pSVar7 = SND_TryFindAlias(local_78);
         pdVar3 = DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds;
-        if ((((pSVar8 == (SndAliasList *)0x0) &&
+        if ((((pSVar7 == (SndAliasList *)0x0) &&
              (DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds != (dvar_t *)0x0)) &&
             (Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds),
             (pdVar3->current).enabled != false)) &&
@@ -1327,12 +1343,12 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                           );
           }
         }
-        *(SndAliasList **)((longlong)&(XVar7.playerAnim)->scriptIdleTwitches->twitches + lVar30) =
-             pSVar8;
-        BG_BuildMantleSound(XVar7.equipSndTable,local_c4,gVar16,1,local_78,0x40);
-        pSVar8 = SND_TryFindAlias(local_78);
+        *(SndAliasList **)
+         ((longlong)&(soundTable.playerAnim)->scriptIdleTwitches->twitches + lVar22) = pSVar7;
+        BG_BuildMantleSound(soundTable.equipSndTable,local_c4,mantleGestureType,1,local_78,0x40);
+        pSVar7 = SND_TryFindAlias(local_78);
         pdVar3 = DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds;
-        if (((pSVar8 == (SndAliasList *)0x0) &&
+        if (((pSVar7 == (SndAliasList *)0x0) &&
             (DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds != (dvar_t *)0x0)) &&
            ((Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds),
             (pdVar3->current).enabled != false &&
@@ -1351,19 +1367,19 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                           );
           }
         }
-        gVar16 = gVar16 + GESTUREANIMTYPE_BEGIN;
-        *(SndAliasList **)((XVar7.material)->constantBufferIndex + lVar30) = pSVar8;
-        lVar30 = lVar30 + 0x10;
-      } while ((int)gVar16 < 0x26);
-      uVar27 = 0;
-      lVar30 = (ulonglong)local_c4 << 6;
-      uVar13 = uVar27;
+        mantleGestureType = mantleGestureType + GESTUREANIMTYPE_BEGIN;
+        *(SndAliasList **)((soundTable.material)->constantBufferIndex + lVar22) = pSVar7;
+        lVar22 = lVar22 + 0x10;
+      } while ((int)mantleGestureType < 0x26);
+      uVar20 = 0;
+      lVar22 = (ulonglong)local_c4 << 6;
+      uVar12 = uVar20;
       do {
-        EVar17 = (EquipmentStanceType_t)uVar13;
-        BG_BuildStanceSound(XVar7.equipSndTable,local_c4,EVar17,0,local_78,0x40);
-        pSVar8 = SND_TryFindAlias(local_78);
+        stanceType = (EquipmentStanceType_t)uVar12;
+        BG_BuildStanceSound(soundTable.equipSndTable,local_c4,stanceType,0,local_78,0x40);
+        pSVar7 = SND_TryFindAlias(local_78);
         pdVar3 = DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds;
-        if ((((pSVar8 == (SndAliasList *)0x0) &&
+        if ((((pSVar7 == (SndAliasList *)0x0) &&
              (DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds != (dvar_t *)0x0)) &&
             (Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds),
             (pdVar3->current).enabled != false)) &&
@@ -1382,12 +1398,12 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                           );
           }
         }
-        *(SndAliasList **)((longlong)&(XVar7.material)->constantBufferTable->dsDataSize + lVar30) =
-             pSVar8;
-        BG_BuildStanceSound(XVar7.equipSndTable,local_c4,EVar17,1,local_78,0x40);
-        pSVar8 = SND_TryFindAlias(local_78);
+        *(SndAliasList **)
+         ((longlong)&(soundTable.material)->constantBufferTable->dsDataSize + lVar22) = pSVar7;
+        BG_BuildStanceSound(soundTable.equipSndTable,local_c4,stanceType,1,local_78,0x40);
+        pSVar7 = SND_TryFindAlias(local_78);
         pdVar3 = DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds;
-        if (((pSVar8 == (SndAliasList *)0x0) &&
+        if (((pSVar7 == (SndAliasList *)0x0) &&
             (DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds != (dvar_t *)0x0)) &&
            ((Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds),
             (pdVar3->current).enabled != false &&
@@ -1406,39 +1422,40 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                           );
           }
         }
-        uVar13 = (ulonglong)(EVar17 + EQUIPMENT_STANCE_PRONE_TO_CROUCH);
-        *(SndAliasList **)((longlong)&(XVar7.material)->constantBufferTable->vsDataSize + lVar30) =
-             pSVar8;
-        lVar30 = lVar30 + 0x10;
-      } while (EVar17 + EQUIPMENT_STANCE_PRONE_TO_CROUCH < 4);
+        uVar12 = (ulonglong)(stanceType + EQUIPMENT_STANCE_PRONE_TO_CROUCH);
+        *(SndAliasList **)
+         ((longlong)&(soundTable.material)->constantBufferTable->vsDataSize + lVar22) = pSVar7;
+        lVar22 = lVar22 + 0x10;
+      } while (stanceType + EQUIPMENT_STANCE_PRONE_TO_CROUCH < 4);
       local_98 = 0;
       local_b8 = STEEL;
-      uVar13 = uVar27;
+      uVar12 = uVar20;
       do {
         local_a0 = 0;
         local_b0 = 0;
-        uVar10 = uVar27;
+        uVar9 = uVar20;
         do {
-          bVar4 = (int)uVar10 != 0;
+          bVar4 = (int)uVar9 != 0;
           local_90 = 0;
           local_b4 = 0;
-          uVar10 = uVar27;
+          uVar9 = uVar20;
           do {
             local_a8 = 0;
-            uVar18 = uVar27;
-            uVar21 = uVar27;
-            uVar25 = uVar27;
+            uVar15 = uVar20;
+            uVar17 = uVar20;
+            uVar18 = uVar20;
             do {
               do {
-                MVar20 = (MeleeImpactType)uVar21;
-                MVar23 = (MeleeResult)uVar25;
-                if (MVar20 != MELEE_IMPACT_TYPE_NONE) {
+                impactType = (MeleeImpactType)uVar17;
+                resultType = (MeleeResult)uVar18;
+                if (impactType != MELEE_IMPACT_TYPE_NONE) {
                   BG_BuildMeleeAttackSoundPLR
-                            (XVar7.equipSndTable,"melee_attack",local_c4,MVar20,
-                             (WeaponMaterialType)uVar13,bVar4,(int)uVar10,MVar23,1,local_78,0x40);
-                  pSVar8 = SND_TryFindAlias(local_78);
+                            (soundTable.equipSndTable,"melee_attack",local_c4,impactType,
+                             (WeaponMaterialType)uVar12,bVar4,(int)uVar9,resultType,1,local_78,0x40)
+                  ;
+                  pSVar7 = SND_TryFindAlias(local_78);
                   pdVar3 = DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds;
-                  if ((((pSVar8 == (SndAliasList *)0x0) &&
+                  if ((((pSVar7 == (SndAliasList *)0x0) &&
                        (DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds != (dvar_t *)0x0)) &&
                       (Dvar_CheckFrontendServerThread
                                  (DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds),
@@ -1459,27 +1476,27 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                                     );
                     }
                   }
-                  uVar13 = (ulonglong)local_b8;
-                  (XVar7.material)->subMaterials
+                  uVar12 = (ulonglong)local_b8;
+                  (soundTable.material)->subMaterials
                   [(local_a8 +
                    (local_90 +
-                   (local_a0 + (local_98 + ((longlong)XVar12.physicsLibrary * 0xe + uVar18) * 3) * 2
-                   ) * 4) * 3) * 2] = (char *)pSVar8;
-                  uVar10 = (ulonglong)local_b4;
+                   (local_a0 + (local_98 + ((longlong)XVar11.physicsLibrary * 0xe + uVar15) * 3) * 2
+                   ) * 4) * 3) * 2] = (char *)pSVar7;
+                  uVar9 = (ulonglong)local_b4;
                 }
-                uVar18 = uVar18 + 1;
-                uVar21 = (ulonglong)(MVar20 + MELEE_IMPACT_TYPE_GUN_SMALL);
-                uVar28 = uVar27;
-                uVar31 = uVar27;
-              } while (MVar20 + MELEE_IMPACT_TYPE_GUN_SMALL < 0xe);
+                uVar15 = uVar15 + 1;
+                uVar17 = (ulonglong)(impactType + MELEE_IMPACT_TYPE_GUN_SMALL);
+                uVar21 = uVar20;
+                uVar23 = uVar20;
+              } while (impactType + MELEE_IMPACT_TYPE_GUN_SMALL < 0xe);
               do {
-                MVar26 = (MeleeAnimType)uVar28;
-                BG_BuildMeleeSound(XVar7.equipSndTable,"melee_attack",local_c4,MVar26,
-                                   (WeaponMaterialType)uVar13,bVar4,(int)uVar10,MVar23,MISS,0,
+                MVar19 = (MeleeAnimType)uVar21;
+                BG_BuildMeleeSound(soundTable.equipSndTable,"melee_attack",local_c4,MVar19,
+                                   (WeaponMaterialType)uVar12,bVar4,(int)uVar9,resultType,MISS,0,
                                    local_78,0x40);
-                pSVar8 = SND_TryFindAlias(local_78);
+                pSVar7 = SND_TryFindAlias(local_78);
                 pdVar3 = DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds;
-                if (((pSVar8 == (SndAliasList *)0x0) &&
+                if (((pSVar7 == (SndAliasList *)0x0) &&
                     (DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds != (dvar_t *)0x0)) &&
                    ((Dvar_CheckFrontendServerThread
                                (DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds),
@@ -1500,18 +1517,18 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                                   );
                   }
                 }
-                lVar30 = local_a8 +
+                lVar22 = local_a8 +
                          (local_90 +
                          (local_a0 +
-                         (local_98 + (uVar31 + (longlong)XVar12.physicsLibrary * 8) * 3) * 2) * 4) *
+                         (local_98 + (uVar23 + (longlong)XVar11.physicsLibrary * 8) * 3) * 2) * 4) *
                          3;
-                *(SndAliasList **)((longlong)(XVar7.model)->scriptableMoverDef + lVar30 * 0x10 + 8)
-                     = pSVar8;
-                BG_BuildMeleeSound(XVar7.equipSndTable,"melee_character",local_c4,MVar26,local_b8,
-                                   bVar4,local_b4,MVar23,HIT,0,local_78,0x40);
-                pSVar8 = SND_TryFindAlias(local_78);
+                *(SndAliasList **)
+                 ((longlong)(soundTable.model)->scriptableMoverDef + lVar22 * 0x10 + 8) = pSVar7;
+                BG_BuildMeleeSound(soundTable.equipSndTable,"melee_character",local_c4,MVar19,
+                                   local_b8,bVar4,local_b4,resultType,HIT,0,local_78,0x40);
+                pSVar7 = SND_TryFindAlias(local_78);
                 pdVar3 = DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds;
-                if ((((pSVar8 == (SndAliasList *)0x0) &&
+                if ((((pSVar7 == (SndAliasList *)0x0) &&
                      (DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds != (dvar_t *)0x0)) &&
                     (Dvar_CheckFrontendServerThread
                                (DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds),
@@ -1532,13 +1549,13 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                                   );
                   }
                 }
-                *(SndAliasList **)((longlong)(XVar7.model)->proceduralBones + lVar30 * 0x10 + 8) =
-                     pSVar8;
-                BG_BuildMeleeSound(XVar7.equipSndTable,"melee_character",local_c4,MVar26,local_b8,
-                                   bVar4,local_b4,MVar23,HIT,1,local_78,0x40);
-                pSVar8 = SND_TryFindAlias(local_78);
+                *(SndAliasList **)
+                 ((longlong)(soundTable.model)->proceduralBones + lVar22 * 0x10 + 8) = pSVar7;
+                BG_BuildMeleeSound(soundTable.equipSndTable,"melee_character",local_c4,MVar19,
+                                   local_b8,bVar4,local_b4,resultType,HIT,1,local_78,0x40);
+                pSVar7 = SND_TryFindAlias(local_78);
                 pdVar3 = DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds;
-                if (((pSVar8 == (SndAliasList *)0x0) &&
+                if (((pSVar7 == (SndAliasList *)0x0) &&
                     (DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds != (dvar_t *)0x0)) &&
                    ((Dvar_CheckFrontendServerThread
                                (DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds),
@@ -1559,50 +1576,51 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                                   );
                   }
                 }
-                uVar13 = (ulonglong)local_b8;
-                *(SndAliasList **)((longlong)(XVar7.model)->proceduralBones + lVar30 * 0x10) =
-                     pSVar8;
-                uVar10 = (ulonglong)local_b4;
-                uVar28 = (ulonglong)(MVar26 + SLASHING);
-                uVar31 = uVar31 + 1;
-              } while (MVar26 + SLASHING < 8);
-              uVar25 = (ulonglong)(MVar23 + HIT);
+                uVar12 = (ulonglong)local_b8;
+                *(SndAliasList **)((longlong)(soundTable.model)->proceduralBones + lVar22 * 0x10) =
+                     pSVar7;
+                uVar9 = (ulonglong)local_b4;
+                uVar21 = (ulonglong)(MVar19 + SLASHING);
+                uVar23 = uVar23 + 1;
+              } while (MVar19 + SLASHING < 8);
+              uVar18 = (ulonglong)(resultType + HIT);
               local_a8 = local_a8 + 1;
-              uVar18 = uVar27;
-              uVar21 = uVar27;
-            } while (MVar23 + HIT < 3);
+              uVar15 = uVar20;
+              uVar17 = uVar20;
+            } while (resultType + HIT < 3);
             local_90 = local_90 + 1;
             local_b4 = local_b4 + 1;
-            uVar10 = (ulonglong)local_b4;
+            uVar9 = (ulonglong)local_b4;
           } while (local_b4 < 4);
           local_a0 = local_a0 + 1;
           local_b0 = local_b0 + 1;
-          uVar10 = (ulonglong)local_b0;
+          uVar9 = (ulonglong)local_b0;
         } while (local_b0 < 2);
         local_98 = local_98 + 1;
         local_b8 = local_b8 + POLYMER;
-        uVar13 = (ulonglong)local_b8;
+        uVar12 = (ulonglong)local_b8;
       } while (local_b8 < COUNT);
-      XVar12._0_4_ = local_c4 + 1;
-      XVar12._4_4_ = 0;
-      local_c4 = XVar12._0_4_;
-    } while (XVar12._0_4_ < (XVar7.physicsFXShape)->havokDataSize);
+      XVar11._0_4_ = local_c4 + 1;
+      XVar11._4_4_ = 0;
+      local_c4 = XVar11._0_4_;
+    } while (XVar11._0_4_ < (soundTable.physicsFXShape)->havokDataSize);
   }
-  MVar26 = PIERCING;
-  ppSVar19 = &((XVar7.equipSndTable)->meleeWorldSoundSets).soundSets[0][0][0][0].soundNPC;
-  WVar24 = STEEL;
+  MVar19 = PIERCING;
+  ppSVar16 = &((soundTable.equipSndTable)->meleeWorldSoundSets).soundSets[0][0][0][0].soundNPC;
+  materialType = STEEL;
   local_b0 = 0;
-  uVar15 = 0;
+  uVar14 = 0;
   bVar4 = false;
   while( true ) {
     while( true ) {
       while( true ) {
         do {
           BG_BuildMeleeWorldSound
-                    (XVar7.equipSndTable,"melee_world",MVar26,WVar24,bVar4,uVar15,0,local_78,0x40);
-          pSVar8 = SND_TryFindAlias(local_78);
+                    (soundTable.equipSndTable,"melee_world",MVar19,materialType,bVar4,uVar14,0,
+                     local_78,0x40);
+          pSVar7 = SND_TryFindAlias(local_78);
           pdVar3 = DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds;
-          if ((((pSVar8 == (SndAliasList *)0x0) &&
+          if ((((pSVar7 == (SndAliasList *)0x0) &&
                (DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds != (dvar_t *)0x0)) &&
               (Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds),
               (pdVar3->current).enabled != false)) &&
@@ -1621,12 +1639,13 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                             );
             }
           }
-          *ppSVar19 = pSVar8;
+          *ppSVar16 = pSVar7;
           BG_BuildMeleeWorldSound
-                    (XVar7.equipSndTable,"melee_world",MVar26,WVar24,bVar4,uVar15,1,local_78,0x40);
-          pSVar8 = SND_TryFindAlias(local_78);
+                    (soundTable.equipSndTable,"melee_world",MVar19,materialType,bVar4,uVar14,1,
+                     local_78,0x40);
+          pSVar7 = SND_TryFindAlias(local_78);
           pdVar3 = DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds;
-          if (((pSVar8 == (SndAliasList *)0x0) &&
+          if (((pSVar7 == (SndAliasList *)0x0) &&
               (DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds != (dvar_t *)0x0)) &&
              ((Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_notifyAllMissingEquipmentSounds),
               (pdVar3->current).enabled != false &&
@@ -1645,36 +1664,36 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                             );
             }
           }
-          ((EquipmentSoundSet *)(ppSVar19 + -1))->soundPLR = pSVar8;
-          uVar15 = uVar15 + 1;
-          ppSVar19 = ppSVar19 + 2;
-        } while (uVar15 < 4);
+          ((EquipmentSoundSet *)(ppSVar16 + -1))->soundPLR = pSVar7;
+          uVar14 = uVar14 + 1;
+          ppSVar16 = ppSVar16 + 2;
+        } while (uVar14 < 4);
         local_b0 = local_b0 + 1;
         if (1 < local_b0) break;
-        uVar15 = 0;
+        uVar14 = 0;
         bVar4 = local_b0 != 0;
       }
-      WVar24 = WVar24 + POLYMER;
-      if (OTHER < WVar24) break;
-      uVar15 = 0;
+      materialType = materialType + POLYMER;
+      if (OTHER < materialType) break;
+      uVar14 = 0;
       local_b0 = 0;
       bVar4 = false;
     }
-    MVar26 = MVar26 + SLASHING;
-    if (DLC_2 < MVar26) break;
-    WVar24 = STEEL;
+    MVar19 = MVar19 + SLASHING;
+    if (DLC_2 < MVar19) break;
+    materialType = STEEL;
     local_b0 = 0;
-    uVar15 = 0;
+    uVar14 = 0;
     bVar4 = false;
   }
-  uVar13 = 0;
-  if ((XVar7.physicsLibrary)->havokDataSize != 0) {
+  uVar12 = 0;
+  if ((soundTable.physicsLibrary)->havokDataSize != 0) {
     do {
-      uVar10 = 0;
-      uVar15 = (uint)uVar13;
-      uVar27 = uVar10;
+      uVar9 = 0;
+      uVar14 = (uint)uVar12;
+      uVar20 = uVar9;
       do {
-        if ((XVar7.physicsLibrary)->havokDataSize <= uVar15) {
+        if ((soundTable.physicsLibrary)->havokDataSize <= uVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",
                              0x20f,ASSERT_TYPE_ASSERT,
@@ -1683,8 +1702,8 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                              "weaponRattleType doesn\'t index soundTable->numWeaponRattleTypes\n\t%i not in [0, %i)"
                             );
         }
-        uVar14 = (uint)uVar10;
-        if (7 < uVar14) {
+        uVar13 = (uint)uVar9;
+        if (7 < uVar13) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",
                              0x210,ASSERT_TYPE_ASSERT,
@@ -1693,8 +1712,8 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                             );
         }
         Com_sprintf(local_78,0x40,"%s_%s_%s_%s");
-        pSVar8 = SND_TryFindAlias(local_78);
-        if ((pSVar8 == (SndAliasList *)0x0) &&
+        pSVar7 = SND_TryFindAlias(local_78);
+        if ((pSVar7 == (SndAliasList *)0x0) &&
            (bVar4 = SND_Active(), pdVar3 = DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds, bVar4)
            ) {
           if ((DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds == (dvar_t *)0x0) ||
@@ -1710,9 +1729,9 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                           );
           }
         }
-        *(SndAliasList **)((longlong)&(&(XVar7.parts)->deltaPart->trans)[uVar13]->u + uVar27) =
-             pSVar8;
-        if ((XVar7.physicsLibrary)->havokDataSize <= uVar15) {
+        *(SndAliasList **)((longlong)&(&(soundTable.parts)->deltaPart->trans)[uVar12]->u + uVar20) =
+             pSVar7;
+        if ((soundTable.physicsLibrary)->havokDataSize <= uVar14) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",
                              0x20f,ASSERT_TYPE_ASSERT,
@@ -1721,7 +1740,7 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                              "weaponRattleType doesn\'t index soundTable->numWeaponRattleTypes\n\t%i not in [0, %i)"
                             );
         }
-        if (7 < uVar14) {
+        if (7 < uVar13) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",
                              0x210,ASSERT_TYPE_ASSERT,
@@ -1730,8 +1749,8 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                             );
         }
         Com_sprintf(local_78,0x40,"%s_%s_%s_%s");
-        pSVar8 = SND_TryFindAlias(local_78);
-        if ((pSVar8 == (SndAliasList *)0x0) &&
+        pSVar7 = SND_TryFindAlias(local_78);
+        if ((pSVar7 == (SndAliasList *)0x0) &&
            (bVar4 = SND_Active(), pdVar3 = DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds, bVar4)
            ) {
           if ((DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds == (dvar_t *)0x0) ||
@@ -1747,19 +1766,19 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                           );
           }
         }
-        uVar10 = (ulonglong)(uVar14 + 1);
-        *(SndAliasList **)((longlong)&(&(XVar7.parts)->deltaPart->trans)[uVar13]->size + uVar27) =
-             pSVar8;
-        uVar27 = uVar27 + 0x10;
-      } while (uVar14 + 1 < 8);
-      uVar13 = (ulonglong)(uVar15 + 1);
-    } while (uVar15 + 1 < (XVar7.physicsLibrary)->havokDataSize);
+        uVar9 = (ulonglong)(uVar13 + 1);
+        *(SndAliasList **)
+         ((longlong)&(&(soundTable.parts)->deltaPart->trans)[uVar12]->size + uVar20) = pSVar7;
+        uVar20 = uVar20 + 0x10;
+      } while (uVar13 + 1 < 8);
+      uVar12 = (ulonglong)(uVar14 + 1);
+    } while (uVar14 + 1 < (soundTable.physicsLibrary)->havokDataSize);
   }
-  uVar27 = 0;
-  uVar13 = uVar27;
+  uVar20 = 0;
+  uVar12 = uVar20;
   while( true ) {
-    uVar15 = (uint)uVar13;
-    if (7 < uVar15) {
+    uVar14 = (uint)uVar12;
+    if (7 < uVar14) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x219,
                          ASSERT_TYPE_ASSERT,
@@ -1767,8 +1786,8 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                          "moveType doesn\'t index EQUIPMENT_MOVE_TYPE_TOTAL\n\t%i not in [0, %i)");
     }
     Com_sprintf(local_78,0x40,"%s_%s_%s");
-    pSVar8 = SND_TryFindAlias(local_78);
-    if ((pSVar8 == (SndAliasList *)0x0) &&
+    pSVar7 = SND_TryFindAlias(local_78);
+    if ((pSVar7 == (SndAliasList *)0x0) &&
        (bVar4 = SND_Active(), pdVar3 = DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds, bVar4)) {
       if ((DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds == (dvar_t *)0x0) ||
          (Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds),
@@ -1783,11 +1802,12 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                       );
       }
     }
-    *(SndAliasList **)((longlong)(XVar7.material)->decalVolumeMaterial->channels + uVar27) = pSVar8;
-    if (7 < uVar15) break;
+    *(SndAliasList **)((longlong)(soundTable.material)->decalVolumeMaterial->channels + uVar20) =
+         pSVar7;
+    if (7 < uVar14) break;
     Com_sprintf(local_78,0x40,"%s_%s_%s");
-    pSVar8 = SND_TryFindAlias(local_78);
-    if ((pSVar8 == (SndAliasList *)0x0) &&
+    pSVar7 = SND_TryFindAlias(local_78);
+    if ((pSVar7 == (SndAliasList *)0x0) &&
        (bVar4 = SND_Active(), pdVar3 = DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds, bVar4)) {
       if ((DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds == (dvar_t *)0x0) ||
          (Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_errorOnMissingEquipmentSounds),
@@ -1802,11 +1822,11 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
                       );
       }
     }
-    uVar13 = (ulonglong)(uVar15 + 1);
-    *(SndAliasList **)((longlong)(XVar7.material)->decalVolumeMaterial->channels + (uVar27 - 8)) =
-         pSVar8;
-    uVar27 = uVar27 + 0x10;
-    if (7 < uVar15 + 1) {
+    uVar12 = (ulonglong)(uVar14 + 1);
+    *(SndAliasList **)
+     ((longlong)(soundTable.material)->decalVolumeMaterial->channels + (uVar20 - 8)) = pSVar7;
+    uVar20 = uVar20 + 0x10;
+    if (7 < uVar14 + 1) {
       return;
     }
   }
@@ -1841,7 +1861,7 @@ void __cdecl BG_FindEquipmentSoundAliases(void)
 
 SndAliasList * __cdecl
 BG_GetClothFoleyMovementSound
-          (uint param_1,MovementLeadType_t param_2,EquipmentMoveType_t param_3,int param_4)
+          (uint clothType,MovementLeadType_t leadType,EquipmentMoveType_t moveType,int isPlayerView)
 
 {
   SndAliasList *pSVar1;
@@ -1849,12 +1869,12 @@ BG_GetClothFoleyMovementSound
   uint uVar3;
   undefined7 in_register_00000081;
   
-  uVar3 = (uint)CONCAT71(in_register_00000081,param_3);
-  if ((param_1 == 0xf) || (cgMedia.equipmentSoundTable == (EquipmentSoundTable *)0x0)) {
+  uVar3 = (uint)CONCAT71(in_register_00000081,moveType);
+  if ((clothType == 0xf) || (cgMedia.equipmentSoundTable == (EquipmentSoundTable *)0x0)) {
     pSVar1 = (SndAliasList *)0x0;
   }
   else {
-    if ((cgMedia.equipmentSoundTable)->numClothTypes <= param_1) {
+    if ((cgMedia.equipmentSoundTable)->numClothTypes <= clothType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x340,
                          ASSERT_TYPE_ASSERT,
@@ -1868,13 +1888,13 @@ BG_GetClothFoleyMovementSound
                          "(unsigned)( moveType ) < (unsigned)( EQUIPMENT_MOVE_TYPE_TOTAL )",
                          "moveType doesn\'t index EQUIPMENT_MOVE_TYPE_TOTAL\n\t%i not in [0, %i)");
     }
-    if (param_2 == MOVEMENT_LEAD_TYPE_PRE) {
-      pEVar2 = (cgMedia.equipmentSoundTable)->mvmtClothFoleySoundSets[param_1].soundSetsPre;
+    if (leadType == MOVEMENT_LEAD_TYPE_PRE) {
+      pEVar2 = (cgMedia.equipmentSoundTable)->mvmtClothFoleySoundSets[clothType].soundSetsPre;
     }
     else {
-      pEVar2 = (cgMedia.equipmentSoundTable)->mvmtClothFoleySoundSets[param_1].soundSetsPost;
+      pEVar2 = (cgMedia.equipmentSoundTable)->mvmtClothFoleySoundSets[clothType].soundSetsPost;
     }
-    if (param_4 == 0) {
+    if (isPlayerView == 0) {
       pSVar1 = pEVar2[(int)uVar3].soundNPC;
     }
     else {
@@ -1908,25 +1928,25 @@ BG_GetClothFoleyMovementSound
 
 SndAliasList * __cdecl
 BG_GetClothFootstepCeilingSound
-          (uint param_1,FootstepActionType_t param_2,FootstepMoveType_t param_3,int param_4,
-          int param_5)
+          (uint clothType,FootstepActionType_t actionType,FootstepMoveType_t moveType,int isLeftFoot
+          ,int isPlayerView)
 
 {
   SndAliasList *pSVar1;
   longlong lVar2;
   
-  if ((param_1 == 0xf) || (cgMedia.equipmentSoundTable == (EquipmentSoundTable *)0x0)) {
+  if ((clothType == 0xf) || (cgMedia.equipmentSoundTable == (EquipmentSoundTable *)0x0)) {
     pSVar1 = (SndAliasList *)0x0;
   }
   else {
-    if ((cgMedia.equipmentSoundTable)->numClothTypes <= param_1) {
+    if ((cgMedia.equipmentSoundTable)->numClothTypes <= clothType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x357,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( clothType ) < (unsigned)( soundTable->numClothTypes )",
                          "clothType doesn\'t index soundTable->numClothTypes\n\t%i not in [0, %i)");
     }
-    if (FOOTSTEP_ACTION_TYPE_STEP_STAIR_DOWN < param_2) {
+    if (FOOTSTEP_ACTION_TYPE_STEP_STAIR_DOWN < actionType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x358,
                          ASSERT_TYPE_ASSERT,
@@ -1934,28 +1954,28 @@ BG_GetClothFootstepCeilingSound
                          "actionType doesn\'t index FOOTSTEP_ACTION_TYPE_COUNT\n\t%i not in [0, %i)"
                         );
     }
-    if (FOOTSTEP_MOVE_TYPE_JUMP < param_3) {
+    if (FOOTSTEP_MOVE_TYPE_JUMP < moveType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x359,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( moveType ) < (unsigned)( FOOTSTEP_MOVE_TYPE_COUNT )",
                          "moveType doesn\'t index FOOTSTEP_MOVE_TYPE_COUNT\n\t%i not in [0, %i)");
     }
-    lVar2 = (longlong)(int)param_3 * 0x10;
-    if (param_4 == 0) {
-      lVar2 = (longlong)(int)param_3 * 0x10 + 0xb0;
+    lVar2 = (longlong)(int)moveType * 0x10;
+    if (isLeftFoot == 0) {
+      lVar2 = (longlong)(int)moveType * 0x10 + 0xb0;
     }
-    if (param_5 == 0) {
+    if (isPlayerView == 0) {
       pSVar1 = *(SndAliasList **)
                 ((longlong)
-                 &(cgMedia.equipmentSoundTable)->mvmtClothFootstepCeilingSoundSets[param_1].
-                  actionType[(int)param_2].left[0].soundNPC + lVar2);
+                 &(cgMedia.equipmentSoundTable)->mvmtClothFootstepCeilingSoundSets[clothType].
+                  actionType[(int)actionType].left[0].soundNPC + lVar2);
     }
     else {
       pSVar1 = *(SndAliasList **)
                 ((longlong)
-                 &(cgMedia.equipmentSoundTable)->mvmtClothFootstepCeilingSoundSets[param_1].
-                  actionType[(int)param_2].left[0].soundPLR + lVar2);
+                 &(cgMedia.equipmentSoundTable)->mvmtClothFootstepCeilingSoundSets[clothType].
+                  actionType[(int)actionType].left[0].soundPLR + lVar2);
     }
   }
   return pSVar1;
@@ -1985,25 +2005,25 @@ BG_GetClothFootstepCeilingSound
 
 SndAliasList * __cdecl
 BG_GetClothMeleeCharacterImpactSound
-          (uint param_1,MeleeAnimType param_2,WeaponMaterialType param_3,bool param_4,uint param_5,
-          MeleeResult param_6,bool param_7)
+          (uint clothType,MeleeAnimType attackerAnim,WeaponMaterialType material,bool isAltMelee,
+          uint variant,MeleeResult result,bool isPlayerView)
 
 {
   SndAliasList *pSVar1;
   EquipmentSoundSet *pEVar2;
   
-  if ((param_1 == 0xf) || (cgMedia.equipmentSoundTable == (EquipmentSoundTable *)0x0)) {
+  if ((clothType == 0xf) || (cgMedia.equipmentSoundTable == (EquipmentSoundTable *)0x0)) {
     pSVar1 = (SndAliasList *)0x0;
   }
   else {
-    if ((cgMedia.equipmentSoundTable)->numClothTypes <= param_1) {
+    if ((cgMedia.equipmentSoundTable)->numClothTypes <= clothType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x36f,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( clothType ) < (unsigned)( soundTable->numClothTypes )",
                          "clothType doesn\'t index soundTable->numClothTypes\n\t%i not in [0, %i)");
     }
-    if (DLC_2 < param_2) {
+    if (DLC_2 < attackerAnim) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x370,
                          ASSERT_TYPE_ASSERT,
@@ -2012,7 +2032,7 @@ BG_GetClothMeleeCharacterImpactSound
                          "attackerAnim doesn\'t index static_cast<int>(MeleeAnimType::COUNT)\n\t%i not in [0, %i)"
                         );
     }
-    if (OTHER < param_3) {
+    if (OTHER < material) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x371,
                          ASSERT_TYPE_ASSERT,
@@ -2021,14 +2041,14 @@ BG_GetClothMeleeCharacterImpactSound
                          "material doesn\'t index static_cast<int>(WeaponMaterialType::COUNT)\n\t%i not in [0, %i)"
                         );
     }
-    if (3 < param_5) {
+    if (3 < variant) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x372,
                          ASSERT_TYPE_ASSERT,"(unsigned)( variant ) < (unsigned)( (4) )",
                          "variant doesn\'t index MAX_RANDOM_MELEE_ANIM_PACKAGES\n\t%i not in [0, %i)"
                         );
     }
-    if (FATAL < param_6) {
+    if (FATAL < result) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x373,
                          ASSERT_TYPE_ASSERT,
@@ -2037,9 +2057,9 @@ BG_GetClothMeleeCharacterImpactSound
                          "result doesn\'t index static_cast<int>(MeleeResult::NUM_RESULT)\n\t%i not in [0, %i)"
                         );
     }
-    pEVar2 = (cgMedia.equipmentSoundTable)->meleeCharacterSoundSets[param_1].soundSets[(int)param_2]
-             [(int)param_3][param_4][param_5] + (int)param_6;
-    if (param_7) {
+    pEVar2 = (cgMedia.equipmentSoundTable)->meleeCharacterSoundSets[clothType].soundSets
+             [(int)attackerAnim][(int)material][isAltMelee][variant] + (int)result;
+    if (isPlayerView) {
       pSVar1 = pEVar2->soundPLR;
     }
     else {
@@ -2073,24 +2093,24 @@ BG_GetClothMeleeCharacterImpactSound
 
 SndAliasList * __cdecl
 BG_GetClothMeleeAttackSoundPLR
-          (uint param_1,MeleeImpactType param_2,WeaponMaterialType param_3,bool param_4,uint param_5
-          ,MeleeResult param_6)
+          (uint clothType,MeleeImpactType attackerImpactType,WeaponMaterialType materialType,
+          bool isAltMelee,uint variant,MeleeResult result)
 
 {
   SndAliasList *pSVar1;
   
-  if ((param_1 == 0xf) || (cgMedia.equipmentSoundTable == (EquipmentSoundTable *)0x0)) {
+  if ((clothType == 0xf) || (cgMedia.equipmentSoundTable == (EquipmentSoundTable *)0x0)) {
     pSVar1 = (SndAliasList *)0x0;
   }
   else {
-    if ((cgMedia.equipmentSoundTable)->numClothTypes <= param_1) {
+    if ((cgMedia.equipmentSoundTable)->numClothTypes <= clothType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x389,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( clothType ) < (unsigned)( soundTable->numClothTypes )",
                          "clothType doesn\'t index soundTable->numClothTypes\n\t%i not in [0, %i)");
     }
-    if (MELEE_IMPACT_TYPE_USER8 < param_2) {
+    if (MELEE_IMPACT_TYPE_USER8 < attackerImpactType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x38a,
                          ASSERT_TYPE_ASSERT,
@@ -2098,7 +2118,7 @@ BG_GetClothMeleeAttackSoundPLR
                          "attackerImpactType doesn\'t index MELEE_IMPACT_TYPE_COUNT\n\t%i not in [0, %i)"
                         );
     }
-    if (OTHER < param_3) {
+    if (OTHER < materialType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x38b,
                          ASSERT_TYPE_ASSERT,
@@ -2107,14 +2127,14 @@ BG_GetClothMeleeAttackSoundPLR
                          "materialType doesn\'t index static_cast<int>(WeaponMaterialType::COUNT)\n\t%i not in [0, %i)"
                         );
     }
-    if (3 < param_5) {
+    if (3 < variant) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x38c,
                          ASSERT_TYPE_ASSERT,"(unsigned)( variant ) < (unsigned)( (4) )",
                          "variant doesn\'t index MAX_RANDOM_MELEE_ANIM_PACKAGES\n\t%i not in [0, %i)"
                         );
     }
-    if (FATAL < param_6) {
+    if (FATAL < result) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x38d,
                          ASSERT_TYPE_ASSERT,
@@ -2123,8 +2143,9 @@ BG_GetClothMeleeAttackSoundPLR
                          "result doesn\'t index static_cast<int>(MeleeResult::NUM_RESULT)\n\t%i not in [0, %i)"
                         );
     }
-    pSVar1 = (cgMedia.equipmentSoundTable)->meleeAttackVMSoundSets[param_1].soundSets[(int)param_2]
-             [(int)param_3][param_4][param_5][(int)param_6].soundPLR;
+    pSVar1 = (cgMedia.equipmentSoundTable)->meleeAttackVMSoundSets[clothType].soundSets
+             [(int)attackerImpactType][(int)materialType][isAltMelee][variant][(int)result].soundPLR
+    ;
   }
   return pSVar1;
 }
@@ -2153,24 +2174,24 @@ BG_GetClothMeleeAttackSoundPLR
 
 SndAliasList * __cdecl
 BG_GetClothMeleeAttackSoundNPC
-          (uint param_1,MeleeAnimType param_2,WeaponMaterialType param_3,bool param_4,uint param_5,
-          MeleeResult param_6)
+          (uint clothType,MeleeAnimType attackerAnim,WeaponMaterialType materialType,bool isAltMelee
+          ,uint variant,MeleeResult result)
 
 {
   SndAliasList *pSVar1;
   
-  if ((param_1 == 0xf) || (cgMedia.equipmentSoundTable == (EquipmentSoundTable *)0x0)) {
+  if ((clothType == 0xf) || (cgMedia.equipmentSoundTable == (EquipmentSoundTable *)0x0)) {
     pSVar1 = (SndAliasList *)0x0;
   }
   else {
-    if ((cgMedia.equipmentSoundTable)->numClothTypes <= param_1) {
+    if ((cgMedia.equipmentSoundTable)->numClothTypes <= clothType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x3a3,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( clothType ) < (unsigned)( soundTable->numClothTypes )",
                          "clothType doesn\'t index soundTable->numClothTypes\n\t%i not in [0, %i)");
     }
-    if (DLC_2 < param_2) {
+    if (DLC_2 < attackerAnim) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x3a4,
                          ASSERT_TYPE_ASSERT,
@@ -2179,7 +2200,7 @@ BG_GetClothMeleeAttackSoundNPC
                          "attackerAnim doesn\'t index static_cast<int>(MeleeAnimType::COUNT)\n\t%i not in [0, %i)"
                         );
     }
-    if (OTHER < param_3) {
+    if (OTHER < materialType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x3a5,
                          ASSERT_TYPE_ASSERT,
@@ -2188,14 +2209,14 @@ BG_GetClothMeleeAttackSoundNPC
                          "materialType doesn\'t index static_cast<int>(WeaponMaterialType::COUNT)\n\t%i not in [0, %i)"
                         );
     }
-    if (3 < param_5) {
+    if (3 < variant) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x3a6,
                          ASSERT_TYPE_ASSERT,"(unsigned)( variant ) < (unsigned)( (4) )",
                          "variant doesn\'t index MAX_RANDOM_MELEE_ANIM_PACKAGES\n\t%i not in [0, %i)"
                         );
     }
-    if (FATAL < param_6) {
+    if (FATAL < result) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x3a7,
                          ASSERT_TYPE_ASSERT,
@@ -2204,8 +2225,8 @@ BG_GetClothMeleeAttackSoundNPC
                          "result doesn\'t index static_cast<int>(MeleeResult::NUM_RESULT)\n\t%i not in [0, %i)"
                         );
     }
-    pSVar1 = (cgMedia.equipmentSoundTable)->meleeAttackWMSoundSets[param_1].soundSets[(int)param_2]
-             [(int)param_3][param_4][param_5][(int)param_6].soundNPC;
+    pSVar1 = (cgMedia.equipmentSoundTable)->meleeAttackWMSoundSets[clothType].soundSets
+             [(int)attackerAnim][(int)materialType][isAltMelee][variant][(int)result].soundNPC;
   }
   return pSVar1;
 }
@@ -2234,25 +2255,25 @@ BG_GetClothMeleeAttackSoundNPC
 
 SndAliasList * __cdecl
 BG_GetClothFootstepMovementSound
-          (uint param_1,FootstepActionType_t param_2,FootstepMoveType_t param_3,int param_4,
-          int param_5)
+          (uint clothType,FootstepActionType_t actionType,FootstepMoveType_t moveType,int isLeftFoot
+          ,int isPlayerView)
 
 {
   SndAliasList *pSVar1;
   longlong lVar2;
   
-  if ((param_1 == 0xf) || (cgMedia.equipmentSoundTable == (EquipmentSoundTable *)0x0)) {
+  if ((clothType == 0xf) || (cgMedia.equipmentSoundTable == (EquipmentSoundTable *)0x0)) {
     pSVar1 = (SndAliasList *)0x0;
   }
   else {
-    if ((cgMedia.equipmentSoundTable)->numClothTypes <= param_1) {
+    if ((cgMedia.equipmentSoundTable)->numClothTypes <= clothType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x3bd,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( clothType ) < (unsigned)( soundTable->numClothTypes )",
                          "clothType doesn\'t index soundTable->numClothTypes\n\t%i not in [0, %i)");
     }
-    if (FOOTSTEP_ACTION_TYPE_STEP_STAIR_DOWN < param_2) {
+    if (FOOTSTEP_ACTION_TYPE_STEP_STAIR_DOWN < actionType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x3be,
                          ASSERT_TYPE_ASSERT,
@@ -2260,28 +2281,28 @@ BG_GetClothFootstepMovementSound
                          "actionType doesn\'t index FOOTSTEP_ACTION_TYPE_COUNT\n\t%i not in [0, %i)"
                         );
     }
-    if (FOOTSTEP_MOVE_TYPE_JUMP < param_3) {
+    if (FOOTSTEP_MOVE_TYPE_JUMP < moveType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x3bf,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( moveType ) < (unsigned)( FOOTSTEP_MOVE_TYPE_COUNT )",
                          "moveType doesn\'t index FOOTSTEP_MOVE_TYPE_COUNT\n\t%i not in [0, %i)");
     }
-    lVar2 = (longlong)(int)param_3 * 0x10;
-    if (param_4 == 0) {
-      lVar2 = (longlong)(int)param_3 * 0x10 + 0xb0;
+    lVar2 = (longlong)(int)moveType * 0x10;
+    if (isLeftFoot == 0) {
+      lVar2 = (longlong)(int)moveType * 0x10 + 0xb0;
     }
-    if (param_5 == 0) {
+    if (isPlayerView == 0) {
       pSVar1 = *(SndAliasList **)
                 ((longlong)
-                 &(cgMedia.equipmentSoundTable)->mvmtClothFootstepSoundSets[param_1].actionType
-                  [(int)param_2].left[0].soundNPC + lVar2);
+                 &(cgMedia.equipmentSoundTable)->mvmtClothFootstepSoundSets[clothType].actionType
+                  [(int)actionType].left[0].soundNPC + lVar2);
     }
     else {
       pSVar1 = *(SndAliasList **)
                 ((longlong)
-                 &(cgMedia.equipmentSoundTable)->mvmtClothFootstepSoundSets[param_1].actionType
-                  [(int)param_2].left[0].soundPLR + lVar2);
+                 &(cgMedia.equipmentSoundTable)->mvmtClothFootstepSoundSets[clothType].actionType
+                  [(int)actionType].left[0].soundPLR + lVar2);
     }
   }
   return pSVar1;
@@ -2308,7 +2329,8 @@ BG_GetClothFootstepMovementSound
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-SndAliasList * __cdecl BG_GetWeaponRattleSound(uint param_1,EquipmentMoveType_t param_2,int param_3)
+SndAliasList * __cdecl
+BG_GetWeaponRattleSound(uint weaponRattleType,EquipmentMoveType_t moveType,int isPlayerView)
 
 {
   EquipmentSoundSet *pEVar1;
@@ -2316,12 +2338,12 @@ SndAliasList * __cdecl BG_GetWeaponRattleSound(uint param_1,EquipmentMoveType_t 
   uint uVar3;
   undefined7 in_register_00000011;
   
-  uVar3 = (uint)CONCAT71(in_register_00000011,param_2);
-  if ((param_1 == 0xf) || (cgMedia.equipmentSoundTable == (EquipmentSoundTable *)0x0)) {
+  uVar3 = (uint)CONCAT71(in_register_00000011,moveType);
+  if ((weaponRattleType == 0xf) || (cgMedia.equipmentSoundTable == (EquipmentSoundTable *)0x0)) {
     pSVar2 = (SndAliasList *)0x0;
   }
   else {
-    if ((cgMedia.equipmentSoundTable)->numWeaponRattleTypes <= param_1) {
+    if ((cgMedia.equipmentSoundTable)->numWeaponRattleTypes <= weaponRattleType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x3d3,
                          ASSERT_TYPE_ASSERT,
@@ -2337,8 +2359,8 @@ SndAliasList * __cdecl BG_GetWeaponRattleSound(uint param_1,EquipmentMoveType_t 
                          "(unsigned)( moveType ) < (unsigned)( EQUIPMENT_MOVE_TYPE_TOTAL )",
                          "moveType doesn\'t index EQUIPMENT_MOVE_TYPE_TOTAL\n\t%i not in [0, %i)");
     }
-    pEVar1 = (cgMedia.equipmentSoundTable)->mvmtRattleSoundSets[param_1].soundSets;
-    if (param_3 == 0) {
+    pEVar1 = (cgMedia.equipmentSoundTable)->mvmtRattleSoundSets[weaponRattleType].soundSets;
+    if (isPlayerView == 0) {
       pSVar2 = pEVar1[(int)uVar3].soundNPC;
     }
     else {
@@ -2368,14 +2390,14 @@ SndAliasList * __cdecl BG_GetWeaponRattleSound(uint param_1,EquipmentMoveType_t 
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-SndAliasList * __cdecl BG_GetWeaponAccentSound(EquipmentMoveType_t param_1,int param_2)
+SndAliasList * __cdecl BG_GetWeaponAccentSound(EquipmentMoveType_t moveType,int isPlayerView)
 
 {
   EquipmentSoundSet *pEVar1;
   uint uVar2;
   undefined7 in_register_00000009;
   
-  uVar2 = (uint)CONCAT71(in_register_00000009,param_1);
+  uVar2 = (uint)CONCAT71(in_register_00000009,moveType);
   if (cgMedia.equipmentSoundTable == (EquipmentSoundTable *)0x0) {
     return (SndAliasList *)0x0;
   }
@@ -2387,7 +2409,7 @@ SndAliasList * __cdecl BG_GetWeaponAccentSound(EquipmentMoveType_t param_1,int p
                        "moveType doesn\'t index EQUIPMENT_MOVE_TYPE_TOTAL\n\t%i not in [0, %i)");
   }
   pEVar1 = ((cgMedia.equipmentSoundTable)->mvmtAccentSoundSets).soundSets + (int)uVar2;
-  if (param_2 != 0) {
+  if (isPlayerView != 0) {
     return pEVar1->soundPLR;
   }
   return pEVar1->soundNPC;
@@ -2415,7 +2437,8 @@ SndAliasList * __cdecl BG_GetWeaponAccentSound(EquipmentMoveType_t param_1,int p
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-SndAliasList * __cdecl BG_GetMantleSound(uint param_1,gestureAnimType_t param_2,int param_3)
+SndAliasList * __cdecl
+BG_GetMantleSound(uint clothType,gestureAnimType_t mantleGestureType,int isPlayerView)
 
 {
   SndAliasList *pSVar1;
@@ -2425,14 +2448,14 @@ SndAliasList * __cdecl BG_GetMantleSound(uint param_1,gestureAnimType_t param_2,
     pSVar1 = (SndAliasList *)0x0;
   }
   else {
-    if ((cgMedia.equipmentSoundTable)->numClothTypes <= param_1) {
+    if ((cgMedia.equipmentSoundTable)->numClothTypes <= clothType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x3f0,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( clothType ) < (unsigned)( soundTable->numClothTypes )",
                          "clothType doesn\'t index soundTable->numClothTypes\n\t%i not in [0, %i)");
     }
-    if (0x22 < param_2 - GESTUREANIMTYPE_MANTLE_FIRST) {
+    if (0x22 < mantleGestureType - GESTUREANIMTYPE_MANTLE_FIRST) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x3f1,
                          ASSERT_TYPE_ASSERT,
@@ -2441,9 +2464,9 @@ SndAliasList * __cdecl BG_GetMantleSound(uint param_1,gestureAnimType_t param_2,
                          "mantleGestureType not in [GESTUREANIMTYPE_MANTLE_FIRST, GESTUREANIMTYPE_MANTLE_LAST]\n\t%i not in [%i, %i]"
                         );
     }
-    pEVar2 = (cgMedia.equipmentSoundTable)->mvmtMantleSoundSets[param_1].soundSets +
-             (longlong)(int)param_2 + -3;
-    if (param_3 == 0) {
+    pEVar2 = (cgMedia.equipmentSoundTable)->mvmtMantleSoundSets[clothType].soundSets +
+             (longlong)(int)mantleGestureType + -3;
+    if (isPlayerView == 0) {
       pSVar1 = pEVar2->soundNPC;
     }
     else {
@@ -2475,12 +2498,12 @@ SndAliasList * __cdecl BG_GetMantleSound(uint param_1,gestureAnimType_t param_2,
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 SndAliasList * __cdecl
-BG_GetStanceTransitionSound(uint param_1,EquipmentStanceType_t param_2,int param_3)
+BG_GetStanceTransitionSound(uint clothType,EquipmentStanceType_t stanceType,int isPlayerView)
 
 {
   SndAliasList *pSVar1;
   
-  if (EQUIPMENT_STANCE_TO_STAND < param_2) {
+  if (EQUIPMENT_STANCE_TO_STAND < stanceType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x3fb,
                        ASSERT_TYPE_ASSERT,
@@ -2491,20 +2514,20 @@ BG_GetStanceTransitionSound(uint param_1,EquipmentStanceType_t param_2,int param
     pSVar1 = (SndAliasList *)0x0;
   }
   else {
-    if ((cgMedia.equipmentSoundTable)->numClothTypes <= param_1) {
+    if ((cgMedia.equipmentSoundTable)->numClothTypes <= clothType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x403,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( clothType ) < (unsigned)( soundTable->numClothTypes )",
                          "clothType doesn\'t index soundTable->numClothTypes\n\t%i not in [0, %i)");
     }
-    if (param_3 == 0) {
-      pSVar1 = (cgMedia.equipmentSoundTable)->mvmtStanceSoundSets[param_1].soundSets[(int)param_2].
-               soundNPC;
+    if (isPlayerView == 0) {
+      pSVar1 = (cgMedia.equipmentSoundTable)->mvmtStanceSoundSets[clothType].soundSets
+               [(int)stanceType].soundNPC;
     }
     else {
-      pSVar1 = (cgMedia.equipmentSoundTable)->mvmtStanceSoundSets[param_1].soundSets[(int)param_2].
-               soundPLR;
+      pSVar1 = (cgMedia.equipmentSoundTable)->mvmtStanceSoundSets[clothType].soundSets
+               [(int)stanceType].soundPLR;
     }
   }
   return pSVar1;
@@ -2534,7 +2557,8 @@ BG_GetStanceTransitionSound(uint param_1,EquipmentStanceType_t param_2,int param
 
 SndAliasList * __cdecl
 BG_GetMeleeWorldImpactSound
-          (MeleeAnimType param_1,WeaponMaterialType param_2,bool param_3,uint param_4,bool param_5)
+          (MeleeAnimType attackerAnim,WeaponMaterialType material,bool isAltMelee,uint variant,
+          bool isPlayerView)
 
 {
   SndAliasList *pSVar1;
@@ -2543,7 +2567,7 @@ BG_GetMeleeWorldImpactSound
     pSVar1 = (SndAliasList *)0x0;
   }
   else {
-    if (DLC_2 < param_1) {
+    if (DLC_2 < attackerAnim) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x410,
                          ASSERT_TYPE_ASSERT,
@@ -2552,7 +2576,7 @@ BG_GetMeleeWorldImpactSound
                          "attackerAnim doesn\'t index static_cast<int>(MeleeAnimType::COUNT)\n\t%i not in [0, %i)"
                         );
     }
-    if (OTHER < param_2) {
+    if (OTHER < material) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x411,
                          ASSERT_TYPE_ASSERT,
@@ -2561,20 +2585,20 @@ BG_GetMeleeWorldImpactSound
                          "material doesn\'t index static_cast<int>(WeaponMaterialType::COUNT)\n\t%i not in [0, %i)"
                         );
     }
-    if (3 < param_4) {
+    if (3 < variant) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x412,
                          ASSERT_TYPE_ASSERT,"(unsigned)( variant ) < (unsigned)( (4) )",
                          "variant doesn\'t index MAX_RANDOM_MELEE_ANIM_PACKAGES\n\t%i not in [0, %i)"
                         );
     }
-    if (param_5) {
-      pSVar1 = ((cgMedia.equipmentSoundTable)->meleeWorldSoundSets).soundSets[(int)param_1]
-               [(int)param_2][param_3][param_4].soundPLR;
+    if (isPlayerView) {
+      pSVar1 = ((cgMedia.equipmentSoundTable)->meleeWorldSoundSets).soundSets[(int)attackerAnim]
+               [(int)material][isAltMelee][variant].soundPLR;
     }
     else {
-      pSVar1 = ((cgMedia.equipmentSoundTable)->meleeWorldSoundSets).soundSets[(int)param_1]
-               [(int)param_2][param_3][param_4].soundNPC;
+      pSVar1 = ((cgMedia.equipmentSoundTable)->meleeWorldSoundSets).soundSets[(int)attackerAnim]
+               [(int)material][isAltMelee][variant].soundNPC;
     }
   }
   return pSVar1;
@@ -2608,7 +2632,8 @@ BG_GetMeleeWorldImpactSound
 
 SndAliasList * __cdecl
 BG_ChooseEquipmentSound
-          (uint param_1,uint param_2,EquipmentMoveType_t param_3,int param_4,uint *param_5)
+          (uint clothType,uint weaponRattleType,EquipmentMoveType_t moveType,int isPlayerView,
+          uint *holdRand)
 
 {
   EquipmentSndChance *pEVar1;
@@ -2618,18 +2643,18 @@ BG_ChooseEquipmentSound
   undefined7 in_register_00000081;
   float fVar5;
   
-  uVar4 = (uint)CONCAT71(in_register_00000081,param_3);
-  if ((param_2 != 0xf) &&
-     (fVar5 = BG_flrand(0.0,1.0,param_5), cgMedia.equipmentSoundTable != (EquipmentSoundTable *)0x0)
-     ) {
-    if ((cgMedia.equipmentSoundTable)->numClothTypes <= param_1) {
+  uVar4 = (uint)CONCAT71(in_register_00000081,moveType);
+  if ((weaponRattleType != 0xf) &&
+     (fVar5 = BG_flrand(0.0,1.0,holdRand), cgMedia.equipmentSoundTable != (EquipmentSoundTable *)0x0
+     )) {
+    if ((cgMedia.equipmentSoundTable)->numClothTypes <= clothType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x429,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( clothType ) < (unsigned)( soundTable->numClothTypes )",
                          "clothType doesn\'t index soundTable->numClothTypes\n\t%i not in [0, %i)");
     }
-    if ((cgMedia.equipmentSoundTable)->numWeaponRattleTypes <= param_2) {
+    if ((cgMedia.equipmentSoundTable)->numWeaponRattleTypes <= weaponRattleType) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x42a,
                          ASSERT_TYPE_ASSERT,
@@ -2645,13 +2670,13 @@ BG_ChooseEquipmentSound
                          "(unsigned)( moveType ) < (unsigned)( EQUIPMENT_MOVE_TYPE_TOTAL )",
                          "moveType doesn\'t index EQUIPMENT_MOVE_TYPE_TOTAL\n\t%i not in [0, %i)");
     }
-    if (param_4 == 0) {
+    if (isPlayerView == 0) {
       pEVar2 = (cgMedia.equipmentSoundTable)->chancesNPC;
     }
     else {
       pEVar2 = (cgMedia.equipmentSoundTable)->chancesPLR;
     }
-    pEVar1 = pEVar2[param_1].chances[param_2].chances;
+    pEVar1 = pEVar2[clothType].chances[weaponRattleType].chances;
     if (pEVar1[(int)uVar4].rattleChance <= fVar5) {
       if ((fVar5 < pEVar1[(int)uVar4].accentChance) &&
          (cgMedia.equipmentSoundTable != (EquipmentSoundTable *)0x0)) {
@@ -2664,14 +2689,14 @@ BG_ChooseEquipmentSound
                             );
         }
         pEVar3 = ((cgMedia.equipmentSoundTable)->mvmtAccentSoundSets).soundSets;
-        if (param_4 != 0) {
+        if (isPlayerView != 0) {
           return pEVar3[(int)uVar4].soundPLR;
         }
         return pEVar3[(int)uVar4].soundNPC;
       }
     }
     else if (cgMedia.equipmentSoundTable != (EquipmentSoundTable *)0x0) {
-      if ((cgMedia.equipmentSoundTable)->numWeaponRattleTypes <= param_2) {
+      if ((cgMedia.equipmentSoundTable)->numWeaponRattleTypes <= weaponRattleType) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x3d3
                            ,ASSERT_TYPE_ASSERT,
@@ -2681,8 +2706,9 @@ BG_ChooseEquipmentSound
                           );
       }
       if (uVar4 < 8) {
-        pEVar3 = (cgMedia.equipmentSoundTable)->mvmtRattleSoundSets[param_2].soundSets + (int)uVar4;
-        if (param_4 != 0) {
+        pEVar3 = (cgMedia.equipmentSoundTable)->mvmtRattleSoundSets[weaponRattleType].soundSets +
+                 (int)uVar4;
+        if (isPlayerView != 0) {
           return pEVar3->soundPLR;
         }
         return pEVar3->soundNPC;
@@ -2719,8 +2745,7 @@ BG_ChooseEquipmentSound
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-uchar __cdecl
-BG_ChooseWeaponRattleTypeForEquipmentSound(BgWeaponMap *param_1,playerState_s *param_2)
+uchar __cdecl BG_ChooseWeaponRattleTypeForEquipmentSound(BgWeaponMap *weaponMap,playerState_s *ps)
 
 {
   EquipmentSoundTable *pEVar1;
@@ -2734,12 +2759,12 @@ BG_ChooseWeaponRattleTypeForEquipmentSound(BgWeaponMap *param_1,playerState_s *p
   float fVar9;
   float fVar10;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x444,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x445,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -2747,14 +2772,14 @@ BG_ChooseWeaponRattleTypeForEquipmentSound(BgWeaponMap *param_1,playerState_s *p
   bVar2 = Com_GameMode_SupportsFeature(WEAPONS_MULTIPLAYER);
   pEVar1 = cgMedia.equipmentSoundTable;
   if (!bVar2) {
-    if (param_1 == (BgWeaponMap *)0x0) {
+    if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x375,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    if (param_2 != (playerState_s *)0x0) {
+    if (ps != (playerState_s *)0x0) {
       pWVar4 = BgWeaponMap::GetWeapon
-                         (param_1,(BgWeaponHandle)(param_2->weapCommon).weaponHandle.m_mapEntryId);
+                         (weaponMap,(BgWeaponHandle)(ps->weapCommon).weaponHandle.m_mapEntryId);
       if (pWVar4->weaponIdx != 0) {
         pWVar5 = BG_WeaponDef(pWVar4,false);
         if (pWVar5->sfxPackage != (WeaponSFXPackage *)0x0) {
@@ -2774,14 +2799,14 @@ BG_ChooseWeaponRattleTypeForEquipmentSound(BgWeaponMap *param_1,playerState_s *p
   }
   else {
     uVar7 = 0;
-    pBVar8 = param_2->weaponsEquipped;
+    pBVar8 = ps->weaponsEquipped;
     do {
-      if (param_1 == (BgWeaponMap *)0x0) {
+      if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x347,
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      if (param_2 == (playerState_s *)0x0) {
+      if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x348,
                            ASSERT_TYPE_ASSERT,"(ps)","%s");
@@ -2793,7 +2818,7 @@ BG_ChooseWeaponRattleTypeForEquipmentSound(BgWeaponMap *param_1,playerState_s *p
                            "equippedIndex doesn\'t index MAX_EQUIPPED_WEAPONS\n\t%i not in [0, %i)")
         ;
       }
-      pWVar4 = BgWeaponMap::GetWeapon(param_1,(BgWeaponHandle)pBVar8->m_mapEntryId);
+      pWVar4 = BgWeaponMap::GetWeapon(weaponMap,(BgWeaponHandle)pBVar8->m_mapEntryId);
       if (pWVar4->weaponIdx != 0) {
         pWVar5 = BG_WeaponDef(pWVar4,false);
         pWVar6 = pWVar5->sfxPackage;
@@ -2837,25 +2862,25 @@ BG_ChooseWeaponRattleTypeForEquipmentSound(BgWeaponMap *param_1,playerState_s *p
 
 int __cdecl
 BG_PackFootstepEventParm
-          (BgWeaponMap *param_1,playerState_s *param_2,int param_3,FootstepActionType_t param_4,
-          bool param_5)
+          (BgWeaponMap *weaponMap,playerState_s *ps,int surfType,FootstepActionType_t actionType,
+          bool isLeft)
 
 {
   byte bVar1;
   FootstepActionType_t FVar2;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x48f,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x490,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar1 = BG_ChooseWeaponRattleTypeForEquipmentSound(param_1,param_2);
-  if ('\x0f' < param_2->clothType) {
+  bVar1 = BG_ChooseWeaponRattleTypeForEquipmentSound(weaponMap,ps);
+  if ('\x0f' < ps->clothType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x494,
                        ASSERT_TYPE_ASSERT,"(ps->clothType < ( 1 << 4 ))","%s");
@@ -2865,20 +2890,20 @@ BG_PackFootstepEventParm
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x495,
                        ASSERT_TYPE_ASSERT,"(weapRattleType < ( 1 << 4 ))","%s");
   }
-  if (0x3e < param_3) {
+  if (0x3e < surfType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x496,
                        ASSERT_TYPE_ASSERT,"(surfType < ( ( 1 << 6 ) - 1 ))","%s");
   }
-  if (FOOTSTEP_ACTION_TYPE_STEP_STAIR_DOWN < param_4) {
+  if (FOOTSTEP_ACTION_TYPE_STEP_STAIR_DOWN < actionType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x497,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( actionType ) < (unsigned)( FOOTSTEP_ACTION_TYPE_COUNT )",
                        "actionType doesn\'t index FOOTSTEP_ACTION_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  FVar2 = ((((uint)param_5 << 4 | (uint)bVar1) << 4 | (int)param_2->clothType) << 6 | param_3) << 2
-          | param_4;
+  FVar2 = ((((uint)isLeft << 4 | (uint)bVar1) << 4 | (int)ps->clothType) << 6 | surfType) << 2 |
+          actionType;
   if (0x1ffff < (int)FVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4a1,
@@ -2896,24 +2921,24 @@ BG_PackFootstepEventParm
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-int __cdecl BG_PackStanceEventParm(BgWeaponMap *param_1,playerState_s *param_2,int param_3)
+int __cdecl BG_PackStanceEventParm(BgWeaponMap *weaponMap,playerState_s *ps,int surfType)
 
 {
   byte bVar1;
   uint uVar2;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4a8,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4a9,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar1 = BG_ChooseWeaponRattleTypeForEquipmentSound(param_1,param_2);
-  if ('\x0f' < param_2->clothType) {
+  bVar1 = BG_ChooseWeaponRattleTypeForEquipmentSound(weaponMap,ps);
+  if ('\x0f' < ps->clothType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4ad,
                        ASSERT_TYPE_ASSERT,"(ps->clothType < ( 1 << 4 ))","%s");
@@ -2923,12 +2948,12 @@ int __cdecl BG_PackStanceEventParm(BgWeaponMap *param_1,playerState_s *param_2,i
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4ae,
                        ASSERT_TYPE_ASSERT,"(weapRattleType < ( 1 << 4 ))","%s");
   }
-  if (0x3e < param_3) {
+  if (0x3e < surfType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4af,
                        ASSERT_TYPE_ASSERT,"(surfType < ((1 << 6) - 1))","%s");
   }
-  uVar2 = ((uint)bVar1 << 4 | (int)param_2->clothType) << 6 | param_3;
+  uVar2 = ((uint)bVar1 << 4 | (int)ps->clothType) << 6 | surfType;
   if (0x3fff < (int)uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4b6,
@@ -2947,23 +2972,23 @@ int __cdecl BG_PackStanceEventParm(BgWeaponMap *param_1,playerState_s *param_2,i
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 int __cdecl
-BG_PackSoftLandingEventParm(BgWeaponMap *param_1,playerState_s *param_2,int param_3,int param_4)
+BG_PackSoftLandingEventParm(BgWeaponMap *weaponMap,playerState_s *ps,int viewDip,int surfType)
 
 {
   byte bVar1;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4bf,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4c0,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar1 = BG_ChooseWeaponRattleTypeForEquipmentSound(param_1,param_2);
-  if ('\x0f' < param_2->clothType) {
+  bVar1 = BG_ChooseWeaponRattleTypeForEquipmentSound(weaponMap,ps);
+  if ('\x0f' < ps->clothType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4c4,
                        ASSERT_TYPE_ASSERT,"(ps->clothType < ( 1 << 4 ))","%s");
@@ -2973,17 +2998,17 @@ BG_PackSoftLandingEventParm(BgWeaponMap *param_1,playerState_s *param_2,int para
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4c5,
                        ASSERT_TYPE_ASSERT,"(weapRattleType < ( 1 << 4 ))","%s");
   }
-  if (0x1f < param_3) {
+  if (0x1f < viewDip) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4c6,
                        ASSERT_TYPE_ASSERT,"(viewDip < ( 1 << 5 ))","%s");
   }
-  if (param_4 == 0) {
+  if (surfType == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4c7,
                        ASSERT_TYPE_ASSERT,"(surfType != ( 0 << 19))","%s");
   }
-  return (((int)param_2->clothType | (uint)bVar1 << 4) << 5 | param_3) << 6 | param_4;
+  return (((int)ps->clothType | (uint)bVar1 << 4) << 5 | viewDip) << 6 | surfType;
 }
 
 
@@ -2996,24 +3021,24 @@ BG_PackSoftLandingEventParm(BgWeaponMap *param_1,playerState_s *param_2,int para
 
 int __cdecl
 BG_PackHardLandingEventParm
-          (BgWeaponMap *param_1,playerState_s *param_2,int param_3,int param_4,int param_5,
-          int param_6)
+          (BgWeaponMap *weaponMap,playerState_s *ps,int damage,int isSoftLanding,int viewDip,
+          int surfType)
 
 {
   byte bVar1;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4d3,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4d4,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar1 = BG_ChooseWeaponRattleTypeForEquipmentSound(param_1,param_2);
-  if ('\x0f' < param_2->clothType) {
+  bVar1 = BG_ChooseWeaponRattleTypeForEquipmentSound(weaponMap,ps);
+  if ('\x0f' < ps->clothType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4d9,
                        ASSERT_TYPE_ASSERT,"(ps->clothType < ( 1 << 4 ))","%s");
@@ -3023,23 +3048,23 @@ BG_PackHardLandingEventParm
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4da,
                        ASSERT_TYPE_ASSERT,"(weapRattleType < ( 1 << 4 ))","%s");
   }
-  if (0x7f < param_3) {
+  if (0x7f < damage) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4db,
                        ASSERT_TYPE_ASSERT,"(damage < ( 1 << 7 ))","%s");
   }
-  if (0x1f < param_5) {
+  if (0x1f < viewDip) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4dc,
                        ASSERT_TYPE_ASSERT,"(viewDip < ( 1 << 5 ))","%s");
   }
-  if (param_6 == 0) {
+  if (surfType == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4dd,
                        ASSERT_TYPE_ASSERT,"(surfType != ( 0 << 19))","%s");
   }
-  return ((((int)param_2->clothType | (uint)bVar1 << 4) << 8 | -(uint)(param_4 != 0) & 0x80 |
-          param_3) << 5 | param_5) << 6 | param_6;
+  return ((((int)ps->clothType | (uint)bVar1 << 4) << 8 | -(uint)(isSoftLanding != 0) & 0x80 |
+          damage) << 5 | viewDip) << 6 | surfType;
 }
 
 
@@ -3053,24 +3078,24 @@ BG_PackHardLandingEventParm
 
 uint __cdecl
 BG_PackMantleEventParm
-          (BgWeaponMap *param_1,playerState_s *param_2,int param_3,int param_4,
-          gestureAnimType_t param_5)
+          (BgWeaponMap *weaponMap,playerState_s *ps,int mantleSoundFlavorPLR,
+          int mantleSoundFlavorNPC,gestureAnimType_t mantleType)
 
 {
   byte bVar1;
   
-  if (param_1 == (BgWeaponMap *)0x0) {
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4e9,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (param_2 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4ea,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar1 = BG_ChooseWeaponRattleTypeForEquipmentSound(param_1,param_2);
-  if ('\x0f' < param_2->clothType) {
+  bVar1 = BG_ChooseWeaponRattleTypeForEquipmentSound(weaponMap,ps);
+  if ('\x0f' < ps->clothType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4ee,
                        ASSERT_TYPE_ASSERT,"(ps->clothType < ( 1 << 4 ))","%s");
@@ -3080,19 +3105,19 @@ BG_PackMantleEventParm
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4ef,
                        ASSERT_TYPE_ASSERT,"(weapRattleType < ( 1 << 4 ))","%s");
   }
-  if (0x1ff < (uint)param_3) {
+  if (0x1ff < (uint)mantleSoundFlavorPLR) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4f0,
                        ASSERT_TYPE_ASSERT,"(unsigned)( mantleSoundFlavorPLR ) < (unsigned)( 512 )",
                        "mantleSoundFlavorPLR doesn\'t index MAX_SOUNDALIASES\n\t%i not in [0, %i)");
   }
-  if (0x1ff < (uint)param_4) {
+  if (0x1ff < (uint)mantleSoundFlavorNPC) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4f1,
                        ASSERT_TYPE_ASSERT,"(unsigned)( mantleSoundFlavorNPC ) < (unsigned)( 512 )",
                        "mantleSoundFlavorNPC doesn\'t index MAX_SOUNDALIASES\n\t%i not in [0, %i)");
   }
-  if (0x22 < param_5 - GESTUREANIMTYPE_MANTLE_FIRST) {
+  if (0x22 < mantleType - GESTUREANIMTYPE_MANTLE_FIRST) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x4f2,
                        ASSERT_TYPE_ASSERT,
@@ -3101,8 +3126,8 @@ BG_PackMantleEventParm
                        "mantleType not in [GESTUREANIMTYPE_MANTLE_FIRST, GESTUREANIMTYPE_MANTLE_LAST]\n\t%i not in [%i, %i]"
                       );
   }
-  return ((((int)param_2->clothType | (uint)bVar1 << 4) << 9 | param_3) << 9 | param_4) << 6 |
-         param_5 - GESTUREANIMTYPE_MANTLE_FIRST;
+  return ((((int)ps->clothType | (uint)bVar1 << 4) << 9 | mantleSoundFlavorPLR) << 9 |
+         mantleSoundFlavorNPC) << 6 | mantleType - GESTUREANIMTYPE_MANTLE_FIRST;
 }
 
 
@@ -3112,13 +3137,15 @@ BG_PackMantleEventParm
 
 uint __cdecl
 BG_PackEquipSoundEventParam
-          (MovementLeadType_t param_1,uchar param_2,uchar param_3,EquipmentMoveType_t param_4)
+          (MovementLeadType_t leadType,uchar clothType,uchar rattleSoundType,
+          EquipmentMoveType_t moveType)
 
 {
   undefined3 in_register_00000089;
   
-  return (uint)param_2 |
-         ((param_1 << 4 | (uint)param_3) << 3 | CONCAT31(in_register_00000089,param_4)) << 4;
+  return (uint)clothType |
+         ((leadType << 4 | (uint)rattleSoundType) << 3 | CONCAT31(in_register_00000089,moveType)) <<
+         4;
 }
 
 
@@ -3126,67 +3153,68 @@ BG_PackEquipSoundEventParam
 
 void __cdecl
 BG_UnpackFootstepEventParm
-          (int param_1,uint *param_2,uint *param_3,uint *param_4,FootstepActionType_t *param_5,
-          bool *param_6)
+          (int eventParm,uint *clothType,uint *weaponRattleType,uint *surfType,
+          FootstepActionType_t *outActionType,bool *isLeft)
 
 {
-  if (param_2 == (uint *)0x0) {
+  if (clothType == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x513,
                        ASSERT_TYPE_ASSERT,"(clothType)","%s");
   }
-  if (param_3 == (uint *)0x0) {
+  if (weaponRattleType == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x514,
                        ASSERT_TYPE_ASSERT,"(weaponRattleType)","%s");
   }
-  if (param_4 == (uint *)0x0) {
+  if (surfType == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x515,
                        ASSERT_TYPE_ASSERT,"(surfType)","%s");
   }
-  if (param_5 == (FootstepActionType_t *)0x0) {
+  if (outActionType == (FootstepActionType_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x516,
                        ASSERT_TYPE_ASSERT,"(outActionType)","%s");
   }
-  if (param_6 == (bool *)0x0) {
+  if (isLeft == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x517,
                        ASSERT_TYPE_ASSERT,"(isLeft)","%s");
   }
-  *param_5 = param_1 & FOOTSTEP_ACTION_TYPE_STEP_STAIR_DOWN;
-  *param_4 = param_1 >> 2 & 0x3f;
-  *param_2 = param_1 >> 8 & 0xf;
-  *param_3 = param_1 >> 0xc & 0xf;
-  *param_6 = (bool)((byte)((uint)param_1 >> 0x10) & 1);
+  *outActionType = eventParm & FOOTSTEP_ACTION_TYPE_STEP_STAIR_DOWN;
+  *surfType = eventParm >> 2 & 0x3f;
+  *clothType = eventParm >> 8 & 0xf;
+  *weaponRattleType = eventParm >> 0xc & 0xf;
+  *isLeft = (bool)((byte)((uint)eventParm >> 0x10) & 1);
   return;
 }
 
 
 // 140FB1060  BG_UnpackStanceEventParm  (bgame/bg_equipment_snd.cpp:1324)
 
-void __cdecl BG_UnpackStanceEventParm(int param_1,uint *param_2,uint *param_3,uint *param_4)
+void __cdecl
+BG_UnpackStanceEventParm(int eventParm,uint *clothType,uint *weaponRattleType,uint *surfType)
 
 {
-  if (param_2 == (uint *)0x0) {
+  if (clothType == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x52d,
                        ASSERT_TYPE_ASSERT,"(clothType)","%s");
   }
-  if (param_3 == (uint *)0x0) {
+  if (weaponRattleType == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x52e,
                        ASSERT_TYPE_ASSERT,"(weaponRattleType)","%s");
   }
-  if (param_4 == (uint *)0x0) {
+  if (surfType == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x52f,
                        ASSERT_TYPE_ASSERT,"(surfType)","%s");
   }
-  *param_4 = param_1 & 0x3f;
-  *param_2 = param_1 >> 6 & 0xf;
-  *param_3 = param_1 >> 10 & 0xf;
+  *surfType = eventParm & 0x3f;
+  *clothType = eventParm >> 6 & 0xf;
+  *weaponRattleType = eventParm >> 10 & 0xf;
   return;
 }
 
@@ -3194,13 +3222,14 @@ void __cdecl BG_UnpackStanceEventParm(int param_1,uint *param_2,uint *param_3,ui
 // 140FB1020  BG_UnpackSoftLandingEventParm  (bgame/bg_equipment_snd.cpp:1341)
 
 void __cdecl
-BG_UnpackSoftLandingEventParm(int param_1,uint *param_2,uint *param_3,uint *param_4,uint *param_5)
+BG_UnpackSoftLandingEventParm
+          (int eventParm,uint *viewDip,uint *clothType,uint *weaponRattleType,uint *surfType)
 
 {
-  *param_5 = param_1 & 0x3f;
-  *param_2 = param_1 >> 6 & 0x1f;
-  *param_3 = param_1 >> 0xb & 0xf;
-  *param_4 = param_1 >> 0xf & 0xf;
+  *surfType = eventParm & 0x3f;
+  *viewDip = eventParm >> 6 & 0x1f;
+  *clothType = eventParm >> 0xb & 0xf;
+  *weaponRattleType = eventParm >> 0xf & 0xf;
   return;
 }
 
@@ -3209,16 +3238,16 @@ BG_UnpackSoftLandingEventParm(int param_1,uint *param_2,uint *param_3,uint *para
 
 void __cdecl
 BG_UnpackHardLandingEventParm
-          (int param_1,uint *param_2,int *param_3,uint *param_4,uint *param_5,uint *param_6,
-          uint *param_7)
+          (int eventParm,uint *damage,int *isSoftLanding,uint *clothType,uint *weaponRattleType,
+          uint *viewDip,uint *surfType)
 
 {
-  *param_7 = param_1 & 0x3f;
-  *param_6 = param_1 >> 6 & 0x1f;
-  *param_2 = param_1 >> 0xb & 0x7f;
-  *param_3 = param_1 >> 0x12 & 1;
-  *param_4 = param_1 >> 0x13 & 0xf;
-  *param_5 = param_1 >> 0x17 & 0xf;
+  *surfType = eventParm & 0x3f;
+  *viewDip = eventParm >> 6 & 0x1f;
+  *damage = eventParm >> 0xb & 0x7f;
+  *isSoftLanding = eventParm >> 0x12 & 1;
+  *clothType = eventParm >> 0x13 & 0xf;
+  *weaponRattleType = eventParm >> 0x17 & 0xf;
   return;
 }
 
@@ -3229,15 +3258,15 @@ BG_UnpackHardLandingEventParm
 
 void __cdecl
 BG_UnpackMantleEventParm
-          (uint param_1,uint *param_2,uint *param_3,uint *param_4,uint *param_5,
-          gestureAnimType_t *param_6)
+          (uint eventParm,uint *clothType,uint *weaponRattleType,uint *mantleSoundFlavorPLR,
+          uint *mantleSoundFlavorNPC,gestureAnimType_t *mantleType)
 
 {
-  *param_6 = (param_1 & 0x3f) + GESTUREANIMTYPE_MANTLE_FIRST;
-  *param_5 = param_1 >> 6 & 0x1ff;
-  *param_4 = param_1 >> 0xf & 0x1ff;
-  *param_2 = param_1 >> 0x18 & 0xf;
-  *param_3 = param_1 >> 0x1c;
+  *mantleType = (eventParm & 0x3f) + GESTUREANIMTYPE_MANTLE_FIRST;
+  *mantleSoundFlavorNPC = eventParm >> 6 & 0x1ff;
+  *mantleSoundFlavorPLR = eventParm >> 0xf & 0x1ff;
+  *clothType = eventParm >> 0x18 & 0xf;
+  *weaponRattleType = eventParm >> 0x1c;
   return;
 }
 
@@ -3246,20 +3275,20 @@ BG_UnpackMantleEventParm
 
 int __cdecl
 BG_PackMeleeCharacterImpactParam
-          (int param_1,MeleeAnimType param_2,WeaponMaterialType param_3,bool param_4,int param_5,
-          MeleeResult param_6,float param_7)
+          (int clothType,MeleeAnimType attackerAnim,WeaponMaterialType material,bool isAltMelee,
+          int variant,MeleeResult result,float impactHeight)
 
 {
   uint uVar1;
-  float fVar2;
+  float value;
   
-  if (0xf < (uint)param_1) {
+  if (0xf < (uint)clothType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x55d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clothType ) < (unsigned)( ( 1 << 4 ) )",
                        "clothType doesn\'t index MAX_CLOTH_TYPE\n\t%i not in [0, %i)");
   }
-  if (DLC_2 < param_2) {
+  if (DLC_2 < attackerAnim) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x55e,
                        ASSERT_TYPE_ASSERT,
@@ -3268,7 +3297,7 @@ BG_PackMeleeCharacterImpactParam
                        "attackerAnim doesn\'t index static_cast<int>( MeleeAnimType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  if (OTHER < param_3) {
+  if (OTHER < material) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x55f,
                        ASSERT_TYPE_ASSERT,
@@ -3277,14 +3306,14 @@ BG_PackMeleeCharacterImpactParam
                        "material doesn\'t index static_cast<int>( WeaponMaterialType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  if (3 < (uint)param_5) {
+  if (3 < (uint)variant) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x560,
                        ASSERT_TYPE_ASSERT,"(unsigned)( variant ) < (unsigned)( (4) )",
                        "variant doesn\'t index MAX_RANDOM_MELEE_ANIM_PACKAGES\n\t%i not in [0, %i)")
     ;
   }
-  if (FATAL < param_6) {
+  if (FATAL < result) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x561,
                        ASSERT_TYPE_ASSERT,
@@ -3293,10 +3322,10 @@ BG_PackMeleeCharacterImpactParam
                        "result doesn\'t index static_cast<int>( MeleeResult::NUM_RESULT )\n\t%i not in [0, %i)"
                       );
   }
-  fVar2 = I_fclamp(param_7,0.0,60.0);
-  uVar1 = MSG_PackUnsignedFloat(fVar2,60.0,4);
-  uVar1 = uVar1 | (((((param_1 * 8 | param_2) << 2 | param_3) * 2 | (uint)param_4) << 2 | param_5)
-                   << 2 | param_6) << 4;
+  value = I_fclamp(impactHeight,0.0,60.0);
+  uVar1 = MSG_PackUnsignedFloat(value,60.0,4);
+  uVar1 = uVar1 | (((((clothType * 8 | attackerAnim) << 2 | material) * 2 | (uint)isAltMelee) << 2 |
+                   variant) << 2 | result) << 4;
   if (0x3ffff < (int)uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x570,
@@ -3312,28 +3341,29 @@ BG_PackMeleeCharacterImpactParam
 
 void __cdecl
 BG_UnpackMeleeCharacterImpactParam
-          (int param_1,int *param_2,MeleeAnimType *param_3,WeaponMaterialType *param_4,bool *param_5
-          ,int *param_6,MeleeResult *param_7,float *param_8)
+          (int param,int *outClothType,MeleeAnimType *outAttackerAnim,
+          WeaponMaterialType *outMaterial,bool *outIsAltMelee,int *outVariant,MeleeResult *outResult
+          ,float *outImpactHeight)
 
 {
   float fVar1;
   
-  if (0x3ffff < param_1) {
+  if (0x3ffff < param) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x577,
                        ASSERT_TYPE_ASSERT,
                        "( param ) <= ( ((0x1 << (4 + (3) + (2) + 1 + (2) + (2) + (4))) - 1) )",
                        "%s <= %s\n\t%i, %i");
   }
-  fVar1 = MSG_UnpackUnsignedFloat(param_1 & 0xf,60.0,4);
-  *param_8 = fVar1;
-  *param_7 = param_1 >> 4 & NUM_RESULT;
-  *param_6 = param_1 >> 6 & 3;
-  *param_5 = (bool)((byte)((uint)param_1 >> 8) & 1);
-  *param_4 = param_1 >> 9 & COUNT;
-  *param_3 = param_1 >> 0xb & DLC_2;
-  *param_2 = param_1 >> 0xe & 0xf;
-  if (DLC_2 < *param_3) {
+  fVar1 = MSG_UnpackUnsignedFloat(param & 0xf,60.0,4);
+  *outImpactHeight = fVar1;
+  *outResult = param >> 4 & NUM_RESULT;
+  *outVariant = param >> 6 & 3;
+  *outIsAltMelee = (bool)((byte)((uint)param >> 8) & 1);
+  *outMaterial = param >> 9 & COUNT;
+  *outAttackerAnim = param >> 0xb & DLC_2;
+  *outClothType = param >> 0xe & 0xf;
+  if (DLC_2 < *outAttackerAnim) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x590,
                        ASSERT_TYPE_ASSERT,
@@ -3342,7 +3372,7 @@ BG_UnpackMeleeCharacterImpactParam
                        "*outAttackerAnim doesn\'t index static_cast<int>(MeleeAnimType::COUNT)\n\t%i not in [0, %i)"
                       );
   }
-  if (OTHER < *param_4) {
+  if (OTHER < *outMaterial) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x591,
                        ASSERT_TYPE_ASSERT,
@@ -3351,14 +3381,14 @@ BG_UnpackMeleeCharacterImpactParam
                        "*outMaterial doesn\'t index static_cast<int>(WeaponMaterialType::COUNT)\n\t%i not in [0, %i)"
                       );
   }
-  if (3 < (uint)*param_6) {
+  if (3 < (uint)*outVariant) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x592,
                        ASSERT_TYPE_ASSERT,"(unsigned)( *outVariant ) < (unsigned)( (4) )",
                        "*outVariant doesn\'t index MAX_RANDOM_MELEE_ANIM_PACKAGES\n\t%i not in [0, %i)"
                       );
   }
-  if (FATAL < *param_7) {
+  if (FATAL < *outResult) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x593,
                        ASSERT_TYPE_ASSERT,
@@ -3374,12 +3404,13 @@ BG_UnpackMeleeCharacterImpactParam
 // 140FB0170  BG_PackMeleeParam  (bgame/bg_equipment_snd.cpp:1432)
 
 int __cdecl
-BG_PackMeleeParam(MeleeAnimType param_1,WeaponMaterialType param_2,bool param_3,int param_4)
+BG_PackMeleeParam(MeleeAnimType attackerAnim,WeaponMaterialType material,bool isAltMelee,int variant
+                 )
 
 {
   uint uVar1;
   
-  if (DLC_2 < param_1) {
+  if (DLC_2 < attackerAnim) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x599,
                        ASSERT_TYPE_ASSERT,
@@ -3388,7 +3419,7 @@ BG_PackMeleeParam(MeleeAnimType param_1,WeaponMaterialType param_2,bool param_3,
                        "attackerAnim doesn\'t index static_cast<int>(MeleeAnimType::COUNT)\n\t%i not in [0, %i)"
                       );
   }
-  if (OTHER < param_2) {
+  if (OTHER < material) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x59a,
                        ASSERT_TYPE_ASSERT,
@@ -3397,14 +3428,14 @@ BG_PackMeleeParam(MeleeAnimType param_1,WeaponMaterialType param_2,bool param_3,
                        "material doesn\'t index static_cast<int>(WeaponMaterialType::COUNT)\n\t%i not in [0, %i)"
                       );
   }
-  if (3 < (uint)param_4) {
+  if (3 < (uint)variant) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x59b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( variant ) < (unsigned)( (4) )",
                        "variant doesn\'t index MAX_RANDOM_MELEE_ANIM_PACKAGES\n\t%i not in [0, %i)")
     ;
   }
-  uVar1 = ((param_1 * 4 | param_2) * 2 | (uint)param_3) << 2 | param_4;
+  uVar1 = ((attackerAnim * 4 | material) * 2 | (uint)isAltMelee) << 2 | variant;
   if (0xff < (int)uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x5a4,
@@ -3418,21 +3449,21 @@ BG_PackMeleeParam(MeleeAnimType param_1,WeaponMaterialType param_2,bool param_3,
 // 140FB0E90  BG_UnpackMeleeParam  (bgame/bg_equipment_snd.cpp:1450)
 
 void __cdecl
-BG_UnpackMeleeParam(int param_1,MeleeAnimType *param_2,WeaponMaterialType *param_3,bool *param_4,
-                   int *param_5)
+BG_UnpackMeleeParam(int param,MeleeAnimType *outAttackerAnim,WeaponMaterialType *outMaterial,
+                   bool *outIsAltMelee,int *outVariant)
 
 {
-  if (0xff < param_1) {
+  if (0xff < param) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x5ab,
                        ASSERT_TYPE_ASSERT,"( param ) <= ( ((0x1 << ((3) + (2) + 1 + (2))) - 1) )",
                        "%s <= %s\n\t%i, %i");
   }
-  *param_5 = param_1 & 3;
-  *param_4 = (bool)((byte)(param_1 >> 2) & 1);
-  *param_3 = param_1 >> 3 & COUNT;
-  *param_2 = param_1 >> 5 & DLC_2;
-  if (OTHER < *param_3) {
+  *outVariant = param & 3;
+  *outIsAltMelee = (bool)((byte)(param >> 2) & 1);
+  *outMaterial = param >> 3 & COUNT;
+  *outAttackerAnim = param >> 5 & DLC_2;
+  if (OTHER < *outMaterial) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x5ba,
                        ASSERT_TYPE_ASSERT,
@@ -3441,7 +3472,7 @@ BG_UnpackMeleeParam(int param_1,MeleeAnimType *param_2,WeaponMaterialType *param
                        "*outMaterial doesn\'t index static_cast<int>(WeaponMaterialType::COUNT)\n\t%i not in [0, %i)"
                       );
   }
-  if (3 < (uint)*param_5) {
+  if (3 < (uint)*outVariant) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x5bb,
                        ASSERT_TYPE_ASSERT,"(unsigned)( *outVariant ) < (unsigned)( (4) )",
@@ -3455,12 +3486,13 @@ BG_UnpackMeleeParam(int param_1,MeleeAnimType *param_2,WeaponMaterialType *param
 // 140FAFCE0  BG_PackMeleeAttackAnimParam  (bgame/bg_equipment_snd.cpp:1472)
 
 int __cdecl
-BG_PackMeleeAttackAnimParam(MeleeAnimType param_1,MeleeResult param_2,bool param_3,int param_4)
+BG_PackMeleeAttackAnimParam
+          (MeleeAnimType animType,MeleeResult meleeResult,bool isAltMelee,int variant)
 
 {
   uint uVar1;
   
-  if (DLC_2 < param_1) {
+  if (DLC_2 < animType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x5c1,
                        ASSERT_TYPE_ASSERT,
@@ -3469,7 +3501,7 @@ BG_PackMeleeAttackAnimParam(MeleeAnimType param_1,MeleeResult param_2,bool param
                        "animType doesn\'t index static_cast<int>( MeleeAnimType::COUNT )\n\t%i not in [0, %i)"
                       );
   }
-  if (FATAL < param_2) {
+  if (FATAL < meleeResult) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x5c2,
                        ASSERT_TYPE_ASSERT,
@@ -3478,14 +3510,14 @@ BG_PackMeleeAttackAnimParam(MeleeAnimType param_1,MeleeResult param_2,bool param
                        "meleeResult doesn\'t index static_cast<int>( MeleeResult::NUM_RESULT )\n\t%i not in [0, %i)"
                       );
   }
-  if (3 < (uint)param_4) {
+  if (3 < (uint)variant) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x5c3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( variant ) < (unsigned)( (4) )",
                        "variant doesn\'t index MAX_RANDOM_MELEE_ANIM_PACKAGES\n\t%i not in [0, %i)")
     ;
   }
-  uVar1 = ((param_1 * 4 | param_2) * 2 | (uint)param_3) << 2 | param_4;
+  uVar1 = ((animType * 4 | meleeResult) * 2 | (uint)isAltMelee) << 2 | variant;
   if (0xff < (int)uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x5cc,
@@ -3500,20 +3532,21 @@ BG_PackMeleeAttackAnimParam(MeleeAnimType param_1,MeleeResult param_2,bool param
 
 void __cdecl
 BG_UnpackMeleeAttackAnimParam
-          (int param_1,MeleeAnimType *param_2,MeleeResult *param_3,bool *param_4,int *param_5)
+          (int param,MeleeAnimType *outAnimType,MeleeResult *outResult,bool *outIsAltMelee,
+          int *outVariant)
 
 {
-  if (0xff < param_1) {
+  if (0xff < param) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x5d3,
                        ASSERT_TYPE_ASSERT,"( param ) <= ( ((0x1 << ((3) + (2) + 1 + (2))) - 1) )",
                        "%s <= %s\n\t%i, %i");
   }
-  *param_5 = param_1 & 3;
-  *param_4 = (bool)((byte)(param_1 >> 2) & 1);
-  *param_3 = param_1 >> 3 & NUM_RESULT;
-  *param_2 = param_1 >> 5 & DLC_2;
-  if (FATAL < *param_3) {
+  *outVariant = param & 3;
+  *outIsAltMelee = (bool)((byte)(param >> 2) & 1);
+  *outResult = param >> 3 & NUM_RESULT;
+  *outAnimType = param >> 5 & DLC_2;
+  if (FATAL < *outResult) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x5e2,
                        ASSERT_TYPE_ASSERT,
@@ -3522,7 +3555,7 @@ BG_UnpackMeleeAttackAnimParam
                        "*outResult doesn\'t index static_cast<int>(MeleeResult::NUM_RESULT)\n\t%i not in [0, %i)"
                       );
   }
-  if (3 < (uint)*param_5) {
+  if (3 < (uint)*outVariant) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_equipment_snd.cpp",0x5e3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( *outVariant ) < (unsigned)( (4) )",

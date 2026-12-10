@@ -25,7 +25,7 @@ void __cdecl hclLandscapeCollisionViewer::registerViewer(void)
 
 hkProcess * __cdecl
 hclLandscapeCollisionViewer::createLandscapeTriangleViewer
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -40,7 +40,7 @@ hclLandscapeCollisionViewer::createLandscapeTriangleViewer
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x70);
   phVar3 = (hclLandscapeCollisionViewer *)0x0;
   if (phVar2 != (hclLandscapeCollisionViewer *)0x0) {
-    phVar3 = hclLandscapeCollisionViewer(phVar2,param_1,TRIANGLE);
+    phVar3 = hclLandscapeCollisionViewer(phVar2,contexts,TRIANGLE);
   }
   phVar2 = (hclLandscapeCollisionViewer *)&phVar3->_padding_;
   if (phVar3 == (hclLandscapeCollisionViewer *)0x0) {
@@ -56,7 +56,7 @@ hclLandscapeCollisionViewer::createLandscapeTriangleViewer
 
 hkProcess * __cdecl
 hclLandscapeCollisionViewer::createLandscapeStaticConvexViewer
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -71,7 +71,7 @@ hclLandscapeCollisionViewer::createLandscapeStaticConvexViewer
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x70);
   phVar3 = (hclLandscapeCollisionViewer *)0x0;
   if (phVar2 != (hclLandscapeCollisionViewer *)0x0) {
-    phVar3 = hclLandscapeCollisionViewer(phVar2,param_1,STATIC_CONVEX);
+    phVar3 = hclLandscapeCollisionViewer(phVar2,contexts,STATIC_CONVEX);
   }
   phVar2 = (hclLandscapeCollisionViewer *)&phVar3->_padding_;
   if (phVar3 == (hclLandscapeCollisionViewer *)0x0) {
@@ -86,11 +86,11 @@ hclLandscapeCollisionViewer::createLandscapeStaticConvexViewer
 hclLandscapeCollisionViewer * __thiscall
 hclLandscapeCollisionViewer::hclLandscapeCollisionViewer
           (hclLandscapeCollisionViewer *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,SubType param_2)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,SubType type)
 
 {
-  hclViewer::hclViewer((hclViewer *)this,param_1);
-  this->m_type = param_2;
+  hclViewer::hclViewer((hclViewer *)this,contexts);
+  this->m_type = type;
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
   return this;
@@ -123,18 +123,18 @@ int __thiscall hclLandscapeCollisionViewer::getProcessTag(hclLandscapeCollisionV
 // 142D52180  worldAddedCallback  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/simcloth/landscapecollision/hcllandscapecollisionviewer.cpp:62)
 
 void __thiscall
-hclLandscapeCollisionViewer::worldAddedCallback(hclLandscapeCollisionViewer *this,hclWorld *param_1)
+hclLandscapeCollisionViewer::worldAddedCallback(hclLandscapeCollisionViewer *this,hclWorld *world)
 
 {
   code *local_18;
   ulonglong uStack_10;
   
-  if (param_1 != (hclWorld *)0x0) {
+  if (world != (hclWorld *)0x0) {
     uStack_10 = uStack_10 & 0xffffffff00000000;
     local_18 = onPostStep;
     hkSignal2<hclWorld_*,float>::
     subscribe<hclLandscapeCollisionViewer,void_(__cdecl_hclLandscapeCollisionViewer::*)(hclWorld_*,float)>
-              ((hkSignal2<hclWorld_*,float> *)&(param_1->m_signals).m_postStep,this,
+              ((hkSignal2<hclWorld_*,float> *)&(world->m_signals).m_postStep,this,
                (pmf_3789e9af *)&local_18,"hclLandscapeCollisionViewer");
   }
   return;
@@ -147,7 +147,7 @@ void __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclLandscapeCollisionViewer,void_(__cdecl_hclLandscapeCollisionViewer::*)(hclWorld_*,float)>
 ::call(MemberSlot<hclLandscapeCollisionViewer,void_(__cdecl_hclLandscapeCollisionViewer::*)(hclWorld_*,float)>
-       *this,hclWorld *param_1,float param_2)
+       *this,hclWorld *p0,float p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d51a5b. Too many branches */
@@ -163,20 +163,20 @@ uint __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclLandscapeCollisionViewer,void_(__cdecl_hclLandscapeCollisionViewer::*)(hclWorld_*,float)>
 ::matchMethod(MemberSlot<hclLandscapeCollisionViewer,void_(__cdecl_hclLandscapeCollisionViewer::*)(hclWorld_*,float)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -186,12 +186,11 @@ MemberSlot<hclLandscapeCollisionViewer,void_(__cdecl_hclLandscapeCollisionViewer
 // 142D521E0  worldRemovedCallback  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/simcloth/landscapecollision/hcllandscapecollisionviewer.cpp:73)
 
 void __thiscall
-hclLandscapeCollisionViewer::worldRemovedCallback
-          (hclLandscapeCollisionViewer *this,hclWorld *param_1)
+hclLandscapeCollisionViewer::worldRemovedCallback(hclLandscapeCollisionViewer *this,hclWorld *world)
 
 {
-  if (param_1 != (hclWorld *)0x0) {
-    hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_postStep,this);
+  if (world != (hclWorld *)0x0) {
+    hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_postStep,this);
     return;
   }
   return;
@@ -204,7 +203,7 @@ void __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclLandscapeCollisionViewer,void_(__cdecl_hclLandscapeCollisionViewer::*)(hclWorld_*,float)>
 ::subscribe(MemberSlot<hclLandscapeCollisionViewer,void_(__cdecl_hclLandscapeCollisionViewer::*)(hclWorld_*,float)>
-            *this,hkSignal2<hclWorld_*,float> *param_1)
+            *this,hkSignal2<hclWorld_*,float> *signal)
 
 {
   pmf_3789e9af local_18;
@@ -212,7 +211,7 @@ MemberSlot<hclLandscapeCollisionViewer,void_(__cdecl_hclLandscapeCollisionViewer
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclLandscapeCollisionViewer,void_(__cdecl_hclLandscapeCollisionViewer::*)(hclWorld_*,float)>
-            (param_1,(hclLandscapeCollisionViewer *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclLandscapeCollisionViewer *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -223,11 +222,11 @@ void __thiscall
 hkSignal2<hclWorld_*,float>::
 MemberSlot<hclLandscapeCollisionViewer,void_(__cdecl_hclLandscapeCollisionViewer::*)(hclWorld_*,float)>
 ::getMethod(MemberSlot<hclLandscapeCollisionViewer,void_(__cdecl_hclLandscapeCollisionViewer::*)(hclWorld_*,float)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -236,26 +235,26 @@ MemberSlot<hclLandscapeCollisionViewer,void_(__cdecl_hclLandscapeCollisionViewer
 
 void __thiscall
 hclLandscapeCollisionViewer::onPostStep
-          (hclLandscapeCollisionViewer *this,hclWorld *param_1,float param_2)
+          (hclLandscapeCollisionViewer *this,hclWorld *world,float timestep)
 
 {
-  hclSimClothInstance *phVar1;
-  longlong lVar2;
-  byte bVar3;
-  ushort uVar4;
-  undefined4 uVar5;
-  ulong64 uVar6;
-  longlong lVar7;
-  hkPackInt<14> hVar8;
+  hclSimClothInstance *simCloth;
+  longlong lVar1;
+  byte bVar2;
+  ushort uVar3;
+  undefined4 uVar4;
+  ulong64 uVar5;
+  longlong lVar6;
+  hkPackInt<14> hVar7;
+  longlong lVar8;
   longlong lVar9;
-  longlong lVar10;
-  hkPackInt<14> hVar11;
-  longlong *plVar12;
-  longlong lVar13;
+  hkPackInt<14> hVar10;
+  longlong *plVar11;
+  longlong lVar12;
   longlong local_res8;
   ushort local_res20 [4];
   longlong in_stack_ffffffffffffff58;
-  undefined4 uVar14;
+  undefined4 uVar13;
   hkPackInt<14> local_88;
   hkPackInt<14> local_80;
   int *local_78;
@@ -269,119 +268,120 @@ hclLandscapeCollisionViewer::onPostStep
   longlong *local_48;
   
   if (this->_padding_ != 0) {
-    local_70 = *(longlong **)&param_1->m_clothInstances;
-    plVar12 = local_70 + *(int *)&(param_1->m_clothInstances).field_0x8;
-    hVar8 = local_88;
-    hVar11 = local_80;
-    local_48 = plVar12;
-    if (local_70 != plVar12) {
+    local_70 = *(longlong **)&world->m_clothInstances;
+    plVar11 = local_70 + *(int *)&(world->m_clothInstances).field_0x8;
+    hVar7 = local_88;
+    hVar10 = local_80;
+    local_48 = plVar11;
+    if (local_70 != plVar11) {
       do {
         local_50 = *local_70;
         if ((*(int *)(local_50 + 0x48) != 0) && (*(char *)(local_50 + 0x138) != '\0')) {
-          lVar9 = *(longlong *)
+          lVar8 = *(longlong *)
                    (*(longlong *)(*(longlong *)(local_50 + 0x18) + 0x60) +
                    (longlong)*(int *)(local_50 + 0x134) * 8);
-          local_78 = *(int **)(lVar9 + 0x50);
-          local_58 = local_78 + *(int *)(lVar9 + 0x58);
+          local_78 = *(int **)(lVar8 + 0x50);
+          local_58 = local_78 + *(int *)(lVar8 + 0x58);
           if (local_78 != local_58) {
             do {
-              phVar1 = *(hclSimClothInstance **)
-                        (*(longlong *)(local_50 + 0x40) + (longlong)*local_78 * 8);
-              uVar4 = hclViewer::getSimClothId((hclViewer *)this,phVar1);
-              lVar9 = local_res8;
+              simCloth = *(hclSimClothInstance **)
+                          (*(longlong *)(local_50 + 0x40) + (longlong)*local_78 * 8);
+              uVar3 = hclViewer::getSimClothId((hclViewer *)this,simCloth);
+              lVar8 = local_res8;
               if (this->m_type == TRIANGLE) {
-                if ((phVar1->m_landscapeTriangles != (hclCollisionTriangles *)0x0) &&
-                   (*(int *)&(phVar1->m_landscapeTriangles->m_triangles).field_0x8 != 0)) {
+                if ((simCloth->m_landscapeTriangles != (hclCollisionTriangles *)0x0) &&
+                   (*(int *)&(simCloth->m_landscapeTriangles->m_triangles).field_0x8 != 0)) {
                   local_res8 = (ulonglong)local_res8._1_7_ << 8;
                   local_res20[0] = 0;
-                  hVar11 = (hkPackInt<14>)
-                           ((ulonglong)hVar11 ^ (ulonglong)(((uint)uVar4 ^ hVar11.m_value) & 0x3fff)
+                  hVar10 = (hkPackInt<14>)
+                           ((ulonglong)hVar10 ^ (ulonglong)(((uint)uVar3 ^ hVar10.m_value) & 0x3fff)
                            );
-                  local_80 = hVar11;
-                  bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
+                  local_80 = hVar10;
+                  bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
                                     (*(hkServerObjectSerializer **)(this->_padding_ + 0x38),
                                      (Type *)&hclVDBLandscapeShape::typeData);
-                  uVar6 = hkPack::
+                  uVar5 = hkPack::
                           Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
                                     (&local_80,(uchar *)&local_res8,local_res20);
-                  lVar7 = ((ulonglong)bVar3 << 0x26) + uVar6;
-                  lVar10 = *(longlong *)&phVar1->m_landscapeTriangles->m_triangles;
-                  lVar13 = (longlong)*(int *)&(phVar1->m_landscapeTriangles->m_triangles).field_0x8
-                           * 0x30 + lVar10;
-                  lVar9 = local_res8;
-                  if (lVar10 != lVar13) {
-                    lVar9 = lVar10 + 0x20;
+                  lVar6 = ((ulonglong)bVar2 << 0x26) + uVar5;
+                  lVar9 = *(longlong *)&simCloth->m_landscapeTriangles->m_triangles;
+                  lVar12 = (longlong)
+                           *(int *)&(simCloth->m_landscapeTriangles->m_triangles).field_0x8 * 0x30 +
+                           lVar9;
+                  lVar8 = local_res8;
+                  if (lVar9 != lVar12) {
+                    lVar8 = lVar9 + 0x20;
                     do {
-                      lVar2 = this->_padding_;
-                      plVar12 = (longlong *)this->_padding_;
-                      local_res8 = lVar9;
-                      uVar5 = (**(code **)(this->_padding_ + 0x10))(&this->_padding_);
-                      in_stack_ffffffffffffff58 = lVar9 + -0x10;
-                      (**(code **)(*plVar12 + 0xb0))
-                                (plVar12,local_64,lVar7,lVar10,in_stack_ffffffffffffff58,
-                                 *(undefined4 *)(lVar2 + 0x90),uVar5);
-                      lVar9 = this->_padding_;
-                      plVar12 = (longlong *)this->_padding_;
-                      uVar5 = (**(code **)(this->_padding_ + 0x10))(&this->_padding_);
-                      (**(code **)(*plVar12 + 0xb0))
-                                (plVar12,local_60,lVar7,lVar10,local_res8,
-                                 *(undefined4 *)(lVar9 + 0x90),uVar5);
-                      lVar2 = this->_padding_;
-                      plVar12 = (longlong *)this->_padding_;
-                      uVar5 = (**(code **)(this->_padding_ + 0x10))(&this->_padding_);
-                      lVar9 = local_res8;
-                      (**(code **)(*plVar12 + 0xb0))
-                                (plVar12,local_5c,lVar7,local_res8,in_stack_ffffffffffffff58,
-                                 *(undefined4 *)(lVar2 + 0x90),uVar5);
+                      lVar1 = this->_padding_;
+                      plVar11 = (longlong *)this->_padding_;
+                      local_res8 = lVar8;
+                      uVar4 = (**(code **)(this->_padding_ + 0x10))(&this->_padding_);
+                      in_stack_ffffffffffffff58 = lVar8 + -0x10;
+                      (**(code **)(*plVar11 + 0xb0))
+                                (plVar11,local_64,lVar6,lVar9,in_stack_ffffffffffffff58,
+                                 *(undefined4 *)(lVar1 + 0x90),uVar4);
+                      lVar8 = this->_padding_;
+                      plVar11 = (longlong *)this->_padding_;
+                      uVar4 = (**(code **)(this->_padding_ + 0x10))(&this->_padding_);
+                      (**(code **)(*plVar11 + 0xb0))
+                                (plVar11,local_60,lVar6,lVar9,local_res8,
+                                 *(undefined4 *)(lVar8 + 0x90),uVar4);
+                      lVar1 = this->_padding_;
+                      plVar11 = (longlong *)this->_padding_;
+                      uVar4 = (**(code **)(this->_padding_ + 0x10))(&this->_padding_);
+                      lVar8 = local_res8;
+                      (**(code **)(*plVar11 + 0xb0))
+                                (plVar11,local_5c,lVar6,local_res8,in_stack_ffffffffffffff58,
+                                 *(undefined4 *)(lVar1 + 0x90),uVar4);
+                      lVar8 = lVar8 + 0x30;
+                      lVar6 = lVar6 + 1;
                       lVar9 = lVar9 + 0x30;
-                      lVar7 = lVar7 + 1;
-                      lVar10 = lVar10 + 0x30;
-                      hVar8 = local_88;
-                      hVar11 = local_80;
-                    } while (lVar10 != lVar13);
+                      hVar7 = local_88;
+                      hVar10 = local_80;
+                    } while (lVar9 != lVar12);
                   }
                 }
               }
               else if (((this->m_type == STATIC_CONVEX) &&
-                       (phVar1->m_landscapeConvexes != (hclCollisionConvexes *)0x0)) &&
-                      (*(int *)&(phVar1->m_landscapeConvexes->m_convexes).field_0x8 != 0)) {
+                       (simCloth->m_landscapeConvexes != (hclCollisionConvexes *)0x0)) &&
+                      (*(int *)&(simCloth->m_landscapeConvexes->m_convexes).field_0x8 != 0)) {
                 local_res8 = CONCAT71(local_res8._1_7_,1);
                 local_res20[0] = 0;
-                hVar8 = (hkPackInt<14>)
-                        ((ulonglong)hVar8 ^ (ulonglong)(((uint)uVar4 ^ hVar8.m_value) & 0x3fff));
-                local_88 = hVar8;
-                bVar3 = hkServerObjectSerializer::getOrCreateTypeStreamId
+                hVar7 = (hkPackInt<14>)
+                        ((ulonglong)hVar7 ^ (ulonglong)(((uint)uVar3 ^ hVar7.m_value) & 0x3fff));
+                local_88 = hVar7;
+                bVar2 = hkServerObjectSerializer::getOrCreateTypeStreamId
                                   (*(hkServerObjectSerializer **)(this->_padding_ + 0x38),
                                    (Type *)&hclVDBLandscapeShape::typeData);
-                uVar6 = hkPack::
+                uVar5 = hkPack::
                         Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
                                   (&local_88,(uchar *)&local_res8,local_res20);
-                lVar13 = ((ulonglong)bVar3 << 0x26) + uVar6;
-                lVar10 = *(longlong *)&phVar1->m_landscapeConvexes->m_convexes;
-                lVar7 = (longlong)*(int *)&(phVar1->m_landscapeConvexes->m_convexes).field_0x8 *
-                        0x70 + lVar10;
-                for (; lVar9 = local_res8, lVar10 != lVar7; lVar10 = lVar10 + 0x70) {
-                  uVar14 = (undefined4)((ulonglong)in_stack_ffffffffffffff58 >> 0x20);
-                  plVar12 = (longlong *)this->_padding_;
-                  lVar9 = this->_padding_;
-                  lVar2 = *plVar12;
-                  uVar5 = (**(code **)(this->_padding_ + 0x10))(&this->_padding_);
-                  in_stack_ffffffffffffff58 = CONCAT44(uVar14,*(undefined4 *)(lVar9 + 0x94));
-                  (**(code **)(lVar2 + 0x148))
-                            (plVar12,local_68,lVar13,lVar10 + 0x50,in_stack_ffffffffffffff58,uVar5);
-                  lVar13 = lVar13 + 1;
-                  hVar8 = local_88;
-                  hVar11 = local_80;
+                lVar12 = ((ulonglong)bVar2 << 0x26) + uVar5;
+                lVar9 = *(longlong *)&simCloth->m_landscapeConvexes->m_convexes;
+                lVar6 = (longlong)*(int *)&(simCloth->m_landscapeConvexes->m_convexes).field_0x8 *
+                        0x70 + lVar9;
+                for (; lVar8 = local_res8, lVar9 != lVar6; lVar9 = lVar9 + 0x70) {
+                  uVar13 = (undefined4)((ulonglong)in_stack_ffffffffffffff58 >> 0x20);
+                  plVar11 = (longlong *)this->_padding_;
+                  lVar8 = this->_padding_;
+                  lVar1 = *plVar11;
+                  uVar4 = (**(code **)(this->_padding_ + 0x10))(&this->_padding_);
+                  in_stack_ffffffffffffff58 = CONCAT44(uVar13,*(undefined4 *)(lVar8 + 0x94));
+                  (**(code **)(lVar1 + 0x148))
+                            (plVar11,local_68,lVar12,lVar9 + 0x50,in_stack_ffffffffffffff58,uVar4);
+                  lVar12 = lVar12 + 1;
+                  hVar7 = local_88;
+                  hVar10 = local_80;
                 }
               }
-              local_res8 = lVar9;
+              local_res8 = lVar8;
               local_78 = local_78 + 1;
-              plVar12 = local_48;
+              plVar11 = local_48;
             } while (local_78 != local_58);
           }
         }
         local_70 = local_70 + 1;
-      } while (local_70 != plVar12);
+      } while (local_70 != plVar11);
     }
   }
   return;
@@ -395,8 +395,8 @@ hclLandscapeCollisionViewer::onPostStep
 Slot * __thiscall
 hkSignal2<hclWorld_*,float>::
 subscribe<hclLandscapeCollisionViewer,void_(__cdecl_hclLandscapeCollisionViewer::*)(hclWorld_*,float)>
-          (hkSignal2<hclWorld_*,float> *this,hclLandscapeCollisionViewer *param_1,
-          pmf_3789e9af *param_2,char *param_3)
+          (hkSignal2<hclWorld_*,float> *this,hclLandscapeCollisionViewer *object,
+          pmf_3789e9af *method,char *name)
 
 {
   undefined8 uVar1;
@@ -410,11 +410,11 @@ subscribe<hclLandscapeCollisionViewer,void_(__cdecl_hclLandscapeCollisionViewer:
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclLandscapeCollisionViewer **)&pSVar4->field_0x10 = param_1;
+    *(hclLandscapeCollisionViewer **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclWorld_*,float>)((ulonglong)*this & 3);
     *this = (hkSignal2<hclWorld_*,float>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =

@@ -2,7 +2,7 @@
 
 // 1417C74E0  UNUSED_VAR<XModelStreamTreeNode>  (<external>/workspace/iw8/shared/codware/core/core_types.h:75)
 
-void __cdecl UNUSED_VAR<XModelStreamTreeNode>(XModelStreamTreeNode *param_1)
+void __cdecl UNUSED_VAR<XModelStreamTreeNode>(XModelStreamTreeNode *__formal)
 
 {
   return;
@@ -11,19 +11,19 @@ void __cdecl UNUSED_VAR<XModelStreamTreeNode>(XModelStreamTreeNode *param_1)
 
 // 1417C74F0  DeserializeBegin  (stream/stream_tree_grid_xmodel.cpp:154)
 
-XModelStreamTreeGridCell * __cdecl XModelStreamTreeGridCell::DeserializeBegin(StreamKey *param_1)
+XModelStreamTreeGridCell * __cdecl XModelStreamTreeGridCell::DeserializeBegin(StreamKey *streamKey)
 
 {
   XModelStreamTreeGridCell *pXVar1;
   XModelStreamTreeGridCell *pXVar2;
   XModelStreamTreeGridCell *pXVar3;
   
-  if ((param_1->flags & 2) == 0) {
+  if ((streamKey->flags & 2) == 0) {
     pXVar1 = (XModelStreamTreeGridCell *)
-             Stream_AddressSpace_ResolveHandle(&(param_1->data).dataHandle);
+             Stream_AddressSpace_ResolveHandle(&(streamKey->data).dataHandle);
   }
   else {
-    pXVar1 = (XModelStreamTreeGridCell *)(param_1->data).residentData;
+    pXVar1 = (XModelStreamTreeGridCell *)(streamKey->data).residentData;
   }
   if (pXVar1 == (XModelStreamTreeGridCell *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -54,12 +54,12 @@ XModelStreamTreeGridCell * __cdecl XModelStreamTreeGridCell::DeserializeBegin(St
 
 // 1417C75E0  DeserializeEnd  (stream/stream_tree_grid_xmodel.cpp:196)
 
-void __cdecl XModelStreamTreeGridCell::DeserializeEnd(XModelStreamTreeGridCell *param_1)
+void __cdecl XModelStreamTreeGridCell::DeserializeEnd(XModelStreamTreeGridCell *gridCell)
 
 {
-  param_1->nodes = (XModelStreamTreeNode *)0x0;
-  param_1->instances = (XModelInstance *)0x0;
-  param_1->instanceIndices = (ushort *)0x0;
+  gridCell->nodes = (XModelStreamTreeNode *)0x0;
+  gridCell->instances = (XModelInstance *)0x0;
+  gridCell->instanceIndices = (ushort *)0x0;
   return;
 }
 

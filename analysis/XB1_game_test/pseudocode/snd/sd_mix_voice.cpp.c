@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__denormGuardVec__(void)
 
 // 142704690  SD_VoicePitchMono  (snd/sd_mix_voice.cpp:54)
 
-int __cdecl SD_VoicePitchMono(sd_decoder *param_1,float param_2,uint param_3,float *param_4)
+int __cdecl SD_VoicePitchMono(sd_decoder *decoder,float pitchRatio,uint outputCount,float *leftOut)
 
 {
   float fVar1;
@@ -27,39 +27,39 @@ int __cdecl SD_VoicePitchMono(sd_decoder *param_1,float param_2,uint param_3,flo
   float fVar7;
   ulonglong uVar5;
   
-  uVar3 = (param_1->output).count;
-  uVar4 = (param_1->output).head - uVar3 & 0x3ff;
+  uVar3 = (decoder->output).count;
+  uVar4 = (decoder->output).head - uVar3 & 0x3ff;
   uVar5 = (ulonglong)uVar4;
   uVar6 = (ulonglong)(uVar4 + 1 & 0x3ff);
   if (uVar3 < 9) {
     return 0;
   }
-  fVar7 = param_1->pitchFraction;
+  fVar7 = decoder->pitchFraction;
   uVar4 = 0;
-  if (param_3 != 0) {
+  if (outputCount != 0) {
     do {
-      uVar3 = (param_1->output).count;
+      uVar3 = (decoder->output).count;
       if (uVar3 == 0) break;
       fVar2 = 1.0 - fVar7;
-      fVar1 = fVar7 * (param_1->output).buffer[uVar6];
-      fVar7 = fVar7 + param_2;
-      *param_4 = fVar2 * (param_1->output).buffer[uVar5] + fVar1;
+      fVar1 = fVar7 * (decoder->output).buffer[uVar6];
+      fVar7 = fVar7 + pitchRatio;
+      *leftOut = fVar2 * (decoder->output).buffer[uVar5] + fVar1;
       do {
         if (fVar7 < 1.0) break;
         uVar3 = uVar3 - 1;
         uVar5 = (ulonglong)((int)uVar5 + 1U & 0x3ff);
-        (param_1->output).count = uVar3;
+        (decoder->output).count = uVar3;
         uVar6 = (ulonglong)((int)uVar6 + 1U & 0x3ff);
         fVar7 = fVar7 + -1.0;
       } while (uVar3 != 0);
       uVar4 = uVar4 + 1;
-      param_4 = param_4 + 1;
-    } while (uVar4 < param_3);
+      leftOut = leftOut + 1;
+    } while (uVar4 < outputCount);
   }
-  if ((uVar3 < 9) && (param_1->eos != false)) {
-    (param_1->output).count = 0;
+  if ((uVar3 < 9) && (decoder->eos != false)) {
+    (decoder->output).count = 0;
   }
-  param_1->pitchFraction = fVar7;
+  decoder->pitchFraction = fVar7;
   return uVar4;
 }
 
@@ -68,7 +68,7 @@ int __cdecl SD_VoicePitchMono(sd_decoder *param_1,float param_2,uint param_3,flo
 
 void __cdecl
 BIQUAD_ProcessArray<256>
-          (SndBiquadCoeffs *param_1,SndBiquadState *param_2,float *param_3,float *param_4)
+          (SndBiquadCoeffs *coeffs,SndBiquadState *state,float *p_input,float *p_output)
 
 {
   float fVar1;
@@ -86,22 +86,22 @@ BIQUAD_ProcessArray<256>
   float fVar13;
   float fVar14;
   
-  fVar13 = param_2->z1;
-  fVar14 = param_2->z2;
-  pfVar10 = param_3 + 2;
-  fVar1 = param_1->a0;
-  fVar2 = param_1->a1;
-  fVar3 = param_1->a2;
-  fVar4 = param_1->a3;
-  fVar5 = param_1->a4;
-  pfVar11 = param_4 + 2;
+  fVar13 = state->z1;
+  fVar14 = state->z2;
+  pfVar10 = p_input + 2;
+  fVar1 = coeffs->a0;
+  fVar2 = coeffs->a1;
+  fVar3 = coeffs->a2;
+  fVar4 = coeffs->a3;
+  fVar5 = coeffs->a4;
+  pfVar11 = p_output + 2;
   lVar12 = 0x20;
   do {
     fVar6 = pfVar10[-2] + 2.3283064e-10;
     fVar13 = fVar6 * fVar1 + fVar13;
     fVar7 = pfVar10[-1] + 2.3283064e-10;
     fVar8 = *pfVar10 + 2.3283064e-10;
-    *(float *)((longlong)param_4 + (-8 - (longlong)param_3) + (longlong)pfVar10) = fVar13;
+    *(float *)((longlong)p_output + (-8 - (longlong)p_input) + (longlong)pfVar10) = fVar13;
     fVar14 = fVar7 * fVar1 + fVar6 * fVar2 + fVar14 + fVar13 * fVar4;
     fVar9 = pfVar10[1] + 2.3283064e-10;
     pfVar11[-1] = fVar14;
@@ -127,8 +127,8 @@ BIQUAD_ProcessArray<256>
     fVar13 = fVar9 * fVar2 + fVar13 * fVar5 + fVar8 * fVar3 + fVar6 * fVar4;
     lVar12 = lVar12 + -1;
   } while (lVar12 != 0);
-  param_2->z1 = fVar13;
-  param_2->z2 = fVar14;
+  state->z1 = fVar13;
+  state->z2 = fVar14;
   return;
 }
 
@@ -144,7 +144,8 @@ BIQUAD_ProcessArray<256>
 
 void __cdecl
 EQBANK_ProcessArrayBlock<256>
-          (SndEQBank *param_1,SndEQBankParams *param_2,float *param_3,float *param_4,int param_5)
+          (SndEQBank *p_bank,SndEQBankParams *p_params,float *p_input,float *p_output,
+          int channelCount)
 
 {
   int iVar1;
@@ -224,24 +225,24 @@ EQBANK_ProcessArrayBlock<256>
   ulonglong local_a0;
   
   local_a0 = __security_cookie ^ (ulonglong)auStackY_1168;
-  local_1100 = param_3 + 0x100;
-  if (2 < param_5) {
+  local_1100 = p_input + 0x100;
+  if (2 < channelCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\com_snd_biquad_eq.h",0x6a,
                        ASSERT_TYPE_ASSERT,"(channelCount <= ( 2 ))","%s");
   }
-  if (param_1->isAnyEqBandEnabled == false) {
-    for (uVar29 = (ulonglong)(uint)(param_5 << 8); uVar29 != 0; uVar29 = uVar29 - 1) {
-      *param_4 = *param_3;
-      param_3 = param_3 + 1;
-      param_4 = param_4 + 1;
+  if (p_bank->isAnyEqBandEnabled == false) {
+    for (uVar29 = (ulonglong)(uint)(channelCount << 8); uVar29 != 0; uVar29 = uVar29 - 1) {
+      *p_output = *p_input;
+      p_input = p_input + 1;
+      p_output = p_output + 1;
     }
     return;
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"ParametricEQArray");
-  fVar11 = 1.0 - param_1->prevEqLerp;
+  fVar11 = 1.0 - p_bank->prevEqLerp;
   auVar66 = ZEXT464((uint)fVar11);
-  fVar62 = 1.0 - param_2->eqLerp;
+  fVar62 = 1.0 - p_params->eqLerp;
   bVar12 = 0.001 < fVar11;
   bVar5 = fVar11 < 0.999;
   bVar27 = false;
@@ -254,11 +255,11 @@ EQBANK_ProcessArrayBlock<256>
     memset(local_ca0,0,0x400);
     memset(local_4a0,0,0x400);
   }
-  if (param_5 == 1) {
-    pSVar33 = param_1->eq[1][0].state;
+  if (channelCount == 1) {
+    pSVar33 = p_bank->eq[1][0].state;
     local_1118 = 2;
-    pfVar31 = param_3;
-    pfVar32 = param_3;
+    pfVar31 = p_input;
+    pfVar32 = p_input;
     do {
       if ((*(char *)&pSVar33[-10].z1 != '\0') && (bVar12)) {
         BIQUAD_ProcessArray<256>
@@ -278,16 +279,16 @@ EQBANK_ProcessArrayBlock<256>
 LAB_1426ff3f6:
     if (bVar28) {
       pfVar31 = local_10a0;
-      pfVar34 = param_3 + 0x100;
+      pfVar34 = p_input + 0x100;
       pfVar35 = local_8a0;
-      pfVar32 = param_3;
+      pfVar32 = p_input;
       if (bVar27) {
         pfVar32 = local_ca0;
         pfVar34 = local_4a0;
       }
       else {
 LAB_1426ff456:
-        if (param_3 == (float *)0x0) goto LAB_1426ff96a;
+        if (p_input == (float *)0x0) goto LAB_1426ff96a;
       }
       fVar64 = auVar65._0_4_;
       fVar11 = (fVar62 - fVar64) * 0.003921569;
@@ -320,7 +321,7 @@ LAB_1426ff456:
                            "( ( ( ( ( uintptr_t )( rightSideR ) ) & 31 ) == 0 ) )",
                            "( ( ( uintptr_t )rightSideR ) ) = 0x%llx");
       }
-      if (((ulonglong)param_3 & 0x1f) != 0) {
+      if (((ulonglong)p_input & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\com_snd_biquad_eq.h",0xf6,
                            ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( p_input ) ) & 31 ) == 0 ) )",
@@ -341,7 +342,7 @@ LAB_1426ff456:
                           auVar63);
       iVar36 = 2;
       lVar39 = 4;
-      pfVar37 = param_4 + 0x10;
+      pfVar37 = p_output + 0x10;
       auVar42 = auVar63;
       do {
         pfVar3 = pfVar31 + (longlong)(iVar36 + -2) * 8;
@@ -618,8 +619,8 @@ LAB_1426ff456:
         lVar39 = lVar39 + -1;
         pfVar37 = pfVar37 + 0x40;
       } while (lVar39 != 0);
-      if (param_5 == 2) {
-        if (((ulonglong)(param_3 + 0x100) & 0x1f) != 0) {
+      if (channelCount == 2) {
+        if (((ulonglong)(p_input + 0x100) & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\com_snd_biquad_eq.h",0x110,
                              ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( inputR ) ) & 31 ) == 0 ) )",
@@ -627,7 +628,7 @@ LAB_1426ff456:
         }
         auVar9 = vsubps_avx(___ymm_3f8000003f8000003f8000003f8000003f8000003f8000003f8000003f800000,
                             auVar63);
-        pfVar31 = param_4 + 0x110;
+        pfVar31 = p_output + 0x110;
         do {
           fVar41 = auVar63._0_4_ + fVar11;
           fVar44 = auVar63._4_4_ + fVar62;
@@ -903,18 +904,18 @@ LAB_1426ff456:
       goto LAB_1426ff97a;
     }
     if (bVar27) {
-      pfVar35 = param_3 + 0x100;
+      pfVar35 = p_input + 0x100;
       pfVar34 = local_4a0;
       pfVar32 = local_ca0;
-      pfVar31 = param_3;
+      pfVar31 = p_input;
       goto LAB_1426ff456;
     }
   }
-  else if (param_5 == 2) {
-    pSVar33 = param_1->eq[1][0].state;
+  else if (channelCount == 2) {
+    pSVar33 = p_bank->eq[1][0].state;
     local_1118 = 2;
-    pfVar31 = param_3;
-    pfVar32 = param_3;
+    pfVar31 = p_input;
+    pfVar32 = p_input;
     local_10f8 = local_1100;
     do {
       if ((*(char *)&pSVar33[-10].z1 != '\0') && (bVar12)) {
@@ -941,13 +942,13 @@ LAB_1426ff456:
     goto LAB_1426ff3f6;
   }
 LAB_1426ff96a:
-  for (uVar29 = (ulonglong)(uint)(param_5 << 8); uVar29 != 0; uVar29 = uVar29 - 1) {
-    *param_4 = *param_3;
-    param_3 = param_3 + 1;
-    param_4 = param_4 + 1;
+  for (uVar29 = (ulonglong)(uint)(channelCount << 8); uVar29 != 0; uVar29 = uVar29 - 1) {
+    *p_output = *p_input;
+    p_input = p_input + 1;
+    p_output = p_output + 1;
   }
 LAB_1426ff97a:
-  param_1->prevEqLerp = param_2->eqLerp;
+  p_bank->prevEqLerp = p_params->eqLerp;
   Sys_ProfEndNamedEvent();
                     /* WARNING: Read-only address (ram,0x000143ecf360) is written */
   return;
@@ -957,7 +958,8 @@ LAB_1426ff97a:
 // 1427049A0  SD_VoicePitchStereo  (snd/sd_mix_voice.cpp:108)
 
 int __cdecl
-SD_VoicePitchStereo(sd_decoder *param_1,float param_2,uint param_3,float *param_4,float *param_5)
+SD_VoicePitchStereo(sd_decoder *decoder,float pitchRatio,uint outputCount,float *leftOut,
+                   float *rightOut)
 
 {
   float fVar1;
@@ -969,42 +971,42 @@ SD_VoicePitchStereo(sd_decoder *param_1,float param_2,uint param_3,float *param_
   float fVar8;
   ulonglong uVar7;
   
-  uVar3 = (param_1->output).count;
-  uVar6 = ((param_1->output).head - uVar3) * 2 & 0x3ff;
+  uVar3 = (decoder->output).count;
+  uVar6 = ((decoder->output).head - uVar3) * 2 & 0x3ff;
   uVar7 = (ulonglong)uVar6;
   uVar5 = (ulonglong)(uVar6 + 2 & 0x3ff);
   if (uVar3 < 9) {
     return 0;
   }
-  fVar8 = param_1->pitchFraction;
+  fVar8 = decoder->pitchFraction;
   uVar6 = 0;
-  if (param_3 != 0) {
-    lVar4 = (longlong)param_4 - (longlong)param_5;
+  if (outputCount != 0) {
+    lVar4 = (longlong)leftOut - (longlong)rightOut;
     do {
-      uVar3 = (param_1->output).count;
+      uVar3 = (decoder->output).count;
       if (uVar3 == 0) break;
       fVar2 = 1.0 - fVar8;
-      *(float *)(lVar4 + (longlong)param_5) =
-           fVar2 * (param_1->output).buffer[uVar7] + fVar8 * (param_1->output).buffer[uVar5];
-      fVar1 = fVar8 * (param_1->output).buffer[(int)uVar5 + 1];
-      fVar8 = fVar8 + param_2;
-      *param_5 = fVar2 * (param_1->output).buffer[(int)uVar7 + 1] + fVar1;
+      *(float *)(lVar4 + (longlong)rightOut) =
+           fVar2 * (decoder->output).buffer[uVar7] + fVar8 * (decoder->output).buffer[uVar5];
+      fVar1 = fVar8 * (decoder->output).buffer[(int)uVar5 + 1];
+      fVar8 = fVar8 + pitchRatio;
+      *rightOut = fVar2 * (decoder->output).buffer[(int)uVar7 + 1] + fVar1;
       do {
         if (fVar8 < 1.0) break;
         uVar3 = uVar3 - 1;
-        (param_1->output).count = uVar3;
+        (decoder->output).count = uVar3;
         uVar7 = (ulonglong)((int)uVar7 + 2U & 0x3ff);
         uVar5 = (ulonglong)((int)uVar5 + 2U & 0x3ff);
         fVar8 = fVar8 + -1.0;
       } while (uVar3 != 0);
       uVar6 = uVar6 + 1;
-      param_5 = param_5 + 1;
-    } while (uVar6 < param_3);
+      rightOut = rightOut + 1;
+    } while (uVar6 < outputCount);
   }
-  if ((uVar3 < 9) && (param_1->eos != false)) {
-    (param_1->output).count = 0;
+  if ((uVar3 < 9) && (decoder->eos != false)) {
+    (decoder->output).count = 0;
   }
-  param_1->pitchFraction = fVar8;
+  decoder->pitchFraction = fVar8;
   return uVar6;
 }
 
@@ -1012,7 +1014,8 @@ SD_VoicePitchStereo(sd_decoder *param_1,float param_2,uint param_3,float *param_
 // 1427039F0  SD_VoiceNoPitch  (snd/sd_mix_voice.cpp:165)
 
 int __cdecl
-SD_VoiceNoPitch(sd_decoder *param_1,float *param_2,float *param_3,uint param_4,int param_5)
+SD_VoiceNoPitch(sd_decoder *decoder,float *leftOut,float *rightOut,uint decodeCount,int channelCount
+               )
 
 {
   float *pfVar1;
@@ -1030,44 +1033,44 @@ SD_VoiceNoPitch(sd_decoder *param_1,float *param_2,float *param_3,uint param_4,i
   ulonglong uVar13;
   uint uVar14;
   
-  if ((((param_1->eos == false) && ((param_1->output).count < param_4)) &&
-      (psVar3 = param_1->source->stream, psVar3 != (sd_stream *)0x0)) &&
+  if ((((decoder->eos == false) && ((decoder->output).count < decodeCount)) &&
+      (psVar3 = decoder->source->stream, psVar3 != (sd_stream *)0x0)) &&
      (psVar3->ioBuffer != (sd_stream_buffer *)0x0)) {
     Sys_Milliseconds();
     Com_PrintWarning(9,"SOUND: starving due to read request %s took %dms instead of %dms\n");
   }
-  uVar14 = (uint)(0x400 / (longlong)param_5);
-  if (uVar14 <= (param_1->output).head) {
+  uVar14 = (uint)(0x400 / (longlong)channelCount);
+  if (uVar14 <= (decoder->output).head) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0xb3,
                        ASSERT_TYPE_ASSERT,"(decoder->output.head < totalFrameCount)","%s");
   }
-  if (uVar14 < (param_1->output).count) {
+  if (uVar14 < (decoder->output).count) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0xb4,
                        ASSERT_TYPE_ASSERT,"(decoder->output.count <= totalFrameCount)","%s");
   }
   uVar8 = 0;
   do {
-    if ((param_4 == 0) || (uVar6 = (param_1->output).count, uVar6 == 0)) {
-      if (uVar14 <= (param_1->output).head) {
+    if ((decodeCount == 0) || (uVar6 = (decoder->output).count, uVar6 == 0)) {
+      if (uVar14 <= (decoder->output).head) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0xd6,
                            ASSERT_TYPE_ASSERT,"(decoder->output.head < totalFrameCount)","%s");
       }
-      if ((param_1->output).count <= uVar14) {
+      if ((decoder->output).count <= uVar14) {
         return (int)uVar8;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0xd7,
                          ASSERT_TYPE_ASSERT,"(decoder->output.count <= totalFrameCount)","%s");
     }
-    uVar12 = (ulonglong)(((param_1->output).head - uVar6) + uVar14) %
-             (0x400 / (longlong)param_5 & 0xffffffffU);
+    uVar12 = (ulonglong)(((decoder->output).head - uVar6) + uVar14) %
+             (0x400 / (longlong)channelCount & 0xffffffffU);
     iVar10 = (int)uVar12;
     uVar5 = uVar14 - iVar10;
-    uVar7 = param_4;
-    if (uVar5 < param_4) {
+    uVar7 = decodeCount;
+    if (uVar5 < decodeCount) {
       uVar7 = uVar5;
     }
     uVar5 = uVar6;
@@ -1080,8 +1083,8 @@ SD_VoiceNoPitch(sd_decoder *param_1,float *param_2,float *param_3,uint param_4,i
                          ASSERT_TYPE_ASSERT,
                          "(decoder->output.count - contiguous <= totalFrameCount)","%s");
     }
-    if (param_5 == 1) {
-      memcpy(param_2 + uVar8,(param_1->output).buffer + uVar12,(ulonglong)uVar5 << 2);
+    if (channelCount == 1) {
+      memcpy(leftOut + uVar8,(decoder->output).buffer + uVar12,(ulonglong)uVar5 << 2);
     }
     else {
       uVar11 = 0;
@@ -1089,24 +1092,24 @@ SD_VoiceNoPitch(sd_decoder *param_1,float *param_2,float *param_3,uint param_4,i
         uVar6 = (uVar5 - 4 >> 2) + 1;
         uVar13 = (ulonglong)uVar6;
         uVar11 = (ulonglong)(uVar6 * 4);
-        pfVar9 = param_3 + uVar8 + 1;
+        pfVar9 = rightOut + uVar8 + 1;
         do {
           iVar4 = (int)uVar12;
           uVar6 = iVar4 * 2;
-          *(float *)((longlong)param_2 + (-4 - (longlong)param_3) + (longlong)pfVar9) =
-               (param_1->output).buffer[uVar6];
+          *(float *)((longlong)leftOut + (-4 - (longlong)rightOut) + (longlong)pfVar9) =
+               (decoder->output).buffer[uVar6];
           pfVar1 = pfVar9 + 4;
-          pfVar9[-1] = (param_1->output).buffer[uVar6 + 1];
-          *(float *)((longlong)param_2 + (-0x10 - (longlong)param_3) + (longlong)pfVar1) =
-               (param_1->output).buffer[uVar6 + 2];
-          *pfVar9 = (param_1->output).buffer[uVar6 + 3];
-          *(float *)((longlong)param_2 + (-0xc - (longlong)param_3) + (longlong)pfVar1) =
-               (param_1->output).buffer[iVar4 * 2 + 4];
-          pfVar9[1] = (param_1->output).buffer[uVar6 + 5];
+          pfVar9[-1] = (decoder->output).buffer[uVar6 + 1];
+          *(float *)((longlong)leftOut + (-0x10 - (longlong)rightOut) + (longlong)pfVar1) =
+               (decoder->output).buffer[uVar6 + 2];
+          *pfVar9 = (decoder->output).buffer[uVar6 + 3];
+          *(float *)((longlong)leftOut + (-0xc - (longlong)rightOut) + (longlong)pfVar1) =
+               (decoder->output).buffer[iVar4 * 2 + 4];
+          pfVar9[1] = (decoder->output).buffer[uVar6 + 5];
           uVar12 = (ulonglong)(iVar4 + 4);
-          *(float *)((longlong)param_2 + (-8 - (longlong)param_3) + (longlong)pfVar1) =
-               (param_1->output).buffer[iVar4 * 2 + 6];
-          pfVar9[2] = (param_1->output).buffer[uVar6 + 7];
+          *(float *)((longlong)leftOut + (-8 - (longlong)rightOut) + (longlong)pfVar1) =
+               (decoder->output).buffer[iVar4 * 2 + 6];
+          pfVar9[2] = (decoder->output).buffer[uVar6 + 7];
           uVar13 = uVar13 - 1;
           pfVar9 = pfVar1;
         } while (uVar13 != 0);
@@ -1115,23 +1118,23 @@ SD_VoiceNoPitch(sd_decoder *param_1,float *param_2,float *param_3,uint param_4,i
       if (uVar6 < uVar5) {
         iVar10 = uVar6 + iVar10;
         uVar12 = (ulonglong)(uVar5 - uVar6);
-        pfVar9 = param_3 + uVar8 + uVar11;
+        pfVar9 = rightOut + uVar8 + uVar11;
         do {
           uVar6 = iVar10 * 2;
-          *(float *)((longlong)pfVar9 + ((longlong)param_2 - (longlong)param_3)) =
-               (param_1->output).buffer[uVar6];
+          *(float *)((longlong)pfVar9 + ((longlong)leftOut - (longlong)rightOut)) =
+               (decoder->output).buffer[uVar6];
           iVar10 = iVar10 + 1;
-          *pfVar9 = (param_1->output).buffer[uVar6 + 1];
+          *pfVar9 = (decoder->output).buffer[uVar6 + 1];
           uVar12 = uVar12 - 1;
           pfVar9 = pfVar9 + 1;
         } while (uVar12 != 0);
       }
     }
-    puVar2 = &(param_1->output).count;
+    puVar2 = &(decoder->output).count;
     *puVar2 = *puVar2 - uVar5;
     uVar8 = (ulonglong)((int)uVar8 + uVar5);
-    param_4 = param_4 - uVar5;
-  } while ((param_1->output).count <= uVar14);
+    decodeCount = decodeCount - uVar5;
+  } while ((decoder->output).count <= uVar14);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0xd3,
                      ASSERT_TYPE_ASSERT,"(decoder->output.count <= totalFrameCount)","%s");
@@ -1146,8 +1149,9 @@ SD_VoiceNoPitch(sd_decoder *param_1,float *param_2,float *param_3,uint param_4,i
 void __cdecl
 SD_DSP::
 RawSequentialPanSum<SD_DSP::Buffer<SD_DSP::AtmosFrame,256>,SD_DSP::ConstSequentialBufferRefType<SD_DSP::MonoFrame,256>_>
-          (float *param_1,ConstSequentialBufferRefType<SD_DSP::MonoFrame,256> *param_2,
-          float *param_3,float *param_4,float param_5,float param_6)
+          (float *sequentialOutputBuffer,
+          ConstSequentialBufferRefType<SD_DSP::MonoFrame,256> *srcView,float *beginMatrix,
+          float *endMatrix,float startScale,float endScale)
 
 {
   float *pfVar1;
@@ -1200,12 +1204,12 @@ RawSequentialPanSum<SD_DSP::Buffer<SD_DSP::AtmosFrame,256>,SD_DSP::ConstSequenti
   float fVar48;
   
   uVar38 = 0;
-  lVar39 = (longlong)param_3 - (longlong)param_4;
+  lVar39 = (longlong)beginMatrix - (longlong)endMatrix;
   do {
-    fVar6 = param_5 * *(float *)(lVar39 + (longlong)param_4);
-    fVar7 = param_6 * *param_4;
+    fVar6 = startScale * *(float *)(lVar39 + (longlong)endMatrix);
+    fVar7 = endScale * *endMatrix;
     if ((1.192e-07 < fVar6) || (1.192e-07 < fVar7)) {
-      pfVar5 = (param_2->data)._Elems[0];
+      pfVar5 = (srcView->data)._Elems[0];
       if (pfVar5 == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x3d,
@@ -1216,7 +1220,7 @@ RawSequentialPanSum<SD_DSP::Buffer<SD_DSP::AtmosFrame,256>,SD_DSP::ConstSequenti
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x3e,
                            ASSERT_TYPE_ASSERT,"(SD_IsAligned< T >::Value( in ))","%s");
       }
-      pfVar4 = param_1 + (uVar38 << 8);
+      pfVar4 = sequentialOutputBuffer + (uVar38 << 8);
       if (pfVar4 == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x36,
@@ -1552,7 +1556,7 @@ RawSequentialPanSum<SD_DSP::Buffer<SD_DSP::AtmosFrame,256>,SD_DSP::ConstSequenti
       } while (lVar37 != 0);
     }
     uVar38 = uVar38 + 1;
-    param_4 = param_4 + 1;
+    endMatrix = endMatrix + 1;
     if (0xf < uVar38) {
       return;
     }
@@ -1568,8 +1572,9 @@ RawSequentialPanSum<SD_DSP::Buffer<SD_DSP::AtmosFrame,256>,SD_DSP::ConstSequenti
 void __cdecl
 SD_DSP::
 RawSequentialPanSum<SD_DSP::Buffer<SD_DSP::AtmosFrame,256>,SD_DSP::ConstSequentialBufferRefType<SD_DSP::StereoFrame,256>_>
-          (float *param_1,ConstSequentialBufferRefType<SD_DSP::StereoFrame,256> *param_2,
-          float *param_3,float *param_4,float param_5,float param_6)
+          (float *sequentialOutputBuffer,
+          ConstSequentialBufferRefType<SD_DSP::StereoFrame,256> *srcView,float *beginMatrix,
+          float *endMatrix,float startScale,float endScale)
 
 {
   float *pfVar1;
@@ -1624,13 +1629,14 @@ RawSequentialPanSum<SD_DSP::Buffer<SD_DSP::AtmosFrame,256>,SD_DSP::ConstSequenti
   
   local_a8 = 0;
   do {
-    pfVar39 = param_4 + (local_a8 << 4);
+    pfVar39 = endMatrix + (local_a8 << 4);
     uVar38 = 0;
     do {
-      fVar6 = param_5 * *(float *)(((longlong)param_3 - (longlong)param_4) + (longlong)pfVar39);
-      fVar7 = param_6 * *pfVar39;
+      fVar6 = startScale *
+              *(float *)(((longlong)beginMatrix - (longlong)endMatrix) + (longlong)pfVar39);
+      fVar7 = endScale * *pfVar39;
       if ((1.192e-07 < fVar6) || (1.192e-07 < fVar7)) {
-        pfVar5 = *(float **)param_2;
+        pfVar5 = *(float **)srcView;
         if (pfVar5 == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x3d,
@@ -1641,7 +1647,7 @@ RawSequentialPanSum<SD_DSP::Buffer<SD_DSP::AtmosFrame,256>,SD_DSP::ConstSequenti
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x3e,
                              ASSERT_TYPE_ASSERT,"(SD_IsAligned< T >::Value( in ))","%s");
         }
-        pfVar4 = param_1 + (uVar38 << 8);
+        pfVar4 = sequentialOutputBuffer + (uVar38 << 8);
         if (pfVar4 == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x36,
@@ -1980,7 +1986,7 @@ RawSequentialPanSum<SD_DSP::Buffer<SD_DSP::AtmosFrame,256>,SD_DSP::ConstSequenti
       pfVar39 = pfVar39 + 1;
     } while (uVar38 < 0x10);
     local_a8 = local_a8 + 1;
-    param_2 = (ConstSequentialBufferRefType<SD_DSP::StereoFrame,256> *)((longlong)param_2 + 8);
+    srcView = (ConstSequentialBufferRefType<SD_DSP::StereoFrame,256> *)((longlong)srcView + 8);
     if (1 < local_a8) {
       return;
     }
@@ -1991,7 +1997,8 @@ RawSequentialPanSum<SD_DSP::Buffer<SD_DSP::AtmosFrame,256>,SD_DSP::ConstSequenti
 // 1427047D0  SD_VoicePitchMonoEnv  (snd/sd_mix_voice.cpp:227)
 
 int __cdecl
-SD_VoicePitchMonoEnv(sd_decoder *param_1,float param_2,uint param_3,float *param_4,float *param_5)
+SD_VoicePitchMonoEnv
+          (sd_decoder *decoder,float pitchRatio,uint outputCount,float *leftOut,float *envelopeOut)
 
 {
   undefined1 auVar1 [16];
@@ -2003,46 +2010,46 @@ SD_VoicePitchMonoEnv(sd_decoder *param_1,float param_2,uint param_3,float *param
   undefined1 auVar8 [64];
   ulonglong uVar4;
   
-  uVar2 = (param_1->output).count;
-  uVar3 = (param_1->output).head - uVar2 & 0x3ff;
+  uVar2 = (decoder->output).count;
+  uVar3 = (decoder->output).head - uVar2 & 0x3ff;
   uVar4 = (ulonglong)uVar3;
   uVar5 = (ulonglong)(uVar3 + 1 & 0x3ff);
   if (uVar2 < 9) {
     return 0;
   }
-  fVar6 = param_1->pitchFraction;
+  fVar6 = decoder->pitchFraction;
   uVar3 = 0;
-  fVar7 = *param_5;
+  fVar7 = *envelopeOut;
   auVar8 = ZEXT464((uint)fVar7);
-  if (param_3 != 0) {
+  if (outputCount != 0) {
     do {
-      uVar2 = (param_1->output).count;
+      uVar2 = (decoder->output).count;
       if (uVar2 == 0) break;
-      fVar7 = (1.0 - fVar6) * (param_1->output).buffer[uVar4] +
-              fVar6 * (param_1->output).buffer[uVar5];
+      fVar7 = (1.0 - fVar6) * (decoder->output).buffer[uVar4] +
+              fVar6 * (decoder->output).buffer[uVar5];
       auVar1 = vcmpss_avx(auVar8._0_16_,ZEXT416((uint)fVar7),1);
       auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x3f7fb44a),0),SUB6416(ZEXT464(0x3f7f974a),0),auVar1);
-      fVar6 = fVar6 + param_2;
+      fVar6 = fVar6 + pitchRatio;
       auVar8 = ZEXT464((uint)(auVar1._0_4_ * (auVar8._0_4_ - fVar7) + fVar7));
-      *param_4 = fVar7;
+      *leftOut = fVar7;
       do {
         if (fVar6 < 1.0) break;
         uVar2 = uVar2 - 1;
         uVar4 = (ulonglong)((int)uVar4 + 1U & 0x3ff);
-        (param_1->output).count = uVar2;
+        (decoder->output).count = uVar2;
         uVar5 = (ulonglong)((int)uVar5 + 1U & 0x3ff);
         fVar6 = fVar6 + -1.0;
       } while (uVar2 != 0);
       uVar3 = uVar3 + 1;
-      param_4 = param_4 + 1;
-    } while (uVar3 < param_3);
+      leftOut = leftOut + 1;
+    } while (uVar3 < outputCount);
     fVar7 = auVar8._0_4_;
   }
-  if ((uVar2 < 9) && (param_1->eos != false)) {
-    (param_1->output).count = 0;
+  if ((uVar2 < 9) && (decoder->eos != false)) {
+    (decoder->output).count = 0;
   }
-  *param_5 = fVar7;
-  param_1->pitchFraction = fVar6;
+  *envelopeOut = fVar7;
+  decoder->pitchFraction = fVar6;
   return uVar3;
 }
 
@@ -2051,8 +2058,8 @@ SD_VoicePitchMonoEnv(sd_decoder *param_1,float param_2,uint param_3,float *param
 
 int __cdecl
 SD_VoicePitchStereoEnv
-          (sd_decoder *param_1,float param_2,uint param_3,float *param_4,float *param_5,
-          float *param_6)
+          (sd_decoder *decoder,float pitchRatio,uint outputCount,float *leftOut,float *rightOut,
+          float *envelopeOut)
 
 {
   float fVar1;
@@ -2066,53 +2073,53 @@ SD_VoicePitchStereoEnv
   undefined1 auVar10 [64];
   ulonglong uVar7;
   
-  uVar3 = (param_1->output).count;
-  uVar6 = ((param_1->output).head - uVar3) * 2 & 0x3ff;
+  uVar3 = (decoder->output).count;
+  uVar6 = ((decoder->output).head - uVar3) * 2 & 0x3ff;
   uVar7 = (ulonglong)uVar6;
   uVar5 = (ulonglong)(uVar6 + 2 & 0x3ff);
   if (uVar3 < 9) {
     uVar6 = 0;
   }
   else {
-    fVar8 = param_1->pitchFraction;
+    fVar8 = decoder->pitchFraction;
     uVar6 = 0;
-    fVar9 = *param_6;
+    fVar9 = *envelopeOut;
     auVar10 = ZEXT464((uint)fVar9);
-    if (param_3 != 0) {
-      lVar4 = (longlong)param_4 - (longlong)param_5;
+    if (outputCount != 0) {
+      lVar4 = (longlong)leftOut - (longlong)rightOut;
       do {
-        uVar3 = (param_1->output).count;
+        uVar3 = (decoder->output).count;
         if (uVar3 == 0) break;
-        fVar9 = (1.0 - fVar8) * (param_1->output).buffer[uVar7] +
-                fVar8 * (param_1->output).buffer[uVar5];
-        fVar1 = (1.0 - fVar8) * (param_1->output).buffer[(int)uVar7 + 1] +
-                fVar8 * (param_1->output).buffer[(int)uVar5 + 1];
-        *param_5 = fVar1;
+        fVar9 = (1.0 - fVar8) * (decoder->output).buffer[uVar7] +
+                fVar8 * (decoder->output).buffer[uVar5];
+        fVar1 = (1.0 - fVar8) * (decoder->output).buffer[(int)uVar7 + 1] +
+                fVar8 * (decoder->output).buffer[(int)uVar5 + 1];
+        *rightOut = fVar1;
         fVar1 = (fVar1 + fVar9) * 0.5011872;
         auVar2 = vcmpss_avx(auVar10._0_16_,ZEXT416((uint)fVar1),1);
-        *(float *)(lVar4 + (longlong)param_5) = fVar9;
+        *(float *)(lVar4 + (longlong)rightOut) = fVar9;
         auVar2 = vblendvps_avx(SUB6416(ZEXT464(0x3f7fb44a),0),SUB6416(ZEXT464(0x3f7f974a),0),auVar2)
         ;
-        fVar8 = fVar8 + param_2;
+        fVar8 = fVar8 + pitchRatio;
         auVar10 = ZEXT464((uint)((auVar10._0_4_ - fVar1) * auVar2._0_4_ + fVar1));
         do {
           if (fVar8 < 1.0) break;
           uVar3 = uVar3 - 1;
-          (param_1->output).count = uVar3;
+          (decoder->output).count = uVar3;
           uVar7 = (ulonglong)((int)uVar7 + 2U & 0x3ff);
           uVar5 = (ulonglong)((int)uVar5 + 2U & 0x3ff);
           fVar8 = fVar8 + -1.0;
         } while (uVar3 != 0);
         uVar6 = uVar6 + 1;
-        param_5 = param_5 + 1;
-      } while (uVar6 < param_3);
+        rightOut = rightOut + 1;
+      } while (uVar6 < outputCount);
       fVar9 = auVar10._0_4_;
     }
-    if ((uVar3 < 9) && (param_1->eos != false)) {
-      (param_1->output).count = 0;
+    if ((uVar3 < 9) && (decoder->eos != false)) {
+      (decoder->output).count = 0;
     }
-    *param_6 = fVar9;
-    param_1->pitchFraction = fVar8;
+    *envelopeOut = fVar9;
+    decoder->pitchFraction = fVar8;
   }
   return uVar6;
 }
@@ -2121,7 +2128,7 @@ SD_VoicePitchStereoEnv
 // 142700E40  OnePoleLPF_ProcessArray  (snd/com_snd_biquad_eq.h:309)
 
 void __cdecl
-OnePoleLPF_ProcessArray(OnePoleFilter_t *param_1,float *param_2,float *param_3,int param_4)
+OnePoleLPF_ProcessArray(OnePoleFilter_t *p_state,float *p_input,float *p_output,int sampleCount)
 
 {
   ulonglong uVar1;
@@ -2144,26 +2151,26 @@ OnePoleLPF_ProcessArray(OnePoleFilter_t *param_1,float *param_2,float *param_3,i
   float local_98;
   float local_90;
   
-  fVar11 = param_1->m_delay;
-  local_a0 = (param_1->m_a).currentVal;
-  uVar1._0_4_ = (param_1->m_a).A;
-  uVar1._4_4_ = (param_1->m_a).precalcB;
+  fVar11 = p_state->m_delay;
+  local_a0 = (p_state->m_a).currentVal;
+  uVar1._0_4_ = (p_state->m_a).A;
+  uVar1._4_4_ = (p_state->m_a).precalcB;
   auVar14._8_8_ = 0;
   auVar14._0_8_ = uVar1;
-  local_90 = (param_1->m_b).currentVal;
+  local_90 = (p_state->m_b).currentVal;
   iVar5 = 0;
-  uVar2._0_4_ = (param_1->m_b).A;
-  uVar2._4_4_ = (param_1->m_b).precalcB;
+  uVar2._0_4_ = (p_state->m_b).A;
+  uVar2._4_4_ = (p_state->m_b).precalcB;
   auVar15._8_8_ = 0;
   auVar15._0_8_ = uVar2;
   auVar14 = vshufps_avx(auVar14,auVar14,0x55);
   auVar15 = vshufps_avx(auVar15,auVar15,0x55);
   fVar12 = auVar14._0_4_;
   fVar13 = auVar15._0_4_;
-  pfVar7 = param_2;
-  pfVar9 = param_3;
-  if (3 < param_4) {
-    uVar6 = (param_4 - 4U >> 2) + 1;
+  pfVar7 = p_input;
+  pfVar9 = p_output;
+  if (3 < sampleCount) {
+    uVar6 = (sampleCount - 4U >> 2) + 1;
     uVar10 = (ulonglong)uVar6;
     iVar5 = uVar6 * 4;
     do {
@@ -2173,18 +2180,18 @@ OnePoleLPF_ProcessArray(OnePoleFilter_t *param_1,float *param_2,float *param_3,i
       *pfVar9 = fVar11;
       fVar3 = (fVar3 + 2.3283064e-10) * (float)(undefined4)uVar1 + fVar12;
       fVar4 = (fVar4 + 2.3283064e-10) * (float)(undefined4)uVar2 + fVar13;
-      fVar11 = fVar3 * *(float *)((longlong)param_2 + (4 - (longlong)param_3) + (longlong)pfVar9) +
+      fVar11 = fVar3 * *(float *)((longlong)p_input + (4 - (longlong)p_output) + (longlong)pfVar9) +
                fVar11 * fVar4;
       pfVar9[1] = fVar11;
       fVar3 = (fVar3 + 2.3283064e-10) * (float)(undefined4)uVar1 + fVar12;
       fVar4 = (fVar4 + 2.3283064e-10) * (float)(undefined4)uVar2 + fVar13;
-      fVar11 = fVar3 * *(float *)((longlong)param_2 + (8 - (longlong)param_3) + (longlong)pfVar9) +
+      fVar11 = fVar3 * *(float *)((longlong)p_input + (8 - (longlong)p_output) + (longlong)pfVar9) +
                fVar11 * fVar4;
       local_a0 = (fVar3 + 2.3283064e-10) * (float)(undefined4)uVar1 + fVar12;
       pfVar9[2] = fVar11;
       local_90 = (fVar4 + 2.3283064e-10) * (float)(undefined4)uVar2 + fVar13;
       fVar11 = local_a0 *
-               *(float *)((longlong)param_2 + (0xc - (longlong)param_3) + (longlong)pfVar9) +
+               *(float *)((longlong)p_input + (0xc - (longlong)p_output) + (longlong)pfVar9) +
                fVar11 * local_90;
       pfVar9[3] = fVar11;
       pfVar9 = pfVar9 + 4;
@@ -2194,8 +2201,8 @@ OnePoleLPF_ProcessArray(OnePoleFilter_t *param_1,float *param_2,float *param_3,i
       uVar10 = uVar10 - 1;
     } while (uVar10 != 0);
   }
-  if (iVar5 < param_4) {
-    uVar10 = (ulonglong)(uint)(param_4 - iVar5);
+  if (iVar5 < sampleCount) {
+    uVar10 = (ulonglong)(uint)(sampleCount - iVar5);
     pfVar8 = pfVar7;
     do {
       fVar3 = local_a0 * (float)(undefined4)uVar1 + fVar12;
@@ -2208,13 +2215,13 @@ OnePoleLPF_ProcessArray(OnePoleFilter_t *param_1,float *param_2,float *param_3,i
       pfVar8 = pfVar8 + 1;
     } while (uVar10 != 0);
   }
-  (param_1->m_a).A = (float)(undefined4)uVar1;
-  (param_1->m_a).precalcB = (float)uVar1._4_4_;
-  (param_1->m_b).A = (float)(undefined4)uVar2;
-  (param_1->m_b).precalcB = (float)uVar2._4_4_;
-  (param_1->m_a).currentVal = local_a0;
-  param_1->m_delay = fVar11;
-  (param_1->m_b).currentVal = local_90;
+  (p_state->m_a).A = (float)(undefined4)uVar1;
+  (p_state->m_a).precalcB = (float)uVar1._4_4_;
+  (p_state->m_b).A = (float)(undefined4)uVar2;
+  (p_state->m_b).precalcB = (float)uVar2._4_4_;
+  (p_state->m_a).currentVal = local_a0;
+  p_state->m_delay = fVar11;
+  (p_state->m_b).currentVal = local_90;
   return;
 }
 
@@ -2223,7 +2230,7 @@ OnePoleLPF_ProcessArray(OnePoleFilter_t *param_1,float *param_2,float *param_3,i
 
 void __cdecl
 OnePoleLPF_ProcessArrayStereoBlock
-          (OnePoleFilter_t *param_1,float *param_2,float *param_3,int param_4)
+          (OnePoleFilter_t *p_state,float *p_input,float *p_output,int sampleCount)
 
 {
   float *pfVar1;
@@ -2250,29 +2257,29 @@ OnePoleLPF_ProcessArrayStereoBlock
   float local_a8;
   float local_a0;
   
-  fVar14 = param_1->m_delay;
-  fVar15 = param_1->m_delay2;
-  local_b0 = (param_1->m_a).currentVal;
-  local_a0 = (param_1->m_b).currentVal;
-  uVar2._0_4_ = (param_1->m_a).A;
-  uVar2._4_4_ = (param_1->m_a).precalcB;
+  fVar14 = p_state->m_delay;
+  fVar15 = p_state->m_delay2;
+  local_b0 = (p_state->m_a).currentVal;
+  local_a0 = (p_state->m_b).currentVal;
+  uVar2._0_4_ = (p_state->m_a).A;
+  uVar2._4_4_ = (p_state->m_a).precalcB;
   auVar18._8_8_ = 0;
   auVar18._0_8_ = uVar2;
   iVar6 = 0;
-  pfVar12 = param_2 + param_4;
-  pfVar13 = param_3 + param_4;
-  uVar3._0_4_ = (param_1->m_b).A;
-  uVar3._4_4_ = (param_1->m_b).precalcB;
+  pfVar12 = p_input + sampleCount;
+  pfVar13 = p_output + sampleCount;
+  uVar3._0_4_ = (p_state->m_b).A;
+  uVar3._4_4_ = (p_state->m_b).precalcB;
   auVar19._8_8_ = 0;
   auVar19._0_8_ = uVar3;
   auVar18 = vshufps_avx(auVar18,auVar18,0x55);
   auVar19 = vshufps_avx(auVar19,auVar19,0x55);
   fVar16 = auVar18._0_4_;
   fVar17 = auVar19._0_4_;
-  pfVar8 = param_2;
-  pfVar10 = param_3;
-  if (3 < param_4) {
-    uVar7 = (param_4 - 4U >> 2) + 1;
+  pfVar8 = p_input;
+  pfVar10 = p_output;
+  if (3 < sampleCount) {
+    uVar7 = (sampleCount - 4U >> 2) + 1;
     uVar9 = (ulonglong)uVar7;
     iVar6 = uVar7 * 4;
     do {
@@ -2284,22 +2291,22 @@ OnePoleLPF_ProcessArrayStereoBlock
       *pfVar13 = fVar15;
       fVar4 = (fVar4 + 2.3283064e-10) * (float)(undefined4)uVar2 + fVar16;
       fVar5 = (fVar5 + 2.3283064e-10) * (float)(undefined4)uVar3 + fVar17;
-      fVar14 = fVar4 * *(float *)((longlong)param_2 + (4 - (longlong)param_3) + (longlong)pfVar10) +
-               fVar5 * fVar14;
+      fVar14 = fVar4 * *(float *)((longlong)p_input + (4 - (longlong)p_output) + (longlong)pfVar10)
+               + fVar5 * fVar14;
       pfVar10[1] = fVar14;
       fVar15 = fVar4 * pfVar12[1] + fVar5 * fVar15;
       pfVar13[1] = fVar15;
       fVar4 = (fVar4 + 2.3283064e-10) * (float)(undefined4)uVar2 + fVar16;
       fVar5 = (fVar5 + 2.3283064e-10) * (float)(undefined4)uVar3 + fVar17;
-      fVar14 = fVar4 * *(float *)((longlong)param_2 + (8 - (longlong)param_3) + (longlong)pfVar10) +
-               fVar5 * fVar14;
+      fVar14 = fVar4 * *(float *)((longlong)p_input + (8 - (longlong)p_output) + (longlong)pfVar10)
+               + fVar5 * fVar14;
       pfVar10[2] = fVar14;
       fVar15 = fVar4 * pfVar12[2] + fVar5 * fVar15;
       pfVar13[2] = fVar15;
       local_b0 = (fVar4 + 2.3283064e-10) * (float)(undefined4)uVar2 + fVar16;
       local_a0 = (fVar5 + 2.3283064e-10) * (float)(undefined4)uVar3 + fVar17;
       fVar14 = local_b0 *
-               *(float *)((longlong)param_2 + (0xc - (longlong)param_3) + (longlong)pfVar10) +
+               *(float *)((longlong)p_input + (0xc - (longlong)p_output) + (longlong)pfVar10) +
                local_a0 * fVar14;
       pfVar10[3] = fVar14;
       fVar15 = local_b0 * pfVar12[3] + local_a0 * fVar15;
@@ -2313,8 +2320,8 @@ OnePoleLPF_ProcessArrayStereoBlock
       uVar9 = uVar9 - 1;
     } while (uVar9 != 0);
   }
-  if (iVar6 < param_4) {
-    uVar9 = (ulonglong)(uint)(param_4 - iVar6);
+  if (iVar6 < sampleCount) {
+    uVar9 = (ulonglong)(uint)(sampleCount - iVar6);
     pfVar11 = pfVar10;
     do {
       pfVar1 = pfVar11 + 1;
@@ -2333,14 +2340,14 @@ OnePoleLPF_ProcessArrayStereoBlock
       pfVar11 = pfVar1;
     } while (uVar9 != 0);
   }
-  (param_1->m_a).A = (float)(undefined4)uVar2;
-  (param_1->m_a).precalcB = (float)uVar2._4_4_;
-  (param_1->m_b).A = (float)(undefined4)uVar3;
-  (param_1->m_b).precalcB = (float)uVar3._4_4_;
-  (param_1->m_a).currentVal = local_b0;
-  param_1->m_delay = fVar14;
-  param_1->m_delay2 = fVar15;
-  (param_1->m_b).currentVal = local_a0;
+  (p_state->m_a).A = (float)(undefined4)uVar2;
+  (p_state->m_a).precalcB = (float)uVar2._4_4_;
+  (p_state->m_b).A = (float)(undefined4)uVar3;
+  (p_state->m_b).precalcB = (float)uVar3._4_4_;
+  (p_state->m_a).currentVal = local_b0;
+  p_state->m_delay = fVar14;
+  p_state->m_delay2 = fVar15;
+  (p_state->m_b).currentVal = local_a0;
   return;
 }
 
@@ -2348,8 +2355,8 @@ OnePoleLPF_ProcessArrayStereoBlock
 // 142703EA0  SD_VoiceNoPitchEnv  (snd/sd_mix_voice.cpp:351)
 
 int __cdecl
-SD_VoiceNoPitchEnv(sd_decoder *param_1,float *param_2,float *param_3,uint param_4,int param_5,
-                  float *param_6)
+SD_VoiceNoPitchEnv(sd_decoder *decoder,float *leftOut,float *rightOut,uint decodeCount,
+                  int channelCount,float *envelopeOut)
 
 {
   float *pfVar1;
@@ -2374,24 +2381,24 @@ SD_VoiceNoPitchEnv(sd_decoder *param_1,float *param_2,float *param_3,uint param_
   undefined1 auVar20 [16];
   undefined1 auVar21 [16];
   
-  if ((((param_1->eos == false) && ((param_1->output).count < param_4)) &&
-      (psVar4 = param_1->source->stream, psVar4 != (sd_stream *)0x0)) &&
+  if ((((decoder->eos == false) && ((decoder->output).count < decodeCount)) &&
+      (psVar4 = decoder->source->stream, psVar4 != (sd_stream *)0x0)) &&
      (psVar4->ioBuffer != (sd_stream_buffer *)0x0)) {
     Sys_Milliseconds();
     Com_PrintWarning(9,"SOUND: starving due to read request %s took %dms instead of %dms\n");
   }
-  uVar9 = (uint)(0x400 / (longlong)param_5);
-  if (uVar9 <= (param_1->output).head) {
+  uVar9 = (uint)(0x400 / (longlong)channelCount);
+  if (uVar9 <= (decoder->output).head) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x16d,
                        ASSERT_TYPE_ASSERT,"(decoder->output.head < totalFrameCount)","%s");
   }
-  if (uVar9 < (param_1->output).count) {
+  if (uVar9 < (decoder->output).count) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x16e,
                        ASSERT_TYPE_ASSERT,"(decoder->output.count <= totalFrameCount)","%s");
   }
-  if ((param_1->eos == false) && ((param_1->output).count < param_4)) {
+  if ((decoder->eos == false) && ((decoder->output).count < decodeCount)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x170,
                        ASSERT_TYPE_ASSERT,"(decoder->eos || decodeCount <= decoder->output.count)",
@@ -2399,17 +2406,17 @@ SD_VoiceNoPitchEnv(sd_decoder *param_1,float *param_2,float *param_3,uint param_
   }
   uVar11 = 0;
   iVar14 = 0;
-  fVar18 = *param_6;
+  fVar18 = *envelopeOut;
   auVar19 = ZEXT464((uint)fVar18);
-  if (param_4 != 0) {
+  if (decodeCount != 0) {
     do {
-      uVar10 = (param_1->output).count;
+      uVar10 = (decoder->output).count;
       if (uVar10 == 0) break;
-      uVar16 = (ulonglong)(((param_1->output).head - uVar10) + uVar9) %
-               (0x400 / (longlong)param_5 & 0xffffffffU);
+      uVar16 = (ulonglong)(((decoder->output).head - uVar10) + uVar9) %
+               (0x400 / (longlong)channelCount & 0xffffffffU);
       iVar14 = (int)uVar16;
-      uVar12 = param_4;
-      if (uVar9 - iVar14 < param_4) {
+      uVar12 = decodeCount;
+      if (uVar9 - iVar14 < decodeCount) {
         uVar12 = uVar9 - iVar14;
       }
       uVar7 = uVar10;
@@ -2424,18 +2431,18 @@ SD_VoiceNoPitchEnv(sd_decoder *param_1,float *param_2,float *param_3,uint param_
       }
       auVar20 = SUB6416(ZEXT464(0x3f7f974a),0);
       auVar21 = SUB6416(ZEXT464(0x3f7fb44a),0);
-      if (param_5 == 1) {
+      if (channelCount == 1) {
         uVar16 = 0;
         if (3 < uVar7) {
           uVar12 = iVar14 + 1;
           uVar10 = (uVar7 - 4 >> 2) + 1;
           uVar15 = (ulonglong)uVar10;
           uVar16 = (ulonglong)(uVar10 * 4);
-          pfVar13 = param_2 + uVar11;
+          pfVar13 = leftOut + uVar11;
           do {
-            fVar18 = (param_1->output).buffer[uVar12 - 1];
+            fVar18 = (decoder->output).buffer[uVar12 - 1];
             *pfVar13 = fVar18;
-            fVar3 = (param_1->output).buffer[uVar12];
+            fVar3 = (decoder->output).buffer[uVar12];
             auVar6 = vcmpss_avx(auVar19._0_16_,ZEXT416((uint)fVar18),1);
             auVar6 = vblendvps_avx(auVar21,auVar20,auVar6);
             fVar18 = (auVar19._0_4_ - fVar18) * auVar6._0_4_ + fVar18;
@@ -2443,14 +2450,14 @@ SD_VoiceNoPitchEnv(sd_decoder *param_1,float *param_2,float *param_3,uint param_
             auVar6 = vblendvps_avx(auVar21,auVar20,auVar6);
             fVar5 = auVar6._0_4_ * (fVar18 - fVar3) + fVar3;
             pfVar13[1] = fVar3;
-            fVar18 = (param_1->output).buffer[uVar12 + 1];
+            fVar18 = (decoder->output).buffer[uVar12 + 1];
             uVar10 = uVar12 + 2;
             uVar12 = uVar12 + 4;
             auVar6 = vcmpss_avx(ZEXT416((uint)fVar5),ZEXT416((uint)fVar18),1);
             auVar6 = vblendvps_avx(auVar21,auVar20,auVar6);
             fVar3 = auVar6._0_4_ * (fVar5 - fVar18) + fVar18;
             pfVar13[2] = fVar18;
-            fVar18 = (param_1->output).buffer[uVar10];
+            fVar18 = (decoder->output).buffer[uVar10];
             auVar6 = vcmpss_avx(ZEXT416((uint)fVar3),ZEXT416((uint)fVar18),1);
             auVar6 = vblendvps_avx(auVar21,auVar20,auVar6);
             pfVar13[3] = fVar18;
@@ -2460,12 +2467,12 @@ SD_VoiceNoPitchEnv(sd_decoder *param_1,float *param_2,float *param_3,uint param_
           } while (uVar15 != 0);
         }
         if ((uint)uVar16 < uVar7) {
-          pfVar13 = param_2 + uVar16 + uVar11;
+          pfVar13 = leftOut + uVar16 + uVar11;
           do {
             iVar8 = (int)uVar16;
             uVar10 = iVar8 + 1;
             uVar16 = (ulonglong)uVar10;
-            fVar18 = (param_1->output).buffer[(uint)(iVar8 + iVar14)];
+            fVar18 = (decoder->output).buffer[(uint)(iVar8 + iVar14)];
             auVar6 = vcmpss_avx(auVar19._0_16_,ZEXT416((uint)fVar18),1);
             auVar6 = vblendvps_avx(auVar21,auVar20,auVar6);
             *pfVar13 = fVar18;
@@ -2480,36 +2487,38 @@ SD_VoiceNoPitchEnv(sd_decoder *param_1,float *param_2,float *param_3,uint param_
           uVar10 = (uVar7 - 4 >> 2) + 1;
           uVar17 = (ulonglong)uVar10;
           uVar15 = (ulonglong)(uVar10 * 4);
-          pfVar13 = param_2 + uVar11 + 1;
+          pfVar13 = leftOut + uVar11 + 1;
           do {
             iVar8 = (int)uVar16;
             uVar10 = iVar8 * 2;
-            pfVar13[-1] = (param_1->output).buffer[uVar10];
+            pfVar13[-1] = (decoder->output).buffer[uVar10];
             pfVar1 = pfVar13 + 4;
-            fVar18 = (param_1->output).buffer[uVar10 + 1];
-            *(float *)((longlong)param_3 + (-0x14 - (longlong)param_2) + (longlong)pfVar1) = fVar18;
-            *pfVar13 = (param_1->output).buffer[uVar10 + 2];
+            fVar18 = (decoder->output).buffer[uVar10 + 1];
+            *(float *)((longlong)rightOut + (-0x14 - (longlong)leftOut) + (longlong)pfVar1) = fVar18
+            ;
+            *pfVar13 = (decoder->output).buffer[uVar10 + 2];
             fVar3 = (fVar18 + pfVar13[-1]) * 0.5011872;
             auVar6 = vcmpss_avx(auVar19._0_16_,ZEXT416((uint)fVar3),1);
             auVar6 = vblendvps_avx(auVar21,auVar20,auVar6);
             fVar3 = auVar6._0_4_ * (auVar19._0_4_ - fVar3) + fVar3;
-            fVar18 = (param_1->output).buffer[uVar10 + 3];
-            *(float *)((longlong)param_3 + (-0x10 - (longlong)param_2) + (longlong)pfVar1) = fVar18;
-            pfVar13[1] = (param_1->output).buffer[iVar8 * 2 + 4];
+            fVar18 = (decoder->output).buffer[uVar10 + 3];
+            *(float *)((longlong)rightOut + (-0x10 - (longlong)leftOut) + (longlong)pfVar1) = fVar18
+            ;
+            pfVar13[1] = (decoder->output).buffer[iVar8 * 2 + 4];
             fVar5 = (fVar18 + *pfVar13) * 0.5011872;
             auVar6 = vcmpss_avx(ZEXT416((uint)fVar3),ZEXT416((uint)fVar5),1);
             auVar6 = vblendvps_avx(auVar21,auVar20,auVar6);
             fVar5 = auVar6._0_4_ * (fVar3 - fVar5) + fVar5;
-            fVar18 = (param_1->output).buffer[uVar10 + 5];
+            fVar18 = (decoder->output).buffer[uVar10 + 5];
             uVar16 = (ulonglong)(iVar8 + 4);
-            *(float *)((longlong)param_3 + (-0xc - (longlong)param_2) + (longlong)pfVar1) = fVar18;
-            pfVar13[2] = (param_1->output).buffer[iVar8 * 2 + 6];
+            *(float *)((longlong)rightOut + (-0xc - (longlong)leftOut) + (longlong)pfVar1) = fVar18;
+            pfVar13[2] = (decoder->output).buffer[iVar8 * 2 + 6];
             fVar3 = (fVar18 + pfVar13[1]) * 0.5011872;
             auVar6 = vcmpss_avx(ZEXT416((uint)fVar5),ZEXT416((uint)fVar3),1);
             auVar6 = vblendvps_avx(auVar21,auVar20,auVar6);
             fVar3 = auVar6._0_4_ * (fVar5 - fVar3) + fVar3;
-            fVar18 = (param_1->output).buffer[uVar10 + 7];
-            *(float *)((longlong)param_3 + (-8 - (longlong)param_2) + (longlong)pfVar1) = fVar18;
+            fVar18 = (decoder->output).buffer[uVar10 + 7];
+            *(float *)((longlong)rightOut + (-8 - (longlong)leftOut) + (longlong)pfVar1) = fVar18;
             fVar18 = (fVar18 + pfVar13[2]) * 0.5011872;
             auVar6 = vcmpss_avx(ZEXT416((uint)fVar3),ZEXT416((uint)fVar18),1);
             auVar6 = vblendvps_avx(auVar21,auVar20,auVar6);
@@ -2522,13 +2531,13 @@ SD_VoiceNoPitchEnv(sd_decoder *param_1,float *param_2,float *param_3,uint param_
         if (uVar10 < uVar7) {
           iVar14 = uVar10 + iVar14;
           uVar16 = (ulonglong)(uVar7 - uVar10);
-          pfVar13 = param_2 + uVar15 + uVar11;
+          pfVar13 = leftOut + uVar15 + uVar11;
           do {
             uVar10 = iVar14 * 2;
-            *pfVar13 = (param_1->output).buffer[uVar10];
+            *pfVar13 = (decoder->output).buffer[uVar10];
             iVar14 = iVar14 + 1;
-            fVar18 = (param_1->output).buffer[uVar10 + 1];
-            *(float *)((longlong)param_3 + (-4 - (longlong)param_2) + (longlong)(pfVar13 + 1)) =
+            fVar18 = (decoder->output).buffer[uVar10 + 1];
+            *(float *)((longlong)rightOut + (-4 - (longlong)leftOut) + (longlong)(pfVar13 + 1)) =
                  fVar18;
             fVar18 = (fVar18 + *pfVar13) * 0.5011872;
             auVar6 = vcmpss_avx(auVar19._0_16_,ZEXT416((uint)fVar18),1);
@@ -2539,26 +2548,26 @@ SD_VoiceNoPitchEnv(sd_decoder *param_1,float *param_2,float *param_3,uint param_
           } while (uVar16 != 0);
         }
       }
-      puVar2 = &(param_1->output).count;
+      puVar2 = &(decoder->output).count;
       *puVar2 = *puVar2 - uVar7;
       uVar11 = (ulonglong)((int)uVar11 + uVar7);
-      param_4 = param_4 - uVar7;
-      if (uVar9 < (param_1->output).count) {
+      decodeCount = decodeCount - uVar7;
+      if (uVar9 < (decoder->output).count) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x19d,
                            ASSERT_TYPE_ASSERT,"(decoder->output.count <= totalFrameCount)","%s");
       }
-    } while (param_4 != 0);
+    } while (decodeCount != 0);
     iVar14 = (int)uVar11;
     fVar18 = auVar19._0_4_;
   }
-  *param_6 = fVar18;
-  if (uVar9 <= (param_1->output).head) {
+  *envelopeOut = fVar18;
+  if (uVar9 <= (decoder->output).head) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x1a2,
                        ASSERT_TYPE_ASSERT,"(decoder->output.head < totalFrameCount)","%s");
   }
-  if ((param_1->output).count <= uVar9) {
+  if ((decoder->output).count <= uVar9) {
     return iVar14;
   }
                     /* WARNING: Subroutine does not return */
@@ -2570,7 +2579,7 @@ SD_VoiceNoPitchEnv(sd_decoder *param_1,float *param_2,float *param_3,uint param_
 // 1427006A0  OnePoleHPF_ProcessArray  (snd/com_snd_biquad_eq.h:390)
 
 void __cdecl
-OnePoleHPF_ProcessArray(OnePoleFilter_t *param_1,float *param_2,float *param_3,int param_4)
+OnePoleHPF_ProcessArray(OnePoleFilter_t *p_state,float *p_input,float *p_output,int sampleCount)
 
 {
   ulonglong uVar1;
@@ -2594,26 +2603,26 @@ OnePoleHPF_ProcessArray(OnePoleFilter_t *param_1,float *param_2,float *param_3,i
   float local_b8;
   float local_b0;
   
-  fVar12 = param_1->m_delay;
-  local_c0 = (param_1->m_a).currentVal;
-  local_b0 = (param_1->m_b).currentVal;
-  uVar1._0_4_ = (param_1->m_a).A;
-  uVar1._4_4_ = (param_1->m_a).precalcB;
+  fVar12 = p_state->m_delay;
+  local_c0 = (p_state->m_a).currentVal;
+  local_b0 = (p_state->m_b).currentVal;
+  uVar1._0_4_ = (p_state->m_a).A;
+  uVar1._4_4_ = (p_state->m_a).precalcB;
   auVar15._8_8_ = 0;
   auVar15._0_8_ = uVar1;
   iVar6 = 0;
-  uVar2._0_4_ = (param_1->m_b).A;
-  uVar2._4_4_ = (param_1->m_b).precalcB;
+  uVar2._0_4_ = (p_state->m_b).A;
+  uVar2._4_4_ = (p_state->m_b).precalcB;
   auVar16._8_8_ = 0;
   auVar16._0_8_ = uVar2;
   auVar15 = vshufps_avx(auVar15,auVar15,0x55);
   auVar16 = vshufps_avx(auVar16,auVar16,0x55);
   fVar13 = auVar15._0_4_;
   fVar14 = auVar16._0_4_;
-  pfVar8 = param_2;
-  pfVar10 = param_3;
-  if (3 < param_4) {
-    uVar7 = (param_4 - 4U >> 2) + 1;
+  pfVar8 = p_input;
+  pfVar10 = p_output;
+  if (3 < sampleCount) {
+    uVar7 = (sampleCount - 4U >> 2) + 1;
     uVar11 = (ulonglong)uVar7;
     iVar6 = uVar7 * 4;
     do {
@@ -2622,17 +2631,17 @@ OnePoleHPF_ProcessArray(OnePoleFilter_t *param_1,float *param_2,float *param_3,i
       fVar5 = fVar3 * *pfVar8 + fVar4 * fVar12;
       *pfVar10 = *pfVar8 - fVar5;
       fVar3 = (fVar3 + 2.3283064e-10) * (float)(undefined4)uVar1 + fVar13;
-      fVar12 = *(float *)((longlong)param_2 + (4 - (longlong)param_3) + (longlong)pfVar10);
+      fVar12 = *(float *)((longlong)p_input + (4 - (longlong)p_output) + (longlong)pfVar10);
       fVar4 = (fVar4 + 2.3283064e-10) * (float)(undefined4)uVar2 + fVar14;
       fVar5 = fVar5 * fVar4 + fVar3 * fVar12;
       pfVar10[1] = fVar12 - fVar5;
-      fVar12 = *(float *)((longlong)param_2 + (8 - (longlong)param_3) + (longlong)pfVar10);
+      fVar12 = *(float *)((longlong)p_input + (8 - (longlong)p_output) + (longlong)pfVar10);
       fVar3 = (fVar3 + 2.3283064e-10) * (float)(undefined4)uVar1 + fVar13;
       fVar4 = (fVar4 + 2.3283064e-10) * (float)(undefined4)uVar2 + fVar14;
       fVar5 = fVar5 * fVar4 + fVar3 * fVar12;
       pfVar10[2] = fVar12 - fVar5;
       local_c0 = (fVar3 + 2.3283064e-10) * (float)(undefined4)uVar1 + fVar13;
-      fVar3 = *(float *)((longlong)param_2 + (0xc - (longlong)param_3) + (longlong)pfVar10);
+      fVar3 = *(float *)((longlong)p_input + (0xc - (longlong)p_output) + (longlong)pfVar10);
       fVar12 = (fVar4 + 2.3283064e-10) * (float)(undefined4)uVar2 + fVar14;
       local_b0 = fVar12 + 2.3283064e-10;
       fVar12 = fVar5 * fVar12 + local_c0 * fVar3;
@@ -2643,8 +2652,8 @@ OnePoleHPF_ProcessArray(OnePoleFilter_t *param_1,float *param_2,float *param_3,i
       uVar11 = uVar11 - 1;
     } while (uVar11 != 0);
   }
-  if (iVar6 < param_4) {
-    uVar11 = (ulonglong)(uint)(param_4 - iVar6);
+  if (iVar6 < sampleCount) {
+    uVar11 = (ulonglong)(uint)(sampleCount - iVar6);
     pfVar9 = pfVar8;
     do {
       fVar3 = *pfVar9;
@@ -2658,13 +2667,13 @@ OnePoleHPF_ProcessArray(OnePoleFilter_t *param_1,float *param_2,float *param_3,i
       uVar11 = uVar11 - 1;
     } while (uVar11 != 0);
   }
-  (param_1->m_a).A = (float)(undefined4)uVar1;
-  (param_1->m_a).precalcB = (float)uVar1._4_4_;
-  (param_1->m_b).A = (float)(undefined4)uVar2;
-  (param_1->m_b).precalcB = (float)uVar2._4_4_;
-  (param_1->m_a).currentVal = local_c0;
-  param_1->m_delay = fVar12;
-  (param_1->m_b).currentVal = local_b0;
+  (p_state->m_a).A = (float)(undefined4)uVar1;
+  (p_state->m_a).precalcB = (float)uVar1._4_4_;
+  (p_state->m_b).A = (float)(undefined4)uVar2;
+  (p_state->m_b).precalcB = (float)uVar2._4_4_;
+  (p_state->m_a).currentVal = local_c0;
+  p_state->m_delay = fVar12;
+  (p_state->m_b).currentVal = local_b0;
   return;
 }
 
@@ -2673,7 +2682,7 @@ OnePoleHPF_ProcessArray(OnePoleFilter_t *param_1,float *param_2,float *param_3,i
 
 void __cdecl
 OnePoleHPF_ProcessArrayStereoBlock
-          (OnePoleFilter_t *param_1,float *param_2,float *param_3,int param_4)
+          (OnePoleFilter_t *p_state,float *p_input,float *p_output,int sampleCount)
 
 {
   float *pfVar1;
@@ -2702,29 +2711,29 @@ OnePoleHPF_ProcessArrayStereoBlock
   float local_b8;
   float local_b0;
   
-  fVar17 = param_1->m_delay;
-  fVar18 = param_1->m_delay2;
-  uVar2._0_4_ = (param_1->m_a).A;
-  uVar2._4_4_ = (param_1->m_a).precalcB;
+  fVar17 = p_state->m_delay;
+  fVar18 = p_state->m_delay2;
+  uVar2._0_4_ = (p_state->m_a).A;
+  uVar2._4_4_ = (p_state->m_a).precalcB;
   auVar19._8_8_ = 0;
   auVar19._0_8_ = uVar2;
-  uVar3._0_4_ = (param_1->m_b).A;
-  uVar3._4_4_ = (param_1->m_b).precalcB;
+  uVar3._0_4_ = (p_state->m_b).A;
+  uVar3._4_4_ = (p_state->m_b).precalcB;
   auVar16._8_8_ = 0;
   auVar16._0_8_ = uVar3;
-  local_c0 = (param_1->m_a).currentVal;
-  pfVar14 = param_2 + param_4;
-  pfVar15 = param_3 + param_4;
-  local_b0 = (param_1->m_b).currentVal;
+  local_c0 = (p_state->m_a).currentVal;
+  pfVar14 = p_input + sampleCount;
+  pfVar15 = p_output + sampleCount;
+  local_b0 = (p_state->m_b).currentVal;
   iVar8 = 0;
   auVar19 = vshufps_avx(auVar19,auVar19,0x55);
   auVar16 = vshufps_avx(auVar16,auVar16,0x55);
   fVar21 = auVar16._0_4_;
   fVar20 = auVar19._0_4_;
-  pfVar10 = param_2;
-  pfVar12 = param_3;
-  if (3 < param_4) {
-    uVar9 = (param_4 - 4U >> 2) + 1;
+  pfVar10 = p_input;
+  pfVar12 = p_output;
+  if (3 < sampleCount) {
+    uVar9 = (sampleCount - 4U >> 2) + 1;
     uVar11 = (ulonglong)uVar9;
     iVar8 = uVar9 * 4;
     do {
@@ -2735,20 +2744,20 @@ OnePoleHPF_ProcessArrayStereoBlock
       fVar18 = fVar4 * *pfVar14 + fVar5 * fVar18;
       *pfVar15 = *pfVar14 - fVar18;
       fVar4 = (fVar4 + 2.3283064e-10) * (float)(undefined4)uVar2 + fVar20;
-      fVar17 = *(float *)((longlong)param_2 + (4 - (longlong)param_3) + (longlong)pfVar12);
+      fVar17 = *(float *)((longlong)p_input + (4 - (longlong)p_output) + (longlong)pfVar12);
       fVar5 = (fVar5 + 2.3283064e-10) * (float)(undefined4)uVar3 + fVar21;
       fVar6 = fVar4 * fVar17 + fVar5 * fVar6;
       pfVar12[1] = fVar17 - fVar6;
       fVar18 = fVar4 * pfVar14[1] + fVar5 * fVar18;
       pfVar15[1] = pfVar14[1] - fVar18;
-      fVar17 = *(float *)((longlong)param_2 + (8 - (longlong)param_3) + (longlong)pfVar12);
+      fVar17 = *(float *)((longlong)p_input + (8 - (longlong)p_output) + (longlong)pfVar12);
       fVar5 = (fVar5 + 2.3283064e-10) * (float)(undefined4)uVar3 + fVar21;
       fVar4 = (fVar4 + 2.3283064e-10) * (float)(undefined4)uVar2 + fVar20;
       fVar6 = fVar4 * fVar17 + fVar5 * fVar6;
       pfVar12[2] = fVar17 - fVar6;
       fVar7 = fVar4 * pfVar14[2] + fVar5 * fVar18;
       pfVar15[2] = pfVar14[2] - fVar7;
-      fVar18 = *(float *)((longlong)param_2 + (0xc - (longlong)param_3) + (longlong)pfVar12);
+      fVar18 = *(float *)((longlong)p_input + (0xc - (longlong)p_output) + (longlong)pfVar12);
       local_c0 = (fVar4 + 2.3283064e-10) * (float)(undefined4)uVar2 + fVar20;
       local_b0 = (fVar5 + 2.3283064e-10) * (float)(undefined4)uVar3 + fVar21;
       fVar17 = local_c0 * fVar18 + local_b0 * fVar6;
@@ -2764,8 +2773,8 @@ OnePoleHPF_ProcessArrayStereoBlock
       uVar11 = uVar11 - 1;
     } while (uVar11 != 0);
   }
-  if (iVar8 < param_4) {
-    uVar11 = (ulonglong)(uint)(param_4 - iVar8);
+  if (iVar8 < sampleCount) {
+    uVar11 = (ulonglong)(uint)(sampleCount - iVar8);
     pfVar13 = pfVar12;
     do {
       fVar4 = *(float *)(((longlong)pfVar10 - (longlong)pfVar12) + (longlong)pfVar13);
@@ -2783,27 +2792,27 @@ OnePoleHPF_ProcessArrayStereoBlock
       pfVar13 = pfVar1;
     } while (uVar11 != 0);
   }
-  (param_1->m_a).A = (float)(undefined4)uVar2;
-  (param_1->m_a).precalcB = (float)uVar2._4_4_;
-  (param_1->m_a).currentVal = local_c0;
-  (param_1->m_b).A = (float)(undefined4)uVar3;
-  (param_1->m_b).precalcB = (float)uVar3._4_4_;
-  param_1->m_delay = fVar17;
-  param_1->m_delay2 = fVar18;
-  (param_1->m_b).currentVal = local_b0;
+  (p_state->m_a).A = (float)(undefined4)uVar2;
+  (p_state->m_a).precalcB = (float)uVar2._4_4_;
+  (p_state->m_a).currentVal = local_c0;
+  (p_state->m_b).A = (float)(undefined4)uVar3;
+  (p_state->m_b).precalcB = (float)uVar3._4_4_;
+  p_state->m_delay = fVar17;
+  p_state->m_delay2 = fVar18;
+  (p_state->m_b).currentVal = local_b0;
   return;
 }
 
 
 // 1427014C0  SD_DecoderIsReady  (snd/sd_mix_voice.cpp:530)
 
-bool __cdecl SD_DecoderIsReady(sd_decoder *param_1)
+bool __cdecl SD_DecoderIsReady(sd_decoder *decoder)
 
 {
   uint uVar1;
   
-  uVar1 = (param_1->output).count;
-  if ((uVar1 != 0) && ((0xff < uVar1 || ((param_1->eos != false && (uVar1 < 0x200)))))) {
+  uVar1 = (decoder->output).count;
+  if ((uVar1 != 0) && ((0xff < uVar1 || ((decoder->eos != false && (uVar1 < 0x200)))))) {
     return true;
   }
   return false;
@@ -2817,7 +2826,7 @@ bool __cdecl SD_DecoderIsReady(sd_decoder *param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SD_VoiceIsReady(sd_voice *param_1,sd_voice_param *param_2)
+bool __cdecl SD_VoiceIsReady(sd_voice *voice,sd_voice_param *param)
 
 {
   uint uVar1;
@@ -2826,13 +2835,13 @@ bool __cdecl SD_VoiceIsReady(sd_voice *param_1,sd_voice_param *param_2)
   uint uVar4;
   float fVar5;
   
-  if (((((param_1->state == SD_VOICE_ACTIVE) && (param_1->done == false)) &&
-       ((uVar1 = param_1->autoSimId, uVar1 == 0xffffffff ||
+  if (((((voice->state == SD_VOICE_ACTIVE) && (voice->done == false)) &&
+       ((uVar1 = voice->autoSimId, uVar1 == 0xffffffff ||
         ((g_sd.mixParam == (sd_mix_master_param *)0x0 || ((g_sd.mixParam)->paused == false)))))) &&
-      ((param_1->syncState != SD_VOICE_SYNC_INIT || (param_1->isSync == false)))) &&
-     ((param_2 != (sd_voice_param *)0x0 && (param_2->paused == false)))) {
-    if (param_1->startDelayMixFrames == 0) {
-      if (param_1->position == 0) {
+      ((voice->syncState != SD_VOICE_SYNC_INIT || (voice->isSync == false)))) &&
+     ((param != (sd_voice_param *)0x0 && (param->paused == false)))) {
+    if (voice->startDelayMixFrames == 0) {
+      if (voice->position == 0) {
         if (uVar1 != 0xffffffff) {
           uVar4 = uVar1 & 0xffff;
           if (0x3f < uVar4) {
@@ -2845,8 +2854,8 @@ bool __cdecl SD_VoiceIsReady(sd_voice *param_1,sd_voice_param *param_2)
                               );
           }
           if (g_sd.autoSims[uVar4].instanceId == uVar1 >> 0x10) {
-            fVar5 = (float)(longlong)param_1->autoSimStartTimeStamp;
-            if ((longlong)param_1->autoSimStartTimeStamp < 0) {
+            fVar5 = (float)(longlong)voice->autoSimStartTimeStamp;
+            if ((longlong)voice->autoSimStartTimeStamp < 0) {
               fVar5 = fVar5 + 1.8446744e+19;
             }
             fVar5 = fVar5 * 0.048;
@@ -2858,22 +2867,22 @@ bool __cdecl SD_VoiceIsReady(sd_voice *param_1,sd_voice_param *param_2)
                 (longlong)fVar5 + lVar3 + g_sd.autoSims[uVar4].startTime * 0x100) {
               return false;
             }
-            if ((int)g_sd.autoSims[uVar4].currentShotCount < (int)param_1->autoSimShotCount) {
-              g_sd.autoSims[uVar4].currentShotCount = param_1->autoSimShotCount;
+            if ((int)g_sd.autoSims[uVar4].currentShotCount < (int)voice->autoSimShotCount) {
+              g_sd.autoSims[uVar4].currentShotCount = voice->autoSimShotCount;
             }
           }
         }
-        psVar2 = param_1->decoder;
+        psVar2 = voice->decoder;
         if (((((psVar2 == (sd_decoder *)0x0) || (uVar1 = (psVar2->output).count, uVar1 == 0)) ||
              ((uVar1 < 0x100 && ((psVar2->eos == false || (0x1ff < uVar1)))))) &&
-            (param_1->isCinematic == false)) &&
-           ((param_1->isArcade0 == false && (param_1->isArcade1 == false)))) {
+            (voice->isCinematic == false)) &&
+           ((voice->isArcade0 == false && (voice->isArcade1 == false)))) {
           return false;
         }
       }
       return true;
     }
-    param_1->startDelayMixFrames = param_1->startDelayMixFrames - 1;
+    voice->startDelayMixFrames = voice->startDelayMixFrames - 1;
   }
   return false;
 }
@@ -2885,22 +2894,22 @@ bool __cdecl SD_VoiceIsReady(sd_voice *param_1,sd_voice_param *param_2)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SD_SecondaryVoiceIsReady(sd_voice *param_1,sd_voice_param *param_2)
+bool __cdecl SD_SecondaryVoiceIsReady(sd_voice *voice,sd_voice_param *param)
 
 {
   uint uVar1;
   sd_decoder *psVar2;
   
-  if ((((((param_1->state == SD_VOICE_ACTIVE) && (param_1->done == false)) &&
-        ((param_1->autoSimId == -1 ||
+  if ((((((voice->state == SD_VOICE_ACTIVE) && (voice->done == false)) &&
+        ((voice->autoSimId == -1 ||
          ((g_sd.mixParam == (sd_mix_master_param *)0x0 || ((g_sd.mixParam)->paused == false)))))) &&
-       (param_2 != (sd_voice_param *)0x0)) && (param_2->paused == false)) &&
-     ((param_1->position != 0 ||
-      ((((psVar2 = param_1->decoder, psVar2 != (sd_decoder *)0x0 &&
+       (param != (sd_voice_param *)0x0)) && (param->paused == false)) &&
+     ((voice->position != 0 ||
+      ((((psVar2 = voice->decoder, psVar2 != (sd_decoder *)0x0 &&
          (uVar1 = (psVar2->output).count, uVar1 != 0)) &&
         ((0xff < uVar1 || ((psVar2->eos != false && (uVar1 < 0x200)))))) ||
-       ((param_1->isCinematic != false ||
-        ((param_1->isArcade0 != false || (param_1->isArcade1 != false)))))))))) {
+       ((voice->isCinematic != false || ((voice->isArcade0 != false || (voice->isArcade1 != false)))
+        ))))))) {
     return true;
   }
   return false;
@@ -2912,8 +2921,8 @@ bool __cdecl SD_SecondaryVoiceIsReady(sd_voice *param_1,sd_voice_param *param_2)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
 int __cdecl
-SD_VoiceDecoderRead(sd_voice *param_1,sd_decoder *param_2,int param_3,bool param_4,float param_5,
-                   float *param_6,float *param_7,float *param_8)
+SD_VoiceDecoderRead(sd_voice *voice,sd_decoder *decoder,int decodeCount,bool doPitch,float pitch,
+                   float *leftOut,float *rightOut,float *envelopeOut)
 
 {
   int iVar1;
@@ -2931,68 +2940,68 @@ SD_VoiceDecoderRead(sd_voice *param_1,sd_decoder *param_2,int param_3,bool param
   float fVar13;
   undefined1 auVar14 [64];
   
-  if (param_3 == 0) {
+  if (decodeCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x27f,
                        ASSERT_TYPE_ASSERT,"(decodeCount)","%s");
   }
-  if (param_8 == (float *)0x0) {
+  if (envelopeOut == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x281,
                        ASSERT_TYPE_ASSERT,"(envelopeOut)","%s");
   }
-  if (((ulonglong)param_6 & 0x1f) != 0) {
+  if (((ulonglong)leftOut & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x284,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( leftOut ) ) & 31 ) == 0 ) )",
                        "( ( ( uintptr_t )leftOut ) ) = 0x%llx");
   }
-  if (((ulonglong)param_7 & 0x1f) != 0) {
+  if (((ulonglong)rightOut & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x285,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( rightOut ) ) & 31 ) == 0 ) )",
                        "( ( ( uintptr_t )rightOut ) ) = 0x%llx");
   }
-  if ((param_2->eos == false) && ((int)(param_2->output).count <= (int)((float)param_3 * param_5)))
-  {
-    lVar9 = (longlong)&param_1[-0x521134].adsrParams.sustainLevel / 0x428;
+  if ((decoder->eos == false) && ((int)(decoder->output).count <= (int)((float)decodeCount * pitch))
+     ) {
+    lVar9 = (longlong)&voice[-0x521134].adsrParams.sustainLevel / 0x428;
     if (0xffffffff < lVar9 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    param_2->starvingVoiceIndex = (int)lVar9;
-    param_1->starvedThisFrame = 1;
+    decoder->starvingVoiceIndex = (int)lVar9;
+    voice->starvedThisFrame = 1;
     iVar12 = 0;
-    if (((0 < param_3) && (3 < (uint)param_3)) &&
-       ((param_6 + (param_3 + -1) < param_7 || (param_7 + (param_3 + -1) < param_6)))) {
-      uVar5 = param_3 & 0x80000003;
+    if (((0 < decodeCount) && (3 < (uint)decodeCount)) &&
+       ((leftOut + (decodeCount + -1) < rightOut || (rightOut + (decodeCount + -1) < leftOut)))) {
+      uVar5 = decodeCount & 0x80000003;
       if ((int)uVar5 < 0) {
         uVar5 = (uVar5 - 1 | 0xfffffffc) + 1;
       }
       do {
         iVar12 = iVar12 + 4;
-      } while (iVar12 < (int)(param_3 - uVar5));
-      iVar1 = (param_3 - uVar5) + 3;
+      } while (iVar12 < (int)(decodeCount - uVar5));
+      iVar1 = (decodeCount - uVar5) + 3;
       uVar10 = (ulonglong)((int)(iVar1 + (iVar1 >> 0x1f & 3U)) >> 2);
-      pfVar7 = param_6;
+      pfVar7 = leftOut;
       for (lVar9 = (uVar10 & 0xfffffffffffffff) << 2; lVar9 != 0; lVar9 = lVar9 + -1) {
         *pfVar7 = 0.0;
         pfVar7 = pfVar7 + 1;
       }
-      pfVar7 = param_7;
+      pfVar7 = rightOut;
       for (lVar9 = (uVar10 & 0xfffffffffffffff) << 2; lVar9 != 0; lVar9 = lVar9 + -1) {
         *pfVar7 = 0.0;
         pfVar7 = pfVar7 + 1;
       }
     }
     lVar9 = (longlong)iVar12;
-    uVar5 = param_3;
-    if (lVar9 < param_3) {
-      pfVar7 = param_7 + lVar9;
-      lVar9 = param_3 - lVar9;
+    uVar5 = decodeCount;
+    if (lVar9 < decodeCount) {
+      pfVar7 = rightOut + lVar9;
+      lVar9 = decodeCount - lVar9;
       do {
-        *(undefined4 *)(((longlong)param_6 - (longlong)param_7) + (longlong)pfVar7) = 0;
+        *(undefined4 *)(((longlong)leftOut - (longlong)rightOut) + (longlong)pfVar7) = 0;
         *pfVar7 = 0.0;
         pfVar7 = pfVar7 + 1;
         lVar9 = lVar9 + -1;
@@ -3000,49 +3009,49 @@ SD_VoiceDecoderRead(sd_voice *param_1,sd_decoder *param_2,int param_3,bool param
     }
   }
   else {
-    param_2->starvingVoiceIndex = -1;
-    *param_8 = 0.0;
+    decoder->starvingVoiceIndex = -1;
+    *envelopeOut = 0.0;
     uVar5 = 0;
-    if (param_1->trackEnvelope == false) {
-      if (param_4) {
-        uVar6 = (param_2->output).count;
-        uVar8 = (param_2->output).head - uVar6;
-        if (param_1->channelCount == 1) {
+    if (voice->trackEnvelope == false) {
+      if (doPitch) {
+        uVar6 = (decoder->output).count;
+        uVar8 = (decoder->output).head - uVar6;
+        if (voice->channelCount == 1) {
           uVar8 = uVar8 & 0x3ff;
           uVar10 = (ulonglong)uVar8;
           uVar11 = (ulonglong)(uVar8 + 1 & 0x3ff);
           if (8 < uVar6) {
             uVar5 = 0;
-            fVar13 = param_2->pitchFraction;
+            fVar13 = decoder->pitchFraction;
             uVar6 = 0;
-            if (param_3 != 0) {
+            if (decodeCount != 0) {
               do {
                 uVar5 = uVar6;
-                if ((param_2->output).count == 0) break;
+                if ((decoder->output).count == 0) break;
                 fVar4 = 1.0 - fVar13;
-                fVar2 = fVar13 * (param_2->output).buffer[uVar11];
-                fVar13 = fVar13 + param_5;
-                *param_6 = fVar4 * (param_2->output).buffer[uVar10] + fVar2;
+                fVar2 = fVar13 * (decoder->output).buffer[uVar11];
+                fVar13 = fVar13 + pitch;
+                *leftOut = fVar4 * (decoder->output).buffer[uVar10] + fVar2;
                 if (1.0 <= fVar13) {
-                  uVar6 = (param_2->output).count;
+                  uVar6 = (decoder->output).count;
                   do {
                     uVar10 = (ulonglong)((int)uVar10 + 1U & 0x3ff);
                     uVar11 = (ulonglong)((int)uVar11 + 1U & 0x3ff);
                     uVar6 = uVar6 - 1;
-                    (param_2->output).count = uVar6;
+                    (decoder->output).count = uVar6;
                     fVar13 = fVar13 + -1.0;
                     if (uVar6 == 0) break;
                   } while (1.0 <= fVar13);
                 }
                 uVar5 = uVar5 + 1;
-                param_6 = param_6 + 1;
+                leftOut = leftOut + 1;
                 uVar6 = uVar5;
-              } while (uVar5 < (uint)param_3);
+              } while (uVar5 < (uint)decodeCount);
             }
-            if (((param_2->output).count < 9) && (param_2->eos != false)) {
-              (param_2->output).count = 0;
+            if (((decoder->output).count < 9) && (decoder->eos != false)) {
+              (decoder->output).count = 0;
             }
-            param_2->pitchFraction = fVar13;
+            decoder->pitchFraction = fVar13;
           }
         }
         else {
@@ -3052,87 +3061,87 @@ SD_VoiceDecoderRead(sd_voice *param_1,sd_decoder *param_2,int param_3,bool param
           uVar5 = 0;
           if (8 < uVar6) {
             uVar5 = 0;
-            fVar13 = param_2->pitchFraction;
-            if (param_3 != 0) {
-              lVar9 = (longlong)param_6 - (longlong)param_7;
+            fVar13 = decoder->pitchFraction;
+            if (decodeCount != 0) {
+              lVar9 = (longlong)leftOut - (longlong)rightOut;
               do {
-                if ((param_2->output).count == 0) break;
+                if ((decoder->output).count == 0) break;
                 fVar4 = 1.0 - fVar13;
-                *(float *)((longlong)param_7 + lVar9) =
-                     fVar13 * (param_2->output).buffer[uVar11] +
-                     fVar4 * (param_2->output).buffer[uVar10];
-                fVar2 = fVar13 * (param_2->output).buffer[(int)uVar11 + 1];
-                fVar13 = fVar13 + param_5;
-                *param_7 = fVar2 + fVar4 * (param_2->output).buffer[(int)uVar10 + 1];
+                *(float *)((longlong)rightOut + lVar9) =
+                     fVar13 * (decoder->output).buffer[uVar11] +
+                     fVar4 * (decoder->output).buffer[uVar10];
+                fVar2 = fVar13 * (decoder->output).buffer[(int)uVar11 + 1];
+                fVar13 = fVar13 + pitch;
+                *rightOut = fVar2 + fVar4 * (decoder->output).buffer[(int)uVar10 + 1];
                 if (1.0 <= fVar13) {
-                  uVar6 = (param_2->output).count;
+                  uVar6 = (decoder->output).count;
                   do {
                     uVar10 = (ulonglong)((int)uVar10 + 2U & 0x3ff);
                     uVar11 = (ulonglong)((int)uVar11 + 2U & 0x3ff);
                     uVar6 = uVar6 - 1;
-                    (param_2->output).count = uVar6;
+                    (decoder->output).count = uVar6;
                     fVar13 = fVar13 + -1.0;
                     if (uVar6 == 0) break;
                   } while (1.0 <= fVar13);
                 }
                 uVar5 = uVar5 + 1;
-                param_7 = param_7 + 1;
-              } while (uVar5 < (uint)param_3);
+                rightOut = rightOut + 1;
+              } while (uVar5 < (uint)decodeCount);
             }
-            if (((param_2->output).count < 9) && (param_2->eos != false)) {
-              (param_2->output).count = 0;
+            if (((decoder->output).count < 9) && (decoder->eos != false)) {
+              (decoder->output).count = 0;
             }
-            param_2->pitchFraction = fVar13;
+            decoder->pitchFraction = fVar13;
           }
         }
       }
       else {
-        uVar5 = SD_VoiceNoPitch(param_2,param_6,param_7,param_3,param_1->channelCount);
+        uVar5 = SD_VoiceNoPitch(decoder,leftOut,rightOut,decodeCount,voice->channelCount);
       }
     }
-    else if (param_4) {
-      uVar6 = (param_2->output).count;
-      uVar8 = (param_2->output).head - uVar6;
-      if (param_1->channelCount == 1) {
+    else if (doPitch) {
+      uVar6 = (decoder->output).count;
+      uVar8 = (decoder->output).head - uVar6;
+      if (voice->channelCount == 1) {
         uVar8 = uVar8 & 0x3ff;
         uVar10 = (ulonglong)uVar8;
         uVar11 = (ulonglong)(uVar8 + 1 & 0x3ff);
         if (8 < uVar6) {
           uVar5 = 0;
-          fVar13 = param_2->pitchFraction;
+          fVar13 = decoder->pitchFraction;
           auVar14 = ZEXT864(0);
-          if (param_3 != 0) {
+          if (decodeCount != 0) {
             uVar5 = 0;
             do {
-              if ((param_2->output).count == 0) break;
-              fVar2 = (1.0 - fVar13) * (param_2->output).buffer[uVar10] +
-                      fVar13 * (param_2->output).buffer[uVar11];
+              if ((decoder->output).count == 0) break;
+              fVar2 = (1.0 - fVar13) * (decoder->output).buffer[uVar10] +
+                      fVar13 * (decoder->output).buffer[uVar11];
               auVar3 = vcmpss_avx(auVar14._0_16_,ZEXT416((uint)fVar2),1);
               auVar3 = vblendvps_avx(SUB6416(ZEXT464(0x3f7fb44a),0),SUB6416(ZEXT464(0x3f7f974a),0),
                                      auVar3);
-              fVar13 = fVar13 + param_5;
+              fVar13 = fVar13 + pitch;
               auVar14 = ZEXT464((uint)((auVar14._0_4_ - fVar2) * auVar3._0_4_ + fVar2));
-              *param_6 = fVar2;
+              *leftOut = fVar2;
               if (1.0 <= fVar13) {
-                uVar6 = (param_2->output).count;
+                uVar6 = (decoder->output).count;
                 do {
                   uVar10 = (ulonglong)((int)uVar10 + 1U & 0x3ff);
                   uVar11 = (ulonglong)((int)uVar11 + 1U & 0x3ff);
                   uVar6 = uVar6 - 1;
-                  (param_2->output).count = uVar6;
+                  (decoder->output).count = uVar6;
                   fVar13 = fVar13 + -1.0;
                   if (uVar6 == 0) break;
                 } while (1.0 <= fVar13);
               }
               uVar5 = uVar5 + 1;
-              param_6 = param_6 + 1;
-            } while (uVar5 < (uint)param_3);
+              leftOut = leftOut + 1;
+            } while (uVar5 < (uint)decodeCount);
           }
-          if (((param_2->output).count < 9) && (param_2->eos != false)) {
-            (param_2->output).count = 0;
+          if (((decoder->output).count < 9) && (decoder->eos != false)) {
+            (decoder->output).count = 0;
           }
-          param_2->pitchFraction = fVar13;
-          *param_8 = auVar14._0_4_;
+          decoder->pitchFraction = fVar13;
+          *envelopeOut = auVar14._0_4_;
         }
       }
       else {
@@ -3142,48 +3151,49 @@ SD_VoiceDecoderRead(sd_voice *param_1,sd_decoder *param_2,int param_3,bool param
         uVar5 = 0;
         if (8 < uVar6) {
           uVar5 = 0;
-          fVar13 = param_2->pitchFraction;
+          fVar13 = decoder->pitchFraction;
           auVar14 = ZEXT864(0);
-          if (param_3 != 0) {
-            lVar9 = (longlong)param_7 - (longlong)param_6;
+          if (decodeCount != 0) {
+            lVar9 = (longlong)rightOut - (longlong)leftOut;
             do {
-              if ((param_2->output).count == 0) break;
-              *param_6 = fVar13 * (param_2->output).buffer[uVar11] +
-                         (1.0 - fVar13) * (param_2->output).buffer[uVar10];
-              fVar2 = fVar13 * (param_2->output).buffer[(int)uVar11 + 1] +
-                      (1.0 - fVar13) * (param_2->output).buffer[(int)uVar10 + 1];
-              *(float *)(lVar9 + (longlong)param_6) = fVar2;
-              fVar2 = (fVar2 + *param_6) * 0.5011872;
+              if ((decoder->output).count == 0) break;
+              *leftOut = fVar13 * (decoder->output).buffer[uVar11] +
+                         (1.0 - fVar13) * (decoder->output).buffer[uVar10];
+              fVar2 = fVar13 * (decoder->output).buffer[(int)uVar11 + 1] +
+                      (1.0 - fVar13) * (decoder->output).buffer[(int)uVar10 + 1];
+              *(float *)(lVar9 + (longlong)leftOut) = fVar2;
+              fVar2 = (fVar2 + *leftOut) * 0.5011872;
               auVar3 = vcmpss_avx(auVar14._0_16_,ZEXT416((uint)fVar2),1);
               auVar3 = vblendvps_avx(SUB6416(ZEXT464(0x3f7fb44a),0),SUB6416(ZEXT464(0x3f7f974a),0),
                                      auVar3);
-              fVar13 = fVar13 + param_5;
+              fVar13 = fVar13 + pitch;
               auVar14 = ZEXT464((uint)((auVar14._0_4_ - fVar2) * auVar3._0_4_ + fVar2));
               if (1.0 <= fVar13) {
-                uVar6 = (param_2->output).count;
+                uVar6 = (decoder->output).count;
                 do {
                   uVar10 = (ulonglong)((int)uVar10 + 2U & 0x3ff);
                   uVar11 = (ulonglong)((int)uVar11 + 2U & 0x3ff);
                   uVar6 = uVar6 - 1;
-                  (param_2->output).count = uVar6;
+                  (decoder->output).count = uVar6;
                   fVar13 = fVar13 + -1.0;
                   if (uVar6 == 0) break;
                 } while (1.0 <= fVar13);
               }
               uVar5 = uVar5 + 1;
-              param_6 = param_6 + 1;
-            } while (uVar5 < (uint)param_3);
+              leftOut = leftOut + 1;
+            } while (uVar5 < (uint)decodeCount);
           }
-          if (((param_2->output).count < 9) && (param_2->eos != false)) {
-            (param_2->output).count = 0;
+          if (((decoder->output).count < 9) && (decoder->eos != false)) {
+            (decoder->output).count = 0;
           }
-          param_2->pitchFraction = fVar13;
-          *param_8 = auVar14._0_4_;
+          decoder->pitchFraction = fVar13;
+          *envelopeOut = auVar14._0_4_;
         }
       }
     }
     else {
-      uVar5 = SD_VoiceNoPitchEnv(param_2,param_6,param_7,param_3,param_1->channelCount,param_8);
+      uVar5 = SD_VoiceNoPitchEnv(decoder,leftOut,rightOut,decodeCount,voice->channelCount,
+                                 envelopeOut);
     }
   }
   return uVar5;
@@ -3197,31 +3207,31 @@ SD_VoiceDecoderRead(sd_voice *param_1,sd_decoder *param_2,int param_3,bool param
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SD_VoiceRead(sd_voice *param_1,sd_voice_param *param_2,float *param_3,float *param_4)
+bool __cdecl SD_VoiceRead(sd_voice *voice,sd_voice_param *param,float *leftOut,float *rightOut)
 
 {
   uint uVar1;
   sd_decoder *psVar2;
-  float fVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  int iVar6;
+  float pitch;
+  dvar_t *pdVar3;
+  bool bVar4;
+  int iVar5;
   
-  pdVar4 = DVARBOOL_bg_cinematicFullscreen;
-  if (param_1->decodeState == SD_VOICE_DECODE_STATE_DONE) {
+  pdVar3 = DVARBOOL_bg_cinematicFullscreen;
+  if (voice->decodeState == SD_VOICE_DECODE_STATE_DONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x2d9,
                        ASSERT_TYPE_ASSERT,"(voice->decodeState != SD_VOICE_DECODE_STATE_DONE)","%s")
     ;
   }
-  if ((param_1->decoder != (sd_decoder *)0x0) && (param_1->decoder->error != false)) {
-    param_1->decodeState = SD_VOICE_DECODE_STATE_DONE;
+  if ((voice->decoder != (sd_decoder *)0x0) && (voice->decoder->error != false)) {
+    voice->decodeState = SD_VOICE_DECODE_STATE_DONE;
     return true;
   }
-  if ((param_1->isCinematic != false) && (DVARBOOL_bg_cinematicFullscreen != (dvar_t *)0x0)) {
+  if ((voice->isCinematic != false) && (DVARBOOL_bg_cinematicFullscreen != (dvar_t *)0x0)) {
     if ((g_checkServerThread) &&
-       (((bVar5 = Sys_IsAnyServerThreadWork(), bVar5 &&
-         (uVar1 = pdVar4->flags, (uVar1 & 0x81488) != 0)) && ((uVar1 >> 0x12 & 1) == 0)))) {
+       (((bVar4 = Sys_IsAnyServerThreadWork(), bVar4 &&
+         (uVar1 = pdVar3->flags, (uVar1 & 0x81488) != 0)) && ((uVar1 >> 0x12 & 1) == 0)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x264,
                          ASSERT_TYPE_ASSERT,
@@ -3230,59 +3240,58 @@ bool __cdecl SD_VoiceRead(sd_voice *param_1,sd_voice_param *param_2,float *param
                          "%s\n\tAccessing dvar \'%s\' from server context when we were not expected to, this can cause performance issues all the way to complete deadlocks."
                         );
     }
-    if ((pdVar4->current).enabled == false) {
+    if ((pdVar3->current).enabled == false) {
       if (g_sd.hasCinematicSound == false) {
         g_sd.hasCinematicSound = true;
-        bVar5 = SD_MixBinkAsVoice(param_3,param_4,0x100);
-        if (bVar5) {
+        bVar4 = SD_MixBinkAsVoice(leftOut,rightOut,0x100);
+        if (bVar4) {
           return false;
         }
       }
       return true;
     }
   }
-  iVar6 = 0;
-  if ((param_1->decodeState == SD_VOICE_DECODE_NORMAL) &&
-     (psVar2 = param_1->decoder, iVar6 = 0, psVar2 != (sd_decoder *)0x0)) {
+  iVar5 = 0;
+  if ((voice->decodeState == SD_VOICE_DECODE_NORMAL) &&
+     (psVar2 = voice->decoder, iVar5 = 0, psVar2 != (sd_decoder *)0x0)) {
     uVar1 = (psVar2->output).count;
-    fVar3 = (float)((param_1->source).entry)->frameRate * 2.0833333e-05 * param_2->pitch;
-    iVar6 = SD_VoiceDecoderRead(param_1,psVar2,0x100,0.001 < ABS(1.0 - fVar3),fVar3,param_3,param_4,
-                                &param_1->envelope);
-    psVar2 = param_1->decoder;
-    param_1->playedPosition =
-         param_1->playedPosition + (longlong)(int)(uVar1 - (psVar2->output).count);
+    pitch = (float)((voice->source).entry)->frameRate * 2.0833333e-05 * param->pitch;
+    iVar5 = SD_VoiceDecoderRead(voice,psVar2,0x100,0.001 < ABS(1.0 - pitch),pitch,leftOut,rightOut,
+                                &voice->envelope);
+    psVar2 = voice->decoder;
+    voice->playedPosition = voice->playedPosition + (longlong)(int)(uVar1 - (psVar2->output).count);
     if ((psVar2->done == true) && ((psVar2->output).count == 0)) {
       LOCK();
       UNLOCK();
-      SD_DecoderFree(param_1->decoder);
-      param_1->decoder = (sd_decoder *)0x0;
-      param_1->done = true;
+      SD_DecoderFree(voice->decoder);
+      voice->decoder = (sd_decoder *)0x0;
+      voice->done = true;
     }
   }
-  return iVar6 == 0;
+  return iVar5 == 0;
 }
 
 
 // 142703700  SD_VoiceGetMixSrcBuffer  (snd/sd_mix_voice.cpp:840)
 
-float * __cdecl SD_VoiceGetMixSrcBuffer(sd_voice_src param_1,sd_voice_mix_temp_state *param_2)
+float * __cdecl SD_VoiceGetMixSrcBuffer(sd_voice_src src,sd_voice_mix_temp_state *tmpState)
 
 {
-  if (param_1 == SD_VOICE_SRC_TRANSPORT) {
-    return param_2->transport;
+  if (src == SD_VOICE_SRC_TRANSPORT) {
+    return tmpState->transport;
   }
-  if (param_1 == SD_VOICE_SRC_SCRATCH_1) {
-    return param_2->scratch1;
+  if (src == SD_VOICE_SRC_SCRATCH_1) {
+    return tmpState->scratch1;
   }
-  if (param_1 == SD_VOICE_SRC_SCRATCH_2) {
-    return param_2->scratch2;
+  if (src == SD_VOICE_SRC_SCRATCH_2) {
+    return tmpState->scratch2;
   }
-  if (param_1 != SD_VOICE_SRC_SCRATCH_3) {
+  if (src != SD_VOICE_SRC_SCRATCH_3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x358,
                        ASSERT_TYPE_ASSERT,"","Unknown voice source type %d.");
   }
-  return param_2->scratch3;
+  return tmpState->scratch3;
 }
 
 
@@ -3291,20 +3300,20 @@ float * __cdecl SD_VoiceGetMixSrcBuffer(sd_voice_src param_1,sd_voice_mix_temp_s
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
 float * __cdecl
-SD_VoiceGetMixDestBuffer(sd_voice_dest param_1,sd_voice_mix_temp_state *param_2,int param_3)
+SD_VoiceGetMixDestBuffer(sd_voice_dest dest,sd_voice_mix_temp_state *tmpState,int busIndex)
 
 {
-  if (param_1 == SD_VOICE_DEST_SCRATCH_1) {
-    return param_2->scratch1;
+  if (dest == SD_VOICE_DEST_SCRATCH_1) {
+    return tmpState->scratch1;
   }
-  if (param_1 == SD_VOICE_DEST_SCRATCH_2) {
-    return param_2->scratch2;
+  if (dest == SD_VOICE_DEST_SCRATCH_2) {
+    return tmpState->scratch2;
   }
-  if (param_1 == SD_VOICE_DEST_SCRATCH_3) {
-    return param_2->scratch3;
+  if (dest == SD_VOICE_DEST_SCRATCH_3) {
+    return tmpState->scratch3;
   }
-  if (param_1 != SD_VOICE_DEST_BUS) {
-    if (param_1 != SD_VOICE_DEST_PAD) {
+  if (dest != SD_VOICE_DEST_BUS) {
+    if (dest != SD_VOICE_DEST_PAD) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x377,
                          ASSERT_TYPE_ASSERT,"","Unknown voice destination type %d.");
@@ -3313,12 +3322,12 @@ SD_VoiceGetMixDestBuffer(sd_voice_dest param_1,sd_voice_mix_temp_state *param_2,
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x372,
                        ASSERT_TYPE_ASSERT,"","Pad mixing not supported on this platform.");
   }
-  if (0x10 < (uint)param_3) {
+  if (0x10 < (uint)busIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd.h",0x243,ASSERT_TYPE_ASSERT,
                        "(i<SND_BUS_COUNT)","%s");
   }
-  return g_sd.busBuffers + (uint)(param_3 << 0xc);
+  return g_sd.busBuffers + (uint)(busIndex << 0xc);
 }
 
 
@@ -3333,7 +3342,7 @@ SD_VoiceGetMixDestBuffer(sd_voice_dest param_1,sd_voice_mix_temp_state *param_2,
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SD_MixVoice(sd_voice *param_1,sd_voice_param *param_2,float *param_3,bool param_4)
+void __cdecl SD_MixVoice(sd_voice *voice,sd_voice_param *param,float *busBuffers,bool stopping)
 
 {
   float (*pafVar1) [32];
@@ -3343,31 +3352,31 @@ void __cdecl SD_MixVoice(sd_voice *param_1,sd_voice_param *param_2,float *param_
   undefined8 uVar5;
   undefined8 uVar6;
   undefined8 uVar7;
-  array<float_const_*,1> aVar8;
-  bool bVar9;
-  int iVar10;
+  array<float_const_*,1> sequentialOutputBuffer;
+  bool bVar8;
+  int iVar9;
+  float *pfVar10;
   float *pfVar11;
-  float *pfVar12;
-  array<float_const_*,1> aVar13;
-  float (*pafVar14) [32];
-  longlong lVar15;
-  ulonglong uVar16;
-  sd_voice *psVar17;
+  array<float_const_*,1> aVar12;
+  float (*pafVar13) [32];
+  longlong lVar14;
+  ulonglong uVar15;
+  sd_voice *psVar16;
+  uint uVar17;
   uint uVar18;
-  uint uVar19;
-  sd_voice_cmd_entry *psVar20;
-  float **ppfVar21;
-  sd_voice_param *psVar22;
-  float fVar23;
+  sd_voice_cmd_entry *psVar19;
+  float **ppfVar20;
+  sd_voice_param *psVar21;
+  float fVar22;
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
-  float fVar24;
-  undefined1 auVar25 [16];
-  undefined1 auVar26 [64];
-  float fVar27;
+  float fVar23;
+  undefined1 auVar24 [16];
+  undefined1 auVar25 [64];
+  float fVar26;
+  undefined1 auVar27 [64];
   undefined1 auVar28 [64];
   undefined1 auVar29 [64];
-  undefined1 auVar30 [64];
   undefined1 auStackY_21a8 [32];
   uint uStack_2140;
   uint uStack_213c;
@@ -3385,25 +3394,25 @@ void __cdecl SD_MixVoice(sd_voice *param_1,sd_voice_param *param_2,float *param_
   
   local_a0 = 0xfffffffffffffffe;
   local_c0 = __security_cookie ^ (ulonglong)auStackY_21a8;
-  auVar26 = ZEXT464(0x3f800000);
-  auVar25 = auVar26._0_16_;
-  auVar28 = ZEXT1664(auVar25);
-  auVar30 = ZEXT1664(auVar25);
-  auVar29 = ZEXT1664(auVar25);
-  local_2120 = param_2;
-  local_2118 = param_1;
-  if (param_2 == (sd_voice_param *)0x0) {
+  auVar25 = ZEXT464(0x3f800000);
+  auVar24 = auVar25._0_16_;
+  auVar27 = ZEXT1664(auVar24);
+  auVar29 = ZEXT1664(auVar24);
+  auVar28 = ZEXT1664(auVar24);
+  local_2120 = param;
+  local_2118 = voice;
+  if (param == (sd_voice_param *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x38a,
                        ASSERT_TYPE_ASSERT,"(param)","%s");
   }
-  fVar24 = 1.8446744e+19;
-  fVar27 = 9.223372e+18;
-  if (param_4) {
-    uVar19 = param_1->autoSimId;
-    if (uVar19 != 0xffffffff) {
-      uVar18 = uVar19 & 0xffff;
-      if (0x3f < uVar18) {
+  fVar23 = 1.8446744e+19;
+  fVar26 = 9.223372e+18;
+  if (stopping) {
+    uVar18 = voice->autoSimId;
+    if (uVar18 != 0xffffffff) {
+      uVar17 = uVar18 & 0xffff;
+      if (0x3f < uVar17) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x1f9,
                            ASSERT_TYPE_ASSERT,
@@ -3412,13 +3421,13 @@ void __cdecl SD_MixVoice(sd_voice *param_1,sd_voice_param *param_2,float *param_
                            "autoSimIndex doesn\'t index ARRAY_COUNT( g_sd.autoSims )\n\t%i not in [0, %i)"
                           );
       }
-      if ((g_sd.autoSims[uVar18].instanceId == uVar19 >> 0x10) &&
-         (param_1->autoSimShotCount == g_sd.autoSims[uVar18].currentShotCount)) goto LAB_14270175f;
+      if ((g_sd.autoSims[uVar17].instanceId == uVar18 >> 0x10) &&
+         (voice->autoSimShotCount == g_sd.autoSims[uVar17].currentShotCount)) goto LAB_14270175f;
     }
-    uVar19 = param_1->autoSimId;
-    if (uVar19 != 0xffffffff) {
-      uVar18 = uVar19 & 0xffff;
-      if (0x3f < uVar18) {
+    uVar18 = voice->autoSimId;
+    if (uVar18 != 0xffffffff) {
+      uVar17 = uVar18 & 0xffff;
+      if (0x3f < uVar17) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x1d8,
                            ASSERT_TYPE_ASSERT,
@@ -3427,64 +3436,64 @@ void __cdecl SD_MixVoice(sd_voice *param_1,sd_voice_param *param_2,float *param_
                            "autoSimIndex doesn\'t index ARRAY_COUNT( g_sd.autoSims )\n\t%i not in [0, %i)"
                           );
       }
-      if (g_sd.autoSims[uVar18].instanceId == uVar19 >> 0x10) {
-        fVar23 = (float)(longlong)param_1->autoSimStopTimeStamp;
-        if ((longlong)param_1->autoSimStopTimeStamp < 0) {
-          fVar23 = fVar23 + 1.8446744e+19;
+      if (g_sd.autoSims[uVar17].instanceId == uVar18 >> 0x10) {
+        fVar22 = (float)(longlong)voice->autoSimStopTimeStamp;
+        if ((longlong)voice->autoSimStopTimeStamp < 0) {
+          fVar22 = fVar22 + 1.8446744e+19;
         }
-        fVar23 = fVar23 * 0.048;
-        lVar15 = 0;
-        if ((9.223372e+18 <= fVar23) && (fVar23 = fVar23 - 9.223372e+18, fVar23 < 9.223372e+18)) {
-          lVar15 = -0x8000000000000000;
+        fVar22 = fVar22 * 0.048;
+        lVar14 = 0;
+        if ((9.223372e+18 <= fVar22) && (fVar22 = fVar22 - 9.223372e+18, fVar22 < 9.223372e+18)) {
+          lVar14 = -0x8000000000000000;
         }
         if (g_sd.autoSimClock * 0x100 + 0x100 <=
-            lVar15 + (longlong)fVar23 + g_sd.autoSims[uVar18].startTime * 0x100) goto LAB_14270175f;
+            lVar14 + (longlong)fVar22 + g_sd.autoSims[uVar17].startTime * 0x100) goto LAB_14270175f;
       }
     }
-    fVar27 = 9.223372e+18;
-    fVar24 = 1.8446744e+19;
-    iVar10 = I_clamp(1 - param_1->stopFadeState,0,2);
-    auVar28 = ZEXT464((uint)((float)iVar10 * 0.5));
-    param_1->stopFadeState = param_1->stopFadeState + 1;
+    fVar26 = 9.223372e+18;
+    fVar23 = 1.8446744e+19;
+    iVar9 = I_clamp(1 - voice->stopFadeState,0,2);
+    auVar27 = ZEXT464((uint)((float)iVar9 * 0.5));
+    voice->stopFadeState = voice->stopFadeState + 1;
   }
 LAB_14270175f:
-  if (param_1->secondaryGroupId != 0) {
-    if ((param_1->secondaryMaster != (sd_voice *)0x0) &&
-       (param_1->secondaryMaster->secondaryGroupReady == false)) {
+  if (voice->secondaryGroupId != 0) {
+    if ((voice->secondaryMaster != (sd_voice *)0x0) &&
+       (voice->secondaryMaster->secondaryGroupReady == false)) {
       return;
     }
-    if ((1 < param_1->secondaryGroupSize) && (param_1->secondaryGroupReady == false)) {
+    if ((1 < voice->secondaryGroupSize) && (voice->secondaryGroupReady == false)) {
       return;
     }
   }
-  if (param_1->state != SD_VOICE_ACTIVE) {
+  if (voice->state != SD_VOICE_ACTIVE) {
     return;
   }
-  if (param_1->done != false) {
+  if (voice->done != false) {
     return;
   }
-  uVar19 = param_1->autoSimId;
-  if (((uVar19 != 0xffffffff) && (g_sd.mixParam != (sd_mix_master_param *)0x0)) &&
+  uVar18 = voice->autoSimId;
+  if (((uVar18 != 0xffffffff) && (g_sd.mixParam != (sd_mix_master_param *)0x0)) &&
      ((g_sd.mixParam)->paused != false)) {
     return;
   }
-  if ((param_1->syncState == SD_VOICE_SYNC_INIT) && (param_1->isSync != false)) {
+  if ((voice->syncState == SD_VOICE_SYNC_INIT) && (voice->isSync != false)) {
     return;
   }
-  if (param_2 == (sd_voice_param *)0x0) {
+  if (param == (sd_voice_param *)0x0) {
     return;
   }
-  if (param_2->paused != false) {
+  if (param->paused != false) {
     return;
   }
-  if (param_1->startDelayMixFrames != 0) {
-    param_1->startDelayMixFrames = param_1->startDelayMixFrames - 1;
+  if (voice->startDelayMixFrames != 0) {
+    voice->startDelayMixFrames = voice->startDelayMixFrames - 1;
     return;
   }
-  if (param_1->position == 0) {
-    if (uVar19 != 0xffffffff) {
-      uVar18 = uVar19 & 0xffff;
-      if (0x3f < uVar18) {
+  if (voice->position == 0) {
+    if (uVar18 != 0xffffffff) {
+      uVar17 = uVar18 & 0xffff;
+      if (0x3f < uVar17) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x1b3,
                            ASSERT_TYPE_ASSERT,
@@ -3493,262 +3502,261 @@ LAB_14270175f:
                            "autoSimIndex doesn\'t index ARRAY_COUNT( g_sd.autoSims )\n\t%i not in [0, %i)"
                           );
       }
-      if (g_sd.autoSims[uVar18].instanceId == uVar19 >> 0x10) {
-        fVar23 = (float)(longlong)param_1->autoSimStartTimeStamp;
-        if ((longlong)param_1->autoSimStartTimeStamp < 0) {
-          fVar23 = fVar23 + fVar24;
+      if (g_sd.autoSims[uVar17].instanceId == uVar18 >> 0x10) {
+        fVar22 = (float)(longlong)voice->autoSimStartTimeStamp;
+        if ((longlong)voice->autoSimStartTimeStamp < 0) {
+          fVar22 = fVar22 + fVar23;
         }
-        fVar23 = fVar23 * 0.048;
-        lVar15 = 0;
-        if ((fVar27 <= fVar23) && (fVar23 = fVar23 - fVar27, fVar23 < fVar27)) {
-          lVar15 = -0x8000000000000000;
+        fVar22 = fVar22 * 0.048;
+        lVar14 = 0;
+        if ((fVar26 <= fVar22) && (fVar22 = fVar22 - fVar26, fVar22 < fVar26)) {
+          lVar14 = -0x8000000000000000;
         }
         if (g_sd.autoSimClock * 0x100 + 0x100 <=
-            lVar15 + (longlong)fVar23 + g_sd.autoSims[uVar18].startTime * 0x100) {
+            lVar14 + (longlong)fVar22 + g_sd.autoSims[uVar17].startTime * 0x100) {
           return;
         }
-        if ((int)g_sd.autoSims[uVar18].currentShotCount < (int)param_1->autoSimShotCount) {
-          g_sd.autoSims[uVar18].currentShotCount = param_1->autoSimShotCount;
+        if ((int)g_sd.autoSims[uVar17].currentShotCount < (int)voice->autoSimShotCount) {
+          g_sd.autoSims[uVar17].currentShotCount = voice->autoSimShotCount;
         }
       }
     }
-    psVar4 = param_1->decoder;
-    if (((((psVar4 == (sd_decoder *)0x0) || (uVar19 = (psVar4->output).count, uVar19 == 0)) ||
-         ((uVar19 < 0x100 && ((psVar4->eos == false || (0x1ff < uVar19)))))) &&
-        (param_1->isCinematic == false)) &&
-       ((param_1->isArcade0 == false && (param_1->isArcade1 == false)))) {
+    psVar4 = voice->decoder;
+    if (((((psVar4 == (sd_decoder *)0x0) || (uVar18 = (psVar4->output).count, uVar18 == 0)) ||
+         ((uVar18 < 0x100 && ((psVar4->eos == false || (0x1ff < uVar18)))))) &&
+        (voice->isCinematic == false)) &&
+       ((voice->isArcade0 == false && (voice->isArcade1 == false)))) {
       return;
     }
   }
-  if (param_1->state != SD_VOICE_ACTIVE) {
+  if (voice->state != SD_VOICE_ACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x3ab,
                        ASSERT_TYPE_ASSERT,"(voice->state == SD_VOICE_ACTIVE)","%s");
   }
   memset(&local_20c0,0,0x2000);
-  fVar27 = auVar30._0_4_;
-  if (param_1->isSync == false) goto LAB_142701b40;
-  sVar3 = param_1->syncState;
+  fVar26 = auVar29._0_4_;
+  if (voice->isSync == false) goto LAB_142701b40;
+  sVar3 = voice->syncState;
   if (sVar3 == SD_VOICE_SYNC_START_DELAY) {
-    iVar10 = param_1->syncStartDelayFramesDecoded;
-    if (iVar10 == 0) {
-      iVar10 = (g_sd.buffersSubmitted - param_1->syncTimestamp) * 0x100;
-      if ((param_1->syncSoftStart == false) && (param_1->syncStartDelayFrames + 0x100 < iVar10)) {
+    iVar9 = voice->syncStartDelayFramesDecoded;
+    if (iVar9 == 0) {
+      iVar9 = (g_sd.buffersSubmitted - voice->syncTimestamp) * 0x100;
+      if ((voice->syncSoftStart == false) && (voice->syncStartDelayFrames + 0x100 < iVar9)) {
         Com_PrintWarning(9,
                          "SOUND: too long elapsed between the sync offset computation and sound start %d %d\n"
                         );
-        fVar27 = auVar30._0_4_;
+        fVar26 = auVar29._0_4_;
       }
-      param_1->syncStartDelayFramesDecoded = param_1->syncStartDelayFramesDecoded + iVar10;
-      iVar10 = param_1->syncStartDelayFramesDecoded;
+      voice->syncStartDelayFramesDecoded = voice->syncStartDelayFramesDecoded + iVar9;
+      iVar9 = voice->syncStartDelayFramesDecoded;
     }
-    if (iVar10 < param_1->syncStartDelayFrames) {
-      param_1->syncStartDelayFramesDecoded = iVar10 + 0x100;
+    if (iVar9 < voice->syncStartDelayFrames) {
+      voice->syncStartDelayFramesDecoded = iVar9 + 0x100;
       return;
     }
-    param_1->syncState = SD_VOICE_SYNC_START_FADE;
+    voice->syncState = SD_VOICE_SYNC_START_FADE;
 LAB_142701ac1:
-    iVar10 = param_1->syncStartFadeFramesDecoded;
-    if (iVar10 < param_1->syncStartFadeFrames) {
-      fVar24 = auVar26._0_4_ / (float)param_1->syncStartFadeFrames;
-      fVar27 = (float)iVar10 * fVar24;
-      param_1->syncStartFadeFramesDecoded = iVar10 + 0x100;
-      auVar29 = ZEXT464((uint)((float)(iVar10 + 0x100) * fVar24));
+    iVar9 = voice->syncStartFadeFramesDecoded;
+    if (iVar9 < voice->syncStartFadeFrames) {
+      fVar23 = auVar25._0_4_ / (float)voice->syncStartFadeFrames;
+      fVar26 = (float)iVar9 * fVar23;
+      voice->syncStartFadeFramesDecoded = iVar9 + 0x100;
+      auVar28 = ZEXT464((uint)((float)(iVar9 + 0x100) * fVar23));
     }
     else {
-      param_1->syncState = SD_VOICE_SYNC_ACTIVE;
+      voice->syncState = SD_VOICE_SYNC_ACTIVE;
     }
   }
   else {
     if (sVar3 == SD_VOICE_SYNC_START_FADE) goto LAB_142701ac1;
     if (sVar3 == SD_VOICE_SYNC_STOP_DELAY) {
-      if (param_1->syncStopDelayFrames <= param_1->syncStopDelayFramesDecoded) {
-        param_1->syncState = SD_VOICE_SYNC_STOP_FADE;
+      if (voice->syncStopDelayFrames <= voice->syncStopDelayFramesDecoded) {
+        voice->syncState = SD_VOICE_SYNC_STOP_FADE;
         goto LAB_1427019ef;
       }
-      param_1->syncStopDelayFramesDecoded = param_1->syncStopDelayFramesDecoded + 0x100;
+      voice->syncStopDelayFramesDecoded = voice->syncStopDelayFramesDecoded + 0x100;
     }
     else if (sVar3 == SD_VOICE_SYNC_STOP_FADE) {
 LAB_1427019ef:
-      iVar10 = param_1->syncStopFadeFramesDecoded;
-      if (param_1->syncStopFadeFrames <= iVar10) {
-        param_1->syncState = SD_VOICE_SYNC_DONE;
+      iVar9 = voice->syncStopFadeFramesDecoded;
+      if (voice->syncStopFadeFrames <= iVar9) {
+        voice->syncState = SD_VOICE_SYNC_DONE;
         return;
       }
-      fVar23 = auVar26._0_4_;
-      fVar24 = fVar23 / (float)param_1->syncStopFadeFrames;
-      fVar27 = fVar23 - (float)iVar10 * fVar24;
-      param_1->syncStopFadeFramesDecoded = iVar10 + 0x100;
-      auVar29 = ZEXT464((uint)(fVar23 - (float)(iVar10 + 0x100) * fVar24));
+      fVar22 = auVar25._0_4_;
+      fVar23 = fVar22 / (float)voice->syncStopFadeFrames;
+      fVar26 = fVar22 - (float)iVar9 * fVar23;
+      voice->syncStopFadeFramesDecoded = iVar9 + 0x100;
+      auVar28 = ZEXT464((uint)(fVar22 - (float)(iVar9 + 0x100) * fVar23));
     }
     else if (sVar3 == SD_VOICE_SYNC_DONE) {
       return;
     }
   }
-  auVar30._0_4_ = I_fclamp(fVar27,0.0,auVar26._0_4_);
-  auVar30._4_60_ = extraout_var;
-  auVar30 = ZEXT1664(auVar30._0_16_);
-  auVar26._0_4_ = I_fclamp(auVar29._0_4_,0.0,auVar26._0_4_);
-  auVar26._4_60_ = extraout_var_00;
-  auVar29 = ZEXT1664(auVar26._0_16_);
-  param_1->syncEndScale = auVar26._0_4_;
+  auVar29._0_4_ = I_fclamp(fVar26,0.0,auVar25._0_4_);
+  auVar29._4_60_ = extraout_var;
+  auVar29 = ZEXT1664(auVar29._0_16_);
+  auVar25._0_4_ = I_fclamp(auVar28._0_4_,0.0,auVar25._0_4_);
+  auVar25._4_60_ = extraout_var_00;
+  auVar28 = ZEXT1664(auVar25._0_16_);
+  voice->syncEndScale = auVar25._0_4_;
 LAB_142701b40:
-  bVar9 = SD_VoiceRead(param_1,param_2,local_20c0.transport,local_20c0.transport + 0x100);
-  if (!bVar9) {
-    param_1->position = param_1->position + 0x100;
-    fVar27 = auVar28._0_4_ * (param_1->adsr).currentVolume;
+  bVar8 = SD_VoiceRead(voice,param,local_20c0.transport,local_20c0.transport + 0x100);
+  if (!bVar8) {
+    voice->position = voice->position + 0x100;
+    fVar26 = auVar27._0_4_ * (voice->adsr).currentVolume;
     local_2134 = 0;
-    if (0 < param_2->commandBufferCount) {
+    if (0 < param->commandBufferCount) {
       local_2128 = 0;
       do {
-        psVar20 = param_2->commandBuffer + local_2128;
-        switch(psVar20->cmd) {
+        psVar19 = param->commandBuffer + local_2128;
+        switch(psVar19->cmd) {
         case SD_VOICE_CMD_COPY:
-          pfVar11 = SD_VoiceGetMixSrcBuffer(psVar20->src,&local_20c0);
-          if (psVar20->dest - SD_VOICE_DEST_BUS < 2) {
+          pfVar10 = SD_VoiceGetMixSrcBuffer(psVar19->src,&local_20c0);
+          if (psVar19->dest - SD_VOICE_DEST_BUS < 2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x42f,
                                ASSERT_TYPE_ASSERT,
                                "(cmd->dest != SD_VOICE_DEST_BUS && cmd->dest != SD_VOICE_DEST_PAD)",
                                "%s\n\tCannot copy to voice destination %d.");
           }
-          pfVar12 = SD_VoiceGetMixDestBuffer(psVar20->dest,&local_20c0,0);
-          if (pfVar11 == pfVar12) {
+          pfVar11 = SD_VoiceGetMixDestBuffer(psVar19->dest,&local_20c0,0);
+          if (pfVar10 == pfVar11) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x431,
                                ASSERT_TYPE_ASSERT,"(srcBuffer != destBuffer)","%s");
           }
-          for (uVar16 = (ulonglong)(param_1->channelCount << 8); uVar16 != 0; uVar16 = uVar16 - 1) {
-            *pfVar12 = *pfVar11;
+          for (uVar15 = (ulonglong)(voice->channelCount << 8); uVar15 != 0; uVar15 = uVar15 - 1) {
+            *pfVar11 = *pfVar10;
+            pfVar10 = pfVar10 + 1;
             pfVar11 = pfVar11 + 1;
-            pfVar12 = pfVar12 + 1;
           }
           break;
         case SD_VOICE_CMD_EQ:
-          pfVar11 = SD_VoiceGetMixSrcBuffer(psVar20->src,&local_20c0);
-          if (psVar20->dest - SD_VOICE_DEST_BUS < 2) {
+          pfVar10 = SD_VoiceGetMixSrcBuffer(psVar19->src,&local_20c0);
+          if (psVar19->dest - SD_VOICE_DEST_BUS < 2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x43e,
                                ASSERT_TYPE_ASSERT,
                                "(cmd->dest != SD_VOICE_DEST_BUS && cmd->dest != SD_VOICE_DEST_PAD)",
                                "%s\n\tCannot EQ to voice destination %d.");
           }
-          pfVar12 = SD_VoiceGetMixDestBuffer(psVar20->dest,&local_20c0,0);
-          if (pfVar11 == pfVar12) {
+          pfVar11 = SD_VoiceGetMixDestBuffer(psVar19->dest,&local_20c0,0);
+          if (pfVar10 == pfVar11) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x440,
                                ASSERT_TYPE_ASSERT,"(srcBuffer != destBuffer)","%s");
           }
-          if (param_2->eqBankParamsHash != param_1->eqBankParamsHash) {
-            SND_ApplyEQBankParams(&param_1->eqBank,&(param_2->dspParams).eqBankParams);
-            param_1->eqBankParamsHash = param_2->eqBankParamsHash;
+          if (param->eqBankParamsHash != voice->eqBankParamsHash) {
+            SND_ApplyEQBankParams(&voice->eqBank,&(param->dspParams).eqBankParams);
+            voice->eqBankParamsHash = param->eqBankParamsHash;
           }
           EQBANK_ProcessArrayBlock<256>
-                    (&param_1->eqBank,&(param_2->dspParams).eqBankParams,pfVar11,pfVar12,
-                     param_1->channelCount);
+                    (&voice->eqBank,&(param->dspParams).eqBankParams,pfVar10,pfVar11,
+                     voice->channelCount);
           break;
         case SD_VOICE_CMD_LPF_BIQUAD:
-          auVar26 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)psVar20->cmdParam));
-          pfVar11 = SD_VoiceGetMixSrcBuffer(psVar20->src,&local_20c0);
-          if (psVar20->dest - SD_VOICE_DEST_BUS < 2) {
+          auVar25 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)psVar19->cmdParam));
+          pfVar10 = SD_VoiceGetMixSrcBuffer(psVar19->src,&local_20c0);
+          if (psVar19->dest - SD_VOICE_DEST_BUS < 2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x46d,
                                ASSERT_TYPE_ASSERT,
                                "(cmd->dest != SD_VOICE_DEST_BUS && cmd->dest != SD_VOICE_DEST_PAD)",
                                "%s\n\tCannot LPF_BIQUAD to voice destination %d.");
           }
-          pfVar12 = SD_VoiceGetMixDestBuffer(psVar20->dest,&local_20c0,0);
-          if (pfVar11 == pfVar12) {
+          pfVar11 = SD_VoiceGetMixDestBuffer(psVar19->dest,&local_20c0,0);
+          if (pfVar10 == pfVar11) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x46f,
                                ASSERT_TYPE_ASSERT,"(srcBuffer != destBuffer)","%s");
           }
-          SND_ApplyFilterLPFFrequency(&param_1->lowPass,auVar26._0_4_);
-          BIQUAD_ProcessArray<256>
-                    (&(param_1->lowPass).coeffs,(param_1->lowPass).state,pfVar11,pfVar12);
-          if (param_1->channelCount == 2) {
+          SND_ApplyFilterLPFFrequency(&voice->lowPass,auVar25._0_4_);
+          BIQUAD_ProcessArray<256>(&(voice->lowPass).coeffs,(voice->lowPass).state,pfVar10,pfVar11);
+          if (voice->channelCount == 2) {
             BIQUAD_ProcessArray<256>
-                      (&(param_1->lowPass).coeffs,(param_1->lowPass).state + 1,pfVar11 + 0x100,
-                       pfVar12 + 0x100);
+                      (&(voice->lowPass).coeffs,(voice->lowPass).state + 1,pfVar10 + 0x100,
+                       pfVar11 + 0x100);
           }
           break;
         case SD_VOICE_CMD_HPF_BIQUAD:
-          auVar26 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)psVar20->cmdParam));
-          pfVar11 = SD_VoiceGetMixSrcBuffer(psVar20->src,&local_20c0);
-          if (psVar20->dest - SD_VOICE_DEST_BUS < 2) {
+          auVar25 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)psVar19->cmdParam));
+          pfVar10 = SD_VoiceGetMixSrcBuffer(psVar19->src,&local_20c0);
+          if (psVar19->dest - SD_VOICE_DEST_BUS < 2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x49a,
                                ASSERT_TYPE_ASSERT,
                                "(cmd->dest != SD_VOICE_DEST_BUS && cmd->dest != SD_VOICE_DEST_PAD)",
                                "%s\n\tCannot HPF_BIQUAD to voice destination %d.");
           }
-          pfVar12 = SD_VoiceGetMixDestBuffer(psVar20->dest,&local_20c0,0);
-          if (pfVar11 == pfVar12) {
+          pfVar11 = SD_VoiceGetMixDestBuffer(psVar19->dest,&local_20c0,0);
+          if (pfVar10 == pfVar11) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x49c,
                                ASSERT_TYPE_ASSERT,"(srcBuffer != destBuffer)","%s");
           }
-          SND_ApplyFilterHPFFrequency(&param_1->highPass,auVar26._0_4_);
+          SND_ApplyFilterHPFFrequency(&voice->highPass,auVar25._0_4_);
           BIQUAD_ProcessArray<256>
-                    (&(param_1->highPass).coeffs,(param_1->highPass).state,pfVar11,pfVar12);
-          if (param_1->channelCount == 2) {
+                    (&(voice->highPass).coeffs,(voice->highPass).state,pfVar10,pfVar11);
+          if (voice->channelCount == 2) {
             BIQUAD_ProcessArray<256>
-                      (&(param_1->highPass).coeffs,(param_1->highPass).state + 1,pfVar11 + 0x100,
-                       pfVar12 + 0x100);
+                      (&(voice->highPass).coeffs,(voice->highPass).state + 1,pfVar10 + 0x100,
+                       pfVar11 + 0x100);
           }
           break;
         case SD_VOICE_CMD_LPF_1POLE:
-          auVar26 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)psVar20->cmdParam));
-          pfVar11 = SD_VoiceGetMixSrcBuffer(psVar20->src,&local_20c0);
-          if (psVar20->dest - SD_VOICE_DEST_BUS < 2) {
+          auVar25 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)psVar19->cmdParam));
+          pfVar10 = SD_VoiceGetMixSrcBuffer(psVar19->src,&local_20c0);
+          if (psVar19->dest - SD_VOICE_DEST_BUS < 2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x454,
                                ASSERT_TYPE_ASSERT,
                                "(cmd->dest != SD_VOICE_DEST_BUS && cmd->dest != SD_VOICE_DEST_PAD)",
                                "%s\n\tCannot LPF_1POLE to voice destination %d.");
           }
-          pfVar12 = SD_VoiceGetMixDestBuffer(psVar20->dest,&local_20c0,0);
-          if (pfVar11 == pfVar12) {
+          pfVar11 = SD_VoiceGetMixDestBuffer(psVar19->dest,&local_20c0,0);
+          if (pfVar10 == pfVar11) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x456,
                                ASSERT_TYPE_ASSERT,"(srcBuffer != destBuffer)","%s");
           }
-          OnePole_SetFrequency(&param_1->onePoleLowPass,auVar26._0_4_,48000.0,false);
-          if (param_1->channelCount == 1) {
-            OnePoleLPF_ProcessArray(&param_1->onePoleLowPass,pfVar11,pfVar12,0x100);
+          OnePole_SetFrequency(&voice->onePoleLowPass,auVar25._0_4_,48000.0,false);
+          if (voice->channelCount == 1) {
+            OnePoleLPF_ProcessArray(&voice->onePoleLowPass,pfVar10,pfVar11,0x100);
           }
           else {
-            OnePoleLPF_ProcessArrayStereoBlock(&param_1->onePoleLowPass,pfVar11,pfVar12,0x100);
+            OnePoleLPF_ProcessArrayStereoBlock(&voice->onePoleLowPass,pfVar10,pfVar11,0x100);
           }
           break;
         case SD_VOICE_CMD_HPF_1POLE:
-          auVar26 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)psVar20->cmdParam));
-          pfVar11 = SD_VoiceGetMixSrcBuffer(psVar20->src,&local_20c0);
-          if (psVar20->dest - SD_VOICE_DEST_BUS < 2) {
+          auVar25 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)psVar19->cmdParam));
+          pfVar10 = SD_VoiceGetMixSrcBuffer(psVar19->src,&local_20c0);
+          if (psVar19->dest - SD_VOICE_DEST_BUS < 2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x482,
                                ASSERT_TYPE_ASSERT,
                                "(cmd->dest != SD_VOICE_DEST_BUS && cmd->dest != SD_VOICE_DEST_PAD)",
                                "%s\n\tCannot HPF_1POLE to voice destination %d.");
           }
-          pfVar12 = SD_VoiceGetMixDestBuffer(psVar20->dest,&local_20c0,0);
-          if (pfVar11 == pfVar12) {
+          pfVar11 = SD_VoiceGetMixDestBuffer(psVar19->dest,&local_20c0,0);
+          if (pfVar10 == pfVar11) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x484,
                                ASSERT_TYPE_ASSERT,"(srcBuffer != destBuffer)","%s");
           }
-          OnePole_SetFrequency(&param_1->onePoleHighPass,auVar26._0_4_,48000.0,false);
-          if (param_1->channelCount == 1) {
-            OnePoleHPF_ProcessArray(&param_1->onePoleHighPass,pfVar11,pfVar12,0x100);
+          OnePole_SetFrequency(&voice->onePoleHighPass,auVar25._0_4_,48000.0,false);
+          if (voice->channelCount == 1) {
+            OnePoleHPF_ProcessArray(&voice->onePoleHighPass,pfVar10,pfVar11,0x100);
           }
           else {
-            OnePoleHPF_ProcessArrayStereoBlock(&param_1->onePoleHighPass,pfVar11,pfVar12,0x100);
+            OnePoleHPF_ProcessArrayStereoBlock(&voice->onePoleHighPass,pfVar10,pfVar11,0x100);
           }
           break;
         case SD_VOICE_CMD_PAN:
           SD_UnpackVoiceParamPanArgument
-                    (psVar20->cmdParam,(int *)&uStack_2138,(int *)&uStack_213c,(int *)&uStack_2140);
-          if ((uint)param_2->panMatrixCount <= uStack_213c) {
+                    (psVar19->cmdParam,(int *)&uStack_2138,(int *)&uStack_213c,(int *)&uStack_2140);
+          if ((uint)param->panMatrixCount <= uStack_213c) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x4b2,
                                ASSERT_TYPE_ASSERT,
@@ -3771,10 +3779,10 @@ LAB_142701b40:
                                "panLevelIndex doesn\'t index SND_PAN_LEVEL_COUNT\n\t%i not in [0, %i)"
                               );
           }
-          auVar26 = ZEXT464((uint)(fVar27 * param_2->panLevels[(int)uStack_2140]));
-          fVar24 = param_1->panLevels[(int)uStack_2140];
-          aVar13._Elems[0] = (float * [1])SD_VoiceGetMixSrcBuffer(psVar20->src,&local_20c0);
-          if (psVar20->dest != SD_VOICE_DEST_BUS) {
+          auVar25 = ZEXT464((uint)(fVar26 * param->panLevels[(int)uStack_2140]));
+          fVar23 = voice->panLevels[(int)uStack_2140];
+          aVar12._Elems[0] = (float * [1])SD_VoiceGetMixSrcBuffer(psVar19->src,&local_20c0);
+          if (psVar19->dest != SD_VOICE_DEST_BUS) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x4ba,
                                ASSERT_TYPE_ASSERT,"(cmd->dest == SD_VOICE_DEST_BUS)",
@@ -3782,83 +3790,83 @@ LAB_142701b40:
           }
           CStack_2130.data._Elems[0] =
                (array<float_const_*,1>)
-               SD_VoiceGetMixDestBuffer(psVar20->dest,&local_20c0,uStack_2138);
-          psVar17 = local_2118;
-          psVar22 = local_2120;
-          if ((array<float_const_*,1>)aVar13._Elems[0] == CStack_2130.data._Elems[0]) {
+               SD_VoiceGetMixDestBuffer(psVar19->dest,&local_20c0,uStack_2138);
+          psVar16 = local_2118;
+          psVar21 = local_2120;
+          if ((array<float_const_*,1>)aVar12._Elems[0] == CStack_2130.data._Elems[0]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_mix_voice.cpp",0x4bc,
                                ASSERT_TYPE_ASSERT,"(srcBuffer != destBuffer)","%s");
           }
-          if (param_1->channelCount == 1) {
-            if (((ulonglong)aVar13._Elems[0] & 0x1f) != 0) {
+          if (voice->channelCount == 1) {
+            if (((ulonglong)aVar12._Elems[0] & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_buffer.h",0x54,
                                  ASSERT_TYPE_ASSERT,
                                  "( ( ( ( ( uintptr_t )( extData ) ) & ( ( 32 ) - 1 ) ) == 0 ) )",
                                  "( ( ( uintptr_t )extData ) ) = 0x%llx");
             }
-            if (aVar13._Elems[0] == (float *)0x0) {
+            if (aVar12._Elems[0] == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1cb,
                                  ASSERT_TYPE_ASSERT,"(in != nullptr)","%s");
             }
-            if (((ulonglong)aVar13._Elems[0] & 3) != 0) {
+            if (((ulonglong)aVar12._Elems[0] & 3) != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1cc,
                                  ASSERT_TYPE_ASSERT,"(SD_IsAligned< T >::Value( in ))","%s");
             }
-            aVar8._Elems[0] = (float * [1])(float * [1])CStack_2130.data._Elems[0];
+            sequentialOutputBuffer._Elems[0] = (float * [1])(float * [1])CStack_2130.data._Elems[0];
             CStack_2130.data._Elems[0] =
-                 (array<float_const_*,1>)(array<float_const_*,1>)aVar13._Elems[0];
+                 (array<float_const_*,1>)(array<float_const_*,1>)aVar12._Elems[0];
             SD_DSP::
             RawSequentialPanSum<SD_DSP::Buffer<SD_DSP::AtmosFrame,256>,SD_DSP::ConstSequentialBufferRefType<SD_DSP::MonoFrame,256>_>
-                      ((float *)aVar8._Elems[0],&CStack_2130,param_1->panFilter[(int)uStack_213c],
-                       param_2->panMatrix[(int)uStack_213c],fVar24 * auVar30._0_4_,
-                       auVar26._0_4_ * auVar29._0_4_);
-            fVar24 = auVar26._0_4_;
-            psVar17 = param_1;
-            psVar22 = param_2;
+                      ((float *)sequentialOutputBuffer._Elems[0],&CStack_2130,
+                       voice->panFilter[(int)uStack_213c],param->panMatrix[(int)uStack_213c],
+                       fVar23 * auVar29._0_4_,auVar25._0_4_ * auVar28._0_4_);
+            fVar23 = auVar25._0_4_;
+            psVar16 = voice;
+            psVar21 = param;
           }
           else {
-            if (((ulonglong)aVar13._Elems[0] & 0x1f) != 0) {
+            if (((ulonglong)aVar12._Elems[0] & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_buffer.h",0x54,
                                  ASSERT_TYPE_ASSERT,
                                  "( ( ( ( ( uintptr_t )( extData ) ) & ( ( 32 ) - 1 ) ) == 0 ) )",
                                  "( ( ( uintptr_t )extData ) ) = 0x%llx");
             }
-            uVar19 = 0;
-            ppfVar21 = apfStack_2100;
+            uVar18 = 0;
+            ppfVar20 = apfStack_2100;
             do {
-              pfVar11 = (float *)((longlong)aVar13._Elems[0] + (ulonglong)(uVar19 << 8) * 4);
-              if (pfVar11 == (float *)0x0) {
+              pfVar10 = (float *)((longlong)aVar12._Elems[0] + (ulonglong)(uVar18 << 8) * 4);
+              if (pfVar10 == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1cb,
                                    ASSERT_TYPE_ASSERT,"(in != nullptr)","%s");
               }
-              if (((ulonglong)pfVar11 & 7) != 0) {
+              if (((ulonglong)pfVar10 & 7) != 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_dsp_core.h",0x1cc,
                                    ASSERT_TYPE_ASSERT,"(SD_IsAligned< T >::Value( in ))","%s");
               }
-              *ppfVar21 = pfVar11;
-              uVar19 = uVar19 + 1;
-              ppfVar21 = ppfVar21 + 1;
-            } while (uVar19 < 2);
+              *ppfVar20 = pfVar10;
+              uVar18 = uVar18 + 1;
+              ppfVar20 = ppfVar20 + 1;
+            } while (uVar18 < 2);
             aCStack_20f0[0].data._Elems[0] = apfStack_2100[0];
             aCStack_20f0[0].data._Elems[1] = apfStack_2100[1];
             SD_DSP::
             RawSequentialPanSum<SD_DSP::Buffer<SD_DSP::AtmosFrame,256>,SD_DSP::ConstSequentialBufferRefType<SD_DSP::StereoFrame,256>_>
                       ((float *)CStack_2130.data._Elems[0],aCStack_20f0,
                        local_2118->panFilter[(int)uStack_213c],
-                       local_2120->panMatrix[(int)uStack_213c],fVar24 * auVar30._0_4_,
-                       auVar26._0_4_ * auVar29._0_4_);
-            fVar24 = auVar26._0_4_;
+                       local_2120->panMatrix[(int)uStack_213c],fVar23 * auVar29._0_4_,
+                       auVar25._0_4_ * auVar28._0_4_);
+            fVar23 = auVar25._0_4_;
           }
-          psVar17->panLevels[(int)uStack_2140] = fVar24;
-          param_1 = psVar17;
-          param_2 = psVar22;
+          psVar16->panLevels[(int)uStack_2140] = fVar23;
+          voice = psVar16;
+          param = psVar21;
           break;
         default:
                     /* WARNING: Subroutine does not return */
@@ -3868,47 +3876,47 @@ LAB_142701b40:
         }
         local_2134 = local_2134 + 1;
         local_2128 = local_2128 + 1;
-      } while (local_2134 < param_2->commandBufferCount);
+      } while (local_2134 < param->commandBufferCount);
     }
-    lVar15 = 2;
-    pafVar1 = param_1->panFilter;
-    pafVar14 = pafVar1;
+    lVar14 = 2;
+    pafVar1 = voice->panFilter;
+    pafVar13 = pafVar1;
     do {
-      puVar2 = (undefined8 *)((longlong)param_2 + (0x114 - (longlong)pafVar1) + (longlong)pafVar14);
+      puVar2 = (undefined8 *)((longlong)param + (0x114 - (longlong)pafVar1) + (longlong)pafVar13);
       uVar5 = puVar2[1];
       uVar6 = puVar2[2];
       uVar7 = puVar2[3];
-      *(undefined8 *)*pafVar14 = *puVar2;
-      *(undefined8 *)(*pafVar14 + 2) = uVar5;
-      *(undefined8 *)(*pafVar14 + 4) = uVar6;
-      *(undefined8 *)(*pafVar14 + 6) = uVar7;
-      puVar2 = (undefined8 *)((longlong)param_2 + (0x134 - (longlong)pafVar1) + (longlong)pafVar14);
+      *(undefined8 *)*pafVar13 = *puVar2;
+      *(undefined8 *)(*pafVar13 + 2) = uVar5;
+      *(undefined8 *)(*pafVar13 + 4) = uVar6;
+      *(undefined8 *)(*pafVar13 + 6) = uVar7;
+      puVar2 = (undefined8 *)((longlong)param + (0x134 - (longlong)pafVar1) + (longlong)pafVar13);
       uVar5 = puVar2[1];
       uVar6 = puVar2[2];
       uVar7 = puVar2[3];
-      *(undefined8 *)(*pafVar14 + 8) = *puVar2;
-      *(undefined8 *)(*pafVar14 + 10) = uVar5;
-      *(undefined8 *)(*pafVar14 + 0xc) = uVar6;
-      *(undefined8 *)(*pafVar14 + 0xe) = uVar7;
-      puVar2 = (undefined8 *)((longlong)param_2 + (0x154 - (longlong)pafVar1) + (longlong)pafVar14);
+      *(undefined8 *)(*pafVar13 + 8) = *puVar2;
+      *(undefined8 *)(*pafVar13 + 10) = uVar5;
+      *(undefined8 *)(*pafVar13 + 0xc) = uVar6;
+      *(undefined8 *)(*pafVar13 + 0xe) = uVar7;
+      puVar2 = (undefined8 *)((longlong)param + (0x154 - (longlong)pafVar1) + (longlong)pafVar13);
       uVar5 = puVar2[1];
       uVar6 = puVar2[2];
       uVar7 = puVar2[3];
-      *(undefined8 *)(*pafVar14 + 0x10) = *puVar2;
-      *(undefined8 *)(*pafVar14 + 0x12) = uVar5;
-      *(undefined8 *)(*pafVar14 + 0x14) = uVar6;
-      *(undefined8 *)(*pafVar14 + 0x16) = uVar7;
-      puVar2 = (undefined8 *)((longlong)param_2 + (0x174 - (longlong)pafVar1) + (longlong)pafVar14);
+      *(undefined8 *)(*pafVar13 + 0x10) = *puVar2;
+      *(undefined8 *)(*pafVar13 + 0x12) = uVar5;
+      *(undefined8 *)(*pafVar13 + 0x14) = uVar6;
+      *(undefined8 *)(*pafVar13 + 0x16) = uVar7;
+      puVar2 = (undefined8 *)((longlong)param + (0x174 - (longlong)pafVar1) + (longlong)pafVar13);
       uVar5 = puVar2[1];
       uVar6 = puVar2[2];
       uVar7 = puVar2[3];
-      *(undefined8 *)(*pafVar14 + 0x18) = *puVar2;
-      *(undefined8 *)(*pafVar14 + 0x1a) = uVar5;
-      *(undefined8 *)(*pafVar14 + 0x1c) = uVar6;
-      *(undefined8 *)(*pafVar14 + 0x1e) = uVar7;
-      pafVar14 = pafVar14 + 1;
-      lVar15 = lVar15 + -1;
-    } while (lVar15 != 0);
+      *(undefined8 *)(*pafVar13 + 0x18) = *puVar2;
+      *(undefined8 *)(*pafVar13 + 0x1a) = uVar5;
+      *(undefined8 *)(*pafVar13 + 0x1c) = uVar6;
+      *(undefined8 *)(*pafVar13 + 0x1e) = uVar7;
+      pafVar13 = pafVar13 + 1;
+      lVar14 = lVar14 + -1;
+    } while (lVar14 != 0);
   }
   return;
 }
@@ -3919,7 +3927,8 @@ LAB_142701b40:
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SD_MixVoices(uint param_1,sd_voice *param_2,sd_voice_param **param_3,float *param_4)
+void __cdecl
+SD_MixVoices(uint voiceCount,sd_voice *voicePool,sd_voice_param **params,float *busBuffers)
 
 {
   longlong lVar1;
@@ -3936,19 +3945,19 @@ void __cdecl SD_MixVoices(uint param_1,sd_voice *param_2,sd_voice_param **param_
   uVar5 = 0;
   g_sd.panPanCount = 0;
   g_sd.panTotalCount = 0;
-  if (param_1 != 0) {
-    pbVar2 = &param_2->needsInit;
+  if (voiceCount != 0) {
+    pbVar2 = &voicePool->needsInit;
     lVar1 = 0x1551ab3a0;
     do {
-      if ((*param_3 != (sd_voice_param *)0x0) && (*pbVar2 == false)) {
-        SD_MixVoice(param_2 + uVar5,*param_3,param_4,*(bool *)lVar1);
+      if ((*params != (sd_voice_param *)0x0) && (*pbVar2 == false)) {
+        SD_MixVoice(voicePool + uVar5,*params,busBuffers,*(bool *)lVar1);
       }
       uVar3 = (int)uVar5 + 1;
       uVar5 = (ulonglong)uVar3;
-      param_3 = param_3 + 1;
+      params = params + 1;
       pbVar2 = pbVar2 + 0x428;
       lVar1 = lVar1 + 1;
-    } while (uVar3 < param_1);
+    } while (uVar3 < voiceCount);
   }
   return;
 }

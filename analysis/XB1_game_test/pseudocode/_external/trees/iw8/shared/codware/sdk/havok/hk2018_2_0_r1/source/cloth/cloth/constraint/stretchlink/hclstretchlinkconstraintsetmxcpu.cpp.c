@@ -7,7 +7,8 @@
 void __thiscall
 hclStretchLinkConstraintSetMx::
 _solveBatches<hclMxBatchReaderCpu<hclStretchLinkConstraintSetMx::Batch>_>
-          (hclStretchLinkConstraintSetMx *this,hkVector4f *param_1,hkSimdFloat32 *param_2)
+          (hclStretchLinkConstraintSetMx *this,hkVector4f *positions,
+          hkSimdFloat32 *constraintStiffness)
 
 {
   hkVector4f *phVar1;
@@ -74,23 +75,23 @@ _solveBatches<hclMxBatchReaderCpu<hclStretchLinkConstraintSetMx::Batch>_>
       uVar4 = *(ushort *)(lVar26 + -0x88);
       uVar5 = *(ushort *)(lVar26 + -0x84);
       uVar6 = *(ushort *)(lVar26 + -0x86);
-      auVar11 = vsubps_avx((undefined1  [16])param_1[uVar4].m_quad,
-                           (undefined1  [16])param_1[*(ushort *)(lVar26 + -0x90)].m_quad);
+      auVar11 = vsubps_avx((undefined1  [16])positions[uVar4].m_quad,
+                           (undefined1  [16])positions[*(ushort *)(lVar26 + -0x90)].m_quad);
       auVar9 = vdpps_avx(auVar11,auVar11,0x7f);
-      auVar12 = vsubps_avx((undefined1  [16])param_1[uVar6].m_quad,
-                           (undefined1  [16])param_1[*(ushort *)(lVar26 + -0x8e)].m_quad);
+      auVar12 = vsubps_avx((undefined1  [16])positions[uVar6].m_quad,
+                           (undefined1  [16])positions[*(ushort *)(lVar26 + -0x8e)].m_quad);
       auVar29 = vdpps_avx(auVar12,auVar12,0x7f);
-      auVar13 = vsubps_avx((undefined1  [16])param_1[uVar5].m_quad,
-                           (undefined1  [16])param_1[*(ushort *)(lVar26 + -0x8c)].m_quad);
+      auVar13 = vsubps_avx((undefined1  [16])positions[uVar5].m_quad,
+                           (undefined1  [16])positions[*(ushort *)(lVar26 + -0x8c)].m_quad);
       auVar37 = ZEXT816(0) << 0x20;
       auVar28 = vcmpps_avx(auVar9,auVar37,2);
       auVar30 = vcmpps_avx(auVar29,auVar37,2);
       auVar42 = vdpps_avx(auVar13,auVar13,0x7f);
       uVar7 = *(ushort *)(lVar26 + -0x82);
                     /* WARNING: Load size is inaccurate */
-      hVar3.m_quad = *(__m128 *)param_1[uVar7].m_quad.m128_f32;
+      hVar3.m_quad = *(__m128 *)positions[uVar7].m_quad.m128_f32;
       auVar14 = vsubps_avx((undefined1  [16])hVar3.m_quad,
-                           (undefined1  [16])param_1[*(ushort *)(lVar26 + -0x8a)].m_quad);
+                           (undefined1  [16])positions[*(ushort *)(lVar26 + -0x8a)].m_quad);
       auVar10 = vdpps_avx(auVar14,auVar14,0x7f);
       auVar32 = vrsqrtps_avx(auVar9);
       fVar41 = (float)(~auVar28._0_4_ & auVar32._0_4_);
@@ -135,45 +136,49 @@ _solveBatches<hclMxBatchReaderCpu<hclStretchLinkConstraintSetMx::Batch>_>
       auVar28 = vmovlhps_avx(auVar30,auVar28);
       auVar28 = vsubps_avx(*(undefined1 (*) [16])(lVar26 + -0xb0),auVar28);
       auVar28 = vminps_avx(auVar28,(undefined1  [16])g_vectorfConstants[5]);
-      auVar29._0_4_ = auVar28._0_4_ * *(float *)(lVar26 + -0xa0) * (param_2->m_real).m128_f32[0];
-      auVar29._4_4_ = auVar28._4_4_ * *(float *)(lVar26 + -0x9c) * (param_2->m_real).m128_f32[1];
-      auVar29._8_4_ = auVar28._8_4_ * *(float *)(lVar26 + -0x98) * (param_2->m_real).m128_f32[2];
-      auVar29._12_4_ = auVar28._12_4_ * *(float *)(lVar26 + -0x94) * (param_2->m_real).m128_f32[3];
+      auVar29._0_4_ =
+           auVar28._0_4_ * *(float *)(lVar26 + -0xa0) * (constraintStiffness->m_real).m128_f32[0];
+      auVar29._4_4_ =
+           auVar28._4_4_ * *(float *)(lVar26 + -0x9c) * (constraintStiffness->m_real).m128_f32[1];
+      auVar29._8_4_ =
+           auVar28._8_4_ * *(float *)(lVar26 + -0x98) * (constraintStiffness->m_real).m128_f32[2];
+      auVar29._12_4_ =
+           auVar28._12_4_ * *(float *)(lVar26 + -0x94) * (constraintStiffness->m_real).m128_f32[3];
       auVar28 = vshufps_avx(auVar29,auVar29,0x55);
       auVar30 = vshufps_avx(auVar29,auVar29,0);
       auVar9 = vshufps_avx(auVar29,auVar29,0xff);
       auVar29 = vshufps_avx(auVar29,auVar29,0xaa);
-      phVar1 = param_1 + uVar4;
+      phVar1 = positions + uVar4;
       fVar15 = (phVar1->m_quad).m128_f32[1];
       fVar16 = (phVar1->m_quad).m128_f32[2];
       fVar17 = (phVar1->m_quad).m128_f32[3];
-      phVar2 = param_1 + uVar6;
+      phVar2 = positions + uVar6;
       fVar18 = (phVar2->m_quad).m128_f32[0];
       fVar19 = (phVar2->m_quad).m128_f32[1];
       fVar20 = (phVar2->m_quad).m128_f32[2];
       fVar21 = (phVar2->m_quad).m128_f32[3];
-      phVar2 = param_1 + uVar5;
+      phVar2 = positions + uVar5;
       fVar22 = (phVar2->m_quad).m128_f32[0];
       fVar23 = (phVar2->m_quad).m128_f32[1];
       fVar24 = (phVar2->m_quad).m128_f32[2];
       fVar25 = (phVar2->m_quad).m128_f32[3];
-      phVar2 = param_1 + uVar4;
+      phVar2 = positions + uVar4;
       (phVar2->m_quad).m128_f32[0] =
            auVar30._0_4_ * fVar41 * auVar11._0_4_ + (phVar1->m_quad).m128_f32[0];
       (phVar2->m_quad).m128_f32[1] = auVar30._4_4_ * fVar43 * auVar11._4_4_ + fVar15;
       (phVar2->m_quad).m128_f32[2] = auVar30._8_4_ * fVar44 * auVar11._8_4_ + fVar16;
       (phVar2->m_quad).m128_f32[3] = auVar30._12_4_ * fVar45 * auVar11._12_4_ + fVar17;
-      phVar1 = param_1 + uVar6;
+      phVar1 = positions + uVar6;
       (phVar1->m_quad).m128_f32[0] = auVar28._0_4_ * fVar46 * auVar12._0_4_ + fVar18;
       (phVar1->m_quad).m128_f32[1] = auVar28._4_4_ * fVar47 * auVar12._4_4_ + fVar19;
       (phVar1->m_quad).m128_f32[2] = auVar28._8_4_ * fVar48 * auVar12._8_4_ + fVar20;
       (phVar1->m_quad).m128_f32[3] = auVar28._12_4_ * fVar49 * auVar12._12_4_ + fVar21;
-      phVar1 = param_1 + uVar5;
+      phVar1 = positions + uVar5;
       (phVar1->m_quad).m128_f32[0] = auVar29._0_4_ * fVar31 * auVar13._0_4_ + fVar22;
       (phVar1->m_quad).m128_f32[1] = auVar29._4_4_ * fVar33 * auVar13._4_4_ + fVar23;
       (phVar1->m_quad).m128_f32[2] = auVar29._8_4_ * fVar34 * auVar13._8_4_ + fVar24;
       (phVar1->m_quad).m128_f32[3] = auVar29._12_4_ * fVar35 * auVar13._12_4_ + fVar25;
-      phVar1 = param_1 + uVar7;
+      phVar1 = positions + uVar7;
       (phVar1->m_quad).m128_f32[0] = auVar9._0_4_ * fVar36 * auVar14._0_4_ + hVar3.m_quad._0_4_;
       (phVar1->m_quad).m128_f32[1] = auVar9._4_4_ * fVar38 * auVar14._4_4_ + hVar3.m_quad._4_4_;
       (phVar1->m_quad).m128_f32[2] = auVar9._8_4_ * fVar39 * auVar14._8_4_ + hVar3.m_quad._8_4_;
@@ -217,33 +222,33 @@ hclStretchLinkConstraintSetMx::hclStretchLinkConstraintSetMx(hclStretchLinkConst
 
 void __thiscall
 hclStretchLinkConstraintSetMx::apply
-          (hclStretchLinkConstraintSetMx *this,hclSimClothInstance *param_1,float param_2,
-          bool param_3)
+          (hclStretchLinkConstraintSetMx *this,hclSimClothInstance *simClothInstance,
+          float constraintStiffness,bool preserveVelocity)
 
 {
-  hkVector4f *phVar1;
+  hkVector4f *positions;
   hkMonitorStream *this_00;
   undefined1 in_register_00001284 [12];
-  undefined1 auVar2 [64];
+  undefined1 auVar1 [64];
   undefined1 auStack_58 [32];
   __m128 local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_58;
-  auVar2 = ZEXT1664(CONCAT124(in_register_00001284,param_2));
-  if (0.0 < param_2) {
-    phVar1 = *(hkVector4f **)&param_1->m_particlePositions;
+  auVar1 = ZEXT1664(CONCAT124(in_register_00001284,constraintStiffness));
+  if (0.0 < constraintStiffness) {
+    positions = *(hkVector4f **)&simClothInstance->m_particlePositions;
     this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
     if (this_00 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerBegin(this_00,"TtStretch Link Constraints");
     }
     hclClothIWProfileStart("Stretch Link Constraints");
-    local_38 = (__m128)vshufps_avx(auVar2._0_16_,auVar2._0_16_,0);
-    auVar2 = ZEXT1664((undefined1  [16])local_38);
+    local_38 = (__m128)vshufps_avx(auVar1._0_16_,auVar1._0_16_,0);
+    auVar1 = ZEXT1664((undefined1  [16])local_38);
     _solveBatches<hclMxBatchReaderCpu<hclStretchLinkConstraintSetMx::Batch>_>
-              (this,phVar1,(hkSimdFloat32 *)&local_38);
-    local_38 = auVar2._0_16_;
-    _solveSingles(this,phVar1,(hkSimdFloat32 *)&local_38);
+              (this,positions,(hkSimdFloat32 *)&local_38);
+    local_38 = auVar1._0_16_;
+    _solveSingles(this,positions,(hkSimdFloat32 *)&local_38);
     hclClothIWProfileEnd();
     if (this_00 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerEnd(this_00,"Et");

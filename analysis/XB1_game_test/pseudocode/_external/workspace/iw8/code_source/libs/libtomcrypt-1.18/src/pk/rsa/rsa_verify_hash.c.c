@@ -11,18 +11,18 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-rsa_verify_hash_ex(uchar *param_1,ulong param_2,uchar *param_3,ulong param_4,int param_5,int param_6
-                  ,ulong param_7,int *param_8,Rsa_key *param_9)
+rsa_verify_hash_ex(uchar *sig,ulong siglen,uchar *hash,ulong hashlen,int padding,int hash_idx,
+                  ulong saltlen,int *stat,Rsa_key *key)
 
 {
   uchar *_Buf1;
-  uint uVar1;
-  ulong uVar2;
+  uint modulus_bitlen;
+  ulong uVar1;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  uchar *puVar5;
-  uchar *puVar6;
-  longlong lVar7;
+  uchar *msg;
+  uchar *out;
+  longlong lVar4;
   undefined1 auStackY_1d8 [32];
   uint local_198;
   uint local_194;
@@ -44,62 +44,62 @@ rsa_verify_hash_ex(uchar *param_1,ulong param_2,uchar *param_3,ulong param_4,int
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  local_194 = param_6;
-  *param_8 = 0;
-  local_188 = param_3;
-  local_180 = param_1;
-  if ((param_5 - 1U & 0xfffffffd) == 0) {
-    if ((param_5 != 4) && (iVar3 = hash_is_valid(param_6), iVar3 != 0)) {
-      return iVar3;
+  local_194 = hash_idx;
+  *stat = 0;
+  local_188 = hash;
+  local_180 = sig;
+  if ((padding - 1U & 0xfffffffd) == 0) {
+    if ((padding != 4) && (iVar2 = hash_is_valid(hash_idx), iVar2 != 0)) {
+      return iVar2;
     }
   }
-  else if (param_5 != 4) {
+  else if (padding != 4) {
     return 0x18;
   }
-  uVar1 = (*ltc_mp.count_bits)(param_9->N);
-  uVar2 = (*ltc_mp.unsigned_size)(param_9->N);
-  if (uVar2 != param_2) {
+  modulus_bitlen = (*ltc_mp.count_bits)(key->N);
+  uVar1 = (*ltc_mp.unsigned_size)(key->N);
+  if (uVar1 != siglen) {
     return 7;
   }
-  puVar5 = (*ltc_malloc)((ulonglong)param_2);
-  if (puVar5 == (uchar *)0x0) {
+  msg = (*ltc_malloc)((ulonglong)siglen);
+  if (msg == (uchar *)0x0) {
     return 0xd;
   }
-  local_190[0] = param_2;
-  iVar3 = (*ltc_mp.rsa_me)(local_180,param_2,puVar5,local_190,0,param_9);
-  if (iVar3 != 0) {
-    (*ltc_free)(puVar5);
-    return iVar3;
+  local_190[0] = siglen;
+  iVar2 = (*ltc_mp.rsa_me)(local_180,siglen,msg,local_190,0,key);
+  if (iVar2 != 0) {
+    (*ltc_free)(msg);
+    return iVar2;
   }
-  if (local_190[0] != param_2) {
-    (*ltc_free)(puVar5);
+  if (local_190[0] != siglen) {
+    (*ltc_free)(msg);
     return 7;
   }
-  if (param_5 == 3) {
-    if ((uVar1 & 7) == 1) {
-      iVar3 = pkcs_1_pss_decode(local_188,param_4,puVar5 + 1,local_190[0] - 1,param_7,local_194,
-                                uVar1,param_8);
+  if (padding == 3) {
+    if ((modulus_bitlen & 7) == 1) {
+      iVar2 = pkcs_1_pss_decode(local_188,hashlen,msg + 1,local_190[0] - 1,saltlen,local_194,
+                                modulus_bitlen,stat);
     }
     else {
-      iVar3 = pkcs_1_pss_decode(local_188,param_4,puVar5,local_190[0],param_7,local_194,uVar1,
-                                param_8);
+      iVar2 = pkcs_1_pss_decode(local_188,hashlen,msg,local_190[0],saltlen,local_194,modulus_bitlen,
+                                stat);
     }
     goto LAB_1437a4140;
   }
-  local_198 = (((uVar1 & 7) != 0) - 3) + (uVar1 >> 3);
-  puVar6 = (*ltc_malloc)((ulonglong)local_198);
-  if (puVar6 == (uchar *)0x0) {
-    iVar3 = 0xd;
+  local_198 = (((modulus_bitlen & 7) != 0) - 3) + (modulus_bitlen >> 3);
+  out = (*ltc_malloc)((ulonglong)local_198);
+  if (out == (uchar *)0x0) {
+    iVar2 = 0xd;
     goto LAB_1437a4140;
   }
-  iVar3 = pkcs_1_v1_5_decode(puVar5,local_190[0],1,uVar1,puVar6,&local_198,(int *)&local_180);
-  if (iVar3 == 0) {
-    _Buf1 = puVar6;
-    uVar2 = local_198;
-    if (param_5 == 1) {
-      lVar7 = (longlong)(int)local_194 * 0x80;
-      if (*(int *)(&DAT_156674874 + lVar7) == 0) {
-        iVar3 = 0x10;
+  iVar2 = pkcs_1_v1_5_decode(msg,local_190[0],1,modulus_bitlen,out,&local_198,(int *)&local_180);
+  if (iVar2 == 0) {
+    _Buf1 = out;
+    uVar1 = local_198;
+    if (padding == 1) {
+      lVar4 = (longlong)(int)local_194 * 0x80;
+      if (*(int *)(&DAT_156674874 + lVar4) == 0) {
+        iVar2 = 0x10;
         goto LAB_1437a4140;
       }
       local_100 = local_98;
@@ -114,36 +114,36 @@ rsa_verify_hash_ex(uchar *param_1,ulong param_2,uchar *param_3,ulong param_4,int
       local_178.size = 2;
       local_178.used = 0;
       local_140 = 5;
-      local_138 = puVar5;
-      local_130 = param_2;
-      iVar3 = der_decode_sequence_ex(puVar6,local_198,&local_178,2,1);
-      if (iVar3 != 0) {
+      local_138 = msg;
+      local_130 = siglen;
+      iVar2 = der_decode_sequence_ex(out,local_198,&local_178,2,1);
+      if (iVar2 != 0) {
         local_178.data = local_108;
         local_178.type = LTC_ASN1_SEQUENCE;
         local_178.size = 1;
         local_178.used = 0;
-        iVar3 = der_decode_sequence_ex(puVar6,local_198,&local_178,2,1);
-        if (iVar3 != 0) goto LAB_1437a4137;
+        iVar2 = der_decode_sequence_ex(out,local_198,&local_178,2,1);
+        if (iVar2 != 0) goto LAB_1437a4137;
       }
-      iVar3 = der_length_sequence(&local_178,2,&local_194);
-      if ((iVar3 == 0) && (local_194 == local_198)) {
-        if (((uint)local_f8 == *(uint *)(&DAT_156674874 + lVar7)) &&
-           (iVar4 = memcmp(local_100,(void *)(lVar7 + 0x156674834),
-                           (ulonglong)*(uint *)(&DAT_156674874 + lVar7) << 2), _Buf1 = local_138,
-           uVar2 = local_130, iVar4 == 0)) goto joined_r0x0001437a4119;
+      iVar2 = der_length_sequence(&local_178,2,&local_194);
+      if ((iVar2 == 0) && (local_194 == local_198)) {
+        if (((uint)local_f8 == *(uint *)(&DAT_156674874 + lVar4)) &&
+           (iVar3 = memcmp(local_100,(void *)(lVar4 + 0x156674834),
+                           (ulonglong)*(uint *)(&DAT_156674874 + lVar4) << 2), _Buf1 = local_138,
+           uVar1 = local_130, iVar3 == 0)) goto joined_r0x0001437a4119;
       }
     }
     else {
 joined_r0x0001437a4119:
-      if ((param_4 == uVar2) && (iVar4 = memcmp(_Buf1,local_188,(ulonglong)param_4), iVar4 == 0)) {
-        *param_8 = 1;
+      if ((hashlen == uVar1) && (iVar3 = memcmp(_Buf1,local_188,(ulonglong)hashlen), iVar3 == 0)) {
+        *stat = 1;
       }
     }
   }
 LAB_1437a4137:
-  (*ltc_free)(puVar6);
+  (*ltc_free)(out);
 LAB_1437a4140:
-  (*ltc_free)(puVar5);
-  return iVar3;
+  (*ltc_free)(msg);
+  return iVar2;
 }
 

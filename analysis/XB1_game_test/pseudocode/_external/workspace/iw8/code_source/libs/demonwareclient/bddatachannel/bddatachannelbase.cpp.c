@@ -59,11 +59,10 @@ bdDataChannelBase::bdDataChannelPacket::getNextRetryTime(bdDataChannelPacket *th
 
 // 143565670  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdlinkedlist.h:36)
 
-void __cdecl
-bdLinkedList<bdDataChannelBase::bdDataChannelPacket>::Node::operator_delete(void *param_1)
+void __cdecl bdLinkedList<bdDataChannelBase::bdDataChannelPacket>::Node::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -71,10 +70,10 @@ bdLinkedList<bdDataChannelBase::bdDataChannelPacket>::Node::operator_delete(void
 // 1435663F0  setRetries  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachannelbase.cpp:39)
 
 void __thiscall
-bdDataChannelBase::bdDataChannelPacket::setRetries(bdDataChannelPacket *this,ushort param_1)
+bdDataChannelBase::bdDataChannelPacket::setRetries(bdDataChannelPacket *this,ushort retries)
 
 {
-  this->m_retries = param_1;
+  this->m_retries = retries;
   return;
 }
 
@@ -82,10 +81,11 @@ bdDataChannelBase::bdDataChannelPacket::setRetries(bdDataChannelPacket *this,ush
 // 1435663E0  setNextRetryTime  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachannelbase.cpp:44)
 
 void __thiscall
-bdDataChannelBase::bdDataChannelPacket::setNextRetryTime(bdDataChannelPacket *this,ulong64 param_1)
+bdDataChannelBase::bdDataChannelPacket::setNextRetryTime
+          (bdDataChannelPacket *this,ulong64 nextRetryTime)
 
 {
-  this->m_nextRetryTime = param_1;
+  this->m_nextRetryTime = nextRetryTime;
   return;
 }
 
@@ -122,12 +122,12 @@ bdReference<bdDataChannelTask>::~bdReference<bdDataChannelTask>
 // 1435653C0  bdDataChannelBase  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachannelbase.cpp:52)
 
 bdDataChannelBase * __thiscall
-bdDataChannelBase::bdDataChannelBase(bdDataChannelBase *this,bdDataChannelManagerBase *param_1)
+bdDataChannelBase::bdDataChannelBase(bdDataChannelBase *this,bdDataChannelManagerBase *manager)
 
 {
   *(undefined4 *)&this->_padding_ = 0;
   this->_padding_ = (longlong)&_vftable_;
-  this->m_manager = param_1;
+  this->m_manager = manager;
   this->m_currentState = BD_DATACHANNEL_STATE_OK;
   (this->m_messageQueue).m_data = (bdDataChannelPacket **)0x0;
   (this->m_messageQueue).m_capacity = 0;
@@ -146,14 +146,14 @@ void __thiscall bdDataChannelBase::~bdDataChannelBase(bdDataChannelBase *this)
   bdDataChannelPacket *pbVar1;
   uint uVar2;
   ulonglong uVar3;
-  bool bVar4;
+  bool expr;
   
   this->_padding_ = (longlong)&_vftable_;
   uVar3 = 0;
   if ((this->m_messageQueue).m_size != 0) {
-    bVar4 = (this->m_messageQueue).m_size != 0;
+    expr = (this->m_messageQueue).m_size != 0;
     do {
-      bdHandleAssert(bVar4,"rangeCheck(i)",
+      bdHandleAssert(expr,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                      ,"bdFastArray<class bdDataChannelBase::bdDataChannelPacket *>::operator []",
                      0x50,"bdFastArray<T>::operator[], rangecheck failed");
@@ -167,7 +167,7 @@ void __thiscall bdDataChannelBase::~bdDataChannelBase(bdDataChannelBase *this)
       (**(code **)pbVar1->_padding_)(pbVar1,1);
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
-      bVar4 = true;
+      expr = true;
     } while (uVar2 < (this->m_messageQueue).m_size);
   }
   bdMemory::deallocate((this->m_messageQueue).m_data);
@@ -181,28 +181,27 @@ void __thiscall bdDataChannelBase::~bdDataChannelBase(bdDataChannelBase *this)
 
 // 143566410  setStatusContext  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachannelbase.cpp:68)
 
-void __thiscall bdDataChannelBase::setStatusContext(bdDataChannelBase *this,char *param_1)
+void __thiscall bdDataChannelBase::setStatusContext(bdDataChannelBase *this,char *context)
 
 {
-  bdHandleAssert(param_1 != (char *)0x0,"context != BD_NULL",
+  bdHandleAssert(context != (char *)0x0,"context != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelbase.cpp"
                  ,"bdDataChannelBase::setStatusContext",0x45,"The context must not be null.");
-  bdStrlcpy(this->m_httpHeaderResponse,param_1,0xff);
+  bdStrlcpy(this->m_httpHeaderResponse,context,0xff);
   return;
 }
 
 
 // 143565DE0  peekQueuedData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachannelbase.cpp:74)
 
-bool __thiscall
-bdDataChannelBase::peekQueuedData(bdDataChannelBase *this,uchar **param_1,uint *param_2)
+bool __thiscall bdDataChannelBase::peekQueuedData(bdDataChannelBase *this,uchar **data,uint *size)
 
 {
   uint uVar1;
   bdDataChannelPacket *pbVar2;
   
-  *param_1 = (uchar *)0x0;
-  *param_2 = 0;
+  *data = (uchar *)0x0;
+  *size = 0;
   uVar1 = (this->m_messageQueue).m_size;
   if (uVar1 != 0) {
     bdHandleAssert(uVar1 != 0,"rangeCheck(i)",
@@ -210,8 +209,8 @@ bdDataChannelBase::peekQueuedData(bdDataChannelBase *this,uchar **param_1,uint *
                    ,"bdFastArray<class bdDataChannelBase::bdDataChannelPacket *>::operator []",0x50,
                    "bdFastArray<T>::operator[], rangecheck failed");
     pbVar2 = *(this->m_messageQueue).m_data;
-    *param_1 = (pbVar2->m_data).m_data;
-    *param_2 = (pbVar2->m_data).m_size;
+    *data = (pbVar2->m_data).m_data;
+    *size = (pbVar2->m_data).m_size;
   }
   return uVar1 != 0;
 }
@@ -277,7 +276,7 @@ bool __thiscall bdDataChannelBase::isEmpty(bdDataChannelBase *this)
 
 /* WARNING: Removing unreachable block (ram,0x000143565942) */
 
-bool __thiscall bdDataChannelBase::dequeData(bdDataChannelBase *this,bool param_1)
+bool __thiscall bdDataChannelBase::dequeData(bdDataChannelBase *this,bool flagAsSent)
 
 {
   longlong *plVar1;
@@ -295,7 +294,7 @@ bool __thiscall bdDataChannelBase::dequeData(bdDataChannelBase *this,bool param_
     *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
     UNLOCK();
   }
-  pbVar3->m_status = (param_1 ^ 1) + BD_DONE;
+  pbVar3->m_status = (flagAsSent ^ 1) + BD_DONE;
   if (pbVar3 != (bdDataChannelTask *)0x0) {
     LOCK();
     plVar1 = &pbVar3->_padding_;
@@ -321,7 +320,7 @@ bool __thiscall bdDataChannelBase::dequeData(bdDataChannelBase *this,bool param_
 
 uint __thiscall
 bdDataChannelBase::pruneFailed
-          (bdDataChannelBase *this,bdQueue<bdDataChannelBase::bdDataChannelPacket> *param_1)
+          (bdDataChannelBase *this,bdQueue<bdDataChannelBase::bdDataChannelPacket> *result)
 
 {
   longlong *plVar1;
@@ -368,9 +367,9 @@ bdDataChannelBase::pruneFailed
         }
       }
       if (iVar5 == 3) {
-        if (param_1 != (bdQueue<bdDataChannelBase::bdDataChannelPacket> *)0x0) {
+        if (result != (bdQueue<bdDataChannelBase::bdDataChannelPacket> *)0x0) {
           bdLinkedList<bdDataChannelBase::bdDataChannelPacket>::insertAfter
-                    (&param_1->m_list,(param_1->m_list).m_tail,local_res8);
+                    (&result->m_list,(result->m_list).m_tail,local_res8);
         }
         if (uVar8 < (this->m_messageQueue).m_size) {
           (this->m_messageQueue).m_data[uVar9] = (bdDataChannelPacket *)0x0;
@@ -496,30 +495,31 @@ long64 __thiscall bdDataChannelBase::getThrottledRetryTime(bdDataChannelBase *th
 
 // 143566490  setThrottledRetryTime  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachannelbase.cpp:174)
 
-void __thiscall bdDataChannelBase::setThrottledRetryTime(bdDataChannelBase *this,long64 param_1)
+void __thiscall
+bdDataChannelBase::setThrottledRetryTime(bdDataChannelBase *this,long64 retryTimestamp)
 
 {
-  this->m_throttledRetryTimestamp = param_1;
+  this->m_throttledRetryTimestamp = retryTimestamp;
   return;
 }
 
 
 // 1435664A0  tryReserveMessageQueueSize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachannelbase.cpp:179)
 
-bool __thiscall bdDataChannelBase::tryReserveMessageQueueSize(bdDataChannelBase *this,uint param_1)
+bool __thiscall bdDataChannelBase::tryReserveMessageQueueSize(bdDataChannelBase *this,uint dataSize)
 
 {
   bool bVar1;
-  uint uVar2;
-  char *pcVar3;
+  uint line;
+  char *format;
   
   if (this->m_currentState == BD_DATACHANNEL_STATE_THROTTLED) {
-    pcVar3 = "Not queuing message of %d bytes (BD_DATACHANNEL_STATE_THROTTLED).";
-    uVar2 = 0xb8;
+    format = "Not queuing message of %d bytes (BD_DATACHANNEL_STATE_THROTTLED).";
+    line = 0xb8;
   }
   else if (this->m_currentState == BD_DATACHANNEL_STATE_ERROR) {
-    pcVar3 = "Not queuing message of %d bytes (BD_DATACHANNEL_STATE_ERROR).";
-    uVar2 = 0xbd;
+    format = "Not queuing message of %d bytes (BD_DATACHANNEL_STATE_ERROR).";
+    line = 0xbd;
   }
   else {
     bdHandleAssert(this->m_manager != (bdDataChannelManagerBase *)0x0,"m_manager != BD_NULL",
@@ -528,35 +528,35 @@ bool __thiscall bdDataChannelBase::tryReserveMessageQueueSize(bdDataChannelBase 
                    "m_messageQueue requires m_manager");
     bVar1 = bdDataChannelManagerBase::allowWrite(this->m_manager);
     if (bVar1) {
-      bVar1 = bdDataChannelManagerBase::canIncrementCurrentMessageQueueSize(this->m_manager,param_1)
-      ;
+      bVar1 = bdDataChannelManagerBase::canIncrementCurrentMessageQueueSize
+                        (this->m_manager,dataSize);
       if (bVar1) {
-        bdDataChannelManagerBase::incrementCurrentMessageQueueSize(this->m_manager,param_1);
+        bdDataChannelManagerBase::incrementCurrentMessageQueueSize(this->m_manager,dataSize);
         return true;
       }
-      pcVar3 = "Not queuing message of %d bytes. (max shared queue size exceeded)";
-      uVar2 = 0xce;
+      format = "Not queuing message of %d bytes. (max shared queue size exceeded)";
+      line = 0xce;
     }
     else {
-      pcVar3 = 
+      format = 
       "bdDataChannelManager does not allow write more data (message queues flushing may be in progress).Not queuing message of %d bytes."
       ;
-      uVar2 = 0xc9;
+      line = 0xc9;
     }
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdDataChannelBase",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelbase.cpp"
-               ,"bdDataChannelBase::tryReserveMessageQueueSize",uVar2,pcVar3);
+               ,"bdDataChannelBase::tryReserveMessageQueueSize",line,format);
   return false;
 }
 
 
 // 143566400  setState  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachannelbase.cpp:220)
 
-void __thiscall bdDataChannelBase::setState(bdDataChannelBase *this,bdDataChannelState param_1)
+void __thiscall bdDataChannelBase::setState(bdDataChannelBase *this,bdDataChannelState state)
 
 {
-  this->m_currentState = param_1;
+  this->m_currentState = state;
   return;
 }
 
@@ -574,17 +574,17 @@ bdDataChannelState __thiscall bdDataChannelBase::getState(bdDataChannelBase *thi
 
 void __thiscall
 bdFastArray<bdDataChannelBase::bdDataChannelPacket_*>::removeSection
-          (bdFastArray<bdDataChannelBase::bdDataChannelPacket_*> *this,uint param_1,uint param_2)
+          (bdFastArray<bdDataChannelBase::bdDataChannelPacket_*> *this,uint begin,uint end)
 
 {
   bdDataChannelPacket **ppbVar1;
   uint uVar2;
   
   uVar2 = this->m_size;
-  if (((param_1 < uVar2) && (param_2 <= uVar2)) && (param_1 < param_2)) {
-    memmove(this->m_data + param_1,this->m_data + param_2,(ulonglong)(uVar2 - param_2) << 3);
+  if (((begin < uVar2) && (end <= uVar2)) && (begin < end)) {
+    memmove(this->m_data + begin,this->m_data + end,(ulonglong)(uVar2 - end) << 3);
     uVar2 = this->m_capacity;
-    this->m_size = this->m_size + (param_1 - param_2);
+    this->m_size = this->m_size + (begin - end);
     if (this->m_size * 4 < uVar2) {
       ppbVar1 = (bdDataChannelPacket **)0x0;
       uVar2 = uVar2 - (uVar2 >> 1);
@@ -603,8 +603,8 @@ bdFastArray<bdDataChannelBase::bdDataChannelPacket_*>::removeSection
 
 void __thiscall
 bdLinkedList<bdDataChannelBase::bdDataChannelPacket>::insertAfter
-          (bdLinkedList<bdDataChannelBase::bdDataChannelPacket> *this,void *param_1,
-          bdDataChannelPacket *param_2)
+          (bdLinkedList<bdDataChannelBase::bdDataChannelPacket> *this,void *position,
+          bdDataChannelPacket *value)
 
 {
   bdByteBuffer *pbVar1;
@@ -620,7 +620,7 @@ bdLinkedList<bdDataChannelBase::bdDataChannelPacket>::insertAfter
   }
   else {
     (pNVar4->m_data)._padding_ = (longlong)&bdDataChannelBase::bdDataChannelPacket::_vftable_;
-    pbVar2 = (param_2->m_task).m_ptr;
+    pbVar2 = (value->m_task).m_ptr;
     (pNVar4->m_data).m_task.m_ptr = pbVar2;
     if (pbVar2 != (bdDataChannelTask *)0x0) {
       LOCK();
@@ -628,8 +628,8 @@ bdLinkedList<bdDataChannelBase::bdDataChannelPacket>::insertAfter
       UNLOCK();
     }
     pbVar1 = &(pNVar4->m_data).m_data;
-    uVar3 = bdByteBuffer::getDataSize(&param_2->m_data);
-    _Src = (param_2->m_data).m_data;
+    uVar3 = bdByteBuffer::getDataSize(&value->m_data);
+    _Src = (value->m_data).m_data;
     *(undefined4 *)&(pNVar4->m_data).m_data._padding_ = 0;
     pbVar1->_padding_ = (longlong)&bdByteBuffer::_vftable_;
     (pNVar4->m_data).m_data.m_size = uVar3;
@@ -655,10 +655,10 @@ bdLinkedList<bdDataChannelBase::bdDataChannelPacket>::insertAfter
       (pNVar4->m_data).m_data.m_readPtr = _Dst;
       memcpy(_Dst,_Src,(ulonglong)uVar3);
     }
-    (pNVar4->m_data).m_retries = param_2->m_retries;
-    (pNVar4->m_data).m_nextRetryTime = param_2->m_nextRetryTime;
+    (pNVar4->m_data).m_retries = value->m_retries;
+    (pNVar4->m_data).m_nextRetryTime = value->m_nextRetryTime;
   }
-  if (param_1 == (void *)0x0) {
+  if (position == (void *)0x0) {
     pNVar4->m_next = (Node *)0x0;
     pNVar4->m_prev = this->m_tail;
     if (this->m_tail == (Node *)0x0) {
@@ -670,20 +670,20 @@ bdLinkedList<bdDataChannelBase::bdDataChannelPacket>::insertAfter
     this->m_tail = pNVar4;
   }
   else {
-    pNVar4->m_next = *(Node **)((longlong)param_1 + 0x58);
-    pNVar4->m_prev = param_1;
-    if (*(longlong *)((longlong)param_1 + 0x58) == 0) {
-      bdHandleAssert(param_1 == this->m_tail,"node == m_tail",
+    pNVar4->m_next = *(Node **)((longlong)position + 0x58);
+    pNVar4->m_prev = position;
+    if (*(longlong *)((longlong)position + 0x58) == 0) {
+      bdHandleAssert(position == this->m_tail,"node == m_tail",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdlinkedlist.inl"
                      ,"bdLinkedList<class bdDataChannelBase::bdDataChannelPacket>::insertAfter",
                      0x176,"bdLinkedList::insertAfter, node has no next entry, but is not the tail."
                     );
       this->m_tail = pNVar4;
-      *(Node **)((longlong)param_1 + 0x58) = pNVar4;
+      *(Node **)((longlong)position + 0x58) = pNVar4;
     }
     else {
-      *(Node **)(*(longlong *)((longlong)param_1 + 0x58) + 0x60) = pNVar4;
-      *(Node **)((longlong)param_1 + 0x58) = pNVar4;
+      *(Node **)(*(longlong *)((longlong)position + 0x58) + 0x60) = pNVar4;
+      *(Node **)((longlong)position + 0x58) = pNVar4;
     }
   }
   this->m_size = this->m_size + 1;
@@ -700,14 +700,14 @@ bdDataChannelBase::_scalar_deleting_destructor_(bdDataChannelBase *this,uint par
   bdDataChannelPacket *pbVar1;
   uint uVar2;
   ulonglong uVar3;
-  bool bVar4;
+  bool expr;
   
   this->_padding_ = (longlong)&_vftable_;
   uVar3 = 0;
   if ((this->m_messageQueue).m_size != 0) {
-    bVar4 = (this->m_messageQueue).m_size != 0;
+    expr = (this->m_messageQueue).m_size != 0;
     do {
-      bdHandleAssert(bVar4,"rangeCheck(i)",
+      bdHandleAssert(expr,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdfastarray.inl"
                      ,"bdFastArray<class bdDataChannelBase::bdDataChannelPacket *>::operator []",
                      0x50,"bdFastArray<T>::operator[], rangecheck failed");
@@ -721,7 +721,7 @@ bdDataChannelBase::_scalar_deleting_destructor_(bdDataChannelBase *this,uint par
       (**(code **)pbVar1->_padding_)(pbVar1,1);
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
-      bVar4 = true;
+      expr = true;
     } while (uVar2 < (this->m_messageQueue).m_size);
   }
   bdMemory::deallocate((this->m_messageQueue).m_data);

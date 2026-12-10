@@ -18,17 +18,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-RMsgSendHandler * __cdecl RMsg_GetSendHandler(uint param_1)
+RMsgSendHandler * __cdecl RMsg_GetSendHandler(uint messageHandle)
 
 {
   uint uVar1;
   
-  if (param_1 == 0) {
+  if (messageHandle == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0xcd,
                        ASSERT_TYPE_ASSERT,"(messageHandle != RMSG_SEND_INVALID_HANDLE)","%s");
   }
-  uVar1 = param_1 - 1;
+  uVar1 = messageHandle - 1;
   if (0x31 < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0xd0,
@@ -56,11 +56,11 @@ RMsgSendHandler * __cdecl RMsg_GetSendHandler(uint param_1)
 
 // 14189E080  RMsg_SetInvalidHandle  (universal/reliablemsg.cpp:219)
 
-void __cdecl RMsg_SetInvalidHandle(uint *param_1)
+void __cdecl RMsg_SetInvalidHandle(uint *outHandle)
 
 {
-  if (param_1 != (uint *)0x0) {
-    *param_1 = 0;
+  if (outHandle != (uint *)0x0) {
+    *outHandle = 0;
   }
   return;
 }
@@ -71,25 +71,25 @@ void __cdecl RMsg_SetInvalidHandle(uint *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl RMsg_SetMessageStatus(RMsgMessage *param_1,RMsgSendStatus param_2)
+void __cdecl RMsg_SetMessageStatus(RMsgMessage *message,RMsgSendStatus status)
 
 {
   dvar_t *pdVar1;
   RMsgSendHandler *pRVar2;
   netadr_t local_28;
   
-  if (param_1 == (RMsgMessage *)0x0) {
+  if (message == (RMsgMessage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x101,
                        ASSERT_TYPE_ASSERT,"(message)","%s");
   }
-  if (param_1->active == false) {
+  if (message->active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x102,
                        ASSERT_TYPE_ASSERT,"(message->active)","%s");
   }
-  if (param_1->sendHandle != 0) {
-    pRVar2 = RMsg_GetSendHandler(param_1->sendHandle);
+  if (message->sendHandle != 0) {
+    pRVar2 = RMsg_GetSendHandler(message->sendHandle);
     pdVar1 = DCONST_DVARBOOL_reliableDebug;
     if (pRVar2->status != RMSG_STATUS_IN_PROGRESS) {
                     /* WARNING: Subroutine does not return */
@@ -97,7 +97,7 @@ void __cdecl RMsg_SetMessageStatus(RMsgMessage *param_1,RMsgSendStatus param_2)
                          ASSERT_TYPE_ASSERT,"( ( handler->status == RMSG_STATUS_IN_PROGRESS ) )",
                          "( handler->status ) = %i");
     }
-    if (1 < param_2 - RMSG_STATUS_SUCCESS) {
+    if (1 < status - RMSG_STATUS_SUCCESS) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x109,
                          ASSERT_TYPE_ASSERT,
@@ -124,8 +124,8 @@ void __cdecl RMsg_SetMessageStatus(RMsgMessage *param_1,RMsgSendStatus param_2)
       NET_AdrToString(&local_28);
       Com_Printf(0x20019,"RMSG: Changing handle state from %i to %i for handle %i (client %s)\n");
     }
-    pRVar2->status = param_2;
-    param_1->sendHandle = 0;
+    pRVar2->status = status;
+    message->sendHandle = 0;
   }
   return;
 }
@@ -135,15 +135,15 @@ void __cdecl RMsg_SetMessageStatus(RMsgMessage *param_1,RMsgSendStatus param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-RMsgSendStatus __cdecl RMsg_GetSendStatusFromHandle(uint param_1)
+RMsgSendStatus __cdecl RMsg_GetSendStatusFromHandle(uint messageHandle)
 
 {
   RMsgSendHandler *pRVar1;
   
-  if (param_1 == 0) {
+  if (messageHandle == 0) {
     return RMSG_STATUS_INACTIVE;
   }
-  pRVar1 = RMsg_GetSendHandler(param_1);
+  pRVar1 = RMsg_GetSendHandler(messageHandle);
   return pRVar1->status;
 }
 
@@ -152,71 +152,70 @@ RMsgSendStatus __cdecl RMsg_GetSendStatusFromHandle(uint param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl RMsg_CancelHandle(uint *param_1)
+void __cdecl RMsg_CancelHandle(uint *messageHandle)
 
 {
   int iVar1;
-  RMsgSendHandler *pRVar2;
-  uint *puVar3;
-  ulonglong uVar4;
-  uint uVar5;
-  ulonglong uVar6;
+  RMsgSendHandler *a;
+  uint *puVar2;
+  ulonglong uVar3;
+  uint uVar4;
+  ulonglong uVar5;
   
-  if (*param_1 == 0) {
+  if (*messageHandle == 0) {
     return;
   }
-  pRVar2 = RMsg_GetSendHandler(*param_1);
-  if (pRVar2 == (RMsgSendHandler *)0x0) {
+  a = RMsg_GetSendHandler(*messageHandle);
+  if (a == (RMsgSendHandler *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x141,
                        ASSERT_TYPE_ASSERT,"(handler)","%s");
   }
-  uVar6 = 0;
+  uVar5 = 0;
   do {
-    iVar1 = NET_CompareAdrSigned((netadr_t *)pRVar2,&s_reliableMsgClients[uVar6].addr,false);
+    iVar1 = NET_CompareAdrSigned((netadr_t *)a,&s_reliableMsgClients[uVar5].addr,false);
     if (iVar1 == 0) {
-      if (s_reliableMsgClients + uVar6 == (RMsgClient *)0x0) {
+      if (s_reliableMsgClients + uVar5 == (RMsgClient *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x8e,
                            ASSERT_TYPE_ASSERT,"(client)","%s");
       }
-      uVar4 = 0;
-      puVar3 = &s_reliableMsgClients[uVar6].msgs[0].sequenceNum;
+      uVar3 = 0;
+      puVar2 = &s_reliableMsgClients[uVar5].msgs[0].sequenceNum;
       goto LAB_14189b8c0;
     }
-    uVar5 = (int)uVar6 + 1;
-    uVar6 = (ulonglong)uVar5;
-  } while (uVar5 < 0x18);
+    uVar4 = (int)uVar5 + 1;
+    uVar5 = (ulonglong)uVar4;
+  } while (uVar4 < 0x18);
   goto LAB_14189b8fb;
   while( true ) {
-    uVar5 = (int)uVar4 + 1;
-    uVar4 = (ulonglong)uVar5;
-    puVar3 = puVar3 + 0x14;
-    if (0x13 < uVar5) break;
+    uVar4 = (int)uVar3 + 1;
+    uVar3 = (ulonglong)uVar4;
+    puVar2 = puVar2 + 0x14;
+    if (0x13 < uVar4) break;
 LAB_14189b8c0:
-    if ((((RMsgMessage *)(puVar3 + -3))->active != false) && (*puVar3 == (pRVar2->msgUID).sequence))
-    {
+    if ((((RMsgMessage *)(puVar2 + -3))->active != false) && (*puVar2 == (a->msgUID).sequence)) {
       RMsg_SetMessageStatus
-                ((RMsgMessage *)(uVar6 * 0x1610 + 0x14ff57ad0 + uVar4 * 0x50),RMSG_STATUS_ERROR);
-      *(undefined4 *)(uVar6 * 0x1610 + 0x14ff57b18 + uVar4 * 0x50) = 0;
+                ((RMsgMessage *)(uVar5 * 0x1610 + 0x14ff57ad0 + uVar3 * 0x50),RMSG_STATUS_ERROR);
+      *(undefined4 *)(uVar5 * 0x1610 + 0x14ff57b18 + uVar3 * 0x50) = 0;
       break;
     }
   }
 LAB_14189b8fb:
-  (pRVar2->clientUID).addr.type = NA_BAD;
-  (pRVar2->clientUID).addr.ip[0] = '\0';
-  (pRVar2->clientUID).addr.ip[1] = '\0';
-  (pRVar2->clientUID).addr.ip[2] = '\0';
-  (pRVar2->clientUID).addr.ip[3] = '\0';
-  (pRVar2->clientUID).addr.port = 0;
-  (pRVar2->clientUID).addr.flags = 0;
-  (pRVar2->clientUID).addr.localNetID = NS_CLIENT1;
-  *(undefined3 *)&(pRVar2->clientUID).addr.field_0xd = 0;
-  *(undefined8 *)&(pRVar2->clientUID).addr.addrHandleIndex = 0;
-  pRVar2->status = RMSG_STATUS_INACTIVE;
-  pRVar2->assignedHandle = 0;
-  pRVar2->timeCreated = 0;
-  *param_1 = 0;
+  (a->clientUID).addr.type = NA_BAD;
+  (a->clientUID).addr.ip[0] = '\0';
+  (a->clientUID).addr.ip[1] = '\0';
+  (a->clientUID).addr.ip[2] = '\0';
+  (a->clientUID).addr.ip[3] = '\0';
+  (a->clientUID).addr.port = 0;
+  (a->clientUID).addr.flags = 0;
+  (a->clientUID).addr.localNetID = NS_CLIENT1;
+  *(undefined3 *)&(a->clientUID).addr.field_0xd = 0;
+  *(undefined8 *)&(a->clientUID).addr.addrHandleIndex = 0;
+  a->status = RMSG_STATUS_INACTIVE;
+  a->assignedHandle = 0;
+  a->timeCreated = 0;
+  *messageHandle = 0;
   return;
 }
 
@@ -225,45 +224,44 @@ LAB_14189b8fb:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl RMsg_ReleaseHandle(uint *param_1)
+void __cdecl RMsg_ReleaseHandle(uint *messageHandle)
 
 {
   int iVar1;
-  RMsgSendHandler *pRVar2;
-  uint *puVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  RMsgSendHandler *a;
+  uint *puVar2;
+  uint uVar3;
+  ulonglong uVar4;
   
-  if (*param_1 == 0) {
+  if (*messageHandle == 0) {
     return;
   }
-  pRVar2 = RMsg_GetSendHandler(*param_1);
-  if (1 < pRVar2->status - RMSG_STATUS_SUCCESS) {
+  a = RMsg_GetSendHandler(*messageHandle);
+  if (1 < a->status - RMSG_STATUS_SUCCESS) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x15a,
                        ASSERT_TYPE_ASSERT,
                        "( ( (handler->status == RMSG_STATUS_SUCCESS) || (handler->status == RMSG_STATUS_ERROR) ) )"
                        ,"( handler->status ) = %i");
   }
-  uVar5 = 0;
+  uVar4 = 0;
   while( true ) {
-    iVar1 = NET_CompareAdrSigned((netadr_t *)pRVar2,&s_reliableMsgClients[uVar5].addr,false);
+    iVar1 = NET_CompareAdrSigned((netadr_t *)a,&s_reliableMsgClients[uVar4].addr,false);
     if (iVar1 == 0) break;
-    uVar4 = (int)uVar5 + 1;
-    uVar5 = (ulonglong)uVar4;
-    if (0x17 < uVar4) goto LAB_14189d88b;
+    uVar3 = (int)uVar4 + 1;
+    uVar4 = (ulonglong)uVar3;
+    if (0x17 < uVar3) goto LAB_14189d88b;
   }
-  if (s_reliableMsgClients + uVar5 == (RMsgClient *)0x0) {
+  if (s_reliableMsgClients + uVar4 == (RMsgClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x8e,
                        ASSERT_TYPE_ASSERT,"(client)","%s");
   }
-  uVar4 = 0;
-  puVar3 = &s_reliableMsgClients[uVar5].msgs[0].sequenceNum;
+  uVar3 = 0;
+  puVar2 = &s_reliableMsgClients[uVar4].msgs[0].sequenceNum;
   do {
-    if ((((RMsgMessage *)(puVar3 + -3))->active != false) && (*puVar3 == (pRVar2->msgUID).sequence))
-    {
-      if (0x17 < uVar4) {
+    if ((((RMsgMessage *)(puVar2 + -3))->active != false) && (*puVar2 == (a->msgUID).sequence)) {
+      if (0x17 < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x12d,
                            ASSERT_TYPE_ASSERT,"(unsigned)( msgSlot ) < (unsigned)( 24 )",
@@ -273,34 +271,34 @@ void __cdecl RMsg_ReleaseHandle(uint *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x15c,
                          ASSERT_TYPE_ASSERT,"(!RMsg_FindMessageFromHandler( handler ))","%s");
     }
-    uVar4 = uVar4 + 1;
-    puVar3 = puVar3 + 0x14;
-  } while (uVar4 < 0x14);
+    uVar3 = uVar3 + 1;
+    puVar2 = puVar2 + 0x14;
+  } while (uVar3 < 0x14);
 LAB_14189d88b:
-  (pRVar2->clientUID).addr.type = NA_BAD;
-  (pRVar2->clientUID).addr.ip[0] = '\0';
-  (pRVar2->clientUID).addr.ip[1] = '\0';
-  (pRVar2->clientUID).addr.ip[2] = '\0';
-  (pRVar2->clientUID).addr.ip[3] = '\0';
-  (pRVar2->clientUID).addr.port = 0;
-  (pRVar2->clientUID).addr.flags = 0;
-  (pRVar2->clientUID).addr.localNetID = NS_CLIENT1;
-  *(undefined3 *)&(pRVar2->clientUID).addr.field_0xd = 0;
-  *(undefined8 *)&(pRVar2->clientUID).addr.addrHandleIndex = 0;
-  pRVar2->status = RMSG_STATUS_INACTIVE;
-  pRVar2->assignedHandle = 0;
-  pRVar2->timeCreated = 0;
-  *param_1 = 0;
+  (a->clientUID).addr.type = NA_BAD;
+  (a->clientUID).addr.ip[0] = '\0';
+  (a->clientUID).addr.ip[1] = '\0';
+  (a->clientUID).addr.ip[2] = '\0';
+  (a->clientUID).addr.ip[3] = '\0';
+  (a->clientUID).addr.port = 0;
+  (a->clientUID).addr.flags = 0;
+  (a->clientUID).addr.localNetID = NS_CLIENT1;
+  *(undefined3 *)&(a->clientUID).addr.field_0xd = 0;
+  *(undefined8 *)&(a->clientUID).addr.addrHandleIndex = 0;
+  a->status = RMSG_STATUS_INACTIVE;
+  a->assignedHandle = 0;
+  a->timeCreated = 0;
+  *messageHandle = 0;
   return;
 }
 
 
 // 14189CDA0  RMsg_IsHandleValid  (universal/reliablemsg.cpp:358)
 
-int __cdecl RMsg_IsHandleValid(uint *param_1)
+int __cdecl RMsg_IsHandleValid(uint *messageHandle)
 
 {
-  return (int)(*param_1 != 0);
+  return (int)(*messageHandle != 0);
 }
 
 
@@ -309,7 +307,7 @@ int __cdecl RMsg_IsHandleValid(uint *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl RMsg_DropAllPacketsForClient(RMsgClient *param_1)
+void __cdecl RMsg_DropAllPacketsForClient(RMsgClient *client)
 
 {
   dvar_t *pdVar1;
@@ -318,26 +316,26 @@ void __cdecl RMsg_DropAllPacketsForClient(RMsgClient *param_1)
   longlong lVar4;
   netadr_t local_48;
   
-  if (param_1 == (RMsgClient *)0x0) {
+  if (client == (RMsgClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x18d,
                        ASSERT_TYPE_ASSERT,"(client)","%s");
   }
-  if ((param_1->addr).type != NA_BAD) {
-    local_48.type = (param_1->addr).type;
-    local_48.ip[0] = (param_1->addr).ip[0];
-    local_48.ip[1] = (param_1->addr).ip[1];
-    local_48.ip[2] = (param_1->addr).ip[2];
-    local_48.ip[3] = (param_1->addr).ip[3];
-    local_48.port = (param_1->addr).port;
-    local_48.flags = (param_1->addr).flags;
-    local_48.localNetID = (param_1->addr).localNetID;
-    local_48._13_3_ = *(undefined3 *)&(param_1->addr).field_0xd;
-    local_48.addrHandleIndex = (param_1->addr).addrHandleIndex;
+  if ((client->addr).type != NA_BAD) {
+    local_48.type = (client->addr).type;
+    local_48.ip[0] = (client->addr).ip[0];
+    local_48.ip[1] = (client->addr).ip[1];
+    local_48.ip[2] = (client->addr).ip[2];
+    local_48.ip[3] = (client->addr).ip[3];
+    local_48.port = (client->addr).port;
+    local_48.flags = (client->addr).flags;
+    local_48.localNetID = (client->addr).localNetID;
+    local_48._13_3_ = *(undefined3 *)&(client->addr).field_0xd;
+    local_48.addrHandleIndex = (client->addr).addrHandleIndex;
     NET_AdrToString(&local_48);
     Com_Printf(0x19,"[NET] Dropping all packets to client %s\n");
   }
-  puVar3 = &param_1->msgs[0].sendHandle;
+  puVar3 = &client->msgs[0].sendHandle;
   lVar4 = 0x14;
   do {
     if ((((RMsgMessage *)(puVar3 + -0x12))->active != false) && (*puVar3 != 0)) {
@@ -376,7 +374,7 @@ void __cdecl RMsg_DropAllPacketsForClient(RMsgClient *param_1)
     puVar3 = puVar3 + 0x14;
     lVar4 = lVar4 + -1;
     if (lVar4 == 0) {
-      memset(param_1,0,0x1610);
+      memset(client,0,0x1610);
       return;
     }
   } while( true );
@@ -387,7 +385,7 @@ void __cdecl RMsg_DropAllPacketsForClient(RMsgClient *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl RMsg_DropAddr(netadr_t *param_1,bool param_2)
+void __cdecl RMsg_DropAddr(netadr_t *to,bool ignoreNetId)
 
 {
   int iVar1;
@@ -395,14 +393,14 @@ void __cdecl RMsg_DropAddr(netadr_t *param_1,bool param_2)
   ulonglong uVar3;
   
   do {
-    if (param_1 == (netadr_t *)0x0) {
+    if (to == (netadr_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0xa4,
                          ASSERT_TYPE_ASSERT,"(to)","%s");
     }
     uVar3 = 0;
     while( true ) {
-      iVar1 = NET_CompareAdrSigned(param_1,&s_reliableMsgClients[uVar3].addr,param_2);
+      iVar1 = NET_CompareAdrSigned(to,&s_reliableMsgClients[uVar3].addr,ignoreNetId);
       if (iVar1 == 0) break;
       uVar2 = (int)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
@@ -419,7 +417,7 @@ void __cdecl RMsg_DropAddr(netadr_t *param_1,bool param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl RMsg_UpdateAddr(netadr_t *param_1,netadr_t *param_2)
+void __cdecl RMsg_UpdateAddr(netadr_t *addr,netadr_t *newAddr)
 
 {
   uchar uVar1;
@@ -435,7 +433,7 @@ void __cdecl RMsg_UpdateAddr(netadr_t *param_1,netadr_t *param_2)
   ulonglong uVar11;
   RMsgClient *pRVar12;
   
-  if (param_1 == (netadr_t *)0x0) {
+  if (addr == (netadr_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0xa4,
                        ASSERT_TYPE_ASSERT,"(to)","%s");
@@ -443,17 +441,17 @@ void __cdecl RMsg_UpdateAddr(netadr_t *param_1,netadr_t *param_2)
   uVar11 = 0;
   do {
     pRVar12 = s_reliableMsgClients + uVar11;
-    iVar9 = NET_CompareAdrSigned(param_1,&pRVar12->addr,false);
+    iVar9 = NET_CompareAdrSigned(addr,&pRVar12->addr,false);
     if (iVar9 == 0) {
-      uVar1 = param_2->ip[0];
-      uVar2 = param_2->ip[1];
-      uVar3 = param_2->ip[2];
-      uVar4 = param_2->ip[3];
-      uVar5 = param_2->port;
-      uVar6 = param_2->flags;
-      nVar7 = param_2->localNetID;
-      uVar8 = *(undefined3 *)&param_2->field_0xd;
-      (pRVar12->addr).type = param_2->type;
+      uVar1 = newAddr->ip[0];
+      uVar2 = newAddr->ip[1];
+      uVar3 = newAddr->ip[2];
+      uVar4 = newAddr->ip[3];
+      uVar5 = newAddr->port;
+      uVar6 = newAddr->flags;
+      nVar7 = newAddr->localNetID;
+      uVar8 = *(undefined3 *)&newAddr->field_0xd;
+      (pRVar12->addr).type = newAddr->type;
       (pRVar12->addr).ip[0] = uVar1;
       (pRVar12->addr).ip[1] = uVar2;
       (pRVar12->addr).ip[2] = uVar3;
@@ -463,7 +461,7 @@ void __cdecl RMsg_UpdateAddr(netadr_t *param_1,netadr_t *param_2)
       (pRVar12->addr).flags = uVar6;
       (pRVar12->addr).localNetID = nVar7;
       *(undefined3 *)&(pRVar12->addr).field_0xd = uVar8;
-      s_reliableMsgClients[uVar11].addr.addrHandleIndex = param_2->addrHandleIndex;
+      s_reliableMsgClients[uVar11].addr.addrHandleIndex = newAddr->addrHandleIndex;
       return;
     }
     uVar10 = (int)uVar11 + 1;
@@ -477,21 +475,21 @@ void __cdecl RMsg_UpdateAddr(netadr_t *param_1,netadr_t *param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl RMsg_IsActiveAddr(netadr_t *param_1,bool param_2)
+bool __cdecl RMsg_IsActiveAddr(netadr_t *to,bool ignoreNetId)
 
 {
   int iVar1;
   uint uVar2;
   ulonglong uVar3;
   
-  if (param_1 == (netadr_t *)0x0) {
+  if (to == (netadr_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0xa4,
                        ASSERT_TYPE_ASSERT,"(to)","%s");
   }
   uVar3 = 0;
   do {
-    iVar1 = NET_CompareAdrSigned(param_1,&s_reliableMsgClients[uVar3].addr,param_2);
+    iVar1 = NET_CompareAdrSigned(to,&s_reliableMsgClients[uVar3].addr,ignoreNetId);
     if (iVar1 == 0) {
       return s_reliableMsgClients[uVar3].bufferUsed != 0;
     }
@@ -509,14 +507,14 @@ bool __cdecl RMsg_IsActiveAddr(netadr_t *param_1,bool param_2)
 void __cdecl RMsg_Init(void)
 
 {
-  RMsgMessage *pRVar1;
-  longlong lVar2;
+  RMsgMessage *message;
+  longlong lVar1;
   RMsgClient *_Dst;
-  longlong lVar3;
+  longlong lVar2;
   netadr_t local_38;
   
   _Dst = s_reliableMsgClients;
-  lVar2 = 0x18;
+  lVar1 = 0x18;
   do {
     if (_Dst == (RMsgClient *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -537,19 +535,19 @@ void __cdecl RMsg_Init(void)
       NET_AdrToString(&local_38);
       Com_Printf(0x19,"[NET] Dropping all packets to client %s\n");
     }
-    pRVar1 = _Dst->msgs;
-    lVar3 = 0x14;
+    message = _Dst->msgs;
+    lVar2 = 0x14;
     do {
-      if (pRVar1->active != false) {
-        RMsg_SetMessageStatus(pRVar1,RMSG_STATUS_ERROR);
+      if (message->active != false) {
+        RMsg_SetMessageStatus(message,RMSG_STATUS_ERROR);
       }
-      pRVar1 = pRVar1 + 1;
-      lVar3 = lVar3 + -1;
-    } while (lVar3 != 0);
+      message = message + 1;
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
     memset(_Dst,0,0x1610);
     _Dst = _Dst + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
   return;
 }
 
@@ -561,8 +559,8 @@ void __cdecl RMsg_Init(void)
 
 void __cdecl
 RMsg_AddMessageAtMsgSlot
-          (RMsgClient *param_1,uint param_2,uchar *param_3,int param_4,netsrc_t param_5,
-          uint *param_6)
+          (RMsgClient *client,uint msgSlot,uchar *msg,int length,netsrc_t fromLocalNetID,
+          uint *outHandle)
 
 {
   uchar uVar1;
@@ -580,45 +578,45 @@ RMsg_AddMessageAtMsgSlot
   undefined3 in_stack_00000029;
   uint uVar13;
   
-  if (param_1 == (RMsgClient *)0x0) {
+  if (client == (RMsgClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x1d1,
                        ASSERT_TYPE_ASSERT,"(client)","%s");
   }
-  if (3999 < (uint)param_1->bufferUsed) {
+  if (3999 < (uint)client->bufferUsed) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x1d2,
                        ASSERT_TYPE_ASSERT,"(unsigned)( client->bufferUsed ) < (unsigned)( 4000 )",
                        "client->bufferUsed doesn\'t index RMSG_BUF_SIZE_PER_CLIENT\n\t%i not in [0, %i)"
                       );
   }
-  if (0x13 < param_2) {
+  if (0x13 < msgSlot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x1d4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( msgSlot ) < (unsigned)( 20 )",
                        "msgSlot doesn\'t index RMSG_MAX_MSG_PER_CLIENT\n\t%i not in [0, %i)");
   }
-  if (param_4 < 1) {
+  if (length < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x1d5,
                        ASSERT_TYPE_ASSERT,"(length > 0)","%s");
   }
-  MSG_Init(&param_1->msgs[param_2].msg,param_1->reliableBuf + param_1->bufferUsed,
-           4000 - param_1->bufferUsed);
-  MSG_WriteData(&param_1->msgs[param_2].msg,param_3,param_4);
-  uVar13 = param_1->nextSequence;
-  param_1->msgs[param_2].sequenceNum = uVar13;
-  param_1->nextSequence = uVar13 + 1 & 0xff;
-  param_1->lastSendTime = 0;
+  MSG_Init(&client->msgs[msgSlot].msg,client->reliableBuf + client->bufferUsed,
+           4000 - client->bufferUsed);
+  MSG_WriteData(&client->msgs[msgSlot].msg,msg,length);
+  uVar13 = client->nextSequence;
+  client->msgs[msgSlot].sequenceNum = uVar13;
+  client->nextSequence = uVar13 + 1 & 0xff;
+  client->lastSendTime = 0;
   iVar10 = Sys_Milliseconds();
-  param_1->bufferUsed = param_1->bufferUsed + param_4;
-  param_1->lastAddTime = iVar10;
-  param_1->sendCount = 0;
-  param_1->msgs[param_2].active = true;
-  param_1->msgs[param_2].createTime = param_1->lastAddTime;
-  *(undefined4 *)&param_1->msgs[param_2].fromLocalNetID = _param_5;
-  param_1->msgs[param_2].sendHandle = 0;
-  if (param_6 != (uint *)0x0) {
+  client->bufferUsed = client->bufferUsed + length;
+  client->lastAddTime = iVar10;
+  client->sendCount = 0;
+  client->msgs[msgSlot].active = true;
+  client->msgs[msgSlot].createTime = client->lastAddTime;
+  *(undefined4 *)&client->msgs[msgSlot].fromLocalNetID = _fromLocalNetID;
+  client->msgs[msgSlot].sendHandle = 0;
+  if (outHandle != (uint *)0x0) {
     pRVar11 = s_reliableMsgHandler;
     uVar13 = 0;
     while (uVar12 = uVar13 + 1, pRVar11->status != RMSG_STATUS_INACTIVE) {
@@ -636,17 +634,17 @@ RMsg_AddMessageAtMsgSlot
                          uVar13 + ASSERT_TYPE_STACKTRACE,
                          "( sendHandle != RMSG_SEND_INVALID_HANDLE )","%s");
     }
-    param_1->msgs[param_2].sendHandle = uVar12;
+    client->msgs[msgSlot].sendHandle = uVar12;
     pRVar11->status = RMSG_STATUS_IN_PROGRESS;
-    uVar1 = (param_1->addr).ip[0];
-    uVar2 = (param_1->addr).ip[1];
-    uVar3 = (param_1->addr).ip[2];
-    uVar4 = (param_1->addr).ip[3];
-    uVar5 = (param_1->addr).port;
-    uVar6 = (param_1->addr).flags;
-    nVar7 = (param_1->addr).localNetID;
-    uVar8 = *(undefined3 *)&(param_1->addr).field_0xd;
-    (pRVar11->clientUID).addr.type = (param_1->addr).type;
+    uVar1 = (client->addr).ip[0];
+    uVar2 = (client->addr).ip[1];
+    uVar3 = (client->addr).ip[2];
+    uVar4 = (client->addr).ip[3];
+    uVar5 = (client->addr).port;
+    uVar6 = (client->addr).flags;
+    nVar7 = (client->addr).localNetID;
+    uVar8 = *(undefined3 *)&(client->addr).field_0xd;
+    (pRVar11->clientUID).addr.type = (client->addr).type;
     (pRVar11->clientUID).addr.ip[0] = uVar1;
     (pRVar11->clientUID).addr.ip[1] = uVar2;
     (pRVar11->clientUID).addr.ip[2] = uVar3;
@@ -655,12 +653,12 @@ RMsg_AddMessageAtMsgSlot
     (pRVar11->clientUID).addr.flags = uVar6;
     (pRVar11->clientUID).addr.localNetID = nVar7;
     *(undefined3 *)&(pRVar11->clientUID).addr.field_0xd = uVar8;
-    (pRVar11->clientUID).addr.addrHandleIndex = (param_1->addr).addrHandleIndex;
-    (pRVar11->msgUID).sequence = param_1->msgs[param_2].sequenceNum;
+    (pRVar11->clientUID).addr.addrHandleIndex = (client->addr).addrHandleIndex;
+    (pRVar11->msgUID).sequence = client->msgs[msgSlot].sequenceNum;
     iVar10 = Sys_Milliseconds();
     pRVar11->timeCreated = iVar10;
-    pRVar11->assignedHandle = param_1->msgs[param_2].sendHandle;
-    *param_6 = param_1->msgs[param_2].sendHandle;
+    pRVar11->assignedHandle = client->msgs[msgSlot].sendHandle;
+    *outHandle = client->msgs[msgSlot].sendHandle;
   }
   pdVar9 = DCONST_DVARBOOL_reliableDebug;
   if (DCONST_DVARBOOL_reliableDebug == (dvar_t *)0x0) {
@@ -683,12 +681,12 @@ RMsg_AddMessageAtMsgSlot
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl RMsg_DropFailedClient(netadr_t *param_1,RMsgClient *param_2)
+void __cdecl RMsg_DropFailedClient(netadr_t *to,RMsgClient *reliableClient)
 
 {
   bool bVar1;
-  int iVar2;
-  PartyData *pPVar3;
+  int memberIndex;
+  PartyData *pPVar2;
   netadr_t local_28;
   
   if (s_inDropClient != 0) {
@@ -698,35 +696,36 @@ void __cdecl RMsg_DropFailedClient(netadr_t *param_1,RMsgClient *param_2)
                        "%s\n\tRMsg_DropFailedClient is calling itself in a loop");
   }
   s_inDropClient = 1;
-  if (param_1 != (netadr_t *)0x0) {
-    if (param_2 != (RMsgClient *)0x0) {
-      RMsg_DropAllPacketsForClient(param_2);
+  if (to != (netadr_t *)0x0) {
+    if (reliableClient != (RMsgClient *)0x0) {
+      RMsg_DropAllPacketsForClient(reliableClient);
       bVar1 = Lobby_AreWeHost();
       if (bVar1) {
-        local_28.type = param_1->type;
-        local_28.ip[0] = param_1->ip[0];
-        local_28.ip[1] = param_1->ip[1];
-        local_28.ip[2] = param_1->ip[2];
-        local_28.ip[3] = param_1->ip[3];
-        local_28.port = param_1->port;
-        local_28.flags = param_1->flags;
-        local_28.localNetID = param_1->localNetID;
-        local_28._13_3_ = *(undefined3 *)&param_1->field_0xd;
-        local_28.addrHandleIndex = param_1->addrHandleIndex;
-        pPVar3 = Lobby_GetPartyData();
-        iVar2 = Party_FindFirstMemberAtAddr(pPVar3,&local_28);
-        if (-1 < iVar2) {
+        local_28.type = to->type;
+        local_28.ip[0] = to->ip[0];
+        local_28.ip[1] = to->ip[1];
+        local_28.ip[2] = to->ip[2];
+        local_28.ip[3] = to->ip[3];
+        local_28.port = to->port;
+        local_28.flags = to->flags;
+        local_28.localNetID = to->localNetID;
+        local_28._13_3_ = *(undefined3 *)&to->field_0xd;
+        local_28.addrHandleIndex = to->addrHandleIndex;
+        pPVar2 = Lobby_GetPartyData();
+        memberIndex = Party_FindFirstMemberAtAddr(pPVar2,&local_28);
+        if (-1 < memberIndex) {
           Com_Printf(0x19,
                      "RMSG: Dropping lobby/game client at slot %i due to reliable message failure\n"
                     );
           bVar1 = Com_IsGameLocalServerRunning();
           if (bVar1) {
-            CL_Live_RequestClientDrop(iVar2,SV_LIVE_DROP_RMSG_LOST,"EXE/LOSTRELIABLECOMMANDS");
+            CL_Live_RequestClientDrop(memberIndex,SV_LIVE_DROP_RMSG_LOST,"EXE/LOSTRELIABLECOMMANDS")
+            ;
           }
           else {
-            pPVar3 = Lobby_GetPartyData();
+            pPVar2 = Lobby_GetPartyData();
             PartyHost_RemovePlayerAsync
-                      (pPVar3,iVar2,1,"EXE/LOSTRELIABLECOMMANDS",NET_CLOSE_HARD,
+                      (pPVar2,memberIndex,1,"EXE/LOSTRELIABLECOMMANDS",NET_CLOSE_HARD,
                        (PartyRequestHandle *)0x0);
           }
         }
@@ -749,7 +748,7 @@ void __cdecl RMsg_DropFailedClient(netadr_t *param_1,RMsgClient *param_2)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __cdecl
-RMsg_AddMessageInternal(netadr_t *param_1,uchar *param_2,int param_3,netsrc_t param_4,uint *param_5)
+RMsg_AddMessageInternal(netadr_t *to,uchar *msg,int length,netsrc_t fromLocalNetID,uint *outHandle)
 
 {
   uchar *_Dst;
@@ -768,29 +767,29 @@ RMsg_AddMessageInternal(netadr_t *param_1,uchar *param_2,int param_3,netsrc_t pa
   RMsgMessage *pRVar13;
   int *piVar14;
   uchar *puVar15;
-  RMsgClient *pRVar16;
-  uint uVar17;
-  ulonglong uVar18;
-  uchar **ppuVar19;
+  RMsgClient *client;
+  uint uVar16;
+  ulonglong uVar17;
+  uchar **ppuVar18;
+  longlong lVar19;
   longlong lVar20;
-  longlong lVar21;
   netadr_t local_68 [2];
   
-  if (param_1 == (netadr_t *)0x0) {
+  if (to == (netadr_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x24b,
                        ASSERT_TYPE_ASSERT,"(to)","%s");
   }
-  local_68[0].type = param_1->type;
-  local_68[0].ip[0] = param_1->ip[0];
-  local_68[0].ip[1] = param_1->ip[1];
-  local_68[0].ip[2] = param_1->ip[2];
-  local_68[0].ip[3] = param_1->ip[3];
-  local_68[0].port = param_1->port;
-  local_68[0].flags = param_1->flags;
-  local_68[0].localNetID = param_1->localNetID;
-  local_68[0]._13_3_ = *(undefined3 *)&param_1->field_0xd;
-  local_68[0].addrHandleIndex = param_1->addrHandleIndex;
+  local_68[0].type = to->type;
+  local_68[0].ip[0] = to->ip[0];
+  local_68[0].ip[1] = to->ip[1];
+  local_68[0].ip[2] = to->ip[2];
+  local_68[0].ip[3] = to->ip[3];
+  local_68[0].port = to->port;
+  local_68[0].flags = to->flags;
+  local_68[0].localNetID = to->localNetID;
+  local_68[0]._13_3_ = *(undefined3 *)&to->field_0xd;
+  local_68[0].addrHandleIndex = to->addrHandleIndex;
   iVar11 = NET_IsLocalAddress(local_68);
   if (iVar11 != 0) {
                     /* WARNING: Subroutine does not return */
@@ -799,11 +798,11 @@ RMsg_AddMessageInternal(netadr_t *param_1,uchar *param_2,int param_3,netsrc_t pa
                        "%s\n\tCan\'t add reliable messages destined to local clients");
   }
   uVar12 = 0;
-  if (param_5 != (uint *)0x0) {
-    *param_5 = 0;
+  if (outHandle != (uint *)0x0) {
+    *outHandle = 0;
   }
-  uVar18 = uVar12;
-  if (0x4cc < param_3) {
+  uVar17 = uVar12;
+  if (0x4cc < length) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x252,
                        ASSERT_TYPE_ASSERT,
@@ -811,98 +810,97 @@ RMsg_AddMessageInternal(netadr_t *param_1,uchar *param_2,int param_3,netsrc_t pa
                        ,"%s <= %s\n\t%i, %i");
   }
   do {
-    pRVar16 = s_reliableMsgClients + uVar18;
-    iVar11 = NET_CompareAdrSigned(param_1,&pRVar16->addr,false);
+    client = s_reliableMsgClients + uVar17;
+    iVar11 = NET_CompareAdrSigned(to,&client->addr,false);
     if (iVar11 == 0) goto LAB_14189ab48;
-    uVar17 = (int)uVar18 + 1;
-    uVar18 = (ulonglong)uVar17;
-  } while (uVar17 < 0x18);
+    uVar16 = (int)uVar17 + 1;
+    uVar17 = (ulonglong)uVar16;
+  } while (uVar16 < 0x18);
   piVar14 = &s_reliableMsgClients[0].bufferUsed;
   while (*piVar14 != 0) {
-    uVar17 = (int)uVar12 + 1;
-    uVar12 = (ulonglong)uVar17;
+    uVar16 = (int)uVar12 + 1;
+    uVar12 = (ulonglong)uVar16;
     piVar14 = piVar14 + 0x584;
-    if (0x17 < uVar17) {
+    if (0x17 < uVar16) {
       Com_PrintWarning(0x20019,
                        "RMSG: Unable to get slot for outbound packet - we either ran out of slots or the destination IP is already dead\n"
                       );
       return;
     }
   }
-  uVar2 = param_1->ip[0];
-  uVar3 = param_1->ip[1];
-  uVar4 = param_1->ip[2];
-  uVar5 = param_1->ip[3];
-  uVar6 = param_1->port;
-  uVar7 = param_1->flags;
-  nVar8 = param_1->localNetID;
-  uVar9 = *(undefined3 *)&param_1->field_0xd;
-  pRVar16 = s_reliableMsgClients + uVar12;
-  (pRVar16->addr).type = param_1->type;
-  (pRVar16->addr).ip[0] = uVar2;
-  (pRVar16->addr).ip[1] = uVar3;
-  (pRVar16->addr).ip[2] = uVar4;
-  (pRVar16->addr).ip[3] = uVar5;
+  uVar2 = to->ip[0];
+  uVar3 = to->ip[1];
+  uVar4 = to->ip[2];
+  uVar5 = to->ip[3];
+  uVar6 = to->port;
+  uVar7 = to->flags;
+  nVar8 = to->localNetID;
+  uVar9 = *(undefined3 *)&to->field_0xd;
+  client = s_reliableMsgClients + uVar12;
+  (client->addr).type = to->type;
+  (client->addr).ip[0] = uVar2;
+  (client->addr).ip[1] = uVar3;
+  (client->addr).ip[2] = uVar4;
+  (client->addr).ip[3] = uVar5;
   pRVar1 = s_reliableMsgClients + uVar12;
   (pRVar1->addr).port = uVar6;
   (pRVar1->addr).flags = uVar7;
   (pRVar1->addr).localNetID = nVar8;
   *(undefined3 *)&(pRVar1->addr).field_0xd = uVar9;
-  s_reliableMsgClients[uVar12].addr.addrHandleIndex = param_1->addrHandleIndex;
+  s_reliableMsgClients[uVar12].addr.addrHandleIndex = to->addrHandleIndex;
 LAB_14189ab48:
-  if (pRVar16 == (RMsgClient *)0x0) {
+  if (client == (RMsgClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x25b,
                        ASSERT_TYPE_ASSERT,"(client)","%s");
   }
-  bVar10 = NET_IsBotAddr(&pRVar16->addr);
+  bVar10 = NET_IsBotAddr(&client->addr);
   if (bVar10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x25c,
                        ASSERT_TYPE_ASSERT,"(!NET_IsBotAddr( client->addr ))","%s");
   }
-  iVar11 = pRVar16->bufferUsed;
-  if (3999 < iVar11 + param_3) {
-    if (3999 < (iVar11 - pRVar16->bytesAckd) + param_3) {
-      local_68[0].type = param_1->type;
-      local_68[0].ip[0] = param_1->ip[0];
-      local_68[0].ip[1] = param_1->ip[1];
-      local_68[0].ip[2] = param_1->ip[2];
-      local_68[0].ip[3] = param_1->ip[3];
-      local_68[0].port = param_1->port;
-      local_68[0].flags = param_1->flags;
-      local_68[0].localNetID = param_1->localNetID;
-      local_68[0]._13_3_ = *(undefined3 *)&param_1->field_0xd;
-      local_68[0].addrHandleIndex = param_1->addrHandleIndex;
+  iVar11 = client->bufferUsed;
+  if (3999 < iVar11 + length) {
+    if (3999 < (iVar11 - client->bytesAckd) + length) {
+      local_68[0].type = to->type;
+      local_68[0].ip[0] = to->ip[0];
+      local_68[0].ip[1] = to->ip[1];
+      local_68[0].ip[2] = to->ip[2];
+      local_68[0].ip[3] = to->ip[3];
+      local_68[0].port = to->port;
+      local_68[0].flags = to->flags;
+      local_68[0].localNetID = to->localNetID;
+      local_68[0]._13_3_ = *(undefined3 *)&to->field_0xd;
+      local_68[0].addrHandleIndex = to->addrHandleIndex;
       NET_AdrToString(local_68);
       Com_PrintWarning(0x20019,
                        "RMSG: Client at %s already has %i pending reliable bytes of messages, unable to add another %i bytes\n"
                       );
-      RMsg_DropFailedClient(param_1,pRVar16);
+      RMsg_DropFailedClient(to,client);
       return;
     }
-    if (iVar11 <= pRVar16->bytesAckd) {
+    if (iVar11 <= client->bytesAckd) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x269,
                          ASSERT_TYPE_ASSERT,"(client->bytesAckd < client->bufferUsed)",
                          "%s\n\tclient has %i bytes ackd and %i bytes used in the buffer");
     }
-    iVar11 = pRVar16->bytesAckd;
-    lVar21 = (longlong)iVar11;
+    iVar11 = client->bytesAckd;
+    lVar20 = (longlong)iVar11;
     if (0xf9d < iVar11 - 1U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x205,
                          ASSERT_TYPE_ASSERT,"( ( bytesShifted > 0 && bytesShifted < 4000-1 ) )",
                          "( bytesShifted ) = %i");
     }
-    _Dst = pRVar16->reliableBuf;
-    memmove(_Dst,pRVar16->reliableBuf + lVar21,(longlong)(pRVar16->bufferUsed - pRVar16->bytesAckd))
-    ;
-    lVar20 = 0x14;
-    ppuVar19 = &pRVar16->msgs[0].msg.data;
+    _Dst = client->reliableBuf;
+    memmove(_Dst,client->reliableBuf + lVar20,(longlong)(client->bufferUsed - client->bytesAckd));
+    lVar19 = 0x14;
+    ppuVar18 = &client->msgs[0].msg.data;
     do {
-      if ((char)ppuVar19[-3] != '\0') {
-        if ((*ppuVar19 + -lVar21 < _Dst) || (pRVar16->msgs <= *ppuVar19)) {
+      if ((char)ppuVar18[-3] != '\0') {
+        if ((*ppuVar18 + -lVar20 < _Dst) || (client->msgs <= *ppuVar18)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",
                              0x20e,ASSERT_TYPE_ASSERT,
@@ -911,9 +909,9 @@ LAB_14189ab48:
                              "%s\n\tbytesShifted = %i, msg.data points to %zi bytes after client->reliableBuf"
                             );
         }
-        puVar15 = *ppuVar19 + -lVar21;
-        *ppuVar19 = puVar15;
-        if ((puVar15 < _Dst) || (pRVar16->msgs <= puVar15)) {
+        puVar15 = *ppuVar18 + -lVar20;
+        *ppuVar18 = puVar15;
+        if ((puVar15 < _Dst) || (client->msgs <= puVar15)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",
                              0x214,ASSERT_TYPE_ASSERT,
@@ -923,37 +921,37 @@ LAB_14189ab48:
                             );
         }
       }
-      ppuVar19 = ppuVar19 + 10;
-      lVar20 = lVar20 + -1;
-    } while (lVar20 != 0);
-    pRVar16->bufferUsed = pRVar16->bufferUsed - iVar11;
-    pRVar16->bytesAckd = 0;
+      ppuVar18 = ppuVar18 + 10;
+      lVar19 = lVar19 + -1;
+    } while (lVar19 != 0);
+    client->bufferUsed = client->bufferUsed - iVar11;
+    client->bytesAckd = 0;
   }
-  uVar17 = 0;
-  pRVar13 = pRVar16->msgs;
+  uVar16 = 0;
+  pRVar13 = client->msgs;
   do {
     if (pRVar13->active == false) {
-      RMsg_AddMessageAtMsgSlot(pRVar16,uVar17,param_2,param_3,param_4,param_5);
+      RMsg_AddMessageAtMsgSlot(client,uVar16,msg,length,fromLocalNetID,outHandle);
       return;
     }
-    uVar17 = uVar17 + 1;
+    uVar16 = uVar16 + 1;
     pRVar13 = pRVar13 + 1;
-  } while (uVar17 < 0x14);
-  local_68[0].type = param_1->type;
-  local_68[0].ip[0] = param_1->ip[0];
-  local_68[0].ip[1] = param_1->ip[1];
-  local_68[0].ip[2] = param_1->ip[2];
-  local_68[0].ip[3] = param_1->ip[3];
-  local_68[0].port = param_1->port;
-  local_68[0].flags = param_1->flags;
-  local_68[0].localNetID = param_1->localNetID;
-  local_68[0]._13_3_ = *(undefined3 *)&param_1->field_0xd;
-  local_68[0].addrHandleIndex = param_1->addrHandleIndex;
+  } while (uVar16 < 0x14);
+  local_68[0].type = to->type;
+  local_68[0].ip[0] = to->ip[0];
+  local_68[0].ip[1] = to->ip[1];
+  local_68[0].ip[2] = to->ip[2];
+  local_68[0].ip[3] = to->ip[3];
+  local_68[0].port = to->port;
+  local_68[0].flags = to->flags;
+  local_68[0].localNetID = to->localNetID;
+  local_68[0]._13_3_ = *(undefined3 *)&to->field_0xd;
+  local_68[0].addrHandleIndex = to->addrHandleIndex;
   NET_AdrToString(local_68);
   Com_PrintWarning(0x20019,
                    "RMSG: Client at %s already has %i pending reliable messages - dropping all reliable msgs for them\n"
                   );
-  RMsg_DropFailedClient(param_1,pRVar16);
+  RMsg_DropFailedClient(to,client);
   return;
 }
 
@@ -963,20 +961,20 @@ LAB_14189ab48:
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __cdecl
-RMsg_AddMessageWithHandle(netadr_t *param_1,msg_t *param_2,uint *param_3,netsrc_t param_4)
+RMsg_AddMessageWithHandle(netadr_t *to,msg_t *msg,uint *outHandle,netsrc_t fromLocalNetID)
 
 {
-  if (param_1 == (netadr_t *)0x0) {
+  if (to == (netadr_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x27f,
                        ASSERT_TYPE_ASSERT,"(to)","%s");
   }
-  if (param_2 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x280,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  RMsg_AddMessageInternal(param_1,param_2->data,param_2->cursize,param_4,param_3);
+  RMsg_AddMessageInternal(to,msg->data,msg->cursize,fromLocalNetID,outHandle);
   return;
 }
 
@@ -985,20 +983,20 @@ RMsg_AddMessageWithHandle(netadr_t *param_1,msg_t *param_2,uint *param_3,netsrc_
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl RMsg_AddMessage(netadr_t *param_1,msg_t *param_2,netsrc_t param_3)
+void __cdecl RMsg_AddMessage(netadr_t *to,msg_t *msg,netsrc_t fromLocalNetID)
 
 {
-  if (param_1 == (netadr_t *)0x0) {
+  if (to == (netadr_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x288,
                        ASSERT_TYPE_ASSERT,"(to)","%s");
   }
-  if (param_2 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x289,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  RMsg_AddMessageInternal(param_1,param_2->data,param_2->cursize,param_3,(uint *)0x0);
+  RMsg_AddMessageInternal(to,msg->data,msg->cursize,fromLocalNetID,(uint *)0x0);
   return;
 }
 
@@ -1007,18 +1005,18 @@ void __cdecl RMsg_AddMessage(netadr_t *param_1,msg_t *param_2,netsrc_t param_3)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl RMsg_AddPrint(netadr_t *param_1,char *param_2,netsrc_t param_3)
+void __cdecl RMsg_AddPrint(netadr_t *to,char *line,netsrc_t fromLocalNetID)
 
 {
   longlong lVar1;
   longlong lVar2;
   
-  if (param_1 == (netadr_t *)0x0) {
+  if (to == (netadr_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x291,
                        ASSERT_TYPE_ASSERT,"(to)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (line == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x292,
                        ASSERT_TYPE_ASSERT,"(line)","%s");
@@ -1027,8 +1025,8 @@ void __cdecl RMsg_AddPrint(netadr_t *param_1,char *param_2,netsrc_t param_3)
   do {
     lVar1 = lVar2 + 1;
     lVar2 = lVar2 + 1;
-  } while (param_2[lVar1] != '\0');
-  RMsg_AddMessageInternal(param_1,(uchar *)param_2,(int)lVar2 + 1,param_3,(uint *)0x0);
+  } while (line[lVar1] != '\0');
+  RMsg_AddMessageInternal(to,(uchar *)line,(int)lVar2 + 1,fromLocalNetID,(uint *)0x0);
   return;
 }
 
@@ -1040,7 +1038,7 @@ void __cdecl RMsg_AddPrint(netadr_t *param_1,char *param_2,netsrc_t param_3)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl RMsg_AddRMsgsToPacket(RMsgClient *param_1,msg_t *param_2)
+void __cdecl RMsg_AddRMsgsToPacket(RMsgClient *client,msg_t *outMsg)
 
 {
   int iVar1;
@@ -1052,33 +1050,33 @@ void __cdecl RMsg_AddRMsgsToPacket(RMsgClient *param_1,msg_t *param_2)
   uint uVar7;
   netadr_t local_48;
   
-  if (param_1 == (RMsgClient *)0x0) {
+  if (client == (RMsgClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x2a2,
                        ASSERT_TYPE_ASSERT,"(client)","%s");
   }
-  if (param_1->bufferUsed == 0) {
+  if (client->bufferUsed == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x2a3,
                        ASSERT_TYPE_ASSERT,"(client->bufferUsed)","%s");
   }
-  if (param_2->cursize != 0) {
+  if (outMsg->cursize != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x2a5,
                        ASSERT_TYPE_ASSERT,"(outMsg->cursize == 0)","%s");
   }
-  if (3 < (uint)param_2->maxsize) {
-    MSG_WriteString(param_2,"RM");
-    if (param_2->cursize != 3) {
+  if (3 < (uint)outMsg->maxsize) {
+    MSG_WriteString(outMsg,"RM");
+    if (outMsg->cursize != 3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x2a8,
                          ASSERT_TYPE_ASSERT,"( outMsg->cursize ) == ( (3) )","%s == %s\n\t%i, %i");
     }
-    uVar7 = param_1->oldestSequence;
+    uVar7 = client->oldestSequence;
     iVar6 = 0;
     while( true ) {
       uVar5 = 0;
-      puVar3 = &param_1->msgs[0].sequenceNum;
+      puVar3 = &client->msgs[0].sequenceNum;
       while ((((RMsgMessage *)(puVar3 + -3))->active == false || (*puVar3 != uVar7))) {
         uVar4 = (uint)uVar5 + 1;
         uVar5 = (ulonglong)uVar4;
@@ -1099,7 +1097,7 @@ void __cdecl RMsg_AddRMsgsToPacket(RMsgClient *param_1,msg_t *param_2)
                            ASSERT_TYPE_ASSERT,"(unsigned)( msgSlot ) < (unsigned)( 20 )",
                            "msgSlot doesn\'t index RMSG_MAX_MSG_PER_CLIENT\n\t%i not in [0, %i)");
       }
-      if (param_2->maxsize < param_2->cursize + 6 + param_1->msgs[uVar5].msg.cursize) {
+      if (outMsg->maxsize < outMsg->cursize + 6 + client->msgs[uVar5].msg.cursize) {
         if (iVar6 != 0) {
           return;
         }
@@ -1116,37 +1114,37 @@ void __cdecl RMsg_AddRMsgsToPacket(RMsgClient *param_1,msg_t *param_2)
       if (DCONST_DVARBOOL_reliableDebug == (dvar_t *)0x0) break;
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_reliableDebug);
       if ((pdVar2->current).enabled != false) {
-        local_48.type = (param_1->addr).type;
-        local_48.ip[0] = (param_1->addr).ip[0];
-        local_48.ip[1] = (param_1->addr).ip[1];
-        local_48.ip[2] = (param_1->addr).ip[2];
-        local_48.ip[3] = (param_1->addr).ip[3];
-        local_48.port = (param_1->addr).port;
-        local_48.flags = (param_1->addr).flags;
-        local_48.localNetID = (param_1->addr).localNetID;
-        local_48._13_3_ = *(undefined3 *)&(param_1->addr).field_0xd;
-        local_48.addrHandleIndex = (param_1->addr).addrHandleIndex;
+        local_48.type = (client->addr).type;
+        local_48.ip[0] = (client->addr).ip[0];
+        local_48.ip[1] = (client->addr).ip[1];
+        local_48.ip[2] = (client->addr).ip[2];
+        local_48.ip[3] = (client->addr).ip[3];
+        local_48.port = (client->addr).port;
+        local_48.flags = (client->addr).flags;
+        local_48.localNetID = (client->addr).localNetID;
+        local_48._13_3_ = *(undefined3 *)&(client->addr).field_0xd;
+        local_48.addrHandleIndex = (client->addr).addrHandleIndex;
         NET_AdrToString(&local_48);
         Sys_Milliseconds();
         Com_Printf(0x19,"RMSG: Sending message \'%s\' at %dms with sequence %d to client %s\n");
       }
-      iVar1 = param_2->cursize;
-      if (0xff < param_1->msgs[uVar5].sequenceNum) {
+      iVar1 = outMsg->cursize;
+      if (0xff < client->msgs[uVar5].sequenceNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x2cc,
                            ASSERT_TYPE_ASSERT,"( message->sequenceNum ) <= ( 0xff )",
                            "%s <= %s\n\t%i, %i");
       }
-      MSG_WriteByte(param_2,(ulonglong)param_1->msgs[uVar5].sequenceNum);
-      MSG_WriteByte(param_2,(longlong)*(int *)&param_1->msgs[uVar5].fromLocalNetID);
-      MSG_WriteLong(param_2,param_1->msgs[uVar5].msg.cursize);
-      if (param_2->cursize - iVar1 != 6) {
+      MSG_WriteByte(outMsg,(ulonglong)client->msgs[uVar5].sequenceNum);
+      MSG_WriteByte(outMsg,(longlong)*(int *)&client->msgs[uVar5].fromLocalNetID);
+      MSG_WriteLong(outMsg,client->msgs[uVar5].msg.cursize);
+      if (outMsg->cursize - iVar1 != 6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x2d6,
                            ASSERT_TYPE_ASSERT,"( outMsg->cursize - startSize ) == ( (1+1+4) )",
                            "%s == %s\n\t%i, %i");
       }
-      MSG_WriteData(param_2,param_1->msgs[uVar5].msg.data,param_1->msgs[uVar5].msg.cursize);
+      MSG_WriteData(outMsg,client->msgs[uVar5].msg.data,client->msgs[uVar5].msg.cursize);
       iVar6 = iVar6 + 1;
       uVar7 = uVar7 + 1 & 0xff;
     }
@@ -1182,39 +1180,39 @@ void __cdecl RMsg_SendMessages(void)
   int iVar6;
   int iVar7;
   int iVar8;
-  char *pcVar9;
-  uint *puVar10;
-  RMsgClient *pRVar11;
-  longlong lVar12;
-  uint uVar13;
+  char *fmt;
+  uint *puVar9;
+  RMsgClient *client;
+  longlong lVar10;
+  uint uVar11;
   netadr_t local_a8;
   netadr_t local_88;
   msg_t local_68;
   
   iVar6 = Sys_Milliseconds();
-  uVar13 = 1;
-  puVar10 = &s_reliableMsgHandler[0].assignedHandle;
-  lVar12 = 0x32;
+  uVar11 = 1;
+  puVar9 = &s_reliableMsgHandler[0].assignedHandle;
+  lVar10 = 0x32;
   do {
-    if (puVar10[-1] != RMSG_STATUS_INACTIVE) {
-      if (*puVar10 != uVar13) {
+    if (puVar9[-1] != RMSG_STATUS_INACTIVE) {
+      if (*puVar9 != uVar11) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x179,
                            ASSERT_TYPE_ASSERT,
                            "( handler->assignedHandle ) == ( static_cast<RMsgSendHandle>( handlerIndex + 1 ) )"
                            ,"%s == %s\n\t%i, %i");
       }
-      if (59999 < (int)(iVar6 - puVar10[1])) {
+      if (59999 < (int)(iVar6 - puVar9[1])) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x17a,
                            ASSERT_TYPE_ASSERT,"( (now - handler->timeCreated) ) < ( (2*30000) )",
                            "%s < %s\n\t%i, %i");
       }
     }
-    uVar13 = uVar13 + 1;
-    puVar10 = puVar10 + 9;
-    lVar12 = lVar12 + -1;
-  } while (lVar12 != 0);
+    uVar11 = uVar11 + 1;
+    puVar9 = puVar9 + 9;
+    lVar10 = lVar10 + -1;
+  } while (lVar10 != 0);
   iVar6 = Sys_Milliseconds();
   if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                0x6ec) < DAT_14ff7efdc) && (_Init_thread_header(&DAT_14ff7efdc), DAT_14ff7efdc == -1)
@@ -1225,26 +1223,26 @@ void __cdecl RMsg_SendMessages(void)
   if (300 < iVar6 - lastCallTimer) {
     Com_Printf(0x20019,"RMsg_SendMessages() starved %ims\n");
   }
-  pRVar11 = s_reliableMsgClients;
-  lVar12 = 0x18;
+  client = s_reliableMsgClients;
+  lVar10 = 0x18;
   lastCallTimer = iVar6;
   do {
     pdVar4 = DCONST_DVARINT_reliableResendTimeMax;
-    iVar8 = pRVar11->bufferUsed;
+    iVar8 = client->bufferUsed;
     if (iVar8 != 0) {
-      if (pRVar11->sendCount < 1) {
+      if (client->sendCount < 1) {
 LAB_14189dcab:
-        if (iVar8 == pRVar11->bytesAckd) {
+        if (iVar8 == client->bytesAckd) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",
                              0x33f,ASSERT_TYPE_ASSERT,
                              "( client->bufferUsed ) != ( client->bytesAckd )","%s != %s\n\t%i, %i")
           ;
         }
-        pRVar11->sendCount = pRVar11->sendCount + 1;
-        pRVar11->lastSendTime = iVar6;
+        client->sendCount = client->sendCount + 1;
+        client->lastSendTime = iVar6;
         MSG_Init(&local_68,s_msgBuildBuf,0x4d5);
-        RMsg_AddRMsgsToPacket(pRVar11,&local_68);
+        RMsg_AddRMsgsToPacket(client,&local_68);
         if (local_68.cursize == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",
@@ -1255,27 +1253,27 @@ LAB_14189dcab:
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",
                              0x2ef,ASSERT_TYPE_ASSERT,"(!MSG_IsOverflowed( &msg ))","%s");
         }
-        bVar5 = NET_IsBotAddr(&pRVar11->addr);
+        bVar5 = NET_IsBotAddr(&client->addr);
         if (bVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",
                              0x2f2,ASSERT_TYPE_ASSERT,"(!NET_IsBotAddr( client->addr ))","%s");
         }
-        bVar5 = NET_IsConnectionEstablished(&pRVar11->addr);
+        bVar5 = NET_IsConnectionEstablished(&client->addr);
         if (bVar5) {
-          NET_OutOfBandData(NS_MAXCLIENTS,&pRVar11->addr,local_68.data,local_68.cursize,1);
-          iVar8 = NET_OutOfBandData(NS_MAXCLIENTS,&pRVar11->addr,local_68.data,local_68.cursize,1);
+          NET_OutOfBandData(NS_MAXCLIENTS,&client->addr,local_68.data,local_68.cursize,1);
+          iVar8 = NET_OutOfBandData(NS_MAXCLIENTS,&client->addr,local_68.data,local_68.cursize,1);
           if (iVar8 < 0) {
-            local_a8.addrHandleIndex = (pRVar11->addr).addrHandleIndex;
-            local_a8.type = (pRVar11->addr).type;
-            local_a8.ip[0] = (pRVar11->addr).ip[0];
-            local_a8.ip[1] = (pRVar11->addr).ip[1];
-            local_a8.ip[2] = (pRVar11->addr).ip[2];
-            local_a8.ip[3] = (pRVar11->addr).ip[3];
-            local_a8.port = (pRVar11->addr).port;
-            local_a8.flags = (pRVar11->addr).flags;
-            local_a8.localNetID = (pRVar11->addr).localNetID;
-            local_a8._13_3_ = *(undefined3 *)&(pRVar11->addr).field_0xd;
+            local_a8.addrHandleIndex = (client->addr).addrHandleIndex;
+            local_a8.type = (client->addr).type;
+            local_a8.ip[0] = (client->addr).ip[0];
+            local_a8.ip[1] = (client->addr).ip[1];
+            local_a8.ip[2] = (client->addr).ip[2];
+            local_a8.ip[3] = (client->addr).ip[3];
+            local_a8.port = (client->addr).port;
+            local_a8.flags = (client->addr).flags;
+            local_a8.localNetID = (client->addr).localNetID;
+            local_a8._13_3_ = *(undefined3 *)&(client->addr).field_0xd;
             NET_AdrToString(&local_a8);
             Com_PrintWarning(0x20019,
                              "Dropping all reliable packets for client at \'%s\' since we got a packet error %d trying to send to them\n"
@@ -1284,20 +1282,20 @@ LAB_14189dcab:
           }
         }
         else {
-          bVar5 = NET_IsConnectionActive(&pRVar11->addr);
+          bVar5 = NET_IsConnectionActive(&client->addr);
           if (!bVar5) {
-            local_a8.type = (pRVar11->addr).type;
-            local_a8.ip[0] = (pRVar11->addr).ip[0];
-            local_a8.ip[1] = (pRVar11->addr).ip[1];
-            local_a8.ip[2] = (pRVar11->addr).ip[2];
-            local_a8.ip[3] = (pRVar11->addr).ip[3];
-            local_a8.port = (pRVar11->addr).port;
-            local_a8.flags = (pRVar11->addr).flags;
-            local_a8.localNetID = (pRVar11->addr).localNetID;
-            local_a8._13_3_ = *(undefined3 *)&(pRVar11->addr).field_0xd;
-            local_a8.addrHandleIndex = (pRVar11->addr).addrHandleIndex;
+            local_a8.type = (client->addr).type;
+            local_a8.ip[0] = (client->addr).ip[0];
+            local_a8.ip[1] = (client->addr).ip[1];
+            local_a8.ip[2] = (client->addr).ip[2];
+            local_a8.ip[3] = (client->addr).ip[3];
+            local_a8.port = (client->addr).port;
+            local_a8.flags = (client->addr).flags;
+            local_a8.localNetID = (client->addr).localNetID;
+            local_a8._13_3_ = *(undefined3 *)&(client->addr).field_0xd;
+            local_a8.addrHandleIndex = (client->addr).addrHandleIndex;
             NET_AdrToString(&local_a8);
-            pcVar9 = 
+            fmt = 
             "Dropping all reliable packets for client at \'%s\' since connection no longer active.\n"
             ;
             goto LAB_14189de57;
@@ -1322,7 +1320,7 @@ LAB_14189dcab:
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARINT_reliableResendTimeMin);
         pdVar4 = DCONST_DVARINT_reliableTimeoutTime;
-        iVar7 = (pdVar3->current).unsignedInt << ((char)pRVar11->sendCount - 1U & 0x1f);
+        iVar7 = (pdVar3->current).unsignedInt << ((char)client->sendCount - 1U & 0x1f);
         if (iVar7 < iVar8) {
           iVar8 = iVar7;
         }
@@ -1333,42 +1331,41 @@ LAB_14189dcab:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARINT_reliableTimeoutTime);
-        if (iVar8 <= iVar6 - pRVar11->lastSendTime) {
-          uVar1._0_4_ = (pRVar11->addr).type;
-          uVar1._4_1_ = (pRVar11->addr).ip[0];
-          uVar1._5_1_ = (pRVar11->addr).ip[1];
-          uVar1._6_1_ = (pRVar11->addr).ip[2];
-          uVar1._7_1_ = (pRVar11->addr).ip[3];
-          uVar2._0_2_ = (pRVar11->addr).port;
-          uVar2._2_2_ = (pRVar11->addr).flags;
-          uVar2._4_1_ = (pRVar11->addr).localNetID;
-          uVar2._5_3_ = *(undefined3 *)&(pRVar11->addr).field_0xd;
-          iVar8 = (pRVar11->addr).addrHandleIndex;
-          if (iVar6 - pRVar11->lastAddTime <= (pdVar4->current).integer) {
+        if (iVar8 <= iVar6 - client->lastSendTime) {
+          uVar1._0_4_ = (client->addr).type;
+          uVar1._4_1_ = (client->addr).ip[0];
+          uVar1._5_1_ = (client->addr).ip[1];
+          uVar1._6_1_ = (client->addr).ip[2];
+          uVar1._7_1_ = (client->addr).ip[3];
+          uVar2._0_2_ = (client->addr).port;
+          uVar2._2_2_ = (client->addr).flags;
+          uVar2._4_1_ = (client->addr).localNetID;
+          uVar2._5_3_ = *(undefined3 *)&(client->addr).field_0xd;
+          iVar8 = (client->addr).addrHandleIndex;
+          if (iVar6 - client->lastAddTime <= (pdVar4->current).integer) {
             local_88._0_8_ = uVar1;
             local_88._8_8_ = uVar2;
             local_88.addrHandleIndex = iVar8;
             NET_AdrToString(&local_88);
             Com_Printf(0x20019,"RMSG: Resending to %s: count=%d, delay=%dms, queued=%dms\n");
-            iVar8 = pRVar11->bufferUsed;
+            iVar8 = client->bufferUsed;
             goto LAB_14189dcab;
           }
           local_a8._0_8_ = uVar1;
           local_a8._8_8_ = uVar2;
           local_a8.addrHandleIndex = iVar8;
           NET_AdrToString(&local_a8);
-          pcVar9 = 
-          "RMSG: Dropping all reliable packets for client at \'%s\' - connection timed out\n";
+          fmt = "RMSG: Dropping all reliable packets for client at \'%s\' - connection timed out\n";
 LAB_14189de57:
-          Com_PrintWarning(0x20019,pcVar9);
+          Com_PrintWarning(0x20019,fmt);
 LAB_14189de64:
-          RMsg_DropAllPacketsForClient(pRVar11);
+          RMsg_DropAllPacketsForClient(client);
         }
       }
     }
-    pRVar11 = pRVar11 + 1;
-    lVar12 = lVar12 + -1;
-    if (lVar12 == 0) {
+    client = client + 1;
+    lVar10 = lVar10 + -1;
+    if (lVar10 == 0) {
       return;
     }
   } while( true );
@@ -1380,7 +1377,7 @@ LAB_14189de64:
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl RMsg_MarkOldestSequenceAcked(RMsgClient *param_1)
+void __cdecl RMsg_MarkOldestSequenceAcked(RMsgClient *client)
 
 {
   uint uVar1;
@@ -1393,23 +1390,22 @@ void __cdecl RMsg_MarkOldestSequenceAcked(RMsgClient *param_1)
   netadr_t local_48;
   
   pdVar3 = DCONST_DVARBOOL_reliableDebug;
-  if (param_1 == (RMsgClient *)0x0) {
+  if (client == (RMsgClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x367,
                        ASSERT_TYPE_ASSERT,"(client)","%s");
   }
-  if (3999 < (uint)param_1->bytesAckd) {
+  if (3999 < (uint)client->bytesAckd) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x368,
                        ASSERT_TYPE_ASSERT,"(unsigned)( client->bytesAckd ) < (unsigned)( 4000 )",
                        "client->bytesAckd doesn\'t index RMSG_BUF_SIZE_PER_CLIENT\n\t%i not in [0, %i)"
                       );
   }
-  puVar6 = &param_1->msgs[0].sequenceNum;
+  puVar6 = &client->msgs[0].sequenceNum;
   uVar5 = 0;
   puVar4 = puVar6;
-  while ((((RMsgMessage *)(puVar4 + -3))->active == false || (*puVar4 != param_1->oldestSequence)))
-  {
+  while ((((RMsgMessage *)(puVar4 + -3))->active == false || (*puVar4 != client->oldestSequence))) {
     uVar5 = uVar5 + 1;
     puVar4 = puVar4 + 0x14;
     if (0x13 < uVar5) {
@@ -1426,13 +1422,13 @@ void __cdecl RMsg_MarkOldestSequenceAcked(RMsgClient *param_1)
                        ASSERT_TYPE_ASSERT,"(unsigned)( msgSlot ) < (unsigned)( 20 )",
                        "msgSlot doesn\'t index RMSG_MAX_MSG_PER_CLIENT\n\t%i not in [0, %i)");
   }
-  if (param_1->msgs[uVar5].msg.cursize < 1) {
+  if (client->msgs[uVar5].msg.cursize < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x373,
                        ASSERT_TYPE_ASSERT,"( ( client->msgs[msgSlot].msg.cursize > 0 ) )",
                        "( client->msgs[msgSlot].msg.cursize ) = %i");
   }
-  if (param_1->oldestSequence != param_1->msgs[uVar5].sequenceNum) {
+  if (client->oldestSequence != client->msgs[uVar5].sequenceNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x374,
                        ASSERT_TYPE_ASSERT,
@@ -1446,34 +1442,34 @@ void __cdecl RMsg_MarkOldestSequenceAcked(RMsgClient *param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_reliableDebug);
   if ((pdVar3->current).enabled != false) {
-    local_48.type = (param_1->addr).type;
-    local_48.ip[0] = (param_1->addr).ip[0];
-    local_48.ip[1] = (param_1->addr).ip[1];
-    local_48.ip[2] = (param_1->addr).ip[2];
-    local_48.ip[3] = (param_1->addr).ip[3];
-    local_48.port = (param_1->addr).port;
-    local_48.flags = (param_1->addr).flags;
-    local_48.localNetID = (param_1->addr).localNetID;
-    local_48._13_3_ = *(undefined3 *)&(param_1->addr).field_0xd;
-    local_48.addrHandleIndex = (param_1->addr).addrHandleIndex;
+    local_48.type = (client->addr).type;
+    local_48.ip[0] = (client->addr).ip[0];
+    local_48.ip[1] = (client->addr).ip[1];
+    local_48.ip[2] = (client->addr).ip[2];
+    local_48.ip[3] = (client->addr).ip[3];
+    local_48.port = (client->addr).port;
+    local_48.flags = (client->addr).flags;
+    local_48.localNetID = (client->addr).localNetID;
+    local_48._13_3_ = *(undefined3 *)&(client->addr).field_0xd;
+    local_48.addrHandleIndex = (client->addr).addrHandleIndex;
     NET_AdrToString(&local_48);
     Com_Printf(0x20019,"RMSG: Received reliable packet ack for sequence %i (slot %i) from %s\n");
   }
-  RMsg_SetMessageStatus(param_1->msgs + uVar5,RMSG_STATUS_SUCCESS);
-  param_1->bytesAckd = param_1->bytesAckd + param_1->msgs[uVar5].msg.cursize;
+  RMsg_SetMessageStatus(client->msgs + uVar5,RMSG_STATUS_SUCCESS);
+  client->bytesAckd = client->bytesAckd + client->msgs[uVar5].msg.cursize;
   bVar2 = false;
-  param_1->msgs[uVar5].active = false;
+  client->msgs[uVar5].active = false;
   uVar5 = 0;
   bVar7 = false;
-  param_1->oldestSequence = param_1->oldestSequence + 1 & 0xff;
+  client->oldestSequence = client->oldestSequence + 1 & 0xff;
   do {
     if (((RMsgMessage *)(puVar6 + -3))->active != false) {
       bVar2 = true;
-      if (*puVar6 == param_1->oldestSequence) {
+      if (*puVar6 == client->oldestSequence) {
         bVar7 = bVar2;
       }
-      if ((longlong)(*(uchar **)(puVar6 + 3) + (-0x30 - (longlong)param_1)) <
-          (longlong)param_1->bytesAckd) {
+      if ((longlong)(*(uchar **)(puVar6 + 3) + (-0x30 - (longlong)client)) <
+          (longlong)client->bytesAckd) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x38d,
                            ASSERT_TYPE_ASSERT,
@@ -1492,84 +1488,84 @@ void __cdecl RMsg_MarkOldestSequenceAcked(RMsgClient *param_1)
                        ASSERT_TYPE_ASSERT,"(oldestSequenceExists || !otherMessagesExist)",
                        "%s\n\tMissing sequence number even though other messages exist");
   }
-  if (param_1->bytesAckd == param_1->bufferUsed) {
-    param_1->bufferUsed = 0;
-    param_1->bytesAckd = 0;
-    bVar7 = param_1->msgs[0].active != false;
+  if (client->bytesAckd == client->bufferUsed) {
+    client->bufferUsed = 0;
+    client->bytesAckd = 0;
+    bVar7 = client->msgs[0].active != false;
     uVar5 = bVar7 + 1;
-    if (param_1->msgs[1].active == false) {
+    if (client->msgs[1].active == false) {
       uVar5 = (uint)bVar7;
     }
     uVar1 = uVar5 + 1;
-    if (param_1->msgs[2].active == false) {
+    if (client->msgs[2].active == false) {
       uVar1 = uVar5;
     }
     uVar5 = uVar1 + 1;
-    if (param_1->msgs[3].active == false) {
+    if (client->msgs[3].active == false) {
       uVar5 = uVar1;
     }
     uVar1 = uVar5 + 1;
-    if (param_1->msgs[4].active == false) {
+    if (client->msgs[4].active == false) {
       uVar1 = uVar5;
     }
     uVar5 = uVar1 + 1;
-    if (param_1->msgs[5].active == false) {
+    if (client->msgs[5].active == false) {
       uVar5 = uVar1;
     }
     uVar1 = uVar5 + 1;
-    if (param_1->msgs[6].active == false) {
+    if (client->msgs[6].active == false) {
       uVar1 = uVar5;
     }
     uVar5 = uVar1 + 1;
-    if (param_1->msgs[7].active == false) {
+    if (client->msgs[7].active == false) {
       uVar5 = uVar1;
     }
     uVar1 = uVar5 + 1;
-    if (param_1->msgs[8].active == false) {
+    if (client->msgs[8].active == false) {
       uVar1 = uVar5;
     }
     uVar5 = uVar1 + 1;
-    if (param_1->msgs[9].active == false) {
+    if (client->msgs[9].active == false) {
       uVar5 = uVar1;
     }
     uVar1 = uVar5 + 1;
-    if (param_1->msgs[10].active == false) {
+    if (client->msgs[10].active == false) {
       uVar1 = uVar5;
     }
     uVar5 = uVar1 + 1;
-    if (param_1->msgs[0xb].active == false) {
+    if (client->msgs[0xb].active == false) {
       uVar5 = uVar1;
     }
     uVar1 = uVar5 + 1;
-    if (param_1->msgs[0xc].active == false) {
+    if (client->msgs[0xc].active == false) {
       uVar1 = uVar5;
     }
     uVar5 = uVar1 + 1;
-    if (param_1->msgs[0xd].active == false) {
+    if (client->msgs[0xd].active == false) {
       uVar5 = uVar1;
     }
     uVar1 = uVar5 + 1;
-    if (param_1->msgs[0xe].active == false) {
+    if (client->msgs[0xe].active == false) {
       uVar1 = uVar5;
     }
     uVar5 = uVar1 + 1;
-    if (param_1->msgs[0xf].active == false) {
+    if (client->msgs[0xf].active == false) {
       uVar5 = uVar1;
     }
     uVar1 = uVar5 + 1;
-    if (param_1->msgs[0x10].active == false) {
+    if (client->msgs[0x10].active == false) {
       uVar1 = uVar5;
     }
     uVar5 = uVar1 + 1;
-    if (param_1->msgs[0x11].active == false) {
+    if (client->msgs[0x11].active == false) {
       uVar5 = uVar1;
     }
     uVar1 = uVar5 + 1;
-    if (param_1->msgs[0x12].active == false) {
+    if (client->msgs[0x12].active == false) {
       uVar1 = uVar5;
     }
     uVar5 = uVar1 + 1;
-    if (param_1->msgs[0x13].active == false) {
+    if (client->msgs[0x13].active == false) {
       uVar5 = uVar1;
     }
     if (uVar5 != 0) {
@@ -1586,47 +1582,47 @@ void __cdecl RMsg_MarkOldestSequenceAcked(RMsgClient *param_1)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl RMsg_MarkSequenceReceived(netadr_t *param_1,uint param_2)
+void __cdecl RMsg_MarkSequenceReceived(netadr_t *from,uint sequenceNum)
 
 {
   int iVar1;
   uint *puVar2;
   uint uVar3;
   ulonglong uVar4;
-  RMsgClient *pRVar5;
+  RMsgClient *client;
   netadr_t local_38;
   
-  if (param_1 == (netadr_t *)0x0) {
+  if (from == (netadr_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0xa4,
                        ASSERT_TYPE_ASSERT,"(to)","%s");
   }
   uVar4 = 0;
   do {
-    pRVar5 = s_reliableMsgClients + uVar4;
-    iVar1 = NET_CompareAdrSigned(param_1,&pRVar5->addr,false);
+    client = s_reliableMsgClients + uVar4;
+    iVar1 = NET_CompareAdrSigned(from,&client->addr,false);
     if (iVar1 == 0) {
-      if (pRVar5 == (RMsgClient *)0x0) {
+      if (client == (RMsgClient *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x8e,
                            ASSERT_TYPE_ASSERT,"(client)","%s");
       }
       uVar3 = 0;
       puVar2 = &s_reliableMsgClients[uVar4].msgs[0].sequenceNum;
-      while ((((RMsgMessage *)(puVar2 + -3))->active == false || (*puVar2 != param_2))) {
+      while ((((RMsgMessage *)(puVar2 + -3))->active == false || (*puVar2 != sequenceNum))) {
         uVar3 = uVar3 + 1;
         puVar2 = puVar2 + 0x14;
         if (0x13 < uVar3) {
-          local_38.type = param_1->type;
-          local_38.ip[0] = param_1->ip[0];
-          local_38.ip[1] = param_1->ip[1];
-          local_38.ip[2] = param_1->ip[2];
-          local_38.ip[3] = param_1->ip[3];
-          local_38.port = param_1->port;
-          local_38.flags = param_1->flags;
-          local_38.localNetID = param_1->localNetID;
-          local_38._13_3_ = *(undefined3 *)&param_1->field_0xd;
-          local_38.addrHandleIndex = param_1->addrHandleIndex;
+          local_38.type = from->type;
+          local_38.ip[0] = from->ip[0];
+          local_38.ip[1] = from->ip[1];
+          local_38.ip[2] = from->ip[2];
+          local_38.ip[3] = from->ip[3];
+          local_38.port = from->port;
+          local_38.flags = from->flags;
+          local_38.localNetID = from->localNetID;
+          local_38._13_3_ = *(undefined3 *)&from->field_0xd;
+          local_38.addrHandleIndex = from->addrHandleIndex;
           NET_AdrToString(&local_38);
           Com_Printf(0x20019,
                      "Received reliable packet ack for sequence %i which does not exist from client at %s. LocalNetID %i Most likely already received\n"
@@ -1635,27 +1631,27 @@ void __cdecl RMsg_MarkSequenceReceived(netadr_t *param_1,uint param_2)
         }
       }
       uVar3 = s_reliableMsgClients[uVar4].oldestSequence;
-      while (param_2 != uVar3) {
-        RMsg_MarkOldestSequenceAcked(pRVar5);
+      while (sequenceNum != uVar3) {
+        RMsg_MarkOldestSequenceAcked(client);
         uVar3 = s_reliableMsgClients[uVar4].oldestSequence;
       }
-      RMsg_MarkOldestSequenceAcked(pRVar5);
+      RMsg_MarkOldestSequenceAcked(client);
       s_reliableMsgClients[uVar4].sendCount = 0;
       return;
     }
     uVar3 = (int)uVar4 + 1;
     uVar4 = (ulonglong)uVar3;
   } while (uVar3 < 0x18);
-  local_38.type = param_1->type;
-  local_38.ip[0] = param_1->ip[0];
-  local_38.ip[1] = param_1->ip[1];
-  local_38.ip[2] = param_1->ip[2];
-  local_38.ip[3] = param_1->ip[3];
-  local_38.port = param_1->port;
-  local_38.flags = param_1->flags;
-  local_38.localNetID = param_1->localNetID;
-  local_38._13_3_ = *(undefined3 *)&param_1->field_0xd;
-  local_38.addrHandleIndex = param_1->addrHandleIndex;
+  local_38.type = from->type;
+  local_38.ip[0] = from->ip[0];
+  local_38.ip[1] = from->ip[1];
+  local_38.ip[2] = from->ip[2];
+  local_38.ip[3] = from->ip[3];
+  local_38.port = from->port;
+  local_38.flags = from->flags;
+  local_38.localNetID = from->localNetID;
+  local_38._13_3_ = *(undefined3 *)&from->field_0xd;
+  local_38.addrHandleIndex = from->addrHandleIndex;
   NET_AdrToString(&local_38);
   Com_Printf(0x20019,"Received reliable packet ack for sequence %i from unknown IP %s\n");
   return;
@@ -1666,19 +1662,19 @@ void __cdecl RMsg_MarkSequenceReceived(netadr_t *param_1,uint param_2)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl RMsg_MarkHandleMsgReceived(uint param_1)
+void __cdecl RMsg_MarkHandleMsgReceived(uint messageHandle)
 
 {
-  RMsgSendHandler *pRVar1;
+  RMsgSendHandler *from;
   
-  if (param_1 != 0) {
-    pRVar1 = RMsg_GetSendHandler(param_1);
-    if (pRVar1->assignedHandle != param_1) {
+  if (messageHandle != 0) {
+    from = RMsg_GetSendHandler(messageHandle);
+    if (from->assignedHandle != messageHandle) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x3c7,
                          ASSERT_TYPE_ASSERT,"(handler->assignedHandle == messageHandle)","%s");
     }
-    RMsg_MarkSequenceReceived((netadr_t *)pRVar1,(pRVar1->msgUID).sequence);
+    RMsg_MarkSequenceReceived((netadr_t *)from,(from->msgUID).sequence);
   }
   return;
 }
@@ -1691,55 +1687,55 @@ void __cdecl RMsg_MarkHandleMsgReceived(uint param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl RMsg_HandleAckMessage(netadr_t *param_1,char *param_2,msg_t *param_3)
+int __cdecl RMsg_HandleAckMessage(netadr_t *from,char *cmd,msg_t *msg)
 
 {
   dvar_t *pdVar1;
   int iVar2;
-  uint uVar3;
+  uint sequenceNum;
   undefined1 auStackY_98 [32];
   netadr_t local_58;
   netadr_t local_38;
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (param_2 == (char *)0x0) {
+  if (cmd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x3d4,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
-  if (param_1 == (netadr_t *)0x0) {
+  if (from == (netadr_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x3d5,
                        ASSERT_TYPE_ASSERT,"(from)","%s");
   }
-  if (param_3 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x3d6,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  iVar2 = I_strcmp(param_2,"RA");
+  iVar2 = I_strcmp(cmd,"RA");
   if (iVar2 == 0) {
-    local_38.type = param_1->type;
-    local_38.ip[0] = param_1->ip[0];
-    local_38.ip[1] = param_1->ip[1];
-    local_38.ip[2] = param_1->ip[2];
-    local_38.ip[3] = param_1->ip[3];
-    local_38.port = param_1->port;
-    local_38.flags = param_1->flags;
-    local_38.localNetID = param_1->localNetID;
-    local_38._13_3_ = *(undefined3 *)&param_1->field_0xd;
-    local_38.addrHandleIndex = param_1->addrHandleIndex;
-    uVar3 = MSG_ReadByte(param_3);
-    iVar2 = MSG_ReadByte(param_3);
+    local_38.type = from->type;
+    local_38.ip[0] = from->ip[0];
+    local_38.ip[1] = from->ip[1];
+    local_38.ip[2] = from->ip[2];
+    local_38.ip[3] = from->ip[3];
+    local_38.port = from->port;
+    local_38.flags = from->flags;
+    local_38.localNetID = from->localNetID;
+    local_38._13_3_ = *(undefined3 *)&from->field_0xd;
+    local_38.addrHandleIndex = from->addrHandleIndex;
+    sequenceNum = MSG_ReadByte(msg);
+    iVar2 = MSG_ReadByte(msg);
     pdVar1 = DCONST_DVARBOOL_reliableDebug;
     local_38._12_4_ = iVar2;
-    if (param_3->overflowed != 0) {
+    if (msg->overflowed != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x3e2,
                          ASSERT_TYPE_ASSERT,"(!MSG_IsOverflowed( msg ))","%s");
     }
-    if (param_3->readcount != param_3->splitSize + param_3->cursize) {
+    if (msg->readcount != msg->splitSize + msg->cursize) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x3e3,
                          ASSERT_TYPE_ASSERT,"(MSG_IsFullyRead( msg ))","%s");
@@ -1751,20 +1747,20 @@ int __cdecl RMsg_HandleAckMessage(netadr_t *param_1,char *param_2,msg_t *param_3
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_reliableDebug);
     if ((pdVar1->current).enabled != false) {
-      local_58.type = param_1->type;
-      local_58.ip[0] = param_1->ip[0];
-      local_58.ip[1] = param_1->ip[1];
-      local_58.ip[2] = param_1->ip[2];
-      local_58.ip[3] = param_1->ip[3];
-      local_58.port = param_1->port;
-      local_58.flags = param_1->flags;
-      local_58.localNetID = param_1->localNetID;
-      local_58._13_3_ = *(undefined3 *)&param_1->field_0xd;
-      local_58.addrHandleIndex = param_1->addrHandleIndex;
+      local_58.type = from->type;
+      local_58.ip[0] = from->ip[0];
+      local_58.ip[1] = from->ip[1];
+      local_58.ip[2] = from->ip[2];
+      local_58.ip[3] = from->ip[3];
+      local_58.port = from->port;
+      local_58.flags = from->flags;
+      local_58.localNetID = from->localNetID;
+      local_58._13_3_ = *(undefined3 *)&from->field_0xd;
+      local_58.addrHandleIndex = from->addrHandleIndex;
       NET_AdrToString(&local_58);
       Com_Printf(0x19,"RMSG: Received ACK for sequence %d from %s\n");
     }
-    RMsg_MarkSequenceReceived(&local_38,uVar3);
+    RMsg_MarkSequenceReceived(&local_38,sequenceNum);
     iVar2 = 1;
   }
   else {
@@ -1786,9 +1782,9 @@ int __cdecl RMsg_HandleAckMessage(netadr_t *param_1,char *param_2,msg_t *param_3
 
 int __cdecl
 RMsg_HandleReliablePacket
-          (LocalClientNum_t param_1,char *param_2,netadr_t *param_3,msg_t *param_4,int param_5,
-          _func___cdecl_bool_LocalClientNum_t_netadr_t_char_ptr_msg_t_ptr_int *param_6,bool *param_7
-          )
+          (LocalClientNum_t localClientNum,char *cmd,netadr_t *from,msg_t *msg,int time,
+          _func___cdecl_bool_LocalClientNum_t_netadr_t_char_ptr_msg_t_ptr_int *dispatchCallback,
+          bool *success)
 
 {
   dvar_t *pdVar1;
@@ -1815,28 +1811,28 @@ RMsg_HandleReliablePacket
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_a78;
-  local_9d0 = param_6;
-  local_9c8 = param_7;
-  local_9d8 = param_2;
-  if (param_2 == (char *)0x0) {
+  local_9d0 = dispatchCallback;
+  local_9c8 = success;
+  local_9d8 = cmd;
+  if (cmd == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x411,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
-  if (param_4 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x412,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  if (param_7 == (bool *)0x0) {
+  if (success == (bool *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x413,
                        ASSERT_TYPE_ASSERT,"(success)","%s");
   }
-  iVar4 = I_strcmp(param_2,"RM");
+  iVar4 = I_strcmp(cmd,"RM");
   if (iVar4 == 0) {
     uVar9 = 0;
-    *param_7 = false;
+    *success = false;
     pdVar1 = DCONST_DVARBOOL_reliableDebug;
     if (DCONST_DVARBOOL_reliableDebug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1845,31 +1841,31 @@ RMsg_HandleReliablePacket
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_reliableDebug);
     if ((pdVar1->current).enabled != false) {
-      local_a18.type = param_3->type;
-      local_a18.ip[0] = param_3->ip[0];
-      local_a18.ip[1] = param_3->ip[1];
-      local_a18.ip[2] = param_3->ip[2];
-      local_a18.ip[3] = param_3->ip[3];
-      local_a18.port = param_3->port;
-      local_a18.flags = param_3->flags;
-      local_a18.localNetID = param_3->localNetID;
-      local_a18._13_3_ = *(undefined3 *)&param_3->field_0xd;
-      local_a18.addrHandleIndex = param_3->addrHandleIndex;
+      local_a18.type = from->type;
+      local_a18.ip[0] = from->ip[0];
+      local_a18.ip[1] = from->ip[1];
+      local_a18.ip[2] = from->ip[2];
+      local_a18.ip[3] = from->ip[3];
+      local_a18.port = from->port;
+      local_a18.flags = from->flags;
+      local_a18.localNetID = from->localNetID;
+      local_a18._13_3_ = *(undefined3 *)&from->field_0xd;
+      local_a18.addrHandleIndex = from->addrHandleIndex;
       NET_AdrToString(&local_a18);
       Com_Printf(0x19,"RMSG: Received reliable packet from %s\n");
     }
-    local_9c0.type = param_3->type;
-    local_9c0.ip[0] = param_3->ip[0];
-    local_9c0.ip[1] = param_3->ip[1];
-    local_9c0.ip[2] = param_3->ip[2];
-    local_9c0.ip[3] = param_3->ip[3];
-    local_9c0.port = param_3->port;
-    local_9c0.flags = param_3->flags;
-    local_9c0.localNetID = param_3->localNetID;
-    local_9c0._13_3_ = *(undefined3 *)&param_3->field_0xd;
-    iVar4 = param_3->addrHandleIndex;
-    uVar5 = MSG_ReadByte(param_4);
-    if (param_4->overflowed != 0) {
+    local_9c0.type = from->type;
+    local_9c0.ip[0] = from->ip[0];
+    local_9c0.ip[1] = from->ip[1];
+    local_9c0.ip[2] = from->ip[2];
+    local_9c0.ip[3] = from->ip[3];
+    local_9c0.port = from->port;
+    local_9c0.flags = from->flags;
+    local_9c0.localNetID = from->localNetID;
+    local_9c0._13_3_ = *(undefined3 *)&from->field_0xd;
+    iVar4 = from->addrHandleIndex;
+    uVar5 = MSG_ReadByte(msg);
+    if (msg->overflowed != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x464,
                          ASSERT_TYPE_ASSERT,"(sequenceReceived)","%s");
@@ -1881,10 +1877,10 @@ RMsg_HandleReliablePacket
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\reliablemsg.cpp",0x42a,
                            ASSERT_TYPE_ASSERT,"( sequence ) <= ( 0xff )","%s <= %s\n\t%i, %i");
       }
-      iVar6 = MSG_ReadByte(param_4);
+      iVar6 = MSG_ReadByte(msg);
       local_9c0._12_4_ = iVar6;
-      uVar5 = MSG_ReadLong(param_4);
-      if (param_4->overflowed != 0) {
+      uVar5 = MSG_ReadLong(msg);
+      if (msg->overflowed != 0) {
         pcVar7 = "message overflow, packet likely tampered with";
         iVar4 = 0x433;
 LAB_14189c7ee:
@@ -1897,8 +1893,8 @@ LAB_14189c7ee:
         iVar4 = 0x43a;
         goto LAB_14189c7ee;
       }
-      MSG_ReadData(param_4,uVar5,local_938,0x4d6);
-      if (param_4->overflowed != 0) {
+      MSG_ReadData(msg,uVar5,local_938,0x4d6);
+      if (msg->overflowed != 0) {
         pcVar7 = "msgSize overflow, packet likely tampered with";
         iVar4 = 0x441;
         goto LAB_14189c7ee;
@@ -1921,16 +1917,16 @@ LAB_14189c7ee:
       MSG_BeginReading(&local_970);
       pcVar7 = MSG_ReadStringLine(&local_970,local_458,0x400);
       if ((showpackets->current).integer != 0) {
-        local_a18.addrHandleIndex = param_3->addrHandleIndex;
-        local_a18.type = param_3->type;
-        local_a18.ip[0] = param_3->ip[0];
-        local_a18.ip[1] = param_3->ip[1];
-        local_a18.ip[2] = param_3->ip[2];
-        local_a18.ip[3] = param_3->ip[3];
-        local_a18.port = param_3->port;
-        local_a18.flags = param_3->flags;
-        local_a18.localNetID = param_3->localNetID;
-        local_a18._13_3_ = *(undefined3 *)&param_3->field_0xd;
+        local_a18.addrHandleIndex = from->addrHandleIndex;
+        local_a18.type = from->type;
+        local_a18.ip[0] = from->ip[0];
+        local_a18.ip[1] = from->ip[1];
+        local_a18.ip[2] = from->ip[2];
+        local_a18.ip[3] = from->ip[3];
+        local_a18.port = from->port;
+        local_a18.flags = from->flags;
+        local_a18.localNetID = from->localNetID;
+        local_a18._13_3_ = *(undefined3 *)&from->field_0xd;
         NET_AdrToString(&local_a18);
         Com_Printf(0x10,"reliable recv: %s (%i)->\'%s\'\n");
       }
@@ -1955,12 +1951,12 @@ LAB_14189c7ee:
       local_9f8.localNetID = local_9c0.localNetID;
       local_9f8._13_3_ = local_9c0._13_3_;
       local_9f8.addrHandleIndex = iVar4;
-      bVar2 = (*local_9d0)(param_1,&local_9f8,pcVar7,&local_970,param_5);
+      bVar2 = (*local_9d0)(localClientNum,&local_9f8,pcVar7,&local_970,time);
       *local_9c8 = (bool)(*local_9c8 | bVar2);
-      uVar5 = MSG_ReadByte(param_4);
+      uVar5 = MSG_ReadByte(msg);
       uVar9 = uVar8;
-    } while (param_4->overflowed == 0);
-    bVar2 = NET_IsConnectionEstablished(param_3);
+    } while (msg->overflowed == 0);
+    bVar2 = NET_IsConnectionEstablished(from);
     if (bVar2) {
       if (0xff < uVar8) {
                     /* WARNING: Subroutine does not return */
@@ -1970,7 +1966,7 @@ LAB_14189c7ee:
       MSG_Init(&local_9a8,s_msgBuildBuf,0x4d5);
       MSG_WriteString(&local_9a8,"RA");
       MSG_WriteByte(&local_9a8,(ulonglong)uVar8);
-      nVar3 = NET_GetLocalNetIDFromLocalClientNum(param_1);
+      nVar3 = NET_GetLocalNetIDFromLocalClientNum(localClientNum);
       MSG_WriteByte(&local_9a8,(longlong)(int)CONCAT71(extraout_var,nVar3));
       pdVar1 = DCONST_DVARBOOL_reliableDebug;
       if (DCONST_DVARBOOL_reliableDebug == (dvar_t *)0x0) {
@@ -1981,20 +1977,20 @@ LAB_14189c7ee:
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_reliableDebug);
       if ((pdVar1->current).enabled != false) {
-        local_9f8.type = param_3->type;
-        local_9f8.ip[0] = param_3->ip[0];
-        local_9f8.ip[1] = param_3->ip[1];
-        local_9f8.ip[2] = param_3->ip[2];
-        local_9f8.ip[3] = param_3->ip[3];
-        local_9f8.port = param_3->port;
-        local_9f8.flags = param_3->flags;
-        local_9f8.localNetID = param_3->localNetID;
-        local_9f8._13_3_ = *(undefined3 *)&param_3->field_0xd;
-        local_9f8.addrHandleIndex = param_3->addrHandleIndex;
+        local_9f8.type = from->type;
+        local_9f8.ip[0] = from->ip[0];
+        local_9f8.ip[1] = from->ip[1];
+        local_9f8.ip[2] = from->ip[2];
+        local_9f8.ip[3] = from->ip[3];
+        local_9f8.port = from->port;
+        local_9f8.flags = from->flags;
+        local_9f8.localNetID = from->localNetID;
+        local_9f8._13_3_ = *(undefined3 *)&from->field_0xd;
+        local_9f8.addrHandleIndex = from->addrHandleIndex;
         NET_AdrToString(&local_9f8);
         Com_Printf(0x19,"RMSG: Sending ack for sequence %d to %s\n");
       }
-      NET_OutOfBandData(NS_MAXCLIENTS,param_3,local_9a8.data,local_9a8.cursize);
+      NET_OutOfBandData(NS_MAXCLIENTS,from,local_9a8.data,local_9a8.cursize);
     }
     iVar4 = 1;
   }

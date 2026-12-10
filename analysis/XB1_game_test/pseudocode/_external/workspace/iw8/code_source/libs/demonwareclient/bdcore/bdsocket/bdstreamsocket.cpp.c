@@ -23,7 +23,7 @@ void __thiscall bdStreamSocket::~bdStreamSocket(bdStreamSocket *this)
 
 // 1435926C0  create  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdstreamsocket.cpp:25)
 
-bool __thiscall bdStreamSocket::create(bdStreamSocket *this,bool param_1)
+bool __thiscall bdStreamSocket::create(bdStreamSocket *this,bool blocking)
 
 {
   int iVar1;
@@ -31,7 +31,7 @@ bool __thiscall bdStreamSocket::create(bdStreamSocket *this,bool param_1)
   bdHandleAssert(this->m_handle == -1,"m_handle == BD_INVALID_SOCKET_HANDLE",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdsocket\\bdstreamsocket.cpp"
                  ,"bdStreamSocket::create",0x20,"bdStreamSocket::create(), already created.");
-  iVar1 = bdPlatformStreamSocket::create(2,param_1);
+  iVar1 = bdPlatformStreamSocket::create(2,blocking);
   this->m_handle = iVar1;
   return iVar1 != -1;
 }
@@ -39,7 +39,7 @@ bool __thiscall bdStreamSocket::create(bdStreamSocket *this,bool param_1)
 
 // 143592590  create  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdstreamsocket.cpp:30)
 
-bool __thiscall bdStreamSocket::create(bdStreamSocket *this,ushort param_1,bool param_2)
+bool __thiscall bdStreamSocket::create(bdStreamSocket *this,ushort family,bool blocking)
 
 {
   int iVar1;
@@ -47,7 +47,7 @@ bool __thiscall bdStreamSocket::create(bdStreamSocket *this,ushort param_1,bool 
   bdHandleAssert(this->m_handle == -1,"m_handle == BD_INVALID_SOCKET_HANDLE",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdsocket\\bdstreamsocket.cpp"
                  ,"bdStreamSocket::create",0x20,"bdStreamSocket::create(), already created.");
-  if (param_1 != 2) {
+  if (family != 2) {
     bdHandleAssert(false,"\"family == BD_AF_INET\" && false",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdsocket\\bdstreamsocket.cpp"
                    ,"bdStreamSocket::create",0x25,
@@ -57,7 +57,7 @@ bool __thiscall bdStreamSocket::create(bdStreamSocket *this,ushort param_1,bool 
                  ,"bdStreamSocket::create",0x25,
                  "IPv6 address used in bdStreamSocket::create() but BD_IPV6_ENABLED is not set");
   }
-  iVar1 = bdPlatformStreamSocket::create(param_1,param_2);
+  iVar1 = bdPlatformStreamSocket::create(family,blocking);
   this->m_handle = iVar1;
   return iVar1 != -1;
 }
@@ -68,12 +68,12 @@ bool __thiscall bdStreamSocket::create(bdStreamSocket *this,ushort param_1,bool 
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bdSocketStatusCode __thiscall bdStreamSocket::bind(bdStreamSocket *this,ushort param_1)
+bdSocketStatusCode __thiscall bdStreamSocket::bind(bdStreamSocket *this,ushort port)
 
 {
   bdSocketStatusCode bVar1;
   bdSockAddr *pbVar2;
-  bdAddr *pbVar3;
+  bdAddr *other;
   undefined1 auStack_278 [32];
   bdSockAddr local_258;
   bdAddr local_1d8;
@@ -82,10 +82,10 @@ bdSocketStatusCode __thiscall bdStreamSocket::bind(bdStreamSocket *this,ushort p
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_278;
-  pbVar2 = bdSockAddr::Any(&local_98,2,param_1);
+  pbVar2 = bdSockAddr::Any(&local_98,2,port);
   bdAddr::bdAddr(&local_138,pbVar2);
-  pbVar3 = bdAddr::bdAddr(&local_1d8,&local_138);
-  pbVar2 = bdSockAddr::bdSockAddr(&local_258,&pbVar3->m_address);
+  other = bdAddr::bdAddr(&local_1d8,&local_138);
+  pbVar2 = bdSockAddr::bdSockAddr(&local_258,&other->m_address);
   bVar1 = bdPlatformStreamSocket::bind(this->m_handle,pbVar2);
   return bVar1;
 }
@@ -96,13 +96,12 @@ bdSocketStatusCode __thiscall bdStreamSocket::bind(bdStreamSocket *this,ushort p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bdSocketStatusCode __thiscall
-bdStreamSocket::bind(bdStreamSocket *this,ushort param_1,ushort param_2)
+bdSocketStatusCode __thiscall bdStreamSocket::bind(bdStreamSocket *this,ushort family,ushort port)
 
 {
   bdSocketStatusCode bVar1;
   bdSockAddr *pbVar2;
-  bdAddr *pbVar3;
+  bdAddr *other;
   undefined1 auStack_1f8 [32];
   bdAddr local_1d8;
   bdSockAddr local_138;
@@ -110,10 +109,10 @@ bdStreamSocket::bind(bdStreamSocket *this,ushort param_1,ushort param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_1f8;
-  pbVar2 = bdSockAddr::Any(&local_138,param_1,param_2);
+  pbVar2 = bdSockAddr::Any(&local_138,family,port);
   bdAddr::bdAddr(&local_b8,pbVar2);
-  pbVar3 = bdAddr::bdAddr(&local_1d8,&local_b8);
-  pbVar2 = bdSockAddr::bdSockAddr(&local_138,&pbVar3->m_address);
+  other = bdAddr::bdAddr(&local_1d8,&local_b8);
+  pbVar2 = bdSockAddr::bdSockAddr(&local_138,&other->m_address);
   bVar1 = bdPlatformStreamSocket::bind(this->m_handle,pbVar2);
   return bVar1;
 }
@@ -121,30 +120,30 @@ bdStreamSocket::bind(bdStreamSocket *this,ushort param_1,ushort param_2)
 
 // 143592480  bind  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdstreamsocket.cpp:59)
 
-bdSocketStatusCode __thiscall bdStreamSocket::bind(bdStreamSocket *this,bdAddr *param_1)
+bdSocketStatusCode __thiscall bdStreamSocket::bind(bdStreamSocket *this,bdAddr *addr)
 
 {
   bdSocketStatusCode bVar1;
-  bdSockAddr *pbVar2;
+  bdSockAddr *addr_00;
   bdSockAddr local_88;
   
-  pbVar2 = bdSockAddr::bdSockAddr(&local_88,&param_1->m_address);
-  bVar1 = bdPlatformStreamSocket::bind(this->m_handle,pbVar2);
+  addr_00 = bdSockAddr::bdSockAddr(&local_88,&addr->m_address);
+  bVar1 = bdPlatformStreamSocket::bind(this->m_handle,addr_00);
   return bVar1;
 }
 
 
 // 143592550  connect  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdstreamsocket.cpp:67)
 
-bdSocketStatusCode __thiscall bdStreamSocket::connect(bdStreamSocket *this,bdAddr *param_1)
+bdSocketStatusCode __thiscall bdStreamSocket::connect(bdStreamSocket *this,bdAddr *addr)
 
 {
   bdSocketStatusCode bVar1;
-  bdSockAddr *pbVar2;
+  bdSockAddr *addr_00;
   bdSockAddr local_88;
   
-  pbVar2 = bdSockAddr::bdSockAddr(&local_88,&param_1->m_address);
-  bVar1 = bdPlatformStreamSocket::connect(this->m_handle,pbVar2);
+  addr_00 = bdSockAddr::bdSockAddr(&local_88,&addr->m_address);
+  bVar1 = bdPlatformStreamSocket::connect(this->m_handle,addr_00);
   return bVar1;
 }
 
@@ -163,37 +162,37 @@ bool __thiscall bdStreamSocket::isConnected(bdStreamSocket *this)
 
 // 143592770  isWritable  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdstreamsocket.cpp:81)
 
-bool __thiscall bdStreamSocket::isWritable(bdStreamSocket *this,bdSocketStatusCode *param_1)
+bool __thiscall bdStreamSocket::isWritable(bdStreamSocket *this,bdSocketStatusCode *error)
 
 {
   bool bVar1;
   
-  *param_1 = BD_NET_SUCCESS;
-  bVar1 = bdPlatformStreamSocket::isWritable(this->m_handle,param_1);
+  *error = BD_NET_SUCCESS;
+  bVar1 = bdPlatformStreamSocket::isWritable(this->m_handle,error);
   return bVar1;
 }
 
 
 // 1435927A0  send  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdstreamsocket.cpp:88)
 
-int __thiscall bdStreamSocket::send(bdStreamSocket *this,void *param_1,uint param_2)
+int __thiscall bdStreamSocket::send(bdStreamSocket *this,void *data,uint length)
 
 {
   int iVar1;
   
-  iVar1 = bdPlatformStreamSocket::send(this->m_handle,param_1,param_2);
+  iVar1 = bdPlatformStreamSocket::send(this->m_handle,data,length);
   return iVar1;
 }
 
 
 // 143592790  recv  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdstreamsocket.cpp:94)
 
-int __thiscall bdStreamSocket::recv(bdStreamSocket *this,void *param_1,uint param_2)
+int __thiscall bdStreamSocket::recv(bdStreamSocket *this,void *data,uint size)
 
 {
   int iVar1;
   
-  iVar1 = bdPlatformStreamSocket::receive(this->m_handle,param_1,param_2);
+  iVar1 = bdPlatformStreamSocket::receive(this->m_handle,data,size);
   return iVar1;
 }
 
@@ -231,7 +230,8 @@ int __thiscall bdStreamSocket::getHandle(bdStreamSocket *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdStreamSocket::accept(bdStreamSocket *this,bdStreamSocket *param_1,bdAddr *param_2)
+bool __thiscall
+bdStreamSocket::accept(bdStreamSocket *this,bdStreamSocket *remoteSocket,bdAddr *remoteAddr)
 
 {
   bool bVar1;
@@ -244,8 +244,8 @@ bool __thiscall bdStreamSocket::accept(bdStreamSocket *this,bdStreamSocket *para
   bdSockAddr::bdSockAddr(&local_a8);
   bVar1 = bdPlatformStreamSocket::accept(this->m_handle,local_b8,&local_a8);
   if (bVar1) {
-    bdAddr::set(param_2,&local_a8);
-    param_1->m_handle = local_b8[0];
+    bdAddr::set(remoteAddr,&local_a8);
+    remoteSocket->m_handle = local_b8[0];
   }
   else {
     bdLogMessage(BD_LOG_ERROR,"err/","bdSocket",
@@ -258,24 +258,24 @@ bool __thiscall bdStreamSocket::accept(bdStreamSocket *this,bdStreamSocket *para
 
 // 1435927C0  setSendBufferSize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdstreamsocket.cpp:144)
 
-int __thiscall bdStreamSocket::setSendBufferSize(bdStreamSocket *this,int param_1)
+int __thiscall bdStreamSocket::setSendBufferSize(bdStreamSocket *this,int sendBufferSize)
 
 {
   int iVar1;
   
-  iVar1 = bdPlatformStreamSocket::setSendBufferSize(this->m_handle,param_1);
+  iVar1 = bdPlatformStreamSocket::setSendBufferSize(this->m_handle,sendBufferSize);
   return iVar1;
 }
 
 
 // 1435927B0  setRecvBufferSize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdsocket/bdstreamsocket.cpp:149)
 
-int __thiscall bdStreamSocket::setRecvBufferSize(bdStreamSocket *this,int param_1)
+int __thiscall bdStreamSocket::setRecvBufferSize(bdStreamSocket *this,int recvBufferSize)
 
 {
   int iVar1;
   
-  iVar1 = bdPlatformStreamSocket::setRecvBufferSize(this->m_handle,param_1);
+  iVar1 = bdPlatformStreamSocket::setRecvBufferSize(this->m_handle,recvBufferSize);
   return iVar1;
 }
 

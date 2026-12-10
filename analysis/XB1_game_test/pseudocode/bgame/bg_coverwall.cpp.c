@@ -4,7 +4,7 @@
 // global DCONST_DVARMPSPINT_g_coverWall_settleDuration 14bb2f4b8 HighGlobal dvar_t * (8)
 // global DCONST_DVARMPSPINT_g_coverWall_expansionTimeMS 14bb2f580 HighGlobal dvar_t * (8)
 
-float __cdecl BG_CoverWall_CalcSagAnimWeight(int param_1,int param_2)
+float __cdecl BG_CoverWall_CalcSagAnimWeight(int birthTime,int gameTime)
 
 {
   dvar_t *pdVar1;
@@ -28,10 +28,10 @@ float __cdecl BG_CoverWall_CalcSagAnimWeight(int param_1,int param_2)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPSPINT_g_coverWall_expansionTimeMS);
   iVar3 = (pdVar2->current).integer + iVar3;
-  if (param_2 < iVar3 + param_1) {
+  if (gameTime < iVar3 + birthTime) {
     fVar4 = 0.0;
-    if (param_1 <= param_2) {
-      fVar4 = (float)(param_2 - param_1) / (float)iVar3;
+    if (birthTime <= gameTime) {
+      fVar4 = (float)(gameTime - birthTime) / (float)iVar3;
     }
   }
   else {
@@ -64,8 +64,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 BG_CoverWall_GridPosToWorldPos
-          (vec3_t *param_1,vec3_t *param_2,int param_3,int param_4,int param_5,float param_6,
-          vec3_t *param_7)
+          (vec3_t *origin,vec3_t *angles,int gridXCoord,int gridYCoord,int gridZCoord,
+          float sagAmount,vec3_t *outWorldPos)
 
 {
   float fVar1;
@@ -76,8 +76,8 @@ BG_CoverWall_GridPosToWorldPos
   float fVar6;
   float fVar7;
   undefined1 auVar8 [64];
+  float xPos;
   float fVar9;
-  float fVar10;
   undefined1 auStackY_d8 [32];
   tmat33_t<vec3_t> local_98;
   ulonglong local_70;
@@ -85,9 +85,9 @@ BG_CoverWall_GridPosToWorldPos
   local_70 = __security_cookie ^ (ulonglong)auStackY_d8;
   iVar5 = BG_CoverWall_GetGridSize();
   pdVar3 = DCONST_DVARMPSPBOOL_g_coverWall_useRowOffsets;
-  fVar10 = (float)(iVar5 * param_4);
-  fVar9 = (float)(iVar5 * param_3);
-  auVar8 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)(iVar5 * param_5)));
+  fVar9 = (float)(iVar5 * gridYCoord);
+  xPos = (float)(iVar5 * gridXCoord);
+  auVar8 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)(iVar5 * gridZCoord)));
   if (DCONST_DVARMPSPBOOL_g_coverWall_useRowOffsets == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -96,7 +96,7 @@ BG_CoverWall_GridPosToWorldPos
   Dvar_CheckFrontendServerThread(DCONST_DVARMPSPBOOL_g_coverWall_useRowOffsets);
   pdVar4 = DCONST_DVARMPSPFLT_g_coverWall_rowOffsetAmount;
   fVar7 = auVar8._0_4_;
-  if (((pdVar3->current).enabled != false) && ((param_5 & 1U) != 0)) {
+  if (((pdVar3->current).enabled != false) && ((gridZCoord & 1U) != 0)) {
     if (DCONST_DVARMPSPFLT_g_coverWall_rowOffsetAmount == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -104,23 +104,23 @@ BG_CoverWall_GridPosToWorldPos
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARMPSPFLT_g_coverWall_rowOffsetAmount);
     fVar7 = auVar8._0_4_;
-    fVar9 = fVar9 + (pdVar4->current).value;
+    xPos = xPos + (pdVar4->current).value;
   }
-  fVar6 = BG_CoverWall_CalcSag(param_6,fVar9,fVar7);
-  AnglesToAxis(param_2,&local_98);
-  fVar7 = param_1->v[0];
-  param_7->v[0] = fVar7;
-  fVar1 = param_1->v[1];
-  param_7->v[1] = fVar1;
-  fVar2 = param_1->v[2];
-  param_7->v[0] =
-       fVar9 * (float)local_98._0_4_ + fVar7 + fVar10 * (float)local_98._12_4_ +
+  fVar6 = BG_CoverWall_CalcSag(sagAmount,xPos,fVar7);
+  AnglesToAxis(angles,&local_98);
+  fVar7 = origin->v[0];
+  outWorldPos->v[0] = fVar7;
+  fVar1 = origin->v[1];
+  outWorldPos->v[1] = fVar1;
+  fVar2 = origin->v[2];
+  outWorldPos->v[0] =
+       xPos * (float)local_98._0_4_ + fVar7 + fVar9 * (float)local_98._12_4_ +
        fVar6 * (float)local_98._24_4_;
-  param_7->v[1] =
-       fVar9 * (float)local_98._4_4_ + fVar1 + fVar10 * (float)local_98._16_4_ +
+  outWorldPos->v[1] =
+       xPos * (float)local_98._4_4_ + fVar1 + fVar9 * (float)local_98._16_4_ +
        fVar6 * (float)local_98._28_4_;
-  param_7->v[2] =
-       fVar9 * (float)local_98._8_4_ + fVar2 + fVar10 * (float)local_98._20_4_ +
+  outWorldPos->v[2] =
+       xPos * (float)local_98._8_4_ + fVar2 + fVar9 * (float)local_98._20_4_ +
        fVar6 * (float)local_98._32_4_;
   return;
 }
@@ -128,10 +128,10 @@ BG_CoverWall_GridPosToWorldPos
 
 // 1402AD590  BG_CoverWall_SmoothFunc  (bgame/bg_coverwall.cpp:53)
 
-float __cdecl BG_CoverWall_SmoothFunc(float param_1)
+float __cdecl BG_CoverWall_SmoothFunc(float x)
 
 {
-  return (2.0 - param_1) * param_1;
+  return (2.0 - x) * x;
 }
 
 
@@ -143,7 +143,7 @@ float __cdecl BG_CoverWall_SmoothFunc(float param_1)
 // global DCONST_DVARMPSPFLT_g_coverWall_compressionAmountMin 14bb2f4e0 HighGlobal dvar_t * (8)
 // global DCONST_DVARMPSPFLT_g_coverWall_compressionAmountMax 14bb2f4e8 HighGlobal dvar_t * (8)
 
-float __cdecl BG_CoverWall_CalcSag(float param_1,float param_2,float param_3)
+float __cdecl BG_CoverWall_CalcSag(float sagWeight,float xPos,float zPos)
 
 {
   undefined1 auVar1 [16];
@@ -159,12 +159,12 @@ float __cdecl BG_CoverWall_CalcSag(float param_1,float param_2,float param_3)
   float fVar10;
   float fVar11;
   float fVar12;
+  float max;
   float fVar13;
-  float fVar14;
   
   pdVar5 = DCONST_DVARMPSPBOOL_g_coverWall_useCurves;
   auVar8._4_60_ = in_register_00001284;
-  auVar8._0_4_ = param_3;
+  auVar8._0_4_ = zPos;
   auVar9 = ZEXT1664(auVar8._0_16_);
   auVar8 = ZEXT1664(auVar8._0_16_);
   if (DCONST_DVARMPSPBOOL_g_coverWall_useCurves == (dvar_t *)0x0) {
@@ -174,14 +174,14 @@ float __cdecl BG_CoverWall_CalcSag(float param_1,float param_2,float param_3)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPSPBOOL_g_coverWall_useCurves);
   fVar7 = 0.1;
-  fVar13 = 1.0;
-  fVar14 = 2.0;
+  max = 1.0;
+  fVar13 = 2.0;
   fVar10 = 0.0;
   if ((pdVar5->current).enabled != false) {
     iVar3 = BG_CoverWall_GetGridSize();
     fVar6 = auVar9._0_4_;
     if (fVar6 < fVar10) {
-      fVar6 = I_fclamp((-0.1 / (float)iVar3) * fVar6,0.0,fVar13);
+      fVar6 = I_fclamp((-0.1 / (float)iVar3) * fVar6,0.0,max);
       pdVar5 = DCONST_DVARMPSPFLT_g_coverWall_curveCoefMin;
       if (DCONST_DVARMPSPFLT_g_coverWall_curveCoefMin == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -192,7 +192,7 @@ float __cdecl BG_CoverWall_CalcSag(float param_1,float param_2,float param_3)
       Dvar_CheckFrontendServerThread(DCONST_DVARMPSPFLT_g_coverWall_curveCoefMin);
     }
     else {
-      fVar6 = I_fclamp((fVar7 / (float)iVar3) * fVar6,0.0,fVar13);
+      fVar6 = I_fclamp((fVar7 / (float)iVar3) * fVar6,0.0,max);
       pdVar5 = DCONST_DVARMPSPFLT_g_coverWall_curveCoefMin;
       if (DCONST_DVARMPSPFLT_g_coverWall_curveCoefMin == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -211,9 +211,9 @@ float __cdecl BG_CoverWall_CalcSag(float param_1,float param_2,float param_3)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARMPSPFLT_g_coverWall_curveCoefMax);
-    fVar12 = (fVar14 - param_1) * param_1;
-    auVar8 = ZEXT464((uint)(((fVar13 - fVar12) * fVar11 + fVar12 * fVar6 * (pdVar2->current).value)
-                            * param_2 * param_2 + auVar9._0_4_));
+    fVar12 = (fVar13 - sagWeight) * sagWeight;
+    auVar8 = ZEXT464((uint)(((max - fVar12) * fVar11 + fVar12 * fVar6 * (pdVar2->current).value) *
+                            xPos * xPos + auVar9._0_4_));
   }
   pdVar5 = DCONST_DVARMPSPBOOL_g_coverWall_useCompression;
   if (DCONST_DVARMPSPBOOL_g_coverWall_useCompression == (dvar_t *)0x0) {
@@ -244,10 +244,10 @@ float __cdecl BG_CoverWall_CalcSag(float param_1,float param_2,float param_3)
     if (fVar10 <= auVar9._0_4_) {
       uVar4 = BG_CoverWall_GetGridSize();
       auVar1 = vcvtdq2ps_avx(ZEXT416(uVar4));
-      fVar7 = I_fclamp((fVar7 / auVar1._0_4_) * auVar9._0_4_,0.0,fVar13);
-      fVar10 = (fVar14 - param_1) * param_1;
-      fVar6 = auVar8._0_4_ +
-              (-(fVar10 * fVar12 * fVar7) - (fVar11 - fVar10 * fVar11 * fVar13) * fVar7);
+      fVar7 = I_fclamp((fVar7 / auVar1._0_4_) * auVar9._0_4_,0.0,max);
+      fVar10 = (fVar13 - sagWeight) * sagWeight;
+      fVar6 = auVar8._0_4_ + (-(fVar10 * fVar12 * fVar7) - (fVar11 - fVar10 * fVar11 * max) * fVar7)
+      ;
     }
   }
   return fVar6;
@@ -259,7 +259,8 @@ float __cdecl BG_CoverWall_CalcSag(float param_1,float param_2,float param_3)
 // global DCONST_DVARMPSPFLT_g_coverWall_rowOffsetAmount 14bb2f4f8 HighGlobal dvar_t * (8)
 
 void __cdecl
-BG_CoverWall_GridPosToLocalPos(int param_1,int param_2,int param_3,float param_4,vec3_t *param_5)
+BG_CoverWall_GridPosToLocalPos
+          (int gridXCoord,int gridYCoord,int gridZCoord,float sagAnimWeight,vec3_t *outLocalPos)
 
 {
   dvar_t *pdVar1;
@@ -267,18 +268,18 @@ BG_CoverWall_GridPosToLocalPos(int param_1,int param_2,int param_3,float param_4
   int iVar3;
   float fVar4;
   undefined1 in_register_000012c4 [12];
-  float fVar5;
-  undefined1 auVar6 [64];
-  float fVar7;
-  float fVar8;
-  undefined1 auVar9 [64];
+  float xPos;
+  undefined1 auVar5 [64];
+  float fVar6;
+  float zPos;
+  undefined1 auVar7 [64];
   
-  auVar6 = ZEXT1664(CONCAT124(in_register_000012c4,param_4));
+  auVar5 = ZEXT1664(CONCAT124(in_register_000012c4,sagAnimWeight));
   iVar3 = BG_CoverWall_GetGridSize();
   pdVar1 = DCONST_DVARMPSPBOOL_g_coverWall_useRowOffsets;
-  fVar7 = (float)(iVar3 * param_2);
-  auVar9 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)(iVar3 * param_3)));
-  fVar5 = (float)(iVar3 * param_1);
+  fVar6 = (float)(iVar3 * gridYCoord);
+  auVar7 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)(iVar3 * gridZCoord)));
+  xPos = (float)(iVar3 * gridXCoord);
   if (DCONST_DVARMPSPBOOL_g_coverWall_useRowOffsets == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -286,106 +287,105 @@ BG_CoverWall_GridPosToLocalPos(int param_1,int param_2,int param_3,float param_4
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPSPBOOL_g_coverWall_useRowOffsets);
   pdVar2 = DCONST_DVARMPSPFLT_g_coverWall_rowOffsetAmount;
-  fVar4 = auVar6._0_4_;
-  fVar8 = auVar9._0_4_;
-  if (((pdVar1->current).enabled != false) && ((param_3 & 1U) != 0)) {
+  fVar4 = auVar5._0_4_;
+  zPos = auVar7._0_4_;
+  if (((pdVar1->current).enabled != false) && ((gridZCoord & 1U) != 0)) {
     if (DCONST_DVARMPSPFLT_g_coverWall_rowOffsetAmount == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARMPSPFLT_g_coverWall_rowOffsetAmount);
-    fVar4 = auVar6._0_4_;
-    fVar8 = auVar9._0_4_;
-    fVar5 = fVar5 + (pdVar2->current).value;
+    fVar4 = auVar5._0_4_;
+    zPos = auVar7._0_4_;
+    xPos = xPos + (pdVar2->current).value;
   }
-  fVar4 = BG_CoverWall_CalcSag(fVar4,fVar5,fVar8);
-  param_5->v[0] = fVar5;
-  param_5->v[1] = fVar7;
-  param_5->v[2] = fVar4;
+  fVar4 = BG_CoverWall_CalcSag(fVar4,xPos,zPos);
+  outLocalPos->v[0] = xPos;
+  outLocalPos->v[1] = fVar6;
+  outLocalPos->v[2] = fVar4;
   return;
 }
 
 
 // 1402ACAA0  BG_CoverWall_GridPosToDataArrayIndex  (bgame/bg_coverwall.cpp:153)
 
-int __cdecl BG_CoverWall_GridPosToDataArrayIndex(int param_1,int param_2,int param_3)
+int __cdecl BG_CoverWall_GridPosToDataArrayIndex(int gridXCoord,int gridYCoord,int gridZCoord)
 
 {
-  if (0xc < param_1 + 6U) {
+  if (0xc < gridXCoord + 6U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_coverwall.cpp",0x9a,
                        ASSERT_TYPE_ASSERT,"(gridXCoord >= -13 / 2 && gridXCoord <= ( 13 - 1 ) / 2)",
                        "%s");
   }
-  if (param_2 != 0) {
+  if (gridYCoord != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_coverwall.cpp",0x9b,
                        ASSERT_TYPE_ASSERT,"(gridYCoord >= -1 / 2 && gridYCoord <= ( 1 - 1 ) / 2)",
                        "%s");
   }
-  if (0xd < param_3 + 4U) {
+  if (0xd < gridZCoord + 4U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_coverwall.cpp",0x9c,
                        ASSERT_TYPE_ASSERT,"(gridZCoord >= -4 && gridZCoord <= 10 - 1)","%s");
   }
-  return param_3 * 0xd + 0x3a + param_1;
+  return gridZCoord * 0xd + 0x3a + gridXCoord;
 }
 
 
 // 1402ABC30  BG_CoverWall_DataArrayIndexToGridPos  (bgame/bg_coverwall.cpp:169)
 
-void __cdecl
-BG_CoverWall_DataArrayIndexToGridPos(int param_1,int *param_2,int *param_3,int *param_4)
+void __cdecl BG_CoverWall_DataArrayIndexToGridPos(int arrayIndex,int *outX,int *outY,int *outZ)
 
 {
   int iVar1;
-  int iVar2;
-  int iVar3;
-  int iVar4;
+  int gridXCoord;
+  int gridYCoord;
+  int gridZCoord;
   
-  if (param_2 == (int *)0x0) {
+  if (outX == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_coverwall.cpp",0xaa,
                        ASSERT_TYPE_ASSERT,"(outX)","%s");
   }
-  if (param_3 == (int *)0x0) {
+  if (outY == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_coverwall.cpp",0xab,
                        ASSERT_TYPE_ASSERT,"(outY)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (outZ == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_coverwall.cpp",0xac,
                        ASSERT_TYPE_ASSERT,"(outZ)","%s");
   }
-  if (0xb5 < param_1) {
+  if (0xb5 < arrayIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_coverwall.cpp",0xae,
                        ASSERT_TYPE_ASSERT,"(arrayIndex < 13 * 1 * ( 10 - -4 ))","%s");
   }
-  iVar3 = 0;
+  gridYCoord = 0;
   do {
-    iVar4 = -4;
+    gridZCoord = -4;
     do {
-      iVar2 = -6;
+      gridXCoord = -6;
       do {
-        iVar1 = BG_CoverWall_GridPosToDataArrayIndex(iVar2,iVar3,iVar4);
-        if (iVar1 == param_1) {
-          *param_2 = iVar2;
-          *param_3 = iVar3;
-          *param_4 = iVar4;
+        iVar1 = BG_CoverWall_GridPosToDataArrayIndex(gridXCoord,gridYCoord,gridZCoord);
+        if (iVar1 == arrayIndex) {
+          *outX = gridXCoord;
+          *outY = gridYCoord;
+          *outZ = gridZCoord;
           return;
         }
-        iVar2 = iVar2 + 1;
-      } while (iVar2 < 7);
-      iVar4 = iVar4 + 1;
-    } while (iVar4 < 10);
-    iVar3 = iVar3 + 1;
-  } while (iVar3 < 1);
-  *param_2 = 0;
-  *param_3 = 0;
-  *param_4 = 0;
+        gridXCoord = gridXCoord + 1;
+      } while (gridXCoord < 7);
+      gridZCoord = gridZCoord + 1;
+    } while (gridZCoord < 10);
+    gridYCoord = gridYCoord + 1;
+  } while (gridYCoord < 1);
+  *outX = 0;
+  *outY = 0;
+  *outZ = 0;
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_coverwall.cpp",199,
                      ASSERT_TYPE_ASSERT,"(false)","%s");
@@ -395,7 +395,7 @@ BG_CoverWall_DataArrayIndexToGridPos(int param_1,int *param_2,int *param_3,int *
 // 1402AB360  BG_CoverWall_CalcAnglesForPosition  (bgame/bg_coverwall.cpp:204)
 // global DCONST_DVARMPSPBOOL_g_coverWall_useRotations 14bb2f500 HighGlobal dvar_t * (8)
 
-void __cdecl BG_CoverWall_CalcAnglesForPosition(int param_1,int param_2,int param_3,vec3_t *param_4)
+void __cdecl BG_CoverWall_CalcAnglesForPosition(int x,int y,int z,vec3_t *outAngles)
 
 {
   dvar_t *pdVar1;
@@ -408,9 +408,9 @@ void __cdecl BG_CoverWall_CalcAnglesForPosition(int param_1,int param_2,int para
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARMPSPBOOL_g_coverWall_useRotations);
   if ((pdVar1->current).enabled != false) {
-    param_4->v[0] = (float)(param_1 + param_2) * 51.0;
-    param_4->v[1] = (float)(param_2 + param_3) * 71.0;
-    param_4->v[2] = (float)(param_1 + param_3) * 201.0;
+    outAngles->v[0] = (float)(x + y) * 51.0;
+    outAngles->v[1] = (float)(y + z) * 71.0;
+    outAngles->v[2] = (float)(x + z) * 201.0;
   }
   return;
 }
@@ -419,7 +419,7 @@ void __cdecl BG_CoverWall_CalcAnglesForPosition(int param_1,int param_2,int para
 // 1402AB480  BG_CoverWall_CalcNoiseForPosition  (bgame/bg_coverwall.cpp:218)
 // global DCONST_DVARMPSPFLT_g_coverWall_maxYOffset 14bb2f508 HighGlobal dvar_t * (8)
 
-void __cdecl BG_CoverWall_CalcNoiseForPosition(int param_1,int param_2,int param_3,vec3_t *param_4)
+void __cdecl BG_CoverWall_CalcNoiseForPosition(int x,int y,int z,vec3_t *outNoise)
 
 {
   dvar_t *pdVar1;
@@ -427,35 +427,35 @@ void __cdecl BG_CoverWall_CalcNoiseForPosition(int param_1,int param_2,int param
   uint uVar3;
   ulonglong uVar4;
   float fVar5;
+  float max;
+  float min;
   float fVar6;
-  float fVar7;
-  float fVar8;
   uint local_res20 [2];
   
   pdVar1 = DCONST_DVARMPSPFLT_g_coverWall_maxYOffset;
   if (DCONST_DVARMPSPFLT_g_coverWall_maxYOffset != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARMPSPFLT_g_coverWall_maxYOffset);
-    fVar8 = (pdVar1->current).value;
+    fVar6 = (pdVar1->current).value;
     fVar5 = 0.0;
-    *(undefined8 *)param_4 = 0;
-    param_4->v[2] = 0.0;
-    if (fVar8 != 0.0) {
-      uVar2 = param_1 * 7 >> 0x1f;
-      uVar3 = param_3 * 0xd >> 0x1f;
-      local_res20[0] = ((param_1 * 7 ^ uVar2) - uVar2) + ((param_3 * 0xd ^ uVar3) - uVar3);
-      uVar2 = ((param_3 ^ param_3 >> 0x1f) - (param_3 >> 0x1f)) + 3;
+    *(undefined8 *)outNoise = 0;
+    outNoise->v[2] = 0.0;
+    if (fVar6 != 0.0) {
+      uVar2 = x * 7 >> 0x1f;
+      uVar3 = z * 0xd >> 0x1f;
+      local_res20[0] = ((x * 7 ^ uVar2) - uVar2) + ((z * 0xd ^ uVar3) - uVar3);
+      uVar2 = ((z ^ z >> 0x1f) - (z >> 0x1f)) + 3;
       if (0 < (int)uVar2) {
-        fVar6 = 1.0;
-        fVar7 = -1.0;
+        max = 1.0;
+        min = -1.0;
         uVar4 = (ulonglong)uVar2;
         do {
-          fVar5 = BG_flrand(fVar7,fVar6,local_res20);
+          fVar5 = BG_flrand(min,max,local_res20);
           uVar4 = uVar4 - 1;
         } while (uVar4 != 0);
       }
-      param_4->v[1] = fVar5 * fVar8;
-      param_4->v[0] = 0.0;
-      param_4->v[2] = 0.0;
+      outNoise->v[1] = fVar5 * fVar6;
+      outNoise->v[0] = 0.0;
+      outNoise->v[2] = 0.0;
     }
     return;
   }
@@ -467,10 +467,10 @@ void __cdecl BG_CoverWall_CalcNoiseForPosition(int param_1,int param_2,int param
 
 // 1402AD320  BG_CoverWall_IsPosOnGrid  (bgame/bg_coverwall.cpp:239)
 
-bool __cdecl BG_CoverWall_IsPosOnGrid(int param_1,int param_2,int param_3)
+bool __cdecl BG_CoverWall_IsPosOnGrid(int gridXCoord,int gridYCoord,int gridZCoord)
 
 {
-  if (((param_1 + 6U < 0xd) && (param_2 == 0)) && (param_3 + 4U < 0xe)) {
+  if (((gridXCoord + 6U < 0xd) && (gridYCoord == 0)) && (gridZCoord + 4U < 0xe)) {
     return true;
   }
   return false;
@@ -479,14 +479,15 @@ bool __cdecl BG_CoverWall_IsPosOnGrid(int param_1,int param_2,int param_3)
 
 // 1402AD4A0  BG_CoverWall_SetGridPos  (bgame/bg_coverwall.cpp:252)
 
-void __cdecl BG_CoverWall_SetGridPos(uint *param_1,bool param_2,int param_3,int param_4,int param_5)
+void __cdecl
+BG_CoverWall_SetGridPos(uint *grid,bool value,int gridXCoord,int gridYCoord,int gridZCoord)
 
 {
   int iVar1;
   int iVar2;
   uint uVar3;
   
-  iVar1 = BG_CoverWall_GridPosToDataArrayIndex(param_3,param_4,param_5);
+  iVar1 = BG_CoverWall_GridPosToDataArrayIndex(gridXCoord,gridYCoord,gridZCoord);
   if (0xdf < iVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_coverwall.cpp",0xff,
@@ -494,286 +495,285 @@ void __cdecl BG_CoverWall_SetGridPos(uint *param_1,bool param_2,int param_3,int 
   }
   iVar2 = (int)((ulonglong)(longlong)iVar1 >> 5);
   uVar3 = 1 << ((byte)iVar1 & 0x1f);
-  if (param_2) {
-    param_1[iVar2] = param_1[iVar2] | uVar3;
+  if (value) {
+    grid[iVar2] = grid[iVar2] | uVar3;
     return;
   }
-  param_1[iVar2] = ~uVar3 & param_1[iVar2];
+  grid[iVar2] = ~uVar3 & grid[iVar2];
   return;
 }
 
 
 // 1402AC640  BG_CoverWall_GetGridPos  (bgame/bg_coverwall.cpp:274)
 
-bool __cdecl BG_CoverWall_GetGridPos(uint *param_1,int param_2,int param_3,int param_4)
+bool __cdecl BG_CoverWall_GetGridPos(uint *grid,int gridXCoord,int gridYCoord,int gridZCoord)
 
 {
   uint uVar1;
   
-  uVar1 = BG_CoverWall_GridPosToDataArrayIndex(param_2,param_3,param_4);
+  uVar1 = BG_CoverWall_GridPosToDataArrayIndex(gridXCoord,gridYCoord,gridZCoord);
   if (0xdf < (int)uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_coverwall.cpp",0x115,
                        ASSERT_TYPE_ASSERT,"(dataIndex < 32 * 7)","%s");
   }
-  return (param_1[(int)((ulonglong)(longlong)(int)uVar1 >> 5)] >> (uVar1 & 0x1f) & 1) != 0;
+  return (grid[(int)((ulonglong)(longlong)(int)uVar1 >> 5)] >> (uVar1 & 0x1f) & 1) != 0;
 }
 
 
 // 1402AC770  BG_CoverWall_GetRowMinMax  (bgame/bg_coverwall.cpp:289)
 
 bool __cdecl
-BG_CoverWall_GetRowMinMax(uint *param_1,int param_2,int param_3,int *param_4,int *param_5)
+BG_CoverWall_GetRowMinMax
+          (uint *grid,int gridYCoord,int gridZCoord,int *outMinBound,int *outMaxBound)
 
 {
   uint uVar1;
-  int iVar2;
-  bool bVar3;
+  int gridXCoord;
+  bool bVar2;
   
-  bVar3 = false;
-  iVar2 = -6;
+  bVar2 = false;
+  gridXCoord = -6;
   do {
-    uVar1 = BG_CoverWall_GridPosToDataArrayIndex(iVar2,param_2,param_3);
+    uVar1 = BG_CoverWall_GridPosToDataArrayIndex(gridXCoord,gridYCoord,gridZCoord);
     if (0xdf < (int)uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_coverwall.cpp",0x115,
                          ASSERT_TYPE_ASSERT,"(dataIndex < 32 * 7)","%s");
     }
-    if ((param_1[(int)((ulonglong)(longlong)(int)uVar1 >> 5)] >> (uVar1 & 0x1f) & 1) != 0) {
-      if (bVar3 == false) {
-        *param_4 = iVar2;
+    if ((grid[(int)((ulonglong)(longlong)(int)uVar1 >> 5)] >> (uVar1 & 0x1f) & 1) != 0) {
+      if (bVar2 == false) {
+        *outMinBound = gridXCoord;
       }
-      *param_5 = iVar2;
-      bVar3 = true;
+      *outMaxBound = gridXCoord;
+      bVar2 = true;
     }
-    iVar2 = iVar2 + 1;
-  } while (iVar2 < 7);
-  return bVar3;
+    gridXCoord = gridXCoord + 1;
+  } while (gridXCoord < 7);
+  return bVar2;
 }
 
 
 // 1402AC440  BG_CoverWall_GetGridExtents  (bgame/bg_coverwall.cpp:312)
 
 void __cdecl
-BG_CoverWall_GetGridExtents
-          (uint *param_1,int *param_2,int *param_3,int *param_4,int *param_5,int *param_6,
-          int *param_7)
+BG_CoverWall_GetGridExtents(uint *grid,int *xMin,int *xMax,int *yMin,int *yMax,int *zMin,int *zMax)
 
 {
   uint uVar1;
   int iVar2;
+  int gridXCoord;
+  int gridYCoord;
+  int gridZCoord;
   int iVar3;
-  int iVar4;
-  int iVar5;
-  int iVar6;
   
-  iVar6 = 0;
-  *param_2 = 0;
-  *param_3 = 0;
-  *param_4 = 0;
-  *param_5 = 0;
-  iVar4 = 0;
-  *param_6 = 0;
-  *param_7 = 0;
+  iVar3 = 0;
+  *xMin = 0;
+  *xMax = 0;
+  *yMin = 0;
+  *yMax = 0;
+  gridYCoord = 0;
+  *zMin = 0;
+  *zMax = 0;
   do {
-    iVar5 = -4;
+    gridZCoord = -4;
     do {
-      iVar3 = -6;
+      gridXCoord = -6;
       do {
-        uVar1 = BG_CoverWall_GridPosToDataArrayIndex(iVar3,iVar4,iVar5);
+        uVar1 = BG_CoverWall_GridPosToDataArrayIndex(gridXCoord,gridYCoord,gridZCoord);
         if (0xdf < (int)uVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_coverwall.cpp",0x115,
                              ASSERT_TYPE_ASSERT,"(dataIndex < 32 * 7)","%s");
         }
-        if ((param_1[(int)((ulonglong)(longlong)(int)uVar1 >> 5)] >> (uVar1 & 0x1f) & 1) != 0) {
-          if (iVar6 == 0) {
-            *param_2 = iVar3;
-            *param_3 = iVar3;
-            *param_4 = iVar4;
-            *param_5 = iVar4;
-            *param_6 = iVar5;
-            *param_7 = iVar5;
+        if ((grid[(int)((ulonglong)(longlong)(int)uVar1 >> 5)] >> (uVar1 & 0x1f) & 1) != 0) {
+          if (iVar3 == 0) {
+            *xMin = gridXCoord;
+            *xMax = gridXCoord;
+            *yMin = gridYCoord;
+            *yMax = gridYCoord;
+            *zMin = gridZCoord;
+            *zMax = gridZCoord;
           }
-          iVar2 = *param_2;
-          if (iVar3 < *param_2) {
-            iVar2 = iVar3;
+          iVar2 = *xMin;
+          if (gridXCoord < *xMin) {
+            iVar2 = gridXCoord;
           }
-          *param_2 = iVar2;
-          iVar2 = *param_3;
-          if (*param_3 < iVar3) {
-            iVar2 = iVar3;
+          *xMin = iVar2;
+          iVar2 = *xMax;
+          if (*xMax < gridXCoord) {
+            iVar2 = gridXCoord;
           }
-          *param_3 = iVar2;
-          iVar2 = *param_4;
-          if (iVar4 < *param_4) {
-            iVar2 = iVar4;
+          *xMax = iVar2;
+          iVar2 = *yMin;
+          if (gridYCoord < *yMin) {
+            iVar2 = gridYCoord;
           }
-          *param_4 = iVar2;
-          iVar2 = *param_5;
-          if (*param_5 < iVar4) {
-            iVar2 = iVar4;
+          *yMin = iVar2;
+          iVar2 = *yMax;
+          if (*yMax < gridYCoord) {
+            iVar2 = gridYCoord;
           }
-          *param_5 = iVar2;
-          iVar2 = *param_6;
-          if (iVar5 < *param_6) {
-            iVar2 = iVar5;
+          *yMax = iVar2;
+          iVar2 = *zMin;
+          if (gridZCoord < *zMin) {
+            iVar2 = gridZCoord;
           }
-          *param_6 = iVar2;
-          iVar2 = *param_7;
-          if (*param_7 < iVar5) {
-            iVar2 = iVar5;
+          *zMin = iVar2;
+          iVar2 = *zMax;
+          if (*zMax < gridZCoord) {
+            iVar2 = gridZCoord;
           }
-          iVar6 = iVar6 + 1;
-          *param_7 = iVar2;
+          iVar3 = iVar3 + 1;
+          *zMax = iVar2;
         }
-        iVar3 = iVar3 + 1;
-      } while (iVar3 < 7);
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < 10);
-    iVar4 = iVar4 + 1;
-  } while (iVar4 < 1);
+        gridXCoord = gridXCoord + 1;
+      } while (gridXCoord < 7);
+      gridZCoord = gridZCoord + 1;
+    } while (gridZCoord < 10);
+    gridYCoord = gridYCoord + 1;
+  } while (gridYCoord < 1);
   return;
 }
 
 
 // 1402AC0B0  BG_CoverWall_GetColumnHeight  (bgame/bg_coverwall.cpp:358)
 
-bool __cdecl BG_CoverWall_GetColumnHeight(uint *param_1,int param_2,int param_3,int *param_4)
+bool __cdecl BG_CoverWall_GetColumnHeight(uint *grid,int gridXCoord,int gridYCoord,int *outHeight)
 
 {
   uint uVar1;
-  int iVar2;
+  int gridZCoord;
   
-  if (param_1 == (uint *)0x0) {
+  if (grid == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_coverwall.cpp",0x167,
                        ASSERT_TYPE_ASSERT,"(grid)","%s");
   }
-  iVar2 = 9;
+  gridZCoord = 9;
   while( true ) {
-    uVar1 = BG_CoverWall_GridPosToDataArrayIndex(param_2,param_3,iVar2);
+    uVar1 = BG_CoverWall_GridPosToDataArrayIndex(gridXCoord,gridYCoord,gridZCoord);
     if (0xdf < (int)uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_coverwall.cpp",0x115,
                          ASSERT_TYPE_ASSERT,"(dataIndex < 32 * 7)","%s");
     }
-    if ((param_1[(int)((ulonglong)(longlong)(int)uVar1 >> 5)] >> (uVar1 & 0x1f) & 1) != 0) break;
-    iVar2 = iVar2 + -1;
-    if (iVar2 < -4) {
+    if ((grid[(int)((ulonglong)(longlong)(int)uVar1 >> 5)] >> (uVar1 & 0x1f) & 1) != 0) break;
+    gridZCoord = gridZCoord + -1;
+    if (gridZCoord < -4) {
       return false;
     }
   }
-  *param_4 = iVar2;
+  *outHeight = gridZCoord;
   return true;
 }
 
 
 // 1402AC1F0  BG_CoverWall_GetColumnSize  (bgame/bg_coverwall.cpp:375)
 
-void __cdecl BG_CoverWall_GetColumnSize(uint *param_1,int param_2,int param_3,int *param_4)
+void __cdecl BG_CoverWall_GetColumnSize(uint *grid,int gridXCoord,int gridYCoord,int *outSize)
 
 {
   int iVar1;
   uint uVar2;
   int iVar3;
-  int iVar4;
+  int gridZCoord;
   
-  if (param_1 == (uint *)0x0) {
+  if (grid == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_coverwall.cpp",0x178,
                        ASSERT_TYPE_ASSERT,"(grid)","%s");
   }
   iVar3 = 0;
-  iVar4 = -4;
+  gridZCoord = -4;
   do {
-    uVar2 = BG_CoverWall_GridPosToDataArrayIndex(param_2,param_3,iVar4);
+    uVar2 = BG_CoverWall_GridPosToDataArrayIndex(gridXCoord,gridYCoord,gridZCoord);
     if (0xdf < (int)uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_coverwall.cpp",0x115,
                          ASSERT_TYPE_ASSERT,"(dataIndex < 32 * 7)","%s");
     }
     iVar1 = iVar3 + 1;
-    if ((param_1[(int)((ulonglong)(longlong)(int)uVar2 >> 5)] >> (uVar2 & 0x1f) & 1) == 0) {
+    if ((grid[(int)((ulonglong)(longlong)(int)uVar2 >> 5)] >> (uVar2 & 0x1f) & 1) == 0) {
       iVar1 = iVar3;
     }
     iVar3 = iVar1;
-    iVar4 = iVar4 + 1;
-  } while (iVar4 < 10);
-  *param_4 = iVar3;
+    gridZCoord = gridZCoord + 1;
+  } while (gridZCoord < 10);
+  *outSize = iVar3;
   return;
 }
 
 
 // 1402ABF70  BG_CoverWall_GetColumnFloor  (bgame/bg_coverwall.cpp:393)
 
-bool __cdecl BG_CoverWall_GetColumnFloor(uint *param_1,int param_2,int param_3,int *param_4)
+bool __cdecl BG_CoverWall_GetColumnFloor(uint *grid,int gridXCoord,int gridYCoord,int *outHeight)
 
 {
   uint uVar1;
-  int iVar2;
+  int gridZCoord;
   
-  if (param_1 == (uint *)0x0) {
+  if (grid == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_coverwall.cpp",0x18a,
                        ASSERT_TYPE_ASSERT,"(grid)","%s");
   }
-  iVar2 = -4;
+  gridZCoord = -4;
   while( true ) {
-    uVar1 = BG_CoverWall_GridPosToDataArrayIndex(param_2,param_3,iVar2);
+    uVar1 = BG_CoverWall_GridPosToDataArrayIndex(gridXCoord,gridYCoord,gridZCoord);
     if (0xdf < (int)uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_coverwall.cpp",0x115,
                          ASSERT_TYPE_ASSERT,"(dataIndex < 32 * 7)","%s");
     }
-    if ((param_1[(int)((ulonglong)(longlong)(int)uVar1 >> 5)] >> (uVar1 & 0x1f) & 1) != 0) break;
-    iVar2 = iVar2 + 1;
-    if (9 < iVar2) {
+    if ((grid[(int)((ulonglong)(longlong)(int)uVar1 >> 5)] >> (uVar1 & 0x1f) & 1) != 0) break;
+    gridZCoord = gridZCoord + 1;
+    if (9 < gridZCoord) {
       return false;
     }
   }
-  *param_4 = iVar2;
+  *outHeight = gridZCoord;
   return true;
 }
 
 
 // 1402AD350  BG_CoverWall_NumFilledGridPositions  (bgame/bg_coverwall.cpp:409)
 
-int __cdecl BG_CoverWall_NumFilledGridPositions(uint *param_1)
+int __cdecl BG_CoverWall_NumFilledGridPositions(uint *grid)
 
 {
   int iVar1;
   uint uVar2;
+  int gridZCoord;
   int iVar3;
-  int iVar4;
-  int iVar5;
+  int gridXCoord;
   
-  if (param_1 == (uint *)0x0) {
+  if (grid == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_coverwall.cpp",0x19a,
                        ASSERT_TYPE_ASSERT,"(grid)","%s");
   }
-  iVar4 = 0;
-  iVar3 = -4;
+  iVar3 = 0;
+  gridZCoord = -4;
   do {
-    iVar5 = -6;
+    gridXCoord = -6;
     do {
-      uVar2 = BG_CoverWall_GridPosToDataArrayIndex(iVar5,0,iVar3);
+      uVar2 = BG_CoverWall_GridPosToDataArrayIndex(gridXCoord,0,gridZCoord);
       if (0xdf < (int)uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_coverwall.cpp",0x115,
                            ASSERT_TYPE_ASSERT,"(dataIndex < 32 * 7)","%s");
       }
-      iVar1 = iVar4 + 1;
-      if ((param_1[(int)((ulonglong)(longlong)(int)uVar2 >> 5)] >> (uVar2 & 0x1f) & 1) == 0) {
-        iVar1 = iVar4;
+      iVar1 = iVar3 + 1;
+      if ((grid[(int)((ulonglong)(longlong)(int)uVar2 >> 5)] >> (uVar2 & 0x1f) & 1) == 0) {
+        iVar1 = iVar3;
       }
-      iVar4 = iVar1;
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < 7);
-    iVar3 = iVar3 + 1;
-  } while (iVar3 < 10);
-  return iVar4;
+      iVar3 = iVar1;
+      gridXCoord = gridXCoord + 1;
+    } while (gridXCoord < 7);
+    gridZCoord = gridZCoord + 1;
+  } while (gridZCoord < 10);
+  return iVar3;
 }
 
 
@@ -783,35 +783,37 @@ int __cdecl BG_CoverWall_NumFilledGridPositions(uint *param_1)
 /* WARNING: Removing unreachable block (ram,0x0001402ad1ca) */
 /* WARNING: Removing unreachable block (ram,0x0001402ad1ce) */
 
-bool __cdecl BG_CoverWall_IsAnyNeighborSet(uint *param_1,int param_2,int param_3,int param_4)
+bool __cdecl BG_CoverWall_IsAnyNeighborSet(uint *grid,int gridXCoord,int gridYCoord,int gridZCoord)
 
 {
   bool bVar1;
   
-  if (param_1 == (uint *)0x0) {
+  if (grid == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_coverwall.cpp",0x1aa,
                        ASSERT_TYPE_ASSERT,"(grid)","%s");
   }
-  if (0xc < param_2 + 6U) {
+  if (0xc < gridXCoord + 6U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_coverwall.cpp",0x1ab,
                        ASSERT_TYPE_ASSERT,"(gridXCoord >= -13 / 2 && gridXCoord <= ( 13 - 1 ) / 2)",
                        "%s");
   }
-  if (param_3 != 0) {
+  if (gridYCoord != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_coverwall.cpp",0x1ac,
                        ASSERT_TYPE_ASSERT,"(gridYCoord >= -1 / 2 && gridYCoord <= ( 1 - 1 ) / 2)",
                        "%s");
   }
-  if (param_4 + 4U < 0xe) {
-    if (((((-6 < param_2) &&
-          (bVar1 = BG_CoverWall_GetGridPos(param_1,param_2 + -1,0,param_4), bVar1)) ||
-         ((param_2 < 6 && (bVar1 = BG_CoverWall_GetGridPos(param_1,param_2 + 1,0,param_4), bVar1))))
-        || ((-4 < param_4 &&
-            (bVar1 = BG_CoverWall_GetGridPos(param_1,param_2,0,param_4 + -1), bVar1)))) ||
-       ((param_4 < 9 && (bVar1 = BG_CoverWall_GetGridPos(param_1,param_2,0,param_4 + 1), bVar1)))) {
+  if (gridZCoord + 4U < 0xe) {
+    if (((((-6 < gridXCoord) &&
+          (bVar1 = BG_CoverWall_GetGridPos(grid,gridXCoord + -1,0,gridZCoord), bVar1)) ||
+         ((gridXCoord < 6 &&
+          (bVar1 = BG_CoverWall_GetGridPos(grid,gridXCoord + 1,0,gridZCoord), bVar1)))) ||
+        ((-4 < gridZCoord &&
+         (bVar1 = BG_CoverWall_GetGridPos(grid,gridXCoord,0,gridZCoord + -1), bVar1)))) ||
+       ((gridZCoord < 9 &&
+        (bVar1 = BG_CoverWall_GetGridPos(grid,gridXCoord,0,gridZCoord + 1), bVar1)))) {
       bVar1 = true;
     }
     else {
@@ -830,15 +832,15 @@ bool __cdecl BG_CoverWall_IsAnyNeighborSet(uint *param_1,int param_2,int param_3
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-bool __cdecl BG_CoverWall_IsCoverWall(entityState_t *param_1)
+bool __cdecl BG_CoverWall_IsCoverWall(entityState_t *es)
 
 {
-  if (param_1 == (entityState_t *)0x0) {
+  if (es == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_coverwall.cpp",0x1d3,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  return param_1->eType == ET_COVERWALL;
+  return es->eType == ET_COVERWALL;
 }
 
 
@@ -1083,7 +1085,7 @@ float __cdecl BG_CoverWall_GetCollisionRadius(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl BG_Coverwall_WeaponDamageScalar(Weapon *param_1,bool param_2)
+float __cdecl BG_Coverwall_WeaponDamageScalar(Weapon *r_weapon,bool isAlternate)
 
 {
   undefined1 auStackY_148 [32];
@@ -1091,18 +1093,18 @@ float __cdecl BG_Coverwall_WeaponDamageScalar(Weapon *param_1,bool param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (bg_lastParsedWeaponIndex < param_1->weaponIdx) {
+  if (bg_lastParsedWeaponIndex < r_weapon->weaponIdx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b3,
                        ASSERT_TYPE_ASSERT,"( weaponIdx ) <= ( bg_lastParsedWeaponIndex )",
                        "weaponIdx not in [0, bg_lastParsedWeaponIndex]\n\t%u not in [0, %u]");
   }
-  if (bg_weaponDefs[param_1->weaponIdx] == (WeaponDef *)0x0) {
+  if (bg_weaponDefs[r_weapon->weaponIdx] == (WeaponDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x4b4,
                        ASSERT_TYPE_ASSERT,"(bg_weaponDefs[weaponIdx])","%s");
   }
-  BG_GetWeaponAttachments(param_1,param_2,local_108);
+  BG_GetWeaponAttachments(r_weapon,isAlternate,local_108);
   return 1.0;
 }
 

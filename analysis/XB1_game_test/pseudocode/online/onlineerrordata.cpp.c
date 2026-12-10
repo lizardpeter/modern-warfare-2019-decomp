@@ -45,7 +45,7 @@ void __cdecl OER_OutputAllErrorCodes(void)
 
 // 140DEE0E0  OER_OutputCurrentErrorCodes  (online/onlineerrordata.cpp:52)
 
-void __cdecl OER_OutputCurrentErrorCodes(ulong64 *param_1,OnlineErrorCategory_t param_2)
+void __cdecl OER_OutputCurrentErrorCodes(ulong64 *errorBits,OnlineErrorCategory_t categoryCount)
 
 {
   ulong64 *puVar1;
@@ -55,14 +55,14 @@ void __cdecl OER_OutputCurrentErrorCodes(ulong64 *param_1,OnlineErrorCategory_t 
   longlong lVar5;
   OnlineErrorCategory_t OVar6;
   
-  if (param_2 != CAT_DEFAULT) {
+  if (categoryCount != CAT_DEFAULT) {
     uVar4 = 0;
     OVar6 = CAT_DEFAULT;
     do {
       uVar3 = 1;
       lVar5 = 0x40;
       do {
-        if ((uVar3 & param_1[OVar6]) != 0) {
+        if ((uVar3 & errorBits[OVar6]) != 0) {
           uVar2 = 0;
           puVar1 = errorCodeLookup[OVar6];
           do {
@@ -77,7 +77,7 @@ void __cdecl OER_OutputCurrentErrorCodes(ulong64 *param_1,OnlineErrorCategory_t 
       } while (lVar5 != 0);
       uVar4 = uVar4 + 1;
       OVar6 = (OnlineErrorCategory_t)uVar4;
-    } while (OVar6 < param_2);
+    } while (OVar6 < categoryCount);
   }
   return;
 }
@@ -85,17 +85,17 @@ void __cdecl OER_OutputCurrentErrorCodes(ulong64 *param_1,OnlineErrorCategory_t 
 
 // 140DEDFC0  OER_ErrorCodeToString  (online/onlineerrordata.cpp:73)
 
-char * __cdecl OER_ErrorCodeToString(OnlineErrorCategory_t param_1,ulong64 param_2)
+char * __cdecl OER_ErrorCodeToString(OnlineErrorCategory_t category,ulong64 errorCode)
 
 {
   ulong64 *puVar1;
   uint uVar2;
   
   uVar2 = 0;
-  puVar1 = errorCodeLookup[param_1];
+  puVar1 = errorCodeLookup[category];
   do {
-    if (*puVar1 == param_2) {
-      return errorCodeLookupDesc[param_1][(int)uVar2];
+    if (*puVar1 == errorCode) {
+      return errorCodeLookupDesc[category][(int)uVar2];
     }
     uVar2 = uVar2 + 1;
     puVar1 = puVar1 + 1;

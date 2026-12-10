@@ -6,7 +6,8 @@
 
 bdReference<bdRemoteTask> __thiscall
 bdMessaging::getNotifications
-          (bdMessaging *this,bdNotification *param_1,uint param_2,uint param_3,bool param_4)
+          (bdMessaging *this,bdNotification *notifications,uint startIndex,uint numNotifications,
+          bool deleteOnRead)
 
 {
   longlong *plVar1;
@@ -23,7 +24,7 @@ bdMessaging::getNotifications
   
   local_28 = 0xfffffffffffffffe;
   pbVar5 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)notifications = 0;
   local_20 = bdMemory::allocate(0x58);
   if (local_20 != (bdTaskByteBuffer *)0x0) {
     pbVar5 = bdTaskByteBuffer::bdTaskByteBuffer(local_20,0x54,true);
@@ -35,19 +36,19 @@ bdMessaging::getNotifications
   }
   local_30.m_ptr = pbVar5;
   bdRemoteTaskManager::initTaskBuffer(&local_30,'\x06','\x05');
-  bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_30.m_ptr,param_3);
+  bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_30.m_ptr,numNotifications);
   if (bVar3) {
-    bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_30.m_ptr,_param_4);
+    bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_30.m_ptr,_deleteOnRead);
     if (bVar3) {
       bVar3 = bdByteBuffer::writeBool((bdByteBuffer *)local_30.m_ptr,in_stack_00000030);
       if (bVar3) {
         bVar4 = bdRemoteTaskManager::startTask
-                          (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_30)
-        ;
+                          (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)notifications,
+                           &local_30);
         if (bVar4 == BD_NO_ERROR) {
           bdRemoteTask::setTaskResult
-                    (*(bdRemoteTask **)param_1,
-                     (bdTaskResult *)CONCAT44(in_register_00000084,param_2),_param_4);
+                    (*(bdRemoteTask **)notifications,
+                     (bdTaskResult *)CONCAT44(in_register_00000084,startIndex),_deleteOnRead);
         }
         else {
           bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
@@ -72,7 +73,7 @@ LAB_14365e21a:
       (**(code **)(local_30.m_ptr)->_padding_)(local_30.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)notifications;
 }
 
 
@@ -84,31 +85,31 @@ bdArray<GeneralChannelRequest>::~bdArray<GeneralChannelRequest>
 
 {
   longlong lVar1;
-  GeneralChannelRequest *pGVar2;
+  GeneralChannelRequest *p;
+  longlong lVar2;
   longlong lVar3;
-  longlong lVar4;
   undefined8 in_R9;
-  ulonglong uVar5;
-  undefined8 uVar6;
+  ulonglong uVar4;
+  undefined8 uVar5;
   
-  uVar6 = 0xfffffffffffffffe;
-  pGVar2 = this->m_data;
+  uVar5 = 0xfffffffffffffffe;
+  p = this->m_data;
   if (this->m_size != 0) {
-    lVar4 = 0;
     lVar3 = 0;
-    uVar5 = (ulonglong)this->m_size;
+    lVar2 = 0;
+    uVar4 = (ulonglong)this->m_size;
     do {
-      lVar1 = (longlong)*(int *)(*(longlong *)(pGVar2->m_category + lVar4 + -8) + 4);
-      (*(code *)**(undefined8 **)(pGVar2->m_category + lVar1 + lVar4 + -8))
-                (pGVar2->m_category + lVar1 + lVar3 + -8,0,
-                 *(undefined8 **)(pGVar2->m_category + lVar1 + lVar4 + -8),in_R9,uVar6);
+      lVar1 = (longlong)*(int *)(*(longlong *)(p->m_category + lVar3 + -8) + 4);
+      (*(code *)**(undefined8 **)(p->m_category + lVar1 + lVar3 + -8))
+                (p->m_category + lVar1 + lVar2 + -8,0,
+                 *(undefined8 **)(p->m_category + lVar1 + lVar3 + -8),in_R9,uVar5);
+      lVar2 = lVar2 + 0x40;
       lVar3 = lVar3 + 0x40;
-      lVar4 = lVar4 + 0x40;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
-    pGVar2 = this->m_data;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
+    p = this->m_data;
   }
-  bdMemory::deallocate(pGVar2);
+  bdMemory::deallocate(p);
   this->m_data = (GeneralChannelRequest *)0x0;
   this->m_capacity = 0;
   this->m_size = 0;
@@ -121,7 +122,7 @@ bdArray<GeneralChannelRequest>::~bdArray<GeneralChannelRequest>
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMessaging::deleteNotifications(bdMessaging *this,ulong64 *param_1,uint param_2)
+bdMessaging::deleteNotifications(bdMessaging *this,ulong64 *notificationIDs,uint numNotifications)
 
 {
   longlong *plVar1;
@@ -137,11 +138,11 @@ bdMessaging::deleteNotifications(bdMessaging *this,ulong64 *param_1,uint param_2
   undefined8 local_28;
   bdTaskByteBuffer *local_20;
   
-  puVar6 = (ulong64 *)CONCAT44(in_register_00000084,param_2);
+  puVar6 = (ulong64 *)CONCAT44(in_register_00000084,numNotifications);
   local_28 = 0xfffffffffffffffe;
   uVar7 = (ulonglong)in_R9D;
   pbVar5 = (bdTaskByteBuffer *)0x0;
-  *param_1 = 0;
+  *notificationIDs = 0;
   local_20 = bdMemory::allocate(0x58);
   if (local_20 != (bdTaskByteBuffer *)0x0) {
     pbVar5 = bdTaskByteBuffer::bdTaskByteBuffer(local_20,in_R9D * 9 + 0x48,true);
@@ -174,7 +175,8 @@ bdMessaging::deleteNotifications(bdMessaging *this,ulong64 *param_1,uint param_2
     }
   }
   bVar4 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_30);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)notificationIDs,
+                     &local_30);
   if (bVar4 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
@@ -191,7 +193,7 @@ LAB_14365d5c5:
       (**(code **)(local_30.m_ptr)->_padding_)(local_30.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)notificationIDs;
 }
 
 
@@ -200,7 +202,7 @@ LAB_14365d5c5:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMessaging::createChatChannel(bdMessaging *this,bdChannelInfo *param_1)
+bdMessaging::createChatChannel(bdMessaging *this,bdChannelInfo *channelInfo)
 
 {
   longlong *plVar1;
@@ -213,8 +215,8 @@ bdMessaging::createChatChannel(bdMessaging *this,bdChannelInfo *param_1)
   bdChannelInfo *local_res10;
   
   pbVar4 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)channelInfo = 0;
+  local_res10 = channelInfo;
   this_00 = bdMemory::allocate(0x58);
   if (this_00 != (bdTaskByteBuffer *)0x0) {
     pbVar4 = bdTaskByteBuffer::bdTaskByteBuffer(this_00,0x48,true);
@@ -227,9 +229,10 @@ bdMessaging::createChatChannel(bdMessaging *this,bdChannelInfo *param_1)
   local_res8.m_ptr = pbVar4;
   bdRemoteTaskManager::initTaskBuffer(&local_res8,'\v','\r');
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_res8);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)channelInfo,&local_res8)
+  ;
   if (bVar3 == BD_NO_ERROR) {
-    bdRemoteTask::setTaskResult(*(bdRemoteTask **)param_1,in_R8,1);
+    bdRemoteTask::setTaskResult(*(bdRemoteTask **)channelInfo,in_R8,1);
   }
   else {
     bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
@@ -246,7 +249,7 @@ bdMessaging::createChatChannel(bdMessaging *this,bdChannelInfo *param_1)
       (**(code **)(local_res8.m_ptr)->_padding_)(local_res8.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)channelInfo;
 }
 
 
@@ -255,7 +258,7 @@ bdMessaging::createChatChannel(bdMessaging *this,bdChannelInfo *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMessaging::createChatChannelWithID(bdMessaging *this,bdChannelInfo *param_1,ulong64 param_2)
+bdMessaging::createChatChannelWithID(bdMessaging *this,bdChannelInfo *channelInfo,ulong64 channelID)
 
 {
   longlong *plVar1;
@@ -270,7 +273,7 @@ bdMessaging::createChatChannelWithID(bdMessaging *this,bdChannelInfo *param_1,ul
   
   local_28 = 0xfffffffffffffffe;
   pbVar5 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)channelInfo = 0;
   local_20 = bdMemory::allocate(0x58);
   if (local_20 != (bdTaskByteBuffer *)0x0) {
     pbVar5 = bdTaskByteBuffer::bdTaskByteBuffer(local_20,0x48,true);
@@ -285,9 +288,10 @@ bdMessaging::createChatChannelWithID(bdMessaging *this,bdChannelInfo *param_1,ul
   bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_30.m_ptr,in_R9);
   if (bVar3) {
     bVar4 = bdRemoteTaskManager::startTask
-                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_30);
+                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)channelInfo,&local_30)
+    ;
     if (bVar4 == BD_NO_ERROR) {
-      bdRemoteTask::setTaskResult(*(bdRemoteTask **)param_1,(bdTaskResult *)param_2,1);
+      bdRemoteTask::setTaskResult(*(bdRemoteTask **)channelInfo,(bdTaskResult *)channelID,1);
     }
     else {
       bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
@@ -311,7 +315,7 @@ bdMessaging::createChatChannelWithID(bdMessaging *this,bdChannelInfo *param_1,ul
       (**(code **)(local_30.m_ptr)->_padding_)(local_30.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)channelInfo;
 }
 
 
@@ -323,8 +327,8 @@ bdMessaging::createChatChannelWithID(bdMessaging *this,bdChannelInfo *param_1,ul
 
 bdReference<bdRemoteTask> __thiscall
 bdMessaging::createOrSubscribeToChannel
-          (bdMessaging *this,bdChannelCreateChannelResponse *param_1,char *param_2,ulong64 param_3,
-          ulong64 param_4)
+          (bdMessaging *this,bdChannelCreateChannelResponse *response,char *category,
+          ulong64 channelID,ulong64 password)
 
 {
   longlong *plVar1;
@@ -342,17 +346,17 @@ bdMessaging::createOrSubscribeToChannel
   local_28 = __security_cookie ^ (ulonglong)auStackY_b8;
   local_78.m_ptr = (bdStructBufferTask *)0x0;
   GeneralChannelRequest::GeneralChannelRequest
-            ((GeneralChannelRequest *)local_68,(char *)param_3,param_4,in_stack_00000030);
+            ((GeneralChannelRequest *)local_68,(char *)channelID,password,in_stack_00000030);
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,&local_78,0xc6,'\x06',
-                     (bdStructBufferSerializable *)local_68,(bdStructBufferSerializable *)param_2,
+                     (bdStructBufferSerializable *)local_68,(bdStructBufferSerializable *)category,
                      (bdLobbyService *)0x0);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
                  ,"bdMessaging::createOrSubscribeToChannel",0xa1,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_78.m_ptr;
+  *(bdStructBufferTask **)response = local_78.m_ptr;
   if (local_78.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_78.m_ptr)->_padding_ = (int)(local_78.m_ptr)->_padding_ + 1;
@@ -371,7 +375,7 @@ bdMessaging::createOrSubscribeToChannel
       (**(code **)(local_78.m_ptr)->_padding_)(local_78.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)response;
 }
 
 
@@ -383,8 +387,8 @@ bdMessaging::createOrSubscribeToChannel
 
 bdReference<bdRemoteTask> __thiscall
 bdMessaging::getChannelMembers
-          (bdMessaging *this,bdChannelGetMembersResponse *param_1,char *param_2,ulong64 param_3,
-          uint param_4)
+          (bdMessaging *this,bdChannelGetMembersResponse *response,char *category,ulong64 channelID,
+          uint maxNumResult)
 
 {
   longlong *plVar1;
@@ -403,18 +407,18 @@ bdMessaging::getChannelMembers
   local_28 = __security_cookie ^ (ulonglong)auStackY_b8;
   local_78.m_ptr = (bdStructBufferTask *)0x0;
   bdChannelGetChannelMembersRequest::bdChannelGetChannelMembersRequest
-            ((bdChannelGetChannelMembersRequest *)local_68,(char *)param_3,
-             CONCAT44(in_stack_0000002c,param_4),in_stack_00000030);
+            ((bdChannelGetChannelMembersRequest *)local_68,(char *)channelID,
+             CONCAT44(in_stack_0000002c,maxNumResult),in_stack_00000030);
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,&local_78,0xc6,'\x05',
-                     (bdStructBufferSerializable *)local_68,(bdStructBufferSerializable *)param_2,
+                     (bdStructBufferSerializable *)local_68,(bdStructBufferSerializable *)category,
                      (bdLobbyService *)0x0);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
                  ,"bdMessaging::getChannelMembers",0xb3,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_78.m_ptr;
+  *(bdStructBufferTask **)response = local_78.m_ptr;
   if (local_78.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_78.m_ptr)->_padding_ = (int)(local_78.m_ptr)->_padding_ + 1;
@@ -433,7 +437,7 @@ bdMessaging::getChannelMembers
       (**(code **)(local_78.m_ptr)->_padding_)(local_78.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)response;
 }
 
 
@@ -443,8 +447,8 @@ bdMessaging::getChannelMembers
 
 bdReference<bdRemoteTask> __thiscall
 bdMessaging::getChannelsInfo
-          (bdMessaging *this,bdChannelGetChannelInfosResponse *param_1,uint param_2,char **param_3,
-          ulong64 *param_4)
+          (bdMessaging *this,bdChannelGetChannelInfosResponse *response,uint numChannelIDs,
+          char **categories,ulong64 *channelIDs)
 
 {
   longlong *plVar1;
@@ -460,7 +464,7 @@ bdMessaging::getChannelsInfo
   bdArray<GeneralChannelRequest> local_50;
   bdReferencable local_40;
   
-  uVar3 = (ulonglong)param_3 & 0xffffffff;
+  uVar3 = (ulonglong)categories & 0xffffffff;
   local_res10.m_ptr = (bdStructBufferTask *)0x0;
   local_60 = &bdChannelGetChannelInfosRequest::_vbtable_;
   local_40._padding_ = (longlong)&bdReferencable::_vftable_;
@@ -474,27 +478,27 @@ bdMessaging::getChannelsInfo
   local_50.m_capacity = 0;
   local_50.m_size = 0;
   local_58._0_4_ = 0;
-  if ((int)param_3 != 0) {
-    lVar4 = in_stack_00000030 - (longlong)param_4;
+  if ((int)categories != 0) {
+    lVar4 = in_stack_00000030 - (longlong)channelIDs;
     do {
       bdChannelGetChannelInfosRequest::addChannel
-                ((bdChannelGetChannelInfosRequest *)local_68,(char *)*param_4,
-                 *(ulong64 *)(lVar4 + (longlong)param_4));
-      param_4 = param_4 + 1;
+                ((bdChannelGetChannelInfosRequest *)local_68,(char *)*channelIDs,
+                 *(ulong64 *)(lVar4 + (longlong)channelIDs));
+      channelIDs = channelIDs + 1;
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
   bVar2 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,&local_res10,0xc6,'\a',
                      (bdStructBufferSerializable *)local_68,
-                     (bdStructBufferSerializable *)CONCAT44(in_register_00000084,param_2),
+                     (bdStructBufferSerializable *)CONCAT44(in_register_00000084,numChannelIDs),
                      (bdLobbyService *)0x0);
   if (bVar2 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
                  ,"bdMessaging::getChannelsInfo",0xcb,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_res10.m_ptr;
+  *(bdStructBufferTask **)response = local_res10.m_ptr;
   if (local_res10.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_res10.m_ptr)->_padding_ = (int)(local_res10.m_ptr)->_padding_ + 1;
@@ -513,7 +517,7 @@ bdMessaging::getChannelsInfo
       (**(code **)(local_res10.m_ptr)->_padding_)(local_res10.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)response;
 }
 
 
@@ -522,7 +526,7 @@ bdMessaging::getChannelsInfo
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMessaging::subscribeToChannel(bdMessaging *this,ulong64 param_1)
+bdMessaging::subscribeToChannel(bdMessaging *this,ulong64 channelID)
 
 {
   longlong *plVar1;
@@ -535,7 +539,7 @@ bdMessaging::subscribeToChannel(bdMessaging *this,ulong64 param_1)
   bdReference<bdTaskByteBuffer> local_res20;
   
   pbVar5 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)channelID = 0;
   this_00 = bdMemory::allocate(0x58);
   if (this_00 != (bdTaskByteBuffer *)0x0) {
     pbVar5 = bdTaskByteBuffer::bdTaskByteBuffer(this_00,0x5a,true);
@@ -552,8 +556,8 @@ bdMessaging::subscribeToChannel(bdMessaging *this,ulong64 param_1)
     bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_res20.m_ptr,0);
     if (bVar3) {
       bVar4 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_res20
-                        );
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)channelID,
+                         &local_res20);
       if (bVar4 != BD_NO_ERROR) {
         bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
@@ -576,7 +580,7 @@ LAB_143660678:
       (**(code **)(local_res20.m_ptr)->_padding_)(local_res20.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)channelID;
 }
 
 
@@ -585,7 +589,7 @@ LAB_143660678:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMessaging::subscribeToChannel(bdMessaging *this,ulong64 param_1,ulong64 param_2)
+bdMessaging::subscribeToChannel(bdMessaging *this,ulong64 channelID,ulong64 password)
 
 {
   longlong *plVar1;
@@ -600,7 +604,7 @@ bdMessaging::subscribeToChannel(bdMessaging *this,ulong64 param_1,ulong64 param_
   
   local_28 = 0xfffffffffffffffe;
   pbVar5 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)channelID = 0;
   local_20 = bdMemory::allocate(0x58);
   if (local_20 != (bdTaskByteBuffer *)0x0) {
     pbVar5 = bdTaskByteBuffer::bdTaskByteBuffer(local_20,0x5a,true);
@@ -612,12 +616,13 @@ bdMessaging::subscribeToChannel(bdMessaging *this,ulong64 param_1,ulong64 param_
   }
   local_30.m_ptr = pbVar5;
   bdRemoteTaskManager::initTaskBuffer(&local_30,'\v','\v');
-  bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_30.m_ptr,param_2);
+  bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_30.m_ptr,password);
   if (bVar3) {
     bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_30.m_ptr,in_R9);
     if (bVar3) {
       bVar4 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_30);
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)channelID,&local_30)
+      ;
       if (bVar4 != BD_NO_ERROR) {
         bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
@@ -640,7 +645,7 @@ LAB_143660481:
       (**(code **)(local_30.m_ptr)->_padding_)(local_30.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)channelID;
 }
 
 
@@ -651,7 +656,7 @@ LAB_143660481:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMessaging::subscribeToChannel(bdMessaging *this,char *param_1,ulong64 param_2,ulong64 param_3)
+bdMessaging::subscribeToChannel(bdMessaging *this,char *category,ulong64 channelID,ulong64 password)
 
 {
   longlong *plVar1;
@@ -669,7 +674,7 @@ bdMessaging::subscribeToChannel(bdMessaging *this,char *param_1,ulong64 param_2,
   local_28 = __security_cookie ^ (ulonglong)auStackY_b8;
   local_78.m_ptr = (bdStructBufferTask *)0x0;
   GeneralChannelRequest::GeneralChannelRequest
-            ((GeneralChannelRequest *)local_68,(char *)param_2,param_3,in_stack_00000028);
+            ((GeneralChannelRequest *)local_68,(char *)channelID,password,in_stack_00000028);
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,&local_78,0xc6,'\x01',
                      (bdStructBufferSerializable *)local_68,(bdStructBufferSerializable *)0x0,
@@ -679,7 +684,7 @@ bdMessaging::subscribeToChannel(bdMessaging *this,char *param_1,ulong64 param_2,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
                  ,"bdMessaging::subscribeToChannel",0x11d,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_78.m_ptr;
+  *(bdStructBufferTask **)category = local_78.m_ptr;
   if (local_78.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_78.m_ptr)->_padding_ = (int)(local_78.m_ptr)->_padding_ + 1;
@@ -698,7 +703,7 @@ bdMessaging::subscribeToChannel(bdMessaging *this,char *param_1,ulong64 param_2,
       (**(code **)(local_78.m_ptr)->_padding_)(local_78.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)category;
 }
 
 
@@ -707,7 +712,7 @@ bdMessaging::subscribeToChannel(bdMessaging *this,char *param_1,ulong64 param_2,
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMessaging::unsubscribeFromChannel(bdMessaging *this,ulong64 param_1)
+bdMessaging::unsubscribeFromChannel(bdMessaging *this,ulong64 channelID)
 
 {
   longlong *plVar1;
@@ -720,7 +725,7 @@ bdMessaging::unsubscribeFromChannel(bdMessaging *this,ulong64 param_1)
   bdReference<bdTaskByteBuffer> local_res20;
   
   pbVar5 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)channelID = 0;
   this_00 = bdMemory::allocate(0x58);
   if (this_00 != (bdTaskByteBuffer *)0x0) {
     pbVar5 = bdTaskByteBuffer::bdTaskByteBuffer(this_00,0x51,true);
@@ -735,7 +740,8 @@ bdMessaging::unsubscribeFromChannel(bdMessaging *this,ulong64 param_1)
   bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_res20.m_ptr,in_R8);
   if (bVar3) {
     bVar4 = bdRemoteTaskManager::startTask
-                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_res20);
+                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)channelID,&local_res20
+                      );
     if (bVar4 != BD_NO_ERROR) {
       bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
@@ -758,7 +764,7 @@ bdMessaging::unsubscribeFromChannel(bdMessaging *this,ulong64 param_1)
       (**(code **)(local_res20.m_ptr)->_padding_)(local_res20.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)channelID;
 }
 
 
@@ -769,7 +775,7 @@ bdMessaging::unsubscribeFromChannel(bdMessaging *this,ulong64 param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMessaging::unsubscribeFromChannel(bdMessaging *this,char *param_1,ulong64 param_2)
+bdMessaging::unsubscribeFromChannel(bdMessaging *this,char *category,ulong64 channelID)
 
 {
   longlong *plVar1;
@@ -787,7 +793,7 @@ bdMessaging::unsubscribeFromChannel(bdMessaging *this,char *param_1,ulong64 para
   local_28 = __security_cookie ^ (ulonglong)auStackY_b8;
   local_78.m_ptr = (bdStructBufferTask *)0x0;
   GeneralChannelRequest::GeneralChannelRequest
-            ((GeneralChannelRequest *)local_68,(char *)param_2,in_R9,0);
+            ((GeneralChannelRequest *)local_68,(char *)channelID,in_R9,0);
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,&local_78,0xc6,'\x02',
                      (bdStructBufferSerializable *)local_68,(bdStructBufferSerializable *)0x0,
@@ -797,7 +803,7 @@ bdMessaging::unsubscribeFromChannel(bdMessaging *this,char *param_1,ulong64 para
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
                  ,"bdMessaging::unsubscribeFromChannel",0x147,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_78.m_ptr;
+  *(bdStructBufferTask **)category = local_78.m_ptr;
   if (local_78.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_78.m_ptr)->_padding_ = (int)(local_78.m_ptr)->_padding_ + 1;
@@ -816,7 +822,7 @@ bdMessaging::unsubscribeFromChannel(bdMessaging *this,char *param_1,ulong64 para
       (**(code **)(local_78.m_ptr)->_padding_)(local_78.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)category;
 }
 
 
@@ -827,7 +833,7 @@ bdMessaging::unsubscribeFromChannel(bdMessaging *this,char *param_1,ulong64 para
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMessaging::unsubscribeFromCategory(bdMessaging *this,char *param_1)
+bdMessaging::unsubscribeFromCategory(bdMessaging *this,char *category)
 
 {
   longlong *plVar1;
@@ -855,7 +861,7 @@ bdMessaging::unsubscribeFromCategory(bdMessaging *this,char *param_1)
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
                  ,"bdMessaging::unsubscribeFromCategory",0x157,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_58.m_ptr;
+  *(bdStructBufferTask **)category = local_58.m_ptr;
   if (local_58.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_58.m_ptr)->_padding_ = (int)(local_58.m_ptr)->_padding_ + 1;
@@ -874,7 +880,7 @@ bdMessaging::unsubscribeFromCategory(bdMessaging *this,char *param_1)
       (**(code **)(local_58.m_ptr)->_padding_)(local_58.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)category;
 }
 
 
@@ -883,7 +889,7 @@ bdMessaging::unsubscribeFromCategory(bdMessaging *this,char *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMessaging::getChannelList(bdMessaging *this,bdChannelInfo *param_1,uint param_2)
+bdMessaging::getChannelList(bdMessaging *this,bdChannelInfo *channelInfos,uint maxNumChannels)
 
 {
   longlong *plVar1;
@@ -899,7 +905,7 @@ bdMessaging::getChannelList(bdMessaging *this,bdChannelInfo *param_1,uint param_
   
   local_28 = 0xfffffffffffffffe;
   pbVar5 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)channelInfos = 0;
   local_20 = bdMemory::allocate(0x58);
   if (local_20 != (bdTaskByteBuffer *)0x0) {
     pbVar5 = bdTaskByteBuffer::bdTaskByteBuffer(local_20,0x4d,true);
@@ -914,11 +920,12 @@ bdMessaging::getChannelList(bdMessaging *this,bdChannelInfo *param_1,uint param_
   bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_30.m_ptr,in_R9D);
   if (bVar3) {
     bVar4 = bdRemoteTaskManager::startTask
-                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_30);
+                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)channelInfos,&local_30
+                      );
     if (bVar4 == BD_NO_ERROR) {
       bdRemoteTask::setTaskResult
-                (*(bdRemoteTask **)param_1,(bdTaskResult *)CONCAT44(in_register_00000084,param_2),
-                 in_R9D);
+                (*(bdRemoteTask **)channelInfos,
+                 (bdTaskResult *)CONCAT44(in_register_00000084,maxNumChannels),in_R9D);
     }
     else {
       bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
@@ -941,7 +948,7 @@ bdMessaging::getChannelList(bdMessaging *this,bdChannelInfo *param_1,uint param_
       (**(code **)(local_30.m_ptr)->_padding_)(local_30.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)channelInfos;
 }
 
 
@@ -950,60 +957,61 @@ bdMessaging::getChannelList(bdMessaging *this,bdChannelInfo *param_1,uint param_
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMessaging::getChannelsInfo(bdMessaging *this,uint param_1,ulong64 *param_2,bdChannelInfo *param_3)
+bdMessaging::getChannelsInfo
+          (bdMessaging *this,uint numChannelIDs,ulong64 *channelIDs,bdChannelInfo *channelInfos)
 
 {
   longlong *plVar1;
-  uint uVar2;
-  longlong lVar3;
-  bool bVar4;
-  bdLobbyErrorCode bVar5;
-  bdTaskByteBuffer *pbVar6;
+  uint u;
+  longlong lVar2;
+  bool bVar3;
+  bdLobbyErrorCode bVar4;
+  bdTaskByteBuffer *pbVar5;
   undefined4 in_register_00000014;
-  bdRemoteTask *pbVar7;
-  ulonglong uVar8;
+  bdRemoteTask *newTask;
+  ulonglong uVar6;
   bdTaskResult *in_stack_00000028;
   bdReference<bdTaskByteBuffer> local_30;
   undefined8 local_28;
   bdTaskByteBuffer *local_20;
   
-  pbVar7 = (bdRemoteTask *)CONCAT44(in_register_00000014,param_1);
+  newTask = (bdRemoteTask *)CONCAT44(in_register_00000014,numChannelIDs);
   local_28 = 0xfffffffffffffffe;
-  uVar8 = (ulonglong)param_2 & 0xffffffff;
-  pbVar6 = (bdTaskByteBuffer *)0x0;
-  pbVar7->_padding_ = 0;
-  uVar2 = (uint)param_2;
+  uVar6 = (ulonglong)channelIDs & 0xffffffff;
+  pbVar5 = (bdTaskByteBuffer *)0x0;
+  newTask->_padding_ = 0;
+  u = (uint)channelIDs;
   local_20 = bdMemory::allocate(0x58);
   if (local_20 != (bdTaskByteBuffer *)0x0) {
-    pbVar6 = bdTaskByteBuffer::bdTaskByteBuffer(local_20,uVar2 * 9 + 0x48,true);
+    pbVar5 = bdTaskByteBuffer::bdTaskByteBuffer(local_20,u * 9 + 0x48,true);
   }
-  if (pbVar6 != (bdTaskByteBuffer *)0x0) {
+  if (pbVar5 != (bdTaskByteBuffer *)0x0) {
     LOCK();
-    *(int *)&pbVar6->_padding_ = (int)pbVar6->_padding_ + 1;
+    *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
     UNLOCK();
   }
-  local_30.m_ptr = pbVar6;
+  local_30.m_ptr = pbVar5;
   bdRemoteTaskManager::initTaskBuffer(&local_30,'\v','\b');
-  bVar4 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_30.m_ptr,uVar2);
-  if (uVar2 != 0) {
+  bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_30.m_ptr,u);
+  if (u != 0) {
     do {
-      if ((bVar4 == false) ||
-         (bVar4 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_30.m_ptr,*(ulong64 *)param_3),
-         !bVar4)) {
-        bVar4 = false;
+      if ((bVar3 == false) ||
+         (bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_30.m_ptr,*(ulong64 *)channelInfos)
+         , !bVar3)) {
+        bVar3 = false;
       }
       else {
-        bVar4 = true;
+        bVar3 = true;
       }
-      param_3 = (bdChannelInfo *)&param_3->field_0x8;
-      uVar8 = uVar8 - 1;
-    } while (uVar8 != 0);
+      channelInfos = (bdChannelInfo *)&channelInfos->field_0x8;
+      uVar6 = uVar6 - 1;
+    } while (uVar6 != 0);
   }
-  if (bVar4 == true) {
-    bVar5 = bdRemoteTaskManager::startTask
-                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)pbVar7,&local_30);
-    if (bVar5 == BD_NO_ERROR) {
-      bdRemoteTask::setTaskResult((bdRemoteTask *)pbVar7->_padding_,in_stack_00000028,uVar2);
+  if (bVar3 == true) {
+    bVar4 = bdRemoteTaskManager::startTask
+                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)newTask,&local_30);
+    if (bVar4 == BD_NO_ERROR) {
+      bdRemoteTask::setTaskResult((bdRemoteTask *)newTask->_padding_,in_stack_00000028,u);
     }
     else {
       bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
@@ -1019,14 +1027,14 @@ bdMessaging::getChannelsInfo(bdMessaging *this,uint param_1,ulong64 *param_2,bdC
   if (local_30.m_ptr != (bdTaskByteBuffer *)0x0) {
     LOCK();
     plVar1 = &(local_30.m_ptr)->_padding_;
-    lVar3 = *plVar1;
+    lVar2 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if (((int)lVar3 == 1) && (local_30.m_ptr != (bdTaskByteBuffer *)0x0)) {
+    if (((int)lVar2 == 1) && (local_30.m_ptr != (bdTaskByteBuffer *)0x0)) {
       (**(code **)(local_30.m_ptr)->_padding_)(local_30.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)pbVar7;
+  return (bdReference<bdRemoteTask>)newTask;
 }
 
 
@@ -1035,7 +1043,7 @@ bdMessaging::getChannelsInfo(bdMessaging *this,uint param_1,ulong64 *param_2,bdC
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMessaging::promoteToChannelAdmin(bdMessaging *this,ulong64 param_1,ulong64 param_2)
+bdMessaging::promoteToChannelAdmin(bdMessaging *this,ulong64 channelID,ulong64 userToPromote)
 
 {
   longlong *plVar1;
@@ -1050,7 +1058,7 @@ bdMessaging::promoteToChannelAdmin(bdMessaging *this,ulong64 param_1,ulong64 par
   
   local_28 = 0xfffffffffffffffe;
   pbVar5 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)channelID = 0;
   local_20 = bdMemory::allocate(0x58);
   if (local_20 != (bdTaskByteBuffer *)0x0) {
     pbVar5 = bdTaskByteBuffer::bdTaskByteBuffer(local_20,0x51,true);
@@ -1062,12 +1070,13 @@ bdMessaging::promoteToChannelAdmin(bdMessaging *this,ulong64 param_1,ulong64 par
   }
   local_30.m_ptr = pbVar5;
   bdRemoteTaskManager::initTaskBuffer(&local_30,'\v','\t');
-  bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_30.m_ptr,param_2);
+  bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_30.m_ptr,userToPromote);
   if (bVar3) {
     bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_30.m_ptr,in_R9);
     if (bVar3) {
       bVar4 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_30);
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)channelID,&local_30)
+      ;
       if (bVar4 != BD_NO_ERROR) {
         bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
@@ -1090,7 +1099,7 @@ LAB_14365f18f:
       (**(code **)(local_30.m_ptr)->_padding_)(local_30.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)channelID;
 }
 
 
@@ -1101,7 +1110,8 @@ LAB_14365f18f:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMessaging::promoteToChannelAdmin(bdMessaging *this,char *param_1,ulong64 param_2,ulong64 param_3)
+bdMessaging::promoteToChannelAdmin
+          (bdMessaging *this,char *category,ulong64 channelID,ulong64 userToPromote)
 
 {
   longlong *plVar1;
@@ -1119,7 +1129,8 @@ bdMessaging::promoteToChannelAdmin(bdMessaging *this,char *param_1,ulong64 param
   local_28 = __security_cookie ^ (ulonglong)auStackY_b8;
   local_78.m_ptr = (bdStructBufferTask *)0x0;
   bdChannelPromoteUserRequest::bdChannelPromoteUserRequest
-            ((bdChannelPromoteUserRequest *)local_68,(char *)param_2,param_3,in_stack_00000028);
+            ((bdChannelPromoteUserRequest *)local_68,(char *)channelID,userToPromote,
+             in_stack_00000028);
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,&local_78,0xc6,'\b',
                      (bdStructBufferSerializable *)local_68,(bdStructBufferSerializable *)0x0,
@@ -1129,7 +1140,7 @@ bdMessaging::promoteToChannelAdmin(bdMessaging *this,char *param_1,ulong64 param
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
                  ,"bdMessaging::promoteToChannelAdmin",0x1ca,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_78.m_ptr;
+  *(bdStructBufferTask **)category = local_78.m_ptr;
   if (local_78.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_78.m_ptr)->_padding_ = (int)(local_78.m_ptr)->_padding_ + 1;
@@ -1148,7 +1159,7 @@ bdMessaging::promoteToChannelAdmin(bdMessaging *this,char *param_1,ulong64 param
       (**(code **)(local_78.m_ptr)->_padding_)(local_78.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)category;
 }
 
 
@@ -1158,7 +1169,7 @@ bdMessaging::promoteToChannelAdmin(bdMessaging *this,char *param_1,ulong64 param
 
 bdReference<bdRemoteTask> __thiscall
 bdMessaging::kickFromChannel
-          (bdMessaging *this,ulong64 param_1,ulong64 param_2,uint param_3,bool param_4)
+          (bdMessaging *this,ulong64 channelID,ulong64 userID,uint kickReason,bool alsoBan)
 
 {
   longlong *plVar1;
@@ -1175,7 +1186,7 @@ bdMessaging::kickFromChannel
   
   local_28 = 0xfffffffffffffffe;
   pbVar5 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)channelID = 0;
   local_20 = bdMemory::allocate(0x58);
   if (local_20 != (bdTaskByteBuffer *)0x0) {
     pbVar5 = bdTaskByteBuffer::bdTaskByteBuffer(local_20,0x5f,true);
@@ -1187,17 +1198,17 @@ bdMessaging::kickFromChannel
   }
   local_30.m_ptr = pbVar5;
   bdRemoteTaskManager::initTaskBuffer(&local_30,'\v','\n');
-  bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_30.m_ptr,param_2);
+  bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_30.m_ptr,userID);
   if (bVar3) {
     bVar3 = bdByteBuffer::writeUInt64
-                      ((bdByteBuffer *)local_30.m_ptr,CONCAT44(in_register_0000008c,param_3));
+                      ((bdByteBuffer *)local_30.m_ptr,CONCAT44(in_register_0000008c,kickReason));
     if (bVar3) {
-      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_30.m_ptr,_param_4);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_30.m_ptr,_alsoBan);
       if (bVar3) {
         bVar3 = bdByteBuffer::writeBool((bdByteBuffer *)local_30.m_ptr,in_stack_00000030);
         if (bVar3) {
           bVar4 = bdRemoteTaskManager::startTask
-                            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+                            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)channelID,
                              &local_30);
           if (bVar4 != BD_NO_ERROR) {
             bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
@@ -1223,7 +1234,7 @@ LAB_14365e612:
       (**(code **)(local_30.m_ptr)->_padding_)(local_30.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)channelID;
 }
 
 
@@ -1235,8 +1246,8 @@ LAB_14365e612:
 
 bdReference<bdRemoteTask> __thiscall
 bdMessaging::kickFromChannel
-          (bdMessaging *this,char *param_1,ulong64 param_2,ulong64 param_3,uint param_4,bool param_5
-          )
+          (bdMessaging *this,char *category,ulong64 channelID,ulong64 userID,uint kickReason,
+          bool alsoBan)
 
 {
   longlong *plVar1;
@@ -1256,8 +1267,8 @@ bdMessaging::kickFromChannel
   local_28 = __security_cookie ^ (ulonglong)auStackY_c8;
   local_88.m_ptr = (bdStructBufferTask *)0x0;
   bdChannelKickUserRequest::bdChannelKickUserRequest
-            ((bdChannelKickUserRequest *)local_78,(char *)param_2,param_3,
-             CONCAT44(in_stack_0000002c,param_4),_param_5,in_stack_00000038);
+            ((bdChannelKickUserRequest *)local_78,(char *)channelID,userID,
+             CONCAT44(in_stack_0000002c,kickReason),_alsoBan,in_stack_00000038);
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,&local_88,0xc6,'\t',
                      (bdStructBufferSerializable *)local_78,(bdStructBufferSerializable *)0x0,
@@ -1267,7 +1278,7 @@ bdMessaging::kickFromChannel
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
                  ,"bdMessaging::kickFromChannel",0x1fd,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_88.m_ptr;
+  *(bdStructBufferTask **)category = local_88.m_ptr;
   if (local_88.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_88.m_ptr)->_padding_ = (int)(local_88.m_ptr)->_padding_ + 1;
@@ -1286,7 +1297,7 @@ bdMessaging::kickFromChannel
       (**(code **)(local_88.m_ptr)->_padding_)(local_88.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)category;
 }
 
 
@@ -1295,7 +1306,7 @@ bdMessaging::kickFromChannel
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMessaging::setChannelPassword(bdMessaging *this,ulong64 param_1,ulong64 param_2)
+bdMessaging::setChannelPassword(bdMessaging *this,ulong64 channelID,ulong64 newPassword)
 
 {
   longlong *plVar1;
@@ -1310,7 +1321,7 @@ bdMessaging::setChannelPassword(bdMessaging *this,ulong64 param_1,ulong64 param_
   
   local_28 = 0xfffffffffffffffe;
   pbVar5 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)channelID = 0;
   local_20 = bdMemory::allocate(0x58);
   if (local_20 != (bdTaskByteBuffer *)0x0) {
     pbVar5 = bdTaskByteBuffer::bdTaskByteBuffer(local_20,0x5a,true);
@@ -1322,12 +1333,13 @@ bdMessaging::setChannelPassword(bdMessaging *this,ulong64 param_1,ulong64 param_
   }
   local_30.m_ptr = pbVar5;
   bdRemoteTaskManager::initTaskBuffer(&local_30,'\v','\f');
-  bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_30.m_ptr,param_2);
+  bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_30.m_ptr,newPassword);
   if (bVar3) {
     bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_30.m_ptr,in_R9);
     if (bVar3) {
       bVar4 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_30);
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)channelID,&local_30)
+      ;
       if (bVar4 != BD_NO_ERROR) {
         bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
@@ -1350,7 +1362,7 @@ LAB_1436600df:
       (**(code **)(local_30.m_ptr)->_padding_)(local_30.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)channelID;
 }
 
 
@@ -1361,7 +1373,8 @@ LAB_1436600df:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMessaging::setChannelPassword(bdMessaging *this,char *param_1,ulong64 param_2,ulong64 param_3)
+bdMessaging::setChannelPassword
+          (bdMessaging *this,char *category,ulong64 channelID,ulong64 newPassword)
 
 {
   longlong *plVar1;
@@ -1379,7 +1392,7 @@ bdMessaging::setChannelPassword(bdMessaging *this,char *param_1,ulong64 param_2,
   local_28 = __security_cookie ^ (ulonglong)auStackY_b8;
   local_78.m_ptr = (bdStructBufferTask *)0x0;
   bdChannelSetChannelPasswordRequest::bdChannelSetChannelPasswordRequest
-            ((bdChannelSetChannelPasswordRequest *)local_68,(char *)param_2,param_3,
+            ((bdChannelSetChannelPasswordRequest *)local_68,(char *)channelID,newPassword,
              in_stack_00000028);
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,&local_78,0xc6,'\n',
@@ -1390,7 +1403,7 @@ bdMessaging::setChannelPassword(bdMessaging *this,char *param_1,ulong64 param_2,
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
                  ,"bdMessaging::setChannelPassword",0x229,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_78.m_ptr;
+  *(bdStructBufferTask **)category = local_78.m_ptr;
   if (local_78.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_78.m_ptr)->_padding_ = (int)(local_78.m_ptr)->_padding_ + 1;
@@ -1409,7 +1422,7 @@ bdMessaging::setChannelPassword(bdMessaging *this,char *param_1,ulong64 param_2,
       (**(code **)(local_78.m_ptr)->_padding_)(local_78.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)category;
 }
 
 
@@ -1418,7 +1431,7 @@ bdMessaging::setChannelPassword(bdMessaging *this,char *param_1,ulong64 param_2,
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMessaging::clearChannelPassword(bdMessaging *this,ulong64 param_1)
+bdMessaging::clearChannelPassword(bdMessaging *this,ulong64 channelID)
 
 {
   longlong *plVar1;
@@ -1431,7 +1444,7 @@ bdMessaging::clearChannelPassword(bdMessaging *this,ulong64 param_1)
   bdReference<bdTaskByteBuffer> local_res20;
   
   pbVar5 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)channelID = 0;
   this_00 = bdMemory::allocate(0x58);
   if (this_00 != (bdTaskByteBuffer *)0x0) {
     pbVar5 = bdTaskByteBuffer::bdTaskByteBuffer(this_00,0x5a,true);
@@ -1448,8 +1461,8 @@ bdMessaging::clearChannelPassword(bdMessaging *this,ulong64 param_1)
     bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_res20.m_ptr,0);
     if (bVar3) {
       bVar4 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_res20
-                        );
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)channelID,
+                         &local_res20);
       if (bVar4 != BD_NO_ERROR) {
         bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
@@ -1472,7 +1485,7 @@ LAB_14365ce96:
       (**(code **)(local_res20.m_ptr)->_padding_)(local_res20.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)channelID;
 }
 
 
@@ -1483,7 +1496,7 @@ LAB_14365ce96:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMessaging::clearChannelPassword(bdMessaging *this,char *param_1,ulong64 param_2)
+bdMessaging::clearChannelPassword(bdMessaging *this,char *category,ulong64 channelID)
 
 {
   longlong *plVar1;
@@ -1501,7 +1514,7 @@ bdMessaging::clearChannelPassword(bdMessaging *this,char *param_1,ulong64 param_
   local_28 = __security_cookie ^ (ulonglong)auStackY_b8;
   local_78.m_ptr = (bdStructBufferTask *)0x0;
   bdChannelSetChannelPasswordRequest::bdChannelSetChannelPasswordRequest
-            ((bdChannelSetChannelPasswordRequest *)local_68,(char *)param_2,in_R9,0);
+            ((bdChannelSetChannelPasswordRequest *)local_68,(char *)channelID,in_R9,0);
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,&local_78,0xc6,'\n',
                      (bdStructBufferSerializable *)local_68,(bdStructBufferSerializable *)0x0,
@@ -1511,7 +1524,7 @@ bdMessaging::clearChannelPassword(bdMessaging *this,char *param_1,ulong64 param_
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
                  ,"bdMessaging::setChannelPassword",0x229,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_78.m_ptr;
+  *(bdStructBufferTask **)category = local_78.m_ptr;
   if (local_78.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_78.m_ptr)->_padding_ = (int)(local_78.m_ptr)->_padding_ + 1;
@@ -1530,7 +1543,7 @@ bdMessaging::clearChannelPassword(bdMessaging *this,char *param_1,ulong64 param_
       (**(code **)(local_78.m_ptr)->_padding_)(local_78.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)category;
 }
 
 
@@ -1540,7 +1553,7 @@ bdMessaging::clearChannelPassword(bdMessaging *this,char *param_1,ulong64 param_
 
 bdReference<bdRemoteTask> __thiscall
 bdMessaging::sendToChannel
-          (bdMessaging *this,ulong64 param_1,void *param_2,uint param_3,uint param_4)
+          (bdMessaging *this,ulong64 channelID,void *message,uint messageSize,uint messageType)
 
 {
   longlong *plVar1;
@@ -1556,10 +1569,10 @@ bdMessaging::sendToChannel
   
   local_38 = 0xfffffffffffffffe;
   pbVar5 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)channelID = 0;
   local_30 = bdMemory::allocate(0x58);
   if (local_30 != (bdTaskByteBuffer *)0x0) {
-    pbVar5 = bdTaskByteBuffer::bdTaskByteBuffer(local_30,param_4 + 0x5c,true);
+    pbVar5 = bdTaskByteBuffer::bdTaskByteBuffer(local_30,messageType + 0x5c,true);
   }
   if (pbVar5 != (bdTaskByteBuffer *)0x0) {
     LOCK();
@@ -1568,17 +1581,17 @@ bdMessaging::sendToChannel
   }
   local_40.m_ptr = pbVar5;
   bdRemoteTaskManager::initTaskBuffer(&local_40,'\v','\x04');
-  bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_40.m_ptr,(ulong64)param_2);
+  bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_40.m_ptr,(ulong64)message);
   if (bVar3) {
     bVar3 = bdByteBuffer::writeBlob
-                      ((bdByteBuffer *)local_40.m_ptr,(void *)CONCAT44(in_register_0000008c,param_3)
-                       ,param_4);
+                      ((bdByteBuffer *)local_40.m_ptr,
+                       (void *)CONCAT44(in_register_0000008c,messageSize),messageType);
     if (bVar3) {
       bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_40.m_ptr,in_stack_00000030);
       if (bVar3) {
         bVar4 = bdRemoteTaskManager::startTask
-                          (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_40)
-        ;
+                          (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)channelID,
+                           &local_40);
         if (bVar4 != BD_NO_ERROR) {
           bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
@@ -1602,7 +1615,7 @@ LAB_14365fd36:
       (**(code **)(local_40.m_ptr)->_padding_)(local_40.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)channelID;
 }
 
 
@@ -1612,8 +1625,8 @@ LAB_14365fd36:
 
 bdReference<bdRemoteTask> __thiscall
 bdMessaging::whisperToChannelMember
-          (bdMessaging *this,ulong64 param_1,ulong64 param_2,void *param_3,uint param_4,uint param_5
-          )
+          (bdMessaging *this,ulong64 channelID,ulong64 userID,void *message,uint messageSize,
+          uint messageType)
 
 {
   longlong *plVar1;
@@ -1629,10 +1642,10 @@ bdMessaging::whisperToChannelMember
   
   local_38 = 0xfffffffffffffffe;
   pbVar5 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)channelID = 0;
   local_30 = bdMemory::allocate(0x58);
   if (local_30 != (bdTaskByteBuffer *)0x0) {
-    pbVar5 = bdTaskByteBuffer::bdTaskByteBuffer(local_30,param_5 + 0x65,true);
+    pbVar5 = bdTaskByteBuffer::bdTaskByteBuffer(local_30,messageType + 0x65,true);
   }
   if (pbVar5 != (bdTaskByteBuffer *)0x0) {
     LOCK();
@@ -1641,18 +1654,18 @@ bdMessaging::whisperToChannelMember
   }
   local_40.m_ptr = pbVar5;
   bdRemoteTaskManager::initTaskBuffer(&local_40,'\v','\x05');
-  bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_40.m_ptr,param_2);
+  bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_40.m_ptr,userID);
   if (bVar3) {
-    bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_40.m_ptr,(ulong64)param_3);
+    bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_40.m_ptr,(ulong64)message);
     if (bVar3) {
       bVar3 = bdByteBuffer::writeBlob
-                        ((bdByteBuffer *)local_40.m_ptr,(void *)CONCAT44(in_stack_0000002c,param_4),
-                         param_5);
+                        ((bdByteBuffer *)local_40.m_ptr,
+                         (void *)CONCAT44(in_stack_0000002c,messageSize),messageType);
       if (bVar3) {
         bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_40.m_ptr,in_stack_00000038);
         if (bVar3) {
           bVar4 = bdRemoteTaskManager::startTask
-                            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,
+                            (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)channelID,
                              &local_40);
           if (bVar4 != BD_NO_ERROR) {
             bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
@@ -1679,7 +1692,7 @@ LAB_143661351:
       (**(code **)(local_40.m_ptr)->_padding_)(local_40.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)channelID;
 }
 
 
@@ -1691,7 +1704,8 @@ LAB_143661351:
 
 bdReference<bdRemoteTask> __thiscall
 bdMessaging::sendToChannel
-          (bdMessaging *this,char *param_1,ulong64 param_2,void *param_3,uint param_4,uint param_5)
+          (bdMessaging *this,char *category,ulong64 channelID,void *message,uint messageSize,
+          uint messageType)
 
 {
   longlong *plVar1;
@@ -1709,8 +1723,8 @@ bdMessaging::sendToChannel
   local_28 = __security_cookie ^ (ulonglong)auStackY_c8;
   local_88.m_ptr = (bdStructBufferTask *)0x0;
   bdChannelSendMessageRequest::bdChannelSendMessageRequest
-            ((bdChannelSendMessageRequest *)local_78,(char *)param_2,(ulong64)param_3,
-             (void *)CONCAT44(in_stack_0000002c,param_4),param_5,in_stack_00000038);
+            ((bdChannelSendMessageRequest *)local_78,(char *)channelID,(ulong64)message,
+             (void *)CONCAT44(in_stack_0000002c,messageSize),messageType,in_stack_00000038);
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,&local_88,0xc6,'\x03',
                      (bdStructBufferSerializable *)local_78,(bdStructBufferSerializable *)0x0,
@@ -1720,7 +1734,7 @@ bdMessaging::sendToChannel
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
                  ,"bdMessaging::sendToChannel",0x28b,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_88.m_ptr;
+  *(bdStructBufferTask **)category = local_88.m_ptr;
   if (local_88.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_88.m_ptr)->_padding_ = (int)(local_88.m_ptr)->_padding_ + 1;
@@ -1739,7 +1753,7 @@ bdMessaging::sendToChannel
       (**(code **)(local_88.m_ptr)->_padding_)(local_88.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)category;
 }
 
 
@@ -1751,8 +1765,8 @@ bdMessaging::sendToChannel
 
 bdReference<bdRemoteTask> __thiscall
 bdMessaging::whisperToChannelMember
-          (bdMessaging *this,char *param_1,ulong64 param_2,ulong64 param_3,void *param_4,
-          uint param_5,uint param_6)
+          (bdMessaging *this,char *category,ulong64 channelID,ulong64 userID,void *message,
+          uint messageSize,uint messageType)
 
 {
   longlong *plVar1;
@@ -1770,8 +1784,8 @@ bdMessaging::whisperToChannelMember
   local_38 = __security_cookie ^ (ulonglong)auStackY_d8;
   local_98.m_ptr = (bdStructBufferTask *)0x0;
   bdChannelWisperMessageRequest::bdChannelWisperMessageRequest
-            ((bdChannelWisperMessageRequest *)local_88,(char *)param_2,param_3,(ulong64)param_4,
-             (void *)CONCAT44(in_stack_00000034,param_5),param_6,in_stack_00000040);
+            ((bdChannelWisperMessageRequest *)local_88,(char *)channelID,userID,(ulong64)message,
+             (void *)CONCAT44(in_stack_00000034,messageSize),messageType,in_stack_00000040);
   bVar3 = bdRemoteTaskManager::startStructTask
                     (this->m_remoteTaskManager,&local_98,0xc6,'\x04',
                      (bdStructBufferSerializable *)local_88,(bdStructBufferSerializable *)0x0,
@@ -1781,7 +1795,7 @@ bdMessaging::whisperToChannelMember
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
                  ,"bdMessaging::whisperToChannelMember",0x29f,"Failed to start task: Error %i");
   }
-  *(bdStructBufferTask **)param_1 = local_98.m_ptr;
+  *(bdStructBufferTask **)category = local_98.m_ptr;
   if (local_98.m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
     *(int *)&(local_98.m_ptr)->_padding_ = (int)(local_98.m_ptr)->_padding_ + 1;
@@ -1800,7 +1814,7 @@ bdMessaging::whisperToChannelMember
       (**(code **)(local_98.m_ptr)->_padding_)(local_98.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)category;
 }
 
 
@@ -1810,7 +1824,7 @@ bdMessaging::whisperToChannelMember
 
 bdReference<bdRemoteTask> __thiscall
 bdMessaging::getChannelMembers
-          (bdMessaging *this,ulong64 param_1,bdChannelMember *param_2,uint param_3)
+          (bdMessaging *this,ulong64 channelID,bdChannelMember *channelMembers,uint maxNumMembers)
 
 {
   longlong *plVar1;
@@ -1826,7 +1840,7 @@ bdMessaging::getChannelMembers
   
   local_28 = 0xfffffffffffffffe;
   pbVar5 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)channelID = 0;
   local_20 = bdMemory::allocate(0x58);
   if (local_20 != (bdTaskByteBuffer *)0x0) {
     pbVar5 = bdTaskByteBuffer::bdTaskByteBuffer(local_20,0x56,true);
@@ -1838,16 +1852,17 @@ bdMessaging::getChannelMembers
   }
   local_30.m_ptr = pbVar5;
   bdRemoteTaskManager::initTaskBuffer(&local_30,'\v','\x0f');
-  bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_30.m_ptr,(ulong64)param_2);
+  bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_30.m_ptr,(ulong64)channelMembers);
   if (bVar3) {
     bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_30.m_ptr,in_stack_00000028);
     if (bVar3) {
       bVar4 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_30);
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)channelID,&local_30)
+      ;
       if (bVar4 == BD_NO_ERROR) {
         bdRemoteTask::setTaskResult
-                  (*(bdRemoteTask **)param_1,(bdTaskResult *)CONCAT44(in_register_0000008c,param_3),
-                   in_stack_00000028);
+                  (*(bdRemoteTask **)channelID,
+                   (bdTaskResult *)CONCAT44(in_register_0000008c,maxNumMembers),in_stack_00000028);
       }
       else {
         bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
@@ -1871,7 +1886,7 @@ LAB_14365db75:
       (**(code **)(local_30.m_ptr)->_padding_)(local_30.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)channelID;
 }
 
 
@@ -1880,7 +1895,8 @@ LAB_14365db75:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMessaging::sendGlobalInstantMessage(bdMessaging *this,ulong64 param_1,void *param_2,uint param_3)
+bdMessaging::sendGlobalInstantMessage
+          (bdMessaging *this,ulong64 recipientUID,void *message,uint msgSize)
 
 {
   longlong *plVar1;
@@ -1888,7 +1904,7 @@ bdMessaging::sendGlobalInstantMessage(bdMessaging *this,ulong64 param_1,void *pa
   bool bVar3;
   bdLobbyErrorCode bVar4;
   bdTaskByteBuffer *pbVar5;
-  uint uVar6;
+  uint length;
   undefined4 in_register_0000008c;
   uint in_stack_00000028;
   bdReference<bdTaskByteBuffer> local_40;
@@ -1897,12 +1913,12 @@ bdMessaging::sendGlobalInstantMessage(bdMessaging *this,ulong64 param_1,void *pa
   
   local_38 = 0xfffffffffffffffe;
   pbVar5 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
-  uVar6 = 0x1000;
+  *(undefined8 *)recipientUID = 0;
+  length = 0x1000;
   if (in_stack_00000028 < 0x1000) {
-    uVar6 = in_stack_00000028;
+    length = in_stack_00000028;
   }
-  if (uVar6 < in_stack_00000028) {
+  if (length < in_stack_00000028) {
     bdLogMessage(BD_LOG_ERROR,"err/","messaging",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
                  ,"bdMessaging::sendGlobalInstantMessage",0x2d2,
@@ -1910,7 +1926,7 @@ bdMessaging::sendGlobalInstantMessage(bdMessaging *this,ulong64 param_1,void *pa
   }
   local_30 = bdMemory::allocate(0x58);
   if (local_30 != (bdTaskByteBuffer *)0x0) {
-    pbVar5 = bdTaskByteBuffer::bdTaskByteBuffer(local_30,uVar6 + 0x57,true);
+    pbVar5 = bdTaskByteBuffer::bdTaskByteBuffer(local_30,length + 0x57,true);
   }
   if (pbVar5 != (bdTaskByteBuffer *)0x0) {
     LOCK();
@@ -1919,14 +1935,15 @@ bdMessaging::sendGlobalInstantMessage(bdMessaging *this,ulong64 param_1,void *pa
   }
   local_40.m_ptr = pbVar5;
   bdRemoteTaskManager::initTaskBuffer(&local_40,'\x06','\x0e');
-  bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_40.m_ptr,(ulong64)param_2);
+  bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_40.m_ptr,(ulong64)message);
   if (bVar3) {
     bVar3 = bdByteBuffer::writeBlob
-                      ((bdByteBuffer *)local_40.m_ptr,(void *)CONCAT44(in_register_0000008c,param_3)
-                       ,uVar6);
+                      ((bdByteBuffer *)local_40.m_ptr,(void *)CONCAT44(in_register_0000008c,msgSize)
+                       ,length);
     if (bVar3) {
       bVar4 = bdRemoteTaskManager::startTask
-                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_40);
+                        (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)recipientUID,
+                         &local_40);
       if (bVar4 != BD_NO_ERROR) {
         bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
@@ -1951,7 +1968,7 @@ LAB_14365f69d:
       (**(code **)(local_40.m_ptr)->_padding_)(local_40.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)recipientUID;
 }
 
 
@@ -1961,7 +1978,7 @@ LAB_14365f69d:
 
 bdReference<bdRemoteTask> __thiscall
 bdMessaging::sendGlobalInstantMessages
-          (bdMessaging *this,ulong64 *param_1,uint param_2,void *param_3,uint param_4)
+          (bdMessaging *this,ulong64 *recipientUIDs,uint numRecipients,void *message,uint msgSize)
 
 {
   longlong *plVar1;
@@ -1980,10 +1997,10 @@ bdMessaging::sendGlobalInstantMessages
   undefined8 local_38;
   bdTaskByteBuffer *local_30;
   
-  puVar8 = (ulong64 *)CONCAT44(in_register_00000084,param_2);
+  puVar8 = (ulong64 *)CONCAT44(in_register_00000084,numRecipients);
   local_38 = 0xfffffffffffffffe;
   pbVar7 = (bdTaskByteBuffer *)0x0;
-  *param_1 = 0;
+  *recipientUIDs = 0;
   uVar6 = 0x1000;
   if (in_stack_00000030 < 0x1000) {
     uVar6 = in_stack_00000030;
@@ -1994,7 +2011,7 @@ bdMessaging::sendGlobalInstantMessages
                  ,"bdMessaging::sendGlobalInstantMessages",0x2f5,
                  "Exceeded maximum global instant message size, data will be truncated.");
   }
-  uVar2 = (uint)param_3;
+  uVar2 = (uint)message;
   local_30 = bdMemory::allocate(0x58);
   local_40.m_ptr = pbVar7;
   if (local_30 != (bdTaskByteBuffer *)0x0) {
@@ -2007,7 +2024,7 @@ bdMessaging::sendGlobalInstantMessages
   }
   bdRemoteTaskManager::initTaskBuffer(&local_40,'\x06','\x12');
   bVar4 = bdByteBuffer::writeBlob
-                    ((bdByteBuffer *)local_40.m_ptr,(void *)CONCAT44(in_stack_0000002c,param_4),
+                    ((bdByteBuffer *)local_40.m_ptr,(void *)CONCAT44(in_stack_0000002c,msgSize),
                      uVar6);
   if (uVar2 != 0) {
     do {
@@ -2022,7 +2039,8 @@ bdMessaging::sendGlobalInstantMessages
   }
   if (bVar4 == true) {
     bVar5 = bdRemoteTaskManager::startTask
-                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_40);
+                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)recipientUIDs,
+                       &local_40);
     if (bVar5 != BD_NO_ERROR) {
       bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
@@ -2046,7 +2064,7 @@ bdMessaging::sendGlobalInstantMessages
       (**(code **)(local_40.m_ptr)->_padding_)(local_40.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)recipientUIDs;
 }
 
 
@@ -2056,8 +2074,9 @@ bdMessaging::sendGlobalInstantMessages
 
 bdReference<bdRemoteTask> __thiscall
 bdMessaging::manageMsgGroupsSubscriptions
-          (bdMessaging *this,bdMessagingGroup *param_1,uint param_2,bdMessagingGroup *param_3,
-          uint param_4,bdMsgGroupSubscriptionFailure *param_5,uint param_6)
+          (bdMessaging *this,bdMessagingGroup *unsubscribeGroups,uint numUnsubscribeGroups,
+          bdMessagingGroup *subscribeGroups,uint numSubscribeGroups,
+          bdMsgGroupSubscriptionFailure *subscribeFailures,uint maxSubscribeFailures)
 
 {
   longlong *plVar1;
@@ -2071,7 +2090,7 @@ bdMessaging::manageMsgGroupsSubscriptions
   ulonglong uVar8;
   undefined8 *puVar9;
   undefined4 in_register_00000084;
-  uint uVar10;
+  uint u;
   undefined4 in_stack_0000002c;
   undefined4 in_stack_0000003c;
   uint in_stack_00000040;
@@ -2080,9 +2099,9 @@ bdMessaging::manageMsgGroupsSubscriptions
   bdTaskByteBuffer *local_40;
   
   local_48 = 0xfffffffffffffffe;
-  uVar8 = (ulonglong)param_3 & 0xffffffff;
+  uVar8 = (ulonglong)subscribeGroups & 0xffffffff;
   this_00 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)unsubscribeGroups = 0;
   local_40 = bdMemory::allocate(0x58);
   if (local_40 != (bdTaskByteBuffer *)0x0) {
     this_00 = bdTaskByteBuffer::bdTaskByteBuffer(local_40,0,true);
@@ -2092,11 +2111,11 @@ bdMessaging::manageMsgGroupsSubscriptions
     *(int *)&this_00->_padding_ = (int)this_00->_padding_ + 1;
     UNLOCK();
   }
-  uVar10 = (uint)param_3;
+  u = (uint)subscribeGroups;
   local_50.m_ptr = this_00;
-  bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)this_00,uVar10);
-  if (uVar10 != 0) {
-    puVar5 = (undefined8 *)(CONCAT44(in_register_00000084,param_2) + 0x10);
+  bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)this_00,u);
+  if (u != 0) {
+    puVar5 = (undefined8 *)(CONCAT44(in_register_00000084,numUnsubscribeGroups) + 0x10);
     uVar6 = uVar8;
     puVar9 = puVar5;
     do {
@@ -2106,9 +2125,9 @@ bdMessaging::manageMsgGroupsSubscriptions
       uVar6 = uVar6 - 1;
     } while (uVar6 != 0);
   }
-  uVar6 = (ulonglong)param_5 & 0xffffffff;
+  uVar6 = (ulonglong)subscribeFailures & 0xffffffff;
   if (bVar3) {
-    bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_50.m_ptr,(uint)param_5);
+    bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_50.m_ptr,(uint)subscribeFailures);
     if (!bVar3) goto LAB_14365e939;
     bVar3 = true;
   }
@@ -2116,8 +2135,8 @@ bdMessaging::manageMsgGroupsSubscriptions
 LAB_14365e939:
     bVar3 = false;
   }
-  if ((uint)param_5 != 0) {
-    puVar5 = (undefined8 *)(CONCAT44(in_stack_0000002c,param_4) + 0x10);
+  if ((uint)subscribeFailures != 0) {
+    puVar5 = (undefined8 *)(CONCAT44(in_stack_0000002c,numSubscribeGroups) + 0x10);
     uVar7 = uVar6;
     puVar9 = puVar5;
     do {
@@ -2132,9 +2151,9 @@ LAB_14365e939:
     if (bVar3) {
       (**(code **)((local_50.m_ptr)->_padding_ + 8))();
       bdRemoteTaskManager::initTaskBuffer(&local_50,'f','\x01');
-      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_50.m_ptr,uVar10);
-      if (uVar10 != 0) {
-        puVar5 = (undefined8 *)(CONCAT44(in_register_00000084,param_2) + 0x10);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_50.m_ptr,u);
+      if (u != 0) {
+        puVar5 = (undefined8 *)(CONCAT44(in_register_00000084,numUnsubscribeGroups) + 0x10);
         puVar9 = puVar5;
         do {
           (**(code **)*puVar5)(puVar9,local_50.m_ptr);
@@ -2144,7 +2163,7 @@ LAB_14365e939:
         } while (uVar8 != 0);
       }
       if (bVar3) {
-        bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_50.m_ptr,(uint)param_5);
+        bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_50.m_ptr,(uint)subscribeFailures);
         if (!bVar3) goto LAB_14365ea07;
         bVar3 = true;
       }
@@ -2152,8 +2171,8 @@ LAB_14365e939:
 LAB_14365ea07:
         bVar3 = false;
       }
-      if ((uint)param_5 != 0) {
-        puVar5 = (undefined8 *)(CONCAT44(in_stack_0000002c,param_4) + 0x10);
+      if ((uint)subscribeFailures != 0) {
+        puVar5 = (undefined8 *)(CONCAT44(in_stack_0000002c,numSubscribeGroups) + 0x10);
         puVar9 = puVar5;
         do {
           (**(code **)*puVar5)(puVar9,local_50.m_ptr);
@@ -2164,11 +2183,12 @@ LAB_14365ea07:
       }
       if (bVar3) {
         bVar4 = bdRemoteTaskManager::startTask
-                          (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_50)
-        ;
+                          (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)unsubscribeGroups,
+                           &local_50);
         if (bVar4 == BD_NO_ERROR) {
           bdRemoteTask::setTaskResult
-                    (*(bdRemoteTask **)param_1,(bdTaskResult *)CONCAT44(in_stack_0000003c,param_6),
+                    (*(bdRemoteTask **)unsubscribeGroups,
+                     (bdTaskResult *)CONCAT44(in_stack_0000003c,maxSubscribeFailures),
                      in_stack_00000040);
         }
         else {
@@ -2196,7 +2216,7 @@ LAB_14365eaf3:
       (**(code **)(local_50.m_ptr)->_padding_)(local_50.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)unsubscribeGroups;
 }
 
 
@@ -2205,7 +2225,7 @@ LAB_14365eaf3:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMessaging::unsubscribeMsgGroupsByCategory(bdMessaging *this,uchar *param_1,uint param_2)
+bdMessaging::unsubscribeMsgGroupsByCategory(bdMessaging *this,uchar *categories,uint numCategories)
 
 {
   longlong *plVar1;
@@ -2221,18 +2241,18 @@ bdMessaging::unsubscribeMsgGroupsByCategory(bdMessaging *this,uchar *param_1,uin
   undefined8 local_28;
   bdTaskByteBuffer *local_20;
   
-  puVar6 = (uchar *)CONCAT44(in_register_00000084,param_2);
+  puVar6 = (uchar *)CONCAT44(in_register_00000084,numCategories);
   local_28 = 0xfffffffffffffffe;
   uVar7 = (ulonglong)in_R9D;
   pbVar5 = (bdTaskByteBuffer *)0x0;
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
+  categories[0] = '\0';
+  categories[1] = '\0';
+  categories[2] = '\0';
+  categories[3] = '\0';
+  categories[4] = '\0';
+  categories[5] = '\0';
+  categories[6] = '\0';
+  categories[7] = '\0';
   local_20 = bdMemory::allocate(0x58);
   if (local_20 != (bdTaskByteBuffer *)0x0) {
     pbVar5 = bdTaskByteBuffer::bdTaskByteBuffer(local_20,in_R9D * 2 + 0x4d,true);
@@ -2266,7 +2286,7 @@ bdMessaging::unsubscribeMsgGroupsByCategory(bdMessaging *this,uchar *param_1,uin
   }
   else {
     bVar4 = bdRemoteTaskManager::startTask
-                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_30);
+                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)categories,&local_30);
     if (bVar4 != BD_NO_ERROR) {
       bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
@@ -2284,7 +2304,7 @@ bdMessaging::unsubscribeMsgGroupsByCategory(bdMessaging *this,uchar *param_1,uin
       (**(code **)(local_30.m_ptr)->_padding_)(local_30.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)categories;
 }
 
 
@@ -2342,7 +2362,8 @@ bdReference<bdRemoteTask> __thiscall bdMessaging::unsubscribeAllMsgGroups(bdMess
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMessaging::listMsgGroupSubscriptions(bdMessaging *this,bdMessagingGroup *param_1,uint param_2)
+bdMessaging::listMsgGroupSubscriptions
+          (bdMessaging *this,bdMessagingGroup *subscriptions,uint maxNumSubscriptions)
 
 {
   longlong *plVar1;
@@ -2356,8 +2377,8 @@ bdMessaging::listMsgGroupSubscriptions(bdMessaging *this,bdMessagingGroup *param
   bdMessagingGroup *local_res10;
   
   pbVar4 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)subscriptions = 0;
+  local_res10 = subscriptions;
   this_00 = bdMemory::allocate(0x58);
   if (this_00 != (bdTaskByteBuffer *)0x0) {
     pbVar4 = bdTaskByteBuffer::bdTaskByteBuffer(this_00,0x48,true);
@@ -2370,11 +2391,12 @@ bdMessaging::listMsgGroupSubscriptions(bdMessaging *this,bdMessagingGroup *param
   local_res8.m_ptr = pbVar4;
   bdRemoteTaskManager::initTaskBuffer(&local_res8,'f','\x02');
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_res8);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)subscriptions,
+                     &local_res8);
   if (bVar3 == BD_NO_ERROR) {
     bdRemoteTask::setTaskResult
-              (*(bdRemoteTask **)param_1,(bdTaskResult *)CONCAT44(in_register_00000084,param_2),
-               in_R9D);
+              (*(bdRemoteTask **)subscriptions,
+               (bdTaskResult *)CONCAT44(in_register_00000084,maxNumSubscriptions),in_R9D);
   }
   else {
     bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
@@ -2391,7 +2413,7 @@ bdMessaging::listMsgGroupSubscriptions(bdMessaging *this,bdMessagingGroup *param
       (**(code **)(local_res8.m_ptr)->_padding_)(local_res8.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)subscriptions;
 }
 
 
@@ -2400,14 +2422,14 @@ bdMessaging::listMsgGroupSubscriptions(bdMessaging *this,bdMessagingGroup *param
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMessaging::postToMsgGroup(bdMessaging *this,bdMessagingGroup *param_1,void *param_2,uint param_3)
+bdMessaging::postToMsgGroup(bdMessaging *this,bdMessagingGroup *group,void *message,uint msgSize)
 
 {
   longlong *plVar1;
   longlong lVar2;
   bool bVar3;
   bdLobbyErrorCode bVar4;
-  uint uVar5;
+  uint length;
   undefined4 in_register_0000008c;
   uint in_stack_00000028;
   bdReference<bdTaskByteBuffer> local_40;
@@ -2415,12 +2437,12 @@ bdMessaging::postToMsgGroup(bdMessaging *this,bdMessagingGroup *param_1,void *pa
   bdTaskByteBuffer *local_30;
   
   local_38 = 0xfffffffffffffffe;
-  *(undefined8 *)param_1 = 0;
-  uVar5 = 0x400;
+  *(undefined8 *)group = 0;
+  length = 0x400;
   if (in_stack_00000028 < 0x400) {
-    uVar5 = in_stack_00000028;
+    length = in_stack_00000028;
   }
-  if (uVar5 < in_stack_00000028) {
+  if (length < in_stack_00000028) {
     bdLogMessage(BD_LOG_ERROR,"err/","messaging",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
                  ,"bdMessaging::postToMsgGroup",0x3a5,
@@ -2431,7 +2453,7 @@ bdMessaging::postToMsgGroup(bdMessaging *this,bdMessagingGroup *param_1,void *pa
     local_40.m_ptr = (bdTaskByteBuffer *)0x0;
   }
   else {
-    local_40.m_ptr = bdTaskByteBuffer::bdTaskByteBuffer(local_30,uVar5 + 0x59,true);
+    local_40.m_ptr = bdTaskByteBuffer::bdTaskByteBuffer(local_30,length + 0x59,true);
   }
   if (local_40.m_ptr != (bdTaskByteBuffer *)0x0) {
     LOCK();
@@ -2440,18 +2462,17 @@ bdMessaging::postToMsgGroup(bdMessaging *this,bdMessagingGroup *param_1,void *pa
   }
   bdRemoteTaskManager::initTaskBuffer(&local_40,'f','\x03');
   bVar3 = bdByteBuffer::writeUByte8
-                    ((bdByteBuffer *)local_40.m_ptr,*(uchar *)((longlong)param_2 + 0x20));
+                    ((bdByteBuffer *)local_40.m_ptr,*(uchar *)((longlong)message + 0x20));
   if (bVar3) {
     bVar3 = bdByteBuffer::writeUInt64
-                      ((bdByteBuffer *)local_40.m_ptr,*(ulong64 *)((longlong)param_2 + 0x28));
+                      ((bdByteBuffer *)local_40.m_ptr,*(ulong64 *)((longlong)message + 0x28));
     if (bVar3) {
       bVar3 = bdByteBuffer::writeBlob
                         ((bdByteBuffer *)local_40.m_ptr,
-                         (void *)CONCAT44(in_register_0000008c,param_3),uVar5);
+                         (void *)CONCAT44(in_register_0000008c,msgSize),length);
       if (bVar3) {
         bVar4 = bdRemoteTaskManager::startTask
-                          (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_40)
-        ;
+                          (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)group,&local_40);
         if (bVar4 != BD_NO_ERROR) {
           bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
@@ -2478,9 +2499,9 @@ LAB_14365edab:
       local_40.m_ptr = (bdTaskByteBuffer *)0x0;
     }
   }
-  bdMessagingGroup::~bdMessagingGroup((bdMessagingGroup *)((longlong)param_2 + 0x30));
-  bdReferencable::~bdReferencable((bdReferencable *)((longlong)param_2 + 0x30));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  bdMessagingGroup::~bdMessagingGroup((bdMessagingGroup *)((longlong)message + 0x30));
+  bdReferencable::~bdReferencable((bdReferencable *)((longlong)message + 0x30));
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)group;
 }
 
 
@@ -2490,7 +2511,8 @@ LAB_14365edab:
 
 bdReference<bdRemoteTask> __thiscall
 bdMessaging::queryMsgGroupInfo
-          (bdMessaging *this,bdMessagingGroup *param_1,uint param_2,bdMessagingGroupInfo *param_3)
+          (bdMessaging *this,bdMessagingGroup *groupsToQuery,uint numGroupsToQuery,
+          bdMessagingGroupInfo *results)
 
 {
   longlong *plVar1;
@@ -2503,16 +2525,16 @@ bdMessaging::queryMsgGroupInfo
   ulonglong uVar7;
   undefined8 *puVar8;
   undefined4 in_register_00000084;
-  uint uVar9;
+  uint u;
   bdTaskResult *in_stack_00000028;
   bdReference<bdTaskByteBuffer> local_40;
   undefined8 local_38;
   bdTaskByteBuffer *local_30;
   
   local_38 = 0xfffffffffffffffe;
-  uVar7 = (ulonglong)param_3 & 0xffffffff;
+  uVar7 = (ulonglong)results & 0xffffffff;
   this_00 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)groupsToQuery = 0;
   local_30 = bdMemory::allocate(0x58);
   if (local_30 != (bdTaskByteBuffer *)0x0) {
     this_00 = bdTaskByteBuffer::bdTaskByteBuffer(local_30,0,true);
@@ -2522,11 +2544,11 @@ bdMessaging::queryMsgGroupInfo
     *(int *)&this_00->_padding_ = (int)this_00->_padding_ + 1;
     UNLOCK();
   }
-  uVar9 = (uint)param_3;
+  u = (uint)results;
   local_40.m_ptr = this_00;
-  bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)this_00,uVar9);
-  if (uVar9 != 0) {
-    puVar5 = (undefined8 *)(CONCAT44(in_register_00000084,param_2) + 0x10);
+  bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)this_00,u);
+  if (u != 0) {
+    puVar5 = (undefined8 *)(CONCAT44(in_register_00000084,numGroupsToQuery) + 0x10);
     uVar6 = uVar7;
     puVar8 = puVar5;
     do {
@@ -2541,9 +2563,9 @@ bdMessaging::queryMsgGroupInfo
     if (bVar3) {
       (**(code **)((local_40.m_ptr)->_padding_ + 8))();
       bdRemoteTaskManager::initTaskBuffer(&local_40,'f','\a');
-      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_40.m_ptr,uVar9);
-      if (uVar9 != 0) {
-        puVar5 = (undefined8 *)(CONCAT44(in_register_00000084,param_2) + 0x10);
+      bVar3 = bdByteBuffer::writeUInt32((bdByteBuffer *)local_40.m_ptr,u);
+      if (u != 0) {
+        puVar5 = (undefined8 *)(CONCAT44(in_register_00000084,numGroupsToQuery) + 0x10);
         puVar8 = puVar5;
         do {
           (**(code **)*puVar5)(puVar8,local_40.m_ptr);
@@ -2554,10 +2576,10 @@ bdMessaging::queryMsgGroupInfo
       }
       if (bVar3) {
         bVar4 = bdRemoteTaskManager::startTask
-                          (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_40)
-        ;
+                          (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)groupsToQuery,
+                           &local_40);
         if (bVar4 == BD_NO_ERROR) {
-          bdRemoteTask::setTaskResult(*(bdRemoteTask **)param_1,in_stack_00000028,uVar9);
+          bdRemoteTask::setTaskResult(*(bdRemoteTask **)groupsToQuery,in_stack_00000028,u);
         }
         else {
           bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
@@ -2582,7 +2604,7 @@ LAB_14365f425:
       (**(code **)(local_40.m_ptr)->_padding_)(local_40.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)groupsToQuery;
 }
 
 
@@ -2591,15 +2613,15 @@ LAB_14365f425:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMessaging::broadcastMessage(bdMessaging *this,void *param_1,uint param_2)
+bdMessaging::broadcastMessage(bdMessaging *this,void *message,uint msgSize)
 
 {
   longlong *plVar1;
-  uint uVar2;
-  longlong lVar3;
-  bool bVar4;
-  bdLobbyErrorCode bVar5;
-  bdTaskByteBuffer *pbVar6;
+  uint length;
+  longlong lVar2;
+  bool bVar3;
+  bdLobbyErrorCode bVar4;
+  bdTaskByteBuffer *pbVar5;
   undefined4 in_register_00000084;
   uint in_R9D;
   bdReference<bdTaskByteBuffer> local_40;
@@ -2607,13 +2629,13 @@ bdMessaging::broadcastMessage(bdMessaging *this,void *param_1,uint param_2)
   bdTaskByteBuffer *local_30;
   
   local_38 = 0xfffffffffffffffe;
-  pbVar6 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
-  uVar2 = 0x400;
+  pbVar5 = (bdTaskByteBuffer *)0x0;
+  *(undefined8 *)message = 0;
+  length = 0x400;
   if (in_R9D < 0x400) {
-    uVar2 = in_R9D;
+    length = in_R9D;
   }
-  if (uVar2 < in_R9D) {
+  if (length < in_R9D) {
     bdLogMessage(BD_LOG_ERROR,"err/","messaging",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
                  ,"bdMessaging::broadcastMessage",0x400,
@@ -2621,21 +2643,21 @@ bdMessaging::broadcastMessage(bdMessaging *this,void *param_1,uint param_2)
   }
   local_30 = bdMemory::allocate(0x58);
   if (local_30 != (bdTaskByteBuffer *)0x0) {
-    pbVar6 = bdTaskByteBuffer::bdTaskByteBuffer(local_30,uVar2 + 0x4e,true);
+    pbVar5 = bdTaskByteBuffer::bdTaskByteBuffer(local_30,length + 0x4e,true);
   }
-  if (pbVar6 != (bdTaskByteBuffer *)0x0) {
+  if (pbVar5 != (bdTaskByteBuffer *)0x0) {
     LOCK();
-    *(int *)&pbVar6->_padding_ = (int)pbVar6->_padding_ + 1;
+    *(int *)&pbVar5->_padding_ = (int)pbVar5->_padding_ + 1;
     UNLOCK();
   }
-  local_40.m_ptr = pbVar6;
+  local_40.m_ptr = pbVar5;
   bdRemoteTaskManager::initTaskBuffer(&local_40,'f','\x04');
-  bVar4 = bdByteBuffer::writeBlob
-                    ((bdByteBuffer *)local_40.m_ptr,(void *)CONCAT44(in_register_00000084,param_2),
-                     uVar2);
-  if (bVar4) {
-    bVar5 = bdRemoteTaskManager::startTask(this->m_remoteTaskManager,param_1,&local_40);
-    if (bVar5 != BD_NO_ERROR) {
+  bVar3 = bdByteBuffer::writeBlob
+                    ((bdByteBuffer *)local_40.m_ptr,(void *)CONCAT44(in_register_00000084,msgSize),
+                     length);
+  if (bVar3) {
+    bVar4 = bdRemoteTaskManager::startTask(this->m_remoteTaskManager,message,&local_40);
+    if (bVar4 != BD_NO_ERROR) {
       bdLogMessage(BD_LOG_WARNING,"warn/","messaging",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmessaging\\bdmessaging.cpp"
                    ,"bdMessaging::broadcastMessage",0x40d,"Failed to start tasks: Error %i");
@@ -2649,14 +2671,14 @@ bdMessaging::broadcastMessage(bdMessaging *this,void *param_1,uint param_2)
   if (local_40.m_ptr != (bdTaskByteBuffer *)0x0) {
     LOCK();
     plVar1 = &(local_40.m_ptr)->_padding_;
-    lVar3 = *plVar1;
+    lVar2 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if (((int)lVar3 == 1) && (local_40.m_ptr != (bdTaskByteBuffer *)0x0)) {
+    if (((int)lVar2 == 1) && (local_40.m_ptr != (bdTaskByteBuffer *)0x0)) {
       (**(code **)(local_40.m_ptr)->_padding_)(local_40.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)param_1;
+  return (bdReference<bdRemoteTask>)message;
 }
 
 
@@ -2664,10 +2686,11 @@ bdMessaging::broadcastMessage(bdMessaging *this,void *param_1,uint param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdMessaging * __thiscall bdMessaging::bdMessaging(bdMessaging *this,bdRemoteTaskManager *param_1)
+bdMessaging * __thiscall
+bdMessaging::bdMessaging(bdMessaging *this,bdRemoteTaskManager *remoteTaskManager)
 
 {
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   return this;
 }
 

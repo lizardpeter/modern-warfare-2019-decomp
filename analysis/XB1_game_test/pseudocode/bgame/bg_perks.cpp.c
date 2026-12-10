@@ -2,7 +2,7 @@
 
 // 14104B6E0  BG_GetPerkCodeIndexForName  (bgame/bg_perks.cpp:29)
 
-uint __cdecl BG_GetPerkCodeIndexForName(char *param_1)
+uint __cdecl BG_GetPerkCodeIndexForName(char *perkName)
 
 {
   byte bVar1;
@@ -15,7 +15,7 @@ uint __cdecl BG_GetPerkCodeIndexForName(char *param_1)
   longlong lVar8;
   char **ppcVar9;
   
-  if (param_1 == (char *)0x0) {
+  if (perkName == (char *)0x0) {
     return 0x44;
   }
   uVar6 = 0;
@@ -27,7 +27,7 @@ LAB_14104b72c:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar8 = (longlong)param_1 - (longlong)pbVar5;
+  lVar8 = (longlong)perkName - (longlong)pbVar5;
   lVar7 = 0x7fffffff;
   do {
     bVar1 = pbVar5[lVar8];
@@ -64,16 +64,16 @@ LAB_14104b72c:
 
 // 14104B830  BG_GetPerkNameForCodeIndex  (bgame/bg_perks.cpp:44)
 
-char * __cdecl BG_GetPerkNameForCodeIndex(uint param_1)
+char * __cdecl BG_GetPerkNameForCodeIndex(uint perkIndex)
 
 {
-  if (0x43 < param_1) {
+  if (0x43 < perkIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_perks.cpp",0x2d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( perkIndex ) < (unsigned)( PERK_COUNT )",
                        "perkIndex doesn\'t index PERK_COUNT\n\t%i not in [0, %i)");
   }
-  return bg_perkNames[param_1];
+  return bg_perkNames[perkIndex];
 }
 
 
@@ -82,7 +82,7 @@ char * __cdecl BG_GetPerkNameForCodeIndex(uint param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl BG_VerifyCodePerksTable(StringTable *param_1)
+void __cdecl BG_VerifyCodePerksTable(StringTable *codePerksTable)
 
 {
   byte bVar1;
@@ -94,15 +94,15 @@ void __cdecl BG_VerifyCodePerksTable(StringTable *param_1)
   byte *pbVar7;
   longlong lVar8;
   longlong lVar9;
-  uint uVar10;
-  char **ppcVar11;
+  uint row;
+  char **ppcVar10;
   undefined1 auStackY_b8 [32];
   uint local_88;
   char local_78 [64];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_b8;
-  ppcVar11 = bg_perkNames;
+  ppcVar10 = bg_perkNames;
   local_78[0] = '\0';
   local_78[1] = '\0';
   local_78[2] = '\0';
@@ -112,7 +112,7 @@ void __cdecl BG_VerifyCodePerksTable(StringTable *param_1)
   local_78[6] = '\0';
   local_78[7] = '\0';
   local_88 = 0;
-  uVar10 = 0;
+  row = 0;
   local_78[8] = '\0';
   local_78[9] = '\0';
   local_78[10] = '\0';
@@ -170,8 +170,8 @@ void __cdecl BG_VerifyCodePerksTable(StringTable *param_1)
   local_78[0x3e] = '\0';
   local_78[0x3f] = '\0';
   do {
-    pcVar5 = StringTable_GetColumnValueForRow(param_1,uVar10,0);
-    pbVar7 = (byte *)*ppcVar11;
+    pcVar5 = StringTable_GetColumnValueForRow(codePerksTable,row,0);
+    pbVar7 = (byte *)*ppcVar10;
     if (pcVar5 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
@@ -206,10 +206,10 @@ void __cdecl BG_VerifyCodePerksTable(StringTable *param_1)
       }
       lVar9 = lVar9 + -1;
     } while (uVar4 != 0);
-    pcVar5 = StringTable_GetColumnValueForRow(param_1,uVar10,1);
+    pcVar5 = StringTable_GetColumnValueForRow(codePerksTable,row,1);
     iVar3 = atoi(pcVar5);
     if (iVar3 != 0) {
-      pcVar5 = StringTable_GetColumnValueForRow(param_1,uVar10,2);
+      pcVar5 = StringTable_GetColumnValueForRow(codePerksTable,row,2);
       uVar4 = atoi(pcVar5);
       if (0x3f < uVar4) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143f45c00);
@@ -219,9 +219,9 @@ void __cdecl BG_VerifyCodePerksTable(StringTable *param_1)
       }
       local_78[(int)uVar4] = '\x01';
     }
-    uVar10 = uVar10 + 1;
-    ppcVar11 = ppcVar11 + 1;
-    if (0x43 < uVar10) {
+    row = row + 1;
+    ppcVar10 = ppcVar10 + 1;
+    if (0x43 < row) {
       pcVar5 = local_78;
       do {
         if (*pcVar5 == '\0') {
@@ -245,8 +245,8 @@ void __cdecl BG_LoadCodePerksTable(void)
 {
   int iVar1;
   char *pcVar2;
-  uint uVar3;
-  ushort *puVar4;
+  uint row;
+  ushort *puVar3;
   StringTable *local_res8;
   
   StringTable_GetAsset("codePerks.csv",&local_res8);
@@ -256,30 +256,30 @@ void __cdecl BG_LoadCodePerksTable(void)
                        ASSERT_TYPE_ASSERT,"(codePerksTable)","%s");
   }
   BG_VerifyCodePerksTable(local_res8);
-  uVar3 = 0;
-  puVar4 = &s_perkNetworkInfo[0].networkPriorityIndex;
+  row = 0;
+  puVar3 = &s_perkNetworkInfo[0].networkPriorityIndex;
   do {
-    pcVar2 = StringTable_GetColumnValueForRow(local_res8,uVar3,1);
+    pcVar2 = StringTable_GetColumnValueForRow(local_res8,row,1);
     iVar1 = atoi(pcVar2);
-    ((PerkNetworkInfo *)(puVar4 + -1))->isActive = iVar1 != 0;
-    pcVar2 = StringTable_GetColumnValueForRow(local_res8,uVar3,2);
+    ((PerkNetworkInfo *)(puVar3 + -1))->isActive = iVar1 != 0;
+    pcVar2 = StringTable_GetColumnValueForRow(local_res8,row,2);
     iVar1 = atoi(pcVar2);
-    uVar3 = uVar3 + 1;
-    *puVar4 = (ushort)iVar1;
-    puVar4 = puVar4 + 2;
-  } while (uVar3 < 0x44);
+    row = row + 1;
+    *puVar3 = (ushort)iVar1;
+    puVar3 = puVar3 + 2;
+  } while (row < 0x44);
   return;
 }
 
 
 // 14104B8A0  BG_GetPerkNetworkPriorityIndex  (bgame/bg_perks.cpp:121)
 
-int __cdecl BG_GetPerkNetworkPriorityIndex(uint param_1)
+int __cdecl BG_GetPerkNetworkPriorityIndex(uint perkIndex)
 
 {
   uint uVar1;
   
-  if (0x43 < param_1) {
+  if (0x43 < perkIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_perks.cpp",0x7a,
                        ASSERT_TYPE_ASSERT,
@@ -287,8 +287,8 @@ int __cdecl BG_GetPerkNetworkPriorityIndex(uint param_1)
                        ,"perkIndex doesn\'t index s_perkNetworkInfo\n\t%i not in [0, %i)");
   }
   uVar1 = 0xffffffff;
-  if (s_perkNetworkInfo[param_1].isActive != false) {
-    uVar1 = (uint)s_perkNetworkInfo[param_1].networkPriorityIndex;
+  if (s_perkNetworkInfo[perkIndex].isActive != false) {
+    uVar1 = (uint)s_perkNetworkInfo[perkIndex].networkPriorityIndex;
   }
   return uVar1;
 }

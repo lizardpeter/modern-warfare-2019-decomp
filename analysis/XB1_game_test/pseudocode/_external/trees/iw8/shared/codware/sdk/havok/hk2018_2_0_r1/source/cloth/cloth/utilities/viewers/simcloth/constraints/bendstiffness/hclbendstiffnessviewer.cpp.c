@@ -4,7 +4,7 @@
 
 Var * __thiscall
 hkReflect::Var::Var<hclBendStiffnessViewer::Options_const_>
-          (Var *this,Options *param_1,UnusedType param_2)
+          (Var *this,Options *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -16,13 +16,13 @@ hkReflect::Var::Var<hclBendStiffnessViewer::Options_const_>
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (Options *)0x0) {
+  if (addr == (Options *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hclBendStiffnessViewer::Options::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hclBendStiffnessViewer::Options::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -45,7 +45,7 @@ hkReflect::Var::Var<hclBendStiffnessViewer::Options_const_>
 // 142D529C0  Var<hclBendStiffnessViewer::Options>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
 Var * __thiscall
-hkReflect::Var::Var<hclBendStiffnessViewer::Options>(Var *this,Options *param_1,UnusedType param_2)
+hkReflect::Var::Var<hclBendStiffnessViewer::Options>(Var *this,Options *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -57,13 +57,13 @@ hkReflect::Var::Var<hclBendStiffnessViewer::Options>(Var *this,Options *param_1,
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (Options *)0x0) {
+  if (addr == (Options *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hclBendStiffnessViewer::Options::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hclBendStiffnessViewer::Options::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -86,19 +86,19 @@ hkReflect::Var::Var<hclBendStiffnessViewer::Options>(Var *this,Options *param_1,
 // 142D52E10  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/simcloth/constraints/bendstiffness/hclbendstiffnessviewer.cpp:17)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hclBendStiffnessViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hclBendStiffnessViewer::registerViewer(hkProcessFactory *factory)
 
 {
-  Var *pVVar1;
+  Var *options;
   Options local_res10 [3];
   Var local_28;
   
   local_res10[0].m_maxStrength = 0.01;
   local_res10[0].m_displayBendingVector = false;
-  pVVar1 = hkReflect::Var::Var<hclBendStiffnessViewer::Options>
-                     (&local_28,local_res10,(UnusedType)0xa);
+  options = hkReflect::Var::Var<hclBendStiffnessViewer::Options>
+                      (&local_28,local_res10,(UnusedType)0xa);
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Cloth/Simulation/Constraint/Bend Stiffness",create,pVVar1,
+                    (factory,"Cloth/Simulation/Constraint/Bend Stiffness",create,options,
                      (hkProcessRegisterFlags)0x0);
   return;
 }
@@ -110,7 +110,7 @@ void __cdecl hclBendStiffnessViewer::registerViewer(hkProcessFactory *param_1)
 
 hkProcess * __cdecl
 hclBendStiffnessViewer::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,Var *param_2)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,Var *initialOptions)
 
 {
   hclBendStiffnessViewer *phVar1;
@@ -121,10 +121,10 @@ hclBendStiffnessViewer::create
   
   phVar4 = (hclBendStiffnessViewer *)0x0;
   phVar1 = phVar4;
-  if (param_2->m_addr != (void *)0x0) {
+  if (initialOptions->m_addr != (void *)0x0) {
     phVar1 = (hclBendStiffnessViewer *)
              hkReflect::upCast<hclBendStiffnessViewer::Options,void>
-                       (param_2->m_addr,(param_2->m_type).m_type);
+                       (initialOptions->m_addr,(initialOptions->m_type).m_type);
   }
   phVar2 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
   if (phVar2 == (hkMemoryRouter *)0x0) {
@@ -134,15 +134,15 @@ hclBendStiffnessViewer::create
   ;
   phVar3 = phVar4;
   if (this != (hclBendStiffnessViewer *)0x0) {
-    phVar3 = hclBendStiffnessViewer(this,param_1,(Options *)phVar1);
+    phVar3 = hclBendStiffnessViewer(this,contexts,(Options *)phVar1);
   }
   phVar1 = (hclBendStiffnessViewer *)&phVar3->_padding_;
   if (phVar3 == (hclBendStiffnessViewer *)0x0) {
     phVar1 = phVar4;
   }
-  if ((*(byte *)&param_2->m_impl & 1) != 0) {
+  if ((*(byte *)&initialOptions->m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
-              ((Impl *)((ulonglong)param_2->m_impl & 0xfffffffffffffffe));
+              ((Impl *)((ulonglong)initialOptions->m_impl & 0xfffffffffffffffe));
   }
   return (hkProcess *)phVar1;
 }
@@ -156,27 +156,27 @@ hclBendStiffnessViewer::create
 hclBendStiffnessViewer * __thiscall
 hclBendStiffnessViewer::hclBendStiffnessViewer
           (hclBendStiffnessViewer *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,Options *param_2)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,Options *options)
 
 {
-  Options *pOVar1;
-  uint uVar2;
+  Options *options_00;
+  uint uVar1;
   
-  hclConstraintLinksViewer::hclConstraintLinksViewer((hclConstraintLinksViewer *)this,param_1);
+  hclConstraintLinksViewer::hclConstraintLinksViewer((hclConstraintLinksViewer *)this,contexts);
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
-  pOVar1 = &this->m_options;
+  options_00 = &this->m_options;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
-  pOVar1->m_maxStrength = 0.01;
+  options_00->m_maxStrength = 0.01;
   (this->m_options).m_displayBendingVector = false;
   *(undefined4 *)&this->_padding_ = 4;
-  uVar2 = hclDefaultViewerColorScheme::CONSTRAINT_BEND_STIFFNESS_COLOR;
+  uVar1 = hclDefaultViewerColorScheme::CONSTRAINT_BEND_STIFFNESS_COLOR;
   if (this->_padding_ != 0) {
-    uVar2 = *(uint *)(this->_padding_ + 0x5c);
+    uVar1 = *(uint *)(this->_padding_ + 0x5c);
   }
-  *(uint *)&this->_padding_ = uVar2;
-  if (param_2 != (Options *)0x0) {
-    *pOVar1 = *param_2;
-    computeBaseOptions(this,pOVar1,(BaseOptions *)&this->_padding_);
+  *(uint *)&this->_padding_ = uVar1;
+  if (options != (Options *)0x0) {
+    *options_00 = *options;
+    computeBaseOptions(this,options_00,(BaseOptions *)&this->_padding_);
   }
   return this;
 }
@@ -186,14 +186,14 @@ hclBendStiffnessViewer::hclBendStiffnessViewer
 
 void __thiscall
 hclBendStiffnessViewer::computeBaseOptions
-          (hclBendStiffnessViewer *this,Options *param_1,BaseOptions *param_2)
+          (hclBendStiffnessViewer *this,Options *options,BaseOptions *baseOptionsOut)
 
 {
   float fVar1;
   float fVar2;
   
-  param_2->m_perEdgeColor = param_1->m_displayBendingVector;
-  fVar1 = param_1->m_maxStrength;
+  baseOptionsOut->m_perEdgeColor = options->m_displayBendingVector;
+  fVar1 = options->m_maxStrength;
   if (fVar1 <= 0.0) {
     fVar1 = *(float *)&this->_padding_;
     fVar2 = *(float *)((longlong)&this->_padding_ + 4);
@@ -201,9 +201,9 @@ hclBendStiffnessViewer::computeBaseOptions
   else {
     fVar2 = 1.0 / fVar1;
   }
-  param_2->m_maxStrength = fVar1;
-  param_2->m_maxStrengthInv = fVar2;
-  param_2->m_linksColor = (uint)this->_padding_;
+  baseOptionsOut->m_maxStrength = fVar1;
+  baseOptionsOut->m_maxStrengthInv = fVar2;
+  baseOptionsOut->m_linksColor = (uint)this->_padding_;
   return;
 }
 
@@ -226,7 +226,7 @@ void __thiscall hclBendStiffnessViewer::~hclBendStiffnessViewer(hclBendStiffness
 
 /* WARNING: Enum "hclConstraintSetType": Some values do not have unique names */
 
-void __thiscall hclBendStiffnessViewer::setOptions(hclBendStiffnessViewer *this,Options *param_1)
+void __thiscall hclBendStiffnessViewer::setOptions(hclBendStiffnessViewer *this,Options *options)
 
 {
   BaseOptions local_28;
@@ -236,11 +236,11 @@ void __thiscall hclBendStiffnessViewer::setOptions(hclBendStiffnessViewer *this,
   local_28.m_maxStrength = g_vectorfConstants[0x16].m128_i32[0];
   local_28.m_linksColor = 0xffffffff;
   local_28.m_perEdgeColor = false;
-  computeBaseOptions(this,param_1,&local_28);
+  computeBaseOptions(this,options,&local_28);
   local_18._0_8_ = this->_padding_;
   local_18._8_8_ = this->_padding_;
   hclConstraintLinksViewer::applyBaseOptions((hclConstraintLinksViewer *)this,&local_18,&local_28);
-  this->m_options = *param_1;
+  this->m_options = *options;
   (this->m_options).m_maxStrength = *(float *)&this->_padding_;
   return;
 }
@@ -274,38 +274,38 @@ hclBendStiffnessViewer::getProcessOptions(hclBendStiffnessViewer *this,Var *__re
 
 hkResult __thiscall
 hclBendStiffnessViewer::tweakProcessOptions
-          (hclBendStiffnessViewer *this,hkHashMap<hkStringPtr,hkReflect::Var> *param_1)
+          (hclBendStiffnessViewer *this,hkHashMap<hkStringPtr,hkReflect::Var> *tweakedValues)
 
 {
   hkResult hVar1;
-  Var *pVVar2;
+  Var *object;
   hkHashMap<hkStringPtr,hkReflect::Var> *in_R8;
   Options local_res8;
   Var local_28;
   
   local_res8 = (Options)this->_padding_;
-  pVVar2 = hkReflect::Var::Var<hclBendStiffnessViewer::Options>
+  object = hkReflect::Var::Var<hclBendStiffnessViewer::Options>
                      (&local_28,&local_res8,local_res8.m_maxStrength._0_1_);
-  hVar1 = hkVdbSerialize::applyObjectTweaks(pVVar2,in_R8);
+  hVar1 = hkVdbSerialize::applyObjectTweaks(object,in_R8);
   if (-1 < hVar1.m_code) {
     setOptions((hclBendStiffnessViewer *)&this[-1]._padding_,&local_res8);
-    *(undefined4 *)param_1 = 0;
-    return (hkResult)(int)param_1;
+    *(undefined4 *)tweakedValues = 0;
+    return (hkResult)(int)tweakedValues;
   }
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)tweakedValues = 0x80040200;
+  return (hkResult)(int)tweakedValues;
 }
 
 
 // 142D52AA0  upCast<hclBendStiffnessViewer::Options,void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
 Options * __cdecl
-hkReflect::upCast<hclBendStiffnessViewer::Options,void>(void *param_1,Type *param_2)
+hkReflect::upCast<hclBendStiffnessViewer::Options,void>(void *object,Type *srcType)
 
 {
   Options *pOVar1;
   
-  pOVar1 = upCast<void>(param_1,param_2,(Type *)&hclBendStiffnessViewer::Options::typeData);
+  pOVar1 = upCast<void>(object,srcType,(Type *)&hclBendStiffnessViewer::Options::typeData);
   return pOVar1;
 }
 

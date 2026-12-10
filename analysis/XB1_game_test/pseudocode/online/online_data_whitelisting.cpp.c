@@ -3,57 +3,57 @@
 // 140BDB220  Init  (online/online_data_whitelisting.cpp:11)
 
 bool __thiscall
-OnlineDataWhitelisting::Init(OnlineDataWhitelisting *this,char *param_1,bool param_2)
+OnlineDataWhitelisting::Init(OnlineDataWhitelisting *this,char *whitelist,bool isWhitelistedEnabled)
 
 {
   bool bVar1;
   bool bVar2;
+  uint index;
   uint uVar3;
-  uint uVar4;
-  OnlineDataWhitelisting *pOVar5;
+  OnlineDataWhitelisting *value;
   bdJSONDeserializer local_70;
   bdJSONDeserializer local_50;
   bdJSONDeserializer local_30;
   
   bVar2 = false;
-  if (param_1 == (char *)0x0) {
-    this->m_isWhitelistedEnabled = param_2;
+  if (whitelist == (char *)0x0) {
+    this->m_isWhitelistedEnabled = isWhitelistedEnabled;
     bVar2 = true;
   }
   else {
-    bdJSONDeserializer::bdJSONDeserializer(&local_30,param_1);
+    bdJSONDeserializer::bdJSONDeserializer(&local_30,whitelist);
     bdJSONDeserializer::bdJSONDeserializer(&local_70);
     bdJSONDeserializer::bdJSONDeserializer(&local_50);
     memset(this,0,0x640);
     bVar1 = bdJSONDeserializer::getArray(&local_30,"whitelist",&local_70);
     if (bVar1) {
-      uVar4 = local_70.m_count;
+      uVar3 = local_70.m_count;
       if (0x19 < local_70.m_count) {
-        uVar4 = 0x19;
+        uVar3 = 0x19;
         Com_PrintError(0x19,"OnlineDataWhitelisting::Init - too many whitelist entries (%d)\n");
       }
-      uVar3 = 0;
-      pOVar5 = this;
-      if (uVar4 != 0) {
+      index = 0;
+      value = this;
+      if (uVar3 != 0) {
         do {
-          bVar2 = bdJSONDeserializer::getString(&local_70,uVar3,(char *)pOVar5,0x3f);
-          if ((!bVar2) && (bVar2 = bdJSONDeserializer::getObject(&local_70,uVar3,&local_50), bVar2))
+          bVar2 = bdJSONDeserializer::getString(&local_70,index,(char *)value,0x3f);
+          if ((!bVar2) && (bVar2 = bdJSONDeserializer::getObject(&local_70,index,&local_50), bVar2))
           {
-            bdJSONDeserializer::getString(&local_50,"entry",(char *)pOVar5,0x40);
+            bdJSONDeserializer::getString(&local_50,"entry",(char *)value,0x40);
             bdJSONDeserializer::getString
-                      (&local_50,"data_member",pOVar5->m_whitelist[0].dataMember,0x40);
+                      (&local_50,"data_member",value->m_whitelist[0].dataMember,0x40);
           }
-          uVar3 = uVar3 + 1;
-          pOVar5 = (OnlineDataWhitelisting *)(pOVar5->m_whitelist + 1);
-        } while (uVar3 < uVar4);
+          index = index + 1;
+          value = (OnlineDataWhitelisting *)(value->m_whitelist + 1);
+        } while (index < uVar3);
       }
-      this->m_numWhitelistEntries = uVar4;
+      this->m_numWhitelistEntries = uVar3;
       bVar2 = true;
     }
     bdJSONDeserializer::~bdJSONDeserializer(&local_50);
     bdJSONDeserializer::~bdJSONDeserializer(&local_70);
     bdJSONDeserializer::~bdJSONDeserializer(&local_30);
-    this->m_isWhitelistedEnabled = param_2;
+    this->m_isWhitelistedEnabled = isWhitelistedEnabled;
   }
   return bVar2;
 }
@@ -90,29 +90,30 @@ OnlineDataWhitelisting::Init(OnlineDataWhitelisting *this,char *param_1,bool par
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __thiscall OnlineDataWhitelisting::InitFromFastFile(OnlineDataWhitelisting *this,char *param_1)
+bool __thiscall
+OnlineDataWhitelisting::InitFromFastFile(OnlineDataWhitelisting *this,char *fileName)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
-  XAssetHeader XVar4;
+  XAssetHeader rawfile;
   undefined1 auStack_838 [32];
   char local_818 [2048];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_838;
-  iVar2 = DB_XAssetExists(ASSET_TYPE_RAWFILE,param_1);
+  iVar2 = DB_XAssetExists(ASSET_TYPE_RAWFILE,fileName);
   if (iVar2 == 0) {
     Com_Printf(0x19,"OnlineDataWhitelisting::InitFromFastFile - %s not loaded.\n");
   }
   else {
-    XVar4 = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,param_1,1);
-    uVar3 = DB_GetRawFileLen(XVar4.rawfile);
+    rawfile = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,fileName,1);
+    uVar3 = DB_GetRawFileLen(rawfile.rawfile);
     if (uVar3 < 0x801) {
-      iVar2 = DB_IsXAssetDefault(ASSET_TYPE_RAWFILE,param_1);
+      iVar2 = DB_IsXAssetDefault(ASSET_TYPE_RAWFILE,fileName);
       if (iVar2 == 0) {
-        DB_GetRawBuffer(XVar4.rawfile,local_818,0x800);
+        DB_GetRawBuffer(rawfile.rawfile,local_818,0x800);
         bVar1 = Init(this,local_818,true);
         return bVar1;
       }
@@ -130,7 +131,7 @@ bool __thiscall OnlineDataWhitelisting::InitFromFastFile(OnlineDataWhitelisting 
 // 140BDB540  IsWhitelisted  (online/online_data_whitelisting.cpp:98)
 
 bool __thiscall
-OnlineDataWhitelisting::IsWhitelisted(OnlineDataWhitelisting *this,char *param_1,char **param_2)
+OnlineDataWhitelisting::IsWhitelisted(OnlineDataWhitelisting *this,char *check,char **outDataMember)
 
 {
   char cVar1;
@@ -152,11 +153,11 @@ OnlineDataWhitelisting::IsWhitelisted(OnlineDataWhitelisting *this,char *param_1
   if (this->m_isWhitelistedEnabled == false) {
     return false;
   }
-  if ((param_1 != (char *)0x0) && (this->m_numWhitelistEntries != 0)) {
+  if ((check != (char *)0x0) && (this->m_numWhitelistEntries != 0)) {
     uVar8 = 0xffffffffffffffff;
     do {
       uVar8 = uVar8 + 1;
-    } while (param_1[uVar8] != '\0');
+    } while (check[uVar8] != '\0');
     uVar5 = truncate_cast<unsigned_int,unsigned___int64>(uVar8);
     uVar14 = 0;
     if (this->m_numWhitelistEntries != 0) {
@@ -169,7 +170,7 @@ OnlineDataWhitelisting::IsWhitelisted(OnlineDataWhitelisting *this,char *param_1
         iVar13 = 0;
         uVar7 = 0;
         uVar9 = 0;
-        pcVar12 = param_1;
+        pcVar12 = check;
         iVar4 = 0;
         if (uVar5 == 0) {
 LAB_140bdb646:
@@ -211,8 +212,8 @@ LAB_140bdb65d:
         }
         uVar14 = uVar14 + 1;
       } while (uVar14 < this->m_numWhitelistEntries);
-      if ((bVar10 != false) && (param_2 != (char **)0x0)) {
-        *param_2 = this->m_whitelist[uVar14].dataMember;
+      if ((bVar10 != false) && (outDataMember != (char **)0x0)) {
+        *outDataMember = this->m_whitelist[uVar14].dataMember;
       }
     }
   }

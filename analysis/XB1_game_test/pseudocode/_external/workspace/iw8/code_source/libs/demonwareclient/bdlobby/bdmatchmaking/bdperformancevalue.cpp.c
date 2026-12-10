@@ -43,14 +43,14 @@ void __thiscall bdPerformanceValue::~bdPerformanceValue(bdPerformanceValue *this
 
 // 143692B50  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmatchmaking/bdperformancevalue.cpp:26)
 
-bool __thiscall bdPerformanceValue::serialize(bdPerformanceValue *this,bdByteBuffer *param_1)
+bool __thiscall bdPerformanceValue::serialize(bdPerformanceValue *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = bdByteBuffer::writeUInt64(param_1,*(ulong64 *)&this->field_0x10);
+  bVar1 = bdByteBuffer::writeUInt64(buffer,*(ulong64 *)&this->field_0x10);
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeInt64(param_1,*(long64 *)&this->field_0x18);
+    bVar1 = bdByteBuffer::writeInt64(buffer,*(long64 *)&this->field_0x18);
     if (bVar1) {
       return true;
     }
@@ -62,7 +62,7 @@ bool __thiscall bdPerformanceValue::serialize(bdPerformanceValue *this,bdByteBuf
 // 143692930  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmatchmaking/bdperformancevalue.cpp:34)
 
 bool __thiscall
-bdPerformanceValue::deserialize(bdPerformanceValue *this,bdReference<bdByteBuffer> param_1)
+bdPerformanceValue::deserialize(bdPerformanceValue *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -71,11 +71,11 @@ bdPerformanceValue::deserialize(bdPerformanceValue *this,bdReference<bdByteBuffe
   bool bVar4;
   
   this->m_entityID = 0;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_entityID);
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_entityID);
   this->m_performanceValue = 0;
   if (bVar4) {
     bVar4 = bdByteBuffer::readInt64
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_performanceValue);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_performanceValue);
     if (bVar4) {
       bVar4 = true;
       goto LAB_1436929c2;
@@ -86,18 +86,18 @@ bdPerformanceValue::deserialize(bdPerformanceValue *this,bdReference<bdByteBuffe
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmatchmaking\\bdperformancevalue.cpp"
                ,"bdPerformanceValue::deserialize",0x2b,"Deserialization failed");
 LAB_1436929c2:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -158,14 +158,14 @@ void __thiscall bdStoredPerformanceValue::~bdStoredPerformanceValue(bdStoredPerf
 // 143692BB0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmatchmaking/bdperformancevalue.cpp:66)
 
 bool __thiscall
-bdStoredPerformanceValue::serialize(bdStoredPerformanceValue *this,bdByteBuffer *param_1)
+bdStoredPerformanceValue::serialize(bdStoredPerformanceValue *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   
-  bVar1 = bdByteBuffer::writeUInt64(param_1,*(ulong64 *)&this->field_0x10);
+  bVar1 = bdByteBuffer::writeUInt64(buffer,*(ulong64 *)&this->field_0x10);
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeFloat32(param_1,*(float *)&this->field_0x18);
+    bVar1 = bdByteBuffer::writeFloat32(buffer,*(float *)&this->field_0x18);
     if (bVar1) {
       return true;
     }
@@ -178,7 +178,7 @@ bdStoredPerformanceValue::serialize(bdStoredPerformanceValue *this,bdByteBuffer 
 
 bool __thiscall
 bdStoredPerformanceValue::deserialize
-          (bdStoredPerformanceValue *this,bdReference<bdByteBuffer> param_1)
+          (bdStoredPerformanceValue *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -187,11 +187,11 @@ bdStoredPerformanceValue::deserialize
   bool bVar4;
   
   this->m_entityID = 0;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_entityID);
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_entityID);
   this->m_performanceValue = 0.0;
   if (bVar4) {
     bVar4 = bdByteBuffer::readFloat32
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_performanceValue);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_performanceValue);
     if (bVar4) {
       bVar4 = true;
       goto LAB_143692ad1;
@@ -202,18 +202,18 @@ bdStoredPerformanceValue::deserialize
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmatchmaking\\bdperformancevalue.cpp"
                ,"bdStoredPerformanceValue::deserialize",0x53,"Deserialization failed");
 LAB_143692ad1:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

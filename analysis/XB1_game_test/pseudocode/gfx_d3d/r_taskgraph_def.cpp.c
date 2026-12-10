@@ -17,7 +17,7 @@
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-void __cdecl R_TG_ProcessDefinition(R_TG_TaskDefinition *param_1)
+void __cdecl R_TG_ProcessDefinition(R_TG_TaskDefinition *pDef)
 
 {
   uint uVar1;
@@ -27,17 +27,17 @@ void __cdecl R_TG_ProcessDefinition(R_TG_TaskDefinition *param_1)
   ulonglong uVar5;
   ulonglong uVar6;
   
-  param_1->handleParamCount = 0;
-  param_1->userParamCount = 0;
-  param_1->taskDataCount = 0;
-  param_1->dynamicSizes = false;
-  if (param_1->pElements->resourceType != eResourceType_Unknown) {
-    puVar4 = &param_1->pElements->width;
+  pDef->handleParamCount = 0;
+  pDef->userParamCount = 0;
+  pDef->taskDataCount = 0;
+  pDef->dynamicSizes = false;
+  if (pDef->pElements->resourceType != eResourceType_Unknown) {
+    puVar4 = &pDef->pElements->width;
     do {
       uVar2 = puVar4[-7];
       if (uVar2 < 4) {
         if (uVar2 != 3) {
-          param_1->handleParamCount = param_1->handleParamCount + 1;
+          pDef->handleParamCount = pDef->handleParamCount + 1;
         }
         uVar5 = 1;
         uVar6 = 9;
@@ -50,15 +50,15 @@ void __cdecl R_TG_ProcessDefinition(R_TG_TaskDefinition *param_1)
             uVar2 = *puVar3;
             if ((uVar2 >> 0x1b & 1) != 0) {
               uVar2 = (uVar2 & 0x1ffffff) + 1;
-              uVar1 = param_1->userParamCount;
-              if (param_1->userParamCount <= uVar2) {
+              uVar1 = pDef->userParamCount;
+              if (pDef->userParamCount <= uVar2) {
                 uVar1 = uVar2;
               }
-              param_1->userParamCount = uVar1;
+              pDef->userParamCount = uVar1;
               uVar2 = *puVar3;
             }
             if ((uVar2 >> 0x18 & 1) != 0) {
-              param_1->dynamicSizes = true;
+              pDef->dynamicSizes = true;
             }
             puVar3 = puVar3 + 1;
             uVar5 = uVar5 + 1;
@@ -66,12 +66,12 @@ void __cdecl R_TG_ProcessDefinition(R_TG_TaskDefinition *param_1)
         }
       }
       else if (uVar2 == 5) {
-        if (param_1->taskDataCount != 0) {
+        if (pDef->taskDataCount != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.cpp",
                              0x2e,ASSERT_TYPE_ASSERT,"(pDef->taskDataCount == 0)","%s");
         }
-        param_1->taskDataCount = puVar4[8];
+        pDef->taskDataCount = puVar4[8];
       }
       puVar3 = puVar4 + 0x15;
       puVar4 = puVar4 + 0x18;
@@ -83,19 +83,19 @@ void __cdecl R_TG_ProcessDefinition(R_TG_TaskDefinition *param_1)
 
 // 14213ABA0  R_TG_GetScaledSize  (gfx_d3d/r_taskgraph_def.cpp:54)
 
-uint __cdecl R_TG_GetScaledSize(uint param_1,uint param_2)
+uint __cdecl R_TG_GetScaledSize(uint size,uint param)
 
 {
-  if ((param_2 >> 0x1d & 1) != 0) {
-    return (((param_2 & 0x1ffffff) - 1) + param_1) / (param_2 & 0x1ffffff);
+  if ((param >> 0x1d & 1) != 0) {
+    return (((param & 0x1ffffff) - 1) + size) / (param & 0x1ffffff);
   }
-  if ((param_2 >> 0x1c & 1) != 0) {
-    return param_1 / (param_2 & 0x1ffffff);
+  if ((param >> 0x1c & 1) != 0) {
+    return size / (param & 0x1ffffff);
   }
-  if ((param_2 >> 0x1e & 1) != 0) {
-    return (param_2 & 0x1ffffff) * param_1;
+  if ((param >> 0x1e & 1) != 0) {
+    return (param & 0x1ffffff) * size;
   }
-  return param_1;
+  return size;
 }
 
 
@@ -161,35 +161,35 @@ R_RT_Handle * __cdecl R_RT_GetGlobal(R_RT_Handle *__return_storage_ptr__,GfxRend
 
 // 14213AB00  R_TG_GetParameterValue  (gfx_d3d/r_taskgraph_def.cpp:76)
 
-uint __cdecl R_TG_GetParameterValue(uint *param_1,uint param_2,uint param_3,uint param_4)
+uint __cdecl R_TG_GetParameterValue(uint *userParams,uint scene,uint display,uint param)
 
 {
   uint uVar1;
   
-  if ((param_4 >> 0x1b & 1) == 0) {
-    if ((param_4 >> 0x19 & 1) == 0) {
-      param_2 = param_4;
-      if ((param_4 >> 0x1a & 1) != 0) {
-        uVar1 = R_TG_GetScaledSize(param_3,param_4);
+  if ((param >> 0x1b & 1) == 0) {
+    if ((param >> 0x19 & 1) == 0) {
+      scene = param;
+      if ((param >> 0x1a & 1) != 0) {
+        uVar1 = R_TG_GetScaledSize(display,param);
         return uVar1;
       }
     }
     else {
-      if ((param_4 >> 0x1d & 1) != 0) {
-        return (((param_4 & 0x1ffffff) - 1) + param_2) / (param_4 & 0x1ffffff);
+      if ((param >> 0x1d & 1) != 0) {
+        return (((param & 0x1ffffff) - 1) + scene) / (param & 0x1ffffff);
       }
-      if ((param_4 >> 0x1c & 1) != 0) {
-        return param_2 / (param_4 & 0x1ffffff);
+      if ((param >> 0x1c & 1) != 0) {
+        return scene / (param & 0x1ffffff);
       }
-      if ((param_4 >> 0x1e & 1) != 0) {
-        return param_2 * (param_4 & 0x1ffffff);
+      if ((param >> 0x1e & 1) != 0) {
+        return scene * (param & 0x1ffffff);
       }
     }
   }
   else {
-    param_2 = (param_4 & 0x70000000) + param_1[param_4 & 0x1ffffff];
+    scene = (param & 0x70000000) + userParams[param & 0x1ffffff];
   }
-  return param_2;
+  return scene;
 }
 
 
@@ -211,7 +211,8 @@ uint __cdecl R_TG_GetParameterValue(uint *param_1,uint param_2,uint param_3,uint
 
 Size * __cdecl
 R_TG_GetDynamicSizes
-          (R_TG_Script *param_1,R_TG_DynamicSizes *param_2,Size *param_3,uint param_4,uint param_5)
+          (R_TG_Script *pContext,R_TG_DynamicSizes *pCustomDynamicSizes,Size *resSize,uint defWidth,
+          uint defHeight)
 
 {
   Size *pSVar1;
@@ -220,25 +221,25 @@ R_TG_GetDynamicSizes
   uint uVar4;
   uint uVar5;
   
-  uVar4 = param_1->dynamicSceneSizeStepCount;
+  uVar4 = pContext->dynamicSceneSizeStepCount;
   if (uVar4 != 0) {
-    if (param_2 != (R_TG_DynamicSizes *)0x0) {
-      if (param_1->dynamicSizeCount + uVar4 < 0x101) {
-        uVar4 = param_1->dynamicSizeCount;
+    if (pCustomDynamicSizes != (R_TG_DynamicSizes *)0x0) {
+      if (pContext->dynamicSizeCount + uVar4 < 0x101) {
+        uVar4 = pContext->dynamicSizeCount;
         uVar3 = (ulonglong)uVar4;
         uVar5 = 0;
         uVar2 = 0;
-        if (param_1->dynamicSceneSizeStepCount != 0) {
+        if (pContext->dynamicSceneSizeStepCount != 0) {
           do {
             uVar4 = uVar5 + 1;
-            (param_1->dynamicSizes + uVar3)[uVar5] = param_2->sizes[uVar4];
-            uVar2 = param_1->dynamicSceneSizeStepCount;
+            (pContext->dynamicSizes + uVar3)[uVar5] = pCustomDynamicSizes->sizes[uVar4];
+            uVar2 = pContext->dynamicSceneSizeStepCount;
             uVar5 = uVar4;
           } while (uVar4 < uVar2);
-          uVar4 = param_1->dynamicSizeCount;
+          uVar4 = pContext->dynamicSizeCount;
         }
-        param_1->dynamicSizeCount = uVar4 + uVar2;
-        return param_1->dynamicSizes + uVar3;
+        pContext->dynamicSizeCount = uVar4 + uVar2;
+        return pContext->dynamicSizes + uVar3;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.cpp",0x5c,
@@ -246,54 +247,54 @@ R_TG_GetDynamicSizes
                          "(pContext->dynamicSizeCount + pContext->dynamicSceneSizeStepCount <= pContext->dynamicSizeLimit)"
                          ,"%s");
     }
-    if (((param_4 | param_5) >> 0x19 & 1) != 0) {
-      if ((param_4 == 0x2000000) && (param_5 == 0x2000000)) {
-        return param_1->dynamicSceneSizes;
+    if (((defWidth | defHeight) >> 0x19 & 1) != 0) {
+      if ((defWidth == 0x2000000) && (defHeight == 0x2000000)) {
+        return pContext->dynamicSceneSizes;
       }
-      if (uVar4 + param_1->dynamicSizeCount < 0x101) {
-        uVar4 = param_1->dynamicSizeCount;
+      if (uVar4 + pContext->dynamicSizeCount < 0x101) {
+        uVar4 = pContext->dynamicSizeCount;
         uVar3 = 0;
-        pSVar1 = param_1->dynamicSizes + uVar4;
+        pSVar1 = pContext->dynamicSizes + uVar4;
         uVar2 = 0;
-        if (param_1->dynamicSceneSizeStepCount != 0) {
+        if (pContext->dynamicSceneSizeStepCount != 0) {
           do {
-            uVar4 = param_1->dynamicSceneSizes[uVar3].v[0];
-            if ((param_4 & 0x20000000) == 0) {
-              if ((param_4 >> 0x1c & 1) == 0) {
-                if ((param_4 >> 0x1e & 1) != 0) {
-                  uVar4 = uVar4 * (param_4 & 0x1ffffff);
+            uVar4 = pContext->dynamicSceneSizes[uVar3].v[0];
+            if ((defWidth & 0x20000000) == 0) {
+              if ((defWidth >> 0x1c & 1) == 0) {
+                if ((defWidth >> 0x1e & 1) != 0) {
+                  uVar4 = uVar4 * (defWidth & 0x1ffffff);
                 }
               }
               else {
-                uVar4 = uVar4 / (param_4 & 0x1ffffff);
+                uVar4 = uVar4 / (defWidth & 0x1ffffff);
               }
             }
             else {
-              uVar4 = (((param_4 & 0x1ffffff) - 1) + uVar4) / (param_4 & 0x1ffffff);
+              uVar4 = (((defWidth & 0x1ffffff) - 1) + uVar4) / (defWidth & 0x1ffffff);
             }
             pSVar1[uVar3].v[0] = uVar4;
-            uVar4 = *(uint *)((longlong)param_1->dynamicSceneSizes + uVar3 * 8 + 4);
-            if ((param_5 & 0x20000000) == 0) {
-              if ((param_5 >> 0x1c & 1) == 0) {
-                if ((param_5 >> 0x1e & 1) != 0) {
-                  uVar4 = uVar4 * (param_5 & 0x1ffffff);
+            uVar4 = *(uint *)((longlong)pContext->dynamicSceneSizes + uVar3 * 8 + 4);
+            if ((defHeight & 0x20000000) == 0) {
+              if ((defHeight >> 0x1c & 1) == 0) {
+                if ((defHeight >> 0x1e & 1) != 0) {
+                  uVar4 = uVar4 * (defHeight & 0x1ffffff);
                 }
               }
               else {
-                uVar4 = uVar4 / (param_5 & 0x1ffffff);
+                uVar4 = uVar4 / (defHeight & 0x1ffffff);
               }
             }
             else {
-              uVar4 = (((param_5 & 0x1ffffff) - 1) + uVar4) / (param_5 & 0x1ffffff);
+              uVar4 = (((defHeight & 0x1ffffff) - 1) + uVar4) / (defHeight & 0x1ffffff);
             }
             *(uint *)((longlong)pSVar1 + uVar3 * 8 + 4) = uVar4;
             uVar4 = (int)uVar3 + 1;
             uVar3 = (ulonglong)uVar4;
-            uVar2 = param_1->dynamicSceneSizeStepCount;
+            uVar2 = pContext->dynamicSceneSizeStepCount;
           } while (uVar4 < uVar2);
-          uVar4 = param_1->dynamicSizeCount;
+          uVar4 = pContext->dynamicSizeCount;
         }
-        param_1->dynamicSizeCount = uVar4 + uVar2;
+        pContext->dynamicSizeCount = uVar4 + uVar2;
         return pSVar1;
       }
                     /* WARNING: Subroutine does not return */
@@ -323,17 +324,17 @@ R_TG_GetDynamicSizes
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl R_TG_AddOutputResource(R_TG_Script *param_1,char *param_2)
+void __cdecl R_TG_AddOutputResource(R_TG_Script *pScript,char *pName)
 
 {
-  if (0x23 < param_1->outputResourceCount) {
+  if (0x23 < pScript->outputResourceCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.cpp",0x82,
                        ASSERT_TYPE_ASSERT,
                        "(pScript->outputResourceCount < pScript->outputResourceLimit)","%s");
   }
-  param_1->outputResourceNames[param_1->outputResourceCount] = param_2;
-  param_1->outputResourceCount = param_1->outputResourceCount + 1;
+  pScript->outputResourceNames[pScript->outputResourceCount] = pName;
+  pScript->outputResourceCount = pScript->outputResourceCount + 1;
   return;
 }
 
@@ -357,7 +358,7 @@ void __cdecl R_TG_AddOutputResource(R_TG_Script *param_1,char *param_2)
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-uint __cdecl R_TG_AddTask(R_TG_Script *param_1,uint param_2,R_TG_AddTaskStack *param_3)
+uint __cdecl R_TG_AddTask(R_TG_Script *pScript,uint index,R_TG_AddTaskStack *stack)
 
 {
   undefined8 *puVar1;
@@ -397,12 +398,11 @@ uint __cdecl R_TG_AddTask(R_TG_Script *param_1,uint param_2,R_TG_AddTaskStack *p
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_218;
-  if (param_3->paramArgCount ==
-      g_R_TG_defs[param_2].taskDataCount + g_R_TG_defs[param_2].userParamCount) {
-    if (param_3->handleArgCount == g_R_TG_defs[param_2].handleParamCount) {
-      if ((param_3->pDynamicSizes != (R_TG_DynamicSizes *)0x0) == g_R_TG_defs[param_2].dynamicSizes)
-      {
-        if (0x14f < param_1->taskCount) {
+  if (stack->paramArgCount == g_R_TG_defs[index].taskDataCount + g_R_TG_defs[index].userParamCount)
+  {
+    if (stack->handleArgCount == g_R_TG_defs[index].handleParamCount) {
+      if ((stack->pDynamicSizes != (R_TG_DynamicSizes *)0x0) == g_R_TG_defs[index].dynamicSizes) {
+        if (0x14f < pScript->taskCount) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.cpp",
                              0xa2,ASSERT_TYPE_ASSERT,
@@ -410,19 +410,19 @@ uint __cdecl R_TG_AddTask(R_TG_Script *param_1,uint param_2,R_TG_AddTaskStack *p
                              "pScript->taskCount doesn\'t index tg::taskLimit\n\t%i not in [0, %i)")
           ;
         }
-        uVar4 = param_1->taskCount;
-        pTVar2 = param_1->tasks + uVar4;
-        param_1->taskCount = uVar4 + 1;
-        pCVar17 = param_1->taskResources + param_1->taskResourceCount;
-        local_1c0 = param_1->conditionType;
-        uVar5 = param_1->userDataUsed;
-        pCVar25 = (CreateResourceDesc *)(param_1->attachments + param_1->attachmentCount);
-        pCVar3 = (CreateResourceDesc *)(param_1->systemData + param_1->systemDataUsed);
-        local_1b8 = param_1->pCondition;
+        uVar4 = pScript->taskCount;
+        pTVar2 = pScript->tasks + uVar4;
+        pScript->taskCount = uVar4 + 1;
+        pCVar17 = pScript->taskResources + pScript->taskResourceCount;
+        local_1c0 = pScript->conditionType;
+        uVar5 = pScript->userDataUsed;
+        pCVar25 = (CreateResourceDesc *)(pScript->attachments + pScript->attachmentCount);
+        pCVar3 = (CreateResourceDesc *)(pScript->systemData + pScript->systemDataUsed);
+        local_1b8 = pScript->pCondition;
         Com_sprintf<128>(&local_c8,"%s_%d");
-        pcVar13 = WriteBuffer(local_c8,param_1->buffer,0xa000,&param_1->bufferUsed);
+        pcVar13 = WriteBuffer(local_c8,pScript->buffer,0xa000,&pScript->bufferUsed);
         pTVar2->pName = pcVar13;
-        RVar6 = g_R_TG_defs[param_2].type;
+        RVar6 = g_R_TG_defs[index].type;
         if (RVar6 == R_TG_TaskType_Compute) {
           pTVar2->flags = 0x100;
         }
@@ -432,19 +432,19 @@ uint __cdecl R_TG_AddTask(R_TG_Script *param_1,uint param_2,R_TG_AddTaskStack *p
         else if (RVar6 == R_TG_TaskType_Resource) {
           pTVar2->flags = 4;
         }
-        if (param_1->async != false) {
+        if (pScript->async != false) {
           pTVar2->flags = pTVar2->flags | 0x400;
         }
         uVar10 = 0;
-        pTVar2->typeIndex = param_2;
+        pTVar2->typeIndex = index;
         local_1d8 = 0;
         local_1c4 = 0;
-        pRVar23 = g_R_TG_defs[param_2].pElements;
-        if ((g_R_TG_defs[param_2].pElements)->resourceType != eResourceType_Unknown) {
+        pRVar23 = g_R_TG_defs[index].pElements;
+        if ((g_R_TG_defs[index].pElements)->resourceType != eResourceType_Unknown) {
           do {
             local_1c8 = 1;
             if (pRVar23->width != 0) {
-              if (0x13f < param_1->taskResourceCount + pTVar2->createResourceCount) {
+              if (0x13f < pScript->taskResourceCount + pTVar2->createResourceCount) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.cpp"
                                    ,0xcf,ASSERT_TYPE_ASSERT,
@@ -456,50 +456,50 @@ uint __cdecl R_TG_AddTask(R_TG_Script *param_1,uint param_2,R_TG_AddTaskStack *p
               pCVar18 = pCVar17 + pTVar2->createResourceCount;
               pTVar2->createResourceCount = pTVar2->createResourceCount + 1;
               Com_sprintf<128>(&local_c8,"%s_%d_%s");
-              pcVar13 = WriteBuffer(local_c8,param_1->buffer,0xa000,&param_1->bufferUsed);
+              pcVar13 = WriteBuffer(local_c8,pScript->buffer,0xa000,&pScript->bufferUsed);
               pCVar18->pName = pcVar13;
               *(eResourceType *)&pCVar18->_padding_ = pRVar23->resourceType;
-              if (param_3->pDynamicSizes == (R_TG_DynamicSizes *)0x0) {
+              if (stack->pDynamicSizes == (R_TG_DynamicSizes *)0x0) {
                 uVar9 = R_TG_GetParameterValue
-                                  (param_3->paramArgs,(param_1->sceneSize).v[0],
-                                   (param_1->displaySize).v[0],pRVar23->width);
+                                  (stack->paramArgs,(pScript->sceneSize).v[0],
+                                   (pScript->displaySize).v[0],pRVar23->width);
                 *(uint *)&pCVar18->_padding_ = uVar9;
                 uVar9 = R_TG_GetParameterValue
-                                  (param_3->paramArgs,(param_1->sceneSize).v[1],
-                                   (param_1->displaySize).v[1],pRVar23->height);
+                                  (stack->paramArgs,(pScript->sceneSize).v[1],
+                                   (pScript->displaySize).v[1],pRVar23->height);
                 *(uint *)((longlong)&pCVar18->_padding_ + 4) = uVar9;
               }
               else {
-                pCVar18->_padding_ = (longlong)param_3->pDynamicSizes->sizes[0];
+                pCVar18->_padding_ = (longlong)stack->pDynamicSizes->sizes[0];
               }
-              uVar9 = R_TG_GetParameterValue(param_3->paramArgs,0,0,pRVar23->depth);
+              uVar9 = R_TG_GetParameterValue(stack->paramArgs,0,0,pRVar23->depth);
               *(uint *)&pCVar18->_padding_ = uVar9;
-              uVar9 = R_TG_GetParameterValue(param_3->paramArgs,0,0,pRVar23->mipsCountOrIndex);
+              uVar9 = R_TG_GetParameterValue(stack->paramArgs,0,0,pRVar23->mipsCountOrIndex);
               *(uint *)&pCVar18->_padding_ = uVar9;
-              uVar9 = R_TG_GetParameterValue(param_3->paramArgs,0,0,pRVar23->arraySizeOrIndex);
+              uVar9 = R_TG_GetParameterValue(stack->paramArgs,0,0,pRVar23->arraySizeOrIndex);
               *(uint *)((longlong)&pCVar18->_padding_ + 4) = uVar9;
               uVar9 = 1;
               if (pRVar23->temporalIndex != 0) {
                 uVar9 = pRVar23->temporalIndex;
               }
               *(uint *)((longlong)&pCVar18->_padding_ + 4) = uVar9;
-              uVar9 = R_TG_GetParameterValue(param_3->paramArgs,0,0,pRVar23->format);
+              uVar9 = R_TG_GetParameterValue(stack->paramArgs,0,0,pRVar23->format);
               *(uint *)((longlong)&pCVar18->_padding_ + 4) = uVar9;
               *(uint *)&pCVar18->_padding_ = uVar9;
-              uVar9 = R_TG_GetParameterValue(param_3->paramArgs,0,0,pRVar23->multisample);
+              uVar9 = R_TG_GetParameterValue(stack->paramArgs,0,0,pRVar23->multisample);
               *(uint *)&pCVar18->_padding_ = uVar9;
-              uVar9 = R_TG_GetParameterValue(param_3->paramArgs,0,0,pRVar23->flags);
+              uVar9 = R_TG_GetParameterValue(stack->paramArgs,0,0,pRVar23->flags);
               *(uint *)((longlong)&pCVar18->_padding_ + 4) = uVar9;
               *(R_RT_Flags *)((longlong)&pCVar18->_padding_ + 4) = pRVar23->rtFlags;
               pCVar18->_padding_ = (longlong)pRVar23->pClear;
               pSVar14 = R_TG_GetDynamicSizes
-                                  (param_1,param_3->pDynamicSizes,(Size *)&pCVar18->_padding_,
+                                  (pScript,stack->pDynamicSizes,(Size *)&pCVar18->_padding_,
                                    pRVar23->width,pRVar23->height);
               pCVar18->_padding_ = (longlong)pSVar14;
               if ((pCVar18->_padding_ & 0x100000000000) != 0) {
-                R_TG_AddOutputResource(param_1,pCVar18->pName);
+                R_TG_AddOutputResource(pScript,pCVar18->pName);
               }
-              if ((g_R_TG_defs[param_2].type == R_TG_TaskType_Resource) &&
+              if ((g_R_TG_defs[index].type == R_TG_TaskType_Resource) &&
                  (*(int *)((longlong)&pCVar18->_padding_ + 4) == 2)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.cpp"
@@ -509,14 +509,14 @@ uint __cdecl R_TG_AddTask(R_TG_Script *param_1,uint param_2,R_TG_AddTaskStack *p
               }
               local_1c8 = *(uint *)((longlong)&pCVar18->_padding_ + 4);
               if (pRVar23->elementType != 3) {
-                if (0x1ff < param_1->resourceNameCount) {
+                if (0x1ff < pScript->resourceNameCount) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.cpp"
                                      ,0xf9,ASSERT_TYPE_ASSERT,
                                      "(pScript->resourceNameCount < pScript->resourceNameLimit)",
                                      "%s");
                 }
-                if (*param_3->handleArgs[uVar10] != 0xffffffff) {
+                if (*stack->handleArgs[uVar10] != 0xffffffff) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.cpp"
                                      ,0xfa,ASSERT_TYPE_ASSERT,
@@ -524,10 +524,10 @@ uint __cdecl R_TG_AddTask(R_TG_Script *param_1,uint param_2,R_TG_AddTaskStack *p
                                      "%s\n\tAn already valid handle was passed to a _CREATE attachment. If this is intended behavior, clear the handle first."
                                     );
                 }
-                param_1->resourceNames[param_1->resourceNameCount] = pCVar18->pName;
-                uVar9 = param_1->resourceNameCount;
-                param_1->resourceNameCount = uVar9 + 1;
-                *param_3->handleArgs[uVar10] = uVar9;
+                pScript->resourceNames[pScript->resourceNameCount] = pCVar18->pName;
+                uVar9 = pScript->resourceNameCount;
+                pScript->resourceNameCount = uVar9 + 1;
+                *stack->handleArgs[uVar10] = uVar9;
               }
             }
             uVar9 = pRVar23->elementType;
@@ -535,7 +535,7 @@ uint __cdecl R_TG_AddTask(R_TG_Script *param_1,uint param_2,R_TG_AddTaskStack *p
               pTVar2->orderHint = pRVar23->flags;
             }
             else if (uVar9 == 5) {
-              if (0x100 < param_1->userDataUsed + g_R_TG_defs[param_2].taskDataCount) {
+              if (0x100 < pScript->userDataUsed + g_R_TG_defs[index].taskDataCount) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.cpp"
                                    ,0x106,ASSERT_TYPE_ASSERT,
@@ -543,16 +543,16 @@ uint __cdecl R_TG_AddTask(R_TG_Script *param_1,uint param_2,R_TG_AddTaskStack *p
                                    ,"%s");
               }
               uVar9 = 0;
-              if (g_R_TG_defs[param_2].taskDataCount != 0) {
+              if (g_R_TG_defs[index].taskDataCount != 0) {
                 do {
-                  uVar10 = g_R_TG_defs[param_2].userParamCount + uVar9;
+                  uVar10 = g_R_TG_defs[index].userParamCount + uVar9;
                   uVar9 = uVar9 + 1;
                   *(uint *)((longlong)
-                            &((CreateResourceDesc *)(param_1->userData + uVar5))->_padding_ +
-                           (ulonglong)pTVar2->userDataCount * 4) = param_3->paramArgs[uVar10];
+                            &((CreateResourceDesc *)(pScript->userData + uVar5))->_padding_ +
+                           (ulonglong)pTVar2->userDataCount * 4) = stack->paramArgs[uVar10];
                   pTVar2->userDataCount = pTVar2->userDataCount + 1;
                   uVar10 = local_1d8;
-                } while (uVar9 < g_R_TG_defs[param_2].taskDataCount);
+                } while (uVar9 < g_R_TG_defs[index].taskDataCount);
               }
             }
             else if (uVar9 == 6) {
@@ -561,14 +561,14 @@ uint __cdecl R_TG_AddTask(R_TG_Script *param_1,uint param_2,R_TG_AddTaskStack *p
                 uVar9 = pTVar2->systemDataCount;
               }
               pTVar2->systemDataCount = uVar9;
-              if (0x100 < uVar9 + param_1->systemDataUsed) {
+              if (0x100 < uVar9 + pScript->systemDataUsed) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.cpp"
                                    ,0x10d,ASSERT_TYPE_ASSERT,
                                    "(pScript->systemDataUsed + taskDesc.systemDataCount <= pScript->dataLimit)"
                                    ,"%s");
               }
-              uVar9 = R_TG_GetParameterValue(param_3->paramArgs,0,0,pRVar23->flags);
+              uVar9 = R_TG_GetParameterValue(stack->paramArgs,0,0,pRVar23->flags);
               *(uint *)((longlong)&pCVar3->_padding_ + (ulonglong)pRVar23->temporalIndex * 4) =
                    uVar9;
             }
@@ -599,7 +599,7 @@ uint __cdecl R_TG_AddTask(R_TG_Script *param_1,uint param_2,R_TG_AddTaskStack *p
               uVar10 = 0;
               if (local_1c8 != 0) {
                 do {
-                  if (0x63f < pTVar2->attachmentCount + param_1->attachmentCount) {
+                  if (0x63f < pTVar2->attachmentCount + pScript->attachmentCount) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.cpp"
                                        ,0x123,ASSERT_TYPE_ASSERT,
@@ -617,7 +617,7 @@ uint __cdecl R_TG_AddTask(R_TG_Script *param_1,uint param_2,R_TG_AddTaskStack *p
                   }
                   *(eResourceType *)(&pCVar25->_padding_ + uVar24 * 6) = eVar11;
                   if (pRVar23->width == 0) {
-                    if (*param_3->handleArgs[local_1d8] == 0xffffffff) {
+                    if (*stack->handleArgs[local_1d8] == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.cpp"
                                          ,0x13b,ASSERT_TYPE_ASSERT,
@@ -625,7 +625,7 @@ uint __cdecl R_TG_AddTask(R_TG_Script *param_1,uint param_2,R_TG_AddTaskStack *p
                                          "%s\n\tInvalid handle, resource has not been initialized.")
                       ;
                     }
-                    if (param_1->resourceNameCount <= *param_3->handleArgs[local_1d8]) {
+                    if (pScript->resourceNameCount <= *stack->handleArgs[local_1d8]) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.cpp"
                                          ,0x13c,ASSERT_TYPE_ASSERT,
@@ -636,7 +636,7 @@ uint __cdecl R_TG_AddTask(R_TG_Script *param_1,uint param_2,R_TG_AddTaskStack *p
                               ((uchar *)((longlong)&pCVar25->_padding_ + uVar24 * 0x30 + 7),
                                pRVar23->temporalIndex);
                     (&pCVar25->_padding_)[uVar24 * 6] =
-                         (longlong)param_1->resourceNames[*param_3->handleArgs[local_1d8]];
+                         (longlong)pScript->resourceNames[*stack->handleArgs[local_1d8]];
                     *(eResourceState *)((longlong)&pCVar25->_padding_ + uVar24 * 0x30 + 4) =
                          pRVar23->state;
                   }
@@ -659,16 +659,16 @@ uint __cdecl R_TG_AddTask(R_TG_Script *param_1,uint param_2,R_TG_AddTaskStack *p
                   }
                   if (pRVar23->elementType == 2) {
                     Com_sprintf<128>(&local_c8,"%s_%d");
-                    pcVar13 = WriteBuffer(local_c8,param_1->buffer,0xa000,&param_1->bufferUsed);
+                    pcVar13 = WriteBuffer(local_c8,pScript->buffer,0xa000,&pScript->bufferUsed);
                     (&pCVar25->_padding_)[uVar24 * 6] = (longlong)pcVar13;
-                    if (0x1ff < param_1->resourceNameCount) {
+                    if (0x1ff < pScript->resourceNameCount) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.cpp"
                                          ,0x149,ASSERT_TYPE_ASSERT,
                                          "(pScript->resourceNameCount < pScript->resourceNameLimit)"
                                          ,"%s");
                     }
-                    param_1->resourceNames[param_1->resourceNameCount] =
+                    pScript->resourceNames[pScript->resourceNameCount] =
                          (char *)(&pCVar25->_padding_)[uVar24 * 6];
                     if (0xb < local_1c4) {
                     /* WARNING: Subroutine does not return */
@@ -678,25 +678,24 @@ uint __cdecl R_TG_AddTask(R_TG_Script *param_1,uint param_2,R_TG_AddTaskStack *p
                     }
                     uVar22 = (ulonglong)local_1c4;
                     local_1c4 = local_1c4 + 1;
-                    *(uint **)(local_180 + uVar22 * 4 + -2) = param_3->handleArgs[local_1d8];
-                    uVar9 = param_1->resourceNameCount;
+                    *(uint **)(local_180 + uVar22 * 4 + -2) = stack->handleArgs[local_1d8];
+                    uVar9 = pScript->resourceNameCount;
                     local_180[uVar22 * 4] = uVar9;
-                    param_1->resourceNameCount = uVar9 + 1;
+                    pScript->resourceNameCount = uVar9 + 1;
                   }
                   *(uint *)(&pCVar25->_padding_ + uVar24 * 6) = pRVar23->access;
                   pCVar18 = pCVar25;
-                  uVar9 = R_TG_GetParameterValue(param_3->paramArgs,0,0,pRVar23->flags);
+                  uVar9 = R_TG_GetParameterValue(stack->paramArgs,0,0,pRVar23->flags);
                   *(uint *)(&pCVar18->_padding_ + uVar24 * 6) = uVar9;
                   iVar19 = (int)(&pCVar18->_padding_)[uVar24 * 6];
                   if (iVar19 == 0x20) {
-                    *(uint *)(&pCVar18->_padding_ + uVar24 * 6) = param_1->colorFlags | uVar9;
+                    *(uint *)(&pCVar18->_padding_ + uVar24 * 6) = pScript->colorFlags | uVar9;
                   }
                   else if (iVar19 == 0x40) {
-                    *(uint *)(&pCVar18->_padding_ + uVar24 * 6) = param_1->depthFlags | uVar9;
+                    *(uint *)(&pCVar18->_padding_ + uVar24 * 6) = pScript->depthFlags | uVar9;
                   }
                   if (pRVar23->width == 0) {
-                    uVar9 = R_TG_GetParameterValue(param_3->paramArgs,0,0,pRVar23->arraySizeOrIndex)
-                    ;
+                    uVar9 = R_TG_GetParameterValue(stack->paramArgs,0,0,pRVar23->arraySizeOrIndex);
                   }
                   else {
                     uVar9 = 0xff;
@@ -704,8 +703,7 @@ uint __cdecl R_TG_AddTask(R_TG_Script *param_1,uint param_2,R_TG_AddTaskStack *p
                   truncate_store<unsigned_char,unsigned_int>
                             ((uchar *)((longlong)&pCVar18->_padding_ + uVar24 * 0x30 + 4),uVar9);
                   if (pRVar23->width == 0) {
-                    uVar9 = R_TG_GetParameterValue(param_3->paramArgs,0,0,pRVar23->mipsCountOrIndex)
-                    ;
+                    uVar9 = R_TG_GetParameterValue(stack->paramArgs,0,0,pRVar23->mipsCountOrIndex);
                   }
                   else {
                     uVar9 = 0xff;
@@ -713,7 +711,7 @@ uint __cdecl R_TG_AddTask(R_TG_Script *param_1,uint param_2,R_TG_AddTaskStack *p
                   truncate_store<unsigned_char,unsigned_int>
                             ((uchar *)((longlong)&pCVar25->_padding_ + uVar24 * 0x30 + 5),uVar9);
                   if (pRVar23->width == 0) {
-                    uVar9 = R_TG_GetParameterValue(param_3->paramArgs,0,0,pRVar23->segmentIndex);
+                    uVar9 = R_TG_GetParameterValue(stack->paramArgs,0,0,pRVar23->segmentIndex);
                   }
                   else {
                     uVar9 = 0xff;
@@ -750,17 +748,17 @@ uint __cdecl R_TG_AddTask(R_TG_Script *param_1,uint param_2,R_TG_AddTaskStack *p
           uVar24 = 0;
           pTVar2->conditionType = local_1c0;
           uVar10 = 0;
-          if (param_1->conditionFuncCount[lVar15] != 0) {
+          if (pScript->conditionFuncCount[lVar15] != 0) {
             do {
               uVar9 = (uint)uVar24;
-              if (local_1b8 == param_1->conditionFuncs[lVar15][uVar24]) {
+              if (local_1b8 == pScript->conditionFuncs[lVar15][uVar24]) {
                 pTVar2->conditionIndex = uVar9;
                 uVar20 = uVar9;
               }
               else {
                 uVar20 = pTVar2->conditionIndex;
               }
-              uVar10 = param_1->conditionFuncCount[lVar15];
+              uVar10 = pScript->conditionFuncCount[lVar15];
               uVar24 = (ulonglong)(uVar9 + 1);
             } while (uVar9 + 1 < uVar10);
             if (uVar20 != 0xffffffff) goto LAB_14213a252;
@@ -772,29 +770,29 @@ uint __cdecl R_TG_AddTask(R_TG_Script *param_1,uint param_2,R_TG_AddTaskStack *p
                                "(pScript->conditionFuncCount[conditionType] < g_R_TG_conditionLimit[conditionType])"
                                ,"%s");
           }
-          uVar10 = param_1->conditionFuncCount[lVar15];
-          param_1->conditionFuncCount[lVar15] = uVar10 + 1;
+          uVar10 = pScript->conditionFuncCount[lVar15];
+          pScript->conditionFuncCount[lVar15] = uVar10 + 1;
           pTVar2->conditionIndex = uVar10;
-          param_1->conditionFuncs[lVar15][uVar10] = local_1b8;
+          pScript->conditionFuncs[lVar15][uVar10] = local_1b8;
         }
 LAB_14213a252:
-        if (param_1->gpuTimer != 0) {
+        if (pScript->gpuTimer != 0) {
           uVar10 = 1;
           if (1 < (int)pTVar2->systemDataCount) {
             uVar10 = pTVar2->systemDataCount;
           }
           pTVar2->systemDataCount = uVar10;
-          if (0x100 < uVar10 + param_1->systemDataUsed) {
+          if (0x100 < uVar10 + pScript->systemDataUsed) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.cpp",
                                0x17a,ASSERT_TYPE_ASSERT,
                                "(pScript->systemDataUsed + taskDesc.systemDataCount <= pScript->dataLimit)"
                                ,"%s");
           }
-          *(uint *)&pCVar3->_padding_ = param_1->gpuTimer;
+          *(uint *)&pCVar3->_padding_ = pScript->gpuTimer;
         }
         pCVar18 = (CreateResourceDesc *)0x0;
-        pTVar2->orderHint = pTVar2->orderHint + param_1->orderHint;
+        pTVar2->orderHint = pTVar2->orderHint + pScript->orderHint;
         pCVar16 = pCVar18;
         if (pTVar2->createResourceCount != 0) {
           pCVar16 = pCVar17;
@@ -807,31 +805,31 @@ LAB_14213a252:
         pTVar2->pAttachments = (AttachmentDesc *)pCVar17;
         pCVar17 = pCVar18;
         if (pTVar2->userDataCount != 0) {
-          pCVar17 = (CreateResourceDesc *)(param_1->userData + uVar5);
+          pCVar17 = (CreateResourceDesc *)(pScript->userData + uVar5);
         }
         pTVar2->pUserData = (uint *)pCVar17;
         if (pTVar2->systemDataCount != 0) {
           pCVar18 = pCVar3;
         }
         pTVar2->pSystemData = (uint *)pCVar18;
-        param_1->taskResourceCount = param_1->taskResourceCount + pTVar2->createResourceCount;
-        param_1->attachmentCount = param_1->attachmentCount + pTVar2->attachmentCount;
-        param_1->userDataUsed = param_1->userDataUsed + pTVar2->userDataCount;
-        param_1->systemDataUsed = param_1->systemDataUsed + pTVar2->systemDataCount;
-        param_1->colorFlags = 0;
-        param_1->depthFlags = 0;
-        if (0x150 < param_1->taskCount) {
+        pScript->taskResourceCount = pScript->taskResourceCount + pTVar2->createResourceCount;
+        pScript->attachmentCount = pScript->attachmentCount + pTVar2->attachmentCount;
+        pScript->userDataUsed = pScript->userDataUsed + pTVar2->userDataCount;
+        pScript->systemDataUsed = pScript->systemDataUsed + pTVar2->systemDataCount;
+        pScript->colorFlags = 0;
+        pScript->depthFlags = 0;
+        if (0x150 < pScript->taskCount) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.cpp",
                              0x189,ASSERT_TYPE_ASSERT,"(pScript->taskCount <= tg::taskLimit)","%s");
         }
-        if (0x140 < param_1->taskResourceCount) {
+        if (0x140 < pScript->taskResourceCount) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.cpp",
                              0x18a,ASSERT_TYPE_ASSERT,
                              "(pScript->taskResourceCount <= tg::resourceLimit)","%s");
         }
-        if (0x640 < param_1->attachmentCount) {
+        if (0x640 < pScript->attachmentCount) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.cpp",
                              0x18b,ASSERT_TYPE_ASSERT,
@@ -879,10 +877,10 @@ LAB_14213a252:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl cClearColorTargetsInNextTask(R_TG_Script *param_1)
+void __cdecl cClearColorTargetsInNextTask(R_TG_Script *pScript)
 
 {
-  param_1->colorFlags = 2;
+  pScript->colorFlags = 2;
   return;
 }
 
@@ -903,10 +901,10 @@ void __cdecl cClearColorTargetsInNextTask(R_TG_Script *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl cClearDepthTargetInNextTask(R_TG_Script *param_1)
+void __cdecl cClearDepthTargetInNextTask(R_TG_Script *pScript)
 
 {
-  param_1->depthFlags = 2;
+  pScript->depthFlags = 2;
   return;
 }
 
@@ -927,10 +925,10 @@ void __cdecl cClearDepthTargetInNextTask(R_TG_Script *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl cOrderHintBegin(R_TG_Script *param_1,int param_2)
+void __cdecl cOrderHintBegin(R_TG_Script *pScript,int hint)
 
 {
-  param_1->orderHint = param_2;
+  pScript->orderHint = hint;
   return;
 }
 
@@ -951,10 +949,10 @@ void __cdecl cOrderHintBegin(R_TG_Script *param_1,int param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl cOrderHintEnd(R_TG_Script *param_1)
+void __cdecl cOrderHintEnd(R_TG_Script *pScript)
 
 {
-  param_1->orderHint = 0;
+  pScript->orderHint = 0;
   return;
 }
 
@@ -975,20 +973,20 @@ void __cdecl cOrderHintEnd(R_TG_Script *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl cAddDependencyBetweenTwoTasks(R_TG_Script *param_1,uint param_2,uint param_3)
+void __cdecl cAddDependencyBetweenTwoTasks(R_TG_Script *pScript,uint srcTask,uint dstTask)
 
 {
-  if (0x1f < param_1->taskDependencyCount) {
+  if (0x1f < pScript->taskDependencyCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_taskgraph_def.cpp",0x1aa,
                        ASSERT_TYPE_ASSERT,
                        "(pScript->taskDependencyCount < pScript->taskDependencyLimit)","%s");
   }
   truncate_store<unsigned_short,unsigned_int>
-            (&param_1->taskDependencies[param_1->taskDependencyCount].srcTask,param_2);
+            (&pScript->taskDependencies[pScript->taskDependencyCount].srcTask,srcTask);
   truncate_store<unsigned_short,unsigned_int>
-            (&param_1->taskDependencies[param_1->taskDependencyCount].dstTask,param_3);
-  param_1->taskDependencyCount = param_1->taskDependencyCount + 1;
+            (&pScript->taskDependencies[pScript->taskDependencyCount].dstTask,dstTask);
+  pScript->taskDependencyCount = pScript->taskDependencyCount + 1;
   return;
 }
 
@@ -1009,11 +1007,11 @@ void __cdecl cAddDependencyBetweenTwoTasks(R_TG_Script *param_1,uint param_2,uin
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl cAddDependencyInNextTask(R_TG_Script *param_1,uint param_2)
+void __cdecl cAddDependencyInNextTask(R_TG_Script *pScript,uint srcTask)
 
 {
-  if (param_2 != 0xffffffff) {
-    cAddDependencyBetweenTwoTasks(param_1,param_2,param_1->taskCount);
+  if (srcTask != 0xffffffff) {
+    cAddDependencyBetweenTwoTasks(pScript,srcTask,pScript->taskCount);
     return;
   }
   return;
@@ -1036,10 +1034,10 @@ void __cdecl cAddDependencyInNextTask(R_TG_Script *param_1,uint param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl cAddDependencyBetweenPreviousAndNextTask(R_TG_Script *param_1)
+void __cdecl cAddDependencyBetweenPreviousAndNextTask(R_TG_Script *pScript)
 
 {
-  cAddDependencyBetweenTwoTasks(param_1,param_1->taskCount - 1,param_1->taskCount);
+  cAddDependencyBetweenTwoTasks(pScript,pScript->taskCount - 1,pScript->taskCount);
   return;
 }
 
@@ -1060,11 +1058,11 @@ void __cdecl cAddDependencyBetweenPreviousAndNextTask(R_TG_Script *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl cConditionBegin(R_TG_Script *param_1,_func___cdecl_bool_GfxViewInfo_ptr *param_2)
+void __cdecl cConditionBegin(R_TG_Script *pScript,_func___cdecl_bool_GfxViewInfo_ptr *pCondition)
 
 {
-  param_1->pCondition = param_2;
-  param_1->conditionType = eCondition_CompileTime;
+  pScript->pCondition = pCondition;
+  pScript->conditionType = eCondition_CompileTime;
   return;
 }
 
@@ -1085,11 +1083,12 @@ void __cdecl cConditionBegin(R_TG_Script *param_1,_func___cdecl_bool_GfxViewInfo
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl cConditionLightBegin(R_TG_Script *param_1,_func___cdecl_bool_GfxViewInfo_ptr *param_2)
+void __cdecl
+cConditionLightBegin(R_TG_Script *pScript,_func___cdecl_bool_GfxViewInfo_ptr *pCondition)
 
 {
-  param_1->pCondition = param_2;
-  param_1->conditionType = eCondition_RenderTime;
+  pScript->pCondition = pCondition;
+  pScript->conditionType = eCondition_RenderTime;
   return;
 }
 
@@ -1110,11 +1109,11 @@ void __cdecl cConditionLightBegin(R_TG_Script *param_1,_func___cdecl_bool_GfxVie
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl cConditionEnd(R_TG_Script *param_1)
+void __cdecl cConditionEnd(R_TG_Script *pScript)
 
 {
-  param_1->pCondition = (_func___cdecl_bool_GfxViewInfo_ptr *)0x0;
-  param_1->conditionType = eCondition_CompileTime;
+  pScript->pCondition = (_func___cdecl_bool_GfxViewInfo_ptr *)0x0;
+  pScript->conditionType = eCondition_CompileTime;
   return;
 }
 
@@ -1135,10 +1134,10 @@ void __cdecl cConditionEnd(R_TG_Script *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl cGpuTimerBegin(R_TG_Script *param_1,uint param_2)
+void __cdecl cGpuTimerBegin(R_TG_Script *pScript,uint gpuTimer)
 
 {
-  param_1->gpuTimer = param_2;
+  pScript->gpuTimer = gpuTimer;
   return;
 }
 
@@ -1159,10 +1158,10 @@ void __cdecl cGpuTimerBegin(R_TG_Script *param_1,uint param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl cGpuTimerEnd(R_TG_Script *param_1)
+void __cdecl cGpuTimerEnd(R_TG_Script *pScript)
 
 {
-  param_1->gpuTimer = 0;
+  pScript->gpuTimer = 0;
   return;
 }
 
@@ -1183,10 +1182,10 @@ void __cdecl cGpuTimerEnd(R_TG_Script *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl cAsyncBegin(R_TG_Script *param_1)
+void __cdecl cAsyncBegin(R_TG_Script *pScript)
 
 {
-  param_1->async = true;
+  pScript->async = true;
   return;
 }
 
@@ -1207,10 +1206,10 @@ void __cdecl cAsyncBegin(R_TG_Script *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl cAsyncEnd(R_TG_Script *param_1)
+void __cdecl cAsyncEnd(R_TG_Script *pScript)
 
 {
-  param_1->async = false;
+  pScript->async = false;
   return;
 }
 
@@ -1232,60 +1231,60 @@ void __cdecl cAsyncEnd(R_TG_Script *param_1)
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-R_TG_Handle __cdecl cRtGlobalResource(R_TG_Script *param_1,char *param_2,GfxRenderTargetId param_3)
+R_TG_Handle __cdecl cRtGlobalResource(R_TG_Script *pScript,char *pName,GfxRenderTargetId rtId)
 
 {
   char *pcVar1;
   GfxPixelFormat GVar2;
   int iVar3;
-  char *pcVar4;
-  uint uVar5;
-  undefined4 uVar6;
-  R_RT_Surface *pRVar7;
+  char *pName_00;
+  uint uVar4;
+  undefined4 uVar5;
+  R_RT_Surface *pRVar6;
   undefined7 in_register_00000081;
   GfxRenderTargetId in_R9B;
   R_RT_Handle local_28;
   
-  pcVar4 = (char *)CONCAT71(in_register_00000081,param_3);
+  pName_00 = (char *)CONCAT71(in_register_00000081,rtId);
   R_RT_GetGlobal(&local_28,in_R9B);
-  *(char **)(param_2 + (ulonglong)*(uint *)(param_2 + 0xd320) * 8 + 0xc420) = pcVar4;
-  *(char **)(param_2 + (ulonglong)*(uint *)(param_2 + 0xc2f0) * 8 + 0xb2f0) = pcVar4;
-  pcVar1 = param_2 + ((ulonglong)*(uint *)(param_2 + 0xd320) + 0x629) * 0x20;
+  *(char **)(pName + (ulonglong)*(uint *)(pName + 0xd320) * 8 + 0xc420) = pName_00;
+  *(char **)(pName + (ulonglong)*(uint *)(pName + 0xc2f0) * 8 + 0xb2f0) = pName_00;
+  pcVar1 = pName + ((ulonglong)*(uint *)(pName + 0xd320) + 0x629) * 0x20;
   *(undefined8 *)pcVar1 = local_28._0_8_;
   *(undefined8 *)(pcVar1 + 8) = local_28.m_tracking._0_8_;
   *(char **)(pcVar1 + 0x10) = local_28.m_tracking.m_name;
   *(char **)(pcVar1 + 0x18) = local_28.m_tracking.m_location;
-  pcVar1 = param_2 + (ulonglong)*(uint *)(param_2 + 0xd320) * 0x50 + 0xc920;
-  pRVar7 = R_RT_Handle::GetSurface(&local_28);
-  if ((pRVar7->m_rtFlagsInternal >> 3 & 1) == 0) {
-    pRVar7 = R_RT_Handle::GetSurface(&local_28);
-    uVar6 = 0x40;
-    if ((pRVar7->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) ==
+  pcVar1 = pName + (ulonglong)*(uint *)(pName + 0xd320) * 0x50 + 0xc920;
+  pRVar6 = R_RT_Handle::GetSurface(&local_28);
+  if ((pRVar6->m_rtFlagsInternal >> 3 & 1) == 0) {
+    pRVar6 = R_RT_Handle::GetSurface(&local_28);
+    uVar5 = 0x40;
+    if ((pRVar6->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) ==
         R_RT_FlagInternal_None) {
-      uVar6 = 0x20;
+      uVar5 = 0x20;
     }
-    *(undefined4 *)pcVar1 = uVar6;
-    pRVar7 = R_RT_Handle::GetSurface(&local_28);
-    *(uint *)(pcVar1 + 8) = (uint)(pRVar7->m_image).m_base.width;
-    pRVar7 = R_RT_Handle::GetSurface(&local_28);
-    *(uint *)(pcVar1 + 0xc) = (uint)(pRVar7->m_image).m_base.height;
-    pRVar7 = R_RT_Handle::GetSurface(&local_28);
-    *(uint *)(pcVar1 + 0x10) = (uint)(pRVar7->m_image).m_base.depth;
-    pRVar7 = R_RT_Handle::GetSurface(&local_28);
-    *(uint *)(pcVar1 + 0x14) = (uint)(pRVar7->m_image).m_base.numElements;
-    pRVar7 = R_RT_Handle::GetSurface(&local_28);
-    uVar5 = (uint)(pRVar7->m_image).m_base.levelCount;
+    *(undefined4 *)pcVar1 = uVar5;
+    pRVar6 = R_RT_Handle::GetSurface(&local_28);
+    *(uint *)(pcVar1 + 8) = (uint)(pRVar6->m_image).m_base.width;
+    pRVar6 = R_RT_Handle::GetSurface(&local_28);
+    *(uint *)(pcVar1 + 0xc) = (uint)(pRVar6->m_image).m_base.height;
+    pRVar6 = R_RT_Handle::GetSurface(&local_28);
+    *(uint *)(pcVar1 + 0x10) = (uint)(pRVar6->m_image).m_base.depth;
+    pRVar6 = R_RT_Handle::GetSurface(&local_28);
+    *(uint *)(pcVar1 + 0x14) = (uint)(pRVar6->m_image).m_base.numElements;
+    pRVar6 = R_RT_Handle::GetSurface(&local_28);
+    uVar4 = (uint)(pRVar6->m_image).m_base.levelCount;
   }
   else {
     pcVar1[0] = '\0';
     pcVar1[1] = '\x02';
     pcVar1[2] = '\0';
     pcVar1[3] = '\0';
-    pRVar7 = R_RT_Handle::GetSurface(&local_28);
-    *(uint *)(pcVar1 + 8) = pRVar7->m_allocWidth;
-    pRVar7 = R_RT_Handle::GetSurface(&local_28);
-    uVar5 = 1;
-    *(uint *)(pcVar1 + 0xc) = pRVar7->m_allocHeight;
+    pRVar6 = R_RT_Handle::GetSurface(&local_28);
+    *(uint *)(pcVar1 + 8) = pRVar6->m_allocWidth;
+    pRVar6 = R_RT_Handle::GetSurface(&local_28);
+    uVar4 = 1;
+    *(uint *)(pcVar1 + 0xc) = pRVar6->m_allocHeight;
     pcVar1[0x10] = '\x01';
     pcVar1[0x11] = '\0';
     pcVar1[0x12] = '\0';
@@ -1295,27 +1294,27 @@ R_TG_Handle __cdecl cRtGlobalResource(R_TG_Script *param_1,char *param_2,GfxRend
     pcVar1[0x16] = '\0';
     pcVar1[0x17] = '\0';
   }
-  *(uint *)(pcVar1 + 0x18) = uVar5;
+  *(uint *)(pcVar1 + 0x18) = uVar4;
   pcVar1[0x1c] = '\x01';
   pcVar1[0x1d] = '\0';
   pcVar1[0x1e] = '\0';
   pcVar1[0x1f] = '\0';
-  uVar5 = *(uint *)(param_2 + 0xd320);
+  uVar4 = *(uint *)(pName + 0xd320);
   pcVar1[0x28] = '\x01';
   pcVar1[0x29] = '\0';
   pcVar1[0x2a] = '\0';
   pcVar1[0x2b] = '\0';
-  *(char **)(pcVar1 + 0x40) = param_2 + ((ulonglong)uVar5 + 0x629) * 0x20;
-  pRVar7 = R_RT_Handle::GetSurface(&local_28);
-  GVar2 = (pRVar7->m_image).m_base.format;
+  *(char **)(pcVar1 + 0x40) = pName + ((ulonglong)uVar4 + 0x629) * 0x20;
+  pRVar6 = R_RT_Handle::GetSurface(&local_28);
+  GVar2 = (pRVar6->m_image).m_base.format;
   *(GfxPixelFormat *)(pcVar1 + 0x24) = GVar2;
   *(GfxPixelFormat *)(pcVar1 + 0x20) = GVar2;
-  iVar3 = *(int *)(param_2 + 0xc2f0);
-  *(int *)(param_2 + 0xd320) = *(int *)(param_2 + 0xd320) + 1;
-  *(int *)&param_1->scriptName = iVar3;
-  *(int *)(param_2 + 0xc2f0) = iVar3 + 1;
-  R_TG_AddOutputResource((R_TG_Script *)param_2,pcVar4);
-  return (R_TG_Handle)(uint)param_1;
+  iVar3 = *(int *)(pName + 0xc2f0);
+  *(int *)(pName + 0xd320) = *(int *)(pName + 0xd320) + 1;
+  *(int *)&pScript->scriptName = iVar3;
+  *(int *)(pName + 0xc2f0) = iVar3 + 1;
+  R_TG_AddOutputResource((R_TG_Script *)pName,pName_00);
+  return (R_TG_Handle)(uint)pScript;
 }
 
 
@@ -1336,7 +1335,7 @@ R_TG_Handle __cdecl cRtGlobalResource(R_TG_Script *param_1,char *param_2,GfxRend
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-R_TG_Handle __cdecl cDisplayResource(R_TG_Script *param_1)
+R_TG_Handle __cdecl cDisplayResource(R_TG_Script *pScript)
 
 {
   undefined8 *puVar1;
@@ -1400,7 +1399,7 @@ R_TG_Handle __cdecl cDisplayResource(R_TG_Script *param_1)
   iVar4 = *(int *)(in_RDX + 0xc2f0);
   *(int *)(in_RDX + 0xd320) = *(int *)(in_RDX + 0xd320) + 1;
   uVar5 = *(uint *)(in_RDX + 0xc418);
-  *(int *)&param_1->scriptName = iVar4;
+  *(int *)&pScript->scriptName = iVar4;
   *(int *)(in_RDX + 0xc2f0) = iVar4 + 1;
   if (0x23 < uVar5) {
                     /* WARNING: Subroutine does not return */
@@ -1410,7 +1409,7 @@ R_TG_Handle __cdecl cDisplayResource(R_TG_Script *param_1)
   }
   *(char **)(in_RDX + 0xc2f8 + (ulonglong)*(uint *)(in_RDX + 0xc418) * 8) = "backbuffer";
   *(int *)(in_RDX + 0xc418) = *(int *)(in_RDX + 0xc418) + 1;
-  return (R_TG_Handle)(uint)param_1;
+  return (R_TG_Handle)(uint)pScript;
 }
 
 
@@ -1430,7 +1429,7 @@ R_TG_Handle __cdecl cDisplayResource(R_TG_Script *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-R_TG_Handle __cdecl cNullResource(R_TG_Script *param_1,char *param_2,eResourceType param_3)
+R_TG_Handle __cdecl cNullResource(R_TG_Script *pScript,char *pName,eResourceType type)
 
 {
   char *pcVar1;
@@ -1438,12 +1437,12 @@ R_TG_Handle __cdecl cNullResource(R_TG_Script *param_1,char *param_2,eResourceTy
   undefined4 in_register_00000084;
   undefined4 in_R9D;
   
-  *(ulonglong *)(param_2 + (ulonglong)*(uint *)(param_2 + 0xd320) * 8 + 0xc420) =
-       CONCAT44(in_register_00000084,param_3);
-  *(ulonglong *)(param_2 + (ulonglong)*(uint *)(param_2 + 0xc2f0) * 8 + 0xb2f0) =
-       CONCAT44(in_register_00000084,param_3);
-  pcVar1 = param_2 + (ulonglong)*(uint *)(param_2 + 0xd320) * 0x50 + 0xc920;
-  *(uint *)(param_2 + 0xd320) = *(uint *)(param_2 + 0xd320) + 1;
+  *(ulonglong *)(pName + (ulonglong)*(uint *)(pName + 0xd320) * 8 + 0xc420) =
+       CONCAT44(in_register_00000084,type);
+  *(ulonglong *)(pName + (ulonglong)*(uint *)(pName + 0xc2f0) * 8 + 0xb2f0) =
+       CONCAT44(in_register_00000084,type);
+  pcVar1 = pName + (ulonglong)*(uint *)(pName + 0xd320) * 0x50 + 0xc920;
+  *(uint *)(pName + 0xd320) = *(uint *)(pName + 0xd320) + 1;
   *(R_RT_Handle **)(pcVar1 + 0x40) = &g_R_TG_NullHandle;
   pcVar1[0x20] = '\0';
   pcVar1[0x21] = '\0';
@@ -1486,10 +1485,10 @@ R_TG_Handle __cdecl cNullResource(R_TG_Script *param_1,char *param_2,eResourceTy
   pcVar1[0x2d] = '\0';
   pcVar1[0x2e] = '\0';
   pcVar1[0x2f] = '\0';
-  iVar2 = *(int *)(param_2 + 0xc2f0);
-  *(int *)&param_1->scriptName = iVar2;
-  *(int *)(param_2 + 0xc2f0) = iVar2 + 1;
-  return (R_TG_Handle)(uint)param_1;
+  iVar2 = *(int *)(pName + 0xc2f0);
+  *(int *)&pScript->scriptName = iVar2;
+  *(int *)(pName + 0xc2f0) = iVar2 + 1;
+  return (R_TG_Handle)(uint)pScript;
 }
 
 
@@ -1510,8 +1509,8 @@ R_TG_Handle __cdecl cNullResource(R_TG_Script *param_1,char *param_2,eResourceTy
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 R_TG_Handle __cdecl
-cExternalResource(R_TG_Script *param_1,char *param_2,eResourceType param_3,uint param_4,uint param_5
-                 ,uint param_6,uint param_7)
+cExternalResource(R_TG_Script *pScript,char *pName,eResourceType type,uint width,uint height,
+                 uint depth,uint rtFlags)
 
 {
   uint *puVar1;
@@ -1519,29 +1518,29 @@ cExternalResource(R_TG_Script *param_1,char *param_2,eResourceType param_3,uint 
   undefined4 in_register_00000084;
   uint in_stack_00000040;
   
-  *(ulonglong *)(param_2 + (ulonglong)*(uint *)(param_2 + 0xd320) * 8 + 0xc420) =
-       CONCAT44(in_register_00000084,param_3);
-  *(ulonglong *)(param_2 + (ulonglong)*(uint *)(param_2 + 0xc2f0) * 8 + 0xb2f0) =
-       CONCAT44(in_register_00000084,param_3);
-  puVar1 = (uint *)(param_2 + (ulonglong)*(uint *)(param_2 + 0xd320) * 0x50 + 0xc920);
-  *(uint *)(param_2 + 0xd320) = *(uint *)(param_2 + 0xd320) + 1;
-  puVar1[2] = param_5;
-  puVar1[3] = param_6;
-  puVar1[4] = param_7;
+  *(ulonglong *)(pName + (ulonglong)*(uint *)(pName + 0xd320) * 8 + 0xc420) =
+       CONCAT44(in_register_00000084,type);
+  *(ulonglong *)(pName + (ulonglong)*(uint *)(pName + 0xc2f0) * 8 + 0xb2f0) =
+       CONCAT44(in_register_00000084,type);
+  puVar1 = (uint *)(pName + (ulonglong)*(uint *)(pName + 0xd320) * 0x50 + 0xc920);
+  *(uint *)(pName + 0xd320) = *(uint *)(pName + 0xd320) + 1;
+  puVar1[2] = height;
+  puVar1[3] = depth;
+  puVar1[4] = rtFlags;
   *(R_RT_Handle **)(puVar1 + 0x10) = &g_R_TG_CreateHandle;
   puVar1[8] = 0;
   puVar1[9] = 0;
   puVar1[0xb] = in_stack_00000040;
-  *puVar1 = param_4;
+  *puVar1 = width;
   puVar1[5] = 1;
   puVar1[7] = 1;
   puVar1[6] = 1;
   puVar1[10] = 1;
-  iVar2 = *(int *)(param_2 + 0xc2f0);
-  *(int *)&param_1->scriptName = iVar2;
-  *(int *)(param_2 + 0xc2f0) = iVar2 + 1;
-  R_TG_AddOutputResource((R_TG_Script *)param_2,(char *)CONCAT44(in_register_00000084,param_3));
-  return (R_TG_Handle)(uint)param_1;
+  iVar2 = *(int *)(pName + 0xc2f0);
+  *(int *)&pScript->scriptName = iVar2;
+  *(int *)(pName + 0xc2f0) = iVar2 + 1;
+  R_TG_AddOutputResource((R_TG_Script *)pName,(char *)CONCAT44(in_register_00000084,type));
+  return (R_TG_Handle)(uint)pScript;
 }
 
 
@@ -1562,8 +1561,8 @@ cExternalResource(R_TG_Script *param_1,char *param_2,eResourceType param_3,uint 
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 R_TG_Handle __cdecl
-cExternalResource(R_TG_Script *param_1,char *param_2,eResourceType param_3,uint param_4,uint param_5
-                 ,uint param_6,uint param_7,uint param_8,uint param_9,uint param_10)
+cExternalResource(R_TG_Script *pScript,char *pName,eResourceType type,uint width,uint height,
+                 uint depth,uint arraySize,uint levels,uint multisample,uint format)
 
 {
   uint *puVar1;
@@ -1571,27 +1570,27 @@ cExternalResource(R_TG_Script *param_1,char *param_2,eResourceType param_3,uint 
   undefined4 in_register_00000084;
   uint in_stack_00000058;
   
-  *(ulonglong *)(param_2 + (ulonglong)*(uint *)(param_2 + 0xd320) * 8 + 0xc420) =
-       CONCAT44(in_register_00000084,param_3);
-  *(ulonglong *)(param_2 + (ulonglong)*(uint *)(param_2 + 0xc2f0) * 8 + 0xb2f0) =
-       CONCAT44(in_register_00000084,param_3);
-  puVar1 = (uint *)(param_2 + (ulonglong)*(uint *)(param_2 + 0xd320) * 0x50 + 0xc920);
-  *(uint *)(param_2 + 0xd320) = *(uint *)(param_2 + 0xd320) + 1;
-  puVar1[2] = param_5;
-  puVar1[3] = param_6;
-  puVar1[4] = param_7;
-  puVar1[5] = param_8;
+  *(ulonglong *)(pName + (ulonglong)*(uint *)(pName + 0xd320) * 8 + 0xc420) =
+       CONCAT44(in_register_00000084,type);
+  *(ulonglong *)(pName + (ulonglong)*(uint *)(pName + 0xc2f0) * 8 + 0xb2f0) =
+       CONCAT44(in_register_00000084,type);
+  puVar1 = (uint *)(pName + (ulonglong)*(uint *)(pName + 0xd320) * 0x50 + 0xc920);
+  *(uint *)(pName + 0xd320) = *(uint *)(pName + 0xd320) + 1;
+  puVar1[2] = height;
+  puVar1[3] = depth;
+  puVar1[4] = arraySize;
+  puVar1[5] = levels;
   *(R_RT_Handle **)(puVar1 + 0x10) = &g_R_TG_CreateHandle;
-  puVar1[6] = param_9;
-  puVar1[10] = param_10;
+  puVar1[6] = multisample;
+  puVar1[10] = format;
   puVar1[9] = in_stack_00000058;
   puVar1[8] = in_stack_00000058;
-  *puVar1 = param_4;
+  *puVar1 = width;
   puVar1[7] = 1;
-  iVar2 = *(int *)(param_2 + 0xc2f0);
-  *(int *)&param_1->scriptName = iVar2;
-  *(int *)(param_2 + 0xc2f0) = iVar2 + 1;
-  R_TG_AddOutputResource((R_TG_Script *)param_2,(char *)CONCAT44(in_register_00000084,param_3));
-  return (R_TG_Handle)(uint)param_1;
+  iVar2 = *(int *)(pName + 0xc2f0);
+  *(int *)&pScript->scriptName = iVar2;
+  *(int *)(pName + 0xc2f0) = iVar2 + 1;
+  R_TG_AddOutputResource((R_TG_Script *)pName,(char *)CONCAT44(in_register_00000084,type));
+  return (R_TG_Handle)(uint)pScript;
 }
 

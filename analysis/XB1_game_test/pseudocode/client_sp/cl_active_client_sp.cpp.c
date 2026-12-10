@@ -9,10 +9,10 @@
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 ClActiveClientSP * __thiscall
-ClActiveClientSP::ClActiveClientSP(ClActiveClientSP *this,LocalClientNum_t param_1)
+ClActiveClientSP::ClActiveClientSP(ClActiveClientSP *this,LocalClientNum_t localClientNum)
 
 {
-  ClActiveClient::ClActiveClient((ClActiveClient *)this,param_1);
+  ClActiveClient::ClActiveClient((ClActiveClient *)this,localClientNum);
   this->_padding_ = (longlong)&_vftable_;
   (this->ps).meleeReaction.m_packed = 0;
   return this;
@@ -28,7 +28,7 @@ ClActiveClientSP::ClActiveClientSP(ClActiveClientSP *this,LocalClientNum_t param
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ClActiveClientSP::AllocateClients(HunkUser *param_1,int param_2)
+void __cdecl ClActiveClientSP::AllocateClients(HunkUser *hunkUser,int maxLocalClients)
 
 {
   ClActiveClient *this;
@@ -52,14 +52,14 @@ void __cdecl ClActiveClientSP::AllocateClients(HunkUser *param_1,int param_2)
   
   local_60 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
-  lVar7 = (longlong)param_2;
+  lVar7 = (longlong)maxLocalClients;
   if (ClActiveClient::ms_activeClientType != NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_active_client_sp.cpp",
                        0x1f,ASSERT_TYPE_ASSERT,"(ms_activeClientType == GameModeType::NONE)","%s");
   }
   uVar5 = 0;
-  if (2 < (uint)param_2) {
+  if (2 < (uint)maxLocalClients) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_active_client_sp.cpp",
                        0x20,ASSERT_TYPE_ASSERT,
@@ -67,7 +67,7 @@ void __cdecl ClActiveClientSP::AllocateClients(HunkUser *param_1,int param_2)
                        "maxLocalClients not in [0, STATIC_MAX_LOCAL_CLIENTS]\n\t%i not in [%i, %i]")
     ;
   }
-  _Dst = Mem_HunkUser_AllocInternal(param_1,lVar7 * 0xdae8,8,"ClActiveClientSP::AllocateClients");
+  _Dst = Mem_HunkUser_AllocInternal(hunkUser,lVar7 * 0xdae8,8,"ClActiveClientSP::AllocateClients");
   memset(_Dst,0,lVar7 * 0xdae8);
   if (0 < lVar7) {
     piVar4 = (int *)((longlong)_Dst + 0x1b4);
@@ -174,19 +174,19 @@ void __cdecl ClActiveClientSP::FreeClients(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ClActiveClientSP::ClearClient(LocalClientNum_t param_1)
+void __cdecl ClActiveClientSP::ClearClient(LocalClientNum_t localClientNum)
 
 {
   ClActiveClient *this;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_active_client_sp.cpp",
                        0x4c,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_active_client_sp.cpp",
                        0x4d,ASSERT_TYPE_ASSERT,
@@ -198,7 +198,7 @@ void __cdecl ClActiveClientSP::ClearClient(LocalClientNum_t param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_active_client_sp.cpp",
                        0x4e,ASSERT_TYPE_ASSERT,"(ms_activeClientType == GameModeType::SP)","%s");
   }
-  this = ClActiveClient::ms_activeClients[(int)param_1];
+  this = ClActiveClient::ms_activeClients[(int)localClientNum];
   if (this == (ClActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_active_client_sp.cpp",
@@ -206,10 +206,10 @@ void __cdecl ClActiveClientSP::ClearClient(LocalClientNum_t param_1)
   }
   (**(code **)this->_padding_)(this);
   memset(this,0,0xdae8);
-  ClActiveClient::ClActiveClient(this,param_1);
+  ClActiveClient::ClActiveClient(this,localClientNum);
   this->_padding_ = (longlong)&_vftable_;
   this[1].cmds[0xf].angles.v[2] = 0;
-  ClActiveClient::ms_activeClients[(int)param_1] = this;
+  ClActiveClient::ms_activeClients[(int)localClientNum] = this;
   ClActiveClient_Init_Obfuscation(this);
   return;
 }
@@ -267,11 +267,10 @@ void __thiscall ClActiveClientSP::Pause(ClActiveClientSP *this)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall
-ClActiveClientSP::ExecBinding(ClActiveClientSP *this,int param_1,int param_2,int param_3)
+void __thiscall ClActiveClientSP::ExecBinding(ClActiveClientSP *this,int kb,int key,int forceNotify)
 
 {
-  CL_InputSP_ExecBinding((LocalClientNum_t)this->_padding_,param_1,param_2,param_3);
+  CL_InputSP_ExecBinding((LocalClientNum_t)this->_padding_,kb,key,forceNotify);
   return;
 }
 
@@ -283,7 +282,7 @@ ClActiveClientSP::ExecBinding(ClActiveClientSP *this,int param_1,int param_2,int
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __thiscall ClActiveClientSP::ToggleSpecKeyboard(ClActiveClientSP *this,int param_1)
+void __thiscall ClActiveClientSP::ToggleSpecKeyboard(ClActiveClientSP *this,int key)
 
 {
   return;
@@ -297,7 +296,7 @@ void __thiscall ClActiveClientSP::ToggleSpecKeyboard(ClActiveClientSP *this,int 
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __thiscall ClActiveClientSP::SpecNextKeyboard(ClActiveClientSP *this,int param_1)
+void __thiscall ClActiveClientSP::SpecNextKeyboard(ClActiveClientSP *this,int key)
 
 {
   return;
@@ -311,7 +310,7 @@ void __thiscall ClActiveClientSP::SpecNextKeyboard(ClActiveClientSP *this,int pa
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __thiscall ClActiveClientSP::SpecPrevKeyboard(ClActiveClientSP *this,int param_1)
+void __thiscall ClActiveClientSP::SpecPrevKeyboard(ClActiveClientSP *this,int key)
 
 {
   return;
@@ -325,7 +324,7 @@ void __thiscall ClActiveClientSP::SpecPrevKeyboard(ClActiveClientSP *this,int pa
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-bool __thiscall ClActiveClientSP::TranslateButton(ClActiveClientSP *this,int param_1,int param_2)
+bool __thiscall ClActiveClientSP::TranslateButton(ClActiveClientSP *this,int button,int cmd)
 
 {
   return false;
@@ -510,10 +509,10 @@ FreeMoveType __thiscall ClActiveClientSP::GetFreeMoveType(ClActiveClientSP *this
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-void __thiscall ClActiveClientSP::UpdateCommandTime(ClActiveClientSP *this,ulong64 param_1)
+void __thiscall ClActiveClientSP::UpdateCommandTime(ClActiveClientSP *this,ulong64 usec)
 
 {
-  this->_padding_ = this->_padding_ + param_1;
+  this->_padding_ = this->_padding_ + usec;
   return;
 }
 

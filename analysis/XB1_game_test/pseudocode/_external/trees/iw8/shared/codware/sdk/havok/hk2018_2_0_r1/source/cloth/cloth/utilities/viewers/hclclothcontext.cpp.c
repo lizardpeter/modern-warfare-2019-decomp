@@ -5,7 +5,7 @@
 Entry * __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::IdPlusRefCount>_>
 ::_findEntry(hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::IdPlusRefCount>_>
-             *this,ulong64 *param_1)
+             *this,ulong64 *item)
 
 {
   ulong64 uVar1;
@@ -15,7 +15,7 @@ hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigne
   uint uVar5;
   uint uVar6;
   
-  uVar1 = *param_1;
+  uVar1 = *item;
   uVar6 = (int)uVar1 * -0x61c8864f;
   iVar3 = (int)(uVar1 >> 0x20);
   uVar5 = iVar3 * -0x61c8864f;
@@ -63,7 +63,7 @@ void __thiscall hclViewerColorScheme::~hclViewerColorScheme(hclViewerColorScheme
 
 uint __thiscall
 hclViewerColorScheme::getSimClothGeometryColor
-          (hclViewerColorScheme *this,hclSimClothInstance *param_1)
+          (hclViewerColorScheme *this,hclSimClothInstance *simClothInstance)
 
 {
   return 0xffa8e183;
@@ -76,9 +76,9 @@ hclViewerColorScheme::getSimClothGeometryColor
 void __cdecl hclClothContext::registerAllClothProcesses(void)
 
 {
-  RefPtrNoDtor<hkProcessFactory> RVar1;
+  RefPtrNoDtor<hkProcessFactory> factory;
   
-  RVar1 = hkProcessFactory::singleton;
+  factory = hkProcessFactory::singleton;
   hclSharedGeometryViewer::registerViewer();
   hclGeometryViewer::registerViewer();
   hclParticleIdViewer::registerViewer();
@@ -86,25 +86,25 @@ void __cdecl hclClothContext::registerAllClothProcesses(void)
   hclParticlePositionViewer::registerViewer();
   hclParticleRadiusViewer::registerViewer();
   hclParticleVelocityViewer::registerViewer();
-  hclBendLinkViewer::registerViewer((hkProcessFactory *)RVar1);
-  hclBendStiffnessViewer::registerViewer((hkProcessFactory *)RVar1);
-  hclCompressibleLinkViewer::registerViewer((hkProcessFactory *)RVar1);
-  hclStandardLinkViewer::registerViewer((hkProcessFactory *)RVar1);
-  hclStretchLinkViewer::registerViewer((hkProcessFactory *)RVar1);
-  hclVolumeConstraintViewer::registerViewer((hkProcessFactory *)RVar1);
+  hclBendLinkViewer::registerViewer((hkProcessFactory *)factory);
+  hclBendStiffnessViewer::registerViewer((hkProcessFactory *)factory);
+  hclCompressibleLinkViewer::registerViewer((hkProcessFactory *)factory);
+  hclStandardLinkViewer::registerViewer((hkProcessFactory *)factory);
+  hclStretchLinkViewer::registerViewer((hkProcessFactory *)factory);
+  hclVolumeConstraintViewer::registerViewer((hkProcessFactory *)factory);
   hclLocalRangeViewer::registerViewer();
-  hclBonePlaneViewer::registerViewer((hkProcessFactory *)RVar1);
+  hclBonePlaneViewer::registerViewer((hkProcessFactory *)factory);
   hclTransitionViewer::registerViewer();
   hclCollidableViewer::registerViewer();
   hclSimClothAabbViewer::registerViewer();
   hclVirtualCollisionPointsViewer::registerViewer();
   hclVirtualCollisionPointsLandscapeViewer::registerViewer();
   hclLandscapeCollisionViewer::registerViewer();
-  hclRegisterDisplayOptionsViewer::registerViewer((hkProcessFactory *)RVar1);
-  hclEventsViewer::registerViewer((hkProcessFactory *)RVar1);
-  hclClothInspectorViewer::registerViewer((hkProcessFactory *)RVar1);
-  hclHeatMapViewer::registerViewer((hkProcessFactory *)RVar1);
-  hclWorldInspectorViewer::registerViewer((hkProcessFactory *)RVar1);
+  hclRegisterDisplayOptionsViewer::registerViewer((hkProcessFactory *)factory);
+  hclEventsViewer::registerViewer((hkProcessFactory *)factory);
+  hclClothInspectorViewer::registerViewer((hkProcessFactory *)factory);
+  hclHeatMapViewer::registerViewer((hkProcessFactory *)factory);
+  hclWorldInspectorViewer::registerViewer((hkProcessFactory *)factory);
   return;
 }
 
@@ -114,7 +114,7 @@ void __cdecl hclClothContext::registerAllClothProcesses(void)
 void __thiscall
 hkSignal1<hclWorld_*>::MemberSlot<hclClothContextEx,void_(__cdecl_hclClothContextEx::*)(hclWorld_*)>
 ::call(MemberSlot<hclClothContextEx,void_(__cdecl_hclClothContextEx::*)(hclWorld_*)> *this,
-      hclWorld *param_1)
+      hclWorld *p0)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142c77b9b. Too many branches */
@@ -129,20 +129,20 @@ hkSignal1<hclWorld_*>::MemberSlot<hclClothContextEx,void_(__cdecl_hclClothContex
 uint __thiscall
 hkSignal1<hclWorld_*>::MemberSlot<hclClothContextEx,void_(__cdecl_hclClothContextEx::*)(hclWorld_*)>
 ::matchMethod(MemberSlot<hclClothContextEx,void_(__cdecl_hclClothContextEx::*)(hclWorld_*)> *this,
-             void *param_1,int param_2)
+             void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -180,7 +180,7 @@ hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::c
 void __thiscall
 hkSignal1<hclWorld_*>::MemberSlot<hclClothContextEx,void_(__cdecl_hclClothContextEx::*)(hclWorld_*)>
 ::subscribe(MemberSlot<hclClothContextEx,void_(__cdecl_hclClothContextEx::*)(hclWorld_*)> *this,
-           hkSignal1<hclWorld_*> *param_1)
+           hkSignal1<hclWorld_*> *signal)
 
 {
   pmf_f42d92ca local_18;
@@ -188,7 +188,7 @@ hkSignal1<hclWorld_*>::MemberSlot<hclClothContextEx,void_(__cdecl_hclClothContex
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclClothContextEx,void_(__cdecl_hclClothContextEx::*)(hclWorld_*)>
-            (param_1,(hclClothContextEx *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclClothContextEx *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -198,11 +198,11 @@ hkSignal1<hclWorld_*>::MemberSlot<hclClothContextEx,void_(__cdecl_hclClothContex
 void __thiscall
 hkSignal1<hclWorld_*>::MemberSlot<hclClothContextEx,void_(__cdecl_hclClothContextEx::*)(hclWorld_*)>
 ::getMethod(MemberSlot<hclClothContextEx,void_(__cdecl_hclClothContextEx::*)(hclWorld_*)> *this,
-           void **param_1,int *param_2)
+           void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -212,12 +212,12 @@ hkSignal1<hclWorld_*>::MemberSlot<hclClothContextEx,void_(__cdecl_hclClothContex
 void __thiscall
 hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::clearAndDeallocate
           (hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_> *this,
-          hkMemoryAllocator *param_1)
+          hkMemoryAllocator *alloc)
 
 {
   clear(this);
   if ((this->m_elem != (Pair *)0x0) && (-1 < this->m_numElems)) {
-    (**(code **)((longlong)*param_1 + 0x10))(param_1,this->m_elem,(this->m_hashMod + 1) * 0x10);
+    (**(code **)((longlong)*alloc + 0x10))(alloc,this->m_elem,(this->m_hashMod + 1) * 0x10);
   }
   this->m_hashMod = -1;
   this->m_elem = (Pair *)0x0;
@@ -231,7 +231,7 @@ hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::c
 void __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::IdPlusRefCount>_>
 ::_remove(hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::IdPlusRefCount>_>
-          *this,Entry *param_1)
+          *this,Entry *emptySlot)
 
 {
   int iVar1;
@@ -244,7 +244,7 @@ hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigne
   longlong lVar8;
   ulonglong uVar9;
   
-  iVar1 = param_1->idx;
+  iVar1 = emptySlot->idx;
   iVar6 = *(int *)&(this->m_items).field_0x8;
   if (iVar1 != iVar6 + -1) {
     pEVar3 = _findEntry(this,(ulong64 *)
@@ -265,17 +265,17 @@ hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigne
   }
   pEVar2 = (this->m_index).m_entries;
   uVar9 = (ulonglong)(this->m_index).m_hashMod;
-  uVar5 = ((longlong)param_1 - (longlong)pEVar2 >> 3) + 1U & uVar9;
+  uVar5 = ((longlong)emptySlot - (longlong)pEVar2 >> 3) + 1U & uVar9;
   pEVar3 = pEVar2 + uVar5;
   iVar1 = pEVar2[uVar5].idx;
   while (-1 < iVar1) {
     uVar5 = (ulonglong)(this->m_index).m_hashMod;
-    if (((longlong)param_1 - (longlong)(pEVar2 + ((ulonglong)pEVar3->hash & uVar9 & 0xffffffff)) >>
-         3 & uVar5) <
+    if (((longlong)emptySlot - (longlong)(pEVar2 + ((ulonglong)pEVar3->hash & uVar9 & 0xffffffff))
+         >> 3 & uVar5) <
         ((longlong)pEVar3 - (longlong)(pEVar2 + ((ulonglong)pEVar3->hash & uVar9 & 0xffffffff)) >> 3
         & uVar5)) {
-      *param_1 = *pEVar3;
-      param_1 = pEVar3;
+      *emptySlot = *pEVar3;
+      emptySlot = pEVar3;
     }
     pEVar2 = (this->m_index).m_entries;
     uVar9 = (ulonglong)(this->m_index).m_hashMod;
@@ -283,7 +283,7 @@ hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigne
     pEVar3 = pEVar2 + uVar5;
     iVar1 = pEVar2[uVar5].idx;
   }
-  param_1->idx = -1;
+  emptySlot->idx = -1;
   return;
 }
 
@@ -328,76 +328,76 @@ Iterator __thiscall
 hkHashMap<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::IdPlusRefCount>::
 findOrInsertKey<unsigned___int64>
           (hkHashMap<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::IdPlusRefCount>
-           *this,ulong64 *param_1,IdPlusRefCount *param_2)
+           *this,ulong64 *key,IdPlusRefCount *def)
 
 {
   IdPlusRefCount IVar1;
   longlong lVar2;
-  hkMemoryAllocator *phVar3;
-  ulonglong uVar4;
-  IdPlusRefCount *pIVar5;
-  int iVar6;
-  uint uVar7;
-  longlong lVar8;
-  uint *puVar9;
-  uint uVar10;
+  hkMemoryAllocator *mem;
+  ulonglong uVar3;
+  IdPlusRefCount *pIVar4;
+  int iVar5;
+  uint uVar6;
+  longlong lVar7;
+  uint *puVar8;
+  uint uVar9;
   IdPlusRefCount *in_R9;
-  uint uVar11;
+  uint uVar10;
   
-  uVar11 = *(uint *)&this->field_0x18;
-  iVar6 = *(int *)&this->field_0x8 + 1;
-  if ((int)(uVar11 * 2) < iVar6 * 3) {
-    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar6);
-    uVar11 = *(uint *)&this->field_0x18;
+  uVar10 = *(uint *)&this->field_0x18;
+  iVar5 = *(int *)&this->field_0x8 + 1;
+  if ((int)(uVar10 * 2) < iVar5 * 3) {
+    hkHashMapDetail::Index::reserve2((Index *)&this->field_0x10,iVar5);
+    uVar10 = *(uint *)&this->field_0x18;
   }
-  IVar1 = *param_2;
-  uVar10 = IVar1._0_4_ * -0x61c8864f;
-  uVar7 = IVar1.m_refCount * -0x61c8864f;
-  uVar10 = uVar10 >> 0x18 | (uVar10 & 0xff0000) >> 8 | (uVar10 & 0xff00) << 8 |
-           IVar1._0_4_ * -0x4f000000;
-  uVar7 = uVar7 >> 0x18 | (uVar7 & 0xff0000) >> 8 | (uVar7 & 0xff00) << 8 |
+  IVar1 = *def;
+  uVar9 = IVar1._0_4_ * -0x61c8864f;
+  uVar6 = IVar1.m_refCount * -0x61c8864f;
+  uVar9 = uVar9 >> 0x18 | (uVar9 & 0xff0000) >> 8 | (uVar9 & 0xff00) << 8 |
+          IVar1._0_4_ * -0x4f000000;
+  uVar6 = uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 |
           IVar1.m_refCount * -0x4f000000;
-  uVar7 = (uVar10 >> 2) + 0x9e3779b9 + uVar7 * 0x40 + uVar10 ^ uVar7;
+  uVar6 = (uVar9 >> 2) + 0x9e3779b9 + uVar6 * 0x40 + uVar9 ^ uVar6;
   lVar2 = *(longlong *)&this->field_0x10;
-  uVar4 = (ulonglong)(uVar7 & uVar11);
-  puVar9 = (uint *)(lVar2 + uVar4 * 8);
-  iVar6 = *(int *)(lVar2 + 4 + uVar4 * 8);
-  if (-1 < iVar6) {
+  uVar3 = (ulonglong)(uVar6 & uVar10);
+  puVar8 = (uint *)(lVar2 + uVar3 * 8);
+  iVar5 = *(int *)(lVar2 + 4 + uVar3 * 8);
+  if (-1 < iVar5) {
     do {
-      lVar8 = (longlong)puVar9 - lVar2 >> 3;
-      if (*(IdPlusRefCount *)(*(longlong *)this + (longlong)iVar6 * 0x10) == IVar1) {
-        *(int *)param_1 = iVar6;
+      lVar7 = (longlong)puVar8 - lVar2 >> 3;
+      if (*(IdPlusRefCount *)(*(longlong *)this + (longlong)iVar5 * 0x10) == IVar1) {
+        *(int *)key = iVar5;
         goto LAB_142c76ee9;
       }
-      uVar4 = (longlong)*(int *)&this->field_0x18 & lVar8 + 1U;
-      iVar6 = *(int *)(lVar2 + 4 + uVar4 * 8);
-      puVar9 = (uint *)(lVar2 + uVar4 * 8);
-    } while (-1 < iVar6);
+      uVar3 = (longlong)*(int *)&this->field_0x18 & lVar7 + 1U;
+      iVar5 = *(int *)(lVar2 + 4 + uVar3 * 8);
+      puVar8 = (uint *)(lVar2 + uVar3 * 8);
+    } while (-1 < iVar5);
   }
-  uVar11 = *(uint *)&this->field_0x8;
-  *puVar9 = uVar7;
-  puVar9[1] = uVar11;
-  phVar3 = hkMemHeapAllocator();
-  uVar7 = *(uint *)&this->field_0x8;
-  if (uVar7 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,this,0x10);
-    uVar7 = *(uint *)&this->field_0x8;
+  uVar10 = *(uint *)&this->field_0x8;
+  *puVar8 = uVar6;
+  puVar8[1] = uVar10;
+  mem = hkMemHeapAllocator();
+  uVar6 = *(uint *)&this->field_0x8;
+  if (uVar6 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x10);
+    uVar6 = *(uint *)&this->field_0x8;
   }
-  pIVar5 = (IdPlusRefCount *)((longlong)(int)uVar7 * 0x10 + *(longlong *)this);
-  *(uint *)param_1 = uVar11;
-  *(uint *)&this->field_0x8 = uVar7 + 1;
-  *pIVar5 = *param_2;
-  pIVar5[1] = *in_R9;
-  lVar8 = (longlong)puVar9 - *(longlong *)&this->field_0x10 >> 3;
+  pIVar4 = (IdPlusRefCount *)((longlong)(int)uVar6 * 0x10 + *(longlong *)this);
+  *(uint *)key = uVar10;
+  *(uint *)&this->field_0x8 = uVar6 + 1;
+  *pIVar4 = *def;
+  pIVar4[1] = *in_R9;
+  lVar7 = (longlong)puVar8 - *(longlong *)&this->field_0x10 >> 3;
 LAB_142c76ee9:
-  *(int *)((longlong)param_1 + 4) = (int)lVar8;
-  return (Iterator)param_1;
+  *(int *)((longlong)key + 4) = (int)lVar7;
+  return (Iterator)key;
 }
 
 
 // 142C783D0  onWorldDestroyedSignal  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclclothcontext.cpp:125)
 
-void __thiscall hclClothContextEx::onWorldDestroyedSignal(hclClothContextEx *this,hclWorld *param_1)
+void __thiscall hclClothContextEx::onWorldDestroyedSignal(hclClothContextEx *this,hclWorld *world)
 
 {
   longlong *plVar1;
@@ -408,7 +408,7 @@ void __thiscall hclClothContextEx::onWorldDestroyedSignal(hclClothContextEx *thi
   if (0 < *(int *)&this->field_0x190) {
     lVar3 = 0;
     plVar1 = *(longlong **)&this->field_0x188;
-    while ((hclWorld *)*plVar1 != param_1) {
+    while ((hclWorld *)*plVar1 != world) {
       iVar2 = iVar2 + 1;
       lVar3 = lVar3 + 1;
       plVar1 = plVar1 + 1;
@@ -417,13 +417,13 @@ void __thiscall hclClothContextEx::onWorldDestroyedSignal(hclClothContextEx *thi
       }
     }
     if (-1 < iVar2) {
-      hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_worldDestroyed,this);
+      hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_worldDestroyed,this);
       hkSignal2<hclClothContext_&,hclWorld_&>::fire
                 ((hkSignal2<hclClothContext_&,hclWorld_&> *)&this->field_0x180,
-                 (hclClothContext *)this,param_1);
-      hclClothContext::removeFromSimClothRegistry((hclClothContext *)this,param_1);
-      hclClothContext::removeFromClothRegistry((hclClothContext *)this,param_1);
-      hclClothContext::removeFromCollidableRegistry((hclClothContext *)this,param_1,true);
+                 (hclClothContext *)this,world);
+      hclClothContext::removeFromSimClothRegistry((hclClothContext *)this,world);
+      hclClothContext::removeFromClothRegistry((hclClothContext *)this,world);
+      hclClothContext::removeFromCollidableRegistry((hclClothContext *)this,world,true);
       *(undefined8 *)(*(longlong *)&this->field_0x188 + (longlong)iVar2 * 8) = 0;
     }
   }
@@ -437,8 +437,7 @@ void __thiscall hclClothContextEx::onWorldDestroyedSignal(hclClothContextEx *thi
 
 Slot * __thiscall
 hkSignal1<hclWorld_*>::subscribe<hclClothContextEx,void_(__cdecl_hclClothContextEx::*)(hclWorld_*)>
-          (hkSignal1<hclWorld_*> *this,hclClothContextEx *param_1,pmf_f42d92ca *param_2,
-          char *param_3)
+          (hkSignal1<hclWorld_*> *this,hclClothContextEx *object,pmf_f42d92ca *method,char *name)
 
 {
   undefined8 uVar1;
@@ -452,11 +451,11 @@ hkSignal1<hclWorld_*>::subscribe<hclClothContextEx,void_(__cdecl_hclClothContext
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclClothContextEx **)&pSVar4->field_0x10 = param_1;
+    *(hclClothContextEx **)&pSVar4->field_0x10 = object;
     *this = (hkSignal1<hclWorld_*>)((ulonglong)*this & 3);
     *this = (hkSignal1<hclWorld_*>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -528,29 +527,29 @@ void __thiscall hclClothContext::~hclClothContext(hclClothContext *this)
 
 {
   uint uVar1;
-  hclWorld *phVar2;
-  int iVar3;
-  hkMemoryAllocator *phVar4;
-  longlong lVar5;
+  hclWorld *world;
+  int iVar2;
+  hkMemoryAllocator *phVar3;
+  longlong lVar4;
   
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcessContext_;
-  iVar3 = *(int *)&(this->m_worlds).field_0x8 + -1;
-  lVar5 = (longlong)iVar3;
-  if (-1 < iVar3) {
+  iVar2 = *(int *)&(this->m_worlds).field_0x8 + -1;
+  lVar4 = (longlong)iVar2;
+  if (-1 < iVar2) {
     do {
-      phVar2 = *(hclWorld **)(*(longlong *)&this->m_worlds + lVar5 * 8);
-      if (phVar2 != (hclWorld *)0x0) {
-        removeWorld(this,phVar2);
+      world = *(hclWorld **)(*(longlong *)&this->m_worlds + lVar4 * 8);
+      if (world != (hclWorld *)0x0) {
+        removeWorld(this,world);
       }
-      lVar5 = lVar5 + -1;
-    } while (-1 < lVar5);
+      lVar4 = lVar4 + -1;
+    } while (-1 < lVar4);
   }
-  phVar4 = hkMemHeapAllocator();
+  phVar3 = hkMemHeapAllocator();
   uVar1 = *(uint *)&(this->m_worlds).field_0xc;
   *(undefined4 *)&(this->m_worlds).field_0x8 = 0;
   if (-1 < (int)uVar1) {
-    hkMemoryAllocator::bufFree2(phVar4,*(void **)&this->m_worlds,8,uVar1 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar3,*(void **)&this->m_worlds,8,uVar1 & 0x3fffffff);
   }
   *(undefined8 *)&this->m_worlds = 0;
   *(undefined4 *)&(this->m_worlds).field_0xc = 0x80000000;
@@ -561,10 +560,10 @@ void __thiscall hclClothContext::~hclClothContext(hclClothContext *this)
   ~hkObjectIdRegistry<unsigned___int64,unsigned_short,0>(&this->m_collidableIdRegistry);
   hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::
   ~hkObjectIdRegistry<unsigned___int64,unsigned_short,0>(&this->m_simClothIdRegistry);
-  phVar4 = hkMemHeapAllocator();
+  phVar3 = hkMemHeapAllocator();
   hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::clearAndDeallocate
             ((hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_> *)
-             &this->m_clothIdInstanceMap,phVar4);
+             &this->m_clothIdInstanceMap,phVar3);
   hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::
   ~hkObjectIdRegistry<unsigned___int64,unsigned_short,0>(&this->m_clothIdRegistry);
   (this->m_defaultColorScheme)._padding_ = (longlong)hclViewerColorScheme::vftable;
@@ -588,71 +587,71 @@ hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::
 
 // 142C779E0  addWorld  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclclothcontext.cpp:147)
 
-void __thiscall hclClothContext::addWorld(hclClothContext *this,hclWorld *param_1)
+void __thiscall hclClothContext::addWorld(hclClothContext *this,hclWorld *world)
 
 {
   undefined1 *puVar1;
   int iVar2;
   longlong *plVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
-  longlong lVar6;
-  int iVar7;
+  hkMemoryAllocator *mem;
+  uint uVar4;
+  longlong lVar5;
+  int iVar6;
   code *local_18;
   undefined8 uStack_10;
   
   iVar2 = *(int *)&(this->m_worlds).field_0x8;
-  iVar7 = 0;
+  iVar6 = 0;
   if (0 < iVar2) {
     plVar3 = *(longlong **)&this->m_worlds;
-    lVar6 = 0;
+    lVar5 = 0;
     do {
-      if ((hclWorld *)*plVar3 == param_1) {
-        if (-1 < iVar7) {
+      if ((hclWorld *)*plVar3 == world) {
+        if (-1 < iVar6) {
           return;
         }
         break;
       }
-      iVar7 = iVar7 + 1;
-      lVar6 = lVar6 + 1;
+      iVar6 = iVar6 + 1;
+      lVar5 = lVar5 + 1;
       plVar3 = plVar3 + 1;
-    } while (lVar6 < iVar2);
+    } while (lVar5 < iVar2);
   }
-  iVar7 = 0;
+  iVar6 = 0;
   if (0 < iVar2) {
     plVar3 = *(longlong **)&this->m_worlds;
-    lVar6 = 0;
+    lVar5 = 0;
     do {
       if (*plVar3 == 0) goto LAB_142c77a79;
-      iVar7 = iVar7 + 1;
-      lVar6 = lVar6 + 1;
+      iVar6 = iVar6 + 1;
+      lVar5 = lVar5 + 1;
       plVar3 = plVar3 + 1;
-    } while (lVar6 < iVar2);
+    } while (lVar5 < iVar2);
   }
-  iVar7 = -1;
+  iVar6 = -1;
 LAB_142c77a79:
-  if (iVar7 < 0) {
-    phVar4 = hkMemHeapAllocator();
-    uVar5 = *(uint *)&(this->m_worlds).field_0x8;
-    if (uVar5 == (*(uint *)&(this->m_worlds).field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar4,&this->m_worlds,8);
-      uVar5 = *(uint *)&(this->m_worlds).field_0x8;
+  if (iVar6 < 0) {
+    mem = hkMemHeapAllocator();
+    uVar4 = *(uint *)&(this->m_worlds).field_0x8;
+    if (uVar4 == (*(uint *)&(this->m_worlds).field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(mem,&this->m_worlds,8);
+      uVar4 = *(uint *)&(this->m_worlds).field_0x8;
     }
-    *(hclWorld **)(*(longlong *)&this->m_worlds + (longlong)(int)uVar5 * 8) = param_1;
+    *(hclWorld **)(*(longlong *)&this->m_worlds + (longlong)(int)uVar4 * 8) = world;
     puVar1 = &(this->m_worlds).field_0x8;
     *(int *)puVar1 = *(int *)puVar1 + 1;
   }
   else {
-    *(hclWorld **)(*(longlong *)&this->m_worlds + (longlong)iVar7 * 8) = param_1;
+    *(hclWorld **)(*(longlong *)&this->m_worlds + (longlong)iVar6 * 8) = world;
   }
   hkSignal2<hclClothContext_&,hclWorld_&>::fire
-            ((hkSignal2<hclClothContext_&,hclWorld_&> *)&this->m_worldAddedSignal,this,param_1);
+            ((hkSignal2<hclClothContext_&,hclWorld_&> *)&this->m_worldAddedSignal,this,world);
   uStack_10 = (ulonglong)uStack_10._4_4_ << 0x20;
   local_18 = hclClothContextEx::onWorldDestroyedSignal;
   hkSignal1<hclWorld_*>::
   subscribe<hclClothContextEx,void_(__cdecl_hclClothContextEx::*)(hclWorld_*)>
-            ((hkSignal1<hclWorld_*> *)&(param_1->m_signals).m_worldDestroyed,
-             (hclClothContextEx *)this,(pmf_f42d92ca *)&local_18,(char *)0x0);
+            ((hkSignal1<hclWorld_*> *)&(world->m_signals).m_worldDestroyed,(hclClothContextEx *)this
+             ,(pmf_f42d92ca *)&local_18,(char *)0x0);
   return;
 }
 
@@ -663,7 +662,7 @@ int __thiscall
 hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::
 _findEmptyPositionInternal
           (hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_> *this,
-          hkMemoryAllocator *param_1,ushort *param_2,uint *param_3)
+          hkMemoryAllocator *alloc,ushort *key,uint *wasNewKeyOut)
 
 {
   ushort uVar1;
@@ -672,10 +671,10 @@ _findEmptyPositionInternal
   hkMemoryAllocator local_res8;
   
   if (this->m_hashMod < this->m_numElems * 2) {
-    resizeTable(this,&local_res8,(int)param_1);
+    resizeTable(this,&local_res8,(int)alloc);
   }
-  *param_3 = 1;
-  uVar1 = *param_2;
+  *wasNewKeyOut = 1;
+  uVar1 = *key;
   uVar3 = (uint)uVar1 * -0x61c8864f;
   uVar3 = (uVar3 >> 0x18 | (uVar3 & 0xff0000) >> 8 | (uVar3 & 0xff00) << 8 |
           (uint)uVar1 * -0x4f000000) & this->m_hashMod;
@@ -689,7 +688,7 @@ _findEmptyPositionInternal
     uVar3 = uVar3 + 1 & this->m_hashMod;
     uVar2 = this->m_elem[uVar3].key;
   }
-  *param_3 = 0;
+  *wasNewKeyOut = 0;
   return uVar3;
 }
 
@@ -698,7 +697,7 @@ _findEmptyPositionInternal
 
 void __thiscall
 hkSignal2<hclClothContext_&,hclWorld_&>::fire
-          (hkSignal2<hclClothContext_&,hclWorld_&> *this,hclClothContext *param_1,hclWorld *param_2)
+          (hkSignal2<hclClothContext_&,hclWorld_&> *this,hclClothContext *p0,hclWorld *p1)
 
 {
   hkSignal2<hclClothContext_&,hclWorld_&> hVar1;
@@ -718,7 +717,7 @@ hkSignal2<hclClothContext_&,hclWorld_&>::fire
       phVar6 = (hkSignal2<hclClothContext_&,hclWorld_&> *)(plVar3 + 1);
       plVar4 = (longlong *)(plVar3[1] & 0xfffffffffffffffc);
       if ((plVar3[1] & 3U) == 0) {
-        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,param_1,param_2);
+        (*(code *)((undefined8 *)*plVar3)[2])(plVar3,p0,p1);
       }
       else {
         (**(code **)*plVar3)(plVar3,1);
@@ -738,7 +737,7 @@ hkSignal2<hclClothContext_&,hclWorld_&>::fire
 
 // 142C78BE0  removeWorld  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclclothcontext.cpp:169)
 
-void __thiscall hclClothContext::removeWorld(hclClothContext *this,hclWorld *param_1)
+void __thiscall hclClothContext::removeWorld(hclClothContext *this,hclWorld *world)
 
 {
   int iVar1;
@@ -751,7 +750,7 @@ void __thiscall hclClothContext::removeWorld(hclClothContext *this,hclWorld *par
   if (0 < iVar1) {
     lVar4 = 0;
     plVar2 = *(longlong **)&this->m_worlds;
-    while ((hclWorld *)*plVar2 != param_1) {
+    while ((hclWorld *)*plVar2 != world) {
       iVar3 = iVar3 + 1;
       lVar4 = lVar4 + 1;
       plVar2 = plVar2 + 1;
@@ -760,13 +759,12 @@ void __thiscall hclClothContext::removeWorld(hclClothContext *this,hclWorld *par
       }
     }
     if (-1 < iVar3) {
-      hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_worldDestroyed,this);
+      hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_worldDestroyed,this);
       hkSignal2<hclClothContext_&,hclWorld_&>::fire
-                ((hkSignal2<hclClothContext_&,hclWorld_&> *)&this->m_worldRemovedSignal,this,param_1
-                );
-      removeFromSimClothRegistry(this,param_1);
-      removeFromClothRegistry(this,param_1);
-      removeFromCollidableRegistry(this,param_1,true);
+                ((hkSignal2<hclClothContext_&,hclWorld_&> *)&this->m_worldRemovedSignal,this,world);
+      removeFromSimClothRegistry(this,world);
+      removeFromClothRegistry(this,world);
+      removeFromCollidableRegistry(this,world,true);
       *(undefined8 *)(*(longlong *)&this->m_worlds + (longlong)iVar3 * 8) = 0;
     }
   }
@@ -776,11 +774,12 @@ void __thiscall hclClothContext::removeWorld(hclClothContext *this,hclWorld *par
 
 // 142C78EF0  setColorScheme  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclclothcontext.cpp:187)
 
-void __thiscall hclClothContext::setColorScheme(hclClothContext *this,hclViewerColorScheme *param_1)
+void __thiscall
+hclClothContext::setColorScheme(hclClothContext *this,hclViewerColorScheme *colorScheme)
 
 {
-  if (param_1 != (hclViewerColorScheme *)0x0) {
-    this->m_colorScheme = param_1;
+  if (colorScheme != (hclViewerColorScheme *)0x0) {
+    this->m_colorScheme = colorScheme;
     return;
   }
   this->m_colorScheme = (hclViewerColorScheme *)&this->m_defaultColorScheme;
@@ -793,22 +792,22 @@ void __thiscall hclClothContext::setColorScheme(hclClothContext *this,hclViewerC
 uint __thiscall
 hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::insert
           (hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_> *this,
-          hkMemoryAllocator *param_1,ushort *param_2,hclClothInstance **param_3)
+          hkMemoryAllocator *alloc,ushort *key,hclClothInstance **val)
 
 {
   int iVar1;
   uint local_res8 [2];
   
-  iVar1 = _findEmptyPositionInternal(this,param_1,param_2,local_res8);
-  this->m_elem[iVar1].key = *param_2;
-  this->m_elem[iVar1].val = *param_3;
+  iVar1 = _findEmptyPositionInternal(this,alloc,key,local_res8);
+  this->m_elem[iVar1].key = *key;
+  this->m_elem[iVar1].val = *val;
   return local_res8[0];
 }
 
 
 // 142C783C0  onWorldDestroyedSignal  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclclothcontext.cpp:192)
 
-void __thiscall hclClothContext::onWorldDestroyedSignal(hclClothContext *this,hclWorld *param_1)
+void __thiscall hclClothContext::onWorldDestroyedSignal(hclClothContext *this,hclWorld *world)
 
 {
   int iVar1;
@@ -821,7 +820,7 @@ void __thiscall hclClothContext::onWorldDestroyedSignal(hclClothContext *this,hc
   if (0 < iVar1) {
     lVar4 = 0;
     plVar2 = *(longlong **)&this->m_worlds;
-    while ((hclWorld *)*plVar2 != param_1) {
+    while ((hclWorld *)*plVar2 != world) {
       iVar3 = iVar3 + 1;
       lVar4 = lVar4 + 1;
       plVar2 = plVar2 + 1;
@@ -830,13 +829,12 @@ void __thiscall hclClothContext::onWorldDestroyedSignal(hclClothContext *this,hc
       }
     }
     if (-1 < iVar3) {
-      hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_worldDestroyed,this);
+      hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_worldDestroyed,this);
       hkSignal2<hclClothContext_&,hclWorld_&>::fire
-                ((hkSignal2<hclClothContext_&,hclWorld_&> *)&this->m_worldRemovedSignal,this,param_1
-                );
-      removeFromSimClothRegistry(this,param_1);
-      removeFromClothRegistry(this,param_1);
-      removeFromCollidableRegistry(this,param_1,true);
+                ((hkSignal2<hclClothContext_&,hclWorld_&> *)&this->m_worldRemovedSignal,this,world);
+      removeFromSimClothRegistry(this,world);
+      removeFromClothRegistry(this,world);
+      removeFromCollidableRegistry(this,world,true);
       *(undefined8 *)(*(longlong *)&this->m_worlds + (longlong)iVar3 * 8) = 0;
     }
   }
@@ -846,26 +844,26 @@ void __thiscall hclClothContext::onWorldDestroyedSignal(hclClothContext *this,hc
 
 // 142C77FC0  getClothId  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclclothcontext.cpp:197)
 
-ushort __thiscall hclClothContext::getClothId(hclClothContext *this,hclClothInstance *param_1)
+ushort __thiscall hclClothContext::getClothId(hclClothContext *this,hclClothInstance *cloth)
 
 {
   ushort uVar1;
-  hkMemoryAllocator *phVar2;
+  hkMemoryAllocator *alloc;
   hclClothInstance *local_res8;
   hclClothInstance *local_res10;
   uint local_res18 [4];
   
-  local_res10 = param_1;
+  local_res10 = cloth;
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-  local_res8 = param_1;
+  local_res8 = cloth;
   uVar1 = hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::getOrCreateIdInternal
                     (&this->m_clothIdRegistry,(ulong64 *)&local_res8,local_res18,1);
   local_res8 = (hclClothInstance *)CONCAT62(local_res8._2_6_,uVar1);
   if (local_res18[0] != 0) {
-    phVar2 = hkMemHeapAllocator();
+    alloc = hkMemHeapAllocator();
     hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::insert
               ((hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_> *)
-               &this->m_clothIdInstanceMap,phVar2,(ushort *)&local_res8,&local_res10);
+               &this->m_clothIdInstanceMap,alloc,(ushort *)&local_res8,&local_res10);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   return uVar1;
@@ -874,7 +872,7 @@ ushort __thiscall hclClothContext::getClothId(hclClothContext *this,hclClothInst
 
 // 142C77F40  getCloth  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclclothcontext.cpp:211)
 
-hclClothInstance * __thiscall hclClothContext::getCloth(hclClothContext *this,ushort param_1)
+hclClothInstance * __thiscall hclClothContext::getCloth(hclClothContext *this,ushort clothId)
 
 {
   hclClothInstance *phVar1;
@@ -882,7 +880,7 @@ hclClothInstance * __thiscall hclClothContext::getCloth(hclClothContext *this,us
   hclClothInstance *local_res8;
   ushort local_res10 [4];
   
-  local_res10[0] = param_1;
+  local_res10[0] = clothId;
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   local_res8 = (hclClothInstance *)0x0;
   pphVar2 = hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::
@@ -896,21 +894,21 @@ hclClothInstance * __thiscall hclClothContext::getCloth(hclClothContext *this,us
 
 // 142C787D0  removeFromClothRegistry  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclclothcontext.cpp:218)
 
-void __thiscall hclClothContext::removeFromClothRegistry(hclClothContext *this,hclWorld *param_1)
+void __thiscall hclClothContext::removeFromClothRegistry(hclClothContext *this,hclWorld *world)
 
 {
   int iVar1;
   longlong lVar2;
   
   iVar1 = 0;
-  if (0 < *(int *)&(param_1->m_clothInstances).field_0x8) {
+  if (0 < *(int *)&(world->m_clothInstances).field_0x8) {
     lVar2 = 0;
     do {
       removeFromClothRegistry
-                (this,*(hclClothInstance **)(*(longlong *)&param_1->m_clothInstances + lVar2));
+                (this,*(hclClothInstance **)(*(longlong *)&world->m_clothInstances + lVar2));
       iVar1 = iVar1 + 1;
       lVar2 = lVar2 + 8;
-    } while (iVar1 < *(int *)&(param_1->m_clothInstances).field_0x8);
+    } while (iVar1 < *(int *)&(world->m_clothInstances).field_0x8);
   }
   return;
 }
@@ -921,7 +919,7 @@ void __thiscall hclClothContext::removeFromClothRegistry(hclClothContext *this,h
 Dummy * __thiscall
 hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::findKey
           (hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_> *this,
-          ushort *param_1)
+          ushort *key)
 
 {
   ushort uVar1;
@@ -931,7 +929,7 @@ hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::f
   
   uVar3 = this->m_hashMod;
   if (0 < (int)uVar3) {
-    uVar1 = *param_1;
+    uVar1 = *key;
     uVar4 = (uint)uVar1 * -0x61c8864f;
     uVar4 = (uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 |
             (uint)uVar1 * -0x4f000000) & uVar3;
@@ -951,7 +949,7 @@ hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::f
 // 142C78710  removeFromClothRegistry  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclclothcontext.cpp:227)
 
 void __thiscall
-hclClothContext::removeFromClothRegistry(hclClothContext *this,hclClothInstance *param_1)
+hclClothContext::removeFromClothRegistry(hclClothContext *this,hclClothInstance *cloth)
 
 {
   ushort uVar1;
@@ -959,7 +957,7 @@ hclClothContext::removeFromClothRegistry(hclClothContext *this,hclClothInstance 
   hclClothInstance *local_res10;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-  local_res8 = param_1;
+  local_res8 = cloth;
   uVar1 = hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::getOrCreateIdInternal
                     (&this->m_clothIdRegistry,(ulong64 *)&local_res8,(uint *)&local_res10,1);
   local_res8 = (hclClothInstance *)CONCAT62(local_res8._2_6_,uVar1);
@@ -968,7 +966,7 @@ hclClothContext::removeFromClothRegistry(hclClothContext *this,hclClothInstance 
               ((hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_> *)
                &this->m_clothIdInstanceMap,(ushort *)&local_res10);
   }
-  local_res10 = param_1;
+  local_res10 = cloth;
   hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::freeId
             (&this->m_clothIdRegistry,(ulong64 *)&local_res10,(uint *)&local_res8);
                     /* WARNING: Could not recover jumptable at 0x000142c787a0. Too many branches */
@@ -980,7 +978,8 @@ hclClothContext::removeFromClothRegistry(hclClothContext *this,hclClothInstance 
 
 // 142C781E0  getSimClothId  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclclothcontext.cpp:242)
 
-ushort __thiscall hclClothContext::getSimClothId(hclClothContext *this,hclSimClothInstance *param_1)
+ushort __thiscall
+hclClothContext::getSimClothId(hclClothContext *this,hclSimClothInstance *simCloth)
 
 {
   ushort uVar1;
@@ -988,7 +987,7 @@ ushort __thiscall hclClothContext::getSimClothId(hclClothContext *this,hclSimClo
   hclSimClothInstance *local_res10;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-  local_res10 = param_1;
+  local_res10 = simCloth;
   uVar1 = hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::getOrCreateIdInternal
                     (&this->m_simClothIdRegistry,(ulong64 *)&local_res10,local_res8,1);
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
@@ -998,21 +997,21 @@ ushort __thiscall hclClothContext::getSimClothId(hclClothContext *this,hclSimClo
 
 // 142C78B60  removeFromSimClothRegistry  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclclothcontext.cpp:252)
 
-void __thiscall hclClothContext::removeFromSimClothRegistry(hclClothContext *this,hclWorld *param_1)
+void __thiscall hclClothContext::removeFromSimClothRegistry(hclClothContext *this,hclWorld *world)
 
 {
   int iVar1;
   longlong lVar2;
   
   iVar1 = 0;
-  if (0 < *(int *)&(param_1->m_clothInstances).field_0x8) {
+  if (0 < *(int *)&(world->m_clothInstances).field_0x8) {
     lVar2 = 0;
     do {
       removeFromSimClothRegistry
-                (this,*(hclClothInstance **)(*(longlong *)&param_1->m_clothInstances + lVar2));
+                (this,*(hclClothInstance **)(*(longlong *)&world->m_clothInstances + lVar2));
       iVar1 = iVar1 + 1;
       lVar2 = lVar2 + 8;
-    } while (iVar1 < *(int *)&(param_1->m_clothInstances).field_0x8);
+    } while (iVar1 < *(int *)&(world->m_clothInstances).field_0x8);
   }
   return;
 }
@@ -1021,7 +1020,7 @@ void __thiscall hclClothContext::removeFromSimClothRegistry(hclClothContext *thi
 // 142C78AC0  removeFromSimClothRegistry  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclclothcontext.cpp:261)
 
 void __thiscall
-hclClothContext::removeFromSimClothRegistry(hclClothContext *this,hclClothInstance *param_1)
+hclClothContext::removeFromSimClothRegistry(hclClothContext *this,hclClothInstance *cloth)
 
 {
   int iVar1;
@@ -1031,15 +1030,15 @@ hclClothContext::removeFromSimClothRegistry(hclClothContext *this,hclClothInstan
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   iVar1 = 0;
-  if (0 < *(int *)&(param_1->m_simClothInstances).field_0x8) {
+  if (0 < *(int *)&(cloth->m_simClothInstances).field_0x8) {
     lVar2 = 0;
     do {
-      local_res10 = *(ulong64 *)(lVar2 + *(longlong *)&param_1->m_simClothInstances);
+      local_res10 = *(ulong64 *)(lVar2 + *(longlong *)&cloth->m_simClothInstances);
       hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::freeId
                 (&this->m_simClothIdRegistry,&local_res10,local_res8);
       iVar1 = iVar1 + 1;
       lVar2 = lVar2 + 8;
-    } while (iVar1 < *(int *)&(param_1->m_simClothInstances).field_0x8);
+    } while (iVar1 < *(int *)&(cloth->m_simClothInstances).field_0x8);
   }
                     /* WARNING: Could not recover jumptable at 0x000142c78b35. Too many branches */
                     /* WARNING: Treating indirect jump as call */
@@ -1052,8 +1051,8 @@ hclClothContext::removeFromSimClothRegistry(hclClothContext *this,hclClothInstan
 
 ushort __thiscall
 hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::getOrCreateIdInternal
-          (hkObjectIdRegistry<unsigned___int64,unsigned_short,0> *this,ulong64 *param_1,
-          uint *param_2,uint param_3)
+          (hkObjectIdRegistry<unsigned___int64,unsigned_short,0> *this,ulong64 *key,
+          uint *wasIdCreatedOut,uint initRefCount)
 
 {
   ushort *puVar1;
@@ -1072,10 +1071,10 @@ hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::getOrCreateIdInternal
   }
   hkHashMap<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::IdPlusRefCount>
   ::findOrInsertKey<unsigned___int64>
-            (&this->m_keyToIdMap,(ulong64 *)local_res18,(IdPlusRefCount *)param_1);
+            (&this->m_keyToIdMap,(ulong64 *)local_res18,(IdPlusRefCount *)key);
   puVar1 = (ushort *)(*(longlong *)&this->m_keyToIdMap + 8 + (longlong)local_res18[0] * 0x10);
   uVar2 = *puVar1;
-  *param_2 = (uint)(uVar2 == uVar4);
+  *wasIdCreatedOut = (uint)(uVar2 == uVar4);
   if (uVar2 == uVar4) {
     iVar3 = *(int *)&(this->m_idPool).field_0x8;
     if (iVar3 != 0) {
@@ -1090,7 +1089,7 @@ hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::getOrCreateIdInternal
 
 // 142C78070  getCollidableId  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclclothcontext.cpp:273)
 
-ushort __thiscall hclClothContext::getCollidableId(hclClothContext *this,hclCollidable *param_1)
+ushort __thiscall hclClothContext::getCollidableId(hclClothContext *this,hclCollidable *collidable)
 
 {
   ushort uVar1;
@@ -1098,7 +1097,7 @@ ushort __thiscall hclClothContext::getCollidableId(hclClothContext *this,hclColl
   hclCollidable *local_res10;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-  local_res10 = param_1;
+  local_res10 = collidable;
   uVar1 = hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::getOrCreateIdInternal
                     (&this->m_collidableIdRegistry,(ulong64 *)&local_res10,local_res8,1);
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
@@ -1109,7 +1108,8 @@ ushort __thiscall hclClothContext::getCollidableId(hclClothContext *this,hclColl
 // 142C789C0  removeFromCollidableRegistry  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclclothcontext.cpp:283)
 
 void __thiscall
-hclClothContext::removeFromCollidableRegistry(hclClothContext *this,hclWorld *param_1,bool param_2)
+hclClothContext::removeFromCollidableRegistry
+          (hclClothContext *this,hclWorld *world,bool removeClothCollidables)
 
 {
   ulonglong uVar1;
@@ -1123,25 +1123,26 @@ hclClothContext::removeFromCollidableRegistry(hclClothContext *this,hclWorld *pa
   uVar1 = 0;
   uVar2 = uVar1;
   uVar4 = uVar1;
-  if (0 < *(int *)&(param_1->m_worldCollidables).field_0x8) {
+  if (0 < *(int *)&(world->m_worldCollidables).field_0x8) {
     do {
-      local_res8 = *(ulong64 *)(uVar2 + *(longlong *)&param_1->m_worldCollidables);
+      local_res8 = *(ulong64 *)(uVar2 + *(longlong *)&world->m_worldCollidables);
       hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::freeId
                 (&this->m_collidableIdRegistry,&local_res8,local_res18);
       uVar3 = (int)uVar4 + 1;
       uVar2 = uVar2 + 8;
       uVar4 = (ulonglong)uVar3;
-    } while ((int)uVar3 < *(int *)&(param_1->m_worldCollidables).field_0x8);
+    } while ((int)uVar3 < *(int *)&(world->m_worldCollidables).field_0x8);
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-  if ((param_2) && (uVar2 = uVar1, 0 < *(int *)&(param_1->m_clothInstances).field_0x8)) {
+  if ((removeClothCollidables) && (uVar2 = uVar1, 0 < *(int *)&(world->m_clothInstances).field_0x8))
+  {
     do {
       removeFromCollidableRegistry
-                (this,*(hclClothInstance **)(*(longlong *)&param_1->m_clothInstances + uVar2));
+                (this,*(hclClothInstance **)(*(longlong *)&world->m_clothInstances + uVar2));
       uVar3 = (int)uVar1 + 1;
       uVar1 = (ulonglong)uVar3;
       uVar2 = uVar2 + 8;
-    } while ((int)uVar3 < *(int *)&(param_1->m_clothInstances).field_0x8);
+    } while ((int)uVar3 < *(int *)&(world->m_clothInstances).field_0x8);
   }
   return;
 }
@@ -1152,7 +1153,7 @@ hclClothContext::removeFromCollidableRegistry(hclClothContext *this,hclWorld *pa
 hclClothInstance ** __thiscall
 hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::getWithDefault
           (hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_> *this,
-          ushort *param_1,hclClothInstance **param_2)
+          ushort *key,hclClothInstance **def)
 
 {
   ushort uVar1;
@@ -1164,7 +1165,7 @@ hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::g
   
   uVar3 = this->m_hashMod;
   if (0 < (int)uVar3) {
-    uVar1 = *param_1;
+    uVar1 = *key;
     pPVar4 = this->m_elem;
     uVar5 = (uint)uVar1 * -0x61c8864f;
     uVar5 = (uVar5 >> 0x18 | (uVar5 & 0xff0000) >> 8 | (uVar5 & 0xff00) << 8 |
@@ -1180,7 +1181,7 @@ hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::g
       uVar2 = pPVar4[uVar6].key;
     }
   }
-  return param_2;
+  return def;
 }
 
 
@@ -1188,8 +1189,8 @@ hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::g
 
 ushort __thiscall
 hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::freeId
-          (hkObjectIdRegistry<unsigned___int64,unsigned_short,0> *this,ulong64 *param_1,
-          uint *param_2)
+          (hkObjectIdRegistry<unsigned___int64,unsigned_short,0> *this,ulong64 *key,
+          uint *wasIdFreedOut)
 
 {
   undefined1 *puVar1;
@@ -1197,31 +1198,31 @@ hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::freeId
   int iVar3;
   longlong lVar4;
   Entry *pEVar5;
-  hkMemoryAllocator *phVar6;
-  uint uVar7;
+  hkMemoryAllocator *mem;
+  uint uVar6;
   
   pEVar5 = hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::IdPlusRefCount>_>
            ::_findEntry((hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::IdPlusRefCount>_>
-                         *)&this->m_keyToIdMap,param_1);
+                         *)&this->m_keyToIdMap,key);
   if (pEVar5 != (Entry *)0x0) {
     lVar4 = *(longlong *)&(this->m_keyToIdMap).field_0x10;
     iVar3 = pEVar5->idx;
     if (-1 < iVar3) {
       uVar2 = *(ushort *)((longlong)iVar3 * 0x10 + 8 + *(longlong *)&this->m_keyToIdMap);
-      phVar6 = hkMemHeapAllocator();
-      uVar7 = *(uint *)&(this->m_idPool).field_0x8;
-      if (uVar7 == (*(uint *)&(this->m_idPool).field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar6,&this->m_idPool,2);
-        uVar7 = *(uint *)&(this->m_idPool).field_0x8;
+      mem = hkMemHeapAllocator();
+      uVar6 = *(uint *)&(this->m_idPool).field_0x8;
+      if (uVar6 == (*(uint *)&(this->m_idPool).field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(mem,&this->m_idPool,2);
+        uVar6 = *(uint *)&(this->m_idPool).field_0x8;
       }
-      *(ushort *)(*(longlong *)&this->m_idPool + (longlong)(int)uVar7 * 2) = uVar2;
+      *(ushort *)(*(longlong *)&this->m_idPool + (longlong)(int)uVar6 * 2) = uVar2;
       puVar1 = &(this->m_idPool).field_0x8;
       *(int *)puVar1 = *(int *)puVar1 + 1;
-      uVar7 = (uint)((longlong)pEVar5 - lVar4 >> 3);
-      if ((*(uint *)&(this->m_keyToIdMap).field_0x18 < uVar7) ||
+      uVar6 = (uint)((longlong)pEVar5 - lVar4 >> 3);
+      if ((*(uint *)&(this->m_keyToIdMap).field_0x18 < uVar6) ||
          (lVar4 = *(longlong *)&(this->m_keyToIdMap).field_0x10,
-         pEVar5 = (Entry *)(lVar4 + (longlong)(int)uVar7 * 8),
-         *(int *)(lVar4 + 4 + (longlong)(int)uVar7 * 8) != iVar3)) {
+         pEVar5 = (Entry *)(lVar4 + (longlong)(int)uVar6 * 8),
+         *(int *)(lVar4 + 4 + (longlong)(int)uVar6 * 8) != iVar3)) {
         pEVar5 = hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::IdPlusRefCount>_>
                  ::_findEntry((hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::IdPlusRefCount>_>
                                *)&this->m_keyToIdMap,
@@ -1231,11 +1232,11 @@ hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::freeId
       hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::IdPlusRefCount>_>
       ::_remove((hkHashBase<hkHashMapDetail::MapTuple<unsigned___int64,hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::IdPlusRefCount>_>
                  *)&this->m_keyToIdMap,pEVar5);
-      *param_2 = 1;
+      *wasIdFreedOut = 1;
       return uVar2;
     }
   }
-  *param_2 = 0;
+  *wasIdFreedOut = 0;
   return 0;
 }
 
@@ -1243,7 +1244,7 @@ hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::freeId
 // 142C78840  removeFromCollidableRegistry  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclclothcontext.cpp:306)
 
 void __thiscall
-hclClothContext::removeFromCollidableRegistry(hclClothContext *this,hclClothInstance *param_1)
+hclClothContext::removeFromCollidableRegistry(hclClothContext *this,hclClothInstance *cloth)
 
 {
   longlong lVar1;
@@ -1258,11 +1259,11 @@ hclClothContext::removeFromCollidableRegistry(hclClothContext *this,hclClothInst
   local_res18 = (LPCRITICAL_SECTION)&this->m_criticalSection;
   EnterCriticalSection(local_res18);
   iVar3 = 0;
-  if (0 < *(int *)&(param_1->m_simClothInstances).field_0x8) {
+  if (0 < *(int *)&(cloth->m_simClothInstances).field_0x8) {
     lVar5 = 0;
     do {
       iVar2 = 0;
-      lVar1 = *(longlong *)(lVar5 + *(longlong *)&param_1->m_simClothInstances);
+      lVar1 = *(longlong *)(lVar5 + *(longlong *)&cloth->m_simClothInstances);
       if (0 < *(int *)(lVar1 + 0x170)) {
         lVar4 = 0;
         do {
@@ -1275,7 +1276,7 @@ hclClothContext::removeFromCollidableRegistry(hclClothContext *this,hclClothInst
       }
       iVar3 = iVar3 + 1;
       lVar5 = lVar5 + 8;
-    } while (iVar3 < *(int *)&(param_1->m_simClothInstances).field_0x8);
+    } while (iVar3 < *(int *)&(cloth->m_simClothInstances).field_0x8);
   }
                     /* WARNING: Could not recover jumptable at 0x000142c78909. Too many branches */
                     /* WARNING: Treating indirect jump as call */
@@ -1289,7 +1290,7 @@ hclClothContext::removeFromCollidableRegistry(hclClothContext *this,hclClothInst
 void __thiscall
 hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::remove
           (hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_> *this,
-          Dummy *param_1)
+          Dummy *it)
 
 {
   ushort uVar1;
@@ -1302,16 +1303,16 @@ hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::r
   uint uVar8;
   
   this->m_numElems = this->m_numElems + -1;
-  this->m_elem[(ulonglong)param_1 & 0xffffffff].key = 0xffff;
+  this->m_elem[(ulonglong)it & 0xffffffff].key = 0xffff;
   uVar2 = this->m_hashMod;
   pPVar3 = this->m_elem;
-  uVar7 = uVar2 + (int)param_1 & uVar2;
+  uVar7 = uVar2 + (int)it & uVar2;
   uVar1 = pPVar3[uVar7].key;
   while (uVar1 != 0xffff) {
     uVar7 = uVar7 + uVar2 & uVar2;
     uVar1 = pPVar3[uVar7].key;
   }
-  uVar5 = (int)param_1 + 1U & uVar2;
+  uVar5 = (int)it + 1U & uVar2;
   uVar6 = (ulonglong)uVar5;
   uVar7 = uVar7 + 1 & uVar2;
   uVar1 = pPVar3[uVar6].key;
@@ -1319,12 +1320,12 @@ hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::r
     uVar4 = (uint)pPVar3[uVar6].key * -0x61c8864f;
     uVar4 = (uVar4 >> 0x18 | (uVar4 & 0xff0000) >> 8 | (uVar4 & 0xff00) << 8 |
             (uint)pPVar3[uVar6].key * -0x4f000000) & uVar2;
-    uVar8 = (uint)param_1;
+    uVar8 = (uint)it;
     if ((((uVar5 < uVar7) || (uVar4 <= uVar8)) &&
         ((uVar8 <= uVar5 || ((uVar4 <= uVar8 && (uVar5 < uVar4)))))) &&
        ((uVar4 <= uVar8 || (uVar7 <= uVar4)))) {
-      hkMemUtil::memCpy(pPVar3 + ((ulonglong)param_1 & 0xffffffff),pPVar3 + uVar6,0x10);
-      param_1 = (Dummy *)(ulonglong)uVar5;
+      hkMemUtil::memCpy(pPVar3 + ((ulonglong)it & 0xffffffff),pPVar3 + uVar6,0x10);
+      it = (Dummy *)(ulonglong)uVar5;
       this->m_elem[uVar6].key = 0xffff;
       uVar2 = this->m_hashMod;
       pPVar3 = this->m_elem;
@@ -1340,14 +1341,14 @@ hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::r
 // 142C78950  removeFromCollidableRegistry  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/hclclothcontext.cpp:322)
 
 void __thiscall
-hclClothContext::removeFromCollidableRegistry(hclClothContext *this,hclCollidable *param_1)
+hclClothContext::removeFromCollidableRegistry(hclClothContext *this,hclCollidable *worldCollidable)
 
 {
   uint local_res8 [2];
   hclCollidable *local_res10;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-  local_res10 = param_1;
+  local_res10 = worldCollidable;
   hkObjectIdRegistry<unsigned___int64,unsigned_short,0>::freeId
             (&this->m_collidableIdRegistry,(ulong64 *)&local_res10,local_res8);
                     /* WARNING: Could not recover jumptable at 0x000142c789a3. Too many branches */
@@ -1362,22 +1363,22 @@ hclClothContext::removeFromCollidableRegistry(hclClothContext *this,hclCollidabl
 hkResult __thiscall
 hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::remove
           (hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_> *this,
-          ushort *param_1)
+          ushort *key)
 
 {
-  Dummy *pDVar1;
+  Dummy *it;
   ushort *in_R8;
   
-  pDVar1 = findKey(this,in_R8);
-  if ((int)pDVar1 <= this->m_hashMod) {
-    remove(this,pDVar1);
-    param_1[0] = 0;
-    param_1[1] = 0;
-    return (hkResult)(int)param_1;
+  it = findKey(this,in_R8);
+  if ((int)it <= this->m_hashMod) {
+    remove(this,it);
+    key[0] = 0;
+    key[1] = 0;
+    return (hkResult)(int)key;
   }
-  param_1[0] = 0x200;
-  param_1[1] = 0x8004;
-  return (hkResult)(int)param_1;
+  key[0] = 0x200;
+  key[1] = 0x8004;
+  return (hkResult)(int)key;
 }
 
 
@@ -1386,19 +1387,19 @@ hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::r
 void __thiscall
 hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::reserve
           (hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_> *this,
-          hkMemoryAllocator *param_1,int param_2)
+          hkMemoryAllocator *alloc,int numElements)
 
 {
   int iVar1;
   hkMemoryAllocator local_res18 [2];
   
   iVar1 = 8;
-  if (8 < param_2 * 2) {
+  if (8 < numElements * 2) {
     do {
       iVar1 = iVar1 * 2;
-    } while (iVar1 < param_2 * 2);
+    } while (iVar1 < numElements * 2);
   }
-  resizeTable(this,local_res18,(int)param_1);
+  resizeTable(this,local_res18,(int)alloc);
   return;
 }
 
@@ -1408,7 +1409,7 @@ hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::r
 hkResult __thiscall
 hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::resizeTable
           (hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_> *this,
-          hkMemoryAllocator *param_1,int param_2)
+          hkMemoryAllocator *alloc,int newcap)
 
 {
   Pair *pPVar1;
@@ -1419,25 +1420,25 @@ hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::r
   int iVar6;
   Pair *pPVar7;
   undefined4 in_register_00000084;
-  hkMemoryAllocator *phVar8;
+  hkMemoryAllocator *alloc_00;
   int in_R9D;
-  int iVar9;
+  int iVar8;
   uint local_res8 [2];
   hkMemoryAllocator *local_res10;
   Pair *local_res18;
   int local_res20;
   
-  phVar8 = (hkMemoryAllocator *)CONCAT44(in_register_00000084,param_2);
+  alloc_00 = (hkMemoryAllocator *)CONCAT44(in_register_00000084,newcap);
   local_res20 = this->m_numElems;
   pPVar1 = this->m_elem;
   iVar2 = 8;
   if (8 < in_R9D) {
     iVar2 = in_R9D;
   }
-  iVar9 = this->m_hashMod + 1;
-  local_res10 = param_1;
+  iVar8 = this->m_hashMod + 1;
+  local_res10 = alloc;
   local_res18 = pPVar1;
-  pPVar3 = (Pair *)(**(code **)((longlong)*phVar8 + 8))(phVar8,iVar2 << 4);
+  pPVar3 = (Pair *)(**(code **)((longlong)*alloc_00 + 8))(alloc_00,iVar2 << 4);
   if (pPVar3 != (Pair *)0x0) {
     this->m_elem = pPVar3;
     lVar5 = (longlong)iVar2;
@@ -1451,31 +1452,31 @@ hkMapBase<unsigned_short,hclClothInstance_*,hkMapOperations<unsigned_short>_>::r
     }
     iVar6 = 0;
     this->m_numElems = 0;
-    lVar5 = (longlong)iVar9;
+    lVar5 = (longlong)iVar8;
     this->m_hashMod = iVar2 + -1;
     pPVar3 = pPVar1;
     pPVar7 = pPVar1;
-    if (0 < iVar9) {
+    if (0 < iVar8) {
       do {
         if (pPVar7->key != 0xffff) {
-          iVar2 = _findEmptyPositionInternal(this,phVar8,&pPVar1[iVar6].key,local_res8);
+          iVar2 = _findEmptyPositionInternal(this,alloc_00,&pPVar1[iVar6].key,local_res8);
           hkMemUtil::memCpy(this->m_elem + iVar2,pPVar1 + iVar6,0x10);
         }
         iVar6 = iVar6 + 1;
         lVar5 = lVar5 + -1;
         pPVar3 = local_res18;
         pPVar7 = pPVar7 + 1;
-        param_1 = local_res10;
+        alloc = local_res10;
       } while (lVar5 != 0);
     }
     if (-1 < local_res20) {
-      (**(code **)((longlong)*phVar8 + 0x10))(phVar8,pPVar3,iVar9 * 0x10);
+      (**(code **)((longlong)*alloc_00 + 0x10))(alloc_00,pPVar3,iVar8 * 0x10);
     }
-    *(undefined4 *)param_1 = 0;
-    return (hkResult)(int)param_1;
+    *(undefined4 *)alloc = 0;
+    return (hkResult)(int)alloc;
   }
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)alloc = 0x80040200;
+  return (hkResult)(int)alloc;
 }
 
 

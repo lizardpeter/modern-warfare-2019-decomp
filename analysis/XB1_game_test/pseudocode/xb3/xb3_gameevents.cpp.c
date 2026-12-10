@@ -117,16 +117,16 @@ void __cdecl XB3GameEvent_Init(void)
 
 // 142851240  XB3GameEvent_OnUserSignIn  (xb3/xb3_gameevents.cpp:84)
 
-void __cdecl XB3GameEvent_OnUserSignIn(int param_1)
+void __cdecl XB3GameEvent_OnUserSignIn(int controllerIndex)
 
 {
   SessionEventDataCache *pSVar1;
   
-  pSVar1 = g_sessionEventData + param_1;
+  pSVar1 = g_sessionEventData + controllerIndex;
   (pSVar1->m_mpRoundGUID).Data1 = 0;
   (pSVar1->m_mpRoundGUID).Data2 = 0;
   (pSVar1->m_mpRoundGUID).Data3 = 0;
-  pSVar1 = g_sessionEventData + param_1;
+  pSVar1 = g_sessionEventData + controllerIndex;
   (pSVar1->m_mpRoundGUID).Data4[0] = '\0';
   (pSVar1->m_mpRoundGUID).Data4[1] = '\0';
   (pSVar1->m_mpRoundGUID).Data4[2] = '\0';
@@ -135,13 +135,13 @@ void __cdecl XB3GameEvent_OnUserSignIn(int param_1)
   (pSVar1->m_mpRoundGUID).Data4[5] = '\0';
   (pSVar1->m_mpRoundGUID).Data4[6] = '\0';
   (pSVar1->m_mpRoundGUID).Data4[7] = '\0';
-  if (g_sessionEventData[param_1].m_sessionCorrelationId != (String *)0x0) {
+  if (g_sessionEventData[controllerIndex].m_sessionCorrelationId != (String *)0x0) {
     __Platform_WindowsDeleteString();
-    g_sessionEventData[param_1].m_sessionCorrelationId = (String *)0x0;
+    g_sessionEventData[controllerIndex].m_sessionCorrelationId = (String *)0x0;
   }
-  if (g_sessionEventData[param_1].m_userID != (String *)0x0) {
+  if (g_sessionEventData[controllerIndex].m_userID != (String *)0x0) {
     __Platform_WindowsDeleteString();
-    g_sessionEventData[param_1].m_userID = (String *)0x0;
+    g_sessionEventData[controllerIndex].m_userID = (String *)0x0;
   }
   return;
 }
@@ -155,19 +155,19 @@ void __cdecl XB3GameEvent_OnUserSignIn(int param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-String * __cdecl XB3GetSessionCorrelationString(int param_1)
+String * __cdecl XB3GetSessionCorrelationString(int controllerIndex)
 
 {
   void *pvVar1;
   bool bVar2;
-  SessionType SVar3;
-  int iVar4;
-  PartyData *pPVar5;
+  SessionType sessionType;
+  int iVar3;
+  PartyData *pPVar4;
+  String *pSVar5;
+  void *ptr;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *__strArg;
+  ulonglong size;
   String *pSVar6;
-  void *pvVar7;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar8;
-  ulonglong uVar9;
-  String *pSVar10;
   undefined1 auStack_68 [32];
   String *local_48;
   String *local_40;
@@ -177,116 +177,116 @@ String * __cdecl XB3GetSessionCorrelationString(int param_1)
   
   local_38 = 0xfffffffffffffffe;
   local_10 = __security_cookie ^ (ulonglong)auStack_68;
-  pPVar5 = Live_GetCurrentParty();
+  pPVar4 = Live_GetCurrentParty();
   local_30._16_8_ = 0;
   local_30._24_8_ = 7;
   local_30._0_2_ = 0;
-  SVar3 = Session_GetSessionType(pPVar5->session);
+  sessionType = Session_GetSessionType(pPVar4->session);
   bVar2 = Xb3MultiplayerManager::GetCorrelationId
-                    (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,SVar3,&local_30);
-  pSVar10 = (String *)0x0;
+                    (&Xb3MultiplayerManager::ms_xb3MultiplayerManager,sessionType,&local_30);
+  pSVar6 = (String *)0x0;
   if (bVar2) {
     Com_Printf(0x19,
                "XB3GetSessionCorrelationString - we have a correlation id for the %s session of %S\n"
               );
     local_48 = (String *)0x0;
-    pbVar8 = &local_30;
+    __strArg = &local_30;
     if (7 < (ulonglong)local_30._24_8_) {
-      pbVar8 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-               CONCAT62(local_30._2_6_,local_30._0_2_);
+      __strArg = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+                 CONCAT62(local_30._2_6_,local_30._0_2_);
     }
-    pSVar6 = Platform::String::String((String *)0x0,(wchar_t *)pbVar8);
-    local_40 = pSVar6;
-    if ((pSVar6 != (String *)0x0) &&
-       (iVar4 = __Platform_WindowsDuplicateString(pSVar6,&local_48), pSVar10 = local_48, iVar4 < 0))
+    pSVar5 = Platform::String::String((String *)0x0,(wchar_t *)__strArg);
+    local_40 = pSVar5;
+    if ((pSVar5 != (String *)0x0) &&
+       (iVar3 = __Platform_WindowsDuplicateString(pSVar5,&local_48), pSVar6 = local_48, iVar3 < 0))
     {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar4);
+      __abi_WinRTraiseException(iVar3);
     }
   }
   else {
     local_40 = (String *)0x0;
-    pSVar6 = Platform::String::String((String *)0x0,L"");
-    local_40 = pSVar6;
-    if ((pSVar6 != (String *)0x0) &&
-       (iVar4 = __Platform_WindowsDuplicateString(pSVar6,&local_48), pSVar10 = local_48, iVar4 < 0))
+    pSVar5 = Platform::String::String((String *)0x0,L"");
+    local_40 = pSVar5;
+    if ((pSVar5 != (String *)0x0) &&
+       (iVar3 = __Platform_WindowsDuplicateString(pSVar5,&local_48), pSVar6 = local_48, iVar3 < 0))
     {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(iVar4);
+      __abi_WinRTraiseException(iVar3);
     }
   }
-  __Platform_WindowsDeleteString(pSVar6);
+  __Platform_WindowsDeleteString(pSVar5);
   if (7 < (ulonglong)local_30._24_8_) {
-    uVar9 = local_30._24_8_ * 2 + 2;
+    size = local_30._24_8_ * 2 + 2;
     pvVar1 = (void *)CONCAT62(local_30._2_6_,local_30._0_2_);
-    pvVar7 = pvVar1;
-    if (0xfff < uVar9) {
-      uVar9 = local_30._24_8_ * 2 + 0x29;
-      pvVar7 = *(void **)((longlong)pvVar1 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar7))) {
+    ptr = pvVar1;
+    if (0xfff < size) {
+      size = local_30._24_8_ * 2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    operator_delete(pvVar7,uVar9);
+    operator_delete(ptr,size);
   }
-  return pSVar10;
+  return pSVar6;
 }
 
 
 // 14284F7E0  GetXboxUserIdFromController  (xb3/xb3_gameevents.cpp:117)
 
-String * __cdecl GetXboxUserIdFromController(int param_1)
+String * __cdecl GetXboxUserIdFromController(int controllerIndex)
 
 {
-  long lVar1;
-  int iVar2;
-  User *pUVar3;
-  String *pSVar4;
+  long __hrArg;
+  int iVar1;
+  User *pUVar2;
+  String *pSVar3;
   undefined8 in_R8;
   undefined8 in_R9;
   longlong local_res10;
   String *local_res18;
   User *local_res20;
-  undefined8 uVar5;
+  undefined8 uVar4;
   
-  uVar5 = 0xfffffffffffffffe;
-  pUVar3 = GetUserFromControllerIndex(param_1);
+  uVar4 = 0xfffffffffffffffe;
+  pUVar2 = GetUserFromControllerIndex(controllerIndex);
   local_res10 = 0;
-  local_res20 = pUVar3;
-  if (pUVar3 != (User *)0x0) {
-    lVar1 = (**(code **)(*(longlong *)pUVar3 + 0x50))(pUVar3,&local_res10,in_R8,in_R9,uVar5);
-    if (lVar1 < 0) {
+  local_res20 = pUVar2;
+  if (pUVar2 != (User *)0x0) {
+    __hrArg = (**(code **)(*(longlong *)pUVar2 + 0x50))(pUVar2,&local_res10,in_R8,in_R9,uVar4);
+    if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-      __abi_WinRTraiseException(lVar1);
+      __abi_WinRTraiseException(__hrArg);
     }
     if ((char)local_res10 == '\0') {
       local_res10 = 0;
-      iVar2 = (**(code **)(*(longlong *)pUVar3 + 0x78))(pUVar3,&local_res10);
-      if (iVar2 < 0) {
+      iVar1 = (**(code **)(*(longlong *)pUVar2 + 0x78))(pUVar2,&local_res10);
+      if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar2);
+        __abi_WinRTraiseException(iVar1);
       }
       if (local_res10 == 0) {
-        pSVar4 = (String *)0x0;
+        pSVar3 = (String *)0x0;
       }
       else {
-        iVar2 = __Platform_WindowsDuplicateString(local_res10,&local_res18);
-        pSVar4 = local_res18;
-        if (iVar2 < 0) {
+        iVar1 = __Platform_WindowsDuplicateString(local_res10,&local_res18);
+        pSVar3 = local_res18;
+        if (iVar1 < 0) {
                     /* WARNING: Subroutine does not return */
-          __abi_WinRTraiseException(iVar2);
+          __abi_WinRTraiseException(iVar1);
         }
       }
       __Platform_WindowsDeleteString(local_res10);
       local_res20 = (User *)0x0;
       __Platform_WindowsDeleteString(0);
-      (**(code **)(*(longlong *)pUVar3 + 0x10))(pUVar3);
-      return pSVar4;
+      (**(code **)(*(longlong *)pUVar2 + 0x10))(pUVar2);
+      return pSVar3;
     }
   }
-  if (pUVar3 != (User *)0x0) {
-    (**(code **)(*(longlong *)pUVar3 + 0x10))(pUVar3);
+  if (pUVar2 != (User *)0x0) {
+    (**(code **)(*(longlong *)pUVar2 + 0x10))(pUVar2);
   }
   return (String *)0x0;
 }
@@ -299,7 +299,7 @@ String * __cdecl GetXboxUserIdFromController(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl XB3GameEvent_GameTypeStarted(int param_1,wchar_t *param_2)
+void __cdecl XB3GameEvent_GameTypeStarted(int controllerIndex,wchar_t *gametypeName)
 
 {
   dvar_t *pdVar1;
@@ -341,14 +341,14 @@ void __cdecl XB3GameEvent_GameTypeStarted(int param_1,wchar_t *param_2)
   
   local_110 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_168;
-  pSVar4 = GetXboxUserIdFromController(param_1);
+  pSVar4 = GetXboxUserIdFromController(controllerIndex);
   local_120 = 0;
   local_108 = pSVar4;
   __Platform_WindowsDeleteString(0);
   local_128[0] = 0;
   __Platform_WindowsCompareStringOrdinal(pSVar4,0);
   if (local_128[0] != 0) {
-    pSVar5 = XB3GetSessionCorrelationString(param_1);
+    pSVar5 = XB3GetSessionCorrelationString(controllerIndex);
     local_120 = 0;
     local_100 = pSVar5;
     __Platform_WindowsDeleteString(0);
@@ -396,7 +396,7 @@ void __cdecl XB3GameEvent_GameTypeStarted(int param_1,wchar_t *param_2)
     local_dc = 0;
     local_d8 = local_128;
     local_d0 = 4;
-    local_c8 = (longlong)param_1 * 0x30 + 0x1564403d0;
+    local_c8 = (longlong)controllerIndex * 0x30 + 0x1564403d0;
     local_c0 = 0x10;
     local_b0 = local_80;
     if (pwVar6 != (wchar_t *)0x0) {
@@ -415,15 +415,15 @@ void __cdecl XB3GameEvent_GameTypeStarted(int param_1,wchar_t *param_2)
     local_a0 = 4;
     local_98 = &local_120;
     local_90 = 4;
-    if (param_2 != (wchar_t *)0x0) {
+    if (gametypeName != (wchar_t *)0x0) {
       do {
         lVar9 = lVar9 + 1;
-      } while (param_2[lVar9] != L'\0');
+      } while (gametypeName[lVar9] != L'\0');
       local_80 = (int)lVar9 * 2 + 2;
     }
     local_88 = L"";
-    if (param_2 != (wchar_t *)0x0) {
-      local_88 = param_2;
+    if (gametypeName != (wchar_t *)0x0) {
+      local_88 = gametypeName;
     }
     local_7c = 0;
     iVar3 = EtxEventWrite(0x1450332c8,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,8);
@@ -444,7 +444,7 @@ void __cdecl XB3GameEvent_GameTypeStarted(int param_1,wchar_t *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl XB3GameEvent_MpMapStarted(int param_1,wchar_t *param_2)
+void __cdecl XB3GameEvent_MpMapStarted(int controllerIndex,wchar_t *mapname)
 
 {
   int iVar1;
@@ -470,7 +470,7 @@ void __cdecl XB3GameEvent_MpMapStarted(int param_1,wchar_t *param_2)
   
   local_c8[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_f8;
-  pSVar2 = GetXboxUserIdFromController(param_1);
+  pSVar2 = GetXboxUserIdFromController(controllerIndex);
   local_c8[0] = 0;
   local_b8 = pSVar2;
   __Platform_WindowsDeleteString(0);
@@ -494,17 +494,17 @@ void __cdecl XB3GameEvent_MpMapStarted(int param_1,wchar_t *param_2)
       local_98 = pwVar3;
     }
     local_8c = 0;
-    local_88 = (longlong)param_1 * 0x30 + 0x1564403d0;
+    local_88 = (longlong)controllerIndex * 0x30 + 0x1564403d0;
     local_80 = 0x10;
-    if (param_2 != (wchar_t *)0x0) {
+    if (mapname != (wchar_t *)0x0) {
       do {
         lVar5 = lVar5 + 1;
-      } while (param_2[lVar5] != L'\0');
+      } while (mapname[lVar5] != L'\0');
       local_70 = (int)lVar5 * 2 + 2;
     }
     local_78 = L"";
-    if (param_2 != (wchar_t *)0x0) {
-      local_78 = param_2;
+    if (mapname != (wchar_t *)0x0) {
+      local_78 = mapname;
     }
     local_6c = 0;
     local_d8 = local_a8;
@@ -525,7 +525,7 @@ void __cdecl XB3GameEvent_MpMapStarted(int param_1,wchar_t *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl XB3GameEvent_SpMapStarted(int param_1,wchar_t *param_2)
+void __cdecl XB3GameEvent_SpMapStarted(int controllerIndex,wchar_t *mapname)
 
 {
   GameModeType GVar1;
@@ -562,7 +562,7 @@ void __cdecl XB3GameEvent_SpMapStarted(int param_1,wchar_t *param_2)
   
   local_108[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_148;
-  pSVar3 = GetXboxUserIdFromController(param_1);
+  pSVar3 = GetXboxUserIdFromController(controllerIndex);
   local_108[0] = 0;
   local_f8 = pSVar3;
   __Platform_WindowsDeleteString(0);
@@ -592,7 +592,7 @@ void __cdecl XB3GameEvent_SpMapStarted(int param_1,wchar_t *param_2)
     local_cc = 0;
     local_c8 = local_118;
     local_c0 = 4;
-    local_b8 = (longlong)param_1 * 0x30 + 0x1564403d0;
+    local_b8 = (longlong)controllerIndex * 0x30 + 0x1564403d0;
     local_b0 = 0x10;
     local_a8 = L"";
     local_a0 = 2;
@@ -600,15 +600,15 @@ void __cdecl XB3GameEvent_SpMapStarted(int param_1,wchar_t *param_2)
     local_90 = 4;
     local_88 = local_108;
     local_80 = 4;
-    if (param_2 != (wchar_t *)0x0) {
+    if (mapname != (wchar_t *)0x0) {
       do {
         lVar6 = lVar6 + 1;
-      } while (param_2[lVar6] != L'\0');
+      } while (mapname[lVar6] != L'\0');
       local_70 = (int)lVar6 * 2 + 2;
     }
     local_78 = L"";
-    if (param_2 != (wchar_t *)0x0) {
-      local_78 = param_2;
+    if (mapname != (wchar_t *)0x0) {
+      local_78 = mapname;
     }
     local_6c = 0;
     local_128 = local_e8;
@@ -632,7 +632,7 @@ void __cdecl XB3GameEvent_SpMapStarted(int param_1,wchar_t *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl XB3GameEvent_Update(int param_1)
+void __cdecl XB3GameEvent_Update(int controllerIndex)
 
 {
   GameModeType GVar1;
@@ -677,7 +677,7 @@ void __cdecl XB3GameEvent_Update(int param_1)
     return;
   }
   if (g_PLMGameHasFocus == 0) {
-    pSVar3 = GetXboxUserIdFromController(param_1);
+    pSVar3 = GetXboxUserIdFromController(controllerIndex);
     local_170 = 0;
     local_160 = pSVar3;
     __Platform_WindowsDeleteString(0);
@@ -701,7 +701,7 @@ void __cdecl XB3GameEvent_Update(int param_1)
         local_d8 = pwVar4;
       }
       local_cc = 0;
-      local_c8 = (longlong)param_1 * 0x30 + 0x1564403d0;
+      local_c8 = (longlong)controllerIndex * 0x30 + 0x1564403d0;
       local_c0 = 0x10;
       local_b8 = L"";
       local_b0 = 2;
@@ -720,7 +720,7 @@ void __cdecl XB3GameEvent_Update(int param_1)
       s_wasFocused = g_PLMGameHasFocus;
       return;
     }
-    pSVar3 = GetXboxUserIdFromController(param_1);
+    pSVar3 = GetXboxUserIdFromController(controllerIndex);
     local_170 = 0;
     local_168 = pSVar3;
     __Platform_WindowsDeleteString(0);
@@ -747,7 +747,7 @@ void __cdecl XB3GameEvent_Update(int param_1)
         local_138 = pwVar4;
       }
       local_12c = 0;
-      local_128 = (longlong)param_1 * 0x30 + 0x1564403d0;
+      local_128 = (longlong)controllerIndex * 0x30 + 0x1564403d0;
       local_120 = 0x10;
       local_118 = L"";
       local_110 = 2;
@@ -776,7 +776,7 @@ void __cdecl XB3GameEvent_Update(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl XB3GameEvent_PlayerSessionStart(int param_1)
+void __cdecl XB3GameEvent_PlayerSessionStart(int controllerIndex)
 
 {
   GameModeType GVar1;
@@ -807,18 +807,19 @@ void __cdecl XB3GameEvent_PlayerSessionStart(int param_1)
   
   local_e0[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_118;
-  pSVar3 = GetXboxUserIdFromController(param_1);
+  pSVar3 = GetXboxUserIdFromController(controllerIndex);
   local_e0[0] = 0;
   local_d0 = pSVar3;
   __Platform_WindowsDeleteString(0);
   local_e8[0] = 0;
   __Platform_WindowsCompareStringOrdinal(pSVar3,0,local_e8);
   if (local_e8[0] != 0) {
-    pguid = &g_sessionEventData[param_1].m_sessionGUID;
+    pguid = &g_sessionEventData[controllerIndex].m_sessionGUID;
     lVar5._0_4_ = pguid->Data1;
     lVar5._4_2_ = pguid->Data2;
     lVar5._6_2_ = pguid->Data3;
-    if ((lVar5 == 0) && (*(longlong *)g_sessionEventData[param_1].m_sessionGUID.Data4 == 0)) {
+    if ((lVar5 == 0) && (*(longlong *)g_sessionEventData[controllerIndex].m_sessionGUID.Data4 == 0))
+    {
       CoCreateGuid((GUID *)pguid);
       Com_Printf(0x10,
                  "Calling EventWritePlayerSessionStart for user at controllerIndex %d [CoCreateGuid returned %x]\n"
@@ -875,7 +876,7 @@ void __cdecl XB3GameEvent_PlayerSessionStart(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl XB3GameEvent_PlayerSessionEnd(int param_1,bool param_2)
+void __cdecl XB3GameEvent_PlayerSessionEnd(int controllerIndex,bool allowPrints)
 
 {
   SessionEventDataCache *pSVar1;
@@ -910,33 +911,33 @@ void __cdecl XB3GameEvent_PlayerSessionEnd(int param_1,bool param_2)
   
   local_f8[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_138;
-  p_Var7 = &g_sessionEventData[param_1].m_sessionGUID;
+  p_Var7 = &g_sessionEventData[controllerIndex].m_sessionGUID;
   lVar6._0_4_ = p_Var7->Data1;
   lVar6._4_2_ = p_Var7->Data2;
   lVar6._6_2_ = p_Var7->Data3;
-  if ((lVar6 == 0) && (*(longlong *)g_sessionEventData[param_1].m_sessionGUID.Data4 == 0)) {
-    if (param_2) {
+  if ((lVar6 == 0) && (*(longlong *)g_sessionEventData[controllerIndex].m_sessionGUID.Data4 == 0)) {
+    if (allowPrints) {
       Com_Printf(0x10,
                  "Ignoring PlayerSessionEnd game event for controllerIndex %d as we are not in a player session.\n"
                 );
     }
   }
   else {
-    pSVar4 = GetXboxUserIdFromController(param_1);
+    pSVar4 = GetXboxUserIdFromController(controllerIndex);
     local_f8[0] = 0;
     local_e8 = pSVar4;
     __Platform_WindowsDeleteString(0);
     local_108[0] = 0;
     __Platform_WindowsCompareStringOrdinal(pSVar4,0,local_108);
     if (local_108[0] == 0) {
-      if (param_2) {
+      if (allowPrints) {
         Com_Printf(0x10,
                    "Skipping call to EventWritePlayerSessionEnd due to userID == nullptr for controllerIndex %d\n"
                   );
       }
     }
     else {
-      if (param_2) {
+      if (allowPrints) {
         Com_Printf(0x10,"Calling EventWritePlayerSessionEnd for user at controllerIndex %d\n");
       }
       GVar2 = Com_GameMode_GetActiveGameMode();
@@ -972,14 +973,14 @@ void __cdecl XB3GameEvent_PlayerSessionEnd(int param_1,bool param_2)
       local_118 = local_d8;
       local_b8 = p_Var7;
       iVar3 = EtxEventWrite(0x145033530,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,7);
-      if ((iVar3 != 0) && (param_2)) {
+      if ((iVar3 != 0) && (allowPrints)) {
         __Platform_WindowsGetStringRawBuffer(pSVar4,0);
         Com_Printf(0x10,"EventWritePlayerSessionEnd failed for XUID(%ls), with(%i).\n");
       }
       p_Var7->Data1 = 0;
       p_Var7->Data2 = 0;
       p_Var7->Data3 = 0;
-      pSVar1 = g_sessionEventData + param_1;
+      pSVar1 = g_sessionEventData + controllerIndex;
       (pSVar1->m_sessionGUID).Data4[0] = '\0';
       (pSVar1->m_sessionGUID).Data4[1] = '\0';
       (pSVar1->m_sessionGUID).Data4[2] = '\0';
@@ -1002,7 +1003,7 @@ void __cdecl XB3GameEvent_PlayerSessionEnd(int param_1,bool param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl XB3GameEvent_PlayerSessionPause(int param_1)
+void __cdecl XB3GameEvent_PlayerSessionPause(int controllerIndex)
 
 {
   int iVar1;
@@ -1026,7 +1027,7 @@ void __cdecl XB3GameEvent_PlayerSessionPause(int param_1)
   
   local_b8[1] = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_e8;
-  pSVar2 = GetXboxUserIdFromController(param_1);
+  pSVar2 = GetXboxUserIdFromController(controllerIndex);
   local_b8[0] = 0;
   local_a8 = pSVar2;
   __Platform_WindowsDeleteString(0);
@@ -1050,7 +1051,7 @@ void __cdecl XB3GameEvent_PlayerSessionPause(int param_1)
       local_88 = pwVar3;
     }
     local_7c = 0;
-    local_78 = (longlong)param_1 * 0x30 + 0x1564403d0;
+    local_78 = (longlong)controllerIndex * 0x30 + 0x1564403d0;
     local_70 = 0x10;
     local_68 = L"";
     local_60 = 2;
@@ -1074,7 +1075,7 @@ void __cdecl XB3GameEvent_PlayerSessionPause(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl XB3GameEvent_PlayerSessionResume(int param_1)
+void __cdecl XB3GameEvent_PlayerSessionResume(int controllerIndex)
 
 {
   GameModeType GVar1;
@@ -1105,7 +1106,7 @@ void __cdecl XB3GameEvent_PlayerSessionResume(int param_1)
   local_e0[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_118;
   if (s_paused) {
-    pSVar3 = GetXboxUserIdFromController(param_1);
+    pSVar3 = GetXboxUserIdFromController(controllerIndex);
     local_e0[0] = 0;
     local_d0 = pSVar3;
     __Platform_WindowsDeleteString(0);
@@ -1132,7 +1133,7 @@ void __cdecl XB3GameEvent_PlayerSessionResume(int param_1)
         local_b8 = pwVar4;
       }
       local_ac = 0;
-      local_a8 = (longlong)param_1 * 0x30 + 0x1564403d0;
+      local_a8 = (longlong)controllerIndex * 0x30 + 0x1564403d0;
       local_a0 = 0x10;
       local_98 = L"";
       local_90 = 2;
@@ -1164,21 +1165,21 @@ void __cdecl XB3GameEvent_PlayerSessionResume(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl XB3GameEvent_MultiplayerRoundStart(int param_1)
+void __cdecl XB3GameEvent_MultiplayerRoundStart(int controllerIndex)
 
 {
   _GUID *pguid;
   dvar_t *pdVar1;
   GameModeType GVar2;
   int iVar3;
-  String *pSVar4;
-  String *pSVar5;
-  wchar_t *pwVar6;
-  wchar_t *pwVar7;
-  longlong lVar8;
+  String *__pSourceArg;
+  String *__pSourceArg_00;
+  wchar_t *pwVar4;
+  wchar_t *pwVar5;
+  longlong lVar6;
+  longlong lVar7;
+  SessionEventDataCache *pSVar8;
   longlong lVar9;
-  SessionEventDataCache *pSVar10;
-  longlong lVar11;
   undefined1 auStackY_188 [32];
   int local_148 [2];
   ulonglong local_140;
@@ -1212,7 +1213,7 @@ void __cdecl XB3GameEvent_MultiplayerRoundStart(int param_1)
   pdVar1 = DVARBOOL_systemlink;
   local_128 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
-  lVar11 = (longlong)param_1;
+  lVar9 = (longlong)controllerIndex;
   if (DVARBOOL_systemlink == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1220,33 +1221,33 @@ void __cdecl XB3GameEvent_MultiplayerRoundStart(int param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_systemlink);
   if ((pdVar1->current).enabled == false) {
-    pSVar4 = GetXboxUserIdFromController(param_1);
+    __pSourceArg = GetXboxUserIdFromController(controllerIndex);
     local_140 = 0;
-    local_120 = pSVar4;
+    local_120 = __pSourceArg;
     __Platform_WindowsDeleteString(0);
     local_148[0] = 0;
-    __Platform_WindowsCompareStringOrdinal(pSVar4,0,local_148);
+    __Platform_WindowsCompareStringOrdinal(__pSourceArg,0,local_148);
     if (local_148[0] != 0) {
-      pguid = &g_sessionEventData[lVar11].m_mpRoundGUID;
-      lVar9._0_4_ = pguid->Data1;
-      lVar9._4_2_ = pguid->Data2;
-      lVar9._6_2_ = pguid->Data3;
-      if ((lVar9 == 0) && (*(longlong *)g_sessionEventData[lVar11].m_mpRoundGUID.Data4 == 0)) {
-        pSVar5 = XB3GetSessionCorrelationString(param_1);
+      pguid = &g_sessionEventData[lVar9].m_mpRoundGUID;
+      lVar7._0_4_ = pguid->Data1;
+      lVar7._4_2_ = pguid->Data2;
+      lVar7._6_2_ = pguid->Data3;
+      if ((lVar7 == 0) && (*(longlong *)g_sessionEventData[lVar9].m_mpRoundGUID.Data4 == 0)) {
+        __pSourceArg_00 = XB3GetSessionCorrelationString(controllerIndex);
         local_140 = 0;
-        local_118 = pSVar5;
+        local_118 = __pSourceArg_00;
         __Platform_WindowsDeleteString(0);
-        iVar3 = __Platform_WindowsGetStringLen(pSVar5);
+        iVar3 = __Platform_WindowsGetStringLen(__pSourceArg_00);
         if (iVar3 == 0) {
           Com_Printf(0x10,
                      "XB3GameEvent_MultiplayerRoundStart has no sessionCorrelationId, not posting event!!\n"
                     );
-          __Platform_WindowsDeleteString(pSVar5);
+          __Platform_WindowsDeleteString(__pSourceArg_00);
         }
         else {
-          pSVar10 = g_sessionEventData + lVar11;
+          pSVar8 = g_sessionEventData + lVar9;
           local_148[0] = 0;
-          __Platform_WindowsCompareStringOrdinal(pSVar10->m_sessionCorrelationId,0);
+          __Platform_WindowsCompareStringOrdinal(pSVar8->m_sessionCorrelationId,0);
           if (local_148[0] != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gameevents.cpp",0x154
@@ -1254,47 +1255,47 @@ void __cdecl XB3GameEvent_MultiplayerRoundStart(int param_1)
                                "(g_sessionEventData[controllerIndex].m_sessionCorrelationId == nullptr)"
                                ,"%s");
           }
-          __abi_winrt_ptrto_string_assign(&pSVar10->m_sessionCorrelationId,pSVar5);
-          __abi_winrt_ptrto_string_assign(&g_sessionEventData[lVar11].m_userID,pSVar4);
+          __abi_winrt_ptrto_string_assign(&pSVar8->m_sessionCorrelationId,__pSourceArg_00);
+          __abi_winrt_ptrto_string_assign(&g_sessionEventData[lVar9].m_userID,__pSourceArg);
           CoCreateGuid((GUID *)pguid);
           GVar2 = Com_GameMode_GetActiveGameMode();
           local_138[0] = (uint)GVar2;
-          pwVar6 = (wchar_t *)
-                   __Platform_WindowsGetStringRawBuffer(pSVar10->m_sessionCorrelationId,0);
-          pwVar7 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar4,0);
+          pwVar4 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar8->m_sessionCorrelationId,0)
+          ;
+          pwVar5 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(__pSourceArg,0);
           local_140 = local_140 & 0xffffffff00000000;
           local_130[0] = 0;
           local_148[0] = 0;
           EtxFillCommonFields_v7(local_108,local_78,0x40);
-          lVar9 = -1;
+          lVar7 = -1;
           local_b0 = 2;
           local_f0 = local_b0;
-          if (pwVar7 != (wchar_t *)0x0) {
-            lVar8 = -1;
+          if (pwVar5 != (wchar_t *)0x0) {
+            lVar6 = -1;
             do {
-              lVar8 = lVar8 + 1;
-            } while (pwVar7[lVar8] != L'\0');
-            local_f0 = (int)lVar8 * 2 + 2;
+              lVar6 = lVar6 + 1;
+            } while (pwVar5[lVar6] != L'\0');
+            local_f0 = (int)lVar6 * 2 + 2;
           }
           local_f8 = L"";
-          if (pwVar7 != (wchar_t *)0x0) {
-            local_f8 = pwVar7;
+          if (pwVar5 != (wchar_t *)0x0) {
+            local_f8 = pwVar5;
           }
           local_ec = 0;
           local_e0 = 0x10;
           local_d8 = local_148;
           local_d0 = 4;
-          local_c8 = lVar11 * 0x30 + 0x1564403d0;
+          local_c8 = lVar9 * 0x30 + 0x1564403d0;
           local_c0 = 0x10;
-          if (pwVar6 != (wchar_t *)0x0) {
+          if (pwVar4 != (wchar_t *)0x0) {
             do {
-              lVar9 = lVar9 + 1;
-            } while (pwVar6[lVar9] != L'\0');
-            local_b0 = (int)lVar9 * 2 + 2;
+              lVar7 = lVar7 + 1;
+            } while (pwVar4[lVar7] != L'\0');
+            local_b0 = (int)lVar7 * 2 + 2;
           }
           local_b8 = L"";
-          if (pwVar6 != (wchar_t *)0x0) {
-            local_b8 = pwVar6;
+          if (pwVar4 != (wchar_t *)0x0) {
+            local_b8 = pwVar4;
           }
           local_ac = 0;
           local_a8 = local_138;
@@ -1306,33 +1307,33 @@ void __cdecl XB3GameEvent_MultiplayerRoundStart(int param_1)
           local_e8 = pguid;
           iVar3 = EtxEventWrite(0x1450333a8,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,9);
           if (iVar3 != 0) {
-            __Platform_WindowsGetStringRawBuffer(pSVar4,0);
+            __Platform_WindowsGetStringRawBuffer(__pSourceArg,0);
             Com_Printf(0x10,"EventWriteMultiplayerRoundStart failed for XUID(%ls), with(%i).\n");
             pguid->Data1 = 0;
             pguid->Data2 = 0;
             pguid->Data3 = 0;
-            pSVar10 = g_sessionEventData + lVar11;
-            (pSVar10->m_mpRoundGUID).Data4[0] = '\0';
-            (pSVar10->m_mpRoundGUID).Data4[1] = '\0';
-            (pSVar10->m_mpRoundGUID).Data4[2] = '\0';
-            (pSVar10->m_mpRoundGUID).Data4[3] = '\0';
-            (pSVar10->m_mpRoundGUID).Data4[4] = '\0';
-            (pSVar10->m_mpRoundGUID).Data4[5] = '\0';
-            (pSVar10->m_mpRoundGUID).Data4[6] = '\0';
-            (pSVar10->m_mpRoundGUID).Data4[7] = '\0';
-            if (g_sessionEventData[lVar11].m_sessionCorrelationId != (String *)0x0) {
+            pSVar8 = g_sessionEventData + lVar9;
+            (pSVar8->m_mpRoundGUID).Data4[0] = '\0';
+            (pSVar8->m_mpRoundGUID).Data4[1] = '\0';
+            (pSVar8->m_mpRoundGUID).Data4[2] = '\0';
+            (pSVar8->m_mpRoundGUID).Data4[3] = '\0';
+            (pSVar8->m_mpRoundGUID).Data4[4] = '\0';
+            (pSVar8->m_mpRoundGUID).Data4[5] = '\0';
+            (pSVar8->m_mpRoundGUID).Data4[6] = '\0';
+            (pSVar8->m_mpRoundGUID).Data4[7] = '\0';
+            if (g_sessionEventData[lVar9].m_sessionCorrelationId != (String *)0x0) {
               __Platform_WindowsDeleteString();
-              g_sessionEventData[lVar11].m_sessionCorrelationId = (String *)0x0;
+              g_sessionEventData[lVar9].m_sessionCorrelationId = (String *)0x0;
             }
-            if (g_sessionEventData[lVar11].m_userID != (String *)0x0) {
+            if (g_sessionEventData[lVar9].m_userID != (String *)0x0) {
               __Platform_WindowsDeleteString();
-              g_sessionEventData[lVar11].m_userID = (String *)0x0;
+              g_sessionEventData[lVar9].m_userID = (String *)0x0;
             }
           }
-          __Platform_WindowsGetStringRawBuffer(pSVar4,0);
+          __Platform_WindowsGetStringRawBuffer(__pSourceArg,0);
           Com_Printf(0x10,
                      "EventWriteMultiplayerRoundStart called for XUID [%ls], controller [%i].\n");
-          __Platform_WindowsDeleteString(pSVar5);
+          __Platform_WindowsDeleteString(__pSourceArg_00);
         }
       }
       else {
@@ -1340,7 +1341,7 @@ void __cdecl XB3GameEvent_MultiplayerRoundStart(int param_1)
         ;
       }
     }
-    __Platform_WindowsDeleteString(pSVar4);
+    __Platform_WindowsDeleteString(__pSourceArg);
   }
   return;
 }
@@ -1353,7 +1354,7 @@ void __cdecl XB3GameEvent_MultiplayerRoundStart(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl XB3GameEvent_MultiplayerRoundEnd(int param_1)
+void __cdecl XB3GameEvent_MultiplayerRoundEnd(int controllerIndex)
 
 {
   _GUID *p_Var1;
@@ -1367,8 +1368,8 @@ void __cdecl XB3GameEvent_MultiplayerRoundEnd(int param_1)
   wchar_t *pwVar9;
   longlong lVar10;
   longlong lVar11;
-  char *pcVar12;
-  longlong lVar13;
+  char *fmt;
+  longlong lVar12;
   undefined1 auStackY_1c8 [32];
   int local_188 [2];
   uint local_180 [2];
@@ -1410,7 +1411,7 @@ void __cdecl XB3GameEvent_MultiplayerRoundEnd(int param_1)
   pdVar3 = DVARBOOL_systemlink;
   local_138 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  lVar13 = (longlong)param_1;
+  lVar12 = (longlong)controllerIndex;
   if (DVARBOOL_systemlink == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1418,20 +1419,20 @@ void __cdecl XB3GameEvent_MultiplayerRoundEnd(int param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_systemlink);
   if ((pdVar3->current).enabled == false) {
-    p_Var1 = &g_sessionEventData[lVar13].m_mpRoundGUID;
+    p_Var1 = &g_sessionEventData[lVar12].m_mpRoundGUID;
     lVar11._0_4_ = p_Var1->Data1;
     lVar11._4_2_ = p_Var1->Data2;
     lVar11._6_2_ = p_Var1->Data3;
-    if ((lVar11 == 0) && (*(longlong *)g_sessionEventData[lVar13].m_mpRoundGUID.Data4 == 0)) {
+    if ((lVar11 == 0) && (*(longlong *)g_sessionEventData[lVar12].m_mpRoundGUID.Data4 == 0)) {
       Com_Printf(0x10,
                  "Ignoring MultiplayerRoundEnd game event as we are not in a multiplayer round.\n");
     }
     else {
-      if (g_sessionEventData[lVar13].m_userID == (String *)0x0) {
+      if (g_sessionEventData[lVar12].m_userID == (String *)0x0) {
         local_150 = 0;
       }
       else {
-        iVar7 = __Platform_WindowsDuplicateString(g_sessionEventData[lVar13].m_userID,&local_158);
+        iVar7 = __Platform_WindowsDuplicateString(g_sessionEventData[lVar12].m_userID,&local_158);
         if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
           __abi_WinRTraiseException(iVar7);
@@ -1446,12 +1447,12 @@ void __cdecl XB3GameEvent_MultiplayerRoundEnd(int param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xb3\\xb3_gameevents.cpp",0x176,
                            ASSERT_TYPE_ASSERT,"(userId != nullptr)","%s");
       }
-      if (g_sessionEventData[lVar13].m_sessionCorrelationId == (String *)0x0) {
+      if (g_sessionEventData[lVar12].m_sessionCorrelationId == (String *)0x0) {
         local_140 = 0;
       }
       else {
         iVar7 = __Platform_WindowsDuplicateString
-                          (g_sessionEventData[lVar13].m_sessionCorrelationId,&local_148);
+                          (g_sessionEventData[lVar12].m_sessionCorrelationId,&local_148);
         if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
           __abi_WinRTraiseException(iVar7);
@@ -1502,7 +1503,7 @@ void __cdecl XB3GameEvent_MultiplayerRoundEnd(int param_1)
         local_100 = 0x10;
         local_f8 = local_188;
         local_f0 = 4;
-        local_e8 = lVar13 * 0x30 + 0x1564403d0;
+        local_e8 = lVar12 * 0x30 + 0x1564403d0;
         local_e0 = 0x10;
         if (pwVar8 != (wchar_t *)0x0) {
           do {
@@ -1529,18 +1530,18 @@ void __cdecl XB3GameEvent_MultiplayerRoundEnd(int param_1)
         iVar7 = EtxEventWrite(0x145033370,&ACNA_24574A4BProvider,ACNA_24574A4BHandle,0xb);
         if (iVar7 == 0) {
           __Platform_WindowsGetStringRawBuffer(uVar4,0);
-          pcVar12 = "EventWriteMultiplayerRoundEnd called for XUID [%ls], controller [%i].\n";
+          fmt = "EventWriteMultiplayerRoundEnd called for XUID [%ls], controller [%i].\n";
         }
         else {
           __Platform_WindowsGetStringRawBuffer(uVar4,0);
-          pcVar12 = "EventWriteMultiplayerRoundEnd failed for XUID(%ls), with(%i).\n";
+          fmt = "EventWriteMultiplayerRoundEnd failed for XUID(%ls), with(%i).\n";
         }
-        Com_Printf(0x10,pcVar12);
+        Com_Printf(0x10,fmt);
       }
       p_Var1->Data1 = 0;
       p_Var1->Data2 = 0;
       p_Var1->Data3 = 0;
-      pSVar2 = g_sessionEventData + lVar13;
+      pSVar2 = g_sessionEventData + lVar12;
       (pSVar2->m_mpRoundGUID).Data4[0] = '\0';
       (pSVar2->m_mpRoundGUID).Data4[1] = '\0';
       (pSVar2->m_mpRoundGUID).Data4[2] = '\0';
@@ -1549,13 +1550,13 @@ void __cdecl XB3GameEvent_MultiplayerRoundEnd(int param_1)
       (pSVar2->m_mpRoundGUID).Data4[5] = '\0';
       (pSVar2->m_mpRoundGUID).Data4[6] = '\0';
       (pSVar2->m_mpRoundGUID).Data4[7] = '\0';
-      if (g_sessionEventData[lVar13].m_sessionCorrelationId != (String *)0x0) {
+      if (g_sessionEventData[lVar12].m_sessionCorrelationId != (String *)0x0) {
         __Platform_WindowsDeleteString();
-        g_sessionEventData[lVar13].m_sessionCorrelationId = (String *)0x0;
+        g_sessionEventData[lVar12].m_sessionCorrelationId = (String *)0x0;
       }
-      if (g_sessionEventData[lVar13].m_userID != (String *)0x0) {
+      if (g_sessionEventData[lVar12].m_userID != (String *)0x0) {
         __Platform_WindowsDeleteString();
-        g_sessionEventData[lVar13].m_userID = (String *)0x0;
+        g_sessionEventData[lVar12].m_userID = (String *)0x0;
       }
       __Platform_WindowsDeleteString(uVar5);
       __Platform_WindowsDeleteString(uVar4);
@@ -1571,7 +1572,7 @@ void __cdecl XB3GameEvent_MultiplayerRoundEnd(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl XB3GameEvent_GameProgress(int param_1,float param_2)
+void __cdecl XB3GameEvent_GameProgress(int controllerIndex,float completionPercentage)
 
 {
   int iVar1;
@@ -1595,7 +1596,7 @@ void __cdecl XB3GameEvent_GameProgress(int param_1,float param_2)
   
   local_c8[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_f8;
-  pSVar2 = GetXboxUserIdFromController(param_1);
+  pSVar2 = GetXboxUserIdFromController(controllerIndex);
   local_c8[0] = 0;
   local_b8 = pSVar2;
   __Platform_WindowsDeleteString(0);
@@ -1603,7 +1604,7 @@ void __cdecl XB3GameEvent_GameProgress(int param_1,float param_2)
   __Platform_WindowsCompareStringOrdinal(pSVar2,0,local_c8);
   if ((int)local_c8[0] != 0) {
     pwVar3 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar2,0);
-    local_c8[0] = CONCAT44(local_c8[0]._4_4_,param_2);
+    local_c8[0] = CONCAT44(local_c8[0]._4_4_,completionPercentage);
     EtxFillCommonFields_v7(local_a8,local_68,0x40);
     if (pwVar3 == (wchar_t *)0x0) {
       local_90 = 2;
@@ -1620,7 +1621,7 @@ void __cdecl XB3GameEvent_GameProgress(int param_1,float param_2)
       local_98 = pwVar3;
     }
     local_8c = 0;
-    local_88 = (longlong)param_1 * 0x30 + 0x1564403d0;
+    local_88 = (longlong)controllerIndex * 0x30 + 0x1564403d0;
     local_80 = 0x10;
     local_78 = local_c8;
     local_70 = 4;
@@ -1642,7 +1643,8 @@ void __cdecl XB3GameEvent_GameProgress(int param_1,float param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl XB3GameEvent_HeroStats(int param_1,float param_2,float param_3,float param_4)
+void __cdecl
+XB3GameEvent_HeroStats(int controllerIndex,float percentageSP,float percentageMP,float percentageCP)
 
 {
   int iVar1;
@@ -1669,7 +1671,7 @@ void __cdecl XB3GameEvent_HeroStats(int param_1,float param_2,float param_3,floa
   
   local_108[1] = 0xfffffffffffffffe;
   local_68 = __security_cookie ^ (ulonglong)auStack_138;
-  pSVar2 = GetXboxUserIdFromController(param_1);
+  pSVar2 = GetXboxUserIdFromController(controllerIndex);
   local_108[0] = 0;
   local_f8 = pSVar2;
   __Platform_WindowsDeleteString(0);
@@ -1677,7 +1679,7 @@ void __cdecl XB3GameEvent_HeroStats(int param_1,float param_2,float param_3,floa
   __Platform_WindowsCompareStringOrdinal(pSVar2,0,local_108);
   if ((int)local_108[0] != 0) {
     pwVar3 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar2,0);
-    local_108[0] = CONCAT44(local_108[0]._4_4_,param_2);
+    local_108[0] = CONCAT44(local_108[0]._4_4_,percentageSP);
     EtxFillCommonFields_v7(local_e8,local_a8,0x40);
     lVar5 = -1;
     iVar6 = 2;
@@ -1694,7 +1696,7 @@ void __cdecl XB3GameEvent_HeroStats(int param_1,float param_2,float param_3,floa
       local_d8 = pwVar3;
     }
     local_cc = 0;
-    lVar7 = (longlong)param_1 * 0x30 + 0x1564403d0;
+    lVar7 = (longlong)controllerIndex * 0x30 + 0x1564403d0;
     local_c0 = 0x10;
     local_b8 = local_108;
     local_b0 = 4;
@@ -1706,7 +1708,7 @@ void __cdecl XB3GameEvent_HeroStats(int param_1,float param_2,float param_3,floa
       Com_Printf(0x10,"EventWriteAchievementsSP failed for XUID(%ls), with(%i).\n");
     }
     pwVar3 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar2,0);
-    local_108[0] = CONCAT44(local_108[0]._4_4_,param_3);
+    local_108[0] = CONCAT44(local_108[0]._4_4_,percentageMP);
     EtxFillCommonFields_v7(local_e8,local_a8,0x40);
     lVar4 = lVar5;
     local_d0 = iVar6;
@@ -1732,7 +1734,7 @@ void __cdecl XB3GameEvent_HeroStats(int param_1,float param_2,float param_3,floa
       Com_Printf(0x10,"EventWriteAchievementsMP failed for XUID(%ls), with(%i).\n");
     }
     pwVar3 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar2,0);
-    local_108[0] = CONCAT44(local_108[0]._4_4_,param_4);
+    local_108[0] = CONCAT44(local_108[0]._4_4_,percentageCP);
     EtxFillCommonFields_v7(local_e8,local_a8,0x40);
     if (pwVar3 != (wchar_t *)0x0) {
       do {
@@ -1768,7 +1770,7 @@ void __cdecl XB3GameEvent_HeroStats(int param_1,float param_2,float param_3,floa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl XB3GameEvent_PlayerPrestigeLevel(int param_1,int param_2)
+void __cdecl XB3GameEvent_PlayerPrestigeLevel(int controllerIndex,int prestigeLevel)
 
 {
   int iVar1;
@@ -1792,7 +1794,7 @@ void __cdecl XB3GameEvent_PlayerPrestigeLevel(int param_1,int param_2)
   
   local_c8[1] = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStack_f8;
-  pSVar2 = GetXboxUserIdFromController(param_1);
+  pSVar2 = GetXboxUserIdFromController(controllerIndex);
   local_c8[0] = 0;
   local_b8 = pSVar2;
   __Platform_WindowsDeleteString(0);
@@ -1800,7 +1802,7 @@ void __cdecl XB3GameEvent_PlayerPrestigeLevel(int param_1,int param_2)
   __Platform_WindowsCompareStringOrdinal(pSVar2,0,local_c8);
   if ((int)local_c8[0] != 0) {
     pwVar3 = (wchar_t *)__Platform_WindowsGetStringRawBuffer(pSVar2,0);
-    local_c8[0] = CONCAT44(local_c8[0]._4_4_,param_2);
+    local_c8[0] = CONCAT44(local_c8[0]._4_4_,prestigeLevel);
     EtxFillCommonFields_v7(local_a8,local_68,0x40);
     if (pwVar3 == (wchar_t *)0x0) {
       local_90 = 2;
@@ -1817,7 +1819,7 @@ void __cdecl XB3GameEvent_PlayerPrestigeLevel(int param_1,int param_2)
       local_98 = pwVar3;
     }
     local_8c = 0;
-    local_88 = (longlong)param_1 * 0x30 + 0x1564403d0;
+    local_88 = (longlong)controllerIndex * 0x30 + 0x1564403d0;
     local_80 = 0x10;
     local_78 = local_c8;
     local_70 = 4;

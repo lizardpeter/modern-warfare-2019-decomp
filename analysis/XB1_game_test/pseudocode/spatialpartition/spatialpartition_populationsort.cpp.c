@@ -7,9 +7,9 @@
 
 void __cdecl
 SpatialPartition_PopulationSort_InitializeClientData
-          (LocalClientNum_t param_1,SpatialPartition_Population *param_2,
-          SpatialPartition_Population_TransientMap *param_3,uint param_4,
-          SpatialPartition_PopulationSort_ClientData *param_5)
+          (LocalClientNum_t localClientNum,SpatialPartition_Population *population,
+          SpatialPartition_Population_TransientMap *transientMap,uint maxPriority,
+          SpatialPartition_PopulationSort_ClientData *clientData)
 
 {
   longlong lVar1;
@@ -21,18 +21,18 @@ SpatialPartition_PopulationSort_InitializeClientData
   ulonglong uVar7;
   uint uVar8;
   
-  if (param_5 == (SpatialPartition_PopulationSort_ClientData *)0x0) {
+  if (clientData == (SpatialPartition_PopulationSort_ClientData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x20,ASSERT_TYPE_ASSERT,"(clientData)","%s");
   }
   uVar2 = 0;
   uVar8 = 0;
-  if (param_2 != (SpatialPartition_Population *)0x0) {
-    uVar8 = param_2->partitionCount;
+  if (population != (SpatialPartition_Population *)0x0) {
+    uVar8 = population->partitionCount;
   }
   if (g_usedDebugZone == 0) {
-    if (param_5->sortedPartitionCapacity != uVar8) {
+    if (clientData->sortedPartitionCapacity != uVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                          ,0x30,ASSERT_TYPE_ASSERT,
@@ -40,25 +40,25 @@ SpatialPartition_PopulationSort_InitializeClientData
                          "%s == %s\n\t%u, %u");
     }
   }
-  else if (param_5->sortedPartitionCapacity < uVar8) {
+  else if (clientData->sortedPartitionCapacity < uVar8) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14411e870);
   }
-  param_5->transientMap = param_3;
-  param_5->localClientNum = param_1;
-  param_5->priorityCount = param_4;
-  param_5->population = param_2;
+  clientData->transientMap = transientMap;
+  clientData->localClientNum = localClientNum;
+  clientData->priorityCount = maxPriority;
+  clientData->population = population;
   uVar4 = uVar2;
   uVar7 = uVar2;
   if (uVar8 != 0) {
     do {
-      if (*(int *)((longlong)&param_2->buckets->spatialNodeNext + uVar4) != -1) {
-        if ((param_5->partitionCandidateBitfield).bitCount <= (uint)uVar2) {
+      if (*(int *)((longlong)&population->buckets->spatialNodeNext + uVar4) != -1) {
+        if ((clientData->partitionCandidateBitfield).bitCount <= (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        puVar6 = (param_5->partitionCandidateBitfield).array + (uVar7 >> 5);
+        puVar6 = (clientData->partitionCandidateBitfield).array + (uVar7 >> 5);
         *puVar6 = *puVar6 | 0x80000000U >> ((byte)uVar2 & 0x1f);
       }
       uVar3 = (uint)uVar2 + 1;
@@ -67,11 +67,11 @@ SpatialPartition_PopulationSort_InitializeClientData
       uVar7 = uVar7 + 1;
     } while (uVar3 < uVar8);
   }
-  pbVar5 = &param_5->partitionTransientPopulationLoadedBitfield;
+  pbVar5 = &clientData->partitionTransientPopulationLoadedBitfield;
   uVar3 = 0;
-  param_5->anyPartitionTransientPopulationLoaded = false;
-  param_5->anyPartitionTransientPopulationUnloaded = false;
-  uVar8 = (param_5->partitionTransientPopulationLoadedBitfield).wordCount;
+  clientData->anyPartitionTransientPopulationLoaded = false;
+  clientData->anyPartitionTransientPopulationUnloaded = false;
+  uVar8 = (clientData->partitionTransientPopulationLoadedBitfield).wordCount;
   if (uVar8 != 0) {
     if (3 < uVar8) {
       puVar6 = pbVar5->array;
@@ -96,9 +96,9 @@ SpatialPartition_PopulationSort_InitializeClientData
       } while (uVar2 != 0);
     }
   }
-  pbVar5 = &param_5->partitionTransientPopulationUnloadedBitfield;
+  pbVar5 = &clientData->partitionTransientPopulationUnloadedBitfield;
   uVar3 = 0;
-  uVar8 = (param_5->partitionTransientPopulationUnloadedBitfield).wordCount;
+  uVar8 = (clientData->partitionTransientPopulationUnloadedBitfield).wordCount;
   if (uVar8 != 0) {
     if (3 < uVar8) {
       puVar6 = pbVar5->array;
@@ -147,33 +147,33 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 SpatialPartition_PopulationSort_GatherPartitions<SpatialPartition_Population_Tree_AABBPartitionIterator,SpatialPartition_PopulationSort_SortByDistanceIntersector>
-          (SpatialPartition_PopulationSort_ClientData *param_1,
-          SpatialPartition_Population_Tree_AABBPartitionIterator *param_2,
-          SpatialPartition_PopulationSort_SortByDistanceIntersector *param_3)
+          (SpatialPartition_PopulationSort_ClientData *clientData,
+          SpatialPartition_Population_Tree_AABBPartitionIterator *treeIter,
+          SpatialPartition_PopulationSort_SortByDistanceIntersector *extentIntersect)
 
 {
-  vec3_t *pvVar1;
-  uint *puVar2;
+  vec3_t *aabbMin;
+  uint *puVar1;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  ExtentBounds *pEVar5;
-  SpatialPartition_PopulationSort_Entry *pSVar6;
-  bool bVar7;
-  uint uVar8;
-  int iVar9;
+  ExtentBounds *pEVar4;
+  SpatialPartition_PopulationSort_Entry *pSVar5;
+  bool bVar6;
+  uint uVar7;
+  int iVar8;
   
-  if (param_1 == (SpatialPartition_PopulationSort_ClientData *)0x0) {
+  if (clientData == (SpatialPartition_PopulationSort_ClientData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x48,ASSERT_TYPE_ASSERT,"(clientData)","%s");
   }
-  iVar9 = 0;
-  pEVar5 = param_1->population->tree->extents;
-  bVar7 = SpatialPartition_Population_Tree_AABBPartitionIterator::Advance(param_2);
-  if (bVar7) {
+  iVar8 = 0;
+  pEVar4 = clientData->population->tree->extents;
+  bVar6 = SpatialPartition_Population_Tree_AABBPartitionIterator::Advance(treeIter);
+  if (bVar6) {
     do {
-      uVar3 = param_2->m_curPartition;
-      if (param_1->population->partitionCount <= uVar3) {
+      uVar2 = treeIter->m_curPartition;
+      if (clientData->population->partitionCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                            ,0x51,ASSERT_TYPE_ASSERT,
@@ -182,56 +182,56 @@ SpatialPartition_PopulationSort_GatherPartitions<SpatialPartition_Population_Tre
                            "partitionIndex doesn\'t index clientData->population->partitionCount\n\t%i not in [0, %i)"
                           );
       }
-      if ((param_1->partitionCandidateBitfield).bitCount <= uVar3) {
+      if ((clientData->partitionCandidateBitfield).bitCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      uVar4 = uVar3 >> 5;
-      uVar8 = 0x80000000 >> ((byte)uVar3 & 0x1f);
-      if ((((param_1->partitionCandidateBitfield).array[uVar4] & uVar8) != 0) &&
-         (pvVar1 = &pEVar5[uVar3].mins,
-         bVar7 = AabbSphereIntersect(pvVar1 + 1,pvVar1,&param_3->viewPos,param_3->partitionDistance)
-         , bVar7)) {
-        if (param_1->sortedPartitionCount < param_1->sortedPartitionCapacity) {
-          if ((param_1->partitionCandidateBitfield).bitCount <= uVar3) {
+      uVar3 = uVar2 >> 5;
+      uVar7 = 0x80000000 >> ((byte)uVar2 & 0x1f);
+      if ((((clientData->partitionCandidateBitfield).array[uVar3] & uVar7) != 0) &&
+         (aabbMin = &pEVar4[uVar2].mins,
+         bVar6 = AabbSphereIntersect(aabbMin + 1,aabbMin,&extentIntersect->viewPos,
+                                     extentIntersect->partitionDistance), bVar6)) {
+        if (clientData->sortedPartitionCount < clientData->sortedPartitionCapacity) {
+          if ((clientData->partitionCandidateBitfield).bitCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "%s < %s\n\t%u, %u");
           }
-          puVar2 = (param_1->partitionCandidateBitfield).array + uVar4;
-          *puVar2 = *puVar2 & ~uVar8;
-          if ((param_1->sortedPartitionBitfield).bitCount <= uVar3) {
+          puVar1 = (clientData->partitionCandidateBitfield).array + uVar3;
+          *puVar1 = *puVar1 & ~uVar7;
+          if ((clientData->sortedPartitionBitfield).bitCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "%s < %s\n\t%u, %u");
           }
-          puVar2 = (param_1->sortedPartitionBitfield).array + uVar4;
-          *puVar2 = *puVar2 | uVar8;
-          uVar4 = param_1->sortedPartitionCount;
-          pSVar6 = param_1->sortedPartitions;
-          param_1->sortedPartitionCount = uVar4 + 1;
-          if (0xffff < uVar3) {
+          puVar1 = (clientData->sortedPartitionBitfield).array + uVar3;
+          *puVar1 = *puVar1 | uVar7;
+          uVar3 = clientData->sortedPartitionCount;
+          pSVar5 = clientData->sortedPartitions;
+          clientData->sortedPartitionCount = uVar3 + 1;
+          if (0xffff < uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          pSVar6[uVar4].partitionIndex = (ushort)uVar3;
-          pSVar6 = pSVar6 + uVar4;
-          pSVar6->anyActiveMask = '\0';
-          pSVar6->anyAvailableMask = 0xff;
+          pSVar5[uVar3].partitionIndex = (ushort)uVar2;
+          pSVar5 = pSVar5 + uVar3;
+          pSVar5->anyActiveMask = '\0';
+          pSVar5->anyAvailableMask = 0xff;
         }
         else {
-          iVar9 = iVar9 + 1;
+          iVar8 = iVar8 + 1;
         }
       }
-      bVar7 = SpatialPartition_Population_Tree_AABBPartitionIterator::Advance(param_2);
-    } while (bVar7);
-    if (iVar9 != 0) {
+      bVar6 = SpatialPartition_Population_Tree_AABBPartitionIterator::Advance(treeIter);
+    } while (bVar6);
+    if (iVar8 != 0) {
       Com_PrintWarning(0xe,"Spatial partitions exceeded sorted list capacity %u by %u\n");
     }
   }
@@ -247,9 +247,9 @@ SpatialPartition_PopulationSort_GatherPartitions<SpatialPartition_Population_Tre
 
 void __cdecl
 SpatialPartition_PopulationSort_GatherPartitions<SpatialPartition_Population_Tree_AABBPartitionIterator,SpatialPartition_PopulationSort_SortByDistanceWithViewAngleIntersector>
-          (SpatialPartition_PopulationSort_ClientData *param_1,
-          SpatialPartition_Population_Tree_AABBPartitionIterator *param_2,
-          SpatialPartition_PopulationSort_SortByDistanceWithViewAngleIntersector *param_3)
+          (SpatialPartition_PopulationSort_ClientData *clientData,
+          SpatialPartition_Population_Tree_AABBPartitionIterator *treeIter,
+          SpatialPartition_PopulationSort_SortByDistanceWithViewAngleIntersector *extentIntersect)
 
 {
   uint *puVar1;
@@ -271,18 +271,18 @@ SpatialPartition_PopulationSort_GatherPartitions<SpatialPartition_Population_Tre
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_1 == (SpatialPartition_PopulationSort_ClientData *)0x0) {
+  if (clientData == (SpatialPartition_PopulationSort_ClientData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x48,ASSERT_TYPE_ASSERT,"(clientData)","%s");
   }
   iVar8 = 0;
-  pEVar4 = param_1->population->tree->extents;
-  bVar6 = SpatialPartition_Population_Tree_AABBPartitionIterator::Advance(param_2);
+  pEVar4 = clientData->population->tree->extents;
+  bVar6 = SpatialPartition_Population_Tree_AABBPartitionIterator::Advance(treeIter);
   if (bVar6) {
     do {
-      uVar2 = param_2->m_curPartition;
-      if (param_1->population->partitionCount <= uVar2) {
+      uVar2 = treeIter->m_curPartition;
+      if (clientData->population->partitionCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                            ,0x51,ASSERT_TYPE_ASSERT,
@@ -291,7 +291,7 @@ SpatialPartition_PopulationSort_GatherPartitions<SpatialPartition_Population_Tre
                            "partitionIndex doesn\'t index clientData->population->partitionCount\n\t%i not in [0, %i)"
                           );
       }
-      if ((param_1->partitionCandidateBitfield).bitCount <= uVar2) {
+      if ((clientData->partitionCandidateBitfield).bitCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
@@ -299,7 +299,7 @@ SpatialPartition_PopulationSort_GatherPartitions<SpatialPartition_Population_Tre
       }
       uVar3 = uVar2 >> 5;
       uVar7 = 0x80000000 >> ((byte)uVar2 & 0x1f);
-      if (((param_1->partitionCandidateBitfield).array[uVar3] & uVar7) != 0) {
+      if (((clientData->partitionCandidateBitfield).array[uVar3] & uVar7) != 0) {
         auVar11._4_8_ = local_68._4_8_;
         auVar11._0_4_ = pEVar4[uVar2].mins.v[0];
         auVar11._12_4_ = 0;
@@ -310,9 +310,10 @@ SpatialPartition_PopulationSort_GatherPartitions<SpatialPartition_Population_Tre
         auVar10._12_4_ = 0;
         auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)pEVar4[uVar2].maxs.v[1]),0x10);
         local_88 = (__m128)vinsertps_avx(auVar10,ZEXT416((uint)pEVar4[uVar2].maxs.v[2]),0x20);
-        auVar10 = vminps_avx((undefined1  [16])local_88,(undefined1  [16])(param_3->m_viewPos).v);
+        auVar10 = vminps_avx((undefined1  [16])local_88,
+                             (undefined1  [16])(extentIntersect->m_viewPos).v);
         auVar10 = vmaxps_avx((undefined1  [16])local_78,auVar10);
-        auVar10 = vsubps_avx(auVar10,(undefined1  [16])(param_3->m_viewPos).v);
+        auVar10 = vsubps_avx(auVar10,(undefined1  [16])(extentIntersect->m_viewPos).v);
         auVar9._0_4_ = auVar10._0_4_ * auVar10._0_4_;
         auVar9._4_4_ = auVar10._4_4_ * auVar10._4_4_;
         auVar9._8_4_ = auVar10._8_4_ * auVar10._8_4_;
@@ -322,31 +323,31 @@ SpatialPartition_PopulationSort_GatherPartitions<SpatialPartition_Population_Tre
         auVar10 = vhaddps_avx(auVar10,auVar10);
         local_68 = local_78;
         local_58 = local_88;
-        if ((auVar10._0_4_ <= param_3->m_partitionDistanceSq) &&
-           ((auVar10._0_4_ <= param_3->m_minViewAngleDistanceSq ||
+        if ((auVar10._0_4_ <= extentIntersect->m_partitionDistanceSq) &&
+           ((auVar10._0_4_ <= extentIntersect->m_minViewAngleDistanceSq ||
             (bVar6 = SpatialPartition_PopulationSort_SortByDistanceWithViewAngleIntersector::
-                     isExtentsInViewAngle(param_3,(float4 *)&local_78,(float4 *)&local_88), bVar6)))
-           ) {
-          if (param_1->sortedPartitionCount < param_1->sortedPartitionCapacity) {
-            if ((param_1->partitionCandidateBitfield).bitCount <= uVar2) {
+                     isExtentsInViewAngle(extentIntersect,(float4 *)&local_78,(float4 *)&local_88),
+            bVar6)))) {
+          if (clientData->sortedPartitionCount < clientData->sortedPartitionCapacity) {
+            if ((clientData->partitionCandidateBitfield).bitCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "%s < %s\n\t%u, %u");
             }
-            puVar1 = (param_1->partitionCandidateBitfield).array + uVar3;
+            puVar1 = (clientData->partitionCandidateBitfield).array + uVar3;
             *puVar1 = *puVar1 & ~uVar7;
-            if ((param_1->sortedPartitionBitfield).bitCount <= uVar2) {
+            if ((clientData->sortedPartitionBitfield).bitCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                                  ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                  "%s < %s\n\t%u, %u");
             }
-            puVar1 = (param_1->sortedPartitionBitfield).array + uVar3;
+            puVar1 = (clientData->sortedPartitionBitfield).array + uVar3;
             *puVar1 = *puVar1 | uVar7;
-            uVar3 = param_1->sortedPartitionCount;
-            pSVar5 = param_1->sortedPartitions;
-            param_1->sortedPartitionCount = uVar3 + 1;
+            uVar3 = clientData->sortedPartitionCount;
+            pSVar5 = clientData->sortedPartitions;
+            clientData->sortedPartitionCount = uVar3 + 1;
             if (0xffff < uVar2) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -363,7 +364,7 @@ SpatialPartition_PopulationSort_GatherPartitions<SpatialPartition_Population_Tre
           }
         }
       }
-      bVar6 = SpatialPartition_Population_Tree_AABBPartitionIterator::Advance(param_2);
+      bVar6 = SpatialPartition_Population_Tree_AABBPartitionIterator::Advance(treeIter);
     } while (bVar6);
     if (iVar8 != 0) {
       Com_PrintWarning(0xe,"Spatial partitions exceeded sorted list capacity %u by %u\n");
@@ -377,11 +378,10 @@ SpatialPartition_PopulationSort_GatherPartitions<SpatialPartition_Population_Tre
 
 bool __cdecl
 SpatialPartition_PopulationSort_Entry_LessThan
-          (SpatialPartition_PopulationSort_Entry *param_1,
-          SpatialPartition_PopulationSort_Entry *param_2)
+          (SpatialPartition_PopulationSort_Entry *lhs,SpatialPartition_PopulationSort_Entry *rhs)
 
 {
-  return param_1->distanceSq < param_2->distanceSq;
+  return lhs->distanceSq < rhs->distanceSq;
 }
 
 
@@ -391,8 +391,8 @@ SpatialPartition_PopulationSort_Entry_LessThan
 
 void __cdecl
 SpatialPartition_PopulationSort_SortPartitions<SpatialPartition_PopulationSort_SortByDistanceIntersector>
-          (SpatialPartition_PopulationSort_ClientData *param_1,vec3_t *param_2,
-          SpatialPartition_PopulationSort_SortByDistanceIntersector *param_3)
+          (SpatialPartition_PopulationSort_ClientData *clientData,vec3_t *viewPos,
+          SpatialPartition_PopulationSort_SortByDistanceIntersector *extentIntersect)
 
 {
   ushort uVar1;
@@ -408,20 +408,20 @@ SpatialPartition_PopulationSort_SortPartitions<SpatialPartition_PopulationSort_S
   ulonglong uVar11;
   undefined1 auVar12 [16];
   
-  if (param_1 == (SpatialPartition_PopulationSort_ClientData *)0x0) {
+  if (clientData == (SpatialPartition_PopulationSort_ClientData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x7a,ASSERT_TYPE_ASSERT,"(clientData)","%s");
   }
-  pSVar2 = param_1->population;
+  pSVar2 = clientData->population;
   uVar11 = 0;
   pEVar3 = pSVar2->tree->extents;
   uVar9 = 0;
-  if (param_1->sortedPartitionCount != 0) {
+  if (clientData->sortedPartitionCount != 0) {
     auVar12._0_12_ = ZEXT812(0);
     auVar12._12_4_ = 0;
     do {
-      uVar1 = param_1->sortedPartitions[uVar11].partitionIndex;
+      uVar1 = clientData->sortedPartitions[uVar11].partitionIndex;
       if (pSVar2->partitionCount <= (uint)uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
@@ -431,30 +431,31 @@ SpatialPartition_PopulationSort_SortPartitions<SpatialPartition_PopulationSort_S
                            "partitionIndex doesn\'t index population->partitionCount\n\t%i not in [0, %i)"
                           );
       }
-      auVar7 = vmaxss_avx(ZEXT416((uint)(pEVar3[uVar1].mins.v[0] - (param_3->viewPos).v[0])),auVar12
-                         );
-      auVar8 = vmaxss_avx(ZEXT416((uint)((param_3->viewPos).v[0] - pEVar3[uVar1].maxs.v[0])),auVar12
-                         );
+      auVar7 = vmaxss_avx(ZEXT416((uint)(pEVar3[uVar1].mins.v[0] - (extentIntersect->viewPos).v[0]))
+                          ,auVar12);
+      auVar8 = vmaxss_avx(ZEXT416((uint)((extentIntersect->viewPos).v[0] - pEVar3[uVar1].maxs.v[0]))
+                          ,auVar12);
       fVar4 = auVar7._0_4_ + auVar8._0_4_;
-      auVar7 = vmaxss_avx(ZEXT416((uint)((param_3->viewPos).v[1] - pEVar3[uVar1].maxs.v[1])),auVar12
-                         );
-      auVar8 = vmaxss_avx(ZEXT416((uint)(pEVar3[uVar1].mins.v[1] - (param_3->viewPos).v[1])),auVar12
-                         );
+      auVar7 = vmaxss_avx(ZEXT416((uint)((extentIntersect->viewPos).v[1] - pEVar3[uVar1].maxs.v[1]))
+                          ,auVar12);
+      auVar8 = vmaxss_avx(ZEXT416((uint)(pEVar3[uVar1].mins.v[1] - (extentIntersect->viewPos).v[1]))
+                          ,auVar12);
       fVar5 = auVar7._0_4_ + auVar8._0_4_;
-      auVar7 = vmaxss_avx(ZEXT416((uint)((param_3->viewPos).v[2] - pEVar3[uVar1].maxs.v[2])),auVar12
-                         );
-      auVar8 = vmaxss_avx(ZEXT416((uint)(pEVar3[uVar1].mins.v[2] - (param_3->viewPos).v[2])),auVar12
-                         );
+      auVar7 = vmaxss_avx(ZEXT416((uint)((extentIntersect->viewPos).v[2] - pEVar3[uVar1].maxs.v[2]))
+                          ,auVar12);
+      auVar8 = vmaxss_avx(ZEXT416((uint)(pEVar3[uVar1].mins.v[2] - (extentIntersect->viewPos).v[2]))
+                          ,auVar12);
       fVar6 = auVar7._0_4_ + auVar8._0_4_;
-      param_1->sortedPartitions[uVar11].distanceSq = fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6;
-      uVar9 = param_1->sortedPartitionCount;
+      clientData->sortedPartitions[uVar11].distanceSq =
+           fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6;
+      uVar9 = clientData->sortedPartitionCount;
       uVar10 = (int)uVar11 + 1;
       uVar11 = (ulonglong)uVar10;
     } while (uVar10 < uVar9);
   }
   std::
   _Sort_unchecked<SpatialPartition_PopulationSort_Entry_*,bool_(__cdecl*)(SpatialPartition_PopulationSort_Entry_const_&,SpatialPartition_PopulationSort_Entry_const_&)>
-            (param_1->sortedPartitions,param_1->sortedPartitions + uVar9,(ulonglong)uVar9,
+            (clientData->sortedPartitions,clientData->sortedPartitions + uVar9,(ulonglong)uVar9,
              SpatialPartition_PopulationSort_Entry_LessThan);
   return;
 }
@@ -468,8 +469,8 @@ SpatialPartition_PopulationSort_SortPartitions<SpatialPartition_PopulationSort_S
 
 void __cdecl
 SpatialPartition_PopulationSort_SortPartitions<SpatialPartition_PopulationSort_SortByDistanceWithViewAngleIntersector>
-          (SpatialPartition_PopulationSort_ClientData *param_1,vec3_t *param_2,
-          SpatialPartition_PopulationSort_SortByDistanceWithViewAngleIntersector *param_3)
+          (SpatialPartition_PopulationSort_ClientData *clientData,vec3_t *viewPos,
+          SpatialPartition_PopulationSort_SortByDistanceWithViewAngleIntersector *extentIntersect)
 
 {
   ushort uVar1;
@@ -492,19 +493,19 @@ SpatialPartition_PopulationSort_SortPartitions<SpatialPartition_PopulationSort_S
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_1 == (SpatialPartition_PopulationSort_ClientData *)0x0) {
+  if (clientData == (SpatialPartition_PopulationSort_ClientData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x7a,ASSERT_TYPE_ASSERT,"(clientData)","%s");
   }
-  pSVar2 = param_1->population;
+  pSVar2 = clientData->population;
   pEVar3 = pSVar2->tree->extents;
   uVar5 = 0;
-  if (param_1->sortedPartitionCount != 0) {
+  if (clientData->sortedPartitionCount != 0) {
     auVar12 = ZEXT464(0x7f7fffff);
     uVar6 = 0;
     do {
-      uVar1 = param_1->sortedPartitions[uVar6].partitionIndex;
+      uVar1 = clientData->sortedPartitions[uVar6].partitionIndex;
       if (pSVar2->partitionCount <= (uint)uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
@@ -524,9 +525,10 @@ SpatialPartition_PopulationSort_SortPartitions<SpatialPartition_PopulationSort_S
       auVar9._12_4_ = 0;
       auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)pEVar3[uVar1].maxs.v[1]),0x10);
       local_a8 = (__m128)vinsertps_avx(auVar9,ZEXT416((uint)pEVar3[uVar1].maxs.v[2]),0x20);
-      auVar9 = vminps_avx((undefined1  [16])local_a8,(undefined1  [16])(param_3->m_viewPos).v);
+      auVar9 = vminps_avx((undefined1  [16])local_a8,
+                          (undefined1  [16])(extentIntersect->m_viewPos).v);
       auVar9 = vmaxps_avx((undefined1  [16])local_98,auVar9);
-      auVar9 = vsubps_avx(auVar9,(undefined1  [16])(param_3->m_viewPos).v);
+      auVar9 = vsubps_avx(auVar9,(undefined1  [16])(extentIntersect->m_viewPos).v);
       auVar8._0_4_ = auVar9._0_4_ * auVar9._0_4_;
       auVar8._4_4_ = auVar9._4_4_ * auVar9._4_4_;
       auVar8._8_4_ = auVar9._8_4_ * auVar9._8_4_;
@@ -537,22 +539,22 @@ SpatialPartition_PopulationSort_SortPartitions<SpatialPartition_PopulationSort_S
       auVar11 = ZEXT1664(auVar9);
       local_88 = local_98;
       local_78 = local_a8;
-      if (param_3->m_minViewAngleDistanceSq < auVar9._0_4_) {
+      if (extentIntersect->m_minViewAngleDistanceSq < auVar9._0_4_) {
         bVar4 = SpatialPartition_PopulationSort_SortByDistanceWithViewAngleIntersector::
-                isExtentsInViewAngle(param_3,(float4 *)&local_98,(float4 *)&local_a8);
+                isExtentsInViewAngle(extentIntersect,(float4 *)&local_98,(float4 *)&local_a8);
         auVar9 = vpcmpeqd_avx(ZEXT116(bVar4),SUB6416(ZEXT464(0),0));
         auVar9 = vblendvps_avx(auVar11._0_16_,auVar12._0_16_,auVar9);
         auVar11 = ZEXT1664(auVar9);
       }
       uVar7 = uVar6 + 1;
-      param_1->sortedPartitions[uVar6].distanceSq = auVar11._0_4_;
-      uVar5 = param_1->sortedPartitionCount;
+      clientData->sortedPartitions[uVar6].distanceSq = auVar11._0_4_;
+      uVar5 = clientData->sortedPartitionCount;
       uVar6 = uVar7;
     } while (uVar7 < uVar5);
   }
   std::
   _Sort_unchecked<SpatialPartition_PopulationSort_Entry_*,bool_(__cdecl*)(SpatialPartition_PopulationSort_Entry_const_&,SpatialPartition_PopulationSort_Entry_const_&)>
-            (param_1->sortedPartitions,param_1->sortedPartitions + uVar5,(ulonglong)uVar5,
+            (clientData->sortedPartitions,clientData->sortedPartitions + uVar5,(ulonglong)uVar5,
              SpatialPartition_PopulationSort_Entry_LessThan);
   return;
 }
@@ -564,7 +566,7 @@ SpatialPartition_PopulationSort_SortPartitions<SpatialPartition_PopulationSort_S
 
 void __cdecl
 SpatialPartition_PopulationSort_RemoveEmptyPartitions
-          (SpatialPartition_PopulationSort_ClientData *param_1,float param_2)
+          (SpatialPartition_PopulationSort_ClientData *clientData,float partitionDistanceSq)
 
 {
   uint *puVar1;
@@ -572,25 +574,25 @@ SpatialPartition_PopulationSort_RemoveEmptyPartitions
   SpatialPartition_PopulationSort_Entry *pSVar3;
   uint uVar4;
   
-  if (param_1 == (SpatialPartition_PopulationSort_ClientData *)0x0) {
+  if (clientData == (SpatialPartition_PopulationSort_ClientData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x8d,ASSERT_TYPE_ASSERT,"(clientData)","%s");
   }
-  uVar4 = param_1->sortedPartitionCount;
+  uVar4 = clientData->sortedPartitionCount;
   while( true ) {
     if (uVar4 == 0) {
       return;
     }
-    pSVar3 = param_1->sortedPartitions;
+    pSVar3 = clientData->sortedPartitions;
     uVar4 = uVar4 - 1;
     if (pSVar3[uVar4].anyActiveMask != '\0') {
       return;
     }
-    if (pSVar3[uVar4].distanceSq <= param_2) {
+    if (pSVar3[uVar4].distanceSq <= partitionDistanceSq) {
       return;
     }
-    if (param_1->population->partitionCount <= (uint)pSVar3[uVar4].partitionIndex) {
+    if (clientData->population->partitionCount <= (uint)pSVar3[uVar4].partitionIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                          ,0x95,ASSERT_TYPE_ASSERT,
@@ -600,13 +602,13 @@ SpatialPartition_PopulationSort_RemoveEmptyPartitions
                         );
     }
     uVar2 = pSVar3[uVar4].partitionIndex;
-    if ((param_1->partitionCandidateBitfield).bitCount <= (uint)uVar2) {
+    if ((clientData->partitionCandidateBitfield).bitCount <= (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "pos < impl()->getBitCount()\n\t%i, %i");
     }
-    if (((param_1->partitionCandidateBitfield).array[uVar2 >> 5] &
+    if (((clientData->partitionCandidateBitfield).array[uVar2 >> 5] &
         0x80000000U >> ((byte)uVar2 & 0x1f)) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
@@ -615,34 +617,34 @@ SpatialPartition_PopulationSort_RemoveEmptyPartitions
                          ,"%s");
     }
     uVar2 = pSVar3[uVar4].partitionIndex;
-    if ((param_1->sortedPartitionBitfield).bitCount <= (uint)uVar2) {
+    if ((clientData->sortedPartitionBitfield).bitCount <= (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "pos < impl()->getBitCount()\n\t%i, %i");
     }
-    if (((param_1->sortedPartitionBitfield).array[uVar2 >> 5] & 0x80000000U >> ((byte)uVar2 & 0x1f))
-        == 0) break;
+    if (((clientData->sortedPartitionBitfield).array[uVar2 >> 5] &
+        0x80000000U >> ((byte)uVar2 & 0x1f)) == 0) break;
     uVar2 = pSVar3[uVar4].partitionIndex;
-    if ((param_1->partitionCandidateBitfield).bitCount <= (uint)uVar2) {
+    if ((clientData->partitionCandidateBitfield).bitCount <= (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "%s < %s\n\t%u, %u");
     }
-    puVar1 = (param_1->partitionCandidateBitfield).array + (uVar2 >> 5);
+    puVar1 = (clientData->partitionCandidateBitfield).array + (uVar2 >> 5);
     *puVar1 = *puVar1 | 0x80000000U >> ((byte)uVar2 & 0x1f);
     uVar2 = pSVar3[uVar4].partitionIndex;
-    if ((param_1->sortedPartitionBitfield).bitCount <= (uint)uVar2) {
+    if ((clientData->sortedPartitionBitfield).bitCount <= (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "%s < %s\n\t%u, %u");
     }
-    puVar1 = (param_1->sortedPartitionBitfield).array + (uVar2 >> 5);
+    puVar1 = (clientData->sortedPartitionBitfield).array + (uVar2 >> 5);
     *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)uVar2 & 0x1f));
-    uVar4 = param_1->sortedPartitionCount - 1;
-    param_1->sortedPartitionCount = uVar4;
+    uVar4 = clientData->sortedPartitionCount - 1;
+    clientData->sortedPartitionCount = uVar4;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
@@ -659,7 +661,7 @@ SpatialPartition_PopulationSort_RemoveEmptyPartitions
 
 void __cdecl
 SpatialPartition_PopulationSort_SortByDistance
-          (SpatialPartition_PopulationSort_ClientData *param_1,vec3_t *param_2)
+          (SpatialPartition_PopulationSort_ClientData *clientData,vec3_t *viewPos)
 
 {
   float fVar1;
@@ -680,24 +682,24 @@ SpatialPartition_PopulationSort_SortByDistance
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_2b8;
-  if (param_1 == (SpatialPartition_PopulationSort_ClientData *)0x0) {
+  if (clientData == (SpatialPartition_PopulationSort_ClientData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0xb7,ASSERT_TYPE_ASSERT,"(clientData)","%s");
   }
-  if (param_1->jobInProgress != false) {
+  if (clientData->jobInProgress != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0xb8,ASSERT_TYPE_ASSERT,"(!clientData->jobInProgress)","%s");
   }
-  uVar2 = param_1->priorityCount;
+  uVar2 = clientData->priorityCount;
   uVar4 = 0;
   auVar7 = ZEXT1264(ZEXT812(0));
   if (3 < uVar2) {
     uVar4 = (uVar2 - 4 >> 2) + 1;
     uVar6 = (ulonglong)uVar4;
     uVar4 = uVar4 * 4;
-    pfVar5 = (param_1->settings).maxDistanceForPriority + 1;
+    pfVar5 = (clientData->settings).maxDistanceForPriority + 1;
     do {
       auVar3 = vmaxss_avx(ZEXT416((uint)pfVar5[-1]),auVar7._0_16_);
       auVar3 = vmaxss_avx(ZEXT416((uint)*pfVar5),auVar3);
@@ -709,7 +711,7 @@ SpatialPartition_PopulationSort_SortByDistance
     } while (uVar6 != 0);
   }
   if (uVar4 < uVar2) {
-    pfVar5 = (param_1->settings).maxDistanceForPriority + uVar4;
+    pfVar5 = (clientData->settings).maxDistanceForPriority + uVar4;
     uVar6 = (ulonglong)(uVar2 - uVar4);
     do {
       fVar1 = *pfVar5;
@@ -719,8 +721,8 @@ SpatialPartition_PopulationSort_SortByDistance
       uVar6 = uVar6 - 1;
     } while (uVar6 != 0);
   }
-  local_278._0_8_ = *(undefined8 *)param_2;
-  local_278.v[2] = param_2->v[2];
+  local_278._0_8_ = *(undefined8 *)viewPos;
+  local_278.v[2] = viewPos->v[2];
   local_26c = auVar7._0_4_;
   local_258.m_tree = (SpatialPartition_Population_Tree *)0x0;
   local_258.m_curPartition = 0;
@@ -728,17 +730,17 @@ SpatialPartition_PopulationSort_SortByDistance
   local_268 = local_26c;
   local_264 = local_26c;
   SpatialPartition_Population_Tree_AABBPartitionIterator::Init
-            (&local_258,param_1->population->tree,(Bounds *)&local_278._s_1);
-  local_288._0_8_ = *(undefined8 *)param_2;
-  local_288.v[2] = param_2->v[2];
+            (&local_258,clientData->population->tree,(Bounds *)&local_278._s_1);
+  local_288._0_8_ = *(undefined8 *)viewPos;
+  local_288.v[2] = viewPos->v[2];
   local_27c = auVar7._0_4_;
   SpatialPartition_PopulationSort_GatherPartitions<SpatialPartition_Population_Tree_AABBPartitionIterator,SpatialPartition_PopulationSort_SortByDistanceIntersector>
-            (param_1,&local_258,
+            (clientData,&local_258,
              (SpatialPartition_PopulationSort_SortByDistanceIntersector *)&local_288._s_1);
   SpatialPartition_PopulationSort_SortPartitions<SpatialPartition_PopulationSort_SortByDistanceIntersector>
-            (param_1,param_2,
+            (clientData,viewPos,
              (SpatialPartition_PopulationSort_SortByDistanceIntersector *)&local_288._s_1);
-  SpatialPartition_PopulationSort_RemoveEmptyPartitions(param_1,auVar7._0_4_ * auVar7._0_4_);
+  SpatialPartition_PopulationSort_RemoveEmptyPartitions(clientData,auVar7._0_4_ * auVar7._0_4_);
   return;
 }
 
@@ -750,7 +752,7 @@ SpatialPartition_PopulationSort_SortByDistance
 bool __thiscall
 SpatialPartition_PopulationSort_SortByDistanceWithViewAngleIntersector::isExtentsInViewAngle
           (SpatialPartition_PopulationSort_SortByDistanceWithViewAngleIntersector *this,
-          float4 *param_1,float4 *param_2)
+          float4 *boxMinExtent,float4 *boxMaxExtent)
 
 {
   undefined1 auVar1 [16];
@@ -768,7 +770,7 @@ SpatialPartition_PopulationSort_SortByDistanceWithViewAngleIntersector::isExtent
   float fVar13;
   float fVar14;
   
-  auVar1 = vmovlhps_avx((undefined1  [16])param_1->v,(undefined1  [16])param_2->v);
+  auVar1 = vmovlhps_avx((undefined1  [16])boxMinExtent->v,(undefined1  [16])boxMaxExtent->v);
   auVar5 = vsubps_avx(auVar1,(undefined1  [16])(this->m_viewPosXYXY).v);
   auVar1 = *(undefined1 (*) [16])(this->m_lookAtDirXYXY).v.m128_f32;
   fVar11 = auVar5._0_4_;
@@ -887,8 +889,8 @@ void __thiscall bitarray_base<bitarray_dynamic>::resetAllBits(bitarray_base<bita
 
 void __cdecl
 SpatialPartition_PopulationSort_SortByDistanceWithViewAngle
-          (SpatialPartition_PopulationSort_ClientData *param_1,vec3_t *param_2,float param_3,
-          vec3_t *param_4,float param_5)
+          (SpatialPartition_PopulationSort_ClientData *clientData,vec3_t *viewPos,
+          float minViewAngleDistance,vec3_t *lookAtDir,float fovInDegrees)
 
 {
   uint uVar1;
@@ -933,17 +935,17 @@ SpatialPartition_PopulationSort_SortByDistanceWithViewAngle
   ulonglong local_98;
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_5c8;
-  if (param_1 == (SpatialPartition_PopulationSort_ClientData *)0x0) {
+  if (clientData == (SpatialPartition_PopulationSort_ClientData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x158,ASSERT_TYPE_ASSERT,"(clientData)","%s");
   }
-  if (param_1->jobInProgress == false) {
-    fVar17 = param_4->v[0];
-    fVar11 = param_4->v[1];
+  if (clientData->jobInProgress == false) {
+    fVar17 = lookAtDir->v[0];
+    fVar11 = lookAtDir->v[1];
     fVar10 = SQRT(fVar11 * fVar11 + fVar17 * fVar17);
     if (-0.0 < fVar10) {
-      uVar1 = param_1->priorityCount;
+      uVar1 = clientData->priorityCount;
       uVar2 = 0;
       auVar13 = ZEXT464(0x3f800000);
       fVar10 = 1.0 / fVar10;
@@ -955,7 +957,7 @@ SpatialPartition_PopulationSort_SortByDistanceWithViewAngle
         uVar2 = (uVar1 - 4 >> 2) + 1;
         uVar4 = (ulonglong)uVar2;
         uVar2 = uVar2 * 4;
-        pfVar3 = (param_1->settings).maxDistanceForPriority + 1;
+        pfVar3 = (clientData->settings).maxDistanceForPriority + 1;
         do {
           auVar9 = vmaxss_avx(ZEXT416((uint)pfVar3[-1]),auVar12._0_16_);
           auVar9 = vmaxss_avx(auVar9,ZEXT416((uint)*pfVar3));
@@ -967,7 +969,7 @@ SpatialPartition_PopulationSort_SortByDistanceWithViewAngle
         } while (uVar4 != 0);
       }
       if (uVar2 < uVar1) {
-        pfVar3 = (param_1->settings).maxDistanceForPriority + uVar2;
+        pfVar3 = (clientData->settings).maxDistanceForPriority + uVar2;
         uVar4 = (ulonglong)(uVar1 - uVar2);
         do {
           auVar9 = vmaxss_avx(auVar12._0_16_,ZEXT416((uint)*pfVar3));
@@ -976,8 +978,8 @@ SpatialPartition_PopulationSort_SortByDistanceWithViewAngle
           uVar4 = uVar4 - 1;
         } while (uVar4 != 0);
       }
-      local_570._0_8_ = *(undefined8 *)param_2;
-      local_570.v[2] = param_2->v[2];
+      local_570._0_8_ = *(undefined8 *)viewPos;
+      local_570.v[2] = viewPos->v[2];
       local_564 = auVar12._0_4_;
       local_2c8.m_tree = (SpatialPartition_Population_Tree *)0x0;
       local_2c8.m_curPartition = 0;
@@ -985,16 +987,16 @@ SpatialPartition_PopulationSort_SortByDistanceWithViewAngle
       local_560 = local_564;
       local_55c = local_564;
       SpatialPartition_Population_Tree_AABBPartitionIterator::Init
-                (&local_2c8,param_1->population->tree,(Bounds *)&local_570._s_1);
+                (&local_2c8,clientData->population->tree,(Bounds *)&local_570._s_1);
       fVar18 = auVar19._0_4_;
       uStack_58c = 0;
       auVar14._8_4_ = local_598.v[2];
       auVar14._0_8_ = local_598._0_8_;
       auVar8._4_8_ = auVar14._4_8_;
-      auVar8._0_4_ = param_2->v[0];
+      auVar8._0_4_ = viewPos->v[0];
       auVar8._12_4_ = 0;
-      auVar9 = vinsertps_avx(auVar8,ZEXT416((uint)param_2->v[1]),0x10);
-      auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)param_2->v[2]),0x20);
+      auVar9 = vinsertps_avx(auVar8,ZEXT416((uint)viewPos->v[1]),0x10);
+      auVar9 = vinsertps_avx(auVar9,ZEXT416((uint)viewPos->v[2]),0x20);
       auVar5 = vshufps_avx(auVar9,auVar9,0x55);
       auVar8 = vshufps_avx(auVar9,auVar9,0xaa);
       auVar7 = vshufps_avx(auVar9,auVar9,0xff);
@@ -1002,7 +1004,7 @@ SpatialPartition_PopulationSort_SortByDistanceWithViewAngle
       auVar9 = vinsertps_avx(auVar9,auVar8,0x20);
       local_558 = (__m128)vinsertps_avx(auVar9,auVar7,0x30);
       local_548 = vshufps_avx((undefined1  [16])local_558,(undefined1  [16])local_558,0x44);
-      local_534 = param_3 * param_3;
+      local_534 = minViewAngleDistance * minViewAngleDistance;
       auVar9 = vinsertps_avx(auVar16._0_16_,auVar19._0_16_,0x10);
       auVar9 = vinsertps_avx(auVar9,auVar16._0_16_,0x20);
       fVar11 = auVar12._0_4_ * auVar12._0_4_;
@@ -1034,31 +1036,31 @@ SpatialPartition_PopulationSort_SortByDistanceWithViewAngle
       auVar5 = vinsertps_avx(auVar5,auVar7,0x20);
       local_518 = vinsertps_avx(auVar5,auVar9,0x30);
       local_538 = fVar11;
-      local_508 = cosf(param_5 * 0.008726646);
+      local_508 = cosf(fovInDegrees * 0.008726646);
       SpatialPartition_PopulationSort_GatherPartitions<SpatialPartition_Population_Tree_AABBPartitionIterator,SpatialPartition_PopulationSort_SortByDistanceWithViewAngleIntersector>
-                (param_1,&local_2c8,
+                (clientData,&local_2c8,
                  (SpatialPartition_PopulationSort_SortByDistanceWithViewAngleIntersector *)
                  &local_558);
       SpatialPartition_PopulationSort_SortPartitions<SpatialPartition_PopulationSort_SortByDistanceWithViewAngleIntersector>
-                (param_1,param_2,
+                (clientData,viewPos,
                  (SpatialPartition_PopulationSort_SortByDistanceWithViewAngleIntersector *)
                  &local_558);
-      SpatialPartition_PopulationSort_RemoveEmptyPartitions(param_1,fVar11);
+      SpatialPartition_PopulationSort_RemoveEmptyPartitions(clientData,fVar11);
     }
     else {
-      if (param_1->jobInProgress != false) {
+      if (clientData->jobInProgress != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                            ,0xb8,ASSERT_TYPE_ASSERT,"(!clientData->jobInProgress)","%s");
       }
-      uVar1 = param_1->priorityCount;
+      uVar1 = clientData->priorityCount;
       uVar2 = 0;
       auVar12 = ZEXT864(0);
       if (3 < uVar1) {
         uVar2 = (uVar1 - 4 >> 2) + 1;
         uVar4 = (ulonglong)uVar2;
         uVar2 = uVar2 * 4;
-        pfVar3 = (param_1->settings).maxDistanceForPriority + 1;
+        pfVar3 = (clientData->settings).maxDistanceForPriority + 1;
         do {
           auVar9 = vmaxss_avx(ZEXT416((uint)pfVar3[-1]),auVar12._0_16_);
           auVar9 = vmaxss_avx(ZEXT416((uint)*pfVar3),auVar9);
@@ -1070,7 +1072,7 @@ SpatialPartition_PopulationSort_SortByDistanceWithViewAngle
         } while (uVar4 != 0);
       }
       if (uVar2 < uVar1) {
-        pfVar3 = (param_1->settings).maxDistanceForPriority + uVar2;
+        pfVar3 = (clientData->settings).maxDistanceForPriority + uVar2;
         uVar4 = (ulonglong)(uVar1 - uVar2);
         do {
           auVar9 = vmaxss_avx(auVar12._0_16_,ZEXT416((uint)*pfVar3));
@@ -1079,8 +1081,8 @@ SpatialPartition_PopulationSort_SortByDistanceWithViewAngle
           uVar4 = uVar4 - 1;
         } while (uVar4 != 0);
       }
-      local_588._0_8_ = *(undefined8 *)param_2;
-      local_588.v[2] = param_2->v[2];
+      local_588._0_8_ = *(undefined8 *)viewPos;
+      local_588.v[2] = viewPos->v[2];
       local_57c = auVar12._0_4_;
       local_4f8.m_tree = (SpatialPartition_Population_Tree *)0x0;
       local_4f8.m_curPartition = 0;
@@ -1088,17 +1090,18 @@ SpatialPartition_PopulationSort_SortByDistanceWithViewAngle
       local_578 = local_57c;
       local_574 = local_57c;
       SpatialPartition_Population_Tree_AABBPartitionIterator::Init
-                (&local_4f8,param_1->population->tree,(Bounds *)&local_588._s_1);
-      local_598._0_8_ = *(undefined8 *)param_2;
-      local_598.v[2] = param_2->v[2];
+                (&local_4f8,clientData->population->tree,(Bounds *)&local_588._s_1);
+      local_598._0_8_ = *(undefined8 *)viewPos;
+      local_598.v[2] = viewPos->v[2];
       uStack_58c = auVar12._0_4_;
       SpatialPartition_PopulationSort_GatherPartitions<SpatialPartition_Population_Tree_AABBPartitionIterator,SpatialPartition_PopulationSort_SortByDistanceIntersector>
-                (param_1,&local_4f8,
+                (clientData,&local_4f8,
                  (SpatialPartition_PopulationSort_SortByDistanceIntersector *)&local_598._s_1);
       SpatialPartition_PopulationSort_SortPartitions<SpatialPartition_PopulationSort_SortByDistanceIntersector>
-                (param_1,param_2,
+                (clientData,viewPos,
                  (SpatialPartition_PopulationSort_SortByDistanceIntersector *)&local_598._s_1);
-      SpatialPartition_PopulationSort_RemoveEmptyPartitions(param_1,auVar12._0_4_ * auVar12._0_4_);
+      SpatialPartition_PopulationSort_RemoveEmptyPartitions
+                (clientData,auVar12._0_4_ * auVar12._0_4_);
     }
     return;
   }
@@ -1113,7 +1116,8 @@ SpatialPartition_PopulationSort_SortByDistanceWithViewAngle
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-SpatialPartition_PopulationSort_CheckTransients(SpatialPartition_PopulationSort_ClientData *param_1)
+SpatialPartition_PopulationSort_CheckTransients
+          (SpatialPartition_PopulationSort_ClientData *clientData)
 
 {
   uint uVar1;
@@ -1130,26 +1134,26 @@ SpatialPartition_PopulationSort_CheckTransients(SpatialPartition_PopulationSort_
   bitarray_base<bitarray_dynamic> *this;
   uint local_res18;
   
-  if (param_1 == (SpatialPartition_PopulationSort_ClientData *)0x0) {
+  if (clientData == (SpatialPartition_PopulationSort_ClientData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x17c,ASSERT_TYPE_ASSERT,"(clientData)","%s");
   }
-  if (param_1->jobInProgress != false) {
+  if (clientData->jobInProgress != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x17d,ASSERT_TYPE_ASSERT,"(!clientData->jobInProgress)","%s");
   }
-  if ((param_1->transientMap != (SpatialPartition_Population_TransientMap *)0x0) &&
-     (param_1->transientMap->transientCount != 0)) {
-    uVar5 = param_1->transientFrameNum;
+  if ((clientData->transientMap != (SpatialPartition_Population_TransientMap *)0x0) &&
+     (clientData->transientMap->transientCount != 0)) {
+    uVar5 = clientData->transientFrameNum;
     lVar7 = 0xe0;
     if (uVar5 != 0) {
       lVar7 = 0xf0;
     }
-    param_1->transientFrameNum = (uint)(uVar5 == 0);
-    plVar8 = (longlong *)((longlong)(param_1->settings).maxDistanceForPriority + lVar7 + -0x20);
-    this = (bitarray_base<bitarray_dynamic> *)(param_1->transientLoadedBitfield + (uVar5 == 0));
+    clientData->transientFrameNum = (uint)(uVar5 == 0);
+    plVar8 = (longlong *)((longlong)(clientData->settings).maxDistanceForPriority + lVar7 + -0x20);
+    this = (bitarray_base<bitarray_dynamic> *)(clientData->transientLoadedBitfield + (uVar5 == 0));
     if (*(int *)(this + 8) != (int)plVar8[1]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
@@ -1171,7 +1175,7 @@ SpatialPartition_PopulationSort_CheckTransients(SpatialPartition_PopulationSort_
       }
     }
     else {
-      _Src = CL_TransientsWorld_GetVisibilityBitArray(param_1->localClientNum);
+      _Src = CL_TransientsWorld_GetVisibilityBitArray(clientData->localClientNum);
       if (0x30 < *(uint *)(this + 8)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
@@ -1181,12 +1185,12 @@ SpatialPartition_PopulationSort_CheckTransients(SpatialPartition_PopulationSort_
       }
       memcpy(*(void **)this,_Src,(ulonglong)*(uint *)(this + 8) << 2);
     }
-    param_1->anyPartitionTransientLoaded = false;
-    param_1->anyPartitionTransientUnloaded = false;
+    clientData->anyPartitionTransientLoaded = false;
+    clientData->anyPartitionTransientUnloaded = false;
     bitarray_base<bitarray_dynamic>::resetAllBits
-              ((bitarray_base<bitarray_dynamic> *)&param_1->partitionTransientLoadedBitfield);
+              ((bitarray_base<bitarray_dynamic> *)&clientData->partitionTransientLoadedBitfield);
     bitarray_base<bitarray_dynamic>::resetAllBits
-              ((bitarray_base<bitarray_dynamic> *)&param_1->partitionTransientUnloadedBitfield);
+              ((bitarray_base<bitarray_dynamic> *)&clientData->partitionTransientUnloadedBitfield);
     uVar9 = 0;
     local_res18 = 0;
     if (*(int *)(this + 8) != 0) {
@@ -1196,8 +1200,8 @@ SpatialPartition_PopulationSort_CheckTransients(SpatialPartition_PopulationSort_
           do {
             uVar1 = LZCOUNT(uVar5) + (int)uVar9 * 0x20;
             uVar5 = uVar5 & ~(0x80000000U >> ((byte)LZCOUNT(uVar5) & 0x1f));
-            if ((uVar1 < param_1->transientMap->transientCount) &&
-               (param_1->transientMap->partitionsForTransient[uVar1].wordCount != 0)) {
+            if ((uVar1 < clientData->transientMap->transientCount) &&
+               (clientData->transientMap->partitionsForTransient[uVar1].wordCount != 0)) {
               if (*(uint *)(this + 0xc) <= uVar1) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101
@@ -1226,9 +1230,9 @@ SpatialPartition_PopulationSort_CheckTransients(SpatialPartition_PopulationSort_
                                    ,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                    "pos < impl()->getBitCount()\n\t%i, %i");
               }
-              pbVar3 = param_1->transientMap->partitionsForTransient;
+              pbVar3 = clientData->transientMap->partitionsForTransient;
               if ((*(uint *)(lVar7 + *(longlong *)this) & uVar6) == 0) {
-                if ((param_1->partitionTransientUnloadedBitfield).wordCount !=
+                if ((clientData->partitionTransientUnloadedBitfield).wordCount !=
                     pbVar3[uVar1].wordCount) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
@@ -1236,42 +1240,43 @@ SpatialPartition_PopulationSort_CheckTransients(SpatialPartition_PopulationSort_
                                      "(impl()->getWordCount() == otherBitSet.impl()->getWordCount())"
                                      ,"%s");
                 }
-                uVar6 = (param_1->partitionTransientUnloadedBitfield).wordCount;
+                uVar6 = (clientData->partitionTransientUnloadedBitfield).wordCount;
                 if (uVar6 != 0) {
                   uVar10 = (ulonglong)uVar6;
                   lVar7 = 0;
                   do {
-                    puVar2 = (uint *)((longlong)(param_1->partitionTransientUnloadedBitfield).array
-                                     + lVar7);
+                    puVar2 = (uint *)((longlong)
+                                      (clientData->partitionTransientUnloadedBitfield).array + lVar7
+                                     );
                     *puVar2 = *puVar2 | *(uint *)((longlong)pbVar3[uVar1].array + lVar7);
                     uVar10 = uVar10 - 1;
                     lVar7 = lVar7 + 4;
                   } while (uVar10 != 0);
                 }
-                param_1->anyPartitionTransientUnloaded = true;
+                clientData->anyPartitionTransientUnloaded = true;
               }
               else {
-                if ((param_1->partitionTransientLoadedBitfield).wordCount != pbVar3[uVar1].wordCount
-                   ) {
+                if ((clientData->partitionTransientLoadedBitfield).wordCount !=
+                    pbVar3[uVar1].wordCount) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x6a,ASSERT_TYPE_ASSERT,
                                      "(impl()->getWordCount() == otherBitSet.impl()->getWordCount())"
                                      ,"%s");
                 }
-                uVar6 = (param_1->partitionTransientLoadedBitfield).wordCount;
+                uVar6 = (clientData->partitionTransientLoadedBitfield).wordCount;
                 if (uVar6 != 0) {
                   uVar10 = (ulonglong)uVar6;
                   lVar7 = 0;
                   do {
-                    puVar2 = (uint *)((longlong)(param_1->partitionTransientLoadedBitfield).array +
-                                     lVar7);
+                    puVar2 = (uint *)((longlong)(clientData->partitionTransientLoadedBitfield).array
+                                     + lVar7);
                     *puVar2 = *puVar2 | *(uint *)(lVar7 + (longlong)pbVar3[uVar1].array);
                     uVar10 = uVar10 - 1;
                     lVar7 = lVar7 + 4;
                   } while (uVar10 != 0);
                 }
-                param_1->anyPartitionTransientLoaded = true;
+                clientData->anyPartitionTransientLoaded = true;
               }
             }
           } while (uVar5 != 0);
@@ -1293,7 +1298,7 @@ SpatialPartition_PopulationSort_CheckTransients(SpatialPartition_PopulationSort_
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-SpatialPartition_PopulationSort_UpdateNeeded(SpatialPartition_PopulationSort_ClientData *param_1)
+SpatialPartition_PopulationSort_UpdateNeeded(SpatialPartition_PopulationSort_ClientData *clientData)
 
 {
   uchar *puVar1;
@@ -1332,24 +1337,24 @@ SpatialPartition_PopulationSort_UpdateNeeded(SpatialPartition_PopulationSort_Cli
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (SpatialPartition_PopulationSort_ClientData *)0x0) {
+  if (clientData == (SpatialPartition_PopulationSort_ClientData *)0x0) {
     local_60 = "clientData";
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x1cb,ASSERT_TYPE_ASSERT,"(clientData)","%s");
   }
-  if (param_1->jobInProgress != false) {
+  if (clientData->jobInProgress != false) {
     local_60 = "!clientData->jobInProgress";
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x1cc,ASSERT_TYPE_ASSERT,"(!clientData->jobInProgress)","%s");
   }
-  if (((param_1->anyPartitionTransientLoaded == false) &&
-      (param_1->anyPartitionTransientUnloaded == false)) &&
-     (param_1->anyPartitionCollisionTransientMissing == false)) {
-    uVar4 = param_1->priorityCount;
-    uVar13 = param_1->sortedPartitionCount;
-    pSVar6 = param_1->sortedPartitions;
+  if (((clientData->anyPartitionTransientLoaded == false) &&
+      (clientData->anyPartitionTransientUnloaded == false)) &&
+     (clientData->anyPartitionCollisionTransientMissing == false)) {
+    uVar4 = clientData->priorityCount;
+    uVar13 = clientData->sortedPartitionCount;
+    pSVar6 = clientData->sortedPartitions;
     local_50 = uVar13;
     if (4 < uVar4) {
       local_60 = "priorityCount <= SPATIAL_PARTITION_POPULATION_MAX_PRIORITY";
@@ -1361,20 +1366,20 @@ SpatialPartition_PopulationSort_UpdateNeeded(SpatialPartition_PopulationSort_Cli
     iVar20 = 0;
     uVar19 = 0;
     if (3 < uVar4) {
-      pfVar15 = (param_1->settings).maxDistanceForPriority + 1;
+      pfVar15 = (clientData->settings).maxDistanceForPriority + 1;
       uVar12 = (uVar4 - 4 >> 2) + 1;
       uVar18 = (ulonglong)uVar12;
       uVar19 = (ulonglong)(uVar12 * 4);
       do {
         fVar2 = *pfVar15;
-        *(float *)(((longlong)&fStackY_6c - (longlong)param_1) + (longlong)pfVar15) =
+        *(float *)(((longlong)&fStackY_6c - (longlong)clientData) + (longlong)pfVar15) =
              pfVar15[-1] * pfVar15[-1];
         fVar3 = pfVar15[1];
-        *(float *)(&stack0xffffffffffffff98 + -(longlong)param_1 + (longlong)pfVar15) =
+        *(float *)(&stack0xffffffffffffff98 + -(longlong)clientData + (longlong)pfVar15) =
              fVar2 * fVar2;
-        *(float *)(((longlong)&local_60 - (longlong)param_1) + (longlong)pfVar15) =
+        *(float *)(((longlong)&local_60 - (longlong)clientData) + (longlong)pfVar15) =
              pfVar15[2] * pfVar15[2];
-        *(float *)((longlong)local_48 + (-0x1c - (longlong)param_1) + (longlong)pfVar15) =
+        *(float *)((longlong)local_48 + (-0x1c - (longlong)clientData) + (longlong)pfVar15) =
              fVar3 * fVar3;
         pfVar15 = pfVar15 + 4;
         uVar18 = uVar18 - 1;
@@ -1384,7 +1389,7 @@ SpatialPartition_PopulationSort_UpdateNeeded(SpatialPartition_PopulationSort_Cli
       pfVar15 = local_48 + uVar19;
       uVar19 = (ulonglong)(uVar4 - (uint)uVar19);
       do {
-        fVar2 = *(float *)((longlong)param_1 + (0x20 - (longlong)local_48) + (longlong)pfVar15);
+        fVar2 = *(float *)((longlong)clientData + (0x20 - (longlong)local_48) + (longlong)pfVar15);
         *pfVar15 = fVar2 * fVar2;
         pfVar15 = pfVar15 + 1;
         uVar19 = uVar19 - 1;
@@ -1473,14 +1478,14 @@ SpatialPartition_PopulationSort_UpdateNeeded(SpatialPartition_PopulationSort_Cli
         local_54 = local_54 + 1;
       } while (local_54 < local_50);
     }
-    uVar4 = param_1->priorityCount;
+    uVar4 = clientData->priorityCount;
     uVar22 = 0;
     bVar21 = 0;
     uVar25 = 0;
     cVar24 = '\0';
     uVar13 = 0;
     if (uVar4 != 0) {
-      piVar16 = (param_1->settings).maxActivatedForPriority;
+      piVar16 = (clientData->settings).maxActivatedForPriority;
       do {
         iVar20 = iVar20 + piVar16[4];
         if (piVar16[4] < *piVar16) {
@@ -1495,7 +1500,7 @@ SpatialPartition_PopulationSort_UpdateNeeded(SpatialPartition_PopulationSort_Cli
         piVar16 = piVar16 + 1;
       } while (uVar13 < uVar4);
     }
-    iVar5 = (param_1->settings).maxActivatedTotal;
+    iVar5 = (clientData->settings).maxActivatedTotal;
     if ((((bVar21 == 0) || (iVar5 <= iVar20)) || (local_58 == 0)) &&
        ((cVar24 == '\0' && (iVar20 <= iVar5)))) {
       bVar14 = 2;
@@ -1522,8 +1527,8 @@ SpatialPartition_PopulationSort_UpdateNeeded(SpatialPartition_PopulationSort_Cli
 
 void __cdecl
 UpdateTransientUnloadedOrCollisionTileMissing
-          (SpatialPartition_PopulationSort_ClientData *param_1,
-          SpatialPartition_PopulationSort_Callbacks *param_2)
+          (SpatialPartition_PopulationSort_ClientData *clientData,
+          SpatialPartition_PopulationSort_Callbacks *callbacks)
 
 {
   SpatialPartition_PopulationSort_Entry *pSVar1;
@@ -1535,17 +1540,17 @@ UpdateTransientUnloadedOrCollisionTileMissing
   bool bVar7;
   bool bVar8;
   uint uVar9;
-  uint uVar10;
-  byte bVar11;
+  uint pos;
+  byte bVar10;
+  byte bVar12;
   byte bVar13;
-  byte bVar14;
   uint local_res20;
   undefined1 local_50 [16];
   uint local_40;
-  byte bVar12;
+  byte bVar11;
   
-  if ((param_1->anyPartitionCollisionTransientMissing != false) &&
-     (param_2->isCollisionTileMissing ==
+  if ((clientData->anyPartitionCollisionTransientMissing != false) &&
+     (callbacks->isCollisionTileMissing ==
       (_func___cdecl_bool_SpatialPartition_PopulationSort_ClientData_ptr_SpatialPartition_Population_Node_ptr
        *)0x0)) {
                     /* WARNING: Subroutine does not return */
@@ -1555,64 +1560,64 @@ UpdateTransientUnloadedOrCollisionTileMissing
                        ,"%s");
   }
   local_res20 = 0;
-  if (param_1->sortedPartitionCount != 0) {
+  if (clientData->sortedPartitionCount != 0) {
     do {
-      pSVar1 = param_1->sortedPartitions + local_res20;
-      if (param_1->anyPartitionTransientUnloaded == false) {
+      pSVar1 = clientData->sortedPartitions + local_res20;
+      if (clientData->anyPartitionTransientUnloaded == false) {
 LAB_141709667:
         bVar3 = false;
       }
       else {
         uVar2 = pSVar1->partitionIndex;
-        if ((param_1->partitionTransientUnloadedBitfield).bitCount <= (uint)uVar2) {
+        if ((clientData->partitionTransientUnloadedBitfield).bitCount <= (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if (((param_1->partitionTransientUnloadedBitfield).array[uVar2 >> 5] &
+        if (((clientData->partitionTransientUnloadedBitfield).array[uVar2 >> 5] &
             0x80000000U >> ((byte)uVar2 & 0x1f)) == 0) goto LAB_141709667;
         bVar3 = true;
       }
-      if (param_1->anyPartitionTransientPopulationUnloaded == false) {
+      if (clientData->anyPartitionTransientPopulationUnloaded == false) {
 LAB_1417096d7:
         bVar6 = false;
       }
       else {
         uVar2 = pSVar1->partitionIndex;
-        if ((param_1->partitionTransientPopulationUnloadedBitfield).bitCount <= (uint)uVar2) {
+        if ((clientData->partitionTransientPopulationUnloadedBitfield).bitCount <= (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if (((param_1->partitionTransientPopulationUnloadedBitfield).array[uVar2 >> 5] &
+        if (((clientData->partitionTransientPopulationUnloadedBitfield).array[uVar2 >> 5] &
             0x80000000U >> ((byte)uVar2 & 0x1f)) == 0) goto LAB_1417096d7;
         bVar6 = true;
       }
-      if (param_1->anyPartitionCollisionTransientMissing == false) {
+      if (clientData->anyPartitionCollisionTransientMissing == false) {
 LAB_14170973e:
         bVar4 = false;
       }
       else {
         uVar2 = pSVar1->partitionIndex;
-        if ((param_1->partitionCollisionTransientMissingBitfield).bitCount <= (uint)uVar2) {
+        if ((clientData->partitionCollisionTransientMissingBitfield).bitCount <= (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if (((param_1->partitionCollisionTransientMissingBitfield).array[uVar2 >> 5] &
+        if (((clientData->partitionCollisionTransientMissingBitfield).array[uVar2 >> 5] &
             0x80000000U >> ((byte)uVar2 & 0x1f)) == 0) goto LAB_14170973e;
         bVar4 = true;
       }
       if ((pSVar1->anyActiveMask != '\0') && (((bVar3 || (bVar6)) || (bVar4)))) {
-        bVar13 = 0;
+        bVar12 = 0;
         local_50 = (undefined1  [16])0x0;
-        bVar14 = 0;
+        bVar13 = 0;
         local_40 = 0xffffffff;
         SpatialPartition_Population_NodeIterator::Init
-                  ((SpatialPartition_Population_NodeIterator *)local_50,param_1->population,
+                  ((SpatialPartition_Population_NodeIterator *)local_50,clientData->population,
                    (uint)pSVar1->partitionIndex);
         bVar6 = SpatialPartition_Population_NodeIterator::Advance
                           ((SpatialPartition_Population_NodeIterator *)local_50);
@@ -1625,9 +1630,9 @@ LAB_14170973e:
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_iterator.h"
                                  ,99,ASSERT_TYPE_ASSERT,"(m_curNode != nullptr)","%s");
             }
-            bVar6 = (*param_2->isActive)(param_1,(SpatialPartition_Population_Node *)local_50._8_8_)
-            ;
-            uVar9 = (*param_2->getPriority)(param_1,(SpatialPartition_Population_Node *)uVar5);
+            bVar6 = (*callbacks->isActive)
+                              (clientData,(SpatialPartition_Population_Node *)local_50._8_8_);
+            uVar9 = (*callbacks->getPriority)(clientData,(SpatialPartition_Population_Node *)uVar5);
             if (3 < uVar9) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
@@ -1635,12 +1640,12 @@ LAB_14170973e:
                                  "(nodePrio < SPATIAL_PARTITION_POPULATION_MAX_PRIORITY)","%s");
             }
             if (((!bVar3) ||
-                (uVar10 = (*param_2->getTransient)
-                                    (param_1,(SpatialPartition_Population_Node *)uVar5), uVar10 == 0
-                )) || (bVar7 = bitarray_base<bitarray_dynamic>::testBit
-                                         ((bitarray_base<bitarray_dynamic> *)
-                                          (param_1->transientLoadedBitfield +
-                                          param_1->transientFrameNum),uVar10), bVar7)) {
+                (pos = (*callbacks->getTransient)
+                                 (clientData,(SpatialPartition_Population_Node *)uVar5), pos == 0))
+               || (bVar7 = bitarray_base<bitarray_dynamic>::testBit
+                                     ((bitarray_base<bitarray_dynamic> *)
+                                      (clientData->transientLoadedBitfield +
+                                      clientData->transientFrameNum),pos), bVar7)) {
               bVar7 = true;
             }
             else {
@@ -1648,51 +1653,53 @@ LAB_14170973e:
             }
             if (bVar6) {
               if ((bVar4) &&
-                 (bVar8 = (*param_2->isCollisionTileMissing)
-                                    (param_1,(SpatialPartition_Population_Node *)uVar5), bVar8)) {
+                 (bVar8 = (*callbacks->isCollisionTileMissing)
+                                    (clientData,(SpatialPartition_Population_Node *)uVar5), bVar8))
+              {
                 bVar8 = true;
               }
               else {
                 bVar8 = false;
               }
               if ((!bVar7) || (bVar8)) {
-                (*param_2->deactivate)(param_1,(SpatialPartition_Population_Node *)uVar5);
-                bVar6 = (*param_2->isActive)(param_1,(SpatialPartition_Population_Node *)uVar5);
+                (*callbacks->deactivate)(clientData,(SpatialPartition_Population_Node *)uVar5);
+                bVar6 = (*callbacks->isActive)(clientData,(SpatialPartition_Population_Node *)uVar5)
+                ;
                 if (bVar6) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                                      ,0x27d,ASSERT_TYPE_ASSERT,
                                      "(!callbacks.isActive( clientData, node ))","%s");
                 }
-                param_1->numActivatedForPriority[uVar9] =
-                     param_1->numActivatedForPriority[uVar9] + -1;
+                clientData->numActivatedForPriority[uVar9] =
+                     clientData->numActivatedForPriority[uVar9] + -1;
                 bVar6 = false;
               }
             }
-            bVar11 = (byte)(1 << ((byte)uVar9 & 0x1f));
-            bVar12 = bVar11;
+            bVar10 = (byte)(1 << ((byte)uVar9 & 0x1f));
+            bVar11 = bVar10;
             if (bVar6 == false) {
-              bVar12 = 0;
-            }
-            bVar13 = bVar13 | bVar12;
-            if ((bVar6 != false) || (!bVar7)) {
               bVar11 = 0;
             }
-            bVar14 = bVar14 | bVar11;
+            bVar12 = bVar12 | bVar11;
+            if ((bVar6 != false) || (!bVar7)) {
+              bVar10 = 0;
+            }
+            bVar13 = bVar13 | bVar10;
             bVar6 = SpatialPartition_Population_NodeIterator::Advance
                               ((SpatialPartition_Population_NodeIterator *)local_50);
           } while (bVar6);
         }
-        pSVar1->anyAvailableMask = bVar14;
-        pSVar1->anyActiveMask = bVar13;
+        pSVar1->anyAvailableMask = bVar13;
+        pSVar1->anyActiveMask = bVar12;
       }
       local_res20 = local_res20 + 1;
-    } while (local_res20 < param_1->sortedPartitionCount);
+    } while (local_res20 < clientData->sortedPartitionCount);
   }
-  param_1->anyPartitionTransientPopulationUnloaded = false;
+  clientData->anyPartitionTransientPopulationUnloaded = false;
   bitarray_base<bitarray_dynamic>::resetAllBits
             ((bitarray_base<bitarray_dynamic> *)
-             &param_1->partitionTransientPopulationUnloadedBitfield);
+             &clientData->partitionTransientPopulationUnloadedBitfield);
   return;
 }
 
@@ -1704,9 +1711,11 @@ LAB_14170973e:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-UpdateAddObjects(SpatialPartition_PopulationSort_ClientData *param_1,
-                SpatialPartition_PopulationSort_Callbacks *param_2,float *param_3,bool param_4,
-                int *param_5,int *param_6,int *param_7,int *param_8)
+UpdateAddObjects(SpatialPartition_PopulationSort_ClientData *clientData,
+                SpatialPartition_PopulationSort_Callbacks *callbacks,float *cutoffDistancesSq,
+                bool treatPrioritiesSeparately,int *out_numToEvictForPrio,
+                int *out_numToEvictAcrossPriorities,int *out_lastAddSortedIndex,
+                int *out_lastAddPriority)
 
 {
   int iVar1;
@@ -1718,14 +1727,14 @@ UpdateAddObjects(SpatialPartition_PopulationSort_ClientData *param_1,
   byte bVar7;
   int iVar8;
   uint uVar9;
-  uint uVar10;
-  byte bVar11;
-  ulonglong uVar12;
+  uint pos;
+  byte bVar10;
+  ulonglong uVar11;
+  uint uVar12;
   uint uVar13;
-  uint uVar14;
+  int iVar14;
   int iVar15;
-  int iVar16;
-  int *piVar17;
+  int *piVar16;
   undefined1 auStackY_128 [32];
   byte local_d8;
   byte local_d7;
@@ -1745,42 +1754,42 @@ UpdateAddObjects(SpatialPartition_PopulationSort_ClientData *param_1,
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_128;
-  *param_8 = -1;
-  iVar16 = 0;
-  *param_6 = 0;
+  *out_lastAddPriority = -1;
   iVar15 = 0;
-  local_60 = param_6;
-  local_78 = (uint *)param_8;
+  *out_numToEvictAcrossPriorities = 0;
+  iVar14 = 0;
+  local_60 = out_numToEvictAcrossPriorities;
+  local_78 = (uint *)out_lastAddPriority;
   local_c4 = 0;
   local_a8 = 0;
-  uVar14 = 0;
-  if (param_1->priorityCount != 0) {
+  uVar13 = 0;
+  if (clientData->priorityCount != 0) {
     do {
-      iVar15 = iVar15 + param_1->numActivatedForPriority[uVar14];
-      param_7[uVar14] = -1;
-      iVar8 = param_1->numActivatedForPriority[uVar14] -
-              (param_1->settings).maxActivatedForPriority[uVar14];
+      iVar14 = iVar14 + clientData->numActivatedForPriority[uVar13];
+      out_lastAddSortedIndex[uVar13] = -1;
+      iVar8 = clientData->numActivatedForPriority[uVar13] -
+              (clientData->settings).maxActivatedForPriority[uVar13];
       iVar1 = 0;
       if (0 < iVar8) {
         iVar1 = iVar8;
       }
-      uVar13 = uVar14 + 1;
-      iVar16 = iVar16 + iVar1;
-      param_5[uVar14] = iVar1;
-      uVar14 = uVar13;
-      local_c4 = iVar15;
-      local_a8 = iVar16;
-    } while (uVar13 < param_1->priorityCount);
+      uVar12 = uVar13 + 1;
+      iVar15 = iVar15 + iVar1;
+      out_numToEvictForPrio[uVar13] = iVar1;
+      uVar13 = uVar12;
+      local_c4 = iVar14;
+      local_a8 = iVar15;
+    } while (uVar12 < clientData->priorityCount);
   }
-  iVar15 = (param_1->settings).maxActivatedTotal;
-  if (iVar15 < local_c4) {
-    local_a8 = (local_c4 - iVar15) - local_a8;
-    iVar15 = 0;
+  iVar14 = (clientData->settings).maxActivatedTotal;
+  if (iVar14 < local_c4) {
+    local_a8 = (local_c4 - iVar14) - local_a8;
+    iVar14 = 0;
     if (0 < local_a8) {
-      iVar15 = local_a8;
+      iVar14 = local_a8;
     }
-    *param_6 = iVar15;
-    if ((iVar15 != 0) && (param_4)) {
+    *out_numToEvictAcrossPriorities = iVar14;
+    if ((iVar14 != 0) && (treatPrioritiesSeparately)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                          ,0x2ab,ASSERT_TYPE_ASSERT,
@@ -1789,80 +1798,80 @@ UpdateAddObjects(SpatialPartition_PopulationSort_ClientData *param_1,
     }
   }
   else {
-    iVar16 = (param_1->settings).maxAddPerUpdate;
-    if (iVar16 < 0) {
+    iVar15 = (clientData->settings).maxAddPerUpdate;
+    if (iVar15 < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",799,
                          ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%i, %i");
     }
-    local_cc = iVar15 - local_c4;
-    if (iVar16 < iVar15 - local_c4) {
-      local_cc = iVar16;
+    local_cc = iVar14 - local_c4;
+    if (iVar15 < iVar14 - local_c4) {
+      local_cc = iVar15;
     }
     if (local_cc < 0) {
       local_cc = 0;
     }
-    if (4 < param_1->priorityCount) {
+    if (4 < clientData->priorityCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                          ,0x2b5,ASSERT_TYPE_ASSERT,
                          "( clientData->priorityCount ) <= ( SPATIAL_PARTITION_POPULATION_MAX_PRIORITY )"
                          ,"%s <= %s\n\t%i, %i");
     }
-    uVar12 = 0;
-    uVar14 = 0;
-    if (param_1->priorityCount != 0) {
+    uVar11 = 0;
+    uVar13 = 0;
+    if (clientData->priorityCount != 0) {
       do {
-        iVar15 = (param_1->settings).maxActivatedForPriority[uVar12] -
-                 param_1->numActivatedForPriority[uVar12];
-        if (iVar16 < 0) {
+        iVar14 = (clientData->settings).maxActivatedForPriority[uVar11] -
+                 clientData->numActivatedForPriority[uVar11];
+        if (iVar15 < 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",799,
                              ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%i, %i");
         }
-        uVar14 = param_1->priorityCount;
-        if (iVar16 < iVar15) {
-          iVar15 = iVar16;
+        uVar13 = clientData->priorityCount;
+        if (iVar15 < iVar14) {
+          iVar14 = iVar15;
         }
-        if (iVar15 < 0) {
-          iVar15 = 0;
+        if (iVar14 < 0) {
+          iVar14 = 0;
         }
-        uVar13 = (int)uVar12 + 1;
-        local_58[uVar12] = iVar15;
-        uVar12 = (ulonglong)uVar13;
-      } while (uVar13 < uVar14);
+        uVar12 = (int)uVar11 + 1;
+        local_58[uVar11] = iVar14;
+        uVar11 = (ulonglong)uVar12;
+      } while (uVar12 < uVar13);
     }
-    uVar14 = uVar14 - 1;
-    if (-1 < (int)uVar14) {
-      bVar11 = (byte)uVar14 & 0x1f;
-      uVar13 = 1 << bVar11 | 1U >> 0x20 - bVar11;
-      piVar17 = param_1->numActivatedForPriority + (int)uVar14;
-      lVar2 = -(longlong)param_1;
-      iVar15 = local_cc;
+    uVar13 = uVar13 - 1;
+    if (-1 < (int)uVar13) {
+      bVar10 = (byte)uVar13 & 0x1f;
+      uVar12 = 1 << bVar10 | 1U >> 0x20 - bVar10;
+      piVar16 = clientData->numActivatedForPriority + (int)uVar13;
+      lVar2 = -(longlong)clientData;
+      iVar14 = local_cc;
       do {
         local_c8 = 0;
-        if (param_1->sortedPartitionCount != 0) {
+        if (clientData->sortedPartitionCount != 0) {
           while( true ) {
             local_70 = (ulonglong)local_c8;
-            local_68 = param_1->sortedPartitions;
-            if (*(float *)((longlong)param_3 + (-0x40 - (longlong)param_1) + (longlong)piVar17) <=
-                local_68[local_70].distanceSq) break;
-            *(uint *)((longlong)param_7 + (-0x40 - (longlong)param_1) + (longlong)piVar17) =
-                 local_c8;
-            *local_78 = uVar14;
-            if ((local_68[local_70].anyAvailableMask & (byte)uVar13) != 0) {
-              bVar11 = 0;
+            local_68 = clientData->sortedPartitions;
+            if (*(float *)((longlong)cutoffDistancesSq + (-0x40 - (longlong)clientData) +
+                          (longlong)piVar16) <= local_68[local_70].distanceSq) break;
+            *(uint *)((longlong)out_lastAddSortedIndex + (-0x40 - (longlong)clientData) +
+                     (longlong)piVar16) = local_c8;
+            *local_78 = uVar13;
+            if ((local_68[local_70].anyAvailableMask & (byte)uVar12) != 0) {
+              bVar10 = 0;
               local_d8 = 0;
               local_d7 = 0;
               local_90 = (undefined1  [16])0x0;
               local_c0 = 0;
               local_80 = 0xffffffff;
               SpatialPartition_Population_NodeIterator::Init
-                        ((SpatialPartition_Population_NodeIterator *)local_90,param_1->population,
-                         (uint)local_68[local_70].partitionIndex);
+                        ((SpatialPartition_Population_NodeIterator *)local_90,clientData->population
+                         ,(uint)local_68[local_70].partitionIndex);
               bVar4 = SpatialPartition_Population_NodeIterator::Advance
                                 ((SpatialPartition_Population_NodeIterator *)local_90);
-              iVar16 = 0;
+              iVar15 = 0;
               bVar7 = 0;
               if (bVar4) {
                 do {
@@ -1873,10 +1882,10 @@ UpdateAddObjects(SpatialPartition_PopulationSort_ClientData *param_1,
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_iterator.h"
                                        ,99,ASSERT_TYPE_ASSERT,"(m_curNode != nullptr)","%s");
                   }
-                  bVar4 = (*param_2->isActive)
-                                    (param_1,(SpatialPartition_Population_Node *)local_90._8_8_);
-                  uVar9 = (*param_2->getPriority)(param_1,(SpatialPartition_Population_Node *)uVar3)
-                  ;
+                  bVar4 = (*callbacks->isActive)
+                                    (clientData,(SpatialPartition_Population_Node *)local_90._8_8_);
+                  uVar9 = (*callbacks->getPriority)
+                                    (clientData,(SpatialPartition_Population_Node *)uVar3);
                   if (3 < uVar9) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
@@ -1884,14 +1893,14 @@ UpdateAddObjects(SpatialPartition_PopulationSort_ClientData *param_1,
                                        "(nodePrio < SPATIAL_PARTITION_POPULATION_MAX_PRIORITY)","%s"
                                       );
                   }
-                  uVar10 = (*param_2->getTransient)
-                                     (param_1,(SpatialPartition_Population_Node *)uVar3);
+                  pos = (*callbacks->getTransient)
+                                  (clientData,(SpatialPartition_Population_Node *)uVar3);
                   if (bVar4) {
-                    if ((uVar10 != 0) &&
+                    if ((pos != 0) &&
                        (bVar5 = bitarray_base<bitarray_dynamic>::testBit
                                           ((bitarray_base<bitarray_dynamic> *)
-                                           (param_1->transientLoadedBitfield +
-                                           param_1->transientFrameNum),uVar10), !bVar5)) {
+                                           (clientData->transientLoadedBitfield +
+                                           clientData->transientFrameNum),pos), !bVar5)) {
                     /* WARNING: Subroutine does not return */
                       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                                          ,0x242,ASSERT_TYPE_ASSERT,
@@ -1901,104 +1910,104 @@ UpdateAddObjects(SpatialPartition_PopulationSort_ClientData *param_1,
                     bVar5 = true;
                   }
                   else {
-                    if (uVar10 == 0) {
+                    if (pos == 0) {
                       bVar5 = true;
                     }
                     else {
                       bVar5 = bitarray_base<bitarray_dynamic>::testBit
                                         ((bitarray_base<bitarray_dynamic> *)
-                                         (param_1->transientLoadedBitfield +
-                                         param_1->transientFrameNum),uVar10);
+                                         (clientData->transientLoadedBitfield +
+                                         clientData->transientFrameNum),pos);
                     }
-                    if (((bVar5 != false) && (uVar9 == uVar14)) &&
-                       (bVar6 = (*param_2->canActivate)
-                                          (param_1,(SpatialPartition_Population_Node *)uVar3), bVar6
-                       )) {
+                    if (((bVar5 != false) && (uVar9 == uVar13)) &&
+                       (bVar6 = (*callbacks->canActivate)
+                                          (clientData,(SpatialPartition_Population_Node *)uVar3),
+                       bVar6)) {
                       if ((local_cc < 1) ||
-                         (iVar15 = *(int *)((longlong)local_98 + lVar2 + (longlong)piVar17),
-                         iVar15 < 1)) {
+                         (iVar14 = *(int *)((longlong)local_98 + lVar2 + (longlong)piVar16),
+                         iVar14 < 1)) {
                         local_c0 = local_c0 + 1;
                       }
                       else {
-                        (*param_2->activate)
-                                  (param_1,(SpatialPartition_Population_Node *)uVar3,local_c8);
-                        bVar4 = (*param_2->isActive)
-                                          (param_1,(SpatialPartition_Population_Node *)uVar3);
+                        (*callbacks->activate)
+                                  (clientData,(SpatialPartition_Population_Node *)uVar3,local_c8);
+                        bVar4 = (*callbacks->isActive)
+                                          (clientData,(SpatialPartition_Population_Node *)uVar3);
                         if (!bVar4) {
                     /* WARNING: Subroutine does not return */
                           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                                              ,0x2e4,ASSERT_TYPE_ASSERT,
                                              "(callbacks.isActive( clientData, node ))","%s");
                         }
-                        *piVar17 = *piVar17 + 1;
+                        *piVar16 = *piVar16 + 1;
                         bVar4 = true;
                         local_cc = local_cc + -1;
                         local_c4 = local_c4 + 1;
-                        *(int *)((longlong)local_98 + lVar2 + (longlong)piVar17) = iVar15 + -1;
+                        *(int *)((longlong)local_98 + lVar2 + (longlong)piVar16) = iVar14 + -1;
                       }
                     }
                   }
-                  bVar11 = (byte)(1 << ((byte)uVar9 & 0x1f));
-                  bVar7 = bVar11;
+                  bVar10 = (byte)(1 << ((byte)uVar9 & 0x1f));
+                  bVar7 = bVar10;
                   if (bVar4 == false) {
                     bVar7 = 0;
                   }
                   local_d8 = local_d8 | bVar7;
                   if ((bVar4 != false) || (bVar5 == false)) {
-                    bVar11 = 0;
+                    bVar10 = 0;
                   }
-                  bVar11 = local_d7 | bVar11;
+                  bVar10 = local_d7 | bVar10;
                   bVar4 = SpatialPartition_Population_NodeIterator::Advance
                                     ((SpatialPartition_Population_NodeIterator *)local_90);
-                  iVar16 = local_c0;
-                  local_d7 = bVar11;
-                  iVar15 = local_cc;
+                  iVar15 = local_c0;
+                  local_d7 = bVar10;
+                  iVar14 = local_cc;
                   bVar7 = local_d8;
                 } while (bVar4);
               }
               local_68[local_70].anyActiveMask = bVar7;
-              local_68[local_70].anyAvailableMask = bVar11;
-              if (((*(int *)((longlong)local_98 + lVar2 + (longlong)piVar17) == 0) || (iVar15 == 0))
-                 && ((param_4 || (iVar16 != 0)))) {
-                iVar8 = (*piVar17 - piVar17[-4]) + iVar16;
+              local_68[local_70].anyAvailableMask = bVar10;
+              if (((*(int *)((longlong)local_98 + lVar2 + (longlong)piVar16) == 0) || (iVar14 == 0))
+                 && ((treatPrioritiesSeparately || (iVar15 != 0)))) {
+                iVar8 = (*piVar16 - piVar16[-4]) + iVar15;
                 iVar1 = 0;
                 if (0 < iVar8) {
                   iVar1 = iVar8;
                 }
-                iVar8 = (iVar16 - (param_1->settings).maxActivatedTotal) + local_c4;
-                iVar16 = 0;
+                iVar8 = (iVar15 - (clientData->settings).maxActivatedTotal) + local_c4;
+                iVar15 = 0;
                 if (0 < iVar8) {
-                  iVar16 = iVar8;
+                  iVar15 = iVar8;
                 }
-                if (*(int *)((longlong)param_5 + (-0x40 - (longlong)param_1) + (longlong)piVar17) !=
-                    0) {
+                if (*(int *)((longlong)out_numToEvictForPrio + (-0x40 - (longlong)clientData) +
+                            (longlong)piVar16) != 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                                      ,0x2fd,ASSERT_TYPE_ASSERT,
                                      "( out_numToEvictForPrio[addPrio] ) == ( 0 )",
                                      "%s == %s\n\t%i, %i");
                 }
-                if (param_4) {
-                  *(int *)((longlong)param_5 + (-0x40 - (longlong)param_1) + (longlong)piVar17) =
-                       iVar1;
-                  if (((iVar1 == 0) && (iVar16 != 0)) && (local_a8 == 0)) {
+                if (treatPrioritiesSeparately) {
+                  *(int *)((longlong)out_numToEvictForPrio + (-0x40 - (longlong)clientData) +
+                          (longlong)piVar16) = iVar1;
+                  if (((iVar1 == 0) && (iVar15 != 0)) && (local_a8 == 0)) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                                        ,0x302,ASSERT_TYPE_ASSERT,
                                        "(numEvictForPriority || numEvictForTotal == 0 || totalNumToEvictForPrios)"
                                        ,"%s");
                   }
-                  if (iVar15 == 0) {
+                  if (iVar14 == 0) {
                     return;
                   }
                 }
                 else {
-                  if (iVar16 < iVar1) {
-                    iVar16 = iVar1;
+                  if (iVar15 < iVar1) {
+                    iVar15 = iVar1;
                   }
                   iVar1 = *local_60;
-                  *local_60 = iVar1 + iVar16;
-                  if ((iVar15 == 0) && (0 < iVar1 + iVar16)) {
+                  *local_60 = iVar1 + iVar15;
+                  if ((iVar14 == 0) && (0 < iVar1 + iVar15)) {
                     return;
                   }
                 }
@@ -2006,13 +2015,13 @@ UpdateAddObjects(SpatialPartition_PopulationSort_ClientData *param_1,
               }
             }
             local_c8 = local_c8 + 1;
-            if (param_1->sortedPartitionCount <= local_c8) break;
+            if (clientData->sortedPartitionCount <= local_c8) break;
           }
         }
-        uVar14 = uVar14 - 1;
-        uVar13 = uVar13 >> 1 | (uint)((uVar13 & 1) != 0) << 0x1f;
-        piVar17 = piVar17 + -1;
-      } while (-1 < (int)uVar14);
+        uVar13 = uVar13 - 1;
+        uVar12 = uVar12 >> 1 | (uint)((uVar12 & 1) != 0) << 0x1f;
+        piVar16 = piVar16 + -1;
+      } while (-1 < (int)uVar13);
     }
   }
   return;
@@ -2026,9 +2035,11 @@ UpdateAddObjects(SpatialPartition_PopulationSort_ClientData *param_1,
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-UpdateRemoveObjects(SpatialPartition_PopulationSort_ClientData *param_1,
-                   SpatialPartition_PopulationSort_Callbacks *param_2,float *param_3,bool param_4,
-                   int *param_5,int param_6,int *param_7,int param_8)
+UpdateRemoveObjects(SpatialPartition_PopulationSort_ClientData *clientData,
+                   SpatialPartition_PopulationSort_Callbacks *callbacks,float *cutoffDistancesSq,
+                   bool treatPrioritiesSeparately,int *requestedNumToEvictForPrio,
+                   int requestedNumToEvictAcrossPriorities,int *lastAddSortIndex,int lastAddPriority
+                   )
 
 {
   uint uVar1;
@@ -2067,20 +2078,20 @@ UpdateRemoveObjects(SpatialPartition_PopulationSort_ClientData *param_1,
   byte bVar11;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_128;
-  uVar12 = (param_1->settings).maxRemovePerUpdate;
+  uVar12 = (clientData->settings).maxRemovePerUpdate;
   local_c4 = uVar12;
-  if (param_6 < (int)uVar12) {
-    local_c4 = param_6;
+  if (requestedNumToEvictAcrossPriorities < (int)uVar12) {
+    local_c4 = requestedNumToEvictAcrossPriorities;
   }
   auVar3 = vpshufd_avx(ZEXT416(uVar12),0);
-  if (4 < param_1->priorityCount) {
+  if (4 < clientData->priorityCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x32d,ASSERT_TYPE_ASSERT,
                        "( clientData->priorityCount ) <= ( SPATIAL_PARTITION_POPULATION_MAX_PRIORITY )"
                        ,"%s <= %s\n\t%i, %i");
   }
-  uVar1 = param_1->priorityCount;
+  uVar1 = clientData->priorityCount;
   uVar18 = 0;
   uVar19 = 0;
   if (uVar1 != 0) {
@@ -2089,15 +2100,16 @@ UpdateRemoveObjects(SpatialPartition_PopulationSort_ClientData *param_1,
       uVar20 = uVar18;
       do {
         uVar19 = (int)uVar20 + 0x10;
-        auVar2 = vpminsd_avx(auVar3,*(undefined1 (*) [16])(param_5 + uVar20));
+        auVar2 = vpminsd_avx(auVar3,*(undefined1 (*) [16])(requestedNumToEvictForPrio + uVar20));
         *(undefined1 (*) [16])(local_68 + uVar20) = auVar2;
-        auVar2 = vpminsd_avx(auVar3,*(undefined1 (*) [16])(param_5 + (uVar14 - 4)));
+        auVar2 = vpminsd_avx(auVar3,*(undefined1 (*) [16])
+                                     (requestedNumToEvictForPrio + (uVar14 - 4)));
         *(undefined1 (*) [16])(local_68 + (uVar14 - 4)) = auVar2;
-        auVar2 = vpminsd_avx(auVar3,*(undefined1 (*) [16])(param_5 + uVar14));
+        auVar2 = vpminsd_avx(auVar3,*(undefined1 (*) [16])(requestedNumToEvictForPrio + uVar14));
         *(undefined1 (*) [16])(local_68 + uVar14) = auVar2;
         uVar23 = uVar14 + 4;
         uVar14 = uVar14 + 0x10;
-        auVar2 = vpminsd_avx(auVar3,*(undefined1 (*) [16])(param_5 + uVar23));
+        auVar2 = vpminsd_avx(auVar3,*(undefined1 (*) [16])(requestedNumToEvictForPrio + uVar23));
         *(undefined1 (*) [16])(local_68 + uVar23) = auVar2;
         uVar20 = (ulonglong)uVar19;
       } while (uVar19 < (uVar1 & 0xfffffff0));
@@ -2107,8 +2119,10 @@ UpdateRemoveObjects(SpatialPartition_PopulationSort_ClientData *param_1,
       uVar20 = (ulonglong)(uVar1 - uVar19);
       do {
         uVar19 = uVar12;
-        if (*(int *)(((longlong)param_5 - (longlong)local_68) + (longlong)puVar16) < (int)uVar12) {
-          uVar19 = *(uint *)(((longlong)param_5 - (longlong)local_68) + (longlong)puVar16);
+        if (*(int *)(((longlong)requestedNumToEvictForPrio - (longlong)local_68) + (longlong)puVar16
+                    ) < (int)uVar12) {
+          uVar19 = *(uint *)(((longlong)requestedNumToEvictForPrio - (longlong)local_68) +
+                            (longlong)puVar16);
         }
         *puVar16 = uVar19;
         puVar16 = puVar16 + 1;
@@ -2122,20 +2136,22 @@ UpdateRemoveObjects(SpatialPartition_PopulationSort_ClientData *param_1,
     local_c8 = uVar12;
     uVar19 = local_c4;
     do {
-      iVar15 = param_1->sortedPartitionCount - 1;
+      iVar15 = clientData->sortedPartitionCount - 1;
       lVar13 = (longlong)iVar15;
       uVar14 = (uint)uVar18;
       if (-1 < iVar15) {
-        local_70 = param_3 + local_98;
+        local_70 = cutoffDistancesSq + local_98;
         do {
           uVar14 = local_d4;
-          if (iVar15 == *(int *)((longlong)local_70 + ((longlong)param_7 - (longlong)param_3))) {
-            if (((!param_4) && (0 < param_6)) && (local_d4 == param_8)) {
+          if (iVar15 == *(int *)((longlong)local_70 +
+                                ((longlong)lastAddSortIndex - (longlong)cutoffDistancesSq))) {
+            if (((!treatPrioritiesSeparately) && (0 < requestedNumToEvictAcrossPriorities)) &&
+               (local_d4 == lastAddPriority)) {
               return;
             }
             break;
           }
-          pSVar17 = param_1->sortedPartitions;
+          pSVar17 = clientData->sortedPartitions;
           bVar4 = pSVar17[lVar13].distanceSq < *local_70;
           if (bVar4) {
             uVar23 = local_68[local_98] + uVar19;
@@ -2154,7 +2170,7 @@ UpdateRemoveObjects(SpatialPartition_PopulationSort_ClientData *param_1,
             local_80 = 0xffffffff;
             local_78 = pSVar17;
             SpatialPartition_Population_NodeIterator::Init
-                      ((SpatialPartition_Population_NodeIterator *)local_90,param_1->population,
+                      ((SpatialPartition_Population_NodeIterator *)local_90,clientData->population,
                        (uint)pSVar17[lVar13].partitionIndex);
             bVar7 = SpatialPartition_Population_NodeIterator::Advance
                               ((SpatialPartition_Population_NodeIterator *)local_90);
@@ -2168,23 +2184,24 @@ UpdateRemoveObjects(SpatialPartition_PopulationSort_ClientData *param_1,
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_iterator.h"
                                      ,99,ASSERT_TYPE_ASSERT,"(m_curNode != nullptr)","%s");
                 }
-                bVar7 = (*param_2->isActive)
-                                  (param_1,(SpatialPartition_Population_Node *)local_90._8_8_);
-                uVar12 = (*param_2->getPriority)(param_1,(SpatialPartition_Population_Node *)uVar5);
+                bVar7 = (*callbacks->isActive)
+                                  (clientData,(SpatialPartition_Population_Node *)local_90._8_8_);
+                uVar12 = (*callbacks->getPriority)
+                                   (clientData,(SpatialPartition_Population_Node *)uVar5);
                 if (3 < uVar12) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                                      ,0x36b,ASSERT_TYPE_ASSERT,
                                      "(nodePrio < SPATIAL_PARTITION_POPULATION_MAX_PRIORITY)","%s");
                 }
-                uVar19 = (*param_2->getTransient)(param_1,(SpatialPartition_Population_Node *)uVar5)
-                ;
+                uVar19 = (*callbacks->getTransient)
+                                   (clientData,(SpatialPartition_Population_Node *)uVar5);
                 if (bVar7) {
                   if ((uVar19 != 0) &&
                      (bVar8 = bitarray_base<bitarray_dynamic>::testBit
                                         ((bitarray_base<bitarray_dynamic> *)
-                                         (param_1->transientLoadedBitfield +
-                                         param_1->transientFrameNum),uVar19), !bVar8)) {
+                                         (clientData->transientLoadedBitfield +
+                                         clientData->transientFrameNum),uVar19), !bVar8)) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                                        ,0x242,ASSERT_TYPE_ASSERT,
@@ -2199,27 +2216,28 @@ UpdateRemoveObjects(SpatialPartition_PopulationSort_ClientData *param_1,
                 else {
                   bVar8 = bitarray_base<bitarray_dynamic>::testBit
                                     ((bitarray_base<bitarray_dynamic> *)
-                                     (param_1->transientLoadedBitfield + param_1->transientFrameNum)
-                                     ,uVar19);
+                                     (clientData->transientLoadedBitfield +
+                                     clientData->transientFrameNum),uVar19);
                 }
                 if (((0 < (int)uVar23) && (bVar7)) && (uVar12 == local_d4)) {
-                  (*param_2->deactivate)(param_1,(SpatialPartition_Population_Node *)uVar5);
+                  (*callbacks->deactivate)(clientData,(SpatialPartition_Population_Node *)uVar5);
                   bVar7 = false;
-                  bVar9 = (*param_2->isActive)(param_1,(SpatialPartition_Population_Node *)uVar5);
+                  bVar9 = (*callbacks->isActive)
+                                    (clientData,(SpatialPartition_Population_Node *)uVar5);
                   if (bVar9) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                                        ,0x374,ASSERT_TYPE_ASSERT,
                                        "(!callbacks.isActive( clientData, node ))","%s");
                   }
-                  if (param_1->numActivatedForPriority[uVar12] < 1) {
+                  if (clientData->numActivatedForPriority[uVar12] < 1) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                                        ,0x376,ASSERT_TYPE_ASSERT,
                                        "(clientData->numActivatedForPriority[nodePrio] > 0)","%s");
                   }
-                  param_1->numActivatedForPriority[uVar12] =
-                       param_1->numActivatedForPriority[uVar12] + -1;
+                  clientData->numActivatedForPriority[uVar12] =
+                       clientData->numActivatedForPriority[uVar12] + -1;
                   uVar23 = uVar23 - 1;
                 }
                 bVar10 = (byte)(1 << ((byte)uVar12 & 0x1f));
@@ -2281,8 +2299,8 @@ UpdateRemoveObjects(SpatialPartition_PopulationSort_ClientData *param_1,
 
 void __cdecl
 SpatialPartition_PopulationSort_Update
-          (SpatialPartition_PopulationSort_ClientData *param_1,
-          SpatialPartition_PopulationSort_Callbacks *param_2)
+          (SpatialPartition_PopulationSort_ClientData *clientData,
+          SpatialPartition_PopulationSort_Callbacks *callbacks)
 
 {
   float *pfVar1;
@@ -2303,81 +2321,81 @@ SpatialPartition_PopulationSort_Update
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (SpatialPartition_PopulationSort_ClientData *)0x0) {
+  if (clientData == (SpatialPartition_PopulationSort_ClientData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x393,ASSERT_TYPE_ASSERT,"(clientData)","%s");
   }
-  if (param_2->getTransient ==
+  if (callbacks->getTransient ==
       (_func___cdecl_uint_SpatialPartition_PopulationSort_ClientData_ptr_SpatialPartition_Population_Node_ptr
        *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x394,ASSERT_TYPE_ASSERT,"(callbacks.getTransient)","%s");
   }
-  if (param_2->getPriority ==
+  if (callbacks->getPriority ==
       (_func___cdecl_uint_SpatialPartition_PopulationSort_ClientData_ptr_SpatialPartition_Population_Node_ptr
        *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x395,ASSERT_TYPE_ASSERT,"(callbacks.getPriority)","%s");
   }
-  if (param_2->canActivate ==
+  if (callbacks->canActivate ==
       (_func___cdecl_bool_SpatialPartition_PopulationSort_ClientData_ptr_SpatialPartition_Population_Node_ptr
        *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x396,ASSERT_TYPE_ASSERT,"(callbacks.canActivate)","%s");
   }
-  if (param_2->activate ==
+  if (callbacks->activate ==
       (_func___cdecl_void_SpatialPartition_PopulationSort_ClientData_ptr_SpatialPartition_Population_Node_ptr_uint
        *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x397,ASSERT_TYPE_ASSERT,"(callbacks.activate)","%s");
   }
-  if (param_2->deactivate ==
+  if (callbacks->deactivate ==
       (_func___cdecl_void_SpatialPartition_PopulationSort_ClientData_ptr_SpatialPartition_Population_Node_ptr
        *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x398,ASSERT_TYPE_ASSERT,"(callbacks.deactivate)","%s");
   }
-  if ((param_1->anyPartitionTransientLoaded != false) ||
-     (param_1->anyPartitionTransientPopulationLoaded != false)) {
+  if ((clientData->anyPartitionTransientLoaded != false) ||
+     (clientData->anyPartitionTransientPopulationLoaded != false)) {
     uVar8 = 0;
-    if (param_1->sortedPartitionCount != 0) {
+    if (clientData->sortedPartitionCount != 0) {
       do {
-        pSVar3 = param_1->sortedPartitions;
-        if (param_1->anyPartitionTransientLoaded == false) {
+        pSVar3 = clientData->sortedPartitions;
+        if (clientData->anyPartitionTransientLoaded == false) {
 LAB_141707b6f:
           bVar4 = false;
         }
         else {
           uVar2 = pSVar3[uVar8].partitionIndex;
-          if ((param_1->partitionTransientLoadedBitfield).bitCount <= (uint)uVar2) {
+          if ((clientData->partitionTransientLoadedBitfield).bitCount <= (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if (((param_1->partitionTransientLoadedBitfield).array[uVar2 >> 5] &
+          if (((clientData->partitionTransientLoadedBitfield).array[uVar2 >> 5] &
               0x80000000U >> ((byte)uVar2 & 0x1f)) == 0) goto LAB_141707b6f;
           bVar4 = true;
         }
-        if (param_1->anyPartitionTransientPopulationLoaded == false) {
+        if (clientData->anyPartitionTransientPopulationLoaded == false) {
 LAB_141707bd7:
           bVar5 = false;
         }
         else {
           uVar2 = pSVar3[uVar8].partitionIndex;
-          if ((param_1->partitionTransientPopulationLoadedBitfield).bitCount <= (uint)uVar2) {
+          if ((clientData->partitionTransientPopulationLoadedBitfield).bitCount <= (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if (((param_1->partitionTransientPopulationLoadedBitfield).array[uVar2 >> 5] &
+          if (((clientData->partitionTransientPopulationLoadedBitfield).array[uVar2 >> 5] &
               0x80000000U >> ((byte)uVar2 & 0x1f)) == 0) goto LAB_141707bd7;
           bVar5 = true;
         }
@@ -2385,35 +2403,35 @@ LAB_141707bd7:
           pSVar3[uVar8].anyAvailableMask = 0xff;
         }
         uVar8 = uVar8 + 1;
-      } while (uVar8 < param_1->sortedPartitionCount);
+      } while (uVar8 < clientData->sortedPartitionCount);
     }
-    param_1->anyPartitionTransientPopulationLoaded = false;
+    clientData->anyPartitionTransientPopulationLoaded = false;
     bitarray_base<bitarray_dynamic>::resetAllBits
               ((bitarray_base<bitarray_dynamic> *)
-               &param_1->partitionTransientPopulationLoadedBitfield);
+               &clientData->partitionTransientPopulationLoadedBitfield);
   }
   iVar9 = 0;
-  if (((param_1->anyPartitionTransientUnloaded != false) ||
-      (param_1->anyPartitionTransientPopulationUnloaded != false)) ||
-     (param_1->anyPartitionCollisionTransientMissing != false)) {
-    UpdateTransientUnloadedOrCollisionTileMissing(param_1,param_2);
+  if (((clientData->anyPartitionTransientUnloaded != false) ||
+      (clientData->anyPartitionTransientPopulationUnloaded != false)) ||
+     (clientData->anyPartitionCollisionTransientMissing != false)) {
+    UpdateTransientUnloadedOrCollisionTileMissing(clientData,callbacks);
   }
-  if (param_1->priorityCount < 5) {
-    uVar7 = (ulonglong)param_1->priorityCount;
-    if (param_1->priorityCount != 0) {
-      piVar6 = (param_1->settings).maxActivatedForPriority;
+  if (clientData->priorityCount < 5) {
+    uVar7 = (ulonglong)clientData->priorityCount;
+    if (clientData->priorityCount != 0) {
+      piVar6 = (clientData->settings).maxActivatedForPriority;
       do {
         pfVar1 = (float *)(piVar6 + -4);
         iVar9 = iVar9 + *piVar6;
         piVar6 = piVar6 + 1;
-        *(float *)(&stack0xffffffffffffff5c + -(longlong)param_1 + (longlong)piVar6) =
+        *(float *)(&stack0xffffffffffffff5c + -(longlong)clientData + (longlong)piVar6) =
              *pfVar1 * *pfVar1;
         uVar7 = uVar7 - 1;
       } while (uVar7 != 0);
     }
-    bVar4 = iVar9 <= (param_1->settings).maxActivatedTotal;
-    UpdateAddObjects(param_1,param_2,local_70,bVar4,local_50,&local_74,local_60,&local_78);
-    UpdateRemoveObjects(param_1,param_2,local_70,bVar4,local_50,local_74,local_60,local_78);
+    bVar4 = iVar9 <= (clientData->settings).maxActivatedTotal;
+    UpdateAddObjects(clientData,callbacks,local_70,bVar4,local_50,&local_74,local_60,&local_78);
+    UpdateRemoveObjects(clientData,callbacks,local_70,bVar4,local_50,local_74,local_60,local_78);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2430,8 +2448,8 @@ LAB_141707bd7:
 
 void __cdecl
 SpatialPartition_PopulationSort_RemoveAll
-          (SpatialPartition_PopulationSort_ClientData *param_1,
-          SpatialPartition_PopulationSort_Callbacks *param_2,bool param_3)
+          (SpatialPartition_PopulationSort_ClientData *clientData,
+          SpatialPartition_PopulationSort_Callbacks *callbacks,bool deactivateObjects)
 
 {
   bitarray_dynamic *pbVar1;
@@ -2447,14 +2465,14 @@ SpatialPartition_PopulationSort_RemoveAll
   uint local_38;
   
   uVar9 = 0;
-  if (param_1->sortedPartitionCount != 0) {
+  if (clientData->sortedPartitionCount != 0) {
     do {
-      uVar2 = param_1->sortedPartitions[uVar9].partitionIndex;
-      if (param_3) {
+      uVar2 = clientData->sortedPartitions[uVar9].partitionIndex;
+      if (deactivateObjects) {
         local_38 = 0xffffffff;
         local_48 = (undefined1  [16])0x0;
         SpatialPartition_Population_NodeIterator::Init
-                  ((SpatialPartition_Population_NodeIterator *)local_48,param_1->population,
+                  ((SpatialPartition_Population_NodeIterator *)local_48,clientData->population,
                    (uint)uVar2);
         bVar4 = SpatialPartition_Population_NodeIterator::Advance
                           ((SpatialPartition_Population_NodeIterator *)local_48);
@@ -2467,11 +2485,11 @@ SpatialPartition_PopulationSort_RemoveAll
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_iterator.h"
                                  ,99,ASSERT_TYPE_ASSERT,"(m_curNode != nullptr)","%s");
             }
-            bVar4 = (*param_2->isActive)(param_1,(SpatialPartition_Population_Node *)local_48._8_8_)
-            ;
+            bVar4 = (*callbacks->isActive)
+                              (clientData,(SpatialPartition_Population_Node *)local_48._8_8_);
             if (bVar4) {
-              (*param_2->deactivate)(param_1,(SpatialPartition_Population_Node *)uVar3);
-              bVar4 = (*param_2->isActive)(param_1,(SpatialPartition_Population_Node *)uVar3);
+              (*callbacks->deactivate)(clientData,(SpatialPartition_Population_Node *)uVar3);
+              bVar4 = (*callbacks->isActive)(clientData,(SpatialPartition_Population_Node *)uVar3);
               if (bVar4) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
@@ -2484,20 +2502,20 @@ SpatialPartition_PopulationSort_RemoveAll
           } while (bVar4);
         }
       }
-      if ((param_1->partitionCandidateBitfield).bitCount <= (uint)uVar2) {
+      if ((clientData->partitionCandidateBitfield).bitCount <= (uint)uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
       uVar9 = uVar9 + 1;
-      puVar8 = (param_1->partitionCandidateBitfield).array + (uVar2 >> 5);
+      puVar8 = (clientData->partitionCandidateBitfield).array + (uVar2 >> 5);
       *puVar8 = *puVar8 | 0x80000000U >> ((byte)uVar2 & 0x1f);
-    } while (uVar9 < param_1->sortedPartitionCount);
+    } while (uVar9 < clientData->sortedPartitionCount);
   }
-  pbVar1 = &param_1->sortedPartitionBitfield;
-  param_1->sortedPartitionCount = 0;
-  uVar9 = (param_1->sortedPartitionBitfield).wordCount;
+  pbVar1 = &clientData->sortedPartitionBitfield;
+  clientData->sortedPartitionCount = 0;
+  uVar9 = (clientData->sortedPartitionBitfield).wordCount;
   if (uVar9 != 0) {
     uVar6 = 0;
     if (3 < uVar9) {
@@ -2524,12 +2542,12 @@ SpatialPartition_PopulationSort_RemoveAll
     }
   }
   uVar7 = 0;
-  if (param_1->priorityCount != 0) {
+  if (clientData->priorityCount != 0) {
     do {
       uVar9 = (int)uVar7 + 1;
-      param_1->numActivatedForPriority[uVar7] = 0;
+      clientData->numActivatedForPriority[uVar7] = 0;
       uVar7 = (ulonglong)uVar9;
-    } while (uVar9 < param_1->priorityCount);
+    } while (uVar9 < clientData->priorityCount);
   }
   return;
 }
@@ -2541,8 +2559,8 @@ SpatialPartition_PopulationSort_RemoveAll
 
 void __cdecl
 SpatialPartition_PopulationSort_PostLoad
-          (SpatialPartition_PopulationSort_ClientData *param_1,
-          SpatialPartition_PopulationSort_Callbacks *param_2)
+          (SpatialPartition_PopulationSort_ClientData *clientData,
+          SpatialPartition_PopulationSort_Callbacks *callbacks)
 
 {
   uint *puVar1;
@@ -2550,28 +2568,28 @@ SpatialPartition_PopulationSort_PostLoad
   bool bVar3;
   bool bVar4;
   uint uVar5;
-  SpatialPartition_Population *pSVar6;
-  uint uVar7;
-  uint uVar8;
+  SpatialPartition_Population *population;
+  uint uVar6;
+  uint partitionIndex;
   undefined1 local_48 [16];
   uint local_38;
   
-  if (param_1 == (SpatialPartition_PopulationSort_ClientData *)0x0) {
+  if (clientData == (SpatialPartition_PopulationSort_ClientData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x3ea,ASSERT_TYPE_ASSERT,"(clientData)","%s");
   }
-  SpatialPartition_PopulationSort_RemoveAll(param_1,param_2,false);
-  pSVar6 = param_1->population;
-  uVar8 = 0;
-  if (pSVar6->partitionCount != 0) {
+  SpatialPartition_PopulationSort_RemoveAll(clientData,callbacks,false);
+  population = clientData->population;
+  partitionIndex = 0;
+  if (population->partitionCount != 0) {
     do {
       local_38 = 0xffffffff;
       local_48 = (undefined1  [16])0x0;
       bVar3 = false;
-      uVar7 = 0;
+      uVar6 = 0;
       SpatialPartition_Population_NodeIterator::Init
-                ((SpatialPartition_Population_NodeIterator *)local_48,pSVar6,uVar8);
+                ((SpatialPartition_Population_NodeIterator *)local_48,population,partitionIndex);
       bVar4 = SpatialPartition_Population_NodeIterator::Advance
                         ((SpatialPartition_Population_NodeIterator *)local_48);
       if (bVar4) {
@@ -2582,7 +2600,8 @@ SpatialPartition_PopulationSort_PostLoad
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_iterator.h"
                                ,99,ASSERT_TYPE_ASSERT,"(m_curNode != nullptr)","%s");
           }
-          bVar4 = (*param_2->isActive)(param_1,(SpatialPartition_Population_Node *)local_48._8_8_);
+          bVar4 = (*callbacks->isActive)
+                            (clientData,(SpatialPartition_Population_Node *)local_48._8_8_);
           if (bVar4) {
             bVar3 = true;
             if ((SpatialPartition_Population_Node *)local_48._8_8_ ==
@@ -2591,84 +2610,85 @@ SpatialPartition_PopulationSort_PostLoad
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_iterator.h"
                                  ,99,ASSERT_TYPE_ASSERT,"(m_curNode != nullptr)","%s");
             }
-            uVar5 = (*param_2->getPriority)
-                              (param_1,(SpatialPartition_Population_Node *)local_48._8_8_);
-            param_1->numActivatedForPriority[uVar5] = param_1->numActivatedForPriority[uVar5] + 1;
-            uVar7 = uVar7 & 0xff | 1 << (uVar5 & 0x1f);
+            uVar5 = (*callbacks->getPriority)
+                              (clientData,(SpatialPartition_Population_Node *)local_48._8_8_);
+            clientData->numActivatedForPriority[uVar5] =
+                 clientData->numActivatedForPriority[uVar5] + 1;
+            uVar6 = uVar6 & 0xff | 1 << (uVar5 & 0x1f);
           }
           bVar4 = SpatialPartition_Population_NodeIterator::Advance
                             ((SpatialPartition_Population_NodeIterator *)local_48);
         } while (bVar4);
         if (bVar3) {
-          if (param_1->sortedPartitionCapacity <= param_1->sortedPartitionCount) {
+          if (clientData->sortedPartitionCapacity <= clientData->sortedPartitionCount) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                                ,0x406,ASSERT_TYPE_ASSERT,
                                "(clientData->sortedPartitionCount < clientData->sortedPartitionCapacity)"
                                ,"%s");
           }
-          uVar5 = param_1->sortedPartitionCount;
-          pSVar2 = param_1->sortedPartitions;
-          param_1->sortedPartitionCount = uVar5 + 1;
-          pSVar2[uVar5].anyActiveMask = (uchar)uVar7;
+          uVar5 = clientData->sortedPartitionCount;
+          pSVar2 = clientData->sortedPartitions;
+          clientData->sortedPartitionCount = uVar5 + 1;
+          pSVar2[uVar5].anyActiveMask = (uchar)uVar6;
           pSVar2[uVar5].anyAvailableMask = 0xff;
           pSVar2[uVar5].distanceSq = 0.0;
-          if (0xffff < uVar8) {
+          if (0xffff < partitionIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          pSVar2[uVar5].partitionIndex = (ushort)uVar8;
-          if ((param_1->partitionCandidateBitfield).bitCount <= uVar8) {
+          pSVar2[uVar5].partitionIndex = (ushort)partitionIndex;
+          if ((clientData->partitionCandidateBitfield).bitCount <= partitionIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          uVar7 = uVar8 >> 5;
-          uVar5 = 0x80000000 >> ((byte)uVar8 & 0x1f);
-          if (((param_1->partitionCandidateBitfield).array[uVar7] & uVar5) == 0) {
+          uVar6 = partitionIndex >> 5;
+          uVar5 = 0x80000000 >> ((byte)partitionIndex & 0x1f);
+          if (((clientData->partitionCandidateBitfield).array[uVar6] & uVar5) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                                ,0x40f,ASSERT_TYPE_ASSERT,
                                "(clientData->partitionCandidateBitfield.testBit( partitionIndex ))",
                                "%s");
           }
-          if ((param_1->sortedPartitionBitfield).bitCount <= uVar8) {
+          if ((clientData->sortedPartitionBitfield).bitCount <= partitionIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if (((param_1->sortedPartitionBitfield).array[uVar7] & uVar5) != 0) {
+          if (((clientData->sortedPartitionBitfield).array[uVar6] & uVar5) != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                                ,0x410,ASSERT_TYPE_ASSERT,
                                "(!clientData->sortedPartitionBitfield.testBit( partitionIndex ))",
                                "%s");
           }
-          if ((param_1->partitionCandidateBitfield).bitCount <= uVar8) {
+          if ((clientData->partitionCandidateBitfield).bitCount <= partitionIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x122,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "%s < %s\n\t%u, %u");
           }
-          puVar1 = (param_1->partitionCandidateBitfield).array + uVar7;
+          puVar1 = (clientData->partitionCandidateBitfield).array + uVar6;
           *puVar1 = *puVar1 & ~uVar5;
-          if ((param_1->sortedPartitionBitfield).bitCount <= uVar8) {
+          if ((clientData->sortedPartitionBitfield).bitCount <= partitionIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "%s < %s\n\t%u, %u");
           }
-          puVar1 = (param_1->sortedPartitionBitfield).array + uVar7;
+          puVar1 = (clientData->sortedPartitionBitfield).array + uVar6;
           *puVar1 = *puVar1 | uVar5;
         }
       }
-      pSVar6 = param_1->population;
-      uVar8 = uVar8 + 1;
-    } while (uVar8 < pSVar6->partitionCount);
+      population = clientData->population;
+      partitionIndex = partitionIndex + 1;
+    } while (partitionIndex < population->partitionCount);
   }
   return;
 }
@@ -2680,9 +2700,9 @@ SpatialPartition_PopulationSort_PostLoad
 
 void __cdecl
 SpatialPartition_PopulationSort_PreTransientPopulationAdded
-          (SpatialPartition_PopulationSort_ClientData *param_1,
-          SpatialPartition_PopulationSort_Callbacks *param_2,
-          SpatialPartition_TransientPopulation *param_3)
+          (SpatialPartition_PopulationSort_ClientData *clientData,
+          SpatialPartition_PopulationSort_Callbacks *callbacks,
+          SpatialPartition_TransientPopulation *subpop)
 
 {
   uint *puVar1;
@@ -2691,21 +2711,21 @@ SpatialPartition_PopulationSort_PreTransientPopulationAdded
   ulonglong uVar4;
   uint uVar5;
   
-  if (param_1 == (SpatialPartition_PopulationSort_ClientData *)0x0) {
+  if (clientData == (SpatialPartition_PopulationSort_ClientData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x41b,ASSERT_TYPE_ASSERT,"(clientData)","%s");
   }
-  if (param_3 == (SpatialPartition_TransientPopulation *)0x0) {
+  if (subpop == (SpatialPartition_TransientPopulation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x41c,ASSERT_TYPE_ASSERT,"(subpop)","%s");
   }
   uVar4 = 0;
-  if (param_3->partitionCount != 0) {
+  if (subpop->partitionCount != 0) {
     do {
-      uVar3 = param_3->partitionIds[uVar4];
-      if (param_1->population->partitionCount <= uVar3) {
+      uVar3 = subpop->partitionIds[uVar4];
+      if (clientData->population->partitionCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                            ,0x420,ASSERT_TYPE_ASSERT,
@@ -2714,7 +2734,7 @@ SpatialPartition_PopulationSort_PreTransientPopulationAdded
                            "partitionIndex doesn\'t index clientData->population->partitionCount\n\t%i not in [0, %i)"
                           );
       }
-      if ((param_1->sortedPartitionBitfield).bitCount <= uVar3) {
+      if ((clientData->sortedPartitionBitfield).bitCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
@@ -2722,30 +2742,30 @@ SpatialPartition_PopulationSort_PreTransientPopulationAdded
       }
       uVar2 = uVar3 >> 5;
       uVar5 = 0x80000000 >> ((byte)uVar3 & 0x1f);
-      if (((param_1->sortedPartitionBitfield).array[uVar2] & uVar5) == 0) {
-        if ((param_1->partitionCandidateBitfield).bitCount <= uVar3) {
+      if (((clientData->sortedPartitionBitfield).array[uVar2] & uVar5) == 0) {
+        if ((clientData->partitionCandidateBitfield).bitCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        puVar1 = (param_1->partitionCandidateBitfield).array + uVar2;
+        puVar1 = (clientData->partitionCandidateBitfield).array + uVar2;
         *puVar1 = *puVar1 | uVar5;
       }
       else {
-        if ((param_1->partitionTransientPopulationLoadedBitfield).bitCount <= uVar3) {
+        if ((clientData->partitionTransientPopulationLoadedBitfield).bitCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        puVar1 = (param_1->partitionTransientPopulationLoadedBitfield).array + uVar2;
+        puVar1 = (clientData->partitionTransientPopulationLoadedBitfield).array + uVar2;
         *puVar1 = *puVar1 | uVar5;
-        param_1->anyPartitionTransientPopulationLoaded = true;
+        clientData->anyPartitionTransientPopulationLoaded = true;
       }
       uVar3 = (int)uVar4 + 1;
       uVar4 = (ulonglong)uVar3;
-    } while (uVar3 < param_3->partitionCount);
+    } while (uVar3 < subpop->partitionCount);
   }
   return;
 }
@@ -2757,9 +2777,9 @@ SpatialPartition_PopulationSort_PreTransientPopulationAdded
 
 void __cdecl
 SpatialPartition_PopulationSort_PostTransientPopulationRemoved
-          (SpatialPartition_PopulationSort_ClientData *param_1,
-          SpatialPartition_PopulationSort_Callbacks *param_2,
-          SpatialPartition_TransientPopulation *param_3,bool param_4)
+          (SpatialPartition_PopulationSort_ClientData *clientData,
+          SpatialPartition_PopulationSort_Callbacks *callbacks,
+          SpatialPartition_TransientPopulation *subpop,bool deactiveObjects)
 
 {
   uint *puVar1;
@@ -2773,22 +2793,22 @@ SpatialPartition_PopulationSort_PostTransientPopulationRemoved
   undefined1 local_58 [16];
   undefined8 local_48;
   
-  if (param_1 == (SpatialPartition_PopulationSort_ClientData *)0x0) {
+  if (clientData == (SpatialPartition_PopulationSort_ClientData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x433,ASSERT_TYPE_ASSERT,"(clientData)","%s");
   }
-  if (param_3 == (SpatialPartition_TransientPopulation *)0x0) {
+  if (subpop == (SpatialPartition_TransientPopulation *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x434,ASSERT_TYPE_ASSERT,"(subpop)","%s");
   }
   uVar7 = 0;
   local_res8 = 0;
-  if (param_3->partitionCount != 0) {
+  if (subpop->partitionCount != 0) {
     do {
-      uVar5 = param_3->partitionIds[uVar7];
-      if ((param_1->partitionCandidateBitfield).bitCount <= uVar5) {
+      uVar5 = subpop->partitionIds[uVar7];
+      if ((clientData->partitionCandidateBitfield).bitCount <= uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
@@ -2796,29 +2816,29 @@ SpatialPartition_PopulationSort_PostTransientPopulationRemoved
       }
       uVar2 = uVar5 >> 5;
       uVar6 = 0x80000000 >> ((byte)uVar5 & 0x1f);
-      if (((param_1->partitionCandidateBitfield).array[uVar2] & uVar6) == 0) {
-        if ((param_1->sortedPartitionBitfield).bitCount <= uVar5) {
+      if (((clientData->partitionCandidateBitfield).array[uVar2] & uVar6) == 0) {
+        if ((clientData->sortedPartitionBitfield).bitCount <= uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if (((param_1->sortedPartitionBitfield).array[uVar2] & uVar6) != 0) {
-          if ((param_1->partitionTransientPopulationUnloadedBitfield).bitCount <= uVar5) {
+        if (((clientData->sortedPartitionBitfield).array[uVar2] & uVar6) != 0) {
+          if ((clientData->partitionTransientPopulationUnloadedBitfield).bitCount <= uVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "%s < %s\n\t%u, %u");
           }
-          puVar1 = (param_1->partitionTransientPopulationUnloadedBitfield).array + uVar2;
+          puVar1 = (clientData->partitionTransientPopulationUnloadedBitfield).array + uVar2;
           *puVar1 = *puVar1 | uVar6;
-          param_1->anyPartitionTransientPopulationUnloaded = true;
-          if (param_4) {
+          clientData->anyPartitionTransientPopulationUnloaded = true;
+          if (deactiveObjects) {
             local_48._0_4_ = 0xffffffff;
             local_48._4_4_ = 0xffffffff;
             local_58 = (undefined1  [16])0x0;
             SpatialPartition_TransientPopulation_NodeIterator::Init
-                      ((SpatialPartition_TransientPopulation_NodeIterator *)local_58,param_3,
+                      ((SpatialPartition_TransientPopulation_NodeIterator *)local_58,subpop,
                        (uint)uVar7);
             bVar4 = SpatialPartition_TransientPopulation_NodeIterator::Advance
                               ((SpatialPartition_TransientPopulation_NodeIterator *)local_58);
@@ -2831,11 +2851,11 @@ SpatialPartition_PopulationSort_PostTransientPopulationRemoved
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_iterator.h"
                                      ,0x7c,ASSERT_TYPE_ASSERT,"(m_curNode != nullptr)","%s");
                 }
-                bVar4 = (*param_2->isActive)
-                                  (param_1,(SpatialPartition_Population_Node *)local_58._8_8_);
+                bVar4 = (*callbacks->isActive)
+                                  (clientData,(SpatialPartition_Population_Node *)local_58._8_8_);
                 if (bVar4) {
-                  uVar5 = (*param_2->getPriority)(param_1,(SpatialPartition_Population_Node *)uVar3)
-                  ;
+                  uVar5 = (*callbacks->getPriority)
+                                    (clientData,(SpatialPartition_Population_Node *)uVar3);
                   if (3 < uVar5) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
@@ -2843,16 +2863,17 @@ SpatialPartition_PopulationSort_PostTransientPopulationRemoved
                                        "(nodePrio < SPATIAL_PARTITION_POPULATION_MAX_PRIORITY)","%s"
                                       );
                   }
-                  (*param_2->deactivate)(param_1,(SpatialPartition_Population_Node *)uVar3);
-                  bVar4 = (*param_2->isActive)(param_1,(SpatialPartition_Population_Node *)uVar3);
+                  (*callbacks->deactivate)(clientData,(SpatialPartition_Population_Node *)uVar3);
+                  bVar4 = (*callbacks->isActive)
+                                    (clientData,(SpatialPartition_Population_Node *)uVar3);
                   if (bVar4) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                                        ,0x452,ASSERT_TYPE_ASSERT,
                                        "(!callbacks.isActive( clientData, node ))","%s");
                   }
-                  param_1->numActivatedForPriority[uVar5] =
-                       param_1->numActivatedForPriority[uVar5] + -1;
+                  clientData->numActivatedForPriority[uVar5] =
+                       clientData->numActivatedForPriority[uVar5] + -1;
                 }
                 bVar4 = SpatialPartition_TransientPopulation_NodeIterator::Advance
                                   ((SpatialPartition_TransientPopulation_NodeIterator *)local_58);
@@ -2864,7 +2885,7 @@ SpatialPartition_PopulationSort_PostTransientPopulationRemoved
       }
       local_res8 = (int)uVar7 + 1;
       uVar7 = (ulonglong)local_res8;
-    } while (local_res8 < param_3->partitionCount);
+    } while (local_res8 < subpop->partitionCount);
   }
   return;
 }
@@ -2880,8 +2901,8 @@ SpatialPartition_PopulationSort_PostTransientPopulationRemoved
 
 void __cdecl
 SpatialPartition_PopulationSort_DebugDrawWorld
-          (SpatialPartition_PopulationSort_ClientData *param_1,
-          SpatialPartition_PopulationSort_Callbacks *param_2,vec3_t *param_3)
+          (SpatialPartition_PopulationSort_ClientData *clientData,
+          SpatialPartition_PopulationSort_Callbacks *callbacks,vec3_t *lastViewPos)
 
 {
   ushort uVar1;
@@ -2919,8 +2940,8 @@ SpatialPartition_PopulationSort_DebugDrawWorld
   undefined1 local_48 [16];
   
   local_c0 = __security_cookie ^ (ulonglong)auStackY_138;
-  pSVar16 = param_1->population;
-  uVar2 = param_1->priorityCount;
+  pSVar16 = clientData->population;
+  uVar2 = clientData->priorityCount;
   uVar10 = 0;
   auVar20 = ZEXT1264(ZEXT812(0));
   pEVar3 = pSVar16->tree->extents;
@@ -2929,7 +2950,7 @@ SpatialPartition_PopulationSort_DebugDrawWorld
     uVar10 = (uVar2 - 4 >> 2) + 1;
     uVar12 = (ulonglong)uVar10;
     uVar10 = uVar10 * 4;
-    pfVar11 = (param_1->settings).maxDistanceForPriority + 1;
+    pfVar11 = (clientData->settings).maxDistanceForPriority + 1;
     do {
       auVar7 = vmaxss_avx(ZEXT416((uint)pfVar11[-1]),auVar18._0_16_);
       auVar7 = vmaxss_avx(ZEXT416((uint)*pfVar11),auVar7);
@@ -2941,7 +2962,7 @@ SpatialPartition_PopulationSort_DebugDrawWorld
     } while (uVar12 != 0);
   }
   if (uVar10 < uVar2) {
-    pfVar11 = (param_1->settings).maxDistanceForPriority + uVar10;
+    pfVar11 = (clientData->settings).maxDistanceForPriority + uVar10;
     uVar12 = (ulonglong)(uVar2 - uVar10);
     do {
       fVar21 = *pfVar11;
@@ -2960,24 +2981,24 @@ SpatialPartition_PopulationSort_DebugDrawWorld
       if (pSVar16->buckets[uVar12].spatialNodeNext != 0xffffffff) {
         uVar13 = 0;
         iVar15 = -1;
-        if (param_1->sortedPartitionCount != 0) {
+        if (clientData->sortedPartitionCount != 0) {
           do {
             iVar15 = (int)uVar13;
-            if ((uint)uVar12 == (uint)param_1->sortedPartitions[uVar13].partitionIndex) break;
+            if ((uint)uVar12 == (uint)clientData->sortedPartitions[uVar13].partitionIndex) break;
             uVar10 = (int)uVar13 + 1;
             uVar13 = (ulonglong)uVar10;
             iVar15 = -1;
-          } while (uVar10 < param_1->sortedPartitionCount);
+          } while (uVar10 < clientData->sortedPartitionCount);
         }
         auVar19 = auVar20._0_16_;
-        auVar7 = vmaxss_avx(ZEXT416((uint)(param_3->v[0] - pEVar3[uVar12].maxs.v[0])),auVar19);
-        auVar8 = vmaxss_avx(ZEXT416((uint)(pEVar3[uVar12].mins.v[0] - param_3->v[0])),auVar19);
+        auVar7 = vmaxss_avx(ZEXT416((uint)(lastViewPos->v[0] - pEVar3[uVar12].maxs.v[0])),auVar19);
+        auVar8 = vmaxss_avx(ZEXT416((uint)(pEVar3[uVar12].mins.v[0] - lastViewPos->v[0])),auVar19);
         fVar17 = auVar7._0_4_ + auVar8._0_4_;
-        auVar7 = vmaxss_avx(ZEXT416((uint)(param_3->v[1] - pEVar3[uVar12].maxs.v[1])),auVar19);
-        auVar8 = vmaxss_avx(ZEXT416((uint)(pEVar3[uVar12].mins.v[1] - param_3->v[1])),auVar19);
+        auVar7 = vmaxss_avx(ZEXT416((uint)(lastViewPos->v[1] - pEVar3[uVar12].maxs.v[1])),auVar19);
+        auVar8 = vmaxss_avx(ZEXT416((uint)(pEVar3[uVar12].mins.v[1] - lastViewPos->v[1])),auVar19);
         fVar5 = auVar7._0_4_ + auVar8._0_4_;
-        auVar7 = vmaxss_avx(ZEXT416((uint)(param_3->v[2] - pEVar3[uVar12].maxs.v[2])),auVar19);
-        auVar8 = vmaxss_avx(ZEXT416((uint)(pEVar3[uVar12].mins.v[2] - param_3->v[2])),auVar19);
+        auVar7 = vmaxss_avx(ZEXT416((uint)(lastViewPos->v[2] - pEVar3[uVar12].maxs.v[2])),auVar19);
+        auVar8 = vmaxss_avx(ZEXT416((uint)(pEVar3[uVar12].mins.v[2] - lastViewPos->v[2])),auVar19);
         fVar6 = auVar7._0_4_ + auVar8._0_4_;
         fVar17 = SQRT(fVar5 * fVar5 + fVar17 * fVar17 + fVar6 * fVar6);
         if (fVar17 < fVar21) {
@@ -2991,7 +3012,7 @@ SpatialPartition_PopulationSort_DebugDrawWorld
           if (iVar15 == -1) goto LAB_14170556b;
 LAB_141705450:
           pvVar14 = &colorPartitionInactive;
-          if (param_1->sortedPartitions[iVar15].anyActiveMask != '\0') {
+          if (clientData->sortedPartitions[iVar15].anyActiveMask != '\0') {
             pvVar14 = (vec4_t *)"fff?fff?";
           }
           local_e8 = *pvVar14;
@@ -3015,17 +3036,17 @@ LAB_141705450:
         CG_DebugBox(&local_d0,(Bounds *)&local_100._s_1,local_d0.v[0],&local_e8,0,0);
       }
 LAB_14170556b:
-      pSVar16 = param_1->population;
+      pSVar16 = clientData->population;
       uVar10 = (uint)uVar12 + 1;
       uVar12 = (ulonglong)uVar10;
     } while (uVar10 < pSVar16->partitionCount);
   }
   uVar10 = 0;
-  if (param_1->sortedPartitionCount != 0) {
+  if (clientData->sortedPartitionCount != 0) {
     do {
-      if (param_1->sortedPartitions[uVar10].anyActiveMask != '\0') {
-        uVar1 = param_1->sortedPartitions[uVar10].partitionIndex;
-        pEVar3 = param_1->population->tree->extents;
+      if (clientData->sortedPartitions[uVar10].anyActiveMask != '\0') {
+        uVar1 = clientData->sortedPartitions[uVar10].partitionIndex;
+        pEVar3 = clientData->population->tree->extents;
         local_100.v[0] = (pEVar3[uVar1].maxs.v[0] + pEVar3[uVar1].mins.v[0]) * fVar22;
         local_100.v[1] = (pEVar3[uVar1].maxs.v[1] + pEVar3[uVar1].mins.v[1]) * fVar22;
         local_100.v[2] = (pEVar3[uVar1].maxs.v[2] + pEVar3[uVar1].mins.v[2]) * fVar22;
@@ -3041,8 +3062,8 @@ LAB_14170556b:
         local_e8 = (vec4_t)0x0;
         local_ec = auVar7._0_4_;
         SpatialPartition_Population_NodeIterator::Init
-                  ((SpatialPartition_Population_NodeIterator *)&local_e8._s_1,param_1->population,
-                   (uint)uVar1);
+                  ((SpatialPartition_Population_NodeIterator *)&local_e8._s_1,clientData->population
+                   ,(uint)uVar1);
         bVar9 = SpatialPartition_Population_NodeIterator::Advance
                           ((SpatialPartition_Population_NodeIterator *)&local_e8._s_1);
         if (bVar9) {
@@ -3053,16 +3074,16 @@ LAB_14170556b:
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_iterator.h"
                                  ,99,ASSERT_TYPE_ASSERT,"(m_curNode != nullptr)","%s");
             }
-            bVar9 = (*param_2->isActive)(param_1,(SpatialPartition_Population_Node *)local_e8._8_8_)
-            ;
+            bVar9 = (*callbacks->isActive)
+                              (clientData,(SpatialPartition_Population_Node *)local_e8._8_8_);
             if ((SpatialPartition_Population_Node *)local_e8._8_8_ ==
                 (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_iterator.h"
                                  ,99,ASSERT_TYPE_ASSERT,"(m_curNode != nullptr)","%s");
             }
-            (*param_2->getPosition)
-                      (param_1,(SpatialPartition_Population_Node *)local_e8._8_8_,&local_d0);
+            (*callbacks->getPosition)
+                      (clientData,(SpatialPartition_Population_Node *)local_e8._8_8_,&local_d0);
             pvVar14 = &colorObjectInactive;
             if (bVar9) {
               pvVar14 = &colorObjectActive;
@@ -3074,7 +3095,7 @@ LAB_14170556b:
         }
       }
       uVar10 = uVar10 + 1;
-    } while (uVar10 < param_1->sortedPartitionCount);
+    } while (uVar10 < clientData->sortedPartitionCount);
   }
   return;
 }
@@ -3107,9 +3128,9 @@ LAB_14170556b:
 
 void __cdecl
 SpatialPartition_PopulationSort_DebugDrawOverlay
-          (SpatialPartition_PopulationSort_ClientData *param_1,
-          SpatialPartition_PopulationSort_Callbacks *param_2,vec3_t *param_3,float param_4,
-          SpatialPartition_Population_Node *param_5)
+          (SpatialPartition_PopulationSort_ClientData *clientData,
+          SpatialPartition_PopulationSort_Callbacks *callbacks,vec3_t *lastViewPos,
+          float overlayWorldSize,SpatialPartition_Population_Node *extraList)
 
 {
   vec3_t *pvVar1;
@@ -3126,26 +3147,26 @@ SpatialPartition_PopulationSort_DebugDrawOverlay
   SpatialPartition_Population_Node *pSVar12;
   SpatialPartition_Population *pSVar13;
   ulonglong uVar14;
-  ScreenPlacement *pSVar15;
+  ScreenPlacement *scrPlace;
+  uint uVar15;
   uint uVar16;
-  uint uVar17;
-  int iVar18;
-  ulonglong uVar19;
-  vec4_t *pvVar20;
-  undefined4 uVar21;
+  int iVar17;
+  ulonglong uVar18;
+  vec4_t *pvVar19;
+  undefined4 uVar20;
   undefined1 extraout_var [60];
-  undefined1 auVar22 [64];
+  undefined1 auVar21 [64];
   undefined1 in_register_000012c4 [60];
-  undefined1 auVar23 [64];
+  undefined1 auVar22 [64];
+  float fVar23;
   float fVar24;
-  float fVar25;
+  undefined1 auVar25 [64];
   undefined1 auVar26 [64];
   undefined1 auVar27 [64];
   undefined1 auVar28 [64];
-  undefined1 auVar29 [64];
-  float fVar30;
+  float fVar29;
   undefined1 auStackY_208 [32];
-  char *pcVar31;
+  char *fmt;
   vec2_t local_198;
   undefined1 local_190 [8];
   undefined8 uStack_188;
@@ -3168,22 +3189,22 @@ SpatialPartition_PopulationSort_DebugDrawOverlay
   ulonglong local_d8;
   undefined1 extraout_var_00 [60];
   
-  auVar29._4_60_ = in_register_000012c4;
-  auVar29._0_4_ = param_4;
-  if (param_1 != (SpatialPartition_PopulationSort_ClientData *)0x0) {
+  auVar28._4_60_ = in_register_000012c4;
+  auVar28._0_4_ = overlayWorldSize;
+  if (clientData != (SpatialPartition_PopulationSort_ClientData *)0x0) {
     local_d8 = __security_cookie ^ (ulonglong)auStackY_208;
-    auVar29 = ZEXT1664(auVar29._0_16_);
-    if (2 < param_1->population->partitionCount) {
-      auVar28 = ZEXT1264(ZEXT812(0));
-      bVar11 = param_4 == 0.0;
+    auVar28 = ZEXT1664(auVar28._0_16_);
+    if (2 < clientData->population->partitionCount) {
+      auVar27 = ZEXT1264(ZEXT812(0));
+      bVar11 = overlayWorldSize == 0.0;
       CL_DebugMapOverlay::CL_DebugMapOverlay(&local_138);
       CL_DebugMapOverlay::GetDefaultScreenBounds
-                (&local_138,param_1->localClientNum,bVar11,&local_e0,&local_e8);
-      pEVar3 = param_1->population->tree->extents;
+                (&local_138,clientData->localClientNum,bVar11,&local_e0,&local_e8);
+      pEVar3 = clientData->population->tree->extents;
       auVar2 = *(undefined1 (*) [16])pEVar3;
       _local_158 = *(undefined8 *)((longlong)&pEVar3->maxs + 4);
       auVar6 = vshufps_avx(auVar2,auVar2,0xff);
-      fVar30 = 0.5;
+      fVar29 = 0.5;
       local_190._0_4_ = (auVar6._0_4_ + auVar2._0_4_) * 0.5;
       auVar7 = vshufps_avx(auVar2,auVar2,0x55);
       local_190._4_4_ = ((float)_local_158 + auVar7._0_4_) * 0.5;
@@ -3204,9 +3225,9 @@ SpatialPartition_PopulationSort_DebugDrawOverlay
       uStack_188._0_4_ = local_100.v[2];
       if (!bVar11) {
         auVar6 = vmaxss_avx(auVar6,auVar2);
-        auVar6 = vminss_avx(auVar29._0_16_,auVar6);
-        local_100._0_8_ = *(undefined8 *)param_3;
-        local_100.v[2] = param_3->v[2];
+        auVar6 = vminss_avx(auVar28._0_16_,auVar6);
+        local_100._0_8_ = *(undefined8 *)lastViewPos;
+        local_100.v[2] = lastViewPos->v[2];
         fStack_ec = auVar6._0_4_;
         auVar6 = vunpcklps_avx(auVar6,auVar6);
         uStack_f4 = auVar6._0_4_;
@@ -3215,89 +3236,89 @@ SpatialPartition_PopulationSort_DebugDrawOverlay
       }
       uStack_188._4_4_ = auVar2._0_4_;
       if (activeScreenPlacementMode == SCRMODE_FULL) {
-        pSVar15 = &scrPlaceFull;
+        scrPlace = &scrPlaceFull;
       }
       else {
         if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
           if (activeScreenPlacementMode == SCRMODE_INVALID) {
-            pcVar31 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
-            iVar18 = 0x7f;
+            fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+            iVar17 = 0x7f;
           }
           else {
-            pcVar31 = "Unsupported activeScreenPlacementMode";
-            iVar18 = 0x82;
+            fmt = "Unsupported activeScreenPlacementMode";
+            iVar17 = 0x82;
           }
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",
-                             iVar18,ASSERT_TYPE_ASSERT,"",pcVar31);
+                             iVar17,ASSERT_TYPE_ASSERT,"",fmt);
         }
-        pSVar15 = scrPlaceViewDisplay;
+        scrPlace = scrPlaceViewDisplay;
       }
-      CL_DebugMapOverlay::Init(&local_138,pSVar15,&local_e0,&local_e8,(Bounds *)&local_100._s_1);
-      uVar19 = 0;
-      if ((!bVar11) || (param_1->localClientNum == LOCAL_CLIENT_0)) {
+      CL_DebugMapOverlay::Init(&local_138,scrPlace,&local_e0,&local_e8,(Bounds *)&local_100._s_1);
+      uVar18 = 0;
+      if ((!bVar11) || (clientData->localClientNum == LOCAL_CLIENT_0)) {
         _local_190 = ___xmm_3f8000003f8000003f8000003f800000;
         local_150 = local_138.m_screenBoundsMax;
         local_198 = local_138.m_screenBoundsMin;
         CL_DebugMapOverlay::DrawRect2D
                   (&local_138,&local_198,&local_150,(vec4_t *)local_190,Unclipped);
-        pSVar13 = param_1->population;
-        uVar14 = uVar19;
+        pSVar13 = clientData->population;
+        uVar14 = uVar18;
         if (pSVar13->partitionCount != 0) {
           do {
             if (pSVar13->buckets[uVar14].spatialNodeNext != 0xffffffff) {
               _local_190 = (vec4_t)__xmm_3f3333333f3333333f3333333f333333._0_16_;
               CL_DebugMapOverlay::DrawExtBox
                         (&local_138,pSVar13->tree->extents + uVar14,0,(vec4_t *)local_190,Clipped);
-              pSVar13 = param_1->population;
+              pSVar13 = clientData->population;
             }
-            uVar16 = (int)uVar14 + 1;
-            uVar14 = (ulonglong)uVar16;
-          } while (uVar16 < pSVar13->partitionCount);
+            uVar15 = (int)uVar14 + 1;
+            uVar14 = (ulonglong)uVar15;
+          } while (uVar15 < pSVar13->partitionCount);
         }
       }
-      uVar16 = 0;
-      uVar14 = uVar19;
-      if (param_1->sortedPartitionCount != 0) {
+      uVar15 = 0;
+      uVar14 = uVar18;
+      if (clientData->sortedPartitionCount != 0) {
         do {
-          pvVar20 = &colorNearby;
-          if (param_1->sortedPartitions[uVar14].anyActiveMask != '\0') {
-            pvVar20 = &colorActive;
+          pvVar19 = &colorNearby;
+          if (clientData->sortedPartitions[uVar14].anyActiveMask != '\0') {
+            pvVar19 = &colorActive;
           }
           CL_DebugMapOverlay::DrawExtBox
                     (&local_138,
-                     param_1->population->tree->extents +
-                     param_1->sortedPartitions[uVar14].partitionIndex,-1,pvVar20,Clipped);
-          uVar17 = (int)uVar14 + 1;
-          uVar16 = param_1->sortedPartitionCount;
-          uVar14 = (ulonglong)uVar17;
-        } while (uVar17 < uVar16);
+                     clientData->population->tree->extents +
+                     clientData->sortedPartitions[uVar14].partitionIndex,-1,pvVar19,Clipped);
+          uVar16 = (int)uVar14 + 1;
+          uVar15 = clientData->sortedPartitionCount;
+          uVar14 = (ulonglong)uVar16;
+        } while (uVar16 < uVar15);
       }
       local_198.v = local_198.v & 0xffffffff00000000;
-      fVar25 = 0.05;
-      auVar26 = ZEXT464(0x3f800000);
-      auVar27 = ZEXT464(0x3e800000);
-      auVar29 = ZEXT464(0x40800000);
-      uVar17 = 0;
-      if (uVar16 != 0) {
+      fVar24 = 0.05;
+      auVar25 = ZEXT464(0x3f800000);
+      auVar26 = ZEXT464(0x3e800000);
+      auVar28 = ZEXT464(0x40800000);
+      uVar16 = 0;
+      if (uVar15 != 0) {
         do {
-          uVar21 = (undefined4)uVar19;
-          pSVar4 = param_1->sortedPartitions;
-          pvVar1 = &param_1->population->tree->extents[pSVar4[uVar19].partitionIndex].mins;
+          uVar20 = (undefined4)uVar18;
+          pSVar4 = clientData->sortedPartitions;
+          pvVar1 = &clientData->population->tree->extents[pSVar4[uVar18].partitionIndex].mins;
           CL_DebugMapOverlay::TransformBox(&local_138,pvVar1,pvVar1 + 1,&local_140,&local_148);
-          auVar23._0_4_ =
-               I_fclamp((local_148.v[0] - local_140.v[0]) * fVar25,auVar28._0_4_,auVar26._0_4_);
-          auVar23._4_60_ = extraout_var;
-          auVar2 = vcmpss_avx(auVar23._0_16_,auVar27._0_16_,1);
-          auVar2 = vblendvps_avx(auVar23._0_16_,auVar28._0_16_,auVar2);
-          fVar24 = auVar2._0_4_ * auVar29._0_4_;
-          auVar23 = ZEXT464((uint)fVar24);
-          if ((pSVar4[uVar19].anyActiveMask != '\0') && (auVar28._0_4_ < fVar24)) {
+          auVar22._0_4_ =
+               I_fclamp((local_148.v[0] - local_140.v[0]) * fVar24,auVar27._0_4_,auVar25._0_4_);
+          auVar22._4_60_ = extraout_var;
+          auVar2 = vcmpss_avx(auVar22._0_16_,auVar26._0_16_,1);
+          auVar2 = vblendvps_avx(auVar22._0_16_,auVar27._0_16_,auVar2);
+          fVar23 = auVar2._0_4_ * auVar28._0_4_;
+          auVar22 = ZEXT464((uint)fVar23);
+          if ((pSVar4[uVar18].anyActiveMask != '\0') && (auVar27._0_4_ < fVar23)) {
             local_168 = (undefined1  [16])0x0;
             local_158 = 0xffffffff;
             SpatialPartition_Population_NodeIterator::Init
-                      ((SpatialPartition_Population_NodeIterator *)local_168,param_1->population,
-                       (uint)pSVar4[uVar19].partitionIndex);
+                      ((SpatialPartition_Population_NodeIterator *)local_168,clientData->population,
+                       (uint)pSVar4[uVar18].partitionIndex);
             bVar11 = SpatialPartition_Population_NodeIterator::Advance
                                ((SpatialPartition_Population_NodeIterator *)local_168);
             if (bVar11) {
@@ -3309,87 +3330,88 @@ SpatialPartition_PopulationSort_DebugDrawOverlay
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_iterator.h"
                                      ,99,ASSERT_TYPE_ASSERT,"(m_curNode != nullptr)","%s");
                 }
-                bVar11 = (*param_2->isActive)
-                                   (param_1,(SpatialPartition_Population_Node *)local_168._8_8_);
-                uVar16 = (*param_2->getPriority)(param_1,(SpatialPartition_Population_Node *)uVar10)
-                ;
-                (*param_2->getPosition)
-                          (param_1,(SpatialPartition_Population_Node *)uVar10,(vec3_t *)local_190);
+                bVar11 = (*callbacks->isActive)
+                                   (clientData,(SpatialPartition_Population_Node *)local_168._8_8_);
+                uVar15 = (*callbacks->getPriority)
+                                   (clientData,(SpatialPartition_Population_Node *)uVar10);
+                (*callbacks->getPosition)
+                          (clientData,(SpatialPartition_Population_Node *)uVar10,(vec3_t *)local_190
+                          );
                 if (bVar11) {
-                  pvVar20 = &colorActive;
-                  if (uVar16 != 0) {
-                    pvVar20 = &colorPriority;
+                  pvVar19 = &colorActive;
+                  if (uVar15 != 0) {
+                    pvVar19 = &colorPriority;
                   }
                 }
                 else {
-                  pvVar20 = &colorNearby;
+                  pvVar19 = &colorNearby;
                 }
-                local_178.v[0] = (float)auVar28._0_4_;
+                local_178.v[0] = (float)auVar27._0_4_;
                 local_178.v[1] = local_178.v[0];
                 local_178.v[2] = local_178.v[0];
                 CL_DebugMapOverlay::DrawImage
-                          (&local_138,(vec3_t *)local_190,&local_178,auVar23._0_4_,pvVar20,Clipped,
+                          (&local_138,(vec3_t *)local_190,&local_178,auVar22._0_4_,pvVar19,Clipped,
                            cgMedia.objectiveMaterials[0]);
                 bVar11 = SpatialPartition_Population_NodeIterator::Advance
                                    ((SpatialPartition_Population_NodeIterator *)local_168);
               } while (bVar11);
-              uVar21 = local_198.v[0];
+              uVar20 = local_198.v[0];
             }
           }
-          uVar16 = uVar21 + 1;
-          uVar19 = (ulonglong)uVar16;
-          local_198.v[0] = (float)uVar16;
-          uVar17 = param_1->sortedPartitionCount;
-        } while (uVar16 < uVar17);
+          uVar15 = uVar20 + 1;
+          uVar18 = (ulonglong)uVar15;
+          local_198.v[0] = (float)uVar15;
+          uVar16 = clientData->sortedPartitionCount;
+        } while (uVar15 < uVar16);
       }
-      uVar19 = 0;
-      if ((param_5 != (SpatialPartition_Population_Node *)0x0) &&
-         (uVar16 = param_5->spatialNodeNext, uVar16 != 0xffffffff)) {
+      uVar18 = 0;
+      if ((extraList != (SpatialPartition_Population_Node *)0x0) &&
+         (uVar15 = extraList->spatialNodeNext, uVar15 != 0xffffffff)) {
         do {
-          pSVar12 = (*param_1->population->getNodeFromIndex)(param_1->population,uVar16);
+          pSVar12 = (*clientData->population->getNodeFromIndex)(clientData->population,uVar15);
           if (pSVar12 == (SpatialPartition_Population_Node *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                                ,0x526,ASSERT_TYPE_ASSERT,"(node)","%s");
           }
-          bVar11 = (*param_2->isActive)(param_1,pSVar12);
-          (*param_2->getPosition)(param_1,pSVar12,(vec3_t *)local_190);
-          pvVar20 = &colorNoSpatialDeactivated;
+          bVar11 = (*callbacks->isActive)(clientData,pSVar12);
+          (*callbacks->getPosition)(clientData,pSVar12,(vec3_t *)local_190);
+          pvVar19 = &colorNoSpatialDeactivated;
           if (bVar11) {
-            pvVar20 = &colorAlways;
+            pvVar19 = &colorAlways;
           }
-          local_178.v[0] = (float)auVar28._0_4_;
+          local_178.v[0] = (float)auVar27._0_4_;
           local_178.v[1] = local_178.v[0];
           local_178.v[2] = local_178.v[0];
           CL_DebugMapOverlay::DrawImage
-                    (&local_138,(vec3_t *)local_190,&local_178,auVar29._0_4_,pvVar20,Clipped,
+                    (&local_138,(vec3_t *)local_190,&local_178,auVar28._0_4_,pvVar19,Clipped,
                      cgMedia.objectiveMaterials[0]);
-          uVar16 = pSVar12->spatialNodeNext;
-        } while (uVar16 != 0xffffffff);
-        uVar17 = param_1->sortedPartitionCount;
+          uVar15 = pSVar12->spatialNodeNext;
+        } while (uVar15 != 0xffffffff);
+        uVar16 = clientData->sortedPartitionCount;
       }
       local_198.v = local_198.v & 0xffffffff00000000;
-      if (uVar17 != 0) {
-        fVar24 = 0.2;
+      if (uVar16 != 0) {
+        fVar23 = 0.2;
         do {
-          uVar21 = (undefined4)uVar19;
-          pSVar4 = param_1->sortedPartitions;
-          pvVar1 = &param_1->population->tree->extents[pSVar4[uVar19].partitionIndex].mins;
+          uVar20 = (undefined4)uVar18;
+          pSVar4 = clientData->sortedPartitions;
+          pvVar1 = &clientData->population->tree->extents[pSVar4[uVar18].partitionIndex].mins;
           CL_DebugMapOverlay::TransformBox(&local_138,pvVar1,pvVar1 + 1,&local_148,&local_140);
-          auVar22._0_4_ =
-               I_fclamp((local_140.v[0] - local_148.v[0]) * fVar25,auVar28._0_4_,auVar26._0_4_);
-          auVar22._4_60_ = extraout_var_00;
-          auVar2 = vcmpss_avx(auVar22._0_16_,auVar27._0_16_,1);
-          auVar2 = vblendvps_avx(auVar22._0_16_,auVar28._0_16_,auVar2);
-          fVar5 = auVar2._0_4_ * fVar24;
-          auVar29 = ZEXT464((uint)fVar5);
-          if (fVar5 != auVar28._0_4_) {
-            iVar18 = 0;
+          auVar21._0_4_ =
+               I_fclamp((local_140.v[0] - local_148.v[0]) * fVar24,auVar27._0_4_,auVar25._0_4_);
+          auVar21._4_60_ = extraout_var_00;
+          auVar2 = vcmpss_avx(auVar21._0_16_,auVar26._0_16_,1);
+          auVar2 = vblendvps_avx(auVar21._0_16_,auVar27._0_16_,auVar2);
+          fVar5 = auVar2._0_4_ * fVar23;
+          auVar28 = ZEXT464((uint)fVar5);
+          if (fVar5 != auVar27._0_4_) {
+            iVar17 = 0;
             local_168 = (undefined1  [16])0x0;
             local_158 = 0xffffffff;
             SpatialPartition_Population_NodeIterator::Init
-                      ((SpatialPartition_Population_NodeIterator *)local_168,param_1->population,
-                       (uint)pSVar4[uVar19].partitionIndex);
+                      ((SpatialPartition_Population_NodeIterator *)local_168,clientData->population,
+                       (uint)pSVar4[uVar18].partitionIndex);
             bVar11 = SpatialPartition_Population_NodeIterator::Advance
                                ((SpatialPartition_Population_NodeIterator *)local_168);
             if (bVar11) {
@@ -3400,55 +3422,55 @@ SpatialPartition_PopulationSort_DebugDrawOverlay
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_population_iterator.h"
                                      ,99,ASSERT_TYPE_ASSERT,"(m_curNode != nullptr)","%s");
                 }
-                bVar11 = (*param_2->isActive)
-                                   (param_1,(SpatialPartition_Population_Node *)local_168._8_8_);
-                iVar18 = iVar18 + (uint)bVar11;
+                bVar11 = (*callbacks->isActive)
+                                   (clientData,(SpatialPartition_Population_Node *)local_168._8_8_);
+                iVar17 = iVar17 + (uint)bVar11;
                 bVar11 = SpatialPartition_Population_NodeIterator::Advance
                                    ((SpatialPartition_Population_NodeIterator *)local_168);
               } while (bVar11);
-              uVar21 = local_198.v[0];
+              uVar20 = local_198.v[0];
             }
             vVar9 = _local_190;
-            local_190._4_4_ = (*(float *)((longlong)pvVar1 + 0x10) + pvVar1->v[1]) * fVar30;
-            local_190._0_4_ = (pvVar1[1].v[0] + pvVar1->v[0]) * fVar30;
+            local_190._4_4_ = (*(float *)((longlong)pvVar1 + 0x10) + pvVar1->v[1]) * fVar29;
+            local_190._0_4_ = (pvVar1[1].v[0] + pvVar1->v[0]) * fVar29;
             uStack_188._4_4_ = vVar9.v[3];
-            uStack_188._0_4_ = (*(float *)((longlong)pvVar1 + 0x14) + pvVar1->v[2]) * fVar30;
+            uStack_188._0_4_ = (*(float *)((longlong)pvVar1 + 0x14) + pvVar1->v[2]) * fVar29;
             CL_DebugMapOverlay::TransformPos(&local_138,(vec3_t *)local_190,(vec2_t *)&local_178);
-            pvVar20 = &colorNearby;
-            if (iVar18 != 0) {
-              pvVar20 = &colorActive;
+            pvVar19 = &colorNearby;
+            if (iVar17 != 0) {
+              pvVar19 = &colorActive;
             }
             CL_DebugMapOverlay::DrawTextf2D
                       (&local_138,(vec2_t *)&local_178,&CL_DebugMapOverlay::TEXT_ANCHOR_CENTRE,
-                       auVar29._0_4_,pvVar20,Clipped,"%u/%u");
+                       auVar28._0_4_,pvVar19,Clipped,"%u/%u");
           }
-          uVar16 = uVar21 + 1;
-          uVar19 = (ulonglong)uVar16;
-          local_198.v[0] = (float)uVar16;
-        } while (uVar16 < param_1->sortedPartitionCount);
+          uVar15 = uVar20 + 1;
+          uVar18 = (ulonglong)uVar15;
+          local_198.v[0] = (float)uVar15;
+        } while (uVar15 < clientData->sortedPartitionCount);
       }
-      CL_DebugMapOverlay::DrawPlayerArrow(&local_138,param_1->localClientNum,Unclipped);
-      uVar19 = 0;
-      if (param_1->priorityCount != 0) {
+      CL_DebugMapOverlay::DrawPlayerArrow(&local_138,clientData->localClientNum,Unclipped);
+      uVar18 = 0;
+      if (clientData->priorityCount != 0) {
         do {
-          uVar16 = (uint)uVar19;
-          if (uVar16 != 0) {
+          uVar15 = (uint)uVar18;
+          if (uVar15 != 0) {
             uVar14 = 0;
             do {
-              if ((param_1->settings).maxDistanceForPriority[uVar19] ==
-                  (param_1->settings).maxDistanceForPriority[uVar14]) goto LAB_141704f7c;
-              uVar17 = (int)uVar14 + 1;
-              uVar14 = (ulonglong)uVar17;
-            } while (uVar17 < uVar16);
+              if ((clientData->settings).maxDistanceForPriority[uVar18] ==
+                  (clientData->settings).maxDistanceForPriority[uVar14]) goto LAB_141704f7c;
+              uVar16 = (int)uVar14 + 1;
+              uVar14 = (ulonglong)uVar16;
+            } while (uVar16 < uVar15);
           }
           uStack_188 = 0x3f8000003f000000;
           local_190 = (undefined1  [8])0x3f0000003f000000;
           CL_DebugMapOverlay::DrawCircle
-                    (&local_138,param_3,(param_1->settings).maxDistanceForPriority[uVar19],
+                    (&local_138,lastViewPos,(clientData->settings).maxDistanceForPriority[uVar18],
                      (vec4_t *)local_190,Clipped);
 LAB_141704f7c:
-          uVar19 = (ulonglong)(uVar16 + 1);
-        } while (uVar16 + 1 < param_1->priorityCount);
+          uVar18 = (ulonglong)(uVar15 + 1);
+        } while (uVar15 + 1 < clientData->priorityCount);
       }
       CL_DebugMapOverlay::~CL_DebugMapOverlay(&local_138);
     }
@@ -3464,24 +3486,24 @@ LAB_141704f7c:
 void __thiscall
 SpatialPartition_PopulationSort_ActiveNodeIterator::Init
           (SpatialPartition_PopulationSort_ActiveNodeIterator *this,
-          SpatialPartition_PopulationSort_ClientData *param_1,
-          SpatialPartition_PopulationSort_Callbacks *param_2,
-          SpatialPartition_Population_Node *param_3)
+          SpatialPartition_PopulationSort_ClientData *clientData,
+          SpatialPartition_PopulationSort_Callbacks *callbacks,
+          SpatialPartition_Population_Node *extraList)
 
 {
-  if (param_1 == (SpatialPartition_PopulationSort_ClientData *)0x0) {
+  if (clientData == (SpatialPartition_PopulationSort_ClientData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x56d,ASSERT_TYPE_ASSERT,"(clientData)","%s");
   }
-  if (param_1->jobInProgress != false) {
+  if (clientData->jobInProgress != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\spatialpartition\\spatialpartition_populationsort.cpp"
                        ,0x56e,ASSERT_TYPE_ASSERT,"(!clientData->jobInProgress)","%s");
   }
-  this->m_clientData = param_1;
-  this->m_callbacks = param_2;
-  this->m_curNode = param_3;
+  this->m_clientData = clientData;
+  this->m_callbacks = callbacks;
+  this->m_curNode = extraList;
   this->m_nextSortedIndex = 0;
   return;
 }
@@ -3566,10 +3588,10 @@ LAB_141703eff:
 void __cdecl
 std::
 _Pop_heap_hole_by_index<SpatialPartition_PopulationSort_Entry_*,SpatialPartition_PopulationSort_Entry,bool_(__cdecl*)(SpatialPartition_PopulationSort_Entry_const_&,SpatialPartition_PopulationSort_Entry_const_&)>
-          (SpatialPartition_PopulationSort_Entry *param_1,long64 param_2,long64 param_3,
-          SpatialPartition_PopulationSort_Entry *param_4,
+          (SpatialPartition_PopulationSort_Entry *_First,long64 _Hole,long64 _Bottom,
+          SpatialPartition_PopulationSort_Entry *_Val,
           _func___cdecl_bool_SpatialPartition_PopulationSort_Entry_ptr_SpatialPartition_PopulationSort_Entry_ptr
-          *param_5)
+          *_Pred)
 
 {
   bool bVar1;
@@ -3577,34 +3599,34 @@ _Pop_heap_hole_by_index<SpatialPartition_PopulationSort_Entry_*,SpatialPartition
   longlong lVar3;
   longlong lVar4;
   
-  lVar3 = param_3 + -1 >> 1;
-  lVar2 = param_2;
+  lVar3 = _Bottom + -1 >> 1;
+  lVar2 = _Hole;
   while (lVar2 < lVar3) {
     lVar4 = lVar2 * 2 + 2;
-    bVar1 = (*param_5)(param_1 + lVar4,param_1 + lVar4 + -1);
+    bVar1 = (*_Pred)(_First + lVar4,_First + lVar4 + -1);
     if (bVar1) {
       lVar4 = lVar2 * 2 + 1;
     }
-    param_1[lVar2] = param_1[lVar4];
+    _First[lVar2] = _First[lVar4];
     lVar2 = lVar4;
   }
-  if ((lVar2 == lVar3) && ((param_3 & 1U) == 0)) {
-    param_1[lVar2] = param_1[param_3 + -1];
-    lVar2 = param_3 + -1;
+  if ((lVar2 == lVar3) && ((_Bottom & 1U) == 0)) {
+    _First[lVar2] = _First[_Bottom + -1];
+    lVar2 = _Bottom + -1;
   }
-  if (param_2 < lVar2) {
+  if (_Hole < lVar2) {
     do {
       lVar3 = lVar2 + -1 >> 1;
-      bVar1 = (*param_5)(param_1 + lVar3,param_4);
+      bVar1 = (*_Pred)(_First + lVar3,_Val);
       if (!bVar1) goto LAB_141703989;
-      param_1[lVar2] = param_1[lVar3];
+      _First[lVar2] = _First[lVar3];
       lVar2 = lVar3;
-    } while (param_2 < lVar3);
-    param_1[lVar3] = *param_4;
+    } while (_Hole < lVar3);
+    _First[lVar3] = *_Val;
   }
   else {
 LAB_141703989:
-    param_1[lVar2] = *param_4;
+    _First[lVar2] = *_Val;
   }
   return;
 }
@@ -3615,32 +3637,31 @@ LAB_141703989:
 void __cdecl
 std::
 _Med3_unchecked<SpatialPartition_PopulationSort_Entry_*,bool_(__cdecl*)(SpatialPartition_PopulationSort_Entry_const_&,SpatialPartition_PopulationSort_Entry_const_&)>
-          (SpatialPartition_PopulationSort_Entry *param_1,
-          SpatialPartition_PopulationSort_Entry *param_2,
-          SpatialPartition_PopulationSort_Entry *param_3,
+          (SpatialPartition_PopulationSort_Entry *_First,SpatialPartition_PopulationSort_Entry *_Mid
+          ,SpatialPartition_PopulationSort_Entry *_Last,
           _func___cdecl_bool_SpatialPartition_PopulationSort_Entry_ptr_SpatialPartition_PopulationSort_Entry_ptr
-          *param_4)
+          *_Pred)
 
 {
   SpatialPartition_PopulationSort_Entry SVar1;
   bool bVar2;
   
-  bVar2 = (*param_4)(param_2,param_1);
+  bVar2 = (*_Pred)(_Mid,_First);
   if (bVar2) {
-    SVar1 = *param_2;
-    *param_2 = *param_1;
-    *param_1 = SVar1;
+    SVar1 = *_Mid;
+    *_Mid = *_First;
+    *_First = SVar1;
   }
-  bVar2 = (*param_4)(param_3,param_2);
+  bVar2 = (*_Pred)(_Last,_Mid);
   if (bVar2) {
-    SVar1 = *param_3;
-    *param_3 = *param_2;
-    *param_2 = SVar1;
-    bVar2 = (*param_4)(param_2,param_1);
+    SVar1 = *_Last;
+    *_Last = *_Mid;
+    *_Mid = SVar1;
+    bVar2 = (*_Pred)(_Mid,_First);
     if (bVar2) {
-      SVar1 = *param_2;
-      *param_2 = *param_1;
-      *param_1 = SVar1;
+      SVar1 = *_Mid;
+      *_Mid = *_First;
+      *_First = SVar1;
     }
   }
   return;
@@ -3663,15 +3684,15 @@ _Partition_by_median_guess_unchecked<SpatialPartition_PopulationSort_Entry_*,boo
   bool bVar2;
   longlong lVar3;
   SpatialPartition_PopulationSort_Entry *pSVar4;
+  SpatialPartition_PopulationSort_Entry *_Mid;
   SpatialPartition_PopulationSort_Entry *pSVar5;
   SpatialPartition_PopulationSort_Entry *pSVar6;
   SpatialPartition_PopulationSort_Entry *pSVar7;
-  SpatialPartition_PopulationSort_Entry *pSVar8;
   
-  pSVar5 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 4);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 4);
   lVar3 = (longlong)param_2 + (-8 - (longlong)param_1) >> 3;
   if (lVar3 < 0x29) {
-    pSVar7 = param_2 + -1;
+    pSVar6 = param_2 + -1;
     pSVar4 = param_1;
   }
   else {
@@ -3679,99 +3700,99 @@ _Partition_by_median_guess_unchecked<SpatialPartition_PopulationSort_Entry_*,boo
     _Med3_unchecked<SpatialPartition_PopulationSort_Entry_*,bool_(__cdecl*)(SpatialPartition_PopulationSort_Entry_const_&,SpatialPartition_PopulationSort_Entry_const_&)>
               (param_1,param_1 + lVar3,param_1 + lVar3 * 2,param_3);
     _Med3_unchecked<SpatialPartition_PopulationSort_Entry_*,bool_(__cdecl*)(SpatialPartition_PopulationSort_Entry_const_&,SpatialPartition_PopulationSort_Entry_const_&)>
-              (pSVar5 + -lVar3,pSVar5,pSVar5 + lVar3,param_3);
-    pSVar7 = param_2 + (-1 - lVar3);
+              (_Mid + -lVar3,_Mid,_Mid + lVar3,param_3);
+    pSVar6 = param_2 + (-1 - lVar3);
     _Med3_unchecked<SpatialPartition_PopulationSort_Entry_*,bool_(__cdecl*)(SpatialPartition_PopulationSort_Entry_const_&,SpatialPartition_PopulationSort_Entry_const_&)>
-              (param_2 + lVar3 * -2 + -1,pSVar7,param_2 + -1,param_3);
+              (param_2 + lVar3 * -2 + -1,pSVar6,param_2 + -1,param_3);
     pSVar4 = param_1 + lVar3;
   }
   _Med3_unchecked<SpatialPartition_PopulationSort_Entry_*,bool_(__cdecl*)(SpatialPartition_PopulationSort_Entry_const_&,SpatialPartition_PopulationSort_Entry_const_&)>
-            (pSVar4,pSVar5,pSVar7,param_3);
-  pSVar7 = pSVar5;
-  while (pSVar4 = pSVar7, param_1 < pSVar4) {
-    pSVar7 = pSVar4 + -1;
-    bVar2 = (*param_3)(pSVar7,pSVar4);
-    if ((bVar2) || (bVar2 = (*param_3)(pSVar4,pSVar7), bVar2)) break;
+            (pSVar4,_Mid,pSVar6,param_3);
+  pSVar6 = _Mid;
+  while (pSVar4 = pSVar6, param_1 < pSVar4) {
+    pSVar6 = pSVar4 + -1;
+    bVar2 = (*param_3)(pSVar6,pSVar4);
+    if ((bVar2) || (bVar2 = (*param_3)(pSVar4,pSVar6), bVar2)) break;
   }
   do {
-    pSVar5 = pSVar5 + 1;
-    pSVar7 = pSVar5;
-    pSVar6 = pSVar4;
-    if (param_2 <= pSVar5) break;
-    bVar2 = (*param_3)(pSVar5,pSVar4);
-    if ((bVar2) || (bVar2 = (*param_3)(pSVar4,pSVar5), bVar2)) break;
+    _Mid = _Mid + 1;
+    pSVar6 = _Mid;
+    pSVar5 = pSVar4;
+    if (param_2 <= _Mid) break;
+    bVar2 = (*param_3)(_Mid,pSVar4);
+    if ((bVar2) || (bVar2 = (*param_3)(pSVar4,_Mid), bVar2)) break;
   } while( true );
 joined_r0x000141703719:
-  pSVar8 = pSVar4;
-  if (param_2 <= pSVar5) {
+  pSVar7 = pSVar4;
+  if (param_2 <= _Mid) {
 joined_r0x000141703754:
     for (; param_1 < pSVar4; pSVar4 = pSVar4 + -1) {
-      pSVar8 = pSVar8 + -1;
-      bVar2 = (*param_3)(pSVar8,pSVar6);
+      pSVar7 = pSVar7 + -1;
+      bVar2 = (*param_3)(pSVar7,pSVar5);
       if (!bVar2) {
-        bVar2 = (*param_3)(pSVar6,pSVar8);
+        bVar2 = (*param_3)(pSVar5,pSVar7);
         if (bVar2) break;
-        pSVar6 = pSVar6 + -1;
-        if (pSVar6 != pSVar8) {
-          SVar1 = *pSVar6;
-          *pSVar6 = *pSVar8;
-          *pSVar8 = SVar1;
+        pSVar5 = pSVar5 + -1;
+        if (pSVar5 != pSVar7) {
+          SVar1 = *pSVar5;
+          *pSVar5 = *pSVar7;
+          *pSVar7 = SVar1;
         }
       }
     }
     if (pSVar4 == param_1) {
-      if (pSVar5 == param_2) {
-        __return_storage_ptr__->first = pSVar6;
-        __return_storage_ptr__->second = pSVar7;
+      if (_Mid == param_2) {
+        __return_storage_ptr__->first = pSVar5;
+        __return_storage_ptr__->second = pSVar6;
         return __return_storage_ptr__;
       }
-      if (pSVar7 != pSVar5) {
-        SVar1 = *pSVar6;
-        *pSVar6 = *pSVar7;
-        *pSVar7 = SVar1;
+      if (pSVar6 != _Mid) {
+        SVar1 = *pSVar5;
+        *pSVar5 = *pSVar6;
+        *pSVar6 = SVar1;
       }
-      SVar1 = *pSVar6;
-      *pSVar6 = *pSVar5;
-      *pSVar5 = SVar1;
-      pSVar5 = pSVar5 + 1;
-      pSVar7 = pSVar7 + 1;
+      SVar1 = *pSVar5;
+      *pSVar5 = *_Mid;
+      *_Mid = SVar1;
+      _Mid = _Mid + 1;
       pSVar6 = pSVar6 + 1;
+      pSVar5 = pSVar5 + 1;
     }
     else {
       pSVar4 = pSVar4 + -1;
-      if (pSVar5 == param_2) {
-        pSVar6 = pSVar6 + -1;
-        if (pSVar4 != pSVar6) {
+      if (_Mid == param_2) {
+        pSVar5 = pSVar5 + -1;
+        if (pSVar4 != pSVar5) {
           SVar1 = *pSVar4;
-          *pSVar4 = *pSVar6;
-          *pSVar6 = SVar1;
+          *pSVar4 = *pSVar5;
+          *pSVar5 = SVar1;
         }
-        SVar1 = *pSVar6;
-        *pSVar6 = pSVar7[-1];
-        pSVar7[-1] = SVar1;
-        pSVar7 = pSVar7 + -1;
+        SVar1 = *pSVar5;
+        *pSVar5 = pSVar6[-1];
+        pSVar6[-1] = SVar1;
+        pSVar6 = pSVar6 + -1;
       }
       else {
-        SVar1 = *pSVar5;
-        *pSVar5 = *pSVar4;
-        pSVar5 = pSVar5 + 1;
+        SVar1 = *_Mid;
+        *_Mid = *pSVar4;
+        _Mid = _Mid + 1;
         *pSVar4 = SVar1;
       }
     }
     goto joined_r0x000141703719;
   }
-  bVar2 = (*param_3)(pSVar6,pSVar5);
+  bVar2 = (*param_3)(pSVar5,_Mid);
   if (!bVar2) {
-    bVar2 = (*param_3)(pSVar5,pSVar6);
+    bVar2 = (*param_3)(_Mid,pSVar5);
     if (bVar2) goto joined_r0x000141703754;
-    if (pSVar7 != pSVar5) {
-      SVar1 = *pSVar7;
-      *pSVar7 = *pSVar5;
-      *pSVar5 = SVar1;
+    if (pSVar6 != _Mid) {
+      SVar1 = *pSVar6;
+      *pSVar6 = *_Mid;
+      *_Mid = SVar1;
     }
-    pSVar7 = pSVar7 + 1;
+    pSVar6 = pSVar6 + 1;
   }
-  pSVar5 = pSVar5 + 1;
+  _Mid = _Mid + 1;
   goto joined_r0x000141703719;
 }
 
@@ -3781,149 +3802,149 @@ joined_r0x000141703754:
 void __cdecl
 std::
 _Sort_unchecked<SpatialPartition_PopulationSort_Entry_*,bool_(__cdecl*)(SpatialPartition_PopulationSort_Entry_const_&,SpatialPartition_PopulationSort_Entry_const_&)>
-          (SpatialPartition_PopulationSort_Entry *param_1,
-          SpatialPartition_PopulationSort_Entry *param_2,long64 param_3,
+          (SpatialPartition_PopulationSort_Entry *_First,
+          SpatialPartition_PopulationSort_Entry *_Last,long64 _Ideal,
           _func___cdecl_bool_SpatialPartition_PopulationSort_Entry_ptr_SpatialPartition_PopulationSort_Entry_ptr
-          *param_4)
+          *_Pred)
 
 {
-  SpatialPartition_PopulationSort_Entry SVar1;
-  longlong lVar2;
+  SpatialPartition_PopulationSort_Entry _Last_00;
+  longlong lVar1;
+  SpatialPartition_PopulationSort_Entry SVar2;
   SpatialPartition_PopulationSort_Entry SVar3;
-  SpatialPartition_PopulationSort_Entry SVar4;
-  bool bVar5;
-  longlong lVar6;
+  bool bVar4;
+  longlong lVar5;
+  SpatialPartition_PopulationSort_Entry SVar6;
   SpatialPartition_PopulationSort_Entry SVar7;
-  SpatialPartition_PopulationSort_Entry SVar8;
-  longlong lVar9;
-  SpatialPartition_PopulationSort_Entry *pSVar10;
-  SpatialPartition_PopulationSort_Entry SVar11;
-  longlong lVar12;
-  ulonglong uVar13;
+  longlong lVar8;
+  SpatialPartition_PopulationSort_Entry *pSVar9;
+  SpatialPartition_PopulationSort_Entry SVar10;
+  longlong lVar11;
+  ulonglong uVar12;
   SpatialPartition_PopulationSort_Entry local_res8;
   SpatialPartition_PopulationSort_Entry local_res10;
   pair<SpatialPartition_PopulationSort_Entry_*,SpatialPartition_PopulationSort_Entry_*> local_48;
   
-  lVar6 = (longlong)param_2 - (longlong)param_1;
-  SVar1 = (SpatialPartition_PopulationSort_Entry)param_2;
+  lVar5 = (longlong)_Last - (longlong)_First;
+  _Last_00 = (SpatialPartition_PopulationSort_Entry)_Last;
   do {
-    lVar6 = lVar6 >> 3;
-    if (lVar6 < 0x21) {
+    lVar5 = lVar5 >> 3;
+    if (lVar5 < 0x21) {
 LAB_141703ab5:
-      if ((1 < lVar6) &&
-         (SVar3 = (SpatialPartition_PopulationSort_Entry)param_1,
-         SVar11 = (SpatialPartition_PopulationSort_Entry)param_1,
-         (SpatialPartition_PopulationSort_Entry)param_1 != SVar1)) {
-        while (SVar11 = (SpatialPartition_PopulationSort_Entry)((longlong)SVar11 + 8),
-              SVar11 != SVar1) {
-          local_res10 = *(SpatialPartition_PopulationSort_Entry *)SVar11;
-          bVar5 = (*param_4)(&local_res10,param_1);
-          if (bVar5) {
-            memmove((void *)(((longlong)SVar3 - ((longlong)SVar11 - (longlong)param_1)) + 0x10),
-                    param_1,(longlong)SVar11 - (longlong)param_1);
-            *param_1 = local_res10;
+      if ((1 < lVar5) &&
+         (SVar2 = (SpatialPartition_PopulationSort_Entry)_First,
+         SVar10 = (SpatialPartition_PopulationSort_Entry)_First,
+         (SpatialPartition_PopulationSort_Entry)_First != _Last_00)) {
+        while (SVar10 = (SpatialPartition_PopulationSort_Entry)((longlong)SVar10 + 8),
+              SVar10 != _Last_00) {
+          local_res10 = *(SpatialPartition_PopulationSort_Entry *)SVar10;
+          bVar4 = (*_Pred)(&local_res10,_First);
+          if (bVar4) {
+            memmove((void *)(((longlong)SVar2 - ((longlong)SVar10 - (longlong)_First)) + 0x10),
+                    _First,(longlong)SVar10 - (longlong)_First);
+            *_First = local_res10;
           }
           else {
-            bVar5 = (*param_4)(&local_res10,(SpatialPartition_PopulationSort_Entry *)SVar3);
-            SVar7 = SVar11;
-            SVar8 = SVar11;
-            SVar4 = SVar3;
-            if (bVar5) {
+            bVar4 = (*_Pred)(&local_res10,(SpatialPartition_PopulationSort_Entry *)SVar2);
+            SVar6 = SVar10;
+            SVar7 = SVar10;
+            SVar3 = SVar2;
+            if (bVar4) {
               do {
-                SVar8 = SVar4;
-                *(SpatialPartition_PopulationSort_Entry *)SVar7 =
-                     *(SpatialPartition_PopulationSort_Entry *)SVar8;
-                bVar5 = (*param_4)(&local_res10,
-                                   (SpatialPartition_PopulationSort_Entry *)((longlong)SVar8 + -8));
-                SVar7 = SVar8;
-                SVar4 = (SpatialPartition_PopulationSort_Entry)((longlong)SVar8 + -8);
-              } while (bVar5);
+                SVar7 = SVar3;
+                *(SpatialPartition_PopulationSort_Entry *)SVar6 =
+                     *(SpatialPartition_PopulationSort_Entry *)SVar7;
+                bVar4 = (*_Pred)(&local_res10,
+                                 (SpatialPartition_PopulationSort_Entry *)((longlong)SVar7 + -8));
+                SVar6 = SVar7;
+                SVar3 = (SpatialPartition_PopulationSort_Entry)((longlong)SVar7 + -8);
+              } while (bVar4);
             }
-            *(SpatialPartition_PopulationSort_Entry *)SVar8 = local_res10;
+            *(SpatialPartition_PopulationSort_Entry *)SVar7 = local_res10;
           }
-          SVar3 = (SpatialPartition_PopulationSort_Entry)((longlong)SVar3 + 8);
+          SVar2 = (SpatialPartition_PopulationSort_Entry)((longlong)SVar2 + 8);
         }
       }
       return;
     }
-    if (param_3 < 1) {
-      if (0x20 < lVar6) {
-        uVar13 = (longlong)SVar1 - (longlong)param_1 >> 3;
-        lVar6 = (longlong)SVar1 - (longlong)param_1 >> 4;
-        local_res10 = SVar1;
-        if (0 < lVar6) {
-          lVar12 = (longlong)(uVar13 - 1) >> 1;
-          local_res10 = (SpatialPartition_PopulationSort_Entry)param_2;
+    if (_Ideal < 1) {
+      if (0x20 < lVar5) {
+        uVar12 = (longlong)_Last_00 - (longlong)_First >> 3;
+        lVar5 = (longlong)_Last_00 - (longlong)_First >> 4;
+        local_res10 = _Last_00;
+        if (0 < lVar5) {
+          lVar11 = (longlong)(uVar12 - 1) >> 1;
+          local_res10 = (SpatialPartition_PopulationSort_Entry)_Last;
           do {
-            local_res8 = ((SpatialPartition_PopulationSort_Entry *)((longlong)param_1 + -8))[lVar6];
-            lVar6 = lVar6 + -1;
-            lVar2 = lVar6;
-            while (lVar2 < lVar12) {
-              lVar9 = lVar2 * 2 + 2;
-              pSVar10 = (SpatialPartition_PopulationSort_Entry *)((longlong)param_1 + lVar9 * 8);
-              bVar5 = (*param_4)(pSVar10,pSVar10 + -1);
-              if (bVar5) {
-                lVar9 = lVar2 * 2 + 1;
+            local_res8 = ((SpatialPartition_PopulationSort_Entry *)((longlong)_First + -8))[lVar5];
+            lVar5 = lVar5 + -1;
+            lVar1 = lVar5;
+            while (lVar1 < lVar11) {
+              lVar8 = lVar1 * 2 + 2;
+              pSVar9 = (SpatialPartition_PopulationSort_Entry *)((longlong)_First + lVar8 * 8);
+              bVar4 = (*_Pred)(pSVar9,pSVar9 + -1);
+              if (bVar4) {
+                lVar8 = lVar1 * 2 + 1;
               }
-              *(SpatialPartition_PopulationSort_Entry *)((longlong)param_1 + lVar2 * 8) =
-                   *(SpatialPartition_PopulationSort_Entry *)((longlong)param_1 + lVar9 * 8);
-              lVar2 = lVar9;
+              *(SpatialPartition_PopulationSort_Entry *)((longlong)_First + lVar1 * 8) =
+                   *(SpatialPartition_PopulationSort_Entry *)((longlong)_First + lVar8 * 8);
+              lVar1 = lVar8;
             }
-            if ((lVar2 == lVar12) && ((uVar13 & 1) == 0)) {
-              *(SpatialPartition_PopulationSort_Entry *)((longlong)param_1 + lVar2 * 8) =
-                   ((SpatialPartition_PopulationSort_Entry *)((longlong)param_1 + -8))[uVar13];
-              lVar2 = uVar13 - 1;
+            if ((lVar1 == lVar11) && ((uVar12 & 1) == 0)) {
+              *(SpatialPartition_PopulationSort_Entry *)((longlong)_First + lVar1 * 8) =
+                   ((SpatialPartition_PopulationSort_Entry *)((longlong)_First + -8))[uVar12];
+              lVar1 = uVar12 - 1;
             }
-            while (lVar6 < lVar2) {
-              lVar9 = lVar2 + -1 >> 1;
-              pSVar10 = (SpatialPartition_PopulationSort_Entry *)((longlong)param_1 + lVar9 * 8);
-              bVar5 = (*param_4)(pSVar10,&local_res8);
-              if (!bVar5) break;
-              *(SpatialPartition_PopulationSort_Entry *)((longlong)param_1 + lVar2 * 8) = *pSVar10;
-              lVar2 = lVar9;
+            while (lVar5 < lVar1) {
+              lVar8 = lVar1 + -1 >> 1;
+              pSVar9 = (SpatialPartition_PopulationSort_Entry *)((longlong)_First + lVar8 * 8);
+              bVar4 = (*_Pred)(pSVar9,&local_res8);
+              if (!bVar4) break;
+              *(SpatialPartition_PopulationSort_Entry *)((longlong)_First + lVar1 * 8) = *pSVar9;
+              lVar1 = lVar8;
             }
-            *(SpatialPartition_PopulationSort_Entry *)((longlong)param_1 + lVar2 * 8) = local_res8;
-          } while (0 < lVar6);
+            *(SpatialPartition_PopulationSort_Entry *)((longlong)_First + lVar1 * 8) = local_res8;
+          } while (0 < lVar5);
         }
-        if ((longlong)uVar13 < 2) {
+        if ((longlong)uVar12 < 2) {
           return;
         }
-        pSVar10 = (SpatialPartition_PopulationSort_Entry *)((longlong)local_res10 + -8);
+        pSVar9 = (SpatialPartition_PopulationSort_Entry *)((longlong)local_res10 + -8);
         do {
-          if (1 < (longlong)uVar13) {
-            local_res10 = *pSVar10;
-            *pSVar10 = *param_1;
+          if (1 < (longlong)uVar12) {
+            local_res10 = *pSVar9;
+            *pSVar9 = *_First;
             _Pop_heap_hole_by_index<SpatialPartition_PopulationSort_Entry_*,SpatialPartition_PopulationSort_Entry,bool_(__cdecl*)(SpatialPartition_PopulationSort_Entry_const_&,SpatialPartition_PopulationSort_Entry_const_&)>
-                      (param_1,0,(longlong)pSVar10 - (longlong)param_1 >> 3,&local_res10,param_4);
+                      (_First,0,(longlong)pSVar9 - (longlong)_First >> 3,&local_res10,_Pred);
           }
-          pSVar10 = pSVar10 + -1;
-          uVar13 = (8 - (longlong)param_1) + (longlong)pSVar10 >> 3;
-        } while (1 < (longlong)uVar13);
+          pSVar9 = pSVar9 + -1;
+          uVar12 = (8 - (longlong)_First) + (longlong)pSVar9 >> 3;
+        } while (1 < (longlong)uVar12);
         return;
       }
       goto LAB_141703ab5;
     }
-    local_res10 = (SpatialPartition_PopulationSort_Entry)param_2;
+    local_res10 = (SpatialPartition_PopulationSort_Entry)_Last;
     _Partition_by_median_guess_unchecked<SpatialPartition_PopulationSort_Entry_*,bool_(__cdecl*)(SpatialPartition_PopulationSort_Entry_const_&,SpatialPartition_PopulationSort_Entry_const_&)>
-              (&local_48,param_1,(SpatialPartition_PopulationSort_Entry *)SVar1,param_4);
-    pSVar10 = local_48.second;
-    SVar11 = (SpatialPartition_PopulationSort_Entry)local_48.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_48.first - (longlong)param_1 & 0xfffffffffffffff8U) <
-        (longlong)((longlong)SVar1 - (longlong)local_48.second & 0xfffffffffffffff8U)) {
+              (&local_48,_First,(SpatialPartition_PopulationSort_Entry *)_Last_00,_Pred);
+    pSVar9 = local_48.second;
+    SVar10 = (SpatialPartition_PopulationSort_Entry)local_48.first;
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_48.first - (longlong)_First & 0xfffffffffffffff8U) <
+        (longlong)((longlong)_Last_00 - (longlong)local_48.second & 0xfffffffffffffff8U)) {
       _Sort_unchecked<SpatialPartition_PopulationSort_Entry_*,bool_(__cdecl*)(SpatialPartition_PopulationSort_Entry_const_&,SpatialPartition_PopulationSort_Entry_const_&)>
-                (param_1,local_48.first,param_3,param_4);
-      param_1 = pSVar10;
-      SVar11 = SVar1;
+                (_First,local_48.first,_Ideal,_Pred);
+      _First = pSVar9;
+      SVar10 = _Last_00;
     }
     else {
       _Sort_unchecked<SpatialPartition_PopulationSort_Entry_*,bool_(__cdecl*)(SpatialPartition_PopulationSort_Entry_const_&,SpatialPartition_PopulationSort_Entry_const_&)>
-                (local_48.second,(SpatialPartition_PopulationSort_Entry *)SVar1,param_3,param_4);
-      local_res10 = SVar11;
+                (local_48.second,(SpatialPartition_PopulationSort_Entry *)_Last_00,_Ideal,_Pred);
+      local_res10 = SVar10;
     }
-    lVar6 = (longlong)SVar11 - (longlong)param_1;
-    SVar1 = SVar11;
-    param_2 = (SpatialPartition_PopulationSort_Entry *)local_res10;
+    lVar5 = (longlong)SVar10 - (longlong)_First;
+    _Last_00 = SVar10;
+    _Last = (SpatialPartition_PopulationSort_Entry *)local_res10;
   } while( true );
 }
 

@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -188,21 +188,21 @@ void __cdecl XAnimWobble_Register(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl XAnimWobble_Init(void *param_1,XAnim_s *param_2,uint param_3)
+void __cdecl XAnimWobble_Init(void *nodeData,XAnim_s *anims,uint animIndex)
 
 {
-  *(undefined8 *)param_1 = 0;
-  *(undefined8 *)((longlong)param_1 + 8) = 0;
-  *(undefined4 *)((longlong)param_1 + 0x10) = 0;
-  *(undefined4 *)((longlong)param_1 + 0x14) = 0xfefefefe;
-  *(undefined1 *)((longlong)param_1 + 0x38) = 0;
+  *(undefined8 *)nodeData = 0;
+  *(undefined8 *)((longlong)nodeData + 8) = 0;
+  *(undefined4 *)((longlong)nodeData + 0x10) = 0;
+  *(undefined4 *)((longlong)nodeData + 0x14) = 0xfefefefe;
+  *(undefined1 *)((longlong)nodeData + 0x38) = 0;
   return;
 }
 
 
 // 141906CD0  XAnimWobble_Destroy  (xanim/nodes/xanimnode_wobble.cpp:118)
 
-void __cdecl XAnimWobble_Destroy(void *param_1)
+void __cdecl XAnimWobble_Destroy(void *nodeData)
 
 {
   return;
@@ -226,7 +226,7 @@ void __cdecl XAnimWobble_Destroy(void *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl XAnimWobble_InitializeBoneIndices(XAnimWobble *param_1,DObj *param_2)
+void __cdecl XAnimWobble_InitializeBoneIndices(XAnimWobble *pNode,DObj *obj)
 
 {
   int iVar1;
@@ -236,13 +236,13 @@ void __cdecl XAnimWobble_InitializeBoneIndices(XAnimWobble *param_1,DObj *param_
   uchar *puVar5;
   int local_res18 [4];
   
-  puVar5 = param_1->boneIndices;
+  puVar5 = pNode->boneIndices;
   pXVar4 = s_staticBoneInfo;
   uVar3 = 0;
   do {
     if (*puVar5 == 0xfe) {
-      iVar1 = DObjGetBoneIndexInternal
-                        (param_2,*pXVar4->boneName,param_1->boneIndices + uVar3,local_res18);
+      iVar1 = DObjGetBoneIndexInternal(obj,*pXVar4->boneName,pNode->boneIndices + uVar3,local_res18)
+      ;
       if (iVar1 == 0) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14419f670);
       }
@@ -305,27 +305,27 @@ XAnimNodeTypeID __cdecl XAnimRegisterNodeType<XAnimWobble>(void)
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __cdecl
-XAnimWobble_Update(void *param_1,DObj *param_2,XAnimInfo *param_3,ushort param_4,float param_5,
-                  bool param_6,XModelNameMap *param_7)
+XAnimWobble_Update(void *nodeData,DObj *obj,XAnimInfo *animInfo,ushort animInfoIndex,float dtime,
+                  bool isInstantInit,XModelNameMap *modelNameMap)
 
 {
-  if (param_1 == (void *)0x0) {
+  if (nodeData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_wobble.cpp",
                        0x8b,ASSERT_TYPE_ASSERT,"(nodeData)","%s");
   }
-  if (param_2 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_wobble.cpp",
                        0x8c,ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (XAnimInfo *)0x0) {
+  if (animInfo == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_wobble.cpp",
                        0x8d,ASSERT_TYPE_ASSERT,"(animInfo)","%s");
   }
-  if (*(char *)((longlong)param_1 + 0x38) == '\0') {
-    *(undefined1 *)((longlong)param_1 + 0x38) = 1;
+  if (*(char *)((longlong)nodeData + 0x38) == '\0') {
+    *(undefined1 *)((longlong)nodeData + 0x38) = 1;
   }
   return;
 }
@@ -350,121 +350,121 @@ XAnimWobble_Update(void *param_1,DObj *param_2,XAnimInfo *param_3,ushort param_4
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl XAnimWobble_PreCalc(XAnimWobbleParams *param_1,DObjPartBits *param_2)
+void __cdecl XAnimWobble_PreCalc(XAnimWobbleParams *params,DObjPartBits *savedPartBits)
 
 {
-  DObjPartBits *pDVar1;
-  byte bVar2;
-  XAnimWobble *pXVar3;
-  DObj *pDVar4;
-  undefined1 auVar5 [16];
-  undefined1 auVar6 [16];
-  DObj *pDVar7;
-  bool bVar8;
-  int iVar9;
-  DObjPartBits *pDVar10;
-  ulonglong uVar11;
+  DObjPartBits *partBits;
+  byte bVar1;
+  XAnimWobble *pXVar2;
+  DObj *obj;
+  undefined1 auVar3 [16];
+  undefined1 auVar4 [16];
+  DObj *obj_00;
+  bool bVar5;
+  int iVar6;
+  DObjPartBits *pDVar7;
+  ulonglong uVar8;
+  uint uVar9;
+  uchar *puVar10;
+  uchar *puVar11;
   uint uVar12;
-  uchar *puVar13;
-  uchar *puVar14;
-  uint uVar15;
-  DObjPartBits *pDVar16;
-  longlong lVar17;
-  longlong lVar18;
-  XAnimWobbleBoneInfo *pXVar19;
+  DObjPartBits *pDVar13;
+  longlong lVar14;
+  longlong lVar15;
+  XAnimWobbleBoneInfo *pXVar16;
   int local_res8 [2];
   DObjPartBits *local_res10;
   DObj *local_res18;
   
-  local_res10 = param_2;
-  bVar8 = XAnimWobbleParams::IsValid(param_1);
-  if (!bVar8) {
+  local_res10 = savedPartBits;
+  bVar5 = XAnimWobbleParams::IsValid(params);
+  if (!bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_wobble.cpp",
                        0xbc,ASSERT_TYPE_ASSERT,"(params.IsValid())","%s");
   }
-  pXVar3 = param_1->pNode;
-  pXVar19 = s_staticBoneInfo;
-  pDVar4 = param_1->obj;
+  pXVar2 = params->pNode;
+  pXVar16 = s_staticBoneInfo;
+  obj = params->obj;
+  uVar9 = 0;
   uVar12 = 0;
-  uVar15 = 0;
-  puVar13 = pXVar3->boneIndices;
-  puVar14 = puVar13;
-  local_res18 = pDVar4;
+  puVar10 = pXVar2->boneIndices;
+  puVar11 = puVar10;
+  local_res18 = obj;
   do {
-    if ((*puVar14 == 0xfe) &&
-       (iVar9 = DObjGetBoneIndexInternal
-                          (pDVar4,*pXVar19->boneName,pXVar3->boneIndices + uVar15,local_res8),
-       iVar9 == 0)) {
+    if ((*puVar11 == 0xfe) &&
+       (iVar6 = DObjGetBoneIndexInternal
+                          (obj,*pXVar16->boneName,pXVar2->boneIndices + uVar12,local_res8),
+       iVar6 == 0)) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14419f670);
     }
-    pDVar7 = local_res18;
-    pDVar16 = local_res10;
-    uVar15 = uVar15 + 1;
-    puVar14 = puVar14 + 1;
-    pXVar19 = pXVar19 + 1;
-  } while (uVar15 < 4);
-  lVar18 = 4;
-  lVar17 = 4;
-  puVar14 = puVar13;
+    obj_00 = local_res18;
+    pDVar13 = local_res10;
+    uVar12 = uVar12 + 1;
+    puVar11 = puVar11 + 1;
+    pXVar16 = pXVar16 + 1;
+  } while (uVar12 < 4);
+  lVar15 = 4;
+  lVar14 = 4;
+  puVar11 = puVar10;
   do {
-    bVar2 = *puVar14;
-    if (bVar2 != 0xfe) {
-      uVar15 = 0x80000000 >> (bVar2 & 0x1f);
-      if (((uint)param_1->animCalcInfo->tmpBlendShapeWeights[(ulonglong)(bVar2 >> 5) - 0x13] &
-          uVar15) == 0) {
-        *(uint *)(pXVar3->boneIndices + (ulonglong)(bVar2 >> 5) * 4 + 4) =
-             *(uint *)(pXVar3->boneIndices + (ulonglong)(bVar2 >> 5) * 4 + 4) | uVar15;
+    bVar1 = *puVar11;
+    if (bVar1 != 0xfe) {
+      uVar12 = 0x80000000 >> (bVar1 & 0x1f);
+      if (((uint)params->animCalcInfo->tmpBlendShapeWeights[(ulonglong)(bVar1 >> 5) - 0x13] & uVar12
+          ) == 0) {
+        *(uint *)(pXVar2->boneIndices + (ulonglong)(bVar1 >> 5) * 4 + 4) =
+             *(uint *)(pXVar2->boneIndices + (ulonglong)(bVar1 >> 5) * 4 + 4) | uVar12;
       }
     }
-    puVar14 = puVar14 + 1;
-    lVar17 = lVar17 + -1;
-  } while (lVar17 != 0);
-  pDVar1 = &pXVar3->partBits;
-  uVar15 = 0;
-  pDVar10 = pDVar1;
+    puVar11 = puVar11 + 1;
+    lVar14 = lVar14 + -1;
+  } while (lVar14 != 0);
+  partBits = &pXVar2->partBits;
+  uVar12 = 0;
+  pDVar7 = partBits;
   do {
-    if (*(int *)pDVar10 != 0) goto LAB_14190866a;
-    uVar15 = uVar15 + 1;
-    pDVar10 = (DObjPartBits *)&pDVar10->field_0x4;
-  } while (uVar15 < 8);
+    if (*(int *)pDVar7 != 0) goto LAB_14190866a;
+    uVar12 = uVar12 + 1;
+    pDVar7 = (DObjPartBits *)&pDVar7->field_0x4;
+  } while (uVar12 < 8);
   do {
-    uVar11 = (ulonglong)(*puVar13 >> 5);
-    uVar15 = 0x80000000 >> (*puVar13 & 0x1f);
-    if (((uint)param_1->animCalcInfo->tmpBlendShapeWeights[uVar11 - 0x13] & uVar15) == 0) {
-      *(uint *)(&pDVar1->field_0x0 + uVar11 * 4) =
-           *(uint *)(&pDVar1->field_0x0 + uVar11 * 4) | uVar15;
+    uVar8 = (ulonglong)(*puVar10 >> 5);
+    uVar12 = 0x80000000 >> (*puVar10 & 0x1f);
+    if (((uint)params->animCalcInfo->tmpBlendShapeWeights[uVar8 - 0x13] & uVar12) == 0) {
+      *(uint *)(&partBits->field_0x0 + uVar8 * 4) =
+           *(uint *)(&partBits->field_0x0 + uVar8 * 4) | uVar12;
     }
-    puVar13 = puVar13 + 1;
-    lVar18 = lVar18 + -1;
-  } while (lVar18 != 0);
-  DObjCompleteHierarchyBits(local_res18,pDVar1);
+    puVar10 = puVar10 + 1;
+    lVar15 = lVar15 + -1;
+  } while (lVar15 != 0);
+  DObjCompleteHierarchyBits(local_res18,partBits);
 LAB_14190866a:
   bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
   copyBitArray<bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>
-            ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)pDVar16
+            ((bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)pDVar13
              ,(bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_> *)
-              param_1->animCalcInfo->partBits);
-  pDVar16 = param_1->animCalcInfo->partBits;
-  lVar17 = (longlong)pDVar1 - (longlong)pDVar16;
+              params->animCalcInfo->partBits);
+  pDVar13 = params->animCalcInfo->partBits;
+  lVar14 = (longlong)partBits - (longlong)pDVar13;
   while( true ) {
-    auVar5 = vlddqu_avx(*(undefined1 (*) [16])(lVar17 + (longlong)pDVar16));
-    if (1 < uVar12) {
+    auVar3 = vlddqu_avx(*(undefined1 (*) [16])(lVar14 + (longlong)pDVar13));
+    if (1 < uVar9) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x348,
                          ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( SIMD_VECTOR_COUNT )",
                          "index doesn\'t index SIMD_VECTOR_COUNT\n\t%i not in [0, %i)");
     }
-    auVar6 = vlddqu_avx(*(undefined1 (*) [16])pDVar16);
-    auVar5 = vpor_avx(auVar6,auVar5);
-    if (1 < uVar12) break;
-    *(undefined1 (*) [16])pDVar16 = auVar5;
-    pDVar16 = (DObjPartBits *)&pDVar16->field_0x10;
-    uVar12 = uVar12 + 1;
-    if (1 < uVar12) {
+    auVar4 = vlddqu_avx(*(undefined1 (*) [16])pDVar13);
+    auVar3 = vpor_avx(auVar4,auVar3);
+    if (1 < uVar9) break;
+    *(undefined1 (*) [16])pDVar13 = auVar3;
+    pDVar13 = (DObjPartBits *)&pDVar13->field_0x10;
+    uVar9 = uVar9 + 1;
+    if (1 < uVar9) {
       XAnimCalcDefaultBlendNode
-                (param_1->animCalcInfo,pDVar7,param_1->animInfo,param_1->weightScale,
-                 param_1->bNormQuat,param_1->destBuffer,DEFAULT);
+                (params->animCalcInfo,obj_00,params->animInfo,params->weightScale,params->bNormQuat,
+                 params->destBuffer,DEFAULT);
       return;
     }
   }
@@ -497,8 +497,8 @@ LAB_14190866a:
 
 void __cdecl
 XAnimWobble_CalcBone
-          (XAnimWobbleParams *param_1,float param_2,float param_3,uint param_4,
-          tmat33_t<vec3_t> *param_5,vec3_t *param_6)
+          (XAnimWobbleParams *params,float v,float angleDir,uint boneNdx,tmat33_t<vec3_t> *outRot,
+          vec3_t *outT)
 
 {
   byte bVar1;
@@ -522,18 +522,18 @@ XAnimWobble_CalcBone
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_148;
-  uVar2 = (ulonglong)param_4;
-  SinCosDeg(param_3,local_110,&local_114);
-  iVar4 = param_1->pNode->wobbleIntensity;
+  uVar2 = (ulonglong)boneNdx;
+  SinCosDeg(angleDir,local_110,&local_114);
+  iVar4 = params->pNode->wobbleIntensity;
   if (3 < iVar4) {
     iVar4 = 3;
   }
   if (iVar4 < 0) {
     iVar4 = 0;
   }
-  fVar6 = -(param_2 * local_114 * s_weightIntensityAngles[iVar4][uVar2].v[0]);
-  fVar5 = -(param_2 * local_110[0] *
-           *(float *)((longlong)s_weightIntensityAngles[iVar4] + uVar2 * 8 + 4));
+  fVar6 = -(v * local_114 * s_weightIntensityAngles[iVar4][uVar2].v[0]);
+  fVar5 = -(v * local_110[0] * *(float *)((longlong)s_weightIntensityAngles[iVar4] + uVar2 * 8 + 4))
+  ;
   if ((((uint)fVar6 & 0x7f800000) == 0x7f800000) || (((uint)fVar5 & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_wobble.cpp",
@@ -541,8 +541,8 @@ XAnimWobble_CalcBone
                        "( !IS_NAN( ( localOscillAngles )[0] ) && !IS_NAN( ( localOscillAngles )[1] ) && !IS_NAN( ( localOscillAngles )[2] ) )"
                        ,"%s");
   }
-  bVar1 = param_1->pNode->boneIndices[uVar2];
-  bVar3 = XAnimWobbleParams::IsValid(param_1);
+  bVar1 = params->pNode->boneIndices[uVar2];
+  bVar3 = XAnimWobbleParams::IsValid(params);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_wobble.cpp",
@@ -554,8 +554,8 @@ XAnimWobble_CalcBone
                        0x9c,ASSERT_TYPE_ASSERT,"(boneIndex < 254)","%s");
   }
   XAnimGetLocalBoneTransform
-            (param_1->animCalcInfo,param_1->obj,param_1->destBuffer,(uint)bVar1,(float4 *)&local_108
-             ,(float4 *)&local_98);
+            (params->animCalcInfo,params->obj,params->destBuffer,(uint)bVar1,(float4 *)&local_108,
+             (float4 *)&local_98);
   local_d4 = local_98.m128_u32[0];
   local_d0 = (float)vextractps_avx((undefined1  [16])local_98,1);
   local_cc = (float)vextractps_avx((undefined1  [16])local_98,2);
@@ -613,25 +613,25 @@ XAnimWobble_CalcBone
                          "( !IS_NAN( ( additiveRotation[2] )[0] ) && !IS_NAN( ( additiveRotation[2] )[1] ) && !IS_NAN( ( additiveRotation[2] )[2] ) )"
                          ,"%s");
     }
-    MatrixMultiply(&local_c8,&local_f8,param_5);
-    if ((((*(uint *)param_5 & 0x7f800000) == 0x7f800000) ||
-        (((uint)(param_5->_s_1).row0.v[1] & 0x7f800000) == 0x7f800000)) ||
-       (((uint)(param_5->_s_1).row0.v[2] & 0x7f800000) == 0x7f800000)) {
+    MatrixMultiply(&local_c8,&local_f8,outRot);
+    if ((((*(uint *)outRot & 0x7f800000) == 0x7f800000) ||
+        (((uint)(outRot->_s_1).row0.v[1] & 0x7f800000) == 0x7f800000)) ||
+       (((uint)(outRot->_s_1).row0.v[2] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_wobble.cpp",
                          0x155,ASSERT_TYPE_SANITY,
                          "( !IS_NAN( ( outRot[0] )[0] ) && !IS_NAN( ( outRot[0] )[1] ) && !IS_NAN( ( outRot[0] )[2] ) )"
                          ,"%s");
     }
-    if (((((uint)param_5->m[1].v[0] & 0x7f800000) != 0x7f800000) &&
-        (((uint)(param_5->_s_1).row1.v[1] & 0x7f800000) != 0x7f800000)) &&
-       (((uint)(param_5->_s_1).row1.v[2] & 0x7f800000) != 0x7f800000)) {
-      if (((((uint)param_5->m[2].v[0] & 0x7f800000) != 0x7f800000) &&
-          (((uint)(param_5->_s_1).row2.v[1] & 0x7f800000) != 0x7f800000)) &&
-         (((uint)(param_5->_s_1).row2.v[2] & 0x7f800000) != 0x7f800000)) {
-        *(uint *)param_6 = local_d4;
-        param_6->v[1] = local_d0;
-        param_6->v[2] = local_cc;
+    if (((((uint)outRot->m[1].v[0] & 0x7f800000) != 0x7f800000) &&
+        (((uint)(outRot->_s_1).row1.v[1] & 0x7f800000) != 0x7f800000)) &&
+       (((uint)(outRot->_s_1).row1.v[2] & 0x7f800000) != 0x7f800000)) {
+      if (((((uint)outRot->m[2].v[0] & 0x7f800000) != 0x7f800000) &&
+          (((uint)(outRot->_s_1).row2.v[1] & 0x7f800000) != 0x7f800000)) &&
+         (((uint)(outRot->_s_1).row2.v[2] & 0x7f800000) != 0x7f800000)) {
+        *(uint *)outT = local_d4;
+        outT->v[1] = local_d0;
+        outT->v[2] = local_cc;
         if ((((local_d4 & 0x7f800000) != 0x7f800000) &&
             (((uint)local_d0 & 0x7f800000) != 0x7f800000)) &&
            (((uint)local_cc & 0x7f800000) != 0x7f800000)) {
@@ -686,8 +686,8 @@ XAnimWobble_CalcBone
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-XAnimWobble_Calc(void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimInfo *param_4,
-                float param_5,bool param_6,XAnimCalcBuffer *param_7)
+XAnimWobble_Calc(void *nodeData,XAnimCalcAnimInfo *animCalcInfo,DObj *obj,XAnimInfo *animInfo,
+                float weightScale,bool bNormQuat,XAnimCalcBuffer *destBuffer)
 
 {
   undefined1 auVar1 [16];
@@ -703,8 +703,8 @@ XAnimWobble_Calc(void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimInf
   undefined1 in_ZMM6 [64];
   undefined1 in_ZMM7 [64];
   undefined1 auStackY_188 [32];
-  tmat33_t<vec3_t> *ptVar12;
-  vec3_t *pvVar13;
+  tmat33_t<vec3_t> *outRot;
+  vec3_t *outT;
   XAnimWobbleParams local_140;
   XAnimCalcBuffer *local_110;
   DObj *local_108;
@@ -720,9 +720,9 @@ XAnimWobble_Calc(void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimInf
   
   pdVar2 = DCONST_DVARBOOL_xanim_disableWobbleNodes;
   local_80 = __security_cookie ^ (ulonglong)auStackY_188;
-  local_110 = param_7;
-  if (0.001 <= param_5) {
-    local_108 = param_3;
+  local_110 = destBuffer;
+  if (0.001 <= weightScale) {
+    local_108 = obj;
     if (DCONST_DVARBOOL_xanim_disableWobbleNodes == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -730,43 +730,43 @@ XAnimWobble_Calc(void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimInf
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_xanim_disableWobbleNodes);
     if ((pdVar2->current).enabled == false) {
-      local_140.bNormQuat = param_6;
-      local_140.destBuffer = param_7;
-      local_140.pNode = param_1;
-      local_140.animCalcInfo = param_2;
-      local_140.obj = param_3;
-      local_140.animInfo = param_4;
-      local_140.weightScale = param_5;
+      local_140.bNormQuat = bNormQuat;
+      local_140.destBuffer = destBuffer;
+      local_140.pNode = nodeData;
+      local_140.animCalcInfo = animCalcInfo;
+      local_140.obj = obj;
+      local_140.animInfo = animInfo;
+      local_140.weightScale = weightScale;
       XAnimWobble_PreCalc(&local_140,&local_c8);
       uVar5 = 0;
       local_58 = in_ZMM6._0_16_;
       local_68 = in_ZMM7._0_16_;
       pfVar7 = s_staticBoneInfo[0].weight + 1;
       uVar6 = uVar5;
-      pXVar8 = param_2;
+      pXVar8 = animCalcInfo;
       uVar10 = uVar5;
       do {
         if (((uint)pXVar8->tmpBlendShapeWeights
-                   [(ulonglong)(((XAnimWobble *)param_1)->boneIndices[uVar6] >> 5) - 0x13] &
-            0x80000000U >> (((XAnimWobble *)param_1)->boneIndices[uVar6] & 0x1f)) == 0) {
-          iVar3 = ((XAnimWobble *)param_1)->wobbleIntensity;
-          if (3 < ((XAnimWobble *)param_1)->wobbleIntensity) {
+                   [(ulonglong)(((XAnimWobble *)nodeData)->boneIndices[uVar6] >> 5) - 0x13] &
+            0x80000000U >> (((XAnimWobble *)nodeData)->boneIndices[uVar6] & 0x1f)) == 0) {
+          iVar3 = ((XAnimWobble *)nodeData)->wobbleIntensity;
+          if (3 < ((XAnimWobble *)nodeData)->wobbleIntensity) {
             iVar3 = 3;
           }
           if (iVar3 < 0) {
             iVar3 = 0;
           }
-          pvVar13 = local_f0;
-          ptVar12 = &local_a8;
+          outT = local_f0;
+          outRot = &local_a8;
           XAnimWobble_CalcBone
                     (&local_140,
-                     (pfVar7[-1] * (((XAnimWobble *)param_1)->wobbleAmplitude).v[0] * s_weights[0] +
-                      (((XAnimWobble *)param_1)->wobbleAmplitude).v[1] * *pfVar7 * s_weights[1] +
-                     pfVar7[1] * (((XAnimWobble *)param_1)->wobbleAmplitude).v[2] * s_weights[2]) *
-                     s_intensities[uVar6][iVar3],((XAnimWobble *)param_1)->wobbleAngleDir,
-                     (uint)uVar10,ptVar12,pvVar13);
+                     (pfVar7[-1] * (((XAnimWobble *)nodeData)->wobbleAmplitude).v[0] * s_weights[0]
+                      + (((XAnimWobble *)nodeData)->wobbleAmplitude).v[1] * *pfVar7 * s_weights[1] +
+                     pfVar7[1] * (((XAnimWobble *)nodeData)->wobbleAmplitude).v[2] * s_weights[2]) *
+                     s_intensities[uVar6][iVar3],((XAnimWobble *)nodeData)->wobbleAngleDir,
+                     (uint)uVar10,outRot,outT);
           AxisToQuat(&local_a8,&local_100);
-          param_1 = local_140.pNode;
+          nodeData = local_140.pNode;
           if ((((((uint)local_100.v[0] & 0x7f800000) == 0x7f800000) ||
                (((uint)local_100.v[1] & 0x7f800000) == 0x7f800000)) ||
               (((uint)local_100.v[2] & 0x7f800000) == 0x7f800000)) ||
@@ -801,8 +801,8 @@ XAnimWobble_Calc(void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimInf
                                ,0x184,ASSERT_TYPE_SANITY,"( !Float4IsNaN( _newTrans ) )","%s");
           }
           XAnimSetLocalBoneTransform
-                    (param_2,local_108,local_110,(uint)(local_140.pNode)->boneIndices[uVar6],
-                     (float4 *)&ptVar12->_s_1,(float4 *)&pvVar13->_s_1,param_5);
+                    (animCalcInfo,local_108,local_110,(uint)(local_140.pNode)->boneIndices[uVar6],
+                     (float4 *)&outRot->_s_1,(float4 *)&outT->_s_1,weightScale);
           pXVar8 = local_140.animCalcInfo;
         }
         uVar9 = (uint)uVar10 + 1;
@@ -810,13 +810,13 @@ XAnimWobble_Calc(void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimInf
         uVar6 = uVar6 + 1;
         pfVar7 = pfVar7 + 6;
       } while (uVar9 < 4);
-      if (((param_1 == (XAnimWobble *)0x0) || (pXVar8 == (XAnimCalcAnimInfo *)0x0)) ||
+      if (((nodeData == (XAnimWobble *)0x0) || (pXVar8 == (XAnimCalcAnimInfo *)0x0)) ||
          ((local_140.obj == (DObj *)0x0 || (local_140.destBuffer == (XAnimCalcBuffer *)0x0)))) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_wobble.cpp"
                            ,0xe5,ASSERT_TYPE_ASSERT,"(params.IsValid())","%s");
       }
-      puVar4 = ((XAnimWobble *)param_1)->boneIndices;
+      puVar4 = ((XAnimWobble *)nodeData)->boneIndices;
       do {
         if (*puVar4 != 0xfe) {
           bitarray_simd<256,bitarray_traits_simd128<bitarray_memory_traits_simd128u>_>::
@@ -839,40 +839,40 @@ XAnimWobble_Calc(void *param_1,XAnimCalcAnimInfo *param_2,DObj *param_3,XAnimInf
 
 // 141907370  XAnimWobble_Read  (xanim/nodes/xanimnode_wobble.cpp:400)
 
-void __cdecl XAnimWobble_Read(void *param_1,MemoryFile *param_2)
+void __cdecl XAnimWobble_Read(void *nodeData,MemoryFile *memFile)
 
 {
   float fVar1;
   undefined1 local_res8 [8];
   
-  MemFile_ReadData(param_2,1,local_res8);
-  *(undefined1 *)((longlong)param_1 + 0x38) = local_res8[0];
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)param_1 = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 4) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 8) = fVar1;
-  fVar1 = MemFile_ReadFloat(param_2);
-  *(float *)((longlong)param_1 + 0xc) = fVar1;
-  MemFile_ReadData(param_2,0x20,(void *)((longlong)param_1 + 0x18));
-  *(undefined4 *)((longlong)param_1 + 0x14) = 0xfefefefe;
+  MemFile_ReadData(memFile,1,local_res8);
+  *(undefined1 *)((longlong)nodeData + 0x38) = local_res8[0];
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)nodeData = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 4) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 8) = fVar1;
+  fVar1 = MemFile_ReadFloat(memFile);
+  *(float *)((longlong)nodeData + 0xc) = fVar1;
+  MemFile_ReadData(memFile,0x20,(void *)((longlong)nodeData + 0x18));
+  *(undefined4 *)((longlong)nodeData + 0x14) = 0xfefefefe;
   return;
 }
 
 
 // 141907410  XAnimWobble_Write  (xanim/nodes/xanimnode_wobble.cpp:418)
 
-void __cdecl XAnimWobble_Write(void *param_1,MemoryFile *param_2)
+void __cdecl XAnimWobble_Write(void *nodeData,MemoryFile *memFile)
 
 {
   undefined1 local_res8 [8];
   
-  local_res8[0] = *(undefined1 *)((longlong)param_1 + 0x38);
-  MemFile_WriteData(param_2,1,local_res8);
-  MemFile_WriteData(param_2,0xc,param_1);
-  MemFile_WriteFloat(param_2,*(float *)((longlong)param_1 + 0xc));
-  MemFile_WriteData(param_2,0x20,(void *)((longlong)param_1 + 0x18));
+  local_res8[0] = *(undefined1 *)((longlong)nodeData + 0x38);
+  MemFile_WriteData(memFile,1,local_res8);
+  MemFile_WriteData(memFile,0xc,nodeData);
+  MemFile_WriteFloat(memFile,*(float *)((longlong)nodeData + 0xc));
+  MemFile_WriteData(memFile,0x20,(void *)((longlong)nodeData + 0x18));
   return;
 }
 
@@ -882,7 +882,7 @@ void __cdecl XAnimWobble_Write(void *param_1,MemoryFile *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl XAnimWobble_PostParse(XAnim_s *param_1,uint param_2)
+bool __cdecl XAnimWobble_PostParse(XAnim_s *anims,uint animIndex)
 
 {
   return true;
@@ -897,10 +897,10 @@ bool __cdecl XAnimWobble_PostParse(XAnim_s *param_1,uint param_2)
 
 void __cdecl
 XAnimWobble_Debug_text
-          (void *param_1,XAnimInfo *param_2,char *param_3,int param_4,int param_5,int *param_6)
+          (void *nodeData,XAnimInfo *animInfo,char *buffer,int size,int depth,int *inoutPos)
 
 {
-  if (param_1 == (void *)0x0) {
+  if (nodeData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_wobble.cpp",
                        0x1b7,ASSERT_TYPE_ASSERT,"(pNode)","%s");
@@ -917,35 +917,35 @@ XAnimWobble_Debug_text
 
 void __cdecl
 XAnimWobble_PrintDebug
-          (void *param_1,XAnimInfo *param_2,char *param_3,int param_4,int param_5,int *param_6)
+          (void *nodeData,XAnimInfo *animInfo,char *buffer,int size,int depth,int *inoutPos)
 
 {
-  if (param_1 == (void *)0x0) {
+  if (nodeData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_wobble.cpp",
                        0x1c4,ASSERT_TYPE_ASSERT,"(nodeData)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (buffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_wobble.cpp",
                        0x1c5,ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  if (param_4 < 1) {
+  if (size < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_wobble.cpp",
                        0x1c6,ASSERT_TYPE_ASSERT,"(size > 0)","%s");
   }
-  if (param_6 == (int *)0x0) {
+  if (inoutPos == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_wobble.cpp",
                        0x1c7,ASSERT_TYPE_ASSERT,"(inoutPos)","%s");
   }
-  if (param_2 == (XAnimInfo *)0x0) {
+  if (animInfo == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_wobble.cpp",
                        0x1c8,ASSERT_TYPE_ASSERT,"(animInfo)","%s");
   }
-  if (param_1 == (void *)0x0) {
+  if (nodeData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_wobble.cpp",
                        0x1b7,ASSERT_TYPE_ASSERT,"(pNode)","%s");

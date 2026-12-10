@@ -2,31 +2,31 @@
 
 // 14382BF60  lj_vm_foldarith  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_vmmath.c:40)
 
-double __cdecl lj_vm_foldarith(double param_1,double param_2,int param_3)
+double __cdecl lj_vm_foldarith(double x,double y,int op)
 
 {
   double dVar1;
   
-  switch(param_3) {
+  switch(op) {
   case 0:
-    return param_1 + param_2;
+    return x + y;
   case 1:
-    return param_1 - param_2;
+    return x - y;
   case 2:
-    return param_1 * param_2;
+    return x * y;
   case 3:
-    return param_1 / param_2;
+    return x / y;
   case 4:
-    dVar1 = (double)lj_vm_floor_sse(param_1 / param_2);
-    return param_1 - dVar1 * param_2;
+    dVar1 = (double)lj_vm_floor_sse(x / y);
+    return x - dVar1 * y;
   case 5:
-    dVar1 = pow(param_1,param_2);
+    dVar1 = pow(x,y);
     return dVar1;
   case 6:
-    return -param_1;
+    return -x;
   case 7:
-    param_1 = ABS(param_1);
+    x = ABS(x);
   }
-  return param_1;
+  return x;
 }
 

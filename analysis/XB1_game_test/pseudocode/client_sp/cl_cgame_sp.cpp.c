@@ -20,10 +20,11 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ClConnectionDataSP * __cdecl ClConnectionSP::GetClientConnectionData(LocalClientNum_t param_1)
+ClConnectionDataSP * __cdecl
+ClConnectionSP::GetClientConnectionData(LocalClientNum_t localClientNum)
 
 {
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_connection_sp.h",0x31,
                        ASSERT_TYPE_ASSERT,
@@ -35,12 +36,12 @@ ClConnectionDataSP * __cdecl ClConnectionSP::GetClientConnectionData(LocalClient
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_connection_sp.h",0x32,
                        ASSERT_TYPE_ASSERT,"(ms_activeConnectionType == GameModeType::SP)","%s");
   }
-  if (ClConnection::ms_connections[(int)param_1] == (ClConnection *)0x0) {
+  if (ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_connection_sp.h",0x33,
                        ASSERT_TYPE_ASSERT,"(ms_connections[localClientNum])","%s");
   }
-  return (ClConnectionDataSP *)(ClConnection::ms_connections[(int)param_1] + 1);
+  return (ClConnectionDataSP *)(ClConnection::ms_connections[(int)localClientNum] + 1);
 }
 
 
@@ -65,7 +66,7 @@ ClConnectionDataSP * __cdecl ClConnectionSP::GetClientConnectionData(LocalClient
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_CGameSP_GetSnapshotCommon(CgSnapshotSP *param_1)
+void __cdecl CL_CGameSP_GetSnapshotCommon(CgSnapshotSP *snapshot)
 
 {
   undefined8 uVar1;
@@ -79,18 +80,18 @@ void __cdecl CL_CGameSP_GetSnapshotCommon(CgSnapshotSP *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_98;
-  *(int *)&param_1->_padding_ = cls.snap.snapFlags;
-  *(int *)((longlong)&param_1->_padding_ + 4) = cls.snap.serverTime;
-  iVar5 = SV_GetSnapshotEntities(param_1->entityNums);
-  param_1->numEntities = iVar5;
+  *(int *)&snapshot->_padding_ = cls.snap.snapFlags;
+  *(int *)((longlong)&snapshot->_padding_ + 4) = cls.snap.serverTime;
+  iVar5 = SV_GetSnapshotEntities(snapshot->entityNums);
+  snapshot->numEntities = iVar5;
   if (0x800 < iVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x55,
                        ASSERT_TYPE_ASSERT,"( snapshot->numEntities ) <= ( 2048 )",
                        "%s <= %s\n\t%i, %i");
   }
-  iVar5 = SV_GetSnapshotFxEntities(param_1->fxEntityNums);
-  param_1->numFxEntities = iVar5;
+  iVar5 = SV_GetSnapshotFxEntities(snapshot->fxEntityNums);
+  snapshot->numFxEntities = iVar5;
   if (0x500 < iVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x58,
@@ -105,22 +106,22 @@ void __cdecl CL_CGameSP_GetSnapshotCommon(CgSnapshotSP *param_1)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::SOUND_SERVER_CULL ))",
                        "%s");
   }
-  iVar5 = SV_GetSnapshotSoundInfos(param_1->soundInfoNums);
-  param_1->numSounds = iVar5;
+  iVar5 = SV_GetSnapshotSoundInfos(snapshot->soundInfoNums);
+  snapshot->numSounds = iVar5;
   if (0x400 < iVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x5d,
                        ASSERT_TYPE_ASSERT,"( snapshot->numSounds ) <= ( 1024 )","%s <= %s\n\t%i, %i"
                       );
   }
-  iVar5 = SV_GetSnapshotWeapons(param_1->weaponNums);
-  param_1->numWeapons = iVar5;
+  iVar5 = SV_GetSnapshotWeapons(snapshot->weaponNums);
+  snapshot->numWeapons = iVar5;
   if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                        ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
   }
-  if ((int)(uint)BgWeaponMap::ms_runtimeSize < param_1->numWeapons) {
+  if ((int)(uint)BgWeaponMap::ms_runtimeSize < snapshot->numWeapons) {
     if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
@@ -132,19 +133,19 @@ void __cdecl CL_CGameSP_GetSnapshotCommon(CgSnapshotSP *param_1)
                        "( snapshot->numWeapons ) <= ( BgWeaponMap::GetRuntimeSize() )",
                        "%s <= %s\n\t%i, %i");
   }
-  SV_GetSnapshotOmnvars(&param_1->gameOmnvars);
-  SV_GetSnapshotHudElems(param_1->m_hudElem);
+  SV_GetSnapshotOmnvars(&snapshot->gameOmnvars);
+  SV_GetSnapshotHudElems(snapshot->m_hudElem);
   pbVar6 = SV_GetSnapshotUmbraGateStates(&local_48);
   uVar1 = *(undefined8 *)(pbVar6->array + 2);
   uVar2 = *(undefined8 *)(pbVar6->array + 4);
   uVar3 = *(undefined8 *)(pbVar6->array + 6);
-  *(undefined8 *)(param_1->umbraGateStates).array = *(undefined8 *)pbVar6->array;
-  *(undefined8 *)((param_1->umbraGateStates).array + 2) = uVar1;
-  *(undefined8 *)((param_1->umbraGateStates).array + 4) = uVar2;
-  *(undefined8 *)((param_1->umbraGateStates).array + 6) = uVar3;
+  *(undefined8 *)(snapshot->umbraGateStates).array = *(undefined8 *)pbVar6->array;
+  *(undefined8 *)((snapshot->umbraGateStates).array + 2) = uVar1;
+  *(undefined8 *)((snapshot->umbraGateStates).array + 4) = uVar2;
+  *(undefined8 *)((snapshot->umbraGateStates).array + 6) = uVar3;
   uVar1 = *(undefined8 *)(pbVar6->array + 10);
-  *(undefined8 *)((param_1->umbraGateStates).array + 8) = *(undefined8 *)(pbVar6->array + 8);
-  *(undefined8 *)((param_1->umbraGateStates).array + 10) = uVar1;
+  *(undefined8 *)((snapshot->umbraGateStates).array + 8) = *(undefined8 *)(pbVar6->array + 8);
+  *(undefined8 *)((snapshot->umbraGateStates).array + 10) = uVar1;
   return;
 }
 
@@ -159,10 +160,10 @@ void __cdecl CL_CGameSP_GetSnapshotCommon(CgSnapshotSP *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-ClActiveClientSP * __cdecl ClActiveClientSP::GetClientSP(LocalClientNum_t param_1)
+ClActiveClientSP * __cdecl ClActiveClientSP::GetClientSP(LocalClientNum_t localClientNum)
 
 {
-  if ((uint)cl_maxLocalClients <= param_1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_active_client_sp.h",0x53
                        ,ASSERT_TYPE_ASSERT,
@@ -174,12 +175,12 @@ ClActiveClientSP * __cdecl ClActiveClientSP::GetClientSP(LocalClientNum_t param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_active_client_sp.h",0x54
                        ,ASSERT_TYPE_ASSERT,"(ms_activeClientType == GameModeType::SP)","%s");
   }
-  if (ClActiveClient::ms_activeClients[(int)param_1] == (ClActiveClient *)0x0) {
+  if (ClActiveClient::ms_activeClients[(int)localClientNum] == (ClActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_active_client_sp.h",0x55
                        ,ASSERT_TYPE_ASSERT,"(ms_activeClients[localClientNum])","%s");
   }
-  return (ClActiveClientSP *)ClActiveClient::ms_activeClients[(int)param_1];
+  return (ClActiveClientSP *)ClActiveClient::ms_activeClients[(int)localClientNum];
 }
 
 
@@ -191,15 +192,15 @@ ClActiveClientSP * __cdecl ClActiveClientSP::GetClientSP(LocalClientNum_t param_
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl CL_CGameSP_GetSnapshot(LocalClientNum_t param_1,playerState_s *param_2)
+int __cdecl CL_CGameSP_GetSnapshot(LocalClientNum_t localClientNum,playerState_s *ps)
 
 {
   ClActiveClientSP *pCVar1;
   ClConnectionDataSP *pCVar2;
   
-  pCVar1 = ClActiveClientSP::GetClientSP(param_1);
-  memcpy(param_2,&pCVar1->ps,0x53a4);
-  pCVar2 = ClConnectionSP::GetClientConnectionData(param_1);
+  pCVar1 = ClActiveClientSP::GetClientSP(localClientNum);
+  memcpy(ps,&pCVar1->ps,0x53a4);
+  pCVar2 = ClConnectionSP::GetClientConnectionData(localClientNum);
   return (pCVar2->serverCommands).header.sequence;
 }
 
@@ -214,18 +215,18 @@ int __cdecl CL_CGameSP_GetSnapshot(LocalClientNum_t param_1,playerState_s *param
 
 void __cdecl
 CL_CGameSP_SetUserCmdAimValues
-          (LocalClientNum_t param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6)
+          (LocalClientNum_t localClientNum,float gunPitch,float gunYaw,float gunXOfs,float gunYOfs,
+          float gunZOfs)
 
 {
   ClActiveClientSP *pCVar1;
   
-  pCVar1 = ClActiveClientSP::GetClientSP(param_1);
-  pCVar1->cgameUserCmdGunPitch = param_2;
-  pCVar1->cgameUserCmdGunYaw = param_3;
-  pCVar1->cgameUserCmdGunXOfs = param_4;
-  pCVar1->cgameUserCmdGunYOfs = param_5;
-  pCVar1->cgameUserCmdGunZOfs = param_6;
+  pCVar1 = ClActiveClientSP::GetClientSP(localClientNum);
+  pCVar1->cgameUserCmdGunPitch = gunPitch;
+  pCVar1->cgameUserCmdGunYaw = gunYaw;
+  pCVar1->cgameUserCmdGunXOfs = gunXOfs;
+  pCVar1->cgameUserCmdGunYOfs = gunYOfs;
+  pCVar1->cgameUserCmdGunZOfs = gunZOfs;
   return;
 }
 
@@ -234,13 +235,13 @@ CL_CGameSP_SetUserCmdAimValues
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_CGameSP_CleanupBeforeServerShutdown(bool param_1)
+void __cdecl CL_CGameSP_CleanupBeforeServerShutdown(bool loadScripts)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
   
-  LVar1 = CL_GetOnlyLocalClientNum();
-  CG_Rumble_StopAll(LVar1);
+  localClientNum = CL_GetOnlyLocalClientNum();
+  CG_Rumble_StopAll(localClientNum);
   return;
 }
 
@@ -273,13 +274,13 @@ void __cdecl CL_ClearSubtitles(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_CGameSP_Restart_Shutdown(bool param_1)
+void __cdecl CL_CGameSP_Restart_Shutdown(bool loadScripts)
 
 {
   bool bVar1;
-  LocalClientNum_t LVar2;
+  LocalClientNum_t localClientNum;
   
-  LVar2 = CL_GetOnlyLocalClientNum();
+  localClientNum = CL_GetOnlyLocalClientNum();
   SND_ResetTimeScaleDefaults();
   SND_ResetPauseDefaults();
   bVar1 = LUI_CoD_IsEnabled();
@@ -293,17 +294,17 @@ void __cdecl CL_CGameSP_Restart_Shutdown(bool param_1)
   R_Cinematic_StopPlayback(true);
   memset(g_soundAliasListCache,0,0x800);
   SV_TransientsSP_ShutdownLevel();
-  Con_ClearNotify(LVar2);
-  Con_ClearErrors(LVar2);
-  Con_InitConfig(LVar2,"console_sp.cfg");
+  Con_ClearNotify(localClientNum);
+  Con_ClearErrors(localClientNum);
+  Con_InitConfig(localClientNum,"console_sp.cfg");
   Con_InitMessageBuffer();
   Con_InitGameMsgChannels();
   CG_Glass_Shutdown();
-  CG_Main_FreePhysics(LVar2);
-  CG_Main_FreeRagdolls(LVar2);
-  CG_ServerCmdSP_ShutdownPhysics(LVar2);
-  CG_Main_FreeCloth(LVar2);
-  CgAntiLag::ResetClientHistory(LVar2);
+  CG_Main_FreePhysics(localClientNum);
+  CG_Main_FreeRagdolls(localClientNum);
+  CG_ServerCmdSP_ShutdownPhysics(localClientNum);
+  CG_Main_FreeCloth(localClientNum);
+  CgAntiLag::ResetClientHistory(localClientNum);
   return;
 }
 
@@ -312,20 +313,20 @@ void __cdecl CL_CGameSP_Restart_Shutdown(bool param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_CGameSP_Restart_Init(bool param_1,bool param_2)
+void __cdecl CL_CGameSP_Restart_Init(bool loadScripts,bool savegame)
 
 {
-  LocalClientNum_t LVar1;
+  LocalClientNum_t localClientNum;
   ClConfigStringsSP *this;
   
-  LVar1 = CL_GetOnlyLocalClientNum();
+  localClientNum = CL_GetOnlyLocalClientNum();
   this = ClConfigStringsSP::GetClConfigStringsSP();
   ClConfigStringsSP::RestartInit(this);
-  CG_ServerCmdSP_MapInit(true,param_1,param_2);
-  CG_ServerCmd_ParseSunLight(LVar1);
-  CG_ServerCmdSP_ParseSunDirection(LVar1);
-  CG_ServerCmdSP_ParseSunFlarePosition(LVar1);
-  CG_ServerCmdSP_ParseSkyOverride(LVar1);
+  CG_ServerCmdSP_MapInit(true,loadScripts,savegame);
+  CG_ServerCmd_ParseSunLight(localClientNum);
+  CG_ServerCmdSP_ParseSunDirection(localClientNum);
+  CG_ServerCmdSP_ParseSunFlarePosition(localClientNum);
+  CG_ServerCmdSP_ParseSkyOverride(localClientNum);
   CG_MainSP_ReloadSpecificClientSideAnimationSystems();
   return;
 }
@@ -338,24 +339,24 @@ void __cdecl CL_CGameSP_Restart_Init(bool param_1,bool param_2)
 void __cdecl CL_CGameSP_CheckServerCommands(void)
 
 {
-  LocalClientNum_t LVar1;
-  ClConnectionDataSP *pCVar2;
+  LocalClientNum_t localClientNum;
+  ClConnectionDataSP *pCVar1;
   
-  LVar1 = CL_GetOnlyLocalClientNum();
-  pCVar2 = ClConnectionSP::GetClientConnectionData(LVar1);
-  if ((pCVar2->serverCommands).header.rover != 0) {
+  localClientNum = CL_GetOnlyLocalClientNum();
+  pCVar1 = ClConnectionSP::GetClientConnectionData(localClientNum);
+  if ((pCVar1->serverCommands).header.rover != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x11d,
                        ASSERT_TYPE_ASSERT,"( ( !clcData->serverCommands.header.rover ) )",
                        "( clcData->serverCommands.header.rover ) = %i");
   }
-  if ((pCVar2->serverCommands).header.sent != 0) {
+  if ((pCVar1->serverCommands).header.sent != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x11e,
                        ASSERT_TYPE_ASSERT,"( ( !clcData->serverCommands.header.sent ) )",
                        "( clcData->serverCommands.header.sent ) = %i");
   }
-  if ((pCVar2->serverCommands).header.sequence != 0) {
+  if ((pCVar1->serverCommands).header.sequence != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x11f,
                        ASSERT_TYPE_ASSERT,"( ( !clcData->serverCommands.header.sequence ) )",
@@ -383,18 +384,18 @@ void __cdecl CL_CGameSP_CheckServerCommands(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_CGameSP_Shutdown(LocalClientNum_t param_1)
+void __cdecl CL_CGameSP_Shutdown(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].cgameInitCalled == false) {
-    if (clientUIActives[(int)param_1].cgameInitialized != false) {
+  if (clientUIActives[(int)localClientNum].cgameInitCalled == false) {
+    if (clientUIActives[(int)localClientNum].cgameInitialized != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x12a,
                          ASSERT_TYPE_ASSERT,"(!clUI->cgameInitialized)","%s");
@@ -402,8 +403,8 @@ void __cdecl CL_CGameSP_Shutdown(LocalClientNum_t param_1)
   }
   else {
     CG_MainSP_Shutdown();
-    clientUIActives[(int)param_1].cgameInitCalled = false;
-    clientUIActives[(int)param_1].cgameInitialized = false;
+    clientUIActives[(int)localClientNum].cgameInitCalled = false;
+    clientUIActives[(int)localClientNum].cgameInitialized = false;
     cls.isLoadComplete = false;
     cls.m_serverFrameDuration = 0;
     ClStatic::SetGameMapName(&cls,"");
@@ -415,14 +416,14 @@ void __cdecl CL_CGameSP_Shutdown(LocalClientNum_t param_1)
 
 // 141AF0D90  CL_CGameSP_LoadWorld  (client_sp/cl_cgame_sp.cpp:315)
 
-void __cdecl CL_CGameSP_LoadWorld(char *param_1)
+void __cdecl CL_CGameSP_LoadWorld(char *name)
 
 {
-  uint uVar1;
+  uint clientCount;
   int local_res10 [6];
   
-  uVar1 = CL_GetLocalClientActiveCount();
-  R_LoadWorld(uVar1,param_1,local_res10,false);
+  clientCount = CL_GetLocalClientActiveCount();
+  R_LoadWorld(clientCount,name,local_res10,false);
   SV_GameSP_SetCheckSum(local_res10[0]);
   return;
 }
@@ -436,7 +437,7 @@ void __cdecl CL_CGameSP_LoadWorld(char *param_1)
 
 CgClientSideEffectsSystemSP * __cdecl
 CgClientSideEffectsSystem::GetClientSideEffectsSystemCommon<CgClientSideEffectsSystemSP>
-          (LocalClientNum_t param_1)
+          (LocalClientNum_t localClientNum)
 
 {
   if (ms_allocatedType != SP) {
@@ -446,21 +447,21 @@ CgClientSideEffectsSystem::GetClientSideEffectsSystemCommon<CgClientSideEffectsS
                        "%s\n\tTrying to access the client-side effects system for localClientNum %d but the client-side effects system type does not match-> System Type:%d  Allocated Type:%d\n"
                       );
   }
-  if ((uint)ms_allocatedCount <= param_1) {
+  if ((uint)ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.h",0x142
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (ms_cseSystemArray[(int)param_1] == (CgClientSideEffectsSystem *)0x0) {
+  if (ms_cseSystemArray[(int)localClientNum] == (CgClientSideEffectsSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.h",0x143
                        ,ASSERT_TYPE_ASSERT,"(ms_cseSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated client-side effects system for localClientNum %d\n"
                       );
   }
-  return (CgClientSideEffectsSystemSP *)ms_cseSystemArray[(int)param_1];
+  return (CgClientSideEffectsSystemSP *)ms_cseSystemArray[(int)localClientNum];
 }
 
 
@@ -476,13 +477,13 @@ void __cdecl CL_CGameSP_ClearSoundAliasCache(void)
 
 // 141AF0DD0  CL_CGameSP_RegisterSoundAliasCacheEntry  (client_sp/cl_cgame_sp.cpp:331)
 
-void __cdecl CL_CGameSP_RegisterSoundAliasCacheEntry(int param_1)
+void __cdecl CL_CGameSP_RegisterSoundAliasCacheEntry(int soundString)
 
 {
   uint uVar1;
-  char *pcVar2;
+  char *name;
   
-  if (0x1ff < (uint)param_1) {
+  if (0x1ff < (uint)soundString) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x14e,
                        ASSERT_TYPE_ASSERT,
@@ -491,21 +492,21 @@ void __cdecl CL_CGameSP_RegisterSoundAliasCacheEntry(int param_1)
                        "soundString doesn\'t index ARRAY_COUNT( g_soundAliasListCache )\n\t%i not in [0, %i)"
                       );
   }
-  pcVar2 = CL_GetConfigString(param_1 + 0x96e);
-  uVar1 = SND_FindAliasId(pcVar2);
-  g_soundAliasListCache[param_1] = uVar1;
+  name = CL_GetConfigString(soundString + 0x96e);
+  uVar1 = SND_FindAliasId(name);
+  g_soundAliasListCache[soundString] = uVar1;
   return;
 }
 
 
 // 141AF0790  CL_CGameSP_GetSoundAliasListByName  (client_sp/cl_cgame_sp.cpp:342)
 
-SndAliasList * __cdecl CL_CGameSP_GetSoundAliasListByName(int param_1)
+SndAliasList * __cdecl CL_CGameSP_GetSoundAliasListByName(int soundString)
 
 {
   SndAliasList *pSVar1;
   
-  if (0x1ff < (uint)param_1) {
+  if (0x1ff < (uint)soundString) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x157,
                        ASSERT_TYPE_ASSERT,
@@ -514,8 +515,8 @@ SndAliasList * __cdecl CL_CGameSP_GetSoundAliasListByName(int param_1)
                        "soundString doesn\'t index ARRAY_COUNT( g_soundAliasListCache )\n\t%i not in [0, %i)"
                       );
   }
-  if (g_soundAliasListCache[param_1] != 0) {
-    pSVar1 = SND_FindAliasFromId(g_soundAliasListCache[param_1]);
+  if (g_soundAliasListCache[soundString] != 0) {
+    pSVar1 = SND_FindAliasFromId(g_soundAliasListCache[soundString]);
     return pSVar1;
   }
   return (SndAliasList *)0x0;
@@ -542,7 +543,8 @@ SndAliasList * __cdecl CL_CGameSP_GetSoundAliasListByName(int param_1)
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __cdecl
-CL_CGameSP_StartLoading(char *param_1,bool param_2,int param_3,bool param_4,int param_5)
+CL_CGameSP_StartLoading
+          (char *mapname,bool playMovie,int fullRenderStartup,bool savegame,int serverFrameDuration)
 
 {
   bool bVar1;
@@ -563,7 +565,7 @@ CL_CGameSP_StartLoading(char *param_1,bool param_2,int param_3,bool param_4,int 
       SND_ResetPauseDefaults();
     }
     ProfLoad_Begin("CL_InitRenderer");
-    if (param_3 == 0) {
+    if (fullRenderStartup == 0) {
       CL_Main_ResetViewport();
     }
     else {
@@ -571,22 +573,22 @@ CL_CGameSP_StartLoading(char *param_1,bool param_2,int param_3,bool param_4,int 
     }
     ProfLoad_End();
     Dvar_SetBool_Internal(cl_pregame,true);
-    cls.m_serverFrameDuration = param_5;
-    ClStatic::SetGameMapName(&cls,param_1);
+    cls.m_serverFrameDuration = serverFrameDuration;
+    ClStatic::SetGameMapName(&cls,mapname);
     ClStatic::SetActiveGameType(&cls,"");
     ProfLoad_Begin("CL_Main_StartHunkUsers");
     CL_Main_StartHunkUsers();
     ProfLoad_End();
-    if (((param_4) && (param_3 != 0)) && (bVar1 = Com_ScreenShotSaveGame_ScreenShotExists(), bVar1))
-    {
+    if (((savegame) && (fullRenderStartup != 0)) &&
+       (bVar1 = Com_ScreenShotSaveGame_ScreenShotExists(), bVar1)) {
       cls.displayScreenShotLoadingScreen = true;
     }
     else {
       cls.displayScreenShotLoadingScreen = false;
     }
     cls.startedMainThreadRenderLoop = 0;
-    if ((param_2) && (cls.displayScreenShotLoadingScreen == false)) {
-      CL_MainSP_PlayMapMovie(param_1);
+    if ((playMovie) && (cls.displayScreenShotLoadingScreen == false)) {
+      CL_MainSP_PlayMapMovie(mapname);
     }
     return;
   }
@@ -617,25 +619,25 @@ CL_CGameSP_StartLoading(char *param_1,bool param_2,int param_3,bool param_4,int 
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_CGameSP_Init_Internal(char *param_1,bool param_2)
+void __cdecl CL_CGameSP_Init_Internal(char *mapname,bool savegame)
 
 {
   char *pcVar1;
   char cVar2;
   bool bVar3;
-  GameModeType GVar4;
-  LocalClientNum_t LVar5;
-  char *pcVar6;
-  longlong lVar7;
+  GameModeType gameMode;
+  LocalClientNum_t localClientNum;
+  char *pcVar4;
+  longlong lVar5;
   
-  LVar5 = CL_GetOnlyLocalClientNum();
+  localClientNum = CL_GetOnlyLocalClientNum();
   Sys_Milliseconds();
-  if (param_1 == (char *)0x0) {
+  if (mapname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x1a3,
                        ASSERT_TYPE_ASSERT,"(mapname)","%s");
   }
-  if (*param_1 == '\0') {
+  if (*mapname == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x1a4,
                        ASSERT_TYPE_ASSERT,"(mapname[0])","%s");
@@ -646,7 +648,7 @@ void __cdecl CL_CGameSP_Init_Internal(char *param_1,bool param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x1a6,
                        ASSERT_TYPE_ASSERT,"(Com_IsAnyLocalServerRunning())","%s");
   }
-  Live_SetCurrentMapname(param_1);
+  Live_SetCurrentMapname(mapname);
   if ((ui_play_credits != (dvar_t *)0x0) && ((ui_play_credits->current).integer == 1)) {
     Live_SetCreditsContext();
   }
@@ -656,30 +658,30 @@ void __cdecl CL_CGameSP_Init_Internal(char *param_1,bool param_2)
                        ASSERT_TYPE_ASSERT,"(m_activeGameMapName[0])",
                        "%s\n\tRequested mapname before it was set");
   }
-  pcVar6 = cls.m_activeGameMapName;
-  lVar7 = 0x7fffffff;
+  pcVar4 = cls.m_activeGameMapName;
+  lVar5 = 0x7fffffff;
   do {
-    pcVar1 = param_1 + -0x150ad9974 + (longlong)pcVar6;
-    cVar2 = *pcVar6;
-    pcVar6 = pcVar6 + 1;
-    if (lVar7 == 0) break;
+    pcVar1 = mapname + -0x150ad9974 + (longlong)pcVar4;
+    cVar2 = *pcVar4;
+    pcVar4 = pcVar4 + 1;
+    if (lVar5 == 0) break;
     if (*pcVar1 != cVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x1af,
                          ASSERT_TYPE_ASSERT,"(0 == I_strcmp( mapname, cls.GetGameMapName() ))","%s")
       ;
     }
-    lVar7 = lVar7 + -1;
+    lVar5 = lVar5 + -1;
   } while (*pcVar1 != '\0');
   cls.isLoadComplete = true;
-  if (LOCAL_CLIENT_1 < LVar5) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)LVar5].connectionState != CA_LOADING) {
+  if (clientUIActives[(int)localClientNum].connectionState != CA_LOADING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x1b3,
                        ASSERT_TYPE_ASSERT,
@@ -691,7 +693,7 @@ void __cdecl CL_CGameSP_Init_Internal(char *param_1,bool param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x1b4,
                        ASSERT_TYPE_ASSERT,"(!cls.serverMessageSequence)","%s");
   }
-  if ((uint)cl_maxLocalClients <= LVar5) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_connection_sp.h",0x31,
                        ASSERT_TYPE_ASSERT,
@@ -703,30 +705,31 @@ void __cdecl CL_CGameSP_Init_Internal(char *param_1,bool param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_connection_sp.h",0x32,
                        ASSERT_TYPE_ASSERT,"(ms_activeConnectionType == GameModeType::SP)","%s");
   }
-  if (ClConnection::ms_connections[(int)LVar5] == (ClConnection *)0x0) {
+  if (ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_connection_sp.h",0x33,
                        ASSERT_TYPE_ASSERT,"(ms_connections[localClientNum])","%s");
   }
-  if (ClConnection::ms_connections[(int)LVar5][0x2043].m_localClientNum != LOCAL_CLIENT_0) {
+  if (ClConnection::ms_connections[(int)localClientNum][0x2043].m_localClientNum != LOCAL_CLIENT_0)
+  {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x1b5,
                        ASSERT_TYPE_ASSERT,
                        "(!ClConnectionSP::GetClientConnectionData( localClientNum )->serverCommands.header.sent)"
                        ,"%s");
   }
-  if (LVar5 < LOCAL_CLIENT_COUNT) {
-    clientUIActives[(int)LVar5].cgameInitCalled = true;
-    CG_MainSP_Init(param_2);
+  if (localClientNum < LOCAL_CLIENT_COUNT) {
+    clientUIActives[(int)localClientNum].cgameInitCalled = true;
+    CG_MainSP_Init(savegame);
     Sys_Milliseconds();
     Com_Printf(0xe,"CL_CGameSP_Init: %5.2f seconds\n");
     R_EndRegistration();
-    Con_ClearNotify(LVar5);
-    Con_InitConfig(LVar5,"console_sp.cfg");
+    Con_ClearNotify(localClientNum);
+    Con_InitConfig(localClientNum,"console_sp.cfg");
     Con_InitMessageBuffer();
     Con_InitGameMsgChannels();
-    GVar4 = Com_GameMode_GetActiveGameMode();
-    CL_Main_ReInitDevGUI(GVar4);
+    gameMode = Com_GameMode_GetActiveGameMode();
+    CL_Main_ReInitDevGUI(gameMode);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -759,25 +762,25 @@ void __cdecl CL_CGameSP_Init_Internal(char *param_1,bool param_2)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CL_CGameSP_Init(char *param_1,bool param_2)
+void __cdecl CL_CGameSP_Init(char *mapname,bool savegame)
 
 {
   char *pcVar1;
   char cVar2;
   bool bVar3;
-  GameModeType GVar4;
-  LocalClientNum_t LVar5;
-  char *pcVar6;
-  longlong lVar7;
+  GameModeType gameMode;
+  LocalClientNum_t localClientNum;
+  char *pcVar4;
+  longlong lVar5;
   
-  LVar5 = CL_GetOnlyLocalClientNum();
+  localClientNum = CL_GetOnlyLocalClientNum();
   Sys_Milliseconds();
-  if (param_1 == (char *)0x0) {
+  if (mapname == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x1a3,
                        ASSERT_TYPE_ASSERT,"(mapname)","%s");
   }
-  if (*param_1 == '\0') {
+  if (*mapname == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x1a4,
                        ASSERT_TYPE_ASSERT,"(mapname[0])","%s");
@@ -788,7 +791,7 @@ void __cdecl CL_CGameSP_Init(char *param_1,bool param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x1a6,
                        ASSERT_TYPE_ASSERT,"(Com_IsAnyLocalServerRunning())","%s");
   }
-  Live_SetCurrentMapname(param_1);
+  Live_SetCurrentMapname(mapname);
   if ((ui_play_credits != (dvar_t *)0x0) && ((ui_play_credits->current).integer == 1)) {
     Live_SetCreditsContext();
   }
@@ -798,30 +801,30 @@ void __cdecl CL_CGameSP_Init(char *param_1,bool param_2)
                        ASSERT_TYPE_ASSERT,"(m_activeGameMapName[0])",
                        "%s\n\tRequested mapname before it was set");
   }
-  pcVar6 = cls.m_activeGameMapName;
-  lVar7 = 0x7fffffff;
+  pcVar4 = cls.m_activeGameMapName;
+  lVar5 = 0x7fffffff;
   do {
-    pcVar1 = param_1 + -0x150ad9974 + (longlong)pcVar6;
-    cVar2 = *pcVar6;
-    pcVar6 = pcVar6 + 1;
-    if (lVar7 == 0) break;
+    pcVar1 = mapname + -0x150ad9974 + (longlong)pcVar4;
+    cVar2 = *pcVar4;
+    pcVar4 = pcVar4 + 1;
+    if (lVar5 == 0) break;
     if (*pcVar1 != cVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x1af,
                          ASSERT_TYPE_ASSERT,"(0 == I_strcmp( mapname, cls.GetGameMapName() ))","%s")
       ;
     }
-    lVar7 = lVar7 + -1;
+    lVar5 = lVar5 + -1;
   } while (*pcVar1 != '\0');
   cls.isLoadComplete = true;
-  if (LOCAL_CLIENT_1 < LVar5) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)LVar5].connectionState != CA_LOADING) {
+  if (clientUIActives[(int)localClientNum].connectionState != CA_LOADING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x1b3,
                        ASSERT_TYPE_ASSERT,
@@ -833,7 +836,7 @@ void __cdecl CL_CGameSP_Init(char *param_1,bool param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x1b4,
                        ASSERT_TYPE_ASSERT,"(!cls.serverMessageSequence)","%s");
   }
-  if ((uint)cl_maxLocalClients <= LVar5) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_connection_sp.h",0x31,
                        ASSERT_TYPE_ASSERT,
@@ -845,30 +848,31 @@ void __cdecl CL_CGameSP_Init(char *param_1,bool param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_connection_sp.h",0x32,
                        ASSERT_TYPE_ASSERT,"(ms_activeConnectionType == GameModeType::SP)","%s");
   }
-  if (ClConnection::ms_connections[(int)LVar5] == (ClConnection *)0x0) {
+  if (ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_connection_sp.h",0x33,
                        ASSERT_TYPE_ASSERT,"(ms_connections[localClientNum])","%s");
   }
-  if (ClConnection::ms_connections[(int)LVar5][0x2043].m_localClientNum != LOCAL_CLIENT_0) {
+  if (ClConnection::ms_connections[(int)localClientNum][0x2043].m_localClientNum != LOCAL_CLIENT_0)
+  {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x1b5,
                        ASSERT_TYPE_ASSERT,
                        "(!ClConnectionSP::GetClientConnectionData( localClientNum )->serverCommands.header.sent)"
                        ,"%s");
   }
-  if (LVar5 < LOCAL_CLIENT_COUNT) {
-    clientUIActives[(int)LVar5].cgameInitCalled = true;
-    CG_MainSP_Init(param_2);
+  if (localClientNum < LOCAL_CLIENT_COUNT) {
+    clientUIActives[(int)localClientNum].cgameInitCalled = true;
+    CG_MainSP_Init(savegame);
     Sys_Milliseconds();
     Com_Printf(0xe,"CL_CGameSP_Init: %5.2f seconds\n");
     R_EndRegistration();
-    Con_ClearNotify(LVar5);
-    Con_InitConfig(LVar5,"console_sp.cfg");
+    Con_ClearNotify(localClientNum);
+    Con_InitConfig(localClientNum,"console_sp.cfg");
     Con_InitMessageBuffer();
     Con_InitGameMsgChannels();
-    GVar4 = Com_GameMode_GetActiveGameMode();
-    CL_Main_ReInitDevGUI(GVar4);
+    gameMode = Com_GameMode_GetActiveGameMode();
+    CL_Main_ReInitDevGUI(gameMode);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -904,26 +908,26 @@ void __cdecl CL_CGameSP_FirstSnapshot(void)
 
 {
   void *pvVar1;
-  LocalClientNum_t LVar2;
-  ulonglong uVar3;
+  LocalClientNum_t localClientNum;
+  ulonglong uVar2;
   
-  LVar2 = CL_GetOnlyLocalClientNum();
-  Con_ServerTimeJumped(LVar2,com_time);
-  if (LOCAL_CLIENT_1 < LVar2) {
+  localClientNum = CL_GetOnlyLocalClientNum();
+  Con_ServerTimeJumped(localClientNum,com_time);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)LVar2].isRunning == false) {
+  if (clientUIActives[(int)localClientNum].isRunning == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x21a,
                        ASSERT_TYPE_ASSERT,"(clUI->isRunning)","%s");
   }
-  uVar3 = (ulonglong)_tls_index;
+  uVar2 = (ulonglong)_tls_index;
   cls.animFrametime = 0;
-  if (*(longlong *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar3 * 8) + 0x110) != 0) {
+  if (*(longlong *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar2 * 8) + 0x110) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x54,
                        ASSERT_TYPE_ASSERT,"( ( ms_activeBgs == 0 ) )","( ms_activeBgs ) = %p");
@@ -935,23 +939,23 @@ void __cdecl CL_CGameSP_FirstSnapshot(void)
                        "%s\n\tTrying to set the active bgs to the client game static but the allocated type is not known."
                       );
   }
-  if ((uint)CgStatic::ms_allocatedCount <= LVar2) {
+  if ((uint)CgStatic::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x56,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgStatic::ms_cgameStaticsArray[(int)LVar2] == (CgStatic *)0x0) {
+  if (CgStatic::ms_cgameStaticsArray[(int)localClientNum] == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x57,
                        ASSERT_TYPE_ASSERT,"(ms_cgameStaticsArray[localClientNum] != 0)",
                        "%s\n\tTrying to set the active bgs to the client game static but the client game static has not been allocated"
                       );
   }
-  *(CgStatic **)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar3 * 8) + 0x110) =
-       CgStatic::ms_cgameStaticsArray[(int)LVar2];
-  CG_SnapshotSP_FirstSnapshot(LVar2);
+  *(CgStatic **)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar2 * 8) + 0x110) =
+       CgStatic::ms_cgameStaticsArray[(int)localClientNum];
+  CG_SnapshotSP_FirstSnapshot(localClientNum);
   pvVar1 = ThreadLocalStoragePointer;
   if (CgStatic::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
@@ -960,30 +964,30 @@ void __cdecl CL_CGameSP_FirstSnapshot(void)
                        "%s\n\tTrying to clear the active bgs from the client game statics but the allocated type is not known."
                       );
   }
-  if ((uint)CgStatic::ms_allocatedCount <= LVar2) {
+  if ((uint)CgStatic::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x61,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgStatic::ms_cgameStaticsArray[(int)LVar2] == (CgStatic *)0x0) {
+  if (CgStatic::ms_cgameStaticsArray[(int)localClientNum] == (CgStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",0x62,
                        ASSERT_TYPE_ASSERT,"(ms_cgameStaticsArray[localClientNum] != 0)",
                        "%s\n\tTrying to clear the active bgs from the client game statics but the client game static has not been allocated"
                       );
   }
-  if (*(CgStatic **)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar3 * 8) + 0x110) !=
-      CgStatic::ms_cgameStaticsArray[(int)LVar2]) {
+  if (*(CgStatic **)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar2 * 8) + 0x110) !=
+      CgStatic::ms_cgameStaticsArray[(int)localClientNum]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static.h",99,
                        ASSERT_TYPE_ASSERT,
                        "( ( ms_activeBgs == ms_cgameStaticsArray[localClientNum] ) )",
                        "( ms_activeBgs ) = %p");
   }
-  clientUIActives[(int)LVar2].cgameInitialized = true;
-  *(undefined8 *)(*(longlong *)((longlong)pvVar1 + uVar3 * 8) + 0x110) = 0;
+  clientUIActives[(int)localClientNum].cgameInitialized = true;
+  *(undefined8 *)(*(longlong *)((longlong)pvVar1 + uVar2 * 8) + 0x110) = 0;
   return;
 }
 
@@ -1019,12 +1023,12 @@ void __cdecl CL_CGameSP_SetActive(void)
 void __cdecl CL_CGameSP_CreateNextSnap(void)
 
 {
-  LocalClientNum_t LVar1;
-  int iVar2;
+  LocalClientNum_t localClientNum;
+  int iVar1;
   
-  LVar1 = CL_GetOnlyLocalClientNum();
-  iVar2 = SV_GetPartialFrametime();
-  CG_SnapshotSP_CreateNextSnap(LVar1,(float)iVar2 * 0.001,1);
+  localClientNum = CL_GetOnlyLocalClientNum();
+  iVar1 = SV_GetPartialFrametime();
+  CG_SnapshotSP_CreateNextSnap(localClientNum,(float)iVar1 * 0.001,1);
   return;
 }
 
@@ -1034,28 +1038,28 @@ void __cdecl CL_CGameSP_CreateNextSnap(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CL_CGameSP_WriteWeapon(MemoryFile *param_1,Weapon *param_2)
+void __cdecl CL_CGameSP_WriteWeapon(MemoryFile *memFile,Weapon *r_weapon)
 
 {
-  char *pcVar1;
+  char *string;
   undefined1 auStackY_248 [32];
   char local_218 [512];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_248;
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x249,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  if (param_2->weaponIdx == 0) {
-    pcVar1 = "";
+  if (r_weapon->weaponIdx == 0) {
+    string = "";
   }
   else {
-    BG_GetWeaponName(param_2,local_218,0x200);
-    pcVar1 = local_218;
+    BG_GetWeaponName(r_weapon,local_218,0x200);
+    string = local_218;
   }
-  MemFile_WriteCString(param_1,pcVar1);
+  MemFile_WriteCString(memFile,string);
   return;
 }
 
@@ -1089,7 +1093,7 @@ void __cdecl CL_CGameSP_WriteWeapon(MemoryFile *param_1,Weapon *param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CL_CGameSP_RestoreSettings(MemoryFile *param_1,LocalClientNum_t param_2)
+void __cdecl CL_CGameSP_RestoreSettings(MemoryFile *memFile,LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -1121,25 +1125,25 @@ void __cdecl CL_CGameSP_RestoreSettings(MemoryFile *param_1,LocalClientNum_t par
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x291,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  bVar1 = MemFile_IsWriting(param_1);
+  bVar1 = MemFile_IsWriting(memFile);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x292,
                        ASSERT_TYPE_ASSERT,"(!MemFile_IsWriting( memFile ))","%s");
   }
-  pCVar3 = ClActiveClientSP::GetClientSP(param_2);
-  pcVar4 = CG_GetLocalClientGlobals(param_2);
-  if (param_1 == (MemoryFile *)0x0) {
+  pCVar3 = ClActiveClientSP::GetClientSP(localClientNum);
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x282,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  pcVar5 = MemFile_ReadCString(param_1);
+  pcVar5 = MemFile_ReadCString(memFile);
   if ((pcVar5 == (char *)0x0) || (*pcVar5 == '\0')) {
     lVar9._0_2_ = 0;
     lVar9._2_2_ = 0;
@@ -1230,12 +1234,12 @@ void __cdecl CL_CGameSP_RestoreSettings(MemoryFile *param_1,LocalClientNum_t par
   *(undefined4 *)&pCVar3->_padding_ = uVar8;
   BG_ConvertWeaponToHexString(pWVar6,local_a8,0x79);
   Com_Printf(0x11,"CL_CGameSP_RestoreSettings: Read selected weapon %s.\n");
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x282,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  pcVar5 = MemFile_ReadCString(param_1);
+  pcVar5 = MemFile_ReadCString(memFile);
   if ((pcVar5 == (char *)0x0) || (*pcVar5 == '\0')) {
     uVar10._0_2_ = 0;
     uVar10._2_2_ = 0;
@@ -1323,7 +1327,7 @@ void __cdecl CL_CGameSP_RestoreSettings(MemoryFile *param_1,LocalClientNum_t par
   *(undefined8 *)((longlong)&pCVar3->_padding_ + 4) = uVar20;
   *(undefined8 *)((longlong)&pCVar3->_padding_ + 4) = uVar22;
   *(undefined4 *)((longlong)&pCVar3->_padding_ + 4) = uVar7;
-  MemFile_ReadData(param_1,1,local_f8);
+  MemFile_ReadData(memFile,1,local_f8);
   *(byte *)&pCVar3->_padding_ = local_f8[0] & 1;
   uVar2 = local_f8[0] >> 1 & 1;
   pcVar4->weaponSelectInAlt = uVar2;
@@ -1366,18 +1370,18 @@ void __cdecl CL_CGameSP_RestoreSettings(MemoryFile *param_1,LocalClientNum_t par
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl CL_CGameSP_ArchiveClientState(MemoryFile *param_1)
+void __cdecl CL_CGameSP_ArchiveClientState(MemoryFile *memFile)
 
 {
   CgClientSideEffectsSystem *this;
   byte bVar1;
   dvar_t *pdVar2;
+  bool isWriting;
   bool bVar3;
-  bool bVar4;
-  LocalClientNum_t LVar5;
-  ulong64 uVar6;
-  ClActiveClientSP *pCVar7;
-  cg_t *pcVar8;
+  LocalClientNum_t localClientNum;
+  ulong64 uVar4;
+  ClActiveClientSP *pCVar5;
+  cg_t *pcVar6;
   undefined1 auStackY_118 [32];
   byte local_c8 [8];
   undefined8 local_c0;
@@ -1386,7 +1390,7 @@ void __cdecl CL_CGameSP_ArchiveClientState(MemoryFile *param_1)
   
   local_c0 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_118;
-  LVar5 = CL_GetOnlyLocalClientNum();
+  localClientNum = CL_GetOnlyLocalClientNum();
   Sys_ProfBeginNamedEvent(0xffffa500,"CL_CGameSP_ArchiveClientState");
   if (CgClientSideEffectsSystem::ms_allocatedType != SP) {
                     /* WARNING: Subroutine does not return */
@@ -1395,31 +1399,31 @@ void __cdecl CL_CGameSP_ArchiveClientState(MemoryFile *param_1)
                        "%s\n\tTrying to access the client-side effects system for localClientNum %d but the client-side effects system type does not match-> System Type:%d  Allocated Type:%d\n"
                       );
   }
-  if ((uint)CgClientSideEffectsSystem::ms_allocatedCount <= LVar5) {
+  if ((uint)CgClientSideEffectsSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.h",0x142
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgClientSideEffectsSystem::ms_cseSystemArray[(int)LVar5] == (CgClientSideEffectsSystem *)0x0)
-  {
+  if (CgClientSideEffectsSystem::ms_cseSystemArray[(int)localClientNum] ==
+      (CgClientSideEffectsSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_client_side_effects.h",0x143
                        ,ASSERT_TYPE_ASSERT,"(ms_cseSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated client-side effects system for localClientNum %d\n"
                       );
   }
-  this = CgClientSideEffectsSystem::ms_cseSystemArray[(int)LVar5];
-  bVar3 = MemFile_IsWriting(param_1);
-  if (bVar3) {
-    MemFile_StartSegment(param_1,7,StreamModeSource_SPArchiveClientSTate);
-    uVar6 = MemFile_GetUsedSize(param_1);
-    ProfMem_Begin("sound",uVar6);
-    SND_Save(param_1);
-    uVar6 = MemFile_GetUsedSize(param_1);
-    ProfMem_End(uVar6);
-    MemFile_StartSegment(param_1,8,StreamModeSource_SPArchiveClientSTate);
+  this = CgClientSideEffectsSystem::ms_cseSystemArray[(int)localClientNum];
+  isWriting = MemFile_IsWriting(memFile);
+  if (isWriting) {
+    MemFile_StartSegment(memFile,7,StreamModeSource_SPArchiveClientSTate);
+    uVar4 = MemFile_GetUsedSize(memFile);
+    ProfMem_Begin("sound",uVar4);
+    SND_Save(memFile);
+    uVar4 = MemFile_GetUsedSize(memFile);
+    ProfMem_End(uVar4);
+    MemFile_StartSegment(memFile,8,StreamModeSource_SPArchiveClientSTate);
     pdVar2 = DCONST_DVARBOOL_developer_createfx;
     if (DCONST_DVARBOOL_developer_createfx == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1428,58 +1432,58 @@ void __cdecl CL_CGameSP_ArchiveClientState(MemoryFile *param_1)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_developer_createfx);
     if ((pdVar2->current).enabled == false) {
-      uVar6 = MemFile_GetUsedSize(param_1);
-      ProfMem_Begin("FX",uVar6);
+      uVar4 = MemFile_GetUsedSize(memFile);
+      ProfMem_Begin("FX",uVar4);
       Sys_ProfBeginNamedEvent(0xffffffff,"Client Archive FX_Save");
-      FX_Save(LVar5,param_1);
+      FX_Save(localClientNum,memFile);
       Sys_ProfEndNamedEvent();
-      uVar6 = MemFile_GetUsedSize(param_1);
-      ProfMem_End(uVar6);
+      uVar4 = MemFile_GetUsedSize(memFile);
+      ProfMem_End(uVar4);
     }
-    uVar6 = MemFile_GetUsedSize(param_1);
-    ProfMem_Begin("OcclusionQuery",uVar6);
-    RB_Query_Save(param_1);
-    uVar6 = MemFile_GetUsedSize(param_1);
-    ProfMem_End(uVar6);
-    uVar6 = MemFile_GetUsedSize(param_1);
-    ProfMem_Begin("Glass",uVar6);
-    Glass_Save(param_1);
-    uVar6 = MemFile_GetUsedSize(param_1);
-    ProfMem_End(uVar6);
-    if (param_1 == (MemoryFile *)0x0) {
+    uVar4 = MemFile_GetUsedSize(memFile);
+    ProfMem_Begin("OcclusionQuery",uVar4);
+    RB_Query_Save(memFile);
+    uVar4 = MemFile_GetUsedSize(memFile);
+    ProfMem_End(uVar4);
+    uVar4 = MemFile_GetUsedSize(memFile);
+    ProfMem_Begin("Glass",uVar4);
+    Glass_Save(memFile);
+    uVar4 = MemFile_GetUsedSize(memFile);
+    ProfMem_End(uVar4);
+    if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x25a,
                          ASSERT_TYPE_ASSERT,"(memFile)","%s");
     }
-    bVar4 = MemFile_IsWriting(param_1);
-    if (!bVar4) {
+    bVar3 = MemFile_IsWriting(memFile);
+    if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_sp\\cl_cgame_sp.cpp",0x25b,
                          ASSERT_TYPE_ASSERT,"(MemFile_IsWriting( memFile ))","%s");
     }
-    pCVar7 = ClActiveClientSP::GetClientSP(LVar5);
-    pcVar8 = CG_GetLocalClientGlobals(LVar5);
-    BG_ConvertWeaponToHexString(&pcVar8->weaponSelect,local_b8,0x79);
+    pCVar5 = ClActiveClientSP::GetClientSP(localClientNum);
+    pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+    BG_ConvertWeaponToHexString(&pcVar6->weaponSelect,local_b8,0x79);
     Com_Printf(0x11,"CL_CGameSP_SaveSettings: Writing selected weapon %s.\n");
-    CL_CGameSP_WriteWeapon(param_1,&pcVar8->weaponSelect);
-    CL_CGameSP_WriteWeapon(param_1,&pcVar8->equippedOffHand);
-    bVar4 = (char)pCVar7->_padding_ != '\0';
-    bVar1 = bVar4 | 2;
-    if (pcVar8->weaponSelectInAlt == 0) {
-      bVar1 = bVar4;
+    CL_CGameSP_WriteWeapon(memFile,&pcVar6->weaponSelect);
+    CL_CGameSP_WriteWeapon(memFile,&pcVar6->equippedOffHand);
+    bVar3 = (char)pCVar5->_padding_ != '\0';
+    bVar1 = bVar3 | 2;
+    if (pcVar6->weaponSelectInAlt == 0) {
+      bVar1 = bVar3;
     }
     local_c8[0] = bVar1 | 4;
-    if (pcVar8->equipSelectInAlt == false) {
+    if (pcVar6->equipSelectInAlt == false) {
       local_c8[0] = bVar1;
     }
-    MemFile_WriteData(param_1,1,local_c8);
-    CgClientSideEffectsSystemSP::Save((CgClientSideEffectsSystemSP *)this,param_1,LVar5);
-    Con_SaveChannels(param_1);
+    MemFile_WriteData(memFile,1,local_c8);
+    CgClientSideEffectsSystemSP::Save((CgClientSideEffectsSystemSP *)this,memFile,localClientNum);
+    Con_SaveChannels(memFile);
   }
   else {
-    MemFile_MoveToSegment(param_1,7,StreamModeSource_SPArchiveClientSTate);
-    SND_Restore(param_1);
-    MemFile_MoveToSegment(param_1,8,StreamModeSource_SPArchiveClientSTate);
+    MemFile_MoveToSegment(memFile,7,StreamModeSource_SPArchiveClientSTate);
+    SND_Restore(memFile);
+    MemFile_MoveToSegment(memFile,8,StreamModeSource_SPArchiveClientSTate);
     pdVar2 = DCONST_DVARBOOL_developer_createfx;
     if (DCONST_DVARBOOL_developer_createfx == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1488,25 +1492,26 @@ void __cdecl CL_CGameSP_ArchiveClientState(MemoryFile *param_1)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_developer_createfx);
     if ((pdVar2->current).enabled == false) {
-      FX_Restore(LVar5,param_1);
+      FX_Restore(localClientNum,memFile);
     }
-    RB_Query_Restore(param_1);
-    Glass_Restore(param_1);
-    CL_CGameSP_RestoreSettings(param_1,LVar5);
-    CgClientSideEffectsSystemSP::Restore((CgClientSideEffectsSystemSP *)this,param_1,LVar5);
-    Con_RestoreChannels(param_1);
+    RB_Query_Restore(memFile);
+    Glass_Restore(memFile);
+    CL_CGameSP_RestoreSettings(memFile,localClientNum);
+    CgClientSideEffectsSystemSP::Restore((CgClientSideEffectsSystemSP *)this,memFile,localClientNum)
+    ;
+    Con_RestoreChannels(memFile);
   }
-  CL_ArchiveMessages(param_1);
-  pCVar7 = ClActiveClientSP::GetClientSP(LVar5);
-  MemFile_ArchiveData(param_1,4,(void *)((longlong)&pCVar7->_padding_ + 4));
-  MemFile_ArchiveData(param_1,8,&pCVar7->_padding_);
-  MemFile_ArchiveData(param_1,8,&pCVar7->_padding_);
-  MemFile_ArchiveData(param_1,4,&pCVar7->_padding_);
-  MemFile_ArchiveData(param_1,8,&pCVar7->_padding_);
-  CG_DrawSP_ArchiveState(LVar5,param_1);
-  AimAssist_ArchiveState(LVar5,param_1);
-  CG_PIP_ArchiveState(LVar5,param_1);
-  CG_Gesture_ArchiveState(LVar5,param_1,bVar3);
+  CL_ArchiveMessages(memFile);
+  pCVar5 = ClActiveClientSP::GetClientSP(localClientNum);
+  MemFile_ArchiveData(memFile,4,(void *)((longlong)&pCVar5->_padding_ + 4));
+  MemFile_ArchiveData(memFile,8,&pCVar5->_padding_);
+  MemFile_ArchiveData(memFile,8,&pCVar5->_padding_);
+  MemFile_ArchiveData(memFile,4,&pCVar5->_padding_);
+  MemFile_ArchiveData(memFile,8,&pCVar5->_padding_);
+  CG_DrawSP_ArchiveState(localClientNum,memFile);
+  AimAssist_ArchiveState(localClientNum,memFile);
+  CG_PIP_ArchiveState(localClientNum,memFile);
+  CG_Gesture_ArchiveState(localClientNum,memFile,isWriting);
   if (CgVehicleSystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x196,
@@ -1514,20 +1519,21 @@ void __cdecl CL_CGameSP_ArchiveClientState(MemoryFile *param_1)
                        "%s\n\tTrying to access the vehicle system for localClientNum %d but the vehicle system type is not known\n"
                       );
   }
-  if ((uint)CgVehicleSystem::ms_allocatedCount <= LVar5) {
+  if ((uint)CgVehicleSystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x197,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgVehicleSystem::ms_vehicleSystemArray[(int)LVar5] == (CgVehicleSystem *)0x0) {
+  if (CgVehicleSystem::ms_vehicleSystemArray[(int)localClientNum] == (CgVehicleSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle.h",0x198,
                        ASSERT_TYPE_ASSERT,"(ms_vehicleSystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated vehicle system for localClientNum %d\n");
   }
-  CgVehicleSystem::ArchiveVehicles(CgVehicleSystem::ms_vehicleSystemArray[(int)LVar5],param_1);
+  CgVehicleSystem::ArchiveVehicles
+            (CgVehicleSystem::ms_vehicleSystemArray[(int)localClientNum],memFile);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -1537,12 +1543,12 @@ void __cdecl CL_CGameSP_ArchiveClientState(MemoryFile *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-ServerCommandsSP * __cdecl CL_CGameSP_GetServerCommands(LocalClientNum_t param_1)
+ServerCommandsSP * __cdecl CL_CGameSP_GetServerCommands(LocalClientNum_t localClientNum)
 
 {
   ClConnectionDataSP *pCVar1;
   
-  pCVar1 = ClConnectionSP::GetClientConnectionData(param_1);
+  pCVar1 = ClConnectionSP::GetClientConnectionData(localClientNum);
   return &pCVar1->serverCommands;
 }
 

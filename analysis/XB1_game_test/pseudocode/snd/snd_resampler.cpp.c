@@ -2,10 +2,10 @@
 
 // 1427656C0  Resampler_Initialize  (snd/snd_resampler.cpp:91)
 
-void __cdecl Resampler_Initialize(SndResamplerState *param_1)
+void __cdecl Resampler_Initialize(SndResamplerState *outState)
 
 {
-  param_1->t = 0.0;
+  outState->t = 0.0;
   return;
 }
 
@@ -14,7 +14,7 @@ void __cdecl Resampler_Initialize(SndResamplerState *param_1)
 
 void __cdecl
 Resampler_ResampleInternal<ResamplerPosition_CircularBuf>
-          (ResamplerPosition_CircularBuf *param_1,uint param_2,float *param_3,float *param_4)
+          (ResamplerPosition_CircularBuf *position,uint samplesToGenerate,float *src,float *dest)
 
 {
   float fVar1;
@@ -43,70 +43,70 @@ Resampler_ResampleInternal<ResamplerPosition_CircularBuf>
   float fVar24;
   float fVar25;
   
-  uVar20 = param_2 >> 2;
+  uVar20 = samplesToGenerate >> 2;
   if (uVar20 != 0) {
-    uVar14 = param_1->pos;
-    uVar15 = param_1->nextPos;
-    fVar1 = param_1->interpStep;
+    uVar14 = position->pos;
+    uVar15 = position->nextPos;
+    fVar1 = position->interpStep;
     uVar18 = (ulonglong)uVar20;
-    pfVar17 = param_4;
-    fVar24 = param_1->interp;
+    pfVar17 = dest;
+    fVar24 = position->interp;
     do {
       fVar22 = fVar24 + fVar1;
-      fVar2 = param_3[uVar14];
-      fVar3 = param_3[uVar15];
-      param_1->interp = fVar22;
+      fVar2 = src[uVar14];
+      fVar3 = src[uVar15];
+      position->interp = fVar22;
       if (1.0 <= fVar22) {
         iVar21 = (int)fVar22;
-        uVar14 = (uVar14 + iVar21) % param_1->bufSize;
+        uVar14 = (uVar14 + iVar21) % position->bufSize;
         fVar22 = fVar22 - (float)iVar21;
-        param_1->pos = uVar14;
-        param_1->interp = fVar22;
-        uVar15 = (uVar14 + iVar21) % param_1->bufSize;
-        param_1->consumed = param_1->consumed + iVar21;
-        param_1->nextPos = uVar15;
+        position->pos = uVar14;
+        position->interp = fVar22;
+        uVar15 = (uVar14 + iVar21) % position->bufSize;
+        position->consumed = position->consumed + iVar21;
+        position->nextPos = uVar15;
       }
       fVar8 = fVar22 + fVar1;
-      fVar25 = param_3[uVar14];
-      fVar23 = param_3[uVar15];
-      param_1->interp = fVar8;
+      fVar25 = src[uVar14];
+      fVar23 = src[uVar15];
+      position->interp = fVar8;
       if (1.0 <= fVar8) {
         iVar21 = (int)fVar8;
-        uVar14 = (uVar14 + iVar21) % param_1->bufSize;
+        uVar14 = (uVar14 + iVar21) % position->bufSize;
         fVar8 = fVar8 - (float)iVar21;
-        param_1->pos = uVar14;
-        param_1->interp = fVar8;
-        uVar15 = (uVar14 + iVar21) % param_1->bufSize;
-        param_1->consumed = param_1->consumed + iVar21;
-        param_1->nextPos = uVar15;
+        position->pos = uVar14;
+        position->interp = fVar8;
+        uVar15 = (uVar14 + iVar21) % position->bufSize;
+        position->consumed = position->consumed + iVar21;
+        position->nextPos = uVar15;
       }
       fVar9 = fVar8 + fVar1;
-      fVar4 = param_3[uVar14];
-      fVar5 = param_3[uVar15];
-      param_1->interp = fVar9;
+      fVar4 = src[uVar14];
+      fVar5 = src[uVar15];
+      position->interp = fVar9;
       if (1.0 <= fVar9) {
         iVar21 = (int)fVar9;
-        uVar14 = (uVar14 + iVar21) % param_1->bufSize;
+        uVar14 = (uVar14 + iVar21) % position->bufSize;
         fVar9 = fVar9 - (float)iVar21;
-        param_1->pos = uVar14;
-        param_1->interp = fVar9;
-        uVar15 = (uVar14 + iVar21) % param_1->bufSize;
-        param_1->consumed = param_1->consumed + iVar21;
-        param_1->nextPos = uVar15;
+        position->pos = uVar14;
+        position->interp = fVar9;
+        uVar15 = (uVar14 + iVar21) % position->bufSize;
+        position->consumed = position->consumed + iVar21;
+        position->nextPos = uVar15;
       }
       fVar10 = fVar9 + fVar1;
-      fVar6 = param_3[uVar14];
-      fVar7 = param_3[uVar15];
-      param_1->interp = fVar10;
+      fVar6 = src[uVar14];
+      fVar7 = src[uVar15];
+      position->interp = fVar10;
       if (1.0 <= fVar10) {
         iVar21 = (int)fVar10;
-        uVar14 = (uVar14 + iVar21) % param_1->bufSize;
+        uVar14 = (uVar14 + iVar21) % position->bufSize;
         fVar10 = fVar10 - (float)iVar21;
-        param_1->pos = uVar14;
-        param_1->interp = fVar10;
-        uVar15 = (uVar14 + iVar21) % param_1->bufSize;
-        param_1->consumed = param_1->consumed + iVar21;
-        param_1->nextPos = uVar15;
+        position->pos = uVar14;
+        position->interp = fVar10;
+        uVar15 = (uVar14 + iVar21) % position->bufSize;
+        position->consumed = position->consumed + iVar21;
+        position->nextPos = uVar15;
       }
       auVar11 = vinsertps_avx(ZEXT416((uint)fVar24),ZEXT416((uint)fVar22),0x10);
       auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)fVar8),0x20);
@@ -129,102 +129,102 @@ Resampler_ResampleInternal<ResamplerPosition_CircularBuf>
   }
   uVar14 = uVar20 * 4;
   uVar18 = (ulonglong)uVar14;
-  if (uVar14 < param_2) {
-    if (3 < param_2 + uVar20 * -4) {
-      uVar15 = param_1->pos;
-      pfVar17 = param_4 + uVar18 + 2;
-      fVar1 = param_1->interpStep;
-      fVar24 = param_1->interp;
-      uVar16 = param_1->nextPos;
-      uVar20 = ((param_2 + uVar20 * -4) - 4 >> 2) + 1;
+  if (uVar14 < samplesToGenerate) {
+    if (3 < samplesToGenerate + uVar20 * -4) {
+      uVar15 = position->pos;
+      pfVar17 = dest + uVar18 + 2;
+      fVar1 = position->interpStep;
+      fVar24 = position->interp;
+      uVar16 = position->nextPos;
+      uVar20 = ((samplesToGenerate + uVar20 * -4) - 4 >> 2) + 1;
       uVar19 = (ulonglong)uVar20;
       uVar18 = (ulonglong)(uVar14 + uVar20 * 4);
       do {
         fVar22 = fVar1 + fVar24;
-        fVar2 = param_3[uVar15];
-        fVar3 = param_3[uVar16];
-        param_1->interp = fVar22;
+        fVar2 = src[uVar15];
+        fVar3 = src[uVar16];
+        position->interp = fVar22;
         if (1.0 <= fVar22) {
           iVar21 = (int)fVar22;
-          uVar15 = (uVar15 + iVar21) % param_1->bufSize;
+          uVar15 = (uVar15 + iVar21) % position->bufSize;
           fVar22 = fVar22 - (float)iVar21;
-          param_1->pos = uVar15;
-          param_1->interp = fVar22;
-          uVar16 = (uVar15 + iVar21) % param_1->bufSize;
-          param_1->consumed = param_1->consumed + iVar21;
-          param_1->nextPos = uVar16;
+          position->pos = uVar15;
+          position->interp = fVar22;
+          uVar16 = (uVar15 + iVar21) % position->bufSize;
+          position->consumed = position->consumed + iVar21;
+          position->nextPos = uVar16;
         }
         fVar25 = fVar1 + fVar22;
         pfVar17[-2] = (fVar3 - fVar2) * fVar24 + fVar2;
-        fVar24 = param_3[uVar15];
-        fVar2 = param_3[uVar16];
-        param_1->interp = fVar25;
+        fVar24 = src[uVar15];
+        fVar2 = src[uVar16];
+        position->interp = fVar25;
         if (1.0 <= fVar25) {
           iVar21 = (int)fVar25;
-          uVar15 = (uVar15 + iVar21) % param_1->bufSize;
+          uVar15 = (uVar15 + iVar21) % position->bufSize;
           fVar25 = fVar25 - (float)iVar21;
-          param_1->pos = uVar15;
-          param_1->interp = fVar25;
-          uVar16 = (uVar15 + iVar21) % param_1->bufSize;
-          param_1->consumed = param_1->consumed + iVar21;
-          param_1->nextPos = uVar16;
+          position->pos = uVar15;
+          position->interp = fVar25;
+          uVar16 = (uVar15 + iVar21) % position->bufSize;
+          position->consumed = position->consumed + iVar21;
+          position->nextPos = uVar16;
         }
         fVar23 = fVar1 + fVar25;
         pfVar17[-1] = (fVar2 - fVar24) * fVar22 + fVar24;
-        fVar2 = param_3[uVar15];
-        fVar3 = param_3[uVar16];
-        param_1->interp = fVar23;
+        fVar2 = src[uVar15];
+        fVar3 = src[uVar16];
+        position->interp = fVar23;
         if (1.0 <= fVar23) {
           iVar21 = (int)fVar23;
-          uVar15 = (uVar15 + iVar21) % param_1->bufSize;
+          uVar15 = (uVar15 + iVar21) % position->bufSize;
           fVar23 = fVar23 - (float)iVar21;
-          param_1->pos = uVar15;
-          param_1->interp = fVar23;
-          uVar16 = (uVar15 + iVar21) % param_1->bufSize;
-          param_1->consumed = param_1->consumed + iVar21;
-          param_1->nextPos = uVar16;
+          position->pos = uVar15;
+          position->interp = fVar23;
+          uVar16 = (uVar15 + iVar21) % position->bufSize;
+          position->consumed = position->consumed + iVar21;
+          position->nextPos = uVar16;
         }
         fVar24 = fVar1 + fVar23;
         *pfVar17 = (fVar3 - fVar2) * fVar25 + fVar2;
-        fVar2 = param_3[uVar15];
-        fVar3 = param_3[uVar16];
-        param_1->interp = fVar24;
+        fVar2 = src[uVar15];
+        fVar3 = src[uVar16];
+        position->interp = fVar24;
         if (1.0 <= fVar24) {
           iVar21 = (int)fVar24;
-          uVar15 = (uVar15 + iVar21) % param_1->bufSize;
+          uVar15 = (uVar15 + iVar21) % position->bufSize;
           fVar24 = fVar24 - (float)iVar21;
-          param_1->pos = uVar15;
-          param_1->interp = fVar24;
-          uVar16 = (uVar15 + iVar21) % param_1->bufSize;
-          param_1->consumed = param_1->consumed + iVar21;
-          param_1->nextPos = uVar16;
+          position->pos = uVar15;
+          position->interp = fVar24;
+          uVar16 = (uVar15 + iVar21) % position->bufSize;
+          position->consumed = position->consumed + iVar21;
+          position->nextPos = uVar16;
         }
         pfVar17[1] = (fVar3 - fVar2) * fVar23 + fVar2;
         pfVar17 = pfVar17 + 4;
         uVar19 = uVar19 - 1;
       } while (uVar19 != 0);
     }
-    if ((uint)uVar18 < param_2) {
-      fVar1 = param_1->interpStep;
-      uVar20 = param_1->pos;
-      pfVar17 = param_4 + uVar18;
-      uVar14 = param_1->nextPos;
-      uVar18 = (ulonglong)(param_2 - (uint)uVar18);
-      fVar24 = param_1->interp;
+    if ((uint)uVar18 < samplesToGenerate) {
+      fVar1 = position->interpStep;
+      uVar20 = position->pos;
+      pfVar17 = dest + uVar18;
+      uVar14 = position->nextPos;
+      uVar18 = (ulonglong)(samplesToGenerate - (uint)uVar18);
+      fVar24 = position->interp;
       do {
         fVar22 = fVar24 + fVar1;
-        fVar2 = param_3[uVar20];
-        fVar3 = param_3[uVar14];
-        param_1->interp = fVar22;
+        fVar2 = src[uVar20];
+        fVar3 = src[uVar14];
+        position->interp = fVar22;
         if (1.0 <= fVar22) {
           iVar21 = (int)fVar22;
-          uVar20 = (uVar20 + iVar21) % param_1->bufSize;
+          uVar20 = (uVar20 + iVar21) % position->bufSize;
           fVar22 = fVar22 - (float)iVar21;
-          param_1->pos = uVar20;
-          param_1->interp = fVar22;
-          uVar14 = (uVar20 + iVar21) % param_1->bufSize;
-          param_1->consumed = param_1->consumed + iVar21;
-          param_1->nextPos = uVar14;
+          position->pos = uVar20;
+          position->interp = fVar22;
+          uVar14 = (uVar20 + iVar21) % position->bufSize;
+          position->consumed = position->consumed + iVar21;
+          position->nextPos = uVar14;
         }
         *pfVar17 = (fVar3 - fVar2) * fVar24 + fVar2;
         pfVar17 = pfVar17 + 1;
@@ -241,7 +241,7 @@ Resampler_ResampleInternal<ResamplerPosition_CircularBuf>
 
 void __cdecl
 Resampler_ResampleInternal<ResamplerPosition_LinearBuf>
-          (ResamplerPosition_LinearBuf *param_1,uint param_2,float *param_3,float *param_4)
+          (ResamplerPosition_LinearBuf *position,uint samplesToGenerate,float *src,float *dest)
 
 {
   float fVar1;
@@ -270,98 +270,98 @@ Resampler_ResampleInternal<ResamplerPosition_LinearBuf>
   float fVar24;
   float fVar25;
   
-  uVar21 = param_2 >> 2;
+  uVar21 = samplesToGenerate >> 2;
   if (uVar21 != 0) {
-    uVar17 = param_1->pos;
-    uVar15 = param_1->nextPos;
-    fVar1 = param_1->interpStep;
+    uVar17 = position->pos;
+    uVar15 = position->nextPos;
+    fVar1 = position->interpStep;
     uVar19 = (ulonglong)uVar21;
-    pfVar18 = param_4;
-    fVar24 = param_1->interp;
+    pfVar18 = dest;
+    fVar24 = position->interp;
     do {
       fVar22 = fVar24 + fVar1;
-      fVar2 = param_3[uVar17];
-      fVar3 = param_3[uVar15];
-      param_1->interp = fVar22;
+      fVar2 = src[uVar17];
+      fVar3 = src[uVar15];
+      position->interp = fVar22;
       if (1.0 <= fVar22) {
         iVar14 = (int)fVar22;
-        uVar15 = param_1->bufSize - 1;
+        uVar15 = position->bufSize - 1;
         uVar16 = uVar17 + iVar14;
         uVar17 = uVar15;
         if (uVar16 < uVar15) {
           uVar17 = uVar16;
         }
         fVar22 = fVar22 - (float)iVar14;
-        param_1->interp = fVar22;
-        param_1->pos = uVar17;
+        position->interp = fVar22;
+        position->pos = uVar17;
         if (uVar17 + iVar14 < uVar15) {
           uVar15 = uVar17 + iVar14;
         }
-        param_1->consumed = param_1->consumed + iVar14;
-        param_1->nextPos = uVar15;
+        position->consumed = position->consumed + iVar14;
+        position->nextPos = uVar15;
       }
       fVar8 = fVar22 + fVar1;
-      fVar25 = param_3[uVar17];
-      fVar23 = param_3[uVar15];
-      param_1->interp = fVar8;
+      fVar25 = src[uVar17];
+      fVar23 = src[uVar15];
+      position->interp = fVar8;
       if (1.0 <= fVar8) {
         iVar14 = (int)fVar8;
-        uVar15 = param_1->bufSize - 1;
+        uVar15 = position->bufSize - 1;
         uVar16 = uVar17 + iVar14;
         uVar17 = uVar15;
         if (uVar16 < uVar15) {
           uVar17 = uVar16;
         }
         fVar8 = fVar8 - (float)iVar14;
-        param_1->interp = fVar8;
-        param_1->pos = uVar17;
+        position->interp = fVar8;
+        position->pos = uVar17;
         if (uVar17 + iVar14 < uVar15) {
           uVar15 = uVar17 + iVar14;
         }
-        param_1->consumed = param_1->consumed + iVar14;
-        param_1->nextPos = uVar15;
+        position->consumed = position->consumed + iVar14;
+        position->nextPos = uVar15;
       }
       fVar9 = fVar8 + fVar1;
-      fVar4 = param_3[uVar17];
-      fVar5 = param_3[uVar15];
-      param_1->interp = fVar9;
+      fVar4 = src[uVar17];
+      fVar5 = src[uVar15];
+      position->interp = fVar9;
       if (1.0 <= fVar9) {
         iVar14 = (int)fVar9;
-        uVar15 = param_1->bufSize - 1;
+        uVar15 = position->bufSize - 1;
         uVar16 = uVar17 + iVar14;
         fVar9 = fVar9 - (float)iVar14;
         uVar17 = uVar15;
         if (uVar16 < uVar15) {
           uVar17 = uVar16;
         }
-        param_1->interp = fVar9;
-        param_1->pos = uVar17;
+        position->interp = fVar9;
+        position->pos = uVar17;
         if (uVar17 + iVar14 < uVar15) {
           uVar15 = uVar17 + iVar14;
         }
-        param_1->consumed = param_1->consumed + iVar14;
-        param_1->nextPos = uVar15;
+        position->consumed = position->consumed + iVar14;
+        position->nextPos = uVar15;
       }
       fVar10 = fVar9 + fVar1;
-      fVar6 = param_3[uVar17];
-      fVar7 = param_3[uVar15];
-      param_1->interp = fVar10;
+      fVar6 = src[uVar17];
+      fVar7 = src[uVar15];
+      position->interp = fVar10;
       if (1.0 <= fVar10) {
         iVar14 = (int)fVar10;
-        uVar15 = param_1->bufSize - 1;
+        uVar15 = position->bufSize - 1;
         uVar16 = uVar17 + iVar14;
         uVar17 = uVar15;
         if (uVar16 < uVar15) {
           uVar17 = uVar16;
         }
         fVar10 = fVar10 - (float)iVar14;
-        param_1->interp = fVar10;
-        param_1->pos = uVar17;
+        position->interp = fVar10;
+        position->pos = uVar17;
         if (uVar17 + iVar14 < uVar15) {
           uVar15 = uVar17 + iVar14;
         }
-        param_1->consumed = param_1->consumed + iVar14;
-        param_1->nextPos = uVar15;
+        position->consumed = position->consumed + iVar14;
+        position->nextPos = uVar15;
       }
       auVar11 = vinsertps_avx(ZEXT416((uint)fVar24),ZEXT416((uint)fVar22),0x10);
       auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)fVar8),0x20);
@@ -384,137 +384,137 @@ Resampler_ResampleInternal<ResamplerPosition_LinearBuf>
   }
   uVar17 = uVar21 * 4;
   uVar19 = (ulonglong)uVar17;
-  if (uVar17 < param_2) {
-    if (3 < param_2 + uVar21 * -4) {
-      uVar15 = param_1->pos;
-      pfVar18 = param_4 + uVar19 + 2;
-      fVar1 = param_1->interpStep;
-      fVar24 = param_1->interp;
-      uVar16 = param_1->nextPos;
-      uVar21 = ((param_2 + uVar21 * -4) - 4 >> 2) + 1;
+  if (uVar17 < samplesToGenerate) {
+    if (3 < samplesToGenerate + uVar21 * -4) {
+      uVar15 = position->pos;
+      pfVar18 = dest + uVar19 + 2;
+      fVar1 = position->interpStep;
+      fVar24 = position->interp;
+      uVar16 = position->nextPos;
+      uVar21 = ((samplesToGenerate + uVar21 * -4) - 4 >> 2) + 1;
       uVar20 = (ulonglong)uVar21;
       uVar19 = (ulonglong)(uVar17 + uVar21 * 4);
       do {
         fVar22 = fVar24 + fVar1;
-        fVar2 = param_3[uVar15];
-        fVar3 = param_3[uVar16];
-        param_1->interp = fVar22;
+        fVar2 = src[uVar15];
+        fVar3 = src[uVar16];
+        position->interp = fVar22;
         if (1.0 <= fVar22) {
           iVar14 = (int)fVar22;
-          uVar16 = param_1->bufSize - 1;
+          uVar16 = position->bufSize - 1;
           uVar21 = uVar15 + iVar14;
           uVar15 = uVar16;
           if (uVar21 < uVar16) {
             uVar15 = uVar21;
           }
           fVar22 = fVar22 - (float)iVar14;
-          param_1->interp = fVar22;
-          param_1->pos = uVar15;
+          position->interp = fVar22;
+          position->pos = uVar15;
           if (uVar15 + iVar14 < uVar16) {
             uVar16 = uVar15 + iVar14;
           }
-          param_1->consumed = param_1->consumed + iVar14;
-          param_1->nextPos = uVar16;
+          position->consumed = position->consumed + iVar14;
+          position->nextPos = uVar16;
         }
         fVar25 = fVar22 + fVar1;
         pfVar18[-2] = (fVar3 - fVar2) * fVar24 + fVar2;
-        fVar24 = param_3[uVar15];
-        fVar2 = param_3[uVar16];
-        param_1->interp = fVar25;
+        fVar24 = src[uVar15];
+        fVar2 = src[uVar16];
+        position->interp = fVar25;
         if (1.0 <= fVar25) {
           iVar14 = (int)fVar25;
-          uVar16 = param_1->bufSize - 1;
+          uVar16 = position->bufSize - 1;
           uVar21 = uVar15 + iVar14;
           uVar15 = uVar16;
           if (uVar21 < uVar16) {
             uVar15 = uVar21;
           }
           fVar25 = fVar25 - (float)iVar14;
-          param_1->interp = fVar25;
-          param_1->pos = uVar15;
+          position->interp = fVar25;
+          position->pos = uVar15;
           if (uVar15 + iVar14 < uVar16) {
             uVar16 = uVar15 + iVar14;
           }
-          param_1->consumed = param_1->consumed + iVar14;
-          param_1->nextPos = uVar16;
+          position->consumed = position->consumed + iVar14;
+          position->nextPos = uVar16;
         }
         fVar23 = fVar25 + fVar1;
         pfVar18[-1] = (fVar2 - fVar24) * fVar22 + fVar24;
-        fVar2 = param_3[uVar15];
-        fVar3 = param_3[uVar16];
-        param_1->interp = fVar23;
+        fVar2 = src[uVar15];
+        fVar3 = src[uVar16];
+        position->interp = fVar23;
         if (1.0 <= fVar23) {
           iVar14 = (int)fVar23;
-          uVar16 = param_1->bufSize - 1;
+          uVar16 = position->bufSize - 1;
           uVar21 = uVar15 + iVar14;
           fVar23 = fVar23 - (float)iVar14;
           uVar15 = uVar16;
           if (uVar21 < uVar16) {
             uVar15 = uVar21;
           }
-          param_1->interp = fVar23;
-          param_1->pos = uVar15;
+          position->interp = fVar23;
+          position->pos = uVar15;
           if (uVar15 + iVar14 < uVar16) {
             uVar16 = uVar15 + iVar14;
           }
-          param_1->consumed = param_1->consumed + iVar14;
-          param_1->nextPos = uVar16;
+          position->consumed = position->consumed + iVar14;
+          position->nextPos = uVar16;
         }
         fVar24 = fVar23 + fVar1;
         *pfVar18 = (fVar3 - fVar2) * fVar25 + fVar2;
-        fVar2 = param_3[uVar15];
-        fVar3 = param_3[uVar16];
-        param_1->interp = fVar24;
+        fVar2 = src[uVar15];
+        fVar3 = src[uVar16];
+        position->interp = fVar24;
         if (1.0 <= fVar24) {
           iVar14 = (int)fVar24;
-          uVar16 = param_1->bufSize - 1;
+          uVar16 = position->bufSize - 1;
           uVar21 = uVar15 + iVar14;
           uVar15 = uVar16;
           if (uVar21 < uVar16) {
             uVar15 = uVar21;
           }
           fVar24 = fVar24 - (float)iVar14;
-          param_1->interp = fVar24;
-          param_1->pos = uVar15;
+          position->interp = fVar24;
+          position->pos = uVar15;
           if (uVar15 + iVar14 < uVar16) {
             uVar16 = uVar15 + iVar14;
           }
-          param_1->consumed = param_1->consumed + iVar14;
-          param_1->nextPos = uVar16;
+          position->consumed = position->consumed + iVar14;
+          position->nextPos = uVar16;
         }
         pfVar18[1] = (fVar3 - fVar2) * fVar23 + fVar2;
         pfVar18 = pfVar18 + 4;
         uVar20 = uVar20 - 1;
       } while (uVar20 != 0);
     }
-    if ((uint)uVar19 < param_2) {
-      fVar1 = param_1->interpStep;
-      uVar21 = param_1->pos;
-      pfVar18 = param_4 + uVar19;
-      uVar17 = param_1->nextPos;
-      uVar19 = (ulonglong)(param_2 - (uint)uVar19);
-      fVar24 = param_1->interp;
+    if ((uint)uVar19 < samplesToGenerate) {
+      fVar1 = position->interpStep;
+      uVar21 = position->pos;
+      pfVar18 = dest + uVar19;
+      uVar17 = position->nextPos;
+      uVar19 = (ulonglong)(samplesToGenerate - (uint)uVar19);
+      fVar24 = position->interp;
       do {
         fVar22 = fVar24 + fVar1;
-        fVar2 = param_3[uVar21];
-        fVar3 = param_3[uVar17];
-        param_1->interp = fVar22;
+        fVar2 = src[uVar21];
+        fVar3 = src[uVar17];
+        position->interp = fVar22;
         if (1.0 <= fVar22) {
           iVar14 = (int)fVar22;
-          uVar17 = param_1->bufSize - 1;
+          uVar17 = position->bufSize - 1;
           uVar15 = uVar21 + iVar14;
           fVar22 = fVar22 - (float)iVar14;
           uVar21 = uVar17;
           if (uVar15 < uVar17) {
             uVar21 = uVar15;
           }
-          param_1->interp = fVar22;
-          param_1->pos = uVar21;
+          position->interp = fVar22;
+          position->pos = uVar21;
           if (uVar21 + iVar14 < uVar17) {
             uVar17 = uVar21 + iVar14;
           }
-          param_1->consumed = param_1->consumed + iVar14;
-          param_1->nextPos = uVar17;
+          position->consumed = position->consumed + iVar14;
+          position->nextPos = uVar17;
         }
         *pfVar18 = (fVar3 - fVar2) * fVar24 + fVar2;
         pfVar18 = pfVar18 + 1;
@@ -531,35 +531,35 @@ Resampler_ResampleInternal<ResamplerPosition_LinearBuf>
 
 uint __cdecl
 Resampler_Resample_DrainSrc
-          (SndResamplerState *param_1,float param_2,float *param_3,uint param_4,float *param_5,
-          uint param_6)
+          (SndResamplerState *state,float pitchRatio,float *src,uint srcCount,float *dest,
+          uint destCount)
 
 {
   uint uVar1;
   ResamplerPosition_LinearBuf local_38 [2];
   
   Sys_ProfBeginNamedEvent(0xff,"Resampler_Resample_DrainSrc");
-  if (param_3 == (float *)0x0) {
+  if (src == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_resampler.cpp",0x9a,
                        ASSERT_TYPE_ASSERT,"(src)","%s");
   }
-  if (param_5 == (float *)0x0) {
+  if (dest == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_resampler.cpp",0x9b,
                        ASSERT_TYPE_ASSERT,"(dest)","%s");
   }
-  if (param_4 == 0) {
+  if (srcCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_resampler.cpp",0x9c,
                        ASSERT_TYPE_ASSERT,"(srcCount > 0)","%s");
   }
-  if (param_6 == 0) {
+  if (destCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_resampler.cpp",0x9d,
                        ASSERT_TYPE_ASSERT,"(destCount > 0)","%s");
   }
-  if (((ulonglong)param_5 & 0xf) != 0) {
+  if (((ulonglong)dest & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_resampler.cpp",0x9e,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( dest ) ) & 15 ) == 0 ) )",
@@ -567,24 +567,24 @@ Resampler_Resample_DrainSrc
   }
   local_38[0].pos = 0;
   local_38[0].consumed = 0;
-  uVar1 = (uint)param_2;
+  uVar1 = (uint)pitchRatio;
   local_38[0].interp = 0.0;
-  if (param_2 - (float)(int)uVar1 != 0.0) {
+  if (pitchRatio - (float)(int)uVar1 != 0.0) {
     uVar1 = uVar1 + 1;
   }
-  local_38[0].nextPos = param_4 - 1;
-  if (uVar1 < param_4 - 1) {
+  local_38[0].nextPos = srcCount - 1;
+  if (uVar1 < srcCount - 1) {
     local_38[0].nextPos = uVar1;
   }
-  uVar1 = (uint)((float)param_4 / param_2 + 0.5);
-  local_38[0].interpStep = param_2;
-  local_38[0].bufSize = param_4;
-  if (param_6 < uVar1) {
+  uVar1 = (uint)((float)srcCount / pitchRatio + 0.5);
+  local_38[0].interpStep = pitchRatio;
+  local_38[0].bufSize = srcCount;
+  if (destCount < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_resampler.cpp",0xa3,
                        ASSERT_TYPE_ASSERT,"(samplesToGenerate <= destCount)","%s");
   }
-  Resampler_ResampleInternal<ResamplerPosition_LinearBuf>(local_38,uVar1,param_3,param_5);
+  Resampler_ResampleInternal<ResamplerPosition_LinearBuf>(local_38,uVar1,src,dest);
   Sys_ProfEndNamedEvent();
   return uVar1;
 }
@@ -594,8 +594,8 @@ Resampler_Resample_DrainSrc
 
 uint __cdecl
 Resampler_Resample_FillDest
-          (SndResamplerState *param_1,float param_2,float *param_3,uint *param_4,uint param_5,
-          uint param_6,float *param_7,uint param_8)
+          (SndResamplerState *state,float pitchRatio,float *src,uint *srcCount,uint srcHead,
+          uint srcSize,float *dest,uint destCount)
 
 {
   int iVar1;
@@ -603,56 +603,56 @@ Resampler_Resample_FillDest
   ResamplerPosition_CircularBuf local_48 [2];
   
   Sys_ProfBeginNamedEvent(0xff,"Resampler_Resample_FillDest");
-  if (param_3 == (float *)0x0) {
+  if (src == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_resampler.cpp",0xb1,
                        ASSERT_TYPE_ASSERT,"(src)","%s");
   }
-  if (param_7 == (float *)0x0) {
+  if (dest == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_resampler.cpp",0xb2,
                        ASSERT_TYPE_ASSERT,"(dest)","%s");
   }
-  if (*param_4 == 0) {
+  if (*srcCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_resampler.cpp",0xb3,
                        ASSERT_TYPE_ASSERT,"(srcCount > 0)","%s");
   }
-  if (param_8 == 0) {
+  if (destCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_resampler.cpp",0xb4,
                        ASSERT_TYPE_ASSERT,"(destCount > 0)","%s");
   }
-  if (((ulonglong)param_7 & 0xf) != 0) {
+  if (((ulonglong)dest & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_resampler.cpp",0xb5,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( dest ) ) & 15 ) == 0 ) )",
                        "( ( ( uintptr_t )dest ) ) = 0x%llx");
   }
-  local_48[0].interp = param_1->t;
-  iVar1 = (int)param_2;
-  local_48[0].bufSize = param_6;
-  local_48[0].pos = param_5;
+  local_48[0].interp = state->t;
+  iVar1 = (int)pitchRatio;
+  local_48[0].bufSize = srcSize;
+  local_48[0].pos = srcHead;
   local_48[0].consumed = 0;
-  if (param_2 - (float)iVar1 != 0.0) {
+  if (pitchRatio - (float)iVar1 != 0.0) {
     iVar1 = iVar1 + 1;
   }
-  local_48[0].nextPos = (iVar1 + param_5) % param_6;
-  uVar2 = (uint)((float)*param_4 / param_2 + 0.5);
-  if (uVar2 < param_8) {
-    param_8 = uVar2;
+  local_48[0].nextPos = (iVar1 + srcHead) % srcSize;
+  uVar2 = (uint)((float)*srcCount / pitchRatio + 0.5);
+  if (uVar2 < destCount) {
+    destCount = uVar2;
   }
-  local_48[0].interpStep = param_2;
-  Resampler_ResampleInternal<ResamplerPosition_CircularBuf>(local_48,param_8,param_3,param_7);
-  param_1->t = local_48[0].interp;
-  if (*param_4 < local_48[0].consumed) {
+  local_48[0].interpStep = pitchRatio;
+  Resampler_ResampleInternal<ResamplerPosition_CircularBuf>(local_48,destCount,src,dest);
+  state->t = local_48[0].interp;
+  if (*srcCount < local_48[0].consumed) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_resampler.cpp",0xbf,
                        ASSERT_TYPE_ASSERT,"(position.consumed <= srcCount)","%s");
   }
-  *param_4 = *param_4 - local_48[0].consumed;
+  *srcCount = *srcCount - local_48[0].consumed;
   Sys_ProfEndNamedEvent();
-  return param_8;
+  return destCount;
 }
 
 
@@ -660,8 +660,8 @@ Resampler_Resample_FillDest
 
 void __cdecl
 Resampler_ResampleInternal_Stereo<ResamplerPosition_LinearBuf>
-          (ResamplerPosition_LinearBuf *param_1,uint param_2,float *param_3,float *param_4,
-          float *param_5)
+          (ResamplerPosition_LinearBuf *position,uint samplesToGenerate,float *src,float *destL,
+          float *destR)
 
 {
   float *pfVar1;
@@ -702,106 +702,106 @@ Resampler_ResampleInternal_Stereo<ResamplerPosition_LinearBuf>
   float fVar36;
   float fVar37;
   
-  uVar33 = param_2 >> 2;
+  uVar33 = samplesToGenerate >> 2;
   if (uVar33 != 0) {
-    uVar29 = param_1->pos;
-    fVar2 = param_1->interpStep;
-    uVar27 = param_1->nextPos;
+    uVar29 = position->pos;
+    fVar2 = position->interpStep;
+    uVar27 = position->nextPos;
     uVar31 = (ulonglong)uVar33;
-    pfVar30 = param_5;
-    fVar17 = param_1->interp;
+    pfVar30 = destR;
+    fVar17 = position->interp;
     do {
-      fVar3 = param_3[uVar29 * 2];
-      fVar4 = param_3[uVar27 * 2];
-      fVar5 = param_3[uVar29 * 2 + 1];
+      fVar3 = src[uVar29 * 2];
+      fVar4 = src[uVar27 * 2];
+      fVar5 = src[uVar29 * 2 + 1];
       fVar35 = fVar17 + fVar2;
-      fVar36 = param_3[uVar27 * 2 + 1];
-      param_1->interp = fVar35;
+      fVar36 = src[uVar27 * 2 + 1];
+      position->interp = fVar35;
       if (1.0 <= fVar35) {
         iVar26 = (int)fVar35;
-        uVar27 = param_1->bufSize - 1;
+        uVar27 = position->bufSize - 1;
         uVar28 = uVar29 + iVar26;
         uVar29 = uVar27;
         if (uVar28 < uVar27) {
           uVar29 = uVar28;
         }
         fVar35 = fVar35 - (float)iVar26;
-        param_1->interp = fVar35;
-        param_1->pos = uVar29;
+        position->interp = fVar35;
+        position->pos = uVar29;
         if (iVar26 + uVar29 < uVar27) {
           uVar27 = iVar26 + uVar29;
         }
-        param_1->consumed = param_1->consumed + iVar26;
-        param_1->nextPos = uVar27;
+        position->consumed = position->consumed + iVar26;
+        position->nextPos = uVar27;
       }
-      fVar37 = param_3[uVar29 * 2];
-      fVar6 = param_3[uVar27 * 2];
-      fVar7 = param_3[uVar29 * 2 + 1];
+      fVar37 = src[uVar29 * 2];
+      fVar6 = src[uVar27 * 2];
+      fVar7 = src[uVar29 * 2 + 1];
       fVar18 = fVar35 + fVar2;
-      fVar8 = param_3[uVar27 * 2 + 1];
-      param_1->interp = fVar18;
+      fVar8 = src[uVar27 * 2 + 1];
+      position->interp = fVar18;
       if (1.0 <= fVar18) {
         iVar26 = (int)fVar18;
-        uVar27 = param_1->bufSize - 1;
+        uVar27 = position->bufSize - 1;
         uVar28 = uVar29 + iVar26;
         uVar29 = uVar27;
         if (uVar28 < uVar27) {
           uVar29 = uVar28;
         }
         fVar18 = fVar18 - (float)iVar26;
-        param_1->interp = fVar18;
-        param_1->pos = uVar29;
+        position->interp = fVar18;
+        position->pos = uVar29;
         if (iVar26 + uVar29 < uVar27) {
           uVar27 = iVar26 + uVar29;
         }
-        param_1->consumed = param_1->consumed + iVar26;
-        param_1->nextPos = uVar27;
+        position->consumed = position->consumed + iVar26;
+        position->nextPos = uVar27;
       }
-      fVar9 = param_3[uVar29 * 2];
-      fVar10 = param_3[uVar27 * 2];
-      fVar11 = param_3[uVar29 * 2 + 1];
+      fVar9 = src[uVar29 * 2];
+      fVar10 = src[uVar27 * 2];
+      fVar11 = src[uVar29 * 2 + 1];
       fVar19 = fVar18 + fVar2;
-      fVar12 = param_3[uVar27 * 2 + 1];
-      param_1->interp = fVar19;
+      fVar12 = src[uVar27 * 2 + 1];
+      position->interp = fVar19;
       if (1.0 <= fVar19) {
         iVar26 = (int)fVar19;
-        uVar27 = param_1->bufSize - 1;
+        uVar27 = position->bufSize - 1;
         uVar28 = uVar29 + iVar26;
         fVar19 = fVar19 - (float)iVar26;
         uVar29 = uVar27;
         if (uVar28 < uVar27) {
           uVar29 = uVar28;
         }
-        param_1->interp = fVar19;
-        param_1->pos = uVar29;
+        position->interp = fVar19;
+        position->pos = uVar29;
         if (iVar26 + uVar29 < uVar27) {
           uVar27 = iVar26 + uVar29;
         }
-        param_1->consumed = param_1->consumed + iVar26;
-        param_1->nextPos = uVar27;
+        position->consumed = position->consumed + iVar26;
+        position->nextPos = uVar27;
       }
-      fVar13 = param_3[uVar29 * 2];
-      fVar14 = param_3[uVar27 * 2];
-      fVar15 = param_3[uVar29 * 2 + 1];
+      fVar13 = src[uVar29 * 2];
+      fVar14 = src[uVar27 * 2];
+      fVar15 = src[uVar29 * 2 + 1];
       fVar20 = fVar19 + fVar2;
-      fVar16 = param_3[uVar27 * 2 + 1];
-      param_1->interp = fVar20;
+      fVar16 = src[uVar27 * 2 + 1];
+      position->interp = fVar20;
       if (1.0 <= fVar20) {
         iVar26 = (int)fVar20;
-        uVar27 = param_1->bufSize - 1;
+        uVar27 = position->bufSize - 1;
         uVar28 = uVar29 + iVar26;
         uVar29 = uVar27;
         if (uVar28 < uVar27) {
           uVar29 = uVar28;
         }
         fVar20 = fVar20 - (float)iVar26;
-        param_1->interp = fVar20;
-        param_1->pos = uVar29;
+        position->interp = fVar20;
+        position->pos = uVar29;
         if (uVar29 + iVar26 < uVar27) {
           uVar27 = uVar29 + iVar26;
         }
-        param_1->consumed = param_1->consumed + iVar26;
-        param_1->nextPos = uVar27;
+        position->consumed = position->consumed + iVar26;
+        position->nextPos = uVar27;
       }
       auVar21 = vinsertps_avx(ZEXT416((uint)fVar4),ZEXT416((uint)fVar6),0x10);
       auVar21 = vinsertps_avx(auVar21,ZEXT416((uint)fVar10),0x20);
@@ -816,7 +816,7 @@ Resampler_ResampleInternal_Stereo<ResamplerPosition_LinearBuf>
       auVar25 = vsubps_avx(auVar21,auVar23);
       auVar21 = vinsertps_avx(ZEXT416((uint)fVar36),ZEXT416((uint)fVar8),0x10);
       auVar21 = vinsertps_avx(auVar21,ZEXT416((uint)fVar12),0x20);
-      pfVar1 = (float *)(((longlong)param_4 - (longlong)param_5) + (longlong)pfVar30);
+      pfVar1 = (float *)(((longlong)destL - (longlong)destR) + (longlong)pfVar30);
       *pfVar1 = auVar25._0_4_ * auVar22._0_4_ + auVar23._0_4_;
       pfVar1[1] = auVar25._4_4_ * auVar22._4_4_ + auVar23._4_4_;
       pfVar1[2] = auVar25._8_4_ * auVar22._8_4_ + auVar23._8_4_;
@@ -836,115 +836,115 @@ Resampler_ResampleInternal_Stereo<ResamplerPosition_LinearBuf>
   }
   uVar29 = uVar33 * 4;
   uVar31 = (ulonglong)uVar29;
-  if (uVar29 < param_2) {
-    if (3 < param_2 + uVar33 * -4) {
-      uVar27 = param_1->pos;
-      pfVar30 = param_5 + uVar31 + 1;
-      fVar2 = param_1->interpStep;
-      fVar17 = param_1->interp;
-      uVar28 = param_1->nextPos;
-      lVar34 = (longlong)param_4 - (longlong)param_5;
-      uVar33 = ((param_2 + uVar33 * -4) - 4 >> 2) + 1;
+  if (uVar29 < samplesToGenerate) {
+    if (3 < samplesToGenerate + uVar33 * -4) {
+      uVar27 = position->pos;
+      pfVar30 = destR + uVar31 + 1;
+      fVar2 = position->interpStep;
+      fVar17 = position->interp;
+      uVar28 = position->nextPos;
+      lVar34 = (longlong)destL - (longlong)destR;
+      uVar33 = ((samplesToGenerate + uVar33 * -4) - 4 >> 2) + 1;
       uVar32 = (ulonglong)uVar33;
       uVar31 = (ulonglong)(uVar29 + uVar33 * 4);
       do {
-        fVar3 = param_3[uVar27 * 2];
-        fVar4 = param_3[uVar28 * 2];
-        fVar5 = param_3[uVar27 * 2 + 1];
+        fVar3 = src[uVar27 * 2];
+        fVar4 = src[uVar28 * 2];
+        fVar5 = src[uVar27 * 2 + 1];
         fVar35 = fVar17 + fVar2;
-        fVar36 = param_3[uVar28 * 2 + 1];
-        param_1->interp = fVar35;
+        fVar36 = src[uVar28 * 2 + 1];
+        position->interp = fVar35;
         if (1.0 <= fVar35) {
           iVar26 = (int)fVar35;
-          uVar28 = param_1->bufSize - 1;
+          uVar28 = position->bufSize - 1;
           uVar33 = uVar27 + iVar26;
           uVar27 = uVar28;
           if (uVar33 < uVar28) {
             uVar27 = uVar33;
           }
           fVar35 = fVar35 - (float)iVar26;
-          param_1->interp = fVar35;
-          param_1->pos = uVar27;
+          position->interp = fVar35;
+          position->pos = uVar27;
           if (iVar26 + uVar27 < uVar28) {
             uVar28 = iVar26 + uVar27;
           }
-          param_1->consumed = param_1->consumed + iVar26;
-          param_1->nextPos = uVar28;
+          position->consumed = position->consumed + iVar26;
+          position->nextPos = uVar28;
         }
         *(float *)(lVar34 + -4 + (longlong)pfVar30) = (fVar4 - fVar3) * fVar17 + fVar3;
         fVar37 = fVar35 + fVar2;
         pfVar30[-1] = (fVar36 - fVar5) * fVar17 + fVar5;
-        fVar17 = param_3[uVar27 * 2];
-        fVar3 = param_3[uVar28 * 2];
-        fVar4 = param_3[uVar27 * 2 + 1];
-        fVar5 = param_3[uVar28 * 2 + 1];
-        param_1->interp = fVar37;
+        fVar17 = src[uVar27 * 2];
+        fVar3 = src[uVar28 * 2];
+        fVar4 = src[uVar27 * 2 + 1];
+        fVar5 = src[uVar28 * 2 + 1];
+        position->interp = fVar37;
         if (1.0 <= fVar37) {
           iVar26 = (int)fVar37;
-          uVar28 = param_1->bufSize - 1;
+          uVar28 = position->bufSize - 1;
           uVar33 = uVar27 + iVar26;
           uVar27 = uVar28;
           if (uVar33 < uVar28) {
             uVar27 = uVar33;
           }
           fVar37 = fVar37 - (float)iVar26;
-          param_1->interp = fVar37;
-          param_1->pos = uVar27;
+          position->interp = fVar37;
+          position->pos = uVar27;
           if (iVar26 + uVar27 < uVar28) {
             uVar28 = iVar26 + uVar27;
           }
-          param_1->consumed = param_1->consumed + iVar26;
-          param_1->nextPos = uVar28;
+          position->consumed = position->consumed + iVar26;
+          position->nextPos = uVar28;
         }
         *(float *)((longlong)pfVar30 + lVar34) = (fVar3 - fVar17) * fVar35 + fVar17;
         fVar36 = fVar37 + fVar2;
         *pfVar30 = (fVar5 - fVar4) * fVar35 + fVar4;
-        fVar17 = param_3[uVar27 * 2];
-        fVar3 = param_3[uVar28 * 2];
-        fVar4 = param_3[uVar27 * 2 + 1];
-        fVar5 = param_3[uVar28 * 2 + 1];
-        param_1->interp = fVar36;
+        fVar17 = src[uVar27 * 2];
+        fVar3 = src[uVar28 * 2];
+        fVar4 = src[uVar27 * 2 + 1];
+        fVar5 = src[uVar28 * 2 + 1];
+        position->interp = fVar36;
         if (1.0 <= fVar36) {
           iVar26 = (int)fVar36;
-          uVar28 = param_1->bufSize - 1;
+          uVar28 = position->bufSize - 1;
           uVar33 = uVar27 + iVar26;
           fVar36 = fVar36 - (float)iVar26;
           uVar27 = uVar28;
           if (uVar33 < uVar28) {
             uVar27 = uVar33;
           }
-          param_1->interp = fVar36;
-          param_1->pos = uVar27;
+          position->interp = fVar36;
+          position->pos = uVar27;
           if (iVar26 + uVar27 < uVar28) {
             uVar28 = iVar26 + uVar27;
           }
-          param_1->consumed = param_1->consumed + iVar26;
-          param_1->nextPos = uVar28;
+          position->consumed = position->consumed + iVar26;
+          position->nextPos = uVar28;
         }
         *(float *)(lVar34 + 4 + (longlong)pfVar30) = (fVar3 - fVar17) * fVar37 + fVar17;
         fVar17 = fVar36 + fVar2;
         pfVar30[1] = (fVar5 - fVar4) * fVar37 + fVar4;
-        fVar3 = param_3[uVar27 * 2];
-        fVar4 = param_3[uVar28 * 2];
-        fVar5 = param_3[uVar27 * 2 + 1];
-        fVar35 = param_3[uVar28 * 2 + 1];
-        param_1->interp = fVar17;
+        fVar3 = src[uVar27 * 2];
+        fVar4 = src[uVar28 * 2];
+        fVar5 = src[uVar27 * 2 + 1];
+        fVar35 = src[uVar28 * 2 + 1];
+        position->interp = fVar17;
         if (1.0 <= fVar17) {
           iVar26 = (int)fVar17;
-          uVar28 = param_1->bufSize - 1;
+          uVar28 = position->bufSize - 1;
           uVar33 = uVar27 + iVar26;
           uVar27 = uVar28;
           if (uVar33 < uVar28) {
             uVar27 = uVar33;
           }
           fVar17 = fVar17 - (float)iVar26;
-          param_1->interp = fVar17;
-          param_1->pos = uVar27;
+          position->interp = fVar17;
+          position->pos = uVar27;
           if (iVar26 + uVar27 < uVar28) {
             uVar28 = iVar26 + uVar27;
           }
-          param_1->consumed = param_1->consumed + iVar26;
-          param_1->nextPos = uVar28;
+          position->consumed = position->consumed + iVar26;
+          position->nextPos = uVar28;
         }
         *(float *)(lVar34 + 8 + (longlong)pfVar30) = (fVar4 - fVar3) * fVar36 + fVar3;
         pfVar30[2] = (fVar35 - fVar5) * fVar36 + fVar5;
@@ -952,38 +952,38 @@ Resampler_ResampleInternal_Stereo<ResamplerPosition_LinearBuf>
         uVar32 = uVar32 - 1;
       } while (uVar32 != 0);
     }
-    if ((uint)uVar31 < param_2) {
-      fVar2 = param_1->interpStep;
-      uVar33 = param_1->pos;
-      pfVar30 = param_5 + uVar31;
-      uVar29 = param_1->nextPos;
-      uVar31 = (ulonglong)(param_2 - (uint)uVar31);
-      fVar17 = param_1->interp;
+    if ((uint)uVar31 < samplesToGenerate) {
+      fVar2 = position->interpStep;
+      uVar33 = position->pos;
+      pfVar30 = destR + uVar31;
+      uVar29 = position->nextPos;
+      uVar31 = (ulonglong)(samplesToGenerate - (uint)uVar31);
+      fVar17 = position->interp;
       do {
-        fVar3 = param_3[uVar33 * 2];
-        fVar4 = param_3[uVar29 * 2];
-        fVar5 = param_3[uVar33 * 2 + 1];
+        fVar3 = src[uVar33 * 2];
+        fVar4 = src[uVar29 * 2];
+        fVar5 = src[uVar33 * 2 + 1];
         fVar35 = fVar17 + fVar2;
-        fVar36 = param_3[uVar29 * 2 + 1];
-        param_1->interp = fVar35;
+        fVar36 = src[uVar29 * 2 + 1];
+        position->interp = fVar35;
         if (1.0 <= fVar35) {
           iVar26 = (int)fVar35;
-          uVar29 = param_1->bufSize - 1;
+          uVar29 = position->bufSize - 1;
           uVar27 = uVar33 + iVar26;
           fVar35 = fVar35 - (float)iVar26;
           uVar33 = uVar29;
           if (uVar27 < uVar29) {
             uVar33 = uVar27;
           }
-          param_1->interp = fVar35;
-          param_1->pos = uVar33;
+          position->interp = fVar35;
+          position->pos = uVar33;
           if (iVar26 + uVar33 < uVar29) {
             uVar29 = iVar26 + uVar33;
           }
-          param_1->consumed = param_1->consumed + iVar26;
-          param_1->nextPos = uVar29;
+          position->consumed = position->consumed + iVar26;
+          position->nextPos = uVar29;
         }
-        *(float *)((longlong)pfVar30 + ((longlong)param_4 - (longlong)param_5)) =
+        *(float *)((longlong)pfVar30 + ((longlong)destL - (longlong)destR)) =
              (fVar4 - fVar3) * fVar17 + fVar3;
         *pfVar30 = (fVar36 - fVar5) * fVar17 + fVar5;
         pfVar30 = pfVar30 + 1;
@@ -1000,46 +1000,46 @@ Resampler_ResampleInternal_Stereo<ResamplerPosition_LinearBuf>
 
 uint __cdecl
 Resampler_Resample_DrainSrc_Stereo
-          (SndResamplerState *param_1,float param_2,float *param_3,uint param_4,float *param_5,
-          float *param_6,uint param_7)
+          (SndResamplerState *state,float pitchRatio,float *src,uint srcCount,float *destL,
+          float *destR,uint destCount)
 
 {
   uint uVar1;
   ResamplerPosition_LinearBuf local_38 [2];
   
   Sys_ProfBeginNamedEvent(0xff,"Resampler_Resample_DrainSrc_Stereo");
-  if (param_3 == (float *)0x0) {
+  if (src == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_resampler.cpp",0x10c,
                        ASSERT_TYPE_ASSERT,"(src)","%s");
   }
-  if (param_5 == (float *)0x0) {
+  if (destL == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_resampler.cpp",0x10d,
                        ASSERT_TYPE_ASSERT,"(destL)","%s");
   }
-  if (param_6 == (float *)0x0) {
+  if (destR == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_resampler.cpp",0x10e,
                        ASSERT_TYPE_ASSERT,"(destR)","%s");
   }
-  if (param_4 == 0) {
+  if (srcCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_resampler.cpp",0x10f,
                        ASSERT_TYPE_ASSERT,"(srcCount > 0)","%s");
   }
-  if (param_7 == 0) {
+  if (destCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_resampler.cpp",0x110,
                        ASSERT_TYPE_ASSERT,"(destCount > 0)","%s");
   }
-  if (((ulonglong)param_5 & 0xf) != 0) {
+  if (((ulonglong)destL & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_resampler.cpp",0x111,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( destL ) ) & 15 ) == 0 ) )",
                        "( ( ( uintptr_t )destL ) ) = 0x%llx");
   }
-  if (((ulonglong)param_6 & 0xf) != 0) {
+  if (((ulonglong)destR & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_resampler.cpp",0x112,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( destR ) ) & 15 ) == 0 ) )",
@@ -1047,25 +1047,24 @@ Resampler_Resample_DrainSrc_Stereo
   }
   local_38[0].pos = 0;
   local_38[0].consumed = 0;
-  uVar1 = (uint)param_2;
+  uVar1 = (uint)pitchRatio;
   local_38[0].interp = 0.0;
-  if (param_2 - (float)(int)uVar1 != 0.0) {
+  if (pitchRatio - (float)(int)uVar1 != 0.0) {
     uVar1 = uVar1 + 1;
   }
-  local_38[0].nextPos = param_4 - 1;
-  if (uVar1 < param_4 - 1) {
+  local_38[0].nextPos = srcCount - 1;
+  if (uVar1 < srcCount - 1) {
     local_38[0].nextPos = uVar1;
   }
-  uVar1 = (uint)((float)param_4 / param_2 + 0.5);
-  local_38[0].interpStep = param_2;
-  local_38[0].bufSize = param_4;
-  if (param_7 < uVar1) {
+  uVar1 = (uint)((float)srcCount / pitchRatio + 0.5);
+  local_38[0].interpStep = pitchRatio;
+  local_38[0].bufSize = srcCount;
+  if (destCount < uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_resampler.cpp",0x117,
                        ASSERT_TYPE_ASSERT,"(samplesToGenerate <= destCount)","%s");
   }
-  Resampler_ResampleInternal_Stereo<ResamplerPosition_LinearBuf>
-            (local_38,uVar1,param_3,param_5,param_6);
+  Resampler_ResampleInternal_Stereo<ResamplerPosition_LinearBuf>(local_38,uVar1,src,destL,destR);
   Sys_ProfEndNamedEvent();
   return uVar1;
 }

@@ -33,7 +33,7 @@ bdMarketplacePurchaseSkusSkuOrderV2::bdMarketplacePurchaseSkusSkuOrderV2
 
 bdMarketplacePurchaseSkusSkuOrderV2 * __thiscall
 bdMarketplacePurchaseSkusSkuOrderV2::bdMarketplacePurchaseSkusSkuOrderV2
-          (bdMarketplacePurchaseSkusSkuOrderV2 *this,bdMarketplacePurchaseSkusSkuOrderV2 *param_1)
+          (bdMarketplacePurchaseSkusSkuOrderV2 *this,bdMarketplacePurchaseSkusSkuOrderV2 *skuOrder)
 
 {
   int in_R8D;
@@ -45,8 +45,8 @@ bdMarketplacePurchaseSkusSkuOrderV2::bdMarketplacePurchaseSkusSkuOrderV2
     *(undefined4 *)&this->field_0x260 = 0;
   }
   bdMarketplacePurchaseSkusSkuOrder::bdMarketplacePurchaseSkusSkuOrder
-            ((bdMarketplacePurchaseSkusSkuOrder *)this,(bdMarketplacePurchaseSkusSkuOrder *)param_1)
-  ;
+            ((bdMarketplacePurchaseSkusSkuOrder *)this,(bdMarketplacePurchaseSkusSkuOrder *)skuOrder
+            );
   *(undefined ***)this = &_vftable__for__bdSerializable__;
   *(undefined ***)
    ((longlong)this->m_expectedPrices + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x20
@@ -54,28 +54,28 @@ bdMarketplacePurchaseSkusSkuOrderV2::bdMarketplacePurchaseSkusSkuOrderV2
   _eh_vector_vbase_constructor_iterator_
             (this->m_expectedPrices,0x38,10,bdMarketplaceCurrency::bdMarketplaceCurrency,
              bdMarketplaceCurrency::_vbase_destructor_);
-  this->m_numExpectedPrices = param_1->m_numExpectedPrices;
+  this->m_numExpectedPrices = skuOrder->m_numExpectedPrices;
   bVar1 = 0;
-  if (param_1->m_numExpectedPrices != '\0') {
+  if (skuOrder->m_numExpectedPrices != '\0') {
     do {
       bdReferencable::operator=
                 ((bdReferencable *)
                  (&this->m_expectedPrices[bVar1].field_0x8 +
                  *(int *)(*(longlong *)&this->m_expectedPrices[bVar1].field_0x8 + 4)),
                  (bdReferencable *)
-                 (&param_1->m_expectedPrices[bVar1].field_0x8 +
-                 *(int *)(*(longlong *)&param_1->m_expectedPrices[bVar1].field_0x8 + 4)));
+                 (&skuOrder->m_expectedPrices[bVar1].field_0x8 +
+                 *(int *)(*(longlong *)&skuOrder->m_expectedPrices[bVar1].field_0x8 + 4)));
       bdReferencable::operator=
                 ((bdReferencable *)
                  (&this->m_expectedPrices[bVar1].field_0x18 +
                  *(int *)(*(longlong *)&this->m_expectedPrices[bVar1].field_0x18 + 4)),
                  (bdReferencable *)
-                 (&param_1->m_expectedPrices[bVar1].field_0x18 +
-                 *(int *)(*(longlong *)&param_1->m_expectedPrices[bVar1].field_0x18 + 4)));
-      this->m_expectedPrices[bVar1].m_currencyId = param_1->m_expectedPrices[bVar1].m_currencyId;
-      this->m_expectedPrices[bVar1].m_value = param_1->m_expectedPrices[bVar1].m_value;
+                 (&skuOrder->m_expectedPrices[bVar1].field_0x18 +
+                 *(int *)(*(longlong *)&skuOrder->m_expectedPrices[bVar1].field_0x18 + 4)));
+      this->m_expectedPrices[bVar1].m_currencyId = skuOrder->m_expectedPrices[bVar1].m_currencyId;
+      this->m_expectedPrices[bVar1].m_value = skuOrder->m_expectedPrices[bVar1].m_value;
       bVar1 = bVar1 + 1;
-    } while (bVar1 < param_1->m_numExpectedPrices);
+    } while (bVar1 < skuOrder->m_numExpectedPrices);
   }
   return this;
 }
@@ -85,7 +85,7 @@ bdMarketplacePurchaseSkusSkuOrderV2::bdMarketplacePurchaseSkusSkuOrderV2
 
 bdMarketplacePurchaseSkusSkuOrderV2 * __thiscall
 bdMarketplacePurchaseSkusSkuOrderV2::bdMarketplacePurchaseSkusSkuOrderV2
-          (bdMarketplacePurchaseSkusSkuOrderV2 *this,uint param_1,uint param_2,uint param_3)
+          (bdMarketplacePurchaseSkusSkuOrderV2 *this,uint skuId,uint skuQuantity,uint discountId)
 
 {
   int in_stack_00000028;
@@ -96,7 +96,7 @@ bdMarketplacePurchaseSkusSkuOrderV2::bdMarketplacePurchaseSkusSkuOrderV2
     *(undefined4 *)&this->field_0x260 = 0;
   }
   bdMarketplacePurchaseSkusSkuOrder::bdMarketplacePurchaseSkusSkuOrder
-            ((bdMarketplacePurchaseSkusSkuOrder *)this,param_1,param_2,param_3);
+            ((bdMarketplacePurchaseSkusSkuOrder *)this,skuId,skuQuantity,discountId);
   *(undefined ***)this = &_vftable__for__bdSerializable__;
   *(undefined ***)
    ((longlong)this->m_expectedPrices + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x20
@@ -172,7 +172,7 @@ bdMarketplacePurchaseSkusSkuOrderV2::serializedSizeOf(bdMarketplacePurchaseSkusS
 
 bool __thiscall
 bdMarketplacePurchaseSkusSkuOrderV2::serialize
-          (bdMarketplacePurchaseSkusSkuOrderV2 *this,bdByteBuffer *param_1)
+          (bdMarketplacePurchaseSkusSkuOrderV2 *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
@@ -180,16 +180,16 @@ bdMarketplacePurchaseSkusSkuOrderV2::serialize
   undefined1 *puVar3;
   byte bVar4;
   ulonglong uVar5;
-  uint uVar6;
+  uint u;
   
   bVar1 = bdMarketplacePurchaseSkusSkuOrder::serialize
-                    ((bdMarketplacePurchaseSkusSkuOrder *)this,param_1);
-  uVar6 = (uint)this->m_numExpectedPrices;
+                    ((bdMarketplacePurchaseSkusSkuOrder *)this,buffer);
+  u = (uint)this->m_numExpectedPrices;
   if (9 < this->m_numExpectedPrices) {
-    uVar6 = 10;
+    u = 10;
   }
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeUInt32(param_1,uVar6);
+    bVar1 = bdByteBuffer::writeUInt32(buffer,u);
     if (bVar1) {
       bVar1 = true;
       goto LAB_1436a4eab;
@@ -198,7 +198,7 @@ bdMarketplacePurchaseSkusSkuOrderV2::serialize
   bVar1 = false;
 LAB_1436a4eab:
   uVar5 = 0;
-  if (uVar6 != 0) {
+  if (u != 0) {
     do {
       if (bVar1 == false) {
 LAB_1436a4ed2:
@@ -206,13 +206,13 @@ LAB_1436a4ed2:
       }
       else {
         puVar3 = &this->m_expectedPrices[uVar5].field_0x10;
-        cVar2 = (*(code *)**(undefined8 **)puVar3)(puVar3,param_1);
+        cVar2 = (*(code *)**(undefined8 **)puVar3)(puVar3,buffer);
         if (cVar2 == '\0') goto LAB_1436a4ed2;
         bVar1 = true;
       }
       bVar4 = (char)uVar5 + 1;
       uVar5 = (ulonglong)bVar4;
-    } while (bVar4 < uVar6);
+    } while (bVar4 < u);
   }
   return bVar1;
 }

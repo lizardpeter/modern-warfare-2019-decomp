@@ -2,7 +2,7 @@
 
 // 1437B5AF0  der_encode_bit_string  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/bit/der_encode_bit_string.c:29)
 
-int __cdecl der_encode_bit_string(uchar *param_1,ulong param_2,uchar *param_3,ulong *param_4)
+int __cdecl der_encode_bit_string(uchar *in,ulong inlen,uchar *out,ulong *outlen)
 
 {
   int iVar1;
@@ -14,53 +14,53 @@ int __cdecl der_encode_bit_string(uchar *param_1,ulong param_2,uchar *param_3,ul
   byte bVar7;
   uint local_18 [4];
   
-  iVar1 = der_length_bit_string(param_2,local_18);
+  iVar1 = der_length_bit_string(inlen,local_18);
   if (iVar1 == 0) {
-    if (*param_4 < local_18[0]) {
-      *param_4 = local_18[0];
+    if (*outlen < local_18[0]) {
+      *outlen = local_18[0];
       iVar1 = 6;
     }
     else {
       uVar6 = 0;
-      *param_3 = '\x03';
+      *out = '\x03';
       uVar4 = 1;
-      uVar3 = ((param_2 & 7) != 0) + 1 + (param_2 >> 3);
+      uVar3 = ((inlen & 7) != 0) + 1 + (inlen >> 3);
       uVar2 = (uchar)uVar3;
       if (uVar3 < 0x80) {
-        param_3[1] = uVar2;
+        out[1] = uVar2;
         uVar4 = 2;
       }
       else if (uVar3 < 0x100) {
-        param_3[1] = 0x81;
+        out[1] = 0x81;
         uVar4 = 3;
-        param_3[2] = uVar2;
+        out[2] = uVar2;
       }
       else if (uVar3 < 0x10000) {
-        param_3[1] = 0x82;
+        out[1] = 0x82;
         uVar4 = 4;
-        param_3[2] = (uchar)(uVar3 >> 8);
-        param_3[3] = uVar2;
+        out[2] = (uchar)(uVar3 >> 8);
+        out[3] = uVar2;
       }
       uVar5 = (ulonglong)(uVar4 + 1);
       bVar7 = 0;
-      param_3[uVar4] = -(char)param_2 & 7;
-      if (param_2 != 0) {
+      out[uVar4] = -(char)inlen & 7;
+      if (inlen != 0) {
         do {
-          bVar7 = bVar7 | (*param_1 != '\0') << (7U - (char)(uVar6 & 7) & 0x1f);
+          bVar7 = bVar7 | (*in != '\0') << (7U - (char)(uVar6 & 7) & 0x1f);
           if ((uVar6 & 7) == 7) {
-            param_3[uVar5] = bVar7;
+            out[uVar5] = bVar7;
             uVar5 = (ulonglong)((int)uVar5 + 1);
             bVar7 = 0;
           }
           uVar6 = uVar6 + 1;
-          param_1 = param_1 + 1;
-        } while (uVar6 < param_2);
+          in = in + 1;
+        } while (uVar6 < inlen);
       }
-      if ((param_2 & 7) != 0) {
-        param_3[uVar5] = bVar7;
+      if ((inlen & 7) != 0) {
+        out[uVar5] = bVar7;
         uVar5 = (ulonglong)((int)uVar5 + 1);
       }
-      *param_4 = (ulong)uVar5;
+      *outlen = (ulong)uVar5;
       iVar1 = 0;
     }
   }

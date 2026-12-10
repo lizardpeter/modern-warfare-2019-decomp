@@ -16,7 +16,7 @@
 /* WARNING: Enum "GfxViewStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 
-void __cdecl R_DroneCamera_SetConstants(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
+void __cdecl R_DroneCamera_SetConstants(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo)
 
 {
   byte bVar1;
@@ -28,88 +28,89 @@ void __cdecl R_DroneCamera_SetConstants(GfxCmdBufContext *param_1,GfxViewInfo *p
   GfxCmdBufSourceState *pGVar7;
   float fVar8;
   
-  bVar1 = (param_2->droneCameraEffects).filterType;
-  fVar8 = (param_2->droneCameraEffects).filterShakeStrength;
-  pGVar7 = param_1->source;
-  fVar3 = (param_2->droneCameraEffects).pixelSize;
+  bVar1 = (viewInfo->droneCameraEffects).filterType;
+  fVar8 = (viewInfo->droneCameraEffects).filterShakeStrength;
+  pGVar7 = gfxContext->source;
+  fVar3 = (viewInfo->droneCameraEffects).pixelSize;
   *(float *)((longlong)(pGVar7->input).consts + 0x264) =
-       (float)(param_2->droneCameraEffects).filterMultiplier;
+       (float)(viewInfo->droneCameraEffects).filterMultiplier;
   *(float *)((longlong)(pGVar7->input).consts + 0x268) = (float)bVar1;
   *(float *)((longlong)(pGVar7->input).consts + 0x26c) = fVar8;
   (pGVar7->input).consts[0x26].v[0] = fVar3;
   pGVar7->constVersions[0x26] = pGVar7->constVersions[0x26] + 1;
-  bVar2 = (param_2->droneCameraEffects).levelsOnOff;
-  fVar8 = (param_2->droneCameraEffects).levelsGamma;
-  fVar3 = (param_2->droneCameraEffects).levelsMax;
-  *(float *)((longlong)(pGVar7->input).consts + 0x274) = (param_2->droneCameraEffects).levelsMin;
+  bVar2 = (viewInfo->droneCameraEffects).levelsOnOff;
+  fVar8 = (viewInfo->droneCameraEffects).levelsGamma;
+  fVar3 = (viewInfo->droneCameraEffects).levelsMax;
+  *(float *)((longlong)(pGVar7->input).consts + 0x274) = (viewInfo->droneCameraEffects).levelsMin;
   *(float *)((longlong)(pGVar7->input).consts + 0x278) = fVar3;
   *(float *)((longlong)(pGVar7->input).consts + 0x27c) = fVar8;
   (pGVar7->input).consts[0x27].v[0] = (float)bVar2;
   pGVar7->constVersions[0x27] = pGVar7->constVersions[0x27] + 1;
-  bVar2 = (param_2->droneCameraEffects).posterizationOnOff;
-  fVar8 = (param_2->droneCameraEffects).saturation;
-  fVar3 = (param_2->droneCameraEffects).posterizationPower;
+  bVar2 = (viewInfo->droneCameraEffects).posterizationOnOff;
+  fVar8 = (viewInfo->droneCameraEffects).saturation;
+  fVar3 = (viewInfo->droneCameraEffects).posterizationPower;
   *(float *)((longlong)(pGVar7->input).consts + 0x284) =
-       (param_2->droneCameraEffects).posterizationGamma;
+       (viewInfo->droneCameraEffects).posterizationGamma;
   *(float *)((longlong)(pGVar7->input).consts + 0x288) = fVar3;
   *(float *)((longlong)(pGVar7->input).consts + 0x28c) = fVar8;
   (pGVar7->input).consts[0x28].v[0] = (float)bVar2;
   pGVar7->constVersions[0x28] = pGVar7->constVersions[0x28] + 1;
-  bVar2 = (param_2->droneCameraEffects).deformScreenOnOff;
-  fVar8 = (param_2->droneCameraEffects).deformScreenProbability;
-  fVar3 = (param_2->droneCameraEffects).deformScreenScale;
+  bVar2 = (viewInfo->droneCameraEffects).deformScreenOnOff;
+  fVar8 = (viewInfo->droneCameraEffects).deformScreenProbability;
+  fVar3 = (viewInfo->droneCameraEffects).deformScreenScale;
   *(float *)((longlong)(pGVar7->input).consts + 0x294) =
-       (param_2->droneCameraEffects).deformScreenThreshold;
+       (viewInfo->droneCameraEffects).deformScreenThreshold;
   *(float *)((longlong)(pGVar7->input).consts + 0x298) = fVar3;
   *(float *)((longlong)(pGVar7->input).consts + 0x29c) = fVar8;
   (pGVar7->input).consts[0x29].v[0] = (float)bVar2;
   pGVar7->constVersions[0x29] = pGVar7->constVersions[0x29] + 1;
-  bVar2 = (param_2->droneCameraEffects).shakeCameraOnOff;
-  fVar8 = (param_2->droneCameraEffects).shakeCameraVal3;
-  fVar3 = (param_2->droneCameraEffects).shakeCameraVal2;
+  bVar2 = (viewInfo->droneCameraEffects).shakeCameraOnOff;
+  fVar8 = (viewInfo->droneCameraEffects).shakeCameraVal3;
+  fVar3 = (viewInfo->droneCameraEffects).shakeCameraVal2;
   *(float *)((longlong)(pGVar7->input).consts + 0x2a4) =
-       (param_2->droneCameraEffects).shakeCameraVal1;
+       (viewInfo->droneCameraEffects).shakeCameraVal1;
   *(float *)((longlong)(pGVar7->input).consts + 0x2a8) = fVar3;
   *(float *)((longlong)(pGVar7->input).consts + 0x2ac) = fVar8;
   (pGVar7->input).consts[0x2a].v[0] = (float)bVar2;
   pGVar7->constVersions[0x2a] = pGVar7->constVersions[0x2a] + 1;
-  bVar2 = (param_2->droneCameraEffects).scanlinesOnOff;
-  fVar8 = (param_2->droneCameraEffects).deformScreenSeed;
-  fVar3 = (param_2->droneCameraEffects).scanline2_InterpolationPower;
+  bVar2 = (viewInfo->droneCameraEffects).scanlinesOnOff;
+  fVar8 = (viewInfo->droneCameraEffects).deformScreenSeed;
+  fVar3 = (viewInfo->droneCameraEffects).scanline2_InterpolationPower;
   *(float *)((longlong)(pGVar7->input).consts + 0x2b4) =
-       (param_2->droneCameraEffects).scanline1_InterpolationPower;
+       (viewInfo->droneCameraEffects).scanline1_InterpolationPower;
   *(float *)((longlong)(pGVar7->input).consts + 0x2b8) = fVar3;
   *(float *)((longlong)(pGVar7->input).consts + 700) = fVar8;
   (pGVar7->input).consts[0x2b].v[0] = (float)bVar2;
   pGVar7->constVersions[0x2b] = pGVar7->constVersions[0x2b] + 1;
-  fVar8 = (param_2->droneCameraEffects).scanline2_Speed;
-  fVar3 = (param_2->droneCameraEffects).scanline2_Size;
-  fVar4 = (param_2->droneCameraEffects).scanline1_Size;
+  fVar8 = (viewInfo->droneCameraEffects).scanline2_Speed;
+  fVar3 = (viewInfo->droneCameraEffects).scanline2_Size;
+  fVar4 = (viewInfo->droneCameraEffects).scanline1_Size;
   *(float *)((longlong)(pGVar7->input).consts + 0x2c4) =
-       (param_2->droneCameraEffects).scanline1_Speed;
+       (viewInfo->droneCameraEffects).scanline1_Speed;
   *(float *)((longlong)(pGVar7->input).consts + 0x2c8) = fVar3;
   *(float *)((longlong)(pGVar7->input).consts + 0x2cc) = fVar8;
   (pGVar7->input).consts[0x2c].v[0] = fVar4;
   pGVar7->constVersions[0x2c] = pGVar7->constVersions[0x2c] + 1;
-  fVar8 = (param_2->droneCameraEffects).vignetteEdges;
-  fVar3 = (param_2->droneCameraEffects).vignetteSmoothness;
-  bVar2 = (param_2->droneCameraEffects).vignetteOnOff;
-  *(float *)((longlong)(pGVar7->input).consts + 0x2d4) = (param_2->droneCameraEffects).vignetteSize;
+  fVar8 = (viewInfo->droneCameraEffects).vignetteEdges;
+  fVar3 = (viewInfo->droneCameraEffects).vignetteSmoothness;
+  bVar2 = (viewInfo->droneCameraEffects).vignetteOnOff;
+  *(float *)((longlong)(pGVar7->input).consts + 0x2d4) = (viewInfo->droneCameraEffects).vignetteSize
+  ;
   *(float *)((longlong)(pGVar7->input).consts + 0x2d8) = fVar3;
   *(float *)((longlong)(pGVar7->input).consts + 0x2dc) = fVar8;
   (pGVar7->input).consts[0x2d].v[0] = (float)bVar2;
   pGVar7->constVersions[0x2d] = pGVar7->constVersions[0x2d] + 1;
-  uVar5 = (param_2->sceneViewport).width;
-  uVar6 = (param_2->displayViewport).width;
-  if (uVar5 < (param_2->sceneViewport).height) {
+  uVar5 = (viewInfo->sceneViewport).width;
+  uVar6 = (viewInfo->displayViewport).width;
+  if (uVar5 < (viewInfo->sceneViewport).height) {
     fVar8 = 1.0 / ((float)uVar6 / (float)uVar5);
   }
   else {
     fVar8 = 1.0;
   }
-  fVar3 = (param_2->droneCameraEffects).zoomUV;
+  fVar3 = (viewInfo->droneCameraEffects).zoomUV;
   *(float *)((longlong)(pGVar7->input).consts + 0x2e8) =
-       (float)(param_2->displayViewport).height / (float)uVar6;
+       (float)(viewInfo->displayViewport).height / (float)uVar6;
   *(float *)((longlong)(pGVar7->input).consts + 0x2e4) = fVar8;
   (pGVar7->input).consts[0x2e].v[0] = fVar3;
   *(undefined4 *)((longlong)(pGVar7->input).consts + 0x2ec) = 0;
@@ -150,7 +151,7 @@ void __cdecl R_DroneCamera_SetConstants(GfxCmdBufContext *param_1,GfxViewInfo *p
 
 void __cdecl
 R_DroneCamera_DownsampleBayerDebayer
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHandle *param_3)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,R_RT_ColorHandle *inputTextureHandle)
 
 {
   GfxCmdBufSourceState *pGVar1;
@@ -161,8 +162,8 @@ R_DroneCamera_DownsampleBayerDebayer
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_88;
-  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
-  pGVar1 = param_1->source;
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)inputTextureHandle);
+  pGVar1 = gfxContext->source;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -174,24 +175,25 @@ R_DroneCamera_DownsampleBayerDebayer
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
   (pGVar1->input).codeImages[0x16] = &(pRVar2->m_image).m_base;
-  if ((param_2->thermalParams).useScopedNVG == false) {
-    local_58.source = param_1->source;
-    local_58.state = param_1->state;
+  if ((viewInfo->thermalParams).useScopedNVG == false) {
+    local_58.source = gfxContext->source;
+    local_58.state = gfxContext->state;
     RB_FullScreenFilterInternal
               (&local_58,rgp.dronePass0DownsampleBayerDebayerMaterial,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_drone_camera.cpp(125)");
   }
   else {
     local_48.v[0] =
-         1.0 / (param_2->droneCameraEffects).shakeCameraVal1 +
-         (param_2->droneCameraEffects).deformScreenThreshold + (param_2->droneCameraEffects).zoomUV;
-    local_58.source = param_1->source;
-    local_58.state = param_1->state;
+         1.0 / (viewInfo->droneCameraEffects).shakeCameraVal1 +
+         (viewInfo->droneCameraEffects).deformScreenThreshold +
+         (viewInfo->droneCameraEffects).zoomUV;
+    local_58.source = gfxContext->source;
+    local_58.state = gfxContext->state;
     local_48.v[1] = local_48.v[0];
     RB_ScopeSizeScreenFilter
-              (&local_58,param_2,rgp.dronePass0DownsampleBayerDebayerMaterial,&local_48);
+              (&local_58,viewInfo,rgp.dronePass0DownsampleBayerDebayerMaterial,&local_48);
   }
-  pGVar1 = param_1->source;
+  pGVar1 = gfxContext->source;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -240,8 +242,8 @@ R_DroneCamera_DownsampleBayerDebayer
 
 void __cdecl
 RB_DroneCamera_DownsampleBayerDebayer
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHandle *param_3,
-          R_RT_ColorHandle *param_4)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,R_RT_ColorHandle *inputTextureHandle,
+          R_RT_ColorHandle *outputTextureHandle)
 
 {
   ushort uVar1;
@@ -257,42 +259,42 @@ RB_DroneCamera_DownsampleBayerDebayer
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_c8;
-  pGVar4 = param_1->state;
+  pGVar4 = gfxContext->state;
   R_ProfBeginNamedEvent
             ((CmdBufState *)pGVar4,"Drone Camera Effect - Downsampling, Bayer and Debayer filter");
-  local_98._0_8_ = *(undefined8 *)param_4;
-  local_98._8_8_ = *(undefined8 *)&param_4->field_0x8;
-  pcStack_88 = *(char **)&param_4->field_0x10;
-  pcStack_80 = *(char **)&param_4->field_0x18;
+  local_98._0_8_ = *(undefined8 *)outputTextureHandle;
+  local_98._8_8_ = *(undefined8 *)&outputTextureHandle->field_0x8;
+  pcStack_88 = *(char **)&outputTextureHandle->field_0x10;
+  pcStack_80 = *(char **)&outputTextureHandle->field_0x18;
   R_AddRenderTargetTransition
             (pGVar4,(R_RT_ColorHandle *)local_98,RENDERTARGET_TRANSITION_MODE_WRITE,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   R_FlushResourceTransitions((CmdBufState *)pGVar4);
-  local_98._0_8_ = *(undefined8 *)param_4;
-  local_98._8_8_ = *(undefined8 *)&param_4->field_0x8;
-  pcStack_88 = *(char **)&param_4->field_0x10;
-  pcStack_80 = *(char **)&param_4->field_0x18;
+  local_98._0_8_ = *(undefined8 *)outputTextureHandle;
+  local_98._8_8_ = *(undefined8 *)&outputTextureHandle->field_0x8;
+  pcStack_88 = *(char **)&outputTextureHandle->field_0x10;
+  pcStack_80 = *(char **)&outputTextureHandle->field_0x18;
   pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)local_98);
   uVar1 = (pRVar2->m_image).m_base.height;
   pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)local_98);
   R_SetRenderTargetSize
-            (param_1->source,(uint)(pRVar2->m_image).m_base.width,(uint)uVar1,GFX_USE_VIEWPORT_FULL)
-  ;
-  local_98._0_8_ = *(undefined8 *)param_4;
-  local_98._8_8_ = *(undefined8 *)&param_4->field_0x8;
-  pcStack_88 = *(char **)&param_4->field_0x10;
-  pcStack_80 = *(char **)&param_4->field_0x18;
-  local_78 = (vec2_t_s_1)param_1->source;
-  pGStack_70 = param_1->state;
+            (gfxContext->source,(uint)(pRVar2->m_image).m_base.width,(uint)uVar1,
+             GFX_USE_VIEWPORT_FULL);
+  local_98._0_8_ = *(undefined8 *)outputTextureHandle;
+  local_98._8_8_ = *(undefined8 *)&outputTextureHandle->field_0x8;
+  pcStack_88 = *(char **)&outputTextureHandle->field_0x10;
+  pcStack_80 = *(char **)&outputTextureHandle->field_0x18;
+  local_78 = (vec2_t_s_1)gfxContext->source;
+  pGStack_70 = gfxContext->state;
   R_SetRenderTargetsInternal_ColorOnly
             ((GfxCmdBufContext *)&local_78,(R_RT_ColorHandle *)local_98,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_drone_camera.cpp(140)");
-  local_98._0_8_ = *(undefined8 *)param_3;
-  local_98._8_8_ = *(undefined8 *)&param_3->field_0x8;
-  pcStack_88 = *(char **)&param_3->field_0x10;
-  pcStack_80 = *(char **)&param_3->field_0x18;
-  pGVar3 = param_1->source;
-  pGVar4 = param_1->state;
+  local_98._0_8_ = *(undefined8 *)inputTextureHandle;
+  local_98._8_8_ = *(undefined8 *)&inputTextureHandle->field_0x8;
+  pcStack_88 = *(char **)&inputTextureHandle->field_0x10;
+  pcStack_80 = *(char **)&inputTextureHandle->field_0x18;
+  pGVar3 = gfxContext->source;
+  pGVar4 = gfxContext->state;
   pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)local_98);
   if (pGVar3 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -307,18 +309,19 @@ RB_DroneCamera_DownsampleBayerDebayer
   (pGVar3->input).codeImages[0x16] = &(pRVar2->m_image).m_base;
   local_98._0_8_ = pGVar3;
   local_98._8_8_ = pGVar4;
-  if ((param_2->thermalParams).useScopedNVG == false) {
+  if ((viewInfo->thermalParams).useScopedNVG == false) {
     RB_FullScreenFilterInternal
               ((GfxCmdBufContext *)local_98,rgp.dronePass0DownsampleBayerDebayerMaterial,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_drone_camera.cpp(125)");
   }
   else {
     local_78._4_4_ =
-         1.0 / (param_2->droneCameraEffects).shakeCameraVal1 +
-         (param_2->droneCameraEffects).deformScreenThreshold + (param_2->droneCameraEffects).zoomUV;
+         1.0 / (viewInfo->droneCameraEffects).shakeCameraVal1 +
+         (viewInfo->droneCameraEffects).deformScreenThreshold +
+         (viewInfo->droneCameraEffects).zoomUV;
     local_78._0_4_ = local_78._4_4_;
     RB_ScopeSizeScreenFilter
-              ((GfxCmdBufContext *)local_98,param_2,rgp.dronePass0DownsampleBayerDebayerMaterial,
+              ((GfxCmdBufContext *)local_98,viewInfo,rgp.dronePass0DownsampleBayerDebayerMaterial,
                (vec2_t *)&local_78);
   }
   if (pGVar3 == (GfxCmdBufSourceState *)0x0) {
@@ -331,7 +334,7 @@ RB_DroneCamera_DownsampleBayerDebayer
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  pGVar4 = param_1->state;
+  pGVar4 = gfxContext->state;
   (pGVar3->input).codeImages[0x16] = (GfxImage *)0x0;
   R_ProfEndNamedEvent((CmdBufState *)pGVar4);
   return;
@@ -370,7 +373,7 @@ RB_DroneCamera_DownsampleBayerDebayer
 
 void __cdecl
 R_DroneCamera_ChromaSubsampling
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHandle *param_3)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,R_RT_ColorHandle *inputTextureHandle)
 
 {
   GfxCmdBufSourceState *pGVar1;
@@ -381,8 +384,8 @@ R_DroneCamera_ChromaSubsampling
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_88;
-  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
-  pGVar1 = param_1->source;
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)inputTextureHandle);
+  pGVar1 = gfxContext->source;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -394,21 +397,21 @@ R_DroneCamera_ChromaSubsampling
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
   (pGVar1->input).codeImages[0x16] = &(pRVar2->m_image).m_base;
-  if ((param_2->thermalParams).useScopedNVG == false) {
-    local_58.source = param_1->source;
-    local_58.state = param_1->state;
+  if ((viewInfo->thermalParams).useScopedNVG == false) {
+    local_58.source = gfxContext->source;
+    local_58.state = gfxContext->state;
     RB_FullScreenFilterInternal
               (&local_58,rgp.dronePass1ChromaSubsamplingMaterial,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_drone_camera.cpp(161)");
   }
   else {
-    local_48.v[0] = 1.0 / (float)param_1->source->renderTargetWidth;
-    local_58.source = param_1->source;
-    local_58.state = param_1->state;
-    local_48.v[1] = 1.0 / (float)param_1->source->renderTargetHeight;
-    RB_ScopeSizeScreenFilter(&local_58,param_2,rgp.dronePass1ChromaSubsamplingMaterial,&local_48);
+    local_48.v[0] = 1.0 / (float)gfxContext->source->renderTargetWidth;
+    local_58.source = gfxContext->source;
+    local_58.state = gfxContext->state;
+    local_48.v[1] = 1.0 / (float)gfxContext->source->renderTargetHeight;
+    RB_ScopeSizeScreenFilter(&local_58,viewInfo,rgp.dronePass1ChromaSubsamplingMaterial,&local_48);
   }
-  pGVar1 = param_1->source;
+  pGVar1 = gfxContext->source;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -457,8 +460,8 @@ R_DroneCamera_ChromaSubsampling
 
 void __cdecl
 RB_DroneCamera_ChromaSubsampling
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHandle *param_3,
-          R_RT_ColorHandle *param_4)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,R_RT_ColorHandle *inputTextureHandle,
+          R_RT_ColorHandle *outputTextureHandle)
 
 {
   ushort uVar1;
@@ -474,48 +477,48 @@ RB_DroneCamera_ChromaSubsampling
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_c8;
-  pGVar4 = param_1->state;
+  pGVar4 = gfxContext->state;
   R_ProfBeginNamedEvent((CmdBufState *)pGVar4,"Drone Camera Effect - Chroma Subsampling");
-  local_98._0_8_ = *(undefined8 *)param_3;
-  local_98._8_8_ = *(undefined8 *)&param_3->field_0x8;
-  pcStack_88 = *(char **)&param_3->field_0x10;
-  pcStack_80 = *(char **)&param_3->field_0x18;
+  local_98._0_8_ = *(undefined8 *)inputTextureHandle;
+  local_98._8_8_ = *(undefined8 *)&inputTextureHandle->field_0x8;
+  pcStack_88 = *(char **)&inputTextureHandle->field_0x10;
+  pcStack_80 = *(char **)&inputTextureHandle->field_0x18;
   R_AddRenderTargetTransition
             (pGVar4,(R_RT_ColorHandle *)local_98,RENDERTARGET_TRANSITION_MODE_READ,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  local_98._0_8_ = *(undefined8 *)param_4;
-  local_98._8_8_ = *(undefined8 *)&param_4->field_0x8;
-  pcStack_88 = *(char **)&param_4->field_0x10;
-  pcStack_80 = *(char **)&param_4->field_0x18;
+  local_98._0_8_ = *(undefined8 *)outputTextureHandle;
+  local_98._8_8_ = *(undefined8 *)&outputTextureHandle->field_0x8;
+  pcStack_88 = *(char **)&outputTextureHandle->field_0x10;
+  pcStack_80 = *(char **)&outputTextureHandle->field_0x18;
   R_AddRenderTargetTransition
             (pGVar4,(R_RT_ColorHandle *)local_98,RENDERTARGET_TRANSITION_MODE_WRITE,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   R_FlushResourceTransitions((CmdBufState *)pGVar4);
-  local_98._0_8_ = *(undefined8 *)param_4;
-  local_98._8_8_ = *(undefined8 *)&param_4->field_0x8;
-  pcStack_88 = *(char **)&param_4->field_0x10;
-  pcStack_80 = *(char **)&param_4->field_0x18;
+  local_98._0_8_ = *(undefined8 *)outputTextureHandle;
+  local_98._8_8_ = *(undefined8 *)&outputTextureHandle->field_0x8;
+  pcStack_88 = *(char **)&outputTextureHandle->field_0x10;
+  pcStack_80 = *(char **)&outputTextureHandle->field_0x18;
   pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)local_98);
   uVar1 = (pRVar2->m_image).m_base.height;
   pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)local_98);
   R_SetRenderTargetSize
-            (param_1->source,(uint)(pRVar2->m_image).m_base.width,(uint)uVar1,GFX_USE_VIEWPORT_FULL)
-  ;
-  local_98._0_8_ = *(undefined8 *)param_4;
-  local_98._8_8_ = *(undefined8 *)&param_4->field_0x8;
-  pcStack_88 = *(char **)&param_4->field_0x10;
-  pcStack_80 = *(char **)&param_4->field_0x18;
-  local_78 = (vec2_t_s_1)param_1->source;
-  pGStack_70 = param_1->state;
+            (gfxContext->source,(uint)(pRVar2->m_image).m_base.width,(uint)uVar1,
+             GFX_USE_VIEWPORT_FULL);
+  local_98._0_8_ = *(undefined8 *)outputTextureHandle;
+  local_98._8_8_ = *(undefined8 *)&outputTextureHandle->field_0x8;
+  pcStack_88 = *(char **)&outputTextureHandle->field_0x10;
+  pcStack_80 = *(char **)&outputTextureHandle->field_0x18;
+  local_78 = (vec2_t_s_1)gfxContext->source;
+  pGStack_70 = gfxContext->state;
   R_SetRenderTargetsInternal_ColorOnly
             ((GfxCmdBufContext *)&local_78,(R_RT_ColorHandle *)local_98,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_drone_camera.cpp(177)");
-  local_98._0_8_ = *(undefined8 *)param_3;
-  local_98._8_8_ = *(undefined8 *)&param_3->field_0x8;
-  pcStack_88 = *(char **)&param_3->field_0x10;
-  pcStack_80 = *(char **)&param_3->field_0x18;
-  pGVar3 = param_1->source;
-  pGVar4 = param_1->state;
+  local_98._0_8_ = *(undefined8 *)inputTextureHandle;
+  local_98._8_8_ = *(undefined8 *)&inputTextureHandle->field_0x8;
+  pcStack_88 = *(char **)&inputTextureHandle->field_0x10;
+  pcStack_80 = *(char **)&inputTextureHandle->field_0x18;
+  pGVar3 = gfxContext->source;
+  pGVar4 = gfxContext->state;
   pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)local_98);
   if (pGVar3 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -530,7 +533,7 @@ RB_DroneCamera_ChromaSubsampling
   (pGVar3->input).codeImages[0x16] = &(pRVar2->m_image).m_base;
   local_98._0_8_ = pGVar3;
   local_98._8_8_ = pGVar4;
-  if ((param_2->thermalParams).useScopedNVG == false) {
+  if ((viewInfo->thermalParams).useScopedNVG == false) {
     RB_FullScreenFilterInternal
               ((GfxCmdBufContext *)local_98,rgp.dronePass1ChromaSubsamplingMaterial,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_drone_camera.cpp(161)");
@@ -539,7 +542,7 @@ RB_DroneCamera_ChromaSubsampling
     local_78._4_4_ = 1.0 / (float)pGVar3->renderTargetHeight;
     local_78._0_4_ = 1.0 / (float)pGVar3->renderTargetWidth;
     RB_ScopeSizeScreenFilter
-              ((GfxCmdBufContext *)local_98,param_2,rgp.dronePass1ChromaSubsamplingMaterial,
+              ((GfxCmdBufContext *)local_98,viewInfo,rgp.dronePass1ChromaSubsamplingMaterial,
                (vec2_t *)&local_78);
   }
   if (pGVar3 == (GfxCmdBufSourceState *)0x0) {
@@ -552,7 +555,7 @@ RB_DroneCamera_ChromaSubsampling
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  pGVar4 = param_1->state;
+  pGVar4 = gfxContext->state;
   (pGVar3->input).codeImages[0x16] = (GfxImage *)0x0;
   R_ProfEndNamedEvent((CmdBufState *)pGVar4);
   return;
@@ -589,16 +592,16 @@ RB_DroneCamera_ChromaSubsampling
 
 void __cdecl
 R_DroneCamera_Upsampling
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_ColorHandle *param_3,
-          R_RT_ColorHandle *param_4)
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,R_RT_ColorHandle *inputTextureHandle,
+          R_RT_ColorHandle *srcPackedStencil)
 
 {
   GfxCmdBufSourceState *pGVar1;
   R_RT_Surface *pRVar2;
   GfxCmdBufContext local_38;
   
-  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)param_3);
-  pGVar1 = param_1->source;
+  pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)inputTextureHandle);
+  pGVar1 = gfxContext->source;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -610,16 +613,16 @@ R_DroneCamera_Upsampling
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
   (pGVar1->input).codeImages[0x16] = &(pRVar2->m_image).m_base;
-  if ((param_2->thermalParams).useScopedNVG == false) {
-    local_38.source = param_1->source;
-    local_38.state = param_1->state;
+  if ((viewInfo->thermalParams).useScopedNVG == false) {
+    local_38.source = gfxContext->source;
+    local_38.state = gfxContext->state;
     RB_FullScreenFilterInternal
               (&local_38,rgp.dronePass2UpsampleMaterial,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_drone_camera.cpp(200)");
   }
   else {
-    pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)param_4);
-    pGVar1 = param_1->source;
+    pRVar2 = R_RT_Handle::GetSurface((R_RT_Handle *)srcPackedStencil);
+    pGVar1 = gfxContext->source;
     if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -630,11 +633,11 @@ R_DroneCamera_Upsampling
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                          ASSERT_TYPE_ASSERT,"(input)","%s");
     }
-    local_38.source = param_1->source;
-    local_38.state = param_1->state;
+    local_38.source = gfxContext->source;
+    local_38.state = gfxContext->state;
     (pGVar1->input).codeImages[0x4f] = &(pRVar2->m_image).m_base;
-    RB_ScopeSizeScreenFilter(&local_38,param_2,rgp.dronePass2UpsampleScopedMaterial,(vec2_t *)0x0);
-    pGVar1 = param_1->source;
+    RB_ScopeSizeScreenFilter(&local_38,viewInfo,rgp.dronePass2UpsampleScopedMaterial,(vec2_t *)0x0);
+    pGVar1 = gfxContext->source;
     if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -647,7 +650,7 @@ R_DroneCamera_Upsampling
     }
     (pGVar1->input).codeImages[0x4f] = (GfxImage *)0x0;
   }
-  pGVar1 = param_1->source;
+  pGVar1 = gfxContext->source;
   if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x629,
@@ -687,25 +690,25 @@ R_DroneCamera_Upsampling
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
 void __cdecl
-RB_DroneCamera_Apply(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_Group *param_3)
+RB_DroneCamera_Apply(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,R_RT_Group *activeGroup)
 
 {
   uint uVar1;
   uint uVar2;
-  GfxCmdBufState *pGVar3;
-  R_RT_Tracking_HandleInfo *pRVar4;
-  char **ppcVar5;
+  GfxCmdBufState *state;
+  R_RT_Tracking_HandleInfo *pRVar3;
+  char **ppcVar4;
+  dvar_t *pdVar5;
   dvar_t *pdVar6;
-  dvar_t *pdVar7;
-  bool bVar8;
-  byte bVar9;
+  bool bVar7;
+  byte bVar8;
+  ushort uVar9;
   ushort uVar10;
   ushort uVar11;
-  ushort uVar12;
-  R_RT_Surface *pRVar13;
-  R_RT_Handle *pRVar14;
+  R_RT_Surface *pRVar12;
+  R_RT_Handle *pRVar13;
+  R_RT_Flags RVar14;
   R_RT_Flags RVar15;
-  R_RT_Flags RVar16;
   GfxCmdBufSourceState *local_f8;
   GfxCmdBufState *pGStack_f0;
   char *pcStack_e8;
@@ -728,63 +731,63 @@ RB_DroneCamera_Apply(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_Group *
   char *pcStack_38;
   char *pcStack_30;
   
-  bVar8 = R_DroneCamera_Enabled(param_2);
-  if (!bVar8) {
+  bVar7 = R_DroneCamera_Enabled(viewInfo);
+  if (!bVar7) {
     return;
   }
-  R_ProfBeginNamedEvent((CmdBufState *)param_1->state,"Drone Camera Effect");
+  R_ProfBeginNamedEvent((CmdBufState *)gfxContext->state,"Drone Camera Effect");
   R_GPU_BeginTimer(GPU_TIMER_DRONE_CAMERA);
-  if (param_3->m_colorRtCount != '\x01') {
+  if (activeGroup->m_colorRtCount != '\x01') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0x22f,
                        ASSERT_TYPE_ASSERT,"(this->m_colorRtCount == 1)","%s");
   }
-  local_a8.m_surfaceID = *(ushort *)&param_3->m_colorRts[0].field_0x0;
-  local_a8._2_6_ = *(undefined6 *)&param_3->m_colorRts[0].field_0x2;
-  local_a8.m_tracking.m_allocCounter = *(uint *)&param_3->m_colorRts[0].field_0x8;
-  local_a8.m_tracking._4_4_ = *(undefined4 *)&param_3->m_colorRts[0].field_0xc;
-  local_a8.m_tracking.m_name = *(char **)&param_3->m_colorRts[0].field_0x10;
-  local_a8.m_tracking.m_location = *(char **)&param_3->m_colorRts[0].field_0x18;
+  local_a8.m_surfaceID = *(ushort *)&activeGroup->m_colorRts[0].field_0x0;
+  local_a8._2_6_ = *(undefined6 *)&activeGroup->m_colorRts[0].field_0x2;
+  local_a8.m_tracking.m_allocCounter = *(uint *)&activeGroup->m_colorRts[0].field_0x8;
+  local_a8.m_tracking._4_4_ = *(undefined4 *)&activeGroup->m_colorRts[0].field_0xc;
+  local_a8.m_tracking.m_name = *(char **)&activeGroup->m_colorRts[0].field_0x10;
+  local_a8.m_tracking.m_location = *(char **)&activeGroup->m_colorRts[0].field_0x18;
   local_68._0_8_ = local_a8._0_8_;
   local_68.m_tracking._0_8_ = local_a8.m_tracking._0_8_;
   local_68.m_tracking.m_name = local_a8.m_tracking.m_name;
   local_68.m_tracking.m_location = local_a8.m_tracking.m_location;
-  pRVar13 = R_RT_Handle::GetSurface(&local_a8);
-  uVar10 = (pRVar13->m_image).m_base.width;
-  pRVar13 = R_RT_Handle::GetSurface(&local_a8);
-  uVar11 = (pRVar13->m_image).m_base.height;
-  pRVar13 = R_RT_Handle::GetSurface(&local_a8);
-  uVar1 = pRVar13->m_allocWidth;
-  pRVar13 = R_RT_Handle::GetSurface(&local_a8);
-  uVar2 = pRVar13->m_allocHeight;
-  bVar9 = R_DroneCamera_GetDownsampleScale(param_2);
-  uVar10 = truncate_cast<unsigned_short,unsigned_int>((uint)uVar10 / (uint)bVar9);
-  local_b8 = (uint)uVar10;
-  uVar10 = truncate_cast<unsigned_short,unsigned_int>((uint)uVar11 / (uint)bVar9);
-  uVar11 = truncate_cast<unsigned_short,unsigned_int>(uVar1 / bVar9);
-  local_b4 = (uint)uVar11;
-  uVar12 = truncate_cast<unsigned_short,unsigned_int>(uVar2 / bVar9);
-  pdVar7 = r_deviceDebug;
+  pRVar12 = R_RT_Handle::GetSurface(&local_a8);
+  uVar9 = (pRVar12->m_image).m_base.width;
+  pRVar12 = R_RT_Handle::GetSurface(&local_a8);
+  uVar10 = (pRVar12->m_image).m_base.height;
+  pRVar12 = R_RT_Handle::GetSurface(&local_a8);
+  uVar1 = pRVar12->m_allocWidth;
+  pRVar12 = R_RT_Handle::GetSurface(&local_a8);
+  uVar2 = pRVar12->m_allocHeight;
+  bVar8 = R_DroneCamera_GetDownsampleScale(viewInfo);
+  uVar9 = truncate_cast<unsigned_short,unsigned_int>((uint)uVar9 / (uint)bVar8);
+  local_b8 = (uint)uVar9;
+  uVar9 = truncate_cast<unsigned_short,unsigned_int>((uint)uVar10 / (uint)bVar8);
+  uVar10 = truncate_cast<unsigned_short,unsigned_int>(uVar1 / bVar8);
+  local_b4 = (uint)uVar10;
+  uVar11 = truncate_cast<unsigned_short,unsigned_int>(uVar2 / bVar8);
+  pdVar6 = r_deviceDebug;
   if (r_deviceDebug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x26c,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(r_deviceDebug);
-  pdVar6 = DCONST_DVARBOOL_r_esramPostFX;
-  if ((pdVar7->current).enabled == false) {
+  pdVar5 = DCONST_DVARBOOL_r_esramPostFX;
+  if ((pdVar6->current).enabled == false) {
     if (DCONST_DVARBOOL_r_esramPostFX == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_r_esramPostFX);
-    RVar15 = R_RT_Flag_RTView|R_RT_Flag_PreferESRAM;
-    if ((pdVar6->current).enabled != false) goto LAB_140b071ac;
+    RVar14 = R_RT_Flag_RTView|R_RT_Flag_PreferESRAM;
+    if ((pdVar5->current).enabled != false) goto LAB_140b071ac;
   }
-  RVar15 = R_RT_Flag_RTView;
+  RVar14 = R_RT_Flag_RTView;
 LAB_140b071ac:
-  pdVar7 = DCONST_DVARINT_r_dccPostFX;
+  pdVar6 = DCONST_DVARINT_r_dccPostFX;
   if (DCONST_DVARINT_r_dccPostFX == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -792,12 +795,12 @@ LAB_140b071ac:
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_r_dccPostFX);
   uVar1 = local_b8;
-  RVar16 = R_RT_Flag_MaskBaseOnly;
-  if ((pdVar7->current).integer == 1) {
-    RVar16 = R_RT_Flag_Dcc;
+  RVar15 = R_RT_Flag_MaskBaseOnly;
+  if ((pdVar6->current).integer == 1) {
+    RVar15 = R_RT_Flag_Dcc;
   }
-  pRVar14 = R_RT_CreateInternal((R_RT_Handle *)&local_f8,local_b8,(uint)uVar10,(uint)uVar11,
-                                (uint)uVar12,1,1,1,DAT_148003a24,RVar15 | RVar16,
+  pRVar13 = R_RT_CreateInternal((R_RT_Handle *)&local_f8,local_b8,(uint)uVar9,(uint)uVar10,
+                                (uint)uVar11,1,1,1,DAT_148003a24,RVar14 | RVar15,
                                 R_RT_FlagInternal_None,&colorBlack,
                                 D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                                 D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
@@ -805,23 +808,23 @@ LAB_140b071ac:
                                 (R_RT_TiledPlacement *)0x0,(R_RT_DisplayContext *)0x0,
                                 "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_drone_camera.cpp(255)"
                                );
-  local_88._0_2_ = pRVar14->m_surfaceID;
-  local_88._2_6_ = *(undefined6 *)&pRVar14->field_0x2;
-  local_a8.m_surfaceID = pRVar14->m_surfaceID;
-  local_a8._2_6_ = *(undefined6 *)&pRVar14->field_0x2;
-  pRVar4 = &pRVar14->m_tracking;
-  pGStack_80._0_4_ = pRVar4->m_allocCounter;
-  pGStack_80._4_4_ = *(undefined4 *)&pRVar4->field_0x4;
-  local_a8.m_tracking.m_allocCounter = pRVar4->m_allocCounter;
-  local_a8.m_tracking._4_4_ = *(undefined4 *)&pRVar4->field_0x4;
-  ppcVar5 = &(pRVar14->m_tracking).m_name;
-  pcStack_78 = *ppcVar5;
-  local_a8.m_tracking.m_name = *ppcVar5;
-  ppcVar5 = &(pRVar14->m_tracking).m_location;
-  pcStack_70 = *ppcVar5;
-  local_a8.m_tracking.m_location = *ppcVar5;
-  if ((short)*(undefined4 *)pRVar14 == 0) {
-    if (pRVar4->m_allocCounter != 0) {
+  local_88._0_2_ = pRVar13->m_surfaceID;
+  local_88._2_6_ = *(undefined6 *)&pRVar13->field_0x2;
+  local_a8.m_surfaceID = pRVar13->m_surfaceID;
+  local_a8._2_6_ = *(undefined6 *)&pRVar13->field_0x2;
+  pRVar3 = &pRVar13->m_tracking;
+  pGStack_80._0_4_ = pRVar3->m_allocCounter;
+  pGStack_80._4_4_ = *(undefined4 *)&pRVar3->field_0x4;
+  local_a8.m_tracking.m_allocCounter = pRVar3->m_allocCounter;
+  local_a8.m_tracking._4_4_ = *(undefined4 *)&pRVar3->field_0x4;
+  ppcVar4 = &(pRVar13->m_tracking).m_name;
+  pcStack_78 = *ppcVar4;
+  local_a8.m_tracking.m_name = *ppcVar4;
+  ppcVar4 = &(pRVar13->m_tracking).m_location;
+  pcStack_70 = *ppcVar4;
+  local_a8.m_tracking.m_location = *ppcVar4;
+  if ((short)*(undefined4 *)pRVar13 == 0) {
+    if (pRVar3->m_allocCounter != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
                          ASSERT_TYPE_ASSERT,"(!this->m_tracking.m_allocCounter)","%s");
@@ -829,8 +832,8 @@ LAB_140b071ac:
   }
   else {
     R_RT_Handle::GetSurface((R_RT_Handle *)&local_88);
-    pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_88);
-    if ((pRVar13->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) !=
+    pRVar12 = R_RT_Handle::GetSurface((R_RT_Handle *)&local_88);
+    if ((pRVar12->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) !=
         R_RT_FlagInternal_None) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0xd9,
@@ -842,29 +845,29 @@ LAB_140b071ac:
   local_a8.m_tracking._0_8_ = pGStack_80;
   local_a8.m_tracking.m_name = pcStack_78;
   local_a8.m_tracking.m_location = pcStack_70;
-  pRVar14 = R_RT_CreateInternal((R_RT_Handle *)&local_f8,uVar1,(uint)uVar10,local_b4,(uint)uVar12,1,
-                                1,1,DAT_148003a24,RVar15 | RVar16,R_RT_FlagInternal_None,&colorBlack
-                                ,D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
-                                 D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
+  pRVar13 = R_RT_CreateInternal((R_RT_Handle *)&local_f8,uVar1,(uint)uVar9,local_b4,(uint)uVar11,1,1
+                                ,1,DAT_148003a24,RVar14 | RVar15,R_RT_FlagInternal_None,&colorBlack,
+                                D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
+                                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                                 "R_RENDERTARGET_DRONE_CAMERA_2",0,(R_RT_Placement *)0x0,
                                 (R_RT_TiledPlacement *)0x0,(R_RT_DisplayContext *)0x0,
                                 "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_drone_camera.cpp(256)"
                                );
-  local_d8._0_8_ = *(undefined8 *)pRVar14;
-  local_88 = *(GfxCmdBufSourceState **)pRVar14;
-  pRVar4 = &pRVar14->m_tracking;
-  local_d8._8_8_ = *(undefined8 *)pRVar4;
-  pGStack_80 = *(GfxCmdBufState **)pRVar4;
-  ppcVar5 = &(pRVar14->m_tracking).m_name;
-  uStack_c8 = *(undefined4 *)ppcVar5;
-  uStack_c4 = *(undefined4 *)((longlong)&(pRVar14->m_tracking).m_name + 4);
-  pcStack_78 = *ppcVar5;
-  ppcVar5 = &(pRVar14->m_tracking).m_location;
-  uStack_c0 = *(undefined4 *)ppcVar5;
-  uStack_bc = *(undefined4 *)((longlong)&(pRVar14->m_tracking).m_location + 4);
-  pcStack_70 = *ppcVar5;
-  if ((*(uint *)pRVar14 & 0xffff) == 0) {
-    if (pRVar4->m_allocCounter != 0) {
+  local_d8._0_8_ = *(undefined8 *)pRVar13;
+  local_88 = *(GfxCmdBufSourceState **)pRVar13;
+  pRVar3 = &pRVar13->m_tracking;
+  local_d8._8_8_ = *(undefined8 *)pRVar3;
+  pGStack_80 = *(GfxCmdBufState **)pRVar3;
+  ppcVar4 = &(pRVar13->m_tracking).m_name;
+  uStack_c8 = *(undefined4 *)ppcVar4;
+  uStack_c4 = *(undefined4 *)((longlong)&(pRVar13->m_tracking).m_name + 4);
+  pcStack_78 = *ppcVar4;
+  ppcVar4 = &(pRVar13->m_tracking).m_location;
+  uStack_c0 = *(undefined4 *)ppcVar4;
+  uStack_bc = *(undefined4 *)((longlong)&(pRVar13->m_tracking).m_location + 4);
+  pcStack_70 = *ppcVar4;
+  if ((*(uint *)pRVar13 & 0xffff) == 0) {
+    if (pRVar3->m_allocCounter != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
                          ASSERT_TYPE_ASSERT,"(!this->m_tracking.m_allocCounter)","%s");
@@ -872,8 +875,8 @@ LAB_140b071ac:
   }
   else {
     R_RT_Handle::GetSurface((R_RT_Handle *)local_d8);
-    pRVar13 = R_RT_Handle::GetSurface((R_RT_Handle *)local_d8);
-    if ((pRVar13->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) !=
+    pRVar12 = R_RT_Handle::GetSurface((R_RT_Handle *)local_d8);
+    if ((pRVar12->m_rtFlagsInternal & (R_RT_FlagInternal_Depth|R_RT_FlagInternal_Buffer)) !=
         R_RT_FlagInternal_None) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0xd9,
@@ -885,21 +888,21 @@ LAB_140b071ac:
     local_88 = (GfxCmdBufSourceState *)local_d8._0_8_;
     pGStack_80 = (GfxCmdBufState *)local_d8._8_8_;
   }
-  local_d8._0_8_ = param_1->source;
-  local_d8._8_8_ = param_1->state;
-  R_DroneCamera_SetConstants((GfxCmdBufContext *)local_d8,param_2);
+  local_d8._0_8_ = gfxContext->source;
+  local_d8._8_8_ = gfxContext->state;
+  R_DroneCamera_SetConstants((GfxCmdBufContext *)local_d8,viewInfo);
   local_48 = (GfxCmdBufSourceState *)local_a8._0_8_;
   pGStack_40 = (GfxCmdBufState *)local_a8.m_tracking._0_8_;
   pcStack_38 = local_a8.m_tracking.m_name;
   pcStack_30 = local_a8.m_tracking.m_location;
-  local_d8._0_8_ = param_1->source;
-  local_d8._8_8_ = param_1->state;
+  local_d8._0_8_ = gfxContext->source;
+  local_d8._8_8_ = gfxContext->state;
   local_f8 = (GfxCmdBufSourceState *)local_68._0_8_;
   pGStack_f0 = (GfxCmdBufState *)local_68.m_tracking._0_8_;
   pcStack_e8 = local_68.m_tracking.m_name;
   pcStack_e0 = local_68.m_tracking.m_location;
   RB_DroneCamera_DownsampleBayerDebayer
-            ((GfxCmdBufContext *)local_d8,param_2,(R_RT_ColorHandle *)&local_f8,
+            ((GfxCmdBufContext *)local_d8,viewInfo,(R_RT_ColorHandle *)&local_f8,
              (R_RT_ColorHandle *)&local_48);
   local_f8 = local_88;
   pGStack_f0 = pGStack_80;
@@ -909,89 +912,89 @@ LAB_140b071ac:
   pGStack_40 = (GfxCmdBufState *)local_a8.m_tracking._0_8_;
   pcStack_38 = local_a8.m_tracking.m_name;
   pcStack_30 = local_a8.m_tracking.m_location;
-  local_d8._0_8_ = param_1->source;
-  local_d8._8_8_ = param_1->state;
+  local_d8._0_8_ = gfxContext->source;
+  local_d8._8_8_ = gfxContext->state;
   RB_DroneCamera_ChromaSubsampling
-            ((GfxCmdBufContext *)local_d8,param_2,(R_RT_ColorHandle *)&local_48,
+            ((GfxCmdBufContext *)local_d8,viewInfo,(R_RT_ColorHandle *)&local_48,
              (R_RT_ColorHandle *)&local_f8);
   local_f8 = (GfxCmdBufSourceState *)local_a8._0_8_;
   pGStack_f0 = (GfxCmdBufState *)local_a8.m_tracking._0_8_;
   pcStack_e8 = local_a8.m_tracking.m_name;
   pcStack_e0 = local_a8.m_tracking.m_location;
-  local_d8._0_8_ = param_1->source;
-  local_d8._8_8_ = param_1->state;
+  local_d8._0_8_ = gfxContext->source;
+  local_d8._8_8_ = gfxContext->state;
   R_RT_Destroy((GfxCmdBufContext *)local_d8,(R_RT_ColorHandle *)&local_f8);
-  pGVar3 = param_1->state;
-  R_ProfBeginNamedEvent((CmdBufState *)pGVar3,"Drone Camera Effect - Upsampling");
+  state = gfxContext->state;
+  R_ProfBeginNamedEvent((CmdBufState *)state,"Drone Camera Effect - Upsampling");
   local_f8 = local_88;
   pGStack_f0 = pGStack_80;
   pcStack_e8 = pcStack_78;
   pcStack_e0 = pcStack_70;
   R_AddRenderTargetTransition
-            (pGVar3,(R_RT_ColorHandle *)&local_f8,RENDERTARGET_TRANSITION_MODE_READ,
+            (state,(R_RT_ColorHandle *)&local_f8,RENDERTARGET_TRANSITION_MODE_READ,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_f8 = (GfxCmdBufSourceState *)local_68._0_8_;
   pGStack_f0 = (GfxCmdBufState *)local_68.m_tracking._0_8_;
   pcStack_e8 = local_68.m_tracking.m_name;
   pcStack_e0 = local_68.m_tracking.m_location;
   R_AddRenderTargetTransition
-            (pGVar3,(R_RT_ColorHandle *)&local_f8,RENDERTARGET_TRANSITION_MODE_WRITE,
+            (state,(R_RT_ColorHandle *)&local_f8,RENDERTARGET_TRANSITION_MODE_WRITE,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)pGVar3);
+  R_FlushResourceTransitions((CmdBufState *)state);
   local_a8.m_surfaceID = local_68.m_surfaceID;
   local_a8._2_6_ = local_68._2_6_;
   local_a8.m_tracking.m_allocCounter = local_68.m_tracking.m_allocCounter;
   local_a8.m_tracking._4_4_ = local_68.m_tracking._4_4_;
   local_a8.m_tracking.m_name = local_68.m_tracking.m_name;
   local_a8.m_tracking.m_location = local_68.m_tracking.m_location;
-  pRVar13 = R_RT_Handle::GetSurface(&local_a8);
-  uVar10 = (pRVar13->m_image).m_base.height;
-  pRVar13 = R_RT_Handle::GetSurface(&local_a8);
+  pRVar12 = R_RT_Handle::GetSurface(&local_a8);
+  uVar9 = (pRVar12->m_image).m_base.height;
+  pRVar12 = R_RT_Handle::GetSurface(&local_a8);
   R_SetRenderTargetSize
-            (param_1->source,(uint)(pRVar13->m_image).m_base.width,(uint)uVar10,
+            (gfxContext->source,(uint)(pRVar12->m_image).m_base.width,(uint)uVar9,
              GFX_USE_VIEWPORT_FULL);
   local_f8 = (GfxCmdBufSourceState *)local_68._0_8_;
   pGStack_f0 = (GfxCmdBufState *)local_68.m_tracking._0_8_;
   pcStack_e8 = local_68.m_tracking.m_name;
   pcStack_e0 = local_68.m_tracking.m_location;
-  local_d8._0_8_ = param_1->source;
-  local_d8._8_8_ = param_1->state;
+  local_d8._0_8_ = gfxContext->source;
+  local_d8._8_8_ = gfxContext->state;
   R_SetRenderTargetsInternal_ColorOnly
             ((GfxCmdBufContext *)local_d8,(R_RT_ColorHandle *)&local_f8,
              "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_drone_camera.cpp(217)");
-  local_f8._0_2_ = *(ushort *)&(param_2->sceneRtInput).m_packedStencilRt.field_0x0;
-  local_f8._2_6_ = *(undefined6 *)&(param_2->sceneRtInput).m_packedStencilRt.field_0x2;
-  pGStack_f0._0_4_ = *(uint *)&(param_2->sceneRtInput).m_packedStencilRt.field_0x8;
-  pGStack_f0._4_4_ = *(undefined4 *)&(param_2->sceneRtInput).m_packedStencilRt.field_0xc;
-  pcStack_e8 = *(char **)&(param_2->sceneRtInput).m_packedStencilRt.field_0x10;
-  pcStack_e0 = *(char **)&(param_2->sceneRtInput).m_packedStencilRt.field_0x18;
+  local_f8._0_2_ = *(ushort *)&(viewInfo->sceneRtInput).m_packedStencilRt.field_0x0;
+  local_f8._2_6_ = *(undefined6 *)&(viewInfo->sceneRtInput).m_packedStencilRt.field_0x2;
+  pGStack_f0._0_4_ = *(uint *)&(viewInfo->sceneRtInput).m_packedStencilRt.field_0x8;
+  pGStack_f0._4_4_ = *(undefined4 *)&(viewInfo->sceneRtInput).m_packedStencilRt.field_0xc;
+  pcStack_e8 = *(char **)&(viewInfo->sceneRtInput).m_packedStencilRt.field_0x10;
+  pcStack_e0 = *(char **)&(viewInfo->sceneRtInput).m_packedStencilRt.field_0x18;
   local_48 = local_88;
   pGStack_40 = pGStack_80;
   pcStack_38 = pcStack_78;
   pcStack_30 = pcStack_70;
-  local_d8._0_8_ = param_1->source;
-  local_d8._8_8_ = param_1->state;
+  local_d8._0_8_ = gfxContext->source;
+  local_d8._8_8_ = gfxContext->state;
   R_DroneCamera_Upsampling
-            ((GfxCmdBufContext *)local_d8,param_2,(R_RT_ColorHandle *)&local_48,
+            ((GfxCmdBufContext *)local_d8,viewInfo,(R_RT_ColorHandle *)&local_48,
              (R_RT_ColorHandle *)&local_f8);
   local_f8 = (GfxCmdBufSourceState *)local_68._0_8_;
   pGStack_f0 = (GfxCmdBufState *)local_68.m_tracking._0_8_;
   pcStack_e8 = local_68.m_tracking.m_name;
   pcStack_e0 = local_68.m_tracking.m_location;
   R_AddRenderTargetTransition
-            (pGVar3,(R_RT_ColorHandle *)&local_f8,RENDERTARGET_TRANSITION_MODE_READ,
+            (state,(R_RT_ColorHandle *)&local_f8,RENDERTARGET_TRANSITION_MODE_READ,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)pGVar3);
-  R_ProfEndNamedEvent((CmdBufState *)pGVar3);
+  R_FlushResourceTransitions((CmdBufState *)state);
+  R_ProfEndNamedEvent((CmdBufState *)state);
   local_f8 = local_88;
   pGStack_f0 = pGStack_80;
   pcStack_e8 = pcStack_78;
   pcStack_e0 = pcStack_70;
-  local_d8._0_8_ = param_1->source;
-  local_d8._8_8_ = param_1->state;
+  local_d8._0_8_ = gfxContext->source;
+  local_d8._8_8_ = gfxContext->state;
   R_RT_Destroy((GfxCmdBufContext *)local_d8,(R_RT_ColorHandle *)&local_f8);
   R_GPU_EndTimer();
-  R_ProfEndNamedEvent((CmdBufState *)param_1->state);
+  R_ProfEndNamedEvent((CmdBufState *)gfxContext->state);
   return;
 }
 
@@ -1017,7 +1020,7 @@ LAB_140b071ac:
 
 void __cdecl
 R_SetRenderTargetsInternal_ColorOnly
-          (GfxCmdBufContext *param_1,R_RT_ColorHandle *param_2,char *param_3)
+          (GfxCmdBufContext *context,R_RT_ColorHandle *colorRt,char *location)
 
 {
   undefined2 uVar1;
@@ -1065,15 +1068,15 @@ R_SetRenderTargetsInternal_ColorOnly
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_278;
-  local_248._0_8_ = *(undefined8 *)param_2;
-  local_228 = *(GfxCmdBufSourceState **)param_2;
-  local_248._8_4_ = *(undefined4 *)&param_2->field_0x8;
-  uStack_23c = *(uint *)&param_2->field_0xc;
-  uStack_220 = *(undefined8 *)&param_2->field_0x8;
-  pcStack_218 = *(char **)&param_2->field_0x10;
-  auStack_238 = *(undefined1 (*) [16])&param_2->field_0x10;
-  pcStack_210 = *(char **)&param_2->field_0x18;
-  if ((short)*(undefined4 *)param_2 == 0) {
+  local_248._0_8_ = *(undefined8 *)colorRt;
+  local_228 = *(GfxCmdBufSourceState **)colorRt;
+  local_248._8_4_ = *(undefined4 *)&colorRt->field_0x8;
+  uStack_23c = *(uint *)&colorRt->field_0xc;
+  uStack_220 = *(undefined8 *)&colorRt->field_0x8;
+  pcStack_218 = *(char **)&colorRt->field_0x10;
+  auStack_238 = *(undefined1 (*) [16])&colorRt->field_0x10;
+  pcStack_210 = *(char **)&colorRt->field_0x18;
+  if ((short)*(undefined4 *)colorRt == 0) {
     if (local_248._8_4_ != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",100,
@@ -1137,9 +1140,9 @@ R_SetRenderTargetsInternal_ColorOnly
     RStack_70._8_8_ = RStack_140._8_8_;
     RStack_70._16_8_ = RStack_140._16_8_;
     RStack_70._24_8_ = RStack_140._24_8_;
-    local_248._0_8_ = param_1->source;
-    unique0x100006b4 = param_1->state;
-    R_SetRenderTargetsInternal((GfxCmdBufContext *)local_248,(R_RT_Group *)local_118,param_3);
+    local_248._0_8_ = context->source;
+    unique0x100006b4 = context->state;
+    R_SetRenderTargetsInternal((GfxCmdBufContext *)local_248,(R_RT_Group *)local_118,location);
     return;
   }
   if (uStack_200 != 0) {

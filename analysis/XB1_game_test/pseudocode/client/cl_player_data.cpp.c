@@ -18,21 +18,22 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl CL_PlayerData_SetStatsBlobDirty(int param_1,uint param_2,uint param_3)
+void __cdecl
+CL_PlayerData_SetStatsBlobDirty(int controllerIndex,uint startByteIndex,uint dataBlockSize)
 
 {
-  StatsSource SVar1;
-  StatsGroup SVar2;
-  StatsBlobId SVar3;
-  StatsBlobId SVar4;
+  StatsSource statsSource;
+  StatsGroup SVar1;
+  StatsBlobId statsBlob;
+  StatsBlobId statsBlob_00;
   
-  SVar1 = LiveStorage_GetActiveStatsSource(param_1);
-  SVar2 = Com_PlayerData_FindStatsGroupByByteOffset(param_2);
-  SVar3 = Com_PlayerData_GetStatsBlob(SVar2);
-  SVar2 = Com_PlayerData_FindStatsGroupByByteOffset((param_2 - 1) + param_3);
-  SVar4 = Com_PlayerData_GetStatsBlob(SVar2);
-  LiveStorage_SetStatsBlobDirty(param_1,SVar1,SVar3,true);
-  LiveStorage_SetStatsBlobDirty(param_1,SVar1,SVar4,true);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  SVar1 = Com_PlayerData_FindStatsGroupByByteOffset(startByteIndex);
+  statsBlob = Com_PlayerData_GetStatsBlob(SVar1);
+  SVar1 = Com_PlayerData_FindStatsGroupByByteOffset((startByteIndex - 1) + dataBlockSize);
+  statsBlob_00 = Com_PlayerData_GetStatsBlob(SVar1);
+  LiveStorage_SetStatsBlobDirty(controllerIndex,statsSource,statsBlob,true);
+  LiveStorage_SetStatsBlobDirty(controllerIndex,statsSource,statsBlob_00,true);
   return;
 }
 
@@ -42,14 +43,16 @@ void __cdecl CL_PlayerData_SetStatsBlobDirty(int param_1,uint param_2,uint param
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl CL_PlayerData_ApplyValidationHints(int param_1,StatsSource param_2,StatsGroup param_3)
+void __cdecl
+CL_PlayerData_ApplyValidationHints
+          (int controllerIndex,StatsSource statsSource,StatsGroup statsGroup)
 
 {
   bool bVar1;
-  StatsBlobId SVar2;
-  StatsSource SVar3;
-  uint uVar4;
-  DDLState *pDVar5;
+  StatsBlobId statsBlob;
+  StatsSource statsSource_00;
+  uint uVar2;
+  DDLState *pDVar3;
   undefined1 local_98 [16];
   undefined1 auStack_88 [16];
   undefined1 local_78 [32];
@@ -63,19 +66,19 @@ void __cdecl CL_PlayerData_ApplyValidationHints(int param_1,StatsSource param_2,
   local_78._16_16_ = (undefined1  [16])0x0;
   local_98._8_4_ = -1;
   local_78._8_4_ = -1;
-  SVar2 = Com_PlayerData_GetStatsBlob(param_3);
-  SVar3 = LiveStorage_GetActiveStatsSource(param_1);
-  CL_PlayerData_GetDDLBuffer(&local_58,param_1,SVar3,param_3);
-  pDVar5 = DDL_GetRootState(&local_28,local_58.def);
-  local_98[0] = pDVar5->isValid;
-  local_98._1_3_ = *(undefined3 *)&pDVar5->field_0x1;
-  local_98._4_4_ = pDVar5->offset;
-  local_98._8_4_ = pDVar5->arrayIndex;
-  local_98._12_4_ = *(undefined4 *)&pDVar5->field_0xc;
-  auStack_88._0_8_ = pDVar5->member;
-  auStack_88._8_8_ = pDVar5->ddlDef;
-  uVar4 = SL_GetRawHash(scr_const.validationData);
-  bVar1 = DDL_MoveToNameByHash((DDLState *)local_98,(DDLState *)local_98,uVar4,(char *)0x0);
+  statsBlob = Com_PlayerData_GetStatsBlob(statsGroup);
+  statsSource_00 = LiveStorage_GetActiveStatsSource(controllerIndex);
+  CL_PlayerData_GetDDLBuffer(&local_58,controllerIndex,statsSource_00,statsGroup);
+  pDVar3 = DDL_GetRootState(&local_28,local_58.def);
+  local_98[0] = pDVar3->isValid;
+  local_98._1_3_ = *(undefined3 *)&pDVar3->field_0x1;
+  local_98._4_4_ = pDVar3->offset;
+  local_98._8_4_ = pDVar3->arrayIndex;
+  local_98._12_4_ = *(undefined4 *)&pDVar3->field_0xc;
+  auStack_88._0_8_ = pDVar3->member;
+  auStack_88._8_8_ = pDVar3->ddlDef;
+  uVar2 = SL_GetRawHash(scr_const.validationData);
+  bVar1 = DDL_MoveToNameByHash((DDLState *)local_98,(DDLState *)local_98,uVar2,(char *)0x0);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x6b,
@@ -83,8 +86,8 @@ void __cdecl CL_PlayerData_ApplyValidationHints(int param_1,StatsSource param_2,
                        "(DDL_MoveToNameByHash( &validationHintsState, &validationHintsState, SL_GetRawHash( scr_const.validationData ) ))"
                        ,"%s");
   }
-  uVar4 = SL_GetRawHash(scr_const.validationHint);
-  bVar1 = DDL_MoveToNameByHash((DDLState *)local_98,(DDLState *)local_98,uVar4,(char *)0x0);
+  uVar2 = SL_GetRawHash(scr_const.validationHint);
+  bVar1 = DDL_MoveToNameByHash((DDLState *)local_98,(DDLState *)local_98,uVar2,(char *)0x0);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x6c,
@@ -92,8 +95,8 @@ void __cdecl CL_PlayerData_ApplyValidationHints(int param_1,StatsSource param_2,
                        "(DDL_MoveToNameByHash( &validationHintsState, &validationHintsState, SL_GetRawHash( scr_const.validationHint ) ))"
                        ,"%s");
   }
-  uVar4 = SL_GetRawHash(scr_const.StatsReset);
-  bVar1 = DDL_MoveToNameByHash((DDLState *)local_98,(DDLState *)local_78,uVar4,(char *)0x0);
+  uVar2 = SL_GetRawHash(scr_const.StatsReset);
+  bVar1 = DDL_MoveToNameByHash((DDLState *)local_98,(DDLState *)local_78,uVar2,(char *)0x0);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x6e,
@@ -101,7 +104,7 @@ void __cdecl CL_PlayerData_ApplyValidationHints(int param_1,StatsSource param_2,
                        "(DDL_MoveToNameByHash( &validationHintsState, &curState, SL_GetRawHash( scr_const.StatsReset ) ))"
                        ,"%s");
   }
-  bVar1 = LiveStorage_IsStatsBlobStatsReset(param_1,param_2,SVar2);
+  bVar1 = LiveStorage_IsStatsBlobStatsReset(controllerIndex,statsSource,statsBlob);
   bVar1 = DDL_SetBool((DDLState *)local_78,&local_58,bVar1);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -110,8 +113,8 @@ void __cdecl CL_PlayerData_ApplyValidationHints(int param_1,StatsSource param_2,
                        "(DDL_SetBool( &curState, &context, LiveStorage_IsStatsBlobStatsReset( controllerIndex, statsSource, statsBlob) ))"
                        ,"%s");
   }
-  uVar4 = SL_GetRawHash(scr_const.PrestigeReset);
-  bVar1 = DDL_MoveToNameByHash((DDLState *)local_98,(DDLState *)local_78,uVar4,(char *)0x0);
+  uVar2 = SL_GetRawHash(scr_const.PrestigeReset);
+  bVar1 = DDL_MoveToNameByHash((DDLState *)local_98,(DDLState *)local_78,uVar2,(char *)0x0);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x71,
@@ -119,7 +122,7 @@ void __cdecl CL_PlayerData_ApplyValidationHints(int param_1,StatsSource param_2,
                        "(DDL_MoveToNameByHash( &validationHintsState, &curState, SL_GetRawHash( scr_const.PrestigeReset ) ))"
                        ,"%s");
   }
-  bVar1 = LiveStorage_IsStatsBlobPrestigeReset(param_1,param_2,SVar2);
+  bVar1 = LiveStorage_IsStatsBlobPrestigeReset(controllerIndex,statsSource,statsBlob);
   bVar1 = DDL_SetBool((DDLState *)local_78,&local_58,bVar1);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -128,8 +131,8 @@ void __cdecl CL_PlayerData_ApplyValidationHints(int param_1,StatsSource param_2,
                        "(DDL_SetBool( &curState, &context, LiveStorage_IsStatsBlobPrestigeReset( controllerIndex, statsSource, statsBlob ) ))"
                        ,"%s");
   }
-  uVar4 = SL_GetRawHash(scr_const.FirstUpload);
-  bVar1 = DDL_MoveToNameByHash((DDLState *)local_98,(DDLState *)local_78,uVar4,(char *)0x0);
+  uVar2 = SL_GetRawHash(scr_const.FirstUpload);
+  bVar1 = DDL_MoveToNameByHash((DDLState *)local_98,(DDLState *)local_78,uVar2,(char *)0x0);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x74,
@@ -137,7 +140,7 @@ void __cdecl CL_PlayerData_ApplyValidationHints(int param_1,StatsSource param_2,
                        "(DDL_MoveToNameByHash( &validationHintsState, &curState, SL_GetRawHash( scr_const.FirstUpload ) ))"
                        ,"%s");
   }
-  bVar1 = LiveStorage_IsStatsBlobFirstUpload(param_1,param_2,SVar2);
+  bVar1 = LiveStorage_IsStatsBlobFirstUpload(controllerIndex,statsSource,statsBlob);
   bVar1 = DDL_SetBool((DDLState *)local_78,&local_58,bVar1);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -146,8 +149,8 @@ void __cdecl CL_PlayerData_ApplyValidationHints(int param_1,StatsSource param_2,
                        "(DDL_SetBool( &curState, &context, LiveStorage_IsStatsBlobFirstUpload( controllerIndex, statsSource, statsBlob ) ))"
                        ,"%s");
   }
-  uVar4 = SL_GetRawHash(scr_const.FailedUpload);
-  bVar1 = DDL_MoveToNameByHash((DDLState *)local_98,(DDLState *)local_78,uVar4,(char *)0x0);
+  uVar2 = SL_GetRawHash(scr_const.FailedUpload);
+  bVar1 = DDL_MoveToNameByHash((DDLState *)local_98,(DDLState *)local_78,uVar2,(char *)0x0);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x77,
@@ -155,7 +158,7 @@ void __cdecl CL_PlayerData_ApplyValidationHints(int param_1,StatsSource param_2,
                        "(DDL_MoveToNameByHash( &validationHintsState, &curState, SL_GetRawHash( scr_const.FailedUpload ) ))"
                        ,"%s");
   }
-  bVar1 = LiveStorage_IsStatsBlobFailedUpload(param_1,param_2,SVar2);
+  bVar1 = LiveStorage_IsStatsBlobFailedUpload(controllerIndex,statsSource,statsBlob);
   bVar1 = DDL_SetBool((DDLState *)local_78,&local_58,bVar1);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -164,8 +167,8 @@ void __cdecl CL_PlayerData_ApplyValidationHints(int param_1,StatsSource param_2,
                        "(DDL_SetBool( &curState, &context, LiveStorage_IsStatsBlobFailedUpload( controllerIndex, statsSource, statsBlob ) ))"
                        ,"%s");
   }
-  uVar4 = SL_GetRawHash(scr_const.DoubleXPUsed);
-  bVar1 = DDL_MoveToNameByHash((DDLState *)local_98,(DDLState *)local_78,uVar4,(char *)0x0);
+  uVar2 = SL_GetRawHash(scr_const.DoubleXPUsed);
+  bVar1 = DDL_MoveToNameByHash((DDLState *)local_98,(DDLState *)local_78,uVar2,(char *)0x0);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x7a,
@@ -173,7 +176,7 @@ void __cdecl CL_PlayerData_ApplyValidationHints(int param_1,StatsSource param_2,
                        "(DDL_MoveToNameByHash( &validationHintsState, &curState, SL_GetRawHash( scr_const.DoubleXPUsed) ))"
                        ,"%s");
   }
-  bVar1 = LiveStorage_IsStatsBlobDoubleXPUsed(param_1,param_2,SVar2);
+  bVar1 = LiveStorage_IsStatsBlobDoubleXPUsed(controllerIndex,statsSource,statsBlob);
   bVar1 = DDL_SetBool((DDLState *)local_78,&local_58,bVar1);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -190,17 +193,18 @@ void __cdecl CL_PlayerData_ApplyValidationHints(int param_1,StatsSource param_2,
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl CL_PlayerData_UpdateDDLChecksum(int param_1,StatsSource param_2,StatsGroup param_3)
+void __cdecl
+CL_PlayerData_UpdateDDLChecksum(int controllerIndex,StatsSource statsSource,StatsGroup statsGroup)
 
 {
   bool bVar1;
-  StatsSource SVar2;
+  StatsSource statsSource_00;
   DDLContext local_38;
   
-  Com_PlayerData_GetStatsBlob(param_3);
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar2,param_3);
-  bVar1 = LiveStorage_IsStatsGroupObfuscated(param_1,param_3,param_2);
+  Com_PlayerData_GetStatsBlob(statsGroup);
+  statsSource_00 = LiveStorage_GetActiveStatsSource(controllerIndex);
+  CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource_00,statsGroup);
+  bVar1 = LiveStorage_IsStatsGroupObfuscated(controllerIndex,statsGroup,statsSource);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x8b,
@@ -208,7 +212,7 @@ void __cdecl CL_PlayerData_UpdateDDLChecksum(int param_1,StatsSource param_2,Sta
                        "(LiveStorage_IsStatsGroupObfuscated( controllerIndex, statsGroup, statsSource ) == false)"
                        ,"%s");
   }
-  local_38.obfuscated = LiveStorage_IsStatsGroupObfuscated(param_1,param_3,param_2);
+  local_38.obfuscated = LiveStorage_IsStatsGroupObfuscated(controllerIndex,statsGroup,statsSource);
   DDL_UpdateChecksum(&local_38);
   return;
 }
@@ -216,20 +220,20 @@ void __cdecl CL_PlayerData_UpdateDDLChecksum(int param_1,StatsSource param_2,Sta
 
 // 141A39470  DDLAccessCB  (client/cl_player_data.cpp:150)
 
-void __cdecl DDLAccessCB(DDLContext *param_1,uint param_2,uint param_3,DDLAccessOp param_4)
+void __cdecl DDLAccessCB(DDLContext *ddlContext,uint bitStart,uint bitSize,DDLAccessOp accessOp)
 
 {
   int *piVar1;
   
-  if (param_4 == DDL_ACCESS_WRITE) {
-    if (param_1->userData == (void *)0x0) {
+  if (accessOp == DDL_ACCESS_WRITE) {
+    if (ddlContext->userData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x9b,
                          ASSERT_TYPE_ASSERT,"(ddlContext->userData)","%s");
     }
-    piVar1 = param_1->userData;
+    piVar1 = ddlContext->userData;
     LiveStorage_SetStatsBlobDirty(*piVar1,piVar1[1],piVar1[2],true);
-    LUI_CoD_PlayerData_TriggerCallbackOnContextWrite(param_1,param_2,param_3);
+    LUI_CoD_PlayerData_TriggerCallbackOnContextWrite(ddlContext,bitStart,bitSize);
   }
   return;
 }
@@ -237,16 +241,17 @@ void __cdecl DDLAccessCB(DDLContext *param_1,uint param_2,uint param_3,DDLAccess
 
 // 141A39530  DDLAccessCBForDemo  (client/cl_player_data.cpp:170)
 
-void __cdecl DDLAccessCBForDemo(DDLContext *param_1,uint param_2,uint param_3,DDLAccessOp param_4)
+void __cdecl
+DDLAccessCBForDemo(DDLContext *ddlContext,uint bitStart,uint bitSize,DDLAccessOp accessOp)
 
 {
-  if (param_4 == DDL_ACCESS_WRITE) {
-    if (param_1->userData != (void *)0x0) {
+  if (accessOp == DDL_ACCESS_WRITE) {
+    if (ddlContext->userData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0xad,
                          ASSERT_TYPE_ASSERT,"(ddlContext->userData == nullptr)","%s");
     }
-    LUI_CoD_PlayerData_TriggerCallbackOnContextWrite(param_1,param_2,param_3);
+    LUI_CoD_PlayerData_TriggerCallbackOnContextWrite(ddlContext,bitStart,bitSize);
   }
   return;
 }
@@ -258,52 +263,54 @@ void __cdecl DDLAccessCBForDemo(DDLContext *param_1,uint param_2,uint param_3,DD
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-CL_PlayerData_GetDDLBuffer(DDLContext *param_1,int param_2,StatsSource param_3,StatsGroup param_4)
+CL_PlayerData_GetDDLBuffer
+          (DDLContext *context,int controllerIndex,StatsSource statsSource,StatsGroup statsGroup)
 
 {
-  int *piVar1;
-  longlong lVar2;
-  bool bVar3;
-  LocalClientNum_t LVar4;
-  uint uVar5;
-  StatsBlobId SVar6;
-  DDLDef *pDVar7;
-  uchar *puVar8;
+  int *userData;
+  longlong lVar1;
+  bool bVar2;
+  LocalClientNum_t localClientNum;
+  uint len;
+  StatsBlobId SVar3;
+  DDLDef *def;
+  uchar *buffer;
   
-  LVar4 = CL_Mgr_GetClientFromController(param_2);
-  bVar3 = CL_Demo_IsPlayingServer(LVar4);
-  if (bVar3) {
-    pDVar7 = Com_PlayerData_GetDefForStatsGroup(param_4);
-    if (pDVar7 == (DDLDef *)0x0) {
+  localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar2 = CL_Demo_IsPlayingServer(localClientNum);
+  if (bVar2) {
+    def = Com_PlayerData_GetDefForStatsGroup(statsGroup);
+    if (def == (DDLDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0xdd,
                          ASSERT_TYPE_ASSERT,"(def != nullptr)","%s");
     }
-    puVar8 = LiveStorage_GetDemoPlayerDataBuffer(param_2,param_4);
-    if (puVar8 == (uchar *)0x0) {
+    buffer = LiveStorage_GetDemoPlayerDataBuffer(controllerIndex,statsGroup);
+    if (buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0xe0,
                          ASSERT_TYPE_ASSERT,"(buffer != nullptr)","%s");
     }
-    uVar5 = LiveStorage_GetPlayerDataBufferSize(param_4);
-    bVar3 = Com_DDL_CreateContext(puVar8,uVar5,pDVar7,param_1,DDLAccessCBForDemo,(void *)0x0);
+    len = LiveStorage_GetPlayerDataBufferSize(statsGroup);
+    bVar2 = Com_DDL_CreateContext(buffer,len,def,context,DDLAccessCBForDemo,(void *)0x0);
   }
   else {
-    SVar6 = Com_PlayerData_GetStatsBlob(param_4);
-    if (SVar6 != STATS_BLOB_COUNT) {
-      lVar2 = (longlong)(int)SVar6 * 0xc;
-      piVar1 = (int *)(s_callbackData[param_2][(int)param_3] + lVar2);
-      *(StatsBlobId *)(s_callbackData[param_2][(int)param_3] + lVar2 + 8) = SVar6;
-      *(StatsSource *)(s_callbackData[param_2][(int)param_3] + lVar2 + 4) = param_3;
-      *piVar1 = param_2;
-      bVar3 = LiveStorage_CreateDDLContext(param_2,param_4,param_3,param_1,DDLAccessCB,piVar1);
-      if (bVar3) {
+    SVar3 = Com_PlayerData_GetStatsBlob(statsGroup);
+    if (SVar3 != STATS_BLOB_COUNT) {
+      lVar1 = (longlong)(int)SVar3 * 0xc;
+      userData = (int *)(s_callbackData[controllerIndex][(int)statsSource] + lVar1);
+      *(StatsBlobId *)(s_callbackData[controllerIndex][(int)statsSource] + lVar1 + 8) = SVar3;
+      *(StatsSource *)(s_callbackData[controllerIndex][(int)statsSource] + lVar1 + 4) = statsSource;
+      *userData = controllerIndex;
+      bVar2 = LiveStorage_CreateDDLContext
+                        (controllerIndex,statsGroup,statsSource,context,DDLAccessCB,userData);
+      if (bVar2) {
         return true;
       }
     }
-    bVar3 = false;
+    bVar2 = false;
   }
-  return bVar3;
+  return bVar2;
 }
 
 
@@ -311,45 +318,46 @@ CL_PlayerData_GetDDLBuffer(DDLContext *param_1,int param_2,StatsSource param_3,S
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-bool __cdecl CL_PlayerData_GetDDLBufferForDemo(DDLContext *param_1,int param_2,StatsGroup param_3)
+bool __cdecl
+CL_PlayerData_GetDDLBufferForDemo(DDLContext *context,int controllerIndex,StatsGroup statsGroup)
 
 {
   bool bVar1;
-  uint uVar2;
-  DDLDef *pDVar3;
-  uchar *puVar4;
+  uint len;
+  DDLDef *def;
+  uchar *buffer;
   
-  pDVar3 = Com_PlayerData_GetDefForStatsGroup(param_3);
-  if (pDVar3 == (DDLDef *)0x0) {
+  def = Com_PlayerData_GetDefForStatsGroup(statsGroup);
+  if (def == (DDLDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0xdd,
                        ASSERT_TYPE_ASSERT,"(def != nullptr)","%s");
   }
-  puVar4 = LiveStorage_GetDemoPlayerDataBuffer(param_2,param_3);
-  if (puVar4 == (uchar *)0x0) {
+  buffer = LiveStorage_GetDemoPlayerDataBuffer(controllerIndex,statsGroup);
+  if (buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0xe0,
                        ASSERT_TYPE_ASSERT,"(buffer != nullptr)","%s");
   }
-  uVar2 = LiveStorage_GetPlayerDataBufferSize(param_3);
-  bVar1 = Com_DDL_CreateContext(puVar4,uVar2,pDVar3,param_1,DDLAccessCBForDemo,(void *)0x0);
+  len = LiveStorage_GetPlayerDataBufferSize(statsGroup);
+  bVar1 = Com_DDL_CreateContext(buffer,len,def,context,DDLAccessCBForDemo,(void *)0x0);
   return bVar1;
 }
 
 
 // 141A38780  CL_PlayerData_SanitizeClanName  (client/cl_player_data.cpp:244)
 
-void __cdecl CL_PlayerData_SanitizeClanName(char *param_1)
+void __cdecl CL_PlayerData_SanitizeClanName(char *clanName)
 
 {
   byte bVar1;
   byte *pbVar2;
   
-  if (param_1 != (char *)0x0) {
-    bVar1 = *param_1;
-    pbVar2 = (byte *)param_1;
+  if (clanName != (char *)0x0) {
+    bVar1 = *clanName;
+    pbVar2 = (byte *)clanName;
     while (bVar1 != 0) {
-      param_1 = param_1 + 1;
+      clanName = clanName + 1;
       if (bVar1 == 0x5e) {
         bVar1 = 0x20;
 LAB_141a387b4:
@@ -357,7 +365,7 @@ LAB_141a387b4:
         pbVar2 = pbVar2 + 1;
       }
       else if ((0x1f < bVar1) && (bVar1 != 0)) goto LAB_141a387b4;
-      bVar1 = *param_1;
+      bVar1 = *clanName;
     }
     *pbVar2 = 0;
   }
@@ -370,40 +378,40 @@ LAB_141a387b4:
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl CL_PlayerData_ResetCustomClanTagIfInvalid(int param_1)
+void __cdecl CL_PlayerData_ResetCustomClanTagIfInvalid(int controllerIndex)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *clanTag;
   
   bVar1 = LiveAntiCheat_FeatureIsBanned(0x11);
   if (bVar1) {
-    pcVar2 = "";
+    clanTag = "";
   }
   else {
-    pcVar2 = PlayerDataGetStringByName(param_1,scr_const.clanTag,STATSGROUP_COMMON);
-    if (pcVar2 == (char *)0x0) {
+    clanTag = PlayerDataGetStringByName(controllerIndex,scr_const.clanTag,STATSGROUP_COMMON);
+    if (clanTag == (char *)0x0) {
       return;
     }
   }
-  bVar1 = UI_ActivisionClanTagAllowedForGamerTag(param_1,pcVar2);
-  if (((bVar1) && (bVar1 = UI_VerifyString(pcVar2,(wchar_t *)0x0), bVar1)) &&
-     (bVar1 = ProfanityFilter_IsBadWord(param_1,pcVar2), !bVar1)) {
+  bVar1 = UI_ActivisionClanTagAllowedForGamerTag(controllerIndex,clanTag);
+  if (((bVar1) && (bVar1 = UI_VerifyString(clanTag,(wchar_t *)0x0), bVar1)) &&
+     (bVar1 = ProfanityFilter_IsBadWord(controllerIndex,clanTag), !bVar1)) {
     return;
   }
-  CL_PlayerData_SetClanTag(param_1,"");
+  CL_PlayerData_SetClanTag(controllerIndex,"");
   return;
 }
 
 
 // 141A39440  CL_PlayerData_ValidateActivisionClanNames  (client/cl_player_data.cpp:288)
 
-bool __cdecl CL_PlayerData_ValidateActivisionClanNames(int param_1,char *param_2)
+bool __cdecl CL_PlayerData_ValidateActivisionClanNames(int controllerIndex,char *clanName)
 
 {
   bool bVar1;
   
-  bVar1 = UI_ActivisionClanTagAllowedForGamerTag(param_1,param_2);
+  bVar1 = UI_ActivisionClanTagAllowedForGamerTag(controllerIndex,clanName);
   return bVar1;
 }
 
@@ -413,13 +421,13 @@ bool __cdecl CL_PlayerData_ValidateActivisionClanNames(int param_1,char *param_2
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 bool __cdecl
-PlayerDataSetStringByName(int param_1,scr_string_t param_2,StatsGroup param_3,char *param_4)
+PlayerDataSetStringByName(int controllerIndex,scr_string_t name,StatsGroup statsGroup,char *value)
 
 {
   bool bVar1;
   bool bVar2;
-  StatsSource SVar3;
-  uint uVar4;
+  StatsSource statsSource;
+  uint nameHash;
   undefined1 local_58 [32];
   DDLContext local_38;
   
@@ -427,14 +435,14 @@ PlayerDataSetStringByName(int param_1,scr_string_t param_2,StatsGroup param_3,ch
   local_58[0] = false;
   local_58._4_4_ = 0;
   local_58._8_4_ = -1;
-  SVar3 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar3,param_3);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,statsGroup);
   bVar2 = false;
   if (bVar1) {
-    LiveStorage_InitializeDDLStateForStatsGroup(local_38.def,(DDLState *)local_58,param_3);
-    uVar4 = SL_GetRawHash(param_2);
-    DDL_MoveToNameByHash((DDLState *)local_58,(DDLState *)local_58,uVar4,(char *)0x0);
-    bVar2 = DDL_SetString((DDLState *)local_58,&local_38,param_4);
+    LiveStorage_InitializeDDLStateForStatsGroup(local_38.def,(DDLState *)local_58,statsGroup);
+    nameHash = SL_GetRawHash(name);
+    DDL_MoveToNameByHash((DDLState *)local_58,(DDLState *)local_58,nameHash,(char *)0x0);
+    bVar2 = DDL_SetString((DDLState *)local_58,&local_38,value);
   }
   return bVar2;
 }
@@ -444,13 +452,14 @@ PlayerDataSetStringByName(int param_1,scr_string_t param_2,StatsGroup param_3,ch
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-bool __cdecl PlayerDataSetIntByName(int param_1,scr_string_t param_2,StatsGroup param_3,int param_4)
+bool __cdecl
+PlayerDataSetIntByName(int controllerIndex,scr_string_t name,StatsGroup statsGroup,int value)
 
 {
   bool bVar1;
   bool bVar2;
-  StatsSource SVar3;
-  uint uVar4;
+  StatsSource statsSource;
+  uint nameHash;
   undefined1 local_58 [32];
   DDLContext local_38;
   
@@ -458,14 +467,14 @@ bool __cdecl PlayerDataSetIntByName(int param_1,scr_string_t param_2,StatsGroup 
   local_58[0] = false;
   local_58._4_4_ = 0;
   local_58._8_4_ = -1;
-  SVar3 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar3,param_3);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,statsGroup);
   bVar2 = false;
   if (bVar1) {
-    LiveStorage_InitializeDDLStateForStatsGroup(local_38.def,(DDLState *)local_58,param_3);
-    uVar4 = SL_GetRawHash(param_2);
-    DDL_MoveToNameByHash((DDLState *)local_58,(DDLState *)local_58,uVar4,(char *)0x0);
-    bVar2 = DDL_SetInt((DDLState *)local_58,&local_38,param_4);
+    LiveStorage_InitializeDDLStateForStatsGroup(local_38.def,(DDLState *)local_58,statsGroup);
+    nameHash = SL_GetRawHash(name);
+    DDL_MoveToNameByHash((DDLState *)local_58,(DDLState *)local_58,nameHash,(char *)0x0);
+    bVar2 = DDL_SetInt((DDLState *)local_58,&local_38,value);
   }
   return bVar2;
 }
@@ -476,13 +485,13 @@ bool __cdecl PlayerDataSetIntByName(int param_1,scr_string_t param_2,StatsGroup 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 bool __cdecl
-PlayerDataSetByteByName(int param_1,scr_string_t param_2,StatsGroup param_3,int param_4)
+PlayerDataSetByteByName(int controllerIndex,scr_string_t name,StatsGroup statsGroup,int value)
 
 {
   bool bVar1;
   bool bVar2;
-  StatsSource SVar3;
-  uint uVar4;
+  StatsSource statsSource;
+  uint nameHash;
   undefined1 local_58 [32];
   DDLContext local_38;
   
@@ -490,14 +499,14 @@ PlayerDataSetByteByName(int param_1,scr_string_t param_2,StatsGroup param_3,int 
   local_58[0] = false;
   local_58._4_4_ = 0;
   local_58._8_4_ = -1;
-  SVar3 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar3,param_3);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,statsGroup);
   bVar2 = false;
   if (bVar1) {
-    LiveStorage_InitializeDDLStateForStatsGroup(local_38.def,(DDLState *)local_58,param_3);
-    uVar4 = SL_GetRawHash(param_2);
-    DDL_MoveToNameByHash((DDLState *)local_58,(DDLState *)local_58,uVar4,(char *)0x0);
-    bVar2 = DDL_SetByte((DDLState *)local_58,&local_38,(uchar)param_4);
+    LiveStorage_InitializeDDLStateForStatsGroup(local_38.def,(DDLState *)local_58,statsGroup);
+    nameHash = SL_GetRawHash(name);
+    DDL_MoveToNameByHash((DDLState *)local_58,(DDLState *)local_58,nameHash,(char *)0x0);
+    bVar2 = DDL_SetByte((DDLState *)local_58,&local_38,(uchar)value);
   }
   return bVar2;
 }
@@ -507,13 +516,14 @@ PlayerDataSetByteByName(int param_1,scr_string_t param_2,StatsGroup param_3,int 
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-char * __cdecl PlayerDataGetStringByName(int param_1,scr_string_t param_2,StatsGroup param_3)
+char * __cdecl
+PlayerDataGetStringByName(int controllerIndex,scr_string_t name,StatsGroup statsGroup)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  uint uVar3;
-  char *pcVar4;
+  StatsSource statsSource;
+  uint nameHash;
+  char *pcVar2;
   undefined1 local_58 [32];
   DDLContext local_38;
   
@@ -521,16 +531,16 @@ char * __cdecl PlayerDataGetStringByName(int param_1,scr_string_t param_2,StatsG
   local_58[0] = false;
   local_58._4_4_ = 0;
   local_58._8_4_ = -1;
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar2,param_3);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,statsGroup);
   if (!bVar1) {
     return "";
   }
-  LiveStorage_InitializeDDLStateForStatsGroup(local_38.def,(DDLState *)local_58,param_3);
-  uVar3 = SL_GetRawHash(param_2);
-  DDL_MoveToNameByHash((DDLState *)local_58,(DDLState *)local_58,uVar3,(char *)0x0);
-  pcVar4 = DDL_GetString((DDLState *)local_58,&local_38);
-  return pcVar4;
+  LiveStorage_InitializeDDLStateForStatsGroup(local_38.def,(DDLState *)local_58,statsGroup);
+  nameHash = SL_GetRawHash(name);
+  DDL_MoveToNameByHash((DDLState *)local_58,(DDLState *)local_58,nameHash,(char *)0x0);
+  pcVar2 = DDL_GetString((DDLState *)local_58,&local_38);
+  return pcVar2;
 }
 
 
@@ -538,13 +548,13 @@ char * __cdecl PlayerDataGetStringByName(int param_1,scr_string_t param_2,StatsG
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl PlayerDataGetIntByName(int param_1,scr_string_t param_2,StatsGroup param_3)
+int __cdecl PlayerDataGetIntByName(int controllerIndex,scr_string_t name,StatsGroup statsGroup)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  uint uVar3;
-  int iVar4;
+  StatsSource statsSource;
+  uint nameHash;
+  int iVar2;
   undefined1 local_58 [32];
   DDLContext local_38;
   
@@ -552,16 +562,16 @@ int __cdecl PlayerDataGetIntByName(int param_1,scr_string_t param_2,StatsGroup p
   local_58[0] = false;
   local_58._4_4_ = 0;
   local_58._8_4_ = -1;
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar2,param_3);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,statsGroup);
   if (!bVar1) {
     return 0;
   }
-  LiveStorage_InitializeDDLStateForStatsGroup(local_38.def,(DDLState *)local_58,param_3);
-  uVar3 = SL_GetRawHash(param_2);
-  DDL_MoveToNameByHash((DDLState *)local_58,(DDLState *)local_58,uVar3,(char *)0x0);
-  iVar4 = DDL_GetInt((DDLState *)local_58,&local_38);
-  return iVar4;
+  LiveStorage_InitializeDDLStateForStatsGroup(local_38.def,(DDLState *)local_58,statsGroup);
+  nameHash = SL_GetRawHash(name);
+  DDL_MoveToNameByHash((DDLState *)local_58,(DDLState *)local_58,nameHash,(char *)0x0);
+  iVar2 = DDL_GetInt((DDLState *)local_58,&local_38);
+  return iVar2;
 }
 
 
@@ -569,13 +579,13 @@ int __cdecl PlayerDataGetIntByName(int param_1,scr_string_t param_2,StatsGroup p
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-uchar __cdecl PlayerDataGetByteByName(int param_1,scr_string_t param_2,StatsGroup param_3)
+uchar __cdecl PlayerDataGetByteByName(int controllerIndex,scr_string_t name,StatsGroup statsGroup)
 
 {
   bool bVar1;
   uchar uVar2;
-  StatsSource SVar3;
-  uint uVar4;
+  StatsSource statsSource;
+  uint nameHash;
   undefined1 local_58 [32];
   DDLContext local_38;
   
@@ -583,14 +593,14 @@ uchar __cdecl PlayerDataGetByteByName(int param_1,scr_string_t param_2,StatsGrou
   local_58[0] = false;
   local_58._4_4_ = 0;
   local_58._8_4_ = -1;
-  SVar3 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar3,param_3);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,statsGroup);
   if (!bVar1) {
     return '\0';
   }
-  LiveStorage_InitializeDDLStateForStatsGroup(local_38.def,(DDLState *)local_58,param_3);
-  uVar4 = SL_GetRawHash(param_2);
-  DDL_MoveToNameByHash((DDLState *)local_58,(DDLState *)local_58,uVar4,(char *)0x0);
+  LiveStorage_InitializeDDLStateForStatsGroup(local_38.def,(DDLState *)local_58,statsGroup);
+  nameHash = SL_GetRawHash(name);
+  DDL_MoveToNameByHash((DDLState *)local_58,(DDLState *)local_58,nameHash,(char *)0x0);
   uVar2 = DDL_GetByte((DDLState *)local_58,&local_38);
   return uVar2;
 }
@@ -600,21 +610,22 @@ uchar __cdecl PlayerDataGetByteByName(int param_1,scr_string_t param_2,StatsGrou
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl CL_PlayerData_SetIntByName(int param_1,uint param_2,int param_3,StatsGroup param_4)
+void __cdecl
+CL_PlayerData_SetIntByName(int controllerIndex,uint hash,int value,StatsGroup statsGroup)
 
 {
   bool bVar1;
-  StatsSource SVar2;
+  StatsSource statsSource;
   uint local_res10 [2];
   DDLContext local_38;
   
-  local_res10[0] = param_2;
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar2,param_4);
+  local_res10[0] = hash;
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,statsGroup);
   if (!bVar1) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441fc2c0);
   }
-  Com_PlayerData_SetInternalInt(local_res10,1,param_3,&local_38,(uchar *)0x0,param_4);
+  Com_PlayerData_SetInternalInt(local_res10,1,value,&local_38,(uchar *)0x0,statsGroup);
   return;
 }
 
@@ -624,19 +635,20 @@ void __cdecl CL_PlayerData_SetIntByName(int param_1,uint param_2,int param_3,Sta
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
 void __cdecl
-CL_PlayerData_SetInt(int param_1,uint *param_2,int param_3,int param_4,StatsGroup param_5)
+CL_PlayerData_SetInt
+          (int controllerIndex,uint *navHashes,int navHashCount,int value,StatsGroup statsGroup)
 
 {
   bool bVar1;
-  StatsSource SVar2;
+  StatsSource statsSource;
   DDLContext local_38;
   
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar2,param_5);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,statsGroup);
   if (!bVar1) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441fc320);
   }
-  Com_PlayerData_SetInternalInt(param_2,param_3,param_4,&local_38,(uchar *)0x0,param_5);
+  Com_PlayerData_SetInternalInt(navHashes,navHashCount,value,&local_38,(uchar *)0x0,statsGroup);
   return;
 }
 
@@ -646,12 +658,12 @@ CL_PlayerData_SetInt(int param_1,uint *param_2,int param_3,int param_4,StatsGrou
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-char * __cdecl GetClanTag(int param_1)
+char * __cdecl GetClanTag(int controllerIndex)
 
 {
   char *pcVar1;
   
-  pcVar1 = PlayerDataGetStringByName(param_1,scr_const.clanTag,STATSGROUP_COMMON);
+  pcVar1 = PlayerDataGetStringByName(controllerIndex,scr_const.clanTag,STATSGROUP_COMMON);
   return pcVar1;
 }
 
@@ -661,12 +673,12 @@ char * __cdecl GetClanTag(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-bool __cdecl SetClanTag(int param_1,char *param_2)
+bool __cdecl SetClanTag(int controllerIndex,char *value)
 
 {
   bool bVar1;
   
-  bVar1 = PlayerDataSetStringByName(param_1,scr_const.clanTag,STATSGROUP_COMMON,param_2);
+  bVar1 = PlayerDataSetStringByName(controllerIndex,scr_const.clanTag,STATSGROUP_COMMON,value);
   return bVar1;
 }
 
@@ -676,12 +688,12 @@ bool __cdecl SetClanTag(int param_1,char *param_2)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-char * __cdecl GetEliteClanTag(int param_1)
+char * __cdecl GetEliteClanTag(int controllerIndex)
 
 {
   char *pcVar1;
   
-  pcVar1 = PlayerDataGetStringByName(param_1,scr_const.eliteClanTag,STATSGROUP_COMMON);
+  pcVar1 = PlayerDataGetStringByName(controllerIndex,scr_const.eliteClanTag,STATSGROUP_COMMON);
   return pcVar1;
 }
 
@@ -691,12 +703,12 @@ char * __cdecl GetEliteClanTag(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-bool __cdecl SetEliteClanTag(int param_1,char *param_2)
+bool __cdecl SetEliteClanTag(int controllerIndex,char *value)
 
 {
   bool bVar1;
   
-  bVar1 = PlayerDataSetStringByName(param_1,scr_const.eliteClanTag,STATSGROUP_COMMON,param_2);
+  bVar1 = PlayerDataSetStringByName(controllerIndex,scr_const.eliteClanTag,STATSGROUP_COMMON,value);
   return bVar1;
 }
 
@@ -706,12 +718,12 @@ bool __cdecl SetEliteClanTag(int param_1,char *param_2)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl GetUseEliteClanTag(int param_1)
+int __cdecl GetUseEliteClanTag(int controllerIndex)
 
 {
   int iVar1;
   
-  iVar1 = PlayerDataGetIntByName(param_1,scr_const.useEliteClanTag,STATSGROUP_COMMON);
+  iVar1 = PlayerDataGetIntByName(controllerIndex,scr_const.useEliteClanTag,STATSGROUP_COMMON);
   return iVar1;
 }
 
@@ -721,12 +733,12 @@ int __cdecl GetUseEliteClanTag(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-bool __cdecl SetUseEliteClanTag(int param_1,int param_2)
+bool __cdecl SetUseEliteClanTag(int controllerIndex,int value)
 
 {
   bool bVar1;
   
-  bVar1 = PlayerDataSetIntByName(param_1,scr_const.useEliteClanTag,STATSGROUP_COMMON,param_2);
+  bVar1 = PlayerDataSetIntByName(controllerIndex,scr_const.useEliteClanTag,STATSGROUP_COMMON,value);
   return bVar1;
 }
 
@@ -736,12 +748,12 @@ bool __cdecl SetUseEliteClanTag(int param_1,int param_2)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl GetEliteClanLevel(int param_1)
+int __cdecl GetEliteClanLevel(int controllerIndex)
 
 {
   int iVar1;
   
-  iVar1 = PlayerDataGetIntByName(param_1,scr_const.eliteClanLevel,STATSGROUP_COMMON);
+  iVar1 = PlayerDataGetIntByName(controllerIndex,scr_const.eliteClanLevel,STATSGROUP_COMMON);
   return iVar1;
 }
 
@@ -751,12 +763,12 @@ int __cdecl GetEliteClanLevel(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-bool __cdecl SetEliteClanLevel(int param_1,int param_2)
+bool __cdecl SetEliteClanLevel(int controllerIndex,int value)
 
 {
   bool bVar1;
   
-  bVar1 = PlayerDataSetIntByName(param_1,scr_const.eliteClanLevel,STATSGROUP_COMMON,param_2);
+  bVar1 = PlayerDataSetIntByName(controllerIndex,scr_const.eliteClanLevel,STATSGROUP_COMMON,value);
   return bVar1;
 }
 
@@ -768,16 +780,16 @@ bool __cdecl SetEliteClanLevel(int param_1,int param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl CL_PlayerData_SanitizeLocalClanName(int param_1)
+void __cdecl CL_PlayerData_SanitizeLocalClanName(int controllerIndex)
 
 {
   byte *pbVar1;
-  scr_string_t sVar2;
-  bool bVar3;
-  StatsSource SVar4;
-  uint uVar5;
+  scr_string_t stringValue;
+  bool bVar2;
+  StatsSource statsSource;
+  uint nameHash;
   char *_Source;
-  byte *pbVar6;
+  byte *pbVar3;
   undefined1 auStack_88 [32];
   undefined1 local_68 [32];
   DDLContext local_48;
@@ -785,30 +797,30 @@ void __cdecl CL_PlayerData_SanitizeLocalClanName(int param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_88;
-  _Source = PlayerDataGetStringByName(param_1,scr_const.eliteClanTag,STATSGROUP_COMMON);
+  _Source = PlayerDataGetStringByName(controllerIndex,scr_const.eliteClanTag,STATSGROUP_COMMON);
   strncpy((char *)local_18,_Source,6);
-  sVar2 = scr_const.eliteClanTag;
+  stringValue = scr_const.eliteClanTag;
   pbVar1 = local_18;
-  pbVar6 = local_18;
+  pbVar3 = local_18;
   do {
     if (local_18[0] == 0) {
-      *pbVar6 = 0;
+      *pbVar3 = 0;
       local_68._16_16_ = (undefined1  [16])0x0;
       local_68[0] = false;
       local_68._4_4_ = 0;
       local_68._8_4_ = -1;
-      SVar4 = LiveStorage_GetActiveStatsSource(param_1);
-      bVar3 = CL_PlayerData_GetDDLBuffer(&local_48,param_1,SVar4,STATSGROUP_COMMON);
-      if (bVar3) {
+      statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+      bVar2 = CL_PlayerData_GetDDLBuffer(&local_48,controllerIndex,statsSource,STATSGROUP_COMMON);
+      if (bVar2) {
         LiveStorage_InitializeDDLStateForStatsGroup
                   (local_48.def,(DDLState *)local_68,STATSGROUP_COMMON);
-        uVar5 = SL_GetRawHash(sVar2);
-        DDL_MoveToNameByHash((DDLState *)local_68,(DDLState *)local_68,uVar5,(char *)0x0);
+        nameHash = SL_GetRawHash(stringValue);
+        DDL_MoveToNameByHash((DDLState *)local_68,(DDLState *)local_68,nameHash,(char *)0x0);
         DDL_SetString((DDLState *)local_68,&local_48,(char *)local_18);
       }
-      bVar3 = UI_ActivisionClanTagAllowedForGamerTag(param_1,(char *)local_18);
-      if (!bVar3) {
-        PlayerDataSetStringByName(param_1,scr_const.eliteClanTag,STATSGROUP_COMMON,"");
+      bVar2 = UI_ActivisionClanTagAllowedForGamerTag(controllerIndex,(char *)local_18);
+      if (!bVar2) {
+        PlayerDataSetStringByName(controllerIndex,scr_const.eliteClanTag,STATSGROUP_COMMON,"");
       }
       return;
     }
@@ -816,8 +828,8 @@ void __cdecl CL_PlayerData_SanitizeLocalClanName(int param_1)
     if (local_18[0] == 0x5e) {
       local_18[0] = 0x20;
 LAB_141a38854:
-      *pbVar6 = local_18[0];
-      pbVar6 = pbVar6 + 1;
+      *pbVar3 = local_18[0];
+      pbVar3 = pbVar3 + 1;
     }
     else if ((0x1f < local_18[0]) && (local_18[0] != 0)) goto LAB_141a38854;
     local_18[0] = *pbVar1;
@@ -830,7 +842,7 @@ LAB_141a38854:
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-char * __cdecl CL_PlayerData_GetCustomClanTag(int param_1)
+char * __cdecl CL_PlayerData_GetCustomClanTag(int controllerIndex)
 
 {
   bool bVar1;
@@ -840,14 +852,14 @@ char * __cdecl CL_PlayerData_GetCustomClanTag(int param_1)
   if (bVar1) {
     return "";
   }
-  pcVar2 = PlayerDataGetStringByName(param_1,scr_const.clanTag,STATSGROUP_COMMON);
+  pcVar2 = PlayerDataGetStringByName(controllerIndex,scr_const.clanTag,STATSGROUP_COMMON);
   return pcVar2;
 }
 
 
 // 141A39350  CL_PlayerData_UpdateClanChecksum  (client/cl_player_data.cpp:549)
 
-void __cdecl CL_PlayerData_UpdateClanChecksum(int param_1)
+void __cdecl CL_PlayerData_UpdateClanChecksum(int controllerIndex)
 
 {
   return;
@@ -856,7 +868,7 @@ void __cdecl CL_PlayerData_UpdateClanChecksum(int param_1)
 
 // 141A39460  CL_PlayerData_ValidateClanChecksum  (client/cl_player_data.cpp:560)
 
-void __cdecl CL_PlayerData_ValidateClanChecksum(int param_1)
+void __cdecl CL_PlayerData_ValidateClanChecksum(int controllerIndex)
 
 {
   return;
@@ -870,16 +882,16 @@ void __cdecl CL_PlayerData_ValidateClanChecksum(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl CL_PlayerData_SetCustomClanTag(int param_1,char *param_2)
+void __cdecl CL_PlayerData_SetCustomClanTag(int controllerIndex,char *clan_tag)
 
 {
   byte *pbVar1;
-  scr_string_t sVar2;
-  bool bVar3;
-  StatsSource SVar4;
-  uint uVar5;
+  scr_string_t stringValue;
+  bool bVar2;
+  StatsSource statsSource;
+  uint nameHash;
   char *_Source;
-  byte *pbVar6;
+  byte *pbVar3;
   undefined1 auStack_88 [32];
   undefined1 local_68 [32];
   DDLContext local_48;
@@ -887,31 +899,31 @@ void __cdecl CL_PlayerData_SetCustomClanTag(int param_1,char *param_2)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_88;
-  PlayerDataSetStringByName(param_1,scr_const.clanTag,STATSGROUP_COMMON,param_2);
-  _Source = PlayerDataGetStringByName(param_1,scr_const.eliteClanTag,STATSGROUP_COMMON);
+  PlayerDataSetStringByName(controllerIndex,scr_const.clanTag,STATSGROUP_COMMON,clan_tag);
+  _Source = PlayerDataGetStringByName(controllerIndex,scr_const.eliteClanTag,STATSGROUP_COMMON);
   strncpy((char *)local_18,_Source,6);
-  sVar2 = scr_const.eliteClanTag;
+  stringValue = scr_const.eliteClanTag;
   pbVar1 = local_18;
-  pbVar6 = local_18;
+  pbVar3 = local_18;
   do {
     if (local_18[0] == 0) {
-      *pbVar6 = 0;
+      *pbVar3 = 0;
       local_68._16_16_ = (undefined1  [16])0x0;
       local_68[0] = false;
       local_68._4_4_ = 0;
       local_68._8_4_ = -1;
-      SVar4 = LiveStorage_GetActiveStatsSource(param_1);
-      bVar3 = CL_PlayerData_GetDDLBuffer(&local_48,param_1,SVar4,STATSGROUP_COMMON);
-      if (bVar3) {
+      statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+      bVar2 = CL_PlayerData_GetDDLBuffer(&local_48,controllerIndex,statsSource,STATSGROUP_COMMON);
+      if (bVar2) {
         LiveStorage_InitializeDDLStateForStatsGroup
                   (local_48.def,(DDLState *)local_68,STATSGROUP_COMMON);
-        uVar5 = SL_GetRawHash(sVar2);
-        DDL_MoveToNameByHash((DDLState *)local_68,(DDLState *)local_68,uVar5,(char *)0x0);
+        nameHash = SL_GetRawHash(stringValue);
+        DDL_MoveToNameByHash((DDLState *)local_68,(DDLState *)local_68,nameHash,(char *)0x0);
         DDL_SetString((DDLState *)local_68,&local_48,(char *)local_18);
       }
-      bVar3 = UI_ActivisionClanTagAllowedForGamerTag(param_1,(char *)local_18);
-      if (!bVar3) {
-        PlayerDataSetStringByName(param_1,scr_const.eliteClanTag,STATSGROUP_COMMON,"");
+      bVar2 = UI_ActivisionClanTagAllowedForGamerTag(controllerIndex,(char *)local_18);
+      if (!bVar2) {
+        PlayerDataSetStringByName(controllerIndex,scr_const.eliteClanTag,STATSGROUP_COMMON,"");
       }
       return;
     }
@@ -919,8 +931,8 @@ void __cdecl CL_PlayerData_SetCustomClanTag(int param_1,char *param_2)
     if (local_18[0] == 0x5e) {
       local_18[0] = 0x20;
 LAB_141a38cf4:
-      *pbVar6 = local_18[0];
-      pbVar6 = pbVar6 + 1;
+      *pbVar3 = local_18[0];
+      pbVar3 = pbVar3 + 1;
     }
     else if ((0x1f < local_18[0]) && (local_18[0] != 0)) goto LAB_141a38cf4;
     local_18[0] = *pbVar1;
@@ -933,54 +945,54 @@ LAB_141a38cf4:
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-char * __cdecl CL_PlayerData_GetClanTag(int param_1)
+char * __cdecl CL_PlayerData_GetClanTag(int controllerIndex)
 
 {
-  scr_string_t sVar1;
-  bool bVar2;
-  uchar uVar3;
-  StatsSource SVar4;
-  uint uVar5;
-  OnlineClansManager *pOVar6;
-  OnlineClan *pOVar7;
-  char *pcVar8;
+  scr_string_t stringValue;
+  bool bVar1;
+  uchar uVar2;
+  StatsSource statsSource;
+  uint nameHash;
+  OnlineClansManager *pOVar3;
+  OnlineClan *pOVar4;
+  char *pcVar5;
   ulong64 local_res10 [3];
   undefined1 local_58 [32];
   DDLContext local_38;
   
-  sVar1 = scr_const.clanTagType;
+  stringValue = scr_const.clanTagType;
   local_58._16_16_ = (undefined1  [16])0x0;
   local_58[0] = false;
   local_58._4_4_ = 0;
   local_58._8_4_ = -1;
-  SVar4 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar2 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar4,STATSGROUP_COMMON);
-  if (bVar2) {
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_COMMON);
+  if (bVar1) {
     LiveStorage_InitializeDDLStateForStatsGroup(local_38.def,(DDLState *)local_58,STATSGROUP_COMMON)
     ;
-    uVar5 = SL_GetRawHash(sVar1);
-    DDL_MoveToNameByHash((DDLState *)local_58,(DDLState *)local_58,uVar5,(char *)0x0);
-    uVar3 = DDL_GetByte((DDLState *)local_58,&local_38);
-    if (uVar3 == '\x02') {
-      pOVar6 = OnlineClansManager::GetInstance();
-      bVar2 = OnlineClansManager::GetActiveClan(pOVar6,param_1,local_res10);
-      if (!bVar2) {
+    nameHash = SL_GetRawHash(stringValue);
+    DDL_MoveToNameByHash((DDLState *)local_58,(DDLState *)local_58,nameHash,(char *)0x0);
+    uVar2 = DDL_GetByte((DDLState *)local_58,&local_38);
+    if (uVar2 == '\x02') {
+      pOVar3 = OnlineClansManager::GetInstance();
+      bVar1 = OnlineClansManager::GetActiveClan(pOVar3,controllerIndex,local_res10);
+      if (!bVar1) {
         return "";
       }
-      pOVar6 = OnlineClansManager::GetInstance();
-      pOVar7 = OnlineClansManager::GetClanById(pOVar6,param_1,local_res10[0]);
-      if (pOVar7 == (OnlineClan *)0x0) {
+      pOVar3 = OnlineClansManager::GetInstance();
+      pOVar4 = OnlineClansManager::GetClanById(pOVar3,controllerIndex,local_res10[0]);
+      if (pOVar4 == (OnlineClan *)0x0) {
         return "";
       }
-      return pOVar7->m_clanTag;
+      return pOVar4->m_clanTag;
     }
   }
-  bVar2 = LiveAntiCheat_FeatureIsBanned(0x11);
-  if (bVar2) {
+  bVar1 = LiveAntiCheat_FeatureIsBanned(0x11);
+  if (bVar1) {
     return "";
   }
-  pcVar8 = PlayerDataGetStringByName(param_1,scr_const.clanTag,STATSGROUP_COMMON);
-  return pcVar8;
+  pcVar5 = PlayerDataGetStringByName(controllerIndex,scr_const.clanTag,STATSGROUP_COMMON);
+  return pcVar5;
 }
 
 
@@ -991,16 +1003,16 @@ char * __cdecl CL_PlayerData_GetClanTag(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl CL_PlayerData_SetClanTag(int param_1,char *param_2)
+void __cdecl CL_PlayerData_SetClanTag(int controllerIndex,char *clanTagText)
 
 {
   byte *pbVar1;
-  scr_string_t sVar2;
-  bool bVar3;
-  StatsSource SVar4;
-  uint uVar5;
+  scr_string_t stringValue;
+  bool bVar2;
+  StatsSource statsSource;
+  uint nameHash;
   char *_Source;
-  byte *pbVar6;
+  byte *pbVar3;
   undefined1 auStack_88 [32];
   undefined1 local_68 [32];
   DDLContext local_48;
@@ -1008,31 +1020,31 @@ void __cdecl CL_PlayerData_SetClanTag(int param_1,char *param_2)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_88;
-  PlayerDataSetStringByName(param_1,scr_const.clanTag,STATSGROUP_COMMON,param_2);
-  _Source = PlayerDataGetStringByName(param_1,scr_const.eliteClanTag,STATSGROUP_COMMON);
+  PlayerDataSetStringByName(controllerIndex,scr_const.clanTag,STATSGROUP_COMMON,clanTagText);
+  _Source = PlayerDataGetStringByName(controllerIndex,scr_const.eliteClanTag,STATSGROUP_COMMON);
   strncpy((char *)local_18,_Source,6);
-  sVar2 = scr_const.eliteClanTag;
+  stringValue = scr_const.eliteClanTag;
   pbVar1 = local_18;
-  pbVar6 = local_18;
+  pbVar3 = local_18;
   do {
     if (local_18[0] == 0) {
-      *pbVar6 = 0;
+      *pbVar3 = 0;
       local_68._16_16_ = (undefined1  [16])0x0;
       local_68[0] = false;
       local_68._4_4_ = 0;
       local_68._8_4_ = -1;
-      SVar4 = LiveStorage_GetActiveStatsSource(param_1);
-      bVar3 = CL_PlayerData_GetDDLBuffer(&local_48,param_1,SVar4,STATSGROUP_COMMON);
-      if (bVar3) {
+      statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+      bVar2 = CL_PlayerData_GetDDLBuffer(&local_48,controllerIndex,statsSource,STATSGROUP_COMMON);
+      if (bVar2) {
         LiveStorage_InitializeDDLStateForStatsGroup
                   (local_48.def,(DDLState *)local_68,STATSGROUP_COMMON);
-        uVar5 = SL_GetRawHash(sVar2);
-        DDL_MoveToNameByHash((DDLState *)local_68,(DDLState *)local_68,uVar5,(char *)0x0);
+        nameHash = SL_GetRawHash(stringValue);
+        DDL_MoveToNameByHash((DDLState *)local_68,(DDLState *)local_68,nameHash,(char *)0x0);
         DDL_SetString((DDLState *)local_68,&local_48,(char *)local_18);
       }
-      bVar3 = UI_ActivisionClanTagAllowedForGamerTag(param_1,(char *)local_18);
-      if (!bVar3) {
-        PlayerDataSetStringByName(param_1,scr_const.eliteClanTag,STATSGROUP_COMMON,"");
+      bVar2 = UI_ActivisionClanTagAllowedForGamerTag(controllerIndex,(char *)local_18);
+      if (!bVar2) {
+        PlayerDataSetStringByName(controllerIndex,scr_const.eliteClanTag,STATSGROUP_COMMON,"");
       }
       return;
     }
@@ -1040,8 +1052,8 @@ void __cdecl CL_PlayerData_SetClanTag(int param_1,char *param_2)
     if (local_18[0] == 0x5e) {
       local_18[0] = 0x20;
 LAB_141a38a34:
-      *pbVar6 = local_18[0];
-      pbVar6 = pbVar6 + 1;
+      *pbVar3 = local_18[0];
+      pbVar3 = pbVar3 + 1;
     }
     else if ((0x1f < local_18[0]) && (local_18[0] != 0)) goto LAB_141a38a34;
     local_18[0] = *pbVar1;
@@ -1054,32 +1066,32 @@ LAB_141a38a34:
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-uchar __cdecl CL_PlayerData_GetClanTagType(int param_1)
+uchar __cdecl CL_PlayerData_GetClanTagType(int controllerIndex)
 
 {
-  scr_string_t sVar1;
-  bool bVar2;
-  uchar uVar3;
-  StatsSource SVar4;
-  uint uVar5;
+  scr_string_t stringValue;
+  bool bVar1;
+  uchar uVar2;
+  StatsSource statsSource;
+  uint nameHash;
   undefined1 local_58 [32];
   DDLContext local_38;
   
-  sVar1 = scr_const.clanTagType;
+  stringValue = scr_const.clanTagType;
   local_58._16_16_ = (undefined1  [16])0x0;
   local_58[0] = false;
   local_58._4_4_ = 0;
   local_58._8_4_ = -1;
-  SVar4 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar2 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar4,STATSGROUP_COMMON);
-  if (!bVar2) {
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_COMMON);
+  if (!bVar1) {
     return '\0';
   }
   LiveStorage_InitializeDDLStateForStatsGroup(local_38.def,(DDLState *)local_58,STATSGROUP_COMMON);
-  uVar5 = SL_GetRawHash(sVar1);
-  DDL_MoveToNameByHash((DDLState *)local_58,(DDLState *)local_58,uVar5,(char *)0x0);
-  uVar3 = DDL_GetByte((DDLState *)local_58,&local_38);
-  return uVar3;
+  nameHash = SL_GetRawHash(stringValue);
+  DDL_MoveToNameByHash((DDLState *)local_58,(DDLState *)local_58,nameHash,(char *)0x0);
+  uVar2 = DDL_GetByte((DDLState *)local_58,&local_38);
+  return uVar2;
 }
 
 
@@ -1088,29 +1100,29 @@ uchar __cdecl CL_PlayerData_GetClanTagType(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl CL_PlayerData_SetClanTagType(int param_1,int param_2)
+void __cdecl CL_PlayerData_SetClanTagType(int controllerIndex,int typeValue)
 
 {
-  scr_string_t sVar1;
-  bool bVar2;
-  StatsSource SVar3;
-  uint uVar4;
+  scr_string_t stringValue;
+  bool bVar1;
+  StatsSource statsSource;
+  uint nameHash;
   undefined1 local_58 [32];
   DDLContext local_38;
   
-  sVar1 = scr_const.clanTagType;
+  stringValue = scr_const.clanTagType;
   local_58._16_16_ = (undefined1  [16])0x0;
   local_58[0] = false;
   local_58._4_4_ = 0;
   local_58._8_4_ = -1;
-  SVar3 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar2 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar3,STATSGROUP_COMMON);
-  if (bVar2) {
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_COMMON);
+  if (bVar1) {
     LiveStorage_InitializeDDLStateForStatsGroup(local_38.def,(DDLState *)local_58,STATSGROUP_COMMON)
     ;
-    uVar4 = SL_GetRawHash(sVar1);
-    DDL_MoveToNameByHash((DDLState *)local_58,(DDLState *)local_58,uVar4,(char *)0x0);
-    DDL_SetByte((DDLState *)local_58,&local_38,(uchar)param_2);
+    nameHash = SL_GetRawHash(stringValue);
+    DDL_MoveToNameByHash((DDLState *)local_58,(DDLState *)local_58,nameHash,(char *)0x0);
+    DDL_SetByte((DDLState *)local_58,&local_38,(uchar)typeValue);
   }
   return;
 }
@@ -1122,13 +1134,13 @@ void __cdecl CL_PlayerData_SetClanTagType(int param_1,int param_2)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl CL_PlayerData_SetMountedDLCBits(int param_1)
+void __cdecl CL_PlayerData_SetMountedDLCBits(int controllerIndex)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
-  uint uVar4;
+  uint hash;
   
   pdVar1 = DVARBOOL_online_is_devmapping;
   if (DVARBOOL_online_is_devmapping == (dvar_t *)0x0) {
@@ -1145,11 +1157,11 @@ void __cdecl CL_PlayerData_SetMountedDLCBits(int param_1)
   }
   bVar2 = LiveStorage_PersistentDataEnabled();
   if (bVar2) {
-    bVar2 = LiveStorage_DoWeHaveStats(param_1);
+    bVar2 = LiveStorage_DoWeHaveStats(controllerIndex);
     if (bVar2) {
       iVar3 = Content_GetAvailableContentPacks();
-      uVar4 = SL_GetRawHash(scr_const.common_mounted_dlc_bits);
-      CL_PlayerData_SetIntByName(param_1,uVar4,iVar3 >> 2,STATSGROUP_COMMON);
+      hash = SL_GetRawHash(scr_const.common_mounted_dlc_bits);
+      CL_PlayerData_SetIntByName(controllerIndex,hash,iVar3 >> 2,STATSGROUP_COMMON);
     }
   }
   return;
@@ -1160,52 +1172,52 @@ void __cdecl CL_PlayerData_SetMountedDLCBits(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl CL_PlayerData_GetSquadPrestigeLevel(int param_1)
+int __cdecl CL_PlayerData_GetSquadPrestigeLevel(int controllerIndex)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  int iVar3;
+  StatsSource statsSource;
+  int iVar2;
   DDLContext local_38;
   
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar2,STATSGROUP_FIRST);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_FIRST);
   if (!bVar1) {
     return -1;
   }
-  iVar3 = Com_PlayerData_GetPrestigeLevel(&local_38);
-  return iVar3;
+  iVar2 = Com_PlayerData_GetPrestigeLevel(&local_38);
+  return iVar2;
 }
 
 
 // 141A37EF0  CL_PlayerData_GetXpMP  (client/cl_player_data.cpp:688)
 
-int __cdecl CL_PlayerData_GetXpMP(int param_1)
+int __cdecl CL_PlayerData_GetXpMP(int controllerIndex)
 
 {
   OnlineProgression *pOVar1;
   
   pOVar1 = OnlineProgression::GetInstance();
-  return (int)pOVar1->m_playerProgression[param_1].xp;
+  return (int)pOVar1->m_playerProgression[controllerIndex].xp;
 }
 
 
 // 141A37C80  CL_PlayerData_GetRankMP  (client/cl_player_data.cpp:694)
 
-int __cdecl CL_PlayerData_GetRankMP(int param_1)
+int __cdecl CL_PlayerData_GetRankMP(int controllerIndex)
 
 {
   OnlineProgression *pOVar1;
   
   pOVar1 = OnlineProgression::GetInstance();
-  return (int)pOVar1->m_playerProgression[param_1].rank;
+  return (int)pOVar1->m_playerProgression[controllerIndex].rank;
 }
 
 
 // 141A37A90  CL_PlayerData_GetPrestigeMP  (client/cl_player_data.cpp:700)
 // global DVARINT_current_season 150a51e40 HighGlobal dvar_t * (8)
 
-int __cdecl CL_PlayerData_GetPrestigeMP(int param_1)
+int __cdecl CL_PlayerData_GetPrestigeMP(int controllerIndex)
 
 {
   dvar_t *pdVar1;
@@ -1223,10 +1235,10 @@ int __cdecl CL_PlayerData_GetPrestigeMP(int param_1)
   Dvar_CheckFrontendServerThread(DVARINT_current_season);
   iVar2 = (pdVar1->current).integer;
   pOVar3 = OnlineProgression::GetInstance();
-  pSVar4 = OnlineProgression::GetSeasonProgression(pOVar3,param_1,iVar2);
+  pSVar4 = OnlineProgression::GetSeasonProgression(pOVar3,controllerIndex,iVar2);
   if (pSVar4->xp != 0) {
     pOVar3 = OnlineProgression::GetInstance();
-    pSVar4 = OnlineProgression::GetSeasonProgression(pOVar3,param_1,iVar2);
+    pSVar4 = OnlineProgression::GetSeasonProgression(pOVar3,controllerIndex,iVar2);
     iVar5 = (int)pSVar4->rank + 1;
     iVar2 = 100;
     if (iVar5 < 100) {
@@ -1245,12 +1257,12 @@ int __cdecl CL_PlayerData_GetPrestigeMP(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl CL_PlayerData_GetXpAlien(int param_1)
+int __cdecl CL_PlayerData_GetXpAlien(int controllerIndex)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  int iVar3;
+  StatsSource statsSource;
+  int iVar2;
   undefined1 auStack_78 [32];
   DDLContext local_58;
   uint local_28;
@@ -1264,11 +1276,11 @@ int __cdecl CL_PlayerData_GetXpAlien(int param_1)
   local_20 = SL_GetRawHash(scr_const.xp);
   bVar1 = LiveStorage_PersistentDataEnabled();
   if (bVar1) {
-    SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-    bVar1 = CL_PlayerData_GetDDLBuffer(&local_58,param_1,SVar2,STATSGROUP_COOP);
+    statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+    bVar1 = CL_PlayerData_GetDDLBuffer(&local_58,controllerIndex,statsSource,STATSGROUP_COOP);
     if (bVar1) {
-      iVar3 = Com_PlayerData_GetInternalInt(&local_28,3,&local_58,STATSGROUP_COOP);
-      return iVar3;
+      iVar2 = Com_PlayerData_GetInternalInt(&local_28,3,&local_58,STATSGROUP_COOP);
+      return iVar2;
     }
   }
   return 0;
@@ -1282,12 +1294,12 @@ int __cdecl CL_PlayerData_GetXpAlien(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl CL_PlayerData_GetRankAlien(int param_1)
+int __cdecl CL_PlayerData_GetRankAlien(int controllerIndex)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  int iVar3;
+  StatsSource statsSource;
+  int iVar2;
   undefined1 auStack_78 [32];
   DDLContext local_58;
   uint local_28;
@@ -1305,17 +1317,17 @@ int __cdecl CL_PlayerData_GetRankAlien(int param_1)
   local_20 = SL_GetRawHash(scr_const.xp);
   bVar1 = LiveStorage_PersistentDataEnabled();
   if (bVar1) {
-    SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-    bVar1 = CL_PlayerData_GetDDLBuffer(&local_58,param_1,SVar2,STATSGROUP_COOP);
+    statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+    bVar1 = CL_PlayerData_GetDDLBuffer(&local_58,controllerIndex,statsSource,STATSGROUP_COOP);
     if (bVar1) {
-      iVar3 = Com_PlayerData_GetInternalInt(&local_28,3,&local_58,STATSGROUP_COOP);
+      iVar2 = Com_PlayerData_GetInternalInt(&local_28,3,&local_58,STATSGROUP_COOP);
       goto LAB_141a37c28;
     }
   }
-  iVar3 = 0;
+  iVar2 = 0;
 LAB_141a37c28:
-  iVar3 = Com_GetRankForXpAlien(iVar3);
-  return iVar3;
+  iVar2 = Com_GetRankForXpAlien(iVar2);
+  return iVar2;
 }
 
 
@@ -1326,12 +1338,12 @@ LAB_141a37c28:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl CL_PlayerData_GetPrestigeAlien(int param_1)
+int __cdecl CL_PlayerData_GetPrestigeAlien(int controllerIndex)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  int iVar3;
+  StatsSource statsSource;
+  int iVar2;
   undefined1 auStack_78 [32];
   DDLContext local_58;
   uint local_28;
@@ -1345,11 +1357,11 @@ int __cdecl CL_PlayerData_GetPrestigeAlien(int param_1)
   local_20 = SL_GetRawHash(scr_const.prestige);
   bVar1 = LiveStorage_PersistentDataEnabled();
   if (bVar1) {
-    SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-    bVar1 = CL_PlayerData_GetDDLBuffer(&local_58,param_1,SVar2,STATSGROUP_COOP);
+    statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+    bVar1 = CL_PlayerData_GetDDLBuffer(&local_58,controllerIndex,statsSource,STATSGROUP_COOP);
     if (bVar1) {
-      iVar3 = Com_PlayerData_GetInternalInt(&local_28,3,&local_58,STATSGROUP_COOP);
-      return iVar3;
+      iVar2 = Com_PlayerData_GetInternalInt(&local_28,3,&local_58,STATSGROUP_COOP);
+      return iVar2;
     }
   }
   return 0;
@@ -1361,12 +1373,12 @@ int __cdecl CL_PlayerData_GetPrestigeAlien(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl CL_PlayerData_GetCurrency(int param_1)
+int __cdecl CL_PlayerData_GetCurrency(int controllerIndex)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  int iVar3;
+  StatsSource statsSource;
+  int iVar2;
   uint local_res10;
   uint local_res14;
   DDLContext local_38;
@@ -1375,11 +1387,11 @@ int __cdecl CL_PlayerData_GetCurrency(int param_1)
   if (bVar1) {
     local_res10 = SL_GetRawHash(scr_const.coopCareerStats);
     local_res14 = SL_GetRawHash(scr_const.currency);
-    SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-    bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar2,STATSGROUP_COOP);
+    statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+    bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_COOP);
     if (bVar1) {
-      iVar3 = Com_PlayerData_GetInternalInt(&local_res10,2,&local_38,STATSGROUP_COOP);
-      return iVar3;
+      iVar2 = Com_PlayerData_GetInternalInt(&local_res10,2,&local_38,STATSGROUP_COOP);
+      return iVar2;
     }
   }
   return 0;
@@ -1393,12 +1405,12 @@ int __cdecl CL_PlayerData_GetCurrency(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-char * __cdecl CL_PlayerData_GetPlayerRole(int param_1,int param_2)
+char * __cdecl CL_PlayerData_GetPlayerRole(int controllerIndex,int client_num)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  char *pcVar3;
+  StatsSource statsSource;
+  char *pcVar2;
   undefined1 auStack_78 [32];
   DDLContext local_58;
   uint local_28;
@@ -1410,21 +1422,21 @@ char * __cdecl CL_PlayerData_GetPlayerRole(int param_1,int param_2)
   bVar1 = LiveStorage_PersistentDataEnabled();
   if (bVar1) {
     local_28 = SL_GetRawHash(scr_const.eogPlayer);
-    local_24 = param_2;
+    local_24 = client_num;
     local_20 = SL_GetRawHash(scr_const.playerRole);
-    SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-    bVar1 = CL_PlayerData_GetDDLBuffer(&local_58,param_1,SVar2,STATSGROUP_COOP);
+    statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+    bVar1 = CL_PlayerData_GetDDLBuffer(&local_58,controllerIndex,statsSource,STATSGROUP_COOP);
     if (bVar1) {
-      pcVar3 = Com_PlayerData_GetInternalString(&local_28,3,&local_58,STATSGROUP_COOP);
+      pcVar2 = Com_PlayerData_GetInternalString(&local_28,3,&local_58,STATSGROUP_COOP);
     }
     else {
-      pcVar3 = "";
+      pcVar2 = "";
     }
   }
   else {
-    pcVar3 = (char *)0x0;
+    pcVar2 = (char *)0x0;
   }
-  return pcVar3;
+  return pcVar2;
 }
 
 
@@ -1433,28 +1445,28 @@ char * __cdecl CL_PlayerData_GetPlayerRole(int param_1,int param_2)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl CL_PlayerData_GetCustomizationBackground(int param_1)
+int __cdecl CL_PlayerData_GetCustomizationBackground(int controllerIndex)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  int iVar3;
+  StatsSource statsSource;
+  int iVar2;
   uint local_res10 [6];
   DDLContext local_38;
   
   local_res10[0] = SL_GetRawHash(scr_const.customization_background);
-  iVar3 = 0;
+  iVar2 = 0;
   local_res10[1] = 0;
   bVar1 = LiveStorage_PersistentDataEnabled();
   if (!bVar1) {
     return 0;
   }
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar2,STATSGROUP_NONGAME);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_NONGAME);
   if (bVar1) {
-    iVar3 = Com_PlayerData_GetInternalInt(local_res10,2,&local_38,STATSGROUP_NONGAME);
+    iVar2 = Com_PlayerData_GetInternalInt(local_res10,2,&local_38,STATSGROUP_NONGAME);
   }
-  return iVar3;
+  return iVar2;
 }
 
 
@@ -1463,11 +1475,11 @@ int __cdecl CL_PlayerData_GetCustomizationBackground(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl CL_PlayerData_SetCustomizationBackground(int param_1,int param_2)
+void __cdecl CL_PlayerData_SetCustomizationBackground(int controllerIndex,int background)
 
 {
   bool bVar1;
-  StatsSource SVar2;
+  StatsSource statsSource;
   uint local_res18 [4];
   DDLContext local_38;
   
@@ -1475,12 +1487,13 @@ void __cdecl CL_PlayerData_SetCustomizationBackground(int param_1,int param_2)
   local_res18[1] = 0;
   bVar1 = LiveStorage_PersistentDataEnabled();
   if (bVar1) {
-    SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-    bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar2,STATSGROUP_NONGAME);
+    statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+    bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_NONGAME);
     if (!bVar1) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441fc320);
     }
-    Com_PlayerData_SetInternalInt(local_res18,2,param_2,&local_38,(uchar *)0x0,STATSGROUP_NONGAME);
+    Com_PlayerData_SetInternalInt
+              (local_res18,2,background,&local_38,(uchar *)0x0,STATSGROUP_NONGAME);
   }
   return;
 }
@@ -1491,28 +1504,28 @@ void __cdecl CL_PlayerData_SetCustomizationBackground(int param_1,int param_2)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl CL_PlayerData_GetCustomizationPatch(int param_1)
+int __cdecl CL_PlayerData_GetCustomizationPatch(int controllerIndex)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  int iVar3;
+  StatsSource statsSource;
+  int iVar2;
   uint local_res10 [6];
   DDLContext local_38;
   
   local_res10[0] = SL_GetRawHash(scr_const.customization_patch);
-  iVar3 = 0;
+  iVar2 = 0;
   local_res10[1] = 0;
   bVar1 = LiveStorage_PersistentDataEnabled();
   if (!bVar1) {
     return 0;
   }
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar2,STATSGROUP_NONGAME);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_NONGAME);
   if (bVar1) {
-    iVar3 = Com_PlayerData_GetInternalInt(local_res10,2,&local_38,STATSGROUP_NONGAME);
+    iVar2 = Com_PlayerData_GetInternalInt(local_res10,2,&local_38,STATSGROUP_NONGAME);
   }
-  return iVar3;
+  return iVar2;
 }
 
 
@@ -1521,11 +1534,11 @@ int __cdecl CL_PlayerData_GetCustomizationPatch(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl CL_PlayerData_SetCustomizationPatch(int param_1,int param_2)
+void __cdecl CL_PlayerData_SetCustomizationPatch(int controllerIndex,int background)
 
 {
   bool bVar1;
-  StatsSource SVar2;
+  StatsSource statsSource;
   uint local_res18 [4];
   DDLContext local_38;
   
@@ -1533,12 +1546,13 @@ void __cdecl CL_PlayerData_SetCustomizationPatch(int param_1,int param_2)
   local_res18[1] = 0;
   bVar1 = LiveStorage_PersistentDataEnabled();
   if (bVar1) {
-    SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-    bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar2,STATSGROUP_NONGAME);
+    statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+    bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,STATSGROUP_NONGAME);
     if (!bVar1) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441fc320);
     }
-    Com_PlayerData_SetInternalInt(local_res18,2,param_2,&local_38,(uchar *)0x0,STATSGROUP_NONGAME);
+    Com_PlayerData_SetInternalInt
+              (local_res18,2,background,&local_38,(uchar *)0x0,STATSGROUP_NONGAME);
   }
   return;
 }
@@ -1549,19 +1563,19 @@ void __cdecl CL_PlayerData_SetCustomizationPatch(int param_1,int param_2)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl CL_PlayerData_GetFavoriteLoadoutIndex(int param_1)
+int __cdecl CL_PlayerData_GetFavoriteLoadoutIndex(int controllerIndex)
 
 {
   bool bVar1;
-  StatsGroup SVar2;
-  StatsSource SVar3;
-  int iVar4;
+  StatsGroup statsGroup;
+  StatsSource statsSource;
+  int iVar2;
   uint local_res10;
   uint local_res14;
   DDLContext local_38;
   
-  SVar2 = Com_PlayerData_GetLoadoutStatsGroupForGameMode();
-  if (1 < SVar2 - STATSGROUP_RANKEDLOADOUTS) {
+  statsGroup = Com_PlayerData_GetLoadoutStatsGroupForGameMode();
+  if (1 < statsGroup - STATSGROUP_RANKEDLOADOUTS) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x32d,
                        ASSERT_TYPE_ASSERT,
@@ -1572,11 +1586,11 @@ int __cdecl CL_PlayerData_GetFavoriteLoadoutIndex(int param_1)
   local_res14 = SL_GetRawHash(scr_const.favoriteLoadoutIndex);
   bVar1 = LiveStorage_PersistentDataEnabled();
   if (bVar1) {
-    SVar3 = LiveStorage_GetActiveStatsSource(param_1);
-    bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar3,SVar2);
+    statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+    bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,statsGroup);
     if (bVar1) {
-      iVar4 = Com_PlayerData_GetInternalInt(&local_res10,2,&local_38,SVar2);
-      return iVar4;
+      iVar2 = Com_PlayerData_GetInternalInt(&local_res10,2,&local_38,statsGroup);
+      return iVar2;
     }
   }
   return 0;
@@ -1587,23 +1601,24 @@ int __cdecl CL_PlayerData_GetFavoriteLoadoutIndex(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-char * __cdecl CL_PlayerData_GetString(int param_1,uint *param_2,int param_3,StatsGroup param_4)
+char * __cdecl
+CL_PlayerData_GetString(int controllerIndex,uint *navHashes,int navHashCount,StatsGroup statsGroup)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  char *pcVar3;
+  StatsSource statsSource;
+  char *pcVar2;
   DDLContext local_38;
   
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar2,param_4);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,statsGroup);
   if (bVar1) {
-    pcVar3 = Com_PlayerData_GetInternalString(param_2,param_3,&local_38,param_4);
+    pcVar2 = Com_PlayerData_GetInternalString(navHashes,navHashCount,&local_38,statsGroup);
   }
   else {
-    pcVar3 = "";
+    pcVar2 = "";
   }
-  return pcVar3;
+  return pcVar2;
 }
 
 
@@ -1611,21 +1626,21 @@ char * __cdecl CL_PlayerData_GetString(int param_1,uint *param_2,int param_3,Sta
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-char * __cdecl CL_PlayerData_GetStringByName(int param_1,uint param_2,StatsGroup param_3)
+char * __cdecl CL_PlayerData_GetStringByName(int controllerIndex,uint hash,StatsGroup statsGroup)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  char *pcVar3;
+  StatsSource statsSource;
+  char *pcVar2;
   DDLContext local_38;
   
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar2,param_3);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,statsGroup);
   if (!bVar1) {
     return "";
   }
-  pcVar3 = Com_PlayerData_GetInternalStringByName(param_2,&local_38,param_3);
-  return pcVar3;
+  pcVar2 = Com_PlayerData_GetInternalStringByName(hash,&local_38,statsGroup);
+  return pcVar2;
 }
 
 
@@ -1633,23 +1648,24 @@ char * __cdecl CL_PlayerData_GetStringByName(int param_1,uint param_2,StatsGroup
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl CL_PlayerData_GetInt(int param_1,uint *param_2,int param_3,StatsGroup param_4)
+int __cdecl
+CL_PlayerData_GetInt(int controllerIndex,uint *navHashes,int navHashCount,StatsGroup statsGroup)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  int iVar3;
+  StatsSource statsSource;
+  int iVar2;
   DDLContext local_38;
   
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar2,param_4);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,statsGroup);
   if (bVar1) {
-    iVar3 = Com_PlayerData_GetInternalInt(param_2,param_3,&local_38,param_4);
+    iVar2 = Com_PlayerData_GetInternalInt(navHashes,navHashCount,&local_38,statsGroup);
   }
   else {
-    iVar3 = 0;
+    iVar2 = 0;
   }
-  return iVar3;
+  return iVar2;
 }
 
 
@@ -1657,21 +1673,21 @@ int __cdecl CL_PlayerData_GetInt(int param_1,uint *param_2,int param_3,StatsGrou
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl CL_PlayerData_GetIntByName(int param_1,uint param_2,StatsGroup param_3)
+int __cdecl CL_PlayerData_GetIntByName(int controllerIndex,uint hash,StatsGroup statsGroup)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  int iVar3;
+  StatsSource statsSource;
+  int iVar2;
   DDLContext local_38;
   
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar2,param_3);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,statsGroup);
   if (!bVar1) {
     return 0;
   }
-  iVar3 = Com_PlayerData_GetInternalIntByName(param_2,&local_38,param_3);
-  return iVar3;
+  iVar2 = Com_PlayerData_GetInternalIntByName(hash,&local_38,statsGroup);
+  return iVar2;
 }
 
 
@@ -1685,19 +1701,19 @@ int __cdecl CL_PlayerData_GetIntByName(int param_1,uint param_2,StatsGroup param
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl LiveStorage_UpdateCustomizationModelsFromSquad(int param_1)
+void __cdecl LiveStorage_UpdateCustomizationModelsFromSquad(int controllerIndex)
 
 {
   bool bVar1;
   ushort uVar2;
-  StatsGroup SVar3;
-  StatsSource SVar4;
-  uint uVar5;
-  uint uVar6;
-  DDLType DVar7;
-  DDLDef *pDVar8;
-  char *pcVar9;
-  longlong lVar10;
+  StatsGroup statsGroup;
+  StatsSource statsSource;
+  uint uVar3;
+  uint nameHash;
+  DDLType DVar4;
+  DDLDef *def;
+  char *fmt;
+  longlong lVar5;
   undefined1 auStackY_e8 [32];
   undefined1 local_a8 [24];
   DDLDef *pDStack_90;
@@ -1716,8 +1732,8 @@ void __cdecl LiveStorage_UpdateCustomizationModelsFromSquad(int param_1)
   local_a8._8_4_ = -1;
   stack0xffffffffffffff68 = (undefined1  [16])0x0;
   if ((s_activeCustomizationDevOverride == 0) &&
-     (SVar3 = Com_PlayerData_GetLoadoutStatsGroupForGameMode(),
-     SVar3 - STATSGROUP_RANKEDLOADOUTS < 2)) {
+     (statsGroup = Com_PlayerData_GetLoadoutStatsGroupForGameMode(),
+     statsGroup - STATSGROUP_RANKEDLOADOUTS < 2)) {
     bVar1 = Com_GameMode_SupportsFeature(CHARACTER_CUSTOMIZATION_INGAME);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1727,16 +1743,16 @@ void __cdecl LiveStorage_UpdateCustomizationModelsFromSquad(int param_1)
                          ,"%s\n\tThis will not ultimately work, will not be able to resolve indice")
       ;
     }
-    SVar4 = LiveStorage_GetActiveStatsSource(param_1);
-    bVar1 = CL_PlayerData_GetDDLBuffer(&local_68,param_1,SVar4,SVar3);
+    statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+    bVar1 = CL_PlayerData_GetDDLBuffer(&local_68,controllerIndex,statsSource,statsGroup);
     if (bVar1) {
-      pDVar8 = Com_PlayerData_GetDefForStatsGroup(SVar3);
-      LiveStorage_InitializeDDLStateForStatsGroup(pDVar8,(DDLState *)local_a8,SVar3);
-      uVar5 = SL_GetRawHash(scr_const.squadMembers);
-      bVar1 = DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_a8,uVar5,(char *)0x0);
+      def = Com_PlayerData_GetDefForStatsGroup(statsGroup);
+      LiveStorage_InitializeDDLStateForStatsGroup(def,(DDLState *)local_a8,statsGroup);
+      uVar3 = SL_GetRawHash(scr_const.squadMembers);
+      bVar1 = DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_a8,uVar3,(char *)0x0);
       if (bVar1) {
-        uVar5 = 0;
-        lVar10 = 0;
+        uVar3 = 0;
+        lVar5 = 0;
         do {
           local_88.offset = local_a8._4_4_;
           local_88._0_4_ = local_a8._0_4_;
@@ -1744,32 +1760,32 @@ void __cdecl LiveStorage_UpdateCustomizationModelsFromSquad(int param_1)
           local_88.arrayIndex = local_a8._8_4_;
           local_88.member = (DDLMember *)local_a8._16_8_;
           local_88.ddlDef = pDStack_90;
-          uVar6 = SL_GetRawHash(*(scr_string_t *)((longlong)local_38 + lVar10));
-          DDL_MoveToNameByHash(&local_88,&local_88,uVar6,(char *)0x0);
+          nameHash = SL_GetRawHash(*(scr_string_t *)((longlong)local_38 + lVar5));
+          DDL_MoveToNameByHash(&local_88,&local_88,nameHash,(char *)0x0);
           bVar1 = DDL_StateIsLeaf(&local_88);
           if (!bVar1) {
-            SL_ConvertToString(local_38[(int)uVar5]);
-            pcVar9 = 
+            SL_ConvertToString(local_38[(int)uVar3]);
+            fmt = 
             "LiveStorage_UpdateCustomizationModelsFromSquad: Couldn\'t get to the squad member field %i (%s).\n"
             ;
 LAB_141a3a82d:
-            Com_PrintWarning(0x10,pcVar9);
+            Com_PrintWarning(0x10,fmt);
             return;
           }
-          DVar7 = DDL_GetType(&local_88);
-          if (DVar7 != DDL_SHORT_TYPE) {
-            SL_ConvertToString(local_38[(int)uVar5]);
-            pcVar9 = 
+          DVar4 = DDL_GetType(&local_88);
+          if (DVar4 != DDL_SHORT_TYPE) {
+            SL_ConvertToString(local_38[(int)uVar3]);
+            fmt = 
             "LiveStorage_UpdateCustomizationModelsFromSquad: Wrong type for squad member field %i (%s)\n"
             ;
             goto LAB_141a3a82d;
           }
           uVar2 = DDL_GetShort(&local_88,&local_68);
-          uVar5 = uVar5 + 1;
-          *(uint *)((longlong)local_28 + lVar10) = (uint)uVar2;
-          lVar10 = lVar10 + 4;
-        } while (uVar5 < 3);
-        if (7 < (uint)param_1) {
+          uVar3 = uVar3 + 1;
+          *(uint *)((longlong)local_28 + lVar5) = (uint)uVar2;
+          lVar5 = lVar5 + 4;
+        } while (uVar3 < 3);
+        if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",
                              0x3c2,ASSERT_TYPE_ASSERT,
@@ -1779,7 +1795,7 @@ LAB_141a3a82d:
                             );
         }
         BG_Customization_BuildClientCustomization
-                  (s_activeCustomization + param_1,local_28[0],local_28[1],local_28[2],
+                  (s_activeCustomization + controllerIndex,local_28[0],local_28[1],local_28[2],
                    (PartyMember *)0x0);
       }
       else {
@@ -1800,32 +1816,33 @@ LAB_141a3a82d:
 
 // 141A35C50  CL_PlayerData_GetCustomization  (client/cl_player_data.cpp:970)
 
-void __cdecl CL_PlayerData_GetCustomization(int param_1,ClientCustomizationInfo *param_2)
+void __cdecl CL_PlayerData_GetCustomization(int controllerIndex,ClientCustomizationInfo *outInfo)
 
 {
   undefined8 uVar1;
   bool bVar2;
   
-  if (param_2 == (ClientCustomizationInfo *)0x0) {
+  if (outInfo == (ClientCustomizationInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x3cb,
                        ASSERT_TYPE_ASSERT,"(outInfo)","%s");
   }
   bVar2 = LiveStorage_PersistentDataEnabled();
   if (bVar2) {
-    LiveStorage_UpdateCustomizationModelsFromSquad(param_1);
-    uVar1 = *(undefined8 *)(s_activeCustomization[param_1].modelIndex + 2);
-    *(undefined8 *)param_2->modelIndex = *(undefined8 *)s_activeCustomization[param_1].modelIndex;
-    *(undefined8 *)(param_2->modelIndex + 2) = uVar1;
-    *(undefined8 *)(param_2->modelIndexMLG + 1) =
-         *(undefined8 *)(s_activeCustomization[param_1].modelIndexMLG + 1);
+    LiveStorage_UpdateCustomizationModelsFromSquad(controllerIndex);
+    uVar1 = *(undefined8 *)(s_activeCustomization[controllerIndex].modelIndex + 2);
+    *(undefined8 *)outInfo->modelIndex =
+         *(undefined8 *)s_activeCustomization[controllerIndex].modelIndex;
+    *(undefined8 *)(outInfo->modelIndex + 2) = uVar1;
+    *(undefined8 *)(outInfo->modelIndexMLG + 1) =
+         *(undefined8 *)(s_activeCustomization[controllerIndex].modelIndexMLG + 1);
     return;
   }
-  param_2->modelIndex[0] = 0;
-  param_2->modelIndex[1] = 0;
-  *(undefined8 *)(param_2->modelIndex + 2) = 0;
-  param_2->modelIndexMLG[1] = 0;
-  param_2->modelIndexMLG[2] = 0;
+  outInfo->modelIndex[0] = 0;
+  outInfo->modelIndex[1] = 0;
+  *(undefined8 *)(outInfo->modelIndex + 2) = 0;
+  outInfo->modelIndexMLG[1] = 0;
+  outInfo->modelIndexMLG[2] = 0;
   return;
 }
 
@@ -1837,18 +1854,18 @@ void __cdecl CL_PlayerData_GetCustomization(int param_1,ClientCustomizationInfo 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl CL_PlayerData_GetCustomizationWeaponSetup(int param_1,UIWeaponSetupDef *param_2)
+void __cdecl CL_PlayerData_GetCustomizationWeaponSetup(int controllerIndex,UIWeaponSetupDef *setup)
 
 {
   bool bVar1;
-  StatsGroup SVar2;
-  StatsSource SVar3;
+  StatsGroup statsGroup;
+  StatsSource statsSource;
+  uint uVar2;
+  int iVar3;
   uint uVar4;
-  int iVar5;
-  uint uVar6;
-  DDLDef *pDVar7;
-  uint uVar8;
-  uint *puVar9;
+  DDLDef *def;
+  uint uVar5;
+  uint *puVar6;
   undefined1 auStackY_148 [32];
   undefined1 local_118 [32];
   undefined1 local_f8 [16];
@@ -1865,21 +1882,21 @@ void __cdecl CL_PlayerData_GetCustomizationWeaponSetup(int param_1,UIWeaponSetup
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_2 == (UIWeaponSetupDef *)0x0) {
+  if (setup == (UIWeaponSetupDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x3db,
                        ASSERT_TYPE_ASSERT,"(setup)","%s");
   }
-  memset(param_2,0,0x7c);
+  memset(setup,0,0x7c);
   bVar1 = LiveStorage_PersistentDataEnabled();
   if (bVar1) {
-    uVar8 = 0;
+    uVar5 = 0;
     local_f8._4_4_ = 0;
     local_f8._0_4_ = local_f8._0_4_ & 0xffffff00;
     local_f8._8_4_ = -1;
     auStack_e8 = (undefined1  [16])0x0;
-    SVar2 = Com_PlayerData_GetLoadoutStatsGroupForGameMode();
-    if (SVar2 - STATSGROUP_RANKEDLOADOUTS < 2) {
+    statsGroup = Com_PlayerData_GetLoadoutStatsGroupForGameMode();
+    if (statsGroup - STATSGROUP_RANKEDLOADOUTS < 2) {
       bVar1 = Com_GameMode_SupportsFeature(CHARACTER_CUSTOMIZATION_INGAME);
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1890,31 +1907,31 @@ void __cdecl CL_PlayerData_GetCustomizationWeaponSetup(int param_1,UIWeaponSetup
                            "%s\n\tThis will not ultimately work, will not be able to resolve indice"
                           );
       }
-      SVar3 = LiveStorage_GetActiveStatsSource(param_1);
-      bVar1 = CL_PlayerData_GetDDLBuffer(&local_78,param_1,SVar3,SVar2);
+      statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+      bVar1 = CL_PlayerData_GetDDLBuffer(&local_78,controllerIndex,statsSource,statsGroup);
       if (bVar1) {
         auStack_c8 = (undefined1  [16])0x0;
         local_d8._0_8_ = ((ulonglong)local_d8._0_8_ >> 8 & 0xffffff) << 8;
         local_d8._8_4_ = -1;
-        pDVar7 = Com_PlayerData_GetDefForStatsGroup(SVar2);
-        LiveStorage_InitializeDDLStateForStatsGroup(pDVar7,(DDLState *)local_f8,SVar2);
-        uVar4 = SL_GetRawHash(scr_const.squadMembers);
-        bVar1 = DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_f8,uVar4,(char *)0x0);
+        def = Com_PlayerData_GetDefForStatsGroup(statsGroup);
+        LiveStorage_InitializeDDLStateForStatsGroup(def,(DDLState *)local_f8,statsGroup);
+        uVar2 = SL_GetRawHash(scr_const.squadMembers);
+        bVar1 = DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_f8,uVar2,(char *)0x0);
         if (bVar1) {
           local_d8._4_4_ = local_f8._4_4_;
           local_d8._0_4_ = local_f8._0_4_;
           local_d8._12_4_ = local_f8._12_4_;
           local_d8._8_4_ = local_f8._8_4_;
-          iVar5 = 0;
+          iVar3 = 0;
           auStack_c8 = auStack_e8;
-          uVar4 = SL_GetRawHash(scr_const.ai_loadout);
-          DDL_MoveToNameByHash((DDLState *)local_d8,(DDLState *)local_d8,uVar4,(char *)0x0);
+          uVar2 = SL_GetRawHash(scr_const.ai_loadout);
+          DDL_MoveToNameByHash((DDLState *)local_d8,(DDLState *)local_d8,uVar2,(char *)0x0);
           bVar1 = DDL_StateIsLeaf((DDLState *)local_d8);
           if (bVar1) {
-            iVar5 = DDL_GetInt((DDLState *)local_d8,&local_78);
+            iVar3 = DDL_GetInt((DDLState *)local_d8,&local_78);
           }
           local_48 = SL_GetRawHash(scr_const.loadouts);
-          local_44 = iVar5;
+          local_44 = iVar3;
           local_40 = SL_GetRawHash(scr_const.weaponSetups);
           local_3c = 0;
           bVar1 = DDL_MoveToPathByHash((DDLState *)local_f8,(DDLState *)local_f8,4,&local_48);
@@ -1923,16 +1940,16 @@ void __cdecl CL_PlayerData_GetCustomizationWeaponSetup(int param_1,UIWeaponSetup
             local_118[0] = false;
             local_118._4_4_ = 0;
             local_118._8_4_ = -1;
-            uVar4 = SL_GetRawHash(scr_const.weapon);
-            DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar4,(char *)0x0);
+            uVar2 = SL_GetRawHash(scr_const.weapon);
+            DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar2,(char *)0x0);
             bVar1 = DDL_StateIsLeaf((DDLState *)local_118);
             if (bVar1) {
-              uVar4 = DDL_GetInt((DDLState *)local_118,&local_78);
-              param_2->weaponEnum = uVar4;
+              uVar2 = DDL_GetInt((DDLState *)local_118,&local_78);
+              setup->weaponEnum = uVar2;
             }
-            uVar4 = SL_GetRawHash(scr_const.attachmentSetup);
+            uVar2 = SL_GetRawHash(scr_const.attachmentSetup);
             bVar1 = DDL_MoveToNameByHash
-                              ((DDLState *)local_f8,(DDLState *)local_118,uVar4,(char *)0x0);
+                              ((DDLState *)local_f8,(DDLState *)local_118,uVar2,(char *)0x0);
             if (!bVar1) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",
@@ -1950,19 +1967,19 @@ void __cdecl CL_PlayerData_GetCustomizationWeaponSetup(int param_1,UIWeaponSetup
               local_b8[0] = false;
               local_b8._4_4_ = 0;
               local_b8._8_4_ = -1;
-              uVar6 = DDL_StateGetArraySize((DDLState *)local_118);
-              uVar4 = 0x1d;
-              if ((int)uVar6 < 0x1d) {
-                uVar4 = uVar6;
+              uVar4 = DDL_StateGetArraySize((DDLState *)local_118);
+              uVar2 = 0x1d;
+              if ((int)uVar4 < 0x1d) {
+                uVar2 = uVar4;
               }
-              if (uVar4 != 0) {
-                puVar9 = param_2->attachEnum;
+              if (uVar2 != 0) {
+                puVar6 = setup->attachEnum;
                 do {
-                  bVar1 = DDL_MoveToIndex((DDLState *)local_118,(DDLState *)local_98,uVar8);
+                  bVar1 = DDL_MoveToIndex((DDLState *)local_118,(DDLState *)local_98,uVar5);
                   if (!bVar1) break;
-                  uVar6 = SL_GetRawHash(scr_const.attachment);
+                  uVar4 = SL_GetRawHash(scr_const.attachment);
                   bVar1 = DDL_MoveToNameByHash
-                                    ((DDLState *)local_98,(DDLState *)local_b8,uVar6,(char *)0x0);
+                                    ((DDLState *)local_98,(DDLState *)local_b8,uVar4,(char *)0x0);
                   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp"
@@ -1972,20 +1989,20 @@ void __cdecl CL_PlayerData_GetCustomizationWeaponSetup(int param_1,UIWeaponSetup
                   }
                   bVar1 = DDL_StateIsLeaf((DDLState *)local_b8);
                   if (bVar1) {
-                    uVar6 = DDL_GetInt((DDLState *)local_b8,&local_78);
-                    *puVar9 = uVar6;
+                    uVar4 = DDL_GetInt((DDLState *)local_b8,&local_78);
+                    *puVar6 = uVar4;
                   }
-                  uVar8 = uVar8 + 1;
-                  puVar9 = puVar9 + 1;
-                } while (uVar8 < uVar4);
+                  uVar5 = uVar5 + 1;
+                  puVar6 = puVar6 + 1;
+                } while (uVar5 < uVar2);
               }
             }
-            uVar8 = SL_GetRawHash(scr_const.camo);
-            DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar8,(char *)0x0);
+            uVar5 = SL_GetRawHash(scr_const.camo);
+            DDL_MoveToNameByHash((DDLState *)local_f8,(DDLState *)local_118,uVar5,(char *)0x0);
             bVar1 = DDL_StateIsLeaf((DDLState *)local_118);
             if (bVar1) {
-              uVar8 = DDL_GetInt((DDLState *)local_118,&local_78);
-              param_2->camoEnum = uVar8;
+              uVar5 = DDL_GetInt((DDLState *)local_118,&local_78);
+              setup->camoEnum = uVar5;
             }
           }
         }
@@ -2010,8 +2027,8 @@ void __cdecl CL_PlayerData_GetCustomizationWeaponSetup(int param_1,UIWeaponSetup
 
 void __cdecl
 CL_PlayerData_GetCustomizationFromLoadouts
-          (int param_1,bool *param_2,CustomizationModels *param_3,CustomizationModels *param_4,
-          DDLContext *param_5,DDLState *param_6)
+          (int controllerIndex,bool *outSelectedOperatorIndex,CustomizationModels *outInfoWest,
+          CustomizationModels *outInfoEast,DDLContext *buffer,DDLState *activeSquadState)
 
 {
   bool bVar1;
@@ -2050,7 +2067,7 @@ CL_PlayerData_GetCustomizationFromLoadouts
   StringTable_GetAsset("mp/cac/bodies.csv",&local_c0);
   if (local_c8 != (StringTable *)0x0) {
     uVar2 = SL_GetRawHash(scr_const.customizationSetup);
-    bVar1 = DDL_MoveToNameByHash(param_6,(DDLState *)local_90,uVar2,(char *)0x0);
+    bVar1 = DDL_MoveToNameByHash(activeSquadState,(DDLState *)local_90,uVar2,(char *)0x0);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x459,
@@ -2067,8 +2084,8 @@ CL_PlayerData_GetCustomizationFromLoadouts
                          "(DDL_MoveToNameByHash( &operatorsState, &currentState, SL_GetRawHash( scr_const.selectedOperatorIndex ) ))"
                          ,"%s");
     }
-    bVar1 = DDL_GetBool((DDLState *)local_b0,param_5);
-    *param_2 = bVar1;
+    bVar1 = DDL_GetBool((DDLState *)local_b0,buffer);
+    *outSelectedOperatorIndex = bVar1;
     uVar2 = SL_GetRawHash(scr_const.operatorCustomization);
     bVar1 = DDL_MoveToNameByHash((DDLState *)local_90,(DDLState *)local_50,uVar2,(char *)0x0);
     if (!bVar1) {
@@ -2094,7 +2111,7 @@ CL_PlayerData_GetCustomizationFromLoadouts
                          ASSERT_TYPE_ASSERT,"(DDL_MoveToIndex( &operatorsState, &currentState, 0 ))"
                          ,"%s");
     }
-    uVar2 = DDL_GetEnumHash((DDLState *)local_b0,param_5);
+    uVar2 = DDL_GetEnumHash((DDLState *)local_b0,buffer);
     bVar1 = DDL_MoveToNameByHash((DDLState *)local_50,(DDLState *)local_70,uVar2,(char *)0x0);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -2112,7 +2129,7 @@ CL_PlayerData_GetCustomizationFromLoadouts
                          "(DDL_MoveToNameByHash( &customizationState, &currentState, SL_GetRawHash( scr_const.execution ) ))"
                          ,"%s");
     }
-    iVar3 = DDL_GetInt((DDLState *)local_b0,param_5);
+    iVar3 = DDL_GetInt((DDLState *)local_b0,buffer);
     uVar2 = SL_GetRawHash(scr_const.skin);
     bVar1 = DDL_MoveToNameByHash((DDLState *)local_70,(DDLState *)local_b0,uVar2,(char *)0x0);
     if (!bVar1) {
@@ -2122,7 +2139,7 @@ CL_PlayerData_GetCustomizationFromLoadouts
                          "(DDL_MoveToNameByHash( &customizationState, &currentState, SL_GetRawHash( scr_const.skin ) ))"
                          ,"%s");
     }
-    DDL_GetInt((DDLState *)local_b0,param_5);
+    DDL_GetInt((DDLState *)local_b0,buffer);
     pcVar6 = va("%d");
     iVar4 = StringTable_LookupRowNumForValue(local_c8,0,pcVar6);
     if (-1 < iVar4) {
@@ -2134,9 +2151,9 @@ CL_PlayerData_GetCustomizationFromLoadouts
       iVar5 = StringTable_LookupRowNumForValue(local_b8,1,pcVar7);
       pcVar6 = StringTable_GetColumnValueForRow(local_b8,iVar5,0);
       iVar5 = atoi(pcVar6);
-      param_3->bodyModelIndex = iVar4;
-      param_3->headModelIndex = iVar5;
-      param_3->executionId = iVar3;
+      outInfoWest->bodyModelIndex = iVar4;
+      outInfoWest->headModelIndex = iVar5;
+      outInfoWest->executionId = iVar3;
       bVar1 = DDL_MoveToIndex((DDLState *)local_90,(DDLState *)local_b0,1);
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -2144,7 +2161,7 @@ CL_PlayerData_GetCustomizationFromLoadouts
                            ASSERT_TYPE_ASSERT,
                            "(DDL_MoveToIndex( &operatorsState, &currentState, 1 ))","%s");
       }
-      uVar2 = DDL_GetEnumHash((DDLState *)local_b0,param_5);
+      uVar2 = DDL_GetEnumHash((DDLState *)local_b0,buffer);
       bVar1 = DDL_MoveToNameByHash((DDLState *)local_50,(DDLState *)local_70,uVar2,(char *)0x0);
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -2162,7 +2179,7 @@ CL_PlayerData_GetCustomizationFromLoadouts
                            "(DDL_MoveToNameByHash( &customizationState, &currentState, SL_GetRawHash( scr_const.execution ) ))"
                            ,"%s");
       }
-      iVar3 = DDL_GetInt((DDLState *)local_b0,param_5);
+      iVar3 = DDL_GetInt((DDLState *)local_b0,buffer);
       uVar2 = SL_GetRawHash(scr_const.skin);
       bVar1 = DDL_MoveToNameByHash((DDLState *)local_70,(DDLState *)local_b0,uVar2,(char *)0x0);
       if (!bVar1) {
@@ -2172,7 +2189,7 @@ CL_PlayerData_GetCustomizationFromLoadouts
                            "(DDL_MoveToNameByHash( &customizationState, &currentState, SL_GetRawHash( scr_const.skin ) ))"
                            ,"%s");
       }
-      DDL_GetInt((DDLState *)local_b0,param_5);
+      DDL_GetInt((DDLState *)local_b0,buffer);
       pcVar6 = va("%d");
       iVar4 = StringTable_LookupRowNumForValue(local_c8,0,pcVar6);
       if (-1 < iVar4) {
@@ -2184,9 +2201,9 @@ CL_PlayerData_GetCustomizationFromLoadouts
         iVar5 = StringTable_LookupRowNumForValue(local_b8,1,pcVar7);
         pcVar6 = StringTable_GetColumnValueForRow(local_b8,iVar5,0);
         iVar5 = atoi(pcVar6);
-        param_4->headModelIndex = iVar5;
-        param_4->bodyModelIndex = iVar4;
-        param_4->executionId = iVar3;
+        outInfoEast->headModelIndex = iVar5;
+        outInfoEast->bodyModelIndex = iVar4;
+        outInfoEast->executionId = iVar3;
       }
     }
   }
@@ -2201,23 +2218,24 @@ CL_PlayerData_GetCustomizationFromLoadouts
 
 void __cdecl
 CL_PlayerData_GetCustomizationForMPPrivate
-          (int param_1,bool *param_2,CustomizationModels *param_3,CustomizationModels *param_4)
+          (int controllerIndex,bool *outSelectedOperatorIndex,CustomizationModels *outInfoWest,
+          CustomizationModels *outInfoEast)
 
 {
   bool bVar1;
-  StatsSource SVar2;
+  StatsSource statsSource;
   undefined1 local_a8 [24];
   DDLDef *pDStack_90;
   DDLContext local_88;
   DDLState local_58;
   DDLContext local_38;
   
-  if (param_3 == (CustomizationModels *)0x0) {
+  if (outInfoWest == (CustomizationModels *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x4b0,
                        ASSERT_TYPE_ASSERT,"(outInfoWest)","%s");
   }
-  if (param_4 == (CustomizationModels *)0x0) {
+  if (outInfoEast == (CustomizationModels *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x4b1,
                        ASSERT_TYPE_ASSERT,"(outInfoEast)","%s");
@@ -2229,8 +2247,9 @@ CL_PlayerData_GetCustomizationForMPPrivate
     local_a8._4_4_ = 0;
     local_a8._8_4_ = -1;
     if (s_activeCustomizationDevOverride == 0) {
-      SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-      bVar1 = CL_PlayerData_GetDDLBuffer(&local_88,param_1,SVar2,STATSGROUP_PRIVATELOADOUTS);
+      statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+      bVar1 = CL_PlayerData_GetDDLBuffer
+                        (&local_88,controllerIndex,statsSource,STATSGROUP_PRIVATELOADOUTS);
       if (bVar1) {
         LiveStorage_InitializeDDLStateForStatsGroup
                   (local_88.def,(DDLState *)local_a8,STATSGROUP_PRIVATELOADOUTS);
@@ -2250,7 +2269,8 @@ CL_PlayerData_GetCustomizationForMPPrivate
         local_38.def = local_88.def;
         local_38.accessCB = local_88.accessCB;
         CL_PlayerData_GetCustomizationFromLoadouts
-                  (param_1,param_2,param_3,param_4,&local_38,&local_58);
+                  (controllerIndex,outSelectedOperatorIndex,outInfoWest,outInfoEast,&local_38,
+                   &local_58);
       }
       else {
         Com_Printf(0x10,
@@ -2260,12 +2280,12 @@ CL_PlayerData_GetCustomizationForMPPrivate
     }
   }
   else {
-    param_3->headModelIndex = 0;
-    param_3->bodyModelIndex = 0;
-    param_3->executionId = 0;
-    param_4->headModelIndex = 0;
-    param_4->bodyModelIndex = 0;
-    param_4->executionId = 0;
+    outInfoWest->headModelIndex = 0;
+    outInfoWest->bodyModelIndex = 0;
+    outInfoWest->executionId = 0;
+    outInfoEast->headModelIndex = 0;
+    outInfoEast->bodyModelIndex = 0;
+    outInfoEast->executionId = 0;
   }
   return;
 }
@@ -2278,23 +2298,24 @@ CL_PlayerData_GetCustomizationForMPPrivate
 
 void __cdecl
 CL_PlayerData_GetCustomizationForMPPublic
-          (int param_1,bool *param_2,CustomizationModels *param_3,CustomizationModels *param_4)
+          (int controllerIndex,bool *outSelectedOperatorIndex,CustomizationModels *outInfoWest,
+          CustomizationModels *outInfoEast)
 
 {
   bool bVar1;
-  StatsSource SVar2;
+  StatsSource statsSource;
   undefined1 local_a8 [24];
   DDLDef *pDStack_90;
   DDLContext local_88;
   DDLState local_58;
   DDLContext local_38;
   
-  if (param_3 == (CustomizationModels *)0x0) {
+  if (outInfoWest == (CustomizationModels *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x4d3,
                        ASSERT_TYPE_ASSERT,"(outInfoWest)","%s");
   }
-  if (param_4 == (CustomizationModels *)0x0) {
+  if (outInfoEast == (CustomizationModels *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x4d4,
                        ASSERT_TYPE_ASSERT,"(outInfoEast)","%s");
@@ -2306,8 +2327,9 @@ CL_PlayerData_GetCustomizationForMPPublic
     local_a8._4_4_ = 0;
     local_a8._8_4_ = -1;
     if (s_activeCustomizationDevOverride == 0) {
-      SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-      bVar1 = CL_PlayerData_GetDDLBuffer(&local_88,param_1,SVar2,STATSGROUP_RANKEDLOADOUTS);
+      statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+      bVar1 = CL_PlayerData_GetDDLBuffer
+                        (&local_88,controllerIndex,statsSource,STATSGROUP_RANKEDLOADOUTS);
       if (bVar1) {
         LiveStorage_InitializeDDLStateForStatsGroup
                   (local_88.def,(DDLState *)local_a8,STATSGROUP_RANKEDLOADOUTS);
@@ -2327,7 +2349,8 @@ CL_PlayerData_GetCustomizationForMPPublic
         local_38.def = local_88.def;
         local_38.accessCB = local_88.accessCB;
         CL_PlayerData_GetCustomizationFromLoadouts
-                  (param_1,param_2,param_3,param_4,&local_38,&local_58);
+                  (controllerIndex,outSelectedOperatorIndex,outInfoWest,outInfoEast,&local_38,
+                   &local_58);
       }
       else {
         Com_Printf(0x10,
@@ -2337,12 +2360,12 @@ CL_PlayerData_GetCustomizationForMPPublic
     }
   }
   else {
-    param_3->headModelIndex = 0;
-    param_3->bodyModelIndex = 0;
-    param_3->executionId = 0;
-    param_4->headModelIndex = 0;
-    param_4->bodyModelIndex = 0;
-    param_4->executionId = 0;
+    outInfoWest->headModelIndex = 0;
+    outInfoWest->bodyModelIndex = 0;
+    outInfoWest->executionId = 0;
+    outInfoEast->headModelIndex = 0;
+    outInfoEast->bodyModelIndex = 0;
+    outInfoEast->executionId = 0;
   }
   return;
 }
@@ -2354,18 +2377,18 @@ CL_PlayerData_GetCustomizationForMPPublic
 void __cdecl CL_PlayerData_InitCustomization(void)
 
 {
-  ClientCustomizationInfo *pCVar1;
-  longlong lVar2;
+  ClientCustomizationInfo *outCustomizationInfo;
+  longlong lVar1;
   uint local_res8 [2];
   
   local_res8[0] = Sys_Milliseconds();
-  pCVar1 = s_activeCustomization;
-  lVar2 = 8;
+  outCustomizationInfo = s_activeCustomization;
+  lVar1 = 8;
   do {
-    BG_Customization_SetRandomCustomization(pCVar1,local_res8);
-    pCVar1 = pCVar1 + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
+    BG_Customization_SetRandomCustomization(outCustomizationInfo,local_res8);
+    outCustomizationInfo = outCustomizationInfo + 1;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
   s_activeCustomizationDevOverride = 0;
   return;
 }
@@ -2377,18 +2400,18 @@ void __cdecl CL_PlayerData_InitCustomization(void)
 void __cdecl LiveStorage_DevRandomizeCustomizationCmd(void)
 
 {
-  ClientCustomizationInfo *pCVar1;
-  longlong lVar2;
+  ClientCustomizationInfo *outCustomizationInfo;
+  longlong lVar1;
   uint local_res8 [2];
   
   local_res8[0] = Sys_Milliseconds();
-  pCVar1 = s_activeCustomization;
-  lVar2 = 8;
+  outCustomizationInfo = s_activeCustomization;
+  lVar1 = 8;
   do {
-    BG_Customization_SetRandomCustomization(pCVar1,local_res8);
-    pCVar1 = pCVar1 + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
+    BG_Customization_SetRandomCustomization(outCustomizationInfo,local_res8);
+    outCustomizationInfo = outCustomizationInfo + 1;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
   s_activeCustomizationDevOverride = 1;
   return;
 }
@@ -2402,15 +2425,15 @@ void __cdecl LiveStorage_DevSetActiveCustomizationCmd(void)
 {
   int iVar1;
   uint uVar2;
-  char *pcVar3;
+  char *modelName;
   
   iVar1 = Cmd_Argc();
   if (2 < iVar1) {
     uVar2 = Cmd_ArgInt(1);
     if (uVar2 < 8) {
-      pcVar3 = Cmd_Argv(2);
-      if ((pcVar3 != (char *)0x0) && (*pcVar3 != '\0')) {
-        BG_Customization_SetSpecifiedCustomization(s_activeCustomization + uVar2,pcVar3);
+      modelName = Cmd_Argv(2);
+      if ((modelName != (char *)0x0) && (*modelName != '\0')) {
+        BG_Customization_SetSpecifiedCustomization(s_activeCustomization + uVar2,modelName);
         s_activeCustomizationDevOverride = 1;
         return;
       }
@@ -2428,14 +2451,14 @@ void __cdecl LiveStorage_DevUpdateActiveCustomizationCmd(void)
 
 {
   int iVar1;
-  uint uVar2;
+  uint controllerIndex;
   
   iVar1 = Cmd_Argc();
   if (1 < iVar1) {
-    uVar2 = Cmd_ArgInt(1);
-    if (uVar2 < 8) {
+    controllerIndex = Cmd_ArgInt(1);
+    if (controllerIndex < 8) {
       s_activeCustomizationDevOverride = 0;
-      LiveStorage_UpdateCustomizationModelsFromSquad(uVar2);
+      LiveStorage_UpdateCustomizationModelsFromSquad(controllerIndex);
       return;
     }
   }
@@ -2449,61 +2472,62 @@ void __cdecl LiveStorage_DevUpdateActiveCustomizationCmd(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl LiveStorage_StatPrestigeResetHelper(int param_1)
+void __cdecl LiveStorage_StatPrestigeResetHelper(int controllerIndex)
 
 {
-  int *piVar1;
-  longlong lVar2;
-  bool bVar3;
-  StatsSource SVar4;
-  LocalClientNum_t LVar5;
-  uint uVar6;
-  StatsBlobId SVar7;
-  DDLDef *pDVar8;
-  uchar *puVar9;
+  int *userData;
+  longlong lVar1;
+  bool bVar2;
+  StatsSource SVar3;
+  LocalClientNum_t localClientNum;
+  uint len;
+  StatsBlobId SVar4;
+  DDLDef *def;
+  uchar *buffer;
   DDLContext local_38;
   
-  SVar4 = LiveStorage_GetActiveStatsSource(param_1);
-  LiveStorage_ResetStats_SetStatsSource(param_1,SVar4);
-  LVar5 = CL_Mgr_GetClientFromController(param_1);
-  bVar3 = CL_Demo_IsPlayingServer(LVar5);
-  if (bVar3) {
-    pDVar8 = Com_PlayerData_GetDefForStatsGroup(STATSGROUP_RANKEDLOADOUTS);
-    if (pDVar8 == (DDLDef *)0x0) {
+  SVar3 = LiveStorage_GetActiveStatsSource(controllerIndex);
+  LiveStorage_ResetStats_SetStatsSource(controllerIndex,SVar3);
+  localClientNum = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar2 = CL_Demo_IsPlayingServer(localClientNum);
+  if (bVar2) {
+    def = Com_PlayerData_GetDefForStatsGroup(STATSGROUP_RANKEDLOADOUTS);
+    if (def == (DDLDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0xdd,
                          ASSERT_TYPE_ASSERT,"(def != nullptr)","%s");
     }
-    puVar9 = LiveStorage_GetDemoPlayerDataBuffer(param_1,STATSGROUP_RANKEDLOADOUTS);
-    if (puVar9 == (uchar *)0x0) {
+    buffer = LiveStorage_GetDemoPlayerDataBuffer(controllerIndex,STATSGROUP_RANKEDLOADOUTS);
+    if (buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0xe0,
                          ASSERT_TYPE_ASSERT,"(buffer != nullptr)","%s");
     }
-    uVar6 = LiveStorage_GetPlayerDataBufferSize(STATSGROUP_RANKEDLOADOUTS);
-    bVar3 = Com_DDL_CreateContext(puVar9,uVar6,pDVar8,&local_38,DDLAccessCBForDemo,(void *)0x0);
+    len = LiveStorage_GetPlayerDataBufferSize(STATSGROUP_RANKEDLOADOUTS);
+    bVar2 = Com_DDL_CreateContext(buffer,len,def,&local_38,DDLAccessCBForDemo,(void *)0x0);
   }
   else {
-    SVar7 = Com_PlayerData_GetStatsBlob(STATSGROUP_RANKEDLOADOUTS);
-    if (SVar7 == STATS_BLOB_COUNT) goto LAB_141a3a48c;
-    lVar2 = (longlong)(int)SVar7 * 0xc;
-    piVar1 = (int *)(s_callbackData[param_1][(int)SVar4] + lVar2);
-    *(StatsBlobId *)(s_callbackData[param_1][(int)SVar4] + lVar2 + 8) = SVar7;
-    *(StatsSource *)(s_callbackData[param_1][(int)SVar4] + lVar2 + 4) = SVar4;
-    *piVar1 = param_1;
-    bVar3 = LiveStorage_CreateDDLContext
-                      (param_1,STATSGROUP_RANKEDLOADOUTS,SVar4,&local_38,DDLAccessCB,piVar1);
+    SVar4 = Com_PlayerData_GetStatsBlob(STATSGROUP_RANKEDLOADOUTS);
+    if (SVar4 == STATS_BLOB_COUNT) goto LAB_141a3a48c;
+    lVar1 = (longlong)(int)SVar4 * 0xc;
+    userData = (int *)(s_callbackData[controllerIndex][(int)SVar3] + lVar1);
+    *(StatsBlobId *)(s_callbackData[controllerIndex][(int)SVar3] + lVar1 + 8) = SVar4;
+    *(StatsSource *)(s_callbackData[controllerIndex][(int)SVar3] + lVar1 + 4) = SVar3;
+    *userData = controllerIndex;
+    bVar2 = LiveStorage_CreateDDLContext
+                      (controllerIndex,STATSGROUP_RANKEDLOADOUTS,SVar3,&local_38,DDLAccessCB,
+                       userData);
   }
-  if (bVar3 != false) {
+  if (bVar2 != false) {
     DDL_ResetContext(local_38.buff,local_38.len,local_38.def,&local_38,
                      (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
-    LiveStorage_SetStatsBlobPrestigeReset(param_1,SVar4,STATS_BLOB_COMMON,true);
-    LiveStorage_SetStatsBlobPrestigeReset(param_1,SVar4,STATS_BLOB_RANKEDLOADOUTS,true);
-    LiveStorage_SetStatsBlobPrestigeReset(param_1,SVar4,STATS_BLOB_MP,true);
-    SVar4 = LiveStorage_GetActiveStatsSource(param_1);
-    GamerProfile_UpdateProfileFromStats(param_1,SVar4);
-    LiveStorage_ResetStats_ClearStatsSource(param_1);
-    GamerProfile_UpdateProfileAndSaveIfNeeded(param_1);
+    LiveStorage_SetStatsBlobPrestigeReset(controllerIndex,SVar3,STATS_BLOB_COMMON,true);
+    LiveStorage_SetStatsBlobPrestigeReset(controllerIndex,SVar3,STATS_BLOB_RANKEDLOADOUTS,true);
+    LiveStorage_SetStatsBlobPrestigeReset(controllerIndex,SVar3,STATS_BLOB_MP,true);
+    SVar3 = LiveStorage_GetActiveStatsSource(controllerIndex);
+    GamerProfile_UpdateProfileFromStats(controllerIndex,SVar3);
+    LiveStorage_ResetStats_ClearStatsSource(controllerIndex);
+    GamerProfile_UpdateProfileAndSaveIfNeeded(controllerIndex);
     return;
   }
 LAB_141a3a48c:
@@ -2524,9 +2548,9 @@ void __cdecl LiveStorage_StatResetCmd(void)
 {
   bool bVar1;
   int iVar2;
-  StatsSource SVar3;
-  StatsSource SVar4;
-  DDLDef *pDVar5;
+  StatsSource statsSource;
+  StatsSource source;
+  DDLDef *toDef;
   Mem_LargeLocal local_50;
   DDLContext local_38;
   
@@ -2536,18 +2560,18 @@ void __cdecl LiveStorage_StatResetCmd(void)
     iVar2 = Cmd_LocalControllerIndex();
     bVar1 = LiveStorage_DoWeHaveStats(iVar2);
     if (bVar1) {
-      SVar3 = LiveStorage_GetActiveStatsSource(iVar2);
-      LiveStorage_ResetStats_SetStatsSource(iVar2,SVar3);
-      CL_PlayerData_GetDDLBuffer(&local_38,iVar2,SVar3,STATSGROUP_FIRST);
-      pDVar5 = Com_DDL_LoadAsset("ddl/mp/resetdata.ddl");
-      DDL_ForceConvert(&local_38,pDVar5,local_50.m_ptr,0x1046c);
+      statsSource = LiveStorage_GetActiveStatsSource(iVar2);
+      LiveStorage_ResetStats_SetStatsSource(iVar2,statsSource);
+      CL_PlayerData_GetDDLBuffer(&local_38,iVar2,statsSource,STATSGROUP_FIRST);
+      toDef = Com_DDL_LoadAsset("ddl/mp/resetdata.ddl");
+      DDL_ForceConvert(&local_38,toDef,local_50.m_ptr,0x1046c);
       DDL_ForceConvert(&local_38,local_38.def,local_50.m_ptr,0x1046c);
-      LiveStorage_StatsInit(iVar2,false,false,SVar3);
-      SVar4 = LiveStorage_GetActiveStatsSource(iVar2);
-      GamerProfile_UpdateProfileFromStats(iVar2,SVar4);
+      LiveStorage_StatsInit(iVar2,false,false,statsSource);
+      source = LiveStorage_GetActiveStatsSource(iVar2);
+      GamerProfile_UpdateProfileFromStats(iVar2,source);
       LiveStorage_ResetStats_ClearStatsSource(iVar2);
       GamerProfile_UpdateProfileAndSaveIfNeeded(iVar2);
-      LiveStorage_SetAllStatsBlobsDirty(iVar2,SVar3,true);
+      LiveStorage_SetAllStatsBlobsDirty(iVar2,statsSource,true);
       LiveStorage_SaveStats(iVar2);
     }
     else {
@@ -2564,31 +2588,31 @@ void __cdecl LiveStorage_StatResetCmd(void)
 
 // 141A3A260  LiveStorage_StatPrestigeReset  (client/cl_player_data.cpp:1454)
 
-void __cdecl LiveStorage_StatPrestigeReset(int param_1)
+void __cdecl LiveStorage_StatPrestigeReset(int controllerIndex)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  XUID XVar3;
+  StatsSource statsSource;
+  XUID xuid;
   XUID local_res10;
   undefined1 local_res18 [16];
   
   XUID::XUID(&local_res10);
-  bVar1 = LiveStorage_DoWeHaveStats(param_1);
+  bVar1 = LiveStorage_DoWeHaveStats(controllerIndex);
   if (!bVar1) {
     Com_PrintError(0xf,"prestigeReset: we don\'t have stats\n");
     return;
   }
-  LiveStorage_StatPrestigeResetHelper(param_1);
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  LiveStorage_SetAllStatsBlobsDirty(param_1,SVar2,true);
-  bVar1 = Live_IsSignedIn(param_1);
+  LiveStorage_StatPrestigeResetHelper(controllerIndex);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  LiveStorage_SetAllStatsBlobsDirty(controllerIndex,statsSource,true);
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if (bVar1) {
-    bVar1 = Live_IsUserSignedInToLive(param_1);
+    bVar1 = Live_IsUserSignedInToLive(controllerIndex);
     if (bVar1) {
-      XVar3 = Live_GetXuid((int)local_res18);
-      XUID::operator=(&local_res10,(XUID *)XVar3.m_id);
-      LiveStorage_LogPrestige(param_1,local_res10);
+      xuid = Live_GetXuid((int)local_res18);
+      XUID::operator=(&local_res10,(XUID *)xuid.m_id);
+      LiveStorage_LogPrestige(controllerIndex,local_res10);
     }
   }
   return;
@@ -2600,15 +2624,15 @@ void __cdecl LiveStorage_StatPrestigeReset(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl LiveStorage_StatAliensPrestigeReset(int param_1,int param_2)
+void __cdecl LiveStorage_StatAliensPrestigeReset(int controllerIndex,int rank)
 
 {
-  int iVar1;
-  bool bVar2;
+  int value;
+  bool bVar1;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  StatsSource SVar5;
-  char *pcVar6;
+  StatsSource SVar4;
+  char *pcVar5;
   uint local_res18;
   uint local_res1c;
   uint local_res20;
@@ -2617,59 +2641,59 @@ void __cdecl LiveStorage_StatAliensPrestigeReset(int param_1,int param_2)
   uint local_54;
   DDLContext local_50;
   
-  bVar2 = LiveStorage_DoWeHaveStats(param_1);
-  if (bVar2) {
-    iVar4 = -1;
+  bVar1 = LiveStorage_DoWeHaveStats(controllerIndex);
+  if (bVar1) {
     iVar3 = -1;
-    pcVar6 = StringTable_LookupFromAsset("cp/zombies/rankTable.csv",0,"maxrank",1);
-    if (pcVar6 != (char *)0x0) {
-      iVar3 = atoi(pcVar6);
+    iVar2 = -1;
+    pcVar5 = StringTable_LookupFromAsset("cp/zombies/rankTable.csv",0,"maxrank",1);
+    if (pcVar5 != (char *)0x0) {
+      iVar2 = atoi(pcVar5);
     }
-    if (param_2 < iVar3) {
+    if (rank < iVar2) {
       Com_PrintError(0xf,"aliensPrestigeReset rank too low\n");
     }
     else {
-      pcVar6 = StringTable_LookupFromAsset("cp/zombies/rankIconTable.csv",0,"maxprestige",1);
-      if (pcVar6 != (char *)0x0) {
-        iVar4 = atoi(pcVar6);
+      pcVar5 = StringTable_LookupFromAsset("cp/zombies/rankIconTable.csv",0,"maxprestige",1);
+      if (pcVar5 != (char *)0x0) {
+        iVar3 = atoi(pcVar5);
       }
       local_res18 = SL_GetRawHash(scr_const.alienPlayerStats);
       local_res1c = SL_GetRawHash(scr_const.prestige);
-      SVar5 = LiveStorage_GetActiveStatsSource(param_1);
-      bVar2 = CL_PlayerData_GetDDLBuffer(&local_50,param_1,SVar5,STATSGROUP_COOP);
-      iVar3 = 0;
-      if (bVar2) {
-        iVar3 = Com_PlayerData_GetInternalInt(&local_res18,2,&local_50,STATSGROUP_COOP);
+      SVar4 = LiveStorage_GetActiveStatsSource(controllerIndex);
+      bVar1 = CL_PlayerData_GetDDLBuffer(&local_50,controllerIndex,SVar4,STATSGROUP_COOP);
+      iVar2 = 0;
+      if (bVar1) {
+        iVar2 = Com_PlayerData_GetInternalInt(&local_res18,2,&local_50,STATSGROUP_COOP);
       }
-      iVar1 = iVar3 + 1;
-      if (iVar4 <= iVar3) {
-        iVar1 = iVar3;
+      value = iVar2 + 1;
+      if (iVar3 <= iVar2) {
+        value = iVar2;
       }
       local_res20 = SL_GetRawHash(scr_const.alienPlayerStats);
       local_res24 = SL_GetRawHash(scr_const.experience);
       local_58 = SL_GetRawHash(scr_const.alienPlayerStats);
       local_54 = SL_GetRawHash(scr_const.rank);
-      SVar5 = LiveStorage_GetActiveStatsSource(param_1);
-      bVar2 = CL_PlayerData_GetDDLBuffer(&local_50,param_1,SVar5,STATSGROUP_COOP);
-      if (!bVar2) {
+      SVar4 = LiveStorage_GetActiveStatsSource(controllerIndex);
+      bVar1 = CL_PlayerData_GetDDLBuffer(&local_50,controllerIndex,SVar4,STATSGROUP_COOP);
+      if (!bVar1) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441fc320);
       }
-      Com_PlayerData_SetInternalInt(&local_res18,2,iVar1,&local_50,(uchar *)0x0,STATSGROUP_COOP);
-      SVar5 = LiveStorage_GetActiveStatsSource(param_1);
-      bVar2 = CL_PlayerData_GetDDLBuffer(&local_50,param_1,SVar5,STATSGROUP_COOP);
-      if (!bVar2) {
+      Com_PlayerData_SetInternalInt(&local_res18,2,value,&local_50,(uchar *)0x0,STATSGROUP_COOP);
+      SVar4 = LiveStorage_GetActiveStatsSource(controllerIndex);
+      bVar1 = CL_PlayerData_GetDDLBuffer(&local_50,controllerIndex,SVar4,STATSGROUP_COOP);
+      if (!bVar1) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441fc320);
       }
       Com_PlayerData_SetInternalInt(&local_res20,2,0,&local_50,(uchar *)0x0,STATSGROUP_COOP);
-      SVar5 = LiveStorage_GetActiveStatsSource(param_1);
-      bVar2 = CL_PlayerData_GetDDLBuffer(&local_50,param_1,SVar5,STATSGROUP_COOP);
-      if (!bVar2) {
+      SVar4 = LiveStorage_GetActiveStatsSource(controllerIndex);
+      bVar1 = CL_PlayerData_GetDDLBuffer(&local_50,controllerIndex,SVar4,STATSGROUP_COOP);
+      if (!bVar1) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441fc320);
       }
       Com_PlayerData_SetInternalInt(&local_58,2,0,&local_50,(uchar *)0x0,STATSGROUP_COOP);
-      SVar5 = LiveStorage_GetActiveStatsSource(param_1);
-      LiveStorage_SetAllStatsBlobsDirty(param_1,SVar5,true);
-      LiveStorage_SaveStats(param_1);
+      SVar4 = LiveStorage_GetActiveStatsSource(controllerIndex);
+      LiveStorage_SetAllStatsBlobsDirty(controllerIndex,SVar4,true);
+      LiveStorage_SaveStats(controllerIndex);
     }
     return;
   }
@@ -2698,31 +2722,31 @@ void __cdecl LiveStorage_StatPrestigeResetCmd(void)
 
 // 141A38690  CL_PlayerData_PrestigeReset  (client/cl_player_data.cpp:1552)
 
-void __cdecl CL_PlayerData_PrestigeReset(int param_1)
+void __cdecl CL_PlayerData_PrestigeReset(int controllerIndex)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  XUID XVar3;
+  StatsSource statsSource;
+  XUID xuid;
   XUID XStackX_10;
   undefined1 auStackX_18 [16];
   
   XUID::XUID(&XStackX_10);
-  bVar1 = LiveStorage_DoWeHaveStats(param_1);
+  bVar1 = LiveStorage_DoWeHaveStats(controllerIndex);
   if (!bVar1) {
     Com_PrintError(0xf,"prestigeReset: we don\'t have stats\n");
     return;
   }
-  LiveStorage_StatPrestigeResetHelper(param_1);
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  LiveStorage_SetAllStatsBlobsDirty(param_1,SVar2,true);
-  bVar1 = Live_IsSignedIn(param_1);
+  LiveStorage_StatPrestigeResetHelper(controllerIndex);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  LiveStorage_SetAllStatsBlobsDirty(controllerIndex,statsSource,true);
+  bVar1 = Live_IsSignedIn(controllerIndex);
   if (bVar1) {
-    bVar1 = Live_IsUserSignedInToLive(param_1);
+    bVar1 = Live_IsUserSignedInToLive(controllerIndex);
     if (bVar1) {
-      XVar3 = Live_GetXuid((int)auStackX_18);
-      XUID::operator=(&XStackX_10,(XUID *)XVar3.m_id);
-      LiveStorage_LogPrestige(param_1,XStackX_10);
+      xuid = Live_GetXuid((int)auStackX_18);
+      XUID::operator=(&XStackX_10,(XUID *)xuid.m_id);
+      LiveStorage_LogPrestige(controllerIndex,XStackX_10);
     }
   }
   return;
@@ -2734,15 +2758,15 @@ void __cdecl CL_PlayerData_PrestigeReset(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl CL_PlayerData_AliensPrestigeReset(int param_1,int param_2)
+void __cdecl CL_PlayerData_AliensPrestigeReset(int controllerIndex,int rank)
 
 {
-  int iVar1;
-  bool bVar2;
+  int value;
+  bool bVar1;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  StatsSource SVar5;
-  char *pcVar6;
+  StatsSource SVar4;
+  char *pcVar5;
   uint uStackX_18;
   uint uStackX_1c;
   uint uStackX_20;
@@ -2751,59 +2775,59 @@ void __cdecl CL_PlayerData_AliensPrestigeReset(int param_1,int param_2)
   uint uStack_54;
   DDLContext DStack_50;
   
-  bVar2 = LiveStorage_DoWeHaveStats(param_1);
-  if (bVar2) {
-    iVar4 = -1;
+  bVar1 = LiveStorage_DoWeHaveStats(controllerIndex);
+  if (bVar1) {
     iVar3 = -1;
-    pcVar6 = StringTable_LookupFromAsset("cp/zombies/rankTable.csv",0,"maxrank",1);
-    if (pcVar6 != (char *)0x0) {
-      iVar3 = atoi(pcVar6);
+    iVar2 = -1;
+    pcVar5 = StringTable_LookupFromAsset("cp/zombies/rankTable.csv",0,"maxrank",1);
+    if (pcVar5 != (char *)0x0) {
+      iVar2 = atoi(pcVar5);
     }
-    if (param_2 < iVar3) {
+    if (rank < iVar2) {
       Com_PrintError(0xf,"aliensPrestigeReset rank too low\n");
     }
     else {
-      pcVar6 = StringTable_LookupFromAsset("cp/zombies/rankIconTable.csv",0,"maxprestige",1);
-      if (pcVar6 != (char *)0x0) {
-        iVar4 = atoi(pcVar6);
+      pcVar5 = StringTable_LookupFromAsset("cp/zombies/rankIconTable.csv",0,"maxprestige",1);
+      if (pcVar5 != (char *)0x0) {
+        iVar3 = atoi(pcVar5);
       }
       uStackX_18 = SL_GetRawHash(scr_const.alienPlayerStats);
       uStackX_1c = SL_GetRawHash(scr_const.prestige);
-      SVar5 = LiveStorage_GetActiveStatsSource(param_1);
-      bVar2 = CL_PlayerData_GetDDLBuffer(&DStack_50,param_1,SVar5,STATSGROUP_COOP);
-      iVar3 = 0;
-      if (bVar2) {
-        iVar3 = Com_PlayerData_GetInternalInt(&uStackX_18,2,&DStack_50,STATSGROUP_COOP);
+      SVar4 = LiveStorage_GetActiveStatsSource(controllerIndex);
+      bVar1 = CL_PlayerData_GetDDLBuffer(&DStack_50,controllerIndex,SVar4,STATSGROUP_COOP);
+      iVar2 = 0;
+      if (bVar1) {
+        iVar2 = Com_PlayerData_GetInternalInt(&uStackX_18,2,&DStack_50,STATSGROUP_COOP);
       }
-      iVar1 = iVar3 + 1;
-      if (iVar4 <= iVar3) {
-        iVar1 = iVar3;
+      value = iVar2 + 1;
+      if (iVar3 <= iVar2) {
+        value = iVar2;
       }
       uStackX_20 = SL_GetRawHash(scr_const.alienPlayerStats);
       uStackX_24 = SL_GetRawHash(scr_const.experience);
       uStack_58 = SL_GetRawHash(scr_const.alienPlayerStats);
       uStack_54 = SL_GetRawHash(scr_const.rank);
-      SVar5 = LiveStorage_GetActiveStatsSource(param_1);
-      bVar2 = CL_PlayerData_GetDDLBuffer(&DStack_50,param_1,SVar5,STATSGROUP_COOP);
-      if (!bVar2) {
+      SVar4 = LiveStorage_GetActiveStatsSource(controllerIndex);
+      bVar1 = CL_PlayerData_GetDDLBuffer(&DStack_50,controllerIndex,SVar4,STATSGROUP_COOP);
+      if (!bVar1) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441fc320);
       }
-      Com_PlayerData_SetInternalInt(&uStackX_18,2,iVar1,&DStack_50,(uchar *)0x0,STATSGROUP_COOP);
-      SVar5 = LiveStorage_GetActiveStatsSource(param_1);
-      bVar2 = CL_PlayerData_GetDDLBuffer(&DStack_50,param_1,SVar5,STATSGROUP_COOP);
-      if (!bVar2) {
+      Com_PlayerData_SetInternalInt(&uStackX_18,2,value,&DStack_50,(uchar *)0x0,STATSGROUP_COOP);
+      SVar4 = LiveStorage_GetActiveStatsSource(controllerIndex);
+      bVar1 = CL_PlayerData_GetDDLBuffer(&DStack_50,controllerIndex,SVar4,STATSGROUP_COOP);
+      if (!bVar1) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441fc320);
       }
       Com_PlayerData_SetInternalInt(&uStackX_20,2,0,&DStack_50,(uchar *)0x0,STATSGROUP_COOP);
-      SVar5 = LiveStorage_GetActiveStatsSource(param_1);
-      bVar2 = CL_PlayerData_GetDDLBuffer(&DStack_50,param_1,SVar5,STATSGROUP_COOP);
-      if (!bVar2) {
+      SVar4 = LiveStorage_GetActiveStatsSource(controllerIndex);
+      bVar1 = CL_PlayerData_GetDDLBuffer(&DStack_50,controllerIndex,SVar4,STATSGROUP_COOP);
+      if (!bVar1) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441fc320);
       }
       Com_PlayerData_SetInternalInt(&uStack_58,2,0,&DStack_50,(uchar *)0x0,STATSGROUP_COOP);
-      SVar5 = LiveStorage_GetActiveStatsSource(param_1);
-      LiveStorage_SetAllStatsBlobsDirty(param_1,SVar5,true);
-      LiveStorage_SaveStats(param_1);
+      SVar4 = LiveStorage_GetActiveStatsSource(controllerIndex);
+      LiveStorage_SetAllStatsBlobsDirty(controllerIndex,SVar4,true);
+      LiveStorage_SaveStats(controllerIndex);
     }
     return;
   }
@@ -2817,16 +2841,16 @@ void __cdecl CL_PlayerData_AliensPrestigeReset(int param_1,int param_2)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl CL_PlayerData_CloneLoadouts(int param_1,bool param_2)
+void __cdecl CL_PlayerData_CloneLoadouts(int controllerIndex,bool clonePrivateLoadouts)
 
 {
   bool bVar1;
   StatsSource SVar2;
   int iVar3;
   DDLState *pDVar4;
-  int iVar5;
-  ulonglong uVar6;
-  uint uVar7;
+  int index;
+  ulonglong uVar5;
+  uint index_00;
   uint local_res18;
   uint local_res1c;
   undefined1 local_118 [32];
@@ -2844,8 +2868,8 @@ void __cdecl CL_PlayerData_CloneLoadouts(int param_1,bool param_2)
   local_f8._16_16_ = (undefined1  [16])0x0;
   local_b8._8_4_ = -1;
   local_f8._8_4_ = -1;
-  SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_98,param_1,SVar2,STATSGROUP_RANKEDLOADOUTS);
+  SVar2 = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_98,controllerIndex,SVar2,STATSGROUP_RANKEDLOADOUTS);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x629,
@@ -2876,7 +2900,7 @@ void __cdecl CL_PlayerData_CloneLoadouts(int param_1,bool param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x634,
                        ASSERT_TYPE_ASSERT,"(totalLoadoutCount <= 100)","%s");
   }
-  uVar7 = 10;
+  index_00 = 10;
   if (10 < iVar3) {
     do {
       local_d8[0] = false;
@@ -2887,14 +2911,14 @@ void __cdecl CL_PlayerData_CloneLoadouts(int param_1,bool param_2)
       local_118._4_4_ = 0;
       local_118._8_4_ = -1;
       local_118._16_16_ = (undefined1  [16])0x0;
-      bVar1 = DDL_MoveToIndex((DDLState *)local_f8,(DDLState *)local_118,uVar7 % 10);
+      bVar1 = DDL_MoveToIndex((DDLState *)local_f8,(DDLState *)local_118,index_00 % 10);
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x63d,
                            ASSERT_TYPE_ASSERT,
                            "(DDL_MoveToIndex( &loadoutsState, &sourceState, sourceIndex ))","%s");
       }
-      bVar1 = DDL_MoveToIndex((DDLState *)local_f8,(DDLState *)local_d8,uVar7);
+      bVar1 = DDL_MoveToIndex((DDLState *)local_f8,(DDLState *)local_d8,index_00);
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x63e,
@@ -2909,13 +2933,13 @@ void __cdecl CL_PlayerData_CloneLoadouts(int param_1,bool param_2)
                            "(DDL_Copy( &sourceState, &rankedLoadoutsBuffer, &targetState, &rankedLoadoutsBuffer ))"
                            ,"%s");
       }
-      uVar7 = uVar7 + 1;
-    } while ((int)uVar7 < iVar3);
+      index_00 = index_00 + 1;
+    } while ((int)index_00 < iVar3);
   }
-  uVar6 = 10;
-  if (param_2) {
-    SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-    bVar1 = CL_PlayerData_GetDDLBuffer(&local_68,param_1,SVar2,STATSGROUP_PRIVATELOADOUTS);
+  uVar5 = 10;
+  if (clonePrivateLoadouts) {
+    SVar2 = LiveStorage_GetActiveStatsSource(controllerIndex);
+    bVar1 = CL_PlayerData_GetDDLBuffer(&local_68,controllerIndex,SVar2,STATSGROUP_PRIVATELOADOUTS);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x645,
@@ -2948,7 +2972,7 @@ void __cdecl CL_PlayerData_CloneLoadouts(int param_1,bool param_2)
     if (10 < iVar3) {
       do {
         local_118[0] = false;
-        iVar5 = (int)uVar6;
+        index = (int)uVar5;
         local_118._4_4_ = 0;
         local_118._8_4_ = -1;
         local_118._16_16_ = (undefined1  [16])0x0;
@@ -2957,14 +2981,14 @@ void __cdecl CL_PlayerData_CloneLoadouts(int param_1,bool param_2)
         local_d8._8_4_ = -1;
         local_d8._16_16_ = (undefined1  [16])0x0;
         bVar1 = DDL_MoveToIndex((DDLState *)local_f8,(DDLState *)local_d8,
-                                iVar5 + (int)(uVar6 / 10) * -10);
+                                index + (int)(uVar5 / 10) * -10);
         if (!bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",
                              0x659,ASSERT_TYPE_ASSERT,
                              "(DDL_MoveToIndex( &loadoutsState, &sourceState, sourceIndex ))","%s");
         }
-        bVar1 = DDL_MoveToIndex((DDLState *)local_f8,(DDLState *)local_118,iVar5);
+        bVar1 = DDL_MoveToIndex((DDLState *)local_f8,(DDLState *)local_118,index);
         if (!bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",
@@ -2980,8 +3004,8 @@ void __cdecl CL_PlayerData_CloneLoadouts(int param_1,bool param_2)
                              "(DDL_Copy( &sourceState, &privateLoadoutsBuffer, &targetState, &privateLoadoutsBuffer ))"
                              ,"%s");
         }
-        uVar6 = (ulonglong)(iVar5 + 1U);
-      } while ((int)(iVar5 + 1U) < iVar3);
+        uVar5 = (ulonglong)(index + 1U);
+      } while ((int)(index + 1U) < iVar3);
     }
   }
   return;
@@ -2997,18 +3021,18 @@ void __cdecl CL_PlayerData_CloneLoadouts(int param_1,bool param_2)
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_PlayerData_InitializeNewLoadoutSlots(int param_1)
+void __cdecl CL_PlayerData_InitializeNewLoadoutSlots(int controllerIndex)
 
 {
   char *pcVar1;
   char cVar2;
   bool bVar3;
-  StatsSource SVar4;
-  int iVar5;
-  DDLState *pDVar6;
+  StatsSource statsSource;
+  int iVar4;
+  DDLState *pDVar5;
+  char *pcVar6;
   char *pcVar7;
-  char *pcVar8;
-  longlong lVar9;
+  longlong lVar8;
   undefined1 auStackY_f8 [32];
   undefined1 local_c8 [16];
   undefined1 auStack_b8 [16];
@@ -3030,8 +3054,9 @@ void __cdecl CL_PlayerData_InitializeNewLoadoutSlots(int param_1)
   local_a8[0] = false;
   local_a8._4_4_ = 0;
   local_a8._8_4_ = -1;
-  SVar4 = LiveStorage_GetActiveStatsSource(param_1);
-  bVar3 = CL_PlayerData_GetDDLBuffer(&local_88,param_1,SVar4,STATSGROUP_PRIVATELOADOUTS);
+  statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar3 = CL_PlayerData_GetDDLBuffer
+                    (&local_88,controllerIndex,statsSource,STATSGROUP_PRIVATELOADOUTS);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x669,
@@ -3039,14 +3064,14 @@ void __cdecl CL_PlayerData_InitializeNewLoadoutSlots(int param_1)
                        "(CL_PlayerData_GetDDLBuffer( &privateLoadoutsContext, controllerIndex, LiveStorage_GetActiveStatsSource( controllerIndex ), STATSGROUP_PRIVATELOADOUTS ))"
                        ,"%s");
   }
-  pDVar6 = DDL_GetRootState(&local_58,local_88.def);
-  local_c8[0] = pDVar6->isValid;
-  local_c8._1_3_ = *(undefined3 *)&pDVar6->field_0x1;
-  local_c8._4_4_ = pDVar6->offset;
-  local_c8._8_4_ = pDVar6->arrayIndex;
-  local_c8._12_4_ = *(undefined4 *)&pDVar6->field_0xc;
-  auStack_b8._0_8_ = pDVar6->member;
-  auStack_b8._8_8_ = pDVar6->ddlDef;
+  pDVar5 = DDL_GetRootState(&local_58,local_88.def);
+  local_c8[0] = pDVar5->isValid;
+  local_c8._1_3_ = *(undefined3 *)&pDVar5->field_0x1;
+  local_c8._4_4_ = pDVar5->offset;
+  local_c8._8_4_ = pDVar5->arrayIndex;
+  local_c8._12_4_ = *(undefined4 *)&pDVar5->field_0xc;
+  auStack_b8._0_8_ = pDVar5->member;
+  auStack_b8._8_8_ = pDVar5->ddlDef;
   local_38 = SL_GetRawHash(scr_const.squadMembers);
   local_34 = SL_GetRawHash(scr_const.loadouts);
   local_30 = 9;
@@ -3058,35 +3083,35 @@ void __cdecl CL_PlayerData_InitializeNewLoadoutSlots(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x67d,
                        ASSERT_TYPE_ASSERT,"","unable to find the expansion loadout slots!");
   }
-  pcVar8 = "specialty_null";
-  pcVar7 = DDL_GetEnum((DDLState *)local_a8,&local_88);
-  if (pcVar7 == (char *)0x0) {
+  pcVar7 = "specialty_null";
+  pcVar6 = DDL_GetEnum((DDLState *)local_a8,&local_88);
+  if (pcVar6 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  lVar9 = 0x7fffffff;
+  lVar8 = 0x7fffffff;
   do {
-    pcVar1 = pcVar7 + -0x1441fdd68 + (longlong)pcVar8;
-    cVar2 = *pcVar8;
-    pcVar8 = pcVar8 + 1;
-    if (lVar9 == 0) break;
+    pcVar1 = pcVar6 + -0x1441fdd68 + (longlong)pcVar7;
+    cVar2 = *pcVar7;
+    pcVar7 = pcVar7 + 1;
+    if (lVar8 == 0) break;
     if (*pcVar1 != cVar2) {
       return;
     }
-    lVar9 = lVar9 + -1;
+    lVar8 = lVar8 + -1;
   } while (*pcVar1 != '\0');
   bVar3 = Sys_IsMainThread();
   if (bVar3) {
     Cmd_TokenizeString("exec mp/stats_init_new_loadouts.cfg");
-    iVar5 = Cmd_Argc();
-    if (iVar5 != 0) {
+    iVar4 = Cmd_Argc();
+    if (iVar4 != 0) {
       cmd_args.localClientNum[cmd_args.nesting] = LOCAL_CLIENT_0;
-      cmd_args.controllerIndex[cmd_args.nesting] = param_1;
-      pcVar8 = Cmd_Argv(0);
+      cmd_args.controllerIndex[cmd_args.nesting] = controllerIndex;
+      pcVar7 = Cmd_Argv(0);
       bVar3 = Cmd_ExecuteCommandFunctions
-                        (pcVar8,"exec mp/stats_init_new_loadouts.cfg",&s_cmd_functions);
-      if ((!bVar3) && (iVar5 = Dvar_Command(false), iVar5 == 0)) {
+                        (pcVar7,"exec mp/stats_init_new_loadouts.cfg",&s_cmd_functions);
+      if ((!bVar3) && (iVar4 = Dvar_Command(false), iVar4 == 0)) {
         CL_Main_ForwardCommandToServer(LOCAL_CLIENT_0,"exec mp/stats_init_new_loadouts.cfg");
       }
     }
@@ -3105,18 +3130,18 @@ void __cdecl PrintArgs(void)
 
 {
   int iVar1;
-  int iVar2;
+  int argIndex;
   
   Com_Printf(0x10,"Command was: ");
-  iVar2 = 0;
+  argIndex = 0;
   iVar1 = Cmd_Argc();
   if (0 < iVar1) {
     do {
-      Cmd_Argv(iVar2);
+      Cmd_Argv(argIndex);
       Com_Printf(0x10,"%s ");
-      iVar2 = iVar2 + 1;
+      argIndex = argIndex + 1;
       iVar1 = Cmd_Argc();
-    } while (iVar2 < iVar1);
+    } while (argIndex < iVar1);
   }
   Com_Printf(0x10,"\n");
   return;
@@ -3130,17 +3155,17 @@ void __cdecl PrintArgs(void)
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LiveStorage_SetPlayerDataCmdInternal(StatsGroup param_1)
+void __cdecl LiveStorage_SetPlayerDataCmdInternal(StatsGroup statsGroup)
 
 {
   bool bVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  StatsSource SVar4;
-  uint uVar5;
-  char *pcVar6;
-  int iVar7;
-  uint *puVar8;
+  LocalClientNum_t localClientNum;
+  StatsSource statsSource;
+  uint uVar3;
+  char *pcVar4;
+  int argIndex;
+  uint *puVar5;
   undefined1 auStack_c8 [32];
   undefined1 local_a8 [32];
   DDLContext local_88;
@@ -3155,33 +3180,33 @@ void __cdecl LiveStorage_SetPlayerDataCmdInternal(StatsGroup param_1)
   iVar2 = Cmd_LocalControllerIndex();
   Cmd_Argv(0);
   Com_PrintWarning(0x10,"Calling dev only command \'%s\'.\n");
-  LVar3 = Cmd_LocalClientNum();
-  LiveStorage_EnsureMaySetPersistentData(LVar3,"LiveStorage_SetPlayerDataCmdInternal");
-  SVar4 = LiveStorage_GetActiveStatsSource(iVar2);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_88,iVar2,SVar4,param_1);
+  localClientNum = Cmd_LocalClientNum();
+  LiveStorage_EnsureMaySetPersistentData(localClientNum,"LiveStorage_SetPlayerDataCmdInternal");
+  statsSource = LiveStorage_GetActiveStatsSource(iVar2);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_88,iVar2,statsSource,statsGroup);
   if (bVar1) {
-    iVar7 = 1;
+    argIndex = 1;
     iVar2 = Cmd_Argc();
     if (1 < iVar2) {
-      puVar8 = local_58;
+      puVar5 = local_58;
       do {
-        pcVar6 = Cmd_Argv(iVar7);
-        uVar5 = Com_DDL_ConvertNavStringToHash(pcVar6);
-        *puVar8 = uVar5;
-        puVar8 = puVar8 + 1;
-        iVar7 = iVar7 + 1;
+        pcVar4 = Cmd_Argv(argIndex);
+        uVar3 = Com_DDL_ConvertNavStringToHash(pcVar4);
+        *puVar5 = uVar3;
+        puVar5 = puVar5 + 1;
+        argIndex = argIndex + 1;
         iVar2 = Cmd_Argc();
-      } while (iVar7 < iVar2);
+      } while (argIndex < iVar2);
     }
-    LiveStorage_InitializeDDLStateForStatsGroup(local_88.def,(DDLState *)local_a8,param_1);
+    LiveStorage_InitializeDDLStateForStatsGroup(local_88.def,(DDLState *)local_a8,statsGroup);
     iVar2 = Cmd_Argc();
     bVar1 = DDL_MoveToPathByHash((DDLState *)local_a8,(DDLState *)local_a8,iVar2 + -2,local_58);
     if (bVar1) {
       bVar1 = DDL_StateIsLeaf((DDLState *)local_a8);
       if (bVar1) {
         iVar2 = Cmd_Argc();
-        pcVar6 = Cmd_Argv(iVar2 + -1);
-        bVar1 = Com_DDL_SetDataFromString((DDLState *)local_a8,&local_88,pcVar6);
+        pcVar4 = Cmd_Argv(iVar2 + -1);
+        bVar1 = Com_DDL_SetDataFromString((DDLState *)local_a8,&local_88,pcVar4);
         if (!bVar1) {
           Cmd_Argv(0);
           Com_PrintError(0x10,"Com_DDL_SetDataFromString failed %s\n");
@@ -3267,17 +3292,17 @@ void __cdecl LiveStorage_SetCommonPlayerDataCmd(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-void __cdecl LiveStorage_GetPlayerDataCmdInternal(StatsGroup param_1)
+void __cdecl LiveStorage_GetPlayerDataCmdInternal(StatsGroup statsGroup)
 
 {
   bool bVar1;
   int iVar2;
-  StatsSource SVar3;
-  uint uVar4;
-  DDLDef *pDVar5;
-  char *pcVar6;
-  int iVar7;
-  uint *puVar8;
+  StatsSource statsSource;
+  uint uVar3;
+  DDLDef *def;
+  char *navString;
+  int argIndex;
+  uint *puVar4;
   undefined1 auStack_c8 [32];
   undefined1 local_a8 [32];
   DDLContext local_88;
@@ -3290,24 +3315,24 @@ void __cdecl LiveStorage_GetPlayerDataCmdInternal(StatsGroup param_1)
   local_a8._4_4_ = 0;
   local_a8._8_4_ = -1;
   iVar2 = Cmd_LocalControllerIndex();
-  SVar3 = LiveStorage_GetActiveStatsSource(iVar2);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_88,iVar2,SVar3,param_1);
+  statsSource = LiveStorage_GetActiveStatsSource(iVar2);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_88,iVar2,statsSource,statsGroup);
   if (bVar1) {
-    pDVar5 = Com_PlayerData_GetDefForStatsGroup(param_1);
-    iVar7 = 1;
+    def = Com_PlayerData_GetDefForStatsGroup(statsGroup);
+    argIndex = 1;
     iVar2 = Cmd_Argc();
     if (1 < iVar2) {
-      puVar8 = local_58;
+      puVar4 = local_58;
       do {
-        pcVar6 = Cmd_Argv(iVar7);
-        uVar4 = Com_DDL_ConvertNavStringToHash(pcVar6);
-        *puVar8 = uVar4;
-        puVar8 = puVar8 + 1;
-        iVar7 = iVar7 + 1;
+        navString = Cmd_Argv(argIndex);
+        uVar3 = Com_DDL_ConvertNavStringToHash(navString);
+        *puVar4 = uVar3;
+        puVar4 = puVar4 + 1;
+        argIndex = argIndex + 1;
         iVar2 = Cmd_Argc();
-      } while (iVar7 < iVar2);
+      } while (argIndex < iVar2);
     }
-    LiveStorage_InitializeDDLStateForStatsGroup(pDVar5,(DDLState *)local_a8,param_1);
+    LiveStorage_InitializeDDLStateForStatsGroup(def,(DDLState *)local_a8,statsGroup);
     iVar2 = Cmd_Argc();
     bVar1 = DDL_MoveToPathByHash((DDLState *)local_a8,(DDLState *)local_a8,iVar2 + -1,local_58);
     if (bVar1) {
@@ -3421,8 +3446,8 @@ void __cdecl LiveStorage_DataDumpCmd(void)
 
 {
   bool bVar1;
-  int iVar2;
-  StatsSource SVar3;
+  int controllerIndex;
+  StatsSource SVar2;
   DDLContext local_128;
   DDLContext local_f8;
   DDLContext local_c8;
@@ -3430,29 +3455,31 @@ void __cdecl LiveStorage_DataDumpCmd(void)
   DDLContext local_68;
   DDLContext local_38;
   
-  iVar2 = Cmd_LocalControllerIndex();
-  SVar3 = LiveStorage_GetActiveStatsSource(iVar2);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_128,iVar2,SVar3,STATSGROUP_COMMON);
+  controllerIndex = Cmd_LocalControllerIndex();
+  SVar2 = LiveStorage_GetActiveStatsSource(controllerIndex);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_128,controllerIndex,SVar2,STATSGROUP_COMMON);
   if (bVar1) {
     Com_DDL_WriteAsText(&local_128,"DDL_DumpCommonData.txt","");
-    SVar3 = LiveStorage_GetActiveStatsSource(iVar2);
-    bVar1 = CL_PlayerData_GetDDLBuffer(&local_f8,iVar2,SVar3,STATSGROUP_FIRST);
+    SVar2 = LiveStorage_GetActiveStatsSource(controllerIndex);
+    bVar1 = CL_PlayerData_GetDDLBuffer(&local_f8,controllerIndex,SVar2,STATSGROUP_FIRST);
     if (bVar1) {
       Com_DDL_WriteAsText(&local_f8,"DDL_DumpMPData.txt","");
-      SVar3 = LiveStorage_GetActiveStatsSource(iVar2);
-      bVar1 = CL_PlayerData_GetDDLBuffer(&local_c8,iVar2,SVar3,STATSGROUP_COOP);
+      SVar2 = LiveStorage_GetActiveStatsSource(controllerIndex);
+      bVar1 = CL_PlayerData_GetDDLBuffer(&local_c8,controllerIndex,SVar2,STATSGROUP_COOP);
       if (bVar1) {
         Com_DDL_WriteAsText(&local_c8,"DDL_DumpCPData.txt","");
-        SVar3 = LiveStorage_GetActiveStatsSource(iVar2);
-        bVar1 = CL_PlayerData_GetDDLBuffer(&local_98,iVar2,SVar3,STATSGROUP_RANKEDLOADOUTS);
+        SVar2 = LiveStorage_GetActiveStatsSource(controllerIndex);
+        bVar1 = CL_PlayerData_GetDDLBuffer
+                          (&local_98,controllerIndex,SVar2,STATSGROUP_RANKEDLOADOUTS);
         if (bVar1) {
           Com_DDL_WriteAsText(&local_98,"DDL_DumpRankedLoadouts.txt","");
-          SVar3 = LiveStorage_GetActiveStatsSource(iVar2);
-          bVar1 = CL_PlayerData_GetDDLBuffer(&local_68,iVar2,SVar3,STATSGROUP_PRIVATELOADOUTS);
+          SVar2 = LiveStorage_GetActiveStatsSource(controllerIndex);
+          bVar1 = CL_PlayerData_GetDDLBuffer
+                            (&local_68,controllerIndex,SVar2,STATSGROUP_PRIVATELOADOUTS);
           if (bVar1) {
             Com_DDL_WriteAsText(&local_68,"DDL_DumpPrivateLoadouts.txt","");
-            SVar3 = LiveStorage_GetActiveStatsSource(iVar2);
-            bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,iVar2,SVar3,STATSGROUP_NONGAME);
+            SVar2 = LiveStorage_GetActiveStatsSource(controllerIndex);
+            bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,SVar2,STATSGROUP_NONGAME);
             if (bVar1) {
               Com_DDL_WriteAsText(&local_38,"DDL_DumpNonGameData.txt","");
               return;
@@ -3472,13 +3499,13 @@ void __cdecl LiveStorage_DataDumpCmd(void)
 void __cdecl LiveStorage_UpdateProfileFromStatsCmd(void)
 
 {
-  int iVar1;
-  StatsSource SVar2;
+  int controllerIndex;
+  StatsSource source;
   
-  iVar1 = Cmd_LocalControllerIndex();
-  SVar2 = LiveStorage_GetActiveStatsSource(iVar1);
-  GamerProfile_UpdateProfileFromStats(iVar1,SVar2);
-  GamerProfile_UpdateProfileAndSaveIfNeeded(iVar1);
+  controllerIndex = Cmd_LocalControllerIndex();
+  source = LiveStorage_GetActiveStatsSource(controllerIndex);
+  GamerProfile_UpdateProfileFromStats(controllerIndex,source);
+  GamerProfile_UpdateProfileAndSaveIfNeeded(controllerIndex);
   return;
 }
 
@@ -3493,8 +3520,8 @@ void __cdecl LiveStorage_SetExtinctionTokensCmd(void)
 {
   bool bVar1;
   int iVar2;
-  int iVar3;
-  uint uVar4;
+  int value;
+  uint hash;
   
   iVar2 = Cmd_Argc();
   if (iVar2 != 2) {
@@ -3502,11 +3529,11 @@ void __cdecl LiveStorage_SetExtinctionTokensCmd(void)
     return;
   }
   iVar2 = Cmd_LocalControllerIndex();
-  iVar3 = Cmd_ArgInt(1);
+  value = Cmd_ArgInt(1);
   bVar1 = LiveStorage_DoWeHaveStats(iVar2);
   if (bVar1) {
-    uVar4 = SL_GetRawHash(scr_const.extinction_tokens);
-    CL_PlayerData_SetIntByName(iVar2,uVar4,iVar3,STATSGROUP_COOP);
+    hash = SL_GetRawHash(scr_const.extinction_tokens);
+    CL_PlayerData_SetIntByName(iVar2,hash,value,STATSGROUP_COOP);
   }
   return;
 }
@@ -3551,12 +3578,12 @@ int __cdecl LiveStorage_RankedLoadout_Argc(void)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-char * __cdecl LiveStorage_RankedArgv(int param_1)
+char * __cdecl LiveStorage_RankedArgv(int argIndex)
 
 {
   char *pcVar1;
   
-  if (param_1 < 1) {
+  if (argIndex < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x7a1,
                        ASSERT_TYPE_ASSERT,"( ( argIndex >= 1 ) )","( argIndex ) = %i");
@@ -3568,29 +3595,29 @@ char * __cdecl LiveStorage_RankedArgv(int param_1)
                        "%s\n\tif we are no longer using stats groups, we need to revisit LiveStorage_RankedArgv"
                       );
   }
-  if (param_1 == 1) {
+  if (argIndex == 1) {
     pcVar1 = Com_PlayerData_GetStatsGroupPropertyName(STATSGROUP_FIRST);
     return pcVar1;
   }
-  pcVar1 = Cmd_Argv(param_1 + -1);
+  pcVar1 = Cmd_Argv(argIndex + -1);
   return pcVar1;
 }
 
 
 // 141A39BB0  LiveStorage_RankedLoadoutsArgv  (client/cl_player_data.cpp:1963)
 
-char * __cdecl LiveStorage_RankedLoadoutsArgv(int param_1)
+char * __cdecl LiveStorage_RankedLoadoutsArgv(int argIndex)
 
 {
   char *pcVar1;
   
-  if (param_1 < 1) {
+  if (argIndex < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x7ac,
                        ASSERT_TYPE_ASSERT,"( ( argIndex >= 1 ) )","( argIndex ) = %i");
   }
-  if (param_1 != 1) {
-    pcVar1 = Cmd_Argv(param_1 + -1);
+  if (argIndex != 1) {
+    pcVar1 = Cmd_Argv(argIndex + -1);
     return pcVar1;
   }
   return "squadMembers";
@@ -3599,18 +3626,18 @@ char * __cdecl LiveStorage_RankedLoadoutsArgv(int param_1)
 
 // 141A39A30  LiveStorage_PrivateLoadouts_Argv  (client/cl_player_data.cpp:1980)
 
-char * __cdecl LiveStorage_PrivateLoadouts_Argv(int param_1)
+char * __cdecl LiveStorage_PrivateLoadouts_Argv(int argIndex)
 
 {
   char *pcVar1;
   
-  if (param_1 < 1) {
+  if (argIndex < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x7bd,
                        ASSERT_TYPE_ASSERT,"( ( argIndex >= 1 ) )","( argIndex ) = %i");
   }
-  if (param_1 != 1) {
-    pcVar1 = Cmd_Argv(param_1 + -1);
+  if (argIndex != 1) {
+    pcVar1 = Cmd_Argv(argIndex + -1);
     return pcVar1;
   }
   return "squadMembers";
@@ -3623,12 +3650,12 @@ char * __cdecl LiveStorage_PrivateLoadouts_Argv(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-char * __cdecl LiveStorage_Coop_Argv(int param_1)
+char * __cdecl LiveStorage_Coop_Argv(int argIndex)
 
 {
   char *pcVar1;
   
-  if (param_1 < 1) {
+  if (argIndex < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x7ce,
                        ASSERT_TYPE_ASSERT,"( ( argIndex >= 1 ) )","( argIndex ) = %i");
@@ -3640,11 +3667,11 @@ char * __cdecl LiveStorage_Coop_Argv(int param_1)
                        "%s\n\tif we are no longer using stats groups, we need to revisit LiveStorage_PrivateArgv"
                       );
   }
-  if (param_1 == 1) {
+  if (argIndex == 1) {
     pcVar1 = Com_PlayerData_GetStatsGroupPropertyName(STATSGROUP_COOP);
     return pcVar1;
   }
-  pcVar1 = Cmd_Argv(param_1 + -1);
+  pcVar1 = Cmd_Argv(argIndex + -1);
   return pcVar1;
 }
 
@@ -3656,15 +3683,15 @@ char * __cdecl LiveStorage_Coop_Argv(int param_1)
 
 void __cdecl
 LiveStorage_PlayerDataSetCmd_Internal
-          (_func___cdecl_int *param_1,_func___cdecl_char_ptr_int *param_2,StatsGroup param_3,
-          bool param_4)
+          (_func___cdecl_int *argc,_func___cdecl_char_ptr_int *argv,StatsGroup statsGroup,
+          bool localize)
 
 {
   bool bVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  StatsSource SVar4;
-  char *pcVar5;
+  LocalClientNum_t localClientNum;
+  StatsSource statsSource;
+  char *reference;
   undefined1 local_58 [32];
   DDLContext local_38;
   
@@ -3673,21 +3700,21 @@ LiveStorage_PlayerDataSetCmd_Internal
   local_58._4_4_ = 0;
   local_58._8_4_ = -1;
   iVar2 = Cmd_LocalControllerIndex();
-  LVar3 = Cmd_LocalClientNum();
-  LiveStorage_EnsureMaySetPersistentData(LVar3,"LiveStorage_LoadoutSetCmd");
-  SVar4 = LiveStorage_GetActiveStatsSource(iVar2);
-  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,iVar2,SVar4,param_3);
+  localClientNum = Cmd_LocalClientNum();
+  LiveStorage_EnsureMaySetPersistentData(localClientNum,"LiveStorage_LoadoutSetCmd");
+  statsSource = LiveStorage_GetActiveStatsSource(iVar2);
+  bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,iVar2,statsSource,statsGroup);
   if (bVar1) {
-    bVar1 = Com_DDL_NavigateFromCmd(local_38.def,param_1,param_2,(DDLState *)local_58,1);
+    bVar1 = Com_DDL_NavigateFromCmd(local_38.def,argc,argv,(DDLState *)local_58,1);
     if (bVar1) {
       bVar1 = DDL_StateIsLeaf((DDLState *)local_58);
       if (bVar1) {
-        iVar2 = (*param_1)();
-        pcVar5 = (*param_2)(iVar2 + -1);
-        if (param_4) {
-          pcVar5 = UI_SafeTranslateString(pcVar5);
+        iVar2 = (*argc)();
+        reference = (*argv)(iVar2 + -1);
+        if (localize) {
+          reference = UI_SafeTranslateString(reference);
         }
-        bVar1 = Com_DDL_SetDataFromString((DDLState *)local_58,&local_38,pcVar5);
+        bVar1 = Com_DDL_SetDataFromString((DDLState *)local_58,&local_38,reference);
         if (!bVar1) {
           Com_PrintError(0x10,"setPlayerData:\n");
           PrintArgs();
@@ -3792,34 +3819,34 @@ void __cdecl LiveStorage_CoopSetCmd(void)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl CL_PlayerData_GetPlayerCardPatchHandle(int param_1)
+int __cdecl CL_PlayerData_GetPlayerCardPatchHandle(int controllerIndex)
 
 {
   GameModeType GVar1;
   bool bVar2;
   uint uVar3;
-  StatsSource SVar4;
-  int iVar5;
-  StatsGroup SVar6;
+  StatsSource statsSource;
+  int iVar4;
+  StatsGroup statsGroup;
   uint local_res10;
   uint local_res14;
   DDLContext local_38;
   
   GVar1 = Com_GameMode_GetActiveGameMode();
-  SVar6 = STATSGROUP_RANKEDLOADOUTS;
+  statsGroup = STATSGROUP_RANKEDLOADOUTS;
   if (GVar1 == CP) {
-    SVar6 = STATSGROUP_COOP;
+    statsGroup = STATSGROUP_COOP;
   }
   uVar3 = SL_GetRawHash(scr_const.squadMembers);
   bVar2 = LiveStorage_PersistentDataEnabled();
   if (bVar2) {
     local_res10 = uVar3;
     local_res14 = SL_GetRawHash(scr_const.patch);
-    SVar4 = LiveStorage_GetActiveStatsSource(param_1);
-    bVar2 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar4,SVar6);
+    statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+    bVar2 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,statsGroup);
     if (bVar2) {
-      iVar5 = Com_PlayerData_GetInternalInt(&local_res10,2,&local_38,SVar6);
-      return iVar5;
+      iVar4 = Com_PlayerData_GetInternalInt(&local_res10,2,&local_38,statsGroup);
+      return iVar4;
     }
   }
   return 0;
@@ -3831,13 +3858,14 @@ int __cdecl CL_PlayerData_GetPlayerCardPatchHandle(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl CL_PlayerData_GetPlayerCardPatchHandleForStatsGroup(int param_1,StatsGroup param_2)
+int __cdecl
+CL_PlayerData_GetPlayerCardPatchHandleForStatsGroup(int controllerIndex,StatsGroup statsGroup)
 
 {
   bool bVar1;
   uint uVar2;
-  StatsSource SVar3;
-  int iVar4;
+  StatsSource statsSource;
+  int iVar3;
   uint local_res18;
   uint local_res1c;
   DDLContext local_38;
@@ -3847,11 +3875,11 @@ int __cdecl CL_PlayerData_GetPlayerCardPatchHandleForStatsGroup(int param_1,Stat
   if (bVar1) {
     local_res18 = uVar2;
     local_res1c = SL_GetRawHash(scr_const.patch);
-    SVar3 = LiveStorage_GetActiveStatsSource(param_1);
-    bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar3,param_2);
+    statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+    bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,statsGroup);
     if (bVar1) {
-      iVar4 = Com_PlayerData_GetInternalInt(&local_res18,2,&local_38,param_2);
-      return iVar4;
+      iVar3 = Com_PlayerData_GetInternalInt(&local_res18,2,&local_38,statsGroup);
+      return iVar3;
     }
   }
   return 0;
@@ -3863,34 +3891,34 @@ int __cdecl CL_PlayerData_GetPlayerCardPatchHandleForStatsGroup(int param_1,Stat
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl CL_PlayerData_GetPlayerCardPatchbackingHandle(int param_1)
+int __cdecl CL_PlayerData_GetPlayerCardPatchbackingHandle(int controllerIndex)
 
 {
   GameModeType GVar1;
   bool bVar2;
   uint uVar3;
-  StatsSource SVar4;
-  int iVar5;
-  StatsGroup SVar6;
+  StatsSource statsSource;
+  int iVar4;
+  StatsGroup statsGroup;
   uint local_res10;
   uint local_res14;
   DDLContext local_38;
   
   GVar1 = Com_GameMode_GetActiveGameMode();
-  SVar6 = STATSGROUP_RANKEDLOADOUTS;
+  statsGroup = STATSGROUP_RANKEDLOADOUTS;
   if (GVar1 == CP) {
-    SVar6 = STATSGROUP_COOP;
+    statsGroup = STATSGROUP_COOP;
   }
   uVar3 = SL_GetRawHash(scr_const.squadMembers);
   bVar2 = LiveStorage_PersistentDataEnabled();
   if (bVar2) {
     local_res10 = uVar3;
     local_res14 = SL_GetRawHash(scr_const.patchbacking);
-    SVar4 = LiveStorage_GetActiveStatsSource(param_1);
-    bVar2 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar4,SVar6);
+    statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+    bVar2 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,statsGroup);
     if (bVar2) {
-      iVar5 = Com_PlayerData_GetInternalInt(&local_res10,2,&local_38,SVar6);
-      return iVar5;
+      iVar4 = Com_PlayerData_GetInternalInt(&local_res10,2,&local_38,statsGroup);
+      return iVar4;
     }
   }
   return 0;
@@ -3902,34 +3930,34 @@ int __cdecl CL_PlayerData_GetPlayerCardPatchbackingHandle(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl CL_PlayerData_GetPlayerCardBackgroundHandle(int param_1)
+int __cdecl CL_PlayerData_GetPlayerCardBackgroundHandle(int controllerIndex)
 
 {
   GameModeType GVar1;
   bool bVar2;
   uint uVar3;
-  StatsSource SVar4;
-  int iVar5;
-  StatsGroup SVar6;
+  StatsSource statsSource;
+  int iVar4;
+  StatsGroup statsGroup;
   uint local_res10;
   uint local_res14;
   DDLContext local_38;
   
   GVar1 = Com_GameMode_GetActiveGameMode();
-  SVar6 = STATSGROUP_RANKEDLOADOUTS;
+  statsGroup = STATSGROUP_RANKEDLOADOUTS;
   if (GVar1 == CP) {
-    SVar6 = STATSGROUP_COOP;
+    statsGroup = STATSGROUP_COOP;
   }
   uVar3 = SL_GetRawHash(scr_const.squadMembers);
   bVar2 = LiveStorage_PersistentDataEnabled();
   if (bVar2) {
     local_res10 = uVar3;
     local_res14 = SL_GetRawHash(scr_const.background);
-    SVar4 = LiveStorage_GetActiveStatsSource(param_1);
-    bVar2 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar4,SVar6);
+    statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+    bVar2 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,statsGroup);
     if (bVar2) {
-      iVar5 = Com_PlayerData_GetInternalInt(&local_res10,2,&local_38,SVar6);
-      return iVar5;
+      iVar4 = Com_PlayerData_GetInternalInt(&local_res10,2,&local_38,statsGroup);
+      return iVar4;
     }
   }
   return 0;
@@ -3941,13 +3969,14 @@ int __cdecl CL_PlayerData_GetPlayerCardBackgroundHandle(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-int __cdecl CL_PlayerData_GetPlayerCardBackgroundHandleForStatsGroup(int param_1,StatsGroup param_2)
+int __cdecl
+CL_PlayerData_GetPlayerCardBackgroundHandleForStatsGroup(int controllerIndex,StatsGroup statsGroup)
 
 {
   bool bVar1;
   uint uVar2;
-  StatsSource SVar3;
-  int iVar4;
+  StatsSource statsSource;
+  int iVar3;
   uint local_res18;
   uint local_res1c;
   DDLContext local_38;
@@ -3957,11 +3986,11 @@ int __cdecl CL_PlayerData_GetPlayerCardBackgroundHandleForStatsGroup(int param_1
   if (bVar1) {
     local_res18 = uVar2;
     local_res1c = SL_GetRawHash(scr_const.background);
-    SVar3 = LiveStorage_GetActiveStatsSource(param_1);
-    bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar3,param_2);
+    statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+    bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,statsGroup);
     if (bVar1) {
-      iVar4 = Com_PlayerData_GetInternalInt(&local_res18,2,&local_38,param_2);
-      return iVar4;
+      iVar3 = Com_PlayerData_GetInternalInt(&local_res18,2,&local_38,statsGroup);
+      return iVar3;
     }
   }
   return 0;
@@ -3973,28 +4002,28 @@ int __cdecl CL_PlayerData_GetPlayerCardBackgroundHandleForStatsGroup(int param_1
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-char * __cdecl CL_PlayerData_GetCPFieldUpgradeRef(int param_1)
+char * __cdecl CL_PlayerData_GetCPFieldUpgradeRef(int controllerIndex)
 
 {
   bool bVar1;
-  StatsGroup SVar2;
-  StatsSource SVar3;
-  char *pcVar4;
+  StatsGroup statsGroup;
+  StatsSource statsSource;
+  char *pcVar2;
   uint local_res10;
   uint local_res14;
   DDLContext local_38;
   
   bVar1 = LiveStorage_PersistentDataEnabled();
   if (bVar1) {
-    SVar2 = Com_PlayerData_GetLoadoutStatsGroupForGameMode();
-    if (SVar2 - STATSGROUP_RANKEDLOADOUTS < 2) {
+    statsGroup = Com_PlayerData_GetLoadoutStatsGroupForGameMode();
+    if (statsGroup - STATSGROUP_RANKEDLOADOUTS < 2) {
       local_res10 = SL_GetRawHash(scr_const.squadMembers);
       local_res14 = SL_GetRawHash(scr_const.cpFieldUpgrade);
-      SVar3 = LiveStorage_GetActiveStatsSource(param_1);
-      bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar3,SVar2);
+      statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+      bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,statsGroup);
       if (bVar1) {
-        pcVar4 = Com_PlayerData_GetInternalString(&local_res10,2,&local_38,SVar2);
-        return pcVar4;
+        pcVar2 = Com_PlayerData_GetInternalString(&local_res10,2,&local_38,statsGroup);
+        return pcVar2;
       }
     }
   }
@@ -4007,14 +4036,14 @@ char * __cdecl CL_PlayerData_GetCPFieldUpgradeRef(int param_1)
 
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-uint __cdecl CL_PlayerData_GetCPFieldUpgradeRowNum(int param_1)
+uint __cdecl CL_PlayerData_GetCPFieldUpgradeRowNum(int controllerIndex)
 
 {
   bool bVar1;
-  StatsGroup SVar2;
-  StatsSource SVar3;
-  uint uVar4;
-  char *pcVar5;
+  StatsGroup statsGroup;
+  StatsSource statsSource;
+  uint uVar2;
+  char *value;
   uint local_res10;
   uint local_res14;
   StringTable *local_res18 [2];
@@ -4022,18 +4051,18 @@ uint __cdecl CL_PlayerData_GetCPFieldUpgradeRowNum(int param_1)
   
   bVar1 = LiveStorage_PersistentDataEnabled();
   if (bVar1) {
-    SVar2 = Com_PlayerData_GetLoadoutStatsGroupForGameMode();
-    if (SVar2 - STATSGROUP_RANKEDLOADOUTS < 2) {
+    statsGroup = Com_PlayerData_GetLoadoutStatsGroupForGameMode();
+    if (statsGroup - STATSGROUP_RANKEDLOADOUTS < 2) {
       local_res10 = SL_GetRawHash(scr_const.squadMembers);
       local_res14 = SL_GetRawHash(scr_const.cpFieldUpgrade);
-      SVar3 = LiveStorage_GetActiveStatsSource(param_1);
-      bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,param_1,SVar3,SVar2);
+      statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+      bVar1 = CL_PlayerData_GetDDLBuffer(&local_38,controllerIndex,statsSource,statsGroup);
       if (bVar1) {
-        pcVar5 = Com_PlayerData_GetInternalString(&local_res10,2,&local_38,SVar2);
-        if (*pcVar5 != '\0') {
+        value = Com_PlayerData_GetInternalString(&local_res10,2,&local_38,statsGroup);
+        if (*value != '\0') {
           StringTable_GetAsset("cp/cp_fieldupgrades.csv",local_res18);
-          uVar4 = StringTable_LookupRowNumForValue(local_res18[0],1,pcVar5);
-          return uVar4;
+          uVar2 = StringTable_LookupRowNumForValue(local_res18[0],1,value);
+          return uVar2;
         }
       }
     }
@@ -4049,13 +4078,13 @@ uint __cdecl CL_PlayerData_GetCPFieldUpgradeRowNum(int param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-uint __cdecl CL_PlayerData_GetZombieConsumable(int param_1,int param_2)
+uint __cdecl CL_PlayerData_GetZombieConsumable(int controllerIndex,int index)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  uint uVar3;
-  char *pcVar4;
+  StatsSource statsSource;
+  uint uVar2;
+  char *value;
   undefined1 auStackY_98 [32];
   StringTable *local_58;
   DDLContext local_50;
@@ -4065,7 +4094,7 @@ uint __cdecl CL_PlayerData_GetZombieConsumable(int param_1,int param_2)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_98;
-  if (4 < (uint)param_2) {
+  if (4 < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x891,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( 5 )",
@@ -4075,22 +4104,22 @@ uint __cdecl CL_PlayerData_GetZombieConsumable(int param_1,int param_2)
   if (bVar1) {
     local_20 = SL_GetRawHash(scr_const.zombiePlayerLoadout);
     local_1c = SL_GetRawHash(scr_const.zombie_consumables);
-    local_18 = param_2;
-    SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-    bVar1 = CL_PlayerData_GetDDLBuffer(&local_50,param_1,SVar2,STATSGROUP_COOP);
+    local_18 = index;
+    statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+    bVar1 = CL_PlayerData_GetDDLBuffer(&local_50,controllerIndex,statsSource,STATSGROUP_COOP);
     if (bVar1) {
-      pcVar4 = Com_PlayerData_GetInternalString(&local_20,3,&local_50,STATSGROUP_COOP);
+      value = Com_PlayerData_GetInternalString(&local_20,3,&local_50,STATSGROUP_COOP);
     }
     else {
-      pcVar4 = "";
+      value = "";
     }
     StringTable_GetAsset("cp/loot/iw7_zombiefatefortune_loot_master.csv",&local_58);
-    uVar3 = StringTable_LookupRowNumForValue(local_58,1,pcVar4);
+    uVar2 = StringTable_LookupRowNumForValue(local_58,1,value);
   }
   else {
-    uVar3 = 0;
+    uVar2 = 0;
   }
-  return uVar3;
+  return uVar2;
 }
 
 
@@ -4101,13 +4130,14 @@ uint __cdecl CL_PlayerData_GetZombieConsumable(int param_1,int param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "StatsGroup": Some values do not have unique names */
 
-bool __cdecl CL_PlayerData_GetZombieConsumableImageName(int param_1,int param_2,char **param_3)
+bool __cdecl
+CL_PlayerData_GetZombieConsumableImageName(int controllerIndex,int index,char **outImageName)
 
 {
   bool bVar1;
-  StatsSource SVar2;
-  int iVar3;
-  char *pcVar4;
+  StatsSource statsSource;
+  int row;
+  char *pcVar2;
   undefined1 auStackY_a8 [32];
   StringTable *local_68;
   DDLContext local_60;
@@ -4117,7 +4147,7 @@ bool __cdecl CL_PlayerData_GetZombieConsumableImageName(int param_1,int param_2,
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (4 < (uint)param_2) {
+  if (4 < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x8a3,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( 5 )",
@@ -4127,27 +4157,27 @@ bool __cdecl CL_PlayerData_GetZombieConsumableImageName(int param_1,int param_2,
   if ((bVar1) && (bVar1 = LiveStorage_PersistentDataEnabled(), bVar1)) {
     local_30 = SL_GetRawHash(scr_const.zombiePlayerLoadout);
     local_2c = SL_GetRawHash(scr_const.zombie_consumables);
-    local_28 = param_2;
-    SVar2 = LiveStorage_GetActiveStatsSource(param_1);
-    bVar1 = CL_PlayerData_GetDDLBuffer(&local_60,param_1,SVar2,STATSGROUP_COOP);
+    local_28 = index;
+    statsSource = LiveStorage_GetActiveStatsSource(controllerIndex);
+    bVar1 = CL_PlayerData_GetDDLBuffer(&local_60,controllerIndex,statsSource,STATSGROUP_COOP);
     if (bVar1) {
-      pcVar4 = Com_PlayerData_GetInternalString(&local_30,3,&local_60,STATSGROUP_COOP);
+      pcVar2 = Com_PlayerData_GetInternalString(&local_30,3,&local_60,STATSGROUP_COOP);
     }
     else {
-      pcVar4 = "";
+      pcVar2 = "";
     }
     StringTable_GetAsset("cp/loot/iw7_zombiefatefortune_loot_master.csv",&local_68);
-    iVar3 = StringTable_LookupRowNumForValue(local_68,1,pcVar4);
-    pcVar4 = StringTable_GetColumnValueForRow(local_68,iVar3,10);
-    if (pcVar4 != (char *)0x0) {
-      *param_3 = pcVar4;
-      return *pcVar4 != '\0';
+    row = StringTable_LookupRowNumForValue(local_68,1,pcVar2);
+    pcVar2 = StringTable_GetColumnValueForRow(local_68,row,10);
+    if (pcVar2 != (char *)0x0) {
+      *outImageName = pcVar2;
+      return *pcVar2 != '\0';
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_player_data.cpp",0x8af,
                        ASSERT_TYPE_ASSERT,"(imageName)","%s");
   }
-  *param_3 = (char *)0x0;
+  *outImageName = (char *)0x0;
   return false;
 }
 

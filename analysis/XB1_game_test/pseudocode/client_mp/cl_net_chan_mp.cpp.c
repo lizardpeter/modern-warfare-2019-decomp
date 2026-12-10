@@ -18,12 +18,12 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-int __cdecl CL_Netchan_Transmit(netchan_t *param_1,uchar *param_2,int param_3)
+int __cdecl CL_Netchan_Transmit(netchan_t *chan,uchar *data,int length)
 
 {
   int iVar1;
   
-  iVar1 = Netchan_Transmit(param_1,param_3,param_2,(NetPingInfo *)0x0);
+  iVar1 = Netchan_Transmit(chan,length,data,(NetPingInfo *)0x0);
   return iVar1;
 }
 
@@ -34,23 +34,23 @@ int __cdecl CL_Netchan_Transmit(netchan_t *param_1,uchar *param_2,int param_3)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_Netchan_AddOOBProfilePacket(LocalClientNum_t param_1,int param_2)
+void __cdecl CL_Netchan_AddOOBProfilePacket(LocalClientNum_t localClientNum,int iLength)
 
 {
   ClConnection **ppCVar1;
   bool bVar2;
   
-  bVar2 = CL_IsLocalClientDisconnectedFromGameServer(param_1);
+  bVar2 = CL_IsLocalClientDisconnectedFromGameServer(localClientNum);
   if (!bVar2) {
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x6a,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    ppCVar1 = ClConnection::ms_connections + (int)param_1;
-    if (ClConnection::ms_connections[(int)param_1] == (ClConnection *)0x0) {
+    ppCVar1 = ClConnection::ms_connections + (int)localClientNum;
+    if (ClConnection::ms_connections[(int)localClientNum] == (ClConnection *)0x0) {
       if (ClConnection::ms_activeConnectionType != NONE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x6b,
@@ -62,7 +62,7 @@ void __cdecl CL_Netchan_AddOOBProfilePacket(LocalClientNum_t param_1,int param_2
         return;
       }
     }
-    if ((uint)cl_maxLocalClients <= param_1) {
+    if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",0x61,
                          ASSERT_TYPE_ASSERT,
@@ -79,7 +79,7 @@ void __cdecl CL_Netchan_AddOOBProfilePacket(LocalClientNum_t param_1,int param_2
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_connection.h",99,
                          ASSERT_TYPE_ASSERT,"(ms_connections[localClientNum])","%s");
     }
-    (**(code **)((*ppCVar1)->_padding_ + 0x28))(*ppCVar1,param_2);
+    (**(code **)((*ppCVar1)->_padding_ + 0x28))(*ppCVar1,iLength);
   }
   return;
 }
@@ -88,7 +88,7 @@ void __cdecl CL_Netchan_AddOOBProfilePacket(LocalClientNum_t param_1,int param_2
 // 141AA5E20  CL_Netchan_ProfDraw  (client_mp/cl_net_chan_mp.cpp:156)
 // global DVARINT_cl_profileTextHeight 14cdca0c8 HighGlobal dvar_t * (8)
 
-int __cdecl CL_Netchan_ProfDraw(int param_1,char *param_2)
+int __cdecl CL_Netchan_ProfDraw(int y,char *pszString)
 
 {
   dvar_t *pdVar1;
@@ -100,7 +100,7 @@ int __cdecl CL_Netchan_ProfDraw(int param_1,char *param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_cl_profileTextHeight);
-  CL_DrawString(0x20,param_1,param_2,0,(pdVar1->current).integer);
+  CL_DrawString(0x20,y,pszString,0,(pdVar1->current).integer);
   pdVar1 = DVARINT_cl_profileTextHeight;
   if (DVARINT_cl_profileTextHeight == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -122,20 +122,20 @@ int __cdecl CL_Netchan_ProfDraw(int param_1,char *param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl CL_Netchan_PrintProfileStats(LocalClientNum_t param_1,int param_2)
+void __cdecl CL_Netchan_PrintProfileStats(LocalClientNum_t localClientNum,int bPrintToConsole)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   int iVar3;
   ClConnectionDataMP *pCVar4;
-  int iVar5;
+  int y;
   undefined1 auStackY_478 [32];
   char local_438 [1024];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_478;
-  bVar2 = CL_IsLocalClientDisconnectedFromGameServer(param_1);
+  bVar2 = CL_IsLocalClientDisconnectedFromGameServer(localClientNum);
   pdVar1 = DVARINT_cl_profileTextY;
   if (bVar2) {
     return;
@@ -146,93 +146,93 @@ void __cdecl CL_Netchan_PrintProfileStats(LocalClientNum_t param_1,int param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_cl_profileTextY);
-  iVar5 = (pdVar1->current).integer;
+  y = (pdVar1->current).integer;
   if ((net_profile->current).integer == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_net_chan_mp.cpp",0xb8,
                        ASSERT_TYPE_ASSERT,"(net_profile->current.integer)","%s");
   }
-  if (param_1 < LOCAL_CLIENT_COUNT) {
-    if (clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) {
-      if (LOCAL_CLIENT_1 < param_1) {
+  if (localClientNum < LOCAL_CLIENT_COUNT) {
+    if (clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",
                            0xae,ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      if (clientUIActives[(int)param_1].connectionState != CA_DISCONNECTED) {
-        pCVar4 = ClConnectionMP::GetClientConnectionData(param_1);
+      if (clientUIActives[(int)localClientNum].connectionState != CA_DISCONNECTED) {
+        pCVar4 = ClConnectionMP::GetClientConnectionData(localClientNum);
         NetProf_UpdateStatistics(&(pCVar4->netchan).prof.send);
         NetProf_UpdateStatistics(&(pCVar4->netchan).prof.recieve);
         NetProf_UpdateStatistics(&(pCVar4->OOBProf).send);
         NetProf_UpdateStatistics(&(pCVar4->OOBProf).recieve);
-        if (param_2 != 0) {
+        if (bPrintToConsole != 0) {
           Com_Printf(0xe,"\n\n");
         }
         Com_sprintf(local_438,0x400,"====================");
-        if (param_2 == 0) {
-          iVar3 = CL_Netchan_ProfDraw(iVar5,local_438);
-          iVar5 = iVar5 + iVar3;
+        if (bPrintToConsole == 0) {
+          iVar3 = CL_Netchan_ProfDraw(y,local_438);
+          y = y + iVar3;
         }
         else {
           Com_Printf(0xe,"%s\n");
         }
         Com_sprintf(local_438,0x400,"Client Network Profile:");
-        if (param_2 == 0) {
-          iVar3 = CL_Netchan_ProfDraw(iVar5,local_438);
-          iVar5 = iVar5 + iVar3;
+        if (bPrintToConsole == 0) {
+          iVar3 = CL_Netchan_ProfDraw(y,local_438);
+          y = y + iVar3;
         }
         else {
           Com_Printf(0xe,"%s\n\n");
         }
         Com_sprintf(local_438,0x400,"      Source    bps   max   min frag%%");
-        if (param_2 == 0) {
-          iVar3 = CL_Netchan_ProfDraw(iVar5,local_438);
-          iVar5 = iVar5 + iVar3;
+        if (bPrintToConsole == 0) {
+          iVar3 = CL_Netchan_ProfDraw(y,local_438);
+          y = y + iVar3;
         }
         else {
           Com_Printf(0xe,"%s\n");
         }
-        ClConnectionMP::GetClientConnectionData(param_1);
+        ClConnectionMP::GetClientConnectionData(localClientNum);
         Com_sprintf(local_438,0x400,"    OOB Sent: %5i %5i %5i    -");
-        if (param_2 == 0) {
-          iVar3 = CL_Netchan_ProfDraw(iVar5,local_438);
-          iVar5 = iVar5 + iVar3;
+        if (bPrintToConsole == 0) {
+          iVar3 = CL_Netchan_ProfDraw(y,local_438);
+          y = y + iVar3;
         }
         else {
           Com_Printf(0xe,"%s\n");
         }
         Com_sprintf(local_438,0x400,"OOB Recieved: %5i %5i %5i    -");
-        if (param_2 == 0) {
-          iVar3 = CL_Netchan_ProfDraw(iVar5,local_438);
-          iVar5 = iVar5 + iVar3;
+        if (bPrintToConsole == 0) {
+          iVar3 = CL_Netchan_ProfDraw(y,local_438);
+          y = y + iVar3;
         }
         else {
           Com_Printf(0xe,"%s\n");
         }
         Com_sprintf(local_438,0x400,"        Sent: %5i %5i %5i  %3i%%");
-        if (param_2 == 0) {
-          iVar3 = CL_Netchan_ProfDraw(iVar5,local_438);
-          iVar5 = iVar5 + iVar3;
+        if (bPrintToConsole == 0) {
+          iVar3 = CL_Netchan_ProfDraw(y,local_438);
+          y = y + iVar3;
         }
         else {
           Com_Printf(0xe,"%s\n");
         }
         Com_sprintf(local_438,0x400,"    Recieved: %5i %5i %5i  %3i%%");
-        if (param_2 == 0) {
-          iVar3 = CL_Netchan_ProfDraw(iVar5,local_438);
-          iVar5 = iVar5 + iVar3;
+        if (bPrintToConsole == 0) {
+          iVar3 = CL_Netchan_ProfDraw(y,local_438);
+          y = y + iVar3;
         }
         else {
           Com_Printf(0xe,"%s\n");
         }
         Com_sprintf(local_438,0x400,"       Total: %5i");
-        if (param_2 != 0) {
+        if (bPrintToConsole != 0) {
           Com_Printf(0xe,"%s\n");
           return;
         }
-        CL_Netchan_ProfDraw(iVar5,local_438);
+        CL_Netchan_ProfDraw(y,local_438);
         return;
       }
     }
@@ -252,27 +252,27 @@ void __cdecl CL_Netchan_PrintProfileStats(LocalClientNum_t param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_IsLocalClientDisconnectedFromGameServer(LocalClientNum_t param_1)
+bool __cdecl CL_IsLocalClientDisconnectedFromGameServer(LocalClientNum_t localClientNum)
 
 {
   connstate_t cVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xb6,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    cVar1 = clientUIActives[(int)param_1].connectionState;
+    cVar1 = clientUIActives[(int)localClientNum].connectionState;
   }
   else {
     cVar1 = CA_DISCONNECTED;

@@ -56,7 +56,7 @@ void __thiscall GTargetAssist::ProcessAllEntities(GTargetAssist *this)
   
   BgTargetAssist::ClearTargets((BgTargetAssist *)this);
   uVar1 = 0;
-  if (0 < level.num_entities) {
+  if (0 < ::level.num_entities) {
     lVar2 = 0;
     lVar3 = 0;
     do {
@@ -84,7 +84,7 @@ void __thiscall GTargetAssist::ProcessAllEntities(GTargetAssist *this)
       uVar1 = uVar1 + 1;
       lVar3 = lVar3 + 1;
       lVar2 = lVar2 + 0x5b0;
-    } while ((int)uVar1 < level.num_entities);
+    } while ((int)uVar1 < ::level.num_entities);
   }
   return;
 }
@@ -132,8 +132,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 int __thiscall
 GTargetAssist::FindNextTarget
-          (GTargetAssist *this,LocalClientNum_t param_1,short param_2,int param_3,int param_4,
-          short *param_5)
+          (GTargetAssist *this,LocalClientNum_t localClientNum,short attackerEntNum,int currentPos,
+          int gameTime,short *outTargetEntNum)
 
 {
   bool bVar1;
@@ -148,13 +148,13 @@ GTargetAssist::FindNextTarget
   int local_res18 [2];
   uint local_res20 [2];
   
-  if (0x7ff < (ushort)param_2) {
+  if (0x7ff < (ushort)attackerEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_targetassist.cpp",0x30,
                        ASSERT_TYPE_ASSERT,"(unsigned)( attackerEntNum ) < (unsigned)( ( 2048 ) )",
                        "attackerEntNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (0x7ff < (uint)(int)param_2) {
+  if (0x7ff < (uint)(int)attackerEntNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -165,25 +165,25 @@ GTargetAssist::FindNextTarget
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[param_2].r.isInUse != g_entityIsInUse[param_2]) {
+  if (g_entities[attackerEntNum].r.isInUse != g_entityIsInUse[attackerEntNum]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[param_2] == '\0') {
+  if (g_entityIsInUse[attackerEntNum] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_targetassist.cpp",0x31,
                        ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( attackerEntNum ))","%s");
   }
-  if (param_5 == (short *)0x0) {
+  if (outTargetEntNum == (short *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_targetassist.cpp",0x32,
                        ASSERT_TYPE_ASSERT,"( outTargetEntNum )","%s");
   }
   iVar4 = BgTargetAssist::GetTargetCount((BgTargetAssist *)this);
-  iVar9 = param_3 + 1;
+  iVar9 = currentPos + 1;
   if (iVar9 < iVar4) {
     lVar5 = (**(code **)(*(longlong *)this + 0x30))(this);
     if (lVar5 == 0) {
@@ -198,8 +198,8 @@ GTargetAssist::FindNextTarget
                          ASSERT_TYPE_ASSERT,"(handler)","%s");
     }
     local_res18[0] = 0;
-    local_res20[0] = (int)param_2;
-    (**(code **)((longlong)*pGVar6 + 0x70))(pGVar6,local_res18,(int)param_2,local_res20);
+    local_res20[0] = (int)attackerEntNum;
+    (**(code **)((longlong)*pGVar6 + 0x70))(pGVar6,local_res18,(int)attackerEntNum,local_res20);
     bVar1 = Com_GameMode_SupportsFeature(WEAPON_TARGET_ASSIST_TARGETS_NEUTRALS);
     lVar8 = (longlong)iVar9;
     if (lVar8 < iVar4) {
@@ -228,11 +228,11 @@ LAB_140a60599:
                                ,"%s");
           }
           if (g_entityIsInUse[(short)uVar3] != '\0') {
-            *param_5 = *puVar7;
+            *outTargetEntNum = *puVar7;
             return iVar9;
           }
         }
-        else if ((*puVar7 != param_2) &&
+        else if ((*puVar7 != attackerEntNum) &&
                 (uVar3 = truncate_cast<short,enum_team_t>((team_t)local_res18[0]),
                 puVar7[1] != uVar3)) {
           if (!bVar1) {
@@ -249,7 +249,7 @@ LAB_140a60678:
       } while (lVar8 < iVar4);
     }
   }
-  *param_5 = 0x7ff;
+  *outTargetEntNum = 0x7ff;
   return 0x7fffffff;
 }
 
@@ -278,26 +278,26 @@ LAB_140a60678:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __thiscall
-GTargetAssist::CalculateSkeleton(GTargetAssist *this,short param_1,int param_2,int *param_3)
+GTargetAssist::CalculateSkeleton(GTargetAssist *this,short entNum,int boneCount,int *boneIndices)
 
 {
-  if (0x7ff < (ushort)param_1) {
+  if (0x7ff < (ushort)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_targetassist.cpp",0x81,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (param_2 < 1) {
+  if (boneCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_targetassist.cpp",0x82,
                        ASSERT_TYPE_ASSERT,"(boneCount > 0)","%s");
   }
-  if (param_3 == (int *)0x0) {
+  if (boneIndices == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_targetassist.cpp",0x83,
                        ASSERT_TYPE_ASSERT,"(boneIndices)","%s");
   }
-  if (0x7ff < (ushort)param_1) {
+  if (0x7ff < (ushort)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -308,19 +308,19 @@ GTargetAssist::CalculateSkeleton(GTargetAssist *this,short param_1,int param_2,i
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[param_1].r.isInUse != g_entityIsInUse[param_1]) {
+  if (g_entities[entNum].r.isInUse != g_entityIsInUse[entNum]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[param_1] == '\0') {
+  if (g_entityIsInUse[entNum] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_targetassist.cpp",0x85,
                        ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( entNum ))","%s");
   }
-  G_Utils_DObjCalcBones(g_entities + param_1,param_2,param_3);
+  G_Utils_DObjCalcBones(g_entities + entNum,boneCount,boneIndices);
   return;
 }
 
@@ -349,16 +349,16 @@ GTargetAssist::CalculateSkeleton(GTargetAssist *this,short param_1,int param_2,i
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __thiscall
-GTargetAssist::GetWorldBonePos(GTargetAssist *this,short param_1,int param_2,vec3_t *param_3)
+GTargetAssist::GetWorldBonePos(GTargetAssist *this,short entNum,int boneIndex,vec3_t *outPos)
 
 {
-  if (0x7ff < (ushort)param_1) {
+  if (0x7ff < (ushort)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_targetassist.cpp",0x8d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (0x7ff < (ushort)param_1) {
+  if (0x7ff < (ushort)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -369,19 +369,19 @@ GTargetAssist::GetWorldBonePos(GTargetAssist *this,short param_1,int param_2,vec
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[param_1].r.isInUse != g_entityIsInUse[param_1]) {
+  if (g_entities[entNum].r.isInUse != g_entityIsInUse[entNum]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[param_1] == '\0') {
+  if (g_entityIsInUse[entNum] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_targetassist.cpp",0x8f,
                        ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( entNum ))","%s");
   }
-  G_Utils_DObjGetWorldBoneIndexPos(g_entities + param_1,param_2,param_3);
+  G_Utils_DObjGetWorldBoneIndexPos(g_entities + entNum,boneIndex,outPos);
   return;
 }
 
@@ -413,22 +413,22 @@ GTargetAssist::GetWorldBonePos(GTargetAssist *this,short param_1,int param_2,vec
 
 void __thiscall
 GTargetAssist::GetWorldBoneMatrix
-          (GTargetAssist *this,short param_1,int param_2,tmat33_t<vec3_t> *param_3,vec3_t *param_4)
+          (GTargetAssist *this,short entNum,int boneIndex,tmat33_t<vec3_t> *outRot,vec3_t *outPos)
 
 {
-  gentity_s *pgVar1;
+  gentity_s *ent;
   undefined1 auStackY_a8 [32];
   undefined1 local_68 [48];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (0x7ff < (ushort)param_1) {
+  if (0x7ff < (ushort)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_targetassist.cpp",0x97,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (0x7ff < (ushort)param_1) {
+  if (0x7ff < (ushort)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -439,22 +439,22 @@ GTargetAssist::GetWorldBoneMatrix
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[param_1].r.isInUse != g_entityIsInUse[param_1]) {
+  if (g_entities[entNum].r.isInUse != g_entityIsInUse[entNum]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[param_1] == '\0') {
+  if (g_entityIsInUse[entNum] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_targetassist.cpp",0x99,
                        ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( entNum ))","%s");
   }
-  pgVar1 = g_entities + param_1;
-  G_Utils_DObjGetWorldBoneIndexMatrix(pgVar1,param_2,(tmat43_t<vec3_t> *)local_68);
-  G_Utils_ApplyWorldUpToAxis(pgVar1,(tmat33_t<vec3_t> *)local_68,param_3);
-  G_Utils_ApplyWorldUpToPos(pgVar1,(vec3_t *)(local_68 + 0x24),param_4);
+  ent = g_entities + entNum;
+  G_Utils_DObjGetWorldBoneIndexMatrix(ent,boneIndex,(tmat43_t<vec3_t> *)local_68);
+  G_Utils_ApplyWorldUpToAxis(ent,(tmat33_t<vec3_t> *)local_68,outRot);
+  G_Utils_ApplyWorldUpToPos(ent,(vec3_t *)(local_68 + 0x24),outPos);
   return;
 }
 
@@ -494,19 +494,19 @@ GTargetAssist::GetWorldBoneMatrix
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 XModelCharCollBoundsType __thiscall
-GTargetAssist::GetCollBoundsType(GTargetAssist *this,short param_1)
+GTargetAssist::GetCollBoundsType(GTargetAssist *this,short entNum)
 
 {
   XModel *pXVar1;
   DObj *pDVar2;
   
-  if (0x7ff < (ushort)param_1) {
+  if (0x7ff < (ushort)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_targetassist.cpp",0xa8,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  if (0x7ff < (ushort)param_1) {
+  if (0x7ff < (ushort)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -517,19 +517,19 @@ GTargetAssist::GetCollBoundsType(GTargetAssist *this,short param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[param_1].r.isInUse != g_entityIsInUse[param_1]) {
+  if (g_entities[entNum].r.isInUse != g_entityIsInUse[entNum]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[param_1] == '\0') {
+  if (g_entityIsInUse[entNum] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_targetassist.cpp",0xaa,
                        ASSERT_TYPE_ASSERT,"(G_IsEntityInUse( entNum ))","%s");
   }
-  pDVar2 = Com_GetServerDObjForEnt(g_entities + param_1);
+  pDVar2 = Com_GetServerDObjForEnt(g_entities + entNum);
   if (pDVar2 == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_targetassist.cpp",0xaf,
@@ -556,17 +556,17 @@ void __thiscall BgTargetAssist::~BgTargetAssist(BgTargetAssist *this)
 
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-short __cdecl truncate_cast<short,enum_team_t>(team_t param_1)
+short __cdecl truncate_cast<short,enum_team_t>(team_t val)
 
 {
   undefined7 in_register_00000009;
   
-  if (0xffff < (int)CONCAT71(in_register_00000009,param_1) + 0x8000U) {
+  if (0xffff < (int)CONCAT71(in_register_00000009,val) + 0x8000U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  return (short)CONCAT71(in_register_00000009,param_1);
+  return (short)CONCAT71(in_register_00000009,val);
 }
 
 

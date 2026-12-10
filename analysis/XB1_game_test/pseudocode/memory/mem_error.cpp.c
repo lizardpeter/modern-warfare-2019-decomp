@@ -35,7 +35,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 Mem_Error_CannotAlloc_Dev
-          (Mem_AllocatorType param_1,char *param_2,char *param_3,int param_4,char *param_5)
+          (Mem_AllocatorType allocator,char *function,char *filename,int line,char *msg)
 
 {
   bool bVar1;
@@ -53,22 +53,22 @@ Mem_Error_CannotAlloc_Dev
   Sys_DumpPlatformMemStats();
   DB_Zones_DumpMemoryUsage();
   Stream_Alloc_Dump();
-  if (param_2 == (char *)0x0) {
+  if (function == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_error.cpp",0x61,
                        ASSERT_TYPE_ASSERT,"(function)","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (filename == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_error.cpp",0x62,
                        ASSERT_TYPE_ASSERT,"(filename)","%s");
   }
-  if (param_5 == (char *)0x0) {
+  if (msg == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_error.cpp",99,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  if (HEAP_ALLOC < param_1) {
+  if (HEAP_ALLOC < allocator) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\memory\\mem_error.cpp",100,
                        ASSERT_TYPE_ASSERT,
@@ -76,7 +76,7 @@ Mem_Error_CannotAlloc_Dev
                        "allocatorIndex doesn\'t index Mem_AllocatorType::COUNT\n\t%i not in [0, %i)"
                       );
   }
-  Com_vsprintf_truncate(local_158,0x100,0x100,param_5,&stack0x00000030);
+  Com_vsprintf_truncate(local_158,0x100,0x100,msg,&stack0x00000030);
   bVar1 = Com_FrontEndScene_IsActive();
   if (((!bVar1) && (bVar1 = Com_FrontEnd_IsInFrontEnd(), !bVar1)) &&
      (cls.m_activeGameMapName[0] != '\0')) {

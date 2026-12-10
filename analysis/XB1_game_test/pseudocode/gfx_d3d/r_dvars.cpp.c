@@ -68,422 +68,422 @@ void __cdecl R_RegisterNetworkDvars(void)
 
 {
   GameModeType GVar1;
+  uint flags;
   uint uVar2;
   uint uVar3;
   uint uVar4;
   uint uVar5;
-  uint uVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
-  float fVar10;
+  float max;
+  float value;
+  float min;
+  float max_00;
   
   GVar1 = Com_GameMode_GetActiveGameMode();
-  fVar10 = 100000.0;
-  uVar3 = 0x44;
+  max_00 = 100000.0;
+  uVar2 = 0x44;
   if (GVar1 != SP) {
-    uVar3 = 0x8c;
+    uVar2 = 0x8c;
   }
   DVARFLT_r_umbraAccurateOcclusionThreshold =
-       Dvar_RegisterFloat("NKLMONNPNN",256.0,-1.0,100000.0,uVar3,
+       Dvar_RegisterFloat("NKLMONNPNN",256.0,-1.0,100000.0,uVar2,
                           "The distance (in inches) to which accurate occlusion information is gathered. -1.0 = deduced automatically."
                          );
   GVar1 = Com_GameMode_GetActiveGameMode();
-  fVar7 = 100.0;
-  uVar3 = 0x44;
+  max = 100.0;
+  uVar2 = 0x44;
   if (GVar1 != SP) {
-    uVar3 = 0x8c;
+    uVar2 = 0x8c;
   }
   DVARFLT_r_umbraMinObjectContribution =
-       Dvar_RegisterFloat("PKKMTTRQO",20.0,0.0,100.0,uVar3,
+       Dvar_RegisterFloat("PKKMTTRQO",20.0,0.0,100.0,uVar2,
                           "The minimum pixel contribution to the scene view at which a given piece of static geometry will be culled out."
                          );
   GVar1 = Com_GameMode_GetActiveGameMode();
+  uVar2 = 0x44;
   uVar3 = 0x44;
-  uVar4 = 0x44;
-  uVar5 = 0x8c;
+  uVar4 = 0x8c;
   if (GVar1 != SP) {
-    uVar4 = 0x8c;
+    uVar3 = 0x8c;
   }
   DVARFLT_r_umbraShadowAccurateOcclusionThreshold =
-       Dvar_RegisterFloat("MKSKRRMQMN",2048.0,-1.0,fVar10,uVar4,
+       Dvar_RegisterFloat("MKSKRRMQMN",2048.0,-1.0,max_00,uVar3,
                           "The distance (in inches) to which accurate shadow caster occlusion information is gathered. -1.0 = deduced automatically."
                          );
   GVar1 = Com_GameMode_GetActiveGameMode();
-  fVar9 = 1.0;
-  uVar4 = uVar3;
+  min = 1.0;
+  uVar3 = uVar2;
   if (GVar1 != SP) {
-    uVar4 = uVar5;
+    uVar3 = uVar4;
   }
   DVARFLT_r_umbraMinShadowObjectContribution =
-       Dvar_RegisterFloat("MKRPMLRRLS",1.0,0.0,fVar7,uVar4,
+       Dvar_RegisterFloat("MKRPMLRRLS",1.0,0.0,max,uVar3,
                           "The minimum pixel contribution to the shadow map tile view at which a given piece of static geometry will be culled out."
                          );
   GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar4 = uVar3;
+  uVar3 = uVar2;
   if (GVar1 != SP) {
-    uVar4 = uVar5;
+    uVar3 = uVar4;
   }
   DVARBOOL_r_gpuCullTriOcclusionUmbra =
-       Dvar_RegisterBool("LSLMOQSNTL",false,uVar4,
+       Dvar_RegisterBool("LSLMOQSNTL",false,uVar3,
                          "Toggles GPU triangle occlusion culling for smodels against UMBRA occlusion image"
                         );
   GVar1 = Com_GameMode_GetActiveGameMode();
   if (GVar1 != SP) {
-    uVar3 = uVar5;
+    uVar2 = uVar4;
   }
   DVARBOOL_r_gpuCullTriClusterOcclusionUmbra =
-       Dvar_RegisterBool("SQPOKKMP",false,uVar3,
+       Dvar_RegisterBool("SQPOKKMP",false,uVar2,
                          "Toggles GPU occlusion culling for smodels against UMBRA occlusion image");
   GVar1 = Com_GameMode_GetActiveGameMode();
+  uVar2 = 0x44;
   uVar3 = 0x44;
-  uVar4 = 0x44;
-  uVar5 = 0x8c;
+  uVar4 = 0x8c;
   if (GVar1 != SP) {
-    uVar4 = 0x8c;
+    uVar3 = 0x8c;
   }
   DVARFLT_r_reactiveMotionPlayerRadius =
-       Dvar_RegisterFloat("MKPPNSLNQQ",40.0,0.0,fVar7,uVar4,
+       Dvar_RegisterFloat("MKPPNSLNQQ",40.0,0.0,max,uVar3,
                           "Radial distance from the player that influences reactive motion models (inches)"
                          );
   GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar4 = uVar3;
+  uVar3 = uVar2;
   if (GVar1 != SP) {
-    uVar4 = uVar5;
+    uVar3 = uVar4;
   }
   DVARFLT_r_reactiveMotionPlayerPushFrequency =
-       Dvar_RegisterFloat("QQNKRMKPQ",8.9,0.1,20.0,uVar4,
+       Dvar_RegisterFloat("QQNKRMKPQ",8.9,0.1,20.0,uVar3,
                           "The spring motion frequency (speed) imparted by the player on reactive motion models"
                          );
   GVar1 = Com_GameMode_GetActiveGameMode();
-  fVar8 = 10.0;
-  uVar4 = uVar3;
+  value = 10.0;
+  uVar3 = uVar2;
   if (GVar1 != SP) {
-    uVar4 = uVar5;
+    uVar3 = uVar4;
   }
   DVARFLT_r_reactiveMotionPlayerPushAmplitude =
-       Dvar_RegisterFloat("NKOSNKPNKL",10.0,fVar9,fVar7,uVar4,
+       Dvar_RegisterFloat("NKOSNKPNKL",10.0,min,max,uVar3,
                           "The spring motion amplitude (strength) imparted by the player on reactive motion models"
                          );
   GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar4 = uVar3;
+  uVar3 = uVar2;
   if (GVar1 != SP) {
-    uVar4 = uVar5;
+    uVar3 = uVar4;
   }
   DVARFLT_r_reactiveMotionPlayerPushDecay =
-       Dvar_RegisterFloat("MTORLPNK",0.998,0.8,0.9999,uVar4,
+       Dvar_RegisterFloat("MTORLPNK",0.998,0.8,0.9999,uVar3,
                           "The spring motion decay (falloff) imparted by the player on reactive motion models"
                          );
   GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar4 = uVar3;
+  uVar3 = uVar2;
   if (GVar1 != SP) {
-    uVar4 = uVar5;
+    uVar3 = uVar4;
   }
   DVARFLT_r_reactiveMotionPlayerHeightAdjust =
-       Dvar_RegisterFloat("OLPRLSRQLM",0.0,-100.0,fVar7,uVar4,
+       Dvar_RegisterFloat("OLPRLSRQLM",0.0,-100.0,max,uVar3,
                           "Amount to adjust the vertical distance of the effector from the player position (inches)"
                          );
   GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar4 = uVar3;
+  uVar3 = uVar2;
   if (GVar1 != SP) {
-    uVar4 = uVar5;
+    uVar3 = uVar4;
   }
   DVARFLT_r_reactiveMotionActorRadius =
-       Dvar_RegisterFloat("MPLOLNMSRO",40.0,0.0,fVar7,uVar4,
+       Dvar_RegisterFloat("MPLOLNMSRO",40.0,0.0,max,uVar3,
                           "Radial distance from the ai characters that influences reactive motion models (inches)"
                          );
   GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar4 = uVar3;
+  uVar3 = uVar2;
   if (GVar1 != SP) {
-    uVar4 = uVar5;
+    uVar3 = uVar4;
   }
   DVARFLT_r_reactiveMotionActorVelocityMax =
-       Dvar_RegisterFloat("NMQSKQNQLR",fVar8,0.0,50.0,uVar4,
+       Dvar_RegisterFloat("NMQSKQNQLR",value,0.0,50.0,uVar3,
                           "AI velocity considered the maximum when determining the length of motion tails (inches/sec)"
                          );
   GVar1 = Com_GameMode_GetActiveGameMode();
   if (GVar1 != SP) {
-    uVar3 = uVar5;
+    uVar2 = uVar4;
   }
   DVARFLT_r_reactiveMotionVelocityTailScale =
-       Dvar_RegisterFloat("NQQSKRQMTS",2.0,0.0,fVar8,uVar3,
+       Dvar_RegisterFloat("NQQSKRQMTS",2.0,0.0,value,uVar2,
                           "Additional scale for the velocity-based motion tails, as a factor of the effector radius"
                          );
   GVar1 = Com_GameMode_GetActiveGameMode();
+  uVar2 = 0x44;
   uVar3 = 0x44;
-  uVar4 = 0x44;
+  uVar4 = 0x8c;
+  if (GVar1 != SP) {
+    uVar3 = 0x8c;
+  }
+  DVARFLT_r_reactiveMotionEffectorStrengthScale =
+       Dvar_RegisterFloat("NSKKMRPOQQ",50.0,0.0,1000.0,uVar3,
+                          "Additional scale for the effector influence, as a factor of the model part distance from the effector center and model part extents"
+                         );
+  GVar1 = Com_GameMode_GetActiveGameMode();
+  uVar3 = 4;
+  if (GVar1 != SP) {
+    uVar3 = 0x8c;
+  }
+  DVARBOOL_r_drawSun = Dvar_RegisterBool("LTROMKSMSS",true,uVar3,"Enable sun effects");
+  GVar1 = Com_GameMode_GetActiveGameMode();
+  uVar3 = 0x40;
+  if (GVar1 != SP) {
+    uVar3 = 0x8c;
+  }
+  DVARBOOL_r_volumetrics =
+       Dvar_RegisterBool("QPLMKRON",true,uVar3,"Enable volumetric fog rendering");
+  GVar1 = Com_GameMode_GetActiveGameMode();
+  uVar3 = 0x40;
+  if (GVar1 != SP) {
+    uVar3 = uVar4;
+  }
+  DVARFLT_r_sdfShadowPenumbra =
+       Dvar_RegisterFloat("MTKPSMMLLR",0.0,0.0,min,uVar3,
+                          "Baked sun shadow penumbra width - 0 is sharpest, 1 is softest");
+  GVar1 = Com_GameMode_GetActiveGameMode();
+  uVar3 = uVar2;
+  if (GVar1 != SP) {
+    uVar3 = uVar4;
+  }
+  DVARFLT_r_tessellationFactor =
+       Dvar_RegisterFloat("NOSQLKNSQO",60.0,0.0,200.0,uVar3,
+                          "Target edge length, based on dividing full window height by this factor, for dynamic tessellation.  Use zero to disable tessellation."
+                         );
+  GVar1 = Com_GameMode_GetActiveGameMode();
+  uVar3 = uVar2;
+  if (GVar1 != SP) {
+    uVar3 = uVar4;
+  }
+  DVARFLT_r_tessellationCutoffDistance =
+       Dvar_RegisterFloat("LMNOQSTMKN",960.0,0.0,10000.0,uVar3,
+                          "Distance at which world geometry ceases to tessellate.");
+  GVar1 = Com_GameMode_GetActiveGameMode();
+  uVar3 = uVar2;
+  if (GVar1 != SP) {
+    uVar3 = uVar4;
+  }
+  DVARFLT_r_tessellationCutoffFalloff =
+       Dvar_RegisterFloat("TSPOQPTMS",320.0,0.0,10000.0,uVar3,
+                          "Range over which tessellation is faded out, up to the cutoff.");
+  GVar1 = Com_GameMode_GetActiveGameMode();
+  uVar3 = uVar2;
+  if (GVar1 != SP) {
+    uVar3 = uVar4;
+  }
+  DVARBOOL_r_enableNoTessBuckets =
+       Dvar_RegisterBool("LTKPSMSTQO",true,uVar3,
+                         "Enables placing triangles that don\'t need tessellation into additional draw calls using non-tessellated shaders."
+                        );
+  GVar1 = Com_GameMode_GetActiveGameMode();
+  uVar3 = uVar2;
+  if (GVar1 != SP) {
+    uVar3 = uVar4;
+  }
+  DVARFLT_sm_sunSampleSizeNear =
+       Dvar_RegisterFloat("NPONLLLSPL",0.25,0.015625,32.0,uVar3,"Shadow sample size");
+  GVar1 = Com_GameMode_GetActiveGameMode();
+  uVar3 = 0x40;
+  uVar5 = 0x40;
+  if (GVar1 != SP) {
+    uVar5 = uVar4;
+  }
+  DVARINT_sm_sunCascadeSizeMultiplier1 =
+       Dvar_RegisterInt("LSNRQTOKRR",2,1,8,uVar5,
+                        "Far cascade size multiplier: 2^n times near cascade size.");
+  GVar1 = Com_GameMode_GetActiveGameMode();
+  uVar5 = uVar3;
+  if (GVar1 != SP) {
+    uVar5 = uVar4;
+  }
+  DVARINT_sm_sunCascadeSizeMultiplier2 =
+       Dvar_RegisterInt("NTLKNLNPLK",2,1,8,uVar5,
+                        "Distant cascade size multiplier: 2^n times far cascade size.");
+  GVar1 = Com_GameMode_GetActiveGameMode();
+  uVar5 = uVar2;
+  if (GVar1 != SP) {
+    uVar5 = uVar4;
+  }
+  DVARINT_sm_roundRobinPrioritySpotShadows =
+       Dvar_RegisterInt("MROOOROPKL",4,0,0x10,uVar5,
+                        "How many lights can receive dynamic shadows (w/ round robin updates).");
+  GVar1 = Com_GameMode_GetActiveGameMode();
+  uVar5 = uVar2;
+  if (GVar1 != SP) {
+    uVar5 = uVar4;
+  }
+  flags = 4;
+  DVARINT_sm_spotUpdateLimit =
+       Dvar_RegisterInt("LTQMSPKRKO",4,0,8,uVar5,
+                        "Maximum number of spot shadows to update per frame");
+  GVar1 = Com_GameMode_GetActiveGameMode();
+  uVar5 = uVar2;
+  if (GVar1 != SP) {
+    uVar5 = uVar4;
+  }
+  DVARINT_sm_spotUpdateLimitDynLight =
+       Dvar_RegisterInt("LLNMKLQQP",2,0,6,uVar5,"Maximum number of spot shadows to update per frame"
+                       );
+  GVar1 = Com_GameMode_GetActiveGameMode();
+  uVar5 = uVar2;
+  if (GVar1 != SP) {
+    uVar5 = uVar4;
+  }
+  DVARBOOL_sm_spotUpdateMoreDynEnt =
+       Dvar_RegisterBool("NRSOTSLSSO",false,uVar5,
+                         "Reserve GPU resource for dynents visible in any spot shadow");
+  GVar1 = Com_GameMode_GetActiveGameMode();
+  uVar5 = uVar2;
+  if (GVar1 != SP) {
+    uVar5 = uVar4;
+  }
+  DVARBOOL_sm_spotUpdateMoreDynObj =
+       Dvar_RegisterBool("RSLTKLOS",false,uVar5,
+                         "Always render dynamic objects for selected lights with castDynamicShadow enabled"
+                        );
+  GVar1 = Com_GameMode_GetActiveGameMode();
   uVar5 = 0x8c;
+  uVar4 = 0x44;
   if (GVar1 != SP) {
     uVar4 = 0x8c;
   }
-  DVARFLT_r_reactiveMotionEffectorStrengthScale =
-       Dvar_RegisterFloat("NSKKMRPOQQ",50.0,0.0,1000.0,uVar4,
-                          "Additional scale for the effector influence, as a factor of the model part distance from the effector center and model part extents"
-                         );
+  DVARINT_sm_spotShadowScoreSystem =
+       Dvar_RegisterEnum("MNQKPNLOPT",sm_spotShadowScoreSystemNames,0,uVar4,
+                         "Spotshadow light score system");
+  GVar1 = Com_GameMode_GetActiveGameMode();
+  uVar4 = flags;
+  if (GVar1 != SP) {
+    uVar4 = uVar5;
+  }
+  DVARFLT_sm_spotShadowScore0Min =
+       Dvar_RegisterFloat("NMSPMRQSMS",0.1,0.0,min,uVar4,"spot shadow score0 min");
   GVar1 = Com_GameMode_GetActiveGameMode();
   uVar4 = 4;
   if (GVar1 != SP) {
     uVar4 = 0x8c;
   }
-  DVARBOOL_r_drawSun = Dvar_RegisterBool("LTROMKSMSS",true,uVar4,"Enable sun effects");
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar4 = 0x40;
-  if (GVar1 != SP) {
-    uVar4 = 0x8c;
-  }
-  DVARBOOL_r_volumetrics =
-       Dvar_RegisterBool("QPLMKRON",true,uVar4,"Enable volumetric fog rendering");
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar4 = 0x40;
-  if (GVar1 != SP) {
-    uVar4 = uVar5;
-  }
-  DVARFLT_r_sdfShadowPenumbra =
-       Dvar_RegisterFloat("MTKPSMMLLR",0.0,0.0,fVar9,uVar4,
-                          "Baked sun shadow penumbra width - 0 is sharpest, 1 is softest");
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar4 = uVar3;
-  if (GVar1 != SP) {
-    uVar4 = uVar5;
-  }
-  DVARFLT_r_tessellationFactor =
-       Dvar_RegisterFloat("NOSQLKNSQO",60.0,0.0,200.0,uVar4,
-                          "Target edge length, based on dividing full window height by this factor, for dynamic tessellation.  Use zero to disable tessellation."
-                         );
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar4 = uVar3;
-  if (GVar1 != SP) {
-    uVar4 = uVar5;
-  }
-  DVARFLT_r_tessellationCutoffDistance =
-       Dvar_RegisterFloat("LMNOQSTMKN",960.0,0.0,10000.0,uVar4,
-                          "Distance at which world geometry ceases to tessellate.");
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar4 = uVar3;
-  if (GVar1 != SP) {
-    uVar4 = uVar5;
-  }
-  DVARFLT_r_tessellationCutoffFalloff =
-       Dvar_RegisterFloat("TSPOQPTMS",320.0,0.0,10000.0,uVar4,
-                          "Range over which tessellation is faded out, up to the cutoff.");
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar4 = uVar3;
-  if (GVar1 != SP) {
-    uVar4 = uVar5;
-  }
-  DVARBOOL_r_enableNoTessBuckets =
-       Dvar_RegisterBool("LTKPSMSTQO",true,uVar4,
-                         "Enables placing triangles that don\'t need tessellation into additional draw calls using non-tessellated shaders."
-                        );
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar4 = uVar3;
-  if (GVar1 != SP) {
-    uVar4 = uVar5;
-  }
-  DVARFLT_sm_sunSampleSizeNear =
-       Dvar_RegisterFloat("NPONLLLSPL",0.25,0.015625,32.0,uVar4,"Shadow sample size");
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar4 = 0x40;
-  uVar6 = 0x40;
-  if (GVar1 != SP) {
-    uVar6 = uVar5;
-  }
-  DVARINT_sm_sunCascadeSizeMultiplier1 =
-       Dvar_RegisterInt("LSNRQTOKRR",2,1,8,uVar6,
-                        "Far cascade size multiplier: 2^n times near cascade size.");
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar6 = uVar4;
-  if (GVar1 != SP) {
-    uVar6 = uVar5;
-  }
-  DVARINT_sm_sunCascadeSizeMultiplier2 =
-       Dvar_RegisterInt("NTLKNLNPLK",2,1,8,uVar6,
-                        "Distant cascade size multiplier: 2^n times far cascade size.");
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar6 = uVar3;
-  if (GVar1 != SP) {
-    uVar6 = uVar5;
-  }
-  DVARINT_sm_roundRobinPrioritySpotShadows =
-       Dvar_RegisterInt("MROOOROPKL",4,0,0x10,uVar6,
-                        "How many lights can receive dynamic shadows (w/ round robin updates).");
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar6 = uVar3;
-  if (GVar1 != SP) {
-    uVar6 = uVar5;
-  }
-  uVar2 = 4;
-  DVARINT_sm_spotUpdateLimit =
-       Dvar_RegisterInt("LTQMSPKRKO",4,0,8,uVar6,
-                        "Maximum number of spot shadows to update per frame");
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar6 = uVar3;
-  if (GVar1 != SP) {
-    uVar6 = uVar5;
-  }
-  DVARINT_sm_spotUpdateLimitDynLight =
-       Dvar_RegisterInt("LLNMKLQQP",2,0,6,uVar6,"Maximum number of spot shadows to update per frame"
-                       );
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar6 = uVar3;
-  if (GVar1 != SP) {
-    uVar6 = uVar5;
-  }
-  DVARBOOL_sm_spotUpdateMoreDynEnt =
-       Dvar_RegisterBool("NRSOTSLSSO",false,uVar6,
-                         "Reserve GPU resource for dynents visible in any spot shadow");
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar6 = uVar3;
-  if (GVar1 != SP) {
-    uVar6 = uVar5;
-  }
-  DVARBOOL_sm_spotUpdateMoreDynObj =
-       Dvar_RegisterBool("RSLTKLOS",false,uVar6,
-                         "Always render dynamic objects for selected lights with castDynamicShadow enabled"
-                        );
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar6 = 0x8c;
-  uVar5 = 0x44;
-  if (GVar1 != SP) {
-    uVar5 = 0x8c;
-  }
-  DVARINT_sm_spotShadowScoreSystem =
-       Dvar_RegisterEnum("MNQKPNLOPT",sm_spotShadowScoreSystemNames,0,uVar5,
-                         "Spotshadow light score system");
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar5 = uVar2;
-  if (GVar1 != SP) {
-    uVar5 = uVar6;
-  }
-  DVARFLT_sm_spotShadowScore0Min =
-       Dvar_RegisterFloat("NMSPMRQSMS",0.1,0.0,fVar9,uVar5,"spot shadow score0 min");
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar5 = 4;
-  if (GVar1 != SP) {
-    uVar5 = 0x8c;
-  }
   DVARFLT_sm_spotShadowSampleExtra0 =
-       Dvar_RegisterFloat("NLOOTLTMMQ",0.0,0.0,fVar9,uVar5,
+       Dvar_RegisterFloat("NLOOTLTMMQ",0.0,0.0,min,uVar4,
                           "add additional spot shadow score samples at outter corners");
   GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar5 = uVar4;
+  uVar4 = uVar3;
   if (GVar1 != SP) {
-    uVar5 = uVar6;
+    uVar4 = uVar5;
   }
   DVARFLT_sm_sunShadowScaleSingleLQ =
-       Dvar_RegisterFloat("NSMRSOKML",fVar9,0.01,8.0,uVar5,
+       Dvar_RegisterFloat("NSMRSOKML",min,0.01,8.0,uVar4,
                           "Scale to apply to the sun shadow size when using the near cascade only (covering far) and while using the low quality path (splitscreen, etc)."
                          );
   GVar1 = Com_GameMode_GetActiveGameMode();
   if (GVar1 != SP) {
-    uVar4 = uVar6;
+    uVar3 = uVar5;
   }
   DVARBOOL_sm_sunFarShadows =
-       Dvar_RegisterBool("SONQQSQRQ",true,uVar4,"Enable 2nd shadow cascade for flagged objects");
+       Dvar_RegisterBool("SONQQSQRQ",true,uVar3,"Enable 2nd shadow cascade for flagged objects");
   GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar5 = 0x40;
-  uVar4 = uVar5;
+  uVar4 = 0x40;
+  uVar3 = uVar4;
   if (GVar1 != SP) {
-    uVar4 = uVar6;
+    uVar3 = uVar5;
   }
   DVARINT_sm_sunDistantShadows =
-       Dvar_RegisterEnum("TMNTMTQRM",SM_SUN_DISTANCE_SHADOWS_NAMES,0,uVar4,
+       Dvar_RegisterEnum("TMNTMTQRM",SM_SUN_DISTANCE_SHADOWS_NAMES,0,uVar3,
                          "Enable 3rd shadow cascade for flagged objects");
   GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar4 = uVar3;
+  uVar3 = uVar2;
   if (GVar1 != SP) {
-    uVar4 = uVar6;
+    uVar3 = uVar5;
   }
   DVARINT_sm_firstForceCacheSModelPartition =
-       Dvar_RegisterEnum("NKPRRSKNOP",sm_firstForceCacheSModelPartitionNames,1,uVar4,
+       Dvar_RegisterEnum("NKPRRSKNOP",sm_firstForceCacheSModelPartitionNames,1,uVar3,
                          "Force the caching of animated static models from this partition onwards");
   GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar4 = uVar3;
+  uVar3 = uVar2;
   if (GVar1 != SP) {
-    uVar4 = uVar6;
+    uVar3 = uVar5;
   }
   DVARFLT_sm_spotDistCull =
-       Dvar_RegisterFloat("LKOLRONRNQ",0.0,0.0,262144.0,uVar4,
+       Dvar_RegisterFloat("LKOLRONRNQ",0.0,0.0,262144.0,uVar3,
                           "Distance cull spot shadows. 0 = no culling.");
   GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar4 = uVar3;
+  uVar3 = uVar2;
   if (GVar1 != SP) {
-    uVar4 = uVar6;
+    uVar3 = uVar5;
   }
   DVARFLT_r_vertexDeformCutOffDist =
-       Dvar_RegisterFloat("LTMPKRLLNM",512.0,fVar9,fVar10,uVar4,
+       Dvar_RegisterFloat("LTMPKRLLNM",512.0,min,max_00,uVar3,
                           "Cut Off Dist for the camera to switch off smodel vertex deformations and allow for culling and caching"
                          );
   GVar1 = Com_GameMode_GetActiveGameMode();
   if (GVar1 != SP) {
-    uVar3 = uVar6;
+    uVar2 = uVar5;
   }
   DVARFLT_r_vertexDeformFadeDist =
-       Dvar_RegisterFloat("OLPNKQKKTT",256.0,fVar9,fVar10,uVar3,
+       Dvar_RegisterFloat("OLPNKQKKTT",256.0,min,max_00,uVar2,
                           "Fade Dist for the camera to start blending away smodel vertex deformations"
                          );
   GVar1 = Com_GameMode_GetActiveGameMode();
   if (GVar1 != SP) {
-    uVar2 = 0x8c;
+    flags = 0x8c;
   }
   DVARFLT_r_st_lodDistanceScale =
-       Dvar_RegisterFloat("SRQLQNLMK",fVar9,0.0,fVar8,uVar2,
+       Dvar_RegisterFloat("SRQLQNLMK",min,0.0,value,flags,
                           "Distance scale for terrain LOD - when this increases, detail at a given distance is reduced"
                          );
   GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar3 = uVar5;
+  uVar2 = uVar4;
   if (GVar1 != SP) {
-    uVar3 = uVar6;
+    uVar2 = uVar5;
   }
   DVARINT_r_compressedSunShadowFiltering =
-       Dvar_RegisterInt("QSLRKRNKL",1,0,2,uVar3,
+       Dvar_RegisterInt("QSLRKRNKL",1,0,2,uVar2,
                         "Compressed sun shadow filtering: 0-disabled, 1-Vogel disk sampling, 2-Vogel disk sampling (valid auto parameters)."
                        );
   GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar3 = uVar5;
+  uVar2 = uVar4;
   if (GVar1 != SP) {
-    uVar3 = uVar6;
+    uVar2 = uVar5;
   }
   DVARFLT_r_compressedSunShadowFilteringMaxRadius =
-       Dvar_RegisterFloat("QSTSONPTR",0.0,0.0,32.0,uVar3,
+       Dvar_RegisterFloat("QSTSONPTR",0.0,0.0,32.0,uVar2,
                           "Compressed sun shadow debug filtering radius.");
   GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar3 = uVar5;
+  uVar2 = uVar4;
   if (GVar1 != SP) {
-    uVar3 = uVar6;
+    uVar2 = uVar5;
   }
   DVARFLT_r_compressedSunShadowFilteringFarZ =
-       Dvar_RegisterFloat("NORMLOSRMM",0.0,0.0,65536.0,uVar3,
+       Dvar_RegisterFloat("NORMLOSRMM",0.0,0.0,65536.0,uVar2,
                           "Compressed sun shadow debug filtering far plane.");
   GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar3 = uVar5;
+  uVar2 = uVar4;
   if (GVar1 != SP) {
-    uVar3 = uVar6;
+    uVar2 = uVar5;
   }
   DVARBOOL_r_compressedSunShadowClipPlanes =
-       Dvar_RegisterBool("LQLMTQMMKQ",false,uVar3,
+       Dvar_RegisterBool("LQLMTQMMKQ",false,uVar2,
                          "Use compressed sun shadow to compute sun shadow clip planes.");
   GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar3 = 0x44;
+  uVar2 = 0x44;
   if (GVar1 != SP) {
-    uVar3 = uVar6;
+    uVar2 = uVar5;
   }
   DVARFLT_r_sunIntensityHeatOverride =
-       Dvar_RegisterFloat("NSSMQLPRNT",0.0,0.0,1024.0,uVar3,"override sun light intensity_heat");
+       Dvar_RegisterFloat("NSSMQLPRNT",0.0,0.0,1024.0,uVar2,"override sun light intensity_heat");
   GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar3 = uVar5;
+  uVar2 = uVar4;
   if (GVar1 != SP) {
-    uVar3 = uVar6;
+    uVar2 = uVar5;
   }
   DVARINT_r_precomputedSkyIlluminationRadialDistance =
-       Dvar_RegisterInt("LSLKRQNSQS",0x1194,0,0x40000000,uVar3,
+       Dvar_RegisterInt("LSLKRQNSQS",0x1194,0,0x40000000,uVar2,
                         "Distance where full sky transition happens, zero disables");
   GVar1 = Com_GameMode_GetActiveGameMode();
   if (GVar1 != SP) {
-    uVar5 = 0x8c;
+    uVar4 = 0x8c;
   }
   DVARINT_r_waveWaterEnable =
-       Dvar_RegisterEnum("MTRRKPRML",r_waveWaterEnableNames,0,uVar5,
+       Dvar_RegisterEnum("MTRRKPRML",r_waveWaterEnableNames,0,uVar4,
                          "Enables wave water float z (> 0) or wave water SSR (>1)");
   return;
 }
@@ -622,7 +622,7 @@ void __cdecl R_RegisterGameDvars(void)
 
 {
   GameModeType GVar1;
-  uint uVar2;
+  uint flags;
   
   GVar1 = Com_GameMode_GetActiveGameMode();
   if (GVar1 == NONE) {
@@ -632,13 +632,13 @@ void __cdecl R_RegisterGameDvars(void)
                        ,"%s\n\tThese dvars must be registered after game mode creation");
   }
   GVar1 = Com_GameMode_GetActiveGameMode();
-  uVar2 = 0x400c4;
+  flags = 0x400c4;
   if (GVar1 != SP) {
-    uVar2 = 0x40084;
+    flags = 0x40084;
   }
   Com_GameMode_GetActiveGameMode();
   DCONST_DVARMPFLT_r_sunsprite_size_override =
-       Dvar_RegisterFloat("LLPRKNTOS",-1.0,-1.0,1000.0,uVar2,
+       Dvar_RegisterFloat("LLPRKNTOS",-1.0,-1.0,1000.0,flags,
                           "[DconstMP] Override the .sun file for the sunsprite size; diameter in pixels at 640x480 and 80 fov, -1 means off"
                          );
   FX_RegisterGameDvars();
@@ -710,10 +710,10 @@ void __cdecl R_UpdateDvarGameModeDefaults(void)
 
 // 1422A0D90  R_GetRenderMemModeName  (gfx_d3d/r_dvars.cpp:4610)
 
-char * __cdecl R_GetRenderMemModeName(RenderMemMode param_1)
+char * __cdecl R_GetRenderMemModeName(RenderMemMode renderMemMode)
 
 {
-  if (Neo < param_1) {
+  if (Neo < renderMemMode) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dvars.cpp",0x1203,
                        ASSERT_TYPE_ASSERT,
@@ -722,19 +722,19 @@ char * __cdecl R_GetRenderMemModeName(RenderMemMode param_1)
                        "renderMemMode doesn\'t index ARRAY_COUNT( r_renderMemModeNames ) - 1\n\t%i not in [0, %i)"
                       );
   }
-  return r_renderMemModeNames[(int)param_1];
+  return r_renderMemModeNames[(int)renderMemMode];
 }
 
 
 // 1422A08E0  R_CheckDvarModified  (gfx_d3d/r_dvars.cpp:4618)
 
-bool __cdecl R_CheckDvarModified(dvar_t *param_1)
+bool __cdecl R_CheckDvarModified(dvar_t *dvar)
 
 {
-  if (param_1->modified == false) {
+  if (dvar->modified == false) {
     return false;
   }
-  Dvar_ClearModified(param_1);
+  Dvar_ClearModified(dvar);
   return true;
 }
 

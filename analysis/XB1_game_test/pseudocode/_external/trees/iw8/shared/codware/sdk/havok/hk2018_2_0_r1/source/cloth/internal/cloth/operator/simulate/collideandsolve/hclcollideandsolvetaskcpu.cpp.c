@@ -3,7 +3,7 @@
 // 143983BC0  _zeroCachedContacts  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/internal/cloth/operator/simulate/collideandsolve/hclcollideandsolvetask.cxx:11)
 // global g_vectorfConstants 1486eced0 HighGlobal __m128 (16)
 
-void __cdecl _zeroCachedContacts(hclSimClothInstance *param_1)
+void __cdecl _zeroCachedContacts(hclSimClothInstance *simClothInstance)
 
 {
   __m128 *p_Var1;
@@ -17,24 +17,24 @@ void __cdecl _zeroCachedContacts(hclSimClothInstance *param_1)
   uint uVar9;
   
   _Var3 = g_vectorfConstants[5];
-  uVar4 = (param_1->m_simClothData->m_maxPinchedParticleIndex -
-          param_1->m_simClothData->m_minPinchedParticleIndex) + 1;
+  uVar4 = (simClothInstance->m_simClothData->m_maxPinchedParticleIndex -
+          simClothInstance->m_simClothData->m_minPinchedParticleIndex) + 1;
   iVar7 = (uVar4 + 0xf >> 4) - 1;
-  p_Var1 = (__m128 *)(param_1->m_contactPointSet).m_contactEnabled;
+  p_Var1 = (__m128 *)(simClothInstance->m_contactPointSet).m_contactEnabled;
   _Var2 = g_vectorfConstants[5];
   for (iVar5 = iVar7; g_vectorfConstants[5] = _Var2, -1 < iVar5; iVar5 = iVar5 + -1) {
     *p_Var1 = _Var3;
     p_Var1 = p_Var1 + 1;
     _Var2 = g_vectorfConstants[5];
   }
-  p_Var1 = (__m128 *)(param_1->m_contactPointSet).m_particlePinched;
+  p_Var1 = (__m128 *)(simClothInstance->m_contactPointSet).m_particlePinched;
   for (; -1 < iVar7; iVar7 = iVar7 + -1) {
     *p_Var1 = _Var2;
     p_Var1 = p_Var1 + 1;
   }
   uVar9 = uVar4 + 0xf >> 2 & 0x3ffffffc;
   if (uVar9 != 0) {
-    psVar8 = (param_1->m_contactPointSet).m_contactPinchPriority;
+    psVar8 = (simClothInstance->m_contactPointSet).m_contactPinchPriority;
     for (uVar6 = (ulonglong)uVar9; uVar6 != 0; uVar6 = uVar6 - 1) {
       psVar8[0] = -1;
       psVar8[1] = -1;
@@ -49,7 +49,7 @@ void __cdecl _zeroCachedContacts(hclSimClothInstance *param_1)
 
 // 143983A50  _solveEnabledCachedContactsCPU  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/internal/cloth/operator/simulate/collideandsolve/hclcollideandsolvetaskcpu.cpp:38)
 
-void __cdecl _solveEnabledCachedContactsCPU(hclSimClothInstance *param_1,float param_2)
+void __cdecl _solveEnabledCachedContactsCPU(hclSimClothInstance *simClothInstance,float timestep)
 
 {
   float *pfVar1;
@@ -74,18 +74,19 @@ void __cdecl _solveEnabledCachedContactsCPU(hclSimClothInstance *param_1,float p
   undefined1 auVar19 [16];
   
   auVar18._4_60_ = in_register_00001244;
-  auVar18._0_4_ = param_2;
-  phVar9 = param_1->m_simClothData;
+  auVar18._0_4_ = timestep;
+  phVar9 = simClothInstance->m_simClothData;
   uVar8 = phVar9->m_maxPinchedParticleIndex;
   uVar7 = phVar9->m_minPinchedParticleIndex;
   for (uVar13 = uVar7; uVar13 <= uVar8; uVar13 = uVar13 + 1) {
     uVar14 = (ulonglong)uVar13;
     uVar11 = uVar13 - uVar7;
-    if ((param_1->m_contactPointSet).m_contactEnabled[uVar11].m_bool != '\0') {
-      lVar10 = *(longlong *)&param_1->m_particlePositionsPrevious;
-      pCVar12 = (param_1->m_contactPointSet).m_contactPoints + uVar11;
+    if ((simClothInstance->m_contactPointSet).m_contactEnabled[uVar11].m_bool != '\0') {
+      lVar10 = *(longlong *)&simClothInstance->m_particlePositionsPrevious;
+      pCVar12 = (simClothInstance->m_contactPointSet).m_contactPoints + uVar11;
       auVar4 = *(undefined1 (*) [16])(pCVar12->m_contactNormal).m_quad.m128_f32;
-      auVar5 = *(undefined1 (*) [16])(*(longlong *)&param_1->m_particlePositions + uVar14 * 0x10);
+      auVar5 = *(undefined1 (*) [16])
+                (*(longlong *)&simClothInstance->m_particlePositions + uVar14 * 0x10);
       auVar17 = vsubps_avx(auVar5,(undefined1  [16])(pCVar12->m_contactPoint).m_quad);
       uVar2 = *(undefined4 *)(*(longlong *)&phVar9->m_particleDatas + 8 + uVar14 * 0x10);
       auVar16._4_4_ = uVar2;
@@ -113,7 +114,8 @@ void __cdecl _solveEnabledCachedContactsCPU(hclSimClothInstance *param_1,float p
       auVar15._12_4_ = auVar5._12_4_ * auVar4._12_4_;
       auVar4 = vsubps_avx(auVar17,auVar15);
       fVar3 = *(float *)(*(longlong *)&phVar9->m_particleDatas + 0xc + uVar14 * 0x10);
-      *(undefined1 (*) [16])(*(longlong *)&param_1->m_particlePositions + uVar14 * 0x10) = auVar19;
+      *(undefined1 (*) [16])(*(longlong *)&simClothInstance->m_particlePositions + uVar14 * 0x10) =
+           auVar19;
       pfVar1 = (float *)(lVar10 + uVar14 * 0x10);
       *pfVar1 = auVar4._0_4_ * fVar3 + auVar6._0_4_;
       pfVar1[1] = auVar4._4_4_ * fVar3 + auVar6._4_4_;
@@ -5620,50 +5622,54 @@ LAB_14397ab54:
 
 void __thiscall
 hclSimulateOperator::_collideAndSolveVirtualCollisionPointsCpu
-          (hclSimulateOperator *this,hclOperatorExecutionData *param_1,hclSimClothInstance *param_2,
-          bool param_3,bool param_4,float param_5,bool param_6)
+          (hclSimulateOperator *this,hclOperatorExecutionData *data,
+          hclSimClothInstance *simClothInstance,bool doPinchEnabledCollidables,
+          bool doNonPinchEnabledCollidables,float timestep,bool vcpDataNeedsUpdating)
 
 {
   LandscapeCollisionData *pLVar1;
-  hkVector4f *phVar2;
-  hkMonitorStream *phVar3;
+  hkVector4f *contactPlanesAddress;
+  hkMonitorStream *phVar2;
   undefined1 auStackY_68 [32];
   __m128 local_38;
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_2->m_virtualCollisionPointsFlags != 0) {
-    if ((param_6) && ((param_2->m_virtualCollisionPointsFlags >> 2 & 1) != 0)) {
-      pLVar1 = hclSimClothInstance::getLandscapeCollisionData(param_2);
+  if (simClothInstance->m_virtualCollisionPointsFlags != 0) {
+    if ((vcpDataNeedsUpdating) && ((simClothInstance->m_virtualCollisionPointsFlags >> 2 & 1) != 0))
+    {
+      pLVar1 = hclSimClothInstance::getLandscapeCollisionData(simClothInstance);
       local_38.m128_f32[0] = pLVar1->m_collisionTolerance;
       local_38.m128_f32[1] = local_38.m128_f32[0];
       local_38.m128_f32[2] = local_38.m128_f32[0];
       local_38.m128_f32[3] = local_38.m128_f32[0];
       hclVirtualCollisionPointsRuntimeData::update
-                (&param_2->m_virtualCollisionPointsRuntimeData,param_2->m_simClothData,
-                 &param_2->m_particlePositions,&param_2->m_particlePositionsPrevious,
-                 (hkSimdFloat32 *)&local_38);
+                (&simClothInstance->m_virtualCollisionPointsRuntimeData,
+                 simClothInstance->m_simClothData,&simClothInstance->m_particlePositions,
+                 &simClothInstance->m_particlePositionsPrevious,(hkSimdFloat32 *)&local_38);
       _computeContactPlanesForVirtualCollisionPointsCpu
-                (this,param_1,param_2,
-                 &(param_2->m_virtualCollisionPointsRuntimeData).m_contactPlanes);
+                (this,data,simClothInstance,
+                 &(simClothInstance->m_virtualCollisionPointsRuntimeData).m_contactPlanes);
     }
-    phVar2 = hclSimClothInstance::getLandscapePlanesAddress(param_2);
-    if ((param_2->m_virtualCollisionPointsFlags >> 2 & 1) != 0) {
+    contactPlanesAddress = hclSimClothInstance::getLandscapePlanesAddress(simClothInstance);
+    if ((simClothInstance->m_virtualCollisionPointsFlags >> 2 & 1) != 0) {
       hclSimClothInstance::setLandscapePlanesAddress
-                (param_2,(param_2->m_virtualCollisionPointsRuntimeData).m_contactPlanes.m_data);
+                (simClothInstance,
+                 (simClothInstance->m_virtualCollisionPointsRuntimeData).m_contactPlanes.m_data);
     }
     hclClothIWProfileStart("VCP Collision");
-    phVar3 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-    if (phVar3 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerBegin(phVar3,"TtVCP Collision");
+    phVar2 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+    if (phVar2 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerBegin(phVar2,"TtVCP Collision");
     }
-    _iterateCollidables(param_2,param_3,param_4,param_5,true);
-    phVar3 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-    if (phVar3 != (hkMonitorStream *)0x0) {
-      hkMonitorStream::timerEnd(phVar3,"Et");
+    _iterateCollidables(simClothInstance,doPinchEnabledCollidables,doNonPinchEnabledCollidables,
+                        timestep,true);
+    phVar2 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
+    if (phVar2 != (hkMonitorStream *)0x0) {
+      hkMonitorStream::timerEnd(phVar2,"Et");
     }
     hclClothIWProfileEnd();
-    hclSimClothInstance::setLandscapePlanesAddress(param_2,phVar2);
+    hclSimClothInstance::setLandscapePlanesAddress(simClothInstance,contactPlanesAddress);
   }
   return;
 }
@@ -5674,8 +5680,8 @@ hclSimulateOperator::_collideAndSolveVirtualCollisionPointsCpu
 
 void __thiscall
 hclSimulateOperator::_collideAndSolveTaskCpu
-          (hclSimulateOperator *this,hclOperatorExecutionData *param_1,hclSimClothInstance *param_2,
-          float param_3)
+          (hclSimulateOperator *this,hclOperatorExecutionData *data,
+          hclSimClothInstance *simClothInstance,float timestep)
 
 {
   undefined8 uVar1;
@@ -5698,11 +5704,11 @@ hclSimulateOperator::_collideAndSolveTaskCpu
   undefined8 *local_res10;
   
   auVar16._4_60_ = in_register_000012c4;
-  auVar16._0_4_ = param_3;
+  auVar16._0_4_ = timestep;
   auVar16 = ZEXT1664(auVar16._0_16_);
   phVar7 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   bVar6 = hclTimerVolumeTags::addMonitorStreamTag
-                    (&param_1->m_world->m_timerVolumeTags,phVar7,COLLIDE_AND_SOLVE);
+                    (&data->m_world->m_timerVolumeTags,phVar7,COLLIDE_AND_SOLVE);
   hclClothIWProfileStart("Collide And Solve");
   phVar8 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (phVar8 != (hkMonitorStream *)0x0) {
@@ -5722,9 +5728,9 @@ hclSimulateOperator::_collideAndSolveTaskCpu
       puVar15 = local_res10;
     }
   }
-  if (((param_2->m_pinchDetectionEnabled).m_bool != '\0') &&
-     (lVar14 = (longlong)param_2->m_runtimeCollidablesSize, 0 < lVar14)) {
-    phVar10 = &param_2->m_runtimeCollidables->m_pinchDetectionEnabled;
+  if (((simClothInstance->m_pinchDetectionEnabled).m_bool != '\0') &&
+     (lVar14 = (longlong)simClothInstance->m_runtimeCollidablesSize, 0 < lVar14)) {
+    phVar10 = &simClothInstance->m_runtimeCollidables->m_pinchDetectionEnabled;
     puVar11 = puVar12;
     do {
       pcVar5 = &phVar10->m_bool;
@@ -5742,7 +5748,7 @@ hclSimulateOperator::_collideAndSolveTaskCpu
       if (phVar8 != (hkMonitorStream *)0x0) {
         hkMonitorStream::timerBegin(phVar8,"TtzeroCachedContacts");
       }
-      _zeroCachedContacts(param_2);
+      _zeroCachedContacts(simClothInstance);
       phVar8 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
       if (phVar8 != (hkMonitorStream *)0x0) {
         hkMonitorStream::timerEnd(phVar8,"Et");
@@ -5753,7 +5759,7 @@ hclSimulateOperator::_collideAndSolveTaskCpu
       if (phVar8 != (hkMonitorStream *)0x0) {
         hkMonitorStream::timerBegin(phVar8,"TtiterateCollidables pinch-enabled");
       }
-      _iterateCollidables(param_2,true,false,auVar16._0_4_,false);
+      _iterateCollidables(simClothInstance,true,false,auVar16._0_4_,false);
       phVar8 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
       if (phVar8 != (hkMonitorStream *)0x0) {
         hkMonitorStream::timerEnd(phVar8,"Et");
@@ -5764,30 +5770,30 @@ hclSimulateOperator::_collideAndSolveTaskCpu
       if (phVar8 != (hkMonitorStream *)0x0) {
         hkMonitorStream::timerBegin(phVar8,"Ttsolve contacts");
       }
-      _solveEnabledCachedContactsCPU(param_2,auVar16._0_4_);
+      _solveEnabledCachedContactsCPU(simClothInstance,auVar16._0_4_);
       phVar8 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
       if (phVar8 != (hkMonitorStream *)0x0) {
         hkMonitorStream::timerEnd(phVar8,"Et");
       }
       hclClothIWProfileEnd();
-      if (param_2->m_virtualCollisionPointsFlags != 0) {
+      if (simClothInstance->m_virtualCollisionPointsFlags != 0) {
         _collideAndSolveVirtualCollisionPointsCpu
-                  (this,param_1,param_2,true,false,auVar16._0_4_,true);
+                  (this,data,simClothInstance,true,false,auVar16._0_4_,true);
       }
-      _iterateCollidables(param_2,false,true,auVar16._0_4_,false);
-      if (param_2->m_virtualCollisionPointsFlags != 0) {
+      _iterateCollidables(simClothInstance,false,true,auVar16._0_4_,false);
+      if (simClothInstance->m_virtualCollisionPointsFlags != 0) {
         _collideAndSolveVirtualCollisionPointsCpu
-                  (this,param_1,param_2,false,true,auVar16._0_4_,false);
+                  (this,data,simClothInstance,false,true,auVar16._0_4_,false);
       }
-      phVar9 = param_2->m_simClothData;
+      phVar9 = simClothInstance->m_simClothData;
       if (0 < *(int *)&(phVar9->m_antiPinchConstraintSets).field_0x8) {
         auVar16 = ZEXT464(0x3f800000);
         puVar11 = puVar12;
         do {
           plVar4 = *(longlong **)
                     ((longlong)puVar12 + *(longlong *)&phVar9->m_antiPinchConstraintSets);
-          (**(code **)(*plVar4 + 0x30))(plVar4,param_2,auVar16._0_8_,0);
-          phVar9 = param_2->m_simClothData;
+          (**(code **)(*plVar4 + 0x30))(plVar4,simClothInstance,auVar16._0_8_,0);
+          phVar9 = simClothInstance->m_simClothData;
           puVar12 = puVar12 + 1;
           uVar13 = (int)puVar11 + 1;
           puVar11 = (undefined8 *)(ulonglong)uVar13;
@@ -5796,22 +5802,23 @@ hclSimulateOperator::_collideAndSolveTaskCpu
       goto LAB_14397a66d;
     }
   }
-  _iterateCollidables(param_2,true,true,auVar16._0_4_,false);
-  if (param_2->m_virtualCollisionPointsFlags != 0) {
-    _collideAndSolveVirtualCollisionPointsCpu(this,param_1,param_2,true,true,auVar16._0_4_,true);
+  _iterateCollidables(simClothInstance,true,true,auVar16._0_4_,false);
+  if (simClothInstance->m_virtualCollisionPointsFlags != 0) {
+    _collideAndSolveVirtualCollisionPointsCpu
+              (this,data,simClothInstance,true,true,auVar16._0_4_,true);
   }
 LAB_14397a66d:
   if (bVar6) {
-    bVar6 = hkAabb::isValid(&param_2->m_collisionParticlesAabb);
+    bVar6 = hkAabb::isValid(&simClothInstance->m_collisionParticlesAabb);
     if (!bVar6) {
-      hclSimClothInstance::updateAabbs(param_2);
+      hclSimClothInstance::updateAabbs(simClothInstance);
     }
-    _Var2 = (param_2->m_collisionParticlesAabb).m_min.m_quad;
+    _Var2 = (simClothInstance->m_collisionParticlesAabb).m_min.m_quad;
     uVar1 = vmovlps_avx((undefined1  [16])_Var2);
     *puVar15 = uVar1;
     uVar3 = vextractps_avx((undefined1  [16])_Var2,2);
     *(undefined4 *)(puVar15 + 1) = uVar3;
-    _Var2 = (param_2->m_collisionParticlesAabb).m_max.m_quad;
+    _Var2 = (simClothInstance->m_collisionParticlesAabb).m_max.m_quad;
     uVar1 = vmovlps_avx((undefined1  [16])_Var2);
     *(undefined8 *)((longlong)puVar15 + 0xc) = uVar1;
     uVar3 = vextractps_avx((undefined1  [16])_Var2,2);
@@ -5838,9 +5845,10 @@ LAB_14397a66d:
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclPinchedContactHandlerCPU>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclRealParticleHandler *param_7,hclPinchedContactHandlerCPU *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclRealParticleHandler *particleTypeHandler,hclPinchedContactHandlerCPU *contactHandler)
 
 {
   undefined4 uVar1;
@@ -5936,7 +5944,7 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclPinch
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStack_398;
-  phVar3 = param_1->m_shape;
+  phVar3 = pCollidable->m_shape;
   auVar35._0_8_ = phVar3[1]._padding_;
   auVar35._8_8_ = phVar3[1]._padding_;
   auVar8._0_8_ = phVar3[1]._padding_;
@@ -5946,61 +5954,61 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclPinch
   auVar74 = vshufps_avx(auVar35,auVar35,0x55);
   auVar35 = vshufps_avx(auVar35,auVar35,0xaa);
   local_2f8.m128_f32[0] =
-       auVar78._0_4_ * *(float *)&(param_1->m_transform).m_rotation +
-       auVar74._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x10 +
-       auVar35._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x20 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[0];
+       auVar78._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation +
+       auVar74._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x10 +
+       auVar35._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x20 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[0];
   local_2f8.m128_f32[1] =
-       auVar78._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x4 +
-       auVar74._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x14 +
-       auVar35._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x24 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[1];
+       auVar78._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x4 +
+       auVar74._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x14 +
+       auVar35._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x24 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[1];
   local_2f8.m128_f32[2] =
-       auVar78._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x8 +
-       auVar74._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x18 +
-       auVar35._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x28 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[2];
+       auVar78._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x8 +
+       auVar74._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x18 +
+       auVar35._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x28 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[2];
   local_2f8.m128_f32[3] =
-       auVar78._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0xc +
-       auVar74._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x1c +
-       auVar35._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x2c +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[3];
+       auVar78._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0xc +
+       auVar74._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x1c +
+       auVar35._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x2c +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[3];
   auVar35 = vshufps_avx(auVar8,auVar8,0);
   auVar78 = vshufps_avx(auVar8,auVar8,0x55);
   auVar8 = vshufps_avx(auVar8,auVar8,0xaa);
   local_308.m128_f32[0] =
-       auVar35._0_4_ * *(float *)&(param_1->m_transform).m_rotation +
-       auVar78._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x10 +
-       auVar8._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x20 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[0];
+       auVar35._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation +
+       auVar78._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x10 +
+       auVar8._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x20 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[0];
   local_308.m128_f32[1] =
-       auVar35._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x4 +
-       auVar78._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x14 +
-       auVar8._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x24 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[1];
+       auVar35._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x4 +
+       auVar78._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x14 +
+       auVar8._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x24 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[1];
   local_308.m128_f32[2] =
-       auVar35._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x8 +
-       auVar78._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x18 +
-       auVar8._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x28 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[2];
+       auVar35._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x8 +
+       auVar78._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x18 +
+       auVar8._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x28 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[2];
   local_308.m128_f32[3] =
-       auVar35._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0xc +
-       auVar78._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x1c +
-       auVar8._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x2c +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[3];
-  local_368 = param_3;
-  local_360 = param_2;
+       auVar35._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0xc +
+       auVar78._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x1c +
+       auVar8._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x2c +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[3];
+  local_368 = radii;
+  local_360 = particles;
   phVar12 = hclCapsuleShape::hclCapsuleShape
                       (local_2e8,(hkVector4f *)&local_2f8,(hkVector4f *)&local_308,
                        *(float *)&phVar3[2]._padding_);
-  uVar15 = param_2->m_size;
-  fVar58 = param_1->m_pinchDetectionRadius;
+  uVar15 = particles->m_size;
+  fVar58 = pCollidable->m_pinchDetectionRadius;
   auVar78._4_4_ = fVar58;
   auVar78._0_4_ = fVar58;
   auVar78._8_4_ = fVar58;
   auVar78._12_4_ = fVar58;
-  puVar19 = param_2->m_data;
-  lVar4 = *(longlong *)&param_5->m_particlePositions;
+  puVar19 = particles->m_data;
+  lVar4 = *(longlong *)&simClothInstance->m_particlePositions;
   uVar18 = 0;
   uVar16 = (ushort)((int)(uVar15 + ((int)uVar15 >> 0x1f & 3U)) >> 2);
   if (uVar16 != 0) {
@@ -6139,17 +6147,18 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclPinch
       auVar68._8_4_ = auVar70._8_4_ * fVar31 + auVar77._8_4_;
       auVar68._12_4_ = auVar70._12_4_ * fVar32 + auVar77._12_4_;
       auVar35 = vsubps_avx(auVar22,auVar37);
-      auVar35 = vsubps_avx(auVar35,*(undefined1 (*) [16])(param_3->m_data + uVar18 * 4));
+      auVar35 = vsubps_avx(auVar35,*(undefined1 (*) [16])(radii->m_data + uVar18 * 4));
       auVar8 = vsubps_avx(auVar35,auVar78);
       auVar35 = vcmpps_avx(auVar8,auVar74,1);
       uVar15 = vmovmskps_avx(auVar35);
       if ((uVar15 & 1) != 0) {
-        uVar17 = uVar17 - param_8->m_minPinchedParticleIndex;
-        auVar33 = vsubps_avx(auVar61,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar35 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        psVar5 = param_8->m_contactPinchPriorityInOut;
-        cVar2 = param_1->m_pinchDetectionPriority;
-        phVar6 = param_8->m_contactEnabledInOut;
+        uVar17 = uVar17 - contactHandler->m_minPinchedParticleIndex;
+        auVar33 = vsubps_avx(auVar61,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        auVar35 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        psVar5 = contactHandler->m_contactPinchPriorityInOut;
+        cVar2 = pCollidable->m_pinchDetectionPriority;
+        phVar6 = contactHandler->m_contactEnabledInOut;
         auVar22 = vshufps_avx(auVar33,auVar33,0xc9);
         auVar45._0_4_ = auVar22._0_4_ * auVar35._0_4_;
         auVar45._4_4_ = auVar22._4_4_ * auVar35._4_4_;
@@ -6160,18 +6169,18 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclPinch
         auVar37._4_4_ = auVar35._4_4_ * auVar33._4_4_;
         auVar37._8_4_ = auVar35._8_4_ * auVar33._8_4_;
         auVar37._12_4_ = auVar35._12_4_ * auVar33._12_4_;
-        fVar58 = param_1->m_pinchDetectionRadius;
+        fVar58 = pCollidable->m_pinchDetectionRadius;
         auVar35 = vsubps_avx(auVar45,auVar37);
         auVar35 = vshufps_avx(auVar35,auVar35,0xc9);
-        auVar46._0_4_ = auVar35._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar46._4_4_ = auVar35._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar46._8_4_ = auVar35._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar46._12_4_ = auVar35._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar17].m_bool = (byte)~psVar5[uVar17] >> 7;
+        auVar46._0_4_ = auVar35._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar46._4_4_ = auVar35._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar46._8_4_ = auVar35._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar46._12_4_ = auVar35._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar17].m_bool = (byte)~psVar5[uVar17] >> 7;
         if (psVar5[uVar17] < cVar2) {
           local_318 = auVar8._0_4_;
           psVar5[uVar17] = cVar2;
-          pCVar13 = param_8->m_contactPointsOut + uVar17;
+          pCVar13 = contactHandler->m_contactPointsOut + uVar17;
           auVar23._0_4_ = local_318 + fVar58;
           auVar23._4_4_ = local_318 + fVar58;
           auVar23._8_4_ = local_318 + fVar58;
@@ -6194,12 +6203,13 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclPinch
         }
       }
       if ((uVar15 & 2) != 0) {
-        auVar61 = vsubps_avx(auVar63,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        uVar14 = uVar14 - param_8->m_minPinchedParticleIndex;
-        auVar35 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        psVar5 = param_8->m_contactPinchPriorityInOut;
-        cVar2 = param_1->m_pinchDetectionPriority;
-        phVar6 = param_8->m_contactEnabledInOut;
+        auVar61 = vsubps_avx(auVar63,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        uVar14 = uVar14 - contactHandler->m_minPinchedParticleIndex;
+        auVar35 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        psVar5 = contactHandler->m_contactPinchPriorityInOut;
+        cVar2 = pCollidable->m_pinchDetectionPriority;
+        phVar6 = contactHandler->m_contactEnabledInOut;
         auVar22 = vshufps_avx(auVar61,auVar61,0xc9);
         auVar47._0_4_ = auVar22._0_4_ * auVar35._0_4_;
         auVar47._4_4_ = auVar22._4_4_ * auVar35._4_4_;
@@ -6210,18 +6220,18 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclPinch
         auVar38._4_4_ = auVar35._4_4_ * auVar61._4_4_;
         auVar38._8_4_ = auVar35._8_4_ * auVar61._8_4_;
         auVar38._12_4_ = auVar35._12_4_ * auVar61._12_4_;
-        fVar58 = param_1->m_pinchDetectionRadius;
+        fVar58 = pCollidable->m_pinchDetectionRadius;
         auVar35 = vsubps_avx(auVar47,auVar38);
         auVar35 = vshufps_avx(auVar35,auVar35,0xc9);
-        auVar48._0_4_ = auVar35._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar48._4_4_ = auVar35._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar48._8_4_ = auVar35._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar48._12_4_ = auVar35._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar14].m_bool = (byte)~psVar5[uVar14] >> 7;
+        auVar48._0_4_ = auVar35._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar48._4_4_ = auVar35._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar48._8_4_ = auVar35._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar48._12_4_ = auVar35._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar14].m_bool = (byte)~psVar5[uVar14] >> 7;
         if (psVar5[uVar14] < cVar2) {
           fStack_314 = auVar8._4_4_;
           psVar5[uVar14] = cVar2;
-          pCVar13 = param_8->m_contactPointsOut + uVar14;
+          pCVar13 = contactHandler->m_contactPointsOut + uVar14;
           auVar24._0_4_ = fStack_314 + fVar58;
           auVar24._4_4_ = fStack_314 + fVar58;
           auVar24._8_4_ = fStack_314 + fVar58;
@@ -6248,12 +6258,13 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclPinch
         }
       }
       if ((uVar15 & 4) != 0) {
-        auVar61 = vsubps_avx(auVar44,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        uVar20 = uVar20 - param_8->m_minPinchedParticleIndex;
-        auVar35 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        psVar5 = param_8->m_contactPinchPriorityInOut;
-        cVar2 = param_1->m_pinchDetectionPriority;
-        phVar6 = param_8->m_contactEnabledInOut;
+        auVar61 = vsubps_avx(auVar44,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        uVar20 = uVar20 - contactHandler->m_minPinchedParticleIndex;
+        auVar35 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        psVar5 = contactHandler->m_contactPinchPriorityInOut;
+        cVar2 = pCollidable->m_pinchDetectionPriority;
+        phVar6 = contactHandler->m_contactEnabledInOut;
         auVar22 = vshufps_avx(auVar61,auVar61,0xc9);
         auVar49._0_4_ = auVar22._0_4_ * auVar35._0_4_;
         auVar49._4_4_ = auVar22._4_4_ * auVar35._4_4_;
@@ -6264,18 +6275,18 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclPinch
         auVar39._4_4_ = auVar35._4_4_ * auVar61._4_4_;
         auVar39._8_4_ = auVar35._8_4_ * auVar61._8_4_;
         auVar39._12_4_ = auVar35._12_4_ * auVar61._12_4_;
-        fVar58 = param_1->m_pinchDetectionRadius;
+        fVar58 = pCollidable->m_pinchDetectionRadius;
         auVar35 = vsubps_avx(auVar49,auVar39);
         auVar35 = vshufps_avx(auVar35,auVar35,0xc9);
-        auVar50._0_4_ = auVar35._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar50._4_4_ = auVar35._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar50._8_4_ = auVar35._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar50._12_4_ = auVar35._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar20].m_bool = (byte)~psVar5[uVar20] >> 7;
+        auVar50._0_4_ = auVar35._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar50._4_4_ = auVar35._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar50._8_4_ = auVar35._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar50._12_4_ = auVar35._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar20].m_bool = (byte)~psVar5[uVar20] >> 7;
         if (psVar5[uVar20] < cVar2) {
           fStack_310 = auVar8._8_4_;
           psVar5[uVar20] = cVar2;
-          pCVar13 = param_8->m_contactPointsOut + uVar20;
+          pCVar13 = contactHandler->m_contactPointsOut + uVar20;
           auVar25._0_4_ = fStack_310 + fVar58;
           auVar25._4_4_ = fStack_310 + fVar58;
           auVar25._8_4_ = fStack_310 + fVar58;
@@ -6302,12 +6313,13 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclPinch
         }
       }
       if ((uVar15 & 8) != 0) {
-        auVar61 = vsubps_avx(auVar68,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        uVar21 = uVar21 - param_8->m_minPinchedParticleIndex;
-        auVar35 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        psVar5 = param_8->m_contactPinchPriorityInOut;
-        cVar2 = param_1->m_pinchDetectionPriority;
-        phVar6 = param_8->m_contactEnabledInOut;
+        auVar61 = vsubps_avx(auVar68,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        uVar21 = uVar21 - contactHandler->m_minPinchedParticleIndex;
+        auVar35 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        psVar5 = contactHandler->m_contactPinchPriorityInOut;
+        cVar2 = pCollidable->m_pinchDetectionPriority;
+        phVar6 = contactHandler->m_contactEnabledInOut;
         auVar22 = vshufps_avx(auVar61,auVar61,0xc9);
         auVar51._0_4_ = auVar22._0_4_ * auVar35._0_4_;
         auVar51._4_4_ = auVar22._4_4_ * auVar35._4_4_;
@@ -6318,18 +6330,18 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclPinch
         auVar40._4_4_ = auVar35._4_4_ * auVar61._4_4_;
         auVar40._8_4_ = auVar35._8_4_ * auVar61._8_4_;
         auVar40._12_4_ = auVar35._12_4_ * auVar61._12_4_;
-        fVar58 = param_1->m_pinchDetectionRadius;
+        fVar58 = pCollidable->m_pinchDetectionRadius;
         auVar35 = vsubps_avx(auVar51,auVar40);
         auVar35 = vshufps_avx(auVar35,auVar35,0xc9);
-        auVar52._0_4_ = auVar35._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar52._4_4_ = auVar35._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar52._8_4_ = auVar35._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar52._12_4_ = auVar35._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar21].m_bool = (byte)~psVar5[uVar21] >> 7;
+        auVar52._0_4_ = auVar35._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar52._4_4_ = auVar35._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar52._8_4_ = auVar35._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar52._12_4_ = auVar35._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar21].m_bool = (byte)~psVar5[uVar21] >> 7;
         if (psVar5[uVar21] < cVar2) {
           fStack_30c = auVar8._12_4_;
           psVar5[uVar21] = cVar2;
-          pCVar13 = param_8->m_contactPointsOut + uVar21;
+          pCVar13 = contactHandler->m_contactPointsOut + uVar21;
           auVar26._0_4_ = fStack_30c + fVar58;
           auVar26._4_4_ = fStack_30c + fVar58;
           auVar26._8_4_ = fStack_30c + fVar58;
@@ -6353,7 +6365,7 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclPinch
       }
       uVar17 = (short)uVar18 + 1;
       uVar18 = (ulonglong)uVar17;
-      param_3 = local_368;
+      radii = local_368;
     } while (uVar17 < uVar16);
     uVar15 = (uint)(ushort)local_360->m_size;
   }
@@ -6374,7 +6386,7 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclPinch
       auVar71._12_4_ = fVar58;
       auVar22 = vsubps_avx((undefined1  [16])(phVar12->m_end).m_quad,auVar35);
       auVar8 = *(undefined1 (*) [16])
-                (*(longlong *)&param_5->m_particlePositions + (ulonglong)uVar16 * 0x10);
+                (*(longlong *)&simClothInstance->m_particlePositions + (ulonglong)uVar16 * 0x10);
       auVar74 = vsubps_avx(auVar8,auVar35);
       auVar74 = vdpps_avx(auVar74,auVar22,0x7f);
       auVar74 = vmaxss_avx(ZEXT416((uint)(auVar74._0_4_ * phVar12->m_capLenSqrdInv)),auVar75);
@@ -6410,7 +6422,7 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclPinch
       auVar60._8_4_ = auVar62._8_4_ * fVar58 + auVar69._8_4_;
       auVar60._12_4_ = auVar62._12_4_ * fVar58 + auVar69._12_4_;
       uVar1 = *(undefined4 *)
-               (*(longlong *)&param_5->m_simClothData->m_particleDatas + 8 +
+               (*(longlong *)&simClothInstance->m_simClothData->m_particleDatas + 8 +
                (ulonglong)uVar16 * 0x10);
       auVar27._4_4_ = uVar1;
       auVar27._0_4_ = uVar1;
@@ -6424,12 +6436,13 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclPinch
       auVar35 = vsubps_avx(auVar35,auVar27);
       auVar35 = vsubps_avx(auVar35,auVar78);
       if (auVar35._0_4_ < 0.0) {
-        uVar16 = uVar16 - param_8->m_minPinchedParticleIndex;
-        auVar8 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        auVar22 = vsubps_avx(auVar60,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        cVar2 = param_1->m_pinchDetectionPriority;
-        phVar6 = param_8->m_contactEnabledInOut;
-        psVar5 = param_8->m_contactPinchPriorityInOut;
+        uVar16 = uVar16 - contactHandler->m_minPinchedParticleIndex;
+        auVar8 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        auVar22 = vsubps_avx(auVar60,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        cVar2 = pCollidable->m_pinchDetectionPriority;
+        phVar6 = contactHandler->m_contactEnabledInOut;
+        psVar5 = contactHandler->m_contactPinchPriorityInOut;
         auVar74 = vshufps_avx(auVar8,auVar8,0xc9);
         auVar53._0_4_ = auVar74._0_4_ * auVar22._0_4_;
         auVar53._4_4_ = auVar74._4_4_ * auVar22._4_4_;
@@ -6440,17 +6453,17 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclPinch
         auVar42._4_4_ = auVar74._4_4_ * auVar8._4_4_;
         auVar42._8_4_ = auVar74._8_4_ * auVar8._8_4_;
         auVar42._12_4_ = auVar74._12_4_ * auVar8._12_4_;
-        fVar58 = param_1->m_pinchDetectionRadius;
+        fVar58 = pCollidable->m_pinchDetectionRadius;
         auVar8 = vsubps_avx(auVar42,auVar53);
         auVar8 = vshufps_avx(auVar8,auVar8,0xc9);
-        auVar54._0_4_ = auVar8._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar54._4_4_ = auVar8._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar54._8_4_ = auVar8._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar54._12_4_ = auVar8._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar16].m_bool = (byte)~psVar5[uVar16] >> 7;
+        auVar54._0_4_ = auVar8._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar54._4_4_ = auVar8._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar54._8_4_ = auVar8._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar54._12_4_ = auVar8._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar16].m_bool = (byte)~psVar5[uVar16] >> 7;
         if (psVar5[uVar16] < cVar2) {
           psVar5[uVar16] = cVar2;
-          pCVar13 = param_8->m_contactPointsOut + uVar16;
+          pCVar13 = contactHandler->m_contactPointsOut + uVar16;
           auVar35 = vshufps_avx(auVar35,auVar35,0);
           auVar28._0_4_ = auVar35._0_4_ + fVar58;
           auVar28._4_4_ = auVar35._4_4_ + fVar58;
@@ -6489,9 +6502,10 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclPinch
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclRegularContactHandler>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclRealParticleHandler *param_7,hclRegularContactHandler *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclRealParticleHandler *particleTypeHandler,hclRegularContactHandler *contactHandler)
 
 {
   undefined8 *puVar1;
@@ -6602,7 +6616,7 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclRegul
   ulonglong local_e8;
   
   local_e8 = __security_cookie ^ (ulonglong)auStack_3a8;
-  phVar5 = param_1->m_shape;
+  phVar5 = pCollidable->m_shape;
   auVar46._0_8_ = phVar5[1]._padding_;
   auVar46._8_8_ = phVar5[1]._padding_;
   auVar12._0_8_ = phVar5[1]._padding_;
@@ -6612,59 +6626,59 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclRegul
   auVar29 = vshufps_avx(auVar46,auVar46,0x55);
   auVar46 = vshufps_avx(auVar46,auVar46,0xaa);
   local_2f8.m128_f32[0] =
-       auVar11._0_4_ * *(float *)&(param_1->m_transform).m_rotation +
-       auVar29._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x10 +
-       auVar46._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x20 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[0];
+       auVar11._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation +
+       auVar29._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x10 +
+       auVar46._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x20 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[0];
   local_2f8.m128_f32[1] =
-       auVar11._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x4 +
-       auVar29._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x14 +
-       auVar46._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x24 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[1];
+       auVar11._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x4 +
+       auVar29._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x14 +
+       auVar46._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x24 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[1];
   local_2f8.m128_f32[2] =
-       auVar11._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x8 +
-       auVar29._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x18 +
-       auVar46._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x28 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[2];
+       auVar11._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x8 +
+       auVar29._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x18 +
+       auVar46._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x28 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[2];
   local_2f8.m128_f32[3] =
-       auVar11._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0xc +
-       auVar29._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x1c +
-       auVar46._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x2c +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[3];
+       auVar11._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0xc +
+       auVar29._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x1c +
+       auVar46._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x2c +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[3];
   auVar46 = vshufps_avx(auVar12,auVar12,0);
   auVar11 = vshufps_avx(auVar12,auVar12,0x55);
   auVar12 = vshufps_avx(auVar12,auVar12,0xaa);
   local_308.m128_f32[0] =
-       auVar46._0_4_ * *(float *)&(param_1->m_transform).m_rotation +
-       auVar11._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x10 +
-       auVar12._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x20 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[0];
+       auVar46._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation +
+       auVar11._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x10 +
+       auVar12._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x20 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[0];
   local_308.m128_f32[1] =
-       auVar46._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x4 +
-       auVar11._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x14 +
-       auVar12._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x24 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[1];
+       auVar46._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x4 +
+       auVar11._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x14 +
+       auVar12._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x24 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[1];
   local_308.m128_f32[2] =
-       auVar46._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x8 +
-       auVar11._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x18 +
-       auVar12._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x28 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[2];
+       auVar46._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x8 +
+       auVar11._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x18 +
+       auVar12._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x28 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[2];
   local_308.m128_f32[3] =
-       auVar46._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0xc +
-       auVar11._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x1c +
-       auVar12._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x2c +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[3];
-  local_368 = param_5;
-  local_380 = param_4;
-  local_378 = param_3;
-  local_370 = param_2;
+       auVar46._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0xc +
+       auVar11._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x1c +
+       auVar12._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x2c +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[3];
+  local_368 = simClothInstance;
+  local_380 = frictions;
+  local_378 = radii;
+  local_370 = particles;
   phVar19 = hclCapsuleShape::hclCapsuleShape
                       (local_2e8,(hkVector4f *)&local_2f8,(hkVector4f *)&local_308,
                        *(float *)&phVar5[2]._padding_);
-  uVar18 = param_2->m_size;
-  lVar6 = *(longlong *)&param_5->m_particlePositions;
-  puVar26 = param_2->m_data;
-  lVar7 = *(longlong *)&param_5->m_particlePositionsPrevious;
+  uVar18 = particles->m_size;
+  lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
+  puVar26 = particles->m_data;
+  lVar7 = *(longlong *)&simClothInstance->m_particlePositionsPrevious;
   uVar24 = 0;
   uVar17 = (ushort)((int)(uVar18 + ((int)uVar18 >> 0x1f & 3U)) >> 2);
   if (uVar17 != 0) {
@@ -6678,7 +6692,7 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclRegul
       uVar25 = (ulonglong)puVar26[2];
       uVar4 = puVar26[3];
       uVar27 = (ulonglong)uVar22;
-      pauVar20 = (undefined1 (*) [16])(param_3->m_data + uVar24 * 4);
+      pauVar20 = (undefined1 (*) [16])(radii->m_data + uVar24 * 4);
       uVar21 = (ulonglong)*puVar26;
       puVar26 = puVar26 + 4;
       auVar12 = *(undefined1 (*) [16])(lVar6 + uVar27 * 0x10);
@@ -6825,12 +6839,13 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclRegul
         auVar11 = vsubps_avx(auVar46,auVar76);
         auVar11 = vdpps_avx(auVar11,auVar81,0x7f);
         auVar11 = vsubps_avx(auVar31,auVar11);
-        auVar29 = vsubps_avx(auVar76,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
+        auVar29 = vsubps_avx(auVar76,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
         auVar68._0_4_ = auVar11._0_4_ * auVar81._0_4_ + auVar46._0_4_;
         auVar68._4_4_ = auVar11._4_4_ * auVar81._4_4_ + auVar46._4_4_;
         auVar68._8_4_ = auVar11._8_4_ * auVar81._8_4_ + auVar46._8_4_;
         auVar68._12_4_ = auVar11._12_4_ * auVar81._12_4_ + auVar46._12_4_;
-        auVar46 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
+        auVar46 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
         auVar11 = vshufps_avx(auVar29,auVar29,0xc9);
         auVar55._0_4_ = auVar11._0_4_ * auVar46._0_4_;
         auVar55._4_4_ = auVar11._4_4_ * auVar46._4_4_;
@@ -6843,11 +6858,14 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclRegul
         auVar48._12_4_ = auVar46._12_4_ * auVar29._12_4_;
         auVar46 = vsubps_avx(auVar55,auVar48);
         auVar46 = vshufps_avx(auVar46,auVar46,0xc9);
-        auVar56._0_4_ = (auVar46._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar56._4_4_ = (auVar46._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * param_6;
-        auVar56._8_4_ = (auVar46._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * param_6;
-        auVar56._12_4_ = (auVar46._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * param_6
-        ;
+        auVar56._0_4_ =
+             (auVar46._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar56._4_4_ =
+             (auVar46._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * timestep;
+        auVar56._8_4_ =
+             (auVar46._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * timestep;
+        auVar56._12_4_ =
+             (auVar46._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * timestep;
         auVar46 = vsubps_avx(auVar68,auVar12);
         auVar11 = vsubps_avx(auVar46,auVar56);
         local_318 = (float)uVar15;
@@ -6874,12 +6892,13 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclRegul
         auVar12 = vsubps_avx(auVar46,auVar89);
         auVar12 = vdpps_avx(auVar12,auVar67,0x7f);
         auVar12 = vsubps_avx(auVar33,auVar12);
-        auVar11 = vsubps_avx(auVar89,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
+        auVar11 = vsubps_avx(auVar89,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
         auVar69._0_4_ = auVar12._0_4_ * auVar67._0_4_ + auVar46._0_4_;
         auVar69._4_4_ = auVar12._4_4_ * auVar67._4_4_ + auVar46._4_4_;
         auVar69._8_4_ = auVar12._8_4_ * auVar67._8_4_ + auVar46._8_4_;
         auVar69._12_4_ = auVar12._12_4_ * auVar67._12_4_ + auVar46._12_4_;
-        auVar46 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
+        auVar46 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
         auVar12 = vshufps_avx(auVar11,auVar11,0xc9);
         auVar57._0_4_ = auVar12._0_4_ * auVar46._0_4_;
         auVar57._4_4_ = auVar12._4_4_ * auVar46._4_4_;
@@ -6892,11 +6911,14 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclRegul
         auVar49._12_4_ = auVar46._12_4_ * auVar11._12_4_;
         auVar46 = vsubps_avx(auVar57,auVar49);
         auVar46 = vshufps_avx(auVar46,auVar46,0xc9);
-        auVar58._0_4_ = (auVar46._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar58._4_4_ = (auVar46._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * param_6;
-        auVar58._8_4_ = (auVar46._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * param_6;
-        auVar58._12_4_ = (auVar46._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * param_6
-        ;
+        auVar58._0_4_ =
+             (auVar46._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar58._4_4_ =
+             (auVar46._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * timestep;
+        auVar58._8_4_ =
+             (auVar46._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * timestep;
+        auVar58._12_4_ =
+             (auVar46._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * timestep;
         auVar46 = *(undefined1 (*) [16])(lVar7 + (ulonglong)uVar22 * 0x10);
         auVar12 = vsubps_avx(auVar69,auVar46);
         auVar11 = vsubps_avx(auVar12,auVar58);
@@ -6924,12 +6946,13 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclRegul
         auVar12 = vsubps_avx(auVar46,auVar87);
         auVar12 = vdpps_avx(auVar12,auVar73,0x7f);
         auVar12 = vsubps_avx(auVar35,auVar12);
-        auVar11 = vsubps_avx(auVar87,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
+        auVar11 = vsubps_avx(auVar87,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
         auVar70._0_4_ = auVar12._0_4_ * auVar73._0_4_ + auVar46._0_4_;
         auVar70._4_4_ = auVar12._4_4_ * auVar73._4_4_ + auVar46._4_4_;
         auVar70._8_4_ = auVar12._8_4_ * auVar73._8_4_ + auVar46._8_4_;
         auVar70._12_4_ = auVar12._12_4_ * auVar73._12_4_ + auVar46._12_4_;
-        auVar46 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
+        auVar46 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
         auVar12 = vshufps_avx(auVar11,auVar11,0xc9);
         auVar59._0_4_ = auVar12._0_4_ * auVar46._0_4_;
         auVar59._4_4_ = auVar12._4_4_ * auVar46._4_4_;
@@ -6942,11 +6965,14 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclRegul
         auVar50._12_4_ = auVar46._12_4_ * auVar11._12_4_;
         auVar46 = vsubps_avx(auVar59,auVar50);
         auVar46 = vshufps_avx(auVar46,auVar46,0xc9);
-        auVar60._0_4_ = (auVar46._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar60._4_4_ = (auVar46._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * param_6;
-        auVar60._8_4_ = (auVar46._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * param_6;
-        auVar60._12_4_ = (auVar46._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * param_6
-        ;
+        auVar60._0_4_ =
+             (auVar46._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar60._4_4_ =
+             (auVar46._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * timestep;
+        auVar60._8_4_ =
+             (auVar46._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * timestep;
+        auVar60._12_4_ =
+             (auVar46._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * timestep;
         auVar46 = *(undefined1 (*) [16])(lVar7 + uVar25 * 0x10);
         auVar12 = vsubps_avx(auVar70,auVar46);
         auVar11 = vsubps_avx(auVar12,auVar60);
@@ -6974,12 +7000,13 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclRegul
         auVar12 = vsubps_avx(auVar46,auVar84);
         auVar12 = vdpps_avx(auVar12,auVar54,0x7f);
         auVar12 = vsubps_avx(auVar37,auVar12);
-        auVar11 = vsubps_avx(auVar84,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
+        auVar11 = vsubps_avx(auVar84,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
         auVar71._0_4_ = auVar12._0_4_ * auVar54._0_4_ + auVar46._0_4_;
         auVar71._4_4_ = auVar12._4_4_ * auVar54._4_4_ + auVar46._4_4_;
         auVar71._8_4_ = auVar12._8_4_ * auVar54._8_4_ + auVar46._8_4_;
         auVar71._12_4_ = auVar12._12_4_ * auVar54._12_4_ + auVar46._12_4_;
-        auVar46 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
+        auVar46 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
         auVar12 = vshufps_avx(auVar11,auVar11,0xc9);
         auVar61._0_4_ = auVar12._0_4_ * auVar46._0_4_;
         auVar61._4_4_ = auVar12._4_4_ * auVar46._4_4_;
@@ -6992,11 +7019,14 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclRegul
         auVar51._12_4_ = auVar46._12_4_ * auVar11._12_4_;
         auVar46 = vsubps_avx(auVar61,auVar51);
         auVar46 = vshufps_avx(auVar46,auVar46,0xc9);
-        auVar62._0_4_ = (auVar46._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar62._4_4_ = (auVar46._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * param_6;
-        auVar62._8_4_ = (auVar46._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * param_6;
-        auVar62._12_4_ = (auVar46._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * param_6
-        ;
+        auVar62._0_4_ =
+             (auVar46._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar62._4_4_ =
+             (auVar46._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * timestep;
+        auVar62._8_4_ =
+             (auVar46._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * timestep;
+        auVar62._12_4_ =
+             (auVar46._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * timestep;
         pauVar20 = (undefined1 (*) [16])((ulonglong)uVar4 * 0x10 + lVar7);
         auVar46 = *pauVar20;
         auVar12 = vsubps_avx(auVar71,auVar46);
@@ -7017,10 +7047,10 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclRegul
       uVar22 = (short)uVar24 + 1;
       uVar24 = (ulonglong)uVar22;
       lVar28 = lVar28 + 0x10;
-      param_3 = local_378;
+      radii = local_378;
     } while (uVar22 < uVar17);
     uVar18 = (uint)(ushort)local_370->m_size;
-    param_5 = local_368;
+    simClothInstance = local_368;
   }
   if ((uVar18 & 3) != 0) {
     auVar85._0_12_ = ZEXT812(0);
@@ -7032,7 +7062,7 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclRegul
       auVar46 = *(undefined1 (*) [16])(phVar19->m_start).m_quad.m128_f32;
       uVar21 = (ulonglong)*puVar26;
       puVar26 = puVar26 + 1;
-      lVar6 = *(longlong *)&param_5->m_particlePositions;
+      lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
       fVar65 = phVar19->m_radius;
       auVar77._4_4_ = fVar65;
       auVar77._0_4_ = fVar65;
@@ -7041,7 +7071,7 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclRegul
       auVar29 = vsubps_avx((undefined1  [16])(phVar19->m_end).m_quad,auVar46);
       auVar12 = *(undefined1 (*) [16])(lVar6 + uVar21 * 0x10);
       auVar11 = vsubps_avx(auVar12,auVar46);
-      lVar7 = *(longlong *)&param_5->m_simClothData->m_particleDatas;
+      lVar7 = *(longlong *)&simClothInstance->m_simClothData->m_particleDatas;
       auVar11 = vdpps_avx(auVar11,auVar29,0x7f);
       uVar3 = *(undefined4 *)(lVar7 + 8 + uVar21 * 0x10);
       auVar82._4_4_ = uVar3;
@@ -7088,13 +7118,14 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclRegul
       auVar46 = vsubps_avx(auVar46,auVar82);
       if (auVar46._0_4_ < 0.0) {
         auVar46 = *(undefined1 (*) [16])(lVar6 + uVar21 * 0x10);
-        lVar28 = *(longlong *)&param_5->m_particlePositionsPrevious;
+        lVar28 = *(longlong *)&simClothInstance->m_particlePositionsPrevious;
         auVar12 = vsubps_avx(auVar46,auVar75);
         auVar12 = vdpps_avx(auVar12,auVar80,0x7f);
         auVar29 = vsubps_avx(auVar82,auVar12);
-        auVar12 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
+        auVar12 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
         auVar11 = *(undefined1 (*) [16])(lVar28 + uVar21 * 0x10);
-        auVar67 = vsubps_avx(auVar75,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
+        auVar67 = vsubps_avx(auVar75,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
         auVar72._0_4_ = auVar29._0_4_ * auVar80._0_4_ + auVar46._0_4_;
         auVar72._4_4_ = auVar29._4_4_ * auVar80._4_4_ + auVar46._4_4_;
         auVar72._8_4_ = auVar29._8_4_ * auVar80._8_4_ + auVar46._8_4_;
@@ -7111,11 +7142,14 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclRegul
         auVar53._12_4_ = auVar46._12_4_ * auVar67._12_4_;
         auVar46 = vsubps_avx(auVar63,auVar53);
         auVar46 = vshufps_avx(auVar46,auVar46,0xc9);
-        auVar64._0_4_ = (auVar46._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar64._4_4_ = (auVar46._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * param_6;
-        auVar64._8_4_ = (auVar46._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * param_6;
-        auVar64._12_4_ = (auVar46._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * param_6
-        ;
+        auVar64._0_4_ =
+             (auVar46._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar64._4_4_ =
+             (auVar46._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * timestep;
+        auVar64._8_4_ =
+             (auVar46._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * timestep;
+        auVar64._12_4_ =
+             (auVar46._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * timestep;
         auVar46 = vsubps_avx(auVar72,auVar11);
         auVar12 = vsubps_avx(auVar46,auVar64);
         fVar65 = *(float *)(lVar7 + 0xc + uVar21 * 0x10);
@@ -7148,9 +7182,11 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclRealParticleHandler,hclRegul
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclPinchedContactHandlerCPU>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclVirtualParticleHandler *param_7,hclPinchedContactHandlerCPU *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclVirtualParticleHandler *particleTypeHandler,hclPinchedContactHandlerCPU *contactHandler
+          )
 
 {
   undefined4 uVar1;
@@ -7256,7 +7292,7 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclPi
   local_c8 = in_ZMM14._0_16_;
   local_d8 = in_ZMM15._0_16_;
   local_e8 = __security_cookie ^ (ulonglong)auStack_388;
-  phVar3 = param_1->m_shape;
+  phVar3 = pCollidable->m_shape;
   auVar8._0_8_ = phVar3[1]._padding_;
   auVar8._8_8_ = phVar3[1]._padding_;
   auVar9._0_8_ = phVar3[1]._padding_;
@@ -7266,66 +7302,67 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclPi
   auVar62 = vshufps_avx(auVar8,auVar8,0x55);
   auVar8 = vshufps_avx(auVar8,auVar8,0xaa);
   local_2f8.m128_f32[0] =
-       auVar26._0_4_ * *(float *)&(param_1->m_transform).m_rotation +
-       auVar62._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x10 +
-       auVar8._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x20 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[0];
+       auVar26._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation +
+       auVar62._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x10 +
+       auVar8._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x20 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[0];
   local_2f8.m128_f32[1] =
-       auVar26._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x4 +
-       auVar62._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x14 +
-       auVar8._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x24 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[1];
+       auVar26._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x4 +
+       auVar62._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x14 +
+       auVar8._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x24 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[1];
   local_2f8.m128_f32[2] =
-       auVar26._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x8 +
-       auVar62._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x18 +
-       auVar8._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x28 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[2];
+       auVar26._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x8 +
+       auVar62._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x18 +
+       auVar8._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x28 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[2];
   local_2f8.m128_f32[3] =
-       auVar26._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0xc +
-       auVar62._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x1c +
-       auVar8._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x2c +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[3];
+       auVar26._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0xc +
+       auVar62._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x1c +
+       auVar8._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x2c +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[3];
   auVar8 = vshufps_avx(auVar9,auVar9,0);
   auVar26 = vshufps_avx(auVar9,auVar9,0x55);
   auVar9 = vshufps_avx(auVar9,auVar9,0xaa);
   local_308._0_4_ =
-       auVar8._0_4_ * *(float *)&(param_1->m_transform).m_rotation +
-       auVar26._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x10 +
-       auVar9._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x20 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[0];
+       auVar8._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation +
+       auVar26._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x10 +
+       auVar9._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x20 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[0];
   local_308._4_4_ =
-       auVar8._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x4 +
-       auVar26._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x14 +
-       auVar9._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x24 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[1];
+       auVar8._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x4 +
+       auVar26._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x14 +
+       auVar9._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x24 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[1];
   local_308._8_4_ =
-       auVar8._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x8 +
-       auVar26._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x18 +
-       auVar9._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x28 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[2];
+       auVar8._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x8 +
+       auVar26._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x18 +
+       auVar9._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x28 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[2];
   local_308._12_4_ =
-       auVar8._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0xc +
-       auVar26._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x1c +
-       auVar9._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x2c +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[3];
-  local_350 = param_5;
-  local_358 = param_1;
-  local_348 = param_2;
+       auVar8._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0xc +
+       auVar26._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x1c +
+       auVar9._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x2c +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[3];
+  local_350 = simClothInstance;
+  local_358 = pCollidable;
+  local_348 = particles;
   phVar10 = hclCapsuleShape::hclCapsuleShape
                       (local_2e8,(hkVector4f *)&local_2f8,(hkVector4f *)&local_308,
                        *(float *)&phVar3[2]._padding_);
-  phVar4 = param_5->m_simClothData;
+  phVar4 = simClothInstance->m_simClothData;
   iVar19 = local_348->m_size;
   auVar64 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
-  if (param_7->m_vcpMode == QUERY_LANDSCAPE) {
+  if (particleTypeHandler->m_vcpMode == QUERY_LANDSCAPE) {
     local_360 = 0;
     if (0 < iVar19) {
       lVar20 = 0;
       do {
         uVar2 = *(ushort *)((longlong)local_348->m_data + lVar20);
-        lVar14 = (ulonglong)uVar2 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar14] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar14].m_bool == '\0')) {
+        lVar14 = (ulonglong)uVar2 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar14] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar14].m_bool == '\0')) {
           uVar18 = (ulonglong)uVar2;
           uVar2 = *(ushort *)
                    (*(longlong *)
@@ -7341,7 +7378,7 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclPi
             auVar21._0_4_ = uVar1;
             auVar21._8_4_ = uVar1;
             auVar21._12_4_ = uVar1;
-            param_1 = local_358;
+            pCollidable = local_358;
             if (*(char *)(lVar14 + 6 + uVar12 * 8) != '\0') {
               auVar63 = ZEXT1664(*(undefined1 (*) [16])(lVar5 + uVar18 * 0x10));
               do {
@@ -7496,7 +7533,7 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclPi
         local_360 = local_360 + 1;
         lVar20 = lVar20 + 2;
         iVar19 = local_348->m_size;
-        param_5 = local_350;
+        simClothInstance = local_350;
       } while (local_360 < iVar19);
     }
     if ((*(int *)&(phVar4->m_virtualCollisionPointsData).m_edgeFansLandscape.field_0x8 != 0) &&
@@ -7505,9 +7542,10 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclPi
       lVar20 = 0;
       do {
         uVar2 = *(ushort *)(lVar20 + (longlong)local_348->m_data);
-        lVar14 = (ulonglong)uVar2 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar14] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar14].m_bool == '\0')) {
+        lVar14 = (ulonglong)uVar2 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar14] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar14].m_bool == '\0')) {
           uVar18 = (ulonglong)uVar2;
           uVar2 = *(ushort *)
                    (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFanIndicesLandscape +
@@ -7515,14 +7553,14 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclPi
           if (uVar2 != 0xffff) {
             lVar14 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFansLandscape;
             uVar15 = 0;
-            lVar5 = *(longlong *)&param_5->m_particlePositions;
+            lVar5 = *(longlong *)&simClothInstance->m_particlePositions;
             uVar12 = (ulonglong)uVar2;
             uVar1 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar18 * 0x10);
             auVar70._4_4_ = uVar1;
             auVar70._0_4_ = uVar1;
             auVar70._8_4_ = uVar1;
             auVar70._12_4_ = uVar1;
-            param_1 = local_358;
+            pCollidable = local_358;
             if (*(char *)(lVar14 + 6 + uVar12 * 8) != '\0') {
               auVar63 = ZEXT1664(*(undefined1 (*) [16])(lVar5 + uVar18 * 0x10));
               do {
@@ -7534,7 +7572,8 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclPi
                 ;
                 auVar8 = vsubps_avx(*(undefined1 (*) [16])
                                      ((ulonglong)*(ushort *)(lVar6 + uVar11 * 4) * 0x10 +
-                                     *(longlong *)&param_5->m_particlePositions),auVar63._0_16_);
+                                     *(longlong *)&simClothInstance->m_particlePositions),
+                                    auVar63._0_16_);
                 if (*(char *)(lVar7 + 2 + uVar17 * 4) != '\0') {
                   auVar61 = ZEXT1664(auVar63._0_16_);
                   auVar65._0_12_ = ZEXT812(0);
@@ -7625,9 +7664,10 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclPi
       lVar20 = 0;
       do {
         uVar2 = *(ushort *)((longlong)local_348->m_data + lVar20);
-        lVar14 = (ulonglong)uVar2 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar14] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar14].m_bool == '\0')) {
+        lVar14 = (ulonglong)uVar2 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar14] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar14].m_bool == '\0')) {
           uVar18 = (ulonglong)uVar2;
           uVar2 = *(ushort *)
                    (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFanIndices +
@@ -7642,7 +7682,7 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclPi
             auVar26._12_4_ = uVar1;
             lVar5 = *(longlong *)&local_350->m_particlePositions;
             uVar12 = (ulonglong)uVar2;
-            param_1 = local_358;
+            pCollidable = local_358;
             if (*(char *)(lVar14 + 4 + uVar12 * 6) != '\0') {
               auVar63 = ZEXT1664(*(undefined1 (*) [16])(lVar5 + uVar18 * 0x10));
               do {
@@ -7797,7 +7837,7 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclPi
         local_360 = local_360 + 1;
         lVar20 = lVar20 + 2;
         iVar19 = local_348->m_size;
-        param_5 = local_350;
+        simClothInstance = local_350;
       } while (local_360 < iVar19);
     }
     if ((*(int *)&(phVar4->m_virtualCollisionPointsData).m_edgeFans.field_0x8 != 0) && (0 < iVar19))
@@ -7806,9 +7846,10 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclPi
       lVar20 = 0;
       do {
         uVar2 = *(ushort *)(lVar20 + (longlong)local_348->m_data);
-        lVar14 = (ulonglong)uVar2 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar14] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar14].m_bool == '\0')) {
+        lVar14 = (ulonglong)uVar2 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar14] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar14].m_bool == '\0')) {
           uVar18 = (ulonglong)uVar2;
           uVar2 = *(ushort *)
                    (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFanIndices +
@@ -7816,14 +7857,14 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclPi
           if (uVar2 != 0xffff) {
             lVar14 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFans;
             uVar15 = 0;
-            lVar5 = *(longlong *)&param_5->m_particlePositions;
+            lVar5 = *(longlong *)&simClothInstance->m_particlePositions;
             uVar1 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar18 * 0x10);
             auVar71._4_4_ = uVar1;
             auVar71._0_4_ = uVar1;
             auVar71._8_4_ = uVar1;
             auVar71._12_4_ = uVar1;
             uVar12 = (ulonglong)uVar2;
-            param_1 = local_358;
+            pCollidable = local_358;
             if (*(char *)(lVar14 + 4 + uVar12 * 6) != '\0') {
               auVar63 = ZEXT1664(*(undefined1 (*) [16])(lVar5 + uVar18 * 0x10));
               do {
@@ -7835,7 +7876,8 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclPi
                 ;
                 auVar8 = vsubps_avx(*(undefined1 (*) [16])
                                      ((ulonglong)*(ushort *)(lVar6 + uVar11 * 4) * 0x10 +
-                                     *(longlong *)&param_5->m_particlePositions),auVar63._0_16_);
+                                     *(longlong *)&simClothInstance->m_particlePositions),
+                                    auVar63._0_16_);
                 if (*(char *)(lVar7 + 2 + uVar17 * 4) != '\0') {
                   auVar61 = ZEXT1664(auVar63._0_16_);
                   auVar66._0_12_ = ZEXT812(0);
@@ -7932,9 +7974,10 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclPi
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclRegularContactHandler>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclVirtualParticleHandler *param_7,hclRegularContactHandler *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclVirtualParticleHandler *particleTypeHandler,hclRegularContactHandler *contactHandler)
 
 {
   undefined4 uVar1;
@@ -8041,8 +8084,8 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclRe
   local_c8 = in_ZMM14._0_16_;
   local_d8 = in_ZMM15._0_16_;
   local_e8 = __security_cookie ^ (ulonglong)auStack_388;
-  phVar3 = param_1->m_shape;
-  local_350 = param_5;
+  phVar3 = pCollidable->m_shape;
+  local_350 = simClothInstance;
   auVar9._0_8_ = phVar3[1]._padding_;
   auVar9._8_8_ = phVar3[1]._padding_;
   auVar10._0_8_ = phVar3[1]._padding_;
@@ -8052,59 +8095,59 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclRe
   auVar64 = vshufps_avx(auVar9,auVar9,0x55);
   auVar9 = vshufps_avx(auVar9,auVar9,0xaa);
   local_2f8.m128_f32[0] =
-       auVar28._0_4_ * *(float *)&(param_1->m_transform).m_rotation +
-       auVar64._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x10 +
-       auVar9._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x20 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[0];
+       auVar28._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation +
+       auVar64._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x10 +
+       auVar9._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x20 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[0];
   local_2f8.m128_f32[1] =
-       auVar28._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x4 +
-       auVar64._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x14 +
-       auVar9._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x24 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[1];
+       auVar28._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x4 +
+       auVar64._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x14 +
+       auVar9._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x24 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[1];
   local_2f8.m128_f32[2] =
-       auVar28._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x8 +
-       auVar64._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x18 +
-       auVar9._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x28 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[2];
+       auVar28._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x8 +
+       auVar64._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x18 +
+       auVar9._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x28 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[2];
   local_2f8.m128_f32[3] =
-       auVar28._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0xc +
-       auVar64._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x1c +
-       auVar9._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x2c +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[3];
+       auVar28._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0xc +
+       auVar64._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x1c +
+       auVar9._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x2c +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[3];
   auVar9 = vshufps_avx(auVar10,auVar10,0);
   auVar28 = vshufps_avx(auVar10,auVar10,0x55);
   auVar10 = vshufps_avx(auVar10,auVar10,0xaa);
   local_308._0_4_ =
-       auVar9._0_4_ * *(float *)&(param_1->m_transform).m_rotation +
-       auVar28._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x10 +
-       auVar10._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x20 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[0];
+       auVar9._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation +
+       auVar28._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x10 +
+       auVar10._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x20 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[0];
   local_308._4_4_ =
-       auVar9._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x4 +
-       auVar28._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x14 +
-       auVar10._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x24 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[1];
+       auVar9._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x4 +
+       auVar28._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x14 +
+       auVar10._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x24 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[1];
   local_308._8_4_ =
-       auVar9._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x8 +
-       auVar28._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x18 +
-       auVar10._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x28 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[2];
+       auVar9._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x8 +
+       auVar28._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x18 +
+       auVar10._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x28 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[2];
   local_308._12_4_ =
-       auVar9._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0xc +
-       auVar28._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x1c +
-       auVar10._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x2c +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[3];
-  local_360 = param_2;
+       auVar9._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0xc +
+       auVar28._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x1c +
+       auVar10._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x2c +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[3];
+  local_360 = particles;
   phVar12 = hclCapsuleShape::hclCapsuleShape
                       (local_2e8,(hkVector4f *)&local_2f8,(hkVector4f *)&local_308,
                        *(float *)&phVar3[2]._padding_);
   uVar13 = 0;
-  phVar4 = param_5->m_simClothData;
-  iVar11 = param_2->m_size;
+  phVar4 = simClothInstance->m_simClothData;
+  iVar11 = particles->m_size;
   auVar66 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
   iVar17 = 0;
   local_358 = 0;
-  if (param_7->m_vcpMode == QUERY_LANDSCAPE) {
+  if (particleTypeHandler->m_vcpMode == QUERY_LANDSCAPE) {
     uVar15 = uVar13;
     if (0 < iVar11) {
       do {
@@ -8115,7 +8158,7 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclRe
         uVar22 = (uint)uVar13;
         if (uVar2 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFansLandscape;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           bVar19 = 0;
           uVar14 = (ulonglong)uVar2;
           uVar1 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar20 * 0x10);
@@ -8123,7 +8166,7 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclRe
           auVar23._0_4_ = uVar1;
           auVar23._8_4_ = uVar1;
           auVar23._12_4_ = uVar1;
-          param_5 = local_350;
+          simClothInstance = local_350;
           if (*(char *)(lVar5 + 6 + uVar14 * 8) != '\0') {
             auVar65 = ZEXT1664(*(undefined1 (*) [16])(lVar6 + uVar20 * 0x10));
             do {
@@ -8273,7 +8316,7 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclRe
         local_358 = uVar22 + 1;
         uVar13 = (ulonglong)local_358;
         iVar11 = local_360->m_size;
-        param_2 = local_360;
+        particles = local_360;
         uVar15 = uVar15 + 2;
       } while ((int)local_358 < iVar11);
     }
@@ -8281,14 +8324,14 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclRe
        (0 < iVar11)) {
       local_360 = (hkArrayBase<unsigned_short> *)0x0;
       do {
-        uVar13 = (ulonglong)*(ushort *)((longlong)param_2->m_data + (longlong)local_360);
+        uVar13 = (ulonglong)*(ushort *)((longlong)particles->m_data + (longlong)local_360);
         uVar2 = *(ushort *)
                  (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFanIndicesLandscape +
                  uVar13 * 2);
         if (uVar2 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFansLandscape;
           uVar18 = 0;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           uVar15 = (ulonglong)uVar2;
           uVar1 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar13 * 0x10);
           auVar72._4_4_ = uVar1;
@@ -8385,8 +8428,8 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclRe
         }
         iVar17 = iVar17 + 1;
         local_360 = (hkArrayBase<unsigned_short> *)((longlong)local_360 + 2);
-        param_5 = local_350;
-      } while (iVar17 < param_2->m_size);
+        simClothInstance = local_350;
+      } while (iVar17 < particles->m_size);
     }
   }
   else {
@@ -8400,7 +8443,7 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclRe
         uVar22 = (uint)uVar13;
         if (uVar2 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFans;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           bVar19 = 0;
           uVar1 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar20 * 0x10);
           auVar28._4_4_ = uVar1;
@@ -8408,7 +8451,7 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclRe
           auVar28._8_4_ = uVar1;
           auVar28._12_4_ = uVar1;
           uVar14 = (ulonglong)uVar2;
-          param_5 = local_350;
+          simClothInstance = local_350;
           if (*(char *)(lVar5 + 4 + uVar14 * 6) != '\0') {
             auVar65 = ZEXT1664(*(undefined1 (*) [16])(lVar6 + uVar20 * 0x10));
             do {
@@ -8558,7 +8601,7 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclRe
         local_358 = uVar22 + 1;
         uVar13 = (ulonglong)local_358;
         iVar11 = local_360->m_size;
-        param_2 = local_360;
+        particles = local_360;
         uVar15 = uVar15 + 2;
       } while ((int)local_358 < iVar11);
     }
@@ -8566,14 +8609,14 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclRe
     {
       local_360 = (hkArrayBase<unsigned_short> *)0x0;
       do {
-        uVar13 = (ulonglong)*(ushort *)((longlong)param_2->m_data + (longlong)local_360);
+        uVar13 = (ulonglong)*(ushort *)((longlong)particles->m_data + (longlong)local_360);
         uVar2 = *(ushort *)
                  (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFanIndices + uVar13 * 2
                  );
         if (uVar2 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFans;
           uVar18 = 0;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           uVar1 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar13 * 0x10);
           auVar73._4_4_ = uVar1;
           auVar73._0_4_ = uVar1;
@@ -8670,8 +8713,8 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclRe
         }
         iVar17 = iVar17 + 1;
         local_360 = (hkArrayBase<unsigned_short> *)((longlong)local_360 + 2);
-        param_5 = local_350;
-      } while (iVar17 < param_2->m_size);
+        simClothInstance = local_350;
+      } while (iVar17 < particles->m_size);
     }
   }
   return;
@@ -8685,9 +8728,10 @@ _collideAndSolveSingleCollidable<hclCapsuleShape,hclVirtualParticleHandler,hclRe
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclRealParticleHandler,hclPinchedContactHandlerCPU>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclRealParticleHandler *param_7,hclPinchedContactHandlerCPU *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclRealParticleHandler *particleTypeHandler,hclPinchedContactHandlerCPU *contactHandler)
 
 {
   ulong64 *puVar1;
@@ -8760,14 +8804,15 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclRealParticleHandler,h
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_418;
-  local_388.m128_u64[0] = (ulong64)param_5;
-  local_398.m128_u64[0] = (ulong64)param_2;
+  local_388.m128_u64[0] = (ulong64)simClothInstance;
+  local_398.m128_u64[0] = (ulong64)particles;
   this = hclConvexGeometryShape::createTransformedShape
-                   ((hclConvexGeometryShape *)param_1->m_shape,&param_1->m_transform,&local_338);
-  uVar14 = param_2->m_size;
-  lVar4 = *(longlong *)&param_5->m_particlePositions;
-  puVar19 = param_2->m_data;
-  fVar40 = param_1->m_pinchDetectionRadius;
+                   ((hclConvexGeometryShape *)pCollidable->m_shape,&pCollidable->m_transform,
+                    &local_338);
+  uVar14 = particles->m_size;
+  lVar4 = *(longlong *)&simClothInstance->m_particlePositions;
+  puVar19 = particles->m_data;
+  fVar40 = pCollidable->m_pinchDetectionRadius;
   auVar44 = ZEXT1664(CONCAT412(fVar40,CONCAT48(fVar40,CONCAT44(fVar40,fVar40))));
   uVar10 = (int)(uVar14 + ((int)uVar14 >> 0x1f & 3U)) >> 2;
   if ((short)uVar10 != 0) {
@@ -8778,7 +8823,7 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclRealParticleHandler,h
       uVar13 = *puVar19;
       uVar17 = puVar19[1];
       uVar15 = puVar19[2];
-      auVar20 = *(undefined1 (*) [16])((longlong)param_3->m_data + lVar16);
+      auVar20 = *(undefined1 (*) [16])((longlong)radii->m_data + lVar16);
       auVar41 = ZEXT1664(auVar20);
       puVar1 = (ulong64 *)(lVar4 + (ulonglong)uVar13 * 0x10);
       local_f8.m128_u64[0] = *puVar1;
@@ -8820,12 +8865,12 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclRealParticleHandler,h
       uVar14 = vmovmskps_avx(auVar20);
       if ((uVar14 & 1) != 0) {
         auVar31 = vsubps_avx((undefined1  [16])local_138,
-                             (undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        uVar13 = uVar13 - param_8->m_minPinchedParticleIndex;
-        auVar20 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        psVar5 = param_8->m_contactPinchPriorityInOut;
-        cVar3 = param_1->m_pinchDetectionPriority;
-        phVar6 = param_8->m_contactEnabledInOut;
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        uVar13 = uVar13 - contactHandler->m_minPinchedParticleIndex;
+        auVar20 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        psVar5 = contactHandler->m_contactPinchPriorityInOut;
+        cVar3 = pCollidable->m_pinchDetectionPriority;
+        phVar6 = contactHandler->m_contactEnabledInOut;
         auVar25 = vshufps_avx(auVar31,auVar31,0xc9);
         auVar30._0_4_ = auVar25._0_4_ * auVar20._0_4_;
         auVar30._4_4_ = auVar25._4_4_ * auVar20._4_4_;
@@ -8836,18 +8881,18 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclRealParticleHandler,h
         auVar25._4_4_ = auVar20._4_4_ * auVar31._4_4_;
         auVar25._8_4_ = auVar20._8_4_ * auVar31._8_4_;
         auVar25._12_4_ = auVar20._12_4_ * auVar31._12_4_;
-        fVar40 = param_1->m_pinchDetectionRadius;
+        fVar40 = pCollidable->m_pinchDetectionRadius;
         auVar20 = vsubps_avx(auVar30,auVar25);
         auVar20 = vshufps_avx(auVar20,auVar20,0xc9);
-        auVar31._0_4_ = auVar20._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar31._4_4_ = auVar20._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar31._8_4_ = auVar20._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar31._12_4_ = auVar20._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar13].m_bool = (byte)~psVar5[uVar13] >> 7;
+        auVar31._0_4_ = auVar20._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar31._4_4_ = auVar20._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar31._8_4_ = auVar20._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar31._12_4_ = auVar20._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar13].m_bool = (byte)~psVar5[uVar13] >> 7;
         if (psVar5[uVar13] < cVar3) {
           local_3a8.m128_i32[0] = auVar23._0_4_;
           psVar5[uVar13] = cVar3;
-          pCVar12 = param_8->m_contactPointsOut + uVar13;
+          pCVar12 = contactHandler->m_contactPointsOut + uVar13;
           auVar20._0_4_ = local_3a8.m128_f32[0] + fVar40;
           auVar20._4_4_ = local_3a8.m128_f32[0] + fVar40;
           auVar20._8_4_ = local_3a8.m128_f32[0] + fVar40;
@@ -8873,12 +8918,12 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclRealParticleHandler,h
       }
       if ((uVar14 & 2) != 0) {
         auVar31 = vsubps_avx((undefined1  [16])local_128,
-                             (undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar20 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        uVar17 = uVar17 - param_8->m_minPinchedParticleIndex;
-        psVar5 = param_8->m_contactPinchPriorityInOut;
-        cVar3 = param_1->m_pinchDetectionPriority;
-        phVar6 = param_8->m_contactEnabledInOut;
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        auVar20 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        uVar17 = uVar17 - contactHandler->m_minPinchedParticleIndex;
+        psVar5 = contactHandler->m_contactPinchPriorityInOut;
+        cVar3 = pCollidable->m_pinchDetectionPriority;
+        phVar6 = contactHandler->m_contactEnabledInOut;
         auVar25 = vshufps_avx(auVar20,auVar20,0xc9);
         auVar32._0_4_ = auVar25._0_4_ * auVar31._0_4_;
         auVar32._4_4_ = auVar25._4_4_ * auVar31._4_4_;
@@ -8889,18 +8934,18 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclRealParticleHandler,h
         auVar26._4_4_ = auVar25._4_4_ * auVar20._4_4_;
         auVar26._8_4_ = auVar25._8_4_ * auVar20._8_4_;
         auVar26._12_4_ = auVar25._12_4_ * auVar20._12_4_;
-        fVar40 = param_1->m_pinchDetectionRadius;
+        fVar40 = pCollidable->m_pinchDetectionRadius;
         auVar20 = vsubps_avx(auVar26,auVar32);
         auVar20 = vshufps_avx(auVar20,auVar20,0xc9);
-        auVar33._0_4_ = auVar20._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar33._4_4_ = auVar20._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar33._8_4_ = auVar20._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar33._12_4_ = auVar20._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar17].m_bool = (byte)~psVar5[uVar17] >> 7;
+        auVar33._0_4_ = auVar20._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar33._4_4_ = auVar20._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar33._8_4_ = auVar20._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar33._12_4_ = auVar20._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar17].m_bool = (byte)~psVar5[uVar17] >> 7;
         if (psVar5[uVar17] < cVar3) {
           local_3a8.m128_i32[1] = auVar23._4_4_;
           psVar5[uVar17] = cVar3;
-          pCVar12 = param_8->m_contactPointsOut + uVar17;
+          pCVar12 = contactHandler->m_contactPointsOut + uVar17;
           auVar21._0_4_ = local_3a8.m128_f32[1] + fVar40;
           auVar21._4_4_ = local_3a8.m128_f32[1] + fVar40;
           auVar21._8_4_ = local_3a8.m128_f32[1] + fVar40;
@@ -8926,12 +8971,12 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclRealParticleHandler,h
       }
       if ((uVar14 & 4) != 0) {
         auVar31 = vsubps_avx((undefined1  [16])local_118,
-                             (undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar20 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        uVar15 = uVar15 - param_8->m_minPinchedParticleIndex;
-        psVar5 = param_8->m_contactPinchPriorityInOut;
-        cVar3 = param_1->m_pinchDetectionPriority;
-        phVar6 = param_8->m_contactEnabledInOut;
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        auVar20 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        uVar15 = uVar15 - contactHandler->m_minPinchedParticleIndex;
+        psVar5 = contactHandler->m_contactPinchPriorityInOut;
+        cVar3 = pCollidable->m_pinchDetectionPriority;
+        phVar6 = contactHandler->m_contactEnabledInOut;
         auVar25 = vshufps_avx(auVar20,auVar20,0xc9);
         auVar34._0_4_ = auVar25._0_4_ * auVar31._0_4_;
         auVar34._4_4_ = auVar25._4_4_ * auVar31._4_4_;
@@ -8942,18 +8987,18 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclRealParticleHandler,h
         auVar27._4_4_ = auVar25._4_4_ * auVar20._4_4_;
         auVar27._8_4_ = auVar25._8_4_ * auVar20._8_4_;
         auVar27._12_4_ = auVar25._12_4_ * auVar20._12_4_;
-        fVar40 = param_1->m_pinchDetectionRadius;
+        fVar40 = pCollidable->m_pinchDetectionRadius;
         auVar20 = vsubps_avx(auVar27,auVar34);
         auVar20 = vshufps_avx(auVar20,auVar20,0xc9);
-        auVar35._0_4_ = auVar20._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar35._4_4_ = auVar20._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar35._8_4_ = auVar20._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar35._12_4_ = auVar20._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar15].m_bool = (byte)~psVar5[uVar15] >> 7;
+        auVar35._0_4_ = auVar20._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar35._4_4_ = auVar20._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar35._8_4_ = auVar20._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar35._12_4_ = auVar20._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar15].m_bool = (byte)~psVar5[uVar15] >> 7;
         if (psVar5[uVar15] < cVar3) {
           local_3a8.m128_i32[2] = auVar23._8_4_;
           psVar5[uVar15] = cVar3;
-          pCVar12 = param_8->m_contactPointsOut + uVar15;
+          pCVar12 = contactHandler->m_contactPointsOut + uVar15;
           auVar22._0_4_ = local_3a8.m128_f32[2] + fVar40;
           auVar22._4_4_ = local_3a8.m128_f32[2] + fVar40;
           auVar22._8_4_ = local_3a8.m128_f32[2] + fVar40;
@@ -8979,12 +9024,12 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclRealParticleHandler,h
       }
       if ((uVar14 & 8) != 0) {
         auVar31 = vsubps_avx((undefined1  [16])local_108,
-                             (undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar20 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        psVar5 = param_8->m_contactPinchPriorityInOut;
-        uVar9 = uVar9 - param_8->m_minPinchedParticleIndex;
-        cVar3 = param_1->m_pinchDetectionPriority;
-        phVar6 = param_8->m_contactEnabledInOut;
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        auVar20 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        psVar5 = contactHandler->m_contactPinchPriorityInOut;
+        uVar9 = uVar9 - contactHandler->m_minPinchedParticleIndex;
+        cVar3 = pCollidable->m_pinchDetectionPriority;
+        phVar6 = contactHandler->m_contactEnabledInOut;
         auVar25 = vshufps_avx(auVar20,auVar20,0xc9);
         auVar36._0_4_ = auVar25._0_4_ * auVar31._0_4_;
         auVar36._4_4_ = auVar25._4_4_ * auVar31._4_4_;
@@ -8995,18 +9040,18 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclRealParticleHandler,h
         auVar28._4_4_ = auVar25._4_4_ * auVar20._4_4_;
         auVar28._8_4_ = auVar25._8_4_ * auVar20._8_4_;
         auVar28._12_4_ = auVar25._12_4_ * auVar20._12_4_;
-        fVar40 = param_1->m_pinchDetectionRadius;
+        fVar40 = pCollidable->m_pinchDetectionRadius;
         auVar20 = vsubps_avx(auVar28,auVar36);
         auVar20 = vshufps_avx(auVar20,auVar20,0xc9);
-        auVar37._0_4_ = auVar20._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar37._4_4_ = auVar20._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar37._8_4_ = auVar20._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar37._12_4_ = auVar20._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar9].m_bool = (byte)~psVar5[uVar9] >> 7;
+        auVar37._0_4_ = auVar20._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar37._4_4_ = auVar20._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar37._8_4_ = auVar20._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar37._12_4_ = auVar20._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar9].m_bool = (byte)~psVar5[uVar9] >> 7;
         if (psVar5[uVar9] < cVar3) {
           local_3a8.m128_i32[3] = auVar23._12_4_;
           psVar5[uVar9] = cVar3;
-          pCVar12 = param_8->m_contactPointsOut + uVar9;
+          pCVar12 = contactHandler->m_contactPointsOut + uVar9;
           auVar23._0_4_ = local_3a8.m128_f32[3] + fVar40;
           auVar23._4_4_ = local_3a8.m128_f32[3] + fVar40;
           auVar23._8_4_ = local_3a8.m128_f32[3] + fVar40;
@@ -9034,7 +9079,7 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclRealParticleHandler,h
       local_3c8 = local_3c8 - 1;
     } while (local_3c8 != 0);
     uVar14 = (uint)*(ushort *)(local_398.m128_u64[0] + 8);
-    param_5 = (hclSimClothInstance *)local_388.m128_u64[0];
+    simClothInstance = (hclSimClothInstance *)local_388.m128_u64[0];
   }
   if ((uVar14 & 3) != 0) {
     uVar18 = (ulonglong)((ushort)uVar14 & 3);
@@ -9044,14 +9089,15 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclRealParticleHandler,h
       puVar19 = puVar19 + 1;
       local_3a8.m128_f32[1] =
            (float)*(undefined4 *)
-                   (*(longlong *)&param_5->m_simClothData->m_particleDatas + 8 +
+                   (*(longlong *)&simClothInstance->m_simClothData->m_particleDatas + 8 +
                    (ulonglong)uVar13 * 0x10);
       local_3a8.m128_i32[0] = local_3a8.m128_i32[1];
       local_3a8.m128_i32[2] = local_3a8.m128_i32[1];
       local_3a8.m128_i32[3] = local_3a8.m128_i32[1];
       hclConvexGeometryShape::getClosestPoint
                 (this,(hkVector4f *)
-                      ((ulonglong)uVar13 * 0x10 + *(longlong *)&param_5->m_particlePositions),
+                      ((ulonglong)uVar13 * 0x10 +
+                      *(longlong *)&simClothInstance->m_particlePositions),
                  (hkSimdFloat32 *)&local_3a8,uVar13,(hkVector4f *)&local_398,
                  (hkVector4f *)&local_378,(hkSimdFloat32 *)&local_388);
       auVar20 = vsubps_avx((undefined1  [16])local_388,(undefined1  [16])local_3a8);
@@ -9059,12 +9105,13 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclRealParticleHandler,h
       if (local_388.m128_f32[0] < fVar40) {
         auVar42._8_8_ = local_398.m128_u64[1];
         auVar42._0_8_ = local_398.m128_u64[0];
-        auVar42 = vsubps_avx(auVar42,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar20 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        uVar13 = uVar13 - param_8->m_minPinchedParticleIndex;
-        psVar5 = param_8->m_contactPinchPriorityInOut;
-        cVar3 = param_1->m_pinchDetectionPriority;
-        phVar6 = param_8->m_contactEnabledInOut;
+        auVar42 = vsubps_avx(auVar42,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        auVar20 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        uVar13 = uVar13 - contactHandler->m_minPinchedParticleIndex;
+        psVar5 = contactHandler->m_contactPinchPriorityInOut;
+        cVar3 = pCollidable->m_pinchDetectionPriority;
+        phVar6 = contactHandler->m_contactEnabledInOut;
         auVar23 = vshufps_avx(auVar20,auVar20,0xc9);
         auVar38._0_4_ = auVar23._0_4_ * auVar42._0_4_;
         auVar38._4_4_ = auVar23._4_4_ * auVar42._4_4_;
@@ -9075,17 +9122,17 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclRealParticleHandler,h
         auVar29._4_4_ = auVar23._4_4_ * auVar20._4_4_;
         auVar29._8_4_ = auVar23._8_4_ * auVar20._8_4_;
         auVar29._12_4_ = auVar23._12_4_ * auVar20._12_4_;
-        fVar2 = param_1->m_pinchDetectionRadius;
+        fVar2 = pCollidable->m_pinchDetectionRadius;
         auVar20 = vsubps_avx(auVar29,auVar38);
         auVar20 = vshufps_avx(auVar20,auVar20,0xc9);
-        auVar39._0_4_ = auVar20._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar39._4_4_ = auVar20._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar39._8_4_ = auVar20._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar39._12_4_ = auVar20._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar13].m_bool = (byte)~psVar5[uVar13] >> 7;
+        auVar39._0_4_ = auVar20._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar39._4_4_ = auVar20._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar39._8_4_ = auVar20._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar39._12_4_ = auVar20._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar13].m_bool = (byte)~psVar5[uVar13] >> 7;
         if (psVar5[uVar13] < cVar3) {
           psVar5[uVar13] = cVar3;
-          pCVar12 = param_8->m_contactPointsOut + uVar13;
+          pCVar12 = contactHandler->m_contactPointsOut + uVar13;
           auVar20 = vshufps_avx((undefined1  [16])local_388,(undefined1  [16])local_388,0);
           auVar24._0_4_ = auVar20._0_4_ + fVar2;
           auVar24._4_4_ = auVar20._4_4_ + fVar2;
@@ -9125,9 +9172,10 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclRealParticleHandler,h
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclRealParticleHandler,hclRegularContactHandler>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclRealParticleHandler *param_7,hclRegularContactHandler *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclRealParticleHandler *particleTypeHandler,hclRegularContactHandler *contactHandler)
 
 {
   undefined8 *puVar1;
@@ -9135,25 +9183,29 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclRealParticleHandler,h
   float fVar3;
   hkVector4f hVar4;
   ushort uVar5;
-  ushort uVar6;
-  ushort uVar7;
-  ushort uVar8;
-  longlong lVar9;
-  undefined1 auVar10 [16];
-  undefined1 auVar11 [16];
-  undefined8 uVar12;
-  undefined8 uVar13;
-  uint uVar14;
-  uint uVar15;
+  ushort particleIndex;
+  ushort particleIndex_00;
+  ushort particleIndex_01;
+  longlong lVar6;
+  undefined1 auVar7 [16];
+  undefined1 auVar8 [16];
+  undefined8 uVar9;
+  undefined8 uVar10;
+  uint uVar11;
+  uint uVar12;
   hclConvexGeometryShape *this;
-  longlong lVar16;
+  longlong lVar13;
+  longlong lVar14;
+  longlong lVar15;
+  ushort *puVar16;
+  __m128 *worldPos;
   longlong lVar17;
   longlong lVar18;
-  ushort *puVar19;
-  __m128 *p_Var20;
-  longlong lVar21;
-  longlong lVar22;
-  ulonglong uVar23;
+  ulonglong uVar19;
+  undefined1 auVar20 [16];
+  undefined1 auVar21 [16];
+  undefined1 auVar22 [16];
+  undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
   undefined1 auVar26 [16];
@@ -9178,19 +9230,15 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclRealParticleHandler,h
   undefined1 auVar45 [16];
   undefined1 auVar46 [16];
   undefined1 auVar47 [16];
-  undefined1 auVar48 [16];
-  undefined1 auVar49 [16];
-  undefined1 auVar50 [16];
-  undefined1 auVar51 [16];
-  __m128 _Var52;
+  __m128 _Var48;
   undefined1 in_ZMM6 [64];
-  undefined1 auVar53 [64];
+  undefined1 auVar49 [64];
   undefined1 in_ZMM7 [64];
-  float fVar54;
-  float fVar55;
-  float fVar56;
-  float fVar57;
-  undefined1 auVar58 [64];
+  float fVar50;
+  float fVar51;
+  float fVar52;
+  float fVar53;
+  undefined1 auVar54 [64];
   undefined1 auStackY_448 [32];
   longlong local_3f8;
   ulonglong local_3f0;
@@ -9221,333 +9269,355 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclRealParticleHandler,h
   local_58 = in_ZMM7._0_16_;
   local_88 = __security_cookie ^ (ulonglong)auStackY_448;
   this = hclConvexGeometryShape::createTransformedShape
-                   ((hclConvexGeometryShape *)param_1->m_shape,&param_1->m_transform,&local_348);
-  uVar15 = param_2->m_size;
-  lVar18 = *(longlong *)&param_5->m_particlePositions;
-  lVar9 = *(longlong *)&param_5->m_particlePositionsPrevious;
-  puVar19 = param_2->m_data;
-  uVar14 = (int)(uVar15 + ((int)uVar15 >> 0x1f & 3U)) >> 2;
-  fVar54 = param_6;
-  fVar55 = param_6;
-  fVar56 = param_6;
-  if ((short)uVar14 != 0) {
-    local_3f0 = (ulonglong)(uVar14 & 0xffff);
-    auVar58 = ZEXT1264(ZEXT812(0));
+                   ((hclConvexGeometryShape *)pCollidable->m_shape,&pCollidable->m_transform,
+                    &local_348);
+  uVar12 = particles->m_size;
+  lVar15 = *(longlong *)&simClothInstance->m_particlePositions;
+  lVar6 = *(longlong *)&simClothInstance->m_particlePositionsPrevious;
+  puVar16 = particles->m_data;
+  uVar11 = (int)(uVar12 + ((int)uVar12 >> 0x1f & 3U)) >> 2;
+  fVar50 = timestep;
+  fVar51 = timestep;
+  fVar52 = timestep;
+  if ((short)uVar11 != 0) {
+    local_3f0 = (ulonglong)(uVar11 & 0xffff);
+    auVar54 = ZEXT1264(ZEXT812(0));
     local_3f8 = 0;
     do {
-      uVar5 = puVar19[1];
-      uVar6 = puVar19[2];
-      uVar7 = puVar19[3];
+      uVar5 = puVar16[1];
+      particleIndex = puVar16[2];
+      particleIndex_00 = puVar16[3];
                     /* WARNING: Load size is inaccurate */
-      local_398 = *(__m128 *)((__m128 *)(local_3f8 + (longlong)param_3->m_data))->m128_f32;
-      auVar53 = ZEXT1664((undefined1  [16])local_398);
-      uVar8 = *puVar19;
-      lVar17 = (ulonglong)uVar5 * 0x10;
-      lVar16 = (ulonglong)uVar8 * 0x10;
-      puVar19 = puVar19 + 4;
-      lVar22 = (ulonglong)uVar6 * 0x10;
-      lVar21 = (ulonglong)uVar7 * 0x10;
-      local_148.m128_u64[0] = *(ulong64 *)(lVar16 + lVar18);
-      local_148.m128_u64[1] = ((ulong64 *)(lVar16 + lVar18))[1];
-      local_138.m128_u64[0] = *(ulong64 *)(lVar17 + lVar18);
-      local_138.m128_u64[1] = ((ulong64 *)(lVar17 + lVar18))[1];
-      local_128.m128_u64[0] = *(ulong64 *)(lVar22 + lVar18);
-      local_128.m128_u64[1] = ((ulong64 *)(lVar22 + lVar18))[1];
-      local_118.m128_u64[0] = *(ulong64 *)(lVar21 + lVar18);
-      local_118.m128_u64[1] = ((ulong64 *)(lVar21 + lVar18))[1];
+      local_398 = *(__m128 *)((__m128 *)(local_3f8 + (longlong)radii->m_data))->m128_f32;
+      auVar49 = ZEXT1664((undefined1  [16])local_398);
+      particleIndex_01 = *puVar16;
+      lVar14 = (ulonglong)uVar5 * 0x10;
+      lVar13 = (ulonglong)particleIndex_01 * 0x10;
+      puVar16 = puVar16 + 4;
+      lVar18 = (ulonglong)particleIndex * 0x10;
+      lVar17 = (ulonglong)particleIndex_00 * 0x10;
+      local_148.m128_u64[0] = *(ulong64 *)(lVar13 + lVar15);
+      local_148.m128_u64[1] = ((ulong64 *)(lVar13 + lVar15))[1];
+      local_138.m128_u64[0] = *(ulong64 *)(lVar14 + lVar15);
+      local_138.m128_u64[1] = ((ulong64 *)(lVar14 + lVar15))[1];
+      local_128.m128_u64[0] = *(ulong64 *)(lVar18 + lVar15);
+      local_128.m128_u64[1] = ((ulong64 *)(lVar18 + lVar15))[1];
+      local_118.m128_u64[0] = *(ulong64 *)(lVar17 + lVar15);
+      local_118.m128_u64[1] = ((ulong64 *)(lVar17 + lVar15))[1];
       local_3a8.m128_f32 = (float  [4])vshufps_avx(local_398.m128_f32,local_398.m128_f32,0);
       hclConvexGeometryShape::getClosestPoint
-                (this,(hkVector4f *)&local_148,(hkSimdFloat32 *)&local_3a8,uVar8,
+                (this,(hkVector4f *)&local_148,(hkSimdFloat32 *)&local_3a8,particleIndex_01,
                  (hkVector4f *)&local_108,(hkVector4f *)&local_c8,(hkSimdFloat32 *)&local_368);
-      local_3a8 = (__m128)vshufps_avx(auVar53._0_16_,auVar53._0_16_,0x55);
+      local_3a8 = (__m128)vshufps_avx(auVar49._0_16_,auVar49._0_16_,0x55);
       hclConvexGeometryShape::getClosestPoint
                 (this,(hkVector4f *)&local_138,(hkSimdFloat32 *)&local_3a8,uVar5,
                  (hkVector4f *)&local_f8,(hkVector4f *)&local_b8,(hkSimdFloat32 *)&local_358);
-      local_3a8 = (__m128)vshufps_avx(auVar53._0_16_,auVar53._0_16_,0xaa);
+      local_3a8 = (__m128)vshufps_avx(auVar49._0_16_,auVar49._0_16_,0xaa);
       hclConvexGeometryShape::getClosestPoint
-                (this,(hkVector4f *)&local_128,(hkSimdFloat32 *)&local_3a8,uVar6,
+                (this,(hkVector4f *)&local_128,(hkSimdFloat32 *)&local_3a8,particleIndex,
                  (hkVector4f *)&local_e8,(hkVector4f *)&local_a8,(hkSimdFloat32 *)&local_388);
-      local_3a8 = (__m128)vshufps_avx(auVar53._0_16_,auVar53._0_16_,0xff);
+      local_3a8 = (__m128)vshufps_avx(auVar49._0_16_,auVar49._0_16_,0xff);
       hclConvexGeometryShape::getClosestPoint
-                (this,(hkVector4f *)&local_118,(hkSimdFloat32 *)&local_3a8,uVar7,
+                (this,(hkVector4f *)&local_118,(hkSimdFloat32 *)&local_3a8,particleIndex_00,
                  (hkVector4f *)&local_d8,(hkVector4f *)&local_98,(hkSimdFloat32 *)&local_378);
-      auVar10 = vunpcklps_avx((undefined1  [16])local_388,(undefined1  [16])local_378);
-      auVar11 = vunpcklps_avx((undefined1  [16])local_368,(undefined1  [16])local_358);
-      auVar10 = vmovlhps_avx(auVar11,auVar10);
-      auVar10 = vsubps_avx(auVar10,auVar53._0_16_);
-      auVar10 = vcmpps_avx(auVar10,auVar58._0_16_,1);
-      puVar1 = (undefined8 *)(local_3f8 + (longlong)param_4->m_data);
-      uVar12 = *puVar1;
-      uVar13 = puVar1[1];
-      uVar15 = vmovmskps_avx(auVar10);
-      if ((uVar15 & 1) != 0) {
-        auVar24._4_4_ = local_398.m128_i32[0];
-        auVar24._0_4_ = local_398._0_4_;
-        auVar24._8_4_ = local_398.m128_i32[0];
-        auVar24._12_4_ = local_398.m128_i32[0];
-        auVar10 = *(undefined1 (*) [16])(lVar16 + lVar18);
-        auVar11 = *(undefined1 (*) [16])(lVar16 + lVar9);
-        auVar39 = vsubps_avx(auVar10,(undefined1  [16])local_108);
-        auVar39 = vdpps_avx(auVar39,(undefined1  [16])local_c8,0x7f);
-        auVar24 = vsubps_avx(auVar24,auVar39);
-        auVar39 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        auVar50._0_4_ = auVar24._0_4_ * local_c8.m128_f32[0] + auVar10._0_4_;
-        auVar50._4_4_ = auVar24._4_4_ * local_c8.m128_f32[1] + auVar10._4_4_;
-        auVar50._8_4_ = auVar24._8_4_ * local_c8.m128_f32[2] + auVar10._8_4_;
-        auVar50._12_4_ = auVar24._12_4_ * local_c8.m128_f32[3] + auVar10._12_4_;
-        auVar24 = vsubps_avx((undefined1  [16])local_108,
-                             (undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar10 = vshufps_avx(auVar39,auVar39,0xc9);
-        auVar38._0_4_ = auVar10._0_4_ * auVar24._0_4_;
-        auVar38._4_4_ = auVar10._4_4_ * auVar24._4_4_;
-        auVar38._8_4_ = auVar10._8_4_ * auVar24._8_4_;
-        auVar38._12_4_ = auVar10._12_4_ * auVar24._12_4_;
-        auVar10 = vshufps_avx(auVar24,auVar24,0xc9);
-        auVar33._0_4_ = auVar10._0_4_ * auVar39._0_4_;
-        auVar33._4_4_ = auVar10._4_4_ * auVar39._4_4_;
-        auVar33._8_4_ = auVar10._8_4_ * auVar39._8_4_;
-        auVar33._12_4_ = auVar10._12_4_ * auVar39._12_4_;
-        auVar10 = vsubps_avx(auVar33,auVar38);
-        auVar10 = vshufps_avx(auVar10,auVar10,0xc9);
-        auVar39._0_4_ = (auVar10._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar39._4_4_ = (auVar10._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * fVar54;
-        auVar39._8_4_ = (auVar10._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * fVar55;
-        auVar39._12_4_ = (auVar10._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * fVar56;
-        auVar10 = vsubps_avx(auVar50,auVar11);
-        auVar39 = vsubps_avx(auVar10,auVar39);
-        local_3a8.m128_i32[0] = (int)uVar12;
-        auVar10 = vdpps_avx(auVar39,(undefined1  [16])local_c8,0x7f);
-        auVar25._0_4_ = auVar10._0_4_ * local_c8.m128_f32[0];
-        auVar25._4_4_ = auVar10._4_4_ * local_c8.m128_f32[1];
-        auVar25._8_4_ = auVar10._8_4_ * local_c8.m128_f32[2];
-        auVar25._12_4_ = auVar10._12_4_ * local_c8.m128_f32[3];
-        *(undefined1 (*) [16])(lVar16 + lVar18) = auVar50;
-        auVar10 = vsubps_avx(auVar39,auVar25);
-        pfVar2 = (float *)(lVar16 + lVar9);
-        *pfVar2 = auVar10._0_4_ * local_3a8.m128_f32[0] + auVar11._0_4_;
-        pfVar2[1] = auVar10._4_4_ * local_3a8.m128_f32[0] + auVar11._4_4_;
-        pfVar2[2] = auVar10._8_4_ * local_3a8.m128_f32[0] + auVar11._8_4_;
-        pfVar2[3] = auVar10._12_4_ * local_3a8.m128_f32[0] + auVar11._12_4_;
+      auVar7 = vunpcklps_avx((undefined1  [16])local_388,(undefined1  [16])local_378);
+      auVar8 = vunpcklps_avx((undefined1  [16])local_368,(undefined1  [16])local_358);
+      auVar7 = vmovlhps_avx(auVar8,auVar7);
+      auVar7 = vsubps_avx(auVar7,auVar49._0_16_);
+      auVar7 = vcmpps_avx(auVar7,auVar54._0_16_,1);
+      puVar1 = (undefined8 *)(local_3f8 + (longlong)frictions->m_data);
+      uVar9 = *puVar1;
+      uVar10 = puVar1[1];
+      uVar12 = vmovmskps_avx(auVar7);
+      if ((uVar12 & 1) != 0) {
+        auVar20._4_4_ = local_398.m128_i32[0];
+        auVar20._0_4_ = local_398._0_4_;
+        auVar20._8_4_ = local_398.m128_i32[0];
+        auVar20._12_4_ = local_398.m128_i32[0];
+        auVar7 = *(undefined1 (*) [16])(lVar13 + lVar15);
+        auVar8 = *(undefined1 (*) [16])(lVar13 + lVar6);
+        auVar35 = vsubps_avx(auVar7,(undefined1  [16])local_108);
+        auVar35 = vdpps_avx(auVar35,(undefined1  [16])local_c8,0x7f);
+        auVar20 = vsubps_avx(auVar20,auVar35);
+        auVar35 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        auVar46._0_4_ = auVar20._0_4_ * local_c8.m128_f32[0] + auVar7._0_4_;
+        auVar46._4_4_ = auVar20._4_4_ * local_c8.m128_f32[1] + auVar7._4_4_;
+        auVar46._8_4_ = auVar20._8_4_ * local_c8.m128_f32[2] + auVar7._8_4_;
+        auVar46._12_4_ = auVar20._12_4_ * local_c8.m128_f32[3] + auVar7._12_4_;
+        auVar20 = vsubps_avx((undefined1  [16])local_108,
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        auVar7 = vshufps_avx(auVar35,auVar35,0xc9);
+        auVar34._0_4_ = auVar7._0_4_ * auVar20._0_4_;
+        auVar34._4_4_ = auVar7._4_4_ * auVar20._4_4_;
+        auVar34._8_4_ = auVar7._8_4_ * auVar20._8_4_;
+        auVar34._12_4_ = auVar7._12_4_ * auVar20._12_4_;
+        auVar7 = vshufps_avx(auVar20,auVar20,0xc9);
+        auVar29._0_4_ = auVar7._0_4_ * auVar35._0_4_;
+        auVar29._4_4_ = auVar7._4_4_ * auVar35._4_4_;
+        auVar29._8_4_ = auVar7._8_4_ * auVar35._8_4_;
+        auVar29._12_4_ = auVar7._12_4_ * auVar35._12_4_;
+        auVar7 = vsubps_avx(auVar29,auVar34);
+        auVar7 = vshufps_avx(auVar7,auVar7,0xc9);
+        auVar35._0_4_ =
+             (auVar7._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar35._4_4_ = (auVar7._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * fVar50
+        ;
+        auVar35._8_4_ = (auVar7._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * fVar51
+        ;
+        auVar35._12_4_ =
+             (auVar7._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * fVar52;
+        auVar7 = vsubps_avx(auVar46,auVar8);
+        auVar35 = vsubps_avx(auVar7,auVar35);
+        local_3a8.m128_i32[0] = (int)uVar9;
+        auVar7 = vdpps_avx(auVar35,(undefined1  [16])local_c8,0x7f);
+        auVar21._0_4_ = auVar7._0_4_ * local_c8.m128_f32[0];
+        auVar21._4_4_ = auVar7._4_4_ * local_c8.m128_f32[1];
+        auVar21._8_4_ = auVar7._8_4_ * local_c8.m128_f32[2];
+        auVar21._12_4_ = auVar7._12_4_ * local_c8.m128_f32[3];
+        *(undefined1 (*) [16])(lVar13 + lVar15) = auVar46;
+        auVar7 = vsubps_avx(auVar35,auVar21);
+        pfVar2 = (float *)(lVar13 + lVar6);
+        *pfVar2 = auVar7._0_4_ * local_3a8.m128_f32[0] + auVar8._0_4_;
+        pfVar2[1] = auVar7._4_4_ * local_3a8.m128_f32[0] + auVar8._4_4_;
+        pfVar2[2] = auVar7._8_4_ * local_3a8.m128_f32[0] + auVar8._8_4_;
+        pfVar2[3] = auVar7._12_4_ * local_3a8.m128_f32[0] + auVar8._12_4_;
       }
-      if ((uVar15 & 2) != 0) {
-        auVar26._4_4_ = local_398.m128_i32[1];
-        auVar26._0_4_ = local_398._4_4_;
-        auVar26._8_4_ = local_398.m128_i32[1];
-        auVar26._12_4_ = local_398.m128_i32[1];
-        auVar10 = *(undefined1 (*) [16])(lVar17 + lVar18);
-        auVar11 = *(undefined1 (*) [16])(lVar17 + lVar9);
-        auVar39 = vsubps_avx(auVar10,(undefined1  [16])local_f8);
-        auVar39 = vdpps_avx(auVar39,(undefined1  [16])local_b8,0x7f);
-        auVar24 = vsubps_avx(auVar26,auVar39);
-        auVar39 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        auVar51._0_4_ = auVar24._0_4_ * local_b8.m128_f32[0] + auVar10._0_4_;
-        auVar51._4_4_ = auVar24._4_4_ * local_b8.m128_f32[1] + auVar10._4_4_;
-        auVar51._8_4_ = auVar24._8_4_ * local_b8.m128_f32[2] + auVar10._8_4_;
-        auVar51._12_4_ = auVar24._12_4_ * local_b8.m128_f32[3] + auVar10._12_4_;
-        auVar24 = vsubps_avx((undefined1  [16])local_f8,
-                             (undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar10 = vshufps_avx(auVar39,auVar39,0xc9);
-        auVar40._0_4_ = auVar10._0_4_ * auVar24._0_4_;
-        auVar40._4_4_ = auVar10._4_4_ * auVar24._4_4_;
-        auVar40._8_4_ = auVar10._8_4_ * auVar24._8_4_;
-        auVar40._12_4_ = auVar10._12_4_ * auVar24._12_4_;
-        auVar10 = vshufps_avx(auVar24,auVar24,0xc9);
-        auVar34._0_4_ = auVar10._0_4_ * auVar39._0_4_;
-        auVar34._4_4_ = auVar10._4_4_ * auVar39._4_4_;
-        auVar34._8_4_ = auVar10._8_4_ * auVar39._8_4_;
-        auVar34._12_4_ = auVar10._12_4_ * auVar39._12_4_;
-        auVar10 = vsubps_avx(auVar34,auVar40);
-        auVar10 = vshufps_avx(auVar10,auVar10,0xc9);
-        auVar41._0_4_ = (auVar10._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar41._4_4_ = (auVar10._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * fVar54;
-        auVar41._8_4_ = (auVar10._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * fVar55;
-        auVar41._12_4_ = (auVar10._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * fVar56;
-        auVar10 = vsubps_avx(auVar51,auVar11);
-        auVar39 = vsubps_avx(auVar10,auVar41);
-        local_3a8.m128_i32[1] = (int)((ulonglong)uVar12 >> 0x20);
-        auVar10 = vdpps_avx(auVar39,(undefined1  [16])local_b8,0x7f);
-        auVar27._0_4_ = auVar10._0_4_ * local_b8.m128_f32[0];
-        auVar27._4_4_ = auVar10._4_4_ * local_b8.m128_f32[1];
-        auVar27._8_4_ = auVar10._8_4_ * local_b8.m128_f32[2];
-        auVar27._12_4_ = auVar10._12_4_ * local_b8.m128_f32[3];
-        auVar10 = vsubps_avx(auVar39,auVar27);
-        *(undefined1 (*) [16])(lVar17 + lVar18) = auVar51;
-        pfVar2 = (float *)(lVar17 + lVar9);
-        *pfVar2 = auVar10._0_4_ * local_3a8.m128_f32[1] + auVar11._0_4_;
-        pfVar2[1] = auVar10._4_4_ * local_3a8.m128_f32[1] + auVar11._4_4_;
-        pfVar2[2] = auVar10._8_4_ * local_3a8.m128_f32[1] + auVar11._8_4_;
-        pfVar2[3] = auVar10._12_4_ * local_3a8.m128_f32[1] + auVar11._12_4_;
+      if ((uVar12 & 2) != 0) {
+        auVar22._4_4_ = local_398.m128_i32[1];
+        auVar22._0_4_ = local_398._4_4_;
+        auVar22._8_4_ = local_398.m128_i32[1];
+        auVar22._12_4_ = local_398.m128_i32[1];
+        auVar7 = *(undefined1 (*) [16])(lVar14 + lVar15);
+        auVar8 = *(undefined1 (*) [16])(lVar14 + lVar6);
+        auVar35 = vsubps_avx(auVar7,(undefined1  [16])local_f8);
+        auVar35 = vdpps_avx(auVar35,(undefined1  [16])local_b8,0x7f);
+        auVar20 = vsubps_avx(auVar22,auVar35);
+        auVar35 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        auVar47._0_4_ = auVar20._0_4_ * local_b8.m128_f32[0] + auVar7._0_4_;
+        auVar47._4_4_ = auVar20._4_4_ * local_b8.m128_f32[1] + auVar7._4_4_;
+        auVar47._8_4_ = auVar20._8_4_ * local_b8.m128_f32[2] + auVar7._8_4_;
+        auVar47._12_4_ = auVar20._12_4_ * local_b8.m128_f32[3] + auVar7._12_4_;
+        auVar20 = vsubps_avx((undefined1  [16])local_f8,
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        auVar7 = vshufps_avx(auVar35,auVar35,0xc9);
+        auVar36._0_4_ = auVar7._0_4_ * auVar20._0_4_;
+        auVar36._4_4_ = auVar7._4_4_ * auVar20._4_4_;
+        auVar36._8_4_ = auVar7._8_4_ * auVar20._8_4_;
+        auVar36._12_4_ = auVar7._12_4_ * auVar20._12_4_;
+        auVar7 = vshufps_avx(auVar20,auVar20,0xc9);
+        auVar30._0_4_ = auVar7._0_4_ * auVar35._0_4_;
+        auVar30._4_4_ = auVar7._4_4_ * auVar35._4_4_;
+        auVar30._8_4_ = auVar7._8_4_ * auVar35._8_4_;
+        auVar30._12_4_ = auVar7._12_4_ * auVar35._12_4_;
+        auVar7 = vsubps_avx(auVar30,auVar36);
+        auVar7 = vshufps_avx(auVar7,auVar7,0xc9);
+        auVar37._0_4_ =
+             (auVar7._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar37._4_4_ = (auVar7._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * fVar50
+        ;
+        auVar37._8_4_ = (auVar7._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * fVar51
+        ;
+        auVar37._12_4_ =
+             (auVar7._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * fVar52;
+        auVar7 = vsubps_avx(auVar47,auVar8);
+        auVar35 = vsubps_avx(auVar7,auVar37);
+        local_3a8.m128_i32[1] = (int)((ulonglong)uVar9 >> 0x20);
+        auVar7 = vdpps_avx(auVar35,(undefined1  [16])local_b8,0x7f);
+        auVar23._0_4_ = auVar7._0_4_ * local_b8.m128_f32[0];
+        auVar23._4_4_ = auVar7._4_4_ * local_b8.m128_f32[1];
+        auVar23._8_4_ = auVar7._8_4_ * local_b8.m128_f32[2];
+        auVar23._12_4_ = auVar7._12_4_ * local_b8.m128_f32[3];
+        auVar7 = vsubps_avx(auVar35,auVar23);
+        *(undefined1 (*) [16])(lVar14 + lVar15) = auVar47;
+        pfVar2 = (float *)(lVar14 + lVar6);
+        *pfVar2 = auVar7._0_4_ * local_3a8.m128_f32[1] + auVar8._0_4_;
+        pfVar2[1] = auVar7._4_4_ * local_3a8.m128_f32[1] + auVar8._4_4_;
+        pfVar2[2] = auVar7._8_4_ * local_3a8.m128_f32[1] + auVar8._8_4_;
+        pfVar2[3] = auVar7._12_4_ * local_3a8.m128_f32[1] + auVar8._12_4_;
       }
-      if ((uVar15 & 4) != 0) {
-        auVar28._4_4_ = local_398.m128_i32[2];
-        auVar28._0_4_ = local_398._8_4_;
-        auVar28._8_4_ = local_398.m128_i32[2];
-        auVar28._12_4_ = local_398.m128_i32[2];
-        auVar10 = *(undefined1 (*) [16])(lVar22 + lVar18);
-        auVar11 = *(undefined1 (*) [16])(lVar22 + lVar9);
-        auVar39 = vsubps_avx(auVar10,(undefined1  [16])local_e8);
-        auVar39 = vdpps_avx(auVar39,(undefined1  [16])local_a8,0x7f);
-        auVar39 = vsubps_avx(auVar28,auVar39);
-        auVar24 = vsubps_avx((undefined1  [16])local_e8,
-                             (undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar48._0_4_ = auVar39._0_4_ * local_a8.m128_f32[0] + auVar10._0_4_;
-        auVar48._4_4_ = auVar39._4_4_ * local_a8.m128_f32[1] + auVar10._4_4_;
-        auVar48._8_4_ = auVar39._8_4_ * local_a8.m128_f32[2] + auVar10._8_4_;
-        auVar48._12_4_ = auVar39._12_4_ * local_a8.m128_f32[3] + auVar10._12_4_;
-        auVar10 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        auVar39 = vshufps_avx(auVar24,auVar24,0xc9);
-        auVar42._0_4_ = auVar39._0_4_ * auVar10._0_4_;
-        auVar42._4_4_ = auVar39._4_4_ * auVar10._4_4_;
-        auVar42._8_4_ = auVar39._8_4_ * auVar10._8_4_;
-        auVar42._12_4_ = auVar39._12_4_ * auVar10._12_4_;
-        auVar10 = vshufps_avx(auVar10,auVar10,0xc9);
-        auVar35._0_4_ = auVar10._0_4_ * auVar24._0_4_;
-        auVar35._4_4_ = auVar10._4_4_ * auVar24._4_4_;
-        auVar35._8_4_ = auVar10._8_4_ * auVar24._8_4_;
-        auVar35._12_4_ = auVar10._12_4_ * auVar24._12_4_;
-        auVar10 = vsubps_avx(auVar42,auVar35);
-        auVar10 = vshufps_avx(auVar10,auVar10,0xc9);
-        auVar43._0_4_ = (auVar10._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar43._4_4_ = (auVar10._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * fVar54;
-        auVar43._8_4_ = (auVar10._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * fVar55;
-        auVar43._12_4_ = (auVar10._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * fVar56;
-        auVar10 = vsubps_avx(auVar48,auVar11);
-        auVar39 = vsubps_avx(auVar10,auVar43);
-        local_3a8.m128_i32[2] = (int)uVar13;
-        auVar10 = vdpps_avx(auVar39,(undefined1  [16])local_a8,0x7f);
-        auVar29._0_4_ = auVar10._0_4_ * local_a8.m128_f32[0];
-        auVar29._4_4_ = auVar10._4_4_ * local_a8.m128_f32[1];
-        auVar29._8_4_ = auVar10._8_4_ * local_a8.m128_f32[2];
-        auVar29._12_4_ = auVar10._12_4_ * local_a8.m128_f32[3];
-        auVar10 = vsubps_avx(auVar39,auVar29);
-        *(undefined1 (*) [16])(lVar22 + lVar18) = auVar48;
-        pfVar2 = (float *)(lVar22 + lVar9);
-        *pfVar2 = auVar10._0_4_ * local_3a8.m128_f32[2] + auVar11._0_4_;
-        pfVar2[1] = auVar10._4_4_ * local_3a8.m128_f32[2] + auVar11._4_4_;
-        pfVar2[2] = auVar10._8_4_ * local_3a8.m128_f32[2] + auVar11._8_4_;
-        pfVar2[3] = auVar10._12_4_ * local_3a8.m128_f32[2] + auVar11._12_4_;
+      if ((uVar12 & 4) != 0) {
+        auVar24._4_4_ = local_398.m128_i32[2];
+        auVar24._0_4_ = local_398._8_4_;
+        auVar24._8_4_ = local_398.m128_i32[2];
+        auVar24._12_4_ = local_398.m128_i32[2];
+        auVar7 = *(undefined1 (*) [16])(lVar18 + lVar15);
+        auVar8 = *(undefined1 (*) [16])(lVar18 + lVar6);
+        auVar35 = vsubps_avx(auVar7,(undefined1  [16])local_e8);
+        auVar35 = vdpps_avx(auVar35,(undefined1  [16])local_a8,0x7f);
+        auVar35 = vsubps_avx(auVar24,auVar35);
+        auVar20 = vsubps_avx((undefined1  [16])local_e8,
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        auVar44._0_4_ = auVar35._0_4_ * local_a8.m128_f32[0] + auVar7._0_4_;
+        auVar44._4_4_ = auVar35._4_4_ * local_a8.m128_f32[1] + auVar7._4_4_;
+        auVar44._8_4_ = auVar35._8_4_ * local_a8.m128_f32[2] + auVar7._8_4_;
+        auVar44._12_4_ = auVar35._12_4_ * local_a8.m128_f32[3] + auVar7._12_4_;
+        auVar7 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        auVar35 = vshufps_avx(auVar20,auVar20,0xc9);
+        auVar38._0_4_ = auVar35._0_4_ * auVar7._0_4_;
+        auVar38._4_4_ = auVar35._4_4_ * auVar7._4_4_;
+        auVar38._8_4_ = auVar35._8_4_ * auVar7._8_4_;
+        auVar38._12_4_ = auVar35._12_4_ * auVar7._12_4_;
+        auVar7 = vshufps_avx(auVar7,auVar7,0xc9);
+        auVar31._0_4_ = auVar7._0_4_ * auVar20._0_4_;
+        auVar31._4_4_ = auVar7._4_4_ * auVar20._4_4_;
+        auVar31._8_4_ = auVar7._8_4_ * auVar20._8_4_;
+        auVar31._12_4_ = auVar7._12_4_ * auVar20._12_4_;
+        auVar7 = vsubps_avx(auVar38,auVar31);
+        auVar7 = vshufps_avx(auVar7,auVar7,0xc9);
+        auVar39._0_4_ =
+             (auVar7._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar39._4_4_ = (auVar7._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * fVar50
+        ;
+        auVar39._8_4_ = (auVar7._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * fVar51
+        ;
+        auVar39._12_4_ =
+             (auVar7._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * fVar52;
+        auVar7 = vsubps_avx(auVar44,auVar8);
+        auVar35 = vsubps_avx(auVar7,auVar39);
+        local_3a8.m128_i32[2] = (int)uVar10;
+        auVar7 = vdpps_avx(auVar35,(undefined1  [16])local_a8,0x7f);
+        auVar25._0_4_ = auVar7._0_4_ * local_a8.m128_f32[0];
+        auVar25._4_4_ = auVar7._4_4_ * local_a8.m128_f32[1];
+        auVar25._8_4_ = auVar7._8_4_ * local_a8.m128_f32[2];
+        auVar25._12_4_ = auVar7._12_4_ * local_a8.m128_f32[3];
+        auVar7 = vsubps_avx(auVar35,auVar25);
+        *(undefined1 (*) [16])(lVar18 + lVar15) = auVar44;
+        pfVar2 = (float *)(lVar18 + lVar6);
+        *pfVar2 = auVar7._0_4_ * local_3a8.m128_f32[2] + auVar8._0_4_;
+        pfVar2[1] = auVar7._4_4_ * local_3a8.m128_f32[2] + auVar8._4_4_;
+        pfVar2[2] = auVar7._8_4_ * local_3a8.m128_f32[2] + auVar8._8_4_;
+        pfVar2[3] = auVar7._12_4_ * local_3a8.m128_f32[2] + auVar8._12_4_;
       }
-      if ((uVar15 & 8) != 0) {
-        auVar30._4_4_ = local_398.m128_i32[3];
-        auVar30._0_4_ = local_398._12_4_;
-        auVar30._8_4_ = local_398.m128_i32[3];
-        auVar30._12_4_ = local_398.m128_i32[3];
-        auVar10 = *(undefined1 (*) [16])(lVar21 + lVar18);
-        auVar11 = *(undefined1 (*) [16])(lVar21 + lVar9);
-        auVar39 = vsubps_avx(auVar10,(undefined1  [16])local_d8);
-        auVar39 = vdpps_avx(auVar39,(undefined1  [16])local_98,0x7f);
-        auVar24 = vsubps_avx(auVar30,auVar39);
-        auVar39 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        auVar49._0_4_ = auVar24._0_4_ * local_98.m128_f32[0] + auVar10._0_4_;
-        auVar49._4_4_ = auVar24._4_4_ * local_98.m128_f32[1] + auVar10._4_4_;
-        auVar49._8_4_ = auVar24._8_4_ * local_98.m128_f32[2] + auVar10._8_4_;
-        auVar49._12_4_ = auVar24._12_4_ * local_98.m128_f32[3] + auVar10._12_4_;
-        auVar24 = vsubps_avx((undefined1  [16])local_d8,
-                             (undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar10 = vshufps_avx(auVar39,auVar39,0xc9);
-        auVar44._0_4_ = auVar10._0_4_ * auVar24._0_4_;
-        auVar44._4_4_ = auVar10._4_4_ * auVar24._4_4_;
-        auVar44._8_4_ = auVar10._8_4_ * auVar24._8_4_;
-        auVar44._12_4_ = auVar10._12_4_ * auVar24._12_4_;
-        auVar10 = vshufps_avx(auVar24,auVar24,0xc9);
-        auVar36._0_4_ = auVar10._0_4_ * auVar39._0_4_;
-        auVar36._4_4_ = auVar10._4_4_ * auVar39._4_4_;
-        auVar36._8_4_ = auVar10._8_4_ * auVar39._8_4_;
-        auVar36._12_4_ = auVar10._12_4_ * auVar39._12_4_;
-        auVar10 = vsubps_avx(auVar36,auVar44);
-        auVar10 = vshufps_avx(auVar10,auVar10,0xc9);
-        auVar45._0_4_ = (auVar10._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar45._4_4_ = (auVar10._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * fVar54;
-        auVar45._8_4_ = (auVar10._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * fVar55;
-        auVar45._12_4_ = (auVar10._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * fVar56;
-        auVar10 = vsubps_avx(auVar49,auVar11);
-        auVar39 = vsubps_avx(auVar10,auVar45);
-        local_3a8.m128_i32[3] = (int)((ulonglong)uVar13 >> 0x20);
-        auVar10 = vdpps_avx(auVar39,(undefined1  [16])local_98,0x7f);
-        auVar31._0_4_ = auVar10._0_4_ * local_98.m128_f32[0];
-        auVar31._4_4_ = auVar10._4_4_ * local_98.m128_f32[1];
-        auVar31._8_4_ = auVar10._8_4_ * local_98.m128_f32[2];
-        auVar31._12_4_ = auVar10._12_4_ * local_98.m128_f32[3];
-        auVar10 = vsubps_avx(auVar39,auVar31);
-        *(undefined1 (*) [16])(lVar21 + lVar18) = auVar49;
-        pfVar2 = (float *)(lVar21 + lVar9);
-        *pfVar2 = auVar10._0_4_ * local_3a8.m128_f32[3] + auVar11._0_4_;
-        pfVar2[1] = auVar10._4_4_ * local_3a8.m128_f32[3] + auVar11._4_4_;
-        pfVar2[2] = auVar10._8_4_ * local_3a8.m128_f32[3] + auVar11._8_4_;
-        pfVar2[3] = auVar10._12_4_ * local_3a8.m128_f32[3] + auVar11._12_4_;
+      if ((uVar12 & 8) != 0) {
+        auVar26._4_4_ = local_398.m128_i32[3];
+        auVar26._0_4_ = local_398._12_4_;
+        auVar26._8_4_ = local_398.m128_i32[3];
+        auVar26._12_4_ = local_398.m128_i32[3];
+        auVar7 = *(undefined1 (*) [16])(lVar17 + lVar15);
+        auVar8 = *(undefined1 (*) [16])(lVar17 + lVar6);
+        auVar35 = vsubps_avx(auVar7,(undefined1  [16])local_d8);
+        auVar35 = vdpps_avx(auVar35,(undefined1  [16])local_98,0x7f);
+        auVar20 = vsubps_avx(auVar26,auVar35);
+        auVar35 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        auVar45._0_4_ = auVar20._0_4_ * local_98.m128_f32[0] + auVar7._0_4_;
+        auVar45._4_4_ = auVar20._4_4_ * local_98.m128_f32[1] + auVar7._4_4_;
+        auVar45._8_4_ = auVar20._8_4_ * local_98.m128_f32[2] + auVar7._8_4_;
+        auVar45._12_4_ = auVar20._12_4_ * local_98.m128_f32[3] + auVar7._12_4_;
+        auVar20 = vsubps_avx((undefined1  [16])local_d8,
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        auVar7 = vshufps_avx(auVar35,auVar35,0xc9);
+        auVar40._0_4_ = auVar7._0_4_ * auVar20._0_4_;
+        auVar40._4_4_ = auVar7._4_4_ * auVar20._4_4_;
+        auVar40._8_4_ = auVar7._8_4_ * auVar20._8_4_;
+        auVar40._12_4_ = auVar7._12_4_ * auVar20._12_4_;
+        auVar7 = vshufps_avx(auVar20,auVar20,0xc9);
+        auVar32._0_4_ = auVar7._0_4_ * auVar35._0_4_;
+        auVar32._4_4_ = auVar7._4_4_ * auVar35._4_4_;
+        auVar32._8_4_ = auVar7._8_4_ * auVar35._8_4_;
+        auVar32._12_4_ = auVar7._12_4_ * auVar35._12_4_;
+        auVar7 = vsubps_avx(auVar32,auVar40);
+        auVar7 = vshufps_avx(auVar7,auVar7,0xc9);
+        auVar41._0_4_ =
+             (auVar7._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar41._4_4_ = (auVar7._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * fVar50
+        ;
+        auVar41._8_4_ = (auVar7._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * fVar51
+        ;
+        auVar41._12_4_ =
+             (auVar7._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * fVar52;
+        auVar7 = vsubps_avx(auVar45,auVar8);
+        auVar35 = vsubps_avx(auVar7,auVar41);
+        local_3a8.m128_i32[3] = (int)((ulonglong)uVar10 >> 0x20);
+        auVar7 = vdpps_avx(auVar35,(undefined1  [16])local_98,0x7f);
+        auVar27._0_4_ = auVar7._0_4_ * local_98.m128_f32[0];
+        auVar27._4_4_ = auVar7._4_4_ * local_98.m128_f32[1];
+        auVar27._8_4_ = auVar7._8_4_ * local_98.m128_f32[2];
+        auVar27._12_4_ = auVar7._12_4_ * local_98.m128_f32[3];
+        auVar7 = vsubps_avx(auVar35,auVar27);
+        *(undefined1 (*) [16])(lVar17 + lVar15) = auVar45;
+        pfVar2 = (float *)(lVar17 + lVar6);
+        *pfVar2 = auVar7._0_4_ * local_3a8.m128_f32[3] + auVar8._0_4_;
+        pfVar2[1] = auVar7._4_4_ * local_3a8.m128_f32[3] + auVar8._4_4_;
+        pfVar2[2] = auVar7._8_4_ * local_3a8.m128_f32[3] + auVar8._8_4_;
+        pfVar2[3] = auVar7._12_4_ * local_3a8.m128_f32[3] + auVar8._12_4_;
       }
       local_3f8 = local_3f8 + 0x10;
       local_3f0 = local_3f0 - 1;
     } while (local_3f0 != 0);
-    uVar15 = (uint)(ushort)param_2->m_size;
+    uVar12 = (uint)(ushort)particles->m_size;
   }
-  if ((uVar15 & 3) != 0) {
-    uVar23 = (ulonglong)((ushort)uVar15 & 3);
-    fVar57 = 0.0;
+  if ((uVar12 & 3) != 0) {
+    uVar19 = (ulonglong)((ushort)uVar12 & 3);
+    fVar53 = 0.0;
     do {
-      uVar5 = *puVar19;
-      puVar19 = puVar19 + 1;
-      lVar18 = (ulonglong)uVar5 * 0x10;
-      p_Var20 = (__m128 *)(*(longlong *)&param_5->m_particlePositions + lVar18);
+      uVar5 = *puVar16;
+      puVar16 = puVar16 + 1;
+      lVar15 = (ulonglong)uVar5 * 0x10;
+      worldPos = (__m128 *)(*(longlong *)&simClothInstance->m_particlePositions + lVar15);
       local_3a8.m128_f32[1] =
            (float)*(undefined4 *)
-                   (*(longlong *)&param_5->m_simClothData->m_particleDatas + 8 + lVar18);
+                   (*(longlong *)&simClothInstance->m_simClothData->m_particleDatas + 8 + lVar15);
       local_3a8.m128_i32[0] = local_3a8.m128_i32[1];
       local_3a8.m128_i32[2] = local_3a8.m128_i32[1];
       local_3a8.m128_i32[3] = local_3a8.m128_i32[1];
       hclConvexGeometryShape::getClosestPoint
-                (this,(hkVector4f *)p_Var20,(hkSimdFloat32 *)&local_3a8,uVar5,
+                (this,(hkVector4f *)worldPos,(hkSimdFloat32 *)&local_3a8,uVar5,
                  (hkVector4f *)&local_378,(hkVector4f *)&local_388,(hkSimdFloat32 *)&local_398);
       local_398.m128_f32 = (float  [4])vsubps_avx(local_398.m128_f32,local_3a8.m128_f32);
-      if (local_398.m128_f32[0] < fVar57) {
+      if (local_398.m128_f32[0] < fVar53) {
                     /* WARNING: Load size is inaccurate */
-        hVar4.m_quad = *(__m128 *)p_Var20->m128_f32;
-        lVar9 = *(longlong *)&param_5->m_particlePositionsPrevious;
-        auVar10 = vsubps_avx((undefined1  [16])hVar4.m_quad,(undefined1  [16])local_378);
-        auVar11 = vdpps_avx(auVar10,(undefined1  [16])local_388,0x7f);
-        auVar10 = *(undefined1 (*) [16])(lVar18 + lVar9);
-        auVar39 = vsubps_avx((undefined1  [16])local_3a8,auVar11);
-        auVar11 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        _Var52._0_4_ = auVar39._0_4_ * local_388.m128_f32[0] + hVar4.m_quad._0_4_;
-        _Var52._4_4_ = auVar39._4_4_ * local_388.m128_f32[1] + hVar4.m_quad._4_4_;
-        _Var52._8_4_ = auVar39._8_4_ * local_388.m128_f32[2] + hVar4.m_quad._8_4_;
-        _Var52._12_4_ = auVar39._12_4_ * local_388.m128_f32[3] + hVar4.m_quad._12_4_;
-        auVar24 = vsubps_avx((undefined1  [16])local_378,
-                             (undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar39 = vshufps_avx(auVar24,auVar24,0xc9);
-        auVar46._0_4_ = auVar39._0_4_ * auVar11._0_4_;
-        auVar46._4_4_ = auVar39._4_4_ * auVar11._4_4_;
-        auVar46._8_4_ = auVar39._8_4_ * auVar11._8_4_;
-        auVar46._12_4_ = auVar39._12_4_ * auVar11._12_4_;
-        auVar11 = vshufps_avx(auVar11,auVar11,0xc9);
-        auVar37._0_4_ = auVar11._0_4_ * auVar24._0_4_;
-        auVar37._4_4_ = auVar11._4_4_ * auVar24._4_4_;
-        auVar37._8_4_ = auVar11._8_4_ * auVar24._8_4_;
-        auVar37._12_4_ = auVar11._12_4_ * auVar24._12_4_;
-        auVar11 = vsubps_avx(auVar46,auVar37);
-        auVar11 = vshufps_avx(auVar11,auVar11,0xc9);
-        auVar47._0_4_ = (auVar11._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar47._4_4_ = (auVar11._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * fVar54;
-        auVar47._8_4_ = (auVar11._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * fVar55;
-        auVar47._12_4_ = (auVar11._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * fVar56;
-        auVar11 = vsubps_avx((undefined1  [16])_Var52,auVar10);
-        auVar39 = vsubps_avx(auVar11,auVar47);
-        auVar11 = vdpps_avx(auVar39,(undefined1  [16])local_388,0x7f);
-        auVar32._0_4_ = auVar11._0_4_ * local_388.m128_f32[0];
-        auVar32._4_4_ = auVar11._4_4_ * local_388.m128_f32[1];
-        auVar32._8_4_ = auVar11._8_4_ * local_388.m128_f32[2];
-        auVar32._12_4_ = auVar11._12_4_ * local_388.m128_f32[3];
-        fVar3 = *(float *)(*(longlong *)&param_5->m_simClothData->m_particleDatas + 0xc + lVar18);
-        auVar11 = vsubps_avx(auVar39,auVar32);
-        *p_Var20 = _Var52;
-        pfVar2 = (float *)(lVar18 + lVar9);
-        *pfVar2 = auVar11._0_4_ * fVar3 + auVar10._0_4_;
-        pfVar2[1] = auVar11._4_4_ * fVar3 + auVar10._4_4_;
-        pfVar2[2] = auVar11._8_4_ * fVar3 + auVar10._8_4_;
-        pfVar2[3] = auVar11._12_4_ * fVar3 + auVar10._12_4_;
+        hVar4.m_quad = *(__m128 *)worldPos->m128_f32;
+        lVar6 = *(longlong *)&simClothInstance->m_particlePositionsPrevious;
+        auVar7 = vsubps_avx((undefined1  [16])hVar4.m_quad,(undefined1  [16])local_378);
+        auVar8 = vdpps_avx(auVar7,(undefined1  [16])local_388,0x7f);
+        auVar7 = *(undefined1 (*) [16])(lVar15 + lVar6);
+        auVar35 = vsubps_avx((undefined1  [16])local_3a8,auVar8);
+        auVar8 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        _Var48._0_4_ = auVar35._0_4_ * local_388.m128_f32[0] + hVar4.m_quad._0_4_;
+        _Var48._4_4_ = auVar35._4_4_ * local_388.m128_f32[1] + hVar4.m_quad._4_4_;
+        _Var48._8_4_ = auVar35._8_4_ * local_388.m128_f32[2] + hVar4.m_quad._8_4_;
+        _Var48._12_4_ = auVar35._12_4_ * local_388.m128_f32[3] + hVar4.m_quad._12_4_;
+        auVar20 = vsubps_avx((undefined1  [16])local_378,
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        auVar35 = vshufps_avx(auVar20,auVar20,0xc9);
+        auVar42._0_4_ = auVar35._0_4_ * auVar8._0_4_;
+        auVar42._4_4_ = auVar35._4_4_ * auVar8._4_4_;
+        auVar42._8_4_ = auVar35._8_4_ * auVar8._8_4_;
+        auVar42._12_4_ = auVar35._12_4_ * auVar8._12_4_;
+        auVar8 = vshufps_avx(auVar8,auVar8,0xc9);
+        auVar33._0_4_ = auVar8._0_4_ * auVar20._0_4_;
+        auVar33._4_4_ = auVar8._4_4_ * auVar20._4_4_;
+        auVar33._8_4_ = auVar8._8_4_ * auVar20._8_4_;
+        auVar33._12_4_ = auVar8._12_4_ * auVar20._12_4_;
+        auVar8 = vsubps_avx(auVar42,auVar33);
+        auVar8 = vshufps_avx(auVar8,auVar8,0xc9);
+        auVar43._0_4_ =
+             (auVar8._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar43._4_4_ = (auVar8._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * fVar50
+        ;
+        auVar43._8_4_ = (auVar8._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * fVar51
+        ;
+        auVar43._12_4_ =
+             (auVar8._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * fVar52;
+        auVar8 = vsubps_avx((undefined1  [16])_Var48,auVar7);
+        auVar35 = vsubps_avx(auVar8,auVar43);
+        auVar8 = vdpps_avx(auVar35,(undefined1  [16])local_388,0x7f);
+        auVar28._0_4_ = auVar8._0_4_ * local_388.m128_f32[0];
+        auVar28._4_4_ = auVar8._4_4_ * local_388.m128_f32[1];
+        auVar28._8_4_ = auVar8._8_4_ * local_388.m128_f32[2];
+        auVar28._12_4_ = auVar8._12_4_ * local_388.m128_f32[3];
+        fVar3 = *(float *)(*(longlong *)&simClothInstance->m_simClothData->m_particleDatas + 0xc +
+                          lVar15);
+        auVar8 = vsubps_avx(auVar35,auVar28);
+        *worldPos = _Var48;
+        pfVar2 = (float *)(lVar15 + lVar6);
+        *pfVar2 = auVar8._0_4_ * fVar3 + auVar7._0_4_;
+        pfVar2[1] = auVar8._4_4_ * fVar3 + auVar7._4_4_;
+        pfVar2[2] = auVar8._8_4_ * fVar3 + auVar7._8_4_;
+        pfVar2[3] = auVar8._12_4_ * fVar3 + auVar7._12_4_;
       }
-      uVar23 = uVar23 - 1;
-    } while (uVar23 != 0);
+      uVar19 = uVar19 - 1;
+    } while (uVar19 != 0);
   }
   return;
 }
@@ -9561,9 +9631,11 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclRealParticleHandler,h
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandler,hclPinchedContactHandlerCPU>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclVirtualParticleHandler *param_7,hclPinchedContactHandlerCPU *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclVirtualParticleHandler *particleTypeHandler,hclPinchedContactHandlerCPU *contactHandler
+          )
 
 {
   float *pfVar1;
@@ -9633,19 +9705,21 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
   local_88 = in_ZMM10._0_16_;
   local_98 = __security_cookie ^ (ulonglong)auStackY_378;
   this = hclConvexGeometryShape::createTransformedShape
-                   ((hclConvexGeometryShape *)param_1->m_shape,&param_1->m_transform,&local_298);
-  phVar3 = param_5->m_simClothData;
-  iVar11 = param_2->m_size;
-  if (param_7->m_vcpMode == QUERY_LANDSCAPE) {
+                   ((hclConvexGeometryShape *)pCollidable->m_shape,&pCollidable->m_transform,
+                    &local_298);
+  phVar3 = simClothInstance->m_simClothData;
+  iVar11 = particles->m_size;
+  if (particleTypeHandler->m_vcpMode == QUERY_LANDSCAPE) {
     local_334 = 0;
     if (0 < iVar11) {
       local_328 = 0;
       do {
         sVar16 = 0;
-        uVar15 = *(ushort *)(local_328 + (longlong)param_2->m_data);
-        lVar12 = (ulonglong)uVar15 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar12] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
+        uVar15 = *(ushort *)(local_328 + (longlong)particles->m_data);
+        lVar12 = (ulonglong)uVar15 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar12] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
           uVar17 = (ulonglong)uVar15;
           uVar15 = *(ushort *)
                     (*(longlong *)
@@ -9653,7 +9727,7 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
                     (ulonglong)uVar15 * 2);
           if (uVar15 != 0xffff) {
             lVar12 = *(longlong *)&(phVar3->m_virtualCollisionPointsData).m_triangleFansLandscape;
-            lVar4 = *(longlong *)&param_5->m_particlePositions;
+            lVar4 = *(longlong *)&simClothInstance->m_particlePositions;
             uVar9 = (ulonglong)uVar15;
             uVar2 = *(undefined4 *)(*(longlong *)&phVar3->m_particleDatas + 8 + uVar17 * 0x10);
             local_2e8.m128_i32[1] = uVar2;
@@ -9670,13 +9744,13 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
                 uVar8 = (ulonglong)(ushort)((ushort)local_338 + *(short *)(lVar12 + 2 + uVar9 * 8));
                 uVar20 = (ulonglong)*(ushort *)(lVar5 + 4 + uVar8 * 6);
                 auVar7 = vsubps_avx(*(undefined1 (*) [16])
-                                     (*(longlong *)&param_5->m_particlePositions +
+                                     (*(longlong *)&simClothInstance->m_particlePositions +
                                      (ulonglong)*(ushort *)(lVar5 + uVar8 * 6) * 0x10),
                                     *(undefined1 (*) [16])(lVar4 + uVar17 * 0x10));
                 auVar38 = ZEXT1664(auVar7);
                 auVar7 = vsubps_avx(*(undefined1 (*) [16])
                                      ((ulonglong)*(ushort *)(lVar5 + 2 + uVar8 * 6) * 0x10 +
-                                     *(longlong *)&param_5->m_particlePositions),
+                                     *(longlong *)&simClothInstance->m_particlePositions),
                                     *(undefined1 (*) [16])(lVar4 + uVar17 * 0x10));
                 auVar39 = ZEXT1664(auVar7);
                 if (*(char *)(lVar6 + 2 + uVar20 * 4) != '\0') {
@@ -9772,7 +9846,7 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
         }
         local_334 = local_334 + 1;
         local_328 = local_328 + 2;
-        iVar11 = param_2->m_size;
+        iVar11 = particles->m_size;
       } while (local_334 < iVar11);
     }
     if ((*(int *)&(phVar3->m_virtualCollisionPointsData).m_edgeFansLandscape.field_0x8 != 0) &&
@@ -9780,17 +9854,18 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
       local_320 = 0;
       do {
         sVar16 = 0;
-        uVar15 = *(ushort *)(local_320 + (longlong)param_2->m_data);
-        lVar12 = (ulonglong)uVar15 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar12] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
+        uVar15 = *(ushort *)(local_320 + (longlong)particles->m_data);
+        lVar12 = (ulonglong)uVar15 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar12] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
           uVar17 = (ulonglong)uVar15;
           uVar15 = *(ushort *)
                     (*(longlong *)&(phVar3->m_virtualCollisionPointsData).m_edgeFanIndicesLandscape
                     + (ulonglong)uVar15 * 2);
           if (uVar15 != 0xffff) {
             lVar12 = *(longlong *)&(phVar3->m_virtualCollisionPointsData).m_edgeFansLandscape;
-            lVar4 = *(longlong *)&param_5->m_particlePositions;
+            lVar4 = *(longlong *)&simClothInstance->m_particlePositions;
             uVar9 = (ulonglong)uVar15;
             uVar2 = *(undefined4 *)(*(longlong *)&phVar3->m_particleDatas + 8 + uVar17 * 0x10);
             local_2f8.m128_i32[1] = uVar2;
@@ -9807,7 +9882,7 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
                 uVar8 = (ulonglong)(ushort)((ushort)local_338 + *(short *)(lVar12 + 2 + uVar9 * 8));
                 uVar20 = (ulonglong)*(ushort *)(lVar5 + 2 + uVar8 * 4);
                 auVar7 = vsubps_avx(*(undefined1 (*) [16])
-                                     (*(longlong *)&param_5->m_particlePositions +
+                                     (*(longlong *)&simClothInstance->m_particlePositions +
                                      (ulonglong)*(ushort *)(lVar5 + uVar8 * 4) * 0x10),
                                     *(undefined1 (*) [16])(lVar4 + uVar17 * 0x10));
                 auVar38 = ZEXT1664(auVar7);
@@ -9850,7 +9925,7 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
         }
         local_334 = local_334 + 1;
         local_320 = local_320 + 2;
-      } while (local_334 < param_2->m_size);
+      } while (local_334 < particles->m_size);
     }
   }
   else {
@@ -9859,10 +9934,11 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
     if (0 < iVar11) {
       local_328 = 0;
       do {
-        uVar15 = *(ushort *)(local_328 + (longlong)param_2->m_data);
-        lVar12 = (ulonglong)uVar15 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar12] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
+        uVar15 = *(ushort *)(local_328 + (longlong)particles->m_data);
+        lVar12 = (ulonglong)uVar15 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar12] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
           uVar17 = (ulonglong)uVar15;
           uVar15 = *(ushort *)
                     (*(longlong *)&(phVar3->m_virtualCollisionPointsData).m_triangleFanIndices +
@@ -9870,7 +9946,7 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
           if (uVar15 != 0xffff) {
             uVar10 = *(undefined8 *)&(phVar3->m_virtualCollisionPointsData).m_triangleFans;
             uVar19 = 0;
-            lVar12 = *(longlong *)&param_5->m_particlePositions;
+            lVar12 = *(longlong *)&simClothInstance->m_particlePositions;
             local_2e8.m128_u64[0] = uVar10;
             uVar2 = *(undefined4 *)(*(longlong *)&phVar3->m_particleDatas + 8 + uVar17 * 0x10);
             local_2f8.m128_i32[1] = uVar2;
@@ -9888,12 +9964,12 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
                 uVar8 = (ulonglong)(ushort)(uVar19 + *(short *)(uVar10 + 2 + uVar9 * 6));
                 uVar20 = (ulonglong)*(ushort *)(lVar4 + 4 + uVar8 * 6);
                 auVar7 = vsubps_avx(*(undefined1 (*) [16])
-                                     (*(longlong *)&param_5->m_particlePositions +
+                                     (*(longlong *)&simClothInstance->m_particlePositions +
                                      (ulonglong)*(ushort *)(lVar4 + uVar8 * 6) * 0x10),
                                     *(undefined1 (*) [16])(lVar12 + uVar17 * 0x10));
                 auVar38 = ZEXT1664(auVar7);
                 auVar7 = vsubps_avx(*(undefined1 (*) [16])
-                                     (*(longlong *)&param_5->m_particlePositions +
+                                     (*(longlong *)&simClothInstance->m_particlePositions +
                                      (ulonglong)*(ushort *)(lVar4 + 2 + uVar8 * 6) * 0x10),
                                     *(undefined1 (*) [16])(lVar12 + uVar17 * 0x10));
                 auVar39 = ZEXT1664(auVar7);
@@ -9992,17 +10068,18 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
         }
         local_334 = local_334 + 1;
         local_328 = local_328 + 2;
-        iVar11 = param_2->m_size;
+        iVar11 = particles->m_size;
       } while (local_334 < iVar11);
     }
     if ((*(int *)&(phVar3->m_virtualCollisionPointsData).m_edgeFans.field_0x8 != 0) && (0 < iVar11))
     {
       local_328 = 0;
       do {
-        uVar15 = *(ushort *)(local_328 + (longlong)param_2->m_data);
-        lVar12 = (ulonglong)uVar15 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar12] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
+        uVar15 = *(ushort *)(local_328 + (longlong)particles->m_data);
+        lVar12 = (ulonglong)uVar15 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar12] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
           uVar17 = (ulonglong)uVar15;
           uVar15 = *(ushort *)
                     (*(longlong *)&(phVar3->m_virtualCollisionPointsData).m_edgeFanIndices +
@@ -10010,7 +10087,7 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
           if (uVar15 != 0xffff) {
             lVar12 = *(longlong *)&(phVar3->m_virtualCollisionPointsData).m_edgeFans;
             uVar19 = 0;
-            lVar4 = *(longlong *)&param_5->m_particlePositions;
+            lVar4 = *(longlong *)&simClothInstance->m_particlePositions;
             uVar2 = *(undefined4 *)(*(longlong *)&phVar3->m_particleDatas + 8 + uVar17 * 0x10);
             local_2d8.m128_i32[1] = uVar2;
             local_2d8.m128_i32[0] = uVar2;
@@ -10028,7 +10105,7 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
                 ;
                 uVar8 = (ulonglong)*(ushort *)(lVar5 + 2 + uVar9 * 4);
                 auVar7 = vsubps_avx(*(undefined1 (*) [16])
-                                     (*(longlong *)&param_5->m_particlePositions +
+                                     (*(longlong *)&simClothInstance->m_particlePositions +
                                      (ulonglong)*(ushort *)(lVar5 + uVar9 * 4) * 0x10),
                                     *(undefined1 (*) [16])(lVar4 + uVar17 * 0x10));
                 auVar38 = ZEXT1664(auVar7);
@@ -10073,7 +10150,7 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
         }
         iVar18 = iVar18 + 1;
         local_328 = local_328 + 2;
-      } while (iVar18 < param_2->m_size);
+      } while (iVar18 < particles->m_size);
     }
   }
   return;
@@ -10088,9 +10165,10 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandler,hclRegularContactHandler>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclVirtualParticleHandler *param_7,hclRegularContactHandler *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclVirtualParticleHandler *particleTypeHandler,hclRegularContactHandler *contactHandler)
 
 {
   float *pfVar1;
@@ -10160,22 +10238,23 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
   local_88 = in_ZMM10._0_16_;
   local_98 = __security_cookie ^ (ulonglong)auStackY_378;
   this = hclConvexGeometryShape::createTransformedShape
-                   ((hclConvexGeometryShape *)param_1->m_shape,&param_1->m_transform,&local_298);
-  phVar4 = param_5->m_simClothData;
-  iVar13 = param_2->m_size;
-  if (param_7->m_vcpMode == QUERY_LANDSCAPE) {
+                   ((hclConvexGeometryShape *)pCollidable->m_shape,&pCollidable->m_transform,
+                    &local_298);
+  phVar4 = simClothInstance->m_simClothData;
+  iVar13 = particles->m_size;
+  if (particleTypeHandler->m_vcpMode == QUERY_LANDSCAPE) {
     local_334 = 0;
     if (0 < iVar13) {
       local_330 = 0;
       do {
         sVar16 = 0;
-        uVar17 = (ulonglong)*(ushort *)(local_330 + (longlong)param_2->m_data);
+        uVar17 = (ulonglong)*(ushort *)(local_330 + (longlong)particles->m_data);
         uVar3 = *(ushort *)
                  (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFanIndicesLandscape
                  + uVar17 * 2);
         if (uVar3 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFansLandscape;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           uVar11 = (ulonglong)uVar3;
           uVar2 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar17 * 0x10);
           local_2e8.m128_i32[1] = uVar2;
@@ -10192,13 +10271,13 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
               uVar10 = (ulonglong)(ushort)((ushort)local_338 + *(short *)(lVar5 + 2 + uVar11 * 8));
               uVar20 = (ulonglong)*(ushort *)(lVar7 + 4 + uVar10 * 6);
               auVar9 = vsubps_avx(*(undefined1 (*) [16])
-                                   (*(longlong *)&param_5->m_particlePositions +
+                                   (*(longlong *)&simClothInstance->m_particlePositions +
                                    (ulonglong)*(ushort *)(lVar7 + uVar10 * 6) * 0x10),
                                   *(undefined1 (*) [16])(lVar6 + uVar17 * 0x10));
               auVar38 = ZEXT1664(auVar9);
               auVar9 = vsubps_avx(*(undefined1 (*) [16])
                                    ((ulonglong)*(ushort *)(lVar7 + 2 + uVar10 * 6) * 0x10 +
-                                   *(longlong *)&param_5->m_particlePositions),
+                                   *(longlong *)&simClothInstance->m_particlePositions),
                                   *(undefined1 (*) [16])(lVar6 + uVar17 * 0x10));
               auVar39 = ZEXT1664(auVar9);
               if (*(char *)(lVar8 + 2 + uVar20 * 4) != '\0') {
@@ -10287,7 +10366,7 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
         }
         local_334 = local_334 + 1;
         local_330 = local_330 + 2;
-        iVar13 = param_2->m_size;
+        iVar13 = particles->m_size;
       } while (local_334 < iVar13);
     }
     if ((*(int *)&(phVar4->m_virtualCollisionPointsData).m_edgeFansLandscape.field_0x8 != 0) &&
@@ -10295,13 +10374,13 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
       local_328 = 0;
       do {
         sVar16 = 0;
-        uVar17 = (ulonglong)*(ushort *)(local_328 + (longlong)param_2->m_data);
+        uVar17 = (ulonglong)*(ushort *)(local_328 + (longlong)particles->m_data);
         uVar3 = *(ushort *)
                  (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFanIndicesLandscape +
                  uVar17 * 2);
         if (uVar3 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFansLandscape;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           uVar11 = (ulonglong)uVar3;
           uVar2 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar17 * 0x10);
           local_2f8.m128_i32[1] = uVar2;
@@ -10317,7 +10396,7 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
               bVar14 = 0;
               uVar20 = (ulonglong)*(ushort *)(lVar7 + 2 + uVar10 * 4);
               auVar9 = vsubps_avx(*(undefined1 (*) [16])
-                                   (*(longlong *)&param_5->m_particlePositions +
+                                   (*(longlong *)&simClothInstance->m_particlePositions +
                                    (ulonglong)*(ushort *)(lVar7 + uVar10 * 4) * 0x10),
                                   *(undefined1 (*) [16])(lVar6 + uVar17 * 0x10));
               auVar38 = ZEXT1664(auVar9);
@@ -10358,7 +10437,7 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
         }
         local_334 = local_334 + 1;
         local_328 = local_328 + 2;
-      } while (local_334 < param_2->m_size);
+      } while (local_334 < particles->m_size);
     }
   }
   else {
@@ -10367,14 +10446,14 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
     if (0 < iVar13) {
       local_330 = 0;
       do {
-        uVar17 = (ulonglong)*(ushort *)(local_330 + (longlong)param_2->m_data);
+        uVar17 = (ulonglong)*(ushort *)(local_330 + (longlong)particles->m_data);
         uVar3 = *(ushort *)
                  (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFanIndices +
                  uVar17 * 2);
         if (uVar3 != 0xffff) {
           uVar12 = *(undefined8 *)&(phVar4->m_virtualCollisionPointsData).m_triangleFans;
           uVar19 = 0;
-          lVar5 = *(longlong *)&param_5->m_particlePositions;
+          lVar5 = *(longlong *)&simClothInstance->m_particlePositions;
           local_2e8.m128_u64[0] = uVar12;
           uVar2 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar17 * 0x10);
           local_2f8.m128_i32[1] = uVar2;
@@ -10392,12 +10471,12 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
               uVar10 = (ulonglong)(ushort)(uVar19 + *(short *)(uVar12 + 2 + uVar11 * 6));
               uVar20 = (ulonglong)*(ushort *)(lVar7 + 4 + uVar10 * 6);
               auVar9 = vsubps_avx(*(undefined1 (*) [16])
-                                   (*(longlong *)&param_5->m_particlePositions +
+                                   (*(longlong *)&simClothInstance->m_particlePositions +
                                    (ulonglong)*(ushort *)(lVar7 + uVar10 * 6) * 0x10),
                                   *(undefined1 (*) [16])(lVar5 + uVar17 * 0x10));
               auVar38 = ZEXT1664(auVar9);
               auVar9 = vsubps_avx(*(undefined1 (*) [16])
-                                   (*(longlong *)&param_5->m_particlePositions +
+                                   (*(longlong *)&simClothInstance->m_particlePositions +
                                    (ulonglong)*(ushort *)(lVar7 + 2 + uVar10 * 6) * 0x10),
                                   *(undefined1 (*) [16])(lVar5 + uVar17 * 0x10));
               auVar39 = ZEXT1664(auVar9);
@@ -10490,21 +10569,21 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
         }
         local_334 = local_334 + 1;
         local_330 = local_330 + 2;
-        iVar13 = param_2->m_size;
+        iVar13 = particles->m_size;
       } while (local_334 < iVar13);
     }
     if ((*(int *)&(phVar4->m_virtualCollisionPointsData).m_edgeFans.field_0x8 != 0) && (0 < iVar13))
     {
       local_330 = 0;
       do {
-        uVar17 = (ulonglong)*(ushort *)(local_330 + (longlong)param_2->m_data);
+        uVar17 = (ulonglong)*(ushort *)(local_330 + (longlong)particles->m_data);
         uVar3 = *(ushort *)
                  (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFanIndices + uVar17 * 2
                  );
         if (uVar3 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFans;
           uVar19 = 0;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           uVar2 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar17 * 0x10);
           local_2d8.m128_i32[1] = uVar2;
           local_2d8.m128_i32[0] = uVar2;
@@ -10520,7 +10599,7 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
               bVar14 = 0;
               uVar10 = (ulonglong)*(ushort *)(lVar8 + 2 + uVar11 * 4);
               auVar9 = vsubps_avx(*(undefined1 (*) [16])
-                                   (*(longlong *)&param_5->m_particlePositions +
+                                   (*(longlong *)&simClothInstance->m_particlePositions +
                                    (ulonglong)*(ushort *)(lVar8 + uVar11 * 4) * 0x10),
                                   *(undefined1 (*) [16])(lVar6 + uVar17 * 0x10));
               auVar38 = ZEXT1664(auVar9);
@@ -10561,7 +10640,7 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
         }
         iVar18 = iVar18 + 1;
         local_330 = local_330 + 2;
-      } while (iVar18 < param_2->m_size);
+      } while (iVar18 < particles->m_size);
     }
   }
   return;
@@ -10575,9 +10654,10 @@ _collideAndSolveSingleCollidable<hclConvexGeometryShape,hclVirtualParticleHandle
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclRealParticleHandler,hclPinchedContactHandlerCPU>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclRealParticleHandler *param_7,hclPinchedContactHandlerCPU *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclRealParticleHandler *particleTypeHandler,hclPinchedContactHandlerCPU *contactHandler)
 
 {
   undefined8 *puVar1;
@@ -10658,14 +10738,15 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclRealParticleHandle
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_3d8;
-  local_348.m128_u64[0] = (ulong64)param_5;
-  local_338.m128_u64[0] = (ulong64)param_2;
+  local_348.m128_u64[0] = (ulong64)simClothInstance;
+  local_338.m128_u64[0] = (ulong64)particles;
   this = hclConvexHeightFieldShape::createTransformedShape
-                   ((hclConvexHeightFieldShape *)param_1->m_shape,&param_1->m_transform,&local_328);
-  uVar21 = param_2->m_size;
-  lVar5 = *(longlong *)&param_5->m_particlePositions;
-  puVar25 = param_2->m_data;
-  fVar46 = param_1->m_pinchDetectionRadius;
+                   ((hclConvexHeightFieldShape *)pCollidable->m_shape,&pCollidable->m_transform,
+                    &local_328);
+  uVar21 = particles->m_size;
+  lVar5 = *(longlong *)&simClothInstance->m_particlePositions;
+  puVar25 = particles->m_data;
+  fVar46 = pCollidable->m_pinchDetectionRadius;
   auVar49 = ZEXT1664(CONCAT412(fVar46,CONCAT48(fVar46,CONCAT44(fVar46,fVar46))));
   uVar17 = (int)(uVar21 + ((int)uVar21 >> 0x1f & 3U)) >> 2;
   if ((short)uVar17 != 0) {
@@ -10676,7 +10757,7 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclRealParticleHandle
       uVar16 = puVar25[3];
       uVar20 = *puVar25;
       uVar22 = puVar25[1];
-      puVar1 = (undefined8 *)(lVar24 + (longlong)param_3->m_data);
+      puVar1 = (undefined8 *)(lVar24 + (longlong)radii->m_data);
       uVar10 = *puVar1;
       uVar11 = puVar1[1];
       uVar15 = puVar25[2];
@@ -10715,12 +10796,12 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclRealParticleHandle
       uVar21 = vmovmskps_avx(auVar9);
       if ((uVar21 & 1) != 0) {
         auVar31 = vsubps_avx((undefined1  [16])local_128,
-                             (undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar9 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        uVar20 = uVar20 - param_8->m_minPinchedParticleIndex;
-        psVar6 = param_8->m_contactPinchPriorityInOut;
-        cVar4 = param_1->m_pinchDetectionPriority;
-        phVar7 = param_8->m_contactEnabledInOut;
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        auVar9 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        uVar20 = uVar20 - contactHandler->m_minPinchedParticleIndex;
+        psVar6 = contactHandler->m_contactPinchPriorityInOut;
+        cVar4 = pCollidable->m_pinchDetectionPriority;
+        phVar7 = contactHandler->m_contactEnabledInOut;
         auVar37 = vshufps_avx(auVar9,auVar9,0xc9);
         auVar36._0_4_ = auVar37._0_4_ * auVar31._0_4_;
         auVar36._4_4_ = auVar37._4_4_ * auVar31._4_4_;
@@ -10731,17 +10812,17 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclRealParticleHandle
         auVar31._4_4_ = auVar37._4_4_ * auVar9._4_4_;
         auVar31._8_4_ = auVar37._8_4_ * auVar9._8_4_;
         auVar31._12_4_ = auVar37._12_4_ * auVar9._12_4_;
-        fVar46 = param_1->m_pinchDetectionRadius;
+        fVar46 = pCollidable->m_pinchDetectionRadius;
         auVar9 = vsubps_avx(auVar31,auVar36);
         auVar9 = vshufps_avx(auVar9,auVar9,0xc9);
-        auVar37._0_4_ = auVar9._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar37._4_4_ = auVar9._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar37._8_4_ = auVar9._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar37._12_4_ = auVar9._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar20].m_bool = (byte)~psVar6[uVar20] >> 7;
+        auVar37._0_4_ = auVar9._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar37._4_4_ = auVar9._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar37._8_4_ = auVar9._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar37._12_4_ = auVar9._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar20].m_bool = (byte)~psVar6[uVar20] >> 7;
         if (psVar6[uVar20] < cVar4) {
           psVar6[uVar20] = cVar4;
-          pCVar19 = param_8->m_contactPointsOut + uVar20;
+          pCVar19 = contactHandler->m_contactPointsOut + uVar20;
           auVar26._0_4_ = local_368.m128_f32[0] + fVar46;
           auVar26._4_4_ = local_368.m128_f32[0] + fVar46;
           auVar26._8_4_ = local_368.m128_f32[0] + fVar46;
@@ -10766,13 +10847,13 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclRealParticleHandle
         }
       }
       if ((uVar21 & 2) != 0) {
-        auVar31 = vsubps_avx(local_118,(undefined1  [16])(param_1->m_transform).m_translation.m_quad
-                            );
-        auVar9 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        uVar22 = uVar22 - param_8->m_minPinchedParticleIndex;
-        psVar6 = param_8->m_contactPinchPriorityInOut;
-        cVar4 = param_1->m_pinchDetectionPriority;
-        phVar7 = param_8->m_contactEnabledInOut;
+        auVar31 = vsubps_avx(local_118,
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        auVar9 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        uVar22 = uVar22 - contactHandler->m_minPinchedParticleIndex;
+        psVar6 = contactHandler->m_contactPinchPriorityInOut;
+        cVar4 = pCollidable->m_pinchDetectionPriority;
+        phVar7 = contactHandler->m_contactEnabledInOut;
         auVar37 = vshufps_avx(auVar9,auVar9,0xc9);
         auVar38._0_4_ = auVar37._0_4_ * auVar31._0_4_;
         auVar38._4_4_ = auVar37._4_4_ * auVar31._4_4_;
@@ -10783,17 +10864,17 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclRealParticleHandle
         auVar32._4_4_ = auVar37._4_4_ * auVar9._4_4_;
         auVar32._8_4_ = auVar37._8_4_ * auVar9._8_4_;
         auVar32._12_4_ = auVar37._12_4_ * auVar9._12_4_;
-        fVar46 = param_1->m_pinchDetectionRadius;
+        fVar46 = pCollidable->m_pinchDetectionRadius;
         auVar9 = vsubps_avx(auVar32,auVar38);
         auVar9 = vshufps_avx(auVar9,auVar9,0xc9);
-        auVar39._0_4_ = auVar9._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar39._4_4_ = auVar9._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar39._8_4_ = auVar9._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar39._12_4_ = auVar9._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar22].m_bool = (byte)~psVar6[uVar22] >> 7;
+        auVar39._0_4_ = auVar9._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar39._4_4_ = auVar9._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar39._8_4_ = auVar9._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar39._12_4_ = auVar9._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar22].m_bool = (byte)~psVar6[uVar22] >> 7;
         if (psVar6[uVar22] < cVar4) {
           psVar6[uVar22] = cVar4;
-          pCVar19 = param_8->m_contactPointsOut + uVar22;
+          pCVar19 = contactHandler->m_contactPointsOut + uVar22;
           auVar27._0_4_ = local_368.m128_f32[1] + fVar46;
           auVar27._4_4_ = local_368.m128_f32[1] + fVar46;
           auVar27._8_4_ = local_368.m128_f32[1] + fVar46;
@@ -10816,13 +10897,13 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclRealParticleHandle
         }
       }
       if ((uVar21 & 4) != 0) {
-        auVar31 = vsubps_avx(local_108,(undefined1  [16])(param_1->m_transform).m_translation.m_quad
-                            );
-        auVar9 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        psVar6 = param_8->m_contactPinchPriorityInOut;
-        uVar15 = uVar15 - param_8->m_minPinchedParticleIndex;
-        cVar4 = param_1->m_pinchDetectionPriority;
-        phVar7 = param_8->m_contactEnabledInOut;
+        auVar31 = vsubps_avx(local_108,
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        auVar9 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        psVar6 = contactHandler->m_contactPinchPriorityInOut;
+        uVar15 = uVar15 - contactHandler->m_minPinchedParticleIndex;
+        cVar4 = pCollidable->m_pinchDetectionPriority;
+        phVar7 = contactHandler->m_contactEnabledInOut;
         auVar37 = vshufps_avx(auVar9,auVar9,0xc9);
         auVar40._0_4_ = auVar37._0_4_ * auVar31._0_4_;
         auVar40._4_4_ = auVar37._4_4_ * auVar31._4_4_;
@@ -10833,17 +10914,17 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclRealParticleHandle
         auVar33._4_4_ = auVar37._4_4_ * auVar9._4_4_;
         auVar33._8_4_ = auVar37._8_4_ * auVar9._8_4_;
         auVar33._12_4_ = auVar37._12_4_ * auVar9._12_4_;
-        fVar46 = param_1->m_pinchDetectionRadius;
+        fVar46 = pCollidable->m_pinchDetectionRadius;
         auVar9 = vsubps_avx(auVar33,auVar40);
         auVar9 = vshufps_avx(auVar9,auVar9,0xc9);
-        auVar41._0_4_ = auVar9._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar41._4_4_ = auVar9._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar41._8_4_ = auVar9._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar41._12_4_ = auVar9._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar15].m_bool = (byte)~psVar6[uVar15] >> 7;
+        auVar41._0_4_ = auVar9._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar41._4_4_ = auVar9._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar41._8_4_ = auVar9._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar41._12_4_ = auVar9._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar15].m_bool = (byte)~psVar6[uVar15] >> 7;
         if (psVar6[uVar15] < cVar4) {
           psVar6[uVar15] = cVar4;
-          pCVar19 = param_8->m_contactPointsOut + uVar15;
+          pCVar19 = contactHandler->m_contactPointsOut + uVar15;
           auVar28._0_4_ = local_368.m128_f32[2] + fVar46;
           auVar28._4_4_ = local_368.m128_f32[2] + fVar46;
           auVar28._8_4_ = local_368.m128_f32[2] + fVar46;
@@ -10866,13 +10947,13 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclRealParticleHandle
         }
       }
       if ((uVar21 & 8) != 0) {
-        auVar31 = vsubps_avx(local_f8,(undefined1  [16])(param_1->m_transform).m_translation.m_quad)
-        ;
-        auVar9 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        psVar6 = param_8->m_contactPinchPriorityInOut;
-        uVar16 = uVar16 - param_8->m_minPinchedParticleIndex;
-        cVar4 = param_1->m_pinchDetectionPriority;
-        phVar7 = param_8->m_contactEnabledInOut;
+        auVar31 = vsubps_avx(local_f8,(undefined1  [16])
+                                      (pCollidable->m_transform).m_translation.m_quad);
+        auVar9 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        psVar6 = contactHandler->m_contactPinchPriorityInOut;
+        uVar16 = uVar16 - contactHandler->m_minPinchedParticleIndex;
+        cVar4 = pCollidable->m_pinchDetectionPriority;
+        phVar7 = contactHandler->m_contactEnabledInOut;
         auVar37 = vshufps_avx(auVar31,auVar31,0xc9);
         auVar42._0_4_ = auVar37._0_4_ * auVar9._0_4_;
         auVar42._4_4_ = auVar37._4_4_ * auVar9._4_4_;
@@ -10883,17 +10964,17 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclRealParticleHandle
         auVar34._4_4_ = auVar9._4_4_ * auVar31._4_4_;
         auVar34._8_4_ = auVar9._8_4_ * auVar31._8_4_;
         auVar34._12_4_ = auVar9._12_4_ * auVar31._12_4_;
-        fVar46 = param_1->m_pinchDetectionRadius;
+        fVar46 = pCollidable->m_pinchDetectionRadius;
         auVar9 = vsubps_avx(auVar42,auVar34);
         auVar9 = vshufps_avx(auVar9,auVar9,0xc9);
-        auVar43._0_4_ = auVar9._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar43._4_4_ = auVar9._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar43._8_4_ = auVar9._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar43._12_4_ = auVar9._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar16].m_bool = (byte)~psVar6[uVar16] >> 7;
+        auVar43._0_4_ = auVar9._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar43._4_4_ = auVar9._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar43._8_4_ = auVar9._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar43._12_4_ = auVar9._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar16].m_bool = (byte)~psVar6[uVar16] >> 7;
         if (psVar6[uVar16] < cVar4) {
           psVar6[uVar16] = cVar4;
-          pCVar19 = param_8->m_contactPointsOut + uVar16;
+          pCVar19 = contactHandler->m_contactPointsOut + uVar16;
           auVar29._0_4_ = local_368.m128_f32[3] + fVar46;
           auVar29._4_4_ = local_368.m128_f32[3] + fVar46;
           auVar29._8_4_ = local_368.m128_f32[3] + fVar46;
@@ -10919,7 +11000,7 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclRealParticleHandle
       uVar23 = uVar23 - 1;
     } while (uVar23 != 0);
     uVar21 = (uint)*(ushort *)(local_338.m128_u64[0] + 8);
-    param_5 = (hclSimClothInstance *)local_348.m128_u64[0];
+    simClothInstance = (hclSimClothInstance *)local_348.m128_u64[0];
   }
   if ((uVar21 & 3) != 0) {
     uVar23 = (ulonglong)((ushort)uVar21 & 3);
@@ -10928,14 +11009,15 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclRealParticleHandle
       uVar16 = *puVar25;
       puVar25 = puVar25 + 1;
       local_358.m128_f32[0] =
-           (float)*(int *)(*(longlong *)&param_5->m_simClothData->m_particleDatas + 8 +
+           (float)*(int *)(*(longlong *)&simClothInstance->m_simClothData->m_particleDatas + 8 +
                           (ulonglong)uVar16 * 0x10);
       local_358.m128_i32[1] = local_358.m128_i32[0];
       local_358.m128_i32[2] = local_358.m128_i32[0];
       local_358.m128_i32[3] = local_358.m128_i32[0];
       hclConvexHeightFieldShape::getClosestPoint
                 (this,(hkVector4f *)
-                      ((ulonglong)uVar16 * 0x10 + *(longlong *)&param_5->m_particlePositions),
+                      ((ulonglong)uVar16 * 0x10 +
+                      *(longlong *)&simClothInstance->m_particlePositions),
                  (hkSimdFloat32 *)&local_358,uVar16,(hkVector4f *)&local_348,
                  (hkVector4f *)&local_338,(hkSimdFloat32 *)&local_368);
       auVar47._4_4_ = local_358.m128_i32[1];
@@ -10947,12 +11029,13 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclRealParticleHandle
       if (local_368.m128_f32[0] < fVar46) {
         auVar12._8_8_ = local_348.m128_u64[1];
         auVar12._0_8_ = local_348.m128_u64[0];
-        auVar37 = vsubps_avx(auVar12,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar9 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        uVar16 = uVar16 - param_8->m_minPinchedParticleIndex;
-        psVar6 = param_8->m_contactPinchPriorityInOut;
-        cVar4 = param_1->m_pinchDetectionPriority;
-        phVar7 = param_8->m_contactEnabledInOut;
+        auVar37 = vsubps_avx(auVar12,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        auVar9 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        uVar16 = uVar16 - contactHandler->m_minPinchedParticleIndex;
+        psVar6 = contactHandler->m_contactPinchPriorityInOut;
+        cVar4 = pCollidable->m_pinchDetectionPriority;
+        phVar7 = contactHandler->m_contactEnabledInOut;
         auVar47 = vshufps_avx(auVar9,auVar9,0xc9);
         auVar44._0_4_ = auVar47._0_4_ * auVar37._0_4_;
         auVar44._4_4_ = auVar47._4_4_ * auVar37._4_4_;
@@ -10963,17 +11046,17 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclRealParticleHandle
         auVar35._4_4_ = auVar47._4_4_ * auVar9._4_4_;
         auVar35._8_4_ = auVar47._8_4_ * auVar9._8_4_;
         auVar35._12_4_ = auVar47._12_4_ * auVar9._12_4_;
-        fVar3 = param_1->m_pinchDetectionRadius;
+        fVar3 = pCollidable->m_pinchDetectionRadius;
         auVar9 = vsubps_avx(auVar35,auVar44);
         auVar9 = vshufps_avx(auVar9,auVar9,0xc9);
-        auVar45._0_4_ = auVar9._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar45._4_4_ = auVar9._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar45._8_4_ = auVar9._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar45._12_4_ = auVar9._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar16].m_bool = (byte)~psVar6[uVar16] >> 7;
+        auVar45._0_4_ = auVar9._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar45._4_4_ = auVar9._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar45._8_4_ = auVar9._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar45._12_4_ = auVar9._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar16].m_bool = (byte)~psVar6[uVar16] >> 7;
         if (psVar6[uVar16] < cVar4) {
           psVar6[uVar16] = cVar4;
-          pCVar19 = param_8->m_contactPointsOut + uVar16;
+          pCVar19 = contactHandler->m_contactPointsOut + uVar16;
           auVar9 = vshufps_avx((undefined1  [16])local_368,(undefined1  [16])local_368,0);
           auVar30._0_4_ = auVar9._0_4_ + fVar3;
           auVar30._4_4_ = auVar9._4_4_ + fVar3;
@@ -11014,9 +11097,10 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclRealParticleHandle
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclRealParticleHandler,hclRegularContactHandler>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclRealParticleHandler *param_7,hclRegularContactHandler *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclRealParticleHandler *particleTypeHandler,hclRegularContactHandler *contactHandler)
 
 {
   undefined8 *puVar1;
@@ -11047,8 +11131,9 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclRealParticleHandle
   ulonglong uVar25;
   ulonglong uVar26;
   ulonglong uVar27;
-  __m128 *p_Var28;
-  ushort *puVar29;
+  __m128 *localPos;
+  ushort *puVar28;
+  undefined1 auVar29 [16];
   undefined1 auVar30 [16];
   undefined1 auVar31 [16];
   undefined1 auVar32 [16];
@@ -11076,15 +11161,14 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclRealParticleHandle
   undefined1 auVar54 [16];
   undefined1 auVar55 [16];
   undefined1 auVar56 [16];
-  undefined1 auVar57 [16];
-  __m128 _Var58;
+  __m128 _Var57;
   undefined1 in_ZMM6 [64];
   undefined1 in_ZMM7 [64];
+  float fVar58;
   float fVar59;
   float fVar60;
   float fVar61;
-  float fVar62;
-  undefined1 auVar63 [64];
+  undefined1 auVar62 [64];
   undefined1 auStackY_418 [32];
   __m128 local_388;
   __m128 local_378;
@@ -11114,32 +11198,33 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclRealParticleHandle
   local_48 = in_ZMM6._0_16_;
   local_58 = in_ZMM7._0_16_;
   local_80 = __security_cookie ^ (ulonglong)auStackY_418;
-  local_358.m128_u64[0] = (ulong64)param_5;
+  local_358.m128_u64[0] = (ulong64)simClothInstance;
   this = hclConvexHeightFieldShape::createTransformedShape
-                   ((hclConvexHeightFieldShape *)param_1->m_shape,&param_1->m_transform,&local_348);
-  lVar24 = *(longlong *)&param_5->m_particlePositionsPrevious;
-  lVar10 = *(longlong *)&param_5->m_particlePositions;
-  puVar29 = param_2->m_data;
-  uVar18 = param_2->m_size;
+                   ((hclConvexHeightFieldShape *)pCollidable->m_shape,&pCollidable->m_transform,
+                    &local_348);
+  lVar24 = *(longlong *)&simClothInstance->m_particlePositionsPrevious;
+  lVar10 = *(longlong *)&simClothInstance->m_particlePositions;
+  puVar28 = particles->m_data;
+  uVar18 = particles->m_size;
   uVar17 = (int)(uVar18 + ((int)uVar18 >> 0x1f & 3U)) >> 2;
-  fVar59 = param_6;
-  fVar60 = param_6;
-  fVar61 = param_6;
+  fVar58 = timestep;
+  fVar59 = timestep;
+  fVar60 = timestep;
   local_88 = lVar24;
   if ((short)uVar17 != 0) {
     lVar23 = 0;
-    auVar63 = ZEXT1264(ZEXT812(0));
+    auVar62 = ZEXT1264(ZEXT812(0));
     uVar25 = (ulonglong)(uVar17 & 0xffff);
     do {
-      uVar8 = puVar29[1];
-      uVar26 = (ulonglong)*puVar29;
-      uVar27 = (ulonglong)puVar29[3];
-      puVar1 = (undefined8 *)(lVar23 + (longlong)param_3->m_data);
+      uVar8 = puVar28[1];
+      uVar26 = (ulonglong)*puVar28;
+      uVar27 = (ulonglong)puVar28[3];
+      puVar1 = (undefined8 *)(lVar23 + (longlong)radii->m_data);
       uVar13 = *puVar1;
       uVar14 = puVar1[1];
-      uVar9 = puVar29[2];
-      local_88 = *(longlong *)puVar29;
-      puVar29 = puVar29 + 4;
+      uVar9 = puVar28[2];
+      local_88 = *(longlong *)puVar28;
+      puVar28 = puVar28 + 4;
       local_388.m128_i32[0] = (int)uVar13;
       local_388.m128_i32[1] = (int)((ulonglong)uVar13 >> 0x20);
       local_388.m128_i32[2] = (int)uVar14;
@@ -11164,55 +11249,59 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclRealParticleHandle
       auVar11._8_4_ = local_388.m128_i32[2];
       auVar11._12_4_ = local_388.m128_i32[3];
       local_368.m128_f32 = (float  [4])vsubps_avx(local_368.m128_f32,auVar11);
-      auVar11 = vcmpps_avx((undefined1  [16])local_368,auVar63._0_16_,1);
-      pafVar3 = (float (*) [4])(lVar23 + (longlong)param_4->m_data);
+      auVar11 = vcmpps_avx((undefined1  [16])local_368,auVar62._0_16_,1);
+      pafVar3 = (float (*) [4])(lVar23 + (longlong)frictions->m_data);
       uVar13 = *(undefined8 *)*pafVar3;
       uVar14 = *(undefined8 *)(*pafVar3 + 2);
-      _Var58.m128_f32 = *pafVar3;
+      _Var57.m128_f32 = *pafVar3;
       uVar18 = vmovmskps_avx(auVar11);
       if ((uVar18 & 1) != 0) {
         auVar11 = *(undefined1 (*) [16])(lVar10 + uVar26 * 0x10);
-        auVar30._4_4_ = local_388.m128_i32[0];
-        auVar30._0_4_ = local_388._0_4_;
-        auVar30._8_4_ = local_388.m128_i32[0];
-        auVar30._12_4_ = local_388.m128_i32[0];
+        auVar29._4_4_ = local_388.m128_i32[0];
+        auVar29._0_4_ = local_388._0_4_;
+        auVar29._8_4_ = local_388.m128_i32[0];
+        auVar29._12_4_ = local_388.m128_i32[0];
         auVar6 = *(undefined1 (*) [16])(lVar24 + uVar26 * 0x10);
-        auVar45 = vsubps_avx(auVar11,(undefined1  [16])local_108);
-        auVar45 = vdpps_avx(auVar45,(undefined1  [16])local_c8,0x7f);
-        auVar30 = vsubps_avx(auVar30,auVar45);
-        auVar45 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        auVar56._0_4_ = auVar30._0_4_ * local_c8.m128_f32[0] + auVar11._0_4_;
-        auVar56._4_4_ = auVar30._4_4_ * local_c8.m128_f32[1] + auVar11._4_4_;
-        auVar56._8_4_ = auVar30._8_4_ * local_c8.m128_f32[2] + auVar11._8_4_;
-        auVar56._12_4_ = auVar30._12_4_ * local_c8.m128_f32[3] + auVar11._12_4_;
-        auVar30 = vsubps_avx((undefined1  [16])local_108,
-                             (undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar11 = vshufps_avx(auVar45,auVar45,0xc9);
-        auVar44._0_4_ = auVar11._0_4_ * auVar30._0_4_;
-        auVar44._4_4_ = auVar11._4_4_ * auVar30._4_4_;
-        auVar44._8_4_ = auVar11._8_4_ * auVar30._8_4_;
-        auVar44._12_4_ = auVar11._12_4_ * auVar30._12_4_;
-        auVar11 = vshufps_avx(auVar30,auVar30,0xc9);
-        auVar39._0_4_ = auVar11._0_4_ * auVar45._0_4_;
-        auVar39._4_4_ = auVar11._4_4_ * auVar45._4_4_;
-        auVar39._8_4_ = auVar11._8_4_ * auVar45._8_4_;
-        auVar39._12_4_ = auVar11._12_4_ * auVar45._12_4_;
-        auVar11 = vsubps_avx(auVar39,auVar44);
+        auVar44 = vsubps_avx(auVar11,(undefined1  [16])local_108);
+        auVar44 = vdpps_avx(auVar44,(undefined1  [16])local_c8,0x7f);
+        auVar29 = vsubps_avx(auVar29,auVar44);
+        auVar44 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        auVar55._0_4_ = auVar29._0_4_ * local_c8.m128_f32[0] + auVar11._0_4_;
+        auVar55._4_4_ = auVar29._4_4_ * local_c8.m128_f32[1] + auVar11._4_4_;
+        auVar55._8_4_ = auVar29._8_4_ * local_c8.m128_f32[2] + auVar11._8_4_;
+        auVar55._12_4_ = auVar29._12_4_ * local_c8.m128_f32[3] + auVar11._12_4_;
+        auVar29 = vsubps_avx((undefined1  [16])local_108,
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        auVar11 = vshufps_avx(auVar44,auVar44,0xc9);
+        auVar43._0_4_ = auVar11._0_4_ * auVar29._0_4_;
+        auVar43._4_4_ = auVar11._4_4_ * auVar29._4_4_;
+        auVar43._8_4_ = auVar11._8_4_ * auVar29._8_4_;
+        auVar43._12_4_ = auVar11._12_4_ * auVar29._12_4_;
+        auVar11 = vshufps_avx(auVar29,auVar29,0xc9);
+        auVar38._0_4_ = auVar11._0_4_ * auVar44._0_4_;
+        auVar38._4_4_ = auVar11._4_4_ * auVar44._4_4_;
+        auVar38._8_4_ = auVar11._8_4_ * auVar44._8_4_;
+        auVar38._12_4_ = auVar11._12_4_ * auVar44._12_4_;
+        auVar11 = vsubps_avx(auVar38,auVar43);
         auVar11 = vshufps_avx(auVar11,auVar11,0xc9);
-        auVar45._0_4_ = (auVar11._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar45._4_4_ = (auVar11._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * fVar59;
-        auVar45._8_4_ = (auVar11._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * fVar60;
-        auVar45._12_4_ = (auVar11._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * fVar61;
-        auVar11 = vsubps_avx(auVar56,auVar6);
-        auVar45 = vsubps_avx(auVar11,auVar45);
+        auVar44._0_4_ =
+             (auVar11._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar44._4_4_ =
+             (auVar11._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * fVar58;
+        auVar44._8_4_ =
+             (auVar11._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * fVar59;
+        auVar44._12_4_ =
+             (auVar11._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * fVar60;
+        auVar11 = vsubps_avx(auVar55,auVar6);
+        auVar44 = vsubps_avx(auVar11,auVar44);
         local_378.m128_i32[0] = (int)uVar13;
-        auVar11 = vdpps_avx(auVar45,(undefined1  [16])local_c8,0x7f);
-        auVar31._0_4_ = auVar11._0_4_ * local_c8.m128_f32[0];
-        auVar31._4_4_ = auVar11._4_4_ * local_c8.m128_f32[1];
-        auVar31._8_4_ = auVar11._8_4_ * local_c8.m128_f32[2];
-        auVar31._12_4_ = auVar11._12_4_ * local_c8.m128_f32[3];
-        auVar11 = vsubps_avx(auVar45,auVar31);
-        *(undefined1 (*) [16])(lVar10 + uVar26 * 0x10) = auVar56;
+        auVar11 = vdpps_avx(auVar44,(undefined1  [16])local_c8,0x7f);
+        auVar30._0_4_ = auVar11._0_4_ * local_c8.m128_f32[0];
+        auVar30._4_4_ = auVar11._4_4_ * local_c8.m128_f32[1];
+        auVar30._8_4_ = auVar11._8_4_ * local_c8.m128_f32[2];
+        auVar30._12_4_ = auVar11._12_4_ * local_c8.m128_f32[3];
+        auVar11 = vsubps_avx(auVar44,auVar30);
+        *(undefined1 (*) [16])(lVar10 + uVar26 * 0x10) = auVar55;
         pfVar4 = (float *)(lVar24 + uVar26 * 0x10);
         *pfVar4 = auVar11._0_4_ * local_378.m128_f32[0] + auVar6._0_4_;
         pfVar4[1] = auVar11._4_4_ * local_378.m128_f32[0] + auVar6._4_4_;
@@ -11220,146 +11309,158 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclRealParticleHandle
         pfVar4[3] = auVar11._12_4_ * local_378.m128_f32[0] + auVar6._12_4_;
       }
       if ((uVar18 & 2) != 0) {
-        auVar32._4_4_ = local_388.m128_i32[1];
-        auVar32._0_4_ = local_388._4_4_;
-        auVar32._8_4_ = local_388.m128_i32[1];
-        auVar32._12_4_ = local_388.m128_i32[1];
+        auVar31._4_4_ = local_388.m128_i32[1];
+        auVar31._0_4_ = local_388._4_4_;
+        auVar31._8_4_ = local_388.m128_i32[1];
+        auVar31._12_4_ = local_388.m128_i32[1];
         pauVar21 = (undefined1 (*) [16])((ulonglong)uVar8 * 0x10 + lVar24);
         auVar11 = *pauVar20;
         auVar6 = vsubps_avx(auVar11,local_f8);
-        auVar45 = vdpps_avx(auVar6,local_b8,0x7f);
+        auVar44 = vdpps_avx(auVar6,local_b8,0x7f);
         auVar6 = *pauVar21;
-        auVar30 = vsubps_avx(auVar32,auVar45);
-        auVar45 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        auVar57._0_4_ = auVar30._0_4_ * local_b8._0_4_ + auVar11._0_4_;
-        auVar57._4_4_ = auVar30._4_4_ * local_b8._4_4_ + auVar11._4_4_;
-        auVar57._8_4_ = auVar30._8_4_ * local_b8._8_4_ + auVar11._8_4_;
-        auVar57._12_4_ = auVar30._12_4_ * local_b8._12_4_ + auVar11._12_4_;
-        auVar30 = vsubps_avx(local_f8,(undefined1  [16])(param_1->m_transform).m_translation.m_quad)
-        ;
-        auVar11 = vshufps_avx(auVar45,auVar45,0xc9);
-        auVar46._0_4_ = auVar11._0_4_ * auVar30._0_4_;
-        auVar46._4_4_ = auVar11._4_4_ * auVar30._4_4_;
-        auVar46._8_4_ = auVar11._8_4_ * auVar30._8_4_;
-        auVar46._12_4_ = auVar11._12_4_ * auVar30._12_4_;
-        auVar11 = vshufps_avx(auVar30,auVar30,0xc9);
-        auVar40._0_4_ = auVar11._0_4_ * auVar45._0_4_;
-        auVar40._4_4_ = auVar11._4_4_ * auVar45._4_4_;
-        auVar40._8_4_ = auVar11._8_4_ * auVar45._8_4_;
-        auVar40._12_4_ = auVar11._12_4_ * auVar45._12_4_;
-        auVar11 = vsubps_avx(auVar40,auVar46);
+        auVar29 = vsubps_avx(auVar31,auVar44);
+        auVar44 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        auVar56._0_4_ = auVar29._0_4_ * local_b8._0_4_ + auVar11._0_4_;
+        auVar56._4_4_ = auVar29._4_4_ * local_b8._4_4_ + auVar11._4_4_;
+        auVar56._8_4_ = auVar29._8_4_ * local_b8._8_4_ + auVar11._8_4_;
+        auVar56._12_4_ = auVar29._12_4_ * local_b8._12_4_ + auVar11._12_4_;
+        auVar29 = vsubps_avx(local_f8,(undefined1  [16])
+                                      (pCollidable->m_transform).m_translation.m_quad);
+        auVar11 = vshufps_avx(auVar44,auVar44,0xc9);
+        auVar45._0_4_ = auVar11._0_4_ * auVar29._0_4_;
+        auVar45._4_4_ = auVar11._4_4_ * auVar29._4_4_;
+        auVar45._8_4_ = auVar11._8_4_ * auVar29._8_4_;
+        auVar45._12_4_ = auVar11._12_4_ * auVar29._12_4_;
+        auVar11 = vshufps_avx(auVar29,auVar29,0xc9);
+        auVar39._0_4_ = auVar11._0_4_ * auVar44._0_4_;
+        auVar39._4_4_ = auVar11._4_4_ * auVar44._4_4_;
+        auVar39._8_4_ = auVar11._8_4_ * auVar44._8_4_;
+        auVar39._12_4_ = auVar11._12_4_ * auVar44._12_4_;
+        auVar11 = vsubps_avx(auVar39,auVar45);
         auVar11 = vshufps_avx(auVar11,auVar11,0xc9);
-        auVar47._0_4_ = (auVar11._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar47._4_4_ = (auVar11._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * fVar59;
-        auVar47._8_4_ = (auVar11._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * fVar60;
-        auVar47._12_4_ = (auVar11._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * fVar61;
-        auVar11 = vsubps_avx(auVar57,auVar6);
-        auVar45 = vsubps_avx(auVar11,auVar47);
+        auVar46._0_4_ =
+             (auVar11._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar46._4_4_ =
+             (auVar11._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * fVar58;
+        auVar46._8_4_ =
+             (auVar11._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * fVar59;
+        auVar46._12_4_ =
+             (auVar11._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * fVar60;
+        auVar11 = vsubps_avx(auVar56,auVar6);
+        auVar44 = vsubps_avx(auVar11,auVar46);
         local_378.m128_i32[1] = (int)((ulonglong)uVar13 >> 0x20);
-        auVar11 = vdpps_avx(auVar45,local_b8,0x7f);
-        auVar33._0_4_ = auVar11._0_4_ * local_b8._0_4_;
-        auVar33._4_4_ = auVar11._4_4_ * local_b8._4_4_;
-        auVar33._8_4_ = auVar11._8_4_ * local_b8._8_4_;
-        auVar33._12_4_ = auVar11._12_4_ * local_b8._12_4_;
-        auVar11 = vsubps_avx(auVar45,auVar33);
-        *pauVar20 = auVar57;
+        auVar11 = vdpps_avx(auVar44,local_b8,0x7f);
+        auVar32._0_4_ = auVar11._0_4_ * local_b8._0_4_;
+        auVar32._4_4_ = auVar11._4_4_ * local_b8._4_4_;
+        auVar32._8_4_ = auVar11._8_4_ * local_b8._8_4_;
+        auVar32._12_4_ = auVar11._12_4_ * local_b8._12_4_;
+        auVar11 = vsubps_avx(auVar44,auVar32);
+        *pauVar20 = auVar56;
         *(float *)*pauVar21 = auVar11._0_4_ * local_378.m128_f32[1] + auVar6._0_4_;
         *(float *)(*pauVar21 + 4) = auVar11._4_4_ * local_378.m128_f32[1] + auVar6._4_4_;
         *(float *)(*pauVar21 + 8) = auVar11._8_4_ * local_378.m128_f32[1] + auVar6._8_4_;
         *(float *)(*pauVar21 + 0xc) = auVar11._12_4_ * local_378.m128_f32[1] + auVar6._12_4_;
       }
       if ((uVar18 & 4) != 0) {
-        auVar34._4_4_ = local_388.m128_i32[2];
-        auVar34._0_4_ = local_388._8_4_;
-        auVar34._8_4_ = local_388.m128_i32[2];
-        auVar34._12_4_ = local_388.m128_i32[2];
+        auVar33._4_4_ = local_388.m128_i32[2];
+        auVar33._0_4_ = local_388._8_4_;
+        auVar33._8_4_ = local_388.m128_i32[2];
+        auVar33._12_4_ = local_388.m128_i32[2];
         pauVar20 = (undefined1 (*) [16])((ulonglong)uVar9 * 0x10 + lVar24);
         auVar11 = *pauVar19;
         auVar6 = vsubps_avx(auVar11,local_e8);
-        auVar45 = vdpps_avx(auVar6,local_a8,0x7f);
+        auVar44 = vdpps_avx(auVar6,local_a8,0x7f);
         auVar6 = *pauVar20;
-        auVar30 = vsubps_avx(auVar34,auVar45);
-        auVar45 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        auVar54._0_4_ = auVar30._0_4_ * local_a8._0_4_ + auVar11._0_4_;
-        auVar54._4_4_ = auVar30._4_4_ * local_a8._4_4_ + auVar11._4_4_;
-        auVar54._8_4_ = auVar30._8_4_ * local_a8._8_4_ + auVar11._8_4_;
-        auVar54._12_4_ = auVar30._12_4_ * local_a8._12_4_ + auVar11._12_4_;
-        auVar30 = vsubps_avx(local_e8,(undefined1  [16])(param_1->m_transform).m_translation.m_quad)
-        ;
-        auVar11 = vshufps_avx(auVar45,auVar45,0xc9);
-        auVar48._0_4_ = auVar11._0_4_ * auVar30._0_4_;
-        auVar48._4_4_ = auVar11._4_4_ * auVar30._4_4_;
-        auVar48._8_4_ = auVar11._8_4_ * auVar30._8_4_;
-        auVar48._12_4_ = auVar11._12_4_ * auVar30._12_4_;
-        auVar11 = vshufps_avx(auVar30,auVar30,0xc9);
-        auVar41._0_4_ = auVar11._0_4_ * auVar45._0_4_;
-        auVar41._4_4_ = auVar11._4_4_ * auVar45._4_4_;
-        auVar41._8_4_ = auVar11._8_4_ * auVar45._8_4_;
-        auVar41._12_4_ = auVar11._12_4_ * auVar45._12_4_;
-        auVar11 = vsubps_avx(auVar41,auVar48);
+        auVar29 = vsubps_avx(auVar33,auVar44);
+        auVar44 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        auVar53._0_4_ = auVar29._0_4_ * local_a8._0_4_ + auVar11._0_4_;
+        auVar53._4_4_ = auVar29._4_4_ * local_a8._4_4_ + auVar11._4_4_;
+        auVar53._8_4_ = auVar29._8_4_ * local_a8._8_4_ + auVar11._8_4_;
+        auVar53._12_4_ = auVar29._12_4_ * local_a8._12_4_ + auVar11._12_4_;
+        auVar29 = vsubps_avx(local_e8,(undefined1  [16])
+                                      (pCollidable->m_transform).m_translation.m_quad);
+        auVar11 = vshufps_avx(auVar44,auVar44,0xc9);
+        auVar47._0_4_ = auVar11._0_4_ * auVar29._0_4_;
+        auVar47._4_4_ = auVar11._4_4_ * auVar29._4_4_;
+        auVar47._8_4_ = auVar11._8_4_ * auVar29._8_4_;
+        auVar47._12_4_ = auVar11._12_4_ * auVar29._12_4_;
+        auVar11 = vshufps_avx(auVar29,auVar29,0xc9);
+        auVar40._0_4_ = auVar11._0_4_ * auVar44._0_4_;
+        auVar40._4_4_ = auVar11._4_4_ * auVar44._4_4_;
+        auVar40._8_4_ = auVar11._8_4_ * auVar44._8_4_;
+        auVar40._12_4_ = auVar11._12_4_ * auVar44._12_4_;
+        auVar11 = vsubps_avx(auVar40,auVar47);
         auVar11 = vshufps_avx(auVar11,auVar11,0xc9);
-        auVar49._0_4_ = (auVar11._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar49._4_4_ = (auVar11._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * fVar59;
-        auVar49._8_4_ = (auVar11._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * fVar60;
-        auVar49._12_4_ = (auVar11._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * fVar61;
-        auVar11 = vsubps_avx(auVar54,auVar6);
-        auVar45 = vsubps_avx(auVar11,auVar49);
+        auVar48._0_4_ =
+             (auVar11._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar48._4_4_ =
+             (auVar11._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * fVar58;
+        auVar48._8_4_ =
+             (auVar11._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * fVar59;
+        auVar48._12_4_ =
+             (auVar11._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * fVar60;
+        auVar11 = vsubps_avx(auVar53,auVar6);
+        auVar44 = vsubps_avx(auVar11,auVar48);
         local_378.m128_i32[2] = (int)uVar14;
-        auVar11 = vdpps_avx(auVar45,local_a8,0x7f);
-        auVar35._0_4_ = auVar11._0_4_ * local_a8._0_4_;
-        auVar35._4_4_ = auVar11._4_4_ * local_a8._4_4_;
-        auVar35._8_4_ = auVar11._8_4_ * local_a8._8_4_;
-        auVar35._12_4_ = auVar11._12_4_ * local_a8._12_4_;
-        auVar11 = vsubps_avx(auVar45,auVar35);
-        *pauVar19 = auVar54;
+        auVar11 = vdpps_avx(auVar44,local_a8,0x7f);
+        auVar34._0_4_ = auVar11._0_4_ * local_a8._0_4_;
+        auVar34._4_4_ = auVar11._4_4_ * local_a8._4_4_;
+        auVar34._8_4_ = auVar11._8_4_ * local_a8._8_4_;
+        auVar34._12_4_ = auVar11._12_4_ * local_a8._12_4_;
+        auVar11 = vsubps_avx(auVar44,auVar34);
+        *pauVar19 = auVar53;
         *(float *)*pauVar20 = auVar11._0_4_ * local_378.m128_f32[2] + auVar6._0_4_;
         *(float *)(*pauVar20 + 4) = auVar11._4_4_ * local_378.m128_f32[2] + auVar6._4_4_;
         *(float *)(*pauVar20 + 8) = auVar11._8_4_ * local_378.m128_f32[2] + auVar6._8_4_;
         *(float *)(*pauVar20 + 0xc) = auVar11._12_4_ * local_378.m128_f32[2] + auVar6._12_4_;
       }
       if ((uVar18 & 8) != 0) {
-        auVar36._4_4_ = local_388.m128_i32[3];
-        auVar36._0_4_ = local_388._12_4_;
-        auVar36._8_4_ = local_388.m128_i32[3];
-        auVar36._12_4_ = local_388.m128_i32[3];
+        auVar35._4_4_ = local_388.m128_i32[3];
+        auVar35._0_4_ = local_388._12_4_;
+        auVar35._8_4_ = local_388.m128_i32[3];
+        auVar35._12_4_ = local_388.m128_i32[3];
         auVar11 = *pauVar22;
         auVar6 = *(undefined1 (*) [16])(lVar24 + uVar27 * 0x10);
-        auVar45 = vsubps_avx(auVar11,local_d8);
-        auVar45 = vdpps_avx(auVar45,local_98,0x7f);
-        auVar30 = vsubps_avx(auVar36,auVar45);
-        auVar45 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        auVar55._0_4_ = auVar30._0_4_ * local_98._0_4_ + auVar11._0_4_;
-        auVar55._4_4_ = auVar30._4_4_ * local_98._4_4_ + auVar11._4_4_;
-        auVar55._8_4_ = auVar30._8_4_ * local_98._8_4_ + auVar11._8_4_;
-        auVar55._12_4_ = auVar30._12_4_ * local_98._12_4_ + auVar11._12_4_;
-        auVar30 = vsubps_avx(local_d8,(undefined1  [16])(param_1->m_transform).m_translation.m_quad)
-        ;
-        auVar11 = vshufps_avx(auVar45,auVar45,0xc9);
-        auVar50._0_4_ = auVar11._0_4_ * auVar30._0_4_;
-        auVar50._4_4_ = auVar11._4_4_ * auVar30._4_4_;
-        auVar50._8_4_ = auVar11._8_4_ * auVar30._8_4_;
-        auVar50._12_4_ = auVar11._12_4_ * auVar30._12_4_;
-        auVar11 = vshufps_avx(auVar30,auVar30,0xc9);
-        auVar42._0_4_ = auVar11._0_4_ * auVar45._0_4_;
-        auVar42._4_4_ = auVar11._4_4_ * auVar45._4_4_;
-        auVar42._8_4_ = auVar11._8_4_ * auVar45._8_4_;
-        auVar42._12_4_ = auVar11._12_4_ * auVar45._12_4_;
-        auVar11 = vsubps_avx(auVar42,auVar50);
+        auVar44 = vsubps_avx(auVar11,local_d8);
+        auVar44 = vdpps_avx(auVar44,local_98,0x7f);
+        auVar29 = vsubps_avx(auVar35,auVar44);
+        auVar44 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        auVar54._0_4_ = auVar29._0_4_ * local_98._0_4_ + auVar11._0_4_;
+        auVar54._4_4_ = auVar29._4_4_ * local_98._4_4_ + auVar11._4_4_;
+        auVar54._8_4_ = auVar29._8_4_ * local_98._8_4_ + auVar11._8_4_;
+        auVar54._12_4_ = auVar29._12_4_ * local_98._12_4_ + auVar11._12_4_;
+        auVar29 = vsubps_avx(local_d8,(undefined1  [16])
+                                      (pCollidable->m_transform).m_translation.m_quad);
+        auVar11 = vshufps_avx(auVar44,auVar44,0xc9);
+        auVar49._0_4_ = auVar11._0_4_ * auVar29._0_4_;
+        auVar49._4_4_ = auVar11._4_4_ * auVar29._4_4_;
+        auVar49._8_4_ = auVar11._8_4_ * auVar29._8_4_;
+        auVar49._12_4_ = auVar11._12_4_ * auVar29._12_4_;
+        auVar11 = vshufps_avx(auVar29,auVar29,0xc9);
+        auVar41._0_4_ = auVar11._0_4_ * auVar44._0_4_;
+        auVar41._4_4_ = auVar11._4_4_ * auVar44._4_4_;
+        auVar41._8_4_ = auVar11._8_4_ * auVar44._8_4_;
+        auVar41._12_4_ = auVar11._12_4_ * auVar44._12_4_;
+        auVar11 = vsubps_avx(auVar41,auVar49);
         auVar11 = vshufps_avx(auVar11,auVar11,0xc9);
-        auVar51._0_4_ = (auVar11._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar51._4_4_ = (auVar11._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * fVar59;
-        auVar51._8_4_ = (auVar11._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * fVar60;
-        auVar51._12_4_ = (auVar11._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * fVar61;
-        auVar11 = vsubps_avx(auVar55,auVar6);
-        auVar45 = vsubps_avx(auVar11,auVar51);
+        auVar50._0_4_ =
+             (auVar11._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar50._4_4_ =
+             (auVar11._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * fVar58;
+        auVar50._8_4_ =
+             (auVar11._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * fVar59;
+        auVar50._12_4_ =
+             (auVar11._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * fVar60;
+        auVar11 = vsubps_avx(auVar54,auVar6);
+        auVar44 = vsubps_avx(auVar11,auVar50);
         local_378.m128_i32[3] = (int)((ulonglong)uVar14 >> 0x20);
-        auVar11 = vdpps_avx(auVar45,local_98,0x7f);
-        auVar37._0_4_ = auVar11._0_4_ * local_98._0_4_;
-        auVar37._4_4_ = auVar11._4_4_ * local_98._4_4_;
-        auVar37._8_4_ = auVar11._8_4_ * local_98._8_4_;
-        auVar37._12_4_ = auVar11._12_4_ * local_98._12_4_;
-        auVar11 = vsubps_avx(auVar45,auVar37);
-        *pauVar22 = auVar55;
+        auVar11 = vdpps_avx(auVar44,local_98,0x7f);
+        auVar36._0_4_ = auVar11._0_4_ * local_98._0_4_;
+        auVar36._4_4_ = auVar11._4_4_ * local_98._4_4_;
+        auVar36._8_4_ = auVar11._8_4_ * local_98._8_4_;
+        auVar36._12_4_ = auVar11._12_4_ * local_98._12_4_;
+        auVar11 = vsubps_avx(auVar44,auVar36);
+        *pauVar22 = auVar54;
         pfVar4 = (float *)(lVar24 + uVar27 * 0x10);
         *pfVar4 = auVar11._0_4_ * local_378.m128_f32[3] + auVar6._0_4_;
         pfVar4[1] = auVar11._4_4_ * local_378.m128_f32[3] + auVar6._4_4_;
@@ -11368,77 +11469,83 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclRealParticleHandle
       }
       lVar23 = lVar23 + 0x10;
       uVar25 = uVar25 - 1;
-      local_378.m128_f32 = _Var58.m128_f32;
+      local_378.m128_f32 = _Var57.m128_f32;
     } while (uVar25 != 0);
-    uVar18 = (uint)(ushort)param_2->m_size;
-    param_5 = (hclSimClothInstance *)local_358.m128_u64[0];
+    uVar18 = (uint)(ushort)particles->m_size;
+    simClothInstance = (hclSimClothInstance *)local_358.m128_u64[0];
   }
   if ((uVar18 & 3) != 0) {
     uVar25 = (ulonglong)((ushort)uVar18 & 3);
-    fVar62 = 0.0;
+    fVar61 = 0.0;
     do {
-      uVar8 = *puVar29;
-      puVar29 = puVar29 + 1;
+      uVar8 = *puVar28;
+      puVar28 = puVar28 + 1;
       lVar24 = (ulonglong)uVar8 * 0x10;
-      p_Var28 = (__m128 *)(*(longlong *)&param_5->m_particlePositions + lVar24);
+      localPos = (__m128 *)(*(longlong *)&simClothInstance->m_particlePositions + lVar24);
       local_368.m128_f32[1] =
            (float)*(undefined4 *)
-                   (*(longlong *)&param_5->m_simClothData->m_particleDatas + 8 + lVar24);
+                   (*(longlong *)&simClothInstance->m_simClothData->m_particleDatas + 8 + lVar24);
       local_368.m128_i32[0] = local_368.m128_i32[1];
       local_368.m128_i32[2] = local_368.m128_i32[1];
       local_368.m128_i32[3] = local_368.m128_i32[1];
       hclConvexHeightFieldShape::getClosestPoint
-                (this,(hkVector4f *)p_Var28,(hkSimdFloat32 *)&local_368,uVar8,
+                (this,(hkVector4f *)localPos,(hkSimdFloat32 *)&local_368,uVar8,
                  (hkVector4f *)&local_388,(hkVector4f *)&local_358,(hkSimdFloat32 *)&local_378);
       local_378.m128_f32 = (float  [4])vsubps_avx(local_378.m128_f32,local_368.m128_f32);
-      if (local_378.m128_f32[0] < fVar62) {
+      if (local_378.m128_f32[0] < fVar61) {
         auVar16._8_8_ = local_358.m128_u64[1];
         auVar16._0_8_ = local_358.m128_u64[0];
                     /* WARNING: Load size is inaccurate */
-        hVar7.m_quad = *(__m128 *)p_Var28->m128_f32;
+        hVar7.m_quad = *(__m128 *)localPos->m128_f32;
         auVar15._4_4_ = local_388.m128_i32[1];
         auVar15._0_4_ = local_388.m128_i32[0];
         auVar15._8_4_ = local_388.m128_i32[2];
         auVar15._12_4_ = local_388.m128_i32[3];
-        lVar10 = *(longlong *)&param_5->m_particlePositionsPrevious;
+        lVar10 = *(longlong *)&simClothInstance->m_particlePositionsPrevious;
         auVar11 = vsubps_avx((undefined1  [16])hVar7.m_quad,auVar15);
         auVar6 = vdpps_avx(auVar11,auVar16,0x7f);
         auVar11 = *(undefined1 (*) [16])(lVar24 + lVar10);
         auVar6 = vsubps_avx((undefined1  [16])local_368,auVar6);
         fVar5 = (float)((ulonglong)local_358._0_8_ >> 0x20);
         fVar12 = (float)((ulonglong)local_358._8_8_ >> 0x20);
-        auVar30 = vsubps_avx(auVar15,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        _Var58._0_4_ = auVar6._0_4_ * (float)local_358.m128_u64[0] + hVar7.m_quad._0_4_;
-        _Var58._4_4_ = auVar6._4_4_ * fVar5 + hVar7.m_quad._4_4_;
-        _Var58._8_4_ = auVar6._8_4_ * (float)local_358.m128_u64[1] + hVar7.m_quad._8_4_;
-        _Var58._12_4_ = auVar6._12_4_ * fVar12 + hVar7.m_quad._12_4_;
-        auVar6 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        auVar45 = vshufps_avx(auVar6,auVar6,0xc9);
-        auVar52._0_4_ = auVar45._0_4_ * auVar30._0_4_;
-        auVar52._4_4_ = auVar45._4_4_ * auVar30._4_4_;
-        auVar52._8_4_ = auVar45._8_4_ * auVar30._8_4_;
-        auVar52._12_4_ = auVar45._12_4_ * auVar30._12_4_;
-        auVar45 = vshufps_avx(auVar30,auVar30,0xc9);
-        auVar43._0_4_ = auVar45._0_4_ * auVar6._0_4_;
-        auVar43._4_4_ = auVar45._4_4_ * auVar6._4_4_;
-        auVar43._8_4_ = auVar45._8_4_ * auVar6._8_4_;
-        auVar43._12_4_ = auVar45._12_4_ * auVar6._12_4_;
-        auVar6 = vsubps_avx(auVar43,auVar52);
+        auVar29 = vsubps_avx(auVar15,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        _Var57._0_4_ = auVar6._0_4_ * (float)local_358.m128_u64[0] + hVar7.m_quad._0_4_;
+        _Var57._4_4_ = auVar6._4_4_ * fVar5 + hVar7.m_quad._4_4_;
+        _Var57._8_4_ = auVar6._8_4_ * (float)local_358.m128_u64[1] + hVar7.m_quad._8_4_;
+        _Var57._12_4_ = auVar6._12_4_ * fVar12 + hVar7.m_quad._12_4_;
+        auVar6 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        auVar44 = vshufps_avx(auVar6,auVar6,0xc9);
+        auVar51._0_4_ = auVar44._0_4_ * auVar29._0_4_;
+        auVar51._4_4_ = auVar44._4_4_ * auVar29._4_4_;
+        auVar51._8_4_ = auVar44._8_4_ * auVar29._8_4_;
+        auVar51._12_4_ = auVar44._12_4_ * auVar29._12_4_;
+        auVar44 = vshufps_avx(auVar29,auVar29,0xc9);
+        auVar42._0_4_ = auVar44._0_4_ * auVar6._0_4_;
+        auVar42._4_4_ = auVar44._4_4_ * auVar6._4_4_;
+        auVar42._8_4_ = auVar44._8_4_ * auVar6._8_4_;
+        auVar42._12_4_ = auVar44._12_4_ * auVar6._12_4_;
+        auVar6 = vsubps_avx(auVar42,auVar51);
         auVar6 = vshufps_avx(auVar6,auVar6,0xc9);
-        auVar53._0_4_ = (auVar6._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar53._4_4_ = (auVar6._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * fVar59;
-        auVar53._8_4_ = (auVar6._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * fVar60;
-        auVar53._12_4_ = (auVar6._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * fVar61;
-        auVar6 = vsubps_avx((undefined1  [16])_Var58,auVar11);
-        auVar45 = vsubps_avx(auVar6,auVar53);
-        auVar6 = vdpps_avx(auVar45,auVar16,0x7f);
-        auVar38._0_4_ = auVar6._0_4_ * (float)local_358.m128_u64[0];
-        auVar38._4_4_ = auVar6._4_4_ * fVar5;
-        auVar38._8_4_ = auVar6._8_4_ * (float)local_358.m128_u64[1];
-        auVar38._12_4_ = auVar6._12_4_ * fVar12;
-        fVar5 = *(float *)(*(longlong *)&param_5->m_simClothData->m_particleDatas + 0xc + lVar24);
-        auVar6 = vsubps_avx(auVar45,auVar38);
-        *p_Var28 = _Var58;
+        auVar52._0_4_ =
+             (auVar6._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar52._4_4_ = (auVar6._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * fVar58
+        ;
+        auVar52._8_4_ = (auVar6._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * fVar59
+        ;
+        auVar52._12_4_ =
+             (auVar6._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * fVar60;
+        auVar6 = vsubps_avx((undefined1  [16])_Var57,auVar11);
+        auVar44 = vsubps_avx(auVar6,auVar52);
+        auVar6 = vdpps_avx(auVar44,auVar16,0x7f);
+        auVar37._0_4_ = auVar6._0_4_ * (float)local_358.m128_u64[0];
+        auVar37._4_4_ = auVar6._4_4_ * fVar5;
+        auVar37._8_4_ = auVar6._8_4_ * (float)local_358.m128_u64[1];
+        auVar37._12_4_ = auVar6._12_4_ * fVar12;
+        fVar5 = *(float *)(*(longlong *)&simClothInstance->m_simClothData->m_particleDatas + 0xc +
+                          lVar24);
+        auVar6 = vsubps_avx(auVar44,auVar37);
+        *localPos = _Var57;
         pfVar4 = (float *)(lVar24 + lVar10);
         *pfVar4 = auVar6._0_4_ * fVar5 + auVar11._0_4_;
         pfVar4[1] = auVar6._4_4_ * fVar5 + auVar11._4_4_;
@@ -11460,9 +11567,11 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclRealParticleHandle
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHandler,hclPinchedContactHandlerCPU>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclVirtualParticleHandler *param_7,hclPinchedContactHandlerCPU *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclVirtualParticleHandler *particleTypeHandler,hclPinchedContactHandlerCPU *contactHandler
+          )
 
 {
   float *pfVar1;
@@ -11532,19 +11641,21 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
   local_88 = in_ZMM10._0_16_;
   local_98 = __security_cookie ^ (ulonglong)auStackY_378;
   this = hclConvexHeightFieldShape::createTransformedShape
-                   ((hclConvexHeightFieldShape *)param_1->m_shape,&param_1->m_transform,&local_298);
-  phVar3 = param_5->m_simClothData;
-  iVar11 = param_2->m_size;
-  if (param_7->m_vcpMode == QUERY_LANDSCAPE) {
+                   ((hclConvexHeightFieldShape *)pCollidable->m_shape,&pCollidable->m_transform,
+                    &local_298);
+  phVar3 = simClothInstance->m_simClothData;
+  iVar11 = particles->m_size;
+  if (particleTypeHandler->m_vcpMode == QUERY_LANDSCAPE) {
     local_334 = 0;
     if (0 < iVar11) {
       local_328 = 0;
       do {
         sVar16 = 0;
-        uVar15 = *(ushort *)(local_328 + (longlong)param_2->m_data);
-        lVar12 = (ulonglong)uVar15 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar12] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
+        uVar15 = *(ushort *)(local_328 + (longlong)particles->m_data);
+        lVar12 = (ulonglong)uVar15 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar12] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
           uVar17 = (ulonglong)uVar15;
           uVar15 = *(ushort *)
                     (*(longlong *)
@@ -11552,7 +11663,7 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
                     (ulonglong)uVar15 * 2);
           if (uVar15 != 0xffff) {
             lVar12 = *(longlong *)&(phVar3->m_virtualCollisionPointsData).m_triangleFansLandscape;
-            lVar4 = *(longlong *)&param_5->m_particlePositions;
+            lVar4 = *(longlong *)&simClothInstance->m_particlePositions;
             uVar9 = (ulonglong)uVar15;
             uVar2 = *(undefined4 *)(*(longlong *)&phVar3->m_particleDatas + 8 + uVar17 * 0x10);
             local_2e8.m128_i32[1] = uVar2;
@@ -11569,13 +11680,13 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
                 uVar8 = (ulonglong)(ushort)((ushort)local_338 + *(short *)(lVar12 + 2 + uVar9 * 8));
                 uVar20 = (ulonglong)*(ushort *)(lVar5 + 4 + uVar8 * 6);
                 auVar7 = vsubps_avx(*(undefined1 (*) [16])
-                                     (*(longlong *)&param_5->m_particlePositions +
+                                     (*(longlong *)&simClothInstance->m_particlePositions +
                                      (ulonglong)*(ushort *)(lVar5 + uVar8 * 6) * 0x10),
                                     *(undefined1 (*) [16])(lVar4 + uVar17 * 0x10));
                 auVar38 = ZEXT1664(auVar7);
                 auVar7 = vsubps_avx(*(undefined1 (*) [16])
                                      ((ulonglong)*(ushort *)(lVar5 + 2 + uVar8 * 6) * 0x10 +
-                                     *(longlong *)&param_5->m_particlePositions),
+                                     *(longlong *)&simClothInstance->m_particlePositions),
                                     *(undefined1 (*) [16])(lVar4 + uVar17 * 0x10));
                 auVar39 = ZEXT1664(auVar7);
                 if (*(char *)(lVar6 + 2 + uVar20 * 4) != '\0') {
@@ -11671,7 +11782,7 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
         }
         local_334 = local_334 + 1;
         local_328 = local_328 + 2;
-        iVar11 = param_2->m_size;
+        iVar11 = particles->m_size;
       } while (local_334 < iVar11);
     }
     if ((*(int *)&(phVar3->m_virtualCollisionPointsData).m_edgeFansLandscape.field_0x8 != 0) &&
@@ -11679,17 +11790,18 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
       local_320 = 0;
       do {
         sVar16 = 0;
-        uVar15 = *(ushort *)(local_320 + (longlong)param_2->m_data);
-        lVar12 = (ulonglong)uVar15 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar12] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
+        uVar15 = *(ushort *)(local_320 + (longlong)particles->m_data);
+        lVar12 = (ulonglong)uVar15 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar12] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
           uVar17 = (ulonglong)uVar15;
           uVar15 = *(ushort *)
                     (*(longlong *)&(phVar3->m_virtualCollisionPointsData).m_edgeFanIndicesLandscape
                     + (ulonglong)uVar15 * 2);
           if (uVar15 != 0xffff) {
             lVar12 = *(longlong *)&(phVar3->m_virtualCollisionPointsData).m_edgeFansLandscape;
-            lVar4 = *(longlong *)&param_5->m_particlePositions;
+            lVar4 = *(longlong *)&simClothInstance->m_particlePositions;
             uVar9 = (ulonglong)uVar15;
             uVar2 = *(undefined4 *)(*(longlong *)&phVar3->m_particleDatas + 8 + uVar17 * 0x10);
             local_2f8.m128_i32[1] = uVar2;
@@ -11706,7 +11818,7 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
                 uVar8 = (ulonglong)(ushort)((ushort)local_338 + *(short *)(lVar12 + 2 + uVar9 * 8));
                 uVar20 = (ulonglong)*(ushort *)(lVar5 + 2 + uVar8 * 4);
                 auVar7 = vsubps_avx(*(undefined1 (*) [16])
-                                     (*(longlong *)&param_5->m_particlePositions +
+                                     (*(longlong *)&simClothInstance->m_particlePositions +
                                      (ulonglong)*(ushort *)(lVar5 + uVar8 * 4) * 0x10),
                                     *(undefined1 (*) [16])(lVar4 + uVar17 * 0x10));
                 auVar38 = ZEXT1664(auVar7);
@@ -11749,7 +11861,7 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
         }
         local_334 = local_334 + 1;
         local_320 = local_320 + 2;
-      } while (local_334 < param_2->m_size);
+      } while (local_334 < particles->m_size);
     }
   }
   else {
@@ -11758,10 +11870,11 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
     if (0 < iVar11) {
       local_328 = 0;
       do {
-        uVar15 = *(ushort *)(local_328 + (longlong)param_2->m_data);
-        lVar12 = (ulonglong)uVar15 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar12] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
+        uVar15 = *(ushort *)(local_328 + (longlong)particles->m_data);
+        lVar12 = (ulonglong)uVar15 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar12] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
           uVar17 = (ulonglong)uVar15;
           uVar15 = *(ushort *)
                     (*(longlong *)&(phVar3->m_virtualCollisionPointsData).m_triangleFanIndices +
@@ -11769,7 +11882,7 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
           if (uVar15 != 0xffff) {
             uVar10 = *(undefined8 *)&(phVar3->m_virtualCollisionPointsData).m_triangleFans;
             uVar19 = 0;
-            lVar12 = *(longlong *)&param_5->m_particlePositions;
+            lVar12 = *(longlong *)&simClothInstance->m_particlePositions;
             local_2e8.m128_u64[0] = uVar10;
             uVar2 = *(undefined4 *)(*(longlong *)&phVar3->m_particleDatas + 8 + uVar17 * 0x10);
             local_2f8.m128_i32[1] = uVar2;
@@ -11787,12 +11900,12 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
                 uVar8 = (ulonglong)(ushort)(uVar19 + *(short *)(uVar10 + 2 + uVar9 * 6));
                 uVar20 = (ulonglong)*(ushort *)(lVar4 + 4 + uVar8 * 6);
                 auVar7 = vsubps_avx(*(undefined1 (*) [16])
-                                     (*(longlong *)&param_5->m_particlePositions +
+                                     (*(longlong *)&simClothInstance->m_particlePositions +
                                      (ulonglong)*(ushort *)(lVar4 + uVar8 * 6) * 0x10),
                                     *(undefined1 (*) [16])(lVar12 + uVar17 * 0x10));
                 auVar38 = ZEXT1664(auVar7);
                 auVar7 = vsubps_avx(*(undefined1 (*) [16])
-                                     (*(longlong *)&param_5->m_particlePositions +
+                                     (*(longlong *)&simClothInstance->m_particlePositions +
                                      (ulonglong)*(ushort *)(lVar4 + 2 + uVar8 * 6) * 0x10),
                                     *(undefined1 (*) [16])(lVar12 + uVar17 * 0x10));
                 auVar39 = ZEXT1664(auVar7);
@@ -11891,17 +12004,18 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
         }
         local_334 = local_334 + 1;
         local_328 = local_328 + 2;
-        iVar11 = param_2->m_size;
+        iVar11 = particles->m_size;
       } while (local_334 < iVar11);
     }
     if ((*(int *)&(phVar3->m_virtualCollisionPointsData).m_edgeFans.field_0x8 != 0) && (0 < iVar11))
     {
       local_328 = 0;
       do {
-        uVar15 = *(ushort *)(local_328 + (longlong)param_2->m_data);
-        lVar12 = (ulonglong)uVar15 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar12] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
+        uVar15 = *(ushort *)(local_328 + (longlong)particles->m_data);
+        lVar12 = (ulonglong)uVar15 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar12] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
           uVar17 = (ulonglong)uVar15;
           uVar15 = *(ushort *)
                     (*(longlong *)&(phVar3->m_virtualCollisionPointsData).m_edgeFanIndices +
@@ -11909,7 +12023,7 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
           if (uVar15 != 0xffff) {
             lVar12 = *(longlong *)&(phVar3->m_virtualCollisionPointsData).m_edgeFans;
             uVar19 = 0;
-            lVar4 = *(longlong *)&param_5->m_particlePositions;
+            lVar4 = *(longlong *)&simClothInstance->m_particlePositions;
             uVar2 = *(undefined4 *)(*(longlong *)&phVar3->m_particleDatas + 8 + uVar17 * 0x10);
             local_2d8.m128_i32[1] = uVar2;
             local_2d8.m128_i32[0] = uVar2;
@@ -11927,7 +12041,7 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
                 ;
                 uVar8 = (ulonglong)*(ushort *)(lVar5 + 2 + uVar9 * 4);
                 auVar7 = vsubps_avx(*(undefined1 (*) [16])
-                                     (*(longlong *)&param_5->m_particlePositions +
+                                     (*(longlong *)&simClothInstance->m_particlePositions +
                                      (ulonglong)*(ushort *)(lVar5 + uVar9 * 4) * 0x10),
                                     *(undefined1 (*) [16])(lVar4 + uVar17 * 0x10));
                 auVar38 = ZEXT1664(auVar7);
@@ -11972,7 +12086,7 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
         }
         iVar18 = iVar18 + 1;
         local_328 = local_328 + 2;
-      } while (iVar18 < param_2->m_size);
+      } while (iVar18 < particles->m_size);
     }
   }
   return;
@@ -11987,9 +12101,10 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHandler,hclRegularContactHandler>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclVirtualParticleHandler *param_7,hclRegularContactHandler *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclVirtualParticleHandler *particleTypeHandler,hclRegularContactHandler *contactHandler)
 
 {
   float *pfVar1;
@@ -12059,22 +12174,23 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
   local_88 = in_ZMM10._0_16_;
   local_98 = __security_cookie ^ (ulonglong)auStackY_378;
   this = hclConvexHeightFieldShape::createTransformedShape
-                   ((hclConvexHeightFieldShape *)param_1->m_shape,&param_1->m_transform,&local_298);
-  phVar4 = param_5->m_simClothData;
-  iVar13 = param_2->m_size;
-  if (param_7->m_vcpMode == QUERY_LANDSCAPE) {
+                   ((hclConvexHeightFieldShape *)pCollidable->m_shape,&pCollidable->m_transform,
+                    &local_298);
+  phVar4 = simClothInstance->m_simClothData;
+  iVar13 = particles->m_size;
+  if (particleTypeHandler->m_vcpMode == QUERY_LANDSCAPE) {
     local_334 = 0;
     if (0 < iVar13) {
       local_330 = 0;
       do {
         sVar16 = 0;
-        uVar17 = (ulonglong)*(ushort *)(local_330 + (longlong)param_2->m_data);
+        uVar17 = (ulonglong)*(ushort *)(local_330 + (longlong)particles->m_data);
         uVar3 = *(ushort *)
                  (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFanIndicesLandscape
                  + uVar17 * 2);
         if (uVar3 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFansLandscape;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           uVar11 = (ulonglong)uVar3;
           uVar2 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar17 * 0x10);
           local_2e8.m128_i32[1] = uVar2;
@@ -12091,13 +12207,13 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
               uVar10 = (ulonglong)(ushort)((ushort)local_338 + *(short *)(lVar5 + 2 + uVar11 * 8));
               uVar20 = (ulonglong)*(ushort *)(lVar7 + 4 + uVar10 * 6);
               auVar9 = vsubps_avx(*(undefined1 (*) [16])
-                                   (*(longlong *)&param_5->m_particlePositions +
+                                   (*(longlong *)&simClothInstance->m_particlePositions +
                                    (ulonglong)*(ushort *)(lVar7 + uVar10 * 6) * 0x10),
                                   *(undefined1 (*) [16])(lVar6 + uVar17 * 0x10));
               auVar38 = ZEXT1664(auVar9);
               auVar9 = vsubps_avx(*(undefined1 (*) [16])
                                    ((ulonglong)*(ushort *)(lVar7 + 2 + uVar10 * 6) * 0x10 +
-                                   *(longlong *)&param_5->m_particlePositions),
+                                   *(longlong *)&simClothInstance->m_particlePositions),
                                   *(undefined1 (*) [16])(lVar6 + uVar17 * 0x10));
               auVar39 = ZEXT1664(auVar9);
               if (*(char *)(lVar8 + 2 + uVar20 * 4) != '\0') {
@@ -12186,7 +12302,7 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
         }
         local_334 = local_334 + 1;
         local_330 = local_330 + 2;
-        iVar13 = param_2->m_size;
+        iVar13 = particles->m_size;
       } while (local_334 < iVar13);
     }
     if ((*(int *)&(phVar4->m_virtualCollisionPointsData).m_edgeFansLandscape.field_0x8 != 0) &&
@@ -12194,13 +12310,13 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
       local_328 = 0;
       do {
         sVar16 = 0;
-        uVar17 = (ulonglong)*(ushort *)(local_328 + (longlong)param_2->m_data);
+        uVar17 = (ulonglong)*(ushort *)(local_328 + (longlong)particles->m_data);
         uVar3 = *(ushort *)
                  (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFanIndicesLandscape +
                  uVar17 * 2);
         if (uVar3 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFansLandscape;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           uVar11 = (ulonglong)uVar3;
           uVar2 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar17 * 0x10);
           local_2f8.m128_i32[1] = uVar2;
@@ -12216,7 +12332,7 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
               bVar14 = 0;
               uVar20 = (ulonglong)*(ushort *)(lVar7 + 2 + uVar10 * 4);
               auVar9 = vsubps_avx(*(undefined1 (*) [16])
-                                   (*(longlong *)&param_5->m_particlePositions +
+                                   (*(longlong *)&simClothInstance->m_particlePositions +
                                    (ulonglong)*(ushort *)(lVar7 + uVar10 * 4) * 0x10),
                                   *(undefined1 (*) [16])(lVar6 + uVar17 * 0x10));
               auVar38 = ZEXT1664(auVar9);
@@ -12257,7 +12373,7 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
         }
         local_334 = local_334 + 1;
         local_328 = local_328 + 2;
-      } while (local_334 < param_2->m_size);
+      } while (local_334 < particles->m_size);
     }
   }
   else {
@@ -12266,14 +12382,14 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
     if (0 < iVar13) {
       local_330 = 0;
       do {
-        uVar17 = (ulonglong)*(ushort *)(local_330 + (longlong)param_2->m_data);
+        uVar17 = (ulonglong)*(ushort *)(local_330 + (longlong)particles->m_data);
         uVar3 = *(ushort *)
                  (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFanIndices +
                  uVar17 * 2);
         if (uVar3 != 0xffff) {
           uVar12 = *(undefined8 *)&(phVar4->m_virtualCollisionPointsData).m_triangleFans;
           uVar19 = 0;
-          lVar5 = *(longlong *)&param_5->m_particlePositions;
+          lVar5 = *(longlong *)&simClothInstance->m_particlePositions;
           local_2e8.m128_u64[0] = uVar12;
           uVar2 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar17 * 0x10);
           local_2f8.m128_i32[1] = uVar2;
@@ -12291,12 +12407,12 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
               uVar10 = (ulonglong)(ushort)(uVar19 + *(short *)(uVar12 + 2 + uVar11 * 6));
               uVar20 = (ulonglong)*(ushort *)(lVar7 + 4 + uVar10 * 6);
               auVar9 = vsubps_avx(*(undefined1 (*) [16])
-                                   (*(longlong *)&param_5->m_particlePositions +
+                                   (*(longlong *)&simClothInstance->m_particlePositions +
                                    (ulonglong)*(ushort *)(lVar7 + uVar10 * 6) * 0x10),
                                   *(undefined1 (*) [16])(lVar5 + uVar17 * 0x10));
               auVar38 = ZEXT1664(auVar9);
               auVar9 = vsubps_avx(*(undefined1 (*) [16])
-                                   (*(longlong *)&param_5->m_particlePositions +
+                                   (*(longlong *)&simClothInstance->m_particlePositions +
                                    (ulonglong)*(ushort *)(lVar7 + 2 + uVar10 * 6) * 0x10),
                                   *(undefined1 (*) [16])(lVar5 + uVar17 * 0x10));
               auVar39 = ZEXT1664(auVar9);
@@ -12389,21 +12505,21 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
         }
         local_334 = local_334 + 1;
         local_330 = local_330 + 2;
-        iVar13 = param_2->m_size;
+        iVar13 = particles->m_size;
       } while (local_334 < iVar13);
     }
     if ((*(int *)&(phVar4->m_virtualCollisionPointsData).m_edgeFans.field_0x8 != 0) && (0 < iVar13))
     {
       local_330 = 0;
       do {
-        uVar17 = (ulonglong)*(ushort *)(local_330 + (longlong)param_2->m_data);
+        uVar17 = (ulonglong)*(ushort *)(local_330 + (longlong)particles->m_data);
         uVar3 = *(ushort *)
                  (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFanIndices + uVar17 * 2
                  );
         if (uVar3 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFans;
           uVar19 = 0;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           uVar2 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar17 * 0x10);
           local_2d8.m128_i32[1] = uVar2;
           local_2d8.m128_i32[0] = uVar2;
@@ -12419,7 +12535,7 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
               bVar14 = 0;
               uVar10 = (ulonglong)*(ushort *)(lVar8 + 2 + uVar11 * 4);
               auVar9 = vsubps_avx(*(undefined1 (*) [16])
-                                   (*(longlong *)&param_5->m_particlePositions +
+                                   (*(longlong *)&simClothInstance->m_particlePositions +
                                    (ulonglong)*(ushort *)(lVar8 + uVar11 * 4) * 0x10),
                                   *(undefined1 (*) [16])(lVar6 + uVar17 * 0x10));
               auVar38 = ZEXT1664(auVar9);
@@ -12460,7 +12576,7 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
         }
         iVar18 = iVar18 + 1;
         local_330 = local_330 + 2;
-      } while (iVar18 < param_2->m_size);
+      } while (iVar18 < particles->m_size);
     }
   }
   return;
@@ -12474,9 +12590,10 @@ _collideAndSolveSingleCollidable<hclConvexHeightFieldShape,hclVirtualParticleHan
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclRealParticleHandler,hclPinchedContactHandlerCPU>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclRealParticleHandler *param_7,hclPinchedContactHandlerCPU *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclRealParticleHandler *particleTypeHandler,hclPinchedContactHandlerCPU *contactHandler)
 
 {
   ulong64 *puVar1;
@@ -12549,14 +12666,15 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclRealParticleHandler,hcl
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_418;
-  local_388.m128_u64[0] = (ulong64)param_5;
-  local_398.m128_u64[0] = (ulong64)param_2;
+  local_388.m128_u64[0] = (ulong64)simClothInstance;
+  local_398.m128_u64[0] = (ulong64)particles;
   this = hclConvexPlanesShape::createTransformedShape
-                   ((hclConvexPlanesShape *)param_1->m_shape,&param_1->m_transform,&local_338);
-  uVar14 = param_2->m_size;
-  lVar4 = *(longlong *)&param_5->m_particlePositions;
-  puVar19 = param_2->m_data;
-  fVar40 = param_1->m_pinchDetectionRadius;
+                   ((hclConvexPlanesShape *)pCollidable->m_shape,&pCollidable->m_transform,
+                    &local_338);
+  uVar14 = particles->m_size;
+  lVar4 = *(longlong *)&simClothInstance->m_particlePositions;
+  puVar19 = particles->m_data;
+  fVar40 = pCollidable->m_pinchDetectionRadius;
   auVar44 = ZEXT1664(CONCAT412(fVar40,CONCAT48(fVar40,CONCAT44(fVar40,fVar40))));
   uVar10 = (int)(uVar14 + ((int)uVar14 >> 0x1f & 3U)) >> 2;
   if ((short)uVar10 != 0) {
@@ -12567,7 +12685,7 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclRealParticleHandler,hcl
       uVar13 = *puVar19;
       uVar17 = puVar19[1];
       uVar15 = puVar19[2];
-      auVar20 = *(undefined1 (*) [16])((longlong)param_3->m_data + lVar16);
+      auVar20 = *(undefined1 (*) [16])((longlong)radii->m_data + lVar16);
       auVar41 = ZEXT1664(auVar20);
       puVar1 = (ulong64 *)(lVar4 + (ulonglong)uVar13 * 0x10);
       local_f8.m128_u64[0] = *puVar1;
@@ -12609,12 +12727,12 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclRealParticleHandler,hcl
       uVar14 = vmovmskps_avx(auVar20);
       if ((uVar14 & 1) != 0) {
         auVar31 = vsubps_avx((undefined1  [16])local_138,
-                             (undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        uVar13 = uVar13 - param_8->m_minPinchedParticleIndex;
-        auVar20 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        psVar5 = param_8->m_contactPinchPriorityInOut;
-        cVar3 = param_1->m_pinchDetectionPriority;
-        phVar6 = param_8->m_contactEnabledInOut;
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        uVar13 = uVar13 - contactHandler->m_minPinchedParticleIndex;
+        auVar20 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        psVar5 = contactHandler->m_contactPinchPriorityInOut;
+        cVar3 = pCollidable->m_pinchDetectionPriority;
+        phVar6 = contactHandler->m_contactEnabledInOut;
         auVar25 = vshufps_avx(auVar31,auVar31,0xc9);
         auVar30._0_4_ = auVar25._0_4_ * auVar20._0_4_;
         auVar30._4_4_ = auVar25._4_4_ * auVar20._4_4_;
@@ -12625,18 +12743,18 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclRealParticleHandler,hcl
         auVar25._4_4_ = auVar20._4_4_ * auVar31._4_4_;
         auVar25._8_4_ = auVar20._8_4_ * auVar31._8_4_;
         auVar25._12_4_ = auVar20._12_4_ * auVar31._12_4_;
-        fVar40 = param_1->m_pinchDetectionRadius;
+        fVar40 = pCollidable->m_pinchDetectionRadius;
         auVar20 = vsubps_avx(auVar30,auVar25);
         auVar20 = vshufps_avx(auVar20,auVar20,0xc9);
-        auVar31._0_4_ = auVar20._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar31._4_4_ = auVar20._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar31._8_4_ = auVar20._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar31._12_4_ = auVar20._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar13].m_bool = (byte)~psVar5[uVar13] >> 7;
+        auVar31._0_4_ = auVar20._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar31._4_4_ = auVar20._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar31._8_4_ = auVar20._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar31._12_4_ = auVar20._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar13].m_bool = (byte)~psVar5[uVar13] >> 7;
         if (psVar5[uVar13] < cVar3) {
           local_3a8.m128_i32[0] = auVar23._0_4_;
           psVar5[uVar13] = cVar3;
-          pCVar12 = param_8->m_contactPointsOut + uVar13;
+          pCVar12 = contactHandler->m_contactPointsOut + uVar13;
           auVar20._0_4_ = local_3a8.m128_f32[0] + fVar40;
           auVar20._4_4_ = local_3a8.m128_f32[0] + fVar40;
           auVar20._8_4_ = local_3a8.m128_f32[0] + fVar40;
@@ -12662,12 +12780,12 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclRealParticleHandler,hcl
       }
       if ((uVar14 & 2) != 0) {
         auVar31 = vsubps_avx((undefined1  [16])local_128,
-                             (undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar20 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        uVar17 = uVar17 - param_8->m_minPinchedParticleIndex;
-        psVar5 = param_8->m_contactPinchPriorityInOut;
-        cVar3 = param_1->m_pinchDetectionPriority;
-        phVar6 = param_8->m_contactEnabledInOut;
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        auVar20 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        uVar17 = uVar17 - contactHandler->m_minPinchedParticleIndex;
+        psVar5 = contactHandler->m_contactPinchPriorityInOut;
+        cVar3 = pCollidable->m_pinchDetectionPriority;
+        phVar6 = contactHandler->m_contactEnabledInOut;
         auVar25 = vshufps_avx(auVar20,auVar20,0xc9);
         auVar32._0_4_ = auVar25._0_4_ * auVar31._0_4_;
         auVar32._4_4_ = auVar25._4_4_ * auVar31._4_4_;
@@ -12678,18 +12796,18 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclRealParticleHandler,hcl
         auVar26._4_4_ = auVar25._4_4_ * auVar20._4_4_;
         auVar26._8_4_ = auVar25._8_4_ * auVar20._8_4_;
         auVar26._12_4_ = auVar25._12_4_ * auVar20._12_4_;
-        fVar40 = param_1->m_pinchDetectionRadius;
+        fVar40 = pCollidable->m_pinchDetectionRadius;
         auVar20 = vsubps_avx(auVar26,auVar32);
         auVar20 = vshufps_avx(auVar20,auVar20,0xc9);
-        auVar33._0_4_ = auVar20._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar33._4_4_ = auVar20._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar33._8_4_ = auVar20._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar33._12_4_ = auVar20._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar17].m_bool = (byte)~psVar5[uVar17] >> 7;
+        auVar33._0_4_ = auVar20._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar33._4_4_ = auVar20._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar33._8_4_ = auVar20._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar33._12_4_ = auVar20._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar17].m_bool = (byte)~psVar5[uVar17] >> 7;
         if (psVar5[uVar17] < cVar3) {
           local_3a8.m128_i32[1] = auVar23._4_4_;
           psVar5[uVar17] = cVar3;
-          pCVar12 = param_8->m_contactPointsOut + uVar17;
+          pCVar12 = contactHandler->m_contactPointsOut + uVar17;
           auVar21._0_4_ = local_3a8.m128_f32[1] + fVar40;
           auVar21._4_4_ = local_3a8.m128_f32[1] + fVar40;
           auVar21._8_4_ = local_3a8.m128_f32[1] + fVar40;
@@ -12715,12 +12833,12 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclRealParticleHandler,hcl
       }
       if ((uVar14 & 4) != 0) {
         auVar31 = vsubps_avx((undefined1  [16])local_118,
-                             (undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar20 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        uVar15 = uVar15 - param_8->m_minPinchedParticleIndex;
-        psVar5 = param_8->m_contactPinchPriorityInOut;
-        cVar3 = param_1->m_pinchDetectionPriority;
-        phVar6 = param_8->m_contactEnabledInOut;
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        auVar20 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        uVar15 = uVar15 - contactHandler->m_minPinchedParticleIndex;
+        psVar5 = contactHandler->m_contactPinchPriorityInOut;
+        cVar3 = pCollidable->m_pinchDetectionPriority;
+        phVar6 = contactHandler->m_contactEnabledInOut;
         auVar25 = vshufps_avx(auVar20,auVar20,0xc9);
         auVar34._0_4_ = auVar25._0_4_ * auVar31._0_4_;
         auVar34._4_4_ = auVar25._4_4_ * auVar31._4_4_;
@@ -12731,18 +12849,18 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclRealParticleHandler,hcl
         auVar27._4_4_ = auVar25._4_4_ * auVar20._4_4_;
         auVar27._8_4_ = auVar25._8_4_ * auVar20._8_4_;
         auVar27._12_4_ = auVar25._12_4_ * auVar20._12_4_;
-        fVar40 = param_1->m_pinchDetectionRadius;
+        fVar40 = pCollidable->m_pinchDetectionRadius;
         auVar20 = vsubps_avx(auVar27,auVar34);
         auVar20 = vshufps_avx(auVar20,auVar20,0xc9);
-        auVar35._0_4_ = auVar20._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar35._4_4_ = auVar20._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar35._8_4_ = auVar20._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar35._12_4_ = auVar20._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar15].m_bool = (byte)~psVar5[uVar15] >> 7;
+        auVar35._0_4_ = auVar20._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar35._4_4_ = auVar20._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar35._8_4_ = auVar20._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar35._12_4_ = auVar20._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar15].m_bool = (byte)~psVar5[uVar15] >> 7;
         if (psVar5[uVar15] < cVar3) {
           local_3a8.m128_i32[2] = auVar23._8_4_;
           psVar5[uVar15] = cVar3;
-          pCVar12 = param_8->m_contactPointsOut + uVar15;
+          pCVar12 = contactHandler->m_contactPointsOut + uVar15;
           auVar22._0_4_ = local_3a8.m128_f32[2] + fVar40;
           auVar22._4_4_ = local_3a8.m128_f32[2] + fVar40;
           auVar22._8_4_ = local_3a8.m128_f32[2] + fVar40;
@@ -12768,12 +12886,12 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclRealParticleHandler,hcl
       }
       if ((uVar14 & 8) != 0) {
         auVar31 = vsubps_avx((undefined1  [16])local_108,
-                             (undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar20 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        psVar5 = param_8->m_contactPinchPriorityInOut;
-        uVar9 = uVar9 - param_8->m_minPinchedParticleIndex;
-        cVar3 = param_1->m_pinchDetectionPriority;
-        phVar6 = param_8->m_contactEnabledInOut;
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        auVar20 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        psVar5 = contactHandler->m_contactPinchPriorityInOut;
+        uVar9 = uVar9 - contactHandler->m_minPinchedParticleIndex;
+        cVar3 = pCollidable->m_pinchDetectionPriority;
+        phVar6 = contactHandler->m_contactEnabledInOut;
         auVar25 = vshufps_avx(auVar20,auVar20,0xc9);
         auVar36._0_4_ = auVar25._0_4_ * auVar31._0_4_;
         auVar36._4_4_ = auVar25._4_4_ * auVar31._4_4_;
@@ -12784,18 +12902,18 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclRealParticleHandler,hcl
         auVar28._4_4_ = auVar25._4_4_ * auVar20._4_4_;
         auVar28._8_4_ = auVar25._8_4_ * auVar20._8_4_;
         auVar28._12_4_ = auVar25._12_4_ * auVar20._12_4_;
-        fVar40 = param_1->m_pinchDetectionRadius;
+        fVar40 = pCollidable->m_pinchDetectionRadius;
         auVar20 = vsubps_avx(auVar28,auVar36);
         auVar20 = vshufps_avx(auVar20,auVar20,0xc9);
-        auVar37._0_4_ = auVar20._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar37._4_4_ = auVar20._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar37._8_4_ = auVar20._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar37._12_4_ = auVar20._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar9].m_bool = (byte)~psVar5[uVar9] >> 7;
+        auVar37._0_4_ = auVar20._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar37._4_4_ = auVar20._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar37._8_4_ = auVar20._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar37._12_4_ = auVar20._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar9].m_bool = (byte)~psVar5[uVar9] >> 7;
         if (psVar5[uVar9] < cVar3) {
           local_3a8.m128_i32[3] = auVar23._12_4_;
           psVar5[uVar9] = cVar3;
-          pCVar12 = param_8->m_contactPointsOut + uVar9;
+          pCVar12 = contactHandler->m_contactPointsOut + uVar9;
           auVar23._0_4_ = local_3a8.m128_f32[3] + fVar40;
           auVar23._4_4_ = local_3a8.m128_f32[3] + fVar40;
           auVar23._8_4_ = local_3a8.m128_f32[3] + fVar40;
@@ -12823,7 +12941,7 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclRealParticleHandler,hcl
       local_3c8 = local_3c8 - 1;
     } while (local_3c8 != 0);
     uVar14 = (uint)*(ushort *)(local_398.m128_u64[0] + 8);
-    param_5 = (hclSimClothInstance *)local_388.m128_u64[0];
+    simClothInstance = (hclSimClothInstance *)local_388.m128_u64[0];
   }
   if ((uVar14 & 3) != 0) {
     uVar18 = (ulonglong)((ushort)uVar14 & 3);
@@ -12833,14 +12951,15 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclRealParticleHandler,hcl
       puVar19 = puVar19 + 1;
       local_3a8.m128_f32[1] =
            (float)*(undefined4 *)
-                   (*(longlong *)&param_5->m_simClothData->m_particleDatas + 8 +
+                   (*(longlong *)&simClothInstance->m_simClothData->m_particleDatas + 8 +
                    (ulonglong)uVar13 * 0x10);
       local_3a8.m128_i32[0] = local_3a8.m128_i32[1];
       local_3a8.m128_i32[2] = local_3a8.m128_i32[1];
       local_3a8.m128_i32[3] = local_3a8.m128_i32[1];
       hclConvexPlanesShape::getClosestPoint
                 (this,(hkVector4f *)
-                      ((ulonglong)uVar13 * 0x10 + *(longlong *)&param_5->m_particlePositions),
+                      ((ulonglong)uVar13 * 0x10 +
+                      *(longlong *)&simClothInstance->m_particlePositions),
                  (hkSimdFloat32 *)&local_3a8,uVar13,(hkVector4f *)&local_398,
                  (hkVector4f *)&local_378,(hkSimdFloat32 *)&local_388);
       auVar20 = vsubps_avx((undefined1  [16])local_388,(undefined1  [16])local_3a8);
@@ -12848,12 +12967,13 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclRealParticleHandler,hcl
       if (local_388.m128_f32[0] < fVar40) {
         auVar42._8_8_ = local_398.m128_u64[1];
         auVar42._0_8_ = local_398.m128_u64[0];
-        auVar42 = vsubps_avx(auVar42,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar20 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        uVar13 = uVar13 - param_8->m_minPinchedParticleIndex;
-        psVar5 = param_8->m_contactPinchPriorityInOut;
-        cVar3 = param_1->m_pinchDetectionPriority;
-        phVar6 = param_8->m_contactEnabledInOut;
+        auVar42 = vsubps_avx(auVar42,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        auVar20 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        uVar13 = uVar13 - contactHandler->m_minPinchedParticleIndex;
+        psVar5 = contactHandler->m_contactPinchPriorityInOut;
+        cVar3 = pCollidable->m_pinchDetectionPriority;
+        phVar6 = contactHandler->m_contactEnabledInOut;
         auVar23 = vshufps_avx(auVar20,auVar20,0xc9);
         auVar38._0_4_ = auVar23._0_4_ * auVar42._0_4_;
         auVar38._4_4_ = auVar23._4_4_ * auVar42._4_4_;
@@ -12864,17 +12984,17 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclRealParticleHandler,hcl
         auVar29._4_4_ = auVar23._4_4_ * auVar20._4_4_;
         auVar29._8_4_ = auVar23._8_4_ * auVar20._8_4_;
         auVar29._12_4_ = auVar23._12_4_ * auVar20._12_4_;
-        fVar2 = param_1->m_pinchDetectionRadius;
+        fVar2 = pCollidable->m_pinchDetectionRadius;
         auVar20 = vsubps_avx(auVar29,auVar38);
         auVar20 = vshufps_avx(auVar20,auVar20,0xc9);
-        auVar39._0_4_ = auVar20._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar39._4_4_ = auVar20._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar39._8_4_ = auVar20._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar39._12_4_ = auVar20._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar13].m_bool = (byte)~psVar5[uVar13] >> 7;
+        auVar39._0_4_ = auVar20._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar39._4_4_ = auVar20._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar39._8_4_ = auVar20._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar39._12_4_ = auVar20._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar13].m_bool = (byte)~psVar5[uVar13] >> 7;
         if (psVar5[uVar13] < cVar3) {
           psVar5[uVar13] = cVar3;
-          pCVar12 = param_8->m_contactPointsOut + uVar13;
+          pCVar12 = contactHandler->m_contactPointsOut + uVar13;
           auVar20 = vshufps_avx((undefined1  [16])local_388,(undefined1  [16])local_388,0);
           auVar24._0_4_ = auVar20._0_4_ + fVar2;
           auVar24._4_4_ = auVar20._4_4_ + fVar2;
@@ -12914,9 +13034,10 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclRealParticleHandler,hcl
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclRealParticleHandler,hclRegularContactHandler>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclRealParticleHandler *param_7,hclRegularContactHandler *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclRealParticleHandler *particleTypeHandler,hclRegularContactHandler *contactHandler)
 
 {
   undefined8 *puVar1;
@@ -12924,25 +13045,29 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclRealParticleHandler,hcl
   float fVar3;
   hkVector4f hVar4;
   ushort uVar5;
-  ushort uVar6;
-  ushort uVar7;
-  ushort uVar8;
-  longlong lVar9;
-  undefined1 auVar10 [16];
-  undefined1 auVar11 [16];
-  undefined8 uVar12;
-  undefined8 uVar13;
-  uint uVar14;
-  uint uVar15;
+  ushort particleIndex;
+  ushort particleIndex_00;
+  ushort particleIndex_01;
+  longlong lVar6;
+  undefined1 auVar7 [16];
+  undefined1 auVar8 [16];
+  undefined8 uVar9;
+  undefined8 uVar10;
+  uint uVar11;
+  uint uVar12;
   hclConvexPlanesShape *this;
-  longlong lVar16;
+  longlong lVar13;
+  longlong lVar14;
+  longlong lVar15;
+  ushort *puVar16;
+  __m128 *worldPos;
   longlong lVar17;
   longlong lVar18;
-  ushort *puVar19;
-  __m128 *p_Var20;
-  longlong lVar21;
-  longlong lVar22;
-  ulonglong uVar23;
+  ulonglong uVar19;
+  undefined1 auVar20 [16];
+  undefined1 auVar21 [16];
+  undefined1 auVar22 [16];
+  undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
   undefined1 auVar26 [16];
@@ -12967,19 +13092,15 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclRealParticleHandler,hcl
   undefined1 auVar45 [16];
   undefined1 auVar46 [16];
   undefined1 auVar47 [16];
-  undefined1 auVar48 [16];
-  undefined1 auVar49 [16];
-  undefined1 auVar50 [16];
-  undefined1 auVar51 [16];
-  __m128 _Var52;
+  __m128 _Var48;
   undefined1 in_ZMM6 [64];
-  undefined1 auVar53 [64];
+  undefined1 auVar49 [64];
   undefined1 in_ZMM7 [64];
-  float fVar54;
-  float fVar55;
-  float fVar56;
-  float fVar57;
-  undefined1 auVar58 [64];
+  float fVar50;
+  float fVar51;
+  float fVar52;
+  float fVar53;
+  undefined1 auVar54 [64];
   undefined1 auStackY_448 [32];
   longlong local_3f8;
   ulonglong local_3f0;
@@ -13010,333 +13131,355 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclRealParticleHandler,hcl
   local_58 = in_ZMM7._0_16_;
   local_88 = __security_cookie ^ (ulonglong)auStackY_448;
   this = hclConvexPlanesShape::createTransformedShape
-                   ((hclConvexPlanesShape *)param_1->m_shape,&param_1->m_transform,&local_348);
-  uVar15 = param_2->m_size;
-  lVar18 = *(longlong *)&param_5->m_particlePositions;
-  lVar9 = *(longlong *)&param_5->m_particlePositionsPrevious;
-  puVar19 = param_2->m_data;
-  uVar14 = (int)(uVar15 + ((int)uVar15 >> 0x1f & 3U)) >> 2;
-  fVar54 = param_6;
-  fVar55 = param_6;
-  fVar56 = param_6;
-  if ((short)uVar14 != 0) {
-    local_3f0 = (ulonglong)(uVar14 & 0xffff);
-    auVar58 = ZEXT1264(ZEXT812(0));
+                   ((hclConvexPlanesShape *)pCollidable->m_shape,&pCollidable->m_transform,
+                    &local_348);
+  uVar12 = particles->m_size;
+  lVar15 = *(longlong *)&simClothInstance->m_particlePositions;
+  lVar6 = *(longlong *)&simClothInstance->m_particlePositionsPrevious;
+  puVar16 = particles->m_data;
+  uVar11 = (int)(uVar12 + ((int)uVar12 >> 0x1f & 3U)) >> 2;
+  fVar50 = timestep;
+  fVar51 = timestep;
+  fVar52 = timestep;
+  if ((short)uVar11 != 0) {
+    local_3f0 = (ulonglong)(uVar11 & 0xffff);
+    auVar54 = ZEXT1264(ZEXT812(0));
     local_3f8 = 0;
     do {
-      uVar5 = puVar19[1];
-      uVar6 = puVar19[2];
-      uVar7 = puVar19[3];
+      uVar5 = puVar16[1];
+      particleIndex = puVar16[2];
+      particleIndex_00 = puVar16[3];
                     /* WARNING: Load size is inaccurate */
-      local_398 = *(__m128 *)((__m128 *)(local_3f8 + (longlong)param_3->m_data))->m128_f32;
-      auVar53 = ZEXT1664((undefined1  [16])local_398);
-      uVar8 = *puVar19;
-      lVar17 = (ulonglong)uVar5 * 0x10;
-      lVar16 = (ulonglong)uVar8 * 0x10;
-      puVar19 = puVar19 + 4;
-      lVar22 = (ulonglong)uVar6 * 0x10;
-      lVar21 = (ulonglong)uVar7 * 0x10;
-      local_148.m128_u64[0] = *(ulong64 *)(lVar16 + lVar18);
-      local_148.m128_u64[1] = ((ulong64 *)(lVar16 + lVar18))[1];
-      local_138.m128_u64[0] = *(ulong64 *)(lVar17 + lVar18);
-      local_138.m128_u64[1] = ((ulong64 *)(lVar17 + lVar18))[1];
-      local_128.m128_u64[0] = *(ulong64 *)(lVar22 + lVar18);
-      local_128.m128_u64[1] = ((ulong64 *)(lVar22 + lVar18))[1];
-      local_118.m128_u64[0] = *(ulong64 *)(lVar21 + lVar18);
-      local_118.m128_u64[1] = ((ulong64 *)(lVar21 + lVar18))[1];
+      local_398 = *(__m128 *)((__m128 *)(local_3f8 + (longlong)radii->m_data))->m128_f32;
+      auVar49 = ZEXT1664((undefined1  [16])local_398);
+      particleIndex_01 = *puVar16;
+      lVar14 = (ulonglong)uVar5 * 0x10;
+      lVar13 = (ulonglong)particleIndex_01 * 0x10;
+      puVar16 = puVar16 + 4;
+      lVar18 = (ulonglong)particleIndex * 0x10;
+      lVar17 = (ulonglong)particleIndex_00 * 0x10;
+      local_148.m128_u64[0] = *(ulong64 *)(lVar13 + lVar15);
+      local_148.m128_u64[1] = ((ulong64 *)(lVar13 + lVar15))[1];
+      local_138.m128_u64[0] = *(ulong64 *)(lVar14 + lVar15);
+      local_138.m128_u64[1] = ((ulong64 *)(lVar14 + lVar15))[1];
+      local_128.m128_u64[0] = *(ulong64 *)(lVar18 + lVar15);
+      local_128.m128_u64[1] = ((ulong64 *)(lVar18 + lVar15))[1];
+      local_118.m128_u64[0] = *(ulong64 *)(lVar17 + lVar15);
+      local_118.m128_u64[1] = ((ulong64 *)(lVar17 + lVar15))[1];
       local_3a8.m128_f32 = (float  [4])vshufps_avx(local_398.m128_f32,local_398.m128_f32,0);
       hclConvexPlanesShape::getClosestPoint
-                (this,(hkVector4f *)&local_148,(hkSimdFloat32 *)&local_3a8,uVar8,
+                (this,(hkVector4f *)&local_148,(hkSimdFloat32 *)&local_3a8,particleIndex_01,
                  (hkVector4f *)&local_108,(hkVector4f *)&local_c8,(hkSimdFloat32 *)&local_368);
-      local_3a8 = (__m128)vshufps_avx(auVar53._0_16_,auVar53._0_16_,0x55);
+      local_3a8 = (__m128)vshufps_avx(auVar49._0_16_,auVar49._0_16_,0x55);
       hclConvexPlanesShape::getClosestPoint
                 (this,(hkVector4f *)&local_138,(hkSimdFloat32 *)&local_3a8,uVar5,
                  (hkVector4f *)&local_f8,(hkVector4f *)&local_b8,(hkSimdFloat32 *)&local_358);
-      local_3a8 = (__m128)vshufps_avx(auVar53._0_16_,auVar53._0_16_,0xaa);
+      local_3a8 = (__m128)vshufps_avx(auVar49._0_16_,auVar49._0_16_,0xaa);
       hclConvexPlanesShape::getClosestPoint
-                (this,(hkVector4f *)&local_128,(hkSimdFloat32 *)&local_3a8,uVar6,
+                (this,(hkVector4f *)&local_128,(hkSimdFloat32 *)&local_3a8,particleIndex,
                  (hkVector4f *)&local_e8,(hkVector4f *)&local_a8,(hkSimdFloat32 *)&local_388);
-      local_3a8 = (__m128)vshufps_avx(auVar53._0_16_,auVar53._0_16_,0xff);
+      local_3a8 = (__m128)vshufps_avx(auVar49._0_16_,auVar49._0_16_,0xff);
       hclConvexPlanesShape::getClosestPoint
-                (this,(hkVector4f *)&local_118,(hkSimdFloat32 *)&local_3a8,uVar7,
+                (this,(hkVector4f *)&local_118,(hkSimdFloat32 *)&local_3a8,particleIndex_00,
                  (hkVector4f *)&local_d8,(hkVector4f *)&local_98,(hkSimdFloat32 *)&local_378);
-      auVar10 = vunpcklps_avx((undefined1  [16])local_388,(undefined1  [16])local_378);
-      auVar11 = vunpcklps_avx((undefined1  [16])local_368,(undefined1  [16])local_358);
-      auVar10 = vmovlhps_avx(auVar11,auVar10);
-      auVar10 = vsubps_avx(auVar10,auVar53._0_16_);
-      auVar10 = vcmpps_avx(auVar10,auVar58._0_16_,1);
-      puVar1 = (undefined8 *)(local_3f8 + (longlong)param_4->m_data);
-      uVar12 = *puVar1;
-      uVar13 = puVar1[1];
-      uVar15 = vmovmskps_avx(auVar10);
-      if ((uVar15 & 1) != 0) {
-        auVar24._4_4_ = local_398.m128_i32[0];
-        auVar24._0_4_ = local_398._0_4_;
-        auVar24._8_4_ = local_398.m128_i32[0];
-        auVar24._12_4_ = local_398.m128_i32[0];
-        auVar10 = *(undefined1 (*) [16])(lVar16 + lVar18);
-        auVar11 = *(undefined1 (*) [16])(lVar16 + lVar9);
-        auVar39 = vsubps_avx(auVar10,(undefined1  [16])local_108);
-        auVar39 = vdpps_avx(auVar39,(undefined1  [16])local_c8,0x7f);
-        auVar24 = vsubps_avx(auVar24,auVar39);
-        auVar39 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        auVar50._0_4_ = auVar24._0_4_ * local_c8.m128_f32[0] + auVar10._0_4_;
-        auVar50._4_4_ = auVar24._4_4_ * local_c8.m128_f32[1] + auVar10._4_4_;
-        auVar50._8_4_ = auVar24._8_4_ * local_c8.m128_f32[2] + auVar10._8_4_;
-        auVar50._12_4_ = auVar24._12_4_ * local_c8.m128_f32[3] + auVar10._12_4_;
-        auVar24 = vsubps_avx((undefined1  [16])local_108,
-                             (undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar10 = vshufps_avx(auVar39,auVar39,0xc9);
-        auVar38._0_4_ = auVar10._0_4_ * auVar24._0_4_;
-        auVar38._4_4_ = auVar10._4_4_ * auVar24._4_4_;
-        auVar38._8_4_ = auVar10._8_4_ * auVar24._8_4_;
-        auVar38._12_4_ = auVar10._12_4_ * auVar24._12_4_;
-        auVar10 = vshufps_avx(auVar24,auVar24,0xc9);
-        auVar33._0_4_ = auVar10._0_4_ * auVar39._0_4_;
-        auVar33._4_4_ = auVar10._4_4_ * auVar39._4_4_;
-        auVar33._8_4_ = auVar10._8_4_ * auVar39._8_4_;
-        auVar33._12_4_ = auVar10._12_4_ * auVar39._12_4_;
-        auVar10 = vsubps_avx(auVar33,auVar38);
-        auVar10 = vshufps_avx(auVar10,auVar10,0xc9);
-        auVar39._0_4_ = (auVar10._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar39._4_4_ = (auVar10._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * fVar54;
-        auVar39._8_4_ = (auVar10._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * fVar55;
-        auVar39._12_4_ = (auVar10._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * fVar56;
-        auVar10 = vsubps_avx(auVar50,auVar11);
-        auVar39 = vsubps_avx(auVar10,auVar39);
-        local_3a8.m128_i32[0] = (int)uVar12;
-        auVar10 = vdpps_avx(auVar39,(undefined1  [16])local_c8,0x7f);
-        auVar25._0_4_ = auVar10._0_4_ * local_c8.m128_f32[0];
-        auVar25._4_4_ = auVar10._4_4_ * local_c8.m128_f32[1];
-        auVar25._8_4_ = auVar10._8_4_ * local_c8.m128_f32[2];
-        auVar25._12_4_ = auVar10._12_4_ * local_c8.m128_f32[3];
-        *(undefined1 (*) [16])(lVar16 + lVar18) = auVar50;
-        auVar10 = vsubps_avx(auVar39,auVar25);
-        pfVar2 = (float *)(lVar16 + lVar9);
-        *pfVar2 = auVar10._0_4_ * local_3a8.m128_f32[0] + auVar11._0_4_;
-        pfVar2[1] = auVar10._4_4_ * local_3a8.m128_f32[0] + auVar11._4_4_;
-        pfVar2[2] = auVar10._8_4_ * local_3a8.m128_f32[0] + auVar11._8_4_;
-        pfVar2[3] = auVar10._12_4_ * local_3a8.m128_f32[0] + auVar11._12_4_;
+      auVar7 = vunpcklps_avx((undefined1  [16])local_388,(undefined1  [16])local_378);
+      auVar8 = vunpcklps_avx((undefined1  [16])local_368,(undefined1  [16])local_358);
+      auVar7 = vmovlhps_avx(auVar8,auVar7);
+      auVar7 = vsubps_avx(auVar7,auVar49._0_16_);
+      auVar7 = vcmpps_avx(auVar7,auVar54._0_16_,1);
+      puVar1 = (undefined8 *)(local_3f8 + (longlong)frictions->m_data);
+      uVar9 = *puVar1;
+      uVar10 = puVar1[1];
+      uVar12 = vmovmskps_avx(auVar7);
+      if ((uVar12 & 1) != 0) {
+        auVar20._4_4_ = local_398.m128_i32[0];
+        auVar20._0_4_ = local_398._0_4_;
+        auVar20._8_4_ = local_398.m128_i32[0];
+        auVar20._12_4_ = local_398.m128_i32[0];
+        auVar7 = *(undefined1 (*) [16])(lVar13 + lVar15);
+        auVar8 = *(undefined1 (*) [16])(lVar13 + lVar6);
+        auVar35 = vsubps_avx(auVar7,(undefined1  [16])local_108);
+        auVar35 = vdpps_avx(auVar35,(undefined1  [16])local_c8,0x7f);
+        auVar20 = vsubps_avx(auVar20,auVar35);
+        auVar35 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        auVar46._0_4_ = auVar20._0_4_ * local_c8.m128_f32[0] + auVar7._0_4_;
+        auVar46._4_4_ = auVar20._4_4_ * local_c8.m128_f32[1] + auVar7._4_4_;
+        auVar46._8_4_ = auVar20._8_4_ * local_c8.m128_f32[2] + auVar7._8_4_;
+        auVar46._12_4_ = auVar20._12_4_ * local_c8.m128_f32[3] + auVar7._12_4_;
+        auVar20 = vsubps_avx((undefined1  [16])local_108,
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        auVar7 = vshufps_avx(auVar35,auVar35,0xc9);
+        auVar34._0_4_ = auVar7._0_4_ * auVar20._0_4_;
+        auVar34._4_4_ = auVar7._4_4_ * auVar20._4_4_;
+        auVar34._8_4_ = auVar7._8_4_ * auVar20._8_4_;
+        auVar34._12_4_ = auVar7._12_4_ * auVar20._12_4_;
+        auVar7 = vshufps_avx(auVar20,auVar20,0xc9);
+        auVar29._0_4_ = auVar7._0_4_ * auVar35._0_4_;
+        auVar29._4_4_ = auVar7._4_4_ * auVar35._4_4_;
+        auVar29._8_4_ = auVar7._8_4_ * auVar35._8_4_;
+        auVar29._12_4_ = auVar7._12_4_ * auVar35._12_4_;
+        auVar7 = vsubps_avx(auVar29,auVar34);
+        auVar7 = vshufps_avx(auVar7,auVar7,0xc9);
+        auVar35._0_4_ =
+             (auVar7._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar35._4_4_ = (auVar7._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * fVar50
+        ;
+        auVar35._8_4_ = (auVar7._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * fVar51
+        ;
+        auVar35._12_4_ =
+             (auVar7._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * fVar52;
+        auVar7 = vsubps_avx(auVar46,auVar8);
+        auVar35 = vsubps_avx(auVar7,auVar35);
+        local_3a8.m128_i32[0] = (int)uVar9;
+        auVar7 = vdpps_avx(auVar35,(undefined1  [16])local_c8,0x7f);
+        auVar21._0_4_ = auVar7._0_4_ * local_c8.m128_f32[0];
+        auVar21._4_4_ = auVar7._4_4_ * local_c8.m128_f32[1];
+        auVar21._8_4_ = auVar7._8_4_ * local_c8.m128_f32[2];
+        auVar21._12_4_ = auVar7._12_4_ * local_c8.m128_f32[3];
+        *(undefined1 (*) [16])(lVar13 + lVar15) = auVar46;
+        auVar7 = vsubps_avx(auVar35,auVar21);
+        pfVar2 = (float *)(lVar13 + lVar6);
+        *pfVar2 = auVar7._0_4_ * local_3a8.m128_f32[0] + auVar8._0_4_;
+        pfVar2[1] = auVar7._4_4_ * local_3a8.m128_f32[0] + auVar8._4_4_;
+        pfVar2[2] = auVar7._8_4_ * local_3a8.m128_f32[0] + auVar8._8_4_;
+        pfVar2[3] = auVar7._12_4_ * local_3a8.m128_f32[0] + auVar8._12_4_;
       }
-      if ((uVar15 & 2) != 0) {
-        auVar26._4_4_ = local_398.m128_i32[1];
-        auVar26._0_4_ = local_398._4_4_;
-        auVar26._8_4_ = local_398.m128_i32[1];
-        auVar26._12_4_ = local_398.m128_i32[1];
-        auVar10 = *(undefined1 (*) [16])(lVar17 + lVar18);
-        auVar11 = *(undefined1 (*) [16])(lVar17 + lVar9);
-        auVar39 = vsubps_avx(auVar10,(undefined1  [16])local_f8);
-        auVar39 = vdpps_avx(auVar39,(undefined1  [16])local_b8,0x7f);
-        auVar24 = vsubps_avx(auVar26,auVar39);
-        auVar39 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        auVar51._0_4_ = auVar24._0_4_ * local_b8.m128_f32[0] + auVar10._0_4_;
-        auVar51._4_4_ = auVar24._4_4_ * local_b8.m128_f32[1] + auVar10._4_4_;
-        auVar51._8_4_ = auVar24._8_4_ * local_b8.m128_f32[2] + auVar10._8_4_;
-        auVar51._12_4_ = auVar24._12_4_ * local_b8.m128_f32[3] + auVar10._12_4_;
-        auVar24 = vsubps_avx((undefined1  [16])local_f8,
-                             (undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar10 = vshufps_avx(auVar39,auVar39,0xc9);
-        auVar40._0_4_ = auVar10._0_4_ * auVar24._0_4_;
-        auVar40._4_4_ = auVar10._4_4_ * auVar24._4_4_;
-        auVar40._8_4_ = auVar10._8_4_ * auVar24._8_4_;
-        auVar40._12_4_ = auVar10._12_4_ * auVar24._12_4_;
-        auVar10 = vshufps_avx(auVar24,auVar24,0xc9);
-        auVar34._0_4_ = auVar10._0_4_ * auVar39._0_4_;
-        auVar34._4_4_ = auVar10._4_4_ * auVar39._4_4_;
-        auVar34._8_4_ = auVar10._8_4_ * auVar39._8_4_;
-        auVar34._12_4_ = auVar10._12_4_ * auVar39._12_4_;
-        auVar10 = vsubps_avx(auVar34,auVar40);
-        auVar10 = vshufps_avx(auVar10,auVar10,0xc9);
-        auVar41._0_4_ = (auVar10._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar41._4_4_ = (auVar10._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * fVar54;
-        auVar41._8_4_ = (auVar10._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * fVar55;
-        auVar41._12_4_ = (auVar10._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * fVar56;
-        auVar10 = vsubps_avx(auVar51,auVar11);
-        auVar39 = vsubps_avx(auVar10,auVar41);
-        local_3a8.m128_i32[1] = (int)((ulonglong)uVar12 >> 0x20);
-        auVar10 = vdpps_avx(auVar39,(undefined1  [16])local_b8,0x7f);
-        auVar27._0_4_ = auVar10._0_4_ * local_b8.m128_f32[0];
-        auVar27._4_4_ = auVar10._4_4_ * local_b8.m128_f32[1];
-        auVar27._8_4_ = auVar10._8_4_ * local_b8.m128_f32[2];
-        auVar27._12_4_ = auVar10._12_4_ * local_b8.m128_f32[3];
-        auVar10 = vsubps_avx(auVar39,auVar27);
-        *(undefined1 (*) [16])(lVar17 + lVar18) = auVar51;
-        pfVar2 = (float *)(lVar17 + lVar9);
-        *pfVar2 = auVar10._0_4_ * local_3a8.m128_f32[1] + auVar11._0_4_;
-        pfVar2[1] = auVar10._4_4_ * local_3a8.m128_f32[1] + auVar11._4_4_;
-        pfVar2[2] = auVar10._8_4_ * local_3a8.m128_f32[1] + auVar11._8_4_;
-        pfVar2[3] = auVar10._12_4_ * local_3a8.m128_f32[1] + auVar11._12_4_;
+      if ((uVar12 & 2) != 0) {
+        auVar22._4_4_ = local_398.m128_i32[1];
+        auVar22._0_4_ = local_398._4_4_;
+        auVar22._8_4_ = local_398.m128_i32[1];
+        auVar22._12_4_ = local_398.m128_i32[1];
+        auVar7 = *(undefined1 (*) [16])(lVar14 + lVar15);
+        auVar8 = *(undefined1 (*) [16])(lVar14 + lVar6);
+        auVar35 = vsubps_avx(auVar7,(undefined1  [16])local_f8);
+        auVar35 = vdpps_avx(auVar35,(undefined1  [16])local_b8,0x7f);
+        auVar20 = vsubps_avx(auVar22,auVar35);
+        auVar35 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        auVar47._0_4_ = auVar20._0_4_ * local_b8.m128_f32[0] + auVar7._0_4_;
+        auVar47._4_4_ = auVar20._4_4_ * local_b8.m128_f32[1] + auVar7._4_4_;
+        auVar47._8_4_ = auVar20._8_4_ * local_b8.m128_f32[2] + auVar7._8_4_;
+        auVar47._12_4_ = auVar20._12_4_ * local_b8.m128_f32[3] + auVar7._12_4_;
+        auVar20 = vsubps_avx((undefined1  [16])local_f8,
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        auVar7 = vshufps_avx(auVar35,auVar35,0xc9);
+        auVar36._0_4_ = auVar7._0_4_ * auVar20._0_4_;
+        auVar36._4_4_ = auVar7._4_4_ * auVar20._4_4_;
+        auVar36._8_4_ = auVar7._8_4_ * auVar20._8_4_;
+        auVar36._12_4_ = auVar7._12_4_ * auVar20._12_4_;
+        auVar7 = vshufps_avx(auVar20,auVar20,0xc9);
+        auVar30._0_4_ = auVar7._0_4_ * auVar35._0_4_;
+        auVar30._4_4_ = auVar7._4_4_ * auVar35._4_4_;
+        auVar30._8_4_ = auVar7._8_4_ * auVar35._8_4_;
+        auVar30._12_4_ = auVar7._12_4_ * auVar35._12_4_;
+        auVar7 = vsubps_avx(auVar30,auVar36);
+        auVar7 = vshufps_avx(auVar7,auVar7,0xc9);
+        auVar37._0_4_ =
+             (auVar7._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar37._4_4_ = (auVar7._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * fVar50
+        ;
+        auVar37._8_4_ = (auVar7._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * fVar51
+        ;
+        auVar37._12_4_ =
+             (auVar7._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * fVar52;
+        auVar7 = vsubps_avx(auVar47,auVar8);
+        auVar35 = vsubps_avx(auVar7,auVar37);
+        local_3a8.m128_i32[1] = (int)((ulonglong)uVar9 >> 0x20);
+        auVar7 = vdpps_avx(auVar35,(undefined1  [16])local_b8,0x7f);
+        auVar23._0_4_ = auVar7._0_4_ * local_b8.m128_f32[0];
+        auVar23._4_4_ = auVar7._4_4_ * local_b8.m128_f32[1];
+        auVar23._8_4_ = auVar7._8_4_ * local_b8.m128_f32[2];
+        auVar23._12_4_ = auVar7._12_4_ * local_b8.m128_f32[3];
+        auVar7 = vsubps_avx(auVar35,auVar23);
+        *(undefined1 (*) [16])(lVar14 + lVar15) = auVar47;
+        pfVar2 = (float *)(lVar14 + lVar6);
+        *pfVar2 = auVar7._0_4_ * local_3a8.m128_f32[1] + auVar8._0_4_;
+        pfVar2[1] = auVar7._4_4_ * local_3a8.m128_f32[1] + auVar8._4_4_;
+        pfVar2[2] = auVar7._8_4_ * local_3a8.m128_f32[1] + auVar8._8_4_;
+        pfVar2[3] = auVar7._12_4_ * local_3a8.m128_f32[1] + auVar8._12_4_;
       }
-      if ((uVar15 & 4) != 0) {
-        auVar28._4_4_ = local_398.m128_i32[2];
-        auVar28._0_4_ = local_398._8_4_;
-        auVar28._8_4_ = local_398.m128_i32[2];
-        auVar28._12_4_ = local_398.m128_i32[2];
-        auVar10 = *(undefined1 (*) [16])(lVar22 + lVar18);
-        auVar11 = *(undefined1 (*) [16])(lVar22 + lVar9);
-        auVar39 = vsubps_avx(auVar10,(undefined1  [16])local_e8);
-        auVar39 = vdpps_avx(auVar39,(undefined1  [16])local_a8,0x7f);
-        auVar39 = vsubps_avx(auVar28,auVar39);
-        auVar24 = vsubps_avx((undefined1  [16])local_e8,
-                             (undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar48._0_4_ = auVar39._0_4_ * local_a8.m128_f32[0] + auVar10._0_4_;
-        auVar48._4_4_ = auVar39._4_4_ * local_a8.m128_f32[1] + auVar10._4_4_;
-        auVar48._8_4_ = auVar39._8_4_ * local_a8.m128_f32[2] + auVar10._8_4_;
-        auVar48._12_4_ = auVar39._12_4_ * local_a8.m128_f32[3] + auVar10._12_4_;
-        auVar10 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        auVar39 = vshufps_avx(auVar24,auVar24,0xc9);
-        auVar42._0_4_ = auVar39._0_4_ * auVar10._0_4_;
-        auVar42._4_4_ = auVar39._4_4_ * auVar10._4_4_;
-        auVar42._8_4_ = auVar39._8_4_ * auVar10._8_4_;
-        auVar42._12_4_ = auVar39._12_4_ * auVar10._12_4_;
-        auVar10 = vshufps_avx(auVar10,auVar10,0xc9);
-        auVar35._0_4_ = auVar10._0_4_ * auVar24._0_4_;
-        auVar35._4_4_ = auVar10._4_4_ * auVar24._4_4_;
-        auVar35._8_4_ = auVar10._8_4_ * auVar24._8_4_;
-        auVar35._12_4_ = auVar10._12_4_ * auVar24._12_4_;
-        auVar10 = vsubps_avx(auVar42,auVar35);
-        auVar10 = vshufps_avx(auVar10,auVar10,0xc9);
-        auVar43._0_4_ = (auVar10._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar43._4_4_ = (auVar10._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * fVar54;
-        auVar43._8_4_ = (auVar10._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * fVar55;
-        auVar43._12_4_ = (auVar10._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * fVar56;
-        auVar10 = vsubps_avx(auVar48,auVar11);
-        auVar39 = vsubps_avx(auVar10,auVar43);
-        local_3a8.m128_i32[2] = (int)uVar13;
-        auVar10 = vdpps_avx(auVar39,(undefined1  [16])local_a8,0x7f);
-        auVar29._0_4_ = auVar10._0_4_ * local_a8.m128_f32[0];
-        auVar29._4_4_ = auVar10._4_4_ * local_a8.m128_f32[1];
-        auVar29._8_4_ = auVar10._8_4_ * local_a8.m128_f32[2];
-        auVar29._12_4_ = auVar10._12_4_ * local_a8.m128_f32[3];
-        auVar10 = vsubps_avx(auVar39,auVar29);
-        *(undefined1 (*) [16])(lVar22 + lVar18) = auVar48;
-        pfVar2 = (float *)(lVar22 + lVar9);
-        *pfVar2 = auVar10._0_4_ * local_3a8.m128_f32[2] + auVar11._0_4_;
-        pfVar2[1] = auVar10._4_4_ * local_3a8.m128_f32[2] + auVar11._4_4_;
-        pfVar2[2] = auVar10._8_4_ * local_3a8.m128_f32[2] + auVar11._8_4_;
-        pfVar2[3] = auVar10._12_4_ * local_3a8.m128_f32[2] + auVar11._12_4_;
+      if ((uVar12 & 4) != 0) {
+        auVar24._4_4_ = local_398.m128_i32[2];
+        auVar24._0_4_ = local_398._8_4_;
+        auVar24._8_4_ = local_398.m128_i32[2];
+        auVar24._12_4_ = local_398.m128_i32[2];
+        auVar7 = *(undefined1 (*) [16])(lVar18 + lVar15);
+        auVar8 = *(undefined1 (*) [16])(lVar18 + lVar6);
+        auVar35 = vsubps_avx(auVar7,(undefined1  [16])local_e8);
+        auVar35 = vdpps_avx(auVar35,(undefined1  [16])local_a8,0x7f);
+        auVar35 = vsubps_avx(auVar24,auVar35);
+        auVar20 = vsubps_avx((undefined1  [16])local_e8,
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        auVar44._0_4_ = auVar35._0_4_ * local_a8.m128_f32[0] + auVar7._0_4_;
+        auVar44._4_4_ = auVar35._4_4_ * local_a8.m128_f32[1] + auVar7._4_4_;
+        auVar44._8_4_ = auVar35._8_4_ * local_a8.m128_f32[2] + auVar7._8_4_;
+        auVar44._12_4_ = auVar35._12_4_ * local_a8.m128_f32[3] + auVar7._12_4_;
+        auVar7 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        auVar35 = vshufps_avx(auVar20,auVar20,0xc9);
+        auVar38._0_4_ = auVar35._0_4_ * auVar7._0_4_;
+        auVar38._4_4_ = auVar35._4_4_ * auVar7._4_4_;
+        auVar38._8_4_ = auVar35._8_4_ * auVar7._8_4_;
+        auVar38._12_4_ = auVar35._12_4_ * auVar7._12_4_;
+        auVar7 = vshufps_avx(auVar7,auVar7,0xc9);
+        auVar31._0_4_ = auVar7._0_4_ * auVar20._0_4_;
+        auVar31._4_4_ = auVar7._4_4_ * auVar20._4_4_;
+        auVar31._8_4_ = auVar7._8_4_ * auVar20._8_4_;
+        auVar31._12_4_ = auVar7._12_4_ * auVar20._12_4_;
+        auVar7 = vsubps_avx(auVar38,auVar31);
+        auVar7 = vshufps_avx(auVar7,auVar7,0xc9);
+        auVar39._0_4_ =
+             (auVar7._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar39._4_4_ = (auVar7._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * fVar50
+        ;
+        auVar39._8_4_ = (auVar7._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * fVar51
+        ;
+        auVar39._12_4_ =
+             (auVar7._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * fVar52;
+        auVar7 = vsubps_avx(auVar44,auVar8);
+        auVar35 = vsubps_avx(auVar7,auVar39);
+        local_3a8.m128_i32[2] = (int)uVar10;
+        auVar7 = vdpps_avx(auVar35,(undefined1  [16])local_a8,0x7f);
+        auVar25._0_4_ = auVar7._0_4_ * local_a8.m128_f32[0];
+        auVar25._4_4_ = auVar7._4_4_ * local_a8.m128_f32[1];
+        auVar25._8_4_ = auVar7._8_4_ * local_a8.m128_f32[2];
+        auVar25._12_4_ = auVar7._12_4_ * local_a8.m128_f32[3];
+        auVar7 = vsubps_avx(auVar35,auVar25);
+        *(undefined1 (*) [16])(lVar18 + lVar15) = auVar44;
+        pfVar2 = (float *)(lVar18 + lVar6);
+        *pfVar2 = auVar7._0_4_ * local_3a8.m128_f32[2] + auVar8._0_4_;
+        pfVar2[1] = auVar7._4_4_ * local_3a8.m128_f32[2] + auVar8._4_4_;
+        pfVar2[2] = auVar7._8_4_ * local_3a8.m128_f32[2] + auVar8._8_4_;
+        pfVar2[3] = auVar7._12_4_ * local_3a8.m128_f32[2] + auVar8._12_4_;
       }
-      if ((uVar15 & 8) != 0) {
-        auVar30._4_4_ = local_398.m128_i32[3];
-        auVar30._0_4_ = local_398._12_4_;
-        auVar30._8_4_ = local_398.m128_i32[3];
-        auVar30._12_4_ = local_398.m128_i32[3];
-        auVar10 = *(undefined1 (*) [16])(lVar21 + lVar18);
-        auVar11 = *(undefined1 (*) [16])(lVar21 + lVar9);
-        auVar39 = vsubps_avx(auVar10,(undefined1  [16])local_d8);
-        auVar39 = vdpps_avx(auVar39,(undefined1  [16])local_98,0x7f);
-        auVar24 = vsubps_avx(auVar30,auVar39);
-        auVar39 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        auVar49._0_4_ = auVar24._0_4_ * local_98.m128_f32[0] + auVar10._0_4_;
-        auVar49._4_4_ = auVar24._4_4_ * local_98.m128_f32[1] + auVar10._4_4_;
-        auVar49._8_4_ = auVar24._8_4_ * local_98.m128_f32[2] + auVar10._8_4_;
-        auVar49._12_4_ = auVar24._12_4_ * local_98.m128_f32[3] + auVar10._12_4_;
-        auVar24 = vsubps_avx((undefined1  [16])local_d8,
-                             (undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar10 = vshufps_avx(auVar39,auVar39,0xc9);
-        auVar44._0_4_ = auVar10._0_4_ * auVar24._0_4_;
-        auVar44._4_4_ = auVar10._4_4_ * auVar24._4_4_;
-        auVar44._8_4_ = auVar10._8_4_ * auVar24._8_4_;
-        auVar44._12_4_ = auVar10._12_4_ * auVar24._12_4_;
-        auVar10 = vshufps_avx(auVar24,auVar24,0xc9);
-        auVar36._0_4_ = auVar10._0_4_ * auVar39._0_4_;
-        auVar36._4_4_ = auVar10._4_4_ * auVar39._4_4_;
-        auVar36._8_4_ = auVar10._8_4_ * auVar39._8_4_;
-        auVar36._12_4_ = auVar10._12_4_ * auVar39._12_4_;
-        auVar10 = vsubps_avx(auVar36,auVar44);
-        auVar10 = vshufps_avx(auVar10,auVar10,0xc9);
-        auVar45._0_4_ = (auVar10._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar45._4_4_ = (auVar10._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * fVar54;
-        auVar45._8_4_ = (auVar10._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * fVar55;
-        auVar45._12_4_ = (auVar10._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * fVar56;
-        auVar10 = vsubps_avx(auVar49,auVar11);
-        auVar39 = vsubps_avx(auVar10,auVar45);
-        local_3a8.m128_i32[3] = (int)((ulonglong)uVar13 >> 0x20);
-        auVar10 = vdpps_avx(auVar39,(undefined1  [16])local_98,0x7f);
-        auVar31._0_4_ = auVar10._0_4_ * local_98.m128_f32[0];
-        auVar31._4_4_ = auVar10._4_4_ * local_98.m128_f32[1];
-        auVar31._8_4_ = auVar10._8_4_ * local_98.m128_f32[2];
-        auVar31._12_4_ = auVar10._12_4_ * local_98.m128_f32[3];
-        auVar10 = vsubps_avx(auVar39,auVar31);
-        *(undefined1 (*) [16])(lVar21 + lVar18) = auVar49;
-        pfVar2 = (float *)(lVar21 + lVar9);
-        *pfVar2 = auVar10._0_4_ * local_3a8.m128_f32[3] + auVar11._0_4_;
-        pfVar2[1] = auVar10._4_4_ * local_3a8.m128_f32[3] + auVar11._4_4_;
-        pfVar2[2] = auVar10._8_4_ * local_3a8.m128_f32[3] + auVar11._8_4_;
-        pfVar2[3] = auVar10._12_4_ * local_3a8.m128_f32[3] + auVar11._12_4_;
+      if ((uVar12 & 8) != 0) {
+        auVar26._4_4_ = local_398.m128_i32[3];
+        auVar26._0_4_ = local_398._12_4_;
+        auVar26._8_4_ = local_398.m128_i32[3];
+        auVar26._12_4_ = local_398.m128_i32[3];
+        auVar7 = *(undefined1 (*) [16])(lVar17 + lVar15);
+        auVar8 = *(undefined1 (*) [16])(lVar17 + lVar6);
+        auVar35 = vsubps_avx(auVar7,(undefined1  [16])local_d8);
+        auVar35 = vdpps_avx(auVar35,(undefined1  [16])local_98,0x7f);
+        auVar20 = vsubps_avx(auVar26,auVar35);
+        auVar35 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        auVar45._0_4_ = auVar20._0_4_ * local_98.m128_f32[0] + auVar7._0_4_;
+        auVar45._4_4_ = auVar20._4_4_ * local_98.m128_f32[1] + auVar7._4_4_;
+        auVar45._8_4_ = auVar20._8_4_ * local_98.m128_f32[2] + auVar7._8_4_;
+        auVar45._12_4_ = auVar20._12_4_ * local_98.m128_f32[3] + auVar7._12_4_;
+        auVar20 = vsubps_avx((undefined1  [16])local_d8,
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        auVar7 = vshufps_avx(auVar35,auVar35,0xc9);
+        auVar40._0_4_ = auVar7._0_4_ * auVar20._0_4_;
+        auVar40._4_4_ = auVar7._4_4_ * auVar20._4_4_;
+        auVar40._8_4_ = auVar7._8_4_ * auVar20._8_4_;
+        auVar40._12_4_ = auVar7._12_4_ * auVar20._12_4_;
+        auVar7 = vshufps_avx(auVar20,auVar20,0xc9);
+        auVar32._0_4_ = auVar7._0_4_ * auVar35._0_4_;
+        auVar32._4_4_ = auVar7._4_4_ * auVar35._4_4_;
+        auVar32._8_4_ = auVar7._8_4_ * auVar35._8_4_;
+        auVar32._12_4_ = auVar7._12_4_ * auVar35._12_4_;
+        auVar7 = vsubps_avx(auVar32,auVar40);
+        auVar7 = vshufps_avx(auVar7,auVar7,0xc9);
+        auVar41._0_4_ =
+             (auVar7._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar41._4_4_ = (auVar7._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * fVar50
+        ;
+        auVar41._8_4_ = (auVar7._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * fVar51
+        ;
+        auVar41._12_4_ =
+             (auVar7._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * fVar52;
+        auVar7 = vsubps_avx(auVar45,auVar8);
+        auVar35 = vsubps_avx(auVar7,auVar41);
+        local_3a8.m128_i32[3] = (int)((ulonglong)uVar10 >> 0x20);
+        auVar7 = vdpps_avx(auVar35,(undefined1  [16])local_98,0x7f);
+        auVar27._0_4_ = auVar7._0_4_ * local_98.m128_f32[0];
+        auVar27._4_4_ = auVar7._4_4_ * local_98.m128_f32[1];
+        auVar27._8_4_ = auVar7._8_4_ * local_98.m128_f32[2];
+        auVar27._12_4_ = auVar7._12_4_ * local_98.m128_f32[3];
+        auVar7 = vsubps_avx(auVar35,auVar27);
+        *(undefined1 (*) [16])(lVar17 + lVar15) = auVar45;
+        pfVar2 = (float *)(lVar17 + lVar6);
+        *pfVar2 = auVar7._0_4_ * local_3a8.m128_f32[3] + auVar8._0_4_;
+        pfVar2[1] = auVar7._4_4_ * local_3a8.m128_f32[3] + auVar8._4_4_;
+        pfVar2[2] = auVar7._8_4_ * local_3a8.m128_f32[3] + auVar8._8_4_;
+        pfVar2[3] = auVar7._12_4_ * local_3a8.m128_f32[3] + auVar8._12_4_;
       }
       local_3f8 = local_3f8 + 0x10;
       local_3f0 = local_3f0 - 1;
     } while (local_3f0 != 0);
-    uVar15 = (uint)(ushort)param_2->m_size;
+    uVar12 = (uint)(ushort)particles->m_size;
   }
-  if ((uVar15 & 3) != 0) {
-    uVar23 = (ulonglong)((ushort)uVar15 & 3);
-    fVar57 = 0.0;
+  if ((uVar12 & 3) != 0) {
+    uVar19 = (ulonglong)((ushort)uVar12 & 3);
+    fVar53 = 0.0;
     do {
-      uVar5 = *puVar19;
-      puVar19 = puVar19 + 1;
-      lVar18 = (ulonglong)uVar5 * 0x10;
-      p_Var20 = (__m128 *)(*(longlong *)&param_5->m_particlePositions + lVar18);
+      uVar5 = *puVar16;
+      puVar16 = puVar16 + 1;
+      lVar15 = (ulonglong)uVar5 * 0x10;
+      worldPos = (__m128 *)(*(longlong *)&simClothInstance->m_particlePositions + lVar15);
       local_3a8.m128_f32[1] =
            (float)*(undefined4 *)
-                   (*(longlong *)&param_5->m_simClothData->m_particleDatas + 8 + lVar18);
+                   (*(longlong *)&simClothInstance->m_simClothData->m_particleDatas + 8 + lVar15);
       local_3a8.m128_i32[0] = local_3a8.m128_i32[1];
       local_3a8.m128_i32[2] = local_3a8.m128_i32[1];
       local_3a8.m128_i32[3] = local_3a8.m128_i32[1];
       hclConvexPlanesShape::getClosestPoint
-                (this,(hkVector4f *)p_Var20,(hkSimdFloat32 *)&local_3a8,uVar5,
+                (this,(hkVector4f *)worldPos,(hkSimdFloat32 *)&local_3a8,uVar5,
                  (hkVector4f *)&local_378,(hkVector4f *)&local_388,(hkSimdFloat32 *)&local_398);
       local_398.m128_f32 = (float  [4])vsubps_avx(local_398.m128_f32,local_3a8.m128_f32);
-      if (local_398.m128_f32[0] < fVar57) {
+      if (local_398.m128_f32[0] < fVar53) {
                     /* WARNING: Load size is inaccurate */
-        hVar4.m_quad = *(__m128 *)p_Var20->m128_f32;
-        lVar9 = *(longlong *)&param_5->m_particlePositionsPrevious;
-        auVar10 = vsubps_avx((undefined1  [16])hVar4.m_quad,(undefined1  [16])local_378);
-        auVar11 = vdpps_avx(auVar10,(undefined1  [16])local_388,0x7f);
-        auVar10 = *(undefined1 (*) [16])(lVar18 + lVar9);
-        auVar39 = vsubps_avx((undefined1  [16])local_3a8,auVar11);
-        auVar11 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        _Var52._0_4_ = auVar39._0_4_ * local_388.m128_f32[0] + hVar4.m_quad._0_4_;
-        _Var52._4_4_ = auVar39._4_4_ * local_388.m128_f32[1] + hVar4.m_quad._4_4_;
-        _Var52._8_4_ = auVar39._8_4_ * local_388.m128_f32[2] + hVar4.m_quad._8_4_;
-        _Var52._12_4_ = auVar39._12_4_ * local_388.m128_f32[3] + hVar4.m_quad._12_4_;
-        auVar24 = vsubps_avx((undefined1  [16])local_378,
-                             (undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar39 = vshufps_avx(auVar24,auVar24,0xc9);
-        auVar46._0_4_ = auVar39._0_4_ * auVar11._0_4_;
-        auVar46._4_4_ = auVar39._4_4_ * auVar11._4_4_;
-        auVar46._8_4_ = auVar39._8_4_ * auVar11._8_4_;
-        auVar46._12_4_ = auVar39._12_4_ * auVar11._12_4_;
-        auVar11 = vshufps_avx(auVar11,auVar11,0xc9);
-        auVar37._0_4_ = auVar11._0_4_ * auVar24._0_4_;
-        auVar37._4_4_ = auVar11._4_4_ * auVar24._4_4_;
-        auVar37._8_4_ = auVar11._8_4_ * auVar24._8_4_;
-        auVar37._12_4_ = auVar11._12_4_ * auVar24._12_4_;
-        auVar11 = vsubps_avx(auVar46,auVar37);
-        auVar11 = vshufps_avx(auVar11,auVar11,0xc9);
-        auVar47._0_4_ = (auVar11._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar47._4_4_ = (auVar11._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * fVar54;
-        auVar47._8_4_ = (auVar11._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * fVar55;
-        auVar47._12_4_ = (auVar11._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * fVar56;
-        auVar11 = vsubps_avx((undefined1  [16])_Var52,auVar10);
-        auVar39 = vsubps_avx(auVar11,auVar47);
-        auVar11 = vdpps_avx(auVar39,(undefined1  [16])local_388,0x7f);
-        auVar32._0_4_ = auVar11._0_4_ * local_388.m128_f32[0];
-        auVar32._4_4_ = auVar11._4_4_ * local_388.m128_f32[1];
-        auVar32._8_4_ = auVar11._8_4_ * local_388.m128_f32[2];
-        auVar32._12_4_ = auVar11._12_4_ * local_388.m128_f32[3];
-        fVar3 = *(float *)(*(longlong *)&param_5->m_simClothData->m_particleDatas + 0xc + lVar18);
-        auVar11 = vsubps_avx(auVar39,auVar32);
-        *p_Var20 = _Var52;
-        pfVar2 = (float *)(lVar18 + lVar9);
-        *pfVar2 = auVar11._0_4_ * fVar3 + auVar10._0_4_;
-        pfVar2[1] = auVar11._4_4_ * fVar3 + auVar10._4_4_;
-        pfVar2[2] = auVar11._8_4_ * fVar3 + auVar10._8_4_;
-        pfVar2[3] = auVar11._12_4_ * fVar3 + auVar10._12_4_;
+        hVar4.m_quad = *(__m128 *)worldPos->m128_f32;
+        lVar6 = *(longlong *)&simClothInstance->m_particlePositionsPrevious;
+        auVar7 = vsubps_avx((undefined1  [16])hVar4.m_quad,(undefined1  [16])local_378);
+        auVar8 = vdpps_avx(auVar7,(undefined1  [16])local_388,0x7f);
+        auVar7 = *(undefined1 (*) [16])(lVar15 + lVar6);
+        auVar35 = vsubps_avx((undefined1  [16])local_3a8,auVar8);
+        auVar8 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        _Var48._0_4_ = auVar35._0_4_ * local_388.m128_f32[0] + hVar4.m_quad._0_4_;
+        _Var48._4_4_ = auVar35._4_4_ * local_388.m128_f32[1] + hVar4.m_quad._4_4_;
+        _Var48._8_4_ = auVar35._8_4_ * local_388.m128_f32[2] + hVar4.m_quad._8_4_;
+        _Var48._12_4_ = auVar35._12_4_ * local_388.m128_f32[3] + hVar4.m_quad._12_4_;
+        auVar20 = vsubps_avx((undefined1  [16])local_378,
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        auVar35 = vshufps_avx(auVar20,auVar20,0xc9);
+        auVar42._0_4_ = auVar35._0_4_ * auVar8._0_4_;
+        auVar42._4_4_ = auVar35._4_4_ * auVar8._4_4_;
+        auVar42._8_4_ = auVar35._8_4_ * auVar8._8_4_;
+        auVar42._12_4_ = auVar35._12_4_ * auVar8._12_4_;
+        auVar8 = vshufps_avx(auVar8,auVar8,0xc9);
+        auVar33._0_4_ = auVar8._0_4_ * auVar20._0_4_;
+        auVar33._4_4_ = auVar8._4_4_ * auVar20._4_4_;
+        auVar33._8_4_ = auVar8._8_4_ * auVar20._8_4_;
+        auVar33._12_4_ = auVar8._12_4_ * auVar20._12_4_;
+        auVar8 = vsubps_avx(auVar42,auVar33);
+        auVar8 = vshufps_avx(auVar8,auVar8,0xc9);
+        auVar43._0_4_ =
+             (auVar8._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar43._4_4_ = (auVar8._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * fVar50
+        ;
+        auVar43._8_4_ = (auVar8._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * fVar51
+        ;
+        auVar43._12_4_ =
+             (auVar8._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * fVar52;
+        auVar8 = vsubps_avx((undefined1  [16])_Var48,auVar7);
+        auVar35 = vsubps_avx(auVar8,auVar43);
+        auVar8 = vdpps_avx(auVar35,(undefined1  [16])local_388,0x7f);
+        auVar28._0_4_ = auVar8._0_4_ * local_388.m128_f32[0];
+        auVar28._4_4_ = auVar8._4_4_ * local_388.m128_f32[1];
+        auVar28._8_4_ = auVar8._8_4_ * local_388.m128_f32[2];
+        auVar28._12_4_ = auVar8._12_4_ * local_388.m128_f32[3];
+        fVar3 = *(float *)(*(longlong *)&simClothInstance->m_simClothData->m_particleDatas + 0xc +
+                          lVar15);
+        auVar8 = vsubps_avx(auVar35,auVar28);
+        *worldPos = _Var48;
+        pfVar2 = (float *)(lVar15 + lVar6);
+        *pfVar2 = auVar8._0_4_ * fVar3 + auVar7._0_4_;
+        pfVar2[1] = auVar8._4_4_ * fVar3 + auVar7._4_4_;
+        pfVar2[2] = auVar8._8_4_ * fVar3 + auVar7._8_4_;
+        pfVar2[3] = auVar8._12_4_ * fVar3 + auVar7._12_4_;
       }
-      uVar23 = uVar23 - 1;
-    } while (uVar23 != 0);
+      uVar19 = uVar19 - 1;
+    } while (uVar19 != 0);
   }
   return;
 }
@@ -13350,9 +13493,11 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclRealParticleHandler,hcl
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,hclPinchedContactHandlerCPU>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclVirtualParticleHandler *param_7,hclPinchedContactHandlerCPU *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclVirtualParticleHandler *particleTypeHandler,hclPinchedContactHandlerCPU *contactHandler
+          )
 
 {
   float *pfVar1;
@@ -13422,19 +13567,21 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
   local_88 = in_ZMM10._0_16_;
   local_98 = __security_cookie ^ (ulonglong)auStackY_378;
   this = hclConvexPlanesShape::createTransformedShape
-                   ((hclConvexPlanesShape *)param_1->m_shape,&param_1->m_transform,&local_298);
-  phVar3 = param_5->m_simClothData;
-  iVar11 = param_2->m_size;
-  if (param_7->m_vcpMode == QUERY_LANDSCAPE) {
+                   ((hclConvexPlanesShape *)pCollidable->m_shape,&pCollidable->m_transform,
+                    &local_298);
+  phVar3 = simClothInstance->m_simClothData;
+  iVar11 = particles->m_size;
+  if (particleTypeHandler->m_vcpMode == QUERY_LANDSCAPE) {
     local_334 = 0;
     if (0 < iVar11) {
       local_328 = 0;
       do {
         sVar16 = 0;
-        uVar15 = *(ushort *)(local_328 + (longlong)param_2->m_data);
-        lVar12 = (ulonglong)uVar15 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar12] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
+        uVar15 = *(ushort *)(local_328 + (longlong)particles->m_data);
+        lVar12 = (ulonglong)uVar15 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar12] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
           uVar17 = (ulonglong)uVar15;
           uVar15 = *(ushort *)
                     (*(longlong *)
@@ -13442,7 +13589,7 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
                     (ulonglong)uVar15 * 2);
           if (uVar15 != 0xffff) {
             lVar12 = *(longlong *)&(phVar3->m_virtualCollisionPointsData).m_triangleFansLandscape;
-            lVar4 = *(longlong *)&param_5->m_particlePositions;
+            lVar4 = *(longlong *)&simClothInstance->m_particlePositions;
             uVar9 = (ulonglong)uVar15;
             uVar2 = *(undefined4 *)(*(longlong *)&phVar3->m_particleDatas + 8 + uVar17 * 0x10);
             local_2e8.m128_i32[1] = uVar2;
@@ -13459,13 +13606,13 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
                 uVar8 = (ulonglong)(ushort)((ushort)local_338 + *(short *)(lVar12 + 2 + uVar9 * 8));
                 uVar20 = (ulonglong)*(ushort *)(lVar5 + 4 + uVar8 * 6);
                 auVar7 = vsubps_avx(*(undefined1 (*) [16])
-                                     (*(longlong *)&param_5->m_particlePositions +
+                                     (*(longlong *)&simClothInstance->m_particlePositions +
                                      (ulonglong)*(ushort *)(lVar5 + uVar8 * 6) * 0x10),
                                     *(undefined1 (*) [16])(lVar4 + uVar17 * 0x10));
                 auVar38 = ZEXT1664(auVar7);
                 auVar7 = vsubps_avx(*(undefined1 (*) [16])
                                      ((ulonglong)*(ushort *)(lVar5 + 2 + uVar8 * 6) * 0x10 +
-                                     *(longlong *)&param_5->m_particlePositions),
+                                     *(longlong *)&simClothInstance->m_particlePositions),
                                     *(undefined1 (*) [16])(lVar4 + uVar17 * 0x10));
                 auVar39 = ZEXT1664(auVar7);
                 if (*(char *)(lVar6 + 2 + uVar20 * 4) != '\0') {
@@ -13561,7 +13708,7 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
         }
         local_334 = local_334 + 1;
         local_328 = local_328 + 2;
-        iVar11 = param_2->m_size;
+        iVar11 = particles->m_size;
       } while (local_334 < iVar11);
     }
     if ((*(int *)&(phVar3->m_virtualCollisionPointsData).m_edgeFansLandscape.field_0x8 != 0) &&
@@ -13569,17 +13716,18 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
       local_320 = 0;
       do {
         sVar16 = 0;
-        uVar15 = *(ushort *)(local_320 + (longlong)param_2->m_data);
-        lVar12 = (ulonglong)uVar15 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar12] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
+        uVar15 = *(ushort *)(local_320 + (longlong)particles->m_data);
+        lVar12 = (ulonglong)uVar15 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar12] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
           uVar17 = (ulonglong)uVar15;
           uVar15 = *(ushort *)
                     (*(longlong *)&(phVar3->m_virtualCollisionPointsData).m_edgeFanIndicesLandscape
                     + (ulonglong)uVar15 * 2);
           if (uVar15 != 0xffff) {
             lVar12 = *(longlong *)&(phVar3->m_virtualCollisionPointsData).m_edgeFansLandscape;
-            lVar4 = *(longlong *)&param_5->m_particlePositions;
+            lVar4 = *(longlong *)&simClothInstance->m_particlePositions;
             uVar9 = (ulonglong)uVar15;
             uVar2 = *(undefined4 *)(*(longlong *)&phVar3->m_particleDatas + 8 + uVar17 * 0x10);
             local_2f8.m128_i32[1] = uVar2;
@@ -13596,7 +13744,7 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
                 uVar8 = (ulonglong)(ushort)((ushort)local_338 + *(short *)(lVar12 + 2 + uVar9 * 8));
                 uVar20 = (ulonglong)*(ushort *)(lVar5 + 2 + uVar8 * 4);
                 auVar7 = vsubps_avx(*(undefined1 (*) [16])
-                                     (*(longlong *)&param_5->m_particlePositions +
+                                     (*(longlong *)&simClothInstance->m_particlePositions +
                                      (ulonglong)*(ushort *)(lVar5 + uVar8 * 4) * 0x10),
                                     *(undefined1 (*) [16])(lVar4 + uVar17 * 0x10));
                 auVar38 = ZEXT1664(auVar7);
@@ -13639,7 +13787,7 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
         }
         local_334 = local_334 + 1;
         local_320 = local_320 + 2;
-      } while (local_334 < param_2->m_size);
+      } while (local_334 < particles->m_size);
     }
   }
   else {
@@ -13648,10 +13796,11 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
     if (0 < iVar11) {
       local_328 = 0;
       do {
-        uVar15 = *(ushort *)(local_328 + (longlong)param_2->m_data);
-        lVar12 = (ulonglong)uVar15 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar12] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
+        uVar15 = *(ushort *)(local_328 + (longlong)particles->m_data);
+        lVar12 = (ulonglong)uVar15 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar12] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
           uVar17 = (ulonglong)uVar15;
           uVar15 = *(ushort *)
                     (*(longlong *)&(phVar3->m_virtualCollisionPointsData).m_triangleFanIndices +
@@ -13659,7 +13808,7 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
           if (uVar15 != 0xffff) {
             uVar10 = *(undefined8 *)&(phVar3->m_virtualCollisionPointsData).m_triangleFans;
             uVar19 = 0;
-            lVar12 = *(longlong *)&param_5->m_particlePositions;
+            lVar12 = *(longlong *)&simClothInstance->m_particlePositions;
             local_2e8.m128_u64[0] = uVar10;
             uVar2 = *(undefined4 *)(*(longlong *)&phVar3->m_particleDatas + 8 + uVar17 * 0x10);
             local_2f8.m128_i32[1] = uVar2;
@@ -13677,12 +13826,12 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
                 uVar8 = (ulonglong)(ushort)(uVar19 + *(short *)(uVar10 + 2 + uVar9 * 6));
                 uVar20 = (ulonglong)*(ushort *)(lVar4 + 4 + uVar8 * 6);
                 auVar7 = vsubps_avx(*(undefined1 (*) [16])
-                                     (*(longlong *)&param_5->m_particlePositions +
+                                     (*(longlong *)&simClothInstance->m_particlePositions +
                                      (ulonglong)*(ushort *)(lVar4 + uVar8 * 6) * 0x10),
                                     *(undefined1 (*) [16])(lVar12 + uVar17 * 0x10));
                 auVar38 = ZEXT1664(auVar7);
                 auVar7 = vsubps_avx(*(undefined1 (*) [16])
-                                     (*(longlong *)&param_5->m_particlePositions +
+                                     (*(longlong *)&simClothInstance->m_particlePositions +
                                      (ulonglong)*(ushort *)(lVar4 + 2 + uVar8 * 6) * 0x10),
                                     *(undefined1 (*) [16])(lVar12 + uVar17 * 0x10));
                 auVar39 = ZEXT1664(auVar7);
@@ -13781,17 +13930,18 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
         }
         local_334 = local_334 + 1;
         local_328 = local_328 + 2;
-        iVar11 = param_2->m_size;
+        iVar11 = particles->m_size;
       } while (local_334 < iVar11);
     }
     if ((*(int *)&(phVar3->m_virtualCollisionPointsData).m_edgeFans.field_0x8 != 0) && (0 < iVar11))
     {
       local_328 = 0;
       do {
-        uVar15 = *(ushort *)(local_328 + (longlong)param_2->m_data);
-        lVar12 = (ulonglong)uVar15 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar12] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
+        uVar15 = *(ushort *)(local_328 + (longlong)particles->m_data);
+        lVar12 = (ulonglong)uVar15 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar12] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
           uVar17 = (ulonglong)uVar15;
           uVar15 = *(ushort *)
                     (*(longlong *)&(phVar3->m_virtualCollisionPointsData).m_edgeFanIndices +
@@ -13799,7 +13949,7 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
           if (uVar15 != 0xffff) {
             lVar12 = *(longlong *)&(phVar3->m_virtualCollisionPointsData).m_edgeFans;
             uVar19 = 0;
-            lVar4 = *(longlong *)&param_5->m_particlePositions;
+            lVar4 = *(longlong *)&simClothInstance->m_particlePositions;
             uVar2 = *(undefined4 *)(*(longlong *)&phVar3->m_particleDatas + 8 + uVar17 * 0x10);
             local_2d8.m128_i32[1] = uVar2;
             local_2d8.m128_i32[0] = uVar2;
@@ -13817,7 +13967,7 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
                 ;
                 uVar8 = (ulonglong)*(ushort *)(lVar5 + 2 + uVar9 * 4);
                 auVar7 = vsubps_avx(*(undefined1 (*) [16])
-                                     (*(longlong *)&param_5->m_particlePositions +
+                                     (*(longlong *)&simClothInstance->m_particlePositions +
                                      (ulonglong)*(ushort *)(lVar5 + uVar9 * 4) * 0x10),
                                     *(undefined1 (*) [16])(lVar4 + uVar17 * 0x10));
                 auVar38 = ZEXT1664(auVar7);
@@ -13862,7 +14012,7 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
         }
         iVar18 = iVar18 + 1;
         local_328 = local_328 + 2;
-      } while (iVar18 < param_2->m_size);
+      } while (iVar18 < particles->m_size);
     }
   }
   return;
@@ -13877,9 +14027,10 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,hclRegularContactHandler>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclVirtualParticleHandler *param_7,hclRegularContactHandler *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclVirtualParticleHandler *particleTypeHandler,hclRegularContactHandler *contactHandler)
 
 {
   float *pfVar1;
@@ -13949,22 +14100,23 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
   local_88 = in_ZMM10._0_16_;
   local_98 = __security_cookie ^ (ulonglong)auStackY_378;
   this = hclConvexPlanesShape::createTransformedShape
-                   ((hclConvexPlanesShape *)param_1->m_shape,&param_1->m_transform,&local_298);
-  phVar4 = param_5->m_simClothData;
-  iVar13 = param_2->m_size;
-  if (param_7->m_vcpMode == QUERY_LANDSCAPE) {
+                   ((hclConvexPlanesShape *)pCollidable->m_shape,&pCollidable->m_transform,
+                    &local_298);
+  phVar4 = simClothInstance->m_simClothData;
+  iVar13 = particles->m_size;
+  if (particleTypeHandler->m_vcpMode == QUERY_LANDSCAPE) {
     local_334 = 0;
     if (0 < iVar13) {
       local_330 = 0;
       do {
         sVar16 = 0;
-        uVar17 = (ulonglong)*(ushort *)(local_330 + (longlong)param_2->m_data);
+        uVar17 = (ulonglong)*(ushort *)(local_330 + (longlong)particles->m_data);
         uVar3 = *(ushort *)
                  (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFanIndicesLandscape
                  + uVar17 * 2);
         if (uVar3 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFansLandscape;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           uVar11 = (ulonglong)uVar3;
           uVar2 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar17 * 0x10);
           local_2e8.m128_i32[1] = uVar2;
@@ -13981,13 +14133,13 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
               uVar10 = (ulonglong)(ushort)((ushort)local_338 + *(short *)(lVar5 + 2 + uVar11 * 8));
               uVar20 = (ulonglong)*(ushort *)(lVar7 + 4 + uVar10 * 6);
               auVar9 = vsubps_avx(*(undefined1 (*) [16])
-                                   (*(longlong *)&param_5->m_particlePositions +
+                                   (*(longlong *)&simClothInstance->m_particlePositions +
                                    (ulonglong)*(ushort *)(lVar7 + uVar10 * 6) * 0x10),
                                   *(undefined1 (*) [16])(lVar6 + uVar17 * 0x10));
               auVar38 = ZEXT1664(auVar9);
               auVar9 = vsubps_avx(*(undefined1 (*) [16])
                                    ((ulonglong)*(ushort *)(lVar7 + 2 + uVar10 * 6) * 0x10 +
-                                   *(longlong *)&param_5->m_particlePositions),
+                                   *(longlong *)&simClothInstance->m_particlePositions),
                                   *(undefined1 (*) [16])(lVar6 + uVar17 * 0x10));
               auVar39 = ZEXT1664(auVar9);
               if (*(char *)(lVar8 + 2 + uVar20 * 4) != '\0') {
@@ -14076,7 +14228,7 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
         }
         local_334 = local_334 + 1;
         local_330 = local_330 + 2;
-        iVar13 = param_2->m_size;
+        iVar13 = particles->m_size;
       } while (local_334 < iVar13);
     }
     if ((*(int *)&(phVar4->m_virtualCollisionPointsData).m_edgeFansLandscape.field_0x8 != 0) &&
@@ -14084,13 +14236,13 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
       local_328 = 0;
       do {
         sVar16 = 0;
-        uVar17 = (ulonglong)*(ushort *)(local_328 + (longlong)param_2->m_data);
+        uVar17 = (ulonglong)*(ushort *)(local_328 + (longlong)particles->m_data);
         uVar3 = *(ushort *)
                  (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFanIndicesLandscape +
                  uVar17 * 2);
         if (uVar3 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFansLandscape;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           uVar11 = (ulonglong)uVar3;
           uVar2 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar17 * 0x10);
           local_2f8.m128_i32[1] = uVar2;
@@ -14106,7 +14258,7 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
               bVar14 = 0;
               uVar20 = (ulonglong)*(ushort *)(lVar7 + 2 + uVar10 * 4);
               auVar9 = vsubps_avx(*(undefined1 (*) [16])
-                                   (*(longlong *)&param_5->m_particlePositions +
+                                   (*(longlong *)&simClothInstance->m_particlePositions +
                                    (ulonglong)*(ushort *)(lVar7 + uVar10 * 4) * 0x10),
                                   *(undefined1 (*) [16])(lVar6 + uVar17 * 0x10));
               auVar38 = ZEXT1664(auVar9);
@@ -14147,7 +14299,7 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
         }
         local_334 = local_334 + 1;
         local_328 = local_328 + 2;
-      } while (local_334 < param_2->m_size);
+      } while (local_334 < particles->m_size);
     }
   }
   else {
@@ -14156,14 +14308,14 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
     if (0 < iVar13) {
       local_330 = 0;
       do {
-        uVar17 = (ulonglong)*(ushort *)(local_330 + (longlong)param_2->m_data);
+        uVar17 = (ulonglong)*(ushort *)(local_330 + (longlong)particles->m_data);
         uVar3 = *(ushort *)
                  (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFanIndices +
                  uVar17 * 2);
         if (uVar3 != 0xffff) {
           uVar12 = *(undefined8 *)&(phVar4->m_virtualCollisionPointsData).m_triangleFans;
           uVar19 = 0;
-          lVar5 = *(longlong *)&param_5->m_particlePositions;
+          lVar5 = *(longlong *)&simClothInstance->m_particlePositions;
           local_2e8.m128_u64[0] = uVar12;
           uVar2 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar17 * 0x10);
           local_2f8.m128_i32[1] = uVar2;
@@ -14181,12 +14333,12 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
               uVar10 = (ulonglong)(ushort)(uVar19 + *(short *)(uVar12 + 2 + uVar11 * 6));
               uVar20 = (ulonglong)*(ushort *)(lVar7 + 4 + uVar10 * 6);
               auVar9 = vsubps_avx(*(undefined1 (*) [16])
-                                   (*(longlong *)&param_5->m_particlePositions +
+                                   (*(longlong *)&simClothInstance->m_particlePositions +
                                    (ulonglong)*(ushort *)(lVar7 + uVar10 * 6) * 0x10),
                                   *(undefined1 (*) [16])(lVar5 + uVar17 * 0x10));
               auVar38 = ZEXT1664(auVar9);
               auVar9 = vsubps_avx(*(undefined1 (*) [16])
-                                   (*(longlong *)&param_5->m_particlePositions +
+                                   (*(longlong *)&simClothInstance->m_particlePositions +
                                    (ulonglong)*(ushort *)(lVar7 + 2 + uVar10 * 6) * 0x10),
                                   *(undefined1 (*) [16])(lVar5 + uVar17 * 0x10));
               auVar39 = ZEXT1664(auVar9);
@@ -14279,21 +14431,21 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
         }
         local_334 = local_334 + 1;
         local_330 = local_330 + 2;
-        iVar13 = param_2->m_size;
+        iVar13 = particles->m_size;
       } while (local_334 < iVar13);
     }
     if ((*(int *)&(phVar4->m_virtualCollisionPointsData).m_edgeFans.field_0x8 != 0) && (0 < iVar13))
     {
       local_330 = 0;
       do {
-        uVar17 = (ulonglong)*(ushort *)(local_330 + (longlong)param_2->m_data);
+        uVar17 = (ulonglong)*(ushort *)(local_330 + (longlong)particles->m_data);
         uVar3 = *(ushort *)
                  (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFanIndices + uVar17 * 2
                  );
         if (uVar3 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFans;
           uVar19 = 0;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           uVar2 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar17 * 0x10);
           local_2d8.m128_i32[1] = uVar2;
           local_2d8.m128_i32[0] = uVar2;
@@ -14309,7 +14461,7 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
               bVar14 = 0;
               uVar10 = (ulonglong)*(ushort *)(lVar8 + 2 + uVar11 * 4);
               auVar9 = vsubps_avx(*(undefined1 (*) [16])
-                                   (*(longlong *)&param_5->m_particlePositions +
+                                   (*(longlong *)&simClothInstance->m_particlePositions +
                                    (ulonglong)*(ushort *)(lVar8 + uVar11 * 4) * 0x10),
                                   *(undefined1 (*) [16])(lVar6 + uVar17 * 0x10));
               auVar38 = ZEXT1664(auVar9);
@@ -14350,7 +14502,7 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
         }
         iVar18 = iVar18 + 1;
         local_330 = local_330 + 2;
-      } while (iVar18 < param_2->m_size);
+      } while (iVar18 < particles->m_size);
     }
   }
   return;
@@ -14365,9 +14517,10 @@ _collideAndSolveSingleCollidable<hclConvexPlanesShape,hclVirtualParticleHandler,
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclPinchedContactHandlerCPU>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclRealParticleHandler *param_7,hclPinchedContactHandlerCPU *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclRealParticleHandler *particleTypeHandler,hclPinchedContactHandlerCPU *contactHandler)
 
 {
   float *pfVar1;
@@ -14439,42 +14592,43 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclPinched
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStack_308;
-  auVar12._0_8_ = param_1->m_shape[1]._padding_;
-  auVar12._8_8_ = param_1->m_shape[1]._padding_;
+  auVar12._0_8_ = pCollidable->m_shape[1]._padding_;
+  auVar12._8_8_ = pCollidable->m_shape[1]._padding_;
   auVar57 = vshufps_avx(auVar12,auVar12,0x55);
   auVar56 = vshufps_avx(auVar12,auVar12,0);
   auVar26 = vshufps_avx(auVar12,auVar12,0xaa);
   auVar42._0_4_ =
-       auVar57._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x10 +
-       auVar56._0_4_ * *(float *)&(param_1->m_transform).m_rotation +
-       auVar26._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x20;
+       auVar57._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x10 +
+       auVar56._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation +
+       auVar26._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x20;
   auVar42._4_4_ =
-       auVar57._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x14 +
-       auVar56._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x4 +
-       auVar26._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x24;
+       auVar57._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x14 +
+       auVar56._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x4 +
+       auVar26._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x24;
   auVar42._8_4_ =
-       auVar57._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x18 +
-       auVar56._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x8 +
-       auVar26._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x28;
+       auVar57._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x18 +
+       auVar56._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x8 +
+       auVar26._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x28;
   auVar42._12_4_ =
-       auVar57._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x1c +
-       auVar56._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0xc +
-       auVar26._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x2c;
-  auVar57 = vdpps_avx(auVar42,(undefined1  [16])(param_1->m_transform).m_translation.m_quad,0x7f);
+       auVar57._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x1c +
+       auVar56._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0xc +
+       auVar26._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x2c;
+  auVar57 = vdpps_avx(auVar42,(undefined1  [16])(pCollidable->m_transform).m_translation.m_quad,0x7f
+                     );
   auVar12 = vshufps_avx(auVar12,auVar12,0xff);
   auVar12 = vsubps_avx(auVar12,auVar57);
   local_2b8 = (__m128)vblendps_avx(auVar42,auVar12,8);
-  local_2d8 = param_3;
-  local_2d0 = param_2;
+  local_2d8 = radii;
+  local_2d0 = particles;
   phVar15 = hclPlaneShape::hclPlaneShape(local_2a8,(hkVector4f *)&local_2b8);
-  uVar20 = param_2->m_size;
-  puVar24 = param_2->m_data;
-  fVar2 = param_1->m_pinchDetectionRadius;
+  uVar20 = particles->m_size;
+  puVar24 = particles->m_data;
+  fVar2 = pCollidable->m_pinchDetectionRadius;
   auVar57._4_4_ = fVar2;
   auVar57._0_4_ = fVar2;
   auVar57._8_4_ = fVar2;
   auVar57._12_4_ = fVar2;
-  lVar5 = *(longlong *)&param_5->m_particlePositions;
+  lVar5 = *(longlong *)&simClothInstance->m_particlePositions;
   uVar13 = (int)(uVar20 + ((int)uVar20 >> 0x1f & 3U)) >> 2;
   if ((short)uVar13 != 0) {
     lVar25 = 0;
@@ -14529,18 +14683,19 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclPinched
       auVar35._4_4_ = auVar26._4_4_ * fVar9;
       auVar35._8_4_ = auVar26._8_4_ * fVar10;
       auVar35._12_4_ = auVar26._12_4_ * fVar11;
-      auVar26 = vsubps_avx(auVar53,*(undefined1 (*) [16])(lVar25 + (longlong)param_3->m_data));
+      auVar26 = vsubps_avx(auVar53,*(undefined1 (*) [16])(lVar25 + (longlong)radii->m_data));
       auVar55 = vsubps_avx(auVar55,auVar35);
       auVar32 = vsubps_avx(auVar26,auVar57);
       auVar26 = vcmpps_avx(auVar32,auVar56,1);
       uVar20 = vmovmskps_avx(auVar26);
       if ((uVar20 & 1) != 0) {
-        uVar21 = uVar21 - param_8->m_minPinchedParticleIndex;
-        auVar26 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        auVar34 = vsubps_avx(auVar36,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        psVar6 = param_8->m_contactPinchPriorityInOut;
-        cVar4 = param_1->m_pinchDetectionPriority;
-        phVar7 = param_8->m_contactEnabledInOut;
+        uVar21 = uVar21 - contactHandler->m_minPinchedParticleIndex;
+        auVar26 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        auVar34 = vsubps_avx(auVar36,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        psVar6 = contactHandler->m_contactPinchPriorityInOut;
+        cVar4 = pCollidable->m_pinchDetectionPriority;
+        phVar7 = contactHandler->m_contactEnabledInOut;
         auVar33 = vshufps_avx(auVar26,auVar26,0xc9);
         auVar43._0_4_ = auVar33._0_4_ * auVar34._0_4_;
         auVar43._4_4_ = auVar33._4_4_ * auVar34._4_4_;
@@ -14551,18 +14706,18 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclPinched
         auVar37._4_4_ = auVar33._4_4_ * auVar26._4_4_;
         auVar37._8_4_ = auVar33._8_4_ * auVar26._8_4_;
         auVar37._12_4_ = auVar33._12_4_ * auVar26._12_4_;
-        fVar2 = param_1->m_pinchDetectionRadius;
+        fVar2 = pCollidable->m_pinchDetectionRadius;
         auVar26 = vsubps_avx(auVar37,auVar43);
         auVar26 = vshufps_avx(auVar26,auVar26,0xc9);
-        auVar44._0_4_ = auVar26._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar44._4_4_ = auVar26._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar44._8_4_ = auVar26._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar44._12_4_ = auVar26._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar21].m_bool = (byte)~psVar6[uVar21] >> 7;
+        auVar44._0_4_ = auVar26._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar44._4_4_ = auVar26._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar44._8_4_ = auVar26._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar44._12_4_ = auVar26._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar21].m_bool = (byte)~psVar6[uVar21] >> 7;
         if (psVar6[uVar21] < cVar4) {
           local_2c8 = auVar32._0_4_;
           psVar6[uVar21] = cVar4;
-          pCVar16 = param_8->m_contactPointsOut + uVar21;
+          pCVar16 = contactHandler->m_contactPointsOut + uVar21;
           auVar26._0_4_ = local_2c8 + fVar2;
           auVar26._4_4_ = local_2c8 + fVar2;
           auVar26._8_4_ = local_2c8 + fVar2;
@@ -14585,12 +14740,13 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclPinched
         }
       }
       if ((uVar20 & 2) != 0) {
-        auVar26 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        uVar18 = uVar18 - param_8->m_minPinchedParticleIndex;
-        auVar33 = vsubps_avx(auVar47,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        psVar6 = param_8->m_contactPinchPriorityInOut;
-        cVar4 = param_1->m_pinchDetectionPriority;
-        phVar7 = param_8->m_contactEnabledInOut;
+        auVar26 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        uVar18 = uVar18 - contactHandler->m_minPinchedParticleIndex;
+        auVar33 = vsubps_avx(auVar47,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        psVar6 = contactHandler->m_contactPinchPriorityInOut;
+        cVar4 = pCollidable->m_pinchDetectionPriority;
+        phVar7 = contactHandler->m_contactEnabledInOut;
         auVar36 = vshufps_avx(auVar26,auVar26,0xc9);
         auVar45._0_4_ = auVar36._0_4_ * auVar33._0_4_;
         auVar45._4_4_ = auVar36._4_4_ * auVar33._4_4_;
@@ -14601,18 +14757,18 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclPinched
         auVar38._4_4_ = auVar36._4_4_ * auVar26._4_4_;
         auVar38._8_4_ = auVar36._8_4_ * auVar26._8_4_;
         auVar38._12_4_ = auVar36._12_4_ * auVar26._12_4_;
-        fVar2 = param_1->m_pinchDetectionRadius;
+        fVar2 = pCollidable->m_pinchDetectionRadius;
         auVar26 = vsubps_avx(auVar38,auVar45);
         auVar26 = vshufps_avx(auVar26,auVar26,0xc9);
-        auVar36._0_4_ = auVar26._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar36._4_4_ = auVar26._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar36._8_4_ = auVar26._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar36._12_4_ = auVar26._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar18].m_bool = (byte)~psVar6[uVar18] >> 7;
+        auVar36._0_4_ = auVar26._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar36._4_4_ = auVar26._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar36._8_4_ = auVar26._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar36._12_4_ = auVar26._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar18].m_bool = (byte)~psVar6[uVar18] >> 7;
         if (psVar6[uVar18] < cVar4) {
           fStack_2c4 = auVar32._4_4_;
           psVar6[uVar18] = cVar4;
-          pCVar16 = param_8->m_contactPointsOut + uVar18;
+          pCVar16 = contactHandler->m_contactPointsOut + uVar18;
           auVar27._0_4_ = fStack_2c4 + fVar2;
           auVar27._4_4_ = fStack_2c4 + fVar2;
           auVar27._8_4_ = fStack_2c4 + fVar2;
@@ -14635,12 +14791,13 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclPinched
         }
       }
       if ((uVar20 & 4) != 0) {
-        auVar26 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        uVar17 = uVar17 - param_8->m_minPinchedParticleIndex;
-        auVar36 = vsubps_avx(auVar42,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        psVar6 = param_8->m_contactPinchPriorityInOut;
-        cVar4 = param_1->m_pinchDetectionPriority;
-        phVar7 = param_8->m_contactEnabledInOut;
+        auVar26 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        uVar17 = uVar17 - contactHandler->m_minPinchedParticleIndex;
+        auVar36 = vsubps_avx(auVar42,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        psVar6 = contactHandler->m_contactPinchPriorityInOut;
+        cVar4 = pCollidable->m_pinchDetectionPriority;
+        phVar7 = contactHandler->m_contactEnabledInOut;
         auVar47 = vshufps_avx(auVar26,auVar26,0xc9);
         auVar46._0_4_ = auVar47._0_4_ * auVar36._0_4_;
         auVar46._4_4_ = auVar47._4_4_ * auVar36._4_4_;
@@ -14651,18 +14808,18 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclPinched
         auVar39._4_4_ = auVar47._4_4_ * auVar26._4_4_;
         auVar39._8_4_ = auVar47._8_4_ * auVar26._8_4_;
         auVar39._12_4_ = auVar47._12_4_ * auVar26._12_4_;
-        fVar2 = param_1->m_pinchDetectionRadius;
+        fVar2 = pCollidable->m_pinchDetectionRadius;
         auVar26 = vsubps_avx(auVar39,auVar46);
         auVar26 = vshufps_avx(auVar26,auVar26,0xc9);
-        auVar47._0_4_ = auVar26._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar47._4_4_ = auVar26._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar47._8_4_ = auVar26._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar47._12_4_ = auVar26._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar17].m_bool = (byte)~psVar6[uVar17] >> 7;
+        auVar47._0_4_ = auVar26._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar47._4_4_ = auVar26._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar47._8_4_ = auVar26._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar47._12_4_ = auVar26._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar17].m_bool = (byte)~psVar6[uVar17] >> 7;
         if (psVar6[uVar17] < cVar4) {
           fStack_2c0 = auVar32._8_4_;
           psVar6[uVar17] = cVar4;
-          pCVar16 = param_8->m_contactPointsOut + uVar17;
+          pCVar16 = contactHandler->m_contactPointsOut + uVar17;
           auVar28._0_4_ = fStack_2c0 + fVar2;
           auVar28._4_4_ = fStack_2c0 + fVar2;
           auVar28._8_4_ = fStack_2c0 + fVar2;
@@ -14685,12 +14842,13 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclPinched
         }
       }
       if ((uVar20 & 8) != 0) {
-        auVar26 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        uVar22 = uVar22 - param_8->m_minPinchedParticleIndex;
-        auVar47 = vsubps_avx(auVar55,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        psVar6 = param_8->m_contactPinchPriorityInOut;
-        cVar4 = param_1->m_pinchDetectionPriority;
-        phVar7 = param_8->m_contactEnabledInOut;
+        auVar26 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        uVar22 = uVar22 - contactHandler->m_minPinchedParticleIndex;
+        auVar47 = vsubps_avx(auVar55,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        psVar6 = contactHandler->m_contactPinchPriorityInOut;
+        cVar4 = pCollidable->m_pinchDetectionPriority;
+        phVar7 = contactHandler->m_contactEnabledInOut;
         auVar42 = vshufps_avx(auVar26,auVar26,0xc9);
         auVar48._0_4_ = auVar42._0_4_ * auVar47._0_4_;
         auVar48._4_4_ = auVar42._4_4_ * auVar47._4_4_;
@@ -14701,18 +14859,18 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclPinched
         auVar40._4_4_ = auVar42._4_4_ * auVar26._4_4_;
         auVar40._8_4_ = auVar42._8_4_ * auVar26._8_4_;
         auVar40._12_4_ = auVar42._12_4_ * auVar26._12_4_;
-        fVar2 = param_1->m_pinchDetectionRadius;
+        fVar2 = pCollidable->m_pinchDetectionRadius;
         auVar26 = vsubps_avx(auVar40,auVar48);
         auVar26 = vshufps_avx(auVar26,auVar26,0xc9);
-        auVar49._0_4_ = auVar26._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar49._4_4_ = auVar26._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar49._8_4_ = auVar26._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar49._12_4_ = auVar26._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar22].m_bool = (byte)~psVar6[uVar22] >> 7;
+        auVar49._0_4_ = auVar26._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar49._4_4_ = auVar26._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar49._8_4_ = auVar26._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar49._12_4_ = auVar26._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar22].m_bool = (byte)~psVar6[uVar22] >> 7;
         if (psVar6[uVar22] < cVar4) {
           fStack_2bc = auVar32._12_4_;
           psVar6[uVar22] = cVar4;
-          pCVar16 = param_8->m_contactPointsOut + uVar22;
+          pCVar16 = contactHandler->m_contactPointsOut + uVar22;
           auVar29._0_4_ = fStack_2bc + fVar2;
           auVar29._4_4_ = fStack_2bc + fVar2;
           auVar29._8_4_ = fStack_2bc + fVar2;
@@ -14736,7 +14894,7 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclPinched
       }
       lVar25 = lVar25 + 0x10;
       uVar23 = uVar23 - 1;
-      param_3 = local_2d8;
+      radii = local_2d8;
     } while (uVar23 != 0);
     uVar20 = (uint)(ushort)local_2d0->m_size;
   }
@@ -14751,20 +14909,21 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclPinched
       auVar12 = *(undefined1 (*) [16])(phVar15->m_planeEquation).m_quad.m128_f32;
       auVar26 = vshufps_avx(auVar12,auVar12,0xff);
       auVar56 = vdpps_avx(auVar12,*(undefined1 (*) [16])
-                                   (*(longlong *)&param_5->m_particlePositions + uVar19 * 0x10),0x7f
-                         );
+                                   (*(longlong *)&simClothInstance->m_particlePositions +
+                                   uVar19 * 0x10),0x7f);
       auVar50._0_4_ = auVar56._0_4_ + auVar26._0_4_;
       auVar50._4_4_ = auVar56._4_4_ + auVar26._4_4_;
       auVar50._8_4_ = auVar56._8_4_ + auVar26._8_4_;
       auVar50._12_4_ = auVar56._12_4_ + auVar26._12_4_;
       auVar56 = vsubps_avx(auVar55,auVar50);
-      pfVar1 = (float *)(*(longlong *)&param_5->m_particlePositions + uVar19 * 0x10);
+      pfVar1 = (float *)(*(longlong *)&simClothInstance->m_particlePositions + uVar19 * 0x10);
       auVar54._0_4_ = auVar56._0_4_ * auVar12._0_4_ + *pfVar1;
       auVar54._4_4_ = auVar56._4_4_ * auVar12._4_4_ + pfVar1[1];
       auVar54._8_4_ = auVar56._8_4_ * auVar12._8_4_ + pfVar1[2];
       auVar54._12_4_ = auVar56._12_4_ * auVar12._12_4_ + pfVar1[3];
       uVar3 = *(undefined4 *)
-               (*(longlong *)&param_5->m_simClothData->m_particleDatas + 8 + uVar19 * 0x10);
+               (*(longlong *)&simClothInstance->m_simClothData->m_particleDatas + 8 + uVar19 * 0x10)
+      ;
       auVar30._4_4_ = uVar3;
       auVar30._0_4_ = uVar3;
       auVar30._8_4_ = uVar3;
@@ -14772,12 +14931,13 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclPinched
       auVar56 = vsubps_avx(auVar50,auVar30);
       auVar56 = vsubps_avx(auVar56,auVar57);
       if (auVar56._0_4_ < 0.0) {
-        uVar17 = uVar17 - param_8->m_minPinchedParticleIndex;
-        auVar26 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        auVar47 = vsubps_avx(auVar54,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        cVar4 = param_1->m_pinchDetectionPriority;
-        phVar7 = param_8->m_contactEnabledInOut;
-        psVar6 = param_8->m_contactPinchPriorityInOut;
+        uVar17 = uVar17 - contactHandler->m_minPinchedParticleIndex;
+        auVar26 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        auVar47 = vsubps_avx(auVar54,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        cVar4 = pCollidable->m_pinchDetectionPriority;
+        phVar7 = contactHandler->m_contactEnabledInOut;
+        psVar6 = contactHandler->m_contactPinchPriorityInOut;
         auVar42 = vshufps_avx(auVar26,auVar26,0xc9);
         auVar51._0_4_ = auVar42._0_4_ * auVar47._0_4_;
         auVar51._4_4_ = auVar42._4_4_ * auVar47._4_4_;
@@ -14788,17 +14948,17 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclPinched
         auVar41._4_4_ = auVar42._4_4_ * auVar26._4_4_;
         auVar41._8_4_ = auVar42._8_4_ * auVar26._8_4_;
         auVar41._12_4_ = auVar42._12_4_ * auVar26._12_4_;
-        fVar2 = param_1->m_pinchDetectionRadius;
+        fVar2 = pCollidable->m_pinchDetectionRadius;
         auVar26 = vsubps_avx(auVar41,auVar51);
         auVar26 = vshufps_avx(auVar26,auVar26,0xc9);
-        auVar52._0_4_ = auVar26._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar52._4_4_ = auVar26._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar52._8_4_ = auVar26._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar52._12_4_ = auVar26._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar17].m_bool = (byte)~psVar6[uVar17] >> 7;
+        auVar52._0_4_ = auVar26._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar52._4_4_ = auVar26._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar52._8_4_ = auVar26._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar52._12_4_ = auVar26._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar17].m_bool = (byte)~psVar6[uVar17] >> 7;
         if (psVar6[uVar17] < cVar4) {
           psVar6[uVar17] = cVar4;
-          pCVar16 = param_8->m_contactPointsOut + uVar17;
+          pCVar16 = contactHandler->m_contactPointsOut + uVar17;
           auVar56 = vshufps_avx(auVar56,auVar56,0);
           auVar31._0_4_ = auVar56._0_4_ + fVar2;
           auVar31._4_4_ = auVar56._4_4_ + fVar2;
@@ -14836,9 +14996,10 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclPinched
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclRegularContactHandler>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclRealParticleHandler *param_7,hclRegularContactHandler *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclRealParticleHandler *particleTypeHandler,hclRegularContactHandler *contactHandler)
 
 {
   undefined8 *puVar1;
@@ -14930,40 +15091,41 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclRegular
   
   local_38 = in_ZMM6._0_16_;
   local_b8 = __security_cookie ^ (ulonglong)auStack_338;
-  auVar15._0_8_ = param_1->m_shape[1]._padding_;
-  auVar15._8_8_ = param_1->m_shape[1]._padding_;
+  auVar15._0_8_ = pCollidable->m_shape[1]._padding_;
+  auVar15._8_8_ = pCollidable->m_shape[1]._padding_;
   auVar68 = vshufps_avx(auVar15,auVar15,0x55);
   auVar67 = vshufps_avx(auVar15,auVar15,0);
   auVar14 = vshufps_avx(auVar15,auVar15,0xaa);
   auVar48._0_4_ =
-       auVar68._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x10 +
-       auVar67._0_4_ * *(float *)&(param_1->m_transform).m_rotation +
-       auVar14._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x20;
+       auVar68._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x10 +
+       auVar67._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation +
+       auVar14._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x20;
   auVar48._4_4_ =
-       auVar68._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x14 +
-       auVar67._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x4 +
-       auVar14._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x24;
+       auVar68._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x14 +
+       auVar67._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x4 +
+       auVar14._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x24;
   auVar48._8_4_ =
-       auVar68._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x18 +
-       auVar67._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x8 +
-       auVar14._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x28;
+       auVar68._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x18 +
+       auVar67._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x8 +
+       auVar14._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x28;
   auVar48._12_4_ =
-       auVar68._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x1c +
-       auVar67._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0xc +
-       auVar14._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x2c;
-  auVar68 = vdpps_avx(auVar48,(undefined1  [16])(param_1->m_transform).m_translation.m_quad,0x7f);
+       auVar68._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x1c +
+       auVar67._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0xc +
+       auVar14._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x2c;
+  auVar68 = vdpps_avx(auVar48,(undefined1  [16])(pCollidable->m_transform).m_translation.m_quad,0x7f
+                     );
   auVar15 = vshufps_avx(auVar15,auVar15,0xff);
   auVar15 = vsubps_avx(auVar15,auVar68);
   local_2c8 = (__m128)vblendps_avx(auVar48,auVar15,8);
-  local_2f8 = param_5;
-  local_310 = param_4;
-  local_308 = param_3;
-  local_300 = param_2;
+  local_2f8 = simClothInstance;
+  local_310 = frictions;
+  local_308 = radii;
+  local_300 = particles;
   phVar20 = hclPlaneShape::hclPlaneShape(local_2b8,(hkVector4f *)&local_2c8);
-  uVar19 = param_2->m_size;
-  lVar8 = *(longlong *)&param_5->m_particlePositions;
-  lVar9 = *(longlong *)&param_5->m_particlePositionsPrevious;
-  puVar25 = param_2->m_data;
+  uVar19 = particles->m_size;
+  lVar8 = *(longlong *)&simClothInstance->m_particlePositions;
+  lVar9 = *(longlong *)&simClothInstance->m_particlePositionsPrevious;
+  puVar25 = particles->m_data;
   uVar18 = (int)(uVar19 + ((int)uVar19 >> 0x1f & 3U)) >> 2;
   if ((short)uVar18 != 0) {
     lVar23 = 0;
@@ -14976,7 +15138,7 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclRegular
       uVar6 = puVar25[2];
       uVar28 = (ulonglong)uVar5;
       uVar7 = puVar25[3];
-      auVar67 = *(undefined1 (*) [16])((longlong)param_3->m_data + lVar23);
+      auVar67 = *(undefined1 (*) [16])((longlong)radii->m_data + lVar23);
       uVar24 = (ulonglong)*puVar25;
       auVar32 = vpshufb_avx(auVar15,hkVector4f_indexToComponent32_SSE3._48_16_);
       auVar14 = *(undefined1 (*) [16])(lVar8 + uVar28 * 0x10);
@@ -15039,12 +15201,13 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclRegular
         auVar30 = vsubps_avx(auVar48,auVar29);
         auVar30 = vdpps_avx(auVar30,auVar15,0x7f);
         auVar30 = vsubps_avx(auVar33,auVar30);
-        auVar31 = vsubps_avx(auVar29,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
+        auVar31 = vsubps_avx(auVar29,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
         auVar60._0_4_ = auVar30._0_4_ * fVar10 + auVar48._0_4_;
         auVar60._4_4_ = auVar30._4_4_ * fVar11 + auVar48._4_4_;
         auVar60._8_4_ = auVar30._8_4_ * fVar12 + auVar48._8_4_;
         auVar60._12_4_ = auVar30._12_4_ * fVar13 + auVar48._12_4_;
-        auVar48 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
+        auVar48 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
         auVar29 = vshufps_avx(auVar31,auVar31,0xc9);
         auVar49._0_4_ = auVar29._0_4_ * auVar48._0_4_;
         auVar49._4_4_ = auVar29._4_4_ * auVar48._4_4_;
@@ -15057,11 +15220,14 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclRegular
         auVar43._12_4_ = auVar48._12_4_ * auVar31._12_4_;
         auVar48 = vsubps_avx(auVar49,auVar43);
         auVar48 = vshufps_avx(auVar48,auVar48,0xc9);
-        auVar50._0_4_ = (auVar48._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar50._4_4_ = (auVar48._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * param_6;
-        auVar50._8_4_ = (auVar48._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * param_6;
-        auVar50._12_4_ = (auVar48._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * param_6
-        ;
+        auVar50._0_4_ =
+             (auVar48._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar50._4_4_ =
+             (auVar48._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * timestep;
+        auVar50._8_4_ =
+             (auVar48._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * timestep;
+        auVar50._12_4_ =
+             (auVar48._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * timestep;
         auVar48 = vsubps_avx(auVar60,auVar14);
         auVar29 = vsubps_avx(auVar48,auVar50);
         local_2d8 = (float)uVar16;
@@ -15080,7 +15246,8 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclRegular
       }
       if ((uVar19 & 2) != 0) {
         auVar14 = *(undefined1 (*) [16])(lVar8 + uVar28 * 0x10);
-        auVar29 = vsubps_avx(auVar42,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
+        auVar29 = vsubps_avx(auVar42,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
         uStack_2e4 = auVar67._4_4_;
         auVar35._4_4_ = uStack_2e4;
         auVar35._0_4_ = uStack_2e4;
@@ -15089,7 +15256,7 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclRegular
         auVar48 = vsubps_avx(auVar14,auVar42);
         auVar48 = vdpps_avx(auVar48,auVar15,0x7f);
         auVar42 = vsubps_avx(auVar35,auVar48);
-        auVar48 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
+        auVar48 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
         auVar61._0_4_ = auVar42._0_4_ * fVar10 + auVar14._0_4_;
         auVar61._4_4_ = auVar42._4_4_ * fVar11 + auVar14._4_4_;
         auVar61._8_4_ = auVar42._8_4_ * fVar12 + auVar14._8_4_;
@@ -15106,11 +15273,14 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclRegular
         auVar42._12_4_ = auVar14._12_4_ * auVar48._12_4_;
         auVar14 = vsubps_avx(auVar42,auVar51);
         auVar14 = vshufps_avx(auVar14,auVar14,0xc9);
-        auVar52._0_4_ = (auVar14._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar52._4_4_ = (auVar14._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * param_6;
-        auVar52._8_4_ = (auVar14._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * param_6;
-        auVar52._12_4_ = (auVar14._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * param_6
-        ;
+        auVar52._0_4_ =
+             (auVar14._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar52._4_4_ =
+             (auVar14._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * timestep;
+        auVar52._8_4_ =
+             (auVar14._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * timestep;
+        auVar52._12_4_ =
+             (auVar14._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * timestep;
         auVar14 = *(undefined1 (*) [16])(lVar9 + (ulonglong)uVar5 * 0x10);
         auVar48 = vsubps_avx(auVar61,auVar14);
         auVar42 = vsubps_avx(auVar48,auVar52);
@@ -15130,7 +15300,8 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclRegular
       }
       if ((uVar19 & 4) != 0) {
         auVar14 = *(undefined1 (*) [16])(lVar8 + uVar26 * 0x10);
-        auVar42 = vsubps_avx(auVar44,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
+        auVar42 = vsubps_avx(auVar44,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
         uStack_2e0 = auVar67._8_4_;
         auVar37._4_4_ = uStack_2e0;
         auVar37._0_4_ = uStack_2e0;
@@ -15139,7 +15310,7 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclRegular
         auVar48 = vsubps_avx(auVar14,auVar44);
         auVar48 = vdpps_avx(auVar48,auVar15,0x7f);
         auVar44 = vsubps_avx(auVar37,auVar48);
-        auVar48 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
+        auVar48 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
         auVar62._0_4_ = auVar44._0_4_ * fVar10 + auVar14._0_4_;
         auVar62._4_4_ = auVar44._4_4_ * fVar11 + auVar14._4_4_;
         auVar62._8_4_ = auVar44._8_4_ * fVar12 + auVar14._8_4_;
@@ -15156,11 +15327,14 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclRegular
         auVar44._12_4_ = auVar14._12_4_ * auVar48._12_4_;
         auVar14 = vsubps_avx(auVar44,auVar53);
         auVar14 = vshufps_avx(auVar14,auVar14,0xc9);
-        auVar54._0_4_ = (auVar14._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar54._4_4_ = (auVar14._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * param_6;
-        auVar54._8_4_ = (auVar14._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * param_6;
-        auVar54._12_4_ = (auVar14._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * param_6
-        ;
+        auVar54._0_4_ =
+             (auVar14._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar54._4_4_ =
+             (auVar14._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * timestep;
+        auVar54._8_4_ =
+             (auVar14._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * timestep;
+        auVar54._12_4_ =
+             (auVar14._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * timestep;
         auVar14 = *(undefined1 (*) [16])(lVar9 + (ulonglong)uVar6 * 0x10);
         auVar48 = vsubps_avx(auVar62,auVar14);
         auVar44 = vsubps_avx(auVar48,auVar54);
@@ -15180,7 +15354,8 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclRegular
       }
       if ((uVar19 & 8) != 0) {
         auVar14 = *(undefined1 (*) [16])(lVar8 + uVar22 * 0x10);
-        auVar48 = vsubps_avx(auVar40,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
+        auVar48 = vsubps_avx(auVar40,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
         uStack_2dc = auVar67._12_4_;
         auVar39._4_4_ = uStack_2dc;
         auVar39._0_4_ = uStack_2dc;
@@ -15189,7 +15364,7 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclRegular
         auVar67 = vsubps_avx(auVar14,auVar40);
         auVar67 = vdpps_avx(auVar67,auVar15,0x7f);
         auVar44 = vsubps_avx(auVar39,auVar67);
-        auVar67 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
+        auVar67 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
         auVar63._0_4_ = auVar44._0_4_ * fVar10 + auVar14._0_4_;
         auVar63._4_4_ = auVar44._4_4_ * fVar11 + auVar14._4_4_;
         auVar63._8_4_ = auVar44._8_4_ * fVar12 + auVar14._8_4_;
@@ -15206,11 +15381,14 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclRegular
         auVar45._12_4_ = auVar14._12_4_ * auVar67._12_4_;
         auVar67 = vsubps_avx(auVar45,auVar55);
         auVar67 = vshufps_avx(auVar67,auVar67,0xc9);
-        auVar56._0_4_ = (auVar67._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar56._4_4_ = (auVar67._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * param_6;
-        auVar56._8_4_ = (auVar67._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * param_6;
-        auVar56._12_4_ = (auVar67._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * param_6
-        ;
+        auVar56._0_4_ =
+             (auVar67._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar56._4_4_ =
+             (auVar67._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * timestep;
+        auVar56._8_4_ =
+             (auVar67._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * timestep;
+        auVar56._12_4_ =
+             (auVar67._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * timestep;
         pauVar21 = (undefined1 (*) [16])((ulonglong)uVar7 * 0x10 + lVar9);
         auVar67 = *pauVar21;
         auVar14 = vsubps_avx(auVar63,auVar67);
@@ -15230,10 +15408,10 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclRegular
       }
       lVar23 = lVar23 + 0x10;
       uVar27 = uVar27 - 1;
-      param_3 = local_308;
+      radii = local_308;
     } while (uVar27 != 0);
     uVar19 = (uint)(ushort)local_300->m_size;
-    param_5 = local_2f8;
+    simClothInstance = local_2f8;
   }
   if ((uVar19 & 3) != 0) {
     auVar67._0_12_ = ZEXT812(0);
@@ -15244,8 +15422,9 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclRegular
       uVar22 = (ulonglong)*puVar25;
       puVar25 = puVar25 + 1;
       auVar48 = vshufps_avx(auVar15,auVar15,0xff);
-      auVar68 = *(undefined1 (*) [16])(*(longlong *)&param_5->m_particlePositions + uVar22 * 0x10);
-      lVar8 = *(longlong *)&param_5->m_simClothData->m_particleDatas;
+      auVar68 = *(undefined1 (*) [16])
+                 (*(longlong *)&simClothInstance->m_particlePositions + uVar22 * 0x10);
+      lVar8 = *(longlong *)&simClothInstance->m_simClothData->m_particleDatas;
       auVar14 = vdpps_avx(auVar15,auVar68,0x7f);
       auVar46._0_4_ = auVar48._0_4_ + auVar14._0_4_;
       auVar46._4_4_ = auVar48._4_4_ + auVar14._4_4_;
@@ -15267,13 +15446,14 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclRegular
       auVar66._8_4_ = auVar14._8_4_ * fVar12 + auVar68._8_4_;
       auVar66._12_4_ = auVar14._12_4_ * fVar13 + auVar68._12_4_;
       if (auVar48._0_4_ < 0.0) {
-        lVar9 = *(longlong *)&param_5->m_particlePositionsPrevious;
+        lVar9 = *(longlong *)&simClothInstance->m_particlePositionsPrevious;
         auVar14 = vsubps_avx(auVar68,auVar66);
         auVar14 = vdpps_avx(auVar14,auVar15,0x7f);
         auVar44 = vsubps_avx(auVar64,auVar14);
-        auVar40 = vsubps_avx(auVar66,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
+        auVar40 = vsubps_avx(auVar66,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
         auVar14 = *(undefined1 (*) [16])(lVar9 + uVar22 * 0x10);
-        auVar48 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
+        auVar48 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
         auVar65._0_4_ = auVar44._0_4_ * fVar10 + auVar68._0_4_;
         auVar65._4_4_ = auVar44._4_4_ * fVar11 + auVar68._4_4_;
         auVar65._8_4_ = auVar44._8_4_ * fVar12 + auVar68._8_4_;
@@ -15290,11 +15470,14 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclRegular
         auVar47._12_4_ = auVar68._12_4_ * auVar48._12_4_;
         auVar68 = vsubps_avx(auVar47,auVar57);
         auVar68 = vshufps_avx(auVar68,auVar68,0xc9);
-        auVar58._0_4_ = (auVar68._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar58._4_4_ = (auVar68._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * param_6;
-        auVar58._8_4_ = (auVar68._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * param_6;
-        auVar58._12_4_ = (auVar68._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * param_6
-        ;
+        auVar58._0_4_ =
+             (auVar68._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar58._4_4_ =
+             (auVar68._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * timestep;
+        auVar58._8_4_ =
+             (auVar68._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * timestep;
+        auVar58._12_4_ =
+             (auVar68._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * timestep;
         auVar68 = vsubps_avx(auVar65,auVar14);
         auVar68 = vsubps_avx(auVar68,auVar58);
         fVar4 = *(float *)(lVar8 + 0xc + uVar22 * 0x10);
@@ -15304,8 +15487,8 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclRegular
         auVar41._8_4_ = auVar15._8_4_ * fVar12;
         auVar41._12_4_ = auVar15._12_4_ * fVar13;
         auVar15 = vsubps_avx(auVar68,auVar41);
-        *(undefined1 (*) [16])(*(longlong *)&param_5->m_particlePositions + uVar22 * 0x10) = auVar65
-        ;
+        *(undefined1 (*) [16])(*(longlong *)&simClothInstance->m_particlePositions + uVar22 * 0x10)
+             = auVar65;
         pfVar2 = (float *)(lVar9 + uVar22 * 0x10);
         *pfVar2 = auVar15._0_4_ * fVar4 + auVar14._0_4_;
         pfVar2[1] = auVar15._4_4_ * fVar4 + auVar14._4_4_;
@@ -15327,9 +15510,11 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclRealParticleHandler,hclRegular
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclPinchedContactHandlerCPU>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclVirtualParticleHandler *param_7,hclPinchedContactHandlerCPU *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclVirtualParticleHandler *particleTypeHandler,hclPinchedContactHandlerCPU *contactHandler
+          )
 
 {
   undefined4 uVar1;
@@ -15413,48 +15598,50 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclPinc
   local_78 = in_ZMM10._0_16_;
   local_a8 = in_ZMM13._0_16_;
   local_b8 = __security_cookie ^ (ulonglong)auStack_308;
-  auVar8._0_8_ = param_1->m_shape[1]._padding_;
-  auVar8._8_8_ = param_1->m_shape[1]._padding_;
+  auVar8._0_8_ = pCollidable->m_shape[1]._padding_;
+  auVar8._8_8_ = pCollidable->m_shape[1]._padding_;
   auVar53 = vshufps_avx(auVar8,auVar8,0x55);
   auVar41 = vshufps_avx(auVar8,auVar8,0);
   auVar43 = vshufps_avx(auVar8,auVar8,0xaa);
   auVar37._0_4_ =
-       auVar53._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x10 +
-       auVar41._0_4_ * *(float *)&(param_1->m_transform).m_rotation +
-       auVar43._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x20;
+       auVar53._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x10 +
+       auVar41._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation +
+       auVar43._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x20;
   auVar37._4_4_ =
-       auVar53._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x14 +
-       auVar41._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x4 +
-       auVar43._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x24;
+       auVar53._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x14 +
+       auVar41._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x4 +
+       auVar43._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x24;
   auVar37._8_4_ =
-       auVar53._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x18 +
-       auVar41._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x8 +
-       auVar43._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x28;
+       auVar53._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x18 +
+       auVar41._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x8 +
+       auVar43._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x28;
   auVar37._12_4_ =
-       auVar53._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x1c +
-       auVar41._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0xc +
-       auVar43._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x2c;
-  auVar53 = vdpps_avx(auVar37,(undefined1  [16])(param_1->m_transform).m_translation.m_quad,0x7f);
+       auVar53._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x1c +
+       auVar41._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0xc +
+       auVar43._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x2c;
+  auVar53 = vdpps_avx(auVar37,(undefined1  [16])(pCollidable->m_transform).m_translation.m_quad,0x7f
+                     );
   auVar8 = vshufps_avx(auVar8,auVar8,0xff);
   auVar8 = vsubps_avx(auVar8,auVar53);
   local_2c8 = (__m128)vblendps_avx(auVar37,auVar8,8);
-  local_2d8 = param_5;
-  local_2e0 = param_1;
-  local_2d0 = param_2;
+  local_2d8 = simClothInstance;
+  local_2e0 = pCollidable;
+  local_2d0 = particles;
   phVar9 = hclPlaneShape::hclPlaneShape(local_2b8,(hkVector4f *)&local_2c8);
   uVar10 = 0;
-  phVar4 = param_5->m_simClothData;
+  phVar4 = simClothInstance->m_simClothData;
   local_2e8 = 0;
   iVar20 = local_2d0->m_size;
-  if (param_7->m_vcpMode == QUERY_LANDSCAPE) {
+  if (particleTypeHandler->m_vcpMode == QUERY_LANDSCAPE) {
     uVar13 = uVar10;
     if (0 < iVar20) {
       do {
         uVar19 = (uint)uVar10;
         uVar3 = *(ushort *)((longlong)local_2d0->m_data + uVar13);
-        lVar15 = (ulonglong)uVar3 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar15] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar15].m_bool == '\0')) {
+        lVar15 = (ulonglong)uVar3 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar15] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar15].m_bool == '\0')) {
           uVar10 = (ulonglong)uVar3;
           uVar3 = *(ushort *)
                    (*(longlong *)
@@ -15470,7 +15657,7 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclPinc
             auVar52._0_4_ = uVar1;
             auVar52._8_4_ = uVar1;
             auVar52._12_4_ = uVar1;
-            param_1 = local_2e0;
+            pCollidable = local_2e0;
             if (*(char *)(lVar15 + 6 + uVar12 * 8) != '\0') {
               auVar45 = ZEXT1664(*(undefined1 (*) [16])(lVar16 + uVar10 * 0x10));
               do {
@@ -15583,7 +15770,7 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclPinc
         local_2e8 = uVar19 + 1;
         uVar10 = (ulonglong)local_2e8;
         iVar20 = local_2d0->m_size;
-        param_5 = local_2d8;
+        simClothInstance = local_2d8;
         uVar13 = uVar13 + 2;
       } while ((int)local_2e8 < iVar20);
     }
@@ -15593,9 +15780,10 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclPinc
       lVar15 = 0;
       do {
         uVar3 = *(ushort *)(lVar15 + (longlong)local_2d0->m_data);
-        lVar16 = (ulonglong)uVar3 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar16] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar16].m_bool == '\0')) {
+        lVar16 = (ulonglong)uVar3 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar16] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar16].m_bool == '\0')) {
           uVar10 = (ulonglong)uVar3;
           uVar3 = *(ushort *)
                    (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFanIndicesLandscape +
@@ -15603,14 +15791,14 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclPinc
           if (uVar3 != 0xffff) {
             lVar16 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFansLandscape;
             bVar17 = 0;
-            lVar5 = *(longlong *)&param_5->m_particlePositions;
+            lVar5 = *(longlong *)&simClothInstance->m_particlePositions;
             uVar13 = (ulonglong)uVar3;
             uVar1 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar10 * 0x10);
             auVar50._4_4_ = uVar1;
             auVar50._0_4_ = uVar1;
             auVar50._8_4_ = uVar1;
             auVar50._12_4_ = uVar1;
-            param_1 = local_2e0;
+            pCollidable = local_2e0;
             if (*(char *)(lVar16 + 6 + uVar13 * 8) != '\0') {
               auVar45 = ZEXT1664(*(undefined1 (*) [16])(lVar5 + uVar10 * 0x10));
               do {
@@ -15622,7 +15810,8 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclPinc
                 ;
                 auVar8 = vsubps_avx(*(undefined1 (*) [16])
                                      ((ulonglong)*(ushort *)(lVar6 + uVar12 * 4) * 0x10 +
-                                     *(longlong *)&param_5->m_particlePositions),auVar45._0_16_);
+                                     *(longlong *)&simClothInstance->m_particlePositions),
+                                    auVar45._0_16_);
                 if (*(char *)(lVar7 + 2 + uVar11 * 4) != '\0') {
                   auVar49 = ZEXT1664(auVar45._0_16_);
                   do {
@@ -15673,9 +15862,10 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclPinc
       do {
         uVar19 = (uint)uVar10;
         uVar3 = *(ushort *)((longlong)local_2d0->m_data + uVar13);
-        lVar15 = (ulonglong)uVar3 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar15] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar15].m_bool == '\0')) {
+        lVar15 = (ulonglong)uVar3 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar15] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar15].m_bool == '\0')) {
           uVar10 = (ulonglong)uVar3;
           uVar3 = *(ushort *)
                    (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFanIndices +
@@ -15690,7 +15880,7 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclPinc
             auVar53._12_4_ = uVar1;
             lVar16 = *(longlong *)&local_2d8->m_particlePositions;
             uVar12 = (ulonglong)uVar3;
-            param_1 = local_2e0;
+            pCollidable = local_2e0;
             if (*(char *)(lVar15 + 4 + uVar12 * 6) != '\0') {
               auVar45 = ZEXT1664(*(undefined1 (*) [16])(lVar16 + uVar10 * 0x10));
               do {
@@ -15803,7 +15993,7 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclPinc
         local_2e8 = uVar19 + 1;
         uVar10 = (ulonglong)local_2e8;
         iVar20 = local_2d0->m_size;
-        param_5 = local_2d8;
+        simClothInstance = local_2d8;
         uVar13 = uVar13 + 2;
       } while ((int)local_2e8 < iVar20);
     }
@@ -15813,9 +16003,10 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclPinc
       lVar15 = 0;
       do {
         uVar3 = *(ushort *)(lVar15 + (longlong)local_2d0->m_data);
-        lVar16 = (ulonglong)uVar3 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar16] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar16].m_bool == '\0')) {
+        lVar16 = (ulonglong)uVar3 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar16] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar16].m_bool == '\0')) {
           uVar10 = (ulonglong)uVar3;
           uVar3 = *(ushort *)
                    (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFanIndices +
@@ -15823,14 +16014,14 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclPinc
           if (uVar3 != 0xffff) {
             lVar16 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFans;
             bVar17 = 0;
-            lVar5 = *(longlong *)&param_5->m_particlePositions;
+            lVar5 = *(longlong *)&simClothInstance->m_particlePositions;
             uVar1 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar10 * 0x10);
             auVar41._4_4_ = uVar1;
             auVar41._0_4_ = uVar1;
             auVar41._8_4_ = uVar1;
             auVar41._12_4_ = uVar1;
             uVar13 = (ulonglong)uVar3;
-            param_1 = local_2e0;
+            pCollidable = local_2e0;
             if (*(char *)(lVar16 + 4 + uVar13 * 6) != '\0') {
               auVar45 = ZEXT1664(*(undefined1 (*) [16])(lVar5 + uVar10 * 0x10));
               do {
@@ -15842,7 +16033,8 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclPinc
                 ;
                 auVar8 = vsubps_avx(*(undefined1 (*) [16])
                                      ((ulonglong)*(ushort *)(lVar6 + uVar12 * 4) * 0x10 +
-                                     *(longlong *)&param_5->m_particlePositions),auVar45._0_16_);
+                                     *(longlong *)&simClothInstance->m_particlePositions),
+                                    auVar45._0_16_);
                 if (*(char *)(lVar7 + 2 + uVar11 * 4) != '\0') {
                   auVar49 = ZEXT1664(auVar45._0_16_);
                   do {
@@ -15899,9 +16091,10 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclPinc
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclRegularContactHandler>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclVirtualParticleHandler *param_7,hclRegularContactHandler *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclVirtualParticleHandler *particleTypeHandler,hclRegularContactHandler *contactHandler)
 
 {
   undefined4 uVar1;
@@ -15985,39 +16178,40 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclRegu
   local_78 = in_ZMM10._0_16_;
   local_a8 = in_ZMM13._0_16_;
   local_b8 = __security_cookie ^ (ulonglong)auStack_308;
-  local_2e0 = param_5;
-  auVar9._0_8_ = param_1->m_shape[1]._padding_;
-  auVar9._8_8_ = param_1->m_shape[1]._padding_;
+  local_2e0 = simClothInstance;
+  auVar9._0_8_ = pCollidable->m_shape[1]._padding_;
+  auVar9._8_8_ = pCollidable->m_shape[1]._padding_;
   auVar54 = vshufps_avx(auVar9,auVar9,0x55);
   auVar42 = vshufps_avx(auVar9,auVar9,0);
   auVar44 = vshufps_avx(auVar9,auVar9,0xaa);
   auVar38._0_4_ =
-       auVar54._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x10 +
-       auVar42._0_4_ * *(float *)&(param_1->m_transform).m_rotation +
-       auVar44._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x20;
+       auVar54._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x10 +
+       auVar42._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation +
+       auVar44._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x20;
   auVar38._4_4_ =
-       auVar54._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x14 +
-       auVar42._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x4 +
-       auVar44._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x24;
+       auVar54._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x14 +
+       auVar42._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x4 +
+       auVar44._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x24;
   auVar38._8_4_ =
-       auVar54._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x18 +
-       auVar42._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x8 +
-       auVar44._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x28;
+       auVar54._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x18 +
+       auVar42._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x8 +
+       auVar44._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x28;
   auVar38._12_4_ =
-       auVar54._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x1c +
-       auVar42._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0xc +
-       auVar44._12_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x2c;
-  auVar54 = vdpps_avx(auVar38,(undefined1  [16])(param_1->m_transform).m_translation.m_quad,0x7f);
+       auVar54._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x1c +
+       auVar42._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0xc +
+       auVar44._12_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x2c;
+  auVar54 = vdpps_avx(auVar38,(undefined1  [16])(pCollidable->m_transform).m_translation.m_quad,0x7f
+                     );
   auVar9 = vshufps_avx(auVar9,auVar9,0xff);
   auVar9 = vsubps_avx(auVar9,auVar54);
   local_2c8 = (__m128)vblendps_avx(auVar38,auVar9,8);
-  local_2d8 = param_2;
+  local_2d8 = particles;
   phVar10 = hclPlaneShape::hclPlaneShape(local_2b8,(hkVector4f *)&local_2c8);
   uVar11 = 0;
-  phVar4 = param_5->m_simClothData;
+  phVar4 = simClothInstance->m_simClothData;
   uVar20 = 0;
   iVar15 = local_2d8->m_size;
-  if (param_7->m_vcpMode == QUERY_LANDSCAPE) {
+  if (particleTypeHandler->m_vcpMode == QUERY_LANDSCAPE) {
     uVar13 = uVar11;
     if (0 < iVar15) {
       do {
@@ -16028,7 +16222,7 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclRegu
         uVar19 = (uint)uVar11;
         if (uVar3 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFansLandscape;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           bVar16 = 0;
           uVar12 = (ulonglong)uVar3;
           uVar1 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar17 * 0x10);
@@ -16036,7 +16230,7 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclRegu
           auVar53._0_4_ = uVar1;
           auVar53._8_4_ = uVar1;
           auVar53._12_4_ = uVar1;
-          param_5 = local_2e0;
+          simClothInstance = local_2e0;
           if (*(char *)(lVar5 + 6 + uVar12 * 8) != '\0') {
             auVar46 = ZEXT1664(*(undefined1 (*) [16])(lVar6 + uVar17 * 0x10));
             do {
@@ -16157,7 +16351,7 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclRegu
                  uVar11 * 2);
         if (uVar3 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFansLandscape;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           bVar16 = 0;
           uVar13 = (ulonglong)uVar3;
           uVar1 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar11 * 0x10);
@@ -16215,7 +16409,7 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclRegu
         }
         local_2e8 = local_2e8 + 2;
         iVar21 = iVar21 + 1;
-        param_5 = local_2e0;
+        simClothInstance = local_2e0;
       } while (iVar21 < local_2d8->m_size);
     }
   }
@@ -16230,7 +16424,7 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclRegu
         uVar19 = (uint)uVar11;
         if (uVar3 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFans;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           bVar16 = 0;
           uVar1 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar17 * 0x10);
           auVar54._4_4_ = uVar1;
@@ -16238,7 +16432,7 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclRegu
           auVar54._8_4_ = uVar1;
           auVar54._12_4_ = uVar1;
           uVar12 = (ulonglong)uVar3;
-          param_5 = local_2e0;
+          simClothInstance = local_2e0;
           if (*(char *)(lVar5 + 4 + uVar12 * 6) != '\0') {
             auVar46 = ZEXT1664(*(undefined1 (*) [16])(lVar6 + uVar17 * 0x10));
             do {
@@ -16359,7 +16553,7 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclRegu
                  );
         if (uVar3 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFans;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           bVar16 = 0;
           uVar1 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar11 * 0x10);
           auVar42._4_4_ = uVar1;
@@ -16417,7 +16611,7 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclRegu
         }
         local_2e8 = local_2e8 + 2;
         iVar21 = iVar21 + 1;
-        param_5 = local_2e0;
+        simClothInstance = local_2e0;
       } while (iVar21 < local_2d8->m_size);
     }
   }
@@ -16431,9 +16625,10 @@ _collideAndSolveSingleCollidable<hclPlaneShape,hclVirtualParticleHandler,hclRegu
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandler,hclPinchedContactHandlerCPU>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclRealParticleHandler *param_7,hclPinchedContactHandlerCPU *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclRealParticleHandler *particleTypeHandler,hclPinchedContactHandlerCPU *contactHandler)
 
 {
   float fVar1;
@@ -16494,15 +16689,15 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
   float fStack_e0;
   float fStack_dc;
   
-  puVar16 = param_2->m_data;
-  phVar4 = param_1->m_shape;
-  fVar1 = param_1->m_pinchDetectionRadius;
+  puVar16 = particles->m_data;
+  phVar4 = pCollidable->m_shape;
+  fVar1 = pCollidable->m_pinchDetectionRadius;
   auVar53._4_4_ = fVar1;
   auVar53._0_4_ = fVar1;
   auVar53._8_4_ = fVar1;
   auVar53._12_4_ = fVar1;
-  uVar17 = param_2->m_size;
-  lVar5 = *(longlong *)&param_5->m_particlePositions;
+  uVar17 = particles->m_size;
+  lVar5 = *(longlong *)&simClothInstance->m_particlePositions;
   uVar10 = (int)(uVar17 + ((int)uVar17 >> 0x1f & 3U)) >> 2;
   if ((short)uVar10 != 0) {
     lVar23 = 0;
@@ -16513,7 +16708,7 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
       uVar14 = *puVar16;
       uVar15 = puVar16[1];
       uVar20 = puVar16[3];
-      auVar24 = *(undefined1 (*) [16])(lVar23 + (longlong)param_3->m_data);
+      auVar24 = *(undefined1 (*) [16])(lVar23 + (longlong)radii->m_data);
       uVar22 = puVar16[2];
       auVar2 = *(undefined1 (*) [16])(lVar5 + (ulonglong)uVar14 * 0x10);
       lVar18 = (ulonglong)uVar15 * 0x10;
@@ -16572,12 +16767,13 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
       auVar24 = vcmpps_avx(auVar27,auVar52,1);
       uVar17 = vmovmskps_avx(auVar24);
       if ((uVar17 & 1) != 0) {
-        uVar14 = uVar14 - param_8->m_minPinchedParticleIndex;
-        auVar30 = vsubps_avx(auVar43,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar24 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        psVar7 = param_8->m_contactPinchPriorityInOut;
-        cVar3 = param_1->m_pinchDetectionPriority;
-        phVar8 = param_8->m_contactEnabledInOut;
+        uVar14 = uVar14 - contactHandler->m_minPinchedParticleIndex;
+        auVar30 = vsubps_avx(auVar43,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        auVar24 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        psVar7 = contactHandler->m_contactPinchPriorityInOut;
+        cVar3 = pCollidable->m_pinchDetectionPriority;
+        phVar8 = contactHandler->m_contactEnabledInOut;
         auVar29 = vshufps_avx(auVar30,auVar30,0xc9);
         auVar40._0_4_ = auVar29._0_4_ * auVar24._0_4_;
         auVar40._4_4_ = auVar29._4_4_ * auVar24._4_4_;
@@ -16588,18 +16784,18 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
         auVar34._4_4_ = auVar24._4_4_ * auVar30._4_4_;
         auVar34._8_4_ = auVar24._8_4_ * auVar30._8_4_;
         auVar34._12_4_ = auVar24._12_4_ * auVar30._12_4_;
-        fVar1 = param_1->m_pinchDetectionRadius;
+        fVar1 = pCollidable->m_pinchDetectionRadius;
         auVar24 = vsubps_avx(auVar40,auVar34);
         auVar24 = vshufps_avx(auVar24,auVar24,0xc9);
-        auVar41._0_4_ = auVar24._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar41._4_4_ = auVar24._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar41._8_4_ = auVar24._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar41._12_4_ = auVar24._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar14].m_bool = (byte)~psVar7[uVar14] >> 7;
+        auVar41._0_4_ = auVar24._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar41._4_4_ = auVar24._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar41._8_4_ = auVar24._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar41._12_4_ = auVar24._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar14].m_bool = (byte)~psVar7[uVar14] >> 7;
         if (psVar7[uVar14] < cVar3) {
           local_e8 = auVar27._0_4_;
           psVar7[uVar14] = cVar3;
-          pCVar12 = param_8->m_contactPointsOut + uVar14;
+          pCVar12 = contactHandler->m_contactPointsOut + uVar14;
           auVar24._0_4_ = local_e8 + fVar1;
           auVar24._4_4_ = local_e8 + fVar1;
           auVar24._8_4_ = local_e8 + fVar1;
@@ -16622,12 +16818,13 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
         }
       }
       if ((uVar17 & 2) != 0) {
-        auVar43 = vsubps_avx(auVar36,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        uVar15 = uVar15 - param_8->m_minPinchedParticleIndex;
-        auVar24 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        psVar7 = param_8->m_contactPinchPriorityInOut;
-        cVar3 = param_1->m_pinchDetectionPriority;
-        phVar8 = param_8->m_contactEnabledInOut;
+        auVar43 = vsubps_avx(auVar36,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        uVar15 = uVar15 - contactHandler->m_minPinchedParticleIndex;
+        auVar24 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        psVar7 = contactHandler->m_contactPinchPriorityInOut;
+        cVar3 = pCollidable->m_pinchDetectionPriority;
+        phVar8 = contactHandler->m_contactEnabledInOut;
         auVar35 = vshufps_avx(auVar43,auVar43,0xc9);
         auVar42._0_4_ = auVar35._0_4_ * auVar24._0_4_;
         auVar42._4_4_ = auVar35._4_4_ * auVar24._4_4_;
@@ -16638,18 +16835,18 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
         auVar35._4_4_ = auVar24._4_4_ * auVar43._4_4_;
         auVar35._8_4_ = auVar24._8_4_ * auVar43._8_4_;
         auVar35._12_4_ = auVar24._12_4_ * auVar43._12_4_;
-        fVar1 = param_1->m_pinchDetectionRadius;
+        fVar1 = pCollidable->m_pinchDetectionRadius;
         auVar24 = vsubps_avx(auVar42,auVar35);
         auVar24 = vshufps_avx(auVar24,auVar24,0xc9);
-        auVar43._0_4_ = auVar24._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar43._4_4_ = auVar24._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar43._8_4_ = auVar24._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar43._12_4_ = auVar24._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar15].m_bool = (byte)~psVar7[uVar15] >> 7;
+        auVar43._0_4_ = auVar24._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar43._4_4_ = auVar24._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar43._8_4_ = auVar24._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar43._12_4_ = auVar24._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar15].m_bool = (byte)~psVar7[uVar15] >> 7;
         if (psVar7[uVar15] < cVar3) {
           fStack_e4 = auVar27._4_4_;
           psVar7[uVar15] = cVar3;
-          pCVar12 = param_8->m_contactPointsOut + uVar15;
+          pCVar12 = contactHandler->m_contactPointsOut + uVar15;
           auVar25._0_4_ = fStack_e4 + fVar1;
           auVar25._4_4_ = fStack_e4 + fVar1;
           auVar25._8_4_ = fStack_e4 + fVar1;
@@ -16672,12 +16869,13 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
         }
       }
       if ((uVar17 & 4) != 0) {
-        auVar35 = vsubps_avx(auVar37,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        uVar22 = uVar22 - param_8->m_minPinchedParticleIndex;
-        auVar24 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        psVar7 = param_8->m_contactPinchPriorityInOut;
-        cVar3 = param_1->m_pinchDetectionPriority;
-        phVar8 = param_8->m_contactEnabledInOut;
+        auVar35 = vsubps_avx(auVar37,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        uVar22 = uVar22 - contactHandler->m_minPinchedParticleIndex;
+        auVar24 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        psVar7 = contactHandler->m_contactPinchPriorityInOut;
+        cVar3 = pCollidable->m_pinchDetectionPriority;
+        phVar8 = contactHandler->m_contactEnabledInOut;
         auVar36 = vshufps_avx(auVar35,auVar35,0xc9);
         auVar44._0_4_ = auVar36._0_4_ * auVar24._0_4_;
         auVar44._4_4_ = auVar36._4_4_ * auVar24._4_4_;
@@ -16688,18 +16886,18 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
         auVar36._4_4_ = auVar24._4_4_ * auVar35._4_4_;
         auVar36._8_4_ = auVar24._8_4_ * auVar35._8_4_;
         auVar36._12_4_ = auVar24._12_4_ * auVar35._12_4_;
-        fVar1 = param_1->m_pinchDetectionRadius;
+        fVar1 = pCollidable->m_pinchDetectionRadius;
         auVar24 = vsubps_avx(auVar44,auVar36);
         auVar24 = vshufps_avx(auVar24,auVar24,0xc9);
-        auVar45._0_4_ = auVar24._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar45._4_4_ = auVar24._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar45._8_4_ = auVar24._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar45._12_4_ = auVar24._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar22].m_bool = (byte)~psVar7[uVar22] >> 7;
+        auVar45._0_4_ = auVar24._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar45._4_4_ = auVar24._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar45._8_4_ = auVar24._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar45._12_4_ = auVar24._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar22].m_bool = (byte)~psVar7[uVar22] >> 7;
         if (psVar7[uVar22] < cVar3) {
           fStack_e0 = auVar27._8_4_;
           psVar7[uVar22] = cVar3;
-          pCVar12 = param_8->m_contactPointsOut + uVar22;
+          pCVar12 = contactHandler->m_contactPointsOut + uVar22;
           auVar26._0_4_ = fStack_e0 + fVar1;
           auVar26._4_4_ = fStack_e0 + fVar1;
           auVar26._8_4_ = fStack_e0 + fVar1;
@@ -16722,12 +16920,13 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
         }
       }
       if ((uVar17 & 8) != 0) {
-        auVar24 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        uVar20 = uVar20 - param_8->m_minPinchedParticleIndex;
-        auVar37 = vsubps_avx(auVar2,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        psVar7 = param_8->m_contactPinchPriorityInOut;
-        cVar3 = param_1->m_pinchDetectionPriority;
-        phVar8 = param_8->m_contactEnabledInOut;
+        auVar24 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        uVar20 = uVar20 - contactHandler->m_minPinchedParticleIndex;
+        auVar37 = vsubps_avx(auVar2,(undefined1  [16])
+                                    (pCollidable->m_transform).m_translation.m_quad);
+        psVar7 = contactHandler->m_contactPinchPriorityInOut;
+        cVar3 = pCollidable->m_pinchDetectionPriority;
+        phVar8 = contactHandler->m_contactEnabledInOut;
         auVar36 = vshufps_avx(auVar24,auVar24,0xc9);
         auVar46._0_4_ = auVar36._0_4_ * auVar37._0_4_;
         auVar46._4_4_ = auVar36._4_4_ * auVar37._4_4_;
@@ -16738,18 +16937,18 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
         auVar37._4_4_ = auVar36._4_4_ * auVar24._4_4_;
         auVar37._8_4_ = auVar36._8_4_ * auVar24._8_4_;
         auVar37._12_4_ = auVar36._12_4_ * auVar24._12_4_;
-        fVar1 = param_1->m_pinchDetectionRadius;
+        fVar1 = pCollidable->m_pinchDetectionRadius;
         auVar24 = vsubps_avx(auVar37,auVar46);
         auVar24 = vshufps_avx(auVar24,auVar24,0xc9);
-        auVar47._0_4_ = auVar24._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar47._4_4_ = auVar24._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar47._8_4_ = auVar24._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar47._12_4_ = auVar24._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar20].m_bool = (byte)~psVar7[uVar20] >> 7;
+        auVar47._0_4_ = auVar24._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar47._4_4_ = auVar24._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar47._8_4_ = auVar24._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar47._12_4_ = auVar24._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar20].m_bool = (byte)~psVar7[uVar20] >> 7;
         if (psVar7[uVar20] < cVar3) {
           fStack_dc = auVar27._12_4_;
           psVar7[uVar20] = cVar3;
-          pCVar12 = param_8->m_contactPointsOut + uVar20;
+          pCVar12 = contactHandler->m_contactPointsOut + uVar20;
           auVar27._0_4_ = fStack_dc + fVar1;
           auVar27._4_4_ = fStack_dc + fVar1;
           auVar27._8_4_ = fStack_dc + fVar1;
@@ -16774,7 +16973,7 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
       lVar23 = lVar23 + 0x10;
       uVar21 = uVar21 - 1;
     } while (uVar21 != 0);
-    uVar17 = (uint)(ushort)param_2->m_size;
+    uVar17 = (uint)(ushort)particles->m_size;
   }
   if ((uVar17 & 3) != 0) {
     uVar21 = (ulonglong)((ushort)uVar17 & 3);
@@ -16782,15 +16981,16 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
       uVar14 = *puVar16;
       uVar19 = (ulonglong)uVar14;
       puVar16 = puVar16 + 1;
-      fVar1 = *(float *)(*(longlong *)&param_5->m_simClothData->m_particleDatas + 8 + uVar19 * 0x10)
-      ;
+      fVar1 = *(float *)(*(longlong *)&simClothInstance->m_simClothData->m_particleDatas + 8 +
+                        uVar19 * 0x10);
       auVar50._4_4_ = fVar1;
       auVar50._0_4_ = fVar1;
       auVar50._8_4_ = fVar1;
       auVar50._12_4_ = fVar1;
       auVar52 = *(undefined1 (*) [16])(phVar4[1]._padding_ + uVar19 * 0x10);
       auVar36 = vshufps_avx(auVar52,auVar52,0xff);
-      auVar24 = *(undefined1 (*) [16])(*(longlong *)&param_5->m_particlePositions + uVar19 * 0x10);
+      auVar24 = *(undefined1 (*) [16])
+                 (*(longlong *)&simClothInstance->m_particlePositions + uVar19 * 0x10);
       auVar2 = vdpps_avx(auVar52,auVar24,0x7f);
       auVar38._0_4_ = auVar2._0_4_ + auVar36._0_4_ + fVar1;
       auVar38._4_4_ = auVar2._4_4_ + auVar36._4_4_ + fVar1;
@@ -16804,12 +17004,13 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
       auVar28._12_4_ = auVar38._12_4_ * auVar52._12_4_;
       auVar24 = vsubps_avx(auVar24,auVar28);
       if (auVar2._0_4_ < 0.0) {
-        uVar14 = uVar14 - param_8->m_minPinchedParticleIndex;
-        auVar35 = vsubps_avx(auVar24,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar36 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        cVar3 = param_1->m_pinchDetectionPriority;
-        phVar8 = param_8->m_contactEnabledInOut;
-        psVar7 = param_8->m_contactPinchPriorityInOut;
+        uVar14 = uVar14 - contactHandler->m_minPinchedParticleIndex;
+        auVar35 = vsubps_avx(auVar24,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        auVar36 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        cVar3 = pCollidable->m_pinchDetectionPriority;
+        phVar8 = contactHandler->m_contactEnabledInOut;
+        psVar7 = contactHandler->m_contactPinchPriorityInOut;
         auVar37 = vshufps_avx(auVar35,auVar35,0xc9);
         auVar48._0_4_ = auVar37._0_4_ * auVar36._0_4_;
         auVar48._4_4_ = auVar37._4_4_ * auVar36._4_4_;
@@ -16820,17 +17021,17 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
         auVar39._4_4_ = auVar36._4_4_ * auVar35._4_4_;
         auVar39._8_4_ = auVar36._8_4_ * auVar35._8_4_;
         auVar39._12_4_ = auVar36._12_4_ * auVar35._12_4_;
-        fVar1 = param_1->m_pinchDetectionRadius;
+        fVar1 = pCollidable->m_pinchDetectionRadius;
         auVar36 = vsubps_avx(auVar48,auVar39);
         auVar36 = vshufps_avx(auVar36,auVar36,0xc9);
-        auVar49._0_4_ = auVar36._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar49._4_4_ = auVar36._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar49._8_4_ = auVar36._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar49._12_4_ = auVar36._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar14].m_bool = (byte)~psVar7[uVar14] >> 7;
+        auVar49._0_4_ = auVar36._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar49._4_4_ = auVar36._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar49._8_4_ = auVar36._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar49._12_4_ = auVar36._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar14].m_bool = (byte)~psVar7[uVar14] >> 7;
         if (psVar7[uVar14] < cVar3) {
           psVar7[uVar14] = cVar3;
-          pCVar12 = param_8->m_contactPointsOut + uVar14;
+          pCVar12 = contactHandler->m_contactPointsOut + uVar14;
           auVar2 = vshufps_avx(auVar2,auVar2,0);
           auVar32._0_4_ = auVar2._0_4_ + fVar1;
           auVar32._4_4_ = auVar2._4_4_ + fVar1;
@@ -16866,9 +17067,10 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandler,hclRegularContactHandler>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclRealParticleHandler *param_7,hclRegularContactHandler *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclRealParticleHandler *particleTypeHandler,hclRegularContactHandler *contactHandler)
 
 {
   undefined8 *puVar1;
@@ -16951,12 +17153,12 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
   float fStack_f0;
   float fStack_ec;
   
-  phVar6 = param_1->m_shape;
-  uVar31 = param_2->m_size;
-  puVar36 = param_2->m_data;
-  lVar7 = *(longlong *)&param_5->m_particlePositions;
+  phVar6 = pCollidable->m_shape;
+  uVar31 = particles->m_size;
+  puVar36 = particles->m_data;
+  lVar7 = *(longlong *)&simClothInstance->m_particlePositions;
   uVar30 = (int)(uVar31 + ((int)uVar31 >> 0x1f & 3U)) >> 2;
-  lVar8 = *(longlong *)&param_5->m_particlePositionsPrevious;
+  lVar8 = *(longlong *)&simClothInstance->m_particlePositionsPrevious;
   if ((short)uVar30 != 0) {
     lVar37 = 0;
     uVar38 = (ulonglong)(uVar30 & 0xffff);
@@ -16965,7 +17167,7 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
       uVar35 = (ulonglong)puVar36[2];
       uVar33 = (ulonglong)*puVar36;
       lVar32 = (ulonglong)puVar36[3] * 0x10;
-      auVar5 = *(undefined1 (*) [16])(lVar37 + (longlong)param_3->m_data);
+      auVar5 = *(undefined1 (*) [16])(lVar37 + (longlong)radii->m_data);
       auVar56 = *(undefined1 (*) [16])(lVar7 + uVar35 * 0x10);
       auVar57 = *(undefined1 (*) [16])(lVar7 + uVar33 * 0x10);
       auVar51 = *(undefined1 (*) [16])(lVar7 + uVar34 * 0x10);
@@ -17034,7 +17236,7 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
       auVar43._8_4_ = auVar51._8_4_ * fVar23;
       fVar27 = auVar39._12_4_;
       auVar43._12_4_ = auVar51._12_4_ * fVar27;
-      puVar1 = (undefined8 *)(lVar37 + (longlong)param_4->m_data);
+      puVar1 = (undefined8 *)(lVar37 + (longlong)frictions->m_data);
       uVar28 = *puVar1;
       uVar29 = puVar1[1];
       auVar5 = vsubps_avx(auVar69,auVar5);
@@ -17048,10 +17250,11 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
         auVar44._12_4_ = fVar3;
         auVar5 = *(undefined1 (*) [16])(lVar8 + uVar33 * 0x10);
         auVar41 = vsubps_avx(auVar57,auVar40);
-        auVar42 = vsubps_avx(auVar40,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
+        auVar42 = vsubps_avx(auVar40,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
         auVar40 = vdpps_avx(auVar41,auVar45,0x7f);
         auVar41 = vsubps_avx(auVar44,auVar40);
-        auVar40 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
+        auVar40 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
         auVar70._0_4_ = auVar41._0_4_ * fVar4 + auVar57._0_4_;
         auVar70._4_4_ = auVar41._4_4_ * fVar16 + auVar57._4_4_;
         auVar70._8_4_ = auVar41._8_4_ * fVar20 + auVar57._8_4_;
@@ -17068,11 +17271,14 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
         auVar54._12_4_ = auVar57._12_4_ * auVar40._12_4_;
         auVar57 = vsubps_avx(auVar54,auVar60);
         auVar57 = vshufps_avx(auVar57,auVar57,0xc9);
-        auVar61._0_4_ = (auVar57._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar61._4_4_ = (auVar57._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * param_6;
-        auVar61._8_4_ = (auVar57._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * param_6;
-        auVar61._12_4_ = (auVar57._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * param_6
-        ;
+        auVar61._0_4_ =
+             (auVar57._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar61._4_4_ =
+             (auVar57._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * timestep;
+        auVar61._8_4_ =
+             (auVar57._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * timestep;
+        auVar61._12_4_ =
+             (auVar57._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * timestep;
         auVar57 = vsubps_avx(auVar70,auVar5);
         auVar40 = vsubps_avx(auVar57,auVar61);
         local_f8 = (float)uVar28;
@@ -17099,12 +17305,13 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
         auVar45 = vsubps_avx(auVar5,auVar53);
         auVar45 = vdpps_avx(auVar45,auVar47,0x7f);
         auVar45 = vsubps_avx(auVar46,auVar45);
-        auVar53 = vsubps_avx(auVar53,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
+        auVar53 = vsubps_avx(auVar53,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
         auVar71._0_4_ = auVar45._0_4_ * fVar13 + auVar5._0_4_;
         auVar71._4_4_ = auVar45._4_4_ * fVar17 + auVar5._4_4_;
         auVar71._8_4_ = auVar45._8_4_ * fVar21 + auVar5._8_4_;
         auVar71._12_4_ = auVar45._12_4_ * fVar25 + auVar5._12_4_;
-        auVar5 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
+        auVar5 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
         auVar45 = vshufps_avx(auVar53,auVar53,0xc9);
         auVar62._0_4_ = auVar45._0_4_ * auVar5._0_4_;
         auVar62._4_4_ = auVar45._4_4_ * auVar5._4_4_;
@@ -17117,10 +17324,14 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
         auVar55._12_4_ = auVar5._12_4_ * auVar53._12_4_;
         auVar5 = vsubps_avx(auVar62,auVar55);
         auVar5 = vshufps_avx(auVar5,auVar5,0xc9);
-        auVar53._0_4_ = (auVar5._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar53._4_4_ = (auVar5._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * param_6;
-        auVar53._8_4_ = (auVar5._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * param_6;
-        auVar53._12_4_ = (auVar5._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * param_6;
+        auVar53._0_4_ =
+             (auVar5._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar53._4_4_ =
+             (auVar5._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * timestep;
+        auVar53._8_4_ =
+             (auVar5._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * timestep;
+        auVar53._12_4_ =
+             (auVar5._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * timestep;
         auVar5 = vsubps_avx(auVar71,auVar57);
         auVar45 = vsubps_avx(auVar5,auVar53);
         fStack_f4 = (float)((ulonglong)uVar28 >> 0x20);
@@ -17147,12 +17358,13 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
         auVar47 = vsubps_avx(auVar5,auVar56);
         auVar47 = vdpps_avx(auVar47,auVar49,0x7f);
         auVar47 = vsubps_avx(auVar48,auVar47);
-        auVar45 = vsubps_avx(auVar56,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
+        auVar45 = vsubps_avx(auVar56,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
         auVar72._0_4_ = auVar47._0_4_ * fVar14 + auVar5._0_4_;
         auVar72._4_4_ = auVar47._4_4_ * fVar18 + auVar5._4_4_;
         auVar72._8_4_ = auVar47._8_4_ * fVar22 + auVar5._8_4_;
         auVar72._12_4_ = auVar47._12_4_ * fVar26 + auVar5._12_4_;
-        auVar5 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
+        auVar5 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
         auVar56 = vshufps_avx(auVar45,auVar45,0xc9);
         auVar63._0_4_ = auVar56._0_4_ * auVar5._0_4_;
         auVar63._4_4_ = auVar56._4_4_ * auVar5._4_4_;
@@ -17165,10 +17377,14 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
         auVar56._12_4_ = auVar5._12_4_ * auVar45._12_4_;
         auVar5 = vsubps_avx(auVar63,auVar56);
         auVar5 = vshufps_avx(auVar5,auVar5,0xc9);
-        auVar64._0_4_ = (auVar5._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar64._4_4_ = (auVar5._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * param_6;
-        auVar64._8_4_ = (auVar5._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * param_6;
-        auVar64._12_4_ = (auVar5._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * param_6;
+        auVar64._0_4_ =
+             (auVar5._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar64._4_4_ =
+             (auVar5._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * timestep;
+        auVar64._8_4_ =
+             (auVar5._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * timestep;
+        auVar64._12_4_ =
+             (auVar5._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * timestep;
         auVar5 = vsubps_avx(auVar72,auVar57);
         auVar56 = vsubps_avx(auVar5,auVar64);
         fStack_f0 = (float)uVar29;
@@ -17195,12 +17411,13 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
         auVar57 = vsubps_avx(auVar5,auVar51);
         auVar57 = vdpps_avx(auVar57,auVar39,0x7f);
         auVar57 = vsubps_avx(auVar50,auVar57);
-        auVar51 = vsubps_avx(auVar51,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
+        auVar51 = vsubps_avx(auVar51,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
         auVar73._0_4_ = auVar57._0_4_ * fVar15 + auVar5._0_4_;
         auVar73._4_4_ = auVar57._4_4_ * fVar19 + auVar5._4_4_;
         auVar73._8_4_ = auVar57._8_4_ * fVar23 + auVar5._8_4_;
         auVar73._12_4_ = auVar57._12_4_ * fVar27 + auVar5._12_4_;
-        auVar5 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
+        auVar5 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
         auVar57 = vshufps_avx(auVar51,auVar51,0xc9);
         auVar65._0_4_ = auVar57._0_4_ * auVar5._0_4_;
         auVar65._4_4_ = auVar57._4_4_ * auVar5._4_4_;
@@ -17213,10 +17430,14 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
         auVar57._12_4_ = auVar5._12_4_ * auVar51._12_4_;
         auVar5 = vsubps_avx(auVar65,auVar57);
         auVar5 = vshufps_avx(auVar5,auVar5,0xc9);
-        auVar66._0_4_ = (auVar5._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar66._4_4_ = (auVar5._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * param_6;
-        auVar66._8_4_ = (auVar5._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * param_6;
-        auVar66._12_4_ = (auVar5._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * param_6;
+        auVar66._0_4_ =
+             (auVar5._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar66._4_4_ =
+             (auVar5._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * timestep;
+        auVar66._8_4_ =
+             (auVar5._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * timestep;
+        auVar66._12_4_ =
+             (auVar5._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * timestep;
         auVar5 = vsubps_avx(auVar73,auVar56);
         auVar57 = vsubps_avx(auVar5,auVar66);
         fStack_ec = (float)((ulonglong)uVar29 >> 0x20);
@@ -17236,15 +17457,16 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
       lVar37 = lVar37 + 0x10;
       uVar38 = uVar38 - 1;
     } while (uVar38 != 0);
-    uVar31 = (uint)(ushort)param_2->m_size;
+    uVar31 = (uint)(ushort)particles->m_size;
   }
   if ((uVar31 & 3) != 0) {
     uVar38 = (ulonglong)((ushort)uVar31 & 3);
     do {
       uVar33 = (ulonglong)*puVar36;
       puVar36 = puVar36 + 1;
-      lVar7 = *(longlong *)&param_5->m_simClothData->m_particleDatas;
-      auVar5 = *(undefined1 (*) [16])(*(longlong *)&param_5->m_particlePositions + uVar33 * 0x10);
+      lVar7 = *(longlong *)&simClothInstance->m_simClothData->m_particleDatas;
+      auVar5 = *(undefined1 (*) [16])
+                (*(longlong *)&simClothInstance->m_particlePositions + uVar33 * 0x10);
       fVar3 = *(float *)(lVar7 + 8 + uVar33 * 0x10);
       auVar74._4_4_ = fVar3;
       auVar74._0_4_ = fVar3;
@@ -17268,13 +17490,14 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
       auVar39._12_4_ = auVar58._12_4_ * fVar12;
       auVar51 = vsubps_avx(auVar5,auVar39);
       if (auVar57._0_4_ < 0.0) {
-        lVar8 = *(longlong *)&param_5->m_particlePositionsPrevious;
+        lVar8 = *(longlong *)&simClothInstance->m_particlePositionsPrevious;
         auVar57 = vsubps_avx(auVar5,auVar51);
         auVar57 = vdpps_avx(auVar57,auVar56,0x7f);
         auVar45 = vsubps_avx(auVar74,auVar57);
-        auVar57 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
+        auVar57 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
         auVar47 = *(undefined1 (*) [16])(lVar8 + uVar33 * 0x10);
-        auVar51 = vsubps_avx(auVar51,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
+        auVar51 = vsubps_avx(auVar51,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
         auVar75._0_4_ = auVar45._0_4_ * fVar3 + auVar5._0_4_;
         auVar75._4_4_ = auVar45._4_4_ * fVar10 + auVar5._4_4_;
         auVar75._8_4_ = auVar45._8_4_ * fVar11 + auVar5._8_4_;
@@ -17291,10 +17514,14 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
         auVar59._12_4_ = auVar5._12_4_ * auVar51._12_4_;
         auVar5 = vsubps_avx(auVar67,auVar59);
         auVar5 = vshufps_avx(auVar5,auVar5,0xc9);
-        auVar68._0_4_ = (auVar5._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar68._4_4_ = (auVar5._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * param_6;
-        auVar68._8_4_ = (auVar5._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * param_6;
-        auVar68._12_4_ = (auVar5._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * param_6;
+        auVar68._0_4_ =
+             (auVar5._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar68._4_4_ =
+             (auVar5._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * timestep;
+        auVar68._8_4_ =
+             (auVar5._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * timestep;
+        auVar68._12_4_ =
+             (auVar5._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * timestep;
         auVar5 = vsubps_avx(auVar75,auVar47);
         auVar57 = vsubps_avx(auVar5,auVar68);
         fVar4 = *(float *)(lVar7 + 0xc + uVar33 * 0x10);
@@ -17304,8 +17531,8 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
         auVar52._8_4_ = auVar5._8_4_ * fVar11;
         auVar52._12_4_ = auVar5._12_4_ * fVar12;
         auVar5 = vsubps_avx(auVar57,auVar52);
-        *(undefined1 (*) [16])(*(longlong *)&param_5->m_particlePositions + uVar33 * 0x10) = auVar75
-        ;
+        *(undefined1 (*) [16])(*(longlong *)&simClothInstance->m_particlePositions + uVar33 * 0x10)
+             = auVar75;
         pfVar2 = (float *)(lVar8 + uVar33 * 0x10);
         *pfVar2 = auVar5._0_4_ * fVar4 + auVar47._0_4_;
         pfVar2[1] = auVar5._4_4_ * fVar4 + auVar47._4_4_;
@@ -17324,9 +17551,11 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclRealParticleHandl
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHandler,hclPinchedContactHandlerCPU>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclVirtualParticleHandler *param_7,hclPinchedContactHandlerCPU *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclVirtualParticleHandler *particleTypeHandler,hclPinchedContactHandlerCPU *contactHandler
+          )
 
 {
   float fVar1;
@@ -17383,18 +17612,19 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
   undefined1 auVar52 [16];
   longlong local_c8;
   
-  phVar3 = param_1->m_shape;
-  iVar14 = param_2->m_size;
-  phVar4 = param_5->m_simClothData;
-  if (param_7->m_vcpMode == QUERY_LANDSCAPE) {
-    param_7._0_4_ = 0;
+  phVar3 = pCollidable->m_shape;
+  iVar14 = particles->m_size;
+  phVar4 = simClothInstance->m_simClothData;
+  if (particleTypeHandler->m_vcpMode == QUERY_LANDSCAPE) {
+    particleTypeHandler._0_4_ = 0;
     if (0 < iVar14) {
       local_c8 = 0;
       do {
-        uVar2 = *(ushort *)((longlong)param_2->m_data + local_c8);
-        lVar12 = (ulonglong)uVar2 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar12] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
+        uVar2 = *(ushort *)((longlong)particles->m_data + local_c8);
+        lVar12 = (ulonglong)uVar2 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar12] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
           uVar19 = (ulonglong)uVar2;
           uVar2 = *(ushort *)
                    (*(longlong *)
@@ -17403,7 +17633,7 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
           if (uVar2 != 0xffff) {
             lVar12 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFansLandscape;
             sVar16 = 0;
-            lVar5 = *(longlong *)&param_5->m_particlePositions;
+            lVar5 = *(longlong *)&simClothInstance->m_particlePositions;
             uVar13 = 0;
             uVar20 = (ulonglong)uVar2;
             fVar1 = *(float *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar19 * 0x10);
@@ -17422,10 +17652,10 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
                          &(phVar4->m_virtualCollisionPointsData).m_triangleDictionaryEntries;
                 auVar40 = auVar43._0_16_;
                 auVar52 = vsubps_avx(*(undefined1 (*) [16])
-                                      (*(longlong *)&param_5->m_particlePositions +
+                                      (*(longlong *)&simClothInstance->m_particlePositions +
                                       (ulonglong)*(ushort *)(lVar6 + uVar8 * 6) * 0x10),auVar40);
                 auVar48 = vsubps_avx(*(undefined1 (*) [16])
-                                      (*(longlong *)&param_5->m_particlePositions +
+                                      (*(longlong *)&simClothInstance->m_particlePositions +
                                       (ulonglong)*(ushort *)(lVar6 + 2 + uVar8 * 6) * 0x10),auVar40)
                 ;
                 if (*(char *)(lVar7 + 2 + uVar9 * 4) != '\0') {
@@ -17524,20 +17754,21 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
             }
           }
         }
-        param_7._0_4_ = (uint)param_7 + 1;
+        particleTypeHandler._0_4_ = (uint)particleTypeHandler + 1;
         local_c8 = local_c8 + 2;
-        iVar14 = param_2->m_size;
-      } while ((int)(uint)param_7 < iVar14);
+        iVar14 = particles->m_size;
+      } while ((int)(uint)particleTypeHandler < iVar14);
     }
     uVar19 = 0;
     if ((*(int *)&(phVar4->m_virtualCollisionPointsData).m_edgeFansLandscape.field_0x8 != 0) &&
-       (param_7._0_4_ = 0, uVar20 = uVar19, 0 < iVar14)) {
+       (particleTypeHandler._0_4_ = 0, uVar20 = uVar19, 0 < iVar14)) {
       do {
         uVar18 = (uint)uVar20;
-        uVar2 = *(ushort *)(uVar19 + (longlong)param_2->m_data);
-        lVar12 = (ulonglong)uVar2 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar12] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
+        uVar2 = *(ushort *)(uVar19 + (longlong)particles->m_data);
+        lVar12 = (ulonglong)uVar2 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar12] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
           uVar20 = (ulonglong)uVar2;
           uVar2 = *(ushort *)
                    (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFanIndicesLandscape +
@@ -17545,7 +17776,7 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
           if (uVar2 != 0xffff) {
             lVar12 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFansLandscape;
             uVar13 = 0;
-            lVar5 = *(longlong *)&param_5->m_particlePositions;
+            lVar5 = *(longlong *)&simClothInstance->m_particlePositions;
             uVar8 = (ulonglong)uVar2;
             fVar1 = *(float *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar20 * 0x10);
             auVar47._4_4_ = fVar1;
@@ -17564,7 +17795,8 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
                 ;
                 auVar52 = vsubps_avx(*(undefined1 (*) [16])
                                       ((ulonglong)*(ushort *)(lVar6 + uVar9 * 4) * 0x10 +
-                                      *(longlong *)&param_5->m_particlePositions),auVar43._0_16_);
+                                      *(longlong *)&simClothInstance->m_particlePositions),
+                                     auVar43._0_16_);
                 if (*(char *)(lVar7 + 2 + uVar15 * 4) != '\0') {
                   auVar49 = ZEXT1664(auVar43._0_16_);
                   do {
@@ -17605,28 +17837,29 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
                 }
                 bVar10 = (char)uVar13 + 1;
                 uVar13 = (ushort)bVar10;
-                uVar18 = (uint)param_7;
+                uVar18 = (uint)particleTypeHandler;
               } while (bVar10 < *(byte *)(lVar12 + 6 + uVar8 * 8));
             }
           }
         }
-        param_7._0_4_ = uVar18 + 1;
+        particleTypeHandler._0_4_ = uVar18 + 1;
         uVar19 = uVar19 + 2;
-        uVar20 = (ulonglong)(uint)param_7;
-      } while ((int)(uint)param_7 < param_2->m_size);
+        uVar20 = (ulonglong)(uint)particleTypeHandler;
+      } while ((int)(uint)particleTypeHandler < particles->m_size);
     }
   }
   else {
     uVar20 = 0;
-    param_7._0_4_ = 0;
+    particleTypeHandler._0_4_ = 0;
     uVar19 = uVar20;
     if (0 < iVar14) {
       do {
         uVar18 = (uint)uVar19;
-        uVar2 = *(ushort *)(uVar20 + (longlong)param_2->m_data);
-        lVar12 = (ulonglong)uVar2 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar12] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
+        uVar2 = *(ushort *)(uVar20 + (longlong)particles->m_data);
+        lVar12 = (ulonglong)uVar2 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar12] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
           uVar19 = (ulonglong)uVar2;
           uVar2 = *(ushort *)
                    (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFanIndices +
@@ -17639,7 +17872,7 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
             auVar52._0_4_ = fVar1;
             auVar52._8_4_ = fVar1;
             auVar52._12_4_ = fVar1;
-            lVar5 = *(longlong *)&param_5->m_particlePositions;
+            lVar5 = *(longlong *)&simClothInstance->m_particlePositions;
             uVar8 = (ulonglong)uVar2;
             if (*(char *)(lVar12 + 4 + uVar8 * 6) != '\0') {
               auVar43 = ZEXT1664(*(undefined1 (*) [16])(lVar5 + uVar19 * 0x10));
@@ -17652,10 +17885,10 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
                          &(phVar4->m_virtualCollisionPointsData).m_triangleDictionaryEntries;
                 auVar40 = auVar43._0_16_;
                 auVar48 = vsubps_avx(*(undefined1 (*) [16])
-                                      (*(longlong *)&param_5->m_particlePositions +
+                                      (*(longlong *)&simClothInstance->m_particlePositions +
                                       (ulonglong)*(ushort *)(lVar6 + uVar9 * 6) * 0x10),auVar40);
                 auVar51 = vsubps_avx(*(undefined1 (*) [16])
-                                      (*(longlong *)&param_5->m_particlePositions +
+                                      (*(longlong *)&simClothInstance->m_particlePositions +
                                       (ulonglong)*(ushort *)(lVar6 + 2 + uVar9 * 6) * 0x10),auVar40)
                 ;
                 if (*(char *)(lVar7 + 2 + uVar15 * 4) != '\0') {
@@ -17745,25 +17978,26 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
                   } while (bVar11 < *(byte *)(lVar7 + 2 + uVar15 * 4));
                 }
                 bVar10 = bVar10 + 1;
-                uVar18 = (uint)param_7;
+                uVar18 = (uint)particleTypeHandler;
               } while (bVar10 < *(byte *)(lVar12 + 4 + uVar8 * 6));
             }
           }
         }
-        param_7._0_4_ = uVar18 + 1;
+        particleTypeHandler._0_4_ = uVar18 + 1;
         uVar20 = uVar20 + 2;
-        iVar14 = param_2->m_size;
-        uVar19 = (ulonglong)(uint)param_7;
-      } while ((int)(uint)param_7 < iVar14);
+        iVar14 = particles->m_size;
+        uVar19 = (ulonglong)(uint)particleTypeHandler;
+      } while ((int)(uint)particleTypeHandler < iVar14);
     }
     uVar19 = 0;
     if ((*(int *)&(phVar4->m_virtualCollisionPointsData).m_edgeFans.field_0x8 != 0) &&
        (uVar20 = uVar19, 0 < iVar14)) {
       do {
-        uVar2 = *(ushort *)(uVar20 + (longlong)param_2->m_data);
-        lVar12 = (ulonglong)uVar2 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar12] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
+        uVar2 = *(ushort *)(uVar20 + (longlong)particles->m_data);
+        lVar12 = (ulonglong)uVar2 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar12] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
           uVar8 = (ulonglong)uVar2;
           uVar2 = *(ushort *)
                    (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFanIndices +
@@ -17771,7 +18005,7 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
           if (uVar2 != 0xffff) {
             lVar12 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFans;
             bVar10 = 0;
-            lVar5 = *(longlong *)&param_5->m_particlePositions;
+            lVar5 = *(longlong *)&simClothInstance->m_particlePositions;
             fVar1 = *(float *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar8 * 0x10);
             auVar48._4_4_ = fVar1;
             auVar48._0_4_ = fVar1;
@@ -17789,7 +18023,8 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
                 ;
                 auVar52 = vsubps_avx(*(undefined1 (*) [16])
                                       ((ulonglong)*(ushort *)(lVar6 + uVar15 * 4) * 0x10 +
-                                      *(longlong *)&param_5->m_particlePositions),auVar43._0_16_);
+                                      *(longlong *)&simClothInstance->m_particlePositions),
+                                     auVar43._0_16_);
                 if (*(char *)(lVar7 + 2 + uVar17 * 4) != '\0') {
                   auVar49 = ZEXT1664(auVar43._0_16_);
                   do {
@@ -17832,7 +18067,7 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
         uVar18 = (int)uVar19 + 1;
         uVar19 = (ulonglong)uVar18;
         uVar20 = uVar20 + 2;
-      } while ((int)uVar18 < param_2->m_size);
+      } while ((int)uVar18 < particles->m_size);
     }
   }
   return;
@@ -17844,9 +18079,10 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHandler,hclRegularContactHandler>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclVirtualParticleHandler *param_7,hclRegularContactHandler *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclVirtualParticleHandler *particleTypeHandler,hclRegularContactHandler *contactHandler)
 
 {
   float fVar1;
@@ -17903,24 +18139,24 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
   undefined1 auVar52 [16];
   longlong local_res8;
   
-  phVar3 = param_1->m_shape;
-  iVar11 = param_2->m_size;
-  phVar4 = param_5->m_simClothData;
-  if (param_7->m_vcpMode == QUERY_LANDSCAPE) {
+  phVar3 = pCollidable->m_shape;
+  iVar11 = particles->m_size;
+  phVar4 = simClothInstance->m_simClothData;
+  if (particleTypeHandler->m_vcpMode == QUERY_LANDSCAPE) {
     uVar17 = 0;
-    param_7 = (hclVirtualParticleHandler *)0x0;
+    particleTypeHandler = (hclVirtualParticleHandler *)0x0;
     if (0 < iVar11) {
       local_res8 = 0;
       do {
         sVar15 = 0;
-        uVar18 = (ulonglong)*(ushort *)(local_res8 + (longlong)param_2->m_data);
+        uVar18 = (ulonglong)*(ushort *)(local_res8 + (longlong)particles->m_data);
         uVar2 = *(ushort *)
                  (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFanIndicesLandscape
                  + uVar18 * 2);
         if (uVar2 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFansLandscape;
           bVar14 = 0;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           uVar19 = (ulonglong)uVar2;
           fVar1 = *(float *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar18 * 0x10);
           auVar51._4_4_ = fVar1;
@@ -17938,10 +18174,10 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
                        &(phVar4->m_virtualCollisionPointsData).m_triangleDictionaryEntries;
               auVar40 = auVar43._0_16_;
               auVar52 = vsubps_avx(*(undefined1 (*) [16])
-                                    (*(longlong *)&param_5->m_particlePositions +
+                                    (*(longlong *)&simClothInstance->m_particlePositions +
                                     (ulonglong)*(ushort *)(lVar7 + uVar9 * 6) * 0x10),auVar40);
               auVar48 = vsubps_avx(*(undefined1 (*) [16])
-                                    (*(longlong *)&param_5->m_particlePositions +
+                                    (*(longlong *)&simClothInstance->m_particlePositions +
                                     (ulonglong)*(ushort *)(lVar7 + 2 + uVar9 * 6) * 0x10),auVar40);
               if (*(char *)(lVar8 + 2 + uVar10 * 4) != '\0') {
                 auVar49 = ZEXT1664(auVar40);
@@ -18031,21 +18267,21 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
               }
               bVar14 = bVar14 + 1;
             } while (bVar14 < *(byte *)(lVar5 + 6 + uVar19 * 8));
-            uVar17 = (uint)param_7;
+            uVar17 = (uint)particleTypeHandler;
           }
         }
-        iVar11 = param_2->m_size;
+        iVar11 = particles->m_size;
         uVar17 = uVar17 + 1;
         local_res8 = local_res8 + 2;
-        param_7 = (hclVirtualParticleHandler *)(ulonglong)uVar17;
+        particleTypeHandler = (hclVirtualParticleHandler *)(ulonglong)uVar17;
       } while ((int)uVar17 < iVar11);
     }
     uVar18 = 0;
     if ((*(int *)&(phVar4->m_virtualCollisionPointsData).m_edgeFansLandscape.field_0x8 != 0) &&
-       (param_7 = (hclVirtualParticleHandler *)0x0, uVar19 = uVar18, 0 < iVar11)) {
+       (particleTypeHandler = (hclVirtualParticleHandler *)0x0, uVar19 = uVar18, 0 < iVar11)) {
       do {
         sVar15 = 0;
-        uVar9 = (ulonglong)*(ushort *)(uVar18 + (longlong)param_2->m_data);
+        uVar9 = (ulonglong)*(ushort *)(uVar18 + (longlong)particles->m_data);
         uVar2 = *(ushort *)
                  (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFanIndicesLandscape +
                  uVar9 * 2);
@@ -18053,7 +18289,7 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
         if (uVar2 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFansLandscape;
           uVar13 = 0;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           uVar10 = (ulonglong)uVar2;
           fVar1 = *(float *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar9 * 0x10);
           auVar47._4_4_ = fVar1;
@@ -18070,7 +18306,8 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
               lVar8 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeDictionaryEntries;
               auVar52 = vsubps_avx(*(undefined1 (*) [16])
                                     ((ulonglong)*(ushort *)(lVar7 + uVar19 * 4) * 0x10 +
-                                    *(longlong *)&param_5->m_particlePositions),auVar43._0_16_);
+                                    *(longlong *)&simClothInstance->m_particlePositions),
+                                   auVar43._0_16_);
               if (*(char *)(lVar8 + 2 + uVar16 * 4) != '\0') {
                 auVar49 = ZEXT1664(auVar43._0_16_);
                 do {
@@ -18111,23 +18348,23 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
               bVar14 = (char)uVar13 + 1;
               uVar13 = (ushort)bVar14;
             } while (bVar14 < *(byte *)(lVar5 + 6 + uVar10 * 8));
-            iVar11 = (uint)param_7;
+            iVar11 = (uint)particleTypeHandler;
           }
         }
         uVar17 = iVar11 + 1;
         uVar18 = uVar18 + 2;
-        param_7 = (hclVirtualParticleHandler *)(ulonglong)uVar17;
+        particleTypeHandler = (hclVirtualParticleHandler *)(ulonglong)uVar17;
         uVar19 = (ulonglong)uVar17;
-      } while ((int)uVar17 < param_2->m_size);
+      } while ((int)uVar17 < particles->m_size);
     }
   }
   else {
     uVar19 = 0;
-    param_7 = (hclVirtualParticleHandler *)0x0;
+    particleTypeHandler = (hclVirtualParticleHandler *)0x0;
     uVar18 = uVar19;
     if (0 < iVar11) {
       do {
-        uVar9 = (ulonglong)*(ushort *)(uVar19 + (longlong)param_2->m_data);
+        uVar9 = (ulonglong)*(ushort *)(uVar19 + (longlong)particles->m_data);
         uVar2 = *(ushort *)
                  (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFanIndices +
                  uVar9 * 2);
@@ -18135,7 +18372,7 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
         if (uVar2 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFans;
           uVar13 = 0;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           fVar1 = *(float *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar9 * 0x10);
           auVar52._4_4_ = fVar1;
           auVar52._0_4_ = fVar1;
@@ -18153,10 +18390,10 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
                        &(phVar4->m_virtualCollisionPointsData).m_triangleDictionaryEntries;
               auVar40 = auVar43._0_16_;
               auVar48 = vsubps_avx(*(undefined1 (*) [16])
-                                    (*(longlong *)&param_5->m_particlePositions +
+                                    (*(longlong *)&simClothInstance->m_particlePositions +
                                     (ulonglong)*(ushort *)(lVar7 + uVar18 * 6) * 0x10),auVar40);
               auVar51 = vsubps_avx(*(undefined1 (*) [16])
-                                    (*(longlong *)&param_5->m_particlePositions +
+                                    (*(longlong *)&simClothInstance->m_particlePositions +
                                     (ulonglong)*(ushort *)(lVar7 + 2 + uVar18 * 6) * 0x10),auVar40);
               if (*(char *)(lVar8 + 2 + uVar16 * 4) != '\0') {
                 auVar49 = ZEXT1664(auVar40);
@@ -18243,29 +18480,31 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
               bVar14 = (char)uVar13 + 1;
               uVar13 = (ushort)bVar14;
             } while (bVar14 < *(byte *)(lVar5 + 4 + uVar10 * 6));
-            iVar11 = (uint)param_7;
+            iVar11 = (uint)particleTypeHandler;
           }
         }
         uVar17 = iVar11 + 1;
         uVar19 = uVar19 + 2;
-        param_7 = (hclVirtualParticleHandler *)(ulonglong)uVar17;
-        iVar11 = param_2->m_size;
+        particleTypeHandler = (hclVirtualParticleHandler *)(ulonglong)uVar17;
+        iVar11 = particles->m_size;
         uVar18 = (ulonglong)uVar17;
       } while ((int)uVar17 < iVar11);
     }
     iVar20 = 0;
     if ((*(int *)&(phVar4->m_virtualCollisionPointsData).m_edgeFans.field_0x8 != 0) && (0 < iVar11))
     {
-      param_7 = (hclVirtualParticleHandler *)0x0;
+      particleTypeHandler = (hclVirtualParticleHandler *)0x0;
       do {
-        uVar18 = (ulonglong)*(ushort *)((longlong)&param_7->m_vcpMode + (longlong)param_2->m_data);
+        uVar18 = (ulonglong)
+                 *(ushort *)
+                  ((longlong)&particleTypeHandler->m_vcpMode + (longlong)particles->m_data);
         uVar2 = *(ushort *)
                  (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFanIndices + uVar18 * 2
                  );
         if (uVar2 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFans;
           uVar13 = 0;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           fVar1 = *(float *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar18 * 0x10);
           auVar48._4_4_ = fVar1;
           auVar48._0_4_ = fVar1;
@@ -18282,7 +18521,8 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
               lVar8 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeDictionaryEntries;
               auVar52 = vsubps_avx(*(undefined1 (*) [16])
                                     ((ulonglong)*(ushort *)(lVar7 + uVar9 * 4) * 0x10 +
-                                    *(longlong *)&param_5->m_particlePositions),auVar43._0_16_);
+                                    *(longlong *)&simClothInstance->m_particlePositions),
+                                   auVar43._0_16_);
               if (*(char *)(lVar8 + 2 + uVar10 * 4) != '\0') {
                 auVar49 = ZEXT1664(auVar43._0_16_);
                 do {
@@ -18321,9 +18561,10 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
             } while (bVar14 < *(byte *)(lVar5 + 4 + uVar19 * 6));
           }
         }
-        param_7 = (hclVirtualParticleHandler *)((longlong)&param_7->m_vcpMode + 2);
+        particleTypeHandler =
+             (hclVirtualParticleHandler *)((longlong)&particleTypeHandler->m_vcpMode + 2);
         iVar20 = iVar20 + 1;
-      } while (iVar20 < param_2->m_size);
+      } while (iVar20 < particles->m_size);
     }
   }
   return;
@@ -18338,9 +18579,10 @@ _collideAndSolveSingleCollidable<hclPointContactPlanesShape,hclVirtualParticleHa
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclPinchedContactHandlerCPU>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclRealParticleHandler *param_7,hclPinchedContactHandlerCPU *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclRealParticleHandler *particleTypeHandler,hclPinchedContactHandlerCPU *contactHandler)
 
 {
   float fVar1;
@@ -18430,7 +18672,7 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclPinche
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStack_358;
-  phVar4 = param_1->m_shape;
+  phVar4 = pCollidable->m_shape;
   auVar9._0_8_ = phVar4[1]._padding_;
   auVar9._8_8_ = phVar4[1]._padding_;
   auVar75 = vshufps_avx(auVar9,auVar9,0x55);
@@ -18438,31 +18680,31 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclPinche
   auVar9 = vshufps_avx(auVar9,auVar9,0xaa);
   local_2e8.m128_f32[3] = *(float *)((longlong)&phVar4[1]._padding_ + 4);
   local_2e8.m128_f32[0] =
-       auVar75._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x10 +
-       auVar73._0_4_ * *(float *)&(param_1->m_transform).m_rotation +
-       auVar9._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x20 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[0];
+       auVar75._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x10 +
+       auVar73._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation +
+       auVar9._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x20 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[0];
   local_2e8.m128_f32[1] =
-       auVar75._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x14 +
-       auVar73._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x4 +
-       auVar9._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x24 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[1];
+       auVar75._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x14 +
+       auVar73._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x4 +
+       auVar9._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x24 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[1];
   local_2e8.m128_f32[2] =
-       auVar75._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x18 +
-       auVar73._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x8 +
-       auVar9._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x28 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[2];
-  local_328 = param_3;
-  local_320 = param_2;
+       auVar75._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x18 +
+       auVar73._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x8 +
+       auVar9._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x28 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[2];
+  local_328 = radii;
+  local_320 = particles;
   phVar14 = hclSphereShape::hclSphereShape(local_2d8,(hkSphere *)&local_2e8);
-  uVar19 = param_2->m_size;
-  puVar23 = param_2->m_data;
-  fVar1 = param_1->m_pinchDetectionRadius;
+  uVar19 = particles->m_size;
+  puVar23 = particles->m_data;
+  fVar1 = pCollidable->m_pinchDetectionRadius;
   auVar75._4_4_ = fVar1;
   auVar75._0_4_ = fVar1;
   auVar75._8_4_ = fVar1;
   auVar75._12_4_ = fVar1;
-  lVar5 = *(longlong *)&param_5->m_particlePositions;
+  lVar5 = *(longlong *)&simClothInstance->m_particlePositions;
   uVar12 = (int)(uVar19 + ((int)uVar19 >> 0x1f & 3U)) >> 2;
   if ((short)uVar12 != 0) {
     lVar20 = 0;
@@ -18555,17 +18797,18 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclPinche
       auVar66._8_4_ = fVar1 * fVar59 + fVar33;
       auVar66._12_4_ = fVar1 * fVar60 + fVar34;
       auVar9 = vsubps_avx(auVar36,auVar72);
-      auVar9 = vsubps_avx(auVar9,*(undefined1 (*) [16])(lVar20 + (longlong)param_3->m_data));
+      auVar9 = vsubps_avx(auVar9,*(undefined1 (*) [16])(lVar20 + (longlong)radii->m_data));
       auVar36 = vsubps_avx(auVar9,auVar75);
       auVar9 = vcmpps_avx(auVar36,auVar73,1);
       uVar19 = vmovmskps_avx(auVar9);
       if ((uVar19 & 1) != 0) {
-        uVar18 = uVar18 - param_8->m_minPinchedParticleIndex;
-        auVar61 = vsubps_avx(auVar63,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar9 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        psVar6 = param_8->m_contactPinchPriorityInOut;
-        cVar3 = param_1->m_pinchDetectionPriority;
-        phVar7 = param_8->m_contactEnabledInOut;
+        uVar18 = uVar18 - contactHandler->m_minPinchedParticleIndex;
+        auVar61 = vsubps_avx(auVar63,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        auVar9 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        psVar6 = contactHandler->m_contactPinchPriorityInOut;
+        cVar3 = pCollidable->m_pinchDetectionPriority;
+        phVar7 = contactHandler->m_contactEnabledInOut;
         auVar37 = vshufps_avx(auVar61,auVar61,0xc9);
         auVar48._0_4_ = auVar37._0_4_ * auVar9._0_4_;
         auVar48._4_4_ = auVar37._4_4_ * auVar9._4_4_;
@@ -18576,18 +18819,18 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclPinche
         auVar38._4_4_ = auVar9._4_4_ * auVar61._4_4_;
         auVar38._8_4_ = auVar9._8_4_ * auVar61._8_4_;
         auVar38._12_4_ = auVar9._12_4_ * auVar61._12_4_;
-        fVar1 = param_1->m_pinchDetectionRadius;
+        fVar1 = pCollidable->m_pinchDetectionRadius;
         auVar9 = vsubps_avx(auVar48,auVar38);
         auVar9 = vshufps_avx(auVar9,auVar9,0xc9);
-        auVar49._0_4_ = auVar9._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar49._4_4_ = auVar9._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar49._8_4_ = auVar9._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar49._12_4_ = auVar9._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar18].m_bool = (byte)~psVar6[uVar18] >> 7;
+        auVar49._0_4_ = auVar9._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar49._4_4_ = auVar9._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar49._8_4_ = auVar9._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar49._12_4_ = auVar9._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar18].m_bool = (byte)~psVar6[uVar18] >> 7;
         if (psVar6[uVar18] < cVar3) {
           local_2f8 = auVar36._0_4_;
           psVar6[uVar18] = cVar3;
-          pCVar15 = param_8->m_contactPointsOut + uVar18;
+          pCVar15 = contactHandler->m_contactPointsOut + uVar18;
           auVar24._0_4_ = local_2f8 + fVar1;
           auVar24._4_4_ = local_2f8 + fVar1;
           auVar24._8_4_ = local_2f8 + fVar1;
@@ -18610,12 +18853,13 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclPinche
         }
       }
       if ((uVar19 & 2) != 0) {
-        auVar9 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        uVar17 = uVar17 - param_8->m_minPinchedParticleIndex;
-        auVar61 = vsubps_avx(auVar65,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        psVar6 = param_8->m_contactPinchPriorityInOut;
-        cVar3 = param_1->m_pinchDetectionPriority;
-        phVar7 = param_8->m_contactEnabledInOut;
+        auVar9 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        uVar17 = uVar17 - contactHandler->m_minPinchedParticleIndex;
+        auVar61 = vsubps_avx(auVar65,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        psVar6 = contactHandler->m_contactPinchPriorityInOut;
+        cVar3 = pCollidable->m_pinchDetectionPriority;
+        phVar7 = contactHandler->m_contactEnabledInOut;
         auVar37 = vshufps_avx(auVar9,auVar9,0xc9);
         auVar50._0_4_ = auVar37._0_4_ * auVar61._0_4_;
         auVar50._4_4_ = auVar37._4_4_ * auVar61._4_4_;
@@ -18626,18 +18870,18 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclPinche
         auVar39._4_4_ = auVar37._4_4_ * auVar9._4_4_;
         auVar39._8_4_ = auVar37._8_4_ * auVar9._8_4_;
         auVar39._12_4_ = auVar37._12_4_ * auVar9._12_4_;
-        fVar1 = param_1->m_pinchDetectionRadius;
+        fVar1 = pCollidable->m_pinchDetectionRadius;
         auVar9 = vsubps_avx(auVar39,auVar50);
         auVar9 = vshufps_avx(auVar9,auVar9,0xc9);
-        auVar51._0_4_ = auVar9._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar51._4_4_ = auVar9._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar51._8_4_ = auVar9._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar51._12_4_ = auVar9._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar17].m_bool = (byte)~psVar6[uVar17] >> 7;
+        auVar51._0_4_ = auVar9._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar51._4_4_ = auVar9._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar51._8_4_ = auVar9._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar51._12_4_ = auVar9._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar17].m_bool = (byte)~psVar6[uVar17] >> 7;
         if (psVar6[uVar17] < cVar3) {
           fStack_2f4 = auVar36._4_4_;
           psVar6[uVar17] = cVar3;
-          pCVar15 = param_8->m_contactPointsOut + uVar17;
+          pCVar15 = contactHandler->m_contactPointsOut + uVar17;
           auVar25._0_4_ = fStack_2f4 + fVar1;
           auVar25._4_4_ = fStack_2f4 + fVar1;
           auVar25._8_4_ = fStack_2f4 + fVar1;
@@ -18664,12 +18908,13 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclPinche
         }
       }
       if ((uVar19 & 4) != 0) {
-        auVar9 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        uVar16 = uVar16 - param_8->m_minPinchedParticleIndex;
-        auVar61 = vsubps_avx(auVar66,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        psVar6 = param_8->m_contactPinchPriorityInOut;
-        cVar3 = param_1->m_pinchDetectionPriority;
-        phVar7 = param_8->m_contactEnabledInOut;
+        auVar9 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        uVar16 = uVar16 - contactHandler->m_minPinchedParticleIndex;
+        auVar61 = vsubps_avx(auVar66,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        psVar6 = contactHandler->m_contactPinchPriorityInOut;
+        cVar3 = pCollidable->m_pinchDetectionPriority;
+        phVar7 = contactHandler->m_contactEnabledInOut;
         auVar37 = vshufps_avx(auVar9,auVar9,0xc9);
         auVar52._0_4_ = auVar37._0_4_ * auVar61._0_4_;
         auVar52._4_4_ = auVar37._4_4_ * auVar61._4_4_;
@@ -18680,18 +18925,18 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclPinche
         auVar40._4_4_ = auVar37._4_4_ * auVar9._4_4_;
         auVar40._8_4_ = auVar37._8_4_ * auVar9._8_4_;
         auVar40._12_4_ = auVar37._12_4_ * auVar9._12_4_;
-        fVar1 = param_1->m_pinchDetectionRadius;
+        fVar1 = pCollidable->m_pinchDetectionRadius;
         auVar9 = vsubps_avx(auVar40,auVar52);
         auVar9 = vshufps_avx(auVar9,auVar9,0xc9);
-        auVar53._0_4_ = auVar9._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar53._4_4_ = auVar9._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar53._8_4_ = auVar9._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar53._12_4_ = auVar9._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar16].m_bool = (byte)~psVar6[uVar16] >> 7;
+        auVar53._0_4_ = auVar9._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar53._4_4_ = auVar9._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar53._8_4_ = auVar9._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar53._12_4_ = auVar9._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar16].m_bool = (byte)~psVar6[uVar16] >> 7;
         if (psVar6[uVar16] < cVar3) {
           fStack_2f0 = auVar36._8_4_;
           psVar6[uVar16] = cVar3;
-          pCVar15 = param_8->m_contactPointsOut + uVar16;
+          pCVar15 = contactHandler->m_contactPointsOut + uVar16;
           auVar26._0_4_ = fStack_2f0 + fVar1;
           auVar26._4_4_ = fStack_2f0 + fVar1;
           auVar26._8_4_ = fStack_2f0 + fVar1;
@@ -18718,12 +18963,13 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclPinche
         }
       }
       if ((uVar19 & 8) != 0) {
-        auVar9 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        uVar22 = uVar22 - param_8->m_minPinchedParticleIndex;
-        auVar61 = vsubps_avx(auVar67,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        psVar6 = param_8->m_contactPinchPriorityInOut;
-        cVar3 = param_1->m_pinchDetectionPriority;
-        phVar7 = param_8->m_contactEnabledInOut;
+        auVar9 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        uVar22 = uVar22 - contactHandler->m_minPinchedParticleIndex;
+        auVar61 = vsubps_avx(auVar67,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        psVar6 = contactHandler->m_contactPinchPriorityInOut;
+        cVar3 = pCollidable->m_pinchDetectionPriority;
+        phVar7 = contactHandler->m_contactEnabledInOut;
         auVar37 = vshufps_avx(auVar9,auVar9,0xc9);
         auVar54._0_4_ = auVar37._0_4_ * auVar61._0_4_;
         auVar54._4_4_ = auVar37._4_4_ * auVar61._4_4_;
@@ -18734,18 +18980,18 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclPinche
         auVar41._4_4_ = auVar37._4_4_ * auVar9._4_4_;
         auVar41._8_4_ = auVar37._8_4_ * auVar9._8_4_;
         auVar41._12_4_ = auVar37._12_4_ * auVar9._12_4_;
-        fVar1 = param_1->m_pinchDetectionRadius;
+        fVar1 = pCollidable->m_pinchDetectionRadius;
         auVar9 = vsubps_avx(auVar41,auVar54);
         auVar9 = vshufps_avx(auVar9,auVar9,0xc9);
-        auVar55._0_4_ = auVar9._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar55._4_4_ = auVar9._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar55._8_4_ = auVar9._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar55._12_4_ = auVar9._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar22].m_bool = (byte)~psVar6[uVar22] >> 7;
+        auVar55._0_4_ = auVar9._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar55._4_4_ = auVar9._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar55._8_4_ = auVar9._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar55._12_4_ = auVar9._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar22].m_bool = (byte)~psVar6[uVar22] >> 7;
         if (psVar6[uVar22] < cVar3) {
           fStack_2ec = auVar36._12_4_;
           psVar6[uVar22] = cVar3;
-          pCVar15 = param_8->m_contactPointsOut + uVar22;
+          pCVar15 = contactHandler->m_contactPointsOut + uVar22;
           auVar27._0_4_ = fStack_2ec + fVar1;
           auVar27._4_4_ = fStack_2ec + fVar1;
           auVar27._8_4_ = fStack_2ec + fVar1;
@@ -18769,7 +19015,7 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclPinche
       }
       lVar20 = lVar20 + 0x10;
       uVar21 = uVar21 - 1;
-      param_3 = local_328;
+      radii = local_328;
     } while (uVar21 != 0);
     uVar19 = (uint)(ushort)local_320->m_size;
   }
@@ -18786,7 +19032,8 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclPinche
       auVar69._8_4_ = fVar1;
       auVar69._12_4_ = fVar1;
       auVar36 = vsubps_avx(*(undefined1 (*) [16])
-                            (*(longlong *)&param_5->m_particlePositions + (ulonglong)uVar22 * 0x10),
+                            (*(longlong *)&simClothInstance->m_particlePositions +
+                            (ulonglong)uVar22 * 0x10),
                            (undefined1  [16])(phVar14->m_sphere).m_pos.m_quad);
       auVar73 = vdpps_avx(auVar36,auVar36,0x7f);
       auVar9 = vrsqrtps_avx(auVar73);
@@ -18813,7 +19060,7 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclPinche
       auVar62._8_4_ = auVar64._8_4_ * fVar1 + (phVar14->m_sphere).m_pos.m_quad.m128_f32[2];
       auVar62._12_4_ = auVar64._12_4_ * fVar1 + (phVar14->m_sphere).m_pos.m_quad.m128_f32[3];
       uVar2 = *(undefined4 *)
-               (*(longlong *)&param_5->m_simClothData->m_particleDatas + 8 +
+               (*(longlong *)&simClothInstance->m_simClothData->m_particleDatas + 8 +
                (ulonglong)uVar22 * 0x10);
       auVar28._4_4_ = uVar2;
       auVar28._0_4_ = uVar2;
@@ -18827,12 +19074,13 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclPinche
       auVar9 = vsubps_avx(auVar9,auVar28);
       auVar9 = vsubps_avx(auVar9,auVar75);
       if (auVar9._0_4_ < 0.0) {
-        uVar22 = uVar22 - param_8->m_minPinchedParticleIndex;
-        auVar73 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        auVar37 = vsubps_avx(auVar62,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        cVar3 = param_1->m_pinchDetectionPriority;
-        phVar7 = param_8->m_contactEnabledInOut;
-        psVar6 = param_8->m_contactPinchPriorityInOut;
+        uVar22 = uVar22 - contactHandler->m_minPinchedParticleIndex;
+        auVar73 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        auVar37 = vsubps_avx(auVar62,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        cVar3 = pCollidable->m_pinchDetectionPriority;
+        phVar7 = contactHandler->m_contactEnabledInOut;
+        psVar6 = contactHandler->m_contactPinchPriorityInOut;
         auVar36 = vshufps_avx(auVar73,auVar73,0xc9);
         auVar56._0_4_ = auVar36._0_4_ * auVar37._0_4_;
         auVar56._4_4_ = auVar36._4_4_ * auVar37._4_4_;
@@ -18843,17 +19091,17 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclPinche
         auVar43._4_4_ = auVar36._4_4_ * auVar73._4_4_;
         auVar43._8_4_ = auVar36._8_4_ * auVar73._8_4_;
         auVar43._12_4_ = auVar36._12_4_ * auVar73._12_4_;
-        fVar1 = param_1->m_pinchDetectionRadius;
+        fVar1 = pCollidable->m_pinchDetectionRadius;
         auVar73 = vsubps_avx(auVar43,auVar56);
         auVar73 = vshufps_avx(auVar73,auVar73,0xc9);
-        auVar57._0_4_ = auVar73._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar57._4_4_ = auVar73._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar57._8_4_ = auVar73._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar57._12_4_ = auVar73._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar22].m_bool = (byte)~psVar6[uVar22] >> 7;
+        auVar57._0_4_ = auVar73._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar57._4_4_ = auVar73._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar57._8_4_ = auVar73._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar57._12_4_ = auVar73._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar22].m_bool = (byte)~psVar6[uVar22] >> 7;
         if (psVar6[uVar22] < cVar3) {
           psVar6[uVar22] = cVar3;
-          pCVar15 = param_8->m_contactPointsOut + uVar22;
+          pCVar15 = contactHandler->m_contactPointsOut + uVar22;
           auVar9 = vshufps_avx(auVar9,auVar9,0);
           auVar29._0_4_ = auVar9._0_4_ + fVar1;
           auVar29._4_4_ = auVar9._4_4_ + fVar1;
@@ -18891,9 +19139,10 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclPinche
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclRegularContactHandler>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclRealParticleHandler *param_7,hclRegularContactHandler *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclRealParticleHandler *particleTypeHandler,hclRegularContactHandler *contactHandler)
 
 {
   undefined8 *puVar1;
@@ -18992,7 +19241,7 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclRegula
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStack_378;
-  phVar8 = param_1->m_shape;
+  phVar8 = pCollidable->m_shape;
   auVar11._0_8_ = phVar8[1]._padding_;
   auVar11._8_8_ = phVar8[1]._padding_;
   auVar60 = vshufps_avx(auVar11,auVar11,0x55);
@@ -19000,29 +19249,29 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclRegula
   auVar11 = vshufps_avx(auVar11,auVar11,0xaa);
   local_2e8.m128_f32[3] = *(float *)((longlong)&phVar8[1]._padding_ + 4);
   local_2e8.m128_f32[0] =
-       auVar60._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x10 +
-       auVar34._0_4_ * *(float *)&(param_1->m_transform).m_rotation +
-       auVar11._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x20 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[0];
+       auVar60._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x10 +
+       auVar34._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation +
+       auVar11._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x20 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[0];
   local_2e8.m128_f32[1] =
-       auVar60._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x14 +
-       auVar34._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x4 +
-       auVar11._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x24 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[1];
+       auVar60._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x14 +
+       auVar34._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x4 +
+       auVar11._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x24 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[1];
   local_2e8.m128_f32[2] =
-       auVar60._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x18 +
-       auVar34._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x8 +
-       auVar11._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x28 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[2];
-  local_340 = param_5;
-  local_358 = param_4;
-  local_350 = param_3;
-  local_348 = param_2;
+       auVar60._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x18 +
+       auVar34._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x8 +
+       auVar11._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x28 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[2];
+  local_340 = simClothInstance;
+  local_358 = frictions;
+  local_350 = radii;
+  local_348 = particles;
   phVar18 = hclSphereShape::hclSphereShape(local_2d8,(hkSphere *)&local_2e8);
-  uVar17 = param_2->m_size;
-  lVar9 = *(longlong *)&param_5->m_particlePositions;
-  lVar10 = *(longlong *)&param_5->m_particlePositionsPrevious;
-  puVar22 = param_2->m_data;
+  uVar17 = particles->m_size;
+  lVar9 = *(longlong *)&simClothInstance->m_particlePositions;
+  lVar10 = *(longlong *)&simClothInstance->m_particlePositionsPrevious;
+  puVar22 = particles->m_data;
   uVar16 = (int)(uVar17 + ((int)uVar17 >> 0x1f & 3U)) >> 2;
   if ((short)uVar16 != 0) {
     lVar21 = 0;
@@ -19039,7 +19288,7 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclRegula
       auVar76._12_4_ = fVar3;
       uVar6 = puVar22[2];
       uVar26 = (ulonglong)uVar5;
-      auVar34 = *(undefined1 (*) [16])((longlong)param_3->m_data + lVar21);
+      auVar34 = *(undefined1 (*) [16])((longlong)radii->m_data + lVar21);
       uVar7 = puVar22[3];
       uVar23 = (ulonglong)*puVar22;
       uVar24 = (ulonglong)uVar6;
@@ -19128,12 +19377,13 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclRegula
         auVar41 = vsubps_avx(auVar11,auVar70);
         auVar41 = vdpps_avx(auVar41,auVar78,0x7f);
         auVar41 = vsubps_avx(auVar28,auVar41);
-        auVar42 = vsubps_avx(auVar70,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
+        auVar42 = vsubps_avx(auVar70,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
         auVar62._0_4_ = auVar41._0_4_ * auVar78._0_4_ + auVar11._0_4_;
         auVar62._4_4_ = auVar41._4_4_ * auVar78._4_4_ + auVar11._4_4_;
         auVar62._8_4_ = auVar41._8_4_ * auVar78._8_4_ + auVar11._8_4_;
         auVar62._12_4_ = auVar41._12_4_ * auVar78._12_4_ + auVar11._12_4_;
-        auVar11 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
+        auVar11 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
         auVar41 = vshufps_avx(auVar42,auVar42,0xc9);
         auVar49._0_4_ = auVar41._0_4_ * auVar11._0_4_;
         auVar49._4_4_ = auVar41._4_4_ * auVar11._4_4_;
@@ -19146,11 +19396,14 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclRegula
         auVar43._12_4_ = auVar11._12_4_ * auVar42._12_4_;
         auVar11 = vsubps_avx(auVar49,auVar43);
         auVar11 = vshufps_avx(auVar11,auVar11,0xc9);
-        auVar50._0_4_ = (auVar11._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar50._4_4_ = (auVar11._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * param_6;
-        auVar50._8_4_ = (auVar11._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * param_6;
-        auVar50._12_4_ = (auVar11._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * param_6
-        ;
+        auVar50._0_4_ =
+             (auVar11._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar50._4_4_ =
+             (auVar11._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * timestep;
+        auVar50._8_4_ =
+             (auVar11._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * timestep;
+        auVar50._12_4_ =
+             (auVar11._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * timestep;
         auVar11 = vsubps_avx(auVar62,auVar60);
         auVar41 = vsubps_avx(auVar11,auVar50);
         local_2f8 = (float)uVar12;
@@ -19181,12 +19434,13 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclRegula
         auVar60 = vsubps_avx(auVar11,auVar14);
         auVar60 = vdpps_avx(auVar60,auVar61,0x7f);
         auVar60 = vsubps_avx(auVar30,auVar60);
-        auVar41 = vsubps_avx(auVar14,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
+        auVar41 = vsubps_avx(auVar14,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
         auVar63._0_4_ = auVar60._0_4_ * auVar61._0_4_ + auVar11._0_4_;
         auVar63._4_4_ = auVar60._4_4_ * auVar61._4_4_ + auVar11._4_4_;
         auVar63._8_4_ = auVar60._8_4_ * auVar61._8_4_ + auVar11._8_4_;
         auVar63._12_4_ = auVar60._12_4_ * auVar61._12_4_ + auVar11._12_4_;
-        auVar11 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
+        auVar11 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
         auVar60 = vshufps_avx(auVar41,auVar41,0xc9);
         auVar51._0_4_ = auVar60._0_4_ * auVar11._0_4_;
         auVar51._4_4_ = auVar60._4_4_ * auVar11._4_4_;
@@ -19199,11 +19453,14 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclRegula
         auVar44._12_4_ = auVar11._12_4_ * auVar41._12_4_;
         auVar11 = vsubps_avx(auVar51,auVar44);
         auVar11 = vshufps_avx(auVar11,auVar11,0xc9);
-        auVar52._0_4_ = (auVar11._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar52._4_4_ = (auVar11._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * param_6;
-        auVar52._8_4_ = (auVar11._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * param_6;
-        auVar52._12_4_ = (auVar11._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * param_6
-        ;
+        auVar52._0_4_ =
+             (auVar11._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar52._4_4_ =
+             (auVar11._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * timestep;
+        auVar52._8_4_ =
+             (auVar11._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * timestep;
+        auVar52._12_4_ =
+             (auVar11._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * timestep;
         auVar11 = *(undefined1 (*) [16])(lVar10 + (ulonglong)uVar5 * 0x10);
         auVar60 = vsubps_avx(auVar63,auVar11);
         auVar41 = vsubps_avx(auVar60,auVar52);
@@ -19235,12 +19492,13 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclRegula
         auVar60 = vsubps_avx(auVar11,auVar15);
         auVar60 = vdpps_avx(auVar60,auVar68,0x7f);
         auVar60 = vsubps_avx(auVar32,auVar60);
-        auVar41 = vsubps_avx(auVar15,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
+        auVar41 = vsubps_avx(auVar15,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
         auVar64._0_4_ = auVar60._0_4_ * auVar68._0_4_ + auVar11._0_4_;
         auVar64._4_4_ = auVar60._4_4_ * auVar68._4_4_ + auVar11._4_4_;
         auVar64._8_4_ = auVar60._8_4_ * auVar68._8_4_ + auVar11._8_4_;
         auVar64._12_4_ = auVar60._12_4_ * auVar68._12_4_ + auVar11._12_4_;
-        auVar11 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
+        auVar11 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
         auVar60 = vshufps_avx(auVar41,auVar41,0xc9);
         auVar53._0_4_ = auVar60._0_4_ * auVar11._0_4_;
         auVar53._4_4_ = auVar60._4_4_ * auVar11._4_4_;
@@ -19253,11 +19511,14 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclRegula
         auVar45._12_4_ = auVar11._12_4_ * auVar41._12_4_;
         auVar11 = vsubps_avx(auVar53,auVar45);
         auVar11 = vshufps_avx(auVar11,auVar11,0xc9);
-        auVar54._0_4_ = (auVar11._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar54._4_4_ = (auVar11._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * param_6;
-        auVar54._8_4_ = (auVar11._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * param_6;
-        auVar54._12_4_ = (auVar11._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * param_6
-        ;
+        auVar54._0_4_ =
+             (auVar11._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar54._4_4_ =
+             (auVar11._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * timestep;
+        auVar54._8_4_ =
+             (auVar11._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * timestep;
+        auVar54._12_4_ =
+             (auVar11._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * timestep;
         auVar11 = *(undefined1 (*) [16])(lVar10 + (ulonglong)uVar6 * 0x10);
         auVar60 = vsubps_avx(auVar64,auVar11);
         auVar41 = vsubps_avx(auVar60,auVar54);
@@ -19277,7 +19538,8 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclRegula
       }
       if ((uVar17 & 8) != 0) {
         auVar11 = *(undefined1 (*) [16])(lVar9 + uVar20 * 0x10);
-        auVar41 = vsubps_avx(auVar74,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
+        auVar41 = vsubps_avx(auVar74,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
         uStack_2fc = auVar34._12_4_;
         auVar34._4_4_ = uStack_2fc;
         auVar34._0_4_ = uStack_2fc;
@@ -19286,7 +19548,7 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclRegula
         auVar60 = vsubps_avx(auVar11,auVar74);
         auVar60 = vdpps_avx(auVar60,auVar67,0x7f);
         auVar34 = vsubps_avx(auVar34,auVar60);
-        auVar60 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
+        auVar60 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
         auVar65._0_4_ = auVar34._0_4_ * auVar67._0_4_ + auVar11._0_4_;
         auVar65._4_4_ = auVar34._4_4_ * auVar67._4_4_ + auVar11._4_4_;
         auVar65._8_4_ = auVar34._8_4_ * auVar67._8_4_ + auVar11._8_4_;
@@ -19303,11 +19565,14 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclRegula
         auVar46._12_4_ = auVar11._12_4_ * auVar60._12_4_;
         auVar11 = vsubps_avx(auVar46,auVar55);
         auVar11 = vshufps_avx(auVar11,auVar11,0xc9);
-        auVar56._0_4_ = (auVar11._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar56._4_4_ = (auVar11._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * param_6;
-        auVar56._8_4_ = (auVar11._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * param_6;
-        auVar56._12_4_ = (auVar11._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * param_6
-        ;
+        auVar56._0_4_ =
+             (auVar11._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar56._4_4_ =
+             (auVar11._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * timestep;
+        auVar56._8_4_ =
+             (auVar11._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * timestep;
+        auVar56._12_4_ =
+             (auVar11._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * timestep;
         pauVar19 = (undefined1 (*) [16])((ulonglong)uVar7 * 0x10 + lVar10);
         auVar11 = *pauVar19;
         auVar60 = vsubps_avx(auVar65,auVar11);
@@ -19328,10 +19593,10 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclRegula
       lVar21 = lVar21 + 0x10;
       auVar60 = ZEXT816(0) << 0x20;
       uVar25 = uVar25 - 1;
-      param_3 = local_350;
+      radii = local_350;
     } while (uVar25 != 0);
     uVar17 = (uint)(ushort)local_348->m_size;
-    param_5 = local_340;
+    simClothInstance = local_340;
   }
   if ((uVar17 & 3) != 0) {
     auVar77._0_12_ = ZEXT812(0);
@@ -19345,10 +19610,10 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclRegula
       auVar71._0_4_ = fVar3;
       auVar71._8_4_ = fVar3;
       auVar71._12_4_ = fVar3;
-      lVar9 = *(longlong *)&param_5->m_particlePositions;
+      lVar9 = *(longlong *)&simClothInstance->m_particlePositions;
       auVar34 = vsubps_avx(*(undefined1 (*) [16])(lVar9 + uVar20 * 0x10),
                            (undefined1  [16])(phVar18->m_sphere).m_pos.m_quad);
-      lVar10 = *(longlong *)&param_5->m_simClothData->m_particleDatas;
+      lVar10 = *(longlong *)&simClothInstance->m_simClothData->m_particleDatas;
       auVar60 = vdpps_avx(auVar34,auVar34,0x7f);
       auVar11 = vrsqrtps_avx(auVar60);
       fVar27 = auVar11._0_4_;
@@ -19386,13 +19651,14 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclRegula
       auVar11 = vsubps_avx(auVar11,auVar73);
       if (auVar11._0_4_ < 0.0) {
         auVar11 = *(undefined1 (*) [16])(lVar9 + uVar20 * 0x10);
-        lVar21 = *(longlong *)&param_5->m_particlePositionsPrevious;
+        lVar21 = *(longlong *)&simClothInstance->m_particlePositionsPrevious;
         auVar60 = vsubps_avx(auVar11,auVar69);
         auVar60 = vdpps_avx(auVar60,auVar75,0x7f);
         auVar41 = vsubps_avx(auVar73,auVar60);
-        auVar42 = vsubps_avx(auVar69,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
+        auVar42 = vsubps_avx(auVar69,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
         auVar60 = *(undefined1 (*) [16])(lVar21 + uVar20 * 0x10);
-        auVar34 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
+        auVar34 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
         auVar66._0_4_ = auVar41._0_4_ * auVar75._0_4_ + auVar11._0_4_;
         auVar66._4_4_ = auVar41._4_4_ * auVar75._4_4_ + auVar11._4_4_;
         auVar66._8_4_ = auVar41._8_4_ * auVar75._8_4_ + auVar11._8_4_;
@@ -19409,11 +19675,14 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclRegula
         auVar48._12_4_ = auVar11._12_4_ * auVar34._12_4_;
         auVar11 = vsubps_avx(auVar48,auVar57);
         auVar11 = vshufps_avx(auVar11,auVar11,0xc9);
-        auVar58._0_4_ = (auVar11._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar58._4_4_ = (auVar11._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * param_6;
-        auVar58._8_4_ = (auVar11._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * param_6;
-        auVar58._12_4_ = (auVar11._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * param_6
-        ;
+        auVar58._0_4_ =
+             (auVar11._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar58._4_4_ =
+             (auVar11._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * timestep;
+        auVar58._8_4_ =
+             (auVar11._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * timestep;
+        auVar58._12_4_ =
+             (auVar11._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * timestep;
         auVar11 = vsubps_avx(auVar66,auVar60);
         auVar34 = vsubps_avx(auVar11,auVar58);
         fVar3 = *(float *)(lVar10 + 0xc + uVar20 * 0x10);
@@ -19445,9 +19714,11 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclRealParticleHandler,hclRegula
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclPinchedContactHandlerCPU>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclVirtualParticleHandler *param_7,hclPinchedContactHandlerCPU *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclVirtualParticleHandler *particleTypeHandler,hclPinchedContactHandlerCPU *contactHandler
+          )
 
 {
   undefined4 uVar1;
@@ -19551,7 +19822,7 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclPin
   local_b8 = in_ZMM14._0_16_;
   local_c8 = in_ZMM15._0_16_;
   local_d8 = __security_cookie ^ (ulonglong)auStack_338;
-  phVar4 = param_1->m_shape;
+  phVar4 = pCollidable->m_shape;
   auVar9._0_8_ = phVar4[1]._padding_;
   auVar9._8_8_ = phVar4[1]._padding_;
   auVar62 = vshufps_avx(auVar9,auVar9,0x55);
@@ -19559,38 +19830,39 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclPin
   auVar9 = vshufps_avx(auVar9,auVar9,0xaa);
   local_2e8.m128_f32[3] = *(float *)((longlong)&phVar4[1]._padding_ + 4);
   local_2e8.m128_f32[0] =
-       auVar62._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x10 +
-       auVar57._0_4_ * *(float *)&(param_1->m_transform).m_rotation +
-       auVar9._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x20 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[0];
+       auVar62._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x10 +
+       auVar57._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation +
+       auVar9._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x20 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[0];
   local_2e8.m128_f32[1] =
-       auVar62._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x14 +
-       auVar57._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x4 +
-       auVar9._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x24 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[1];
+       auVar62._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x14 +
+       auVar57._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x4 +
+       auVar9._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x24 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[1];
   local_2e8.m128_f32[2] =
-       auVar62._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x18 +
-       auVar57._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x8 +
-       auVar9._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x28 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[2];
-  local_308 = param_5;
-  local_310 = param_1;
-  local_300 = param_2;
+       auVar62._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x18 +
+       auVar57._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x8 +
+       auVar9._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x28 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[2];
+  local_308 = simClothInstance;
+  local_310 = pCollidable;
+  local_300 = particles;
   phVar10 = hclSphereShape::hclSphereShape(local_2d8,(hkSphere *)&local_2e8);
   uVar11 = 0;
-  phVar5 = param_5->m_simClothData;
+  phVar5 = simClothInstance->m_simClothData;
   iVar21 = local_300->m_size;
   auVar60 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
   local_318 = 0;
-  if (param_7->m_vcpMode == QUERY_LANDSCAPE) {
+  if (particleTypeHandler->m_vcpMode == QUERY_LANDSCAPE) {
     uVar14 = uVar11;
     if (0 < iVar21) {
       do {
         uVar20 = (uint)uVar11;
         uVar3 = *(ushort *)((longlong)local_300->m_data + uVar14);
-        lVar16 = (ulonglong)uVar3 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar16] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar16].m_bool == '\0')) {
+        lVar16 = (ulonglong)uVar3 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar16] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar16].m_bool == '\0')) {
           uVar11 = (ulonglong)uVar3;
           uVar3 = *(ushort *)
                    (*(longlong *)
@@ -19606,7 +19878,7 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclPin
             auVar61._0_4_ = uVar1;
             auVar61._8_4_ = uVar1;
             auVar61._12_4_ = uVar1;
-            param_1 = local_310;
+            pCollidable = local_310;
             if (*(char *)(lVar16 + 6 + uVar13 * 8) != '\0') {
               auVar59 = ZEXT1664(*(undefined1 (*) [16])(lVar17 + uVar11 * 0x10));
               do {
@@ -19749,7 +20021,7 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclPin
         local_318 = uVar20 + 1;
         uVar11 = (ulonglong)local_318;
         iVar21 = local_300->m_size;
-        param_5 = local_308;
+        simClothInstance = local_308;
         uVar14 = uVar14 + 2;
       } while ((int)local_318 < iVar21);
     }
@@ -19759,9 +20031,10 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclPin
       lVar16 = 0;
       do {
         uVar3 = *(ushort *)(lVar16 + (longlong)local_300->m_data);
-        lVar17 = (ulonglong)uVar3 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar17] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar17].m_bool == '\0')) {
+        lVar17 = (ulonglong)uVar3 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar17] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar17].m_bool == '\0')) {
           uVar11 = (ulonglong)uVar3;
           uVar3 = *(ushort *)
                    (*(longlong *)&(phVar5->m_virtualCollisionPointsData).m_edgeFanIndicesLandscape +
@@ -19769,14 +20042,14 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclPin
           if (uVar3 != 0xffff) {
             lVar17 = *(longlong *)&(phVar5->m_virtualCollisionPointsData).m_edgeFansLandscape;
             bVar18 = 0;
-            lVar6 = *(longlong *)&param_5->m_particlePositions;
+            lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
             uVar14 = (ulonglong)uVar3;
             uVar1 = *(undefined4 *)(*(longlong *)&phVar5->m_particleDatas + 8 + uVar11 * 0x10);
             auVar65._4_4_ = uVar1;
             auVar65._0_4_ = uVar1;
             auVar65._8_4_ = uVar1;
             auVar65._12_4_ = uVar1;
-            param_1 = local_310;
+            pCollidable = local_310;
             if (*(char *)(lVar17 + 6 + uVar14 * 8) != '\0') {
               auVar59 = ZEXT1664(*(undefined1 (*) [16])(lVar6 + uVar11 * 0x10));
               do {
@@ -19788,7 +20061,8 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclPin
                 ;
                 auVar9 = vsubps_avx(*(undefined1 (*) [16])
                                      ((ulonglong)*(ushort *)(lVar7 + uVar13 * 4) * 0x10 +
-                                     *(longlong *)&param_5->m_particlePositions),auVar59._0_16_);
+                                     *(longlong *)&simClothInstance->m_particlePositions),
+                                    auVar59._0_16_);
                 if (*(char *)(lVar8 + 2 + uVar12 * 4) != '\0') {
                   auVar56 = ZEXT1664(auVar59._0_16_);
                   auVar63._0_12_ = ZEXT812(0);
@@ -19867,9 +20141,10 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclPin
       do {
         uVar20 = (uint)uVar11;
         uVar3 = *(ushort *)((longlong)local_300->m_data + uVar14);
-        lVar16 = (ulonglong)uVar3 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar16] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar16].m_bool == '\0')) {
+        lVar16 = (ulonglong)uVar3 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar16] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar16].m_bool == '\0')) {
           uVar11 = (ulonglong)uVar3;
           uVar3 = *(ushort *)
                    (*(longlong *)&(phVar5->m_virtualCollisionPointsData).m_triangleFanIndices +
@@ -19884,7 +20159,7 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclPin
             auVar62._12_4_ = uVar1;
             lVar17 = *(longlong *)&local_308->m_particlePositions;
             uVar13 = (ulonglong)uVar3;
-            param_1 = local_310;
+            pCollidable = local_310;
             if (*(char *)(lVar16 + 4 + uVar13 * 6) != '\0') {
               auVar59 = ZEXT1664(*(undefined1 (*) [16])(lVar17 + uVar11 * 0x10));
               do {
@@ -20027,7 +20302,7 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclPin
         local_318 = uVar20 + 1;
         uVar11 = (ulonglong)local_318;
         iVar21 = local_300->m_size;
-        param_5 = local_308;
+        simClothInstance = local_308;
         uVar14 = uVar14 + 2;
       } while ((int)local_318 < iVar21);
     }
@@ -20037,9 +20312,10 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclPin
       lVar16 = 0;
       do {
         uVar3 = *(ushort *)(lVar16 + (longlong)local_300->m_data);
-        lVar17 = (ulonglong)uVar3 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar17] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar17].m_bool == '\0')) {
+        lVar17 = (ulonglong)uVar3 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar17] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar17].m_bool == '\0')) {
           uVar11 = (ulonglong)uVar3;
           uVar3 = *(ushort *)
                    (*(longlong *)&(phVar5->m_virtualCollisionPointsData).m_edgeFanIndices +
@@ -20047,14 +20323,14 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclPin
           if (uVar3 != 0xffff) {
             lVar17 = *(longlong *)&(phVar5->m_virtualCollisionPointsData).m_edgeFans;
             bVar18 = 0;
-            lVar6 = *(longlong *)&param_5->m_particlePositions;
+            lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
             uVar1 = *(undefined4 *)(*(longlong *)&phVar5->m_particleDatas + 8 + uVar11 * 0x10);
             auVar57._4_4_ = uVar1;
             auVar57._0_4_ = uVar1;
             auVar57._8_4_ = uVar1;
             auVar57._12_4_ = uVar1;
             uVar14 = (ulonglong)uVar3;
-            param_1 = local_310;
+            pCollidable = local_310;
             if (*(char *)(lVar17 + 4 + uVar14 * 6) != '\0') {
               auVar59 = ZEXT1664(*(undefined1 (*) [16])(lVar6 + uVar11 * 0x10));
               do {
@@ -20066,7 +20342,8 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclPin
                 ;
                 auVar9 = vsubps_avx(*(undefined1 (*) [16])
                                      ((ulonglong)*(ushort *)(lVar7 + uVar13 * 4) * 0x10 +
-                                     *(longlong *)&param_5->m_particlePositions),auVar59._0_16_);
+                                     *(longlong *)&simClothInstance->m_particlePositions),
+                                    auVar59._0_16_);
                 if (*(char *)(lVar8 + 2 + uVar12 * 4) != '\0') {
                   auVar56 = ZEXT1664(auVar59._0_16_);
                   auVar64._0_12_ = ZEXT812(0);
@@ -20151,9 +20428,10 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclPin
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclRegularContactHandler>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclVirtualParticleHandler *param_7,hclRegularContactHandler *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclVirtualParticleHandler *particleTypeHandler,hclRegularContactHandler *contactHandler)
 
 {
   undefined4 uVar1;
@@ -20253,8 +20531,8 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclReg
   local_a8 = in_ZMM13._0_16_;
   local_c8 = in_ZMM15._0_16_;
   local_d8 = __security_cookie ^ (ulonglong)auStack_338;
-  phVar3 = param_1->m_shape;
-  local_310 = param_5;
+  phVar3 = pCollidable->m_shape;
+  local_310 = simClothInstance;
   auVar9._0_8_ = phVar3[1]._padding_;
   auVar9._8_8_ = phVar3[1]._padding_;
   auVar62 = vshufps_avx(auVar9,auVar9,0x55);
@@ -20262,28 +20540,28 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclReg
   auVar9 = vshufps_avx(auVar9,auVar9,0xaa);
   local_2e8.m128_f32[3] = *(float *)((longlong)&phVar3[1]._padding_ + 4);
   local_2e8.m128_f32[0] =
-       auVar62._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x10 +
-       auVar57._0_4_ * *(float *)&(param_1->m_transform).m_rotation +
-       auVar9._0_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x20 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[0];
+       auVar62._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x10 +
+       auVar57._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation +
+       auVar9._0_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x20 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[0];
   local_2e8.m128_f32[1] =
-       auVar62._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x14 +
-       auVar57._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x4 +
-       auVar9._4_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x24 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[1];
+       auVar62._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x14 +
+       auVar57._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x4 +
+       auVar9._4_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x24 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[1];
   local_2e8.m128_f32[2] =
-       auVar62._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x18 +
-       auVar57._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x8 +
-       auVar9._8_4_ * *(float *)&(param_1->m_transform).m_rotation.field_0x28 +
-       (param_1->m_transform).m_translation.m_quad.m128_f32[2];
-  local_308 = param_2;
+       auVar62._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x18 +
+       auVar57._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x8 +
+       auVar9._8_4_ * *(float *)&(pCollidable->m_transform).m_rotation.field_0x28 +
+       (pCollidable->m_transform).m_translation.m_quad.m128_f32[2];
+  local_308 = particles;
   phVar10 = hclSphereShape::hclSphereShape(local_2d8,(hkSphere *)&local_2e8);
   uVar11 = 0;
-  phVar4 = param_5->m_simClothData;
+  phVar4 = simClothInstance->m_simClothData;
   auVar60 = ZEXT1664((undefined1  [16])hkMath::hkSse_floatThree);
   iVar15 = local_308->m_size;
   uVar20 = 0;
-  if (param_7->m_vcpMode == QUERY_LANDSCAPE) {
+  if (particleTypeHandler->m_vcpMode == QUERY_LANDSCAPE) {
     uVar13 = uVar11;
     if (0 < iVar15) {
       do {
@@ -20294,7 +20572,7 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclReg
         uVar19 = (uint)uVar11;
         if (uVar2 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFansLandscape;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           bVar16 = 0;
           uVar12 = (ulonglong)uVar2;
           uVar1 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar17 * 0x10);
@@ -20302,7 +20580,7 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclReg
           auVar61._0_4_ = uVar1;
           auVar61._8_4_ = uVar1;
           auVar61._12_4_ = uVar1;
-          param_5 = local_310;
+          simClothInstance = local_310;
           if (*(char *)(lVar5 + 6 + uVar12 * 8) != '\0') {
             auVar59 = ZEXT1664(*(undefined1 (*) [16])(lVar6 + uVar17 * 0x10));
             do {
@@ -20452,7 +20730,7 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclReg
                  uVar11 * 2);
         if (uVar2 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFansLandscape;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           bVar16 = 0;
           uVar13 = (ulonglong)uVar2;
           uVar1 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar11 * 0x10);
@@ -20537,7 +20815,7 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclReg
         }
         local_318 = local_318 + 2;
         iVar21 = iVar21 + 1;
-        param_5 = local_310;
+        simClothInstance = local_310;
       } while (iVar21 < local_308->m_size);
     }
   }
@@ -20552,7 +20830,7 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclReg
         uVar19 = (uint)uVar11;
         if (uVar2 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFans;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           bVar16 = 0;
           uVar1 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar17 * 0x10);
           auVar62._4_4_ = uVar1;
@@ -20560,7 +20838,7 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclReg
           auVar62._8_4_ = uVar1;
           auVar62._12_4_ = uVar1;
           uVar12 = (ulonglong)uVar2;
-          param_5 = local_310;
+          simClothInstance = local_310;
           if (*(char *)(lVar5 + 4 + uVar12 * 6) != '\0') {
             auVar59 = ZEXT1664(*(undefined1 (*) [16])(lVar6 + uVar17 * 0x10));
             do {
@@ -20710,7 +20988,7 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclReg
                  );
         if (uVar2 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFans;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           bVar16 = 0;
           uVar1 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar11 * 0x10);
           auVar57._4_4_ = uVar1;
@@ -20795,7 +21073,7 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclReg
         }
         local_318 = local_318 + 2;
         iVar21 = iVar21 + 1;
-        param_5 = local_310;
+        simClothInstance = local_310;
       } while (iVar21 < local_308->m_size);
     }
   }
@@ -20810,9 +21088,10 @@ _collideAndSolveSingleCollidable<hclSphereShape,hclVirtualParticleHandler,hclReg
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclRealParticleHandler,hclPinchedContactHandlerCPU>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclRealParticleHandler *param_7,hclPinchedContactHandlerCPU *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclRealParticleHandler *particleTypeHandler,hclPinchedContactHandlerCPU *contactHandler)
 
 {
   undefined8 *puVar1;
@@ -20893,14 +21172,15 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclRealParticleHandler,h
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_3d8;
-  local_348.m128_u64[0] = (ulong64)param_5;
-  local_338.m128_u64[0] = (ulong64)param_2;
+  local_348.m128_u64[0] = (ulong64)simClothInstance;
+  local_338.m128_u64[0] = (ulong64)particles;
   this = hclTaperedCapsuleShape::createTransformedShape
-                   ((hclTaperedCapsuleShape *)param_1->m_shape,&param_1->m_transform,&local_328);
-  uVar21 = param_2->m_size;
-  lVar5 = *(longlong *)&param_5->m_particlePositions;
-  puVar25 = param_2->m_data;
-  fVar46 = param_1->m_pinchDetectionRadius;
+                   ((hclTaperedCapsuleShape *)pCollidable->m_shape,&pCollidable->m_transform,
+                    &local_328);
+  uVar21 = particles->m_size;
+  lVar5 = *(longlong *)&simClothInstance->m_particlePositions;
+  puVar25 = particles->m_data;
+  fVar46 = pCollidable->m_pinchDetectionRadius;
   auVar49 = ZEXT1664(CONCAT412(fVar46,CONCAT48(fVar46,CONCAT44(fVar46,fVar46))));
   uVar17 = (int)(uVar21 + ((int)uVar21 >> 0x1f & 3U)) >> 2;
   if ((short)uVar17 != 0) {
@@ -20911,7 +21191,7 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclRealParticleHandler,h
       uVar16 = puVar25[3];
       uVar20 = *puVar25;
       uVar22 = puVar25[1];
-      puVar1 = (undefined8 *)(lVar24 + (longlong)param_3->m_data);
+      puVar1 = (undefined8 *)(lVar24 + (longlong)radii->m_data);
       uVar10 = *puVar1;
       uVar11 = puVar1[1];
       uVar15 = puVar25[2];
@@ -20950,12 +21230,12 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclRealParticleHandler,h
       uVar21 = vmovmskps_avx(auVar9);
       if ((uVar21 & 1) != 0) {
         auVar31 = vsubps_avx((undefined1  [16])local_128,
-                             (undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar9 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        uVar20 = uVar20 - param_8->m_minPinchedParticleIndex;
-        psVar6 = param_8->m_contactPinchPriorityInOut;
-        cVar4 = param_1->m_pinchDetectionPriority;
-        phVar7 = param_8->m_contactEnabledInOut;
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        auVar9 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        uVar20 = uVar20 - contactHandler->m_minPinchedParticleIndex;
+        psVar6 = contactHandler->m_contactPinchPriorityInOut;
+        cVar4 = pCollidable->m_pinchDetectionPriority;
+        phVar7 = contactHandler->m_contactEnabledInOut;
         auVar37 = vshufps_avx(auVar9,auVar9,0xc9);
         auVar36._0_4_ = auVar37._0_4_ * auVar31._0_4_;
         auVar36._4_4_ = auVar37._4_4_ * auVar31._4_4_;
@@ -20966,17 +21246,17 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclRealParticleHandler,h
         auVar31._4_4_ = auVar37._4_4_ * auVar9._4_4_;
         auVar31._8_4_ = auVar37._8_4_ * auVar9._8_4_;
         auVar31._12_4_ = auVar37._12_4_ * auVar9._12_4_;
-        fVar46 = param_1->m_pinchDetectionRadius;
+        fVar46 = pCollidable->m_pinchDetectionRadius;
         auVar9 = vsubps_avx(auVar31,auVar36);
         auVar9 = vshufps_avx(auVar9,auVar9,0xc9);
-        auVar37._0_4_ = auVar9._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar37._4_4_ = auVar9._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar37._8_4_ = auVar9._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar37._12_4_ = auVar9._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar20].m_bool = (byte)~psVar6[uVar20] >> 7;
+        auVar37._0_4_ = auVar9._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar37._4_4_ = auVar9._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar37._8_4_ = auVar9._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar37._12_4_ = auVar9._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar20].m_bool = (byte)~psVar6[uVar20] >> 7;
         if (psVar6[uVar20] < cVar4) {
           psVar6[uVar20] = cVar4;
-          pCVar19 = param_8->m_contactPointsOut + uVar20;
+          pCVar19 = contactHandler->m_contactPointsOut + uVar20;
           auVar26._0_4_ = local_368.m128_f32[0] + fVar46;
           auVar26._4_4_ = local_368.m128_f32[0] + fVar46;
           auVar26._8_4_ = local_368.m128_f32[0] + fVar46;
@@ -21001,13 +21281,13 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclRealParticleHandler,h
         }
       }
       if ((uVar21 & 2) != 0) {
-        auVar31 = vsubps_avx(local_118,(undefined1  [16])(param_1->m_transform).m_translation.m_quad
-                            );
-        auVar9 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        uVar22 = uVar22 - param_8->m_minPinchedParticleIndex;
-        psVar6 = param_8->m_contactPinchPriorityInOut;
-        cVar4 = param_1->m_pinchDetectionPriority;
-        phVar7 = param_8->m_contactEnabledInOut;
+        auVar31 = vsubps_avx(local_118,
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        auVar9 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        uVar22 = uVar22 - contactHandler->m_minPinchedParticleIndex;
+        psVar6 = contactHandler->m_contactPinchPriorityInOut;
+        cVar4 = pCollidable->m_pinchDetectionPriority;
+        phVar7 = contactHandler->m_contactEnabledInOut;
         auVar37 = vshufps_avx(auVar9,auVar9,0xc9);
         auVar38._0_4_ = auVar37._0_4_ * auVar31._0_4_;
         auVar38._4_4_ = auVar37._4_4_ * auVar31._4_4_;
@@ -21018,17 +21298,17 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclRealParticleHandler,h
         auVar32._4_4_ = auVar37._4_4_ * auVar9._4_4_;
         auVar32._8_4_ = auVar37._8_4_ * auVar9._8_4_;
         auVar32._12_4_ = auVar37._12_4_ * auVar9._12_4_;
-        fVar46 = param_1->m_pinchDetectionRadius;
+        fVar46 = pCollidable->m_pinchDetectionRadius;
         auVar9 = vsubps_avx(auVar32,auVar38);
         auVar9 = vshufps_avx(auVar9,auVar9,0xc9);
-        auVar39._0_4_ = auVar9._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar39._4_4_ = auVar9._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar39._8_4_ = auVar9._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar39._12_4_ = auVar9._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar22].m_bool = (byte)~psVar6[uVar22] >> 7;
+        auVar39._0_4_ = auVar9._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar39._4_4_ = auVar9._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar39._8_4_ = auVar9._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar39._12_4_ = auVar9._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar22].m_bool = (byte)~psVar6[uVar22] >> 7;
         if (psVar6[uVar22] < cVar4) {
           psVar6[uVar22] = cVar4;
-          pCVar19 = param_8->m_contactPointsOut + uVar22;
+          pCVar19 = contactHandler->m_contactPointsOut + uVar22;
           auVar27._0_4_ = local_368.m128_f32[1] + fVar46;
           auVar27._4_4_ = local_368.m128_f32[1] + fVar46;
           auVar27._8_4_ = local_368.m128_f32[1] + fVar46;
@@ -21051,13 +21331,13 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclRealParticleHandler,h
         }
       }
       if ((uVar21 & 4) != 0) {
-        auVar31 = vsubps_avx(local_108,(undefined1  [16])(param_1->m_transform).m_translation.m_quad
-                            );
-        auVar9 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        psVar6 = param_8->m_contactPinchPriorityInOut;
-        uVar15 = uVar15 - param_8->m_minPinchedParticleIndex;
-        cVar4 = param_1->m_pinchDetectionPriority;
-        phVar7 = param_8->m_contactEnabledInOut;
+        auVar31 = vsubps_avx(local_108,
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        auVar9 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        psVar6 = contactHandler->m_contactPinchPriorityInOut;
+        uVar15 = uVar15 - contactHandler->m_minPinchedParticleIndex;
+        cVar4 = pCollidable->m_pinchDetectionPriority;
+        phVar7 = contactHandler->m_contactEnabledInOut;
         auVar37 = vshufps_avx(auVar9,auVar9,0xc9);
         auVar40._0_4_ = auVar37._0_4_ * auVar31._0_4_;
         auVar40._4_4_ = auVar37._4_4_ * auVar31._4_4_;
@@ -21068,17 +21348,17 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclRealParticleHandler,h
         auVar33._4_4_ = auVar37._4_4_ * auVar9._4_4_;
         auVar33._8_4_ = auVar37._8_4_ * auVar9._8_4_;
         auVar33._12_4_ = auVar37._12_4_ * auVar9._12_4_;
-        fVar46 = param_1->m_pinchDetectionRadius;
+        fVar46 = pCollidable->m_pinchDetectionRadius;
         auVar9 = vsubps_avx(auVar33,auVar40);
         auVar9 = vshufps_avx(auVar9,auVar9,0xc9);
-        auVar41._0_4_ = auVar9._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar41._4_4_ = auVar9._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar41._8_4_ = auVar9._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar41._12_4_ = auVar9._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar15].m_bool = (byte)~psVar6[uVar15] >> 7;
+        auVar41._0_4_ = auVar9._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar41._4_4_ = auVar9._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar41._8_4_ = auVar9._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar41._12_4_ = auVar9._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar15].m_bool = (byte)~psVar6[uVar15] >> 7;
         if (psVar6[uVar15] < cVar4) {
           psVar6[uVar15] = cVar4;
-          pCVar19 = param_8->m_contactPointsOut + uVar15;
+          pCVar19 = contactHandler->m_contactPointsOut + uVar15;
           auVar28._0_4_ = local_368.m128_f32[2] + fVar46;
           auVar28._4_4_ = local_368.m128_f32[2] + fVar46;
           auVar28._8_4_ = local_368.m128_f32[2] + fVar46;
@@ -21101,13 +21381,13 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclRealParticleHandler,h
         }
       }
       if ((uVar21 & 8) != 0) {
-        auVar31 = vsubps_avx(local_f8,(undefined1  [16])(param_1->m_transform).m_translation.m_quad)
-        ;
-        auVar9 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        psVar6 = param_8->m_contactPinchPriorityInOut;
-        uVar16 = uVar16 - param_8->m_minPinchedParticleIndex;
-        cVar4 = param_1->m_pinchDetectionPriority;
-        phVar7 = param_8->m_contactEnabledInOut;
+        auVar31 = vsubps_avx(local_f8,(undefined1  [16])
+                                      (pCollidable->m_transform).m_translation.m_quad);
+        auVar9 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        psVar6 = contactHandler->m_contactPinchPriorityInOut;
+        uVar16 = uVar16 - contactHandler->m_minPinchedParticleIndex;
+        cVar4 = pCollidable->m_pinchDetectionPriority;
+        phVar7 = contactHandler->m_contactEnabledInOut;
         auVar37 = vshufps_avx(auVar31,auVar31,0xc9);
         auVar42._0_4_ = auVar37._0_4_ * auVar9._0_4_;
         auVar42._4_4_ = auVar37._4_4_ * auVar9._4_4_;
@@ -21118,17 +21398,17 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclRealParticleHandler,h
         auVar34._4_4_ = auVar9._4_4_ * auVar31._4_4_;
         auVar34._8_4_ = auVar9._8_4_ * auVar31._8_4_;
         auVar34._12_4_ = auVar9._12_4_ * auVar31._12_4_;
-        fVar46 = param_1->m_pinchDetectionRadius;
+        fVar46 = pCollidable->m_pinchDetectionRadius;
         auVar9 = vsubps_avx(auVar42,auVar34);
         auVar9 = vshufps_avx(auVar9,auVar9,0xc9);
-        auVar43._0_4_ = auVar9._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar43._4_4_ = auVar9._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar43._8_4_ = auVar9._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar43._12_4_ = auVar9._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar16].m_bool = (byte)~psVar6[uVar16] >> 7;
+        auVar43._0_4_ = auVar9._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar43._4_4_ = auVar9._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar43._8_4_ = auVar9._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar43._12_4_ = auVar9._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar16].m_bool = (byte)~psVar6[uVar16] >> 7;
         if (psVar6[uVar16] < cVar4) {
           psVar6[uVar16] = cVar4;
-          pCVar19 = param_8->m_contactPointsOut + uVar16;
+          pCVar19 = contactHandler->m_contactPointsOut + uVar16;
           auVar29._0_4_ = local_368.m128_f32[3] + fVar46;
           auVar29._4_4_ = local_368.m128_f32[3] + fVar46;
           auVar29._8_4_ = local_368.m128_f32[3] + fVar46;
@@ -21154,7 +21434,7 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclRealParticleHandler,h
       uVar23 = uVar23 - 1;
     } while (uVar23 != 0);
     uVar21 = (uint)*(ushort *)(local_338.m128_u64[0] + 8);
-    param_5 = (hclSimClothInstance *)local_348.m128_u64[0];
+    simClothInstance = (hclSimClothInstance *)local_348.m128_u64[0];
   }
   if ((uVar21 & 3) != 0) {
     uVar23 = (ulonglong)((ushort)uVar21 & 3);
@@ -21163,14 +21443,15 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclRealParticleHandler,h
       uVar16 = *puVar25;
       puVar25 = puVar25 + 1;
       local_358.m128_f32[0] =
-           (float)*(int *)(*(longlong *)&param_5->m_simClothData->m_particleDatas + 8 +
+           (float)*(int *)(*(longlong *)&simClothInstance->m_simClothData->m_particleDatas + 8 +
                           (ulonglong)uVar16 * 0x10);
       local_358.m128_i32[1] = local_358.m128_i32[0];
       local_358.m128_i32[2] = local_358.m128_i32[0];
       local_358.m128_i32[3] = local_358.m128_i32[0];
       hclTaperedCapsuleShape::getClosestPoint
                 (this,(hkVector4f *)
-                      ((ulonglong)uVar16 * 0x10 + *(longlong *)&param_5->m_particlePositions),
+                      ((ulonglong)uVar16 * 0x10 +
+                      *(longlong *)&simClothInstance->m_particlePositions),
                  (hkSimdFloat32 *)&local_358,uVar16,(hkVector4f *)&local_348,
                  (hkVector4f *)&local_338,(hkSimdFloat32 *)&local_368);
       auVar47._4_4_ = local_358.m128_i32[1];
@@ -21182,12 +21463,13 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclRealParticleHandler,h
       if (local_368.m128_f32[0] < fVar46) {
         auVar12._8_8_ = local_348.m128_u64[1];
         auVar12._0_8_ = local_348.m128_u64[0];
-        auVar37 = vsubps_avx(auVar12,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar9 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        uVar16 = uVar16 - param_8->m_minPinchedParticleIndex;
-        psVar6 = param_8->m_contactPinchPriorityInOut;
-        cVar4 = param_1->m_pinchDetectionPriority;
-        phVar7 = param_8->m_contactEnabledInOut;
+        auVar37 = vsubps_avx(auVar12,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        auVar9 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        uVar16 = uVar16 - contactHandler->m_minPinchedParticleIndex;
+        psVar6 = contactHandler->m_contactPinchPriorityInOut;
+        cVar4 = pCollidable->m_pinchDetectionPriority;
+        phVar7 = contactHandler->m_contactEnabledInOut;
         auVar47 = vshufps_avx(auVar9,auVar9,0xc9);
         auVar44._0_4_ = auVar47._0_4_ * auVar37._0_4_;
         auVar44._4_4_ = auVar47._4_4_ * auVar37._4_4_;
@@ -21198,17 +21480,17 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclRealParticleHandler,h
         auVar35._4_4_ = auVar47._4_4_ * auVar9._4_4_;
         auVar35._8_4_ = auVar47._8_4_ * auVar9._8_4_;
         auVar35._12_4_ = auVar47._12_4_ * auVar9._12_4_;
-        fVar3 = param_1->m_pinchDetectionRadius;
+        fVar3 = pCollidable->m_pinchDetectionRadius;
         auVar9 = vsubps_avx(auVar35,auVar44);
         auVar9 = vshufps_avx(auVar9,auVar9,0xc9);
-        auVar45._0_4_ = auVar9._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0];
-        auVar45._4_4_ = auVar9._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1];
-        auVar45._8_4_ = auVar9._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2];
-        auVar45._12_4_ = auVar9._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3];
-        param_8->m_particlePinchedInOut[uVar16].m_bool = (byte)~psVar6[uVar16] >> 7;
+        auVar45._0_4_ = auVar9._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0];
+        auVar45._4_4_ = auVar9._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1];
+        auVar45._8_4_ = auVar9._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2];
+        auVar45._12_4_ = auVar9._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3];
+        contactHandler->m_particlePinchedInOut[uVar16].m_bool = (byte)~psVar6[uVar16] >> 7;
         if (psVar6[uVar16] < cVar4) {
           psVar6[uVar16] = cVar4;
-          pCVar19 = param_8->m_contactPointsOut + uVar16;
+          pCVar19 = contactHandler->m_contactPointsOut + uVar16;
           auVar9 = vshufps_avx((undefined1  [16])local_368,(undefined1  [16])local_368,0);
           auVar30._0_4_ = auVar9._0_4_ + fVar3;
           auVar30._4_4_ = auVar9._4_4_ + fVar3;
@@ -21249,9 +21531,10 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclRealParticleHandler,h
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclRealParticleHandler,hclRegularContactHandler>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclRealParticleHandler *param_7,hclRegularContactHandler *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclRealParticleHandler *particleTypeHandler,hclRegularContactHandler *contactHandler)
 
 {
   undefined8 *puVar1;
@@ -21282,8 +21565,9 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclRealParticleHandler,h
   ulonglong uVar25;
   ulonglong uVar26;
   ulonglong uVar27;
-  __m128 *p_Var28;
-  ushort *puVar29;
+  __m128 *P;
+  ushort *puVar28;
+  undefined1 auVar29 [16];
   undefined1 auVar30 [16];
   undefined1 auVar31 [16];
   undefined1 auVar32 [16];
@@ -21311,15 +21595,14 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclRealParticleHandler,h
   undefined1 auVar54 [16];
   undefined1 auVar55 [16];
   undefined1 auVar56 [16];
-  undefined1 auVar57 [16];
-  __m128 _Var58;
+  __m128 _Var57;
   undefined1 in_ZMM6 [64];
   undefined1 in_ZMM7 [64];
+  float fVar58;
   float fVar59;
   float fVar60;
   float fVar61;
-  float fVar62;
-  undefined1 auVar63 [64];
+  undefined1 auVar62 [64];
   undefined1 auStackY_418 [32];
   __m128 local_388;
   __m128 local_378;
@@ -21349,32 +21632,33 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclRealParticleHandler,h
   local_48 = in_ZMM6._0_16_;
   local_58 = in_ZMM7._0_16_;
   local_80 = __security_cookie ^ (ulonglong)auStackY_418;
-  local_358.m128_u64[0] = (ulong64)param_5;
+  local_358.m128_u64[0] = (ulong64)simClothInstance;
   this = hclTaperedCapsuleShape::createTransformedShape
-                   ((hclTaperedCapsuleShape *)param_1->m_shape,&param_1->m_transform,&local_348);
-  lVar24 = *(longlong *)&param_5->m_particlePositionsPrevious;
-  lVar10 = *(longlong *)&param_5->m_particlePositions;
-  puVar29 = param_2->m_data;
-  uVar18 = param_2->m_size;
+                   ((hclTaperedCapsuleShape *)pCollidable->m_shape,&pCollidable->m_transform,
+                    &local_348);
+  lVar24 = *(longlong *)&simClothInstance->m_particlePositionsPrevious;
+  lVar10 = *(longlong *)&simClothInstance->m_particlePositions;
+  puVar28 = particles->m_data;
+  uVar18 = particles->m_size;
   uVar17 = (int)(uVar18 + ((int)uVar18 >> 0x1f & 3U)) >> 2;
-  fVar59 = param_6;
-  fVar60 = param_6;
-  fVar61 = param_6;
+  fVar58 = timestep;
+  fVar59 = timestep;
+  fVar60 = timestep;
   local_88 = lVar24;
   if ((short)uVar17 != 0) {
     lVar23 = 0;
-    auVar63 = ZEXT1264(ZEXT812(0));
+    auVar62 = ZEXT1264(ZEXT812(0));
     uVar25 = (ulonglong)(uVar17 & 0xffff);
     do {
-      uVar8 = puVar29[1];
-      uVar26 = (ulonglong)*puVar29;
-      uVar27 = (ulonglong)puVar29[3];
-      puVar1 = (undefined8 *)(lVar23 + (longlong)param_3->m_data);
+      uVar8 = puVar28[1];
+      uVar26 = (ulonglong)*puVar28;
+      uVar27 = (ulonglong)puVar28[3];
+      puVar1 = (undefined8 *)(lVar23 + (longlong)radii->m_data);
       uVar13 = *puVar1;
       uVar14 = puVar1[1];
-      uVar9 = puVar29[2];
-      local_88 = *(longlong *)puVar29;
-      puVar29 = puVar29 + 4;
+      uVar9 = puVar28[2];
+      local_88 = *(longlong *)puVar28;
+      puVar28 = puVar28 + 4;
       local_388.m128_i32[0] = (int)uVar13;
       local_388.m128_i32[1] = (int)((ulonglong)uVar13 >> 0x20);
       local_388.m128_i32[2] = (int)uVar14;
@@ -21399,55 +21683,59 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclRealParticleHandler,h
       auVar11._8_4_ = local_388.m128_i32[2];
       auVar11._12_4_ = local_388.m128_i32[3];
       local_368.m128_f32 = (float  [4])vsubps_avx(local_368.m128_f32,auVar11);
-      auVar11 = vcmpps_avx((undefined1  [16])local_368,auVar63._0_16_,1);
-      pafVar3 = (float (*) [4])(lVar23 + (longlong)param_4->m_data);
+      auVar11 = vcmpps_avx((undefined1  [16])local_368,auVar62._0_16_,1);
+      pafVar3 = (float (*) [4])(lVar23 + (longlong)frictions->m_data);
       uVar13 = *(undefined8 *)*pafVar3;
       uVar14 = *(undefined8 *)(*pafVar3 + 2);
-      _Var58.m128_f32 = *pafVar3;
+      _Var57.m128_f32 = *pafVar3;
       uVar18 = vmovmskps_avx(auVar11);
       if ((uVar18 & 1) != 0) {
         auVar11 = *(undefined1 (*) [16])(lVar10 + uVar26 * 0x10);
-        auVar30._4_4_ = local_388.m128_i32[0];
-        auVar30._0_4_ = local_388._0_4_;
-        auVar30._8_4_ = local_388.m128_i32[0];
-        auVar30._12_4_ = local_388.m128_i32[0];
+        auVar29._4_4_ = local_388.m128_i32[0];
+        auVar29._0_4_ = local_388._0_4_;
+        auVar29._8_4_ = local_388.m128_i32[0];
+        auVar29._12_4_ = local_388.m128_i32[0];
         auVar6 = *(undefined1 (*) [16])(lVar24 + uVar26 * 0x10);
-        auVar45 = vsubps_avx(auVar11,(undefined1  [16])local_108);
-        auVar45 = vdpps_avx(auVar45,(undefined1  [16])local_c8,0x7f);
-        auVar30 = vsubps_avx(auVar30,auVar45);
-        auVar45 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        auVar56._0_4_ = auVar30._0_4_ * local_c8.m128_f32[0] + auVar11._0_4_;
-        auVar56._4_4_ = auVar30._4_4_ * local_c8.m128_f32[1] + auVar11._4_4_;
-        auVar56._8_4_ = auVar30._8_4_ * local_c8.m128_f32[2] + auVar11._8_4_;
-        auVar56._12_4_ = auVar30._12_4_ * local_c8.m128_f32[3] + auVar11._12_4_;
-        auVar30 = vsubps_avx((undefined1  [16])local_108,
-                             (undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        auVar11 = vshufps_avx(auVar45,auVar45,0xc9);
-        auVar44._0_4_ = auVar11._0_4_ * auVar30._0_4_;
-        auVar44._4_4_ = auVar11._4_4_ * auVar30._4_4_;
-        auVar44._8_4_ = auVar11._8_4_ * auVar30._8_4_;
-        auVar44._12_4_ = auVar11._12_4_ * auVar30._12_4_;
-        auVar11 = vshufps_avx(auVar30,auVar30,0xc9);
-        auVar39._0_4_ = auVar11._0_4_ * auVar45._0_4_;
-        auVar39._4_4_ = auVar11._4_4_ * auVar45._4_4_;
-        auVar39._8_4_ = auVar11._8_4_ * auVar45._8_4_;
-        auVar39._12_4_ = auVar11._12_4_ * auVar45._12_4_;
-        auVar11 = vsubps_avx(auVar39,auVar44);
+        auVar44 = vsubps_avx(auVar11,(undefined1  [16])local_108);
+        auVar44 = vdpps_avx(auVar44,(undefined1  [16])local_c8,0x7f);
+        auVar29 = vsubps_avx(auVar29,auVar44);
+        auVar44 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        auVar55._0_4_ = auVar29._0_4_ * local_c8.m128_f32[0] + auVar11._0_4_;
+        auVar55._4_4_ = auVar29._4_4_ * local_c8.m128_f32[1] + auVar11._4_4_;
+        auVar55._8_4_ = auVar29._8_4_ * local_c8.m128_f32[2] + auVar11._8_4_;
+        auVar55._12_4_ = auVar29._12_4_ * local_c8.m128_f32[3] + auVar11._12_4_;
+        auVar29 = vsubps_avx((undefined1  [16])local_108,
+                             (undefined1  [16])(pCollidable->m_transform).m_translation.m_quad);
+        auVar11 = vshufps_avx(auVar44,auVar44,0xc9);
+        auVar43._0_4_ = auVar11._0_4_ * auVar29._0_4_;
+        auVar43._4_4_ = auVar11._4_4_ * auVar29._4_4_;
+        auVar43._8_4_ = auVar11._8_4_ * auVar29._8_4_;
+        auVar43._12_4_ = auVar11._12_4_ * auVar29._12_4_;
+        auVar11 = vshufps_avx(auVar29,auVar29,0xc9);
+        auVar38._0_4_ = auVar11._0_4_ * auVar44._0_4_;
+        auVar38._4_4_ = auVar11._4_4_ * auVar44._4_4_;
+        auVar38._8_4_ = auVar11._8_4_ * auVar44._8_4_;
+        auVar38._12_4_ = auVar11._12_4_ * auVar44._12_4_;
+        auVar11 = vsubps_avx(auVar38,auVar43);
         auVar11 = vshufps_avx(auVar11,auVar11,0xc9);
-        auVar45._0_4_ = (auVar11._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar45._4_4_ = (auVar11._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * fVar59;
-        auVar45._8_4_ = (auVar11._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * fVar60;
-        auVar45._12_4_ = (auVar11._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * fVar61;
-        auVar11 = vsubps_avx(auVar56,auVar6);
-        auVar45 = vsubps_avx(auVar11,auVar45);
+        auVar44._0_4_ =
+             (auVar11._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar44._4_4_ =
+             (auVar11._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * fVar58;
+        auVar44._8_4_ =
+             (auVar11._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * fVar59;
+        auVar44._12_4_ =
+             (auVar11._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * fVar60;
+        auVar11 = vsubps_avx(auVar55,auVar6);
+        auVar44 = vsubps_avx(auVar11,auVar44);
         local_378.m128_i32[0] = (int)uVar13;
-        auVar11 = vdpps_avx(auVar45,(undefined1  [16])local_c8,0x7f);
-        auVar31._0_4_ = auVar11._0_4_ * local_c8.m128_f32[0];
-        auVar31._4_4_ = auVar11._4_4_ * local_c8.m128_f32[1];
-        auVar31._8_4_ = auVar11._8_4_ * local_c8.m128_f32[2];
-        auVar31._12_4_ = auVar11._12_4_ * local_c8.m128_f32[3];
-        auVar11 = vsubps_avx(auVar45,auVar31);
-        *(undefined1 (*) [16])(lVar10 + uVar26 * 0x10) = auVar56;
+        auVar11 = vdpps_avx(auVar44,(undefined1  [16])local_c8,0x7f);
+        auVar30._0_4_ = auVar11._0_4_ * local_c8.m128_f32[0];
+        auVar30._4_4_ = auVar11._4_4_ * local_c8.m128_f32[1];
+        auVar30._8_4_ = auVar11._8_4_ * local_c8.m128_f32[2];
+        auVar30._12_4_ = auVar11._12_4_ * local_c8.m128_f32[3];
+        auVar11 = vsubps_avx(auVar44,auVar30);
+        *(undefined1 (*) [16])(lVar10 + uVar26 * 0x10) = auVar55;
         pfVar4 = (float *)(lVar24 + uVar26 * 0x10);
         *pfVar4 = auVar11._0_4_ * local_378.m128_f32[0] + auVar6._0_4_;
         pfVar4[1] = auVar11._4_4_ * local_378.m128_f32[0] + auVar6._4_4_;
@@ -21455,146 +21743,158 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclRealParticleHandler,h
         pfVar4[3] = auVar11._12_4_ * local_378.m128_f32[0] + auVar6._12_4_;
       }
       if ((uVar18 & 2) != 0) {
-        auVar32._4_4_ = local_388.m128_i32[1];
-        auVar32._0_4_ = local_388._4_4_;
-        auVar32._8_4_ = local_388.m128_i32[1];
-        auVar32._12_4_ = local_388.m128_i32[1];
+        auVar31._4_4_ = local_388.m128_i32[1];
+        auVar31._0_4_ = local_388._4_4_;
+        auVar31._8_4_ = local_388.m128_i32[1];
+        auVar31._12_4_ = local_388.m128_i32[1];
         pauVar21 = (undefined1 (*) [16])((ulonglong)uVar8 * 0x10 + lVar24);
         auVar11 = *pauVar20;
         auVar6 = vsubps_avx(auVar11,local_f8);
-        auVar45 = vdpps_avx(auVar6,local_b8,0x7f);
+        auVar44 = vdpps_avx(auVar6,local_b8,0x7f);
         auVar6 = *pauVar21;
-        auVar30 = vsubps_avx(auVar32,auVar45);
-        auVar45 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        auVar57._0_4_ = auVar30._0_4_ * local_b8._0_4_ + auVar11._0_4_;
-        auVar57._4_4_ = auVar30._4_4_ * local_b8._4_4_ + auVar11._4_4_;
-        auVar57._8_4_ = auVar30._8_4_ * local_b8._8_4_ + auVar11._8_4_;
-        auVar57._12_4_ = auVar30._12_4_ * local_b8._12_4_ + auVar11._12_4_;
-        auVar30 = vsubps_avx(local_f8,(undefined1  [16])(param_1->m_transform).m_translation.m_quad)
-        ;
-        auVar11 = vshufps_avx(auVar45,auVar45,0xc9);
-        auVar46._0_4_ = auVar11._0_4_ * auVar30._0_4_;
-        auVar46._4_4_ = auVar11._4_4_ * auVar30._4_4_;
-        auVar46._8_4_ = auVar11._8_4_ * auVar30._8_4_;
-        auVar46._12_4_ = auVar11._12_4_ * auVar30._12_4_;
-        auVar11 = vshufps_avx(auVar30,auVar30,0xc9);
-        auVar40._0_4_ = auVar11._0_4_ * auVar45._0_4_;
-        auVar40._4_4_ = auVar11._4_4_ * auVar45._4_4_;
-        auVar40._8_4_ = auVar11._8_4_ * auVar45._8_4_;
-        auVar40._12_4_ = auVar11._12_4_ * auVar45._12_4_;
-        auVar11 = vsubps_avx(auVar40,auVar46);
+        auVar29 = vsubps_avx(auVar31,auVar44);
+        auVar44 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        auVar56._0_4_ = auVar29._0_4_ * local_b8._0_4_ + auVar11._0_4_;
+        auVar56._4_4_ = auVar29._4_4_ * local_b8._4_4_ + auVar11._4_4_;
+        auVar56._8_4_ = auVar29._8_4_ * local_b8._8_4_ + auVar11._8_4_;
+        auVar56._12_4_ = auVar29._12_4_ * local_b8._12_4_ + auVar11._12_4_;
+        auVar29 = vsubps_avx(local_f8,(undefined1  [16])
+                                      (pCollidable->m_transform).m_translation.m_quad);
+        auVar11 = vshufps_avx(auVar44,auVar44,0xc9);
+        auVar45._0_4_ = auVar11._0_4_ * auVar29._0_4_;
+        auVar45._4_4_ = auVar11._4_4_ * auVar29._4_4_;
+        auVar45._8_4_ = auVar11._8_4_ * auVar29._8_4_;
+        auVar45._12_4_ = auVar11._12_4_ * auVar29._12_4_;
+        auVar11 = vshufps_avx(auVar29,auVar29,0xc9);
+        auVar39._0_4_ = auVar11._0_4_ * auVar44._0_4_;
+        auVar39._4_4_ = auVar11._4_4_ * auVar44._4_4_;
+        auVar39._8_4_ = auVar11._8_4_ * auVar44._8_4_;
+        auVar39._12_4_ = auVar11._12_4_ * auVar44._12_4_;
+        auVar11 = vsubps_avx(auVar39,auVar45);
         auVar11 = vshufps_avx(auVar11,auVar11,0xc9);
-        auVar47._0_4_ = (auVar11._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar47._4_4_ = (auVar11._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * fVar59;
-        auVar47._8_4_ = (auVar11._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * fVar60;
-        auVar47._12_4_ = (auVar11._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * fVar61;
-        auVar11 = vsubps_avx(auVar57,auVar6);
-        auVar45 = vsubps_avx(auVar11,auVar47);
+        auVar46._0_4_ =
+             (auVar11._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar46._4_4_ =
+             (auVar11._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * fVar58;
+        auVar46._8_4_ =
+             (auVar11._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * fVar59;
+        auVar46._12_4_ =
+             (auVar11._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * fVar60;
+        auVar11 = vsubps_avx(auVar56,auVar6);
+        auVar44 = vsubps_avx(auVar11,auVar46);
         local_378.m128_i32[1] = (int)((ulonglong)uVar13 >> 0x20);
-        auVar11 = vdpps_avx(auVar45,local_b8,0x7f);
-        auVar33._0_4_ = auVar11._0_4_ * local_b8._0_4_;
-        auVar33._4_4_ = auVar11._4_4_ * local_b8._4_4_;
-        auVar33._8_4_ = auVar11._8_4_ * local_b8._8_4_;
-        auVar33._12_4_ = auVar11._12_4_ * local_b8._12_4_;
-        auVar11 = vsubps_avx(auVar45,auVar33);
-        *pauVar20 = auVar57;
+        auVar11 = vdpps_avx(auVar44,local_b8,0x7f);
+        auVar32._0_4_ = auVar11._0_4_ * local_b8._0_4_;
+        auVar32._4_4_ = auVar11._4_4_ * local_b8._4_4_;
+        auVar32._8_4_ = auVar11._8_4_ * local_b8._8_4_;
+        auVar32._12_4_ = auVar11._12_4_ * local_b8._12_4_;
+        auVar11 = vsubps_avx(auVar44,auVar32);
+        *pauVar20 = auVar56;
         *(float *)*pauVar21 = auVar11._0_4_ * local_378.m128_f32[1] + auVar6._0_4_;
         *(float *)(*pauVar21 + 4) = auVar11._4_4_ * local_378.m128_f32[1] + auVar6._4_4_;
         *(float *)(*pauVar21 + 8) = auVar11._8_4_ * local_378.m128_f32[1] + auVar6._8_4_;
         *(float *)(*pauVar21 + 0xc) = auVar11._12_4_ * local_378.m128_f32[1] + auVar6._12_4_;
       }
       if ((uVar18 & 4) != 0) {
-        auVar34._4_4_ = local_388.m128_i32[2];
-        auVar34._0_4_ = local_388._8_4_;
-        auVar34._8_4_ = local_388.m128_i32[2];
-        auVar34._12_4_ = local_388.m128_i32[2];
+        auVar33._4_4_ = local_388.m128_i32[2];
+        auVar33._0_4_ = local_388._8_4_;
+        auVar33._8_4_ = local_388.m128_i32[2];
+        auVar33._12_4_ = local_388.m128_i32[2];
         pauVar20 = (undefined1 (*) [16])((ulonglong)uVar9 * 0x10 + lVar24);
         auVar11 = *pauVar19;
         auVar6 = vsubps_avx(auVar11,local_e8);
-        auVar45 = vdpps_avx(auVar6,local_a8,0x7f);
+        auVar44 = vdpps_avx(auVar6,local_a8,0x7f);
         auVar6 = *pauVar20;
-        auVar30 = vsubps_avx(auVar34,auVar45);
-        auVar45 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        auVar54._0_4_ = auVar30._0_4_ * local_a8._0_4_ + auVar11._0_4_;
-        auVar54._4_4_ = auVar30._4_4_ * local_a8._4_4_ + auVar11._4_4_;
-        auVar54._8_4_ = auVar30._8_4_ * local_a8._8_4_ + auVar11._8_4_;
-        auVar54._12_4_ = auVar30._12_4_ * local_a8._12_4_ + auVar11._12_4_;
-        auVar30 = vsubps_avx(local_e8,(undefined1  [16])(param_1->m_transform).m_translation.m_quad)
-        ;
-        auVar11 = vshufps_avx(auVar45,auVar45,0xc9);
-        auVar48._0_4_ = auVar11._0_4_ * auVar30._0_4_;
-        auVar48._4_4_ = auVar11._4_4_ * auVar30._4_4_;
-        auVar48._8_4_ = auVar11._8_4_ * auVar30._8_4_;
-        auVar48._12_4_ = auVar11._12_4_ * auVar30._12_4_;
-        auVar11 = vshufps_avx(auVar30,auVar30,0xc9);
-        auVar41._0_4_ = auVar11._0_4_ * auVar45._0_4_;
-        auVar41._4_4_ = auVar11._4_4_ * auVar45._4_4_;
-        auVar41._8_4_ = auVar11._8_4_ * auVar45._8_4_;
-        auVar41._12_4_ = auVar11._12_4_ * auVar45._12_4_;
-        auVar11 = vsubps_avx(auVar41,auVar48);
+        auVar29 = vsubps_avx(auVar33,auVar44);
+        auVar44 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        auVar53._0_4_ = auVar29._0_4_ * local_a8._0_4_ + auVar11._0_4_;
+        auVar53._4_4_ = auVar29._4_4_ * local_a8._4_4_ + auVar11._4_4_;
+        auVar53._8_4_ = auVar29._8_4_ * local_a8._8_4_ + auVar11._8_4_;
+        auVar53._12_4_ = auVar29._12_4_ * local_a8._12_4_ + auVar11._12_4_;
+        auVar29 = vsubps_avx(local_e8,(undefined1  [16])
+                                      (pCollidable->m_transform).m_translation.m_quad);
+        auVar11 = vshufps_avx(auVar44,auVar44,0xc9);
+        auVar47._0_4_ = auVar11._0_4_ * auVar29._0_4_;
+        auVar47._4_4_ = auVar11._4_4_ * auVar29._4_4_;
+        auVar47._8_4_ = auVar11._8_4_ * auVar29._8_4_;
+        auVar47._12_4_ = auVar11._12_4_ * auVar29._12_4_;
+        auVar11 = vshufps_avx(auVar29,auVar29,0xc9);
+        auVar40._0_4_ = auVar11._0_4_ * auVar44._0_4_;
+        auVar40._4_4_ = auVar11._4_4_ * auVar44._4_4_;
+        auVar40._8_4_ = auVar11._8_4_ * auVar44._8_4_;
+        auVar40._12_4_ = auVar11._12_4_ * auVar44._12_4_;
+        auVar11 = vsubps_avx(auVar40,auVar47);
         auVar11 = vshufps_avx(auVar11,auVar11,0xc9);
-        auVar49._0_4_ = (auVar11._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar49._4_4_ = (auVar11._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * fVar59;
-        auVar49._8_4_ = (auVar11._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * fVar60;
-        auVar49._12_4_ = (auVar11._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * fVar61;
-        auVar11 = vsubps_avx(auVar54,auVar6);
-        auVar45 = vsubps_avx(auVar11,auVar49);
+        auVar48._0_4_ =
+             (auVar11._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar48._4_4_ =
+             (auVar11._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * fVar58;
+        auVar48._8_4_ =
+             (auVar11._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * fVar59;
+        auVar48._12_4_ =
+             (auVar11._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * fVar60;
+        auVar11 = vsubps_avx(auVar53,auVar6);
+        auVar44 = vsubps_avx(auVar11,auVar48);
         local_378.m128_i32[2] = (int)uVar14;
-        auVar11 = vdpps_avx(auVar45,local_a8,0x7f);
-        auVar35._0_4_ = auVar11._0_4_ * local_a8._0_4_;
-        auVar35._4_4_ = auVar11._4_4_ * local_a8._4_4_;
-        auVar35._8_4_ = auVar11._8_4_ * local_a8._8_4_;
-        auVar35._12_4_ = auVar11._12_4_ * local_a8._12_4_;
-        auVar11 = vsubps_avx(auVar45,auVar35);
-        *pauVar19 = auVar54;
+        auVar11 = vdpps_avx(auVar44,local_a8,0x7f);
+        auVar34._0_4_ = auVar11._0_4_ * local_a8._0_4_;
+        auVar34._4_4_ = auVar11._4_4_ * local_a8._4_4_;
+        auVar34._8_4_ = auVar11._8_4_ * local_a8._8_4_;
+        auVar34._12_4_ = auVar11._12_4_ * local_a8._12_4_;
+        auVar11 = vsubps_avx(auVar44,auVar34);
+        *pauVar19 = auVar53;
         *(float *)*pauVar20 = auVar11._0_4_ * local_378.m128_f32[2] + auVar6._0_4_;
         *(float *)(*pauVar20 + 4) = auVar11._4_4_ * local_378.m128_f32[2] + auVar6._4_4_;
         *(float *)(*pauVar20 + 8) = auVar11._8_4_ * local_378.m128_f32[2] + auVar6._8_4_;
         *(float *)(*pauVar20 + 0xc) = auVar11._12_4_ * local_378.m128_f32[2] + auVar6._12_4_;
       }
       if ((uVar18 & 8) != 0) {
-        auVar36._4_4_ = local_388.m128_i32[3];
-        auVar36._0_4_ = local_388._12_4_;
-        auVar36._8_4_ = local_388.m128_i32[3];
-        auVar36._12_4_ = local_388.m128_i32[3];
+        auVar35._4_4_ = local_388.m128_i32[3];
+        auVar35._0_4_ = local_388._12_4_;
+        auVar35._8_4_ = local_388.m128_i32[3];
+        auVar35._12_4_ = local_388.m128_i32[3];
         auVar11 = *pauVar22;
         auVar6 = *(undefined1 (*) [16])(lVar24 + uVar27 * 0x10);
-        auVar45 = vsubps_avx(auVar11,local_d8);
-        auVar45 = vdpps_avx(auVar45,local_98,0x7f);
-        auVar30 = vsubps_avx(auVar36,auVar45);
-        auVar45 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        auVar55._0_4_ = auVar30._0_4_ * local_98._0_4_ + auVar11._0_4_;
-        auVar55._4_4_ = auVar30._4_4_ * local_98._4_4_ + auVar11._4_4_;
-        auVar55._8_4_ = auVar30._8_4_ * local_98._8_4_ + auVar11._8_4_;
-        auVar55._12_4_ = auVar30._12_4_ * local_98._12_4_ + auVar11._12_4_;
-        auVar30 = vsubps_avx(local_d8,(undefined1  [16])(param_1->m_transform).m_translation.m_quad)
-        ;
-        auVar11 = vshufps_avx(auVar45,auVar45,0xc9);
-        auVar50._0_4_ = auVar11._0_4_ * auVar30._0_4_;
-        auVar50._4_4_ = auVar11._4_4_ * auVar30._4_4_;
-        auVar50._8_4_ = auVar11._8_4_ * auVar30._8_4_;
-        auVar50._12_4_ = auVar11._12_4_ * auVar30._12_4_;
-        auVar11 = vshufps_avx(auVar30,auVar30,0xc9);
-        auVar42._0_4_ = auVar11._0_4_ * auVar45._0_4_;
-        auVar42._4_4_ = auVar11._4_4_ * auVar45._4_4_;
-        auVar42._8_4_ = auVar11._8_4_ * auVar45._8_4_;
-        auVar42._12_4_ = auVar11._12_4_ * auVar45._12_4_;
-        auVar11 = vsubps_avx(auVar42,auVar50);
+        auVar44 = vsubps_avx(auVar11,local_d8);
+        auVar44 = vdpps_avx(auVar44,local_98,0x7f);
+        auVar29 = vsubps_avx(auVar35,auVar44);
+        auVar44 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        auVar54._0_4_ = auVar29._0_4_ * local_98._0_4_ + auVar11._0_4_;
+        auVar54._4_4_ = auVar29._4_4_ * local_98._4_4_ + auVar11._4_4_;
+        auVar54._8_4_ = auVar29._8_4_ * local_98._8_4_ + auVar11._8_4_;
+        auVar54._12_4_ = auVar29._12_4_ * local_98._12_4_ + auVar11._12_4_;
+        auVar29 = vsubps_avx(local_d8,(undefined1  [16])
+                                      (pCollidable->m_transform).m_translation.m_quad);
+        auVar11 = vshufps_avx(auVar44,auVar44,0xc9);
+        auVar49._0_4_ = auVar11._0_4_ * auVar29._0_4_;
+        auVar49._4_4_ = auVar11._4_4_ * auVar29._4_4_;
+        auVar49._8_4_ = auVar11._8_4_ * auVar29._8_4_;
+        auVar49._12_4_ = auVar11._12_4_ * auVar29._12_4_;
+        auVar11 = vshufps_avx(auVar29,auVar29,0xc9);
+        auVar41._0_4_ = auVar11._0_4_ * auVar44._0_4_;
+        auVar41._4_4_ = auVar11._4_4_ * auVar44._4_4_;
+        auVar41._8_4_ = auVar11._8_4_ * auVar44._8_4_;
+        auVar41._12_4_ = auVar11._12_4_ * auVar44._12_4_;
+        auVar11 = vsubps_avx(auVar41,auVar49);
         auVar11 = vshufps_avx(auVar11,auVar11,0xc9);
-        auVar51._0_4_ = (auVar11._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar51._4_4_ = (auVar11._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * fVar59;
-        auVar51._8_4_ = (auVar11._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * fVar60;
-        auVar51._12_4_ = (auVar11._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * fVar61;
-        auVar11 = vsubps_avx(auVar55,auVar6);
-        auVar45 = vsubps_avx(auVar11,auVar51);
+        auVar50._0_4_ =
+             (auVar11._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar50._4_4_ =
+             (auVar11._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * fVar58;
+        auVar50._8_4_ =
+             (auVar11._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * fVar59;
+        auVar50._12_4_ =
+             (auVar11._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * fVar60;
+        auVar11 = vsubps_avx(auVar54,auVar6);
+        auVar44 = vsubps_avx(auVar11,auVar50);
         local_378.m128_i32[3] = (int)((ulonglong)uVar14 >> 0x20);
-        auVar11 = vdpps_avx(auVar45,local_98,0x7f);
-        auVar37._0_4_ = auVar11._0_4_ * local_98._0_4_;
-        auVar37._4_4_ = auVar11._4_4_ * local_98._4_4_;
-        auVar37._8_4_ = auVar11._8_4_ * local_98._8_4_;
-        auVar37._12_4_ = auVar11._12_4_ * local_98._12_4_;
-        auVar11 = vsubps_avx(auVar45,auVar37);
-        *pauVar22 = auVar55;
+        auVar11 = vdpps_avx(auVar44,local_98,0x7f);
+        auVar36._0_4_ = auVar11._0_4_ * local_98._0_4_;
+        auVar36._4_4_ = auVar11._4_4_ * local_98._4_4_;
+        auVar36._8_4_ = auVar11._8_4_ * local_98._8_4_;
+        auVar36._12_4_ = auVar11._12_4_ * local_98._12_4_;
+        auVar11 = vsubps_avx(auVar44,auVar36);
+        *pauVar22 = auVar54;
         pfVar4 = (float *)(lVar24 + uVar27 * 0x10);
         *pfVar4 = auVar11._0_4_ * local_378.m128_f32[3] + auVar6._0_4_;
         pfVar4[1] = auVar11._4_4_ * local_378.m128_f32[3] + auVar6._4_4_;
@@ -21603,77 +21903,83 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclRealParticleHandler,h
       }
       lVar23 = lVar23 + 0x10;
       uVar25 = uVar25 - 1;
-      local_378.m128_f32 = _Var58.m128_f32;
+      local_378.m128_f32 = _Var57.m128_f32;
     } while (uVar25 != 0);
-    uVar18 = (uint)(ushort)param_2->m_size;
-    param_5 = (hclSimClothInstance *)local_358.m128_u64[0];
+    uVar18 = (uint)(ushort)particles->m_size;
+    simClothInstance = (hclSimClothInstance *)local_358.m128_u64[0];
   }
   if ((uVar18 & 3) != 0) {
     uVar25 = (ulonglong)((ushort)uVar18 & 3);
-    fVar62 = 0.0;
+    fVar61 = 0.0;
     do {
-      uVar8 = *puVar29;
-      puVar29 = puVar29 + 1;
+      uVar8 = *puVar28;
+      puVar28 = puVar28 + 1;
       lVar24 = (ulonglong)uVar8 * 0x10;
-      p_Var28 = (__m128 *)(*(longlong *)&param_5->m_particlePositions + lVar24);
+      P = (__m128 *)(*(longlong *)&simClothInstance->m_particlePositions + lVar24);
       local_368.m128_f32[1] =
            (float)*(undefined4 *)
-                   (*(longlong *)&param_5->m_simClothData->m_particleDatas + 8 + lVar24);
+                   (*(longlong *)&simClothInstance->m_simClothData->m_particleDatas + 8 + lVar24);
       local_368.m128_i32[0] = local_368.m128_i32[1];
       local_368.m128_i32[2] = local_368.m128_i32[1];
       local_368.m128_i32[3] = local_368.m128_i32[1];
       hclTaperedCapsuleShape::getClosestPoint
-                (this,(hkVector4f *)p_Var28,(hkSimdFloat32 *)&local_368,uVar8,
-                 (hkVector4f *)&local_388,(hkVector4f *)&local_358,(hkSimdFloat32 *)&local_378);
+                (this,(hkVector4f *)P,(hkSimdFloat32 *)&local_368,uVar8,(hkVector4f *)&local_388,
+                 (hkVector4f *)&local_358,(hkSimdFloat32 *)&local_378);
       local_378.m128_f32 = (float  [4])vsubps_avx(local_378.m128_f32,local_368.m128_f32);
-      if (local_378.m128_f32[0] < fVar62) {
+      if (local_378.m128_f32[0] < fVar61) {
         auVar16._8_8_ = local_358.m128_u64[1];
         auVar16._0_8_ = local_358.m128_u64[0];
                     /* WARNING: Load size is inaccurate */
-        hVar7.m_quad = *(__m128 *)p_Var28->m128_f32;
+        hVar7.m_quad = *(__m128 *)P->m128_f32;
         auVar15._4_4_ = local_388.m128_i32[1];
         auVar15._0_4_ = local_388.m128_i32[0];
         auVar15._8_4_ = local_388.m128_i32[2];
         auVar15._12_4_ = local_388.m128_i32[3];
-        lVar10 = *(longlong *)&param_5->m_particlePositionsPrevious;
+        lVar10 = *(longlong *)&simClothInstance->m_particlePositionsPrevious;
         auVar11 = vsubps_avx((undefined1  [16])hVar7.m_quad,auVar15);
         auVar6 = vdpps_avx(auVar11,auVar16,0x7f);
         auVar11 = *(undefined1 (*) [16])(lVar24 + lVar10);
         auVar6 = vsubps_avx((undefined1  [16])local_368,auVar6);
         fVar5 = (float)((ulonglong)local_358._0_8_ >> 0x20);
         fVar12 = (float)((ulonglong)local_358._8_8_ >> 0x20);
-        auVar30 = vsubps_avx(auVar15,(undefined1  [16])(param_1->m_transform).m_translation.m_quad);
-        _Var58._0_4_ = auVar6._0_4_ * (float)local_358.m128_u64[0] + hVar7.m_quad._0_4_;
-        _Var58._4_4_ = auVar6._4_4_ * fVar5 + hVar7.m_quad._4_4_;
-        _Var58._8_4_ = auVar6._8_4_ * (float)local_358.m128_u64[1] + hVar7.m_quad._8_4_;
-        _Var58._12_4_ = auVar6._12_4_ * fVar12 + hVar7.m_quad._12_4_;
-        auVar6 = *(undefined1 (*) [16])(param_1->m_angularVelocity).m_quad.m128_f32;
-        auVar45 = vshufps_avx(auVar6,auVar6,0xc9);
-        auVar52._0_4_ = auVar45._0_4_ * auVar30._0_4_;
-        auVar52._4_4_ = auVar45._4_4_ * auVar30._4_4_;
-        auVar52._8_4_ = auVar45._8_4_ * auVar30._8_4_;
-        auVar52._12_4_ = auVar45._12_4_ * auVar30._12_4_;
-        auVar45 = vshufps_avx(auVar30,auVar30,0xc9);
-        auVar43._0_4_ = auVar45._0_4_ * auVar6._0_4_;
-        auVar43._4_4_ = auVar45._4_4_ * auVar6._4_4_;
-        auVar43._8_4_ = auVar45._8_4_ * auVar6._8_4_;
-        auVar43._12_4_ = auVar45._12_4_ * auVar6._12_4_;
-        auVar6 = vsubps_avx(auVar43,auVar52);
+        auVar29 = vsubps_avx(auVar15,(undefined1  [16])
+                                     (pCollidable->m_transform).m_translation.m_quad);
+        _Var57._0_4_ = auVar6._0_4_ * (float)local_358.m128_u64[0] + hVar7.m_quad._0_4_;
+        _Var57._4_4_ = auVar6._4_4_ * fVar5 + hVar7.m_quad._4_4_;
+        _Var57._8_4_ = auVar6._8_4_ * (float)local_358.m128_u64[1] + hVar7.m_quad._8_4_;
+        _Var57._12_4_ = auVar6._12_4_ * fVar12 + hVar7.m_quad._12_4_;
+        auVar6 = *(undefined1 (*) [16])(pCollidable->m_angularVelocity).m_quad.m128_f32;
+        auVar44 = vshufps_avx(auVar6,auVar6,0xc9);
+        auVar51._0_4_ = auVar44._0_4_ * auVar29._0_4_;
+        auVar51._4_4_ = auVar44._4_4_ * auVar29._4_4_;
+        auVar51._8_4_ = auVar44._8_4_ * auVar29._8_4_;
+        auVar51._12_4_ = auVar44._12_4_ * auVar29._12_4_;
+        auVar44 = vshufps_avx(auVar29,auVar29,0xc9);
+        auVar42._0_4_ = auVar44._0_4_ * auVar6._0_4_;
+        auVar42._4_4_ = auVar44._4_4_ * auVar6._4_4_;
+        auVar42._8_4_ = auVar44._8_4_ * auVar6._8_4_;
+        auVar42._12_4_ = auVar44._12_4_ * auVar6._12_4_;
+        auVar6 = vsubps_avx(auVar42,auVar51);
         auVar6 = vshufps_avx(auVar6,auVar6,0xc9);
-        auVar53._0_4_ = (auVar6._0_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[0]) * param_6;
-        auVar53._4_4_ = (auVar6._4_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[1]) * fVar59;
-        auVar53._8_4_ = (auVar6._8_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[2]) * fVar60;
-        auVar53._12_4_ = (auVar6._12_4_ + (param_1->m_linearVelocity).m_quad.m128_f32[3]) * fVar61;
-        auVar6 = vsubps_avx((undefined1  [16])_Var58,auVar11);
-        auVar45 = vsubps_avx(auVar6,auVar53);
-        auVar6 = vdpps_avx(auVar45,auVar16,0x7f);
-        auVar38._0_4_ = auVar6._0_4_ * (float)local_358.m128_u64[0];
-        auVar38._4_4_ = auVar6._4_4_ * fVar5;
-        auVar38._8_4_ = auVar6._8_4_ * (float)local_358.m128_u64[1];
-        auVar38._12_4_ = auVar6._12_4_ * fVar12;
-        fVar5 = *(float *)(*(longlong *)&param_5->m_simClothData->m_particleDatas + 0xc + lVar24);
-        auVar6 = vsubps_avx(auVar45,auVar38);
-        *p_Var28 = _Var58;
+        auVar52._0_4_ =
+             (auVar6._0_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[0]) * timestep;
+        auVar52._4_4_ = (auVar6._4_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[1]) * fVar58
+        ;
+        auVar52._8_4_ = (auVar6._8_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[2]) * fVar59
+        ;
+        auVar52._12_4_ =
+             (auVar6._12_4_ + (pCollidable->m_linearVelocity).m_quad.m128_f32[3]) * fVar60;
+        auVar6 = vsubps_avx((undefined1  [16])_Var57,auVar11);
+        auVar44 = vsubps_avx(auVar6,auVar52);
+        auVar6 = vdpps_avx(auVar44,auVar16,0x7f);
+        auVar37._0_4_ = auVar6._0_4_ * (float)local_358.m128_u64[0];
+        auVar37._4_4_ = auVar6._4_4_ * fVar5;
+        auVar37._8_4_ = auVar6._8_4_ * (float)local_358.m128_u64[1];
+        auVar37._12_4_ = auVar6._12_4_ * fVar12;
+        fVar5 = *(float *)(*(longlong *)&simClothInstance->m_simClothData->m_particleDatas + 0xc +
+                          lVar24);
+        auVar6 = vsubps_avx(auVar44,auVar37);
+        *P = _Var57;
         pfVar4 = (float *)(lVar24 + lVar10);
         *pfVar4 = auVar6._0_4_ * fVar5 + auVar11._0_4_;
         pfVar4[1] = auVar6._4_4_ * fVar5 + auVar11._4_4_;
@@ -21695,9 +22001,11 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclRealParticleHandler,h
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandler,hclPinchedContactHandlerCPU>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclVirtualParticleHandler *param_7,hclPinchedContactHandlerCPU *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclVirtualParticleHandler *particleTypeHandler,hclPinchedContactHandlerCPU *contactHandler
+          )
 
 {
   float *pfVar1;
@@ -21767,19 +22075,21 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
   local_88 = in_ZMM10._0_16_;
   local_98 = __security_cookie ^ (ulonglong)auStackY_378;
   this = hclTaperedCapsuleShape::createTransformedShape
-                   ((hclTaperedCapsuleShape *)param_1->m_shape,&param_1->m_transform,&local_298);
-  phVar3 = param_5->m_simClothData;
-  iVar11 = param_2->m_size;
-  if (param_7->m_vcpMode == QUERY_LANDSCAPE) {
+                   ((hclTaperedCapsuleShape *)pCollidable->m_shape,&pCollidable->m_transform,
+                    &local_298);
+  phVar3 = simClothInstance->m_simClothData;
+  iVar11 = particles->m_size;
+  if (particleTypeHandler->m_vcpMode == QUERY_LANDSCAPE) {
     local_334 = 0;
     if (0 < iVar11) {
       local_328 = 0;
       do {
         sVar16 = 0;
-        uVar15 = *(ushort *)(local_328 + (longlong)param_2->m_data);
-        lVar12 = (ulonglong)uVar15 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar12] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
+        uVar15 = *(ushort *)(local_328 + (longlong)particles->m_data);
+        lVar12 = (ulonglong)uVar15 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar12] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
           uVar17 = (ulonglong)uVar15;
           uVar15 = *(ushort *)
                     (*(longlong *)
@@ -21787,7 +22097,7 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
                     (ulonglong)uVar15 * 2);
           if (uVar15 != 0xffff) {
             lVar12 = *(longlong *)&(phVar3->m_virtualCollisionPointsData).m_triangleFansLandscape;
-            lVar4 = *(longlong *)&param_5->m_particlePositions;
+            lVar4 = *(longlong *)&simClothInstance->m_particlePositions;
             uVar9 = (ulonglong)uVar15;
             uVar2 = *(undefined4 *)(*(longlong *)&phVar3->m_particleDatas + 8 + uVar17 * 0x10);
             local_2e8.m128_i32[1] = uVar2;
@@ -21804,13 +22114,13 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
                 uVar8 = (ulonglong)(ushort)((ushort)local_338 + *(short *)(lVar12 + 2 + uVar9 * 8));
                 uVar20 = (ulonglong)*(ushort *)(lVar5 + 4 + uVar8 * 6);
                 auVar7 = vsubps_avx(*(undefined1 (*) [16])
-                                     (*(longlong *)&param_5->m_particlePositions +
+                                     (*(longlong *)&simClothInstance->m_particlePositions +
                                      (ulonglong)*(ushort *)(lVar5 + uVar8 * 6) * 0x10),
                                     *(undefined1 (*) [16])(lVar4 + uVar17 * 0x10));
                 auVar38 = ZEXT1664(auVar7);
                 auVar7 = vsubps_avx(*(undefined1 (*) [16])
                                      ((ulonglong)*(ushort *)(lVar5 + 2 + uVar8 * 6) * 0x10 +
-                                     *(longlong *)&param_5->m_particlePositions),
+                                     *(longlong *)&simClothInstance->m_particlePositions),
                                     *(undefined1 (*) [16])(lVar4 + uVar17 * 0x10));
                 auVar39 = ZEXT1664(auVar7);
                 if (*(char *)(lVar6 + 2 + uVar20 * 4) != '\0') {
@@ -21906,7 +22216,7 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
         }
         local_334 = local_334 + 1;
         local_328 = local_328 + 2;
-        iVar11 = param_2->m_size;
+        iVar11 = particles->m_size;
       } while (local_334 < iVar11);
     }
     if ((*(int *)&(phVar3->m_virtualCollisionPointsData).m_edgeFansLandscape.field_0x8 != 0) &&
@@ -21914,17 +22224,18 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
       local_320 = 0;
       do {
         sVar16 = 0;
-        uVar15 = *(ushort *)(local_320 + (longlong)param_2->m_data);
-        lVar12 = (ulonglong)uVar15 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar12] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
+        uVar15 = *(ushort *)(local_320 + (longlong)particles->m_data);
+        lVar12 = (ulonglong)uVar15 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar12] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
           uVar17 = (ulonglong)uVar15;
           uVar15 = *(ushort *)
                     (*(longlong *)&(phVar3->m_virtualCollisionPointsData).m_edgeFanIndicesLandscape
                     + (ulonglong)uVar15 * 2);
           if (uVar15 != 0xffff) {
             lVar12 = *(longlong *)&(phVar3->m_virtualCollisionPointsData).m_edgeFansLandscape;
-            lVar4 = *(longlong *)&param_5->m_particlePositions;
+            lVar4 = *(longlong *)&simClothInstance->m_particlePositions;
             uVar9 = (ulonglong)uVar15;
             uVar2 = *(undefined4 *)(*(longlong *)&phVar3->m_particleDatas + 8 + uVar17 * 0x10);
             local_2f8.m128_i32[1] = uVar2;
@@ -21941,7 +22252,7 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
                 uVar8 = (ulonglong)(ushort)((ushort)local_338 + *(short *)(lVar12 + 2 + uVar9 * 8));
                 uVar20 = (ulonglong)*(ushort *)(lVar5 + 2 + uVar8 * 4);
                 auVar7 = vsubps_avx(*(undefined1 (*) [16])
-                                     (*(longlong *)&param_5->m_particlePositions +
+                                     (*(longlong *)&simClothInstance->m_particlePositions +
                                      (ulonglong)*(ushort *)(lVar5 + uVar8 * 4) * 0x10),
                                     *(undefined1 (*) [16])(lVar4 + uVar17 * 0x10));
                 auVar38 = ZEXT1664(auVar7);
@@ -21984,7 +22295,7 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
         }
         local_334 = local_334 + 1;
         local_320 = local_320 + 2;
-      } while (local_334 < param_2->m_size);
+      } while (local_334 < particles->m_size);
     }
   }
   else {
@@ -21993,10 +22304,11 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
     if (0 < iVar11) {
       local_328 = 0;
       do {
-        uVar15 = *(ushort *)(local_328 + (longlong)param_2->m_data);
-        lVar12 = (ulonglong)uVar15 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar12] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
+        uVar15 = *(ushort *)(local_328 + (longlong)particles->m_data);
+        lVar12 = (ulonglong)uVar15 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar12] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
           uVar17 = (ulonglong)uVar15;
           uVar15 = *(ushort *)
                     (*(longlong *)&(phVar3->m_virtualCollisionPointsData).m_triangleFanIndices +
@@ -22004,7 +22316,7 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
           if (uVar15 != 0xffff) {
             uVar10 = *(undefined8 *)&(phVar3->m_virtualCollisionPointsData).m_triangleFans;
             uVar19 = 0;
-            lVar12 = *(longlong *)&param_5->m_particlePositions;
+            lVar12 = *(longlong *)&simClothInstance->m_particlePositions;
             local_2e8.m128_u64[0] = uVar10;
             uVar2 = *(undefined4 *)(*(longlong *)&phVar3->m_particleDatas + 8 + uVar17 * 0x10);
             local_2f8.m128_i32[1] = uVar2;
@@ -22022,12 +22334,12 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
                 uVar8 = (ulonglong)(ushort)(uVar19 + *(short *)(uVar10 + 2 + uVar9 * 6));
                 uVar20 = (ulonglong)*(ushort *)(lVar4 + 4 + uVar8 * 6);
                 auVar7 = vsubps_avx(*(undefined1 (*) [16])
-                                     (*(longlong *)&param_5->m_particlePositions +
+                                     (*(longlong *)&simClothInstance->m_particlePositions +
                                      (ulonglong)*(ushort *)(lVar4 + uVar8 * 6) * 0x10),
                                     *(undefined1 (*) [16])(lVar12 + uVar17 * 0x10));
                 auVar38 = ZEXT1664(auVar7);
                 auVar7 = vsubps_avx(*(undefined1 (*) [16])
-                                     (*(longlong *)&param_5->m_particlePositions +
+                                     (*(longlong *)&simClothInstance->m_particlePositions +
                                      (ulonglong)*(ushort *)(lVar4 + 2 + uVar8 * 6) * 0x10),
                                     *(undefined1 (*) [16])(lVar12 + uVar17 * 0x10));
                 auVar39 = ZEXT1664(auVar7);
@@ -22126,17 +22438,18 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
         }
         local_334 = local_334 + 1;
         local_328 = local_328 + 2;
-        iVar11 = param_2->m_size;
+        iVar11 = particles->m_size;
       } while (local_334 < iVar11);
     }
     if ((*(int *)&(phVar3->m_virtualCollisionPointsData).m_edgeFans.field_0x8 != 0) && (0 < iVar11))
     {
       local_328 = 0;
       do {
-        uVar15 = *(ushort *)(local_328 + (longlong)param_2->m_data);
-        lVar12 = (ulonglong)uVar15 - (ulonglong)param_8->m_minPinchedParticleIndex;
-        if ((param_8->m_contactPinchPriorityInOut[lVar12] <= param_1->m_pinchDetectionPriority) &&
-           (param_8->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
+        uVar15 = *(ushort *)(local_328 + (longlong)particles->m_data);
+        lVar12 = (ulonglong)uVar15 - (ulonglong)contactHandler->m_minPinchedParticleIndex;
+        if ((contactHandler->m_contactPinchPriorityInOut[lVar12] <=
+             pCollidable->m_pinchDetectionPriority) &&
+           (contactHandler->m_particlePinchedInOut[lVar12].m_bool == '\0')) {
           uVar17 = (ulonglong)uVar15;
           uVar15 = *(ushort *)
                     (*(longlong *)&(phVar3->m_virtualCollisionPointsData).m_edgeFanIndices +
@@ -22144,7 +22457,7 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
           if (uVar15 != 0xffff) {
             lVar12 = *(longlong *)&(phVar3->m_virtualCollisionPointsData).m_edgeFans;
             uVar19 = 0;
-            lVar4 = *(longlong *)&param_5->m_particlePositions;
+            lVar4 = *(longlong *)&simClothInstance->m_particlePositions;
             uVar2 = *(undefined4 *)(*(longlong *)&phVar3->m_particleDatas + 8 + uVar17 * 0x10);
             local_2d8.m128_i32[1] = uVar2;
             local_2d8.m128_i32[0] = uVar2;
@@ -22162,7 +22475,7 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
                 ;
                 uVar8 = (ulonglong)*(ushort *)(lVar5 + 2 + uVar9 * 4);
                 auVar7 = vsubps_avx(*(undefined1 (*) [16])
-                                     (*(longlong *)&param_5->m_particlePositions +
+                                     (*(longlong *)&simClothInstance->m_particlePositions +
                                      (ulonglong)*(ushort *)(lVar5 + uVar9 * 4) * 0x10),
                                     *(undefined1 (*) [16])(lVar4 + uVar17 * 0x10));
                 auVar38 = ZEXT1664(auVar7);
@@ -22207,7 +22520,7 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
         }
         iVar18 = iVar18 + 1;
         local_328 = local_328 + 2;
-      } while (iVar18 < param_2->m_size);
+      } while (iVar18 < particles->m_size);
     }
   }
   return;
@@ -22222,9 +22535,10 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
 
 void __cdecl
 _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandler,hclRegularContactHandler>
-          (hclCollidable *param_1,hkArrayBase<unsigned_short> *param_2,hkArrayBase<float> *param_3,
-          hkArrayBase<float> *param_4,hclSimClothInstance *param_5,float param_6,
-          hclVirtualParticleHandler *param_7,hclRegularContactHandler *param_8)
+          (hclCollidable *pCollidable,hkArrayBase<unsigned_short> *particles,
+          hkArrayBase<float> *radii,hkArrayBase<float> *frictions,
+          hclSimClothInstance *simClothInstance,float timestep,
+          hclVirtualParticleHandler *particleTypeHandler,hclRegularContactHandler *contactHandler)
 
 {
   float *pfVar1;
@@ -22294,22 +22608,23 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
   local_88 = in_ZMM10._0_16_;
   local_98 = __security_cookie ^ (ulonglong)auStackY_378;
   this = hclTaperedCapsuleShape::createTransformedShape
-                   ((hclTaperedCapsuleShape *)param_1->m_shape,&param_1->m_transform,&local_298);
-  phVar4 = param_5->m_simClothData;
-  iVar13 = param_2->m_size;
-  if (param_7->m_vcpMode == QUERY_LANDSCAPE) {
+                   ((hclTaperedCapsuleShape *)pCollidable->m_shape,&pCollidable->m_transform,
+                    &local_298);
+  phVar4 = simClothInstance->m_simClothData;
+  iVar13 = particles->m_size;
+  if (particleTypeHandler->m_vcpMode == QUERY_LANDSCAPE) {
     local_334 = 0;
     if (0 < iVar13) {
       local_330 = 0;
       do {
         sVar16 = 0;
-        uVar17 = (ulonglong)*(ushort *)(local_330 + (longlong)param_2->m_data);
+        uVar17 = (ulonglong)*(ushort *)(local_330 + (longlong)particles->m_data);
         uVar3 = *(ushort *)
                  (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFanIndicesLandscape
                  + uVar17 * 2);
         if (uVar3 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFansLandscape;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           uVar11 = (ulonglong)uVar3;
           uVar2 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar17 * 0x10);
           local_2e8.m128_i32[1] = uVar2;
@@ -22326,13 +22641,13 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
               uVar10 = (ulonglong)(ushort)((ushort)local_338 + *(short *)(lVar5 + 2 + uVar11 * 8));
               uVar20 = (ulonglong)*(ushort *)(lVar7 + 4 + uVar10 * 6);
               auVar9 = vsubps_avx(*(undefined1 (*) [16])
-                                   (*(longlong *)&param_5->m_particlePositions +
+                                   (*(longlong *)&simClothInstance->m_particlePositions +
                                    (ulonglong)*(ushort *)(lVar7 + uVar10 * 6) * 0x10),
                                   *(undefined1 (*) [16])(lVar6 + uVar17 * 0x10));
               auVar38 = ZEXT1664(auVar9);
               auVar9 = vsubps_avx(*(undefined1 (*) [16])
                                    ((ulonglong)*(ushort *)(lVar7 + 2 + uVar10 * 6) * 0x10 +
-                                   *(longlong *)&param_5->m_particlePositions),
+                                   *(longlong *)&simClothInstance->m_particlePositions),
                                   *(undefined1 (*) [16])(lVar6 + uVar17 * 0x10));
               auVar39 = ZEXT1664(auVar9);
               if (*(char *)(lVar8 + 2 + uVar20 * 4) != '\0') {
@@ -22421,7 +22736,7 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
         }
         local_334 = local_334 + 1;
         local_330 = local_330 + 2;
-        iVar13 = param_2->m_size;
+        iVar13 = particles->m_size;
       } while (local_334 < iVar13);
     }
     if ((*(int *)&(phVar4->m_virtualCollisionPointsData).m_edgeFansLandscape.field_0x8 != 0) &&
@@ -22429,13 +22744,13 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
       local_328 = 0;
       do {
         sVar16 = 0;
-        uVar17 = (ulonglong)*(ushort *)(local_328 + (longlong)param_2->m_data);
+        uVar17 = (ulonglong)*(ushort *)(local_328 + (longlong)particles->m_data);
         uVar3 = *(ushort *)
                  (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFanIndicesLandscape +
                  uVar17 * 2);
         if (uVar3 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFansLandscape;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           uVar11 = (ulonglong)uVar3;
           uVar2 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar17 * 0x10);
           local_2f8.m128_i32[1] = uVar2;
@@ -22451,7 +22766,7 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
               bVar14 = 0;
               uVar20 = (ulonglong)*(ushort *)(lVar7 + 2 + uVar10 * 4);
               auVar9 = vsubps_avx(*(undefined1 (*) [16])
-                                   (*(longlong *)&param_5->m_particlePositions +
+                                   (*(longlong *)&simClothInstance->m_particlePositions +
                                    (ulonglong)*(ushort *)(lVar7 + uVar10 * 4) * 0x10),
                                   *(undefined1 (*) [16])(lVar6 + uVar17 * 0x10));
               auVar38 = ZEXT1664(auVar9);
@@ -22492,7 +22807,7 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
         }
         local_334 = local_334 + 1;
         local_328 = local_328 + 2;
-      } while (local_334 < param_2->m_size);
+      } while (local_334 < particles->m_size);
     }
   }
   else {
@@ -22501,14 +22816,14 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
     if (0 < iVar13) {
       local_330 = 0;
       do {
-        uVar17 = (ulonglong)*(ushort *)(local_330 + (longlong)param_2->m_data);
+        uVar17 = (ulonglong)*(ushort *)(local_330 + (longlong)particles->m_data);
         uVar3 = *(ushort *)
                  (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_triangleFanIndices +
                  uVar17 * 2);
         if (uVar3 != 0xffff) {
           uVar12 = *(undefined8 *)&(phVar4->m_virtualCollisionPointsData).m_triangleFans;
           uVar19 = 0;
-          lVar5 = *(longlong *)&param_5->m_particlePositions;
+          lVar5 = *(longlong *)&simClothInstance->m_particlePositions;
           local_2e8.m128_u64[0] = uVar12;
           uVar2 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar17 * 0x10);
           local_2f8.m128_i32[1] = uVar2;
@@ -22526,12 +22841,12 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
               uVar10 = (ulonglong)(ushort)(uVar19 + *(short *)(uVar12 + 2 + uVar11 * 6));
               uVar20 = (ulonglong)*(ushort *)(lVar7 + 4 + uVar10 * 6);
               auVar9 = vsubps_avx(*(undefined1 (*) [16])
-                                   (*(longlong *)&param_5->m_particlePositions +
+                                   (*(longlong *)&simClothInstance->m_particlePositions +
                                    (ulonglong)*(ushort *)(lVar7 + uVar10 * 6) * 0x10),
                                   *(undefined1 (*) [16])(lVar5 + uVar17 * 0x10));
               auVar38 = ZEXT1664(auVar9);
               auVar9 = vsubps_avx(*(undefined1 (*) [16])
-                                   (*(longlong *)&param_5->m_particlePositions +
+                                   (*(longlong *)&simClothInstance->m_particlePositions +
                                    (ulonglong)*(ushort *)(lVar7 + 2 + uVar10 * 6) * 0x10),
                                   *(undefined1 (*) [16])(lVar5 + uVar17 * 0x10));
               auVar39 = ZEXT1664(auVar9);
@@ -22624,21 +22939,21 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
         }
         local_334 = local_334 + 1;
         local_330 = local_330 + 2;
-        iVar13 = param_2->m_size;
+        iVar13 = particles->m_size;
       } while (local_334 < iVar13);
     }
     if ((*(int *)&(phVar4->m_virtualCollisionPointsData).m_edgeFans.field_0x8 != 0) && (0 < iVar13))
     {
       local_330 = 0;
       do {
-        uVar17 = (ulonglong)*(ushort *)(local_330 + (longlong)param_2->m_data);
+        uVar17 = (ulonglong)*(ushort *)(local_330 + (longlong)particles->m_data);
         uVar3 = *(ushort *)
                  (*(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFanIndices + uVar17 * 2
                  );
         if (uVar3 != 0xffff) {
           lVar5 = *(longlong *)&(phVar4->m_virtualCollisionPointsData).m_edgeFans;
           uVar19 = 0;
-          lVar6 = *(longlong *)&param_5->m_particlePositions;
+          lVar6 = *(longlong *)&simClothInstance->m_particlePositions;
           uVar2 = *(undefined4 *)(*(longlong *)&phVar4->m_particleDatas + 8 + uVar17 * 0x10);
           local_2d8.m128_i32[1] = uVar2;
           local_2d8.m128_i32[0] = uVar2;
@@ -22654,7 +22969,7 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
               bVar14 = 0;
               uVar10 = (ulonglong)*(ushort *)(lVar8 + 2 + uVar11 * 4);
               auVar9 = vsubps_avx(*(undefined1 (*) [16])
-                                   (*(longlong *)&param_5->m_particlePositions +
+                                   (*(longlong *)&simClothInstance->m_particlePositions +
                                    (ulonglong)*(ushort *)(lVar8 + uVar11 * 4) * 0x10),
                                   *(undefined1 (*) [16])(lVar6 + uVar17 * 0x10));
               auVar38 = ZEXT1664(auVar9);
@@ -22695,7 +23010,7 @@ _collideAndSolveSingleCollidable<hclTaperedCapsuleShape,hclVirtualParticleHandle
         }
         iVar18 = iVar18 + 1;
         local_330 = local_330 + 2;
-      } while (iVar18 < param_2->m_size);
+      } while (iVar18 < particles->m_size);
     }
   }
   return;

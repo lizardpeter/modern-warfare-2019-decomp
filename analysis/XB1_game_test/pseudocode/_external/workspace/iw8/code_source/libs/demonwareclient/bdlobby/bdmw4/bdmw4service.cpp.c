@@ -5,10 +5,10 @@
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdMW4Service * __thiscall
-bdMW4Service::bdMW4Service(bdMW4Service *this,bdRemoteTaskManager *param_1)
+bdMW4Service::bdMW4Service(bdMW4Service *this,bdRemoteTaskManager *remoteTaskManager)
 
 {
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   return this;
 }
 
@@ -19,13 +19,13 @@ bdMW4Service::bdMW4Service(bdMW4Service *this,bdRemoteTaskManager *param_1)
 
 bdReference<bdRemoteTask> __thiscall
 bdMW4Service::createGroup
-          (bdMW4Service *this,bdClansCreateGroupRequest *param_1,bdClansGroupInfo *param_2)
+          (bdMW4Service *this,bdClansCreateGroupRequest *request,bdClansGroupInfo *response)
 
 {
-  startTask(this,(uchar)param_1,
-            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)param_2 >> 8),0x14),
-            (bdStructBufferSerializable *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startTask(this,(uchar)request,
+            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)response >> 8),0x14),
+            (bdStructBufferSerializable *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -35,13 +35,13 @@ bdMW4Service::createGroup
 
 bdReference<bdRemoteTask> __thiscall
 bdMW4Service::updateGroup
-          (bdMW4Service *this,bdClansUpdateGroupRequest *param_1,bdClansGroupInfo *param_2)
+          (bdMW4Service *this,bdClansUpdateGroupRequest *request,bdClansGroupInfo *response)
 
 {
-  startTask(this,(uchar)param_1,
-            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)param_2 >> 8),0x16),
-            (bdStructBufferSerializable *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startTask(this,(uchar)request,
+            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)response >> 8),0x16),
+            (bdStructBufferSerializable *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -50,15 +50,15 @@ bdMW4Service::updateGroup
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdMW4Service::setActiveGroup(bdMW4Service *this,bdClansSetActiveGroupRequest *param_1)
+bdMW4Service::setActiveGroup(bdMW4Service *this,bdClansSetActiveGroupRequest *request)
 
 {
   undefined1 in_R8B;
   undefined7 in_register_00000081;
   
-  startTask(this,(uchar)param_1,(bdStructBufferSerializable *)CONCAT71(in_register_00000081,0x25),
+  startTask(this,(uchar)request,(bdStructBufferSerializable *)CONCAT71(in_register_00000081,0x25),
             (bdStructBufferSerializable *)CONCAT71(in_register_00000081,in_R8B));
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -68,14 +68,14 @@ bdMW4Service::setActiveGroup(bdMW4Service *this,bdClansSetActiveGroupRequest *pa
 
 bdReference<bdRemoteTask> __thiscall
 bdMW4Service::getGroupInfos
-          (bdMW4Service *this,bdClansGetGroupInfosRequest *param_1,
-          bdClansGetGroupInfosResponse *param_2)
+          (bdMW4Service *this,bdClansGetGroupInfosRequest *request,
+          bdClansGetGroupInfosResponse *response)
 
 {
-  startTask(this,(uchar)param_1,
-            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)param_2 >> 8),0x15),
-            (bdStructBufferSerializable *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startTask(this,(uchar)request,
+            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)response >> 8),0x15),
+            (bdStructBufferSerializable *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -85,14 +85,14 @@ bdMW4Service::getGroupInfos
 
 bdReference<bdRemoteTask> __thiscall
 bdMW4Service::getMembershipProposalsByGroup
-          (bdMW4Service *this,bdClansGetMembershipProposalsByGroupRequest *param_1,
-          bdClansGetMembershipProposalsByGroupResponse *param_2)
+          (bdMW4Service *this,bdClansGetMembershipProposalsByGroupRequest *request,
+          bdClansGetMembershipProposalsByGroupResponse *response)
 
 {
-  startTask(this,(uchar)param_1,
-            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)param_2 >> 8),0x1b),
-            (bdStructBufferSerializable *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startTask(this,(uchar)request,
+            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)response >> 8),0x1b),
+            (bdStructBufferSerializable *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -102,14 +102,14 @@ bdMW4Service::getMembershipProposalsByGroup
 
 bdReference<bdRemoteTask> __thiscall
 bdMW4Service::getMembershipProposalsByUser
-          (bdMW4Service *this,bdClansGetMembershipProposalsByUserRequest *param_1,
-          bdClansGetMembershipProposalsByUserResponse *param_2)
+          (bdMW4Service *this,bdClansGetMembershipProposalsByUserRequest *request,
+          bdClansGetMembershipProposalsByUserResponse *response)
 
 {
-  startTask(this,(uchar)param_1,
-            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)param_2 >> 8),0x1c),
-            (bdStructBufferSerializable *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startTask(this,(uchar)request,
+            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)response >> 8),0x1c),
+            (bdStructBufferSerializable *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -119,14 +119,14 @@ bdMW4Service::getMembershipProposalsByUser
 
 bdReference<bdRemoteTask> __thiscall
 bdMW4Service::getGroupMembers
-          (bdMW4Service *this,bdClansGetGroupMembersRequest *param_1,
-          bdClansGetGroupMembersResponse *param_2)
+          (bdMW4Service *this,bdClansGetGroupMembersRequest *request,
+          bdClansGetGroupMembersResponse *response)
 
 {
-  startTask(this,(uchar)param_1,
-            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)param_2 >> 8),0x1d),
-            (bdStructBufferSerializable *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startTask(this,(uchar)request,
+            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)response >> 8),0x1d),
+            (bdStructBufferSerializable *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -136,14 +136,14 @@ bdMW4Service::getGroupMembers
 
 bdReference<bdRemoteTask> __thiscall
 bdMW4Service::getMembershipsByUsers
-          (bdMW4Service *this,bdClansGetMembershipsByUsersRequest *param_1,
-          bdClansGetMembershipsByUsersResponse *param_2)
+          (bdMW4Service *this,bdClansGetMembershipsByUsersRequest *request,
+          bdClansGetMembershipsByUsersResponse *response)
 
 {
-  startTask(this,(uchar)param_1,
-            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)param_2 >> 8),0x1e),
-            (bdStructBufferSerializable *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startTask(this,(uchar)request,
+            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)response >> 8),0x1e),
+            (bdStructBufferSerializable *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -153,14 +153,14 @@ bdMW4Service::getMembershipsByUsers
 
 bdReference<bdRemoteTask> __thiscall
 bdMW4Service::addOrUpdateGroupMember
-          (bdMW4Service *this,bdClansAddOrUpdateGroupMemberRequest *param_1,
-          bdClansAddOrUpdateGroupMemberResponse *param_2)
+          (bdMW4Service *this,bdClansAddOrUpdateGroupMemberRequest *request,
+          bdClansAddOrUpdateGroupMemberResponse *response)
 
 {
-  startTask(this,(uchar)param_1,
-            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)param_2 >> 8),0x17),
-            (bdStructBufferSerializable *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startTask(this,(uchar)request,
+            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)response >> 8),0x17),
+            (bdStructBufferSerializable *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -170,14 +170,14 @@ bdMW4Service::addOrUpdateGroupMember
 
 bdReference<bdRemoteTask> __thiscall
 bdMW4Service::removeGroupMember
-          (bdMW4Service *this,bdClansRemoveGroupMemberRequest *param_1,
-          bdClansRemoveGroupMemberResponse *param_2)
+          (bdMW4Service *this,bdClansRemoveGroupMemberRequest *request,
+          bdClansRemoveGroupMemberResponse *response)
 
 {
-  startTask(this,(uchar)param_1,
-            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)param_2 >> 8),0x18),
-            (bdStructBufferSerializable *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startTask(this,(uchar)request,
+            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)response >> 8),0x18),
+            (bdStructBufferSerializable *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -187,14 +187,14 @@ bdMW4Service::removeGroupMember
 
 bdReference<bdRemoteTask> __thiscall
 bdMW4Service::proposeMemberships
-          (bdMW4Service *this,bdClansProposeMembershipsRequest *param_1,
-          bdClansProposeMembershipsResponse *param_2)
+          (bdMW4Service *this,bdClansProposeMembershipsRequest *request,
+          bdClansProposeMembershipsResponse *response)
 
 {
-  startTask(this,(uchar)param_1,
-            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)param_2 >> 8),0x19),
-            (bdStructBufferSerializable *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startTask(this,(uchar)request,
+            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)response >> 8),0x19),
+            (bdStructBufferSerializable *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -204,14 +204,14 @@ bdMW4Service::proposeMemberships
 
 bdReference<bdRemoteTask> __thiscall
 bdMW4Service::removeProposals
-          (bdMW4Service *this,bdClansRemoveProposalsRequest *param_1,
-          bdClansRemoveProposalsResponse *param_2)
+          (bdMW4Service *this,bdClansRemoveProposalsRequest *request,
+          bdClansRemoveProposalsResponse *response)
 
 {
-  startTask(this,(uchar)param_1,
-            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)param_2 >> 8),0x1a),
-            (bdStructBufferSerializable *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startTask(this,(uchar)request,
+            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)response >> 8),0x1a),
+            (bdStructBufferSerializable *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -221,13 +221,13 @@ bdMW4Service::removeProposals
 
 bdReference<bdRemoteTask> __thiscall
 bdMW4Service::findGroups
-          (bdMW4Service *this,bdClansFindGroupsRequest *param_1,bdClansFindGroupsResponse *param_2)
+          (bdMW4Service *this,bdClansFindGroupsRequest *request,bdClansFindGroupsResponse *response)
 
 {
-  startTask(this,(uchar)param_1,
-            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)param_2 >> 8),0x24),
-            (bdStructBufferSerializable *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startTask(this,(uchar)request,
+            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)response >> 8),0x24),
+            (bdStructBufferSerializable *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -237,14 +237,14 @@ bdMW4Service::findGroups
 
 bdReference<bdRemoteTask> __thiscall
 bdMW4Service::getGroupFile
-          (bdMW4Service *this,bdClansGetGroupFileRequest *param_1,
-          bdClansGetGroupFileResponse *param_2)
+          (bdMW4Service *this,bdClansGetGroupFileRequest *request,
+          bdClansGetGroupFileResponse *response)
 
 {
-  startTask(this,(uchar)param_1,
-            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)param_2 >> 8),0x1f),
-            (bdStructBufferSerializable *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startTask(this,(uchar)request,
+            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)response >> 8),0x1f),
+            (bdStructBufferSerializable *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -254,14 +254,14 @@ bdMW4Service::getGroupFile
 
 bdReference<bdRemoteTask> __thiscall
 bdMW4Service::getGroupFiles
-          (bdMW4Service *this,bdClansGetGroupFilesRequest *param_1,
-          bdClansGetGroupFilesResponse *param_2)
+          (bdMW4Service *this,bdClansGetGroupFilesRequest *request,
+          bdClansGetGroupFilesResponse *response)
 
 {
-  startTask(this,(uchar)param_1,
-            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)param_2 >> 8),0x21),
-            (bdStructBufferSerializable *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startTask(this,(uchar)request,
+            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)response >> 8),0x21),
+            (bdStructBufferSerializable *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -271,14 +271,14 @@ bdMW4Service::getGroupFiles
 
 bdReference<bdRemoteTask> __thiscall
 bdMW4Service::uploadGroupFile
-          (bdMW4Service *this,bdClansUploadGroupFileRequest *param_1,
-          bdClansUploadGroupFileResponse *param_2)
+          (bdMW4Service *this,bdClansUploadGroupFileRequest *request,
+          bdClansUploadGroupFileResponse *response)
 
 {
-  startTask(this,(uchar)param_1,
-            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)param_2 >> 8),0x20),
-            (bdStructBufferSerializable *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startTask(this,(uchar)request,
+            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)response >> 8),0x20),
+            (bdStructBufferSerializable *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -288,14 +288,14 @@ bdMW4Service::uploadGroupFile
 
 bdReference<bdRemoteTask> __thiscall
 bdMW4Service::uploadGroupFiles
-          (bdMW4Service *this,bdClansUploadGroupFilesRequest *param_1,
-          bdClansUploadGroupFilesResponse *param_2)
+          (bdMW4Service *this,bdClansUploadGroupFilesRequest *request,
+          bdClansUploadGroupFilesResponse *response)
 
 {
-  startTask(this,(uchar)param_1,
-            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)param_2 >> 8),0x22),
-            (bdStructBufferSerializable *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startTask(this,(uchar)request,
+            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)response >> 8),0x22),
+            (bdStructBufferSerializable *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -305,14 +305,14 @@ bdMW4Service::uploadGroupFiles
 
 bdReference<bdRemoteTask> __thiscall
 bdMW4Service::deleteGroupFiles
-          (bdMW4Service *this,bdClansDeleteGroupFilesRequest *param_1,
-          bdClansDeleteGroupFilesResponse *param_2)
+          (bdMW4Service *this,bdClansDeleteGroupFilesRequest *request,
+          bdClansDeleteGroupFilesResponse *response)
 
 {
-  startTask(this,(uchar)param_1,
-            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)param_2 >> 8),0x23),
-            (bdStructBufferSerializable *)param_2);
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  startTask(this,(uchar)request,
+            (bdStructBufferSerializable *)CONCAT71((int7)((ulonglong)response >> 8),0x23),
+            (bdStructBufferSerializable *)response);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)request;
 }
 
 
@@ -322,8 +322,8 @@ bdMW4Service::deleteGroupFiles
 
 bdReference<bdRemoteTask> __thiscall
 bdMW4Service::startTask
-          (bdMW4Service *this,uchar param_1,bdStructBufferSerializable *param_2,
-          bdStructBufferSerializable *param_3)
+          (bdMW4Service *this,uchar taskID,bdStructBufferSerializable *request,
+          bdStructBufferSerializable *response)
 
 {
   longlong *plVar1;
@@ -335,14 +335,14 @@ bdMW4Service::startTask
   
   local_res10[0].m_ptr = (bdStructBufferTask *)0x0;
   bVar3 = bdRemoteTaskManager::startStructTask
-                    (this->m_remoteTaskManager,local_res10,0xc5,(uchar)param_2,param_3,
+                    (this->m_remoteTaskManager,local_res10,0xc5,(uchar)request,response,
                      in_stack_00000028,(bdLobbyService *)0x0);
   if (bVar3 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdMW4Service",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmw4\\bdmw4service.cpp"
                  ,"bdMW4Service::startTask",0x93,"Failed to start bdMW4Service task: %d: Error %i");
   }
-  ((bdRemoteTask *)CONCAT71(in_register_00000011,param_1))->_padding_ =
+  ((bdRemoteTask *)CONCAT71(in_register_00000011,taskID))->_padding_ =
        (longlong)local_res10[0].m_ptr;
   if (local_res10[0].m_ptr != (bdStructBufferTask *)0x0) {
     LOCK();
@@ -357,7 +357,7 @@ bdMW4Service::startTask
       (**(code **)(local_res10[0].m_ptr)->_padding_)(local_res10[0].m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT71(in_register_00000011,param_1);
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)CONCAT71(in_register_00000011,taskID);
 }
 
 

@@ -6,10 +6,10 @@
 
 hknpConstraintCollisionFilter * __thiscall
 hknpConstraintCollisionFilter::hknpConstraintCollisionFilter
-          (hknpConstraintCollisionFilter *this,hknpCollisionFilter *param_1)
+          (hknpConstraintCollisionFilter *this,hknpCollisionFilter *childFilter)
 
 {
-  hknpPairCollisionFilter::hknpPairCollisionFilter((hknpPairCollisionFilter *)this,param_1);
+  hknpPairCollisionFilter::hknpPairCollisionFilter((hknpPairCollisionFilter *)this,childFilter);
   *(undefined1 *)&this->_padding_ = 1;
   this->_padding_ = (longlong)vftable;
   this->m_subscribedWorld = (hknpWorld *)0x0;
@@ -25,17 +25,17 @@ void __thiscall
 hknpConstraintCollisionFilter::~hknpConstraintCollisionFilter(hknpConstraintCollisionFilter *this)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
   this->_padding_ = (longlong)vftable;
   unsubscribeFromWorld(this);
   if ((hkReferencedObject *)this->_padding_ != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this->_padding_);
   }
-  phVar1 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
   clearAndDeallocate((hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
-                      *)&this->_padding_,phVar1);
+                      *)&this->_padding_,alloc);
   hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>::
   ~hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
             ((hkMapBase<hknpPairCollisionFilter::Key,unsigned_int,hknpPairCollisionFilter::MapOperations>
@@ -63,8 +63,7 @@ hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscrimin
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
 void __thiscall
-hknpConstraintCollisionFilter::updateFromWorld
-          (hknpConstraintCollisionFilter *this,hknpWorld *param_1)
+hknpConstraintCollisionFilter::updateFromWorld(hknpConstraintCollisionFilter *this,hknpWorld *world)
 
 {
   hknpConstraintManager *phVar1;
@@ -74,7 +73,7 @@ hknpConstraintCollisionFilter::updateFromWorld
   uint uVar5;
   
   hknpPairCollisionFilter::clearAll((hknpPairCollisionFilter *)this);
-  phVar1 = param_1->m_constraintManager;
+  phVar1 = world->m_constraintManager;
   uVar4 = 0;
   lVar2 = *(longlong *)&(phVar1->m_constraints).m_objects;
   uVar5 = (phVar1->m_constraints).m_peakIndex + 1;
@@ -92,7 +91,7 @@ LAB_142f71620:
             uVar3 = (ulonglong)uVar4;
             if ((*(byte *)(lVar2 + 0x22 + uVar3 * 0x48) & 4) != 0) {
               hknpPairCollisionFilter::disableCollisionsBetween
-                        ((hknpPairCollisionFilter *)this,param_1,
+                        ((hknpPairCollisionFilter *)this,world,
                          (hknpBodyId)*(uint *)(lVar2 + uVar3 * 0x48),
                          (hknpBodyId)*(uint *)(lVar2 + 4 + uVar3 * 0x48),ACTIVATE);
             }
@@ -118,10 +117,10 @@ LAB_142f71620:
 
 void __thiscall
 hknpConstraintCollisionFilter::onWorldDestroyedSignal
-          (hknpConstraintCollisionFilter *this,hknpWorld *param_1)
+          (hknpConstraintCollisionFilter *this,hknpWorld *world)
 
 {
-  if (param_1 != this->m_subscribedWorld) {
+  if (world != this->m_subscribedWorld) {
     return;
   }
   if (this->m_subscribedWorld != (hknpWorld *)0x0) {
@@ -142,25 +141,25 @@ hknpConstraintCollisionFilter::onWorldDestroyedSignal
 
 void __thiscall
 hknpConstraintCollisionFilter::subscribeToWorld
-          (hknpConstraintCollisionFilter *this,hknpWorld *param_1)
+          (hknpConstraintCollisionFilter *this,hknpWorld *world)
 
 {
   unsubscribeFromWorld(this);
   hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>::
   subscribe<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)>
             ((hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>
-              *)&(param_1->m_signals).m_constraintAdded,this,(pmf_fa1a6d77)0x14003b52f,
+              *)&(world->m_signals).m_constraintAdded,this,(pmf_fa1a6d77)0x14003b52f,
              "hknpConstraintCollisionFilter");
   hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>::
   subscribe<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)>
             ((hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>
-              *)&(param_1->m_signals).m_constraintRemoved,this,(pmf_fa1a6d77)0x140096cd1,
+              *)&(world->m_signals).m_constraintRemoved,this,(pmf_fa1a6d77)0x140096cd1,
              "hknpConstraintCollisionFilter");
   hkSignal1<hknpWorld_*>::
   subscribe<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld_*)>
-            ((hkSignal1<hknpWorld_*> *)&param_1->m_signals,this,(pmf_e9211696)0x140052afe,
+            ((hkSignal1<hknpWorld_*> *)&world->m_signals,this,(pmf_e9211696)0x140052afe,
              "hknpConstraintCollisionFilter");
-  this->m_subscribedWorld = param_1;
+  this->m_subscribedWorld = world;
   return;
 }
 
@@ -191,17 +190,17 @@ hknpConstraintCollisionFilter::unsubscribeFromWorld(hknpConstraintCollisionFilte
 
 void __thiscall
 hknpConstraintCollisionFilter::onConstraintAddedSignal
-          (hknpConstraintCollisionFilter *this,hknpWorld *param_1,
-          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_2)
+          (hknpConstraintCollisionFilter *this,hknpWorld *world,
+          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> constraintId)
 
 {
   uint *puVar1;
   
-  puVar1 = (uint *)(**(code **)(*(longlong *)&param_1->field_0x20 + 0xf0))
-                             (&param_1->field_0x20,param_2.m_value);
+  puVar1 = (uint *)(**(code **)(*(longlong *)&world->field_0x20 + 0xf0))
+                             (&world->field_0x20,constraintId.m_value);
   if (((*puVar1 & 0xffffff) != 0xffffff) && ((puVar1[1] & 0xffffff) != 0xffffff)) {
     hknpPairCollisionFilter::disableCollisionsBetween
-              ((hknpPairCollisionFilter *)this,param_1,(hknpBodyId)*puVar1,(hknpBodyId)puVar1[1],
+              ((hknpPairCollisionFilter *)this,world,(hknpBodyId)*puVar1,(hknpBodyId)puVar1[1],
                ACTIVATE);
   }
   return;
@@ -216,7 +215,7 @@ void __thiscall
 hkSignal1<hknpWorld_*>::
 MemberSlot<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld_*)>
 ::call(MemberSlot<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld_*)>
-       *this,hknpWorld *param_1)
+       *this,hknpWorld *p0)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142f71277. Too many branches */
@@ -234,8 +233,7 @@ void __thiscall
 hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>::
 MemberSlot<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)>
 ::call(MemberSlot<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)>
-       *this,hknpWorld *param_1,
-      hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_2)
+       *this,hknpWorld *p0,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142f71287. Too many branches */
@@ -251,10 +249,10 @@ uint __thiscall
 hkSignal1<hknpWorld_*>::
 MemberSlot<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld_*)>
 ::matchMethod(MemberSlot<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld_*)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
-  if ((param_2 == 8) && (*(pmf_e9211696 *)param_1 == this->m_method)) {
+  if ((methodLength == 8) && (*(pmf_e9211696 *)methodData == this->m_method)) {
     return 1;
   }
   return 0;
@@ -267,10 +265,10 @@ uint __thiscall
 hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>::
 MemberSlot<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)>
 ::matchMethod(MemberSlot<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
-  if ((param_2 == 8) && (*(pmf_fa1a6d77 *)param_1 == this->m_method)) {
+  if ((methodLength == 8) && (*(pmf_fa1a6d77 *)methodData == this->m_method)) {
     return 1;
   }
   return 0;
@@ -283,17 +281,17 @@ MemberSlot<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFi
 
 void __thiscall
 hknpConstraintCollisionFilter::onConstraintRemovedSignal
-          (hknpConstraintCollisionFilter *this,hknpWorld *param_1,
-          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_2)
+          (hknpConstraintCollisionFilter *this,hknpWorld *world,
+          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> constraintId)
 
 {
   uint *puVar1;
   
-  puVar1 = (uint *)(**(code **)(*(longlong *)&param_1->field_0x20 + 0xf0))
-                             (&param_1->field_0x20,param_2.m_value);
+  puVar1 = (uint *)(**(code **)(*(longlong *)&world->field_0x20 + 0xf0))
+                             (&world->field_0x20,constraintId.m_value);
   if (((*puVar1 & 0xffffff) != 0xffffff) && ((puVar1[1] & 0xffffff) != 0xffffff)) {
     hknpPairCollisionFilter::enableCollisionsBetween
-              ((hknpPairCollisionFilter *)this,param_1,(hknpBodyId)*puVar1,(hknpBodyId)puVar1[1],
+              ((hknpPairCollisionFilter *)this,world,(hknpBodyId)*puVar1,(hknpBodyId)puVar1[1],
                DONT_ACTIVATE);
   }
   return;
@@ -308,11 +306,11 @@ void __thiscall
 hkSignal1<hknpWorld_*>::
 MemberSlot<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld_*)>
 ::subscribe(MemberSlot<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld_*)>
-            *this,hkSignal1<hknpWorld_*> *param_1)
+            *this,hkSignal1<hknpWorld_*> *signal)
 
 {
   subscribe<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld_*)>
-            (param_1,(hknpConstraintCollisionFilter *)this->_padding_,this->m_method,"Unnamed");
+            (signal,(hknpConstraintCollisionFilter *)this->_padding_,this->m_method,"Unnamed");
   return;
 }
 
@@ -326,11 +324,11 @@ hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscrimin
 MemberSlot<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)>
 ::subscribe(MemberSlot<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)>
             *this,hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>
-                  *param_1)
+                  *signal)
 
 {
   subscribe<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)>
-            (param_1,(hknpConstraintCollisionFilter *)this->_padding_,this->m_method,"Unnamed");
+            (signal,(hknpConstraintCollisionFilter *)this->_padding_,this->m_method,"Unnamed");
   return;
 }
 
@@ -341,11 +339,11 @@ void __thiscall
 hkSignal1<hknpWorld_*>::
 MemberSlot<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld_*)>
 ::getMethod(MemberSlot<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld_*)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 8;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 8;
   return;
 }
 
@@ -356,11 +354,11 @@ void __thiscall
 hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>::
 MemberSlot<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)>
 ::getMethod(MemberSlot<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 8;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 8;
   return;
 }
 
@@ -374,8 +372,8 @@ MemberSlot<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFi
 Slot * __thiscall
 hkSignal1<hknpWorld_*>::
 subscribe<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld_*)>
-          (hkSignal1<hknpWorld_*> *this,hknpConstraintCollisionFilter *param_1,pmf_e9211696 param_2,
-          char *param_3)
+          (hkSignal1<hknpWorld_*> *this,hknpConstraintCollisionFilter *object,pmf_e9211696 method,
+          char *name)
 
 {
   hkMemoryRouter *phVar1;
@@ -389,14 +387,14 @@ subscribe<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFil
   if (pSVar2 != (Slot *)0x0) {
     *(undefined ***)pSVar2 = hkSlot::vftable;
     *(ulonglong *)&pSVar2->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpConstraintCollisionFilter **)&pSVar2->field_0x10 = param_1;
+    *(hknpConstraintCollisionFilter **)&pSVar2->field_0x10 = object;
     *this = (hkSignal1<hknpWorld_*>)((ulonglong)*this & 3);
     *this = (hkSignal1<hknpWorld_*>)((ulonglong)*this | (ulonglong)pSVar2);
     *(undefined ***)pSVar2 =
          hkSignal1<hknpWorld*___ptr64>::
          MemberSlot<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld*___ptr64)___ptr64>
          ::vftable;
-    *(pmf_e9211696 *)(pSVar2 + 1) = param_2;
+    *(pmf_e9211696 *)(pSVar2 + 1) = method;
     return pSVar2;
   }
   return (Slot *)0x0;
@@ -413,7 +411,7 @@ Slot * __thiscall
 hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>::
 subscribe<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)>
           (hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>
-           *this,hknpConstraintCollisionFilter *param_1,pmf_fa1a6d77 param_2,char *param_3)
+           *this,hknpConstraintCollisionFilter *object,pmf_fa1a6d77 method,char *name)
 
 {
   hkMemoryRouter *phVar1;
@@ -427,7 +425,7 @@ subscribe<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFil
   if (pSVar2 != (Slot *)0x0) {
     *(undefined ***)pSVar2 = hkSlot::vftable;
     *(ulonglong *)&pSVar2->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hknpConstraintCollisionFilter **)&pSVar2->field_0x10 = param_1;
+    *(hknpConstraintCollisionFilter **)&pSVar2->field_0x10 = object;
     *this = (hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>)
             ((ulonglong)*this & 3);
     *this = (hkSignal2<hknpWorld_*,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>_>)
@@ -437,7 +435,7 @@ subscribe<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFil
          ::
          MemberSlot<hknpConstraintCollisionFilter,void_(__cdecl_hknpConstraintCollisionFilter::*)(hknpWorld*___ptr64,hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>)___ptr64>
          ::vftable;
-    *(pmf_fa1a6d77 *)(pSVar2 + 1) = param_2;
+    *(pmf_fa1a6d77 *)(pSVar2 + 1) = method;
     return pSVar2;
   }
   return (Slot *)0x0;

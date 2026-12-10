@@ -2,58 +2,59 @@
 
 // 1434FD290  silk_Get_Encoder_Size  (<external>/trees/iw8/code_source/external/opus/1.3/silk/enc_api.c:59)
 
-int __cdecl silk_Get_Encoder_Size(int *param_1)
+int __cdecl silk_Get_Encoder_Size(int *encSizeBytes)
 
 {
-  *param_1 = 0x4f28;
+  *encSizeBytes = 0x4f28;
   return 0;
 }
 
 
 // 1434FD2A0  silk_InitEncoder  (<external>/trees/iw8/code_source/external/opus/1.3/silk/enc_api.c:75)
 
-int __cdecl silk_InitEncoder(void *param_1,int param_2,silk_EncControlStruct *param_3)
+int __cdecl silk_InitEncoder(void *encState,int arch,silk_EncControlStruct *encStatus)
 
 {
   int iVar1;
-  silk_encoder_state_FLP *psVar2;
-  longlong lVar3;
-  int iVar4;
+  silk_encoder_state_FLP *psEnc;
+  longlong lVar2;
+  int iVar3;
   
-  iVar4 = 0;
-  memset(param_1,0,0x4f28);
-  lVar3 = 2;
-  psVar2 = param_1;
+  iVar3 = 0;
+  memset(encState,0,0x4f28);
+  lVar2 = 2;
+  psEnc = encState;
   do {
-    iVar1 = silk_init_encoder(psVar2,param_2);
-    iVar4 = iVar4 + iVar1;
-    psVar2 = psVar2 + 1;
-    lVar3 = lVar3 + -1;
-  } while (lVar3 != 0);
-  *(undefined4 *)((longlong)param_1 + 0x4f14) = 1;
-  *(undefined4 *)((longlong)param_1 + 0x4f10) = 1;
-  param_3->nChannelsAPI = 1;
-  param_3->nChannelsInternal = *(int *)((longlong)param_1 + 0x4f14);
-  param_3->API_sampleRate = *(int *)((longlong)param_1 + 0x11cc);
-  param_3->maxInternalSampleRate = *(int *)((longlong)param_1 + 0x11d4);
-  param_3->minInternalSampleRate = *(int *)((longlong)param_1 + 0x11d8);
-  param_3->desiredInternalSampleRate = *(int *)((longlong)param_1 + 0x11dc);
-  param_3->payloadSize_ms = *(int *)((longlong)param_1 + 0x1204);
-  param_3->bitRate = *(int *)((longlong)param_1 + 0x1200);
-  param_3->packetLossPercentage = *(int *)((longlong)param_1 + 0x1208);
-  param_3->complexity = *(int *)((longlong)param_1 + 0x1210);
-  param_3->useInBandFEC = *(int *)((longlong)param_1 + 0x17dc);
-  param_3->useDTX = *(int *)((longlong)param_1 + 0x17d0);
-  param_3->useCBR = *(int *)((longlong)param_1 + 0x1244);
-  param_3->internalSampleRate = *(short *)((longlong)param_1 + 0x11e0) * 1000;
-  param_3->allowBandwidthSwitch = *(int *)((longlong)param_1 + 0x11b8);
-  if ((*(int *)((longlong)param_1 + 0x11e0) == 0x10) && (*(int *)((longlong)param_1 + 0x1c) == 0)) {
-    param_3->inWBmodeWithoutVariableLP = 1;
+    iVar1 = silk_init_encoder(psEnc,arch);
+    iVar3 = iVar3 + iVar1;
+    psEnc = psEnc + 1;
+    lVar2 = lVar2 + -1;
+  } while (lVar2 != 0);
+  *(undefined4 *)((longlong)encState + 0x4f14) = 1;
+  *(undefined4 *)((longlong)encState + 0x4f10) = 1;
+  encStatus->nChannelsAPI = 1;
+  encStatus->nChannelsInternal = *(int *)((longlong)encState + 0x4f14);
+  encStatus->API_sampleRate = *(int *)((longlong)encState + 0x11cc);
+  encStatus->maxInternalSampleRate = *(int *)((longlong)encState + 0x11d4);
+  encStatus->minInternalSampleRate = *(int *)((longlong)encState + 0x11d8);
+  encStatus->desiredInternalSampleRate = *(int *)((longlong)encState + 0x11dc);
+  encStatus->payloadSize_ms = *(int *)((longlong)encState + 0x1204);
+  encStatus->bitRate = *(int *)((longlong)encState + 0x1200);
+  encStatus->packetLossPercentage = *(int *)((longlong)encState + 0x1208);
+  encStatus->complexity = *(int *)((longlong)encState + 0x1210);
+  encStatus->useInBandFEC = *(int *)((longlong)encState + 0x17dc);
+  encStatus->useDTX = *(int *)((longlong)encState + 0x17d0);
+  encStatus->useCBR = *(int *)((longlong)encState + 0x1244);
+  encStatus->internalSampleRate = *(short *)((longlong)encState + 0x11e0) * 1000;
+  encStatus->allowBandwidthSwitch = *(int *)((longlong)encState + 0x11b8);
+  if ((*(int *)((longlong)encState + 0x11e0) == 0x10) && (*(int *)((longlong)encState + 0x1c) == 0))
+  {
+    encStatus->inWBmodeWithoutVariableLP = 1;
   }
   else {
-    param_3->inWBmodeWithoutVariableLP = 0;
+    encStatus->inWBmodeWithoutVariableLP = 0;
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -64,52 +65,52 @@ int __cdecl silk_InitEncoder(void *param_1,int param_2,silk_EncControlStruct *pa
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-silk_Encode(void *param_1,silk_EncControlStruct *param_2,short *param_3,int param_4,ec_ctx *param_5,
-           int *param_6,int param_7,int param_8)
+silk_Encode(void *encState,silk_EncControlStruct *encControl,short *samplesIn,int nSamplesIn,
+           ec_ctx *psRangeEnc,int *nBytesOut,int prefillFlag,int activity)
 
 {
   char cVar1;
   char cVar2;
   short sVar3;
-  uchar *puVar4;
+  uchar *_icdf;
+  undefined8 uVar4;
   undefined8 uVar5;
   undefined8 uVar6;
   undefined8 uVar7;
   undefined8 uVar8;
-  undefined8 uVar9;
-  short *_Dst;
+  short *in;
+  _silk_resampler_state_struct *p_Var9;
   _silk_resampler_state_struct *p_Var10;
-  _silk_resampler_state_struct *p_Var11;
-  undefined8 *puVar12;
+  undefined8 *puVar11;
+  int iVar12;
   int iVar13;
-  int iVar14;
-  undefined8 *puVar15;
+  undefined8 *puVar14;
+  undefined4 *puVar15;
   undefined4 *puVar16;
-  undefined4 *puVar17;
-  ulonglong uVar18;
-  _silk_resampler_state_struct *p_Var19;
-  int *piVar20;
-  byte bVar21;
-  int iVar22;
-  uint uVar23;
-  int iVar24;
-  undefined8 *puVar25;
-  longlong lVar26;
-  _silk_resampler_state_struct *p_Var27;
-  longlong lVar28;
-  short *psVar29;
-  int *piVar30;
-  undefined8 *puVar31;
-  undefined1 *puVar32;
+  ulonglong uVar17;
+  _silk_resampler_state_struct *p_Var18;
+  int *piVar19;
+  byte bVar20;
+  int iVar21;
+  uint uVar22;
+  int iVar23;
+  undefined8 *puVar24;
+  longlong lVar25;
+  _silk_resampler_state_struct *p_Var26;
+  longlong lVar27;
+  short *psVar28;
+  int *piVar29;
+  undefined8 *puVar30;
+  undefined1 *puVar31;
+  int iVar32;
   int iVar33;
-  int iVar34;
-  char *pcVar35;
+  char *pcVar34;
+  uint uVar35;
   uint uVar36;
-  uint uVar37;
-  silk_EncControlStruct *psVar38;
-  ulonglong uVar39;
-  undefined4 uVar40;
-  longlong lVar41;
+  silk_EncControlStruct *psVar37;
+  ulonglong uVar38;
+  undefined4 uVar39;
+  longlong lVar40;
   undefined8 uStackY_120;
   undefined1 auStackY_118 [32];
   longlong lStack_f0;
@@ -140,826 +141,831 @@ silk_Encode(void *param_1,silk_EncControlStruct *param_2,short *param_3,int para
   local_38 = __security_cookie ^ (ulonglong)&local_b8;
   local_84 = 0;
   local_80 = 0;
-  if (param_2->reducedDependency != 0) {
-    *(undefined4 *)((longlong)param_1 + 0x1238) = 1;
-    *(undefined4 *)((longlong)param_1 + 0x39a0) = 1;
+  if (encControl->reducedDependency != 0) {
+    *(undefined4 *)((longlong)encState + 0x1238) = 1;
+    *(undefined4 *)((longlong)encState + 0x39a0) = 1;
   }
-  *(undefined4 *)((longlong)param_1 + 0x3dec) = 0;
-  *(undefined4 *)((longlong)param_1 + 0x1684) = 0;
+  *(undefined4 *)((longlong)encState + 0x3dec) = 0;
+  *(undefined4 *)((longlong)encState + 0x1684) = 0;
   uStackY_120 = 0x1434fbf45;
-  local_9c = param_4;
-  local_98 = param_3;
-  local_90 = param_2;
-  local_58 = param_1;
-  iVar13 = check_control_input(param_2);
-  puVar32 = auStackY_118;
-  if (iVar13 == 0) {
-    param_2->switchReady = 0;
-    if (*(int *)((longlong)param_1 + 0x4f14) < param_2->nChannelsInternal) {
+  local_9c = nSamplesIn;
+  local_98 = samplesIn;
+  local_90 = encControl;
+  local_58 = encState;
+  iVar12 = check_control_input(encControl);
+  puVar31 = auStackY_118;
+  if (iVar12 == 0) {
+    encControl->switchReady = 0;
+    if (*(int *)((longlong)encState + 0x4f14) < encControl->nChannelsInternal) {
       uStackY_120 = 0x1434fbf7b;
-      iVar13 = silk_init_encoder((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768),
-                                 *(int *)((longlong)param_1 + 0x13f4));
-      *(undefined4 *)((longlong)param_1 + 0x4ed0) = 0;
-      *(undefined8 *)((longlong)param_1 + 0x4ed8) = 0;
-      *(undefined8 *)((longlong)param_1 + 0x4ee0) = 1;
-      *(undefined4 *)((longlong)param_1 + 0x4ee8) = 1;
-      *(undefined4 *)((longlong)param_1 + 0x4eec) = 0x4000;
-      if (*(int *)((longlong)param_1 + 0x4f10) == 2) {
-        lVar28 = 2;
-        puVar31 = (undefined8 *)((longlong)param_1 + 0x3e08);
-        puVar12 = (undefined8 *)((longlong)param_1 + 0x16a0);
+      iVar12 = silk_init_encoder((silk_encoder_state_FLP *)((longlong)encState + 0x2768),
+                                 *(int *)((longlong)encState + 0x13f4));
+      *(undefined4 *)((longlong)encState + 0x4ed0) = 0;
+      *(undefined8 *)((longlong)encState + 0x4ed8) = 0;
+      *(undefined8 *)((longlong)encState + 0x4ee0) = 1;
+      *(undefined4 *)((longlong)encState + 0x4ee8) = 1;
+      *(undefined4 *)((longlong)encState + 0x4eec) = 0x4000;
+      if (*(int *)((longlong)encState + 0x4f10) == 2) {
+        lVar27 = 2;
+        puVar30 = (undefined8 *)((longlong)encState + 0x3e08);
+        puVar11 = (undefined8 *)((longlong)encState + 0x16a0);
         do {
-          puVar25 = puVar12;
-          puVar15 = puVar31;
-          uVar5 = puVar25[1];
-          uVar6 = puVar25[2];
-          uVar7 = puVar25[3];
-          uVar8 = puVar25[0xe];
-          uVar9 = puVar25[0xf];
-          *puVar15 = *puVar25;
-          puVar15[1] = uVar5;
-          puVar15[2] = uVar6;
-          puVar15[3] = uVar7;
-          uVar5 = puVar25[5];
-          uVar6 = puVar25[6];
-          uVar7 = puVar25[7];
-          puVar15[4] = puVar25[4];
-          puVar15[5] = uVar5;
-          puVar15[6] = uVar6;
-          puVar15[7] = uVar7;
-          uVar5 = puVar25[9];
-          uVar6 = puVar25[10];
-          uVar7 = puVar25[0xb];
-          puVar15[8] = puVar25[8];
-          puVar15[9] = uVar5;
-          puVar15[10] = uVar6;
-          puVar15[0xb] = uVar7;
-          uVar5 = puVar25[0xd];
-          puVar15[0xc] = puVar25[0xc];
-          puVar15[0xd] = uVar5;
-          puVar15[0xe] = uVar8;
-          puVar15[0xf] = uVar9;
-          lVar28 = lVar28 + -1;
-          puVar31 = puVar15 + 0x10;
-          puVar12 = puVar25 + 0x10;
-        } while (lVar28 != 0);
-        uVar5 = puVar25[0x11];
-        uVar6 = puVar25[0x12];
-        uVar7 = puVar25[0x13];
-        puVar15[0x10] = puVar25[0x10];
-        puVar15[0x11] = uVar5;
-        puVar15[0x12] = uVar6;
-        puVar15[0x13] = uVar7;
-        uVar5 = puVar25[0x15];
-        puVar15[0x14] = puVar25[0x14];
-        puVar15[0x15] = uVar5;
-        *(undefined8 *)((longlong)param_1 + 0x2768) = *(undefined8 *)param_1;
+          puVar24 = puVar11;
+          puVar14 = puVar30;
+          uVar4 = puVar24[1];
+          uVar5 = puVar24[2];
+          uVar6 = puVar24[3];
+          uVar7 = puVar24[0xe];
+          uVar8 = puVar24[0xf];
+          *puVar14 = *puVar24;
+          puVar14[1] = uVar4;
+          puVar14[2] = uVar5;
+          puVar14[3] = uVar6;
+          uVar4 = puVar24[5];
+          uVar5 = puVar24[6];
+          uVar6 = puVar24[7];
+          puVar14[4] = puVar24[4];
+          puVar14[5] = uVar4;
+          puVar14[6] = uVar5;
+          puVar14[7] = uVar6;
+          uVar4 = puVar24[9];
+          uVar5 = puVar24[10];
+          uVar6 = puVar24[0xb];
+          puVar14[8] = puVar24[8];
+          puVar14[9] = uVar4;
+          puVar14[10] = uVar5;
+          puVar14[0xb] = uVar6;
+          uVar4 = puVar24[0xd];
+          puVar14[0xc] = puVar24[0xc];
+          puVar14[0xd] = uVar4;
+          puVar14[0xe] = uVar7;
+          puVar14[0xf] = uVar8;
+          lVar27 = lVar27 + -1;
+          puVar30 = puVar14 + 0x10;
+          puVar11 = puVar24 + 0x10;
+        } while (lVar27 != 0);
+        uVar4 = puVar24[0x11];
+        uVar5 = puVar24[0x12];
+        uVar6 = puVar24[0x13];
+        puVar14[0x10] = puVar24[0x10];
+        puVar14[0x11] = uVar4;
+        puVar14[0x12] = uVar5;
+        puVar14[0x13] = uVar6;
+        uVar4 = puVar24[0x15];
+        puVar14[0x14] = puVar24[0x14];
+        puVar14[0x15] = uVar4;
+        *(undefined8 *)((longlong)encState + 0x2768) = *(undefined8 *)encState;
       }
     }
     else {
-      iVar13 = 0;
+      iVar12 = 0;
     }
-    iVar33 = 0;
-    if ((param_2->payloadSize_ms != *(int *)((longlong)param_1 + 0x1204)) ||
-       (iVar24 = iVar33, *(int *)((longlong)param_1 + 0x4f14) != param_2->nChannelsInternal)) {
-      iVar24 = 1;
+    iVar32 = 0;
+    if ((encControl->payloadSize_ms != *(int *)((longlong)encState + 0x1204)) ||
+       (iVar23 = iVar32, *(int *)((longlong)encState + 0x4f14) != encControl->nChannelsInternal)) {
+      iVar23 = 1;
     }
-    *(int *)((longlong)param_1 + 0x4f10) = param_2->nChannelsAPI;
-    *(int *)((longlong)param_1 + 0x4f14) = param_2->nChannelsInternal;
-    iVar34 = param_2->API_sampleRate;
+    *(int *)((longlong)encState + 0x4f10) = encControl->nChannelsAPI;
+    *(int *)((longlong)encState + 0x4f14) = encControl->nChannelsInternal;
+    iVar33 = encControl->API_sampleRate;
     local_b8 = 0;
-    local_a0 = (param_4 * 100) / iVar34;
+    local_a0 = (nSamplesIn * 100) / iVar33;
     local_ac = local_a0 >> 1;
     if (local_a0 < 2) {
       local_ac = 1;
     }
-    if (param_7 == 0) {
-      if (((iVar34 * local_a0 == param_4 * 100) && (-1 < param_4)) &&
-         (param_4 * 1000 <= param_2->payloadSize_ms * iVar34)) goto LAB_1434fc17b;
+    if (prefillFlag == 0) {
+      if (((iVar33 * local_a0 == nSamplesIn * 100) && (-1 < nSamplesIn)) &&
+         (nSamplesIn * 1000 <= encControl->payloadSize_ms * iVar33)) goto LAB_1434fc17b;
     }
     else if (local_a0 == 1) {
-      puVar31 = (undefined8 *)((longlong)param_1 + 0x10);
-      uVar40 = local_40;
-      if (param_7 == 2) {
-        local_50 = *puVar31;
-        uStack_48 = *(undefined8 *)((longlong)param_1 + 0x18);
-        uVar40 = *(undefined4 *)((longlong)param_1 + 0x11e0);
+      puVar30 = (undefined8 *)((longlong)encState + 0x10);
+      uVar39 = local_40;
+      if (prefillFlag == 2) {
+        local_50 = *puVar30;
+        uStack_48 = *(undefined8 *)((longlong)encState + 0x18);
+        uVar39 = *(undefined4 *)((longlong)encState + 0x11e0);
       }
       local_68 = (short *)local_50;
       uStack_60 = uStack_48;
-      if (0 < param_2->nChannelsInternal) {
+      if (0 < encControl->nChannelsInternal) {
         do {
           uStackY_120 = 0x1434fc0eb;
-          iVar13 = silk_init_encoder((silk_encoder_state_FLP *)
-                                     ((longlong)iVar33 * 0x2768 + (longlong)param_1),
-                                     *(int *)((longlong)puVar31 + 0x13e4));
-          if (param_7 == 2) {
-            *puVar31 = local_68;
-            puVar31[1] = uStack_60;
-            *(undefined4 *)(puVar31 + 2) = uVar40;
+          iVar12 = silk_init_encoder((silk_encoder_state_FLP *)
+                                     ((longlong)iVar32 * 0x2768 + (longlong)encState),
+                                     *(int *)((longlong)puVar30 + 0x13e4));
+          if (prefillFlag == 2) {
+            *puVar30 = local_68;
+            puVar30[1] = uStack_60;
+            *(undefined4 *)(puVar30 + 2) = uVar39;
           }
-          iVar33 = iVar33 + 1;
-          puVar31 = puVar31 + 0x4ed;
-        } while (iVar33 < param_2->nChannelsInternal);
+          iVar32 = iVar32 + 1;
+          puVar30 = puVar30 + 0x4ed;
+        } while (iVar32 < encControl->nChannelsInternal);
       }
-      iVar33 = 0;
-      local_84 = param_2->payloadSize_ms;
-      local_80 = param_2->complexity;
-      param_2->complexity = 0;
-      param_2->payloadSize_ms = 10;
-      if (0 < param_2->nChannelsInternal) {
-        puVar16 = (undefined4 *)((longlong)param_1 + 0x1248);
+      iVar32 = 0;
+      local_84 = encControl->payloadSize_ms;
+      local_80 = encControl->complexity;
+      encControl->complexity = 0;
+      encControl->payloadSize_ms = 10;
+      if (0 < encControl->nChannelsInternal) {
+        puVar15 = (undefined4 *)((longlong)encState + 0x1248);
         do {
-          puVar16[-3] = 0;
-          iVar33 = iVar33 + 1;
-          *puVar16 = 1;
-          puVar16 = puVar16 + 0x9da;
-        } while (iVar33 < param_2->nChannelsInternal);
+          puVar15[-3] = 0;
+          iVar32 = iVar32 + 1;
+          *puVar15 = 1;
+          puVar15 = puVar15 + 0x9da;
+        } while (iVar32 < encControl->nChannelsInternal);
       }
 LAB_1434fc17b:
-      iVar33 = local_a0;
-      iVar34 = 0;
-      if (0 < param_2->nChannelsInternal) {
-        puVar16 = (undefined4 *)((longlong)param_1 + 0x1284);
+      iVar32 = local_a0;
+      iVar33 = 0;
+      if (0 < encControl->nChannelsInternal) {
+        puVar15 = (undefined4 *)((longlong)encState + 0x1284);
         do {
-          if (iVar34 == 1) {
-            iVar13 = *(int *)((longlong)param_1 + 0x11e0);
+          if (iVar33 == 1) {
+            iVar12 = *(int *)((longlong)encState + 0x11e0);
           }
           else {
-            iVar13 = 0;
+            iVar12 = 0;
           }
           uStackY_120 = 0x1434fc220;
-          iVar13 = silk_control_encoder
+          iVar12 = silk_control_encoder
                              ((silk_encoder_state_FLP *)
-                              ((longlong)iVar34 * 0x2768 + (longlong)param_1),param_2,
-                              *(int *)((longlong)param_1 + 0x4f20),iVar34,iVar13);
-          puVar32 = auStackY_118;
-          if (iVar13 != 0) goto LAB_1434fc1c5;
-          if (((puVar16[-0x13] != 0) || (iVar24 != 0)) &&
-             (iVar13 = 0, puVar17 = puVar16, 0 < *(int *)((longlong)param_1 + 0x1680))) {
+                              ((longlong)iVar33 * 0x2768 + (longlong)encState),encControl,
+                              *(int *)((longlong)encState + 0x4f20),iVar33,iVar12);
+          puVar31 = auStackY_118;
+          if (iVar12 != 0) goto LAB_1434fc1c5;
+          if (((puVar15[-0x13] != 0) || (iVar23 != 0)) &&
+             (iVar12 = 0, puVar16 = puVar15, 0 < *(int *)((longlong)encState + 0x1680))) {
             do {
-              *puVar17 = 0;
-              iVar13 = iVar13 + 1;
-              puVar17 = puVar17 + 1;
-            } while (iVar13 < *(int *)((longlong)param_1 + 0x1680));
+              *puVar16 = 0;
+              iVar12 = iVar12 + 1;
+              puVar16 = puVar16 + 1;
+            } while (iVar12 < *(int *)((longlong)encState + 0x1680));
           }
-          iVar34 = iVar34 + 1;
-          puVar16[0x154] = puVar16[0x153];
-          puVar16 = puVar16 + 0x9da;
-          iVar13 = 0;
-        } while (iVar34 < param_2->nChannelsInternal);
+          iVar33 = iVar33 + 1;
+          puVar15[0x154] = puVar15[0x153];
+          puVar15 = puVar15 + 0x9da;
+          iVar12 = 0;
+        } while (iVar33 < encControl->nChannelsInternal);
       }
-      local_7c = *(int *)((longlong)param_1 + 0x11e0) * iVar33 * 10;
-      uVar39 = (longlong)
-               ((*(int *)((longlong)param_1 + 0x11cc) * local_7c) /
-               (*(int *)((longlong)param_1 + 0x11e0) * 1000)) * 2;
-      uVar18 = uVar39 + 0xf;
-      if (uVar18 <= uVar39) {
-        uVar18 = 0xffffffffffffff0;
+      local_7c = *(int *)((longlong)encState + 0x11e0) * iVar32 * 10;
+      uVar38 = (longlong)
+               ((*(int *)((longlong)encState + 0x11cc) * local_7c) /
+               (*(int *)((longlong)encState + 0x11e0) * 1000)) * 2;
+      uVar17 = uVar38 + 0xf;
+      if (uVar17 <= uVar38) {
+        uVar17 = 0xffffffffffffff0;
       }
       uStackY_120 = 0x1434fc2c5;
-      lVar28 = -(uVar18 & 0xfffffffffffffff0);
+      lVar27 = -(uVar17 & 0xfffffffffffffff0);
       local_88 = 0;
-      local_68 = (short *)((longlong)&local_b8 + lVar28);
+      local_68 = (short *)((longlong)&local_b8 + lVar27);
       do {
-        _Dst = local_68;
-        psVar29 = local_98;
-        lVar26 = 0;
-        iVar33 = (((silk_encoder_state_FLP *)param_1)->sCmn).inputBufIx;
-        iVar34 = (((silk_encoder_state_FLP *)param_1)->sCmn).frame_length - iVar33;
-        iVar24 = local_7c;
-        if (iVar34 < local_7c) {
-          iVar24 = iVar34;
+        in = local_68;
+        psVar28 = local_98;
+        lVar25 = 0;
+        iVar32 = (((silk_encoder_state_FLP *)encState)->sCmn).inputBufIx;
+        iVar33 = (((silk_encoder_state_FLP *)encState)->sCmn).frame_length - iVar32;
+        iVar23 = local_7c;
+        if (iVar33 < local_7c) {
+          iVar23 = iVar33;
         }
-        iVar34 = ((((silk_encoder_state_FLP *)param_1)->sCmn).API_fs_Hz * iVar24) /
-                 ((((silk_encoder_state_FLP *)param_1)->sCmn).fs_kHz * 1000);
-        lVar41 = (longlong)iVar34;
-        if (param_2->nChannelsAPI == 2) {
-          if (param_2->nChannelsInternal == 2) {
-            iVar14 = (((silk_encoder_state_FLP *)param_1)->sCmn).nFramesEncoded;
-            if (0 < iVar34) {
+        iVar33 = ((((silk_encoder_state_FLP *)encState)->sCmn).API_fs_Hz * iVar23) /
+                 ((((silk_encoder_state_FLP *)encState)->sCmn).fs_kHz * 1000);
+        lVar40 = (longlong)iVar33;
+        if (encControl->nChannelsAPI == 2) {
+          if (encControl->nChannelsInternal == 2) {
+            iVar13 = (((silk_encoder_state_FLP *)encState)->sCmn).nFramesEncoded;
+            if (0 < iVar33) {
               do {
-                _Dst[lVar26] = psVar29[lVar26 * 2];
-                lVar26 = lVar26 + 1;
-              } while (lVar26 < lVar41);
-              iVar33 = (((silk_encoder_state_FLP *)param_1)->sCmn).inputBufIx;
+                in[lVar25] = psVar28[lVar25 * 2];
+                lVar25 = lVar25 + 1;
+              } while (lVar25 < lVar40);
+              iVar32 = (((silk_encoder_state_FLP *)encState)->sCmn).inputBufIx;
             }
-            if (((((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sVAD.XnrgSubfr[3]
-                 == 1) && (iVar14 == 0)) {
-              lVar26 = 2;
-              p_Var10 = &(((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sCmn).
-                         resampler_state;
-              p_Var11 = &(((silk_encoder_state_FLP *)param_1)->sCmn).resampler_state;
+            if (((((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sVAD.XnrgSubfr[3]
+                 == 1) && (iVar13 == 0)) {
+              lVar25 = 2;
+              p_Var9 = &(((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sCmn).
+                        resampler_state;
+              p_Var10 = &(((silk_encoder_state_FLP *)encState)->sCmn).resampler_state;
               do {
-                p_Var27 = p_Var11;
-                p_Var19 = p_Var10;
-                uVar5 = *(undefined8 *)(p_Var27->sIIR + 2);
-                uVar6 = *(undefined8 *)(p_Var27->sIIR + 4);
-                uVar7 = *(undefined8 *)&p_Var27->sFIR;
-                uVar8 = *(undefined8 *)((longlong)&p_Var27->sFIR + 0x58);
-                uVar9 = *(undefined8 *)((longlong)&p_Var27->sFIR + 0x60);
-                *(undefined8 *)p_Var19->sIIR = *(undefined8 *)p_Var27->sIIR;
-                *(undefined8 *)(p_Var19->sIIR + 2) = uVar5;
-                *(undefined8 *)(p_Var19->sIIR + 4) = uVar6;
-                *(undefined8 *)&p_Var19->sFIR = uVar7;
-                uVar5 = *(undefined8 *)((longlong)&p_Var27->sFIR + 0x10);
-                uVar6 = *(undefined8 *)((longlong)&p_Var27->sFIR + 0x18);
-                uVar7 = *(undefined8 *)((longlong)&p_Var27->sFIR + 0x20);
-                *(undefined8 *)((longlong)&p_Var19->sFIR + 8) =
-                     *(undefined8 *)((longlong)&p_Var27->sFIR + 8);
-                *(undefined8 *)((longlong)&p_Var19->sFIR + 0x10) = uVar5;
-                *(undefined8 *)((longlong)&p_Var19->sFIR + 0x18) = uVar6;
-                *(undefined8 *)((longlong)&p_Var19->sFIR + 0x20) = uVar7;
-                uVar5 = *(undefined8 *)((longlong)&p_Var27->sFIR + 0x30);
-                uVar6 = *(undefined8 *)((longlong)&p_Var27->sFIR + 0x38);
-                uVar7 = *(undefined8 *)((longlong)&p_Var27->sFIR + 0x40);
-                *(undefined8 *)((longlong)&p_Var19->sFIR + 0x28) =
-                     *(undefined8 *)((longlong)&p_Var27->sFIR + 0x28);
-                *(undefined8 *)((longlong)&p_Var19->sFIR + 0x30) = uVar5;
-                *(undefined8 *)((longlong)&p_Var19->sFIR + 0x38) = uVar6;
-                *(undefined8 *)((longlong)&p_Var19->sFIR + 0x40) = uVar7;
-                uVar5 = *(undefined8 *)((longlong)&p_Var27->sFIR + 0x50);
-                *(undefined8 *)((longlong)&p_Var19->sFIR + 0x48) =
-                     *(undefined8 *)((longlong)&p_Var27->sFIR + 0x48);
-                *(undefined8 *)((longlong)&p_Var19->sFIR + 0x50) = uVar5;
-                *(undefined8 *)((longlong)&p_Var19->sFIR + 0x58) = uVar8;
-                *(undefined8 *)((longlong)&p_Var19->sFIR + 0x60) = uVar9;
-                lVar26 = lVar26 + -1;
-                p_Var10 = (_silk_resampler_state_struct *)((p_Var19->sFIR).i32 + 0x1a);
-                p_Var11 = (_silk_resampler_state_struct *)((p_Var27->sFIR).i32 + 0x1a);
-              } while (lVar26 != 0);
-              uVar5 = *(undefined8 *)((longlong)&p_Var27->sFIR + 0x70);
-              uVar6 = *(undefined8 *)((longlong)&p_Var27->sFIR + 0x78);
-              uVar7 = *(undefined8 *)((longlong)&p_Var27->sFIR + 0x80);
-              *(undefined8 *)((_silk_resampler_state_struct *)((p_Var19->sFIR).i32 + 0x1a))->sIIR =
+                p_Var26 = p_Var10;
+                p_Var18 = p_Var9;
+                uVar4 = *(undefined8 *)(p_Var26->sIIR + 2);
+                uVar5 = *(undefined8 *)(p_Var26->sIIR + 4);
+                uVar6 = *(undefined8 *)&p_Var26->sFIR;
+                uVar7 = *(undefined8 *)((longlong)&p_Var26->sFIR + 0x58);
+                uVar8 = *(undefined8 *)((longlong)&p_Var26->sFIR + 0x60);
+                *(undefined8 *)p_Var18->sIIR = *(undefined8 *)p_Var26->sIIR;
+                *(undefined8 *)(p_Var18->sIIR + 2) = uVar4;
+                *(undefined8 *)(p_Var18->sIIR + 4) = uVar5;
+                *(undefined8 *)&p_Var18->sFIR = uVar6;
+                uVar4 = *(undefined8 *)((longlong)&p_Var26->sFIR + 0x10);
+                uVar5 = *(undefined8 *)((longlong)&p_Var26->sFIR + 0x18);
+                uVar6 = *(undefined8 *)((longlong)&p_Var26->sFIR + 0x20);
+                *(undefined8 *)((longlong)&p_Var18->sFIR + 8) =
+                     *(undefined8 *)((longlong)&p_Var26->sFIR + 8);
+                *(undefined8 *)((longlong)&p_Var18->sFIR + 0x10) = uVar4;
+                *(undefined8 *)((longlong)&p_Var18->sFIR + 0x18) = uVar5;
+                *(undefined8 *)((longlong)&p_Var18->sFIR + 0x20) = uVar6;
+                uVar4 = *(undefined8 *)((longlong)&p_Var26->sFIR + 0x30);
+                uVar5 = *(undefined8 *)((longlong)&p_Var26->sFIR + 0x38);
+                uVar6 = *(undefined8 *)((longlong)&p_Var26->sFIR + 0x40);
+                *(undefined8 *)((longlong)&p_Var18->sFIR + 0x28) =
+                     *(undefined8 *)((longlong)&p_Var26->sFIR + 0x28);
+                *(undefined8 *)((longlong)&p_Var18->sFIR + 0x30) = uVar4;
+                *(undefined8 *)((longlong)&p_Var18->sFIR + 0x38) = uVar5;
+                *(undefined8 *)((longlong)&p_Var18->sFIR + 0x40) = uVar6;
+                uVar4 = *(undefined8 *)((longlong)&p_Var26->sFIR + 0x50);
+                *(undefined8 *)((longlong)&p_Var18->sFIR + 0x48) =
+                     *(undefined8 *)((longlong)&p_Var26->sFIR + 0x48);
+                *(undefined8 *)((longlong)&p_Var18->sFIR + 0x50) = uVar4;
+                *(undefined8 *)((longlong)&p_Var18->sFIR + 0x58) = uVar7;
+                *(undefined8 *)((longlong)&p_Var18->sFIR + 0x60) = uVar8;
+                lVar25 = lVar25 + -1;
+                p_Var9 = (_silk_resampler_state_struct *)((p_Var18->sFIR).i32 + 0x1a);
+                p_Var10 = (_silk_resampler_state_struct *)((p_Var26->sFIR).i32 + 0x1a);
+              } while (lVar25 != 0);
+              uVar4 = *(undefined8 *)((longlong)&p_Var26->sFIR + 0x70);
+              uVar5 = *(undefined8 *)((longlong)&p_Var26->sFIR + 0x78);
+              uVar6 = *(undefined8 *)((longlong)&p_Var26->sFIR + 0x80);
+              *(undefined8 *)((_silk_resampler_state_struct *)((p_Var18->sFIR).i32 + 0x1a))->sIIR =
                    *(undefined8 *)
-                    ((_silk_resampler_state_struct *)((p_Var27->sFIR).i32 + 0x1a))->sIIR;
-              *(undefined8 *)((longlong)&p_Var19->sFIR + 0x70) = uVar5;
-              *(undefined8 *)((longlong)&p_Var19->sFIR + 0x78) = uVar6;
-              *(undefined8 *)((longlong)&p_Var19->sFIR + 0x80) = uVar7;
-              uVar5 = *(undefined8 *)p_Var27->delayBuf;
-              *(undefined8 *)((longlong)&p_Var19->sFIR + 0x88) =
-                   *(undefined8 *)((longlong)&p_Var27->sFIR + 0x88);
-              *(undefined8 *)p_Var19->delayBuf = uVar5;
+                    ((_silk_resampler_state_struct *)((p_Var26->sFIR).i32 + 0x1a))->sIIR;
+              *(undefined8 *)((longlong)&p_Var18->sFIR + 0x70) = uVar4;
+              *(undefined8 *)((longlong)&p_Var18->sFIR + 0x78) = uVar5;
+              *(undefined8 *)((longlong)&p_Var18->sFIR + 0x80) = uVar6;
+              uVar4 = *(undefined8 *)p_Var26->delayBuf;
+              *(undefined8 *)((longlong)&p_Var18->sFIR + 0x88) =
+                   *(undefined8 *)((longlong)&p_Var26->sFIR + 0x88);
+              *(undefined8 *)p_Var18->delayBuf = uVar4;
             }
-            *(undefined8 *)(auStackY_118 + lVar28 + -8) = 0x1434fc3f1;
-            iVar14 = silk_resampler(&(((silk_encoder_state_FLP *)param_1)->sCmn).resampler_state,
-                                    (((silk_encoder_state_FLP *)param_1)->sCmn).inputBuf +
-                                    (iVar33 + 2),_Dst,iVar34);
-            piVar20 = &(((silk_encoder_state_FLP *)param_1)->sCmn).inputBufIx;
-            *piVar20 = *piVar20 + iVar24;
-            iVar33 = (((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sCmn).inputBufIx;
-            iVar22 = (((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sCmn).frame_length -
-                     iVar33;
-            iVar24 = (((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sCmn).fs_kHz *
+            *(undefined8 *)(auStackY_118 + lVar27 + -8) = 0x1434fc3f1;
+            iVar13 = silk_resampler(&(((silk_encoder_state_FLP *)encState)->sCmn).resampler_state,
+                                    (((silk_encoder_state_FLP *)encState)->sCmn).inputBuf +
+                                    (iVar32 + 2),in,iVar33);
+            piVar19 = &(((silk_encoder_state_FLP *)encState)->sCmn).inputBufIx;
+            *piVar19 = *piVar19 + iVar23;
+            iVar32 = (((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sCmn).inputBufIx;
+            iVar21 = (((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sCmn).frame_length
+                     - iVar32;
+            iVar23 = (((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sCmn).fs_kHz *
                      local_a0 * 10;
-            if (iVar22 < iVar24) {
-              iVar24 = iVar22;
+            if (iVar21 < iVar23) {
+              iVar23 = iVar21;
             }
-            lVar26 = 0;
-            if (0 < iVar34) {
-              psVar29 = local_98 + 1;
+            lVar25 = 0;
+            if (0 < iVar33) {
+              psVar28 = local_98 + 1;
               do {
-                sVar3 = *psVar29;
-                psVar29 = psVar29 + 2;
-                _Dst[lVar26] = sVar3;
-                lVar26 = lVar26 + 1;
-              } while (lVar26 < lVar41);
-              iVar33 = (((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sCmn).inputBufIx;
+                sVar3 = *psVar28;
+                psVar28 = psVar28 + 2;
+                in[lVar25] = sVar3;
+                lVar25 = lVar25 + 1;
+              } while (lVar25 < lVar40);
+              iVar32 = (((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sCmn).inputBufIx;
             }
-            *(undefined8 *)(auStackY_118 + lVar28 + -8) = 0x1434fc465;
-            local_b4 = silk_resampler(&(((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->
+            *(undefined8 *)(auStackY_118 + lVar27 + -8) = 0x1434fc465;
+            local_b4 = silk_resampler(&(((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->
                                        sCmn).resampler_state,
-                                      (((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->
-                                      sCmn).inputBuf + (iVar33 + 2),_Dst,iVar34);
-            local_b4 = iVar13 + iVar14 + local_b4;
-            piVar20 = &(((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sCmn).inputBufIx;
-            *piVar20 = *piVar20 + iVar24;
+                                      (((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->
+                                      sCmn).inputBuf + (iVar32 + 2),in,iVar33);
+            local_b4 = iVar12 + iVar13 + local_b4;
+            piVar19 = &(((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sCmn).inputBufIx;
+            *piVar19 = *piVar19 + iVar23;
           }
           else {
-            if (param_2->nChannelsInternal != 1) goto LAB_1434fc56d;
-            if (0 < iVar34) {
+            if (encControl->nChannelsInternal != 1) goto LAB_1434fc56d;
+            if (0 < iVar33) {
               do {
-                _Dst[lVar26] = (short)((int)psVar29[lVar26 * 2 + 1] + (int)psVar29[lVar26 * 2] >> 1)
-                               + ((ushort)((int)psVar29[lVar26 * 2 + 1] + (int)psVar29[lVar26 * 2])
-                                 & 1);
-                lVar26 = lVar26 + 1;
-              } while (lVar26 < lVar41);
-              iVar33 = (((silk_encoder_state_FLP *)param_1)->sCmn).inputBufIx;
-              param_2 = local_90;
+                in[lVar25] = (short)((int)psVar28[lVar25 * 2 + 1] + (int)psVar28[lVar25 * 2] >> 1) +
+                             ((ushort)((int)psVar28[lVar25 * 2 + 1] + (int)psVar28[lVar25 * 2]) & 1)
+                ;
+                lVar25 = lVar25 + 1;
+              } while (lVar25 < lVar40);
+              iVar32 = (((silk_encoder_state_FLP *)encState)->sCmn).inputBufIx;
+              encControl = local_90;
             }
-            *(undefined8 *)(auStackY_118 + lVar28 + -8) = 0x1434fc4d8;
-            iVar33 = silk_resampler(&(((silk_encoder_state_FLP *)param_1)->sCmn).resampler_state,
-                                    (((silk_encoder_state_FLP *)param_1)->sCmn).inputBuf +
-                                    (iVar33 + 2),_Dst,iVar34);
-            iVar13 = iVar13 + iVar33;
-            local_b4 = iVar13;
-            if (((((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sVAD.XnrgSubfr[3]
-                 == 2) && ((((silk_encoder_state_FLP *)param_1)->sCmn).nFramesEncoded == 0)) {
-              iVar33 = (((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sCmn).inputBufIx;
-              *(undefined8 *)(auStackY_118 + lVar28 + -8) = 0x1434fc516;
-              local_b4 = silk_resampler(&(((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->
-                                         sCmn).resampler_state,
-                                        (((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->
-                                        sCmn).inputBuf + (iVar33 + 2),_Dst,iVar34);
-              local_b4 = iVar13 + local_b4;
-              iVar13 = 0;
-              if (0 < (((silk_encoder_state_FLP *)param_1)->sCmn).frame_length) {
+            *(undefined8 *)(auStackY_118 + lVar27 + -8) = 0x1434fc4d8;
+            iVar32 = silk_resampler(&(((silk_encoder_state_FLP *)encState)->sCmn).resampler_state,
+                                    (((silk_encoder_state_FLP *)encState)->sCmn).inputBuf +
+                                    (iVar32 + 2),in,iVar33);
+            iVar12 = iVar12 + iVar32;
+            local_b4 = iVar12;
+            if (((((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sVAD.XnrgSubfr[3]
+                 == 2) && ((((silk_encoder_state_FLP *)encState)->sCmn).nFramesEncoded == 0)) {
+              iVar32 = (((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sCmn).inputBufIx;
+              *(undefined8 *)(auStackY_118 + lVar27 + -8) = 0x1434fc516;
+              local_b4 = silk_resampler(&(((silk_encoder_state_FLP *)((longlong)encState + 0x2768))
+                                         ->sCmn).resampler_state,
+                                        (((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->
+                                        sCmn).inputBuf + (iVar32 + 2),in,iVar33);
+              local_b4 = iVar12 + local_b4;
+              iVar12 = 0;
+              if (0 < (((silk_encoder_state_FLP *)encState)->sCmn).frame_length) {
                 do {
-                  psVar29 = (((silk_encoder_state_FLP *)param_1)->sCmn).inputBuf +
+                  psVar28 = (((silk_encoder_state_FLP *)encState)->sCmn).inputBuf +
                             (longlong)
-                            ((((silk_encoder_state_FLP *)param_1)->sCmn).inputBufIx + iVar13) + 2;
-                  iVar33 = (((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sCmn).
-                           inputBufIx + iVar13;
-                  iVar13 = iVar13 + 1;
-                  *psVar29 = (short)((int)(((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))
-                                          ->sCmn).inputBuf[(longlong)iVar33 + 2] + (int)*psVar29 >>
+                            ((((silk_encoder_state_FLP *)encState)->sCmn).inputBufIx + iVar12) + 2;
+                  iVar32 = (((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sCmn).
+                           inputBufIx + iVar12;
+                  iVar12 = iVar12 + 1;
+                  *psVar28 = (short)((int)(((silk_encoder_state_FLP *)((longlong)encState + 0x2768))
+                                          ->sCmn).inputBuf[(longlong)iVar32 + 2] + (int)*psVar28 >>
                                     1);
-                } while (iVar13 < (((silk_encoder_state_FLP *)param_1)->sCmn).frame_length);
+                } while (iVar12 < (((silk_encoder_state_FLP *)encState)->sCmn).frame_length);
               }
             }
-            piVar20 = &(((silk_encoder_state_FLP *)param_1)->sCmn).inputBufIx;
-            *piVar20 = *piVar20 + iVar24;
+            piVar19 = &(((silk_encoder_state_FLP *)encState)->sCmn).inputBufIx;
+            *piVar19 = *piVar19 + iVar23;
           }
         }
         else {
 LAB_1434fc56d:
-          *(undefined8 *)(auStackY_118 + lVar28 + -8) = 0x1434fc57d;
-          memcpy(_Dst,psVar29,lVar41 * 2);
-          iVar33 = (((silk_encoder_state_FLP *)param_1)->sCmn).inputBufIx;
-          *(undefined8 *)(auStackY_118 + lVar28 + -8) = 0x1434fc5a2;
-          local_b4 = silk_resampler(&(((silk_encoder_state_FLP *)param_1)->sCmn).resampler_state,
-                                    (((silk_encoder_state_FLP *)param_1)->sCmn).inputBuf +
-                                    (iVar33 + 2),_Dst,iVar34);
-          local_b4 = iVar13 + local_b4;
-          piVar20 = &(((silk_encoder_state_FLP *)param_1)->sCmn).inputBufIx;
-          *piVar20 = *piVar20 + iVar24;
+          *(undefined8 *)(auStackY_118 + lVar27 + -8) = 0x1434fc57d;
+          memcpy(in,psVar28,lVar40 * 2);
+          iVar32 = (((silk_encoder_state_FLP *)encState)->sCmn).inputBufIx;
+          *(undefined8 *)(auStackY_118 + lVar27 + -8) = 0x1434fc5a2;
+          local_b4 = silk_resampler(&(((silk_encoder_state_FLP *)encState)->sCmn).resampler_state,
+                                    (((silk_encoder_state_FLP *)encState)->sCmn).inputBuf +
+                                    (iVar32 + 2),in,iVar33);
+          local_b4 = iVar12 + local_b4;
+          piVar19 = &(((silk_encoder_state_FLP *)encState)->sCmn).inputBufIx;
+          *piVar19 = *piVar19 + iVar23;
         }
-        iVar13 = param_2->nChannelsAPI;
-        local_9c = local_9c - iVar34;
-        (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sVAD.NrgRatioSmth_Q8[1] = 0
-        ;
-        local_98 = local_98 + iVar34 * iVar13;
-        iVar13 = local_b4;
-        if ((((silk_encoder_state_FLP *)param_1)->sCmn).inputBufIx <
-            (((silk_encoder_state_FLP *)param_1)->sCmn).frame_length) goto LAB_1434fcdb1;
-        piVar20 = &(((silk_encoder_state_FLP *)param_1)->sCmn).nFramesEncoded;
-        if ((*piVar20 == 0) && (param_7 == 0)) {
+        iVar12 = encControl->nChannelsAPI;
+        local_9c = local_9c - iVar33;
+        (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sVAD.NrgRatioSmth_Q8[1] =
+             0;
+        local_98 = local_98 + iVar33 * iVar12;
+        iVar12 = local_b4;
+        if ((((silk_encoder_state_FLP *)encState)->sCmn).inputBufIx <
+            (((silk_encoder_state_FLP *)encState)->sCmn).frame_length) goto LAB_1434fcdb1;
+        piVar19 = &(((silk_encoder_state_FLP *)encState)->sCmn).nFramesEncoded;
+        if ((*piVar19 == 0) && (prefillFlag == 0)) {
           local_b0[1] = 0;
-          local_b0[0] = -(char)(0x100 >> (((char)(((silk_encoder_state_FLP *)param_1)->sCmn).
+          local_b0[0] = -(char)(0x100 >> (((char)(((silk_encoder_state_FLP *)encState)->sCmn).
                                                  nFramesPerPacket + '\x01') *
-                                          (char)param_2->nChannelsInternal & 0x1fU));
-          *(undefined8 *)(auStackY_118 + lVar28 + -8) = 0x1434fc639;
-          ec_enc_icdf(param_5,0,local_b0,8);
-          iVar13 = param_2->nChannelsInternal;
-          iVar33 = 0;
-          if (0 < iVar13) {
-            piVar20 = (((silk_encoder_state_FLP *)param_1)->sCmn).LBRR_flags;
+                                          (char)encControl->nChannelsInternal & 0x1fU));
+          *(undefined8 *)(auStackY_118 + lVar27 + -8) = 0x1434fc639;
+          ec_enc_icdf(psRangeEnc,0,local_b0,8);
+          iVar12 = encControl->nChannelsInternal;
+          iVar32 = 0;
+          if (0 < iVar12) {
+            piVar19 = (((silk_encoder_state_FLP *)encState)->sCmn).LBRR_flags;
             do {
-              uVar23 = 0;
-              iVar13 = piVar20[0xff];
-              uVar36 = 0;
-              piVar30 = piVar20;
-              uVar37 = uVar23;
-              if (0 < iVar13) {
+              uVar22 = 0;
+              iVar12 = piVar19[0xff];
+              uVar35 = 0;
+              piVar29 = piVar19;
+              uVar36 = uVar22;
+              if (0 < iVar12) {
                 do {
-                  bVar21 = (byte)uVar23;
-                  uVar23 = uVar23 + 1;
-                  uVar36 = uVar37 | *piVar30 << (bVar21 & 0x1f);
-                  piVar30 = piVar30 + 1;
-                  uVar37 = uVar36;
-                } while ((int)uVar23 < iVar13);
+                  bVar20 = (byte)uVar22;
+                  uVar22 = uVar22 + 1;
+                  uVar35 = uVar36 | *piVar29 << (bVar20 & 0x1f);
+                  piVar29 = piVar29 + 1;
+                  uVar36 = uVar35;
+                } while ((int)uVar22 < iVar12);
               }
-              *(bool *)((longlong)piVar20 + -1) = 0 < (int)uVar36;
-              if ((uVar36 != 0) && (1 < iVar13)) {
-                puVar4 = *(uchar **)(silk_stereo_pred_joint_iCDF + (longlong)iVar13 * 8 + 0x10);
-                *(undefined8 *)(auStackY_118 + lVar28 + -8) = 0x1434fc6ab;
-                ec_enc_icdf(param_5,uVar36 - 1,puVar4,8);
+              *(bool *)((longlong)piVar19 + -1) = 0 < (int)uVar35;
+              if ((uVar35 != 0) && (1 < iVar12)) {
+                _icdf = *(uchar **)(silk_stereo_pred_joint_iCDF + (longlong)iVar12 * 8 + 0x10);
+                *(undefined8 *)(auStackY_118 + lVar27 + -8) = 0x1434fc6ab;
+                ec_enc_icdf(psRangeEnc,uVar35 - 1,_icdf,8);
               }
-              iVar13 = param_2->nChannelsInternal;
-              iVar33 = iVar33 + 1;
-              piVar20 = piVar20 + 0x9da;
-              param_1 = local_58;
-            } while (iVar33 < iVar13);
+              iVar12 = encControl->nChannelsInternal;
+              iVar32 = iVar32 + 1;
+              piVar19 = piVar19 + 0x9da;
+              encState = local_58;
+            } while (iVar32 < iVar12);
           }
-          iVar33 = 0;
+          iVar32 = 0;
           local_78 = 0;
-          if (0 < (((silk_encoder_state_FLP *)param_1)->sCmn).nFramesPerPacket) {
-            piVar20 = (((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sCmn).LBRR_flags;
+          if (0 < (((silk_encoder_state_FLP *)encState)->sCmn).nFramesPerPacket) {
+            piVar19 = (((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sCmn).LBRR_flags;
             local_a8 = 0;
             do {
-              uVar18 = 0;
-              lVar26 = local_78;
-              if (iVar13 < 1) {
-                iVar13 = param_2->nChannelsInternal;
+              uVar17 = 0;
+              lVar25 = local_78;
+              if (iVar12 < 1) {
+                iVar12 = encControl->nChannelsInternal;
               }
               else {
-                piVar30 = piVar20 + -0x9db;
-                uVar39 = uVar18;
+                piVar29 = piVar19 + -0x9db;
+                uVar38 = uVar17;
                 do {
-                  iVar24 = (int)uVar18;
-                  if (piVar30[1] != 0) {
-                    if ((iVar13 == 2) && (iVar24 == 0)) {
-                      *(undefined8 *)(auStackY_118 + lVar28 + -8) = 0x1434fc731;
+                  iVar23 = (int)uVar17;
+                  if (piVar29[1] != 0) {
+                    if ((iVar12 == 2) && (iVar23 == 0)) {
+                      *(undefined8 *)(auStackY_118 + lVar27 + -8) = 0x1434fc731;
                       silk_stereo_encode_pred
-                                (param_5,(char (*) [3])
-                                         ((longlong)
-                                          (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))
-                                          ->sCmn).sLP.In_LP_State + (longlong)iVar33 * 6 + 0x12));
-                      if (*piVar20 == 0) {
+                                (psRangeEnc,
+                                 (char (*) [3])
+                                 ((longlong)
+                                  (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).
+                                  sLP.In_LP_State + (longlong)iVar32 * 6 + 0x12));
+                      if (*piVar19 == 0) {
                         cVar1 = *(char *)((longlong)
-                                          (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))
-                                          ->sCmn).sVAD.AnaState2 + lVar26);
-                        *(undefined8 *)(auStackY_118 + lVar28 + -8) = 0x1434fc74b;
-                        silk_stereo_encode_mid_only(param_5,cVar1);
+                                          (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))
+                                          ->sCmn).sVAD.AnaState2 + lVar25);
+                        *(undefined8 *)(auStackY_118 + lVar27 + -8) = 0x1434fc74b;
+                        silk_stereo_encode_mid_only(psRangeEnc,cVar1);
                       }
                     }
-                    if ((iVar33 < 1) || (uVar40 = 2, *piVar30 == 0)) {
-                      uVar40 = 0;
+                    if ((iVar32 < 1) || (uVar39 = 2, *piVar29 == 0)) {
+                      uVar39 = 0;
                     }
-                    *(undefined4 *)((longlong)local_e8 + lVar28 + -0x10) = uVar40;
-                    *(undefined8 *)(auStackY_118 + lVar28 + -8) = 0x1434fc788;
+                    *(undefined4 *)((longlong)local_e8 + lVar27 + -0x10) = uVar39;
+                    *(undefined8 *)(auStackY_118 + lVar27 + -8) = 0x1434fc788;
                     silk_encode_indices((silk_encoder_state *)
-                                        ((longlong)param_1 + (longlong)iVar24 * 0x2768),param_5,
-                                        iVar33,1,*(int *)((longlong)local_e8 + lVar28 + -0x10));
-                    cVar1 = (((silk_encoder_state_FLP *)param_1)->sCmn).indices_LBRR[0].NLSFIndices
-                            [local_a8 + uVar39 + 0x16];
-                    cVar2 = (((silk_encoder_state_FLP *)param_1)->sCmn).indices_LBRR[0].NLSFIndices
-                            [local_a8 + uVar39 + 0x15];
-                    *(undefined4 *)((longlong)local_e8 + lVar28 + -0x10) =
+                                        ((longlong)encState + (longlong)iVar23 * 0x2768),psRangeEnc,
+                                        iVar32,1,*(int *)((longlong)local_e8 + lVar27 + -0x10));
+                    cVar1 = (((silk_encoder_state_FLP *)encState)->sCmn).indices_LBRR[0].NLSFIndices
+                            [local_a8 + uVar38 + 0x16];
+                    cVar2 = (((silk_encoder_state_FLP *)encState)->sCmn).indices_LBRR[0].NLSFIndices
+                            [local_a8 + uVar38 + 0x15];
+                    *(undefined4 *)((longlong)local_e8 + lVar27 + -0x10) =
                          *(undefined4 *)
-                          ((longlong)(((silk_encoder_state_FLP *)param_1)->sCmn).prev_NLSFq_Q15 +
-                          uVar39 + 0x54);
-                    *(undefined8 *)(auStackY_118 + lVar28 + -8) = 0x1434fc7ce;
-                    silk_encode_pulses(param_5,(int)cVar2,(int)cVar1,
+                          ((longlong)(((silk_encoder_state_FLP *)encState)->sCmn).prev_NLSFq_Q15 +
+                          uVar38 + 0x54);
+                    *(undefined8 *)(auStackY_118 + lVar27 + -8) = 0x1434fc7ce;
+                    silk_encode_pulses(psRangeEnc,(int)cVar2,(int)cVar1,
                                        (((silk_encoder_state_FLP *)
-                                        ((longlong)param_1 + (longlong)iVar24 * 0x2768))->sCmn).
-                                       pulses_LBRR[iVar33],
-                                       *(int *)((longlong)local_e8 + lVar28 + -0x10));
-                    iVar13 = local_90->nChannelsInternal;
-                    lVar26 = local_78;
+                                        ((longlong)encState + (longlong)iVar23 * 0x2768))->sCmn).
+                                       pulses_LBRR[iVar32],
+                                       *(int *)((longlong)local_e8 + lVar27 + -0x10));
+                    iVar12 = local_90->nChannelsInternal;
+                    lVar25 = local_78;
                   }
-                  uVar18 = (ulonglong)(iVar24 + 1U);
-                  piVar30 = piVar30 + 0x9da;
-                  uVar39 = uVar39 + 0x2768;
-                  param_2 = local_90;
-                } while ((int)(iVar24 + 1U) < iVar13);
+                  uVar17 = (ulonglong)(iVar23 + 1U);
+                  piVar29 = piVar29 + 0x9da;
+                  uVar38 = uVar38 + 0x2768;
+                  encControl = local_90;
+                } while ((int)(iVar23 + 1U) < iVar12);
               }
-              iVar33 = iVar33 + 1;
-              local_78 = lVar26 + 1;
-              piVar20 = piVar20 + 1;
+              iVar32 = iVar32 + 1;
+              local_78 = lVar25 + 1;
+              piVar19 = piVar19 + 1;
               local_a8 = local_a8 + 0x24;
-            } while (iVar33 < (((silk_encoder_state_FLP *)param_1)->sCmn).nFramesPerPacket);
+            } while (iVar32 < (((silk_encoder_state_FLP *)encState)->sCmn).nFramesPerPacket);
           }
-          iVar33 = 0;
-          if (0 < iVar13) {
+          iVar32 = 0;
+          if (0 < iVar12) {
             do {
-              iVar13 = iVar33 + 1;
-              (((silk_encoder_state_FLP *)((longlong)param_1 + (longlong)iVar33 * 0x2768))->sCmn).
+              iVar12 = iVar32 + 1;
+              (((silk_encoder_state_FLP *)((longlong)encState + (longlong)iVar32 * 0x2768))->sCmn).
               LBRR_flags[0] = 0;
-              (((silk_encoder_state_FLP *)((longlong)param_1 + (longlong)iVar33 * 0x2768))->sCmn).
+              (((silk_encoder_state_FLP *)((longlong)encState + (longlong)iVar32 * 0x2768))->sCmn).
               LBRR_flags[1] = 0;
-              (((silk_encoder_state_FLP *)((longlong)param_1 + (longlong)iVar33 * 0x2768))->sCmn).
+              (((silk_encoder_state_FLP *)((longlong)encState + (longlong)iVar32 * 0x2768))->sCmn).
               LBRR_flags[2] = 0;
-              iVar33 = iVar13;
-            } while (iVar13 < param_2->nChannelsInternal);
+              iVar32 = iVar12;
+            } while (iVar12 < encControl->nChannelsInternal);
           }
-          iVar13 = 0x1f;
-          if (param_5->rng != 0) {
-            for (; param_5->rng >> iVar13 == 0; iVar13 = iVar13 + -1) {
+          iVar12 = 0x1f;
+          if (psRangeEnc->rng != 0) {
+            for (; psRangeEnc->rng >> iVar12 == 0; iVar12 = iVar12 + -1) {
             }
           }
-          piVar20 = &(((silk_encoder_state_FLP *)param_1)->sCmn).nFramesEncoded;
-          (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sVAD.AnaState2[1] =
-               (param_5->nbits_total - iVar13) + -1;
+          piVar19 = &(((silk_encoder_state_FLP *)encState)->sCmn).nFramesEncoded;
+          (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sVAD.AnaState2[1] =
+               (psRangeEnc->nbits_total - iVar12) + -1;
         }
-        *(undefined8 *)(auStackY_118 + lVar28 + -8) = 0x1434fc87c;
-        silk_HP_variable_cutoff(param_1);
-        iVar13 = param_2->bitRate;
-        local_a8 = CONCAT44(local_a8._4_4_,iVar13);
-        iVar33 = (iVar13 * param_2->payloadSize_ms) / 1000;
-        if (param_7 == 0) {
-          iVar33 = iVar33 - (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sVAD.
+        *(undefined8 *)(auStackY_118 + lVar27 + -8) = 0x1434fc87c;
+        silk_HP_variable_cutoff(encState);
+        iVar12 = encControl->bitRate;
+        local_a8 = CONCAT44(local_a8._4_4_,iVar12);
+        iVar32 = (iVar12 * encControl->payloadSize_ms) / 1000;
+        if (prefillFlag == 0) {
+          iVar32 = iVar32 - (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sVAD.
                             AnaState2[1];
         }
-        lVar26 = (longlong)iVar33 /
-                 (longlong)(((silk_encoder_state_FLP *)param_1)->sCmn).nFramesPerPacket;
-        iVar33 = 100;
-        if (param_2->payloadSize_ms != 10) {
-          iVar33 = 0x32;
+        lVar25 = (longlong)iVar32 /
+                 (longlong)(((silk_encoder_state_FLP *)encState)->sCmn).nFramesPerPacket;
+        iVar32 = 100;
+        if (encControl->payloadSize_ms != 10) {
+          iVar32 = 0x32;
         }
-        iVar33 = iVar33 * (short)lVar26 +
-                 (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sVAD.XnrgSubfr[0]
+        iVar32 = iVar32 * (short)lVar25 +
+                 (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sVAD.XnrgSubfr[0]
                  * -2;
-        if ((param_7 == 0) && (0 < *piVar20)) {
-          iVar24 = 0x1f;
-          if (param_5->rng != 0) {
-            for (; param_5->rng >> iVar24 == 0; iVar24 = iVar24 + -1) {
+        if ((prefillFlag == 0) && (0 < *piVar19)) {
+          iVar23 = 0x1f;
+          if (psRangeEnc->rng != 0) {
+            for (; psRangeEnc->rng >> iVar23 == 0; iVar23 = iVar23 + -1) {
             }
           }
-          iVar33 = iVar33 + (((*piVar20 * (int)lVar26 - param_5->nbits_total) +
-                              (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sVAD.
-                              AnaState2[1] + iVar24) * 1000 + 1000) / 500;
+          iVar32 = iVar32 + (((*piVar19 * (int)lVar25 - psRangeEnc->nbits_total) +
+                              (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sVAD
+                              .AnaState2[1] + iVar23) * 1000 + 1000) / 500;
         }
-        if (iVar13 < 0x1389) {
-          if (iVar33 < 0x1389) {
-            iVar24 = iVar33;
-            if (iVar33 < iVar13) {
-              iVar24 = iVar13;
+        if (iVar12 < 0x1389) {
+          if (iVar32 < 0x1389) {
+            iVar23 = iVar32;
+            if (iVar32 < iVar12) {
+              iVar23 = iVar12;
             }
-            local_a8 = CONCAT44(local_a8._4_4_,iVar24);
+            local_a8 = CONCAT44(local_a8._4_4_,iVar23);
           }
           else {
             local_a8 = CONCAT44(local_a8._4_4_,5000);
-            iVar24 = 5000;
+            iVar23 = 5000;
           }
         }
         else {
-          iVar24 = iVar13;
-          if (iVar33 <= iVar13) {
-            if (iVar33 < 5000) {
-              iVar33 = 5000;
+          iVar23 = iVar12;
+          if (iVar32 <= iVar12) {
+            if (iVar32 < 5000) {
+              iVar32 = 5000;
             }
-            local_a8 = CONCAT44(local_a8._4_4_,iVar33);
-            iVar24 = iVar33;
+            local_a8 = CONCAT44(local_a8._4_4_,iVar32);
+            iVar23 = iVar32;
           }
         }
-        iVar13 = (((silk_encoder_state_FLP *)param_1)->sCmn).frame_length;
-        if (param_2->nChannelsInternal == 2) {
-          iVar33 = *piVar20;
-          *(int *)((longlong)local_e8 + lVar28 + 0x20) = iVar13;
-          *(int *)((longlong)local_e8 + lVar28 + 0x18) =
-               (((silk_encoder_state_FLP *)param_1)->sCmn).fs_kHz;
-          *(int *)((longlong)local_e8 + lVar28 + 0x10) = param_2->toMono;
-          *(int *)((longlong)local_e8 + lVar28 + 8) =
-               (((silk_encoder_state_FLP *)param_1)->sCmn).speech_activity_Q8;
-          *(int *)((longlong)local_e8 + lVar28) = iVar24;
-          *(int **)((longlong)&lStack_f0 + lVar28) = local_70;
-          *(longlong *)((longlong)local_e8 + lVar28 + -0x10) =
+        iVar12 = (((silk_encoder_state_FLP *)encState)->sCmn).frame_length;
+        if (encControl->nChannelsInternal == 2) {
+          iVar32 = *piVar19;
+          *(int *)((longlong)local_e8 + lVar27 + 0x20) = iVar12;
+          *(int *)((longlong)local_e8 + lVar27 + 0x18) =
+               (((silk_encoder_state_FLP *)encState)->sCmn).fs_kHz;
+          *(int *)((longlong)local_e8 + lVar27 + 0x10) = encControl->toMono;
+          *(int *)((longlong)local_e8 + lVar27 + 8) =
+               (((silk_encoder_state_FLP *)encState)->sCmn).speech_activity_Q8;
+          *(int *)((longlong)local_e8 + lVar27) = iVar23;
+          *(int **)((longlong)&lStack_f0 + lVar27) = local_70;
+          *(longlong *)((longlong)local_e8 + lVar27 + -0x10) =
                (longlong)
-               (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sVAD.AnaState2 +
-               (longlong)iVar33;
-          *(undefined8 *)(auStackY_118 + lVar28 + -8) = 0x1434fc9d2;
+               (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sVAD.AnaState2 +
+               (longlong)iVar32;
+          *(undefined8 *)(auStackY_118 + lVar27 + -8) = 0x1434fc9d2;
           silk_stereo_LR_to_MS
-                    ((stereo_enc_state *)((longlong)param_1 + 0x4ed0),
-                     (((silk_encoder_state_FLP *)param_1)->sCmn).inputBuf + 2,
-                     (((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sCmn).inputBuf + 2,
+                    ((stereo_enc_state *)((longlong)encState + 0x4ed0),
+                     (((silk_encoder_state_FLP *)encState)->sCmn).inputBuf + 2,
+                     (((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sCmn).inputBuf + 2,
                      (char (*) [3])
                      ((longlong)
-                      (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sLP.
-                      In_LP_State + (longlong)iVar33 * 6 + 0x12),
-                     *(char **)((longlong)local_e8 + lVar28 + -0x10),
-                     *(int **)((longlong)&lStack_f0 + lVar28),*(int *)((longlong)local_e8 + lVar28),
-                     *(int *)((longlong)local_e8 + lVar28 + 8),
-                     *(int *)((longlong)local_e8 + lVar28 + 0x10),
-                     *(int *)((longlong)local_e8 + lVar28 + 0x18),
-                     *(int *)((longlong)local_e8 + lVar28 + 0x20));
+                      (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sLP.
+                      In_LP_State + (longlong)iVar32 * 6 + 0x12),
+                     *(char **)((longlong)local_e8 + lVar27 + -0x10),
+                     *(int **)((longlong)&lStack_f0 + lVar27),*(int *)((longlong)local_e8 + lVar27),
+                     *(int *)((longlong)local_e8 + lVar27 + 8),
+                     *(int *)((longlong)local_e8 + lVar27 + 0x10),
+                     *(int *)((longlong)local_e8 + lVar27 + 0x18),
+                     *(int *)((longlong)local_e8 + lVar27 + 0x20));
           if (*(char *)((longlong)
-                        (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sVAD.
-                        AnaState2 + (longlong)*piVar20) == '\0') {
-            if ((((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sVAD.
+                        (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sVAD.
+                        AnaState2 + (longlong)*piVar19) == '\0') {
+            if ((((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sVAD.
                 NrgRatioSmth_Q8[2] == 1) {
-              (((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sShape).LastGainIndex =
+              (((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sShape).LastGainIndex =
                    '\0';
               *(undefined3 *)
-               &(((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sShape).field_0x1 = 0;
-              (((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sShape).HarmShapeGain_smth
+               &(((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sShape).field_0x1 = 0;
+              (((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sShape).HarmShapeGain_smth
                    = 0.0;
-              (((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sShape).Tilt_smth = 0.0;
-              *(undefined8 *)(auStackY_118 + lVar28 + -8) = 0x1434fca0b;
-              memset(&(((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sCmn).sNSQ,0,0x1120
-                    );
-              (((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sCmn).sLP.In_LP_State[0] =
+              (((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sShape).Tilt_smth = 0.0;
+              *(undefined8 *)(auStackY_118 + lVar27 + -8) = 0x1434fca0b;
+              memset(&(((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sCmn).sNSQ,0,
+                     0x1120);
+              (((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sCmn).sLP.In_LP_State[0] =
                    0;
-              (((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sCmn).sLP.In_LP_State[1] =
+              (((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sCmn).sLP.In_LP_State[1] =
                    0;
-              (((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sCmn).prevLag = 100;
-              (((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sCmn).sNSQ.lagPrev = 100;
-              (((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sShape).LastGainIndex =
+              (((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sCmn).prevLag = 100;
+              (((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sCmn).sNSQ.lagPrev = 100;
+              (((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sShape).LastGainIndex =
                    '\n';
-              (((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sCmn).prevSignalType = '\0'
-              ;
-              (((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sCmn).sNSQ.prev_gain_Q16 =
+              (((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sCmn).prevSignalType =
+                   '\0';
+              (((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sCmn).sNSQ.prev_gain_Q16 =
                    0x10000;
-              (((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sCmn).
+              (((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sCmn).
               first_frame_after_reset = 1;
             }
-            *(undefined8 *)(auStackY_118 + lVar28 + -8) = 0x1434fca5b;
-            silk_encode_do_VAD_FLP((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768),param_8);
+            *(undefined8 *)(auStackY_118 + lVar27 + -8) = 0x1434fca5b;
+            silk_encode_do_VAD_FLP((silk_encoder_state_FLP *)((longlong)encState + 0x2768),activity)
+            ;
           }
           else {
-            (((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sCmn).VAD_flags[*piVar20] =
+            (((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sCmn).VAD_flags[*piVar19] =
                  '\0';
           }
-          if (param_7 == 0) {
-            iVar13 = *piVar20;
-            *(undefined8 *)(auStackY_118 + lVar28 + -8) = 0x1434fca81;
+          if (prefillFlag == 0) {
+            iVar12 = *piVar19;
+            *(undefined8 *)(auStackY_118 + lVar27 + -8) = 0x1434fca81;
             silk_stereo_encode_pred
-                      (param_5,(char (*) [3])
-                               ((longlong)
-                                (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sLP
-                                .In_LP_State + (longlong)iVar13 * 6 + 0x12));
-            if ((((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sCmn).VAD_flags[*piVar20]
-                == '\0') {
+                      (psRangeEnc,
+                       (char (*) [3])
+                       ((longlong)
+                        (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sLP.
+                        In_LP_State + (longlong)iVar12 * 6 + 0x12));
+            if ((((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sCmn).VAD_flags
+                [*piVar19] == '\0') {
               cVar1 = *(char *)((longlong)
-                                (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).
-                                sVAD.AnaState2 + (longlong)*piVar20);
-              *(undefined8 *)(auStackY_118 + lVar28 + -8) = 0x1434fca9e;
-              silk_stereo_encode_mid_only(param_5,cVar1);
+                                (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).
+                                sVAD.AnaState2 + (longlong)*piVar19);
+              *(undefined8 *)(auStackY_118 + lVar27 + -8) = 0x1434fca9e;
+              silk_stereo_encode_mid_only(psRangeEnc,cVar1);
             }
           }
         }
         else {
-          *(int *)(((silk_encoder_state_FLP *)param_1)->sCmn).inputBuf =
-               (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).In_HP_State[1];
-          (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).In_HP_State[1] =
-               *(int *)((((silk_encoder_state_FLP *)param_1)->sCmn).inputBuf + iVar13);
+          *(int *)(((silk_encoder_state_FLP *)encState)->sCmn).inputBuf =
+               (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).In_HP_State[1];
+          (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).In_HP_State[1] =
+               *(int *)((((silk_encoder_state_FLP *)encState)->sCmn).inputBuf + iVar12);
         }
-        *(undefined8 *)(auStackY_118 + lVar28 + -8) = 0x1434fcac8;
-        silk_encode_do_VAD_FLP(param_1,param_8);
-        iVar13 = param_2->nChannelsInternal;
-        iVar33 = 0;
-        if (0 < iVar13) {
-          piVar30 = local_70;
-          psVar38 = local_90;
+        *(undefined8 *)(auStackY_118 + lVar27 + -8) = 0x1434fcac8;
+        silk_encode_do_VAD_FLP(encState,activity);
+        iVar12 = encControl->nChannelsInternal;
+        iVar32 = 0;
+        if (0 < iVar12) {
+          piVar29 = local_70;
+          psVar37 = local_90;
           do {
-            iVar34 = psVar38->maxBits;
-            iVar14 = iVar34;
+            iVar33 = psVar37->maxBits;
+            iVar13 = iVar33;
             if (local_ac == 2) {
               if (local_b8 == 0) {
-                iVar14 = iVar34 * 3;
+                iVar13 = iVar33 * 3;
 LAB_1434fcb01:
-                iVar14 = iVar14 / 5;
+                iVar13 = iVar13 / 5;
               }
             }
             else if (local_ac == 3) {
               if (local_b8 == 0) {
-                iVar14 = iVar34 * 2;
+                iVar13 = iVar33 * 2;
                 goto LAB_1434fcb01;
               }
               if (local_b8 == 1) {
-                iVar14 = (int)((iVar34 * 3 >> 0x1f & 3U) + iVar34 * 3) >> 2;
+                iVar13 = (int)((iVar33 * 3 >> 0x1f & 3U) + iVar33 * 3) >> 2;
               }
             }
-            if ((psVar38->useCBR == 0) || (uVar40 = 1, local_b8 != local_ac + -1)) {
-              uVar40 = 0;
+            if ((psVar37->useCBR == 0) || (uVar39 = 1, local_b8 != local_ac + -1)) {
+              uVar39 = 0;
             }
-            if (((iVar13 != 1) && (iVar24 = *piVar30, iVar33 == 0)) && (0 < local_70[1])) {
-              uVar40 = 0;
-              iVar14 = iVar14 + iVar34 / (local_ac * -2);
+            if (((iVar12 != 1) && (iVar23 = *piVar29, iVar32 == 0)) && (0 < local_70[1])) {
+              uVar39 = 0;
+              iVar13 = iVar13 + iVar33 / (local_ac * -2);
             }
-            if (0 < iVar24) {
-              *(undefined8 *)(auStackY_118 + lVar28 + -8) = 0x1434fcb9f;
-              silk_control_SNR((silk_encoder_state *)((longlong)param_1 + (longlong)iVar33 * 0x2768)
-                               ,iVar24);
-              if ((((silk_encoder_state_FLP *)param_1)->sCmn).nFramesEncoded - iVar33 < 1) {
-                iVar13 = 0;
+            if (0 < iVar23) {
+              *(undefined8 *)(auStackY_118 + lVar27 + -8) = 0x1434fcb9f;
+              silk_control_SNR((silk_encoder_state *)
+                               ((longlong)encState + (longlong)iVar32 * 0x2768),iVar23);
+              if ((((silk_encoder_state_FLP *)encState)->sCmn).nFramesEncoded - iVar32 < 1) {
+                iVar12 = 0;
               }
-              else if ((iVar33 < 1) ||
-                      (iVar13 = 1,
-                      (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sVAD.
+              else if ((iVar32 < 1) ||
+                      (iVar12 = 1,
+                      (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sVAD.
                       NrgRatioSmth_Q8[2] == 0)) {
-                iVar13 = 2;
+                iVar12 = 2;
               }
-              *(undefined4 *)((longlong)&lStack_f0 + lVar28) = uVar40;
-              *(int *)((longlong)local_e8 + lVar28 + -0x10) = iVar14;
-              *(undefined8 *)(auStackY_118 + lVar28 + -8) = 0x1434fcbed;
+              *(undefined4 *)((longlong)&lStack_f0 + lVar27) = uVar39;
+              *(int *)((longlong)local_e8 + lVar27 + -0x10) = iVar13;
+              *(undefined8 *)(auStackY_118 + lVar27 + -8) = 0x1434fcbed;
               local_b4 = silk_encode_frame_FLP
                                    ((silk_encoder_state_FLP *)
-                                    ((longlong)param_1 + (longlong)iVar33 * 0x2768),param_6,param_5,
-                                    iVar13,*(int *)((longlong)local_e8 + lVar28 + -0x10),
-                                    *(int *)((longlong)&lStack_f0 + lVar28));
-              psVar38 = local_90;
+                                    ((longlong)encState + (longlong)iVar32 * 0x2768),nBytesOut,
+                                    psRangeEnc,iVar12,*(int *)((longlong)local_e8 + lVar27 + -0x10),
+                                    *(int *)((longlong)&lStack_f0 + lVar27));
+              psVar37 = local_90;
             }
-            *piVar20 = *piVar20 + 1;
-            iVar33 = iVar33 + 1;
-            piVar30 = piVar30 + 1;
-            piVar20[-0x112] = 0;
-            piVar20[-2] = 0;
-            piVar20 = piVar20 + 0x9da;
-            iVar13 = psVar38->nChannelsInternal;
-            param_2 = local_90;
-            iVar24 = (int)local_a8;
-          } while (iVar33 < iVar13);
+            *piVar19 = *piVar19 + 1;
+            iVar32 = iVar32 + 1;
+            piVar29 = piVar29 + 1;
+            piVar19[-0x112] = 0;
+            piVar19[-2] = 0;
+            piVar19 = piVar19 + 0x9da;
+            iVar12 = psVar37->nChannelsInternal;
+            encControl = local_90;
+            iVar23 = (int)local_a8;
+          } while (iVar32 < iVar12);
         }
-        uVar37 = 0;
-        iVar13 = (((silk_encoder_state_FLP *)param_1)->sCmn).nFramesEncoded;
-        (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sVAD.NrgRatioSmth_Q8[2] =
+        uVar36 = 0;
+        iVar12 = (((silk_encoder_state_FLP *)encState)->sCmn).nFramesEncoded;
+        (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sVAD.NrgRatioSmth_Q8[2] =
              (int)*(char *)((longlong)
-                            (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sVAD.
-                            AnaState1 + (longlong)iVar13 + 7);
-        if ((0 < *param_6) &&
-           (iVar33 = (((silk_encoder_state_FLP *)param_1)->sCmn).nFramesPerPacket, iVar13 == iVar33)
-           ) {
-          uVar23 = param_2->nChannelsInternal;
-          if (0 < (int)uVar23) {
-            pcVar35 = (((silk_encoder_state_FLP *)param_1)->sCmn).VAD_flags;
-            uVar18 = (ulonglong)uVar23;
+                            (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sVAD.
+                            AnaState1 + (longlong)iVar12 + 7);
+        if ((0 < *nBytesOut) &&
+           (iVar32 = (((silk_encoder_state_FLP *)encState)->sCmn).nFramesPerPacket, iVar12 == iVar32
+           )) {
+          uVar22 = encControl->nChannelsInternal;
+          if (0 < (int)uVar22) {
+            pcVar34 = (((silk_encoder_state_FLP *)encState)->sCmn).VAD_flags;
+            uVar17 = (ulonglong)uVar22;
             do {
-              lVar26 = 0;
-              if (0 < (longlong)*(int *)(pcVar35 + 0x400)) {
+              lVar25 = 0;
+              if (0 < (longlong)*(int *)(pcVar34 + 0x400)) {
                 do {
-                  uVar37 = uVar37 * 2 | (int)pcVar35[lVar26];
-                  lVar26 = lVar26 + 1;
-                } while (lVar26 < *(int *)(pcVar35 + 0x400));
+                  uVar36 = uVar36 * 2 | (int)pcVar34[lVar25];
+                  lVar25 = lVar25 + 1;
+                } while (lVar25 < *(int *)(pcVar34 + 0x400));
               }
-              uVar37 = uVar37 * 2 | (int)pcVar35[3];
-              pcVar35 = pcVar35 + 0x2768;
-              uVar18 = uVar18 - 1;
-            } while (uVar18 != 0);
+              uVar36 = uVar36 * 2 | (int)pcVar34[3];
+              pcVar34 = pcVar34 + 0x2768;
+              uVar17 = uVar17 - 1;
+            } while (uVar17 != 0);
           }
-          if (param_7 == 0) {
-            *(undefined8 *)(auStackY_118 + lVar28 + -8) = 0x1434fccd3;
-            ec_enc_patch_initial_bits(param_5,uVar37,(iVar33 + 1) * uVar23);
-            uVar23 = param_2->nChannelsInternal;
+          if (prefillFlag == 0) {
+            *(undefined8 *)(auStackY_118 + lVar27 + -8) = 0x1434fccd3;
+            ec_enc_patch_initial_bits(psRangeEnc,uVar36,(iVar32 + 1) * uVar22);
+            uVar22 = encControl->nChannelsInternal;
           }
-          if (((((silk_encoder_state_FLP *)param_1)->sCmn).inDTX != 0) &&
-             ((uVar23 == 1 ||
-              ((((silk_encoder_state_FLP *)((longlong)param_1 + 0x2768))->sCmn).inDTX != 0)))) {
-            *param_6 = 0;
+          if (((((silk_encoder_state_FLP *)encState)->sCmn).inDTX != 0) &&
+             ((uVar22 == 1 ||
+              ((((silk_encoder_state_FLP *)((longlong)encState + 0x2768))->sCmn).inDTX != 0)))) {
+            *nBytesOut = 0;
           }
-          piVar20 = (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sVAD.XnrgSubfr;
-          *piVar20 = *piVar20 + *param_6 * 8;
-          iVar13 = (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sVAD.XnrgSubfr
-                   [0] - (param_2->payloadSize_ms * param_2->bitRate) / 1000;
-          if (iVar13 < 0x2711) {
-            if (iVar13 < 0) {
-              iVar13 = 0;
+          piVar19 = (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sVAD.XnrgSubfr
+          ;
+          *piVar19 = *piVar19 + *nBytesOut * 8;
+          iVar12 = (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sVAD.XnrgSubfr
+                   [0] - (encControl->payloadSize_ms * encControl->bitRate) / 1000;
+          if (iVar12 < 0x2711) {
+            if (iVar12 < 0) {
+              iVar12 = 0;
             }
           }
           else {
-            iVar13 = 10000;
+            iVar12 = 10000;
           }
-          iVar33 = (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sVAD.
+          iVar32 = (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sVAD.
                    NrgRatioSmth_Q8[0];
-          (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sVAD.XnrgSubfr[0] =
-               iVar13;
-          if ((((silk_encoder_state_FLP *)param_1)->sCmn).speech_activity_Q8 <
-              (int)((ulonglong)((longlong)(short)iVar33 * 0xc74) >> 0x10) + 0xd) {
-            (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sVAD.NrgRatioSmth_Q8[1]
-                 = 1;
-            (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sVAD.NrgRatioSmth_Q8[0]
-                 = 0;
+          (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sVAD.XnrgSubfr[0] =
+               iVar12;
+          if ((((silk_encoder_state_FLP *)encState)->sCmn).speech_activity_Q8 <
+              (int)((ulonglong)((longlong)(short)iVar32 * 0xc74) >> 0x10) + 0xd) {
+            (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sVAD.NrgRatioSmth_Q8
+            [1] = 1;
+            (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sVAD.NrgRatioSmth_Q8
+            [0] = 0;
           }
           else {
-            (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sVAD.NrgRatioSmth_Q8[1]
-                 = 0;
-            piVar20 = (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sVAD.
+            (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sVAD.NrgRatioSmth_Q8
+            [1] = 0;
+            piVar19 = (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sVAD.
                       NrgRatioSmth_Q8;
-            *piVar20 = *piVar20 + param_2->payloadSize_ms;
+            *piVar19 = *piVar19 + encControl->payloadSize_ms;
           }
         }
         if (local_9c == 0) goto LAB_1434fcda8;
         local_b8 = local_b8 + 1;
-        iVar13 = local_b4;
+        iVar12 = local_b4;
       } while( true );
     }
-    iVar13 = -0x65;
-    puVar32 = auStackY_118;
+    iVar12 = -0x65;
+    puVar31 = auStackY_118;
   }
   goto LAB_1434fc1c5;
 LAB_1434fcda8:
-  local_88 = (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sVAD.NrgRatioSmth_Q8
+  local_88 = (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sVAD.NrgRatioSmth_Q8
              [1];
-  iVar13 = local_b4;
+  iVar12 = local_b4;
 LAB_1434fcdb1:
-  iVar24 = 0;
-  (((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sVAD.XnrgSubfr[3] =
-       param_2->nChannelsInternal;
-  param_2->allowBandwidthSwitch = local_88;
-  iVar33 = 0;
-  if (((((silk_encoder_state_FLP *)param_1)->sCmn).fs_kHz == 0x10) &&
-     ((((silk_encoder_state_FLP *)param_1)->sCmn).sLP.mode == 0)) {
-    iVar33 = 1;
+  iVar23 = 0;
+  (((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sVAD.XnrgSubfr[3] =
+       encControl->nChannelsInternal;
+  encControl->allowBandwidthSwitch = local_88;
+  iVar32 = 0;
+  if (((((silk_encoder_state_FLP *)encState)->sCmn).fs_kHz == 0x10) &&
+     ((((silk_encoder_state_FLP *)encState)->sCmn).sLP.mode == 0)) {
+    iVar32 = 1;
   }
-  param_2->inWBmodeWithoutVariableLP = iVar33;
-  iVar33 = 0;
-  param_2->internalSampleRate = (short)(((silk_encoder_state_FLP *)param_1)->sCmn).fs_kHz * 1000;
-  if (param_2->toMono == 0) {
-    iVar33 = (int)(short)(((silk_encoder_state_FLP *)((longlong)param_1 + 0x4ed0))->sCmn).sLP.mode;
+  encControl->inWBmodeWithoutVariableLP = iVar32;
+  iVar32 = 0;
+  encControl->internalSampleRate = (short)(((silk_encoder_state_FLP *)encState)->sCmn).fs_kHz * 1000
+  ;
+  if (encControl->toMono == 0) {
+    iVar32 = (int)(short)(((silk_encoder_state_FLP *)((longlong)encState + 0x4ed0))->sCmn).sLP.mode;
   }
-  param_2->stereoWidth_Q14 = iVar33;
-  if (param_7 != 0) {
-    param_2->payloadSize_ms = local_84;
-    param_2->complexity = local_80;
-    if (0 < param_2->nChannelsInternal) {
-      piVar20 = &(((silk_encoder_state_FLP *)param_1)->sCmn).prefillFlag;
+  encControl->stereoWidth_Q14 = iVar32;
+  if (prefillFlag != 0) {
+    encControl->payloadSize_ms = local_84;
+    encControl->complexity = local_80;
+    if (0 < encControl->nChannelsInternal) {
+      piVar19 = &(((silk_encoder_state_FLP *)encState)->sCmn).prefillFlag;
       do {
-        piVar20[-3] = 0;
-        iVar24 = iVar24 + 1;
-        *piVar20 = 0;
-        piVar20 = piVar20 + 0x9da;
-      } while (iVar24 < param_2->nChannelsInternal);
+        piVar19[-3] = 0;
+        iVar23 = iVar23 + 1;
+        *piVar19 = 0;
+        piVar19 = piVar19 + 0x9da;
+      } while (iVar23 < encControl->nChannelsInternal);
     }
   }
-  param_2->signalType = (int)(((silk_encoder_state_FLP *)param_1)->sCmn).indices.signalType;
-  param_2->offset =
+  encControl->signalType = (int)(((silk_encoder_state_FLP *)encState)->sCmn).indices.signalType;
+  encControl->offset =
        (int)silk_Quantization_Offsets_Q10
-            [(longlong)(((silk_encoder_state_FLP *)param_1)->sCmn).indices.signalType >> 1]
-            [(((silk_encoder_state_FLP *)param_1)->sCmn).indices.quantOffsetType];
-  puVar32 = auStackY_118 + lVar28;
+            [(longlong)(((silk_encoder_state_FLP *)encState)->sCmn).indices.signalType >> 1]
+            [(((silk_encoder_state_FLP *)encState)->sCmn).indices.quantOffsetType];
+  puVar31 = auStackY_118 + lVar27;
 LAB_1434fc1c5:
-  *(undefined8 *)(puVar32 + -8) = 0x1434fc1d4;
-  return iVar13;
+  *(undefined8 *)(puVar31 + -8) = 0x1434fc1d4;
+  return iVar12;
 }
 

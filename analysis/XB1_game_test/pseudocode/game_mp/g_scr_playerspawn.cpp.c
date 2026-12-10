@@ -10,35 +10,35 @@
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_AddSpawnPointStruct(scrContext_t *param_1,SpawnPointInfo *param_2)
+void __cdecl Scr_AddSpawnPointStruct(scrContext_t *scrContext,SpawnPointInfo *spawnPoint)
 
 {
   uint uVar1;
   
-  if (param_2 == (SpawnPointInfo *)0x0) {
+  if (spawnPoint == (SpawnPointInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_mp\\g_scr_playerspawn.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(spawnPoint)","%s");
   }
-  Scr_MakeStruct(param_1);
-  Scr_AddConstString(param_1,param_2->record->name);
+  Scr_MakeStruct(scrContext);
+  Scr_AddConstString(scrContext,spawnPoint->record->name);
   uVar1 = SL_GetCanonicalString("classname");
-  Scr_AddStructField(param_1,uVar1);
-  Scr_AddConstString(param_1,param_2->record->target);
+  Scr_AddStructField(scrContext,uVar1);
+  Scr_AddConstString(scrContext,spawnPoint->record->target);
   uVar1 = SL_GetCanonicalString("target");
-  Scr_AddStructField(param_1,uVar1);
-  Scr_AddConstString(param_1,param_2->record->script_noteworthy);
+  Scr_AddStructField(scrContext,uVar1);
+  Scr_AddConstString(scrContext,spawnPoint->record->script_noteworthy);
   uVar1 = SL_GetCanonicalString("script_noteworthy");
-  Scr_AddStructField(param_1,uVar1);
-  Scr_AddVector(param_1,(param_2->finalGroundPos).v);
+  Scr_AddStructField(scrContext,uVar1);
+  Scr_AddVector(scrContext,(spawnPoint->finalGroundPos).v);
   uVar1 = SL_GetCanonicalString("origin");
-  Scr_AddStructField(param_1,uVar1);
-  Scr_AddVector(param_1,(param_2->record->angles).v);
+  Scr_AddStructField(scrContext,uVar1);
+  Scr_AddVector(scrContext,(spawnPoint->record->angles).v);
   uVar1 = SL_GetCanonicalString("angles");
-  Scr_AddStructField(param_1,uVar1);
-  Scr_AddInt(param_1,(uint)param_2->record->index);
+  Scr_AddStructField(scrContext,uVar1);
+  Scr_AddInt(scrContext,(uint)spawnPoint->record->index);
   uVar1 = SL_GetCanonicalString("index");
-  Scr_AddStructField(param_1,uVar1);
+  Scr_AddStructField(scrContext,uVar1);
   return;
 }
 
@@ -67,17 +67,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_AddSpawnTeam(scrContext_t *param_1,team_t param_2)
+void __cdecl Scr_AddSpawnTeam(scrContext_t *scrContext,team_t team)
 
 {
   scr_string_t **ppsVar1;
   bool bVar2;
   uint uVar3;
-  int iVar4;
+  int line;
   undefined7 in_register_00000011;
-  char *pcVar5;
+  char *expr;
   
-  uVar3 = (uint)CONCAT71(in_register_00000011,param_2);
+  uVar3 = (uint)CONCAT71(in_register_00000011,team);
   bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
   if (bVar2) {
     if (((int)uVar3 < 0) || (5 < uVar3)) {
@@ -90,11 +90,11 @@ void __cdecl Scr_AddSpawnTeam(scrContext_t *param_1,team_t param_2)
     ppsVar1 = S_TEAMS_SP_SCR_STRINGS;
     if (S_TEAMS_SP_SCR_STRINGS[(int)uVar3] != (scr_string_t *)0x0) {
 LAB_140aa3025:
-      Scr_AddConstString(param_1,*ppsVar1[(int)uVar3]);
+      Scr_AddConstString(scrContext,*ppsVar1[(int)uVar3]);
       return;
     }
-    pcVar5 = "( ( S_TEAMS_SP_SCR_STRINGS[team] ) )";
-    iVar4 = 0x113;
+    expr = "( ( S_TEAMS_SP_SCR_STRINGS[team] ) )";
+    line = 0x113;
   }
   else {
     if (((int)uVar3 < 0) || (0xca < uVar3)) {
@@ -106,12 +106,12 @@ LAB_140aa3025:
     }
     ppsVar1 = S_TEAMS_MP_SCR_STRINGS;
     if (S_TEAMS_MP_SCR_STRINGS[(int)uVar3] != (scr_string_t *)0x0) goto LAB_140aa3025;
-    pcVar5 = "( ( S_TEAMS_MP_SCR_STRINGS[team] ) )";
-    iVar4 = 0x11c;
+    expr = "( ( S_TEAMS_MP_SCR_STRINGS[team] ) )";
+    line = 0x11c;
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",iVar4,
-                     ASSERT_TYPE_ASSERT,pcVar5,"( team ) = %i");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_teams.h",line,
+                     ASSERT_TYPE_ASSERT,expr,"( team ) = %i");
 }
 
 
@@ -125,7 +125,7 @@ LAB_140aa3025:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Scr_DisablePlayerSpawnPoints(scrContext_t *param_1)
+void __cdecl Scr_DisablePlayerSpawnPoints(scrContext_t *scrContext)
 
 {
   G_PlayerSpawnPoints_SetEnabledAll(TEAM_MP_NUM_TEAMS,false);
@@ -143,37 +143,37 @@ void __cdecl Scr_DisablePlayerSpawnPoints(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Scr_DisablePlayerSpawnPointsByClassname(scrContext_t *param_1)
+void __cdecl Scr_DisablePlayerSpawnPointsByClassname(scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
-  scr_string_t sVar3;
-  scr_string_t sVar4;
-  char *pcVar5;
-  undefined4 uVar6;
+  scr_string_t classname;
+  scr_string_t team;
+  char *error;
+  undefined4 uVar3;
   undefined4 local_res10 [2];
   
   local_res10[0] = 0xcb;
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if ((int)uVar2 < 1) {
     Com_ScriptError("DisableSpawnPointsByClassname requires a classname.");
     return;
   }
-  sVar3 = Scr_GetConstString(param_1,0);
-  uVar6 = 0xcb;
+  classname = Scr_GetConstString(scrContext,0);
+  uVar3 = 0xcb;
   if (1 < (int)uVar2) {
-    sVar4 = Scr_GetConstString(param_1,1);
-    bVar1 = Com_Teams_TeamFromString(sVar4,(team_t *)local_res10);
-    uVar6 = local_res10[0];
+    team = Scr_GetConstString(scrContext,1);
+    bVar1 = Com_Teams_TeamFromString(team,(team_t *)local_res10);
+    uVar3 = local_res10[0];
     if (!bVar1) {
-      SL_ConvertToString(sVar4);
-      pcVar5 = va("unknown team \'%s\'");
-      Scr_Error(COM_ERR_2627,param_1,pcVar5);
+      SL_ConvertToString(team);
+      error = va("unknown team \'%s\'");
+      Scr_Error(COM_ERR_2627,scrContext,error);
       return;
     }
   }
-  G_PlayerSpawnPoints_SetEnabledByClassname(sVar3,(team_t)uVar6,false);
+  G_PlayerSpawnPoints_SetEnabledByClassname(classname,(team_t)uVar3,false);
   return;
 }
 
@@ -188,37 +188,37 @@ void __cdecl Scr_DisablePlayerSpawnPointsByClassname(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Scr_DisablePlayerSpawnPointByIndex(scrContext_t *param_1)
+void __cdecl Scr_DisablePlayerSpawnPointByIndex(scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
-  int iVar3;
-  scr_string_t sVar4;
-  char *pcVar5;
-  undefined4 uVar6;
+  int index;
+  scr_string_t team;
+  char *error;
+  undefined4 uVar3;
   undefined4 local_res10 [2];
   
   local_res10[0] = 0xcb;
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if ((int)uVar2 < 1) {
     Com_ScriptError("DisableSpawnPointByIndex requires an index.");
     return;
   }
-  iVar3 = Scr_GetInt(param_1,0);
-  uVar6 = 0xcb;
+  index = Scr_GetInt(scrContext,0);
+  uVar3 = 0xcb;
   if (1 < (int)uVar2) {
-    sVar4 = Scr_GetConstString(param_1,1);
-    bVar1 = Com_Teams_TeamFromString(sVar4,(team_t *)local_res10);
-    uVar6 = local_res10[0];
+    team = Scr_GetConstString(scrContext,1);
+    bVar1 = Com_Teams_TeamFromString(team,(team_t *)local_res10);
+    uVar3 = local_res10[0];
     if (!bVar1) {
-      SL_ConvertToString(sVar4);
-      pcVar5 = va("unknown team \'%s\'");
-      Scr_Error(COM_ERR_2628,param_1,pcVar5);
+      SL_ConvertToString(team);
+      error = va("unknown team \'%s\'");
+      Scr_Error(COM_ERR_2628,scrContext,error);
       return;
     }
   }
-  G_PlayerSpawnPoints_SetEnabledByIndex(iVar3,(team_t)uVar6,false);
+  G_PlayerSpawnPoints_SetEnabledByIndex(index,(team_t)uVar3,false);
   return;
 }
 
@@ -233,7 +233,7 @@ void __cdecl Scr_DisablePlayerSpawnPointByIndex(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Scr_EnablePlayerSpawnPoints(scrContext_t *param_1)
+void __cdecl Scr_EnablePlayerSpawnPoints(scrContext_t *scrContext)
 
 {
   G_PlayerSpawnPoints_SetEnabledAll(TEAM_MP_NUM_TEAMS,true);
@@ -251,37 +251,37 @@ void __cdecl Scr_EnablePlayerSpawnPoints(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Scr_EnablePlayerSpawnPointsByClassname(scrContext_t *param_1)
+void __cdecl Scr_EnablePlayerSpawnPointsByClassname(scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
-  scr_string_t sVar3;
-  scr_string_t sVar4;
-  char *pcVar5;
-  undefined4 uVar6;
+  scr_string_t classname;
+  scr_string_t team;
+  char *error;
+  undefined4 uVar3;
   undefined4 local_res10 [2];
   
   local_res10[0] = 0xcb;
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if ((int)uVar2 < 1) {
     Com_ScriptError("EnableSpawnPointsByClassname requires a classname.");
     return;
   }
-  sVar3 = Scr_GetConstString(param_1,0);
-  uVar6 = 0xcb;
+  classname = Scr_GetConstString(scrContext,0);
+  uVar3 = 0xcb;
   if (1 < (int)uVar2) {
-    sVar4 = Scr_GetConstString(param_1,1);
-    bVar1 = Com_Teams_TeamFromString(sVar4,(team_t *)local_res10);
-    uVar6 = local_res10[0];
+    team = Scr_GetConstString(scrContext,1);
+    bVar1 = Com_Teams_TeamFromString(team,(team_t *)local_res10);
+    uVar3 = local_res10[0];
     if (!bVar1) {
-      SL_ConvertToString(sVar4);
-      pcVar5 = va("unknown team \'%s\'");
-      Scr_Error(COM_ERR_2629,param_1,pcVar5);
+      SL_ConvertToString(team);
+      error = va("unknown team \'%s\'");
+      Scr_Error(COM_ERR_2629,scrContext,error);
       return;
     }
   }
-  G_PlayerSpawnPoints_SetEnabledByClassname(sVar3,(team_t)uVar6,true);
+  G_PlayerSpawnPoints_SetEnabledByClassname(classname,(team_t)uVar3,true);
   return;
 }
 
@@ -296,46 +296,46 @@ void __cdecl Scr_EnablePlayerSpawnPointsByClassname(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Scr_EnablePlayerSpawnPointByIndex(scrContext_t *param_1)
+void __cdecl Scr_EnablePlayerSpawnPointByIndex(scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
+  int index;
+  scr_string_t team;
   int iVar3;
-  scr_string_t sVar4;
-  int iVar5;
-  char *pcVar6;
-  undefined4 uVar7;
+  char *pcVar4;
+  undefined4 uVar5;
   undefined4 local_res10 [2];
   
   local_res10[0] = 0xcb;
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if ((int)uVar2 < 1) {
     Com_ScriptError("EnableSpawnPointByIndex requires an index.");
     return;
   }
-  iVar3 = Scr_GetInt(param_1,0);
-  uVar7 = 0xcb;
+  index = Scr_GetInt(scrContext,0);
+  uVar5 = 0xcb;
   if (1 < (int)uVar2) {
-    sVar4 = Scr_GetConstString(param_1,1);
-    bVar1 = Com_Teams_TeamFromString(sVar4,(team_t *)local_res10);
-    uVar7 = local_res10[0];
+    team = Scr_GetConstString(scrContext,1);
+    bVar1 = Com_Teams_TeamFromString(team,(team_t *)local_res10);
+    uVar5 = local_res10[0];
     if (!bVar1) {
-      SL_ConvertToString(sVar4);
-      pcVar6 = va("unknown team \'%s\'");
-      Scr_Error(COM_ERR_2630,param_1,pcVar6);
+      SL_ConvertToString(team);
+      pcVar4 = va("unknown team \'%s\'");
+      Scr_Error(COM_ERR_2630,scrContext,pcVar4);
       return;
     }
   }
-  iVar5 = G_PlayerSpawnPoints_GetSpawnPointCount();
-  if (iVar3 < iVar5) {
-    G_PlayerSpawnPoints_SetEnabledByIndex(iVar3,(team_t)uVar7,true);
+  iVar3 = G_PlayerSpawnPoints_GetSpawnPointCount();
+  if (index < iVar3) {
+    G_PlayerSpawnPoints_SetEnabledByIndex(index,(team_t)uVar5,true);
   }
   else {
-    pcVar6 = va(
+    pcVar4 = va(
                "EnableSpawnPointByIndex - Tried to enable a spawnpoint of index %i, which does not exist."
                );
-    Scr_Error(COM_ERR_6303,param_1,pcVar6);
+    Scr_Error(COM_ERR_6303,scrContext,pcVar4);
   }
   return;
 }
@@ -350,30 +350,30 @@ void __cdecl Scr_EnablePlayerSpawnPointByIndex(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_RegisterSpawnFactor(scrContext_t *param_1)
+void __cdecl Scr_RegisterSpawnFactor(scrContext_t *scrContext)
 
 {
   uint uVar1;
-  scr_string_t sVar2;
-  SpawnFactors SVar3;
-  char *pcVar4;
-  float fVar5;
+  scr_string_t stringValue;
+  SpawnFactors factor;
+  char *name;
+  float weight;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 2) {
     Com_ScriptError("RegisterSpawnFactor requires exactly 2 arguments <name> and <weight>.");
     return;
   }
-  sVar2 = Scr_GetConstString(param_1,0);
-  pcVar4 = SL_ConvertToString(sVar2);
-  SVar3 = G_PlayerSpawnPoints_GetFactorForName(pcVar4);
-  if (SVar3 != NUM_SPAWN_FACTORS) {
-    fVar5 = Scr_GetFloat(param_1,1);
-    if (fVar5 < 0.0) {
-      Scr_Error(COM_ERR_2632,param_1,"Spawn factor weights less than 0 are prohibited");
+  stringValue = Scr_GetConstString(scrContext,0);
+  name = SL_ConvertToString(stringValue);
+  factor = G_PlayerSpawnPoints_GetFactorForName(name);
+  if (factor != NUM_SPAWN_FACTORS) {
+    weight = Scr_GetFloat(scrContext,1);
+    if (weight < 0.0) {
+      Scr_Error(COM_ERR_2632,scrContext,"Spawn factor weights less than 0 are prohibited");
       return;
     }
-    G_PlayerSpawnPoints_SetFactorWeight(SVar3,fVar5);
+    G_PlayerSpawnPoints_SetFactorWeight(factor,weight);
   }
   return;
 }
@@ -389,50 +389,50 @@ void __cdecl Scr_RegisterSpawnFactor(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl Scr_GetPlayerSpawnPointArray(scrContext_t *param_1)
+void __cdecl Scr_GetPlayerSpawnPointArray(scrContext_t *scrContext)
 
 {
   uint uVar1;
-  scr_string_t sVar2;
-  int iVar3;
-  SpawnPointInfo *pSVar4;
-  int iVar5;
+  scr_string_t stringValue;
+  int iVar2;
+  SpawnPointInfo *pSVar3;
+  int index;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 0) {
-    sVar2 = Scr_GetConstString(param_1,0);
-    Scr_MakeArray(param_1);
-    iVar3 = G_PlayerSpawnPoints_GetCount();
-    iVar5 = 0;
-    if (0 < iVar3) {
+    stringValue = Scr_GetConstString(scrContext,0);
+    Scr_MakeArray(scrContext);
+    iVar2 = G_PlayerSpawnPoints_GetCount();
+    index = 0;
+    if (0 < iVar2) {
       do {
-        pSVar4 = G_PlayerSpawnPoints_GetSpawnInfo(iVar5);
-        if (pSVar4->record->name == sVar2) {
-          Scr_MakeStruct(param_1);
-          Scr_AddConstString(param_1,pSVar4->record->name);
+        pSVar3 = G_PlayerSpawnPoints_GetSpawnInfo(index);
+        if (pSVar3->record->name == stringValue) {
+          Scr_MakeStruct(scrContext);
+          Scr_AddConstString(scrContext,pSVar3->record->name);
           uVar1 = SL_GetCanonicalString("classname");
-          Scr_AddStructField(param_1,uVar1);
-          Scr_AddConstString(param_1,pSVar4->record->target);
+          Scr_AddStructField(scrContext,uVar1);
+          Scr_AddConstString(scrContext,pSVar3->record->target);
           uVar1 = SL_GetCanonicalString("target");
-          Scr_AddStructField(param_1,uVar1);
-          Scr_AddConstString(param_1,pSVar4->record->script_noteworthy);
+          Scr_AddStructField(scrContext,uVar1);
+          Scr_AddConstString(scrContext,pSVar3->record->script_noteworthy);
           uVar1 = SL_GetCanonicalString("script_noteworthy");
-          Scr_AddStructField(param_1,uVar1);
-          Scr_AddVector(param_1,(pSVar4->groundPos).v);
+          Scr_AddStructField(scrContext,uVar1);
+          Scr_AddVector(scrContext,(pSVar3->groundPos).v);
           uVar1 = SL_GetCanonicalString("origin");
-          Scr_AddStructField(param_1,uVar1);
-          Scr_AddVector(param_1,(pSVar4->record->angles).v);
+          Scr_AddStructField(scrContext,uVar1);
+          Scr_AddVector(scrContext,(pSVar3->record->angles).v);
           uVar1 = SL_GetCanonicalString("angles");
-          Scr_AddStructField(param_1,uVar1);
-          Scr_AddInt(param_1,(uint)pSVar4->record->index);
+          Scr_AddStructField(scrContext,uVar1);
+          Scr_AddInt(scrContext,(uint)pSVar3->record->index);
           uVar1 = SL_GetCanonicalString("index");
-          Scr_AddStructField(param_1,uVar1);
-          Scr_AddArray(param_1);
+          Scr_AddStructField(scrContext,uVar1);
+          Scr_AddArray(scrContext);
         }
-        iVar5 = iVar5 + 1;
-      } while (iVar5 < iVar3);
+        index = index + 1;
+      } while (index < iVar2);
     }
-    SL_ConvertToString(sVar2);
+    SL_ConvertToString(stringValue);
     Com_Printf(0x18,"GetSpawnArray returned %d %s\'s\n");
     return;
   }
@@ -452,7 +452,7 @@ void __cdecl Scr_GetPlayerSpawnPointArray(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_EnableFrontlineCriticalFactor(scrContext_t *param_1)
+void __cdecl Scr_EnableFrontlineCriticalFactor(scrContext_t *scrContext)
 
 {
   uint uVar1;
@@ -462,7 +462,7 @@ void __cdecl Scr_EnableFrontlineCriticalFactor(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if ((uVar1 & 0xfffffffd) == 0) {
     G_PlayerSpawnPonits_EnableFrontline();
     if (uVar1 == 2) {
@@ -472,8 +472,8 @@ void __cdecl Scr_EnableFrontlineCriticalFactor(scrContext_t *param_1)
       local_38.v[0] = 0.0;
       local_38.v[1] = 0.0;
       local_38.v[2] = 0.0;
-      Scr_GetVector(param_1,0,&local_28);
-      Scr_GetVector(param_1,1,&local_38);
+      Scr_GetVector(scrContext,0,&local_28);
+      Scr_GetVector(scrContext,1,&local_38);
       G_PlayerSpawnPoints_EnableFrontlineAnchor(&local_28,&local_38);
     }
   }
@@ -493,23 +493,23 @@ void __cdecl Scr_EnableFrontlineCriticalFactor(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_EnableGroundWarSpawnLogic(scrContext_t *param_1)
+void __cdecl Scr_EnableGroundWarSpawnLogic(scrContext_t *scrContext)
 
 {
   uint uVar1;
-  float fVar2;
-  float fVar3;
+  float nearbyEnemyBadDist;
+  float nearbyEnemyOkDist;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if ((uVar1 & 0xfffffffd) != 0) {
     Com_ScriptError("EnableGroundWarSpawnLogic requires exactly 0 args.");
     return;
   }
   G_PlayerSpawnPonits_EnableGroundWar();
   if (uVar1 == 2) {
-    fVar2 = Scr_GetFloat(param_1,0);
-    fVar3 = Scr_GetFloat(param_1,1);
-    G_PlayerSpawnPonits_SetGroundWarSpawnVariables(fVar2,fVar3);
+    nearbyEnemyBadDist = Scr_GetFloat(scrContext,0);
+    nearbyEnemyOkDist = Scr_GetFloat(scrContext,1);
+    G_PlayerSpawnPonits_SetGroundWarSpawnVariables(nearbyEnemyBadDist,nearbyEnemyOkDist);
   }
   return;
 }
@@ -524,18 +524,18 @@ void __cdecl Scr_EnableGroundWarSpawnLogic(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_RegisterSpawnTeamsMode(scrContext_t *param_1)
+void __cdecl Scr_RegisterSpawnTeamsMode(scrContext_t *scrContext)
 
 {
   uint uVar1;
   int iVar2;
   
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 1) {
     Com_ScriptError("RegisterSpawnTeamsMode requires exactly 0 or 2 args.");
     return;
   }
-  iVar2 = Scr_GetInt(param_1,0);
+  iVar2 = Scr_GetInt(scrContext,0);
   G_PlayerSpawnPoints_SetUsingTeams(iVar2 != 0);
   return;
 }
@@ -564,66 +564,66 @@ void __cdecl Scr_RegisterSpawnTeamsMode(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_CreateSpawnInfluencePoint(scrContext_t *param_1)
+void __cdecl Scr_CreateSpawnInfluencePoint(scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
-  scr_string_t sVar3;
-  int iVar4;
-  char *pcVar5;
-  gentity_s *pgVar6;
-  gentity_s *pgVar7;
-  float fVar8;
+  scr_string_t team;
+  int iVar3;
+  char *error;
+  gentity_s *ownerEnt;
+  gentity_s *pgVar4;
+  float fVar5;
   undefined1 extraout_var [12];
   undefined1 extraout_var_00 [12];
-  undefined1 auVar9 [64];
-  float fVar10;
-  undefined1 auVar11 [64];
+  undefined1 auVar6 [64];
+  float height;
+  undefined1 auVar7 [64];
   undefined1 auStackY_88 [32];
   team_t local_58 [8];
   vec3_t local_50;
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_88;
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if ((uVar2 - 4 & 0xfffffffd) == 0) {
-    Scr_GetVector(param_1,0,&local_50);
-    fVar8 = Scr_GetFloat(param_1,1);
-    auVar9 = ZEXT1664(CONCAT124(extraout_var,fVar8));
-    fVar8 = Scr_GetFloat(param_1,2);
-    auVar11 = ZEXT1664(CONCAT124(extraout_var_00,fVar8));
-    sVar3 = Scr_GetConstString(param_1,3);
-    bVar1 = Com_Teams_TeamFromString(sVar3,local_58);
-    fVar8 = auVar9._0_4_;
-    fVar10 = auVar11._0_4_;
+    Scr_GetVector(scrContext,0,&local_50);
+    fVar5 = Scr_GetFloat(scrContext,1);
+    auVar6 = ZEXT1664(CONCAT124(extraout_var,fVar5));
+    fVar5 = Scr_GetFloat(scrContext,2);
+    auVar7 = ZEXT1664(CONCAT124(extraout_var_00,fVar5));
+    team = Scr_GetConstString(scrContext,3);
+    bVar1 = Com_Teams_TeamFromString(team,local_58);
+    fVar5 = auVar6._0_4_;
+    height = auVar7._0_4_;
     if (bVar1) {
-      pgVar7 = (gentity_s *)0x0;
-      pgVar6 = pgVar7;
+      pgVar4 = (gentity_s *)0x0;
+      ownerEnt = pgVar4;
       if (uVar2 == 6) {
-        pgVar6 = GScr_GetEntity(4);
-        if ((pgVar6->agent == (gagent_s *)0x0) && (pgVar6->client == (gclient_s *)0x0)) {
+        ownerEnt = GScr_GetEntity(4);
+        if ((ownerEnt->agent == (gagent_s *)0x0) && (ownerEnt->client == (gclient_s *)0x0)) {
           Com_ScriptError("CreateSpawnInfluencePoint - InfluencePoint owners must be characters.\n")
           ;
           return;
         }
-        iVar4 = Scr_GetInt(param_1,5);
-        fVar8 = auVar9._0_4_;
-        fVar10 = auVar11._0_4_;
-        if (iVar4 != 0) {
-          pgVar7 = (gentity_s *)0x2;
+        iVar3 = Scr_GetInt(scrContext,5);
+        fVar5 = auVar6._0_4_;
+        height = auVar7._0_4_;
+        if (iVar3 != 0) {
+          pgVar4 = (gentity_s *)0x2;
         }
       }
-      iVar4 = G_PlayerSpawns_CreateInfluencePoint
-                        (&local_50,fVar8,fVar10,local_58[0],(ushort)pgVar7 | 1,pgVar6);
-      if (iVar4 != -1) {
-        Scr_AddInt(param_1,iVar4);
+      iVar3 = G_PlayerSpawns_CreateInfluencePoint
+                        (&local_50,fVar5,height,local_58[0],(ushort)pgVar4 | 1,ownerEnt);
+      if (iVar3 != -1) {
+        Scr_AddInt(scrContext,iVar3);
       }
     }
     else {
-      SL_ConvertToString(sVar3);
-      pcVar5 = va("unknown team \'%s\'");
-      Scr_Error(COM_ERR_2633,param_1,pcVar5);
+      SL_ConvertToString(team);
+      error = va("unknown team \'%s\'");
+      Scr_Error(COM_ERR_2633,scrContext,error);
     }
   }
   else {
@@ -654,40 +654,40 @@ void __cdecl Scr_CreateSpawnInfluencePoint(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl Scr_SpawnInfluencePointLinkTo(scrContext_t *param_1)
+void __cdecl Scr_SpawnInfluencePointLinkTo(scrContext_t *scrContext)
 
 {
   VariableType VVar1;
   bool bVar2;
   uint uVar3;
-  int iVar4;
-  gentity_s *pgVar5;
+  int index;
+  gentity_s *linkToEnt;
   int local_res10 [6];
   
-  uVar3 = Scr_GetNumParam(param_1);
+  uVar3 = Scr_GetNumParam(scrContext);
   if (uVar3 != 2) {
     Com_ScriptError("SpawnInfluencePointLinkTo requires exactly 2 args.\n");
     return;
   }
-  iVar4 = Scr_GetInt(param_1,0);
-  VVar1 = Scr_GetType(param_1,1);
+  index = Scr_GetInt(scrContext,0);
+  VVar1 = Scr_GetType(scrContext,1);
   if (VVar1 == VAR_BEGIN_REF) {
-    VVar1 = Scr_GetPointerType(param_1,1);
+    VVar1 = Scr_GetPointerType(scrContext,1);
     if (VVar1 == VAR_ENTITY) goto LAB_140aa1904;
   }
   Com_ScriptError("SpawnInfluencePointLinkTo - linkToEnt must be an entity.\n");
 LAB_140aa1904:
-  pgVar5 = GScr_GetEntity(1);
-  if (((pgVar5->agent == (gagent_s *)0x0) && (pgVar5->client == (gclient_s *)0x0)) ||
-     ((0 < pgVar5->health && ((pgVar5->s).eType != ET_INVISIBLE)))) {
-    bVar2 = G_PlayerSpawns_EntityHasLinkedInfluencePoint(pgVar5,local_res10);
+  linkToEnt = GScr_GetEntity(1);
+  if (((linkToEnt->agent == (gagent_s *)0x0) && (linkToEnt->client == (gclient_s *)0x0)) ||
+     ((0 < linkToEnt->health && ((linkToEnt->s).eType != ET_INVISIBLE)))) {
+    bVar2 = G_PlayerSpawns_EntityHasLinkedInfluencePoint(linkToEnt,local_res10);
     if (bVar2) {
       Com_ScriptError(
                      "SpawnInfluencePointLinkTo - entity %i already has a linked Spawn Influence Point with index %i.\n"
                      );
       return;
     }
-    bVar2 = G_PlayerSpawns_LinkInfluencePointToEntity(iVar4,pgVar5);
+    bVar2 = G_PlayerSpawns_LinkInfluencePointToEntity(index,linkToEnt);
     if (!bVar2) {
       Com_ScriptError("SpawnInfluencePointLinkTo - Influence Point %d not in use.\n");
       return;
@@ -710,30 +710,30 @@ LAB_140aa1904:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_SpawnInfluencePointIsLinked(scrContext_t *param_1)
+void __cdecl Scr_SpawnInfluencePointIsLinked(scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
-  int iVar3;
+  int index;
   
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 1) {
     Com_ScriptError("SpawnInfluencePointIsLinked requires exactly 1 arg.\n");
     return;
   }
-  iVar3 = Scr_GetInt(param_1,0);
-  bVar1 = G_PlayerSpawns_IsInfluencePointInUse(iVar3);
+  index = Scr_GetInt(scrContext,0);
+  bVar1 = G_PlayerSpawns_IsInfluencePointInUse(index);
   if (!bVar1) {
     Com_ScriptError("Influence Point %d not in use.\n");
     return;
   }
-  bVar1 = G_PlayerSpawns_IsInfluencePointLinkedToEntity(iVar3);
+  bVar1 = G_PlayerSpawns_IsInfluencePointLinkedToEntity(index);
   if (bVar1) {
-    Scr_AddInt(param_1,1);
+    Scr_AddInt(scrContext,1);
     return;
   }
-  Scr_AddInt(param_1,0);
+  Scr_AddInt(scrContext,0);
   return;
 }
 
@@ -749,42 +749,42 @@ void __cdecl Scr_SpawnInfluencePointIsLinked(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_SpawnInfluencePointSetPosition(scrContext_t *param_1)
+void __cdecl Scr_SpawnInfluencePointSetPosition(scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
-  int iVar3;
-  char *pcVar4;
+  int index;
+  char *msg;
   undefined1 auStack_58 [32];
   vec3_t local_38;
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 2) {
     Com_ScriptError("SpawnInfluencePointSetPosition requires exactly 2 args.\n");
     return;
   }
-  iVar3 = Scr_GetInt(param_1,0);
-  Scr_GetVector(param_1,1,&local_28);
-  bVar1 = G_PlayerSpawns_IsInfluencePointLinkedToEntity(iVar3);
+  index = Scr_GetInt(scrContext,0);
+  Scr_GetVector(scrContext,1,&local_28);
+  bVar1 = G_PlayerSpawns_IsInfluencePointLinkedToEntity(index);
   if (bVar1) {
-    pcVar4 = 
+    msg = 
     "SpawnInfluencePointSetPosition - Influence Point %d is linked to an entity, cannot set its position.\n"
     ;
   }
   else {
     local_38.v[2] = local_28.v[2];
     local_38._0_8_ = local_28._0_8_;
-    bVar1 = G_PlayerSpawns_SetInfluencePointPosition(iVar3,&local_38);
+    bVar1 = G_PlayerSpawns_SetInfluencePointPosition(index,&local_38);
     if (bVar1) {
       return;
     }
-    pcVar4 = "SpawnInfluencePointSetPosition - Influence Point %d not in use.\n";
+    msg = "SpawnInfluencePointSetPosition - Influence Point %d not in use.\n";
   }
-  Com_ScriptError(pcVar4);
+  Com_ScriptError(msg);
   return;
 }
 
@@ -798,20 +798,20 @@ void __cdecl Scr_SpawnInfluencePointSetPosition(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_DestroySpawnInfluencePoint(scrContext_t *param_1)
+void __cdecl Scr_DestroySpawnInfluencePoint(scrContext_t *scrContext)
 
 {
   bool bVar1;
   uint uVar2;
-  int iVar3;
+  int index;
   
-  uVar2 = Scr_GetNumParam(param_1);
+  uVar2 = Scr_GetNumParam(scrContext);
   if (uVar2 != 1) {
     Com_ScriptError("DestroySpawnInfluencePoint requires exactly 1 arg.");
     return;
   }
-  iVar3 = Scr_GetInt(param_1,0);
-  bVar1 = G_PlayerSpawns_ClearInfluencePoint(iVar3);
+  index = Scr_GetInt(scrContext,0);
+  bVar1 = G_PlayerSpawns_ClearInfluencePoint(index);
   if (!bVar1) {
     Com_PrintWarning(0x10,"Influence Point %d not in use.");
     return;
@@ -849,7 +849,7 @@ void __cdecl Scr_DestroySpawnInfluencePoint(scrContext_t *param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_PlayerSpawn_GetSpawnpointForPlayer(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_PlayerSpawn_GetSpawnpointForPlayer(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
@@ -857,8 +857,8 @@ void __cdecl GScr_PlayerSpawn_GetSpawnpointForPlayer(scrContext_t *param_1,scr_e
   uint uVar3;
   gentity_s *pgVar4;
   SpawnPointInfo *pSVar5;
-  scr_string_t sVar6;
-  CriticalFactors CVar7;
+  scr_string_t value;
+  CriticalFactors value_00;
   undefined1 auStackY_108 [32];
   spawnSelectionSpec local_c8;
   undefined1 local_a8 [96];
@@ -867,7 +867,7 @@ void __cdecl GScr_PlayerSpawn_GetSpawnpointForPlayer(scrContext_t *param_1,scr_e
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_108;
-  pgVar4 = GetEntity(param_2);
+  pgVar4 = GetEntity(entref);
   if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x7b,
@@ -897,7 +897,7 @@ void __cdecl GScr_PlayerSpawn_GetSpawnpointForPlayer(scrContext_t *param_1,scr_e
   bVar2 = G_PlayerSpawnPoints_GetUsingTeams();
   if (bVar2) {
     if (6 < uVar3) {
-      Scr_AddUndefined(param_1);
+      Scr_AddUndefined(scrContext);
       Com_PrintWarning(0x10,
                        "RegisterSpawnTeamsMode is true, and GetSpawnpointForPlayer called on a player that is not on team \'axis\', \'allies\', \'team_three\', \'team_four\', \'team_five\' or \'team_six\'\n"
                       );
@@ -905,7 +905,7 @@ void __cdecl GScr_PlayerSpawn_GetSpawnpointForPlayer(scrContext_t *param_1,scr_e
     }
   }
   else if (uVar3 != 0) {
-    Scr_AddUndefined(param_1);
+    Scr_AddUndefined(scrContext);
     Com_PrintWarning(0x10,
                      "RegisterSpawnTeamsMode is false, and GetSpawnpointForPlayer called on a player that is not on team \'none\'\n"
                     );
@@ -949,57 +949,57 @@ void __cdecl GScr_PlayerSpawn_GetSpawnpointForPlayer(scrContext_t *param_1,scr_e
   G_PlayerSpawnPoints_FindBestSpawnPoint(&local_c8,(spawnSelectionResults *)local_a8);
   pSVar5 = G_PlayerSpawnPoints_GetSpawnInfo(local_a8._12_4_);
   if (pSVar5 != (SpawnPointInfo *)0x0) {
-    Scr_MakeStruct(param_1);
-    Scr_AddConstString(param_1,pSVar5->record->name);
+    Scr_MakeStruct(scrContext);
+    Scr_AddConstString(scrContext,pSVar5->record->name);
     uVar3 = SL_GetCanonicalString("classname");
-    Scr_AddStructField(param_1,uVar3);
-    Scr_AddConstString(param_1,pSVar5->record->target);
+    Scr_AddStructField(scrContext,uVar3);
+    Scr_AddConstString(scrContext,pSVar5->record->target);
     uVar3 = SL_GetCanonicalString("target");
-    Scr_AddStructField(param_1,uVar3);
-    Scr_AddConstString(param_1,pSVar5->record->script_noteworthy);
+    Scr_AddStructField(scrContext,uVar3);
+    Scr_AddConstString(scrContext,pSVar5->record->script_noteworthy);
     uVar3 = SL_GetCanonicalString("script_noteworthy");
-    Scr_AddStructField(param_1,uVar3);
-    Scr_AddVector(param_1,(pSVar5->finalGroundPos).v);
+    Scr_AddStructField(scrContext,uVar3);
+    Scr_AddVector(scrContext,(pSVar5->finalGroundPos).v);
     uVar3 = SL_GetCanonicalString("origin");
-    Scr_AddStructField(param_1,uVar3);
-    Scr_AddVector(param_1,(pSVar5->record->angles).v);
+    Scr_AddStructField(scrContext,uVar3);
+    Scr_AddVector(scrContext,(pSVar5->record->angles).v);
     uVar3 = SL_GetCanonicalString("angles");
-    Scr_AddStructField(param_1,uVar3);
-    Scr_AddInt(param_1,(uint)pSVar5->record->index);
+    Scr_AddStructField(scrContext,uVar3);
+    Scr_AddInt(scrContext,(uint)pSVar5->record->index);
     uVar3 = SL_GetCanonicalString("index");
-    Scr_AddStructField(param_1,uVar3);
-    Scr_AddFloat(param_1,(float)local_a8._20_4_);
+    Scr_AddStructField(scrContext,uVar3);
+    Scr_AddFloat(scrContext,(float)local_a8._20_4_);
     uVar3 = SL_GetCanonicalString("totalscore");
-    Scr_AddStructField(param_1,uVar3);
-    sVar6 = scr_const.bad;
-    if ((local_a8._16_4_ != 3) && (sVar6 = scr_const.ok, local_a8._16_4_ != 2)) {
-      sVar6 = scr_const.good;
+    Scr_AddStructField(scrContext,uVar3);
+    value = scr_const.bad;
+    if ((local_a8._16_4_ != 3) && (value = scr_const.ok, local_a8._16_4_ != 2)) {
+      value = scr_const.good;
     }
-    Scr_AddConstString(param_1,sVar6);
+    Scr_AddConstString(scrContext,value);
     uVar3 = SL_GetCanonicalString("score");
-    Scr_AddStructField(param_1,uVar3);
-    Scr_AddBool(param_1,(uint)(byte)local_a8[0x5c]);
+    Scr_AddStructField(scrContext,uVar3);
+    Scr_AddBool(scrContext,(uint)(byte)local_a8[0x5c]);
     uVar3 = SL_GetCanonicalString("frontlineenabled");
-    Scr_AddStructField(param_1,uVar3);
-    Scr_AddBool(param_1,(uint)(byte)local_a8[0x5d]);
+    Scr_AddStructField(scrContext,uVar3);
+    Scr_AddBool(scrContext,(uint)(byte)local_a8[0x5d]);
     uVar3 = SL_GetCanonicalString("frontlineused");
-    Scr_AddStructField(param_1,uVar3);
-    Scr_AddVector(param_1,(float *)local_48);
+    Scr_AddStructField(scrContext,uVar3);
+    Scr_AddVector(scrContext,(float *)local_48);
     uVar3 = SL_GetCanonicalString("frontlinepos");
-    Scr_AddStructField(param_1,uVar3);
-    Scr_AddVector(param_1,afStack_3c);
+    Scr_AddStructField(scrContext,uVar3);
+    Scr_AddVector(scrContext,afStack_3c);
     uVar3 = SL_GetCanonicalString("frontlinedir");
-    Scr_AddStructField(param_1,uVar3);
-    Scr_AddFloat(param_1,(1.0 - (pSVar5->enemySightData).maxSightValue) * 2550.0);
+    Scr_AddStructField(scrContext,uVar3);
+    Scr_AddFloat(scrContext,(1.0 - (pSVar5->enemySightData).maxSightValue) * 2550.0);
     uVar3 = SL_GetCanonicalString("threatsight");
-    Scr_AddStructField(param_1,uVar3);
-    CVar7 = ~CF_CONSIDER_INFLUENCE_POINTS;
+    Scr_AddStructField(scrContext,uVar3);
+    value_00 = ~CF_CONSIDER_INFLUENCE_POINTS;
     if (local_a8._16_4_ - 2 < 2) {
-      CVar7 = (pSVar5->scoreData).csScoreReason;
+      value_00 = (pSVar5->scoreData).csScoreReason;
     }
-    Scr_AddInt(param_1,CVar7);
+    Scr_AddInt(scrContext,value_00);
     uVar3 = SL_GetCanonicalString("damagemod");
-    Scr_AddStructField(param_1,uVar3);
+    Scr_AddStructField(scrContext,uVar3);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1037,7 +1037,7 @@ void __cdecl GScr_PlayerSpawn_GetSpawnpointForPlayer(scrContext_t *param_1,scr_e
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_PlayerSpawn_GetSpawnBucketForPlayer(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_PlayerSpawn_GetSpawnBucketForPlayer(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   short sVar1;
@@ -1046,7 +1046,7 @@ void __cdecl GScr_PlayerSpawn_GetSpawnBucketForPlayer(scrContext_t *param_1,scr_
   uint uVar4;
   int iVar5;
   gentity_s *pgVar6;
-  scr_string_t sVar7;
+  scr_string_t value;
   undefined1 auStackY_128 [32];
   spawnSelectionSpec local_e8;
   vec3_t local_c8;
@@ -1055,7 +1055,7 @@ void __cdecl GScr_PlayerSpawn_GetSpawnBucketForPlayer(scrContext_t *param_1,scr_
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_128;
-  pgVar6 = GetEntity(param_2);
+  pgVar6 = GetEntity(entref);
   if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x7b,
@@ -1072,7 +1072,7 @@ void __cdecl GScr_PlayerSpawn_GetSpawnBucketForPlayer(scrContext_t *param_1,scr_
     bVar2 = G_PlayerSpawnPoints_GetUsingTeams();
     if (bVar2) {
       if (6 < uVar3) {
-        Scr_AddUndefined(param_1);
+        Scr_AddUndefined(scrContext);
         Com_PrintWarning(0x10,
                          "RegisterSpawnTeamsMode is true, and GetSpawnBucketForPlayer called on a player that is not on team \'axis\', \'allies\', \'team_three\', \'team_four\', \'team_five\' or \'team_six\'\n"
                         );
@@ -1080,7 +1080,7 @@ void __cdecl GScr_PlayerSpawn_GetSpawnBucketForPlayer(scrContext_t *param_1,scr_
       }
     }
     else if (uVar3 != 0) {
-      Scr_AddUndefined(param_1);
+      Scr_AddUndefined(scrContext);
       Com_PrintWarning(0x10,
                        "RegisterSpawnTeamsMode is false, and GetSpawnBucketForPlayer called on a player that is not on team \'none\'\n"
                       );
@@ -1121,16 +1121,16 @@ void __cdecl GScr_PlayerSpawn_GetSpawnBucketForPlayer(scrContext_t *param_1,scr_
     local_a8.frontlineUsed = false;
     local_e8.spawningPlayerEntNum = (int)sVar1;
     local_e8._4_4_ = uVar3;
-    uVar4 = Scr_GetNumParam(param_1);
+    uVar4 = Scr_GetNumParam(scrContext);
     if (2 < (int)uVar4) {
       Com_PrintWarning(0x10,"GetSpawnBucketForPlayer requires 0, 1, or 2 parameters.\n");
     }
     if (0 < (int)uVar4) {
-      iVar5 = Scr_GetInt(param_1,0);
+      iVar5 = Scr_GetInt(scrContext,0);
       local_e8.skipTelefragFactor = iVar5 != 0;
     }
     if (1 < (int)uVar4) {
-      Scr_GetVector(param_1,1,&local_b8);
+      Scr_GetVector(scrContext,1,&local_b8);
       local_e8.singleOriginMode = true;
       local_c8._0_8_ = local_b8._0_8_;
       local_c8.v[2] = local_b8.v[2];
@@ -1140,12 +1140,12 @@ void __cdecl GScr_PlayerSpawn_GetSpawnBucketForPlayer(scrContext_t *param_1,scr_
     if (1 < (int)uVar4) {
       G_PlayerSpawnPoints_DisableSingleOriginSpawn();
     }
-    sVar7 = scr_const.bad;
+    value = scr_const.bad;
     if ((local_a8.bestSpawnPointCriticalScore != 3) &&
-       (sVar7 = scr_const.ok, local_a8.bestSpawnPointCriticalScore != 2)) {
-      sVar7 = scr_const.good;
+       (value = scr_const.ok, local_a8.bestSpawnPointCriticalScore != 2)) {
+      value = scr_const.good;
     }
-    Scr_AddConstString(param_1,sVar7);
+    Scr_AddConstString(scrContext,value);
     return;
   }
   if (ComCharacterLimits::ms_isGameDataValid == false) {
@@ -1190,16 +1190,16 @@ void __cdecl GScr_PlayerSpawn_GetSpawnBucketForPlayer(scrContext_t *param_1,scr_
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-GScr_PlayerSpawn_FinalizeSpawnpointChoiceForPlayer(scrContext_t *param_1,scr_entref_t param_2)
+GScr_PlayerSpawn_FinalizeSpawnpointChoiceForPlayer(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint uVar1;
   uint uVar2;
   int iVar3;
   gentity_s *pgVar4;
-  char *pcVar5;
+  char *fmt;
   
-  pgVar4 = GetEntity(param_2);
+  pgVar4 = GetEntity(entref);
   if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",0x7b,
@@ -1226,17 +1226,17 @@ GScr_PlayerSpawn_FinalizeSpawnpointChoiceForPlayer(scrContext_t *param_1,scr_ent
   }
   uVar1 = (**(code **)(GUtils::ms_gUtils->_padding_ + 0xe0))();
   if (uVar1 < 0xcb) {
-    uVar2 = Scr_GetNumParam(param_1);
+    uVar2 = Scr_GetNumParam(scrContext);
     if (4 < uVar2 - 1) {
       Com_ScriptError("FinalizeSpawnpointChoiceForPlayer requires between 1 and 5 parameters.");
       return;
     }
-    iVar3 = Scr_GetInt(param_1,0);
+    iVar3 = Scr_GetInt(scrContext,0);
     if (-1 < iVar3) {
       G_PlayerSpawnPoints_FinalizeLastSpawnUsage(iVar3,(int)(pgVar4->s).number,(team_t)uVar1);
     }
     if (1 < (int)uVar2) {
-      uVar1 = Scr_GetInt(param_1,1);
+      uVar1 = Scr_GetInt(scrContext,1);
       if (4 < uVar1) {
         Com_ScriptError(
                        "FinalizeSpawnpointChoiceForPlayer, parameter 2 spawnTypeIdx must be between 0 and 4."
@@ -1245,11 +1245,11 @@ GScr_PlayerSpawn_FinalizeSpawnpointChoiceForPlayer(scrContext_t *param_1,scr_ent
       }
       iVar3 = -1;
       if (3 < (int)uVar2) {
-        Scr_GetInt(param_1,2);
-        Scr_GetFloat(param_1,3);
+        Scr_GetInt(scrContext,2);
+        Scr_GetFloat(scrContext,3);
       }
       if (4 < (int)uVar2) {
-        iVar3 = Scr_GetInt(param_1,4);
+        iVar3 = Scr_GetInt(scrContext,4);
       }
       if (uVar1 == 0) {
         Com_Printf(0x2000f,"[Spawn] Plyr %d, GOOD, FALLBACK %i, TTLOS %f\n");
@@ -1260,20 +1260,20 @@ GScr_PlayerSpawn_FinalizeSpawnpointChoiceForPlayer(scrContext_t *param_1,scr_ent
       else {
         if (uVar1 == 2) {
           G_PlayerSpawnPoints_FailedCritReason_GetString(iVar3);
-          pcVar5 = "[Spawn] Plyr %d, BAD, FALLBACK %i, TTLOS %f, CritFail %s\n";
+          fmt = "[Spawn] Plyr %d, BAD, FALLBACK %i, TTLOS %f, CritFail %s\n";
         }
         else if (uVar1 == 3) {
           G_PlayerSpawnPoints_FailedCritReason_GetString(iVar3);
-          pcVar5 = "[Spawn] Plyr %d, BUDDY | RejectedBadSpwn FALLBACK: %i, TTLOS %f, CritFail %s\n";
+          fmt = "[Spawn] Plyr %d, BUDDY | RejectedBadSpwn FALLBACK: %i, TTLOS %f, CritFail %s\n";
         }
         else {
           if (uVar1 != 4) {
             return;
           }
           G_PlayerSpawnPoints_FailedCritReason_GetString(iVar3);
-          pcVar5 = "[Spawn] Plyr %d, RANDOM | RejectedBadSpwn FALLBACK %i, TTLOS %f, CritFail %s\n";
+          fmt = "[Spawn] Plyr %d, RANDOM | RejectedBadSpwn FALLBACK %i, TTLOS %f, CritFail %s\n";
         }
-        Com_Printf(0x2000f,pcVar5);
+        Com_Printf(0x2000f,fmt);
       }
     }
     return;
@@ -1307,22 +1307,23 @@ GScr_PlayerSpawn_FinalizeSpawnpointChoiceForPlayer(scrContext_t *param_1,scr_ent
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_PlayerSpawn_RegisterEntitySpawnViewer(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl
+GScr_PlayerSpawn_RegisterEntitySpawnViewer(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
-  GHandler *pGVar3;
+  gentity_s *ent;
+  GHandler *pGVar2;
   uint local_res18 [2];
   int local_res20 [2];
   
-  pgVar2 = GetEntity(param_2);
-  bVar1 = BG_IsCharacterEntity(&pgVar2->s);
+  ent = GetEntity(entref);
+  bVar1 = BG_IsCharacterEntity(&ent->s);
   if (bVar1) {
     Com_ScriptError("RegisterSpawnViewer should not be called on players.\n");
     return;
   }
-  bVar1 = G_PlayerSpawnPoints_IsValidViewerEntity(pgVar2);
+  bVar1 = G_PlayerSpawnPoints_IsValidViewerEntity(ent);
   if (!bVar1) {
     Com_ScriptError(
                    "RegisterSpawnViewer failed on ent %d, it only works on TURRETS, VEHICLES and SCRIPT_MOVERS.\n"
@@ -1330,11 +1331,11 @@ void __cdecl GScr_PlayerSpawn_RegisterEntitySpawnViewer(scrContext_t *param_1,sc
     return;
   }
   local_res18[0] = 0;
-  local_res20[0] = (int)(pgVar2->s).number;
-  pGVar3 = GHandler::getHandler();
-  (**(code **)((longlong)*pGVar3 + 0x70))(pGVar3,local_res18,(int)(pgVar2->s).number,local_res20);
+  local_res20[0] = (int)(ent->s).number;
+  pGVar2 = GHandler::getHandler();
+  (**(code **)((longlong)*pGVar2 + 0x70))(pGVar2,local_res18,(int)(ent->s).number,local_res20);
   if (local_res18[0] < 7) {
-    G_PlayerSpawnPoints_AddViewerEntity(pgVar2,(team_t)local_res18[0]);
+    G_PlayerSpawnPoints_AddViewerEntity(ent,(team_t)local_res18[0]);
     return;
   }
   Com_PrintWarning(0x10,
@@ -1366,19 +1367,19 @@ void __cdecl GScr_PlayerSpawn_RegisterEntitySpawnViewer(scrContext_t *param_1,sc
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl GScr_PlayerSpawn_ClearEntitySpawnViewer(scrContext_t *param_1,scr_entref_t param_2)
+void __cdecl GScr_PlayerSpawn_ClearEntitySpawnViewer(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   
-  pgVar2 = GetEntity(param_2);
-  bVar1 = BG_IsCharacterEntity(&pgVar2->s);
+  ent = GetEntity(entref);
+  bVar1 = BG_IsCharacterEntity(&ent->s);
   if (bVar1) {
     Com_ScriptError("ClearEntitySpawnViewer should not be called on players.\n");
     return;
   }
-  bVar1 = G_PlayerSpawnPoints_RemoveViewerEntity(pgVar2);
+  bVar1 = G_PlayerSpawnPoints_RemoveViewerEntity(ent);
   if (!bVar1) {
     Com_PrintWarning(0x10,"Spawn viewer entry for ent %d not found\n.");
     return;
@@ -1410,23 +1411,23 @@ void __cdecl GScr_PlayerSpawn_ClearEntitySpawnViewer(scrContext_t *param_1,scr_e
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-GScr_PlayerSpawn_IgnoreCharacterDuringSpawnSelection(scrContext_t *param_1,scr_entref_t param_2)
+GScr_PlayerSpawn_IgnoreCharacterDuringSpawnSelection(scrContext_t *scrContext,scr_entref_t entref)
 
 {
   bool bVar1;
   int iVar2;
-  gentity_s *pgVar3;
+  gentity_s *entCharacter;
   
-  pgVar3 = GetEntity(param_2);
-  bVar1 = BG_IsCharacterEntity(&pgVar3->s);
+  entCharacter = GetEntity(entref);
+  bVar1 = BG_IsCharacterEntity(&entCharacter->s);
   if (!bVar1) {
     Com_ScriptError(
                    "IgnoreCharacterDuringSpawnSelection should only be called on players or agents.\n"
                    );
     return;
   }
-  iVar2 = Scr_GetInt(param_1,0);
-  G_PlayerSpawnPoints_SetIgnoreCharacterDuringSpawnSelection(pgVar3,iVar2 != 0);
+  iVar2 = Scr_GetInt(scrContext,0);
+  G_PlayerSpawnPoints_SetIgnoreCharacterDuringSpawnSelection(entCharacter,iVar2 != 0);
   return;
 }
 
@@ -1443,14 +1444,14 @@ GScr_PlayerSpawn_IgnoreCharacterDuringSpawnSelection(scrContext_t *param_1,scr_e
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_RegisterScriptedSpawnpoints(scrContext_t *param_1)
+void __cdecl Scr_RegisterScriptedSpawnpoints(scrContext_t *scrContext)
 
 {
   uint uVar1;
-  scr_string_t sVar2;
-  scr_string_t sVar3;
-  scr_string_t sVar4;
-  int iVar5;
+  scr_string_t classname;
+  scr_string_t target;
+  scr_string_t script_noteworthy;
+  int value;
   undefined1 auStackY_88 [32];
   vec3_t local_58;
   vec3_t local_48;
@@ -1459,25 +1460,26 @@ void __cdecl Scr_RegisterScriptedSpawnpoints(scrContext_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_88;
-  uVar1 = Scr_GetNumParam(param_1);
-  sVar2 = Scr_GetConstString(param_1,0);
-  Scr_GetVector(param_1,1,&local_28);
-  Scr_GetVector(param_1,2,&local_38);
-  sVar3 = scr_const._;
+  uVar1 = Scr_GetNumParam(scrContext);
+  classname = Scr_GetConstString(scrContext,0);
+  Scr_GetVector(scrContext,1,&local_28);
+  Scr_GetVector(scrContext,2,&local_38);
+  target = scr_const._;
   if (3 < (int)uVar1) {
-    sVar3 = Scr_GetConstString(param_1,3);
+    target = Scr_GetConstString(scrContext,3);
   }
-  sVar4 = scr_const._;
+  script_noteworthy = scr_const._;
   if (4 < (int)uVar1) {
-    sVar4 = Scr_GetConstString(param_1,4);
+    script_noteworthy = Scr_GetConstString(scrContext,4);
   }
   local_58._0_8_ = local_38._0_8_;
   local_58.v[2] = local_38.v[2];
   local_48._0_8_ = local_28._0_8_;
   local_48.v[2] = local_28.v[2];
-  iVar5 = G_PlayerSpawnPoints_RegisterScriptSpawnpoint(sVar2,&local_48,&local_58,sVar3,sVar4);
-  if (-1 < iVar5) {
-    Scr_AddInt(param_1,iVar5);
+  value = G_PlayerSpawnPoints_RegisterScriptSpawnpoint
+                    (classname,&local_48,&local_58,target,script_noteworthy);
+  if (-1 < value) {
+    Scr_AddInt(scrContext,value);
   }
   return;
 }
@@ -1506,24 +1508,25 @@ void __cdecl Scr_RegisterScriptedSpawnpoints(scrContext_t *param_1)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-GScr_PlayerSpawn_UseInvisiblePlayerDuringSpawnSelection(scrContext_t *param_1,scr_entref_t param_2)
+GScr_PlayerSpawn_UseInvisiblePlayerDuringSpawnSelection
+          (scrContext_t *scrContext,scr_entref_t entref)
 
 {
   uint uVar1;
   int iVar2;
   gentity_s *pgVar3;
   
-  pgVar3 = GetEntity(param_2);
+  pgVar3 = GetEntity(entref);
   if (pgVar3->client == (gclient_s *)0x0) {
     Com_ScriptError("UseInvisiblePlayerDuringSpawnSelection should only be called on players.\n");
     return;
   }
-  uVar1 = Scr_GetNumParam(param_1);
+  uVar1 = Scr_GetNumParam(scrContext);
   if (uVar1 != 1) {
     Com_ScriptError("UseInvisiblePlayerDuringSpawnSelection requires exactly one parameter.");
     return;
   }
-  iVar2 = Scr_GetInt(param_1,0);
+  iVar2 = Scr_GetInt(scrContext,0);
   if (iVar2 != 0) {
     pgVar3->client->useDuringSpawnSelectionWhileInvisible = true;
     pgVar3->client->useDuringSpawnSelectionWhileSpectator = true;

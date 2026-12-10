@@ -216,7 +216,7 @@ void __thiscall OnlineBattlepass::OnUnregistered(OnlineBattlepass *this)
 
 // 140BAA1C0  OutputCurrentState  (online/online_battlepass.cpp:56)
 
-void __thiscall OnlineBattlepass::OutputCurrentState(OnlineBattlepass *this,int param_1)
+void __thiscall OnlineBattlepass::OutputCurrentState(OnlineBattlepass *this,int controllerIndex)
 
 {
   Com_Printf(0x19,"BATTLEPASS DUMP START controllerIndex %d\n");
@@ -265,7 +265,7 @@ void __thiscall OnlineBattlepass::Frame(OnlineBattlepass *this)
 
 // 140BAA140  ControllerFrame  (online/online_battlepass.cpp:83)
 
-void __thiscall OnlineBattlepass::ControllerFrame(OnlineBattlepass *this,int param_1)
+void __thiscall OnlineBattlepass::ControllerFrame(OnlineBattlepass *this,int controllerIndex)
 
 {
   return;
@@ -275,7 +275,8 @@ void __thiscall OnlineBattlepass::ControllerFrame(OnlineBattlepass *this,int par
 // 140BAA150  OnSignedIn  (online/online_battlepass.cpp:89)
 
 void __thiscall
-OnlineBattlepass::OnSignedIn(OnlineBattlepass *this,int param_1,GenericSignInState param_2)
+OnlineBattlepass::OnSignedIn
+          (OnlineBattlepass *this,int controllerIndex,GenericSignInState signinState)
 
 {
   return;
@@ -285,7 +286,8 @@ OnlineBattlepass::OnSignedIn(OnlineBattlepass *this,int param_1,GenericSignInSta
 // 140BAA160  OnSignedOut  (online/online_battlepass.cpp:95)
 
 void __thiscall
-OnlineBattlepass::OnSignedOut(OnlineBattlepass *this,int param_1,GenericSignOutState param_2)
+OnlineBattlepass::OnSignedOut
+          (OnlineBattlepass *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   return;
@@ -294,7 +296,7 @@ OnlineBattlepass::OnSignedOut(OnlineBattlepass *this,int param_1,GenericSignOutS
 
 // 140BAA170  OnDisconnect  (online/online_battlepass.cpp:101)
 
-void __thiscall OnlineBattlepass::OnDisconnect(OnlineBattlepass *this,ONLINE_DISCONNECT param_1)
+void __thiscall OnlineBattlepass::OnDisconnect(OnlineBattlepass *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -308,43 +310,45 @@ void __thiscall OnlineBattlepass::OnDisconnect(OnlineBattlepass *this,ONLINE_DIS
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-OnlineBattlepass::OnActivateComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+OnlineBattlepass::OnActivateComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  int iVar1;
-  bool bVar2;
+  int controllerIndex;
+  bool bVar1;
   Online_Loot *this;
   LocalClientNum_t local_res10 [2];
   
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_battlepass.cpp",0x6c,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  iVar1 = param_1->m_controllerIndex;
-  if (param_2 == TASKSTATE_SUCCESS) {
+  controllerIndex = pTask->m_controllerIndex;
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"activateAchievement - Success\n");
     this = Online_Loot::GetInstance();
-    Online_Loot::UpdateItemInInventory(this,iVar1,s_instance.m_currentItem[iVar1],-1,false);
-    AddtoChallengeActivationCache(&s_instance,iVar1,s_instance.m_currentChallenge[iVar1]);
-    if (s_instance.m_battlepassMode[iVar1] == BATTLEPASS_MODE_NORMAL) {
-      bVar2 = CL_Mgr_IsControllerMappedToClient(iVar1,local_res10);
-      if (bVar2) {
-        bVar2 = LUI_BeginEvent(local_res10[0],"battlepass_activated",LUI_luaVM);
-        if (bVar2) {
+    Online_Loot::UpdateItemInInventory
+              (this,controllerIndex,s_instance.m_currentItem[controllerIndex],-1,false);
+    AddtoChallengeActivationCache
+              (&s_instance,controllerIndex,s_instance.m_currentChallenge[controllerIndex]);
+    if (s_instance.m_battlepassMode[controllerIndex] == BATTLEPASS_MODE_NORMAL) {
+      bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res10);
+      if (bVar1) {
+        bVar1 = LUI_BeginEvent(local_res10[0],"battlepass_activated",LUI_luaVM);
+        if (bVar1) {
           LUI_SetTableBool("immediate",true,LUI_luaVM);
           LUI_EndEvent(LUI_luaVM);
           return;
         }
       }
     }
-    else if (s_instance.m_battlepassMode[iVar1] == BATTLEPASS_MODE_FIXING_UP) {
-      FixUp(&s_instance,iVar1,true);
+    else if (s_instance.m_battlepassMode[controllerIndex] == BATTLEPASS_MODE_FIXING_UP) {
+      FixUp(&s_instance,controllerIndex,true);
     }
   }
-  else if (param_2 - TASKSTATE_ERROR < 2) {
+  else if (taskState - TASKSTATE_ERROR < 2) {
     Com_PrintError(0x19,"activateAchievement - Error\n");
-    ActivationFailed(&s_instance,iVar1);
+    ActivationFailed(&s_instance,controllerIndex);
     return;
   }
   return;
@@ -358,7 +362,7 @@ OnlineBattlepass::OnActivateComplete(GenericTask *param_1,eTaskManagerTaskState 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-OnlineBattlepass::ActivateItem(OnlineBattlepass *this,int param_1,int param_2,int param_3)
+OnlineBattlepass::ActivateItem(OnlineBattlepass *this,int controllerIndex,int ID,int itemID)
 
 {
   longlong *plVar1;
@@ -407,12 +411,12 @@ OnlineBattlepass::ActivateItem(OnlineBattlepass *this,int param_1,int param_2,in
   uVar6 = LiveStorage_GetUTC();
   pDVar7 = DWServicesAccess::GetInstance();
   DWServicesAccess::GetTitleID(pDVar7);
-  pcVar8 = va("%u");
+  pcVar8 = ::va("%u");
   local_178 = 1;
   bdActivateAchievementRequest::bdActivateAchievementRequest
-            ((bdActivateAchievementRequest *)local_f8,pcVar8,(longlong)param_2,(ulonglong)uVar6);
+            ((bdActivateAchievementRequest *)local_f8,pcVar8,(longlong)ID,(ulonglong)uVar6);
   pDVar7 = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetAchievementEngine(pDVar7,param_1);
+  this_00 = DWServicesAccess::GetAchievementEngine(pDVar7,controllerIndex);
   bVar9 = DWAchievementEngine::activateAchievement
                     (this_00,(bdActivateAchievementRequest *)&local_128);
   if (bVar9.m_ptr != (bdRemoteTask *)(local_168 + 0x20)) {
@@ -444,30 +448,30 @@ OnlineBattlepass::ActivateItem(OnlineBattlepass *this,int param_1,int param_2,in
       (**(code **)*local_128)(local_128,1);
     }
   }
-  this->m_currentItem[param_1] = param_3;
-  if (param_3 - 450000U < 10000) {
-    this->m_currentItem[param_1] = param_3 + -20000;
+  this->m_currentItem[controllerIndex] = itemID;
+  if (itemID - 450000U < 10000) {
+    this->m_currentItem[controllerIndex] = itemID + -20000;
   }
-  this->m_currentChallenge[param_1] = (longlong)param_2;
+  this->m_currentChallenge[controllerIndex] = (longlong)ID;
   if ((bdRemoteTask *)local_168._32_8_ == (bdRemoteTask *)0x0) {
     pcVar8 = "%s failed for controllerIndex %d\n";
   }
   else {
     local_120.m_localTaskId = 0;
     local_120.m_task = (GenericTask *)0x0;
-    local_168._0_4_ = param_1;
+    local_168._0_4_ = controllerIndex;
     local_140 = OnActivateComplete;
     this_01 = TaskManager::GetInstance();
     bVar5 = TaskManager::CreateTask(this_01,(TaskCreateRequest *)local_168,&local_120);
     if (bVar5) {
-      local_178 = param_1;
+      local_178 = controllerIndex;
       Com_Printf(0xe,"%s - CreateTask created task id %d controllerIndex %d!\n");
       goto LAB_140bab041;
     }
     pcVar8 = "%s - CreateTask failed for controllerIndex %d!\n";
   }
   Com_PrintError(0xe,pcVar8);
-  ActivationFailed(&s_instance,param_1);
+  ActivationFailed(&s_instance,controllerIndex);
 LAB_140bab041:
   bdStructFixedSizeString<100>::~bdStructFixedSizeString<100>(&local_c8);
   bdStructFixedSizeString<20>::~bdStructFixedSizeString<20>
@@ -508,25 +512,25 @@ LAB_140bab041:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall OnlineBattlepass::ActivationFailed(OnlineBattlepass *this,int param_1)
+void __thiscall OnlineBattlepass::ActivationFailed(OnlineBattlepass *this,int controllerIndex)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *eventName;
   LocalClientNum_t local_res18 [4];
   
-  bVar1 = CL_Mgr_IsControllerMappedToClient(param_1,local_res18);
+  bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res18);
   if (bVar1) {
-    if (this->m_battlepassMode[param_1] == BATTLEPASS_MODE_NORMAL) {
-      pcVar2 = "battlepass_activation_failed";
+    if (this->m_battlepassMode[controllerIndex] == BATTLEPASS_MODE_NORMAL) {
+      eventName = "battlepass_activation_failed";
     }
     else {
-      if (this->m_battlepassMode[param_1] != BATTLEPASS_MODE_FIXING_UP) {
+      if (this->m_battlepassMode[controllerIndex] != BATTLEPASS_MODE_FIXING_UP) {
         return;
       }
-      pcVar2 = "battlepass_fixup_failed";
+      eventName = "battlepass_fixup_failed";
     }
-    bVar1 = LUI_BeginEvent(LOCAL_CLIENT_0,pcVar2,LUI_luaVM);
+    bVar1 = LUI_BeginEvent(LOCAL_CLIENT_0,eventName,LUI_luaVM);
     if (bVar1) {
       LUI_SetTableBool("immediate",true,LUI_luaVM);
       LUI_EndEvent(LUI_luaVM);
@@ -544,27 +548,27 @@ void __thiscall OnlineBattlepass::ActivationFailed(OnlineBattlepass *this,int pa
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-OnlineBattlepass::OnSendEventComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+OnlineBattlepass::OnSendEventComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  int iVar1;
-  bool bVar2;
-  uint uVar3;
-  int iVar4;
+  int controllerIndex;
+  bool bVar1;
+  uint uVar2;
+  int iVar3;
+  char *pcVar4;
   char *pcVar5;
-  char *pcVar6;
-  longlong lVar7;
+  longlong value;
   StringTable *local_res8;
   LocalClientNum_t local_res10 [2];
   
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_battlepass.cpp",0xe2,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  iVar1 = param_1->m_controllerIndex;
-  lVar7 = (longlong)iVar1;
-  if (param_2 == TASKSTATE_SUCCESS) {
+  controllerIndex = pTask->m_controllerIndex;
+  value = (longlong)controllerIndex;
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"OnSendEventComplete - Success\n");
     StringTable_GetAsset("loot/battlepass_ids.csv",&local_res8);
     if (local_res8 == (StringTable *)0x0) {
@@ -572,51 +576,53 @@ OnlineBattlepass::OnSendEventComplete(GenericTask *param_1,eTaskManagerTaskState
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_battlepass.cpp",0xee,
                          ASSERT_TYPE_ASSERT,"(bpTable)","%s");
     }
-    pcVar5 = va("%d");
-    pcVar5 = StringTable_Lookup(local_res8,0,pcVar5,2);
-    pcVar6 = va("%d");
-    pcVar6 = StringTable_Lookup(local_res8,0,pcVar6,0x10);
-    uVar3 = atoi(pcVar6);
-    if (6 < uVar3) {
+    pcVar4 = ::va("%d");
+    pcVar4 = StringTable_Lookup(local_res8,0,pcVar4,2);
+    pcVar5 = ::va("%d");
+    pcVar5 = StringTable_Lookup(local_res8,0,pcVar5,0x10);
+    uVar2 = atoi(pcVar5);
+    if (6 < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_battlepass.cpp",0xf4,
                          ASSERT_TYPE_ASSERT,"(unsigned)( bp_season ) < (unsigned)( 7 )",
                          "bp_season doesn\'t index MAX_SEASONS\n\t%i not in [0, %i)");
     }
-    iVar4 = atoi(pcVar5);
-    if (iVar4 == 0) {
-      s_instance.m_ownsBattlepass[lVar7][(int)uVar3] = true;
+    iVar3 = atoi(pcVar4);
+    if (iVar3 == 0) {
+      s_instance.m_ownsBattlepass[value][(int)uVar2] = true;
     }
-    if (s_instance.m_battlepassMode[lVar7] == BATTLEPASS_MODE_NORMAL) {
-      RemoveFromChallengeActivationCache(&s_instance,iVar1,s_instance.m_currentChallenge[lVar7]);
-      bVar2 = CL_Mgr_IsControllerMappedToClient(iVar1,local_res10);
-      if (bVar2) {
-        bVar2 = LUI_BeginEvent(local_res10[0],"battlepass_event_complete",LUI_luaVM);
-        if (bVar2) {
-          uVar3 = Dvar_GetInt_Internal_DebugName(DVARINT_current_season,"current_season");
-          if (6 < uVar3) {
+    if (s_instance.m_battlepassMode[value] == BATTLEPASS_MODE_NORMAL) {
+      RemoveFromChallengeActivationCache
+                (&s_instance,controllerIndex,s_instance.m_currentChallenge[value]);
+      bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res10);
+      if (bVar1) {
+        bVar1 = LUI_BeginEvent(local_res10[0],"battlepass_event_complete",LUI_luaVM);
+        if (bVar1) {
+          uVar2 = Dvar_GetInt_Internal_DebugName(DVARINT_current_season,"current_season");
+          if (6 < uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_battlepass.cpp"
                                ,0x107,ASSERT_TYPE_ASSERT,"(unsigned)( season ) < (unsigned)( 7 )",
                                "season doesn\'t index MAX_SEASONS\n\t%i not in [0, %i)");
           }
           LUI_SetTableBool("immediate",true,LUI_luaVM);
-          LUI_SetTableInt("xp",s_instance.m_battlepassXP[lVar7][(int)uVar3],LUI_luaVM);
-          LUI_SetTableInt("rank",s_instance.m_battlepassRank[lVar7][(int)uVar3],LUI_luaVM);
-          LUI_SetTableInt("controller",lVar7,LUI_luaVM);
+          LUI_SetTableInt("xp",s_instance.m_battlepassXP[value][(int)uVar2],LUI_luaVM);
+          LUI_SetTableInt("rank",s_instance.m_battlepassRank[value][(int)uVar2],LUI_luaVM);
+          LUI_SetTableInt("controller",value,LUI_luaVM);
           LUI_EndEvent(LUI_luaVM);
           return;
         }
       }
     }
-    else if (s_instance.m_battlepassMode[lVar7] == BATTLEPASS_MODE_FIXING_UP) {
-      RemoveFromChallengeActivationCache(&s_instance,iVar1,s_instance.m_currentChallenge[lVar7]);
-      FixUp(&s_instance,iVar1,false);
+    else if (s_instance.m_battlepassMode[value] == BATTLEPASS_MODE_FIXING_UP) {
+      RemoveFromChallengeActivationCache
+                (&s_instance,controllerIndex,s_instance.m_currentChallenge[value]);
+      FixUp(&s_instance,controllerIndex,false);
     }
   }
-  else if (param_2 - TASKSTATE_ERROR < 2) {
+  else if (taskState - TASKSTATE_ERROR < 2) {
     Com_PrintError(0x19,"OnSendEventComplete - Error\n");
-    SendEventFailed(&s_instance,iVar1);
+    SendEventFailed(&s_instance,controllerIndex);
     return;
   }
   return;
@@ -633,7 +639,8 @@ OnlineBattlepass::OnSendEventComplete(GenericTask *param_1,eTaskManagerTaskState
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall OnlineBattlepass::SendEvent(OnlineBattlepass *this,int param_1,char *param_2)
+void __thiscall
+OnlineBattlepass::SendEvent(OnlineBattlepass *this,int controllerIndex,char *ae_event)
 
 {
   longlong *plVar1;
@@ -677,7 +684,7 @@ void __thiscall OnlineBattlepass::SendEvent(OnlineBattlepass *this,int param_1,c
   uStack_30 = 0x140bac7ea;
   local_1478 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_1528;
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_battlepass.cpp",0x126,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -696,16 +703,17 @@ void __thiscall OnlineBattlepass::SendEvent(OnlineBattlepass *this,int param_1,c
   local_1490.m_localTaskId = 0;
   local_1490.m_task = (GenericTask *)0x0;
   uVar6 = LiveStorage_GetUTC();
-  bdAchievementEvent::bdAchievementEvent((bdAchievementEvent *)local_1468,param_2,(ulonglong)uVar6);
+  bdAchievementEvent::bdAchievementEvent((bdAchievementEvent *)local_1468,ae_event,(ulonglong)uVar6)
+  ;
   bdAchievementEvent::addKeyValue((bdAchievementEvent *)local_1468,"version",1);
   local_1498 = (bdAchievementEvent *)local_1468;
   pDVar7 = DWServicesAccess::GetInstance();
   DWServicesAccess::GetTitleID(pDVar7);
-  pcVar8 = va("%u");
+  pcVar8 = ::va("%u");
   bdReportEventsRequest::bdReportEventsRequest
             ((bdReportEventsRequest *)local_1148,pcVar8,1,&local_1498,(char *)0x0);
   pDVar7 = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetAchievementEngine(pDVar7,param_1);
+  this_00 = DWServicesAccess::GetAchievementEngine(pDVar7,controllerIndex);
   bVar9 = DWAchievementEngine::reportEvents(this_00,(bdReportEventsRequest *)&local_14a8);
   if (bVar9.m_ptr != (bdRemoteTask *)(local_14e8 + 0x20)) {
     if ((bdRemoteTask *)local_14e8._32_8_ != (bdRemoteTask *)0x0) {
@@ -739,13 +747,14 @@ void __thiscall OnlineBattlepass::SendEvent(OnlineBattlepass *this,int param_1,c
   if ((bdRemoteTask *)local_14e8._32_8_ == (bdRemoteTask *)0x0) {
     Com_PrintError(0x19,"reportEvents() failed for controllerIndex %d\n");
     s_instance.m_isTierSkipEvent = false;
-    bVar5 = CL_Mgr_IsControllerMappedToClient(param_1,(LocalClientNum_t *)&local_14a0);
+    bVar5 = CL_Mgr_IsControllerMappedToClient(controllerIndex,(LocalClientNum_t *)&local_14a0);
     if (bVar5) {
-      if (this->m_battlepassMode[param_1] == BATTLEPASS_MODE_NORMAL) {
+      if (this->m_battlepassMode[controllerIndex] == BATTLEPASS_MODE_NORMAL) {
         pcVar8 = "battlepass_send_event_failed";
       }
       else {
-        if (this->m_battlepassMode[param_1] != BATTLEPASS_MODE_FIXING_UP) goto LAB_140baca90;
+        if (this->m_battlepassMode[controllerIndex] != BATTLEPASS_MODE_FIXING_UP)
+        goto LAB_140baca90;
         pcVar8 = "battlepass_fixup_failed";
       }
       bVar5 = LUI_BeginEvent(LOCAL_CLIENT_0,pcVar8,LUI_luaVM);
@@ -756,7 +765,7 @@ void __thiscall OnlineBattlepass::SendEvent(OnlineBattlepass *this,int param_1,c
     }
   }
   else {
-    local_14e8._0_4_ = param_1;
+    local_14e8._0_4_ = controllerIndex;
     local_14c0 = OnSendEventComplete;
     this_01 = TaskManager::GetInstance();
     bVar5 = TaskManager::CreateTask(this_01,(TaskCreateRequest *)local_14e8,&local_1490);
@@ -766,7 +775,7 @@ void __thiscall OnlineBattlepass::SendEvent(OnlineBattlepass *this,int param_1,c
     }
     else {
       Com_PrintError(0x19,"reportEvents() - CreateTask failed for controllerIndex %d!\n");
-      SendEventFailed(this,param_1);
+      SendEventFailed(this,controllerIndex);
     }
   }
 LAB_140baca90:
@@ -852,26 +861,26 @@ LAB_140baca90:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall OnlineBattlepass::SendEventFailed(OnlineBattlepass *this,int param_1)
+void __thiscall OnlineBattlepass::SendEventFailed(OnlineBattlepass *this,int controllerIndex)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *eventName;
   LocalClientNum_t local_res18 [4];
   
   s_instance.m_isTierSkipEvent = false;
-  bVar1 = CL_Mgr_IsControllerMappedToClient(param_1,local_res18);
+  bVar1 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res18);
   if (bVar1) {
-    if (this->m_battlepassMode[param_1] == BATTLEPASS_MODE_NORMAL) {
-      pcVar2 = "battlepass_send_event_failed";
+    if (this->m_battlepassMode[controllerIndex] == BATTLEPASS_MODE_NORMAL) {
+      eventName = "battlepass_send_event_failed";
     }
     else {
-      if (this->m_battlepassMode[param_1] != BATTLEPASS_MODE_FIXING_UP) {
+      if (this->m_battlepassMode[controllerIndex] != BATTLEPASS_MODE_FIXING_UP) {
         return;
       }
-      pcVar2 = "battlepass_fixup_failed";
+      eventName = "battlepass_fixup_failed";
     }
-    bVar1 = LUI_BeginEvent(LOCAL_CLIENT_0,pcVar2,LUI_luaVM);
+    bVar1 = LUI_BeginEvent(LOCAL_CLIENT_0,eventName,LUI_luaVM);
     if (bVar1) {
       LUI_SetTableBool("immediate",true,LUI_luaVM);
       LUI_EndEvent(LUI_luaVM);
@@ -889,8 +898,8 @@ void __thiscall OnlineBattlepass::SendEventFailed(OnlineBattlepass *this,int par
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,char_const_*>
-          (ulong64 param_1,char *param_2,char *param_3,ulong64 param_4,char *param_5,ulong64 param_6
-          ,char *param_7,char *param_8)
+          (ulong64 userId,char *name,char *<args_0>,ulong64 <args_1>,char *<args_2>,ulong64 <args_3>
+          ,char *<args_4>,char *<args_5>)
 
 {
   bool bVar1;
@@ -903,13 +912,13 @@ DLog_RecordEvent<4096,char_const_*,unsigned___int64,char_const_*,unsigned___int6
   uStack_40 = 0x140baa325;
   local_48 = __security_cookie ^ (ulonglong)auStack_11c8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,param_1,local_1048,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11a8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11a8,name);
     local_11a8.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_UInt64(&local_11a8,param_3,param_4), bVar1)) &&
-       ((bVar1 = DLog_UInt64(&local_11a8,param_5,param_6), bVar1 &&
-        ((bVar1 = DLog_String(&local_11a8,param_7,param_8,false), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_UInt64(&local_11a8,<args_0>,<args_1>), bVar1)) &&
+       ((bVar1 = DLog_UInt64(&local_11a8,<args_2>,<args_3>), bVar1 &&
+        ((bVar1 = DLog_String(&local_11a8,<args_4>,<args_5>,false), bVar1 &&
          (bVar1 = DLog_RecordContext(&local_11a8), bVar1)))))) {
       return true;
     }
@@ -928,17 +937,17 @@ DLog_RecordEvent<4096,char_const_*,unsigned___int64,char_const_*,unsigned___int6
 
 void __thiscall
 OnlineBattlepass::HandleUpdate
-          (OnlineBattlepass *this,int param_1,bdJSONDeserializer *param_2,bool param_3)
+          (OnlineBattlepass *this,int controllerIndex,bdJSONDeserializer *json,bool complete)
 
 {
   ulong64 *puVar1;
-  ulong64 uVar2;
-  undefined1 auVar3 [16];
-  bool bVar4;
-  ulong64 uVar5;
-  longlong lVar6;
-  ulonglong uVar7;
-  longlong lVar8;
+  ulong64 value;
+  undefined1 auVar2 [16];
+  bool bVar3;
+  ulong64 userId;
+  longlong lVar4;
+  ulonglong uVar5;
+  longlong value_00;
   undefined1 auStack_1218 [32];
   ulong64 local_11f8;
   bdJSONDeserializer local_11f0;
@@ -952,49 +961,50 @@ OnlineBattlepass::HandleUpdate
   uStack_40 = 0x140babbf5;
   local_11b0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_1218;
-  lVar8 = (longlong)param_1;
+  value_00 = (longlong)controllerIndex;
   bdJSONDeserializer::bdJSONDeserializer(&local_11d0);
-  bVar4 = bdJSONDeserializer::getUInt64(param_2,"id_",&local_11f8);
-  if ((bVar4) &&
+  bVar3 = bdJSONDeserializer::getUInt64(json,"id_",&local_11f8);
+  if ((bVar3) &&
      ((((local_11f8 == 3000000 || (local_11f8 == 0x2dcaa8)) || (local_11f8 == 0x2dce90)) ||
       (((local_11f8 == 0x2dd278 || (local_11f8 == 0x2dd660)) || (local_11f8 == 0x2dda48)))))) {
-    auVar3._8_8_ = 0;
-    auVar3._0_8_ = local_11f8 - 3000000;
-    lVar6 = SUB168(ZEXT816(0x624dd2f1a9fbe77) * auVar3,8);
-    uVar7 = ((local_11f8 - 3000000) - lVar6 >> 1) + lVar6 >> 9;
-    bVar4 = bdJSONDeserializer::getObject(param_2,"multiProgress",&local_11d0);
-    if (bVar4) {
+    auVar2._8_8_ = 0;
+    auVar2._0_8_ = local_11f8 - 3000000;
+    lVar4 = SUB168(ZEXT816(0x624dd2f1a9fbe77) * auVar2,8);
+    uVar5 = ((local_11f8 - 3000000) - lVar4 >> 1) + lVar4 >> 9;
+    bVar3 = bdJSONDeserializer::getObject(json,"multiProgress",&local_11d0);
+    if (bVar3) {
       bdJSONDeserializer::bdJSONDeserializer(&local_11f0);
-      bVar4 = bdJSONDeserializer::getObject(&local_11d0,"xp",&local_11f0);
-      if (bVar4) {
-        bdJSONDeserializer::getUInt64(&local_11f0,"value",this->m_battlepassXP[lVar8] + uVar7 + 1);
+      bVar3 = bdJSONDeserializer::getObject(&local_11d0,"xp",&local_11f0);
+      if (bVar3) {
+        bdJSONDeserializer::getUInt64
+                  (&local_11f0,"value",this->m_battlepassXP[value_00] + uVar5 + 1);
       }
-      bVar4 = bdJSONDeserializer::getObject(&local_11d0,"rank",&local_11f0);
-      if (bVar4) {
-        bdJSONDeserializer::getUInt64(&local_11f0,"value",this->m_battlepassRank[lVar8] + uVar7 + 1)
-        ;
+      bVar3 = bdJSONDeserializer::getObject(&local_11d0,"rank",&local_11f0);
+      if (bVar3) {
+        bdJSONDeserializer::getUInt64
+                  (&local_11f0,"value",this->m_battlepassRank[value_00] + uVar5 + 1);
       }
-      if (param_3) {
-        puVar1 = this->m_battlepassRank[lVar8] + uVar7 + 1;
+      if (complete) {
+        puVar1 = this->m_battlepassRank[value_00] + uVar5 + 1;
         Com_Printf(0x19,"Ranked Up: Battlepass is now XP %lu, Rank %lu\n");
         if (this->m_isTierSkipEvent == false) {
-          uVar5 = DLog_GetUserId(param_1);
-          uVar2 = *puVar1;
-          bVar4 = DLog_IsActive();
-          if (bVar4) {
-            bVar4 = DLog_CreateContext(&local_11a8,uVar5,local_1048,0x1000);
-            if (bVar4) {
-              bVar4 = DLog_IsActive();
-              if (bVar4) {
-                bVar4 = DLog_BeginEvent(&local_11a8,"dlog_event_bp_tier_up");
+          userId = DLog_GetUserId(controllerIndex);
+          value = *puVar1;
+          bVar3 = DLog_IsActive();
+          if (bVar3) {
+            bVar3 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000);
+            if (bVar3) {
+              bVar3 = DLog_IsActive();
+              if (bVar3) {
+                bVar3 = DLog_BeginEvent(&local_11a8,"dlog_event_bp_tier_up");
                 local_11a8.autoEndEvent = true;
-                if (bVar4) {
-                  bVar4 = DLog_UInt64(&local_11a8,"previous_bp_tier",uVar2 - 1);
-                  if (bVar4) {
-                    bVar4 = DLog_UInt64(&local_11a8,"new_bp_tier",uVar2);
-                    if (bVar4) {
-                      bVar4 = DLog_String(&local_11a8,"reason","rank up",false);
-                      if (bVar4) {
+                if (bVar3) {
+                  bVar3 = DLog_UInt64(&local_11a8,"previous_bp_tier",value - 1);
+                  if (bVar3) {
+                    bVar3 = DLog_UInt64(&local_11a8,"new_bp_tier",value);
+                    if (bVar3) {
+                      bVar3 = DLog_String(&local_11a8,"reason","rank up",false);
+                      if (bVar3) {
                         DLog_RecordContext(&local_11a8);
                       }
                     }
@@ -1005,12 +1015,12 @@ OnlineBattlepass::HandleUpdate
           }
         }
         this->m_isTierSkipEvent = false;
-        bVar4 = LUI_BeginEvent(LOCAL_CLIENT_0,"battlepass_ranked_up",LUI_luaVM);
-        if (bVar4) {
+        bVar3 = LUI_BeginEvent(LOCAL_CLIENT_0,"battlepass_ranked_up",LUI_luaVM);
+        if (bVar3) {
           LUI_SetTableBool("immediate",true,LUI_luaVM);
-          LUI_SetTableInt("xp",this->m_battlepassXP[lVar8][uVar7 + 1],LUI_luaVM);
+          LUI_SetTableInt("xp",this->m_battlepassXP[value_00][uVar5 + 1],LUI_luaVM);
           LUI_SetTableInt("rank",*puVar1,LUI_luaVM);
-          LUI_SetTableInt("controller",lVar8,LUI_luaVM);
+          LUI_SetTableInt("controller",value_00,LUI_luaVM);
           LUI_EndEvent(LUI_luaVM);
         }
       }
@@ -1033,8 +1043,8 @@ OnlineBattlepass::HandleUpdate
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,char_const_*>
-          (ulong64 param_1,char *param_2,char *param_3,ulong64 param_4,char *param_5,ulong64 param_6
-          ,char *param_7,char *param_8)
+          (ulong64 userId,char *name,char *<args_0>,ulong64 <args_1>,char *<args_2>,ulong64 <args_3>
+          ,char *<args_4>,char *<args_5>)
 
 {
   bool bVar1;
@@ -1047,13 +1057,13 @@ DLog_RecordEvent<char_const_*,unsigned___int64,char_const_*,unsigned___int64,cha
   uStack_40 = 0x140baa485;
   local_48 = __security_cookie ^ (ulonglong)auStack_11c8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,param_1,local_1048,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11a8,userId,local_1048,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11a8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11a8,name);
     local_11a8.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_UInt64(&local_11a8,param_3,param_4), bVar1)) &&
-       ((bVar1 = DLog_UInt64(&local_11a8,param_5,param_6), bVar1 &&
-        ((bVar1 = DLog_String(&local_11a8,param_7,param_8,false), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_UInt64(&local_11a8,<args_0>,<args_1>), bVar1)) &&
+       ((bVar1 = DLog_UInt64(&local_11a8,<args_2>,<args_3>), bVar1 &&
+        ((bVar1 = DLog_String(&local_11a8,<args_4>,<args_5>,false), bVar1 &&
          (bVar1 = DLog_RecordContext(&local_11a8), bVar1)))))) {
       return true;
     }
@@ -1066,7 +1076,7 @@ DLog_RecordEvent<char_const_*,unsigned___int64,char_const_*,unsigned___int64,cha
 
 void __thiscall
 OnlineBattlepass::RemoveFromChallengeActivationCache
-          (OnlineBattlepass *this,int param_1,ulong64 param_2)
+          (OnlineBattlepass *this,int controllerIndex,ulong64 id)
 
 {
   BattlepassChallenge *pBVar1;
@@ -1074,9 +1084,9 @@ OnlineBattlepass::RemoveFromChallengeActivationCache
   ulonglong uVar3;
   
   uVar2 = 0;
-  pBVar1 = this->m_activatedChallenges[param_1];
+  pBVar1 = this->m_activatedChallenges[controllerIndex];
   uVar3 = uVar2;
-  while ((pBVar1->activated == false || (((BattlepassChallenge *)&pBVar1->id)->id != param_2))) {
+  while ((pBVar1->activated == false || (((BattlepassChallenge *)&pBVar1->id)->id != id))) {
     uVar3 = (ulonglong)((int)uVar3 + 1);
     uVar2 = uVar2 + 1;
     pBVar1 = pBVar1 + 1;
@@ -1088,7 +1098,7 @@ OnlineBattlepass::RemoveFromChallengeActivationCache
                         );
     }
   }
-  this->m_activatedChallenges[param_1][(int)uVar3].activated = false;
+  this->m_activatedChallenges[controllerIndex][(int)uVar3].activated = false;
   return;
 }
 
@@ -1096,7 +1106,8 @@ OnlineBattlepass::RemoveFromChallengeActivationCache
 // 140BAB760  AddtoChallengeActivationCache  (online/online_battlepass.cpp:435)
 
 void __thiscall
-OnlineBattlepass::AddtoChallengeActivationCache(OnlineBattlepass *this,int param_1,ulong64 param_2)
+OnlineBattlepass::AddtoChallengeActivationCache
+          (OnlineBattlepass *this,int controllerIndex,ulong64 id)
 
 {
   BattlepassChallenge *pBVar1;
@@ -1110,13 +1121,13 @@ OnlineBattlepass::AddtoChallengeActivationCache(OnlineBattlepass *this,int param
   ulonglong uVar9;
   
   uVar2 = 0;
-  lVar5 = (longlong)param_1;
+  lVar5 = (longlong)controllerIndex;
   pBVar3 = this->m_activatedChallenges[lVar5];
   pBVar1 = pBVar3;
   uVar6 = uVar2;
   uVar9 = uVar2;
   do {
-    if (((BattlepassChallenge *)&pBVar1->id)->id == param_2) {
+    if (((BattlepassChallenge *)&pBVar1->id)->id == id) {
       lVar4 = (longlong)(int)uVar9 + lVar5 * 0x14;
       goto LAB_140bab804;
     }
@@ -1134,7 +1145,7 @@ OnlineBattlepass::AddtoChallengeActivationCache(OnlineBattlepass *this,int param
     }
   }
   lVar4 = (longlong)iVar7 + lVar5 * 0x14;
-  this->m_activatedChallenges[lVar5][iVar7].id = param_2;
+  this->m_activatedChallenges[lVar5][iVar7].id = id;
 LAB_140bab804:
   this->m_activatedChallenges[0][lVar4].activated = true;
   return;
@@ -1147,7 +1158,8 @@ LAB_140bab804:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-OnlineBattlepass::AddProgression(OnlineBattlepass *this,int param_1,bdAchievementState *param_2)
+OnlineBattlepass::AddProgression
+          (OnlineBattlepass *this,int controllerIndex,bdAchievementState *state)
 
 {
   byte bVar1;
@@ -1155,15 +1167,15 @@ OnlineBattlepass::AddProgression(OnlineBattlepass *this,int param_1,bdAchievemen
   undefined1 auVar3 [16];
   uint uVar4;
   ulong64 uVar5;
-  bdAchievementProgress *pbVar6;
-  char *pcVar7;
-  void *pvVar8;
-  ulonglong uVar9;
-  uint uVar10;
-  longlong lVar11;
-  byte *pbVar12;
-  ulonglong uVar13;
-  uint uVar14;
+  bdAchievementProgress *__formal;
+  char *pcVar6;
+  void *pvVar7;
+  ulonglong uVar8;
+  uint uVar9;
+  longlong lVar10;
+  byte *pbVar11;
+  ulonglong uVar12;
+  uint index;
   undefined1 auStackY_e8 [32];
   undefined1 local_a8 [8];
   undefined1 *local_a0;
@@ -1175,116 +1187,116 @@ OnlineBattlepass::AddProgression(OnlineBattlepass *this,int param_1,bdAchievemen
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_e8;
-  uVar5 = bdAchievementState::getId(param_2);
-  bdAchievementState::getName(param_2);
+  uVar5 = bdAchievementState::getId(state);
+  bdAchievementState::getName(state);
   Com_Printf(0x19,"BATTLEPASS: %ld (%s) has been found and added.\n");
   if ((((uVar5 == 3000000) || (uVar5 == 0x2dcaa8)) || (uVar5 == 0x2dce90)) ||
      (((uVar5 == 0x2dd278 || (uVar5 == 0x2dd660)) || (uVar5 == 0x2dda48)))) {
     auVar3._8_8_ = 0;
     auVar3._0_8_ = uVar5 - 3000000;
-    lVar11 = SUB168(ZEXT816(0x624dd2f1a9fbe77) * auVar3,8);
-    uVar13 = ((uVar5 - 3000000) - lVar11 >> 1) + lVar11 >> 9;
-    uVar14 = 0;
-    uVar4 = bdAchievementState::getNumMultiProgresses(param_2);
+    lVar10 = SUB168(ZEXT816(0x624dd2f1a9fbe77) * auVar3,8);
+    uVar12 = ((uVar5 - 3000000) - lVar10 >> 1) + lVar10 >> 9;
+    index = 0;
+    uVar4 = bdAchievementState::getNumMultiProgresses(state);
     if (uVar4 != 0) {
 LAB_140bab346:
-      pbVar6 = bdAchievementState::getMultiProgress(param_2,uVar14);
+      __formal = bdAchievementState::getMultiProgress(state,index);
       local_a0 = &bdAchievementProgress::_vbtable_;
       bdReferencable::bdReferencable
                 (&local_60,
                  (bdReferencable *)
-                 ((pbVar6->m_targetName).m_buffer +
-                 (longlong)*(int *)(*(longlong *)&pbVar6->field_0x8 + 4) + -8));
+                 ((__formal->m_targetName).m_buffer +
+                 (longlong)*(int *)(*(longlong *)&__formal->field_0x8 + 4) + -8));
       bdStructBufferSerializable::bdStructBufferSerializable
-                ((bdStructBufferSerializable *)local_a8,(bdStructBufferSerializable *)pbVar6);
+                ((bdStructBufferSerializable *)local_a8,(bdStructBufferSerializable *)__formal);
       local_a8 = (undefined1  [8])
                  &bdAchievementProgress::_vftable__for__bdStructBufferSerializable__;
       *(undefined ***)((longlong)&local_a0 + (longlong)*(int *)(local_a0 + 4)) =
            &bdAchievementProgress::_vftable__for__bdReferencable__;
-      local_98._0_1_ = (pbVar6->m_targetName).m_buffer[0];
-      local_98._1_1_ = (pbVar6->m_targetName).m_buffer[1];
-      local_98._2_1_ = (pbVar6->m_targetName).m_buffer[2];
-      local_98._3_1_ = (pbVar6->m_targetName).m_buffer[3];
-      local_98._4_1_ = (pbVar6->m_targetName).m_buffer[4];
-      local_98._5_1_ = (pbVar6->m_targetName).m_buffer[5];
-      local_98._6_1_ = (pbVar6->m_targetName).m_buffer[6];
-      local_98._7_1_ = (pbVar6->m_targetName).m_buffer[7];
-      local_98._8_1_ = (pbVar6->m_targetName).m_buffer[8];
-      local_98._9_1_ = (pbVar6->m_targetName).m_buffer[9];
-      local_98._10_1_ = (pbVar6->m_targetName).m_buffer[10];
-      local_98._11_1_ = (pbVar6->m_targetName).m_buffer[0xb];
-      local_98._12_1_ = (pbVar6->m_targetName).m_buffer[0xc];
-      local_98._13_1_ = (pbVar6->m_targetName).m_buffer[0xd];
-      local_98._14_1_ = (pbVar6->m_targetName).m_buffer[0xe];
-      local_98._15_1_ = (pbVar6->m_targetName).m_buffer[0xf];
-      local_98._16_1_ = (pbVar6->m_targetName).m_buffer[0x10];
-      local_98._17_1_ = (pbVar6->m_targetName).m_buffer[0x11];
-      local_98._18_1_ = (pbVar6->m_targetName).m_buffer[0x12];
-      local_98._19_1_ = (pbVar6->m_targetName).m_buffer[0x13];
-      local_98._20_1_ = (pbVar6->m_targetName).m_buffer[0x14];
-      local_98._21_1_ = (pbVar6->m_targetName).m_buffer[0x15];
-      local_98._22_1_ = (pbVar6->m_targetName).m_buffer[0x16];
-      local_98._23_1_ = (pbVar6->m_targetName).m_buffer[0x17];
-      local_98._24_1_ = (pbVar6->m_targetName).m_buffer[0x18];
-      local_98._25_1_ = (pbVar6->m_targetName).m_buffer[0x19];
-      local_98._26_1_ = (pbVar6->m_targetName).m_buffer[0x1a];
-      local_98._27_1_ = (pbVar6->m_targetName).m_buffer[0x1b];
-      local_98._28_1_ = (pbVar6->m_targetName).m_buffer[0x1c];
-      local_98._29_1_ = (pbVar6->m_targetName).m_buffer[0x1d];
-      local_98._30_1_ = (pbVar6->m_targetName).m_buffer[0x1e];
-      local_98._31_1_ = (pbVar6->m_targetName).m_buffer[0x1f];
-      local_78 = (pbVar6->m_targetName).m_buffer[0x20];
-      local_70 = pbVar6->m_currentProgress;
-      local_68 = pbVar6->m_targetProgress;
+      local_98._0_1_ = (__formal->m_targetName).m_buffer[0];
+      local_98._1_1_ = (__formal->m_targetName).m_buffer[1];
+      local_98._2_1_ = (__formal->m_targetName).m_buffer[2];
+      local_98._3_1_ = (__formal->m_targetName).m_buffer[3];
+      local_98._4_1_ = (__formal->m_targetName).m_buffer[4];
+      local_98._5_1_ = (__formal->m_targetName).m_buffer[5];
+      local_98._6_1_ = (__formal->m_targetName).m_buffer[6];
+      local_98._7_1_ = (__formal->m_targetName).m_buffer[7];
+      local_98._8_1_ = (__formal->m_targetName).m_buffer[8];
+      local_98._9_1_ = (__formal->m_targetName).m_buffer[9];
+      local_98._10_1_ = (__formal->m_targetName).m_buffer[10];
+      local_98._11_1_ = (__formal->m_targetName).m_buffer[0xb];
+      local_98._12_1_ = (__formal->m_targetName).m_buffer[0xc];
+      local_98._13_1_ = (__formal->m_targetName).m_buffer[0xd];
+      local_98._14_1_ = (__formal->m_targetName).m_buffer[0xe];
+      local_98._15_1_ = (__formal->m_targetName).m_buffer[0xf];
+      local_98._16_1_ = (__formal->m_targetName).m_buffer[0x10];
+      local_98._17_1_ = (__formal->m_targetName).m_buffer[0x11];
+      local_98._18_1_ = (__formal->m_targetName).m_buffer[0x12];
+      local_98._19_1_ = (__formal->m_targetName).m_buffer[0x13];
+      local_98._20_1_ = (__formal->m_targetName).m_buffer[0x14];
+      local_98._21_1_ = (__formal->m_targetName).m_buffer[0x15];
+      local_98._22_1_ = (__formal->m_targetName).m_buffer[0x16];
+      local_98._23_1_ = (__formal->m_targetName).m_buffer[0x17];
+      local_98._24_1_ = (__formal->m_targetName).m_buffer[0x18];
+      local_98._25_1_ = (__formal->m_targetName).m_buffer[0x19];
+      local_98._26_1_ = (__formal->m_targetName).m_buffer[0x1a];
+      local_98._27_1_ = (__formal->m_targetName).m_buffer[0x1b];
+      local_98._28_1_ = (__formal->m_targetName).m_buffer[0x1c];
+      local_98._29_1_ = (__formal->m_targetName).m_buffer[0x1d];
+      local_98._30_1_ = (__formal->m_targetName).m_buffer[0x1e];
+      local_98._31_1_ = (__formal->m_targetName).m_buffer[0x1f];
+      local_78 = (__formal->m_targetName).m_buffer[0x20];
+      local_70 = __formal->m_currentProgress;
+      local_68 = __formal->m_targetProgress;
       bdAchievementProgress::getAchievementCurrentProgress((bdAchievementProgress *)local_a8);
       bdAchievementProgress::getTargetName((bdAchievementProgress *)local_a8);
-      bdAchievementState::getName(param_2);
+      bdAchievementState::getName(state);
       Com_Printf(0x19,"(%s) %s = %ld\n");
-      pcVar7 = bdAchievementProgress::getTargetName((bdAchievementProgress *)local_a8);
-      pbVar12 = &s_xp;
-      if (pcVar7 == (char *)0x0) {
+      pcVar6 = bdAchievementProgress::getTargetName((bdAchievementProgress *)local_a8);
+      pbVar11 = &s_xp;
+      if (pcVar6 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      lVar11 = 0x7fffffff;
+      lVar10 = 0x7fffffff;
       do {
-        bVar1 = (pcVar7 + -0x143dddd18)[(longlong)pbVar12];
+        bVar1 = (pcVar6 + -0x143dddd18)[(longlong)pbVar11];
         uVar4 = (uint)bVar1;
-        bVar2 = *pbVar12;
-        pbVar12 = pbVar12 + 1;
-        if (lVar11 == 0) break;
+        bVar2 = *pbVar11;
+        pbVar11 = pbVar11 + 1;
+        if (lVar10 == 0) break;
         if ((uint)bVar1 != (uint)bVar2) {
           uVar4 = bVar1 + 0x20;
           if (0x19 < bVar1 - 0x41) {
             uVar4 = (uint)bVar1;
           }
-          uVar10 = bVar2 + 0x20;
+          uVar9 = bVar2 + 0x20;
           if (0x19 < bVar2 - 0x41) {
-            uVar10 = (uint)bVar2;
+            uVar9 = (uint)bVar2;
           }
-          if (uVar4 != uVar10) {
-            pcVar7 = bdAchievementProgress::getTargetName((bdAchievementProgress *)local_a8);
-            pbVar12 = &s_rank;
-            if (pcVar7 == (char *)0x0) {
+          if (uVar4 != uVar9) {
+            pcVar6 = bdAchievementProgress::getTargetName((bdAchievementProgress *)local_a8);
+            pbVar11 = &s_rank;
+            if (pcVar6 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                                  ASSERT_TYPE_SANITY,"( s0 )","%s");
             }
-            lVar11 = 0x7fffffff;
+            lVar10 = 0x7fffffff;
             goto LAB_140bab551;
           }
         }
-        lVar11 = lVar11 + -1;
+        lVar10 = lVar10 + -1;
       } while (uVar4 != 0);
       uVar5 = bdAchievementProgress::getAchievementCurrentProgress
                         ((bdAchievementProgress *)local_a8);
-      this->m_battlepassXP[param_1][uVar13 + 1] = uVar5;
+      this->m_battlepassXP[controllerIndex][uVar12 + 1] = uVar5;
       goto LAB_140bab4ca;
     }
   }
   else {
-    AddtoChallengeActivationCache(this,param_1,uVar5);
+    AddtoChallengeActivationCache(this,controllerIndex,uVar5);
   }
   return;
   while( true ) {
@@ -1293,40 +1305,40 @@ LAB_140bab346:
       if (0x19 < bVar1 - 0x41) {
         uVar4 = (uint)bVar1;
       }
-      uVar10 = bVar2 + 0x20;
+      uVar9 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar10 = (uint)bVar2;
+        uVar9 = (uint)bVar2;
       }
-      if (uVar4 != uVar10) goto LAB_140bab4ca;
+      if (uVar4 != uVar9) goto LAB_140bab4ca;
     }
-    lVar11 = lVar11 + -1;
+    lVar10 = lVar10 + -1;
     if (uVar4 == 0) break;
 LAB_140bab551:
-    bVar1 = (pcVar7 + -0x143de2b00)[(longlong)pbVar12];
+    bVar1 = (pcVar6 + -0x143de2b00)[(longlong)pbVar11];
     uVar4 = (uint)bVar1;
-    bVar2 = *pbVar12;
-    pbVar12 = pbVar12 + 1;
-    if (lVar11 == 0) break;
+    bVar2 = *pbVar11;
+    pbVar11 = pbVar11 + 1;
+    if (lVar10 == 0) break;
   }
   uVar5 = bdAchievementProgress::getAchievementCurrentProgress((bdAchievementProgress *)local_a8);
-  this->m_battlepassRank[param_1][uVar13 + 1] = uVar5;
+  this->m_battlepassRank[controllerIndex][uVar12 + 1] = uVar5;
 LAB_140bab4ca:
-  pvVar8 = memchr(&local_98,0,0x21);
-  if (pvVar8 == (void *)0x0) {
-    uVar9 = 0x21;
+  pvVar7 = memchr(&local_98,0,0x21);
+  if (pvVar7 == (void *)0x0) {
+    uVar8 = 0x21;
   }
   else {
-    uVar9 = (longlong)pvVar8 - (longlong)&local_98;
+    uVar8 = (longlong)pvVar7 - (longlong)&local_98;
   }
-  bdHandleAssert(uVar9 < 0x21,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
+  bdHandleAssert(uVar8 < 0x21,"bdStrnlen(m_buffer, BufferSize) < BufferSize",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizestring.inl"
                  ,"bdStructFixedSizeString<32>::~bdStructFixedSizeString",0x1f,
                  "Buffer overrun detected");
   bdStructBufferSerializable::~bdStructBufferSerializable(&local_98);
   bdReferencable::~bdReferencable(&local_60);
-  uVar14 = uVar14 + 1;
-  uVar4 = bdAchievementState::getNumMultiProgresses(param_2);
-  if (uVar4 <= uVar14) {
+  index = index + 1;
+  uVar4 = bdAchievementState::getNumMultiProgresses(state);
+  if (uVar4 <= index) {
     return;
   }
   goto LAB_140bab346;
@@ -1335,39 +1347,41 @@ LAB_140bab4ca:
 
 // 140BABBC0  GetXP  (online/online_battlepass.cpp:491)
 
-ulong64 __thiscall OnlineBattlepass::GetXP(OnlineBattlepass *this,int param_1,int param_2)
+ulong64 __thiscall OnlineBattlepass::GetXP(OnlineBattlepass *this,int controllerIndex,int season)
 
 {
-  return this->m_battlepassXP[param_1][param_2];
+  return this->m_battlepassXP[controllerIndex][season];
 }
 
 
 // 140BABBA0  GetRank  (online/online_battlepass.cpp:497)
 
-ulong64 __thiscall OnlineBattlepass::GetRank(OnlineBattlepass *this,int param_1,int param_2)
+ulong64 __thiscall OnlineBattlepass::GetRank(OnlineBattlepass *this,int controllerIndex,int season)
 
 {
-  return this->m_battlepassRank[param_1][param_2];
+  return this->m_battlepassRank[controllerIndex][season];
 }
 
 
 // 140BACEC0  SetOwnsBattlepass  (online/online_battlepass.cpp:503)
 
 void __thiscall
-OnlineBattlepass::SetOwnsBattlepass(OnlineBattlepass *this,int param_1,int param_2,bool param_3)
+OnlineBattlepass::SetOwnsBattlepass
+          (OnlineBattlepass *this,int controllerIndex,int season,bool does_own)
 
 {
-  this->m_ownsBattlepass[param_1][param_2] = param_3;
+  this->m_ownsBattlepass[controllerIndex][season] = does_own;
   return;
 }
 
 
 // 140BAB850  DoesOwnBattlepass  (online/online_battlepass.cpp:509)
 
-bool __thiscall OnlineBattlepass::DoesOwnBattlepass(OnlineBattlepass *this,int param_1,int param_2)
+bool __thiscall
+OnlineBattlepass::DoesOwnBattlepass(OnlineBattlepass *this,int controllerIndex,int season)
 
 {
-  return this->m_ownsBattlepass[param_1][param_2];
+  return this->m_ownsBattlepass[controllerIndex][season];
 }
 
 
@@ -1375,7 +1389,7 @@ bool __thiscall OnlineBattlepass::DoesOwnBattlepass(OnlineBattlepass *this,int p
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __thiscall OnlineBattlepass::NeedFixUp(OnlineBattlepass *this,int param_1)
+bool __thiscall OnlineBattlepass::NeedFixUp(OnlineBattlepass *this,int controllerIndex)
 
 {
   int iVar1;
@@ -1383,9 +1397,9 @@ bool __thiscall OnlineBattlepass::NeedFixUp(OnlineBattlepass *this,int param_1)
   char *pcVar3;
   Online_Loot *this_00;
   bool *pbVar4;
-  int iVar5;
+  int row;
+  ulonglong uVar5;
   ulonglong uVar6;
-  ulonglong uVar7;
   StringTable *local_res18;
   
   StringTable_GetAsset("loot/battlepass_ids.csv",&local_res18);
@@ -1395,33 +1409,33 @@ bool __thiscall OnlineBattlepass::NeedFixUp(OnlineBattlepass *this,int param_1)
                        ASSERT_TYPE_ASSERT,"(bpTable)","%s");
   }
   iVar1 = StringTable_GetRowCount(local_res18);
-  uVar7 = 0;
-  uVar6 = uVar7;
+  uVar6 = 0;
+  uVar5 = uVar6;
   if (0 < iVar1) {
     do {
-      iVar5 = (int)uVar6;
-      pcVar3 = StringTable_GetColumnValueForRow(local_res18,iVar5,2);
+      row = (int)uVar5;
+      pcVar3 = StringTable_GetColumnValueForRow(local_res18,row,2);
       uVar2 = atoi(pcVar3);
       if (uVar2 < 2) {
-        pcVar3 = StringTable_GetColumnValueForRow(local_res18,iVar5,0);
+        pcVar3 = StringTable_GetColumnValueForRow(local_res18,row,0);
         uVar2 = atoi(pcVar3);
         this_00 = Online_Loot::GetInstance();
-        uVar2 = Online_Loot::GetItemQuantity(this_00,param_1,uVar2);
+        uVar2 = Online_Loot::GetItemQuantity(this_00,controllerIndex,uVar2);
         if (uVar2 != 0) {
           return true;
         }
       }
-      uVar6 = (ulonglong)(iVar5 + 1U);
-    } while ((int)(iVar5 + 1U) < iVar1);
+      uVar5 = (ulonglong)(row + 1U);
+    } while ((int)(row + 1U) < iVar1);
   }
-  pbVar4 = &this->m_activatedChallenges[param_1][0].activated;
+  pbVar4 = &this->m_activatedChallenges[controllerIndex][0].activated;
   do {
     if (*pbVar4 != false) {
       return true;
     }
-    uVar7 = uVar7 + 1;
+    uVar6 = uVar6 + 1;
     pbVar4 = pbVar4 + 0x10;
-  } while ((longlong)uVar7 < 0x14);
+  } while ((longlong)uVar6 < 0x14);
   return false;
 }
 
@@ -1431,7 +1445,7 @@ bool __thiscall OnlineBattlepass::NeedFixUp(OnlineBattlepass *this,int param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall OnlineBattlepass::FixUp(OnlineBattlepass *this,int param_1,bool param_2)
+void __thiscall OnlineBattlepass::FixUp(OnlineBattlepass *this,int controllerIndex,bool send_event)
 
 {
   ulong64 uVar1;
@@ -1444,8 +1458,8 @@ void __thiscall OnlineBattlepass::FixUp(OnlineBattlepass *this,int param_1,bool 
   char *pcVar7;
   bool *pbVar8;
   ulonglong uVar9;
-  int iVar10;
-  ulonglong uVar11;
+  int row;
+  ulonglong uVar10;
   LocalClientNum_t local_res18 [2];
   StringTable *local_res20;
   
@@ -1457,48 +1471,48 @@ void __thiscall OnlineBattlepass::FixUp(OnlineBattlepass *this,int param_1,bool 
   }
   iVar3 = StringTable_GetRowCount(local_res20);
   uVar9 = 0;
-  if ((!param_2) && (uVar11 = uVar9, 0 < iVar3)) {
+  if ((!send_event) && (uVar10 = uVar9, 0 < iVar3)) {
     do {
-      iVar10 = (int)uVar11;
-      pcVar6 = StringTable_GetColumnValueForRow(local_res20,iVar10,2);
+      row = (int)uVar10;
+      pcVar6 = StringTable_GetColumnValueForRow(local_res20,row,2);
       uVar4 = atoi(pcVar6);
       if (uVar4 < 2) {
-        pcVar6 = StringTable_GetColumnValueForRow(local_res20,iVar10,0);
+        pcVar6 = StringTable_GetColumnValueForRow(local_res20,row,0);
         uVar4 = atoi(pcVar6);
         this_00 = Online_Loot::GetInstance();
-        uVar5 = Online_Loot::GetItemQuantity(this_00,param_1,uVar4);
+        uVar5 = Online_Loot::GetItemQuantity(this_00,controllerIndex,uVar4);
         if (uVar5 != 0) {
-          pcVar6 = StringTable_GetColumnValueForRow(local_res20,iVar10,6);
+          pcVar6 = StringTable_GetColumnValueForRow(local_res20,row,6);
           iVar3 = atoi(pcVar6);
-          this->m_battlepassMode[param_1] = BATTLEPASS_MODE_FIXING_UP;
-          ActivateItem(this,param_1,iVar3,uVar4);
+          this->m_battlepassMode[controllerIndex] = BATTLEPASS_MODE_FIXING_UP;
+          ActivateItem(this,controllerIndex,iVar3,uVar4);
           return;
         }
       }
-      uVar11 = (ulonglong)(iVar10 + 1U);
-    } while ((int)(iVar10 + 1U) < iVar3);
+      uVar10 = (ulonglong)(row + 1U);
+    } while ((int)(row + 1U) < iVar3);
   }
-  pbVar8 = &this->m_activatedChallenges[param_1][0].activated;
-  uVar11 = uVar9;
+  pbVar8 = &this->m_activatedChallenges[controllerIndex][0].activated;
+  uVar10 = uVar9;
   do {
     if (*pbVar8 != false) {
-      uVar1 = this->m_activatedChallenges[param_1][(int)uVar11].id;
-      pcVar6 = va("%lu");
+      uVar1 = this->m_activatedChallenges[controllerIndex][(int)uVar10].id;
+      pcVar6 = ::va("%lu");
       pcVar6 = StringTable_Lookup(local_res20,6,pcVar6,5);
-      pcVar7 = va("%lu");
+      pcVar7 = ::va("%lu");
       pcVar7 = StringTable_Lookup(local_res20,6,pcVar7,0);
       iVar3 = atoi(pcVar7);
-      this->m_currentChallenge[param_1] = uVar1;
-      this->m_currentItem[param_1] = iVar3;
-      this->m_battlepassMode[param_1] = BATTLEPASS_MODE_FIXING_UP;
-      SendEvent(this,param_1,pcVar6);
+      this->m_currentChallenge[controllerIndex] = uVar1;
+      this->m_currentItem[controllerIndex] = iVar3;
+      this->m_battlepassMode[controllerIndex] = BATTLEPASS_MODE_FIXING_UP;
+      SendEvent(this,controllerIndex,pcVar6);
       return;
     }
-    uVar11 = (ulonglong)((int)uVar11 + 1);
+    uVar10 = (ulonglong)((int)uVar10 + 1);
     uVar9 = uVar9 + 1;
     pbVar8 = pbVar8 + 0x10;
   } while ((longlong)uVar9 < 0x14);
-  bVar2 = CL_Mgr_IsControllerMappedToClient(param_1,local_res18);
+  bVar2 = CL_Mgr_IsControllerMappedToClient(controllerIndex,local_res18);
   if ((bVar2) &&
      (bVar2 = LUI_BeginEvent(LOCAL_CLIENT_0,"battlepass_fixup_complete",LUI_luaVM), bVar2)) {
     LUI_SetTableBool("immediate",true,LUI_luaVM);
@@ -1513,24 +1527,24 @@ void __thiscall OnlineBattlepass::FixUp(OnlineBattlepass *this,int param_1,bool 
 
 bool __cdecl
 DLog_Event<char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,char *param_3,ulong64 param_4,char *param_5,
-          ulong64 param_6,char *param_7,char *param_8)
+          (DLogContext *context,char *name,char *<args_0>,ulong64 <args_1>,char *<args_2>,
+          ulong64 <args_3>,char *<args_4>,char *<args_5>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_UInt64(param_1,param_3,param_4), bVar1)) &&
-        (bVar1 = DLog_UInt64(param_1,param_5,param_6), bVar1)) &&
-       (bVar1 = DLog_String(param_1,param_7,param_8,false), bVar1)) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_UInt64(context,<args_0>,<args_1>), bVar1)) &&
+        (bVar1 = DLog_UInt64(context,<args_2>,<args_3>), bVar1)) &&
+       (bVar1 = DLog_String(context,<args_4>,<args_5>,false), bVar1)) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -1538,25 +1552,25 @@ DLog_Event<char_const_*,unsigned___int64,char_const_*,unsigned___int64,char_cons
 
 // 140BA9910  LUI_COD_LuaCall_GetXP  (online/online_battlepass.cpp:616)
 
-int __cdecl LUI_COD_LuaCall_GetXP(lua_State *param_1)
+int __cdecl LUI_COD_LuaCall_GetXP(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Battlepass.GetXP( <controllerIndex><season> )");
+    luaL_error(luaVM,"USAGE: Battlepass.GetXP( <controllerIndex><season> )");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  iVar2 = lui_tointeger32(param_1,2);
-  lua_pushinteger(param_1,OnlineBattlepass::s_instance.m_battlepassXP[iVar1][iVar2]);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lui_tointeger32(luaVM,1);
+  iVar2 = lui_tointeger32(luaVM,2);
+  lua_pushinteger(luaVM,OnlineBattlepass::s_instance.m_battlepassXP[iVar1][iVar2]);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1568,56 +1582,56 @@ int __cdecl LUI_COD_LuaCall_GetXP(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_COD_LuaCall_Purchase(lua_State *param_1)
+int __cdecl LUI_COD_LuaCall_Purchase(lua_State *luaVM)
 
 {
   int iVar1;
+  uint item_id;
   uint uVar2;
-  uint uVar3;
-  char *pcVar4;
-  Online_Loot *pOVar5;
-  longlong lVar6;
+  char *pcVar3;
+  Online_Loot *pOVar4;
+  longlong lVar5;
   StringTable *local_res10;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Battlepass.Purchase( <controllerIndex>, <itemID> )");
+    luaL_error(luaVM,"USAGE: Battlepass.Purchase( <controllerIndex>, <itemID> )");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  uVar2 = lui_tointeger32(param_1,2);
+  iVar1 = lui_tointeger32(luaVM,1);
+  item_id = lui_tointeger32(luaVM,2);
   StringTable_GetAsset("loot/battlepass_ids.csv",&local_res10);
   if (local_res10 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_battlepass.cpp",0x280,
                        ASSERT_TYPE_ASSERT,"(bpTable)","%s");
   }
-  pcVar4 = va("%d");
-  pcVar4 = StringTable_Lookup(local_res10,0,pcVar4,0x15);
-  lVar6 = -1;
+  pcVar3 = va("%d");
+  pcVar3 = StringTable_Lookup(local_res10,0,pcVar3,0x15);
+  lVar5 = -1;
   do {
-    lVar6 = lVar6 + 1;
-  } while (pcVar4[lVar6] != '\0');
-  if ((int)lVar6 != 0) {
-    pOVar5 = Online_Loot::GetInstance();
-    uVar3 = atoi(pcVar4);
-    uVar3 = Online_Loot::GetItemUnlockQuantity(pOVar5,iVar1,uVar3);
-    if (uVar3 != 0) {
+    lVar5 = lVar5 + 1;
+  } while (pcVar3[lVar5] != '\0');
+  if ((int)lVar5 != 0) {
+    pOVar4 = Online_Loot::GetInstance();
+    uVar2 = atoi(pcVar3);
+    uVar2 = Online_Loot::GetItemUnlockQuantity(pOVar4,iVar1,uVar2);
+    if (uVar2 != 0) {
       Com_Printf(0x19,"Unable to buy Battlepass (ID %d Tracker %s). We already own it.\n");
       iVar1 = 0;
       goto LAB_140ba9b1e;
     }
   }
-  pOVar5 = Online_Loot::GetInstance();
-  Online_Loot::PurchaseItem(pOVar5,iVar1,uVar2,false);
+  pOVar4 = Online_Loot::GetInstance();
+  Online_Loot::PurchaseItem(pOVar4,iVar1,item_id,false);
   iVar1 = 1;
 LAB_140ba9b1e:
-  lua_pushboolean(param_1,iVar1);
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,iVar1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1627,28 +1641,28 @@ LAB_140ba9b1e:
 
 // 140BA9BD0  LUI_COD_LuaCall_Activate  (online/online_battlepass.cpp:659)
 
-int __cdecl LUI_COD_LuaCall_Activate(lua_State *param_1)
+int __cdecl LUI_COD_LuaCall_Activate(lua_State *luaVM)
 
 {
   int iVar1;
-  int iVar2;
-  int iVar3;
+  int ID;
+  int itemID;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 3) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Battlepass.Activate( <controllerIndex>, <challengeID>, <itemID> )");
+    luaL_error(luaVM,"USAGE: Battlepass.Activate( <controllerIndex>, <challengeID>, <itemID> )");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  iVar2 = lui_tointeger32(param_1,2);
-  iVar3 = lui_tointeger32(param_1,3);
+  iVar1 = lui_tointeger32(luaVM,1);
+  ID = lui_tointeger32(luaVM,2);
+  itemID = lui_tointeger32(luaVM,3);
   OnlineBattlepass::s_instance.m_battlepassMode[iVar1] = BATTLEPASS_MODE_NORMAL;
-  OnlineBattlepass::ActivateItem(&OnlineBattlepass::s_instance,iVar1,iVar2,iVar3);
-  iVar1 = lua_gettop(param_1);
+  OnlineBattlepass::ActivateItem(&OnlineBattlepass::s_instance,iVar1,ID,itemID);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1658,26 +1672,26 @@ int __cdecl LUI_COD_LuaCall_Activate(lua_State *param_1)
 
 // 140BA9CB0  LUI_COD_LuaCall_SendEvent  (online/online_battlepass.cpp:674)
 
-int __cdecl LUI_COD_LuaCall_SendEvent(lua_State *param_1)
+int __cdecl LUI_COD_LuaCall_SendEvent(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *ae_event;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Battlepass.SendEvent( <controllerIndex>, <event> )");
+    luaL_error(luaVM,"USAGE: Battlepass.SendEvent( <controllerIndex>, <event> )");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  pcVar2 = lua_tolstring(param_1,2,(ulong64 *)0x0);
+  iVar1 = lui_tointeger32(luaVM,1);
+  ae_event = lua_tolstring(luaVM,2,(ulong64 *)0x0);
   OnlineBattlepass::s_instance.m_battlepassMode[iVar1] = BATTLEPASS_MODE_NORMAL;
-  OnlineBattlepass::SendEvent(&OnlineBattlepass::s_instance,iVar1,pcVar2);
-  iVar1 = lua_gettop(param_1);
+  OnlineBattlepass::SendEvent(&OnlineBattlepass::s_instance,iVar1,ae_event);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1687,25 +1701,25 @@ int __cdecl LUI_COD_LuaCall_SendEvent(lua_State *param_1)
 
 // 140BA9D70  LUI_COD_LuaCall_IsOwned  (online/online_battlepass.cpp:688)
 
-int __cdecl LUI_COD_LuaCall_IsOwned(lua_State *param_1)
+int __cdecl LUI_COD_LuaCall_IsOwned(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Battlepass.IsOwned( <controllerIndex><season> )");
+    luaL_error(luaVM,"USAGE: Battlepass.IsOwned( <controllerIndex><season> )");
   }
-  iVar1 = lui_tointeger32(param_1,1);
-  iVar2 = lui_tointeger32(param_1,2);
-  lua_pushboolean(param_1,(uint)OnlineBattlepass::s_instance.m_ownsBattlepass[iVar1][iVar2]);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lui_tointeger32(luaVM,1);
+  iVar2 = lui_tointeger32(luaVM,2);
+  lua_pushboolean(luaVM,(uint)OnlineBattlepass::s_instance.m_ownsBattlepass[iVar1][iVar2]);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1717,7 +1731,7 @@ int __cdecl LUI_COD_LuaCall_IsOwned(lua_State *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-int __cdecl LUI_COD_LuaCall_NeedFixUp(lua_State *param_1)
+int __cdecl LUI_COD_LuaCall_NeedFixUp(lua_State *luaVM)
 
 {
   int iVar1;
@@ -1727,17 +1741,17 @@ int __cdecl LUI_COD_LuaCall_NeedFixUp(lua_State *param_1)
   Online_Loot *this;
   bool *pbVar5;
   ulonglong uVar6;
-  int iVar7;
-  ulonglong uVar8;
-  int iVar9;
+  int row;
+  ulonglong uVar7;
+  int b;
   StringTable *local_res10;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Battlepass.NeedFixUp( <controllerIndex> )");
+    luaL_error(luaVM,"USAGE: Battlepass.NeedFixUp( <controllerIndex> )");
   }
-  iVar1 = lui_tointeger32(param_1,1);
+  iVar1 = lui_tointeger32(luaVM,1);
   StringTable_GetAsset("loot/battlepass_ids.csv",&local_res10);
   if (local_res10 == (StringTable *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1746,22 +1760,22 @@ int __cdecl LUI_COD_LuaCall_NeedFixUp(lua_State *param_1)
   }
   iVar2 = StringTable_GetRowCount(local_res10);
   uVar6 = 0;
-  iVar9 = 0;
-  uVar8 = uVar6;
+  b = 0;
+  uVar7 = uVar6;
   if (0 < iVar2) {
     do {
-      iVar7 = (int)uVar8;
-      pcVar4 = StringTable_GetColumnValueForRow(local_res10,iVar7,2);
+      row = (int)uVar7;
+      pcVar4 = StringTable_GetColumnValueForRow(local_res10,row,2);
       uVar3 = atoi(pcVar4);
       if (uVar3 < 2) {
-        pcVar4 = StringTable_GetColumnValueForRow(local_res10,iVar7,0);
+        pcVar4 = StringTable_GetColumnValueForRow(local_res10,row,0);
         uVar3 = atoi(pcVar4);
         this = Online_Loot::GetInstance();
         uVar3 = Online_Loot::GetItemQuantity(this,iVar1,uVar3);
         if (uVar3 != 0) goto LAB_140ba9f74;
       }
-      uVar8 = (ulonglong)(iVar7 + 1U);
-    } while ((int)(iVar7 + 1U) < iVar2);
+      uVar7 = (ulonglong)(row + 1U);
+    } while ((int)(row + 1U) < iVar2);
   }
   pbVar5 = &OnlineBattlepass::s_instance.m_activatedChallenges[iVar1][0].activated;
   do {
@@ -1770,41 +1784,41 @@ int __cdecl LUI_COD_LuaCall_NeedFixUp(lua_State *param_1)
     pbVar5 = pbVar5 + 0x10;
   } while ((longlong)uVar6 < 0x14);
 LAB_140ba9f7a:
-  lua_pushboolean(param_1,iVar9);
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,b);
+  iVar1 = lua_gettop(luaVM);
   if (0 < iVar1) {
     return 1;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 LAB_140ba9f74:
-  iVar9 = 1;
+  b = 1;
   goto LAB_140ba9f7a;
 }
 
 
 // 140BAA040  LUI_COD_LuaCall_FixUp  (online/online_battlepass.cpp:713)
 
-int __cdecl LUI_COD_LuaCall_FixUp(lua_State *param_1)
+int __cdecl LUI_COD_LuaCall_FixUp(lua_State *luaVM)
 
 {
   int iVar1;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Battlepass.FixUp( <controllerIndex> )");
+    luaL_error(luaVM,"USAGE: Battlepass.FixUp( <controllerIndex> )");
   }
-  iVar1 = lui_tointeger32(param_1,1);
+  iVar1 = lui_tointeger32(luaVM,1);
   OnlineBattlepass::FixUp(&OnlineBattlepass::s_instance,iVar1,false);
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1814,11 +1828,11 @@ int __cdecl LUI_COD_LuaCall_FixUp(lua_State *param_1)
 
 // 140BAA180  RegisterLuaFunctions  (online/online_battlepass.cpp:743)
 
-void __thiscall OnlineBattlepass::RegisterLuaFunctions(OnlineBattlepass *this,lua_State *param_1)
+void __thiscall OnlineBattlepass::RegisterLuaFunctions(OnlineBattlepass *this,lua_State *luaVM)
 
 {
-  luaL_register(param_1,"Battlepass",battlepass_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"Battlepass",battlepass_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 

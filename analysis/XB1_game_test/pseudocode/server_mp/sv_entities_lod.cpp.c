@@ -120,7 +120,7 @@ bool __cdecl SV_EntitiesLoD_UseLowLodClientEntityEvents(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-ScriptableDef * __cdecl ScriptableSv_GetDef(uint param_1)
+ScriptableDef * __cdecl ScriptableSv_GetDef(uint scriptableIndex)
 
 {
   if (g_scriptableSv_instanceContexts == (ScriptableInstanceServerContext *)0x0) {
@@ -129,7 +129,7 @@ ScriptableDef * __cdecl ScriptableSv_GetDef(uint param_1)
                        ,0x51,ASSERT_TYPE_ASSERT,"( g_scriptableSv_instanceContexts )","%s");
   }
   ScriptableCommon_AssertCountsInitialized();
-  if (g_scriptableWorldCounts.serverInstanceCount <= param_1) {
+  if (g_scriptableWorldCounts.serverInstanceCount <= scriptableIndex) {
     ScriptableCommon_AssertCountsInitialized();
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_server_utility.h"
@@ -139,7 +139,7 @@ ScriptableDef * __cdecl ScriptableSv_GetDef(uint param_1)
                        "scriptableIndex doesn\'t index ScriptableCommon_GetServerInstanceCount()\n\t%i not in [0, %i)"
                       );
   }
-  return *(ScriptableDef **)&g_scriptableSv_instanceContexts[param_1].commonContext;
+  return *(ScriptableDef **)&g_scriptableSv_instanceContexts[scriptableIndex].commonContext;
 }
 
 
@@ -188,8 +188,8 @@ void __cdecl SV_EntitiesLoD_UpdateForcedHighLoDEntitiesList(void)
   ulonglong uVar7;
   int iVar8;
   ulonglong uVar9;
-  gentity_s *pgVar10;
-  ulonglong uVar11;
+  gentity_s *ent;
+  ulonglong uVar10;
   
   bVar2 = Com_GameMode_SupportsFeature(DYNAMIC_NETFIELD_LOD);
   if (((!bVar2) || (g_svSnapshotData.forceNetfieldLoD == 1)) ||
@@ -208,17 +208,17 @@ void __cdecl SV_EntitiesLoD_UpdateForcedHighLoDEntitiesList(void)
                       );
   }
   pSVar4 = SvGameGlobals::GetSvGameGlobalsCommon();
-  uVar11 = uVar9;
+  uVar10 = uVar9;
   if (0 < pSVar4->num_entities) {
     do {
       pSVar5 = SvGameGlobals::GetSvGameGlobalsCommon();
-      pgVar10 = (gentity_s *)((longlong)(&(pSVar5->gentities->s).lerp.eFlags + -3) + uVar11);
-      if (pgVar10 == (gentity_s *)0x0) {
+      ent = (gentity_s *)((longlong)(&(pSVar5->gentities->s).lerp.eFlags + -3) + uVar10);
+      if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entities_lod.cpp",
                            0x65,ASSERT_TYPE_ASSERT,"( ent )","%s");
       }
-      bVar2 = SV_SnapshotMP_CanClientsSeeEntity(pgVar10);
+      bVar2 = SV_SnapshotMP_CanClientsSeeEntity(ent);
       if (!bVar2) goto LAB_141473c0c;
       if (GameModeFlagValues::ms_mpValue != ACTIVE) {
                     /* WARNING: Subroutine does not return */
@@ -227,10 +227,10 @@ void __cdecl SV_EntitiesLoD_UpdateForcedHighLoDEntitiesList(void)
                            "%s\n\tThis function must be used in a MP-only context");
       }
       bVar2 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-              ::TestFlagInternal(&(pgVar10->s).lerp,ACTIVE,0x1e);
+              ::TestFlagInternal(&(ent->s).lerp,ACTIVE,0x1e);
       if (bVar2) {
 LAB_141473b6f:
-        if ((int)uVar9 != (int)(pgVar10->s).number) {
+        if ((int)uVar9 != (int)(ent->s).number) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entities_lod.cpp",
                              0xaf,ASSERT_TYPE_ASSERT,"( i == ent->s.number )","%s");
@@ -244,7 +244,7 @@ LAB_141473b6f:
         }
         uVar7 = (ulonglong)s_numForcedHighLoDEntities;
         s_numForcedHighLoDEntities = s_numForcedHighLoDEntities + 1;
-        s_forcedHighLoDEntities[uVar7] = (pgVar10->s).number;
+        s_forcedHighLoDEntities[uVar7] = (ent->s).number;
       }
       else {
         if (GameModeFlagValues::ms_mpValue != ACTIVE) {
@@ -253,11 +253,11 @@ LAB_141473b6f:
                              0xbe,ASSERT_TYPE_ASSERT,"(IsFlagActive( index ))",
                              "%s\n\tThis function must be used in a MP-only context");
         }
-        if (((pgVar10->flags).m_flags[1] >> 5 & 1) != 0) goto LAB_141473b6f;
-        eVar1 = (pgVar10->s).eType;
+        if (((ent->flags).m_flags[1] >> 5 & 1) != 0) goto LAB_141473b6f;
+        eVar1 = (ent->s).eType;
         if (eVar1 == ET_SCRIPTMOVER) {
-          if (((ushort)((pgVar10->s).un.scriptMoverType - 9U) < 2) ||
-             (((uVar3 = ScriptableSv_GetScriptableIndexForEntity(pgVar10), uVar3 != 0xffffffff &&
+          if (((ushort)((ent->s).un.scriptMoverType - 9U) < 2) ||
+             (((uVar3 = ScriptableSv_GetScriptableIndexForEntity(ent), uVar3 != 0xffffffff &&
                (pSVar6 = ScriptableSv_GetDef(uVar3), pSVar6 != (ScriptableDef *)0x0)) &&
               (((uint)pSVar6->flags >> 0x15 & 1) != 0)))) goto LAB_141473b6f;
         }
@@ -278,7 +278,7 @@ LAB_141473b6f:
 LAB_141473c0c:
       uVar3 = (int)uVar9 + 1;
       uVar9 = (ulonglong)uVar3;
-      uVar11 = uVar11 + 0x5b0;
+      uVar10 = uVar10 + 0x5b0;
     } while ((int)uVar3 < pSVar4->num_entities);
   }
   return;
@@ -291,8 +291,7 @@ LAB_141473c0c:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-SV_EntitiesLOD_SetupImportantDistanceEntityForAllClients
-          (short param_1,float param_2,vec3_t *param_3)
+SV_EntitiesLOD_SetupImportantDistanceEntityForAllClients(short entNum,float radius,vec3_t *position)
 
 {
   float4 fVar1;
@@ -310,12 +309,12 @@ SV_EntitiesLOD_SetupImportantDistanceEntityForAllClients
   }
   uVar2 = (ulonglong)s_numImportantDistanceLoDEntities;
   auVar3._4_8_ = local_38._4_8_;
-  auVar3._0_4_ = param_3->v[0];
+  auVar3._0_4_ = position->v[0];
   auVar3._12_4_ = 0;
-  auVar3 = vinsertps_avx(auVar3,ZEXT416((uint)param_3->v[1]),0x10);
-  fVar1.v = (__m128)vinsertps_avx(auVar3,ZEXT416((uint)param_3->v[2]),0x20);
-  s_importantDistanceRadiiSq[uVar2] = param_2 * param_2;
-  s_importantDistanceEntities[uVar2] = param_1;
+  auVar3 = vinsertps_avx(auVar3,ZEXT416((uint)position->v[1]),0x10);
+  fVar1.v = (__m128)vinsertps_avx(auVar3,ZEXT416((uint)position->v[2]),0x20);
+  s_importantDistanceRadiiSq[uVar2] = radius * radius;
+  s_importantDistanceEntities[uVar2] = entNum;
   s_numImportantDistanceLoDEntities = s_numImportantDistanceLoDEntities + 1;
   s_importantDistanceEntityPositions[uVar2].v = fVar1.v;
   return;
@@ -351,7 +350,7 @@ SV_EntitiesLOD_SetupImportantDistanceEntityForAllClients
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 
-void __cdecl SV_EntitiesLoD_SetupImportantMissileEntityForAllClients(short param_1)
+void __cdecl SV_EntitiesLoD_SetupImportantMissileEntityForAllClients(short entNum)
 
 {
   ushort uVar1;
@@ -362,7 +361,7 @@ void __cdecl SV_EntitiesLoD_SetupImportantMissileEntityForAllClients(short param
   gentity_s *pgVar5;
   
   pSVar3 = SvGameGlobals::GetSvGameGlobalsCommon();
-  pgVar5 = pSVar3->gentities + param_1;
+  pgVar5 = pSVar3->gentities + entNum;
   if (pgVar5 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entities_lod.cpp",0xcc,
@@ -396,7 +395,7 @@ void __cdecl SV_EntitiesLoD_SetupImportantMissileEntityForAllClients(short param
   pWVar2 = bg_weaponDefs[uVar1];
   if ((pWVar2 != (WeaponDef *)0x0) && (pWVar2->networkLODRangeOverride != false)) {
     SV_EntitiesLOD_SetupImportantDistanceEntityForAllClients
-              (param_1,pWVar2->networkLODRangeOverrideDistance,&(pgVar5->r).currentOrigin);
+              (entNum,pWVar2->networkLODRangeOverrideDistance,&(pgVar5->r).currentOrigin);
   }
   return;
 }
@@ -522,8 +521,8 @@ void __cdecl SV_EntitiesLoD_SetupImportantScriptableEntitiesForAllClients(void)
   uint uVar5;
   ulonglong uVar6;
   uint uVar7;
-  short sVar8;
-  uint uVar9;
+  short entNum;
+  uint uVar8;
   
   Sys_ProfBeginNamedEvent(0xff808080,"SV_EntitiesLoD_SetupImportantScriptableEntitiesForAllClients")
   ;
@@ -541,7 +540,7 @@ void __cdecl SV_EntitiesLoD_SetupImportantScriptableEntitiesForAllClients(void)
       uVar5 = pbVar2->array[uVar6];
     }
     uVar7 = LZCOUNT(uVar5);
-    uVar9 = (int)uVar6 * 0x20 + uVar7;
+    uVar8 = (int)uVar6 * 0x20 + uVar7;
     if (0x1f < uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
@@ -555,20 +554,20 @@ void __cdecl SV_EntitiesLoD_SetupImportantScriptableEntitiesForAllClients(void)
                          ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
     }
     uVar5 = uVar5 & ~uVar7;
-    sVar8 = (short)uVar9;
-    if ((0x7fffffff < uVar9) || (0xffff < uVar9 + 0x8000)) {
+    entNum = (short)uVar8;
+    if ((0x7fffffff < uVar8) || (0xffff < uVar8 + 0x8000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
     pSVar3 = SvGameGlobals::GetSvGameGlobalsCommon();
     pgVar1 = pSVar3->gentities;
-    if (pgVar1 + sVar8 == (gentity_s *)0x0) {
+    if (pgVar1 + entNum == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entities_lod.cpp",0xff
                          ,ASSERT_TYPE_ASSERT,"( ent )","%s");
     }
-    uVar7 = ScriptableSv_GetScriptableIndexForEntityNum((int)sVar8);
+    uVar7 = ScriptableSv_GetScriptableIndexForEntityNum((int)entNum);
     if (uVar7 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entities_lod.cpp",
@@ -583,7 +582,7 @@ void __cdecl SV_EntitiesLoD_SetupImportantScriptableEntitiesForAllClients(void)
     }
     if (pSVar4->networkLODRangeOverride == false) break;
     SV_EntitiesLOD_SetupImportantDistanceEntityForAllClients
-              (sVar8,pSVar4->networkLODRangeOverrideDistance,&pgVar1[sVar8].r.currentOrigin);
+              (entNum,pSVar4->networkLODRangeOverrideDistance,&pgVar1[entNum].r.currentOrigin);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entities_lod.cpp",0x108,
@@ -644,38 +643,38 @@ void __cdecl SV_EntitiesLoD_PrecomputeSharedDataForAllClients(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_EntitiesLoD_AddHighLoDChildren(gentity_s *param_1,EntityLoDs *param_2)
+void __cdecl SV_EntitiesLoD_AddHighLoDChildren(gentity_s *entity,EntityLoDs *entityLoDs)
 
 {
   short sVar1;
-  gentity_s *pgVar2;
-  bool bVar3;
+  gentity_s *entity_00;
+  bool bVar2;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entities_lod.cpp",0x15d,
                        ASSERT_TYPE_ASSERT,"( entity !=nullptr )","%s");
   }
-  pgVar2 = param_1->tagChildren;
+  entity_00 = entity->tagChildren;
   do {
-    if (pgVar2 == (gentity_s *)0x0) {
+    if (entity_00 == (gentity_s *)0x0) {
       return;
     }
-    SV_EntitiesLoD_AddHighLoDChildren(pgVar2,param_2);
-    bVar3 = SV_SnapshotMP_CanClientsSeeEntity(pgVar2);
-    if (bVar3) {
-      sVar1 = (pgVar2->s).number;
+    SV_EntitiesLoD_AddHighLoDChildren(entity_00,entityLoDs);
+    bVar2 = SV_SnapshotMP_CanClientsSeeEntity(entity_00);
+    if (bVar2) {
+      sVar1 = (entity_00->s).number;
       if (0x7ff < (uint)(int)sVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      *(uint *)(&param_2->field_0x0 + (ulonglong)((uint)(int)sVar1 >> 5) * 4) =
-           *(uint *)(&param_2->field_0x0 + (ulonglong)((uint)(int)sVar1 >> 5) * 4) |
+      *(uint *)(&entityLoDs->field_0x0 + (ulonglong)((uint)(int)sVar1 >> 5) * 4) =
+           *(uint *)(&entityLoDs->field_0x0 + (ulonglong)((uint)(int)sVar1 >> 5) * 4) |
            0x80000000U >> ((byte)sVar1 & 0x1f);
     }
-    pgVar2 = pgVar2->tagInfo->next;
+    entity_00 = entity_00->tagInfo->next;
   } while( true );
 }
 
@@ -697,32 +696,32 @@ void __cdecl SV_EntitiesLoD_AddHighLoDChildren(gentity_s *param_1,EntityLoDs *pa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_EntitiesLoD_AddHighLoDParents(gentity_s *param_1,EntityLoDs *param_2)
+void __cdecl SV_EntitiesLoD_AddHighLoDParents(gentity_s *entity,EntityLoDs *entityLoDs)
 
 {
   bool bVar1;
   short sVar2;
   SvGameGlobals *pSVar3;
-  uint uVar4;
+  uint val;
   
   while( true ) {
-    if (param_1 == (gentity_s *)0x0) {
+    if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entities_lod.cpp",
                          0x170,ASSERT_TYPE_ASSERT,"( entity !=nullptr )","%s");
     }
-    uVar4 = (param_1->s).clientLinkInfo.parentId;
-    if (uVar4 == 0) break;
-    sVar2 = truncate_cast<short,unsigned_int>(uVar4);
+    val = (entity->s).clientLinkInfo.parentId;
+    if (val == 0) break;
+    sVar2 = truncate_cast<short,unsigned_int>(val);
     pSVar3 = SvGameGlobals::GetSvGameGlobalsCommon();
-    param_1 = pSVar3->gentities + (short)(sVar2 + -1);
-    if (param_1 == (gentity_s *)0x0) {
+    entity = pSVar3->gentities + (short)(sVar2 + -1);
+    if (entity == (gentity_s *)0x0) {
       return;
     }
-    bVar1 = SV_SnapshotMP_CanClientsSeeEntity(param_1);
+    bVar1 = SV_SnapshotMP_CanClientsSeeEntity(entity);
     if (bVar1) {
       bitarray_base<bitarray<2048>_>::setBit
-                ((bitarray_base<bitarray<2048>_> *)param_2,(int)(param_1->s).number);
+                ((bitarray_base<bitarray<2048>_> *)entityLoDs,(int)(entity->s).number);
     }
   }
   return;
@@ -753,7 +752,7 @@ void __cdecl SV_EntitiesLoD_AddHighLoDParents(gentity_s *param_1,EntityLoDs *par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_EntitiesLoD_AddOtherClientsLookingAtClient(uint param_1,EntityLoDs *param_2)
+void __cdecl SV_EntitiesLoD_AddOtherClientsLookingAtClient(uint clientIndex,EntityLoDs *entityLoDs)
 
 {
   gclient_s *pgVar1;
@@ -764,41 +763,41 @@ void __cdecl SV_EntitiesLoD_AddOtherClientsLookingAtClient(uint param_1,EntityLo
   SvGameGlobals *pSVar6;
   uint uVar7;
   ulonglong uVar8;
+  uint pos;
   uint uVar9;
-  uint uVar10;
+  float fVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
   undefined1 auStackY_b8 [32];
   vec3_t local_78;
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_b8;
   pSVar6 = SvGameGlobals::GetSvGameGlobalsCommon();
-  pgVar1 = pSVar6->gentities[(int)param_1].client;
+  pgVar1 = pSVar6->gentities[(int)clientIndex].client;
   if (pgVar1 != (gclient_s *)0x0) {
     uVar8 = 0;
     uVar7 = *(uint *)&(pgVar1->sess).sightedByPlayers;
-    fVar12 = 0.98;
-    fVar13 = -0.0;
+    fVar11 = 0.98;
+    fVar12 = -0.0;
     while( true ) {
       while (uVar7 != 0) {
-        uVar10 = LZCOUNT(uVar7);
-        uVar9 = (int)uVar8 * 0x20 + uVar10;
-        if (0x1f < uVar10) {
+        uVar9 = LZCOUNT(uVar7);
+        pos = (int)uVar8 * 0x20 + uVar9;
+        if (0x1f < uVar9) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                              ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                              "count doesn\'t index 32\n\t%i not in [0, %i)");
         }
-        uVar10 = 0x80000000 >> ((byte)uVar10 & 0x1f);
-        if ((uVar10 & uVar7) == 0) {
+        uVar9 = 0x80000000 >> ((byte)uVar9 & 0x1f);
+        if ((uVar9 & uVar7) == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",
                              0x4c,ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
         }
-        uVar7 = uVar7 & ~uVar10;
-        if (0x7ff < uVar9) {
+        uVar7 = uVar7 & ~uVar9;
+        if (0x7ff < pos) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                              ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )"
@@ -809,35 +808,35 @@ void __cdecl SV_EntitiesLoD_AddOtherClientsLookingAtClient(uint param_1,EntityLo
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        if (g_entities[(int)uVar9].r.isInUse != g_entityIsInUse[(int)uVar9]) {
+        if (g_entities[(int)pos].r.isInUse != g_entityIsInUse[(int)pos]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                              ASSERT_TYPE_ASSERT,
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if (g_entityIsInUse[(int)uVar9] != '\0') {
-          if (0x7ff < uVar9) {
+        if (g_entityIsInUse[(int)pos] != '\0') {
+          if (0x7ff < pos) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((*(uint *)(&param_2->field_0x0 + (ulonglong)(uVar9 >> 5) * 4) &
-              0x80000000U >> ((byte)uVar9 & 0x1f)) == 0) {
+          if ((*(uint *)(&entityLoDs->field_0x0 + (ulonglong)(pos >> 5) * 4) &
+              0x80000000U >> ((byte)pos & 0x1f)) == 0) {
             pSVar6 = SvGameGlobals::GetSvGameGlobalsCommon();
-            pgVar2 = pSVar6->gentities[(int)uVar9].client;
+            pgVar2 = pSVar6->gentities[(int)pos].client;
             if (pgVar2 != (gclient_s *)0x0) {
               AngleVectors(&(pgVar2->ps).viewangles,&local_78,(vec3_t *)0x0,(vec3_t *)0x0);
               fVar3 = (pgVar1->ps).origin.v[0] - (pgVar2->ps).origin.v[0];
               fVar4 = (pgVar1->ps).origin.v[1] - (pgVar2->ps).origin.v[1];
               fVar5 = (pgVar1->ps).origin.v[2] - (pgVar2->ps).origin.v[2];
-              fVar11 = SQRT(fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5);
-              if ((fVar11 <= fVar13) ||
-                 (fVar12 < (fVar4 * local_78.v[1] + fVar3 * local_78.v[0] + fVar5 * local_78.v[2]) /
-                           fVar11)) {
+              fVar10 = SQRT(fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5);
+              if ((fVar10 <= fVar12) ||
+                 (fVar11 < (fVar4 * local_78.v[1] + fVar3 * local_78.v[0] + fVar5 * local_78.v[2]) /
+                           fVar10)) {
                 bitarray_base<bitarray<2048>_>::setBit
-                          ((bitarray_base<bitarray<2048>_> *)param_2,uVar9);
+                          ((bitarray_base<bitarray<2048>_> *)entityLoDs,pos);
               }
             }
           }
@@ -875,7 +874,7 @@ void __cdecl SV_EntitiesLoD_AddOtherClientsLookingAtClient(uint param_1,EntityLo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_EntitiesLoD_AddVisibleClients(uint param_1,EntityLoDs *param_2)
+void __cdecl SV_EntitiesLoD_AddVisibleClients(uint clientIndex,EntityLoDs *entityLoDs)
 
 {
   ClientBits *pCVar1;
@@ -887,7 +886,7 @@ void __cdecl SV_EntitiesLoD_AddVisibleClients(uint param_1,EntityLoDs *param_2)
   uint uVar7;
   
   pSVar3 = SvGameGlobals::GetSvGameGlobalsCommon();
-  pgVar2 = pSVar3->gentities[(int)param_1].client;
+  pgVar2 = pSVar3->gentities[(int)clientIndex].client;
   if (pgVar2 != (gclient_s *)0x0) {
     uVar5 = 0;
     pCVar1 = &(pgVar2->sess).sightedPlayers;
@@ -934,8 +933,8 @@ void __cdecl SV_EntitiesLoD_AddVisibleClients(uint param_1,EntityLoDs *param_2)
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "%s < %s\n\t%u, %u");
           }
-          *(uint *)(&param_2->field_0x0 + (ulonglong)(uVar6 >> 5) * 4) =
-               *(uint *)(&param_2->field_0x0 + (ulonglong)(uVar6 >> 5) * 4) |
+          *(uint *)(&entityLoDs->field_0x0 + (ulonglong)(uVar6 >> 5) * 4) =
+               *(uint *)(&entityLoDs->field_0x0 + (ulonglong)(uVar6 >> 5) * 4) |
                0x80000000U >> ((byte)uVar6 & 0x1f);
         }
       }
@@ -972,7 +971,8 @@ void __cdecl SV_EntitiesLoD_AddVisibleClients(uint param_1,EntityLoDs *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_EntitiesLoD_AddImportantDistanceEntitiesForClient(uint param_1,EntityLoDs *param_2)
+void __cdecl
+SV_EntitiesLoD_AddImportantDistanceEntitiesForClient(uint clientIndex,EntityLoDs *entityLoDs)
 
 {
   undefined1 auVar1 [12];
@@ -1000,7 +1000,7 @@ void __cdecl SV_EntitiesLoD_AddImportantDistanceEntitiesForClient(uint param_1,E
   local_20 = __security_cookie ^ (ulonglong)auStackY_88;
   Sys_ProfBeginNamedEvent(0xff808080,"SV_EntitiesLoD_AddImportantDistanceEntitiesForClient");
   pSVar2 = SvGameGlobals::GetSvGameGlobalsCommon();
-  pgVar6 = pSVar2->gentities + (int)param_1;
+  pgVar6 = pSVar2->gentities + (int)clientIndex;
   if (pgVar6 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entities_lod.cpp",0x1de,
@@ -1061,7 +1061,7 @@ void __cdecl SV_EntitiesLoD_AddImportantDistanceEntitiesForClient(uint param_1,E
         auVar11 = vhaddps_avx(auVar11,auVar11);
         if (auVar11._0_4_ <= s_importantDistanceRadiiSq[uVar9]) {
           bitarray_base<bitarray<2048>_>::setBit
-                    ((bitarray_base<bitarray<2048>_> *)param_2,
+                    ((bitarray_base<bitarray<2048>_> *)entityLoDs,
                      (int)s_importantDistanceEntities[uVar9]);
           uVar3 = s_numImportantDistanceLoDEntities;
         }
@@ -1101,20 +1101,21 @@ void __cdecl SV_EntitiesLoD_AddImportantDistanceEntitiesForClient(uint param_1,E
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_EntitiesLoD_GetHighLoDEntitiesListForClient(short param_1,EntityLoDs *param_2)
+void __cdecl
+SV_EntitiesLoD_GetHighLoDEntitiesListForClient(short clientIndex,EntityLoDs *entityLoDs)
 
 {
   short sVar1;
-  int iVar2;
-  gclient_s *pgVar3;
-  bool bVar4;
-  uint uVar5;
-  EntityLoDs *pEVar6;
-  SvGameGlobals *pSVar7;
-  longlong lVar8;
-  ulonglong uVar9;
-  gentity_s *pgVar10;
-  short *psVar11;
+  int val;
+  gclient_s *pgVar2;
+  bool bVar3;
+  uint uVar4;
+  EntityLoDs *pEVar5;
+  SvGameGlobals *pSVar6;
+  longlong lVar7;
+  ulonglong uVar8;
+  gentity_s *ent;
+  short *psVar9;
   undefined1 auStackY_10a8 [32];
   short local_1058;
   short local_1056;
@@ -1123,60 +1124,60 @@ void __cdecl SV_EntitiesLoD_GetHighLoDEntitiesListForClient(short param_1,Entity
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_10a8;
   Sys_ProfBeginNamedEvent(0xff808080,"SV_EntitiesLoD_GetHighLoDEntitiesListForClient");
-  bVar4 = Com_GameMode_SupportsFeature(DYNAMIC_NETFIELD_LOD);
-  if (((!bVar4) || (g_svSnapshotData.forceNetfieldLoD == 1)) ||
-     (bVar4 = Com_FrontEnd_IsInFrontEnd(), bVar4)) {
+  bVar3 = Com_GameMode_SupportsFeature(DYNAMIC_NETFIELD_LOD);
+  if (((!bVar3) || (g_svSnapshotData.forceNetfieldLoD == 1)) ||
+     (bVar3 = Com_FrontEnd_IsInFrontEnd(), bVar3)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entities_lod.cpp",0x203,
                        ASSERT_TYPE_ASSERT,"( SV_EntitiesLoD_UseDynamicLoD() )","%s");
   }
   local_1056 = 0x7ff;
-  lVar8 = 4;
-  pEVar6 = param_2;
+  lVar7 = 4;
+  pEVar5 = entityLoDs;
   do {
-    *(undefined8 *)pEVar6 = 0;
-    *(undefined8 *)&pEVar6->field_0x8 = 0;
-    *(undefined8 *)&pEVar6->field_0x10 = 0;
-    *(undefined8 *)&pEVar6->field_0x18 = 0;
-    *(undefined8 *)&pEVar6->field_0x20 = 0;
-    *(undefined8 *)&pEVar6->field_0x28 = 0;
-    *(undefined8 *)&pEVar6->field_0x30 = 0;
-    *(undefined8 *)&pEVar6->field_0x38 = 0;
-    lVar8 = lVar8 + -1;
-    pEVar6 = (EntityLoDs *)&pEVar6->field_0x40;
-  } while (lVar8 != 0);
-  pSVar7 = SvGameGlobals::GetSvGameGlobalsCommon();
-  local_1058 = param_1;
-  if ((pSVar7->gentities + param_1 != (gentity_s *)0x0) &&
-     (pgVar3 = pSVar7->gentities[param_1].client, pgVar3 != (gclient_s *)0x0)) {
-    if (pgVar3->spectatorClient == -1) {
-      iVar2 = (pgVar3->ps).vehicleState.entity;
-      if (iVar2 != 0x7ff) {
-        local_1056 = truncate_cast<short,int>(iVar2);
+    *(undefined8 *)pEVar5 = 0;
+    *(undefined8 *)&pEVar5->field_0x8 = 0;
+    *(undefined8 *)&pEVar5->field_0x10 = 0;
+    *(undefined8 *)&pEVar5->field_0x18 = 0;
+    *(undefined8 *)&pEVar5->field_0x20 = 0;
+    *(undefined8 *)&pEVar5->field_0x28 = 0;
+    *(undefined8 *)&pEVar5->field_0x30 = 0;
+    *(undefined8 *)&pEVar5->field_0x38 = 0;
+    lVar7 = lVar7 + -1;
+    pEVar5 = (EntityLoDs *)&pEVar5->field_0x40;
+  } while (lVar7 != 0);
+  pSVar6 = SvGameGlobals::GetSvGameGlobalsCommon();
+  local_1058 = clientIndex;
+  if ((pSVar6->gentities + clientIndex != (gentity_s *)0x0) &&
+     (pgVar2 = pSVar6->gentities[clientIndex].client, pgVar2 != (gclient_s *)0x0)) {
+    if (pgVar2->spectatorClient == -1) {
+      val = (pgVar2->ps).vehicleState.entity;
+      if (val != 0x7ff) {
+        local_1056 = truncate_cast<short,int>(val);
       }
     }
     else {
-      local_1058 = truncate_cast<short,int>(pgVar3->spectatorClient);
+      local_1058 = truncate_cast<short,int>(pgVar2->spectatorClient);
     }
   }
-  uVar5 = SV_EntitiesPartitioning_GetNearbyEntities(local_1058,local_1048);
-  uVar9 = (ulonglong)uVar5;
-  if (0x800 < uVar5) {
+  uVar4 = SV_EntitiesPartitioning_GetNearbyEntities(local_1058,local_1048);
+  uVar8 = (ulonglong)uVar4;
+  if (0x800 < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entities_lod.cpp",0x227,
                        ASSERT_TYPE_ASSERT,
                        "( numNearbyEntities <= ( sizeof( *array_counter( nearbyEntities ) ) + 0 ) )"
                        ,"%s");
   }
-  if (uVar5 != 0) {
-    psVar11 = local_1048;
+  if (uVar4 != 0) {
+    psVar9 = local_1048;
     do {
-      sVar1 = *psVar11;
-      pSVar7 = SvGameGlobals::GetSvGameGlobalsCommon();
-      pgVar10 = pSVar7->gentities + sVar1;
-      bVar4 = SV_SnapshotMP_CanClientsSeeEntity(pgVar10);
-      if (bVar4) {
-        if ((pgVar10->s).number != sVar1) {
+      sVar1 = *psVar9;
+      pSVar6 = SvGameGlobals::GetSvGameGlobalsCommon();
+      ent = pSVar6->gentities + sVar1;
+      bVar3 = SV_SnapshotMP_CanClientsSeeEntity(ent);
+      if (bVar3) {
+        if ((ent->s).number != sVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entities_lod.cpp",
                              0x22e,ASSERT_TYPE_ASSERT,"( ent->s.number == entityNum )","%s");
@@ -1187,20 +1188,20 @@ void __cdecl SV_EntitiesLoD_GetHighLoDEntitiesListForClient(short param_1,Entity
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        *(uint *)(&param_2->field_0x0 + (ulonglong)((uint)(int)sVar1 >> 5) * 4) =
-             *(uint *)(&param_2->field_0x0 + (ulonglong)((uint)(int)sVar1 >> 5) * 4) |
+        *(uint *)(&entityLoDs->field_0x0 + (ulonglong)((uint)(int)sVar1 >> 5) * 4) =
+             *(uint *)(&entityLoDs->field_0x0 + (ulonglong)((uint)(int)sVar1 >> 5) * 4) |
              0x80000000U >> ((byte)sVar1 & 0x1f);
       }
-      SV_EntitiesLoD_AddHighLoDChildren(pgVar10,param_2);
-      SV_EntitiesLoD_AddHighLoDParents(pgVar10,param_2);
-      psVar11 = psVar11 + 1;
-      uVar9 = uVar9 - 1;
-    } while (uVar9 != 0);
+      SV_EntitiesLoD_AddHighLoDChildren(ent,entityLoDs);
+      SV_EntitiesLoD_AddHighLoDParents(ent,entityLoDs);
+      psVar9 = psVar9 + 1;
+      uVar8 = uVar8 - 1;
+    } while (uVar8 != 0);
   }
-  uVar9 = 0;
+  uVar8 = 0;
   if (s_numForcedHighLoDEntities != 0) {
     do {
-      sVar1 = s_forcedHighLoDEntities[uVar9];
+      sVar1 = s_forcedHighLoDEntities[uVar8];
       if (sVar1 == 0x7ff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entities_lod.cpp",
@@ -1212,31 +1213,31 @@ void __cdecl SV_EntitiesLoD_GetHighLoDEntitiesListForClient(short param_1,Entity
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "%s < %s\n\t%u, %u");
       }
-      *(uint *)(&param_2->field_0x0 + (ulonglong)((uint)(int)sVar1 >> 5) * 4) =
-           *(uint *)(&param_2->field_0x0 + (ulonglong)((uint)(int)sVar1 >> 5) * 4) |
+      *(uint *)(&entityLoDs->field_0x0 + (ulonglong)((uint)(int)sVar1 >> 5) * 4) =
+           *(uint *)(&entityLoDs->field_0x0 + (ulonglong)((uint)(int)sVar1 >> 5) * 4) |
            0x80000000U >> ((byte)sVar1 & 0x1f);
-      uVar5 = (int)uVar9 + 1;
-      uVar9 = (ulonglong)uVar5;
-    } while (uVar5 < s_numForcedHighLoDEntities);
+      uVar4 = (int)uVar8 + 1;
+      uVar8 = (ulonglong)uVar4;
+    } while (uVar4 < s_numForcedHighLoDEntities);
   }
   Sys_ProfBeginNamedEvent(0xff808080,"SV_EntitiesLoD_AddFarImportantHighLoDEntities");
-  if (param_2 == (EntityLoDs *)0x0) {
+  if (entityLoDs == (EntityLoDs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_entities_lod.cpp",0x1f2,
                        ASSERT_TYPE_ASSERT,"( entityLoDs )","%s");
   }
-  bVar4 = Com_GameMode_SupportsFeature(DYNAMIC_NETFIELD_LOD);
-  if (((bVar4) && (g_svSnapshotData.forceNetfieldLoD != 1)) &&
-     (bVar4 = Com_FrontEnd_IsInFrontEnd(), !bVar4)) {
-    G_PlayerCorpseMP_UpdateImportantCorpseEntityLoDs(local_1058,param_2);
-    uVar5 = (uint)local_1058;
-    SV_EntitiesLoD_AddImportantDistanceEntitiesForClient(uVar5,param_2);
-    SV_EntitiesLoD_AddOtherClientsLookingAtClient(uVar5,param_2);
-    SV_EntitiesLoD_AddVisibleClients(uVar5,param_2);
+  bVar3 = Com_GameMode_SupportsFeature(DYNAMIC_NETFIELD_LOD);
+  if (((bVar3) && (g_svSnapshotData.forceNetfieldLoD != 1)) &&
+     (bVar3 = Com_FrontEnd_IsInFrontEnd(), !bVar3)) {
+    G_PlayerCorpseMP_UpdateImportantCorpseEntityLoDs(local_1058,entityLoDs);
+    uVar4 = (uint)local_1058;
+    SV_EntitiesLoD_AddImportantDistanceEntitiesForClient(uVar4,entityLoDs);
+    SV_EntitiesLoD_AddOtherClientsLookingAtClient(uVar4,entityLoDs);
+    SV_EntitiesLoD_AddVisibleClients(uVar4,entityLoDs);
     Sys_ProfEndNamedEvent();
     if (local_1056 != 0x7ff) {
       bitarray_base<bitarray<2048>_>::setBit
-                ((bitarray_base<bitarray<2048>_> *)param_2,(int)local_1056);
+                ((bitarray_base<bitarray<2048>_> *)entityLoDs,(int)local_1056);
     }
     Sys_ProfEndNamedEvent();
     return;
@@ -1267,7 +1268,7 @@ void __cdecl SV_EntitiesLoD_GetHighLoDEntitiesListForClient(short param_1,Entity
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_EntitiesLoD_Validate(short param_1,EntityLoDs *param_2)
+void __cdecl SV_EntitiesLoD_Validate(short clientEntity,EntityLoDs *entityLoDs)
 
 {
   short sVar1;
@@ -1301,7 +1302,7 @@ void __cdecl SV_EntitiesLoD_Validate(short param_1,EntityLoDs *param_2)
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        if ((*(uint *)(&param_2->field_0x0 + (ulonglong)((uint)(int)sVar1 >> 5) * 4) &
+        if ((*(uint *)(&entityLoDs->field_0x0 + (ulonglong)((uint)(int)sVar1 >> 5) * 4) &
             0x80000000U >> ((byte)sVar1 & 0x1f)) == 0) {
           G_Debug_PrintEntityLineWithMessage
                     (0x20000,&pSVar4->gentities[sVar1].s,
@@ -1336,7 +1337,7 @@ void __cdecl SV_EntitiesLoD_Validate(short param_1,EntityLoDs *param_2)
                                ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                "pos < impl()->getBitCount()\n\t%i, %i");
           }
-          if ((*(uint *)(&param_2->field_0x0 + (ulonglong)(uVar5 >> 5) * 4) &
+          if ((*(uint *)(&entityLoDs->field_0x0 + (ulonglong)(uVar5 >> 5) * 4) &
               0x80000000U >> ((byte)uVar5 & 0x1f)) == 0) {
             G_Debug_PrintEntityLineWithMessage
                       (0x20000,&pSVar4->gentities[uVar5].s,

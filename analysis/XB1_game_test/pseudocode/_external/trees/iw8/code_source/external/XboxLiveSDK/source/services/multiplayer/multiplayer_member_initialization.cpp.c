@@ -19,16 +19,17 @@ xbox::services::multiplayer::multiplayer_member_initialization::multiplayer_memb
 
 multiplayer_member_initialization * __thiscall
 xbox::services::multiplayer::multiplayer_member_initialization::multiplayer_member_initialization
-          (multiplayer_member_initialization *this,duration<__int64,std::ratio<1,1000>_> param_1,
-          duration<__int64,std::ratio<1,1000>_> param_2,
-          duration<__int64,std::ratio<1,1000>_> param_3,bool param_4,uint param_5)
+          (multiplayer_member_initialization *this,duration<__int64,std::ratio<1,1000>_> joinTimeout
+          ,duration<__int64,std::ratio<1,1000>_> measureTimeout,
+          duration<__int64,std::ratio<1,1000>_> evaluationTimeout,bool externalEvaluation,
+          uint membersNeededToStart)
 
 {
-  this->m_externalEvaluation = param_4;
-  this->m_membersNeededToStart = param_5;
-  (this->m_joinTimeout)._MyRep = param_1._MyRep;
-  (this->m_measurementTimeout)._MyRep = param_2._MyRep;
-  (this->m_evaluationTimeout)._MyRep = param_3._MyRep;
+  this->m_externalEvaluation = externalEvaluation;
+  this->m_membersNeededToStart = membersNeededToStart;
+  (this->m_joinTimeout)._MyRep = joinTimeout._MyRep;
+  (this->m_measurementTimeout)._MyRep = measureTimeout._MyRep;
+  (this->m_evaluationTimeout)._MyRep = evaluationTimeout._MyRep;
   this->m_managedInitializationSet = true;
   this->m_writeManagedInitialization = true;
   return this;
@@ -503,7 +504,7 @@ xbox_live_result<xbox::services::multiplayer::multiplayer_member_initialization>
 xbox::services::xbox_live_result<xbox::services::multiplayer::multiplayer_member_initialization>::
 xbox_live_result<xbox::services::multiplayer::multiplayer_member_initialization>
           (xbox_live_result<xbox::services::multiplayer::multiplayer_member_initialization> *this,
-          multiplayer_member_initialization *param_1)
+          multiplayer_member_initialization *payload)
 
 {
   long64 lVar1;
@@ -516,14 +517,14 @@ xbox_live_result<xbox::services::multiplayer::multiplayer_member_initialization>
   error_category *peVar8;
   uint uStack_1c;
   
-  lVar1 = (param_1->m_measurementTimeout)._MyRep;
-  lVar2 = (param_1->m_evaluationTimeout)._MyRep;
-  bVar3 = param_1->m_managedInitializationSet;
-  bVar4 = param_1->m_externalEvaluation;
-  bVar5 = param_1->m_writeManagedInitialization;
-  uVar6 = param_1->field_0x1b;
-  uVar7 = param_1->m_membersNeededToStart;
-  (this->m_payload).m_joinTimeout._MyRep = (param_1->m_joinTimeout)._MyRep;
+  lVar1 = (payload->m_measurementTimeout)._MyRep;
+  lVar2 = (payload->m_evaluationTimeout)._MyRep;
+  bVar3 = payload->m_managedInitializationSet;
+  bVar4 = payload->m_externalEvaluation;
+  bVar5 = payload->m_writeManagedInitialization;
+  uVar6 = payload->field_0x1b;
+  uVar7 = payload->m_membersNeededToStart;
+  (this->m_payload).m_joinTimeout._MyRep = (payload->m_joinTimeout)._MyRep;
   (this->m_payload).m_measurementTimeout._MyRep = lVar1;
   (this->m_payload).m_evaluationTimeout._MyRep = lVar2;
   (this->m_payload).m_managedInitializationSet = bVar3;

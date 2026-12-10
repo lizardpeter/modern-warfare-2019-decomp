@@ -29,16 +29,16 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWServicesAccess::isReady(DWServicesAccess *this,int param_1)
+bool __thiscall DWServicesAccess::isReady(DWServicesAccess *this,int controllerIndex)
 
 {
   char cVar1;
   ulonglong uVar2;
   
-  if (param_1 < 0) {
+  if (controllerIndex < 0) {
     return false;
   }
-  uVar2 = (ulonglong)param_1;
+  uVar2 = (ulonglong)controllerIndex;
   if (uVar2 < *(ulonglong *)&(this->m_wrappers).field_0x227c0) {
     if (7 < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -56,16 +56,16 @@ bool __thiscall DWServicesAccess::isReady(DWServicesAccess *this,int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWServicesAccess::isDisconnected(DWServicesAccess *this,int param_1)
+bool __thiscall DWServicesAccess::isDisconnected(DWServicesAccess *this,int controllerIndex)
 
 {
   LobbyStatus LVar1;
   ulonglong uVar2;
   
-  if (param_1 < 0) {
+  if (controllerIndex < 0) {
     return true;
   }
-  uVar2 = (ulonglong)param_1;
+  uVar2 = (ulonglong)controllerIndex;
   if (uVar2 < *(ulonglong *)&(this->m_wrappers).field_0x227c0) {
     if (7 < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -112,31 +112,31 @@ int __thiscall DWServicesAccess::getFirstAvailableIndex(DWServicesAccess *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWServicesAccess::initLobby(DWServicesAccess *this,int param_1)
+bool __thiscall DWServicesAccess::initLobby(DWServicesAccess *this,int controllerIndex)
 
 {
   bool bVar1;
   DWWrappers *pDVar2;
-  bdLobbyEventHandler *pbVar3;
-  DWLogin *pDVar4;
-  ulonglong uVar5;
+  bdLobbyEventHandler *eventHandler;
+  DWLogin *loginService;
+  ulonglong uVar3;
   
-  uVar5 = (ulonglong)param_1;
-  if (param_1 < 0) {
+  uVar3 = (ulonglong)controllerIndex;
+  if (controllerIndex < 0) {
     return false;
   }
-  if (uVar5 < *(ulonglong *)&(this->m_wrappers).field_0x227c0) {
-    if (7 < uVar5) {
+  if (uVar3 < *(ulonglong *)&(this->m_wrappers).field_0x227c0) {
+    if (7 < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                          ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
     }
-    bVar1 = DWWrappers::init((DWWrappers *)(&(this->m_wrappers).field_0x0 + uVar5 * 0x44f8),param_1)
-    ;
-    pDVar2 = GET_WRAPPER(this,param_1);
-    pbVar3 = dwGetLobbyEventHandlerForControllerIndex(param_1);
-    pDVar4 = GetLogin(this,param_1);
-    DWLobbyService::assignLoginService(&pDVar2->m_lobbyService,pDVar4,pbVar3);
+    bVar1 = DWWrappers::init((DWWrappers *)(&(this->m_wrappers).field_0x0 + uVar3 * 0x44f8),
+                             controllerIndex);
+    pDVar2 = GET_WRAPPER(this,controllerIndex);
+    eventHandler = dwGetLobbyEventHandlerForControllerIndex(controllerIndex);
+    loginService = GetLogin(this,controllerIndex);
+    DWLobbyService::assignLoginService(&pDVar2->m_lobbyService,loginService,eventHandler);
     return bVar1;
   }
   return false;
@@ -147,7 +147,7 @@ bool __thiscall DWServicesAccess::initLobby(DWServicesAccess *this,int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-char * __thiscall DWServicesAccess::GetTitleContext(DWServicesAccess *this,int param_1)
+char * __thiscall DWServicesAccess::GetTitleContext(DWServicesAccess *this,int controllerIndex)
 
 {
   bool bVar1;
@@ -155,22 +155,22 @@ char * __thiscall DWServicesAccess::GetTitleContext(DWServicesAccess *this,int p
   bdLoginResult *this_01;
   char *pcVar2;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwservicesaccess.cpp",0x274,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = DWLogin::succeeded(this->m_login + param_1);
+  bVar1 = DWLogin::succeeded(this->m_login + controllerIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwservicesaccess.cpp",100,
                        ASSERT_TYPE_ASSERT,"(GetLogin( controllerIndex ).succeeded())","%s");
   }
-  this_00 = GetLogin(this,param_1);
+  this_00 = GetLogin(this,controllerIndex);
   this_01 = DWLogin::getResult(this_00);
   bdLoginResult::getTitleID(this_01);
-  pcVar2 = va("%u");
+  pcVar2 = ::va("%u");
   return pcVar2;
 }
 
@@ -346,7 +346,7 @@ char * __thiscall DWServicesAccess::GetEnvironmentString(DWServicesAccess *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWServicesAccess::GetEnvironment(DWServicesAccess *this,bdEnvironment *param_1)
+bool __thiscall DWServicesAccess::GetEnvironment(DWServicesAccess *this,bdEnvironment *environment)
 
 {
   bool bVar1;
@@ -356,7 +356,7 @@ bool __thiscall DWServicesAccess::GetEnvironment(DWServicesAccess *this,bdEnviro
   do {
     bVar1 = DWLogin::succeeded(this->m_login + (int)uVar2);
     if (bVar1) {
-      bVar1 = DWLogin::getEnvironment(this->m_login + (int)uVar2,param_1);
+      bVar1 = DWLogin::getEnvironment(this->m_login + (int)uVar2,environment);
       return bVar1;
     }
     uVar2 = uVar2 + 1;
@@ -392,7 +392,7 @@ int __thiscall DWServicesAccess::GetTitleID(DWServicesAccess *this)
 
 // 140C2E480  NOWARN_UNUSED_VARIABLE<unsigned_int_const_*_const>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<unsigned_int_const_*_const>(uint **param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<unsigned_int_const_*_const>(uint **__formal)
 
 {
   return;
@@ -401,7 +401,7 @@ void __cdecl NOWARN_UNUSED_VARIABLE<unsigned_int_const_*_const>(uint **param_1)
 
 // 140C2E490  NOWARN_UNUSED_VARIABLE<bdEnvironmentString>  (universal/com_types.h:171)
 
-void __cdecl NOWARN_UNUSED_VARIABLE<bdEnvironmentString>(bdEnvironmentString *param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<bdEnvironmentString>(bdEnvironmentString *__formal)
 
 {
   return;
@@ -458,26 +458,27 @@ char * __thiscall DWServicesAccess::GetClientID(DWServicesAccess *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdLoginResult * __thiscall DWServicesAccess::getLoginResult(DWServicesAccess *this,int param_1)
+bdLoginResult * __thiscall
+DWServicesAccess::getLoginResult(DWServicesAccess *this,int controllerIndex)
 
 {
   bool bVar1;
   DWLogin *this_00;
   bdLoginResult *pbVar2;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwservicesaccess.cpp",0x274,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar1 = DWLogin::succeeded(this->m_login + param_1);
+  bVar1 = DWLogin::succeeded(this->m_login + controllerIndex);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwservicesaccess.cpp",199,
                        ASSERT_TYPE_ASSERT,"(GetLogin( controllerIndex ).succeeded())","%s");
   }
-  this_00 = GetLogin(this,param_1);
+  this_00 = GetLogin(this,controllerIndex);
   pbVar2 = DWLogin::getResult(this_00);
   return pbVar2;
 }
@@ -546,7 +547,7 @@ bool __thiscall DWServicesAccess::initSocketRouter(DWServicesAccess *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall DWServicesAccess::pump(DWServicesAccess *this,int param_1)
+void __thiscall DWServicesAccess::pump(DWServicesAccess *this,int controllerIndex)
 
 {
   undefined1 *puVar1;
@@ -554,14 +555,14 @@ void __thiscall DWServicesAccess::pump(DWServicesAccess *this,int param_1)
   longlong lVar3;
   ulonglong uVar4;
   
-  uVar4 = (ulonglong)param_1;
+  uVar4 = (ulonglong)controllerIndex;
   bVar2 = Sys_IsMainThread();
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwservicesaccess.cpp",0xf8,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwservicesaccess.cpp",0xf9,
                        ASSERT_TYPE_SANITY,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
@@ -604,7 +605,8 @@ void __thiscall DWServicesAccess::pump(DWServicesAccess *this,int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdAuthXboxOne * __thiscall DWServicesAccess::GetBDAuthService(DWServicesAccess *this,int param_1)
+bdAuthXboxOne * __thiscall
+DWServicesAccess::GetBDAuthService(DWServicesAccess *this,int controllerIndex)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -619,7 +621,7 @@ bdAuthXboxOne * __thiscall DWServicesAccess::GetBDAuthService(DWServicesAccess *
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdAuthXboxOne * __thiscall
-DWServicesAccess::GetBDAuthServiceConst(DWServicesAccess *this,int param_1)
+DWServicesAccess::GetBDAuthServiceConst(DWServicesAccess *this,int controllerIndex)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -635,12 +637,12 @@ DWServicesAccess::GetBDAuthServiceConst(DWServicesAccess *this,int param_1)
 
 bool __thiscall
 DWServicesAccess::AuthServiceInit
-          (DWServicesAccess *this,int param_1,char *param_2,ushort param_3,uint param_4)
+          (DWServicesAccess *this,int controllerIndex,char *authURL,ushort authPort,uint titleID)
 
 {
-  if (((-1 < param_1) &&
-      ((ulonglong)(longlong)param_1 < *(ulonglong *)&(this->m_wrappers).field_0x227c0)) &&
-     (7 < (ulonglong)(longlong)param_1)) {
+  if (((-1 < controllerIndex) &&
+      ((ulonglong)(longlong)controllerIndex < *(ulonglong *)&(this->m_wrappers).field_0x227c0)) &&
+     (7 < (ulonglong)(longlong)controllerIndex)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                        ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
@@ -655,20 +657,20 @@ DWServicesAccess::AuthServiceInit
 
 bool __thiscall
 DWServicesAccess::AuthServiceInit
-          (DWServicesAccess *this,int param_1,bdEnvironmentString *param_2,ushort param_3,
-          uint *param_4)
+          (DWServicesAccess *this,int controllerIndex,bdEnvironmentString *authURLs,ushort authPort,
+          uint *titleID)
 
 {
   bdEnvironmentString local_c08;
   
-  if ((-1 < param_1) &&
-     ((ulonglong)(longlong)param_1 < *(ulonglong *)&(this->m_wrappers).field_0x227c0)) {
-    if (7 < (ulonglong)(longlong)param_1) {
+  if ((-1 < controllerIndex) &&
+     ((ulonglong)(longlong)controllerIndex < *(ulonglong *)&(this->m_wrappers).field_0x227c0)) {
+    if (7 < (ulonglong)(longlong)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\allocator\\memory_block\\fixed_memory_block.h"
                          ,0x6b,ASSERT_TYPE_ASSERT,"( index < num_elements )","%s");
     }
-    bdEnvironmentString::bdEnvironmentString(&local_c08,param_2);
+    bdEnvironmentString::bdEnvironmentString(&local_c08,authURLs);
   }
   return false;
 }
@@ -678,17 +680,17 @@ DWServicesAccess::AuthServiceInit
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall DWServicesAccess::AuthServiceCleanup(DWServicesAccess *this,int param_1)
+void __thiscall DWServicesAccess::AuthServiceCleanup(DWServicesAccess *this,int controllerIndex)
 
 {
   DWLogin *this_00;
   DWWrappers *pDVar1;
   
-  if ((-1 < param_1) &&
-     ((ulonglong)(longlong)param_1 < *(ulonglong *)&(this->m_wrappers).field_0x227c0)) {
-    this_00 = GetLogin(this,param_1);
+  if ((-1 < controllerIndex) &&
+     ((ulonglong)(longlong)controllerIndex < *(ulonglong *)&(this->m_wrappers).field_0x227c0)) {
+    this_00 = GetLogin(this,controllerIndex);
     DWLogin::cleanup(this_00);
-    pDVar1 = GET_WRAPPER(this,param_1);
+    pDVar1 = GET_WRAPPER(this,controllerIndex);
     DWLobbyService::cleanup(&pDVar1->m_lobbyService);
   }
   return;
@@ -699,13 +701,13 @@ void __thiscall DWServicesAccess::AuthServiceCleanup(DWServicesAccess *this,int 
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWWrappers * __thiscall DWServicesAccess::GET_WRAPPER(DWServicesAccess *this,int param_1)
+DWWrappers * __thiscall DWServicesAccess::GET_WRAPPER(DWServicesAccess *this,int controllerIndex)
 
 {
   ulonglong uVar1;
   
-  uVar1 = (ulonglong)param_1;
-  if (*(uint *)&(this->m_wrappers).field_0x227c0 <= (uint)param_1) {
+  uVar1 = (ulonglong)controllerIndex;
+  if (*(uint *)&(this->m_wrappers).field_0x227c0 <= (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwservicesaccess.cpp",0x164,
                        ASSERT_TYPE_ASSERT,
@@ -730,12 +732,13 @@ DWWrappers * __thiscall DWServicesAccess::GET_WRAPPER(DWServicesAccess *this,int
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWLobbyService * __thiscall DWServicesAccess::GetDWLobbyService(DWServicesAccess *this,int param_1)
+DWLobbyService * __thiscall
+DWServicesAccess::GetDWLobbyService(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_lobbyService;
 }
 
@@ -744,12 +747,12 @@ DWLobbyService * __thiscall DWServicesAccess::GetDWLobbyService(DWServicesAccess
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWAntiCheat * __thiscall DWServicesAccess::GetAntiCheat(DWServicesAccess *this,int param_1)
+DWAntiCheat * __thiscall DWServicesAccess::GetAntiCheat(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_antiCheat;
 }
 
@@ -758,12 +761,12 @@ DWAntiCheat * __thiscall DWServicesAccess::GetAntiCheat(DWServicesAccess *this,i
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWMail * __thiscall DWServicesAccess::GetMail(DWServicesAccess *this,int param_1)
+DWMail * __thiscall DWServicesAccess::GetMail(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_mail;
 }
 
@@ -772,13 +775,14 @@ DWMail * __thiscall DWServicesAccess::GetMail(DWServicesAccess *this,int param_1
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWMatchMaking * __thiscall DWServicesAccess::GetMatchmaking(DWServicesAccess *this,int param_1)
+DWMatchMaking * __thiscall
+DWServicesAccess::GetMatchmaking(DWServicesAccess *this,int controllerIndex)
 
 {
   ulonglong uVar1;
   
-  uVar1 = (ulonglong)param_1;
-  if (*(uint *)&(this->m_wrappers).field_0x227c0 <= (uint)param_1) {
+  uVar1 = (ulonglong)controllerIndex;
+  if (*(uint *)&(this->m_wrappers).field_0x227c0 <= (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwservicesaccess.cpp",0x164,
                        ASSERT_TYPE_ASSERT,
@@ -804,12 +808,12 @@ DWMatchMaking * __thiscall DWServicesAccess::GetMatchmaking(DWServicesAccess *th
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 DWAsyncMatchMaking * __thiscall
-DWServicesAccess::GetAsyncMatchmaking(DWServicesAccess *this,int param_1)
+DWServicesAccess::GetAsyncMatchmaking(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_asyncMatchmaking;
 }
 
@@ -819,12 +823,12 @@ DWServicesAccess::GetAsyncMatchmaking(DWServicesAccess *this,int param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 DWServerInventory * __thiscall
-DWServicesAccess::GetServerInventory(DWServicesAccess *this,int param_1)
+DWServicesAccess::GetServerInventory(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_serverInventory;
 }
 
@@ -834,12 +838,12 @@ DWServicesAccess::GetServerInventory(DWServicesAccess *this,int param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 DWContentStreaming * __thiscall
-DWServicesAccess::GetContentStreaming(DWServicesAccess *this,int param_1)
+DWServicesAccess::GetContentStreaming(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_contentStreaming;
 }
 
@@ -848,12 +852,13 @@ DWServicesAccess::GetContentStreaming(DWServicesAccess *this,int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWPooledStorage * __thiscall DWServicesAccess::GetPooledStorage(DWServicesAccess *this,int param_1)
+DWPooledStorage * __thiscall
+DWServicesAccess::GetPooledStorage(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_pooledStorage;
 }
 
@@ -862,12 +867,12 @@ DWPooledStorage * __thiscall DWServicesAccess::GetPooledStorage(DWServicesAccess
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWTags * __thiscall DWServicesAccess::GetTagService(DWServicesAccess *this,int param_1)
+DWTags * __thiscall DWServicesAccess::GetTagService(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_tags;
 }
 
@@ -877,7 +882,7 @@ DWTags * __thiscall DWServicesAccess::GetTagService(DWServicesAccess *this,int p
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 DWStorageContext * __thiscall
-DWServicesAccess::GetStorageContext(DWServicesAccess *this,int param_1,char *param_2)
+DWServicesAccess::GetStorageContext(DWServicesAccess *this,int controllerIndex,char *context)
 
 {
   longlong lVar1;
@@ -888,9 +893,9 @@ DWServicesAccess::GetStorageContext(DWServicesAccess *this,int param_1,char *par
   lVar1 = 0;
   do {
     lVar2 = lVar1 + 1;
-    if ("unknown"[lVar1] != param_2[lVar1]) {
-      pDVar3 = GET_WRAPPER(this,param_1);
-      pDVar4 = DWStorage::getContext(&pDVar3->m_storage,param_2);
+    if ("unknown"[lVar1] != context[lVar1]) {
+      pDVar3 = GET_WRAPPER(this,controllerIndex);
+      pDVar4 = DWStorage::getContext(&pDVar3->m_storage,context);
       return pDVar4;
     }
     lVar1 = lVar2;
@@ -905,12 +910,13 @@ DWServicesAccess::GetStorageContext(DWServicesAccess *this,int param_1,char *par
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWObjectStore * __thiscall DWServicesAccess::GetObjectStore(DWServicesAccess *this,int param_1)
+DWObjectStore * __thiscall
+DWServicesAccess::GetObjectStore(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_objectStore;
 }
 
@@ -920,12 +926,12 @@ DWObjectStore * __thiscall DWServicesAccess::GetObjectStore(DWServicesAccess *th
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 DWPublisherVariables * __thiscall
-DWServicesAccess::GetPublisherVariables(DWServicesAccess *this,int param_1)
+DWServicesAccess::GetPublisherVariables(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_publisherVariables;
 }
 
@@ -934,12 +940,12 @@ DWServicesAccess::GetPublisherVariables(DWServicesAccess *this,int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWStats * __thiscall DWServicesAccess::GetStats(DWServicesAccess *this,int param_1)
+DWStats * __thiscall DWServicesAccess::GetStats(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_stats;
 }
 
@@ -948,12 +954,12 @@ DWStats * __thiscall DWServicesAccess::GetStats(DWServicesAccess *this,int param
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWCounter * __thiscall DWServicesAccess::GetCounter(DWServicesAccess *this,int param_1)
+DWCounter * __thiscall DWServicesAccess::GetCounter(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_counter;
 }
 
@@ -963,12 +969,12 @@ DWCounter * __thiscall DWServicesAccess::GetCounter(DWServicesAccess *this,int p
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 DWRichPresenceService * __thiscall
-DWServicesAccess::GetRichPresence(DWServicesAccess *this,int param_1)
+DWServicesAccess::GetRichPresence(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_richPresence;
 }
 
@@ -977,12 +983,12 @@ DWServicesAccess::GetRichPresence(DWServicesAccess *this,int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWGroup * __thiscall DWServicesAccess::GetGroup(DWServicesAccess *this,int param_1)
+DWGroup * __thiscall DWServicesAccess::GetGroup(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_group;
 }
 
@@ -991,12 +997,13 @@ DWGroup * __thiscall DWServicesAccess::GetGroup(DWServicesAccess *this,int param
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWKeyArchive * __thiscall DWServicesAccess::GetKeyArchive(DWServicesAccess *this,int param_1)
+DWKeyArchive * __thiscall
+DWServicesAccess::GetKeyArchive(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_keyArchive;
 }
 
@@ -1005,12 +1012,12 @@ DWKeyArchive * __thiscall DWServicesAccess::GetKeyArchive(DWServicesAccess *this
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWTeams * __thiscall DWServicesAccess::GetTeams(DWServicesAccess *this,int param_1)
+DWTeams * __thiscall DWServicesAccess::GetTeams(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_teams;
 }
 
@@ -1019,12 +1026,12 @@ DWTeams * __thiscall DWServicesAccess::GetTeams(DWServicesAccess *this,int param
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWProfiles * __thiscall DWServicesAccess::GetProfiles(DWServicesAccess *this,int param_1)
+DWProfiles * __thiscall DWServicesAccess::GetProfiles(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_profiles;
 }
 
@@ -1033,12 +1040,12 @@ DWProfiles * __thiscall DWServicesAccess::GetProfiles(DWServicesAccess *this,int
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWDML * __thiscall DWServicesAccess::GetDML(DWServicesAccess *this,int param_1)
+DWDML * __thiscall DWServicesAccess::GetDML(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_dml;
 }
 
@@ -1047,12 +1054,12 @@ DWDML * __thiscall DWServicesAccess::GetDML(DWServicesAccess *this,int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWUCD * __thiscall DWServicesAccess::GetUCD(DWServicesAccess *this,int param_1)
+DWUCD * __thiscall DWServicesAccess::GetUCD(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_ucd;
 }
 
@@ -1061,12 +1068,12 @@ DWUCD * __thiscall DWServicesAccess::GetUCD(DWServicesAccess *this,int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWUmbrella * __thiscall DWServicesAccess::GetUmbrella(DWServicesAccess *this,int param_1)
+DWUmbrella * __thiscall DWServicesAccess::GetUmbrella(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_umbrella;
 }
 
@@ -1075,12 +1082,12 @@ DWUmbrella * __thiscall DWServicesAccess::GetUmbrella(DWServicesAccess *this,int
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWUno * __thiscall DWServicesAccess::GetUno(DWServicesAccess *this,int param_1)
+DWUno * __thiscall DWServicesAccess::GetUno(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_uno;
 }
 
@@ -1089,12 +1096,13 @@ DWUno * __thiscall DWServicesAccess::GetUno(DWServicesAccess *this,int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWMarketplace * __thiscall DWServicesAccess::GetMarketPlace(DWServicesAccess *this,int param_1)
+DWMarketplace * __thiscall
+DWServicesAccess::GetMarketPlace(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_marketPlace;
 }
 
@@ -1104,12 +1112,12 @@ DWMarketplace * __thiscall DWServicesAccess::GetMarketPlace(DWServicesAccess *th
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 DWAchievementEngine * __thiscall
-DWServicesAccess::GetAchievementEngine(DWServicesAccess *this,int param_1)
+DWServicesAccess::GetAchievementEngine(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_achievementEngine;
 }
 
@@ -1119,12 +1127,12 @@ DWServicesAccess::GetAchievementEngine(DWServicesAccess *this,int param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 DWAchievementEngineClient * __thiscall
-DWServicesAccess::GetAchievementEngineClient(DWServicesAccess *this,int param_1)
+DWServicesAccess::GetAchievementEngineClient(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_achievementEngineClient;
 }
 
@@ -1133,12 +1141,12 @@ DWServicesAccess::GetAchievementEngineClient(DWServicesAccess *this,int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWReward * __thiscall DWServicesAccess::GetRewards(DWServicesAccess *this,int param_1)
+DWReward * __thiscall DWServicesAccess::GetRewards(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_reward;
 }
 
@@ -1157,12 +1165,12 @@ bool __thiscall DWContentStreaming::shouldRegisterForPump(DWContentStreaming *th
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 DWTitleUtilities * __thiscall
-DWServicesAccess::GetTitleUtilities(DWServicesAccess *this,int param_1)
+DWServicesAccess::GetTitleUtilities(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_titleUtilities;
 }
 
@@ -1171,12 +1179,12 @@ DWServicesAccess::GetTitleUtilities(DWServicesAccess *this,int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWEventLog * __thiscall DWServicesAccess::GetEventLog(DWServicesAccess *this,int param_1)
+DWEventLog * __thiscall DWServicesAccess::GetEventLog(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_eventLog;
 }
 
@@ -1186,12 +1194,12 @@ DWEventLog * __thiscall DWServicesAccess::GetEventLog(DWServicesAccess *this,int
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 DWMarketingComms * __thiscall
-DWServicesAccess::GetMarketingComms(DWServicesAccess *this,int param_1)
+DWServicesAccess::GetMarketingComms(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_marketingComms;
 }
 
@@ -1201,12 +1209,12 @@ DWServicesAccess::GetMarketingComms(DWServicesAccess *this,int param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 DWMatchScheduler * __thiscall
-DWServicesAccess::GetMatchScheduler(DWServicesAccess *this,int param_1)
+DWServicesAccess::GetMatchScheduler(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_matchScheduler;
 }
 
@@ -1215,12 +1223,12 @@ DWServicesAccess::GetMatchScheduler(DWServicesAccess *this,int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWMLG * __thiscall DWServicesAccess::GetMLG(DWServicesAccess *this,int param_1)
+DWMLG * __thiscall DWServicesAccess::GetMLG(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_mlg;
 }
 
@@ -1229,12 +1237,12 @@ DWMLG * __thiscall DWServicesAccess::GetMLG(DWServicesAccess *this,int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWMessaging * __thiscall DWServicesAccess::GetMessaging(DWServicesAccess *this,int param_1)
+DWMessaging * __thiscall DWServicesAccess::GetMessaging(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_messaging;
 }
 
@@ -1243,12 +1251,12 @@ DWMessaging * __thiscall DWServicesAccess::GetMessaging(DWServicesAccess *this,i
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWFriends * __thiscall DWServicesAccess::GetFriends(DWServicesAccess *this,int param_1)
+DWFriends * __thiscall DWServicesAccess::GetFriends(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_friends;
 }
 
@@ -1257,12 +1265,12 @@ DWFriends * __thiscall DWServicesAccess::GetFriends(DWServicesAccess *this,int p
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWUserLists * __thiscall DWServicesAccess::GetUserLists(DWServicesAccess *this,int param_1)
+DWUserLists * __thiscall DWServicesAccess::GetUserLists(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_userLists;
 }
 
@@ -1327,12 +1335,12 @@ DWServicesAccess::GetDataChannelManagerStandard(DWServicesAccess *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWABTesting * __thiscall DWServicesAccess::GetABTesting(DWServicesAccess *this,int param_1)
+DWABTesting * __thiscall DWServicesAccess::GetABTesting(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_abTesting;
 }
 
@@ -1341,12 +1349,12 @@ DWABTesting * __thiscall DWServicesAccess::GetABTesting(DWServicesAccess *this,i
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWLootGen * __thiscall DWServicesAccess::GetLootGen(DWServicesAccess *this,int param_1)
+DWLootGen * __thiscall DWServicesAccess::GetLootGen(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_lootGen;
 }
 
@@ -1355,16 +1363,16 @@ DWLootGen * __thiscall DWServicesAccess::GetLootGen(DWServicesAccess *this,int p
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWLogin * __thiscall DWServicesAccess::GetLogin(DWServicesAccess *this,int param_1)
+DWLogin * __thiscall DWServicesAccess::GetLogin(DWServicesAccess *this,int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwservicesaccess.cpp",0x274,
                        ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  return this->m_login + param_1;
+  return this->m_login + controllerIndex;
 }
 
 
@@ -1384,12 +1392,12 @@ char * __thiscall DWServicesAccess::getLoginRegion(DWServicesAccess *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 DWCrossPlatformIdentity * __thiscall
-DWServicesAccess::GetCrossPlatformIdentity(DWServicesAccess *this,int param_1)
+DWServicesAccess::GetCrossPlatformIdentity(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_crossPlatformIdentity;
 }
 
@@ -1398,12 +1406,12 @@ DWServicesAccess::GetCrossPlatformIdentity(DWServicesAccess *this,int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWClans * __thiscall DWServicesAccess::GetClans(DWServicesAccess *this,int param_1)
+DWClans * __thiscall DWServicesAccess::GetClans(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_clans;
 }
 
@@ -1412,12 +1420,13 @@ DWClans * __thiscall DWServicesAccess::GetClans(DWServicesAccess *this,int param
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-DWRegulations * __thiscall DWServicesAccess::GetRegulations(DWServicesAccess *this,int param_1)
+DWRegulations * __thiscall
+DWServicesAccess::GetRegulations(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_regulations;
 }
 
@@ -1427,12 +1436,12 @@ DWRegulations * __thiscall DWServicesAccess::GetRegulations(DWServicesAccess *th
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 DWRedeemableCodes * __thiscall
-DWServicesAccess::GetRedeemableCodes(DWServicesAccess *this,int param_1)
+DWServicesAccess::GetRedeemableCodes(DWServicesAccess *this,int controllerIndex)
 
 {
   DWWrappers *pDVar1;
   
-  pDVar1 = GET_WRAPPER(this,param_1);
+  pDVar1 = GET_WRAPPER(this,controllerIndex);
   return &pDVar1->m_redeemableCodes;
 }
 
@@ -1442,7 +1451,7 @@ DWServicesAccess::GetRedeemableCodes(DWServicesAccess *this,int param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __thiscall
-DWServicesAccess::GetConnectionID(DWServicesAccess *this,int param_1,ulong64 *param_2)
+DWServicesAccess::GetConnectionID(DWServicesAccess *this,int controllerIndex,ulong64 *connectionID)
 
 {
   char cVar1;
@@ -1450,8 +1459,8 @@ DWServicesAccess::GetConnectionID(DWServicesAccess *this,int param_1,ulong64 *pa
   ulong64 uVar3;
   ulonglong uVar4;
   
-  uVar4 = (ulonglong)param_1;
-  if (param_1 < 0) {
+  uVar4 = (ulonglong)controllerIndex;
+  if (controllerIndex < 0) {
     return false;
   }
   if (uVar4 < *(ulonglong *)&(this->m_wrappers).field_0x227c0) {
@@ -1462,9 +1471,9 @@ DWServicesAccess::GetConnectionID(DWServicesAccess *this,int param_1,ulong64 *pa
     }
     cVar1 = (*(code *)**(undefined8 **)(&(this->m_wrappers).field_0x4410 + uVar4 * 0x44f8))();
     if (cVar1 != '\0') {
-      pDVar2 = GET_WRAPPER(this,param_1);
+      pDVar2 = GET_WRAPPER(this,controllerIndex);
       uVar3 = DWLobbyService::getConnectionID(&pDVar2->m_lobbyService);
-      *param_2 = uVar3;
+      *connectionID = uVar3;
       return true;
     }
   }
@@ -1491,7 +1500,7 @@ void __thiscall DWAuthService::Cleanup(DWAuthService *this)
 
 // 140C2FAF0  getEnvironment  (dw/dwservicesaccess.cpp:704)
 
-bool __thiscall DWAuthService::getEnvironment(DWAuthService *this,bdEnvironment *param_1)
+bool __thiscall DWAuthService::getEnvironment(DWAuthService *this,bdEnvironment *env)
 
 {
   undefined1 uVar1;
@@ -1502,10 +1511,10 @@ bool __thiscall DWAuthService::getEnvironment(DWAuthService *this,bdEnvironment 
     uVar1 = (**(code **)(this->m_authService->_padding_ + 0x18))();
     return (bool)uVar1;
   }
-  param_1[0] = BD_ENVIRONMENT_MAX;
-  param_1[1] = BD_ENVIRONMENT_DEV;
-  param_1[2] = BD_ENVIRONMENT_DEV;
-  param_1[3] = BD_ENVIRONMENT_DEV;
+  env[0] = BD_ENVIRONMENT_MAX;
+  env[1] = BD_ENVIRONMENT_DEV;
+  env[2] = BD_ENVIRONMENT_DEV;
+  env[3] = BD_ENVIRONMENT_DEV;
   return false;
 }
 
@@ -1580,18 +1589,18 @@ void __thiscall DWWrappers::pump(DWWrappers *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall DWWrappers::init(DWWrappers *this,uint param_1)
+bool __thiscall DWWrappers::init(DWWrappers *this,uint controllerIndex)
 
 {
   bool bVar1;
   bool bVar2;
-  bdLobbyEventHandler *pbVar3;
+  bdLobbyEventHandler *eventHandler;
   
   if (this->m_isInited == false) {
-    this->m_controllerIndex = param_1;
+    this->m_controllerIndex = controllerIndex;
     this->m_isInited = true;
-    pbVar3 = dwGetLobbyEventHandlerForControllerIndex(param_1);
-    bVar1 = DWLobbyService::init(&this->m_lobbyService,pbVar3,this);
+    eventHandler = dwGetLobbyEventHandlerForControllerIndex(controllerIndex);
+    bVar1 = DWLobbyService::init(&this->m_lobbyService,eventHandler,this);
     bVar2 = DWMatchMaking::init(&this->m_matchmaking,this);
     if (!bVar2) {
       bVar1 = false;

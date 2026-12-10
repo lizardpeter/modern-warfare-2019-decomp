@@ -12,17 +12,17 @@ void __thiscall bfx::SystemReplayManager::~SystemReplayManager(SystemReplayManag
 
 // 1429ED900  LogEnableBatchProbeProcessing  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemreplay.cpp:53)
 
-void __cdecl bfx::LogEnableBatchProbeProcessing(SystemInstance *param_1,bool param_2)
+void __cdecl bfx::LogEnableBatchProbeProcessing(SystemInstance *pInstance,bool enable)
 
 {
   ReplayLogOut *pRVar1;
   
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SYSTEM,0,"EnableBatchProbeProcessing",0
-                     );
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SYSTEM,0,"EnableBatchProbeProcessing"
+                      ,0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x38))(pRVar1,"enable",param_2);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    (**(code **)(pRVar1->_padding_ + 0x38))(pRVar1,"enable",enable);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -30,16 +30,16 @@ void __cdecl bfx::LogEnableBatchProbeProcessing(SystemInstance *param_1,bool par
 
 // 1429ED970  LogGetProbeRequests  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemreplay.cpp:65)
 
-void __cdecl bfx::LogGetProbeRequests(SystemInstance *param_1,int param_2)
+void __cdecl bfx::LogGetProbeRequests(SystemInstance *pInstance,int arraySize)
 
 {
   ReplayLogOut *pRVar1;
   
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SYSTEM,1,"GetProbeRequests",0);
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SYSTEM,1,"GetProbeRequests",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x60))(pRVar1,"arraySize",param_2);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    (**(code **)(pRVar1->_padding_ + 0x60))(pRVar1,"arraySize",arraySize);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -47,56 +47,58 @@ void __cdecl bfx::LogGetProbeRequests(SystemInstance *param_1,int param_2)
 
 // 1429ED610  LogCollideData  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemreplay.cpp:77)
 
-void __cdecl bfx::LogCollideData(ReplayLogOut *param_1,CollideData *param_2)
+void __cdecl bfx::LogCollideData(ReplayLogOut *pLog,CollideData *collideData)
 
 {
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"CollideData");
-  (**(code **)(param_1->_padding_ + 0x40))(param_1,"m_probeUserData",param_2->m_probeUserData,0);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"CollideData");
+  (**(code **)(pLog->_padding_ + 0x40))(pLog,"m_probeUserData",collideData->m_probeUserData,0);
                     /* WARNING: Could not recover jumptable at 0x0001429ed656. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
   return;
 }
 
 
 // 1429ED9F0  LogProbeRequest  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemreplay.cpp:88)
 
-void __cdecl bfx::LogProbeRequest(ReplayLogOut *param_1,ProbeRequest *param_2)
+void __cdecl bfx::LogProbeRequest(ReplayLogOut *pLog,ProbeRequest *probeRequest)
 
 {
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"ProbeRequest");
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"CollideData");
-  (**(code **)(param_1->_padding_ + 0x40))
-            (param_1,"m_probeUserData",(param_2->m_data).m_probeUserData,0);
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
-  (**(code **)(param_1->_padding_ + 0x28))(param_1,"m_startPos",&param_2->m_startPos);
-  (**(code **)(param_1->_padding_ + 0x28))(param_1,"m_endPos",&param_2->m_endPos);
-  (**(code **)(param_1->_padding_ + 0x38))(param_1,"m_collided",param_2->m_collided);
-  (**(code **)(param_1->_padding_ + 0x28))(param_1,"m_collidePos",&param_2->m_collidePos);
-  (**(code **)(param_1->_padding_ + 0x60))(param_1,"m_requestID",param_2->m_requestID);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"ProbeRequest");
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"CollideData");
+  (**(code **)(pLog->_padding_ + 0x40))
+            (pLog,"m_probeUserData",(probeRequest->m_data).m_probeUserData,0);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
+  (**(code **)(pLog->_padding_ + 0x28))(pLog,"m_startPos",&probeRequest->m_startPos);
+  (**(code **)(pLog->_padding_ + 0x28))(pLog,"m_endPos",&probeRequest->m_endPos);
+  (**(code **)(pLog->_padding_ + 0x38))(pLog,"m_collided",probeRequest->m_collided);
+  (**(code **)(pLog->_padding_ + 0x28))(pLog,"m_collidePos",&probeRequest->m_collidePos);
+  (**(code **)(pLog->_padding_ + 0x60))(pLog,"m_requestID",probeRequest->m_requestID);
                     /* WARNING: Could not recover jumptable at 0x0001429edaba. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
   return;
 }
 
 
 // 1429EDFB0  LogSupplyProbeResults  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemreplay.cpp:104)
 
-void __cdecl bfx::LogSupplyProbeResults(SystemInstance *param_1,ProbeRequest *param_2,int param_3)
+void __cdecl
+bfx::LogSupplyProbeResults
+          (SystemInstance *pInstance,ProbeRequest *pProbeRequestArray,int numRequests)
 
 {
   ReplayLogOut *pRVar1;
   longlong lVar2;
   Vector3 *pVVar3;
   
-  lVar2 = (longlong)param_3;
+  lVar2 = (longlong)numRequests;
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SYSTEM,2,"SupplyProbeResults",0);
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SYSTEM,2,"SupplyProbeResults",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x60))(pRVar1,"numRequests",param_3);
-    if (0 < param_3) {
-      pVVar3 = &param_2->m_endPos;
+    (**(code **)(pRVar1->_padding_ + 0x60))(pRVar1,"numRequests",numRequests);
+    if (0 < numRequests) {
+      pVVar3 = &pProbeRequestArray->m_endPos;
       do {
         (**(code **)(pRVar1->_padding_ + 0x88))(pRVar1,"ProbeRequest");
         (**(code **)(pRVar1->_padding_ + 0x88))(pRVar1,"CollideData");
@@ -115,7 +117,7 @@ void __cdecl bfx::LogSupplyProbeResults(SystemInstance *param_1,ProbeRequest *pa
         lVar2 = lVar2 + -1;
       } while (lVar2 != 0);
     }
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -123,7 +125,7 @@ void __cdecl bfx::LogSupplyProbeResults(SystemInstance *param_1,ProbeRequest *pa
 
 // 1429ED3B0  LogAddResource  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemreplay.cpp:120)
 
-void __cdecl bfx::LogAddResource(SpaceHandle *param_1,char *param_2,ResourceOffset *param_3)
+void __cdecl bfx::LogAddResource(SpaceHandle *spaceHandle,char *pBinaryImage,ResourceOffset *offset)
 
 {
   uint uVar1;
@@ -132,7 +134,7 @@ void __cdecl bfx::LogAddResource(SpaceHandle *param_1,char *param_2,ResourceOffs
   ReplayLogOut *pRVar4;
   SystemInstance *pSVar5;
   
-  pSVar3 = GetSpace(param_1);
+  pSVar3 = GetSpace(spaceHandle);
   if (pSVar3 == (Space *)0x0) {
     pSVar5 = (SystemInstance *)0x0;
   }
@@ -142,15 +144,16 @@ void __cdecl bfx::LogAddResource(SpaceHandle *param_1,char *param_2,ResourceOffs
   pRVar4 = ReplayRecorder::OpenLogEvent
                      (pSVar5->m_pReplayRecorder,COMPONENTID_SYSTEM,3,"AddResource",0);
   if (pRVar4 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_1);
+    uVar1 = GetSpaceID(spaceHandle);
     (**(code **)(pRVar4->_padding_ + 0x48))(pRVar4,"spaceID",uVar1,0);
-    (**(code **)(pRVar4->_padding_ + 0x28))(pRVar4,"position_offset",param_3);
-    (**(code **)(pRVar4->_padding_ + 0x20))(pRVar4,"rotation_offset",&param_3->m_rotationOffset);
-    (**(code **)(pRVar4->_padding_ + 0x60))(pRVar4,"layer_offset",param_3->m_layerOffset);
-    (**(code **)(pRVar4->_padding_ + 0x48))(pRVar4,"image_ptr",(ulonglong)param_2 & 0xffffffff,1);
-    iVar2 = BinaryImageIn::GetImageSize(param_2);
+    (**(code **)(pRVar4->_padding_ + 0x28))(pRVar4,"position_offset",offset);
+    (**(code **)(pRVar4->_padding_ + 0x20))(pRVar4,"rotation_offset",&offset->m_rotationOffset);
+    (**(code **)(pRVar4->_padding_ + 0x60))(pRVar4,"layer_offset",offset->m_layerOffset);
+    (**(code **)(pRVar4->_padding_ + 0x48))
+              (pRVar4,"image_ptr",(ulonglong)pBinaryImage & 0xffffffff,1);
+    iVar2 = BinaryImageIn::GetImageSize(pBinaryImage);
     (**(code **)(pRVar4->_padding_ + 0x48))(pRVar4,"image_size",iVar2,0);
-    (**(code **)(pRVar4->_padding_ + 0x80))(pRVar4,param_2,iVar2);
+    (**(code **)(pRVar4->_padding_ + 0x80))(pRVar4,pBinaryImage,iVar2);
     ReplayRecorder::CloseLogEvent(pSVar5->m_pReplayRecorder);
   }
   return;
@@ -159,7 +162,7 @@ void __cdecl bfx::LogAddResource(SpaceHandle *param_1,char *param_2,ResourceOffs
 
 // 1429EDB80  LogRemoveResource  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemreplay.cpp:140)
 
-void __cdecl bfx::LogRemoveResource(SpaceHandle *param_1,char *param_2)
+void __cdecl bfx::LogRemoveResource(SpaceHandle *spaceHandle,char *pBinaryImage)
 
 {
   uint uVar1;
@@ -167,7 +170,7 @@ void __cdecl bfx::LogRemoveResource(SpaceHandle *param_1,char *param_2)
   ReplayLogOut *pRVar3;
   SystemInstance *pSVar4;
   
-  pSVar2 = GetSpace(param_1);
+  pSVar2 = GetSpace(spaceHandle);
   if (pSVar2 == (Space *)0x0) {
     pSVar4 = (SystemInstance *)0x0;
   }
@@ -177,9 +180,10 @@ void __cdecl bfx::LogRemoveResource(SpaceHandle *param_1,char *param_2)
   pRVar3 = ReplayRecorder::OpenLogEvent
                      (pSVar4->m_pReplayRecorder,COMPONENTID_SYSTEM,4,"RemoveResource",0);
   if (pRVar3 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_1);
+    uVar1 = GetSpaceID(spaceHandle);
     (**(code **)(pRVar3->_padding_ + 0x48))(pRVar3,"spaceID",uVar1,0);
-    (**(code **)(pRVar3->_padding_ + 0x48))(pRVar3,"image_ptr",(ulonglong)param_2 & 0xffffffff,1);
+    (**(code **)(pRVar3->_padding_ + 0x48))
+              (pRVar3,"image_ptr",(ulonglong)pBinaryImage & 0xffffffff,1);
     ReplayRecorder::CloseLogEvent(pSVar4->m_pReplayRecorder);
   }
   return;
@@ -188,16 +192,16 @@ void __cdecl bfx::LogRemoveResource(SpaceHandle *param_1,char *param_2)
 
 // 1429EDB00  LogRelocateWorld  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemreplay.cpp:154)
 
-void __cdecl bfx::LogRelocateWorld(SystemInstance *param_1,Vector3 *param_2)
+void __cdecl bfx::LogRelocateWorld(SystemInstance *pInstance,Vector3 *deltaPos)
 
 {
   ReplayLogOut *pRVar1;
   
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SYSTEM,5,"RelocateWorld",0);
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SYSTEM,5,"RelocateWorld",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"offset",param_2);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"offset",deltaPos);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -205,17 +209,18 @@ void __cdecl bfx::LogRelocateWorld(SystemInstance *param_1,Vector3 *param_2)
 
 // 1429ED330  LogAddInformationalReplayString  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemreplay.cpp:166)
 
-void __cdecl bfx::LogAddInformationalReplayString(SystemInstance *param_1,String *param_2)
+void __cdecl
+bfx::LogAddInformationalReplayString(SystemInstance *pInstance,String *informationalString)
 
 {
   ReplayLogOut *pRVar1;
   
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SYSTEM,6,"AddInformationalReplayString"
-                      ,0);
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SYSTEM,6,
+                      "AddInformationalReplayString",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 8))(pRVar1,"informationalString",param_2);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    (**(code **)(pRVar1->_padding_ + 8))(pRVar1,"informationalString",informationalString);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -244,19 +249,19 @@ void __cdecl bfx::LogClearThreadLocalData(void)
 
 // 1429ED670  LogCoreSystemSimulate  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemreplay.cpp:187)
 
-void __cdecl bfx::LogCoreSystemSimulate(SystemInstance *param_1,float param_2)
+void __cdecl bfx::LogCoreSystemSimulate(SystemInstance *pInstance,float simTime)
 
 {
   ReplayLogOut *pRVar1;
   undefined1 in_register_00001244 [12];
   undefined1 auVar2 [64];
   
-  auVar2 = ZEXT1664(CONCAT124(in_register_00001244,param_2));
+  auVar2 = ZEXT1664(CONCAT124(in_register_00001244,simTime));
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SYSTEM,8,"CoreSystemSimulate",0);
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SYSTEM,8,"CoreSystemSimulate",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
     (**(code **)(pRVar1->_padding_ + 0x30))(pRVar1,"simTime",auVar2._0_8_);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -264,19 +269,19 @@ void __cdecl bfx::LogCoreSystemSimulate(SystemInstance *param_1,float param_2)
 
 // 1429EE250  LogSystemSimulate  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemreplay.cpp:200)
 
-void __cdecl bfx::LogSystemSimulate(SystemInstance *param_1,float param_2)
+void __cdecl bfx::LogSystemSimulate(SystemInstance *pInstance,float simTime)
 
 {
   ReplayLogOut *pRVar1;
   undefined1 in_register_00001244 [12];
   undefined1 auVar2 [64];
   
-  auVar2 = ZEXT1664(CONCAT124(in_register_00001244,param_2));
+  auVar2 = ZEXT1664(CONCAT124(in_register_00001244,simTime));
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SYSTEM,9,"SystemSimulate",0);
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SYSTEM,9,"SystemSimulate",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
     (**(code **)(pRVar1->_padding_ + 0x30))(pRVar1,"simTime",auVar2._0_8_);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -284,20 +289,20 @@ void __cdecl bfx::LogSystemSimulate(SystemInstance *param_1,float param_2)
 
 // 1429EE170  LogSystemDraw  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemreplay.cpp:212)
 
-void __cdecl bfx::LogSystemDraw(SystemInstance *param_1,DrawCullParams *param_2)
+void __cdecl bfx::LogSystemDraw(SystemInstance *pInstance,DrawCullParams *pDrawCullParams)
 
 {
   ReplayLogOut *pRVar1;
   
-  if ((param_2 != (DrawCullParams *)0x0) &&
+  if ((pDrawCullParams != (DrawCullParams *)0x0) &&
      (pRVar1 = ReplayRecorder::OpenLogEvent
-                         (param_1->m_pReplayRecorder,COMPONENTID_SYSTEM,10,"SystemDraw",0),
+                         (pInstance->m_pReplayRecorder,COMPONENTID_SYSTEM,10,"SystemDraw",0),
      pRVar1 != (ReplayLogOut *)0x0)) {
-    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"m_cameraPos",param_2);
-    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"m_cameraDir",&param_2->m_cameraDir);
-    (**(code **)(pRVar1->_padding_ + 0x30))(pRVar1,"m_farClipDist",param_2->m_farClipDist);
-    (**(code **)(pRVar1->_padding_ + 0x30))(pRVar1,"m_fov",param_2->m_fov);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"m_cameraPos",pDrawCullParams);
+    (**(code **)(pRVar1->_padding_ + 0x28))(pRVar1,"m_cameraDir",&pDrawCullParams->m_cameraDir);
+    (**(code **)(pRVar1->_padding_ + 0x30))(pRVar1,"m_farClipDist",pDrawCullParams->m_farClipDist);
+    (**(code **)(pRVar1->_padding_ + 0x30))(pRVar1,"m_fov",pDrawCullParams->m_fov);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -305,7 +310,7 @@ void __cdecl bfx::LogSystemDraw(SystemInstance *param_1,DrawCullParams *param_2)
 
 // 1429EDC60  LogSpaceHandleSetPos  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemreplay.cpp:230)
 
-void __cdecl bfx::LogSpaceHandleSetPos(SpaceHandle *param_1,Vector3 *param_2)
+void __cdecl bfx::LogSpaceHandleSetPos(SpaceHandle *spaceHandle,Vector3 *pos)
 
 {
   uint uVar1;
@@ -313,7 +318,7 @@ void __cdecl bfx::LogSpaceHandleSetPos(SpaceHandle *param_1,Vector3 *param_2)
   ReplayLogOut *pRVar3;
   SystemInstance *pSVar4;
   
-  pSVar2 = GetSpace(param_1);
+  pSVar2 = GetSpace(spaceHandle);
   if (pSVar2 == (Space *)0x0) {
     pSVar4 = (SystemInstance *)0x0;
   }
@@ -323,9 +328,9 @@ void __cdecl bfx::LogSpaceHandleSetPos(SpaceHandle *param_1,Vector3 *param_2)
   pRVar3 = ReplayRecorder::OpenLogEvent
                      (pSVar4->m_pReplayRecorder,COMPONENTID_SYSTEM,0xb,"SpaceHandle::SetPos",0);
   if (pRVar3 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_1);
+    uVar1 = GetSpaceID(spaceHandle);
     (**(code **)(pRVar3->_padding_ + 0x48))(pRVar3,"spaceID",uVar1,0);
-    (**(code **)(pRVar3->_padding_ + 0x28))(pRVar3,"pos",param_2);
+    (**(code **)(pRVar3->_padding_ + 0x28))(pRVar3,"pos",pos);
     ReplayRecorder::CloseLogEvent(pSVar4->m_pReplayRecorder);
   }
   return;
@@ -334,7 +339,7 @@ void __cdecl bfx::LogSpaceHandleSetPos(SpaceHandle *param_1,Vector3 *param_2)
 
 // 1429EDD30  LogSpaceHandleSetRot  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemreplay.cpp:244)
 
-void __cdecl bfx::LogSpaceHandleSetRot(SpaceHandle *param_1,Quaternion *param_2)
+void __cdecl bfx::LogSpaceHandleSetRot(SpaceHandle *spaceHandle,Quaternion *rot)
 
 {
   uint uVar1;
@@ -342,7 +347,7 @@ void __cdecl bfx::LogSpaceHandleSetRot(SpaceHandle *param_1,Quaternion *param_2)
   ReplayLogOut *pRVar3;
   SystemInstance *pSVar4;
   
-  pSVar2 = GetSpace(param_1);
+  pSVar2 = GetSpace(spaceHandle);
   if (pSVar2 == (Space *)0x0) {
     pSVar4 = (SystemInstance *)0x0;
   }
@@ -352,9 +357,9 @@ void __cdecl bfx::LogSpaceHandleSetRot(SpaceHandle *param_1,Quaternion *param_2)
   pRVar3 = ReplayRecorder::OpenLogEvent
                      (pSVar4->m_pReplayRecorder,COMPONENTID_SYSTEM,0xc,"SpaceHandle::SetRot",0);
   if (pRVar3 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_1);
+    uVar1 = GetSpaceID(spaceHandle);
     (**(code **)(pRVar3->_padding_ + 0x48))(pRVar3,"spaceID",uVar1,0);
-    (**(code **)(pRVar3->_padding_ + 0x20))(pRVar3,"rot",param_2);
+    (**(code **)(pRVar3->_padding_ + 0x20))(pRVar3,"rot",rot);
     ReplayRecorder::CloseLogEvent(pSVar4->m_pReplayRecorder);
   }
   return;
@@ -363,7 +368,7 @@ void __cdecl bfx::LogSpaceHandleSetRot(SpaceHandle *param_1,Quaternion *param_2)
 
 // 1429EDE00  LogSpaceHandleSetUserData  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemreplay.cpp:258)
 
-void __cdecl bfx::LogSpaceHandleSetUserData(SpaceHandle *param_1,uint param_2)
+void __cdecl bfx::LogSpaceHandleSetUserData(SpaceHandle *spaceHandle,uint userData)
 
 {
   uint uVar1;
@@ -371,7 +376,7 @@ void __cdecl bfx::LogSpaceHandleSetUserData(SpaceHandle *param_1,uint param_2)
   ReplayLogOut *pRVar3;
   SystemInstance *pSVar4;
   
-  pSVar2 = GetSpace(param_1);
+  pSVar2 = GetSpace(spaceHandle);
   if (pSVar2 == (Space *)0x0) {
     pSVar4 = (SystemInstance *)0x0;
   }
@@ -382,9 +387,9 @@ void __cdecl bfx::LogSpaceHandleSetUserData(SpaceHandle *param_1,uint param_2)
                      (pSVar4->m_pReplayRecorder,COMPONENTID_SYSTEM,0xd,"SpaceHandle::SetUserData",0)
   ;
   if (pRVar3 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_1);
+    uVar1 = GetSpaceID(spaceHandle);
     (**(code **)(pRVar3->_padding_ + 0x48))(pRVar3,"spaceID",uVar1,0);
-    (**(code **)(pRVar3->_padding_ + 0x48))(pRVar3,"userData",param_2,0);
+    (**(code **)(pRVar3->_padding_ + 0x48))(pRVar3,"userData",userData,0);
     ReplayRecorder::CloseLogEvent(pSVar4->m_pReplayRecorder);
   }
   return;
@@ -393,7 +398,7 @@ void __cdecl bfx::LogSpaceHandleSetUserData(SpaceHandle *param_1,uint param_2)
 
 // 1429EDED0  LogSpaceHandleSimulate  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemreplay.cpp:272)
 
-void __cdecl bfx::LogSpaceHandleSimulate(SpaceHandle *param_1,float param_2)
+void __cdecl bfx::LogSpaceHandleSimulate(SpaceHandle *spaceHandle,float simTime)
 
 {
   uint uVar1;
@@ -403,8 +408,8 @@ void __cdecl bfx::LogSpaceHandleSimulate(SpaceHandle *param_1,float param_2)
   undefined1 in_register_00001244 [12];
   undefined1 auVar5 [64];
   
-  auVar5 = ZEXT1664(CONCAT124(in_register_00001244,param_2));
-  pSVar2 = GetSpace(param_1);
+  auVar5 = ZEXT1664(CONCAT124(in_register_00001244,simTime));
+  pSVar2 = GetSpace(spaceHandle);
   if (pSVar2 == (Space *)0x0) {
     pSVar4 = (SystemInstance *)0x0;
   }
@@ -414,7 +419,7 @@ void __cdecl bfx::LogSpaceHandleSimulate(SpaceHandle *param_1,float param_2)
   pRVar3 = ReplayRecorder::OpenLogEvent
                      (pSVar4->m_pReplayRecorder,COMPONENTID_SYSTEM,0xe,"SpaceHandle::Simulate",0);
   if (pRVar3 != (ReplayLogOut *)0x0) {
-    uVar1 = GetSpaceID(param_1);
+    uVar1 = GetSpaceID(spaceHandle);
     (**(code **)(pRVar3->_padding_ + 0x48))(pRVar3,"spaceID",uVar1,0);
     (**(code **)(pRVar3->_padding_ + 0x30))(pRVar3,"simTime",auVar5._0_8_);
     ReplayRecorder::CloseLogEvent(pSVar4->m_pReplayRecorder);
@@ -425,16 +430,16 @@ void __cdecl bfx::LogSpaceHandleSimulate(SpaceHandle *param_1,float param_2)
 
 // 1429ED6F0  LogCreateSpace  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemreplay.cpp:286)
 
-void __cdecl bfx::LogCreateSpace(SystemInstance *param_1,uint param_2)
+void __cdecl bfx::LogCreateSpace(SystemInstance *pInstance,uint spaceID)
 
 {
   ReplayLogOut *pRVar1;
   
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SYSTEM,0xf,"CreateSpace",0);
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SYSTEM,0xf,"CreateSpace",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"spaceID",param_2,0);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"spaceID",spaceID,0);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -442,16 +447,16 @@ void __cdecl bfx::LogCreateSpace(SystemInstance *param_1,uint param_2)
 
 // 1429ED770  LogDestroySpace  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemreplay.cpp:298)
 
-void __cdecl bfx::LogDestroySpace(SystemInstance *param_1,uint param_2)
+void __cdecl bfx::LogDestroySpace(SystemInstance *pInstance,uint spaceID)
 
 {
   ReplayLogOut *pRVar1;
   
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SYSTEM,0x10,"DestroySpace",0);
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SYSTEM,0x10,"DestroySpace",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"spaceID",param_2,0);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    (**(code **)(pRVar1->_padding_ + 0x48))(pRVar1,"spaceID",spaceID,0);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -459,16 +464,17 @@ void __cdecl bfx::LogDestroySpace(SystemInstance *param_1,uint param_2)
 
 // 1429ED880  LogEnableAsyncSimulation  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemreplay.cpp:310)
 
-void __cdecl bfx::LogEnableAsyncSimulation(SystemInstance *param_1,bool param_2)
+void __cdecl bfx::LogEnableAsyncSimulation(SystemInstance *pInstance,bool enable)
 
 {
   ReplayLogOut *pRVar1;
   
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SYSTEM,0x11,"EnableAsyncSimulation",0);
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SYSTEM,0x11,"EnableAsyncSimulation",0
+                     );
   if (pRVar1 != (ReplayLogOut *)0x0) {
-    (**(code **)(pRVar1->_padding_ + 0x38))(pRVar1,"enable",param_2);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    (**(code **)(pRVar1->_padding_ + 0x38))(pRVar1,"enable",enable);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -476,41 +482,39 @@ void __cdecl bfx::LogEnableAsyncSimulation(SystemInstance *param_1,bool param_2)
 
 // 1429ED530  LogAsyncSimSpec  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemreplay.cpp:322)
 
-void __cdecl bfx::LogAsyncSimSpec(ReplayLogOut *param_1,AsyncSimSpec *param_2)
+void __cdecl bfx::LogAsyncSimSpec(ReplayLogOut *pLog,AsyncSimSpec *spec)
 
 {
-  (**(code **)(param_1->_padding_ + 0x88))(param_1,"AsyncSimSpec");
-  (**(code **)(param_1->_padding_ + 0x38))
-            (param_1,"m_applyThreadPriority",param_2->m_applyThreadPriority);
-  (**(code **)(param_1->_padding_ + 0x60))(param_1,"m_threadPriority",param_2->m_threadPriority);
+  (**(code **)(pLog->_padding_ + 0x88))(pLog,"AsyncSimSpec");
+  (**(code **)(pLog->_padding_ + 0x38))(pLog,"m_applyThreadPriority",spec->m_applyThreadPriority);
+  (**(code **)(pLog->_padding_ + 0x60))(pLog,"m_threadPriority",spec->m_threadPriority);
                     /* WARNING: Could not recover jumptable at 0x0001429ed588. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(param_1->_padding_ + 0x90))(param_1);
+  (**(code **)(pLog->_padding_ + 0x90))(pLog);
   return;
 }
 
 
 // 1429EE2D0  LogSystemSimulateAsync  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemreplay.cpp:334)
 
-void __cdecl
-bfx::LogSystemSimulateAsync(SystemInstance *param_1,float param_2,AsyncSimSpec *param_3)
+void __cdecl bfx::LogSystemSimulateAsync(SystemInstance *pInstance,float simTime,AsyncSimSpec *spec)
 
 {
   ReplayLogOut *pRVar1;
   undefined1 in_register_00001244 [12];
   undefined1 auVar2 [64];
   
-  auVar2 = ZEXT1664(CONCAT124(in_register_00001244,param_2));
+  auVar2 = ZEXT1664(CONCAT124(in_register_00001244,simTime));
   pRVar1 = ReplayRecorder::OpenLogEvent
-                     (param_1->m_pReplayRecorder,COMPONENTID_SYSTEM,0x12,"SystemSimulateAsync",0);
+                     (pInstance->m_pReplayRecorder,COMPONENTID_SYSTEM,0x12,"SystemSimulateAsync",0);
   if (pRVar1 != (ReplayLogOut *)0x0) {
     (**(code **)(pRVar1->_padding_ + 0x30))(pRVar1,"simTime",auVar2._0_8_);
     (**(code **)(pRVar1->_padding_ + 0x88))(pRVar1,"AsyncSimSpec");
     (**(code **)(pRVar1->_padding_ + 0x38))
-              (pRVar1,"m_applyThreadPriority",param_3->m_applyThreadPriority);
-    (**(code **)(pRVar1->_padding_ + 0x60))(pRVar1,"m_threadPriority",param_3->m_threadPriority);
+              (pRVar1,"m_applyThreadPriority",spec->m_applyThreadPriority);
+    (**(code **)(pRVar1->_padding_ + 0x60))(pRVar1,"m_threadPriority",spec->m_threadPriority);
     (**(code **)(pRVar1->_padding_ + 0x90))(pRVar1);
-    ReplayRecorder::CloseLogEvent(param_1->m_pReplayRecorder);
+    ReplayRecorder::CloseLogEvent(pInstance->m_pReplayRecorder);
   }
   return;
 }
@@ -521,7 +525,7 @@ bfx::LogSystemSimulateAsync(SystemInstance *param_1,float param_2,AsyncSimSpec *
 // ptradd PTRSUB 1564a4080 120 1
 // ptradd PTRSUB 1564a4080 120 1
 
-void __cdecl bfx::LogEnableAsserts(bool param_1)
+void __cdecl bfx::LogEnableAsserts(bool enable)
 
 {
   ReplayLogOut *pRVar1;
@@ -531,7 +535,7 @@ void __cdecl bfx::LogEnableAsserts(bool param_1)
                        (g_pCurInstance->m_pReplayRecorder,COMPONENTID_SYSTEM,0x13,"EnableAsserts",0)
     ;
     if (pRVar1 != (ReplayLogOut *)0x0) {
-      (**(code **)(pRVar1->_padding_ + 0x38))(pRVar1,"enable",param_1);
+      (**(code **)(pRVar1->_padding_ + 0x38))(pRVar1,"enable",enable);
       ReplayRecorder::CloseLogEvent(g_pCurInstance->m_pReplayRecorder);
       return;
     }
@@ -547,7 +551,7 @@ void __cdecl bfx::LogEnableAsserts(bool param_1)
 
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::SpaceHandle>_>::expand_cap
-          (Array<bfx::Pair<unsigned_int,bfx::SpaceHandle>_> *this,int param_1)
+          (Array<bfx::Pair<unsigned_int,bfx::SpaceHandle>_> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -557,8 +561,8 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::SpaceHandle>_>::expand_cap
   Pair<unsigned_int,bfx::SpaceHandle> *pPVar4;
   
   pPVar1 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,(uint)(byte)this->m_flags
+                     );
   iVar3 = 0;
   pPVar4 = pPVar1;
   if (0 < this->m_size) {
@@ -588,7 +592,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::SpaceHandle>_>::expand_cap
     }
   }
   this->m_data = pPVar1;
-  this->m_cap = param_1;
+  this->m_cap = size;
   return;
 }
 
@@ -598,7 +602,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::SpaceHandle>_>::expand_cap
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::ImageRecord>::expand_cap(Array<bfx::ImageRecord> *this,int param_1)
+void __thiscall bfx::Array<bfx::ImageRecord>::expand_cap(Array<bfx::ImageRecord> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -608,7 +612,7 @@ void __thiscall bfx::Array<bfx::ImageRecord>::expand_cap(Array<bfx::ImageRecord>
   ImageRecord *pIVar4;
   
   pIVar1 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0x18,
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size * 0x18,
                       (uint)(byte)this->m_flags);
   iVar3 = 0;
   pIVar4 = pIVar1;
@@ -640,7 +644,7 @@ void __thiscall bfx::Array<bfx::ImageRecord>::expand_cap(Array<bfx::ImageRecord>
     }
   }
   this->m_data = pIVar1;
-  this->m_cap = param_1;
+  this->m_cap = size;
   return;
 }
 
@@ -649,7 +653,7 @@ void __thiscall bfx::Array<bfx::ImageRecord>::expand_cap(Array<bfx::ImageRecord>
 
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::SpaceHandle>_>::shrink
-          (Array<bfx::Pair<unsigned_int,bfx::SpaceHandle>_> *this,int param_1)
+          (Array<bfx::Pair<unsigned_int,bfx::SpaceHandle>_> *this,int size)
 
 {
   int iVar1;
@@ -657,26 +661,26 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::SpaceHandle>_>::shrink
   ulonglong uVar3;
   
   iVar1 = this->m_size + -1;
-  if (param_1 <= iVar1) {
+  if (size <= iVar1) {
     lVar2 = (longlong)iVar1 << 4;
-    uVar3 = (ulonglong)((iVar1 - param_1) + 1);
+    uVar3 = (ulonglong)((iVar1 - size) + 1);
     do {
       SpaceHandle::~SpaceHandle
                 ((SpaceHandle *)((longlong)&(this->m_data->m_second).m_pProxy + lVar2));
       lVar2 = lVar2 + -0x10;
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
-    this->m_size = param_1;
+    this->m_size = size;
     return;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 1429EFCB0  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::ImageRecord>::shrink(Array<bfx::ImageRecord> *this,int param_1)
+void __thiscall bfx::Array<bfx::ImageRecord>::shrink(Array<bfx::ImageRecord> *this,int size)
 
 {
   int iVar1;
@@ -684,9 +688,9 @@ void __thiscall bfx::Array<bfx::ImageRecord>::shrink(Array<bfx::ImageRecord> *th
   ulonglong uVar3;
   
   iVar1 = this->m_size + -1;
-  if (param_1 <= iVar1) {
+  if (size <= iVar1) {
     lVar2 = (longlong)iVar1 * 0x18;
-    uVar3 = (ulonglong)((iVar1 - param_1) + 1);
+    uVar3 = (ulonglong)((iVar1 - size) + 1);
     do {
       SpaceHandle::~SpaceHandle
                 ((SpaceHandle *)((longlong)&(this->m_data->m_spaceHandle).m_pProxy + lVar2));
@@ -694,7 +698,7 @@ void __thiscall bfx::Array<bfx::ImageRecord>::shrink(Array<bfx::ImageRecord> *th
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -704,7 +708,7 @@ void __thiscall bfx::Array<bfx::ImageRecord>::shrink(Array<bfx::ImageRecord> *th
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::SpaceHandle>_>::erase
           (Array<bfx::Pair<unsigned_int,bfx::SpaceHandle>_> *this,
-          Pair<unsigned_int,bfx::SpaceHandle> *param_1)
+          Pair<unsigned_int,bfx::SpaceHandle> *ptr)
 
 {
   int iVar1;
@@ -712,11 +716,11 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::SpaceHandle>_>::erase
   
   iVar1 = this->m_size;
   pPVar2 = this->m_data;
-  for (; param_1 < pPVar2 + (iVar1 + -1); param_1 = param_1 + 1) {
-    param_1->m_first = param_1[1].m_first;
-    SpaceHandle::operator=(&param_1->m_second,&param_1[1].m_second);
+  for (; ptr < pPVar2 + (iVar1 + -1); ptr = ptr + 1) {
+    ptr->m_first = ptr[1].m_first;
+    SpaceHandle::operator=(&ptr->m_second,&ptr[1].m_second);
   }
-  SpaceHandle::~SpaceHandle(&param_1->m_second);
+  SpaceHandle::~SpaceHandle(&ptr->m_second);
   this->m_size = this->m_size + -1;
   return;
 }
@@ -724,8 +728,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::SpaceHandle>_>::erase
 
 // 1429EF6D0  erase  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:388)
 
-void __thiscall
-bfx::Array<bfx::ImageRecord>::erase(Array<bfx::ImageRecord> *this,ImageRecord *param_1)
+void __thiscall bfx::Array<bfx::ImageRecord>::erase(Array<bfx::ImageRecord> *this,ImageRecord *ptr)
 
 {
   int iVar1;
@@ -733,12 +736,12 @@ bfx::Array<bfx::ImageRecord>::erase(Array<bfx::ImageRecord> *this,ImageRecord *p
   
   iVar1 = this->m_size;
   pIVar2 = this->m_data;
-  for (; param_1 < pIVar2 + (iVar1 + -1); param_1 = param_1 + 1) {
-    param_1->m_pBinaryImage = param_1[1].m_pBinaryImage;
-    param_1->m_origImagePtr = param_1[1].m_origImagePtr;
-    SpaceHandle::operator=(&param_1->m_spaceHandle,&param_1[1].m_spaceHandle);
+  for (; ptr < pIVar2 + (iVar1 + -1); ptr = ptr + 1) {
+    ptr->m_pBinaryImage = ptr[1].m_pBinaryImage;
+    ptr->m_origImagePtr = ptr[1].m_origImagePtr;
+    SpaceHandle::operator=(&ptr->m_spaceHandle,&ptr[1].m_spaceHandle);
   }
-  SpaceHandle::~SpaceHandle(&param_1->m_spaceHandle);
+  SpaceHandle::~SpaceHandle(&ptr->m_spaceHandle);
   this->m_size = this->m_size + -1;
   return;
 }
@@ -762,7 +765,7 @@ SystemReplayManagerImpl * __cdecl bfx::GetSRM(void)
 // global DAT_1564a4074 1564a4074 HighGlobal int (4)
 // ptradd PTRSUB 1564a4080 136 1
 
-SpaceHandle * __cdecl bfx::GetSpace(uint param_1)
+SpaceHandle * __cdecl bfx::GetSpace(uint spaceID)
 
 {
   SystemReplayManager *pSVar1;
@@ -770,13 +773,13 @@ SpaceHandle * __cdecl bfx::GetSpace(uint param_1)
   Space *pSVar3;
   int iVar4;
   
-  if (param_1 == 0xffffffff) {
+  if (spaceID == 0xffffffff) {
     pSVar2 = SystemInstance::GetInvalidSpaceHandle(g_pCurInstance);
     return pSVar2;
   }
   pSVar2 = SystemInstance::GetDefaultSpaceHandle(g_pCurInstance);
   pSVar3 = GetSpace(pSVar2);
-  if (pSVar3->m_spaceID == param_1) {
+  if (pSVar3->m_spaceID == spaceID) {
     pSVar2 = SystemInstance::GetDefaultSpaceHandle(g_pCurInstance);
     return pSVar2;
   }
@@ -784,7 +787,7 @@ SpaceHandle * __cdecl bfx::GetSpace(uint param_1)
   if (0 < *(int *)(pSVar1 + 3)) {
     iVar4 = 0;
     do {
-      if (*(uint *)((longlong)pSVar1[2] + (longlong)iVar4 * 0x10) == param_1) {
+      if (*(uint *)((longlong)pSVar1[2] + (longlong)iVar4 * 0x10) == spaceID) {
         return (SpaceHandle *)((longlong)pSVar1[2] + 8 + (longlong)iVar4 * 0x10);
       }
       iVar4 = iVar4 + 1;
@@ -988,7 +991,7 @@ bfx::Array<bfx::ImageRecord>::~Array<bfx::ImageRecord>(Array<bfx::ImageRecord> *
 // 1429ED050  DebugSaveNavgraphResourceFileToDisk  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemreplay.cpp:488)
 // global ithFile 1564a4078 HighGlobal int (4)
 
-void __cdecl bfx::DebugSaveNavgraphResourceFileToDisk(void *param_1,uint param_2)
+void __cdecl bfx::DebugSaveNavgraphResourceFileToDisk(void *pBinaryImage,uint imageSize)
 
 {
   FILE *_File;
@@ -997,7 +1000,7 @@ void __cdecl bfx::DebugSaveNavgraphResourceFileToDisk(void *param_1,uint param_2
   sprintf(local_408,"./debugSavedResourceFile%d.bfx_res");
   _File = fopen(local_408,"wb");
   if (_File != (FILE *)0x0) {
-    fwrite(param_1,(ulonglong)param_2,1,_File);
+    fwrite(pBinaryImage,(ulonglong)imageSize,1,_File);
     fclose(_File);
     ithFile = ithFile + 1;
   }
@@ -1014,7 +1017,7 @@ void __cdecl bfx::DebugSaveNavgraphResourceFileToDisk(void *param_1,uint param_2
 // ptradd PTRSUB 1564a4080 136 1
 // ptradd PTRSUB 1564a4080 8 1
 
-bool __cdecl bfx::ReplayAddResource(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayAddResource(ReplayLogIn *pLog)
 
 {
   undefined8 *puVar1;
@@ -1023,10 +1026,10 @@ bool __cdecl bfx::ReplayAddResource(ReplayLogIn *param_1)
   uint uVar2;
   undefined4 uVar3;
   char cVar4;
-  SpaceHandle *pSVar5;
-  char *_Str;
+  SpaceHandle *rhs;
+  char *pBinaryImage;
   FILE *_File;
-  int iVar6;
+  int size;
   uint local_res8 [2];
   undefined4 local_res10 [2];
   uint local_res18 [2];
@@ -1037,47 +1040,47 @@ bool __cdecl bfx::ReplayAddResource(ReplayLogIn *param_1)
   ResourceOffset local_448;
   char local_428 [1024];
   
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",local_res18,0);
-  pSVar5 = GetSpace(local_res18[0]);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",local_res18,0);
+  rhs = GetSpace(local_res18[0]);
   local_448.m_positionOffset.m_x = 0.0;
   local_448.m_positionOffset.m_y = 0.0;
   local_448.m_positionOffset.m_z = 0.0;
   local_448.m_layerOffset = 0;
   local_448.m_rotationOffset = IDENTITY_QUATERNION;
-  (**(code **)((longlong)*param_1 + 0x28))(param_1,"position_offset",&local_448);
-  (**(code **)((longlong)*param_1 + 0x20))(param_1,"rotation_offset",&local_448.m_rotationOffset);
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"layer_offset",&local_448.m_layerOffset);
-  iVar6 = 1;
+  (**(code **)((longlong)*pLog + 0x28))(pLog,"position_offset",&local_448);
+  (**(code **)((longlong)*pLog + 0x20))(pLog,"rotation_offset",&local_448.m_rotationOffset);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"layer_offset",&local_448.m_layerOffset);
+  size = 1;
   local_res10[0] = 0;
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"image_ptr",local_res10,1);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"image_ptr",local_res10,1);
   local_res8[0] = 0;
-  (**(code **)((longlong)*param_1 + 0x48))(param_1,"image_size",local_res8,0);
-  _Str = MemoryManager::MallocWrapper
-                   (g_pCurInstance->m_pMemoryManager,(ulonglong)local_res8[0],MEM_REPLAY);
-  cVar4 = (**(code **)((longlong)*param_1 + 0x80))(param_1,_Str,local_res8[0]);
+  (**(code **)((longlong)*pLog + 0x48))(pLog,"image_size",local_res8,0);
+  pBinaryImage = MemoryManager::MallocWrapper
+                           (g_pCurInstance->m_pMemoryManager,(ulonglong)local_res8[0],MEM_REPLAY);
+  cVar4 = (**(code **)((longlong)*pLog + 0x80))(pLog,pBinaryImage,local_res8[0]);
   if (cVar4 != '\0') {
-    cVar4 = (**(code **)((longlong)*param_1 + 0xa8))(param_1);
+    cVar4 = (**(code **)((longlong)*pLog + 0xa8))(pLog);
     uVar2 = local_res8[0];
     if (cVar4 != '\0') {
       sprintf(local_428,"./debugSavedResourceFile%d.bfx_res");
       _File = fopen(local_428,"wb");
       if (_File != (FILE *)0x0) {
-        fwrite(_Str,(ulonglong)uVar2,1,_File);
+        fwrite(pBinaryImage,(ulonglong)uVar2,1,_File);
         fclose(_File);
         ithFile = ithFile + 1;
       }
     }
     uVar3 = local_res10[0];
-    SpaceHandle::SpaceHandle(&local_468,pSVar5);
+    SpaceHandle::SpaceHandle(&local_468,rhs);
     this = g_pCurInstance->m_pSystemReplayManager[1];
     if (*(int *)((longlong)this + 0xc) == *(int *)((longlong)this + 8)) {
       local_458 = uVar3;
-      local_460 = _Str;
+      local_460 = pBinaryImage;
       SpaceHandle::SpaceHandle(&local_450,&local_468);
       if (*(int *)((longlong)this + 0xc) != 0) {
-        iVar6 = *(int *)((longlong)this + 0xc) * 2;
+        size = *(int *)((longlong)this + 0xc) * 2;
       }
-      Array<bfx::ImageRecord>::expand_cap((Array<bfx::ImageRecord> *)this,iVar6);
+      Array<bfx::ImageRecord>::expand_cap((Array<bfx::ImageRecord> *)this,size);
       puVar1 = (undefined8 *)(*(longlong *)this + (longlong)*(int *)((longlong)this + 8) * 0x18);
       if (puVar1 != (undefined8 *)0x0) {
         *puVar1 = local_460;
@@ -1089,19 +1092,19 @@ bool __cdecl bfx::ReplayAddResource(ReplayLogIn *param_1)
     else {
       puVar1 = (undefined8 *)(*(longlong *)this + (longlong)*(int *)((longlong)this + 8) * 0x18);
       if (puVar1 != (undefined8 *)0x0) {
-        *puVar1 = _Str;
+        *puVar1 = pBinaryImage;
         *(undefined4 *)(puVar1 + 1) = uVar3;
         SpaceHandle::SpaceHandle((SpaceHandle *)(puVar1 + 2),&local_468);
       }
     }
     *(int *)((longlong)this + 8) = *(int *)((longlong)this + 8) + 1;
-    AddResource(pSVar5,_Str,&local_448);
+    AddResource(rhs,pBinaryImage,&local_448);
     SpaceHandle::~SpaceHandle(&local_468);
     return true;
   }
   this_00 = g_pCurInstance->m_pMemoryManager;
   if (this_00->m_debugFlags != 0) {
-    MemoryManager::Free(this_00,_Str);
+    MemoryManager::Free(this_00,pBinaryImage);
     return false;
   }
   (**(code **)((longlong)*this_00->m_pCustomAllocator + 0x10))();
@@ -1114,24 +1117,24 @@ bool __cdecl bfx::ReplayAddResource(ReplayLogIn *param_1)
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::SpaceHandle>_>::push_back
           (Array<bfx::Pair<unsigned_int,bfx::SpaceHandle>_> *this,
-          Pair<unsigned_int,bfx::SpaceHandle> *param_1)
+          Pair<unsigned_int,bfx::SpaceHandle> *val)
 
 {
   uint uVar1;
   Pair<unsigned_int,bfx::SpaceHandle> *pPVar2;
-  int iVar3;
+  int size;
   SpaceHandle local_10;
   
   if (this->m_cap == this->m_size) {
-    uVar1 = param_1->m_first;
-    SpaceHandle::SpaceHandle(&local_10,&param_1->m_second);
+    uVar1 = val->m_first;
+    SpaceHandle::SpaceHandle(&local_10,&val->m_second);
     if (this->m_cap == 0) {
-      iVar3 = 1;
+      size = 1;
     }
     else {
-      iVar3 = this->m_cap * 2;
+      size = this->m_cap * 2;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     pPVar2 = this->m_data + this->m_size;
     if (pPVar2 != (Pair<unsigned_int,bfx::SpaceHandle> *)0x0) {
       pPVar2->m_first = uVar1;
@@ -1143,8 +1146,8 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::SpaceHandle>_>::push_back
   }
   pPVar2 = this->m_data + this->m_size;
   if (pPVar2 != (Pair<unsigned_int,bfx::SpaceHandle> *)0x0) {
-    pPVar2->m_first = param_1->m_first;
-    SpaceHandle::SpaceHandle(&pPVar2->m_second,&param_1->m_second);
+    pPVar2->m_first = val->m_first;
+    SpaceHandle::SpaceHandle(&pPVar2->m_second,&val->m_second);
   }
   this->m_size = this->m_size + 1;
   return;
@@ -1154,26 +1157,26 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::SpaceHandle>_>::push_back
 // 1429EFA70  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
 void __thiscall
-bfx::Array<bfx::ImageRecord>::push_back(Array<bfx::ImageRecord> *this,ImageRecord *param_1)
+bfx::Array<bfx::ImageRecord>::push_back(Array<bfx::ImageRecord> *this,ImageRecord *val)
 
 {
   ImageRecord *pIVar1;
   uint uVar2;
   void *pvVar3;
-  int iVar4;
+  int size;
   SpaceHandle local_18 [2];
   
   if (this->m_cap == this->m_size) {
-    pvVar3 = param_1->m_pBinaryImage;
-    uVar2 = param_1->m_origImagePtr;
-    SpaceHandle::SpaceHandle(local_18,&param_1->m_spaceHandle);
+    pvVar3 = val->m_pBinaryImage;
+    uVar2 = val->m_origImagePtr;
+    SpaceHandle::SpaceHandle(local_18,&val->m_spaceHandle);
     if (this->m_cap == 0) {
-      iVar4 = 1;
+      size = 1;
     }
     else {
-      iVar4 = this->m_cap * 2;
+      size = this->m_cap * 2;
     }
-    expand_cap(this,iVar4);
+    expand_cap(this,size);
     pIVar1 = this->m_data + this->m_size;
     if (pIVar1 != (ImageRecord *)0x0) {
       pIVar1->m_pBinaryImage = pvVar3;
@@ -1186,9 +1189,9 @@ bfx::Array<bfx::ImageRecord>::push_back(Array<bfx::ImageRecord> *this,ImageRecor
   }
   pIVar1 = this->m_data + this->m_size;
   if (pIVar1 != (ImageRecord *)0x0) {
-    pIVar1->m_pBinaryImage = param_1->m_pBinaryImage;
-    pIVar1->m_origImagePtr = param_1->m_origImagePtr;
-    SpaceHandle::SpaceHandle(&pIVar1->m_spaceHandle,&param_1->m_spaceHandle);
+    pIVar1->m_pBinaryImage = val->m_pBinaryImage;
+    pIVar1->m_origImagePtr = val->m_origImagePtr;
+    SpaceHandle::SpaceHandle(&pIVar1->m_spaceHandle,&val->m_spaceHandle);
   }
   this->m_size = this->m_size + 1;
   return;
@@ -1200,10 +1203,10 @@ bfx::Array<bfx::ImageRecord>::push_back(Array<bfx::ImageRecord> *this,ImageRecor
 // ptradd PTRSUB 1564a4080 136 1
 
 void __cdecl
-bfx::SetSystemDrawReplayCallback(_func___cdecl_void_Vector3_ptr_Vector3_ptr_conflict *param_1)
+bfx::SetSystemDrawReplayCallback(_func___cdecl_void_Vector3_ptr_Vector3_ptr_conflict *callback)
 
 {
-  g_pCurInstance->m_pSystemReplayManager[5] = (SystemReplayManager)param_1;
+  g_pCurInstance->m_pSystemReplayManager[5] = (SystemReplayManager)callback;
   return;
 }
 
@@ -1212,13 +1215,13 @@ bfx::SetSystemDrawReplayCallback(_func___cdecl_void_Vector3_ptr_Vector3_ptr_conf
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 136 1
 
-bool __cdecl bfx::ReplayCreateSpace(ReplayLogIn *param_1)
+bool __cdecl bfx::ReplayCreateSpace(ReplayLogIn *pLog)
 
 {
   SystemReplayManager *pSVar1;
   char cVar2;
-  SpaceHandle *this;
-  SpaceHandle *this_00;
+  SpaceHandle *rhs;
+  SpaceHandle *rhs_00;
   int *piVar3;
   int iVar4;
   int local_res8 [2];
@@ -1229,27 +1232,27 @@ bool __cdecl bfx::ReplayCreateSpace(ReplayLogIn *param_1)
   int local_38;
   SpaceHandle local_30 [2];
   
-  cVar2 = (**(code **)((longlong)*param_1 + 0x48))(param_1,"spaceID",local_res8,0);
+  cVar2 = (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",local_res8,0);
   if (cVar2 == '\0') {
     return false;
   }
   CreateSpace();
   pSVar1 = g_pCurInstance->m_pSystemReplayManager;
-  this = SpaceHandle::SpaceHandle(&local_res18,&local_res10);
+  rhs = SpaceHandle::SpaceHandle(&local_res18,&local_res10);
   iVar4 = 0;
   if (0 < *(int *)(pSVar1 + 3)) {
     do {
       piVar3 = (int *)((longlong)iVar4 * 0x10 + (longlong)pSVar1[2]);
       if (*piVar3 == local_res8[0]) {
-        SpaceHandle::operator=((SpaceHandle *)(piVar3 + 2),this);
+        SpaceHandle::operator=((SpaceHandle *)(piVar3 + 2),rhs);
         goto LAB_1429ee962;
       }
       iVar4 = iVar4 + 1;
     } while (iVar4 < *(int *)(pSVar1 + 3));
   }
-  this_00 = SpaceHandle::SpaceHandle(&local_res20,this);
-  SpaceHandle::SpaceHandle(&local_40,this_00);
-  SpaceHandle::~SpaceHandle(this_00);
+  rhs_00 = SpaceHandle::SpaceHandle(&local_res20,rhs);
+  SpaceHandle::SpaceHandle(&local_40,rhs_00);
+  SpaceHandle::~SpaceHandle(rhs_00);
   if (*(int *)&pSVar1[3].field_0x4 == *(int *)(pSVar1 + 3)) {
     local_38 = local_res8[0];
     SpaceHandle::SpaceHandle(local_30,&local_40);
@@ -1278,7 +1281,7 @@ bool __cdecl bfx::ReplayCreateSpace(ReplayLogIn *param_1)
   *(int *)(pSVar1 + 3) = *(int *)(pSVar1 + 3) + 1;
   SpaceHandle::~SpaceHandle(&local_40);
 LAB_1429ee962:
-  SpaceHandle::~SpaceHandle(this);
+  SpaceHandle::~SpaceHandle(rhs);
   SpaceHandle::~SpaceHandle(&local_res10);
   return true;
 }
@@ -1286,13 +1289,13 @@ LAB_1429ee962:
 
 // 1429EE3D0  ReadAsyncSimSpec  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemreplay.cpp:737)
 
-bool __cdecl bfx::ReadAsyncSimSpec(ReplayLogIn *param_1,AsyncSimSpec *param_2)
+bool __cdecl bfx::ReadAsyncSimSpec(ReplayLogIn *pLog,AsyncSimSpec *asyncSimSpec)
 
 {
-  (**(code **)((longlong)*param_1 + 0x88))(param_1,"AsyncSimSpec");
-  (**(code **)((longlong)*param_1 + 0x38))(param_1,"m_applyThreadPriority",param_2);
-  (**(code **)((longlong)*param_1 + 0x60))(param_1,"m_threadPriority",&param_2->m_threadPriority);
-  (**(code **)((longlong)*param_1 + 0x90))(param_1);
+  (**(code **)((longlong)*pLog + 0x88))(pLog,"AsyncSimSpec");
+  (**(code **)((longlong)*pLog + 0x38))(pLog,"m_applyThreadPriority",asyncSimSpec);
+  (**(code **)((longlong)*pLog + 0x60))(pLog,"m_threadPriority",&asyncSimSpec->m_threadPriority);
+  (**(code **)((longlong)*pLog + 0x90))(pLog);
   return true;
 }
 
@@ -1362,7 +1365,8 @@ void __thiscall bfx::Array<bfx::ImageRecord>::FreeData(Array<bfx::ImageRecord> *
 
 /* WARNING: Type propagation algorithm not settling */
 
-bool __cdecl bfx::ReplayEvent_System(ushort param_1,uint param_2,ReplayLogIn *param_3,void *param_4)
+bool __cdecl
+bfx::ReplayEvent_System(ushort eventID,uint __formal,ReplayLogIn *pLog,void *__formal_2)
 
 {
   undefined8 *puVar1;
@@ -1373,90 +1377,91 @@ bool __cdecl bfx::ReplayEvent_System(ushort param_1,uint param_2,ReplayLogIn *pa
   SystemReplayManager SVar6;
   char cVar7;
   bool bVar8;
-  ProbeRequest *pPVar9;
-  longlong lVar10;
-  SpaceHandle *pSVar11;
+  ProbeRequest *pProbeRequestArray;
+  longlong lVar9;
+  SpaceHandle *pSVar10;
+  int iVar11;
   int iVar12;
-  int iVar13;
-  Vector3 *pVVar14;
+  Vector3 *pVVar13;
   float afStackX_8 [2];
   Quaternion QStack_38;
   undefined8 uStack_28;
   undefined8 uStack_20;
   
-  switch(param_1) {
+  switch(eventID) {
   case 0:
-    (**(code **)((longlong)*param_3 + 0x38))(param_3,"enable",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x38))(pLog,"enable",afStackX_8);
     EnableBatchProbeProcessing(afStackX_8[0]._0_1_);
     bVar8 = true;
     break;
   case 1:
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"arraySize",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"arraySize",afStackX_8);
     bVar8 = true;
     break;
   case 2:
-    (**(code **)((longlong)*param_3 + 0x60))(param_3,"numRequests",afStackX_8);
-    pPVar9 = MemoryManager::MallocWrapper
-                       (g_pCurInstance->m_pMemoryManager,(longlong)(int)afStackX_8[0] * 0x34,
-                        MEM_REPLAY);
-    iVar12 = 0;
+    (**(code **)((longlong)*pLog + 0x60))(pLog,"numRequests",afStackX_8);
+    pProbeRequestArray =
+         MemoryManager::MallocWrapper
+                   (g_pCurInstance->m_pMemoryManager,(longlong)(int)afStackX_8[0] * 0x34,MEM_REPLAY)
+    ;
+    iVar11 = 0;
     if (0 < (int)afStackX_8[0]) {
-      pVVar14 = &pPVar9->m_endPos;
+      pVVar13 = &pProbeRequestArray->m_endPos;
       do {
-        (**(code **)((longlong)*param_3 + 0x88))(param_3,"ProbeRequest");
-        (**(code **)((longlong)*param_3 + 0x88))(param_3,"CollideData");
-        (**(code **)((longlong)*param_3 + 0x40))(param_3,"m_probeUserData",&QStack_38,0);
-        *(undefined8 *)((longlong)(pVVar14 + -2) + 4) = QStack_38._0_8_;
-        (**(code **)((longlong)*param_3 + 0x90))(param_3);
-        (**(code **)((longlong)*param_3 + 0x28))(param_3,"m_startPos",pVVar14 + -1);
-        (**(code **)((longlong)*param_3 + 0x28))(param_3,"m_endPos",pVVar14);
-        (**(code **)((longlong)*param_3 + 0x38))(param_3,"m_collided",pVVar14 + 1);
-        (**(code **)((longlong)*param_3 + 0x28))
-                  (param_3,"m_collidePos",(Vector3 *)((longlong)(pVVar14 + 1) + 4));
-        (**(code **)((longlong)*param_3 + 0x60))(param_3,"m_requestID",(longlong)(pVVar14 + 2) + 4);
-        (**(code **)((longlong)*param_3 + 0x90))(param_3);
-        iVar12 = iVar12 + 1;
-        pVVar14 = (Vector3 *)((longlong)(pVVar14 + 4) + 4);
-      } while (iVar12 < (int)afStackX_8[0]);
+        (**(code **)((longlong)*pLog + 0x88))(pLog,"ProbeRequest");
+        (**(code **)((longlong)*pLog + 0x88))(pLog,"CollideData");
+        (**(code **)((longlong)*pLog + 0x40))(pLog,"m_probeUserData",&QStack_38,0);
+        *(undefined8 *)((longlong)(pVVar13 + -2) + 4) = QStack_38._0_8_;
+        (**(code **)((longlong)*pLog + 0x90))(pLog);
+        (**(code **)((longlong)*pLog + 0x28))(pLog,"m_startPos",pVVar13 + -1);
+        (**(code **)((longlong)*pLog + 0x28))(pLog,"m_endPos",pVVar13);
+        (**(code **)((longlong)*pLog + 0x38))(pLog,"m_collided",pVVar13 + 1);
+        (**(code **)((longlong)*pLog + 0x28))
+                  (pLog,"m_collidePos",(Vector3 *)((longlong)(pVVar13 + 1) + 4));
+        (**(code **)((longlong)*pLog + 0x60))(pLog,"m_requestID",(longlong)(pVVar13 + 2) + 4);
+        (**(code **)((longlong)*pLog + 0x90))(pLog);
+        iVar11 = iVar11 + 1;
+        pVVar13 = (Vector3 *)((longlong)(pVVar13 + 4) + 4);
+      } while (iVar11 < (int)afStackX_8[0]);
     }
-    SupplyProbeResults(pPVar9,(int)afStackX_8[0]);
+    SupplyProbeResults(pProbeRequestArray,(int)afStackX_8[0]);
     pMVar4 = g_pCurInstance->m_pMemoryManager;
     if (pMVar4->m_debugFlags == 0) {
       (**(code **)((longlong)*pMVar4->m_pCustomAllocator + 0x10))();
       bVar8 = true;
     }
     else {
-      MemoryManager::Free(pMVar4,pPVar9);
+      MemoryManager::Free(pMVar4,pProbeRequestArray);
       bVar8 = true;
     }
     break;
   case 3:
-    bVar8 = ReplayAddResource(param_3);
+    bVar8 = ReplayAddResource(pLog);
     break;
   case 4:
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",&QStack_38,0);
-    pSVar11 = GetSpace((uint)QStack_38.m_w);
-    iVar12 = 0;
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",&QStack_38,0);
+    pSVar10 = GetSpace((uint)QStack_38.m_w);
+    iVar11 = 0;
     afStackX_8[0] = 0.0;
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"image_ptr",afStackX_8,1);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"image_ptr",afStackX_8,1);
     SVar6 = g_pCurInstance->m_pSystemReplayManager[1];
     if (0 < *(int *)((longlong)SVar6 + 8)) {
       lVar3 = *(longlong *)SVar6;
       do {
-        lVar10 = (longlong)iVar12;
-        if (*(float *)(lVar3 + 8 + lVar10 * 0x18) == afStackX_8[0]) {
-          RemoveResource(pSVar11,*(char **)(lVar3 + lVar10 * 0x18));
+        lVar9 = (longlong)iVar11;
+        if (*(float *)(lVar3 + 8 + lVar9 * 0x18) == afStackX_8[0]) {
+          RemoveResource(pSVar10,*(char **)(lVar3 + lVar9 * 0x18));
           pMVar4 = g_pCurInstance->m_pMemoryManager;
           if (pMVar4->m_debugFlags == 0) {
             (**(code **)((longlong)*pMVar4->m_pCustomAllocator + 0x10))();
           }
           else {
-            MemoryManager::Free(pMVar4,*(void **)(lVar3 + lVar10 * 0x18));
+            MemoryManager::Free(pMVar4,*(void **)(lVar3 + lVar9 * 0x18));
           }
-          iVar12 = *(int *)((longlong)SVar6 + 8);
+          iVar11 = *(int *)((longlong)SVar6 + 8);
           lVar3 = *(longlong *)SVar6;
-          for (puVar1 = (undefined8 *)(lVar3 + lVar10 * 0x18);
-              puVar1 < (undefined8 *)(lVar3 + (longlong)(iVar12 + -1) * 0x18); puVar1 = puVar1 + 3)
+          for (puVar1 = (undefined8 *)(lVar3 + lVar9 * 0x18);
+              puVar1 < (undefined8 *)(lVar3 + (longlong)(iVar11 + -1) * 0x18); puVar1 = puVar1 + 3)
           {
             *puVar1 = puVar1[3];
             *(undefined4 *)(puVar1 + 1) = *(undefined4 *)(puVar1 + 4);
@@ -1466,13 +1471,13 @@ bool __cdecl bfx::ReplayEvent_System(ushort param_1,uint param_2,ReplayLogIn *pa
           *(int *)((longlong)SVar6 + 8) = *(int *)((longlong)SVar6 + 8) + -1;
           return true;
         }
-        iVar12 = iVar12 + 1;
-      } while (iVar12 < *(int *)((longlong)SVar6 + 8));
+        iVar11 = iVar11 + 1;
+      } while (iVar11 < *(int *)((longlong)SVar6 + 8));
     }
     bVar8 = false;
     break;
   case 5:
-    cVar7 = (**(code **)((longlong)*param_3 + 0x28))(param_3,"offset",&QStack_38);
+    cVar7 = (**(code **)((longlong)*pLog + 0x28))(pLog,"offset",&QStack_38);
     if (cVar7 != '\0') {
       RelocateWorld((Vector3 *)&QStack_38);
       return true;
@@ -1480,7 +1485,7 @@ bool __cdecl bfx::ReplayEvent_System(ushort param_1,uint param_2,ReplayLogIn *pa
     goto switchD_1429eea35_caseD_7;
   case 6:
     QStack_38._0_8_ = (char *)0x0;
-    (**(code **)((longlong)*param_3 + 8))(param_3,"informationalString",&QStack_38);
+    (**(code **)((longlong)*pLog + 8))(pLog,"informationalString",&QStack_38);
     AddInformationalReplayString((char *)QStack_38._0_8_);
     if ((char *)QStack_38._0_8_ != (char *)0x0) {
       pMVar4 = g_pCurInstance->m_pMemoryManager;
@@ -1494,14 +1499,14 @@ bool __cdecl bfx::ReplayEvent_System(ushort param_1,uint param_2,ReplayLogIn *pa
   default:
     goto switchD_1429eea35_caseD_7;
   case 8:
-    cVar7 = (**(code **)((longlong)*param_3 + 0x30))(param_3,"simTime",afStackX_8);
+    cVar7 = (**(code **)((longlong)*pLog + 0x30))(pLog,"simTime",afStackX_8);
     if (cVar7 != '\0') {
       CoreSystemSimulate(g_pCurInstance,afStackX_8[0]);
       return true;
     }
     goto switchD_1429eea35_caseD_7;
   case 9:
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"simTime",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"simTime",afStackX_8);
     bVar8 = true;
     break;
   case 10:
@@ -1511,10 +1516,10 @@ bool __cdecl bfx::ReplayEvent_System(ushort param_1,uint param_2,ReplayLogIn *pa
     QStack_38.m_z = 1.0;
     uStack_28 = 0;
     uStack_20 = 0x42b400004e6e6b28;
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"m_cameraPos",&QStack_38);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"m_cameraDir",(longlong)&QStack_38 + 0xc);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"m_farClipDist",&uStack_20);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"m_fov",(longlong)&uStack_20 + 4);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"m_cameraPos",&QStack_38);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"m_cameraDir",(longlong)&QStack_38 + 0xc);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"m_farClipDist",&uStack_20);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"m_fov",(longlong)&uStack_20 + 4);
     if (g_pCurInstance->m_pSystemReplayManager[5] != (SystemReplayManager)0x0) {
       (*(code *)g_pCurInstance->m_pSystemReplayManager[5])(&QStack_38,(longlong)&QStack_38 + 0xc);
     }
@@ -1522,50 +1527,50 @@ LAB_1429eee33:
     bVar8 = true;
     break;
   case 0xb:
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",afStackX_8,0);
-    (**(code **)((longlong)*param_3 + 0x28))(param_3,"pos",&QStack_38);
-    pSVar11 = GetSpace((uint)afStackX_8[0]);
-    SpaceHandle::SetPos(pSVar11,(Vector3 *)&QStack_38);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",afStackX_8,0);
+    (**(code **)((longlong)*pLog + 0x28))(pLog,"pos",&QStack_38);
+    pSVar10 = GetSpace((uint)afStackX_8[0]);
+    SpaceHandle::SetPos(pSVar10,(Vector3 *)&QStack_38);
     bVar8 = true;
     break;
   case 0xc:
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",afStackX_8,0);
-    (**(code **)((longlong)*param_3 + 0x20))(param_3,"rot",&QStack_38);
-    pSVar11 = GetSpace((uint)afStackX_8[0]);
-    SpaceHandle::SetRot(pSVar11,&QStack_38);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",afStackX_8,0);
+    (**(code **)((longlong)*pLog + 0x20))(pLog,"rot",&QStack_38);
+    pSVar10 = GetSpace((uint)afStackX_8[0]);
+    SpaceHandle::SetRot(pSVar10,&QStack_38);
     bVar8 = true;
     break;
   case 0xd:
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",afStackX_8,0);
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"userData",&QStack_38,0);
-    pSVar11 = GetSpace((uint)afStackX_8[0]);
-    SpaceHandle::SetUserData(pSVar11,(uint)QStack_38.m_w);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",afStackX_8,0);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"userData",&QStack_38,0);
+    pSVar10 = GetSpace((uint)afStackX_8[0]);
+    SpaceHandle::SetUserData(pSVar10,(uint)QStack_38.m_w);
     bVar8 = true;
     break;
   case 0xe:
-    (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",afStackX_8,0);
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"simTime",&QStack_38);
-    pSVar11 = GetSpace((uint)afStackX_8[0]);
-    SpaceHandle::Simulate(pSVar11,QStack_38.m_w);
+    (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",afStackX_8,0);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"simTime",&QStack_38);
+    pSVar10 = GetSpace((uint)afStackX_8[0]);
+    SpaceHandle::Simulate(pSVar10,QStack_38.m_w);
     bVar8 = true;
     break;
   case 0xf:
-    bVar8 = ReplayCreateSpace(param_3);
+    bVar8 = ReplayCreateSpace(pLog);
     break;
   case 0x10:
-    cVar7 = (**(code **)((longlong)*param_3 + 0x48))(param_3,"spaceID",afStackX_8,0);
+    cVar7 = (**(code **)((longlong)*pLog + 0x48))(pLog,"spaceID",afStackX_8,0);
     if (cVar7 != '\0') {
-      pSVar11 = GetSpace((uint)afStackX_8[0]);
-      DestroySpace(pSVar11);
-      iVar13 = 0;
+      pSVar10 = GetSpace((uint)afStackX_8[0]);
+      DestroySpace(pSVar10);
+      iVar12 = 0;
       pSVar5 = g_pCurInstance->m_pSystemReplayManager;
-      iVar12 = *(int *)(pSVar5 + 3);
-      if (0 < iVar12) {
+      iVar11 = *(int *)(pSVar5 + 3);
+      if (0 < iVar11) {
         SVar6 = pSVar5[2];
         do {
-          puVar2 = (undefined4 *)((longlong)iVar13 * 0x10 + (longlong)SVar6);
-          if (*(float *)((longlong)iVar13 * 0x10 + (longlong)SVar6) == afStackX_8[0]) {
-            for (; puVar2 < (undefined4 *)((longlong)(iVar12 + -1) * 0x10 + (longlong)SVar6);
+          puVar2 = (undefined4 *)((longlong)iVar12 * 0x10 + (longlong)SVar6);
+          if (*(float *)((longlong)iVar12 * 0x10 + (longlong)SVar6) == afStackX_8[0]) {
+            for (; puVar2 < (undefined4 *)((longlong)(iVar11 + -1) * 0x10 + (longlong)SVar6);
                 puVar2 = puVar2 + 4) {
               *puVar2 = puVar2[4];
               SpaceHandle::operator=((SpaceHandle *)(puVar2 + 2),(SpaceHandle *)(puVar2 + 6));
@@ -1574,15 +1579,15 @@ LAB_1429eee33:
             *(int *)(pSVar5 + 3) = *(int *)(pSVar5 + 3) + -1;
             return true;
           }
-          iVar13 = iVar13 + 1;
-        } while (iVar13 < iVar12);
+          iVar12 = iVar12 + 1;
+        } while (iVar12 < iVar11);
         return true;
       }
       goto LAB_1429eee33;
     }
     goto switchD_1429eea35_caseD_7;
   case 0x11:
-    cVar7 = (**(code **)((longlong)*param_3 + 0x38))(param_3,"enable",afStackX_8);
+    cVar7 = (**(code **)((longlong)*pLog + 0x38))(pLog,"enable",afStackX_8);
     if (cVar7 != '\0') {
       EnableAsyncSimulation(afStackX_8[0]._0_1_);
       return true;
@@ -1591,17 +1596,17 @@ switchD_1429eea35_caseD_7:
     bVar8 = false;
     break;
   case 0x12:
-    (**(code **)((longlong)*param_3 + 0x30))(param_3,"simTime",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x30))(pLog,"simTime",afStackX_8);
     QStack_38._0_8_ = ((ulonglong)QStack_38._0_8_ >> 8 & 0xffffff) << 8;
-    (**(code **)((longlong)*param_3 + 0x88))(param_3,"AsyncSimSpec");
-    (**(code **)((longlong)*param_3 + 0x38))(param_3,"m_applyThreadPriority",&QStack_38);
-    (**(code **)((longlong)*param_3 + 0x60))
-              (param_3,"m_threadPriority",(undefined1 *)((longlong)&QStack_38 + 4));
-    (**(code **)((longlong)*param_3 + 0x90))(param_3);
+    (**(code **)((longlong)*pLog + 0x88))(pLog,"AsyncSimSpec");
+    (**(code **)((longlong)*pLog + 0x38))(pLog,"m_applyThreadPriority",&QStack_38);
+    (**(code **)((longlong)*pLog + 0x60))
+              (pLog,"m_threadPriority",(undefined1 *)((longlong)&QStack_38 + 4));
+    (**(code **)((longlong)*pLog + 0x90))(pLog);
     bVar8 = true;
     break;
   case 0x13:
-    (**(code **)((longlong)*param_3 + 0x38))(param_3,"enable",afStackX_8);
+    (**(code **)((longlong)*pLog + 0x38))(pLog,"enable",afStackX_8);
     bVar8 = true;
   }
   return bVar8;
@@ -1618,7 +1623,7 @@ switchD_1429eea35_caseD_7:
 // ptradd PTRSUB 1564a4080 136 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::ClearSystemReplayer(SystemInstance *param_1)
+void __cdecl bfx::ClearSystemReplayer(SystemInstance *pInstance)
 
 {
   undefined8 *puVar1;
@@ -1719,7 +1724,7 @@ void __cdecl bfx::ClearSystemReplayer(SystemInstance *param_1)
 
 SystemReplayManagerImpl * __thiscall
 bfx::SystemReplayManagerImpl::SystemReplayManagerImpl
-          (SystemReplayManagerImpl *this,ReplayPlayer *param_1)
+          (SystemReplayManagerImpl *this,ReplayPlayer *pReplayPlayer)
 
 {
   MemoryManager *this_00;
@@ -1758,7 +1763,7 @@ bfx::SystemReplayManagerImpl::SystemReplayManagerImpl
   }
   this->m_pImageRecords = pAVar2;
   ReplayPlayer::RegisterReplayComponent
-            (param_1,COMPONENTID_SYSTEM,ReplayEvent_System,ClearSystemReplayer,
+            (pReplayPlayer,COMPONENTID_SYSTEM,ReplayEvent_System,ClearSystemReplayer,
              (_func___cdecl_char_ptr_ushort *)0x0,10.0);
   return this;
 }
@@ -1773,47 +1778,47 @@ void __thiscall
 bfx::SystemReplayManagerImpl::~SystemReplayManagerImpl(SystemReplayManagerImpl *this)
 
 {
-  Array<bfx::ImageRecord> *pAVar1;
-  MemoryManager *pMVar2;
-  longlong lVar3;
-  int iVar4;
+  Array<bfx::ImageRecord> *ptr;
+  MemoryManager *pMVar1;
+  longlong lVar2;
+  int iVar3;
   
-  pAVar1 = this->m_pImageRecords;
+  ptr = this->m_pImageRecords;
   this->_padding_ = (longlong)vftable;
-  if (pAVar1 != (Array<bfx::ImageRecord> *)0x0) {
-    iVar4 = pAVar1->m_size + -1;
-    if (-1 < iVar4) {
-      lVar3 = (longlong)iVar4 * 0x18;
+  if (ptr != (Array<bfx::ImageRecord> *)0x0) {
+    iVar3 = ptr->m_size + -1;
+    if (-1 < iVar3) {
+      lVar2 = (longlong)iVar3 * 0x18;
       do {
         SpaceHandle::~SpaceHandle
-                  ((SpaceHandle *)((longlong)&(pAVar1->m_data->m_spaceHandle).m_pProxy + lVar3));
-        iVar4 = iVar4 + -1;
-        lVar3 = lVar3 + -0x18;
-      } while (-1 < iVar4);
+                  ((SpaceHandle *)((longlong)&(ptr->m_data->m_spaceHandle).m_pProxy + lVar2));
+        iVar3 = iVar3 + -1;
+        lVar2 = lVar2 + -0x18;
+      } while (-1 < iVar3);
     }
-    pAVar1->m_size = 0;
-    if (pAVar1->m_data != (ImageRecord *)0x0) {
-      if ((pAVar1->m_flags >> 8 & 1) == 0) {
-        pMVar2 = g_pCurInstance->m_pMemoryManager;
-        if (pMVar2->m_debugFlags == 0) {
-          (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
+    ptr->m_size = 0;
+    if (ptr->m_data != (ImageRecord *)0x0) {
+      if ((ptr->m_flags >> 8 & 1) == 0) {
+        pMVar1 = g_pCurInstance->m_pMemoryManager;
+        if (pMVar1->m_debugFlags == 0) {
+          (**(code **)((longlong)*pMVar1->m_pCustomAllocator + 0x10))();
         }
         else {
-          MemoryManager::Free(pMVar2,pAVar1->m_data);
+          MemoryManager::Free(pMVar1,ptr->m_data);
         }
       }
       else {
-        pAVar1->m_flags = pAVar1->m_flags & 0xfffffeff;
+        ptr->m_flags = ptr->m_flags & 0xfffffeff;
       }
-      pAVar1->m_data = (ImageRecord *)0x0;
+      ptr->m_data = (ImageRecord *)0x0;
     }
-    pAVar1->m_cap = 0;
-    pMVar2 = g_pCurInstance->m_pMemoryManager;
-    if (pMVar2->m_debugFlags == 0) {
-      (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
+    ptr->m_cap = 0;
+    pMVar1 = g_pCurInstance->m_pMemoryManager;
+    if (pMVar1->m_debugFlags == 0) {
+      (**(code **)((longlong)*pMVar1->m_pCustomAllocator + 0x10))();
     }
     else {
-      MemoryManager::Free(pMVar2,pAVar1);
+      MemoryManager::Free(pMVar1,ptr);
     }
   }
   this->m_pImageRecords = (Array<bfx::ImageRecord> *)0x0;
@@ -1831,7 +1836,7 @@ bfx::SystemReplayManagerImpl::~SystemReplayManagerImpl(SystemReplayManagerImpl *
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-SystemReplayManager * __cdecl bfx::CreateSystemReplayer(ReplayPlayer *param_1)
+SystemReplayManager * __cdecl bfx::CreateSystemReplayer(ReplayPlayer *pReplayPlayer)
 
 {
   MemoryManager *pMVar1;
@@ -1885,7 +1890,7 @@ SystemReplayManager * __cdecl bfx::CreateSystemReplayer(ReplayPlayer *param_1)
   }
   pSVar3[1] = SVar4;
   ReplayPlayer::RegisterReplayComponent
-            (param_1,COMPONENTID_SYSTEM,ReplayEvent_System,ClearSystemReplayer,
+            (pReplayPlayer,COMPONENTID_SYSTEM,ReplayEvent_System,ClearSystemReplayer,
              (_func___cdecl_char_ptr_ushort *)0x0,10.0);
   return pSVar3;
 }
@@ -1893,13 +1898,13 @@ SystemReplayManager * __cdecl bfx::CreateSystemReplayer(ReplayPlayer *param_1)
 
 // 1429ED100  DestroySystemReplayer  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsystemreplay.cpp:856)
 
-void __cdecl bfx::DestroySystemReplayer(SystemReplayManager *param_1)
+void __cdecl bfx::DestroySystemReplayer(SystemReplayManager *pSystemReplayManager)
 
 {
-  if (param_1 != (SystemReplayManager *)0x0) {
+  if (pSystemReplayManager != (SystemReplayManager *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001429ed10d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)*param_1)(param_1,1);
+    (**(code **)*pSystemReplayManager)(pSystemReplayManager,1);
     return;
   }
   return;
@@ -1918,12 +1923,11 @@ void __cdecl bfx::DummySystemReplayFunctionToAvoidArchiveMemberInaccessibleWarni
 // 1429EF320  add  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1948)
 
 void __thiscall
-bfx::ArrayMap<bfx::SpaceHandle>::add
-          (ArrayMap<bfx::SpaceHandle> *this,uint param_1,SpaceHandle param_2)
+bfx::ArrayMap<bfx::SpaceHandle>::add(ArrayMap<bfx::SpaceHandle> *this,uint key,SpaceHandle val)
 
 {
   int *piVar1;
-  SpaceHandle *this_00;
+  SpaceHandle *rhs;
   Pair<unsigned_int,bfx::SpaceHandle> *pPVar2;
   int iVar3;
   int iVar4;
@@ -1937,19 +1941,19 @@ bfx::ArrayMap<bfx::SpaceHandle>::add
   if (0 < iVar3) {
     do {
       pPVar2 = (this->m_array).m_data + iVar4;
-      if (pPVar2->m_first == param_1) {
-        SpaceHandle::operator=(&pPVar2->m_second,param_2.m_pProxy);
+      if (pPVar2->m_first == key) {
+        SpaceHandle::operator=(&pPVar2->m_second,val.m_pProxy);
         goto LAB_1429ef42f;
       }
       iVar4 = iVar4 + 1;
     } while (iVar4 < iVar3);
   }
-  this_00 = SpaceHandle::SpaceHandle(&local_res8,param_2.m_pProxy);
-  SpaceHandle::SpaceHandle(&local_20,this_00);
-  SpaceHandle::~SpaceHandle(this_00);
+  rhs = SpaceHandle::SpaceHandle(&local_res8,val.m_pProxy);
+  SpaceHandle::SpaceHandle(&local_20,rhs);
+  SpaceHandle::~SpaceHandle(rhs);
   iVar3 = (this->m_array).m_size;
   if ((this->m_array).m_cap == iVar3) {
-    local_18 = param_1;
+    local_18 = key;
     SpaceHandle::SpaceHandle(&local_10,&local_20);
     iVar3 = (this->m_array).m_cap;
     if (iVar3 == 0) {
@@ -1969,7 +1973,7 @@ bfx::ArrayMap<bfx::SpaceHandle>::add
   else {
     pPVar2 = (this->m_array).m_data + iVar3;
     if (pPVar2 != (Pair<unsigned_int,bfx::SpaceHandle> *)0x0) {
-      pPVar2->m_first = param_1;
+      pPVar2->m_first = key;
       SpaceHandle::SpaceHandle(&pPVar2->m_second,&local_20);
     }
   }
@@ -1977,15 +1981,14 @@ bfx::ArrayMap<bfx::SpaceHandle>::add
   *piVar1 = *piVar1 + 1;
   SpaceHandle::~SpaceHandle(&local_20);
 LAB_1429ef42f:
-  SpaceHandle::~SpaceHandle(param_2.m_pProxy);
+  SpaceHandle::~SpaceHandle(val.m_pProxy);
   return;
 }
 
 
 // 1429EFB60  remove  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1967)
 
-void __thiscall
-bfx::ArrayMap<bfx::SpaceHandle>::remove(ArrayMap<bfx::SpaceHandle> *this,uint param_1)
+void __thiscall bfx::ArrayMap<bfx::SpaceHandle>::remove(ArrayMap<bfx::SpaceHandle> *this,uint key)
 
 {
   int *piVar1;
@@ -1998,7 +2001,7 @@ bfx::ArrayMap<bfx::SpaceHandle>::remove(ArrayMap<bfx::SpaceHandle> *this,uint pa
   iVar5 = 0;
   if (0 < iVar2) {
     pPVar3 = (this->m_array).m_data;
-    while (pPVar4 = pPVar3 + iVar5, pPVar4->m_first != param_1) {
+    while (pPVar4 = pPVar3 + iVar5, pPVar4->m_first != key) {
       iVar5 = iVar5 + 1;
       if (iVar2 <= iVar5) {
         return;
@@ -2054,47 +2057,47 @@ bfx::SystemReplayManagerImpl::_scalar_deleting_destructor_
           (SystemReplayManagerImpl *this,uint param_1)
 
 {
-  Array<bfx::ImageRecord> *pAVar1;
-  MemoryManager *pMVar2;
-  longlong lVar3;
-  int iVar4;
+  Array<bfx::ImageRecord> *ptr;
+  MemoryManager *pMVar1;
+  longlong lVar2;
+  int iVar3;
   
-  pAVar1 = this->m_pImageRecords;
+  ptr = this->m_pImageRecords;
   this->_padding_ = (longlong)vftable;
-  if (pAVar1 != (Array<bfx::ImageRecord> *)0x0) {
-    iVar4 = pAVar1->m_size + -1;
-    if (-1 < iVar4) {
-      lVar3 = (longlong)iVar4 * 0x18;
+  if (ptr != (Array<bfx::ImageRecord> *)0x0) {
+    iVar3 = ptr->m_size + -1;
+    if (-1 < iVar3) {
+      lVar2 = (longlong)iVar3 * 0x18;
       do {
         SpaceHandle::~SpaceHandle
-                  ((SpaceHandle *)((longlong)&(pAVar1->m_data->m_spaceHandle).m_pProxy + lVar3));
-        iVar4 = iVar4 + -1;
-        lVar3 = lVar3 + -0x18;
-      } while (-1 < iVar4);
+                  ((SpaceHandle *)((longlong)&(ptr->m_data->m_spaceHandle).m_pProxy + lVar2));
+        iVar3 = iVar3 + -1;
+        lVar2 = lVar2 + -0x18;
+      } while (-1 < iVar3);
     }
-    pAVar1->m_size = 0;
-    if (pAVar1->m_data != (ImageRecord *)0x0) {
-      if ((pAVar1->m_flags >> 8 & 1) == 0) {
-        pMVar2 = g_pCurInstance->m_pMemoryManager;
-        if (pMVar2->m_debugFlags == 0) {
-          (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
+    ptr->m_size = 0;
+    if (ptr->m_data != (ImageRecord *)0x0) {
+      if ((ptr->m_flags >> 8 & 1) == 0) {
+        pMVar1 = g_pCurInstance->m_pMemoryManager;
+        if (pMVar1->m_debugFlags == 0) {
+          (**(code **)((longlong)*pMVar1->m_pCustomAllocator + 0x10))();
         }
         else {
-          MemoryManager::Free(pMVar2,pAVar1->m_data);
+          MemoryManager::Free(pMVar1,ptr->m_data);
         }
       }
       else {
-        pAVar1->m_flags = pAVar1->m_flags & 0xfffffeff;
+        ptr->m_flags = ptr->m_flags & 0xfffffeff;
       }
-      pAVar1->m_data = (ImageRecord *)0x0;
+      ptr->m_data = (ImageRecord *)0x0;
     }
-    pAVar1->m_cap = 0;
-    pMVar2 = g_pCurInstance->m_pMemoryManager;
-    if (pMVar2->m_debugFlags == 0) {
-      (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
+    ptr->m_cap = 0;
+    pMVar1 = g_pCurInstance->m_pMemoryManager;
+    if (pMVar1->m_debugFlags == 0) {
+      (**(code **)((longlong)*pMVar1->m_pCustomAllocator + 0x10))();
     }
     else {
-      MemoryManager::Free(pMVar2,pAVar1);
+      MemoryManager::Free(pMVar1,ptr);
     }
   }
   this->m_pImageRecords = (Array<bfx::ImageRecord> *)0x0;
@@ -2103,12 +2106,12 @@ bfx::SystemReplayManagerImpl::_scalar_deleting_destructor_
   this->_padding_ = (longlong)SystemReplayManager::vftable;
   if ((param_1 & 1) != 0) {
     if ((param_1 & 4) == 0) {
-      pMVar2 = g_pCurInstance->m_pMemoryManager;
-      if (pMVar2->m_debugFlags != 0) {
-        MemoryManager::Free(pMVar2,this);
+      pMVar1 = g_pCurInstance->m_pMemoryManager;
+      if (pMVar1->m_debugFlags != 0) {
+        MemoryManager::Free(pMVar1,this);
         return this;
       }
-      (**(code **)((longlong)*pMVar2->m_pCustomAllocator + 0x10))();
+      (**(code **)((longlong)*pMVar1->m_pCustomAllocator + 0x10))();
       return this;
     }
     __empty_global_delete(this,0x30);

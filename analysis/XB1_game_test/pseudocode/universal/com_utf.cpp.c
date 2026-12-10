@@ -2,14 +2,14 @@
 
 // 141833430  utf8_to_utf32  (universal/com_utf.cpp:6)
 
-char * __cdecl utf8_to_utf32(char *param_1,int param_2,int *param_3)
+char * __cdecl utf8_to_utf32(char *in,int len,int *result)
 
 {
   byte bVar1;
   int iVar2;
   uint uVar3;
   
-  bVar1 = *param_1;
+  bVar1 = *in;
   if ((bVar1 & 0xfe) == 0xfc) {
     iVar2 = 6;
     uVar3 = (int)(char)bVar1 & 1;
@@ -35,27 +35,27 @@ char * __cdecl utf8_to_utf32(char *param_1,int param_2,int *param_3)
     iVar2 = 1;
     uVar3 = (uint)(char)bVar1;
   }
-  if (iVar2 <= param_2) {
+  if (iVar2 <= len) {
     while( true ) {
       iVar2 = iVar2 + -1;
-      param_1 = param_1 + 1;
+      in = in + 1;
       if (iVar2 == 0) break;
-      if ((*param_1 & 0xc0U) == 0x80) {
-        uVar3 = (int)*param_1 & 0x3fU | uVar3 << 6;
+      if ((*in & 0xc0U) == 0x80) {
+        uVar3 = (int)*in & 0x3fU | uVar3 << 6;
       }
     }
-    *param_3 = uVar3;
-    return (char *)(byte *)param_1;
+    *result = uVar3;
+    return (char *)(byte *)in;
   }
 LAB_1418334fe:
-  *param_3 = 0;
-  return param_1;
+  *result = 0;
+  return in;
 }
 
 
 // 141833140  utf32_to_utf8  (universal/com_utf.cpp:69)
 
-char * __cdecl utf32_to_utf8(int param_1,char *param_2,int param_3)
+char * __cdecl utf32_to_utf8(int in,char *out,int len)
 
 {
   byte *pbVar1;
@@ -64,40 +64,40 @@ char * __cdecl utf32_to_utf8(int param_1,char *param_2,int param_3)
   byte *pbVar4;
   int iVar5;
   
-  if (-LZCOUNT(param_1) + 0x20 < 8) {
-    *param_2 = (byte)param_1 & 0x7f;
-    return param_2 + 1;
+  if (-LZCOUNT(in) + 0x20 < 8) {
+    *out = (byte)in & 0x7f;
+    return out + 1;
   }
-  uVar2 = (-LZCOUNT(param_1) + 0x1e) / 5;
-  if (param_3 < (int)(uVar2 + 1)) {
-    return param_2;
+  uVar2 = (-LZCOUNT(in) + 0x1e) / 5;
+  if (len < (int)(uVar2 + 1)) {
+    return out;
   }
-  pbVar4 = (byte *)(param_2 + (int)uVar2);
+  pbVar4 = (byte *)(out + (int)uVar2);
   pbVar1 = pbVar4 + 1;
   if (0 < (int)uVar2) {
     uVar3 = (ulonglong)uVar2;
-    iVar5 = param_1;
+    iVar5 = in;
     do {
-      param_1 = iVar5 >> 6;
+      in = iVar5 >> 6;
       *pbVar4 = (byte)iVar5 & 0x3f | 0x80;
       pbVar4 = pbVar4 + -1;
       uVar3 = uVar3 - 1;
-      iVar5 = param_1;
+      iVar5 = in;
     } while (uVar3 != 0);
   }
-  if (pbVar4 != (byte *)param_2) {
+  if (pbVar4 != (byte *)out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_utf.cpp",0x5f,
                        ASSERT_TYPE_ASSERT,"(p == out)","%s");
   }
-  *pbVar4 = -4 << (5U - (char)uVar2 & 0x1f) | (byte)param_1;
+  *pbVar4 = -4 << (5U - (char)uVar2 & 0x1f) | (byte)in;
   return (char *)pbVar1;
 }
 
 
 // 141833280  utf8_to_utf16  (universal/com_utf.cpp:103)
 
-char * __cdecl utf8_to_utf16(char *param_1,int param_2,wchar_t *param_3,wchar_t *param_4)
+char * __cdecl utf8_to_utf16(char *in,int len,wchar_t *high,wchar_t *low)
 
 {
   byte bVar1;
@@ -107,7 +107,7 @@ char * __cdecl utf8_to_utf16(char *param_1,int param_2,wchar_t *param_3,wchar_t 
   uint uVar5;
   
   uVar5 = 0;
-  bVar1 = *param_1;
+  bVar1 = *in;
   if ((bVar1 & 0xfe) == 0xfc) {
     iVar4 = 6;
     uVar3 = (int)(char)bVar1 & 1;
@@ -133,25 +133,25 @@ char * __cdecl utf8_to_utf16(char *param_1,int param_2,wchar_t *param_3,wchar_t 
     iVar4 = 1;
     uVar3 = (uint)(char)bVar1;
   }
-  if (iVar4 <= param_2) {
+  if (iVar4 <= len) {
     while( true ) {
       uVar5 = uVar3;
       iVar4 = iVar4 + -1;
-      param_1 = param_1 + 1;
+      in = in + 1;
       if (iVar4 == 0) break;
       uVar3 = uVar5;
-      if ((*param_1 & 0xc0U) == 0x80) {
-        uVar3 = (int)*param_1 & 0x3fU | uVar5 << 6;
+      if ((*in & 0xc0U) == 0x80) {
+        uVar3 = (int)*in & 0x3fU | uVar5 << 6;
       }
     }
     if (0xfffe < (int)uVar5) {
       uVar3 = (int)(uVar5 - 0x10000) >> 0x1f & 0x3ff;
       iVar4 = (uVar5 - 0x10000) + uVar3;
-      *param_3 = (short)(iVar4 >> 10) + L'\xd800';
+      *high = (short)(iVar4 >> 10) + L'\xd800';
       wVar2 = (((ushort)iVar4 & 0x3ff) - (short)uVar3) + L'\xdc00';
-      *param_4 = wVar2;
+      *low = wVar2;
       if (wVar2 != L'\0') {
-        return (char *)(byte *)param_1;
+        return (char *)(byte *)in;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_utf.cpp",0x75,
@@ -159,15 +159,15 @@ char * __cdecl utf8_to_utf16(char *param_1,int param_2,wchar_t *param_3,wchar_t 
     }
   }
 LAB_1418333c7:
-  *param_3 = (wchar_t)uVar5;
-  *param_4 = L'\0';
-  return (char *)(byte *)param_1;
+  *high = (wchar_t)uVar5;
+  *low = L'\0';
+  return (char *)(byte *)in;
 }
 
 
 // 141832F80  str_utf8to16  (universal/com_utf.cpp:134)
 
-bool __cdecl str_utf8to16(char *param_1,wchar_t *param_2,int param_3)
+bool __cdecl str_utf8to16(char *in,wchar_t *out,int outlen)
 
 {
   char cVar1;
@@ -176,13 +176,13 @@ bool __cdecl str_utf8to16(char *param_1,wchar_t *param_2,int param_3)
   wchar_t local_res8 [4];
   wchar_t local_res10 [4];
   
-  cVar1 = *param_1;
+  cVar1 = *in;
   do {
-    if ((cVar1 == '\0') || (param_3 < 2)) goto LAB_1418330b9;
-    param_1 = utf8_to_utf16(param_1,6,local_res8,local_res10);
-    iVar3 = param_3 + -1;
-    *param_2 = local_res8[0];
-    pwVar2 = param_2 + 1;
+    if ((cVar1 == '\0') || (outlen < 2)) goto LAB_1418330b9;
+    in = utf8_to_utf16(in,6,local_res8,local_res10);
+    iVar3 = outlen + -1;
+    *out = local_res8[0];
+    pwVar2 = out + 1;
     if (local_res10[0] != L'\0') {
       if (0x3ff < (ushort)(local_res8[0] + L'⠀')) {
                     /* WARNING: Subroutine does not return */
@@ -196,23 +196,23 @@ bool __cdecl str_utf8to16(char *param_1,wchar_t *param_2,int param_3)
       }
       if (iVar3 < 2) {
 LAB_1418330b9:
-        *param_2 = L'\0';
+        *out = L'\0';
         return true;
       }
-      iVar3 = param_3 + -2;
+      iVar3 = outlen + -2;
       *pwVar2 = local_res10[0];
-      pwVar2 = param_2 + 2;
+      pwVar2 = out + 2;
     }
-    cVar1 = *param_1;
-    param_2 = pwVar2;
-    param_3 = iVar3;
+    cVar1 = *in;
+    out = pwVar2;
+    outlen = iVar3;
   } while( true );
 }
 
 
 // 141832D60  str_utf16to8  (universal/com_utf.cpp:163)
 
-bool __cdecl str_utf16to8(wchar_t *param_1,char *param_2,int param_3)
+bool __cdecl str_utf16to8(wchar_t *in,char *out,int outlen)
 
 {
   byte *pbVar1;
@@ -227,29 +227,29 @@ bool __cdecl str_utf16to8(wchar_t *param_1,char *param_2,int param_3)
   wchar_t wVar10;
   
   wVar9 = L'\0';
-  wVar10 = *param_1;
-  pbVar3 = (byte *)(param_2 + (longlong)param_3 + -1);
+  wVar10 = *in;
+  pbVar3 = (byte *)(out + (longlong)outlen + -1);
   if (wVar10 == L'\0') {
-    *param_2 = '\0';
+    *out = '\0';
     return true;
   }
   do {
-    if (pbVar3 <= param_2) break;
+    if (pbVar3 <= out) break;
     if (0x3ff < (ushort)(wVar10 + L'⠀')) {
       uVar6 = (uint)(ushort)wVar10;
       if ((ushort)(wVar10 + L'␀') < 0x400) {
         uVar6 = ((ushort)wVar9 - 0xd7f7) * 0x400 + uVar6;
       }
       if (-LZCOUNT(uVar6) + 0x20 < 8) {
-        *param_2 = (byte)uVar6 & 0x7f;
-        param_2 = param_2 + 1;
+        *out = (byte)uVar6 & 0x7f;
+        out = out + 1;
         wVar10 = wVar9;
       }
       else {
         uVar4 = (-LZCOUNT(uVar6) + 0x1e) / 5;
         wVar10 = wVar9;
-        if ((int)uVar4 < (int)pbVar3 - (int)param_2) {
-          pbVar8 = (byte *)(param_2 + (int)uVar4);
+        if ((int)uVar4 < (int)pbVar3 - (int)out) {
+          pbVar8 = (byte *)(out + (int)uVar4);
           pbVar1 = pbVar8 + 1;
           if (0 < (int)uVar4) {
             uVar5 = (ulonglong)uVar4;
@@ -262,31 +262,31 @@ bool __cdecl str_utf16to8(wchar_t *param_1,char *param_2,int param_3)
               uVar7 = uVar6;
             } while (uVar5 != 0);
           }
-          if (pbVar8 != (byte *)param_2) {
+          if (pbVar8 != (byte *)out) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_utf.cpp",0x5f,
                                ASSERT_TYPE_ASSERT,"(p == out)","%s");
           }
           *pbVar8 = -4 << (5U - (char)uVar4 & 0x1f) | (byte)uVar6;
-          param_2 = (char *)pbVar1;
+          out = (char *)pbVar1;
         }
       }
     }
-    pwVar2 = param_1 + 1;
-    param_1 = param_1 + 1;
+    pwVar2 = in + 1;
+    in = in + 1;
     wVar9 = wVar10;
     wVar10 = *pwVar2;
   } while (*pwVar2 != L'\0');
-  *param_2 = 0;
+  *out = 0;
   return true;
 }
 
 
 // 141833120  utf16surrogates_to_utf32  (universal/com_utf.cpp:188)
 
-int __cdecl utf16surrogates_to_utf32(wchar_t param_1,wchar_t param_2)
+int __cdecl utf16surrogates_to_utf32(wchar_t highSurrogate,wchar_t lowSurrogate)
 
 {
-  return ((ushort)param_1 - 0xd7f7) * 0x400 + (uint)(ushort)param_2;
+  return ((ushort)highSurrogate - 0xd7f7) * 0x400 + (uint)(ushort)lowSurrogate;
 }
 

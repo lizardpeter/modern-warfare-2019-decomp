@@ -49,38 +49,38 @@ void __thiscall hknpBodyToConstraintsMap::~hknpBodyToConstraintsMap(hknpBodyToCo
 
 void __thiscall
 hknpBodyToConstraintsMap::get
-          (hknpBodyToConstraintsMap *this,hknpBodyId param_1,hknpConstraint *param_2,
+          (hknpBodyToConstraintsMap *this,hknpBodyId bodyId,hknpConstraint *constraintBuffer,
           hkArray<hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant>,hkContainerHeapAllocator>
-          *param_3)
+          *constraintIdsOut)
 
 {
-  hkMemoryAllocator *phVar1;
-  uint uVar2;
-  uint *puVar3;
-  uint uVar4;
+  hkMemoryAllocator *mem;
+  uint uVar1;
+  uint *puVar2;
+  uint uVar3;
   
-  *(undefined4 *)&param_3->field_0x8 = 0;
-  if (((param_1.m_serialAndIndex & 0xffffff) <
+  *(undefined4 *)&constraintIdsOut->field_0x8 = 0;
+  if (((bodyId.m_serialAndIndex & 0xffffff) <
        *(uint *)&(this->m_bodyIndexToFirstAttachedConstraintId).field_0x8) &&
-     (uVar4 = *(uint *)(*(longlong *)&this->m_bodyIndexToFirstAttachedConstraintId +
-                       (ulonglong)(param_1.m_serialAndIndex & 0xffffff) * 4) & 0xffffff,
-     uVar4 != 0xffffff)) {
+     (uVar3 = *(uint *)(*(longlong *)&this->m_bodyIndexToFirstAttachedConstraintId +
+                       (ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 4) & 0xffffff,
+     uVar3 != 0xffffff)) {
     do {
-      phVar1 = hkMemHeapAllocator();
-      uVar2 = *(uint *)&param_3->field_0x8;
-      if (uVar2 == (*(uint *)&param_3->field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar1,param_3,4);
-        uVar2 = *(uint *)&param_3->field_0x8;
+      mem = hkMemHeapAllocator();
+      uVar1 = *(uint *)&constraintIdsOut->field_0x8;
+      if (uVar1 == (*(uint *)&constraintIdsOut->field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(mem,constraintIdsOut,4);
+        uVar1 = *(uint *)&constraintIdsOut->field_0x8;
       }
-      *(uint *)(*(longlong *)param_3 + (longlong)(int)uVar2 * 4) = uVar4;
-      *(int *)&param_3->field_0x8 = *(int *)&param_3->field_0x8 + 1;
-      puVar3 = (uint *)(*(longlong *)&this->m_constraintLinks + (longlong)(int)uVar4 * 8);
-      if ((param_2[(int)uVar4].m_bodyIdA.m_serialAndIndex & 0xffffff) !=
-          (param_1.m_serialAndIndex & 0xffffff)) {
-        puVar3 = puVar3 + 1;
+      *(uint *)(*(longlong *)constraintIdsOut + (longlong)(int)uVar1 * 4) = uVar3;
+      *(int *)&constraintIdsOut->field_0x8 = *(int *)&constraintIdsOut->field_0x8 + 1;
+      puVar2 = (uint *)(*(longlong *)&this->m_constraintLinks + (longlong)(int)uVar3 * 8);
+      if ((constraintBuffer[(int)uVar3].m_bodyIdA.m_serialAndIndex & 0xffffff) !=
+          (bodyId.m_serialAndIndex & 0xffffff)) {
+        puVar2 = puVar2 + 1;
       }
-      uVar4 = *puVar3;
-    } while (uVar4 != 0x7fffffff);
+      uVar3 = *puVar2;
+    } while (uVar3 != 0x7fffffff);
   }
   return;
 }
@@ -91,8 +91,8 @@ hknpBodyToConstraintsMap::get
 void __thiscall
 hknpBodyToConstraintsMap::attachConstraintToBody
           (hknpBodyToConstraintsMap *this,
-          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_1,
-          hknpConstraint *param_2,hknpBodyId param_3)
+          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> constraintId,
+          hknpConstraint *constraintBuffer,hknpBodyId bodyId)
 
 {
   uint uVar1;
@@ -101,18 +101,19 @@ hknpBodyToConstraintsMap::attachConstraintToBody
   ConstraintMapHead *pCVar4;
   bool bVar5;
   
-  puVar3 = (uint *)(*(longlong *)&this->m_constraintLinks + (longlong)(int)param_1.m_value * 8);
-  if ((param_2[(int)param_1.m_value].m_bodyIdA.m_serialAndIndex & 0xffffff) !=
-      (param_3.m_serialAndIndex & 0xffffff)) {
+  puVar3 = (uint *)(*(longlong *)&this->m_constraintLinks + (longlong)(int)constraintId.m_value * 8)
+  ;
+  if ((constraintBuffer[(int)constraintId.m_value].m_bodyIdA.m_serialAndIndex & 0xffffff) !=
+      (bodyId.m_serialAndIndex & 0xffffff)) {
     puVar3 = puVar3 + 1;
   }
-  if ((param_3.m_serialAndIndex & 0xffffff) == 0xffffff) {
+  if ((bodyId.m_serialAndIndex & 0xffffff) == 0xffffff) {
     pCVar4 = &this->m_firstConstraintAttachedToWorld;
   }
   else {
     pCVar4 = (ConstraintMapHead *)
              (*(longlong *)&this->m_bodyIndexToFirstAttachedConstraintId +
-             (ulonglong)(param_3.m_serialAndIndex & 0xffffff) * 4);
+             (ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 4);
   }
   do {
     uVar1 = pCVar4->m_serialAndIndex;
@@ -124,7 +125,7 @@ hknpBodyToConstraintsMap::attachConstraintToBody
     LOCK();
     bVar5 = uVar1 == pCVar4->m_serialAndIndex;
     if (bVar5) {
-      pCVar4->m_serialAndIndex = uVar1 + 0x1000000 & 0xff000000 | param_1.m_value & 0xffffff;
+      pCVar4->m_serialAndIndex = uVar1 + 0x1000000 & 0xff000000 | constraintId.m_value & 0xffffff;
     }
     UNLOCK();
   } while (!bVar5);
@@ -137,8 +138,8 @@ hknpBodyToConstraintsMap::attachConstraintToBody
 void __thiscall
 hknpBodyToConstraintsMap::detachConstraintFromBody
           (hknpBodyToConstraintsMap *this,
-          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> param_1,
-          hknpConstraint *param_2,hknpBodyId param_3)
+          hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> constraintId,
+          hknpConstraint *constraintBuffer,hknpBodyId bodyId)
 
 {
   longlong lVar1;
@@ -151,20 +152,22 @@ hknpBodyToConstraintsMap::detachConstraintFromBody
   uint uVar8;
   bool bVar9;
   
-  uVar8 = param_3.m_serialAndIndex & 0xffffff;
+  uVar8 = bodyId.m_serialAndIndex & 0xffffff;
   if (uVar8 == 0xffffff) {
     pCVar6 = &this->m_firstConstraintAttachedToWorld;
   }
   else {
     pCVar6 = (ConstraintMapHead *)
              (*(longlong *)&this->m_bodyIndexToFirstAttachedConstraintId +
-             (ulonglong)(param_3.m_serialAndIndex & 0xffffff) * 4);
+             (ulonglong)(bodyId.m_serialAndIndex & 0xffffff) * 4);
   }
   uVar3 = pCVar6->m_serialAndIndex;
-  if ((uVar3 & 0xffffff) == param_1.m_value) {
+  if ((uVar3 & 0xffffff) == constraintId.m_value) {
     do {
-      puVar7 = (uint *)(*(longlong *)&this->m_constraintLinks + (longlong)(int)param_1.m_value * 8);
-      if ((param_2[(int)param_1.m_value].m_bodyIdA.m_serialAndIndex & 0xffffff) != uVar8) {
+      puVar7 = (uint *)(*(longlong *)&this->m_constraintLinks +
+                       (longlong)(int)constraintId.m_value * 8);
+      if ((constraintBuffer[(int)constraintId.m_value].m_bodyIdA.m_serialAndIndex & 0xffffff) !=
+          uVar8) {
         puVar7 = puVar7 + 1;
       }
       LOCK();
@@ -178,29 +181,29 @@ hknpBodyToConstraintsMap::detachConstraintFromBody
         return;
       }
       uVar3 = pCVar6->m_serialAndIndex;
-    } while ((uVar3 & 0xffffff) == param_1.m_value);
+    } while ((uVar3 & 0xffffff) == constraintId.m_value);
   }
   lVar1 = *(longlong *)&this->m_constraintLinks;
   uVar3 = uVar3 & 0xffffff;
   puVar7 = (uint *)(lVar1 + (ulonglong)uVar3 * 8);
-  if ((param_2[uVar3].m_bodyIdA.m_serialAndIndex & 0xffffff) != uVar8) {
+  if ((constraintBuffer[uVar3].m_bodyIdA.m_serialAndIndex & 0xffffff) != uVar8) {
     puVar7 = puVar7 + 1;
   }
   uVar2 = *puVar7;
-  while (uVar2 != param_1.m_value) {
+  while (uVar2 != constraintId.m_value) {
     puVar7 = (uint *)(lVar1 + (longlong)(int)uVar2 * 8);
-    if ((param_2[(int)uVar2].m_bodyIdA.m_serialAndIndex & 0xffffff) != uVar8) {
+    if ((constraintBuffer[(int)uVar2].m_bodyIdA.m_serialAndIndex & 0xffffff) != uVar8) {
       puVar7 = puVar7 + 1;
     }
     uVar3 = uVar2;
     uVar2 = *puVar7;
   }
   puVar5 = (undefined4 *)(lVar1 + (longlong)(int)uVar2 * 8);
-  if ((param_2[(int)uVar2].m_bodyIdA.m_serialAndIndex & 0xffffff) != uVar8) {
+  if ((constraintBuffer[(int)uVar2].m_bodyIdA.m_serialAndIndex & 0xffffff) != uVar8) {
     puVar5 = puVar5 + 1;
   }
   puVar4 = (undefined4 *)(lVar1 + (longlong)(int)uVar3 * 8);
-  if ((param_2[(int)uVar3].m_bodyIdA.m_serialAndIndex & 0xffffff) != uVar8) {
+  if ((constraintBuffer[(int)uVar3].m_bodyIdA.m_serialAndIndex & 0xffffff) != uVar8) {
     puVar4 = puVar4 + 1;
   }
   *puVar4 = *puVar5;
@@ -213,8 +216,8 @@ hknpBodyToConstraintsMap::detachConstraintFromBody
 
 void __thiscall
 hknpBodyToConstraintsMap::checkConsistency
-          (hknpBodyToConstraintsMap *this,hknpBody *param_1,int param_2,hknpConstraint *param_3,
-          int param_4)
+          (hknpBodyToConstraintsMap *this,hknpBody *bodyBuffer,int numBodies,
+          hknpConstraint *constraintBuffer,int numConstraints)
 
 {
   return;
@@ -225,20 +228,19 @@ hknpBodyToConstraintsMap::checkConsistency
 
 void __cdecl
 hkArrayBase<hknpBodyToConstraintsMap::ConstraintLinks>::
-copy<hknpBodyToConstraintsMap::ConstraintLinks>
-          (ConstraintLinks *param_1,ConstraintLinks *param_2,int param_3)
+copy<hknpBodyToConstraintsMap::ConstraintLinks>(ConstraintLinks *dst,ConstraintLinks *src,int n)
 
 {
   hkHandle<unsigned_int,2147483647,hknpConstraintIdDiscriminant> *phVar1;
   longlong lVar2;
   
-  lVar2 = (longlong)param_3;
-  if (0 < param_3) {
-    phVar1 = &param_1->m_nextConstraintIdAttachedToBodyB;
+  lVar2 = (longlong)n;
+  if (0 < n) {
+    phVar1 = &dst->m_nextConstraintIdAttachedToBodyB;
     do {
       (((ConstraintLinks *)(phVar1 + -1))->m_nextConstraintIdAttachedToBodyA).m_value =
-           *(uint *)(((longlong)param_2 - (longlong)param_1) + -4 + (longlong)phVar1);
-      phVar1->m_value = *(uint *)(((longlong)param_2 - (longlong)param_1) + (longlong)phVar1);
+           *(uint *)(((longlong)src - (longlong)dst) + -4 + (longlong)phVar1);
+      phVar1->m_value = *(uint *)(((longlong)src - (longlong)dst) + (longlong)phVar1);
       phVar1 = phVar1 + 2;
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
@@ -252,18 +254,18 @@ copy<hknpBodyToConstraintsMap::ConstraintLinks>
 void __cdecl
 hkArrayBase<hknpBodyToConstraintsMap::ConstraintMapHead>::
 copy<hknpBodyToConstraintsMap::ConstraintMapHead>
-          (ConstraintMapHead *param_1,ConstraintMapHead *param_2,int param_3)
+          (ConstraintMapHead *dst,ConstraintMapHead *src,int n)
 
 {
   longlong lVar1;
   longlong lVar2;
   
-  lVar2 = (longlong)param_3;
-  if (0 < param_3) {
-    lVar1 = (longlong)param_2 - (longlong)param_1;
+  lVar2 = (longlong)n;
+  if (0 < n) {
+    lVar1 = (longlong)src - (longlong)dst;
     do {
-      param_1->m_serialAndIndex = *(uint *)(lVar1 + (longlong)param_1);
-      param_1 = param_1 + 1;
+      dst->m_serialAndIndex = *(uint *)(lVar1 + (longlong)dst);
+      dst = dst + 1;
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
   }
@@ -274,59 +276,59 @@ copy<hknpBodyToConstraintsMap::ConstraintMapHead>
 // 142F403A0  copyFrom  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/constraint/bodytoconstraintsmap/hknpbodytoconstraintsmap.cpp:157)
 
 void __thiscall
-hknpBodyToConstraintsMap::copyFrom(hknpBodyToConstraintsMap *this,hknpBodyToConstraintsMap *param_1)
+hknpBodyToConstraintsMap::copyFrom(hknpBodyToConstraintsMap *this,hknpBodyToConstraintsMap *other)
 
 {
   uint *puVar1;
   int iVar2;
-  ConstraintMapHead *pCVar3;
+  ConstraintMapHead *src;
+  ConstraintLinks *src_00;
+  hkMemoryAllocator *phVar3;
   ConstraintLinks *pCVar4;
-  hkMemoryAllocator *phVar5;
-  ConstraintLinks *pCVar6;
-  int iVar7;
-  longlong lVar8;
-  longlong lVar9;
+  int n;
+  longlong lVar5;
+  longlong lVar6;
   
-  iVar2 = *(int *)&(param_1->m_bodyIndexToFirstAttachedConstraintId).field_0x8;
-  pCVar3 = *(ConstraintMapHead **)&param_1->m_bodyIndexToFirstAttachedConstraintId;
-  phVar5 = hkMemHeapAllocator();
+  iVar2 = *(int *)&(other->m_bodyIndexToFirstAttachedConstraintId).field_0x8;
+  src = *(ConstraintMapHead **)&other->m_bodyIndexToFirstAttachedConstraintId;
+  phVar3 = hkMemHeapAllocator();
   if ((int)(*(uint *)&(this->m_bodyIndexToFirstAttachedConstraintId).field_0xc & 0x3fffffff) < iVar2
      ) {
-    hkArrayUtil::_reserve(phVar5,this,iVar2,4);
+    hkArrayUtil::_reserve(phVar3,this,iVar2,4);
   }
   hkArrayBase<hknpBodyToConstraintsMap::ConstraintMapHead>::
   copy<hknpBodyToConstraintsMap::ConstraintMapHead>
-            (*(ConstraintMapHead **)&this->m_bodyIndexToFirstAttachedConstraintId,pCVar3,iVar2);
+            (*(ConstraintMapHead **)&this->m_bodyIndexToFirstAttachedConstraintId,src,iVar2);
   *(int *)&(this->m_bodyIndexToFirstAttachedConstraintId).field_0x8 = iVar2;
   (this->m_firstConstraintAttachedToWorld).m_serialAndIndex =
-       (param_1->m_firstConstraintAttachedToWorld).m_serialAndIndex;
-  iVar2 = *(int *)&(param_1->m_constraintLinks).field_0x8;
-  pCVar4 = *(ConstraintLinks **)&param_1->m_constraintLinks;
-  phVar5 = hkMemHeapAllocator();
+       (other->m_firstConstraintAttachedToWorld).m_serialAndIndex;
+  iVar2 = *(int *)&(other->m_constraintLinks).field_0x8;
+  src_00 = *(ConstraintLinks **)&other->m_constraintLinks;
+  phVar3 = hkMemHeapAllocator();
   if ((int)(*(uint *)&(this->m_constraintLinks).field_0xc & 0x3fffffff) < iVar2) {
-    hkArrayUtil::_reserve(phVar5,&this->m_constraintLinks,iVar2,8);
+    hkArrayUtil::_reserve(phVar3,&this->m_constraintLinks,iVar2,8);
   }
-  iVar7 = iVar2;
+  n = iVar2;
   if (*(int *)&(this->m_constraintLinks).field_0x8 < iVar2) {
-    iVar7 = *(int *)&(this->m_constraintLinks).field_0x8;
+    n = *(int *)&(this->m_constraintLinks).field_0x8;
   }
   hkArrayBase<hknpBodyToConstraintsMap::ConstraintLinks>::
   copy<hknpBodyToConstraintsMap::ConstraintLinks>
-            (*(ConstraintLinks **)&this->m_constraintLinks,pCVar4,iVar7);
-  lVar8 = (longlong)(iVar2 - iVar7);
-  if (0 < iVar2 - iVar7) {
-    pCVar6 = pCVar4 + iVar7;
-    lVar9 = *(longlong *)&this->m_constraintLinks - (longlong)pCVar4;
+            (*(ConstraintLinks **)&this->m_constraintLinks,src_00,n);
+  lVar5 = (longlong)(iVar2 - n);
+  if (0 < iVar2 - n) {
+    pCVar4 = src_00 + n;
+    lVar6 = *(longlong *)&this->m_constraintLinks - (longlong)src_00;
     do {
-      puVar1 = (uint *)(lVar9 + (longlong)pCVar6);
+      puVar1 = (uint *)(lVar6 + (longlong)pCVar4);
       if (puVar1 != (uint *)0x0) {
-        *puVar1 = (pCVar6->m_nextConstraintIdAttachedToBodyA).m_value;
-        *(uint *)(lVar9 + 4 + (longlong)pCVar6) =
-             (pCVar6->m_nextConstraintIdAttachedToBodyB).m_value;
+        *puVar1 = (pCVar4->m_nextConstraintIdAttachedToBodyA).m_value;
+        *(uint *)(lVar6 + 4 + (longlong)pCVar4) =
+             (pCVar4->m_nextConstraintIdAttachedToBodyB).m_value;
       }
-      pCVar6 = pCVar6 + 1;
-      lVar8 = lVar8 + -1;
-    } while (lVar8 != 0);
+      pCVar4 = pCVar4 + 1;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
   }
   *(int *)&(this->m_constraintLinks).field_0x8 = iVar2;
   return;

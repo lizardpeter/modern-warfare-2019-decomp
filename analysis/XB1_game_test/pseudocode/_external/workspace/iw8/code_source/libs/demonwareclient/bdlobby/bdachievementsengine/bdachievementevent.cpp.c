@@ -82,7 +82,7 @@ bdAchievementEventKeyValue::bdAchievementEventKeyValue(bdAchievementEventKeyValu
 
 bdAchievementEventKeyValue * __thiscall
 bdAchievementEventKeyValue::bdAchievementEventKeyValue
-          (bdAchievementEventKeyValue *this,char *param_1,ulong64 param_2)
+          (bdAchievementEventKeyValue *this,char *key,ulong64 value)
 
 {
   int in_R9D;
@@ -97,8 +97,8 @@ bdAchievementEventKeyValue::bdAchievementEventKeyValue
   *(undefined ***)
    ((this->m_key).m_buffer + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  bdStructFixedSizeString<20>::copy(&this->m_key,param_1);
-  this->m_value = param_2;
+  bdStructFixedSizeString<20>::copy(&this->m_key,key);
+  this->m_value = value;
   return this;
 }
 
@@ -116,8 +116,8 @@ char * __thiscall bdAchievementEventKeyValue::getKey(bdAchievementEventKeyValue 
 
 bool __thiscall
 bdStructBufferSerializer::writeObjectArray<bdStructFixedSizeArray<bdAchievementEventKeyValue,10>_>
-          (bdStructBufferSerializer *this,uint param_1,uint param_2,
-          bdStructFixedSizeArray<bdAchievementEventKeyValue,10> *param_3)
+          (bdStructBufferSerializer *this,uint tag,uint numObjects,
+          bdStructFixedSizeArray<bdAchievementEventKeyValue,10> *objects)
 
 {
   bool bVar1;
@@ -125,24 +125,23 @@ bdStructBufferSerializer::writeObjectArray<bdStructFixedSizeArray<bdAchievementE
   
   uVar2 = 0;
   bVar1 = true;
-  if (param_2 != 0) {
+  if (numObjects != 0) {
     do {
       if (bVar1 == false) {
 LAB_1435b9be5:
         bVar1 = false;
       }
       else {
-        bdHandleAssert(uVar2 < param_3->m_size,"i < m_size",
+        bdHandleAssert(uVar2 < objects->m_size,"i < m_size",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                        ,"bdStructFixedSizeArray<class bdAchievementEventKeyValue,10>::operator []",
                        0x54,"i is out of range");
-        bVar1 = writeObject(this,param_1,(bdStructBufferSerializable *)(param_3->m_elements + uVar2)
-                           );
+        bVar1 = writeObject(this,tag,(bdStructBufferSerializable *)(objects->m_elements + uVar2));
         if (!bVar1) goto LAB_1435b9be5;
         bVar1 = true;
       }
       uVar2 = uVar2 + 1;
-    } while (uVar2 < param_2);
+    } while (uVar2 < numObjects);
   }
   return bVar1;
 }
@@ -161,13 +160,13 @@ ulong64 __thiscall bdAchievementEventKeyValue::getValue(bdAchievementEventKeyVal
 
 bool __thiscall
 bdAchievementEventKeyValue::operator==
-          (bdAchievementEventKeyValue *this,bdAchievementEventKeyValue *param_1)
+          (bdAchievementEventKeyValue *this,bdAchievementEventKeyValue *rhs)
 
 {
   int iVar1;
   
-  iVar1 = strncmp((this->m_key).m_buffer,(param_1->m_key).m_buffer,0x14);
-  if ((iVar1 == 0) && (this->m_value == param_1->m_value)) {
+  iVar1 = strncmp((this->m_key).m_buffer,(rhs->m_key).m_buffer,0x14);
+  if ((iVar1 == 0) && (this->m_value == rhs->m_value)) {
     return true;
   }
   return false;
@@ -177,10 +176,10 @@ bdAchievementEventKeyValue::operator==
 // 1435BA230  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:36)
 
 bdStructFixedSizeString<20> * __thiscall
-bdStructFixedSizeString<20>::operator=(bdStructFixedSizeString<20> *this,char *param_1)
+bdStructFixedSizeString<20>::operator=(bdStructFixedSizeString<20> *this,char *s)
 
 {
-  copy(this,param_1);
+  copy(this,s);
   return this;
 }
 
@@ -188,10 +187,10 @@ bdStructFixedSizeString<20>::operator=(bdStructFixedSizeString<20> *this,char *p
 // 1435BA250  operator=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstructfixedsizestring.inl:36)
 
 bdStructFixedSizeString<100> * __thiscall
-bdStructFixedSizeString<100>::operator=(bdStructFixedSizeString<100> *this,char *param_1)
+bdStructFixedSizeString<100>::operator=(bdStructFixedSizeString<100> *this,char *s)
 
 {
-  copy(this,param_1);
+  copy(this,s);
   return this;
 }
 
@@ -200,13 +199,13 @@ bdStructFixedSizeString<100>::operator=(bdStructFixedSizeString<100> *this,char 
 
 bool __thiscall
 bdAchievementEventKeyValue::operator!=
-          (bdAchievementEventKeyValue *this,bdAchievementEventKeyValue *param_1)
+          (bdAchievementEventKeyValue *this,bdAchievementEventKeyValue *rhs)
 
 {
   int iVar1;
   
-  iVar1 = strncmp((this->m_key).m_buffer,(param_1->m_key).m_buffer,0x14);
-  if ((iVar1 == 0) && (this->m_value == param_1->m_value)) {
+  iVar1 = strncmp((this->m_key).m_buffer,(rhs->m_key).m_buffer,0x14);
+  if ((iVar1 == 0) && (this->m_value == rhs->m_value)) {
     return false;
   }
   return true;
@@ -228,22 +227,23 @@ void __thiscall bdAchievementEventKeyValue::reset(bdAchievementEventKeyValue *th
 
 bool __thiscall
 bdAchievementEventKeyValue::serialize
-          (bdAchievementEventKeyValue *this,bdStructBufferSerializer *param_1)
+          (bdAchievementEventKeyValue *this,bdStructBufferSerializer *serializer)
 
 {
-  bdStructFixedSizeString<20> *_Buf;
+  bdStructFixedSizeString<20> *value;
   bool bVar1;
   void *pvVar2;
-  uint uVar3;
+  uint size;
   
-  _Buf = &this->m_key;
-  pvVar2 = memchr(_Buf,0,0x14);
-  uVar3 = 0x14;
+  value = &this->m_key;
+  pvVar2 = memchr(value,0,0x14);
+  size = 0x14;
   if (pvVar2 != (void *)0x0) {
-    uVar3 = (int)pvVar2 - (int)_Buf;
+    size = (int)pvVar2 - (int)value;
   }
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,_Buf->m_buffer,uVar3);
-  if ((bVar1) && (bVar1 = bdStructBufferSerializer::writeUInt64(param_1,2,this->m_value), bVar1)) {
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,value->m_buffer,size);
+  if ((bVar1) && (bVar1 = bdStructBufferSerializer::writeUInt64(serializer,2,this->m_value), bVar1))
+  {
     return true;
   }
   return false;
@@ -254,7 +254,7 @@ bdAchievementEventKeyValue::serialize
 
 bool __thiscall
 bdAchievementEventKeyValue::deserialize
-          (bdAchievementEventKeyValue *this,bdStructBufferDeserializer *param_1)
+          (bdAchievementEventKeyValue *this,bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -267,12 +267,12 @@ bdAchievementEventKeyValue::deserialize
 // 1435BB110  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementevent.cpp:65)
 
 bool __thiscall
-bdAchievementEventKeyValue::serialize(bdAchievementEventKeyValue *this,bdJSONSerializer *param_1)
+bdAchievementEventKeyValue::serialize(bdAchievementEventKeyValue *this,bdJSONSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdJSONSerializer::writeUInt64(param_1,(this->m_key).m_buffer,this->m_value,false);
+  bVar1 = bdJSONSerializer::writeUInt64(serializer,(this->m_key).m_buffer,this->m_value,false);
   return bVar1;
 }
 
@@ -308,7 +308,7 @@ bdAchievementEvent * __thiscall bdAchievementEvent::bdAchievementEvent(bdAchieve
 // 1435B9F00  bdAchievementEvent  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementevent.cpp:82)
 
 bdAchievementEvent * __thiscall
-bdAchievementEvent::bdAchievementEvent(bdAchievementEvent *this,ulong64 param_1,ulong64 param_2)
+bdAchievementEvent::bdAchievementEvent(bdAchievementEvent *this,ulong64 id,ulong64 timestamp)
 
 {
   int in_R9D;
@@ -323,9 +323,9 @@ bdAchievementEvent::bdAchievementEvent(bdAchievementEvent *this,ulong64 param_1,
   *(undefined ***)
    ((this->m_name).m_buffer + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x10) =
        &_vftable__for__bdReferencable__;
-  this->m_id = param_1;
+  this->m_id = id;
   bdStructFixedSizeString<100>::bdStructFixedSizeString<100>(&this->m_name);
-  this->m_timestamp = param_2;
+  this->m_timestamp = timestamp;
   _eh_vector_vbase_constructor_iterator_
             (&this->m_keyValues,0x40,10,bdAchievementEventKeyValue::bdAchievementEventKeyValue,
              bdAchievementEventKeyValue::_vbase_destructor_);
@@ -337,7 +337,7 @@ bdAchievementEvent::bdAchievementEvent(bdAchievementEvent *this,ulong64 param_1,
 // 1435B9CF0  bdAchievementEvent  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementevent.cpp:90)
 
 bdAchievementEvent * __thiscall
-bdAchievementEvent::bdAchievementEvent(bdAchievementEvent *this,char *param_1,ulong64 param_2)
+bdAchievementEvent::bdAchievementEvent(bdAchievementEvent *this,char *name,ulong64 timestamp)
 
 {
   int in_R9D;
@@ -353,8 +353,8 @@ bdAchievementEvent::bdAchievementEvent(bdAchievementEvent *this,char *param_1,ul
    ((this->m_name).m_buffer + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x10) =
        &_vftable__for__bdReferencable__;
   this->m_id = 0;
-  bdStructFixedSizeString<100>::copy(&this->m_name,param_1);
-  this->m_timestamp = param_2;
+  bdStructFixedSizeString<100>::copy(&this->m_name,name);
+  this->m_timestamp = timestamp;
   _eh_vector_vbase_constructor_iterator_
             (&this->m_keyValues,0x40,10,bdAchievementEventKeyValue::bdAchievementEventKeyValue,
              bdAchievementEventKeyValue::_vbase_destructor_);
@@ -365,45 +365,45 @@ bdAchievementEvent::bdAchievementEvent(bdAchievementEvent *this,char *param_1,ul
 
 // 1435BA270  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementevent.cpp:94)
 
-bool __thiscall bdAchievementEvent::operator==(bdAchievementEvent *this,bdAchievementEvent *param_1)
+bool __thiscall bdAchievementEvent::operator==(bdAchievementEvent *this,bdAchievementEvent *rhs)
 
 {
   uint uVar1;
   int iVar2;
   uint uVar3;
   longlong lVar4;
-  bool bVar5;
+  bool expr;
   
-  if ((((this->m_id != param_1->m_id) ||
-       (iVar2 = strncmp((this->m_name).m_buffer,(param_1->m_name).m_buffer,100), iVar2 != 0)) ||
-      (this->m_timestamp != param_1->m_timestamp)) ||
-     (uVar1 = (this->m_keyValues).m_size, uVar1 != (param_1->m_keyValues).m_size)) {
+  if ((((this->m_id != rhs->m_id) ||
+       (iVar2 = strncmp((this->m_name).m_buffer,(rhs->m_name).m_buffer,100), iVar2 != 0)) ||
+      (this->m_timestamp != rhs->m_timestamp)) ||
+     (uVar1 = (this->m_keyValues).m_size, uVar1 != (rhs->m_keyValues).m_size)) {
     return false;
   }
   uVar3 = 0;
   if (uVar1 != 0) {
-    bVar5 = uVar1 != 0;
+    expr = uVar1 != 0;
     do {
-      bdHandleAssert(bVar5,"i < m_size",
+      bdHandleAssert(expr,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,"bdStructFixedSizeArray<class bdAchievementEventKeyValue,10>::operator []",
                      0x54,"i is out of range");
       lVar4 = (ulonglong)uVar3 * 0x40;
-      bdHandleAssert(uVar3 < (param_1->m_keyValues).m_size,"i < m_size",
+      bdHandleAssert(uVar3 < (rhs->m_keyValues).m_size,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,"bdStructFixedSizeArray<class bdAchievementEventKeyValue,10>::operator []",
                      0x54,"i is out of range");
       iVar2 = strncmp((char *)((longlong)(&this->m_name + 1) + lVar4 + 0x1b),
-                      (char *)((longlong)(&param_1->m_name + 1) + lVar4 + 0x1b),0x14);
+                      (char *)((longlong)(&rhs->m_name + 1) + lVar4 + 0x1b),0x14);
       if (iVar2 != 0) {
         return false;
       }
       if (*(longlong *)((longlong)(&this->m_name + 1) + lVar4 + 0x33) !=
-          *(longlong *)((longlong)(&param_1->m_name + 1) + lVar4 + 0x33)) {
+          *(longlong *)((longlong)(&rhs->m_name + 1) + lVar4 + 0x33)) {
         return false;
       }
       uVar3 = uVar3 + 1;
-      bVar5 = true;
+      expr = true;
     } while (uVar3 < (this->m_keyValues).m_size);
   }
   return true;
@@ -412,45 +412,45 @@ bool __thiscall bdAchievementEvent::operator==(bdAchievementEvent *this,bdAchiev
 
 // 1435BA470  operator!=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementevent.cpp:102)
 
-bool __thiscall bdAchievementEvent::operator!=(bdAchievementEvent *this,bdAchievementEvent *param_1)
+bool __thiscall bdAchievementEvent::operator!=(bdAchievementEvent *this,bdAchievementEvent *rhs)
 
 {
   uint uVar1;
   int iVar2;
   uint uVar3;
   longlong lVar4;
-  bool bVar5;
+  bool expr;
   
-  if ((((this->m_id != param_1->m_id) ||
-       (iVar2 = strncmp((this->m_name).m_buffer,(param_1->m_name).m_buffer,100), iVar2 != 0)) ||
-      (this->m_timestamp != param_1->m_timestamp)) ||
-     (uVar1 = (this->m_keyValues).m_size, uVar1 != (param_1->m_keyValues).m_size)) {
+  if ((((this->m_id != rhs->m_id) ||
+       (iVar2 = strncmp((this->m_name).m_buffer,(rhs->m_name).m_buffer,100), iVar2 != 0)) ||
+      (this->m_timestamp != rhs->m_timestamp)) ||
+     (uVar1 = (this->m_keyValues).m_size, uVar1 != (rhs->m_keyValues).m_size)) {
     return true;
   }
   uVar3 = 0;
   if (uVar1 != 0) {
-    bVar5 = uVar1 != 0;
+    expr = uVar1 != 0;
     do {
-      bdHandleAssert(bVar5,"i < m_size",
+      bdHandleAssert(expr,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,"bdStructFixedSizeArray<class bdAchievementEventKeyValue,10>::operator []",
                      0x54,"i is out of range");
       lVar4 = (ulonglong)uVar3 * 0x40;
-      bdHandleAssert(uVar3 < (param_1->m_keyValues).m_size,"i < m_size",
+      bdHandleAssert(uVar3 < (rhs->m_keyValues).m_size,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,"bdStructFixedSizeArray<class bdAchievementEventKeyValue,10>::operator []",
                      0x54,"i is out of range");
       iVar2 = strncmp((char *)((longlong)(&this->m_name + 1) + lVar4 + 0x1b),
-                      (char *)((longlong)(&param_1->m_name + 1) + lVar4 + 0x1b),0x14);
+                      (char *)((longlong)(&rhs->m_name + 1) + lVar4 + 0x1b),0x14);
       if (iVar2 != 0) {
         return true;
       }
       if (*(longlong *)((longlong)(&this->m_name + 1) + lVar4 + 0x33) !=
-          *(longlong *)((longlong)(&param_1->m_name + 1) + lVar4 + 0x33)) {
+          *(longlong *)((longlong)(&rhs->m_name + 1) + lVar4 + 0x33)) {
         return true;
       }
       uVar3 = uVar3 + 1;
-      bVar5 = true;
+      expr = true;
     } while (uVar3 < (this->m_keyValues).m_size);
   }
   return false;
@@ -468,10 +468,10 @@ ulong64 __thiscall bdAchievementEvent::getId(bdAchievementEvent *this)
 
 // 1435BB1E0  setId  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementevent.cpp:112)
 
-void __thiscall bdAchievementEvent::setId(bdAchievementEvent *this,ulong64 param_1)
+void __thiscall bdAchievementEvent::setId(bdAchievementEvent *this,ulong64 id)
 
 {
-  this->m_id = param_1;
+  this->m_id = id;
   return;
 }
 
@@ -487,10 +487,10 @@ char * __thiscall bdAchievementEvent::getName(bdAchievementEvent *this)
 
 // 1435BB1F0  setName  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementevent.cpp:122)
 
-void __thiscall bdAchievementEvent::setName(bdAchievementEvent *this,char *param_1)
+void __thiscall bdAchievementEvent::setName(bdAchievementEvent *this,char *name)
 
 {
-  bdStructFixedSizeString<100>::copy(&this->m_name,param_1);
+  bdStructFixedSizeString<100>::copy(&this->m_name,name);
   return;
 }
 
@@ -508,38 +508,37 @@ ulong64 __thiscall bdAchievementEvent::getTimeStamp(bdAchievementEvent *this)
 
 bool __cdecl
 operator==<bdAchievementEventKeyValue,10>
-          (bdStructFixedSizeArray<bdAchievementEventKeyValue,10> *param_1,
-          bdStructFixedSizeArray<bdAchievementEventKeyValue,10> *param_2)
+          (bdStructFixedSizeArray<bdAchievementEventKeyValue,10> *lhs,
+          bdStructFixedSizeArray<bdAchievementEventKeyValue,10> *rhs)
 
 {
   uint uVar1;
   int iVar2;
   uint uVar3;
-  bool bVar4;
+  bool expr;
   
-  uVar1 = param_1->m_size;
-  if (uVar1 != param_2->m_size) {
+  uVar1 = lhs->m_size;
+  if (uVar1 != rhs->m_size) {
     return false;
   }
   uVar3 = 0;
   if (uVar1 != 0) {
-    bVar4 = uVar1 != 0;
+    expr = uVar1 != 0;
     while( true ) {
-      bdHandleAssert(bVar4,"i < m_size",
+      bdHandleAssert(expr,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,"bdStructFixedSizeArray<class bdAchievementEventKeyValue,10>::operator []",
                      0x54,"i is out of range");
-      bdHandleAssert(uVar3 < param_2->m_size,"i < m_size",
+      bdHandleAssert(uVar3 < rhs->m_size,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,"bdStructFixedSizeArray<class bdAchievementEventKeyValue,10>::operator []",
                      0x54,"i is out of range");
-      iVar2 = strncmp(param_1->m_elements[uVar3].m_key.m_buffer,
-                      param_2->m_elements[uVar3].m_key.m_buffer,0x14);
-      if ((iVar2 != 0) || (param_1->m_elements[uVar3].m_value != param_2->m_elements[uVar3].m_value)
-         ) break;
+      iVar2 = strncmp(lhs->m_elements[uVar3].m_key.m_buffer,rhs->m_elements[uVar3].m_key.m_buffer,
+                      0x14);
+      if ((iVar2 != 0) || (lhs->m_elements[uVar3].m_value != rhs->m_elements[uVar3].m_value)) break;
       uVar3 = uVar3 + 1;
-      bVar4 = uVar3 < param_1->m_size;
-      if (!bVar4) {
+      expr = uVar3 < lhs->m_size;
+      if (!expr) {
         return true;
       }
     }
@@ -551,10 +550,10 @@ operator==<bdAchievementEventKeyValue,10>
 
 // 1435BB200  setTimeStamp  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementevent.cpp:132)
 
-void __thiscall bdAchievementEvent::setTimeStamp(bdAchievementEvent *this,ulong64 param_1)
+void __thiscall bdAchievementEvent::setTimeStamp(bdAchievementEvent *this,ulong64 timestamp)
 
 {
-  this->m_timestamp = param_1;
+  this->m_timestamp = timestamp;
   return;
 }
 
@@ -577,8 +576,7 @@ void __thiscall bdAchievementEvent::reset(bdAchievementEvent *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bdAchievementEvent * __thiscall
-bdAchievementEvent::setValue(bdAchievementEvent *this,ulong64 param_1)
+bdAchievementEvent * __thiscall bdAchievementEvent::setValue(bdAchievementEvent *this,ulong64 value)
 
 {
   uint uVar1;
@@ -606,7 +604,7 @@ bdAchievementEvent::setValue(bdAchievementEvent *this,ulong64 param_1)
   *(undefined ***)(local_50 + *(int *)((longlong)local_50 + 4)) =
        &bdAchievementEventKeyValue::_vftable__for__bdReferencable__;
   bdStructFixedSizeString<20>::copy((bdStructFixedSizeString<20> *)(local_50 + 8),"value");
-  local_48._24_8_ = param_1;
+  local_48._24_8_ = value;
   bdHandleAssert((this->m_keyValues).m_size < 10,"canPushBack()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<class bdAchievementEventKeyValue,10>::pushBack",0x40,
@@ -641,7 +639,7 @@ bdAchievementEvent::setValue(bdAchievementEvent *this,ulong64 param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bdAchievementEvent * __thiscall
-bdAchievementEvent::addKeyValue(bdAchievementEvent *this,char *param_1,ulong64 param_2)
+bdAchievementEvent::addKeyValue(bdAchievementEvent *this,char *key,ulong64 value)
 
 {
   uint uVar1;
@@ -664,8 +662,8 @@ bdAchievementEvent::addKeyValue(bdAchievementEvent *this,char *param_1,ulong64 p
   local_68 = &bdAchievementEventKeyValue::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(local_60 + *(int *)((longlong)local_60 + 4)) =
        &bdAchievementEventKeyValue::_vftable__for__bdReferencable__;
-  bdStructFixedSizeString<20>::copy((bdStructFixedSizeString<20> *)(local_60 + 8),param_1);
-  local_58._24_8_ = param_2;
+  bdStructFixedSizeString<20>::copy((bdStructFixedSizeString<20> *)(local_60 + 8),key);
+  local_58._24_8_ = value;
   bdHandleAssert((this->m_keyValues).m_size < 10,"canPushBack()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<class bdAchievementEventKeyValue,10>::pushBack",0x40,
@@ -696,28 +694,28 @@ bdAchievementEvent::addKeyValue(bdAchievementEvent *this,char *param_1,ulong64 p
 
 // 1435BAC40  hasKeyValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementevent.cpp:158)
 
-bool __thiscall bdAchievementEvent::hasKeyValue(bdAchievementEvent *this,char *param_1)
+bool __thiscall bdAchievementEvent::hasKeyValue(bdAchievementEvent *this,char *key)
 
 {
   int iVar1;
   uint uVar2;
-  bool bVar3;
+  bool expr;
   
   uVar2 = 0;
   if ((this->m_keyValues).m_size != 0) {
-    bVar3 = (this->m_keyValues).m_size != 0;
+    expr = (this->m_keyValues).m_size != 0;
     do {
-      bdHandleAssert(bVar3,"i < m_size",
+      bdHandleAssert(expr,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,"bdStructFixedSizeArray<class bdAchievementEventKeyValue,10>::operator []",
                      0x54,"i is out of range");
-      iVar1 = strncmp((char *)((longlong)(&this->m_name + 1) + (ulonglong)uVar2 * 0x40 + 0x1b),
-                      param_1,0x14);
+      iVar1 = strncmp((char *)((longlong)(&this->m_name + 1) + (ulonglong)uVar2 * 0x40 + 0x1b),key,
+                      0x14);
       if (iVar1 == 0) {
         return true;
       }
       uVar2 = uVar2 + 1;
-      bVar3 = true;
+      expr = true;
     } while (uVar2 < (this->m_keyValues).m_size);
   }
   return false;
@@ -726,23 +724,23 @@ bool __thiscall bdAchievementEvent::hasKeyValue(bdAchievementEvent *this,char *p
 
 // 1435BAAE0  getKeyValue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementevent.cpp:170)
 
-ulong64 __thiscall bdAchievementEvent::getKeyValue(bdAchievementEvent *this,char *param_1)
+ulong64 __thiscall bdAchievementEvent::getKeyValue(bdAchievementEvent *this,char *key)
 
 {
   int iVar1;
   uint uVar2;
-  bool bVar3;
+  bool expr;
   
   uVar2 = 0;
   if ((this->m_keyValues).m_size != 0) {
-    bVar3 = (this->m_keyValues).m_size != 0;
+    expr = (this->m_keyValues).m_size != 0;
     do {
-      bdHandleAssert(bVar3,"i < m_size",
+      bdHandleAssert(expr,"i < m_size",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                      ,"bdStructFixedSizeArray<class bdAchievementEventKeyValue,10>::operator []",
                      0x54,"i is out of range");
-      iVar1 = strncmp((char *)((longlong)(&this->m_name + 1) + (ulonglong)uVar2 * 0x40 + 0x1b),
-                      param_1,0x14);
+      iVar1 = strncmp((char *)((longlong)(&this->m_name + 1) + (ulonglong)uVar2 * 0x40 + 0x1b),key,
+                      0x14);
       if (iVar1 == 0) {
         bdHandleAssert(uVar2 < (this->m_keyValues).m_size,"i < m_size",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
@@ -751,7 +749,7 @@ ulong64 __thiscall bdAchievementEvent::getKeyValue(bdAchievementEvent *this,char
         return *(ulong64 *)((longlong)(&this->m_name + 1) + (ulonglong)uVar2 * 0x40 + 0x33);
       }
       uVar2 = uVar2 + 1;
-      bVar3 = true;
+      expr = true;
     } while (uVar2 < (this->m_keyValues).m_size);
   }
   return 0;
@@ -761,10 +759,10 @@ ulong64 __thiscall bdAchievementEvent::getKeyValue(bdAchievementEvent *this,char
 // 1435BAF50  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementevent.cpp:182)
 
 bool __thiscall
-bdAchievementEvent::serialize(bdAchievementEvent *this,bdStructBufferSerializer *param_1)
+bdAchievementEvent::serialize(bdAchievementEvent *this,bdStructBufferSerializer *serializer)
 
 {
-  bdStructFixedSizeString<100> *_Buf;
+  bdStructFixedSizeString<100> *value;
   bool bVar1;
   void *pvVar2;
   uint uVar3;
@@ -773,15 +771,15 @@ bdAchievementEvent::serialize(bdAchievementEvent *this,bdStructBufferSerializer 
   bdHandleAssert((this->m_keyValues).m_size != 0,"m_keyValues.getSize() > 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdachievementsengine\\bdachievementevent.cpp"
                  ,"bdAchievementEvent::serialize",0xb7,"Attempting to serialize 0 keyValues");
-  _Buf = &this->m_name;
-  pvVar2 = memchr(_Buf,0,100);
+  value = &this->m_name;
+  pvVar2 = memchr(value,0,100);
   uVar3 = 100;
   if (pvVar2 != (void *)0x0) {
-    uVar3 = (int)pvVar2 - (int)_Buf;
+    uVar3 = (int)pvVar2 - (int)value;
   }
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,_Buf->m_buffer,uVar3);
-  if ((bVar1) && (bVar1 = bdStructBufferSerializer::writeUInt64(param_1,2,this->m_timestamp), bVar1)
-     ) {
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,value->m_buffer,uVar3);
+  if ((bVar1) &&
+     (bVar1 = bdStructBufferSerializer::writeUInt64(serializer,2,this->m_timestamp), bVar1)) {
     uVar3 = (this->m_keyValues).m_size;
     uVar4 = 0;
     bVar1 = true;
@@ -793,7 +791,7 @@ bdAchievementEvent::serialize(bdAchievementEvent *this,bdStructBufferSerializer 
                          ,"bdStructFixedSizeArray<class bdAchievementEventKeyValue,10>::operator []"
                          ,0x54,"i is out of range");
           bVar1 = bdStructBufferSerializer::writeObject
-                            (param_1,3,
+                            (serializer,3,
                              (bdStructBufferSerializable *)((this->m_keyValues).m_elements + uVar4))
           ;
           if (!bVar1) goto LAB_1435bb074;
@@ -809,7 +807,7 @@ LAB_1435bb074:
         return false;
       }
     }
-    bVar1 = bdStructBufferSerializer::writeUInt64(param_1,4,this->m_id);
+    bVar1 = bdStructBufferSerializer::writeUInt64(serializer,4,this->m_id);
     if (bVar1) {
       return true;
     }
@@ -821,7 +819,7 @@ LAB_1435bb074:
 // 1435BAA20  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementevent.cpp:194)
 
 bool __thiscall
-bdAchievementEvent::deserialize(bdAchievementEvent *this,bdStructBufferDeserializer *param_1)
+bdAchievementEvent::deserialize(bdAchievementEvent *this,bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -833,29 +831,29 @@ bdAchievementEvent::deserialize(bdAchievementEvent *this,bdStructBufferDeseriali
 
 // 1435BAD90  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementevent.cpp:200)
 
-bool __thiscall bdAchievementEvent::serialize(bdAchievementEvent *this,bdJSONSerializer *param_1)
+bool __thiscall bdAchievementEvent::serialize(bdAchievementEvent *this,bdJSONSerializer *serializer)
 
 {
-  bdStructFixedSizeString<100> *_Buf;
+  bdStructFixedSizeString<100> *value;
   bool bVar1;
   undefined1 *puVar2;
   uint uVar3;
   
-  bVar1 = bdJSONSerializer::writeBeginObject(param_1);
-  _Buf = &this->m_name;
-  puVar2 = memchr(_Buf,0,100);
-  if ((puVar2 == (undefined1 *)0x0) || ((bdStructFixedSizeString<100> *)puVar2 != _Buf)) {
+  bVar1 = bdJSONSerializer::writeBeginObject(serializer);
+  value = &this->m_name;
+  puVar2 = memchr(value,0,100);
+  if ((puVar2 == (undefined1 *)0x0) || ((bdStructFixedSizeString<100> *)puVar2 != value)) {
     if (bVar1) {
-      bVar1 = bdJSONSerializer::writeString(param_1,"name",_Buf->m_buffer);
+      bVar1 = bdJSONSerializer::writeString(serializer,"name",value->m_buffer);
       goto LAB_1435bae05;
     }
   }
   else if (bVar1) {
-    bVar1 = bdJSONSerializer::writeUInt64(param_1,"name",this->m_id,true);
+    bVar1 = bdJSONSerializer::writeUInt64(serializer,"name",this->m_id,true);
 LAB_1435bae05:
     if (((bVar1 != false) &&
-        (bVar1 = bdJSONSerializer::writeUInt64(param_1,"timestamp",this->m_timestamp,false), bVar1))
-       && (bVar1 = bdJSONSerializer::writeBeginObject(param_1,"values"), bVar1)) {
+        (bVar1 = bdJSONSerializer::writeUInt64(serializer,"timestamp",this->m_timestamp,false),
+        bVar1)) && (bVar1 = bdJSONSerializer::writeBeginObject(serializer,"values"), bVar1)) {
       bVar1 = true;
       goto LAB_1435bae3f;
     }
@@ -871,8 +869,8 @@ LAB_1435bae3f:
                        ,"bdStructFixedSizeArray<class bdAchievementEventKeyValue,10>::operator []",
                        0x54,"i is out of range");
         bVar1 = bdJSONSerializer::writeUInt64
-                          (param_1,(char *)((longlong)(&this->m_name + 1) +
-                                           (ulonglong)uVar3 * 0x40 + 0x1b),
+                          (serializer,
+                           (char *)((longlong)(&this->m_name + 1) + (ulonglong)uVar3 * 0x40 + 0x1b),
                            *(ulong64 *)
                             ((longlong)(&this->m_name + 1) + (ulonglong)uVar3 * 0x40 + 0x33),false);
         if (!bVar1) goto LAB_1435baeb0;
@@ -885,8 +883,8 @@ LAB_1435baeb0:
       uVar3 = uVar3 + 1;
     } while (uVar3 < (this->m_keyValues).m_size);
   }
-  if (((bVar1) && (bVar1 = bdJSONSerializer::writeEndObject(param_1), bVar1)) &&
-     (bVar1 = bdJSONSerializer::writeEndObject(param_1), bVar1)) {
+  if (((bVar1) && (bVar1 = bdJSONSerializer::writeEndObject(serializer), bVar1)) &&
+     (bVar1 = bdJSONSerializer::writeEndObject(serializer), bVar1)) {
     bVar1 = true;
   }
   else {

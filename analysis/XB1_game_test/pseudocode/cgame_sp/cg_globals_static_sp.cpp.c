@@ -26,10 +26,11 @@
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl CgStaticGlobalsSP::AllocateLocalClientStaticGlobals(HunkUser *param_1,int param_2)
+void __cdecl
+CgStaticGlobalsSP::AllocateLocalClientStaticGlobals(HunkUser *hunkUser,int maxLocalClients)
 
 {
-  ulong64 _Size;
+  ulong64 size;
   CGCorpseInfoMP *pCVar1;
   longlong lVar2;
   cgs_t *pcVar3;
@@ -37,7 +38,7 @@ void __cdecl CgStaticGlobalsSP::AllocateLocalClientStaticGlobals(HunkUser *param
   longlong lVar5;
   
   lVar2 = 0;
-  if (2 < (uint)param_2) {
+  if (2 < (uint)maxLocalClients) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_globals_static_sp.cpp",
                        0x11,ASSERT_TYPE_ASSERT,
@@ -46,13 +47,13 @@ void __cdecl CgStaticGlobalsSP::AllocateLocalClientStaticGlobals(HunkUser *param
     ;
   }
   if (s_clientStaticGlobalsArraySP == (CgStaticGlobalsSP *)0x0) {
-    _Size = (longlong)param_2 * 0x717e8;
+    size = (longlong)maxLocalClients * 0x717e8;
     s_clientStaticGlobalsArraySP =
          Mem_HunkUser_AllocInternal
-                   (param_1,_Size,0x80,"CgStaticGlobalsSP::AllocateLocalClientStaticGlobals");
-    memset(s_clientStaticGlobalsArraySP,0,_Size);
+                   (hunkUser,size,0x80,"CgStaticGlobalsSP::AllocateLocalClientStaticGlobals");
+    memset(s_clientStaticGlobalsArraySP,0,size);
     lVar5 = lVar2;
-    if (0 < param_2) {
+    if (0 < maxLocalClients) {
       do {
         if (cgs_t::ms_cgsArray[lVar2] != (cgs_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -80,10 +81,10 @@ void __cdecl CgStaticGlobalsSP::AllocateLocalClientStaticGlobals(HunkUser *param
         cgs_t::ms_cgsArray[lVar2] = pcVar3;
         lVar2 = lVar2 + 1;
         lVar5 = lVar5 + 0x717e8;
-      } while (lVar2 < param_2);
+      } while (lVar2 < maxLocalClients);
     }
     cgs_t::ms_allocatedType = STATIC_GLOB_TYPE_SP;
-    cgs_t::ms_allocatedCount = param_2;
+    cgs_t::ms_allocatedCount = maxLocalClients;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -190,12 +191,12 @@ void __cdecl CgStaticGlobalsSP::FreeLocalClientStaticGlobals(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CgStaticGlobalsSP::ClearLocalClientStaticGlobals(LocalClientNum_t param_1)
+void __cdecl CgStaticGlobalsSP::ClearLocalClientStaticGlobals(LocalClientNum_t localClientNum)
 
 {
   CgStaticGlobalsSP *this;
   
-  if ((uint)cgs_t::ms_allocatedCount <= param_1) {
+  if ((uint)cgs_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_globals_static_sp.cpp",
                        0x42,ASSERT_TYPE_ASSERT,
@@ -210,8 +211,8 @@ void __cdecl CgStaticGlobalsSP::ClearLocalClientStaticGlobals(LocalClientNum_t p
                        "%s\n\tCgStaticGlobalsSP::ClearLocalClientGlobals: Trying to clear single-player static globals but the static globals were not allocated as single-player. Allocated type is:%d\n"
                       );
   }
-  (*(code *)**(undefined8 **)(s_clientStaticGlobalsArraySP + (int)param_1))();
-  this = s_clientStaticGlobalsArraySP + (int)param_1;
+  (*(code *)**(undefined8 **)(s_clientStaticGlobalsArraySP + (int)localClientNum))();
+  this = s_clientStaticGlobalsArraySP + (int)localClientNum;
   memset(this,0,0x717e8);
   CgStaticGlobalsSP(this);
   return;

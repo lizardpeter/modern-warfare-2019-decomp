@@ -63,18 +63,18 @@ void __thiscall bdRoutingLayer::~bdRoutingLayer(bdRoutingLayer *this)
 
 // 1437578C0  init  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdroutinglayer.cpp:31)
 
-bool __thiscall bdRoutingLayer::init(bdRoutingLayer *this,bdSocket *param_1)
+bool __thiscall bdRoutingLayer::init(bdRoutingLayer *this,bdSocket *socket)
 
 {
   bdSharedMutex::lock(&this->m_mutex);
-  bdHandleAssert(param_1 != (bdSocket *)0x0,"socket != BD_NULL",
+  bdHandleAssert(socket != (bdSocket *)0x0,"socket != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdroutinglayer.cpp"
                  ,"bdRoutingLayer::init",0x21,"Cannot initialize bdRoutingLayer with a NULL socket."
                 );
   bdLogMessage(BD_LOG_INFO,"info/","routing-layer",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdroutinglayer.cpp"
                ,"bdRoutingLayer::init",0x23,"Initializing RelayLayer.");
-  this->m_socket = param_1;
+  this->m_socket = socket;
   bdSharedMutex::unlock(&this->m_mutex);
   return true;
 }
@@ -96,10 +96,10 @@ bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::
 
 // 143755DB0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdrelayassociation.h:39)
 
-void __cdecl bdRelayAssociation::operator_delete(void *param_1)
+void __cdecl bdRelayAssociation::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -111,7 +111,7 @@ void __cdecl bdRelayAssociation::operator_delete(void *param_1)
 
 bool __thiscall
 bdRoutingLayer::bindToRelay
-          (bdRoutingLayer *this,bdRelayAuthToken *param_1,bdRelayAssociationListener *param_2)
+          (bdRoutingLayer *this,bdRelayAuthToken *authToken,bdRelayAssociationListener *listener)
 
 {
   longlong *plVar1;
@@ -137,20 +137,20 @@ bdRoutingLayer::bindToRelay
   
   local_60 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_b8;
-  bdRelayAuthToken::getRelayID(param_1);
+  bdRelayAuthToken::getRelayID(authToken);
   bdLogMessage(BD_LOG_INFO,"info/","routing-layer",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdroutinglayer.cpp"
                ,"bdRoutingLayer::bindToRelay",0x2c,"Trying to bind to relay [%llu].");
-  pbVar7 = bdRelayAuthToken::getRelayAddr(param_1);
+  pbVar7 = bdRelayAuthToken::getRelayAddr(authToken);
   this_00 = bdAddrString::bdAddrString(&local_58,pbVar7);
   bdAddrString::getString(this_00);
   bdLogMessage(BD_LOG_INFO,"info/","routing-layer",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdroutinglayer.cpp"
                ,"bdRoutingLayer::bindToRelay",0x2f,"Relay addr is [%s].");
   bVar10 = true;
-  pbVar7 = bdRelayAuthToken::getRelayAddr(param_1);
+  pbVar7 = bdRelayAuthToken::getRelayAddr(authToken);
   bVar4 = bdAddr::isValid(pbVar7);
-  if ((!bVar4) || (uVar8 = bdRelayAuthToken::getRelayID(param_1), uVar8 == 0)) {
+  if ((!bVar4) || (uVar8 = bdRelayAuthToken::getRelayID(authToken), uVar8 == 0)) {
     bdLogMessage(BD_LOG_ERROR,"err/","routing-layer",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdroutinglayer.cpp"
                  ,"bdRoutingLayer::bindToRelay",0x35,"Auth token relay address/id is invalid.");
@@ -160,20 +160,20 @@ bdRoutingLayer::bindToRelay
   bdSharedMutex::lock(local_68);
   this_01 = (bdRelayAssociation *)0x0;
   local_78.m_ptr = (bdRelayAssociation *)0x0;
-  pbVar7 = bdRelayAuthToken::getRelayAddr(param_1);
+  pbVar7 = bdRelayAuthToken::getRelayAddr(authToken);
   bVar4 = bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::get
                     (&this->m_associations,pbVar7,&local_78);
   bVar9.m_ptr = local_78.m_ptr;
   if (!bVar4) {
-    bdRelayAuthToken::getRelayID(param_1);
+    bdRelayAuthToken::getRelayID(authToken);
     bdLogMessage(BD_LOG_INFO,"info/","routing-layer",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdroutinglayer.cpp"
                  ,"bdRoutingLayer::bindToRelay",0x6c,"Setting bound relay with id [%llu].");
     local_70.m_ptr = bdMemory::allocate(0x588);
     if (local_70.m_ptr != (bdRelayAssociation *)0x0) {
       this_01 = bdRelayAssociation::bdRelayAssociation
-                          (local_70.m_ptr,this->m_socket,param_1,&this->m_clientAuthToken,
-                           this->m_titleID,this->m_userID,param_2);
+                          (local_70.m_ptr,this->m_socket,authToken,&this->m_clientAuthToken,
+                           this->m_titleID,this->m_userID,listener);
     }
     if (this_01 != (bdRelayAssociation *)0x0) {
       LOCK();
@@ -181,7 +181,7 @@ bdRoutingLayer::bindToRelay
       UNLOCK();
     }
     local_70.m_ptr = this_01;
-    pbVar7 = bdRelayAuthToken::getRelayAddr(param_1);
+    pbVar7 = bdRelayAuthToken::getRelayAddr(authToken);
     bVar4 = bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::put
                       (&this->m_associations,pbVar7,&local_70);
     if (bVar4) {
@@ -242,7 +242,7 @@ bdRoutingLayer::bindToRelay
                    ,"bdRoutingLayer::bindToRelay",0x60,
                    "Found existing open JOIN, asking for upgrade.");
       bdReference<bdRelayAssociation>::operator=(&this->m_boundAssociation,&local_78);
-      bVar10 = bdRelayAssociation::upgradeToBind(bVar9.m_ptr,param_1);
+      bVar10 = bdRelayAssociation::upgradeToBind(bVar9.m_ptr,authToken);
     }
     else {
       bdRelayAssociation::getType(bVar9.m_ptr);
@@ -259,14 +259,14 @@ bdRoutingLayer::bindToRelay
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdroutinglayer.cpp"
                ,"bdRoutingLayer::bindToRelay",0x48,
                "Found existing closed association [%llu]. Deleting and restarting.");
-  pbVar7 = bdRelayAuthToken::getRelayAddr(param_1);
+  pbVar7 = bdRelayAuthToken::getRelayAddr(authToken);
   bVar4 = bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::remove
                     (&this->m_associations,pbVar7);
   local_70.m_ptr = bdMemory::allocate(0x588);
   if (local_70.m_ptr != (bdRelayAssociation *)0x0) {
     this_01 = bdRelayAssociation::bdRelayAssociation
-                        (local_70.m_ptr,this->m_socket,param_1,&this->m_clientAuthToken,
-                         this->m_titleID,this->m_userID,param_2);
+                        (local_70.m_ptr,this->m_socket,authToken,&this->m_clientAuthToken,
+                         this->m_titleID,this->m_userID,listener);
   }
   if (bVar9.m_ptr != (bdRelayAssociation *)0x0) {
     LOCK();
@@ -286,7 +286,7 @@ bdRoutingLayer::bindToRelay
   local_78.m_ptr = this_01;
   bVar9.m_ptr = this_01;
   if (bVar4) {
-    pbVar7 = bdRelayAuthToken::getRelayAddr(param_1);
+    pbVar7 = bdRelayAuthToken::getRelayAddr(authToken);
     bVar4 = bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::put
                       (&this->m_associations,pbVar7,&local_78);
     if (!bVar4) goto LAB_1437560ea;
@@ -363,7 +363,7 @@ bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::clear
   longlong lVar4;
   Node **ppNVar5;
   uint uVar6;
-  Node *pNVar8;
+  Node *p;
   ulonglong uVar7;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
@@ -377,11 +377,11 @@ bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::clear
   if (this->m_capacity != 0) {
     do {
       ppNVar5 = this->m_map;
-      pNVar8 = ppNVar5[uVar7];
+      p = ppNVar5[uVar7];
       if (ppNVar5[uVar7] != (Node *)0x0) {
         do {
-          pNVar2 = pNVar8->m_next;
-          pbVar3 = (pNVar8->m_data).m_ptr;
+          pNVar2 = p->m_next;
+          pbVar3 = (p->m_data).m_ptr;
           if (pbVar3 != (bdRelayAssociation *)0x0) {
             LOCK();
             plVar1 = &pbVar3->_padding_;
@@ -389,15 +389,15 @@ bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::clear
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
             if ((int)lVar4 == 1) {
-              pbVar3 = (pNVar8->m_data).m_ptr;
+              pbVar3 = (p->m_data).m_ptr;
               if (pbVar3 != (bdRelayAssociation *)0x0) {
                 (**(code **)pbVar3->_padding_)(pbVar3,1);
               }
-              (pNVar8->m_data).m_ptr = (bdRelayAssociation *)0x0;
+              (p->m_data).m_ptr = (bdRelayAssociation *)0x0;
             }
           }
-          bdMemory::deallocate(pNVar8);
-          pNVar8 = pNVar2;
+          bdMemory::deallocate(p);
+          p = pNVar2;
         } while (pNVar2 != (Node *)0x0);
         ppNVar5 = this->m_map;
       }
@@ -415,14 +415,14 @@ bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::clear
 
 bdReference<bdRelayAssociation> * __thiscall
 bdReference<bdRelayAssociation>::operator=
-          (bdReference<bdRelayAssociation> *this,bdReference<bdRelayAssociation> *param_1)
+          (bdReference<bdRelayAssociation> *this,bdReference<bdRelayAssociation> *other)
 
 {
   longlong *plVar1;
   bdRelayAssociation *pbVar2;
   longlong lVar3;
   
-  if (param_1 != this) {
+  if (other != this) {
     if (this->m_ptr != (bdRelayAssociation *)0x0) {
       LOCK();
       plVar1 = &this->m_ptr->_padding_;
@@ -433,7 +433,7 @@ bdReference<bdRelayAssociation>::operator=
         (**(code **)pbVar2->_padding_)(pbVar2,1);
       }
     }
-    pbVar2 = param_1->m_ptr;
+    pbVar2 = other->m_ptr;
     this->m_ptr = pbVar2;
     if (pbVar2 != (bdRelayAssociation *)0x0) {
       LOCK();
@@ -450,28 +450,28 @@ bdReference<bdRelayAssociation>::operator=
 
 bool __thiscall
 bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::get
-          (bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash> *this,bdAddr *param_1,
-          bdReference<bdRelayAssociation> *param_2)
+          (bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash> *this,bdAddr *key,
+          bdReference<bdRelayAssociation> *value)
 
 {
-  Node *pNVar1;
-  bool bVar2;
-  uint uVar3;
+  Node *other;
+  bool bVar1;
+  uint uVar2;
   
   if (this->m_size != 0) {
-    uVar3 = bdAddr::getHash(param_1);
-    for (pNVar1 = this->m_map[this->m_capacity - 1 & uVar3]; pNVar1 != (Node *)0x0;
-        pNVar1 = pNVar1->m_next) {
-      bVar2 = bdSockAddr::compare(&param_1->m_address,&(pNVar1->m_key).m_address,true);
-      if (bVar2) {
+    uVar2 = bdAddr::getHash(key);
+    for (other = this->m_map[this->m_capacity - 1 & uVar2]; other != (Node *)0x0;
+        other = other->m_next) {
+      bVar1 = bdSockAddr::compare(&key->m_address,&(other->m_key).m_address,true);
+      if (bVar1) {
         LOCK();
         (this->m_numIterators).m_value =
              (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + 1);
         UNLOCK();
-        if (pNVar1 == (Node *)0x0) {
+        if (other == (Node *)0x0) {
           return false;
         }
-        bdReference<bdRelayAssociation>::operator=(param_2,&pNVar1->m_data);
+        bdReference<bdRelayAssociation>::operator=(value,&other->m_data);
         bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,
                        "m_numIterators != 0",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -496,8 +496,8 @@ bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::get
 
 bool __thiscall
 bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::put
-          (bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash> *this,bdAddr *param_1,
-          bdReference<bdRelayAssociation> *param_2)
+          (bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash> *this,bdAddr *key,
+          bdReference<bdRelayAssociation> *value)
 
 {
   longlong *plVar1;
@@ -511,8 +511,8 @@ bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::put
   Node *pNVar9;
   uint uVar10;
   uint uVar11;
-  Node **ppNVar12;
-  ulonglong uVar13;
+  Node **p;
+  ulonglong uVar12;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
@@ -520,19 +520,19 @@ bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::put
                  ,
                  "bdHashMap<class bdAddr,class bdReference<class bdRelayAssociation>,class bdAddrHash>::put"
                  ,100,"bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar6 = bdAddr::getHash(param_1);
-  uVar13 = (ulonglong)(this->m_capacity - 1 & uVar6);
-  ppNVar12 = this->m_map;
-  pNVar9 = ppNVar12[uVar13];
+  uVar6 = bdAddr::getHash(key);
+  uVar12 = (ulonglong)(this->m_capacity - 1 & uVar6);
+  p = this->m_map;
+  pNVar9 = p[uVar12];
   if (pNVar9 != (Node *)0x0) {
     do {
-      bVar5 = bdSockAddr::compare(&param_1->m_address,&(pNVar9->m_key).m_address,true);
+      bVar5 = bdSockAddr::compare(&key->m_address,&(pNVar9->m_key).m_address,true);
       if (bVar5) {
         return false;
       }
       pNVar9 = pNVar9->m_next;
     } while (pNVar9 != (Node *)0x0);
-    ppNVar12 = this->m_map;
+    p = this->m_map;
   }
   uVar10 = this->m_size;
   if (this->m_threshold < uVar10 + 1) {
@@ -547,8 +547,8 @@ bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::put
       this->m_size = 0;
       memset(ppNVar8,0,(ulonglong)this->m_capacity << 3);
       if (uVar10 != 0) {
-        uVar13 = (ulonglong)uVar10;
-        ppNVar8 = ppNVar12;
+        uVar12 = (ulonglong)uVar10;
+        ppNVar8 = p;
         do {
           pNVar9 = *ppNVar8;
           while (pNVar9 != (Node *)0x0) {
@@ -573,13 +573,13 @@ bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::put
             pNVar9 = pNVar2;
           }
           ppNVar8 = ppNVar8 + 1;
-          uVar13 = uVar13 - 1;
-        } while (uVar13 != 0);
+          uVar12 = uVar12 - 1;
+        } while (uVar12 != 0);
       }
-      bdMemory::deallocate(ppNVar12);
+      bdMemory::deallocate(p);
       uVar11 = this->m_capacity;
     }
-    uVar13 = (ulonglong)(uVar11 - 1 & uVar6);
+    uVar12 = (ulonglong)(uVar11 - 1 & uVar6);
     uVar10 = this->m_size;
   }
   this->m_size = uVar10 + 1;
@@ -588,18 +588,18 @@ bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::put
     pNVar9 = (Node *)0x0;
   }
   else {
-    pNVar2 = this->m_map[uVar13];
-    pbVar3 = param_2->m_ptr;
+    pNVar2 = this->m_map[uVar12];
+    pbVar3 = value->m_ptr;
     (pNVar9->m_data).m_ptr = pbVar3;
     if (pbVar3 != (bdRelayAssociation *)0x0) {
       LOCK();
       *(int *)&pbVar3->_padding_ = (int)pbVar3->_padding_ + 1;
       UNLOCK();
     }
-    bdAddr::bdAddr(&pNVar9->m_key,param_1);
+    bdAddr::bdAddr(&pNVar9->m_key,key);
     pNVar9->m_next = pNVar2;
   }
-  this->m_map[uVar13] = pNVar9;
+  this->m_map[uVar12] = pNVar9;
   return true;
 }
 
@@ -607,10 +607,10 @@ bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::put
 // 143755D90  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.h:119)
 
 void __cdecl
-bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::Node::operator_delete(void *param_1)
+bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::Node::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -624,8 +624,8 @@ bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::Node::operator_del
 
 bool __thiscall
 bdRoutingLayer::connect
-          (bdRoutingLayer *this,bdReference<bdCommonAddr> param_1,
-          bdRelayAssociationListener *param_2)
+          (bdRoutingLayer *this,bdReference<bdCommonAddr> remote,
+          bdRelayAssociationListener *listener)
 
 {
   longlong *plVar1;
@@ -642,7 +642,7 @@ bdRoutingLayer::connect
   ulong64 uVar11;
   bdReference<bdRelayAssociation> this_01;
   bdAddrString *this_02;
-  bdRelayRoute *pbVar12;
+  bdRelayRoute *relayRoute;
   bdRelayJoinData *this_03;
   undefined1 auStackY_1a8 [32];
   bdReference<bdRelayAssociation> local_168;
@@ -663,9 +663,9 @@ bdRoutingLayer::connect
   
   local_130 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  this_03 = (bdRelayJoinData *)((param_1.m_ptr)->_padding_ + 0x3b8);
+  this_03 = (bdRelayJoinData *)((remote.m_ptr)->_padding_ + 0x3b8);
   local_160 = this;
-  local_128 = param_1.m_ptr;
+  local_128 = remote.m_ptr;
   pbVar10 = bdRelayJoinData::getRelayAddr(this_03);
   bVar7 = bdAddr::isValid(pbVar10);
   if (((!bVar7) || (uVar11 = bdRelayJoinData::getRelayID(this_03), uVar11 == 0)) ||
@@ -674,23 +674,23 @@ bdRoutingLayer::connect
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdroutinglayer.cpp"
                  ,"bdRoutingLayer::connect",0x83,
                  "Cannot connect: invalid relayJoinData in remote object.");
-    if ((param_1.m_ptr)->_padding_ != 0) {
+    if ((remote.m_ptr)->_padding_ != 0) {
       LOCK();
-      piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+      piVar2 = (int *)((remote.m_ptr)->_padding_ + 8);
       iVar3 = *piVar2;
       *piVar2 = *piVar2 + -1;
       UNLOCK();
       if (iVar3 == 1) {
-        puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+        puVar4 = (undefined8 *)(remote.m_ptr)->_padding_;
         if (puVar4 != (undefined8 *)0x0) {
           (**(code **)*puVar4)(puVar4,1);
         }
-        (param_1.m_ptr)->_padding_ = 0;
+        (remote.m_ptr)->_padding_ = 0;
       }
     }
     return false;
   }
-  bdRelayJoinData::getRelayID((bdRelayJoinData *)((param_1.m_ptr)->_padding_ + 0x3b8));
+  bdRelayJoinData::getRelayID((bdRelayJoinData *)((remote.m_ptr)->_padding_ + 0x3b8));
   bdLogMessage(BD_LOG_INFO,"info/","routing-layer",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdroutinglayer.cpp"
                ,"bdRoutingLayer::connect",0x88,
@@ -700,7 +700,7 @@ bdRoutingLayer::connect
   this_00 = &this->m_mutex;
   local_120 = this_00;
   bdSharedMutex::lock_shared(this_00);
-  pbVar10 = bdRelayJoinData::getRelayAddr((bdRelayJoinData *)((param_1.m_ptr)->_padding_ + 0x3b8));
+  pbVar10 = bdRelayJoinData::getRelayAddr((bdRelayJoinData *)((remote.m_ptr)->_padding_ + 0x3b8));
   bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::get
             (&this->m_associations,pbVar10,&local_168);
   bdSharedMutex::unlock_shared(this_00);
@@ -715,9 +715,9 @@ LAB_1437568a7:
       this_01.m_ptr =
            bdRelayAssociation::bdRelayAssociation
                      (local_158,local_160->m_socket,
-                      (bdRelayJoinData *)((param_1.m_ptr)->_padding_ + 0x3b8),
-                      &local_160->m_clientAuthToken,local_160->m_titleID,local_160->m_userID,param_2
-                     );
+                      (bdRelayJoinData *)((remote.m_ptr)->_padding_ + 0x3b8),
+                      &local_160->m_clientAuthToken,local_160->m_titleID,local_160->m_userID,
+                      listener);
     }
     if (this_01.m_ptr != (bdRelayAssociation *)0x0) {
       LOCK();
@@ -730,22 +730,21 @@ LAB_1437568a7:
     if (bVar7 == false) {
 LAB_14375697c:
       pbVar10 = bdRelayJoinData::getRelayAddr
-                          ((bdRelayJoinData *)((param_1.m_ptr)->_padding_ + 0x3b8));
+                          ((bdRelayJoinData *)((remote.m_ptr)->_padding_ + 0x3b8));
       bVar7 = bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::get
                         (&local_160->m_associations,pbVar10,&local_168);
       this_01.m_ptr = local_168.m_ptr;
     }
     else {
       pbVar10 = bdRelayJoinData::getRelayAddr
-                          ((bdRelayJoinData *)((param_1.m_ptr)->_padding_ + 0x3b8));
+                          ((bdRelayJoinData *)((remote.m_ptr)->_padding_ + 0x3b8));
       bVar7 = bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::put
                         (&local_160->m_associations,pbVar10,&local_168);
       if (!bVar7) goto LAB_14375697c;
       bVar7 = true;
     }
     bdSharedMutex::unlock(this_00);
-    pbVar10 = bdRelayJoinData::getRelayAddr((bdRelayJoinData *)((param_1.m_ptr)->_padding_ + 0x3b8))
-    ;
+    pbVar10 = bdRelayJoinData::getRelayAddr((bdRelayJoinData *)((remote.m_ptr)->_padding_ + 0x3b8));
     this_02 = bdAddrString::bdAddrString(&local_100,pbVar10);
     bdAddrString::getString(this_02);
     bdLogMessage(BD_LOG_INFO,"info/","routing-layer",
@@ -788,11 +787,11 @@ LAB_143756a1c:
       bdLogMessage(BD_LOG_INFO,"info/","routing-layer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdroutinglayer.cpp"
                    ,"bdRoutingLayer::connect",0xd9,"Found a closed association. Starting it.");
-      if (param_2 != (bdRelayAssociationListener *)0x0) {
-        bdRelayAssociation::setListener(this_01.m_ptr,param_2);
+      if (listener != (bdRelayAssociationListener *)0x0) {
+        bdRelayAssociation::setListener(this_01.m_ptr,listener);
       }
       if (bVar7 != false) {
-        local_140 = (param_1.m_ptr)->_padding_;
+        local_140 = (remote.m_ptr)->_padding_;
         if (local_140 != 0) {
           LOCK();
           *(int *)(local_140 + 8) = *(int *)(local_140 + 8) + 1;
@@ -816,20 +815,20 @@ LAB_143756a1c:
           pbVar10 = bdRelayAssociation::getRelayAddr(this_01.m_ptr);
           bdAddr::bdAddr(&local_e8,pbVar10);
           uVar8 = bdRelayJoinData::getRoutingID
-                            ((bdRelayJoinData *)((param_1.m_ptr)->_padding_ + 0x3b8));
+                            ((bdRelayJoinData *)((remote.m_ptr)->_padding_ + 0x3b8));
           uVar11 = bdRelayAssociation::getRelayID(this_01.m_ptr);
-          pbVar12 = bdRelayRoute::bdRelayRoute(&local_110,uVar11,uVar8);
-          bdAddr::setRelayRoute(&local_e8,pbVar12);
-          if (param_2 != (bdRelayAssociationListener *)0x0) {
-            pcVar5 = *(code **)((longlong)*param_2 + 8);
-            local_150 = (param_1.m_ptr)->_padding_;
+          relayRoute = bdRelayRoute::bdRelayRoute(&local_110,uVar11,uVar8);
+          bdAddr::setRelayRoute(&local_e8,relayRoute);
+          if (listener != (bdRelayAssociationListener *)0x0) {
+            pcVar5 = *(code **)((longlong)*listener + 8);
+            local_150 = (remote.m_ptr)->_padding_;
             if (local_150 != 0) {
               LOCK();
               *(int *)(local_150 + 8) = *(int *)(local_150 + 8) + 1;
               UNLOCK();
               this_01.m_ptr = local_168.m_ptr;
             }
-            (*pcVar5)(param_2,&local_150,&local_e8);
+            (*pcVar5)(listener,&local_150,&local_e8);
           }
         }
         else {
@@ -849,11 +848,11 @@ LAB_143756a1c:
                    ,"bdRoutingLayer::connect",0xcf,
                    "Found existing association not fully established. Adding to list of callbacks.")
       ;
-      if (param_2 != (bdRelayAssociationListener *)0x0) {
-        bdRelayAssociation::setListener(this_01.m_ptr,param_2);
+      if (listener != (bdRelayAssociationListener *)0x0) {
+        bdRelayAssociation::setListener(this_01.m_ptr,listener);
       }
       if (bVar7 != false) {
-        local_148 = (param_1.m_ptr)->_padding_;
+        local_148 = (remote.m_ptr)->_padding_;
         if (local_148 != 0) {
           LOCK();
           *(int *)(local_148 + 8) = *(int *)(local_148 + 8) + 1;
@@ -883,18 +882,18 @@ LAB_143756ae5:
       (**(code **)(local_168.m_ptr)->_padding_)(local_168.m_ptr,1);
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((remote.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((remote.m_ptr)->_padding_ + 8);
     iVar3 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(remote.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (remote.m_ptr)->_padding_ = 0;
     }
   }
   return bVar7;
@@ -905,17 +904,17 @@ LAB_143756ae5:
 
 bool __thiscall
 bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::remove
-          (bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash> *this,bdAddr *param_1)
+          (bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash> *this,bdAddr *key)
 
 {
   longlong *plVar1;
   bdRelayAssociation *pbVar2;
+  Node *p;
   Node *pNVar3;
-  Node *pNVar4;
-  longlong lVar5;
-  Node *pNVar6;
-  bool bVar7;
-  uint uVar8;
+  longlong lVar4;
+  Node *pNVar5;
+  bool bVar6;
+  uint uVar7;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
@@ -924,42 +923,42 @@ bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::remove
                  "bdHashMap<class bdAddr,class bdReference<class bdRelayAssociation>,class bdAddrHash>::remove"
                  ,0xa5,
                  "bdHashMap::remove, another iterator is being held while removing from hashmap");
-  uVar8 = bdAddr::getHash(param_1);
-  uVar8 = this->m_capacity - 1 & uVar8;
-  pNVar6 = this->m_map[uVar8];
-  pNVar4 = (Node *)0x0;
+  uVar7 = bdAddr::getHash(key);
+  uVar7 = this->m_capacity - 1 & uVar7;
+  pNVar5 = this->m_map[uVar7];
+  pNVar3 = (Node *)0x0;
   while( true ) {
-    pNVar3 = pNVar6;
-    if (pNVar3 == (Node *)0x0) {
+    p = pNVar5;
+    if (p == (Node *)0x0) {
       return false;
     }
-    bVar7 = bdSockAddr::compare(&param_1->m_address,&(pNVar3->m_key).m_address,true);
-    if (bVar7) break;
-    pNVar6 = pNVar3->m_next;
-    pNVar4 = pNVar3;
+    bVar6 = bdSockAddr::compare(&key->m_address,&(p->m_key).m_address,true);
+    if (bVar6) break;
+    pNVar5 = p->m_next;
+    pNVar3 = p;
   }
-  if (pNVar4 == (Node *)0x0) {
-    this->m_map[uVar8] = pNVar3->m_next;
+  if (pNVar3 == (Node *)0x0) {
+    this->m_map[uVar7] = p->m_next;
   }
   else {
-    pNVar4->m_next = pNVar3->m_next;
+    pNVar3->m_next = p->m_next;
   }
-  pbVar2 = (pNVar3->m_data).m_ptr;
+  pbVar2 = (p->m_data).m_ptr;
   if (pbVar2 != (bdRelayAssociation *)0x0) {
     LOCK();
     plVar1 = &pbVar2->_padding_;
-    lVar5 = *plVar1;
+    lVar4 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if ((int)lVar5 == 1) {
-      pbVar2 = (pNVar3->m_data).m_ptr;
+    if ((int)lVar4 == 1) {
+      pbVar2 = (p->m_data).m_ptr;
       if (pbVar2 != (bdRelayAssociation *)0x0) {
         (**(code **)pbVar2->_padding_)(pbVar2,1);
       }
-      (pNVar3->m_data).m_ptr = (bdRelayAssociation *)0x0;
+      (p->m_data).m_ptr = (bdRelayAssociation *)0x0;
     }
   }
-  bdMemory::deallocate(pNVar3);
+  bdMemory::deallocate(p);
   this->m_size = this->m_size - 1;
   return true;
 }
@@ -969,8 +968,8 @@ bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::remove
 
 int __thiscall
 bdRoutingLayer::prepareSendTo
-          (bdRoutingLayer *this,bdAddr *param_1,void *param_2,uint param_3,void *param_4,
-          uint param_5,bdMsgHdr *param_6)
+          (bdRoutingLayer *this,bdAddr *addr,void *data,uint length,void *outData,uint outDataLength
+          ,bdMsgHdr *outMsg)
 
 {
   longlong *plVar1;
@@ -979,46 +978,46 @@ bdRoutingLayer::prepareSendTo
   uint uVar3;
   bdAddr *pbVar4;
   bdReference<bdRelayAssociation> local_res10;
-  uint uVar5;
-  char *pcVar6;
+  uint line;
+  char *format;
   
   uVar3 = 0xffffffff;
-  if (param_1->m_type != BD_ADDR_RELAYED) {
+  if (addr->m_type != BD_ADDR_RELAYED) {
     bdLogMessage(BD_LOG_WARNING,"warn/","routing-layer",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdroutinglayer.cpp"
                  ,"bdRoutingLayer::prepareSendTo",0x116,
                  "Should not call prepareSendTo() on a non-relayed socket");
-    memcpy(param_4,param_2,(ulonglong)param_3);
-    return param_3;
+    memcpy(outData,data,(ulonglong)length);
+    return length;
   }
   local_res10.m_ptr = (bdRelayAssociation *)0x0;
   bdSharedMutex::lock_shared(&this->m_mutex);
   bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::get
-            (&this->m_associations,param_1,&local_res10);
+            (&this->m_associations,addr,&local_res10);
   bdSharedMutex::unlock_shared(&this->m_mutex);
   this_00.m_ptr = local_res10.m_ptr;
   if (local_res10.m_ptr == (bdRelayAssociation *)0x0) {
-    pcVar6 = "Failed to find bdRelayAssociation for BD_ADDR_RELAYED addr";
-    uVar5 = 0x10f;
+    format = "Failed to find bdRelayAssociation for BD_ADDR_RELAYED addr";
+    line = 0x10f;
   }
   else {
     pbVar4 = bdRelayAssociation::getRelayAddr(local_res10.m_ptr);
-    param_6->m_addr = pbVar4;
-    param_6->m_data = param_4;
-    param_6->m_dataLen = param_5;
+    outMsg->m_addr = pbVar4;
+    outMsg->m_data = outData;
+    outMsg->m_dataLen = outDataLength;
     uVar3 = bdRelayAssociation::prepareData
-                      (this_00.m_ptr,&param_1->m_relayRoute,param_2,param_3,param_4,param_5);
+                      (this_00.m_ptr,&addr->m_relayRoute,data,length,outData,outDataLength);
     if (-1 < (int)uVar3) {
-      param_6->m_data = param_4;
-      param_6->m_dataLen = uVar3;
+      outMsg->m_data = outData;
+      outMsg->m_dataLen = uVar3;
       goto LAB_143757d68;
     }
-    pcVar6 = "Failed to prepareData";
-    uVar5 = 0x10a;
+    format = "Failed to prepareData";
+    line = 0x10a;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","routing-layer",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdroutinglayer.cpp"
-               ,"bdRoutingLayer::prepareSendTo",uVar5,pcVar6);
+               ,"bdRoutingLayer::prepareSendTo",line,format);
 LAB_143757d68:
   if (this_00.m_ptr != (bdRelayAssociation *)0x0) {
     LOCK();
@@ -1038,7 +1037,7 @@ LAB_143757d68:
 
 int __thiscall
 bdRoutingLayer::sendTo
-          (bdRoutingLayer *this,bdReference<bdAddrHandle> param_1,void *param_2,uint param_3)
+          (bdRoutingLayer *this,bdReference<bdAddrHandle> addrHandle,void *data,uint length)
 
 {
   longlong *plVar1;
@@ -1054,7 +1053,7 @@ bdRoutingLayer::sendTo
   undefined8 local_28;
   
   local_28 = 0xfffffffffffffffe;
-  lVar4 = (param_1.m_ptr)->_padding_;
+  lVar4 = (addrHandle.m_ptr)->_padding_;
   if (*(int *)(lVar4 + 0xb8) == 0) {
     iVar8 = (**(code **)(this->m_socket->_padding_ + 0x38))(this->m_socket,lVar4 + 0x28);
   }
@@ -1067,7 +1066,7 @@ bdRoutingLayer::sendTo
     bVar6.m_ptr = local_38.m_ptr;
     if (bVar7) {
       iVar8 = bdRelayAssociation::sendData
-                        (local_38.m_ptr,(bdRelayRoute *)(lVar4 + 0xa8),param_2,param_3);
+                        (local_38.m_ptr,(bdRelayRoute *)(lVar4 + 0xa8),data,length);
       if (bVar6.m_ptr != (bdRelayAssociation *)0x0) {
         LOCK();
         plVar1 = &(bVar6.m_ptr)->_padding_;
@@ -1099,18 +1098,18 @@ bdRoutingLayer::sendTo
       iVar8 = -1;
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((addrHandle.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((addrHandle.m_ptr)->_padding_ + 8);
     iVar3 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(addrHandle.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (addrHandle.m_ptr)->_padding_ = 0;
     }
   }
   return iVar8;
@@ -1119,8 +1118,7 @@ bdRoutingLayer::sendTo
 
 // 1437586C0  sendTo  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdroutinglayer.cpp:300)
 
-int __thiscall
-bdRoutingLayer::sendTo(bdRoutingLayer *this,bdAddr *param_1,void *param_2,uint param_3)
+int __thiscall bdRoutingLayer::sendTo(bdRoutingLayer *this,bdAddr *addr,void *data,uint length)
 
 {
   longlong *plVar1;
@@ -1130,19 +1128,18 @@ bdRoutingLayer::sendTo(bdRoutingLayer *this,bdAddr *param_1,void *param_2,uint p
   int iVar5;
   bdReference<bdRelayAssociation> local_res10;
   
-  if (param_1->m_type == BD_ADDR_DIRECT) {
+  if (addr->m_type == BD_ADDR_DIRECT) {
     iVar5 = (**(code **)(this->m_socket->_padding_ + 0x38))();
   }
   else {
     bdSharedMutex::lock_shared(&this->m_mutex);
     local_res10.m_ptr = (bdRelayAssociation *)0x0;
     bVar4 = bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::get
-                      (&this->m_associations,param_1,&local_res10);
+                      (&this->m_associations,addr,&local_res10);
     bVar3.m_ptr = local_res10.m_ptr;
     iVar5 = -1;
     if (bVar4) {
-      iVar5 = bdRelayAssociation::sendData(local_res10.m_ptr,&param_1->m_relayRoute,param_2,param_3)
-      ;
+      iVar5 = bdRelayAssociation::sendData(local_res10.m_ptr,&addr->m_relayRoute,data,length);
     }
     else {
       bdLogMessage(BD_LOG_ERROR,"err/","routing-layer",
@@ -1169,7 +1166,7 @@ bdRoutingLayer::sendTo(bdRoutingLayer *this,bdAddr *param_1,void *param_2,uint p
 // 1437586B0  sendMMsgRaw  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdroutinglayer.cpp:324)
 
 int __thiscall
-bdRoutingLayer::sendMMsgRaw(bdRoutingLayer *this,bdMsgHdr *param_1,uint param_2,uint *param_3)
+bdRoutingLayer::sendMMsgRaw(bdRoutingLayer *this,bdMsgHdr *msgVec,uint msgVecLen,uint *numSent)
 
 {
   int iVar1;
@@ -1218,25 +1215,25 @@ bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::getIterator
 // 143758250  receiveFrom  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdroutinglayer.cpp:335)
 
 int __thiscall
-bdRoutingLayer::receiveFrom(bdRoutingLayer *this,bdAddr *param_1,void *param_2,uint param_3)
+bdRoutingLayer::receiveFrom(bdRoutingLayer *this,bdAddr *realAddr,void *data,uint dataSize)
 
 {
   longlong *plVar1;
   longlong lVar2;
   bdReference<bdRelayAssociation> bVar3;
-  uint uVar4;
+  uint dataLength;
   bdReference<bdRelayAssociation> local_res8;
   
-  uVar4 = (**(code **)(this->m_socket->_padding_ + 0x50))();
-  if (0 < (int)uVar4) {
+  dataLength = (**(code **)(this->m_socket->_padding_ + 0x50))();
+  if (0 < (int)dataLength) {
     local_res8.m_ptr = (bdRelayAssociation *)0x0;
     bdSharedMutex::lock_shared(&this->m_mutex);
     bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::get
-              (&this->m_associations,param_1,&local_res8);
+              (&this->m_associations,realAddr,&local_res8);
     bdSharedMutex::unlock_shared(&this->m_mutex);
     bVar3.m_ptr = local_res8.m_ptr;
     if (local_res8.m_ptr != (bdRelayAssociation *)0x0) {
-      uVar4 = bdRelayAssociation::processPacket(local_res8.m_ptr,param_1,param_2,uVar4);
+      dataLength = bdRelayAssociation::processPacket(local_res8.m_ptr,realAddr,data,dataLength);
     }
     bdGlobalStopwatch::start(&this->m_lastReceived);
     if (bVar3.m_ptr != (bdRelayAssociation *)0x0) {
@@ -1250,7 +1247,7 @@ bdRoutingLayer::receiveFrom(bdRoutingLayer *this,bdAddr *param_1,void *param_2,u
       }
     }
   }
-  return uVar4;
+  return dataLength;
 }
 
 
@@ -1258,7 +1255,7 @@ bdRoutingLayer::receiveFrom(bdRoutingLayer *this,bdAddr *param_1,void *param_2,u
 
 void * __thiscall
 bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::getIterator
-          (bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash> *this,bdAddr *param_1)
+          (bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash> *this,bdAddr *key)
 
 {
   Node *pNVar1;
@@ -1266,10 +1263,10 @@ bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::getIterator
   uint uVar3;
   
   if (this->m_size != 0) {
-    uVar3 = bdAddr::getHash(param_1);
+    uVar3 = bdAddr::getHash(key);
     for (pNVar1 = this->m_map[this->m_capacity - 1 & uVar3]; pNVar1 != (Node *)0x0;
         pNVar1 = pNVar1->m_next) {
-      bVar2 = bdSockAddr::compare(&param_1->m_address,&(pNVar1->m_key).m_address,true);
+      bVar2 = bdSockAddr::compare(&key->m_address,&(pNVar1->m_key).m_address,true);
       if (bVar2) {
         LOCK();
         (this->m_numIterators).m_value =
@@ -1387,10 +1384,10 @@ float __thiscall bdRoutingLayer::getRelayPing(bdRoutingLayer *this)
 
 void __thiscall
 bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::releaseIterator
-          (bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash> *this,void *param_1)
+          (bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash> *this,void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -1410,7 +1407,7 @@ bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::releaseIterator
 // 1437579C0  isConnectInProgress  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdroutinglayer/bdroutinglayer.cpp:397)
 
 bool __thiscall
-bdRoutingLayer::isConnectInProgress(bdRoutingLayer *this,bdReference<bdCommonAddr> param_1)
+bdRoutingLayer::isConnectInProgress(bdRoutingLayer *this,bdReference<bdCommonAddr> remote)
 
 {
   longlong *plVar1;
@@ -1420,22 +1417,22 @@ bdRoutingLayer::isConnectInProgress(bdRoutingLayer *this,bdReference<bdCommonAdd
   longlong lVar5;
   bdReference<bdRelayAssociation> bVar6;
   bool bVar7;
-  bdAddr *pbVar8;
+  bdAddr *key;
   bdReference<bdRelayAssociation> local_res8;
   bdCommonAddr *local_res10;
   longlong local_res18;
   bdSharedMutex *local_res20;
   
   local_res20 = &this->m_mutex;
-  local_res10 = param_1.m_ptr;
+  local_res10 = remote.m_ptr;
   bdSharedMutex::lock_shared(local_res20);
-  pbVar8 = bdRelayJoinData::getRelayAddr((bdRelayJoinData *)((param_1.m_ptr)->_padding_ + 0x3b8));
+  key = bdRelayJoinData::getRelayAddr((bdRelayJoinData *)((remote.m_ptr)->_padding_ + 0x3b8));
   local_res8.m_ptr = (bdRelayAssociation *)0x0;
   bVar7 = bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::get
-                    (&this->m_associations,pbVar8,&local_res8);
+                    (&this->m_associations,key,&local_res8);
   bVar6.m_ptr = local_res8.m_ptr;
   if (bVar7) {
-    local_res18 = (param_1.m_ptr)->_padding_;
+    local_res18 = (remote.m_ptr)->_padding_;
     if (local_res18 != 0) {
       LOCK();
       *(int *)(local_res18 + 8) = *(int *)(local_res18 + 8) + 1;
@@ -1453,18 +1450,18 @@ bdRoutingLayer::isConnectInProgress(bdRoutingLayer *this,bdReference<bdCommonAdd
       }
     }
     bdSharedMutex::unlock_shared(local_res20);
-    if ((param_1.m_ptr)->_padding_ != 0) {
+    if ((remote.m_ptr)->_padding_ != 0) {
       LOCK();
-      piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+      piVar2 = (int *)((remote.m_ptr)->_padding_ + 8);
       iVar3 = *piVar2;
       *piVar2 = *piVar2 + -1;
       UNLOCK();
       if (iVar3 == 1) {
-        puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+        puVar4 = (undefined8 *)(remote.m_ptr)->_padding_;
         if (puVar4 != (undefined8 *)0x0) {
           (**(code **)*puVar4)(puVar4,1);
         }
-        (param_1.m_ptr)->_padding_ = 0;
+        (remote.m_ptr)->_padding_ = 0;
       }
     }
     return bVar7;
@@ -1480,18 +1477,18 @@ bdRoutingLayer::isConnectInProgress(bdRoutingLayer *this,bdReference<bdCommonAdd
     }
   }
   bdSharedMutex::unlock_shared(local_res20);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((remote.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((remote.m_ptr)->_padding_ + 8);
     iVar3 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(remote.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (remote.m_ptr)->_padding_ = 0;
     }
   }
   return false;
@@ -1502,31 +1499,31 @@ bdRoutingLayer::isConnectInProgress(bdRoutingLayer *this,bdReference<bdCommonAdd
 
 void __thiscall
 bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::next
-          (bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash> *this,void **param_1)
+          (bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash> *this,void **iterator)
 
 {
   uint uVar1;
   void *pvVar2;
   uint uVar3;
   
-  pvVar2 = *(void **)((longlong)*param_1 + 0xa0);
+  pvVar2 = *(void **)((longlong)*iterator + 0xa0);
   if (pvVar2 != (void *)0x0) {
-    *param_1 = pvVar2;
+    *iterator = pvVar2;
     return;
   }
-  uVar3 = bdAddr::getHash((bdAddr *)((longlong)*param_1 + 8));
+  uVar3 = bdAddr::getHash((bdAddr *)((longlong)*iterator + 8));
   uVar1 = this->m_capacity;
   uVar3 = (uVar1 - 1 & uVar3) + 1;
   if (uVar3 < uVar1) {
     do {
       if (this->m_map[uVar3] != (Node *)0x0) {
-        *param_1 = this->m_map[uVar3];
+        *iterator = this->m_map[uVar3];
         return;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  *param_1 = (void *)0x0;
+  *iterator = (void *)0x0;
   LOCK();
   (this->m_numIterators).m_value = (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + -1);
   UNLOCK();
@@ -1539,7 +1536,7 @@ bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::next
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall bdRoutingLayer::disconnected(bdRoutingLayer *this,bdAddr *param_1)
+void __thiscall bdRoutingLayer::disconnected(bdRoutingLayer *this,bdAddr *addr)
 
 {
   longlong *plVar1;
@@ -1562,18 +1559,18 @@ void __thiscall bdRoutingLayer::disconnected(bdRoutingLayer *this,bdAddr *param_
   bdSharedMutex::lock(this_01);
   local_58.m_ptr = (bdRelayAssociation *)0x0;
   bVar4 = bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::get
-                    (&this->m_associations,param_1,&local_58);
+                    (&this->m_associations,addr,&local_58);
   bVar3.m_ptr = local_58.m_ptr;
   if (bVar4) {
     bdRelayAssociation::getRelayID(local_58.m_ptr);
     bdLogMessage(BD_LOG_INFO,"info/","routing-layer",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdroutinglayer.cpp"
                  ,"bdRoutingLayer::disconnected",0x1a0,"Removing relay association to %i");
-    bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::remove
-              (&this->m_associations,param_1);
+    bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::remove(&this->m_associations,addr)
+    ;
   }
   else {
-    this_00 = bdAddrString::bdAddrString(&local_40,param_1);
+    this_00 = bdAddrString::bdAddrString(&local_40,addr);
     bdAddrString::getString(this_00);
     bdLogMessage(BD_LOG_INFO,"info/","routing-layer",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdroutinglayer\\bdroutinglayer.cpp"
@@ -1748,13 +1745,14 @@ LAB_14375773e:
 
 void __thiscall
 bdRoutingLayer::setClientAuthToken
-          (bdRoutingLayer *this,bdClientAuthToken *param_1,uint param_2,ulong64 param_3)
+          (bdRoutingLayer *this,bdClientAuthToken *clientAuthToken,uint titleID,ulong64 userID)
 
 {
   bdSharedMutex::lock(&this->m_mutex);
-  (**(code **)((this->m_clientAuthToken)._padding_ + 0x10))(&this->m_clientAuthToken,param_1);
-  this->m_titleID = param_2;
-  this->m_userID = param_3;
+  (**(code **)((this->m_clientAuthToken)._padding_ + 0x10))
+            (&this->m_clientAuthToken,clientAuthToken);
+  this->m_titleID = titleID;
+  this->m_userID = userID;
   bdSharedMutex::unlock(&this->m_mutex);
   return;
 }
@@ -1786,14 +1784,14 @@ float __thiscall bdRoutingLayer::getLastReceived(bdRoutingLayer *this)
 
 void __thiscall
 bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::createMap
-          (bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash> *this,uint param_1,
-          float param_2)
+          (bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash> *this,uint initialCapacity,
+          float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -1802,10 +1800,10 @@ bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::createMap
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -1816,20 +1814,20 @@ bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::createMap
 // 143757630  getNextCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.inl:502)
 
 uint __cdecl
-bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::getNextCapacity(uint param_1)
+bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::getNextCapacity(uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -1840,61 +1838,61 @@ bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::getNextCapacity(ui
 
 void __thiscall
 bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash>::resize
-          (bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash> *this,uint param_1)
+          (bdHashMap<bdAddr,bdReference<bdRelayAssociation>,bdAddrHash> *this,uint newSize)
 
 {
   longlong *plVar1;
   uint uVar2;
-  Node **ppNVar3;
-  Node *pNVar4;
-  bdRelayAssociation *pbVar5;
-  Node *pNVar6;
-  longlong lVar7;
-  uint uVar8;
-  Node **ppNVar9;
-  ulonglong uVar10;
+  Node **p;
+  Node *pNVar3;
+  bdRelayAssociation *pbVar4;
+  Node *value;
+  longlong lVar5;
+  uint uVar6;
+  Node **ppNVar7;
+  ulonglong uVar8;
   
-  ppNVar3 = this->m_map;
+  p = this->m_map;
   uVar2 = this->m_capacity;
-  uVar8 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar8) {
-    this->m_capacity = uVar8;
-    this->m_threshold = (uint)(longlong)((float)uVar8 * this->m_loadFactor);
-    ppNVar9 = bdMemory::allocate((ulonglong)uVar8 * 8);
-    this->m_map = ppNVar9;
+  uVar6 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar6) {
+    this->m_capacity = uVar6;
+    this->m_threshold = (uint)(longlong)((float)uVar6 * this->m_loadFactor);
+    ppNVar7 = bdMemory::allocate((ulonglong)uVar6 * 8);
+    this->m_map = ppNVar7;
     this->m_size = 0;
-    memset(ppNVar9,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar7,0,(ulonglong)this->m_capacity << 3);
     if (uVar2 != 0) {
-      uVar10 = (ulonglong)uVar2;
-      ppNVar9 = ppNVar3;
+      uVar8 = (ulonglong)uVar2;
+      ppNVar7 = p;
       do {
-        pNVar6 = *ppNVar9;
-        while (pNVar6 != (Node *)0x0) {
-          put(this,&pNVar6->m_key,&pNVar6->m_data);
-          pNVar4 = pNVar6->m_next;
-          pbVar5 = (pNVar6->m_data).m_ptr;
-          if (pbVar5 != (bdRelayAssociation *)0x0) {
+        value = *ppNVar7;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar3 = value->m_next;
+          pbVar4 = (value->m_data).m_ptr;
+          if (pbVar4 != (bdRelayAssociation *)0x0) {
             LOCK();
-            plVar1 = &pbVar5->_padding_;
-            lVar7 = *plVar1;
+            plVar1 = &pbVar4->_padding_;
+            lVar5 = *plVar1;
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
-            if ((int)lVar7 == 1) {
-              pbVar5 = (pNVar6->m_data).m_ptr;
-              if (pbVar5 != (bdRelayAssociation *)0x0) {
-                (**(code **)pbVar5->_padding_)(pbVar5,1);
+            if ((int)lVar5 == 1) {
+              pbVar4 = (value->m_data).m_ptr;
+              if (pbVar4 != (bdRelayAssociation *)0x0) {
+                (**(code **)pbVar4->_padding_)(pbVar4,1);
               }
-              (pNVar6->m_data).m_ptr = (bdRelayAssociation *)0x0;
+              (value->m_data).m_ptr = (bdRelayAssociation *)0x0;
             }
           }
-          bdMemory::deallocate(pNVar6);
-          pNVar6 = pNVar4;
+          bdMemory::deallocate(value);
+          value = pNVar3;
         }
-        ppNVar9 = ppNVar9 + 1;
-        uVar10 = uVar10 - 1;
-      } while (uVar10 != 0);
+        ppNVar7 = ppNVar7 + 1;
+        uVar8 = uVar8 - 1;
+      } while (uVar8 != 0);
     }
-    bdMemory::deallocate(ppNVar3);
+    bdMemory::deallocate(p);
   }
   return;
 }

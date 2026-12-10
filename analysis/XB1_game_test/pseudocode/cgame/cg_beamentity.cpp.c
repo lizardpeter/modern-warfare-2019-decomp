@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -120,27 +120,27 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_BeamEntity_Update(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_BeamEntity_Update(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   centity_t *pcVar1;
-  int iVar2;
+  int entityIndex;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_beamentity.cpp",0x10,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->nextState).eType != ET_BEAM) {
+  if ((cent->nextState).eType != ET_BEAM) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_beamentity.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(cent->nextState.eType == ET_BEAM)","%s");
   }
-  iVar2 = (int)(param_2->nextState).otherEntityNum;
-  if (iVar2 != 0x7ff) {
-    pcVar1 = CG_GetEntity(param_1,iVar2);
+  entityIndex = (int)(cent->nextState).otherEntityNum;
+  if (entityIndex != 0x7ff) {
+    pcVar1 = CG_GetEntity(localClientNum,entityIndex);
     if ((pcVar1->flags & 1) != 0) {
-      pcVar1->beamEntNum = (int)(param_2->nextState).number;
+      pcVar1->beamEntNum = (int)(cent->nextState).number;
     }
   }
   return;
@@ -169,23 +169,23 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_BeamEntity_Destroy(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_BeamEntity_Destroy(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   centity_t *pcVar1;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_beamentity.cpp",0x2d,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->pose).eType != '\x17') {
+  if ((cent->pose).eType != '\x17') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_beamentity.cpp",0x2e,
                        ASSERT_TYPE_ASSERT,"(cent->pose.eType == ET_BEAM)","%s");
   }
-  if (param_2->prevOtherEntityNum != 0x7ff) {
-    pcVar1 = CG_GetEntity(param_1,param_2->prevOtherEntityNum);
+  if (cent->prevOtherEntityNum != 0x7ff) {
+    pcVar1 = CG_GetEntity(localClientNum,cent->prevOtherEntityNum);
     if ((pcVar1->flags & 1) != 0) {
       pcVar1->beamEntNum = 0x7ff;
     }
@@ -202,43 +202,43 @@ void __cdecl CG_BeamEntity_Destroy(LocalClientNum_t param_1,centity_t *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_BeamEntity_Reset(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_BeamEntity_Reset(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   bool bVar1;
   uint uVar2;
-  scr_string_t sVar3;
-  scr_string_t sVar4;
-  int iVar5;
+  scr_string_t ownerTag;
+  scr_string_t trackedEntTag;
+  int fxId;
   char *local_res10;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_beamentity.cpp",0x47,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->nextState).eType == ET_BEAM) {
-    if ((param_2->nextState).lerp.u.anonymous.data[0] == 1) {
-      sVar4 = 0;
+  if ((cent->nextState).eType == ET_BEAM) {
+    if ((cent->nextState).lerp.u.anonymous.data[0] == 1) {
+      trackedEntTag = 0;
       local_res10 = (char *)0x0;
       uVar2 = LerpEntityStateBeamScript::GetEntityClientTagIndex
-                        (&(param_2->nextState).lerp.u.beam.script);
+                        (&(cent->nextState).lerp.u.beam.script);
       bVar1 = NetConstStrings_GetClientTagName(uVar2,&local_res10);
-      sVar3 = sVar4;
+      ownerTag = trackedEntTag;
       if (bVar1) {
-        sVar3 = SL_FindString(local_res10);
+        ownerTag = SL_FindString(local_res10);
       }
       local_res10 = (char *)0x0;
       uVar2 = BgDynamicLimits::GetClientAttachTagBits();
       bVar1 = NetConstStrings_GetClientTagName
-                        ((param_2->nextState).lerp.u.primaryLight.packedColorB_Fov >> 0xb &
+                        ((cent->nextState).lerp.u.primaryLight.packedColorB_Fov >> 0xb &
                          (1 << ((byte)uVar2 & 0x1f)) - 1U,&local_res10);
       if (bVar1) {
-        sVar4 = SL_FindString(local_res10);
+        trackedEntTag = SL_FindString(local_res10);
       }
-      uVar2 = (param_2->nextState).lerp.u.primaryLight.packedColorB_Fov;
-      iVar5 = LerpEntityStateBeamScript::GetFXId(&(param_2->nextState).lerp.u.beam.script);
-      CG_ScriptedLaserBeamAdd(param_1,param_2,sVar3,iVar5,uVar2 & 0x7ff,sVar4);
+      uVar2 = (cent->nextState).lerp.u.primaryLight.packedColorB_Fov;
+      fxId = LerpEntityStateBeamScript::GetFXId(&(cent->nextState).lerp.u.beam.script);
+      CG_ScriptedLaserBeamAdd(localClientNum,cent,ownerTag,fxId,uVar2 & 0x7ff,trackedEntTag);
     }
     return;
   }
@@ -256,21 +256,21 @@ void __cdecl CG_BeamEntity_Reset(LocalClientNum_t param_1,centity_t *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-centity_t * __cdecl CG_BeamEntity_GetByOwner(LocalClientNum_t param_1,centity_t *param_2)
+centity_t * __cdecl CG_BeamEntity_GetByOwner(LocalClientNum_t localClientNum,centity_t *ownerEnt)
 
 {
-  int iVar1;
-  centity_t *pcVar2;
+  int entityIndex;
+  centity_t *pcVar1;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (ownerEnt == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_beamentity.cpp",0x6a,
                        ASSERT_TYPE_ASSERT,"(ownerEnt)","%s");
   }
-  iVar1 = param_2->beamEntNum;
-  if (((iVar1 != 0) && (iVar1 != 0x7ff)) &&
-     (pcVar2 = CG_GetEntity(param_1,iVar1), (pcVar2->flags & 1) != 0)) {
-    return pcVar2;
+  entityIndex = ownerEnt->beamEntNum;
+  if (((entityIndex != 0) && (entityIndex != 0x7ff)) &&
+     (pcVar1 = CG_GetEntity(localClientNum,entityIndex), (pcVar1->flags & 1) != 0)) {
+    return pcVar1;
   }
   return (centity_t *)0x0;
 }
@@ -306,8 +306,8 @@ centity_t * __cdecl CG_BeamEntity_GetByOwner(LocalClientNum_t param_1,centity_t 
 
 int __cdecl
 CG_BeamEntity_BuildTargetArray
-          (LocalClientNum_t param_1,centity_t *param_2,centity_t *param_3,int param_4,
-          fixed_array<CAssistTarget,20> *param_5)
+          (LocalClientNum_t localClientNum,centity_t *inflictorEnt,centity_t *beamEnt,int gameTime,
+          fixed_array<CAssistTarget,20> *targetArray)
 
 {
   short sVar1;
@@ -315,16 +315,16 @@ CG_BeamEntity_BuildTargetArray
   bool bVar3;
   bool bVar4;
   uint uVar5;
-  scr_string_t sVar6;
-  int iVar7;
-  cpose_t *pcVar8;
-  ConeTargetHitResults *pCVar9;
-  float *pfVar10;
-  DObj *pDVar11;
-  ulonglong uVar12;
-  uint uVar13;
-  scr_string_t sVar14;
-  uint uVar15;
+  scr_string_t name;
+  int iVar6;
+  cpose_t *pose;
+  ConeTargetHitResults *pCVar7;
+  float *pfVar8;
+  DObj *obj;
+  ulonglong uVar9;
+  uint handle;
+  scr_string_t sVar10;
+  uint uVar11;
   undefined1 auStackY_d8 [32];
   byte local_98 [8];
   char *local_90;
@@ -336,23 +336,23 @@ CG_BeamEntity_BuildTargetArray
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_d8;
-  if (param_3 == (centity_t *)0x0) {
+  if (beamEnt == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_beamentity.cpp",0x7e,
                        ASSERT_TYPE_ASSERT,"(beamEnt)","%s");
   }
-  uVar15 = 0;
-  pfVar10 = (float *)&(param_3->nextState).lerp.u.primaryLight.packedColorB_Fov;
+  uVar11 = 0;
+  pfVar8 = (float *)&(beamEnt->nextState).lerp.u.primaryLight.packedColorB_Fov;
   local_88 = 0;
   do {
-    if (0x13 < uVar15) {
-      return uVar15;
+    if (0x13 < uVar11) {
+      return uVar11;
     }
-    uVar13 = (uint)*pfVar10 & 0x7ff;
-    if (uVar13 == 0x7ff) {
-      return uVar15;
+    handle = (uint)*pfVar8 & 0x7ff;
+    if (handle == 0x7ff) {
+      return uVar11;
     }
-    local_80 = pfVar10;
+    local_80 = pfVar8;
     if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -360,31 +360,31 @@ CG_BeamEntity_BuildTargetArray
                          "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                         );
     }
-    if ((uint)CgEntitySystem::ms_allocatedCount <= param_1) {
+    if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                          "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
     }
-    if (CgEntitySystem::ms_entitySystemArray[(int)param_1] == (CgEntitySystem *)0x0) {
+    if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                          ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                          "%s\n\tTrying to access unallocated entity system for localClientNum %d\n")
       ;
     }
-    pCVar2 = CgEntitySystem::ms_entitySystemArray[(int)param_1];
-    if ((pCVar2->m_entities[uVar13].flags & 1) != 0) {
+    pCVar2 = CgEntitySystem::ms_entitySystemArray[(int)localClientNum];
+    if ((pCVar2->m_entities[handle].flags & 1) != 0) {
       bVar3 = false;
-      sVar6 = 0;
+      name = 0;
       uVar5 = BgDynamicLimits::GetClientAttachTagBits();
       local_90 = (char *)0x0;
       bVar4 = NetConstStrings_GetClientTagName
-                        ((uint)*pfVar10 >> 0xb & (1 << ((byte)uVar5 & 0x1f)) - 1U,&local_90);
+                        ((uint)*pfVar8 >> 0xb & (1 << ((byte)uVar5 & 0x1f)) - 1U,&local_90);
       if (bVar4) {
-        sVar6 = SL_FindString(local_90);
-        if (LOCAL_CLIENT_1 < param_1) {
+        name = SL_FindString(local_90);
+        if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a
                              ,ASSERT_TYPE_ASSERT,
@@ -392,7 +392,7 @@ CG_BeamEntity_BuildTargetArray
                              "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        uVar5 = param_1 * 0x9e5 + uVar13;
+        uVar5 = localClientNum * 0x9e5 + handle;
         if (0x13c9 < uVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e
@@ -409,83 +409,82 @@ CG_BeamEntity_BuildTargetArray
                                "( ( !objIndex || ( (unsigned)objIndex < s_objCount ) ) )",
                                "%s\n\t( objIndex ) = %i");
           }
-          pDVar11 = (DObj *)(s_objBuf + (uint)(int)sVar1);
-          if (pDVar11 != (DObj *)0x0) {
+          obj = (DObj *)(s_objBuf + (uint)(int)sVar1);
+          if (obj != (DObj *)0x0) {
             local_98[0] = 0xfe;
-            iVar7 = DObjGetBoneIndexInternal(pDVar11,sVar6,local_98,local_78);
-            if (iVar7 != 0) {
-              pcVar8 = CG_GetPose(param_1,uVar13);
-              if (pcVar8 == (cpose_t *)0x0) {
+            iVar6 = DObjGetBoneIndexInternal(obj,name,local_98,local_78);
+            if (iVar6 != 0) {
+              pose = CG_GetPose(localClientNum,handle);
+              if (pose == (cpose_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_beamentity.cpp",
                                    0xb6,ASSERT_TYPE_ASSERT,"(pose)","%s");
               }
-              iVar7 = CG_DObjGetWorldBoneMatrix
-                                (pcVar8,pDVar11,(uint)local_98[0],&local_70,&local_4c);
-              if (iVar7 != 0) {
-                uVar12 = (ulonglong)(int)uVar15;
+              iVar6 = CG_DObjGetWorldBoneMatrix(pose,obj,(uint)local_98[0],&local_70,&local_4c);
+              if (iVar6 != 0) {
+                uVar9 = (ulonglong)(int)uVar11;
                 bVar3 = true;
-                if (0x13 < uVar12) {
+                if (0x13 < uVar9) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h"
                                      ,0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
                 }
-                pCVar9 = ConeTargetInfo::GetHitResults((ConeTargetInfo *)(param_5->m_data + uVar12))
-                ;
-                pCVar9->hits[0].tagWorldPos.v[0] = local_4c.v[0];
-                pCVar9->hits[0].tagWorldPos.v[1] = local_4c.v[1];
-                pCVar9->hits[0].tagWorldPos.v[2] = local_4c.v[2];
-                if (0x13 < uVar12) {
+                pCVar7 = ConeTargetInfo::GetHitResults
+                                   ((ConeTargetInfo *)(targetArray->m_data + uVar9));
+                pCVar7->hits[0].tagWorldPos.v[0] = local_4c.v[0];
+                pCVar7->hits[0].tagWorldPos.v[1] = local_4c.v[1];
+                pCVar7->hits[0].tagWorldPos.v[2] = local_4c.v[2];
+                if (0x13 < uVar9) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h"
                                      ,0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
                 }
-                pCVar9 = ConeTargetInfo::GetHitResults((ConeTargetInfo *)(param_5->m_data + uVar12))
-                ;
-                MatrixCopy33(&local_70,&pCVar9->hits[0].tagWorldRot);
+                pCVar7 = ConeTargetInfo::GetHitResults
+                                   ((ConeTargetInfo *)(targetArray->m_data + uVar9));
+                MatrixCopy33(&local_70,&pCVar7->hits[0].tagWorldRot);
               }
             }
           }
         }
       }
-      uVar12 = (ulonglong)(int)uVar15;
-      sVar14 = 0;
+      uVar9 = (ulonglong)(int)uVar11;
+      sVar10 = 0;
       if (bVar3) {
-        sVar14 = sVar6;
+        sVar10 = name;
       }
-      if (0x13 < uVar12) {
+      if (0x13 < uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                            0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      CAssistTarget::SetTarget(param_5->m_data + uVar12,pCVar2->m_entities + uVar13);
-      if (0x13 < uVar12) {
+      CAssistTarget::SetTarget(targetArray->m_data + uVar9,pCVar2->m_entities + handle);
+      if (0x13 < uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                            0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      pCVar9 = ConeTargetInfo::GetHitResults((ConeTargetInfo *)(param_5->m_data + uVar12));
-      pCVar9->hitCount = 1;
-      if (0x13 < uVar12) {
+      pCVar7 = ConeTargetInfo::GetHitResults((ConeTargetInfo *)(targetArray->m_data + uVar9));
+      pCVar7->hitCount = 1;
+      if (0x13 < uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                            0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      pCVar9 = ConeTargetInfo::GetHitResults((ConeTargetInfo *)(param_5->m_data + uVar12));
-      pCVar9->hits[0].tagName = sVar14;
-      if (0x13 < uVar12) {
+      pCVar7 = ConeTargetInfo::GetHitResults((ConeTargetInfo *)(targetArray->m_data + uVar9));
+      pCVar7->hits[0].tagName = sVar10;
+      if (0x13 < uVar9) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\array\\fixed_array.h",
                            0x57,ASSERT_TYPE_ASSERT,"( index < size() )","%s");
       }
-      pCVar9 = ConeTargetInfo::GetHitResults((ConeTargetInfo *)(param_5->m_data + uVar12));
-      uVar15 = uVar15 + 1;
-      pCVar9->firstVisibleHitIndex = 0;
+      pCVar7 = ConeTargetInfo::GetHitResults((ConeTargetInfo *)(targetArray->m_data + uVar9));
+      uVar11 = uVar11 + 1;
+      pCVar7->firstVisibleHitIndex = 0;
     }
     local_88 = local_88 + 1;
-    pfVar10 = local_80 + 1;
+    pfVar8 = local_80 + 1;
     if (6 < local_88) {
-      return uVar15;
+      return uVar11;
     }
   } while( true );
 }

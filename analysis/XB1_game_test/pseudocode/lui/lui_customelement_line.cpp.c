@@ -24,28 +24,28 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 LUILine * __cdecl
-LUI_LUIElement_AllocateCustomElementData<LUILine>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_AllocateCustomElementData<LUILine>(LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   LUILine *_Dst;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  _Dst = lua_newuserdata(param_2,0xb0);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  _Dst = lua_newuserdata(luaVM,0xb0);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = _Dst;
+  element->customElementData = _Dst;
   memset(_Dst,0,0xb0);
   return _Dst;
 }
@@ -60,15 +60,15 @@ LUI_LUIElement_AllocateCustomElementData<LUILine>(LUIElement *param_1,lua_State 
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-LUILine * __cdecl LUIElement_Line_GetLineData(LUIElement *param_1,lua_State *param_2)
+LUILine * __cdecl LUIElement_Line_GetLineData(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -85,7 +85,8 @@ LUILine * __cdecl LUIElement_Line_GetLineData(LUIElement *param_1,lua_State *par
 
 void __cdecl
 LUIElement_ApplyTagOffset
-          (LUIElement *param_1,LUILineVertex *param_2,tmat33_t<vec3_t> *param_3,vec3_t *param_4)
+          (LUIElement *element,LUILineVertex *vertex,tmat33_t<vec3_t> *localAxis,
+          vec3_t *outWorldPosition)
 
 {
   float fVar1;
@@ -100,29 +101,29 @@ LUIElement_ApplyTagOffset
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_88;
-  if (((*(float *)((longlong)&param_2->field1_0x4 + 0x44) != 0.0) ||
-      (*(float *)((longlong)&param_2->field1_0x4 + 0x48) != 0.0)) ||
-     (*(float *)((longlong)&param_2->field1_0x4 + 0x4c) != 0.0)) {
-    AxisToAngles(param_3,&local_38);
+  if (((*(float *)((longlong)&vertex->field1_0x4 + 0x44) != 0.0) ||
+      (*(float *)((longlong)&vertex->field1_0x4 + 0x48) != 0.0)) ||
+     (*(float *)((longlong)&vertex->field1_0x4 + 0x4c) != 0.0)) {
+    AxisToAngles(localAxis,&local_38);
     AngleVectors(&local_38,&local_68,&local_58,&local_48);
-    fVar4 = *(float *)((longlong)&param_2->field1_0x4 + 0x44);
-    fVar1 = fVar4 * local_68.v[0] + param_4->v[0];
-    fVar2 = fVar4 * local_68.v[1] + param_4->v[1];
-    fVar3 = fVar4 * local_68.v[2] + param_4->v[2];
-    param_4->v[2] = fVar3;
-    param_4->v[0] = fVar1;
-    param_4->v[1] = fVar2;
-    fVar4 = -*(float *)((longlong)&param_2->field1_0x4 + 0x48);
+    fVar4 = *(float *)((longlong)&vertex->field1_0x4 + 0x44);
+    fVar1 = fVar4 * local_68.v[0] + outWorldPosition->v[0];
+    fVar2 = fVar4 * local_68.v[1] + outWorldPosition->v[1];
+    fVar3 = fVar4 * local_68.v[2] + outWorldPosition->v[2];
+    outWorldPosition->v[2] = fVar3;
+    outWorldPosition->v[0] = fVar1;
+    outWorldPosition->v[1] = fVar2;
+    fVar4 = -*(float *)((longlong)&vertex->field1_0x4 + 0x48);
     fVar2 = fVar4 * local_58.v[1] + fVar2;
     fVar3 = fVar4 * local_58.v[2] + fVar3;
     fVar1 = fVar4 * local_58.v[0] + fVar1;
-    param_4->v[2] = fVar3;
-    param_4->v[0] = fVar1;
-    param_4->v[1] = fVar2;
-    fVar4 = *(float *)((longlong)&param_2->field1_0x4 + 0x4c);
-    param_4->v[0] = fVar4 * local_48.v[0] + fVar1;
-    param_4->v[1] = fVar4 * local_48.v[1] + fVar2;
-    param_4->v[2] = fVar4 * local_48.v[2] + fVar3;
+    outWorldPosition->v[2] = fVar3;
+    outWorldPosition->v[0] = fVar1;
+    outWorldPosition->v[1] = fVar2;
+    fVar4 = *(float *)((longlong)&vertex->field1_0x4 + 0x4c);
+    outWorldPosition->v[0] = fVar4 * local_48.v[0] + fVar1;
+    outWorldPosition->v[1] = fVar4 * local_48.v[1] + fVar2;
+    outWorldPosition->v[2] = fVar4 * local_48.v[2] + fVar3;
   }
   return;
 }
@@ -143,18 +144,19 @@ LUIElement_ApplyTagOffset
 
 bool __cdecl
 LUIElement_Line_GetScreenPositionForVertex
-          (LocalClientNum_t param_1,LUIElement *param_2,LUILineVertex *param_3,vec2_t *param_4)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUILineVertex *vertex,
+          vec2_t *outPosition)
 
 {
   LUILineVertexAttachType LVar1;
   bool bVar2;
-  int iVar3;
-  ScreenPlacement *pSVar4;
+  int line;
+  ScreenPlacement *scrPlace;
+  undefined1 auVar3 [16];
+  undefined1 auVar4 [16];
   undefined1 auVar5 [16];
-  undefined1 auVar6 [16];
-  undefined1 auVar7 [16];
   undefined1 auStackY_c8 [32];
-  char *pcVar8;
+  char *fmt;
   vec3_t local_98;
   dvec3_t local_88;
   tmat33_t<vec3_t> local_70;
@@ -162,71 +164,71 @@ LUIElement_Line_GetScreenPositionForVertex
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (3 < (byte)(param_3->attachType - POSITION_3D)) {
+  if (3 < (byte)(vertex->attachType - POSITION_3D)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_line.cpp",0x53,
                        ASSERT_TYPE_ASSERT,
                        "(vertex->attachType == LUILineVertexAttachType::POSITION_3D || vertex->attachType == LUILineVertexAttachType::ENTITY || vertex->attachType == LUILineVertexAttachType::VIEWMODEL || vertex->attachType == LUILineVertexAttachType::WORLDMODEL)"
                        ,"%s");
   }
-  LVar1 = param_3->attachType;
+  LVar1 = vertex->attachType;
   if (LVar1 == POSITION_3D) {
-    local_98.v[0] = (float)(param_3->field1_0x4)._s_0.entityNum;
-    local_98.v[1] = *(float *)((longlong)&param_3->field1_0x4 + 4);
-    local_98.v[2] = *(float *)((longlong)&param_3->field1_0x4 + 8);
+    local_98.v[0] = (float)(vertex->field1_0x4)._s_0.entityNum;
+    local_98.v[1] = *(float *)((longlong)&vertex->field1_0x4 + 4);
+    local_98.v[2] = *(float *)((longlong)&vertex->field1_0x4 + 8);
   }
   else if ('\x01' < (char)LVar1) {
     if ((char)LVar1 < '\x04') {
       bVar2 = LUI_GetViewModelTransform
-                        (param_1,WEAPON_HAND_DEFAULT,(param_3->field1_0x4)._s_0.tagName,&local_48,
-                         &local_88);
+                        (localClientNum,WEAPON_HAND_DEFAULT,(vertex->field1_0x4)._s_0.tagName,
+                         &local_48,&local_88);
       if (!bVar2) {
         return false;
       }
+      auVar3._8_8_ = 0;
+      auVar3._0_8_ = local_88._s_0.x;
       auVar5._8_8_ = 0;
-      auVar5._0_8_ = local_88._s_0.x;
-      auVar7._8_8_ = 0;
-      auVar7._0_8_ = local_88._s_0.y;
-      auVar5 = vcvtpd2ps_avx(auVar5);
-      local_98.v[0] = (float)auVar5._0_4_;
-      auVar6._8_8_ = 0;
-      auVar6._0_8_ = local_88._s_0.z;
-      auVar5 = vcvtpd2ps_avx(auVar6);
-      auVar6 = vcvtpd2ps_avx(auVar7);
-      local_98.v[2] = (float)auVar5._0_4_;
-      local_98.v[1] = (float)auVar6._0_4_;
-      LUIElement_ApplyTagOffset(param_2,param_3,&local_48,&local_98);
+      auVar5._0_8_ = local_88._s_0.y;
+      auVar3 = vcvtpd2ps_avx(auVar3);
+      local_98.v[0] = (float)auVar3._0_4_;
+      auVar4._8_8_ = 0;
+      auVar4._0_8_ = local_88._s_0.z;
+      auVar3 = vcvtpd2ps_avx(auVar4);
+      auVar4 = vcvtpd2ps_avx(auVar5);
+      local_98.v[2] = (float)auVar3._0_4_;
+      local_98.v[1] = (float)auVar4._0_4_;
+      LUIElement_ApplyTagOffset(element,vertex,&local_48,&local_98);
     }
     else if (LVar1 == WORLDMODEL) {
       bVar2 = LUI_GetEntityTagPositionAndAxis
-                        (param_1,(param_3->field1_0x4)._s_0.entityNum,
-                         (param_3->field1_0x4)._s_0.tagName,&local_70,&local_98);
+                        (localClientNum,(vertex->field1_0x4)._s_0.entityNum,
+                         (vertex->field1_0x4)._s_0.tagName,&local_70,&local_98);
       if (!bVar2) {
         return false;
       }
-      LUIElement_ApplyTagOffset(param_2,param_3,&local_70,&local_98);
+      LUIElement_ApplyTagOffset(element,vertex,&local_70,&local_98);
     }
   }
   if (activeScreenPlacementMode == SCRMODE_FULL) {
-    pSVar4 = &scrPlaceFull;
+    scrPlace = &scrPlaceFull;
   }
   else {
     if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
       if (activeScreenPlacementMode == SCRMODE_INVALID) {
-        iVar3 = 0x7f;
-        pcVar8 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+        line = 0x7f;
+        fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
       }
       else {
-        iVar3 = 0x82;
-        pcVar8 = "Unsupported activeScreenPlacementMode";
+        line = 0x82;
+        fmt = "Unsupported activeScreenPlacementMode";
       }
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar3,
-                         ASSERT_TYPE_ASSERT,"",pcVar8);
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",line,
+                         ASSERT_TYPE_ASSERT,"",fmt);
     }
-    pSVar4 = scrPlaceViewDisplay + (int)param_1;
+    scrPlace = scrPlaceViewDisplay + (int)localClientNum;
   }
-  bVar2 = CG_WorldPosToScreenPosReal(param_1,pSVar4,&local_98,param_4);
+  bVar2 = CG_WorldPosToScreenPosReal(localClientNum,scrPlace,&local_98,outPosition);
   return bVar2;
 }
 
@@ -241,15 +243,15 @@ LUIElement_Line_GetScreenPositionForVertex
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
 LUILine * __cdecl
-LUI_LUIElement_RetrieveCustomElementData<LUILine>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_RetrieveCustomElementData<LUILine>(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -266,42 +268,42 @@ LUI_LUIElement_RetrieveCustomElementData<LUILine>(LUIElement *param_1,lua_State 
 
 void __cdecl
 LUIElement_Line_Layout
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
   uint *puVar1;
-  LUILineVertex *pLVar2;
-  bool bVar3;
+  LUILineVertex *vertex;
+  bool bVar2;
   undefined1 auStackY_58 [32];
   vec2_t local_28;
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_58;
-  LUIElement_DefaultLayout(param_1,param_2,param_3,param_4,param_5);
-  if (param_2->customElementData == (void *)0x0) {
+  LUIElement_DefaultLayout(localClientNum,element,unitScale,deltaTime,luaVM);
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pLVar2 = param_2->customElementData;
-  if (pLVar2->attachType != POSITION_2D) {
-    bVar3 = LUIElement_Line_GetScreenPositionForVertex(param_1,param_2,pLVar2,&local_28);
-    if (!bVar3) goto LAB_1425e2008;
-    param_2->left = local_28.v[0];
-    param_2->top = local_28.v[1];
+  vertex = element->customElementData;
+  if (vertex->attachType != POSITION_2D) {
+    bVar2 = LUIElement_Line_GetScreenPositionForVertex(localClientNum,element,vertex,&local_28);
+    if (!bVar2) goto LAB_1425e2008;
+    element->left = local_28.v[0];
+    element->top = local_28.v[1];
   }
-  if (pLVar2[1].attachType == POSITION_2D) {
+  if (vertex[1].attachType == POSITION_2D) {
     return;
   }
-  bVar3 = LUIElement_Line_GetScreenPositionForVertex(param_1,param_2,pLVar2 + 1,&local_28);
-  if (bVar3) {
-    param_2->right = local_28.v[0];
-    param_2->bottom = local_28.v[1];
+  bVar2 = LUIElement_Line_GetScreenPositionForVertex(localClientNum,element,vertex + 1,&local_28);
+  if (bVar2) {
+    element->right = local_28.v[0];
+    element->bottom = local_28.v[1];
     return;
   }
 LAB_1425e2008:
-  puVar1 = &(param_2->currentAnimationState).flags;
+  puVar1 = &(element->currentAnimationState).flags;
   *puVar1 = *puVar1 & 0xfffffffe;
   return;
 }
@@ -321,8 +323,8 @@ LAB_1425e2008:
 
 void __cdecl
 LUIElement_Line_Render
-          (LocalClientNum_t param_1,LUIElement *param_2,LUIElement *param_3,float param_4,
-          float param_5,float param_6,float param_7,lua_State *param_8)
+          (LocalClientNum_t localClientNum,LUIElement *element,LUIElement *root,float alpha,
+          float red,float green,float blue,lua_State *luaVM)
 
 {
   float fVar1;
@@ -330,14 +332,14 @@ LUIElement_Line_Render
   void *pvVar3;
   undefined1 auVar4 [16];
   float fVar5;
-  vec4_t *pvVar6;
-  longlong lVar7;
+  vec4_t *point;
+  longlong lVar6;
+  float fVar7;
   float fVar8;
   float fVar9;
+  float uMax;
   float fVar10;
   float fVar11;
-  float fVar12;
-  float fVar13;
   undefined1 auStackY_168 [32];
   vec4_t local_118;
   vec4_t local_108;
@@ -356,31 +358,31 @@ LUIElement_Line_Render
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (param_2->customElementData != (void *)0x0) {
-    pvVar3 = param_2->customElementData;
-    fVar8 = param_2->left;
-    fVar1 = param_2->top;
-    fVar11 = 1.0;
+  if (element->customElementData != (void *)0x0) {
+    pvVar3 = element->customElementData;
+    fVar7 = element->left;
+    fVar1 = element->top;
+    uMax = 1.0;
     fVar2 = *(float *)((longlong)pvVar3 + 0xac);
-    fVar5 = (param_2->right - fVar8) * fVar2;
-    fVar2 = (param_2->bottom - fVar1) * fVar2;
-    fVar13 = SQRT(fVar2 * fVar2 + fVar5 * fVar5);
-    if (1.0 < fVar13) {
-      auVar4 = vcvtdq2ps_avx(ZEXT416((uint)(int)(param_2->currentAnimationState).field7_0x48.
+    fVar5 = (element->right - fVar7) * fVar2;
+    fVar2 = (element->bottom - fVar1) * fVar2;
+    fVar11 = SQRT(fVar2 * fVar2 + fVar5 * fVar5);
+    if (1.0 < fVar11) {
+      auVar4 = vcvtdq2ps_avx(ZEXT416((uint)(int)(element->currentAnimationState).field7_0x48.
                                                 userDataShorts[0]));
-      fVar10 = auVar4._0_4_ * 3.051851e-05;
-      local_108.v[0] = fVar5 * fVar10 + fVar8;
-      auVar4 = vcvtdq2ps_avx(ZEXT416((uint)(int)(param_2->currentAnimationState).field7_0x48.
+      fVar9 = auVar4._0_4_ * 3.051851e-05;
+      local_108.v[0] = fVar5 * fVar9 + fVar7;
+      auVar4 = vcvtdq2ps_avx(ZEXT416((uint)(int)(element->currentAnimationState).field7_0x48.
                                                 userDataShorts[1]));
-      fVar12 = auVar4._0_4_ * 3.051851e-05;
-      fVar9 = -fVar12;
-      local_108.v[1] = fVar2 * fVar10 + fVar1;
-      local_e8 = fVar8 + fVar5 + fVar9 * fVar5;
-      local_e4 = fVar1 + fVar2 + fVar9 * fVar2;
-      if (fVar12 < 1.0 - fVar10) {
-        fVar12 = 0.0;
-        fVar13 = 1.0 / fVar13;
-        fVar10 = -(fVar13 * fVar2);
+      fVar10 = auVar4._0_4_ * 3.051851e-05;
+      fVar8 = -fVar10;
+      local_108.v[1] = fVar2 * fVar9 + fVar1;
+      local_e8 = fVar7 + fVar5 + fVar8 * fVar5;
+      local_e4 = fVar1 + fVar2 + fVar8 * fVar2;
+      if (fVar10 < 1.0 - fVar9) {
+        fVar10 = 0.0;
+        fVar11 = 1.0 / fVar11;
+        fVar9 = -(fVar11 * fVar2);
         local_108.v[2] = 0.0;
         local_108.v[3] = 1.0;
         local_f0 = 0;
@@ -389,36 +391,36 @@ LUIElement_Line_Render
         local_dc = 0x3f800000;
         local_d0 = 0;
         local_cc = 0x3f800000;
-        fVar13 = fVar13 * fVar5;
+        fVar11 = fVar11 * fVar5;
         local_f8 = local_108.v[0];
         local_f4 = local_108.v[1];
         local_d8 = local_e8;
         local_d4 = local_e4;
-        fVar8 = LUI_Render_GetCurrentUnitScale();
-        fVar8 = fVar8 * *(float *)((longlong)pvVar3 + 0xa8) * 0.5;
-        local_108.v[0] = fVar10 * fVar8 + local_108.v[0];
-        fVar1 = fVar10 * -fVar8;
+        fVar7 = LUI_Render_GetCurrentUnitScale();
+        fVar7 = fVar7 * *(float *)((longlong)pvVar3 + 0xa8) * 0.5;
+        local_108.v[0] = fVar9 * fVar7 + local_108.v[0];
+        fVar1 = fVar9 * -fVar7;
         local_f8 = fVar1 + local_f8;
-        local_108.v[1] = fVar13 * fVar8 + local_108.v[1];
-        fVar2 = fVar13 * -fVar8;
+        local_108.v[1] = fVar11 * fVar7 + local_108.v[1];
+        fVar2 = fVar11 * -fVar7;
         local_e4 = fVar2 + local_e4;
         local_e8 = fVar1 + local_e8;
         local_f4 = fVar2 + local_f4;
-        local_d8 = fVar10 * fVar8 + local_d8;
-        local_d4 = fVar13 * fVar8 + local_d4;
-        pvVar6 = &local_108;
-        lVar7 = 4;
+        local_d8 = fVar9 * fVar7 + local_d8;
+        local_d4 = fVar11 * fVar7 + local_d4;
+        point = &local_108;
+        lVar6 = 4;
         do {
-          LUI_ApplyTransformsToPoint(pvVar6);
-          pvVar6 = pvVar6 + 1;
-          lVar7 = lVar7 + -1;
-        } while (lVar7 != 0);
-        local_118.v[0] = param_5;
-        local_118.v[1] = param_6;
-        local_118.v[2] = param_7;
-        local_118.v[3] = param_4;
+          LUI_ApplyTransformsToPoint(point);
+          point = point + 1;
+          lVar6 = lVar6 + -1;
+        } while (lVar6 != 0);
+        local_118.v[0] = red;
+        local_118.v[1] = green;
+        local_118.v[2] = blue;
+        local_118.v[3] = alpha;
         LUI_Render_DrawImage
-                  (param_1,param_2,param_8,(vec4_t (*) [4])&local_108,fVar12,fVar12,fVar11,fVar11,
+                  (localClientNum,element,luaVM,(vec4_t (*) [4])&local_108,fVar10,fVar10,uMax,uMax,
                    &local_118,LUI_DefaultMaterial);
       }
     }
@@ -439,38 +441,38 @@ LUIElement_Line_Render
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Line_SetThickness(lua_State *param_1)
+int __cdecl LUIElement_Line_SetThickness(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUILine *pLVar3;
-  float fVar4;
+  LUIElement *element;
+  LUILine *pLVar2;
+  float fVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              fVar4 = lui_tonumber32(param_1,2);
-              pLVar3 = LUIElement_Line_GetLineData(pLVar2,param_1);
-              pLVar3->thickness = fVar4;
+              element = LUI_ToElement(luaVM,1);
+              fVar3 = lui_tonumber32(luaVM,2);
+              pLVar2 = LUIElement_Line_GetLineData(element,luaVM);
+              pLVar2->thickness = fVar3;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -479,7 +481,7 @@ int __cdecl LUIElement_Line_SetThickness(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetThickness( thickness )");
+  luaL_error(luaVM,"USAGE: element:SetThickness( thickness )");
 }
 
 
@@ -492,38 +494,38 @@ int __cdecl LUIElement_Line_SetThickness(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Line_SetLineLengthScalar(lua_State *param_1)
+int __cdecl LUIElement_Line_SetLineLengthScalar(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUILine *pLVar3;
-  float fVar4;
+  LUIElement *element;
+  LUILine *pLVar2;
+  float fVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,2);
+            iVar1 = lua_isnumber(luaVM,2);
             if (iVar1 != 0) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              fVar4 = lui_tonumber32(param_1,2);
-              pLVar3 = LUIElement_Line_GetLineData(pLVar2,param_1);
-              pLVar3->lengthScalar = fVar4;
+              element = LUI_ToElement(luaVM,1);
+              fVar3 = lui_tonumber32(luaVM,2);
+              pLVar2 = LUIElement_Line_GetLineData(element,luaVM);
+              pLVar2->lengthScalar = fVar3;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -532,24 +534,24 @@ int __cdecl LUIElement_Line_SetLineLengthScalar(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetLineLengthScalar( scalar )");
+  luaL_error(luaVM,"USAGE: element:SetLineLengthScalar( scalar )");
 }
 
 
 // 1425E1260  LUIElement_Line_SetVertexPadding  (lui/lui_customelement_line.cpp:262)
 
-int __cdecl LUIElement_Line_SetVertexPadding(lua_State *param_1)
+int __cdecl LUIElement_Line_SetVertexPadding(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Line_SetVertexPadding_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Line_SetVertexPadding_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -566,79 +568,76 @@ int __cdecl LUIElement_Line_SetVertexPadding(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Line_SetVertexPadding_impl(lua_State *param_1)
+int __cdecl LUIElement_Line_SetVertexPadding_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
   int iVar4;
-  LUIElement *pLVar5;
-  LUITween *pLVar6;
-  short sVar7;
-  LUITweenProperty LVar8;
-  float fVar9;
+  LUIElement *element;
+  LUITween *tweenToAdd;
+  short sVar5;
+  LUITweenProperty tweenProperty;
+  float fVar6;
   
-  iVar2 = lua_gettop(param_1);
-  if (((((iVar2 < 3) || (iVar2 = lua_gettop(param_1), 5 < iVar2)) ||
-       (iVar2 = lua_isuserdata(param_1,1), iVar2 == 0)) ||
-      ((iVar2 = lua_isnumber(param_1,2), iVar2 == 0 || (iVar2 = lua_isnumber(param_1,3), iVar2 == 0)
-       ))) || (((iVar2 = lua_gettop(param_1), 3 < iVar2 &&
-                (iVar2 = lua_isnumber(param_1,4), iVar2 == 0)) ||
-               ((iVar2 = lua_gettop(param_1), 4 < iVar2 &&
-                (iVar2 = lua_isnumber(param_1,5), iVar2 == 0)))))) {
+  iVar2 = lua_gettop(luaVM);
+  if (((((iVar2 < 3) || (iVar2 = lua_gettop(luaVM), 5 < iVar2)) ||
+       (iVar2 = lua_isuserdata(luaVM,1), iVar2 == 0)) ||
+      ((iVar2 = lua_isnumber(luaVM,2), iVar2 == 0 || (iVar2 = lua_isnumber(luaVM,3), iVar2 == 0))))
+     || (((iVar2 = lua_gettop(luaVM), 3 < iVar2 && (iVar2 = lua_isnumber(luaVM,4), iVar2 == 0)) ||
+         ((iVar2 = lua_gettop(luaVM), 4 < iVar2 && (iVar2 = lua_isnumber(luaVM,5), iVar2 == 0))))))
+  {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
-               "USAGE: element:SetVertexPadding( vertexNumber, padding, ?duration, ?easing )");
+    luaL_error(luaVM,"USAGE: element:SetVertexPadding( vertexNumber, padding, ?duration, ?easing )")
+    ;
   }
-  iVar2 = lua_gettop(param_1);
-  if (((((2 < iVar2) && (iVar2 = lua_gettop(param_1), iVar2 < 6)) &&
-       (iVar2 = lua_isuserdata(param_1,1), iVar2 != 0)) &&
-      (((iVar2 = lua_isnumber(param_1,2), iVar2 != 0 &&
-        (iVar2 = lua_isnumber(param_1,3), iVar2 != 0)) &&
-       ((iVar2 = lua_gettop(param_1), iVar2 < 4 || (iVar2 = lua_isnumber(param_1,4), iVar2 != 0)))))
-      ) && ((iVar2 = lua_gettop(param_1), iVar2 < 5 || (iVar2 = lua_isnumber(param_1,5), iVar2 != 0)
-            ))) {
-    pLVar5 = LUI_ToElement(param_1,1);
-    bVar1 = LUI_ElementHasWeakTableEntry(pLVar5,param_1);
+  iVar2 = lua_gettop(luaVM);
+  if (((((2 < iVar2) && (iVar2 = lua_gettop(luaVM), iVar2 < 6)) &&
+       (iVar2 = lua_isuserdata(luaVM,1), iVar2 != 0)) &&
+      (((iVar2 = lua_isnumber(luaVM,2), iVar2 != 0 && (iVar2 = lua_isnumber(luaVM,3), iVar2 != 0))
+       && ((iVar2 = lua_gettop(luaVM), iVar2 < 4 || (iVar2 = lua_isnumber(luaVM,4), iVar2 != 0))))))
+     && ((iVar2 = lua_gettop(luaVM), iVar2 < 5 || (iVar2 = lua_isnumber(luaVM,5), iVar2 != 0)))) {
+    element = LUI_ToElement(luaVM,1);
+    bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
     if (bVar1) {
-      uVar3 = lui_tointeger32(param_1,2);
+      uVar3 = lui_tointeger32(luaVM,2);
       if (1 < uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_line.cpp",
                            0x119,ASSERT_TYPE_ASSERT,"(unsigned)( vertexNumber ) < (unsigned)( 2 )",
                            "vertexNumber doesn\'t index 2\n\t%i not in [0, %i)");
       }
-      fVar9 = lui_tonumber32(param_1,3);
-      fVar9 = I_fclamp(fVar9,0.0,1.0);
-      iVar2 = lua_gettop(param_1);
+      fVar6 = lui_tonumber32(luaVM,3);
+      fVar6 = I_fclamp(fVar6,0.0,1.0);
+      iVar2 = lua_gettop(luaVM);
       if (iVar2 < 3) {
         iVar2 = 0;
       }
       else {
-        iVar2 = lui_tointeger32(param_1,4);
+        iVar2 = lui_tointeger32(luaVM,4);
       }
-      LVar8 = (uVar3 != 0) + LINE_PADDING_0;
-      sVar7 = (short)(int)(fVar9 * 32767.0);
+      tweenProperty = (uVar3 != 0) + LINE_PADDING_0;
+      sVar5 = (short)(int)(fVar6 * 32767.0);
       if (0 < iVar2) {
-        pLVar6 = LUI_Tween_Create(param_1,pLVar5);
-        iVar4 = lua_gettop(param_1);
+        tweenToAdd = LUI_Tween_Create(luaVM,element);
+        iVar4 = lua_gettop(luaVM);
         if (3 < iVar4) {
-          iVar4 = lui_tointeger32(param_1,5);
-          pLVar6->easing = (Easing)iVar4;
+          iVar4 = lui_tointeger32(luaVM,5);
+          tweenToAdd->easing = (Easing)iVar4;
         }
-        pLVar6->targetProperty = LVar8;
-        pLVar6->duration = iVar2;
-        (pLVar6->startValue).shortValue =
-             *(short *)((pLVar5->currentAnimationState).pad + (longlong)(int)uVar3 * 2 + -0xd);
-        (pLVar6->endValue).shortValue = sVar7;
-        LUI_Tween_AddElementTween(pLVar5,pLVar6,param_1,false);
-        LUI_Tween_PushOnLuaStack(pLVar6,param_1);
+        tweenToAdd->targetProperty = tweenProperty;
+        tweenToAdd->duration = iVar2;
+        (tweenToAdd->startValue).shortValue =
+             *(short *)((element->currentAnimationState).pad + (longlong)(int)uVar3 * 2 + -0xd);
+        (tweenToAdd->endValue).shortValue = sVar5;
+        LUI_Tween_AddElementTween(element,tweenToAdd,luaVM,false);
+        LUI_Tween_PushOnLuaStack(tweenToAdd,luaVM);
         return 1;
       }
-      LUI_Tween_InterruptElementTween(pLVar5,LVar8,param_1);
-      *(short *)((pLVar5->currentAnimationState).pad + (longlong)(int)uVar3 * 2 + -0xd) = sVar7;
-      LUI_QuadCache_Element_Invalidate(pLVar5);
+      LUI_Tween_InterruptElementTween(element,tweenProperty,luaVM);
+      *(short *)((element->currentAnimationState).pad + (longlong)(int)uVar3 * 2 + -0xd) = sVar5;
+      LUI_QuadCache_Element_Invalidate(element);
     }
   }
   return 0;
@@ -647,18 +646,18 @@ int __cdecl LUIElement_Line_SetVertexPadding_impl(lua_State *param_1)
 
 // 1425E12C0  LUIElement_Line_SetVertexWorldPosition  (lui/lui_customelement_line.cpp:315)
 
-int __cdecl LUIElement_Line_SetVertexWorldPosition(lua_State *param_1)
+int __cdecl LUIElement_Line_SetVertexWorldPosition(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Line_SetVertexWorldPosition_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Line_SetVertexWorldPosition_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -675,43 +674,43 @@ int __cdecl LUIElement_Line_SetVertexWorldPosition(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Line_SetVertexWorldPosition_impl(lua_State *param_1)
+int __cdecl LUIElement_Line_SetVertexWorldPosition_impl(lua_State *luaVM)
 
 {
   int iVar1;
   uint uVar2;
-  LUIElement *pLVar3;
-  LUILine *pLVar4;
+  LUIElement *element;
+  LUILine *pLVar3;
+  float fVar4;
   float fVar5;
   float fVar6;
-  float fVar7;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 5) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isnumber(param_1,3);
+        iVar1 = lua_isnumber(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_isnumber(param_1,4);
+          iVar1 = lua_isnumber(luaVM,4);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,5);
+            iVar1 = lua_isnumber(luaVM,5);
             if (iVar1 != 0) {
-              iVar1 = lua_gettop(param_1);
+              iVar1 = lua_gettop(luaVM);
               if (iVar1 == 5) {
-                iVar1 = lua_isuserdata(param_1,1);
+                iVar1 = lua_isuserdata(luaVM,1);
                 if (iVar1 != 0) {
-                  iVar1 = lua_isnumber(param_1,2);
+                  iVar1 = lua_isnumber(luaVM,2);
                   if (iVar1 != 0) {
-                    iVar1 = lua_isnumber(param_1,3);
+                    iVar1 = lua_isnumber(luaVM,3);
                     if (iVar1 != 0) {
-                      iVar1 = lua_isnumber(param_1,4);
+                      iVar1 = lua_isnumber(luaVM,4);
                       if (iVar1 != 0) {
-                        iVar1 = lua_isnumber(param_1,5);
+                        iVar1 = lua_isnumber(luaVM,5);
                         if (iVar1 != 0) {
-                          pLVar3 = LUI_ToElement(param_1,1);
-                          uVar2 = lui_tointeger32(param_1,2);
+                          element = LUI_ToElement(luaVM,1);
+                          uVar2 = lui_tointeger32(luaVM,2);
                           if (1 < uVar2) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_line.cpp"
@@ -720,17 +719,17 @@ int __cdecl LUIElement_Line_SetVertexWorldPosition_impl(lua_State *param_1)
                                                "vertexNumber doesn\'t index 2\n\t%i not in [0, %i)")
                             ;
                           }
-                          fVar5 = lui_tonumber32(param_1,3);
-                          fVar6 = lui_tonumber32(param_1,4);
-                          fVar7 = lui_tonumber32(param_1,5);
-                          pLVar4 = LUIElement_Line_GetLineData(pLVar3,param_1);
-                          pLVar4->vertices[(int)uVar2].attachType = POSITION_3D;
-                          pLVar4->vertices[(int)uVar2].field1_0x4._s_0.entityNum = (int)fVar5;
-                          *(float *)((longlong)&pLVar4->vertices[(int)uVar2].field1_0x4 + 4) = fVar6
+                          fVar4 = lui_tonumber32(luaVM,3);
+                          fVar5 = lui_tonumber32(luaVM,4);
+                          fVar6 = lui_tonumber32(luaVM,5);
+                          pLVar3 = LUIElement_Line_GetLineData(element,luaVM);
+                          pLVar3->vertices[(int)uVar2].attachType = POSITION_3D;
+                          pLVar3->vertices[(int)uVar2].field1_0x4._s_0.entityNum = (int)fVar4;
+                          *(float *)((longlong)&pLVar3->vertices[(int)uVar2].field1_0x4 + 4) = fVar5
                           ;
-                          *(float *)((longlong)&pLVar4->vertices[(int)uVar2].field1_0x4 + 8) = fVar7
+                          *(float *)((longlong)&pLVar3->vertices[(int)uVar2].field1_0x4 + 8) = fVar6
                           ;
-                          pLVar3->usageFlags = pLVar3->usageFlags | DISABLE_QUADCACHE;
+                          element->usageFlags = element->usageFlags | DISABLE_QUADCACHE;
                         }
                       }
                     }
@@ -745,7 +744,7 @@ int __cdecl LUIElement_Line_SetVertexWorldPosition_impl(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetVertexWorldPosition( vertexNumber, x, y, z )");
+  luaL_error(luaVM,"USAGE: element:SetVertexWorldPosition( vertexNumber, x, y, z )");
 }
 
 
@@ -758,29 +757,29 @@ int __cdecl LUIElement_Line_SetVertexWorldPosition_impl(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Line_AttachVertexToViewModel(lua_State *param_1)
+int __cdecl LUIElement_Line_AttachVertexToViewModel(lua_State *luaVM)
 
 {
   code *pcVar1;
   int iVar2;
   uint uVar3;
-  LUIElement *pLVar4;
-  LUILine *pLVar5;
+  LUIElement *element;
+  LUILine *pLVar4;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_isuserdata(param_1,1);
+    iVar2 = lua_isuserdata(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 == 2) {
-          iVar2 = lua_isuserdata(param_1,1);
+          iVar2 = lua_isuserdata(luaVM,1);
           if (iVar2 != 0) {
-            iVar2 = lua_isnumber(param_1,2);
+            iVar2 = lua_isnumber(luaVM,2);
             if (iVar2 != 0) {
-              pLVar4 = LUI_ToElement(param_1,1);
-              uVar3 = lui_tointeger32(param_1,2);
+              element = LUI_ToElement(luaVM,1);
+              uVar3 = lui_tointeger32(luaVM,2);
               if (1 < uVar3) {
                 iVar2 = CoreAssert_Handler_AssertTypeAssert
                                   ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_line.cpp"
@@ -791,18 +790,18 @@ int __cdecl LUIElement_Line_AttachVertexToViewModel(lua_State *param_1)
                   return iVar2;
                 }
               }
-              pLVar5 = LUIElement_Line_GetLineData(pLVar4,param_1);
-              pLVar5->vertices[(int)uVar3].field1_0x4._s_0.entityNum = 0x7ff;
-              pLVar5->vertices[(int)uVar3].attachType = VIEWMODEL;
-              pLVar4->usageFlags = pLVar4->usageFlags | DISABLE_QUADCACHE;
+              pLVar4 = LUIElement_Line_GetLineData(element,luaVM);
+              pLVar4->vertices[(int)uVar3].field1_0x4._s_0.entityNum = 0x7ff;
+              pLVar4->vertices[(int)uVar3].attachType = VIEWMODEL;
+              element->usageFlags = element->usageFlags | DISABLE_QUADCACHE;
             }
           }
         }
-        iVar2 = lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -811,7 +810,7 @@ int __cdecl LUIElement_Line_AttachVertexToViewModel(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:AttachVertexToViewModel( vertexNumber )");
+  luaL_error(luaVM,"USAGE: element:AttachVertexToViewModel( vertexNumber )");
 }
 
 
@@ -824,29 +823,29 @@ int __cdecl LUIElement_Line_AttachVertexToViewModel(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Line_AttachVertexToWorldModel(lua_State *param_1)
+int __cdecl LUIElement_Line_AttachVertexToWorldModel(lua_State *luaVM)
 
 {
   code *pcVar1;
   int iVar2;
   uint uVar3;
-  LUIElement *pLVar4;
-  LUILine *pLVar5;
+  LUIElement *element;
+  LUILine *pLVar4;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_isuserdata(param_1,1);
+    iVar2 = lua_isuserdata(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 == 2) {
-          iVar2 = lua_isuserdata(param_1,1);
+          iVar2 = lua_isuserdata(luaVM,1);
           if (iVar2 != 0) {
-            iVar2 = lua_isnumber(param_1,2);
+            iVar2 = lua_isnumber(luaVM,2);
             if (iVar2 != 0) {
-              pLVar4 = LUI_ToElement(param_1,1);
-              uVar3 = lui_tointeger32(param_1,2);
+              element = LUI_ToElement(luaVM,1);
+              uVar3 = lui_tointeger32(luaVM,2);
               if (1 < uVar3) {
                 iVar2 = CoreAssert_Handler_AssertTypeAssert
                                   ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_line.cpp"
@@ -857,17 +856,17 @@ int __cdecl LUIElement_Line_AttachVertexToWorldModel(lua_State *param_1)
                   return iVar2;
                 }
               }
-              pLVar5 = LUIElement_Line_GetLineData(pLVar4,param_1);
-              pLVar5->vertices[(int)uVar3].attachType = WORLDMODEL;
-              pLVar4->usageFlags = pLVar4->usageFlags | DISABLE_QUADCACHE;
+              pLVar4 = LUIElement_Line_GetLineData(element,luaVM);
+              pLVar4->vertices[(int)uVar3].attachType = WORLDMODEL;
+              element->usageFlags = element->usageFlags | DISABLE_QUADCACHE;
             }
           }
         }
-        iVar2 = lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -876,24 +875,24 @@ int __cdecl LUIElement_Line_AttachVertexToWorldModel(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:AttachVertexToWorldModel( vertexNumber )");
+  luaL_error(luaVM,"USAGE: element:AttachVertexToWorldModel( vertexNumber )");
 }
 
 
 // 1425E1600  LUIElement_Line_SetVertexEntity  (lui/lui_customelement_line.cpp:384)
 
-int __cdecl LUIElement_Line_SetVertexEntity(lua_State *param_1)
+int __cdecl LUIElement_Line_SetVertexEntity(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Line_SetVertexEntity_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Line_SetVertexEntity_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -910,35 +909,35 @@ int __cdecl LUIElement_Line_SetVertexEntity(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Line_SetVertexEntity_impl(lua_State *param_1)
+int __cdecl LUIElement_Line_SetVertexEntity_impl(lua_State *luaVM)
 
 {
   code *pcVar1;
   int iVar2;
   uint uVar3;
   int iVar4;
-  LUIElement *pLVar5;
-  LUILine *pLVar6;
+  LUIElement *element;
+  LUILine *pLVar5;
   
-  iVar2 = lua_gettop(param_1);
-  if ((((iVar2 != 3) || (iVar2 = lua_isuserdata(param_1,1), iVar2 == 0)) ||
-      (iVar2 = lua_isnumber(param_1,2), iVar2 == 0)) ||
-     ((iVar2 = lua_isnumber(param_1,3), iVar2 == 0 && (iVar2 = lua_type(param_1,3), iVar2 != 0)))) {
+  iVar2 = lua_gettop(luaVM);
+  if ((((iVar2 != 3) || (iVar2 = lua_isuserdata(luaVM,1), iVar2 == 0)) ||
+      (iVar2 = lua_isnumber(luaVM,2), iVar2 == 0)) ||
+     ((iVar2 = lua_isnumber(luaVM,3), iVar2 == 0 && (iVar2 = lua_type(luaVM,3), iVar2 != 0)))) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:SetVertexEntity( vertexNumber, entityNumOrNil )");
+    luaL_error(luaVM,"USAGE: element:SetVertexEntity( vertexNumber, entityNumOrNil )");
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if ((iVar2 != 3) ||
-     ((iVar2 = lua_isuserdata(param_1,1), iVar2 == 0 ||
-      (iVar2 = lua_isnumber(param_1,2), iVar2 == 0)))) {
+     ((iVar2 = lua_isuserdata(luaVM,1), iVar2 == 0 || (iVar2 = lua_isnumber(luaVM,2), iVar2 == 0))))
+  {
     return 0;
   }
-  iVar2 = lua_isnumber(param_1,3);
-  if ((iVar2 == 0) && (iVar2 = lua_type(param_1,3), iVar2 != 0)) {
+  iVar2 = lua_isnumber(luaVM,3);
+  if ((iVar2 == 0) && (iVar2 = lua_type(luaVM,3), iVar2 != 0)) {
     return 0;
   }
-  pLVar5 = LUI_ToElement(param_1,1);
-  uVar3 = lui_tointeger32(param_1,2);
+  element = LUI_ToElement(luaVM,1);
+  uVar3 = lui_tointeger32(luaVM,2);
   if ((1 < uVar3) &&
      (iVar2 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_line.cpp",
@@ -948,8 +947,8 @@ int __cdecl LUIElement_Line_SetVertexEntity_impl(lua_State *param_1)
     return iVar2;
   }
   iVar4 = 0x7ff;
-  iVar2 = lua_isnumber(param_1,3);
-  if (((iVar2 != 0) && (iVar4 = lui_tointeger32(param_1,3), 0x7ff < iVar4)) &&
+  iVar2 = lua_isnumber(luaVM,3);
+  if (((iVar2 != 0) && (iVar4 = lui_tointeger32(luaVM,3), 0x7ff < iVar4)) &&
      (iVar2 = CoreAssert_Handler_AssertTypeAssert
                         ("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_line.cpp",
                          0x192,"entityNum < ( 2048 )"), iVar2 != 0)) {
@@ -957,11 +956,11 @@ int __cdecl LUIElement_Line_SetVertexEntity_impl(lua_State *param_1)
     iVar2 = (*pcVar1)();
     return iVar2;
   }
-  pLVar6 = LUIElement_Line_GetLineData(pLVar5,param_1);
-  pLVar6->vertices[(int)uVar3].field1_0x4._s_0.entityNum = iVar4;
-  pLVar6->vertices[(int)uVar3].attachType = ENTITY;
+  pLVar5 = LUIElement_Line_GetLineData(element,luaVM);
+  pLVar5->vertices[(int)uVar3].field1_0x4._s_0.entityNum = iVar4;
+  pLVar5->vertices[(int)uVar3].attachType = ENTITY;
   if (iVar4 != 0x7ff) {
-    pLVar5->usageFlags = pLVar5->usageFlags | DISABLE_QUADCACHE;
+    element->usageFlags = element->usageFlags | DISABLE_QUADCACHE;
   }
   return 0;
 }
@@ -976,54 +975,54 @@ int __cdecl LUIElement_Line_SetVertexEntity_impl(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Line_SetVertexEntityTag(lua_State *param_1)
+int __cdecl LUIElement_Line_SetVertexEntityTag(lua_State *luaVM)
 
 {
-  char *pcVar1;
-  int iVar2;
-  uint uVar3;
-  LUIElement *pLVar4;
-  LUILine *pLVar5;
-  char *pcVar6;
+  char *dest;
+  int iVar1;
+  uint uVar2;
+  LUIElement *element;
+  LUILine *pLVar3;
+  char *src;
   
-  iVar2 = lua_gettop(param_1);
-  if ((((iVar2 != 3) || (iVar2 = lua_isuserdata(param_1,1), iVar2 == 0)) ||
-      (iVar2 = lua_isnumber(param_1,2), iVar2 == 0)) ||
-     ((iVar2 = lua_isstring(param_1,3), iVar2 == 0 && (iVar2 = lua_type(param_1,3), iVar2 != 0)))) {
+  iVar1 = lua_gettop(luaVM);
+  if ((((iVar1 != 3) || (iVar1 = lua_isuserdata(luaVM,1), iVar1 == 0)) ||
+      (iVar1 = lua_isnumber(luaVM,2), iVar1 == 0)) ||
+     ((iVar1 = lua_isstring(luaVM,3), iVar1 == 0 && (iVar1 = lua_type(luaVM,3), iVar1 != 0)))) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:SetVertexEntityTag( vertexNumber, tagOrNil )");
+    luaL_error(luaVM,"USAGE: element:SetVertexEntityTag( vertexNumber, tagOrNil )");
   }
-  iVar2 = lua_gettop(param_1);
-  if (((iVar2 == 3) &&
-      ((iVar2 = lua_isuserdata(param_1,1), iVar2 != 0 &&
-       (iVar2 = lua_isnumber(param_1,2), iVar2 != 0)))) &&
-     ((iVar2 = lua_isstring(param_1,3), iVar2 != 0 || (iVar2 = lua_type(param_1,3), iVar2 == 0)))) {
-    pLVar4 = LUI_ToElement(param_1,1);
-    uVar3 = lui_tointeger32(param_1,2);
-    if (1 < uVar3) {
+  iVar1 = lua_gettop(luaVM);
+  if (((iVar1 == 3) &&
+      ((iVar1 = lua_isuserdata(luaVM,1), iVar1 != 0 && (iVar1 = lua_isnumber(luaVM,2), iVar1 != 0)))
+      ) && ((iVar1 = lua_isstring(luaVM,3), iVar1 != 0 || (iVar1 = lua_type(luaVM,3), iVar1 == 0))))
+  {
+    element = LUI_ToElement(luaVM,1);
+    uVar2 = lui_tointeger32(luaVM,2);
+    if (1 < uVar2) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_line.cpp",
                          0x1ad,ASSERT_TYPE_ASSERT,"(unsigned)( vertexNumber ) < (unsigned)( 2 )",
                          "vertexNumber doesn\'t index 2\n\t%i not in [0, %i)");
     }
-    pLVar5 = LUIElement_Line_GetLineData(pLVar4,param_1);
-    pcVar1 = pLVar5->vertices[(int)uVar3].field1_0x4._s_0.tagName;
-    iVar2 = lua_isstring(param_1,3);
-    if (iVar2 == 0) {
-      *pcVar1 = '\0';
+    pLVar3 = LUIElement_Line_GetLineData(element,luaVM);
+    dest = pLVar3->vertices[(int)uVar2].field1_0x4._s_0.tagName;
+    iVar1 = lua_isstring(luaVM,3);
+    if (iVar1 == 0) {
+      *dest = '\0';
     }
     else {
-      pcVar6 = lua_tolstring(param_1,3,(ulong64 *)0x0);
-      Core_strcpy(pcVar1,0x40,pcVar6);
+      src = lua_tolstring(luaVM,3,(ulong64 *)0x0);
+      Core_strcpy(dest,0x40,src);
     }
   }
-  iVar2 = lua_gettop(param_1);
-  if (-1 < iVar2) {
+  iVar1 = lua_gettop(luaVM);
+  if (-1 < iVar1) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1031,18 +1030,18 @@ int __cdecl LUIElement_Line_SetVertexEntityTag(lua_State *param_1)
 
 // 1425E1880  LUIElement_Line_SetVertexTagSpacePosition  (lui/lui_customelement_line.cpp:446)
 
-int __cdecl LUIElement_Line_SetVertexTagSpacePosition(lua_State *param_1)
+int __cdecl LUIElement_Line_SetVertexTagSpacePosition(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Line_SetVertexTagSpacePosition_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Line_SetVertexTagSpacePosition_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1059,43 +1058,43 @@ int __cdecl LUIElement_Line_SetVertexTagSpacePosition(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Line_SetVertexTagSpacePosition_impl(lua_State *param_1)
+int __cdecl LUIElement_Line_SetVertexTagSpacePosition_impl(lua_State *luaVM)
 
 {
   int iVar1;
   uint uVar2;
-  LUIElement *pLVar3;
-  LUILine *pLVar4;
+  LUIElement *element;
+  LUILine *pLVar3;
+  float fVar4;
   float fVar5;
   float fVar6;
-  float fVar7;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 5) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isnumber(param_1,3);
+        iVar1 = lua_isnumber(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_isnumber(param_1,4);
+          iVar1 = lua_isnumber(luaVM,4);
           if (iVar1 != 0) {
-            iVar1 = lua_isnumber(param_1,5);
+            iVar1 = lua_isnumber(luaVM,5);
             if (iVar1 != 0) {
-              iVar1 = lua_gettop(param_1);
+              iVar1 = lua_gettop(luaVM);
               if (iVar1 == 5) {
-                iVar1 = lua_isuserdata(param_1,1);
+                iVar1 = lua_isuserdata(luaVM,1);
                 if (iVar1 != 0) {
-                  iVar1 = lua_isnumber(param_1,2);
+                  iVar1 = lua_isnumber(luaVM,2);
                   if (iVar1 != 0) {
-                    iVar1 = lua_isnumber(param_1,3);
+                    iVar1 = lua_isnumber(luaVM,3);
                     if (iVar1 != 0) {
-                      iVar1 = lua_isnumber(param_1,4);
+                      iVar1 = lua_isnumber(luaVM,4);
                       if (iVar1 != 0) {
-                        iVar1 = lua_isnumber(param_1,5);
+                        iVar1 = lua_isnumber(luaVM,5);
                         if (iVar1 != 0) {
-                          pLVar3 = LUI_ToElement(param_1,1);
-                          uVar2 = lui_tointeger32(param_1,2);
+                          element = LUI_ToElement(luaVM,1);
+                          uVar2 = lui_tointeger32(luaVM,2);
                           if (1 < uVar2) {
                     /* WARNING: Subroutine does not return */
                             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_line.cpp"
@@ -1104,16 +1103,16 @@ int __cdecl LUIElement_Line_SetVertexTagSpacePosition_impl(lua_State *param_1)
                                                "vertexNumber doesn\'t index 2\n\t%i not in [0, %i)")
                             ;
                           }
-                          fVar5 = lui_tonumber32(param_1,3);
-                          fVar6 = lui_tonumber32(param_1,4);
-                          fVar7 = lui_tonumber32(param_1,5);
-                          pLVar4 = LUIElement_Line_GetLineData(pLVar3,param_1);
-                          *(float *)((longlong)&pLVar4->vertices[(int)uVar2].field1_0x4 + 0x44) =
+                          fVar4 = lui_tonumber32(luaVM,3);
+                          fVar5 = lui_tonumber32(luaVM,4);
+                          fVar6 = lui_tonumber32(luaVM,5);
+                          pLVar3 = LUIElement_Line_GetLineData(element,luaVM);
+                          *(float *)((longlong)&pLVar3->vertices[(int)uVar2].field1_0x4 + 0x44) =
+                               fVar4;
+                          *(float *)((longlong)&pLVar3->vertices[(int)uVar2].field1_0x4 + 0x48) =
                                fVar5;
-                          *(float *)((longlong)&pLVar4->vertices[(int)uVar2].field1_0x4 + 0x48) =
+                          *(float *)((longlong)&pLVar3->vertices[(int)uVar2].field1_0x4 + 0x4c) =
                                fVar6;
-                          *(float *)((longlong)&pLVar4->vertices[(int)uVar2].field1_0x4 + 0x4c) =
-                               fVar7;
                         }
                       }
                     }
@@ -1128,7 +1127,7 @@ int __cdecl LUIElement_Line_SetVertexTagSpacePosition_impl(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetVertexTagSpacePosition( vertex, x, y, z )");
+  luaL_error(luaVM,"USAGE: element:SetVertexTagSpacePosition( vertex, x, y, z )");
 }
 
 
@@ -1154,57 +1153,57 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupLine__(void)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupLine(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupLine(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
-  LUIElement *pLVar3;
-  undefined1 *puVar4;
+  LUIElement *element;
+  undefined1 *puVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar3 = LUI_ToElement(param_1,1);
-  pLVar3->layoutFunction = LUIElement_Line_Layout;
-  pLVar3->renderFunction = LUIElement_Line_Render;
-  pLVar3->usageFlags = RUN_LAYOUT_EVERY_FRAME;
-  LUI_LUIElement_RegisterMethods(pLVar3,param_1,s_lineMethods);
-  bVar1 = LUI_ElementHasWeakTableEntry(pLVar3,param_1);
+  element = LUI_ToElement(luaVM,1);
+  element->layoutFunction = LUIElement_Line_Layout;
+  element->renderFunction = LUIElement_Line_Render;
+  element->usageFlags = RUN_LAYOUT_EVERY_FRAME;
+  LUI_LUIElement_RegisterMethods(element,luaVM,s_lineMethods);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(pLVar3,param_1);
-  puVar4 = lua_newuserdata(param_1,0xb0);
-  lua_setfield(param_1,-2,"_customElementData");
-  lua_settop(param_1,-2);
-  if (pLVar3->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  puVar3 = lua_newuserdata(luaVM,0xb0);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  pLVar3->customElementData = puVar4;
-  memset(puVar4 + 1,0,0x53);
-  memset(puVar4 + 0x55,0,0x53);
-  *(undefined4 *)(puVar4 + 0xa8) = 0x40000000;
-  *(undefined4 *)(puVar4 + 0xac) = 0x3f800000;
-  *puVar4 = 0;
-  puVar4[0x54] = 0;
-  (pLVar3->currentAnimationState).field7_0x48.userData = 0.0;
-  iVar2 = lua_gettop(param_1);
+  element->customElementData = puVar3;
+  memset(puVar3 + 1,0,0x53);
+  memset(puVar3 + 0x55,0,0x53);
+  *(undefined4 *)(puVar3 + 0xa8) = 0x40000000;
+  *(undefined4 *)(puVar3 + 0xac) = 0x3f800000;
+  *puVar3 = 0;
+  puVar3[0x54] = 0;
+  (element->currentAnimationState).field7_0x48.userData = 0.0;
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }

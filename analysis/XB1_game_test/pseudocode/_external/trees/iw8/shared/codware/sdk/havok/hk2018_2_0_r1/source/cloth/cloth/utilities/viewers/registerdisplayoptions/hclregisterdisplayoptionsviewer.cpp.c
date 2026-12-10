@@ -3,11 +3,11 @@
 // 142D983B0  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/registerdisplayoptions/hclregisterdisplayoptionsviewer.cpp:19)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hclRegisterDisplayOptionsViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hclRegisterDisplayOptionsViewer::registerViewer(hkProcessFactory *factory)
 
 {
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Cloth/Register Display Options",create,(hkProcessRegisterFlags)0x1);
+                    (factory,"Cloth/Register Display Options",create,(hkProcessRegisterFlags)0x1);
   return;
 }
 
@@ -18,7 +18,7 @@ void __cdecl hclRegisterDisplayOptionsViewer::registerViewer(hkProcessFactory *p
 
 hkProcess * __cdecl
 hclRegisterDisplayOptionsViewer::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -34,8 +34,8 @@ hclRegisterDisplayOptionsViewer::create
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x68);
   phVar3 = (hclRegisterDisplayOptionsViewer *)0x0;
   if (phVar2 != (hclRegisterDisplayOptionsViewer *)0x0) {
-    local_18.m_begin = *(hkProcessContext ***)param_1;
-    local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+    local_18.m_begin = *(hkProcessContext ***)contexts;
+    local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
     phVar3 = hclRegisterDisplayOptionsViewer(phVar2,&local_18);
   }
   phVar2 = (hclRegisterDisplayOptionsViewer *)&phVar3->field_0x18;
@@ -50,7 +50,7 @@ hclRegisterDisplayOptionsViewer::create
 
 hclRegisterDisplayOptionsViewer * __thiscall
 hclRegisterDisplayOptionsViewer::hclRegisterDisplayOptionsViewer
-          (hclRegisterDisplayOptionsViewer *this,hkArrayView<hkProcessContext_*> *param_1)
+          (hclRegisterDisplayOptionsViewer *this,hkArrayView<hkProcessContext_*> *contexts)
 
 {
   hkProcessContext **pphVar1;
@@ -63,7 +63,7 @@ hclRegisterDisplayOptionsViewer::hclRegisterDisplayOptionsViewer
   uint local_10;
   uint local_c;
   
-  uVar5 = (uint)((longlong)param_1->m_end - (longlong)param_1->m_begin >> 3);
+  uVar5 = (uint)((longlong)contexts->m_end - (longlong)contexts->m_begin >> 3);
   local_res8[0] = uVar5;
   phVar2 = hkMemHeapAllocator();
   local_10 = local_res8[0];
@@ -78,7 +78,7 @@ hclRegisterDisplayOptionsViewer::hclRegisterDisplayOptionsViewer
     local_c = local_res8[0];
   }
   lVar4 = (longlong)(int)uVar5;
-  pphVar1 = param_1->m_begin;
+  pphVar1 = contexts->m_begin;
   if (0 < (int)uVar5) {
     puVar3 = local_18;
     do {
@@ -228,7 +228,7 @@ hclRegisterDisplayOptionsViewer::refreshDisplayOptions(hclRegisterDisplayOptions
 
 void __thiscall
 hclRegisterDisplayOptionsViewer::worldAddedCallback
-          (hclRegisterDisplayOptionsViewer *this,hclWorld *param_1)
+          (hclRegisterDisplayOptionsViewer *this,hclWorld *world)
 
 {
   int iVar1;
@@ -324,7 +324,7 @@ hclRegisterDisplayOptionsViewer::worldAddedCallback
 
 void __thiscall
 hclRegisterDisplayOptionsViewer::worldRemovedCallback
-          (hclRegisterDisplayOptionsViewer *this,hclWorld *param_1)
+          (hclRegisterDisplayOptionsViewer *this,hclWorld *world)
 
 {
   int iVar1;

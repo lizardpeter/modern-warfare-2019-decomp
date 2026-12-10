@@ -2,7 +2,7 @@
 
 // 14351D800  _celt_lpc  (<external>/trees/iw8/code_source/external/opus/1.3/celt/celt_lpc.c:42)
 
-void __cdecl _celt_lpc(float *param_1,float *param_2,int param_3)
+void __cdecl _celt_lpc(float *_lpc,float *ac,int p)
 
 {
   undefined1 auVar1 [16];
@@ -28,11 +28,11 @@ void __cdecl _celt_lpc(float *param_1,float *param_2,int param_3)
   float fVar21;
   float fVar22;
   
-  fVar22 = *param_2;
-  memset(param_1,0,(longlong)param_3 << 2);
-  if ((*param_2 != 0.0) && (uVar11 = 0, 0 < param_3)) {
+  fVar22 = *ac;
+  memset(_lpc,0,(longlong)p << 2);
+  if ((*ac != 0.0) && (uVar11 = 0, 0 < p)) {
     lVar10 = 0;
-    pfVar2 = param_2;
+    pfVar2 = ac;
     do {
       lVar5 = 0;
       fVar14 = 0.0;
@@ -54,7 +54,7 @@ void __cdecl _celt_lpc(float *param_1,float *param_2,int param_3)
           auVar1 = vinsertps_avx(ZEXT416((uint)pfVar3[2]),ZEXT416((uint)pfVar3[1]),0x10);
           auVar1 = vinsertps_avx(auVar1,ZEXT416((uint)*pfVar3),0x20);
           auVar1 = vinsertps_avx(auVar1,ZEXT416((uint)pfVar3[-1]),0x30);
-          pfVar8 = param_1 + lVar5;
+          pfVar8 = _lpc + lVar5;
           auVar12 = vinsertps_avx(ZEXT416((uint)pfVar3[-2]),ZEXT416((uint)pfVar3[-3]),0x10);
           auVar12 = vinsertps_avx(auVar12,ZEXT416((uint)pfVar3[-4]),0x20);
           auVar12 = vinsertps_avx(auVar12,ZEXT416((uint)pfVar3[-5]),0x30);
@@ -62,7 +62,7 @@ void __cdecl _celt_lpc(float *param_1,float *param_2,int param_3)
           fVar15 = auVar1._4_4_ * pfVar8[1] + fVar15;
           fVar16 = auVar1._8_4_ * pfVar8[2] + fVar16;
           fVar17 = auVar1._12_4_ * pfVar8[3] + fVar17;
-          pfVar8 = param_1 + lVar5 + 4;
+          pfVar8 = _lpc + lVar5 + 4;
           lVar5 = lVar5 + 8;
           pfVar3 = pfVar3 + -8;
           fVar18 = auVar12._0_4_ * *pfVar8 + fVar18;
@@ -88,8 +88,8 @@ void __cdecl _celt_lpc(float *param_1,float *param_2,int param_3)
           lVar4 = lVar5 + 2;
           lVar9 = ((lVar10 - lVar5) - 4U >> 2) + 1;
           lVar5 = lVar5 + lVar9 * 4;
-          pfVar3 = param_1 + lVar4;
-          pfVar8 = param_2 + lVar7 + -2;
+          pfVar3 = _lpc + lVar4;
+          pfVar8 = ac + lVar7 + -2;
           do {
             fVar14 = pfVar8[2] * pfVar3[-2] + fVar14 + pfVar8[1] * pfVar3[-1] + *pfVar8 * *pfVar3 +
                      pfVar8[-1] * pfVar3[1];
@@ -99,9 +99,9 @@ void __cdecl _celt_lpc(float *param_1,float *param_2,int param_3)
           } while (lVar9 != 0);
         }
         if (lVar5 < lVar10) {
-          pfVar3 = param_2 + (lVar10 - lVar5);
+          pfVar3 = ac + (lVar10 - lVar5);
           do {
-            pfVar8 = param_1 + lVar5;
+            pfVar8 = _lpc + lVar5;
             fVar15 = *pfVar3;
             lVar5 = lVar5 + 1;
             pfVar3 = pfVar3 + -1;
@@ -113,12 +113,12 @@ void __cdecl _celt_lpc(float *param_1,float *param_2,int param_3)
       uVar11 = uVar11 + 1;
       lVar7 = (longlong)(int)uVar11 >> 1;
       fVar14 = (fVar14 + pfVar2[1]) * (-1.0 / fVar22);
-      *(float *)((longlong)pfVar2 + ((longlong)param_1 - (longlong)param_2)) = fVar14;
+      *(float *)((longlong)pfVar2 + ((longlong)_lpc - (longlong)ac)) = fVar14;
       if (3 < lVar7) {
         lVar4 = (lVar7 - 4U >> 2) + 1;
         lVar5 = lVar4 * 4;
-        pfVar3 = param_1 + 2;
-        pfVar8 = (float *)((longlong)pfVar2 + ((longlong)param_1 - (longlong)param_2) + -8);
+        pfVar3 = _lpc + 2;
+        pfVar8 = (float *)((longlong)pfVar2 + ((longlong)_lpc - (longlong)ac) + -8);
         do {
           fVar15 = pfVar8[1];
           fVar16 = pfVar3[-2];
@@ -142,19 +142,19 @@ void __cdecl _celt_lpc(float *param_1,float *param_2,int param_3)
         } while (lVar4 != 0);
       }
       if (lVar5 < lVar7) {
-        pfVar3 = param_1 + (lVar10 - lVar5) + -1;
+        pfVar3 = _lpc + (lVar10 - lVar5) + -1;
         do {
           fVar15 = *pfVar3;
-          fVar16 = param_1[lVar5];
-          param_1[lVar5] = fVar14 * fVar15 + fVar16;
+          fVar16 = _lpc[lVar5];
+          _lpc[lVar5] = fVar14 * fVar15 + fVar16;
           lVar5 = lVar5 + 1;
           *pfVar3 = fVar14 * fVar16 + fVar15;
           pfVar3 = pfVar3 + -1;
         } while (lVar5 < lVar7);
       }
       fVar22 = fVar22 - fVar14 * fVar14 * fVar22;
-    } while ((*param_2 * 0.001 <= fVar22) &&
-            (lVar10 = lVar10 + 1, pfVar2 = pfVar2 + 1, (int)uVar11 < param_3));
+    } while ((*ac * 0.001 <= fVar22) && (lVar10 = lVar10 + 1, pfVar2 = pfVar2 + 1, (int)uVar11 < p))
+    ;
   }
   return;
 }
@@ -166,29 +166,28 @@ void __cdecl _celt_lpc(float *param_1,float *param_2,int param_3)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-celt_fir_c(float *param_1,float *param_2,float *param_3,int param_4,int param_5,int param_6)
+void __cdecl celt_fir_c(float *x,float *num,float *y,int N,int ord,int arch)
 
 {
   float *pfVar1;
-  float *pfVar2;
-  undefined8 *puVar3;
-  float fVar4;
-  longlong lVar5;
-  uint uVar6;
-  ulonglong uVar7;
-  float *pfVar8;
+  float *x_00;
+  undefined8 *puVar2;
+  float fVar3;
+  longlong lVar4;
+  uint uVar5;
+  ulonglong uVar6;
+  float *pfVar7;
+  longlong lVar8;
   longlong lVar9;
   longlong lVar10;
-  longlong lVar11;
-  float *pfVar12;
-  ulonglong uVar13;
-  float *pfVar14;
-  longlong lVar15;
-  int iVar16;
-  longlong lVar17;
-  ulonglong uVar18;
-  float fVar19;
+  float *pfVar11;
+  ulonglong uVar12;
+  float *pfVar13;
+  longlong lVar14;
+  int iVar15;
+  longlong lVar16;
+  ulonglong uVar17;
+  float fVar18;
   undefined8 auStack_a0 [5];
   float local_78;
   int local_74;
@@ -200,114 +199,114 @@ celt_fir_c(float *param_1,float *param_2,float *param_3,int param_4,int param_5,
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)&local_78;
-  local_60 = param_3;
-  uVar13 = (ulonglong)param_5;
-  local_74 = param_4;
-  local_68 = param_1;
-  uVar7 = uVar13 * 4 + 0xf;
-  if (uVar7 <= uVar13 * 4) {
-    uVar7 = 0xffffffffffffff0;
+  local_60 = y;
+  uVar12 = (ulonglong)ord;
+  local_74 = N;
+  local_68 = x;
+  uVar6 = uVar12 * 4 + 0xf;
+  if (uVar6 <= uVar12 * 4) {
+    uVar6 = 0xffffffffffffff0;
   }
   auStack_a0[0] = 0x14351dc9e;
-  lVar5 = -(uVar7 & 0xfffffffffffffff0);
-  pfVar2 = (float *)((longlong)&local_78 + lVar5);
-  if ((longlong)uVar13 < 4) {
-    lVar9 = 0;
-    uVar7 = uVar13;
+  lVar4 = -(uVar6 & 0xfffffffffffffff0);
+  x_00 = (float *)((longlong)&local_78 + lVar4);
+  if ((longlong)uVar12 < 4) {
+    lVar8 = 0;
+    uVar6 = uVar12;
   }
   else {
-    lVar17 = (uVar13 - 4 >> 2) + 1;
-    lVar9 = lVar17 * 4;
-    pfVar12 = (float *)((longlong)local_70 + lVar5);
-    pfVar14 = param_2 + (uVar13 - 2);
+    lVar16 = (uVar12 - 4 >> 2) + 1;
+    lVar8 = lVar16 * 4;
+    pfVar11 = (float *)((longlong)local_70 + lVar4);
+    pfVar13 = num + (uVar12 - 2);
     do {
-      pfVar12[-2] = pfVar14[1];
-      pfVar12[-1] = *pfVar14;
-      *pfVar12 = pfVar14[-1];
-      pfVar12[1] = pfVar14[-2];
-      lVar17 = lVar17 + -1;
-      pfVar12 = pfVar12 + 4;
-      pfVar14 = pfVar14 + -4;
-    } while (lVar17 != 0);
-    uVar7 = (ulonglong)(uint)param_5;
+      pfVar11[-2] = pfVar13[1];
+      pfVar11[-1] = *pfVar13;
+      *pfVar11 = pfVar13[-1];
+      pfVar11[1] = pfVar13[-2];
+      lVar16 = lVar16 + -1;
+      pfVar11 = pfVar11 + 4;
+      pfVar13 = pfVar13 + -4;
+    } while (lVar16 != 0);
+    uVar6 = (ulonglong)(uint)ord;
   }
-  iVar16 = local_74;
-  if (lVar9 < (longlong)uVar13) {
-    pfVar12 = param_2 + (uVar13 - lVar9) + -1;
+  iVar15 = local_74;
+  if (lVar8 < (longlong)uVar12) {
+    pfVar11 = num + (uVar12 - lVar8) + -1;
     do {
-      fVar19 = *pfVar12;
-      pfVar12 = pfVar12 + -1;
-      pfVar2[lVar9] = fVar19;
-      lVar9 = lVar9 + 1;
-    } while (lVar9 < (longlong)uVar13);
+      fVar18 = *pfVar11;
+      pfVar11 = pfVar11 + -1;
+      x_00[lVar8] = fVar18;
+      lVar8 = lVar8 + 1;
+    } while (lVar8 < (longlong)uVar12);
   }
   local_70[0] = 0.0;
-  pfVar12 = param_1;
-  pfVar14 = param_3;
-  if (0 < iVar16 + -3) {
-    lVar9 = 0;
-    pfVar8 = param_1 + 2;
-    uVar6 = (iVar16 - 4U >> 2) + 1;
-    uVar18 = (ulonglong)uVar6;
-    local_70[0] = (float)(uVar6 * 4);
+  pfVar11 = x;
+  pfVar13 = y;
+  if (0 < iVar15 + -3) {
+    lVar8 = 0;
+    pfVar7 = x + 2;
+    uVar5 = (iVar15 - 4U >> 2) + 1;
+    uVar17 = (ulonglong)uVar5;
+    local_70[0] = (float)(uVar5 * 4);
     do {
-      local_58 = *(undefined8 *)(pfVar8 + -2);
-      uStack_50 = *(undefined8 *)pfVar8;
-      *(undefined8 *)((longlong)auStack_a0 + lVar5) = 0x14351dd6f;
-      xcorr_kernel_sse(pfVar2,param_1 + (lVar9 - uVar13),(float *)&local_58,(int)uVar7);
-      lVar9 = lVar9 + 4;
-      uVar7 = (ulonglong)(uint)param_5;
-      puVar3 = (undefined8 *)((longlong)param_3 + (-8 - (longlong)param_1) + (longlong)pfVar8);
-      *puVar3 = local_58;
-      puVar3[1] = uStack_50;
-      pfVar8 = pfVar8 + 4;
-      uVar18 = uVar18 - 1;
-      pfVar12 = local_68;
-      pfVar14 = local_60;
-      iVar16 = local_74;
-    } while (uVar18 != 0);
+      local_58 = *(undefined8 *)(pfVar7 + -2);
+      uStack_50 = *(undefined8 *)pfVar7;
+      *(undefined8 *)((longlong)auStack_a0 + lVar4) = 0x14351dd6f;
+      xcorr_kernel_sse(x_00,x + (lVar8 - uVar12),(float *)&local_58,(int)uVar6);
+      lVar8 = lVar8 + 4;
+      uVar6 = (ulonglong)(uint)ord;
+      puVar2 = (undefined8 *)((longlong)y + (-8 - (longlong)x) + (longlong)pfVar7);
+      *puVar2 = local_58;
+      puVar2[1] = uStack_50;
+      pfVar7 = pfVar7 + 4;
+      uVar17 = uVar17 - 1;
+      pfVar11 = local_68;
+      pfVar13 = local_60;
+      iVar15 = local_74;
+    } while (uVar17 != 0);
   }
-  lVar9 = (longlong)(int)local_70[0];
-  if (lVar9 < iVar16) {
-    lVar15 = (((uVar13 - lVar9) * 4 + 4) - (longlong)pfVar12) + (longlong)pfVar2;
-    lVar17 = ((lVar9 - uVar13) * 4 - (longlong)pfVar2) + (longlong)pfVar12;
-    lVar9 = iVar16 - lVar9;
+  lVar8 = (longlong)(int)local_70[0];
+  if (lVar8 < iVar15) {
+    lVar14 = (((uVar12 - lVar8) * 4 + 4) - (longlong)pfVar11) + (longlong)x_00;
+    lVar16 = ((lVar8 - uVar12) * 4 - (longlong)x_00) + (longlong)pfVar11;
+    lVar8 = iVar15 - lVar8;
     do {
-      fVar19 = *(float *)((longlong)pfVar2 + lVar17 + uVar13 * 4);
-      lVar11 = 0;
-      if (3 < (longlong)uVar13) {
-        lVar10 = (uVar13 - 4 >> 2) + 1;
-        lVar11 = lVar10 * 4;
-        pfVar8 = (float *)(lVar17 + 8 + (longlong)pfVar2);
+      fVar18 = *(float *)((longlong)x_00 + lVar16 + uVar12 * 4);
+      lVar10 = 0;
+      if (3 < (longlong)uVar12) {
+        lVar9 = (uVar12 - 4 >> 2) + 1;
+        lVar10 = lVar9 * 4;
+        pfVar7 = (float *)(lVar16 + 8 + (longlong)x_00);
         do {
-          pfVar1 = pfVar8 + 4;
-          fVar19 = *(float *)(lVar15 + -0xc + (longlong)pfVar8) * pfVar8[-2] + fVar19 +
-                   *(float *)(lVar15 + -0x18 + (longlong)pfVar1) * pfVar8[-1] +
-                   *(float *)(lVar15 + -0x14 + (longlong)pfVar1) * *pfVar8 +
-                   *(float *)(lVar15 + -0x10 + (longlong)pfVar1) * pfVar8[1];
+          pfVar1 = pfVar7 + 4;
+          fVar18 = *(float *)(lVar14 + -0xc + (longlong)pfVar7) * pfVar7[-2] + fVar18 +
+                   *(float *)(lVar14 + -0x18 + (longlong)pfVar1) * pfVar7[-1] +
+                   *(float *)(lVar14 + -0x14 + (longlong)pfVar1) * *pfVar7 +
+                   *(float *)(lVar14 + -0x10 + (longlong)pfVar1) * pfVar7[1];
+          lVar9 = lVar9 + -1;
+          pfVar7 = pfVar1;
+        } while (lVar9 != 0);
+      }
+      if (lVar10 < (longlong)uVar12) {
+        pfVar7 = x_00 + lVar10;
+        lVar10 = uVar12 - lVar10;
+        do {
+          pfVar1 = (float *)(lVar16 + (longlong)pfVar7);
+          fVar3 = *pfVar7;
+          pfVar7 = pfVar7 + 1;
+          fVar18 = fVar18 + *pfVar1 * fVar3;
           lVar10 = lVar10 + -1;
-          pfVar8 = pfVar1;
         } while (lVar10 != 0);
       }
-      if (lVar11 < (longlong)uVar13) {
-        pfVar8 = pfVar2 + lVar11;
-        lVar11 = uVar13 - lVar11;
-        do {
-          pfVar1 = (float *)(lVar17 + (longlong)pfVar8);
-          fVar4 = *pfVar8;
-          pfVar8 = pfVar8 + 1;
-          fVar19 = fVar19 + *pfVar1 * fVar4;
-          lVar11 = lVar11 + -1;
-        } while (lVar11 != 0);
-      }
-      *(float *)((longlong)pfVar2 + (longlong)pfVar14 + lVar17 + (uVar13 * 4 - (longlong)pfVar12)) =
-           fVar19;
-      lVar17 = lVar17 + 4;
-      lVar15 = lVar15 + -4;
-      lVar9 = lVar9 + -1;
-    } while (lVar9 != 0);
+      *(float *)((longlong)x_00 + (longlong)pfVar13 + lVar16 + (uVar12 * 4 - (longlong)pfVar11)) =
+           fVar18;
+      lVar16 = lVar16 + 4;
+      lVar14 = lVar14 + -4;
+      lVar8 = lVar8 + -1;
+    } while (lVar8 != 0);
   }
-  *(undefined8 *)((longlong)auStack_a0 + lVar5) = 0x14351dea3;
+  *(undefined8 *)((longlong)auStack_a0 + lVar4) = 0x14351dea3;
   return;
 }
 
@@ -318,9 +317,7 @@ celt_fir_c(float *param_1,float *param_2,float *param_3,int param_4,int param_5,
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-celt_iir(float *param_1,float *param_2,float *param_3,int param_4,int param_5,float *param_6,
-        int param_7)
+void __cdecl celt_iir(float *_x,float *den,float *_y,int N,int ord,float *mem,int arch)
 
 {
   float *pfVar1;
@@ -374,24 +371,24 @@ celt_iir(float *param_1,float *param_2,float *param_3,int param_4,int param_5,fl
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)local_a8;
-  lVar29 = (longlong)param_5;
-  local_60 = param_2;
-  local_90 = param_3;
+  lVar29 = (longlong)ord;
+  local_60 = den;
+  local_90 = _y;
   uVar13 = lVar29 * 4 + 0xf;
-  local_a0 = CONCAT44(local_a0._4_4_,param_4);
-  local_98 = param_6;
+  local_a0 = CONCAT44(local_a0._4_4_,N);
+  local_98 = mem;
   if (uVar13 <= (ulonglong)(lVar29 * 4)) {
     uVar13 = 0xffffffffffffff0;
   }
   auStack_d0[0] = 0x14351dfe4;
   lVar8 = -(uVar13 & 0xfffffffffffffff0);
-  iVar23 = param_4 + param_5;
+  iVar23 = N + ord;
   pfVar14 = (float *)((longlong)local_a8 + lVar8);
   uVar13 = (longlong)iVar23 * 4 + 0xf;
   if (uVar13 <= (ulonglong)((longlong)iVar23 * 4)) {
     uVar13 = 0xffffffffffffff0;
   }
-  local_88 = param_1;
+  local_88 = _x;
   *(undefined8 *)((longlong)auStack_d0 + lVar8) = 0x14351e00e;
   lVar9 = -(uVar13 & 0xfffffffffffffff0);
   uVar17 = 0;
@@ -402,7 +399,7 @@ celt_iir(float *param_1,float *param_2,float *param_3,int param_4,int param_5,fl
     lVar21 = (lVar29 - 4U >> 2) + 1;
     uVar13 = lVar21 * 4;
     pfVar11 = (float *)((longlong)&local_a0 + lVar8);
-    pfVar15 = param_2 + lVar29 + -2;
+    pfVar15 = den + lVar29 + -2;
     do {
       pfVar11[-2] = pfVar15[1];
       pfVar11[-1] = *pfVar15;
@@ -410,12 +407,12 @@ celt_iir(float *param_1,float *param_2,float *param_3,int param_4,int param_5,fl
       pfVar11[1] = pfVar15[-2];
       lVar21 = lVar21 + -1;
       pfVar11 = pfVar11 + 4;
-      param_6 = local_98;
+      mem = local_98;
       pfVar15 = pfVar15 + -4;
     } while (lVar21 != 0);
   }
   if ((longlong)uVar13 < lVar29) {
-    pfVar11 = param_2 + (lVar29 - uVar13) + -1;
+    pfVar11 = den + (lVar29 - uVar13) + -1;
     do {
       fVar35 = *pfVar11;
       pfVar11 = pfVar11 + -1;
@@ -430,7 +427,7 @@ celt_iir(float *param_1,float *param_2,float *param_3,int param_4,int param_5,fl
     iVar20 = (int)lVar21 * 4;
     uVar13 = lVar21 * 4;
     pfVar11 = (float *)((longlong)&local_a0 + lVar9 + lVar8);
-    pfVar15 = param_6 + lVar29 + -2;
+    pfVar15 = mem + lVar29 + -2;
     do {
       pfVar11[-2] = -pfVar15[1];
       pfVar11[-1] = -*pfVar15;
@@ -473,7 +470,7 @@ celt_iir(float *param_1,float *param_2,float *param_3,int param_4,int param_5,fl
       local_60 = *(float **)(pfVar15 + -2);
       uStack_58 = *(undefined8 *)pfVar15;
       *(undefined8 *)((longlong)auStack_d0 + lVar9 + lVar8) = 0x14351e1bf;
-      xcorr_kernel_sse(pfVar14,pfVar25,(float *)&local_60,param_5);
+      xcorr_kernel_sse(pfVar14,pfVar25,(float *)&local_60,ord);
       pfVar15 = pfVar15 + 4;
       fVar35 = (float)local_60;
       lVar18 = local_70 + lVar29;
@@ -518,15 +515,15 @@ celt_iir(float *param_1,float *param_2,float *param_3,int param_4,int param_5,fl
       fVar19 = (float)uVar17;
       fVar35 = *(float *)((longlong)pfVar11 + lVar26);
       lVar22 = lVar18;
-      if ((0 < param_5) && (7 < (uint)param_5)) {
-        local_60 = pfVar16 + ((int)local_a8[0] + param_5 + -1);
+      if ((0 < ord) && (7 < (uint)ord)) {
+        local_60 = pfVar16 + ((int)local_a8[0] + ord + -1);
         lVar21 = local_a0;
-        if ((pfVar14 + (param_5 + -1) < pfVar16 + (int)fVar19) ||
-           (fVar19 = local_a8[0], pfVar16 + ((int)local_a8[0] + param_5 + -1) < pfVar14)) {
+        if ((pfVar14 + (ord + -1) < pfVar16 + (int)fVar19) ||
+           (fVar19 = local_a8[0], pfVar16 + ((int)local_a8[0] + ord + -1) < pfVar14)) {
           auVar33._0_12_ = ZEXT812(0);
           auVar33._12_4_ = 0;
           auVar36 = ZEXT1264(ZEXT812(0));
-          uVar12 = param_5 & 0x80000007;
+          uVar12 = ord & 0x80000007;
           if ((int)uVar12 < 0) {
             uVar12 = (uVar12 - 1 | 0xfffffff8) + 1;
           }
@@ -547,7 +544,7 @@ celt_iir(float *param_1,float *param_2,float *param_3,int param_4,int param_5,fl
             pfVar11 = pfVar11 + 8;
             auVar30 = vsubps_avx(auVar36._0_16_,auVar31);
             auVar36 = ZEXT1664(auVar30);
-          } while (lVar22 < (int)(param_5 - uVar12));
+          } while (lVar22 < (int)(ord - uVar12));
           auVar32._0_4_ = auVar30._0_4_ + auVar33._0_4_;
           auVar32._4_4_ = auVar30._4_4_ + auVar33._4_4_;
           auVar32._8_4_ = auVar30._8_4_ + auVar33._8_4_;
@@ -637,9 +634,7 @@ celt_iir(float *param_1,float *param_2,float *param_3,int param_4,int param_5,fl
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Type propagation algorithm not settling */
 
-int __cdecl
-_celt_autocorr(float *param_1,float *param_2,float *param_3,int param_4,int param_5,int param_6,
-              int param_7)
+int __cdecl _celt_autocorr(float *x,float *ac,float *window,int overlap,int lag,int n,int arch)
 
 {
   float *pfVar1;
@@ -670,10 +665,10 @@ _celt_autocorr(float *param_1,float *param_2,float *param_3,int param_4,int para
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)(afStack_4c + 1);
-  lVar6 = (longlong)param_6;
-  afStack_4c[1] = (float)param_4;
-  fVar19 = (float)(param_6 - param_5);
-  local_40 = param_3;
+  lVar6 = (longlong)n;
+  afStack_4c[1] = (float)overlap;
+  fVar19 = (float)(n - lag);
+  local_40 = window;
   uVar3 = lVar6 * 4;
   afStack_4c[2] = fVar19;
   uVar7 = uVar3 + 0xf;
@@ -681,15 +676,15 @@ _celt_autocorr(float *param_1,float *param_2,float *param_3,int param_4,int para
     uVar7 = 0xffffffffffffff0;
   }
   auStack_80[0] = 0x14351d414;
-  lVar18 = (longlong)param_4;
+  lVar18 = (longlong)overlap;
   lVar5 = -(uVar7 & 0xfffffffffffffff0);
   lVar16 = 0;
   pfVar9 = (float *)((longlong)afStack_4c + lVar5 + 4U);
-  pfVar11 = param_1;
-  if (param_4 != 0) {
+  pfVar11 = x;
+  if (overlap != 0) {
     lVar14 = lVar16;
     if (3 < lVar6) {
-      lVar13 = (longlong)param_1 - (longlong)pfVar9;
+      lVar13 = (longlong)x - (longlong)pfVar9;
       lVar17 = (lVar6 - 4U >> 2) + 1;
       puVar10 = (undefined4 *)((longlong)afStack_4c + lVar5 + 8U);
       lVar14 = lVar17 * 4;
@@ -706,35 +701,32 @@ _celt_autocorr(float *param_1,float *param_2,float *param_3,int param_4,int para
       pfVar11 = pfVar9 + lVar14;
       lVar14 = lVar6 - lVar14;
       do {
-        *pfVar11 = *(float *)((longlong)pfVar11 + ((longlong)param_1 - (longlong)pfVar9));
+        *pfVar11 = *(float *)((longlong)pfVar11 + ((longlong)x - (longlong)pfVar9));
         pfVar11 = pfVar11 + 1;
         lVar14 = lVar14 + -1;
       } while (lVar14 != 0);
     }
     lVar14 = lVar16;
-    pfVar21 = param_3;
+    pfVar21 = window;
     if (3 < lVar18) {
       lVar20 = (longlong)pfVar9 - (longlong)local_40;
-      lVar13 = (longlong)param_1 - (longlong)pfVar9;
+      lVar13 = (longlong)x - (longlong)pfVar9;
       lVar17 = (lVar18 - 4U >> 2) + 1;
       lVar14 = lVar17 * 4;
-      pfVar11 = param_3 + 1;
+      pfVar11 = window + 1;
       pfVar12 = (float *)((longlong)afStack_4c + uVar3 + lVar5);
       do {
         *(float *)((longlong)pfVar11 + lVar20 + -4) =
-             *(float *)((longlong)pfVar11 + (longlong)param_1 + (-4 - (longlong)param_3)) *
-             pfVar11[-1];
+             *(float *)((longlong)pfVar11 + (longlong)x + (-4 - (longlong)window)) * pfVar11[-1];
         *pfVar12 = *(float *)((longlong)pfVar12 + lVar13) * pfVar11[-1];
         *(float *)((longlong)pfVar11 + lVar20) =
              *(float *)(lVar13 + (longlong)pfVar11 + lVar20) * *pfVar11;
         pfVar12[-1] = *(float *)((longlong)pfVar12 + lVar13 + -4) * *pfVar11;
         *(float *)((longlong)pfVar11 + lVar20 + 4) =
-             *(float *)((longlong)pfVar11 + (longlong)param_1 + (4 - (longlong)param_3)) *
-             pfVar11[1];
+             *(float *)((longlong)pfVar11 + (longlong)x + (4 - (longlong)window)) * pfVar11[1];
         pfVar12[-2] = *(float *)((longlong)pfVar12 + lVar13 + -8) * pfVar11[1];
         *(float *)((longlong)pfVar11 + lVar20 + 8) =
-             *(float *)((longlong)pfVar11 + (longlong)param_1 + (8 - (longlong)param_3)) *
-             pfVar11[2];
+             *(float *)((longlong)pfVar11 + (longlong)x + (8 - (longlong)window)) * pfVar11[2];
         pfVar12[-3] = *(float *)((longlong)pfVar12 + lVar13 + -0xc) * pfVar11[2];
         lVar17 = lVar17 + -1;
         pfVar11 = pfVar11 + 4;
@@ -750,21 +742,20 @@ _celt_autocorr(float *param_1,float *param_2,float *param_3,int param_4,int para
       pfVar15 = (float *)((longlong)afStack_4c + (lVar6 - lVar14) * 4 + lVar5);
       do {
         pfVar1 = (float *)((longlong)pfVar12 + ((longlong)pfVar9 - (longlong)pfVar21));
-        *pfVar1 = *(float *)((longlong)pfVar1 + ((longlong)param_1 - (longlong)pfVar9)) * *pfVar12;
-        *pfVar15 = *(float *)((longlong)pfVar15 + ((longlong)param_1 - (longlong)pfVar9)) * *pfVar12
-        ;
+        *pfVar1 = *(float *)((longlong)pfVar1 + ((longlong)x - (longlong)pfVar9)) * *pfVar12;
+        *pfVar15 = *(float *)((longlong)pfVar15 + ((longlong)x - (longlong)pfVar9)) * *pfVar12;
         lVar18 = lVar18 + -1;
         pfVar12 = pfVar12 + 1;
         pfVar15 = pfVar15 + -1;
       } while (lVar18 != 0);
     }
   }
-  *(int *)((longlong)aiStack_58 + lVar5 + 8) = param_7;
-  *(int *)((longlong)aiStack_58 + lVar5) = param_5 + 1;
+  *(int *)((longlong)aiStack_58 + lVar5 + 8) = arch;
+  *(int *)((longlong)aiStack_58 + lVar5) = lag + 1;
   *(undefined8 *)((longlong)auStack_80 + lVar5) = 0x14351d5fd;
-  celt_pitch_xcorr_c(pfVar11,pfVar11,param_2,(int)fVar19,*(int *)((longlong)aiStack_58 + lVar5),
+  celt_pitch_xcorr_c(pfVar11,pfVar11,ac,(int)fVar19,*(int *)((longlong)aiStack_58 + lVar5),
                      *(int *)((longlong)aiStack_58 + lVar5 + 8));
-  if (-1 < param_5) {
+  if (-1 < lag) {
     lVar17 = (longlong)(int)fVar19;
     lVar13 = lVar6 - lVar17;
     lVar14 = 4;
@@ -802,11 +793,10 @@ _celt_autocorr(float *param_1,float *param_2,float *param_3,int param_4,int para
       }
       lVar18 = lVar18 + 1;
       lVar13 = lVar13 + -1;
-      *(float *)((longlong)param_2 + lVar14 + -4) =
-           fVar19 + *(float *)((longlong)param_2 + lVar14 + -4);
+      *(float *)((longlong)ac + lVar14 + -4) = fVar19 + *(float *)((longlong)ac + lVar14 + -4);
       lVar16 = lVar16 + -4;
       lVar14 = lVar14 + 4;
-    } while (-lVar17 + lVar18 <= (longlong)param_5);
+    } while (-lVar17 + lVar18 <= (longlong)lag);
   }
   *(undefined8 *)((longlong)auStack_80 + lVar5) = 0x14351d705;
   return 0;

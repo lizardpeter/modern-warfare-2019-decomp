@@ -3,7 +3,8 @@
 // 140C0E380  Init  (database/db_assetpool.h:22)
 
 void __thiscall
-DB_AssetPool::Init(DB_AssetPool *this,void *param_1,uint param_2,uint param_3,bool param_4)
+DB_AssetPool::Init(DB_AssetPool *this,void *poolMem,uint elementSize,uint poolSize,
+                  bool reverseFreeList)
 
 {
   ulonglong uVar1;
@@ -11,33 +12,33 @@ DB_AssetPool::Init(DB_AssetPool *this,void *param_1,uint param_2,uint param_3,bo
   ulonglong uVar3;
   longlong lVar4;
   
-  uVar1 = (ulonglong)param_2;
-  if (param_1 == (void *)0x0) {
+  uVar1 = (ulonglong)elementSize;
+  if (poolMem == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h",0x17,
                        ASSERT_TYPE_ASSERT,"(poolMem)","%s");
   }
-  if (param_2 == 0) {
+  if (elementSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h",0x18,
                        ASSERT_TYPE_ASSERT,"(elementSize)","%s");
   }
-  if (param_3 == 0) {
+  if (poolSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h",0x19,
                        ASSERT_TYPE_ASSERT,"(poolSize)","%s");
   }
-  if (7 < param_2) {
+  if (7 < elementSize) {
     lVar4 = 0;
-    this->m_poolSize = param_3;
-    uVar2 = param_3 - 1;
+    this->m_poolSize = poolSize;
+    uVar2 = poolSize - 1;
     this->m_usedCount = 0;
     this->m_maxUsedCount = 0;
-    this->m_entries = param_1;
-    this->m_elementSize = param_2;
+    this->m_entries = poolMem;
+    this->m_elementSize = elementSize;
     uVar3 = (ulonglong)uVar2;
-    if (param_4) {
-      this->m_freeHead = (void *)((ulonglong)(uVar2 * param_2) + (longlong)param_1);
+    if (reverseFreeList) {
+      this->m_freeHead = (void *)((ulonglong)(uVar2 * elementSize) + (longlong)poolMem);
       if (uVar3 != 0) {
         lVar4 = uVar1 * uVar3;
         do {
@@ -46,12 +47,12 @@ DB_AssetPool::Init(DB_AssetPool *this,void *param_1,uint param_2,uint param_3,bo
           uVar3 = uVar3 - 1;
           lVar4 = lVar4 - uVar1;
         } while (uVar3 != 0);
-        param_1 = this->m_entries;
+        poolMem = this->m_entries;
       }
-      *(undefined8 *)param_1 = 0;
+      *(undefined8 *)poolMem = 0;
     }
     else {
-      this->m_freeHead = param_1;
+      this->m_freeHead = poolMem;
       if (uVar2 != 0) {
         do {
           *(ulonglong *)(lVar4 + (longlong)this->m_entries) =
@@ -59,10 +60,10 @@ DB_AssetPool::Init(DB_AssetPool *this,void *param_1,uint param_2,uint param_3,bo
           uVar3 = uVar3 - 1;
           lVar4 = lVar4 + uVar1;
         } while (uVar3 != 0);
-        param_3 = this->m_poolSize;
-        param_1 = this->m_entries;
+        poolSize = this->m_poolSize;
+        poolMem = this->m_entries;
       }
-      *(undefined8 *)((ulonglong)((param_3 - 1) * param_2) + (longlong)param_1) = 0;
+      *(undefined8 *)((ulonglong)((poolSize - 1) * elementSize) + (longlong)poolMem) = 0;
     }
     return;
   }
@@ -123,17 +124,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_SetXAssetHeaderName(int param_1,XAssetHeader param_2,char *param_3)
+void __cdecl DB_SetXAssetHeaderName(int type,XAssetHeader header,char *name)
 
 {
-  if (0x70 < (uint)param_1) {
+  if (0x70 < (uint)type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x2f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if ((&g_assetNameFieldValid)[param_1] == '\0') {
-    if (0x70 < (uint)param_1) {
+  if ((&g_assetNameFieldValid)[type] == '\0') {
+    if (0x70 < (uint)type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x26,
                          ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
@@ -144,13 +145,13 @@ void __cdecl DB_SetXAssetHeaderName(int param_1,XAssetHeader param_2,char *param
                        ASSERT_TYPE_ASSERT,"(DB_XAssetTypeHasName( type ))",
                        "%s\n\tDB_SetXAssetHeaderName %s, 0x%p, %s");
   }
-  if (param_3 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x32,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
-    if (0x70 < (uint)param_1) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
+    if (0x70 < (uint)type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x26,
                          ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
@@ -161,71 +162,70 @@ void __cdecl DB_SetXAssetHeaderName(int param_1,XAssetHeader param_2,char *param
                        ASSERT_TYPE_ASSERT,"(header.data)",
                        "%s\n\tDB_SetXAssetHeaderName %s, nullptr, %s");
   }
-  (param_2.physicsLibrary)->name = param_3;
+  (header.physicsLibrary)->name = name;
   return;
 }
 
 
 // 140C0DD10  Free  (database/db_assetpool.h:93)
 
-void __thiscall DB_AssetPool::Free(DB_AssetPool *this,void *param_1)
+void __thiscall DB_AssetPool::Free(DB_AssetPool *this,void *ptr)
 
 {
   void *pvVar1;
-  int iVar2;
-  char *pcVar3;
+  int line;
+  char *expr;
   
-  if (param_1 == (void *)0x0) {
+  if (ptr == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h",0x5e,
                        ASSERT_TYPE_ASSERT,"(ptr)","%s");
   }
   pvVar1 = this->m_entries;
-  if ((param_1 < pvVar1) ||
-     ((void *)((ulonglong)(this->m_poolSize * this->m_elementSize) + (longlong)pvVar1) <= param_1))
-  {
-    iVar2 = 0x5f;
-    pcVar3 = "(IsInPool( ptr ))";
+  if ((ptr < pvVar1) ||
+     ((void *)((ulonglong)(this->m_poolSize * this->m_elementSize) + (longlong)pvVar1) <= ptr)) {
+    line = 0x5f;
+    expr = "(IsInPool( ptr ))";
   }
   else {
-    if ((ulonglong)((longlong)param_1 - (longlong)pvVar1) % (ulonglong)this->m_elementSize == 0) {
+    if ((ulonglong)((longlong)ptr - (longlong)pvVar1) % (ulonglong)this->m_elementSize == 0) {
       if (this->m_usedCount == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h",0x62,
                            ASSERT_TYPE_ASSERT,"(m_usedCount)","%s");
       }
       this->m_usedCount = this->m_usedCount - 1;
-      *(void **)param_1 = this->m_freeHead;
-      this->m_freeHead = param_1;
+      *(void **)ptr = this->m_freeHead;
+      this->m_freeHead = ptr;
       return;
     }
-    iVar2 = 0x7f;
-    pcVar3 = 
+    line = 0x7f;
+    expr = 
     "(( ( reinterpret_cast<uintptr_t>( ptr ) - reinterpret_cast<uintptr_t>( m_entries ) ) % m_elementSize ) == 0)"
     ;
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h",iVar2,
-                     ASSERT_TYPE_ASSERT,pcVar3,"%s");
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h",line,
+                     ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
 // 140C0E590  IsInPool  (database/db_assetpool.h:121)
 
-bool __thiscall DB_AssetPool::IsInPool(DB_AssetPool *this,void *param_1)
+bool __thiscall DB_AssetPool::IsInPool(DB_AssetPool *this,void *ptr)
 
 {
   void *pvVar1;
   
-  if (param_1 == (void *)0x0) {
+  if (ptr == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(ptr)","%s");
   }
   pvVar1 = this->m_entries;
-  if ((pvVar1 <= param_1) &&
-     (param_1 < (void *)((ulonglong)(this->m_poolSize * this->m_elementSize) + (longlong)pvVar1))) {
-    if ((ulonglong)((longlong)param_1 - (longlong)pvVar1) % (ulonglong)this->m_elementSize != 0) {
+  if ((pvVar1 <= ptr) &&
+     (ptr < (void *)((ulonglong)(this->m_poolSize * this->m_elementSize) + (longlong)pvVar1))) {
+    if ((ulonglong)((longlong)ptr - (longlong)pvVar1) % (ulonglong)this->m_elementSize != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h",0x7f,
                          ASSERT_TYPE_ASSERT,
@@ -242,7 +242,7 @@ bool __thiscall DB_AssetPool::IsInPool(DB_AssetPool *this,void *param_1)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl NOWARN_UNUSED_VARIABLE<enum_XAssetType>(XAssetType *param_1)
+void __cdecl NOWARN_UNUSED_VARIABLE<enum_XAssetType>(XAssetType *__formal)
 
 {
   return;
@@ -297,13 +297,13 @@ void __cdecl _dynamic_initializer_for__s_iwMemAssetPools__(void)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-XAssetHeader __cdecl DB_AssetPool_Alloc(XAssetType param_1)
+XAssetHeader __cdecl DB_AssetPool_Alloc(XAssetType assetType)
 
 {
   PhysicsLibrary *pPVar1;
   uint uVar2;
   
-  if (ASSET_TYPE_EDGE_LIST < param_1) {
+  if (ASSET_TYPE_EDGE_LIST < assetType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xe5,
                        ASSERT_TYPE_ASSERT,
@@ -311,15 +311,15 @@ XAssetHeader __cdecl DB_AssetPool_Alloc(XAssetType param_1)
                        ,"assetType doesn\'t index ARRAY_COUNT( s_assetPools )\n\t%i not in [0, %i)")
     ;
   }
-  pPVar1 = s_assetPools[(int)param_1].m_freeHead;
+  pPVar1 = s_assetPools[(int)assetType].m_freeHead;
   if (pPVar1 != (PhysicsLibrary *)0x0) {
-    s_assetPools[(int)param_1].m_usedCount = s_assetPools[(int)param_1].m_usedCount + 1;
-    uVar2 = s_assetPools[(int)param_1].m_usedCount;
-    if (s_assetPools[(int)param_1].m_usedCount < s_assetPools[(int)param_1].m_maxUsedCount) {
-      uVar2 = s_assetPools[(int)param_1].m_maxUsedCount;
+    s_assetPools[(int)assetType].m_usedCount = s_assetPools[(int)assetType].m_usedCount + 1;
+    uVar2 = s_assetPools[(int)assetType].m_usedCount;
+    if (s_assetPools[(int)assetType].m_usedCount < s_assetPools[(int)assetType].m_maxUsedCount) {
+      uVar2 = s_assetPools[(int)assetType].m_maxUsedCount;
     }
-    s_assetPools[(int)param_1].m_maxUsedCount = uVar2;
-    s_assetPools[(int)param_1].m_freeHead = pPVar1->name;
+    s_assetPools[(int)assetType].m_maxUsedCount = uVar2;
+    s_assetPools[(int)assetType].m_freeHead = pPVar1->name;
     return (XAssetHeader)pPVar1;
   }
   return (XAssetHeader)pPVar1;
@@ -355,10 +355,10 @@ XAssetHeader __cdecl DB_AssetPool_Alloc(XAssetType param_1)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_AssetPool_Free(XAssetType param_1,XAssetHeader param_2)
+void __cdecl DB_AssetPool_Free(XAssetType assetType,XAssetHeader header)
 
 {
-  if (ASSET_TYPE_EDGE_LIST < param_1) {
+  if (ASSET_TYPE_EDGE_LIST < assetType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xef,
                        ASSERT_TYPE_ASSERT,
@@ -366,12 +366,12 @@ void __cdecl DB_AssetPool_Free(XAssetType param_1,XAssetHeader param_2)
                        ,"assetType doesn\'t index ARRAY_COUNT( s_assetPools )\n\t%i not in [0, %i)")
     ;
   }
-  if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xf1,
                        ASSERT_TYPE_ASSERT,"(header.data)","%s");
   }
-  DB_AssetPool::Free(s_assetPools + (int)param_1,param_2.data);
+  DB_AssetPool::Free(s_assetPools + (int)assetType,header.data);
   return;
 }
 
@@ -394,17 +394,17 @@ void __cdecl DB_AssetPool_Free(XAssetType param_1,XAssetHeader param_2)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-uint __cdecl DB_AssetPool_GetItemIndex<Camo>(XAssetType param_1,Camo *param_2)
+uint __cdecl DB_AssetPool_GetItemIndex<Camo>(XAssetType assetType,Camo *ptr)
 
 {
   Camo *pCVar1;
   undefined1 auVar2 [16];
-  char *pcVar3;
-  int iVar4;
-  longlong lVar5;
-  char *pcVar6;
+  char *filename;
+  int line;
+  longlong lVar3;
+  char *expr;
   
-  if (ASSET_TYPE_EDGE_LIST < param_1) {
+  if (ASSET_TYPE_EDGE_LIST < assetType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x108,
                        ASSERT_TYPE_ASSERT,
@@ -413,50 +413,50 @@ uint __cdecl DB_AssetPool_GetItemIndex<Camo>(XAssetType param_1,Camo *param_2)
                        "assetType doesn\'t index ARRAY_COUNT( s_assetPoolMem )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_assetPoolMem[(int)param_1] == (void *)0x0) {
+  if (s_assetPoolMem[(int)assetType] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x109,
                        ASSERT_TYPE_ASSERT,"(s_assetPoolMem[assetType])","%s");
   }
-  if (s_assetPools[(int)param_1].m_elementSize != 0xb8) {
+  if (s_assetPools[(int)assetType].m_elementSize != 0xb8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x10a,
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (param_2 == (Camo *)0x0) {
+  if (ptr == (Camo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(ptr)","%s");
   }
-  pCVar1 = s_assetPools[(int)param_1].m_entries;
-  if ((param_2 < pCVar1) ||
+  pCVar1 = s_assetPools[(int)assetType].m_entries;
+  if ((ptr < pCVar1) ||
      ((Camo *)((longlong)pCVar1->colorTint +
               ((ulonglong)
-               (s_assetPools[(int)param_1].m_poolSize * s_assetPools[(int)param_1].m_elementSize) -
-              0x1c)) <= param_2)) {
-    iVar4 = 0x10b;
-    pcVar6 = "(s_assetPools[assetType].IsInPool( ptr ))";
-    pcVar3 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
+               (s_assetPools[(int)assetType].m_poolSize * s_assetPools[(int)assetType].m_elementSize
+               ) - 0x1c)) <= ptr)) {
+    line = 0x10b;
+    expr = "(s_assetPools[assetType].IsInPool( ptr ))";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
   }
   else {
-    if ((ulonglong)((longlong)param_2 - (longlong)pCVar1) %
-        (ulonglong)s_assetPools[(int)param_1].m_elementSize == 0) {
+    if ((ulonglong)((longlong)ptr - (longlong)pCVar1) %
+        (ulonglong)s_assetPools[(int)assetType].m_elementSize == 0) {
       auVar2._8_8_ = 0;
-      auVar2._0_8_ = (longlong)param_2 - (longlong)s_assetPoolMem[(int)param_1];
-      lVar5 = SUB168(ZEXT816(0x642c8590b21642c9) * auVar2,8);
-      return (uint)(lVar5 + ((ulonglong)
-                             (((longlong)param_2 - (longlong)s_assetPoolMem[(int)param_1]) - lVar5)
-                            >> 1) >> 7);
+      auVar2._0_8_ = (longlong)ptr - (longlong)s_assetPoolMem[(int)assetType];
+      lVar3 = SUB168(ZEXT816(0x642c8590b21642c9) * auVar2,8);
+      return (uint)(lVar3 + ((ulonglong)
+                             (((longlong)ptr - (longlong)s_assetPoolMem[(int)assetType]) - lVar3) >>
+                            1) >> 7);
     }
-    iVar4 = 0x7f;
-    pcVar6 = 
+    line = 0x7f;
+    expr = 
     "(( ( reinterpret_cast<uintptr_t>( ptr ) - reinterpret_cast<uintptr_t>( m_entries ) ) % m_elementSize ) == 0)"
     ;
-    pcVar3 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler(pcVar3,iVar4,ASSERT_TYPE_ASSERT,pcVar6,"%s");
+  CoreAssert_Handler(filename,line,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -465,15 +465,15 @@ uint __cdecl DB_AssetPool_GetItemIndex<Camo>(XAssetType param_1,Camo *param_2)
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
 uint __cdecl
-DB_AssetPool_GetItemIndex<FxWorldTransientZone>(XAssetType param_1,FxWorldTransientZone *param_2)
+DB_AssetPool_GetItemIndex<FxWorldTransientZone>(XAssetType assetType,FxWorldTransientZone *ptr)
 
 {
   FxWorldTransientZone *pFVar1;
-  char *pcVar2;
-  int iVar3;
-  char *pcVar4;
+  char *filename;
+  int line;
+  char *expr;
   
-  if (ASSET_TYPE_EDGE_LIST < param_1) {
+  if (ASSET_TYPE_EDGE_LIST < assetType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x108,
                        ASSERT_TYPE_ASSERT,
@@ -482,45 +482,46 @@ DB_AssetPool_GetItemIndex<FxWorldTransientZone>(XAssetType param_1,FxWorldTransi
                        "assetType doesn\'t index ARRAY_COUNT( s_assetPoolMem )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_assetPoolMem[(int)param_1] == (void *)0x0) {
+  if (s_assetPoolMem[(int)assetType] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x109,
                        ASSERT_TYPE_ASSERT,"(s_assetPoolMem[assetType])","%s");
   }
-  if (s_assetPools[(int)param_1].m_elementSize != 0xa0) {
+  if (s_assetPools[(int)assetType].m_elementSize != 0xa0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x10a,
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (param_2 == (FxWorldTransientZone *)0x0) {
+  if (ptr == (FxWorldTransientZone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(ptr)","%s");
   }
-  pFVar1 = s_assetPools[(int)param_1].m_entries;
-  if ((param_2 < pFVar1) ||
+  pFVar1 = s_assetPools[(int)assetType].m_entries;
+  if ((ptr < pFVar1) ||
      ((FxWorldTransientZone *)
       ((longlong)&pFVar1->name +
-      (ulonglong)(s_assetPools[(int)param_1].m_poolSize * s_assetPools[(int)param_1].m_elementSize))
-      <= param_2)) {
-    iVar3 = 0x10b;
-    pcVar4 = "(s_assetPools[assetType].IsInPool( ptr ))";
-    pcVar2 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
+      (ulonglong)
+      (s_assetPools[(int)assetType].m_poolSize * s_assetPools[(int)assetType].m_elementSize)) <= ptr
+     )) {
+    line = 0x10b;
+    expr = "(s_assetPools[assetType].IsInPool( ptr ))";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
   }
   else {
-    if ((ulonglong)((longlong)param_2 - (longlong)pFVar1) %
-        (ulonglong)s_assetPools[(int)param_1].m_elementSize == 0) {
-      return (uint)((ulonglong)((longlong)param_2 - (longlong)s_assetPoolMem[(int)param_1]) / 0xa0);
+    if ((ulonglong)((longlong)ptr - (longlong)pFVar1) %
+        (ulonglong)s_assetPools[(int)assetType].m_elementSize == 0) {
+      return (uint)((ulonglong)((longlong)ptr - (longlong)s_assetPoolMem[(int)assetType]) / 0xa0);
     }
-    iVar3 = 0x7f;
-    pcVar4 = 
+    line = 0x7f;
+    expr = 
     "(( ( reinterpret_cast<uintptr_t>( ptr ) - reinterpret_cast<uintptr_t>( m_entries ) ) % m_elementSize ) == 0)"
     ;
-    pcVar2 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler(pcVar2,iVar3,ASSERT_TYPE_ASSERT,pcVar4,"%s");
+  CoreAssert_Handler(filename,line,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -530,17 +531,17 @@ DB_AssetPool_GetItemIndex<FxWorldTransientZone>(XAssetType param_1,FxWorldTransi
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-uint __cdecl DB_AssetPool_GetItemIndex<GfxImage>(XAssetType param_1,GfxImage *param_2)
+uint __cdecl DB_AssetPool_GetItemIndex<GfxImage>(XAssetType assetType,GfxImage *ptr)
 
 {
   GfxImage *pGVar1;
   undefined1 auVar2 [16];
-  char *pcVar3;
-  int iVar4;
-  longlong lVar5;
-  char *pcVar6;
+  char *filename;
+  int line;
+  longlong lVar3;
+  char *expr;
   
-  if (ASSET_TYPE_EDGE_LIST < param_1) {
+  if (ASSET_TYPE_EDGE_LIST < assetType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x108,
                        ASSERT_TYPE_ASSERT,
@@ -549,50 +550,51 @@ uint __cdecl DB_AssetPool_GetItemIndex<GfxImage>(XAssetType param_1,GfxImage *pa
                        "assetType doesn\'t index ARRAY_COUNT( s_assetPoolMem )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_assetPoolMem[(int)param_1] == (void *)0x0) {
+  if (s_assetPoolMem[(int)assetType] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x109,
                        ASSERT_TYPE_ASSERT,"(s_assetPoolMem[assetType])","%s");
   }
-  if (s_assetPools[(int)param_1].m_elementSize != 0xe8) {
+  if (s_assetPools[(int)assetType].m_elementSize != 0xe8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x10a,
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (param_2 == (GfxImage *)0x0) {
+  if (ptr == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(ptr)","%s");
   }
-  pGVar1 = s_assetPools[(int)param_1].m_entries;
-  if ((param_2 < pGVar1) ||
+  pGVar1 = s_assetPools[(int)assetType].m_entries;
+  if ((ptr < pGVar1) ||
      ((GfxImage *)
       ((longlong)pGVar1->streams +
-      ((ulonglong)(s_assetPools[(int)param_1].m_poolSize * s_assetPools[(int)param_1].m_elementSize)
-      - 0x38)) <= param_2)) {
-    iVar4 = 0x10b;
-    pcVar6 = "(s_assetPools[assetType].IsInPool( ptr ))";
-    pcVar3 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
+      ((ulonglong)
+       (s_assetPools[(int)assetType].m_poolSize * s_assetPools[(int)assetType].m_elementSize) - 0x38
+      )) <= ptr)) {
+    line = 0x10b;
+    expr = "(s_assetPools[assetType].IsInPool( ptr ))";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
   }
   else {
-    if ((ulonglong)((longlong)param_2 - (longlong)pGVar1) %
-        (ulonglong)s_assetPools[(int)param_1].m_elementSize == 0) {
+    if ((ulonglong)((longlong)ptr - (longlong)pGVar1) %
+        (ulonglong)s_assetPools[(int)assetType].m_elementSize == 0) {
       auVar2._8_8_ = 0;
-      auVar2._0_8_ = (longlong)param_2 - (longlong)s_assetPoolMem[(int)param_1];
-      lVar5 = SUB168(ZEXT816(0x1a7b9611a7b9611b) * auVar2,8);
-      return (uint)(lVar5 + ((ulonglong)
-                             (((longlong)param_2 - (longlong)s_assetPoolMem[(int)param_1]) - lVar5)
-                            >> 1) >> 7);
+      auVar2._0_8_ = (longlong)ptr - (longlong)s_assetPoolMem[(int)assetType];
+      lVar3 = SUB168(ZEXT816(0x1a7b9611a7b9611b) * auVar2,8);
+      return (uint)(lVar3 + ((ulonglong)
+                             (((longlong)ptr - (longlong)s_assetPoolMem[(int)assetType]) - lVar3) >>
+                            1) >> 7);
     }
-    iVar4 = 0x7f;
-    pcVar6 = 
+    line = 0x7f;
+    expr = 
     "(( ( reinterpret_cast<uintptr_t>( ptr ) - reinterpret_cast<uintptr_t>( m_entries ) ) % m_elementSize ) == 0)"
     ;
-    pcVar3 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler(pcVar3,iVar4,ASSERT_TYPE_ASSERT,pcVar6,"%s");
+  CoreAssert_Handler(filename,line,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -602,15 +604,15 @@ uint __cdecl DB_AssetPool_GetItemIndex<GfxImage>(XAssetType param_1,GfxImage *pa
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
 uint __cdecl
-DB_AssetPool_GetItemIndex<GfxWorldTransientZone>(XAssetType param_1,GfxWorldTransientZone *param_2)
+DB_AssetPool_GetItemIndex<GfxWorldTransientZone>(XAssetType assetType,GfxWorldTransientZone *ptr)
 
 {
   GfxWorldTransientZone *pGVar1;
-  char *pcVar2;
-  int iVar3;
-  char *pcVar4;
+  char *filename;
+  int line;
+  char *expr;
   
-  if (ASSET_TYPE_EDGE_LIST < param_1) {
+  if (ASSET_TYPE_EDGE_LIST < assetType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x108,
                        ASSERT_TYPE_ASSERT,
@@ -619,45 +621,46 @@ DB_AssetPool_GetItemIndex<GfxWorldTransientZone>(XAssetType param_1,GfxWorldTran
                        "assetType doesn\'t index ARRAY_COUNT( s_assetPoolMem )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_assetPoolMem[(int)param_1] == (void *)0x0) {
+  if (s_assetPoolMem[(int)assetType] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x109,
                        ASSERT_TYPE_ASSERT,"(s_assetPoolMem[assetType])","%s");
   }
-  if (s_assetPools[(int)param_1].m_elementSize != 0x100) {
+  if (s_assetPools[(int)assetType].m_elementSize != 0x100) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x10a,
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (param_2 == (GfxWorldTransientZone *)0x0) {
+  if (ptr == (GfxWorldTransientZone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(ptr)","%s");
   }
-  pGVar1 = s_assetPools[(int)param_1].m_entries;
-  if ((param_2 < pGVar1) ||
+  pGVar1 = s_assetPools[(int)assetType].m_entries;
+  if ((ptr < pGVar1) ||
      ((GfxWorldTransientZone *)
       ((longlong)&pGVar1->name +
-      (ulonglong)(s_assetPools[(int)param_1].m_poolSize * s_assetPools[(int)param_1].m_elementSize))
-      <= param_2)) {
-    iVar3 = 0x10b;
-    pcVar4 = "(s_assetPools[assetType].IsInPool( ptr ))";
-    pcVar2 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
+      (ulonglong)
+      (s_assetPools[(int)assetType].m_poolSize * s_assetPools[(int)assetType].m_elementSize)) <= ptr
+     )) {
+    line = 0x10b;
+    expr = "(s_assetPools[assetType].IsInPool( ptr ))";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
   }
   else {
-    if ((ulonglong)((longlong)param_2 - (longlong)pGVar1) %
-        (ulonglong)s_assetPools[(int)param_1].m_elementSize == 0) {
-      return (uint)((ulonglong)((longlong)param_2 - (longlong)s_assetPoolMem[(int)param_1]) >> 8);
+    if ((ulonglong)((longlong)ptr - (longlong)pGVar1) %
+        (ulonglong)s_assetPools[(int)assetType].m_elementSize == 0) {
+      return (uint)((ulonglong)((longlong)ptr - (longlong)s_assetPoolMem[(int)assetType]) >> 8);
     }
-    iVar3 = 0x7f;
-    pcVar4 = 
+    line = 0x7f;
+    expr = 
     "(( ( reinterpret_cast<uintptr_t>( ptr ) - reinterpret_cast<uintptr_t>( m_entries ) ) % m_elementSize ) == 0)"
     ;
-    pcVar2 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler(pcVar2,iVar3,ASSERT_TYPE_ASSERT,pcVar4,"%s");
+  CoreAssert_Handler(filename,line,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -679,17 +682,17 @@ DB_AssetPool_GetItemIndex<GfxWorldTransientZone>(XAssetType param_1,GfxWorldTran
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-uint __cdecl DB_AssetPool_GetItemIndex<StreamingInfo>(XAssetType param_1,StreamingInfo *param_2)
+uint __cdecl DB_AssetPool_GetItemIndex<StreamingInfo>(XAssetType assetType,StreamingInfo *ptr)
 
 {
   StreamingInfo *pSVar1;
   undefined1 auVar2 [16];
-  char *pcVar3;
-  int iVar4;
-  longlong lVar5;
-  char *pcVar6;
+  char *filename;
+  int line;
+  longlong lVar3;
+  char *expr;
   
-  if (ASSET_TYPE_EDGE_LIST < param_1) {
+  if (ASSET_TYPE_EDGE_LIST < assetType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x108,
                        ASSERT_TYPE_ASSERT,
@@ -698,50 +701,51 @@ uint __cdecl DB_AssetPool_GetItemIndex<StreamingInfo>(XAssetType param_1,Streami
                        "assetType doesn\'t index ARRAY_COUNT( s_assetPoolMem )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_assetPoolMem[(int)param_1] == (void *)0x0) {
+  if (s_assetPoolMem[(int)assetType] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x109,
                        ASSERT_TYPE_ASSERT,"(s_assetPoolMem[assetType])","%s");
   }
-  if (s_assetPools[(int)param_1].m_elementSize != 0xb8) {
+  if (s_assetPools[(int)assetType].m_elementSize != 0xb8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x10a,
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (param_2 == (StreamingInfo *)0x0) {
+  if (ptr == (StreamingInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(ptr)","%s");
   }
-  pSVar1 = s_assetPools[(int)param_1].m_entries;
-  if ((param_2 < pSVar1) ||
+  pSVar1 = s_assetPools[(int)assetType].m_entries;
+  if ((ptr < pSVar1) ||
      ((StreamingInfo *)
       ((longlong)pSVar1->alwaysloadedFlagSets +
-      ((ulonglong)(s_assetPools[(int)param_1].m_poolSize * s_assetPools[(int)param_1].m_elementSize)
-      - 8)) <= param_2)) {
-    iVar4 = 0x10b;
-    pcVar6 = "(s_assetPools[assetType].IsInPool( ptr ))";
-    pcVar3 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
+      ((ulonglong)
+       (s_assetPools[(int)assetType].m_poolSize * s_assetPools[(int)assetType].m_elementSize) - 8))
+      <= ptr)) {
+    line = 0x10b;
+    expr = "(s_assetPools[assetType].IsInPool( ptr ))";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
   }
   else {
-    if ((ulonglong)((longlong)param_2 - (longlong)pSVar1) %
-        (ulonglong)s_assetPools[(int)param_1].m_elementSize == 0) {
+    if ((ulonglong)((longlong)ptr - (longlong)pSVar1) %
+        (ulonglong)s_assetPools[(int)assetType].m_elementSize == 0) {
       auVar2._8_8_ = 0;
-      auVar2._0_8_ = (longlong)param_2 - (longlong)s_assetPoolMem[(int)param_1];
-      lVar5 = SUB168(ZEXT816(0x642c8590b21642c9) * auVar2,8);
-      return (uint)(lVar5 + ((ulonglong)
-                             (((longlong)param_2 - (longlong)s_assetPoolMem[(int)param_1]) - lVar5)
-                            >> 1) >> 7);
+      auVar2._0_8_ = (longlong)ptr - (longlong)s_assetPoolMem[(int)assetType];
+      lVar3 = SUB168(ZEXT816(0x642c8590b21642c9) * auVar2,8);
+      return (uint)(lVar3 + ((ulonglong)
+                             (((longlong)ptr - (longlong)s_assetPoolMem[(int)assetType]) - lVar3) >>
+                            1) >> 7);
     }
-    iVar4 = 0x7f;
-    pcVar6 = 
+    line = 0x7f;
+    expr = 
     "(( ( reinterpret_cast<uintptr_t>( ptr ) - reinterpret_cast<uintptr_t>( m_entries ) ) % m_elementSize ) == 0)"
     ;
-    pcVar3 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler(pcVar3,iVar4,ASSERT_TYPE_ASSERT,pcVar6,"%s");
+  CoreAssert_Handler(filename,line,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -763,18 +767,17 @@ uint __cdecl DB_AssetPool_GetItemIndex<StreamingInfo>(XAssetType param_1,Streami
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-uint __cdecl
-DB_AssetPool_GetItemIndex<WeaponAttachment>(XAssetType param_1,WeaponAttachment *param_2)
+uint __cdecl DB_AssetPool_GetItemIndex<WeaponAttachment>(XAssetType assetType,WeaponAttachment *ptr)
 
 {
   WeaponAttachment *pWVar1;
   undefined1 auVar2 [16];
-  char *pcVar3;
-  int iVar4;
-  longlong lVar5;
-  char *pcVar6;
+  char *filename;
+  int line;
+  longlong lVar3;
+  char *expr;
   
-  if (ASSET_TYPE_EDGE_LIST < param_1) {
+  if (ASSET_TYPE_EDGE_LIST < assetType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x108,
                        ASSERT_TYPE_ASSERT,
@@ -783,50 +786,51 @@ DB_AssetPool_GetItemIndex<WeaponAttachment>(XAssetType param_1,WeaponAttachment 
                        "assetType doesn\'t index ARRAY_COUNT( s_assetPoolMem )\n\t%i not in [0, %i)"
                       );
   }
-  if (s_assetPoolMem[(int)param_1] == (void *)0x0) {
+  if (s_assetPoolMem[(int)assetType] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x109,
                        ASSERT_TYPE_ASSERT,"(s_assetPoolMem[assetType])","%s");
   }
-  if (s_assetPools[(int)param_1].m_elementSize != 0x3d0) {
+  if (s_assetPools[(int)assetType].m_elementSize != 0x3d0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x10a,
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (param_2 == (WeaponAttachment *)0x0) {
+  if (ptr == (WeaponAttachment *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(ptr)","%s");
   }
-  pWVar1 = s_assetPools[(int)param_1].m_entries;
-  if ((param_2 < pWVar1) ||
+  pWVar1 = s_assetPools[(int)assetType].m_entries;
+  if ((ptr < pWVar1) ||
      ((WeaponAttachment *)
       ((longlong)&pWVar1->szInternalName +
-      (ulonglong)(s_assetPools[(int)param_1].m_poolSize * s_assetPools[(int)param_1].m_elementSize))
-      <= param_2)) {
-    iVar4 = 0x10b;
-    pcVar6 = "(s_assetPools[assetType].IsInPool( ptr ))";
-    pcVar3 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
+      (ulonglong)
+      (s_assetPools[(int)assetType].m_poolSize * s_assetPools[(int)assetType].m_elementSize)) <= ptr
+     )) {
+    line = 0x10b;
+    expr = "(s_assetPools[assetType].IsInPool( ptr ))";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
   }
   else {
-    if ((ulonglong)((longlong)param_2 - (longlong)pWVar1) %
-        (ulonglong)s_assetPools[(int)param_1].m_elementSize == 0) {
+    if ((ulonglong)((longlong)ptr - (longlong)pWVar1) %
+        (ulonglong)s_assetPools[(int)assetType].m_elementSize == 0) {
       auVar2._8_8_ = 0;
-      auVar2._0_8_ = (longlong)param_2 - (longlong)s_assetPoolMem[(int)param_1];
-      lVar5 = SUB168(ZEXT816(0xc9714fbcda3ac11) * auVar2,8);
-      return (uint)(lVar5 + ((ulonglong)
-                             (((longlong)param_2 - (longlong)s_assetPoolMem[(int)param_1]) - lVar5)
-                            >> 1) >> 9);
+      auVar2._0_8_ = (longlong)ptr - (longlong)s_assetPoolMem[(int)assetType];
+      lVar3 = SUB168(ZEXT816(0xc9714fbcda3ac11) * auVar2,8);
+      return (uint)(lVar3 + ((ulonglong)
+                             (((longlong)ptr - (longlong)s_assetPoolMem[(int)assetType]) - lVar3) >>
+                            1) >> 9);
     }
-    iVar4 = 0x7f;
-    pcVar6 = 
+    line = 0x7f;
+    expr = 
     "(( ( reinterpret_cast<uintptr_t>( ptr ) - reinterpret_cast<uintptr_t>( m_entries ) ) % m_elementSize ) == 0)"
     ;
-    pcVar3 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler(pcVar3,iVar4,ASSERT_TYPE_ASSERT,pcVar6,"%s");
+  CoreAssert_Handler(filename,line,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -859,15 +863,15 @@ DB_AssetPool_GetItemIndex<WeaponAttachment>(XAssetType param_1,WeaponAttachment 
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_PhysicsLibraryAsset(PhysicsLibrary **param_1)
+void __cdecl Load_PhysicsLibraryAsset(PhysicsLibrary **physicsLibrary)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].physicsLibrary = *param_1;
+  local_res8[0].physicsLibrary = *physicsLibrary;
   XVar1 = DB_AddXAsset(ASSET_TYPE_PHYSICSLIBRARY,local_res8);
-  *param_1 = (PhysicsLibrary *)XVar1;
+  *physicsLibrary = (PhysicsLibrary *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -902,12 +906,12 @@ void __cdecl Load_PhysicsLibraryAsset(PhysicsLibrary **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_PhysicsLibraryAsset(PhysicsLibrary *param_1,int param_2)
+int __cdecl Mark_PhysicsLibraryAsset(PhysicsLibrary *physicsLibrary,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_PHYSICSLIBRARY,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_PHYSICSLIBRARY,(XAssetHeader)physicsLibrary,inuse);
   return iVar1;
 }
 
@@ -941,7 +945,7 @@ int __cdecl Mark_PhysicsLibraryAsset(PhysicsLibrary *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreatePhysicsLibrary(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreatePhysicsLibrary(XAssetHeader header,DB_CreateType createType)
 
 {
   if (!g_physicsInitialized) {
@@ -950,7 +954,7 @@ void __cdecl DB_CreatePhysicsLibrary(XAssetHeader param_1,DB_CreateType param_2)
                        0xdca,ASSERT_TYPE_ASSERT,"(g_physicsInitialized)",
                        "%s\n\tPhysics: Trying to Add PhysicsLibary when system is not initialized");
   }
-  HavokPhysics_AddPhysicsLibrary(param_1.physicsLibrary);
+  HavokPhysics_AddPhysicsLibrary(header.physicsLibrary);
   return;
 }
 
@@ -984,10 +988,10 @@ void __cdecl DB_CreatePhysicsLibrary(XAssetHeader param_1,DB_CreateType param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleasePhysicsLibrary(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleasePhysicsLibrary(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
-  if (param_2 != OWNS_RESOURCES) {
+  if (releaseType != OWNS_RESOURCES) {
     return;
   }
   if (!g_physicsInitialized) {
@@ -997,7 +1001,7 @@ void __cdecl DB_ReleasePhysicsLibrary(XAssetHeader param_1,DB_ReleaseType param_
                        "%s\n\tPhysics: Trying to Release PhysicsLibary when system is not initialized"
                       );
   }
-  HavokPhysics_ReleasePhysicsLibrary(param_1.physicsLibrary);
+  HavokPhysics_ReleasePhysicsLibrary(header.physicsLibrary);
   return;
 }
 
@@ -1031,15 +1035,15 @@ void __cdecl DB_ReleasePhysicsLibrary(XAssetHeader param_1,DB_ReleaseType param_
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_PhysicsSFXEventAsset(PhysicsSFXEventAsset **param_1)
+void __cdecl Load_PhysicsSFXEventAsset(PhysicsSFXEventAsset **physicsSFXEventAsset)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].physicsSFXEventAsset = *param_1;
+  local_res8[0].physicsSFXEventAsset = *physicsSFXEventAsset;
   XVar1 = DB_AddXAsset(ASSET_TYPE_PHYSICS_SFX_EVENT_ASSET,local_res8);
-  *param_1 = (PhysicsSFXEventAsset *)XVar1;
+  *physicsSFXEventAsset = (PhysicsSFXEventAsset *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -1074,12 +1078,13 @@ void __cdecl Load_PhysicsSFXEventAsset(PhysicsSFXEventAsset **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_PhysicsSFXEventAsset(PhysicsSFXEventAsset *param_1,int param_2)
+int __cdecl Mark_PhysicsSFXEventAsset(PhysicsSFXEventAsset *physicsSFXEventAsset,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_PHYSICS_SFX_EVENT_ASSET,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_PHYSICS_SFX_EVENT_ASSET,(XAssetHeader)physicsSFXEventAsset,inuse)
+  ;
   return iVar1;
 }
 
@@ -1113,10 +1118,10 @@ int __cdecl Mark_PhysicsSFXEventAsset(PhysicsSFXEventAsset *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreatePhysicsSFXEventAsset(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreatePhysicsSFXEventAsset(XAssetHeader header,DB_CreateType createType)
 
 {
-  if (param_2 != NEW_LIVE_HEAD) {
+  if (createType != NEW_LIVE_HEAD) {
     return;
   }
   if (!g_physicsInitialized) {
@@ -1126,7 +1131,7 @@ void __cdecl DB_CreatePhysicsSFXEventAsset(XAssetHeader param_1,DB_CreateType pa
                        "%s\n\tPhysics: Trying to Add physicsSFXEventAsset when system is not initialized"
                       );
   }
-  HavokPhysics_AddPhysicsSFXEventAsset(param_1.physicsSFXEventAsset);
+  HavokPhysics_AddPhysicsSFXEventAsset(header.physicsSFXEventAsset);
   return;
 }
 
@@ -1139,7 +1144,7 @@ void __cdecl DB_CreatePhysicsSFXEventAsset(XAssetHeader param_1,DB_CreateType pa
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,unsigned_int>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4,char *param_5,uint param_6)
+          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,uint <args_3>)
 
 {
   bool bVar1;
@@ -1152,12 +1157,12 @@ DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,unsigned_int>
   uStack_30 = 0x140c07f31;
   local_38 = __security_cookie ^ (ulonglong)auStack_11b8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_1198,param_1,local_1038,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_1198,userId,local_1038,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_1198,param_2);
+    bVar1 = DLog_BeginEvent(&local_1198,name);
     local_1198.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(&local_1198,param_3,param_4,false), bVar1)) &&
-       ((bVar1 = DLog_UInt32(&local_1198,param_5,param_6), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_String(&local_1198,<args_0>,<args_1>,false), bVar1)) &&
+       ((bVar1 = DLog_UInt32(&local_1198,<args_2>,<args_3>), bVar1 &&
         (bVar1 = DLog_RecordContext(&local_1198), bVar1)))) {
       return true;
     }
@@ -1195,14 +1200,14 @@ DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,unsigned_int>
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_ReleasePhysicsSFXEventAsset(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleasePhysicsSFXEventAsset(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
   bool bVar1;
   
-  bVar1 = DB_IsLiveHeadAssetNonLocking(ASSET_TYPE_PHYSICS_SFX_EVENT_ASSET,param_1);
+  bVar1 = DB_IsLiveHeadAssetNonLocking(ASSET_TYPE_PHYSICS_SFX_EVENT_ASSET,header);
   if (bVar1) {
-    Physics_ReleasePhysicsSFXEventAsset(param_1.physicsSFXEventAsset);
+    Physics_ReleasePhysicsSFXEventAsset(header.physicsSFXEventAsset);
     return;
   }
   return;
@@ -1238,7 +1243,7 @@ void __cdecl DB_ReleasePhysicsSFXEventAsset(XAssetHeader param_1,DB_ReleaseType 
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_SwapPhysicsSFXEventAsset(XAssetHeader param_1,XAssetHeader param_2)
+void __cdecl DB_SwapPhysicsSFXEventAsset(XAssetHeader from,XAssetHeader to)
 
 {
   if (!g_physicsInitialized) {
@@ -1248,7 +1253,7 @@ void __cdecl DB_SwapPhysicsSFXEventAsset(XAssetHeader param_1,XAssetHeader param
                        "%s\n\tPhysics: Trying to Swap PhysicsSFXEventAsset when system is not initialized"
                       );
   }
-  HavokPhysics_SwapPhysicsSFXEventAsset(param_1.physicsSFXEventAsset,param_2.physicsSFXEventAsset);
+  HavokPhysics_SwapPhysicsSFXEventAsset(from.physicsSFXEventAsset,to.physicsSFXEventAsset);
   return;
 }
 
@@ -1261,7 +1266,7 @@ void __cdecl DB_SwapPhysicsSFXEventAsset(XAssetHeader param_1,XAssetHeader param
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,char_const_*,char_const_*,unsigned_int>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4,char *param_5,uint param_6)
+          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,uint <args_3>)
 
 {
   bool bVar1;
@@ -1274,12 +1279,12 @@ DLog_RecordEvent<char_const_*,char_const_*,char_const_*,unsigned_int>
   uStack_30 = 0x140c08051;
   local_38 = __security_cookie ^ (ulonglong)auStack_11b8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_1198,param_1,local_1038,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_1198,userId,local_1038,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_1198,param_2);
+    bVar1 = DLog_BeginEvent(&local_1198,name);
     local_1198.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(&local_1198,param_3,param_4,false), bVar1)) &&
-       ((bVar1 = DLog_UInt32(&local_1198,param_5,param_6), bVar1 &&
+    if (((bVar1) && (bVar1 = DLog_String(&local_1198,<args_0>,<args_1>,false), bVar1)) &&
+       ((bVar1 = DLog_UInt32(&local_1198,<args_2>,<args_3>), bVar1 &&
         (bVar1 = DLog_RecordContext(&local_1198), bVar1)))) {
       return true;
     }
@@ -1318,7 +1323,7 @@ DLog_RecordEvent<char_const_*,char_const_*,char_const_*,unsigned_int>
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-DB_MovePhysicsSFXEventAsset(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType param_3)
+DB_MovePhysicsSFXEventAsset(XAssetHeader from,XAssetHeader to,DB_ReleaseType toReleaseType)
 
 {
   if (!g_physicsInitialized) {
@@ -1328,7 +1333,7 @@ DB_MovePhysicsSFXEventAsset(XAssetHeader param_1,XAssetHeader param_2,DB_Release
                        "%s\n\tPhysics: Trying to move PhysicsSFXEventAsset when system is not initialized"
                       );
   }
-  HavokPhysics_MovePhysicsSFXEventAsset(param_1.physicsSFXEventAsset,param_2.physicsSFXEventAsset);
+  HavokPhysics_MovePhysicsSFXEventAsset(from.physicsSFXEventAsset,to.physicsSFXEventAsset);
   return;
 }
 
@@ -1362,7 +1367,7 @@ DB_MovePhysicsSFXEventAsset(XAssetHeader param_1,XAssetHeader param_2,DB_Release
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CopyPhysicsSFXEventAsset(XAssetHeader param_1,XAssetHeader param_2,char *param_3)
+void __cdecl DB_CopyPhysicsSFXEventAsset(XAssetHeader from,XAssetHeader to,char *toNewAssetName)
 
 {
   if (s_largestAssetPoolItem < 0x20) {
@@ -1372,9 +1377,9 @@ void __cdecl DB_CopyPhysicsSFXEventAsset(XAssetHeader param_1,XAssetHeader param
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x20);
-  DB_SetXAssetHeaderName(1,param_2,param_3);
-  Physics_CopyPhysicsSFXEventAsset(param_1.physicsSFXEventAsset,param_2.physicsSFXEventAsset);
+  memcpy(to.data,from.data,0x20);
+  DB_SetXAssetHeaderName(1,to,toNewAssetName);
+  Physics_CopyPhysicsSFXEventAsset(from.physicsSFXEventAsset,to.physicsSFXEventAsset);
   return;
 }
 
@@ -1408,15 +1413,15 @@ void __cdecl DB_CopyPhysicsSFXEventAsset(XAssetHeader param_1,XAssetHeader param
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_PhysicsVFXEventAsset(PhysicsVFXEventAsset **param_1)
+void __cdecl Load_PhysicsVFXEventAsset(PhysicsVFXEventAsset **physicsVFXEventAsset)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].physicsVFXEventAsset = *param_1;
+  local_res8[0].physicsVFXEventAsset = *physicsVFXEventAsset;
   XVar1 = DB_AddXAsset(ASSET_TYPE_PHYSICS_VFX_EVENT_ASSET,local_res8);
-  *param_1 = (PhysicsVFXEventAsset *)XVar1;
+  *physicsVFXEventAsset = (PhysicsVFXEventAsset *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -1451,12 +1456,13 @@ void __cdecl Load_PhysicsVFXEventAsset(PhysicsVFXEventAsset **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_PhysicsVFXEventAsset(PhysicsVFXEventAsset *param_1,int param_2)
+int __cdecl Mark_PhysicsVFXEventAsset(PhysicsVFXEventAsset *physicsVFXEventAsset,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_PHYSICS_VFX_EVENT_ASSET,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_PHYSICS_VFX_EVENT_ASSET,(XAssetHeader)physicsVFXEventAsset,inuse)
+  ;
   return iVar1;
 }
 
@@ -1490,10 +1496,10 @@ int __cdecl Mark_PhysicsVFXEventAsset(PhysicsVFXEventAsset *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreatePhysicsVFXEventAsset(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreatePhysicsVFXEventAsset(XAssetHeader header,DB_CreateType createType)
 
 {
-  if (param_2 != NEW_LIVE_HEAD) {
+  if (createType != NEW_LIVE_HEAD) {
     return;
   }
   if (!g_physicsInitialized) {
@@ -1503,7 +1509,7 @@ void __cdecl DB_CreatePhysicsVFXEventAsset(XAssetHeader param_1,DB_CreateType pa
                        "%s\n\tPhysics: Trying to Add physicsVFXEventAsset when system is not initialized"
                       );
   }
-  HavokPhysics_AddPhysicsVFXEventAsset(param_1.physicsVFXEventAsset);
+  HavokPhysics_AddPhysicsVFXEventAsset(header.physicsVFXEventAsset);
   return;
 }
 
@@ -1537,14 +1543,14 @@ void __cdecl DB_CreatePhysicsVFXEventAsset(XAssetHeader param_1,DB_CreateType pa
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_ReleasePhysicsVFXEventAsset(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleasePhysicsVFXEventAsset(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
   bool bVar1;
   
-  bVar1 = DB_IsLiveHeadAssetNonLocking(ASSET_TYPE_PHYSICS_VFX_EVENT_ASSET,param_1);
+  bVar1 = DB_IsLiveHeadAssetNonLocking(ASSET_TYPE_PHYSICS_VFX_EVENT_ASSET,header);
   if (bVar1) {
-    Physics_ReleasePhysicsVFXEventAsset(param_1.physicsVFXEventAsset);
+    Physics_ReleasePhysicsVFXEventAsset(header.physicsVFXEventAsset);
     return;
   }
   return;
@@ -1580,7 +1586,7 @@ void __cdecl DB_ReleasePhysicsVFXEventAsset(XAssetHeader param_1,DB_ReleaseType 
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_SwapPhysicsVFXEventAsset(XAssetHeader param_1,XAssetHeader param_2)
+void __cdecl DB_SwapPhysicsVFXEventAsset(XAssetHeader from,XAssetHeader to)
 
 {
   if (!g_physicsInitialized) {
@@ -1590,7 +1596,7 @@ void __cdecl DB_SwapPhysicsVFXEventAsset(XAssetHeader param_1,XAssetHeader param
                        "%s\n\tPhysics: Trying to Swap PhysicsVFXEventAsset when system is not initialized"
                       );
   }
-  HavokPhysics_SwapPhysicsVFXEventAsset(param_1.physicsVFXEventAsset,param_2.physicsVFXEventAsset);
+  HavokPhysics_SwapPhysicsVFXEventAsset(from.physicsVFXEventAsset,to.physicsVFXEventAsset);
   return;
 }
 
@@ -1625,7 +1631,7 @@ void __cdecl DB_SwapPhysicsVFXEventAsset(XAssetHeader param_1,XAssetHeader param
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-DB_MovePhysicsVFXEventAsset(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType param_3)
+DB_MovePhysicsVFXEventAsset(XAssetHeader from,XAssetHeader to,DB_ReleaseType toReleaseType)
 
 {
   if (!g_physicsInitialized) {
@@ -1635,7 +1641,7 @@ DB_MovePhysicsVFXEventAsset(XAssetHeader param_1,XAssetHeader param_2,DB_Release
                        "%s\n\tPhysics: Trying to move PhysicsVFXEventAsset when system is not initialized"
                       );
   }
-  HavokPhysics_MovePhysicsVFXEventAsset(param_1.physicsVFXEventAsset,param_2.physicsVFXEventAsset);
+  HavokPhysics_MovePhysicsVFXEventAsset(from.physicsVFXEventAsset,to.physicsVFXEventAsset);
   return;
 }
 
@@ -1669,7 +1675,7 @@ DB_MovePhysicsVFXEventAsset(XAssetHeader param_1,XAssetHeader param_2,DB_Release
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CopyPhysicsVFXEventAsset(XAssetHeader param_1,XAssetHeader param_2,char *param_3)
+void __cdecl DB_CopyPhysicsVFXEventAsset(XAssetHeader from,XAssetHeader to,char *toNewAssetName)
 
 {
   if (s_largestAssetPoolItem < 0x20) {
@@ -1679,9 +1685,9 @@ void __cdecl DB_CopyPhysicsVFXEventAsset(XAssetHeader param_1,XAssetHeader param
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x20);
-  DB_SetXAssetHeaderName(2,param_2,param_3);
-  Physics_CopyPhysicsVFXEventAsset(param_1.physicsVFXEventAsset,param_2.physicsVFXEventAsset);
+  memcpy(to.data,from.data,0x20);
+  DB_SetXAssetHeaderName(2,to,toNewAssetName);
+  Physics_CopyPhysicsVFXEventAsset(from.physicsVFXEventAsset,to.physicsVFXEventAsset);
   return;
 }
 
@@ -1717,7 +1723,7 @@ void __cdecl DB_CopyPhysicsVFXEventAsset(XAssetHeader param_1,XAssetHeader param
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-XAssetHeader __cdecl DB_AllocPhysicsAsset(XAssetType param_1)
+XAssetHeader __cdecl DB_AllocPhysicsAsset(XAssetType assetType)
 
 {
   undefined8 *puVar1;
@@ -1726,7 +1732,7 @@ XAssetHeader __cdecl DB_AllocPhysicsAsset(XAssetType param_1)
   uint uVar4;
   
   pvVar2 = s_assetPools[3].m_freeHead;
-  if (param_1 != ASSET_TYPE_PHYSICSASSET) {
+  if (assetType != ASSET_TYPE_PHYSICSASSET) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1ca,
                        ASSERT_TYPE_ASSERT,"( assetType ) == ( ASSET_TYPE_PHYSICSASSET )",
@@ -1779,15 +1785,15 @@ XAssetHeader __cdecl DB_AllocPhysicsAsset(XAssetType param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_PhysicsAsset(PhysicsAsset **param_1)
+void __cdecl Load_PhysicsAsset(PhysicsAsset **physicsAsset)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].physicsAsset = *param_1;
+  local_res8[0].physicsAsset = *physicsAsset;
   XVar1 = DB_AddXAsset(ASSET_TYPE_PHYSICSASSET,local_res8);
-  *param_1 = (PhysicsAsset *)XVar1;
+  *physicsAsset = (PhysicsAsset *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -1822,12 +1828,12 @@ void __cdecl Load_PhysicsAsset(PhysicsAsset **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_PhysicsAsset(PhysicsAsset *param_1,int param_2)
+int __cdecl Mark_PhysicsAsset(PhysicsAsset *physicsAsset,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_PHYSICSASSET,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_PHYSICSASSET,(XAssetHeader)physicsAsset,inuse);
   return iVar1;
 }
 
@@ -1861,7 +1867,7 @@ int __cdecl Mark_PhysicsAsset(PhysicsAsset *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreatePhysicsAsset(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreatePhysicsAsset(XAssetHeader header,DB_CreateType createType)
 
 {
   if (!g_physicsInitialized) {
@@ -1870,7 +1876,7 @@ void __cdecl DB_CreatePhysicsAsset(XAssetHeader param_1,DB_CreateType param_2)
                        0xe51,ASSERT_TYPE_ASSERT,"(g_physicsInitialized)",
                        "%s\n\tPhysics: Trying to Add PhysicsAsset when system is not initialized");
   }
-  HavokPhysics_AddPhysicsAsset(param_1.physicsAsset);
+  HavokPhysics_AddPhysicsAsset(header.physicsAsset);
   return;
 }
 
@@ -1903,10 +1909,10 @@ void __cdecl DB_CreatePhysicsAsset(XAssetHeader param_1,DB_CreateType param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleasePhysicsAsset(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleasePhysicsAsset(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
-  Physics_ReleasePhysicsAsset(param_1.physicsAsset,param_2 == OWNS_RESOURCES);
+  Physics_ReleasePhysicsAsset(header.physicsAsset,releaseType == OWNS_RESOURCES);
   return;
 }
 
@@ -1940,7 +1946,7 @@ void __cdecl DB_ReleasePhysicsAsset(XAssetHeader param_1,DB_ReleaseType param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_SwapPhysicsAsset(XAssetHeader param_1,XAssetHeader param_2)
+void __cdecl DB_SwapPhysicsAsset(XAssetHeader from,XAssetHeader to)
 
 {
   bool bVar1;
@@ -1951,23 +1957,23 @@ void __cdecl DB_SwapPhysicsAsset(XAssetHeader param_1,XAssetHeader param_2)
                        0xe83,ASSERT_TYPE_ASSERT,"(g_physicsInitialized)",
                        "%s\n\tPhysics: Trying to Swap PhysicsAsset when system is not initialized");
   }
-  if (((((param_2.physicsAsset)->usageCounter).serverEnt != 0) ||
-      (((param_2.physicsAsset)->usageCounter).clientEnt != 0)) ||
-     (((param_2.physicsAsset)->usageCounter).dynEnt != 0)) {
+  if (((((to.physicsAsset)->usageCounter).serverEnt != 0) ||
+      (((to.physicsAsset)->usageCounter).clientEnt != 0)) ||
+     (((to.physicsAsset)->usageCounter).dynEnt != 0)) {
     bVar1 = DB_ShouldUpdateGameOnPhysicsChange();
     if (bVar1) {
-      if (((param_2.physicsAsset)->usageCounter).serverEnt != 0) {
-        G_Utils_PhysicsPrepareForPhysicsAssetChange(param_2.physicsAsset);
+      if (((to.physicsAsset)->usageCounter).serverEnt != 0) {
+        G_Utils_PhysicsPrepareForPhysicsAssetChange(to.physicsAsset);
       }
-      if (((param_2.physicsAsset)->usageCounter).clientEnt != 0) {
-        CG_Entity_PhysicsPrepareForPhysicsAssetChange(param_2.physicsAsset);
+      if (((to.physicsAsset)->usageCounter).clientEnt != 0) {
+        CG_Entity_PhysicsPrepareForPhysicsAssetChange(to.physicsAsset);
       }
-      if (((param_2.physicsAsset)->usageCounter).dynEnt != 0) {
-        DynEnt_PrepareForPhysicsAssetChange(param_2.physicsAsset);
+      if (((to.physicsAsset)->usageCounter).dynEnt != 0) {
+        DynEnt_PrepareForPhysicsAssetChange(to.physicsAsset);
       }
     }
   }
-  HavokPhysics_SwapPhysicsAsset(param_1.physicsAsset,param_2.physicsAsset);
+  HavokPhysics_SwapPhysicsAsset(from.physicsAsset,to.physicsAsset);
   return;
 }
 
@@ -2001,7 +2007,7 @@ void __cdecl DB_SwapPhysicsAsset(XAssetHeader param_1,XAssetHeader param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_MovePhysicsAsset(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType param_3)
+void __cdecl DB_MovePhysicsAsset(XAssetHeader from,XAssetHeader to,DB_ReleaseType toReleaseType)
 
 {
   bool bVar1;
@@ -2012,23 +2018,23 @@ void __cdecl DB_MovePhysicsAsset(XAssetHeader param_1,XAssetHeader param_2,DB_Re
                        0xea5,ASSERT_TYPE_ASSERT,"(g_physicsInitialized)",
                        "%s\n\tPhysics: Trying to Move PhysicsAsset when system is not initialized");
   }
-  if (((((param_2.physicsAsset)->usageCounter).serverEnt != 0) ||
-      (((param_2.physicsAsset)->usageCounter).clientEnt != 0)) ||
-     (((param_2.physicsAsset)->usageCounter).dynEnt != 0)) {
+  if (((((to.physicsAsset)->usageCounter).serverEnt != 0) ||
+      (((to.physicsAsset)->usageCounter).clientEnt != 0)) ||
+     (((to.physicsAsset)->usageCounter).dynEnt != 0)) {
     bVar1 = DB_ShouldUpdateGameOnPhysicsChange();
     if (bVar1) {
-      if (((param_2.physicsAsset)->usageCounter).serverEnt != 0) {
-        G_Utils_PhysicsPrepareForPhysicsAssetChange(param_2.physicsAsset);
+      if (((to.physicsAsset)->usageCounter).serverEnt != 0) {
+        G_Utils_PhysicsPrepareForPhysicsAssetChange(to.physicsAsset);
       }
-      if (((param_2.physicsAsset)->usageCounter).clientEnt != 0) {
-        CG_Entity_PhysicsPrepareForPhysicsAssetChange(param_2.physicsAsset);
+      if (((to.physicsAsset)->usageCounter).clientEnt != 0) {
+        CG_Entity_PhysicsPrepareForPhysicsAssetChange(to.physicsAsset);
       }
-      if (((param_2.physicsAsset)->usageCounter).dynEnt != 0) {
-        DynEnt_PrepareForPhysicsAssetChange(param_2.physicsAsset);
+      if (((to.physicsAsset)->usageCounter).dynEnt != 0) {
+        DynEnt_PrepareForPhysicsAssetChange(to.physicsAsset);
       }
     }
   }
-  HavokPhysics_MovePhysicsAsset(param_1.physicsAsset,param_2.physicsAsset);
+  HavokPhysics_MovePhysicsAsset(from.physicsAsset,to.physicsAsset);
   return;
 }
 
@@ -2062,10 +2068,10 @@ void __cdecl DB_MovePhysicsAsset(XAssetHeader param_1,XAssetHeader param_2,DB_Re
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CopyPhysicsAsset(XAssetHeader param_1,XAssetHeader param_2,char *param_3)
+void __cdecl DB_CopyPhysicsAsset(XAssetHeader from,XAssetHeader to,char *toNewAssetName)
 
 {
-  Physics_CopyPhysicsAsset(param_1.physicsAsset,param_2.physicsAsset);
+  Physics_CopyPhysicsAsset(from.physicsAsset,to.physicsAsset);
   if (s_largestAssetPoolItem < 0x58) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1f9d
@@ -2073,10 +2079,10 @@ void __cdecl DB_CopyPhysicsAsset(XAssetHeader param_1,XAssetHeader param_2,char 
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x58);
-  DB_SetXAssetHeaderName(3,param_2,param_3);
-  (param_2.parts)->notify = (XAnimNotifyInfo *)0x0;
-  ((param_2.physicsAsset)->usageCounter).dynEnt = 0;
+  memcpy(to.data,from.data,0x58);
+  DB_SetXAssetHeaderName(3,to,toNewAssetName);
+  (to.parts)->notify = (XAnimNotifyInfo *)0x0;
+  ((to.physicsAsset)->usageCounter).dynEnt = 0;
   return;
 }
 
@@ -2085,14 +2091,14 @@ void __cdecl DB_CopyPhysicsAsset(XAssetHeader param_1,XAssetHeader param_2,char 
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,uint param_5)
+          (DLogContext *context,char *name,char *value,char *<args_0>,uint <args_1>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_UInt32(param_1,param_4,param_5);
+    bVar1 = DLog_UInt32(context,<args_0>,<args_1>);
     if (bVar1) {
       return true;
     }
@@ -2130,15 +2136,15 @@ DLog_Columns<char_const_*,char_const_*,unsigned_int>
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_PhysicsFXPipelineAsset(PhysicsFXPipeline **param_1)
+void __cdecl Load_PhysicsFXPipelineAsset(PhysicsFXPipeline **physicsFXPipeline)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].physicsFXPipeline = *param_1;
+  local_res8[0].physicsFXPipeline = *physicsFXPipeline;
   XVar1 = DB_AddXAsset(ASSET_TYPE_PHYSICS_FX_PIPELINE,local_res8);
-  *param_1 = (PhysicsFXPipeline *)XVar1;
+  *physicsFXPipeline = (PhysicsFXPipeline *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -2173,12 +2179,12 @@ void __cdecl Load_PhysicsFXPipelineAsset(PhysicsFXPipeline **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_PhysicsFXPipelineAsset(PhysicsFXPipeline *param_1,int param_2)
+int __cdecl Mark_PhysicsFXPipelineAsset(PhysicsFXPipeline *physicsFXPipeline,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_PHYSICS_FX_PIPELINE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_PHYSICS_FX_PIPELINE,(XAssetHeader)physicsFXPipeline,inuse);
   return iVar1;
 }
 
@@ -2187,23 +2193,23 @@ int __cdecl Mark_PhysicsFXPipelineAsset(PhysicsFXPipeline *param_1,int param_2)
 
 bool __cdecl
 DLog_Event<char_const_*,char_const_*,char_const_*,unsigned_int>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,uint param_6
-          )
+          (DLogContext *context,char *name,char *<args_0>,char *<args_1>,char *<args_2>,
+          uint <args_3>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(param_1,param_3,param_4,false), bVar1)) &&
-       (bVar1 = DLog_UInt32(param_1,param_5,param_6), bVar1)) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if (((bVar1) && (bVar1 = DLog_String(context,<args_0>,<args_1>,false), bVar1)) &&
+       (bVar1 = DLog_UInt32(context,<args_2>,<args_3>), bVar1)) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -2241,7 +2247,7 @@ DLog_Event<char_const_*,char_const_*,char_const_*,unsigned_int>
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreatePhysicsFXPipeline(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreatePhysicsFXPipeline(XAssetHeader header,DB_CreateType createType)
 
 {
   PhysicsLibrary *pPVar1;
@@ -2278,20 +2284,20 @@ void __cdecl DB_CreatePhysicsFXPipeline(XAssetHeader param_1,DB_CreateType param
     resizeTable(s_havokPhysicsFXPipelines,(int)auStackX_8);
     iVar4 = *(int *)&(phVar2->m_elem).field_0x8;
   }
-  uVar6 = param_1._0_4_ * -0x61c8864f;
+  uVar6 = header._0_4_ * -0x61c8864f;
   iVar7 = 1;
-  uVar5 = param_1._4_4_ * -0x61c8864f;
+  uVar5 = header._4_4_ * -0x61c8864f;
   uVar6 = uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 |
-          param_1._0_4_ * -0x4f000000;
+          header._0_4_ * -0x4f000000;
   uVar5 = uVar5 >> 0x18 | (uVar5 & 0xff0000) >> 8 | (uVar5 & 0xff00) << 8 |
-          param_1._4_4_ * -0x4f000000;
+          header._4_4_ * -0x4f000000;
   uVar5 = ((uVar6 >> 2) + 0x9e3779b9 + uVar5 * 0x40 + uVar6 ^ uVar5) & iVar4 - 1U;
   pPVar1 = *(PhysicsLibrary **)(*(longlong *)&phVar2->m_elem + (longlong)(int)uVar5 * 8);
   do {
     if (pPVar1 == (PhysicsLibrary *)0xffffffffffffffff) {
 LAB_141b8e37d:
       phVar2->m_numElems = phVar2->m_numElems + iVar7;
-      *(XAssetHeader *)(*(longlong *)&phVar2->m_elem + (longlong)(int)uVar5 * 8) = param_1;
+      *(XAssetHeader *)(*(longlong *)&phVar2->m_elem + (longlong)(int)uVar5 * 8) = header;
       if (iVar7 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
@@ -2303,7 +2309,7 @@ LAB_141b8e37d:
       Sys_CheckReleaseLock(&s_havokPhysicsFXAssetLock);
       return;
     }
-    if (pPVar1 == param_1.physicsLibrary) {
+    if (pPVar1 == header.physicsLibrary) {
       iVar7 = 0;
       goto LAB_141b8e37d;
     }
@@ -2343,7 +2349,7 @@ LAB_141b8e37d:
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleasePhysicsFXPipeline(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleasePhysicsFXPipeline(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
   bool bVar1;
@@ -2413,7 +2419,7 @@ void __cdecl DB_ReleasePhysicsFXPipeline(XAssetHeader param_1,DB_ReleaseType par
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_SwapPhysicsFXPipeline(XAssetHeader param_1,XAssetHeader param_2)
+void __cdecl DB_SwapPhysicsFXPipeline(XAssetHeader from,XAssetHeader to)
 
 {
   int *piVar1;
@@ -2477,28 +2483,28 @@ void __cdecl DB_SwapPhysicsFXPipeline(XAssetHeader param_1,XAssetHeader param_2)
                        ,0x96,ASSERT_TYPE_ASSERT,
                        "(s_havokPhysicsFXPipelines->remove( to ).isSuccess())","%s");
   }
-  pcVar6 = (param_2.physicsAsset)->havokData;
-  pcVar7 = (param_2.physicsLibrary)->havokData;
-  pcVar8 = (param_2.physicsFXShape)->soundAlias;
-  pcVar9 = (param_1.physicsLibrary)->name;
-  pcVar10 = (param_1.physicsAsset)->havokData;
-  pcVar11 = (param_1.physicsLibrary)->havokData;
-  pcVar12 = (param_1.physicsFXShape)->soundAlias;
-  pPVar3 = (param_1.physicsAsset)->simulationCategories;
-  puVar4 = (param_1.physicsAsset)->bodyContents;
-  (param_1.physicsLibrary)->name = (param_2.physicsLibrary)->name;
-  (param_1.physicsAsset)->havokData = pcVar6;
-  (param_1.physicsLibrary)->havokData = pcVar7;
-  (param_1.physicsFXShape)->soundAlias = pcVar8;
-  puVar5 = (param_2.physicsAsset)->bodyContents;
-  (param_1.physicsAsset)->simulationCategories = (param_2.physicsAsset)->simulationCategories;
-  (param_1.physicsAsset)->bodyContents = puVar5;
-  (param_2.physicsLibrary)->name = pcVar9;
-  (param_2.physicsAsset)->havokData = pcVar10;
-  (param_2.physicsLibrary)->havokData = pcVar11;
-  (param_2.physicsFXShape)->soundAlias = pcVar12;
-  (param_2.physicsAsset)->simulationCategories = pPVar3;
-  (param_2.physicsAsset)->bodyContents = puVar4;
+  pcVar6 = (to.physicsAsset)->havokData;
+  pcVar7 = (to.physicsLibrary)->havokData;
+  pcVar8 = (to.physicsFXShape)->soundAlias;
+  pcVar9 = (from.physicsLibrary)->name;
+  pcVar10 = (from.physicsAsset)->havokData;
+  pcVar11 = (from.physicsLibrary)->havokData;
+  pcVar12 = (from.physicsFXShape)->soundAlias;
+  pPVar3 = (from.physicsAsset)->simulationCategories;
+  puVar4 = (from.physicsAsset)->bodyContents;
+  (from.physicsLibrary)->name = (to.physicsLibrary)->name;
+  (from.physicsAsset)->havokData = pcVar6;
+  (from.physicsLibrary)->havokData = pcVar7;
+  (from.physicsFXShape)->soundAlias = pcVar8;
+  puVar5 = (to.physicsAsset)->bodyContents;
+  (from.physicsAsset)->simulationCategories = (to.physicsAsset)->simulationCategories;
+  (from.physicsAsset)->bodyContents = puVar5;
+  (to.physicsLibrary)->name = pcVar9;
+  (to.physicsAsset)->havokData = pcVar10;
+  (to.physicsLibrary)->havokData = pcVar11;
+  (to.physicsFXShape)->soundAlias = pcVar12;
+  (to.physicsAsset)->simulationCategories = pPVar3;
+  (to.physicsAsset)->bodyContents = puVar4;
   iVar18 = *(int *)&(this->m_elem).field_0x8;
   piVar1 = &this->m_numElems;
   this_00 = this;
@@ -2508,17 +2514,17 @@ void __cdecl DB_SwapPhysicsFXPipeline(XAssetHeader param_1,XAssetHeader param_2)
     iVar18 = *(int *)&(this->m_elem).field_0x8;
     this_00 = s_havokPhysicsFXPipelines;
   }
-  uVar17 = param_1._0_4_ * -0x61c8864f;
+  uVar17 = from._0_4_ * -0x61c8864f;
   iVar16 = 1;
-  uVar15 = param_1._4_4_ * -0x61c8864f;
+  uVar15 = from._4_4_ * -0x61c8864f;
   uVar17 = uVar17 >> 0x18 | (uVar17 & 0xff0000) >> 8 | (uVar17 & 0xff00) << 8 |
-           param_1._0_4_ * -0x4f000000;
+           from._0_4_ * -0x4f000000;
   uVar15 = uVar15 >> 0x18 | (uVar15 & 0xff0000) >> 8 | (uVar15 & 0xff00) << 8 |
-           param_1._4_4_ * -0x4f000000;
+           from._4_4_ * -0x4f000000;
   uVar15 = ((uVar17 >> 2) + 0x9e3779b9 + uVar15 * 0x40 + uVar17 ^ uVar15) & iVar18 - 1U;
   pPVar2 = *(PhysicsLibrary **)(*(longlong *)&this->m_elem + (longlong)(int)uVar15 * 8);
   while (iVar19 = 1, pPVar2 != (PhysicsLibrary *)0xffffffffffffffff) {
-    if (pPVar2 == param_1.physicsLibrary) {
+    if (pPVar2 == from.physicsLibrary) {
       iVar19 = 0;
       break;
     }
@@ -2526,7 +2532,7 @@ void __cdecl DB_SwapPhysicsFXPipeline(XAssetHeader param_1,XAssetHeader param_2)
     pPVar2 = *(PhysicsLibrary **)(*(longlong *)&this->m_elem + (longlong)(int)uVar15 * 8);
   }
   *piVar1 = *piVar1 + iVar19;
-  *(XAssetHeader *)(*(longlong *)&this->m_elem + (longlong)(int)uVar15 * 8) = param_1;
+  *(XAssetHeader *)(*(longlong *)&this->m_elem + (longlong)(int)uVar15 * 8) = from;
   if (iVar19 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
@@ -2538,19 +2544,19 @@ void __cdecl DB_SwapPhysicsFXPipeline(XAssetHeader param_1,XAssetHeader param_2)
     resizeTable(this_00,(int)auStackX_8);
     iVar18 = *(int *)&(this_00->m_elem).field_0x8;
   }
-  uVar17 = param_2._0_4_ * -0x61c8864f;
-  uVar15 = param_2._4_4_ * -0x61c8864f;
+  uVar17 = to._0_4_ * -0x61c8864f;
+  uVar15 = to._4_4_ * -0x61c8864f;
   uVar17 = uVar17 >> 0x18 | (uVar17 & 0xff0000) >> 8 | (uVar17 & 0xff00) << 8 |
-           param_2._0_4_ * -0x4f000000;
+           to._0_4_ * -0x4f000000;
   uVar15 = uVar15 >> 0x18 | (uVar15 & 0xff0000) >> 8 | (uVar15 & 0xff00) << 8 |
-           param_2._4_4_ * -0x4f000000;
+           to._4_4_ * -0x4f000000;
   uVar15 = ((uVar17 >> 2) + 0x9e3779b9 + uVar15 * 0x40 + uVar17 ^ uVar15) & iVar18 - 1U;
   pPVar2 = *(PhysicsLibrary **)(*(longlong *)&this_00->m_elem + (longlong)(int)uVar15 * 8);
   do {
     if (pPVar2 == (PhysicsLibrary *)0xffffffffffffffff) {
 LAB_141b90f9c:
       this_00->m_numElems = this_00->m_numElems + iVar16;
-      *(XAssetHeader *)(*(longlong *)&this_00->m_elem + (longlong)(int)uVar15 * 8) = param_2;
+      *(XAssetHeader *)(*(longlong *)&this_00->m_elem + (longlong)(int)uVar15 * 8) = to;
       if (iVar16 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
@@ -2562,7 +2568,7 @@ LAB_141b90f9c:
       Sys_CheckReleaseLock(&s_havokPhysicsFXAssetLock);
       return;
     }
-    if (pPVar2 == param_2.physicsLibrary) {
+    if (pPVar2 == to.physicsLibrary) {
       iVar16 = 0;
       goto LAB_141b90f9c;
     }
@@ -2603,7 +2609,7 @@ LAB_141b90f9c:
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-DB_MovePhysicsFXPipeline(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType param_3)
+DB_MovePhysicsFXPipeline(XAssetHeader from,XAssetHeader to,DB_ReleaseType toReleaseType)
 
 {
   PhysicsLibrary *pPVar1;
@@ -2650,36 +2656,34 @@ DB_MovePhysicsFXPipeline(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseTyp
   }
   hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXPipeline_*>_>::remove
             (this,(PhysicsFXPipeline *)(auStackX_8 + 8));
-  pcVar3 = (param_1.physicsAsset)->havokData;
-  pcVar4 = (param_1.physicsLibrary)->havokData;
-  pcVar5 = (param_1.physicsFXShape)->soundAlias;
-  (param_2.physicsLibrary)->name = (param_1.physicsLibrary)->name;
-  (param_2.physicsAsset)->havokData = pcVar3;
-  (param_2.physicsLibrary)->havokData = pcVar4;
-  (param_2.physicsFXShape)->soundAlias = pcVar5;
-  puVar2 = (param_1.physicsAsset)->bodyContents;
-  (param_2.physicsAsset)->simulationCategories = (param_1.physicsAsset)->simulationCategories;
-  (param_2.physicsAsset)->bodyContents = puVar2;
+  pcVar3 = (from.physicsAsset)->havokData;
+  pcVar4 = (from.physicsLibrary)->havokData;
+  pcVar5 = (from.physicsFXShape)->soundAlias;
+  (to.physicsLibrary)->name = (from.physicsLibrary)->name;
+  (to.physicsAsset)->havokData = pcVar3;
+  (to.physicsLibrary)->havokData = pcVar4;
+  (to.physicsFXShape)->soundAlias = pcVar5;
+  puVar2 = (from.physicsAsset)->bodyContents;
+  (to.physicsAsset)->simulationCategories = (from.physicsAsset)->simulationCategories;
+  (to.physicsAsset)->bodyContents = puVar2;
   iVar10 = *(int *)&(this->m_elem).field_0x8;
   if (iVar10 + -1 < this->m_numElems * 2) {
     hkSet<PhysicsFXPipeline_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXPipeline_*>_>::
     resizeTable(this,(int)auStackX_8);
     iVar10 = *(int *)&(this->m_elem).field_0x8;
   }
-  uVar9 = param_2._0_4_ * -0x61c8864f;
+  uVar9 = to._0_4_ * -0x61c8864f;
   iVar11 = 1;
-  uVar8 = param_2._4_4_ * -0x61c8864f;
-  uVar9 = uVar9 >> 0x18 | (uVar9 & 0xff0000) >> 8 | (uVar9 & 0xff00) << 8 |
-          param_2._0_4_ * -0x4f000000;
-  uVar8 = uVar8 >> 0x18 | (uVar8 & 0xff0000) >> 8 | (uVar8 & 0xff00) << 8 |
-          param_2._4_4_ * -0x4f000000;
+  uVar8 = to._4_4_ * -0x61c8864f;
+  uVar9 = uVar9 >> 0x18 | (uVar9 & 0xff0000) >> 8 | (uVar9 & 0xff00) << 8 | to._0_4_ * -0x4f000000;
+  uVar8 = uVar8 >> 0x18 | (uVar8 & 0xff0000) >> 8 | (uVar8 & 0xff00) << 8 | to._4_4_ * -0x4f000000;
   uVar8 = ((uVar9 >> 2) + 0x9e3779b9 + uVar8 * 0x40 + uVar9 ^ uVar8) & iVar10 - 1U;
   pPVar1 = *(PhysicsLibrary **)(*(longlong *)&this->m_elem + (longlong)(int)uVar8 * 8);
   do {
     if (pPVar1 == (PhysicsLibrary *)0xffffffffffffffff) {
 LAB_141b8fe7d:
       this->m_numElems = this->m_numElems + iVar11;
-      *(XAssetHeader *)(*(longlong *)&this->m_elem + (longlong)(int)uVar8 * 8) = param_2;
+      *(XAssetHeader *)(*(longlong *)&this->m_elem + (longlong)(int)uVar8 * 8) = to;
       if (iVar11 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
@@ -2691,7 +2695,7 @@ LAB_141b8fe7d:
       Sys_CheckReleaseLock(&s_havokPhysicsFXAssetLock);
       return;
     }
-    if (pPVar1 == param_2.physicsLibrary) {
+    if (pPVar1 == to.physicsLibrary) {
       iVar11 = 0;
       goto LAB_141b8fe7d;
     }
@@ -2730,7 +2734,7 @@ LAB_141b8fe7d:
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CopyPhysicsFXPipeline(XAssetHeader param_1,XAssetHeader param_2,char *param_3)
+void __cdecl DB_CopyPhysicsFXPipeline(XAssetHeader from,XAssetHeader to,char *toNewAssetName)
 
 {
   if (s_largestAssetPoolItem < 0x30) {
@@ -2740,9 +2744,9 @@ void __cdecl DB_CopyPhysicsFXPipeline(XAssetHeader param_1,XAssetHeader param_2,
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x30);
-  DB_SetXAssetHeaderName(4,param_2,param_3);
-  PhysicsFX_CopyPhysicsFXPipeline(param_1.physicsFXPipeline,param_2.physicsFXPipeline);
+  memcpy(to.data,from.data,0x30);
+  DB_SetXAssetHeaderName(4,to,toNewAssetName);
+  PhysicsFX_CopyPhysicsFXPipeline(from.physicsFXPipeline,to.physicsFXPipeline);
   return;
 }
 
@@ -2776,15 +2780,15 @@ void __cdecl DB_CopyPhysicsFXPipeline(XAssetHeader param_1,XAssetHeader param_2,
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_PhysicsFXShapeAsset(PhysicsFXShape **param_1)
+void __cdecl Load_PhysicsFXShapeAsset(PhysicsFXShape **physicsFXShape)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].physicsFXShape = *param_1;
+  local_res8[0].physicsFXShape = *physicsFXShape;
   XVar1 = DB_AddXAsset(ASSET_TYPE_PHYSICS_FX_SHAPE,local_res8);
-  *param_1 = (PhysicsFXShape *)XVar1;
+  *physicsFXShape = (PhysicsFXShape *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -2819,12 +2823,12 @@ void __cdecl Load_PhysicsFXShapeAsset(PhysicsFXShape **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_PhysicsFXShapeAsset(PhysicsFXShape *param_1,int param_2)
+int __cdecl Mark_PhysicsFXShapeAsset(PhysicsFXShape *physicsFXShape,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_PHYSICS_FX_SHAPE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_PHYSICS_FX_SHAPE,(XAssetHeader)physicsFXShape,inuse);
   return iVar1;
 }
 
@@ -2862,7 +2866,7 @@ int __cdecl Mark_PhysicsFXShapeAsset(PhysicsFXShape *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreatePhysicsFXShape(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreatePhysicsFXShape(XAssetHeader header,DB_CreateType createType)
 
 {
   longlong lVar1;
@@ -2872,12 +2876,12 @@ void __cdecl DB_CreatePhysicsFXShape(XAssetHeader param_1,DB_CreateType param_2)
   *this;
   bool bVar4;
   InplaceLoad *this_00;
-  hkMemoryAllocator *phVar5;
-  void *pvVar6;
+  hkMemoryAllocator *alloc;
+  void *pvVar5;
+  uint uVar6;
   uint uVar7;
-  uint uVar8;
+  int iVar8;
   int iVar9;
-  int iVar10;
   void *pvStackX_8;
   XAssetHeader XStackX_10;
   InplaceLoad IStack_40;
@@ -2910,40 +2914,40 @@ void __cdecl DB_CreatePhysicsFXShape(XAssetHeader param_1,DB_CreateType param_2)
                        "%s\n\tHavokPhysicsFX - calling AddPhysicsFXShape but HK Shape pointer map is NULL"
                       );
   }
-  if ((param_1.physicsLibrary)->havokData == (char *)0x0) {
+  if ((header.physicsLibrary)->havokData == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
                        ,0xcf,ASSERT_TYPE_ASSERT,"(physicsFXShape->havokData)",
                        "%s\n\tTrying to add a Physics Asset with NULL data");
   }
-  if ((param_1.physicsSFXEventAsset)->priority == 0) {
+  if ((header.physicsSFXEventAsset)->priority == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
                        ,0xd0,ASSERT_TYPE_ASSERT,"(physicsFXShape->havokDataSize > 0)",
                        "%s\n\tTrying to add a Physics Asset with 0 data size");
   }
-  iVar9 = *(int *)&(s_havokPhysicsFXShapes->m_elem).field_0x8;
-  if (iVar9 + -1 < s_havokPhysicsFXShapes->m_numElems * 2) {
+  iVar8 = *(int *)&(s_havokPhysicsFXShapes->m_elem).field_0x8;
+  if (iVar8 + -1 < s_havokPhysicsFXShapes->m_numElems * 2) {
     hkSet<PhysicsFXShape_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXShape_*>_>::resizeTable
               (s_havokPhysicsFXShapes,(int)&pvStackX_8);
-    iVar9 = *(int *)&(phVar3->m_elem).field_0x8;
+    iVar8 = *(int *)&(phVar3->m_elem).field_0x8;
   }
-  iVar10 = 1;
-  uVar7 = param_1._0_4_ * -0x61c8864f;
-  uVar8 = uVar7 >> 0x18 | (uVar7 & 0xff0000) >> 8 | (uVar7 & 0xff00) << 8 |
-          param_1._0_4_ * -0x4f000000;
-  uVar7 = param_1._4_4_ * -0x61c8864f;
-  uVar7 = uVar7 >> 0x18 | (uVar7 & 0xff0000) >> 8 | (uVar7 & 0xff00) << 8 |
-          param_1._4_4_ * -0x4f000000;
-  uVar7 = ((uVar8 >> 2) + 0x9e3779b9 + uVar7 * 0x40 + uVar8 ^ uVar7) & iVar9 - 1U;
+  iVar9 = 1;
+  uVar6 = header._0_4_ * -0x61c8864f;
+  uVar7 = uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 |
+          header._0_4_ * -0x4f000000;
+  uVar6 = header._4_4_ * -0x61c8864f;
+  uVar6 = uVar6 >> 0x18 | (uVar6 & 0xff0000) >> 8 | (uVar6 & 0xff00) << 8 |
+          header._4_4_ * -0x4f000000;
+  uVar6 = ((uVar7 >> 2) + 0x9e3779b9 + uVar6 * 0x40 + uVar7 ^ uVar6) & iVar8 - 1U;
   lVar1 = *(longlong *)&phVar3->m_elem;
-  pPVar2 = *(PhysicsLibrary **)(lVar1 + (longlong)(int)uVar7 * 8);
+  pPVar2 = *(PhysicsLibrary **)(lVar1 + (longlong)(int)uVar6 * 8);
   do {
     if (pPVar2 == (PhysicsLibrary *)0xffffffffffffffff) {
 LAB_141b8e684:
-      phVar3->m_numElems = phVar3->m_numElems + iVar10;
-      *(XAssetHeader *)(lVar1 + (longlong)(int)uVar7 * 8) = param_1;
-      if (iVar10 == 0) {
+      phVar3->m_numElems = phVar3->m_numElems + iVar9;
+      *(XAssetHeader *)(lVar1 + (longlong)(int)uVar6 * 8) = header;
+      if (iVar9 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
                            ,0xd3,ASSERT_TYPE_ASSERT,
@@ -2951,15 +2955,15 @@ LAB_141b8e684:
       }
       this_00 = hkSerialize::InplaceLoad::InplaceLoad(&IStack_40);
       hkSerialize::InplaceLoad::toVar
-                (this_00,&VStack_30,(param_1.physicsLibrary)->havokData,
-                 (ulonglong)(param_1.physicsFXShape)->havokDataSize,
+                (this_00,&VStack_30,(header.physicsLibrary)->havokData,
+                 (ulonglong)(header.physicsFXShape)->havokDataSize,
                  (QualifiedType<hkReflect::Type>)0x147f9be70);
       if (VStack_30.m_addr == (void *)0x0) {
         if (((ulonglong)VStack_30.m_impl & 1) != 0) {
           hkReflect::Detail::Impl::removeReference
                     ((Impl *)((ulonglong)VStack_30.m_impl & 0xfffffffffffffffe));
         }
-        pvVar6 = (void *)0x0;
+        pvVar5 = (void *)0x0;
       }
       else {
         if ((VStack_30.m_type.m_type == (Type *)0x0) ||
@@ -2967,8 +2971,8 @@ LAB_141b8e684:
                               (VStack_30.m_type.m_type,
                                (Type *)hkReflect::
                                        ReflectionOf<hkTuple<hkArray<hknpConvexShape_*,hkContainerHeapAllocator>,hkArray<float,hkContainerHeapAllocator>,void,void,void,void,void,void>_>
-                                       ::typeData), pvVar6 = VStack_30.m_addr, !bVar4)) {
-          pvVar6 = (void *)0x0;
+                                       ::typeData), pvVar5 = VStack_30.m_addr, !bVar4)) {
+          pvVar5 = (void *)0x0;
         }
         if (((ulonglong)VStack_30.m_impl & 1) != 0) {
           hkReflect::Detail::Impl::removeReference
@@ -2977,18 +2981,18 @@ LAB_141b8e684:
       }
       hkSerialize::InplaceLoad::~InplaceLoad(&IStack_40);
       this = s_havokPhysicsFXHKShapes;
-      if (pvVar6 == (void *)0x0) {
+      if (pvVar5 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
                            ,0xd7,ASSERT_TYPE_ASSERT,"(shapeTuple)","%s");
       }
-      pvStackX_8 = pvVar6;
-      XStackX_10 = param_1;
-      phVar5 = hkMemHeapAllocator();
-      uVar7 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
+      pvStackX_8 = pvVar5;
+      XStackX_10 = header;
+      alloc = hkMemHeapAllocator();
+      uVar6 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
               insert((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)this,phVar5,(ulong64 *)&XStackX_10,(ulong64 *)&pvStackX_8);
-      if (uVar7 == 0) {
+                      *)this,alloc,(ulong64 *)&XStackX_10,(ulong64 *)&pvStackX_8);
+      if (uVar6 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
                            ,0xda,ASSERT_TYPE_ASSERT,
@@ -2999,12 +3003,12 @@ LAB_141b8e684:
       Sys_CheckReleaseLock(&s_havokPhysicsFXAssetLock);
       return;
     }
-    if (pPVar2 == param_1.physicsLibrary) {
-      iVar10 = 0;
+    if (pPVar2 == header.physicsLibrary) {
+      iVar9 = 0;
       goto LAB_141b8e684;
     }
-    uVar7 = uVar7 + 1 & iVar9 - 1U;
-    pPVar2 = *(PhysicsLibrary **)(lVar1 + (longlong)(int)uVar7 * 8);
+    uVar6 = uVar6 + 1 & iVar8 - 1U;
+    pPVar2 = *(PhysicsLibrary **)(lVar1 + (longlong)(int)uVar6 * 8);
   } while( true );
 }
 
@@ -3037,10 +3041,10 @@ LAB_141b8e684:
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleasePhysicsFXShape(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleasePhysicsFXShape(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
-  PhysicsFX_ReleasePhysicsFXShape(param_1.physicsFXShape,param_2 == OWNS_RESOURCES);
+  PhysicsFX_ReleasePhysicsFXShape(header.physicsFXShape,releaseType == OWNS_RESOURCES);
   return;
 }
 
@@ -3079,7 +3083,7 @@ void __cdecl DB_ReleasePhysicsFXShape(XAssetHeader param_1,DB_ReleaseType param_
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_SwapPhysicsFXShape(XAssetHeader param_1,XAssetHeader param_2)
+void __cdecl DB_SwapPhysicsFXShape(XAssetHeader from,XAssetHeader to)
 
 {
   int *piVar1;
@@ -3144,11 +3148,11 @@ void __cdecl DB_SwapPhysicsFXShape(XAssetHeader param_1,XAssetHeader param_2)
                        "%s\n\tHavokPhysicsFX - calling SwapPhysicsFXShape but HK Shape pointer map is NULL"
                       );
   }
-  XStackX_8 = param_1;
+  XStackX_8 = from;
   pDVar19 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::findKey
                       ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                         *)s_havokPhysicsFXHKShapes,(ulong64 *)&XStackX_8);
-  XStackX_10 = param_2;
+  XStackX_10 = to;
   pDVar20 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::findKey
                       ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                         *)s_havokPhysicsFXHKShapes,(ulong64 *)&XStackX_10);
@@ -3168,7 +3172,7 @@ void __cdecl DB_SwapPhysicsFXShape(XAssetHeader param_1,XAssetHeader param_2)
            (*(longlong *)&s_havokPhysicsFXHKShapes->m_map + 8 + (longlong)(int)pDVar19 * 0x10);
   XVar3 = *(XAssetHeader *)
            (*(longlong *)&s_havokPhysicsFXHKShapes->m_map + 8 + (longlong)(int)pDVar20 * 0x10);
-  XStackX_18 = param_1;
+  XStackX_18 = from;
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
              s_havokPhysicsFXHKShapes,(ulong64 *)&XStackX_8);
@@ -3178,7 +3182,7 @@ void __cdecl DB_SwapPhysicsFXShape(XAssetHeader param_1,XAssetHeader param_2)
                        ,0x10f,ASSERT_TYPE_ASSERT,
                        "(s_havokPhysicsFXHKShapes->remove( from ).isSuccess())","%s");
   }
-  XStackX_20 = param_2;
+  XStackX_20 = to;
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
              s_havokPhysicsFXHKShapes,(ulong64 *)&XStackX_10);
@@ -3205,28 +3209,28 @@ void __cdecl DB_SwapPhysicsFXShape(XAssetHeader param_1,XAssetHeader param_2)
                        ,0x113,ASSERT_TYPE_ASSERT,
                        "(s_havokPhysicsFXShapes->remove( to ).isSuccess())","%s");
   }
-  pcVar9 = (param_2.physicsAsset)->havokData;
-  pcVar10 = (param_2.physicsLibrary)->havokData;
-  pcVar11 = (param_2.physicsFXShape)->soundAlias;
-  pcVar12 = (param_1.physicsLibrary)->name;
-  pcVar13 = (param_1.physicsAsset)->havokData;
-  pcVar14 = (param_1.physicsLibrary)->havokData;
-  pcVar15 = (param_1.physicsFXShape)->soundAlias;
-  pPVar6 = (param_1.physicsAsset)->simulationCategories;
-  puVar7 = (param_1.physicsAsset)->bodyContents;
-  (param_1.physicsLibrary)->name = (param_2.physicsLibrary)->name;
-  (param_1.physicsAsset)->havokData = pcVar9;
-  (param_1.physicsLibrary)->havokData = pcVar10;
-  (param_1.physicsFXShape)->soundAlias = pcVar11;
-  puVar8 = (param_2.physicsAsset)->bodyContents;
-  (param_1.physicsAsset)->simulationCategories = (param_2.physicsAsset)->simulationCategories;
-  (param_1.physicsAsset)->bodyContents = puVar8;
-  (param_2.physicsLibrary)->name = pcVar12;
-  (param_2.physicsAsset)->havokData = pcVar13;
-  (param_2.physicsLibrary)->havokData = pcVar14;
-  (param_2.physicsFXShape)->soundAlias = pcVar15;
-  (param_2.physicsAsset)->simulationCategories = pPVar6;
-  (param_2.physicsAsset)->bodyContents = puVar7;
+  pcVar9 = (to.physicsAsset)->havokData;
+  pcVar10 = (to.physicsLibrary)->havokData;
+  pcVar11 = (to.physicsFXShape)->soundAlias;
+  pcVar12 = (from.physicsLibrary)->name;
+  pcVar13 = (from.physicsAsset)->havokData;
+  pcVar14 = (from.physicsLibrary)->havokData;
+  pcVar15 = (from.physicsFXShape)->soundAlias;
+  pPVar6 = (from.physicsAsset)->simulationCategories;
+  puVar7 = (from.physicsAsset)->bodyContents;
+  (from.physicsLibrary)->name = (to.physicsLibrary)->name;
+  (from.physicsAsset)->havokData = pcVar9;
+  (from.physicsLibrary)->havokData = pcVar10;
+  (from.physicsFXShape)->soundAlias = pcVar11;
+  puVar8 = (to.physicsAsset)->bodyContents;
+  (from.physicsAsset)->simulationCategories = (to.physicsAsset)->simulationCategories;
+  (from.physicsAsset)->bodyContents = puVar8;
+  (to.physicsLibrary)->name = pcVar12;
+  (to.physicsAsset)->havokData = pcVar13;
+  (to.physicsLibrary)->havokData = pcVar14;
+  (to.physicsFXShape)->soundAlias = pcVar15;
+  (to.physicsAsset)->simulationCategories = pPVar6;
+  (to.physicsAsset)->bodyContents = puVar7;
   iVar24 = *(int *)&(this->m_elem).field_0x8;
   piVar1 = &this->m_numElems;
   this_00 = this;
@@ -3236,18 +3240,18 @@ void __cdecl DB_SwapPhysicsFXShape(XAssetHeader param_1,XAssetHeader param_2)
     iVar24 = *(int *)&(this->m_elem).field_0x8;
     this_00 = s_havokPhysicsFXShapes;
   }
-  uVar23 = param_1._0_4_ * -0x61c8864f;
+  uVar23 = from._0_4_ * -0x61c8864f;
   iVar26 = 1;
   iVar25 = 1;
-  uVar22 = param_1._4_4_ * -0x61c8864f;
+  uVar22 = from._4_4_ * -0x61c8864f;
   uVar23 = uVar23 >> 0x18 | (uVar23 & 0xff0000) >> 8 | (uVar23 & 0xff00) << 8 |
-           param_1._0_4_ * -0x4f000000;
+           from._0_4_ * -0x4f000000;
   uVar22 = uVar22 >> 0x18 | (uVar22 & 0xff0000) >> 8 | (uVar22 & 0xff00) << 8 |
-           param_1._4_4_ * -0x4f000000;
+           from._4_4_ * -0x4f000000;
   uVar22 = ((uVar23 >> 2) + 0x9e3779b9 + uVar22 * 0x40 + uVar23 ^ uVar22) & iVar24 - 1U;
   pPVar4 = *(PhysicsLibrary **)(*(longlong *)&this->m_elem + (longlong)(int)uVar22 * 8);
   while (pPVar4 != (PhysicsLibrary *)0xffffffffffffffff) {
-    if (pPVar4 == param_1.physicsLibrary) {
+    if (pPVar4 == from.physicsLibrary) {
       iVar25 = 0;
       break;
     }
@@ -3255,7 +3259,7 @@ void __cdecl DB_SwapPhysicsFXShape(XAssetHeader param_1,XAssetHeader param_2)
     pPVar4 = *(PhysicsLibrary **)(*(longlong *)&this->m_elem + (longlong)(int)uVar22 * 8);
   }
   *piVar1 = *piVar1 + iVar25;
-  *(XAssetHeader *)(*(longlong *)&this->m_elem + (longlong)(int)uVar22 * 8) = param_1;
+  *(XAssetHeader *)(*(longlong *)&this->m_elem + (longlong)(int)uVar22 * 8) = from;
   if (iVar25 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
@@ -3267,12 +3271,12 @@ void __cdecl DB_SwapPhysicsFXShape(XAssetHeader param_1,XAssetHeader param_2)
               (this_00,(int)&XStackX_8);
     iVar24 = *(int *)&(this_00->m_elem).field_0x8;
   }
-  uVar23 = param_2._0_4_ * -0x61c8864f;
-  uVar22 = param_2._4_4_ * -0x61c8864f;
+  uVar23 = to._0_4_ * -0x61c8864f;
+  uVar22 = to._4_4_ * -0x61c8864f;
   uVar23 = uVar23 >> 0x18 | (uVar23 & 0xff0000) >> 8 | (uVar23 & 0xff00) << 8 |
-           param_2._0_4_ * -0x4f000000;
+           to._0_4_ * -0x4f000000;
   uVar22 = uVar22 >> 0x18 | (uVar22 & 0xff0000) >> 8 | (uVar22 & 0xff00) << 8 |
-           param_2._4_4_ * -0x4f000000;
+           to._4_4_ * -0x4f000000;
   lVar5 = *(longlong *)&this_00->m_elem;
   uVar22 = ((uVar23 >> 2) + 0x9e3779b9 + uVar22 * 0x40 + uVar23 ^ uVar22) & iVar24 - 1U;
   pPVar4 = *(PhysicsLibrary **)(lVar5 + (longlong)(int)uVar22 * 8);
@@ -3280,7 +3284,7 @@ void __cdecl DB_SwapPhysicsFXShape(XAssetHeader param_1,XAssetHeader param_2)
     if (pPVar4 == (PhysicsLibrary *)0xffffffffffffffff) {
 LAB_141b9159d:
       this_00->m_numElems = this_00->m_numElems + iVar26;
-      *(XAssetHeader *)(lVar5 + (longlong)(int)uVar22 * 8) = param_2;
+      *(XAssetHeader *)(lVar5 + (longlong)(int)uVar22 * 8) = to;
       phVar16 = s_havokPhysicsFXHKShapes;
       if (iVar26 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -3288,7 +3292,7 @@ LAB_141b9159d:
                            ,0x11a,ASSERT_TYPE_ASSERT,"(s_havokPhysicsFXShapes->insert( to ))","%s");
       }
       XStackX_8 = XVar2;
-      XStackX_18 = param_2;
+      XStackX_18 = to;
       phVar21 = hkMemHeapAllocator();
       uVar22 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
                insert((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
@@ -3301,7 +3305,7 @@ LAB_141b9159d:
                            "(s_havokPhysicsFXHKShapes->insert( to, fromShapeTuple ))","%s");
       }
       XStackX_10 = XVar3;
-      XStackX_20 = param_1;
+      XStackX_20 = from;
       phVar21 = hkMemHeapAllocator();
       uVar22 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
                insert((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
@@ -3317,7 +3321,7 @@ LAB_141b9159d:
       Sys_CheckReleaseLock(&s_havokPhysicsFXAssetLock);
       return;
     }
-    if (pPVar4 == param_2.physicsLibrary) {
+    if (pPVar4 == to.physicsLibrary) {
       iVar26 = 0;
       goto LAB_141b9159d;
     }
@@ -3360,7 +3364,7 @@ LAB_141b9159d:
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_MovePhysicsFXShape(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType param_3)
+void __cdecl DB_MovePhysicsFXShape(XAssetHeader from,XAssetHeader to,DB_ReleaseType toReleaseType)
 
 {
   char *pcVar1;
@@ -3378,11 +3382,11 @@ void __cdecl DB_MovePhysicsFXShape(XAssetHeader param_1,XAssetHeader param_2,DB_
   Dummy *pDVar10;
   undefined4 extraout_var;
   undefined4 extraout_var_00;
-  hkMemoryAllocator *phVar11;
+  hkMemoryAllocator *alloc;
+  uint uVar11;
   uint uVar12;
-  uint uVar13;
+  int iVar13;
   int iVar14;
-  int iVar15;
   char *pcStackX_8;
   XAssetHeader XStackX_10;
   XAssetHeader XStackX_18;
@@ -3414,7 +3418,7 @@ void __cdecl DB_MovePhysicsFXShape(XAssetHeader param_1,XAssetHeader param_2,DB_
                        "%s\n\tHavokPhysicsFX - calling MovePhysicsFXShape but HK Shape pointer map is NULL"
                       );
   }
-  XStackX_10 = param_1;
+  XStackX_10 = from;
   pDVar10 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::findKey
                       ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                         *)s_havokPhysicsFXHKShapes,(ulong64 *)&XStackX_10);
@@ -3426,7 +3430,7 @@ void __cdecl DB_MovePhysicsFXShape(XAssetHeader param_1,XAssetHeader param_2,DB_
   }
   pcVar1 = *(char **)(*(longlong *)&s_havokPhysicsFXHKShapes->m_map + 8 +
                      (longlong)(int)pDVar10 * 0x10);
-  XStackX_18 = param_1;
+  XStackX_18 = from;
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
              s_havokPhysicsFXHKShapes,(ulong64 *)&pcStackX_8);
@@ -3436,7 +3440,7 @@ void __cdecl DB_MovePhysicsFXShape(XAssetHeader param_1,XAssetHeader param_2,DB_
                        ,0x134,ASSERT_TYPE_ASSERT,
                        "(s_havokPhysicsFXHKShapes->remove( from ).isSuccess())","%s");
   }
-  XStackX_20 = param_2;
+  XStackX_20 = to;
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
              s_havokPhysicsFXHKShapes,(ulong64 *)&XStackX_10);
@@ -3463,50 +3467,50 @@ void __cdecl DB_MovePhysicsFXShape(XAssetHeader param_1,XAssetHeader param_2,DB_
                        ,0x138,ASSERT_TYPE_ASSERT,
                        "(s_havokPhysicsFXShapes->remove( to ).isSuccess())","%s");
   }
-  pcVar5 = (param_1.physicsAsset)->havokData;
-  pcVar6 = (param_1.physicsLibrary)->havokData;
-  pcVar7 = (param_1.physicsFXShape)->soundAlias;
-  (param_2.physicsLibrary)->name = (param_1.physicsLibrary)->name;
-  (param_2.physicsAsset)->havokData = pcVar5;
-  (param_2.physicsLibrary)->havokData = pcVar6;
-  (param_2.physicsFXShape)->soundAlias = pcVar7;
-  puVar4 = (param_1.physicsAsset)->bodyContents;
-  (param_2.physicsAsset)->simulationCategories = (param_1.physicsAsset)->simulationCategories;
-  (param_2.physicsAsset)->bodyContents = puVar4;
-  iVar14 = *(int *)&(this->m_elem).field_0x8;
-  if (iVar14 + -1 < this->m_numElems * 2) {
+  pcVar5 = (from.physicsAsset)->havokData;
+  pcVar6 = (from.physicsLibrary)->havokData;
+  pcVar7 = (from.physicsFXShape)->soundAlias;
+  (to.physicsLibrary)->name = (from.physicsLibrary)->name;
+  (to.physicsAsset)->havokData = pcVar5;
+  (to.physicsLibrary)->havokData = pcVar6;
+  (to.physicsFXShape)->soundAlias = pcVar7;
+  puVar4 = (from.physicsAsset)->bodyContents;
+  (to.physicsAsset)->simulationCategories = (from.physicsAsset)->simulationCategories;
+  (to.physicsAsset)->bodyContents = puVar4;
+  iVar13 = *(int *)&(this->m_elem).field_0x8;
+  if (iVar13 + -1 < this->m_numElems * 2) {
     hkSet<PhysicsFXShape_*,hkContainerHeapAllocator,hkMapOperations<PhysicsFXShape_*>_>::resizeTable
               (this,(int)&pcStackX_8);
-    iVar14 = *(int *)&(this->m_elem).field_0x8;
+    iVar13 = *(int *)&(this->m_elem).field_0x8;
   }
-  uVar13 = param_2._0_4_ * -0x61c8864f;
-  iVar15 = 1;
-  uVar12 = param_2._4_4_ * -0x61c8864f;
-  uVar13 = uVar13 >> 0x18 | (uVar13 & 0xff0000) >> 8 | (uVar13 & 0xff00) << 8 |
-           param_2._0_4_ * -0x4f000000;
+  uVar12 = to._0_4_ * -0x61c8864f;
+  iVar14 = 1;
+  uVar11 = to._4_4_ * -0x61c8864f;
   uVar12 = uVar12 >> 0x18 | (uVar12 & 0xff0000) >> 8 | (uVar12 & 0xff00) << 8 |
-           param_2._4_4_ * -0x4f000000;
+           to._0_4_ * -0x4f000000;
+  uVar11 = uVar11 >> 0x18 | (uVar11 & 0xff0000) >> 8 | (uVar11 & 0xff00) << 8 |
+           to._4_4_ * -0x4f000000;
   lVar2 = *(longlong *)&this->m_elem;
-  uVar12 = ((uVar13 >> 2) + 0x9e3779b9 + uVar12 * 0x40 + uVar13 ^ uVar12) & iVar14 - 1U;
-  pPVar3 = *(PhysicsLibrary **)(lVar2 + (longlong)(int)uVar12 * 8);
+  uVar11 = ((uVar12 >> 2) + 0x9e3779b9 + uVar11 * 0x40 + uVar12 ^ uVar11) & iVar13 - 1U;
+  pPVar3 = *(PhysicsLibrary **)(lVar2 + (longlong)(int)uVar11 * 8);
   do {
     if (pPVar3 == (PhysicsLibrary *)0xffffffffffffffff) {
 LAB_141b902bd:
-      this->m_numElems = this->m_numElems + iVar15;
-      *(XAssetHeader *)(lVar2 + (longlong)(int)uVar12 * 8) = param_2;
+      this->m_numElems = this->m_numElems + iVar14;
+      *(XAssetHeader *)(lVar2 + (longlong)(int)uVar11 * 8) = to;
       this_00 = s_havokPhysicsFXHKShapes;
-      if (iVar15 == 0) {
+      if (iVar14 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
                            ,0x13e,ASSERT_TYPE_ASSERT,"(s_havokPhysicsFXShapes->insert( to ))","%s");
       }
       pcStackX_8 = pcVar1;
-      XStackX_18 = param_2;
-      phVar11 = hkMemHeapAllocator();
-      uVar12 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
+      XStackX_18 = to;
+      alloc = hkMemHeapAllocator();
+      uVar11 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
                insert((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                       *)this_00,phVar11,(ulong64 *)&XStackX_18,(ulong64 *)&pcStackX_8);
-      if (uVar12 == 0) {
+                       *)this_00,alloc,(ulong64 *)&XStackX_18,(ulong64 *)&pcStackX_8);
+      if (uVar11 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsfxassets.cpp"
                            ,0x140,ASSERT_TYPE_ASSERT,
@@ -3517,12 +3521,12 @@ LAB_141b902bd:
       Sys_CheckReleaseLock(&s_havokPhysicsFXAssetLock);
       return;
     }
-    if (pPVar3 == param_2.physicsLibrary) {
-      iVar15 = 0;
+    if (pPVar3 == to.physicsLibrary) {
+      iVar14 = 0;
       goto LAB_141b902bd;
     }
-    uVar12 = uVar12 + 1 & iVar14 - 1U;
-    pPVar3 = *(PhysicsLibrary **)(lVar2 + (longlong)(int)uVar12 * 8);
+    uVar11 = uVar11 + 1 & iVar13 - 1U;
+    pPVar3 = *(PhysicsLibrary **)(lVar2 + (longlong)(int)uVar11 * 8);
   } while( true );
 }
 
@@ -3556,7 +3560,7 @@ LAB_141b902bd:
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CopyPhysicsFXShape(XAssetHeader param_1,XAssetHeader param_2,char *param_3)
+void __cdecl DB_CopyPhysicsFXShape(XAssetHeader from,XAssetHeader to,char *toNewAssetName)
 
 {
   if (s_largestAssetPoolItem < 0x30) {
@@ -3566,9 +3570,9 @@ void __cdecl DB_CopyPhysicsFXShape(XAssetHeader param_1,XAssetHeader param_2,cha
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x30);
-  DB_SetXAssetHeaderName(5,param_2,param_3);
-  PhysicsFX_CopyPhysicsFXShape(param_1.physicsFXShape,param_2.physicsFXShape);
+  memcpy(to.data,from.data,0x30);
+  DB_SetXAssetHeaderName(5,to,toNewAssetName);
+  PhysicsFX_CopyPhysicsFXShape(from.physicsFXShape,to.physicsFXShape);
   return;
 }
 
@@ -3602,15 +3606,15 @@ void __cdecl DB_CopyPhysicsFXShape(XAssetHeader param_1,XAssetHeader param_2,cha
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_PhysicsDebugData(PhysicsDebugData **param_1)
+void __cdecl Load_PhysicsDebugData(PhysicsDebugData **physicsDebugData)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].physicsDebugData = *param_1;
+  local_res8[0].physicsDebugData = *physicsDebugData;
   XVar1 = DB_AddXAsset(ASSET_TYPE_PHYSICS_DEBUG_DATA,local_res8);
-  *param_1 = (PhysicsDebugData *)XVar1;
+  *physicsDebugData = (PhysicsDebugData *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -3645,12 +3649,12 @@ void __cdecl Load_PhysicsDebugData(PhysicsDebugData **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_PhysicsDebugData(PhysicsDebugData *param_1,int param_2)
+int __cdecl Mark_PhysicsDebugData(PhysicsDebugData *physicsDebugData,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_PHYSICS_DEBUG_DATA,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_PHYSICS_DEBUG_DATA,(XAssetHeader)physicsDebugData,inuse);
   return iVar1;
 }
 
@@ -3684,10 +3688,10 @@ int __cdecl Mark_PhysicsDebugData(PhysicsDebugData *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreatePhysicsDebugData(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreatePhysicsDebugData(XAssetHeader header,DB_CreateType createType)
 
 {
-  g_PhysPerfTrack_DebugData = param_1.physicsDebugData;
+  g_PhysPerfTrack_DebugData = header.physicsDebugData;
   return;
 }
 
@@ -3721,7 +3725,7 @@ void __cdecl DB_CreatePhysicsDebugData(XAssetHeader param_1,DB_CreateType param_
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleasePhysicsDebugData(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleasePhysicsDebugData(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
   g_PhysPerfTrack_DebugData = (PhysicsDebugData *)0x0;
@@ -3758,15 +3762,15 @@ void __cdecl DB_ReleasePhysicsDebugData(XAssetHeader param_1,DB_ReleaseType para
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_ScriptDebugData(ScriptDebugData **param_1)
+void __cdecl Load_ScriptDebugData(ScriptDebugData **scriptDebugData)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].scriptDebugData = *param_1;
+  local_res8[0].scriptDebugData = *scriptDebugData;
   XVar1 = DB_AddXAsset(ASSET_TYPE_SCRIPT_DEBUG_DATA,local_res8);
-  *param_1 = (ScriptDebugData *)XVar1;
+  *scriptDebugData = (ScriptDebugData *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -3801,12 +3805,12 @@ void __cdecl Load_ScriptDebugData(ScriptDebugData **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_ScriptDebugData(ScriptDebugData *param_1,int param_2)
+int __cdecl Mark_ScriptDebugData(ScriptDebugData *scriptDebugData,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_SCRIPT_DEBUG_DATA,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_SCRIPT_DEBUG_DATA,(XAssetHeader)scriptDebugData,inuse);
   return iVar1;
 }
 
@@ -3840,7 +3844,7 @@ int __cdecl Mark_ScriptDebugData(ScriptDebugData *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreateScriptDebugData(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreateScriptDebugData(XAssetHeader header,DB_CreateType createType)
 
 {
   ushort uVar1;
@@ -3851,7 +3855,7 @@ void __cdecl DB_CreateScriptDebugData(XAssetHeader param_1,DB_CreateType param_2
       if (uVar1 < 0x20) {
         if (s_ScriptDebugData[uVar1] == (ScriptDebugData *)0x0) {
           s_ScriptDebugDataCount = s_ScriptDebugDataCount + 1;
-          *(XAssetHeader *)(s_ScriptDebugData + uVar1) = param_1;
+          *(XAssetHeader *)(s_ScriptDebugData + uVar1) = header;
           return;
         }
                     /* WARNING: Subroutine does not return */
@@ -3898,7 +3902,7 @@ void __cdecl DB_CreateScriptDebugData(XAssetHeader param_1,DB_CreateType param_2
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseScriptDebugData(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseScriptDebugData(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
   ScriptDebugData **ppSVar1;
@@ -3907,7 +3911,7 @@ void __cdecl DB_ReleaseScriptDebugData(XAssetHeader param_1,DB_ReleaseType param
   ppSVar1 = s_ScriptDebugData;
   lVar2 = 0x20;
   do {
-    if ((PhysicsLibrary *)*ppSVar1 == param_1.physicsLibrary) {
+    if ((PhysicsLibrary *)*ppSVar1 == header.physicsLibrary) {
       *ppSVar1 = (ScriptDebugData *)0x0;
       s_ScriptDebugDataCount = s_ScriptDebugDataCount - 1;
     }
@@ -3950,15 +3954,15 @@ void __cdecl DB_ReleaseScriptDebugData(XAssetHeader param_1,DB_ReleaseType param
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_XAnimPartsAsset(XAnimParts **param_1)
+void __cdecl Load_XAnimPartsAsset(XAnimParts **parts)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].parts = *param_1;
+  local_res8[0].parts = *parts;
   XVar1 = DB_AddXAsset(ASSET_TYPE_XANIMPARTS,local_res8);
-  *param_1 = (XAnimParts *)XVar1;
+  *parts = (XAnimParts *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -3993,12 +3997,12 @@ void __cdecl Load_XAnimPartsAsset(XAnimParts **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_XAnimPartsAsset(XAnimParts *param_1,int param_2)
+int __cdecl Mark_XAnimPartsAsset(XAnimParts *parts,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_XANIMPARTS,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_XANIMPARTS,(XAssetHeader)parts,inuse);
   return iVar1;
 }
 
@@ -4032,15 +4036,15 @@ int __cdecl Mark_XAnimPartsAsset(XAnimParts *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_XCamAsset(XCam **param_1)
+void __cdecl Load_XCamAsset(XCam **xcam)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].xcam = *param_1;
+  local_res8[0].xcam = *xcam;
   XVar1 = DB_AddXAsset(ASSET_TYPE_XCAM,local_res8);
-  *param_1 = (XCam *)XVar1;
+  *xcam = (XCam *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -4075,12 +4079,12 @@ void __cdecl Load_XCamAsset(XCam **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_XCamAsset(XCam *param_1,int param_2)
+int __cdecl Mark_XCamAsset(XCam *xcam,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_XCAM,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_XCAM,(XAssetHeader)xcam,inuse);
   return iVar1;
 }
 
@@ -4114,15 +4118,15 @@ int __cdecl Mark_XCamAsset(XCam *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_CamoAsset(Camo **param_1)
+void __cdecl Load_CamoAsset(Camo **camo)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].camo = *param_1;
+  local_res8[0].camo = *camo;
   XVar1 = DB_AddXAsset(ASSET_TYPE_CAMO,local_res8);
-  *param_1 = (Camo *)XVar1;
+  *camo = (Camo *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -4157,12 +4161,12 @@ void __cdecl Load_CamoAsset(Camo **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_CamoAsset(Camo *param_1,int param_2)
+int __cdecl Mark_CamoAsset(Camo *camo,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_CAMO,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_CAMO,(XAssetHeader)camo,inuse);
   return iVar1;
 }
 
@@ -4185,12 +4189,12 @@ int __cdecl Mark_CamoAsset(Camo *param_1,int param_2)
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-uint __cdecl DB_GetCamoIndex(Camo *param_1)
+uint __cdecl DB_GetCamoIndex(Camo *camo)
 
 {
   uint uVar1;
   
-  uVar1 = DB_AssetPool_GetItemIndex<Camo>(ASSET_TYPE_CAMO,param_1);
+  uVar1 = DB_AssetPool_GetItemIndex<Camo>(ASSET_TYPE_CAMO,camo);
   return uVar1;
 }
 
@@ -4214,7 +4218,7 @@ uint __cdecl DB_GetCamoIndex(Camo *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-Camo * __cdecl DB_GetCamoAtIndex(uint param_1)
+Camo * __cdecl DB_GetCamoAtIndex(uint camoIndex)
 
 {
   if (s_assetPoolMem[0x5f] == (void *)0x0) {
@@ -4228,14 +4232,14 @@ Camo * __cdecl DB_GetCamoAtIndex(uint param_1)
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (0x1fd < param_1) {
+  if (0x1fd < camoIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xfd,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( DB_GetPoolSize( assetType ) )",
                        "index doesn\'t index DB_GetPoolSize( assetType )\n\t%i not in [0, %i)");
   }
-  return (Camo *)((ulonglong)param_1 * 0xb8 + (longlong)s_assetPoolMem[0x5f]);
+  return (Camo *)((ulonglong)camoIndex * 0xb8 + (longlong)s_assetPoolMem[0x5f]);
 }
 
 
@@ -4270,15 +4274,15 @@ Camo * __cdecl DB_GetCamoAtIndex(uint param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-XAssetHeader __cdecl DB_AllocXModel(XAssetType param_1)
+XAssetHeader __cdecl DB_AllocXModel(XAssetType assetType)
 
 {
   undefined8 *puVar1;
-  void *pvVar2;
-  uint uVar3;
+  void *model;
+  uint uVar2;
   
-  pvVar2 = s_assetPools[9].m_freeHead;
-  if (param_1 != ASSET_TYPE_XMODEL) {
+  model = s_assetPools[9].m_freeHead;
+  if (assetType != ASSET_TYPE_XMODEL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x340,
                        ASSERT_TYPE_ASSERT,"( assetType ) == ( ASSET_TYPE_XMODEL )",
@@ -4286,17 +4290,17 @@ XAssetHeader __cdecl DB_AllocXModel(XAssetType param_1)
   }
   if (s_assetPools[9].m_freeHead != (void *)0x0) {
     s_assetPools[9].m_usedCount = s_assetPools[9].m_usedCount + 1;
-    uVar3 = s_assetPools[9].m_usedCount;
+    uVar2 = s_assetPools[9].m_usedCount;
     if (s_assetPools[9].m_usedCount < s_assetPools[9].m_maxUsedCount) {
-      uVar3 = s_assetPools[9].m_maxUsedCount;
+      uVar2 = s_assetPools[9].m_maxUsedCount;
     }
     puVar1 = (undefined8 *)((longlong)s_assetPools[9].m_freeHead + 0x4c);
     s_assetPools[9].m_freeHead = *(void **)s_assetPools[9].m_freeHead;
-    s_assetPools[9].m_maxUsedCount = uVar3;
+    s_assetPools[9].m_maxUsedCount = uVar2;
     *puVar1 = 0;
-    *(undefined4 *)((longlong)pvVar2 + 0x54) = 0;
-    Stream_DBAllocModel(pvVar2);
-    return (XAssetHeader)pvVar2;
+    *(undefined4 *)((longlong)model + 0x54) = 0;
+    Stream_DBAllocModel(model);
+    return (XAssetHeader)model;
   }
   return (XAssetHeader)(PhysicsLibrary *)0x0;
 }
@@ -4331,22 +4335,22 @@ XAssetHeader __cdecl DB_AllocXModel(XAssetType param_1)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_FreeXModel(XAssetType param_1,XAssetHeader param_2)
+void __cdecl DB_FreeXModel(XAssetType assetType,XAssetHeader header)
 
 {
-  Stream_DBFreeModel(param_2.model);
-  if (param_1 != ASSET_TYPE_XMODEL) {
+  Stream_DBFreeModel(header.model);
+  if (assetType != ASSET_TYPE_XMODEL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x359,
                        ASSERT_TYPE_ASSERT,"( assetType ) == ( ASSET_TYPE_XMODEL )",
                        "%s == %s\n\t%u, %u");
   }
-  if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x35a,
                        ASSERT_TYPE_ASSERT,"(header.data)","%s");
   }
-  DB_AssetPool::Free(s_assetPools + 9,param_2.data);
+  DB_AssetPool::Free(s_assetPools + 9,header.data);
   return;
 }
 
@@ -4380,15 +4384,15 @@ void __cdecl DB_FreeXModel(XAssetType param_1,XAssetHeader param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_XModelSurfsAsset(XModelSurfs **param_1)
+void __cdecl Load_XModelSurfsAsset(XModelSurfs **modelSurfs)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].modelSurfs = *param_1;
+  local_res8[0].modelSurfs = *modelSurfs;
   XVar1 = DB_AddXAsset(ASSET_TYPE_XMODEL_SURFS,local_res8);
-  *param_1 = (XModelSurfs *)XVar1;
+  *modelSurfs = (XModelSurfs *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -4423,12 +4427,12 @@ void __cdecl Load_XModelSurfsAsset(XModelSurfs **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_XModelSurfsAsset(XModelSurfs *param_1,int param_2)
+int __cdecl Mark_XModelSurfsAsset(XModelSurfs *modelSurfs,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_XMODEL_SURFS,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_XMODEL_SURFS,(XAssetHeader)modelSurfs,inuse);
   return iVar1;
 }
 
@@ -4461,7 +4465,7 @@ int __cdecl Mark_XModelSurfsAsset(XModelSurfs *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreateXModelSurfs(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreateXModelSurfs(XAssetHeader header,DB_CreateType createType)
 
 {
   bool bVar1;
@@ -4472,17 +4476,17 @@ void __cdecl DB_CreateXModelSurfs(XAssetHeader param_1,DB_CreateType param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x16e,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x16f,ASSERT_TYPE_ASSERT,"(mesh)","%s");
   }
-  if ((param_1.parts)->randomDataByte == (uchar *)0x0) {
+  if ((header.parts)->randomDataByte == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x170,ASSERT_TYPE_ASSERT,"(mesh->shared)","%s");
   }
-  bVar1 = XModelSurfs_IsStreamed(param_1.modelSurfs);
+  bVar1 = XModelSurfs_IsStreamed(header.modelSurfs);
   if (bVar1) {
     bVar1 = DB_IsDoingStreamOnlyWork();
     if (bVar1) {
@@ -4492,7 +4496,7 @@ void __cdecl DB_CreateXModelSurfs(XAssetHeader param_1,DB_CreateType param_2)
                          "transients shouldn\'t contain streamed meshes as that\'s not supported by the streamer!"
                         );
     }
-    if (**(longlong **)&(param_1.streamingInfo)->alwaysloadedFlagSets[0].modelSurfCount != 0) {
+    if (**(longlong **)&(header.streamingInfo)->alwaysloadedFlagSets[0].modelSurfCount != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                          ,0x175,ASSERT_TYPE_ASSERT,
@@ -4506,17 +4510,17 @@ void __cdecl DB_CreateXModelSurfs(XAssetHeader param_1,DB_CreateType param_2)
 
 // 140C0CC30  DB_ReleaseXModelSurfsXSurfaces  (database/db_assethandlers.cpp:893)
 
-void __cdecl DB_ReleaseXModelSurfsXSurfaces(XModelSurfs *param_1)
+void __cdecl DB_ReleaseXModelSurfsXSurfaces(XModelSurfs *modelSurfs)
 
 {
   ushort uVar1;
   
   uVar1 = 0;
-  if (param_1->numsurfs != 0) {
+  if (modelSurfs->numsurfs != 0) {
     do {
-      XSurfaceReleaseResources(param_1->surfs + uVar1);
+      XSurfaceReleaseResources(modelSurfs->surfs + uVar1);
       uVar1 = uVar1 + 1;
-    } while (uVar1 < param_1->numsurfs);
+    } while (uVar1 < modelSurfs->numsurfs);
   }
   return;
 }
@@ -4550,19 +4554,19 @@ void __cdecl DB_ReleaseXModelSurfsXSurfaces(XModelSurfs *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseXModelSurfs(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseXModelSurfs(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
   ushort uVar1;
   
-  if ((param_2 == OWNS_RESOURCES) && (uVar1 = 0, (param_1.modelSurfs)->numsurfs != 0)) {
+  if ((releaseType == OWNS_RESOURCES) && (uVar1 = 0, (header.modelSurfs)->numsurfs != 0)) {
     do {
       XSurfaceReleaseResources
-                ((XSurface *)((param_1.physicsAsset)->havokData + (ulonglong)uVar1 * 0xc0));
+                ((XSurface *)((header.physicsAsset)->havokData + (ulonglong)uVar1 * 0xc0));
       uVar1 = uVar1 + 1;
-    } while (uVar1 < (param_1.modelSurfs)->numsurfs);
+    } while (uVar1 < (header.modelSurfs)->numsurfs);
   }
-  Stream_DBPreReleaseMesh(param_1.modelSurfs);
+  Stream_DBPreReleaseMesh(header.modelSurfs);
   return;
 }
 
@@ -4596,11 +4600,11 @@ void __cdecl DB_ReleaseXModelSurfs(XAssetHeader param_1,DB_ReleaseType param_2)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_SwapXModelSurfs(XAssetHeader param_1,XAssetHeader param_2)
+void __cdecl DB_SwapXModelSurfs(XAssetHeader from,XAssetHeader to)
 
 {
-  Stream_DBPreSwapMesh(param_1.modelSurfs,param_2.modelSurfs);
-  DB_SwapXAssetDefault(param_1,param_2,ASSET_TYPE_XMODEL_SURFS);
+  Stream_DBPreSwapMesh(from.modelSurfs,to.modelSurfs);
+  DB_SwapXAssetDefault(from,to,ASSET_TYPE_XMODEL_SURFS);
   return;
 }
 
@@ -4633,7 +4637,7 @@ void __cdecl DB_SwapXModelSurfs(XAssetHeader param_1,XAssetHeader param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_MoveXModelSurfs(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType param_3)
+void __cdecl DB_MoveXModelSurfs(XAssetHeader from,XAssetHeader to,DB_ReleaseType toReleaseType)
 
 {
   char *pcVar1;
@@ -4646,28 +4650,28 @@ void __cdecl DB_MoveXModelSurfs(XAssetHeader param_1,XAssetHeader param_2,DB_Rel
   XAnimDeltaPart *pXVar8;
   GfxDecalVolumeMaterial *pGVar9;
   
-  Stream_DBPreMoveMesh(param_1.modelSurfs,param_2.modelSurfs,param_3 == OWNS_RESOURCES);
-  pcVar1 = (param_1.physicsAsset)->havokData;
-  pcVar2 = (param_1.physicsLibrary)->havokData;
-  pcVar3 = (param_1.physicsFXShape)->soundAlias;
-  (param_2.physicsLibrary)->name = (param_1.physicsLibrary)->name;
-  (param_2.physicsAsset)->havokData = pcVar1;
-  (param_2.physicsLibrary)->havokData = pcVar2;
-  (param_2.physicsFXShape)->soundAlias = pcVar3;
-  puVar4 = (param_1.physicsAsset)->bodyContents;
-  puVar5 = (param_1.parts)->randomDataByte;
-  ppPVar6 = (param_1.physicsAsset)->sfxEventAssets;
-  (param_2.physicsAsset)->simulationCategories = (param_1.physicsAsset)->simulationCategories;
-  (param_2.physicsAsset)->bodyContents = puVar4;
-  (param_2.parts)->randomDataByte = puVar5;
-  (param_2.physicsAsset)->sfxEventAssets = ppPVar6;
-  pXVar7 = (param_1.parts)->notify;
-  pXVar8 = (param_1.parts)->deltaPart;
-  pGVar9 = (param_1.material)->decalVolumeMaterial;
-  (param_2.physicsAsset)->vfxEventAssets = (param_1.physicsAsset)->vfxEventAssets;
-  (param_2.parts)->notify = pXVar7;
-  (param_2.parts)->deltaPart = pXVar8;
-  (param_2.material)->decalVolumeMaterial = pGVar9;
+  Stream_DBPreMoveMesh(from.modelSurfs,to.modelSurfs,toReleaseType == OWNS_RESOURCES);
+  pcVar1 = (from.physicsAsset)->havokData;
+  pcVar2 = (from.physicsLibrary)->havokData;
+  pcVar3 = (from.physicsFXShape)->soundAlias;
+  (to.physicsLibrary)->name = (from.physicsLibrary)->name;
+  (to.physicsAsset)->havokData = pcVar1;
+  (to.physicsLibrary)->havokData = pcVar2;
+  (to.physicsFXShape)->soundAlias = pcVar3;
+  puVar4 = (from.physicsAsset)->bodyContents;
+  puVar5 = (from.parts)->randomDataByte;
+  ppPVar6 = (from.physicsAsset)->sfxEventAssets;
+  (to.physicsAsset)->simulationCategories = (from.physicsAsset)->simulationCategories;
+  (to.physicsAsset)->bodyContents = puVar4;
+  (to.parts)->randomDataByte = puVar5;
+  (to.physicsAsset)->sfxEventAssets = ppPVar6;
+  pXVar7 = (from.parts)->notify;
+  pXVar8 = (from.parts)->deltaPart;
+  pGVar9 = (from.material)->decalVolumeMaterial;
+  (to.physicsAsset)->vfxEventAssets = (from.physicsAsset)->vfxEventAssets;
+  (to.parts)->notify = pXVar7;
+  (to.parts)->deltaPart = pXVar8;
+  (to.material)->decalVolumeMaterial = pGVar9;
   return;
 }
 
@@ -4701,7 +4705,7 @@ void __cdecl DB_MoveXModelSurfs(XAssetHeader param_1,XAssetHeader param_2,DB_Rel
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CopyXModelSurfs(XAssetHeader param_1,XAssetHeader param_2,char *param_3)
+void __cdecl DB_CopyXModelSurfs(XAssetHeader from,XAssetHeader to,char *toNewAssetName)
 
 {
   if (s_largestAssetPoolItem < 0x60) {
@@ -4711,9 +4715,9 @@ void __cdecl DB_CopyXModelSurfs(XAssetHeader param_1,XAssetHeader param_2,char *
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x60);
-  DB_SetXAssetHeaderName(8,param_2,param_3);
-  Stream_DBPostCopyMesh(param_1.modelSurfs,param_2.modelSurfs);
+  memcpy(to.data,from.data,0x60);
+  DB_SetXAssetHeaderName(8,to,toNewAssetName);
+  Stream_DBPostCopyMesh(from.modelSurfs,to.modelSurfs);
   return;
 }
 
@@ -4723,12 +4727,12 @@ void __cdecl DB_CopyXModelSurfs(XAssetHeader param_1,XAssetHeader param_2,char *
 // global s_assetPools 14a29b5f4 HighGlobal uint (4)
 // global s_assetPools 14a29b5e0 HighGlobal void * (8)
 
-uint __cdecl DB_GetXModelSurfsIndex(XModelSurfs *param_1)
+uint __cdecl DB_GetXModelSurfsIndex(XModelSurfs *modelSurfs)
 
 {
-  char *pcVar1;
-  int iVar2;
-  char *pcVar3;
+  char *filename;
+  int line;
+  char *expr;
   
   if (s_assetPoolMem[8] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -4741,31 +4745,31 @@ uint __cdecl DB_GetXModelSurfsIndex(XModelSurfs *param_1)
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (param_1 == (XModelSurfs *)0x0) {
+  if (modelSurfs == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(ptr)","%s");
   }
-  if ((param_1 < s_assetPools[8].m_entries) ||
+  if ((modelSurfs < s_assetPools[8].m_entries) ||
      ((XModelSurfs *)
       ((ulonglong)(s_assetPools[8].m_poolSize * 0x60) + (longlong)s_assetPools[8].m_entries) <=
-      param_1)) {
-    iVar2 = 0x10b;
-    pcVar3 = "(s_assetPools[assetType].IsInPool( ptr ))";
-    pcVar1 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
+      modelSurfs)) {
+    line = 0x10b;
+    expr = "(s_assetPools[assetType].IsInPool( ptr ))";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
   }
   else {
-    if ((ulonglong)((longlong)param_1 - (longlong)s_assetPools[8].m_entries) % 0x60 == 0) {
-      return (uint)((ulonglong)((longlong)param_1 - (longlong)s_assetPoolMem[8]) / 0x60);
+    if ((ulonglong)((longlong)modelSurfs - (longlong)s_assetPools[8].m_entries) % 0x60 == 0) {
+      return (uint)((ulonglong)((longlong)modelSurfs - (longlong)s_assetPoolMem[8]) / 0x60);
     }
-    iVar2 = 0x7f;
-    pcVar3 = 
+    line = 0x7f;
+    expr = 
     "(( ( reinterpret_cast<uintptr_t>( ptr ) - reinterpret_cast<uintptr_t>( m_entries ) ) % m_elementSize ) == 0)"
     ;
-    pcVar1 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler(pcVar1,iVar2,ASSERT_TYPE_ASSERT,pcVar3,"%s");
+  CoreAssert_Handler(filename,line,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -4773,7 +4777,7 @@ uint __cdecl DB_GetXModelSurfsIndex(XModelSurfs *param_1)
 // global s_assetPoolMem 14a29c340 HighGlobal void * (8)
 // global s_assetPools 14a29b5f4 HighGlobal uint (4)
 
-XModelSurfs * __cdecl DB_GetXModelSurfsAtIndex(uint param_1)
+XModelSurfs * __cdecl DB_GetXModelSurfsAtIndex(uint modelSurfsIndex)
 
 {
   if (s_assetPoolMem[8] == (void *)0x0) {
@@ -4787,14 +4791,14 @@ XModelSurfs * __cdecl DB_GetXModelSurfsAtIndex(uint param_1)
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (0xafff < param_1) {
+  if (0xafff < modelSurfsIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xfd,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( DB_GetPoolSize( assetType ) )",
                        "index doesn\'t index DB_GetPoolSize( assetType )\n\t%i not in [0, %i)");
   }
-  return (XModelSurfs *)((ulonglong)param_1 * 0x60 + (longlong)s_assetPoolMem[8]);
+  return (XModelSurfs *)((ulonglong)modelSurfsIndex * 0x60 + (longlong)s_assetPoolMem[8]);
 }
 
 
@@ -4815,26 +4819,27 @@ XModelSurfs * __cdecl DB_GetXModelSurfsAtIndex(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Load_XModelSurfsFixup(XModelSurfs **param_1,XModel *param_2,XModelLodInfo *param_3)
+void __cdecl
+Load_XModelSurfsFixup(XModelSurfs **modelSurfsPtrPtr,XModel *model,XModelLodInfo *lodInfo)
 
 {
-  if (param_2 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x3c6,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  if (param_3 == (XModelLodInfo *)0x0) {
+  if (lodInfo == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x3c7,
                        ASSERT_TYPE_ASSERT,"(lodInfo)","%s");
   }
-  if (param_1 == (XModelSurfs **)0x0) {
+  if (modelSurfsPtrPtr == (XModelSurfs **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x3c8,
                        ASSERT_TYPE_ASSERT,"(modelSurfsPtrPtr)","%s");
   }
-  if (*param_1 != (XModelSurfs *)0x0) {
-    DB_ModelFixup_FixXModelSurf(param_2,param_3,*param_1);
+  if (*modelSurfsPtrPtr != (XModelSurfs *)0x0) {
+    DB_ModelFixup_FixXModelSurf(model,lodInfo,*modelSurfsPtrPtr);
   }
   return;
 }
@@ -4869,15 +4874,15 @@ void __cdecl Load_XModelSurfsFixup(XModelSurfs **param_1,XModel *param_2,XModelL
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_XModelAsset(XModel **param_1)
+void __cdecl Load_XModelAsset(XModel **model)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].model = *param_1;
+  local_res8[0].model = *model;
   XVar1 = DB_AddXAsset(ASSET_TYPE_XMODEL,local_res8);
-  *param_1 = (XModel *)XVar1;
+  *model = (XModel *)XVar1;
   if ((XModel *)local_res8[0].physicsLibrary != (XModel *)0x0) {
     DB_ModelFixup_FixXModel(local_res8[0].model);
   }
@@ -4915,12 +4920,12 @@ void __cdecl Load_XModelAsset(XModel **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_XModelAsset(XModel *param_1,int param_2)
+int __cdecl Mark_XModelAsset(XModel *model,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_XMODEL,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_XMODEL,(XAssetHeader)model,inuse);
   return iVar1;
 }
 
@@ -4953,12 +4958,12 @@ int __cdecl Mark_XModelAsset(XModel *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreateXModel(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreateXModel(XAssetHeader header,DB_CreateType createType)
 
 {
-  DB_XModelLookups_Create(param_1.model);
-  Stream_DBCreateXModel(param_1.model);
-  Physics_AddXModelAsset(param_1.model);
+  DB_XModelLookups_Create(header.model);
+  Stream_DBCreateXModel(header.model);
+  Physics_AddXModelAsset(header.model);
   return;
 }
 
@@ -4991,14 +4996,14 @@ void __cdecl DB_CreateXModel(XAssetHeader param_1,DB_CreateType param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseXModel(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseXModel(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
-  DB_XModelLookups_Release(param_1.model);
-  Physics_ReleaseXModelAsset(param_1.model);
-  Stream_DBPreReleaseXModel(param_1.model);
-  if (param_2 == OWNS_RESOURCES) {
-    XModelReleaseResources(param_1.model);
+  DB_XModelLookups_Release(header.model);
+  Physics_ReleaseXModelAsset(header.model);
+  Stream_DBPreReleaseXModel(header.model);
+  if (releaseType == OWNS_RESOURCES) {
+    XModelReleaseResources(header.model);
   }
   return;
 }
@@ -5033,13 +5038,13 @@ void __cdecl DB_ReleaseXModel(XAssetHeader param_1,DB_ReleaseType param_2)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_SwapXModel(XAssetHeader param_1,XAssetHeader param_2)
+void __cdecl DB_SwapXModel(XAssetHeader from,XAssetHeader to)
 
 {
-  DB_XModelLookups_Swap(param_1.model,param_2.model);
-  Physics_SwapXModelAsset(param_1.model,param_2.model);
-  Stream_DBPreSwapXModel(param_1.model,param_2.model);
-  DB_SwapXAssetDefault(param_1,param_2,ASSET_TYPE_XMODEL);
+  DB_XModelLookups_Swap(from.model,to.model);
+  Physics_SwapXModelAsset(from.model,to.model);
+  Stream_DBPreSwapXModel(from.model,to.model);
+  DB_SwapXAssetDefault(from,to,ASSET_TYPE_XMODEL);
   return;
 }
 
@@ -5072,7 +5077,7 @@ void __cdecl DB_SwapXModel(XAssetHeader param_1,XAssetHeader param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_MoveXModel(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType param_3)
+void __cdecl DB_MoveXModel(XAssetHeader from,XAssetHeader to,DB_ReleaseType toReleaseType)
 
 {
   undefined8 *puVar1;
@@ -5083,104 +5088,98 @@ void __cdecl DB_MoveXModel(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseT
   longlong lVar6;
   longlong lVar7;
   
-  DB_XModelLookups_Release(param_2.model);
-  Physics_ReleaseXModelAsset(param_2.model);
-  Stream_DBPreReleaseXModel(param_2.model);
-  if (param_3 == OWNS_RESOURCES) {
-    XModelReleaseResources(param_2.model);
+  DB_XModelLookups_Release(to.model);
+  Physics_ReleaseXModelAsset(to.model);
+  Stream_DBPreReleaseXModel(to.model);
+  if (toReleaseType == OWNS_RESOURCES) {
+    XModelReleaseResources(to.model);
   }
-  DB_XModelLookups_Move(param_1.model,param_2.model);
-  Physics_MoveXModelAsset(param_1.model,param_2.model);
-  Stream_DBPreMoveXModel(param_1.model,param_2.model);
-  (param_2.physicsLibrary)->name = (param_1.physicsLibrary)->name;
-  (param_2.model)->numsurfs = (param_1.model)->numsurfs;
-  (param_2.physicsLibrary)->isMotionPropertiesList =
-       (param_1.physicsLibrary)->isMotionPropertiesList;
-  (param_2.physicsLibrary)->isGlobalTypeCompendium =
-       (param_1.physicsLibrary)->isGlobalTypeCompendium;
-  (param_2.model)->mdaoVolumeCount = (param_1.model)->mdaoVolumeCount;
-  (param_2.model)->shadowCutoffLod = (param_1.model)->shadowCutoffLod;
-  (param_2.model)->physicsUseCategory = (param_1.model)->physicsUseCategory;
-  (param_2.model)->characterCollBoundsType = (param_1.model)->characterCollBoundsType;
-  (param_2.model)->numAimAssistBones = (param_1.model)->numAimAssistBones;
-  (param_2.model)->impactType = (param_1.model)->impactType;
-  (param_2.model)->mdaoType = (param_1.model)->mdaoType;
-  (param_2.physicsFXPipeline)->particleParticleCollisions =
-       (param_1.physicsFXPipeline)->particleParticleCollisions;
-  (param_2.physicsFXPipeline)->raiseCollisionCallbacks =
-       (param_1.physicsFXPipeline)->raiseCollisionCallbacks;
-  (param_2.model)->numClientBones = (param_1.model)->numClientBones;
-  (param_2.model)->numClothAssets = (param_1.model)->numClothAssets;
-  *(undefined4 *)((longlong)&((param_2.physicsSFXEventAsset)->rules).rules + 4) =
-       *(undefined4 *)((longlong)&((param_1.physicsSFXEventAsset)->rules).rules + 4);
-  *(undefined4 *)&((param_2.physicsFXPipeline)->integrator).u =
-       *(undefined4 *)&((param_1.physicsFXPipeline)->integrator).u;
-  ((param_2.physicsFXPipeline)->integrator).u.linVelDampingIntegrator.linearDamping =
-       ((param_1.physicsFXPipeline)->integrator).u.linVelDampingIntegrator.linearDamping;
-  ((param_2.physicsFXPipeline)->integrator).u.linVelDampingIntegrator.angularDamping =
-       ((param_1.physicsFXPipeline)->integrator).u.linVelDampingIntegrator.angularDamping;
-  uVar2 = *(undefined8 *)((longlong)&(param_1.parts)->randomDataByte + 4);
-  *(undefined8 *)((longlong)&(param_2.physicsAsset)->bodyContents + 4) =
-       *(undefined8 *)((longlong)&(param_1.physicsAsset)->bodyContents + 4);
-  *(undefined8 *)((longlong)&(param_2.parts)->randomDataByte + 4) = uVar2;
-  *(undefined8 *)((longlong)&(param_2.physicsAsset)->sfxEventAssets + 4) =
-       *(undefined8 *)((longlong)&(param_1.physicsAsset)->sfxEventAssets + 4);
+  DB_XModelLookups_Move(from.model,to.model);
+  Physics_MoveXModelAsset(from.model,to.model);
+  Stream_DBPreMoveXModel(from.model,to.model);
+  (to.physicsLibrary)->name = (from.physicsLibrary)->name;
+  (to.model)->numsurfs = (from.model)->numsurfs;
+  (to.physicsLibrary)->isMotionPropertiesList = (from.physicsLibrary)->isMotionPropertiesList;
+  (to.physicsLibrary)->isGlobalTypeCompendium = (from.physicsLibrary)->isGlobalTypeCompendium;
+  (to.model)->mdaoVolumeCount = (from.model)->mdaoVolumeCount;
+  (to.model)->shadowCutoffLod = (from.model)->shadowCutoffLod;
+  (to.model)->physicsUseCategory = (from.model)->physicsUseCategory;
+  (to.model)->characterCollBoundsType = (from.model)->characterCollBoundsType;
+  (to.model)->numAimAssistBones = (from.model)->numAimAssistBones;
+  (to.model)->impactType = (from.model)->impactType;
+  (to.model)->mdaoType = (from.model)->mdaoType;
+  (to.physicsFXPipeline)->particleParticleCollisions =
+       (from.physicsFXPipeline)->particleParticleCollisions;
+  (to.physicsFXPipeline)->raiseCollisionCallbacks =
+       (from.physicsFXPipeline)->raiseCollisionCallbacks;
+  (to.model)->numClientBones = (from.model)->numClientBones;
+  (to.model)->numClothAssets = (from.model)->numClothAssets;
+  *(undefined4 *)((longlong)&((to.physicsSFXEventAsset)->rules).rules + 4) =
+       *(undefined4 *)((longlong)&((from.physicsSFXEventAsset)->rules).rules + 4);
+  *(undefined4 *)&((to.physicsFXPipeline)->integrator).u =
+       *(undefined4 *)&((from.physicsFXPipeline)->integrator).u;
+  ((to.physicsFXPipeline)->integrator).u.linVelDampingIntegrator.linearDamping =
+       ((from.physicsFXPipeline)->integrator).u.linVelDampingIntegrator.linearDamping;
+  ((to.physicsFXPipeline)->integrator).u.linVelDampingIntegrator.angularDamping =
+       ((from.physicsFXPipeline)->integrator).u.linVelDampingIntegrator.angularDamping;
+  uVar2 = *(undefined8 *)((longlong)&(from.parts)->randomDataByte + 4);
+  *(undefined8 *)((longlong)&(to.physicsAsset)->bodyContents + 4) =
+       *(undefined8 *)((longlong)&(from.physicsAsset)->bodyContents + 4);
+  *(undefined8 *)((longlong)&(to.parts)->randomDataByte + 4) = uVar2;
+  *(undefined8 *)((longlong)&(to.physicsAsset)->sfxEventAssets + 4) =
+       *(undefined8 *)((longlong)&(from.physicsAsset)->sfxEventAssets + 4);
   *(undefined4 *)
-   ((longlong)&((param_2.physicsDebugData)->worldMeshDebugData).generalWorldMeshDebugDrawBuffers + 4
-   ) = *(undefined4 *)
-        ((longlong)
-         &((param_1.physicsDebugData)->worldMeshDebugData).generalWorldMeshDebugDrawBuffers + 4);
-  ((param_2.physicsAsset)->usageCounter).serverEnt =
-       ((param_1.physicsAsset)->usageCounter).serverEnt;
-  *(undefined8 *)((longlong)&(param_2.parts)->notify + 4) =
-       *(undefined8 *)((longlong)&(param_1.parts)->notify + 4);
-  *(undefined4 *)
-   ((longlong)&((param_2.physicsDebugData)->worldMeshDebugData).characterWorldMeshDebugDrawBuffers +
-   4) = *(undefined4 *)
-         ((longlong)
-          &((param_1.physicsDebugData)->worldMeshDebugData).characterWorldMeshDebugDrawBuffers + 4);
-  ((param_2.physicsDebugData)->worldMeshDebugData).numItemWorldMeshDebugDrawBuffers =
-       ((param_1.physicsDebugData)->worldMeshDebugData).numItemWorldMeshDebugDrawBuffers;
-  *(undefined4 *)&((param_2.physicsDebugData)->worldMeshDebugData).field_0x54 =
-       *(undefined4 *)&((param_1.physicsDebugData)->worldMeshDebugData).field_0x54;
-  *(undefined4 *)&((param_2.physicsDebugData)->worldMeshDebugData).itemWorldMeshDebugDrawBuffers =
+   ((longlong)&((to.physicsDebugData)->worldMeshDebugData).generalWorldMeshDebugDrawBuffers + 4) =
        *(undefined4 *)
-        &((param_1.physicsDebugData)->worldMeshDebugData).itemWorldMeshDebugDrawBuffers;
-  *(undefined4 *)
-   ((longlong)&((param_2.physicsDebugData)->worldMeshDebugData).itemWorldMeshDebugDrawBuffers + 4) =
-       *(undefined4 *)
-        ((longlong)&((param_1.physicsDebugData)->worldMeshDebugData).itemWorldMeshDebugDrawBuffers +
+        ((longlong)&((from.physicsDebugData)->worldMeshDebugData).generalWorldMeshDebugDrawBuffers +
         4);
-  ((param_2.physicsDebugData)->worldMeshDebugData).numWeaponWorldMeshDebugDrawBuffers =
-       ((param_1.physicsDebugData)->worldMeshDebugData).numWeaponWorldMeshDebugDrawBuffers;
-  *(undefined4 *)&((param_2.physicsDebugData)->worldMeshDebugData).field_0x64 =
-       *(undefined4 *)&((param_1.physicsDebugData)->worldMeshDebugData).field_0x64;
-  *(undefined4 *)&((param_2.physicsDebugData)->worldMeshDebugData).weaponWorldMeshDebugDrawBuffers =
-       *(undefined4 *)
-        &((param_1.physicsDebugData)->worldMeshDebugData).weaponWorldMeshDebugDrawBuffers;
+  ((to.physicsAsset)->usageCounter).serverEnt = ((from.physicsAsset)->usageCounter).serverEnt;
+  *(undefined8 *)((longlong)&(to.parts)->notify + 4) =
+       *(undefined8 *)((longlong)&(from.parts)->notify + 4);
   *(undefined4 *)
-   ((longlong)&((param_2.physicsDebugData)->worldMeshDebugData).weaponWorldMeshDebugDrawBuffers + 4)
-       = *(undefined4 *)
-          ((longlong)
-           &((param_1.physicsDebugData)->worldMeshDebugData).weaponWorldMeshDebugDrawBuffers + 4);
-  (param_2.model)->scriptableMoverDef = (param_1.model)->scriptableMoverDef;
-  (param_2.model)->proceduralBones = (param_1.model)->proceduralBones;
-  (param_2.model)->dynamicBones = (param_1.model)->dynamicBones;
-  puVar5 = &((param_2.soundBankResident)->bank).soundTable.reverbCount;
-  (param_2.parts)->blendShapeWeightNames = (param_1.parts)->blendShapeWeightNames;
-  lVar6 = (longlong)param_1.physicsLibrary - (longlong)param_2;
-  (param_2.parts)->blendShapeWeights = (param_1.parts)->blendShapeWeights;
+   ((longlong)&((to.physicsDebugData)->worldMeshDebugData).characterWorldMeshDebugDrawBuffers + 4) =
+       *(undefined4 *)
+        ((longlong)&((from.physicsDebugData)->worldMeshDebugData).characterWorldMeshDebugDrawBuffers
+        + 4);
+  ((to.physicsDebugData)->worldMeshDebugData).numItemWorldMeshDebugDrawBuffers =
+       ((from.physicsDebugData)->worldMeshDebugData).numItemWorldMeshDebugDrawBuffers;
+  *(undefined4 *)&((to.physicsDebugData)->worldMeshDebugData).field_0x54 =
+       *(undefined4 *)&((from.physicsDebugData)->worldMeshDebugData).field_0x54;
+  *(undefined4 *)&((to.physicsDebugData)->worldMeshDebugData).itemWorldMeshDebugDrawBuffers =
+       *(undefined4 *)&((from.physicsDebugData)->worldMeshDebugData).itemWorldMeshDebugDrawBuffers;
+  *(undefined4 *)
+   ((longlong)&((to.physicsDebugData)->worldMeshDebugData).itemWorldMeshDebugDrawBuffers + 4) =
+       *(undefined4 *)
+        ((longlong)&((from.physicsDebugData)->worldMeshDebugData).itemWorldMeshDebugDrawBuffers + 4)
+  ;
+  ((to.physicsDebugData)->worldMeshDebugData).numWeaponWorldMeshDebugDrawBuffers =
+       ((from.physicsDebugData)->worldMeshDebugData).numWeaponWorldMeshDebugDrawBuffers;
+  *(undefined4 *)&((to.physicsDebugData)->worldMeshDebugData).field_0x64 =
+       *(undefined4 *)&((from.physicsDebugData)->worldMeshDebugData).field_0x64;
+  *(undefined4 *)&((to.physicsDebugData)->worldMeshDebugData).weaponWorldMeshDebugDrawBuffers =
+       *(undefined4 *)&((from.physicsDebugData)->worldMeshDebugData).weaponWorldMeshDebugDrawBuffers
+  ;
+  *(undefined4 *)
+   ((longlong)&((to.physicsDebugData)->worldMeshDebugData).weaponWorldMeshDebugDrawBuffers + 4) =
+       *(undefined4 *)
+        ((longlong)&((from.physicsDebugData)->worldMeshDebugData).weaponWorldMeshDebugDrawBuffers +
+        4);
+  (to.model)->scriptableMoverDef = (from.model)->scriptableMoverDef;
+  (to.model)->proceduralBones = (from.model)->proceduralBones;
+  (to.model)->dynamicBones = (from.model)->dynamicBones;
+  puVar5 = &((to.soundBankResident)->bank).soundTable.reverbCount;
+  (to.parts)->blendShapeWeightNames = (from.parts)->blendShapeWeightNames;
+  lVar6 = (longlong)from.physicsLibrary - (longlong)to;
+  (to.parts)->blendShapeWeights = (from.parts)->blendShapeWeights;
   lVar7 = 6;
-  (param_2.model)->parentList = (param_1.model)->parentList;
-  (param_2.model)->quats = (param_1.model)->quats;
-  (param_2.model)->trans = (param_1.model)->trans;
-  (param_2.model)->partClassification = (param_1.model)->partClassification;
-  (param_2.physicsDebugData)->pmoveSamplePositions =
-       (param_1.physicsDebugData)->pmoveSamplePositions;
-  (param_2.physicsDebugData)->pmoveSampleHitCounts =
-       (param_1.physicsDebugData)->pmoveSampleHitCounts;
-  (param_2.physicsDebugData)->pmoveSampleTimes = (param_1.physicsDebugData)->pmoveSampleTimes;
-  (param_2.model)->materialHandles = (param_1.model)->materialHandles;
+  (to.model)->parentList = (from.model)->parentList;
+  (to.model)->quats = (from.model)->quats;
+  (to.model)->trans = (from.model)->trans;
+  (to.model)->partClassification = (from.model)->partClassification;
+  (to.physicsDebugData)->pmoveSamplePositions = (from.physicsDebugData)->pmoveSamplePositions;
+  (to.physicsDebugData)->pmoveSampleHitCounts = (from.physicsDebugData)->pmoveSampleHitCounts;
+  (to.physicsDebugData)->pmoveSampleTimes = (from.physicsDebugData)->pmoveSampleTimes;
+  (to.model)->materialHandles = (from.model)->materialHandles;
   do {
     *(ReverbDef **)(puVar5 + -2) = *(ReverbDef **)(lVar6 + -8 + (longlong)puVar5);
     *(undefined8 *)puVar5 = *(undefined8 *)(lVar6 + (longlong)puVar5);
@@ -5200,15 +5199,15 @@ void __cdecl DB_MoveXModel(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseT
     puVar5 = puVar5 + 0x10;
     lVar7 = lVar7 + -1;
   } while (lVar7 != 0);
-  (param_2.model)->boneInfo = (param_1.model)->boneInfo;
-  (param_2.model)->himipRadiusInvSq = (param_1.model)->himipRadiusInvSq;
-  (param_2.model)->physicsAsset = (param_1.model)->physicsAsset;
-  (param_2.model)->physicsFXShape = (param_1.model)->physicsFXShape;
-  (param_2.model)->detailCollision = (param_1.model)->detailCollision;
-  (param_2.model)->clothAssets = (param_1.model)->clothAssets;
-  (param_2.model)->blendShapeInfo = (param_1.model)->blendShapeInfo;
-  (param_2.model)->mdaoVolumes = (param_1.model)->mdaoVolumes;
-  (param_2.model)->decalVolumesInfo = (param_1.model)->decalVolumesInfo;
+  (to.model)->boneInfo = (from.model)->boneInfo;
+  (to.model)->himipRadiusInvSq = (from.model)->himipRadiusInvSq;
+  (to.model)->physicsAsset = (from.model)->physicsAsset;
+  (to.model)->physicsFXShape = (from.model)->physicsFXShape;
+  (to.model)->detailCollision = (from.model)->detailCollision;
+  (to.model)->clothAssets = (from.model)->clothAssets;
+  (to.model)->blendShapeInfo = (from.model)->blendShapeInfo;
+  (to.model)->mdaoVolumes = (from.model)->mdaoVolumes;
+  (to.model)->decalVolumesInfo = (from.model)->decalVolumesInfo;
   return;
 }
 
@@ -5242,11 +5241,11 @@ void __cdecl DB_MoveXModel(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseT
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CopyXModel(XAssetHeader param_1,XAssetHeader param_2,char *param_3)
+void __cdecl DB_CopyXModel(XAssetHeader from,XAssetHeader to,char *toNewAssetName)
 
 {
-  DB_XModelLookups_Copy(param_1.model,param_2.model);
-  Physics_CopyXModelAsset(param_1.model,param_2.model);
+  DB_XModelLookups_Copy(from.model,to.model);
+  Physics_CopyXModelAsset(from.model,to.model);
   if (s_largestAssetPoolItem < 0x2a8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1f9d
@@ -5254,13 +5253,13 @@ void __cdecl DB_CopyXModel(XAssetHeader param_1,XAssetHeader param_2,char *param
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x2a8);
-  DB_SetXAssetHeaderName(9,param_2,param_3);
-  *(undefined8 *)((longlong)&(param_2.parts)->notify + 4) = 0;
+  memcpy(to.data,from.data,0x2a8);
+  DB_SetXAssetHeaderName(9,to,toNewAssetName);
+  *(undefined8 *)((longlong)&(to.parts)->notify + 4) = 0;
   *(undefined4 *)
-   ((longlong)&((param_2.physicsDebugData)->worldMeshDebugData).characterWorldMeshDebugDrawBuffers +
-   4) = 0;
-  Stream_DBPostCopyXModel(param_1.model,param_2.model);
+   ((longlong)&((to.physicsDebugData)->worldMeshDebugData).characterWorldMeshDebugDrawBuffers + 4) =
+       0;
+  Stream_DBPostCopyXModel(from.model,to.model);
   return;
 }
 
@@ -5285,12 +5284,12 @@ void __cdecl DB_CopyXModel(XAssetHeader param_1,XAssetHeader param_2,char *param
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl DB_GetXModelIndex(XModel *param_1)
+uint __cdecl DB_GetXModelIndex(XModel *model)
 
 {
-  char *pcVar1;
-  int iVar2;
-  char *pcVar3;
+  char *filename;
+  int line;
+  char *expr;
   
   if (s_assetPoolMem[9] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -5303,31 +5302,31 @@ uint __cdecl DB_GetXModelIndex(XModel *param_1)
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(ptr)","%s");
   }
-  if ((param_1 < s_assetPools[9].m_entries) ||
+  if ((model < s_assetPools[9].m_entries) ||
      ((XModel *)
       ((ulonglong)(s_assetPools[9].m_poolSize * 0x2a8) + (longlong)s_assetPools[9].m_entries) <=
-      param_1)) {
-    iVar2 = 0x10b;
-    pcVar3 = "(s_assetPools[assetType].IsInPool( ptr ))";
-    pcVar1 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
+      model)) {
+    line = 0x10b;
+    expr = "(s_assetPools[assetType].IsInPool( ptr ))";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
   }
   else {
-    if ((ulonglong)((longlong)param_1 - (longlong)s_assetPools[9].m_entries) % 0x2a8 == 0) {
-      return (uint)((ulonglong)((longlong)param_1 - (longlong)s_assetPoolMem[9]) / 0x2a8);
+    if ((ulonglong)((longlong)model - (longlong)s_assetPools[9].m_entries) % 0x2a8 == 0) {
+      return (uint)((ulonglong)((longlong)model - (longlong)s_assetPoolMem[9]) / 0x2a8);
     }
-    iVar2 = 0x7f;
-    pcVar3 = 
+    line = 0x7f;
+    expr = 
     "(( ( reinterpret_cast<uintptr_t>( ptr ) - reinterpret_cast<uintptr_t>( m_entries ) ) % m_elementSize ) == 0)"
     ;
-    pcVar1 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler(pcVar1,iVar2,ASSERT_TYPE_ASSERT,pcVar3,"%s");
+  CoreAssert_Handler(filename,line,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -5350,7 +5349,7 @@ uint __cdecl DB_GetXModelIndex(XModel *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XModel * __cdecl DB_GetXModelAtIndex(uint param_1)
+XModel * __cdecl DB_GetXModelAtIndex(uint modelIndex)
 
 {
   if (s_assetPoolMem[9] == (void *)0x0) {
@@ -5364,14 +5363,14 @@ XModel * __cdecl DB_GetXModelAtIndex(uint param_1)
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (0x5fff < param_1) {
+  if (0x5fff < modelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xfd,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( DB_GetPoolSize( assetType ) )",
                        "index doesn\'t index DB_GetPoolSize( assetType )\n\t%i not in [0, %i)");
   }
-  return (XModel *)((ulonglong)param_1 * 0x2a8 + (longlong)s_assetPoolMem[9]);
+  return (XModel *)((ulonglong)modelIndex * 0x2a8 + (longlong)s_assetPoolMem[9]);
 }
 
 
@@ -5392,17 +5391,17 @@ XModel * __cdecl DB_GetXModelAtIndex(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl DB_IsXModelInPool(XModel *param_1)
+bool __cdecl DB_IsXModelInPool(XModel *model)
 
 {
   bool bVar1;
   
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x45f,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
-  bVar1 = DB_AssetPool::IsInPool(s_assetPools + 9,param_1);
+  bVar1 = DB_AssetPool::IsInPool(s_assetPools + 9,model);
   return bVar1;
 }
 
@@ -5425,14 +5424,14 @@ bool __cdecl DB_IsXModelInPool(XModel *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-ushort __cdecl DB_GetWeaponAttachmentIndex(WeaponAttachment *param_1)
+ushort __cdecl DB_GetWeaponAttachmentIndex(WeaponAttachment *attachment)
 
 {
   ushort uVar1;
-  uint uVar2;
+  uint val;
   
-  uVar2 = DB_AssetPool_GetItemIndex<WeaponAttachment>(ASSET_TYPE_ATTACHMENT,param_1);
-  uVar1 = truncate_cast<unsigned_short,unsigned_int>(uVar2);
+  val = DB_AssetPool_GetItemIndex<WeaponAttachment>(ASSET_TYPE_ATTACHMENT,attachment);
+  uVar1 = truncate_cast<unsigned_short,unsigned_int>(val);
   return uVar1;
 }
 
@@ -5456,7 +5455,7 @@ ushort __cdecl DB_GetWeaponAttachmentIndex(WeaponAttachment *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-WeaponAttachment * __cdecl DB_GetWeaponAttachmentAtIndex(ushort param_1)
+WeaponAttachment * __cdecl DB_GetWeaponAttachmentAtIndex(ushort attachmentIndex)
 
 {
   if (s_assetPoolMem[0x26] == (void *)0x0) {
@@ -5470,14 +5469,14 @@ WeaponAttachment * __cdecl DB_GetWeaponAttachmentAtIndex(ushort param_1)
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (0xc27 < param_1) {
+  if (0xc27 < attachmentIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xfd,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( DB_GetPoolSize( assetType ) )",
                        "index doesn\'t index DB_GetPoolSize( assetType )\n\t%i not in [0, %i)");
   }
-  return (WeaponAttachment *)((ulonglong)param_1 * 0x3d0 + (longlong)s_assetPoolMem[0x26]);
+  return (WeaponAttachment *)((ulonglong)attachmentIndex * 0x3d0 + (longlong)s_assetPoolMem[0x26]);
 }
 
 
@@ -5510,15 +5509,15 @@ WeaponAttachment * __cdecl DB_GetWeaponAttachmentAtIndex(ushort param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_XModelDetailCollisionAsset(XModelDetailCollision **param_1)
+void __cdecl Load_XModelDetailCollisionAsset(XModelDetailCollision **detailCollision)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].modelDetailCollision = *param_1;
+  local_res8[0].modelDetailCollision = *detailCollision;
   XVar1 = DB_AddXAsset(ASSET_TYPE_XMODEL_DETAIL_COLLISION,local_res8);
-  *param_1 = (XModelDetailCollision *)XVar1;
+  *detailCollision = (XModelDetailCollision *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -5553,12 +5552,12 @@ void __cdecl Load_XModelDetailCollisionAsset(XModelDetailCollision **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_XModelDetailCollisionAsset(XModelDetailCollision *param_1,int param_2)
+int __cdecl Mark_XModelDetailCollisionAsset(XModelDetailCollision *detailCollision,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_XMODEL_DETAIL_COLLISION,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_XMODEL_DETAIL_COLLISION,(XAssetHeader)detailCollision,inuse);
   return iVar1;
 }
 
@@ -5592,7 +5591,7 @@ int __cdecl Mark_XModelDetailCollisionAsset(XModelDetailCollision *param_1,int p
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreateXModelDetailCollisionAsset(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreateXModelDetailCollisionAsset(XAssetHeader header,DB_CreateType createType)
 
 {
   char *pcVar1;
@@ -5600,9 +5599,9 @@ void __cdecl DB_CreateXModelDetailCollisionAsset(XAssetHeader param_1,DB_CreateT
   char *pcVar3;
   longlong lVar4;
   
-  if ((param_1.physicsSFXEventAsset)->priority != 0) {
+  if ((header.physicsSFXEventAsset)->priority != 0) {
     if (g_physicsInitialized) {
-      HavokPhysics_AddXModelDetailCollisionAsset(param_1.modelDetailCollision);
+      HavokPhysics_AddXModelDetailCollisionAsset(header.modelDetailCollision);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -5612,10 +5611,10 @@ void __cdecl DB_CreateXModelDetailCollisionAsset(XAssetHeader param_1,DB_CreateT
                       );
   }
   pcVar3 = "void";
-  if ((param_1.physicsLibrary)->name != (char *)0x0) {
+  if ((header.physicsLibrary)->name != (char *)0x0) {
     lVar4 = 0x7fffffff;
     while( true ) {
-      pcVar1 = pcVar3 + (longlong)((param_1.physicsLibrary)->name + -0x143cb7b0c);
+      pcVar1 = pcVar3 + (longlong)((header.physicsLibrary)->name + -0x143cb7b0c);
       cVar2 = *pcVar3;
       pcVar3 = pcVar3 + 1;
       if (lVar4 == 0) {
@@ -5666,10 +5665,11 @@ void __cdecl DB_CreateXModelDetailCollisionAsset(XAssetHeader param_1,DB_CreateT
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseXModelDetailCollisionAsset(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseXModelDetailCollisionAsset(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
-  Physics_ReleaseXModelDetailCollisionAsset(param_1.modelDetailCollision,param_2 == OWNS_RESOURCES);
+  Physics_ReleaseXModelDetailCollisionAsset
+            (header.modelDetailCollision,releaseType == OWNS_RESOURCES);
   return;
 }
 
@@ -5703,11 +5703,11 @@ void __cdecl DB_ReleaseXModelDetailCollisionAsset(XAssetHeader param_1,DB_Releas
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_SwapXModelDetailCollisionAsset(XAssetHeader param_1,XAssetHeader param_2)
+void __cdecl DB_SwapXModelDetailCollisionAsset(XAssetHeader from,XAssetHeader to)
 
 {
-  Physics_SwapXModelDetailCollisionAsset(param_1.modelDetailCollision,param_2.modelDetailCollision);
-  DB_SwapXAssetDefault(param_1,param_2,ASSET_TYPE_XMODEL_DETAIL_COLLISION);
+  Physics_SwapXModelDetailCollisionAsset(from.modelDetailCollision,to.modelDetailCollision);
+  DB_SwapXAssetDefault(from,to,ASSET_TYPE_XMODEL_DETAIL_COLLISION);
   return;
 }
 
@@ -5741,23 +5741,24 @@ void __cdecl DB_SwapXModelDetailCollisionAsset(XAssetHeader param_1,XAssetHeader
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-DB_MoveXModelDetailCollisionAsset(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType param_3)
+DB_MoveXModelDetailCollisionAsset(XAssetHeader from,XAssetHeader to,DB_ReleaseType toReleaseType)
 
 {
   char *pcVar1;
   char *pcVar2;
   char *pcVar3;
   
-  Physics_ReleaseXModelDetailCollisionAsset(param_2.modelDetailCollision,param_3 == OWNS_RESOURCES);
-  Physics_MoveXModelDetailCollisionAsset(param_1.modelDetailCollision,param_2.modelDetailCollision);
-  pcVar1 = (param_1.physicsAsset)->havokData;
-  pcVar2 = (param_1.physicsLibrary)->havokData;
-  pcVar3 = (param_1.physicsFXShape)->soundAlias;
-  (param_2.physicsLibrary)->name = (param_1.physicsLibrary)->name;
-  (param_2.physicsAsset)->havokData = pcVar1;
-  (param_2.physicsLibrary)->havokData = pcVar2;
-  (param_2.physicsFXShape)->soundAlias = pcVar3;
-  (param_2.physicsAsset)->simulationCategories = (param_1.physicsAsset)->simulationCategories;
+  Physics_ReleaseXModelDetailCollisionAsset(to.modelDetailCollision,toReleaseType == OWNS_RESOURCES)
+  ;
+  Physics_MoveXModelDetailCollisionAsset(from.modelDetailCollision,to.modelDetailCollision);
+  pcVar1 = (from.physicsAsset)->havokData;
+  pcVar2 = (from.physicsLibrary)->havokData;
+  pcVar3 = (from.physicsFXShape)->soundAlias;
+  (to.physicsLibrary)->name = (from.physicsLibrary)->name;
+  (to.physicsAsset)->havokData = pcVar1;
+  (to.physicsLibrary)->havokData = pcVar2;
+  (to.physicsFXShape)->soundAlias = pcVar3;
+  (to.physicsAsset)->simulationCategories = (from.physicsAsset)->simulationCategories;
   return;
 }
 
@@ -5792,10 +5793,10 @@ DB_MoveXModelDetailCollisionAsset(XAssetHeader param_1,XAssetHeader param_2,DB_R
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-DB_CopyXModelDetailCollisionAsset(XAssetHeader param_1,XAssetHeader param_2,char *param_3)
+DB_CopyXModelDetailCollisionAsset(XAssetHeader from,XAssetHeader to,char *toNewAssetName)
 
 {
-  Physics_CopyXModelDetailCollisionAsset(param_1.modelDetailCollision,param_2.modelDetailCollision);
+  Physics_CopyXModelDetailCollisionAsset(from.modelDetailCollision,to.modelDetailCollision);
   if (s_largestAssetPoolItem < 0x28) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1f9d
@@ -5803,8 +5804,8 @@ DB_CopyXModelDetailCollisionAsset(XAssetHeader param_1,XAssetHeader param_2,char
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x28);
-  DB_SetXAssetHeaderName(0x61,param_2,param_3);
+  memcpy(to.data,from.data,0x28);
+  DB_SetXAssetHeaderName(0x61,to,toNewAssetName);
   return;
 }
 
@@ -5838,15 +5839,15 @@ DB_CopyXModelDetailCollisionAsset(XAssetHeader param_1,XAssetHeader param_2,char
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_MayhemDataAsset(MayhemData **param_1)
+void __cdecl Load_MayhemDataAsset(MayhemData **mayhem)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].mayhem = *param_1;
+  local_res8[0].mayhem = *mayhem;
   XVar1 = DB_AddXAsset(ASSET_TYPE_MAYHEM,local_res8);
-  *param_1 = (MayhemData *)XVar1;
+  *mayhem = (MayhemData *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -5881,12 +5882,12 @@ void __cdecl Load_MayhemDataAsset(MayhemData **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_MayhemDataAsset(MayhemData *param_1,int param_2)
+int __cdecl Mark_MayhemDataAsset(MayhemData *mayhem,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_MAYHEM,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_MAYHEM,(XAssetHeader)mayhem,inuse);
   return iVar1;
 }
 
@@ -5919,13 +5920,13 @@ int __cdecl Mark_MayhemDataAsset(MayhemData *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseMayhemAsset(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseMayhemAsset(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
-  if (param_2 != OWNS_RESOURCES) {
+  if (releaseType != OWNS_RESOURCES) {
     return;
   }
-  R_Mayhem_ReleaseAnimResources((param_1.mayhem)->anims,(param_1.mayhem)->numAnims);
+  R_Mayhem_ReleaseAnimResources((header.mayhem)->anims,(header.mayhem)->numAnims);
   return;
 }
 
@@ -5959,15 +5960,15 @@ void __cdecl DB_ReleaseMayhemAsset(XAssetHeader param_1,DB_ReleaseType param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_RumbleInfoAsset(RumbleInfo **param_1)
+void __cdecl Load_RumbleInfoAsset(RumbleInfo **info)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].rumble = *param_1;
+  local_res8[0].rumble = *info;
   XVar1 = DB_AddXAsset(ASSET_TYPE_RUMBLE,local_res8);
-  *param_1 = (RumbleInfo *)XVar1;
+  *info = (RumbleInfo *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -6002,12 +6003,12 @@ void __cdecl Load_RumbleInfoAsset(RumbleInfo **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_RumbleInfoAsset(RumbleInfo *param_1,int param_2)
+int __cdecl Mark_RumbleInfoAsset(RumbleInfo *info,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_RUMBLE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_RUMBLE,(XAssetHeader)info,inuse);
   return iVar1;
 }
 
@@ -6041,15 +6042,15 @@ int __cdecl Mark_RumbleInfoAsset(RumbleInfo *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_RumbleGraphAsset(RumbleGraph **param_1)
+void __cdecl Load_RumbleGraphAsset(RumbleGraph **rumbleGraph)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].rumbleGraph = *param_1;
+  local_res8[0].rumbleGraph = *rumbleGraph;
   XVar1 = DB_AddXAsset(ASSET_TYPE_RUMBLE_GRAPH,local_res8);
-  *param_1 = (RumbleGraph *)XVar1;
+  *rumbleGraph = (RumbleGraph *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -6084,12 +6085,12 @@ void __cdecl Load_RumbleGraphAsset(RumbleGraph **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_RumbleGraphAsset(RumbleGraph *param_1,int param_2)
+int __cdecl Mark_RumbleGraphAsset(RumbleGraph *info,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_RUMBLE_GRAPH,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_RUMBLE_GRAPH,(XAssetHeader)info,inuse);
   return iVar1;
 }
 
@@ -6123,15 +6124,15 @@ int __cdecl Mark_RumbleGraphAsset(RumbleGraph *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_WeaponAnimPackageAsset(WeaponAnimPackage **param_1)
+void __cdecl Load_WeaponAnimPackageAsset(WeaponAnimPackage **info)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].weaponAnimPackage = *param_1;
+  local_res8[0].weaponAnimPackage = *info;
   XVar1 = DB_AddXAsset(ASSET_TYPE_ANIM_PACKAGE,local_res8);
-  *param_1 = (WeaponAnimPackage *)XVar1;
+  *info = (WeaponAnimPackage *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -6166,12 +6167,12 @@ void __cdecl Load_WeaponAnimPackageAsset(WeaponAnimPackage **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_WeaponAnimPackageAsset(WeaponAnimPackage *param_1,int param_2)
+int __cdecl Mark_WeaponAnimPackageAsset(WeaponAnimPackage *info,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_ANIM_PACKAGE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_ANIM_PACKAGE,(XAssetHeader)info,inuse);
   return iVar1;
 }
 
@@ -6205,15 +6206,15 @@ int __cdecl Mark_WeaponAnimPackageAsset(WeaponAnimPackage *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_WeaponSFXPackageAsset(WeaponSFXPackage **param_1)
+void __cdecl Load_WeaponSFXPackageAsset(WeaponSFXPackage **info)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].weaponSFXPackage = *param_1;
+  local_res8[0].weaponSFXPackage = *info;
   XVar1 = DB_AddXAsset(ASSET_TYPE_SFX_PACKAGE,local_res8);
-  *param_1 = (WeaponSFXPackage *)XVar1;
+  *info = (WeaponSFXPackage *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -6248,12 +6249,12 @@ void __cdecl Load_WeaponSFXPackageAsset(WeaponSFXPackage **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_WeaponSFXPackageAsset(WeaponSFXPackage *param_1,int param_2)
+int __cdecl Mark_WeaponSFXPackageAsset(WeaponSFXPackage *info,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_SFX_PACKAGE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_SFX_PACKAGE,(XAssetHeader)info,inuse);
   return iVar1;
 }
 
@@ -6287,15 +6288,15 @@ int __cdecl Mark_WeaponSFXPackageAsset(WeaponSFXPackage *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_WeaponVFXPackageAsset(WeaponVFXPackage **param_1)
+void __cdecl Load_WeaponVFXPackageAsset(WeaponVFXPackage **info)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].weaponVFXPackage = *param_1;
+  local_res8[0].weaponVFXPackage = *info;
   XVar1 = DB_AddXAsset(ASSET_TYPE_VFX_PACKAGE,local_res8);
-  *param_1 = (WeaponVFXPackage *)XVar1;
+  *info = (WeaponVFXPackage *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -6330,12 +6331,12 @@ void __cdecl Load_WeaponVFXPackageAsset(WeaponVFXPackage **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_WeaponVFXPackageAsset(WeaponVFXPackage *param_1,int param_2)
+int __cdecl Mark_WeaponVFXPackageAsset(WeaponVFXPackage *info,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_VFX_PACKAGE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_VFX_PACKAGE,(XAssetHeader)info,inuse);
   return iVar1;
 }
 
@@ -6369,15 +6370,15 @@ int __cdecl Mark_WeaponVFXPackageAsset(WeaponVFXPackage *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_FootstepVFXAsset(FootstepVFX **param_1)
+void __cdecl Load_FootstepVFXAsset(FootstepVFX **info)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].footstepVFX = *param_1;
+  local_res8[0].footstepVFX = *info;
   XVar1 = DB_AddXAsset(ASSET_TYPE_FOOTSTEP_VFX,local_res8);
-  *param_1 = (FootstepVFX *)XVar1;
+  *info = (FootstepVFX *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -6412,12 +6413,12 @@ void __cdecl Load_FootstepVFXAsset(FootstepVFX **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_FootstepVFXAsset(FootstepVFX *param_1,int param_2)
+int __cdecl Mark_FootstepVFXAsset(FootstepVFX *info,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_FOOTSTEP_VFX,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_FOOTSTEP_VFX,(XAssetHeader)info,inuse);
   return iVar1;
 }
 
@@ -6451,15 +6452,15 @@ int __cdecl Mark_FootstepVFXAsset(FootstepVFX *param_1,int param_2)
 /* WARNING: Enum "PlayerCustomAnimHandlerType": Some values do not have unique names */
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
-void __cdecl Load_BehaviorTreeAsset(BehaviorTree **param_1)
+void __cdecl Load_BehaviorTreeAsset(BehaviorTree **info)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].behaviorTree = *param_1;
+  local_res8[0].behaviorTree = *info;
   XVar1 = DB_AddXAsset(ASSET_TYPE_BEHAVIOR_TREE,local_res8);
-  *param_1 = (BehaviorTree *)XVar1;
+  *info = (BehaviorTree *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -6494,12 +6495,12 @@ void __cdecl Load_BehaviorTreeAsset(BehaviorTree **param_1)
 /* WARNING: Enum "PlayerCustomAnimHandlerType": Some values do not have unique names */
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 
-int __cdecl Mark_BehaviorTreeAsset(BehaviorTree *param_1,int param_2)
+int __cdecl Mark_BehaviorTreeAsset(BehaviorTree *info,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_BEHAVIOR_TREE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_BEHAVIOR_TREE,(XAssetHeader)info,inuse);
   return iVar1;
 }
 
@@ -6533,15 +6534,15 @@ int __cdecl Mark_BehaviorTreeAsset(BehaviorTree *param_1,int param_2)
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_AnimsetAsset(Animset **param_1)
+void __cdecl Load_AnimsetAsset(Animset **info)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].animset = *param_1;
+  local_res8[0].animset = *info;
   XVar1 = DB_AddXAsset(ASSET_TYPE_ANIMSET,local_res8);
-  *param_1 = (Animset *)XVar1;
+  *info = (Animset *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -6576,12 +6577,12 @@ void __cdecl Load_AnimsetAsset(Animset **param_1)
 /* WARNING: Enum "gestureAnimType_t": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_AnimsetAsset(Animset *param_1,int param_2)
+int __cdecl Mark_AnimsetAsset(Animset *info,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_ANIMSET,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_ANIMSET,(XAssetHeader)info,inuse);
   return iVar1;
 }
 
@@ -6615,15 +6616,15 @@ int __cdecl Mark_AnimsetAsset(Animset *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_AsmAsset(ASM **param_1)
+void __cdecl Load_AsmAsset(ASM **info)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].asmAsset = *param_1;
+  local_res8[0].asmAsset = *info;
   XVar1 = DB_AddXAsset(ASSET_TYPE_ASM,local_res8);
-  *param_1 = (ASM *)XVar1;
+  *info = (ASM *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -6658,12 +6659,12 @@ void __cdecl Load_AsmAsset(ASM **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_AsmAsset(ASM *param_1,int param_2)
+int __cdecl Mark_AsmAsset(ASM *info,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_ASM,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_ASM,(XAssetHeader)info,inuse);
   return iVar1;
 }
 
@@ -6697,15 +6698,15 @@ int __cdecl Mark_AsmAsset(ASM *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_MaterialAsset(Material **param_1)
+void __cdecl Load_MaterialAsset(Material **material)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].material = *param_1;
+  local_res8[0].material = *material;
   XVar1 = DB_AddXAsset(ASSET_TYPE_MATERIAL,local_res8);
-  *param_1 = (Material *)XVar1;
+  *material = (Material *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -6740,12 +6741,12 @@ void __cdecl Load_MaterialAsset(Material **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_MaterialAsset(Material *param_1,int param_2)
+int __cdecl Mark_MaterialAsset(Material *material,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_MATERIAL,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_MATERIAL,(XAssetHeader)material,inuse);
   return iVar1;
 }
 
@@ -6778,11 +6779,11 @@ int __cdecl Mark_MaterialAsset(Material *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreateMaterial(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreateMaterial(XAssetHeader header,DB_CreateType createType)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint materialIndex;
   
   bVar1 = Sys_IsDatabaseThread();
   if (!bVar1) {
@@ -6790,12 +6791,12 @@ void __cdecl DB_CreateMaterial(XAssetHeader param_1,DB_CreateType param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x359,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x35a,ASSERT_TYPE_ASSERT,"(material)","%s");
   }
-  if ((*(byte *)((longlong)&((param_1.physicsSFXEventAsset)->rules).rules + 2) >> 4 & 1) == 0) {
+  if ((*(byte *)((longlong)&((header.physicsSFXEventAsset)->rules).rules + 2) >> 4 & 1) == 0) {
     return;
   }
   bVar1 = DB_IsDoingStreamOnlyWork();
@@ -6806,8 +6807,8 @@ void __cdecl DB_CreateMaterial(XAssetHeader param_1,DB_CreateType param_2)
                        "transients shouldn\'t contain streamed materials as that\'s not supported by the streamer!"
                       );
   }
-  uVar2 = DB_GetMaterialIndex(param_1.material);
-  Stream_CombineTables_MarkMaterialImageTableAsStale(uVar2);
+  materialIndex = DB_GetMaterialIndex(header.material);
+  Stream_CombineTables_MarkMaterialImageTableAsStale(materialIndex);
   return;
 }
 
@@ -6840,12 +6841,12 @@ void __cdecl DB_CreateMaterial(XAssetHeader param_1,DB_CreateType param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseMaterial(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseMaterial(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
-  Stream_DBPreReleaseMaterial(param_1.material);
-  if (param_2 == OWNS_RESOURCES) {
-    Material_ReleaseMaterialResources(param_1.material);
+  Stream_DBPreReleaseMaterial(header.material);
+  if (releaseType == OWNS_RESOURCES) {
+    Material_ReleaseMaterialResources(header.material);
   }
   return;
 }
@@ -6916,19 +6917,19 @@ void __cdecl DB_PopSuppressMaterialSort(void)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-XAssetHeader __cdecl DB_AllocMaterial(XAssetType param_1)
+XAssetHeader __cdecl DB_AllocMaterial(XAssetType assetType)
 
 {
   undefined1 *puVar1;
-  void *pvVar2;
-  uint uVar3;
+  void *material;
+  uint uVar2;
   
   rgp.addedMaterialCount = rgp.addedMaterialCount + 1;
   if (!s_suppressMaterialSort) {
     Material_DirtySort();
   }
-  pvVar2 = s_assetPools[0xb].m_freeHead;
-  if (param_1 != ASSET_TYPE_MATERIAL) {
+  material = s_assetPools[0xb].m_freeHead;
+  if (assetType != ASSET_TYPE_MATERIAL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x5f7,
                        ASSERT_TYPE_ASSERT,"( assetType ) == ( ASSET_TYPE_MATERIAL )",
@@ -6936,16 +6937,16 @@ XAssetHeader __cdecl DB_AllocMaterial(XAssetType param_1)
   }
   if (s_assetPools[0xb].m_freeHead != (void *)0x0) {
     s_assetPools[0xb].m_usedCount = s_assetPools[0xb].m_usedCount + 1;
-    uVar3 = s_assetPools[0xb].m_usedCount;
+    uVar2 = s_assetPools[0xb].m_usedCount;
     if (s_assetPools[0xb].m_usedCount < s_assetPools[0xb].m_maxUsedCount) {
-      uVar3 = s_assetPools[0xb].m_maxUsedCount;
+      uVar2 = s_assetPools[0xb].m_maxUsedCount;
     }
     puVar1 = (undefined1 *)((longlong)s_assetPools[0xb].m_freeHead + 0x1c);
     s_assetPools[0xb].m_freeHead = *(void **)s_assetPools[0xb].m_freeHead;
-    s_assetPools[0xb].m_maxUsedCount = uVar3;
+    s_assetPools[0xb].m_maxUsedCount = uVar2;
     *puVar1 = 0;
-    Stream_DBAllocMaterial(pvVar2);
-    return (XAssetHeader)pvVar2;
+    Stream_DBAllocMaterial(material);
+    return (XAssetHeader)material;
   }
   return (XAssetHeader)(PhysicsLibrary *)0x0;
 }
@@ -6981,24 +6982,24 @@ XAssetHeader __cdecl DB_AllocMaterial(XAssetType param_1)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_FreeMaterial(XAssetType param_1,XAssetHeader param_2)
+void __cdecl DB_FreeMaterial(XAssetType assetType,XAssetHeader header)
 
 {
   rgp.killedMaterialCount = rgp.killedMaterialCount + 1;
-  Stream_DBFreeMaterial(param_2.material);
+  Stream_DBFreeMaterial(header.material);
   Material_DirtySort();
-  if (param_1 != ASSET_TYPE_MATERIAL) {
+  if (assetType != ASSET_TYPE_MATERIAL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x613,
                        ASSERT_TYPE_ASSERT,"( assetType ) == ( ASSET_TYPE_MATERIAL )",
                        "%s == %s\n\t%u, %u");
   }
-  if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x614,
                        ASSERT_TYPE_ASSERT,"(header.data)","%s");
   }
-  DB_AssetPool::Free(s_assetPools + 0xb,param_2.data);
+  DB_AssetPool::Free(s_assetPools + 0xb,header.data);
   return;
 }
 
@@ -7032,22 +7033,22 @@ void __cdecl DB_FreeMaterial(XAssetType param_1,XAssetHeader param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_FreeImage(XAssetType param_1,XAssetHeader param_2)
+void __cdecl DB_FreeImage(XAssetType assetType,XAssetHeader header)
 
 {
-  CG_VisionSet_ValidateImageFree(param_2.image);
-  if (param_1 != ASSET_TYPE_IMAGE) {
+  CG_VisionSet_ValidateImageFree(header.image);
+  if (assetType != ASSET_TYPE_IMAGE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x620,
                        ASSERT_TYPE_ASSERT,"( assetType ) == ( ASSET_TYPE_IMAGE )",
                        "%s == %s\n\t%u, %u");
   }
-  if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x621,
                        ASSERT_TYPE_ASSERT,"(header.data)","%s");
   }
-  DB_AssetPool::Free(s_assetPools + 0xf,param_2.data);
+  DB_AssetPool::Free(s_assetPools + 0xf,header.data);
   return;
 }
 
@@ -7081,22 +7082,22 @@ void __cdecl DB_FreeImage(XAssetType param_1,XAssetHeader param_2)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_FreeGradingClut(XAssetType param_1,XAssetHeader param_2)
+void __cdecl DB_FreeGradingClut(XAssetType assetType,XAssetHeader header)
 
 {
-  CG_VisionSet_ValidateGradingClutFree(param_2.gradingClut);
-  if (param_1 != ASSET_TYPE_GRADING_CLUT) {
+  CG_VisionSet_ValidateGradingClutFree(header.gradingClut);
+  if (assetType != ASSET_TYPE_GRADING_CLUT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x62d,
                        ASSERT_TYPE_ASSERT,"( assetType ) == ( ASSET_TYPE_GRADING_CLUT )",
                        "%s == %s\n\t%u, %u");
   }
-  if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x62e,
                        ASSERT_TYPE_ASSERT,"(header.data)","%s");
   }
-  DB_AssetPool::Free(s_assetPools + 0x1f,param_2.data);
+  DB_AssetPool::Free(s_assetPools + 0x1f,header.data);
   return;
 }
 
@@ -7130,22 +7131,22 @@ void __cdecl DB_FreeGradingClut(XAssetType param_1,XAssetHeader param_2)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_FreeFogSpline(XAssetType param_1,XAssetHeader param_2)
+void __cdecl DB_FreeFogSpline(XAssetType assetType,XAssetHeader header)
 
 {
-  CG_VisionSet_ValidateFogSplineFree(param_2.fogSpline);
-  if (param_1 != ASSET_TYPE_FOG_SPLINE) {
+  CG_VisionSet_ValidateFogSplineFree(header.fogSpline);
+  if (assetType != ASSET_TYPE_FOG_SPLINE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x63a,
                        ASSERT_TYPE_ASSERT,"( assetType ) == ( ASSET_TYPE_FOG_SPLINE )",
                        "%s == %s\n\t%u, %u");
   }
-  if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x63b,
                        ASSERT_TYPE_ASSERT,"(header.data)","%s");
   }
-  DB_AssetPool::Free(s_assetPools + 0x21,param_2.data);
+  DB_AssetPool::Free(s_assetPools + 0x21,header.data);
   return;
 }
 
@@ -7179,23 +7180,23 @@ void __cdecl DB_FreeFogSpline(XAssetType param_1,XAssetHeader param_2)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_SwapMaterial(XAssetHeader param_1,XAssetHeader param_2)
+void __cdecl DB_SwapMaterial(XAssetHeader from,XAssetHeader to)
 
 {
   uint *puVar1;
   uchar *puVar2;
   
-  if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (to.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x642,
                        ASSERT_TYPE_ASSERT,"(mtl)","%s");
   }
-  puVar1 = (param_2.physicsAsset)->bodyContents;
-  puVar2 = (param_2.parts)->randomDataByte;
-  Stream_DBPreSwapMaterial(param_1.material,param_2.material);
-  DB_SwapXAssetDefault(param_1,param_2,ASSET_TYPE_MATERIAL);
-  (param_2.physicsAsset)->bodyContents = puVar1;
-  (param_2.parts)->randomDataByte = puVar2;
+  puVar1 = (to.physicsAsset)->bodyContents;
+  puVar2 = (to.parts)->randomDataByte;
+  Stream_DBPreSwapMaterial(from.material,to.material);
+  DB_SwapXAssetDefault(from,to,ASSET_TYPE_MATERIAL);
+  (to.physicsAsset)->bodyContents = puVar1;
+  (to.parts)->randomDataByte = puVar2;
   return;
 }
 
@@ -7229,7 +7230,7 @@ void __cdecl DB_SwapMaterial(XAssetHeader param_1,XAssetHeader param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CopyMaterial(XAssetHeader param_1,XAssetHeader param_2,char *param_3)
+void __cdecl DB_CopyMaterial(XAssetHeader from,XAssetHeader to,char *toNewAssetName)
 
 {
   if (s_largestAssetPoolItem < 0x78) {
@@ -7239,9 +7240,9 @@ void __cdecl DB_CopyMaterial(XAssetHeader param_1,XAssetHeader param_2,char *par
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x78);
-  DB_SetXAssetHeaderName(0xb,param_2,param_3);
-  Stream_DBPostCopyMaterial(param_1.material,param_2.material);
+  memcpy(to.data,from.data,0x78);
+  DB_SetXAssetHeaderName(0xb,to,toNewAssetName);
+  Stream_DBPostCopyMaterial(from.material,to.material);
   return;
 }
 
@@ -7276,22 +7277,22 @@ void __cdecl DB_CopyMaterial(XAssetHeader param_1,XAssetHeader param_2,char *par
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_MoveMaterial(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType param_3)
+void __cdecl DB_MoveMaterial(XAssetHeader from,XAssetHeader to,DB_ReleaseType toReleaseType)
 
 {
   uint *puVar1;
   uchar *puVar2;
   
-  if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (to.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x642,
                        ASSERT_TYPE_ASSERT,"(mtl)","%s");
   }
-  puVar1 = (param_2.physicsAsset)->bodyContents;
-  puVar2 = (param_2.parts)->randomDataByte;
-  Stream_DBPreMoveMaterial(param_1.material,param_2.material);
+  puVar1 = (to.physicsAsset)->bodyContents;
+  puVar2 = (to.parts)->randomDataByte;
+  Stream_DBPreMoveMaterial(from.material,to.material);
   if (s_releaseXAssetHandler[0xb] != (_func___cdecl_void_XAssetHeader_DB_ReleaseType *)0x0) {
-    (*s_releaseXAssetHandler[0xb])((XAssetHeader)param_2.physicsLibrary,param_3);
+    (*s_releaseXAssetHandler[0xb])((XAssetHeader)to.physicsLibrary,toReleaseType);
   }
   if (s_largestAssetPoolItem < 0x78) {
                     /* WARNING: Subroutine does not return */
@@ -7300,14 +7301,14 @@ void __cdecl DB_MoveMaterial(XAssetHeader param_1,XAssetHeader param_2,DB_Releas
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x78);
-  if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
+  memcpy(to.data,from.data,0x78);
+  if (to.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x649,
                        ASSERT_TYPE_ASSERT,"(mtl)","%s");
   }
-  (param_2.physicsAsset)->bodyContents = puVar1;
-  (param_2.parts)->randomDataByte = puVar2;
+  (to.physicsAsset)->bodyContents = puVar1;
+  (to.parts)->randomDataByte = puVar2;
   return;
 }
 
@@ -7323,14 +7324,14 @@ void __cdecl DB_MoveMaterial(XAssetHeader param_1,XAssetHeader param_2,DB_Releas
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uint __cdecl DB_GetMaterialIndex(Material *param_1)
+uint __cdecl DB_GetMaterialIndex(Material *material)
 
 {
-  char *pcVar1;
-  int iVar2;
-  char *pcVar3;
+  char *filename;
+  int line;
+  char *expr;
   
-  if (param_1 == (Material *)0x0) {
+  if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x69b,
                        ASSERT_TYPE_ASSERT,"(material)","%s");
@@ -7346,31 +7347,31 @@ uint __cdecl DB_GetMaterialIndex(Material *param_1)
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (param_1 == (Material *)0x0) {
+  if (material == (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(ptr)","%s");
   }
-  if ((param_1 < s_assetPools[0xb].m_entries) ||
+  if ((material < s_assetPools[0xb].m_entries) ||
      ((Material *)
       ((ulonglong)(s_assetPools[0xb].m_poolSize * 0x78) + (longlong)s_assetPools[0xb].m_entries) <=
-      param_1)) {
-    iVar2 = 0x10b;
-    pcVar3 = "(s_assetPools[assetType].IsInPool( ptr ))";
-    pcVar1 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
+      material)) {
+    line = 0x10b;
+    expr = "(s_assetPools[assetType].IsInPool( ptr ))";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
   }
   else {
-    if ((ulonglong)((longlong)param_1 - (longlong)s_assetPools[0xb].m_entries) % 0x78 == 0) {
-      return (uint)((ulonglong)((longlong)param_1 - (longlong)s_assetPoolMem[0xb]) / 0x78);
+    if ((ulonglong)((longlong)material - (longlong)s_assetPools[0xb].m_entries) % 0x78 == 0) {
+      return (uint)((ulonglong)((longlong)material - (longlong)s_assetPoolMem[0xb]) / 0x78);
     }
-    iVar2 = 0x7f;
-    pcVar3 = 
+    line = 0x7f;
+    expr = 
     "(( ( reinterpret_cast<uintptr_t>( ptr ) - reinterpret_cast<uintptr_t>( m_entries ) ) % m_elementSize ) == 0)"
     ;
-    pcVar1 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler(pcVar1,iVar2,ASSERT_TYPE_ASSERT,pcVar3,"%s");
+  CoreAssert_Handler(filename,line,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -7384,7 +7385,7 @@ uint __cdecl DB_GetMaterialIndex(Material *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-Material * __cdecl DB_GetMaterialAtIndex(uint param_1)
+Material * __cdecl DB_GetMaterialAtIndex(uint index)
 
 {
   if (s_assetPoolMem[0xb] == (void *)0x0) {
@@ -7398,14 +7399,14 @@ Material * __cdecl DB_GetMaterialAtIndex(uint param_1)
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (0xb3ff < param_1) {
+  if (0xb3ff < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xfd,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( DB_GetPoolSize( assetType ) )",
                        "index doesn\'t index DB_GetPoolSize( assetType )\n\t%i not in [0, %i)");
   }
-  return (Material *)((ulonglong)param_1 * 0x78 + (longlong)s_assetPoolMem[0xb]);
+  return (Material *)((ulonglong)index * 0x78 + (longlong)s_assetPoolMem[0xb]);
 }
 
 
@@ -7438,15 +7439,15 @@ Material * __cdecl DB_GetMaterialAtIndex(uint param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_ComputeShaderAsset(ComputeShader **param_1)
+void __cdecl Load_ComputeShaderAsset(ComputeShader **computeShader)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].computeShader = *param_1;
+  local_res8[0].computeShader = *computeShader;
   XVar1 = DB_AddXAsset(ASSET_TYPE_COMPUTESHADER,local_res8);
-  *param_1 = (ComputeShader *)XVar1;
+  *computeShader = (ComputeShader *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -7481,12 +7482,12 @@ void __cdecl Load_ComputeShaderAsset(ComputeShader **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_ComputeShaderAsset(ComputeShader *param_1,int param_2)
+int __cdecl Mark_ComputeShaderAsset(ComputeShader *computeShader,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_COMPUTESHADER,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_COMPUTESHADER,(XAssetHeader)computeShader,inuse);
   return iVar1;
 }
 
@@ -7519,20 +7520,20 @@ int __cdecl Mark_ComputeShaderAsset(ComputeShader *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseComputeShader(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseComputeShader(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
   ID3D12PipelineState *pIVar1;
   bool bVar2;
   int iVar3;
   
-  if (param_2 != OWNS_RESOURCES) {
+  if (releaseType != OWNS_RESOURCES) {
     return;
   }
-  if (((param_1.physicsLibrary)->havokData != (char *)0x0) &&
-     ((param_1.physicsAsset)->simulationCategories != (PhysicsAssetSimulationCategory *)0x0)) {
-    pIVar1 = ((param_1.computeShader)->prog).derivedCS;
-    (param_1.physicsFXShape)->soundAlias = (char *)0x0;
+  if (((header.physicsLibrary)->havokData != (char *)0x0) &&
+     ((header.physicsAsset)->simulationCategories != (PhysicsAssetSimulationCategory *)0x0)) {
+    pIVar1 = ((header.computeShader)->prog).derivedCS;
+    (header.physicsFXShape)->soundAlias = (char *)0x0;
     if (pIVar1 == (ID3D12PipelineState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_types_d3d.h",0x612,
@@ -7549,8 +7550,8 @@ void __cdecl DB_ReleaseComputeShader(XAssetHeader param_1,DB_ReleaseType param_2
                            "%s\n\t%s (%i) %s->Release() failed: %i leak(s)!");
       }
     }
-    pIVar1 = ((param_1.computeShader)->prog).cs;
-    (param_1.physicsLibrary)->havokData = (char *)0x0;
+    pIVar1 = ((header.computeShader)->prog).cs;
+    (header.physicsLibrary)->havokData = (char *)0x0;
     R_ReleaseAndSetNULL<ID3D12PipelineState>
               (pIVar1,"shader->prog.cs",
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_material.cpp",0xd69);
@@ -7588,15 +7589,15 @@ void __cdecl DB_ReleaseComputeShader(XAssetHeader param_1,DB_ReleaseType param_2
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_MaterialSerializedShaderAsset(MaterialSerializedShader **param_1)
+void __cdecl Load_MaterialSerializedShaderAsset(MaterialSerializedShader **serializedShader)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].serializedShader = *param_1;
+  local_res8[0].serializedShader = *serializedShader;
   XVar1 = DB_AddXAsset(ASSET_TYPE_SERIALIZEDSHADER,local_res8);
-  *param_1 = (MaterialSerializedShader *)XVar1;
+  *serializedShader = (MaterialSerializedShader *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -7631,12 +7632,12 @@ void __cdecl Load_MaterialSerializedShaderAsset(MaterialSerializedShader **param
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_MaterialSerializedShaderAsset(MaterialSerializedShader *param_1,int param_2)
+int __cdecl Mark_MaterialSerializedShaderAsset(MaterialSerializedShader *serializedShader,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_SERIALIZEDSHADER,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_SERIALIZEDSHADER,(XAssetHeader)serializedShader,inuse);
   return iVar1;
 }
 
@@ -7670,15 +7671,15 @@ int __cdecl Mark_MaterialSerializedShaderAsset(MaterialSerializedShader *param_1
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_MaterialTechniqueSetAsset(MaterialTechniqueSet **param_1)
+void __cdecl Load_MaterialTechniqueSetAsset(MaterialTechniqueSet **techniqueSet)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].techniqueSet = *param_1;
+  local_res8[0].techniqueSet = *techniqueSet;
   XVar1 = DB_AddXAsset(ASSET_TYPE_TECHNIQUE_SET,local_res8);
-  *param_1 = (MaterialTechniqueSet *)XVar1;
+  *techniqueSet = (MaterialTechniqueSet *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -7713,12 +7714,12 @@ void __cdecl Load_MaterialTechniqueSetAsset(MaterialTechniqueSet **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_MaterialTechniqueSetAsset(MaterialTechniqueSet *param_1,int param_2)
+int __cdecl Mark_MaterialTechniqueSetAsset(MaterialTechniqueSet *techniqueSet,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_TECHNIQUE_SET,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_TECHNIQUE_SET,(XAssetHeader)techniqueSet,inuse);
   return iVar1;
 }
 
@@ -7751,7 +7752,7 @@ int __cdecl Mark_MaterialTechniqueSetAsset(MaterialTechniqueSet *param_1,int par
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseTechniqueSet(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseTechniqueSet(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
   ulong64 *puVar1;
@@ -7760,11 +7761,11 @@ void __cdecl DB_ReleaseTechniqueSet(XAssetHeader param_1,DB_ReleaseType param_2)
   longlong lVar5;
   ulonglong uVar4;
   
-  if (param_2 != OWNS_RESOURCES) {
+  if (releaseType != OWNS_RESOURCES) {
     return;
   }
   uVar2 = 0;
-  puVar1 = (ulong64 *)&((param_1.modelSurfs)->xpakEntry).offset;
+  puVar1 = (ulong64 *)&((header.modelSurfs)->xpakEntry).offset;
   lVar5 = 4;
   uVar4 = uVar2;
   do {
@@ -7776,7 +7777,7 @@ void __cdecl DB_ReleaseTechniqueSet(XAssetHeader param_1,DB_ReleaseType param_2)
   if (0 < (int)uVar3) {
     do {
       Material_ReleaseTechniquePipelineStates
-                ((MaterialTechnique *)(param_1.physicsAsset)->sfxEventAssets[uVar2]);
+                ((MaterialTechnique *)(header.physicsAsset)->sfxEventAssets[uVar2]);
       uVar2 = uVar2 + 1;
     } while ((longlong)uVar2 < (longlong)(int)uVar3);
   }
@@ -7789,7 +7790,7 @@ void __cdecl DB_ReleaseTechniqueSet(XAssetHeader param_1,DB_ReleaseType param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl Load_ImageStream(GfxImage *param_1)
+void __cdecl Load_ImageStream(GfxImage *image)
 
 {
   return;
@@ -7825,15 +7826,15 @@ void __cdecl Load_ImageStream(GfxImage *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_GfxImageAsset(GfxImage **param_1)
+void __cdecl Load_GfxImageAsset(GfxImage **image)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].image = *param_1;
+  local_res8[0].image = *image;
   XVar1 = DB_AddXAsset(ASSET_TYPE_IMAGE,local_res8);
-  *param_1 = (GfxImage *)XVar1;
+  *image = (GfxImage *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -7868,12 +7869,12 @@ void __cdecl Load_GfxImageAsset(GfxImage **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_GfxImageAsset(GfxImage *param_1,int param_2)
+int __cdecl Mark_GfxImageAsset(GfxImage *image,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_IMAGE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_IMAGE,(XAssetHeader)image,inuse);
   return iVar1;
 }
 
@@ -7906,18 +7907,18 @@ int __cdecl Mark_GfxImageAsset(GfxImage *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreateGfxImageAsset(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreateGfxImageAsset(XAssetHeader header,DB_CreateType createType)
 
 {
-  Stream_DBCreateImage(param_1.image);
-  if (((param_1.mayhem)->numModels >> 6 & 1) == 0) {
-    R_Texture_CreateResident(param_1.image);
+  Stream_DBCreateImage(header.image);
+  if (((header.mayhem)->numModels >> 6 & 1) == 0) {
+    R_Texture_CreateResident(header.image);
   }
   else {
-    R_Texture_CreateStreamedDefault(param_1.image);
+    R_Texture_CreateStreamedDefault(header.image);
   }
-  if ((param_1.image)->decalAtlasIndex != '\0') {
-    R_DecalVolumes_CreateGfxImageAsset(param_1.image);
+  if ((header.image)->decalAtlasIndex != '\0') {
+    R_DecalVolumes_CreateGfxImageAsset(header.image);
     return;
   }
   return;
@@ -7952,30 +7953,30 @@ void __cdecl DB_CreateGfxImageAsset(XAssetHeader param_1,DB_CreateType param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseGfxImageAsset(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseGfxImageAsset(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
   bool bVar1;
   
-  Stream_DBPreReleaseImage(param_1.image);
-  bVar1 = R_Texture_IsValidTextureId((param_1.image)->textureId);
+  Stream_DBPreReleaseImage(header.image);
+  bVar1 = R_Texture_IsValidTextureId((header.image)->textureId);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x88b,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsValidTextureId( header.image->textureId ))",
                        "%s");
   }
-  bVar1 = R_Texture_IsOwnerId((param_1.image)->textureId);
-  if ((param_2 == OWNS_RESOURCES) != bVar1) {
+  bVar1 = R_Texture_IsOwnerId((header.image)->textureId);
+  if ((releaseType == OWNS_RESOURCES) != bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x88c,
                        ASSERT_TYPE_ASSERT,
                        "((releaseType == DB_ReleaseType::OWNS_RESOURCES) == R_Texture_IsOwnerId( header.image->textureId ))"
                        ,"%s");
   }
-  Image_Release(param_1.image);
-  if ((param_1.image)->decalAtlasIndex != '\0') {
-    R_DecalVolumes_ReleaseGfxImageAsset(param_1.image,param_2 == OWNS_RESOURCES);
+  Image_Release(header.image);
+  if ((header.image)->decalAtlasIndex != '\0') {
+    R_DecalVolumes_ReleaseGfxImageAsset(header.image,releaseType == OWNS_RESOURCES);
   }
   return;
 }
@@ -8010,27 +8011,27 @@ void __cdecl DB_ReleaseGfxImageAsset(XAssetHeader param_1,DB_ReleaseType param_2
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_SwapGfxImage(XAssetHeader param_1,XAssetHeader param_2)
+void __cdecl DB_SwapGfxImage(XAssetHeader from,XAssetHeader to)
 
 {
-  GfxTextureId *pGVar1;
-  GfxTextureId GVar2;
+  GfxTextureId *toId;
+  GfxTextureId GVar1;
   
-  if (((param_1.image)->decalAtlasIndex != '\0') || ((param_2.image)->decalAtlasIndex != '\0')) {
-    R_DecalVolumes_SwapGfxImage(param_1.image,param_2.image);
+  if (((from.image)->decalAtlasIndex != '\0') || ((to.image)->decalAtlasIndex != '\0')) {
+    R_DecalVolumes_SwapGfxImage(from.image,to.image);
   }
-  Stream_DBPreSwapImage(param_1.image,param_2.image);
-  DB_SwapXAssetDefault(param_1,param_2,ASSET_TYPE_IMAGE);
-  GVar2 = ((param_1.physicsSFXEventAsset)->rules).numrules;
-  pGVar1 = &(param_2.image)->textureId;
-  (param_1.image)->textureId = *pGVar1;
-  *pGVar1 = GVar2;
-  R_Texture_Swap(&(param_1.image)->textureId,pGVar1);
-  if (((param_1.image)->decalAtlasIndex != '\0') || ((param_2.image)->decalAtlasIndex != '\0')) {
-    R_DecalVolumes_SwapGfxImageEnd(param_1.image,param_2.image);
+  Stream_DBPreSwapImage(from.image,to.image);
+  DB_SwapXAssetDefault(from,to,ASSET_TYPE_IMAGE);
+  GVar1 = ((from.physicsSFXEventAsset)->rules).numrules;
+  toId = &(to.image)->textureId;
+  (from.image)->textureId = *toId;
+  *toId = GVar1;
+  R_Texture_Swap(&(from.image)->textureId,toId);
+  if (((from.image)->decalAtlasIndex != '\0') || ((to.image)->decalAtlasIndex != '\0')) {
+    R_DecalVolumes_SwapGfxImageEnd(from.image,to.image);
   }
-  XPak_CheckAdjacencyInfo(param_1.image);
-  XPak_CheckAdjacencyInfo(param_2.image);
+  XPak_CheckAdjacencyInfo(from.image);
+  XPak_CheckAdjacencyInfo(to.image);
   return;
 }
 
@@ -8063,7 +8064,7 @@ void __cdecl DB_SwapGfxImage(XAssetHeader param_1,XAssetHeader param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_MoveGfxImage(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType param_3)
+void __cdecl DB_MoveGfxImage(XAssetHeader from,XAssetHeader to,DB_ReleaseType toReleaseType)
 
 {
   uchar uVar1;
@@ -8084,48 +8085,48 @@ void __cdecl DB_MoveGfxImage(XAssetHeader param_1,XAssetHeader param_2,DB_Releas
   uint uVar16;
   GfxTextureId local_res18 [2];
   
-  if ((param_1.image)->decalAtlasIndex == '\0') {
-    if ((param_2.image)->decalAtlasIndex != '\0') {
-      R_DecalVolumes_ReleaseGfxImageAsset(param_2.image,param_3 == OWNS_RESOURCES);
+  if ((from.image)->decalAtlasIndex == '\0') {
+    if ((to.image)->decalAtlasIndex != '\0') {
+      R_DecalVolumes_ReleaseGfxImageAsset(to.image,toReleaseType == OWNS_RESOURCES);
     }
   }
   else {
-    R_DecalVolumes_MoveGfxImage(param_1.image,param_2.image,param_3 == OWNS_RESOURCES);
+    R_DecalVolumes_MoveGfxImage(from.image,to.image,toReleaseType == OWNS_RESOURCES);
   }
-  bVar14 = R_Texture_IsValidTextureId((param_1.image)->textureId);
+  bVar14 = R_Texture_IsValidTextureId((from.image)->textureId);
   if (!bVar14) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x8d6,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsValidTextureId( from.image->textureId ))",
                        "%s");
   }
-  bVar14 = R_Texture_IsValidTextureId((param_2.image)->textureId);
+  bVar14 = R_Texture_IsValidTextureId((to.image)->textureId);
   if (!bVar14) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x8d7,
                        ASSERT_TYPE_ASSERT,"(R_Texture_IsValidTextureId( to.image->textureId ))","%s"
                       );
   }
-  bVar14 = R_Texture_IsOwnerId((param_2.image)->textureId);
-  if ((param_3 == OWNS_RESOURCES) != bVar14) {
+  bVar14 = R_Texture_IsOwnerId((to.image)->textureId);
+  if ((toReleaseType == OWNS_RESOURCES) != bVar14) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x8d8,
                        ASSERT_TYPE_ASSERT,
                        "((toReleaseType == DB_ReleaseType::OWNS_RESOURCES) == R_Texture_IsOwnerId( to.image->textureId ))"
                        ,"%s");
   }
-  local_res18[0] = ((param_2.physicsSFXEventAsset)->rules).numrules;
-  bVar14 = Stream_DBPreMoveImage(param_1.image,param_2.image,param_3 == OWNS_RESOURCES);
+  local_res18[0] = ((to.physicsSFXEventAsset)->rules).numrules;
+  bVar14 = Stream_DBPreMoveImage(from.image,to.image,toReleaseType == OWNS_RESOURCES);
   if (bVar14) {
-    R_Texture_Move(&(param_1.image)->textureId,local_res18);
+    R_Texture_Move(&(from.image)->textureId,local_res18);
   }
   else {
-    R_Texture_Destroy((param_1.image)->textureId);
+    R_Texture_Destroy((from.image)->textureId);
   }
   uVar15 = R_Texture_GetTextureIdIndex(local_res18[0]);
-  uVar16 = R_Texture_GetTextureIdIndex((param_2.image)->textureId);
+  uVar16 = R_Texture_GetTextureIdIndex((to.image)->textureId);
   if (uVar15 != uVar16) {
-    R_Texture_GetTextureIdIndex((param_2.image)->textureId);
+    R_Texture_GetTextureIdIndex((to.image)->textureId);
     R_Texture_GetTextureIdIndex(local_res18[0]);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x8ec,
@@ -8133,57 +8134,56 @@ void __cdecl DB_MoveGfxImage(XAssetHeader param_1,XAssetHeader param_2,DB_Releas
                        "( R_Texture_GetTextureIdIndex( textureId ) ) == ( R_Texture_GetTextureIdIndex( to.image->textureId ) )"
                        ,"%s == %s\n\t%i, %i");
   }
-  pcVar2 = (param_1.physicsAsset)->havokData;
-  (param_2.physicsLibrary)->name = (param_1.physicsLibrary)->name;
-  (param_2.physicsAsset)->havokData = pcVar2;
-  pcVar2 = (param_1.physicsFXShape)->soundAlias;
-  (param_2.physicsLibrary)->havokData = (param_1.physicsLibrary)->havokData;
-  (param_2.physicsFXShape)->soundAlias = pcVar2;
-  puVar3 = (param_1.physicsAsset)->bodyContents;
-  (param_2.physicsAsset)->simulationCategories = (param_1.physicsAsset)->simulationCategories;
-  (param_2.physicsAsset)->bodyContents = puVar3;
-  ppPVar4 = (param_1.physicsAsset)->sfxEventAssets;
-  (param_2.parts)->randomDataByte = (param_1.parts)->randomDataByte;
-  (param_2.physicsAsset)->sfxEventAssets = ppPVar4;
-  pXVar5 = (param_1.parts)->notify;
-  (param_2.physicsAsset)->vfxEventAssets = (param_1.physicsAsset)->vfxEventAssets;
-  (param_2.parts)->notify = pXVar5;
-  pGVar6 = (param_1.material)->decalVolumeMaterial;
-  (param_2.parts)->deltaPart = (param_1.parts)->deltaPart;
-  (param_2.material)->decalVolumeMaterial = pGVar6;
-  pMVar7 = (param_1.material)->constantBufferTable;
-  (param_2.material)->constantBufferIndex = (param_1.material)->constantBufferIndex;
-  (param_2.material)->constantBufferTable = pMVar7;
-  pSVar8 = (param_1.model)->scriptableMoverDef;
-  (param_2.material)->subMaterials = (param_1.material)->subMaterials;
-  (param_2.model)->scriptableMoverDef = pSVar8;
-  pXVar9 = (param_1.model)->dynamicBones;
-  (param_2.model)->proceduralBones = (param_1.model)->proceduralBones;
-  (param_2.model)->dynamicBones = pXVar9;
-  puVar10 = (param_1.parts)->blendShapeWeights;
-  (param_2.parts)->blendShapeWeightNames = (param_1.parts)->blendShapeWeightNames;
-  (param_2.parts)->blendShapeWeights = puVar10;
-  psVar11 = (param_1.model)->quats;
-  (param_2.model)->parentList = (param_1.model)->parentList;
-  (param_2.model)->quats = psVar11;
-  puVar12 = (param_1.model)->partClassification;
-  (param_2.model)->trans = (param_1.model)->trans;
-  (param_2.model)->partClassification = puVar12;
-  pcVar2 = (param_1.physicsDebugData)->pmoveSampleHitCounts;
-  (param_2.physicsDebugData)->pmoveSamplePositions =
-       (param_1.physicsDebugData)->pmoveSamplePositions;
-  (param_2.physicsDebugData)->pmoveSampleHitCounts = pcVar2;
-  ppMVar13 = (param_1.model)->materialHandles;
-  (param_2.physicsDebugData)->pmoveSampleTimes = (param_1.physicsDebugData)->pmoveSampleTimes;
-  (param_2.model)->materialHandles = ppMVar13;
-  (param_2.model)->lodInfo[0].modelSurfsStaging = (param_1.model)->lodInfo[0].modelSurfsStaging;
-  ((param_2.physicsSFXEventAsset)->rules).numrules = local_res18[0];
-  uVar1 = (param_1.image)->decalAtlasIndex;
-  (param_2.image)->decalAtlasIndex = uVar1;
+  pcVar2 = (from.physicsAsset)->havokData;
+  (to.physicsLibrary)->name = (from.physicsLibrary)->name;
+  (to.physicsAsset)->havokData = pcVar2;
+  pcVar2 = (from.physicsFXShape)->soundAlias;
+  (to.physicsLibrary)->havokData = (from.physicsLibrary)->havokData;
+  (to.physicsFXShape)->soundAlias = pcVar2;
+  puVar3 = (from.physicsAsset)->bodyContents;
+  (to.physicsAsset)->simulationCategories = (from.physicsAsset)->simulationCategories;
+  (to.physicsAsset)->bodyContents = puVar3;
+  ppPVar4 = (from.physicsAsset)->sfxEventAssets;
+  (to.parts)->randomDataByte = (from.parts)->randomDataByte;
+  (to.physicsAsset)->sfxEventAssets = ppPVar4;
+  pXVar5 = (from.parts)->notify;
+  (to.physicsAsset)->vfxEventAssets = (from.physicsAsset)->vfxEventAssets;
+  (to.parts)->notify = pXVar5;
+  pGVar6 = (from.material)->decalVolumeMaterial;
+  (to.parts)->deltaPart = (from.parts)->deltaPart;
+  (to.material)->decalVolumeMaterial = pGVar6;
+  pMVar7 = (from.material)->constantBufferTable;
+  (to.material)->constantBufferIndex = (from.material)->constantBufferIndex;
+  (to.material)->constantBufferTable = pMVar7;
+  pSVar8 = (from.model)->scriptableMoverDef;
+  (to.material)->subMaterials = (from.material)->subMaterials;
+  (to.model)->scriptableMoverDef = pSVar8;
+  pXVar9 = (from.model)->dynamicBones;
+  (to.model)->proceduralBones = (from.model)->proceduralBones;
+  (to.model)->dynamicBones = pXVar9;
+  puVar10 = (from.parts)->blendShapeWeights;
+  (to.parts)->blendShapeWeightNames = (from.parts)->blendShapeWeightNames;
+  (to.parts)->blendShapeWeights = puVar10;
+  psVar11 = (from.model)->quats;
+  (to.model)->parentList = (from.model)->parentList;
+  (to.model)->quats = psVar11;
+  puVar12 = (from.model)->partClassification;
+  (to.model)->trans = (from.model)->trans;
+  (to.model)->partClassification = puVar12;
+  pcVar2 = (from.physicsDebugData)->pmoveSampleHitCounts;
+  (to.physicsDebugData)->pmoveSamplePositions = (from.physicsDebugData)->pmoveSamplePositions;
+  (to.physicsDebugData)->pmoveSampleHitCounts = pcVar2;
+  ppMVar13 = (from.model)->materialHandles;
+  (to.physicsDebugData)->pmoveSampleTimes = (from.physicsDebugData)->pmoveSampleTimes;
+  (to.model)->materialHandles = ppMVar13;
+  (to.model)->lodInfo[0].modelSurfsStaging = (from.model)->lodInfo[0].modelSurfsStaging;
+  ((to.physicsSFXEventAsset)->rules).numrules = local_res18[0];
+  uVar1 = (from.image)->decalAtlasIndex;
+  (to.image)->decalAtlasIndex = uVar1;
   if (uVar1 != '\0') {
-    R_DecalVolumes_MoveGfxImageEnd(param_2.image);
+    R_DecalVolumes_MoveGfxImageEnd(to.image);
   }
-  XPak_CheckAdjacencyInfo(param_2.image);
+  XPak_CheckAdjacencyInfo(to.image);
   return;
 }
 
@@ -8217,16 +8217,16 @@ void __cdecl DB_MoveGfxImage(XAssetHeader param_1,XAssetHeader param_2,DB_Releas
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CopyGfxImage(XAssetHeader param_1,XAssetHeader param_2,char *param_3)
+void __cdecl DB_CopyGfxImage(XAssetHeader from,XAssetHeader to,char *toNewAssetName)
 
 {
   GfxTextureId local_res8 [2];
   
-  if ((param_1.image)->decalAtlasIndex != '\0') {
-    R_DecalVolumes_CopyGfxImage(param_1.image,param_2.image,param_3);
+  if ((from.image)->decalAtlasIndex != '\0') {
+    R_DecalVolumes_CopyGfxImage(from.image,to.image,toNewAssetName);
   }
   local_res8[0] = NULLID;
-  R_Texture_Copy((param_1.image)->textureId,local_res8);
+  R_Texture_Copy((from.image)->textureId,local_res8);
   if (s_largestAssetPoolItem < 0xe8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1f9d
@@ -8234,10 +8234,10 @@ void __cdecl DB_CopyGfxImage(XAssetHeader param_1,XAssetHeader param_2,char *par
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0xe8);
-  DB_SetXAssetHeaderName(0xf,param_2,param_3);
-  ((param_2.physicsSFXEventAsset)->rules).numrules = local_res8[0];
-  Stream_DBPostCopyImage(param_1.image,param_2.image);
+  memcpy(to.data,from.data,0xe8);
+  DB_SetXAssetHeaderName(0xf,to,toNewAssetName);
+  ((to.physicsSFXEventAsset)->rules).numrules = local_res8[0];
+  Stream_DBPostCopyImage(from.image,to.image);
   return;
 }
 
@@ -8248,12 +8248,12 @@ void __cdecl DB_CopyGfxImage(XAssetHeader param_1,XAssetHeader param_2,char *par
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-uint __cdecl DB_GetGfxImageIndex(GfxImage *param_1)
+uint __cdecl DB_GetGfxImageIndex(GfxImage *image)
 
 {
   uint uVar1;
   
-  uVar1 = DB_AssetPool_GetItemIndex<GfxImage>(ASSET_TYPE_IMAGE,param_1);
+  uVar1 = DB_AssetPool_GetItemIndex<GfxImage>(ASSET_TYPE_IMAGE,image);
   return uVar1;
 }
 
@@ -8265,7 +8265,7 @@ uint __cdecl DB_GetGfxImageIndex(GfxImage *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-GfxImage * __cdecl DB_GetGfxImageAtIndex(uint param_1)
+GfxImage * __cdecl DB_GetGfxImageAtIndex(uint index)
 
 {
   if (s_assetPoolMem[0xf] == (void *)0x0) {
@@ -8279,14 +8279,14 @@ GfxImage * __cdecl DB_GetGfxImageAtIndex(uint param_1)
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (0x13fff < param_1) {
+  if (0x13fff < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xfd,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( DB_GetPoolSize( assetType ) )",
                        "index doesn\'t index DB_GetPoolSize( assetType )\n\t%i not in [0, %i)");
   }
-  return (GfxImage *)((ulonglong)param_1 * 0xe8 + (longlong)s_assetPoolMem[0xf]);
+  return (GfxImage *)((ulonglong)index * 0xe8 + (longlong)s_assetPoolMem[0xf]);
 }
 
 
@@ -8295,34 +8295,34 @@ GfxImage * __cdecl DB_GetGfxImageAtIndex(uint param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl DB_IsImageInPool(GfxImage *param_1)
+bool __cdecl DB_IsImageInPool(GfxImage *image)
 
 {
   bool bVar1;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x92e,
                        ASSERT_TYPE_ASSERT,"(image)","%s");
   }
-  bVar1 = DB_AssetPool::IsInPool(s_assetPools + 0xf,param_1);
+  bVar1 = DB_AssetPool::IsInPool(s_assetPools + 0xf,image);
   return bVar1;
 }
 
 
 // 140C0C200  DB_IsXModelSurfsInPool  (database/db_assethandlers.cpp:2357)
 
-bool __cdecl DB_IsXModelSurfsInPool(XModelSurfs *param_1)
+bool __cdecl DB_IsXModelSurfsInPool(XModelSurfs *modelSurfs)
 
 {
   bool bVar1;
   
-  if (param_1 == (XModelSurfs *)0x0) {
+  if (modelSurfs == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x936,
                        ASSERT_TYPE_ASSERT,"(modelSurfs)","%s");
   }
-  bVar1 = DB_AssetPool::IsInPool(s_assetPools + 8,param_1);
+  bVar1 = DB_AssetPool::IsInPool(s_assetPools + 8,modelSurfs);
   return bVar1;
 }
 
@@ -8356,16 +8356,16 @@ bool __cdecl DB_IsXModelSurfsInPool(XModelSurfs *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_ClipMapAsset(clipMap_t **param_1)
+void __cdecl Load_ClipMapAsset(clipMap_t **clipMap)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  (*param_1)->isInUse = 1;
-  local_res8[0].clipMap = *param_1;
+  (*clipMap)->isInUse = 1;
+  local_res8[0].clipMap = *clipMap;
   XVar1 = DB_AddXAsset(ASSET_TYPE_CLIPMAP,local_res8);
-  *param_1 = (clipMap_t *)XVar1;
+  *clipMap = (clipMap_t *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -8400,12 +8400,12 @@ void __cdecl Load_ClipMapAsset(clipMap_t **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_ClipMapAsset(clipMap_t *param_1,int param_2)
+int __cdecl Mark_ClipMapAsset(clipMap_t *clipMap,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_CLIPMAP,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_CLIPMAP,(XAssetHeader)clipMap,inuse);
   return iVar1;
 }
 
@@ -8438,12 +8438,12 @@ int __cdecl Mark_ClipMapAsset(clipMap_t *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreateClipMapAsset(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreateClipMapAsset(XAssetHeader header,DB_CreateType createType)
 
 {
-  Physics_AddClipMap(param_1.clipMap);
-  WorldCollision_AddClipMap(param_1.clipMap);
-  StaticModels_AddClipMap(param_1.clipMap);
+  Physics_AddClipMap(header.clipMap);
+  WorldCollision_AddClipMap(header.clipMap);
+  StaticModels_AddClipMap(header.clipMap);
   return;
 }
 
@@ -8476,15 +8476,15 @@ void __cdecl DB_CreateClipMapAsset(XAssetHeader param_1,DB_CreateType param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseClipMap(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseClipMap(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
-  if (param_2 == OWNS_RESOURCES) {
-    StaticModels_RemoveClipMap(param_1.clipMap);
-    WorldCollision_RemoveClipMap(param_1.clipMap);
-    Physics_RemoveClipMap(param_1.clipMap);
-    SND_RemoveClipMap(param_1.clipMap);
-    CM_Unload(param_1.clipMap);
+  if (releaseType == OWNS_RESOURCES) {
+    StaticModels_RemoveClipMap(header.clipMap);
+    WorldCollision_RemoveClipMap(header.clipMap);
+    Physics_RemoveClipMap(header.clipMap);
+    SND_RemoveClipMap(header.clipMap);
+    CM_Unload(header.clipMap);
   }
   return;
 }
@@ -8519,15 +8519,15 @@ void __cdecl DB_ReleaseClipMap(XAssetHeader param_1,DB_ReleaseType param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_ComWorldAsset(ComWorld **param_1)
+void __cdecl Load_ComWorldAsset(ComWorld **curComWorld)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].comWorld = *param_1;
+  local_res8[0].comWorld = *curComWorld;
   XVar1 = DB_AddXAsset(ASSET_TYPE_COMWORLD,local_res8);
-  *param_1 = (ComWorld *)XVar1;
+  *curComWorld = (ComWorld *)XVar1;
   DB_PostAddXAsset();
   R_SpotShadow_FlushStaleCache();
   R_SpotShadow_FlushActiveCache();
@@ -8565,12 +8565,12 @@ void __cdecl Load_ComWorldAsset(ComWorld **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_ComWorldAsset(ComWorld *param_1,int param_2)
+int __cdecl Mark_ComWorldAsset(ComWorld *curComWorld,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_COMWORLD,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_COMWORLD,(XAssetHeader)curComWorld,inuse);
   return iVar1;
 }
 
@@ -8603,18 +8603,18 @@ int __cdecl Mark_ComWorldAsset(ComWorld *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseComWorld(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseComWorld(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
-  if (param_2 != OWNS_RESOURCES) {
+  if (releaseType != OWNS_RESOURCES) {
     return;
   }
-  if ((param_1.physicsSFXEventAsset)->priority == 0) {
+  if ((header.physicsSFXEventAsset)->priority == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_bsp.cpp",0x5d,
                        ASSERT_TYPE_ASSERT,"(curComWorld->isInUse)","%s");
   }
-  (param_1.physicsSFXEventAsset)->priority = 0;
+  (header.physicsSFXEventAsset)->priority = 0;
   return;
 }
 
@@ -8648,15 +8648,15 @@ void __cdecl DB_ReleaseComWorld(XAssetHeader param_1,DB_ReleaseType param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_GlassWorldAsset(GlassWorld **param_1)
+void __cdecl Load_GlassWorldAsset(GlassWorld **curGlassWorld)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].glassWorld = *param_1;
+  local_res8[0].glassWorld = *curGlassWorld;
   XVar1 = DB_AddXAsset(ASSET_TYPE_GLASSWORLD,local_res8);
-  *param_1 = (GlassWorld *)XVar1;
+  *curGlassWorld = (GlassWorld *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -8691,12 +8691,12 @@ void __cdecl Load_GlassWorldAsset(GlassWorld **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_GlassWorldAsset(GlassWorld *param_1,int param_2)
+int __cdecl Mark_GlassWorldAsset(GlassWorld *curGlassWorld,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_GLASSWORLD,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_GLASSWORLD,(XAssetHeader)curGlassWorld,inuse);
   return iVar1;
 }
 
@@ -8730,15 +8730,15 @@ int __cdecl Mark_GlassWorldAsset(GlassWorld *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_PathDataAsset(PathData **param_1)
+void __cdecl Load_PathDataAsset(PathData **curPathData)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].pathData = *param_1;
+  local_res8[0].pathData = *curPathData;
   XVar1 = DB_AddXAsset(ASSET_TYPE_PATHDATA,local_res8);
-  *param_1 = (PathData *)XVar1;
+  *curPathData = (PathData *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -8773,12 +8773,12 @@ void __cdecl Load_PathDataAsset(PathData **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_PathDataAsset(PathData *param_1,int param_2)
+int __cdecl Mark_PathDataAsset(PathData *curPathData,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_PATHDATA,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_PATHDATA,(XAssetHeader)curPathData,inuse);
   return iVar1;
 }
 
@@ -8812,15 +8812,15 @@ int __cdecl Mark_PathDataAsset(PathData *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_NavMeshDataAsset(NavMeshData **param_1)
+void __cdecl Load_NavMeshDataAsset(NavMeshData **navMesh)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].navMeshData = *param_1;
+  local_res8[0].navMeshData = *navMesh;
   XVar1 = DB_AddXAsset(ASSET_TYPE_NAVMESH,local_res8);
-  *param_1 = (NavMeshData *)XVar1;
+  *navMesh = (NavMeshData *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -8855,12 +8855,12 @@ void __cdecl Load_NavMeshDataAsset(NavMeshData **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_NavMeshDataAsset(NavMeshData *param_1,int param_2)
+int __cdecl Mark_NavMeshDataAsset(NavMeshData *navMesh,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_NAVMESH,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_NAVMESH,(XAssetHeader)navMesh,inuse);
   return iVar1;
 }
 
@@ -8895,7 +8895,7 @@ int __cdecl Mark_NavMeshDataAsset(NavMeshData *param_1,int param_2)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl DB_CreateNavMeshAsset(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreateNavMeshAsset(XAssetHeader header,DB_CreateType createType)
 
 {
   char *pcVar1;
@@ -8906,14 +8906,14 @@ void __cdecl DB_CreateNavMeshAsset(XAssetHeader param_1,DB_CreateType param_2)
   char *pcVar6;
   longlong lVar7;
   
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\navmesh.cpp",0x45e,
                        ASSERT_TYPE_ASSERT,"(pNavMeshData)","%s");
   }
   bVar4 = Sys_IsDatabaseThread();
   if (bVar4) {
-    pcVar6 = (param_1.physicsLibrary)->name;
+    pcVar6 = (header.physicsLibrary)->name;
     if (pcVar6 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
@@ -8941,7 +8941,7 @@ void __cdecl DB_CreateNavMeshAsset(XAssetHeader param_1,DB_CreateType param_2)
       Sys_LeaveCriticalSection(CRITSECT_NAVMESH_LOAD);
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143efbf68);
     }
-    *(XAssetHeader *)(s_navDataAssets.pendingLoads[lVar5] + iVar3) = param_1;
+    *(XAssetHeader *)(s_navDataAssets.pendingLoads[lVar5] + iVar3) = header;
     s_navDataAssets.numPendingLoads[lVar5] = s_navDataAssets.numPendingLoads[lVar5] + 1;
     Sys_LeaveCriticalSection(CRITSECT_NAVMESH_LOAD);
     return;
@@ -8985,30 +8985,30 @@ void __cdecl DB_CreateNavMeshAsset(XAssetHeader param_1,DB_CreateType param_2)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl DB_ReleaseNavMesh(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseNavMesh(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
   int *piVar1;
-  nav_space_s *pnVar2;
-  NavMeshData **ppNVar3;
-  uint uVar4;
+  nav_space_s *pSpace;
+  NavMeshData **ppNVar2;
+  uint uVar3;
+  ulonglong uVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
-  uint uVar7;
-  int iVar8;
-  uint uVar9;
-  nav_obstacle_bounds_s **ppnVar11;
-  NavMeshData **ppNVar12;
-  ulonglong uVar13;
-  int iVar14;
+  uint uVar6;
+  int iVar7;
+  uint uVar8;
+  nav_obstacle_bounds_s **ppnVar10;
+  NavMeshData **ppNVar11;
+  ulonglong uVar12;
+  int iVar13;
   uint uStackX_10;
   longlong lStackX_18;
-  ulonglong uVar10;
+  ulonglong uVar9;
   
-  if (param_2 != OWNS_RESOURCES) {
+  if (releaseType != OWNS_RESOURCES) {
     return;
   }
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\navmesh.cpp",0x4b5,
                        ASSERT_TYPE_ASSERT,"(pNavMeshData)","%s");
@@ -9017,17 +9017,17 @@ void __cdecl DB_ReleaseNavMesh(XAssetHeader param_1,DB_ReleaseType param_2)
   uStackX_10 = 0;
   lStackX_18 = 0;
   do {
-    uVar9 = *(uint *)((longlong)s_navDataAssets.numPendingLoads + lStackX_18);
-    iVar14 = uVar9 - 1;
-    if (-1 < iVar14) {
-      ppNVar12 = s_navDataAssets.pendingLoads[0] + iVar14 + lStackX_18;
-      uVar7 = uVar9;
+    uVar8 = *(uint *)((longlong)s_navDataAssets.numPendingLoads + lStackX_18);
+    iVar13 = uVar8 - 1;
+    if (-1 < iVar13) {
+      ppNVar11 = s_navDataAssets.pendingLoads[0] + iVar13 + lStackX_18;
+      uVar6 = uVar8;
       do {
-        ppNVar3 = ppNVar12;
-        uVar4 = uVar7;
-        if (*ppNVar12 == (NavMeshData *)param_1.physicsLibrary) {
-          for (; (int)uVar4 < (int)uVar9; uVar4 = uVar4 + 1) {
-            if (3 < uVar4 - 1) {
+        ppNVar2 = ppNVar11;
+        uVar3 = uVar6;
+        if (*ppNVar11 == (NavMeshData *)header.physicsLibrary) {
+          for (; (int)uVar3 < (int)uVar8; uVar3 = uVar3 + 1) {
+            if (3 < uVar3 - 1) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\navmesh.cpp",0x485,
                                  ASSERT_TYPE_ASSERT,
@@ -9036,7 +9036,7 @@ void __cdecl DB_ReleaseNavMesh(XAssetHeader param_1,DB_ReleaseType param_2)
                                  "moveDataIndex doesn\'t index NAV_MAX_PENDING_MESHES\n\t%i not in [0, %i)"
                                 );
             }
-            if (3 < uVar4) {
+            if (3 < uVar3) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\navmesh.cpp",0x486,
                                  ASSERT_TYPE_ASSERT,
@@ -9045,36 +9045,36 @@ void __cdecl DB_ReleaseNavMesh(XAssetHeader param_1,DB_ReleaseType param_2)
                                  "moveDataIndex + 1 doesn\'t index NAV_MAX_PENDING_MESHES\n\t%i not in [0, %i)"
                                 );
             }
-            *ppNVar3 = ppNVar3[1];
-            ppNVar3 = ppNVar3 + 1;
+            *ppNVar2 = ppNVar2[1];
+            ppNVar2 = ppNVar2 + 1;
           }
           piVar1 = (int *)((longlong)s_navDataAssets.numPendingLoads + lStackX_18);
           *piVar1 = *piVar1 + -1;
         }
-        uVar7 = uVar7 - 1;
-        ppNVar12 = ppNVar12 + -1;
-        iVar14 = iVar14 + -1;
-      } while (-1 < iVar14);
+        uVar6 = uVar6 - 1;
+        ppNVar11 = ppNVar11 + -1;
+        iVar13 = iVar13 + -1;
+      } while (-1 < iVar13);
     }
     uStackX_10 = uStackX_10 + 1;
     lStackX_18 = lStackX_18 + 4;
   } while (uStackX_10 < 2);
   Sys_LeaveCriticalSection(CRITSECT_NAVMESH_LOAD);
   if (g_NavData.bNavPowerInitialized != false) {
-    uVar13 = 0;
-    uVar6 = uVar13;
-    uVar5 = uVar13;
-    iVar14 = g_NavData.numResources;
-    if (0 < ((param_1.physicsSFXEventAsset)->rules).numrules) {
+    uVar12 = 0;
+    uVar5 = uVar12;
+    uVar4 = uVar12;
+    iVar13 = g_NavData.numResources;
+    if (0 < ((header.physicsSFXEventAsset)->rules).numrules) {
       do {
-        pnVar2 = *(nav_space_s **)((param_1.physicsFXShape)->soundAlias + uVar6 + 0x10);
-        iVar8 = (int)uVar5;
-        if (((pnVar2 != (nav_space_s *)0x0) &&
+        pSpace = *(nav_space_s **)((header.physicsFXShape)->soundAlias + uVar5 + 0x10);
+        iVar7 = (int)uVar4;
+        if (((pSpace != (nav_space_s *)0x0) &&
             (Nav_RemoveResourceFromSpace
-                       (pnVar2,(nav_resource_s *)
-                               ((param_1.physicsFXShape)->soundAlias + (longlong)iVar8 * 0x70)),
-            iVar14 = g_NavData.numResources, pnVar2->numResources < 1)) &&
-           ((pnVar2->numObstacles != 0 || ((pnVar2->numRepulsors != 0 || (pnVar2->numLinks != 0)))))
+                       (pSpace,(nav_resource_s *)
+                               ((header.physicsFXShape)->soundAlias + (longlong)iVar7 * 0x70)),
+            iVar13 = g_NavData.numResources, pSpace->numResources < 1)) &&
+           ((pSpace->numObstacles != 0 || ((pSpace->numRepulsors != 0 || (pSpace->numLinks != 0)))))
            ) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\navmesh.cpp",0x4c9,
@@ -9082,55 +9082,55 @@ void __cdecl DB_ReleaseNavMesh(XAssetHeader param_1,DB_ReleaseType param_2)
                              "(!pSpace || ( pSpace->numResources > 0 || ( pSpace->numObstacles == 0 && pSpace->numRepulsors == 0 && pSpace->numLinks == 0 ) ))"
                              ,"%s");
         }
-        if (0 < iVar14) {
-          uVar5 = uVar13;
-          uVar10 = uVar13;
+        if (0 < iVar13) {
+          uVar4 = uVar12;
+          uVar9 = uVar12;
           do {
-            if (g_NavData.resources[uVar5] ==
-                (nav_resource_s *)((param_1.physicsFXShape)->soundAlias + (longlong)iVar8 * 0x70)) {
-              g_NavData.resources[uVar5] = g_NavData.resources[iVar14 + -1];
+            if (g_NavData.resources[uVar4] ==
+                (nav_resource_s *)((header.physicsFXShape)->soundAlias + (longlong)iVar7 * 0x70)) {
+              g_NavData.resources[uVar4] = g_NavData.resources[iVar13 + -1];
               g_NavData.resources[g_NavData.numResources + -1] = (nav_resource_s *)0x0;
-              iVar14 = g_NavData.numResources + -1;
-              g_NavData.numResources = iVar14;
+              iVar13 = g_NavData.numResources + -1;
+              g_NavData.numResources = iVar13;
               break;
             }
-            uVar9 = (int)uVar10 + 1;
-            uVar10 = (ulonglong)uVar9;
-            uVar5 = uVar5 + 1;
-          } while ((int)uVar9 < iVar14);
+            uVar8 = (int)uVar9 + 1;
+            uVar9 = (ulonglong)uVar8;
+            uVar4 = uVar4 + 1;
+          } while ((int)uVar8 < iVar13);
         }
-        uVar6 = uVar6 + 0x70;
-        uVar5 = (ulonglong)(iVar8 + 1U);
-      } while ((int)(iVar8 + 1U) < ((param_1.physicsSFXEventAsset)->rules).numrules);
+        uVar5 = uVar5 + 0x70;
+        uVar4 = (ulonglong)(iVar7 + 1U);
+      } while ((int)(iVar7 + 1U) < ((header.physicsSFXEventAsset)->rules).numrules);
     }
-    uVar6 = uVar13;
-    ppnVar11 = g_NavData.obstacleBounds;
-    iVar14 = g_NavData.numObstacleBounds;
-    if (0 < ((param_1.physicsDebugData)->worldMeshDebugData).numVertsItem) {
+    uVar5 = uVar12;
+    ppnVar10 = g_NavData.obstacleBounds;
+    iVar13 = g_NavData.numObstacleBounds;
+    if (0 < ((header.physicsDebugData)->worldMeshDebugData).numVertsItem) {
       do {
-        if (0 < iVar14) {
-          uVar5 = uVar13;
-          uVar10 = uVar13;
+        if (0 < iVar13) {
+          uVar4 = uVar12;
+          uVar9 = uVar12;
           do {
-            if (ppnVar11[uVar5] ==
+            if (ppnVar10[uVar4] ==
                 (nav_obstacle_bounds_s *)
-                ((param_1.physicsAsset)->bodyContents + (longlong)(int)uVar6 * 4)) {
-              ppnVar11[uVar5] = ppnVar11[iVar14 + -1];
+                ((header.physicsAsset)->bodyContents + (longlong)(int)uVar5 * 4)) {
+              ppnVar10[uVar4] = ppnVar10[iVar13 + -1];
               g_NavData.obstacleBounds[g_NavData.numObstacleBounds + -1] =
                    (nav_obstacle_bounds_s *)0x0;
-              iVar14 = g_NavData.numObstacleBounds + -1;
-              ppnVar11 = g_NavData.obstacleBounds;
-              g_NavData.numObstacleBounds = iVar14;
+              iVar13 = g_NavData.numObstacleBounds + -1;
+              ppnVar10 = g_NavData.obstacleBounds;
+              g_NavData.numObstacleBounds = iVar13;
               break;
             }
-            uVar9 = (int)uVar10 + 1;
-            uVar10 = (ulonglong)uVar9;
-            uVar5 = uVar5 + 1;
-          } while ((int)uVar9 < iVar14);
+            uVar8 = (int)uVar9 + 1;
+            uVar9 = (ulonglong)uVar8;
+            uVar4 = uVar4 + 1;
+          } while ((int)uVar8 < iVar13);
         }
-        uVar9 = (int)uVar6 + 1;
-        uVar6 = (ulonglong)uVar9;
-      } while ((int)uVar9 < ((param_1.physicsDebugData)->worldMeshDebugData).numVertsItem);
+        uVar8 = (int)uVar5 + 1;
+        uVar5 = (ulonglong)uVar8;
+      } while ((int)uVar8 < ((header.physicsDebugData)->worldMeshDebugData).numVertsItem);
     }
   }
   return;
@@ -9169,19 +9169,19 @@ void __cdecl DB_ReleaseNavMesh(XAssetHeader param_1,DB_ReleaseType param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreateCoverSelectorAsset(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreateCoverSelectorAsset(XAssetHeader header,DB_CreateType createType)
 
 {
-  undefined8 uVar1;
-  undefined3 uVar2;
-  undefined4 uVar3;
-  undefined8 uVar4;
+  undefined8 p_node;
+  undefined3 uVar1;
+  undefined4 uVar2;
+  undefined8 uVar3;
+  longlong lVar4;
   longlong lVar5;
-  longlong lVar6;
+  CoverSelector *pCVar6;
   CoverSelector *pCVar7;
-  CoverSelector *pCVar8;
-  longlong lVar9;
-  bool bVar10;
+  longlong lVar8;
+  bool bVar9;
   int iStack_58;
   undefined4 uStack_54;
   XAssetHeader XStack_50;
@@ -9190,43 +9190,43 @@ void __cdecl DB_CreateCoverSelectorAsset(XAssetHeader param_1,DB_CreateType para
   CoverSelector *pCStack_40;
   undefined1 auStack_38 [16];
   
-  lVar9 = 0x14a50bbc0;
+  lVar8 = 0x14a50bbc0;
   if (g_coverSelectorMap._3088_8_ != 0) {
-    lVar5 = g_coverSelectorMap._3088_8_;
+    lVar4 = g_coverSelectorMap._3088_8_;
     do {
-      if (*(int *)(lVar5 + 0x20) < (param_1.physicsSFXEventAsset)->priority) {
-        lVar6 = *(longlong *)(lVar5 + 0x18);
+      if (*(int *)(lVar4 + 0x20) < (header.physicsSFXEventAsset)->priority) {
+        lVar5 = *(longlong *)(lVar4 + 0x18);
       }
       else {
-        lVar6 = *(longlong *)(lVar5 + 0x10);
-        lVar9 = lVar5;
+        lVar5 = *(longlong *)(lVar4 + 0x10);
+        lVar8 = lVar4;
       }
-      lVar5 = lVar6;
-    } while (lVar6 != 0);
-    if (((lVar9 != 0x14a50bbc0) &&
-        (*(int *)(lVar9 + 0x20) <= (param_1.physicsSFXEventAsset)->priority)) &&
-       (*(PhysicsLibrary **)(lVar9 + 0x28) != param_1.physicsLibrary)) {
-      CoverSelector_Remove(param_1.coverSelector);
+      lVar4 = lVar5;
+    } while (lVar5 != 0);
+    if (((lVar8 != 0x14a50bbc0) &&
+        (*(int *)(lVar8 + 0x20) <= (header.physicsSFXEventAsset)->priority)) &&
+       (*(PhysicsLibrary **)(lVar8 + 0x28) != header.physicsLibrary)) {
+      CoverSelector_Remove(header.coverSelector);
     }
   }
-  uVar1 = g_coverSelectorMap._3072_8_;
-  iStack_58 = (param_1.physicsSFXEventAsset)->priority;
-  bVar10 = true;
+  p_node = g_coverSelectorMap._3072_8_;
+  iStack_58 = (header.physicsSFXEventAsset)->priority;
+  bVar9 = true;
   pCStack_40 = (CoverSelector *)&g_coverSelectorMap.field_0xc08;
-  pCVar8 = (CoverSelector *)g_coverSelectorMap._3088_8_;
-  while (pCVar8 != (CoverSelector *)0x0) {
-    bVar10 = iStack_58 < (int)pCVar8->engagementWeight;
-    pCStack_40 = pCVar8;
-    if (iStack_58 < (int)pCVar8->engagementWeight) {
-      pCVar8 = *(CoverSelector **)&pCVar8->useDistanceSquared;
+  pCVar7 = (CoverSelector *)g_coverSelectorMap._3088_8_;
+  while (pCVar7 != (CoverSelector *)0x0) {
+    bVar9 = iStack_58 < (int)pCVar7->engagementWeight;
+    pCStack_40 = pCVar7;
+    if (iStack_58 < (int)pCVar7->engagementWeight) {
+      pCVar7 = *(CoverSelector **)&pCVar7->useDistanceSquared;
     }
     else {
-      pCVar8 = *(CoverSelector **)&pCVar8->distanceOptimal;
+      pCVar7 = *(CoverSelector **)&pCVar7->distanceOptimal;
     }
   }
-  pCVar8 = pCStack_40;
-  XStack_50 = param_1;
-  if (bVar10) {
+  pCVar7 = pCStack_40;
+  XStack_50 = header;
+  if (bVar9) {
     if (pCStack_40 == (CoverSelector *)g_coverSelectorMap._3096_8_) {
       ntl::
       red_black_tree<enum_scr_string_t,ntl::pair<enum_scr_string_t,CoverSelector_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<enum_scr_string_t,CoverSelector_*>_>,64,8>,ntl::return_pair_first<enum_scr_string_t,CoverSelector_*>,ntl::less<enum_scr_string_t,enum_scr_string_t>_>
@@ -9243,35 +9243,35 @@ void __cdecl DB_CreateCoverSelectorAsset(XAssetHeader param_1,DB_CreateType para
        ((CoverSelector *)
         *(pair<scr_string_t,CoverSelector_*> **)&(*(CoverSelector **)&pCStack_40->scrName)->scrName
         == pCStack_40)) {
-      pCVar8 = *(CoverSelector **)&pCStack_40->distanceOptimal;
+      pCVar7 = *(CoverSelector **)&pCStack_40->distanceOptimal;
     }
     else {
-      pCVar8 = *(CoverSelector **)&pCStack_40->useDistanceSquared;
-      if (pCVar8 == (CoverSelector *)0x0) {
-        pCVar8 = *(CoverSelector **)&pCStack_40->scrName;
-        pCVar7 = pCVar8;
-        if (pCStack_40 == *(CoverSelector **)&pCVar8->useDistanceSquared) {
+      pCVar7 = *(CoverSelector **)&pCStack_40->useDistanceSquared;
+      if (pCVar7 == (CoverSelector *)0x0) {
+        pCVar7 = *(CoverSelector **)&pCStack_40->scrName;
+        pCVar6 = pCVar7;
+        if (pCStack_40 == *(CoverSelector **)&pCVar7->useDistanceSquared) {
           do {
-            pCVar8 = *(CoverSelector **)&pCVar7->scrName;
-            bVar10 = pCVar7 == *(CoverSelector **)&pCVar8->useDistanceSquared;
-            pCVar7 = pCVar8;
-          } while (bVar10);
+            pCVar7 = *(CoverSelector **)&pCVar6->scrName;
+            bVar9 = pCVar6 == *(CoverSelector **)&pCVar7->useDistanceSquared;
+            pCVar6 = pCVar7;
+          } while (bVar9);
         }
       }
       else {
-        for (pCVar7 = *(CoverSelector **)&pCVar8->distanceOptimal; pCVar7 != (CoverSelector *)0x0;
-            pCVar7 = *(CoverSelector **)&pCVar7->distanceOptimal) {
-          pCVar8 = pCVar7;
+        for (pCVar6 = *(CoverSelector **)&pCVar7->distanceOptimal; pCVar6 != (CoverSelector *)0x0;
+            pCVar6 = *(CoverSelector **)&pCVar6->distanceOptimal) {
+          pCVar7 = pCVar6;
         }
       }
     }
   }
-  if (pCVar8 == (CoverSelector *)0x0) {
+  if (pCVar7 == (CoverSelector *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x51,
                        ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
-  if ((int)pCVar8->engagementWeight < iStack_58) {
+  if ((int)pCVar7->engagementWeight < iStack_58) {
     if (pCStack_40 == (CoverSelector *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
@@ -9291,47 +9291,47 @@ void __cdecl DB_CreateCoverSelectorAsset(XAssetHeader param_1,DB_CreateType para
     }
     uStack_48 = 0;
     auStack_38 = (undefined1  [16])0x0;
-    uVar4 = *(undefined8 *)g_coverSelectorMap._3072_8_;
+    uVar3 = *(undefined8 *)g_coverSelectorMap._3072_8_;
     *(ulonglong *)g_coverSelectorMap._3072_8_ = (ulonglong)uStack_44 << 0x20;
-    g_coverSelectorMap._3072_8_ = uVar4;
-    *(CoverSelector **)(uVar1 + 8) = pCStack_40;
-    *(undefined8 *)(uVar1 + 0x10) = 0;
-    *(undefined8 *)(uVar1 + 0x18) = 0;
-    *(ulonglong *)(uVar1 + 0x20) = CONCAT44(uStack_54,iStack_58);
-    *(XAssetHeader *)(uVar1 + 0x28) = param_1;
-    uVar4 = g_coverSelectorMap._3072_8_;
+    g_coverSelectorMap._3072_8_ = uVar3;
+    *(CoverSelector **)(p_node + 8) = pCStack_40;
+    *(undefined8 *)(p_node + 0x10) = 0;
+    *(undefined8 *)(p_node + 0x18) = 0;
+    *(ulonglong *)(p_node + 0x20) = CONCAT44(uStack_54,iStack_58);
+    *(XAssetHeader *)(p_node + 0x28) = header;
+    uVar3 = g_coverSelectorMap._3072_8_;
     if (pCStack_40 == (CoverSelector *)&g_coverSelectorMap.field_0xc08) {
-      g_coverSelectorMap._3096_8_ = uVar1;
-      g_coverSelectorMap._3088_8_ = uVar1;
-      g_coverSelectorMap._3104_8_ = uVar1;
+      g_coverSelectorMap._3096_8_ = p_node;
+      g_coverSelectorMap._3088_8_ = p_node;
+      g_coverSelectorMap._3104_8_ = p_node;
     }
     else if (iStack_58 < (int)pCStack_40->engagementWeight) {
-      g_coverSelectorMap._3072_1_ = SUB81(uVar1,0);
-      g_coverSelectorMap._3073_3_ = SUB83(uVar1,1);
-      uVar2 = g_coverSelectorMap._3073_3_;
-      g_coverSelectorMap._3076_4_ = SUB84(uVar1,4);
-      uVar3 = g_coverSelectorMap._3076_4_;
+      g_coverSelectorMap._3072_1_ = SUB81(p_node,0);
+      g_coverSelectorMap._3073_3_ = SUB83(p_node,1);
+      uVar1 = g_coverSelectorMap._3073_3_;
+      g_coverSelectorMap._3076_4_ = SUB84(p_node,4);
+      uVar2 = g_coverSelectorMap._3076_4_;
       pCStack_40->useDistanceSquared = (bool)g_coverSelectorMap._3072_1_;
-      g_coverSelectorMap._3072_8_ = uVar4;
-      *(undefined3 *)&pCStack_40->field_0x11 = uVar2;
-      pCStack_40->distanceMin = (float)uVar3;
+      g_coverSelectorMap._3072_8_ = uVar3;
+      *(undefined3 *)&pCStack_40->field_0x11 = uVar1;
+      pCStack_40->distanceMin = (float)uVar2;
       if (pCStack_40 == (CoverSelector *)g_coverSelectorMap._3096_8_) {
-        g_coverSelectorMap._3096_8_ = uVar1;
+        g_coverSelectorMap._3096_8_ = p_node;
       }
     }
     else {
-      g_coverSelectorMap._3072_4_ = SUB84(uVar1,0);
-      g_coverSelectorMap._3076_4_ = SUB84(uVar1,4);
-      uVar3 = g_coverSelectorMap._3076_4_;
+      g_coverSelectorMap._3072_4_ = SUB84(p_node,0);
+      g_coverSelectorMap._3076_4_ = SUB84(p_node,4);
+      uVar2 = g_coverSelectorMap._3076_4_;
       pCStack_40->distanceOptimal = (float)g_coverSelectorMap._3072_4_;
-      g_coverSelectorMap._3072_8_ = uVar4;
-      pCStack_40->distanceMax = (float)uVar3;
+      g_coverSelectorMap._3072_8_ = uVar3;
+      pCStack_40->distanceMax = (float)uVar2;
       if (pCStack_40 == (CoverSelector *)g_coverSelectorMap._3104_8_) {
-        g_coverSelectorMap._3104_8_ = uVar1;
+        g_coverSelectorMap._3104_8_ = p_node;
       }
     }
     ntl::red_black_tree_node_base::rebalance
-              ((red_black_tree_node_base *)uVar1,
+              ((red_black_tree_node_base *)p_node,
                (red_black_tree_node_base **)&g_coverSelectorMap.field_0xc10);
     g_coverSelectorMap._3112_8_ = g_coverSelectorMap._3112_8_ + 1;
   }
@@ -9369,7 +9369,7 @@ void __cdecl DB_CreateCoverSelectorAsset(XAssetHeader param_1,DB_CreateType para
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseCoverSelector(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseCoverSelector(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
   longlong lVar1;
@@ -9379,7 +9379,7 @@ void __cdecl DB_ReleaseCoverSelector(XAssetHeader param_1,DB_ReleaseType param_2
   red_black_tree_node_base *this;
   longlong lVar5;
   
-  if (param_2 != OWNS_RESOURCES) {
+  if (releaseType != OWNS_RESOURCES) {
     return;
   }
   lVar5 = 0x14a50bbc0;
@@ -9387,7 +9387,7 @@ void __cdecl DB_ReleaseCoverSelector(XAssetHeader param_1,DB_ReleaseType param_2
   if (g_coverSelectorMap._3088_8_ != 0) {
     lVar1 = g_coverSelectorMap._3088_8_;
     do {
-      if (*(int *)(lVar1 + 0x20) < (param_1.physicsSFXEventAsset)->priority) {
+      if (*(int *)(lVar1 + 0x20) < (header.physicsSFXEventAsset)->priority) {
         lVar2 = *(longlong *)(lVar1 + 0x18);
       }
       else {
@@ -9400,7 +9400,7 @@ void __cdecl DB_ReleaseCoverSelector(XAssetHeader param_1,DB_ReleaseType param_2
       return;
     }
     lVar1 = 0x14a50bbc0;
-    if (*(int *)(lVar5 + 0x20) <= (param_1.physicsSFXEventAsset)->priority) {
+    if (*(int *)(lVar5 + 0x20) <= (header.physicsSFXEventAsset)->priority) {
       lVar1 = lVar5;
     }
   }
@@ -9409,7 +9409,7 @@ void __cdecl DB_ReleaseCoverSelector(XAssetHeader param_1,DB_ReleaseType param_2
      g_coverSelectorMap._3088_8_ != 0)) {
     prVar3 = (red_black_tree_node_base *)g_coverSelectorMap._3088_8_;
     do {
-      if ((int)prVar3[1].m_color < (param_1.physicsSFXEventAsset)->priority) {
+      if ((int)prVar3[1].m_color < (header.physicsSFXEventAsset)->priority) {
         prVar4 = prVar3->mp_right;
       }
       else {
@@ -9419,7 +9419,7 @@ void __cdecl DB_ReleaseCoverSelector(XAssetHeader param_1,DB_ReleaseType param_2
       prVar3 = prVar4;
     } while (prVar4 != (red_black_tree_node_base *)0x0);
     if ((this != (red_black_tree_node_base *)&g_coverSelectorMap.field_0xc08) &&
-       ((int)this[1].m_color <= (param_1.physicsSFXEventAsset)->priority)) {
+       ((int)this[1].m_color <= (header.physicsSFXEventAsset)->priority)) {
       if (g_coverSelectorMap._3112_8_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x209,
@@ -9490,18 +9490,18 @@ void __cdecl DB_ReleaseCoverSelector(XAssetHeader param_1,DB_ReleaseType param_2
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreateEnemySelectorAsset(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreateEnemySelectorAsset(XAssetHeader header,DB_CreateType createType)
 
 {
-  undefined8 uVar1;
-  undefined4 uVar2;
-  undefined8 uVar3;
+  undefined8 p_node;
+  undefined4 uVar1;
+  undefined8 uVar2;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
+  EnemySelector *pEVar5;
   EnemySelector *pEVar6;
-  EnemySelector *pEVar7;
-  longlong lVar8;
-  bool bVar9;
+  longlong lVar7;
+  bool bVar8;
   int iStack_58;
   undefined4 uStack_54;
   XAssetHeader XStack_50;
@@ -9510,43 +9510,43 @@ void __cdecl DB_CreateEnemySelectorAsset(XAssetHeader param_1,DB_CreateType para
   EnemySelector *pEStack_40;
   undefined1 auStack_38 [16];
   
-  lVar8 = 0x14c8a3df0;
+  lVar7 = 0x14c8a3df0;
   if (g_enemySelectorMap._3088_8_ != 0) {
-    lVar4 = g_enemySelectorMap._3088_8_;
+    lVar3 = g_enemySelectorMap._3088_8_;
     do {
-      if (*(int *)(lVar4 + 0x20) < (param_1.physicsSFXEventAsset)->priority) {
-        lVar5 = *(longlong *)(lVar4 + 0x18);
+      if (*(int *)(lVar3 + 0x20) < (header.physicsSFXEventAsset)->priority) {
+        lVar4 = *(longlong *)(lVar3 + 0x18);
       }
       else {
-        lVar5 = *(longlong *)(lVar4 + 0x10);
-        lVar8 = lVar4;
+        lVar4 = *(longlong *)(lVar3 + 0x10);
+        lVar7 = lVar3;
       }
-      lVar4 = lVar5;
-    } while (lVar5 != 0);
-    if (((lVar8 != 0x14c8a3df0) &&
-        (*(int *)(lVar8 + 0x20) <= (param_1.physicsSFXEventAsset)->priority)) &&
-       (*(PhysicsLibrary **)(lVar8 + 0x28) != param_1.physicsLibrary)) {
-      EnemySelector_Remove(param_1.enemySelector);
+      lVar3 = lVar4;
+    } while (lVar4 != 0);
+    if (((lVar7 != 0x14c8a3df0) &&
+        (*(int *)(lVar7 + 0x20) <= (header.physicsSFXEventAsset)->priority)) &&
+       (*(PhysicsLibrary **)(lVar7 + 0x28) != header.physicsLibrary)) {
+      EnemySelector_Remove(header.enemySelector);
     }
   }
-  uVar1 = g_enemySelectorMap._3072_8_;
-  iStack_58 = (param_1.physicsSFXEventAsset)->priority;
-  bVar9 = true;
+  p_node = g_enemySelectorMap._3072_8_;
+  iStack_58 = (header.physicsSFXEventAsset)->priority;
+  bVar8 = true;
   pEStack_40 = (EnemySelector *)&g_enemySelectorMap.field_0xc08;
-  pEVar7 = (EnemySelector *)g_enemySelectorMap._3088_8_;
-  while (pEVar7 != (EnemySelector *)0x0) {
-    bVar9 = iStack_58 < pEVar7->threatScarinessMax;
-    pEStack_40 = pEVar7;
-    if (iStack_58 < pEVar7->threatScarinessMax) {
-      pEVar7 = *(EnemySelector **)&pEVar7->threatFullyAware;
+  pEVar6 = (EnemySelector *)g_enemySelectorMap._3088_8_;
+  while (pEVar6 != (EnemySelector *)0x0) {
+    bVar8 = iStack_58 < pEVar6->threatScarinessMax;
+    pEStack_40 = pEVar6;
+    if (iStack_58 < pEVar6->threatScarinessMax) {
+      pEVar6 = *(EnemySelector **)&pEVar6->threatFullyAware;
     }
     else {
-      pEVar7 = *(EnemySelector **)&pEVar7->threatScarinessScale;
+      pEVar6 = *(EnemySelector **)&pEVar6->threatScarinessScale;
     }
   }
-  pEVar7 = pEStack_40;
-  XStack_50 = param_1;
-  if (bVar9) {
+  pEVar6 = pEStack_40;
+  XStack_50 = header;
+  if (bVar8) {
     if (pEStack_40 == (EnemySelector *)g_enemySelectorMap._3096_8_) {
       ntl::
       red_black_tree<enum_scr_string_t,ntl::pair<enum_scr_string_t,EnemySelector_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<enum_scr_string_t,EnemySelector_*>_>,64,8>,ntl::return_pair_first<enum_scr_string_t,EnemySelector_*>,ntl::less<enum_scr_string_t,enum_scr_string_t>_>
@@ -9563,36 +9563,36 @@ void __cdecl DB_CreateEnemySelectorAsset(XAssetHeader param_1,DB_CreateType para
        ((EnemySelector *)
         *(pair<scr_string_t,EnemySelector_*> **)&(*(EnemySelector **)&pEStack_40->scrName)->scrName
         == pEStack_40)) {
-      pEVar7 = *(EnemySelector **)&pEStack_40->threatScarinessScale;
+      pEVar6 = *(EnemySelector **)&pEStack_40->threatScarinessScale;
     }
     else {
-      pEVar7 = *(EnemySelector **)&pEStack_40->threatFullyAware;
-      if (pEVar7 == (EnemySelector *)0x0) {
-        pEVar7 = *(EnemySelector **)&pEStack_40->scrName;
-        pEVar6 = pEVar7;
-        if (pEStack_40 == *(EnemySelector **)&pEVar7->threatFullyAware) {
+      pEVar6 = *(EnemySelector **)&pEStack_40->threatFullyAware;
+      if (pEVar6 == (EnemySelector *)0x0) {
+        pEVar6 = *(EnemySelector **)&pEStack_40->scrName;
+        pEVar5 = pEVar6;
+        if (pEStack_40 == *(EnemySelector **)&pEVar6->threatFullyAware) {
           do {
-            pEVar7 = *(EnemySelector **)&pEVar6->scrName;
-            bVar9 = pEVar6 == *(EnemySelector **)&pEVar7->threatFullyAware;
-            pEVar6 = pEVar7;
-          } while (bVar9);
+            pEVar6 = *(EnemySelector **)&pEVar5->scrName;
+            bVar8 = pEVar5 == *(EnemySelector **)&pEVar6->threatFullyAware;
+            pEVar5 = pEVar6;
+          } while (bVar8);
         }
       }
       else {
-        for (pEVar6 = *(EnemySelector **)&pEVar7->threatScarinessScale;
-            pEVar6 != (EnemySelector *)0x0;
-            pEVar6 = *(EnemySelector **)&pEVar6->threatScarinessScale) {
-          pEVar7 = pEVar6;
+        for (pEVar5 = *(EnemySelector **)&pEVar6->threatScarinessScale;
+            pEVar5 != (EnemySelector *)0x0;
+            pEVar5 = *(EnemySelector **)&pEVar5->threatScarinessScale) {
+          pEVar6 = pEVar5;
         }
       }
     }
   }
-  if (pEVar7 == (EnemySelector *)0x0) {
+  if (pEVar6 == (EnemySelector *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x51,
                        ASSERT_TYPE_ASSERT,"( mp_node )","%s");
   }
-  if (pEVar7->threatScarinessMax < iStack_58) {
+  if (pEVar6->threatScarinessMax < iStack_58) {
     if (pEStack_40 == (EnemySelector *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x2b6,
@@ -9612,44 +9612,44 @@ void __cdecl DB_CreateEnemySelectorAsset(XAssetHeader param_1,DB_CreateType para
     }
     uStack_48 = 0;
     auStack_38 = (undefined1  [16])0x0;
-    uVar3 = *(undefined8 *)g_enemySelectorMap._3072_8_;
+    uVar2 = *(undefined8 *)g_enemySelectorMap._3072_8_;
     *(ulonglong *)g_enemySelectorMap._3072_8_ = (ulonglong)uStack_44 << 0x20;
-    g_enemySelectorMap._3072_8_ = uVar3;
-    *(EnemySelector **)(uVar1 + 8) = pEStack_40;
-    *(undefined8 *)(uVar1 + 0x10) = 0;
-    *(undefined8 *)(uVar1 + 0x18) = 0;
-    *(ulonglong *)(uVar1 + 0x20) = CONCAT44(uStack_54,iStack_58);
-    *(XAssetHeader *)(uVar1 + 0x28) = param_1;
-    uVar3 = g_enemySelectorMap._3072_8_;
+    g_enemySelectorMap._3072_8_ = uVar2;
+    *(EnemySelector **)(p_node + 8) = pEStack_40;
+    *(undefined8 *)(p_node + 0x10) = 0;
+    *(undefined8 *)(p_node + 0x18) = 0;
+    *(ulonglong *)(p_node + 0x20) = CONCAT44(uStack_54,iStack_58);
+    *(XAssetHeader *)(p_node + 0x28) = header;
+    uVar2 = g_enemySelectorMap._3072_8_;
     if (pEStack_40 == (EnemySelector *)&g_enemySelectorMap.field_0xc08) {
-      g_enemySelectorMap._3096_8_ = uVar1;
-      g_enemySelectorMap._3088_8_ = uVar1;
-      g_enemySelectorMap._3104_8_ = uVar1;
+      g_enemySelectorMap._3096_8_ = p_node;
+      g_enemySelectorMap._3088_8_ = p_node;
+      g_enemySelectorMap._3104_8_ = p_node;
     }
     else if (iStack_58 < pEStack_40->threatScarinessMax) {
-      g_enemySelectorMap._3072_4_ = SUB84(uVar1,0);
-      g_enemySelectorMap._3076_4_ = SUB84(uVar1,4);
-      uVar2 = g_enemySelectorMap._3076_4_;
+      g_enemySelectorMap._3072_4_ = SUB84(p_node,0);
+      g_enemySelectorMap._3076_4_ = SUB84(p_node,4);
+      uVar1 = g_enemySelectorMap._3076_4_;
       pEStack_40->threatFullyAware = g_enemySelectorMap._3072_4_;
-      g_enemySelectorMap._3072_8_ = uVar3;
-      pEStack_40->threatFriendlyTimingOutOnEnemy = uVar2;
+      g_enemySelectorMap._3072_8_ = uVar2;
+      pEStack_40->threatFriendlyTimingOutOnEnemy = uVar1;
       if (pEStack_40 == (EnemySelector *)g_enemySelectorMap._3096_8_) {
-        g_enemySelectorMap._3096_8_ = uVar1;
+        g_enemySelectorMap._3096_8_ = p_node;
       }
     }
     else {
-      g_enemySelectorMap._3072_4_ = SUB84(uVar1,0);
-      g_enemySelectorMap._3076_4_ = SUB84(uVar1,4);
-      uVar2 = g_enemySelectorMap._3076_4_;
+      g_enemySelectorMap._3072_4_ = SUB84(p_node,0);
+      g_enemySelectorMap._3076_4_ = SUB84(p_node,4);
+      uVar1 = g_enemySelectorMap._3076_4_;
       pEStack_40->threatScarinessScale = g_enemySelectorMap._3072_4_;
-      g_enemySelectorMap._3072_8_ = uVar3;
-      pEStack_40->threatScarinessMin = uVar2;
+      g_enemySelectorMap._3072_8_ = uVar2;
+      pEStack_40->threatScarinessMin = uVar1;
       if (pEStack_40 == (EnemySelector *)g_enemySelectorMap._3104_8_) {
-        g_enemySelectorMap._3104_8_ = uVar1;
+        g_enemySelectorMap._3104_8_ = p_node;
       }
     }
     ntl::red_black_tree_node_base::rebalance
-              ((red_black_tree_node_base *)uVar1,
+              ((red_black_tree_node_base *)p_node,
                (red_black_tree_node_base **)&g_enemySelectorMap.field_0xc10);
     g_enemySelectorMap._3112_8_ = g_enemySelectorMap._3112_8_ + 1;
   }
@@ -9687,7 +9687,7 @@ void __cdecl DB_CreateEnemySelectorAsset(XAssetHeader param_1,DB_CreateType para
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseEnemySelector(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseEnemySelector(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
   longlong lVar1;
@@ -9697,7 +9697,7 @@ void __cdecl DB_ReleaseEnemySelector(XAssetHeader param_1,DB_ReleaseType param_2
   red_black_tree_node_base *this;
   longlong lVar5;
   
-  if (param_2 != OWNS_RESOURCES) {
+  if (releaseType != OWNS_RESOURCES) {
     return;
   }
   lVar5 = 0x14c8a3df0;
@@ -9705,7 +9705,7 @@ void __cdecl DB_ReleaseEnemySelector(XAssetHeader param_1,DB_ReleaseType param_2
   if (g_enemySelectorMap._3088_8_ != 0) {
     lVar1 = g_enemySelectorMap._3088_8_;
     do {
-      if (*(int *)(lVar1 + 0x20) < (param_1.physicsSFXEventAsset)->priority) {
+      if (*(int *)(lVar1 + 0x20) < (header.physicsSFXEventAsset)->priority) {
         lVar2 = *(longlong *)(lVar1 + 0x18);
       }
       else {
@@ -9718,7 +9718,7 @@ void __cdecl DB_ReleaseEnemySelector(XAssetHeader param_1,DB_ReleaseType param_2
       return;
     }
     lVar1 = 0x14c8a3df0;
-    if (*(int *)(lVar5 + 0x20) <= (param_1.physicsSFXEventAsset)->priority) {
+    if (*(int *)(lVar5 + 0x20) <= (header.physicsSFXEventAsset)->priority) {
       lVar1 = lVar5;
     }
   }
@@ -9727,7 +9727,7 @@ void __cdecl DB_ReleaseEnemySelector(XAssetHeader param_1,DB_ReleaseType param_2
      g_enemySelectorMap._3088_8_ != 0)) {
     prVar3 = (red_black_tree_node_base *)g_enemySelectorMap._3088_8_;
     do {
-      if ((int)prVar3[1].m_color < (param_1.physicsSFXEventAsset)->priority) {
+      if ((int)prVar3[1].m_color < (header.physicsSFXEventAsset)->priority) {
         prVar4 = prVar3->mp_right;
       }
       else {
@@ -9737,7 +9737,7 @@ void __cdecl DB_ReleaseEnemySelector(XAssetHeader param_1,DB_ReleaseType param_2
       prVar3 = prVar4;
     } while (prVar4 != (red_black_tree_node_base *)0x0);
     if ((this != (red_black_tree_node_base *)&g_enemySelectorMap.field_0xc08) &&
-       ((int)this[1].m_color <= (param_1.physicsSFXEventAsset)->priority)) {
+       ((int)this[1].m_color <= (header.physicsSFXEventAsset)->priority)) {
       if (g_enemySelectorMap._3112_8_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x209,
@@ -9807,15 +9807,15 @@ void __cdecl DB_ReleaseEnemySelector(XAssetHeader param_1,DB_ReleaseType param_2
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_TacticalGraphDataAsset(TacticalGraphData **param_1)
+void __cdecl Load_TacticalGraphDataAsset(TacticalGraphData **tacGraph)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].tacGraphData = *param_1;
+  local_res8[0].tacGraphData = *tacGraph;
   XVar1 = DB_AddXAsset(ASSET_TYPE_TACGRAPH,local_res8);
-  *param_1 = (TacticalGraphData *)XVar1;
+  *tacGraph = (TacticalGraphData *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -9850,12 +9850,12 @@ void __cdecl Load_TacticalGraphDataAsset(TacticalGraphData **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_TacticalGraphDataAsset(TacticalGraphData *param_1,int param_2)
+int __cdecl Mark_TacticalGraphDataAsset(TacticalGraphData *tacGraph,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_TACGRAPH,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_TACGRAPH,(XAssetHeader)tacGraph,inuse);
   return iVar1;
 }
 
@@ -9889,15 +9889,15 @@ int __cdecl Mark_TacticalGraphDataAsset(TacticalGraphData *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_MapEntsAsset(MapEnts **param_1)
+void __cdecl Load_MapEntsAsset(MapEnts **mapEnts)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].mapEnts = *param_1;
+  local_res8[0].mapEnts = *mapEnts;
   XVar1 = DB_AddXAsset(ASSET_TYPE_MAP_ENTS,local_res8);
-  *param_1 = (MapEnts *)XVar1;
+  *mapEnts = (MapEnts *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -9932,12 +9932,12 @@ void __cdecl Load_MapEntsAsset(MapEnts **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_MapEntsAsset(MapEnts *param_1,int param_2)
+int __cdecl Mark_MapEntsAsset(MapEnts *mapEnts,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_MAP_ENTS,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_MAP_ENTS,(XAssetHeader)mapEnts,inuse);
   return iVar1;
 }
 
@@ -9972,7 +9972,7 @@ int __cdecl Mark_MapEntsAsset(MapEnts *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreateMapEntsAsset(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreateMapEntsAsset(XAssetHeader header,DB_CreateType createType)
 
 {
   HavokPhysicsShapeList *pHVar1;
@@ -9986,15 +9986,14 @@ void __cdecl DB_CreateMapEntsAsset(XAssetHeader param_1,DB_CreateType param_2)
                        "( g_worldCollision_MapEnts[whichAsset] ) == ( nullptr )",
                        "%s == %s\n\t%p, %p");
   }
-  *(XAssetHeader *)((longlong)g_worldCollision_MapEnts + uVar2) = param_1;
+  *(XAssetHeader *)((longlong)g_worldCollision_MapEnts + uVar2) = header;
   pHVar1 = Physics_AddShapeList
-                     (&(param_1.mapEnts)->havokEntsShapeData,
-                      &(param_1.mapEnts)->havokEntsShapeDataSize,(param_1.physicsLibrary)->name,0x19
-                     );
+                     (&(header.mapEnts)->havokEntsShapeData,
+                      &(header.mapEnts)->havokEntsShapeDataSize,(header.physicsLibrary)->name,0x19);
   *(HavokPhysicsShapeList **)((longlong)s_worldCollision_MapEntsShapeLists + uVar2) = pHVar1;
   if ((pHVar1 != (HavokPhysicsShapeList *)0x0) &&
      (g_worldCollision_MapEntsShapeList == (HavokPhysicsShapeList *)0x0)) {
-    WorldCollision_ActivateMapEnts(param_1.mapEnts);
+    WorldCollision_ActivateMapEnts(header.mapEnts);
   }
   return;
 }
@@ -10031,38 +10030,38 @@ void __cdecl DB_CreateMapEntsAsset(XAssetHeader param_1,DB_CreateType param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseMapEnts(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseMapEnts(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
   HavokPhysicsShapeList *pHVar1;
-  char *pcVar2;
-  HavokPhysicsShapeList *pHVar3;
-  ulonglong uVar4;
+  char *rawShapeData;
+  HavokPhysicsShapeList *shapeList;
+  ulonglong uVar2;
   
-  if (param_2 != OWNS_RESOURCES) {
+  if (releaseType != OWNS_RESOURCES) {
     return;
   }
-  uVar4 = (ulonglong)(g_worldCollision_MapEnts[0] != (MapEnts *)param_1.physicsLibrary);
-  if (g_worldCollision_MapEnts[uVar4] != (MapEnts *)param_1.physicsLibrary) {
+  uVar2 = (ulonglong)(g_worldCollision_MapEnts[0] != (MapEnts *)header.physicsLibrary);
+  if (g_worldCollision_MapEnts[uVar2] != (MapEnts *)header.physicsLibrary) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\worldcollision\\worldcollision.cpp",
                        0x245,ASSERT_TYPE_ASSERT,
                        "( g_worldCollision_MapEnts[whichAsset] ) == ( mapEnts )",
                        "%s == %s\n\t%p, %p");
   }
-  pHVar1 = s_worldCollision_MapEntsShapeLists[1 - uVar4];
-  pHVar3 = g_worldCollision_WorldShapeList;
+  pHVar1 = s_worldCollision_MapEntsShapeLists[1 - uVar2];
+  shapeList = g_worldCollision_WorldShapeList;
   if (pHVar1 != (HavokPhysicsShapeList *)0x0) {
-    pHVar3 = pHVar1;
+    shapeList = pHVar1;
   }
-  Physics_SetMainShapeList(pHVar3);
-  pcVar2 = *(char **)&((param_1.soundBankResident)->bank).weapReflectionCount;
-  if (pcVar2 != (char *)0x0) {
-    Physics_RemoveShapeList(pcVar2,(param_1.mapEnts)->havokEntsShapeDataSize);
-    s_worldCollision_MapEntsShapeLists[uVar4] = (HavokPhysicsShapeList *)0x0;
+  Physics_SetMainShapeList(shapeList);
+  rawShapeData = *(char **)&((header.soundBankResident)->bank).weapReflectionCount;
+  if (rawShapeData != (char *)0x0) {
+    Physics_RemoveShapeList(rawShapeData,(header.mapEnts)->havokEntsShapeDataSize);
+    s_worldCollision_MapEntsShapeLists[uVar2] = (HavokPhysicsShapeList *)0x0;
   }
-  g_worldCollision_MapEntsShapeList = s_worldCollision_MapEntsShapeLists[1 - uVar4];
-  g_worldCollision_MapEnts[uVar4] = (MapEnts *)0x0;
+  g_worldCollision_MapEntsShapeList = s_worldCollision_MapEntsShapeLists[1 - uVar2];
+  g_worldCollision_MapEnts[uVar2] = (MapEnts *)0x0;
   return;
 }
 
@@ -10096,11 +10095,11 @@ void __cdecl DB_ReleaseMapEnts(XAssetHeader param_1,DB_ReleaseType param_2)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_SwapMapEntsAsset(XAssetHeader param_1,XAssetHeader param_2)
+void __cdecl DB_SwapMapEntsAsset(XAssetHeader from,XAssetHeader to)
 
 {
-  DB_SwapXAssetDefault(param_1,param_2,ASSET_TYPE_MAP_ENTS);
-  WorldCollision_SwapMapEnts(param_1.mapEnts,param_2.mapEnts);
+  DB_SwapXAssetDefault(from,to,ASSET_TYPE_MAP_ENTS);
+  WorldCollision_SwapMapEnts(from.mapEnts,to.mapEnts);
   return;
 }
 
@@ -10135,11 +10134,11 @@ void __cdecl DB_SwapMapEntsAsset(XAssetHeader param_1,XAssetHeader param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_MoveMapEntsAsset(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType param_3)
+void __cdecl DB_MoveMapEntsAsset(XAssetHeader from,XAssetHeader to,DB_ReleaseType toReleaseType)
 
 {
   if (s_releaseXAssetHandler[0x19] != (_func___cdecl_void_XAssetHeader_DB_ReleaseType *)0x0) {
-    (*s_releaseXAssetHandler[0x19])((XAssetHeader)param_2.physicsLibrary,param_3);
+    (*s_releaseXAssetHandler[0x19])((XAssetHeader)to.physicsLibrary,toReleaseType);
   }
   if (s_largestAssetPoolItem < 0x428) {
                     /* WARNING: Subroutine does not return */
@@ -10148,8 +10147,8 @@ void __cdecl DB_MoveMapEntsAsset(XAssetHeader param_1,XAssetHeader param_2,DB_Re
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x428);
-  WorldCollision_MoveMapEnts(param_1.mapEnts,param_2.mapEnts);
+  memcpy(to.data,from.data,0x428);
+  WorldCollision_MoveMapEnts(from.mapEnts,to.mapEnts);
   return;
 }
 
@@ -10183,7 +10182,7 @@ void __cdecl DB_MoveMapEntsAsset(XAssetHeader param_1,XAssetHeader param_2,DB_Re
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CopyMapEntsAsset(XAssetHeader param_1,XAssetHeader param_2,char *param_3)
+void __cdecl DB_CopyMapEntsAsset(XAssetHeader from,XAssetHeader to,char *toNewAssetName)
 
 {
   if (s_largestAssetPoolItem < 0x428) {
@@ -10193,8 +10192,8 @@ void __cdecl DB_CopyMapEntsAsset(XAssetHeader param_1,XAssetHeader param_2,char 
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x428);
-  DB_SetXAssetHeaderName(0x19,param_2,param_3);
+  memcpy(to.data,from.data,0x428);
+  DB_SetXAssetHeaderName(0x19,to,toNewAssetName);
   return;
 }
 
@@ -10228,15 +10227,15 @@ void __cdecl DB_CopyMapEntsAsset(XAssetHeader param_1,XAssetHeader param_2,char 
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_FxWorldAsset(FxWorld **param_1)
+void __cdecl Load_FxWorldAsset(FxWorld **curFxWorld)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].fxWorld = *param_1;
+  local_res8[0].fxWorld = *curFxWorld;
   XVar1 = DB_AddXAsset(ASSET_TYPE_FXWORLD,local_res8);
-  *param_1 = (FxWorld *)XVar1;
+  *curFxWorld = (FxWorld *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -10271,12 +10270,12 @@ void __cdecl Load_FxWorldAsset(FxWorld **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_FxWorldAsset(FxWorld *param_1,int param_2)
+int __cdecl Mark_FxWorldAsset(FxWorld *curFxWorld,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_FXWORLD,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_FXWORLD,(XAssetHeader)curFxWorld,inuse);
   return iVar1;
 }
 
@@ -10310,17 +10309,17 @@ int __cdecl Mark_FxWorldAsset(FxWorld *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_GfxWorldAsset(GfxWorld **param_1)
+void __cdecl Load_GfxWorldAsset(GfxWorld **gfxWorld)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].gfxWorld = *param_1;
+  local_res8[0].gfxWorld = *gfxWorld;
   XVar1 = DB_AddXAsset(ASSET_TYPE_GFXWORLD,local_res8);
-  *param_1 = (GfxWorld *)XVar1;
+  *gfxWorld = (GfxWorld *)XVar1;
   DB_PostAddXAsset();
-  R_CompressedSunShadow_InitStreaming(*param_1);
+  R_CompressedSunShadow_InitStreaming(*gfxWorld);
   return;
 }
 
@@ -10354,12 +10353,12 @@ void __cdecl Load_GfxWorldAsset(GfxWorld **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_GfxWorldAsset(GfxWorld *param_1,int param_2)
+int __cdecl Mark_GfxWorldAsset(GfxWorld *gfxWorld,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_GFXWORLD,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_GFXWORLD,(XAssetHeader)gfxWorld,inuse);
   return iVar1;
 }
 
@@ -10392,37 +10391,36 @@ int __cdecl Mark_GfxWorldAsset(GfxWorld *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseGfxWorld(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseGfxWorld(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
   int iVar1;
   
-  if (param_2 != OWNS_RESOURCES) {
+  if (releaseType != OWNS_RESOURCES) {
     return;
   }
-  R_ReleaseSparseVoxelTree(param_1.gfxWorld);
-  R_ReleaseDisplacementParms(param_1.gfxWorld);
-  if (((param_1.gfxWorld)->frustumLights).totalIndicesCount != 0) {
-    R_ShutdownGfxWrappedBuffer(&((param_1.gfxWorld)->frustumLights).indexBuffer);
-    R_ShutdownGfxWrappedBuffer(&((param_1.gfxWorld)->frustumLights).vertexBuffer);
+  R_ReleaseSparseVoxelTree(header.gfxWorld);
+  R_ReleaseDisplacementParms(header.gfxWorld);
+  if (((header.gfxWorld)->frustumLights).totalIndicesCount != 0) {
+    R_ShutdownGfxWrappedBuffer(&((header.gfxWorld)->frustumLights).indexBuffer);
+    R_ShutdownGfxWrappedBuffer(&((header.gfxWorld)->frustumLights).vertexBuffer);
   }
-  R_DynamicLightsets_ShutdownWorldBuffers(param_1.gfxWorld);
-  R_ReflectionProbe_ShutdownWorldBuffers(param_1.gfxWorld);
-  R_StaticModelData_ShutdownWorldBuffers(param_1.gfxWorld);
-  R_DecalVolumes_ShutdownWorldBuffers(param_1.gfxWorld);
-  iVar1 = *(int *)&((param_1.gfxWorld)->draw).compressedSunShadowBuffer.rwView.field_0x10;
+  R_DynamicLightsets_ShutdownWorldBuffers(header.gfxWorld);
+  R_ReflectionProbe_ShutdownWorldBuffers(header.gfxWorld);
+  R_StaticModelData_ShutdownWorldBuffers(header.gfxWorld);
+  R_DecalVolumes_ShutdownWorldBuffers(header.gfxWorld);
+  iVar1 = *(int *)&((header.gfxWorld)->draw).compressedSunShadowBuffer.rwView.field_0x10;
   if ((((iVar1 != 3) && (iVar1 != 0)) &&
-      (*(longlong *)((param_1.fxWorld)->activeTransientZones + 0x2b8) != 0)) &&
-     (1 < (uint)((param_1.gfxWorld)->draw).compressedSunShadowBuffer._padding_)) {
-    R_ShutdownGfxWrappedBuffer(&((param_1.gfxWorld)->draw).compressedSunShadowBuffer);
+      (*(longlong *)((header.fxWorld)->activeTransientZones + 0x2b8) != 0)) &&
+     (1 < (uint)((header.gfxWorld)->draw).compressedSunShadowBuffer._padding_)) {
+    R_ShutdownGfxWrappedBuffer(&((header.gfxWorld)->draw).compressedSunShadowBuffer);
   }
-  R_CompressedSunShadow_ShutdownStreaming(param_1.gfxWorld);
-  if (((param_1.model)->lodInfo[2].surfs != (XSurface *)0x0) &&
-     (1 < (uint)((param_1.gfxWorld)->surfaces).surfDataBuffer._padding_)) {
-    R_ShutdownGfxWrappedBuffer((GfxWrappedBuffer *)&(param_1.model)->lodInfo[1].partBits.field_0x18)
-    ;
+  R_CompressedSunShadow_ShutdownStreaming(header.gfxWorld);
+  if (((header.model)->lodInfo[2].surfs != (XSurface *)0x0) &&
+     (1 < (uint)((header.gfxWorld)->surfaces).surfDataBuffer._padding_)) {
+    R_ShutdownGfxWrappedBuffer((GfxWrappedBuffer *)&(header.model)->lodInfo[1].partBits.field_0x18);
   }
-  R_MayhemSelfVis_ShutdownWorld(param_1.gfxWorld);
+  R_MayhemSelfVis_ShutdownWorld(header.gfxWorld);
   return;
 }
 
@@ -10456,15 +10454,15 @@ void __cdecl DB_ReleaseGfxWorld(XAssetHeader param_1,DB_ReleaseType param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_GfxWorldTransientZoneAsset(GfxWorldTransientZone **param_1)
+void __cdecl Load_GfxWorldTransientZoneAsset(GfxWorldTransientZone **transientZone)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].gfxWorldTransientZone = *param_1;
+  local_res8[0].gfxWorldTransientZone = *transientZone;
   XVar1 = DB_AddXAsset(ASSET_TYPE_GFXWORLD_TRANSIENT_ZONE,local_res8);
-  *param_1 = (GfxWorldTransientZone *)XVar1;
+  *transientZone = (GfxWorldTransientZone *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -10499,12 +10497,12 @@ void __cdecl Load_GfxWorldTransientZoneAsset(GfxWorldTransientZone **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_GfxWorldTransientZoneAsset(GfxWorldTransientZone *param_1,int param_2)
+int __cdecl Mark_GfxWorldTransientZoneAsset(GfxWorldTransientZone *transientZone,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_GFXWORLD_TRANSIENT_ZONE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_GFXWORLD_TRANSIENT_ZONE,(XAssetHeader)transientZone,inuse);
   return iVar1;
 }
 
@@ -10514,10 +10512,10 @@ int __cdecl Mark_GfxWorldTransientZoneAsset(GfxWorldTransientZone *param_1,int p
 
 void __cdecl
 GfxWorldTransientZoneDeferredRelease_PointerListSet
-          (GfxWorldTransientZoneDeferredReleasePointerList *param_1)
+          (GfxWorldTransientZoneDeferredReleasePointerList *list)
 
 {
-  if (param_1 == (GfxWorldTransientZoneDeferredReleasePointerList *)0x0) {
+  if (list == (GfxWorldTransientZoneDeferredReleasePointerList *)0x0) {
     s_GfxWorldTransientZoneDeferredReleaseGlob.activeList =
          (GfxWorldTransientZoneDeferredReleasePointerList *)0x0;
     return;
@@ -10529,9 +10527,9 @@ GfxWorldTransientZoneDeferredRelease_PointerListSet
                        ASSERT_TYPE_ASSERT,"(!s_GfxWorldTransientZoneDeferredReleaseGlob.activeList)"
                        ,"%s");
   }
-  s_GfxWorldTransientZoneDeferredReleaseGlob.activeList = param_1;
-  param_1->numPointers = 0;
-  param_1->currentZoneIndex = 0xffff;
+  s_GfxWorldTransientZoneDeferredReleaseGlob.activeList = list;
+  list->numPointers = 0;
+  list->currentZoneIndex = 0xffff;
   return;
 }
 
@@ -10566,14 +10564,14 @@ bool __cdecl GfxWorldTransientZoneDeferredRelease_Enabled(void)
 // global s_GfxWorldTransientZoneDeferredReleaseGlob 14a29c688 HighGlobal GfxWorldTransientZoneDeferredReleasePointerList * (8)
 // ptradd PTRSUB 14a29c688 46852 1
 
-void __cdecl GfxWorldTransientZoneDeferredRelease_SetZoneIndex(uint param_1)
+void __cdecl GfxWorldTransientZoneDeferredRelease_SetZoneIndex(uint zoneIndex)
 
 {
   bool bVar1;
   
   bVar1 = GfxWorldTransientZoneDeferredRelease_Enabled();
   if (bVar1) {
-    (s_GfxWorldTransientZoneDeferredReleaseGlob.activeList)->currentZoneIndex = param_1;
+    (s_GfxWorldTransientZoneDeferredReleaseGlob.activeList)->currentZoneIndex = zoneIndex;
   }
   return;
 }
@@ -10588,7 +10586,7 @@ void __cdecl GfxWorldTransientZoneDeferredRelease_SetZoneIndex(uint param_1)
 
 bool __cdecl
 GfxWorldTransientZoneDeferredRelease_TakeOwnership
-          (GfxWorldTransientZoneDeferredReleasePointers *param_1,uint param_2)
+          (GfxWorldTransientZoneDeferredReleasePointers *dstPointers,uint zoneIndex)
 
 {
   GfxWorldTransientZoneDeferredReleasePointers *pGVar1;
@@ -10624,33 +10622,33 @@ GfxWorldTransientZoneDeferredRelease_TakeOwnership
     if ((s_GfxWorldTransientZoneDeferredReleaseGlob.activeList)->numPointers != 0) {
       puVar16 = (s_GfxWorldTransientZoneDeferredReleaseGlob.activeList)->zoneHandles;
       do {
-        if (param_2 == *puVar16) {
+        if (zoneIndex == *puVar16) {
           pGVar17 = (s_GfxWorldTransientZoneDeferredReleaseGlob.activeList)->pointers + uVar15;
           lVar6 = (pGVar17->posBuffer)._padding_;
           lVar7 = (pGVar17->posBuffer)._padding_;
           pvVar8 = (pGVar17->posBuffer).data;
-          (param_1->posBuffer)._padding_ = (pGVar17->posBuffer)._padding_;
-          (param_1->posBuffer)._padding_ = lVar6;
-          (param_1->posBuffer)._padding_ = lVar7;
-          (param_1->posBuffer).data = pvVar8;
+          (dstPointers->posBuffer)._padding_ = (pGVar17->posBuffer)._padding_;
+          (dstPointers->posBuffer)._padding_ = lVar6;
+          (dstPointers->posBuffer)._padding_ = lVar7;
+          (dstPointers->posBuffer).data = pvVar8;
           lVar6 = (pGVar17->auxBuffer)._padding_;
           lVar7 = (pGVar17->auxBuffer)._padding_;
           pvVar8 = (pGVar17->auxBuffer).data;
-          (param_1->auxBuffer)._padding_ = (pGVar17->auxBuffer)._padding_;
-          (param_1->auxBuffer)._padding_ = lVar6;
-          (param_1->auxBuffer)._padding_ = lVar7;
-          (param_1->auxBuffer).data = pvVar8;
+          (dstPointers->auxBuffer)._padding_ = (pGVar17->auxBuffer)._padding_;
+          (dstPointers->auxBuffer)._padding_ = lVar6;
+          (dstPointers->auxBuffer)._padding_ = lVar7;
+          (dstPointers->auxBuffer).data = pvVar8;
           uVar9 = *(undefined8 *)&pGVar17->indexBufferView;
           uVar10 = *(undefined8 *)&(pGVar17->indexBufferView).field_0x8;
           pGVar11 = pGVar17->gpuLightGrid;
-          param_1->indexBuffer = pGVar17->indexBuffer;
-          *(undefined8 *)&param_1->indexBufferView = uVar9;
-          *(undefined8 *)&(param_1->indexBufferView).field_0x8 = uVar10;
-          param_1->gpuLightGrid = pGVar11;
+          dstPointers->indexBuffer = pGVar17->indexBuffer;
+          *(undefined8 *)&dstPointers->indexBufferView = uVar9;
+          *(undefined8 *)&(dstPointers->indexBufferView).field_0x8 = uVar10;
+          dstPointers->gpuLightGrid = pGVar11;
           pGVar5 = pGVar17->decalVolumes;
-          param_1->SMLGppZone = pGVar17->SMLGppZone;
-          param_1->decalVolumes = pGVar5;
-          param_1->reflectionProbes = pGVar17->reflectionProbes;
+          dstPointers->SMLGppZone = pGVar17->SMLGppZone;
+          dstPointers->decalVolumes = pGVar5;
+          dstPointers->reflectionProbes = pGVar17->reflectionProbes;
           uVar14 = pGVar12->numPointers - 1;
           pGVar12->numPointers = uVar14;
           if (uVar15 < uVar14) {
@@ -10701,11 +10699,11 @@ GfxWorldTransientZoneDeferredRelease_TakeOwnership
 
 void __cdecl
 GfxWorldTransientZoneDeferredRelease_ReleaseInternal
-          (GfxWorldTransientZoneDeferredReleasePointers *param_1,bool param_2)
+          (GfxWorldTransientZoneDeferredReleasePointers *pointers,bool forceRelease)
 
 {
   dvar_t *pdVar1;
-  ID3D12Resource *pIVar2;
+  ID3D12Resource *ib;
   
   pdVar1 = DCONST_DVARBOOL_db_deferredGfxTransientWorldZoneRelease;
   if (DCONST_DVARBOOL_db_deferredGfxTransientWorldZoneRelease == (dvar_t *)0x0) {
@@ -10714,28 +10712,28 @@ GfxWorldTransientZoneDeferredRelease_ReleaseInternal
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_db_deferredGfxTransientWorldZoneRelease);
-  if (((pdVar1->current).enabled != false) || (param_2)) {
-    if ((param_1->posBuffer).data != (void *)0x0) {
-      R_ShutdownGfxWrappedBuffer(&param_1->posBuffer);
+  if (((pdVar1->current).enabled != false) || (forceRelease)) {
+    if ((pointers->posBuffer).data != (void *)0x0) {
+      R_ShutdownGfxWrappedBuffer(&pointers->posBuffer);
     }
-    if ((param_1->auxBuffer).data != (void *)0x0) {
-      R_ShutdownGfxWrappedBuffer(&param_1->auxBuffer);
+    if ((pointers->auxBuffer).data != (void *)0x0) {
+      R_ShutdownGfxWrappedBuffer(&pointers->auxBuffer);
     }
-    pIVar2 = param_1->indexBuffer;
-    if (pIVar2 != (ID3D12Resource *)0x0) {
-      if (1 < *(uint *)&(param_1->indexBufferView).field_0x8) {
-        R_ReleaseShaderBufferView(&param_1->indexBufferView);
-        pIVar2 = param_1->indexBuffer;
+    ib = pointers->indexBuffer;
+    if (ib != (ID3D12Resource *)0x0) {
+      if (1 < *(uint *)&(pointers->indexBufferView).field_0x8) {
+        R_ReleaseShaderBufferView(&pointers->indexBufferView);
+        ib = pointers->indexBuffer;
       }
-      R_FreeStaticIndexBuffer(pIVar2);
+      R_FreeStaticIndexBuffer(ib);
     }
-    R_GpuLightGrid_ShutdownBuffers(param_1->gpuLightGrid);
-    R_DynamicLightsets_ShutdownTransientZoneBuffers(param_1->SMLGppZone);
-    if (param_1->decalVolumes != (GfxDecalVolumeTransientData *)0x0) {
-      R_ShutdownGfxWrappedBuffer(&param_1->decalVolumes->decalVolumesBuffer);
+    R_GpuLightGrid_ShutdownBuffers(pointers->gpuLightGrid);
+    R_DynamicLightsets_ShutdownTransientZoneBuffers(pointers->SMLGppZone);
+    if (pointers->decalVolumes != (GfxDecalVolumeTransientData *)0x0) {
+      R_ShutdownGfxWrappedBuffer(&pointers->decalVolumes->decalVolumesBuffer);
     }
-    R_ReflectionProbe_ReleaseTransientData(param_1->reflectionProbes);
-    memset(param_1,0,0x78);
+    R_ReflectionProbe_ReleaseTransientData(pointers->reflectionProbes);
+    memset(pointers,0,0x78);
   }
   return;
 }
@@ -10744,10 +10742,10 @@ GfxWorldTransientZoneDeferredRelease_ReleaseInternal
 // 140C0E010  GfxWorldTransientZoneDeferredRelease_Release  (database/db_assethandlers.cpp:2926)
 
 void __cdecl
-GfxWorldTransientZoneDeferredRelease_Release(GfxWorldTransientZoneDeferredReleasePointers *param_1)
+GfxWorldTransientZoneDeferredRelease_Release(GfxWorldTransientZoneDeferredReleasePointers *pointers)
 
 {
-  GfxWorldTransientZoneDeferredRelease_ReleaseInternal(param_1,false);
+  GfxWorldTransientZoneDeferredRelease_ReleaseInternal(pointers,false);
   return;
 }
 
@@ -10781,23 +10779,23 @@ GfxWorldTransientZoneDeferredRelease_Release(GfxWorldTransientZoneDeferredReleas
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_CreateGfxWorldTransientZone(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreateGfxWorldTransientZone(XAssetHeader header,DB_CreateType createType)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint index;
   
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xb7c,
                        ASSERT_TYPE_ASSERT,"(header.gfxWorldTransientZone)","%s");
   }
-  if (param_2 == NEW_LIVE_HEAD) {
-    bVar1 = DB_GfxWorldTransientZone_IsValidTransientZone(param_1.gfxWorldTransientZone);
+  if (createType == NEW_LIVE_HEAD) {
+    bVar1 = DB_GfxWorldTransientZone_IsValidTransientZone(header.gfxWorldTransientZone);
     if (bVar1) {
-      uVar2 = DB_AssetPool_GetItemIndex<GfxWorldTransientZone>
-                        (ASSET_TYPE_GFXWORLD_TRANSIENT_ZONE,param_1.gfxWorldTransientZone);
-      DB_GfxWorldTransientZone_SetValid(uVar2);
+      index = DB_AssetPool_GetItemIndex<GfxWorldTransientZone>
+                        (ASSET_TYPE_GFXWORLD_TRANSIENT_ZONE,header.gfxWorldTransientZone);
+      DB_GfxWorldTransientZone_SetValid(index);
     }
   }
   return;
@@ -10842,7 +10840,7 @@ void __cdecl DB_CreateGfxWorldTransientZone(XAssetHeader param_1,DB_CreateType p
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseGfxWorldTransientZone(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseGfxWorldTransientZone(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
   GfxWorldTransientZoneDeferredReleasePointers *pGVar1;
@@ -10865,61 +10863,61 @@ void __cdecl DB_ReleaseGfxWorldTransientZone(XAssetHeader param_1,DB_ReleaseType
   GfxReflectionProbeTransientData *local_28;
   ulonglong local_18;
   
-  if (param_2 == OWNS_RESOURCES) {
+  if (releaseType == OWNS_RESOURCES) {
     local_18 = __security_cookie ^ (ulonglong)auStackY_c8;
-    if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+    if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                          0xb8d,ASSERT_TYPE_ASSERT,"(header.gfxWorldTransientZone)","%s");
     }
     uVar7 = DB_AssetPool_GetItemIndex<GfxWorldTransientZone>
-                      (ASSET_TYPE_GFXWORLD_TRANSIENT_ZONE,param_1.gfxWorldTransientZone);
+                      (ASSET_TYPE_GFXWORLD_TRANSIENT_ZONE,header.gfxWorldTransientZone);
     DB_GfxWorldTransientZone_ResetValid(uVar7);
     memset(local_98,0,0x58);
-    bVar9 = ((param_1.physicsSFXEventAsset)->rules).numrules != 0;
+    bVar9 = ((header.physicsSFXEventAsset)->rules).numrules != 0;
     if (bVar9) {
-      local_98._0_8_ = (param_1.physicsAsset)->bodyContents;
-      local_98._8_8_ = (param_1.parts)->randomDataByte;
-      local_98._16_8_ = (param_1.physicsAsset)->sfxEventAssets;
-      local_98._24_8_ = (param_1.physicsAsset)->vfxEventAssets;
+      local_98._0_8_ = (header.physicsAsset)->bodyContents;
+      local_98._8_8_ = (header.parts)->randomDataByte;
+      local_98._16_8_ = (header.physicsAsset)->sfxEventAssets;
+      local_98._24_8_ = (header.physicsAsset)->vfxEventAssets;
     }
-    bVar10 = *(int *)&((param_1.physicsSFXEventAsset)->rules).field_0x4 != 0;
+    bVar10 = *(int *)&((header.physicsSFXEventAsset)->rules).field_0x4 != 0;
     if (bVar10) {
-      local_98._32_8_ = (param_1.parts)->notify;
-      local_98._40_8_ = (param_1.parts)->deltaPart;
-      local_98._48_8_ = (param_1.material)->decalVolumeMaterial;
-      local_98._56_8_ = (param_1.material)->constantBufferIndex;
+      local_98._32_8_ = (header.parts)->notify;
+      local_98._40_8_ = (header.parts)->deltaPart;
+      local_98._48_8_ = (header.material)->decalVolumeMaterial;
+      local_98._56_8_ = (header.material)->constantBufferIndex;
     }
-    bVar11 = ((param_1.physicsDebugData)->worldMeshDebugData).numWeaponWorldMeshDebugDrawBuffers !=
-             0;
+    bVar11 = ((header.physicsDebugData)->worldMeshDebugData).numWeaponWorldMeshDebugDrawBuffers != 0
+    ;
     if (bVar11) {
-      local_98._64_8_ = (param_1.model)->scriptableMoverDef;
-      local_98._72_8_ = (param_1.model)->proceduralBones;
-      pXStack_48 = (param_1.model)->dynamicBones;
+      local_98._64_8_ = (header.model)->scriptableMoverDef;
+      local_98._72_8_ = (header.model)->proceduralBones;
+      pXStack_48 = (header.model)->dynamicBones;
     }
-    memset(&(param_1.physicsLibrary)->havokData,0,0x80);
-    pGStack_40 = (GfxGpuLightGrid *)(param_1.model)->trans;
+    memset(&(header.physicsLibrary)->havokData,0,0x80);
+    pGStack_40 = (GfxGpuLightGrid *)(header.model)->trans;
     if ((bVar11 || (bVar10 || bVar9)) || (bVar9 = false, pGStack_40 != (GfxGpuLightGrid *)0x0)) {
       bVar9 = true;
     }
-    local_38 = (GfxDynamicLightsetLGppZoneInfo *)(param_1.physicsDebugData)->pmoveSampleHitCounts;
-    (param_1.model)->trans = (float *)0x0;
+    local_38 = (GfxDynamicLightsetLGppZoneInfo *)(header.physicsDebugData)->pmoveSampleHitCounts;
+    (header.model)->trans = (float *)0x0;
     if ((bVar9) || (bVar9 = false, local_38 != (GfxDynamicLightsetLGppZoneInfo *)0x0)) {
       bVar9 = true;
     }
-    pGStack_30 = *(GfxDecalVolumeTransientData **)&(param_1.model)->lodInfo[0].dist;
-    (param_1.physicsDebugData)->pmoveSampleHitCounts = (char *)0x0;
+    pGStack_30 = *(GfxDecalVolumeTransientData **)&(header.model)->lodInfo[0].dist;
+    (header.physicsDebugData)->pmoveSampleHitCounts = (char *)0x0;
     if ((bVar9) || (bVar9 = false, pGStack_30 != (GfxDecalVolumeTransientData *)0x0)) {
       bVar9 = true;
     }
-    local_28 = (GfxReflectionProbeTransientData *)(param_1.model)->materialHandles;
-    ((XModelLodInfo *)((longlong)param_1 + 0xe0))[0].dist = 0.0;
-    ((XModelLodInfo *)((longlong)param_1 + 0xe0))[0].numsurfs = 0;
-    ((XModelLodInfo *)((longlong)param_1 + 0xe0))[0].surfIndex = 0;
+    local_28 = (GfxReflectionProbeTransientData *)(header.model)->materialHandles;
+    ((XModelLodInfo *)((longlong)header + 0xe0))[0].dist = 0.0;
+    ((XModelLodInfo *)((longlong)header + 0xe0))[0].numsurfs = 0;
+    ((XModelLodInfo *)((longlong)header + 0xe0))[0].surfIndex = 0;
     if ((bVar9) || (bVar9 = false, local_28 != (GfxReflectionProbeTransientData *)0x0)) {
       bVar9 = true;
     }
-    (param_1.model)->materialHandles = (Material **)0x0;
+    (header.model)->materialHandles = (Material **)0x0;
     if ((bVar9) && (bVar9 = GfxWorldTransientZoneDeferredRelease_Enabled(), bVar9)) {
       if (s_GfxWorldTransientZoneDeferredReleaseGlob.activeList ==
           (GfxWorldTransientZoneDeferredReleasePointerList *)0x0) {
@@ -11011,30 +11009,30 @@ void __cdecl DB_ReleaseGfxWorldTransientZone(XAssetHeader param_1,DB_ReleaseType
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_GfxWorldTransientZoneUpdateValidity(XAssetHeader param_1)
+void __cdecl DB_GfxWorldTransientZoneUpdateValidity(XAssetHeader header)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint index;
   
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xba9,
                        ASSERT_TYPE_ASSERT,"(header.gfxWorldTransientZone)","%s");
   }
-  uVar2 = DB_AssetPool_GetItemIndex<GfxWorldTransientZone>
-                    (ASSET_TYPE_GFXWORLD_TRANSIENT_ZONE,param_1.gfxWorldTransientZone);
-  DB_GfxWorldTransientZone_ResetValid(uVar2);
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  index = DB_AssetPool_GetItemIndex<GfxWorldTransientZone>
+                    (ASSET_TYPE_GFXWORLD_TRANSIENT_ZONE,header.gfxWorldTransientZone);
+  DB_GfxWorldTransientZone_ResetValid(index);
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xb75,
                        ASSERT_TYPE_ASSERT,"(header.gfxWorldTransientZone)","%s");
   }
-  bVar1 = DB_GfxWorldTransientZone_IsValidTransientZone(param_1.gfxWorldTransientZone);
+  bVar1 = DB_GfxWorldTransientZone_IsValidTransientZone(header.gfxWorldTransientZone);
   if (bVar1) {
-    bVar1 = DB_IsLiveHeadAssetNonLocking(ASSET_TYPE_GFXWORLD_TRANSIENT_ZONE,param_1);
+    bVar1 = DB_IsLiveHeadAssetNonLocking(ASSET_TYPE_GFXWORLD_TRANSIENT_ZONE,header);
     if (bVar1) {
-      DB_GfxWorldTransientZone_SetValid(uVar2);
+      DB_GfxWorldTransientZone_SetValid(index);
     }
   }
   return;
@@ -11070,12 +11068,12 @@ void __cdecl DB_GfxWorldTransientZoneUpdateValidity(XAssetHeader param_1)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_SwapGfxWorldTransientZone(XAssetHeader param_1,XAssetHeader param_2)
+void __cdecl DB_SwapGfxWorldTransientZone(XAssetHeader from,XAssetHeader to)
 
 {
-  DB_SwapXAssetDefault(param_1,param_2,ASSET_TYPE_GFXWORLD_TRANSIENT_ZONE);
-  DB_GfxWorldTransientZoneUpdateValidity(param_1);
-  DB_GfxWorldTransientZoneUpdateValidity(param_2);
+  DB_SwapXAssetDefault(from,to,ASSET_TYPE_GFXWORLD_TRANSIENT_ZONE);
+  DB_GfxWorldTransientZoneUpdateValidity(from);
+  DB_GfxWorldTransientZoneUpdateValidity(to);
   return;
 }
 
@@ -11111,11 +11109,11 @@ void __cdecl DB_SwapGfxWorldTransientZone(XAssetHeader param_1,XAssetHeader para
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-DB_MoveGfxWorldTransientZone(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType param_3)
+DB_MoveGfxWorldTransientZone(XAssetHeader from,XAssetHeader to,DB_ReleaseType toReleaseType)
 
 {
   if (s_releaseXAssetHandler[0x1c] != (_func___cdecl_void_XAssetHeader_DB_ReleaseType *)0x0) {
-    (*s_releaseXAssetHandler[0x1c])((XAssetHeader)param_2.physicsLibrary,param_3);
+    (*s_releaseXAssetHandler[0x1c])((XAssetHeader)to.physicsLibrary,toReleaseType);
   }
   if (s_largestAssetPoolItem < 0x100) {
                     /* WARNING: Subroutine does not return */
@@ -11124,8 +11122,8 @@ DB_MoveGfxWorldTransientZone(XAssetHeader param_1,XAssetHeader param_2,DB_Releas
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x100);
-  DB_GfxWorldTransientZoneUpdateValidity(param_2);
+  memcpy(to.data,from.data,0x100);
+  DB_GfxWorldTransientZoneUpdateValidity(to);
   return;
 }
 
@@ -11159,17 +11157,17 @@ DB_MoveGfxWorldTransientZone(XAssetHeader param_1,XAssetHeader param_2,DB_Releas
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CopyGfxWorldTransientZone(XAssetHeader param_1,XAssetHeader param_2,char *param_3)
+void __cdecl DB_CopyGfxWorldTransientZone(XAssetHeader from,XAssetHeader to,char *toNewAssetName)
 
 {
   bool bVar1;
   
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (from.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xbcc,
                        ASSERT_TYPE_ASSERT,"(from.gfxWorldTransientZone)","%s");
   }
-  bVar1 = DB_GfxWorldTransientZone_IsValidTransientZone(param_1.gfxWorldTransientZone);
+  bVar1 = DB_GfxWorldTransientZone_IsValidTransientZone(from.gfxWorldTransientZone);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xbcd,
@@ -11184,8 +11182,8 @@ void __cdecl DB_CopyGfxWorldTransientZone(XAssetHeader param_1,XAssetHeader para
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x100);
-  DB_SetXAssetHeaderName(0x1c,param_2,param_3);
+  memcpy(to.data,from.data,0x100);
+  DB_SetXAssetHeaderName(0x1c,to,toNewAssetName);
   return;
 }
 
@@ -11196,7 +11194,7 @@ void __cdecl DB_CopyGfxWorldTransientZone(XAssetHeader param_1,XAssetHeader para
 
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 
-GfxWorldTransientZone * __cdecl DB_GetGfxWorldTransientZoneAtIndex(uint param_1)
+GfxWorldTransientZone * __cdecl DB_GetGfxWorldTransientZoneAtIndex(uint index)
 
 {
   GfxWorldTransientZone *pGVar1;
@@ -11212,14 +11210,14 @@ GfxWorldTransientZone * __cdecl DB_GetGfxWorldTransientZoneAtIndex(uint param_1)
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (0x701 < param_1) {
+  if (0x701 < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xfd,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( DB_GetPoolSize( assetType ) )",
                        "index doesn\'t index DB_GetPoolSize( assetType )\n\t%i not in [0, %i)");
   }
-  pGVar1 = (GfxWorldTransientZone *)((ulonglong)param_1 * 0x100 + (longlong)s_assetPoolMem[0x1c]);
+  pGVar1 = (GfxWorldTransientZone *)((ulonglong)index * 0x100 + (longlong)s_assetPoolMem[0x1c]);
   if (pGVar1 == (GfxWorldTransientZone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xbd6,
@@ -11258,15 +11256,15 @@ GfxWorldTransientZone * __cdecl DB_GetGfxWorldTransientZoneAtIndex(uint param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_FxWorldTransientZoneAsset(FxWorldTransientZone **param_1)
+void __cdecl Load_FxWorldTransientZoneAsset(FxWorldTransientZone **transientZone)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].fxWorldTransientZone = *param_1;
+  local_res8[0].fxWorldTransientZone = *transientZone;
   XVar1 = DB_AddXAsset(ASSET_TYPE_FXWORLD_TRANSIENT_ZONE,local_res8);
-  *param_1 = (FxWorldTransientZone *)XVar1;
+  *transientZone = (FxWorldTransientZone *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -11301,12 +11299,12 @@ void __cdecl Load_FxWorldTransientZoneAsset(FxWorldTransientZone **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_FxWorldTransientZoneAsset(FxWorldTransientZone *param_1,int param_2)
+int __cdecl Mark_FxWorldTransientZoneAsset(FxWorldTransientZone *transientZone,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_FXWORLD_TRANSIENT_ZONE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_FXWORLD_TRANSIENT_ZONE,(XAssetHeader)transientZone,inuse);
   return iVar1;
 }
 
@@ -11340,24 +11338,24 @@ int __cdecl Mark_FxWorldTransientZoneAsset(FxWorldTransientZone *param_1,int par
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_CreateFxWorldTransientZone(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreateFxWorldTransientZone(XAssetHeader header,DB_CreateType createType)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint index;
   
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xbf7,
                        ASSERT_TYPE_ASSERT,"(header.fxWorldTransientZone)","%s");
   }
-  Glass_OnTransientZoneLoaded((param_1.physicsFXShape)->havokDataSize);
-  if (param_2 == NEW_LIVE_HEAD) {
-    bVar1 = DB_FxWorldTransientZone_IsValidTransientZone(param_1.fxWorldTransientZone);
+  Glass_OnTransientZoneLoaded((header.physicsFXShape)->havokDataSize);
+  if (createType == NEW_LIVE_HEAD) {
+    bVar1 = DB_FxWorldTransientZone_IsValidTransientZone(header.fxWorldTransientZone);
     if (bVar1) {
-      uVar2 = DB_AssetPool_GetItemIndex<FxWorldTransientZone>
-                        (ASSET_TYPE_FXWORLD_TRANSIENT_ZONE,param_1.fxWorldTransientZone);
-      DB_FxWorldTransientZone_SetValid(uVar2);
+      index = DB_AssetPool_GetItemIndex<FxWorldTransientZone>
+                        (ASSET_TYPE_FXWORLD_TRANSIENT_ZONE,header.fxWorldTransientZone);
+      DB_FxWorldTransientZone_SetValid(index);
     }
   }
   return;
@@ -11393,21 +11391,21 @@ void __cdecl DB_CreateFxWorldTransientZone(XAssetHeader param_1,DB_CreateType pa
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseFxWorldTransientZone(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseFxWorldTransientZone(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
-  uint uVar1;
+  uint index;
   
-  if (param_2 == OWNS_RESOURCES) {
-    if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (releaseType == OWNS_RESOURCES) {
+    if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                          0xc09,ASSERT_TYPE_ASSERT,"(header.fxWorldTransientZone)","%s");
     }
-    uVar1 = DB_AssetPool_GetItemIndex<FxWorldTransientZone>
-                      (ASSET_TYPE_FXWORLD_TRANSIENT_ZONE,param_1.fxWorldTransientZone);
-    DB_FxWorldTransientZone_ResetValid(uVar1);
-    Glass_OnTransientZoneUnloaded((param_1.physicsFXShape)->havokDataSize);
+    index = DB_AssetPool_GetItemIndex<FxWorldTransientZone>
+                      (ASSET_TYPE_FXWORLD_TRANSIENT_ZONE,header.fxWorldTransientZone);
+    DB_FxWorldTransientZone_ResetValid(index);
+    Glass_OnTransientZoneUnloaded((header.physicsFXShape)->havokDataSize);
   }
   return;
 }
@@ -11442,30 +11440,30 @@ void __cdecl DB_ReleaseFxWorldTransientZone(XAssetHeader param_1,DB_ReleaseType 
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_FxWorldTransientZoneUpdateValidity(XAssetHeader param_1)
+void __cdecl DB_FxWorldTransientZoneUpdateValidity(XAssetHeader header)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint index;
   
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xc14,
                        ASSERT_TYPE_ASSERT,"(header.fxWorldTransientZone)","%s");
   }
-  uVar2 = DB_AssetPool_GetItemIndex<FxWorldTransientZone>
-                    (ASSET_TYPE_FXWORLD_TRANSIENT_ZONE,param_1.fxWorldTransientZone);
-  DB_FxWorldTransientZone_ResetValid(uVar2);
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  index = DB_AssetPool_GetItemIndex<FxWorldTransientZone>
+                    (ASSET_TYPE_FXWORLD_TRANSIENT_ZONE,header.fxWorldTransientZone);
+  DB_FxWorldTransientZone_ResetValid(index);
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xbf0,
                        ASSERT_TYPE_ASSERT,"(header.fxWorldTransientZone)","%s");
   }
-  bVar1 = DB_FxWorldTransientZone_IsValidTransientZone(param_1.fxWorldTransientZone);
+  bVar1 = DB_FxWorldTransientZone_IsValidTransientZone(header.fxWorldTransientZone);
   if (bVar1) {
-    bVar1 = DB_IsLiveHeadAssetNonLocking(ASSET_TYPE_FXWORLD_TRANSIENT_ZONE,param_1);
+    bVar1 = DB_IsLiveHeadAssetNonLocking(ASSET_TYPE_FXWORLD_TRANSIENT_ZONE,header);
     if (bVar1) {
-      DB_FxWorldTransientZone_SetValid(uVar2);
+      DB_FxWorldTransientZone_SetValid(index);
     }
   }
   return;
@@ -11501,12 +11499,12 @@ void __cdecl DB_FxWorldTransientZoneUpdateValidity(XAssetHeader param_1)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_SwapFxWorldTransientZone(XAssetHeader param_1,XAssetHeader param_2)
+void __cdecl DB_SwapFxWorldTransientZone(XAssetHeader from,XAssetHeader to)
 
 {
-  DB_SwapXAssetDefault(param_1,param_2,ASSET_TYPE_FXWORLD_TRANSIENT_ZONE);
-  DB_FxWorldTransientZoneUpdateValidity(param_1);
-  DB_FxWorldTransientZoneUpdateValidity(param_2);
+  DB_SwapXAssetDefault(from,to,ASSET_TYPE_FXWORLD_TRANSIENT_ZONE);
+  DB_FxWorldTransientZoneUpdateValidity(from);
+  DB_FxWorldTransientZoneUpdateValidity(to);
   return;
 }
 
@@ -11542,11 +11540,11 @@ void __cdecl DB_SwapFxWorldTransientZone(XAssetHeader param_1,XAssetHeader param
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-DB_MoveFxWorldTransientZone(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType param_3)
+DB_MoveFxWorldTransientZone(XAssetHeader from,XAssetHeader to,DB_ReleaseType toReleaseType)
 
 {
   if (s_releaseXAssetHandler[0x6e] != (_func___cdecl_void_XAssetHeader_DB_ReleaseType *)0x0) {
-    (*s_releaseXAssetHandler[0x6e])((XAssetHeader)param_2.physicsLibrary,param_3);
+    (*s_releaseXAssetHandler[0x6e])((XAssetHeader)to.physicsLibrary,toReleaseType);
   }
   if (s_largestAssetPoolItem < 0xa0) {
                     /* WARNING: Subroutine does not return */
@@ -11555,8 +11553,8 @@ DB_MoveFxWorldTransientZone(XAssetHeader param_1,XAssetHeader param_2,DB_Release
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0xa0);
-  DB_FxWorldTransientZoneUpdateValidity(param_2);
+  memcpy(to.data,from.data,0xa0);
+  DB_FxWorldTransientZoneUpdateValidity(to);
   return;
 }
 
@@ -11591,17 +11589,17 @@ DB_MoveFxWorldTransientZone(XAssetHeader param_1,XAssetHeader param_2,DB_Release
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-DB_CopyFxWorldTransientZoneAsset(XAssetHeader param_1,XAssetHeader param_2,char *param_3)
+DB_CopyFxWorldTransientZoneAsset(XAssetHeader from,XAssetHeader to,char *toNewAssetName)
 
 {
   bool bVar1;
   
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (from.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xc37,
                        ASSERT_TYPE_ASSERT,"(from.fxWorldTransientZone)","%s");
   }
-  bVar1 = DB_FxWorldTransientZone_IsValidTransientZone(param_1.fxWorldTransientZone);
+  bVar1 = DB_FxWorldTransientZone_IsValidTransientZone(from.fxWorldTransientZone);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xc38,
@@ -11616,8 +11614,8 @@ DB_CopyFxWorldTransientZoneAsset(XAssetHeader param_1,XAssetHeader param_2,char 
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0xa0);
-  DB_SetXAssetHeaderName(0x6e,param_2,param_3);
+  memcpy(to.data,from.data,0xa0);
+  DB_SetXAssetHeaderName(0x6e,to,toNewAssetName);
   return;
 }
 
@@ -11626,7 +11624,7 @@ DB_CopyFxWorldTransientZoneAsset(XAssetHeader param_1,XAssetHeader param_2,char 
 // global s_assetPoolMem 14a29c670 HighGlobal void * (8)
 // global s_assetPools 14a29c2b4 HighGlobal uint (4)
 
-FxWorldTransientZone * __cdecl DB_GetFxWorldTransientZoneAtIndex(uint param_1)
+FxWorldTransientZone * __cdecl DB_GetFxWorldTransientZoneAtIndex(uint index)
 
 {
   FxWorldTransientZone *pFVar1;
@@ -11642,14 +11640,14 @@ FxWorldTransientZone * __cdecl DB_GetFxWorldTransientZoneAtIndex(uint param_1)
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (0x701 < param_1) {
+  if (0x701 < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xfd,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( DB_GetPoolSize( assetType ) )",
                        "index doesn\'t index DB_GetPoolSize( assetType )\n\t%i not in [0, %i)");
   }
-  pFVar1 = (FxWorldTransientZone *)((ulonglong)param_1 * 0xa0 + (longlong)s_assetPoolMem[0x6e]);
+  pFVar1 = (FxWorldTransientZone *)((ulonglong)index * 0xa0 + (longlong)s_assetPoolMem[0x6e]);
   if (pFVar1 == (FxWorldTransientZone *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xc41,
@@ -11688,10 +11686,10 @@ FxWorldTransientZone * __cdecl DB_GetFxWorldTransientZoneAtIndex(uint param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseFXWorld(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseFXWorld(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
-  if (param_2 == OWNS_RESOURCES) {
+  if (releaseType == OWNS_RESOURCES) {
     fxWorld.activeTransientZoneCount = 0;
   }
   return;
@@ -11727,15 +11725,15 @@ void __cdecl DB_ReleaseFXWorld(XAssetHeader param_1,DB_ReleaseType param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_CoverSelectorAsset(CoverSelector **param_1)
+void __cdecl Load_CoverSelectorAsset(CoverSelector **coverSelector)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].coverSelector = *param_1;
+  local_res8[0].coverSelector = *coverSelector;
   XVar1 = DB_AddXAsset(ASSET_TYPE_COVERSELECTOR,local_res8);
-  *param_1 = (CoverSelector *)XVar1;
+  *coverSelector = (CoverSelector *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -11770,12 +11768,12 @@ void __cdecl Load_CoverSelectorAsset(CoverSelector **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_CoverSelectorAsset(CoverSelector *param_1,int param_2)
+int __cdecl Mark_CoverSelectorAsset(CoverSelector *coverSelector,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_COVERSELECTOR,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_COVERSELECTOR,(XAssetHeader)coverSelector,inuse);
   return iVar1;
 }
 
@@ -11809,15 +11807,15 @@ int __cdecl Mark_CoverSelectorAsset(CoverSelector *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_EnemySelectorAsset(EnemySelector **param_1)
+void __cdecl Load_EnemySelectorAsset(EnemySelector **enemySelector)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].enemySelector = *param_1;
+  local_res8[0].enemySelector = *enemySelector;
   XVar1 = DB_AddXAsset(ASSET_TYPE_ENEMYSELECTOR,local_res8);
-  *param_1 = (EnemySelector *)XVar1;
+  *enemySelector = (EnemySelector *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -11852,12 +11850,12 @@ void __cdecl Load_EnemySelectorAsset(EnemySelector **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_EnemySelectorAsset(EnemySelector *param_1,int param_2)
+int __cdecl Mark_EnemySelectorAsset(EnemySelector *enemySelector,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_ENEMYSELECTOR,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_ENEMYSELECTOR,(XAssetHeader)enemySelector,inuse);
   return iVar1;
 }
 
@@ -11891,15 +11889,15 @@ int __cdecl Mark_EnemySelectorAsset(EnemySelector *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_ClientCharacterAsset(ClientCharacter **param_1)
+void __cdecl Load_ClientCharacterAsset(ClientCharacter **clientCharacter)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].clientCharacter = *param_1;
+  local_res8[0].clientCharacter = *clientCharacter;
   XVar1 = DB_AddXAsset(ASSET_TYPE_CLIENTCHARACTER,local_res8);
-  *param_1 = (ClientCharacter *)XVar1;
+  *clientCharacter = (ClientCharacter *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -11934,12 +11932,12 @@ void __cdecl Load_ClientCharacterAsset(ClientCharacter **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_ClientCharacterAsset(ClientCharacter *param_1,int param_2)
+int __cdecl Mark_ClientCharacterAsset(ClientCharacter *clientCharacter,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_CLIENTCHARACTER,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_CLIENTCHARACTER,(XAssetHeader)clientCharacter,inuse);
   return iVar1;
 }
 
@@ -11973,15 +11971,15 @@ int __cdecl Mark_ClientCharacterAsset(ClientCharacter *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_ClothAssetAsset(ClothAsset **param_1)
+void __cdecl Load_ClothAssetAsset(ClothAsset **clothAsset)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].clothAsset = *param_1;
+  local_res8[0].clothAsset = *clothAsset;
   XVar1 = DB_AddXAsset(ASSET_TYPE_CLOTHASSET,local_res8);
-  *param_1 = (ClothAsset *)XVar1;
+  *clothAsset = (ClothAsset *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -12016,12 +12014,12 @@ void __cdecl Load_ClothAssetAsset(ClothAsset **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_ClothAssetAsset(ClothAsset *param_1,int param_2)
+int __cdecl Mark_ClothAssetAsset(ClothAsset *clothAsset,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_CLOTHASSET,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_CLOTHASSET,(XAssetHeader)clothAsset,inuse);
   return iVar1;
 }
 
@@ -12054,7 +12052,7 @@ int __cdecl Mark_ClothAssetAsset(ClothAsset *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreateClothAsset(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreateClothAsset(XAssetHeader header,DB_CreateType createType)
 
 {
   bool bVar1;
@@ -12067,7 +12065,7 @@ void __cdecl DB_CreateClothAsset(XAssetHeader param_1,DB_CreateType param_2)
                        "%s\n\tCloth: Trying to AddClothAsset when system is not initialized");
   }
   Sys_ProfBeginNamedEvent(0xfffa8072,"Cloth_AddClothAsset");
-  HavokCloth_AddClothAsset(param_1.clothAsset);
+  HavokCloth_AddClothAsset(header.clothAsset);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -12101,10 +12099,10 @@ void __cdecl DB_CreateClothAsset(XAssetHeader param_1,DB_CreateType param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseClothAsset(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseClothAsset(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
-  Cloth_ReleaseClothAsset(param_1.clothAsset,param_2 == OWNS_RESOURCES);
+  Cloth_ReleaseClothAsset(header.clothAsset,releaseType == OWNS_RESOURCES);
   return;
 }
 
@@ -12137,7 +12135,7 @@ void __cdecl DB_ReleaseClothAsset(XAssetHeader param_1,DB_ReleaseType param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_SwapClothAsset(XAssetHeader param_1,XAssetHeader param_2)
+void __cdecl DB_SwapClothAsset(XAssetHeader from,XAssetHeader to)
 
 {
   bool bVar1;
@@ -12150,7 +12148,7 @@ void __cdecl DB_SwapClothAsset(XAssetHeader param_1,XAssetHeader param_2)
                        "%s\n\tCloth: Trying to SwapClothAsset when system is not initialized");
   }
   Sys_ProfBeginNamedEvent(0xfffa8072,"Cloth_SwapClothAsset");
-  HavokCloth_SwapClothAsset(param_1.clothAsset,param_2.clothAsset);
+  HavokCloth_SwapClothAsset(from.clothAsset,to.clothAsset);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -12184,7 +12182,7 @@ void __cdecl DB_SwapClothAsset(XAssetHeader param_1,XAssetHeader param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_MoveClothAsset(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType param_3)
+void __cdecl DB_MoveClothAsset(XAssetHeader from,XAssetHeader to,DB_ReleaseType toReleaseType)
 
 {
   bool bVar1;
@@ -12197,7 +12195,7 @@ void __cdecl DB_MoveClothAsset(XAssetHeader param_1,XAssetHeader param_2,DB_Rele
                        "%s\n\tCloth: Trying to MoveClothAsset when system is not initialized");
   }
   Sys_ProfBeginNamedEvent(0xfffa8072,"Cloth_MoveClothAsset");
-  HavokCloth_MoveClothAsset(param_1.clothAsset,param_2.clothAsset);
+  HavokCloth_MoveClothAsset(from.clothAsset,to.clothAsset);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -12232,10 +12230,10 @@ void __cdecl DB_MoveClothAsset(XAssetHeader param_1,XAssetHeader param_2,DB_Rele
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CopyClothAsset(XAssetHeader param_1,XAssetHeader param_2,char *param_3)
+void __cdecl DB_CopyClothAsset(XAssetHeader from,XAssetHeader to,char *toNewAssetName)
 
 {
-  Cloth_CopyClothAsset(param_1.clothAsset,param_2.clothAsset);
+  Cloth_CopyClothAsset(from.clothAsset,to.clothAsset);
   if (s_largestAssetPoolItem < 0x80) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1f9d
@@ -12243,8 +12241,8 @@ void __cdecl DB_CopyClothAsset(XAssetHeader param_1,XAssetHeader param_2,char *p
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x80);
-  DB_SetXAssetHeaderName(0x57,param_2,param_3);
+  memcpy(to.data,from.data,0x80);
+  DB_SetXAssetHeaderName(0x57,to,toNewAssetName);
   return;
 }
 
@@ -12278,15 +12276,15 @@ void __cdecl DB_CopyClothAsset(XAssetHeader param_1,XAssetHeader param_2,char *p
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_LocDmgTableAsset(LocDmgTable **param_1)
+void __cdecl Load_LocDmgTableAsset(LocDmgTable **locDmgTable)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].locDmgTable = *param_1;
+  local_res8[0].locDmgTable = *locDmgTable;
   XVar1 = DB_AddXAsset(ASSET_TYPE_LOCDMGTABLE,local_res8);
-  *param_1 = (LocDmgTable *)XVar1;
+  *locDmgTable = (LocDmgTable *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -12321,12 +12319,12 @@ void __cdecl Load_LocDmgTableAsset(LocDmgTable **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_LocDmgTableAsset(LocDmgTable *param_1,int param_2)
+int __cdecl Mark_LocDmgTableAsset(LocDmgTable *locDmgTable,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_LOCDMGTABLE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_LOCDMGTABLE,(XAssetHeader)locDmgTable,inuse);
   return iVar1;
 }
 
@@ -12360,15 +12358,15 @@ int __cdecl Mark_LocDmgTableAsset(LocDmgTable *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_BulletPenetrationAsset(BulletPenetration **param_1)
+void __cdecl Load_BulletPenetrationAsset(BulletPenetration **bulletPenetration)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].bulletPenetration = *param_1;
+  local_res8[0].bulletPenetration = *bulletPenetration;
   XVar1 = DB_AddXAsset(ASSET_TYPE_BULLETPENETRATION,local_res8);
-  *param_1 = (BulletPenetration *)XVar1;
+  *bulletPenetration = (BulletPenetration *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -12403,12 +12401,12 @@ void __cdecl Load_BulletPenetrationAsset(BulletPenetration **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_BulletPenetrationAsset(BulletPenetration *param_1,int param_2)
+int __cdecl Mark_BulletPenetrationAsset(BulletPenetration *bulletPenetration,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_BULLETPENETRATION,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_BULLETPENETRATION,(XAssetHeader)bulletPenetration,inuse);
   return iVar1;
 }
 
@@ -12442,15 +12440,15 @@ int __cdecl Mark_BulletPenetrationAsset(BulletPenetration *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_LightDefAsset(GfxLightDef **param_1)
+void __cdecl Load_LightDefAsset(GfxLightDef **lightDef)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].lightDef = *param_1;
+  local_res8[0].lightDef = *lightDef;
   XVar1 = DB_AddXAsset(ASSET_TYPE_LIGHT_DEF,local_res8);
-  *param_1 = (GfxLightDef *)XVar1;
+  *lightDef = (GfxLightDef *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -12485,12 +12483,12 @@ void __cdecl Load_LightDefAsset(GfxLightDef **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_LightDefAsset(GfxLightDef *param_1,int param_2)
+int __cdecl Mark_LightDefAsset(GfxLightDef *lightDef,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_LIGHT_DEF,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_LIGHT_DEF,(XAssetHeader)lightDef,inuse);
   return iVar1;
 }
 
@@ -12524,15 +12522,15 @@ int __cdecl Mark_LightDefAsset(GfxLightDef *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_GradingClutAsset(GfxGradingClut **param_1)
+void __cdecl Load_GradingClutAsset(GfxGradingClut **gradingClut)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].gradingClut = *param_1;
+  local_res8[0].gradingClut = *gradingClut;
   XVar1 = DB_AddXAsset(ASSET_TYPE_GRADING_CLUT,local_res8);
-  *param_1 = (GfxGradingClut *)XVar1;
+  *gradingClut = (GfxGradingClut *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -12567,12 +12565,12 @@ void __cdecl Load_GradingClutAsset(GfxGradingClut **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_GradingClutAsset(GfxGradingClut *param_1,int param_2)
+int __cdecl Mark_GradingClutAsset(GfxGradingClut *gradingClut,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_GRADING_CLUT,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_GRADING_CLUT,(XAssetHeader)gradingClut,inuse);
   return iVar1;
 }
 
@@ -12606,15 +12604,15 @@ int __cdecl Mark_GradingClutAsset(GfxGradingClut *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_FogSplineAsset(GfxFogSpline **param_1)
+void __cdecl Load_FogSplineAsset(GfxFogSpline **fogSpline)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].fogSpline = *param_1;
+  local_res8[0].fogSpline = *fogSpline;
   XVar1 = DB_AddXAsset(ASSET_TYPE_FOG_SPLINE,local_res8);
-  *param_1 = (GfxFogSpline *)XVar1;
+  *fogSpline = (GfxFogSpline *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -12649,12 +12647,12 @@ void __cdecl Load_FogSplineAsset(GfxFogSpline **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_FogSplineAsset(GfxFogSpline *param_1,int param_2)
+int __cdecl Mark_FogSplineAsset(GfxFogSpline *fogSpline,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_FOG_SPLINE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_FOG_SPLINE,(XAssetHeader)fogSpline,inuse);
   return iVar1;
 }
 
@@ -12688,15 +12686,15 @@ int __cdecl Mark_FogSplineAsset(GfxFogSpline *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_TTFAsset(TTFDef **param_1)
+void __cdecl Load_TTFAsset(TTFDef **ttf)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].ttfDef = *param_1;
+  local_res8[0].ttfDef = *ttf;
   XVar1 = DB_AddXAsset(ASSET_TYPE_TTF,local_res8);
-  *param_1 = (TTFDef *)XVar1;
+  *ttf = (TTFDef *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -12731,12 +12729,12 @@ void __cdecl Load_TTFAsset(TTFDef **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_TTFAsset(TTFDef *param_1,int param_2)
+int __cdecl Mark_TTFAsset(TTFDef *ttf,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_TTF,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_TTF,(XAssetHeader)ttf,inuse);
   return iVar1;
 }
 
@@ -12770,15 +12768,15 @@ int __cdecl Mark_TTFAsset(TTFDef *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_AnimationClassAsset(AnimationClass **param_1)
+void __cdecl Load_AnimationClassAsset(AnimationClass **animClass)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].animClass = *param_1;
+  local_res8[0].animClass = *animClass;
   XVar1 = DB_AddXAsset(ASSET_TYPE_ANIMCLASS,local_res8);
-  *param_1 = (AnimationClass *)XVar1;
+  *animClass = (AnimationClass *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -12813,12 +12811,12 @@ void __cdecl Load_AnimationClassAsset(AnimationClass **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_AnimationClassAsset(AnimationClass *param_1,int param_2)
+int __cdecl Mark_AnimationClassAsset(AnimationClass *animClass,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_ANIMCLASS,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_ANIMCLASS,(XAssetHeader)animClass,inuse);
   return iVar1;
 }
 
@@ -12852,15 +12850,15 @@ int __cdecl Mark_AnimationClassAsset(AnimationClass *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_PlayerAnimScriptAsset(PlayerAnimScript **param_1)
+void __cdecl Load_PlayerAnimScriptAsset(PlayerAnimScript **playerAnimScript)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].playerAnim = *param_1;
+  local_res8[0].playerAnim = *playerAnimScript;
   XVar1 = DB_AddXAsset(ASSET_TYPE_PLAYERANIM,local_res8);
-  *param_1 = (PlayerAnimScript *)XVar1;
+  *playerAnimScript = (PlayerAnimScript *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -12895,12 +12893,12 @@ void __cdecl Load_PlayerAnimScriptAsset(PlayerAnimScript **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_PlayerAnimScriptAsset(PlayerAnimScript *param_1,int param_2)
+int __cdecl Mark_PlayerAnimScriptAsset(PlayerAnimScript *playerAnimScript,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_PLAYERANIM,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_PLAYERANIM,(XAssetHeader)playerAnimScript,inuse);
   return iVar1;
 }
 
@@ -12934,15 +12932,15 @@ int __cdecl Mark_PlayerAnimScriptAsset(PlayerAnimScript *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_GestureAsset(Gesture **param_1)
+void __cdecl Load_GestureAsset(Gesture **gesture)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].gesture = *param_1;
+  local_res8[0].gesture = *gesture;
   XVar1 = DB_AddXAsset(ASSET_TYPE_GESTURE,local_res8);
-  *param_1 = (Gesture *)XVar1;
+  *gesture = (Gesture *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -12977,12 +12975,12 @@ void __cdecl Load_GestureAsset(Gesture **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_GestureAsset(Gesture *param_1,int param_2)
+int __cdecl Mark_GestureAsset(Gesture *gesture,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_GESTURE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_GESTURE,(XAssetHeader)gesture,inuse);
   return iVar1;
 }
 
@@ -13016,15 +13014,15 @@ int __cdecl Mark_GestureAsset(Gesture *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_CinematicMotionDefAsset(CinematicMotionDef **param_1)
+void __cdecl Load_CinematicMotionDefAsset(CinematicMotionDef **cinematicMotionDefAsset)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].cinematicMotion = *param_1;
+  local_res8[0].cinematicMotion = *cinematicMotionDefAsset;
   XVar1 = DB_AddXAsset(ASSET_TYPE_CINEMATICMOTION,local_res8);
-  *param_1 = (CinematicMotionDef *)XVar1;
+  *cinematicMotionDefAsset = (CinematicMotionDef *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -13059,12 +13057,12 @@ void __cdecl Load_CinematicMotionDefAsset(CinematicMotionDef **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_CinematicMotionDefAsset(CinematicMotionDef *param_1,int param_2)
+int __cdecl Mark_CinematicMotionDefAsset(CinematicMotionDef *cinematicMotionDefAsset,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_CINEMATICMOTION,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_CINEMATICMOTION,(XAssetHeader)cinematicMotionDefAsset,inuse);
   return iVar1;
 }
 
@@ -13098,15 +13096,15 @@ int __cdecl Mark_CinematicMotionDefAsset(CinematicMotionDef *param_1,int param_2
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_AccessoryDefAsset(AccessoryDef **param_1)
+void __cdecl Load_AccessoryDefAsset(AccessoryDef **accessoryDefAsset)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].accessory = *param_1;
+  local_res8[0].accessory = *accessoryDefAsset;
   XVar1 = DB_AddXAsset(ASSET_TYPE_ACCESSORY,local_res8);
-  *param_1 = (AccessoryDef *)XVar1;
+  *accessoryDefAsset = (AccessoryDef *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -13141,12 +13139,12 @@ void __cdecl Load_AccessoryDefAsset(AccessoryDef **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_AccessoryDefAsset(AccessoryDef *param_1,int param_2)
+int __cdecl Mark_AccessoryDefAsset(AccessoryDef *accessoryDefAsset,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_ACCESSORY,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_ACCESSORY,(XAssetHeader)accessoryDefAsset,inuse);
   return iVar1;
 }
 
@@ -13180,15 +13178,15 @@ int __cdecl Mark_AccessoryDefAsset(AccessoryDef *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_LocalizeEntryAsset(LocalizeEntry **param_1)
+void __cdecl Load_LocalizeEntryAsset(LocalizeEntry **localize)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].localize = *param_1;
+  local_res8[0].localize = *localize;
   XVar1 = DB_AddXAsset(ASSET_TYPE_LOCALIZE_ENTRY,local_res8);
-  *param_1 = (LocalizeEntry *)XVar1;
+  *localize = (LocalizeEntry *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -13223,12 +13221,12 @@ void __cdecl Load_LocalizeEntryAsset(LocalizeEntry **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_LocalizeEntryAsset(LocalizeEntry *param_1,int param_2)
+int __cdecl Mark_LocalizeEntryAsset(LocalizeEntry *localize,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_LOCALIZE_ENTRY,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_LOCALIZE_ENTRY,(XAssetHeader)localize,inuse);
   return iVar1;
 }
 
@@ -13262,15 +13260,15 @@ int __cdecl Mark_LocalizeEntryAsset(LocalizeEntry *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_WeaponAttachmentAsset(WeaponAttachment **param_1)
+void __cdecl Load_WeaponAttachmentAsset(WeaponAttachment **attachment)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].attachment = *param_1;
+  local_res8[0].attachment = *attachment;
   XVar1 = DB_AddXAsset(ASSET_TYPE_ATTACHMENT,local_res8);
-  *param_1 = (WeaponAttachment *)XVar1;
+  *attachment = (WeaponAttachment *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -13305,12 +13303,12 @@ void __cdecl Load_WeaponAttachmentAsset(WeaponAttachment **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_WeaponAttachmentAsset(WeaponAttachment *param_1,int param_2)
+int __cdecl Mark_WeaponAttachmentAsset(WeaponAttachment *attachment,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_ATTACHMENT,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_ATTACHMENT,(XAssetHeader)attachment,inuse);
   return iVar1;
 }
 
@@ -13344,15 +13342,15 @@ int __cdecl Mark_WeaponAttachmentAsset(WeaponAttachment *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_WeaponCompleteDefAsset(WeaponCompleteDef **param_1)
+void __cdecl Load_WeaponCompleteDefAsset(WeaponCompleteDef **weapon)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].weapon = *param_1;
+  local_res8[0].weapon = *weapon;
   XVar1 = DB_AddXAsset(ASSET_TYPE_WEAPON,local_res8);
-  *param_1 = (WeaponCompleteDef *)XVar1;
+  *weapon = (WeaponCompleteDef *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -13387,12 +13385,12 @@ void __cdecl Load_WeaponCompleteDefAsset(WeaponCompleteDef **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_WeaponCompleteDefAsset(WeaponCompleteDef *param_1,int param_2)
+int __cdecl Mark_WeaponCompleteDefAsset(WeaponCompleteDef *weapon,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_WEAPON,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_WEAPON,(XAssetHeader)weapon,inuse);
   return iVar1;
 }
 
@@ -13426,15 +13424,15 @@ int __cdecl Mark_WeaponCompleteDefAsset(WeaponCompleteDef *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_ScriptBundleAsset(ScriptBundle **param_1)
+void __cdecl Load_ScriptBundleAsset(ScriptBundle **scriptBundle)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].scriptBundle = *param_1;
+  local_res8[0].scriptBundle = *scriptBundle;
   XVar1 = DB_AddXAsset(ASSET_TYPE_SCRIPTBUNDLE,local_res8);
-  *param_1 = (ScriptBundle *)XVar1;
+  *scriptBundle = (ScriptBundle *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -13469,12 +13467,12 @@ void __cdecl Load_ScriptBundleAsset(ScriptBundle **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_ScriptBundleAsset(ScriptBundle *param_1,int param_2)
+int __cdecl Mark_ScriptBundleAsset(ScriptBundle *scriptBundle,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_SCRIPTBUNDLE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_SCRIPTBUNDLE,(XAssetHeader)scriptBundle,inuse);
   return iVar1;
 }
 
@@ -13508,15 +13506,15 @@ int __cdecl Mark_ScriptBundleAsset(ScriptBundle *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_BlendSpace2DDefAsset(BlendSpace2DDef **param_1)
+void __cdecl Load_BlendSpace2DDefAsset(BlendSpace2DDef **blendSpace2DDef)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].blendSpace2DDef = *param_1;
+  local_res8[0].blendSpace2DDef = *blendSpace2DDef;
   XVar1 = DB_AddXAsset(ASSET_TYPE_BLENDSPACE2D,local_res8);
-  *param_1 = (BlendSpace2DDef *)XVar1;
+  *blendSpace2DDef = (BlendSpace2DDef *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -13551,12 +13549,12 @@ void __cdecl Load_BlendSpace2DDefAsset(BlendSpace2DDef **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_BlendSpace2DDefAsset(BlendSpace2DDef *param_1,int param_2)
+int __cdecl Mark_BlendSpace2DDefAsset(BlendSpace2DDef *blendSpace2DDef,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_BLENDSPACE2D,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_BLENDSPACE2D,(XAssetHeader)blendSpace2DDef,inuse);
   return iVar1;
 }
 
@@ -13590,15 +13588,15 @@ int __cdecl Mark_BlendSpace2DDefAsset(BlendSpace2DDef *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_XCompositeModelDefAsset(XCompositeModelDef **param_1)
+void __cdecl Load_XCompositeModelDefAsset(XCompositeModelDef **compositeModel)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].compositeModel = *param_1;
+  local_res8[0].compositeModel = *compositeModel;
   XVar1 = DB_AddXAsset(ASSET_TYPE_XCOMPOSITEMODEL,local_res8);
-  *param_1 = (XCompositeModelDef *)XVar1;
+  *compositeModel = (XCompositeModelDef *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -13633,12 +13631,12 @@ void __cdecl Load_XCompositeModelDefAsset(XCompositeModelDef **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_XCompositeModelDefAsset(XCompositeModelDef *param_1,int param_2)
+int __cdecl Mark_XCompositeModelDefAsset(XCompositeModelDef *compositeModel,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_XCOMPOSITEMODEL,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_XCOMPOSITEMODEL,(XAssetHeader)compositeModel,inuse);
   return iVar1;
 }
 
@@ -13663,12 +13661,12 @@ int __cdecl Mark_XCompositeModelDefAsset(XCompositeModelDef *param_1,int param_2
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl DB_GetXCompositeModelIndex(XCompositeModelDef *param_1)
+uint __cdecl DB_GetXCompositeModelIndex(XCompositeModelDef *compositeModel)
 
 {
-  char *pcVar1;
-  int iVar2;
-  char *pcVar3;
+  char *filename;
+  int line;
+  char *expr;
   
   if (s_assetPoolMem[0x60] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -13681,31 +13679,32 @@ uint __cdecl DB_GetXCompositeModelIndex(XCompositeModelDef *param_1)
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (param_1 == (XCompositeModelDef *)0x0) {
+  if (compositeModel == (XCompositeModelDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(ptr)","%s");
   }
-  if ((param_1 < s_assetPools[0x60].m_entries) ||
+  if ((compositeModel < s_assetPools[0x60].m_entries) ||
      ((XCompositeModelDef *)
       ((ulonglong)(s_assetPools[0x60].m_poolSize * 0x18) + (longlong)s_assetPools[0x60].m_entries)
-      <= param_1)) {
-    iVar2 = 0x10b;
-    pcVar3 = "(s_assetPools[assetType].IsInPool( ptr ))";
-    pcVar1 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
+      <= compositeModel)) {
+    line = 0x10b;
+    expr = "(s_assetPools[assetType].IsInPool( ptr ))";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
   }
   else {
-    if ((ulonglong)((longlong)param_1 - (longlong)s_assetPools[0x60].m_entries) % 0x18 == 0) {
-      return (uint)((ulonglong)((longlong)param_1 - (longlong)s_assetPoolMem[0x60]) / 0x18);
+    if ((ulonglong)((longlong)compositeModel - (longlong)s_assetPools[0x60].m_entries) % 0x18 == 0)
+    {
+      return (uint)((ulonglong)((longlong)compositeModel - (longlong)s_assetPoolMem[0x60]) / 0x18);
     }
-    iVar2 = 0x7f;
-    pcVar3 = 
+    line = 0x7f;
+    expr = 
     "(( ( reinterpret_cast<uintptr_t>( ptr ) - reinterpret_cast<uintptr_t>( m_entries ) ) % m_elementSize ) == 0)"
     ;
-    pcVar1 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler(pcVar1,iVar2,ASSERT_TYPE_ASSERT,pcVar3,"%s");
+  CoreAssert_Handler(filename,line,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -13728,7 +13727,7 @@ uint __cdecl DB_GetXCompositeModelIndex(XCompositeModelDef *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XCompositeModelDef * __cdecl DB_GetXCompositeModelAtIndex(uint param_1)
+XCompositeModelDef * __cdecl DB_GetXCompositeModelAtIndex(uint compositeModelIndex)
 
 {
   if (s_assetPoolMem[0x60] == (void *)0x0) {
@@ -13742,14 +13741,15 @@ XCompositeModelDef * __cdecl DB_GetXCompositeModelAtIndex(uint param_1)
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (0x5ff < param_1) {
+  if (0x5ff < compositeModelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xfd,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( DB_GetPoolSize( assetType ) )",
                        "index doesn\'t index DB_GetPoolSize( assetType )\n\t%i not in [0, %i)");
   }
-  return (XCompositeModelDef *)((longlong)s_assetPoolMem[0x60] + (ulonglong)param_1 * 0x18);
+  return (XCompositeModelDef *)
+         ((longlong)s_assetPoolMem[0x60] + (ulonglong)compositeModelIndex * 0x18);
 }
 
 
@@ -13782,16 +13782,16 @@ XCompositeModelDef * __cdecl DB_GetXCompositeModelAtIndex(uint param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_SndGlobalsAsset(SndGlobals **param_1)
+void __cdecl Load_SndGlobalsAsset(SndGlobals **soundGlobals)
 
 {
-  XAssetHeader XVar1;
+  XAssetHeader globals;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].soundGlobals = *param_1;
-  XVar1 = DB_AddXAsset(ASSET_TYPE_SOUND_GLOBALS,local_res8);
-  *param_1 = (SndGlobals *)XVar1;
-  SND_AddGlobals(XVar1.soundGlobals);
+  local_res8[0].soundGlobals = *soundGlobals;
+  globals = DB_AddXAsset(ASSET_TYPE_SOUND_GLOBALS,local_res8);
+  *soundGlobals = (SndGlobals *)globals;
+  SND_AddGlobals(globals.soundGlobals);
   DB_PostAddXAsset();
   return;
 }
@@ -13826,12 +13826,12 @@ void __cdecl Load_SndGlobalsAsset(SndGlobals **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_SndGlobalsAsset(SndGlobals *param_1,int param_2)
+int __cdecl Mark_SndGlobalsAsset(SndGlobals *soundGlobals,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_SOUND_GLOBALS,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_SOUND_GLOBALS,(XAssetHeader)soundGlobals,inuse);
   return iVar1;
 }
 
@@ -13868,12 +13868,12 @@ int __cdecl Mark_SndGlobalsAsset(SndGlobals *param_1,int param_2)
 /* WARNING: Enum "ReverbDescriptor": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DB_ReleaseSndGlobals(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseSndGlobals(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
   bool bVar1;
   
-  if (param_2 != OWNS_RESOURCES) {
+  if (releaseType != OWNS_RESOURCES) {
     return;
   }
   bVar1 = Sys_IsMainThread();
@@ -13886,8 +13886,8 @@ void __cdecl DB_ReleaseSndGlobals(XAssetHeader param_1,DB_ReleaseType param_2)
     SND_StopSounds(SND_STOP_ALL);
     SD_Sync();
   }
-  if ((g_snd.globals != (SndGlobals *)0x0) &&
-     (g_snd.globals != (SndGlobals *)param_1.physicsLibrary)) {
+  if ((g_snd.globals != (SndGlobals *)0x0) && (g_snd.globals != (SndGlobals *)header.physicsLibrary)
+     ) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_public.cpp",0x8f,
                        ASSERT_TYPE_ASSERT,"(g_snd.globals == 0 || g_snd.globals == globals)","%s");
@@ -13928,16 +13928,16 @@ void __cdecl DB_ReleaseSndGlobals(XAssetHeader param_1,DB_ReleaseType param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_SndBankResidentAsset(SndBankResident **param_1)
+void __cdecl Load_SndBankResidentAsset(SndBankResident **sndBank)
 
 {
   char cVar1;
   char *pcVar2;
-  StreamKey *pSVar3;
-  XAssetHeader XVar4;
+  StreamKey *streamKey;
+  XAssetHeader XVar3;
   XAssetHeader local_res8;
   
-  local_res8.soundBankResident = *param_1;
+  local_res8.soundBankResident = *sndBank;
   if (DAT_147ebfdc1 == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x3f,
@@ -13957,19 +13957,19 @@ void __cdecl Load_SndBankResidentAsset(SndBankResident **param_1)
                        ASSERT_TYPE_ASSERT,"(assetName)","%s");
   }
   cVar1 = *pcVar2;
-  XVar4 = DB_AddXAsset(ASSET_TYPE_SOUND_BANK,&local_res8);
-  *param_1 = (SndBankResident *)XVar4;
+  XVar3 = DB_AddXAsset(ASSET_TYPE_SOUND_BANK,&local_res8);
+  *sndBank = (SndBankResident *)XVar3;
   DB_PostAddXAsset();
-  if (*param_1 == (SndBankResident *)0x0) {
+  if (*sndBank == (SndBankResident *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xe7e,
                        ASSERT_TYPE_ASSERT,"(*sndBank)","%s");
   }
   if (cVar1 != ',') {
-    SND_AddBank(&(*param_1)->bank,g_dbPreloading);
-    pSVar3 = ((*param_1)->bank).streamInfo.loadedStreamKey;
-    if (pSVar3 != (StreamKey *)0x0) {
-      Load_StreamKeyResident(pSVar3);
+    SND_AddBank(&(*sndBank)->bank,g_dbPreloading);
+    streamKey = ((*sndBank)->bank).streamInfo.loadedStreamKey;
+    if (streamKey != (StreamKey *)0x0) {
+      Load_StreamKeyResident(streamKey);
     }
   }
   return;
@@ -14005,12 +14005,12 @@ void __cdecl Load_SndBankResidentAsset(SndBankResident **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_SndBankResidentAsset(SndBankResident *param_1,int param_2)
+int __cdecl Mark_SndBankResidentAsset(SndBankResident *sndBank,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_SOUND_BANK,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_SOUND_BANK,(XAssetHeader)sndBank,inuse);
   return iVar1;
 }
 
@@ -14019,20 +14019,20 @@ int __cdecl Mark_SndBankResidentAsset(SndBankResident *param_1,int param_2)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Postload_SndBankResidentAsset(SndBankResident **param_1)
+void __cdecl Postload_SndBankResidentAsset(SndBankResident **sndBank)
 
 {
-  if (param_1 == (SndBankResident **)0x0) {
+  if (sndBank == (SndBankResident **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xea0,
                        ASSERT_TYPE_ASSERT,"(sndBank)","%s");
   }
-  if (*param_1 == (SndBankResident *)0x0) {
+  if (*sndBank == (SndBankResident *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xea1,
                        ASSERT_TYPE_ASSERT,"(*sndBank)","%s");
   }
-  SND_AddBank(&(*param_1)->bank,false);
+  SND_AddBank(&(*sndBank)->bank,false);
   return;
 }
 
@@ -14065,16 +14065,16 @@ void __cdecl Postload_SndBankResidentAsset(SndBankResident **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseSoundBankResident(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseSoundBankResident(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
-  if (param_2 == OWNS_RESOURCES) {
-    if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (releaseType == OWNS_RESOURCES) {
+    if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                          0xeab,ASSERT_TYPE_ASSERT,"(header.soundBankResident)","%s");
     }
-    SND_RemoveBank((SndBank *)param_1.physicsLibrary);
+    SND_RemoveBank((SndBank *)header.physicsLibrary);
   }
   return;
 }
@@ -14108,20 +14108,20 @@ void __cdecl DB_ReleaseSoundBankResident(XAssetHeader param_1,DB_ReleaseType par
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_SwapSoundBank(XAssetHeader param_1,XAssetHeader param_2)
+void __cdecl DB_SwapSoundBank(XAssetHeader from,XAssetHeader to)
 
 {
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (from.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_public.cpp",0x47,
                        ASSERT_TYPE_ASSERT,"(fromBank)","%s");
   }
-  if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (to.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_public.cpp",0x48,
                        ASSERT_TYPE_ASSERT,"(toBank)","%s");
   }
-  SNDL_SwapBank((SndBank *)param_1.physicsLibrary,(SndBank *)param_2.physicsLibrary);
+  SNDL_SwapBank((SndBank *)from.physicsLibrary,(SndBank *)to.physicsLibrary);
   return;
 }
 
@@ -14156,11 +14156,11 @@ void __cdecl DB_SwapSoundBank(XAssetHeader param_1,XAssetHeader param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_MoveSoundBankAsset(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType param_3)
+void __cdecl DB_MoveSoundBankAsset(XAssetHeader from,XAssetHeader to,DB_ReleaseType toReleaseType)
 
 {
   if (s_releaseXAssetHandler[0x11] != (_func___cdecl_void_XAssetHeader_DB_ReleaseType *)0x0) {
-    (*s_releaseXAssetHandler[0x11])((XAssetHeader)param_2.physicsLibrary,param_3);
+    (*s_releaseXAssetHandler[0x11])((XAssetHeader)to.physicsLibrary,toReleaseType);
   }
   if (s_largestAssetPoolItem < 0x200) {
                     /* WARNING: Subroutine does not return */
@@ -14169,7 +14169,7 @@ void __cdecl DB_MoveSoundBankAsset(XAssetHeader param_1,XAssetHeader param_2,DB_
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x200);
+  memcpy(to.data,from.data,0x200);
   return;
 }
 
@@ -14203,7 +14203,7 @@ void __cdecl DB_MoveSoundBankAsset(XAssetHeader param_1,XAssetHeader param_2,DB_
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CopySoundBankAsset(XAssetHeader param_1,XAssetHeader param_2,char *param_3)
+void __cdecl DB_CopySoundBankAsset(XAssetHeader from,XAssetHeader to,char *toNewAssetName)
 
 {
   if (s_largestAssetPoolItem < 0x200) {
@@ -14213,8 +14213,8 @@ void __cdecl DB_CopySoundBankAsset(XAssetHeader param_1,XAssetHeader param_2,cha
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x200);
-  DB_SetXAssetHeaderName(0x11,param_2,param_3);
+  memcpy(to.data,from.data,0x200);
+  DB_SetXAssetHeaderName(0x11,to,toNewAssetName);
   return;
 }
 
@@ -14250,7 +14250,7 @@ void __cdecl DB_CopySoundBankAsset(XAssetHeader param_1,XAssetHeader param_2,cha
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_SndBankTransientAsset(SndBankTransient **param_1)
+void __cdecl Load_SndBankTransientAsset(SndBankTransient **sndBank)
 
 {
   char cVar1;
@@ -14258,7 +14258,7 @@ void __cdecl Load_SndBankTransientAsset(SndBankTransient **param_1)
   XAssetHeader XVar3;
   XAssetHeader local_res8;
   
-  local_res8.soundBankTransient = *param_1;
+  local_res8.soundBankTransient = *sndBank;
   if (DAT_147ebfdc2 == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x3f,
@@ -14279,16 +14279,16 @@ void __cdecl Load_SndBankTransientAsset(SndBankTransient **param_1)
   }
   cVar1 = *pcVar2;
   XVar3 = DB_AddXAsset(ASSET_TYPE_SOUND_BANK_TRANSIENT,&local_res8);
-  *param_1 = (SndBankTransient *)XVar3;
+  *sndBank = (SndBankTransient *)XVar3;
   DB_PostAddXAsset();
-  if (*param_1 == (SndBankTransient *)0x0) {
+  if (*sndBank == (SndBankTransient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xed2,
                        ASSERT_TYPE_ASSERT,"(*sndBank)","%s");
   }
   if (cVar1 != ',') {
-    SND_AddBank(&(*param_1)->bank,g_dbPreloading);
-    if (((((*param_1)->bank).streamInfo.loadedStreamKey)->flags & 2) != 0) {
+    SND_AddBank(&(*sndBank)->bank,g_dbPreloading);
+    if (((((*sndBank)->bank).streamInfo.loadedStreamKey)->flags & 2) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                          0xede,ASSERT_TYPE_ASSERT,"(!loadedStreamKey->Resident())","%s");
@@ -14327,12 +14327,12 @@ void __cdecl Load_SndBankTransientAsset(SndBankTransient **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_SndBankTransientAsset(SndBankTransient *param_1,int param_2)
+int __cdecl Mark_SndBankTransientAsset(SndBankTransient *sndBank,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_SOUND_BANK_TRANSIENT,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_SOUND_BANK_TRANSIENT,(XAssetHeader)sndBank,inuse);
   return iVar1;
 }
 
@@ -14341,16 +14341,16 @@ int __cdecl Mark_SndBankTransientAsset(SndBankTransient *param_1,int param_2)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl Postload_SndBankTransientAsset(SndBankTransient **param_1)
+void __cdecl Postload_SndBankTransientAsset(SndBankTransient **sndBank)
 
 {
-  if (param_1 == (SndBankTransient **)0x0) {
+  if (sndBank == (SndBankTransient **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xef0,
                        ASSERT_TYPE_ASSERT,"(sndBank)","%s");
   }
-  if (&(*param_1)->bank != (SndBank *)0x0) {
-    SND_AddBank(&(*param_1)->bank,false);
+  if (&(*sndBank)->bank != (SndBank *)0x0) {
+    SND_AddBank(&(*sndBank)->bank,false);
     return;
   }
   return;
@@ -14385,16 +14385,16 @@ void __cdecl Postload_SndBankTransientAsset(SndBankTransient **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseSoundBankTransient(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseSoundBankTransient(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
-  if (param_2 == OWNS_RESOURCES) {
-    if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (releaseType == OWNS_RESOURCES) {
+    if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                          0xefd,ASSERT_TYPE_ASSERT,"(header.soundBankTransient)","%s");
     }
-    SND_RemoveBank((SndBank *)param_1.physicsLibrary);
+    SND_RemoveBank((SndBank *)header.physicsLibrary);
   }
   return;
 }
@@ -14428,20 +14428,20 @@ void __cdecl DB_ReleaseSoundBankTransient(XAssetHeader param_1,DB_ReleaseType pa
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_SwapSoundBankTransient(XAssetHeader param_1,XAssetHeader param_2)
+void __cdecl DB_SwapSoundBankTransient(XAssetHeader from,XAssetHeader to)
 
 {
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (from.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_public.cpp",0x47,
                        ASSERT_TYPE_ASSERT,"(fromBank)","%s");
   }
-  if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (to.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_public.cpp",0x48,
                        ASSERT_TYPE_ASSERT,"(toBank)","%s");
   }
-  SNDL_SwapBank((SndBank *)param_1.physicsLibrary,(SndBank *)param_2.physicsLibrary);
+  SNDL_SwapBank((SndBank *)from.physicsLibrary,(SndBank *)to.physicsLibrary);
   return;
 }
 
@@ -14477,11 +14477,11 @@ void __cdecl DB_SwapSoundBankTransient(XAssetHeader param_1,XAssetHeader param_2
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-DB_MoveSoundBankTransientAsset(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType param_3)
+DB_MoveSoundBankTransientAsset(XAssetHeader from,XAssetHeader to,DB_ReleaseType toReleaseType)
 
 {
   if (s_releaseXAssetHandler[0x12] != (_func___cdecl_void_XAssetHeader_DB_ReleaseType *)0x0) {
-    (*s_releaseXAssetHandler[0x12])((XAssetHeader)param_2.physicsLibrary,param_3);
+    (*s_releaseXAssetHandler[0x12])((XAssetHeader)to.physicsLibrary,toReleaseType);
   }
   if (s_largestAssetPoolItem < 0x200) {
                     /* WARNING: Subroutine does not return */
@@ -14490,7 +14490,7 @@ DB_MoveSoundBankTransientAsset(XAssetHeader param_1,XAssetHeader param_2,DB_Rele
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x200);
+  memcpy(to.data,from.data,0x200);
   return;
 }
 
@@ -14524,7 +14524,7 @@ DB_MoveSoundBankTransientAsset(XAssetHeader param_1,XAssetHeader param_2,DB_Rele
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CopySoundBankTransientAsset(XAssetHeader param_1,XAssetHeader param_2,char *param_3)
+void __cdecl DB_CopySoundBankTransientAsset(XAssetHeader from,XAssetHeader to,char *toNewAssetName)
 
 {
   if (s_largestAssetPoolItem < 0x200) {
@@ -14534,8 +14534,8 @@ void __cdecl DB_CopySoundBankTransientAsset(XAssetHeader param_1,XAssetHeader pa
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x200);
-  DB_SetXAssetHeaderName(0x12,param_2,param_3);
+  memcpy(to.data,from.data,0x200);
+  DB_SetXAssetHeaderName(0x12,to,toNewAssetName);
   return;
 }
 
@@ -14569,15 +14569,15 @@ void __cdecl DB_CopySoundBankTransientAsset(XAssetHeader param_1,XAssetHeader pa
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_LuaFileAsset(LuaFile **param_1)
+void __cdecl Load_LuaFileAsset(LuaFile **luaFile)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].luaFile = *param_1;
+  local_res8[0].luaFile = *luaFile;
   XVar1 = DB_AddXAsset(ASSET_TYPE_LUA_FILE,local_res8);
-  *param_1 = (LuaFile *)XVar1;
+  *luaFile = (LuaFile *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -14612,12 +14612,12 @@ void __cdecl Load_LuaFileAsset(LuaFile **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_LuaFileAsset(LuaFile *param_1,int param_2)
+int __cdecl Mark_LuaFileAsset(LuaFile *luaFile,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_LUA_FILE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_LUA_FILE,(XAssetHeader)luaFile,inuse);
   return iVar1;
 }
 
@@ -14651,10 +14651,10 @@ int __cdecl Mark_LuaFileAsset(LuaFile *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseLuaFile(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseLuaFile(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
-  if (param_2 != OWNS_RESOURCES) {
+  if (releaseType != OWNS_RESOURCES) {
     return;
   }
   s_unloadedLuaAsset = true;
@@ -14691,15 +14691,15 @@ void __cdecl DB_ReleaseLuaFile(XAssetHeader param_1,DB_ReleaseType param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_ScriptableDefAsset(ScriptableDef **param_1)
+void __cdecl Load_ScriptableDefAsset(ScriptableDef **scriptable)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].scriptable = *param_1;
+  local_res8[0].scriptable = *scriptable;
   XVar1 = DB_AddXAsset(ASSET_TYPE_SCRIPTABLE,local_res8);
-  *param_1 = (ScriptableDef *)XVar1;
+  *scriptable = (ScriptableDef *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -14734,12 +14734,12 @@ void __cdecl Load_ScriptableDefAsset(ScriptableDef **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_ScriptableDefAsset(ScriptableDef *param_1,int param_2)
+int __cdecl Mark_ScriptableDefAsset(ScriptableDef *scriptable,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_SCRIPTABLE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_SCRIPTABLE,(XAssetHeader)scriptable,inuse);
   return iVar1;
 }
 
@@ -14773,7 +14773,7 @@ int __cdecl Mark_ScriptableDefAsset(ScriptableDef *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreateScriptableAsset(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreateScriptableAsset(XAssetHeader header,DB_CreateType createType)
 
 {
   bool bVar1;
@@ -14785,18 +14785,17 @@ void __cdecl DB_CreateScriptableAsset(XAssetHeader param_1,DB_CreateType param_2
                        ASSERT_TYPE_ASSERT,"( size() < max_size() )","%s");
   }
   PVar2 = PhysicsAssetUseCategory_StaticModel;
-  *(XAssetHeader *)(&g_scriptableDefVector.field_0x0 + g_scriptableDefVector._8192_8_ * 8) = param_1
-  ;
+  *(XAssetHeader *)(&g_scriptableDefVector.field_0x0 + g_scriptableDefVector._8192_8_ * 8) = header;
   g_scriptableDefVector._8192_8_ = g_scriptableDefVector._8192_8_ + 1;
-  if (*(int *)&((param_1.physicsSFXEventAsset)->rules).field_0x4 != 0) {
+  if (*(int *)&((header.physicsSFXEventAsset)->rules).field_0x4 != 0) {
     while( true ) {
       bVar1 = ScriptableBg_FixupPartRefs
-                        (param_1.scriptable,(ScriptablePartDef *)0x0,
+                        (header.scriptable,(ScriptablePartDef *)0x0,
                          (ScriptablePartDef *)
-                         ((param_1.physicsFXShape)->soundAlias + (ulonglong)PVar2 * 0x68));
+                         ((header.physicsFXShape)->soundAlias + (ulonglong)PVar2 * 0x68));
       if (!bVar1) break;
       PVar2 = PVar2 + PhysicsAssetUseCategory_CommonEntity;
-      if ((param_1.physicsAsset)->useCategory <= PVar2) {
+      if ((header.physicsAsset)->useCategory <= PVar2) {
         return;
       }
     }
@@ -14834,10 +14833,10 @@ void __cdecl DB_CreateScriptableAsset(XAssetHeader param_1,DB_CreateType param_2
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseScriptableAsset(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseScriptableAsset(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
-  ScriptableBg_ReleaseScriptableAsset(param_1.scriptable,param_2 == OWNS_RESOURCES);
+  ScriptableBg_ReleaseScriptableAsset(header.scriptable,releaseType == OWNS_RESOURCES);
   return;
 }
 
@@ -14870,7 +14869,7 @@ void __cdecl DB_ReleaseScriptableAsset(XAssetHeader param_1,DB_ReleaseType param
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_SwapScriptableAsset(XAssetHeader param_1,XAssetHeader param_2)
+void __cdecl DB_SwapScriptableAsset(XAssetHeader from,XAssetHeader to)
 
 {
   char **ppcVar1;
@@ -14899,61 +14898,61 @@ void __cdecl DB_SwapScriptableAsset(XAssetHeader param_1,XAssetHeader param_2)
   XAnimDeltaPart *pXVar24;
   GfxDecalVolumeMaterial *pGVar25;
   
-  pcVar5 = (param_2.physicsAsset)->havokData;
-  pcVar6 = (param_2.physicsLibrary)->havokData;
-  pcVar7 = (param_2.physicsFXShape)->soundAlias;
-  pcVar8 = (param_1.physicsLibrary)->name;
-  pcVar9 = (param_1.physicsAsset)->havokData;
-  pcVar10 = (param_1.physicsLibrary)->havokData;
-  pcVar11 = (param_1.physicsFXShape)->soundAlias;
-  pPVar12 = (param_1.physicsAsset)->simulationCategories;
-  puVar13 = (param_1.physicsAsset)->bodyContents;
-  puVar14 = (param_1.parts)->randomDataByte;
-  ppPVar15 = (param_1.physicsAsset)->sfxEventAssets;
-  ppPVar16 = (param_1.physicsAsset)->vfxEventAssets;
-  pXVar17 = (param_1.parts)->notify;
-  pXVar18 = (param_1.parts)->deltaPart;
-  pGVar19 = (param_1.material)->decalVolumeMaterial;
-  ppcVar1 = (param_1.material)->subMaterials;
-  puVar2 = (param_1.material)->constantBufferIndex;
-  pMVar3 = (param_1.material)->constantBufferTable;
-  (param_1.physicsLibrary)->name = (param_2.physicsLibrary)->name;
-  (param_1.physicsAsset)->havokData = pcVar5;
-  (param_1.physicsLibrary)->havokData = pcVar6;
-  (param_1.physicsFXShape)->soundAlias = pcVar7;
-  puVar20 = (param_2.physicsAsset)->bodyContents;
-  puVar21 = (param_2.parts)->randomDataByte;
-  ppPVar22 = (param_2.physicsAsset)->sfxEventAssets;
-  (param_1.physicsAsset)->simulationCategories = (param_2.physicsAsset)->simulationCategories;
-  (param_1.physicsAsset)->bodyContents = puVar20;
-  (param_1.parts)->randomDataByte = puVar21;
-  (param_1.physicsAsset)->sfxEventAssets = ppPVar22;
-  pXVar23 = (param_2.parts)->notify;
-  pXVar24 = (param_2.parts)->deltaPart;
-  pGVar25 = (param_2.material)->decalVolumeMaterial;
-  (param_1.physicsAsset)->vfxEventAssets = (param_2.physicsAsset)->vfxEventAssets;
-  (param_1.parts)->notify = pXVar23;
-  (param_1.parts)->deltaPart = pXVar24;
-  (param_1.material)->decalVolumeMaterial = pGVar25;
-  pMVar4 = (param_2.material)->constantBufferTable;
-  (param_1.material)->constantBufferIndex = (param_2.material)->constantBufferIndex;
-  (param_1.material)->constantBufferTable = pMVar4;
-  (param_1.material)->subMaterials = (param_2.material)->subMaterials;
-  (param_2.physicsLibrary)->name = pcVar8;
-  (param_2.physicsAsset)->havokData = pcVar9;
-  (param_2.physicsLibrary)->havokData = pcVar10;
-  (param_2.physicsFXShape)->soundAlias = pcVar11;
-  (param_2.physicsAsset)->simulationCategories = pPVar12;
-  (param_2.physicsAsset)->bodyContents = puVar13;
-  (param_2.parts)->randomDataByte = puVar14;
-  (param_2.physicsAsset)->sfxEventAssets = ppPVar15;
-  (param_2.physicsAsset)->vfxEventAssets = ppPVar16;
-  (param_2.parts)->notify = pXVar17;
-  (param_2.parts)->deltaPart = pXVar18;
-  (param_2.material)->decalVolumeMaterial = pGVar19;
-  (param_2.material)->constantBufferIndex = puVar2;
-  (param_2.material)->constantBufferTable = pMVar3;
-  (param_2.material)->subMaterials = ppcVar1;
+  pcVar5 = (to.physicsAsset)->havokData;
+  pcVar6 = (to.physicsLibrary)->havokData;
+  pcVar7 = (to.physicsFXShape)->soundAlias;
+  pcVar8 = (from.physicsLibrary)->name;
+  pcVar9 = (from.physicsAsset)->havokData;
+  pcVar10 = (from.physicsLibrary)->havokData;
+  pcVar11 = (from.physicsFXShape)->soundAlias;
+  pPVar12 = (from.physicsAsset)->simulationCategories;
+  puVar13 = (from.physicsAsset)->bodyContents;
+  puVar14 = (from.parts)->randomDataByte;
+  ppPVar15 = (from.physicsAsset)->sfxEventAssets;
+  ppPVar16 = (from.physicsAsset)->vfxEventAssets;
+  pXVar17 = (from.parts)->notify;
+  pXVar18 = (from.parts)->deltaPart;
+  pGVar19 = (from.material)->decalVolumeMaterial;
+  ppcVar1 = (from.material)->subMaterials;
+  puVar2 = (from.material)->constantBufferIndex;
+  pMVar3 = (from.material)->constantBufferTable;
+  (from.physicsLibrary)->name = (to.physicsLibrary)->name;
+  (from.physicsAsset)->havokData = pcVar5;
+  (from.physicsLibrary)->havokData = pcVar6;
+  (from.physicsFXShape)->soundAlias = pcVar7;
+  puVar20 = (to.physicsAsset)->bodyContents;
+  puVar21 = (to.parts)->randomDataByte;
+  ppPVar22 = (to.physicsAsset)->sfxEventAssets;
+  (from.physicsAsset)->simulationCategories = (to.physicsAsset)->simulationCategories;
+  (from.physicsAsset)->bodyContents = puVar20;
+  (from.parts)->randomDataByte = puVar21;
+  (from.physicsAsset)->sfxEventAssets = ppPVar22;
+  pXVar23 = (to.parts)->notify;
+  pXVar24 = (to.parts)->deltaPart;
+  pGVar25 = (to.material)->decalVolumeMaterial;
+  (from.physicsAsset)->vfxEventAssets = (to.physicsAsset)->vfxEventAssets;
+  (from.parts)->notify = pXVar23;
+  (from.parts)->deltaPart = pXVar24;
+  (from.material)->decalVolumeMaterial = pGVar25;
+  pMVar4 = (to.material)->constantBufferTable;
+  (from.material)->constantBufferIndex = (to.material)->constantBufferIndex;
+  (from.material)->constantBufferTable = pMVar4;
+  (from.material)->subMaterials = (to.material)->subMaterials;
+  (to.physicsLibrary)->name = pcVar8;
+  (to.physicsAsset)->havokData = pcVar9;
+  (to.physicsLibrary)->havokData = pcVar10;
+  (to.physicsFXShape)->soundAlias = pcVar11;
+  (to.physicsAsset)->simulationCategories = pPVar12;
+  (to.physicsAsset)->bodyContents = puVar13;
+  (to.parts)->randomDataByte = puVar14;
+  (to.physicsAsset)->sfxEventAssets = ppPVar15;
+  (to.physicsAsset)->vfxEventAssets = ppPVar16;
+  (to.parts)->notify = pXVar17;
+  (to.parts)->deltaPart = pXVar18;
+  (to.material)->decalVolumeMaterial = pGVar19;
+  (to.material)->constantBufferIndex = puVar2;
+  (to.material)->constantBufferTable = pMVar3;
+  (to.material)->subMaterials = ppcVar1;
   return;
 }
 
@@ -14988,8 +14987,7 @@ void __cdecl DB_SwapScriptableAsset(XAssetHeader param_1,XAssetHeader param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl
-DB_MoveScriptableAsset(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType param_3)
+void __cdecl DB_MoveScriptableAsset(XAssetHeader from,XAssetHeader to,DB_ReleaseType toReleaseType)
 
 {
   MaterialConstantBufferDef *pMVar1;
@@ -15008,36 +15006,36 @@ DB_MoveScriptableAsset(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType 
   fixed_vector<ScriptableDef_*,1024,0> *pfVar14;
   undefined8 *puVar15;
   
-  pcVar2 = (param_1.physicsAsset)->havokData;
-  pcVar3 = (param_1.physicsLibrary)->havokData;
-  pcVar4 = (param_1.physicsFXShape)->soundAlias;
-  (param_2.physicsLibrary)->name = (param_1.physicsLibrary)->name;
-  (param_2.physicsAsset)->havokData = pcVar2;
-  (param_2.physicsLibrary)->havokData = pcVar3;
-  (param_2.physicsFXShape)->soundAlias = pcVar4;
-  puVar5 = (param_1.physicsAsset)->bodyContents;
-  puVar6 = (param_1.parts)->randomDataByte;
-  ppPVar7 = (param_1.physicsAsset)->sfxEventAssets;
-  (param_2.physicsAsset)->simulationCategories = (param_1.physicsAsset)->simulationCategories;
-  (param_2.physicsAsset)->bodyContents = puVar5;
-  (param_2.parts)->randomDataByte = puVar6;
-  (param_2.physicsAsset)->sfxEventAssets = ppPVar7;
-  pXVar8 = (param_1.parts)->notify;
-  pXVar9 = (param_1.parts)->deltaPart;
-  pGVar10 = (param_1.material)->decalVolumeMaterial;
-  (param_2.physicsAsset)->vfxEventAssets = (param_1.physicsAsset)->vfxEventAssets;
-  (param_2.parts)->notify = pXVar8;
-  (param_2.parts)->deltaPart = pXVar9;
-  (param_2.material)->decalVolumeMaterial = pGVar10;
-  pMVar1 = (param_1.material)->constantBufferTable;
-  (param_2.material)->constantBufferIndex = (param_1.material)->constantBufferIndex;
-  (param_2.material)->constantBufferTable = pMVar1;
-  (param_2.material)->subMaterials = (param_1.material)->subMaterials;
+  pcVar2 = (from.physicsAsset)->havokData;
+  pcVar3 = (from.physicsLibrary)->havokData;
+  pcVar4 = (from.physicsFXShape)->soundAlias;
+  (to.physicsLibrary)->name = (from.physicsLibrary)->name;
+  (to.physicsAsset)->havokData = pcVar2;
+  (to.physicsLibrary)->havokData = pcVar3;
+  (to.physicsFXShape)->soundAlias = pcVar4;
+  puVar5 = (from.physicsAsset)->bodyContents;
+  puVar6 = (from.parts)->randomDataByte;
+  ppPVar7 = (from.physicsAsset)->sfxEventAssets;
+  (to.physicsAsset)->simulationCategories = (from.physicsAsset)->simulationCategories;
+  (to.physicsAsset)->bodyContents = puVar5;
+  (to.parts)->randomDataByte = puVar6;
+  (to.physicsAsset)->sfxEventAssets = ppPVar7;
+  pXVar8 = (from.parts)->notify;
+  pXVar9 = (from.parts)->deltaPart;
+  pGVar10 = (from.material)->decalVolumeMaterial;
+  (to.physicsAsset)->vfxEventAssets = (from.physicsAsset)->vfxEventAssets;
+  (to.parts)->notify = pXVar8;
+  (to.parts)->deltaPart = pXVar9;
+  (to.material)->decalVolumeMaterial = pGVar10;
+  pMVar1 = (from.material)->constantBufferTable;
+  (to.material)->constantBufferIndex = (from.material)->constantBufferIndex;
+  (to.material)->constantBufferTable = pMVar1;
+  (to.material)->subMaterials = (from.material)->subMaterials;
   pfVar13 = &g_scriptableDefVector;
   if ((fixed_vector<ScriptableDef_*,1024,0> *)
       (&g_scriptableDefVector.field_0x0 + g_scriptableDefVector._8192_8_ * 8) !=
       &g_scriptableDefVector) {
-    while (*(PhysicsLibrary **)pfVar13 != param_1.physicsLibrary) {
+    while (*(PhysicsLibrary **)pfVar13 != from.physicsLibrary) {
       pfVar13 = (fixed_vector<ScriptableDef_*,1024,0> *)&pfVar13->field_0x8;
       if (pfVar13 ==
           (fixed_vector<ScriptableDef_*,1024,0> *)
@@ -15136,7 +15134,7 @@ DB_MoveScriptableAsset(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType 
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CopyScriptableAsset(XAssetHeader param_1,XAssetHeader param_2,char *param_3)
+void __cdecl DB_CopyScriptableAsset(XAssetHeader from,XAssetHeader to,char *toNewAssetName)
 
 {
   if (s_largestAssetPoolItem < 0x78) {
@@ -15146,9 +15144,9 @@ void __cdecl DB_CopyScriptableAsset(XAssetHeader param_1,XAssetHeader param_2,ch
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x78);
-  DB_SetXAssetHeaderName(0x3b,param_2,param_3);
-  ScriptableBg_CopyScriptableAsset(param_1.scriptable,param_2.scriptable);
+  memcpy(to.data,from.data,0x78);
+  DB_SetXAssetHeaderName(0x3b,to,toNewAssetName);
+  ScriptableBg_CopyScriptableAsset(from.scriptable,to.scriptable);
   return;
 }
 
@@ -15182,115 +15180,115 @@ void __cdecl DB_CopyScriptableAsset(XAssetHeader param_1,XAssetHeader param_2,ch
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreateAIAnimsetAsset(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreateAIAnimsetAsset(XAssetHeader header,DB_CreateType createType)
 
 {
-  scr_string_t sVar1;
-  int iVar2;
-  AnimsetState *pAVar3;
+  scr_string_t stringValue;
+  int iVar1;
+  AnimsetState *pAVar2;
+  uint uVar3;
   uint uVar4;
   uint uVar5;
-  uint uVar6;
-  longlong lVar7;
-  AnimsetStateCache *pAVar8;
-  longlong lVar9;
-  ulonglong uVar10;
+  longlong lVar6;
+  AnimsetStateCache *pAVar7;
+  longlong lVar8;
+  ulonglong uVar9;
+  AnimsetState *pAVar10;
   AnimsetState *pAVar11;
-  AnimsetState *pAVar12;
-  uint uVar13;
-  bool bVar14;
+  uint uVar12;
+  bool bVar13;
   ASM_Mode aAStack_38 [2];
   XAssetHeader XStack_30;
   
-  aAStack_38[0] = SL_GetRawHash((param_1.spaceshipTargetDef)->targetTag);
-  bVar14 = true;
-  pAVar3 = (AnimsetState *)&g_animsetCache.field_0xc08;
-  pAVar12 = (AnimsetState *)g_animsetCache._3088_8_;
-  while (pAVar12 != (AnimsetState *)0x0) {
-    bVar14 = aAStack_38[0] < pAVar12->numBlendtreeAliases;
-    pAVar3 = pAVar12;
-    if (bVar14) {
-      pAVar12 = *(AnimsetState **)&pAVar12->numAnimAliases;
+  aAStack_38[0] = SL_GetRawHash((header.spaceshipTargetDef)->targetTag);
+  bVar13 = true;
+  pAVar2 = (AnimsetState *)&g_animsetCache.field_0xc08;
+  pAVar11 = (AnimsetState *)g_animsetCache._3088_8_;
+  while (pAVar11 != (AnimsetState *)0x0) {
+    bVar13 = aAStack_38[0] < pAVar11->numBlendtreeAliases;
+    pAVar2 = pAVar11;
+    if (bVar13) {
+      pAVar11 = *(AnimsetState **)&pAVar11->numAnimAliases;
     }
     else {
-      pAVar12 = (AnimsetState *)pAVar12->blendtreeAliases;
+      pAVar11 = (AnimsetState *)pAVar11->blendtreeAliases;
     }
   }
-  pAVar12 = pAVar3;
-  XStack_30 = param_1;
-  if (bVar14) {
-    if (pAVar3 != (AnimsetState *)g_animsetCache._3096_8_) {
-      if (pAVar3 == (AnimsetState *)0x0) {
+  pAVar11 = pAVar2;
+  XStack_30 = header;
+  if (bVar13) {
+    if (pAVar2 != (AnimsetState *)g_animsetCache._3096_8_) {
+      if (pAVar2 == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x6c,
                            ASSERT_TYPE_ASSERT,"( mp_node )","%s");
       }
-      if ((pAVar3->name == 0) &&
+      if ((pAVar2->name == 0) &&
          ((AnimsetState *)
-          *(pair<unsigned_int,Animset_*> **)&((Animset *)pAVar3->animAliases)->constName == pAVar3))
+          *(pair<unsigned_int,Animset_*> **)&((Animset *)pAVar2->animAliases)->constName == pAVar2))
       {
-        pAVar12 = (AnimsetState *)pAVar3->blendtreeAliases;
+        pAVar11 = (AnimsetState *)pAVar2->blendtreeAliases;
       }
       else {
-        pAVar12 = *(AnimsetState **)&pAVar3->numAnimAliases;
-        if (pAVar12 == (AnimsetState *)0x0) {
-          pAVar12 = (AnimsetState *)pAVar3->animAliases;
-          pAVar11 = pAVar12;
-          if (pAVar3 == (AnimsetState *)*(Animset **)&pAVar12->numAnimAliases) {
+        pAVar11 = *(AnimsetState **)&pAVar2->numAnimAliases;
+        if (pAVar11 == (AnimsetState *)0x0) {
+          pAVar11 = (AnimsetState *)pAVar2->animAliases;
+          pAVar10 = pAVar11;
+          if (pAVar2 == (AnimsetState *)*(Animset **)&pAVar11->numAnimAliases) {
             do {
-              pAVar12 = (AnimsetState *)pAVar11->animAliases;
-              bVar14 = pAVar11 == *(AnimsetState **)&pAVar12->numAnimAliases;
-              pAVar11 = pAVar12;
-            } while (bVar14);
+              pAVar11 = (AnimsetState *)pAVar10->animAliases;
+              bVar13 = pAVar10 == *(AnimsetState **)&pAVar11->numAnimAliases;
+              pAVar10 = pAVar11;
+            } while (bVar13);
           }
         }
         else {
-          for (pAVar11 = (AnimsetState *)pAVar12->blendtreeAliases; pAVar11 != (AnimsetState *)0x0;
-              pAVar11 = (AnimsetState *)pAVar11->blendtreeAliases) {
-            pAVar12 = pAVar11;
+          for (pAVar10 = (AnimsetState *)pAVar11->blendtreeAliases; pAVar10 != (AnimsetState *)0x0;
+              pAVar10 = (AnimsetState *)pAVar10->blendtreeAliases) {
+            pAVar11 = pAVar10;
           }
         }
       }
       goto LAB_14025154d;
     }
-    bVar14 = true;
+    bVar13 = true;
   }
   else {
 LAB_14025154d:
-    if (pAVar12 == (AnimsetState *)0x0) {
+    if (pAVar11 == (AnimsetState *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\tree\\rb_tree.h",0x51,
                          ASSERT_TYPE_ASSERT,"( mp_node )","%s");
     }
-    if (aAStack_38[0] <= pAVar12->numBlendtreeAliases) goto LAB_1402515a5;
-    bVar14 = false;
+    if (aAStack_38[0] <= pAVar11->numBlendtreeAliases) goto LAB_1402515a5;
+    bVar13 = false;
   }
   ntl::
   red_black_tree<unsigned_int,ntl::pair<unsigned_int,Animset_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,Animset_*>_>,64,8>,ntl::return_pair_first<unsigned_int,Animset_*>,ntl::less<unsigned_int,unsigned_int>_>
   ::insert_node((red_black_tree<unsigned_int,ntl::pair<unsigned_int,Animset_*>,ntl::fixed_pool_allocator<ntl::red_black_tree_node<ntl::pair<unsigned_int,Animset_*>_>,64,8>,ntl::return_pair_first<unsigned_int,Animset_*>,ntl::less<unsigned_int,unsigned_int>_>
                  *)&g_animsetCache,(red_black_tree_node_base *)&stack0x00000008,
-                (pair<unsigned_int,Animset_*> *)pAVar3,SUB81(aAStack_38,0),bVar14);
+                (pair<unsigned_int,Animset_*> *)pAVar2,SUB81(aAStack_38,0),bVar13);
 LAB_1402515a5:
-  uVar13 = 0;
-  pAVar8 = g_animsetStateMaps;
-  uVar6 = 0xffffffff;
-  uVar5 = uVar13;
+  uVar12 = 0;
+  pAVar7 = g_animsetStateMaps;
+  uVar5 = 0xffffffff;
+  uVar4 = uVar12;
   do {
-    if (((pAVar8->animsetName != 0) || (uVar4 = uVar5, -1 < (int)uVar6)) &&
-       (uVar4 = uVar6, pAVar8->animsetName == (param_1.physicsSFXEventAsset)->priority)) {
+    if (((pAVar7->animsetName != 0) || (uVar3 = uVar4, -1 < (int)uVar5)) &&
+       (uVar3 = uVar5, pAVar7->animsetName == (header.physicsSFXEventAsset)->priority)) {
       return;
     }
-    uVar6 = uVar4;
-    uVar5 = uVar5 + 1;
-    pAVar8 = pAVar8 + 1;
-  } while ((int)uVar5 < 0x44);
-  if ((int)uVar6 < 0) {
+    uVar5 = uVar3;
+    uVar4 = uVar4 + 1;
+    pAVar7 = pAVar7 + 1;
+  } while ((int)uVar4 < 0x44);
+  if ((int)uVar5 < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x9c,
                        ASSERT_TYPE_ASSERT,"(iEmptyAnimset >= 0)",
                        "%s\n\tRan out of room in g_aiAnimsetStateMaps");
   }
-  if (0x43 < uVar6) {
+  if (0x43 < uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x9d,
                        ASSERT_TYPE_ASSERT,
@@ -15298,50 +15296,51 @@ LAB_1402515a5:
                        "iEmptyAnimset doesn\'t index MAX_ANIMSETS_ALL_MODES_COUNT\n\t%i not in [0, %i)"
                       );
   }
-  lVar7 = (longlong)(int)uVar6;
-  lVar9 = lVar7 * 0x2008;
-  g_animsetStateMaps[lVar7].animsetName = (param_1.physicsSFXEventAsset)->priority;
-  if (g_animsetStateMaps[lVar7].isEmpty == false) {
+  lVar6 = (longlong)(int)uVar5;
+  lVar8 = lVar6 * 0x2008;
+  g_animsetStateMaps[lVar6].animsetName = (header.physicsSFXEventAsset)->priority;
+  if (g_animsetStateMaps[lVar6].isEmpty == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0xa0,
                        ASSERT_TYPE_ASSERT,"(g_animsetStateMaps[ iEmptyAnimset ].isEmpty)",
                        "%s\n\tAttemping to use animset that was not properly cleaned up.");
   }
-  if (*(int *)&((param_1.physicsSFXEventAsset)->rules).rules != 0) {
+  if (*(int *)&((header.physicsSFXEventAsset)->rules).rules != 0) {
     do {
-      sVar1 = *(scr_string_t *)((param_1.physicsLibrary)->havokData + (ulonglong)uVar13 * 0x70);
-      if ((int)uVar13 < 0) {
+      stringValue = *(scr_string_t *)((header.physicsLibrary)->havokData + (ulonglong)uVar12 * 0x70)
+      ;
+      if ((int)uVar12 < 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",0x65,
                            ASSERT_TYPE_ASSERT,"(state >= 0)","%s");
       }
-      if ((sVar1 != 0) && (sVar1 << 4 < 0x800000)) {
-        uVar6 = SL_GetRawHash(sVar1);
-        uVar6 = uVar6 & 0x3ff;
-        uVar10 = (ulonglong)uVar6;
-        iVar2 = *(int *)(lVar9 + 0x1489b94e8 + (ulonglong)uVar6 * 8);
-        uVar5 = uVar6;
-        while (iVar2 != -1) {
-          if (*(scr_string_t *)(lVar9 + 0x1489b94e4 + (ulonglong)uVar5 * 8) == sVar1) {
-            *(uint *)(lVar9 + 0x1489b94e8 + (ulonglong)uVar5 * 8) = uVar13;
+      if ((stringValue != 0) && (stringValue << 4 < 0x800000)) {
+        uVar5 = SL_GetRawHash(stringValue);
+        uVar5 = uVar5 & 0x3ff;
+        uVar9 = (ulonglong)uVar5;
+        iVar1 = *(int *)(lVar8 + 0x1489b94e8 + (ulonglong)uVar5 * 8);
+        uVar4 = uVar5;
+        while (iVar1 != -1) {
+          if (*(scr_string_t *)(lVar8 + 0x1489b94e4 + (ulonglong)uVar4 * 8) == stringValue) {
+            *(uint *)(lVar8 + 0x1489b94e8 + (ulonglong)uVar4 * 8) = uVar12;
             goto LAB_14025176c;
           }
-          uVar5 = (int)uVar10 + 1U & 0x3ff;
-          uVar10 = (ulonglong)uVar5;
-          if (uVar5 == uVar6) {
+          uVar4 = (int)uVar9 + 1U & 0x3ff;
+          uVar9 = (ulonglong)uVar4;
+          if (uVar4 == uVar5) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_animset_util.cpp",
                                0x77,ASSERT_TYPE_ASSERT,"","AnimsetStateCache is full");
           }
-          iVar2 = *(int *)(lVar9 + 0x1489b94e8 + uVar10 * 8);
+          iVar1 = *(int *)(lVar8 + 0x1489b94e8 + uVar9 * 8);
         }
-        *(scr_string_t *)(lVar9 + 0x1489b94e4 + uVar10 * 8) = sVar1;
-        *(uint *)(lVar9 + 0x1489b94e8 + uVar10 * 8) = uVar13;
-        g_animsetStateMaps[lVar7].isEmpty = false;
+        *(scr_string_t *)(lVar8 + 0x1489b94e4 + uVar9 * 8) = stringValue;
+        *(uint *)(lVar8 + 0x1489b94e8 + uVar9 * 8) = uVar12;
+        g_animsetStateMaps[lVar6].isEmpty = false;
       }
 LAB_14025176c:
-      uVar13 = uVar13 + 1;
-    } while (uVar13 < (param_1.mayhem)->numModels);
+      uVar12 = uVar12 + 1;
+    } while (uVar12 < (header.mayhem)->numModels);
   }
   return;
 }
@@ -15375,10 +15374,10 @@ LAB_14025176c:
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseAIAnimsetAsset(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseAIAnimsetAsset(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
-  Animset_Release(param_1.animset,param_2 == OWNS_RESOURCES);
+  Animset_Release(header.animset,releaseType == OWNS_RESOURCES);
   return;
 }
 
@@ -15411,7 +15410,7 @@ void __cdecl DB_ReleaseAIAnimsetAsset(XAssetHeader param_1,DB_ReleaseType param_
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreateAsmAsset(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreateAsmAsset(XAssetHeader header,DB_CreateType createType)
 
 {
   return;
@@ -15446,11 +15445,11 @@ void __cdecl DB_CreateAsmAsset(XAssetHeader param_1,DB_CreateType param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseAsmAsset(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseAsmAsset(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
-  Ai_Asm::Release(param_1.asmAsset,param_2 == OWNS_RESOURCES);
-  BgPlayer_Asm::Release(param_1.asmAsset,param_2 == OWNS_RESOURCES);
+  Ai_Asm::Release(header.asmAsset,releaseType == OWNS_RESOURCES);
+  BgPlayer_Asm::Release(header.asmAsset,releaseType == OWNS_RESOURCES);
   return;
 }
 
@@ -15484,15 +15483,15 @@ void __cdecl DB_ReleaseAsmAsset(XAssetHeader param_1,DB_ReleaseType param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_EquipmentSoundTableAsset(EquipmentSoundTable **param_1)
+void __cdecl Load_EquipmentSoundTableAsset(EquipmentSoundTable **equipmentSndTable)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].equipSndTable = *param_1;
+  local_res8[0].equipSndTable = *equipmentSndTable;
   XVar1 = DB_AddXAsset(ASSET_TYPE_EQUIPMENT_SND_TABLE,local_res8);
-  *param_1 = (EquipmentSoundTable *)XVar1;
+  *equipmentSndTable = (EquipmentSoundTable *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -15527,12 +15526,12 @@ void __cdecl Load_EquipmentSoundTableAsset(EquipmentSoundTable **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_EquipmentSoundTableAsset(EquipmentSoundTable *param_1,int param_2)
+int __cdecl Mark_EquipmentSoundTableAsset(EquipmentSoundTable *equipmentSndTable,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_EQUIPMENT_SND_TABLE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_EQUIPMENT_SND_TABLE,(XAssetHeader)equipmentSndTable,inuse);
   return iVar1;
 }
 
@@ -15566,15 +15565,15 @@ int __cdecl Mark_EquipmentSoundTableAsset(EquipmentSoundTable *param_1,int param
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_VectorFieldAsset(VectorField **param_1)
+void __cdecl Load_VectorFieldAsset(VectorField **vectorField)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].vectorField = *param_1;
+  local_res8[0].vectorField = *vectorField;
   XVar1 = DB_AddXAsset(ASSET_TYPE_VECTORFIELD,local_res8);
-  *param_1 = (VectorField *)XVar1;
+  *vectorField = (VectorField *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -15609,12 +15608,12 @@ void __cdecl Load_VectorFieldAsset(VectorField **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_VectorFieldAsset(VectorField *param_1,int param_2)
+int __cdecl Mark_VectorFieldAsset(VectorField *vectorField,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_VECTORFIELD,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_VECTORFIELD,(XAssetHeader)vectorField,inuse);
   return iVar1;
 }
 
@@ -15648,15 +15647,15 @@ int __cdecl Mark_VectorFieldAsset(VectorField *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_FxParticleSimAnimationAsset(FxParticleSimAnimation **param_1)
+void __cdecl Load_FxParticleSimAnimationAsset(FxParticleSimAnimation **particleSimAnimation)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].particleSimAnimation = *param_1;
+  local_res8[0].particleSimAnimation = *particleSimAnimation;
   XVar1 = DB_AddXAsset(ASSET_TYPE_PARTICLE_SIM_ANIMATION,local_res8);
-  *param_1 = (FxParticleSimAnimation *)XVar1;
+  *particleSimAnimation = (FxParticleSimAnimation *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -15691,12 +15690,12 @@ void __cdecl Load_FxParticleSimAnimationAsset(FxParticleSimAnimation **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_FxParticleSimAnimationAsset(FxParticleSimAnimation *param_1,int param_2)
+int __cdecl Mark_FxParticleSimAnimationAsset(FxParticleSimAnimation *particleSimAnimation,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_PARTICLE_SIM_ANIMATION,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_PARTICLE_SIM_ANIMATION,(XAssetHeader)particleSimAnimation,inuse);
   return iVar1;
 }
 
@@ -15731,22 +15730,22 @@ int __cdecl Mark_FxParticleSimAnimationAsset(FxParticleSimAnimation *param_1,int
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_StreamingInfoAsset(StreamingInfo **param_1)
+void __cdecl Load_StreamingInfoAsset(StreamingInfo **streamingInfoPtr)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].streamingInfo = *param_1;
+  local_res8[0].streamingInfo = *streamingInfoPtr;
   XVar1 = DB_AddXAsset(ASSET_TYPE_STREAMING_INFO,local_res8);
-  *param_1 = (StreamingInfo *)XVar1;
+  *streamingInfoPtr = (StreamingInfo *)XVar1;
   DB_PostAddXAsset();
-  if (*param_1 == (StreamingInfo *)0x0) {
+  if (*streamingInfoPtr == (StreamingInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1008
                        ,ASSERT_TYPE_ASSERT,"(*streamingInfoPtr)","%s");
   }
-  DB_StreamingInfo_Register(*param_1,g_dbPreloading != false);
+  DB_StreamingInfo_Register(*streamingInfoPtr,g_dbPreloading != false);
   return;
 }
 
@@ -15768,20 +15767,20 @@ void __cdecl Load_StreamingInfoAsset(StreamingInfo **param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl Postload_StreamingInfoAsset(StreamingInfo **param_1)
+void __cdecl Postload_StreamingInfoAsset(StreamingInfo **streamingInfoPtr)
 
 {
-  if (param_1 == (StreamingInfo **)0x0) {
+  if (streamingInfoPtr == (StreamingInfo **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1012
                        ,ASSERT_TYPE_ASSERT,"(streamingInfoPtr)","%s");
   }
-  if (*param_1 == (StreamingInfo *)0x0) {
+  if (*streamingInfoPtr == (StreamingInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1013
                        ,ASSERT_TYPE_ASSERT,"(*streamingInfoPtr)","%s");
   }
-  DB_StreamingInfo_Register(*param_1,Postload);
+  DB_StreamingInfo_Register(*streamingInfoPtr,Postload);
   return;
 }
 
@@ -15815,12 +15814,12 @@ void __cdecl Postload_StreamingInfoAsset(StreamingInfo **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_StreamingInfoAsset(StreamingInfo *param_1,int param_2)
+int __cdecl Mark_StreamingInfoAsset(StreamingInfo *streamingInfo,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_STREAMING_INFO,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_STREAMING_INFO,(XAssetHeader)streamingInfo,inuse);
   return iVar1;
 }
 
@@ -15853,7 +15852,7 @@ int __cdecl Mark_StreamingInfoAsset(StreamingInfo *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseStreamingInfoAsset(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseStreamingInfoAsset(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
   bool bVar1;
@@ -15864,12 +15863,12 @@ void __cdecl DB_ReleaseStreamingInfoAsset(XAssetHeader param_1,DB_ReleaseType pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1024
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1025
                        ,ASSERT_TYPE_ASSERT,"(header.streamingInfo)","%s");
   }
-  DB_StreamingInfo_Release(param_1.streamingInfo);
+  DB_StreamingInfo_Release(header.streamingInfo);
   return;
 }
 
@@ -15902,7 +15901,7 @@ void __cdecl DB_ReleaseStreamingInfoAsset(XAssetHeader param_1,DB_ReleaseType pa
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreateStreamingInfoAsset(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreateStreamingInfoAsset(XAssetHeader header,DB_CreateType createType)
 
 {
   bool bVar1;
@@ -15913,12 +15912,12 @@ void __cdecl DB_CreateStreamingInfoAsset(XAssetHeader param_1,DB_CreateType para
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x102d
                        ,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x102e
                        ,ASSERT_TYPE_ASSERT,"(header.streamingInfo)","%s");
   }
-  DB_StreamingInfo_Create(param_1.streamingInfo);
+  DB_StreamingInfo_Create(header.streamingInfo);
   return;
 }
 
@@ -15951,7 +15950,7 @@ void __cdecl DB_CreateStreamingInfoAsset(XAssetHeader param_1,DB_CreateType para
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_SwapStreamingInfoAsset(XAssetHeader param_1,XAssetHeader param_2)
+void __cdecl DB_SwapStreamingInfoAsset(XAssetHeader from,XAssetHeader to)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -15989,20 +15988,20 @@ void __cdecl DB_SwapStreamingInfoAsset(XAssetHeader param_1,XAssetHeader param_2
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-DB_MoveStreamingInfoAsset(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType param_3)
+DB_MoveStreamingInfoAsset(XAssetHeader from,XAssetHeader to,DB_ReleaseType toReleaseType)
 
 {
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (from.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x103e
                        ,ASSERT_TYPE_ASSERT,"(from.streamingInfo)","%s");
   }
-  if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (to.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x103f
                        ,ASSERT_TYPE_ASSERT,"(to.streamingInfo)","%s");
   }
-  DB_StreamingInfo_Move(param_1.streamingInfo,param_2.streamingInfo);
+  DB_StreamingInfo_Move(from.streamingInfo,to.streamingInfo);
   return;
 }
 
@@ -16035,20 +16034,20 @@ DB_MoveStreamingInfoAsset(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseTy
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CopyStreamingInfoAsset(XAssetHeader param_1,XAssetHeader param_2,char *param_3)
+void __cdecl DB_CopyStreamingInfoAsset(XAssetHeader from,XAssetHeader to,char *toNewAssetName)
 
 {
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (from.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1047
                        ,ASSERT_TYPE_ASSERT,"(from.streamingInfo)","%s");
   }
-  if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (to.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1048
                        ,ASSERT_TYPE_ASSERT,"(to.streamingInfo)","%s");
   }
-  DB_StreamingInfo_Copy(param_1.streamingInfo,param_2.streamingInfo,param_3);
+  DB_StreamingInfo_Copy(from.streamingInfo,to.streamingInfo,toNewAssetName);
   return;
 }
 
@@ -16071,12 +16070,12 @@ void __cdecl DB_CopyStreamingInfoAsset(XAssetHeader param_1,XAssetHeader param_2
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-uint __cdecl DB_GetStreamingInfoIndex(StreamingInfo *param_1)
+uint __cdecl DB_GetStreamingInfoIndex(StreamingInfo *streamingInfo)
 
 {
   uint uVar1;
   
-  uVar1 = DB_AssetPool_GetItemIndex<StreamingInfo>(ASSET_TYPE_STREAMING_INFO,param_1);
+  uVar1 = DB_AssetPool_GetItemIndex<StreamingInfo>(ASSET_TYPE_STREAMING_INFO,streamingInfo);
   return uVar1;
 }
 
@@ -16140,18 +16139,18 @@ StreamingInfo * __cdecl DB_GetStreamingPoolBase(void)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_ParticleSystemDefAsset(ParticleSystemDef **param_1)
+void __cdecl Load_ParticleSystemDefAsset(ParticleSystemDef **vfx)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].vfx = *param_1;
+  local_res8[0].vfx = *vfx;
   XVar1 = DB_AddXAsset(ASSET_TYPE_VFX,local_res8);
-  *param_1 = (ParticleSystemDef *)XVar1;
+  *vfx = (ParticleSystemDef *)XVar1;
   DB_PostAddXAsset();
-  Particle_AssetFixup(*param_1);
-  if (((ulonglong)*param_1 & 0xf) != 0) {
+  Particle_AssetFixup(*vfx);
+  if (((ulonglong)*vfx & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x106c
                        ,ASSERT_TYPE_ASSERT,"(((uintptr_t)(const void *)(*vfx)) % (16) == 0)","%s");
@@ -16189,12 +16188,12 @@ void __cdecl Load_ParticleSystemDefAsset(ParticleSystemDef **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_ParticleSystemDefAsset(ParticleSystemDef *param_1,int param_2)
+int __cdecl Mark_ParticleSystemDefAsset(ParticleSystemDef *vfx,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_VFX,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_VFX,(XAssetHeader)vfx,inuse);
   return iVar1;
 }
 
@@ -16228,14 +16227,14 @@ int __cdecl Mark_ParticleSystemDefAsset(ParticleSystemDef *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_ParticleSystemDefFromName(char **param_1)
+void __cdecl Load_ParticleSystemDefFromName(char **name)
 
 {
   XAssetHeader XVar1;
   
-  if (*param_1 != (char *)0x0) {
-    XVar1 = DB_FindXAssetHeader(ASSET_TYPE_VFX,*param_1,1);
-    *param_1 = (char *)XVar1;
+  if (*name != (char *)0x0) {
+    XVar1 = DB_FindXAssetHeader(ASSET_TYPE_VFX,*name,1);
+    *name = (char *)XVar1;
   }
   return;
 }
@@ -16270,15 +16269,15 @@ void __cdecl Load_ParticleSystemDefFromName(char **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_FxImpactTableAsset(FxImpactTable **param_1)
+void __cdecl Load_FxImpactTableAsset(FxImpactTable **impactFx)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].impactFx = *param_1;
+  local_res8[0].impactFx = *impactFx;
   XVar1 = DB_AddXAsset(ASSET_TYPE_IMPACT_FX,local_res8);
-  *param_1 = (FxImpactTable *)XVar1;
+  *impactFx = (FxImpactTable *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -16313,12 +16312,12 @@ void __cdecl Load_FxImpactTableAsset(FxImpactTable **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_FxImpactTableAsset(FxImpactTable *param_1,int param_2)
+int __cdecl Mark_FxImpactTableAsset(FxImpactTable *impactFx,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_IMPACT_FX,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_IMPACT_FX,(XAssetHeader)impactFx,inuse);
   return iVar1;
 }
 
@@ -16352,15 +16351,15 @@ int __cdecl Mark_FxImpactTableAsset(FxImpactTable *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_SurfaceFxTableAsset(SurfaceFxTable **param_1)
+void __cdecl Load_SurfaceFxTableAsset(SurfaceFxTable **surfaceFx)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].surfaceFx = *param_1;
+  local_res8[0].surfaceFx = *surfaceFx;
   XVar1 = DB_AddXAsset(ASSET_TYPE_SURFACE_FX,local_res8);
-  *param_1 = (SurfaceFxTable *)XVar1;
+  *surfaceFx = (SurfaceFxTable *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -16395,12 +16394,12 @@ void __cdecl Load_SurfaceFxTableAsset(SurfaceFxTable **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_SurfaceFxTableAsset(SurfaceFxTable *param_1,int param_2)
+int __cdecl Mark_SurfaceFxTableAsset(SurfaceFxTable *surfaceFx,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_SURFACE_FX,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_SURFACE_FX,(XAssetHeader)surfaceFx,inuse);
   return iVar1;
 }
 
@@ -16434,16 +16433,16 @@ int __cdecl Mark_SurfaceFxTableAsset(SurfaceFxTable *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_RawFileAsset(RawFile **param_1)
+void __cdecl Load_RawFileAsset(RawFile **rawfile)
 
 {
   int iVar1;
   XAssetHeader XVar2;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].rawfile = *param_1;
+  local_res8[0].rawfile = *rawfile;
   XVar2 = DB_AddXAsset(ASSET_TYPE_RAWFILE,local_res8);
-  *param_1 = (RawFile *)XVar2;
+  *rawfile = (RawFile *)XVar2;
   if ((local_res8[0].physicsLibrary != (PhysicsLibrary *)0x0) &&
      ((local_res8[0].physicsSFXEventAsset)->priority == 0)) {
                     /* WARNING: Subroutine does not return */
@@ -16491,12 +16490,12 @@ void __cdecl Load_RawFileAsset(RawFile **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_RawFileAsset(RawFile *param_1,int param_2)
+int __cdecl Mark_RawFileAsset(RawFile *rawfile,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_RAWFILE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_RAWFILE,(XAssetHeader)rawfile,inuse);
   return iVar1;
 }
 
@@ -16530,15 +16529,15 @@ int __cdecl Mark_RawFileAsset(RawFile *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_ScriptFileAsset(ScriptFile **param_1)
+void __cdecl Load_ScriptFileAsset(ScriptFile **scriptfile)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].scriptfile = *param_1;
+  local_res8[0].scriptfile = *scriptfile;
   XVar1 = DB_AddXAsset(ASSET_TYPE_SCRIPTFILE,local_res8);
-  *param_1 = (ScriptFile *)XVar1;
+  *scriptfile = (ScriptFile *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -16573,12 +16572,12 @@ void __cdecl Load_ScriptFileAsset(ScriptFile **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_ScriptFileAsset(ScriptFile *param_1,int param_2)
+int __cdecl Mark_ScriptFileAsset(ScriptFile *scriptfile,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_SCRIPTFILE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_SCRIPTFILE,(XAssetHeader)scriptfile,inuse);
   return iVar1;
 }
 
@@ -16612,15 +16611,15 @@ int __cdecl Mark_ScriptFileAsset(ScriptFile *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_StringTableAsset(StringTable **param_1)
+void __cdecl Load_StringTableAsset(StringTable **stringTable)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].stringTable = *param_1;
+  local_res8[0].stringTable = *stringTable;
   XVar1 = DB_AddXAsset(ASSET_TYPE_STRINGTABLE,local_res8);
-  *param_1 = (StringTable *)XVar1;
+  *stringTable = (StringTable *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -16655,12 +16654,12 @@ void __cdecl Load_StringTableAsset(StringTable **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_StringTableAsset(StringTable *param_1,int param_2)
+int __cdecl Mark_StringTableAsset(StringTable *stringTable,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_STRINGTABLE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_STRINGTABLE,(XAssetHeader)stringTable,inuse);
   return iVar1;
 }
 
@@ -16694,15 +16693,15 @@ int __cdecl Mark_StringTableAsset(StringTable *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_LeaderboardDefAsset(LeaderboardDef **param_1)
+void __cdecl Load_LeaderboardDefAsset(LeaderboardDef **leaderboardDef)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].leaderboardDef = *param_1;
+  local_res8[0].leaderboardDef = *leaderboardDef;
   XVar1 = DB_AddXAsset(ASSET_TYPE_LEADERBOARD,local_res8);
-  *param_1 = (LeaderboardDef *)XVar1;
+  *leaderboardDef = (LeaderboardDef *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -16737,12 +16736,12 @@ void __cdecl Load_LeaderboardDefAsset(LeaderboardDef **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_LeaderboardDefAsset(LeaderboardDef *param_1,int param_2)
+int __cdecl Mark_LeaderboardDefAsset(LeaderboardDef *leaderboardDef,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_LEADERBOARD,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_LEADERBOARD,(XAssetHeader)leaderboardDef,inuse);
   return iVar1;
 }
 
@@ -16776,15 +16775,15 @@ int __cdecl Mark_LeaderboardDefAsset(LeaderboardDef *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_VirtualLeaderboardDefAsset(VirtualLeaderboardDef **param_1)
+void __cdecl Load_VirtualLeaderboardDefAsset(VirtualLeaderboardDef **vlbDef)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].virtualLeaderboardDef = *param_1;
+  local_res8[0].virtualLeaderboardDef = *vlbDef;
   XVar1 = DB_AddXAsset(ASSET_TYPE_VIRTUAL_LEADERBOARD,local_res8);
-  *param_1 = (VirtualLeaderboardDef *)XVar1;
+  *vlbDef = (VirtualLeaderboardDef *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -16819,12 +16818,12 @@ void __cdecl Load_VirtualLeaderboardDefAsset(VirtualLeaderboardDef **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_VirtualLeaderboardDefAsset(VirtualLeaderboardDef *param_1,int param_2)
+int __cdecl Mark_VirtualLeaderboardDefAsset(VirtualLeaderboardDef *vlbDef,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_VIRTUAL_LEADERBOARD,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_VIRTUAL_LEADERBOARD,(XAssetHeader)vlbDef,inuse);
   return iVar1;
 }
 
@@ -16858,15 +16857,15 @@ int __cdecl Mark_VirtualLeaderboardDefAsset(VirtualLeaderboardDef *param_1,int p
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_DDLAsset(DDLFile **param_1)
+void __cdecl Load_DDLAsset(DDLFile **ddlFile)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].ddlFile = *param_1;
+  local_res8[0].ddlFile = *ddlFile;
   XVar1 = DB_AddXAsset(ASSET_TYPE_DDL,local_res8);
-  *param_1 = (DDLFile *)XVar1;
+  *ddlFile = (DDLFile *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -16901,12 +16900,12 @@ void __cdecl Load_DDLAsset(DDLFile **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_DDLAsset(DDLFile *param_1,int param_2)
+int __cdecl Mark_DDLAsset(DDLFile *ddlFile,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_DDL,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_DDL,(XAssetHeader)ddlFile,inuse);
   return iVar1;
 }
 
@@ -16940,15 +16939,15 @@ int __cdecl Mark_DDLAsset(DDLFile *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_TracerDefAsset(TracerDef **param_1)
+void __cdecl Load_TracerDefAsset(TracerDef **tracerDef)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].tracerDef = *param_1;
+  local_res8[0].tracerDef = *tracerDef;
   XVar1 = DB_AddXAsset(ASSET_TYPE_TRACER,local_res8);
-  *param_1 = (TracerDef *)XVar1;
+  *tracerDef = (TracerDef *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -16983,12 +16982,12 @@ void __cdecl Load_TracerDefAsset(TracerDef **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_TracerDefAsset(TracerDef *param_1,int param_2)
+int __cdecl Mark_TracerDefAsset(TracerDef *tracerDef,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_TRACER,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_TRACER,(XAssetHeader)tracerDef,inuse);
   return iVar1;
 }
 
@@ -17022,15 +17021,15 @@ int __cdecl Mark_TracerDefAsset(TracerDef *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_XAnimCurveAsset(XAnimCurve **param_1)
+void __cdecl Load_XAnimCurveAsset(XAnimCurve **curve)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].xanimCurve = *param_1;
+  local_res8[0].xanimCurve = *curve;
   XVar1 = DB_AddXAsset(ASSET_TYPE_XANIMCURVE,local_res8);
-  *param_1 = (XAnimCurve *)XVar1;
+  *curve = (XAnimCurve *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -17065,12 +17064,12 @@ void __cdecl Load_XAnimCurveAsset(XAnimCurve **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_XAnimCurveAsset(XAnimCurve *param_1,int param_2)
+int __cdecl Mark_XAnimCurveAsset(XAnimCurve *curve,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_XANIMCURVE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_XANIMCURVE,(XAssetHeader)curve,inuse);
   return iVar1;
 }
 
@@ -17104,15 +17103,15 @@ int __cdecl Mark_XAnimCurveAsset(XAnimCurve *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_VehicleDefAsset(VehicleDef **param_1)
+void __cdecl Load_VehicleDefAsset(VehicleDef **vehDef)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].vehDef = *param_1;
+  local_res8[0].vehDef = *vehDef;
   XVar1 = DB_AddXAsset(ASSET_TYPE_VEHICLE,local_res8);
-  *param_1 = (VehicleDef *)XVar1;
+  *vehDef = (VehicleDef *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -17147,12 +17146,12 @@ void __cdecl Load_VehicleDefAsset(VehicleDef **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_VehicleDefAsset(VehicleDef *param_1,int param_2)
+int __cdecl Mark_VehicleDefAsset(VehicleDef *vehDef,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_VEHICLE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_VEHICLE,(XAssetHeader)vehDef,inuse);
   return iVar1;
 }
 
@@ -17186,15 +17185,15 @@ int __cdecl Mark_VehicleDefAsset(VehicleDef *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_AddonMapEntsAsset(AddonMapEnts **param_1)
+void __cdecl Load_AddonMapEntsAsset(AddonMapEnts **addonMapEnts)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].addonMapEnts = *param_1;
+  local_res8[0].addonMapEnts = *addonMapEnts;
   XVar1 = DB_AddXAsset(ASSET_TYPE_ADDON_MAP_ENTS,local_res8);
-  *param_1 = (AddonMapEnts *)XVar1;
+  *addonMapEnts = (AddonMapEnts *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -17229,12 +17228,12 @@ void __cdecl Load_AddonMapEntsAsset(AddonMapEnts **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_AddonMapEntsAsset(AddonMapEnts *param_1,int param_2)
+int __cdecl Mark_AddonMapEntsAsset(AddonMapEnts *addonMapEnts,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_ADDON_MAP_ENTS,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_ADDON_MAP_ENTS,(XAssetHeader)addonMapEnts,inuse);
   return iVar1;
 }
 
@@ -17268,15 +17267,15 @@ int __cdecl Mark_AddonMapEntsAsset(AddonMapEnts *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_NetConstStringsAsset(NetConstStrings **param_1)
+void __cdecl Load_NetConstStringsAsset(NetConstStrings **netConstStrings)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].netConstStrings = *param_1;
+  local_res8[0].netConstStrings = *netConstStrings;
   XVar1 = DB_AddXAsset(ASSET_TYPE_NET_CONST_STRINGS,local_res8);
-  *param_1 = (NetConstStrings *)XVar1;
+  *netConstStrings = (NetConstStrings *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -17311,12 +17310,12 @@ void __cdecl Load_NetConstStringsAsset(NetConstStrings **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_NetConstStringsAsset(NetConstStrings *param_1,int param_2)
+int __cdecl Mark_NetConstStringsAsset(NetConstStrings *netConstStrings,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_NET_CONST_STRINGS,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_NET_CONST_STRINGS,(XAssetHeader)netConstStrings,inuse);
   return iVar1;
 }
 
@@ -17350,15 +17349,15 @@ int __cdecl Mark_NetConstStringsAsset(NetConstStrings *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_LaserDefAsset(LaserDef **param_1)
+void __cdecl Load_LaserDefAsset(LaserDef **laserDef)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].laserDef = *param_1;
+  local_res8[0].laserDef = *laserDef;
   XVar1 = DB_AddXAsset(ASSET_TYPE_LASER,local_res8);
-  *param_1 = (LaserDef *)XVar1;
+  *laserDef = (LaserDef *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -17393,12 +17392,12 @@ void __cdecl Load_LaserDefAsset(LaserDef **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_LaserDefAsset(LaserDef *param_1,int param_2)
+int __cdecl Mark_LaserDefAsset(LaserDef *laserDef,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_LASER,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_LASER,(XAssetHeader)laserDef,inuse);
   return iVar1;
 }
 
@@ -17432,15 +17431,15 @@ int __cdecl Mark_LaserDefAsset(LaserDef *param_1,int param_2)
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_SuitDefAsset(SuitDef **param_1)
+void __cdecl Load_SuitDefAsset(SuitDef **suitDef)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].suitDef = *param_1;
+  local_res8[0].suitDef = *suitDef;
   XVar1 = DB_AddXAsset(ASSET_TYPE_SUIT,local_res8);
-  *param_1 = (SuitDef *)XVar1;
+  *suitDef = (SuitDef *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -17475,12 +17474,12 @@ void __cdecl Load_SuitDefAsset(SuitDef **param_1)
 /* WARNING: Enum "NetConstStringSource": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_SuitDefAsset(SuitDef *param_1,int param_2)
+int __cdecl Mark_SuitDefAsset(SuitDef *suitDef,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_SUIT,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_SUIT,(XAssetHeader)suitDef,inuse);
   return iVar1;
 }
 
@@ -17514,15 +17513,15 @@ int __cdecl Mark_SuitDefAsset(SuitDef *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_SuitAnimPackageAsset(SuitAnimPackage **param_1)
+void __cdecl Load_SuitAnimPackageAsset(SuitAnimPackage **suitAnimPackage)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].suitAnimPackage = *param_1;
+  local_res8[0].suitAnimPackage = *suitAnimPackage;
   XVar1 = DB_AddXAsset(ASSET_TYPE_SUITANIMPACKAGE,local_res8);
-  *param_1 = (SuitAnimPackage *)XVar1;
+  *suitAnimPackage = (SuitAnimPackage *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -17557,12 +17556,12 @@ void __cdecl Load_SuitAnimPackageAsset(SuitAnimPackage **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_SuitAnimPackageAsset(SuitAnimPackage *param_1,int param_2)
+int __cdecl Mark_SuitAnimPackageAsset(SuitAnimPackage *suitAnimPackage,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_SUITANIMPACKAGE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_SUITANIMPACKAGE,(XAssetHeader)suitAnimPackage,inuse);
   return iVar1;
 }
 
@@ -17596,15 +17595,15 @@ int __cdecl Mark_SuitAnimPackageAsset(SuitAnimPackage *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_CameraDefAsset(CameraDef **param_1)
+void __cdecl Load_CameraDefAsset(CameraDef **cameraDef)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].cameraDef = *param_1;
+  local_res8[0].cameraDef = *cameraDef;
   XVar1 = DB_AddXAsset(ASSET_TYPE_CAMERA,local_res8);
-  *param_1 = (CameraDef *)XVar1;
+  *cameraDef = (CameraDef *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -17639,12 +17638,12 @@ void __cdecl Load_CameraDefAsset(CameraDef **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_CameraDefAsset(CameraDef *param_1,int param_2)
+int __cdecl Mark_CameraDefAsset(CameraDef *cameraDef,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_CAMERA,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_CAMERA,(XAssetHeader)cameraDef,inuse);
   return iVar1;
 }
 
@@ -17678,15 +17677,15 @@ int __cdecl Mark_CameraDefAsset(CameraDef *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_HudOutlineDefAsset(HudOutlineDef **param_1)
+void __cdecl Load_HudOutlineDefAsset(HudOutlineDef **hudOutlineDef)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].hudOutlineDef = *param_1;
+  local_res8[0].hudOutlineDef = *hudOutlineDef;
   XVar1 = DB_AddXAsset(ASSET_TYPE_HUDOUTLINE,local_res8);
-  *param_1 = (HudOutlineDef *)XVar1;
+  *hudOutlineDef = (HudOutlineDef *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -17721,12 +17720,12 @@ void __cdecl Load_HudOutlineDefAsset(HudOutlineDef **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_HudOutlineDefAsset(HudOutlineDef *param_1,int param_2)
+int __cdecl Mark_HudOutlineDefAsset(HudOutlineDef *hudOutlineDef,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_HUDOUTLINE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_HUDOUTLINE,(XAssetHeader)hudOutlineDef,inuse);
   return iVar1;
 }
 
@@ -17760,15 +17759,15 @@ int __cdecl Mark_HudOutlineDefAsset(HudOutlineDef *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_SpaceshipTargetDefAsset(SpaceshipTargetDef **param_1)
+void __cdecl Load_SpaceshipTargetDefAsset(SpaceshipTargetDef **spaceshipTargetDef)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].spaceshipTargetDef = *param_1;
+  local_res8[0].spaceshipTargetDef = *spaceshipTargetDef;
   XVar1 = DB_AddXAsset(ASSET_TYPE_SPACESHIPTARGET,local_res8);
-  *param_1 = (SpaceshipTargetDef *)XVar1;
+  *spaceshipTargetDef = (SpaceshipTargetDef *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -17803,12 +17802,12 @@ void __cdecl Load_SpaceshipTargetDefAsset(SpaceshipTargetDef **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_SpaceshipTargetDefAsset(SpaceshipTargetDef *param_1,int param_2)
+int __cdecl Mark_SpaceshipTargetDefAsset(SpaceshipTargetDef *spaceshipTargetDef,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_SPACESHIPTARGET,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_SPACESHIPTARGET,(XAssetHeader)spaceshipTargetDef,inuse);
   return iVar1;
 }
 
@@ -17842,15 +17841,15 @@ int __cdecl Mark_SpaceshipTargetDefAsset(SpaceshipTargetDef *param_1,int param_2
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_ReticleDefAsset(ReticleDef **param_1)
+void __cdecl Load_ReticleDefAsset(ReticleDef **reticleDef)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].reticleDef = *param_1;
+  local_res8[0].reticleDef = *reticleDef;
   XVar1 = DB_AddXAsset(ASSET_TYPE_RETICLE,local_res8);
-  *param_1 = (ReticleDef *)XVar1;
+  *reticleDef = (ReticleDef *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -17885,12 +17884,12 @@ void __cdecl Load_ReticleDefAsset(ReticleDef **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_ReticleDefAsset(ReticleDef *param_1,int param_2)
+int __cdecl Mark_ReticleDefAsset(ReticleDef *reticleDef,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_RETICLE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_RETICLE,(XAssetHeader)reticleDef,inuse);
   return iVar1;
 }
 
@@ -17924,15 +17923,15 @@ int __cdecl Mark_ReticleDefAsset(ReticleDef *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_XAnimProceduralBonesAsset(XAnimProceduralBones **param_1)
+void __cdecl Load_XAnimProceduralBonesAsset(XAnimProceduralBones **proceduralBones)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].proceduralBones = *param_1;
+  local_res8[0].proceduralBones = *proceduralBones;
   XVar1 = DB_AddXAsset(ASSET_TYPE_XANIM_PROCEDURALBONES,local_res8);
-  *param_1 = (XAnimProceduralBones *)XVar1;
+  *proceduralBones = (XAnimProceduralBones *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -17967,12 +17966,12 @@ void __cdecl Load_XAnimProceduralBonesAsset(XAnimProceduralBones **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_XAnimProceduralBonesAsset(XAnimProceduralBones *param_1,int param_2)
+int __cdecl Mark_XAnimProceduralBonesAsset(XAnimProceduralBones *proceduralBones,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_XANIM_PROCEDURALBONES,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_XANIM_PROCEDURALBONES,(XAssetHeader)proceduralBones,inuse);
   return iVar1;
 }
 
@@ -18006,15 +18005,15 @@ int __cdecl Mark_XAnimProceduralBonesAsset(XAnimProceduralBones *param_1,int par
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_XAnimDynamicBonesAsset(XAnimDynamicBones **param_1)
+void __cdecl Load_XAnimDynamicBonesAsset(XAnimDynamicBones **dynamicBones)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].dynamicBones = *param_1;
+  local_res8[0].dynamicBones = *dynamicBones;
   XVar1 = DB_AddXAsset(ASSET_TYPE_XANIM_DYNAMICBONES,local_res8);
-  *param_1 = (XAnimDynamicBones *)XVar1;
+  *dynamicBones = (XAnimDynamicBones *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -18049,12 +18048,12 @@ void __cdecl Load_XAnimDynamicBonesAsset(XAnimDynamicBones **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_XAnimDynamicBonesAsset(XAnimDynamicBones *param_1,int param_2)
+int __cdecl Mark_XAnimDynamicBonesAsset(XAnimDynamicBones *dynamicBones,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_XANIM_DYNAMICBONES,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_XANIM_DYNAMICBONES,(XAssetHeader)dynamicBones,inuse);
   return iVar1;
 }
 
@@ -18088,15 +18087,15 @@ int __cdecl Mark_XAnimDynamicBonesAsset(XAnimDynamicBones *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_StreamKeyAsset(StreamKey **param_1)
+void __cdecl Load_StreamKeyAsset(StreamKey **key)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].streamKey = *param_1;
+  local_res8[0].streamKey = *key;
   XVar1 = DB_AddXAsset(ASSET_TYPE_STREAM_KEY,local_res8);
-  *param_1 = (StreamKey *)XVar1;
+  *key = (StreamKey *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -18131,15 +18130,15 @@ void __cdecl Load_StreamKeyAsset(StreamKey **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_StreamTreeOverrideAsset(StreamTreeOverride **param_1)
+void __cdecl Load_StreamTreeOverrideAsset(StreamTreeOverride **treeOverride)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].streamTreeOverride = *param_1;
+  local_res8[0].streamTreeOverride = *treeOverride;
   XVar1 = DB_AddXAsset(ASSET_TYPE_STREAM_TREE_OVERRIDE,local_res8);
-  *param_1 = (StreamTreeOverride *)XVar1;
+  *treeOverride = (StreamTreeOverride *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -18174,12 +18173,12 @@ void __cdecl Load_StreamTreeOverrideAsset(StreamTreeOverride **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_StreamKeyAsset(StreamKey *param_1,int param_2)
+int __cdecl Mark_StreamKeyAsset(StreamKey *key,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_STREAM_KEY,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_STREAM_KEY,(XAssetHeader)key,inuse);
   return iVar1;
 }
 
@@ -18213,12 +18212,12 @@ int __cdecl Mark_StreamKeyAsset(StreamKey *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_StreamTreeOverrideAsset(StreamTreeOverride *param_1,int param_2)
+int __cdecl Mark_StreamTreeOverrideAsset(StreamTreeOverride *treeOverride,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_STREAM_TREE_OVERRIDE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_STREAM_TREE_OVERRIDE,(XAssetHeader)treeOverride,inuse);
   return iVar1;
 }
 
@@ -18251,7 +18250,7 @@ int __cdecl Mark_StreamTreeOverrideAsset(StreamTreeOverride *param_1,int param_2
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreateStreamKey(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreateStreamKey(XAssetHeader header,DB_CreateType createType)
 
 {
   bool bVar1;
@@ -18262,13 +18261,13 @@ void __cdecl DB_CreateStreamKey(XAssetHeader param_1,DB_CreateType param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x236,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x237,ASSERT_TYPE_ASSERT,"(key)","%s");
   }
-  if ((((param_1.physicsDebugData)->worldMeshDebugData).numGeneralWorldMeshDebugDrawBuffers != 0) &&
-     (((param_1.streamKey)->flags & 2) == 0)) {
+  if ((((header.physicsDebugData)->worldMeshDebugData).numGeneralWorldMeshDebugDrawBuffers != 0) &&
+     (((header.streamKey)->flags & 2) == 0)) {
     bVar1 = DB_IsDoingStreamOnlyWork();
     if (bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -18277,7 +18276,7 @@ void __cdecl DB_CreateStreamKey(XAssetHeader param_1,DB_CreateType param_2)
                          "transients shouldn\'t contain streamed streamkey assets as that\'s not supported by the streamer!"
                         );
     }
-    if ((param_1.physicsAsset)->bodyContents != (uint *)0x0) {
+    if ((header.physicsAsset)->bodyContents != (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                          ,0x23c,ASSERT_TYPE_ASSERT,"(key->data.dataHandle.data == 0)","%s");
@@ -18330,13 +18329,13 @@ void __cdecl DB_CreateStreamKey(XAssetHeader param_1,DB_CreateType param_2)
 /* WARNING: Enum "StreamImageMip": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DB_ReleaseStreamKey(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseStreamKey(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
   uint *puVar1;
   bool bVar2;
+  uint index;
   uint uVar3;
-  uint uVar4;
   ScopedCriticalSection SStack_20;
   
   bVar2 = Sys_IsMainThread();
@@ -18349,13 +18348,13 @@ void __cdecl DB_ReleaseStreamKey(XAssetHeader param_1,DB_ReleaseType param_2)
                          "%s");
     }
   }
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp",
                        0x245,ASSERT_TYPE_ASSERT,"(key)","%s");
   }
-  if (((param_1.physicsDebugData)->worldMeshDebugData).numGeneralWorldMeshDebugDrawBuffers != 0) {
-    if (((param_1.streamKey)->flags & 2) == 0) {
+  if (((header.physicsDebugData)->worldMeshDebugData).numGeneralWorldMeshDebugDrawBuffers != 0) {
+    if (((header.streamKey)->flags & 2) == 0) {
       bVar2 = Stream_IsEnabled();
       if (bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -18366,8 +18365,8 @@ void __cdecl DB_ReleaseStreamKey(XAssetHeader param_1,DB_ReleaseType param_2)
       ScopedCriticalSection::ScopedCriticalSection
                 (&SStack_20,CRITSECT_STREAM_ALLOC,SCOPED_CRITSECT_NORMAL);
       Sys_ProfEndNamedEvent();
-      uVar3 = DB_GetStreamKeyIndex(param_1.streamKey);
-      if ((streamFrontendGlob->genericBits).mBitCount <= uVar3) {
+      index = DB_GetStreamKeyIndex(header.streamKey);
+      if ((streamFrontendGlob->genericBits).mBitCount <= index) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_bits.h",0x173,
                            ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( mBitCount )",
@@ -18379,34 +18378,34 @@ void __cdecl DB_ReleaseStreamKey(XAssetHeader param_1,DB_ReleaseType param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                            ASSERT_TYPE_SANITY,"( array )","%s");
       }
-      uVar4 = 1 << ((byte)uVar3 & 0x1f) & puVar1[(longlong)(int)uVar3 >> 5];
-      StreamableBits::ClearInUse(&streamFrontendGlob->genericBits,uVar3);
-      StreamableBits::ClearStaticForced(&streamFrontendGlob->genericBits,uVar3);
-      if (uVar4 != 0) {
-        StreamKey_UserUnloadedFrontend(param_1.streamKey);
+      uVar3 = 1 << ((byte)index & 0x1f) & puVar1[(longlong)(int)index >> 5];
+      StreamableBits::ClearInUse(&streamFrontendGlob->genericBits,index);
+      StreamableBits::ClearStaticForced(&streamFrontendGlob->genericBits,index);
+      if (uVar3 != 0) {
+        StreamKey_UserUnloadedFrontend(header.streamKey);
       }
-      Stream_Alloc_FreeGeneric(param_1.streamKey);
-      if (uVar4 != 0) {
-        StreamKey_UserUnloadedBackend(param_1.streamKey);
+      Stream_Alloc_FreeGeneric(header.streamKey);
+      if (uVar3 != 0) {
+        StreamKey_UserUnloadedBackend(header.streamKey);
       }
-      StreamKey_UserDBPreRelease(param_1.streamKey);
-      if ((param_1.hudOutlineDef)->drawOnLocalPlayerCharacter != false) {
+      StreamKey_UserDBPreRelease(header.streamKey);
+      if ((header.hudOutlineDef)->drawOnLocalPlayerCharacter != false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stream\\stream_db_assethandlers.cpp"
                            ,0x272,ASSERT_TYPE_ASSERT,"(key->behaviorIndex == SKBI_NONE)","%s");
       }
-      Stream_AddressSpace_FreeGenericHandle(param_1.streamKey);
-      StreamableBitArray_InterlockedClearArray((streamFrontendGlob->genericBits).mLoaded,uVar3);
-      StreamableBitArray_InterlockedClearArray((streamFrontendGlob->genericRequest).mFreeable,uVar3)
+      Stream_AddressSpace_FreeGenericHandle(header.streamKey);
+      StreamableBitArray_InterlockedClearArray((streamFrontendGlob->genericBits).mLoaded,index);
+      StreamableBitArray_InterlockedClearArray((streamFrontendGlob->genericRequest).mFreeable,index)
       ;
-      StreamableBitArray_InterlockedClearArray((streamFrontendGlob->genericRequest).mDanger,uVar3);
-      XPak_ClearAdjacencyInfo(param_1.streamKey);
-      StreamableBits::ClearValid(&streamFrontendGlob->genericBits,uVar3);
-      streamFrontendGlob->genericXPakPosition[uVar3] = 0;
+      StreamableBitArray_InterlockedClearArray((streamFrontendGlob->genericRequest).mDanger,index);
+      XPak_ClearAdjacencyInfo(header.streamKey);
+      StreamableBits::ClearValid(&streamFrontendGlob->genericBits,index);
+      streamFrontendGlob->genericXPakPosition[index] = 0;
       ScopedCriticalSection::~ScopedCriticalSection(&SStack_20);
     }
     else {
-      StreamKey_UserDBPreRelease(param_1.streamKey);
+      StreamKey_UserDBPreRelease(header.streamKey);
     }
   }
   return;
@@ -18442,11 +18441,11 @@ void __cdecl DB_ReleaseStreamKey(XAssetHeader param_1,DB_ReleaseType param_2)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_SwapStreamKey(XAssetHeader param_1,XAssetHeader param_2)
+void __cdecl DB_SwapStreamKey(XAssetHeader from,XAssetHeader to)
 
 {
-  Stream_DBPreSwapStreamKey(param_1.streamKey,param_2.streamKey);
-  DB_SwapXAssetDefault(param_1,param_2,ASSET_TYPE_STREAM_KEY);
+  Stream_DBPreSwapStreamKey(from.streamKey,to.streamKey);
+  DB_SwapXAssetDefault(from,to,ASSET_TYPE_STREAM_KEY);
   return;
 }
 
@@ -18479,7 +18478,7 @@ void __cdecl DB_SwapStreamKey(XAssetHeader param_1,XAssetHeader param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_MoveStreamKey(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType param_3)
+void __cdecl DB_MoveStreamKey(XAssetHeader from,XAssetHeader to,DB_ReleaseType toReleaseType)
 
 {
   char *pcVar1;
@@ -18489,21 +18488,21 @@ void __cdecl DB_MoveStreamKey(XAssetHeader param_1,XAssetHeader param_2,DB_Relea
   uchar *puVar5;
   PhysicsSFXEventAsset **ppPVar6;
   
-  Stream_DBPreMoveStreamKey(param_1.streamKey,param_2.streamKey,param_3 == OWNS_RESOURCES);
-  pcVar1 = (param_1.physicsAsset)->havokData;
-  pcVar2 = (param_1.physicsLibrary)->havokData;
-  pcVar3 = (param_1.physicsFXShape)->soundAlias;
-  (param_2.physicsLibrary)->name = (param_1.physicsLibrary)->name;
-  (param_2.physicsAsset)->havokData = pcVar1;
-  (param_2.physicsLibrary)->havokData = pcVar2;
-  (param_2.physicsFXShape)->soundAlias = pcVar3;
-  puVar4 = (param_1.physicsAsset)->bodyContents;
-  puVar5 = (param_1.parts)->randomDataByte;
-  ppPVar6 = (param_1.physicsAsset)->sfxEventAssets;
-  (param_2.physicsAsset)->simulationCategories = (param_1.physicsAsset)->simulationCategories;
-  (param_2.physicsAsset)->bodyContents = puVar4;
-  (param_2.parts)->randomDataByte = puVar5;
-  (param_2.physicsAsset)->sfxEventAssets = ppPVar6;
+  Stream_DBPreMoveStreamKey(from.streamKey,to.streamKey,toReleaseType == OWNS_RESOURCES);
+  pcVar1 = (from.physicsAsset)->havokData;
+  pcVar2 = (from.physicsLibrary)->havokData;
+  pcVar3 = (from.physicsFXShape)->soundAlias;
+  (to.physicsLibrary)->name = (from.physicsLibrary)->name;
+  (to.physicsAsset)->havokData = pcVar1;
+  (to.physicsLibrary)->havokData = pcVar2;
+  (to.physicsFXShape)->soundAlias = pcVar3;
+  puVar4 = (from.physicsAsset)->bodyContents;
+  puVar5 = (from.parts)->randomDataByte;
+  ppPVar6 = (from.physicsAsset)->sfxEventAssets;
+  (to.physicsAsset)->simulationCategories = (from.physicsAsset)->simulationCategories;
+  (to.physicsAsset)->bodyContents = puVar4;
+  (to.parts)->randomDataByte = puVar5;
+  (to.physicsAsset)->sfxEventAssets = ppPVar6;
   return;
 }
 
@@ -18537,7 +18536,7 @@ void __cdecl DB_MoveStreamKey(XAssetHeader param_1,XAssetHeader param_2,DB_Relea
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CopyStreamKey(XAssetHeader param_1,XAssetHeader param_2,char *param_3)
+void __cdecl DB_CopyStreamKey(XAssetHeader from,XAssetHeader to,char *toNewAssetName)
 
 {
   if (s_largestAssetPoolItem < 0x40) {
@@ -18547,9 +18546,9 @@ void __cdecl DB_CopyStreamKey(XAssetHeader param_1,XAssetHeader param_2,char *pa
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x40);
-  DB_SetXAssetHeaderName(0x62,param_2,param_3);
-  Stream_DBPostCopyStreamKey(param_1.streamKey,param_2.streamKey);
+  memcpy(to.data,from.data,0x40);
+  DB_SetXAssetHeaderName(0x62,to,toNewAssetName);
+  Stream_DBPostCopyStreamKey(from.streamKey,to.streamKey);
   return;
 }
 
@@ -18559,12 +18558,12 @@ void __cdecl DB_CopyStreamKey(XAssetHeader param_1,XAssetHeader param_2,char *pa
 // global s_assetPools 14a29c134 HighGlobal uint (4)
 // global s_assetPools 14a29c120 HighGlobal void * (8)
 
-uint __cdecl DB_GetStreamKeyIndex(StreamKey *param_1)
+uint __cdecl DB_GetStreamKeyIndex(StreamKey *key)
 
 {
-  char *pcVar1;
-  int iVar2;
-  char *pcVar3;
+  char *filename;
+  int line;
+  char *expr;
   
   if (s_assetPoolMem[0x62] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -18577,31 +18576,31 @@ uint __cdecl DB_GetStreamKeyIndex(StreamKey *param_1)
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (param_1 == (StreamKey *)0x0) {
+  if (key == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(ptr)","%s");
   }
-  if ((param_1 < s_assetPools[0x62].m_entries) ||
+  if ((key < s_assetPools[0x62].m_entries) ||
      ((StreamKey *)
       ((ulonglong)(s_assetPools[0x62].m_poolSize * 0x40) + (longlong)s_assetPools[0x62].m_entries)
-      <= param_1)) {
-    iVar2 = 0x10b;
-    pcVar3 = "(s_assetPools[assetType].IsInPool( ptr ))";
-    pcVar1 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
+      <= key)) {
+    line = 0x10b;
+    expr = "(s_assetPools[assetType].IsInPool( ptr ))";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
   }
   else {
-    if ((ulonglong)((longlong)param_1 - (longlong)s_assetPools[0x62].m_entries) % 0x40 == 0) {
-      return (uint)((ulonglong)((longlong)param_1 - (longlong)s_assetPoolMem[0x62]) >> 6);
+    if ((ulonglong)((longlong)key - (longlong)s_assetPools[0x62].m_entries) % 0x40 == 0) {
+      return (uint)((ulonglong)((longlong)key - (longlong)s_assetPoolMem[0x62]) >> 6);
     }
-    iVar2 = 0x7f;
-    pcVar3 = 
+    line = 0x7f;
+    expr = 
     "(( ( reinterpret_cast<uintptr_t>( ptr ) - reinterpret_cast<uintptr_t>( m_entries ) ) % m_elementSize ) == 0)"
     ;
-    pcVar1 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler(pcVar1,iVar2,ASSERT_TYPE_ASSERT,pcVar3,"%s");
+  CoreAssert_Handler(filename,line,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -18609,7 +18608,7 @@ uint __cdecl DB_GetStreamKeyIndex(StreamKey *param_1)
 // global s_assetPoolMem 14a29c610 HighGlobal void * (8)
 // global s_assetPools 14a29c134 HighGlobal uint (4)
 
-StreamKey * __cdecl DB_GetStreamKeyAtIndex(uint param_1)
+StreamKey * __cdecl DB_GetStreamKeyAtIndex(uint index)
 
 {
   if (s_assetPoolMem[0x62] == (void *)0x0) {
@@ -18623,14 +18622,14 @@ StreamKey * __cdecl DB_GetStreamKeyAtIndex(uint param_1)
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (0x93ff < param_1) {
+  if (0x93ff < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xfd,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( DB_GetPoolSize( assetType ) )",
                        "index doesn\'t index DB_GetPoolSize( assetType )\n\t%i not in [0, %i)");
   }
-  return (StreamKey *)((ulonglong)param_1 * 0x40 + (longlong)s_assetPoolMem[0x62]);
+  return (StreamKey *)((ulonglong)index * 0x40 + (longlong)s_assetPoolMem[0x62]);
 }
 
 
@@ -18663,16 +18662,16 @@ StreamKey * __cdecl DB_GetStreamKeyAtIndex(uint param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_KeyValuePairsAsset(KeyValuePairs **param_1)
+void __cdecl Load_KeyValuePairsAsset(KeyValuePairs **keyValuePairs)
 
 {
-  XAssetHeader XVar1;
+  XAssetHeader kvp;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].keyValuePairs = *param_1;
-  XVar1 = DB_AddXAsset(ASSET_TYPE_KEYVALUEPAIRS,local_res8);
-  *param_1 = (KeyValuePairs *)XVar1;
-  KeyValuePairs_Add(XVar1.keyValuePairs);
+  local_res8[0].keyValuePairs = *keyValuePairs;
+  kvp = DB_AddXAsset(ASSET_TYPE_KEYVALUEPAIRS,local_res8);
+  *keyValuePairs = (KeyValuePairs *)kvp;
+  KeyValuePairs_Add(kvp.keyValuePairs);
   DB_PostAddXAsset();
   return;
 }
@@ -18707,12 +18706,12 @@ void __cdecl Load_KeyValuePairsAsset(KeyValuePairs **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_KeyValuePairsAsset(KeyValuePairs *param_1,int param_2)
+int __cdecl Mark_KeyValuePairsAsset(KeyValuePairs *keyValuePairs,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_KEYVALUEPAIRS,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_KEYVALUEPAIRS,(XAssetHeader)keyValuePairs,inuse);
   return iVar1;
 }
 
@@ -18745,17 +18744,17 @@ int __cdecl Mark_KeyValuePairsAsset(KeyValuePairs *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseKeyValuePairs(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseKeyValuePairs(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
   ulonglong uVar1;
   
-  if (param_2 != OWNS_RESOURCES) {
+  if (releaseType != OWNS_RESOURCES) {
     return;
   }
   uVar1 = 0;
   do {
-    if ((PhysicsLibrary *)s_keyValuePairs[uVar1] == param_1.physicsLibrary) {
+    if ((PhysicsLibrary *)s_keyValuePairs[uVar1] == header.physicsLibrary) {
       s_keyValuePairs[uVar1] = (KeyValuePairs *)0x0;
       return;
     }
@@ -18796,15 +18795,15 @@ void __cdecl DB_ReleaseKeyValuePairs(XAssetHeader param_1,DB_ReleaseType param_2
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_StTerrainAsset(StTerrain **param_1)
+void __cdecl Load_StTerrainAsset(StTerrain **terrain)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].stTerrain = *param_1;
+  local_res8[0].stTerrain = *terrain;
   XVar1 = DB_AddXAsset(ASSET_TYPE_SUPER_TERRAIN,local_res8);
-  *param_1 = (StTerrain *)XVar1;
+  *terrain = (StTerrain *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -18839,24 +18838,24 @@ void __cdecl Load_StTerrainAsset(StTerrain **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_StTerrainAsset(StTerrain *param_1,int param_2)
+int __cdecl Mark_StTerrainAsset(StTerrain *terrain,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_SUPER_TERRAIN,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_SUPER_TERRAIN,(XAssetHeader)terrain,inuse);
   return iVar1;
 }
 
 
 // 140C10330  Load_TerrainMesh  (database/db_assethandlers.cpp:4943)
 
-void __cdecl Load_TerrainMesh(StMesh *param_1,StTerrainNode *param_2)
+void __cdecl Load_TerrainMesh(StMesh *mesh,StTerrainNode *node)
 
 {
-  if (param_1->streamKey != (StreamKey *)0x0) {
-    (param_1->streamKey->field3_0x30).behaviorUserPtr = param_2;
-    Load_StreamKeyResident(param_1->streamKey);
+  if (mesh->streamKey != (StreamKey *)0x0) {
+    (mesh->streamKey->field3_0x30).behaviorUserPtr = node;
+    Load_StreamKeyResident(mesh->streamKey);
     return;
   }
   return;
@@ -18865,23 +18864,23 @@ void __cdecl Load_TerrainMesh(StMesh *param_1,StTerrainNode *param_2)
 
 // 140C0FF70  Load_StClutterSampleBitmask  (database/db_assethandlers.cpp:4957)
 
-void __cdecl Load_StClutterSampleBitmask(StClutterSampleBitmask *param_1)
+void __cdecl Load_StClutterSampleBitmask(StClutterSampleBitmask *bitmask)
 
 {
-  if (param_1->streamKey != (StreamKey *)0x0) {
-    if (param_1->bitmask != (uint *)0x0) {
+  if (bitmask->streamKey != (StreamKey *)0x0) {
+    if (bitmask->bitmask != (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                          0x1361,ASSERT_TYPE_ASSERT,"(bitmask->bitmask == nullptr)","%s");
     }
-    if (((param_1->bitmaskBuffer).data != (void *)0x0) &&
-       (1 < (uint)(param_1->bitmaskBuffer)._padding_)) {
+    if (((bitmask->bitmaskBuffer).data != (void *)0x0) &&
+       (1 < (uint)(bitmask->bitmaskBuffer)._padding_)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                          0x1362,ASSERT_TYPE_ASSERT,"(bitmask->bitmaskBuffer.IsNull())","%s");
     }
-    (param_1->streamKey->field3_0x30).behaviorUserPtr = param_1;
-    Load_StreamKeyResident(param_1->streamKey);
+    (bitmask->streamKey->field3_0x30).behaviorUserPtr = bitmask;
+    Load_StreamKeyResident(bitmask->streamKey);
   }
   return;
 }
@@ -18915,7 +18914,7 @@ void __cdecl Load_StClutterSampleBitmask(StClutterSampleBitmask *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseSuperTerrain(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseSuperTerrain(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
   char *pcVar1;
@@ -18928,12 +18927,12 @@ void __cdecl DB_ReleaseSuperTerrain(XAssetHeader param_1,DB_ReleaseType param_2)
   int *piVar8;
   uint local_res8;
   
-  if ((param_1.physicsLibrary != (PhysicsLibrary *)0x0) && (param_2 == OWNS_RESOURCES)) {
+  if ((header.physicsLibrary != (PhysicsLibrary *)0x0) && (releaseType == OWNS_RESOURCES)) {
     local_res8 = 0;
-    if ((param_1.physicsSFXEventAsset)->priority != 0) {
+    if ((header.physicsSFXEventAsset)->priority != 0) {
       do {
         uVar6 = 0;
-        pcVar1 = (param_1.physicsLibrary)->havokData;
+        pcVar1 = (header.physicsLibrary)->havokData;
         if (*(int *)(pcVar1 + (ulonglong)local_res8 * 0x178 + 0x18) != 0) {
           do {
             piVar8 = (int *)(uVar6 * 0x10 +
@@ -18982,11 +18981,11 @@ void __cdecl DB_ReleaseSuperTerrain(XAssetHeader param_1,DB_ReleaseType param_2)
                     ((GfxWrappedBuffer *)(pcVar1 + (ulonglong)local_res8 * 0x178 + 0xf0));
         }
         local_res8 = local_res8 + 1;
-      } while (local_res8 < (param_1.physicsFXShape)->havokDataSize);
+      } while (local_res8 < (header.physicsFXShape)->havokDataSize);
     }
-    if (((param_1.material)->constantBufferIndex != (uchar *)0x0) &&
-       (1 < (param_1.parts)->randomDataShortCount)) {
-      R_ShutdownGfxWrappedBuffer((GfxWrappedBuffer *)&(param_1.physicsAsset)->usageCounter);
+    if (((header.material)->constantBufferIndex != (uchar *)0x0) &&
+       (1 < (header.parts)->randomDataShortCount)) {
+      R_ShutdownGfxWrappedBuffer((GfxWrappedBuffer *)&(header.physicsAsset)->usageCounter);
     }
   }
   return;
@@ -19022,15 +19021,15 @@ void __cdecl DB_ReleaseSuperTerrain(XAssetHeader param_1,DB_ReleaseType param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_NativeScriptPatchFileAsset(NativeScriptPatchFile **param_1)
+void __cdecl Load_NativeScriptPatchFileAsset(NativeScriptPatchFile **patchFilePtr)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].nativeScriptPatch = *param_1;
+  local_res8[0].nativeScriptPatch = *patchFilePtr;
   XVar1 = DB_AddXAsset(ASSET_TYPE_NATIVE_SCRIPT_PATCH,local_res8);
-  *param_1 = (NativeScriptPatchFile *)XVar1;
+  *patchFilePtr = (NativeScriptPatchFile *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -19065,12 +19064,12 @@ void __cdecl Load_NativeScriptPatchFileAsset(NativeScriptPatchFile **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_NativeScriptPatchFileAsset(NativeScriptPatchFile *param_1,int param_2)
+int __cdecl Mark_NativeScriptPatchFileAsset(NativeScriptPatchFile *patchFile,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_NATIVE_SCRIPT_PATCH,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_NATIVE_SCRIPT_PATCH,(XAssetHeader)patchFile,inuse);
   return iVar1;
 }
 
@@ -19104,15 +19103,15 @@ int __cdecl Mark_NativeScriptPatchFileAsset(NativeScriptPatchFile *param_1,int p
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_CollisionTile(CollisionTile **param_1)
+void __cdecl Load_CollisionTile(CollisionTile **collisionTilePtr)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].collisionTile = *param_1;
+  local_res8[0].collisionTile = *collisionTilePtr;
   XVar1 = DB_AddXAsset(ASSET_TYPE_COLLISION_TILE,local_res8);
-  *param_1 = (CollisionTile *)XVar1;
+  *collisionTilePtr = (CollisionTile *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -19147,12 +19146,12 @@ void __cdecl Load_CollisionTile(CollisionTile **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_CollisionTileAsset(CollisionTile *param_1,int param_2)
+int __cdecl Mark_CollisionTileAsset(CollisionTile *collisionTile,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_COLLISION_TILE,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_COLLISION_TILE,(XAssetHeader)collisionTile,inuse);
   return iVar1;
 }
 
@@ -19185,7 +19184,7 @@ int __cdecl Mark_CollisionTileAsset(CollisionTile *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreateCollisionTileAsset(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreateCollisionTileAsset(XAssetHeader header,DB_CreateType createType)
 
 {
   bool bVar1;
@@ -19194,8 +19193,8 @@ void __cdecl DB_CreateCollisionTileAsset(XAssetHeader param_1,DB_CreateType para
   if (bVar1) {
     DB_UnlockHashWrite();
   }
-  WorldCollision_AddCollisionTile(param_1.collisionTile);
-  StaticModels_AddCollisionTile(param_1.collisionTile);
+  WorldCollision_AddCollisionTile(header.collisionTile);
+  StaticModels_AddCollisionTile(header.collisionTile);
   if (bVar1) {
     DB_LockHashWrite();
   }
@@ -19231,12 +19230,12 @@ void __cdecl DB_CreateCollisionTileAsset(XAssetHeader param_1,DB_CreateType para
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseCollisionTileAsset(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseCollisionTileAsset(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
-  if (param_2 == OWNS_RESOURCES) {
-    StaticModels_RemoveCollisionTile(param_1.collisionTile);
-    WorldCollision_RemoveCollisionTile(param_1.collisionTile);
+  if (releaseType == OWNS_RESOURCES) {
+    StaticModels_RemoveCollisionTile(header.collisionTile);
+    WorldCollision_RemoveCollisionTile(header.collisionTile);
   }
   return;
 }
@@ -19271,12 +19270,12 @@ void __cdecl DB_ReleaseCollisionTileAsset(XAssetHeader param_1,DB_ReleaseType pa
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_SwapCollisionTileAsset(XAssetHeader param_1,XAssetHeader param_2)
+void __cdecl DB_SwapCollisionTileAsset(XAssetHeader from,XAssetHeader to)
 
 {
-  StaticModels_SwapCollisionTile(param_1.collisionTile,param_2.collisionTile);
-  WorldCollision_SwapCollisionTile(param_1.collisionTile,param_2.collisionTile);
-  DB_SwapXAssetDefault(param_1,param_2,ASSET_TYPE_COLLISION_TILE);
+  StaticModels_SwapCollisionTile(from.collisionTile,to.collisionTile);
+  WorldCollision_SwapCollisionTile(from.collisionTile,to.collisionTile);
+  DB_SwapXAssetDefault(from,to,ASSET_TYPE_COLLISION_TILE);
   return;
 }
 
@@ -19312,13 +19311,13 @@ void __cdecl DB_SwapCollisionTileAsset(XAssetHeader param_1,XAssetHeader param_2
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-DB_MoveCollisionTileAsset(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType param_3)
+DB_MoveCollisionTileAsset(XAssetHeader from,XAssetHeader to,DB_ReleaseType toReleaseType)
 
 {
-  StaticModels_MovingCollisionTile(param_1.collisionTile,param_2.collisionTile);
-  WorldCollision_MovingCollisionTile(param_1.collisionTile,param_2.collisionTile);
+  StaticModels_MovingCollisionTile(from.collisionTile,to.collisionTile);
+  WorldCollision_MovingCollisionTile(from.collisionTile,to.collisionTile);
   if (s_releaseXAssetHandler[0x67] != (_func___cdecl_void_XAssetHeader_DB_ReleaseType *)0x0) {
-    (*s_releaseXAssetHandler[0x67])((XAssetHeader)param_2.physicsLibrary,param_3);
+    (*s_releaseXAssetHandler[0x67])((XAssetHeader)to.physicsLibrary,toReleaseType);
   }
   if (s_largestAssetPoolItem < 0x48) {
                     /* WARNING: Subroutine does not return */
@@ -19327,9 +19326,9 @@ DB_MoveCollisionTileAsset(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseTy
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x48);
-  StaticModels_MovedCollisionTile(param_1.collisionTile,param_2.collisionTile);
-  WorldCollision_MovedCollisionTile(param_1.collisionTile,param_2.collisionTile);
+  memcpy(to.data,from.data,0x48);
+  StaticModels_MovedCollisionTile(from.collisionTile,to.collisionTile);
+  WorldCollision_MovedCollisionTile(from.collisionTile,to.collisionTile);
   return;
 }
 
@@ -19363,7 +19362,7 @@ DB_MoveCollisionTileAsset(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseTy
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CopyCollisionTileAsset(XAssetHeader param_1,XAssetHeader param_2,char *param_3)
+void __cdecl DB_CopyCollisionTileAsset(XAssetHeader from,XAssetHeader to,char *toNewAssetName)
 
 {
   if (s_largestAssetPoolItem < 0x48) {
@@ -19373,10 +19372,10 @@ void __cdecl DB_CopyCollisionTileAsset(XAssetHeader param_1,XAssetHeader param_2
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x48);
-  DB_SetXAssetHeaderName(0x67,param_2,param_3);
-  StaticModels_CopyCollisionTile(param_1.collisionTile,param_2.collisionTile);
-  WorldCollision_CopyCollisionTile(param_1.collisionTile,param_2.collisionTile);
+  memcpy(to.data,from.data,0x48);
+  DB_SetXAssetHeaderName(0x67,to,toNewAssetName);
+  StaticModels_CopyCollisionTile(from.collisionTile,to.collisionTile);
+  WorldCollision_CopyCollisionTile(from.collisionTile,to.collisionTile);
   return;
 }
 
@@ -19410,15 +19409,15 @@ void __cdecl DB_CopyCollisionTileAsset(XAssetHeader param_1,XAssetHeader param_2
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_GfxDecalVolumeMaterial(GfxDecalVolumeMaterial **param_1)
+void __cdecl Load_GfxDecalVolumeMaterial(GfxDecalVolumeMaterial **asset)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].decalVolumeMaterial = *param_1;
+  local_res8[0].decalVolumeMaterial = *asset;
   XVar1 = DB_AddXAsset(ASSET_TYPE_DECAL_VOLUME_MATERIAL,local_res8);
-  *param_1 = (GfxDecalVolumeMaterial *)XVar1;
+  *asset = (GfxDecalVolumeMaterial *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -19453,12 +19452,12 @@ void __cdecl Load_GfxDecalVolumeMaterial(GfxDecalVolumeMaterial **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_GfxDecalVolumeMaterial(GfxDecalVolumeMaterial *param_1,int param_2)
+int __cdecl Mark_GfxDecalVolumeMaterial(GfxDecalVolumeMaterial *asset,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_DECAL_VOLUME_MATERIAL,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_DECAL_VOLUME_MATERIAL,(XAssetHeader)asset,inuse);
   return iVar1;
 }
 
@@ -19492,13 +19491,13 @@ int __cdecl Mark_GfxDecalVolumeMaterial(GfxDecalVolumeMaterial *param_1,int para
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DB_CreateGfxDecalVolumeMaterial(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreateGfxDecalVolumeMaterial(XAssetHeader header,DB_CreateType createType)
 
 {
   uint *puVar1;
   uint uVar2;
   
-  uVar2 = R_DecalVolumes_GetMaterialIndex(param_1.decalVolumeMaterial);
+  uVar2 = R_DecalVolumes_GetMaterialIndex(header.decalVolumeMaterial);
   Sys_LockWrite(&s_decalVolumes.imageAtlas.atlasLock);
   if (0x5ff < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -19541,11 +19540,11 @@ void __cdecl DB_CreateGfxDecalVolumeMaterial(XAssetHeader param_1,DB_CreateType 
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseGfxDecalVolumeMaterial(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseGfxDecalVolumeMaterial(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
   R_DecalVolumes_ReleaseGfxDecalVolumeMaterial
-            (param_1.decalVolumeMaterial,param_2 == OWNS_RESOURCES);
+            (header.decalVolumeMaterial,releaseType == OWNS_RESOURCES);
   return;
 }
 
@@ -19579,14 +19578,12 @@ void __cdecl DB_ReleaseGfxDecalVolumeMaterial(XAssetHeader param_1,DB_ReleaseTyp
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_SwapGfxDecalVolumeMaterial(XAssetHeader param_1,XAssetHeader param_2)
+void __cdecl DB_SwapGfxDecalVolumeMaterial(XAssetHeader from,XAssetHeader to)
 
 {
-  R_DecalVolumes_SwapGfxDecalVolumeMaterial(param_1.decalVolumeMaterial,param_2.decalVolumeMaterial)
-  ;
-  DB_SwapXAssetDefault(param_1,param_2,ASSET_TYPE_DECAL_VOLUME_MATERIAL);
-  R_DecalVolumes_SwapGfxDecalVolumeMaterialEnd
-            (param_1.decalVolumeMaterial,param_2.decalVolumeMaterial);
+  R_DecalVolumes_SwapGfxDecalVolumeMaterial(from.decalVolumeMaterial,to.decalVolumeMaterial);
+  DB_SwapXAssetDefault(from,to,ASSET_TYPE_DECAL_VOLUME_MATERIAL);
+  R_DecalVolumes_SwapGfxDecalVolumeMaterialEnd(from.decalVolumeMaterial,to.decalVolumeMaterial);
   return;
 }
 
@@ -19620,11 +19617,11 @@ void __cdecl DB_SwapGfxDecalVolumeMaterial(XAssetHeader param_1,XAssetHeader par
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-DB_MoveGfxDecalVolumeMaterial(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType param_3)
+DB_MoveGfxDecalVolumeMaterial(XAssetHeader from,XAssetHeader to,DB_ReleaseType toReleaseType)
 
 {
   R_DecalVolumes_MoveGfxDecalVolumeMaterial
-            (param_1.decalVolumeMaterial,param_2.decalVolumeMaterial,param_3 == OWNS_RESOURCES);
+            (from.decalVolumeMaterial,to.decalVolumeMaterial,toReleaseType == OWNS_RESOURCES);
   return;
 }
 
@@ -19658,11 +19655,11 @@ DB_MoveGfxDecalVolumeMaterial(XAssetHeader param_1,XAssetHeader param_2,DB_Relea
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CopyGfxDecalVolumeMaterial(XAssetHeader param_1,XAssetHeader param_2,char *param_3)
+void __cdecl DB_CopyGfxDecalVolumeMaterial(XAssetHeader from,XAssetHeader to,char *toNewAssetName)
 
 {
   R_DecalVolumes_CopyGfxDecalVolumeMaterial
-            (param_1.decalVolumeMaterial,param_2.decalVolumeMaterial,param_3);
+            (from.decalVolumeMaterial,to.decalVolumeMaterial,toNewAssetName);
   if (s_largestAssetPoolItem < 0x68) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1f9d
@@ -19670,10 +19667,10 @@ void __cdecl DB_CopyGfxDecalVolumeMaterial(XAssetHeader param_1,XAssetHeader par
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x68);
-  DB_SetXAssetHeaderName(0x6b,param_2,param_3);
+  memcpy(to.data,from.data,0x68);
+  DB_SetXAssetHeaderName(0x6b,to,toNewAssetName);
   R_DecalVolumes_CopyGfxDecalVolumeMaterialEnd
-            (param_1.decalVolumeMaterial,param_2.decalVolumeMaterial,param_3);
+            (from.decalVolumeMaterial,to.decalVolumeMaterial,toNewAssetName);
   return;
 }
 
@@ -19707,15 +19704,15 @@ void __cdecl DB_CopyGfxDecalVolumeMaterial(XAssetHeader param_1,XAssetHeader par
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_GfxDecalVolumeMask(GfxDecalVolumeMask **param_1)
+void __cdecl Load_GfxDecalVolumeMask(GfxDecalVolumeMask **asset)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].decalVolumeMask = *param_1;
+  local_res8[0].decalVolumeMask = *asset;
   XVar1 = DB_AddXAsset(ASSET_TYPE_DECAL_VOLUME_MASK,local_res8);
-  *param_1 = (GfxDecalVolumeMask *)XVar1;
+  *asset = (GfxDecalVolumeMask *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -19750,12 +19747,12 @@ void __cdecl Load_GfxDecalVolumeMask(GfxDecalVolumeMask **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_GfxDecalVolumeMask(GfxDecalVolumeMask *param_1,int param_2)
+int __cdecl Mark_GfxDecalVolumeMask(GfxDecalVolumeMask *asset,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_DECAL_VOLUME_MASK,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_DECAL_VOLUME_MASK,(XAssetHeader)asset,inuse);
   return iVar1;
 }
 
@@ -19789,13 +19786,13 @@ int __cdecl Mark_GfxDecalVolumeMask(GfxDecalVolumeMask *param_1,int param_2)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DB_CreateGfxDecalVolumeMask(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreateGfxDecalVolumeMask(XAssetHeader header,DB_CreateType createType)
 
 {
   uint *puVar1;
   uint uVar2;
   
-  uVar2 = R_DecalVolumes_GetMaskIndex(param_1.decalVolumeMask);
+  uVar2 = R_DecalVolumes_GetMaskIndex(header.decalVolumeMask);
   Sys_LockWrite(&s_decalVolumes.imageAtlas.atlasLock);
   if (0x17f < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -19838,10 +19835,10 @@ void __cdecl DB_CreateGfxDecalVolumeMask(XAssetHeader param_1,DB_CreateType para
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseGfxDecalVolumeMask(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseGfxDecalVolumeMask(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
-  R_DecalVolumes_ReleaseGfxDecalVolumeMask(param_1.decalVolumeMask,param_2 == OWNS_RESOURCES);
+  R_DecalVolumes_ReleaseGfxDecalVolumeMask(header.decalVolumeMask,releaseType == OWNS_RESOURCES);
   return;
 }
 
@@ -19875,12 +19872,12 @@ void __cdecl DB_ReleaseGfxDecalVolumeMask(XAssetHeader param_1,DB_ReleaseType pa
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_SwapGfxDecalVolumeMask(XAssetHeader param_1,XAssetHeader param_2)
+void __cdecl DB_SwapGfxDecalVolumeMask(XAssetHeader from,XAssetHeader to)
 
 {
-  R_DecalVolumes_SwapGfxDecalVolumeMask(param_1.decalVolumeMask,param_2.decalVolumeMask);
-  DB_SwapXAssetDefault(param_1,param_2,ASSET_TYPE_DECAL_VOLUME_MASK);
-  R_DecalVolumes_SwapGfxDecalVolumeMaskEnd(param_1.decalVolumeMask,param_2.decalVolumeMask);
+  R_DecalVolumes_SwapGfxDecalVolumeMask(from.decalVolumeMask,to.decalVolumeMask);
+  DB_SwapXAssetDefault(from,to,ASSET_TYPE_DECAL_VOLUME_MASK);
+  R_DecalVolumes_SwapGfxDecalVolumeMaskEnd(from.decalVolumeMask,to.decalVolumeMask);
   return;
 }
 
@@ -19914,11 +19911,11 @@ void __cdecl DB_SwapGfxDecalVolumeMask(XAssetHeader param_1,XAssetHeader param_2
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-DB_MoveGfxDecalVolumeMask(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType param_3)
+DB_MoveGfxDecalVolumeMask(XAssetHeader from,XAssetHeader to,DB_ReleaseType toReleaseType)
 
 {
   R_DecalVolumes_MoveGfxDecalVolumeMask
-            (param_1.decalVolumeMask,param_2.decalVolumeMask,param_3 == OWNS_RESOURCES);
+            (from.decalVolumeMask,to.decalVolumeMask,toReleaseType == OWNS_RESOURCES);
   return;
 }
 
@@ -19952,10 +19949,10 @@ DB_MoveGfxDecalVolumeMask(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseTy
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CopyGfxDecalVolumeMask(XAssetHeader param_1,XAssetHeader param_2,char *param_3)
+void __cdecl DB_CopyGfxDecalVolumeMask(XAssetHeader from,XAssetHeader to,char *toNewAssetName)
 
 {
-  R_DecalVolumes_CopyGfxDecalVolumeMask(param_1.decalVolumeMask,param_2.decalVolumeMask,param_3);
+  R_DecalVolumes_CopyGfxDecalVolumeMask(from.decalVolumeMask,to.decalVolumeMask,toNewAssetName);
   if (s_largestAssetPoolItem < 0x10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1f9d
@@ -19963,9 +19960,9 @@ void __cdecl DB_CopyGfxDecalVolumeMask(XAssetHeader param_1,XAssetHeader param_2
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,0x10);
-  DB_SetXAssetHeaderName(0x6c,param_2,param_3);
-  R_DecalVolumes_CopyGfxDecalVolumeMaskEnd(param_1.decalVolumeMask,param_2.decalVolumeMask,param_3);
+  memcpy(to.data,from.data,0x10);
+  DB_SetXAssetHeaderName(0x6c,to,toNewAssetName);
+  R_DecalVolumes_CopyGfxDecalVolumeMaskEnd(from.decalVolumeMask,to.decalVolumeMask,toNewAssetName);
   return;
 }
 
@@ -19988,12 +19985,12 @@ void * __cdecl DB_GetDecalVolumeMaterialPool(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uint __cdecl DB_GetDecalVolumeMaterialIndex(GfxDecalVolumeMaterial *param_1)
+uint __cdecl DB_GetDecalVolumeMaterialIndex(GfxDecalVolumeMaterial *material)
 
 {
-  char *pcVar1;
-  int iVar2;
-  char *pcVar3;
+  char *filename;
+  int line;
+  char *expr;
   
   if (s_assetPoolMem[0x6b] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -20006,31 +20003,31 @@ uint __cdecl DB_GetDecalVolumeMaterialIndex(GfxDecalVolumeMaterial *param_1)
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (param_1 == (GfxDecalVolumeMaterial *)0x0) {
+  if (material == (GfxDecalVolumeMaterial *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(ptr)","%s");
   }
-  if ((param_1 < s_assetPools[0x6b].m_entries) ||
+  if ((material < s_assetPools[0x6b].m_entries) ||
      ((GfxDecalVolumeMaterial *)
       ((ulonglong)(s_assetPools[0x6b].m_poolSize * 0x68) + (longlong)s_assetPools[0x6b].m_entries)
-      <= param_1)) {
-    iVar2 = 0x10b;
-    pcVar3 = "(s_assetPools[assetType].IsInPool( ptr ))";
-    pcVar1 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
+      <= material)) {
+    line = 0x10b;
+    expr = "(s_assetPools[assetType].IsInPool( ptr ))";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
   }
   else {
-    if ((ulonglong)((longlong)param_1 - (longlong)s_assetPools[0x6b].m_entries) % 0x68 == 0) {
-      return (uint)((ulonglong)((longlong)param_1 - (longlong)s_assetPoolMem[0x6b]) / 0x68);
+    if ((ulonglong)((longlong)material - (longlong)s_assetPools[0x6b].m_entries) % 0x68 == 0) {
+      return (uint)((ulonglong)((longlong)material - (longlong)s_assetPoolMem[0x6b]) / 0x68);
     }
-    iVar2 = 0x7f;
-    pcVar3 = 
+    line = 0x7f;
+    expr = 
     "(( ( reinterpret_cast<uintptr_t>( ptr ) - reinterpret_cast<uintptr_t>( m_entries ) ) % m_elementSize ) == 0)"
     ;
-    pcVar1 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler(pcVar1,iVar2,ASSERT_TYPE_ASSERT,pcVar3,"%s");
+  CoreAssert_Handler(filename,line,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -20041,7 +20038,7 @@ uint __cdecl DB_GetDecalVolumeMaterialIndex(GfxDecalVolumeMaterial *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-GfxDecalVolumeMaterial * __cdecl DB_GetDecalVolumeMaterialAtIndex(uint param_1)
+GfxDecalVolumeMaterial * __cdecl DB_GetDecalVolumeMaterialAtIndex(uint index)
 
 {
   if (s_assetPoolMem[0x6b] == (void *)0x0) {
@@ -20055,14 +20052,14 @@ GfxDecalVolumeMaterial * __cdecl DB_GetDecalVolumeMaterialAtIndex(uint param_1)
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (0x5ff < param_1) {
+  if (0x5ff < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xfd,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( DB_GetPoolSize( assetType ) )",
                        "index doesn\'t index DB_GetPoolSize( assetType )\n\t%i not in [0, %i)");
   }
-  return (GfxDecalVolumeMaterial *)((ulonglong)param_1 * 0x68 + (longlong)s_assetPoolMem[0x6b]);
+  return (GfxDecalVolumeMaterial *)((ulonglong)index * 0x68 + (longlong)s_assetPoolMem[0x6b]);
 }
 
 
@@ -20084,12 +20081,12 @@ void * __cdecl DB_GetDecalVolumeMaskPool(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-uint __cdecl DB_GetDecalVolumeMaskIndex(GfxDecalVolumeMask *param_1)
+uint __cdecl DB_GetDecalVolumeMaskIndex(GfxDecalVolumeMask *mask)
 
 {
-  char *pcVar1;
-  int iVar2;
-  char *pcVar3;
+  char *filename;
+  int line;
+  char *expr;
   
   if (s_assetPoolMem[0x6c] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -20102,31 +20099,31 @@ uint __cdecl DB_GetDecalVolumeMaskIndex(GfxDecalVolumeMask *param_1)
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (param_1 == (GfxDecalVolumeMask *)0x0) {
+  if (mask == (GfxDecalVolumeMask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h",0x7a,
                        ASSERT_TYPE_ASSERT,"(ptr)","%s");
   }
-  if ((param_1 < s_assetPools[0x6c].m_entries) ||
+  if ((mask < s_assetPools[0x6c].m_entries) ||
      ((GfxDecalVolumeMask *)
       ((ulonglong)(s_assetPools[0x6c].m_poolSize * 0x10) + (longlong)s_assetPools[0x6c].m_entries)
-      <= param_1)) {
-    iVar2 = 0x10b;
-    pcVar3 = "(s_assetPools[assetType].IsInPool( ptr ))";
-    pcVar1 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
+      <= mask)) {
+    line = 0x10b;
+    expr = "(s_assetPools[assetType].IsInPool( ptr ))";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp";
   }
   else {
-    if ((ulonglong)((longlong)param_1 - (longlong)s_assetPools[0x6c].m_entries) % 0x10 == 0) {
-      return (uint)((ulonglong)((longlong)param_1 - (longlong)s_assetPoolMem[0x6c]) >> 4);
+    if ((ulonglong)((longlong)mask - (longlong)s_assetPools[0x6c].m_entries) % 0x10 == 0) {
+      return (uint)((ulonglong)((longlong)mask - (longlong)s_assetPoolMem[0x6c]) >> 4);
     }
-    iVar2 = 0x7f;
-    pcVar3 = 
+    line = 0x7f;
+    expr = 
     "(( ( reinterpret_cast<uintptr_t>( ptr ) - reinterpret_cast<uintptr_t>( m_entries ) ) % m_elementSize ) == 0)"
     ;
-    pcVar1 = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
+    filename = "c:\\workspace\\iw8\\code_source\\src\\database\\db_assetpool.h";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler(pcVar1,iVar2,ASSERT_TYPE_ASSERT,pcVar3,"%s");
+  CoreAssert_Handler(filename,line,ASSERT_TYPE_ASSERT,expr,"%s");
 }
 
 
@@ -20137,7 +20134,7 @@ uint __cdecl DB_GetDecalVolumeMaskIndex(GfxDecalVolumeMask *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-GfxDecalVolumeMask * __cdecl DB_GetDecalVolumeMaskAtIndex(uint param_1)
+GfxDecalVolumeMask * __cdecl DB_GetDecalVolumeMaskAtIndex(uint index)
 
 {
   if (s_assetPoolMem[0x6c] == (void *)0x0) {
@@ -20151,14 +20148,14 @@ GfxDecalVolumeMask * __cdecl DB_GetDecalVolumeMaskAtIndex(uint param_1)
                        ASSERT_TYPE_ASSERT,
                        "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
   }
-  if (0x17f < param_1) {
+  if (0x17f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xfd,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( DB_GetPoolSize( assetType ) )",
                        "index doesn\'t index DB_GetPoolSize( assetType )\n\t%i not in [0, %i)");
   }
-  return (GfxDecalVolumeMask *)((ulonglong)param_1 * 0x10 + (longlong)s_assetPoolMem[0x6c]);
+  return (GfxDecalVolumeMask *)((ulonglong)index * 0x10 + (longlong)s_assetPoolMem[0x6c]);
 }
 
 
@@ -20191,15 +20188,15 @@ GfxDecalVolumeMask * __cdecl DB_GetDecalVolumeMaskAtIndex(uint param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_DynEntityList(DynEntityList **param_1)
+void __cdecl Load_DynEntityList(DynEntityList **dynEntityListPtr)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].dynEntityList = *param_1;
+  local_res8[0].dynEntityList = *dynEntityListPtr;
   XVar1 = DB_AddXAsset(ASSET_TYPE_DYNENTITY_LIST,local_res8);
-  *param_1 = (DynEntityList *)XVar1;
+  *dynEntityListPtr = (DynEntityList *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -20234,12 +20231,12 @@ void __cdecl Load_DynEntityList(DynEntityList **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_DynEntityListAsset(DynEntityList *param_1,int param_2)
+int __cdecl Mark_DynEntityListAsset(DynEntityList *dynEntityList,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_DYNENTITY_LIST,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_DYNENTITY_LIST,(XAssetHeader)dynEntityList,inuse);
   return iVar1;
 }
 
@@ -20275,7 +20272,7 @@ int __cdecl Mark_DynEntityListAsset(DynEntityList *param_1,int param_2)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl DB_CreateDynEntityListAsset(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreateDynEntityListAsset(XAssetHeader header,DB_CreateType createType)
 
 {
   ushort uVar1;
@@ -20286,9 +20283,9 @@ void __cdecl DB_CreateDynEntityListAsset(XAssetHeader param_1,DB_CreateType para
   SpatialPartition_TransientPopulation *pSVar6;
   PhysicsSFXEventAsset **ppPVar7;
   int iVar8;
-  LocalClientNum_t LVar9;
+  LocalClientNum_t localClientNum;
   
-  if (param_2 != NEW_LIVE_HEAD) {
+  if (createType != NEW_LIVE_HEAD) {
     return;
   }
   if (!s_dynEntInitialized) {
@@ -20297,14 +20294,14 @@ void __cdecl DB_CreateDynEntityListAsset(XAssetHeader param_1,DB_CreateType para
                        ASSERT_TYPE_ASSERT,"(DynEnt_IsInitialized())",
                        "%s\n\tTrying to addDynEntityList to unitialized dynEnt system.");
   }
-  LVar9 = LOCAL_CLIENT_0;
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  localClientNum = LOCAL_CLIENT_0;
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0x7c,
                        ASSERT_TYPE_ASSERT,"( dynEntityList ) != ( nullptr )","%s != %s\n\t%p, %p");
   }
-  if ((param_1.model)->numsurfs != 0x600) {
-    if (0x5ff < (param_1.model)->numsurfs) {
+  if ((header.model)->numsurfs != 0x600) {
+    if (0x5ff < (header.model)->numsurfs) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0x81,
                          ASSERT_TYPE_ASSERT,
@@ -20315,36 +20312,36 @@ void __cdecl DB_CreateDynEntityListAsset(XAssetHeader param_1,DB_CreateType para
     }
     Sys_ProfBeginNamedEvent(0xffffa500,"DynEnt_AddDynEntityList");
     iVar8 = cl_maxLocalClients;
-    if (g_dynEntityLists[(param_1.model)->numsurfs].index != DEFAULT_DYNENTITY_LIST_ID) {
+    if (g_dynEntityLists[(header.model)->numsurfs].index != DEFAULT_DYNENTITY_LIST_ID) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0x86,
                          ASSERT_TYPE_ASSERT,
                          "( g_dynEntityLists[dynEntityList->index].index ) == ( DYNENTITY_LIST_ID_INVALID )"
                          ,"%s == %s\n\t%u, %u");
     }
-    uVar1 = (param_1.model)->numsurfs;
-    pcVar2 = (param_1.physicsAsset)->havokData;
-    pcVar3 = (param_1.physicsLibrary)->havokData;
-    pDVar4 = (DynEntityDef *)(param_1.physicsFXShape)->soundAlias;
-    g_dynEntityLists[uVar1].name = (param_1.physicsLibrary)->name;
+    uVar1 = (header.model)->numsurfs;
+    pcVar2 = (header.physicsAsset)->havokData;
+    pcVar3 = (header.physicsLibrary)->havokData;
+    pDVar4 = (DynEntityDef *)(header.physicsFXShape)->soundAlias;
+    g_dynEntityLists[uVar1].name = (header.physicsLibrary)->name;
     *(char **)&g_dynEntityLists[uVar1].index = pcVar2;
     *(char **)(g_dynEntityLists[uVar1].dynEntCount + 1) = pcVar3;
     g_dynEntityLists[uVar1].dynEntDefList[0] = pDVar4;
-    pSVar5 = (SpatialPartition_TransientPopulation *)(param_1.physicsAsset)->bodyContents;
-    pSVar6 = (SpatialPartition_TransientPopulation *)(param_1.parts)->randomDataByte;
-    ppPVar7 = (param_1.physicsAsset)->sfxEventAssets;
+    pSVar5 = (SpatialPartition_TransientPopulation *)(header.physicsAsset)->bodyContents;
+    pSVar6 = (SpatialPartition_TransientPopulation *)(header.parts)->randomDataByte;
+    ppPVar7 = (header.physicsAsset)->sfxEventAssets;
     g_dynEntityLists[uVar1].dynEntDefList[1] =
-         (DynEntityDef *)(param_1.physicsAsset)->simulationCategories;
+         (DynEntityDef *)(header.physicsAsset)->simulationCategories;
     g_dynEntityLists[uVar1].dynEntSpatialPopulation[0] = pSVar5;
     g_dynEntityLists[uVar1].dynEntSpatialPopulation[1] = pSVar6;
     *(PhysicsSFXEventAsset ***)&g_dynEntityLists[uVar1].dynEntNoSpatialList = ppPVar7;
     if (0 < iVar8) {
       do {
-        DynEntCL_DynEntityListAdded(LVar9,(param_1.dynEntityList)->index);
-        LVar9 = LVar9 + LOCAL_CLIENT_1;
-      } while ((int)LVar9 < cl_maxLocalClients);
+        DynEntCL_DynEntityListAdded(localClientNum,(header.dynEntityList)->index);
+        localClientNum = localClientNum + LOCAL_CLIENT_1;
+      } while ((int)localClientNum < cl_maxLocalClients);
     }
-    DynEntCL_Spatial_DynEntityListAdded((param_1.dynEntityList)->index);
+    DynEntCL_Spatial_DynEntityListAdded((header.dynEntityList)->index);
     Sys_ProfEndNamedEvent();
   }
   return;
@@ -20380,14 +20377,14 @@ void __cdecl DB_CreateDynEntityListAsset(XAssetHeader param_1,DB_CreateType para
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseDynEntityListAsset(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseDynEntityListAsset(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
   bool bVar1;
   
-  if ((param_2 == OWNS_RESOURCES) &&
-     (bVar1 = DB_IsLiveHeadAssetNonLocking(ASSET_TYPE_DYNENTITY_LIST,param_1), bVar1)) {
-    DynEnt_RemoveDynEntityList(param_1.dynEntityList);
+  if ((releaseType == OWNS_RESOURCES) &&
+     (bVar1 = DB_IsLiveHeadAssetNonLocking(ASSET_TYPE_DYNENTITY_LIST,header), bVar1)) {
+    DynEnt_RemoveDynEntityList(header.dynEntityList);
   }
   return;
 }
@@ -20421,7 +20418,7 @@ void __cdecl DB_ReleaseDynEntityListAsset(XAssetHeader param_1,DB_ReleaseType pa
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_SwapDynEntityListAsset(XAssetHeader param_1,XAssetHeader param_2)
+void __cdecl DB_SwapDynEntityListAsset(XAssetHeader from,XAssetHeader to)
 
 {
   DynEntityListId DVar1;
@@ -20453,48 +20450,48 @@ void __cdecl DB_SwapDynEntityListAsset(XAssetHeader param_1,XAssetHeader param_2
   if (bVar16) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143d65a40);
   }
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (from.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0xdd,
                        ASSERT_TYPE_ASSERT,"(fromList)","%s");
   }
-  if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (to.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0xde,
                        ASSERT_TYPE_ASSERT,"(toList)","%s");
   }
-  if ((param_1.model)->numsurfs != (param_2.model)->numsurfs) {
+  if ((from.model)->numsurfs != (to.model)->numsurfs) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0xdf,
                        ASSERT_TYPE_ASSERT,"( fromList->index ) == ( toList->index )",
                        "%s == %s\n\t%u, %u");
   }
-  if ((param_2.model)->numsurfs == 0x600) {
-    (param_2.physicsLibrary)->name = pcStack_48;
-    (param_2.physicsAsset)->havokData = pcStack_40;
-    (param_2.physicsLibrary)->havokData = pcStack_38;
-    (param_2.physicsFXShape)->soundAlias = pcStack_30;
-    (param_2.physicsAsset)->simulationCategories = pPStack_28;
-    (param_2.physicsAsset)->bodyContents = puStack_20;
-    (param_2.parts)->randomDataByte = puStack_18;
-    (param_2.physicsAsset)->sfxEventAssets = ppPStack_10;
-    pcVar2 = (param_2.physicsAsset)->havokData;
-    pcVar3 = (param_2.physicsLibrary)->havokData;
-    pcVar4 = (param_2.physicsFXShape)->soundAlias;
-    (param_1.physicsLibrary)->name = (param_2.physicsLibrary)->name;
-    (param_1.physicsAsset)->havokData = pcVar2;
-    (param_1.physicsLibrary)->havokData = pcVar3;
-    (param_1.physicsFXShape)->soundAlias = pcVar4;
-    puVar5 = (param_2.physicsAsset)->bodyContents;
-    puVar6 = (param_2.parts)->randomDataByte;
-    ppPVar7 = (param_2.physicsAsset)->sfxEventAssets;
-    (param_1.physicsAsset)->simulationCategories = (param_2.physicsAsset)->simulationCategories;
-    (param_1.physicsAsset)->bodyContents = puVar5;
-    (param_1.parts)->randomDataByte = puVar6;
-    (param_1.physicsAsset)->sfxEventAssets = ppPVar7;
+  if ((to.model)->numsurfs == 0x600) {
+    (to.physicsLibrary)->name = pcStack_48;
+    (to.physicsAsset)->havokData = pcStack_40;
+    (to.physicsLibrary)->havokData = pcStack_38;
+    (to.physicsFXShape)->soundAlias = pcStack_30;
+    (to.physicsAsset)->simulationCategories = pPStack_28;
+    (to.physicsAsset)->bodyContents = puStack_20;
+    (to.parts)->randomDataByte = puStack_18;
+    (to.physicsAsset)->sfxEventAssets = ppPStack_10;
+    pcVar2 = (to.physicsAsset)->havokData;
+    pcVar3 = (to.physicsLibrary)->havokData;
+    pcVar4 = (to.physicsFXShape)->soundAlias;
+    (from.physicsLibrary)->name = (to.physicsLibrary)->name;
+    (from.physicsAsset)->havokData = pcVar2;
+    (from.physicsLibrary)->havokData = pcVar3;
+    (from.physicsFXShape)->soundAlias = pcVar4;
+    puVar5 = (to.physicsAsset)->bodyContents;
+    puVar6 = (to.parts)->randomDataByte;
+    ppPVar7 = (to.physicsAsset)->sfxEventAssets;
+    (from.physicsAsset)->simulationCategories = (to.physicsAsset)->simulationCategories;
+    (from.physicsAsset)->bodyContents = puVar5;
+    (from.parts)->randomDataByte = puVar6;
+    (from.physicsAsset)->sfxEventAssets = ppPVar7;
   }
   else {
-    if (0x5ff < (param_2.model)->numsurfs) {
+    if (0x5ff < (to.model)->numsurfs) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0xe8,
                          ASSERT_TYPE_ASSERT,
@@ -20502,41 +20499,41 @@ void __cdecl DB_SwapDynEntityListAsset(XAssetHeader param_1,XAssetHeader param_2
                          "toList->index doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)"
                         );
     }
-    DVar1 = (param_2.model)->numsurfs;
+    DVar1 = (to.model)->numsurfs;
     if (g_dynEntityLists[DVar1].index == DVar1) {
       g_dynEntityLists[DVar1].index = DEFAULT_DYNENTITY_LIST_ID;
     }
-    pcVar2 = (param_1.physicsAsset)->havokData;
-    pcVar3 = (param_1.physicsLibrary)->havokData;
-    pcVar4 = (param_1.physicsFXShape)->soundAlias;
-    pcVar8 = (param_2.physicsLibrary)->name;
-    pcVar9 = (param_2.physicsAsset)->havokData;
-    pcVar10 = (param_2.physicsLibrary)->havokData;
-    pcVar11 = (param_2.physicsFXShape)->soundAlias;
-    pPVar12 = (param_2.physicsAsset)->simulationCategories;
-    puVar5 = (param_2.physicsAsset)->bodyContents;
-    puVar6 = (param_2.parts)->randomDataByte;
-    ppPVar7 = (param_2.physicsAsset)->sfxEventAssets;
-    (param_2.physicsLibrary)->name = (param_1.physicsLibrary)->name;
-    (param_2.physicsAsset)->havokData = pcVar2;
-    (param_2.physicsLibrary)->havokData = pcVar3;
-    (param_2.physicsFXShape)->soundAlias = pcVar4;
-    puVar13 = (param_1.physicsAsset)->bodyContents;
-    puVar14 = (param_1.parts)->randomDataByte;
-    ppPVar15 = (param_1.physicsAsset)->sfxEventAssets;
-    (param_2.physicsAsset)->simulationCategories = (param_1.physicsAsset)->simulationCategories;
-    (param_2.physicsAsset)->bodyContents = puVar13;
-    (param_2.parts)->randomDataByte = puVar14;
-    (param_2.physicsAsset)->sfxEventAssets = ppPVar15;
-    (param_1.physicsLibrary)->name = pcVar8;
-    (param_1.physicsAsset)->havokData = pcVar9;
-    (param_1.physicsLibrary)->havokData = pcVar10;
-    (param_1.physicsFXShape)->soundAlias = pcVar11;
-    (param_1.physicsAsset)->simulationCategories = pPVar12;
-    (param_1.physicsAsset)->bodyContents = puVar5;
-    (param_1.parts)->randomDataByte = puVar6;
-    (param_1.physicsAsset)->sfxEventAssets = ppPVar7;
-    DynEnt_AddDynEntityList(param_2.dynEntityList);
+    pcVar2 = (from.physicsAsset)->havokData;
+    pcVar3 = (from.physicsLibrary)->havokData;
+    pcVar4 = (from.physicsFXShape)->soundAlias;
+    pcVar8 = (to.physicsLibrary)->name;
+    pcVar9 = (to.physicsAsset)->havokData;
+    pcVar10 = (to.physicsLibrary)->havokData;
+    pcVar11 = (to.physicsFXShape)->soundAlias;
+    pPVar12 = (to.physicsAsset)->simulationCategories;
+    puVar5 = (to.physicsAsset)->bodyContents;
+    puVar6 = (to.parts)->randomDataByte;
+    ppPVar7 = (to.physicsAsset)->sfxEventAssets;
+    (to.physicsLibrary)->name = (from.physicsLibrary)->name;
+    (to.physicsAsset)->havokData = pcVar2;
+    (to.physicsLibrary)->havokData = pcVar3;
+    (to.physicsFXShape)->soundAlias = pcVar4;
+    puVar13 = (from.physicsAsset)->bodyContents;
+    puVar14 = (from.parts)->randomDataByte;
+    ppPVar15 = (from.physicsAsset)->sfxEventAssets;
+    (to.physicsAsset)->simulationCategories = (from.physicsAsset)->simulationCategories;
+    (to.physicsAsset)->bodyContents = puVar13;
+    (to.parts)->randomDataByte = puVar14;
+    (to.physicsAsset)->sfxEventAssets = ppPVar15;
+    (from.physicsLibrary)->name = pcVar8;
+    (from.physicsAsset)->havokData = pcVar9;
+    (from.physicsLibrary)->havokData = pcVar10;
+    (from.physicsFXShape)->soundAlias = pcVar11;
+    (from.physicsAsset)->simulationCategories = pPVar12;
+    (from.physicsAsset)->bodyContents = puVar5;
+    (from.parts)->randomDataByte = puVar6;
+    (from.physicsAsset)->sfxEventAssets = ppPVar7;
+    DynEnt_AddDynEntityList(to.dynEntityList);
   }
   return;
 }
@@ -20571,7 +20568,7 @@ void __cdecl DB_SwapDynEntityListAsset(XAssetHeader param_1,XAssetHeader param_2
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-DB_MoveDynEntityListAsset(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseType param_3)
+DB_MoveDynEntityListAsset(XAssetHeader from,XAssetHeader to,DB_ReleaseType toReleaseType)
 
 {
   DynEntityListId DVar1;
@@ -20583,35 +20580,35 @@ DB_MoveDynEntityListAsset(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseTy
   PhysicsSFXEventAsset **ppPVar7;
   bool bVar8;
   
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (from.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0x106,
                        ASSERT_TYPE_ASSERT,"(fromList)","%s");
   }
-  if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (to.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0x107,
                        ASSERT_TYPE_ASSERT,"(toList)","%s");
   }
-  if ((param_1.model)->numsurfs == 0x600) {
-    DynEnt_RemoveDynEntityList(param_2.dynEntityList);
-    pcVar2 = (param_1.physicsAsset)->havokData;
-    pcVar3 = (param_1.physicsLibrary)->havokData;
-    pcVar4 = (param_1.physicsFXShape)->soundAlias;
-    (param_2.physicsLibrary)->name = (param_1.physicsLibrary)->name;
-    (param_2.physicsAsset)->havokData = pcVar2;
-    (param_2.physicsLibrary)->havokData = pcVar3;
-    (param_2.physicsFXShape)->soundAlias = pcVar4;
-    puVar5 = (param_1.physicsAsset)->bodyContents;
-    puVar6 = (param_1.parts)->randomDataByte;
-    ppPVar7 = (param_1.physicsAsset)->sfxEventAssets;
-    (param_2.physicsAsset)->simulationCategories = (param_1.physicsAsset)->simulationCategories;
-    (param_2.physicsAsset)->bodyContents = puVar5;
-    (param_2.parts)->randomDataByte = puVar6;
-    (param_2.physicsAsset)->sfxEventAssets = ppPVar7;
+  if ((from.model)->numsurfs == 0x600) {
+    DynEnt_RemoveDynEntityList(to.dynEntityList);
+    pcVar2 = (from.physicsAsset)->havokData;
+    pcVar3 = (from.physicsLibrary)->havokData;
+    pcVar4 = (from.physicsFXShape)->soundAlias;
+    (to.physicsLibrary)->name = (from.physicsLibrary)->name;
+    (to.physicsAsset)->havokData = pcVar2;
+    (to.physicsLibrary)->havokData = pcVar3;
+    (to.physicsFXShape)->soundAlias = pcVar4;
+    puVar5 = (from.physicsAsset)->bodyContents;
+    puVar6 = (from.parts)->randomDataByte;
+    ppPVar7 = (from.physicsAsset)->sfxEventAssets;
+    (to.physicsAsset)->simulationCategories = (from.physicsAsset)->simulationCategories;
+    (to.physicsAsset)->bodyContents = puVar5;
+    (to.parts)->randomDataByte = puVar6;
+    (to.physicsAsset)->sfxEventAssets = ppPVar7;
     return;
   }
-  if (0x5ff < (param_1.model)->numsurfs) {
+  if (0x5ff < (from.model)->numsurfs) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0x112,
                        ASSERT_TYPE_ASSERT,
@@ -20619,36 +20616,36 @@ DB_MoveDynEntityListAsset(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseTy
                        "fromList->index doesn\'t index MAX_DYNENTITY_LIST_DEFS\n\t%i not in [0, %i)"
                       );
   }
-  DVar1 = (param_2.model)->numsurfs;
+  DVar1 = (to.model)->numsurfs;
   if ((DVar1 != DEFAULT_DYNENTITY_LIST_ID) && (g_dynEntityLists[DVar1].index == DVar1)) {
     bVar8 = DynEntCl_IsAnyClientInitialized();
     if (bVar8) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143d65cb0);
     }
-    DynEnt_RemoveDynEntityList(param_2.dynEntityList);
+    DynEnt_RemoveDynEntityList(to.dynEntityList);
   }
-  if (g_dynEntityLists[(param_1.model)->numsurfs].index != DEFAULT_DYNENTITY_LIST_ID) {
+  if (g_dynEntityLists[(from.model)->numsurfs].index != DEFAULT_DYNENTITY_LIST_ID) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.cpp",0x11d,
                        ASSERT_TYPE_ASSERT,
                        "( g_dynEntityLists[fromList->index].index ) == ( DYNENTITY_LIST_ID_INVALID )"
                        ,"%s == %s\n\t%u, %u");
   }
-  pcVar2 = (param_1.physicsAsset)->havokData;
-  pcVar3 = (param_1.physicsLibrary)->havokData;
-  pcVar4 = (param_1.physicsFXShape)->soundAlias;
-  (param_2.physicsLibrary)->name = (param_1.physicsLibrary)->name;
-  (param_2.physicsAsset)->havokData = pcVar2;
-  (param_2.physicsLibrary)->havokData = pcVar3;
-  (param_2.physicsFXShape)->soundAlias = pcVar4;
-  puVar5 = (param_1.physicsAsset)->bodyContents;
-  puVar6 = (param_1.parts)->randomDataByte;
-  ppPVar7 = (param_1.physicsAsset)->sfxEventAssets;
-  (param_2.physicsAsset)->simulationCategories = (param_1.physicsAsset)->simulationCategories;
-  (param_2.physicsAsset)->bodyContents = puVar5;
-  (param_2.parts)->randomDataByte = puVar6;
-  (param_2.physicsAsset)->sfxEventAssets = ppPVar7;
-  DynEnt_AddDynEntityList(param_2.dynEntityList);
+  pcVar2 = (from.physicsAsset)->havokData;
+  pcVar3 = (from.physicsLibrary)->havokData;
+  pcVar4 = (from.physicsFXShape)->soundAlias;
+  (to.physicsLibrary)->name = (from.physicsLibrary)->name;
+  (to.physicsAsset)->havokData = pcVar2;
+  (to.physicsLibrary)->havokData = pcVar3;
+  (to.physicsFXShape)->soundAlias = pcVar4;
+  puVar5 = (from.physicsAsset)->bodyContents;
+  puVar6 = (from.parts)->randomDataByte;
+  ppPVar7 = (from.physicsAsset)->sfxEventAssets;
+  (to.physicsAsset)->simulationCategories = (from.physicsAsset)->simulationCategories;
+  (to.physicsAsset)->bodyContents = puVar5;
+  (to.parts)->randomDataByte = puVar6;
+  (to.physicsAsset)->sfxEventAssets = ppPVar7;
+  DynEnt_AddDynEntityList(to.dynEntityList);
   return;
 }
 
@@ -20681,11 +20678,11 @@ DB_MoveDynEntityListAsset(XAssetHeader param_1,XAssetHeader param_2,DB_ReleaseTy
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CopyDynEntityListAsset(XAssetHeader param_1,XAssetHeader param_2,char *param_3)
+void __cdecl DB_CopyDynEntityListAsset(XAssetHeader from,XAssetHeader to,char *toNewAssetName)
 
 {
-  DynEnt_CopyDynEntityList(param_1.dynEntityList,param_2.dynEntityList);
-  DB_SetXAssetHeaderName(0x6d,param_2,param_3);
+  DynEnt_CopyDynEntityList(from.dynEntityList,to.dynEntityList);
+  DB_SetXAssetHeaderName(0x6d,to,toNewAssetName);
   return;
 }
 
@@ -20719,15 +20716,15 @@ void __cdecl DB_CopyDynEntityListAsset(XAssetHeader param_1,XAssetHeader param_2
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_MapEdgeList(MapEdgeList **param_1)
+void __cdecl Load_MapEdgeList(MapEdgeList **mapEdgeListPtr)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].mapEdgeList = *param_1;
+  local_res8[0].mapEdgeList = *mapEdgeListPtr;
   XVar1 = DB_AddXAsset(ASSET_TYPE_EDGE_LIST,local_res8);
-  *param_1 = (MapEdgeList *)XVar1;
+  *mapEdgeListPtr = (MapEdgeList *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -20762,12 +20759,12 @@ void __cdecl Load_MapEdgeList(MapEdgeList **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_MapEdgeListAsset(MapEdgeList *param_1,int param_2)
+int __cdecl Mark_MapEdgeListAsset(MapEdgeList *mapEdgeList,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_EDGE_LIST,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_EDGE_LIST,(XAssetHeader)mapEdgeList,inuse);
   return iVar1;
 }
 
@@ -20800,10 +20797,10 @@ int __cdecl Mark_MapEdgeListAsset(MapEdgeList *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreateMapEdgeListAsset(XAssetHeader param_1,DB_CreateType param_2)
+void __cdecl DB_CreateMapEdgeListAsset(XAssetHeader header,DB_CreateType createType)
 
 {
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\edgelist.cpp",8,
                        ASSERT_TYPE_ASSERT,"(mapEdgeList)","%s");
@@ -20842,14 +20839,14 @@ void __cdecl DB_CreateMapEdgeListAsset(XAssetHeader param_1,DB_CreateType param_
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseMapEdgeListAsset(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseMapEdgeListAsset(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
   bool bVar1;
   
-  if ((param_2 == OWNS_RESOURCES) &&
-     (bVar1 = DB_IsLiveHeadAssetNonLocking(ASSET_TYPE_EDGE_LIST,param_1), bVar1)) {
-    MapEdgeList_Remove(param_1.mapEdgeList);
+  if ((releaseType == OWNS_RESOURCES) &&
+     (bVar1 = DB_IsLiveHeadAssetNonLocking(ASSET_TYPE_EDGE_LIST,header), bVar1)) {
+    MapEdgeList_Remove(header.mapEdgeList);
   }
   return;
 }
@@ -20884,17 +20881,17 @@ void __cdecl DB_ReleaseMapEdgeListAsset(XAssetHeader param_1,DB_ReleaseType para
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_DLogSchemaAsset(DLogSchema **param_1)
+void __cdecl Load_DLogSchemaAsset(DLogSchema **dlogSchema)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].dlogSchema = *param_1;
+  local_res8[0].dlogSchema = *dlogSchema;
   XVar1 = DB_AddXAsset(ASSET_TYPE_DLOG_SCHEMA,local_res8);
-  *param_1 = (DLogSchema *)XVar1;
+  *dlogSchema = (DLogSchema *)XVar1;
   DB_PostAddXAsset();
-  DLog_PostLoad(*param_1);
+  DLog_PostLoad(*dlogSchema);
   return;
 }
 
@@ -20928,12 +20925,12 @@ void __cdecl Load_DLogSchemaAsset(DLogSchema **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_DLogSchemaAsset(DLogSchema *param_1,int param_2)
+int __cdecl Mark_DLogSchemaAsset(DLogSchema *dlogSchema,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_DLOG_SCHEMA,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_DLOG_SCHEMA,(XAssetHeader)dlogSchema,inuse);
   return iVar1;
 }
 
@@ -20967,15 +20964,15 @@ int __cdecl Mark_DLogSchemaAsset(DLogSchema *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_ExecutionDefAsset(ExecutionDef **param_1)
+void __cdecl Load_ExecutionDefAsset(ExecutionDef **executionDef)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].executionDef = *param_1;
+  local_res8[0].executionDef = *executionDef;
   XVar1 = DB_AddXAsset(ASSET_TYPE_EXECUTION,local_res8);
-  *param_1 = (ExecutionDef *)XVar1;
+  *executionDef = (ExecutionDef *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -21010,12 +21007,12 @@ void __cdecl Load_ExecutionDefAsset(ExecutionDef **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_ExecutionDefAsset(ExecutionDef *param_1,int param_2)
+int __cdecl Mark_ExecutionDefAsset(ExecutionDef *executionDef,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_EXECUTION,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_EXECUTION,(XAssetHeader)executionDef,inuse);
   return iVar1;
 }
 
@@ -21049,15 +21046,15 @@ int __cdecl Mark_ExecutionDefAsset(ExecutionDef *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_CarryObjectDefAsset(CarryObjectDef **param_1)
+void __cdecl Load_CarryObjectDefAsset(CarryObjectDef **carryObjectDef)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].carryObjectDef = *param_1;
+  local_res8[0].carryObjectDef = *carryObjectDef;
   XVar1 = DB_AddXAsset(ASSET_TYPE_CARRYOBJECT,local_res8);
-  *param_1 = (CarryObjectDef *)XVar1;
+  *carryObjectDef = (CarryObjectDef *)XVar1;
   DB_PostAddXAsset();
   return;
 }
@@ -21092,12 +21089,12 @@ void __cdecl Load_CarryObjectDefAsset(CarryObjectDef **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_CarryObjectDefAsset(CarryObjectDef *param_1,int param_2)
+int __cdecl Mark_CarryObjectDefAsset(CarryObjectDef *carryObjectDef,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_CARRYOBJECT,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_CARRYOBJECT,(XAssetHeader)carryObjectDef,inuse);
   return iVar1;
 }
 
@@ -21131,17 +21128,17 @@ int __cdecl Mark_CarryObjectDefAsset(CarryObjectDef *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl Load_SoundBankListDefAsset(SoundBankListDef **param_1)
+void __cdecl Load_SoundBankListDefAsset(SoundBankListDef **soundBankListDef)
 
 {
   XAssetHeader XVar1;
   XAssetHeader local_res8 [4];
   
-  local_res8[0].soundBankListDef = *param_1;
+  local_res8[0].soundBankListDef = *soundBankListDef;
   XVar1 = DB_AddXAsset(ASSET_TYPE_SOUNDBANKLIST,local_res8);
-  *param_1 = (SoundBankListDef *)XVar1;
+  *soundBankListDef = (SoundBankListDef *)XVar1;
   DB_PostAddXAsset();
-  BG_LoadSoundBankList(*param_1);
+  BG_LoadSoundBankList(*soundBankListDef);
   return;
 }
 
@@ -21175,12 +21172,12 @@ void __cdecl Load_SoundBankListDefAsset(SoundBankListDef **param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-int __cdecl Mark_SoundBankListDefAsset(SoundBankListDef *param_1,int param_2)
+int __cdecl Mark_SoundBankListDefAsset(SoundBankListDef *soundBankListDef,int inuse)
 
 {
   int iVar1;
   
-  iVar1 = DB_MarkXAsset(ASSET_TYPE_SOUNDBANKLIST,(XAssetHeader)param_1,param_2);
+  iVar1 = DB_MarkXAsset(ASSET_TYPE_SOUNDBANKLIST,(XAssetHeader)soundBankListDef,inuse);
   return iVar1;
 }
 
@@ -21214,18 +21211,18 @@ int __cdecl Mark_SoundBankListDefAsset(SoundBankListDef *param_1,int param_2)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseSoundBankListDefAsset(XAssetHeader param_1,DB_ReleaseType param_2)
+void __cdecl DB_ReleaseSoundBankListDefAsset(XAssetHeader header,DB_ReleaseType releaseType)
 
 {
-  if (param_2 != OWNS_RESOURCES) {
+  if (releaseType != OWNS_RESOURCES) {
     return;
   }
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_soundbanklist.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(soundBankList)","%s");
   }
-  if ((PhysicsLibrary *)s_soundBankList != param_1.physicsLibrary) {
+  if ((PhysicsLibrary *)s_soundBankList != header.physicsLibrary) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_soundbanklist.cpp",0x12,
                        ASSERT_TYPE_ASSERT,"(s_soundBankList == soundBankList)","%s");
@@ -21239,54 +21236,54 @@ void __cdecl DB_ReleaseSoundBankListDefAsset(XAssetHeader param_1,DB_ReleaseType
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_InitPoolHeader(XAssetType param_1)
+void __cdecl DB_InitPoolHeader(XAssetType type)
 
 {
-  uint uVar1;
-  uint uVar2;
-  longlong lVar3;
+  uint poolSize;
+  uint elementSize;
+  longlong lVar1;
   
-  lVar3 = (longlong)(int)param_1;
-  if (s_assetPoolMem[lVar3] != (void *)0x0) {
-    if (ASSET_TYPE_EDGE_LIST < param_1) {
+  lVar1 = (longlong)(int)type;
+  if (s_assetPoolMem[lVar1] != (void *)0x0) {
+    if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                          0x207e,ASSERT_TYPE_ASSERT,
                          "(unsigned)( type ) < (unsigned)( ( sizeof( *array_counter( s_poolSize ) ) + 0 ) )"
                          ,"type doesn\'t index ARRAY_COUNT( s_poolSize )\n\t%i not in [0, %i)");
     }
-    uVar1 = s_poolSize[lVar3];
-    if (ASSET_TYPE_EDGE_LIST < param_1) {
+    poolSize = s_poolSize[lVar1];
+    if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x72,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( assetType ) < (unsigned)( ASSET_TYPE_COUNT )",
                          "assetType doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
     }
-    uVar2 = *(uint *)(&g_assetSizes + lVar3 * 4);
-    if (s_assetSingletons[lVar3] == (void *)0x0) {
-      if (uVar1 == 0) {
+    elementSize = *(uint *)(&g_assetSizes + lVar1 * 4);
+    if (s_assetSingletons[lVar1] == (void *)0x0) {
+      if (poolSize == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                            0x1f14,ASSERT_TYPE_ASSERT,"(poolSize)","%s");
       }
-      DB_AssetPool::Init(s_assetPools + lVar3,s_assetPoolMem[lVar3],uVar2,uVar1,false);
+      DB_AssetPool::Init(s_assetPools + lVar1,s_assetPoolMem[lVar1],elementSize,poolSize,false);
     }
-    else if (uVar1 != 1) {
+    else if (poolSize != 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                          0x1f10,ASSERT_TYPE_ASSERT,"( poolSize ) == ( 1 )","%s == %s\n\t%u, %u");
     }
-    if (ASSET_TYPE_EDGE_LIST < param_1) {
+    if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x26,
                          ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                          "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
     }
     IWMem_Allocator_CreateFixed
-              (s_iwMemAssetPools + lVar3,*(char **)(&g_assetNames + lVar3 * 8),Pool,
-               s_assetPoolMem[lVar3],(ulonglong)(uVar2 * uVar1));
-    IWMem_Allocator_SetPoolItemSize(s_iwMemAssetPools[lVar3],(ulonglong)uVar2);
+              (s_iwMemAssetPools + lVar1,*(char **)(&g_assetNames + lVar1 * 8),Pool,
+               s_assetPoolMem[lVar1],(ulonglong)(elementSize * poolSize));
+    IWMem_Allocator_SetPoolItemSize(s_iwMemAssetPools[lVar1],(ulonglong)elementSize);
   }
   return;
 }
@@ -21329,14 +21326,14 @@ void __cdecl DB_InitPoolHeader(XAssetType param_1)
 void __cdecl DB_ShutdownMaterialOverrides(void)
 
 {
-  XAssetHeader XVar1;
-  ulonglong uVar2;
-  uint uVar3;
-  ulonglong uVar4;
+  XAssetHeader header;
+  ulonglong uVar1;
+  uint uVar2;
+  ulonglong uVar3;
   
   if (s_perDObjMaterialOverridesInitialized) {
-    uVar2 = 0;
-    uVar4 = uVar2;
+    uVar1 = 0;
+    uVar3 = uVar1;
     do {
       DB_AssetUsage_RemoveExternalHeader(ASSET_TYPE_MATERIAL);
       if (s_assetPoolMem[0xb] == (void *)0x0) {
@@ -21350,15 +21347,15 @@ void __cdecl DB_ShutdownMaterialOverrides(void)
                            0xfc,ASSERT_TYPE_ASSERT,
                            "(sizeof( T ) == s_assetPools[assetType].GetElementSize())","%s");
       }
-      if (0xb3ff < (uint)uVar4) {
+      if (0xb3ff < (uint)uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                            0xfd,ASSERT_TYPE_ASSERT,
                            "(unsigned)( index ) < (unsigned)( DB_GetPoolSize( assetType ) )",
                            "index doesn\'t index DB_GetPoolSize( assetType )\n\t%i not in [0, %i)");
       }
-      XVar1.data = s_assetPoolMem[0xb] + uVar2;
-      IWMem_Free(s_iwMemAssetPools[0xb],XVar1.data,0x78);
+      header.data = s_assetPoolMem[0xb] + uVar1;
+      IWMem_Free(s_iwMemAssetPools[0xb],header.data,0x78);
       if (db_assetCount[0xb] < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
@@ -21366,11 +21363,11 @@ void __cdecl DB_ShutdownMaterialOverrides(void)
                            "( DB_GetXAssetTypeName( type ) ) = %s");
       }
       db_assetCount[0xb] = db_assetCount[0xb] + -1;
-      DB_FreeMaterial(ASSET_TYPE_MATERIAL,XVar1);
-      uVar3 = (uint)uVar4 + 1;
-      uVar4 = (ulonglong)uVar3;
-      uVar2 = uVar2 + 0x78;
-    } while (uVar3 < 0x800);
+      DB_FreeMaterial(ASSET_TYPE_MATERIAL,header);
+      uVar2 = (uint)uVar3 + 1;
+      uVar3 = (ulonglong)uVar2;
+      uVar1 = uVar1 + 0x78;
+    } while (uVar2 < 0x800);
     s_perDObjMaterialOverridesInitialized = false;
   }
   return;
@@ -21531,39 +21528,39 @@ void __cdecl DB_InitXAssetPools(void)
 
 {
   uint uVar1;
-  XAssetHeader XVar2;
-  XAssetType XVar3;
-  uint uVar4;
+  XAssetHeader material;
+  XAssetType type;
+  uint uVar2;
   
   DB_AllocateXAssetPoolMem();
-  uVar4 = 0;
-  XVar3 = ASSET_TYPE_PHYSICSLIBRARY;
+  uVar2 = 0;
+  type = ASSET_TYPE_PHYSICSLIBRARY;
   do {
-    DB_InitPoolHeader(XVar3);
-    XVar3 = XVar3 + ASSET_TYPE_PHYSICS_SFX_EVENT_ASSET;
-  } while (XVar3 < ASSET_TYPE_COUNT);
+    DB_InitPoolHeader(type);
+    type = type + ASSET_TYPE_PHYSICS_SFX_EVENT_ASSET;
+  } while (type < ASSET_TYPE_COUNT);
   if (s_perDObjMaterialOverridesInitialized == false) {
     DB_LockHashWrite();
     while( true ) {
       DB_AssetUsage_AddExternalHeader(ASSET_TYPE_MATERIAL);
-      XVar2 = (*s_allocXAssetHeaderHandler[0xb])(ASSET_TYPE_MATERIAL);
-      if (XVar2.physicsLibrary == (PhysicsLibrary *)0x0) {
+      material = (*s_allocXAssetHeaderHandler[0xb])(ASSET_TYPE_MATERIAL);
+      if (material.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                            0x1f36,ASSERT_TYPE_ASSERT,"(header.material)","%s");
       }
       db_assetCount[0xb] = db_assetCount[0xb] + 1;
-      IWMem_Alloc(s_iwMemAssetPools[0xb],XVar2.data,0x78);
-      uVar1 = DB_GetMaterialIndex(XVar2.material);
-      if (uVar1 != uVar4) break;
-      uVar4 = uVar4 + 1;
-      if (0x7ff < uVar4) {
+      IWMem_Alloc(s_iwMemAssetPools[0xb],material.data,0x78);
+      uVar1 = DB_GetMaterialIndex(material.material);
+      if (uVar1 != uVar2) break;
+      uVar2 = uVar2 + 1;
+      if (0x7ff < uVar2) {
         DB_UnlockHashWrite();
         s_perDObjMaterialOverridesInitialized = true;
         return;
       }
     }
-    DB_GetMaterialIndex(XVar2.material);
+    DB_GetMaterialIndex(material.material);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1f37
                        ,ASSERT_TYPE_ASSERT,"( DB_GetMaterialIndex( header.material ) ) == ( i )",
@@ -21604,13 +21601,13 @@ void __cdecl DB_InitXAssetPools(void)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CreateXAsset(XAssetHeader param_1,XAssetType param_2,DB_CreateType param_3)
+void __cdecl DB_CreateXAsset(XAssetHeader header,XAssetType type,DB_CreateType createType)
 
 {
-  if (s_createXAssetHandler[(int)param_2] != (_func___cdecl_void_XAssetHeader_DB_CreateType *)0x0) {
+  if (s_createXAssetHandler[(int)type] != (_func___cdecl_void_XAssetHeader_DB_CreateType *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000140c09896. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*s_createXAssetHandler[(int)param_2])((XAssetHeader)param_1.physicsLibrary,param_3);
+    (*s_createXAssetHandler[(int)type])((XAssetHeader)header.physicsLibrary,createType);
     return;
   }
   return;
@@ -21646,14 +21643,13 @@ void __cdecl DB_CreateXAsset(XAssetHeader param_1,XAssetType param_2,DB_CreateTy
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_ReleaseXAsset(XAssetHeader param_1,XAssetType param_2,DB_ReleaseType param_3)
+void __cdecl DB_ReleaseXAsset(XAssetHeader header,XAssetType type,DB_ReleaseType releaseType)
 
 {
-  if (s_releaseXAssetHandler[(int)param_2] != (_func___cdecl_void_XAssetHeader_DB_ReleaseType *)0x0)
-  {
+  if (s_releaseXAssetHandler[(int)type] != (_func___cdecl_void_XAssetHeader_DB_ReleaseType *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000140c0cc26. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*s_releaseXAssetHandler[(int)param_2])((XAssetHeader)param_1.physicsLibrary,param_3);
+    (*s_releaseXAssetHandler[(int)type])((XAssetHeader)header.physicsLibrary,releaseType);
     return;
   }
   return;
@@ -21690,17 +21686,17 @@ void __cdecl DB_ReleaseXAsset(XAssetHeader param_1,XAssetType param_2,DB_Release
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_CopyXAssetDataInternal(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3)
+void __cdecl DB_CopyXAssetDataInternal(XAssetHeader from,XAssetHeader to,XAssetType type)
 
 {
-  if (ASSET_TYPE_EDGE_LIST < param_3) {
+  if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x72,
                        ASSERT_TYPE_ASSERT,"(unsigned)( assetType ) < (unsigned)( ASSET_TYPE_COUNT )"
                        ,"assetType doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if (s_largestAssetPoolItem < *(uint *)(&g_assetSizes + (longlong)(int)param_3 * 4)) {
-    if (ASSET_TYPE_EDGE_LIST < param_3) {
+  if (s_largestAssetPoolItem < *(uint *)(&g_assetSizes + (longlong)(int)type * 4)) {
+    if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x26,
                          ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
@@ -21712,8 +21708,7 @@ void __cdecl DB_CopyXAssetDataInternal(XAssetHeader param_1,XAssetHeader param_2
                        "%s\n\tAsset of type \'%s\' is larger than XAssetSize. It should be added to that union."
                       );
   }
-  memcpy(param_2.data,param_1.data,(ulonglong)*(uint *)(&g_assetSizes + (longlong)(int)param_3 * 4))
-  ;
+  memcpy(to.data,from.data,(ulonglong)*(uint *)(&g_assetSizes + (longlong)(int)type * 4));
   return;
 }
 
@@ -21747,7 +21742,7 @@ void __cdecl DB_CopyXAssetDataInternal(XAssetHeader param_1,XAssetHeader param_2
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_SwapXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3)
+void __cdecl DB_SwapXAsset(XAssetHeader from,XAssetHeader to,XAssetType type)
 
 {
   char *pcVar1;
@@ -21757,41 +21752,41 @@ void __cdecl DB_SwapXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType 
   char *pcVar5;
   longlong lVar6;
   
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (from.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1fb4
                        ,ASSERT_TYPE_ASSERT,"(from.data)","%s");
   }
-  if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (to.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1fb5
                        ,ASSERT_TYPE_ASSERT,"(to.data)","%s");
   }
-  if (param_1.physicsLibrary == param_2.physicsLibrary) {
+  if (from.physicsLibrary == to.physicsLibrary) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1fb6
                        ,ASSERT_TYPE_ASSERT,"(from.data != to.data)","%s");
   }
-  if (ASSET_TYPE_EDGE_LIST < param_3) {
+  if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1fb7
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  bVar3 = DB_IsLiveHeadAssetNonLocking(param_3,param_2);
+  bVar3 = DB_IsLiveHeadAssetNonLocking(type,to);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1fba
                        ,ASSERT_TYPE_ASSERT,"(DB_IsLiveHeadAssetNonLocking( type, to ))","%s");
   }
-  if (ASSET_TYPE_EDGE_LIST < param_3) {
+  if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x3e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if ((&g_assetNameFieldValid)[(int)param_3] == '\0') {
-    if (param_3 < ASSET_TYPE_COUNT) {
+  if ((&g_assetNameFieldValid)[(int)type] == '\0') {
+    if (type < ASSET_TYPE_COUNT) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x3f,
                          ASSERT_TYPE_ASSERT,"(DB_XAssetTypeHasName( type ))",
@@ -21802,8 +21797,8 @@ void __cdecl DB_SwapXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType 
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
-    if (param_3 < ASSET_TYPE_COUNT) {
+  if (to.physicsLibrary == (PhysicsLibrary *)0x0) {
+    if (type < ASSET_TYPE_COUNT) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x41,
                          ASSERT_TYPE_ASSERT,"(header.data)",
@@ -21814,15 +21809,15 @@ void __cdecl DB_SwapXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType 
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  pcVar5 = (param_2.physicsLibrary)->name;
-  if (ASSET_TYPE_EDGE_LIST < param_3) {
+  pcVar5 = (to.physicsLibrary)->name;
+  if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x3e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if ((&g_assetNameFieldValid)[(int)param_3] == '\0') {
-    if (param_3 < ASSET_TYPE_COUNT) {
+  if ((&g_assetNameFieldValid)[(int)type] == '\0') {
+    if (type < ASSET_TYPE_COUNT) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x3f,
                          ASSERT_TYPE_ASSERT,"(DB_XAssetTypeHasName( type ))",
@@ -21833,8 +21828,8 @@ void __cdecl DB_SwapXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType 
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
-    if (param_3 < ASSET_TYPE_COUNT) {
+  if (from.physicsLibrary == (PhysicsLibrary *)0x0) {
+    if (type < ASSET_TYPE_COUNT) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x41,
                          ASSERT_TYPE_ASSERT,"(header.data)",
@@ -21845,7 +21840,7 @@ void __cdecl DB_SwapXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType 
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if ((param_1.physicsLibrary)->name == (char *)0x0) {
+  if ((from.physicsLibrary)->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -21855,7 +21850,7 @@ void __cdecl DB_SwapXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType 
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar6 = (longlong)(param_1.physicsLibrary)->name - (longlong)pcVar5;
+  lVar6 = (longlong)(from.physicsLibrary)->name - (longlong)pcVar5;
   lVar4 = 0x7fffffff;
   do {
     pcVar1 = pcVar5 + lVar6;
@@ -21871,13 +21866,13 @@ void __cdecl DB_SwapXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType 
     }
     lVar4 = lVar4 + -1;
   } while (*pcVar1 != '\0');
-  if (s_swapXAssetHandler[(int)param_3] == (_func___cdecl_void_XAssetHeader_XAssetHeader *)0x0) {
-    DB_SwapXAssetDefault(param_1,param_2,param_3);
+  if (s_swapXAssetHandler[(int)type] == (_func___cdecl_void_XAssetHeader_XAssetHeader *)0x0) {
+    DB_SwapXAssetDefault(from,to,type);
   }
   else {
-    if (s_copyXAssetHandler[(int)param_3] ==
+    if (s_copyXAssetHandler[(int)type] ==
         (_func___cdecl_void_XAssetHeader_XAssetHeader_char_ptr *)0x0) {
-      if (param_3 < ASSET_TYPE_COUNT) {
+      if (type < ASSET_TYPE_COUNT) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                            0x1fc6,ASSERT_TYPE_ASSERT,"(s_copyXAssetHandler[type])",
@@ -21888,9 +21883,9 @@ void __cdecl DB_SwapXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType 
                          ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                          "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
     }
-    if (s_moveXAssetHandler[(int)param_3] ==
+    if (s_moveXAssetHandler[(int)type] ==
         (_func___cdecl_void_XAssetHeader_XAssetHeader_DB_ReleaseType *)0x0) {
-      if (param_3 < ASSET_TYPE_COUNT) {
+      if (type < ASSET_TYPE_COUNT) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                            0x1fc7,ASSERT_TYPE_ASSERT,"(s_moveXAssetHandler[type])",
@@ -21901,8 +21896,8 @@ void __cdecl DB_SwapXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType 
                          ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                          "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
     }
-    (*s_swapXAssetHandler[(int)param_3])
-              ((XAssetHeader)param_1.physicsLibrary,(XAssetHeader)param_2.physicsLibrary);
+    (*s_swapXAssetHandler[(int)type])
+              ((XAssetHeader)from.physicsLibrary,(XAssetHeader)to.physicsLibrary);
   }
   return;
 }
@@ -21938,7 +21933,7 @@ void __cdecl DB_SwapXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType 
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-DB_MoveXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,DB_ReleaseType param_4)
+DB_MoveXAsset(XAssetHeader from,XAssetHeader to,XAssetType type,DB_ReleaseType toReleaseType)
 
 {
   char *pcVar1;
@@ -21948,41 +21943,41 @@ DB_MoveXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,DB_Re
   char *pcVar5;
   longlong lVar6;
   
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (from.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1fd4
                        ,ASSERT_TYPE_ASSERT,"(from.data)","%s");
   }
-  if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (to.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1fd5
                        ,ASSERT_TYPE_ASSERT,"(to.data)","%s");
   }
-  if (param_1.physicsLibrary == param_2.physicsLibrary) {
+  if (from.physicsLibrary == to.physicsLibrary) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1fd6
                        ,ASSERT_TYPE_ASSERT,"(from.data != to.data)","%s");
   }
-  if (ASSET_TYPE_EDGE_LIST < param_3) {
+  if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1fd7
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  bVar3 = DB_IsLiveHeadAssetNonLocking(param_3,param_2);
+  bVar3 = DB_IsLiveHeadAssetNonLocking(type,to);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1fda
                        ,ASSERT_TYPE_ASSERT,"(DB_IsLiveHeadAssetNonLocking( type, to ))","%s");
   }
-  if (ASSET_TYPE_EDGE_LIST < param_3) {
+  if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x3e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if ((&g_assetNameFieldValid)[(int)param_3] == '\0') {
-    if (param_3 < ASSET_TYPE_COUNT) {
+  if ((&g_assetNameFieldValid)[(int)type] == '\0') {
+    if (type < ASSET_TYPE_COUNT) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x3f,
                          ASSERT_TYPE_ASSERT,"(DB_XAssetTypeHasName( type ))",
@@ -21993,8 +21988,8 @@ DB_MoveXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,DB_Re
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
-    if (param_3 < ASSET_TYPE_COUNT) {
+  if (to.physicsLibrary == (PhysicsLibrary *)0x0) {
+    if (type < ASSET_TYPE_COUNT) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x41,
                          ASSERT_TYPE_ASSERT,"(header.data)",
@@ -22005,15 +22000,15 @@ DB_MoveXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,DB_Re
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  pcVar5 = (param_2.physicsLibrary)->name;
-  if (ASSET_TYPE_EDGE_LIST < param_3) {
+  pcVar5 = (to.physicsLibrary)->name;
+  if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x3e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if ((&g_assetNameFieldValid)[(int)param_3] == '\0') {
-    if (param_3 < ASSET_TYPE_COUNT) {
+  if ((&g_assetNameFieldValid)[(int)type] == '\0') {
+    if (type < ASSET_TYPE_COUNT) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x3f,
                          ASSERT_TYPE_ASSERT,"(DB_XAssetTypeHasName( type ))",
@@ -22024,8 +22019,8 @@ DB_MoveXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,DB_Re
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
-    if (param_3 < ASSET_TYPE_COUNT) {
+  if (from.physicsLibrary == (PhysicsLibrary *)0x0) {
+    if (type < ASSET_TYPE_COUNT) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x41,
                          ASSERT_TYPE_ASSERT,"(header.data)",
@@ -22036,7 +22031,7 @@ DB_MoveXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,DB_Re
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if ((param_1.physicsLibrary)->name == (char *)0x0) {
+  if ((from.physicsLibrary)->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -22046,7 +22041,7 @@ DB_MoveXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,DB_Re
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar6 = (longlong)(param_1.physicsLibrary)->name - (longlong)pcVar5;
+  lVar6 = (longlong)(from.physicsLibrary)->name - (longlong)pcVar5;
   lVar4 = 0x7fffffff;
   do {
     pcVar1 = pcVar5 + lVar6;
@@ -22062,18 +22057,18 @@ DB_MoveXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,DB_Re
     }
     lVar4 = lVar4 + -1;
   } while (*pcVar1 != '\0');
-  if (s_moveXAssetHandler[(int)param_3] ==
+  if (s_moveXAssetHandler[(int)type] ==
       (_func___cdecl_void_XAssetHeader_XAssetHeader_DB_ReleaseType *)0x0) {
-    if (s_releaseXAssetHandler[(int)param_3] !=
-        (_func___cdecl_void_XAssetHeader_DB_ReleaseType *)0x0) {
-      (*s_releaseXAssetHandler[(int)param_3])((XAssetHeader)param_2.physicsLibrary,param_4);
+    if (s_releaseXAssetHandler[(int)type] != (_func___cdecl_void_XAssetHeader_DB_ReleaseType *)0x0)
+    {
+      (*s_releaseXAssetHandler[(int)type])((XAssetHeader)to.physicsLibrary,toReleaseType);
     }
-    DB_CopyXAssetDataInternal(param_1,param_2,param_3);
+    DB_CopyXAssetDataInternal(from,to,type);
   }
   else {
-    if (s_copyXAssetHandler[(int)param_3] ==
+    if (s_copyXAssetHandler[(int)type] ==
         (_func___cdecl_void_XAssetHeader_XAssetHeader_char_ptr *)0x0) {
-      if (param_3 < ASSET_TYPE_COUNT) {
+      if (type < ASSET_TYPE_COUNT) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                            0x1fe4,ASSERT_TYPE_ASSERT,"(s_copyXAssetHandler[type])",
@@ -22084,8 +22079,8 @@ DB_MoveXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,DB_Re
                          ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                          "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
     }
-    if (s_swapXAssetHandler[(int)param_3] == (_func___cdecl_void_XAssetHeader_XAssetHeader *)0x0) {
-      if (param_3 < ASSET_TYPE_COUNT) {
+    if (s_swapXAssetHandler[(int)type] == (_func___cdecl_void_XAssetHeader_XAssetHeader *)0x0) {
+      if (type < ASSET_TYPE_COUNT) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                            0x1fe6,ASSERT_TYPE_ASSERT,"(s_swapXAssetHandler[type])",
@@ -22096,8 +22091,8 @@ DB_MoveXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,DB_Re
                          ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                          "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
     }
-    (*s_moveXAssetHandler[(int)param_3])
-              ((XAssetHeader)param_1.physicsLibrary,(XAssetHeader)param_2.physicsLibrary,param_4);
+    (*s_moveXAssetHandler[(int)type])
+              ((XAssetHeader)from.physicsLibrary,(XAssetHeader)to.physicsLibrary,toReleaseType);
   }
   return;
 }
@@ -22132,8 +22127,7 @@ DB_MoveXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,DB_Re
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl
-DB_CopyXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,char *param_4)
+void __cdecl DB_CopyXAsset(XAssetHeader from,XAssetHeader to,XAssetType type,char *toAssetNewName)
 
 {
   char *pcVar1;
@@ -22142,29 +22136,29 @@ DB_CopyXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,char 
   longlong lVar4;
   char *pcVar5;
   
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (from.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1ff3
                        ,ASSERT_TYPE_ASSERT,"(from.data)","%s");
   }
-  if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (to.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1ff4
                        ,ASSERT_TYPE_ASSERT,"(to.data)","%s");
   }
-  if (param_1.physicsLibrary == param_2.physicsLibrary) {
+  if (from.physicsLibrary == to.physicsLibrary) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1ff5
                        ,ASSERT_TYPE_ASSERT,"(from.data != to.data)","%s");
   }
-  if (ASSET_TYPE_EDGE_LIST < param_3) {
+  if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x1ff6
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if ((&g_assetNameFieldValid)[(int)param_3] == '\0') {
-    if (ASSET_TYPE_EDGE_LIST < param_3) {
+  if ((&g_assetNameFieldValid)[(int)type] == '\0') {
+    if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x26,
                          ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
@@ -22175,8 +22169,8 @@ DB_CopyXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,char 
                        ASSERT_TYPE_ASSERT,"(DB_XAssetTypeHasName( type ))",
                        "%s\n\tDB_GetXAssetHeaderName %s, 0x%p");
   }
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
-    if (ASSET_TYPE_EDGE_LIST < param_3) {
+  if (from.physicsLibrary == (PhysicsLibrary *)0x0) {
+    if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x26,
                          ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
@@ -22187,16 +22181,16 @@ DB_CopyXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,char 
                        ASSERT_TYPE_ASSERT,"(header.data)","%s\n\tDB_GetXAssetHeaderName %s, nullptr"
                       );
   }
-  bVar3 = DB_IsPermanentAssetNonLocking(param_3,(param_1.physicsLibrary)->name);
+  bVar3 = DB_IsPermanentAssetNonLocking(type,(from.physicsLibrary)->name);
   if (!bVar3) {
-    if (ASSET_TYPE_EDGE_LIST < param_3) {
+    if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x3e,
                          ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                          "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
     }
-    if ((&g_assetNameFieldValid)[(int)param_3] == '\0') {
-      if (ASSET_TYPE_EDGE_LIST < param_3) {
+    if ((&g_assetNameFieldValid)[(int)type] == '\0') {
+      if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x26,
                            ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
@@ -22207,14 +22201,14 @@ DB_CopyXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,char 
                          ASSERT_TYPE_ASSERT,"(DB_XAssetTypeHasName( type ))",
                          "%s\n\tDB_GetXAssetHeaderName %s, 0x%p");
     }
-    if (param_1.physicsLibrary != (PhysicsLibrary *)0x0) {
+    if (from.physicsLibrary != (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                          0x1ffa,ASSERT_TYPE_ASSERT,
                          "( ( DB_IsPermanentAssetNonLocking( type, DB_GetXAssetHeaderName( type, from ) ) ) )"
                          ,"( DB_GetXAssetHeaderName( type, from ) ) = %s");
     }
-    if (ASSET_TYPE_EDGE_LIST < param_3) {
+    if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x26,
                          ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
@@ -22225,14 +22219,14 @@ DB_CopyXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,char 
                        ASSERT_TYPE_ASSERT,"(header.data)","%s\n\tDB_GetXAssetHeaderName %s, nullptr"
                       );
   }
-  if (ASSET_TYPE_EDGE_LIST < param_3) {
+  if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x3e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  if ((&g_assetNameFieldValid)[(int)param_3] == '\0') {
-    if (ASSET_TYPE_EDGE_LIST < param_3) {
+  if ((&g_assetNameFieldValid)[(int)type] == '\0') {
+    if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x26,
                          ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
@@ -22243,8 +22237,8 @@ DB_CopyXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,char 
                        ASSERT_TYPE_ASSERT,"(DB_XAssetTypeHasName( type ))",
                        "%s\n\tDB_GetXAssetHeaderName %s, 0x%p");
   }
-  if (param_1.physicsLibrary == (PhysicsLibrary *)0x0) {
-    if (ASSET_TYPE_EDGE_LIST < param_3) {
+  if (from.physicsLibrary == (PhysicsLibrary *)0x0) {
+    if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x26,
                          ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
@@ -22255,33 +22249,33 @@ DB_CopyXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,char 
                        ASSERT_TYPE_ASSERT,"(header.data)","%s\n\tDB_GetXAssetHeaderName %s, nullptr"
                       );
   }
-  if ((param_1.physicsLibrary)->name == (char *)0x0) {
+  if ((from.physicsLibrary)->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_4 == (char *)0x0) {
+  if (toAssetNewName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
   lVar4 = 0x7fffffff;
-  pcVar5 = param_4;
+  pcVar5 = toAssetNewName;
   do {
-    pcVar1 = pcVar5 + ((longlong)(param_1.physicsLibrary)->name - (longlong)param_4);
+    pcVar1 = pcVar5 + ((longlong)(from.physicsLibrary)->name - (longlong)toAssetNewName);
     cVar2 = *pcVar5;
     pcVar5 = pcVar5 + 1;
     if (lVar4 == 0) break;
     if (*pcVar1 != cVar2) {
-      if (s_copyXAssetHandler[(int)param_3] ==
+      if (s_copyXAssetHandler[(int)type] ==
           (_func___cdecl_void_XAssetHeader_XAssetHeader_char_ptr *)0x0) {
-        DB_CopyXAssetDataInternal(param_1,param_2,param_3);
-        DB_SetXAssetHeaderName(param_3,param_2,param_4);
+        DB_CopyXAssetDataInternal(from,to,type);
+        DB_SetXAssetHeaderName(type,to,toAssetNewName);
       }
       else {
-        if (s_moveXAssetHandler[(int)param_3] ==
+        if (s_moveXAssetHandler[(int)type] ==
             (_func___cdecl_void_XAssetHeader_XAssetHeader_DB_ReleaseType *)0x0) {
-          if (ASSET_TYPE_EDGE_LIST < param_3) {
+          if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",
                                0x26,ASSERT_TYPE_ASSERT,
@@ -22293,9 +22287,8 @@ DB_CopyXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,char 
                              0x2003,ASSERT_TYPE_ASSERT,"(s_moveXAssetHandler[type])",
                              "%s\n\tNeed to implement all three: swap/copy/move handlers: %s");
         }
-        if (s_swapXAssetHandler[(int)param_3] == (_func___cdecl_void_XAssetHeader_XAssetHeader *)0x0
-           ) {
-          if (ASSET_TYPE_EDGE_LIST < param_3) {
+        if (s_swapXAssetHandler[(int)type] == (_func___cdecl_void_XAssetHeader_XAssetHeader *)0x0) {
+          if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",
                                0x26,ASSERT_TYPE_ASSERT,
@@ -22307,16 +22300,16 @@ DB_CopyXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,char 
                              0x2005,ASSERT_TYPE_ASSERT,"(s_swapXAssetHandler[type])",
                              "%s\n\tNeed to implement all three: swap/copy/move handlers: %s");
         }
-        (*s_copyXAssetHandler[(int)param_3])(param_1,param_2,param_4);
-        if (ASSET_TYPE_EDGE_LIST < param_3) {
+        (*s_copyXAssetHandler[(int)type])(from,to,toAssetNewName);
+        if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x3e,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                              "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
         }
-        if ((&g_assetNameFieldValid)[(int)param_3] == '\0') {
-          if (ASSET_TYPE_EDGE_LIST < param_3) {
+        if ((&g_assetNameFieldValid)[(int)type] == '\0') {
+          if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",
                                0x26,ASSERT_TYPE_ASSERT,
@@ -22328,8 +22321,8 @@ DB_CopyXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,char 
                              ASSERT_TYPE_ASSERT,"(DB_XAssetTypeHasName( type ))",
                              "%s\n\tDB_GetXAssetHeaderName %s, 0x%p");
         }
-        if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
-          if (ASSET_TYPE_EDGE_LIST < param_3) {
+        if (to.physicsLibrary == (PhysicsLibrary *)0x0) {
+          if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",
                                0x26,ASSERT_TYPE_ASSERT,
@@ -22341,7 +22334,7 @@ DB_CopyXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,char 
                              ASSERT_TYPE_ASSERT,"(header.data)",
                              "%s\n\tDB_GetXAssetHeaderName %s, nullptr");
         }
-        if ((param_2.physicsLibrary)->name != param_4) {
+        if ((to.physicsLibrary)->name != toAssetNewName) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                              0x200a,ASSERT_TYPE_ASSERT,
@@ -22393,7 +22386,7 @@ DB_CopyXAsset(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,char 
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_SwapXAssetDefault(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3)
+void __cdecl DB_SwapXAssetDefault(XAssetHeader from,XAssetHeader to,XAssetType type)
 
 {
   undefined1 auStackY_1058 [32];
@@ -22409,9 +22402,9 @@ void __cdecl DB_SwapXAssetDefault(XAssetHeader param_1,XAssetHeader param_2,XAss
                        ,ASSERT_TYPE_ASSERT,"(sizeof( assetLargestSize ) >= s_largestAssetPoolItem)",
                        "%s");
   }
-  DB_CopyXAssetDataInternal(param_2,(PhysicsLibrary *)local_1028,param_3);
-  DB_CopyXAssetDataInternal(param_1,param_2,param_3);
-  DB_CopyXAssetDataInternal((PhysicsLibrary *)local_1028,param_1,param_3);
+  DB_CopyXAssetDataInternal(to,(PhysicsLibrary *)local_1028,type);
+  DB_CopyXAssetDataInternal(from,to,type);
+  DB_CopyXAssetDataInternal((PhysicsLibrary *)local_1028,from,type);
   return;
 }
 
@@ -22446,15 +22439,13 @@ void __cdecl DB_SwapXAssetDefault(XAssetHeader param_1,XAssetHeader param_2,XAss
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
 void __cdecl
-DB_MoveXAssetDefault
-          (XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,DB_ReleaseType param_4)
+DB_MoveXAssetDefault(XAssetHeader from,XAssetHeader to,XAssetType type,DB_ReleaseType toReleaseType)
 
 {
-  if (s_releaseXAssetHandler[(int)param_3] != (_func___cdecl_void_XAssetHeader_DB_ReleaseType *)0x0)
-  {
-    (*s_releaseXAssetHandler[(int)param_3])((XAssetHeader)param_2.physicsLibrary,param_4);
+  if (s_releaseXAssetHandler[(int)type] != (_func___cdecl_void_XAssetHeader_DB_ReleaseType *)0x0) {
+    (*s_releaseXAssetHandler[(int)type])((XAssetHeader)to.physicsLibrary,toReleaseType);
   }
-  DB_CopyXAssetDataInternal(param_1,param_2,param_3);
+  DB_CopyXAssetDataInternal(from,to,type);
   return;
 }
 
@@ -22489,11 +22480,11 @@ DB_MoveXAssetDefault
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-DB_CopyXAssetDefault(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_3,char *param_4)
+DB_CopyXAssetDefault(XAssetHeader from,XAssetHeader to,XAssetType type,char *toAssetNewName)
 
 {
-  DB_CopyXAssetDataInternal(param_1,param_2,param_3);
-  DB_SetXAssetHeaderName(param_3,param_2,param_4);
+  DB_CopyXAssetDataInternal(from,to,type);
+  DB_SetXAssetHeaderName(type,to,toAssetNewName);
   return;
 }
 
@@ -22527,14 +22518,14 @@ DB_CopyXAssetDefault(XAssetHeader param_1,XAssetHeader param_2,XAssetType param_
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-XAssetHeader __cdecl DB_AllocXAssetHeader(XAssetType param_1)
+XAssetHeader __cdecl DB_AllocXAssetHeader(XAssetType type)
 
 {
-  XAssetHeader XVar1;
-  longlong lVar2;
+  XAssetHeader ptr;
+  longlong lVar1;
   
-  lVar2 = (longlong)(int)param_1;
-  if (ASSET_TYPE_EDGE_LIST < param_1) {
+  lVar1 = (longlong)(int)type;
+  if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x2032
                        ,ASSERT_TYPE_ASSERT,
@@ -22543,20 +22534,19 @@ XAssetHeader __cdecl DB_AllocXAssetHeader(XAssetType param_1)
                        "type doesn\'t index ARRAY_COUNT( s_allocXAssetHeaderHandler )\n\t%i not in [0, %i)"
                       );
   }
-  XVar1 = (*s_allocXAssetHeaderHandler[lVar2])(param_1);
-  if (XVar1.physicsLibrary != (PhysicsLibrary *)0x0) {
-    db_assetCount[lVar2] = db_assetCount[lVar2] + 1;
-    if (ASSET_TYPE_EDGE_LIST < param_1) {
+  ptr = (*s_allocXAssetHeaderHandler[lVar1])(type);
+  if (ptr.physicsLibrary != (PhysicsLibrary *)0x0) {
+    db_assetCount[lVar1] = db_assetCount[lVar1] + 1;
+    if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x72,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( assetType ) < (unsigned)( ASSET_TYPE_COUNT )",
                          "assetType doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
     }
-    IWMem_Alloc(s_iwMemAssetPools[lVar2],XVar1.data,(ulonglong)*(uint *)(&g_assetSizes + lVar2 * 4))
-    ;
+    IWMem_Alloc(s_iwMemAssetPools[lVar1],ptr.data,(ulonglong)*(uint *)(&g_assetSizes + lVar1 * 4));
   }
-  return (XAssetHeader)XVar1.physicsLibrary;
+  return (XAssetHeader)ptr.physicsLibrary;
 }
 
 
@@ -22590,13 +22580,13 @@ XAssetHeader __cdecl DB_AllocXAssetHeader(XAssetType param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl DB_FreeXAssetHeader(XAssetType param_1,XAssetHeader param_2)
+void __cdecl DB_FreeXAssetHeader(XAssetType type,XAssetHeader header)
 
 {
   longlong lVar1;
   
-  lVar1 = (longlong)(int)param_1;
-  if (ASSET_TYPE_EDGE_LIST < param_1) {
+  lVar1 = (longlong)(int)type;
+  if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x2047
                        ,ASSERT_TYPE_ASSERT,
@@ -22605,9 +22595,9 @@ void __cdecl DB_FreeXAssetHeader(XAssetType param_1,XAssetHeader param_2)
                        "type doesn\'t index ARRAY_COUNT( s_freeXAssetHeaderHandler )\n\t%i not in [0, %i)"
                       );
   }
-  IWMem_Free(s_iwMemAssetPools[lVar1],param_2.data,(ulonglong)*(uint *)(&g_assetSizes + lVar1 * 4));
+  IWMem_Free(s_iwMemAssetPools[lVar1],header.data,(ulonglong)*(uint *)(&g_assetSizes + lVar1 * 4));
   if (db_assetCount[lVar1] < 1) {
-    if (ASSET_TYPE_EDGE_LIST < param_1) {
+    if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x26,
                          ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
@@ -22621,53 +22611,53 @@ void __cdecl DB_FreeXAssetHeader(XAssetType param_1,XAssetHeader param_2)
   db_assetCount[lVar1] = db_assetCount[lVar1] + -1;
                     /* WARNING (jumptable): Sanity check requires truncation of jumptable */
                     /* WARNING: Could not find normalized switch variable to match jumptable */
-  switch(param_1) {
+  switch(type) {
   case ASSET_TYPE_XMODEL:
-    Stream_DBFreeModel(param_2.model);
-    if (param_1 != ASSET_TYPE_XMODEL) {
+    Stream_DBFreeModel(header.model);
+    if (type != ASSET_TYPE_XMODEL) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                          0x359,ASSERT_TYPE_ASSERT,"( assetType ) == ( ASSET_TYPE_XMODEL )",
                          "%s == %s\n\t%u, %u");
     }
-    if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
+    if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                          0x35a,ASSERT_TYPE_ASSERT,"(header.data)","%s");
     }
-    DB_AssetPool::Free(s_assetPools + 9,param_2.data);
+    DB_AssetPool::Free(s_assetPools + 9,header.data);
     return;
   case ASSET_TYPE_MATERIAL:
     rgp.killedMaterialCount = rgp.killedMaterialCount + 1;
-    Stream_DBFreeMaterial(param_2.material);
+    Stream_DBFreeMaterial(header.material);
     Material_DirtySort();
-    if (param_1 != ASSET_TYPE_MATERIAL) {
+    if (type != ASSET_TYPE_MATERIAL) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                          0x613,ASSERT_TYPE_ASSERT,"( assetType ) == ( ASSET_TYPE_MATERIAL )",
                          "%s == %s\n\t%u, %u");
     }
-    if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
+    if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                          0x614,ASSERT_TYPE_ASSERT,"(header.data)","%s");
     }
-    DB_AssetPool::Free(s_assetPools + 0xb,param_2.data);
+    DB_AssetPool::Free(s_assetPools + 0xb,header.data);
     return;
   case ASSET_TYPE_IMAGE:
-    CG_VisionSet_ValidateImageFree(param_2.image);
-    if (param_1 != ASSET_TYPE_IMAGE) {
+    CG_VisionSet_ValidateImageFree(header.image);
+    if (type != ASSET_TYPE_IMAGE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                          0x620,ASSERT_TYPE_ASSERT,"( assetType ) == ( ASSET_TYPE_IMAGE )",
                          "%s == %s\n\t%u, %u");
     }
-    if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
+    if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                          0x621,ASSERT_TYPE_ASSERT,"(header.data)","%s");
     }
-    DB_AssetPool::Free(s_assetPools + 0xf,param_2.data);
+    DB_AssetPool::Free(s_assetPools + 0xf,header.data);
     return;
   case ASSET_TYPE_CLIPMAP:
   case ASSET_TYPE_COMWORLD:
@@ -22676,12 +22666,12 @@ void __cdecl DB_FreeXAssetHeader(XAssetType param_1,XAssetHeader param_2)
   case ASSET_TYPE_TACGRAPH:
   case ASSET_TYPE_FXWORLD:
   case ASSET_TYPE_GFXWORLD:
-    if (s_assetSingletons[(int)param_1] == (void *)0x0) {
+    if (s_assetSingletons[(int)type] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                          0x20ca,ASSERT_TYPE_ASSERT,"(s_assetSingletons[type])","%s");
     }
-    if (param_2.physicsLibrary != s_assetSingletons[(int)param_1]) {
+    if (header.physicsLibrary != s_assetSingletons[(int)type]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                          0x20cb,ASSERT_TYPE_ASSERT,"( header.data ) == ( s_assetSingletons[type] )",
@@ -22689,7 +22679,7 @@ void __cdecl DB_FreeXAssetHeader(XAssetType param_1,XAssetHeader param_2)
     }
     return;
   }
-  if (ASSET_TYPE_EDGE_LIST < param_1) {
+  if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xef,
                        ASSERT_TYPE_ASSERT,
@@ -22697,12 +22687,12 @@ void __cdecl DB_FreeXAssetHeader(XAssetType param_1,XAssetHeader param_2)
                        ,"assetType doesn\'t index ARRAY_COUNT( s_assetPools )\n\t%i not in [0, %i)")
     ;
   }
-  if (param_2.physicsLibrary == (PhysicsLibrary *)0x0) {
+  if (header.physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0xf1,
                        ASSERT_TYPE_ASSERT,"(header.data)","%s");
   }
-  DB_AssetPool::Free(s_assetPools + (int)param_1,param_2.data);
+  DB_AssetPool::Free(s_assetPools + (int)type,header.data);
   return;
 }
 
@@ -22711,16 +22701,16 @@ void __cdecl DB_FreeXAssetHeader(XAssetType param_1,XAssetHeader param_2)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-uint __cdecl DB_AssetCount(XAssetType param_1)
+uint __cdecl DB_AssetCount(XAssetType type)
 
 {
-  if (ASSET_TYPE_EDGE_LIST < param_1) {
+  if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x2059
                        ,ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                        "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
   }
-  return db_assetCount[(int)param_1];
+  return db_assetCount[(int)type];
 }
 
 
@@ -22728,15 +22718,16 @@ uint __cdecl DB_AssetCount(XAssetType param_1)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_GetPoolUtilization(XAssetType param_1,uint *param_2,uint *param_3,uint *param_4)
+void __cdecl
+DB_GetPoolUtilization(XAssetType type,uint *elementSize,uint *countInUse,uint *maxCountInUse)
 
 {
   void *pvVar1;
   uint uVar2;
   longlong lVar3;
   
-  lVar3 = (longlong)(int)param_1;
-  if (ASSET_TYPE_EDGE_LIST < param_1) {
+  lVar3 = (longlong)(int)type;
+  if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x2063
                        ,ASSERT_TYPE_ASSERT,
@@ -22744,9 +22735,9 @@ void __cdecl DB_GetPoolUtilization(XAssetType param_1,uint *param_2,uint *param_
                        ,"type doesn\'t index ARRAY_COUNT( s_assetPools )\n\t%i not in [0, %i)");
   }
   pvVar1 = s_assetSingletons[lVar3];
-  *param_2 = *(uint *)(&g_assetSizes + lVar3 * 4);
+  *elementSize = *(uint *)(&g_assetSizes + lVar3 * 4);
   if (pvVar1 == (void *)0x0) {
-    if (ASSET_TYPE_EDGE_LIST < param_1) {
+    if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                          0x207e,ASSERT_TYPE_ASSERT,
@@ -22755,10 +22746,10 @@ void __cdecl DB_GetPoolUtilization(XAssetType param_1,uint *param_2,uint *param_
     }
     if (s_poolSize[lVar3] == 0) {
       uVar2 = 0;
-      *param_3 = 0;
+      *countInUse = 0;
     }
     else {
-      if (ASSET_TYPE_EDGE_LIST < param_1) {
+      if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x72,
                            ASSERT_TYPE_ASSERT,
@@ -22766,7 +22757,7 @@ void __cdecl DB_GetPoolUtilization(XAssetType param_1,uint *param_2,uint *param_
                            "assetType doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
       }
       if (*(uint *)(&g_assetSizes + lVar3 * 4) != s_assetPools[lVar3].m_elementSize) {
-        if (ASSET_TYPE_EDGE_LIST < param_1) {
+        if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x72,
                              ASSERT_TYPE_ASSERT,
@@ -22779,14 +22770,14 @@ void __cdecl DB_GetPoolUtilization(XAssetType param_1,uint *param_2,uint *param_
                            "( DB_GetXAssetTypeSize( type ) ) == ( s_assetPools[type].GetElementSize() )"
                            ,"%s == %s\n\t%u, %u");
       }
-      *param_3 = s_assetPools[lVar3].m_usedCount;
+      *countInUse = s_assetPools[lVar3].m_usedCount;
       uVar2 = s_assetPools[lVar3].m_maxUsedCount;
     }
-    *param_4 = uVar2;
+    *maxCountInUse = uVar2;
   }
   else {
-    *param_3 = 1;
-    *param_4 = 1;
+    *countInUse = 1;
+    *maxCountInUse = 1;
   }
   return;
 }
@@ -22796,17 +22787,17 @@ void __cdecl DB_GetPoolUtilization(XAssetType param_1,uint *param_2,uint *param_
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-uint __cdecl DB_GetPoolSize(XAssetType param_1)
+uint __cdecl DB_GetPoolSize(XAssetType type)
 
 {
-  if (ASSET_TYPE_EDGE_LIST < param_1) {
+  if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x207e
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( type ) < (unsigned)( ( sizeof( *array_counter( s_poolSize ) ) + 0 ) )"
                        ,"type doesn\'t index ARRAY_COUNT( s_poolSize )\n\t%i not in [0, %i)");
   }
-  return s_poolSize[(int)param_1];
+  return s_poolSize[(int)type];
 }
 
 
@@ -22814,28 +22805,28 @@ uint __cdecl DB_GetPoolSize(XAssetType param_1)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-uint __cdecl DB_GetShipPoolSize(XAssetType param_1)
+uint __cdecl DB_GetShipPoolSize(XAssetType type)
 
 {
   uint uVar1;
   
-  if (ASSET_TYPE_EDGE_LIST < param_1) {
+  if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x2086
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( type ) < (unsigned)( ( sizeof( *array_counter( s_shipPoolSize ) ) + 0 ) )"
                        ,"type doesn\'t index ARRAY_COUNT( s_shipPoolSize )\n\t%i not in [0, %i)");
   }
-  uVar1 = s_shipPoolSize[(int)param_1];
+  uVar1 = s_shipPoolSize[(int)type];
   if (uVar1 == 0) {
-    if (ASSET_TYPE_EDGE_LIST < param_1) {
+    if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                          0x207e,ASSERT_TYPE_ASSERT,
                          "(unsigned)( type ) < (unsigned)( ( sizeof( *array_counter( s_poolSize ) ) + 0 ) )"
                          ,"type doesn\'t index ARRAY_COUNT( s_poolSize )\n\t%i not in [0, %i)");
     }
-    uVar1 = s_poolSize[(int)param_1];
+    uVar1 = s_poolSize[(int)type];
   }
   return uVar1;
 }
@@ -22845,13 +22836,13 @@ uint __cdecl DB_GetShipPoolSize(XAssetType param_1)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-bool __cdecl DB_AssetTypeHasADefaultAsset(XAssetType param_1)
+bool __cdecl DB_AssetTypeHasADefaultAsset(XAssetType type)
 
 {
   longlong lVar1;
   
-  lVar1 = (longlong)(int)param_1;
-  switch(param_1) {
+  lVar1 = (longlong)(int)type;
+  switch(type) {
   case ASSET_TYPE_COMPUTESHADER:
   case ASSET_TYPE_SOUND_BANK:
   case ASSET_TYPE_SOUND_BANK_TRANSIENT:
@@ -22860,7 +22851,7 @@ bool __cdecl DB_AssetTypeHasADefaultAsset(XAssetType param_1)
   case ASSET_TYPE_KEYVALUEPAIRS:
     break;
   default:
-    if (ASSET_TYPE_EDGE_LIST < param_1) {
+    if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                          0x207e,ASSERT_TYPE_ASSERT,
@@ -22868,7 +22859,7 @@ bool __cdecl DB_AssetTypeHasADefaultAsset(XAssetType param_1)
                          ,"type doesn\'t index ARRAY_COUNT( s_poolSize )\n\t%i not in [0, %i)");
     }
     if (1 < s_poolSize[lVar1]) {
-      if (ASSET_TYPE_EDGE_LIST < param_1) {
+      if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x1d,
                            ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
@@ -22877,7 +22868,7 @@ bool __cdecl DB_AssetTypeHasADefaultAsset(XAssetType param_1)
       if (**(char **)(&g_defaultAssetName + lVar1 * 8) != '\0') {
         return true;
       }
-      if (param_1 < ASSET_TYPE_COUNT) {
+      if (type < ASSET_TYPE_COUNT) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",
                            0x20b2,ASSERT_TYPE_ASSERT,
@@ -22890,7 +22881,7 @@ bool __cdecl DB_AssetTypeHasADefaultAsset(XAssetType param_1)
                          "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
     }
   }
-  if (ASSET_TYPE_EDGE_LIST < param_1) {
+  if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x1d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
@@ -22899,7 +22890,7 @@ bool __cdecl DB_AssetTypeHasADefaultAsset(XAssetType param_1)
   if (**(char **)(&g_defaultAssetName + lVar1 * 8) == '\0') {
     return false;
   }
-  if (param_1 < ASSET_TYPE_COUNT) {
+  if (type < ASSET_TYPE_COUNT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x20b7
                        ,ASSERT_TYPE_ASSERT,"( ( DB_GetDefaultXAssetName( type )[0] == \'\\0\' ) )",
@@ -22941,15 +22932,15 @@ bool __cdecl DB_AssetTypeHasADefaultAsset(XAssetType param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-XAssetHeader __cdecl DB_AllocXAssetSingleton(XAssetType param_1)
+XAssetHeader __cdecl DB_AllocXAssetSingleton(XAssetType type)
 
 {
-  if (s_assetSingletons[(int)param_1] == (void *)0x0) {
+  if (s_assetSingletons[(int)type] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x20c1
                        ,ASSERT_TYPE_ASSERT,"(s_assetSingletons[type])","%s");
   }
-  return (XAssetHeader)((XAssetHeader *)(s_assetSingletons + (int)param_1))->physicsLibrary;
+  return (XAssetHeader)((XAssetHeader *)(s_assetSingletons + (int)type))->physicsLibrary;
 }
 
 
@@ -22982,15 +22973,15 @@ XAssetHeader __cdecl DB_AllocXAssetSingleton(XAssetType param_1)
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-void __cdecl DB_FreeXAssetSingleton(XAssetType param_1,XAssetHeader param_2)
+void __cdecl DB_FreeXAssetSingleton(XAssetType type,XAssetHeader header)
 
 {
-  if (s_assetSingletons[(int)param_1] == (void *)0x0) {
+  if (s_assetSingletons[(int)type] == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x20ca
                        ,ASSERT_TYPE_ASSERT,"(s_assetSingletons[type])","%s");
   }
-  if (param_2.physicsLibrary != s_assetSingletons[(int)param_1]) {
+  if (header.physicsLibrary != s_assetSingletons[(int)type]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assethandlers.cpp",0x20cb
                        ,ASSERT_TYPE_ASSERT,"( header.data ) == ( s_assetSingletons[type] )",
@@ -23014,14 +23005,14 @@ void __cdecl DB_FreeXAssetSingleton(XAssetType param_1,XAssetHeader param_2)
 void __cdecl DB_UpdateBlackboxAssetCounts(void)
 
 {
-  char *pcVar1;
-  bool bVar2;
-  int iVar3;
-  uint uVar4;
-  ulong64 uVar5;
-  XAssetType XVar6;
-  uint *puVar7;
-  undefined8 *puVar8;
+  char *value;
+  bool bVar1;
+  int iVar2;
+  uint uVar3;
+  ulong64 userId;
+  XAssetType type;
+  uint *puVar4;
+  undefined8 *puVar5;
   undefined1 auStackY_11e8 [32];
   uint local_11a8;
   uint local_11a4;
@@ -23035,43 +23026,43 @@ void __cdecl DB_UpdateBlackboxAssetCounts(void)
   local_20 = 0x140c0da50;
   local_1198 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_11e8;
-  bVar2 = DB_IsDebugZoneActive();
-  if (!bVar2) {
-    XVar6 = ASSET_TYPE_PHYSICSLIBRARY;
-    uVar5 = 0;
-    iVar3 = BB_GetDemonwareActiveController();
-    if (-1 < iVar3) {
-      iVar3 = BB_GetDemonwareActiveController();
-      uVar5 = DLog_GetUserId(iVar3);
+  bVar1 = DB_IsDebugZoneActive();
+  if (!bVar1) {
+    type = ASSET_TYPE_PHYSICSLIBRARY;
+    userId = 0;
+    iVar2 = BB_GetDemonwareActiveController();
+    if (-1 < iVar2) {
+      iVar2 = BB_GetDemonwareActiveController();
+      userId = DLog_GetUserId(iVar2);
     }
-    puVar8 = (undefined8 *)&g_assetNames;
-    puVar7 = s_lastAssetPoolBlackboxHWM;
+    puVar5 = (undefined8 *)&g_assetNames;
+    puVar4 = s_lastAssetPoolBlackboxHWM;
     do {
-      DB_GetPoolUtilization(XVar6,local_11a0,&local_11a4,&local_11a8);
-      uVar4 = local_11a8;
-      if (*puVar7 < local_11a8) {
-        *puVar7 = local_11a8;
-        if (ASSET_TYPE_EDGE_LIST < XVar6) {
+      DB_GetPoolUtilization(type,local_11a0,&local_11a4,&local_11a8);
+      uVar3 = local_11a8;
+      if (*puVar4 < local_11a8) {
+        *puVar4 = local_11a8;
+        if (ASSET_TYPE_EDGE_LIST < type) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetnames.h",0x26,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( type ) < (unsigned)( ASSET_TYPE_COUNT )",
                              "type doesn\'t index ASSET_TYPE_COUNT\n\t%i not in [0, %i)");
         }
-        pcVar1 = (char *)*puVar8;
-        bVar2 = DLog_IsActive();
-        if (bVar2) {
-          bVar2 = DLog_CreateContext(&local_1188,uVar5,local_1028,0x1000);
-          if (bVar2) {
-            bVar2 = DLog_IsActive();
-            if (bVar2) {
-              bVar2 = DLog_BeginEvent(&local_1188,"highwater");
+        value = (char *)*puVar5;
+        bVar1 = DLog_IsActive();
+        if (bVar1) {
+          bVar1 = DLog_CreateContext(&local_1188,userId,local_1028,0x1000);
+          if (bVar1) {
+            bVar1 = DLog_IsActive();
+            if (bVar1) {
+              bVar1 = DLog_BeginEvent(&local_1188,"highwater");
               local_1188.autoEndEvent = true;
-              if (bVar2) {
-                bVar2 = DLog_String(&local_1188,"name",pcVar1,false);
-                if (bVar2) {
-                  bVar2 = DLog_UInt32(&local_1188,"value",uVar4);
-                  if (bVar2) {
+              if (bVar1) {
+                bVar1 = DLog_String(&local_1188,"name",value,false);
+                if (bVar1) {
+                  bVar1 = DLog_UInt32(&local_1188,"value",uVar3);
+                  if (bVar1) {
                     DLog_RecordContext(&local_1188);
                   }
                 }
@@ -23083,10 +23074,10 @@ void __cdecl DB_UpdateBlackboxAssetCounts(void)
           }
         }
       }
-      XVar6 = XVar6 + ASSET_TYPE_PHYSICS_SFX_EVENT_ASSET;
-      puVar7 = puVar7 + 1;
-      puVar8 = puVar8 + 1;
-    } while ((int)XVar6 < 0x71);
+      type = type + ASSET_TYPE_PHYSICS_SFX_EVENT_ASSET;
+      puVar4 = puVar4 + 1;
+      puVar5 = puVar5 + 1;
+    } while ((int)type < 0x71);
     if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                 0x6ec) < DAT_14a29d2d8) {
       _Init_thread_header(&DAT_14a29d2d8);
@@ -23095,8 +23086,8 @@ void __cdecl DB_UpdateBlackboxAssetCounts(void)
         _Init_thread_footer(&DAT_14a29d2d8);
       }
     }
-    uVar4 = DB_AssetUsage_GetMaxAssetEntriesUsed();
-    BB_SetHighWaterMark(__hwm_id,uVar4);
+    uVar3 = DB_AssetUsage_GetMaxAssetEntriesUsed();
+    BB_SetHighWaterMark(__hwm_id,uVar3);
   }
   return;
 }

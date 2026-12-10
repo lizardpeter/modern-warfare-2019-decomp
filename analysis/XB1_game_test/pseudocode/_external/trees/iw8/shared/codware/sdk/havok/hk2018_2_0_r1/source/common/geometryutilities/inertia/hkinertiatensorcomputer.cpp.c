@@ -5,7 +5,7 @@
 
 hkResult __cdecl
 hkInertiaTensorComputer::computeSphereVolumeMassProperties
-          (float param_1,float param_2,hkMassProperties *param_3)
+          (float radius,float mass,hkMassProperties *result)
 
 {
   float fVar1;
@@ -27,11 +27,11 @@ hkInertiaTensorComputer::computeSphereVolumeMassProperties
   
   _Var16._0_12_ = ZEXT812(0);
   _Var16.m128_f32[3] = 0.0;
-  if ((0.0 < param_2) && (0.0 < param_1)) {
-    fVar12 = param_2 * param_1 * param_1 * 0.4;
-    fVar13 = param_2 * param_1 * param_1 * 0.4;
-    fVar14 = param_2 * param_1 * param_1 * 0.4;
-    fVar15 = param_2 * param_1 * param_1 * 0.4;
+  if ((0.0 < mass) && (0.0 < radius)) {
+    fVar12 = mass * radius * radius * 0.4;
+    fVar13 = mass * radius * radius * 0.4;
+    fVar14 = mass * radius * radius * 0.4;
+    fVar15 = mass * radius * radius * 0.4;
     fVar1 = g_vectorfConstants[0x22].m128_f32[0];
     fVar2 = g_vectorfConstants[0x22].m128_f32[1];
     fVar3 = g_vectorfConstants[0x22].m128_f32[2];
@@ -43,22 +43,22 @@ hkInertiaTensorComputer::computeSphereVolumeMassProperties
     fVar9 = fVar13 * (float)g_vectorfConstants[0x21]._4_4_;
     fVar10 = fVar14 * (float)g_vectorfConstants[0x21]._8_4_;
     fVar11 = fVar15 * (float)g_vectorfConstants[0x21]._12_4_;
-    (param_3->m_inertiaTensor).m_col0.m_quad.m128_f32[0] =
+    (result->m_inertiaTensor).m_col0.m_quad.m128_f32[0] =
          fVar12 * (float)g_vectorfConstants[0x20]._0_4_;
-    (param_3->m_inertiaTensor).m_col0.m_quad.m128_f32[1] = fVar5;
-    (param_3->m_inertiaTensor).m_col0.m_quad.m128_f32[2] = fVar6;
-    (param_3->m_inertiaTensor).m_col0.m_quad.m128_f32[3] = fVar7;
-    (param_3->m_inertiaTensor).m_col1.m_quad.m128_f32[0] = fVar8;
-    (param_3->m_inertiaTensor).m_col1.m_quad.m128_f32[1] = fVar9;
-    (param_3->m_inertiaTensor).m_col1.m_quad.m128_f32[2] = fVar10;
-    (param_3->m_inertiaTensor).m_col1.m_quad.m128_f32[3] = fVar11;
-    (param_3->m_inertiaTensor).m_col2.m_quad.m128_f32[0] = fVar12 * fVar1;
-    (param_3->m_inertiaTensor).m_col2.m_quad.m128_f32[1] = fVar13 * fVar2;
-    (param_3->m_inertiaTensor).m_col2.m_quad.m128_f32[2] = fVar14 * fVar3;
-    (param_3->m_inertiaTensor).m_col2.m_quad.m128_f32[3] = fVar15 * fVar4;
-    (param_3->m_centerOfMass).m_quad = _Var16;
-    param_3->m_volume = param_1 * g_vectorfConstants[0x39].m128_f32[0] * param_1 * param_1;
-    param_3->m_mass = param_2;
+    (result->m_inertiaTensor).m_col0.m_quad.m128_f32[1] = fVar5;
+    (result->m_inertiaTensor).m_col0.m_quad.m128_f32[2] = fVar6;
+    (result->m_inertiaTensor).m_col0.m_quad.m128_f32[3] = fVar7;
+    (result->m_inertiaTensor).m_col1.m_quad.m128_f32[0] = fVar8;
+    (result->m_inertiaTensor).m_col1.m_quad.m128_f32[1] = fVar9;
+    (result->m_inertiaTensor).m_col1.m_quad.m128_f32[2] = fVar10;
+    (result->m_inertiaTensor).m_col1.m_quad.m128_f32[3] = fVar11;
+    (result->m_inertiaTensor).m_col2.m_quad.m128_f32[0] = fVar12 * fVar1;
+    (result->m_inertiaTensor).m_col2.m_quad.m128_f32[1] = fVar13 * fVar2;
+    (result->m_inertiaTensor).m_col2.m_quad.m128_f32[2] = fVar14 * fVar3;
+    (result->m_inertiaTensor).m_col2.m_quad.m128_f32[3] = fVar15 * fVar4;
+    (result->m_centerOfMass).m_quad = _Var16;
+    result->m_volume = radius * g_vectorfConstants[0x39].m128_f32[0] * radius * radius;
+    result->m_mass = mass;
     return (hkResult)0;
   }
   return (hkResult)-0x7ffbfe00;
@@ -69,7 +69,7 @@ hkInertiaTensorComputer::computeSphereVolumeMassProperties
 
 hkResult __cdecl
 hkInertiaTensorComputer::computeSphereSurfaceMassProperties
-          (float param_1,float param_2,hkMassProperties *param_3)
+          (float radius,float mass,hkMassProperties *result)
 
 {
   float fVar1;
@@ -83,40 +83,40 @@ hkInertiaTensorComputer::computeSphereSurfaceMassProperties
   
   _Var8._0_12_ = ZEXT812(0);
   _Var8.m128_f32[3] = 0.0;
-  if (param_2 <= 0.0) {
+  if (mass <= 0.0) {
     return (hkResult)-0x7ffbfe00;
   }
-  (param_3->m_centerOfMass).m_quad = _Var8;
-  fVar4 = param_2 * param_1 * param_1 * 0.6666667;
-  fVar5 = param_2 * param_1 * param_1 * 0.6666667;
-  fVar6 = param_2 * param_1 * param_1 * 0.6666667;
-  fVar7 = param_2 * param_1 * param_1 * 0.6666667;
+  (result->m_centerOfMass).m_quad = _Var8;
+  fVar4 = mass * radius * radius * 0.6666667;
+  fVar5 = mass * radius * radius * 0.6666667;
+  fVar6 = mass * radius * radius * 0.6666667;
+  fVar7 = mass * radius * radius * 0.6666667;
   fVar1 = g_vectorfConstants[0x20].m128_f32[1];
   fVar2 = g_vectorfConstants[0x20].m128_f32[2];
   fVar3 = g_vectorfConstants[0x20].m128_f32[3];
-  (param_3->m_inertiaTensor).m_col0.m_quad.m128_f32[0] =
-       fVar4 * g_vectorfConstants[0x20].m128_f32[0];
-  (param_3->m_inertiaTensor).m_col0.m_quad.m128_f32[1] = fVar5 * fVar1;
-  (param_3->m_inertiaTensor).m_col0.m_quad.m128_f32[2] = fVar6 * fVar2;
-  (param_3->m_inertiaTensor).m_col0.m_quad.m128_f32[3] = fVar7 * fVar3;
+  (result->m_inertiaTensor).m_col0.m_quad.m128_f32[0] = fVar4 * g_vectorfConstants[0x20].m128_f32[0]
+  ;
+  (result->m_inertiaTensor).m_col0.m_quad.m128_f32[1] = fVar5 * fVar1;
+  (result->m_inertiaTensor).m_col0.m_quad.m128_f32[2] = fVar6 * fVar2;
+  (result->m_inertiaTensor).m_col0.m_quad.m128_f32[3] = fVar7 * fVar3;
   fVar1 = g_vectorfConstants[0x21].m128_f32[1];
   fVar2 = g_vectorfConstants[0x21].m128_f32[2];
   fVar3 = g_vectorfConstants[0x21].m128_f32[3];
-  (param_3->m_inertiaTensor).m_col1.m_quad.m128_f32[0] =
-       fVar4 * g_vectorfConstants[0x21].m128_f32[0];
-  (param_3->m_inertiaTensor).m_col1.m_quad.m128_f32[1] = fVar5 * fVar1;
-  (param_3->m_inertiaTensor).m_col1.m_quad.m128_f32[2] = fVar6 * fVar2;
-  (param_3->m_inertiaTensor).m_col1.m_quad.m128_f32[3] = fVar7 * fVar3;
+  (result->m_inertiaTensor).m_col1.m_quad.m128_f32[0] = fVar4 * g_vectorfConstants[0x21].m128_f32[0]
+  ;
+  (result->m_inertiaTensor).m_col1.m_quad.m128_f32[1] = fVar5 * fVar1;
+  (result->m_inertiaTensor).m_col1.m_quad.m128_f32[2] = fVar6 * fVar2;
+  (result->m_inertiaTensor).m_col1.m_quad.m128_f32[3] = fVar7 * fVar3;
   fVar1 = g_vectorfConstants[0x22].m128_f32[1];
   fVar2 = g_vectorfConstants[0x22].m128_f32[2];
   fVar3 = g_vectorfConstants[0x22].m128_f32[3];
-  (param_3->m_inertiaTensor).m_col2.m_quad.m128_f32[0] =
-       fVar4 * g_vectorfConstants[0x22].m128_f32[0];
-  (param_3->m_inertiaTensor).m_col2.m_quad.m128_f32[1] = fVar5 * fVar1;
-  (param_3->m_inertiaTensor).m_col2.m_quad.m128_f32[2] = fVar6 * fVar2;
-  (param_3->m_inertiaTensor).m_col2.m_quad.m128_f32[3] = fVar7 * fVar3;
-  param_3->m_mass = param_2;
-  param_3->m_volume = param_1 * g_vectorfConstants[0x39].m128_f32[0] * param_1 * param_1;
+  (result->m_inertiaTensor).m_col2.m_quad.m128_f32[0] = fVar4 * g_vectorfConstants[0x22].m128_f32[0]
+  ;
+  (result->m_inertiaTensor).m_col2.m_quad.m128_f32[1] = fVar5 * fVar1;
+  (result->m_inertiaTensor).m_col2.m_quad.m128_f32[2] = fVar6 * fVar2;
+  (result->m_inertiaTensor).m_col2.m_quad.m128_f32[3] = fVar7 * fVar3;
+  result->m_mass = mass;
+  result->m_volume = radius * g_vectorfConstants[0x39].m128_f32[0] * radius * radius;
   return (hkResult)0;
 }
 
@@ -128,7 +128,7 @@ hkInertiaTensorComputer::computeSphereSurfaceMassProperties
 
 hkResult __cdecl
 hkInertiaTensorComputer::computeSphereSurfaceMassProperties
-          (float param_1,float param_2,float param_3,hkMassProperties *param_4)
+          (float radius,float mass,float surfaceThickness,hkMassProperties *result)
 
 {
   __m128 _Var1;
@@ -160,33 +160,32 @@ hkInertiaTensorComputer::computeSphereSurfaceMassProperties
   undefined1 auVar23 [64];
   
   local_78 = __security_cookie ^ (ulonglong)auStack_138;
-  auVar15 = ZEXT1664(CONCAT412(param_2,CONCAT48(param_2,CONCAT44(param_2,param_2))));
+  auVar15 = ZEXT1664(CONCAT412(mass,CONCAT48(mass,CONCAT44(mass,mass))));
   local_118.m_centerOfMass.m_quad._0_12_ = ZEXT812(0);
   local_118.m_centerOfMass.m_quad.m128_f32[3] = 0.0;
   auVar14 = ZEXT1664((undefined1  [16])local_118.m_centerOfMass.m_quad);
-  if (0.0 < param_2) {
-    auVar13._4_4_ = param_1;
-    auVar13._0_4_ = param_1;
-    auVar13._8_4_ = param_1;
-    auVar13._12_4_ = param_1;
-    auVar12._4_4_ = param_3;
-    auVar12._0_4_ = param_3;
-    auVar12._8_4_ = param_3;
-    auVar12._12_4_ = param_3;
-    if ((param_3 < param_1) && (0.0 < param_3)) {
+  if (0.0 < mass) {
+    auVar13._4_4_ = radius;
+    auVar13._0_4_ = radius;
+    auVar13._8_4_ = radius;
+    auVar13._12_4_ = radius;
+    auVar12._4_4_ = surfaceThickness;
+    auVar12._0_4_ = surfaceThickness;
+    auVar12._8_4_ = surfaceThickness;
+    auVar12._12_4_ = surfaceThickness;
+    if ((surfaceThickness < radius) && (0.0 < surfaceThickness)) {
       auVar12 = vsubps_avx(auVar13,auVar12);
       auVar17 = ZEXT1664(auVar12);
       fVar16 = auVar12._0_4_;
       fVar18 = auVar12._4_4_;
       fVar19 = auVar12._8_4_;
       fVar20 = auVar12._12_4_;
-      fVar22 = param_1 * g_vectorfConstants[0x39].m128_f32[0] * param_1 * param_1;
-      auVar23 = ZEXT1664(CONCAT412(param_1 * g_vectorfConstants[0x39].m128_f32[3] * param_1 *
-                                   param_1,CONCAT48(param_1 * g_vectorfConstants[0x39].m128_f32[2] *
-                                                    param_1 * param_1,
-                                                    CONCAT44(param_1 * g_vectorfConstants[0x39].
-                                                                       m128_f32[1] * param_1 *
-                                                             param_1,fVar22))));
+      fVar22 = radius * g_vectorfConstants[0x39].m128_f32[0] * radius * radius;
+      auVar23 = ZEXT1664(CONCAT412(radius * g_vectorfConstants[0x39].m128_f32[3] * radius * radius,
+                                   CONCAT48(radius * g_vectorfConstants[0x39].m128_f32[2] * radius *
+                                            radius,CONCAT44(radius * g_vectorfConstants[0x39].
+                                                                     m128_f32[1] * radius * radius,
+                                                            fVar22))));
       auVar21 = ZEXT1664(CONCAT412(fVar20 * g_vectorfConstants[0x39].m128_f32[3] * fVar20 * fVar20,
                                    CONCAT48(fVar19 * g_vectorfConstants[0x39].m128_f32[2] * fVar19 *
                                             fVar19,CONCAT44(fVar18 * g_vectorfConstants[0x39].
@@ -205,65 +204,65 @@ hkInertiaTensorComputer::computeSphereSurfaceMassProperties
       local_c8.m_inertiaTensor.m_col0.m_quad = local_118.m_centerOfMass.m_quad;
       local_c8.m_inertiaTensor.m_col1.m_quad = local_118.m_centerOfMass.m_quad;
       local_c8.m_inertiaTensor.m_col2.m_quad = local_118.m_centerOfMass.m_quad;
-      hVar11 = computeSphereVolumeMassProperties(param_1,fVar22,&local_118);
+      hVar11 = computeSphereVolumeMassProperties(radius,fVar22,&local_118);
       if ((-1 < hVar11.m_code) &&
          (hVar11 = computeSphereVolumeMassProperties(auVar17._0_4_,auVar21._0_4_,&local_c8),
          -1 < hVar11.m_code)) {
-        (param_4->m_centerOfMass).m_quad = auVar14._0_16_;
-        (param_4->m_inertiaTensor).m_col1.m_quad.m128_u64[0] =
+        (result->m_centerOfMass).m_quad = auVar14._0_16_;
+        (result->m_inertiaTensor).m_col1.m_quad.m128_u64[0] =
              local_118.m_inertiaTensor.m_col1.m_quad.m128_u64[0];
-        (param_4->m_inertiaTensor).m_col1.m_quad.m128_u64[1] =
+        (result->m_inertiaTensor).m_col1.m_quad.m128_u64[1] =
              local_118.m_inertiaTensor.m_col1.m_quad.m128_u64[1];
-        (param_4->m_inertiaTensor).m_col2.m_quad.m128_u64[0] =
+        (result->m_inertiaTensor).m_col2.m_quad.m128_u64[0] =
              local_118.m_inertiaTensor.m_col2.m_quad.m128_u64[0];
-        (param_4->m_inertiaTensor).m_col2.m_quad.m128_u64[1] =
+        (result->m_inertiaTensor).m_col2.m_quad.m128_u64[1] =
              local_118.m_inertiaTensor.m_col2.m_quad.m128_u64[1];
         _Var1.m128_f32 =
              (float  [4])
              vsubps_avx(local_118.m_inertiaTensor.m_col0.m_quad,
                         local_c8.m_inertiaTensor.m_col0.m_quad);
-        (param_4->m_inertiaTensor).m_col0.m_quad = _Var1;
-        auVar2._0_16_ = *(undefined1 (*) [16])&(param_4->m_inertiaTensor).m_col1;
-        auVar2._16_16_ = *(undefined1 (*) [16])&(param_4->m_inertiaTensor).m_col2;
+        (result->m_inertiaTensor).m_col0.m_quad = _Var1;
+        auVar2._0_16_ = *(undefined1 (*) [16])&(result->m_inertiaTensor).m_col1;
+        auVar2._16_16_ = *(undefined1 (*) [16])&(result->m_inertiaTensor).m_col2;
         auVar10._16_16_ = (undefined1  [16])local_c8.m_inertiaTensor.m_col2.m_quad;
         auVar10._0_16_ = (undefined1  [16])local_c8.m_inertiaTensor.m_col1.m_quad;
         auVar2 = vsubps_avx(auVar2,auVar10);
-        (param_4->m_inertiaTensor).m_col1 = (hkVector4f)auVar2._0_16_;
-        (param_4->m_inertiaTensor).m_col2 = (hkVector4f)auVar2._16_16_;
-        param_4->m_mass = local_118.m_mass - local_c8.m_mass;
-        param_4->m_volume = local_118.m_volume - local_c8.m_volume;
+        (result->m_inertiaTensor).m_col1 = (hkVector4f)auVar2._0_16_;
+        (result->m_inertiaTensor).m_col2 = (hkVector4f)auVar2._16_16_;
+        result->m_mass = local_118.m_mass - local_c8.m_mass;
+        result->m_volume = local_118.m_volume - local_c8.m_volume;
         auVar12 = vsubps_avx(auVar23._0_16_,auVar21._0_16_);
         auVar12 = vdivps_avx(auVar15._0_16_,auVar12);
-        fVar16 = param_4->m_mass;
+        fVar16 = result->m_mass;
         fVar18 = auVar12._0_4_;
         fVar19 = auVar12._4_4_;
         fVar20 = auVar12._8_4_;
         fVar22 = auVar12._12_4_;
-        fVar3 = (param_4->m_inertiaTensor).m_col0.m_quad.m128_f32[1];
-        fVar4 = (param_4->m_inertiaTensor).m_col0.m_quad.m128_f32[2];
-        fVar5 = (param_4->m_inertiaTensor).m_col0.m_quad.m128_f32[3];
-        (param_4->m_inertiaTensor).m_col0.m_quad.m128_f32[0] =
-             fVar18 * (param_4->m_inertiaTensor).m_col0.m_quad.m128_f32[0];
-        (param_4->m_inertiaTensor).m_col0.m_quad.m128_f32[1] = fVar19 * fVar3;
-        (param_4->m_inertiaTensor).m_col0.m_quad.m128_f32[2] = fVar20 * fVar4;
-        (param_4->m_inertiaTensor).m_col0.m_quad.m128_f32[3] = fVar22 * fVar5;
-        fVar3 = (param_4->m_inertiaTensor).m_col1.m_quad.m128_f32[1];
-        fVar4 = (param_4->m_inertiaTensor).m_col1.m_quad.m128_f32[2];
-        fVar5 = (param_4->m_inertiaTensor).m_col1.m_quad.m128_f32[3];
-        fVar6 = (param_4->m_inertiaTensor).m_col2.m_quad.m128_f32[0];
-        fVar7 = (param_4->m_inertiaTensor).m_col2.m_quad.m128_f32[1];
-        fVar8 = (param_4->m_inertiaTensor).m_col2.m_quad.m128_f32[2];
-        fVar9 = (param_4->m_inertiaTensor).m_col2.m_quad.m128_f32[3];
-        (param_4->m_inertiaTensor).m_col1.m_quad.m128_f32[0] =
-             fVar18 * (param_4->m_inertiaTensor).m_col1.m_quad.m128_f32[0];
-        (param_4->m_inertiaTensor).m_col1.m_quad.m128_f32[1] = fVar19 * fVar3;
-        (param_4->m_inertiaTensor).m_col1.m_quad.m128_f32[2] = fVar20 * fVar4;
-        (param_4->m_inertiaTensor).m_col1.m_quad.m128_f32[3] = fVar22 * fVar5;
-        (param_4->m_inertiaTensor).m_col2.m_quad.m128_f32[0] = fVar18 * fVar6;
-        (param_4->m_inertiaTensor).m_col2.m_quad.m128_f32[1] = fVar19 * fVar7;
-        (param_4->m_inertiaTensor).m_col2.m_quad.m128_f32[2] = fVar20 * fVar8;
-        (param_4->m_inertiaTensor).m_col2.m_quad.m128_f32[3] = fVar22 * fVar9;
-        param_4->m_mass = fVar16 * fVar18;
+        fVar3 = (result->m_inertiaTensor).m_col0.m_quad.m128_f32[1];
+        fVar4 = (result->m_inertiaTensor).m_col0.m_quad.m128_f32[2];
+        fVar5 = (result->m_inertiaTensor).m_col0.m_quad.m128_f32[3];
+        (result->m_inertiaTensor).m_col0.m_quad.m128_f32[0] =
+             fVar18 * (result->m_inertiaTensor).m_col0.m_quad.m128_f32[0];
+        (result->m_inertiaTensor).m_col0.m_quad.m128_f32[1] = fVar19 * fVar3;
+        (result->m_inertiaTensor).m_col0.m_quad.m128_f32[2] = fVar20 * fVar4;
+        (result->m_inertiaTensor).m_col0.m_quad.m128_f32[3] = fVar22 * fVar5;
+        fVar3 = (result->m_inertiaTensor).m_col1.m_quad.m128_f32[1];
+        fVar4 = (result->m_inertiaTensor).m_col1.m_quad.m128_f32[2];
+        fVar5 = (result->m_inertiaTensor).m_col1.m_quad.m128_f32[3];
+        fVar6 = (result->m_inertiaTensor).m_col2.m_quad.m128_f32[0];
+        fVar7 = (result->m_inertiaTensor).m_col2.m_quad.m128_f32[1];
+        fVar8 = (result->m_inertiaTensor).m_col2.m_quad.m128_f32[2];
+        fVar9 = (result->m_inertiaTensor).m_col2.m_quad.m128_f32[3];
+        (result->m_inertiaTensor).m_col1.m_quad.m128_f32[0] =
+             fVar18 * (result->m_inertiaTensor).m_col1.m_quad.m128_f32[0];
+        (result->m_inertiaTensor).m_col1.m_quad.m128_f32[1] = fVar19 * fVar3;
+        (result->m_inertiaTensor).m_col1.m_quad.m128_f32[2] = fVar20 * fVar4;
+        (result->m_inertiaTensor).m_col1.m_quad.m128_f32[3] = fVar22 * fVar5;
+        (result->m_inertiaTensor).m_col2.m_quad.m128_f32[0] = fVar18 * fVar6;
+        (result->m_inertiaTensor).m_col2.m_quad.m128_f32[1] = fVar19 * fVar7;
+        (result->m_inertiaTensor).m_col2.m_quad.m128_f32[2] = fVar20 * fVar8;
+        (result->m_inertiaTensor).m_col2.m_quad.m128_f32[3] = fVar22 * fVar9;
+        result->m_mass = fVar16 * fVar18;
         return (hkResult)0;
       }
     }
@@ -279,7 +278,7 @@ hkInertiaTensorComputer::computeSphereSurfaceMassProperties
 
 hkResult __cdecl
 hkInertiaTensorComputer::computeBoxSurfaceMassProperties
-          (hkVector4f *param_1,float param_2,float param_3,hkMassProperties *param_4)
+          (hkVector4f *halfExtents,float mass,float surfaceThickness,hkMassProperties *result)
 
 {
   __m128 _Var1;
@@ -314,14 +313,14 @@ hkInertiaTensorComputer::computeBoxSurfaceMassProperties
   undefined1 auVar24 [64];
   
   auVar21._4_60_ = in_register_00001284;
-  auVar21._0_4_ = param_3;
+  auVar21._0_4_ = surfaceThickness;
   local_58 = __security_cookie ^ (ulonglong)auStack_128;
-  auVar22 = ZEXT1664(CONCAT412(param_2,CONCAT48(param_2,CONCAT44(param_2,param_2))));
+  auVar22 = ZEXT1664(CONCAT412(mass,CONCAT48(mass,CONCAT44(mass,mass))));
   local_f8.m_centerOfMass.m_quad._0_12_ = ZEXT812(0);
   local_f8.m_centerOfMass.m_quad.m128_f32[3] = 0.0;
   auVar20 = ZEXT1664((undefined1  [16])local_f8.m_centerOfMass.m_quad);
-  if (0.0 < param_2) {
-    _Var1 = param_1->m_quad;
+  if (0.0 < mass) {
+    _Var1 = halfExtents->m_quad;
     auVar7 = vpcmpeqd_avx((undefined1  [16])0x0,(undefined1  [16])0x0);
     auVar7 = vblendps_avx((undefined1  [16])local_f8.m_centerOfMass.m_quad,auVar7,7);
     auVar8 = vshufps_avx(auVar21._0_16_,auVar21._0_16_,0);
@@ -365,66 +364,66 @@ hkInertiaTensorComputer::computeBoxSurfaceMassProperties
         local_a8.m_inertiaTensor.m_col0.m_quad = local_f8.m_centerOfMass.m_quad;
         local_a8.m_inertiaTensor.m_col1.m_quad = local_f8.m_centerOfMass.m_quad;
         local_a8.m_inertiaTensor.m_col2.m_quad = local_f8.m_centerOfMass.m_quad;
-        hVar19 = computeBoxVolumeMassProperties(param_1,fVar23,&local_f8);
+        hVar19 = computeBoxVolumeMassProperties(halfExtents,fVar23,&local_f8);
         if ((-1 < hVar19.m_code) &&
            (hVar19 = computeBoxVolumeMassProperties
                                ((hkVector4f *)&local_108,auVar21._0_4_,&local_a8),
            -1 < hVar19.m_code)) {
-          (param_4->m_centerOfMass).m_quad = auVar20._0_16_;
-          (param_4->m_inertiaTensor).m_col1.m_quad.m128_u64[0] =
+          (result->m_centerOfMass).m_quad = auVar20._0_16_;
+          (result->m_inertiaTensor).m_col1.m_quad.m128_u64[0] =
                local_f8.m_inertiaTensor.m_col1.m_quad.m128_u64[0];
-          (param_4->m_inertiaTensor).m_col1.m_quad.m128_u64[1] =
+          (result->m_inertiaTensor).m_col1.m_quad.m128_u64[1] =
                local_f8.m_inertiaTensor.m_col1.m_quad.m128_u64[1];
-          (param_4->m_inertiaTensor).m_col2.m_quad.m128_u64[0] =
+          (result->m_inertiaTensor).m_col2.m_quad.m128_u64[0] =
                local_f8.m_inertiaTensor.m_col2.m_quad.m128_u64[0];
-          (param_4->m_inertiaTensor).m_col2.m_quad.m128_u64[1] =
+          (result->m_inertiaTensor).m_col2.m_quad.m128_u64[1] =
                local_f8.m_inertiaTensor.m_col2.m_quad.m128_u64[1];
           _Var1.m128_f32 =
                (float  [4])
                vsubps_avx(local_f8.m_inertiaTensor.m_col0.m_quad,
                           local_a8.m_inertiaTensor.m_col0.m_quad);
-          (param_4->m_inertiaTensor).m_col0.m_quad = _Var1;
-          auVar9._0_16_ = *(undefined1 (*) [16])&(param_4->m_inertiaTensor).m_col1;
-          auVar9._16_16_ = *(undefined1 (*) [16])&(param_4->m_inertiaTensor).m_col2;
+          (result->m_inertiaTensor).m_col0.m_quad = _Var1;
+          auVar9._0_16_ = *(undefined1 (*) [16])&(result->m_inertiaTensor).m_col1;
+          auVar9._16_16_ = *(undefined1 (*) [16])&(result->m_inertiaTensor).m_col2;
           auVar17._16_16_ = (undefined1  [16])local_a8.m_inertiaTensor.m_col2.m_quad;
           auVar17._0_16_ = (undefined1  [16])local_a8.m_inertiaTensor.m_col1.m_quad;
           auVar9 = vsubps_avx(auVar9,auVar17);
-          (param_4->m_inertiaTensor).m_col1 = (hkVector4f)auVar9._0_16_;
-          (param_4->m_inertiaTensor).m_col2 = (hkVector4f)auVar9._16_16_;
-          param_4->m_mass = local_f8.m_mass - local_a8.m_mass;
-          param_4->m_volume = local_f8.m_volume - local_a8.m_volume;
+          (result->m_inertiaTensor).m_col1 = (hkVector4f)auVar9._0_16_;
+          (result->m_inertiaTensor).m_col2 = (hkVector4f)auVar9._16_16_;
+          result->m_mass = local_f8.m_mass - local_a8.m_mass;
+          result->m_volume = local_f8.m_volume - local_a8.m_volume;
           auVar7 = vsubps_avx(auVar24._0_16_,auVar21._0_16_);
           auVar7 = vdivps_avx(auVar22._0_16_,auVar7);
-          fVar23 = param_4->m_mass;
+          fVar23 = result->m_mass;
           fVar3 = auVar7._0_4_;
           fVar4 = auVar7._4_4_;
           fVar5 = auVar7._8_4_;
           fVar6 = auVar7._12_4_;
-          fVar10 = (param_4->m_inertiaTensor).m_col0.m_quad.m128_f32[1];
-          fVar11 = (param_4->m_inertiaTensor).m_col0.m_quad.m128_f32[2];
-          fVar12 = (param_4->m_inertiaTensor).m_col0.m_quad.m128_f32[3];
-          (param_4->m_inertiaTensor).m_col0.m_quad.m128_f32[0] =
-               fVar3 * (param_4->m_inertiaTensor).m_col0.m_quad.m128_f32[0];
-          (param_4->m_inertiaTensor).m_col0.m_quad.m128_f32[1] = fVar4 * fVar10;
-          (param_4->m_inertiaTensor).m_col0.m_quad.m128_f32[2] = fVar5 * fVar11;
-          (param_4->m_inertiaTensor).m_col0.m_quad.m128_f32[3] = fVar6 * fVar12;
-          fVar10 = (param_4->m_inertiaTensor).m_col1.m_quad.m128_f32[1];
-          fVar11 = (param_4->m_inertiaTensor).m_col1.m_quad.m128_f32[2];
-          fVar12 = (param_4->m_inertiaTensor).m_col1.m_quad.m128_f32[3];
-          fVar13 = (param_4->m_inertiaTensor).m_col2.m_quad.m128_f32[0];
-          fVar14 = (param_4->m_inertiaTensor).m_col2.m_quad.m128_f32[1];
-          fVar15 = (param_4->m_inertiaTensor).m_col2.m_quad.m128_f32[2];
-          fVar16 = (param_4->m_inertiaTensor).m_col2.m_quad.m128_f32[3];
-          (param_4->m_inertiaTensor).m_col1.m_quad.m128_f32[0] =
-               fVar3 * (param_4->m_inertiaTensor).m_col1.m_quad.m128_f32[0];
-          (param_4->m_inertiaTensor).m_col1.m_quad.m128_f32[1] = fVar4 * fVar10;
-          (param_4->m_inertiaTensor).m_col1.m_quad.m128_f32[2] = fVar5 * fVar11;
-          (param_4->m_inertiaTensor).m_col1.m_quad.m128_f32[3] = fVar6 * fVar12;
-          (param_4->m_inertiaTensor).m_col2.m_quad.m128_f32[0] = fVar3 * fVar13;
-          (param_4->m_inertiaTensor).m_col2.m_quad.m128_f32[1] = fVar4 * fVar14;
-          (param_4->m_inertiaTensor).m_col2.m_quad.m128_f32[2] = fVar5 * fVar15;
-          (param_4->m_inertiaTensor).m_col2.m_quad.m128_f32[3] = fVar6 * fVar16;
-          param_4->m_mass = fVar23 * fVar3;
+          fVar10 = (result->m_inertiaTensor).m_col0.m_quad.m128_f32[1];
+          fVar11 = (result->m_inertiaTensor).m_col0.m_quad.m128_f32[2];
+          fVar12 = (result->m_inertiaTensor).m_col0.m_quad.m128_f32[3];
+          (result->m_inertiaTensor).m_col0.m_quad.m128_f32[0] =
+               fVar3 * (result->m_inertiaTensor).m_col0.m_quad.m128_f32[0];
+          (result->m_inertiaTensor).m_col0.m_quad.m128_f32[1] = fVar4 * fVar10;
+          (result->m_inertiaTensor).m_col0.m_quad.m128_f32[2] = fVar5 * fVar11;
+          (result->m_inertiaTensor).m_col0.m_quad.m128_f32[3] = fVar6 * fVar12;
+          fVar10 = (result->m_inertiaTensor).m_col1.m_quad.m128_f32[1];
+          fVar11 = (result->m_inertiaTensor).m_col1.m_quad.m128_f32[2];
+          fVar12 = (result->m_inertiaTensor).m_col1.m_quad.m128_f32[3];
+          fVar13 = (result->m_inertiaTensor).m_col2.m_quad.m128_f32[0];
+          fVar14 = (result->m_inertiaTensor).m_col2.m_quad.m128_f32[1];
+          fVar15 = (result->m_inertiaTensor).m_col2.m_quad.m128_f32[2];
+          fVar16 = (result->m_inertiaTensor).m_col2.m_quad.m128_f32[3];
+          (result->m_inertiaTensor).m_col1.m_quad.m128_f32[0] =
+               fVar3 * (result->m_inertiaTensor).m_col1.m_quad.m128_f32[0];
+          (result->m_inertiaTensor).m_col1.m_quad.m128_f32[1] = fVar4 * fVar10;
+          (result->m_inertiaTensor).m_col1.m_quad.m128_f32[2] = fVar5 * fVar11;
+          (result->m_inertiaTensor).m_col1.m_quad.m128_f32[3] = fVar6 * fVar12;
+          (result->m_inertiaTensor).m_col2.m_quad.m128_f32[0] = fVar3 * fVar13;
+          (result->m_inertiaTensor).m_col2.m_quad.m128_f32[1] = fVar4 * fVar14;
+          (result->m_inertiaTensor).m_col2.m_quad.m128_f32[2] = fVar5 * fVar15;
+          (result->m_inertiaTensor).m_col2.m_quad.m128_f32[3] = fVar6 * fVar16;
+          result->m_mass = fVar23 * fVar3;
           return (hkResult)0;
         }
       }
@@ -442,8 +441,8 @@ hkInertiaTensorComputer::computeBoxSurfaceMassProperties
 
 hkResult __cdecl
 hkInertiaTensorComputer::computeTriangleSurfaceMassProperties
-          (hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,float param_4,float param_5,
-          hkMassProperties *param_6)
+          (hkVector4f *v0,hkVector4f *v1,hkVector4f *v2,float mass,float surfaceThickness,
+          hkMassProperties *result)
 
 {
   undefined1 auVar1 [16];
@@ -493,19 +492,21 @@ hkInertiaTensorComputer::computeTriangleSurfaceMassProperties
   undefined1 auVar34 [64];
   
   local_d8 = __security_cookie ^ (ulonglong)auStack_1b8;
-  local_148.m128_f32[1] = param_4;
-  local_148.m128_f32[0] = param_4;
-  local_148.m128_f32[2] = param_4;
-  local_148.m128_f32[3] = param_4;
+  local_148.m128_f32[1] = mass;
+  local_148.m128_f32[0] = mass;
+  local_148.m128_f32[2] = mass;
+  local_148.m128_f32[3] = mass;
   local_128.m_inertiaTensor.m_col0.m_quad._0_12_ = ZEXT812(0);
   local_128.m_inertiaTensor.m_col0.m_quad.m128_f32[3] = 0.0;
   auVar30 = ZEXT1664((undefined1  [16])local_128.m_inertiaTensor.m_col0.m_quad);
-  if ((0.0 < param_4) &&
-     (auVar31 = ZEXT1664(CONCAT412(param_5,CONCAT48(param_5,CONCAT44(param_5,param_5)))),
-     0.0 <= param_5)) {
-    auVar12 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
-    auVar28 = *(undefined1 (*) [16])(param_3->m_quad).m128_f32;
-    auVar7 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
+  if ((0.0 < mass) &&
+     (auVar31 = ZEXT1664(CONCAT412(surfaceThickness,
+                                   CONCAT48(surfaceThickness,
+                                            CONCAT44(surfaceThickness,surfaceThickness)))),
+     0.0 <= surfaceThickness)) {
+    auVar12 = *(undefined1 (*) [16])(v1->m_quad).m128_f32;
+    auVar28 = *(undefined1 (*) [16])(v2->m_quad).m128_f32;
+    auVar7 = *(undefined1 (*) [16])(v0->m_quad).m128_f32;
     auVar19 = vsubps_avx(auVar28,auVar12);
     auVar11 = vshufps_avx(auVar19,auVar19,0xc9);
     auVar10 = vsubps_avx(auVar7,auVar12);
@@ -538,7 +539,7 @@ hkInertiaTensorComputer::computeTriangleSurfaceMassProperties
     fVar14 = auVar28._4_4_;
     fVar15 = auVar28._8_4_;
     fVar16 = auVar28._12_4_;
-    if (1e-05 <= param_5) {
+    if (1e-05 <= surfaceThickness) {
       if (1e-05 <= fVar33) {
         auVar12 = vrsqrtps_avx(auVar19);
         fVar23 = auVar12._0_4_;
@@ -550,12 +551,13 @@ hkInertiaTensorComputer::computeTriangleSurfaceMassProperties
         auVar12._8_4_ = fVar25 * auVar19._8_4_ * fVar25;
         auVar12._12_4_ = fVar9 * auVar19._12_4_ * fVar9;
         auVar12 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar12);
-        auVar29 = ZEXT1664(CONCAT412(param_5 * g_vectorfConstants[0x15].m128_f32[3],
-                                     CONCAT48(param_5 * g_vectorfConstants[0x15].m128_f32[2],
-                                              CONCAT44(param_5 * g_vectorfConstants[0x15].m128_f32
-                                                                 [1],
-                                                       param_5 * g_vectorfConstants[0x15].m128_f32
-                                                                 [0]))));
+        auVar29 = ZEXT1664(CONCAT412(surfaceThickness * g_vectorfConstants[0x15].m128_f32[3],
+                                     CONCAT48(surfaceThickness *
+                                              g_vectorfConstants[0x15].m128_f32[2],
+                                              CONCAT44(surfaceThickness *
+                                                       g_vectorfConstants[0x15].m128_f32[1],
+                                                       surfaceThickness *
+                                                       g_vectorfConstants[0x15].m128_f32[0]))));
         auVar26 = ZEXT1664(CONCAT412((float)(~auVar11._12_4_ &
                                             (uint)(auVar12._12_4_ * fVar9 * (float)0x3f000000)) *
                                      auVar10._12_4_,
@@ -605,10 +607,10 @@ hkInertiaTensorComputer::computeTriangleSurfaceMassProperties
         fVar20 = auVar28._4_4_ * auVar12._4_4_;
         fVar21 = auVar28._8_4_ * auVar12._8_4_;
         fVar22 = auVar28._12_4_ * auVar12._12_4_;
-        fVar23 = (param_1->m_quad).m128_f32[1];
-        fVar24 = (param_1->m_quad).m128_f32[2];
-        fVar25 = (param_1->m_quad).m128_f32[3];
-        *(float *)local_188._8_8_ = fVar16 + (param_1->m_quad).m128_f32[0];
+        fVar23 = (v0->m_quad).m128_f32[1];
+        fVar24 = (v0->m_quad).m128_f32[2];
+        fVar25 = (v0->m_quad).m128_f32[3];
+        *(float *)local_188._8_8_ = fVar16 + (v0->m_quad).m128_f32[0];
         *(float *)(local_188._8_8_ + 4) = fVar20 + fVar23;
         *(float *)(local_188._8_8_ + 8) = fVar21 + fVar24;
         *(float *)(local_188._8_8_ + 0xc) = fVar22 + fVar25;
@@ -617,38 +619,38 @@ hkInertiaTensorComputer::computeTriangleSurfaceMassProperties
         fVar13 = auVar28._4_4_ * auVar12._4_4_;
         fVar14 = auVar28._8_4_ * auVar12._8_4_;
         fVar15 = auVar28._12_4_ * auVar12._12_4_;
-        fVar23 = (param_1->m_quad).m128_f32[1];
-        fVar24 = (param_1->m_quad).m128_f32[2];
-        fVar25 = (param_1->m_quad).m128_f32[3];
-        *(float *)(local_188._8_8_ + 0x10) = fVar9 + (param_1->m_quad).m128_f32[0];
+        fVar23 = (v0->m_quad).m128_f32[1];
+        fVar24 = (v0->m_quad).m128_f32[2];
+        fVar25 = (v0->m_quad).m128_f32[3];
+        *(float *)(local_188._8_8_ + 0x10) = fVar9 + (v0->m_quad).m128_f32[0];
         *(float *)(local_188._8_8_ + 0x14) = fVar13 + fVar23;
         *(float *)(local_188._8_8_ + 0x18) = fVar14 + fVar24;
         *(float *)(local_188._8_8_ + 0x1c) = fVar15 + fVar25;
-        fVar23 = (param_2->m_quad).m128_f32[1];
-        fVar24 = (param_2->m_quad).m128_f32[2];
-        fVar25 = (param_2->m_quad).m128_f32[3];
-        *(float *)(local_188._8_8_ + 0x20) = fVar16 + (param_2->m_quad).m128_f32[0];
+        fVar23 = (v1->m_quad).m128_f32[1];
+        fVar24 = (v1->m_quad).m128_f32[2];
+        fVar25 = (v1->m_quad).m128_f32[3];
+        *(float *)(local_188._8_8_ + 0x20) = fVar16 + (v1->m_quad).m128_f32[0];
         *(float *)(local_188._8_8_ + 0x24) = fVar20 + fVar23;
         *(float *)(local_188._8_8_ + 0x28) = fVar21 + fVar24;
         *(float *)(local_188._8_8_ + 0x2c) = fVar22 + fVar25;
-        fVar23 = (param_2->m_quad).m128_f32[1];
-        fVar24 = (param_2->m_quad).m128_f32[2];
-        fVar25 = (param_2->m_quad).m128_f32[3];
-        *(float *)(local_188._8_8_ + 0x30) = fVar9 + (param_2->m_quad).m128_f32[0];
+        fVar23 = (v1->m_quad).m128_f32[1];
+        fVar24 = (v1->m_quad).m128_f32[2];
+        fVar25 = (v1->m_quad).m128_f32[3];
+        *(float *)(local_188._8_8_ + 0x30) = fVar9 + (v1->m_quad).m128_f32[0];
         *(float *)(local_188._8_8_ + 0x34) = fVar13 + fVar23;
         *(float *)(local_188._8_8_ + 0x38) = fVar14 + fVar24;
         *(float *)(local_188._8_8_ + 0x3c) = fVar15 + fVar25;
-        fVar23 = (param_3->m_quad).m128_f32[1];
-        fVar24 = (param_3->m_quad).m128_f32[2];
-        fVar25 = (param_3->m_quad).m128_f32[3];
-        *(float *)(local_188._8_8_ + 0x40) = fVar16 + (param_3->m_quad).m128_f32[0];
+        fVar23 = (v2->m_quad).m128_f32[1];
+        fVar24 = (v2->m_quad).m128_f32[2];
+        fVar25 = (v2->m_quad).m128_f32[3];
+        *(float *)(local_188._8_8_ + 0x40) = fVar16 + (v2->m_quad).m128_f32[0];
         *(float *)(local_188._8_8_ + 0x44) = fVar20 + fVar23;
         *(float *)(local_188._8_8_ + 0x48) = fVar21 + fVar24;
         *(float *)(local_188._8_8_ + 0x4c) = fVar22 + fVar25;
-        fVar23 = (param_3->m_quad).m128_f32[1];
-        fVar24 = (param_3->m_quad).m128_f32[2];
-        fVar25 = (param_3->m_quad).m128_f32[3];
-        *(float *)(local_188._8_8_ + 0x50) = fVar9 + (param_3->m_quad).m128_f32[0];
+        fVar23 = (v2->m_quad).m128_f32[1];
+        fVar24 = (v2->m_quad).m128_f32[2];
+        fVar25 = (v2->m_quad).m128_f32[3];
+        *(float *)(local_188._8_8_ + 0x50) = fVar9 + (v2->m_quad).m128_f32[0];
         *(float *)(local_188._8_8_ + 0x54) = fVar13 + fVar23;
         *(float *)(local_188._8_8_ + 0x58) = fVar14 + fVar24;
         *(float *)(local_188._8_8_ + 0x5c) = fVar15 + fVar25;
@@ -696,7 +698,7 @@ hkInertiaTensorComputer::computeTriangleSurfaceMassProperties
         puStack_170[0x1d] = 3;
         puStack_170[0x1e] = 5;
         puStack_170[0x1f] = 0xffffffff;
-        computeGeometryVolumeMassProperties((hkGeometry *)&local_198,param_4,&local_128);
+        computeGeometryVolumeMassProperties((hkGeometry *)&local_198,mass,&local_128);
         local_198.m128_u64[0] = (ulong64)hkGeometry::vftable;
         phVar4 = hkMemHeapAllocator();
         local_168 = 0;
@@ -716,7 +718,7 @@ hkInertiaTensorComputer::computeTriangleSurfaceMassProperties
         local_188._8_8_ = 0;
         local_178._4_4_ = 0x80000000;
         hkReferencedObject::~hkReferencedObject((hkReferencedObject *)&local_198);
-        param_5 = auVar31._0_4_;
+        surfaceThickness = auVar31._0_4_;
         fVar33 = auVar34._0_4_;
         local_198 = local_128.m_inertiaTensor.m_col0.m_quad;
         local_188 = (undefined1  [16])local_128.m_inertiaTensor.m_col1;
@@ -741,10 +743,10 @@ hkInertiaTensorComputer::computeTriangleSurfaceMassProperties
              local_128.m_centerOfMass.m_quad._12_4_ * local_128.m_centerOfMass.m_quad._12_4_;
         auVar12 = vshufps_avx(auVar7,auVar7,0x5a);
         auVar28 = vshufps_avx(auVar7,auVar7,0x41);
-        auVar11._0_4_ = (auVar12._0_4_ + auVar28._0_4_) * param_4;
-        auVar11._4_4_ = (auVar12._4_4_ + auVar28._4_4_) * param_4;
-        auVar11._8_4_ = (auVar12._8_4_ + auVar28._8_4_) * param_4;
-        auVar11._12_4_ = (auVar12._12_4_ + auVar28._12_4_) * param_4;
+        auVar11._0_4_ = (auVar12._0_4_ + auVar28._0_4_) * mass;
+        auVar11._4_4_ = (auVar12._4_4_ + auVar28._4_4_) * mass;
+        auVar11._8_4_ = (auVar12._8_4_ + auVar28._8_4_) * mass;
+        auVar11._12_4_ = (auVar12._12_4_ + auVar28._12_4_) * mass;
         auVar12 = vblendps_avx(auVar11,(undefined1  [16])local_128.m_inertiaTensor.m_col0.m_quad,8);
         auVar28 = vshufps_avx((undefined1  [16])local_128.m_centerOfMass.m_quad,
                               (undefined1  [16])local_128.m_centerOfMass.m_quad,0xe9);
@@ -769,10 +771,10 @@ hkInertiaTensorComputer::computeTriangleSurfaceMassProperties
       local_138._8_4_ = (fVar22 + fVar25 + fVar15) * g_vectorfConstants[0x16].m128_f32[2];
       local_138._12_4_ = (fVar32 + fVar9 + fVar16) * g_vectorfConstants[0x16].m128_f32[3];
       auVar30 = ZEXT1664((undefined1  [16])local_138);
-      auVar27._0_4_ = param_4 * 0.083333336;
-      auVar27._4_4_ = param_4 * 0.083333336;
-      auVar27._8_4_ = param_4 * 0.083333336;
-      auVar27._12_4_ = param_4 * 0.083333336;
+      auVar27._0_4_ = mass * 0.083333336;
+      auVar27._4_4_ = mass * 0.083333336;
+      auVar27._8_4_ = mass * 0.083333336;
+      auVar27._12_4_ = mass * 0.083333336;
       auVar6._0_4_ = (local_138._0_4_ * local_138._0_4_ * 9.0 + fVar20 * fVar20 + fVar23 * fVar23 +
                      fVar13 * fVar13) * auVar27._0_4_;
       auVar6._4_4_ = (local_138._4_4_ * local_138._4_4_ * 9.0 + fVar21 * fVar21 + fVar24 * fVar24 +
@@ -817,16 +819,16 @@ hkInertiaTensorComputer::computeTriangleSurfaceMassProperties
       local_188 = vblendps_avx(auVar18,auVar11,10);
       shiftInertiaToCom((hkVector4f *)&local_138,(hkSimdFloat32 *)&local_148,
                         (hkMatrix3Impl<float> *)&local_198);
-      param_5 = auVar31._0_4_;
+      surfaceThickness = auVar31._0_4_;
       fVar33 = auVar34._0_4_;
       local_128.m_centerOfMass.m_quad = auVar30._0_16_;
     }
-    param_6->m_mass = param_4;
-    (param_6->m_inertiaTensor).m_col1.m_quad = (__m128)local_188;
-    (param_6->m_inertiaTensor).m_col0.m_quad = local_198;
-    (param_6->m_inertiaTensor).m_col2.m_quad = _local_178;
-    (param_6->m_centerOfMass).m_quad = local_128.m_centerOfMass.m_quad;
-    param_6->m_volume = fVar33 * g_vectorfConstants[0x15].m128_f32[0] * param_5;
+    result->m_mass = mass;
+    (result->m_inertiaTensor).m_col1.m_quad = (__m128)local_188;
+    (result->m_inertiaTensor).m_col0.m_quad = local_198;
+    (result->m_inertiaTensor).m_col2.m_quad = _local_178;
+    (result->m_centerOfMass).m_quad = local_128.m_centerOfMass.m_quad;
+    result->m_volume = fVar33 * g_vectorfConstants[0x15].m128_f32[0] * surfaceThickness;
     return (hkResult)0;
   }
                     /* WARNING: Read-only address (ram,0x000144575c60) is written */
@@ -839,7 +841,7 @@ hkInertiaTensorComputer::computeTriangleSurfaceMassProperties
 
 hkResult __cdecl
 hkInertiaTensorComputer::computeBoxVolumeMassProperties
-          (hkVector4f *param_1,float param_2,hkMassProperties *param_3)
+          (hkVector4f *halfExtents,float mass,hkMassProperties *result)
 
 {
   float fVar1;
@@ -859,10 +861,10 @@ hkInertiaTensorComputer::computeBoxVolumeMassProperties
   local_18._0_12_ = ZEXT812(0);
   local_18.m128_f32[3] = 0.0;
                     /* WARNING: Store size is inaccurate */
-  *(__m128 *)(param_3->m_centerOfMass).m_quad.m128_f32 = local_18;
-  param_3->m_mass = param_2;
+  *(__m128 *)(result->m_centerOfMass).m_quad.m128_f32 = local_18;
+  result->m_mass = mass;
   hVar5 = computeBoxVolumeMassPropertiesDiagonalized
-                    (param_1,param_2,(hkVector4f *)&local_18,&param_3->m_volume);
+                    (halfExtents,mass,(hkVector4f *)&local_18,&result->m_volume);
   fVar6 = local_18.m128_f32[1] * (float)g_vectorfConstants[0x20]._4_4_;
   fVar7 = local_18.m128_f32[2] * (float)g_vectorfConstants[0x20]._8_4_;
   fVar8 = local_18.m128_f32[3] * (float)g_vectorfConstants[0x20]._12_4_;
@@ -874,19 +876,19 @@ hkInertiaTensorComputer::computeBoxVolumeMassProperties
   fVar2 = g_vectorfConstants[0x22].m128_f32[1];
   fVar3 = g_vectorfConstants[0x22].m128_f32[2];
   fVar4 = g_vectorfConstants[0x22].m128_f32[3];
-  (param_3->m_inertiaTensor).m_col0.m_quad.m128_f32[0] =
+  (result->m_inertiaTensor).m_col0.m_quad.m128_f32[0] =
        local_18.m128_f32[0] * (float)g_vectorfConstants[0x20]._0_4_;
-  (param_3->m_inertiaTensor).m_col0.m_quad.m128_f32[1] = fVar6;
-  (param_3->m_inertiaTensor).m_col0.m_quad.m128_f32[2] = fVar7;
-  (param_3->m_inertiaTensor).m_col0.m_quad.m128_f32[3] = fVar8;
-  (param_3->m_inertiaTensor).m_col1.m_quad.m128_f32[0] = fVar9;
-  (param_3->m_inertiaTensor).m_col1.m_quad.m128_f32[1] = fVar10;
-  (param_3->m_inertiaTensor).m_col1.m_quad.m128_f32[2] = fVar11;
-  (param_3->m_inertiaTensor).m_col1.m_quad.m128_f32[3] = fVar12;
-  (param_3->m_inertiaTensor).m_col2.m_quad.m128_f32[0] = local_18.m128_f32[0] * fVar1;
-  (param_3->m_inertiaTensor).m_col2.m_quad.m128_f32[1] = local_18.m128_f32[1] * fVar2;
-  (param_3->m_inertiaTensor).m_col2.m_quad.m128_f32[2] = local_18.m128_f32[2] * fVar3;
-  (param_3->m_inertiaTensor).m_col2.m_quad.m128_f32[3] = local_18.m128_f32[3] * fVar4;
+  (result->m_inertiaTensor).m_col0.m_quad.m128_f32[1] = fVar6;
+  (result->m_inertiaTensor).m_col0.m_quad.m128_f32[2] = fVar7;
+  (result->m_inertiaTensor).m_col0.m_quad.m128_f32[3] = fVar8;
+  (result->m_inertiaTensor).m_col1.m_quad.m128_f32[0] = fVar9;
+  (result->m_inertiaTensor).m_col1.m_quad.m128_f32[1] = fVar10;
+  (result->m_inertiaTensor).m_col1.m_quad.m128_f32[2] = fVar11;
+  (result->m_inertiaTensor).m_col1.m_quad.m128_f32[3] = fVar12;
+  (result->m_inertiaTensor).m_col2.m_quad.m128_f32[0] = local_18.m128_f32[0] * fVar1;
+  (result->m_inertiaTensor).m_col2.m_quad.m128_f32[1] = local_18.m128_f32[1] * fVar2;
+  (result->m_inertiaTensor).m_col2.m_quad.m128_f32[2] = local_18.m128_f32[2] * fVar3;
+  (result->m_inertiaTensor).m_col2.m_quad.m128_f32[3] = local_18.m128_f32[3] * fVar4;
   return (hkResult)hVar5.m_code;
 }
 
@@ -896,7 +898,7 @@ hkInertiaTensorComputer::computeBoxVolumeMassProperties
 
 hkResult __cdecl
 hkInertiaTensorComputer::computeBoxVolumeMassPropertiesDiagonalized
-          (hkVector4f *param_1,float param_2,hkVector4f *param_3,float *param_4)
+          (hkVector4f *halfExtents,float mass,hkVector4f *inertiaDiagonal,float *volume)
 
 {
   undefined1 auVar1 [16];
@@ -904,27 +906,27 @@ hkInertiaTensorComputer::computeBoxVolumeMassPropertiesDiagonalized
   undefined1 auVar3 [16];
   __m128 _Var4;
   
-  if (param_2 <= 0.0) {
+  if (mass <= 0.0) {
     return (hkResult)-0x7ffbfe00;
   }
-  auVar3._0_4_ = (param_1->m_quad).m128_f32[0] * (param_1->m_quad).m128_f32[0];
-  auVar3._4_4_ = (param_1->m_quad).m128_f32[1] * (param_1->m_quad).m128_f32[1];
-  auVar3._8_4_ = (param_1->m_quad).m128_f32[2] * (param_1->m_quad).m128_f32[2];
-  auVar3._12_4_ = (param_1->m_quad).m128_f32[3] * (param_1->m_quad).m128_f32[3];
+  auVar3._0_4_ = (halfExtents->m_quad).m128_f32[0] * (halfExtents->m_quad).m128_f32[0];
+  auVar3._4_4_ = (halfExtents->m_quad).m128_f32[1] * (halfExtents->m_quad).m128_f32[1];
+  auVar3._8_4_ = (halfExtents->m_quad).m128_f32[2] * (halfExtents->m_quad).m128_f32[2];
+  auVar3._12_4_ = (halfExtents->m_quad).m128_f32[3] * (halfExtents->m_quad).m128_f32[3];
   auVar1 = vshufps_avx(auVar3,auVar3,0x5a);
   auVar3 = vshufps_avx(auVar3,auVar3,0x41);
-  _Var4._0_4_ = (auVar1._0_4_ + auVar3._0_4_) * param_2 * g_vectorfConstants[0x16].m128_f32[0];
-  _Var4._4_4_ = (auVar1._4_4_ + auVar3._4_4_) * param_2 * g_vectorfConstants[0x16].m128_f32[1];
-  _Var4._8_4_ = (auVar1._8_4_ + auVar3._8_4_) * param_2 * g_vectorfConstants[0x16].m128_f32[2];
-  _Var4._12_4_ = (auVar1._12_4_ + auVar3._12_4_) * param_2 * g_vectorfConstants[0x16].m128_f32[3];
-  param_3->m_quad = _Var4;
+  _Var4._0_4_ = (auVar1._0_4_ + auVar3._0_4_) * mass * g_vectorfConstants[0x16].m128_f32[0];
+  _Var4._4_4_ = (auVar1._4_4_ + auVar3._4_4_) * mass * g_vectorfConstants[0x16].m128_f32[1];
+  _Var4._8_4_ = (auVar1._8_4_ + auVar3._8_4_) * mass * g_vectorfConstants[0x16].m128_f32[2];
+  _Var4._12_4_ = (auVar1._12_4_ + auVar3._12_4_) * mass * g_vectorfConstants[0x16].m128_f32[3];
+  inertiaDiagonal->m_quad = _Var4;
   _Var4.m128_f32 = (float  [4])vblendps_avx(_Var4.m128_f32,g_vectorfConstants[6].m128_f32,8);
-  param_3->m_quad = _Var4;
-  _Var4 = param_1->m_quad;
+  inertiaDiagonal->m_quad = _Var4;
+  _Var4 = halfExtents->m_quad;
   auVar1 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0x55);
   auVar3 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0);
   auVar2 = vshufps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var4,0xaa);
-  *param_4 = auVar1._0_4_ * auVar3._0_4_ * auVar2._0_4_ * g_vectorfConstants[0xd].m128_f32[0];
+  *volume = auVar1._0_4_ * auVar3._0_4_ * auVar2._0_4_ * g_vectorfConstants[0xd].m128_f32[0];
   return (hkResult)0;
 }
 
@@ -933,23 +935,23 @@ hkInertiaTensorComputer::computeBoxVolumeMassPropertiesDiagonalized
 
 hkResult __cdecl
 hkInertiaTensorComputer::computeVertexHullVolumeMassProperties
-          (float *param_1,int param_2,int param_3,float param_4,hkMassProperties *param_5)
+          (float *vertexIn,int striding,int numVertices,float mass,hkMassProperties *result)
 
 {
   hkResult hVar1;
   hkStridedVertices local_28;
   __m128 local_18;
   
-  if ((0.0 < param_4) && (0 < param_3)) {
-    local_28.m_vertices = param_1;
-    local_28.m_numVertices = param_3;
-    local_28.m_striding = param_2;
-    local_18.m128_f32[0] = param_4;
-    local_18.m128_f32[1] = param_4;
-    local_18.m128_f32[2] = param_4;
-    local_18.m128_f32[3] = param_4;
-    hVar1 = computeConvexHullMassProperties(&local_28,0.0,param_5);
-    hkMassProperties::scaleToMass(param_5,(hkSimdFloat32 *)&local_18);
+  if ((0.0 < mass) && (0 < numVertices)) {
+    local_28.m_vertices = vertexIn;
+    local_28.m_numVertices = numVertices;
+    local_28.m_striding = striding;
+    local_18.m128_f32[0] = mass;
+    local_18.m128_f32[1] = mass;
+    local_18.m128_f32[2] = mass;
+    local_18.m128_f32[3] = mass;
+    hVar1 = computeConvexHullMassProperties(&local_28,0.0,result);
+    hkMassProperties::scaleToMass(result,(hkSimdFloat32 *)&local_18);
     return (hkResult)hVar1.m_code;
   }
   return (hkResult)-0x7ffbfe00;
@@ -961,175 +963,175 @@ hkInertiaTensorComputer::computeVertexHullVolumeMassProperties
 
 hkResult __cdecl
 hkInertiaTensorComputer::computeVertexCloudMassProperties
-          (float *param_1,int param_2,int param_3,float param_4,hkMassProperties *param_5)
+          (float *vertexIn,int striding,int numVertices,float mass,hkMassProperties *result)
 
 {
   undefined1 auVar1 [16];
-  uint uVar2;
+  uint numElem;
+  undefined1 auVar2 [16];
   undefined1 auVar3 [16];
-  undefined1 auVar4 [16];
-  int iVar5;
-  hkMemoryAllocator *phVar6;
-  uint uVar7;
-  undefined1 (*pauVar8) [16];
+  int iVar4;
+  hkMemoryAllocator *phVar5;
+  uint uVar6;
+  undefined1 (*pauVar7) [16];
+  longlong lVar8;
   longlong lVar9;
   longlong lVar10;
-  longlong lVar11;
+  undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   undefined1 auVar13 [16];
   undefined1 auVar14 [16];
   undefined1 auVar15 [16];
   undefined1 auVar16 [16];
   undefined1 auVar17 [16];
-  undefined1 auVar18 [16];
-  undefined1 auVar19 [64];
-  float fVar20;
+  undefined1 auVar18 [64];
+  float fVar19;
+  undefined1 auVar20 [16];
   undefined1 auVar21 [16];
-  undefined1 auVar22 [16];
-  undefined1 auVar23 [64];
-  __m128 _Var24;
-  undefined1 auVar25 [16];
+  undefined1 auVar22 [64];
+  __m128 _Var23;
+  undefined1 auVar24 [16];
   undefined1 (*local_78) [16];
   int local_70;
   uint local_6c;
   
-  lVar11 = (longlong)param_3;
-  if (param_3 < 1) {
-    iVar5 = -0x7ffbfe00;
+  lVar10 = (longlong)numVertices;
+  if (numVertices < 1) {
+    iVar4 = -0x7ffbfe00;
   }
   else {
-    auVar12._0_4_ = (float)param_3;
-    auVar12._4_8_ = SUB128(ZEXT812(0),4);
-    auVar12._12_4_ = 0;
-    auVar12 = vshufps_avx(auVar12,auVar12,0);
-    auVar12 = vdivps_avx((undefined1  [16])g_vectorfConstants[6],auVar12);
-    auVar23 = ZEXT1664(auVar12);
-    auVar19 = ZEXT1264(ZEXT812(0));
+    auVar11._0_4_ = (float)numVertices;
+    auVar11._4_8_ = SUB128(ZEXT812(0),4);
+    auVar11._12_4_ = 0;
+    auVar11 = vshufps_avx(auVar11,auVar11,0);
+    auVar11 = vdivps_avx((undefined1  [16])g_vectorfConstants[6],auVar11);
+    auVar22 = ZEXT1664(auVar11);
+    auVar18 = ZEXT1264(ZEXT812(0));
     local_78 = (undefined1 (*) [16])0x0;
     local_70 = 0;
     local_6c = 0x80000000;
-    fVar20 = param_4;
-    phVar6 = hkMemHeapAllocator();
-    auVar18 = auVar23._0_16_;
-    auVar12 = auVar19._0_16_;
-    if ((int)(local_6c & 0x3fffffff) < param_3) {
-      uVar7 = (local_6c & 0x3fffffff) * 2;
-      if (0x3ffffffe < uVar7) {
-        uVar7 = 0x3ffffffe;
+    fVar19 = mass;
+    phVar5 = hkMemHeapAllocator();
+    auVar17 = auVar22._0_16_;
+    auVar11 = auVar18._0_16_;
+    if ((int)(local_6c & 0x3fffffff) < numVertices) {
+      uVar6 = (local_6c & 0x3fffffff) * 2;
+      if (0x3ffffffe < uVar6) {
+        uVar6 = 0x3ffffffe;
       }
-      uVar2 = param_3;
-      if (param_3 < (int)uVar7) {
-        uVar2 = uVar7;
+      numElem = numVertices;
+      if (numVertices < (int)uVar6) {
+        numElem = uVar6;
       }
-      hkArrayUtil::_reserve(phVar6,&local_78,uVar2,0x10);
-      auVar18 = auVar23._0_16_;
-      auVar12 = auVar19._0_16_;
+      hkArrayUtil::_reserve(phVar5,&local_78,numElem,0x10);
+      auVar17 = auVar22._0_16_;
+      auVar11 = auVar18._0_16_;
     }
-    if (0 < param_3) {
-      lVar10 = 0;
-      lVar9 = lVar11;
+    if (0 < numVertices) {
+      lVar9 = 0;
+      lVar8 = lVar10;
       do {
-        auVar17._8_8_ = 0;
-        auVar17._0_8_ = *(ulonglong *)param_1;
-        auVar17 = vmovlhps_avx(auVar17,ZEXT416((uint)param_1[2]));
-        param_1 = (float *)((longlong)param_1 + (longlong)param_2);
-        *(undefined1 (*) [16])(*local_78 + lVar10) = auVar17;
-        auVar17 = vblendps_avx(*(undefined1 (*) [16])(*local_78 + lVar10),auVar12,8);
-        *(undefined1 (*) [16])(*local_78 + lVar10) = auVar17;
+        auVar16._8_8_ = 0;
+        auVar16._0_8_ = *(ulonglong *)vertexIn;
+        auVar16 = vmovlhps_avx(auVar16,ZEXT416((uint)vertexIn[2]));
+        vertexIn = (float *)((longlong)vertexIn + (longlong)striding);
+        *(undefined1 (*) [16])(*local_78 + lVar9) = auVar16;
+        auVar16 = vblendps_avx(*(undefined1 (*) [16])(*local_78 + lVar9),auVar11,8);
+        *(undefined1 (*) [16])(*local_78 + lVar9) = auVar16;
+        lVar8 = lVar8 + -1;
+        lVar9 = lVar9 + 0x10;
+      } while (lVar8 != 0);
+    }
+    auVar24._0_4_ = mass * auVar17._0_4_;
+    auVar24._4_4_ = mass * auVar17._4_4_;
+    auVar24._8_4_ = mass * auVar17._8_4_;
+    auVar24._12_4_ = mass * auVar17._12_4_;
+    result->m_mass = fVar19;
+    *(undefined1 (*) [16])(result->m_centerOfMass).m_quad.m128_f32 = auVar11;
+    pauVar7 = local_78;
+    lVar9 = lVar10;
+    auVar12 = auVar11;
+    if (0 < numVertices) {
+      do {
+        auVar12._0_4_ = *(float *)*pauVar7 + (result->m_centerOfMass).m_quad.m128_f32[0];
+        auVar12._4_4_ = *(float *)(*pauVar7 + 4) + (result->m_centerOfMass).m_quad.m128_f32[1];
+        auVar12._8_4_ = *(float *)(*pauVar7 + 8) + (result->m_centerOfMass).m_quad.m128_f32[2];
+        auVar12._12_4_ = *(float *)(*pauVar7 + 0xc) + (result->m_centerOfMass).m_quad.m128_f32[3];
+        *(undefined1 (*) [16])(result->m_centerOfMass).m_quad.m128_f32 = auVar12;
         lVar9 = lVar9 + -1;
-        lVar10 = lVar10 + 0x10;
+        pauVar7 = pauVar7 + 1;
       } while (lVar9 != 0);
     }
-    auVar25._0_4_ = param_4 * auVar18._0_4_;
-    auVar25._4_4_ = param_4 * auVar18._4_4_;
-    auVar25._8_4_ = param_4 * auVar18._8_4_;
-    auVar25._12_4_ = param_4 * auVar18._12_4_;
-    param_5->m_mass = fVar20;
-    *(undefined1 (*) [16])(param_5->m_centerOfMass).m_quad.m128_f32 = auVar12;
-    pauVar8 = local_78;
-    lVar10 = lVar11;
-    auVar13 = auVar12;
-    if (0 < param_3) {
+    _Var23._0_4_ = auVar17._0_4_ * auVar12._0_4_;
+    _Var23._4_4_ = auVar17._4_4_ * auVar12._4_4_;
+    _Var23._8_4_ = auVar17._8_4_ * auVar12._8_4_;
+    _Var23._12_4_ = auVar17._12_4_ * auVar12._12_4_;
+    (result->m_centerOfMass).m_quad = _Var23;
+    auVar17 = auVar11;
+    auVar20 = auVar11;
+    auVar21 = auVar11;
+    if (0 < numVertices) {
+      auVar16 = vsubps_avx(auVar11,auVar24);
+      pauVar7 = local_78;
+      auVar12 = auVar11;
+      auVar2 = auVar11;
+      auVar3 = auVar11;
       do {
-        auVar13._0_4_ = *(float *)*pauVar8 + (param_5->m_centerOfMass).m_quad.m128_f32[0];
-        auVar13._4_4_ = *(float *)(*pauVar8 + 4) + (param_5->m_centerOfMass).m_quad.m128_f32[1];
-        auVar13._8_4_ = *(float *)(*pauVar8 + 8) + (param_5->m_centerOfMass).m_quad.m128_f32[2];
-        auVar13._12_4_ = *(float *)(*pauVar8 + 0xc) + (param_5->m_centerOfMass).m_quad.m128_f32[3];
-        *(undefined1 (*) [16])(param_5->m_centerOfMass).m_quad.m128_f32 = auVar13;
+        auVar17 = *pauVar7;
+        pauVar7 = pauVar7 + 1;
+        auVar1 = vsubps_avx(auVar17,(undefined1  [16])_Var23);
+        auVar13._0_4_ = auVar1._0_4_ * auVar1._0_4_;
+        auVar13._4_4_ = auVar1._4_4_ * auVar1._4_4_;
+        auVar13._8_4_ = auVar1._8_4_ * auVar1._8_4_;
+        auVar13._12_4_ = auVar1._12_4_ * auVar1._12_4_;
+        auVar17 = vshufps_avx(auVar13,auVar13,0x41);
+        auVar20 = vshufps_avx(auVar13,auVar13,0x5a);
+        auVar14._0_4_ = (auVar20._0_4_ + auVar17._0_4_) * auVar24._0_4_;
+        auVar14._4_4_ = (auVar20._4_4_ + auVar17._4_4_) * auVar24._4_4_;
+        auVar14._8_4_ = (auVar20._8_4_ + auVar17._8_4_) * auVar24._8_4_;
+        auVar14._12_4_ = (auVar20._12_4_ + auVar17._12_4_) * auVar24._12_4_;
+        auVar21 = vblendps_avx(auVar14,auVar11,8);
+        auVar20 = vunpcklps_avx(auVar1,auVar1);
+        auVar17 = vshufps_avx(auVar1,auVar1,0xe9);
+        auVar15._0_4_ = auVar17._0_4_ * auVar20._0_4_ * auVar16._0_4_;
+        auVar15._4_4_ = auVar17._4_4_ * auVar20._4_4_ * auVar16._4_4_;
+        auVar15._8_4_ = auVar17._8_4_ * auVar20._8_4_ * auVar16._8_4_;
+        auVar15._12_4_ = auVar17._12_4_ * auVar20._12_4_ * auVar16._12_4_;
+        auVar17 = vunpcklps_avx(auVar15,auVar15);
+        auVar20 = vblendps_avx(auVar17,auVar21,9);
+        auVar1 = vblendps_avx(auVar15,auVar21,10);
+        auVar17._0_4_ = auVar20._0_4_ + auVar12._0_4_;
+        auVar17._4_4_ = auVar20._4_4_ + auVar12._4_4_;
+        auVar17._8_4_ = auVar20._8_4_ + auVar12._8_4_;
+        auVar17._12_4_ = auVar20._12_4_ + auVar12._12_4_;
+        auVar12 = vshufps_avx(auVar15,auVar15,0xe9);
+        auVar20._0_4_ = auVar1._0_4_ + auVar2._0_4_;
+        auVar20._4_4_ = auVar1._4_4_ + auVar2._4_4_;
+        auVar20._8_4_ = auVar1._8_4_ + auVar2._8_4_;
+        auVar20._12_4_ = auVar1._12_4_ + auVar2._12_4_;
+        auVar12 = vblendps_avx(auVar12,auVar21,0xc);
+        auVar21._0_4_ = auVar12._0_4_ + auVar3._0_4_;
+        auVar21._4_4_ = auVar12._4_4_ + auVar3._4_4_;
+        auVar21._8_4_ = auVar12._8_4_ + auVar3._8_4_;
+        auVar21._12_4_ = auVar12._12_4_ + auVar3._12_4_;
         lVar10 = lVar10 + -1;
-        pauVar8 = pauVar8 + 1;
+        auVar12 = auVar17;
+        auVar2 = auVar20;
+        auVar3 = auVar21;
       } while (lVar10 != 0);
     }
-    _Var24._0_4_ = auVar18._0_4_ * auVar13._0_4_;
-    _Var24._4_4_ = auVar18._4_4_ * auVar13._4_4_;
-    _Var24._8_4_ = auVar18._8_4_ * auVar13._8_4_;
-    _Var24._12_4_ = auVar18._12_4_ * auVar13._12_4_;
-    (param_5->m_centerOfMass).m_quad = _Var24;
-    auVar18 = auVar12;
-    auVar21 = auVar12;
-    auVar22 = auVar12;
-    if (0 < param_3) {
-      auVar17 = vsubps_avx(auVar12,auVar25);
-      pauVar8 = local_78;
-      auVar13 = auVar12;
-      auVar3 = auVar12;
-      auVar4 = auVar12;
-      do {
-        auVar18 = *pauVar8;
-        pauVar8 = pauVar8 + 1;
-        auVar1 = vsubps_avx(auVar18,(undefined1  [16])_Var24);
-        auVar14._0_4_ = auVar1._0_4_ * auVar1._0_4_;
-        auVar14._4_4_ = auVar1._4_4_ * auVar1._4_4_;
-        auVar14._8_4_ = auVar1._8_4_ * auVar1._8_4_;
-        auVar14._12_4_ = auVar1._12_4_ * auVar1._12_4_;
-        auVar18 = vshufps_avx(auVar14,auVar14,0x41);
-        auVar21 = vshufps_avx(auVar14,auVar14,0x5a);
-        auVar15._0_4_ = (auVar21._0_4_ + auVar18._0_4_) * auVar25._0_4_;
-        auVar15._4_4_ = (auVar21._4_4_ + auVar18._4_4_) * auVar25._4_4_;
-        auVar15._8_4_ = (auVar21._8_4_ + auVar18._8_4_) * auVar25._8_4_;
-        auVar15._12_4_ = (auVar21._12_4_ + auVar18._12_4_) * auVar25._12_4_;
-        auVar22 = vblendps_avx(auVar15,auVar12,8);
-        auVar21 = vunpcklps_avx(auVar1,auVar1);
-        auVar18 = vshufps_avx(auVar1,auVar1,0xe9);
-        auVar16._0_4_ = auVar18._0_4_ * auVar21._0_4_ * auVar17._0_4_;
-        auVar16._4_4_ = auVar18._4_4_ * auVar21._4_4_ * auVar17._4_4_;
-        auVar16._8_4_ = auVar18._8_4_ * auVar21._8_4_ * auVar17._8_4_;
-        auVar16._12_4_ = auVar18._12_4_ * auVar21._12_4_ * auVar17._12_4_;
-        auVar18 = vunpcklps_avx(auVar16,auVar16);
-        auVar21 = vblendps_avx(auVar18,auVar22,9);
-        auVar1 = vblendps_avx(auVar16,auVar22,10);
-        auVar18._0_4_ = auVar21._0_4_ + auVar13._0_4_;
-        auVar18._4_4_ = auVar21._4_4_ + auVar13._4_4_;
-        auVar18._8_4_ = auVar21._8_4_ + auVar13._8_4_;
-        auVar18._12_4_ = auVar21._12_4_ + auVar13._12_4_;
-        auVar13 = vshufps_avx(auVar16,auVar16,0xe9);
-        auVar21._0_4_ = auVar1._0_4_ + auVar3._0_4_;
-        auVar21._4_4_ = auVar1._4_4_ + auVar3._4_4_;
-        auVar21._8_4_ = auVar1._8_4_ + auVar3._8_4_;
-        auVar21._12_4_ = auVar1._12_4_ + auVar3._12_4_;
-        auVar13 = vblendps_avx(auVar13,auVar22,0xc);
-        auVar22._0_4_ = auVar13._0_4_ + auVar4._0_4_;
-        auVar22._4_4_ = auVar13._4_4_ + auVar4._4_4_;
-        auVar22._8_4_ = auVar13._8_4_ + auVar4._8_4_;
-        auVar22._12_4_ = auVar13._12_4_ + auVar4._12_4_;
-        lVar11 = lVar11 + -1;
-        auVar13 = auVar18;
-        auVar3 = auVar21;
-        auVar4 = auVar22;
-      } while (lVar11 != 0);
-    }
-    *(undefined1 (*) [16])(param_5->m_inertiaTensor).m_col0.m_quad.m128_f32 = auVar18;
-    *(undefined1 (*) [16])(param_5->m_inertiaTensor).m_col1.m_quad.m128_f32 = auVar21;
-    *(undefined1 (*) [16])(param_5->m_inertiaTensor).m_col2.m_quad.m128_f32 = auVar22;
-    local_70 = param_3;
-    phVar6 = hkMemHeapAllocator();
+    *(undefined1 (*) [16])(result->m_inertiaTensor).m_col0.m_quad.m128_f32 = auVar17;
+    *(undefined1 (*) [16])(result->m_inertiaTensor).m_col1.m_quad.m128_f32 = auVar20;
+    *(undefined1 (*) [16])(result->m_inertiaTensor).m_col2.m_quad.m128_f32 = auVar21;
+    local_70 = numVertices;
+    phVar5 = hkMemHeapAllocator();
     local_70 = 0;
     if (-1 < (int)local_6c) {
-      hkMemoryAllocator::bufFree2(phVar6,local_78,0x10,local_6c & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar5,local_78,0x10,local_6c & 0x3fffffff);
     }
-    iVar5 = 0;
+    iVar4 = 0;
   }
-  return (hkResult)iVar5;
+  return (hkResult)iVar4;
 }
 
 
@@ -1144,8 +1146,8 @@ hkInertiaTensorComputer::computeVertexCloudMassProperties
 
 hkResult __cdecl
 hkInertiaTensorComputer::computeCapsuleVolumeMassProperties
-          (hkVector4f *param_1,hkVector4f *param_2,float param_3,float param_4,
-          hkMassProperties *param_5)
+          (hkVector4f *startAxis,hkVector4f *endAxis,float radius,float mass,
+          hkMassProperties *result)
 
 {
   hkResult hVar1;
@@ -1181,9 +1183,9 @@ hkInertiaTensorComputer::computeCapsuleVolumeMassProperties
   float fVar34;
   float fVar35;
   float fVar36;
-  float fVar37;
-  undefined1 auVar38 [64];
-  undefined1 auVar39 [16];
+  float radius_00;
+  undefined1 auVar37 [64];
+  undefined1 auVar38 [16];
   undefined1 auStack_418 [32];
   float local_3f8;
   float local_3f0;
@@ -1238,38 +1240,38 @@ hkInertiaTensorComputer::computeCapsuleVolumeMassProperties
   undefined1 auVar10 [64];
   undefined1 auVar25 [64];
   undefined1 auVar33 [64];
-  undefined1 auVar40 [64];
+  undefined1 auVar39 [64];
   
   local_b8 = __security_cookie ^ (ulonglong)auStack_418;
-  auVar24._4_4_ = param_4;
-  auVar24._0_4_ = param_4;
-  auVar24._8_4_ = param_4;
-  auVar24._12_4_ = param_4;
+  auVar24._4_4_ = mass;
+  auVar24._0_4_ = mass;
+  auVar24._8_4_ = mass;
+  auVar24._12_4_ = mass;
   auVar25 = ZEXT1664(auVar24);
   auVar31._0_12_ = ZEXT812(0);
   auVar31._12_4_ = 0;
   auVar33 = ZEXT1664(auVar31);
-  if ((param_4 <= 0.0) || (param_3 <= 0.0)) {
+  if ((mass <= 0.0) || (radius <= 0.0)) {
     return (hkResult)-0x7ffbfe00;
   }
-  auVar17 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
-  auVar19 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
+  auVar17 = *(undefined1 (*) [16])(startAxis->m_quad).m128_f32;
+  auVar19 = *(undefined1 (*) [16])(endAxis->m_quad).m128_f32;
   auVar6 = vsubps_avx(auVar19,auVar17);
   auVar5 = vdpps_avx(auVar6,auVar6,0x7f);
   auVar15 = vcmpps_avx(auVar5,auVar31,2);
   auVar14 = vsqrtps_avx(auVar5);
-  auVar39._0_4_ = (float)(~auVar15._0_4_ & auVar14._0_4_);
-  auVar39._4_4_ = ~auVar15._4_4_ & auVar14._4_4_;
-  auVar39._8_4_ = ~auVar15._8_4_ & auVar14._8_4_;
-  auVar39._12_4_ = ~auVar15._12_4_ & auVar14._12_4_;
-  auVar40 = ZEXT1664(auVar39);
-  fVar34 = param_3;
-  fVar35 = param_3;
-  fVar36 = param_3;
-  local_3f8 = param_3;
-  local_3f0 = param_3;
-  _local_3e8 = auVar39;
-  if (auVar39._0_4_ <= 0.0) {
+  auVar38._0_4_ = (float)(~auVar15._0_4_ & auVar14._0_4_);
+  auVar38._4_4_ = ~auVar15._4_4_ & auVar14._4_4_;
+  auVar38._8_4_ = ~auVar15._8_4_ & auVar14._8_4_;
+  auVar38._12_4_ = ~auVar15._12_4_ & auVar14._12_4_;
+  auVar39 = ZEXT1664(auVar38);
+  fVar34 = radius;
+  fVar35 = radius;
+  fVar36 = radius;
+  local_3f8 = radius;
+  local_3f0 = radius;
+  _local_3e8 = auVar38;
+  if (auVar38._0_4_ <= 0.0) {
 LAB_142ddc6f7:
     _local_308 = g_vectorfConstants[0x22];
     _local_318 = g_vectorfConstants[0x21];
@@ -1331,15 +1333,15 @@ LAB_142ddc6f7:
     local_2d8._0_4_ = (float)(~auVar24._0_4_ & (uint)fVar4) * auVar19._0_4_;
     fStack_2d0 = (float)(~auVar24._8_4_ & (uint)fVar12) * auVar19._8_4_;
     fStack_2cc = (float)(~auVar24._12_4_ & (uint)fVar13) * auVar19._12_4_;
-    hkMath::quadAsin(&local_338,&param_2->m_quad);
+    hkMath::quadAsin(&local_338,&endAxis->m_quad);
     _local_2e8 = (uint  [4])vsubps_avx(hkMath::hkSse_piOver2,auVar10._0_16_);
     hkQuaternionf::setAxisAngle
               ((hkQuaternionf *)&local_3d8,(hkVector4f *)local_2d8,(hkSimdFloat32 *)local_2e8);
     hkRotationImpl<float>::set((hkRotationImpl<float> *)local_328,(hkQuaternionf *)&local_3d8);
-    auVar39 = auVar40._0_16_;
+    auVar38 = auVar39._0_16_;
     auVar24 = auVar25._0_16_;
-    auVar17 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
-    auVar19 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
+    auVar17 = *(undefined1 (*) [16])(startAxis->m_quad).m128_f32;
+    auVar19 = *(undefined1 (*) [16])(endAxis->m_quad).m128_f32;
   }
   auVar25 = ZEXT1664((undefined1  [16])g_vectorfConstants[0x15]);
   _local_2d8 = g_vectorfConstants[5];
@@ -1347,14 +1349,14 @@ LAB_142ddc6f7:
   local_3d8.m128_f32[1] = (auVar17._4_4_ + auVar19._4_4_) * g_vectorfConstants[0x15].m128_f32[1];
   local_3d8.m128_f32[2] = (auVar17._8_4_ + auVar19._8_4_) * g_vectorfConstants[0x15].m128_f32[2];
   local_3d8.m128_f32[3] = (auVar17._12_4_ + auVar19._12_4_) * g_vectorfConstants[0x15].m128_f32[3];
-  local_2e8._0_4_ = param_3 * g_vectorfConstants[0x39].m128_f32[0] * param_3 * param_3;
+  local_2e8._0_4_ = radius * g_vectorfConstants[0x39].m128_f32[0] * radius * radius;
   local_2e8._4_4_ = fVar34 * g_vectorfConstants[0x39].m128_f32[1] * fVar34 * fVar34;
   fStack_2e0 = fVar35 * g_vectorfConstants[0x39].m128_f32[2] * fVar35 * fVar35;
   fStack_2dc = fVar36 * g_vectorfConstants[0x39].m128_f32[3] * fVar36 * fVar36;
-  local_3c8 = param_3 * g_vectorfConstants[0x36].m128_f32[0] * param_3 * auVar39._0_4_;
-  fVar4 = fVar34 * g_vectorfConstants[0x36].m128_f32[1] * fVar34 * auVar39._4_4_;
-  fVar11 = fVar35 * g_vectorfConstants[0x36].m128_f32[2] * fVar35 * auVar39._8_4_;
-  fVar12 = fVar36 * g_vectorfConstants[0x36].m128_f32[3] * fVar36 * auVar39._12_4_;
+  local_3c8 = radius * g_vectorfConstants[0x36].m128_f32[0] * radius * auVar38._0_4_;
+  fVar4 = fVar34 * g_vectorfConstants[0x36].m128_f32[1] * fVar34 * auVar38._4_4_;
+  fVar11 = fVar35 * g_vectorfConstants[0x36].m128_f32[2] * fVar35 * auVar38._8_4_;
+  fVar12 = fVar36 * g_vectorfConstants[0x36].m128_f32[3] * fVar36 * auVar38._12_4_;
   auVar18._0_4_ = local_3c8 + (float)local_2e8._0_4_;
   auVar18._4_4_ = fVar4 + (float)local_2e8._4_4_;
   auVar18._8_4_ = fVar11 + fStack_2e0;
@@ -1373,7 +1375,7 @@ LAB_142ddc6f7:
   auVar24 = vdivps_avx(auVar16,auVar18);
   auVar20._0_4_ =
        ((float)local_3e8._0_4_ * (float)local_3e8._0_4_ * g_vectorfConstants[0x16].m128_f32[0] +
-       param_3 * param_3) * g_vectorfConstants[0x17].m128_f32[0];
+       radius * radius) * g_vectorfConstants[0x17].m128_f32[0];
   auVar20._4_4_ =
        ((float)local_3e8._4_4_ * (float)local_3e8._4_4_ * g_vectorfConstants[0x16].m128_f32[1] +
        fVar34 * fVar34) * g_vectorfConstants[0x17].m128_f32[1];
@@ -1383,7 +1385,7 @@ LAB_142ddc6f7:
   auVar20._12_4_ =
        (fStack_3dc * fStack_3dc * g_vectorfConstants[0x16].m128_f32[3] + fVar36 * fVar36) *
        g_vectorfConstants[0x17].m128_f32[3];
-  auVar6._0_4_ = g_vectorfConstants[0x15].m128_f32[0] * param_3 * param_3;
+  auVar6._0_4_ = g_vectorfConstants[0x15].m128_f32[0] * radius * radius;
   auVar6._4_4_ = g_vectorfConstants[0x15].m128_f32[1] * fVar34 * fVar34;
   auVar6._8_4_ = g_vectorfConstants[0x15].m128_f32[2] * fVar35 * fVar35;
   auVar6._12_4_ = g_vectorfConstants[0x15].m128_f32[3] * fVar36 * fVar36;
@@ -1454,7 +1456,7 @@ LAB_142ddc6f7:
     (phVar3->m_transform).m_translation.m_quad.m128_u64[1] =
          CONCAT44(local_3d8.m128_i32[3],local_3d8.m128_i32[2]);
   }
-  auVar40 = ZEXT1664((undefined1  [16])_local_2d8);
+  auVar39 = ZEXT1664((undefined1  [16])_local_2d8);
   auVar7._0_4_ = auVar25._0_4_ * (float)local_3e8._0_4_;
   auVar7._4_4_ = auVar25._4_4_ * (float)local_3e8._4_4_;
   auVar7._8_4_ = auVar25._8_4_ * fStack_3e0;
@@ -1464,7 +1466,7 @@ LAB_142ddc6f7:
   local_368.m128_f32 = _local_318;
   _Stack_378.m128_f32 = _local_328;
   auVar19 = vunpcklps_avx((undefined1  [16])_local_2d8,(undefined1  [16])_local_2d8);
-  auVar38 = ZEXT1664(auVar19);
+  auVar37 = ZEXT1664(auVar19);
   auVar24 = vmovlhps_avx(auVar19,auVar24);
   auVar31 = vshufps_avx(auVar24,auVar24,0x55);
   auVar17 = vshufps_avx(auVar24,auVar24,0);
@@ -1477,7 +1479,7 @@ LAB_142ddc6f7:
                + fStack_2f0;
   fStack_33c = auVar31._12_4_ * fStack_30c + auVar17._12_4_ * fStack_31c +
                auVar24._12_4_ * fStack_2fc + fStack_2ec;
-  auVar8._0_4_ = param_3 * 0.375;
+  auVar8._0_4_ = radius * 0.375;
   auVar8._4_4_ = fVar34 * 0.375;
   auVar8._8_4_ = fVar35 * 0.375;
   auVar8._12_4_ = fVar36 * 0.375;
@@ -1529,15 +1531,15 @@ LAB_142ddc6f7:
     local_3c8 = fVar30;
     fStack_3c4 = fVar11;
     phVar2 = hkMemHeapAllocator();
-    fVar37 = auVar10._0_4_;
-    auVar31 = auVar38._0_16_;
-    auVar24 = auVar40._0_16_;
+    radius_00 = auVar10._0_4_;
+    auVar31 = auVar37._0_16_;
+    auVar24 = auVar39._0_16_;
     _Var32 = auVar33._0_16_;
     if (local_278.m_size == (local_278.m_capacityAndFlags & 0x3fffffffU)) {
       hkArrayUtil::_reserveMore(phVar2,&local_278,0x90);
-      fVar37 = auVar10._0_4_;
-      auVar31 = auVar38._0_16_;
-      auVar24 = auVar40._0_16_;
+      radius_00 = auVar10._0_4_;
+      auVar31 = auVar37._0_16_;
+      auVar24 = auVar39._0_16_;
       _Var32 = auVar33._0_16_;
     }
     phVar3 = local_278.m_data + local_278.m_size;
@@ -1588,7 +1590,7 @@ LAB_142ddc6f7:
                  auVar17._8_4_ * fStack_300 + fStack_2f0;
     fStack_33c = auVar19._12_4_ * fStack_30c + auVar15._12_4_ * fStack_31c +
                  auVar17._12_4_ * fStack_2fc + fStack_2ec;
-    auVar21._0_4_ = param_3 * -0.375;
+    auVar21._0_4_ = radius * -0.375;
     auVar21._4_4_ = fVar34 * -0.375;
     auVar21._8_4_ = fVar35 * -0.375;
     auVar21._12_4_ = fVar36 * -0.375;
@@ -1604,7 +1606,7 @@ LAB_142ddc6f7:
     local_2c8.m_inertiaTensor.m_col0.m_quad = _Var32;
     local_2c8.m_inertiaTensor.m_col1.m_quad = _Var32;
     local_2c8.m_inertiaTensor.m_col2.m_quad = _Var32;
-    hVar1 = computeSphereVolumeMassProperties(fVar37,local_338.m128_f32[0],&local_2c8);
+    hVar1 = computeSphereVolumeMassProperties(radius_00,local_338.m128_f32[0],&local_2c8);
     if (-1 < hVar1.m_code) {
       local_388 = auVar25._0_4_;
       local_3a8.m128_f32[0] = local_388 * local_2c8.m_inertiaTensor.m_col0.m_quad.m128_f32[0];
@@ -1663,7 +1665,7 @@ LAB_142ddc6f7:
         (phVar3->m_transform).m_translation.m_quad.m128_u64[1] = CONCAT44(fStack_33c,fStack_340);
       }
       local_278.m_size = local_278.m_size + 1;
-      hVar1 = combineMassProperties(&local_278,param_5);
+      hVar1 = combineMassProperties(&local_278,result);
       goto LAB_142ddcd3f;
     }
   }
@@ -1694,8 +1696,8 @@ LAB_142ddcd3f:
 
 hkResult __cdecl
 hkInertiaTensorComputer::computeCylinderVolumeMassProperties
-          (hkVector4f *param_1,hkVector4f *param_2,float param_3,float param_4,
-          hkMassProperties *param_5)
+          (hkVector4f *startAxis,hkVector4f *endAxis,float radius,float mass,
+          hkMassProperties *result)
 
 {
   undefined1 auVar1 [16];
@@ -1749,13 +1751,13 @@ hkInertiaTensorComputer::computeCylinderVolumeMassProperties
   undefined1 auVar30 [64];
   
   local_a8 = __security_cookie ^ (ulonglong)auStack_1f8;
-  auVar31 = ZEXT1664(CONCAT412(param_4,CONCAT48(param_4,CONCAT44(param_4,param_4))));
+  auVar31 = ZEXT1664(CONCAT412(mass,CONCAT48(mass,CONCAT44(mass,mass))));
   auVar28._0_12_ = ZEXT812(0);
   auVar28._12_4_ = 0;
   auVar30 = ZEXT1664(auVar28);
-  if ((0.0 < param_4) && (0.0 < param_3)) {
-    auVar27 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
-    auVar17 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
+  if ((0.0 < mass) && (0.0 < radius)) {
+    auVar27 = *(undefined1 (*) [16])(startAxis->m_quad).m128_f32;
+    auVar17 = *(undefined1 (*) [16])(endAxis->m_quad).m128_f32;
     auVar1 = vsubps_avx(auVar17,auVar27);
     auVar22 = vdpps_avx(auVar1,auVar1,0x7f);
     auVar18 = vcmpps_avx(auVar22,auVar28,2);
@@ -1788,9 +1790,9 @@ hkInertiaTensorComputer::computeCylinderVolumeMassProperties
            (float)(~auVar18._12_4_ & (uint)(auVar22._12_4_ * fVar10 * (float)0x3f000000)) *
            auVar1._12_4_;
       local_188 = (__m128)vshufps_avx(auVar32,auVar32,0xaa);
-      fVar19 = param_3;
-      fVar20 = param_3;
-      fVar21 = param_3;
+      fVar19 = radius;
+      fVar20 = radius;
+      fVar21 = radius;
       if (0.99999 <= ABS(local_188.m128_f32[0])) {
         local_1c8._20_4_ = g_vectorfConstants[0x21].m128_i32[1];
         local_1c8._16_4_ = g_vectorfConstants[0x21].m128_i32[0];
@@ -1841,13 +1843,13 @@ hkInertiaTensorComputer::computeCylinderVolumeMassProperties
         local_168.m128_f32[1] = (float)(~auVar28._4_4_ & (uint)fVar13) * auVar18._4_4_;
         local_168.m128_f32[2] = (float)(~auVar28._8_4_ & (uint)fVar14) * auVar18._8_4_;
         local_168.m128_f32[3] = (float)(~auVar28._12_4_ & (uint)fVar15) * auVar18._12_4_;
-        hkMath::quadAsin(&local_188,&param_2->m_quad);
+        hkMath::quadAsin(&local_188,&endAxis->m_quad);
         local_178.m128_u32 = (uint  [4])vsubps_avx(hkMath::hkSse_piOver2,auVar12._0_16_);
         hkQuaternionf::setAxisAngle(&local_158,(hkVector4f *)&local_168,(hkSimdFloat32 *)&local_178)
         ;
         hkRotationImpl<float>::set((hkRotationImpl<float> *)local_1c8,&local_158);
-        auVar27 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
-        auVar17 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
+        auVar27 = *(undefined1 (*) [16])(startAxis->m_quad).m128_f32;
+        auVar17 = *(undefined1 (*) [16])(endAxis->m_quad).m128_f32;
       }
       local_198 = (auVar27._0_4_ + auVar17._0_4_) * g_vectorfConstants[0x15].m128_f32[0];
       fStack_194 = (auVar27._4_4_ + auVar17._4_4_) * g_vectorfConstants[0x15].m128_f32[1];
@@ -1855,7 +1857,7 @@ hkInertiaTensorComputer::computeCylinderVolumeMassProperties
       fStack_18c = (auVar27._12_4_ + auVar17._12_4_) * g_vectorfConstants[0x15].m128_f32[3];
       local_148.m_data = &local_138;
       local_148.m_capacityAndFlags = 0x80000001;
-      fVar10 = param_3 * g_vectorfConstants[0x36].m128_f32[0] * param_3 * fVar33;
+      fVar10 = radius * g_vectorfConstants[0x36].m128_f32[0] * radius * fVar33;
       local_148.m_size = 0;
       phVar7 = hkMemHeapAllocator();
       auVar28 = auVar31._0_16_;
@@ -1899,12 +1901,12 @@ hkInertiaTensorComputer::computeCylinderVolumeMassProperties
       *(undefined8 *)&(phVar9->m_transform).m_rotation.field_0x28 = local_1c8._40_8_;
       (phVar9->m_transform).m_translation.m_quad.m128_u64[0] = CONCAT44(fStack_194,local_198);
       (phVar9->m_transform).m_translation.m_quad.m128_u64[1] = CONCAT44(fStack_18c,fStack_190);
-      auVar11._0_4_ = param_3 * param_3 * g_vectorfConstants[0x15].m128_f32[0];
+      auVar11._0_4_ = radius * radius * g_vectorfConstants[0x15].m128_f32[0];
       auVar11._4_4_ = fVar19 * fVar19 * g_vectorfConstants[0x15].m128_f32[1];
       auVar11._8_4_ = fVar20 * fVar20 * g_vectorfConstants[0x15].m128_f32[2];
       auVar11._12_4_ = fVar21 * fVar21 * g_vectorfConstants[0x15].m128_f32[3];
       auVar23._0_4_ =
-           (fVar33 * fVar33 * g_vectorfConstants[0x16].m128_f32[0] + param_3 * param_3) *
+           (fVar33 * fVar33 * g_vectorfConstants[0x16].m128_f32[0] + radius * radius) *
            g_vectorfConstants[0x17].m128_f32[0];
       auVar23._4_4_ =
            (fVar34 * fVar34 * g_vectorfConstants[0x16].m128_f32[1] + fVar19 * fVar19) *
@@ -1971,7 +1973,7 @@ hkInertiaTensorComputer::computeCylinderVolumeMassProperties
       (phVar9->m_properties).m_centerOfMass.m_quad = _Var29;
       (phVar9->m_properties).m_volume = fVar10;
       (phVar9->m_properties).m_mass = fVar34;
-      hVar6 = combineMassProperties(&local_148,param_5);
+      hVar6 = combineMassProperties(&local_148,result);
       phVar7 = hkMemHeapAllocator();
       local_148.m_size = 0;
       if (local_148.m_capacityAndFlags < 0) {
@@ -1993,7 +1995,7 @@ hkInertiaTensorComputer::computeCylinderVolumeMassProperties
 
 hkResult __cdecl
 hkInertiaTensorComputer::computeConvexHullMassProperties
-          (hkStridedVertices *param_1,float param_2,hkMassProperties *param_3)
+          (hkStridedVertices *vertices,float radius,hkMassProperties *result)
 
 {
   hkResult hVar1;
@@ -2002,10 +2004,10 @@ hkInertiaTensorComputer::computeConvexHullMassProperties
       (_func___cdecl_hkResult_hkStridedVertices_ptr_float_hkMassProperties_ptr *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x000142ddd04c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    hVar1 = (*s_computeConvexHullMassPropertiesFunction)(param_1,param_2,param_3);
+    hVar1 = (*s_computeConvexHullMassPropertiesFunction)(vertices,radius,result);
     return (hkResult)hVar1.m_code;
   }
-  hVar1 = computeApproximateConvexHullMassProperties(param_1,param_2,param_3);
+  hVar1 = computeApproximateConvexHullMassProperties(vertices,radius,result);
   return (hkResult)hVar1.m_code;
 }
 
@@ -2018,7 +2020,8 @@ hkInertiaTensorComputer::computeConvexHullMassProperties
 
 hkResult __cdecl
 hkInertiaTensorComputer::computeGeometrySurfaceMassProperties
-          (hkGeometry *param_1,float param_2,hkBool param_3,float param_4,hkMassProperties *param_5)
+          (hkGeometry *geom,float surfaceThickness,hkBool distributeUniformly,float mass,
+          hkMassProperties *result)
 
 {
   float *pfVar1;
@@ -2026,35 +2029,35 @@ hkInertiaTensorComputer::computeGeometrySurfaceMassProperties
   uint uVar3;
   longlong lVar4;
   longlong lVar5;
-  uint uVar6;
+  uint numElem;
+  float fVar6;
   float fVar7;
   float fVar8;
-  float fVar9;
-  hkResult hVar10;
-  hkMemoryAllocator *phVar11;
-  uint uVar12;
-  longlong lVar13;
-  int iVar14;
+  hkResult hVar9;
+  hkMemoryAllocator *phVar10;
+  uint uVar11;
+  longlong lVar12;
+  int iVar13;
+  undefined1 auVar14 [16];
   undefined1 auVar15 [16];
-  undefined1 auVar16 [16];
-  __m128 _Var17;
+  __m128 _Var16;
+  undefined1 auVar17 [16];
   undefined1 auVar18 [16];
   undefined1 auVar19 [16];
   undefined1 auVar20 [16];
-  undefined1 auVar21 [16];
-  float fVar22;
+  float fVar21;
+  float fVar23;
   float fVar24;
   float fVar25;
-  float fVar26;
-  undefined1 auVar23 [64];
-  undefined1 auVar27 [16];
-  float fVar29;
+  undefined1 auVar22 [64];
+  undefined1 auVar26 [16];
+  float fVar28;
+  undefined1 auVar29 [64];
   undefined1 auVar30 [64];
-  undefined1 auVar31 [64];
+  float fVar31;
   float fVar32;
   float fVar33;
   float fVar34;
-  float fVar35;
   undefined1 auStackY_198 [32];
   void *local_168;
   uint local_160;
@@ -2063,237 +2066,238 @@ hkInertiaTensorComputer::computeGeometrySurfaceMassProperties
   __m128 local_138;
   hkMassProperties local_128;
   ulonglong local_d8;
-  undefined1 auVar28 [64];
+  undefined1 auVar27 [64];
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_198;
-  local_138.m128_f32[1] = param_4;
-  local_138.m128_f32[0] = param_4;
-  local_138.m128_f32[2] = param_4;
-  local_138.m128_f32[3] = param_4;
-  auVar30 = ZEXT1664((undefined1  [16])local_138);
-  auVar27._0_12_ = ZEXT812(0);
-  auVar27._12_4_ = 0;
-  auVar28 = ZEXT1664(auVar27);
-  if ((param_4 <= 0.0) ||
-     (auVar31 = ZEXT1664(CONCAT412(param_2,CONCAT48(param_2,CONCAT44(param_2,param_2)))),
-     param_2 <= 0.0)) {
-    iVar14 = -0x7ffbfe00;
+  local_138.m128_f32[1] = mass;
+  local_138.m128_f32[0] = mass;
+  local_138.m128_f32[2] = mass;
+  local_138.m128_f32[3] = mass;
+  auVar29 = ZEXT1664((undefined1  [16])local_138);
+  auVar26._0_12_ = ZEXT812(0);
+  auVar26._12_4_ = 0;
+  auVar27 = ZEXT1664(auVar26);
+  if ((mass <= 0.0) ||
+     (auVar30 = ZEXT1664(CONCAT412(surfaceThickness,
+                                   CONCAT48(surfaceThickness,
+                                            CONCAT44(surfaceThickness,surfaceThickness)))),
+     surfaceThickness <= 0.0)) {
+    iVar13 = -0x7ffbfe00;
   }
   else {
     local_168 = (void *)0x0;
     local_160 = 0;
     local_15c = 0x80000000;
-    auVar23 = ZEXT1664(CONCAT412(0x3727c5ac,CONCAT48(0x3727c5ac,0x3727c5ac3727c5ac)));
-    *(undefined1 (*) [16])(param_5->m_inertiaTensor).m_col0.m_quad.m128_f32 = auVar27;
-    *(undefined1 (*) [16])(param_5->m_inertiaTensor).m_col1.m_quad.m128_f32 = auVar27;
-    *(undefined1 (*) [16])(param_5->m_inertiaTensor).m_col2.m_quad.m128_f32 = auVar27;
-    *(undefined1 (*) [16])(param_5->m_centerOfMass).m_quad.m128_f32 = auVar27;
-    uVar3 = *(uint *)&(param_1->m_triangles).field_0x8;
-    if (param_3.m_bool == '\0') {
-      auVar15._0_4_ = (float)(int)uVar3;
-      auVar15._4_8_ = SUB128(ZEXT812(0),4);
-      auVar15._12_4_ = 0;
-      auVar21 = vshufps_avx(auVar15,auVar15,0);
-      uVar12 = uVar3;
+    auVar22 = ZEXT1664(CONCAT412(0x3727c5ac,CONCAT48(0x3727c5ac,0x3727c5ac3727c5ac)));
+    *(undefined1 (*) [16])(result->m_inertiaTensor).m_col0.m_quad.m128_f32 = auVar26;
+    *(undefined1 (*) [16])(result->m_inertiaTensor).m_col1.m_quad.m128_f32 = auVar26;
+    *(undefined1 (*) [16])(result->m_inertiaTensor).m_col2.m_quad.m128_f32 = auVar26;
+    *(undefined1 (*) [16])(result->m_centerOfMass).m_quad.m128_f32 = auVar26;
+    uVar3 = *(uint *)&(geom->m_triangles).field_0x8;
+    if (distributeUniformly.m_bool == '\0') {
+      auVar14._0_4_ = (float)(int)uVar3;
+      auVar14._4_8_ = SUB128(ZEXT812(0),4);
+      auVar14._12_4_ = 0;
+      auVar20 = vshufps_avx(auVar14,auVar14,0);
+      uVar11 = uVar3;
     }
     else {
-      phVar11 = hkMemHeapAllocator();
-      auVar27 = auVar23._0_16_;
+      phVar10 = hkMemHeapAllocator();
+      auVar26 = auVar22._0_16_;
       if ((int)(local_15c & 0x3fffffff) < (int)uVar3) {
-        uVar12 = (local_15c & 0x3fffffff) * 2;
-        if (0x3ffffffe < uVar12) {
-          uVar12 = 0x3ffffffe;
+        uVar11 = (local_15c & 0x3fffffff) * 2;
+        if (0x3ffffffe < uVar11) {
+          uVar11 = 0x3ffffffe;
         }
-        uVar6 = uVar3;
-        if ((int)uVar3 < (int)uVar12) {
-          uVar6 = uVar12;
+        numElem = uVar3;
+        if ((int)uVar3 < (int)uVar11) {
+          numElem = uVar11;
         }
-        hkArrayUtil::_reserve(phVar11,&local_168,uVar6,0x10);
-        auVar27 = auVar23._0_16_;
+        hkArrayUtil::_reserve(phVar10,&local_168,numElem,0x10);
+        auVar26 = auVar22._0_16_;
       }
-      iVar14 = 0;
-      uVar12 = *(uint *)&(param_1->m_triangles).field_0x8;
+      iVar13 = 0;
+      uVar11 = *(uint *)&(geom->m_triangles).field_0x8;
+      auVar19._0_12_ = ZEXT812(0);
+      auVar19._12_4_ = 0;
       auVar20._0_12_ = ZEXT812(0);
-      auVar20._12_4_ = 0;
-      auVar21._0_12_ = ZEXT812(0);
-      auVar21._12_4_ = 0.0;
+      auVar20._12_4_ = 0.0;
       local_160 = uVar3;
-      if (0 < (int)uVar12) {
-        lVar13 = 0;
+      if (0 < (int)uVar11) {
+        lVar12 = 0;
         do {
-          lVar4 = *(longlong *)&param_1->m_triangles;
-          lVar5 = *(longlong *)&param_1->m_vertices;
-          iVar14 = iVar14 + 1;
-          auVar21 = *(undefined1 (*) [16])(lVar5 + (longlong)*(int *)(lVar13 + 4 + lVar4) * 0x10);
+          lVar4 = *(longlong *)&geom->m_triangles;
+          lVar5 = *(longlong *)&geom->m_vertices;
+          iVar13 = iVar13 + 1;
+          auVar20 = *(undefined1 (*) [16])(lVar5 + (longlong)*(int *)(lVar12 + 4 + lVar4) * 0x10);
+          auVar14 = vsubps_avx(*(undefined1 (*) [16])
+                                (lVar5 + (longlong)*(int *)(lVar12 + 8 + lVar4) * 0x10),auVar20);
           auVar15 = vsubps_avx(*(undefined1 (*) [16])
-                                (lVar5 + (longlong)*(int *)(lVar13 + 8 + lVar4) * 0x10),auVar21);
-          auVar16 = vsubps_avx(*(undefined1 (*) [16])
-                                (lVar5 + (longlong)*(int *)(lVar13 + lVar4) * 0x10),auVar21);
-          auVar21 = vshufps_avx(auVar16,auVar16,0xc9);
-          auVar19._0_4_ = auVar21._0_4_ * auVar15._0_4_;
-          auVar19._4_4_ = auVar21._4_4_ * auVar15._4_4_;
-          auVar19._8_4_ = auVar21._8_4_ * auVar15._8_4_;
-          auVar19._12_4_ = auVar21._12_4_ * auVar15._12_4_;
-          auVar21 = vshufps_avx(auVar15,auVar15,0xc9);
-          auVar18._0_4_ = auVar21._0_4_ * auVar16._0_4_;
-          auVar18._4_4_ = auVar21._4_4_ * auVar16._4_4_;
-          auVar18._8_4_ = auVar21._8_4_ * auVar16._8_4_;
-          auVar18._12_4_ = auVar21._12_4_ * auVar16._12_4_;
-          auVar21 = vsubps_avx(auVar19,auVar18);
-          auVar21 = vshufps_avx(auVar21,auVar21,0xc9);
-          auVar21 = vdpps_avx(auVar21,auVar21,0x7f);
-          auVar15 = vsqrtps_avx(auVar21);
-          auVar21 = vcmpps_avx(auVar21,auVar28._0_16_,2);
-          auVar16._0_4_ = ~auVar21._0_4_ & auVar15._0_4_;
-          auVar16._4_4_ = ~auVar21._4_4_ & auVar15._4_4_;
-          auVar16._8_4_ = ~auVar21._8_4_ & auVar15._8_4_;
-          auVar16._12_4_ = ~auVar21._12_4_ & auVar15._12_4_;
-          auVar21 = vmaxps_avx(auVar27,auVar16);
-          *(undefined1 (*) [16])((longlong)local_168 + lVar13) = auVar21;
-          pfVar1 = (float *)((longlong)local_168 + lVar13);
-          fVar22 = pfVar1[1];
-          fVar24 = pfVar1[2];
-          fVar29 = pfVar1[3];
-          fVar32 = g_vectorfConstants[0x15].m128_f32[1];
-          fVar33 = g_vectorfConstants[0x15].m128_f32[2];
-          fVar34 = g_vectorfConstants[0x15].m128_f32[3];
-          pfVar2 = (float *)((longlong)local_168 + lVar13);
+                                (lVar5 + (longlong)*(int *)(lVar12 + lVar4) * 0x10),auVar20);
+          auVar20 = vshufps_avx(auVar15,auVar15,0xc9);
+          auVar18._0_4_ = auVar20._0_4_ * auVar14._0_4_;
+          auVar18._4_4_ = auVar20._4_4_ * auVar14._4_4_;
+          auVar18._8_4_ = auVar20._8_4_ * auVar14._8_4_;
+          auVar18._12_4_ = auVar20._12_4_ * auVar14._12_4_;
+          auVar20 = vshufps_avx(auVar14,auVar14,0xc9);
+          auVar17._0_4_ = auVar20._0_4_ * auVar15._0_4_;
+          auVar17._4_4_ = auVar20._4_4_ * auVar15._4_4_;
+          auVar17._8_4_ = auVar20._8_4_ * auVar15._8_4_;
+          auVar17._12_4_ = auVar20._12_4_ * auVar15._12_4_;
+          auVar20 = vsubps_avx(auVar18,auVar17);
+          auVar20 = vshufps_avx(auVar20,auVar20,0xc9);
+          auVar20 = vdpps_avx(auVar20,auVar20,0x7f);
+          auVar14 = vsqrtps_avx(auVar20);
+          auVar20 = vcmpps_avx(auVar20,auVar27._0_16_,2);
+          auVar15._0_4_ = ~auVar20._0_4_ & auVar14._0_4_;
+          auVar15._4_4_ = ~auVar20._4_4_ & auVar14._4_4_;
+          auVar15._8_4_ = ~auVar20._8_4_ & auVar14._8_4_;
+          auVar15._12_4_ = ~auVar20._12_4_ & auVar14._12_4_;
+          auVar20 = vmaxps_avx(auVar26,auVar15);
+          *(undefined1 (*) [16])((longlong)local_168 + lVar12) = auVar20;
+          pfVar1 = (float *)((longlong)local_168 + lVar12);
+          fVar21 = pfVar1[1];
+          fVar23 = pfVar1[2];
+          fVar28 = pfVar1[3];
+          fVar31 = g_vectorfConstants[0x15].m128_f32[1];
+          fVar32 = g_vectorfConstants[0x15].m128_f32[2];
+          fVar33 = g_vectorfConstants[0x15].m128_f32[3];
+          pfVar2 = (float *)((longlong)local_168 + lVar12);
           *pfVar2 = g_vectorfConstants[0x15].m128_f32[0] * *pfVar1;
-          pfVar2[1] = fVar32 * fVar22;
-          pfVar2[2] = fVar33 * fVar24;
-          pfVar2[3] = fVar34 * fVar29;
-          uVar12 = *(uint *)&(param_1->m_triangles).field_0x8;
-          pfVar1 = (float *)((longlong)local_168 + lVar13);
-          auVar21._0_4_ = auVar20._0_4_ + *pfVar1;
-          auVar21._4_4_ = auVar20._4_4_ + pfVar1[1];
-          auVar21._8_4_ = auVar20._8_4_ + pfVar1[2];
-          auVar21._12_4_ = auVar20._12_4_ + pfVar1[3];
-          lVar13 = lVar13 + 0x10;
-          auVar20 = auVar21;
-        } while (iVar14 < (int)uVar12);
+          pfVar2[1] = fVar31 * fVar21;
+          pfVar2[2] = fVar32 * fVar23;
+          pfVar2[3] = fVar33 * fVar28;
+          uVar11 = *(uint *)&(geom->m_triangles).field_0x8;
+          pfVar1 = (float *)((longlong)local_168 + lVar12);
+          auVar20._0_4_ = auVar19._0_4_ + *pfVar1;
+          auVar20._4_4_ = auVar19._4_4_ + pfVar1[1];
+          auVar20._8_4_ = auVar19._8_4_ + pfVar1[2];
+          auVar20._12_4_ = auVar19._12_4_ + pfVar1[3];
+          lVar12 = lVar12 + 0x10;
+          auVar19 = auVar20;
+        } while (iVar13 < (int)uVar11);
       }
     }
-    auVar15 = auVar30._0_16_;
-    fVar24 = auVar31._0_4_;
-    iVar14 = 0;
-    auVar27 = vdivps_avx((undefined1  [16])g_vectorfConstants[6],auVar21);
-    fVar22 = auVar27._0_4_;
-    auVar23 = ZEXT1664(auVar27);
-    if (0 < (int)uVar12) {
-      lVar13 = 0;
-      fVar32 = fVar22 * auVar30._0_4_;
-      fVar33 = auVar27._4_4_ * auVar30._4_4_;
-      fVar34 = auVar27._8_4_ * auVar30._8_4_;
-      fVar35 = auVar27._12_4_ * auVar30._12_4_;
-      fVar29 = 0.0;
+    auVar14 = auVar29._0_16_;
+    fVar23 = auVar30._0_4_;
+    iVar13 = 0;
+    auVar26 = vdivps_avx((undefined1  [16])g_vectorfConstants[6],auVar20);
+    fVar21 = auVar26._0_4_;
+    auVar22 = ZEXT1664(auVar26);
+    if (0 < (int)uVar11) {
+      lVar12 = 0;
+      fVar31 = fVar21 * auVar29._0_4_;
+      fVar32 = auVar26._4_4_ * auVar29._4_4_;
+      fVar33 = auVar26._8_4_ * auVar29._8_4_;
+      fVar34 = auVar26._12_4_ * auVar29._12_4_;
+      fVar28 = 0.0;
       do {
-        lVar4 = *(longlong *)&param_1->m_triangles;
-        lVar5 = *(longlong *)&param_1->m_vertices;
-        fVar22 = fVar32;
+        lVar4 = *(longlong *)&geom->m_triangles;
+        lVar5 = *(longlong *)&geom->m_vertices;
+        fVar21 = fVar31;
+        fVar23 = fVar32;
         fVar24 = fVar33;
         fVar25 = fVar34;
-        fVar26 = fVar35;
-        if (param_3.m_bool != '\0') {
-          pfVar1 = (float *)((longlong)local_168 + lVar13);
-          fVar22 = fVar32 * *pfVar1;
-          fVar24 = fVar33 * pfVar1[1];
-          fVar25 = fVar34 * pfVar1[2];
-          fVar26 = fVar35 * pfVar1[3];
+        if (distributeUniformly.m_bool != '\0') {
+          pfVar1 = (float *)((longlong)local_168 + lVar12);
+          fVar21 = fVar31 * *pfVar1;
+          fVar23 = fVar32 * pfVar1[1];
+          fVar24 = fVar33 * pfVar1[2];
+          fVar25 = fVar34 * pfVar1[3];
         }
-        local_128.m_centerOfMass.m_quad = auVar28._0_16_;
-        local_148.m128_f32[0] = fVar22;
-        local_148.m128_f32[1] = fVar24;
-        local_148.m128_f32[2] = fVar25;
-        local_148.m128_f32[3] = fVar26;
-        local_128.m_volume = fVar29;
-        local_128.m_mass = fVar29;
+        local_128.m_centerOfMass.m_quad = auVar27._0_16_;
+        local_148.m128_f32[0] = fVar21;
+        local_148.m128_f32[1] = fVar23;
+        local_148.m128_f32[2] = fVar24;
+        local_148.m128_f32[3] = fVar25;
+        local_128.m_volume = fVar28;
+        local_128.m_mass = fVar28;
         local_128.m_inertiaTensor.m_col0.m_quad = local_128.m_centerOfMass.m_quad;
         local_128.m_inertiaTensor.m_col1.m_quad = local_128.m_centerOfMass.m_quad;
         local_128.m_inertiaTensor.m_col2.m_quad = local_128.m_centerOfMass.m_quad;
-        hVar10 = computeTriangleSurfaceMassProperties
-                           ((hkVector4f *)((longlong)*(int *)(lVar13 + lVar4) * 0x10 + lVar5),
-                            (hkVector4f *)((longlong)*(int *)(lVar13 + 4 + lVar4) * 0x10 + lVar5),
-                            (hkVector4f *)((longlong)*(int *)(lVar13 + 8 + lVar4) * 0x10 + lVar5),
-                            fVar22,param_2,&local_128);
-        if (-1 < hVar10.m_code) {
-          fVar7 = (param_5->m_centerOfMass).m_quad.m128_f32[1];
-          fVar8 = (param_5->m_centerOfMass).m_quad.m128_f32[2];
-          fVar9 = (param_5->m_centerOfMass).m_quad.m128_f32[3];
-          (param_5->m_centerOfMass).m_quad.m128_f32[0] =
-               fVar22 * local_128.m_centerOfMass.m_quad.m128_f32[0] +
-               (param_5->m_centerOfMass).m_quad.m128_f32[0];
-          (param_5->m_centerOfMass).m_quad.m128_f32[1] =
-               fVar24 * local_128.m_centerOfMass.m_quad.m128_f32[1] + fVar7;
-          (param_5->m_centerOfMass).m_quad.m128_f32[2] =
-               fVar25 * local_128.m_centerOfMass.m_quad.m128_f32[2] + fVar8;
-          (param_5->m_centerOfMass).m_quad.m128_f32[3] =
-               fVar26 * local_128.m_centerOfMass.m_quad.m128_f32[3] + fVar9;
+        hVar9 = computeTriangleSurfaceMassProperties
+                          ((hkVector4f *)((longlong)*(int *)(lVar12 + lVar4) * 0x10 + lVar5),
+                           (hkVector4f *)((longlong)*(int *)(lVar12 + 4 + lVar4) * 0x10 + lVar5),
+                           (hkVector4f *)((longlong)*(int *)(lVar12 + 8 + lVar4) * 0x10 + lVar5),
+                           fVar21,surfaceThickness,&local_128);
+        if (-1 < hVar9.m_code) {
+          fVar6 = (result->m_centerOfMass).m_quad.m128_f32[1];
+          fVar7 = (result->m_centerOfMass).m_quad.m128_f32[2];
+          fVar8 = (result->m_centerOfMass).m_quad.m128_f32[3];
+          (result->m_centerOfMass).m_quad.m128_f32[0] =
+               fVar21 * local_128.m_centerOfMass.m_quad.m128_f32[0] +
+               (result->m_centerOfMass).m_quad.m128_f32[0];
+          (result->m_centerOfMass).m_quad.m128_f32[1] =
+               fVar23 * local_128.m_centerOfMass.m_quad.m128_f32[1] + fVar6;
+          (result->m_centerOfMass).m_quad.m128_f32[2] =
+               fVar24 * local_128.m_centerOfMass.m_quad.m128_f32[2] + fVar7;
+          (result->m_centerOfMass).m_quad.m128_f32[3] =
+               fVar25 * local_128.m_centerOfMass.m_quad.m128_f32[3] + fVar8;
           shiftInertiaFromCom(&local_128.m_centerOfMass,(hkSimdFloat32 *)&local_148,
                               &local_128.m_inertiaTensor);
-          fVar22 = (param_5->m_inertiaTensor).m_col0.m_quad.m128_f32[1];
-          fVar24 = (param_5->m_inertiaTensor).m_col0.m_quad.m128_f32[2];
-          fVar25 = (param_5->m_inertiaTensor).m_col0.m_quad.m128_f32[3];
-          fVar26 = (param_5->m_inertiaTensor).m_col1.m_quad.m128_f32[0];
-          fVar7 = (param_5->m_inertiaTensor).m_col1.m_quad.m128_f32[1];
-          fVar8 = (param_5->m_inertiaTensor).m_col1.m_quad.m128_f32[2];
-          fVar9 = (param_5->m_inertiaTensor).m_col1.m_quad.m128_f32[3];
-          (param_5->m_inertiaTensor).m_col0.m_quad.m128_f32[0] =
+          fVar21 = (result->m_inertiaTensor).m_col0.m_quad.m128_f32[1];
+          fVar23 = (result->m_inertiaTensor).m_col0.m_quad.m128_f32[2];
+          fVar24 = (result->m_inertiaTensor).m_col0.m_quad.m128_f32[3];
+          fVar25 = (result->m_inertiaTensor).m_col1.m_quad.m128_f32[0];
+          fVar6 = (result->m_inertiaTensor).m_col1.m_quad.m128_f32[1];
+          fVar7 = (result->m_inertiaTensor).m_col1.m_quad.m128_f32[2];
+          fVar8 = (result->m_inertiaTensor).m_col1.m_quad.m128_f32[3];
+          (result->m_inertiaTensor).m_col0.m_quad.m128_f32[0] =
                local_128.m_inertiaTensor.m_col0.m_quad.m128_f32[0] +
-               (param_5->m_inertiaTensor).m_col0.m_quad.m128_f32[0];
-          (param_5->m_inertiaTensor).m_col0.m_quad.m128_f32[1] =
-               local_128.m_inertiaTensor.m_col0.m_quad.m128_f32[1] + fVar22;
-          (param_5->m_inertiaTensor).m_col0.m_quad.m128_f32[2] =
-               local_128.m_inertiaTensor.m_col0.m_quad.m128_f32[2] + fVar24;
-          (param_5->m_inertiaTensor).m_col0.m_quad.m128_f32[3] =
-               local_128.m_inertiaTensor.m_col0.m_quad.m128_f32[3] + fVar25;
-          (param_5->m_inertiaTensor).m_col1.m_quad.m128_f32[0] =
-               local_128.m_inertiaTensor.m_col1.m_quad.m128_f32[0] + fVar26;
-          (param_5->m_inertiaTensor).m_col1.m_quad.m128_f32[1] =
-               local_128.m_inertiaTensor.m_col1.m_quad.m128_f32[1] + fVar7;
-          (param_5->m_inertiaTensor).m_col1.m_quad.m128_f32[2] =
-               local_128.m_inertiaTensor.m_col1.m_quad.m128_f32[2] + fVar8;
-          (param_5->m_inertiaTensor).m_col1.m_quad.m128_f32[3] =
-               local_128.m_inertiaTensor.m_col1.m_quad.m128_f32[3] + fVar9;
-          _Var17._0_4_ = local_128.m_inertiaTensor.m_col2.m_quad.m128_f32[0] +
-                         (param_5->m_inertiaTensor).m_col2.m_quad.m128_f32[0];
-          _Var17._4_4_ = local_128.m_inertiaTensor.m_col2.m_quad.m128_f32[1] +
-                         (param_5->m_inertiaTensor).m_col2.m_quad.m128_f32[1];
-          _Var17._8_4_ = local_128.m_inertiaTensor.m_col2.m_quad.m128_f32[2] +
-                         (param_5->m_inertiaTensor).m_col2.m_quad.m128_f32[2];
-          _Var17._12_4_ =
+               (result->m_inertiaTensor).m_col0.m_quad.m128_f32[0];
+          (result->m_inertiaTensor).m_col0.m_quad.m128_f32[1] =
+               local_128.m_inertiaTensor.m_col0.m_quad.m128_f32[1] + fVar21;
+          (result->m_inertiaTensor).m_col0.m_quad.m128_f32[2] =
+               local_128.m_inertiaTensor.m_col0.m_quad.m128_f32[2] + fVar23;
+          (result->m_inertiaTensor).m_col0.m_quad.m128_f32[3] =
+               local_128.m_inertiaTensor.m_col0.m_quad.m128_f32[3] + fVar24;
+          (result->m_inertiaTensor).m_col1.m_quad.m128_f32[0] =
+               local_128.m_inertiaTensor.m_col1.m_quad.m128_f32[0] + fVar25;
+          (result->m_inertiaTensor).m_col1.m_quad.m128_f32[1] =
+               local_128.m_inertiaTensor.m_col1.m_quad.m128_f32[1] + fVar6;
+          (result->m_inertiaTensor).m_col1.m_quad.m128_f32[2] =
+               local_128.m_inertiaTensor.m_col1.m_quad.m128_f32[2] + fVar7;
+          (result->m_inertiaTensor).m_col1.m_quad.m128_f32[3] =
+               local_128.m_inertiaTensor.m_col1.m_quad.m128_f32[3] + fVar8;
+          _Var16._0_4_ = local_128.m_inertiaTensor.m_col2.m_quad.m128_f32[0] +
+                         (result->m_inertiaTensor).m_col2.m_quad.m128_f32[0];
+          _Var16._4_4_ = local_128.m_inertiaTensor.m_col2.m_quad.m128_f32[1] +
+                         (result->m_inertiaTensor).m_col2.m_quad.m128_f32[1];
+          _Var16._8_4_ = local_128.m_inertiaTensor.m_col2.m_quad.m128_f32[2] +
+                         (result->m_inertiaTensor).m_col2.m_quad.m128_f32[2];
+          _Var16._12_4_ =
                local_128.m_inertiaTensor.m_col2.m_quad.m128_f32[3] +
-               (param_5->m_inertiaTensor).m_col2.m_quad.m128_f32[3];
-          (param_5->m_inertiaTensor).m_col2.m_quad = _Var17;
-          param_5->m_volume = local_128.m_volume + param_5->m_volume;
+               (result->m_inertiaTensor).m_col2.m_quad.m128_f32[3];
+          (result->m_inertiaTensor).m_col2.m_quad = _Var16;
+          result->m_volume = local_128.m_volume + result->m_volume;
         }
-        auVar15 = auVar30._0_16_;
-        fVar22 = auVar23._0_4_;
-        fVar24 = auVar31._0_4_;
-        iVar14 = iVar14 + 1;
-        lVar13 = lVar13 + 0x10;
-      } while (iVar14 < *(int *)&(param_1->m_triangles).field_0x8);
+        auVar14 = auVar29._0_16_;
+        fVar21 = auVar22._0_4_;
+        fVar23 = auVar30._0_4_;
+        iVar13 = iVar13 + 1;
+        lVar12 = lVar12 + 0x10;
+      } while (iVar13 < *(int *)&(geom->m_triangles).field_0x8);
     }
-    param_5->m_mass = param_4;
-    param_5->m_volume = fVar22 * fVar24;
-    auVar27 = vdivps_avx((undefined1  [16])g_vectorfConstants[6],auVar15);
-    fVar22 = (param_5->m_centerOfMass).m_quad.m128_f32[1];
-    fVar24 = (param_5->m_centerOfMass).m_quad.m128_f32[2];
-    fVar29 = (param_5->m_centerOfMass).m_quad.m128_f32[3];
-    (param_5->m_centerOfMass).m_quad.m128_f32[0] =
-         auVar27._0_4_ * (param_5->m_centerOfMass).m_quad.m128_f32[0];
-    (param_5->m_centerOfMass).m_quad.m128_f32[1] = auVar27._4_4_ * fVar22;
-    (param_5->m_centerOfMass).m_quad.m128_f32[2] = auVar27._8_4_ * fVar24;
-    (param_5->m_centerOfMass).m_quad.m128_f32[3] = auVar27._12_4_ * fVar29;
-    shiftInertiaToCom(&param_5->m_centerOfMass,(hkSimdFloat32 *)&local_138,&param_5->m_inertiaTensor
-                     );
-    phVar11 = hkMemHeapAllocator();
+    result->m_mass = mass;
+    result->m_volume = fVar21 * fVar23;
+    auVar26 = vdivps_avx((undefined1  [16])g_vectorfConstants[6],auVar14);
+    fVar21 = (result->m_centerOfMass).m_quad.m128_f32[1];
+    fVar23 = (result->m_centerOfMass).m_quad.m128_f32[2];
+    fVar28 = (result->m_centerOfMass).m_quad.m128_f32[3];
+    (result->m_centerOfMass).m_quad.m128_f32[0] =
+         auVar26._0_4_ * (result->m_centerOfMass).m_quad.m128_f32[0];
+    (result->m_centerOfMass).m_quad.m128_f32[1] = auVar26._4_4_ * fVar21;
+    (result->m_centerOfMass).m_quad.m128_f32[2] = auVar26._8_4_ * fVar23;
+    (result->m_centerOfMass).m_quad.m128_f32[3] = auVar26._12_4_ * fVar28;
+    shiftInertiaToCom(&result->m_centerOfMass,(hkSimdFloat32 *)&local_138,&result->m_inertiaTensor);
+    phVar10 = hkMemHeapAllocator();
     local_160 = 0;
     if (-1 < (int)local_15c) {
-      hkMemoryAllocator::bufFree2(phVar11,local_168,0x10,local_15c & 0x3fffffff);
+      hkMemoryAllocator::bufFree2(phVar10,local_168,0x10,local_15c & 0x3fffffff);
     }
-    iVar14 = 0;
+    iVar13 = 0;
   }
-  return (hkResult)iVar14;
+  return (hkResult)iVar13;
 }
 
 
@@ -2305,7 +2309,7 @@ hkInertiaTensorComputer::computeGeometrySurfaceMassProperties
 
 hkResult __cdecl
 hkInertiaTensorComputer::combineMassProperties
-          (hkArrayBase<hkMassElement> *param_1,hkMassProperties *param_2)
+          (hkArrayBase<hkMassElement> *elements,hkMassProperties *result)
 
 {
   ulong64 *puVar1;
@@ -2343,7 +2347,7 @@ hkInertiaTensorComputer::combineMassProperties
   undefined1 auVar16 [64];
   
   local_78 = __security_cookie ^ (ulonglong)auStack_e8;
-  uVar11 = (ulonglong)(uint)param_1->m_size;
+  uVar11 = (ulonglong)(uint)elements->m_size;
   _Var19._0_12_ = ZEXT812(0);
   _Var19.m128_f32[3] = 0.0;
   fVar20 = 0.0;
@@ -2353,9 +2357,9 @@ hkInertiaTensorComputer::combineMassProperties
   auVar17._0_12_ = ZEXT812(0);
   auVar17._12_4_ = 0.0;
   fVar24 = 0.0;
-  if (0 < param_1->m_size) {
-    pfVar9 = (float *)&(param_1->m_data->m_transform).m_rotation.field_0x20;
-    phVar10 = param_1->m_data;
+  if (0 < elements->m_size) {
+    pfVar9 = (float *)&(elements->m_data->m_transform).m_rotation.field_0x20;
+    phVar10 = elements->m_data;
     auVar18 = auVar17;
     do {
       auVar17 = *(undefined1 (*) [16])(pfVar9 + -0x18);
@@ -2389,17 +2393,17 @@ hkInertiaTensorComputer::combineMassProperties
     _Var15._8_4_ = auVar18._8_4_ * fVar22;
     _Var15._12_4_ = auVar18._12_4_ * fVar23;
     auVar16 = ZEXT1664((undefined1  [16])_Var15);
-    (param_2->m_centerOfMass).m_quad = _Var15;
-    param_2->m_mass = auVar17._0_4_;
-    param_2->m_volume = fVar24;
+    (result->m_centerOfMass).m_quad = _Var15;
+    result->m_mass = auVar17._0_4_;
+    result->m_volume = fVar24;
     iVar13 = 0;
-    (param_2->m_inertiaTensor).m_col0.m_quad = _Var19;
-    (param_2->m_inertiaTensor).m_col1.m_quad = _Var19;
-    (param_2->m_inertiaTensor).m_col2.m_quad = _Var19;
-    if (0 < param_1->m_size) {
+    (result->m_inertiaTensor).m_col0.m_quad = _Var19;
+    (result->m_inertiaTensor).m_col1.m_quad = _Var19;
+    (result->m_inertiaTensor).m_col2.m_quad = _Var19;
+    if (0 < elements->m_size) {
       lVar12 = 0;
       do {
-        phVar10 = param_1->m_data;
+        phVar10 = elements->m_data;
         puVar1 = (ulong64 *)
                  ((longlong)&(phVar10->m_properties).m_inertiaTensor.m_col0.m_quad + lVar12);
         local_a8.m128_u64[0] = *puVar1;
@@ -2414,7 +2418,7 @@ hkInertiaTensorComputer::combineMassProperties
         uStack_80 = puVar2[1];
         hkMatrix3Impl<float>::changeBasis
                   ((hkMatrix3Impl<float> *)&local_a8,&phVar10[iVar13].m_transform.m_rotation);
-        phVar10 = param_1->m_data;
+        phVar10 = elements->m_data;
         auVar17 = *(undefined1 (*) [16])
                    ((longlong)&(phVar10->m_properties).m_centerOfMass.m_quad + lVar12);
         auVar18 = vshufps_avx(auVar17,auVar17,0x55);
@@ -2442,33 +2446,33 @@ hkInertiaTensorComputer::combineMassProperties
         local_c8.m128_f32[3] = local_c8.m128_f32[0];
         shiftInertiaFromCom((hkVector4f *)&local_b8,(hkSimdFloat32 *)&local_c8,
                             (hkMatrix3Impl<float> *)&local_a8);
-        fVar20 = (param_2->m_inertiaTensor).m_col0.m_quad.m128_f32[1];
-        fVar21 = (param_2->m_inertiaTensor).m_col0.m_quad.m128_f32[2];
-        fVar22 = (param_2->m_inertiaTensor).m_col0.m_quad.m128_f32[3];
-        fVar23 = (param_2->m_inertiaTensor).m_col1.m_quad.m128_f32[0];
-        fVar24 = (param_2->m_inertiaTensor).m_col1.m_quad.m128_f32[1];
-        fVar6 = (param_2->m_inertiaTensor).m_col1.m_quad.m128_f32[2];
-        fVar8 = (param_2->m_inertiaTensor).m_col1.m_quad.m128_f32[3];
-        (param_2->m_inertiaTensor).m_col0.m_quad.m128_f32[0] =
-             local_a8.m128_f32[0] + (param_2->m_inertiaTensor).m_col0.m_quad.m128_f32[0];
-        (param_2->m_inertiaTensor).m_col0.m_quad.m128_f32[1] = local_a8.m128_f32[1] + fVar20;
-        (param_2->m_inertiaTensor).m_col0.m_quad.m128_f32[2] = local_a8.m128_f32[2] + fVar21;
-        (param_2->m_inertiaTensor).m_col0.m_quad.m128_f32[3] = local_a8.m128_f32[3] + fVar22;
-        (param_2->m_inertiaTensor).m_col1.m_quad.m128_f32[0] = (float)uStack_98 + fVar23;
-        (param_2->m_inertiaTensor).m_col1.m_quad.m128_f32[1] = uStack_98._4_4_ + fVar24;
-        (param_2->m_inertiaTensor).m_col1.m_quad.m128_f32[2] = (float)uStack_90 + fVar6;
-        (param_2->m_inertiaTensor).m_col1.m_quad.m128_f32[3] = uStack_90._4_4_ + fVar8;
-        fVar20 = (param_2->m_inertiaTensor).m_col2.m_quad.m128_f32[1];
-        fVar21 = (param_2->m_inertiaTensor).m_col2.m_quad.m128_f32[2];
-        fVar22 = (param_2->m_inertiaTensor).m_col2.m_quad.m128_f32[3];
+        fVar20 = (result->m_inertiaTensor).m_col0.m_quad.m128_f32[1];
+        fVar21 = (result->m_inertiaTensor).m_col0.m_quad.m128_f32[2];
+        fVar22 = (result->m_inertiaTensor).m_col0.m_quad.m128_f32[3];
+        fVar23 = (result->m_inertiaTensor).m_col1.m_quad.m128_f32[0];
+        fVar24 = (result->m_inertiaTensor).m_col1.m_quad.m128_f32[1];
+        fVar6 = (result->m_inertiaTensor).m_col1.m_quad.m128_f32[2];
+        fVar8 = (result->m_inertiaTensor).m_col1.m_quad.m128_f32[3];
+        (result->m_inertiaTensor).m_col0.m_quad.m128_f32[0] =
+             local_a8.m128_f32[0] + (result->m_inertiaTensor).m_col0.m_quad.m128_f32[0];
+        (result->m_inertiaTensor).m_col0.m_quad.m128_f32[1] = local_a8.m128_f32[1] + fVar20;
+        (result->m_inertiaTensor).m_col0.m_quad.m128_f32[2] = local_a8.m128_f32[2] + fVar21;
+        (result->m_inertiaTensor).m_col0.m_quad.m128_f32[3] = local_a8.m128_f32[3] + fVar22;
+        (result->m_inertiaTensor).m_col1.m_quad.m128_f32[0] = (float)uStack_98 + fVar23;
+        (result->m_inertiaTensor).m_col1.m_quad.m128_f32[1] = uStack_98._4_4_ + fVar24;
+        (result->m_inertiaTensor).m_col1.m_quad.m128_f32[2] = (float)uStack_90 + fVar6;
+        (result->m_inertiaTensor).m_col1.m_quad.m128_f32[3] = uStack_90._4_4_ + fVar8;
+        fVar20 = (result->m_inertiaTensor).m_col2.m_quad.m128_f32[1];
+        fVar21 = (result->m_inertiaTensor).m_col2.m_quad.m128_f32[2];
+        fVar22 = (result->m_inertiaTensor).m_col2.m_quad.m128_f32[3];
         iVar13 = iVar13 + 1;
         lVar12 = lVar12 + 0x90;
-        (param_2->m_inertiaTensor).m_col2.m_quad.m128_f32[0] =
-             (float)local_88 + (param_2->m_inertiaTensor).m_col2.m_quad.m128_f32[0];
-        (param_2->m_inertiaTensor).m_col2.m_quad.m128_f32[1] = local_88._4_4_ + fVar20;
-        (param_2->m_inertiaTensor).m_col2.m_quad.m128_f32[2] = (float)uStack_80 + fVar21;
-        (param_2->m_inertiaTensor).m_col2.m_quad.m128_f32[3] = uStack_80._4_4_ + fVar22;
-      } while (iVar13 < param_1->m_size);
+        (result->m_inertiaTensor).m_col2.m_quad.m128_f32[0] =
+             (float)local_88 + (result->m_inertiaTensor).m_col2.m_quad.m128_f32[0];
+        (result->m_inertiaTensor).m_col2.m_quad.m128_f32[1] = local_88._4_4_ + fVar20;
+        (result->m_inertiaTensor).m_col2.m_quad.m128_f32[2] = (float)uStack_80 + fVar21;
+        (result->m_inertiaTensor).m_col2.m_quad.m128_f32[3] = uStack_80._4_4_ + fVar22;
+      } while (iVar13 < elements->m_size);
     }
     iVar13 = 0;
   }
@@ -2483,7 +2487,7 @@ hkInertiaTensorComputer::combineMassProperties
 
 void __cdecl
 hkInertiaTensorComputer::shiftInertiaToCom
-          (hkVector4f *param_1,hkSimdFloat32 *param_2,hkMatrix3Impl<float> *param_3)
+          (hkVector4f *shift,hkSimdFloat32 *mass,hkMatrix3Impl<float> *inertia)
 
 {
   undefined1 auVar1 [16];
@@ -2497,7 +2501,7 @@ hkInertiaTensorComputer::shiftInertiaToCom
   undefined1 auVar9 [16];
   undefined1 auVar10 [16];
   
-  auVar1 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
+  auVar1 = *(undefined1 (*) [16])(shift->m_quad).m128_f32;
   auVar9._0_12_ = ZEXT812(0);
   auVar9._12_4_ = 0;
   fVar2 = auVar1._0_4_;
@@ -2510,44 +2514,44 @@ hkInertiaTensorComputer::shiftInertiaToCom
   auVar7._12_4_ = fVar5 * fVar5;
   auVar6 = vshufps_avx(auVar7,auVar7,0x5a);
   auVar7 = vshufps_avx(auVar7,auVar7,0x41);
-  auVar10 = vsubps_avx(auVar9,(undefined1  [16])param_2->m_real);
+  auVar10 = vsubps_avx(auVar9,(undefined1  [16])mass->m_real);
   auVar8._0_4_ = (auVar6._0_4_ + auVar7._0_4_) * auVar10._0_4_;
   auVar8._4_4_ = (auVar6._4_4_ + auVar7._4_4_) * auVar10._4_4_;
   auVar8._8_4_ = (auVar6._8_4_ + auVar7._8_4_) * auVar10._8_4_;
   auVar8._12_4_ = (auVar6._12_4_ + auVar7._12_4_) * auVar10._12_4_;
   auVar6 = vshufps_avx(auVar1,auVar1,0xc9);
   auVar1 = vblendps_avx(auVar8,auVar9,8);
-  auVar10._0_4_ = auVar6._0_4_ * fVar2 * (param_2->m_real).m128_f32[0];
-  auVar10._4_4_ = auVar6._4_4_ * fVar3 * (param_2->m_real).m128_f32[1];
-  auVar10._8_4_ = auVar6._8_4_ * fVar4 * (param_2->m_real).m128_f32[2];
-  auVar10._12_4_ = auVar6._12_4_ * fVar5 * (param_2->m_real).m128_f32[3];
+  auVar10._0_4_ = auVar6._0_4_ * fVar2 * (mass->m_real).m128_f32[0];
+  auVar10._4_4_ = auVar6._4_4_ * fVar3 * (mass->m_real).m128_f32[1];
+  auVar10._8_4_ = auVar6._8_4_ * fVar4 * (mass->m_real).m128_f32[2];
+  auVar10._12_4_ = auVar6._12_4_ * fVar5 * (mass->m_real).m128_f32[3];
   auVar6 = vmovsldup_avx(auVar10);
   auVar6 = vblendps_avx(auVar6,auVar1,9);
-  fVar2 = (param_3->m_col0).m_quad.m128_f32[1];
-  fVar3 = (param_3->m_col0).m_quad.m128_f32[2];
-  fVar4 = (param_3->m_col0).m_quad.m128_f32[3];
-  (param_3->m_col0).m_quad.m128_f32[0] = auVar6._0_4_ + (param_3->m_col0).m_quad.m128_f32[0];
-  (param_3->m_col0).m_quad.m128_f32[1] = auVar6._4_4_ + fVar2;
-  (param_3->m_col0).m_quad.m128_f32[2] = auVar6._8_4_ + fVar3;
-  (param_3->m_col0).m_quad.m128_f32[3] = auVar6._12_4_ + fVar4;
+  fVar2 = (inertia->m_col0).m_quad.m128_f32[1];
+  fVar3 = (inertia->m_col0).m_quad.m128_f32[2];
+  fVar4 = (inertia->m_col0).m_quad.m128_f32[3];
+  (inertia->m_col0).m_quad.m128_f32[0] = auVar6._0_4_ + (inertia->m_col0).m_quad.m128_f32[0];
+  (inertia->m_col0).m_quad.m128_f32[1] = auVar6._4_4_ + fVar2;
+  (inertia->m_col0).m_quad.m128_f32[2] = auVar6._8_4_ + fVar3;
+  (inertia->m_col0).m_quad.m128_f32[3] = auVar6._12_4_ + fVar4;
   auVar6 = vunpcklps_avx(auVar10,auVar10);
   auVar6 = vblendps_avx(auVar6,auVar1,10);
-  fVar2 = (param_3->m_col1).m_quad.m128_f32[1];
-  fVar3 = (param_3->m_col1).m_quad.m128_f32[2];
-  fVar4 = (param_3->m_col1).m_quad.m128_f32[3];
-  (param_3->m_col1).m_quad.m128_f32[0] = auVar6._0_4_ + (param_3->m_col1).m_quad.m128_f32[0];
-  (param_3->m_col1).m_quad.m128_f32[1] = auVar6._4_4_ + fVar2;
-  (param_3->m_col1).m_quad.m128_f32[2] = auVar6._8_4_ + fVar3;
-  (param_3->m_col1).m_quad.m128_f32[3] = auVar6._12_4_ + fVar4;
+  fVar2 = (inertia->m_col1).m_quad.m128_f32[1];
+  fVar3 = (inertia->m_col1).m_quad.m128_f32[2];
+  fVar4 = (inertia->m_col1).m_quad.m128_f32[3];
+  (inertia->m_col1).m_quad.m128_f32[0] = auVar6._0_4_ + (inertia->m_col1).m_quad.m128_f32[0];
+  (inertia->m_col1).m_quad.m128_f32[1] = auVar6._4_4_ + fVar2;
+  (inertia->m_col1).m_quad.m128_f32[2] = auVar6._8_4_ + fVar3;
+  (inertia->m_col1).m_quad.m128_f32[3] = auVar6._12_4_ + fVar4;
   auVar6 = vshufps_avx(auVar10,auVar10,0xe6);
   auVar1 = vblendps_avx(auVar6,auVar1,0xc);
-  fVar2 = (param_3->m_col2).m_quad.m128_f32[1];
-  fVar3 = (param_3->m_col2).m_quad.m128_f32[2];
-  fVar4 = (param_3->m_col2).m_quad.m128_f32[3];
-  (param_3->m_col2).m_quad.m128_f32[0] = auVar1._0_4_ + (param_3->m_col2).m_quad.m128_f32[0];
-  (param_3->m_col2).m_quad.m128_f32[1] = auVar1._4_4_ + fVar2;
-  (param_3->m_col2).m_quad.m128_f32[2] = auVar1._8_4_ + fVar3;
-  (param_3->m_col2).m_quad.m128_f32[3] = auVar1._12_4_ + fVar4;
+  fVar2 = (inertia->m_col2).m_quad.m128_f32[1];
+  fVar3 = (inertia->m_col2).m_quad.m128_f32[2];
+  fVar4 = (inertia->m_col2).m_quad.m128_f32[3];
+  (inertia->m_col2).m_quad.m128_f32[0] = auVar1._0_4_ + (inertia->m_col2).m_quad.m128_f32[0];
+  (inertia->m_col2).m_quad.m128_f32[1] = auVar1._4_4_ + fVar2;
+  (inertia->m_col2).m_quad.m128_f32[2] = auVar1._8_4_ + fVar3;
+  (inertia->m_col2).m_quad.m128_f32[3] = auVar1._12_4_ + fVar4;
   return;
 }
 
@@ -2556,7 +2560,7 @@ hkInertiaTensorComputer::shiftInertiaToCom
 
 void __cdecl
 hkInertiaTensorComputer::shiftInertiaFromCom
-          (hkVector4f *param_1,hkSimdFloat32 *param_2,hkMatrix3Impl<float> *param_3)
+          (hkVector4f *shift,hkSimdFloat32 *mass,hkMatrix3Impl<float> *inertia)
 
 {
   undefined1 auVar1 [16];
@@ -2564,8 +2568,8 @@ hkInertiaTensorComputer::shiftInertiaFromCom
   
   auVar1._0_12_ = ZEXT812(0);
   auVar1._12_4_ = 0;
-  local_18.m128_f32 = (float  [4])vsubps_avx(auVar1,param_2->m_real);
-  shiftInertiaToCom(param_1,(hkSimdFloat32 *)&local_18,param_3);
+  local_18.m128_f32 = (float  [4])vsubps_avx(auVar1,mass->m_real);
+  shiftInertiaToCom(shift,(hkSimdFloat32 *)&local_18,inertia);
   return;
 }
 
@@ -2574,7 +2578,7 @@ hkInertiaTensorComputer::shiftInertiaFromCom
 // global g_vectorfConstants 1486ed084 HighGlobal undefined4 (4)
 
 void __cdecl
-hkInertiaTensorComputer::simplifyInertiaTensorToOrientedParticle(hkMatrix3Impl<float> *param_1)
+hkInertiaTensorComputer::simplifyInertiaTensorToOrientedParticle(hkMatrix3Impl<float> *inertia)
 
 {
   undefined1 auVar1 [16];
@@ -2596,9 +2600,9 @@ hkInertiaTensorComputer::simplifyInertiaTensorToOrientedParticle(hkMatrix3Impl<f
   float fVar17;
   float fVar18;
   
-  auVar1 = vblendps_avx((undefined1  [16])(param_1->m_col0).m_quad,
-                        (undefined1  [16])(param_1->m_col1).m_quad,2);
-  auVar1 = vblendps_avx(auVar1,(undefined1  [16])(param_1->m_col2).m_quad,4);
+  auVar1 = vblendps_avx((undefined1  [16])(inertia->m_col0).m_quad,
+                        (undefined1  [16])(inertia->m_col1).m_quad,2);
+  auVar1 = vblendps_avx(auVar1,(undefined1  [16])(inertia->m_col2).m_quad,4);
   auVar6 = vshufps_avx(auVar1,auVar1,0x55);
   auVar7 = vshufps_avx(auVar1,auVar1,0xaa);
   auVar1 = vshufps_avx(auVar1,auVar1,0);
@@ -2619,18 +2623,18 @@ hkInertiaTensorComputer::simplifyInertiaTensorToOrientedParticle(hkMatrix3Impl<f
   fVar3 = g_vectorfConstants[0x22].m128_f32[1];
   fVar4 = g_vectorfConstants[0x22].m128_f32[2];
   fVar5 = g_vectorfConstants[0x22].m128_f32[3];
-  (param_1->m_col0).m_quad.m128_f32[0] = fVar15 * (float)g_vectorfConstants[0x20]._0_4_;
-  (param_1->m_col0).m_quad.m128_f32[1] = fVar8;
-  (param_1->m_col0).m_quad.m128_f32[2] = fVar9;
-  (param_1->m_col0).m_quad.m128_f32[3] = fVar10;
-  (param_1->m_col1).m_quad.m128_f32[0] = fVar11;
-  (param_1->m_col1).m_quad.m128_f32[1] = fVar12;
-  (param_1->m_col1).m_quad.m128_f32[2] = fVar13;
-  (param_1->m_col1).m_quad.m128_f32[3] = fVar14;
-  (param_1->m_col2).m_quad.m128_f32[0] = fVar15 * fVar2;
-  (param_1->m_col2).m_quad.m128_f32[1] = fVar16 * fVar3;
-  (param_1->m_col2).m_quad.m128_f32[2] = fVar17 * fVar4;
-  (param_1->m_col2).m_quad.m128_f32[3] = fVar18 * fVar5;
+  (inertia->m_col0).m_quad.m128_f32[0] = fVar15 * (float)g_vectorfConstants[0x20]._0_4_;
+  (inertia->m_col0).m_quad.m128_f32[1] = fVar8;
+  (inertia->m_col0).m_quad.m128_f32[2] = fVar9;
+  (inertia->m_col0).m_quad.m128_f32[3] = fVar10;
+  (inertia->m_col1).m_quad.m128_f32[0] = fVar11;
+  (inertia->m_col1).m_quad.m128_f32[1] = fVar12;
+  (inertia->m_col1).m_quad.m128_f32[2] = fVar13;
+  (inertia->m_col1).m_quad.m128_f32[3] = fVar14;
+  (inertia->m_col2).m_quad.m128_f32[0] = fVar15 * fVar2;
+  (inertia->m_col2).m_quad.m128_f32[1] = fVar16 * fVar3;
+  (inertia->m_col2).m_quad.m128_f32[2] = fVar17 * fVar4;
+  (inertia->m_col2).m_quad.m128_f32[3] = fVar18 * fVar5;
   return;
 }
 
@@ -2640,7 +2644,7 @@ hkInertiaTensorComputer::simplifyInertiaTensorToOrientedParticle(hkMatrix3Impl<f
 
 void __thiscall
 InternalInertiaTensorComputer::compProjectionIntegrals
-          (InternalInertiaTensorComputer *this,hkVector4f *param_1)
+          (InternalInertiaTensorComputer *this,hkVector4f *v)
 
 {
   int iVar1;
@@ -2733,7 +2737,7 @@ InternalInertiaTensorComputer::compProjectionIntegrals
   _Var15 = g_vectorfConstants[8];
   _Var14 = g_vectorfConstants[7];
   this->m_P_b = (hkVector4f)SUB3216(ZEXT1632(auVar19),0x10);
-  p_Var17 = &param_1->m_quad;
+  p_Var17 = &v->m_quad;
   do {
     iVar1 = this->m_C;
     _Var20 = *p_Var17;
@@ -2746,7 +2750,7 @@ InternalInertiaTensorComputer::compProjectionIntegrals
     auVar19 = vshufps_avx((undefined1  [16])_Var20,(undefined1  [16])_Var20,0);
     auVar25 = vshufps_avx((undefined1  [16])_Var20,(undefined1  [16])_Var20,0x55);
                     /* WARNING: Load size is inaccurate */
-    _Var20 = *(__m128 *)param_1[*piVar18].m_quad.m128_f32;
+    _Var20 = *(__m128 *)v[*piVar18].m_quad.m128_f32;
     if (iVar1 == 0) {
       _Var20.m128_f32 = (float  [4])vshufps_avx(_Var20.m128_f32,_Var20.m128_f32,0xc9);
     }
@@ -2986,7 +2990,7 @@ InternalInertiaTensorComputer::compProjectionIntegrals
 
 void __thiscall
 InternalInertiaTensorComputer::compFaceIntegrals
-          (InternalInertiaTensorComputer *this,hkVector4f *param_1,hkVector4f *param_2)
+          (InternalInertiaTensorComputer *this,hkVector4f *v,hkVector4f *n)
 
 {
   float fVar1;
@@ -3055,11 +3059,11 @@ InternalInertiaTensorComputer::compFaceIntegrals
   float fVar48;
   float fVar50;
   
-  compProjectionIntegrals(this,param_1);
+  compProjectionIntegrals(this,v);
   _Var20 = g_vectorfConstants[8];
   _Var4 = g_vectorfConstants[7];
-  auVar2 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
-  auVar3 = vdpps_avx(auVar2,(undefined1  [16])param_1->m_quad,0x7f);
+  auVar2 = *(undefined1 (*) [16])(n->m_quad).m128_f32;
+  auVar3 = vdpps_avx(auVar2,(undefined1  [16])v->m_quad,0x7f);
   auVar34._0_12_ = ZEXT812(0);
   auVar34._12_4_ = 0;
   auVar3 = vsubps_avx(auVar34,auVar3);
@@ -3258,7 +3262,7 @@ InternalInertiaTensorComputer::compFaceIntegrals
 
 void __thiscall
 InternalInertiaTensorComputer::compVolumeIntegrals
-          (InternalInertiaTensorComputer *this,hkGeometry *param_1,hkVector4f *param_2)
+          (InternalInertiaTensorComputer *this,hkGeometry *geom,hkVector4f *shift)
 
 {
   float *pfVar1;
@@ -3297,7 +3301,7 @@ InternalInertiaTensorComputer::compVolumeIntegrals
   undefined1 local_28 [16];
   
   local_48 = __security_cookie ^ (ulonglong)auStack_a8;
-  iVar4 = *(int *)&(param_1->m_triangles).field_0x8;
+  iVar4 = *(int *)&(geom->m_triangles).field_0x8;
   lVar15 = (longlong)iVar4;
   fVar26 = 0.0;
   (this->m_T0).m_real.m128_f32[0] = 0.0;
@@ -3320,12 +3324,12 @@ InternalInertiaTensorComputer::compVolumeIntegrals
     lVar16 = 0;
     local_28 = in_ZMM6._0_16_;
     do {
-      lVar5 = *(longlong *)&param_1->m_triangles;
-      lVar6 = *(longlong *)&param_1->m_vertices;
-      fVar8 = (param_2->m_quad).m128_f32[0];
-      fVar9 = (param_2->m_quad).m128_f32[1];
-      fVar18 = (param_2->m_quad).m128_f32[2];
-      fVar19 = (param_2->m_quad).m128_f32[3];
+      lVar5 = *(longlong *)&geom->m_triangles;
+      lVar6 = *(longlong *)&geom->m_vertices;
+      fVar8 = (shift->m_quad).m128_f32[0];
+      fVar9 = (shift->m_quad).m128_f32[1];
+      fVar18 = (shift->m_quad).m128_f32[2];
+      fVar19 = (shift->m_quad).m128_f32[3];
       pfVar1 = (float *)(lVar6 + (longlong)*(int *)(lVar5 + lVar16) * 0x10);
       local_78._0_4_ = fVar8 + *pfVar1;
       local_78._4_4_ = fVar9 + pfVar1[1];
@@ -3505,8 +3509,8 @@ InternalInertiaTensorComputer::compVolumeIntegrals
 
 void __thiscall
 InternalInertiaTensorComputer::computeInertialTensorInternal
-          (InternalInertiaTensorComputer *this,hkSimdFloat32 *param_1,hkSimdFloat32 *param_2,
-          hkVector4f *param_3,hkMatrix3Impl<float> *param_4)
+          (InternalInertiaTensorComputer *this,hkSimdFloat32 *mass,hkSimdFloat32 *density,
+          hkVector4f *r,hkMatrix3Impl<float> *J)
 
 {
   __m128 _Var1;
@@ -3524,48 +3528,48 @@ InternalInertiaTensorComputer::computeInertialTensorInternal
   _Var8._4_4_ = auVar2._4_4_ * (this->m_T1).m_quad.m128_f32[1];
   _Var8._8_4_ = auVar2._8_4_ * (this->m_T1).m_quad.m128_f32[2];
   _Var8._12_4_ = auVar2._12_4_ * (this->m_T1).m_quad.m128_f32[3];
-  param_3->m_quad = _Var8;
+  r->m_quad = _Var8;
   _Var1 = (this->m_T2).m_quad;
   auVar2 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xd2);
   auVar5 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xc9);
-  auVar4._0_4_ = (auVar2._0_4_ + auVar5._0_4_) * (param_2->m_real).m128_f32[0];
-  auVar4._4_4_ = (auVar2._4_4_ + auVar5._4_4_) * (param_2->m_real).m128_f32[1];
-  auVar4._8_4_ = (auVar2._8_4_ + auVar5._8_4_) * (param_2->m_real).m128_f32[2];
-  auVar4._12_4_ = (auVar2._12_4_ + auVar5._12_4_) * (param_2->m_real).m128_f32[3];
+  auVar4._0_4_ = (auVar2._0_4_ + auVar5._0_4_) * (density->m_real).m128_f32[0];
+  auVar4._4_4_ = (auVar2._4_4_ + auVar5._4_4_) * (density->m_real).m128_f32[1];
+  auVar4._8_4_ = (auVar2._8_4_ + auVar5._8_4_) * (density->m_real).m128_f32[2];
+  auVar4._12_4_ = (auVar2._12_4_ + auVar5._12_4_) * (density->m_real).m128_f32[3];
   auVar5._0_4_ = _Var8._0_4_ * _Var8._0_4_;
   auVar5._4_4_ = _Var8._4_4_ * _Var8._4_4_;
   auVar5._8_4_ = _Var8._8_4_ * _Var8._8_4_;
   auVar5._12_4_ = _Var8._12_4_ * _Var8._12_4_;
   auVar2 = vshufps_avx(auVar5,auVar5,0x41);
   auVar5 = vshufps_avx(auVar5,auVar5,0x5a);
-  auVar3._0_4_ = (auVar5._0_4_ + auVar2._0_4_) * (param_1->m_real).m128_f32[0];
-  auVar3._4_4_ = (auVar5._4_4_ + auVar2._4_4_) * (param_1->m_real).m128_f32[1];
-  auVar3._8_4_ = (auVar5._8_4_ + auVar2._8_4_) * (param_1->m_real).m128_f32[2];
-  auVar3._12_4_ = (auVar5._12_4_ + auVar2._12_4_) * (param_1->m_real).m128_f32[3];
+  auVar3._0_4_ = (auVar5._0_4_ + auVar2._0_4_) * (mass->m_real).m128_f32[0];
+  auVar3._4_4_ = (auVar5._4_4_ + auVar2._4_4_) * (mass->m_real).m128_f32[1];
+  auVar3._8_4_ = (auVar5._8_4_ + auVar2._8_4_) * (mass->m_real).m128_f32[2];
+  auVar3._12_4_ = (auVar5._12_4_ + auVar2._12_4_) * (mass->m_real).m128_f32[3];
   auVar2 = vsubps_avx(auVar4,auVar3);
   auVar7._0_12_ = ZEXT812(0);
   auVar7._12_4_ = 0;
-  auVar3 = vsubps_avx(auVar7,(undefined1  [16])param_2->m_real);
+  auVar3 = vsubps_avx(auVar7,(undefined1  [16])density->m_real);
   auVar2 = vblendps_avx(auVar2,auVar7,8);
   auVar5 = vshufps_avx((undefined1  [16])_Var8,(undefined1  [16])_Var8,0xc9);
-  auVar6._0_4_ = auVar5._0_4_ * _Var8._0_4_ * (param_1->m_real).m128_f32[0] +
+  auVar6._0_4_ = auVar5._0_4_ * _Var8._0_4_ * (mass->m_real).m128_f32[0] +
                  auVar3._0_4_ * (this->m_TP).m_quad.m128_f32[0];
-  auVar6._4_4_ = auVar5._4_4_ * _Var8._4_4_ * (param_1->m_real).m128_f32[1] +
+  auVar6._4_4_ = auVar5._4_4_ * _Var8._4_4_ * (mass->m_real).m128_f32[1] +
                  auVar3._4_4_ * (this->m_TP).m_quad.m128_f32[1];
-  auVar6._8_4_ = auVar5._8_4_ * _Var8._8_4_ * (param_1->m_real).m128_f32[2] +
+  auVar6._8_4_ = auVar5._8_4_ * _Var8._8_4_ * (mass->m_real).m128_f32[2] +
                  auVar3._8_4_ * (this->m_TP).m_quad.m128_f32[2];
   auVar6._12_4_ =
-       auVar5._12_4_ * _Var8._12_4_ * (param_1->m_real).m128_f32[3] +
+       auVar5._12_4_ * _Var8._12_4_ * (mass->m_real).m128_f32[3] +
        auVar3._12_4_ * (this->m_TP).m_quad.m128_f32[3];
   auVar5 = vmovsldup_avx(auVar6);
   _Var1 = (__m128)vblendps_avx(auVar5,auVar2,9);
-  (param_4->m_col0).m_quad = _Var1;
+  (J->m_col0).m_quad = _Var1;
   auVar5 = vunpcklps_avx(auVar6,auVar6);
   _Var1 = (__m128)vblendps_avx(auVar5,auVar2,10);
   auVar5 = vshufps_avx(auVar6,auVar6,0xe6);
   _Var8 = (__m128)vblendps_avx(auVar5,auVar2,0xc);
-  (param_4->m_col2).m_quad = _Var8;
-  (param_4->m_col1).m_quad = _Var1;
+  (J->m_col2).m_quad = _Var8;
+  (J->m_col1).m_quad = _Var1;
   return;
 }
 
@@ -3575,7 +3579,8 @@ InternalInertiaTensorComputer::computeInertialTensorInternal
 
 void __cdecl
 InternalInertiaTensorComputer::compGeometryAabb
-          (float *param_1,int param_2,int param_3,hkVector4f *param_4,hkVector4f *param_5)
+          (float *vertices,int numVerts,int striding,hkVector4f *centerOut,
+          hkVector4f *aabbExtentsOut)
 
 {
   float fVar1;
@@ -3588,8 +3593,8 @@ InternalInertiaTensorComputer::compGeometryAabb
   
   _Var6._0_12_ = ZEXT812(0);
   _Var6.m128_f32[3] = 0.0;
-  param_4->m_quad = _Var6;
-  param_5->m_quad = _Var6;
+  centerOut->m_quad = _Var6;
+  aabbExtentsOut->m_quad = _Var6;
   auVar7 = vpinsrw_avx((undefined1  [16])_Var6,0x8000,1);
   auVar4 = vpshufd_avx(auVar7,0);
   auVar7._0_4_ = auVar4._0_4_ ^ g_vectorfConstants[0x24].m128_u32[0];
@@ -3597,27 +3602,27 @@ InternalInertiaTensorComputer::compGeometryAabb
   auVar7._8_4_ = auVar4._8_4_ ^ g_vectorfConstants[0x24].m128_u32[2];
   auVar7._12_4_ = auVar4._12_4_ ^ g_vectorfConstants[0x24].m128_u32[3];
   _Var6 = g_vectorfConstants[0x24];
-  if (0 < param_2) {
-    uVar5 = (ulonglong)(uint)param_2;
+  if (0 < numVerts) {
+    uVar5 = (ulonglong)(uint)numVerts;
     do {
-      auVar4 = *(undefined1 (*) [16])param_1;
-      param_1 = (float *)(*(undefined1 (*) [16])param_1 + param_3);
+      auVar4 = *(undefined1 (*) [16])vertices;
+      vertices = (float *)(*(undefined1 (*) [16])vertices + striding);
       _Var6.m128_f32 = (float  [4])vminps_avx(auVar4,_Var6.m128_f32);
       auVar7 = vmaxps_avx(auVar4,auVar7);
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
-  if (param_2 != 0) {
+  if (numVerts != 0) {
     auVar7 = vsubps_avx(auVar7,(undefined1  [16])_Var6);
     fVar1 = g_vectorfConstants[0x15].m128_f32[1];
     fVar2 = g_vectorfConstants[0x15].m128_f32[2];
     fVar3 = g_vectorfConstants[0x15].m128_f32[3];
-    (param_4->m_quad).m128_f32[0] =
+    (centerOut->m_quad).m128_f32[0] =
          auVar7._0_4_ * g_vectorfConstants[0x15].m128_f32[0] + _Var6.m128_f32[0];
-    (param_4->m_quad).m128_f32[1] = auVar7._4_4_ * fVar1 + _Var6.m128_f32[1];
-    (param_4->m_quad).m128_f32[2] = auVar7._8_4_ * fVar2 + _Var6.m128_f32[2];
-    (param_4->m_quad).m128_f32[3] = auVar7._12_4_ * fVar3 + _Var6.m128_f32[3];
-    *(undefined1 (*) [16])(param_5->m_quad).m128_f32 = auVar7;
+    (centerOut->m_quad).m128_f32[1] = auVar7._4_4_ * fVar1 + _Var6.m128_f32[1];
+    (centerOut->m_quad).m128_f32[2] = auVar7._8_4_ * fVar2 + _Var6.m128_f32[2];
+    (centerOut->m_quad).m128_f32[3] = auVar7._12_4_ * fVar3 + _Var6.m128_f32[3];
+    *(undefined1 (*) [16])(aabbExtentsOut->m_quad).m128_f32 = auVar7;
   }
   return;
 }
@@ -3631,19 +3636,19 @@ InternalInertiaTensorComputer::compGeometryAabb
 
 void __cdecl
 hkInertiaTensorComputer::computeGeometryVolumeMassProperties
-          (hkGeometry *param_1,float param_2,hkMassProperties *param_3)
+          (hkGeometry *geom,float mass,hkMassProperties *result)
 
 {
-  hkMatrix3Impl<float> *phVar1;
-  __m128 _Var2;
-  uint uVar3;
+  hkMatrix3Impl<float> *J;
+  __m128 _Var1;
+  uint uVar2;
+  undefined1 auVar3 [16];
   undefined1 auVar4 [16];
-  undefined1 auVar5 [16];
+  __m128 _Var5;
   __m128 _Var6;
-  __m128 _Var7;
-  undefined1 auVar8 [64];
-  undefined1 auVar9 [16];
-  undefined1 auVar11 [64];
+  undefined1 auVar7 [64];
+  undefined1 auVar8 [16];
+  undefined1 auVar10 [64];
   undefined1 auStackY_228 [32];
   InternalInertiaTensorComputer local_1e8;
   __m128 local_d8;
@@ -3651,115 +3656,115 @@ hkInertiaTensorComputer::computeGeometryVolumeMassProperties
   __m128 local_b8;
   hkMassProperties local_a8;
   ulonglong local_58;
-  undefined1 auVar10 [64];
+  undefined1 auVar9 [64];
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_228;
-  auVar4._4_4_ = param_2;
-  auVar4._0_4_ = param_2;
-  auVar4._8_4_ = param_2;
-  auVar4._12_4_ = param_2;
-  auVar9._0_12_ = ZEXT812(0);
-  auVar9._12_4_ = 0;
-  auVar10 = ZEXT1664(auVar9);
-  auVar9 = vcmpps_avx(auVar4,auVar9,2);
-  local_c8.m128_f32 = (float  [4])vblendvps_avx(auVar4,g_vectorfConstants[6].m128_f32,auVar9);
-  auVar8 = ZEXT1664((undefined1  [16])local_c8);
+  auVar3._4_4_ = mass;
+  auVar3._0_4_ = mass;
+  auVar3._8_4_ = mass;
+  auVar3._12_4_ = mass;
+  auVar8._0_12_ = ZEXT812(0);
+  auVar8._12_4_ = 0;
+  auVar9 = ZEXT1664(auVar8);
+  auVar8 = vcmpps_avx(auVar3,auVar8,2);
+  local_c8.m128_f32 = (float  [4])vblendvps_avx(auVar3,g_vectorfConstants[6].m128_f32,auVar8);
+  auVar7 = ZEXT1664((undefined1  [16])local_c8);
   InternalInertiaTensorComputer::compGeometryAabb
-            (*(float **)&param_1->m_vertices,*(int *)&(param_1->m_vertices).field_0x8,0x10,
+            (*(float **)&geom->m_vertices,*(int *)&(geom->m_vertices).field_0x8,0x10,
              (hkVector4f *)&local_b8,(hkVector4f *)&local_d8);
   local_a8.m_volume = 0.0;
   local_a8.m_mass = 0.0;
-  local_a8.m_centerOfMass.m_quad = auVar10._0_16_;
+  local_a8.m_centerOfMass.m_quad = auVar9._0_16_;
   local_a8.m_inertiaTensor.m_col0.m_quad = local_a8.m_centerOfMass.m_quad;
   local_a8.m_inertiaTensor.m_col1.m_quad = local_a8.m_centerOfMass.m_quad;
   local_a8.m_inertiaTensor.m_col2.m_quad = local_a8.m_centerOfMass.m_quad;
-  computeBoxVolumeMassProperties((hkVector4f *)&local_d8,auVar8._0_4_,&local_a8);
-  auVar11 = ZEXT1664((undefined1  [16])local_b8);
-  auVar9 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
-  auVar9 = vpshufd_avx(auVar9,0);
-  local_d8.m128_u32[1] = local_b8.m128_u32[1] ^ auVar9._4_4_;
-  local_d8.m128_u32[0] = local_b8.m128_u32[0] ^ auVar9._0_4_;
-  local_d8.m128_u32[2] = local_b8.m128_u32[2] ^ auVar9._8_4_;
-  local_d8.m128_u32[3] = local_b8.m128_u32[3] ^ auVar9._12_4_;
-  InternalInertiaTensorComputer::compVolumeIntegrals(&local_1e8,param_1,(hkVector4f *)&local_d8);
-  phVar1 = &param_3->m_inertiaTensor;
-  if (auVar10._0_4_ < local_1e8.m_T0.m_real._0_4_) {
-    local_d8.m128_f32 = (float  [4])vdivps_avx(auVar8._0_16_,local_1e8.m_T0.m_real);
-    param_3->m_volume = local_1e8.m_T0.m_real._0_4_;
-    param_3->m_mass = auVar8._0_4_;
+  computeBoxVolumeMassProperties((hkVector4f *)&local_d8,auVar7._0_4_,&local_a8);
+  auVar10 = ZEXT1664((undefined1  [16])local_b8);
+  auVar8 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
+  auVar8 = vpshufd_avx(auVar8,0);
+  local_d8.m128_u32[1] = local_b8.m128_u32[1] ^ auVar8._4_4_;
+  local_d8.m128_u32[0] = local_b8.m128_u32[0] ^ auVar8._0_4_;
+  local_d8.m128_u32[2] = local_b8.m128_u32[2] ^ auVar8._8_4_;
+  local_d8.m128_u32[3] = local_b8.m128_u32[3] ^ auVar8._12_4_;
+  InternalInertiaTensorComputer::compVolumeIntegrals(&local_1e8,geom,(hkVector4f *)&local_d8);
+  J = &result->m_inertiaTensor;
+  if (auVar9._0_4_ < local_1e8.m_T0.m_real._0_4_) {
+    local_d8.m128_f32 = (float  [4])vdivps_avx(auVar7._0_16_,local_1e8.m_T0.m_real);
+    result->m_volume = local_1e8.m_T0.m_real._0_4_;
+    result->m_mass = auVar7._0_4_;
     InternalInertiaTensorComputer::computeInertialTensorInternal
               (&local_1e8,(hkSimdFloat32 *)&local_c8,(hkSimdFloat32 *)&local_d8,
-               &param_3->m_centerOfMass,phVar1);
-    _Var7._0_4_ = auVar11._0_4_ + (param_3->m_centerOfMass).m_quad.m128_f32[0];
-    _Var7._4_4_ = auVar11._4_4_ + (param_3->m_centerOfMass).m_quad.m128_f32[1];
-    _Var7._8_4_ = auVar11._8_4_ + (param_3->m_centerOfMass).m_quad.m128_f32[2];
-    _Var7._12_4_ = auVar11._12_4_ + (param_3->m_centerOfMass).m_quad.m128_f32[3];
-    (param_3->m_centerOfMass).m_quad = _Var7;
-    auVar9 = vblendps_avx((undefined1  [16])(phVar1->m_col0).m_quad,
-                          (undefined1  [16])(param_3->m_inertiaTensor).m_col1.m_quad,2);
-    auVar9 = vblendps_avx(auVar9,(undefined1  [16])(param_3->m_inertiaTensor).m_col2.m_quad,4);
-    auVar4 = vblendps_avx((undefined1  [16])local_a8.m_inertiaTensor.m_col0.m_quad,
+               &result->m_centerOfMass,J);
+    _Var6._0_4_ = auVar10._0_4_ + (result->m_centerOfMass).m_quad.m128_f32[0];
+    _Var6._4_4_ = auVar10._4_4_ + (result->m_centerOfMass).m_quad.m128_f32[1];
+    _Var6._8_4_ = auVar10._8_4_ + (result->m_centerOfMass).m_quad.m128_f32[2];
+    _Var6._12_4_ = auVar10._12_4_ + (result->m_centerOfMass).m_quad.m128_f32[3];
+    (result->m_centerOfMass).m_quad = _Var6;
+    auVar8 = vblendps_avx((undefined1  [16])(J->m_col0).m_quad,
+                          (undefined1  [16])(result->m_inertiaTensor).m_col1.m_quad,2);
+    auVar8 = vblendps_avx(auVar8,(undefined1  [16])(result->m_inertiaTensor).m_col2.m_quad,4);
+    auVar3 = vblendps_avx((undefined1  [16])local_a8.m_inertiaTensor.m_col0.m_quad,
                           (undefined1  [16])local_a8.m_inertiaTensor.m_col1.m_quad,2);
-    auVar4 = vblendps_avx(auVar4,(undefined1  [16])local_a8.m_inertiaTensor.m_col2.m_quad,4);
-    auVar5._0_4_ = auVar4._0_4_ * 0.1;
-    auVar5._4_4_ = auVar4._4_4_ * 0.1;
-    auVar5._8_4_ = auVar4._8_4_ * 0.1;
-    auVar5._12_4_ = auVar4._12_4_ * 0.1;
-    auVar4 = vcmpps_avx(auVar9,auVar5,1);
-    auVar9 = vblendvps_avx(auVar9,auVar5,auVar4);
-    _Var7.m128_f32 = (float  [4])vblendvps_avx(_Var7.m128_f32,auVar11._0_16_,auVar4);
-    (param_3->m_centerOfMass).m_quad = _Var7;
-    _Var7.m128_f32 = (float  [4])vblendps_avx((param_3->m_inertiaTensor).m_col1.m_quad,auVar9,2);
-    _Var6._4_12_ = SUB1612((phVar1->m_col0).m_quad,4);
-    _Var6.m128_i32[0] = auVar9._0_4_;
-    _Var2.m128_f32 = (float  [4])vblendps_avx((param_3->m_inertiaTensor).m_col2.m_quad,auVar9,4);
-    auVar5 = auVar10._0_16_;
-    auVar9 = vmaxps_avx(auVar5,(undefined1  [16])_Var6);
-    (param_3->m_inertiaTensor).m_col1.m_quad = _Var7;
-    uVar3 = vmovmskps_avx(auVar4);
-    auVar4 = vmaxps_avx(auVar5,(undefined1  [16])_Var2);
-    auVar5 = vmaxps_avx(auVar5,(undefined1  [16])_Var7);
-    (phVar1->m_col0).m_quad = _Var6;
-    (param_3->m_inertiaTensor).m_col2.m_quad = _Var2;
-    if ((uVar3 & 1) != 0) {
-      local_c8.m128_i32[1] = auVar9._4_4_;
-      local_c8.m128_i32[2] = auVar9._8_4_;
-      (param_3->m_inertiaTensor).m_col1.m_quad.m128_i32[0] = (int)local_c8.m128_f32[1];
-      (param_3->m_inertiaTensor).m_col0.m_quad.m128_i32[1] = (int)local_c8.m128_f32[1];
-      (param_3->m_inertiaTensor).m_col2.m_quad.m128_i32[0] = (int)local_c8.m128_f32[2];
-      (param_3->m_inertiaTensor).m_col0.m_quad.m128_i32[2] = (int)local_c8.m128_f32[2];
+    auVar3 = vblendps_avx(auVar3,(undefined1  [16])local_a8.m_inertiaTensor.m_col2.m_quad,4);
+    auVar4._0_4_ = auVar3._0_4_ * 0.1;
+    auVar4._4_4_ = auVar3._4_4_ * 0.1;
+    auVar4._8_4_ = auVar3._8_4_ * 0.1;
+    auVar4._12_4_ = auVar3._12_4_ * 0.1;
+    auVar3 = vcmpps_avx(auVar8,auVar4,1);
+    auVar8 = vblendvps_avx(auVar8,auVar4,auVar3);
+    _Var6.m128_f32 = (float  [4])vblendvps_avx(_Var6.m128_f32,auVar10._0_16_,auVar3);
+    (result->m_centerOfMass).m_quad = _Var6;
+    _Var6.m128_f32 = (float  [4])vblendps_avx((result->m_inertiaTensor).m_col1.m_quad,auVar8,2);
+    _Var5._4_12_ = SUB1612((J->m_col0).m_quad,4);
+    _Var5.m128_i32[0] = auVar8._0_4_;
+    _Var1.m128_f32 = (float  [4])vblendps_avx((result->m_inertiaTensor).m_col2.m_quad,auVar8,4);
+    auVar4 = auVar9._0_16_;
+    auVar8 = vmaxps_avx(auVar4,(undefined1  [16])_Var5);
+    (result->m_inertiaTensor).m_col1.m_quad = _Var6;
+    uVar2 = vmovmskps_avx(auVar3);
+    auVar3 = vmaxps_avx(auVar4,(undefined1  [16])_Var1);
+    auVar4 = vmaxps_avx(auVar4,(undefined1  [16])_Var6);
+    (J->m_col0).m_quad = _Var5;
+    (result->m_inertiaTensor).m_col2.m_quad = _Var1;
+    if ((uVar2 & 1) != 0) {
+      local_c8.m128_i32[1] = auVar8._4_4_;
+      local_c8.m128_i32[2] = auVar8._8_4_;
+      (result->m_inertiaTensor).m_col1.m_quad.m128_i32[0] = (int)local_c8.m128_f32[1];
+      (result->m_inertiaTensor).m_col0.m_quad.m128_i32[1] = (int)local_c8.m128_f32[1];
+      (result->m_inertiaTensor).m_col2.m_quad.m128_i32[0] = (int)local_c8.m128_f32[2];
+      (result->m_inertiaTensor).m_col0.m_quad.m128_i32[2] = (int)local_c8.m128_f32[2];
     }
-    if ((uVar3 & 2) != 0) {
-      local_b8.m128_i32[0] = auVar5._0_4_;
-      local_b8.m128_i32[2] = auVar5._8_4_;
-      (param_3->m_inertiaTensor).m_col0.m_quad.m128_i32[1] = (int)local_b8.m128_f32[0];
-      (param_3->m_inertiaTensor).m_col1.m_quad.m128_i32[0] = (int)local_b8.m128_f32[0];
-      (param_3->m_inertiaTensor).m_col2.m_quad.m128_i32[1] = (int)local_b8.m128_f32[2];
-      (param_3->m_inertiaTensor).m_col1.m_quad.m128_i32[2] = (int)local_b8.m128_f32[2];
+    if ((uVar2 & 2) != 0) {
+      local_b8.m128_i32[0] = auVar4._0_4_;
+      local_b8.m128_i32[2] = auVar4._8_4_;
+      (result->m_inertiaTensor).m_col0.m_quad.m128_i32[1] = (int)local_b8.m128_f32[0];
+      (result->m_inertiaTensor).m_col1.m_quad.m128_i32[0] = (int)local_b8.m128_f32[0];
+      (result->m_inertiaTensor).m_col2.m_quad.m128_i32[1] = (int)local_b8.m128_f32[2];
+      (result->m_inertiaTensor).m_col1.m_quad.m128_i32[2] = (int)local_b8.m128_f32[2];
     }
-    if ((uVar3 & 4) != 0) {
-      local_d8.m128_i32[0] = auVar4._0_4_;
-      local_d8.m128_i32[1] = auVar4._4_4_;
-      (param_3->m_inertiaTensor).m_col0.m_quad.m128_i32[2] = (int)local_d8.m128_f32[0];
-      (param_3->m_inertiaTensor).m_col2.m_quad.m128_i32[0] = (int)local_d8.m128_f32[0];
-      (param_3->m_inertiaTensor).m_col1.m_quad.m128_i32[2] = (int)local_d8.m128_f32[1];
-      (param_3->m_inertiaTensor).m_col2.m_quad.m128_i32[1] = (int)local_d8.m128_f32[1];
+    if ((uVar2 & 4) != 0) {
+      local_d8.m128_i32[0] = auVar3._0_4_;
+      local_d8.m128_i32[1] = auVar3._4_4_;
+      (result->m_inertiaTensor).m_col0.m_quad.m128_i32[2] = (int)local_d8.m128_f32[0];
+      (result->m_inertiaTensor).m_col2.m_quad.m128_i32[0] = (int)local_d8.m128_f32[0];
+      (result->m_inertiaTensor).m_col1.m_quad.m128_i32[2] = (int)local_d8.m128_f32[1];
+      (result->m_inertiaTensor).m_col2.m_quad.m128_i32[1] = (int)local_d8.m128_f32[1];
     }
   }
   else {
-    param_3->m_volume = local_a8.m_volume;
-    param_3->m_mass = local_a8.m_mass;
-    (param_3->m_centerOfMass).m_quad = auVar11._0_16_;
-    (phVar1->m_col0).m_quad.m128_u64[0] = local_a8.m_inertiaTensor.m_col0.m_quad.m128_u64[0];
-    (param_3->m_inertiaTensor).m_col0.m_quad.m128_u64[1] =
+    result->m_volume = local_a8.m_volume;
+    result->m_mass = local_a8.m_mass;
+    (result->m_centerOfMass).m_quad = auVar10._0_16_;
+    (J->m_col0).m_quad.m128_u64[0] = local_a8.m_inertiaTensor.m_col0.m_quad.m128_u64[0];
+    (result->m_inertiaTensor).m_col0.m_quad.m128_u64[1] =
          local_a8.m_inertiaTensor.m_col0.m_quad.m128_u64[1];
-    (param_3->m_inertiaTensor).m_col1.m_quad.m128_u64[0] =
+    (result->m_inertiaTensor).m_col1.m_quad.m128_u64[0] =
          local_a8.m_inertiaTensor.m_col1.m_quad.m128_u64[0];
-    (param_3->m_inertiaTensor).m_col1.m_quad.m128_u64[1] =
+    (result->m_inertiaTensor).m_col1.m_quad.m128_u64[1] =
          local_a8.m_inertiaTensor.m_col1.m_quad.m128_u64[1];
-    (param_3->m_inertiaTensor).m_col2.m_quad.m128_u64[0] =
+    (result->m_inertiaTensor).m_col2.m_quad.m128_u64[0] =
          local_a8.m_inertiaTensor.m_col2.m_quad.m128_u64[0];
-    (param_3->m_inertiaTensor).m_col2.m_quad.m128_u64[1] =
+    (result->m_inertiaTensor).m_col2.m_quad.m128_u64[1] =
          local_a8.m_inertiaTensor.m_col2.m_quad.m128_u64[1];
   }
   return;
@@ -3773,20 +3778,20 @@ hkInertiaTensorComputer::computeGeometryVolumeMassProperties
 
 hkResult __cdecl
 hkInertiaTensorComputer::computeGeometryVolumeMassPropertiesChecked
-          (hkGeometry *param_1,float param_2,hkMassProperties *param_3)
+          (hkGeometry *geom,float mass,hkMassProperties *result)
 
 {
-  hkMatrix3Impl<float> *phVar1;
-  undefined1 auVar2 [16];
-  __m128 _Var3;
-  undefined1 auVar4 [16];
-  uint uVar5;
-  undefined1 auVar6 [16];
+  hkMatrix3Impl<float> *J;
+  undefined1 auVar1 [16];
+  __m128 _Var2;
+  undefined1 auVar3 [16];
+  uint uVar4;
+  undefined1 auVar5 [16];
+  __m128 _Var6;
   __m128 _Var7;
-  __m128 _Var8;
+  undefined1 auVar8 [64];
   undefined1 auVar9 [64];
   undefined1 auVar10 [64];
-  undefined1 auVar11 [64];
   undefined1 auStackY_238 [32];
   InternalInertiaTensorComputer local_1f8;
   __m128 local_e8;
@@ -3796,93 +3801,93 @@ hkInertiaTensorComputer::computeGeometryVolumeMassPropertiesChecked
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_238;
-  local_d8.m128_f32[1] = param_2;
-  local_d8.m128_f32[0] = param_2;
-  local_d8.m128_f32[2] = param_2;
-  local_d8.m128_f32[3] = param_2;
-  auVar9 = ZEXT1664((undefined1  [16])local_d8);
-  auVar10 = ZEXT1264(ZEXT812(0));
-  if (0.0 < param_2) {
+  local_d8.m128_f32[1] = mass;
+  local_d8.m128_f32[0] = mass;
+  local_d8.m128_f32[2] = mass;
+  local_d8.m128_f32[3] = mass;
+  auVar8 = ZEXT1664((undefined1  [16])local_d8);
+  auVar9 = ZEXT1264(ZEXT812(0));
+  if (0.0 < mass) {
     InternalInertiaTensorComputer::compGeometryAabb
-              (*(float **)&param_1->m_vertices,*(int *)&(param_1->m_vertices).field_0x8,0x10,
+              (*(float **)&geom->m_vertices,*(int *)&(geom->m_vertices).field_0x8,0x10,
                (hkVector4f *)&local_c8,(hkVector4f *)&local_e8);
     local_b8.m_volume = 0.0;
     local_b8.m_mass = 0.0;
-    local_b8.m_centerOfMass.m_quad = auVar10._0_16_;
+    local_b8.m_centerOfMass.m_quad = auVar9._0_16_;
     local_b8.m_inertiaTensor.m_col0.m_quad = local_b8.m_centerOfMass.m_quad;
     local_b8.m_inertiaTensor.m_col1.m_quad = local_b8.m_centerOfMass.m_quad;
     local_b8.m_inertiaTensor.m_col2.m_quad = local_b8.m_centerOfMass.m_quad;
-    computeBoxVolumeMassProperties((hkVector4f *)&local_e8,param_2,&local_b8);
-    auVar11 = ZEXT1664((undefined1  [16])local_c8);
-    auVar4 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
-    auVar4 = vpshufd_avx(auVar4,0);
-    local_e8.m128_u32[1] = local_c8.m128_u32[1] ^ auVar4._4_4_;
-    local_e8.m128_u32[0] = local_c8.m128_u32[0] ^ auVar4._0_4_;
-    local_e8.m128_u32[2] = local_c8.m128_u32[2] ^ auVar4._8_4_;
-    local_e8.m128_u32[3] = local_c8.m128_u32[3] ^ auVar4._12_4_;
-    InternalInertiaTensorComputer::compVolumeIntegrals(&local_1f8,param_1,(hkVector4f *)&local_e8);
-    if (auVar10._0_4_ < local_1f8.m_T0.m_real._0_4_) {
-      local_e8.m128_f32 = (float  [4])vdivps_avx(auVar9._0_16_,local_1f8.m_T0.m_real);
-      phVar1 = &param_3->m_inertiaTensor;
-      param_3->m_volume = local_1f8.m_T0.m_real._0_4_;
-      param_3->m_mass = param_2;
+    computeBoxVolumeMassProperties((hkVector4f *)&local_e8,mass,&local_b8);
+    auVar10 = ZEXT1664((undefined1  [16])local_c8);
+    auVar3 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
+    auVar3 = vpshufd_avx(auVar3,0);
+    local_e8.m128_u32[1] = local_c8.m128_u32[1] ^ auVar3._4_4_;
+    local_e8.m128_u32[0] = local_c8.m128_u32[0] ^ auVar3._0_4_;
+    local_e8.m128_u32[2] = local_c8.m128_u32[2] ^ auVar3._8_4_;
+    local_e8.m128_u32[3] = local_c8.m128_u32[3] ^ auVar3._12_4_;
+    InternalInertiaTensorComputer::compVolumeIntegrals(&local_1f8,geom,(hkVector4f *)&local_e8);
+    if (auVar9._0_4_ < local_1f8.m_T0.m_real._0_4_) {
+      local_e8.m128_f32 = (float  [4])vdivps_avx(auVar8._0_16_,local_1f8.m_T0.m_real);
+      J = &result->m_inertiaTensor;
+      result->m_volume = local_1f8.m_T0.m_real._0_4_;
+      result->m_mass = mass;
       InternalInertiaTensorComputer::computeInertialTensorInternal
                 (&local_1f8,(hkSimdFloat32 *)&local_d8,(hkSimdFloat32 *)&local_e8,
-                 &param_3->m_centerOfMass,phVar1);
-      _Var8._0_4_ = auVar11._0_4_ + (param_3->m_centerOfMass).m_quad.m128_f32[0];
-      _Var8._4_4_ = auVar11._4_4_ + (param_3->m_centerOfMass).m_quad.m128_f32[1];
-      _Var8._8_4_ = auVar11._8_4_ + (param_3->m_centerOfMass).m_quad.m128_f32[2];
-      _Var8._12_4_ = auVar11._12_4_ + (param_3->m_centerOfMass).m_quad.m128_f32[3];
-      (param_3->m_centerOfMass).m_quad = _Var8;
-      auVar4 = vblendps_avx((undefined1  [16])(phVar1->m_col0).m_quad,
-                            (undefined1  [16])(param_3->m_inertiaTensor).m_col1.m_quad,2);
-      auVar4 = vblendps_avx(auVar4,(undefined1  [16])(param_3->m_inertiaTensor).m_col2.m_quad,4);
-      auVar2 = vblendps_avx((undefined1  [16])local_b8.m_inertiaTensor.m_col0.m_quad,
+                 &result->m_centerOfMass,J);
+      _Var7._0_4_ = auVar10._0_4_ + (result->m_centerOfMass).m_quad.m128_f32[0];
+      _Var7._4_4_ = auVar10._4_4_ + (result->m_centerOfMass).m_quad.m128_f32[1];
+      _Var7._8_4_ = auVar10._8_4_ + (result->m_centerOfMass).m_quad.m128_f32[2];
+      _Var7._12_4_ = auVar10._12_4_ + (result->m_centerOfMass).m_quad.m128_f32[3];
+      (result->m_centerOfMass).m_quad = _Var7;
+      auVar3 = vblendps_avx((undefined1  [16])(J->m_col0).m_quad,
+                            (undefined1  [16])(result->m_inertiaTensor).m_col1.m_quad,2);
+      auVar3 = vblendps_avx(auVar3,(undefined1  [16])(result->m_inertiaTensor).m_col2.m_quad,4);
+      auVar1 = vblendps_avx((undefined1  [16])local_b8.m_inertiaTensor.m_col0.m_quad,
                             (undefined1  [16])local_b8.m_inertiaTensor.m_col1.m_quad,2);
-      auVar2 = vblendps_avx(auVar2,(undefined1  [16])local_b8.m_inertiaTensor.m_col2.m_quad,4);
-      auVar6._0_4_ = auVar2._0_4_ * 0.1;
-      auVar6._4_4_ = auVar2._4_4_ * 0.1;
-      auVar6._8_4_ = auVar2._8_4_ * 0.1;
-      auVar6._12_4_ = auVar2._12_4_ * 0.1;
-      auVar2 = vcmpps_avx(auVar4,auVar6,1);
-      auVar4 = vblendvps_avx(auVar4,auVar6,auVar2);
-      _Var8.m128_f32 = (float  [4])vblendvps_avx(_Var8.m128_f32,auVar11._0_16_,auVar2);
-      (param_3->m_centerOfMass).m_quad = _Var8;
-      _Var8.m128_f32 = (float  [4])vblendps_avx((param_3->m_inertiaTensor).m_col1.m_quad,auVar4,2);
-      _Var7._4_12_ = SUB1612((phVar1->m_col0).m_quad,4);
-      _Var7.m128_i32[0] = auVar4._0_4_;
-      _Var3.m128_f32 = (float  [4])vblendps_avx((param_3->m_inertiaTensor).m_col2.m_quad,auVar4,4);
-      auVar6 = auVar10._0_16_;
-      auVar4 = vmaxps_avx(auVar6,(undefined1  [16])_Var7);
-      (param_3->m_inertiaTensor).m_col1.m_quad = _Var8;
-      uVar5 = vmovmskps_avx(auVar2);
-      auVar2 = vmaxps_avx(auVar6,(undefined1  [16])_Var3);
-      auVar6 = vmaxps_avx(auVar6,(undefined1  [16])_Var8);
-      (phVar1->m_col0).m_quad = _Var7;
-      (param_3->m_inertiaTensor).m_col2.m_quad = _Var3;
-      if ((uVar5 & 1) != 0) {
-        local_d8.m128_i32[1] = auVar4._4_4_;
-        local_d8.m128_i32[2] = auVar4._8_4_;
-        (param_3->m_inertiaTensor).m_col1.m_quad.m128_i32[0] = (int)local_d8.m128_f32[1];
-        (param_3->m_inertiaTensor).m_col0.m_quad.m128_i32[1] = (int)local_d8.m128_f32[1];
-        (param_3->m_inertiaTensor).m_col2.m_quad.m128_i32[0] = (int)local_d8.m128_f32[2];
-        (param_3->m_inertiaTensor).m_col0.m_quad.m128_i32[2] = (int)local_d8.m128_f32[2];
+      auVar1 = vblendps_avx(auVar1,(undefined1  [16])local_b8.m_inertiaTensor.m_col2.m_quad,4);
+      auVar5._0_4_ = auVar1._0_4_ * 0.1;
+      auVar5._4_4_ = auVar1._4_4_ * 0.1;
+      auVar5._8_4_ = auVar1._8_4_ * 0.1;
+      auVar5._12_4_ = auVar1._12_4_ * 0.1;
+      auVar1 = vcmpps_avx(auVar3,auVar5,1);
+      auVar3 = vblendvps_avx(auVar3,auVar5,auVar1);
+      _Var7.m128_f32 = (float  [4])vblendvps_avx(_Var7.m128_f32,auVar10._0_16_,auVar1);
+      (result->m_centerOfMass).m_quad = _Var7;
+      _Var7.m128_f32 = (float  [4])vblendps_avx((result->m_inertiaTensor).m_col1.m_quad,auVar3,2);
+      _Var6._4_12_ = SUB1612((J->m_col0).m_quad,4);
+      _Var6.m128_i32[0] = auVar3._0_4_;
+      _Var2.m128_f32 = (float  [4])vblendps_avx((result->m_inertiaTensor).m_col2.m_quad,auVar3,4);
+      auVar5 = auVar9._0_16_;
+      auVar3 = vmaxps_avx(auVar5,(undefined1  [16])_Var6);
+      (result->m_inertiaTensor).m_col1.m_quad = _Var7;
+      uVar4 = vmovmskps_avx(auVar1);
+      auVar1 = vmaxps_avx(auVar5,(undefined1  [16])_Var2);
+      auVar5 = vmaxps_avx(auVar5,(undefined1  [16])_Var7);
+      (J->m_col0).m_quad = _Var6;
+      (result->m_inertiaTensor).m_col2.m_quad = _Var2;
+      if ((uVar4 & 1) != 0) {
+        local_d8.m128_i32[1] = auVar3._4_4_;
+        local_d8.m128_i32[2] = auVar3._8_4_;
+        (result->m_inertiaTensor).m_col1.m_quad.m128_i32[0] = (int)local_d8.m128_f32[1];
+        (result->m_inertiaTensor).m_col0.m_quad.m128_i32[1] = (int)local_d8.m128_f32[1];
+        (result->m_inertiaTensor).m_col2.m_quad.m128_i32[0] = (int)local_d8.m128_f32[2];
+        (result->m_inertiaTensor).m_col0.m_quad.m128_i32[2] = (int)local_d8.m128_f32[2];
       }
-      if ((uVar5 & 2) != 0) {
-        local_c8.m128_i32[0] = auVar6._0_4_;
-        local_c8.m128_i32[2] = auVar6._8_4_;
-        (param_3->m_inertiaTensor).m_col0.m_quad.m128_i32[1] = (int)local_c8.m128_f32[0];
-        (param_3->m_inertiaTensor).m_col1.m_quad.m128_i32[0] = (int)local_c8.m128_f32[0];
-        (param_3->m_inertiaTensor).m_col2.m_quad.m128_i32[1] = (int)local_c8.m128_f32[2];
-        (param_3->m_inertiaTensor).m_col1.m_quad.m128_i32[2] = (int)local_c8.m128_f32[2];
+      if ((uVar4 & 2) != 0) {
+        local_c8.m128_i32[0] = auVar5._0_4_;
+        local_c8.m128_i32[2] = auVar5._8_4_;
+        (result->m_inertiaTensor).m_col0.m_quad.m128_i32[1] = (int)local_c8.m128_f32[0];
+        (result->m_inertiaTensor).m_col1.m_quad.m128_i32[0] = (int)local_c8.m128_f32[0];
+        (result->m_inertiaTensor).m_col2.m_quad.m128_i32[1] = (int)local_c8.m128_f32[2];
+        (result->m_inertiaTensor).m_col1.m_quad.m128_i32[2] = (int)local_c8.m128_f32[2];
       }
-      if ((uVar5 & 4) != 0) {
-        local_e8.m128_i32[0] = auVar2._0_4_;
-        local_e8.m128_i32[1] = auVar2._4_4_;
-        (param_3->m_inertiaTensor).m_col0.m_quad.m128_i32[2] = (int)local_e8.m128_f32[0];
-        (param_3->m_inertiaTensor).m_col2.m_quad.m128_i32[0] = (int)local_e8.m128_f32[0];
-        (param_3->m_inertiaTensor).m_col1.m_quad.m128_i32[2] = (int)local_e8.m128_f32[1];
-        (param_3->m_inertiaTensor).m_col2.m_quad.m128_i32[1] = (int)local_e8.m128_f32[1];
+      if ((uVar4 & 4) != 0) {
+        local_e8.m128_i32[0] = auVar1._0_4_;
+        local_e8.m128_i32[1] = auVar1._4_4_;
+        (result->m_inertiaTensor).m_col0.m_quad.m128_i32[2] = (int)local_e8.m128_f32[0];
+        (result->m_inertiaTensor).m_col2.m_quad.m128_i32[0] = (int)local_e8.m128_f32[0];
+        (result->m_inertiaTensor).m_col1.m_quad.m128_i32[2] = (int)local_e8.m128_f32[1];
+        (result->m_inertiaTensor).m_col2.m_quad.m128_i32[1] = (int)local_e8.m128_f32[1];
       }
       return (hkResult)0;
     }
@@ -3893,7 +3898,7 @@ hkInertiaTensorComputer::computeGeometryVolumeMassPropertiesChecked
 
 // 142DDF510  scaleToMass  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/inertia/hkinertiatensorcomputer.cpp:1651)
 
-void __thiscall hkMassProperties::scaleToMass(hkMassProperties *this,hkSimdFloat32 *param_1)
+void __thiscall hkMassProperties::scaleToMass(hkMassProperties *this,hkSimdFloat32 *newMass)
 
 {
   float fVar1;
@@ -3915,7 +3920,7 @@ void __thiscall hkMassProperties::scaleToMass(hkMassProperties *this,hkSimdFloat
   auVar9._0_4_ = fVar1;
   auVar9._8_4_ = fVar1;
   auVar9._12_4_ = fVar1;
-  auVar2 = *(undefined1 (*) [16])(param_1->m_real).m128_f32;
+  auVar2 = *(undefined1 (*) [16])(newMass->m_real).m128_f32;
   this->m_mass = auVar2._0_4_;
   auVar2 = vdivps_avx(auVar2,auVar9);
   fVar1 = (this->m_inertiaTensor).m_col0.m_quad.m128_f32[1];
@@ -3952,17 +3957,17 @@ void __thiscall hkMassProperties::scaleToMass(hkMassProperties *this,hkSimdFloat
 
 // 142DDF4E0  scaleToDensity  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/inertia/hkinertiatensorcomputer.cpp:1660)
 
-void __thiscall hkMassProperties::scaleToDensity(hkMassProperties *this,hkSimdFloat32 *param_1)
+void __thiscall hkMassProperties::scaleToDensity(hkMassProperties *this,hkSimdFloat32 *density)
 
 {
   float fVar1;
   __m128 local_18;
   
   fVar1 = this->m_volume;
-  local_18.m128_f32[0] = fVar1 * (param_1->m_real).m128_f32[0];
-  local_18.m128_f32[1] = fVar1 * (param_1->m_real).m128_f32[1];
-  local_18.m128_f32[2] = fVar1 * (param_1->m_real).m128_f32[2];
-  local_18.m128_f32[3] = fVar1 * (param_1->m_real).m128_f32[3];
+  local_18.m128_f32[0] = fVar1 * (density->m_real).m128_f32[0];
+  local_18.m128_f32[1] = fVar1 * (density->m_real).m128_f32[1];
+  local_18.m128_f32[2] = fVar1 * (density->m_real).m128_f32[2];
+  local_18.m128_f32[3] = fVar1 * (density->m_real).m128_f32[3];
   scaleToMass(this,(hkSimdFloat32 *)&local_18);
   return;
 }
@@ -3970,7 +3975,7 @@ void __thiscall hkMassProperties::scaleToDensity(hkMassProperties *this,hkSimdFl
 
 // 142DDAD30  applyScale  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/geometryutilities/inertia/hkinertiatensorcomputer.cpp:1667)
 
-void __thiscall hkMassProperties::applyScale(hkMassProperties *this,hkVector4f *param_1)
+void __thiscall hkMassProperties::applyScale(hkMassProperties *this,hkVector4f *scale)
 
 {
   __m128 _Var1;
@@ -4000,7 +4005,7 @@ void __thiscall hkMassProperties::applyScale(hkMassProperties *this,hkVector4f *
   float fVar25;
   float fVar26;
   
-  _Var1 = param_1->m_quad;
+  _Var1 = scale->m_quad;
   auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0x55);
   auVar4 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
   auVar5 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0xaa);
@@ -4010,18 +4015,18 @@ void __thiscall hkMassProperties::applyScale(hkMassProperties *this,hkVector4f *
   fVar26 = ABS(auVar3._12_4_ * auVar4._12_4_ * auVar5._12_4_);
   this->m_mass = fVar23 * this->m_mass;
   this->m_volume = fVar23 * this->m_volume;
-  fVar9 = (param_1->m_quad).m128_f32[1];
-  fVar11 = (param_1->m_quad).m128_f32[2];
-  fVar12 = (param_1->m_quad).m128_f32[3];
+  fVar9 = (scale->m_quad).m128_f32[1];
+  fVar11 = (scale->m_quad).m128_f32[2];
+  fVar12 = (scale->m_quad).m128_f32[3];
   fVar13 = (this->m_centerOfMass).m_quad.m128_f32[1];
   fVar14 = (this->m_centerOfMass).m_quad.m128_f32[2];
   fVar2 = (this->m_centerOfMass).m_quad.m128_f32[3];
   (this->m_centerOfMass).m_quad.m128_f32[0] =
-       (param_1->m_quad).m128_f32[0] * (this->m_centerOfMass).m_quad.m128_f32[0];
+       (scale->m_quad).m128_f32[0] * (this->m_centerOfMass).m_quad.m128_f32[0];
   (this->m_centerOfMass).m_quad.m128_f32[1] = fVar9 * fVar13;
   (this->m_centerOfMass).m_quad.m128_f32[2] = fVar11 * fVar14;
   (this->m_centerOfMass).m_quad.m128_f32[3] = fVar12 * fVar2;
-  auVar3 = *(undefined1 (*) [16])(param_1->m_quad).m128_f32;
+  auVar3 = *(undefined1 (*) [16])(scale->m_quad).m128_f32;
   auVar5 = vshufps_avx(auVar3,auVar3,0x55);
   auVar7 = vshufps_avx(auVar3,auVar3,0);
   auVar4 = vmaxps_avx(auVar5,auVar7);
@@ -4097,7 +4102,7 @@ void __thiscall hkMassProperties::applyScale(hkMassProperties *this,hkVector4f *
     auVar8._12_4_ = (fVar13 + auVar10._12_4_ * fVar6 * auVar4._12_4_) * fVar26;
     _Var1.m128_f32 = (float  [4])vblendps_avx((this->m_inertiaTensor).m_col2.m_quad,auVar8,4);
     (this->m_inertiaTensor).m_col2.m_quad = _Var1;
-    _Var1 = param_1->m_quad;
+    _Var1 = scale->m_quad;
     fVar9 = (this->m_inertiaTensor).m_col1.m_quad.m128_f32[0];
     auVar3 = vshufps_avx((undefined1  [16])_Var1,(undefined1  [16])_Var1,0);
     fVar11 = auVar3._0_4_ * fVar23;
@@ -4180,7 +4185,7 @@ void __thiscall hkMassProperties::applyScale(hkMassProperties *this,hkVector4f *
 
 hkResult __cdecl
 hkInertiaTensorComputer::computeApproximateConvexHullMassProperties
-          (hkStridedVertices *param_1,float param_2,hkMassProperties *param_3)
+          (hkStridedVertices *vertices,float radius,hkMassProperties *result)
 
 {
   undefined1 auVar1 [16];
@@ -4191,21 +4196,21 @@ hkInertiaTensorComputer::computeApproximateConvexHullMassProperties
   __m128 local_28 [2];
   
   auVar3._4_60_ = in_register_00001244;
-  auVar3._0_4_ = param_2;
+  auVar3._0_4_ = radius;
   auVar3 = ZEXT1664(auVar3._0_16_);
   InternalInertiaTensorComputer::compGeometryAabb
-            (param_1->m_vertices,param_1->m_numVertices,param_1->m_striding,(hkVector4f *)local_28,
-             (hkVector4f *)&local_38);
+            (vertices->m_vertices,vertices->m_numVertices,vertices->m_striding,
+             (hkVector4f *)local_28,(hkVector4f *)&local_38);
   auVar1 = vshufps_avx(auVar3._0_16_,auVar3._0_16_,0);
   local_38.m128_f32[0] = g_vectorfConstants[0x15].m128_f32[0] * local_38.m128_f32[0] + auVar1._0_4_;
   local_38.m128_f32[1] = g_vectorfConstants[0x15].m128_f32[1] * local_38.m128_f32[1] + auVar1._4_4_;
   local_38.m128_f32[2] = g_vectorfConstants[0x15].m128_f32[2] * local_38.m128_f32[2] + auVar1._8_4_;
   local_38.m128_f32[3] = g_vectorfConstants[0x15].m128_f32[3] * local_38.m128_f32[3] + auVar1._12_4_
   ;
-  hVar2 = computeBoxVolumeMassProperties((hkVector4f *)&local_38,1.0,param_3);
-  (param_3->m_centerOfMass).m_quad.m128_u64[0] = local_28[0].m128_u64[0];
-  (param_3->m_centerOfMass).m_quad.m128_u64[1] = local_28[0].m128_u64[1];
-  param_3->m_mass = 1.0;
+  hVar2 = computeBoxVolumeMassProperties((hkVector4f *)&local_38,1.0,result);
+  (result->m_centerOfMass).m_quad.m128_u64[0] = local_28[0].m128_u64[0];
+  (result->m_centerOfMass).m_quad.m128_u64[1] = local_28[0].m128_u64[1];
+  result->m_mass = 1.0;
   return (hkResult)hVar2.m_code;
 }
 
@@ -4220,7 +4225,7 @@ hkInertiaTensorComputer::computeApproximateConvexHullMassProperties
 
 void __cdecl
 hkInertiaTensorComputer::convertInertiaTensorToPrincipleAxis
-          (hkMatrix3Impl<float> *param_1,hkRotationImpl<float> *param_2)
+          (hkMatrix3Impl<float> *inertia,hkRotationImpl<float> *principleAxisOut)
 
 {
   undefined1 auVar1 [16];
@@ -4255,7 +4260,7 @@ hkInertiaTensorComputer::convertInertiaTensorToPrincipleAxis
   
   local_38 = __security_cookie ^ (ulonglong)auStack_68;
   hkMatrix3Impl<float>::diagonalizeSymmetricApproximation
-            (param_1,param_2,(hkVector4f *)&local_48,10);
+            (inertia,principleAxisOut,(hkVector4f *)&local_48,10);
   auVar1 = vmaxps_avx((undefined1  [16])local_48,(undefined1  [16])g_vectorfConstants[0x26]);
   fVar9 = auVar1._0_4_;
   fVar15 = auVar1._4_4_;
@@ -4272,19 +4277,19 @@ hkInertiaTensorComputer::convertInertiaTensorToPrincipleAxis
   fVar23 = g_vectorfConstants[0x22].m128_f32[1];
   fVar24 = g_vectorfConstants[0x22].m128_f32[2];
   fVar25 = g_vectorfConstants[0x22].m128_f32[3];
-  (param_1->m_col0).m_quad.m128_f32[0] = fVar9 * (float)g_vectorfConstants[0x20]._0_4_;
-  (param_1->m_col0).m_quad.m128_f32[1] = fVar2;
-  (param_1->m_col0).m_quad.m128_f32[2] = fVar3;
-  (param_1->m_col0).m_quad.m128_f32[3] = fVar4;
-  (param_1->m_col1).m_quad.m128_f32[0] = fVar5;
-  (param_1->m_col1).m_quad.m128_f32[1] = fVar6;
-  (param_1->m_col1).m_quad.m128_f32[2] = fVar7;
-  (param_1->m_col1).m_quad.m128_f32[3] = fVar8;
-  (param_1->m_col2).m_quad.m128_f32[0] = fVar9 * fVar20;
-  (param_1->m_col2).m_quad.m128_f32[1] = fVar15 * fVar23;
-  (param_1->m_col2).m_quad.m128_f32[2] = fVar16 * fVar24;
-  (param_1->m_col2).m_quad.m128_f32[3] = fVar17 * fVar25;
-  auVar1 = *(undefined1 (*) [16])param_2;
+  (inertia->m_col0).m_quad.m128_f32[0] = fVar9 * (float)g_vectorfConstants[0x20]._0_4_;
+  (inertia->m_col0).m_quad.m128_f32[1] = fVar2;
+  (inertia->m_col0).m_quad.m128_f32[2] = fVar3;
+  (inertia->m_col0).m_quad.m128_f32[3] = fVar4;
+  (inertia->m_col1).m_quad.m128_f32[0] = fVar5;
+  (inertia->m_col1).m_quad.m128_f32[1] = fVar6;
+  (inertia->m_col1).m_quad.m128_f32[2] = fVar7;
+  (inertia->m_col1).m_quad.m128_f32[3] = fVar8;
+  (inertia->m_col2).m_quad.m128_f32[0] = fVar9 * fVar20;
+  (inertia->m_col2).m_quad.m128_f32[1] = fVar15 * fVar23;
+  (inertia->m_col2).m_quad.m128_f32[2] = fVar16 * fVar24;
+  (inertia->m_col2).m_quad.m128_f32[3] = fVar17 * fVar25;
+  auVar1 = *(undefined1 (*) [16])principleAxisOut;
   auVar12 = vdpps_avx(auVar1,auVar1,0x7f);
   auVar10 = vrsqrtps_avx(auVar12);
   auVar26._0_12_ = ZEXT812(0);
@@ -4308,8 +4313,8 @@ hkInertiaTensorComputer::convertInertiaTensorToPrincipleAxis
   auVar21._12_4_ =
        (float)(~auVar11._12_4_ & (uint)(auVar12._12_4_ * fVar25 * (float)0x3f000000)) *
        auVar1._12_4_;
-  *(undefined1 (*) [16])param_2 = auVar21;
-  auVar1 = *(undefined1 (*) [16])&param_2->field_0x20;
+  *(undefined1 (*) [16])principleAxisOut = auVar21;
+  auVar1 = *(undefined1 (*) [16])&principleAxisOut->field_0x20;
   auVar11 = vshufps_avx(auVar21,auVar21,0xc9);
   auVar18._0_4_ = auVar11._0_4_ * auVar1._0_4_;
   auVar18._4_4_ = auVar11._4_4_ * auVar1._4_4_;
@@ -4322,7 +4327,7 @@ hkInertiaTensorComputer::convertInertiaTensorToPrincipleAxis
   auVar11._12_4_ = auVar1._12_4_ * auVar21._12_4_;
   auVar1 = vsubps_avx(auVar18,auVar11);
   auVar10 = vshufps_avx(auVar1,auVar1,0xc9);
-  *(undefined1 (*) [16])&param_2->field_0x10 = auVar10;
+  *(undefined1 (*) [16])&principleAxisOut->field_0x10 = auVar10;
   auVar11 = vdpps_avx(auVar10,auVar10,0x7f);
   auVar12 = vrsqrtps_avx(auVar11);
   auVar1 = vcmpps_avx(auVar11,auVar26,2);
@@ -4344,8 +4349,8 @@ hkInertiaTensorComputer::convertInertiaTensorToPrincipleAxis
   auVar22._12_4_ =
        (float)(~auVar1._12_4_ & (uint)(auVar11._12_4_ * fVar25 * (float)0x3f000000)) *
        auVar10._12_4_;
-  *(undefined1 (*) [16])&param_2->field_0x10 = auVar22;
-  auVar1 = *(undefined1 (*) [16])param_2;
+  *(undefined1 (*) [16])&principleAxisOut->field_0x10 = auVar22;
+  auVar1 = *(undefined1 (*) [16])principleAxisOut;
   auVar11 = vshufps_avx(auVar1,auVar1,0xc9);
   auVar19._0_4_ = auVar11._0_4_ * auVar22._0_4_;
   auVar19._4_4_ = auVar11._4_4_ * auVar22._4_4_;
@@ -4361,7 +4366,7 @@ hkInertiaTensorComputer::convertInertiaTensorToPrincipleAxis
   auVar11 = vdpps_avx(auVar10,auVar10,0x7f);
   auVar12 = vrsqrtps_avx(auVar11);
   auVar1 = vcmpps_avx(auVar11,auVar26,2);
-  *(undefined1 (*) [16])&param_2->field_0x20 = auVar10;
+  *(undefined1 (*) [16])&principleAxisOut->field_0x20 = auVar10;
   fVar20 = auVar12._0_4_;
   fVar23 = auVar12._4_4_;
   fVar24 = auVar12._8_4_;
@@ -4371,13 +4376,13 @@ hkInertiaTensorComputer::convertInertiaTensorToPrincipleAxis
   auVar14._8_4_ = fVar24 * auVar11._8_4_ * fVar24;
   auVar14._12_4_ = fVar25 * auVar11._12_4_ * fVar25;
   auVar11 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar14);
-  *(float *)&param_2->field_0x20 =
+  *(float *)&principleAxisOut->field_0x20 =
        (float)(~auVar1._0_4_ & (uint)(auVar11._0_4_ * fVar20 * (float)0x3f000000)) * auVar10._0_4_;
-  *(float *)&param_2->field_0x24 =
+  *(float *)&principleAxisOut->field_0x24 =
        (float)(~auVar1._4_4_ & (uint)(auVar11._4_4_ * fVar23 * (float)0x3f000000)) * auVar10._4_4_;
-  *(float *)&param_2->field_0x28 =
+  *(float *)&principleAxisOut->field_0x28 =
        (float)(~auVar1._8_4_ & (uint)(auVar11._8_4_ * fVar24 * (float)0x3f000000)) * auVar10._8_4_;
-  *(float *)&param_2->field_0x2c =
+  *(float *)&principleAxisOut->field_0x2c =
        (float)(~auVar1._12_4_ & (uint)(auVar11._12_4_ * fVar25 * (float)0x3f000000)) *
        auVar10._12_4_;
   return;

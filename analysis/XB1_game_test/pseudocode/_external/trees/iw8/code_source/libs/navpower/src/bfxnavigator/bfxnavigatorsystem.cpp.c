@@ -18,7 +18,7 @@ void __cdecl bfx::_dynamic_initializer_for__MEM_BFXNAVIGATOR__(void)
 // ptradd PTRSUB 1564a4080 24 1
 
 NavigatorSpaceComponent * __thiscall
-bfx::NavigatorSpaceComponent::NavigatorSpaceComponent(NavigatorSpaceComponent *this,Space *param_1)
+bfx::NavigatorSpaceComponent::NavigatorSpaceComponent(NavigatorSpaceComponent *this,Space *pSpace)
 
 {
   CircularList *pCVar1;
@@ -32,7 +32,7 @@ bfx::NavigatorSpaceComponent::NavigatorSpaceComponent(NavigatorSpaceComponent *t
   RepulsorCatalog *pRVar7;
   int iVar8;
   
-  this->m_pSpace = param_1;
+  this->m_pSpace = pSpace;
   this->_padding_ = (longlong)vftable;
   bVar6 = MEM_BFXNAVIGATOR;
   pRVar7 = (RepulsorCatalog *)0x0;
@@ -70,7 +70,7 @@ bfx::NavigatorSpaceComponent::NavigatorSpaceComponent(NavigatorSpaceComponent *t
     }
   }
   else {
-    pRVar7 = RepulsorCatalog::RepulsorCatalog(this_01,param_1);
+    pRVar7 = RepulsorCatalog::RepulsorCatalog(this_01,pSpace);
   }
   this->m_pRepulsorCatalog = pRVar7;
   pIVar5 = g_pCurInstance->m_pComponentManager->m_components[3];
@@ -202,22 +202,22 @@ Space * __thiscall bfx::NavigatorSpaceComponent::GetSpace(NavigatorSpaceComponen
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-bool __cdecl bfx::GetGlobalDebugFlag(NavigatorDebugFlag param_1)
+bool __cdecl bfx::GetGlobalDebugFlag(NavigatorDebugFlag flag)
 
 {
   InstanceComponent *pIVar1;
   
   pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
-  if (param_1 == BFX_DRAW_NAVIGATORS) {
+  if (flag == BFX_DRAW_NAVIGATORS) {
     return (bool)*(undefined1 *)pIVar1[4]._padding_;
   }
-  if (param_1 == BFX_DRAW_NAVIGATOR_GOALS) {
+  if (flag == BFX_DRAW_NAVIGATOR_GOALS) {
     return (bool)*(undefined1 *)(pIVar1[4]._padding_ + 1);
   }
-  if (param_1 == BFX_DRAW_NAVIGATOR_DEBUG_NAMES) {
+  if (flag == BFX_DRAW_NAVIGATOR_DEBUG_NAMES) {
     return (bool)*(undefined1 *)(pIVar1[4]._padding_ + 2);
   }
-  if (param_1 != BFX_DRAW_REPULSORS) {
+  if (flag != BFX_DRAW_REPULSORS) {
     return false;
   }
   return (bool)*(undefined1 *)(pIVar1[4]._padding_ + 3);
@@ -228,26 +228,26 @@ bool __cdecl bfx::GetGlobalDebugFlag(NavigatorDebugFlag param_1)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-void __cdecl bfx::SetGlobalDebugFlag(NavigatorDebugFlag param_1,bool param_2)
+void __cdecl bfx::SetGlobalDebugFlag(NavigatorDebugFlag flag,bool enable)
 
 {
   InstanceComponent *pIVar1;
   
   pIVar1 = g_pCurInstance->m_pComponentManager->m_components[3];
-  if (param_1 == BFX_DRAW_NAVIGATORS) {
-    *(bool *)pIVar1[4]._padding_ = param_2;
+  if (flag == BFX_DRAW_NAVIGATORS) {
+    *(bool *)pIVar1[4]._padding_ = enable;
   }
   else {
-    if (param_1 == BFX_DRAW_NAVIGATOR_GOALS) {
-      *(bool *)(pIVar1[4]._padding_ + 1) = param_2;
+    if (flag == BFX_DRAW_NAVIGATOR_GOALS) {
+      *(bool *)(pIVar1[4]._padding_ + 1) = enable;
       return;
     }
-    if (param_1 == BFX_DRAW_NAVIGATOR_DEBUG_NAMES) {
-      *(bool *)(pIVar1[4]._padding_ + 2) = param_2;
+    if (flag == BFX_DRAW_NAVIGATOR_DEBUG_NAMES) {
+      *(bool *)(pIVar1[4]._padding_ + 2) = enable;
       return;
     }
-    if (param_1 == BFX_DRAW_REPULSORS) {
-      *(bool *)(pIVar1[4]._padding_ + 3) = param_2;
+    if (flag == BFX_DRAW_REPULSORS) {
+      *(bool *)(pIVar1[4]._padding_ + 3) = enable;
       return;
     }
   }
@@ -257,19 +257,19 @@ void __cdecl bfx::SetGlobalDebugFlag(NavigatorDebugFlag param_1,bool param_2)
 
 // 142AC8C50  GetFlagName  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorsystem.cpp:112)
 
-char * __cdecl bfx::GetFlagName(NavigatorDebugFlag param_1)
+char * __cdecl bfx::GetFlagName(NavigatorDebugFlag flag)
 
 {
-  if (param_1 == BFX_DRAW_NAVIGATORS) {
+  if (flag == BFX_DRAW_NAVIGATORS) {
     return "draw_navigators";
   }
-  if (param_1 == BFX_DRAW_NAVIGATOR_GOALS) {
+  if (flag == BFX_DRAW_NAVIGATOR_GOALS) {
     return "draw_navigator_goals";
   }
-  if (param_1 == BFX_DRAW_NAVIGATOR_DEBUG_NAMES) {
+  if (flag == BFX_DRAW_NAVIGATOR_DEBUG_NAMES) {
     return "draw_navigator_debug_names";
   }
-  if (param_1 != BFX_DRAW_REPULSORS) {
+  if (flag != BFX_DRAW_REPULSORS) {
     return (char *)0x0;
   }
   return "draw_repulsors";
@@ -279,19 +279,19 @@ char * __cdecl bfx::GetFlagName(NavigatorDebugFlag param_1)
 // 142AC8A20  FindRepulsorWithReplayID  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorsystem.cpp:128)
 
 RepulsorImpl * __cdecl
-bfx::FindRepulsorWithReplayID(Array<bfx::RepulsorImpl_*> *param_1,uint param_2)
+bfx::FindRepulsorWithReplayID(Array<bfx::RepulsorImpl_*> *theList,uint replayID)
 
 {
   int iVar1;
   
   iVar1 = 0;
-  if (0 < param_1->m_size) {
+  if (0 < theList->m_size) {
     do {
-      if (param_1->m_data[iVar1]->m_repulsorID == param_2) {
-        return param_1->m_data[iVar1];
+      if (theList->m_data[iVar1]->m_repulsorID == replayID) {
+        return theList->m_data[iVar1];
       }
       iVar1 = iVar1 + 1;
-    } while (iVar1 < param_1->m_size);
+    } while (iVar1 < theList->m_size);
   }
   return (RepulsorImpl *)0x0;
 }
@@ -299,11 +299,11 @@ bfx::FindRepulsorWithReplayID(Array<bfx::RepulsorImpl_*> *param_1,uint param_2)
 
 // 142AC9180  Simulate  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorsystem.cpp:146)
 
-void __thiscall bfx::NavigatorSpaceComponent::Simulate(NavigatorSpaceComponent *this,float param_1)
+void __thiscall bfx::NavigatorSpaceComponent::Simulate(NavigatorSpaceComponent *this,float simTime)
 
 {
-  RepulsorCatalog::Simulate(this->m_pRepulsorCatalog,param_1);
-  LinkFlowSimulate(param_1,&this->m_linkFlowRecords);
+  RepulsorCatalog::Simulate(this->m_pRepulsorCatalog,simTime);
+  LinkFlowSimulate(simTime,&this->m_linkFlowRecords);
   return;
 }
 
@@ -311,18 +311,18 @@ void __thiscall bfx::NavigatorSpaceComponent::Simulate(NavigatorSpaceComponent *
 // 142AC8990  EndOfFrame  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorsystem.cpp:154)
 
 void __thiscall
-bfx::NavigatorSpaceComponent::EndOfFrame(NavigatorSpaceComponent *this,float param_1)
+bfx::NavigatorSpaceComponent::EndOfFrame(NavigatorSpaceComponent *this,float simTime)
 
 {
   int iVar1;
   
-  if ((param_1 != 0.0) && (this->m_enableConstraintSolver != false)) {
+  if ((simTime != 0.0) && (this->m_enableConstraintSolver != false)) {
     ResolveMoverOverlapConstraints(&this->m_repulsors);
   }
   iVar1 = 0;
   if (0 < (this->m_navigators).m_size) {
     do {
-      NavigatorImpl::EndOfFrameUpdate((this->m_navigators).m_data[iVar1],param_1);
+      NavigatorImpl::EndOfFrameUpdate((this->m_navigators).m_data[iVar1],simTime);
       iVar1 = iVar1 + 1;
     } while (iVar1 < (this->m_navigators).m_size);
   }
@@ -333,7 +333,7 @@ bfx::NavigatorSpaceComponent::EndOfFrame(NavigatorSpaceComponent *this,float par
 // 142AC8830  Draw  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorsystem.cpp:172)
 
 void __thiscall
-bfx::NavigatorSpaceComponent::Draw(NavigatorSpaceComponent *this,DrawCullData *param_1)
+bfx::NavigatorSpaceComponent::Draw(NavigatorSpaceComponent *this,DrawCullData *__formal)
 
 {
   int iVar1;
@@ -355,7 +355,7 @@ bfx::NavigatorSpaceComponent::Draw(NavigatorSpaceComponent *this,DrawCullData *p
 // ptradd PTRSUB 1564a4080 24 1
 
 void __thiscall
-bfx::NavigatorSpaceComponent::AddNavigator(NavigatorSpaceComponent *this,NavigatorImpl *param_1)
+bfx::NavigatorSpaceComponent::AddNavigator(NavigatorSpaceComponent *this,NavigatorImpl *pNavigator)
 
 {
   int *piVar1;
@@ -376,7 +376,7 @@ bfx::NavigatorSpaceComponent::AddNavigator(NavigatorSpaceComponent *this,Navigat
   }
   ppNVar3 = (this->m_navigators).m_data + iVar5;
   if (ppNVar3 != (NavigatorImpl **)0x0) {
-    *ppNVar3 = param_1;
+    *ppNVar3 = pNavigator;
   }
   piVar1 = &(this->m_navigators).m_size;
   *piVar1 = *piVar1 + 1;
@@ -391,7 +391,8 @@ bfx::NavigatorSpaceComponent::AddNavigator(NavigatorSpaceComponent *this,Navigat
 // ptradd PTRSUB 1564a4080 24 1
 
 void __thiscall
-bfx::NavigatorSpaceComponent::RemoveNavigator(NavigatorSpaceComponent *this,NavigatorImpl *param_1)
+bfx::NavigatorSpaceComponent::RemoveNavigator
+          (NavigatorSpaceComponent *this,NavigatorImpl *pNavigator)
 
 {
   SystemInstance **ppSVar1;
@@ -408,7 +409,7 @@ bfx::NavigatorSpaceComponent::RemoveNavigator(NavigatorSpaceComponent *this,Navi
   if (ppNVar2 != ppNVar2 + uVar6) {
     do {
       iVar5 = (int)uVar6;
-      if (*ppNVar2 == param_1) {
+      if (*ppNVar2 == pNavigator) {
         if (ppNVar2 < ppNVar4 + (iVar5 + -1)) {
           lVar3 = ((ulonglong)((longlong)(ppNVar4 + (iVar5 + -1)) + (-1 - (longlong)ppNVar2)) >> 3)
                   + 1;
@@ -437,17 +438,17 @@ bfx::NavigatorSpaceComponent::RemoveNavigator(NavigatorSpaceComponent *this,Navi
 
 // 142AC8880  EnableConstraintSolver  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorsystem.cpp:204)
 
-void __cdecl bfx::EnableConstraintSolver(SpaceHandle *param_1,bool param_2)
+void __cdecl bfx::EnableConstraintSolver(SpaceHandle *space,bool enable)
 
 {
   SpaceComponent *pSVar1;
   Space *pSVar2;
   
-  LogEnableConstraintSolver(param_1,param_2);
-  pSVar2 = GetSpace(param_1);
+  LogEnableConstraintSolver(space,enable);
+  pSVar2 = GetSpace(space);
   if ((pSVar2 != (Space *)0x0) &&
      (pSVar1 = (pSVar2->m_components).m_data[3], pSVar1 != (SpaceComponent *)0x0)) {
-    *(bool *)(pSVar1 + 9) = param_2;
+    *(bool *)(pSVar1 + 9) = enable;
   }
   return;
 }
@@ -457,7 +458,7 @@ void __cdecl bfx::EnableConstraintSolver(SpaceHandle *param_1,bool param_2)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 24 1
 
-void __cdecl bfx::EnableConstraintSolver(bool param_1)
+void __cdecl bfx::EnableConstraintSolver(bool enable)
 
 {
   InstanceComponent *pIVar1;
@@ -465,7 +466,7 @@ void __cdecl bfx::EnableConstraintSolver(bool param_1)
   bool bVar3;
   longlong *plVar4;
   
-  LogEnableConstraintSolver(param_1);
+  LogEnableConstraintSolver(enable);
   bVar3 = SystemInstance::IsDefaultSpaceDisabled(g_pCurInstance);
   if (bVar3) {
     InternalWarning(
@@ -478,7 +479,7 @@ void __cdecl bfx::EnableConstraintSolver(bool param_1)
     do {
       lVar2 = *plVar4;
       plVar4 = plVar4 + 1;
-      *(bool *)(lVar2 + 0x48) = param_1;
+      *(bool *)(lVar2 + 0x48) = enable;
     } while (plVar4 != (longlong *)
                        (pIVar1[1]._padding_ + (longlong)*(int *)&pIVar1[1].m_pInstance * 8));
   }
@@ -504,7 +505,7 @@ void __thiscall bfx::NavigatorSpaceComponent::RunConstraintSolver(NavigatorSpace
 // ptradd PTRSUB 1564a4080 24 1
 
 void __thiscall
-bfx::NavigatorSpaceComponent::AddRepulsor(NavigatorSpaceComponent *this,RepulsorImpl *param_1)
+bfx::NavigatorSpaceComponent::AddRepulsor(NavigatorSpaceComponent *this,RepulsorImpl *pRepulsor)
 
 {
   int *piVar1;
@@ -524,7 +525,7 @@ bfx::NavigatorSpaceComponent::AddRepulsor(NavigatorSpaceComponent *this,Repulsor
   }
   ppRVar2 = (this->m_repulsors).m_data + iVar4;
   if (ppRVar2 != (RepulsorImpl **)0x0) {
-    *ppRVar2 = param_1;
+    *ppRVar2 = pRepulsor;
   }
   piVar1 = &(this->m_repulsors).m_size;
   *piVar1 = *piVar1 + 1;
@@ -540,7 +541,7 @@ bfx::NavigatorSpaceComponent::AddRepulsor(NavigatorSpaceComponent *this,Repulsor
 // ptradd PTRSUB 1564a4080 24 1
 
 void __thiscall
-bfx::NavigatorSpaceComponent::RemoveRepulsor(NavigatorSpaceComponent *this,RepulsorImpl *param_1)
+bfx::NavigatorSpaceComponent::RemoveRepulsor(NavigatorSpaceComponent *this,RepulsorImpl *pRepulsor)
 
 {
   int *piVar1;
@@ -557,7 +558,7 @@ bfx::NavigatorSpaceComponent::RemoveRepulsor(NavigatorSpaceComponent *this,Repul
   if (ppRVar2 != ppRVar2 + uVar6) {
     do {
       iVar5 = (int)uVar6;
-      if (*ppRVar2 == param_1) {
+      if (*ppRVar2 == pRepulsor) {
         if (ppRVar2 < ppRVar4 + (iVar5 + -1)) {
           lVar3 = ((ulonglong)((longlong)(ppRVar4 + (iVar5 + -1)) + (-1 - (longlong)ppRVar2)) >> 3)
                   + 1;
@@ -593,14 +594,14 @@ bfx::NavigatorSpaceComponent::RemoveRepulsor(NavigatorSpaceComponent *this,Repul
 // ptradd PTRSUB 1564a4080 8 1
 
 NavigatorInstance * __thiscall
-bfx::NavigatorInstance::NavigatorInstance(NavigatorInstance *this,SystemInstance *param_1)
+bfx::NavigatorInstance::NavigatorInstance(NavigatorInstance *this,SystemInstance *pInstance)
 
 {
   MemoryManager *this_00;
   bfxMemTag bVar1;
   NavigatorDebugOptions *pNVar2;
   
-  this->_padding_ = (longlong)param_1;
+  this->_padding_ = (longlong)pInstance;
   this->_padding_ = (longlong)vftable;
   bVar1 = MEM_BFXNAVIGATOR;
   (this->m_navigatorSpaceComponents).m_data = (NavigatorSpaceComponent **)0x0;
@@ -763,7 +764,7 @@ void __thiscall bfx::NavigatorInstance::Draw(NavigatorInstance *this)
 // ptradd PTRSUB 1564a4080 8 1
 
 void __thiscall
-bfx::NavigatorInstance::CreateComponentForSpace(NavigatorInstance *this,Space *param_1)
+bfx::NavigatorInstance::CreateComponentForSpace(NavigatorInstance *this,Space *pSpace)
 
 {
   MemoryManager *this_00;
@@ -780,15 +781,15 @@ bfx::NavigatorInstance::CreateComponentForSpace(NavigatorInstance *this,Space *p
   if (pNVar1 == (NavigatorSpaceComponent *)0x0) {
     if (this_00->m_pOutOfMemCB != (_func___cdecl_void *)0x0) {
       (*this_00->m_pOutOfMemCB)();
-      (param_1->m_components).m_data[3] = (SpaceComponent *)0x0;
+      (pSpace->m_components).m_data[3] = (SpaceComponent *)0x0;
       return;
     }
     OutOfMemoryCrash();
-    (param_1->m_components).m_data[3] = (SpaceComponent *)0x0;
+    (pSpace->m_components).m_data[3] = (SpaceComponent *)0x0;
     return;
   }
-  pNVar1 = NavigatorSpaceComponent::NavigatorSpaceComponent(pNVar1,param_1);
-  (param_1->m_components).m_data[3] = (SpaceComponent *)pNVar1;
+  pNVar1 = NavigatorSpaceComponent::NavigatorSpaceComponent(pNVar1,pSpace);
+  (pSpace->m_components).m_data[3] = (SpaceComponent *)pNVar1;
   return;
 }
 
@@ -799,7 +800,7 @@ bfx::NavigatorInstance::CreateComponentForSpace(NavigatorInstance *this,Space *p
 // ptradd PTRSUB 1564a4080 8 1
 
 void __thiscall
-bfx::Array<bfx::NavigatorImpl_*>::expand_cap(Array<bfx::NavigatorImpl_*> *this,int param_1)
+bfx::Array<bfx::NavigatorImpl_*>::expand_cap(Array<bfx::NavigatorImpl_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -808,7 +809,7 @@ bfx::Array<bfx::NavigatorImpl_*>::expand_cap(Array<bfx::NavigatorImpl_*> *this,i
   int iVar3;
   
   ppNVar1 = MemoryManager::MallocWrapper
-                      (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                      (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                        (uint)(byte)this->m_flags);
   iVar3 = 0;
   ppNVar2 = ppNVar1;
@@ -836,7 +837,7 @@ bfx::Array<bfx::NavigatorImpl_*>::expand_cap(Array<bfx::NavigatorImpl_*> *this,i
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = ppNVar1;
   return;
 }
@@ -849,7 +850,7 @@ bfx::Array<bfx::NavigatorImpl_*>::expand_cap(Array<bfx::NavigatorImpl_*> *this,i
 
 void __thiscall
 bfx::Array<bfx::NavigatorSpaceComponent_*>::expand_cap
-          (Array<bfx::NavigatorSpaceComponent_*> *this,int param_1)
+          (Array<bfx::NavigatorSpaceComponent_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -858,7 +859,7 @@ bfx::Array<bfx::NavigatorSpaceComponent_*>::expand_cap
   int iVar3;
   
   ppNVar1 = MemoryManager::MallocWrapper
-                      (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                      (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                        (uint)(byte)this->m_flags);
   iVar3 = 0;
   ppNVar2 = ppNVar1;
@@ -886,7 +887,7 @@ bfx::Array<bfx::NavigatorSpaceComponent_*>::expand_cap
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = ppNVar1;
   return;
 }
@@ -898,7 +899,7 @@ bfx::Array<bfx::NavigatorSpaceComponent_*>::expand_cap
 // ptradd PTRSUB 1564a4080 8 1
 
 void __thiscall
-bfx::Array<bfx::RepulsorImpl_*>::expand_cap(Array<bfx::RepulsorImpl_*> *this,int param_1)
+bfx::Array<bfx::RepulsorImpl_*>::expand_cap(Array<bfx::RepulsorImpl_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -907,7 +908,7 @@ bfx::Array<bfx::RepulsorImpl_*>::expand_cap(Array<bfx::RepulsorImpl_*> *this,int
   int iVar3;
   
   ppRVar1 = MemoryManager::MallocWrapper
-                      (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                      (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                        (uint)(byte)this->m_flags);
   iVar3 = 0;
   ppRVar2 = ppRVar1;
@@ -935,7 +936,7 @@ bfx::Array<bfx::RepulsorImpl_*>::expand_cap(Array<bfx::RepulsorImpl_*> *this,int
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = ppRVar1;
   return;
 }
@@ -944,17 +945,17 @@ bfx::Array<bfx::RepulsorImpl_*>::expand_cap(Array<bfx::RepulsorImpl_*> *this,int
 // 142AC86D0  DestroyComponentForSpace  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorsystem.cpp:365)
 
 void __thiscall
-bfx::NavigatorInstance::DestroyComponentForSpace(NavigatorInstance *this,Space *param_1)
+bfx::NavigatorInstance::DestroyComponentForSpace(NavigatorInstance *this,Space *pSpace)
 
 {
   SpaceComponent *pSVar1;
   SpaceComponent **ppSVar2;
   
-  ppSVar2 = (param_1->m_components).m_data;
+  ppSVar2 = (pSpace->m_components).m_data;
   pSVar1 = ppSVar2[3];
   if (pSVar1 != (SpaceComponent *)0x0) {
     (**(code **)*pSVar1)(pSVar1,1);
-    ppSVar2 = (param_1->m_components).m_data;
+    ppSVar2 = (pSpace->m_components).m_data;
   }
   ppSVar2[3] = (SpaceComponent *)0x0;
   return;
@@ -965,7 +966,7 @@ bfx::NavigatorInstance::DestroyComponentForSpace(NavigatorInstance *this,Space *
 
 void __thiscall
 bfx::NavigatorInstance::AddNavigatorSpaceComponent
-          (NavigatorInstance *this,NavigatorSpaceComponent *param_1)
+          (NavigatorInstance *this,NavigatorSpaceComponent *pNavigatorSpaceComponent)
 
 {
   int *piVar1;
@@ -985,7 +986,7 @@ bfx::NavigatorInstance::AddNavigatorSpaceComponent
   }
   ppNVar2 = (this->m_navigatorSpaceComponents).m_data + iVar4;
   if (ppNVar2 != (NavigatorSpaceComponent **)0x0) {
-    *ppNVar2 = param_1;
+    *ppNVar2 = pNavigatorSpaceComponent;
   }
   piVar1 = &(this->m_navigatorSpaceComponents).m_size;
   *piVar1 = *piVar1 + 1;
@@ -995,11 +996,10 @@ bfx::NavigatorInstance::AddNavigatorSpaceComponent
 
 // 142AC9990  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall
-bfx::Array<bfx::NavigatorImpl_*>::shrink(Array<bfx::NavigatorImpl_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::NavigatorImpl_*>::shrink(Array<bfx::NavigatorImpl_*> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1008,21 +1008,20 @@ bfx::Array<bfx::NavigatorImpl_*>::shrink(Array<bfx::NavigatorImpl_*> *this,int p
 
 void __thiscall
 bfx::Array<bfx::NavigatorSpaceComponent_*>::shrink
-          (Array<bfx::NavigatorSpaceComponent_*> *this,int param_1)
+          (Array<bfx::NavigatorSpaceComponent_*> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 142AC99B0  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall
-bfx::Array<bfx::RepulsorImpl_*>::shrink(Array<bfx::RepulsorImpl_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::RepulsorImpl_*>::shrink(Array<bfx::RepulsorImpl_*> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1031,10 +1030,10 @@ bfx::Array<bfx::RepulsorImpl_*>::shrink(Array<bfx::RepulsorImpl_*> *this,int par
 
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::LinkReservation_*>_>::shrink
-          (Array<bfx::Pair<unsigned_int,bfx::LinkReservation_*>_> *this,int param_1)
+          (Array<bfx::Pair<unsigned_int,bfx::LinkReservation_*>_> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1043,10 +1042,10 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::LinkReservation_*>_>::shrink
 
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::Navigator_*>_>::shrink
-          (Array<bfx::Pair<unsigned_int,bfx::Navigator_*>_> *this,int param_1)
+          (Array<bfx::Pair<unsigned_int,bfx::Navigator_*>_> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1055,10 +1054,10 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Navigator_*>_>::shrink
 
 void __thiscall
 bfx::Array<bfx::Pair<unsigned_int,bfx::Repulsor_*>_>::shrink
-          (Array<bfx::Pair<unsigned_int,bfx::Repulsor_*>_> *this,int param_1)
+          (Array<bfx::Pair<unsigned_int,bfx::Repulsor_*>_> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1067,7 +1066,7 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Repulsor_*>_>::shrink
 
 void __thiscall
 bfx::NavigatorInstance::RemoveNavigatorSpaceComponent
-          (NavigatorInstance *this,NavigatorSpaceComponent *param_1)
+          (NavigatorInstance *this,NavigatorSpaceComponent *pNavigatorSpaceComponent)
 
 {
   NavigatorSpaceComponent **ppNVar1;
@@ -1083,7 +1082,7 @@ bfx::NavigatorInstance::RemoveNavigatorSpaceComponent
   if (ppNVar1 != ppNVar1 + uVar5) {
     do {
       iVar4 = (int)uVar5;
-      if (*ppNVar1 == param_1) {
+      if (*ppNVar1 == pNavigatorSpaceComponent) {
         if (ppNVar1 < ppNVar3 + (iVar4 + -1)) {
           lVar2 = ((ulonglong)((longlong)(ppNVar3 + (iVar4 + -1)) + (-1 - (longlong)ppNVar1)) >> 3)
                   + 1;
@@ -1111,18 +1110,17 @@ bfx::NavigatorInstance::RemoveNavigatorSpaceComponent
 // 142AC9210  erase  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:388)
 
 void __thiscall
-bfx::Array<bfx::NavigatorImpl_*>::erase(Array<bfx::NavigatorImpl_*> *this,NavigatorImpl **param_1)
+bfx::Array<bfx::NavigatorImpl_*>::erase(Array<bfx::NavigatorImpl_*> *this,NavigatorImpl **ptr)
 
 {
   longlong lVar1;
   NavigatorImpl **ppNVar2;
   
-  if (param_1 < this->m_data + (this->m_size + -1)) {
-    ppNVar2 = param_1;
-    for (lVar1 = ((ulonglong)
-                  ((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)param_1)) >> 3)
-                 + 1; param_1 = param_1 + 1, lVar1 != 0; lVar1 = lVar1 + -1) {
-      *ppNVar2 = *param_1;
+  if (ptr < this->m_data + (this->m_size + -1)) {
+    ppNVar2 = ptr;
+    for (lVar1 = ((ulonglong)((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)ptr))
+                 >> 3) + 1; ptr = ptr + 1, lVar1 != 0; lVar1 = lVar1 + -1) {
+      *ppNVar2 = *ptr;
       ppNVar2 = ppNVar2 + 1;
     }
     this->m_size = this->m_size + -1;
@@ -1137,18 +1135,17 @@ bfx::Array<bfx::NavigatorImpl_*>::erase(Array<bfx::NavigatorImpl_*> *this,Naviga
 
 void __thiscall
 bfx::Array<bfx::NavigatorSpaceComponent_*>::erase
-          (Array<bfx::NavigatorSpaceComponent_*> *this,NavigatorSpaceComponent **param_1)
+          (Array<bfx::NavigatorSpaceComponent_*> *this,NavigatorSpaceComponent **ptr)
 
 {
   longlong lVar1;
   NavigatorSpaceComponent **ppNVar2;
   
-  if (param_1 < this->m_data + (this->m_size + -1)) {
-    ppNVar2 = param_1;
-    for (lVar1 = ((ulonglong)
-                  ((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)param_1)) >> 3)
-                 + 1; param_1 = param_1 + 1, lVar1 != 0; lVar1 = lVar1 + -1) {
-      *ppNVar2 = *param_1;
+  if (ptr < this->m_data + (this->m_size + -1)) {
+    ppNVar2 = ptr;
+    for (lVar1 = ((ulonglong)((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)ptr))
+                 >> 3) + 1; ptr = ptr + 1, lVar1 != 0; lVar1 = lVar1 + -1) {
+      *ppNVar2 = *ptr;
       ppNVar2 = ppNVar2 + 1;
     }
     this->m_size = this->m_size + -1;
@@ -1162,18 +1159,17 @@ bfx::Array<bfx::NavigatorSpaceComponent_*>::erase
 // 142AC92F0  erase  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:388)
 
 void __thiscall
-bfx::Array<bfx::RepulsorImpl_*>::erase(Array<bfx::RepulsorImpl_*> *this,RepulsorImpl **param_1)
+bfx::Array<bfx::RepulsorImpl_*>::erase(Array<bfx::RepulsorImpl_*> *this,RepulsorImpl **ptr)
 
 {
   longlong lVar1;
   RepulsorImpl **ppRVar2;
   
-  if (param_1 < this->m_data + (this->m_size + -1)) {
-    ppRVar2 = param_1;
-    for (lVar1 = ((ulonglong)
-                  ((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)param_1)) >> 3)
-                 + 1; param_1 = param_1 + 1, lVar1 != 0; lVar1 = lVar1 + -1) {
-      *ppRVar2 = *param_1;
+  if (ptr < this->m_data + (this->m_size + -1)) {
+    ppRVar2 = ptr;
+    for (lVar1 = ((ulonglong)((longlong)(this->m_data + (this->m_size + -1)) + (-1 - (longlong)ptr))
+                 >> 3) + 1; ptr = ptr + 1, lVar1 != 0; lVar1 = lVar1 + -1) {
+      *ppRVar2 = *ptr;
       ppRVar2 = ppRVar2 + 1;
     }
     this->m_size = this->m_size + -1;
@@ -1199,10 +1195,10 @@ void __thiscall bfx::NavigatorInstance::ResetReplayIDs(NavigatorInstance *this)
 
 // 142AC8D00  GetNavigatorSpaceComponent  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigatorsystem.cpp:400)
 
-NavigatorSpaceComponent * __cdecl bfx::GetNavigatorSpaceComponent(Space *param_1)
+NavigatorSpaceComponent * __cdecl bfx::GetNavigatorSpaceComponent(Space *pSpace)
 
 {
-  return (NavigatorSpaceComponent *)(param_1->m_components).m_data[3];
+  return (NavigatorSpaceComponent *)(pSpace->m_components).m_data[3];
 }
 
 
@@ -1220,60 +1216,60 @@ void __cdecl bfx::RegisterNavigatorSystem(void)
   MemoryManager *pMVar1;
   SystemInstance *pSVar2;
   bfxMemTag bVar3;
-  InstanceComponent *pIVar4;
-  undefined4 *puVar5;
+  InstanceComponent *pComponent;
+  undefined4 *puVar4;
   
   pSVar2 = g_pCurInstance;
   pMVar1 = g_pCurInstance->m_pMemoryManager;
   if (pMVar1->m_debugFlags == 0) {
-    pIVar4 = (InstanceComponent *)
-             (**(code **)*pMVar1->m_pCustomAllocator)(pMVar1->m_pCustomAllocator,0x90);
+    pComponent = (InstanceComponent *)
+                 (**(code **)*pMVar1->m_pCustomAllocator)(pMVar1->m_pCustomAllocator,0x90);
   }
   else {
-    pIVar4 = MemoryManager::Malloc(pMVar1,0x90,MEM_BFXNAVIGATOR,8);
+    pComponent = MemoryManager::Malloc(pMVar1,0x90,MEM_BFXNAVIGATOR,8);
   }
-  if (pIVar4 == (InstanceComponent *)0x0) {
+  if (pComponent == (InstanceComponent *)0x0) {
     if (pMVar1->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
       OutOfMemoryCrash();
-      pIVar4 = (InstanceComponent *)0x0;
+      pComponent = (InstanceComponent *)0x0;
     }
     else {
       (*pMVar1->m_pOutOfMemCB)();
-      pIVar4 = (InstanceComponent *)0x0;
+      pComponent = (InstanceComponent *)0x0;
     }
   }
   else {
-    pIVar4->m_pInstance = pSVar2;
-    pIVar4->_padding_ = (longlong)NavigatorInstance::vftable;
+    pComponent->m_pInstance = pSVar2;
+    pComponent->_padding_ = (longlong)NavigatorInstance::vftable;
     bVar3 = MEM_BFXNAVIGATOR;
-    pIVar4[1]._padding_ = 0;
-    pIVar4[1].m_pInstance = (SystemInstance *)0x0;
-    *(bfxMemTag *)&pIVar4[2]._padding_ = bVar3 & __MEM_TAG_MAX;
-    pIVar4[2].m_pInstance = (SystemInstance *)0x0;
-    pIVar4[3]._padding_ = 0;
-    pIVar4[3].m_pInstance = (SystemInstance *)0x0;
-    pIVar4[4]._padding_ = 0;
+    pComponent[1]._padding_ = 0;
+    pComponent[1].m_pInstance = (SystemInstance *)0x0;
+    *(bfxMemTag *)&pComponent[2]._padding_ = bVar3 & __MEM_TAG_MAX;
+    pComponent[2].m_pInstance = (SystemInstance *)0x0;
+    pComponent[3]._padding_ = 0;
+    pComponent[3].m_pInstance = (SystemInstance *)0x0;
+    pComponent[4]._padding_ = 0;
     bVar3 = MEM_REPLAY;
-    pIVar4[4].m_pInstance = (SystemInstance *)0x0;
-    pIVar4[5]._padding_ = 0;
-    *(bfxMemTag *)&pIVar4[5].m_pInstance = bVar3 & __MEM_TAG_MAX;
+    pComponent[4].m_pInstance = (SystemInstance *)0x0;
+    pComponent[5]._padding_ = 0;
+    *(bfxMemTag *)&pComponent[5].m_pInstance = bVar3 & __MEM_TAG_MAX;
     bVar3 = MEM_REPLAY;
-    pIVar4[6]._padding_ = 0;
-    pIVar4[6].m_pInstance = (SystemInstance *)0x0;
-    *(bfxMemTag *)&pIVar4[7]._padding_ = bVar3 & __MEM_TAG_MAX;
+    pComponent[6]._padding_ = 0;
+    pComponent[6].m_pInstance = (SystemInstance *)0x0;
+    *(bfxMemTag *)&pComponent[7]._padding_ = bVar3 & __MEM_TAG_MAX;
     bVar3 = MEM_REPLAY;
-    pIVar4[7].m_pInstance = (SystemInstance *)0x0;
-    pIVar4[8]._padding_ = 0;
-    *(bfxMemTag *)&pIVar4[8].m_pInstance = bVar3 & __MEM_TAG_MAX;
+    pComponent[7].m_pInstance = (SystemInstance *)0x0;
+    pComponent[8]._padding_ = 0;
+    *(bfxMemTag *)&pComponent[8].m_pInstance = bVar3 & __MEM_TAG_MAX;
     pMVar1 = g_pCurInstance->m_pMemoryManager;
     if (pMVar1->m_debugFlags == 0) {
-      puVar5 = (undefined4 *)(**(code **)*pMVar1->m_pCustomAllocator)(pMVar1->m_pCustomAllocator,4);
+      puVar4 = (undefined4 *)(**(code **)*pMVar1->m_pCustomAllocator)(pMVar1->m_pCustomAllocator,4);
     }
     else {
-      puVar5 = MemoryManager::Malloc(pMVar1,4,MEM_BFXSYSTEM,8);
+      puVar4 = MemoryManager::Malloc(pMVar1,4,MEM_BFXSYSTEM,8);
     }
-    if (puVar5 == (undefined4 *)0x0) {
-      puVar5 = (undefined4 *)0x0;
+    if (puVar4 == (undefined4 *)0x0) {
+      puVar4 = (undefined4 *)0x0;
       if (pMVar1->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
         OutOfMemoryCrash();
       }
@@ -1282,12 +1278,12 @@ void __cdecl bfx::RegisterNavigatorSystem(void)
       }
     }
     else {
-      *puVar5 = 0;
+      *puVar4 = 0;
     }
-    pIVar4[4]._padding_ = (longlong)puVar5;
+    pComponent[4]._padding_ = (longlong)puVar4;
   }
   ComponentManager::RegisterComponent
-            (pSVar2->m_pComponentManager,COMPONENTID_SURFACE_NAVIGATOR,pIVar4);
+            (pSVar2->m_pComponentManager,COMPONENTID_SURFACE_NAVIGATOR,pComponent);
   return;
 }
 
@@ -1512,22 +1508,21 @@ bfx::Array<bfx::Pair<unsigned_int,bfx::Repulsor_*>_>::
 // 142AC9600  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
 void __thiscall
-bfx::Array<bfx::NavigatorImpl_*>::push_back
-          (Array<bfx::NavigatorImpl_*> *this,NavigatorImpl **param_1)
+bfx::Array<bfx::NavigatorImpl_*>::push_back(Array<bfx::NavigatorImpl_*> *this,NavigatorImpl **val)
 
 {
   int iVar1;
   NavigatorImpl *pNVar2;
-  int iVar3;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pNVar2 = *param_1;
-    iVar3 = iVar1 * 2;
+    pNVar2 = *val;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar3 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     if (this->m_data + this->m_size != (NavigatorImpl **)0x0) {
       this->m_data[this->m_size] = pNVar2;
     }
@@ -1535,7 +1530,7 @@ bfx::Array<bfx::NavigatorImpl_*>::push_back
     return;
   }
   if (this->m_data + this->m_size != (NavigatorImpl **)0x0) {
-    this->m_data[this->m_size] = *param_1;
+    this->m_data[this->m_size] = *val;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -1546,21 +1541,21 @@ bfx::Array<bfx::NavigatorImpl_*>::push_back
 
 void __thiscall
 bfx::Array<bfx::NavigatorSpaceComponent_*>::push_back
-          (Array<bfx::NavigatorSpaceComponent_*> *this,NavigatorSpaceComponent **param_1)
+          (Array<bfx::NavigatorSpaceComponent_*> *this,NavigatorSpaceComponent **val)
 
 {
   int iVar1;
   NavigatorSpaceComponent *pNVar2;
-  int iVar3;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pNVar2 = *param_1;
-    iVar3 = iVar1 * 2;
+    pNVar2 = *val;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar3 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     if (this->m_data + this->m_size != (NavigatorSpaceComponent **)0x0) {
       this->m_data[this->m_size] = pNVar2;
     }
@@ -1568,7 +1563,7 @@ bfx::Array<bfx::NavigatorSpaceComponent_*>::push_back
     return;
   }
   if (this->m_data + this->m_size != (NavigatorSpaceComponent **)0x0) {
-    this->m_data[this->m_size] = *param_1;
+    this->m_data[this->m_size] = *val;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -1578,21 +1573,21 @@ bfx::Array<bfx::NavigatorSpaceComponent_*>::push_back
 // 142AC9720  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
 void __thiscall
-bfx::Array<bfx::RepulsorImpl_*>::push_back(Array<bfx::RepulsorImpl_*> *this,RepulsorImpl **param_1)
+bfx::Array<bfx::RepulsorImpl_*>::push_back(Array<bfx::RepulsorImpl_*> *this,RepulsorImpl **val)
 
 {
   int iVar1;
   RepulsorImpl *pRVar2;
-  int iVar3;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pRVar2 = *param_1;
-    iVar3 = iVar1 * 2;
+    pRVar2 = *val;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar3 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar3);
+    expand_cap(this,size);
     if (this->m_data + this->m_size != (RepulsorImpl **)0x0) {
       this->m_data[this->m_size] = pRVar2;
     }
@@ -1600,7 +1595,7 @@ bfx::Array<bfx::RepulsorImpl_*>::push_back(Array<bfx::RepulsorImpl_*> *this,Repu
     return;
   }
   if (this->m_data + this->m_size != (RepulsorImpl **)0x0) {
-    this->m_data[this->m_size] = *param_1;
+    this->m_data[this->m_size] = *val;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -1610,7 +1605,7 @@ bfx::Array<bfx::RepulsorImpl_*>::push_back(Array<bfx::RepulsorImpl_*> *this,Repu
 // 142AC97B0  remove  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:610)
 
 void __thiscall
-bfx::Array<bfx::NavigatorImpl_*>::remove(Array<bfx::NavigatorImpl_*> *this,NavigatorImpl **param_1)
+bfx::Array<bfx::NavigatorImpl_*>::remove(Array<bfx::NavigatorImpl_*> *this,NavigatorImpl **val)
 
 {
   NavigatorImpl **ppNVar1;
@@ -1626,7 +1621,7 @@ bfx::Array<bfx::NavigatorImpl_*>::remove(Array<bfx::NavigatorImpl_*> *this,Navig
   if (ppNVar1 != ppNVar1 + uVar5) {
     do {
       iVar4 = (int)uVar5;
-      if (*ppNVar1 == *param_1) {
+      if (*ppNVar1 == *val) {
         if (ppNVar1 < ppNVar3 + (iVar4 + -1)) {
           lVar2 = ((ulonglong)((longlong)(ppNVar3 + (iVar4 + -1)) + (-1 - (longlong)ppNVar1)) >> 3)
                   + 1;
@@ -1655,7 +1650,7 @@ bfx::Array<bfx::NavigatorImpl_*>::remove(Array<bfx::NavigatorImpl_*> *this,Navig
 
 void __thiscall
 bfx::Array<bfx::NavigatorSpaceComponent_*>::remove
-          (Array<bfx::NavigatorSpaceComponent_*> *this,NavigatorSpaceComponent **param_1)
+          (Array<bfx::NavigatorSpaceComponent_*> *this,NavigatorSpaceComponent **val)
 
 {
   NavigatorSpaceComponent **ppNVar1;
@@ -1671,7 +1666,7 @@ bfx::Array<bfx::NavigatorSpaceComponent_*>::remove
   if (ppNVar1 != ppNVar1 + uVar5) {
     do {
       iVar4 = (int)uVar5;
-      if (*ppNVar1 == *param_1) {
+      if (*ppNVar1 == *val) {
         if (ppNVar1 < ppNVar3 + (iVar4 + -1)) {
           lVar2 = ((ulonglong)((longlong)(ppNVar3 + (iVar4 + -1)) + (-1 - (longlong)ppNVar1)) >> 3)
                   + 1;
@@ -1699,7 +1694,7 @@ bfx::Array<bfx::NavigatorSpaceComponent_*>::remove
 // 142AC98F0  remove  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:610)
 
 void __thiscall
-bfx::Array<bfx::RepulsorImpl_*>::remove(Array<bfx::RepulsorImpl_*> *this,RepulsorImpl **param_1)
+bfx::Array<bfx::RepulsorImpl_*>::remove(Array<bfx::RepulsorImpl_*> *this,RepulsorImpl **val)
 
 {
   RepulsorImpl **ppRVar1;
@@ -1715,7 +1710,7 @@ bfx::Array<bfx::RepulsorImpl_*>::remove(Array<bfx::RepulsorImpl_*> *this,Repulso
   if (ppRVar1 != ppRVar1 + uVar5) {
     do {
       iVar4 = (int)uVar5;
-      if (*ppRVar1 == *param_1) {
+      if (*ppRVar1 == *val) {
         if (ppRVar1 < ppRVar3 + (iVar4 + -1)) {
           lVar2 = ((ulonglong)((longlong)(ppRVar3 + (iVar4 + -1)) + (-1 - (longlong)ppRVar1)) >> 3)
                   + 1;

@@ -22,46 +22,46 @@
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-AIWrapper * __thiscall AIWrapper::AIWrapper(AIWrapper *this,ai_scripted_t *param_1)
+AIWrapper * __thiscall AIWrapper::AIWrapper(AIWrapper *this,ai_scripted_t *pAI)
 
 {
   AINewAgentInterface *this_00;
-  gentity_s *pgVar1;
-  int iVar2;
-  ai_agent_t *paVar3;
+  gentity_s *entity;
+  int iVar1;
+  ai_agent_t *pAI_00;
   
   AIActorInterface::AIActorInterface(&this->m_actorInterface);
   this_00 = &this->m_newAgentInterface;
   AIAgentInterface::AIAgentInterface((AIAgentInterface *)this_00);
   *(undefined ***)&this_00->field_0x0 = &AINewAgentInterface::_vftable_;
   this->m_pAI = (AIScriptedInterface *)0x0;
-  pgVar1 = (gentity_s *)param_1->_padding_;
-  if (pgVar1 == (gentity_s *)0x0) {
+  entity = (gentity_s *)pAI->_padding_;
+  if (entity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x4f,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  if ((pgVar1->agent == (gagent_s *)0x0) ||
-     (iVar2 = SV_Agent_IsScripted((int)(pgVar1->s).number), iVar2 == 0)) {
-    if (pgVar1->actor != (actor_s *)0x0) {
-      if (pgVar1->actor->_padding_ == 0) {
+  if ((entity->agent == (gagent_s *)0x0) ||
+     (iVar1 = SV_Agent_IsScripted((int)(entity->s).number), iVar1 == 0)) {
+    if (entity->actor != (actor_s *)0x0) {
+      if (entity->actor->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x69,
                            ASSERT_TYPE_ASSERT,"( ent->actor->sentientInfo )","%s");
       }
-      AIActorInterface::SetActor(&this->m_actorInterface,pgVar1->actor);
+      AIActorInterface::SetActor(&this->m_actorInterface,entity->actor);
       this->m_pAI = (AIScriptedInterface *)this;
     }
     return this;
   }
-  paVar3 = AIAgentInterface::GetScriptedAgentInfo(pgVar1);
-  if (paVar3 == (ai_agent_t *)0x0) {
+  pAI_00 = AIAgentInterface::GetScriptedAgentInfo(entity);
+  if (pAI_00 == (ai_agent_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_wrapper.h",0x61,
                        ASSERT_TYPE_ASSERT,"( pInfo )","%s");
   }
-  if (paVar3->_padding_ != 0) {
-    AINewAgentInterface::SetAgent(this_00,paVar3);
+  if (pAI_00->_padding_ != 0) {
+    AINewAgentInterface::SetAgent(this_00,pAI_00);
     this->m_pAI = (AIScriptedInterface *)this_00;
     return this;
   }
@@ -112,24 +112,24 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AIScriptedScr_ReadOnly(scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+AIScriptedScr_ReadOnly(scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  char *pcVar1;
+  char *error;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",0x25
                        ,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",0x26
                        ,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  SL_ConvertToString(*param_3->name);
-  pcVar1 = va("ai_scripted field %s is read-only");
-  Scr_Error(COM_ERR_2934,param_1,pcVar1);
+  SL_ConvertToString(*pField->name);
+  error = va("ai_scripted field %s is read-only");
+  Scr_Error(COM_ERR_2934,scrContext,error);
   return;
 }
 
@@ -161,42 +161,42 @@ AIScriptedScr_ReadOnly(scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AIScriptedScr_Clamp_0_1(scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+AIScriptedScr_Clamp_0_1(scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   char *pcVar1;
   float fVar2;
   undefined4 uVar3;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",0x33
                        ,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",0x37
                        ,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  fVar2 = Scr_GetFloat(param_1,0);
+  fVar2 = Scr_GetFloat(scrContext,0);
   uVar3 = 0x3f800000;
   if (fVar2 <= 1.0) {
     uVar3 = 0;
     if (0.0 <= fVar2) {
-      *(float *)((longlong)&param_2->_padding_ + param_3->ofs) = fVar2;
+      *(float *)((longlong)&pSelf->_padding_ + pField->ofs) = fVar2;
     }
     else {
-      SL_ConvertToString(*param_3->name);
+      SL_ConvertToString(*pField->name);
       pcVar1 = va("AI field %s clamped from %g to 0\n");
-      Scr_Error(COM_ERR_2936,param_1,pcVar1);
-      *(undefined4 *)((longlong)&param_2->_padding_ + param_3->ofs) = uVar3;
+      Scr_Error(COM_ERR_2936,scrContext,pcVar1);
+      *(undefined4 *)((longlong)&pSelf->_padding_ + pField->ofs) = uVar3;
     }
   }
   else {
-    SL_ConvertToString(*param_3->name);
+    SL_ConvertToString(*pField->name);
     pcVar1 = va("AI field %s clamped from %g to 1\n");
-    Scr_Error(COM_ERR_2935,param_1,pcVar1);
-    *(undefined4 *)((longlong)&param_2->_padding_ + param_3->ofs) = uVar3;
+    Scr_Error(COM_ERR_2935,scrContext,pcVar1);
+    *(undefined4 *)((longlong)&pSelf->_padding_ + pField->ofs) = uVar3;
   }
   return;
 }
@@ -230,33 +230,33 @@ AIScriptedScr_Clamp_0_1(scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted
 
 void __cdecl
 AIScriptedScr_Clamp_0_Positive
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  char *pcVar1;
-  float fVar2;
-  undefined4 uVar3;
+  char *error;
+  float fVar1;
+  undefined4 uVar2;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",0x51
                        ,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",0x55
                        ,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  fVar2 = Scr_GetFloat(param_1,0);
-  uVar3 = 0;
-  if (0.0 <= fVar2) {
-    *(float *)((longlong)&param_2->_padding_ + param_3->ofs) = fVar2;
+  fVar1 = Scr_GetFloat(scrContext,0);
+  uVar2 = 0;
+  if (0.0 <= fVar1) {
+    *(float *)((longlong)&pSelf->_padding_ + pField->ofs) = fVar1;
   }
   else {
-    SL_ConvertToString(*param_3->name);
-    pcVar1 = va("AI field %s clamped from %g to 0\n");
-    Scr_Error(COM_ERR_2937,param_1,pcVar1);
-    *(undefined4 *)((longlong)&param_2->_padding_ + param_3->ofs) = uVar3;
+    SL_ConvertToString(*pField->name);
+    error = va("AI field %s clamped from %g to 0\n");
+    Scr_Error(COM_ERR_2937,scrContext,error);
+    *(undefined4 *)((longlong)&pSelf->_padding_ + pField->ofs) = uVar2;
   }
   return;
 }
@@ -290,30 +290,30 @@ AIScriptedScr_Clamp_0_Positive
 
 void __cdecl
 AIScriptedScr_Clamp_Non0_Positive
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  char *pcVar1;
-  float fVar2;
+  char *error;
+  float fVar1;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",0x69
                        ,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",0x6d
                        ,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  fVar2 = Scr_GetFloat(param_1,0);
-  if (fVar2 <= 0.0) {
-    SL_ConvertToString(*param_3->name);
-    pcVar1 = va("AI field %s must be > 0, value: %g\n");
-    Scr_Error(COM_ERR_5866,param_1,pcVar1);
-    fVar2 = 1.1920929e-07;
+  fVar1 = Scr_GetFloat(scrContext,0);
+  if (fVar1 <= 0.0) {
+    SL_ConvertToString(*pField->name);
+    error = va("AI field %s must be > 0, value: %g\n");
+    Scr_Error(COM_ERR_5866,scrContext,error);
+    fVar1 = 1.1920929e-07;
   }
-  *(float *)((longlong)&param_2->_padding_ + param_3->ofs) = fVar2;
+  *(float *)((longlong)&pSelf->_padding_ + pField->ofs) = fVar1;
   return;
 }
 
@@ -345,32 +345,32 @@ AIScriptedScr_Clamp_Non0_Positive
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-AIScriptedScr_Clamp_Byte(scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+AIScriptedScr_Clamp_Byte(scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   int iVar1;
   char *pcVar2;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",0x81
                        ,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   if (iVar1 < 0) {
-    SL_ConvertToString(*param_3->name);
+    SL_ConvertToString(*pField->name);
     pcVar2 = va("AI field %s clamped from %i to 0\n");
-    Scr_Error(COM_ERR_2938,param_1,pcVar2);
-    *(undefined1 *)((longlong)&param_2->_padding_ + param_3->ofs) = 0;
+    Scr_Error(COM_ERR_2938,scrContext,pcVar2);
+    *(undefined1 *)((longlong)&pSelf->_padding_ + pField->ofs) = 0;
   }
   else if (iVar1 < 0x100) {
-    *(char *)((longlong)&param_2->_padding_ + param_3->ofs) = (char)iVar1;
+    *(char *)((longlong)&pSelf->_padding_ + pField->ofs) = (char)iVar1;
   }
   else {
-    SL_ConvertToString(*param_3->name);
+    SL_ConvertToString(*pField->name);
     pcVar2 = va("AI field %s clamped from %i to 255\n");
-    Scr_Error(COM_ERR_2939,param_1,pcVar2);
-    *(undefined1 *)((longlong)&param_2->_padding_ + param_3->ofs) = 0xff;
+    Scr_Error(COM_ERR_2939,scrContext,pcVar2);
+    *(undefined1 *)((longlong)&pSelf->_padding_ + pField->ofs) = 0xff;
   }
   return;
 }
@@ -420,14 +420,14 @@ sentient_s * __thiscall SentientHandle::sentient(SentientHandle *this)
   longlong lVar1;
   ushort uVar2;
   
-  if (level.maxSentients <= this->number - 1) {
+  if (::level.maxSentients <= this->number - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.h",0x91,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( number - 1 ) < (unsigned)( level.maxSentients )",
                        "number - 1 doesn\'t index level.maxSentients\n\t%i not in [0, %i)");
   }
-  if (level.sentients[(ulonglong)this->number - 1].ent == (gentity_s *)0x0) {
+  if (::level.sentients[(ulonglong)this->number - 1].ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.h",0x92,
                        ASSERT_TYPE_ASSERT,"( ( level.sentients[number - 1].ent ) )",
@@ -438,7 +438,7 @@ sentient_s * __thiscall SentientHandle::sentient(SentientHandle *this)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  lVar1 = ((longlong)level.sentients[(ulonglong)this->number - 1].ent - (longlong)g_entities) /
+  lVar1 = ((longlong)::level.sentients[(ulonglong)this->number - 1].ent - (longlong)g_entities) /
           0x5b0;
   if (0x7ff < (uint)lVar1) {
                     /* WARNING: Subroutine does not return */
@@ -472,7 +472,7 @@ sentient_s * __thiscall SentientHandle::sentient(SentientHandle *this)
                        "( ( G_IsEntityInUse( G_GetEntityIndex( level.sentients[number - 1].ent ) ) ) )"
                        ,"%s\n\t( number - 1 ) = %i");
   }
-  return level.sentients + ((ulonglong)this->number - 1);
+  return ::level.sentients + ((ulonglong)this->number - 1);
 }
 
 
@@ -504,28 +504,28 @@ sentient_s * __thiscall SentientHandle::sentient(SentientHandle *this)
 
 void __cdecl
 AIScriptedScr_Clamp_UnsignedShort
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   int iVar1;
   char *pcVar2;
   
-  if (param_2 != (ai_scripted_t *)0x0) {
-    iVar1 = Scr_GetInt(param_1,0);
+  if (pSelf != (ai_scripted_t *)0x0) {
+    iVar1 = Scr_GetInt(scrContext,0);
     if (iVar1 < 0) {
-      SL_ConvertToString(*param_3->name);
+      SL_ConvertToString(*pField->name);
       pcVar2 = va("AI field %s clamped from %i to 0\n");
-      Scr_Error(COM_ERR_2940,param_1,pcVar2);
-      *(undefined2 *)((longlong)&param_2->_padding_ + param_3->ofs) = 0;
+      Scr_Error(COM_ERR_2940,scrContext,pcVar2);
+      *(undefined2 *)((longlong)&pSelf->_padding_ + pField->ofs) = 0;
     }
     else if (iVar1 < 0x10000) {
-      *(short *)((longlong)&param_2->_padding_ + param_3->ofs) = (short)iVar1;
+      *(short *)((longlong)&pSelf->_padding_ + pField->ofs) = (short)iVar1;
     }
     else {
-      SL_ConvertToString(*param_3->name);
+      SL_ConvertToString(*pField->name);
       pcVar2 = va("AI field %s clamped from %i to 65535\n");
-      Scr_Error(COM_ERR_2941,param_1,pcVar2);
-      *(undefined2 *)((longlong)&param_2->_padding_ + param_3->ofs) = 0xffff;
+      Scr_Error(COM_ERR_2941,scrContext,pcVar2);
+      *(undefined2 *)((longlong)&pSelf->_padding_ + pField->ofs) = 0xffff;
     }
     return;
   }
@@ -562,29 +562,28 @@ AIScriptedScr_Clamp_UnsignedShort
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-AIScriptedScr_SetFixedNode
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+AIScriptedScr_SetFixedNode(scrContext_t *scrContext,ai_scripted_t *self,ai_scripted_fields_s *field)
 
 {
   int iVar1;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (self == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",0xb9
                        ,ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (field == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",0xba
                        ,ASSERT_TYPE_ASSERT,"(field)","%s");
   }
-  if (param_3->type != F_BYTE) {
+  if (field->type != F_BYTE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",0xbb
                        ,ASSERT_TYPE_ASSERT,"(field->type == F_BYTE)","%s");
   }
-  iVar1 = Scr_GetInt(param_1,0);
-  param_2->fixedNode = iVar1 != 0;
+  iVar1 = Scr_GetInt(scrContext,0);
+  self->fixedNode = iVar1 != 0;
   return;
 }
 
@@ -618,53 +617,53 @@ AIScriptedScr_SetFixedNode
 
 void __cdecl
 AIScriptedScr_SetCombatMode
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  scr_string_t sVar1;
-  char *pcVar2;
+  scr_string_t stringValue;
+  char *error;
   
-  sVar1 = Scr_GetConstString(param_1,0);
-  if (sVar1 == scr_const.cover) {
-    (param_2->combat).combatMode = AI_COMBAT_COVER;
-    (param_2->combat).doingAmbush = false;
+  stringValue = Scr_GetConstString(scrContext,0);
+  if (stringValue == scr_const.cover) {
+    (pSelf->combat).combatMode = AI_COMBAT_COVER;
+    (pSelf->combat).doingAmbush = false;
     return;
   }
-  if (sVar1 == scr_const.cover_lmg) {
-    (param_2->combat).combatMode = AI_COMBAT_COVER_LMG;
-    (param_2->combat).doingAmbush = false;
+  if (stringValue == scr_const.cover_lmg) {
+    (pSelf->combat).combatMode = AI_COMBAT_COVER_LMG;
+    (pSelf->combat).doingAmbush = false;
     return;
   }
-  if (sVar1 == scr_const.cover3d) {
-    (param_2->combat).combatMode = AI_COMBAT_COVER_3D;
-    (param_2->combat).doingAmbush = false;
+  if (stringValue == scr_const.cover3d) {
+    (pSelf->combat).combatMode = AI_COMBAT_COVER_3D;
+    (pSelf->combat).doingAmbush = false;
     return;
   }
-  if (sVar1 == scr_const.no_cover) {
-    (param_2->combat).combatMode = AI_COMBAT_NO_COVER;
-    (param_2->combat).doingAmbush = false;
+  if (stringValue == scr_const.no_cover) {
+    (pSelf->combat).combatMode = AI_COMBAT_NO_COVER;
+    (pSelf->combat).doingAmbush = false;
     return;
   }
-  if (sVar1 == scr_const.ambush) {
-    (param_2->combat).combatMode = AI_COMBAT_AMBUSH;
+  if (stringValue == scr_const.ambush) {
+    (pSelf->combat).combatMode = AI_COMBAT_AMBUSH;
   }
   else {
-    if (sVar1 == scr_const.ambush_nodes_only) {
-      (param_2->combat).combatMode = AI_COMBAT_AMBUSH_NODES_ONLY;
-      (param_2->combat).doingAmbush = true;
+    if (stringValue == scr_const.ambush_nodes_only) {
+      (pSelf->combat).combatMode = AI_COMBAT_AMBUSH_NODES_ONLY;
+      (pSelf->combat).doingAmbush = true;
       return;
     }
-    SL_ConvertToString(sVar1);
-    pcVar2 = va(
-               "unknown combat mode \'%s\', should be cover, cover3d, no_cover, ambush_nodes_only, or ambush\n"
-               );
-    Scr_Error(COM_ERR_2942,param_1,pcVar2);
-    if (1 < (param_2->combat).combatMode - AI_COMBAT_AMBUSH) {
-      (param_2->combat).doingAmbush = false;
+    SL_ConvertToString(stringValue);
+    error = va(
+              "unknown combat mode \'%s\', should be cover, cover3d, no_cover, ambush_nodes_only, or ambush\n"
+              );
+    Scr_Error(COM_ERR_2942,scrContext,error);
+    if (1 < (pSelf->combat).combatMode - AI_COMBAT_AMBUSH) {
+      (pSelf->combat).doingAmbush = false;
       return;
     }
   }
-  (param_2->combat).doingAmbush = true;
+  (pSelf->combat).doingAmbush = true;
   return;
 }
 
@@ -698,27 +697,27 @@ AIScriptedScr_SetCombatMode
 
 void __cdecl
 AIScriptedScr_GetCombatMode
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  switch((param_2->combat).combatMode) {
+  switch((pSelf->combat).combatMode) {
   case AI_COMBAT_COVER:
-    Scr_AddConstString(param_1,scr_const.cover);
+    Scr_AddConstString(scrContext,scr_const.cover);
     return;
   case AI_COMBAT_COVER_LMG:
-    Scr_AddConstString(param_1,scr_const.cover_lmg);
+    Scr_AddConstString(scrContext,scr_const.cover_lmg);
     return;
   case AI_COMBAT_COVER_3D:
-    Scr_AddConstString(param_1,scr_const.cover3d);
+    Scr_AddConstString(scrContext,scr_const.cover3d);
     return;
   case AI_COMBAT_NO_COVER:
-    Scr_AddConstString(param_1,scr_const.no_cover);
+    Scr_AddConstString(scrContext,scr_const.no_cover);
     return;
   case AI_COMBAT_AMBUSH:
-    Scr_AddConstString(param_1,scr_const.ambush);
+    Scr_AddConstString(scrContext,scr_const.ambush);
     return;
   case AI_COMBAT_AMBUSH_NODES_ONLY:
-    Scr_AddConstString(param_1,scr_const.ambush_nodes_only);
+    Scr_AddConstString(scrContext,scr_const.ambush_nodes_only);
     return;
   default:
                     /* WARNING: Subroutine does not return */
@@ -756,25 +755,25 @@ AIScriptedScr_GetCombatMode
 
 void __cdecl
 AIScriptedScr_SetGoalRadius
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  float fVar1;
+  float radius;
   undefined1 extraout_var [12];
-  undefined1 auVar2 [64];
+  undefined1 auVar1 [64];
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x104,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  fVar1 = Scr_GetFloat(param_1,0);
-  auVar2 = ZEXT1664(CONCAT124(extraout_var,fVar1));
-  if (fVar1 < 0.0) {
-    Scr_ParamError(COM_ERR_2943,param_1,0,"radius must be >= 0");
-    fVar1 = auVar2._0_4_;
+  radius = Scr_GetFloat(scrContext,0);
+  auVar1 = ZEXT1664(CONCAT124(extraout_var,radius));
+  if (radius < 0.0) {
+    Scr_ParamError(COM_ERR_2943,scrContext,0,"radius must be >= 0");
+    radius = auVar1._0_4_;
   }
-  AICommonInterface::SetGoalRadius((ai_goal_t *)&param_2->scriptGoal,fVar1);
+  AICommonInterface::SetGoalRadius((ai_goal_t *)&pSelf->scriptGoal,radius);
   return;
 }
 
@@ -807,27 +806,27 @@ AIScriptedScr_SetGoalRadius
 
 void __cdecl
 AIScriptedScr_SetGoalHeight
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   bool bVar1;
-  float fVar2;
+  float height;
   AIWrapper local_58;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x115,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  AIWrapper::AIWrapper(&local_58,param_2);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x116,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
   bVar1 = AICommonInterface::Use3DPathing((AICommonInterface *)local_58.m_pAI);
-  fVar2 = Scr_GetFloat(param_1,0);
-  AICommonInterface::SetGoalHeight((ai_goal_t *)&param_2->scriptGoal,fVar2,!bVar1);
+  height = Scr_GetFloat(scrContext,0);
+  AICommonInterface::SetGoalHeight((ai_goal_t *)&pSelf->scriptGoal,height,!bVar1);
   return;
 }
 
@@ -860,25 +859,25 @@ AIScriptedScr_SetGoalHeight
 
 void __cdecl
 AIScriptedScr_SetAvoidanceBlocking
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   int iVar1;
   AIWrapper local_58;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x124,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  AIWrapper::AIWrapper(&local_58,param_2);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x125,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  iVar1 = Scr_GetInt(param_1,0);
-  (param_2->avoidanceBlockedData).enabled = iVar1 != 0;
+  iVar1 = Scr_GetInt(scrContext,0);
+  (pSelf->avoidanceBlockedData).enabled = iVar1 != 0;
   if (iVar1 == 0) {
     AIScriptedInterface::ClearBlockingEntity(local_58.m_pAI);
   }
@@ -914,40 +913,40 @@ AIScriptedScr_SetAvoidanceBlocking
 
 void __cdecl
 AIScriptedScr_SetLastEnemySightPos
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   VariableType VVar1;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x137,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x138,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  if (param_3->type != F_VECTOR) {
+  if (pField->type != F_VECTOR) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x139,ASSERT_TYPE_ASSERT,"(pField->type == F_VECTOR)","%s");
   }
-  if (param_3->ofs != 0xb8) {
+  if (pField->ofs != 0xb8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x13a,ASSERT_TYPE_ASSERT,
                        "(pField->ofs == ( static_cast< intptr_t >( ( __builtin_offsetof(ai_scripted_t,sight.lastEnemySightPos) ) ) ))"
                        ,"%s");
   }
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 == VAR_UNDEFINED) {
-    *(undefined1 *)((longlong)&param_2->_padding_ + 7) = 0;
+    *(undefined1 *)((longlong)&pSelf->_padding_ + 7) = 0;
   }
   else {
-    Scr_GetVector(param_1,0,(vec3_t *)&param_2->_padding_);
-    *(undefined1 *)((longlong)&param_2->_padding_ + 7) = 1;
+    Scr_GetVector(scrContext,0,(vec3_t *)&pSelf->_padding_);
+    *(undefined1 *)((longlong)&pSelf->_padding_ + 7) = 1;
   }
   return;
 }
@@ -981,33 +980,33 @@ AIScriptedScr_SetLastEnemySightPos
 
 void __cdecl
 AIScriptedScr_GetLastEnemySightPos
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x14e,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x14f,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  if (param_3->type != F_VECTOR) {
+  if (pField->type != F_VECTOR) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x150,ASSERT_TYPE_ASSERT,"(pField->type == F_VECTOR)","%s");
   }
-  if (param_3->ofs != 0xb8) {
+  if (pField->ofs != 0xb8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x151,ASSERT_TYPE_ASSERT,
                        "(pField->ofs == ( static_cast< intptr_t >( ( __builtin_offsetof(ai_scripted_t,sight.lastEnemySightPos) ) ) ))"
                        ,"%s");
   }
-  if (*(char *)((longlong)&param_2->_padding_ + 7) != '\0') {
-    Scr_AddVector(param_1,(float *)&param_2->_padding_);
+  if (*(char *)((longlong)&pSelf->_padding_ + 7) != '\0') {
+    Scr_AddVector(scrContext,(float *)&pSelf->_padding_);
   }
   return;
 }
@@ -1052,19 +1051,19 @@ AIScriptedScr_GetLastEnemySightPos
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-AIScriptedScr_GetBadPath(scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+AIScriptedScr_GetBadPath(scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x160,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if ((param_2->_padding_ != 0) && (*(int *)(param_2->_padding_ + 0x78) == level.time)) {
-    Scr_AddBool(param_1,1);
+  if ((pSelf->_padding_ != 0) && (*(int *)(pSelf->_padding_ + 0x78) == level.time)) {
+    Scr_AddBool(scrContext,1);
     return;
   }
-  Scr_AddBool(param_1,0);
+  Scr_AddBool(scrContext,0);
   return;
 }
 
@@ -1099,7 +1098,7 @@ AIScriptedScr_GetBadPath(scrContext_t *param_1,ai_scripted_t *param_2,ai_scripte
 
 void __cdecl
 AIScriptedScr_GetLookaheadDir
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   undefined1 auStackY_58 [32];
@@ -1107,14 +1106,14 @@ AIScriptedScr_GetLookaheadDir
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x172,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if ((AINavigator *)param_2->_padding_ != (AINavigator *)0x0) {
-    Nav_GetLookaheadDir((AINavigator *)param_2->_padding_,&local_28);
-    Scr_AddVector(param_1,local_28.v);
+  if ((AINavigator *)pSelf->_padding_ != (AINavigator *)0x0) {
+    Nav_GetLookaheadDir((AINavigator *)pSelf->_padding_,&local_28);
+    Scr_AddVector(scrContext,local_28.v);
   }
   return;
 }
@@ -1148,23 +1147,23 @@ AIScriptedScr_GetLookaheadDir
 
 void __cdecl
 AIScriptedScr_GetLookaheadDist
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   bool bVar1;
-  float fVar2;
-  undefined1 auVar3 [64];
+  float value;
+  undefined1 auVar2 [64];
   
-  fVar2 = 0.0;
-  auVar3 = ZEXT1264(ZEXT812(0));
-  if ((AINavigator *)param_2->_padding_ != (AINavigator *)0x0) {
-    bVar1 = Nav_HasPath((AINavigator *)param_2->_padding_);
-    fVar2 = auVar3._0_4_;
+  value = 0.0;
+  auVar2 = ZEXT1264(ZEXT812(0));
+  if ((AINavigator *)pSelf->_padding_ != (AINavigator *)0x0) {
+    bVar1 = Nav_HasPath((AINavigator *)pSelf->_padding_);
+    value = auVar2._0_4_;
     if (bVar1) {
-      fVar2 = Nav_GetDistToNextCorner((AINavigator *)param_2->_padding_);
+      value = Nav_GetDistToNextCorner((AINavigator *)pSelf->_padding_);
     }
   }
-  Scr_AddFloat(param_1,fVar2);
+  Scr_AddFloat(scrContext,value);
   return;
 }
 
@@ -1196,36 +1195,36 @@ AIScriptedScr_GetLookaheadDist
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AIScriptedScr_SetTime(scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+AIScriptedScr_SetTime(scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",400,
                        ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x192,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  if (param_3->type != F_INT) {
+  if (pField->type != F_INT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x193,ASSERT_TYPE_ASSERT,"(pField->type == F_INT)","%s");
   }
-  fVar1 = Scr_GetFloat(param_1,0);
+  fVar1 = Scr_GetFloat(scrContext,0);
   auVar3._4_8_ = SUB128(ZEXT812(0),4);
   auVar3._0_4_ = fVar1 * 1000.0 + 0.5;
   auVar3._12_4_ = 0;
   auVar2._0_12_ = ZEXT412(0);
   auVar2._12_4_ = 0;
   auVar2 = vroundss_avx(auVar2,auVar3,1);
-  *(int *)((longlong)&param_2->_padding_ + param_3->ofs) = (int)auVar2._0_4_;
+  *(int *)((longlong)&pSelf->_padding_ + pField->ofs) = (int)auVar2._0_4_;
   return;
 }
 
@@ -1257,20 +1256,20 @@ AIScriptedScr_SetTime(scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_f
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AIScriptedScr_GetTime(scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+AIScriptedScr_GetTime(scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x1a0,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  if (param_3->type != F_INT) {
+  if (pField->type != F_INT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x1a1,ASSERT_TYPE_ASSERT,"(pField->type == F_INT)","%s");
   }
-  Scr_AddFloat(param_1,(float)*(int *)((longlong)&param_2->_padding_ + param_3->ofs) * 0.001);
+  Scr_AddFloat(scrContext,(float)*(int *)((longlong)&pSelf->_padding_ + pField->ofs) * 0.001);
   return;
 }
 
@@ -1302,28 +1301,28 @@ AIScriptedScr_GetTime(scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_f
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AIScriptedScr_SetSqr(scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+AIScriptedScr_SetSqr(scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   float fVar1;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x1ac,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x1b0,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  if (param_3->type != F_FLOAT) {
+  if (pField->type != F_FLOAT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x1b1,ASSERT_TYPE_ASSERT,"(pField->type == F_FLOAT)","%s");
   }
-  fVar1 = Scr_GetFloat(param_1,0);
-  *(float *)((longlong)&param_2->_padding_ + param_3->ofs) = fVar1 * fVar1;
+  fVar1 = Scr_GetFloat(scrContext,0);
+  *(float *)((longlong)&pSelf->_padding_ + pField->ofs) = fVar1 * fVar1;
   return;
 }
 
@@ -1355,20 +1354,20 @@ AIScriptedScr_SetSqr(scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fi
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AIScriptedScr_GetSqrt(scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+AIScriptedScr_GetSqrt(scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x1bf,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  if (param_3->type != F_FLOAT) {
+  if (pField->type != F_FLOAT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x1c0,ASSERT_TYPE_ASSERT,"(pField->type == F_FLOAT)","%s");
   }
-  Scr_AddFloat(param_1,SQRT(*(float *)((longlong)&param_2->_padding_ + param_3->ofs)));
+  Scr_AddFloat(scrContext,SQRT(*(float *)((longlong)&pSelf->_padding_ + pField->ofs)));
   return;
 }
 
@@ -1403,7 +1402,7 @@ AIScriptedScr_GetSqrt(scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_f
 
 void __cdecl
 AIScriptedScr_GetPathGoalPos
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *self,ai_scripted_fields_s *field)
 
 {
   bool bVar1;
@@ -1413,22 +1412,22 @@ AIScriptedScr_GetPathGoalPos
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (self == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x1cd,ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (field == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x1ce,ASSERT_TYPE_ASSERT,"(field)","%s");
   }
-  if (param_3->type != F_VECTOR) {
+  if (field->type != F_VECTOR) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x1cf,ASSERT_TYPE_ASSERT,"(field->type == F_VECTOR)","%s");
   }
-  AIWrapper::AIWrapper(&local_88,param_2);
+  AIWrapper::AIWrapper(&local_88,self);
   if (local_88.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
@@ -1436,7 +1435,7 @@ AIScriptedScr_GetPathGoalPos
   }
   bVar1 = AIScriptedInterface::GetPathGoalPos(local_88.m_pAI,&local_38);
   if (bVar1) {
-    Scr_AddVector(param_1,local_38.v);
+    Scr_AddVector(scrContext,local_38.v);
   }
   return;
 }
@@ -1470,35 +1469,35 @@ AIScriptedScr_GetPathGoalPos
 
 void __cdecl
 AIScriptedScr_GetPathPending
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *self,ai_scripted_fields_s *field)
 
 {
   longlong lVar1;
   AIWrapper local_58;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (self == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x1e1,ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (field == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x1e2,ASSERT_TYPE_ASSERT,"(field)","%s");
   }
-  if (param_3->type != F_BYTE) {
+  if (field->type != F_BYTE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x1e3,ASSERT_TYPE_ASSERT,"(field->type == F_BYTE)","%s");
   }
-  AIWrapper::AIWrapper(&local_58,param_2);
+  AIWrapper::AIWrapper(&local_58,self);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x1e5,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
   lVar1 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
-  Scr_AddBool(param_1,(uint)(*(char *)(lVar1 + 0xce8) == '\x01'));
+  Scr_AddBool(scrContext,(uint)(*(char *)(lVar1 + 0xce8) == '\x01'));
   return;
 }
 
@@ -1533,7 +1532,7 @@ AIScriptedScr_GetPathPending
 
 void __cdecl
 AIScriptedScr_GetRequestedGoalPos
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *self,ai_scripted_fields_s *field)
 
 {
   bool bVar1;
@@ -1544,22 +1543,22 @@ AIScriptedScr_GetRequestedGoalPos
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (self == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",500,
                        ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (field == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x1f5,ASSERT_TYPE_ASSERT,"(field)","%s");
   }
-  if (param_3->type != F_VECTOR) {
+  if (field->type != F_VECTOR) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x1f6,ASSERT_TYPE_ASSERT,"(field->type == F_VECTOR)","%s");
   }
-  AIWrapper::AIWrapper(&local_88,param_2);
+  AIWrapper::AIWrapper(&local_88,self);
   if (local_88.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
@@ -1579,7 +1578,7 @@ AIScriptedScr_GetRequestedGoalPos
                          0x1ff,ASSERT_TYPE_ASSERT,"(pScripted->pNavigator)","%s");
     }
     (**(code **)(**(longlong **)(lVar2 + 0x188) + 0x30))(*(longlong **)(lVar2 + 0x188),local_38);
-    Scr_AddVector(param_1,local_38);
+    Scr_AddVector(scrContext,local_38);
   }
   return;
 }
@@ -1614,8 +1613,7 @@ AIScriptedScr_GetRequestedGoalPos
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AIScriptedScr_GetVelocity
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+AIScriptedScr_GetVelocity(scrContext_t *scrContext,ai_scripted_t *self,ai_scripted_fields_s *field)
 
 {
   undefined1 auStackY_b8 [32];
@@ -1624,29 +1622,29 @@ AIScriptedScr_GetVelocity
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (self == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x207,ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (field == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x208,ASSERT_TYPE_ASSERT,"(field)","%s");
   }
-  if (param_3->type != F_VECTOR) {
+  if (field->type != F_VECTOR) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x209,ASSERT_TYPE_ASSERT,"(field->type == F_VECTOR)","%s");
   }
-  AIWrapper::AIWrapper(&local_88,param_2);
+  AIWrapper::AIWrapper(&local_88,self);
   if (local_88.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x20b,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
   (**(code **)((local_88.m_pAI)->_padding_ + 0x10))(local_88.m_pAI,local_38);
-  Scr_AddVector(param_1,local_38);
+  Scr_AddVector(scrContext,local_38);
   return;
 }
 
@@ -1679,38 +1677,38 @@ AIScriptedScr_GetVelocity
 
 void __cdecl
 AIScriptedScr_GetGroundType
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int iTypeIndex;
+  char *value;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x21a,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x21b,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  if (param_3->type != F_STRING) {
+  if (pField->type != F_STRING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x21c,ASSERT_TYPE_ASSERT,"(pField->type == F_STRING)","%s");
   }
-  if (param_3->ofs != 0x854) {
+  if (pField->ofs != 0x854) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x21d,ASSERT_TYPE_ASSERT,
                        "(pField->ofs == ( static_cast< intptr_t >( ( __builtin_offsetof(ai_scripted_t,Physics.iSurfaceType) ) ) ))"
                        ,"%s");
   }
-  iVar1 = (param_2->Physics).iSurfaceType;
-  if (iVar1 != 0) {
-    pcVar2 = Com_SurfaceTypeToName(iVar1);
-    Scr_AddString(param_1,pcVar2);
+  iTypeIndex = (pSelf->Physics).iSurfaceType;
+  if (iTypeIndex != 0) {
+    value = Com_SurfaceTypeToName(iTypeIndex);
+    Scr_AddString(scrContext,value);
   }
   return;
 }
@@ -1744,15 +1742,15 @@ AIScriptedScr_GetGroundType
 
 void __cdecl
 AIScriptedScr_GetStairsState
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x22d,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (AI_STAIRS_DOWN < (param_2->Physics).stairsState) {
+  if (AI_STAIRS_DOWN < (pSelf->Physics).stairsState) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x22e,ASSERT_TYPE_ASSERT,
@@ -1760,7 +1758,7 @@ AIScriptedScr_GetStairsState
                        "pSelf->Physics.stairsState doesn\'t index NUM_STAIRS_STATES\n\t%i not in [0, %i)"
                       );
   }
-  Scr_AddConstString(param_1,*AIStairsStates[(int)(param_2->Physics).stairsState]);
+  Scr_AddConstString(scrContext,*AIStairsStates[(int)(pSelf->Physics).stairsState]);
   return;
 }
 
@@ -1792,18 +1790,18 @@ AIScriptedScr_GetStairsState
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AIScriptedScr_SetJumping(scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+AIScriptedScr_SetJumping(scrContext_t *scrContext,ai_scripted_t *self,ai_scripted_fields_s *field)
 
 {
   int iVar1;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (self == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x23d,ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  iVar1 = Scr_GetInt(param_1,0);
-  (param_2->Physics).bJumping = iVar1 == 1;
+  iVar1 = Scr_GetInt(scrContext,0);
+  (self->Physics).bJumping = iVar1 == 1;
   return;
 }
 
@@ -1836,18 +1834,18 @@ AIScriptedScr_SetJumping(scrContext_t *param_1,ai_scripted_t *param_2,ai_scripte
 
 void __cdecl
 AIScriptedScr_SetTrackMoverUp
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *self,ai_scripted_fields_s *field)
 
 {
   int iVar1;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (self == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x252,ASSERT_TYPE_ASSERT,"(self)","%s");
   }
-  iVar1 = Scr_GetInt(param_1,0);
-  (param_2->Physics).bTrackMoverUp = iVar1 == 1;
+  iVar1 = Scr_GetInt(scrContext,0);
+  (self->Physics).bTrackMoverUp = iVar1 == 1;
   return;
 }
 
@@ -1880,19 +1878,19 @@ AIScriptedScr_SetTrackMoverUp
 
 void __cdecl
 AIScriptedScr_GetTakeDamage
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *self,ai_scripted_fields_s *field)
 
 {
   bool bVar1;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (self == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x267,ASSERT_TYPE_ASSERT,"(self)","%s");
   }
   bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal((void *)(param_2->_padding_ + 0xc),ACTIVE,0x10);
-  Scr_AddInt(param_1,(uint)bVar1);
+          ::TestFlagInternal((void *)(self->_padding_ + 0xc),ACTIVE,0x10);
+  Scr_AddInt(scrContext,(uint)bVar1);
   return;
 }
 
@@ -1925,26 +1923,26 @@ AIScriptedScr_GetTakeDamage
 
 void __cdecl
 AIScriptedScr_SetAlertLevel
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *self,ai_scripted_fields_s *pField)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
-  char *pcVar3;
+  scr_string_t alertLevel;
+  char *error;
   AIWrapper local_58;
   
-  sVar2 = Scr_GetConstString(param_1,0);
-  AIWrapper::AIWrapper(&local_58,param_2);
+  alertLevel = Scr_GetConstString(scrContext,0);
+  AIWrapper::AIWrapper(&local_58,self);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x276,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  bVar1 = AIScriptedInterface::SetAlertLevel(local_58.m_pAI,sVar2);
+  bVar1 = AIScriptedInterface::SetAlertLevel(local_58.m_pAI,alertLevel);
   if (!bVar1) {
-    SL_ConvertToString(sVar2);
-    pcVar3 = va("unknown alert level \'%s\'\n");
-    Scr_Error(COM_ERR_2944,param_1,pcVar3);
+    SL_ConvertToString(alertLevel);
+    error = va("unknown alert level \'%s\'\n");
+    Scr_Error(COM_ERR_2944,scrContext,error);
   }
   return;
 }
@@ -1978,20 +1976,20 @@ AIScriptedScr_SetAlertLevel
 
 void __cdecl
 AIScriptedScr_GetAlertLevel
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *self,ai_scripted_fields_s *pField)
 
 {
-  scr_string_t sVar1;
+  scr_string_t value;
   AIWrapper local_58;
   
-  AIWrapper::AIWrapper(&local_58,param_2);
+  AIWrapper::AIWrapper(&local_58,self);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x285,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  sVar1 = AIScriptedInterface::GetAlertLevel(local_58.m_pAI);
-  Scr_AddConstString(param_1,sVar1);
+  value = AIScriptedInterface::GetAlertLevel(local_58.m_pAI);
+  Scr_AddConstString(scrContext,value);
   return;
 }
 
@@ -2023,30 +2021,30 @@ AIScriptedScr_GetAlertLevel
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-AIScriptedScr_SetUsable(scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+AIScriptedScr_SetUsable(scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  gentity_s *pgVar1;
-  int iVar2;
+  gentity_s *ent;
+  int iVar1;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x291,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x295,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  pgVar1 = (gentity_s *)param_2->_padding_;
-  if (pgVar1 == (gentity_s *)0x0) {
+  ent = (gentity_s *)pSelf->_padding_;
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x299,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  iVar2 = Scr_GetInt(param_1,0);
-  G_PlayerUse_SetEntityUsable(pgVar1,iVar2 != 0);
+  iVar1 = Scr_GetInt(scrContext,0);
+  G_PlayerUse_SetEntityUsable(ent,iVar1 != 0);
   return;
 }
 
@@ -2078,25 +2076,25 @@ AIScriptedScr_SetUsable(scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-AIScriptedScr_GetUsable(scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+AIScriptedScr_GetUsable(scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x2a6,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x2a7,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  if (param_2->_padding_ == 0) {
+  if (pSelf->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x2aa,ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  Scr_AddInt(param_1,*(uint *)(param_2->_padding_ + 0x1a0) >> 0x1d & 1);
+  Scr_AddInt(scrContext,*(uint *)(pSelf->_padding_ + 0x1a0) >> 0x1d & 1);
   return;
 }
 
@@ -2129,33 +2127,33 @@ AIScriptedScr_GetUsable(scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted
 
 void __cdecl
 AIScriptedScr_SetUnitType
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
-  char *pcVar3;
+  scr_string_t unitTypeString;
+  char *pcVar2;
   AIWrapper local_58;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x2b8,ASSERT_TYPE_ASSERT,"( pSelf )","%s");
   }
-  pcVar3 = Scr_GetString(param_1,0);
-  sVar2 = SL_FindLowercaseString(pcVar3);
-  AIWrapper::AIWrapper(&local_58,param_2);
+  pcVar2 = Scr_GetString(scrContext,0);
+  unitTypeString = SL_FindLowercaseString(pcVar2);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x2bd,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  bVar1 = AIScriptedInterface::SetUnitType(local_58.m_pAI,sVar2);
+  bVar1 = AIScriptedInterface::SetUnitType(local_58.m_pAI,unitTypeString);
   if (!bVar1) {
-    pcVar3 = va(
+    pcVar2 = va(
                "unknown type \'%s\', should be soldier, civilian, dog, alien, zombie, juggernaut, suicidebomber\n"
                );
-    Scr_Error(COM_ERR_2945,param_1,pcVar3);
+    Scr_Error(COM_ERR_2945,scrContext,pcVar2);
   }
   return;
 }
@@ -2189,25 +2187,25 @@ AIScriptedScr_SetUnitType
 
 void __cdecl
 AIScriptedScr_GetUnitType
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  scr_string_t sVar1;
+  scr_string_t value;
   AIWrapper local_58;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x2cd,ASSERT_TYPE_ASSERT,"( pSelf )","%s");
   }
-  AIWrapper::AIWrapper(&local_58,param_2);
+  AIWrapper::AIWrapper(&local_58,pSelf);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x2cf,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  sVar1 = AIScriptedInterface::GetUnitType(local_58.m_pAI);
-  Scr_AddConstString(param_1,sVar1);
+  value = AIScriptedInterface::GetUnitType(local_58.m_pAI);
+  Scr_AddConstString(scrContext,value);
   return;
 }
 
@@ -2241,37 +2239,37 @@ AIScriptedScr_GetUnitType
 
 void __cdecl
 AIScriptedScr_GetMoveMode
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   uchar uVar1;
-  scr_string_t sVar2;
+  scr_string_t value;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x2dc,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x2dd,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  if (param_3->type != F_STRING) {
+  if (pField->type != F_STRING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x2de,ASSERT_TYPE_ASSERT,"(pField->type == F_STRING)","%s");
   }
-  if (param_3->ofs == 0x72b) {
-    uVar1 = param_2->moveMode;
-    sVar2 = scr_const.stop;
-    if (((uVar1 != '\0') && (sVar2 = scr_const.walk, uVar1 != '\x01')) &&
-       (sVar2 = scr_const.run, uVar1 != '\x02')) {
+  if (pField->ofs == 0x72b) {
+    uVar1 = pSelf->moveMode;
+    value = scr_const.stop;
+    if (((uVar1 != '\0') && (value = scr_const.walk, uVar1 != '\x01')) &&
+       (value = scr_const.run, uVar1 != '\x02')) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                          0x2f0,ASSERT_TYPE_ASSERT,"","unhandled");
     }
-    Scr_AddConstString(param_1,sVar2);
+    Scr_AddConstString(scrContext,value);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2310,23 +2308,23 @@ AIScriptedScr_GetMoveMode
 
 void __cdecl
 AIScriptedScr_GetDamageMOD
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x2fd,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  if (param_3->type != F_INT) {
+  if (pField->type != F_INT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x2fe,ASSERT_TYPE_ASSERT,"(pField->type == F_INT)","%s");
   }
-  Scr_AddConstString(param_1,**(scr_string_t **)
-                               (&g_combat_modNames +
-                               (longlong)*(int *)((longlong)&param_2->_padding_ + param_3->ofs) * 8)
-                    );
+  Scr_AddConstString(scrContext,
+                     **(scr_string_t **)
+                       (&g_combat_modNames +
+                       (longlong)*(int *)((longlong)&pSelf->_padding_ + pField->ofs) * 8));
   return;
 }
 
@@ -2361,7 +2359,7 @@ AIScriptedScr_GetDamageMOD
 
 void __cdecl
 AIScriptedScr_SetCurrentWeapon
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   undefined1 auStackY_f8 [32];
@@ -2371,23 +2369,23 @@ AIScriptedScr_SetCurrentWeapon
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x30a,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x30b,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  if (param_3->type != F_WEAPON) {
+  if (pField->type != F_WEAPON) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x30c,ASSERT_TYPE_ASSERT,"(pField->type == F_WEAPON)","%s");
   }
-  GScr_Main_GetWeaponParam(param_1,0,&local_68,local_c8);
-  AIWrapper::AIWrapper(&local_b8,param_2);
+  GScr_Main_GetWeaponParam(scrContext,0,&local_68,local_c8);
+  AIWrapper::AIWrapper(&local_b8,pSelf);
   if (local_b8.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
@@ -2427,37 +2425,37 @@ AIScriptedScr_SetCurrentWeapon
 
 void __cdecl
 AIScriptedScr_GetCurrentStance
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   ai_stance_e aVar1;
-  scr_string_t sVar2;
+  scr_string_t value;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x319,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x31a,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  if (param_3->type != F_STRING) {
+  if (pField->type != F_STRING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x31b,ASSERT_TYPE_ASSERT,"(pField->type == F_STRING)","%s");
   }
-  if (param_3->ofs == 0x6c0) {
-    aVar1 = param_2->eCurrentStance;
-    sVar2 = scr_const.stand;
-    if (((aVar1 != STANCE_STAND) && (sVar2 = scr_const.crouch, aVar1 != STANCE_CROUCH)) &&
-       (sVar2 = scr_const.prone, aVar1 != STANCE_PRONE)) {
+  if (pField->ofs == 0x6c0) {
+    aVar1 = pSelf->eCurrentStance;
+    value = scr_const.stand;
+    if (((aVar1 != STANCE_STAND) && (value = scr_const.crouch, aVar1 != STANCE_CROUCH)) &&
+       (value = scr_const.prone, aVar1 != STANCE_PRONE)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                          0x32d,ASSERT_TYPE_ASSERT,"","unhandled");
     }
-    Scr_AddConstString(param_1,sVar2);
+    Scr_AddConstString(scrContext,value);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2497,37 +2495,37 @@ AIScriptedScr_GetCurrentStance
 
 void __cdecl
 AIScriptedScr_SetCurrentStance
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   scr_string_t sVar1;
-  char *pcVar2;
+  char *error;
   AIWrapper local_58;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x334,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x335,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  if (param_3->type != F_STRING) {
+  if (pField->type != F_STRING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x336,ASSERT_TYPE_ASSERT,"(pField->type == F_STRING)","%s");
   }
-  if (param_3->ofs != 0x6c0) {
+  if (pField->ofs != 0x6c0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x337,ASSERT_TYPE_ASSERT,
                        "(pField->ofs == ( static_cast< intptr_t >( ( __builtin_offsetof(ai_scripted_t,eCurrentStance) ) ) ))"
                        ,"%s");
   }
-  AIWrapper::AIWrapper(&local_58,param_2);
-  sVar1 = Scr_GetConstString(param_1,0);
+  AIWrapper::AIWrapper(&local_58,pSelf);
+  sVar1 = Scr_GetConstString(scrContext,0);
   if (sVar1 == scr_const.stand) {
     AIScriptedInterface::SetCurrentStance(local_58.m_pAI,STANCE_STAND);
   }
@@ -2538,9 +2536,9 @@ AIScriptedScr_SetCurrentStance
     AIScriptedInterface::SetCurrentStance(local_58.m_pAI,STANCE_PRONE);
   }
   else {
-    Scr_GetString(param_1,0);
-    pcVar2 = va("Invalid stance %s.");
-    Scr_Error(COM_ERR_2946,param_1,pcVar2);
+    Scr_GetString(scrContext,0);
+    error = va("Invalid stance %s.");
+    Scr_Error(COM_ERR_2946,scrContext,error);
   }
   return;
 }
@@ -2574,36 +2572,36 @@ AIScriptedScr_SetCurrentStance
 
 void __cdecl
 AIScriptedScr_GetPathNode
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  ushort uVar1;
-  bool bVar2;
-  pathnode_t *ppVar3;
+  ushort iNode;
+  bool bVar1;
+  pathnode_t *node;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x356,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x357,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  if (param_3->type != F_SHORT) {
+  if (pField->type != F_SHORT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x358,ASSERT_TYPE_ASSERT,"(pField->type == F_SHORT)","%s");
   }
-  uVar1 = *(ushort *)((longlong)&param_2->_padding_ + param_3->ofs);
-  bVar2 = Path_NodeValid(uVar1);
-  if (bVar2) {
-    ppVar3 = Path_ConvertIndexToNode(uVar1);
-    Scr_AddPathnode(ppVar3);
+  iNode = *(ushort *)((longlong)&pSelf->_padding_ + pField->ofs);
+  bVar1 = Path_NodeValid(iNode);
+  if (bVar1) {
+    node = Path_ConvertIndexToNode(iNode);
+    Scr_AddPathnode(node);
   }
   else {
-    Scr_AddUndefined(param_1);
+    Scr_AddUndefined(scrContext);
   }
   return;
 }
@@ -2649,44 +2647,44 @@ AIScriptedScr_GetPathNode
 
 void __cdecl
 AIScriptedScr_SetCoverNode
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   ushort uVar1;
   VariableType VVar2;
   ushort uVar3;
-  pathnode_t *ppVar4;
+  pathnode_t *node;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x363,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x364,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  if (param_3->type != F_SHORT) {
+  if (pField->type != F_SHORT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x365,ASSERT_TYPE_ASSERT,"(pField->type == F_SHORT)","%s");
   }
-  VVar2 = Scr_GetType(param_1,0);
+  VVar2 = Scr_GetType(scrContext,0);
   if (VVar2 != VAR_UNDEFINED) {
-    ppVar4 = Scr_GetPathnode(param_1,0);
-    if (ppVar4 != (pathnode_t *)0x0) {
-      uVar3 = Path_ConvertNodeToIndex(ppVar4);
+    node = Scr_GetPathnode(scrContext,0);
+    if (node != (pathnode_t *)0x0) {
+      uVar3 = Path_ConvertNodeToIndex(node);
       goto LAB_140c86998;
     }
   }
   uVar3 = 0xffff;
 LAB_140c86998:
-  uVar1 = (param_2->coverInfo).nodeID;
-  if ((uVar3 != uVar1) && ((param_2->coverInfo).prevNodeID = uVar1, uVar3 != 0xffff)) {
-    (param_2->coverInfo).startTime = level.time;
+  uVar1 = (pSelf->coverInfo).nodeID;
+  if ((uVar3 != uVar1) && ((pSelf->coverInfo).prevNodeID = uVar1, uVar3 != 0xffff)) {
+    (pSelf->coverInfo).startTime = level.time;
   }
-  (param_2->coverInfo).nodeID = uVar3;
+  (pSelf->coverInfo).nodeID = uVar3;
   return;
 }
 
@@ -2719,39 +2717,39 @@ LAB_140c86998:
 
 void __cdecl
 AIScriptedScr_SetGunPoseOverride
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   VariableType VVar1;
   AIGunAdditiveOptions AVar2;
-  scr_string_t sVar3;
-  char *pcVar4;
-  AIGunAdditiveOptions *pAVar5;
+  scr_string_t pose;
+  char *error;
+  AIGunAdditiveOptions *pAVar3;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x379,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x37a,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  pAVar5 = (AIGunAdditiveOptions *)((longlong)&param_2->_padding_ + param_3->ofs);
-  VVar1 = Scr_GetType(param_1,0);
+  pAVar3 = (AIGunAdditiveOptions *)((longlong)&pSelf->_padding_ + pField->ofs);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 == VAR_UNDEFINED) {
-    *pAVar5 = COUNT;
+    *pAVar3 = COUNT;
   }
   else {
-    sVar3 = Scr_GetConstString(param_1,0);
-    AVar2 = AI_StringToGunPose(sVar3);
+    pose = Scr_GetConstString(scrContext,0);
+    AVar2 = AI_StringToGunPose(pose);
     if (AVar2 == COUNT) {
-      Scr_GetString(param_1,0);
-      pcVar4 = va("Invalid gun pose override %s");
-      Scr_Error(COM_ERR_2947,param_1,pcVar4);
+      Scr_GetString(scrContext,0);
+      error = va("Invalid gun pose override %s");
+      Scr_Error(COM_ERR_2947,scrContext,error);
     }
-    *pAVar5 = AVar2;
+    *pAVar3 = AVar2;
   }
   return;
 }
@@ -2785,25 +2783,24 @@ AIScriptedScr_SetGunPoseOverride
 
 void __cdecl
 AIScriptedScr_GetGunPoseOverride
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  scr_string_t sVar1;
+  scr_string_t value;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x38f,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x390,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  sVar1 = AI_GunPoseToString(*(AIGunAdditiveOptions *)((longlong)&param_2->_padding_ + param_3->ofs)
-                            );
-  if (sVar1 != 0) {
-    Scr_AddConstString(param_1,sVar1);
+  value = AI_GunPoseToString(*(AIGunAdditiveOptions *)((longlong)&pSelf->_padding_ + pField->ofs));
+  if (value != 0) {
+    Scr_AddConstString(scrContext,value);
   }
   return;
 }
@@ -2838,50 +2835,50 @@ AIScriptedScr_GetGunPoseOverride
 
 void __cdecl
 AIScriptedScr_SetShootStyleOverride
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   VariableType VVar1;
   scr_string_t sVar2;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x39b,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 != VAR_UNDEFINED) {
-    sVar2 = Scr_GetConstString(param_1,0);
+    sVar2 = Scr_GetConstString(scrContext,0);
     if (sVar2 == scr_const.full) {
-      (param_2->combat).shootStyleOverride = FULL;
+      (pSelf->combat).shootStyleOverride = FULL;
       return;
     }
     if (sVar2 == scr_const.semi) {
-      (param_2->combat).shootStyleOverride = SEMI;
+      (pSelf->combat).shootStyleOverride = SEMI;
       return;
     }
     if (sVar2 == scr_const.single) {
-      (param_2->combat).shootStyleOverride = SINGLE;
+      (pSelf->combat).shootStyleOverride = SINGLE;
       return;
     }
     if (sVar2 == scr_const.burst) {
-      (param_2->combat).shootStyleOverride = BURST;
+      (pSelf->combat).shootStyleOverride = BURST;
       return;
     }
     if (sVar2 == scr_const.auto_shoot) {
-      (param_2->combat).shootStyleOverride = AUTO;
+      (pSelf->combat).shootStyleOverride = AUTO;
       return;
     }
     if (sVar2 == scr_const.mg) {
-      (param_2->combat).shootStyleOverride = MG;
+      (pSelf->combat).shootStyleOverride = MG;
       return;
     }
     if (sVar2 == scr_const.rack) {
-      (param_2->combat).shootStyleOverride = RACK;
+      (pSelf->combat).shootStyleOverride = RACK;
       return;
     }
   }
-  (param_2->combat).shootStyleOverride = NUMSTYLES;
+  (pSelf->combat).shootStyleOverride = NUMSTYLES;
   return;
 }
 
@@ -2915,33 +2912,33 @@ AIScriptedScr_SetShootStyleOverride
 
 void __cdecl
 AIScriptedScr_GetShootStyleOverride
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  switch((param_2->combat).shootStyleOverride) {
+  switch((pSelf->combat).shootStyleOverride) {
   case SINGLE:
-    Scr_AddConstString(param_1,scr_const.single);
+    Scr_AddConstString(scrContext,scr_const.single);
     return;
   case BURST:
-    Scr_AddConstString(param_1,scr_const.burst);
+    Scr_AddConstString(scrContext,scr_const.burst);
     return;
   case SEMI:
-    Scr_AddConstString(param_1,scr_const.semi);
+    Scr_AddConstString(scrContext,scr_const.semi);
     return;
   case AUTO:
-    Scr_AddConstString(param_1,scr_const.auto_shoot);
+    Scr_AddConstString(scrContext,scr_const.auto_shoot);
     return;
   case FULL:
-    Scr_AddConstString(param_1,scr_const.full);
+    Scr_AddConstString(scrContext,scr_const.full);
     return;
   case MG:
-    Scr_AddConstString(param_1,scr_const.mg);
+    Scr_AddConstString(scrContext,scr_const.mg);
     return;
   case RACK:
-    Scr_AddConstString(param_1,scr_const.rack);
+    Scr_AddConstString(scrContext,scr_const.rack);
     return;
   default:
-    Scr_AddUndefined(param_1);
+    Scr_AddUndefined(scrContext);
     return;
   }
 }
@@ -2975,7 +2972,7 @@ AIScriptedScr_GetShootStyleOverride
 
 void __cdecl
 AIScriptedScr_SetInCombat
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   int iVar1;
@@ -2983,13 +2980,12 @@ AIScriptedScr_SetInCombat
   uint uVar3;
   bool bVar4;
   
-  iVar1 = Scr_GetInt(param_1,0);
+  iVar1 = Scr_GetInt(scrContext,0);
   bVar4 = iVar1 != 0;
-  if ((bVar4 != (param_2->combat).bInCombat) && ((longlong *)param_2->_padding_ != (longlong *)0x0))
-  {
-    uVar2 = (**(code **)(*(longlong *)param_2->_padding_ + 0x58))();
+  if ((bVar4 != (pSelf->combat).bInCombat) && ((longlong *)pSelf->_padding_ != (longlong *)0x0)) {
+    uVar2 = (**(code **)(*(longlong *)pSelf->_padding_ + 0x58))();
     if (uVar2 != 0) {
-      iVar1 = *(int *)(param_2->_padding_ + 0x10);
+      iVar1 = *(int *)(pSelf->_padding_ + 0x10);
       if (iVar1 == 2) {
         uVar3 = 0x20;
       }
@@ -3006,11 +3002,11 @@ AIScriptedScr_SetInCombat
       else {
         uVar2 = uVar2 & ~uVar3;
       }
-      (**(code **)(*(longlong *)param_2->_padding_ + 0x60))((longlong *)param_2->_padding_,uVar2);
+      (**(code **)(*(longlong *)pSelf->_padding_ + 0x60))((longlong *)pSelf->_padding_,uVar2);
     }
   }
 LAB_140c86f28:
-  (param_2->combat).bInCombat = bVar4;
+  (pSelf->combat).bInCombat = bVar4;
   return;
 }
 
@@ -3043,18 +3039,18 @@ LAB_140c86f28:
 
 void __cdecl
 AIScriptedScr_SetSmartFacingPos
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   VariableType VVar1;
   
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 == VAR_UNDEFINED) {
-    param_2->bSmartFacingPosValid = false;
+    pSelf->bSmartFacingPosValid = false;
     return;
   }
-  Scr_GetVector(param_1,0,&param_2->smartFacingPos);
-  param_2->bSmartFacingPosValid = true;
+  Scr_GetVector(scrContext,0,&pSelf->smartFacingPos);
+  pSelf->bSmartFacingPosValid = true;
   return;
 }
 
@@ -3087,11 +3083,11 @@ AIScriptedScr_SetSmartFacingPos
 
 void __cdecl
 AIScriptedScr_GetSmartFacingPos
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  if (param_2->bSmartFacingPosValid != false) {
-    Scr_AddVector(param_1,(param_2->smartFacingPos).v);
+  if (pSelf->bSmartFacingPosValid != false) {
+    Scr_AddVector(scrContext,(pSelf->smartFacingPos).v);
     return;
   }
   return;
@@ -3126,18 +3122,18 @@ AIScriptedScr_GetSmartFacingPos
 
 void __cdecl
 AIScriptedScr_SetStringAllowUndefined
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   VariableType VVar1;
-  scr_string_t sVar2;
+  scr_string_t from;
   
-  sVar2 = 0;
-  VVar1 = Scr_GetType(param_1,0);
+  from = 0;
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 != VAR_UNDEFINED) {
-    sVar2 = Scr_GetConstString(param_1,0);
+    from = Scr_GetConstString(scrContext,0);
   }
-  Scr_SetString((scr_string_t *)((longlong)&param_2->_padding_ + param_3->ofs),sVar2);
+  Scr_SetString((scr_string_t *)((longlong)&pSelf->_padding_ + pField->ofs),from);
   return;
 }
 
@@ -3170,25 +3166,25 @@ AIScriptedScr_SetStringAllowUndefined
 
 void __cdecl
 AIScriptedScr_GetStringAllowUndefined
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  scr_string_t sVar1;
-  VariableValue *pVVar2;
+  scr_string_t stringValue;
+  VariableValue *variable;
   
-  sVar1 = *(scr_string_t *)((longlong)&param_2->_padding_ + param_3->ofs);
-  if (sVar1 == 0) {
+  stringValue = *(scr_string_t *)((longlong)&pSelf->_padding_ + pField->ofs);
+  if (stringValue == 0) {
     return;
   }
-  if (sVar1 == 0) {
+  if (stringValue == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_vm.cpp",0x2a17,
                        ASSERT_TYPE_ASSERT,"( value != ( static_cast< scr_string_t >( 0 ) ) )","%s");
   }
-  pVVar2 = IncInParam(param_1);
-  pVVar2->type = VAR_STRING;
-  Scr_SetStringValue(pVVar2,sVar1);
-  SL_AddRefToString(sVar1);
+  variable = IncInParam(scrContext);
+  variable->type = VAR_STRING;
+  Scr_SetStringValue(variable,stringValue);
+  SL_AddRefToString(stringValue);
   return;
 }
 
@@ -3222,28 +3218,28 @@ AIScriptedScr_GetStringAllowUndefined
 
 void __cdecl
 AIScriptedScr_SetFacialState
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  scr_string_t sVar1;
-  char *pcVar2;
+  scr_string_t stringValue;
+  char *error;
   
-  sVar1 = Scr_GetConstString(param_1,0);
-  if (sVar1 == scr_const.ASM) {
-    param_2->facialState = ASM;
+  stringValue = Scr_GetConstString(scrContext,0);
+  if (stringValue == scr_const.ASM) {
+    pSelf->facialState = ASM;
     return;
   }
-  if (sVar1 == scr_const.filler) {
-    param_2->facialState = FILLER;
+  if (stringValue == scr_const.filler) {
+    pSelf->facialState = FILLER;
     return;
   }
-  if (sVar1 == scr_const.animscripted) {
-    param_2->facialState = ANIMSCRIPTED;
+  if (stringValue == scr_const.animscripted) {
+    pSelf->facialState = ANIMSCRIPTED;
     return;
   }
-  SL_ConvertToString(sVar1);
-  pcVar2 = va("Invalid facial state %s");
-  Scr_Error(COM_ERR_6492,param_1,pcVar2);
+  SL_ConvertToString(stringValue);
+  error = va("Invalid facial state %s");
+  Scr_Error(COM_ERR_6492,scrContext,error);
   return;
 }
 
@@ -3277,24 +3273,24 @@ AIScriptedScr_SetFacialState
 
 void __cdecl
 AIScriptedScr_GetFacialState
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   FacialState FVar1;
   
-  FVar1 = param_2->facialState;
+  FVar1 = pSelf->facialState;
   if (FVar1 == ASM) {
-    Scr_AddConstString(param_1,scr_const.ASM);
+    Scr_AddConstString(scrContext,scr_const.ASM);
     return;
   }
   if (FVar1 != FILLER) {
     if (FVar1 == ANIMSCRIPTED) {
-      Scr_AddConstString(param_1,scr_const.animscripted);
+      Scr_AddConstString(scrContext,scr_const.animscripted);
       return;
     }
     return;
   }
-  Scr_AddConstString(param_1,scr_const.filler);
+  Scr_AddConstString(scrContext,scr_const.filler);
   return;
 }
 
@@ -3327,18 +3323,18 @@ AIScriptedScr_GetFacialState
 
 void __cdecl
 AIScriptedScr_SetGoodShootPos
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   VariableType VVar1;
   
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 == VAR_UNDEFINED) {
-    param_2->bGoodShootPos = false;
+    pSelf->bGoodShootPos = false;
     return;
   }
-  param_2->bGoodShootPos = true;
-  Scr_GetVector(param_1,0,&param_2->vGoodShootPos);
+  pSelf->bGoodShootPos = true;
+  Scr_GetVector(scrContext,0,&pSelf->vGoodShootPos);
   return;
 }
 
@@ -3371,11 +3367,11 @@ AIScriptedScr_SetGoodShootPos
 
 void __cdecl
 AIScriptedScr_GetGoodShootPos
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  if (param_2->bGoodShootPos != false) {
-    Scr_AddVector(param_1,(param_2->vGoodShootPos).v);
+  if (pSelf->bGoodShootPos != false) {
+    Scr_AddVector(scrContext,(pSelf->vGoodShootPos).v);
     return;
   }
   return;
@@ -3410,20 +3406,20 @@ AIScriptedScr_GetGoodShootPos
 
 void __cdecl
 AIScriptedScr_SetDesiredTurnYaw
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   VariableType VVar1;
   float fVar2;
   
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 == VAR_UNDEFINED) {
-    param_2->bDesiredTurnYawValid = false;
+    pSelf->bDesiredTurnYawValid = false;
     return;
   }
-  fVar2 = Scr_GetFloat(param_1,0);
-  param_2->desiredTurnYaw = fVar2;
-  param_2->bDesiredTurnYawValid = true;
+  fVar2 = Scr_GetFloat(scrContext,0);
+  pSelf->desiredTurnYaw = fVar2;
+  pSelf->bDesiredTurnYawValid = true;
   return;
 }
 
@@ -3456,11 +3452,11 @@ AIScriptedScr_SetDesiredTurnYaw
 
 void __cdecl
 AIScriptedScr_GetDesiredTurnYaw
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  if (param_2->bDesiredTurnYawValid != false) {
-    Scr_AddFloat(param_1,param_2->desiredTurnYaw);
+  if (pSelf->bDesiredTurnYawValid != false) {
+    Scr_AddFloat(scrContext,pSelf->desiredTurnYaw);
     return;
   }
   return;
@@ -3495,18 +3491,18 @@ AIScriptedScr_GetDesiredTurnYaw
 
 void __cdecl
 AIScriptedScr_SetLastEnemySightPosOld
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
   VariableType VVar1;
   
-  VVar1 = Scr_GetType(param_1,0);
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 == VAR_UNDEFINED) {
-    *(undefined1 *)&param_2->_padding_ = 0;
+    *(undefined1 *)&pSelf->_padding_ = 0;
     return;
   }
-  *(undefined1 *)&param_2->_padding_ = 1;
-  Scr_GetVector(param_1,0,(vec3_t *)((longlong)&param_2->_padding_ + 4));
+  *(undefined1 *)&pSelf->_padding_ = 1;
+  Scr_GetVector(scrContext,0,(vec3_t *)((longlong)&pSelf->_padding_ + 4));
   return;
 }
 
@@ -3539,11 +3535,11 @@ AIScriptedScr_SetLastEnemySightPosOld
 
 void __cdecl
 AIScriptedScr_GetLastEnemySightPosOld
-          (scrContext_t *param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3)
+          (scrContext_t *scrContext,ai_scripted_t *pSelf,ai_scripted_fields_s *pField)
 
 {
-  if ((char)param_2->_padding_ != '\0') {
-    Scr_AddVector(param_1,(float *)((longlong)&param_2->_padding_ + 4));
+  if ((char)pSelf->_padding_ != '\0') {
+    Scr_AddVector(scrContext,(float *)((longlong)&pSelf->_padding_ + 4));
     return;
   }
   return;
@@ -3586,7 +3582,7 @@ uint __cdecl AIScripted_GetNumExpandedFields(void)
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl GScr_AddFieldsForAIScripted(scrContext_t *param_1)
+void __cdecl GScr_AddFieldsForAIScripted(scrContext_t *scrContext)
 
 {
   bool bVar1;
@@ -3614,7 +3610,7 @@ void __cdecl GScr_AddFieldsForAIScripted(scrContext_t *param_1)
                          "((f - ai_scripted_fields) == (unsigned short)( f - ai_scripted_fields ))",
                          "%s");
     }
-    Scr_AddClassField(param_1,ENTITY_CLASS_GENTITY,*paVar5->name,paVar5->canonicalString,
+    Scr_AddClassField(scrContext,ENTITY_CLASS_GENTITY,*paVar5->name,paVar5->canonicalString,
                       (uint)(uVar4 & 0xffff) | 0xc000);
     psVar2 = paVar5[1].name;
     paVar5 = paVar5 + 1;
@@ -3640,7 +3636,7 @@ void __cdecl GScr_AddFieldsForAIScripted(scrContext_t *param_1)
                            "((f - ai_scripted_fields_expanded) == (unsigned short)(f - ai_scripted_fields_expanded))"
                            ,"%s");
       }
-      Scr_AddClassField(param_1,ENTITY_CLASS_GENTITY,*paVar5->name,paVar5->canonicalString,
+      Scr_AddClassField(scrContext,ENTITY_CLASS_GENTITY,*paVar5->name,paVar5->canonicalString,
                         (ushort)((short)uVar4 + 0xca) | 0xc000);
       psVar2 = paVar5[1].name;
       paVar5 = paVar5 + 1;
@@ -3677,20 +3673,20 @@ void __cdecl GScr_AddFieldsForAIScripted(scrContext_t *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_SetAIScriptedField(scrContext_t *param_1,ai_scripted_t *param_2,int param_3)
+void __cdecl Scr_SetAIScriptedField(scrContext_t *scrContext,ai_scripted_t *actor,int offset)
 
 {
   bool bVar1;
   ai_scripted_fields_s *paVar2;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (actor == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0xe7f,ASSERT_TYPE_ASSERT,"(actor)","%s");
   }
   bVar1 = Com_GameMode_SupportsFeature(EXPANDED_AI_SCRIPTED_FIELDS);
-  if ((bVar1) && (0xc9 < param_3)) {
-    if (0xd3 < (uint)param_3) {
+  if ((bVar1) && (0xc9 < offset)) {
+    if (0xd3 < (uint)offset) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                          0xe83,ASSERT_TYPE_ASSERT,
@@ -3698,11 +3694,11 @@ void __cdecl Scr_SetAIScriptedField(scrContext_t *param_1,ai_scripted_t *param_2
                          "offset doesn\'t index AIScripted_GetNumExpandedFields()\n\t%i not in [0, %i)"
                         );
     }
-    param_3 = param_3 + -0xca;
+    offset = offset + -0xca;
     paVar2 = ai_scripted_fields_expanded;
   }
   else {
-    if (0xc9 < (uint)param_3) {
+    if (0xc9 < (uint)offset) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                          0xe8d,ASSERT_TYPE_ASSERT,
@@ -3711,15 +3707,15 @@ void __cdecl Scr_SetAIScriptedField(scrContext_t *param_1,ai_scripted_t *param_2
     }
     paVar2 = ai_scripted_fields;
   }
-  paVar2 = paVar2 + param_3;
+  paVar2 = paVar2 + offset;
   if (paVar2->setter ==
       (_func___cdecl_void_scrContext_t_ptr_ai_scripted_t_ptr_ai_scripted_fields_s_ptr *)0x0) {
-    Scr_SetGenericField(param_1,(uchar *)param_2,paVar2->type,paVar2->ofs);
+    Scr_SetGenericField(scrContext,(uchar *)actor,paVar2->type,paVar2->ofs);
     return;
   }
                     /* WARNING: Could not recover jumptable at 0x000140c8963f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*paVar2->setter)(param_1,param_2,paVar2);
+  (*paVar2->setter)(scrContext,actor,paVar2);
   return;
 }
 
@@ -3750,45 +3746,45 @@ void __cdecl Scr_SetAIScriptedField(scrContext_t *param_1,ai_scripted_t *param_2
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_GetAIScriptedField(scrContext_t *param_1,ai_scripted_t *param_2,int param_3)
+void __cdecl Scr_GetAIScriptedField(scrContext_t *scrContext,ai_scripted_t *actor,int offset)
 
 {
   bool bVar1;
   ai_scripted_fields_s *paVar2;
   
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (actor == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0xea4,ASSERT_TYPE_ASSERT,"(actor)","%s");
   }
   bVar1 = Com_GameMode_SupportsFeature(EXPANDED_AI_SCRIPTED_FIELDS);
   if (bVar1) {
-    if (0xc9 < param_3) {
-      if (0xd3 < (uint)param_3) {
+    if (0xc9 < offset) {
+      if (0xd3 < (uint)offset) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                            0xea9,ASSERT_TYPE_ASSERT,
                            "((unsigned)offset < AIScripted_GetNumExpandedFields())","%s");
       }
-      param_3 = param_3 + -0xca;
+      offset = offset + -0xca;
       paVar2 = ai_scripted_fields_expanded;
       goto LAB_140c89471;
     }
   }
-  else if (0xc9 < param_3) {
+  else if (0xc9 < offset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0xeb3,ASSERT_TYPE_ASSERT,"(offset < numGoldFields)","%s");
   }
   paVar2 = ai_scripted_fields;
 LAB_140c89471:
-  paVar2 = paVar2 + param_3;
+  paVar2 = paVar2 + offset;
   if (paVar2->getter ==
       (_func___cdecl_void_scrContext_t_ptr_ai_scripted_t_ptr_ai_scripted_fields_s_ptr *)0x0) {
-    Scr_GetGenericField(param_1,(uchar *)param_2,paVar2->type,paVar2->ofs);
+    Scr_GetGenericField(scrContext,(uchar *)actor,paVar2->type,paVar2->ofs);
   }
   else {
-    (*paVar2->getter)(param_1,param_2,paVar2);
+    (*paVar2->getter)(scrContext,actor,paVar2);
   }
   return;
 }
@@ -3841,8 +3837,7 @@ LAB_140c89471:
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl
-Cmd_AI_DisplayValue(ai_scripted_t *param_1,uchar *param_2,ai_scripted_fields_s *param_3)
+void __cdecl Cmd_AI_DisplayValue(ai_scripted_t *pSelf,uchar *pBase,ai_scripted_fields_s *pField)
 
 {
   short sVar1;
@@ -3850,83 +3845,83 @@ Cmd_AI_DisplayValue(ai_scripted_t *param_1,uchar *param_2,ai_scripted_fields_s *
   int iVar3;
   sentient_s *psVar4;
   scr_string_t sVar5;
-  char *pcVar6;
-  uint uVar7;
-  longlong lVar8;
+  char *fmt;
+  uint uVar6;
+  longlong lVar7;
   
-  if (param_3 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0xf07,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  switch(param_3->type) {
+  switch(pField->type) {
   case F_INT:
-    SL_ConvertToString(*param_3->name);
+    SL_ConvertToString(*pField->name);
     Com_Printf(0,"ent %i: %s = %i\n");
     break;
   case F_SHORT:
-    SL_ConvertToString(*param_3->name);
+    SL_ConvertToString(*pField->name);
     Com_Printf(0,"ent %i: %s = %i\n");
     break;
   default:
-    SL_ConvertToString(*param_3->name);
+    SL_ConvertToString(*pField->name);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0xf6d,ASSERT_TYPE_ASSERT,"","Cmd_AI_f: unhandled field type %i for %s\n");
   case F_BYTE:
-    SL_ConvertToString(*param_3->name);
+    SL_ConvertToString(*pField->name);
     Com_Printf(0,"ent %i: %s = %i\n");
     break;
   case F_FLOAT:
-    SL_ConvertToString(*param_3->name);
+    SL_ConvertToString(*pField->name);
     Com_Printf(0,"ent %i: %s = %g\n");
     break;
   case F_STRING:
-    if (*(scr_string_t *)(param_2 + param_3->ofs) == 0) {
-      sVar5 = *param_3->name;
+    if (*(scr_string_t *)(pBase + pField->ofs) == 0) {
+      sVar5 = *pField->name;
     }
     else {
-      SL_ConvertToString(*(scr_string_t *)(param_2 + param_3->ofs));
-      sVar5 = *param_3->name;
+      SL_ConvertToString(*(scr_string_t *)(pBase + pField->ofs));
+      sVar5 = *pField->name;
     }
     goto LAB_140c886e1;
   case F_VECTOR:
-    SL_ConvertToString(*param_3->name);
+    SL_ConvertToString(*pField->name);
     Com_Printf(0,"ent %i: %s = %g %g %g\n");
     break;
   case F_ENTITY:
-    if (*(longlong *)(param_2 + param_3->ofs) != 0) {
-      lVar2 = (*(longlong *)(param_2 + param_3->ofs) - (longlong)level.gentities) / 0x5b0;
-      uVar7 = (uint)lVar2;
+    if (*(longlong *)(pBase + pField->ofs) != 0) {
+      lVar2 = (*(longlong *)(pBase + pField->ofs) - (longlong)level.gentities) / 0x5b0;
+      uVar6 = (uint)lVar2;
       if (0xffffffff < lVar2 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      if (0x7ff < uVar7) {
+      if (0x7ff < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                            0xf2e,ASSERT_TYPE_ASSERT,"(i >= 0 && i < ( 2048 ))","%s");
       }
-      if (level.gentities[(int)uVar7].targetname != 0) {
-        SL_ConvertToString(level.gentities[(int)uVar7].targetname);
+      if (level.gentities[(int)uVar6].targetname != 0) {
+        SL_ConvertToString(level.gentities[(int)uVar6].targetname);
       }
-      SL_ConvertToString(*param_3->name);
+      SL_ConvertToString(*pField->name);
       goto LAB_140c88367;
     }
     goto LAB_140c88665;
   case F_ENTHANDLE:
-    iVar3 = EntHandle::isDefined((EntHandle *)(param_2 + param_3->ofs));
+    iVar3 = EntHandle::isDefined((EntHandle *)(pBase + pField->ofs));
     if (iVar3 != 0) {
-      lVar2 = param_3->ofs;
-      if (0x7fe < *(ushort *)(param_2 + lVar2) - 1) {
+      lVar2 = pField->ofs;
+      if (0x7fe < *(ushort *)(pBase + lVar2) - 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe7,
                            ASSERT_TYPE_ASSERT,
                            "(unsigned)( number - 1 ) < (unsigned)( ENTITYNUM_NONE )",
                            "number - 1 doesn\'t index ENTITYNUM_NONE\n\t%i not in [0, %i)");
       }
-      if (0x7ff < *(ushort *)(param_2 + lVar2) - 1) {
+      if (0x7ff < *(ushort *)(pBase + lVar2) - 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -3937,65 +3932,65 @@ Cmd_AI_DisplayValue(ai_scripted_t *param_1,uchar *param_2,ai_scripted_fields_s *
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      lVar8 = (ulonglong)*(ushort *)(param_2 + lVar2) - 1;
-      if (g_entities[lVar8].r.isInUse != g_entityIsInUse[lVar8]) {
+      lVar7 = (ulonglong)*(ushort *)(pBase + lVar2) - 1;
+      if (g_entities[lVar7].r.isInUse != g_entityIsInUse[lVar7]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (g_entityIsInUse[lVar8] == '\0') {
+      if (g_entityIsInUse[lVar7] == '\0') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe8,
                            ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( number - 1 ) ) )",
                            "%s\n\t( number - 1 ) = %i");
       }
-      if (0x7ff < (int)*(short *)(param_2 + lVar2) - 1U) {
+      if (0x7ff < (int)*(short *)(pBase + lVar2) - 1U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                            0xf3c,ASSERT_TYPE_ASSERT,"(i >= 0 && i < ( 2048 ))","%s");
       }
-      sVar5 = level.gentities[(longlong)*(short *)(param_2 + lVar2) + -1].targetname;
+      sVar5 = level.gentities[(longlong)*(short *)(pBase + lVar2) + -1].targetname;
 LAB_140c88561:
       if (sVar5 != 0) {
         SL_ConvertToString(sVar5);
       }
-      SL_ConvertToString(*param_3->name);
+      SL_ConvertToString(*pField->name);
 LAB_140c88367:
       Com_Printf(0,"ent %i: %s = %i (targetname %s)\n");
       return;
     }
     goto LAB_140c88665;
   case F_SENTIENT:
-    if (*(undefined8 **)(param_2 + param_3->ofs) != (undefined8 *)0x0) {
-      sVar1 = *(short *)**(undefined8 **)(param_2 + param_3->ofs);
+    if (*(undefined8 **)(pBase + pField->ofs) != (undefined8 *)0x0) {
+      sVar1 = *(short *)**(undefined8 **)(pBase + pField->ofs);
 LAB_140c885a6:
       sVar5 = level.gentities[sVar1].targetname;
       goto LAB_140c88561;
     }
     goto LAB_140c88665;
   case F_SENTIENTHANDLE:
-    iVar3 = SentientHandle::isDefined((SentientHandle *)(param_2 + param_3->ofs));
+    iVar3 = SentientHandle::isDefined((SentientHandle *)(pBase + pField->ofs));
     if (iVar3 != 0) {
-      psVar4 = SentientHandle::sentient((SentientHandle *)(param_2 + param_3->ofs));
+      psVar4 = SentientHandle::sentient((SentientHandle *)(pBase + pField->ofs));
       sVar1 = (psVar4->ent->s).number;
       goto LAB_140c885a6;
     }
     goto LAB_140c88665;
   case F_CLIENT:
-    SL_ConvertToString(*param_3->name);
-    pcVar6 = "ent %i: %s = client %zi\n";
+    SL_ConvertToString(*pField->name);
+    fmt = "ent %i: %s = client %zi\n";
     goto LAB_140c886ed;
   case F_PATHNODE:
-    if (*(pathnode_t **)(param_2 + param_3->ofs) != (pathnode_t *)0x0) {
-      Path_ConvertNodeToIndex(*(pathnode_t **)(param_2 + param_3->ofs));
-      SL_ConvertToString(*param_3->name);
+    if (*(pathnode_t **)(pBase + pField->ofs) != (pathnode_t *)0x0) {
+      Path_ConvertNodeToIndex(*(pathnode_t **)(pBase + pField->ofs));
+      SL_ConvertToString(*pField->name);
       Com_Printf(0,"ent %i: %s = node %i\n");
       return;
     }
 LAB_140c88665:
-    SL_ConvertToString(*param_3->name);
+    SL_ConvertToString(*pField->name);
     Com_Printf(0,"ent %i: %s = (null)\n");
     break;
   case F_MODEL:
@@ -4005,13 +4000,13 @@ LAB_140c88665:
                          ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
     }
     (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x70))
-              (GConfigStrings::ms_gConfigStrings,param_2[param_3->ofs]);
-    sVar5 = *param_3->name;
+              (GConfigStrings::ms_gConfigStrings,pBase[pField->ofs]);
+    sVar5 = *pField->name;
 LAB_140c886e1:
     SL_ConvertToString(sVar5);
-    pcVar6 = "ent %i: %s = %s\n";
+    fmt = "ent %i: %s = %s\n";
 LAB_140c886ed:
-    Com_Printf(0,pcVar6);
+    Com_Printf(0,fmt);
   }
   return;
 }
@@ -4043,11 +4038,11 @@ LAB_140c886ed:
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-uchar * __cdecl BaseForFields(ai_scripted_t *param_1,ai_scripted_fields_s *param_2)
+uchar * __cdecl BaseForFields(ai_scripted_t *actor,ai_scripted_fields_s *fields)
 
 {
-  if (param_2 == ai_scripted_fields) {
-    return (uchar *)param_1;
+  if (fields == ai_scripted_fields) {
+    return (uchar *)actor;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",0xf7d,
@@ -4165,7 +4160,7 @@ void __cdecl Cmd_AI_PrintUsage(void)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Cmd_AI_SetValue(ai_scripted_t *param_1,int param_2,uchar *param_3,ai_scripted_fields_s *param_4)
+Cmd_AI_SetValue(ai_scripted_t *pSelf,int argc,uchar *pBase,ai_scripted_fields_s *pField)
 
 {
   int iVar1;
@@ -4178,35 +4173,35 @@ Cmd_AI_SetValue(ai_scripted_t *param_1,int param_2,uchar *param_3,ai_scripted_fi
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_198;
-  if (param_4 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0xfd8,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  if (param_4->setter != AIScriptedScr_ReadOnly) {
-    if (param_4->setter == AIScriptedScr_SetGoalRadius) {
-      if (param_2 == 4) {
+  if (pField->setter != AIScriptedScr_ReadOnly) {
+    if (pField->setter == AIScriptedScr_SetGoalRadius) {
+      if (argc == 4) {
         SV_Cmd_ArgvBuffer(3,local_148,0x100);
         dVar5 = atof(local_148);
-        AICommonInterface::SetGoalRadius((ai_goal_t *)&param_1->scriptGoal,(float)dVar5);
+        AICommonInterface::SetGoalRadius((ai_goal_t *)&pSelf->scriptGoal,(float)dVar5);
         return;
       }
     }
     else {
-      switch(param_4->type) {
+      switch(pField->type) {
       case F_INT:
-        if (param_2 == 4) {
+        if (argc == 4) {
           SV_Cmd_ArgvBuffer(3,local_148,0x100);
           iVar1 = atoi(local_148);
-          *(int *)(param_3 + param_4->ofs) = iVar1;
+          *(int *)(pBase + pField->ofs) = iVar1;
           return;
         }
         break;
       case F_SHORT:
-        if (param_2 == 4) {
+        if (argc == 4) {
           SV_Cmd_ArgvBuffer(3,local_148,0x100);
           iVar1 = atoi(local_148);
-          *(short *)(param_3 + param_4->ofs) = (short)iVar1;
+          *(short *)(pBase + pField->ofs) = (short)iVar1;
           return;
         }
         break;
@@ -4215,18 +4210,18 @@ Cmd_AI_SetValue(ai_scripted_t *param_1,int param_2,uchar *param_3,ai_scripted_fi
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                            0x1035,ASSERT_TYPE_ASSERT,"","Cmd_AI_f: unhandled field type %i\n");
       case F_BYTE:
-        if (param_2 == 4) {
+        if (argc == 4) {
           SV_Cmd_ArgvBuffer(3,local_148,0x100);
           iVar1 = atoi(local_148);
-          param_3[param_4->ofs] = (uchar)iVar1;
+          pBase[pField->ofs] = (uchar)iVar1;
           return;
         }
         break;
       case F_FLOAT:
-        if (param_2 == 4) {
+        if (argc == 4) {
           SV_Cmd_ArgvBuffer(3,local_148,0x100);
           dVar5 = atof(local_148);
-          *(float *)(param_3 + param_4->ofs) = (float)dVar5;
+          *(float *)(pBase + pField->ofs) = (float)dVar5;
           return;
         }
         break;
@@ -4241,7 +4236,7 @@ Cmd_AI_SetValue(ai_scripted_t *param_1,int param_2,uchar *param_3,ai_scripted_fi
         Com_Printf(0,"cannot set from console\n");
         return;
       case F_VECTOR:
-        if (param_2 == 6) {
+        if (argc == 6) {
           uVar3 = 0;
           lVar4 = 0;
           do {
@@ -4255,9 +4250,9 @@ Cmd_AI_SetValue(ai_scripted_t *param_1,int param_2,uchar *param_3,ai_scripted_fi
                                  ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
             }
             uVar3 = uVar3 + 1;
-            lVar2 = param_4->ofs + lVar4;
+            lVar2 = pField->ofs + lVar4;
             lVar4 = lVar4 + 4;
-            *(float *)(param_3 + lVar2) = (float)dVar5;
+            *(float *)(pBase + lVar2) = (float)dVar5;
           } while ((int)uVar3 < 3);
           return;
         }
@@ -4266,7 +4261,7 @@ Cmd_AI_SetValue(ai_scripted_t *param_1,int param_2,uchar *param_3,ai_scripted_fi
     Cmd_AI_PrintUsage();
     return;
   }
-  SL_ConvertToString(*param_4->name);
+  SL_ConvertToString(*pField->name);
   Com_PrintError(0,"%s is read-only\n");
   return;
 }
@@ -4301,100 +4296,100 @@ Cmd_AI_SetValue(ai_scripted_t *param_1,int param_2,uchar *param_3,ai_scripted_fi
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Cmd_AI_Dispatch(int param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3,
-               ai_scripted_fields_s *param_4)
+Cmd_AI_Dispatch(int argc,ai_scripted_t *pSelf,ai_scripted_fields_s *fields,
+               ai_scripted_fields_s *pField)
 
 {
-  scr_string_t sVar1;
-  uchar *puVar2;
+  scr_string_t stringValue;
+  uchar *puVar1;
   
-  if (param_1 < 3) {
+  if (argc < 3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x1042,ASSERT_TYPE_ASSERT,"(argc >= 3)","%s");
   }
-  if (param_2 == (ai_scripted_t *)0x0) {
+  if (pSelf == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x1043,ASSERT_TYPE_ASSERT,"(pSelf)","%s");
   }
-  if (param_2->_padding_ == 0) {
+  if (pSelf->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x1044,ASSERT_TYPE_ASSERT,"(pSelf->ent)","%s");
   }
-  if (param_4 == (ai_scripted_fields_s *)0x0) {
+  if (pField == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                        0x1046,ASSERT_TYPE_ASSERT,"(pField)","%s");
   }
-  if (param_4 == &aifield_list) {
-    if (param_3 != (ai_scripted_fields_s *)0x0) {
+  if (pField == &aifield_list) {
+    if (fields != (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                          0x104a,ASSERT_TYPE_ASSERT,"(fields == 0)","%s");
     }
-    if (param_2->_padding_ == 0) {
+    if (pSelf->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                          0xee3,ASSERT_TYPE_ASSERT,"(actor->ent)","%s");
     }
-    if (*(int *)(param_2->_padding_ + 0x17c) == 0) {
+    if (*(int *)(pSelf->_padding_ + 0x17c) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                          0xee4,ASSERT_TYPE_ASSERT,
                          "(actor->ent->classname != ( static_cast< scr_string_t >( 0 ) ))","%s");
     }
-    if (param_2->_padding_ == 0) {
+    if (pSelf->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                          0xee5,ASSERT_TYPE_ASSERT,"(actor->sentient)","%s");
     }
-    SL_ConvertToString(*(scr_string_t *)(param_2->_padding_ + 0x17c));
+    SL_ConvertToString(*(scr_string_t *)(pSelf->_padding_ + 0x17c));
     if (GUtils::ms_gUtils == (GUtils *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x70,
                          ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
     }
-    (**(code **)(GUtils::ms_gUtils->_padding_ + 0xe8))(GUtils::ms_gUtils,param_2->_padding_);
+    (**(code **)(GUtils::ms_gUtils->_padding_ + 0xe8))(GUtils::ms_gUtils,pSelf->_padding_);
     Com_Printf(0,"ent %i (%-7s) %-24s");
-    sVar1 = *(scr_string_t *)(param_2->_padding_ + 0x194);
-    if (sVar1 != 0) {
-      SL_ConvertToString(sVar1);
+    stringValue = *(scr_string_t *)(pSelf->_padding_ + 0x194);
+    if (stringValue != 0) {
+      SL_ConvertToString(stringValue);
       Com_Printf(0," targetname %s");
     }
     Com_Printf(0,"\n");
   }
-  else if (param_4 == &aifield_delete) {
-    if (param_3 != (ai_scripted_fields_s *)0x0) {
+  else if (pField == &aifield_delete) {
+    if (fields != (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                          0x104f,ASSERT_TYPE_ASSERT,"(fields == 0)","%s");
     }
-    if (param_2->_padding_ == 0) {
+    if (pSelf->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                          0xef6,ASSERT_TYPE_ASSERT,"(actor->ent)","%s");
     }
-    G_Utils_FreeEntityDelay((gentity_s *)param_2->_padding_);
+    G_Utils_FreeEntityDelay((gentity_s *)pSelf->_padding_);
   }
-  else if (param_1 == 3) {
-    if (param_3 == (ai_scripted_fields_s *)0x0) {
+  else if (argc == 3) {
+    if (fields == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                          0x1054,ASSERT_TYPE_ASSERT,"(fields != 0)","%s");
     }
-    puVar2 = BaseForFields(param_2,param_3);
-    Cmd_AI_DisplayValue(param_2,puVar2,param_4);
+    puVar1 = BaseForFields(pSelf,fields);
+    Cmd_AI_DisplayValue(pSelf,puVar1,pField);
   }
   else {
-    if (param_3 == (ai_scripted_fields_s *)0x0) {
+    if (fields == (ai_scripted_fields_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_scripted_fields.cpp",
                          0x1059,ASSERT_TYPE_ASSERT,"(fields != 0)","%s");
     }
-    puVar2 = BaseForFields(param_2,param_3);
-    Cmd_AI_SetValue(param_2,param_1,puVar2,param_4);
+    puVar1 = BaseForFields(pSelf,fields);
+    Cmd_AI_SetValue(pSelf,argc,puVar1,pField);
   }
   return;
 }
@@ -4427,24 +4422,24 @@ Cmd_AI_Dispatch(int param_1,ai_scripted_t *param_2,ai_scripted_fields_s *param_3
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 void __cdecl
-Cmd_AI_Team(int param_1,ai_scripted_fields_s *param_2,ai_scripted_fields_s *param_3,
-           bitarray<224> *param_4,int param_5)
+Cmd_AI_Team(int argc,ai_scripted_fields_s *fields,ai_scripted_fields_s *pField,
+           bitarray<224> *iTeamFlags,int bInvertSelection)
 
 {
-  actor_s *paVar1;
+  actor_s *pPrevActor;
   
-  if (param_5 != 0) {
-    param_4->array[0] = ~param_4->array[0];
-    param_4->array[1] = ~param_4->array[1];
-    param_4->array[2] = ~param_4->array[2];
-    param_4->array[3] = ~param_4->array[3];
-    param_4->array[4] = ~param_4->array[4];
-    param_4->array[5] = ~param_4->array[5];
-    param_4->array[6] = ~param_4->array[6];
+  if (bInvertSelection != 0) {
+    iTeamFlags->array[0] = ~iTeamFlags->array[0];
+    iTeamFlags->array[1] = ~iTeamFlags->array[1];
+    iTeamFlags->array[2] = ~iTeamFlags->array[2];
+    iTeamFlags->array[3] = ~iTeamFlags->array[3];
+    iTeamFlags->array[4] = ~iTeamFlags->array[4];
+    iTeamFlags->array[5] = ~iTeamFlags->array[5];
+    iTeamFlags->array[6] = ~iTeamFlags->array[6];
   }
-  for (paVar1 = AIActorInterface::FirstActor(param_4); paVar1 != (actor_s *)0x0;
-      paVar1 = AIActorInterface::NextActor(paVar1,param_4)) {
-    Cmd_AI_Dispatch(param_1,(ai_scripted_t *)paVar1,param_2,param_3);
+  for (pPrevActor = AIActorInterface::FirstActor(iTeamFlags); pPrevActor != (actor_s *)0x0;
+      pPrevActor = AIActorInterface::NextActor(pPrevActor,iTeamFlags)) {
+    Cmd_AI_Dispatch(argc,(ai_scripted_t *)pPrevActor,fields,pField);
   }
   return;
 }
@@ -4491,7 +4486,7 @@ Cmd_AI_Team(int param_1,ai_scripted_fields_s *param_2,ai_scripted_fields_s *para
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-bool __cdecl Cmd_AIScripted_f(char *param_1,int param_2)
+bool __cdecl Cmd_AIScripted_f(char *szField,int argc)
 
 {
   char cVar1;
@@ -4505,10 +4500,10 @@ bool __cdecl Cmd_AIScripted_f(char *param_1,int param_2)
   GUtils *pGVar9;
   ulonglong uVar10;
   scr_string_t *psVar11;
-  char *_Str;
-  ai_scripted_fields_s *paVar12;
-  ulonglong uVar13;
-  longlong lVar14;
+  char *s0;
+  ai_scripted_fields_s *pField;
+  ulonglong uVar12;
+  longlong lVar13;
   undefined1 auStackY_1b8 [32];
   scr_string_t local_168 [2];
   bitarray<224> local_160;
@@ -4525,25 +4520,25 @@ bool __cdecl Cmd_AIScripted_f(char *param_1,int param_2)
                        "( !Com_GameMode_SupportsFeature( Com_GameMode_Feature::EXPANDED_AI_SCRIPTED_FIELDS ) )"
                        ,"functionality has not been expanded to include expanded script fields.");
   }
-  sVar3 = SL_FindLowercaseString(param_1);
+  sVar3 = SL_FindLowercaseString(szField);
   psVar11 = &scr_const.lookforward;
   uVar10 = 0;
-  uVar13 = uVar10;
+  uVar12 = uVar10;
   do {
     if (sVar3 == *psVar11) {
-      paVar12 = ai_scripted_fields + (int)uVar13;
-      if (paVar12 == (ai_scripted_fields_s *)0x0) {
+      pField = ai_scripted_fields + (int)uVar12;
+      if (pField == (ai_scripted_fields_s *)0x0) {
         return false;
       }
       SV_Cmd_ArgvBuffer(1,&local_138,0x100);
-      _Str = &local_138;
+      s0 = &local_138;
       cVar1 = local_138;
       if (local_138 == '!') {
-        _Str = local_137;
+        s0 = local_137;
         cVar1 = local_137[0];
       }
       if ((byte)(cVar1 - 0x30U) < 10) {
-        uVar4 = atoi(_Str);
+        uVar4 = atoi(s0);
         if (local_138 == '!') {
           bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
           if (bVar2) {
@@ -4559,7 +4554,7 @@ bool __cdecl Cmd_AIScripted_f(char *param_1,int param_2)
           for (paVar8 = AIActorInterface::FirstActor(&local_160); paVar8 != (actor_s *)0x0;
               paVar8 = AIActorInterface::NextActor(paVar8,&local_160)) {
             if ((int)*(short *)paVar8->_padding_ != uVar4) {
-              Cmd_AI_Dispatch(param_2,(ai_scripted_t *)paVar8,ai_scripted_fields,paVar12);
+              Cmd_AI_Dispatch(argc,(ai_scripted_t *)paVar8,ai_scripted_fields,pField);
             }
           }
         }
@@ -4569,8 +4564,8 @@ bool __cdecl Cmd_AIScripted_f(char *param_1,int param_2)
             Com_PrintError(0,"entity number %i is not an actor\n");
           }
           else {
-            Cmd_AI_Dispatch(param_2,(ai_scripted_t *)level.gentities[(int)uVar4].actor,
-                            ai_scripted_fields,paVar12);
+            Cmd_AI_Dispatch(argc,(ai_scripted_t *)level.gentities[(int)uVar4].actor,
+                            ai_scripted_fields,pField);
           }
         }
         else {
@@ -4579,7 +4574,7 @@ bool __cdecl Cmd_AIScripted_f(char *param_1,int param_2)
         }
       }
       else {
-        iVar5 = I_stricmp(_Str,"all");
+        iVar5 = I_stricmp(s0,"all");
         uVar4 = (uint)(local_138 == '!');
         if (iVar5 == 0) {
           bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
@@ -4593,18 +4588,18 @@ bool __cdecl Cmd_AIScripted_f(char *param_1,int param_2)
           local_160.array._8_8_ = *(undefined8 *)(pbVar7->array + 2);
           local_160.array._16_8_ = *(undefined8 *)(pbVar7->array + 4);
           local_160.array[6] = pbVar7->array[6];
-          Cmd_AI_Team(param_2,ai_scripted_fields,paVar12,&local_160,uVar4);
+          Cmd_AI_Team(argc,ai_scripted_fields,pField,&local_160,uVar4);
         }
         else {
           pGVar9 = GUtils::GetUtils();
           uVar6 = (**(code **)(pGVar9->_padding_ + 0xf0))(pGVar9);
           if (uVar6 == 0) {
-            iVar5 = IsActorClassname(_Str);
-            lVar14 = 0x194;
+            iVar5 = IsActorClassname(s0);
+            lVar13 = 0x194;
             if (iVar5 != 0) {
-              lVar14 = 0x17c;
+              lVar13 = 0x17c;
             }
-            local_168[0] = SL_GetString(_Str,0);
+            local_168[0] = SL_GetString(s0,0);
             bVar2 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
             if (bVar2) {
               pbVar7 = Com_TeamsSP_GetAllTeamFlags();
@@ -4619,9 +4614,9 @@ bool __cdecl Cmd_AIScripted_f(char *param_1,int param_2)
             paVar8 = AIActorInterface::FirstActor(&local_160);
             if (paVar8 != (actor_s *)0x0) {
               do {
-                if ((*(scr_string_t *)(lVar14 + paVar8->_padding_) == local_168[0]) ==
+                if ((*(scr_string_t *)(lVar13 + paVar8->_padding_) == local_168[0]) ==
                     (local_138 != '!')) {
-                  Cmd_AI_Dispatch(param_2,(ai_scripted_t *)paVar8,ai_scripted_fields,paVar12);
+                  Cmd_AI_Dispatch(argc,(ai_scripted_t *)paVar8,ai_scripted_fields,pField);
                 }
                 paVar8 = AIActorInterface::NextActor(paVar8,&local_160);
               } while (paVar8 != (actor_s *)0x0);
@@ -4644,14 +4639,14 @@ bool __cdecl Cmd_AIScripted_f(char *param_1,int param_2)
             }
             local_160.array[uVar6 >> 5] =
                  local_160.array[uVar6 >> 5] | 0x80000000U >> ((byte)uVar6 & 0x1f);
-            Cmd_AI_Team(param_2,ai_scripted_fields,paVar12,&local_160,uVar4);
+            Cmd_AI_Team(argc,ai_scripted_fields,pField,&local_160,uVar4);
           }
         }
       }
       return true;
     }
     uVar10 = uVar10 + 1;
-    uVar13 = (ulonglong)((int)uVar13 + 1);
+    uVar12 = (ulonglong)((int)uVar12 + 1);
     psVar11 = ai_scripted_fields[uVar10].name;
   } while (psVar11 != (scr_string_t *)0x0);
   return false;

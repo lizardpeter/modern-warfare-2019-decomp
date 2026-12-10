@@ -29,28 +29,28 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "LUIAnchorOnScope": Some values do not have unique names */
 
 LUIAnchor * __cdecl
-LUI_LUIElement_AllocateCustomElementData<LUIAnchor>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_AllocateCustomElementData<LUIAnchor>(LUIElement *element,lua_State *luaVM)
 
 {
   bool bVar1;
   LUIAnchor *_Dst;
   
-  bVar1 = LUI_ElementHasWeakTableEntry(param_1,param_2);
+  bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                        ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s");
   }
-  LUI_PutElementOnTopOfStack(param_1,param_2);
-  _Dst = lua_newuserdata(param_2,0x150);
-  lua_setfield(param_2,-2,"_customElementData");
-  lua_settop(param_2,-2);
-  if (param_1->customElementData != (void *)0x0) {
+  LUI_PutElementOnTopOfStack(element,luaVM);
+  _Dst = lua_newuserdata(luaVM,0x150);
+  lua_setfield(luaVM,-2,"_customElementData");
+  lua_settop(luaVM,-2);
+  if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                        ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
   }
-  param_1->customElementData = _Dst;
+  element->customElementData = _Dst;
   memset(_Dst,0,0x150);
   return _Dst;
 }
@@ -70,7 +70,7 @@ LUI_LUIElement_AllocateCustomElementData<LUIAnchor>(LUIElement *param_1,lua_Stat
 /* WARNING: Enum "LUIAnchorOnObstruction": Some values do not have unique names */
 /* WARNING: Enum "LUIAnchorOnScope": Some values do not have unique names */
 
-void __cdecl UNUSED_VAR<LUIAnchor_const_*>(LUIAnchor **param_1)
+void __cdecl UNUSED_VAR<LUIAnchor_const_*>(LUIAnchor **__formal)
 
 {
   return;
@@ -92,15 +92,15 @@ void __cdecl UNUSED_VAR<LUIAnchor_const_*>(LUIAnchor **param_1)
 /* WARNING: Enum "LUIAnchorOnScope": Some values do not have unique names */
 
 LUIAnchor * __cdecl
-LUI_LUIElement_RetrieveCustomElementData<LUIAnchor>(LUIElement *param_1,lua_State *param_2)
+LUI_LUIElement_RetrieveCustomElementData<LUIAnchor>(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -118,15 +118,15 @@ LUI_LUIElement_RetrieveCustomElementData<LUIAnchor>(LUIElement *param_1,lua_Stat
 /* WARNING: Enum "LUIAnchorOnObstruction": Some values do not have unique names */
 /* WARNING: Enum "LUIAnchorOnScope": Some values do not have unique names */
 
-LUIAnchor * __cdecl LUIElement_Anchored_GetAnchorData(LUIElement *param_1,lua_State *param_2)
+LUIAnchor * __cdecl LUIElement_Anchored_GetAnchorData(LUIElement *element,lua_State *luaVM)
 
 {
-  if (param_1->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  return param_1->customElementData;
+  return element->customElementData;
 }
 
 
@@ -164,18 +164,19 @@ LUIAnchor * __cdecl LUIElement_Anchored_GetAnchorData(LUIElement *param_1,lua_St
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
 bool __cdecl
-LUIElement_Anchored_GetWorldPosition(LocalClientNum_t param_1,LUIAnchor *param_2,vec3_t *param_3)
+LUIElement_Anchored_GetWorldPosition
+          (LocalClientNum_t localClientNum,LUIAnchor *anchorData,vec3_t *outWorldPosition)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   bool bVar3;
   int iVar4;
-  centity_t *pcVar5;
-  cg_t *pcVar6;
-  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var7;
-  uint uVar8;
-  uint uVar9;
+  centity_t *pose;
+  cg_t *pcVar5;
+  _func___cdecl_void_vec4_t_ptr_vec3_t_ptr *p_Var6;
+  uint uVar7;
+  uint scriptableIndex;
   undefined1 auStackY_e8 [32];
   vec3_t local_a8;
   vec3_t local_98;
@@ -187,85 +188,85 @@ LUIElement_Anchored_GetWorldPosition(LocalClientNum_t param_1,LUIAnchor *param_2
   bVar3 = Sys_IsRenderThread();
   if (((!bVar3) || (iVar4 = R_IsInRemoteScreenUpdate(), iVar4 == 0)) &&
      (bVar3 = Sys_IsMainThread(), bVar3)) {
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if ((clientUIActives[(int)param_1].connectionState == CA_ACTIVE) &&
-       (iVar4 = param_2->entityNum, iVar4 != 0x7ff)) {
+    if ((clientUIActives[(int)localClientNum].connectionState == CA_ACTIVE) &&
+       (iVar4 = anchorData->entityNum, iVar4 != 0x7ff)) {
       if (iVar4 < 0x801) {
-        pcVar5 = CG_GetEntity(param_1,iVar4);
-        if ((pcVar5->flags & 1) != 0) {
-          pcVar6 = CG_GetLocalClientGlobals(param_1);
-          bVar3 = CG_View_IsOutOfBody(param_1);
-          if ((bVar3) || ((pcVar6->predictedPlayerState).clientNum != param_2->entityNum)) {
-            if ((param_2->tagName[0] == '\0') ||
+        pose = CG_GetEntity(localClientNum,iVar4);
+        if ((pose->flags & 1) != 0) {
+          pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+          bVar3 = CG_View_IsOutOfBody(localClientNum);
+          if ((bVar3) || ((pcVar5->predictedPlayerState).clientNum != anchorData->entityNum)) {
+            if ((anchorData->tagName[0] == '\0') ||
                (bVar3 = LUI_GetEntityTagPositionAndAxis
-                                  (param_1,param_2->entityNum,param_2->tagName,&local_88,param_3),
-               !bVar3)) {
+                                  (localClientNum,anchorData->entityNum,anchorData->tagName,
+                                   &local_88,outWorldPosition), !bVar3)) {
               MatrixClear33(&local_88);
-              if ((pcVar5->pose).origin.Get_origin ==
-                  (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0) {
+              if ((pose->pose).origin.Get_origin == (_func___cdecl_void_vec4_t_ptr_vec3_t_ptr *)0x0)
+              {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_pose.h",0x17c,
                                    ASSERT_TYPE_ASSERT,"(pose->origin.Get_origin)","%s");
               }
-              p_Var7 = ObfuscateGetFunctionPointer_origin
-                                 ((pcVar5->pose).origin.Get_origin,&pcVar5->pose);
-              (*p_Var7)((vec4_t *)&(pcVar5->pose).origin.origin,param_3);
-              if ((pcVar5->pose).isPosePrecise != '\0') {
-                auVar1 = vcvtdq2pd_avx(ZEXT416((uint)param_3->v[0]));
-                auVar2 = vcvtdq2pd_avx(ZEXT416((uint)param_3->v[1]));
-                param_3->v[0] = (float)(auVar1._0_8_ * 0.000244140625);
-                auVar1 = vcvtdq2pd_avx(ZEXT416((uint)param_3->v[2]));
-                param_3->v[1] = (float)(auVar2._0_8_ * 0.000244140625);
-                param_3->v[2] = (float)(auVar1._0_8_ * 0.000244140625);
+              p_Var6 = ObfuscateGetFunctionPointer_origin
+                                 ((pose->pose).origin.Get_origin,&pose->pose);
+              (*p_Var6)((vec4_t *)&(pose->pose).origin.origin,outWorldPosition);
+              if ((pose->pose).isPosePrecise != '\0') {
+                auVar1 = vcvtdq2pd_avx(ZEXT416((uint)outWorldPosition->v[0]));
+                auVar2 = vcvtdq2pd_avx(ZEXT416((uint)outWorldPosition->v[1]));
+                outWorldPosition->v[0] = (float)(auVar1._0_8_ * 0.000244140625);
+                auVar1 = vcvtdq2pd_avx(ZEXT416((uint)outWorldPosition->v[2]));
+                outWorldPosition->v[1] = (float)(auVar2._0_8_ * 0.000244140625);
+                outWorldPosition->v[2] = (float)(auVar1._0_8_ * 0.000244140625);
               }
             }
             LUI_ComputeWorldOffset
-                      (param_1,param_2->entityNum,&local_88,&param_2->tagOffset,
-                       &param_2->entityOffset,&param_2->worldOffset,&local_98);
-            param_3->v[0] = local_98.v[0] + param_3->v[0];
-            param_3->v[1] = local_98.v[1] + param_3->v[1];
-            param_3->v[2] = local_98.v[2] + param_3->v[2];
+                      (localClientNum,anchorData->entityNum,&local_88,&anchorData->tagOffset,
+                       &anchorData->entityOffset,&anchorData->worldOffset,&local_98);
+            outWorldPosition->v[0] = local_98.v[0] + outWorldPosition->v[0];
+            outWorldPosition->v[1] = local_98.v[1] + outWorldPosition->v[1];
+            outWorldPosition->v[2] = local_98.v[2] + outWorldPosition->v[2];
             return true;
           }
         }
       }
       else {
         MatrixClear33(&local_60);
-        uVar8 = param_2->entityNum;
-        uVar9 = uVar8 & 0x3fffff;
-        if (((byte)(uVar8 >> 0x1e) != 1) && (param_2->attachType != ATTACH_SCRIPTABLE)) {
+        uVar7 = anchorData->entityNum;
+        scriptableIndex = uVar7 & 0x3fffff;
+        if (((byte)(uVar7 >> 0x1e) != 1) && (anchorData->attachType != ATTACH_SCRIPTABLE)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_anchored.cpp"
                              ,0x195,ASSERT_TYPE_ASSERT,
                              "(useClass == USE_CLASS_SCRIPTABLE || anchorData->attachType == LUIAnchorAttachType::ATTACH_SCRIPTABLE)"
                              ,"%s");
         }
-        bVar3 = ScriptableCl_GetInstanceInUse(param_1,uVar9);
+        bVar3 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
         if (bVar3) {
-          uVar8 = uVar8 >> 0x16 & 0xff;
-          bVar3 = ScriptableCl_GetPartIsUsable(param_1,uVar9,uVar8);
+          uVar7 = uVar7 >> 0x16 & 0xff;
+          bVar3 = ScriptableCl_GetPartIsUsable(localClientNum,scriptableIndex,uVar7);
           if (bVar3) {
-            ScriptableCl_GetPartUsePosition(param_1,uVar9,uVar8,param_3);
+            ScriptableCl_GetPartUsePosition(localClientNum,scriptableIndex,uVar7,outWorldPosition);
             LUI_ComputeWorldOffset
-                      (param_1,param_2->entityNum,&local_60,&param_2->tagOffset,
-                       &param_2->entityOffset,&param_2->worldOffset,&local_a8);
-            param_3->v[0] = local_a8.v[0] + param_3->v[0];
-            param_3->v[1] = local_a8.v[1] + param_3->v[1];
-            param_3->v[2] = local_a8.v[2] + param_3->v[2];
+                      (localClientNum,anchorData->entityNum,&local_60,&anchorData->tagOffset,
+                       &anchorData->entityOffset,&anchorData->worldOffset,&local_a8);
+            outWorldPosition->v[0] = local_a8.v[0] + outWorldPosition->v[0];
+            outWorldPosition->v[1] = local_a8.v[1] + outWorldPosition->v[1];
+            outWorldPosition->v[2] = local_a8.v[2] + outWorldPosition->v[2];
             return true;
           }
         }
       }
     }
   }
-  *(undefined8 *)param_3 = 0;
-  param_3->v[2] = 0.0;
+  *(undefined8 *)outWorldPosition = 0;
+  outWorldPosition->v[2] = 0.0;
   return false;
 }
 
@@ -276,8 +277,9 @@ LUIElement_Anchored_GetWorldPosition(LocalClientNum_t param_1,LUIAnchor *param_2
 
 bool __cdecl
 LUIElement_Anchored_SnapScreenPositionToEdges
-          (LocalClientNum_t param_1,float param_2,float param_3,float param_4,float param_5,
-          vec2_t *param_6,vec2_t *param_7,bool *param_8,vec2_t *param_9)
+          (LocalClientNum_t localClientNum,float snapRadius,float elementwWidth,float elementHeight,
+          float snapToEdgesSmoothingRadius,vec2_t *screenPosition,vec2_t *outSnappedScreenPosition,
+          bool *snapToLocation,vec2_t *screenSnapOffset)
 
 {
   undefined1 auVar1 [16];
@@ -304,28 +306,29 @@ LUIElement_Anchored_SnapScreenPositionToEdges
   float fVar22;
   float fVar23;
   
-  pSVar11 = ScrPlace_GetActivePlacement(param_1);
+  pSVar11 = ScrPlace_GetActivePlacement(localClientNum);
   bVar16 = false;
   fVar2 = (pSVar11->realViewportSize).v[0] * 0.5;
   fVar3 = (pSVar11->realViewportSize).v[1] * 0.5;
-  fVar4 = param_3 * 0.5;
-  fVar5 = param_4 * 0.5;
-  fVar19 = param_6->v[0];
-  param_7->v[0] = fVar19;
-  fVar22 = param_6->v[1] - fVar3;
+  fVar4 = elementwWidth * 0.5;
+  fVar5 = elementHeight * 0.5;
+  fVar19 = screenPosition->v[0];
+  outSnappedScreenPosition->v[0] = fVar19;
+  fVar22 = screenPosition->v[1] - fVar3;
   fVar19 = fVar19 - fVar2;
-  param_7->v[1] = fVar22;
-  param_7->v[0] = fVar19;
+  outSnappedScreenPosition->v[1] = fVar22;
+  outSnappedScreenPosition->v[0] = fVar19;
   fVar23 = (pSVar11->realAdjustableMin).v[0] - fVar2;
   fVar21 = fVar2 - ((pSVar11->realViewportSize).v[0] - (pSVar11->realAdjustableMax).v[0]);
   fVar18 = (pSVar11->realAdjustableMin).v[1] - fVar3;
   fVar6 = fVar3 - ((pSVar11->realViewportSize).v[1] - (pSVar11->realAdjustableMax).v[1]);
-  if ((0.0 < param_2) && (fVar17 = SQRT(fVar22 * fVar22 + fVar19 * fVar19), param_2 < fVar17)) {
+  if ((0.0 < snapRadius) && (fVar17 = SQRT(fVar22 * fVar22 + fVar19 * fVar19), snapRadius < fVar17))
+  {
     fVar17 = 1.0 / fVar17;
-    fVar19 = fVar19 * param_2 * fVar17;
-    fVar22 = fVar22 * param_2 * fVar17;
-    param_7->v[1] = fVar22;
-    param_7->v[0] = fVar19;
+    fVar19 = fVar19 * snapRadius * fVar17;
+    fVar22 = fVar22 * snapRadius * fVar17;
+    outSnappedScreenPosition->v[1] = fVar22;
+    outSnappedScreenPosition->v[0] = fVar19;
     bVar16 = true;
   }
   if ((fVar23 <= fVar19 - fVar4) || (fVar21 < fVar19 + fVar4)) {
@@ -339,8 +342,8 @@ LUIElement_Anchored_SnapScreenPositionToEdges
 LAB_1425c770c:
     fVar22 = fVar22 * (fVar23 / fVar19);
     fVar19 = fVar19 * (fVar23 / fVar19);
-    param_7->v[1] = fVar22;
-    param_7->v[0] = fVar19;
+    outSnappedScreenPosition->v[1] = fVar22;
+    outSnappedScreenPosition->v[0] = fVar19;
     bVar16 = true;
   }
   if ((fVar18 <= fVar22 - fVar5) || (fVar6 < fVar22 + fVar5)) {
@@ -353,24 +356,24 @@ LAB_1425c770c:
   fVar18 = fVar18 / fVar22;
   fVar22 = fVar22 * fVar18;
   fVar19 = fVar19 * fVar18;
-  param_7->v[1] = fVar22;
-  param_7->v[0] = fVar19;
+  outSnappedScreenPosition->v[1] = fVar22;
+  outSnappedScreenPosition->v[0] = fVar19;
   bVar16 = true;
 LAB_1425c7776:
   iVar14 = 0;
-  if (*param_8 != false) {
-    *param_7 = (vec2_t)0x0;
-    fVar19 = param_9->v[0];
-    param_7->v[0] = fVar19;
-    fVar22 = param_9->v[1];
-    param_7->v[1] = fVar22;
+  if (*snapToLocation != false) {
+    *outSnappedScreenPosition = (vec2_t)0x0;
+    fVar19 = screenSnapOffset->v[0];
+    outSnappedScreenPosition->v[0] = fVar19;
+    fVar22 = screenSnapOffset->v[1];
+    outSnappedScreenPosition->v[1] = fVar22;
   }
-  if (param_5 != 0.0) {
+  if (snapToEdgesSmoothingRadius != 0.0) {
     auVar1 = vminss_avx(ZEXT416((uint)(((pSVar11->realAdjustableMax).v[1] -
                                        (pSVar11->realAdjustableMin).v[1]) * 0.5)),
                         ZEXT416((uint)(((pSVar11->realAdjustableMax).v[0] -
                                        (pSVar11->realAdjustableMin).v[0]) * 0.5)));
-    fVar19 = auVar1._0_4_ * param_5;
+    fVar19 = auVar1._0_4_ * snapToEdgesSmoothingRadius;
     uVar15 = 0xffffffff;
     fVar18 = fVar3;
     fVar23 = fVar3;
@@ -381,12 +384,12 @@ LAB_1425c7776:
           if (1 < iVar14) break;
           lVar12 = 0x58;
           auVar1 = vcvtdq2ps_avx(ZEXT416(uVar15));
-          fVar22 = auVar1._0_4_ * fVar4 + param_7->v[0];
+          fVar22 = auVar1._0_4_ * fVar4 + outSnappedScreenPosition->v[0];
           if (uVar15 != 0xffffffff) {
             lVar12 = 0x60;
           }
           auVar20 = vcvtdq2ps_avx(ZEXT416(uVar13));
-          fVar21 = auVar20._0_4_ * fVar5 + param_7->v[1];
+          fVar21 = auVar20._0_4_ * fVar5 + outSnappedScreenPosition->v[1];
           fVar6 = (*(float *)((longlong)&pSVar11->scaleVirtualToReal + lVar12) -
                   auVar1._0_4_ * fVar19) - fVar2;
           lVar12 = 0x5c;
@@ -437,15 +440,15 @@ LAB_1425c78c8:
       } while ((int)uVar13 < 2);
       uVar15 = uVar15 + 1;
     } while ((int)uVar15 < 2);
-    fVar19 = param_7->v[0];
-    fVar22 = param_7->v[1];
+    fVar19 = outSnappedScreenPosition->v[0];
+    fVar22 = outSnappedScreenPosition->v[1];
     if (iVar14 == 1) {
       fVar19 = fVar19 + fVar23;
       fVar22 = fVar22 + fVar18;
     }
   }
-  param_7->v[0] = fVar19 + fVar2;
-  param_7->v[1] = fVar22 + fVar3;
+  outSnappedScreenPosition->v[0] = fVar19 + fVar2;
+  outSnappedScreenPosition->v[1] = fVar22 + fVar3;
   return bVar16;
 }
 
@@ -468,39 +471,40 @@ LAB_1425c78c8:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 ObjectiveSettings * __cdecl
-LUIElement_Anchored_GetObjectiveSettings(LocalClientNum_t param_1,LUIAnchor *param_2)
+LUIElement_Anchored_GetObjectiveSettings(LocalClientNum_t localClientNum,LUIAnchor *anchorData)
 
 {
   uint uVar1;
   bool bVar2;
-  uchar uVar3;
-  ObjectiveSettings *pOVar4;
-  uint uVar5;
+  uchar objectiveIndex;
+  ObjectiveSettings *pOVar3;
+  uint scriptableIndex;
   undefined1 auStackY_78 [32];
   vec3_t local_28;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_2 == (LUIAnchor *)0x0) {
+  if (anchorData == (LUIAnchor *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_anchored.cpp",
                        0x263,ASSERT_TYPE_ASSERT,"(anchorData)","%s");
   }
-  uVar1 = param_2->entityNum;
+  uVar1 = anchorData->entityNum;
   if (0x800 < (int)uVar1) {
-    uVar5 = uVar1 & 0x3fffff;
-    if (((byte)(uVar1 >> 0x1e) != 1) && (param_2->attachType != ATTACH_SCRIPTABLE)) {
+    scriptableIndex = uVar1 & 0x3fffff;
+    if (((byte)(uVar1 >> 0x1e) != 1) && (anchorData->attachType != ATTACH_SCRIPTABLE)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_anchored.cpp"
                          ,0x26c,ASSERT_TYPE_ASSERT,
                          "( useClass == USE_CLASS_SCRIPTABLE || anchorData->attachType == LUIAnchorAttachType::ATTACH_SCRIPTABLE )"
                          ,"Invalid anchor key: entityNum %d, useIndex=%d, useclass=%d, useData=%d");
     }
-    bVar2 = ScriptableCl_GetInstanceInUse(param_1,uVar5);
-    if ((bVar2) && (bVar2 = ScriptableCl_ObjectiveActiveForInstance(param_1,uVar5), bVar2)) {
-      uVar3 = ScriptableCl_ObjectiveGetForInstance(param_1,uVar5);
-      pOVar4 = ScriptableCl_ObjectiveGet(param_1,uVar3,&local_28);
-      return pOVar4;
+    bVar2 = ScriptableCl_GetInstanceInUse(localClientNum,scriptableIndex);
+    if ((bVar2) &&
+       (bVar2 = ScriptableCl_ObjectiveActiveForInstance(localClientNum,scriptableIndex), bVar2)) {
+      objectiveIndex = ScriptableCl_ObjectiveGetForInstance(localClientNum,scriptableIndex);
+      pOVar3 = ScriptableCl_ObjectiveGet(localClientNum,objectiveIndex,&local_28);
+      return pOVar3;
     }
   }
   return (ObjectiveSettings *)0x0;
@@ -551,35 +555,35 @@ LUIElement_Anchored_GetObjectiveSettings(LocalClientNum_t param_1,LUIAnchor *par
 
 bool __cdecl
 LUIElement_Anchored_GetScreenPosition
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,lua_State *param_4,
-          dvec3_t *param_5,vec3_t *param_6,float param_7,bool param_8,vec2_t *param_9,
-          vec2_t *param_10,vec2_t *param_11)
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,lua_State *luaVM,
+          dvec3_t *hiPrecisionWorldPosition,vec3_t *lowPrecisionWorldPosition,float scale,
+          bool roundScreenPos,vec2_t *outAnchorPoint,vec2_t *outTopLeft,vec2_t *outBottomRight)
 
 {
   LUIAnchorScreenStatus LVar1;
-  LUIAnchor *pLVar2;
-  void *pvVar3;
-  dvar_t *pdVar4;
-  undefined8 uVar5;
-  LUIAnchorScreenStatus LVar6;
-  bool bVar7;
-  char cVar8;
-  ScreenPlacement *pSVar9;
-  GfxViewInfo *pGVar10;
-  cg_t *pcVar11;
-  ObjectiveSettings *pOVar12;
-  byte bVar13;
-  longlong lVar14;
-  vec3_t *pvVar15;
-  char *pcVar16;
+  LUIAnchor *anchorData;
+  void *pvVar2;
+  dvar_t *pdVar3;
+  undefined8 luaVM_00;
+  LUIAnchorScreenStatus LVar4;
+  bool bVar5;
+  char cVar6;
+  ScreenPlacement *pSVar7;
+  GfxViewInfo *viewInfo;
+  cg_t *pcVar8;
+  ObjectiveSettings *pOVar9;
+  byte bVar10;
+  longlong lVar11;
+  vec3_t *pvVar12;
+  char *pcVar13;
+  float fVar14;
+  float fVar15;
+  float fVar16;
   float fVar17;
   float fVar18;
   float fVar19;
   float fVar20;
   float fVar21;
-  float fVar22;
-  float fVar23;
-  float fVar24;
   undefined1 auStackY_178 [32];
   bool local_128 [8];
   vec3_t local_120 [2];
@@ -591,208 +595,209 @@ LUIElement_Anchored_GetScreenPosition
   
   local_e8 = 0xfffffffffffffffe;
   local_d0 = __security_cookie ^ (ulonglong)auStackY_178;
-  local_d8 = (vec2_t)param_5;
-  local_120[0]._0_8_ = param_4;
-  if (LOCAL_CLIENT_1 < param_1) {
+  local_d8 = (vec2_t)hiPrecisionWorldPosition;
+  local_120[0]._0_8_ = luaVM;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (cg_t::ms_allocatedCount <= (int)param_1) {
+  if (cg_t::ms_allocatedCount <= (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_anchored.cpp",
                        0x296,ASSERT_TYPE_ASSERT,"(cg_t::IsClientAllocated( localClientNum ))","%s");
   }
-  if (param_2->customElementData == (void *)0x0) {
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pLVar2 = param_2->customElementData;
-  if (((param_2->currentAnimationState).flags & 1) == 0) {
+  anchorData = element->customElementData;
+  if (((element->currentAnimationState).flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_anchored.cpp",
                        0x299,ASSERT_TYPE_ASSERT,
                        "(element->currentAnimationState.flags & ( 1 << 0 ))","%s");
   }
-  local_108.offsets = *&(param_2->currentAnimationState).position.x.offsets;
-  local_108.global = *&(param_2->currentAnimationState).position.x.global;
-  local_108.anchors = *&(param_2->currentAnimationState).position.x.anchors;
-  fVar17 = LUI_Measure(&local_108);
-  fVar17 = fVar17 * param_3;
-  local_108.offsets = *&(param_2->currentAnimationState).position.y.offsets;
-  local_108.global = *&(param_2->currentAnimationState).position.y.global;
-  local_108.anchors = *&(param_2->currentAnimationState).position.y.anchors;
-  fVar18 = LUI_Measure(&local_108);
-  fVar18 = fVar18 * param_3;
-  pSVar9 = ScrPlace_GetActivePlacement(param_1);
+  local_108.offsets = *&(element->currentAnimationState).position.x.offsets;
+  local_108.global = *&(element->currentAnimationState).position.x.global;
+  local_108.anchors = *&(element->currentAnimationState).position.x.anchors;
+  fVar14 = LUI_Measure(&local_108);
+  fVar14 = fVar14 * unitScale;
+  local_108.offsets = *&(element->currentAnimationState).position.y.offsets;
+  local_108.global = *&(element->currentAnimationState).position.y.global;
+  local_108.anchors = *&(element->currentAnimationState).position.y.anchors;
+  fVar15 = LUI_Measure(&local_108);
+  fVar15 = fVar15 * unitScale;
+  pSVar7 = ScrPlace_GetActivePlacement(localClientNum);
   CG_WorldPosToScreenPosRealForScenePrecise
-            (param_1,pSVar9,(dvec3_t *)local_d8,
-             (uint)(pLVar2->attachType == ATTACH_VIEWMODEL_RETICLE),&local_e0);
-  param_9->v[0] = local_e0.v[0];
-  param_9->v[1] = local_e0.v[1];
-  fVar24 = 0.5;
-  fVar19 = ((param_2->currentAnimationState).position.x.global[1] +
-           (param_2->currentAnimationState).position.x.global[0]) * 0.5 * param_3;
-  fVar21 = ((param_2->currentAnimationState).position.y.global[1] +
-           (param_2->currentAnimationState).position.y.global[0]) * 0.5 * param_3;
+            (localClientNum,pSVar7,(dvec3_t *)local_d8,
+             (uint)(anchorData->attachType == ATTACH_VIEWMODEL_RETICLE),&local_e0);
+  outAnchorPoint->v[0] = local_e0.v[0];
+  outAnchorPoint->v[1] = local_e0.v[1];
+  fVar21 = 0.5;
+  fVar16 = ((element->currentAnimationState).position.x.global[1] +
+           (element->currentAnimationState).position.x.global[0]) * 0.5 * unitScale;
+  fVar18 = ((element->currentAnimationState).position.y.global[1] +
+           (element->currentAnimationState).position.y.global[0]) * 0.5 * unitScale;
   local_e0.v[0] =
-       ((param_7 * (pLVar2->screenOffset).v[0] * param_3 + local_e0.v[0]) - fVar19) *
-       (param_2->currentAnimationState).field7_0x48.userData + fVar19;
+       ((scale * (anchorData->screenOffset).v[0] * unitScale + local_e0.v[0]) - fVar16) *
+       (element->currentAnimationState).field7_0x48.userData + fVar16;
   local_e0.v[1] =
-       ((param_7 * (pLVar2->screenOffset).v[1] * param_3 + local_e0.v[1]) - fVar21) *
-       (param_2->currentAnimationState).field7_0x48.userData + fVar21;
-  if (pLVar2->applyLensDistortion != false) {
-    pGVar10 = LUI_GetViewInfo();
-    if (pGVar10 != (GfxViewInfo *)0x0) {
-      R_ScopeDistortionTransform(pGVar10,&local_e0,&local_e0);
+       ((scale * (anchorData->screenOffset).v[1] * unitScale + local_e0.v[1]) - fVar18) *
+       (element->currentAnimationState).field7_0x48.userData + fVar18;
+  if (anchorData->applyLensDistortion != false) {
+    viewInfo = LUI_GetViewInfo();
+    if (viewInfo != (GfxViewInfo *)0x0) {
+      R_ScopeDistortionTransform(viewInfo,&local_e0,&local_e0);
     }
   }
-  LVar1 = pLVar2->onScreenStatus;
-  pSVar9 = ScrPlace_GetActivePlacement(param_1);
-  fVar19 = 0.0;
-  if (((((pSVar9->realViewportSize).v[0] <= local_e0.v[0]) ||
-       ((pSVar9->realViewportSize).v[1] <= local_e0.v[1])) || (local_e0.v[0] <= 0.0)) ||
+  LVar1 = anchorData->onScreenStatus;
+  pSVar7 = ScrPlace_GetActivePlacement(localClientNum);
+  fVar16 = 0.0;
+  if (((((pSVar7->realViewportSize).v[0] <= local_e0.v[0]) ||
+       ((pSVar7->realViewportSize).v[1] <= local_e0.v[1])) || (local_e0.v[0] <= 0.0)) ||
      (local_e0.v[1] <= 0.0)) {
-    bVar13 = 0;
+    bVar10 = 0;
   }
   else {
-    bVar13 = 1;
+    bVar10 = 1;
   }
-  LVar6 = (bVar13 ^ 1) + ON_SCREEN;
-  pLVar2->onScreenStatus = LVar6;
-  if ((pLVar2->sendScreenEvents != false) && (LVar1 != LVar6)) {
-    pcVar16 = "anchor_off_screen";
-    if (bVar13 != 0) {
-      pcVar16 = "anchor_on_screen";
+  LVar4 = (bVar10 ^ 1) + ON_SCREEN;
+  anchorData->onScreenStatus = LVar4;
+  if ((anchorData->sendScreenEvents != false) && (LVar1 != LVar4)) {
+    pcVar13 = "anchor_off_screen";
+    if (bVar10 != 0) {
+      pcVar13 = "anchor_on_screen";
     }
-    bVar7 = LUI_BeginEventWithElement(param_1,param_2,pcVar16,param_4);
-    if (bVar7) {
-      LUI_EndEventWithElement(param_4);
+    bVar5 = LUI_BeginEventWithElement(localClientNum,element,pcVar13,luaVM);
+    if (bVar5) {
+      LUI_EndEventWithElement(luaVM);
     }
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (cg_t::ms_allocatedCount <= (int)param_1) {
+  if (cg_t::ms_allocatedCount <= (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_anchored.cpp",
                        0xf8,ASSERT_TYPE_ASSERT,"(cg_t::IsClientAllocated( localClientNum ))","%s");
   }
-  pcVar11 = CG_GetLocalClientGlobals(param_1);
-  if (param_2->customElementData == (void *)0x0) {
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pvVar3 = param_2->customElementData;
-  local_128[0] = *(bool *)((longlong)pvVar3 + 0x136);
-  if (pcVar11->dualViewScope == false) {
+  pvVar2 = element->customElementData;
+  local_128[0] = *(bool *)((longlong)pvVar2 + 0x136);
+  if (pcVar8->dualViewScope == false) {
 LAB_1425c5359:
-    if (pcVar11->scopeBoundingCircleValid != false) goto LAB_1425c536e;
-    *(undefined1 *)((longlong)pvVar3 + 0x136) = 1;
-    cVar8 = '\x01';
+    if (pcVar8->scopeBoundingCircleValid != false) goto LAB_1425c536e;
+    *(undefined1 *)((longlong)pvVar2 + 0x136) = 1;
+    cVar6 = '\x01';
   }
   else {
-    if (pcVar11->scopeBoundingCircleValid == false) {
-      bVar7 = CG_FetchScreenSpaceScopeBoundingCircle(param_1,&pcVar11->scopeBoundingCircle);
-      pcVar11->scopeBoundingCircleValid = bVar7;
+    if (pcVar8->scopeBoundingCircleValid == false) {
+      bVar5 = CG_FetchScreenSpaceScopeBoundingCircle(localClientNum,&pcVar8->scopeBoundingCircle);
+      pcVar8->scopeBoundingCircleValid = bVar5;
       goto LAB_1425c5359;
     }
 LAB_1425c536e:
-    fVar21 = (pcVar11->scopeBoundingCircle).v[0] - local_e0.v[0];
-    fVar20 = (pcVar11->scopeBoundingCircle).v[1] - local_e0.v[1];
-    if (fVar20 * fVar20 + fVar21 * fVar21 <= (pcVar11->scopeBoundingCircle).v[2]) {
-      *(undefined1 *)((longlong)pvVar3 + 0x136) = 2;
-      cVar8 = '\x02';
+    fVar18 = (pcVar8->scopeBoundingCircle).v[0] - local_e0.v[0];
+    fVar17 = (pcVar8->scopeBoundingCircle).v[1] - local_e0.v[1];
+    if (fVar17 * fVar17 + fVar18 * fVar18 <= (pcVar8->scopeBoundingCircle).v[2]) {
+      *(undefined1 *)((longlong)pvVar2 + 0x136) = 2;
+      cVar6 = '\x02';
     }
     else {
-      *(undefined1 *)((longlong)pvVar3 + 0x136) = 3;
-      cVar8 = '\x03';
+      *(undefined1 *)((longlong)pvVar2 + 0x136) = 3;
+      cVar6 = '\x03';
     }
   }
-  uVar5 = local_120[0]._0_8_;
-  if ((*(char *)((longlong)pvVar3 + 0x137) == '\x01') && (local_128[0] != (bool)cVar8)) {
-    if (cVar8 == '\x01') {
-      pcVar16 = "anchor_scope_off";
+  luaVM_00 = local_120[0]._0_8_;
+  if ((*(char *)((longlong)pvVar2 + 0x137) == '\x01') && (local_128[0] != (bool)cVar6)) {
+    if (cVar6 == '\x01') {
+      pcVar13 = "anchor_scope_off";
     }
-    else if (cVar8 == '\x02') {
-      pcVar16 = "anchor_within_scope_frame";
+    else if (cVar6 == '\x02') {
+      pcVar13 = "anchor_within_scope_frame";
     }
     else {
-      if (cVar8 != '\x03') goto LAB_1425c540b;
-      pcVar16 = "anchor_outside_scope_frame";
+      if (cVar6 != '\x03') goto LAB_1425c540b;
+      pcVar13 = "anchor_outside_scope_frame";
     }
-    bVar7 = LUI_BeginEventWithElement(param_1,param_2,pcVar16,(lua_State *)local_120[0]._0_8_);
-    if (bVar7) {
-      LUI_EndEventWithElement((lua_State *)uVar5);
+    bVar5 = LUI_BeginEventWithElement
+                      (localClientNum,element,pcVar13,(lua_State *)local_120[0]._0_8_);
+    if (bVar5) {
+      LUI_EndEventWithElement((lua_State *)luaVM_00);
     }
   }
 LAB_1425c540b:
-  if ((pLVar2->snapToScopeEdges != false) && (pLVar2->scopeStatus == OUTSIDE_SCOPE)) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  if ((anchorData->snapToScopeEdges != false) && (anchorData->scopeStatus == OUTSIDE_SCOPE)) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (cg_t::ms_allocatedCount <= (int)param_1) {
+    if (cg_t::ms_allocatedCount <= (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_anchored.cpp"
                          ,0x11f,ASSERT_TYPE_ASSERT,"(cg_t::IsClientAllocated( localClientNum ))",
                          "%s");
     }
-    pcVar11 = CG_GetLocalClientGlobals(param_1);
-    if (pcVar11->scopeBoundingCircleValid == false) {
+    pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+    if (pcVar8->scopeBoundingCircleValid == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_anchored.cpp"
                          ,0x121,ASSERT_TYPE_ASSERT,"(cgameGlob->scopeBoundingCircleValid)","%s");
     }
-    fVar19 = (pcVar11->scopeBoundingCircle).v[0];
-    fVar21 = (pcVar11->scopeBoundingCircle).v[1];
-    fVar20 = SQRT((pcVar11->scopeBoundingCircle).v[2] /
-                  ((fVar19 - local_e0.v[0]) * (fVar19 - local_e0.v[0]) +
-                  (fVar21 - local_e0.v[1]) * (fVar21 - local_e0.v[1])));
-    local_e0.v[0] = local_e0.v[0] + (((local_e0.v[0] - fVar19) * fVar20 + fVar19) - local_e0.v[0]);
-    local_e0.v[1] = local_e0.v[1] + (((local_e0.v[1] - fVar21) * fVar20 + fVar21) - local_e0.v[1]);
-    bVar7 = true;
+    fVar16 = (pcVar8->scopeBoundingCircle).v[0];
+    fVar18 = (pcVar8->scopeBoundingCircle).v[1];
+    fVar17 = SQRT((pcVar8->scopeBoundingCircle).v[2] /
+                  ((fVar16 - local_e0.v[0]) * (fVar16 - local_e0.v[0]) +
+                  (fVar18 - local_e0.v[1]) * (fVar18 - local_e0.v[1])));
+    local_e0.v[0] = local_e0.v[0] + (((local_e0.v[0] - fVar16) * fVar17 + fVar16) - local_e0.v[0]);
+    local_e0.v[1] = local_e0.v[1] + (((local_e0.v[1] - fVar18) * fVar17 + fVar18) - local_e0.v[1]);
+    bVar5 = true;
     goto LAB_1425c5771;
   }
-  if (pLVar2->snapToScreenEdges == false) {
+  if (anchorData->snapToScreenEdges == false) {
 LAB_1425c5718:
-    fVar20 = fVar17 * param_7;
-    fVar23 = local_e0.v[0] - fVar20 * fVar24;
-    fVar22 = local_e0.v[1] - fVar18 * param_7 * fVar24;
-    fVar21 = fVar22 + fVar18 * param_7;
-    pSVar9 = ScrPlace_GetActivePlacement(param_1);
-    if (((((pSVar9->realViewportSize).v[0] <= fVar23) || ((pSVar9->realViewportSize).v[1] <= fVar22)
-         ) || (fVar23 + fVar20 <= fVar19)) || (fVar21 <= fVar19)) {
-      bVar7 = false;
+    fVar17 = fVar14 * scale;
+    fVar20 = local_e0.v[0] - fVar17 * fVar21;
+    fVar19 = local_e0.v[1] - fVar15 * scale * fVar21;
+    fVar18 = fVar19 + fVar15 * scale;
+    pSVar7 = ScrPlace_GetActivePlacement(localClientNum);
+    if (((((pSVar7->realViewportSize).v[0] <= fVar20) || ((pSVar7->realViewportSize).v[1] <= fVar19)
+         ) || (fVar20 + fVar17 <= fVar16)) || (fVar18 <= fVar16)) {
+      bVar5 = false;
     }
     else {
-      bVar7 = true;
+      bVar5 = true;
     }
   }
   else {
-    if (pLVar2->enableDistanceBasedSnapCheck != false) {
-      pOVar12 = LUIElement_Anchored_GetObjectiveSettings(param_1,pLVar2);
-      if ((pOVar12 == (ObjectiveSettings *)0x0) || (pOVar12->alwaysSnapToScreenEdge == false)) {
-        pcVar11 = CG_GetLocalClientGlobals(param_1);
-        RefdefView_GetOrg(&(pcVar11->refdef).view,local_120);
-        pdVar4 = DVARFLT_lui_objective_stopSnapDistance;
-        fVar21 = SQRT(((float)local_120[0]._4_4_ - param_6->v[1]) *
-                      ((float)local_120[0]._4_4_ - param_6->v[1]) +
-                      ((float)local_120[0]._0_4_ - param_6->v[0]) *
-                      ((float)local_120[0]._0_4_ - param_6->v[0]) +
-                      ((float)local_120[0]._8_4_ - param_6->v[2]) *
-                      ((float)local_120[0]._8_4_ - param_6->v[2]));
+    if (anchorData->enableDistanceBasedSnapCheck != false) {
+      pOVar9 = LUIElement_Anchored_GetObjectiveSettings(localClientNum,anchorData);
+      if ((pOVar9 == (ObjectiveSettings *)0x0) || (pOVar9->alwaysSnapToScreenEdge == false)) {
+        pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+        RefdefView_GetOrg(&(pcVar8->refdef).view,local_120);
+        pdVar3 = DVARFLT_lui_objective_stopSnapDistance;
+        fVar18 = SQRT(((float)local_120[0]._4_4_ - lowPrecisionWorldPosition->v[1]) *
+                      ((float)local_120[0]._4_4_ - lowPrecisionWorldPosition->v[1]) +
+                      ((float)local_120[0]._0_4_ - lowPrecisionWorldPosition->v[0]) *
+                      ((float)local_120[0]._0_4_ - lowPrecisionWorldPosition->v[0]) +
+                      ((float)local_120[0]._8_4_ - lowPrecisionWorldPosition->v[2]) *
+                      ((float)local_120[0]._8_4_ - lowPrecisionWorldPosition->v[2]));
         if (DVARFLT_lui_objective_stopSnapDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -800,53 +805,53 @@ LAB_1425c5718:
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARFLT_lui_objective_stopSnapDistance);
-        fVar20 = (pdVar4->current).value;
-        pvVar15 = local_120;
-        for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-          *(undefined1 *)pvVar15 = 0;
-          pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
+        fVar17 = (pdVar3->current).value;
+        pvVar12 = local_120;
+        for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
+          *(undefined1 *)pvVar12 = 0;
+          pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
         }
-        if (fVar20 <= fVar21) goto LAB_1425c5718;
+        if (fVar17 <= fVar18) goto LAB_1425c5718;
       }
     }
-    local_108.offsets = *&(param_2->currentAnimationState).position.x.offsets;
-    local_108.global = *&(param_2->currentAnimationState).position.x.global;
-    local_108.anchors = *&(param_2->currentAnimationState).position.x.anchors;
-    fVar19 = param_3 * param_7;
-    fVar21 = LUI_Measure(&local_108);
-    fVar21 = fVar21 * fVar19;
-    local_108.offsets = *&(param_2->currentAnimationState).position.y.offsets;
-    local_108.global = *&(param_2->currentAnimationState).position.y.global;
-    local_108.anchors = *&(param_2->currentAnimationState).position.y.anchors;
-    fVar20 = LUI_Measure(&local_108);
-    local_128[0] = pLVar2->snapToLocation;
-    local_d8._4_4_ = param_3 * (pLVar2->screenSnapOffset).v[1];
-    local_d8._0_4_ = param_3 * (pLVar2->screenSnapOffset).v[0];
+    local_108.offsets = *&(element->currentAnimationState).position.x.offsets;
+    local_108.global = *&(element->currentAnimationState).position.x.global;
+    local_108.anchors = *&(element->currentAnimationState).position.x.anchors;
+    fVar16 = unitScale * scale;
+    fVar18 = LUI_Measure(&local_108);
+    fVar18 = fVar18 * fVar16;
+    local_108.offsets = *&(element->currentAnimationState).position.y.offsets;
+    local_108.global = *&(element->currentAnimationState).position.y.global;
+    local_108.anchors = *&(element->currentAnimationState).position.y.anchors;
+    fVar17 = LUI_Measure(&local_108);
+    local_128[0] = anchorData->snapToLocation;
+    local_d8._4_4_ = unitScale * (anchorData->screenSnapOffset).v[1];
+    local_d8._0_4_ = unitScale * (anchorData->screenSnapOffset).v[0];
     LUIElement_Anchored_SnapScreenPositionToEdges
-              (param_1,param_3 * pLVar2->snapRadius,fVar21,fVar20 * fVar19,
-               pLVar2->snapToEdgesSmoothingRadius,&local_e0,&local_e0,local_128,(vec2_t *)&local_d8)
-    ;
-    bVar7 = true;
+              (localClientNum,unitScale * anchorData->snapRadius,fVar18,fVar17 * fVar16,
+               anchorData->snapToEdgesSmoothingRadius,&local_e0,&local_e0,local_128,
+               (vec2_t *)&local_d8);
+    bVar5 = true;
   }
 LAB_1425c5771:
-  fVar19 = local_e0.v[0] - fVar17 * fVar24;
-  param_10->v[0] = fVar19;
-  param_10->v[1] = local_e0.v[1] - fVar18 * fVar24;
-  if (param_8) {
-    fVar19 = (float)roundf(fVar19);
-    param_10->v[0] = fVar19;
-    fVar19 = (float)roundf(param_10->v[1]);
-    param_10->v[1] = fVar19;
-    fVar19 = param_10->v[0];
+  fVar16 = local_e0.v[0] - fVar14 * fVar21;
+  outTopLeft->v[0] = fVar16;
+  outTopLeft->v[1] = local_e0.v[1] - fVar15 * fVar21;
+  if (roundScreenPos) {
+    fVar16 = (float)roundf(fVar16);
+    outTopLeft->v[0] = fVar16;
+    fVar16 = (float)roundf(outTopLeft->v[1]);
+    outTopLeft->v[1] = fVar16;
+    fVar16 = outTopLeft->v[0];
   }
-  param_11->v[0] = fVar19 + fVar17;
-  param_11->v[1] = fVar18 + param_10->v[1];
-  fVar17 = 1.0 / param_3;
-  param_10->v[0] = fVar17 * param_10->v[0];
-  param_10->v[1] = fVar17 * param_10->v[1];
-  param_11->v[0] = fVar17 * param_11->v[0];
-  param_11->v[1] = fVar17 * param_11->v[1];
-  return bVar7;
+  outBottomRight->v[0] = fVar16 + fVar14;
+  outBottomRight->v[1] = fVar15 + outTopLeft->v[1];
+  fVar14 = 1.0 / unitScale;
+  outTopLeft->v[0] = fVar14 * outTopLeft->v[0];
+  outTopLeft->v[1] = fVar14 * outTopLeft->v[1];
+  outBottomRight->v[0] = fVar14 * outBottomRight->v[0];
+  outBottomRight->v[1] = fVar14 * outBottomRight->v[1];
+  return bVar5;
 }
 
 
@@ -883,7 +888,8 @@ LAB_1425c5771:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
 float __cdecl
-LUIElement_Anchored_GetScale(LocalClientNum_t param_1,LUIAnchor *param_2,vec3_t *param_3)
+LUIElement_Anchored_GetScale
+          (LocalClientNum_t localClientNum,LUIAnchor *anchorData,vec3_t *worldPosition)
 
 {
   float fVar1;
@@ -893,52 +899,52 @@ LUIElement_Anchored_GetScale(LocalClientNum_t param_1,LUIAnchor *param_2,vec3_t 
   vec3_t *pvVar5;
   float fVar6;
   float fVar7;
+  float max;
   float fVar8;
-  float fVar9;
   vec3_t local_58;
   undefined8 local_48;
   
   local_48 = 0xfffffffffffffffe;
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (cg_t::ms_allocatedCount <= (int)param_1) {
+  if (cg_t::ms_allocatedCount <= (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_anchored.cpp",
                        0x2fa,ASSERT_TYPE_ASSERT,"(cg_t::IsClientAllocated( localClientNum ))","%s");
   }
-  pcVar3 = CG_GetLocalClientGlobals(param_1);
+  pcVar3 = CG_GetLocalClientGlobals(localClientNum);
   fVar6 = 1.0;
-  iVar2 = param_2->naturalFOV;
+  iVar2 = anchorData->naturalFOV;
   if (iVar2 != 0) {
     fVar6 = atanf((pcVar3->refdef).view.field0_0x0.fov.tanHalfFovY * 1.3333334);
     fVar6 = (0.008726647 / fVar6) * (float)iVar2;
   }
   RefdefView_GetOrg(&(pcVar3->refdef).view,&local_58);
-  fVar9 = SQRT((local_58.v[0] - param_3->v[0]) * (local_58.v[0] - param_3->v[0]) +
-               (local_58.v[1] - param_3->v[1]) * (local_58.v[1] - param_3->v[1]) +
-               (local_58.v[2] - param_3->v[2]) * (local_58.v[2] - param_3->v[2]));
-  if ((param_2->perspectiveScalingEnabled == false) || (fVar9 == 0.0)) {
-    fVar7 = param_2->maxScale;
-    fVar8 = fVar7;
+  fVar8 = SQRT((local_58.v[0] - worldPosition->v[0]) * (local_58.v[0] - worldPosition->v[0]) +
+               (local_58.v[1] - worldPosition->v[1]) * (local_58.v[1] - worldPosition->v[1]) +
+               (local_58.v[2] - worldPosition->v[2]) * (local_58.v[2] - worldPosition->v[2]));
+  if ((anchorData->perspectiveScalingEnabled == false) || (fVar8 == 0.0)) {
+    fVar7 = anchorData->maxScale;
+    max = fVar7;
   }
   else {
-    fVar1 = param_2->perspectiveScaleLerpDistance;
+    fVar1 = anchorData->perspectiveScaleLerpDistance;
     if ((fVar1 == 0.0) || (fVar1 <= 0.0)) {
-      fVar7 = (param_2->naturalDistance / fVar9) * param_2->defaultPerspectiveScale;
-      fVar8 = param_2->maxScale;
+      fVar7 = (anchorData->naturalDistance / fVar8) * anchorData->defaultPerspectiveScale;
+      max = anchorData->maxScale;
     }
     else {
-      fVar8 = param_2->maxScale;
-      fVar7 = param_2->minScale;
-      fVar7 = ((fVar8 - (fVar8 / fVar1) * fVar9) - (fVar7 - (fVar7 / fVar1) * fVar9)) + fVar7;
+      max = anchorData->maxScale;
+      fVar7 = anchorData->minScale;
+      fVar7 = ((max - (max / fVar1) * fVar8) - (fVar7 - (fVar7 / fVar1) * fVar8)) + fVar7;
     }
   }
-  fVar6 = I_fclamp(fVar7 * fVar6,param_2->minScale,fVar8);
+  fVar6 = I_fclamp(fVar7 * fVar6,anchorData->minScale,max);
   pvVar5 = &local_58;
   for (lVar4 = 0xc; lVar4 != 0; lVar4 = lVar4 + -1) {
     *(undefined1 *)pvVar5 = 0;
@@ -965,7 +971,8 @@ LUIElement_Anchored_GetScale(LocalClientNum_t param_1,LUIAnchor *param_2,vec3_t 
 /* WARNING: Enum "LUIAnchorOnScope": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-bool __cdecl LUIElement_Anchored_UseDistanceBasedFading(LocalClientNum_t param_1,LUIAnchor *param_2)
+bool __cdecl
+LUIElement_Anchored_UseDistanceBasedFading(LocalClientNum_t localClientNum,LUIAnchor *anchorData)
 
 {
   dvar_t *pdVar1;
@@ -980,7 +987,7 @@ bool __cdecl LUIElement_Anchored_UseDistanceBasedFading(LocalClientNum_t param_1
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_lui_objective_fade_enabled);
   pdVar2 = DVARFLT_lui_objective_fadeEnd;
-  if (((pdVar1->current).enabled != false) && (param_2->useDistanceBasedFading != false)) {
+  if (((pdVar1->current).enabled != false) && (anchorData->useDistanceBasedFading != false)) {
     if (DVARFLT_lui_objective_fadeEnd == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -988,7 +995,7 @@ bool __cdecl LUIElement_Anchored_UseDistanceBasedFading(LocalClientNum_t param_1
     }
     Dvar_CheckFrontendServerThread(DVARFLT_lui_objective_fadeEnd);
     if ((0.0 < (pdVar2->current).value) &&
-       ((pOVar3 = LUIElement_Anchored_GetObjectiveSettings(param_1,param_2),
+       ((pOVar3 = LUIElement_Anchored_GetObjectiveSettings(localClientNum,anchorData),
         pOVar3 == (ObjectiveSettings *)0x0 || (pOVar3->alwaysShowInWorld == false)))) {
       return true;
     }
@@ -1033,7 +1040,7 @@ bool __cdecl LUIElement_Anchored_UseDistanceBasedFading(LocalClientNum_t param_1
 
 float __cdecl
 LUIElement_Anchored_GetDistanceBasedFadeAlpha
-          (LocalClientNum_t param_1,LUIAnchor *param_2,vec3_t *param_3)
+          (LocalClientNum_t localClientNum,LUIAnchor *anchorData,vec3_t *worldPosition)
 
 {
   undefined1 auVar1 [16];
@@ -1051,7 +1058,7 @@ LUIElement_Anchored_GetDistanceBasedFadeAlpha
   undefined8 local_40;
   
   local_40 = 0xfffffffffffffffe;
-  bVar4 = LUIElement_Anchored_UseDistanceBasedFading(param_1,param_2);
+  bVar4 = LUIElement_Anchored_UseDistanceBasedFading(localClientNum,anchorData);
   if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_anchored.cpp",
@@ -1059,19 +1066,19 @@ LUIElement_Anchored_GetDistanceBasedFadeAlpha
                        "(LUIElement_Anchored_UseDistanceBasedFading( localClientNum, anchorData ))",
                        "%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (cg_t::ms_allocatedCount <= (int)param_1) {
+  if (cg_t::ms_allocatedCount <= (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_anchored.cpp",
                        0x357,ASSERT_TYPE_ASSERT,"(cg_t::IsClientAllocated( localClientNum ))","%s");
   }
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
   pdVar2 = DVARFLT_lui_objective_fadeStart;
   if (DVARFLT_lui_objective_fadeStart == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1089,12 +1096,12 @@ LUIElement_Anchored_GetDistanceBasedFadeAlpha
   Dvar_CheckFrontendServerThread(DVARFLT_lui_objective_fadeEnd);
   auVar11 = ZEXT464((pdVar3->current).unsignedInt);
   RefdefView_GetOrg(&(pcVar5->refdef).view,local_58);
-  fVar8 = SQRT(((float)local_58[0]._4_4_ - param_3->v[1]) *
-               ((float)local_58[0]._4_4_ - param_3->v[1]) +
-               ((float)local_58[0]._0_4_ - param_3->v[0]) *
-               ((float)local_58[0]._0_4_ - param_3->v[0]) +
-               ((float)local_58[0]._8_4_ - param_3->v[2]) *
-               ((float)local_58[0]._8_4_ - param_3->v[2]));
+  fVar8 = SQRT(((float)local_58[0]._4_4_ - worldPosition->v[1]) *
+               ((float)local_58[0]._4_4_ - worldPosition->v[1]) +
+               ((float)local_58[0]._0_4_ - worldPosition->v[0]) *
+               ((float)local_58[0]._0_4_ - worldPosition->v[0]) +
+               ((float)local_58[0]._8_4_ - worldPosition->v[2]) *
+               ((float)local_58[0]._8_4_ - worldPosition->v[2]));
   fVar10 = auVar11._0_4_;
   if (fVar9 < fVar10) {
     if (fVar9 <= fVar8) {
@@ -1141,7 +1148,8 @@ LUIElement_Anchored_GetDistanceBasedFadeAlpha
 
 void __cdecl
 LUIElement_Anchored_UpdateRotatedElements
-          (float param_1,LUIAnchor *param_2,vec2_t *param_3,vec2_t *param_4,vec2_t *param_5)
+          (float unitScale,LUIAnchor *anchorData,vec2_t *inOutAnchorPoint,vec2_t *screenSpaceTopLeft
+          ,vec2_t *screenSpaceBottomRight)
 
 {
   float fVar1;
@@ -1169,20 +1177,20 @@ LUIElement_Anchored_UpdateRotatedElements
   LUIElementAxisPosition local_108 [2];
   LUIElementAxisPosition local_d8 [7];
   
-  fVar8 = param_4->v[0];
-  fVar6 = param_4->v[1];
-  fVar20 = 1.0 / param_1;
+  fVar8 = screenSpaceTopLeft->v[0];
+  fVar6 = screenSpaceTopLeft->v[1];
+  fVar20 = 1.0 / unitScale;
   fVar21 = 0.5;
   uVar17 = 0x80000000;
   uVar18 = 0;
   uVar19 = 0;
   fVar22 = 0.0;
-  fVar7 = param_5->v[1];
-  fVar15 = param_5->v[0];
-  param_3->v[0] = fVar20 * param_3->v[0];
-  fVar1 = param_3->v[1];
-  param_3->v[1] = fVar20 * fVar1;
-  fVar15 = param_3->v[0] - (fVar15 + fVar8) * 0.5;
+  fVar7 = screenSpaceBottomRight->v[1];
+  fVar15 = screenSpaceBottomRight->v[0];
+  inOutAnchorPoint->v[0] = fVar20 * inOutAnchorPoint->v[0];
+  fVar1 = inOutAnchorPoint->v[1];
+  inOutAnchorPoint->v[1] = fVar20 * fVar1;
+  fVar15 = inOutAnchorPoint->v[0] - (fVar15 + fVar8) * 0.5;
   fVar8 = ABS(fVar15);
   fVar6 = fVar20 * fVar1 - (fVar7 + fVar6) * 0.5;
   auVar11 = ZEXT816(0);
@@ -1205,14 +1213,14 @@ LUIElement_Anchored_UpdateRotatedElements
     auVar10 = ZEXT1664(auVar11);
   }
   auVar14 = ZEXT1264(ZEXT812(0));
-  if (param_2->pinRotateElementsToEdge == true) {
-    pLVar2 = param_2->pinRotateToEdgeElement;
+  if (anchorData->pinRotateElementsToEdge == true) {
+    pLVar2 = anchorData->pinRotateToEdgeElement;
     local_108[0].offsets = *&(pLVar2->currentAnimationState).position.x.offsets;
     local_108[0].global = *&(pLVar2->currentAnimationState).position.x.global;
     local_108[0].anchors = *&(pLVar2->currentAnimationState).position.x.anchors;
     fVar6 = LUI_Measure(local_108);
-    pLVar2 = param_2->pinRotateToEdgeElement;
-    fVar6 = fVar6 * param_1;
+    pLVar2 = anchorData->pinRotateToEdgeElement;
+    fVar6 = fVar6 * unitScale;
     local_108[0].offsets = *&(pLVar2->currentAnimationState).position.y.offsets;
     local_108[0].global = *&(pLVar2->currentAnimationState).position.y.global;
     local_108[0].anchors = *&(pLVar2->currentAnimationState).position.y.anchors;
@@ -1226,7 +1234,7 @@ LUIElement_Anchored_UpdateRotatedElements
       fVar15 = auVar10._0_4_ + 6.2831855;
       auVar10 = ZEXT464((uint)fVar15);
     }
-    auVar12 = ZEXT464((uint)(fVar7 * param_1 * fVar21));
+    auVar12 = ZEXT464((uint)(fVar7 * unitScale * fVar21));
     auVar16 = ZEXT464((uint)(fVar6 * fVar21));
     fVar6 = tanf(auVar10._0_4_);
     auVar11 = auVar12._0_16_;
@@ -1261,8 +1269,8 @@ LUIElement_Anchored_UpdateRotatedElements
   }
 LAB_1425c7d93:
   iVar5 = 0;
-  if (0 < param_2->rotateElementCount) {
-    ppLVar4 = param_2->rotateElements;
+  if (0 < anchorData->rotateElementCount) {
+    ppLVar4 = anchorData->rotateElements;
     do {
       pLVar2 = *ppLVar4;
       if (pLVar2 == (LUIElement *)0x0) {
@@ -1271,17 +1279,17 @@ LAB_1425c7d93:
                            ,0x428,ASSERT_TYPE_ASSERT,"(rotateElement)","%s");
       }
       (pLVar2->currentAnimationState).zRot = fVar22;
-      if (param_2->pinRotateElementsToEdge == true) {
+      if (anchorData->pinRotateElementsToEdge == true) {
         local_108[0].offsets = *&(pLVar2->currentAnimationState).position.x.offsets;
         local_108[0].global = *&(pLVar2->currentAnimationState).position.x.global;
         local_108[0].anchors = *&(pLVar2->currentAnimationState).position.x.anchors;
         fVar8 = LUI_Measure(local_108);
         local_d8[0].offsets = *&(pLVar2->currentAnimationState).position.y.offsets;
         local_d8[0].global = *&(pLVar2->currentAnimationState).position.y.global;
-        fVar8 = fVar8 * param_1 * fVar21;
+        fVar8 = fVar8 * unitScale * fVar21;
         local_d8[0].anchors = *&(pLVar2->currentAnimationState).position.y.anchors;
         fVar6 = LUI_Measure(local_d8);
-        fVar6 = fVar6 * param_1 * fVar21;
+        fVar6 = fVar6 * unitScale * fVar21;
         (pLVar2->currentAnimationState).position.x.offsets[0] = (auVar14._0_4_ - fVar8) * fVar20;
         (pLVar2->currentAnimationState).position.y.offsets[0] = (auVar12._0_4_ - fVar6) * fVar20;
         (pLVar2->currentAnimationState).position.y.offsets[1] = (auVar12._0_4_ + fVar6) * fVar20;
@@ -1289,7 +1297,7 @@ LAB_1425c7d93:
       }
       iVar5 = iVar5 + 1;
       ppLVar4 = ppLVar4 + 1;
-    } while (iVar5 < param_2->rotateElementCount);
+    } while (iVar5 < anchorData->rotateElementCount);
   }
   return;
 }
@@ -1331,47 +1339,47 @@ LAB_1425c7d93:
 
 void __cdecl
 LUIElement_Anchored_Layout
-          (LocalClientNum_t param_1,LUIElement *param_2,float param_3,int param_4,lua_State *param_5
-          )
+          (LocalClientNum_t localClientNum,LUIElement *element,float unitScale,int deltaTime,
+          lua_State *luaVM)
 
 {
   uint *puVar1;
   LUIAnchorAttachType LVar2;
   int iVar3;
-  LUIAnchor *pLVar4;
-  LUIElement *pLVar5;
-  float fVar6;
+  LUIAnchor *anchorData;
+  LUIElement *element_00;
+  float fVar4;
+  bool bVar5;
+  bool bVar6;
   bool bVar7;
   bool bVar8;
-  bool bVar9;
-  bool bVar10;
-  PlayerHandIndex PVar11;
-  cg_t *pcVar12;
-  LUITraceRequest *pLVar13;
-  ScreenPlacement *pSVar14;
-  LUIAnchorObstruction LVar15;
-  longlong lVar16;
-  char *pcVar17;
-  longlong lVar18;
-  LUIAnchorTagType LVar19;
-  float fVar20;
-  float fVar21;
+  PlayerHandIndex PVar9;
+  cg_t *pcVar10;
+  LUITraceRequest *pLVar11;
+  ScreenPlacement *pSVar12;
+  LUIAnchorObstruction LVar13;
+  longlong lVar14;
+  char *eventName;
+  longlong lVar15;
+  LUIAnchorTagType LVar16;
+  float fVar17;
+  float fVar18;
+  undefined1 auVar19 [16];
+  undefined1 auVar20 [16];
+  undefined1 auVar21 [16];
   undefined1 auVar22 [16];
   undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
   undefined1 auVar26 [16];
   undefined1 auVar27 [16];
-  undefined1 auVar28 [16];
-  undefined1 auVar29 [16];
-  undefined1 auVar30 [16];
-  undefined8 uVar31;
-  undefined8 uVar33;
-  undefined1 auVar32 [64];
-  float fVar34;
-  float fVar35;
-  float fVar36;
-  undefined1 auVar37 [64];
+  undefined8 uVar28;
+  undefined8 uVar30;
+  undefined1 auVar29 [64];
+  float fVar31;
+  float fVar32;
+  float fVar33;
+  undefined1 auVar34 [64];
   undefined1 auStackY_2e8 [32];
   bool local_287;
   bool local_286;
@@ -1397,119 +1405,119 @@ LUIElement_Anchored_Layout
   ulonglong local_e0;
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_2e8;
-  local_284 = param_4;
-  if (param_2->customElementData == (void *)0x0) {
+  local_284 = deltaTime;
+  if (element->customElementData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x57,
                        ASSERT_TYPE_ASSERT,"(element->customElementData != 0)","%s");
   }
-  pLVar4 = param_2->customElementData;
-  bVar7 = true;
-  fVar35 = 0.0;
-  LVar2 = pLVar4->attachType;
+  anchorData = element->customElementData;
+  bVar5 = true;
+  fVar32 = 0.0;
+  LVar2 = anchorData->attachType;
   if (LVar2 == ATTACH_VIEWMODEL) {
-    PVar11 = LUI_GetPlayerHandIndexToUseForWidget(param_1,pLVar4->useLeftHandIfAkimbo);
-    bVar7 = LUI_GetViewModelTransform
-                      (param_1,PVar11,pLVar4->tagName,&local_1a8,(dvec3_t *)&local_270);
-    if (bVar7) {
-      pcVar12 = CG_GetLocalClientGlobals(param_1);
-      AnglesToAxis(&pcVar12->refdefViewAngles,&local_1f8);
+    PVar9 = LUI_GetPlayerHandIndexToUseForWidget(localClientNum,anchorData->useLeftHandIfAkimbo);
+    bVar5 = LUI_GetViewModelTransform
+                      (localClientNum,PVar9,anchorData->tagName,&local_1a8,(dvec3_t *)&local_270);
+    if (bVar5) {
+      pcVar10 = CG_GetLocalClientGlobals(localClientNum);
+      AnglesToAxis(&pcVar10->refdefViewAngles,&local_1f8);
       MatrixInverse(&local_1f8,&local_1d0);
       MatrixMultiply(&local_1a8,&local_1d0,&local_180);
     }
     AxisToAngles(&local_180,&local_220);
-    param_2->xRot = -local_220.v[0];
+    element->xRot = -local_220.v[0];
+    auVar19._8_8_ = 0;
+    auVar19._0_8_ = dStack_268;
+    (element->currentAnimationState).zRot = -local_220.v[2];
     auVar22._8_8_ = 0;
-    auVar22._0_8_ = dStack_268;
-    (param_2->currentAnimationState).zRot = -local_220.v[2];
-    auVar25._8_8_ = 0;
-    auVar25._0_8_ = local_260;
-    param_2->yRot = local_220.v[1];
-    auVar29._8_8_ = 0;
-    auVar29._0_8_ = local_270;
-    auVar28 = vcvtpd2ps_avx(auVar25);
-    auVar27 = vcvtpd2ps_avx(auVar29);
-    auVar23 = vcvtpd2ps_avx(auVar22);
-    local_280.v[2] = (float)auVar28._0_4_;
-    local_280.v[1] = (float)auVar23._0_4_;
-    local_280.v[0] = (float)auVar27._0_4_;
+    auVar22._0_8_ = local_260;
+    element->yRot = local_220.v[1];
+    auVar26._8_8_ = 0;
+    auVar26._0_8_ = local_270;
+    auVar25 = vcvtpd2ps_avx(auVar22);
+    auVar24 = vcvtpd2ps_avx(auVar26);
+    auVar20 = vcvtpd2ps_avx(auVar19);
+    local_280.v[2] = (float)auVar25._0_4_;
+    local_280.v[1] = (float)auVar20._0_4_;
+    local_280.v[0] = (float)auVar24._0_4_;
   }
   else if (LVar2 == ATTACH_VIEWMODEL_RETICLE) {
-    pcVar12 = CG_GetLocalClientGlobals(param_1);
-    PVar11 = LUI_GetPlayerHandIndexToUseForWidget(param_1,pLVar4->useLeftHandIfAkimbo);
-    bVar7 = LUI_GetViewModelReticleTransform
-                      (param_1,PVar11,pLVar4->tagName,pLVar4->isLockedToTag,&local_248,
-                       (dvec3_t *)&local_270);
-    if (bVar7) {
-      fVar34 = (pLVar4->tagOffset).v[0];
-      if (((fVar34 != fVar35) || (fVar35 != (pLVar4->tagOffset).v[1])) ||
-         (fVar35 != (pLVar4->tagOffset).v[2])) {
-        fVar21 = (pLVar4->tagOffset).v[1];
-        fVar20 = (pLVar4->tagOffset).v[2];
-        dStack_268 = (double)(fVar34 * (float)local_248._4_4_ + fVar21 * (float)local_248._16_4_ +
-                             fVar20 * (float)local_248._28_4_) + dStack_268;
-        local_270 = (double)(fVar34 * (float)local_248._0_4_ + fVar21 * (float)local_248._12_4_ +
-                            fVar20 * (float)local_248._24_4_) + local_270;
-        local_260 = (double)(fVar34 * (float)local_248._8_4_ + fVar21 * (float)local_248._20_4_ +
-                            fVar20 * (float)local_248._32_4_) + (double)local_260;
+    pcVar10 = CG_GetLocalClientGlobals(localClientNum);
+    PVar9 = LUI_GetPlayerHandIndexToUseForWidget(localClientNum,anchorData->useLeftHandIfAkimbo);
+    bVar5 = LUI_GetViewModelReticleTransform
+                      (localClientNum,PVar9,anchorData->tagName,anchorData->isLockedToTag,&local_248
+                       ,(dvec3_t *)&local_270);
+    if (bVar5) {
+      fVar31 = (anchorData->tagOffset).v[0];
+      if (((fVar31 != fVar32) || (fVar32 != (anchorData->tagOffset).v[1])) ||
+         (fVar32 != (anchorData->tagOffset).v[2])) {
+        fVar18 = (anchorData->tagOffset).v[1];
+        fVar17 = (anchorData->tagOffset).v[2];
+        dStack_268 = (double)(fVar31 * (float)local_248._4_4_ + fVar18 * (float)local_248._16_4_ +
+                             fVar17 * (float)local_248._28_4_) + dStack_268;
+        local_270 = (double)(fVar31 * (float)local_248._0_4_ + fVar18 * (float)local_248._12_4_ +
+                            fVar17 * (float)local_248._24_4_) + local_270;
+        local_260 = (double)(fVar31 * (float)local_248._8_4_ + fVar18 * (float)local_248._20_4_ +
+                            fVar17 * (float)local_248._32_4_) + (double)local_260;
       }
-      AnglesToAxis(&pcVar12->refdefViewAngles,&local_158);
+      AnglesToAxis(&pcVar10->refdefViewAngles,&local_158);
       MatrixInverse(&local_158,&local_130);
       MatrixMultiply(&local_248,&local_130,&local_108);
-      bVar7 = true;
+      bVar5 = true;
     }
     else {
-      bVar7 = false;
+      bVar5 = false;
     }
+    auVar20._8_8_ = 0;
+    auVar20._0_8_ = local_270;
     auVar23._8_8_ = 0;
-    auVar23._0_8_ = local_270;
-    auVar26._8_8_ = 0;
-    auVar26._0_8_ = dStack_268;
-    auVar28 = vcvtpd2ps_avx(auVar23);
-    auVar24._8_8_ = 0;
-    auVar24._0_8_ = local_260;
-    auVar27 = vcvtpd2ps_avx(auVar24);
-    auVar23 = vcvtpd2ps_avx(auVar26);
-    local_280.v[2] = (float)auVar27._0_4_;
-    local_280.v[1] = (float)auVar23._0_4_;
-    local_280.v[0] = (float)auVar28._0_4_;
+    auVar23._0_8_ = dStack_268;
+    auVar25 = vcvtpd2ps_avx(auVar20);
+    auVar21._8_8_ = 0;
+    auVar21._0_8_ = local_260;
+    auVar24 = vcvtpd2ps_avx(auVar21);
+    auVar20 = vcvtpd2ps_avx(auVar23);
+    local_280.v[2] = (float)auVar24._0_4_;
+    local_280.v[1] = (float)auVar20._0_4_;
+    local_280.v[0] = (float)auVar25._0_4_;
     AxisToAngles(&local_108,(vec3_t *)local_210);
-    (param_2->currentAnimationState).zRot = -(float)local_210._8_4_;
+    (element->currentAnimationState).zRot = -(float)local_210._8_4_;
   }
   else if (LVar2 == ATTACH_WORLD) {
-    local_280.v[2] = (pLVar4->worldOffset).v[2];
-    auVar28 = vunpcklps_avx(ZEXT416((uint)(pLVar4->worldOffset).v[0]),
-                            ZEXT416((uint)(pLVar4->worldOffset).v[1]));
-    local_280._0_8_ = auVar28._0_8_;
+    local_280.v[2] = (anchorData->worldOffset).v[2];
+    auVar25 = vunpcklps_avx(ZEXT416((uint)(anchorData->worldOffset).v[0]),
+                            ZEXT416((uint)(anchorData->worldOffset).v[1]));
+    local_280._0_8_ = auVar25._0_8_;
 LAB_1425c631b:
-    auVar27._8_8_ = 0;
-    auVar27._0_8_ = local_280._0_8_;
-    _local_270 = vcvtps2pd_avx(auVar27);
+    auVar24._8_8_ = 0;
+    auVar24._0_8_ = local_280._0_8_;
+    _local_270 = vcvtps2pd_avx(auVar24);
     local_260 = (undefined8)local_280.v[2];
   }
   else if (LVar2 == ATTACH_SCRIPTABLE) {
-    ScriptableCl_GetInstanceOrigin(param_1,pLVar4->entityNum,&local_280);
-    local_280.v[2] = local_280.v[2] + (pLVar4->worldOffset).v[2];
-    auVar28 = vunpcklps_avx(ZEXT416((uint)(local_280.v[0] + (pLVar4->worldOffset).v[0])),
-                            ZEXT416((uint)(local_280.v[1] + (pLVar4->worldOffset).v[1])));
-    auVar28._8_8_ = 0;
-    _local_270 = vcvtps2pd_avx(auVar28);
+    ScriptableCl_GetInstanceOrigin(localClientNum,anchorData->entityNum,&local_280);
+    local_280.v[2] = local_280.v[2] + (anchorData->worldOffset).v[2];
+    auVar25 = vunpcklps_avx(ZEXT416((uint)(local_280.v[0] + (anchorData->worldOffset).v[0])),
+                            ZEXT416((uint)(local_280.v[1] + (anchorData->worldOffset).v[1])));
+    auVar25._8_8_ = 0;
+    _local_270 = vcvtps2pd_avx(auVar25);
     local_260 = (undefined8)local_280.v[2];
-    local_280._0_8_ = auVar28._0_8_;
+    local_280._0_8_ = auVar25._0_8_;
   }
   else {
     if (LVar2 == ATTACH_OBJECTIVE) {
-      pcVar12 = CG_GetLocalClientGlobals(param_1);
-      iVar3 = pLVar4->entityNum;
+      pcVar10 = CG_GetLocalClientGlobals(localClientNum);
+      iVar3 = anchorData->entityNum;
       local_280.v[2] =
-           (pcVar12->predictedPlayerState).objectives[iVar3].origin[0].v[2] +
-           (pLVar4->worldOffset).v[2];
-      auVar28 = vunpcklps_avx(ZEXT416((uint)((pLVar4->worldOffset).v[0] +
-                                            (pcVar12->predictedPlayerState).objectives[iVar3].origin
+           (pcVar10->predictedPlayerState).objectives[iVar3].origin[0].v[2] +
+           (anchorData->worldOffset).v[2];
+      auVar25 = vunpcklps_avx(ZEXT416((uint)((anchorData->worldOffset).v[0] +
+                                            (pcVar10->predictedPlayerState).objectives[iVar3].origin
                                             [0].v[0])),
-                              ZEXT416((uint)((pcVar12->predictedPlayerState).objectives[iVar3].
-                                             origin[0].v[1] + (pLVar4->worldOffset).v[1])));
-      local_280._0_8_ = auVar28._0_8_;
+                              ZEXT416((uint)((pcVar10->predictedPlayerState).objectives[iVar3].
+                                             origin[0].v[1] + (anchorData->worldOffset).v[1])));
+      local_280._0_8_ = auVar25._0_8_;
       goto LAB_1425c631b;
     }
     if (LVar2 != ATTACH_ENTITY) {
@@ -1518,223 +1526,225 @@ LAB_1425c631b:
                          ,0x481,ASSERT_TYPE_ASSERT,
                          "(anchorData->attachType == LUIAnchorAttachType::ATTACH_ENTITY)","%s");
     }
-    bVar7 = LUIElement_Anchored_GetWorldPosition(param_1,pLVar4,&local_280);
+    bVar5 = LUIElement_Anchored_GetWorldPosition(localClientNum,anchorData,&local_280);
     local_260 = (undefined8)local_280.v[2];
     dStack_268 = (double)local_280.v[1];
     local_270 = (double)local_280.v[0];
   }
-  LUIElement_UpdateLayout(param_2,param_3,param_4,param_5);
-  fVar21 = 0.0;
-  bVar8 = LUIElement_Anchored_UseDistanceBasedFading(param_1,pLVar4);
-  fVar34 = 1.0;
-  if (!bVar8) {
-    fVar34 = (param_2->currentAnimationState).alpha;
+  LUIElement_UpdateLayout(element,unitScale,deltaTime,luaVM);
+  fVar18 = 0.0;
+  bVar6 = LUIElement_Anchored_UseDistanceBasedFading(localClientNum,anchorData);
+  fVar31 = 1.0;
+  if (!bVar6) {
+    fVar31 = (element->currentAnimationState).alpha;
   }
-  if (bVar7 != false) {
-    if (bVar8) {
-      fVar20 = LUIElement_Anchored_GetDistanceBasedFadeAlpha(param_1,pLVar4,&local_280);
-      fVar34 = fVar34 * fVar20;
-      bVar7 = fVar35 < fVar34;
+  if (bVar5 != false) {
+    if (bVar6) {
+      fVar17 = LUIElement_Anchored_GetDistanceBasedFadeAlpha(localClientNum,anchorData,&local_280);
+      fVar31 = fVar31 * fVar17;
+      bVar5 = fVar32 < fVar31;
     }
-    if (bVar7 != false) {
-      fVar21 = LUIElement_Anchored_GetScale(param_1,pLVar4,&local_280);
-      bVar9 = LUIElement_Anchored_GetScreenPosition
-                        (param_1,param_2,param_3,param_5,(dvec3_t *)&local_270,&local_280,fVar21,
-                         pLVar4->roundScreenPosition,&local_200,&local_250,&local_258);
-      if (!bVar9) {
-        bVar7 = false;
+    if (bVar5 != false) {
+      fVar18 = LUIElement_Anchored_GetScale(localClientNum,anchorData,&local_280);
+      bVar7 = LUIElement_Anchored_GetScreenPosition
+                        (localClientNum,element,unitScale,luaVM,(dvec3_t *)&local_270,&local_280,
+                         fVar18,anchorData->roundScreenPosition,&local_200,&local_250,&local_258);
+      if (!bVar7) {
+        bVar5 = false;
       }
     }
   }
-  if (((pLVar4->scopeStatus == OUTSIDE_SCOPE) && (pLVar4->snapToScopeEdges == false)) &&
-     (pLVar4->onScope == HIDE)) {
-    bVar7 = false;
+  if (((anchorData->scopeStatus == OUTSIDE_SCOPE) && (anchorData->snapToScopeEdges == false)) &&
+     (anchorData->onScope == HIDE)) {
+    bVar5 = false;
   }
-  if (pLVar4->onObstruction == DO_NOTHING) goto LAB_1425c685b;
-  bVar9 = false;
-  if (pLVar4->alwaysShowUnderCrosshair != false) {
-    if (LOCAL_CLIENT_1 < param_1) {
+  if (anchorData->onObstruction == DO_NOTHING) goto LAB_1425c685b;
+  bVar7 = false;
+  if (anchorData->alwaysShowUnderCrosshair != false) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (cg_t::ms_allocatedCount <= (int)param_1) {
+    if (cg_t::ms_allocatedCount <= (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_anchored.cpp"
                          ,0x4b1,ASSERT_TYPE_ASSERT,"(cg_t::IsClientAllocated( localClientNum ))",
                          "%s");
     }
-    pcVar12 = CG_GetLocalClientGlobals(param_1);
-    bVar9 = pcVar12->crosshairClientNum == pLVar4->entityNum;
+    pcVar10 = CG_GetLocalClientGlobals(localClientNum);
+    bVar7 = pcVar10->crosshairClientNum == anchorData->entityNum;
   }
-  local_285 = pLVar4->finalObstruction;
-  if (pLVar4->activeTraceRequest != (LUITraceRequest *)0x0) {
-    LVar19 = pLVar4->currentTraceTag;
-    bVar10 = LUITraceRunner::GetTraceResult(param_1,pLVar4->activeTraceRequest,&local_287);
-    if (bVar10) {
-      pLVar4->activeTraceRequest = (LUITraceRequest *)0x0;
-      pLVar4->secondaryObstructionTagName[(ulonglong)(LVar19 == SECONDARY) + 0x41] =
+  local_285 = anchorData->finalObstruction;
+  if (anchorData->activeTraceRequest != (LUITraceRequest *)0x0) {
+    LVar16 = anchorData->currentTraceTag;
+    bVar8 = LUITraceRunner::GetTraceResult(localClientNum,anchorData->activeTraceRequest,&local_287)
+    ;
+    if (bVar8) {
+      anchorData->activeTraceRequest = (LUITraceRequest *)0x0;
+      anchorData->secondaryObstructionTagName[(ulonglong)(LVar16 == SECONDARY) + 0x41] =
            (local_287 != true) + '\x01';
     }
   }
-  if (pLVar4->activeTraceRequest == (LUITraceRequest *)0x0) {
-    LVar19 = pLVar4->currentTraceTag;
-    if (pLVar4->secondaryObstructionTagName[0] != '\0') {
-      LVar19 = LVar19 == PRIMARY;
-      pLVar4->currentTraceTag = LVar19;
+  if (anchorData->activeTraceRequest == (LUITraceRequest *)0x0) {
+    LVar16 = anchorData->currentTraceTag;
+    if (anchorData->secondaryObstructionTagName[0] != '\0') {
+      LVar16 = LVar16 == PRIMARY;
+      anchorData->currentTraceTag = LVar16;
     }
-    lVar18 = 0x90;
-    if (LVar19 != SECONDARY) {
-      lVar18 = 0x84;
+    lVar15 = 0x90;
+    if (LVar16 != SECONDARY) {
+      lVar15 = 0x84;
     }
-    lVar16 = 0xf0;
-    if (LVar19 != SECONDARY) {
-      lVar16 = 4;
+    lVar14 = 0xf0;
+    if (LVar16 != SECONDARY) {
+      lVar14 = 4;
     }
-    pLVar13 = LUITraceRunner::RequestTraceToEntityOffset
-                        (param_1,pLVar4->entityNum,pLVar4->tagName + lVar16 + -4,
-                         (vec3_t *)(pLVar4->tagName + lVar18 + -4),&pLVar4->entityOffset,
-                         &pLVar4->worldOffset,pLVar4->ignoreOffsetsForTraces,
-                         pLVar4->secondaryObstructionTagName
-                         [(ulonglong)(LVar19 == SECONDARY) + 0x41] == '\0',&local_286,
-                         pLVar4->useClientDetailWorld);
-    pLVar4->activeTraceRequest = pLVar13;
-    if (pLVar13 == (LUITraceRequest *)0x0) {
+    pLVar11 = LUITraceRunner::RequestTraceToEntityOffset
+                        (localClientNum,anchorData->entityNum,anchorData->tagName + lVar14 + -4,
+                         (vec3_t *)(anchorData->tagName + lVar15 + -4),&anchorData->entityOffset,
+                         &anchorData->worldOffset,anchorData->ignoreOffsetsForTraces,
+                         anchorData->secondaryObstructionTagName
+                         [(ulonglong)(LVar16 == SECONDARY) + 0x41] == '\0',&local_286,
+                         anchorData->useClientDetailWorld);
+    anchorData->activeTraceRequest = pLVar11;
+    if (pLVar11 == (LUITraceRequest *)0x0) {
       if (local_286 == false) {
         Com_PrintWarning(0xd,"LUI_Traces queue is full");
       }
       else {
-        pLVar4->secondaryObstructionTagName[(ulonglong)(LVar19 == SECONDARY) + 0x41] = '\x01';
+        anchorData->secondaryObstructionTagName[(ulonglong)(LVar16 == SECONDARY) + 0x41] = '\x01';
       }
     }
   }
-  LVar15 = pLVar4->primaryObstruction;
-  if ((pLVar4->secondaryObstructionTagName[0] != '\0') &&
-     ((char)LVar15 < (char)pLVar4->secondaryObstruction)) {
-    LVar15 = pLVar4->secondaryObstruction;
+  LVar13 = anchorData->primaryObstruction;
+  if ((anchorData->secondaryObstructionTagName[0] != '\0') &&
+     ((char)LVar13 < (char)anchorData->secondaryObstruction)) {
+    LVar13 = anchorData->secondaryObstruction;
   }
-  pLVar4->finalObstruction = LVar15;
-  if (bVar9) {
-    pLVar4->finalObstruction = VISIBLE;
-    LVar15 = VISIBLE;
+  anchorData->finalObstruction = LVar13;
+  if (bVar7) {
+    anchorData->finalObstruction = VISIBLE;
+    LVar13 = VISIBLE;
   }
-  if ((LVar15 == UNKNOWN) && (pLVar4->displayOnObstructionUnknown == false)) {
-    bVar7 = false;
+  if ((LVar13 == UNKNOWN) && (anchorData->displayOnObstructionUnknown == false)) {
+    bVar5 = false;
   }
-  if ((LVar15 != local_285) && (pLVar4->onObstruction == SEND_EVENT)) {
-    if (LVar15 == OBSTRUCTED) {
-      pcVar17 = "anchor_sight_obstructed";
+  if ((LVar13 != local_285) && (anchorData->onObstruction == SEND_EVENT)) {
+    if (LVar13 == OBSTRUCTED) {
+      eventName = "anchor_sight_obstructed";
     }
     else {
-      if (LVar15 != VISIBLE) goto LAB_1425c682d;
-      pcVar17 = "anchor_sight_clear";
+      if (LVar13 != VISIBLE) goto LAB_1425c682d;
+      eventName = "anchor_sight_clear";
     }
-    bVar9 = LUI_BeginEventWithElement(param_1,param_2,pcVar17,param_5);
-    if (bVar9) {
-      LUI_EndEventWithElement(param_5);
+    bVar7 = LUI_BeginEventWithElement(localClientNum,element,eventName,luaVM);
+    if (bVar7) {
+      LUI_EndEventWithElement(luaVM);
     }
   }
 LAB_1425c682d:
-  param_4 = local_284;
-  if ((pLVar4->onObstruction == HIDE) && (pLVar4->finalObstruction != VISIBLE)) {
-    bVar7 = false;
+  deltaTime = local_284;
+  if ((anchorData->onObstruction == HIDE) && (anchorData->finalObstruction != VISIBLE)) {
+    bVar5 = false;
   }
 LAB_1425c685b:
-  local_248._0_4_ = (param_2->currentAnimationState).position.x.offsets[0];
-  local_248._4_4_ = (param_2->currentAnimationState).position.x.offsets[1];
-  local_248._8_4_ = (param_2->currentAnimationState).position.x.global[0];
-  local_248._12_4_ = (param_2->currentAnimationState).position.x.global[1];
-  local_248._16_4_ = (param_2->currentAnimationState).position.x.anchors[0];
-  local_248._20_4_ = (param_2->currentAnimationState).position.x.anchors[1];
-  local_248._24_4_ = (param_2->currentAnimationState).position.y.offsets[0];
-  local_248._28_4_ = (param_2->currentAnimationState).position.y.offsets[1];
-  uVar31 = *(undefined8 *)(param_2->currentAnimationState).position.y.global;
-  uVar33 = *(undefined8 *)(param_2->currentAnimationState).position.y.anchors;
-  local_210._0_8_ = uVar31;
-  local_210._8_8_ = uVar33;
-  if (bVar7 == false) {
-    puVar1 = &(param_2->currentAnimationState).flags;
+  local_248._0_4_ = (element->currentAnimationState).position.x.offsets[0];
+  local_248._4_4_ = (element->currentAnimationState).position.x.offsets[1];
+  local_248._8_4_ = (element->currentAnimationState).position.x.global[0];
+  local_248._12_4_ = (element->currentAnimationState).position.x.global[1];
+  local_248._16_4_ = (element->currentAnimationState).position.x.anchors[0];
+  local_248._20_4_ = (element->currentAnimationState).position.x.anchors[1];
+  local_248._24_4_ = (element->currentAnimationState).position.y.offsets[0];
+  local_248._28_4_ = (element->currentAnimationState).position.y.offsets[1];
+  uVar28 = *(undefined8 *)(element->currentAnimationState).position.y.global;
+  uVar30 = *(undefined8 *)(element->currentAnimationState).position.y.anchors;
+  local_210._0_8_ = uVar28;
+  local_210._8_8_ = uVar30;
+  if (bVar5 == false) {
+    puVar1 = &(element->currentAnimationState).flags;
     *puVar1 = *puVar1 & 0xfffffffe;
   }
   else {
-    fVar36 = 0.5;
-    fVar20 = 0.5;
-    if (pLVar4->screenCenterFadeRadius <= fVar35) {
-      fVar36 = 1.0;
-      fVar35 = fVar34;
+    fVar33 = 0.5;
+    fVar17 = 0.5;
+    if (anchorData->screenCenterFadeRadius <= fVar32) {
+      fVar33 = 1.0;
+      fVar32 = fVar31;
     }
     else {
-      if (LOCAL_CLIENT_1 < param_1) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x4a9,
                            ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                            "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                           );
       }
-      if (cg_t::ms_allocatedCount <= (int)param_1) {
+      if (cg_t::ms_allocatedCount <= (int)localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_anchored.cpp"
                            ,0x32c,ASSERT_TYPE_ASSERT,"(cg_t::IsClientAllocated( localClientNum ))",
                            "%s");
       }
-      pSVar14 = ScrPlace_GetActivePlacement(param_1);
-      fVar35 = param_3 * pLVar4->screenCenterFadeRadius;
-      auVar37 = ZEXT464(0x3f800000);
-      fVar20 = fVar36 * (pSVar14->realViewportSize).v[0] -
-               (local_258.v[0] + local_250.v[0]) * fVar36 * param_3;
-      fVar6 = fVar36 * (pSVar14->realViewportSize).v[1] -
-              (local_258.v[1] + local_250.v[1]) * fVar36 * param_3;
-      auVar30._0_4_ = (fVar6 * fVar6 + fVar20 * fVar20) / (fVar35 * fVar35);
-      auVar30._4_12_ = SUB6012((undefined1  [60])0x0,0);
-      auVar28 = vminss_avx(auVar30,auVar37._0_16_);
-      auVar32 = ZEXT1664(auVar28);
-      fVar20 = fVar36;
-      pcVar12 = CG_GetLocalClientGlobals(param_1);
-      fVar35 = (pcVar12->predictedPlayerState).weapCommon.fWeaponPosFrac;
-      fVar36 = auVar37._0_4_;
-      fVar35 = ((fVar36 - fVar35) * pLVar4->minAlpha + fVar35 * pLVar4->minAlphaADS) *
-               (fVar36 - auVar32._0_4_) + auVar32._0_4_;
-      if (bVar8) {
-        fVar35 = fVar34 * fVar35;
+      pSVar12 = ScrPlace_GetActivePlacement(localClientNum);
+      fVar32 = unitScale * anchorData->screenCenterFadeRadius;
+      auVar34 = ZEXT464(0x3f800000);
+      fVar17 = fVar33 * (pSVar12->realViewportSize).v[0] -
+               (local_258.v[0] + local_250.v[0]) * fVar33 * unitScale;
+      fVar4 = fVar33 * (pSVar12->realViewportSize).v[1] -
+              (local_258.v[1] + local_250.v[1]) * fVar33 * unitScale;
+      auVar27._0_4_ = (fVar4 * fVar4 + fVar17 * fVar17) / (fVar32 * fVar32);
+      auVar27._4_12_ = SUB6012((undefined1  [60])0x0,0);
+      auVar25 = vminss_avx(auVar27,auVar34._0_16_);
+      auVar29 = ZEXT1664(auVar25);
+      fVar17 = fVar33;
+      pcVar10 = CG_GetLocalClientGlobals(localClientNum);
+      fVar32 = (pcVar10->predictedPlayerState).weapCommon.fWeaponPosFrac;
+      fVar33 = auVar34._0_4_;
+      fVar32 = ((fVar33 - fVar32) * anchorData->minAlpha + fVar32 * anchorData->minAlphaADS) *
+               (fVar33 - auVar29._0_4_) + auVar29._0_4_;
+      if (bVar6) {
+        fVar32 = fVar31 * fVar32;
       }
     }
-    if (pLVar4->scaleUsingLayout == false) {
-      (param_2->currentAnimationState).position.x.global[0] = local_250.v[0];
-      (param_2->currentAnimationState).position.y.global[0] = local_250.v[1];
-      (param_2->currentAnimationState).position.x.global[1] = local_258.v[0];
-      (param_2->currentAnimationState).position.y.global[1] = local_258.v[1];
-      (param_2->currentAnimationState).scale = fVar21 - fVar36;
+    if (anchorData->scaleUsingLayout == false) {
+      (element->currentAnimationState).position.x.global[0] = local_250.v[0];
+      (element->currentAnimationState).position.y.global[0] = local_250.v[1];
+      (element->currentAnimationState).position.x.global[1] = local_258.v[0];
+      (element->currentAnimationState).position.y.global[1] = local_258.v[1];
+      (element->currentAnimationState).scale = fVar18 - fVar33;
     }
     else {
-      fVar34 = ((local_258.v[0] - local_250.v[0]) * fVar20 + local_250.v[0]) * (fVar36 - fVar21);
-      (param_2->currentAnimationState).position.x.global[0] = local_250.v[0] * fVar21 + fVar34;
-      fVar20 = ((local_258.v[1] - local_250.v[1]) * fVar20 + local_250.v[1]) * (fVar36 - fVar21);
-      (param_2->currentAnimationState).position.y.global[0] = local_250.v[1] * fVar21 + fVar20;
-      (param_2->currentAnimationState).position.y.global[1] = local_258.v[1] * fVar21 + fVar20;
-      (param_2->currentAnimationState).position.x.global[1] = local_258.v[0] * fVar21 + fVar34;
+      fVar31 = ((local_258.v[0] - local_250.v[0]) * fVar17 + local_250.v[0]) * (fVar33 - fVar18);
+      (element->currentAnimationState).position.x.global[0] = local_250.v[0] * fVar18 + fVar31;
+      fVar17 = ((local_258.v[1] - local_250.v[1]) * fVar17 + local_250.v[1]) * (fVar33 - fVar18);
+      (element->currentAnimationState).position.y.global[0] = local_250.v[1] * fVar18 + fVar17;
+      (element->currentAnimationState).position.y.global[1] = local_258.v[1] * fVar18 + fVar17;
+      (element->currentAnimationState).position.x.global[1] = local_258.v[0] * fVar18 + fVar31;
     }
-    uVar31 = local_210._0_8_;
-    uVar33 = local_210._8_8_;
-    LUIElement_SetDimensions(param_2,param_3);
-    fVar34 = fVar35;
+    uVar28 = local_210._0_8_;
+    uVar30 = local_210._8_8_;
+    LUIElement_SetDimensions(element,unitScale);
+    fVar31 = fVar32;
   }
-  pLVar5 = param_2->firstChild;
-  param_2->layoutCached = bVar7 == false;
-  (param_2->currentAnimationState).alpha = fVar34;
-  for (; pLVar5 != (LUIElement *)0x0; pLVar5 = pLVar5->nextSibling) {
-    LUIElement_Layout(param_1,pLVar5,param_3,param_4,param_5);
+  element_00 = element->firstChild;
+  element->layoutCached = bVar5 == false;
+  (element->currentAnimationState).alpha = fVar31;
+  for (; element_00 != (LUIElement *)0x0; element_00 = element_00->nextSibling) {
+    LUIElement_Layout(localClientNum,element_00,unitScale,deltaTime,luaVM);
   }
-  if ((bVar7 != false) && (0 < pLVar4->rotateElementCount)) {
-    LUIElement_Anchored_UpdateRotatedElements(param_3,pLVar4,&local_200,&local_250,&local_258);
+  if ((bVar5 != false) && (0 < anchorData->rotateElementCount)) {
+    LUIElement_Anchored_UpdateRotatedElements(unitScale,anchorData,&local_200,&local_250,&local_258)
+    ;
   }
-  *(undefined8 *)(param_2->currentAnimationState).position.x.offsets = local_248._0_8_;
-  *(undefined8 *)(param_2->currentAnimationState).position.x.global = local_248._8_8_;
-  *(undefined8 *)(param_2->currentAnimationState).position.x.anchors = local_248._16_8_;
-  *(undefined8 *)(param_2->currentAnimationState).position.y.offsets = local_248._24_8_;
-  *(undefined8 *)(param_2->currentAnimationState).position.y.global = uVar31;
-  *(undefined8 *)(param_2->currentAnimationState).position.y.anchors = uVar33;
+  *(undefined8 *)(element->currentAnimationState).position.x.offsets = local_248._0_8_;
+  *(undefined8 *)(element->currentAnimationState).position.x.global = local_248._8_8_;
+  *(undefined8 *)(element->currentAnimationState).position.x.anchors = local_248._16_8_;
+  *(undefined8 *)(element->currentAnimationState).position.y.offsets = local_248._24_8_;
+  *(undefined8 *)(element->currentAnimationState).position.y.global = uVar28;
+  *(undefined8 *)(element->currentAnimationState).position.y.anchors = uVar30;
   return;
 }
 
@@ -1753,46 +1763,46 @@ LAB_1425c685b:
 /* WARNING: Enum "LUIAnchorOnObstruction": Some values do not have unique names */
 /* WARNING: Enum "LUIAnchorOnScope": Some values do not have unique names */
 
-int __cdecl LUIElement_Anchored_GetEntityNum(lua_State *param_1)
+int __cdecl LUIElement_Anchored_GetEntityNum(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIAnchor *pLVar3;
-  int iVar4;
+  LUIElement *element;
+  LUIAnchor *pLVar2;
+  int iVar3;
   
-  iVar1 = lua_gettop(param_1);
-  iVar4 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar3 = 1;
   if (iVar1 != 1) {
 LAB_1425c2e79:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:GetEntityNum()");
+    luaL_error(luaVM,"USAGE: element:GetEntityNum()");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) goto LAB_1425c2e79;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      pLVar2 = LUI_ToElement(param_1,1);
-      pLVar3 = LUIElement_Anchored_GetAnchorData(pLVar2,param_1);
-      if (pLVar3->attachType == ATTACH_ENTITY) {
-        lua_pushinteger(param_1,(longlong)pLVar3->entityNum);
+      element = LUI_ToElement(luaVM,1);
+      pLVar2 = LUIElement_Anchored_GetAnchorData(element,luaVM);
+      if (pLVar2->attachType == ATTACH_ENTITY) {
+        lua_pushinteger(luaVM,(longlong)pLVar2->entityNum);
         goto LAB_1425c2ecf;
       }
     }
   }
-  iVar4 = 0;
+  iVar3 = 0;
 LAB_1425c2ecf:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar4) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -1810,42 +1820,42 @@ LAB_1425c2ecf:
 /* WARNING: Enum "LUIAnchorOnObstruction": Some values do not have unique names */
 /* WARNING: Enum "LUIAnchorOnScope": Some values do not have unique names */
 
-int __cdecl LUIElement_Anchored_SetEntityNum(lua_State *param_1)
+int __cdecl LUIElement_Anchored_SetEntityNum(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIAnchor *pLVar3;
+  LUIElement *element;
+  LUIAnchor *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
-  if (((iVar1 != 2) || (iVar1 = lua_isuserdata(param_1,1), iVar1 == 0)) ||
-     ((iVar1 = lua_isnumber(param_1,2), iVar1 == 0 && (iVar1 = lua_type(param_1,2), iVar1 != 0)))) {
+  iVar1 = lua_gettop(luaVM);
+  if (((iVar1 != 2) || (iVar1 = lua_isuserdata(luaVM,1), iVar1 == 0)) ||
+     ((iVar1 = lua_isnumber(luaVM,2), iVar1 == 0 && (iVar1 = lua_type(luaVM,2), iVar1 != 0)))) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:SetEntityNum( entityNum )");
+    luaL_error(luaVM,"USAGE: element:SetEntityNum( entityNum )");
   }
-  iVar1 = lua_gettop(param_1);
-  if (((iVar1 == 2) && (iVar1 = lua_isuserdata(param_1,1), iVar1 != 0)) &&
-     ((iVar1 = lua_isnumber(param_1,2), iVar1 != 0 || (iVar1 = lua_type(param_1,2), iVar1 == 0)))) {
-    pLVar2 = LUI_ToElement(param_1,1);
-    pLVar3 = LUIElement_Anchored_GetAnchorData(pLVar2,param_1);
-    iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_gettop(luaVM);
+  if (((iVar1 == 2) && (iVar1 = lua_isuserdata(luaVM,1), iVar1 != 0)) &&
+     ((iVar1 = lua_isnumber(luaVM,2), iVar1 != 0 || (iVar1 = lua_type(luaVM,2), iVar1 == 0)))) {
+    element = LUI_ToElement(luaVM,1);
+    pLVar2 = LUIElement_Anchored_GetAnchorData(element,luaVM);
+    iVar1 = lua_isnumber(luaVM,2);
     if (iVar1 == 0) {
-      pLVar3->attachType = ATTACH_WORLD;
-      pLVar3->entityNum = 0x7ff;
+      pLVar2->attachType = ATTACH_WORLD;
+      pLVar2->entityNum = 0x7ff;
     }
     else {
-      iVar1 = lui_tointeger32(param_1,2);
-      pLVar3->entityNum = iVar1;
-      pLVar3->attachType = ATTACH_ENTITY;
+      iVar1 = lui_tointeger32(luaVM,2);
+      pLVar2->entityNum = iVar1;
+      pLVar2->attachType = ATTACH_ENTITY;
     }
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (-1 < iVar1) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -1853,18 +1863,18 @@ int __cdecl LUIElement_Anchored_SetEntityNum(lua_State *param_1)
 
 // 1425C30B0  LUIElement_Anchored_SetEntityTag  (lui/lui_customelement_anchored.cpp:1361)
 
-int __cdecl LUIElement_Anchored_SetEntityTag(lua_State *param_1)
+int __cdecl LUIElement_Anchored_SetEntityTag(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Anchored_SetEntityTag_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Anchored_SetEntityTag_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1900,83 +1910,82 @@ int __cdecl LUIElement_Anchored_SetEntityTag(lua_State *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl LUIElement_Anchored_SetEntityTag_impl(lua_State *param_1)
+int __cdecl LUIElement_Anchored_SetEntityTag_impl(lua_State *luaVM)
 
 {
   short sVar1;
   int iVar2;
-  LocalClientNum_t LVar3;
-  LUIElement *pLVar4;
-  LUIAnchor *pLVar5;
-  centity_t *pcVar6;
-  char *pcVar7;
-  uint uVar8;
+  LocalClientNum_t localClientNum;
+  LUIElement *element;
+  LUIAnchor *pLVar3;
+  centity_t *pcVar4;
+  char *src;
+  uint uVar5;
   
-  iVar2 = lua_gettop(param_1);
-  if (((iVar2 != 2) || (iVar2 = lua_isuserdata(param_1,1), iVar2 == 0)) ||
-     ((iVar2 = lua_isstring(param_1,2), iVar2 == 0 && (iVar2 = lua_isnumber(param_1,2), iVar2 == 0))
-     )) {
+  iVar2 = lua_gettop(luaVM);
+  if (((iVar2 != 2) || (iVar2 = lua_isuserdata(luaVM,1), iVar2 == 0)) ||
+     ((iVar2 = lua_isstring(luaVM,2), iVar2 == 0 && (iVar2 = lua_isnumber(luaVM,2), iVar2 == 0)))) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:SetEntityTag( entityTag )");
+    luaL_error(luaVM,"USAGE: element:SetEntityTag( entityTag )");
   }
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
     return 0;
   }
-  iVar2 = lua_isuserdata(param_1,1);
+  iVar2 = lua_isuserdata(luaVM,1);
   if (iVar2 == 0) {
     return 0;
   }
-  iVar2 = lua_isstring(param_1,2);
-  if ((iVar2 == 0) && (iVar2 = lua_isnumber(param_1,2), iVar2 == 0)) {
+  iVar2 = lua_isstring(luaVM,2);
+  if ((iVar2 == 0) && (iVar2 = lua_isnumber(luaVM,2), iVar2 == 0)) {
     return 0;
   }
-  pLVar4 = LUI_ToElement(param_1,1);
-  pLVar5 = LUIElement_Anchored_GetAnchorData(pLVar4,param_1);
-  pLVar5->tagName[0] = '\0';
-  iVar2 = lua_isnumber(param_1,2);
-  if ((iVar2 == 0) || (0x7ff < pLVar5->entityNum)) {
-    iVar2 = lua_isstring(param_1,2);
+  element = LUI_ToElement(luaVM,1);
+  pLVar3 = LUIElement_Anchored_GetAnchorData(element,luaVM);
+  pLVar3->tagName[0] = '\0';
+  iVar2 = lua_isnumber(luaVM,2);
+  if ((iVar2 == 0) || (0x7ff < pLVar3->entityNum)) {
+    iVar2 = lua_isstring(luaVM,2);
     if (iVar2 == 0) {
       return 0;
     }
-    pcVar7 = lua_tolstring(param_1,2,(ulong64 *)0x0);
+    src = lua_tolstring(luaVM,2,(ulong64 *)0x0);
   }
   else {
-    iVar2 = lui_tointeger32(param_1,2);
-    LVar3 = LUI_CoD_GetCurrentLocalClient();
-    if (LVar3 == LOCAL_CLIENT_INVALID) {
+    iVar2 = lui_tointeger32(luaVM,2);
+    localClientNum = LUI_CoD_GetCurrentLocalClient();
+    if (localClientNum == LOCAL_CLIENT_INVALID) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_anchored.cpp"
                          ,0x560,ASSERT_TYPE_ASSERT,"(localClientNum != LOCAL_CLIENT_INVALID)","%s");
     }
-    pcVar6 = CG_GetEntity(LVar3,pLVar5->entityNum);
-    if ((pcVar6->flags & 1) == 0) {
+    pcVar4 = CG_GetEntity(localClientNum,pLVar3->entityNum);
+    if ((pcVar4->flags & 1) == 0) {
       return 0;
     }
-    uVar8 = (uint)(pcVar6->nextState).number;
-    if (0x9e4 < uVar8) {
+    uVar5 = (uint)(pcVar4->nextState).number;
+    if (0x9e4 < uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
                          ASSERT_TYPE_ASSERT,
                          "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                          ,"%s\n\t( handle ) = %i");
     }
-    if (LOCAL_CLIENT_1 < LVar3) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                          "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
     }
-    uVar8 = uVar8 + LVar3 * 0x9e5;
-    if (0x13c9 < uVar8) {
+    uVar5 = uVar5 + localClientNum * 0x9e5;
+    if (0x13c9 < uVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
                          ASSERT_TYPE_ASSERT,
                          "( ( (unsigned)handle < ( sizeof( *array_counter( clientObjMap ) ) + 0 ) ) )"
                          ,"%s\n\t( handle ) = %i");
     }
-    sVar1 = clientObjMap[(int)uVar8];
+    sVar1 = clientObjMap[(int)uVar5];
     if (sVar1 == 0) {
       return 0;
     }
@@ -1990,12 +1999,12 @@ int __cdecl LUIElement_Anchored_SetEntityTag_impl(lua_State *param_1)
     if ((DObj *)(s_objBuf + (uint)(int)sVar1) == (DObj *)0x0) {
       return 0;
     }
-    pcVar7 = DObjGetBoneName((DObj *)(s_objBuf + (uint)(int)sVar1),iVar2);
-    if (pcVar7 == (char *)0x0) {
+    src = DObjGetBoneName((DObj *)(s_objBuf + (uint)(int)sVar1),iVar2);
+    if (src == (char *)0x0) {
       return 0;
     }
   }
-  Core_strcpy(pLVar5->tagName,0x40,pcVar7);
+  Core_strcpy(pLVar3->tagName,0x40,src);
   return 0;
 }
 
@@ -2014,42 +2023,42 @@ int __cdecl LUIElement_Anchored_SetEntityTag_impl(lua_State *param_1)
 /* WARNING: Enum "LUIAnchorOnObstruction": Some values do not have unique names */
 /* WARNING: Enum "LUIAnchorOnScope": Some values do not have unique names */
 
-int __cdecl LUIElement_Anchored_AttachToViewModel(lua_State *param_1)
+int __cdecl LUIElement_Anchored_AttachToViewModel(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIAnchor *pLVar3;
+  LUIElement *element;
+  LUIAnchor *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_type(param_1,2);
+      iVar1 = lua_type(luaVM,2);
       if (iVar1 == 1) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_type(param_1,2);
+            iVar1 = lua_type(luaVM,2);
             if (iVar1 == 1) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              pLVar3 = LUIElement_Anchored_GetAnchorData(pLVar2,param_1);
-              iVar1 = lua_toboolean(param_1,2);
-              pLVar3->entityNum = 0x7ff;
-              pLVar3->attachType = ATTACH_VIEWMODEL;
+              element = LUI_ToElement(luaVM,1);
+              pLVar2 = LUIElement_Anchored_GetAnchorData(element,luaVM);
+              iVar1 = lua_toboolean(luaVM,2);
+              pLVar2->entityNum = 0x7ff;
+              pLVar2->attachType = ATTACH_VIEWMODEL;
               if (iVar1 != 0) {
-                pLVar2->usageFlags = pLVar2->usageFlags | SCOPE_STENCIL;
+                element->usageFlags = element->usageFlags | SCOPE_STENCIL;
               }
-              pLVar2->usageFlags = pLVar2->usageFlags | TRANSFORM_3D;
+              element->usageFlags = element->usageFlags | TRANSFORM_3D;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -2058,7 +2067,7 @@ int __cdecl LUIElement_Anchored_AttachToViewModel(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:AttachToViewModel( usesScopeStencil )");
+  luaL_error(luaVM,"USAGE: element:AttachToViewModel( usesScopeStencil )");
 }
 
 
@@ -2076,33 +2085,33 @@ int __cdecl LUIElement_Anchored_AttachToViewModel(lua_State *param_1)
 /* WARNING: Enum "LUIAnchorOnObstruction": Some values do not have unique names */
 /* WARNING: Enum "LUIAnchorOnScope": Some values do not have unique names */
 
-int __cdecl LUIElement_Anchored_AttachToReticleViewModel(lua_State *param_1)
+int __cdecl LUIElement_Anchored_AttachToReticleViewModel(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIAnchor *pLVar3;
+  LUIElement *element;
+  LUIAnchor *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isuserdata(param_1,1);
+        iVar1 = lua_isuserdata(luaVM,1);
         if (iVar1 != 0) {
-          pLVar2 = LUI_ToElement(param_1,1);
-          pLVar3 = LUIElement_Anchored_GetAnchorData(pLVar2,param_1);
-          pLVar3->entityNum = 0x7ff;
-          pLVar3->attachType = ATTACH_VIEWMODEL_RETICLE;
-          pLVar2->usageFlags = pLVar2->usageFlags | SCOPE_STENCIL;
+          element = LUI_ToElement(luaVM,1);
+          pLVar2 = LUIElement_Anchored_GetAnchorData(element,luaVM);
+          pLVar2->entityNum = 0x7ff;
+          pLVar2->attachType = ATTACH_VIEWMODEL_RETICLE;
+          element->usageFlags = element->usageFlags | SCOPE_STENCIL;
         }
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -2110,7 +2119,7 @@ int __cdecl LUIElement_Anchored_AttachToReticleViewModel(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:AttachToReticleViewModel()");
+  luaL_error(luaVM,"USAGE: element:AttachToReticleViewModel()");
 }
 
 
@@ -2128,42 +2137,42 @@ int __cdecl LUIElement_Anchored_AttachToReticleViewModel(lua_State *param_1)
 /* WARNING: Enum "LUIAnchorOnObstruction": Some values do not have unique names */
 /* WARNING: Enum "LUIAnchorOnScope": Some values do not have unique names */
 
-int __cdecl LUIElement_Anchored_AttachToScriptable(lua_State *param_1)
+int __cdecl LUIElement_Anchored_AttachToScriptable(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIAnchor *pLVar3;
+  LUIElement *element;
+  LUIAnchor *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
-  if (((iVar1 != 2) || (iVar1 = lua_isuserdata(param_1,1), iVar1 == 0)) ||
-     ((iVar1 = lua_isnumber(param_1,2), iVar1 == 0 && (iVar1 = lua_type(param_1,2), iVar1 != 0)))) {
+  iVar1 = lua_gettop(luaVM);
+  if (((iVar1 != 2) || (iVar1 = lua_isuserdata(luaVM,1), iVar1 == 0)) ||
+     ((iVar1 = lua_isnumber(luaVM,2), iVar1 == 0 && (iVar1 = lua_type(luaVM,2), iVar1 != 0)))) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:AttachToScriptable( scriptableIndex )");
+    luaL_error(luaVM,"USAGE: element:AttachToScriptable( scriptableIndex )");
   }
-  iVar1 = lua_gettop(param_1);
-  if (((iVar1 == 2) && (iVar1 = lua_isuserdata(param_1,1), iVar1 != 0)) &&
-     ((iVar1 = lua_isnumber(param_1,2), iVar1 != 0 || (iVar1 = lua_type(param_1,2), iVar1 == 0)))) {
-    pLVar2 = LUI_ToElement(param_1,1);
-    pLVar3 = LUIElement_Anchored_GetAnchorData(pLVar2,param_1);
-    iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_gettop(luaVM);
+  if (((iVar1 == 2) && (iVar1 = lua_isuserdata(luaVM,1), iVar1 != 0)) &&
+     ((iVar1 = lua_isnumber(luaVM,2), iVar1 != 0 || (iVar1 = lua_type(luaVM,2), iVar1 == 0)))) {
+    element = LUI_ToElement(luaVM,1);
+    pLVar2 = LUIElement_Anchored_GetAnchorData(element,luaVM);
+    iVar1 = lua_isnumber(luaVM,2);
     if (iVar1 == 0) {
-      pLVar3->attachType = ATTACH_WORLD;
-      pLVar3->entityNum = 0x7ff;
+      pLVar2->attachType = ATTACH_WORLD;
+      pLVar2->entityNum = 0x7ff;
     }
     else {
-      iVar1 = lui_tointeger32(param_1,2);
-      pLVar3->entityNum = iVar1;
-      pLVar3->attachType = ATTACH_SCRIPTABLE;
+      iVar1 = lui_tointeger32(luaVM,2);
+      pLVar2->entityNum = iVar1;
+      pLVar2->attachType = ATTACH_SCRIPTABLE;
     }
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (-1 < iVar1) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2183,42 +2192,42 @@ int __cdecl LUIElement_Anchored_AttachToScriptable(lua_State *param_1)
 /* WARNING: Enum "LUIAnchorOnObstruction": Some values do not have unique names */
 /* WARNING: Enum "LUIAnchorOnScope": Some values do not have unique names */
 
-int __cdecl LUIElement_Anchored_AttachToObjective(lua_State *param_1)
+int __cdecl LUIElement_Anchored_AttachToObjective(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIAnchor *pLVar3;
+  LUIElement *element;
+  LUIAnchor *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
-  if (((iVar1 != 2) || (iVar1 = lua_isuserdata(param_1,1), iVar1 == 0)) ||
-     ((iVar1 = lua_isnumber(param_1,2), iVar1 == 0 && (iVar1 = lua_type(param_1,2), iVar1 != 0)))) {
+  iVar1 = lua_gettop(luaVM);
+  if (((iVar1 != 2) || (iVar1 = lua_isuserdata(luaVM,1), iVar1 == 0)) ||
+     ((iVar1 = lua_isnumber(luaVM,2), iVar1 == 0 && (iVar1 = lua_type(luaVM,2), iVar1 != 0)))) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:AttachToObjective( objectiveIndex )");
+    luaL_error(luaVM,"USAGE: element:AttachToObjective( objectiveIndex )");
   }
-  iVar1 = lua_gettop(param_1);
-  if (((iVar1 == 2) && (iVar1 = lua_isuserdata(param_1,1), iVar1 != 0)) &&
-     ((iVar1 = lua_isnumber(param_1,2), iVar1 != 0 || (iVar1 = lua_type(param_1,2), iVar1 == 0)))) {
-    pLVar2 = LUI_ToElement(param_1,1);
-    pLVar3 = LUIElement_Anchored_GetAnchorData(pLVar2,param_1);
-    iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_gettop(luaVM);
+  if (((iVar1 == 2) && (iVar1 = lua_isuserdata(luaVM,1), iVar1 != 0)) &&
+     ((iVar1 = lua_isnumber(luaVM,2), iVar1 != 0 || (iVar1 = lua_type(luaVM,2), iVar1 == 0)))) {
+    element = LUI_ToElement(luaVM,1);
+    pLVar2 = LUIElement_Anchored_GetAnchorData(element,luaVM);
+    iVar1 = lua_isnumber(luaVM,2);
     if (iVar1 == 0) {
-      pLVar3->attachType = ATTACH_WORLD;
-      pLVar3->entityNum = 0x7ff;
+      pLVar2->attachType = ATTACH_WORLD;
+      pLVar2->entityNum = 0x7ff;
     }
     else {
-      iVar1 = lui_tointeger32(param_1,2);
-      pLVar3->entityNum = iVar1;
-      pLVar3->attachType = ATTACH_OBJECTIVE;
+      iVar1 = lui_tointeger32(luaVM,2);
+      pLVar2->entityNum = iVar1;
+      pLVar2->attachType = ATTACH_OBJECTIVE;
     }
   }
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (-1 < iVar1) {
     return 0;
   }
-  lua_gettop(param_1);
+  lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,
+  luaL_error(luaVM,
              "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
             );
 }
@@ -2226,18 +2235,18 @@ int __cdecl LUIElement_Anchored_AttachToObjective(lua_State *param_1)
 
 // 1425C3620  LUIElement_Anchored_SetAnchoringAmount  (lui/lui_customelement_anchored.cpp:1497)
 
-int __cdecl LUIElement_Anchored_SetAnchoringAmount(lua_State *param_1)
+int __cdecl LUIElement_Anchored_SetAnchoringAmount(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUIElement_Anchored_SetAnchoringAmount_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUIElement_Anchored_SetAnchoringAmount_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -2254,60 +2263,61 @@ int __cdecl LUIElement_Anchored_SetAnchoringAmount(lua_State *param_1)
 /* WARNING: Enum "GfxOtherStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 
-int __cdecl LUIElement_Anchored_SetAnchoringAmount_impl(lua_State *param_1)
+int __cdecl LUIElement_Anchored_SetAnchoringAmount_impl(lua_State *luaVM)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
-  LUIElement *pLVar4;
-  LUITween *pLVar5;
-  float fVar6;
+  LUIElement *element;
+  LUITween *tweenToAdd;
+  float fVar4;
   
-  iVar2 = lua_gettop(param_1);
-  if ((((((1 < iVar2) && (iVar2 = lua_gettop(param_1), iVar2 < 5)) &&
-        (iVar2 = lua_isuserdata(param_1,1), iVar2 != 0)) &&
-       (iVar2 = lua_isnumber(param_1,2), iVar2 != 0)) &&
-      (((iVar2 = lua_gettop(param_1), iVar2 < 3 || (iVar2 = lua_isnumber(param_1,3), iVar2 != 0)) ||
-       (iVar2 = lua_type(param_1,3), iVar2 == 0)))) &&
-     (((iVar2 = lua_gettop(param_1), iVar2 < 4 || (iVar2 = lua_isnumber(param_1,4), iVar2 != 0)) ||
-      (iVar2 = lua_type(param_1,4), iVar2 == 0)))) {
-    iVar2 = lua_gettop(param_1);
-    if (((((1 < iVar2) && (iVar2 = lua_gettop(param_1), iVar2 < 5)) &&
-         (iVar2 = lua_isuserdata(param_1,1), iVar2 != 0)) &&
-        (iVar2 = lua_isnumber(param_1,2), iVar2 != 0)) &&
-       ((((iVar2 = lua_gettop(param_1), iVar2 < 3 || (iVar2 = lua_isnumber(param_1,3), iVar2 != 0))
-         || (iVar2 = lua_type(param_1,3), iVar2 == 0)) &&
-        (((iVar2 = lua_gettop(param_1), iVar2 < 4 || (iVar2 = lua_isnumber(param_1,4), iVar2 != 0))
-         || (iVar2 = lua_type(param_1,4), iVar2 == 0)))))) {
-      pLVar4 = LUI_ToElement(param_1,1);
-      bVar1 = LUI_ElementHasWeakTableEntry(pLVar4,param_1);
+  iVar2 = lua_gettop(luaVM);
+  if ((((((1 < iVar2) && (iVar2 = lua_gettop(luaVM), iVar2 < 5)) &&
+        (iVar2 = lua_isuserdata(luaVM,1), iVar2 != 0)) &&
+       (iVar2 = lua_isnumber(luaVM,2), iVar2 != 0)) &&
+      (((iVar2 = lua_gettop(luaVM), iVar2 < 3 || (iVar2 = lua_isnumber(luaVM,3), iVar2 != 0)) ||
+       (iVar2 = lua_type(luaVM,3), iVar2 == 0)))) &&
+     (((iVar2 = lua_gettop(luaVM), iVar2 < 4 || (iVar2 = lua_isnumber(luaVM,4), iVar2 != 0)) ||
+      (iVar2 = lua_type(luaVM,4), iVar2 == 0)))) {
+    iVar2 = lua_gettop(luaVM);
+    if (((((1 < iVar2) && (iVar2 = lua_gettop(luaVM), iVar2 < 5)) &&
+         (iVar2 = lua_isuserdata(luaVM,1), iVar2 != 0)) &&
+        (iVar2 = lua_isnumber(luaVM,2), iVar2 != 0)) &&
+       ((((iVar2 = lua_gettop(luaVM), iVar2 < 3 || (iVar2 = lua_isnumber(luaVM,3), iVar2 != 0)) ||
+         (iVar2 = lua_type(luaVM,3), iVar2 == 0)) &&
+        (((iVar2 = lua_gettop(luaVM), iVar2 < 4 || (iVar2 = lua_isnumber(luaVM,4), iVar2 != 0)) ||
+         (iVar2 = lua_type(luaVM,4), iVar2 == 0)))))) {
+      element = LUI_ToElement(luaVM,1);
+      bVar1 = LUI_ElementHasWeakTableEntry(element,luaVM);
       if (bVar1) {
-        fVar6 = lui_tonumber32(param_1,2);
-        iVar2 = lua_gettop(param_1);
-        if ((2 < iVar2) && (iVar2 = lui_tointeger32(param_1,3), 0 < iVar2)) {
-          pLVar5 = LUI_Tween_Create(param_1,pLVar4);
-          iVar3 = lua_gettop(param_1);
+        fVar4 = lui_tonumber32(luaVM,2);
+        iVar2 = lua_gettop(luaVM);
+        if ((2 < iVar2) && (iVar2 = lui_tointeger32(luaVM,3), 0 < iVar2)) {
+          tweenToAdd = LUI_Tween_Create(luaVM,element);
+          iVar3 = lua_gettop(luaVM);
           if (3 < iVar3) {
-            iVar3 = lui_tointeger32(param_1,4);
-            pLVar5->easing = (Easing)iVar3;
+            iVar3 = lui_tointeger32(luaVM,4);
+            tweenToAdd->easing = (Easing)iVar3;
           }
-          pLVar5->targetProperty = ANCHORING_AMOUNT;
-          pLVar5->duration = iVar2;
-          (pLVar5->startValue).floatValue = (float)(pLVar4->currentAnimationState).field7_0x48._s_0;
-          (pLVar5->endValue).floatValue = fVar6;
-          LUI_Tween_AddElementTween(pLVar4,pLVar5,param_1,false);
-          LUI_Tween_PushOnLuaStack(pLVar5,param_1);
+          tweenToAdd->targetProperty = ANCHORING_AMOUNT;
+          tweenToAdd->duration = iVar2;
+          (tweenToAdd->startValue).floatValue =
+               (float)(element->currentAnimationState).field7_0x48._s_0;
+          (tweenToAdd->endValue).floatValue = fVar4;
+          LUI_Tween_AddElementTween(element,tweenToAdd,luaVM,false);
+          LUI_Tween_PushOnLuaStack(tweenToAdd,luaVM);
           return 1;
         }
-        LUI_Tween_InterruptElementTween(pLVar4,ANCHORING_AMOUNT,param_1);
-        (pLVar4->currentAnimationState).field7_0x48.userData = fVar6;
+        LUI_Tween_InterruptElementTween(element,ANCHORING_AMOUNT,luaVM);
+        (element->currentAnimationState).field7_0x48.userData = fVar4;
       }
     }
     return 0;
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetAnchoringAmount( lerpFactor, duration, easing )");
+  luaL_error(luaVM,"USAGE: element:SetAnchoringAmount( lerpFactor, duration, easing )");
 }
 
 
@@ -2326,49 +2336,49 @@ int __cdecl LUIElement_Anchored_SetAnchoringAmount_impl(lua_State *param_1)
 /* WARNING: Enum "LUIAnchorOnObstruction": Some values do not have unique names */
 /* WARNING: Enum "LUIAnchorOnScope": Some values do not have unique names */
 
-int __cdecl LUIElement_Anchored_GetTagOffsets(lua_State *param_1)
+int __cdecl LUIElement_Anchored_GetTagOffsets(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIAnchor *pLVar3;
-  int iVar4;
+  LUIElement *element;
+  LUIAnchor *pLVar2;
+  int iVar3;
   
-  iVar1 = lua_gettop(param_1);
-  iVar4 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar3 = 1;
   if (iVar1 != 1) {
 LAB_1425c36a9:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:GetTagOffsets()");
+    luaL_error(luaVM,"USAGE: element:GetTagOffsets()");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) goto LAB_1425c36a9;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      pLVar2 = LUI_ToElement(param_1,1);
-      pLVar3 = LUIElement_Anchored_GetAnchorData(pLVar2,param_1);
-      if (pLVar3 != (LUIAnchor *)0x0) {
-        lua_createtable(param_1,0,3);
-        LUI_SetTableNumber("x",(double)(pLVar3->tagOffset).v[0],LUI_luaVM);
-        LUI_SetTableNumber("y",(double)(pLVar3->tagOffset).v[1],LUI_luaVM);
-        LUI_SetTableNumber("z",(double)(pLVar3->tagOffset).v[2],LUI_luaVM);
+      element = LUI_ToElement(luaVM,1);
+      pLVar2 = LUIElement_Anchored_GetAnchorData(element,luaVM);
+      if (pLVar2 != (LUIAnchor *)0x0) {
+        lua_createtable(luaVM,0,3);
+        LUI_SetTableNumber("x",(double)(pLVar2->tagOffset).v[0],LUI_luaVM);
+        LUI_SetTableNumber("y",(double)(pLVar2->tagOffset).v[1],LUI_luaVM);
+        LUI_SetTableNumber("z",(double)(pLVar2->tagOffset).v[2],LUI_luaVM);
         goto LAB_1425c376b;
       }
     }
   }
-  iVar4 = 0;
+  iVar3 = 0;
 LAB_1425c376b:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar4) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -2386,54 +2396,54 @@ LAB_1425c376b:
 /* WARNING: Enum "LUIAnchorOnObstruction": Some values do not have unique names */
 /* WARNING: Enum "LUIAnchorOnScope": Some values do not have unique names */
 
-int __cdecl LUIElement_Anchored_SetTagOffsets(lua_State *param_1)
+int __cdecl LUIElement_Anchored_SetTagOffsets(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIAnchor *pLVar3;
+  LUIElement *element;
+  LUIAnchor *pLVar2;
+  float fVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 4) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isnumber(param_1,3);
+        iVar1 = lua_isnumber(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_isnumber(param_1,4);
+          iVar1 = lua_isnumber(luaVM,4);
           if (iVar1 != 0) {
-            iVar1 = lua_gettop(param_1);
+            iVar1 = lua_gettop(luaVM);
             if (iVar1 == 4) {
-              iVar1 = lua_isuserdata(param_1,1);
+              iVar1 = lua_isuserdata(luaVM,1);
               if (iVar1 != 0) {
-                iVar1 = lua_isnumber(param_1,2);
+                iVar1 = lua_isnumber(luaVM,2);
                 if (iVar1 != 0) {
-                  iVar1 = lua_isnumber(param_1,3);
+                  iVar1 = lua_isnumber(luaVM,3);
                   if (iVar1 != 0) {
-                    iVar1 = lua_isnumber(param_1,4);
+                    iVar1 = lua_isnumber(luaVM,4);
                     if (iVar1 != 0) {
-                      pLVar2 = LUI_ToElement(param_1,1);
-                      fVar4 = lui_tonumber32(param_1,2);
-                      fVar5 = lui_tonumber32(param_1,3);
-                      fVar6 = lui_tonumber32(param_1,4);
-                      pLVar3 = LUIElement_Anchored_GetAnchorData(pLVar2,param_1);
-                      (pLVar3->tagOffset).v[0] = fVar4;
-                      (pLVar3->tagOffset).v[1] = fVar5;
-                      (pLVar3->tagOffset).v[2] = fVar6;
+                      element = LUI_ToElement(luaVM,1);
+                      fVar3 = lui_tonumber32(luaVM,2);
+                      fVar4 = lui_tonumber32(luaVM,3);
+                      fVar5 = lui_tonumber32(luaVM,4);
+                      pLVar2 = LUIElement_Anchored_GetAnchorData(element,luaVM);
+                      (pLVar2->tagOffset).v[0] = fVar3;
+                      (pLVar2->tagOffset).v[1] = fVar4;
+                      (pLVar2->tagOffset).v[2] = fVar5;
                     }
                   }
                 }
               }
             }
-            iVar1 = lua_gettop(param_1);
+            iVar1 = lua_gettop(luaVM);
             if (iVar1 < 0) {
-              lua_gettop(param_1);
+              lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-              luaL_error(param_1,
+              luaL_error(luaVM,
                          "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                         );
             }
@@ -2444,7 +2454,7 @@ int __cdecl LUIElement_Anchored_SetTagOffsets(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetTagOffsets( x, y, z )");
+  luaL_error(luaVM,"USAGE: element:SetTagOffsets( x, y, z )");
 }
 
 
@@ -2462,54 +2472,54 @@ int __cdecl LUIElement_Anchored_SetTagOffsets(lua_State *param_1)
 /* WARNING: Enum "LUIAnchorOnObstruction": Some values do not have unique names */
 /* WARNING: Enum "LUIAnchorOnScope": Some values do not have unique names */
 
-int __cdecl LUIElement_Anchored_SetWorldSpacePosition(lua_State *param_1)
+int __cdecl LUIElement_Anchored_SetWorldSpacePosition(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIAnchor *pLVar3;
+  LUIElement *element;
+  LUIAnchor *pLVar2;
+  float fVar3;
   float fVar4;
   float fVar5;
-  float fVar6;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 4) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isnumber(param_1,3);
+        iVar1 = lua_isnumber(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_isnumber(param_1,4);
+          iVar1 = lua_isnumber(luaVM,4);
           if (iVar1 != 0) {
-            iVar1 = lua_gettop(param_1);
+            iVar1 = lua_gettop(luaVM);
             if (iVar1 == 4) {
-              iVar1 = lua_isuserdata(param_1,1);
+              iVar1 = lua_isuserdata(luaVM,1);
               if (iVar1 != 0) {
-                iVar1 = lua_isnumber(param_1,2);
+                iVar1 = lua_isnumber(luaVM,2);
                 if (iVar1 != 0) {
-                  iVar1 = lua_isnumber(param_1,3);
+                  iVar1 = lua_isnumber(luaVM,3);
                   if (iVar1 != 0) {
-                    iVar1 = lua_isnumber(param_1,4);
+                    iVar1 = lua_isnumber(luaVM,4);
                     if (iVar1 != 0) {
-                      pLVar2 = LUI_ToElement(param_1,1);
-                      fVar4 = lui_tonumber32(param_1,2);
-                      fVar5 = lui_tonumber32(param_1,3);
-                      fVar6 = lui_tonumber32(param_1,4);
-                      pLVar3 = LUIElement_Anchored_GetAnchorData(pLVar2,param_1);
-                      (pLVar3->worldOffset).v[0] = fVar4;
-                      (pLVar3->worldOffset).v[1] = fVar5;
-                      (pLVar3->worldOffset).v[2] = fVar6;
+                      element = LUI_ToElement(luaVM,1);
+                      fVar3 = lui_tonumber32(luaVM,2);
+                      fVar4 = lui_tonumber32(luaVM,3);
+                      fVar5 = lui_tonumber32(luaVM,4);
+                      pLVar2 = LUIElement_Anchored_GetAnchorData(element,luaVM);
+                      (pLVar2->worldOffset).v[0] = fVar3;
+                      (pLVar2->worldOffset).v[1] = fVar4;
+                      (pLVar2->worldOffset).v[2] = fVar5;
                     }
                   }
                 }
               }
             }
-            iVar1 = lua_gettop(param_1);
+            iVar1 = lua_gettop(luaVM);
             if (iVar1 < 0) {
-              lua_gettop(param_1);
+              lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-              luaL_error(param_1,
+              luaL_error(luaVM,
                          "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                         );
             }
@@ -2520,7 +2530,7 @@ int __cdecl LUIElement_Anchored_SetWorldSpacePosition(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetWorldSpacePosition( x, y, z )");
+  luaL_error(luaVM,"USAGE: element:SetWorldSpacePosition( x, y, z )");
 }
 
 
@@ -2539,48 +2549,48 @@ int __cdecl LUIElement_Anchored_SetWorldSpacePosition(lua_State *param_1)
 /* WARNING: Enum "LUIAnchorOnObstruction": Some values do not have unique names */
 /* WARNING: Enum "LUIAnchorOnScope": Some values do not have unique names */
 
-int __cdecl LUIElement_Anchored_GetScreenOffsets(lua_State *param_1)
+int __cdecl LUIElement_Anchored_GetScreenOffsets(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIAnchor *pLVar3;
-  int iVar4;
+  LUIElement *element;
+  LUIAnchor *pLVar2;
+  int iVar3;
   
-  iVar1 = lua_gettop(param_1);
-  iVar4 = 1;
+  iVar1 = lua_gettop(luaVM);
+  iVar3 = 1;
   if (iVar1 != 1) {
 LAB_1425c3bf9:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: element:GetScreenOffsets()");
+    luaL_error(luaVM,"USAGE: element:GetScreenOffsets()");
   }
-  iVar1 = lua_isuserdata(param_1,1);
+  iVar1 = lua_isuserdata(luaVM,1);
   if (iVar1 == 0) goto LAB_1425c3bf9;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      pLVar2 = LUI_ToElement(param_1,1);
-      pLVar3 = LUIElement_Anchored_GetAnchorData(pLVar2,param_1);
-      if (pLVar3 != (LUIAnchor *)0x0) {
-        lua_createtable(param_1,0,2);
-        LUI_SetTableNumber("x",(double)(pLVar3->screenOffset).v[0],LUI_luaVM);
-        LUI_SetTableNumber("y",(double)(pLVar3->screenOffset).v[1],LUI_luaVM);
+      element = LUI_ToElement(luaVM,1);
+      pLVar2 = LUIElement_Anchored_GetAnchorData(element,luaVM);
+      if (pLVar2 != (LUIAnchor *)0x0) {
+        lua_createtable(luaVM,0,2);
+        LUI_SetTableNumber("x",(double)(pLVar2->screenOffset).v[0],LUI_luaVM);
+        LUI_SetTableNumber("y",(double)(pLVar2->screenOffset).v[1],LUI_luaVM);
         goto LAB_1425c3c94;
       }
     }
   }
-  iVar4 = 0;
+  iVar3 = 0;
 LAB_1425c3c94:
-  iVar1 = lua_gettop(param_1);
-  if (iVar1 < iVar4) {
-    lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
+  if (iVar1 < iVar3) {
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -2598,46 +2608,46 @@ LAB_1425c3c94:
 /* WARNING: Enum "LUIAnchorOnObstruction": Some values do not have unique names */
 /* WARNING: Enum "LUIAnchorOnScope": Some values do not have unique names */
 
-int __cdecl LUIElement_Anchored_SetScreenOffsets(lua_State *param_1)
+int __cdecl LUIElement_Anchored_SetScreenOffsets(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIAnchor *pLVar3;
+  LUIElement *element;
+  LUIAnchor *pLVar2;
+  float fVar3;
   float fVar4;
-  float fVar5;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isnumber(param_1,3);
+        iVar1 = lua_isnumber(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 == 3) {
-            iVar1 = lua_isuserdata(param_1,1);
+            iVar1 = lua_isuserdata(luaVM,1);
             if (iVar1 != 0) {
-              iVar1 = lua_isnumber(param_1,2);
+              iVar1 = lua_isnumber(luaVM,2);
               if (iVar1 != 0) {
-                iVar1 = lua_isnumber(param_1,3);
+                iVar1 = lua_isnumber(luaVM,3);
                 if (iVar1 != 0) {
-                  pLVar2 = LUI_ToElement(param_1,1);
-                  fVar4 = lui_tonumber32(param_1,2);
-                  fVar5 = lui_tonumber32(param_1,3);
-                  pLVar3 = LUIElement_Anchored_GetAnchorData(pLVar2,param_1);
-                  (pLVar3->screenOffset).v[0] = fVar4;
-                  (pLVar3->screenOffset).v[1] = fVar5;
+                  element = LUI_ToElement(luaVM,1);
+                  fVar3 = lui_tonumber32(luaVM,2);
+                  fVar4 = lui_tonumber32(luaVM,3);
+                  pLVar2 = LUIElement_Anchored_GetAnchorData(element,luaVM);
+                  (pLVar2->screenOffset).v[0] = fVar3;
+                  (pLVar2->screenOffset).v[1] = fVar4;
                 }
               }
             }
           }
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 < 0) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -2647,7 +2657,7 @@ int __cdecl LUIElement_Anchored_SetScreenOffsets(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetScreenOffsets( x, y )");
+  luaL_error(luaVM,"USAGE: element:SetScreenOffsets( x, y )");
 }
 
 
@@ -2665,46 +2675,46 @@ int __cdecl LUIElement_Anchored_SetScreenOffsets(lua_State *param_1)
 /* WARNING: Enum "LUIAnchorOnObstruction": Some values do not have unique names */
 /* WARNING: Enum "LUIAnchorOnScope": Some values do not have unique names */
 
-int __cdecl LUIElement_Anchored_SetScreenSnapOffsets(lua_State *param_1)
+int __cdecl LUIElement_Anchored_SetScreenSnapOffsets(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIAnchor *pLVar3;
+  LUIElement *element;
+  LUIAnchor *pLVar2;
+  float fVar3;
   float fVar4;
-  float fVar5;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 3) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_isnumber(param_1,2);
+      iVar1 = lua_isnumber(luaVM,2);
       if (iVar1 != 0) {
-        iVar1 = lua_isnumber(param_1,3);
+        iVar1 = lua_isnumber(luaVM,3);
         if (iVar1 != 0) {
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 == 3) {
-            iVar1 = lua_isuserdata(param_1,1);
+            iVar1 = lua_isuserdata(luaVM,1);
             if (iVar1 != 0) {
-              iVar1 = lua_isnumber(param_1,2);
+              iVar1 = lua_isnumber(luaVM,2);
               if (iVar1 != 0) {
-                iVar1 = lua_isnumber(param_1,3);
+                iVar1 = lua_isnumber(luaVM,3);
                 if (iVar1 != 0) {
-                  pLVar2 = LUI_ToElement(param_1,1);
-                  fVar4 = lui_tonumber32(param_1,2);
-                  fVar5 = lui_tonumber32(param_1,3);
-                  pLVar3 = LUIElement_Anchored_GetAnchorData(pLVar2,param_1);
-                  (pLVar3->screenSnapOffset).v[0] = fVar4;
-                  (pLVar3->screenSnapOffset).v[1] = fVar5;
+                  element = LUI_ToElement(luaVM,1);
+                  fVar3 = lui_tonumber32(luaVM,2);
+                  fVar4 = lui_tonumber32(luaVM,3);
+                  pLVar2 = LUIElement_Anchored_GetAnchorData(element,luaVM);
+                  (pLVar2->screenSnapOffset).v[0] = fVar3;
+                  (pLVar2->screenSnapOffset).v[1] = fVar4;
                 }
               }
             }
           }
-          iVar1 = lua_gettop(param_1);
+          iVar1 = lua_gettop(luaVM);
           if (iVar1 < 0) {
-            lua_gettop(param_1);
+            lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-            luaL_error(param_1,
+            luaL_error(luaVM,
                        "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                       );
           }
@@ -2714,7 +2724,7 @@ int __cdecl LUIElement_Anchored_SetScreenSnapOffsets(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetScreenSnapOffsets( x, y )");
+  luaL_error(luaVM,"USAGE: element:SetScreenSnapOffsets( x, y )");
 }
 
 
@@ -2732,37 +2742,37 @@ int __cdecl LUIElement_Anchored_SetScreenSnapOffsets(lua_State *param_1)
 /* WARNING: Enum "LUIAnchorOnObstruction": Some values do not have unique names */
 /* WARNING: Enum "LUIAnchorOnScope": Some values do not have unique names */
 
-int __cdecl LUIElement_Anchored_SetSnapToLocation(lua_State *param_1)
+int __cdecl LUIElement_Anchored_SetSnapToLocation(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIAnchor *pLVar3;
+  LUIElement *element;
+  LUIAnchor *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_type(param_1,2);
+      iVar1 = lua_type(luaVM,2);
       if (iVar1 == 1) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_type(param_1,2);
+            iVar1 = lua_type(luaVM,2);
             if (iVar1 == 1) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              iVar1 = lua_toboolean(param_1,2);
-              pLVar3 = LUIElement_Anchored_GetAnchorData(pLVar2,param_1);
-              pLVar3->snapToLocation = iVar1 != 0;
+              element = LUI_ToElement(luaVM,1);
+              iVar1 = lua_toboolean(luaVM,2);
+              pLVar2 = LUIElement_Anchored_GetAnchorData(element,luaVM);
+              pLVar2->snapToLocation = iVar1 != 0;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -2771,7 +2781,7 @@ int __cdecl LUIElement_Anchored_SetSnapToLocation(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetSnapToLocation( bool )");
+  luaL_error(luaVM,"USAGE: element:SetSnapToLocation( bool )");
 }
 
 
@@ -2789,48 +2799,48 @@ int __cdecl LUIElement_Anchored_SetSnapToLocation(lua_State *param_1)
 /* WARNING: Enum "LUIAnchorOnObstruction": Some values do not have unique names */
 /* WARNING: Enum "LUIAnchorOnScope": Some values do not have unique names */
 
-int __cdecl LUIElement_Anchored_SetScreenCenterFadeRadius(lua_State *param_1)
+int __cdecl LUIElement_Anchored_SetScreenCenterFadeRadius(lua_State *luaVM)
 
 {
   undefined1 auVar1 [16];
   int iVar2;
-  LUIElement *pLVar3;
-  LUIAnchor *pLVar4;
-  float fVar5;
+  LUIElement *element;
+  LUIAnchor *pLVar3;
+  float fVar4;
   undefined1 extraout_var [12];
-  undefined1 auVar6 [16];
-  undefined1 auVar7 [64];
+  undefined1 auVar5 [16];
+  undefined1 auVar6 [64];
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_isuserdata(param_1,1);
+    iVar2 = lua_isuserdata(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 == 2) {
-          iVar2 = lua_isuserdata(param_1,1);
+          iVar2 = lua_isuserdata(luaVM,1);
           if (iVar2 != 0) {
-            iVar2 = lua_isnumber(param_1,2);
+            iVar2 = lua_isnumber(luaVM,2);
             if (iVar2 != 0) {
-              pLVar3 = LUI_ToElement(param_1,1);
-              fVar5 = lui_tonumber32(param_1,2);
-              auVar6._0_12_ = ZEXT812(0);
-              auVar6._12_4_ = 0;
+              element = LUI_ToElement(luaVM,1);
+              fVar4 = lui_tonumber32(luaVM,2);
+              auVar5._0_12_ = ZEXT812(0);
+              auVar5._12_4_ = 0;
               auVar1._4_12_ = extraout_var;
-              auVar1._0_4_ = fVar5;
-              auVar1 = vmaxss_avx(auVar1,auVar6);
-              auVar7 = ZEXT1664(auVar1);
-              pLVar4 = LUIElement_Anchored_GetAnchorData(pLVar3,param_1);
-              pLVar4->screenCenterFadeRadius = auVar7._0_4_;
+              auVar1._0_4_ = fVar4;
+              auVar1 = vmaxss_avx(auVar1,auVar5);
+              auVar6 = ZEXT1664(auVar1);
+              pLVar3 = LUIElement_Anchored_GetAnchorData(element,luaVM);
+              pLVar3->screenCenterFadeRadius = auVar6._0_4_;
             }
           }
         }
-        iVar2 = lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -2839,7 +2849,7 @@ int __cdecl LUIElement_Anchored_SetScreenCenterFadeRadius(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetScreenCenterFadeRadius( radius )");
+  luaL_error(luaVM,"USAGE: element:SetScreenCenterFadeRadius( radius )");
 }
 
 
@@ -2857,34 +2867,34 @@ int __cdecl LUIElement_Anchored_SetScreenCenterFadeRadius(lua_State *param_1)
 /* WARNING: Enum "LUIAnchorOnObstruction": Some values do not have unique names */
 /* WARNING: Enum "LUIAnchorOnScope": Some values do not have unique names */
 
-int __cdecl LUIElement_Anchored_Reset(lua_State *param_1)
+int __cdecl LUIElement_Anchored_Reset(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIAnchor *pLVar3;
+  LUIElement *element;
+  LUIAnchor *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 == 1) {
-        iVar1 = lua_isuserdata(param_1,1);
+        iVar1 = lua_isuserdata(luaVM,1);
         if (iVar1 != 0) {
-          pLVar2 = LUI_ToElement(param_1,1);
-          pLVar3 = LUIElement_Anchored_GetAnchorData(pLVar2,param_1);
-          pLVar3->activeTraceRequest = (LUITraceRequest *)0x0;
-          pLVar3->secondaryObstruction = UNKNOWN;
-          pLVar3->finalObstruction = UNKNOWN;
-          pLVar3->primaryObstruction = UNKNOWN;
+          element = LUI_ToElement(luaVM,1);
+          pLVar2 = LUIElement_Anchored_GetAnchorData(element,luaVM);
+          pLVar2->activeTraceRequest = (LUITraceRequest *)0x0;
+          pLVar2->secondaryObstruction = UNKNOWN;
+          pLVar2->finalObstruction = UNKNOWN;
+          pLVar2->primaryObstruction = UNKNOWN;
         }
       }
-      iVar1 = lua_gettop(param_1);
+      iVar1 = lua_gettop(luaVM);
       if (iVar1 < 0) {
-        lua_gettop(param_1);
+        lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-        luaL_error(param_1,
+        luaL_error(luaVM,
                    "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                   );
       }
@@ -2892,7 +2902,7 @@ int __cdecl LUIElement_Anchored_Reset(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:ResetAnchor()");
+  luaL_error(luaVM,"USAGE: element:ResetAnchor()");
 }
 
 
@@ -2910,48 +2920,48 @@ int __cdecl LUIElement_Anchored_Reset(lua_State *param_1)
 /* WARNING: Enum "LUIAnchorOnObstruction": Some values do not have unique names */
 /* WARNING: Enum "LUIAnchorOnScope": Some values do not have unique names */
 
-int __cdecl LUIElement_Anchored_SetSnapRadius(lua_State *param_1)
+int __cdecl LUIElement_Anchored_SetSnapRadius(lua_State *luaVM)
 
 {
   undefined1 auVar1 [16];
   int iVar2;
-  LUIElement *pLVar3;
-  LUIAnchor *pLVar4;
-  float fVar5;
+  LUIElement *element;
+  LUIAnchor *pLVar3;
+  float fVar4;
   undefined1 extraout_var [12];
-  undefined1 auVar6 [16];
-  undefined1 auVar7 [64];
+  undefined1 auVar5 [16];
+  undefined1 auVar6 [64];
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 == 2) {
-    iVar2 = lua_isuserdata(param_1,1);
+    iVar2 = lua_isuserdata(luaVM,1);
     if (iVar2 != 0) {
-      iVar2 = lua_isnumber(param_1,2);
+      iVar2 = lua_isnumber(luaVM,2);
       if (iVar2 != 0) {
-        iVar2 = lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 == 2) {
-          iVar2 = lua_isuserdata(param_1,1);
+          iVar2 = lua_isuserdata(luaVM,1);
           if (iVar2 != 0) {
-            iVar2 = lua_isnumber(param_1,2);
+            iVar2 = lua_isnumber(luaVM,2);
             if (iVar2 != 0) {
-              pLVar3 = LUI_ToElement(param_1,1);
-              fVar5 = lui_tonumber32(param_1,2);
-              auVar6._0_12_ = ZEXT812(0);
-              auVar6._12_4_ = 0;
+              element = LUI_ToElement(luaVM,1);
+              fVar4 = lui_tonumber32(luaVM,2);
+              auVar5._0_12_ = ZEXT812(0);
+              auVar5._12_4_ = 0;
               auVar1._4_12_ = extraout_var;
-              auVar1._0_4_ = fVar5;
-              auVar1 = vmaxss_avx(auVar1,auVar6);
-              auVar7 = ZEXT1664(auVar1);
-              pLVar4 = LUIElement_Anchored_GetAnchorData(pLVar3,param_1);
-              pLVar4->snapRadius = auVar7._0_4_;
+              auVar1._0_4_ = fVar4;
+              auVar1 = vmaxss_avx(auVar1,auVar5);
+              auVar6 = ZEXT1664(auVar1);
+              pLVar3 = LUIElement_Anchored_GetAnchorData(element,luaVM);
+              pLVar3->snapRadius = auVar6._0_4_;
             }
           }
         }
-        iVar2 = lua_gettop(param_1);
+        iVar2 = lua_gettop(luaVM);
         if (iVar2 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -2960,7 +2970,7 @@ int __cdecl LUIElement_Anchored_SetSnapRadius(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetSnapRadius( snapRadius )");
+  luaL_error(luaVM,"USAGE: element:SetSnapRadius( snapRadius )");
 }
 
 
@@ -2978,37 +2988,37 @@ int __cdecl LUIElement_Anchored_SetSnapRadius(lua_State *param_1)
 /* WARNING: Enum "LUIAnchorOnObstruction": Some values do not have unique names */
 /* WARNING: Enum "LUIAnchorOnScope": Some values do not have unique names */
 
-int __cdecl LUIElement_Anchored_SetAllowDistanceBasedFade(lua_State *param_1)
+int __cdecl LUIElement_Anchored_SetAllowDistanceBasedFade(lua_State *luaVM)
 
 {
   int iVar1;
-  LUIElement *pLVar2;
-  LUIAnchor *pLVar3;
+  LUIElement *element;
+  LUIAnchor *pLVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 2) {
-    iVar1 = lua_isuserdata(param_1,1);
+    iVar1 = lua_isuserdata(luaVM,1);
     if (iVar1 != 0) {
-      iVar1 = lua_type(param_1,2);
+      iVar1 = lua_type(luaVM,2);
       if (iVar1 == 1) {
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 == 2) {
-          iVar1 = lua_isuserdata(param_1,1);
+          iVar1 = lua_isuserdata(luaVM,1);
           if (iVar1 != 0) {
-            iVar1 = lua_type(param_1,2);
+            iVar1 = lua_type(luaVM,2);
             if (iVar1 == 1) {
-              pLVar2 = LUI_ToElement(param_1,1);
-              iVar1 = lua_toboolean(param_1,2);
-              pLVar3 = LUIElement_Anchored_GetAnchorData(pLVar2,param_1);
-              pLVar3->useDistanceBasedFading = iVar1 != 0;
+              element = LUI_ToElement(luaVM,1);
+              iVar1 = lua_toboolean(luaVM,2);
+              pLVar2 = LUIElement_Anchored_GetAnchorData(element,luaVM);
+              pLVar2->useDistanceBasedFading = iVar1 != 0;
             }
           }
         }
-        iVar1 = lua_gettop(param_1);
+        iVar1 = lua_gettop(luaVM);
         if (iVar1 < 0) {
-          lua_gettop(param_1);
+          lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-          luaL_error(param_1,
+          luaL_error(luaVM,
                      "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
                     );
         }
@@ -3017,7 +3027,7 @@ int __cdecl LUIElement_Anchored_SetAllowDistanceBasedFade(lua_State *param_1)
     }
   }
                     /* WARNING: Subroutine does not return */
-  luaL_error(param_1,"USAGE: element:SetAllowDistanceBasedFade( useDistanceBasedFading )");
+  luaL_error(luaVM,"USAGE: element:SetAllowDistanceBasedFade( useDistanceBasedFading )");
 }
 
 
@@ -3036,18 +3046,18 @@ void __cdecl _dynamic_initializer_for____s_Lua_LUIElement_SetupAnchoredElement__
 
 // 1425C8180  LUI_LuaCall_LUIElement_SetupAnchoredElement  (lui/lui_customelement_anchored.cpp:1782)
 
-int __cdecl LUI_LuaCall_LUIElement_SetupAnchoredElement(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupAnchoredElement(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   
-  iVar1 = LUI_LuaCall_LUIElement_SetupAnchoredElement_impl(param_1);
-  iVar2 = lua_gettop(param_1);
+  iVar1 = LUI_LuaCall_LUIElement_SetupAnchoredElement_impl(luaVM);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < iVar1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -3069,7 +3079,7 @@ int __cdecl LUI_LuaCall_LUIElement_SetupAnchoredElement(lua_State *param_1)
 /* WARNING: Enum "LUIAnchorOnObstruction": Some values do not have unique names */
 /* WARNING: Enum "LUIAnchorOnScope": Some values do not have unique names */
 
-int __cdecl LUI_LuaCall_LUIElement_SetupAnchoredElement_impl(lua_State *param_1)
+int __cdecl LUI_LuaCall_LUIElement_SetupAnchoredElement_impl(lua_State *luaVM)
 
 {
   LUIElementUsageFlag *pLVar1;
@@ -3077,25 +3087,25 @@ int __cdecl LUI_LuaCall_LUIElement_SetupAnchoredElement_impl(lua_State *param_1)
   bool bVar3;
   int iVar4;
   uint uVar5;
-  LUIElement *pLVar6;
+  LUIElement *element;
   LUIAnchor *_Dst;
-  char *pcVar7;
-  LUIElement *pLVar8;
-  int iVar9;
-  uint uVar10;
-  float fVar11;
+  char *pcVar6;
+  LUIElement *pLVar7;
+  int iVar8;
+  uint uVar9;
+  float fVar10;
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
+  undefined1 auVar11 [64];
   undefined1 auVar12 [64];
   undefined1 auVar13 [64];
   undefined1 auVar14 [64];
-  undefined1 auVar15 [64];
   undefined1 extraout_var_05 [60];
+  undefined1 auVar15 [64];
   undefined1 auVar16 [64];
   undefined1 auVar17 [64];
   undefined1 auVar18 [64];
   undefined1 auVar19 [64];
-  undefined1 auVar20 [64];
   undefined1 extraout_var_01 [60];
   undefined1 extraout_var_02 [60];
   undefined1 extraout_var_03 [60];
@@ -3103,424 +3113,424 @@ int __cdecl LUI_LuaCall_LUIElement_SetupAnchoredElement_impl(lua_State *param_1)
   undefined1 extraout_var_06 [60];
   undefined1 extraout_var_07 [60];
   
-  iVar4 = lua_gettop(param_1);
+  iVar4 = lua_gettop(luaVM);
   if (iVar4 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar4 = lua_isuserdata(param_1,1);
+  iVar4 = lua_isuserdata(luaVM,1);
   if (iVar4 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  iVar4 = lua_type(param_1,2);
+  iVar4 = lua_type(luaVM,2);
   if (iVar4 != 5) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"%s");
+    luaL_error(luaVM,"%s");
   }
-  pLVar6 = LUI_ToElement(param_1,1);
-  pLVar6->layoutFunction = LUIElement_Anchored_Layout;
-  pLVar1 = &pLVar6->usageFlags;
+  element = LUI_ToElement(luaVM,1);
+  element->layoutFunction = LUIElement_Anchored_Layout;
+  pLVar1 = &element->usageFlags;
   *pLVar1 = *pLVar1 | (RUN_LAYOUT_EVERY_FRAME|DISABLE_QUADCACHE);
-  LUI_LUIElement_RegisterMethods(pLVar6,param_1,s_anchoredMethods);
-  if (pLVar6->customElementData == (void *)0x0) {
-    bVar3 = LUI_ElementHasWeakTableEntry(pLVar6,param_1);
+  LUI_LUIElement_RegisterMethods(element,luaVM,s_anchoredMethods);
+  if (element->customElementData == (void *)0x0) {
+    bVar3 = LUI_ElementHasWeakTableEntry(element,luaVM);
     if (!bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x30,
                          ASSERT_TYPE_ASSERT,"(LUI_ElementHasWeakTableEntry( element, luaVM ))","%s")
       ;
     }
-    LUI_PutElementOnTopOfStack(pLVar6,param_1);
-    _Dst = lua_newuserdata(param_1,0x150);
-    lua_setfield(param_1,-2,"_customElementData");
-    lua_settop(param_1,-2);
-    if (pLVar6->customElementData != (void *)0x0) {
+    LUI_PutElementOnTopOfStack(element,luaVM);
+    _Dst = lua_newuserdata(luaVM,0x150);
+    lua_setfield(luaVM,-2,"_customElementData");
+    lua_settop(luaVM,-2);
+    if (element->customElementData != (void *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelements.h",0x36,
                          ASSERT_TYPE_ASSERT,"(element->customElementData == 0)","%s");
     }
-    pLVar6->customElementData = _Dst;
+    element->customElementData = _Dst;
     memset(_Dst,0,0x150);
   }
   else {
-    _Dst = LUI_LUIElement_RetrieveCustomElementData<LUIAnchor>(pLVar6,param_1);
+    _Dst = LUI_LUIElement_RetrieveCustomElementData<LUIAnchor>(element,luaVM);
   }
   _Dst->attachType = ATTACH_ENTITY;
-  (pLVar6->currentAnimationState).field7_0x48.userDataInt = 0x3f800000;
-  lua_getfield(param_1,2,"entityNum");
-  iVar4 = lua_isnumber(param_1,-1);
+  (element->currentAnimationState).field7_0x48.userDataInt = 0x3f800000;
+  lua_getfield(luaVM,2,"entityNum");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 == 0) {
     iVar4 = 0x7ff;
   }
   else {
-    iVar4 = lui_tointeger32(param_1,-1);
+    iVar4 = lui_tointeger32(luaVM,-1);
   }
   _Dst->entityNum = iVar4;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"entityTag");
-  iVar4 = lua_isstring(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"entityTag");
+  iVar4 = lua_isstring(luaVM,-1);
   if (iVar4 == 0) {
     _Dst->tagName[0] = '\0';
   }
   else {
-    pcVar7 = lua_tolstring(param_1,-1,(ulong64 *)0x0);
-    Core_strcpy(_Dst->tagName,0x40,pcVar7);
+    pcVar6 = lua_tolstring(luaVM,-1,(ulong64 *)0x0);
+    Core_strcpy(_Dst->tagName,0x40,pcVar6);
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"screenOffsetX");
-  iVar4 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"screenOffsetX");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 != 0) {
-    fVar11 = lui_tonumber32(param_1,-1);
-    (_Dst->screenOffset).v[0] = fVar11;
+    fVar10 = lui_tonumber32(luaVM,-1);
+    (_Dst->screenOffset).v[0] = fVar10;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"screenOffsetY");
-  iVar4 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"screenOffsetY");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 != 0) {
-    fVar11 = lui_tonumber32(param_1,-1);
-    (_Dst->screenOffset).v[1] = fVar11;
+    fVar10 = lui_tonumber32(luaVM,-1);
+    (_Dst->screenOffset).v[1] = fVar10;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"screenSnapOffsetX");
-  iVar4 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"screenSnapOffsetX");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 != 0) {
-    fVar11 = lui_tonumber32(param_1,-1);
-    (_Dst->screenSnapOffset).v[0] = fVar11;
+    fVar10 = lui_tonumber32(luaVM,-1);
+    (_Dst->screenSnapOffset).v[0] = fVar10;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"screenSnapOffsetY");
-  iVar4 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"screenSnapOffsetY");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 != 0) {
-    fVar11 = lui_tonumber32(param_1,-1);
-    (_Dst->screenSnapOffset).v[1] = fVar11;
+    fVar10 = lui_tonumber32(luaVM,-1);
+    (_Dst->screenSnapOffset).v[1] = fVar10;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"snapToLocation");
-  iVar4 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"snapToLocation");
+  iVar4 = lua_type(luaVM,-1);
   if (iVar4 == 1) {
-    iVar4 = lua_toboolean(param_1,-1);
+    iVar4 = lua_toboolean(luaVM,-1);
     bVar3 = 0 < iVar4;
   }
   else {
     bVar3 = false;
   }
   _Dst->snapToLocation = bVar3;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"worldOffsetX");
-  iVar4 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"worldOffsetX");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 != 0) {
-    fVar11 = lui_tonumber32(param_1,-1);
-    (_Dst->worldOffset).v[0] = fVar11;
+    fVar10 = lui_tonumber32(luaVM,-1);
+    (_Dst->worldOffset).v[0] = fVar10;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"worldOffsetY");
-  iVar4 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"worldOffsetY");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 != 0) {
-    fVar11 = lui_tonumber32(param_1,-1);
-    (_Dst->worldOffset).v[1] = fVar11;
+    fVar10 = lui_tonumber32(luaVM,-1);
+    (_Dst->worldOffset).v[1] = fVar10;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"worldOffsetZ");
-  iVar4 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"worldOffsetZ");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 != 0) {
-    fVar11 = lui_tonumber32(param_1,-1);
-    (_Dst->worldOffset).v[2] = fVar11;
+    fVar10 = lui_tonumber32(luaVM,-1);
+    (_Dst->worldOffset).v[2] = fVar10;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"entityOffsetX");
-  iVar4 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"entityOffsetX");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 != 0) {
-    fVar11 = lui_tonumber32(param_1,-1);
-    (_Dst->entityOffset).v[0] = fVar11;
+    fVar10 = lui_tonumber32(luaVM,-1);
+    (_Dst->entityOffset).v[0] = fVar10;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"entityOffsetY");
-  iVar4 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"entityOffsetY");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 != 0) {
-    fVar11 = lui_tonumber32(param_1,-1);
-    (_Dst->entityOffset).v[1] = fVar11;
+    fVar10 = lui_tonumber32(luaVM,-1);
+    (_Dst->entityOffset).v[1] = fVar10;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"entityOffsetZ");
-  iVar4 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"entityOffsetZ");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 != 0) {
-    fVar11 = lui_tonumber32(param_1,-1);
-    (_Dst->entityOffset).v[2] = fVar11;
+    fVar10 = lui_tonumber32(luaVM,-1);
+    (_Dst->entityOffset).v[2] = fVar10;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"tagOffsetX");
-  iVar4 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"tagOffsetX");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 != 0) {
-    fVar11 = lui_tonumber32(param_1,-1);
-    (_Dst->tagOffset).v[0] = fVar11;
+    fVar10 = lui_tonumber32(luaVM,-1);
+    (_Dst->tagOffset).v[0] = fVar10;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"tagOffsetY");
-  iVar4 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"tagOffsetY");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 != 0) {
-    fVar11 = lui_tonumber32(param_1,-1);
-    (_Dst->tagOffset).v[1] = fVar11;
+    fVar10 = lui_tonumber32(luaVM,-1);
+    (_Dst->tagOffset).v[1] = fVar10;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"tagOffsetZ");
-  iVar4 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"tagOffsetZ");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 != 0) {
-    fVar11 = lui_tonumber32(param_1,-1);
-    (_Dst->tagOffset).v[2] = fVar11;
+    fVar10 = lui_tonumber32(luaVM,-1);
+    (_Dst->tagOffset).v[2] = fVar10;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"secondaryTagOffsetX");
-  iVar4 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"secondaryTagOffsetX");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 != 0) {
-    fVar11 = lui_tonumber32(param_1,-1);
-    (_Dst->secondaryTagOffset).v[0] = fVar11;
+    fVar10 = lui_tonumber32(luaVM,-1);
+    (_Dst->secondaryTagOffset).v[0] = fVar10;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"secondaryTagOffsetY");
-  iVar4 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"secondaryTagOffsetY");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 != 0) {
-    fVar11 = lui_tonumber32(param_1,-1);
-    (_Dst->secondaryTagOffset).v[1] = fVar11;
+    fVar10 = lui_tonumber32(luaVM,-1);
+    (_Dst->secondaryTagOffset).v[1] = fVar10;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"secondaryTagOffsetZ");
-  iVar4 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"secondaryTagOffsetZ");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 != 0) {
-    fVar11 = lui_tonumber32(param_1,-1);
-    (_Dst->secondaryTagOffset).v[2] = fVar11;
+    fVar10 = lui_tonumber32(luaVM,-1);
+    (_Dst->secondaryTagOffset).v[2] = fVar10;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"naturalDistance");
-  iVar4 = lua_isnumber(param_1,-1);
-  auVar18 = ZEXT464(0x3f800000);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"naturalDistance");
+  iVar4 = lua_isnumber(luaVM,-1);
+  auVar17 = ZEXT464(0x3f800000);
   if (iVar4 == 0) {
-    fVar11 = 300.0;
+    fVar10 = 300.0;
   }
   else {
-    auVar19._0_4_ = lui_tonumber32(param_1,-1);
-    auVar19._4_60_ = extraout_var;
-    auVar2 = vmaxss_avx(auVar19._0_16_,auVar18._0_16_);
-    fVar11 = auVar2._0_4_;
+    auVar18._0_4_ = lui_tonumber32(luaVM,-1);
+    auVar18._4_60_ = extraout_var;
+    auVar2 = vmaxss_avx(auVar18._0_16_,auVar17._0_16_);
+    fVar10 = auVar2._0_4_;
   }
-  _Dst->naturalDistance = fVar11;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"perspectiveScaleLerpDistance");
-  iVar4 = lua_isnumber(param_1,-1);
+  _Dst->naturalDistance = fVar10;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"perspectiveScaleLerpDistance");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 == 0) {
-    fVar11 = -1.0;
+    fVar10 = -1.0;
   }
   else {
-    auVar20._0_4_ = lui_tonumber32(param_1,-1);
-    auVar20._4_60_ = extraout_var_00;
-    auVar2 = vmaxss_avx(auVar20._0_16_,auVar18._0_16_);
-    fVar11 = auVar2._0_4_;
+    auVar19._0_4_ = lui_tonumber32(luaVM,-1);
+    auVar19._4_60_ = extraout_var_00;
+    auVar2 = vmaxss_avx(auVar19._0_16_,auVar17._0_16_);
+    fVar10 = auVar2._0_4_;
   }
-  _Dst->perspectiveScaleLerpDistance = fVar11;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"perspectiveScalingEnabled");
-  iVar4 = lua_type(param_1,-1);
+  _Dst->perspectiveScaleLerpDistance = fVar10;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"perspectiveScalingEnabled");
+  iVar4 = lua_type(luaVM,-1);
   if (iVar4 == 1) {
-    iVar4 = lua_toboolean(param_1,-1);
+    iVar4 = lua_toboolean(luaVM,-1);
     bVar3 = 0 < iVar4;
   }
   else {
     bVar3 = true;
   }
   _Dst->perspectiveScalingEnabled = bVar3;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"naturalFOV");
-  iVar4 = lua_isnumber(param_1,-1);
-  iVar9 = 0;
-  uVar10 = 0;
-  uVar5 = uVar10;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"naturalFOV");
+  iVar4 = lua_isnumber(luaVM,-1);
+  iVar8 = 0;
+  uVar9 = 0;
+  uVar5 = uVar9;
   if (iVar4 != 0) {
-    uVar5 = lui_tointeger32(param_1,-1);
+    uVar5 = lui_tointeger32(luaVM,-1);
   }
   _Dst->naturalFOV = uVar5;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"defaultScale");
-  iVar4 = lua_isnumber(param_1,-1);
-  auVar19 = ZEXT1264(ZEXT812(0));
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"defaultScale");
+  iVar4 = lua_isnumber(luaVM,-1);
+  auVar18 = ZEXT1264(ZEXT812(0));
   if (iVar4 == 0) {
-    fVar11 = auVar18._0_4_;
+    fVar10 = auVar17._0_4_;
   }
   else {
-    auVar12._0_4_ = lui_tonumber32(param_1,-1);
-    auVar12._4_60_ = extraout_var_01;
-    auVar2 = vmaxss_avx(auVar12._0_16_,auVar19._0_16_);
-    fVar11 = auVar2._0_4_;
+    auVar11._0_4_ = lui_tonumber32(luaVM,-1);
+    auVar11._4_60_ = extraout_var_01;
+    auVar2 = vmaxss_avx(auVar11._0_16_,auVar18._0_16_);
+    fVar10 = auVar2._0_4_;
   }
-  _Dst->defaultPerspectiveScale = fVar11;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"minScale");
-  iVar4 = lua_isnumber(param_1,-1);
-  auVar20 = ZEXT464(0x3e4ccccd);
+  _Dst->defaultPerspectiveScale = fVar10;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"minScale");
+  iVar4 = lua_isnumber(luaVM,-1);
+  auVar19 = ZEXT464(0x3e4ccccd);
   if (iVar4 == 0) {
-    fVar11 = 0.2;
+    fVar10 = 0.2;
   }
   else {
-    auVar13._0_4_ = lui_tonumber32(param_1,-1);
-    auVar13._4_60_ = extraout_var_02;
-    auVar2 = vmaxss_avx(auVar13._0_16_,auVar19._0_16_);
-    fVar11 = auVar2._0_4_;
+    auVar12._0_4_ = lui_tonumber32(luaVM,-1);
+    auVar12._4_60_ = extraout_var_02;
+    auVar2 = vmaxss_avx(auVar12._0_16_,auVar18._0_16_);
+    fVar10 = auVar2._0_4_;
   }
-  _Dst->minScale = fVar11;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"maxScale");
-  iVar4 = lua_isnumber(param_1,-1);
+  _Dst->minScale = fVar10;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"maxScale");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 == 0) {
-    fVar11 = auVar18._0_4_;
+    fVar10 = auVar17._0_4_;
   }
   else {
-    auVar14._0_4_ = lui_tonumber32(param_1,-1);
-    auVar14._4_60_ = extraout_var_03;
-    auVar2 = vmaxss_avx(auVar14._0_16_,auVar19._0_16_);
-    fVar11 = auVar2._0_4_;
+    auVar13._0_4_ = lui_tonumber32(luaVM,-1);
+    auVar13._4_60_ = extraout_var_03;
+    auVar2 = vmaxss_avx(auVar13._0_16_,auVar18._0_16_);
+    fVar10 = auVar2._0_4_;
   }
-  _Dst->maxScale = fVar11;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"snapToScreenEdges");
-  iVar4 = lua_type(param_1,-1);
+  _Dst->maxScale = fVar10;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"snapToScreenEdges");
+  iVar4 = lua_type(luaVM,-1);
   if (iVar4 == 1) {
-    iVar4 = lua_toboolean(param_1,-1);
+    iVar4 = lua_toboolean(luaVM,-1);
     bVar3 = 0 < iVar4;
   }
   else {
     bVar3 = false;
   }
   _Dst->snapToScreenEdges = bVar3;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"snapRadius");
-  iVar4 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"snapRadius");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 == 0) {
-    fVar11 = 0.0;
+    fVar10 = 0.0;
   }
   else {
-    fVar11 = lui_tonumber32(param_1,-1);
+    fVar10 = lui_tonumber32(luaVM,-1);
   }
-  _Dst->snapRadius = fVar11;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"snapSmoothing");
-  iVar4 = lua_isnumber(param_1,-1);
+  _Dst->snapRadius = fVar10;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"snapSmoothing");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 == 0) {
-    fVar11 = 0.5;
+    fVar10 = 0.5;
   }
   else {
-    auVar15._0_4_ = lui_tonumber32(param_1,-1);
-    auVar15._4_60_ = extraout_var_04;
-    auVar2 = vmaxss_avx(auVar15._0_16_,auVar19._0_16_);
-    auVar2 = vminss_avx(auVar2,auVar18._0_16_);
-    fVar11 = auVar2._0_4_;
+    auVar14._0_4_ = lui_tonumber32(luaVM,-1);
+    auVar14._4_60_ = extraout_var_04;
+    auVar2 = vmaxss_avx(auVar14._0_16_,auVar18._0_16_);
+    auVar2 = vminss_avx(auVar2,auVar17._0_16_);
+    fVar10 = auVar2._0_4_;
   }
-  _Dst->snapToEdgesSmoothingRadius = fVar11;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"enableDistanceBasedSnapCheck");
-  iVar4 = lua_type(param_1,-1);
+  _Dst->snapToEdgesSmoothingRadius = fVar10;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"enableDistanceBasedSnapCheck");
+  iVar4 = lua_type(luaVM,-1);
   if (iVar4 == 1) {
-    iVar4 = lua_toboolean(param_1,-1);
+    iVar4 = lua_toboolean(luaVM,-1);
     bVar3 = iVar4 != 0;
   }
   else {
     bVar3 = false;
   }
   _Dst->enableDistanceBasedSnapCheck = bVar3;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"screenCenterFadeRadius");
-  iVar4 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"screenCenterFadeRadius");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 == 0) {
-    fVar11 = 0.0;
+    fVar10 = 0.0;
   }
   else {
-    auVar18._0_4_ = lui_tonumber32(param_1,-1);
-    auVar18._4_60_ = extraout_var_05;
-    auVar2 = vmaxss_avx(auVar18._0_16_,auVar19._0_16_);
-    fVar11 = auVar2._0_4_;
+    auVar17._0_4_ = lui_tonumber32(luaVM,-1);
+    auVar17._4_60_ = extraout_var_05;
+    auVar2 = vmaxss_avx(auVar17._0_16_,auVar18._0_16_);
+    fVar10 = auVar2._0_4_;
   }
-  _Dst->screenCenterFadeRadius = fVar11;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"useDistanceBasedFading");
-  iVar4 = lua_type(param_1,-1);
+  _Dst->screenCenterFadeRadius = fVar10;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"useDistanceBasedFading");
+  iVar4 = lua_type(luaVM,-1);
   if (iVar4 == 1) {
-    iVar4 = lua_toboolean(param_1,-1);
+    iVar4 = lua_toboolean(luaVM,-1);
     bVar3 = iVar4 != 0;
   }
   else {
     bVar3 = false;
   }
   _Dst->useDistanceBasedFading = bVar3;
-  lua_settop(param_1,-2);
+  lua_settop(luaVM,-2);
   _Dst->onObstruction = DO_NOTHING;
-  lua_getfield(param_1,2,"onObstruction");
-  iVar4 = lua_isnumber(param_1,-1);
+  lua_getfield(luaVM,2,"onObstruction");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 != 0) {
-    iVar4 = lui_tointeger32(param_1,-1);
+    iVar4 = lui_tointeger32(luaVM,-1);
     if ((LUIAnchorOnObstruction)iVar4 < (HIDE|SEND_EVENT)) {
       _Dst->onObstruction = (LUIAnchorOnObstruction)iVar4;
     }
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"obstructionEntityTag");
-  iVar4 = lua_isstring(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"obstructionEntityTag");
+  iVar4 = lua_isstring(luaVM,-1);
   if (iVar4 == 0) {
     _Dst->secondaryObstructionTagName[0] = '\0';
   }
   else {
-    pcVar7 = lua_tolstring(param_1,-1,(ulong64 *)0x0);
-    Core_strcpy(_Dst->secondaryObstructionTagName,0x40,pcVar7);
+    pcVar6 = lua_tolstring(luaVM,-1,(ulong64 *)0x0);
+    Core_strcpy(_Dst->secondaryObstructionTagName,0x40,pcVar6);
   }
-  lua_settop(param_1,-2);
+  lua_settop(luaVM,-2);
   _Dst->onScope = DO_NOTHING;
-  lua_getfield(param_1,2,"onScope");
-  iVar4 = lua_isnumber(param_1,-1);
+  lua_getfield(luaVM,2,"onScope");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 != 0) {
-    iVar4 = lui_tointeger32(param_1,-1);
+    iVar4 = lui_tointeger32(luaVM,-1);
     if ((LUIAnchorOnScope)iVar4 < (HIDE|SEND_EVENT)) {
       _Dst->onScope = (LUIAnchorOnScope)iVar4;
     }
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"snapToScopeEdges");
-  iVar4 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"snapToScopeEdges");
+  iVar4 = lua_type(luaVM,-1);
   if (iVar4 == 1) {
-    iVar4 = lua_toboolean(param_1,-1);
+    iVar4 = lua_toboolean(luaVM,-1);
     bVar3 = 0 < iVar4;
   }
   else {
     bVar3 = false;
   }
   _Dst->snapToScopeEdges = bVar3;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"sendVisibilityEvents");
-  iVar4 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"sendVisibilityEvents");
+  iVar4 = lua_type(luaVM,-1);
   if (iVar4 == 1) {
-    iVar4 = lua_toboolean(param_1,-1);
+    iVar4 = lua_toboolean(luaVM,-1);
     bVar3 = 0 < iVar4;
   }
   else {
     bVar3 = false;
   }
   _Dst->sendScreenEvents = bVar3;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"rotateElements");
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"rotateElements");
   _Dst->rotateElementCount = 0;
   _Dst->rotateElements[0] = (LUIElement *)0x0;
   _Dst->rotateElements[1] = (LUIElement *)0x0;
   _Dst->rotateElements[2] = (LUIElement *)0x0;
   _Dst->rotateElements[3] = (LUIElement *)0x0;
-  iVar4 = lua_type(param_1,-1);
+  iVar4 = lua_type(luaVM,-1);
   if (iVar4 == 5) {
     do {
-      iVar9 = iVar9 + 1;
-      lua_pushinteger(param_1,(longlong)iVar9);
-      lua_gettable(param_1,-2);
-      iVar4 = lua_isuserdata(param_1,-1);
+      iVar8 = iVar8 + 1;
+      lua_pushinteger(luaVM,(longlong)iVar8);
+      lua_gettable(luaVM,-2);
+      iVar4 = lua_isuserdata(luaVM,-1);
       if (iVar4 == 0) {
-        lua_settop(param_1,-2);
+        lua_settop(luaVM,-2);
         break;
       }
-      pLVar8 = LUI_ToElement(param_1,-1);
-      _Dst->rotateElements[_Dst->rotateElementCount] = pLVar8;
+      pLVar7 = LUI_ToElement(luaVM,-1);
+      _Dst->rotateElements[_Dst->rotateElementCount] = pLVar7;
       if (_Dst->rotateElements[_Dst->rotateElementCount] == (LUIElement *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui\\lui_customelement_anchored.cpp"
@@ -3528,151 +3538,151 @@ int __cdecl LUI_LuaCall_LUIElement_SetupAnchoredElement_impl(lua_State *param_1)
                            "(anchorData->rotateElements[anchorData->rotateElementCount])","%s");
       }
       _Dst->rotateElementCount = _Dst->rotateElementCount + 1;
-      lua_settop(param_1,-2);
-    } while (iVar9 < 4);
+      lua_settop(luaVM,-2);
+    } while (iVar8 < 4);
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"pinRotateToEdgeElement");
-  iVar4 = lua_isuserdata(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"pinRotateToEdgeElement");
+  iVar4 = lua_isuserdata(luaVM,-1);
   if (iVar4 != 0) {
-    pLVar6 = LUI_ToElement(param_1,-1);
+    element = LUI_ToElement(luaVM,-1);
   }
-  _Dst->pinRotateToEdgeElement = pLVar6;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"pinRotateElementsToEdge");
-  iVar4 = lua_type(param_1,-1);
+  _Dst->pinRotateToEdgeElement = element;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"pinRotateElementsToEdge");
+  iVar4 = lua_type(luaVM,-1);
   if (iVar4 == 1) {
-    iVar4 = lua_toboolean(param_1,-1);
+    iVar4 = lua_toboolean(luaVM,-1);
     bVar3 = 0 < iVar4;
   }
   else {
     bVar3 = false;
   }
   _Dst->pinRotateElementsToEdge = bVar3;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"roundScreenPosition");
-  iVar4 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"roundScreenPosition");
+  iVar4 = lua_type(luaVM,-1);
   if (iVar4 == 1) {
-    iVar4 = lua_toboolean(param_1,-1);
+    iVar4 = lua_toboolean(luaVM,-1);
     bVar3 = 0 < iVar4;
   }
   else {
     bVar3 = false;
   }
   _Dst->roundScreenPosition = bVar3;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"useClientDetailWorld");
-  iVar4 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"useClientDetailWorld");
+  iVar4 = lua_type(luaVM,-1);
   if (iVar4 == 1) {
-    iVar4 = lua_toboolean(param_1,-1);
+    iVar4 = lua_toboolean(luaVM,-1);
     bVar3 = 0 < iVar4;
   }
   else {
     bVar3 = false;
   }
   _Dst->useClientDetailWorld = bVar3;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"scaleUsingLayout");
-  iVar4 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"scaleUsingLayout");
+  iVar4 = lua_type(luaVM,-1);
   if (iVar4 == 1) {
-    iVar4 = lua_toboolean(param_1,-1);
+    iVar4 = lua_toboolean(luaVM,-1);
     bVar3 = 0 < iVar4;
   }
   else {
     bVar3 = false;
   }
   _Dst->scaleUsingLayout = bVar3;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"displayOnObstructionUnknown");
-  iVar4 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"displayOnObstructionUnknown");
+  iVar4 = lua_type(luaVM,-1);
   if (iVar4 == 1) {
-    iVar4 = lua_toboolean(param_1,-1);
+    iVar4 = lua_toboolean(luaVM,-1);
     bVar3 = 0 < iVar4;
   }
   else {
     bVar3 = true;
   }
   _Dst->displayOnObstructionUnknown = bVar3;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"ignoreOffsetsForTraces");
-  iVar4 = lua_isnumber(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"ignoreOffsetsForTraces");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 != 0) {
-    fVar11 = lui_tonumber32(param_1,-1);
-    uVar10 = (uint)fVar11;
+    fVar10 = lui_tonumber32(luaVM,-1);
+    uVar9 = (uint)fVar10;
   }
-  _Dst->ignoreOffsetsForTraces = uVar10;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"alwaysShowUnderCrosshair");
-  iVar4 = lua_type(param_1,-1);
+  _Dst->ignoreOffsetsForTraces = uVar9;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"alwaysShowUnderCrosshair");
+  iVar4 = lua_type(luaVM,-1);
   if (iVar4 == 1) {
-    iVar4 = lua_toboolean(param_1,-1);
+    iVar4 = lua_toboolean(luaVM,-1);
     bVar3 = 0 < iVar4;
   }
   else {
     bVar3 = false;
   }
   _Dst->alwaysShowUnderCrosshair = bVar3;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"isLockedToTag");
-  iVar4 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"isLockedToTag");
+  iVar4 = lua_type(luaVM,-1);
   if (iVar4 == 1) {
-    iVar4 = lua_toboolean(param_1,-1);
+    iVar4 = lua_toboolean(luaVM,-1);
     bVar3 = 0 < iVar4;
   }
   else {
     bVar3 = false;
   }
   _Dst->isLockedToTag = bVar3;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"useLeftHandIfAkimbo");
-  iVar4 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"useLeftHandIfAkimbo");
+  iVar4 = lua_type(luaVM,-1);
   if (iVar4 == 1) {
-    iVar4 = lua_toboolean(param_1,-1);
+    iVar4 = lua_toboolean(luaVM,-1);
     bVar3 = 0 < iVar4;
   }
   else {
     bVar3 = false;
   }
   _Dst->useLeftHandIfAkimbo = bVar3;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"useScopeStencil");
-  iVar4 = lua_type(param_1,-1);
-  if ((iVar4 == 1) && (iVar4 = lua_toboolean(param_1,-1), 0 < iVar4)) {
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"useScopeStencil");
+  iVar4 = lua_type(luaVM,-1);
+  if ((iVar4 == 1) && (iVar4 = lua_toboolean(luaVM,-1), 0 < iVar4)) {
     *pLVar1 = *pLVar1 | SCOPE_STENCIL;
   }
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"applyLensDistortion");
-  iVar4 = lua_type(param_1,-1);
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"applyLensDistortion");
+  iVar4 = lua_type(luaVM,-1);
   if (iVar4 == 1) {
-    iVar4 = lua_toboolean(param_1,-1);
+    iVar4 = lua_toboolean(luaVM,-1);
     bVar3 = 0 < iVar4;
   }
   else {
     bVar3 = false;
   }
   _Dst->applyLensDistortion = bVar3;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"minAlpha");
-  iVar4 = lua_isnumber(param_1,-1);
-  fVar11 = auVar20._0_4_;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"minAlpha");
+  iVar4 = lua_isnumber(luaVM,-1);
+  fVar10 = auVar19._0_4_;
   if (iVar4 != 0) {
-    auVar16._0_4_ = lui_tonumber32(param_1,-1);
-    auVar16._4_60_ = extraout_var_06;
-    auVar2 = vmaxss_avx(auVar16._0_16_,auVar19._0_16_);
-    fVar11 = auVar2._0_4_;
+    auVar15._0_4_ = lui_tonumber32(luaVM,-1);
+    auVar15._4_60_ = extraout_var_06;
+    auVar2 = vmaxss_avx(auVar15._0_16_,auVar18._0_16_);
+    fVar10 = auVar2._0_4_;
   }
-  _Dst->minAlpha = fVar11;
-  lua_settop(param_1,-2);
-  lua_getfield(param_1,2,"minAlphaADS");
-  iVar4 = lua_isnumber(param_1,-1);
+  _Dst->minAlpha = fVar10;
+  lua_settop(luaVM,-2);
+  lua_getfield(luaVM,2,"minAlphaADS");
+  iVar4 = lua_isnumber(luaVM,-1);
   if (iVar4 != 0) {
-    auVar17._0_4_ = lui_tonumber32(param_1,-1);
-    auVar17._4_60_ = extraout_var_07;
-    auVar2 = vmaxss_avx(auVar17._0_16_,auVar19._0_16_);
-    auVar19 = ZEXT1664(auVar2);
+    auVar16._0_4_ = lui_tonumber32(luaVM,-1);
+    auVar16._4_60_ = extraout_var_07;
+    auVar2 = vmaxss_avx(auVar16._0_16_,auVar18._0_16_);
+    auVar18 = ZEXT1664(auVar2);
   }
-  _Dst->minAlphaADS = auVar19._0_4_;
-  lua_settop(param_1,-2);
+  _Dst->minAlphaADS = auVar18._0_4_;
+  lua_settop(luaVM,-2);
   return 0;
 }
 

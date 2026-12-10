@@ -3,14 +3,14 @@
 // 142C13A50  TypeRegIterator  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/typereg/hktypereg.cpp:16)
 
 TypeRegIterator * __thiscall
-hkReflect::TypeRegIterator::TypeRegIterator(TypeRegIterator *this,MutableTypeReg *param_1)
+hkReflect::TypeRegIterator::TypeRegIterator(TypeRegIterator *this,MutableTypeReg *reg)
 
 {
   this->m_idx = -1;
   *(undefined4 *)&(this->m_types).field_0xc = 0x80000000;
   *(undefined8 *)&this->m_types = 0;
   *(undefined4 *)&(this->m_types).field_0x8 = 0;
-  (**(code **)(*(longlong *)param_1 + 0x48))(param_1);
+  (**(code **)(*(longlong *)reg + 0x48))(reg);
   return this;
 }
 

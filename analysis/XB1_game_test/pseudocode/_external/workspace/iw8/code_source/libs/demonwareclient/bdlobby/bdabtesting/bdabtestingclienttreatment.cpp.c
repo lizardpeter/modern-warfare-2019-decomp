@@ -18,13 +18,13 @@ bdABTestingClientTreatment::bdABTestingClientTreatment(bdABTestingClientTreatmen
 
 bdABTestingClientTreatment * __thiscall
 bdABTestingClientTreatment::bdABTestingClientTreatment
-          (bdABTestingClientTreatment *this,char *param_1,uint param_2)
+          (bdABTestingClientTreatment *this,char *modifiers,uint maxModifiersSize)
 
 {
-  this->m_modifiers = param_1;
+  this->m_modifiers = modifiers;
   this->m_startsInSeconds = 0;
   this->m_endsInSeconds = 0;
-  this->m_maxModifiersSize = param_2;
+  this->m_maxModifiersSize = maxModifiersSize;
   return this;
 }
 
@@ -32,13 +32,14 @@ bdABTestingClientTreatment::bdABTestingClientTreatment
 // 1435AEDC0  init  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdabtesting/bdabtestingclienttreatment.cpp:24)
 
 void __thiscall
-bdABTestingClientTreatment::init(bdABTestingClientTreatment *this,char *param_1,uint param_2)
+bdABTestingClientTreatment::init
+          (bdABTestingClientTreatment *this,char *modifiers,uint maxModifiersSize)
 
 {
-  this->m_modifiers = param_1;
+  this->m_modifiers = modifiers;
   this->m_startsInSeconds = 0;
   this->m_endsInSeconds = 0;
-  this->m_maxModifiersSize = param_2;
+  this->m_maxModifiersSize = maxModifiersSize;
   return;
 }
 
@@ -58,17 +59,17 @@ void __thiscall bdABTestingClientTreatment::reset(bdABTestingClientTreatment *th
 
 bool __thiscall
 bdABTestingClientTreatment::deserializeFromJSON
-          (bdABTestingClientTreatment *this,bdJSONDeserializer *param_1)
+          (bdABTestingClientTreatment *this,bdJSONDeserializer *json)
 
 {
   bool bVar1;
   
-  bVar1 = bdJSONDeserializer::getUInt32(param_1,"startsIn",&this->m_startsInSeconds);
+  bVar1 = bdJSONDeserializer::getUInt32(json,"startsIn",&this->m_startsInSeconds);
   if (bVar1) {
-    bVar1 = bdJSONDeserializer::getUInt32(param_1,"endsIn",&this->m_endsInSeconds);
+    bVar1 = bdJSONDeserializer::getUInt32(json,"endsIn",&this->m_endsInSeconds);
     if (bVar1) {
       bVar1 = bdJSONDeserializer::getString
-                        (param_1,"modifiers",this->m_modifiers,this->m_maxModifiersSize);
+                        (json,"modifiers",this->m_modifiers,this->m_maxModifiersSize);
       if (bVar1) {
         return true;
       }

@@ -2,7 +2,7 @@
 
 // 142D22870  hclPlaneShape  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/collide/shape/plane/hclplaneshape.cpp:17)
 
-hclPlaneShape * __thiscall hclPlaneShape::hclPlaneShape(hclPlaneShape *this,hkVector4f *param_1)
+hclPlaneShape * __thiscall hclPlaneShape::hclPlaneShape(hclPlaneShape *this,hkVector4f *planeeq)
 
 {
   ulong64 uVar1;
@@ -11,8 +11,8 @@ hclPlaneShape * __thiscall hclPlaneShape::hclPlaneShape(hclPlaneShape *this,hkVe
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   *(undefined4 *)&this->_padding_ = 1;
   this->_padding_ = (longlong)vftable;
-  uVar1 = (param_1->m_quad).m128_u64[1];
-  (this->m_planeEquation).m_quad.m128_u64[0] = (param_1->m_quad).m128_u64[0];
+  uVar1 = (planeeq->m_quad).m128_u64[1];
+  (this->m_planeEquation).m_quad.m128_u64[0] = (planeeq->m_quad).m128_u64[0];
   (this->m_planeEquation).m_quad.m128_u64[1] = uVar1;
   return this;
 }

@@ -2,7 +2,8 @@
 
 // 143722B70  bdGetHostByName  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdnet/bdgethostbyname/bdgethostbyname.cpp:23)
 
-bdGetHostByName * __thiscall bdGetHostByName::bdGetHostByName(bdGetHostByName *this,uint param_1)
+bdGetHostByName * __thiscall
+bdGetHostByName::bdGetHostByName(bdGetHostByName *this,uint threadStackSize)
 
 {
   longlong lVar1;
@@ -22,7 +23,7 @@ bdGetHostByName * __thiscall bdGetHostByName::bdGetHostByName(bdGetHostByName *t
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   this->m_numAddresses = 0;
-  this->m_threadStackSize = param_1;
+  this->m_threadStackSize = threadStackSize;
   return this;
 }
 
@@ -42,7 +43,7 @@ void __thiscall bdGetHostByName::~bdGetHostByName(bdGetHostByName *this)
 // 143723050  start  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdnet/bdgethostbyname/bdgethostbyname.cpp:33)
 
 bool __thiscall
-bdGetHostByName::start(bdGetHostByName *this,char *param_1,bdGetHostByNameConfig param_2)
+bdGetHostByName::start(bdGetHostByName *this,char *hostname,bdGetHostByNameConfig config)
 
 {
   bool bVar1;
@@ -54,7 +55,7 @@ bdGetHostByName::start(bdGetHostByName *this,char *param_1,bdGetHostByNameConfig
   longlong lVar5;
   
   local_10 = 0xfffffffffffffffe;
-  local_18[0].m_timeout = param_2.m_timeout;
+  local_18[0].m_timeout = config.m_timeout;
   if (this->m_status != BD_LOOKUP_UNINITIALIZED) {
     bdLogMessage(BD_LOG_WARNING,"warn/","gethostbyname",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdgethostbyname\\bdgethostbyname.cpp"
@@ -74,15 +75,15 @@ bdGetHostByName::start(bdGetHostByName *this,char *param_1,bdGetHostByNameConfig
   bdGetHostByNameConfig::sanityCheckConfig(local_18);
   this->m_status = BD_LOOKUP_PENDING;
   pbVar2 = this->m_thread;
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(hostname != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   lVar4 = -1;
   do {
     lVar5 = lVar4;
     lVar4 = lVar5 + 1;
-  } while (param_1[lVar4] != '\0');
-  bVar1 = bdThread::start(pbVar2,param_1,lVar5 + 2,"bdGetHostByName");
+  } while (hostname[lVar4] != '\0');
+  bVar1 = bdThread::start(pbVar2,hostname,lVar5 + 2,"bdGetHostByName");
   if (bVar1) {
     bdLogMessage(BD_LOG_INFO,"info/","gethostbyname",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdgethostbyname\\bdgethostbyname.cpp"
@@ -163,8 +164,8 @@ bdGetHostByName::getAddressAt(bdGetHostByName *this,bdSockAddr *__return_storage
   undefined8 uVar4;
   undefined8 uVar5;
   undefined8 uVar6;
-  uint uVar7;
-  char *pcVar8;
+  uint line;
+  char *format;
   
   bdSockAddr::bdSockAddr(__return_storage_ptr__);
   if (param_1 < this->m_numAddresses) {
@@ -203,16 +204,16 @@ bdGetHostByName::getAddressAt(bdGetHostByName *this,bdSockAddr *__return_storage
     return __return_storage_ptr__;
   }
   if (param_1 < 4) {
-    pcVar8 = "No address at index %u, blank bdSockAddr returned";
-    uVar7 = 100;
+    format = "No address at index %u, blank bdSockAddr returned";
+    line = 100;
   }
   else {
-    pcVar8 = "Address at index %u is outside the array, blank bdSockAddr returned";
-    uVar7 = 0x68;
+    format = "Address at index %u is outside the array, blank bdSockAddr returned";
+    line = 0x68;
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","gethostbyname",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdnet\\bdgethostbyname\\bdgethostbyname.cpp"
-               ,"bdGetHostByName::getAddressAt",uVar7,pcVar8);
+               ,"bdGetHostByName::getAddressAt",line,format);
   return __return_storage_ptr__;
 }
 

@@ -2,7 +2,7 @@
 
 // 143734AC0  enqueue  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdqueue.inl:11)
 
-void __thiscall bdQueue<unsigned_int>::enqueue(bdQueue<unsigned_int> *this,uint *param_1)
+void __thiscall bdQueue<unsigned_int>::enqueue(bdQueue<unsigned_int> *this,uint *item)
 
 {
   uint *puVar1;
@@ -15,7 +15,7 @@ void __thiscall bdQueue<unsigned_int>::enqueue(bdQueue<unsigned_int> *this,uint 
     pNVar3 = (Node *)0x0;
   }
   else {
-    pNVar3->m_data = *param_1;
+    pNVar3->m_data = *item;
   }
   if (pNVar2 == (Node *)0x0) {
     pNVar3->m_next = (Node *)0x0;
@@ -57,14 +57,14 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass> * __th
 bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::
 bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>
           (bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass> *this,
-          uint param_1,float param_2)
+          uint initialCapacity,float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
   (this->m_numIterators).m_value = (atomic<unsigned_int>)0x0;
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -73,10 +73,10 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -89,15 +89,15 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>
 bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass> * __thiscall
 bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::
 bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>
-          (bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass> *this,uint param_1,
-          float param_2)
+          (bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass> *this,
+          uint initialCapacity,float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
   (this->m_numIterators).m_value = (atomic<unsigned_int>)0x0;
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -106,10 +106,10 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -124,14 +124,14 @@ __thiscall
 bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>::
 bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>
           (bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>
-           *this,uint param_1,float param_2)
+           *this,uint initialCapacity,float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
   (this->m_numIterators).m_value = (atomic<unsigned_int>)0x0;
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -140,10 +140,10 @@ bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -166,25 +166,25 @@ bdRelayAssociationListener::~bdRelayAssociationListener(bdRelayAssociationListen
 
 void __thiscall
 bdRelayAssociationListener::onRelayConnectionSuccess
-          (bdRelayAssociationListener *this,bdReference<bdCommonAddr> param_1,bdAddr *param_2)
+          (bdRelayAssociationListener *this,bdReference<bdCommonAddr> remote,bdAddr *realAddr)
 
 {
   int *piVar1;
   int iVar2;
   undefined8 *puVar3;
   
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((remote.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((remote.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(remote.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (remote.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -248,9 +248,9 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::
 {
   Node *pNVar1;
   Node **ppNVar2;
-  Node *pNVar3;
-  ulonglong uVar4;
-  uint uVar5;
+  Node *p;
+  ulonglong uVar3;
+  uint uVar4;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
@@ -259,23 +259,23 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::
                  "bdHashMap<unsigned int,struct bdQoSProbe::bdQosProbeHost,class bdHashingClass>::clear"
                  ,0x3a,"bdHashMap::clear, another iterator is being held while clearing the hashmap"
                 );
-  uVar4 = 0;
+  uVar3 = 0;
   if (this->m_capacity != 0) {
     do {
       ppNVar2 = this->m_map;
-      pNVar3 = ppNVar2[uVar4];
-      if (ppNVar2[uVar4] != (Node *)0x0) {
+      p = ppNVar2[uVar3];
+      if (ppNVar2[uVar3] != (Node *)0x0) {
         do {
-          pNVar1 = pNVar3->m_next;
-          bdMemory::deallocate(pNVar3);
-          pNVar3 = pNVar1;
+          pNVar1 = p->m_next;
+          bdMemory::deallocate(p);
+          p = pNVar1;
         } while (pNVar1 != (Node *)0x0);
         ppNVar2 = this->m_map;
       }
-      ppNVar2[uVar4] = (Node *)0x0;
-      uVar5 = (int)uVar4 + 1;
-      uVar4 = (ulonglong)uVar5;
-    } while (uVar5 < this->m_capacity);
+      ppNVar2[uVar3] = (Node *)0x0;
+      uVar4 = (int)uVar3 + 1;
+      uVar3 = (ulonglong)uVar4;
+    } while (uVar4 < this->m_capacity);
   }
   this->m_size = 0;
   bdMemory::deallocate(this->m_map);
@@ -302,25 +302,25 @@ bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,
 
 void __thiscall
 bdRelayAssociationListener::onRelayConnectionFailure
-          (bdRelayAssociationListener *this,bdReference<bdCommonAddr> param_1)
+          (bdRelayAssociationListener *this,bdReference<bdCommonAddr> remote)
 
 {
   int *piVar1;
   int iVar2;
   undefined8 *puVar3;
   
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((remote.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((remote.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(remote.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (remote.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -331,8 +331,8 @@ bdRelayAssociationListener::onRelayConnectionFailure
 
 bdQoSProbe * __thiscall
 bdQoSProbe::bdQoSProbe
-          (bdQoSProbe *this,bdSocket *param_1,bdNATTravClient *param_2,
-          bdServiceBandwidthArbitrator *param_3)
+          (bdQoSProbe *this,bdSocket *socket,bdNATTravClient *natTrav,
+          bdServiceBandwidthArbitrator *bandArb)
 
 {
   bdNATTravListener::bdNATTravListener((bdNATTravListener *)this);
@@ -341,9 +341,9 @@ bdQoSProbe::bdQoSProbe
   this->_padding_ = (longlong)&_vftable__for__bdPacketInterceptor__;
   this->_padding_ = (longlong)&_vftable__for__bdRelayAssociationListener__;
   this->m_maxBandwidth = 0x4000;
-  this->m_socket = param_1;
-  this->m_natTrav = param_2;
-  this->m_bandArb = param_3;
+  this->m_socket = socket;
+  this->m_natTrav = natTrav;
+  this->m_bandArb = bandArb;
   this->m_nextProbeId = 0;
   bdGlobalStopwatch::bdGlobalStopwatch(&this->m_probingTimer);
   (this->m_secids).m_data = (uint *)0x0;
@@ -428,37 +428,37 @@ bdArray<bdReference<bdCommonAddr>_>::~bdArray<bdReference<bdCommonAddr>_>
   longlong *plVar1;
   bdCommonAddr *pbVar2;
   longlong lVar3;
-  bdReference<bdCommonAddr> *pbVar4;
-  ulonglong uVar5;
+  bdReference<bdCommonAddr> *p;
+  ulonglong uVar4;
   undefined8 in_R8;
   undefined8 in_R9;
-  undefined8 uVar6;
+  undefined8 uVar5;
   
-  uVar6 = 0xfffffffffffffffe;
-  pbVar4 = this->m_data;
+  uVar5 = 0xfffffffffffffffe;
+  p = this->m_data;
   if (this->m_size != 0) {
-    uVar5 = (ulonglong)this->m_size;
+    uVar4 = (ulonglong)this->m_size;
     do {
-      if (pbVar4->m_ptr != (bdCommonAddr *)0x0) {
+      if (p->m_ptr != (bdCommonAddr *)0x0) {
         LOCK();
-        plVar1 = &pbVar4->m_ptr->_padding_;
+        plVar1 = &p->m_ptr->_padding_;
         lVar3 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
         if ((int)lVar3 == 1) {
-          pbVar2 = pbVar4->m_ptr;
+          pbVar2 = p->m_ptr;
           if (pbVar2 != (bdCommonAddr *)0x0) {
-            (**(code **)pbVar2->_padding_)(pbVar2,1,in_R8,in_R9,uVar6);
+            (**(code **)pbVar2->_padding_)(pbVar2,1,in_R8,in_R9,uVar5);
           }
-          pbVar4->m_ptr = (bdCommonAddr *)0x0;
+          p->m_ptr = (bdCommonAddr *)0x0;
         }
       }
-      pbVar4 = pbVar4 + 1;
-      uVar5 = uVar5 - 1;
-    } while (uVar5 != 0);
-    pbVar4 = this->m_data;
+      p = p + 1;
+      uVar4 = uVar4 - 1;
+    } while (uVar4 != 0);
+    p = this->m_data;
   }
-  bdMemory::deallocate(pbVar4);
+  bdMemory::deallocate(p);
   this->m_data = (bdReference<bdCommonAddr> *)0x0;
   this->m_capacity = 0;
   this->m_size = 0;
@@ -484,7 +484,7 @@ bdFastArray<unsigned_int>::~bdFastArray<unsigned_int>(bdFastArray<unsigned_int> 
 
 void __thiscall
 bdRelayAssociationListener::onRelayAssociationError
-          (bdRelayAssociationListener *this,bdRelayAssociation *param_1)
+          (bdRelayAssociationListener *this,bdRelayAssociation *assoc)
 
 {
   return;
@@ -496,7 +496,7 @@ bdRelayAssociationListener::onRelayAssociationError
 void __thiscall
 bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>::operator=
           (bdArray<bdQoSProbe::bdQoSProbeEntryWrapper> *this,
-          bdArray<bdQoSProbe::bdQoSProbeEntryWrapper> *param_1)
+          bdArray<bdQoSProbe::bdQoSProbeEntryWrapper> *a)
 
 {
   uint uVar1;
@@ -506,13 +506,13 @@ bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>::operator=
   ulonglong uVar5;
   ulonglong uVar6;
   
-  if (this != param_1) {
-    uVar1 = param_1->m_size;
+  if (this != a) {
+    uVar1 = a->m_size;
     if (this->m_capacity < uVar1) {
       clear(this);
-      pbVar2 = uninitializedCopy(this,param_1);
+      pbVar2 = uninitializedCopy(this,a);
       this->m_data = pbVar2;
-      uVar4 = param_1->m_capacity;
+      uVar4 = a->m_capacity;
       this->m_size = uVar1;
       this->m_capacity = uVar4;
       return;
@@ -523,25 +523,24 @@ bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>::operator=
       uVar3 = 0;
       if (uVar4 != 0) {
         do {
-          bdHandleAssert((uint)uVar5 < param_1->m_size,"rangeCheck(i)",
+          bdHandleAssert((uint)uVar5 < a->m_size,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<struct bdQoSProbe::bdQoSProbeEntryWrapper>::operator []",0x70,
                          "bdArray<T>::operator[], rangecheck failed");
-          bdQoSProbe::bdQoSProbeEntryWrapper::operator=
-                    (this->m_data + uVar5,param_1->m_data + uVar5);
+          bdQoSProbe::bdQoSProbeEntryWrapper::operator=(this->m_data + uVar5,a->m_data + uVar5);
           uVar3 = this->m_size;
           uVar4 = (uint)uVar5 + 1;
           uVar5 = (ulonglong)uVar4;
         } while (uVar4 < uVar3);
       }
-      copyConstructArrayArray(this,this->m_data + uVar3,param_1->m_data + uVar3,uVar1 - uVar3);
+      copyConstructArrayArray(this,this->m_data + uVar3,a->m_data + uVar3,uVar1 - uVar3);
       this->m_size = uVar1;
     }
     else {
       uVar6 = uVar5;
       if (uVar1 != 0) {
         do {
-          bdHandleAssert((uint)uVar5 < param_1->m_size,"rangeCheck(i)",
+          bdHandleAssert((uint)uVar5 < a->m_size,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<struct bdQoSProbe::bdQoSProbeEntryWrapper>::operator []",0x70,
                          "bdArray<T>::operator[], rangecheck failed");
@@ -551,8 +550,8 @@ bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>::operator=
                       &(((bdQoSProbeEntryWrapper *)(&this->m_data->m_id + -1))->m_addr).m_ptr +
                      uVar6),(bdQoSProbeEntryWrapper *)
                             ((longlong)
-                             &(((bdQoSProbeEntryWrapper *)(&param_1->m_data->m_id + -1))->m_addr).
-                              m_ptr + uVar6));
+                             &(((bdQoSProbeEntryWrapper *)(&a->m_data->m_id + -1))->m_addr).m_ptr +
+                            uVar6));
           uVar4 = (uint)uVar5 + 1;
           uVar5 = (ulonglong)uVar4;
           uVar6 = uVar6 + 0x280;
@@ -664,9 +663,9 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::clear
 {
   Node *pNVar1;
   Node **ppNVar2;
-  Node *pNVar3;
-  ulonglong uVar4;
-  uint uVar5;
+  Node *p;
+  ulonglong uVar3;
+  uint uVar4;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
@@ -675,23 +674,23 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::clear
                  "bdHashMap<unsigned int,struct bdQoSProbe::bdQosProbeHost,class bdHashingClass>::clear"
                  ,0x3a,"bdHashMap::clear, another iterator is being held while clearing the hashmap"
                 );
-  uVar4 = 0;
+  uVar3 = 0;
   if (this->m_capacity != 0) {
     do {
       ppNVar2 = this->m_map;
-      pNVar3 = ppNVar2[uVar4];
-      if (ppNVar2[uVar4] != (Node *)0x0) {
+      p = ppNVar2[uVar3];
+      if (ppNVar2[uVar3] != (Node *)0x0) {
         do {
-          pNVar1 = pNVar3->m_next;
-          bdMemory::deallocate(pNVar3);
-          pNVar3 = pNVar1;
+          pNVar1 = p->m_next;
+          bdMemory::deallocate(p);
+          p = pNVar1;
         } while (pNVar1 != (Node *)0x0);
         ppNVar2 = this->m_map;
       }
-      ppNVar2[uVar4] = (Node *)0x0;
-      uVar5 = (int)uVar4 + 1;
-      uVar4 = (ulonglong)uVar5;
-    } while (uVar5 < this->m_capacity);
+      ppNVar2[uVar3] = (Node *)0x0;
+      uVar4 = (int)uVar3 + 1;
+      uVar3 = (ulonglong)uVar4;
+    } while (uVar4 < this->m_capacity);
   }
   this->m_size = 0;
   return;
@@ -766,7 +765,7 @@ clear(bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWra
 
 void __thiscall
 bdRelayAssociationListener::onRelayBindSuccess
-          (bdRelayAssociationListener *this,bdRelayAssociation *param_1)
+          (bdRelayAssociationListener *this,bdRelayAssociation *assoc)
 
 {
   return;
@@ -776,33 +775,33 @@ bdRelayAssociationListener::onRelayBindSuccess
 // 1437359F0  init  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.cpp:63)
 
 bool __thiscall
-bdQoSProbe::init(bdQoSProbe *this,bdSocket *param_1,bdNATTravClient *param_2,
-                bdServiceBandwidthArbitrator *param_3,bdRoutingLayer *param_4)
+bdQoSProbe::init(bdQoSProbe *this,bdSocket *socket,bdNATTravClient *natTrav,
+                bdServiceBandwidthArbitrator *bandArb,bdRoutingLayer *routingLayer)
 
 {
-  uint uVar1;
-  char *pcVar2;
+  uint line;
+  char *format;
   
   if (this->m_status == BD_QOS_PROBE_UNINITIALIZED) {
-    if (param_1 == (bdSocket *)0x0) {
-      pcVar2 = "A valid socket pointer is required by this class";
-      uVar1 = 0x4a;
+    if (socket == (bdSocket *)0x0) {
+      format = "A valid socket pointer is required by this class";
+      line = 0x4a;
     }
-    else if (param_2 == (bdNATTravClient *)0x0) {
-      pcVar2 = "A valid NAT trav pointer is required by this class";
-      uVar1 = 0x4f;
+    else if (natTrav == (bdNATTravClient *)0x0) {
+      format = "A valid NAT trav pointer is required by this class";
+      line = 0x4f;
     }
-    else if (param_3 == (bdServiceBandwidthArbitrator *)0x0) {
-      pcVar2 = "A valid service bandwidth arbitrator pointer is required by this class";
-      uVar1 = 0x54;
+    else if (bandArb == (bdServiceBandwidthArbitrator *)0x0) {
+      format = "A valid service bandwidth arbitrator pointer is required by this class";
+      line = 0x54;
     }
     else {
-      if (param_4 != (bdRoutingLayer *)0x0) {
+      if (routingLayer != (bdRoutingLayer *)0x0) {
         this->m_maxBandwidth = 0x4000;
-        this->m_socket = param_1;
-        this->m_natTrav = param_2;
-        this->m_routingLayer = param_4;
-        this->m_bandArb = param_3;
+        this->m_socket = socket;
+        this->m_natTrav = natTrav;
+        this->m_routingLayer = routingLayer;
+        this->m_bandArb = bandArb;
         this->m_nextProbeId = 0;
         bdMemory::deallocate((this->m_secids).m_data);
         (this->m_secids).m_data = (uint *)0x0;
@@ -825,17 +824,17 @@ bdQoSProbe::init(bdQoSProbe *this,bdSocket *param_1,bdNATTravClient *param_2,
         this->m_status = BD_QOS_PROBE_INITIALIZED;
         return true;
       }
-      pcVar2 = "A valid relay layer pointer is required by this class";
-      uVar1 = 0x59;
+      format = "A valid relay layer pointer is required by this class";
+      line = 0x59;
     }
   }
   else {
-    pcVar2 = "Cannot call init multiple times.";
-    uVar1 = 0x45;
+    format = "Cannot call init multiple times.";
+    line = 0x45;
   }
   bdLogMessage(BD_LOG_ERROR,"err/","bdSocket/qos",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdqos\\bdqosprobe.cpp"
-               ,"bdQoSProbe::init",uVar1,pcVar2);
+               ,"bdQoSProbe::init",line,format);
   return false;
 }
 
@@ -844,7 +843,7 @@ bdQoSProbe::init(bdQoSProbe *this,bdSocket *param_1,bdNATTravClient *param_2,
 
 void __thiscall
 bdRelayAssociationListener::onRelayBindFailure
-          (bdRelayAssociationListener *this,bdRelayAssociation *param_1)
+          (bdRelayAssociationListener *this,bdRelayAssociation *assoc)
 
 {
   return;
@@ -855,7 +854,7 @@ bdRelayAssociationListener::onRelayBindFailure
 
 void __thiscall
 bdRelayAssociationListener::onRelayUpgradeSuccess
-          (bdRelayAssociationListener *this,bdRelayAssociation *param_1)
+          (bdRelayAssociationListener *this,bdRelayAssociation *assoc)
 
 {
   return;
@@ -866,7 +865,7 @@ bdRelayAssociationListener::onRelayUpgradeSuccess
 
 void __thiscall
 bdRelayAssociationListener::onRelayUpgradeFailure
-          (bdRelayAssociationListener *this,bdRelayAssociation *param_1)
+          (bdRelayAssociationListener *this,bdRelayAssociation *assoc)
 
 {
   return;
@@ -877,15 +876,15 @@ bdRelayAssociationListener::onRelayUpgradeFailure
 
 bool __thiscall
 bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::get
-          (bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass> *this,
-          uint *param_1,bdQoSProbeEntryWrapper *param_2)
+          (bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass> *this,uint *key
+          ,bdQoSProbeEntryWrapper *value)
 
 {
-  bdQoSProbeEntryWrapper *pbVar1;
+  bdQoSProbeEntryWrapper *__that;
   
-  pbVar1 = getIterator(this,param_1);
-  if (pbVar1 != (bdQoSProbeEntryWrapper *)0x0) {
-    bdQoSProbe::bdQoSProbeEntryWrapper::operator=(param_2,pbVar1);
+  __that = getIterator(this,key);
+  if (__that != (bdQoSProbeEntryWrapper *)0x0) {
+    bdQoSProbe::bdQoSProbeEntryWrapper::operator=(value,__that);
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -908,20 +907,20 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::get
 bool __thiscall
 bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>::
 get(bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>
-    *this,bdReference<bdCommonAddr> *param_1,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper> *param_2)
+    *this,bdReference<bdCommonAddr> *key,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper> *value)
 
 {
-  Node *pNVar1;
+  Node *a;
   
   if (this->m_size != 0) {
-    for (pNVar1 = this->m_map[this->m_capacity - 1 & param_1->m_ptr->m_hash]; pNVar1 != (Node *)0x0;
-        pNVar1 = pNVar1->m_next) {
-      if (param_1->m_ptr == (pNVar1->m_key).m_ptr) {
+    for (a = this->m_map[this->m_capacity - 1 & key->m_ptr->m_hash]; a != (Node *)0x0; a = a->m_next
+        ) {
+      if (key->m_ptr == (a->m_key).m_ptr) {
         LOCK();
         (this->m_numIterators).m_value =
              (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + 1);
         UNLOCK();
-        bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>::operator=(param_2,&pNVar1->m_data);
+        bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>::operator=(value,&a->m_data);
         bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,
                        "m_numIterators != 0",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -946,7 +945,7 @@ get(bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapp
 
 void __thiscall
 bdRelayAssociationListener::onRelayAssociationMigrate
-          (bdRelayAssociationListener *this,bdRelayAssociation *param_1)
+          (bdRelayAssociationListener *this,bdRelayAssociation *assoc)
 
 {
   return;
@@ -957,20 +956,20 @@ bdRelayAssociationListener::onRelayAssociationMigrate
 
 bool __thiscall
 bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::put
-          (bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass> *this,
-          uint *param_1,bdQoSProbeEntryWrapper *param_2)
+          (bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass> *this,uint *key
+          ,bdQoSProbeEntryWrapper *value)
 
 {
   uint uVar1;
-  Node **ppNVar2;
-  Node *pNVar3;
-  uint uVar4;
-  Node **ppNVar5;
-  Node *pNVar6;
-  uint uVar7;
+  Node **p;
+  Node *pNVar2;
+  uint uVar3;
+  Node **ppNVar4;
+  Node *pNVar5;
+  uint uVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
-  uint uVar10;
+  uint uVar9;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
@@ -978,66 +977,65 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::put
                  ,
                  "bdHashMap<unsigned int,struct bdQoSProbe::bdQoSProbeEntryWrapper,class bdHashingClass>::put"
                  ,100,"bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar10 = (((uint)(byte)*param_1 * 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 1)) * 0x1000193
-           ^ (uint)*(byte *)((longlong)param_1 + 2)) * 0x1000193 ^
-           (uint)*(byte *)((longlong)param_1 + 3);
+  uVar9 = (((uint)(byte)*key * 0x1000193 ^ (uint)*(byte *)((longlong)key + 1)) * 0x1000193 ^
+          (uint)*(byte *)((longlong)key + 2)) * 0x1000193 ^ (uint)*(byte *)((longlong)key + 3);
   uVar1 = this->m_capacity;
-  uVar9 = (ulonglong)uVar1;
-  uVar8 = (ulonglong)(uVar1 - 1 & uVar10);
-  ppNVar2 = this->m_map;
-  pNVar6 = ppNVar2[uVar8];
-  if (pNVar6 != (Node *)0x0) {
+  uVar8 = (ulonglong)uVar1;
+  uVar7 = (ulonglong)(uVar1 - 1 & uVar9);
+  p = this->m_map;
+  pNVar5 = p[uVar7];
+  if (pNVar5 != (Node *)0x0) {
     do {
-      if (*param_1 == pNVar6->m_key) {
+      if (*key == pNVar5->m_key) {
         return false;
       }
-      pNVar6 = pNVar6->m_next;
-    } while (pNVar6 != (Node *)0x0);
+      pNVar5 = pNVar5->m_next;
+    } while (pNVar5 != (Node *)0x0);
   }
-  uVar7 = this->m_size;
-  if (this->m_threshold < uVar7 + 1) {
-    uVar4 = bdBitOperations::nextPowerOf2(uVar1 * 2);
-    uVar7 = this->m_capacity;
-    if (uVar7 < uVar4) {
-      this->m_capacity = uVar4;
-      this->m_threshold = (uint)(longlong)((float)uVar4 * this->m_loadFactor);
-      ppNVar5 = bdMemory::allocate((ulonglong)uVar4 * 8);
-      this->m_map = ppNVar5;
+  uVar6 = this->m_size;
+  if (this->m_threshold < uVar6 + 1) {
+    uVar3 = bdBitOperations::nextPowerOf2(uVar1 * 2);
+    uVar6 = this->m_capacity;
+    if (uVar6 < uVar3) {
+      this->m_capacity = uVar3;
+      this->m_threshold = (uint)(longlong)((float)uVar3 * this->m_loadFactor);
+      ppNVar4 = bdMemory::allocate((ulonglong)uVar3 * 8);
+      this->m_map = ppNVar4;
       this->m_size = 0;
-      memset(ppNVar5,0,(ulonglong)this->m_capacity << 3);
-      ppNVar5 = ppNVar2;
+      memset(ppNVar4,0,(ulonglong)this->m_capacity << 3);
+      ppNVar4 = p;
       if (uVar1 != 0) {
         do {
-          pNVar6 = *ppNVar5;
-          while (pNVar6 != (Node *)0x0) {
-            put(this,&pNVar6->m_key,&pNVar6->m_data);
-            pNVar3 = pNVar6->m_next;
-            bdQoSProbe::bdQoSProbeEntryWrapper::~bdQoSProbeEntryWrapper(&pNVar6->m_data);
-            bdMemory::deallocate(pNVar6);
-            pNVar6 = pNVar3;
+          pNVar5 = *ppNVar4;
+          while (pNVar5 != (Node *)0x0) {
+            put(this,&pNVar5->m_key,&pNVar5->m_data);
+            pNVar2 = pNVar5->m_next;
+            bdQoSProbe::bdQoSProbeEntryWrapper::~bdQoSProbeEntryWrapper(&pNVar5->m_data);
+            bdMemory::deallocate(pNVar5);
+            pNVar5 = pNVar2;
           }
-          uVar9 = uVar9 - 1;
-          ppNVar5 = ppNVar5 + 1;
-        } while (uVar9 != 0);
+          uVar8 = uVar8 - 1;
+          ppNVar4 = ppNVar4 + 1;
+        } while (uVar8 != 0);
       }
-      bdMemory::deallocate(ppNVar2);
-      uVar7 = this->m_capacity;
+      bdMemory::deallocate(p);
+      uVar6 = this->m_capacity;
     }
-    uVar8 = (ulonglong)(uVar7 - 1 & uVar10);
-    uVar7 = this->m_size;
+    uVar7 = (ulonglong)(uVar6 - 1 & uVar9);
+    uVar6 = this->m_size;
   }
-  this->m_size = uVar7 + 1;
-  pNVar6 = bdMemory::allocate(0x290);
-  if (pNVar6 == (Node *)0x0) {
-    pNVar6 = (Node *)0x0;
+  this->m_size = uVar6 + 1;
+  pNVar5 = bdMemory::allocate(0x290);
+  if (pNVar5 == (Node *)0x0) {
+    pNVar5 = (Node *)0x0;
   }
   else {
-    pNVar3 = this->m_map[uVar8];
-    bdQoSProbe::bdQoSProbeEntryWrapper::bdQoSProbeEntryWrapper(&pNVar6->m_data,param_2);
-    pNVar6->m_key = *param_1;
-    pNVar6->m_next = pNVar3;
+    pNVar2 = this->m_map[uVar7];
+    bdQoSProbe::bdQoSProbeEntryWrapper::bdQoSProbeEntryWrapper(&pNVar5->m_data,value);
+    pNVar5->m_key = *key;
+    pNVar5->m_next = pNVar2;
   }
-  this->m_map[uVar8] = pNVar6;
+  this->m_map[uVar7] = pNVar5;
   return true;
 }
 
@@ -1046,20 +1044,20 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::put
 
 bool __thiscall
 bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::put
-          (bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass> *this,uint *param_1,
-          bdQosProbeHost *param_2)
+          (bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass> *this,uint *key,
+          bdQosProbeHost *value)
 
 {
   uint uVar1;
-  Node **ppNVar2;
-  Node *pNVar3;
-  uint uVar4;
-  Node **ppNVar5;
-  Node *pNVar6;
-  uint uVar7;
+  Node **p;
+  Node *pNVar2;
+  uint uVar3;
+  Node **ppNVar4;
+  Node *pNVar5;
+  uint uVar6;
+  ulonglong uVar7;
   ulonglong uVar8;
-  ulonglong uVar9;
-  uint uVar10;
+  uint uVar9;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
@@ -1067,65 +1065,64 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::put
                  ,
                  "bdHashMap<unsigned int,struct bdQoSProbe::bdQosProbeHost,class bdHashingClass>::put"
                  ,100,"bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar10 = (((uint)(byte)*param_1 * 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 1)) * 0x1000193
-           ^ (uint)*(byte *)((longlong)param_1 + 2)) * 0x1000193 ^
-           (uint)*(byte *)((longlong)param_1 + 3);
+  uVar9 = (((uint)(byte)*key * 0x1000193 ^ (uint)*(byte *)((longlong)key + 1)) * 0x1000193 ^
+          (uint)*(byte *)((longlong)key + 2)) * 0x1000193 ^ (uint)*(byte *)((longlong)key + 3);
   uVar1 = this->m_capacity;
-  uVar9 = (ulonglong)uVar1;
-  uVar8 = (ulonglong)(uVar1 - 1 & uVar10);
-  ppNVar2 = this->m_map;
-  pNVar6 = ppNVar2[uVar8];
-  if (pNVar6 != (Node *)0x0) {
+  uVar8 = (ulonglong)uVar1;
+  uVar7 = (ulonglong)(uVar1 - 1 & uVar9);
+  p = this->m_map;
+  pNVar5 = p[uVar7];
+  if (pNVar5 != (Node *)0x0) {
     do {
-      if (*param_1 == pNVar6->m_key) {
+      if (*key == pNVar5->m_key) {
         return false;
       }
-      pNVar6 = pNVar6->m_next;
-    } while (pNVar6 != (Node *)0x0);
+      pNVar5 = pNVar5->m_next;
+    } while (pNVar5 != (Node *)0x0);
   }
-  uVar7 = this->m_size;
-  if (this->m_threshold < uVar7 + 1) {
-    uVar4 = bdBitOperations::nextPowerOf2(uVar1 * 2);
-    uVar7 = this->m_capacity;
-    if (uVar7 < uVar4) {
-      this->m_capacity = uVar4;
-      this->m_threshold = (uint)(longlong)((float)uVar4 * this->m_loadFactor);
-      ppNVar5 = bdMemory::allocate((ulonglong)uVar4 * 8);
-      this->m_map = ppNVar5;
+  uVar6 = this->m_size;
+  if (this->m_threshold < uVar6 + 1) {
+    uVar3 = bdBitOperations::nextPowerOf2(uVar1 * 2);
+    uVar6 = this->m_capacity;
+    if (uVar6 < uVar3) {
+      this->m_capacity = uVar3;
+      this->m_threshold = (uint)(longlong)((float)uVar3 * this->m_loadFactor);
+      ppNVar4 = bdMemory::allocate((ulonglong)uVar3 * 8);
+      this->m_map = ppNVar4;
       this->m_size = 0;
-      memset(ppNVar5,0,(ulonglong)this->m_capacity << 3);
-      ppNVar5 = ppNVar2;
+      memset(ppNVar4,0,(ulonglong)this->m_capacity << 3);
+      ppNVar4 = p;
       if (uVar1 != 0) {
         do {
-          pNVar6 = *ppNVar5;
-          while (pNVar6 != (Node *)0x0) {
-            put(this,&pNVar6->m_key,&pNVar6->m_data);
-            pNVar3 = pNVar6->m_next;
-            bdMemory::deallocate(pNVar6);
-            pNVar6 = pNVar3;
+          pNVar5 = *ppNVar4;
+          while (pNVar5 != (Node *)0x0) {
+            put(this,&pNVar5->m_key,&pNVar5->m_data);
+            pNVar2 = pNVar5->m_next;
+            bdMemory::deallocate(pNVar5);
+            pNVar5 = pNVar2;
           }
-          uVar9 = uVar9 - 1;
-          ppNVar5 = ppNVar5 + 1;
-        } while (uVar9 != 0);
+          uVar8 = uVar8 - 1;
+          ppNVar4 = ppNVar4 + 1;
+        } while (uVar8 != 0);
       }
-      bdMemory::deallocate(ppNVar2);
-      uVar7 = this->m_capacity;
+      bdMemory::deallocate(p);
+      uVar6 = this->m_capacity;
     }
-    uVar8 = (ulonglong)(uVar7 - 1 & uVar10);
-    uVar7 = this->m_size;
+    uVar7 = (ulonglong)(uVar6 - 1 & uVar9);
+    uVar6 = this->m_size;
   }
-  this->m_size = uVar7 + 1;
-  pNVar6 = bdMemory::allocate(0xe8);
-  if (pNVar6 == (Node *)0x0) {
-    pNVar6 = (Node *)0x0;
+  this->m_size = uVar6 + 1;
+  pNVar5 = bdMemory::allocate(0xe8);
+  if (pNVar5 == (Node *)0x0) {
+    pNVar5 = (Node *)0x0;
   }
   else {
-    pNVar3 = this->m_map[uVar8];
-    bdQoSProbe::bdQosProbeHost::bdQosProbeHost(&pNVar6->m_data,param_2);
-    pNVar6->m_key = *param_1;
-    pNVar6->m_next = pNVar3;
+    pNVar2 = this->m_map[uVar7];
+    bdQoSProbe::bdQosProbeHost::bdQosProbeHost(&pNVar5->m_data,value);
+    pNVar5->m_key = *key;
+    pNVar5->m_next = pNVar2;
   }
-  this->m_map[uVar8] = pNVar6;
+  this->m_map[uVar7] = pNVar5;
   return true;
 }
 
@@ -1135,24 +1132,24 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::put
 bool __thiscall
 bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>::
 put(bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>
-    *this,bdReference<bdCommonAddr> *param_1,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper> *param_2)
+    *this,bdReference<bdCommonAddr> *key,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper> *value)
 
 {
   longlong *plVar1;
   uint uVar2;
   uint uVar3;
-  Node **ppNVar4;
+  Node **p;
+  Node *pNVar4;
   Node *pNVar5;
-  Node *pNVar6;
-  bdCommonAddr *pbVar7;
-  longlong lVar8;
-  uint uVar9;
-  Node **ppNVar10;
+  bdCommonAddr *pbVar6;
+  longlong lVar7;
+  uint uVar8;
+  Node **ppNVar9;
   bdQoSProbeEntryWrapper *this_00;
-  bdQoSProbeEntryWrapper *pbVar11;
-  uint uVar12;
-  ulonglong uVar13;
-  ulonglong uVar14;
+  bdQoSProbeEntryWrapper *dest;
+  uint uVar10;
+  ulonglong uVar11;
+  ulonglong uVar12;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
@@ -1160,91 +1157,91 @@ put(bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapp
                  ,
                  "bdHashMap<class bdReference<class bdCommonAddr>,class bdArray<struct bdQoSProbe::bdQoSProbeEntryWrapper>,class bdCommonAddrHash>::put"
                  ,100,"bdHashMap::put, another iterator is being held while inserting to hashmap");
-  uVar2 = param_1->m_ptr->m_hash;
+  uVar2 = key->m_ptr->m_hash;
   uVar3 = this->m_capacity;
-  uVar14 = (ulonglong)uVar3;
-  uVar13 = (ulonglong)(uVar3 - 1 & uVar2);
-  ppNVar4 = this->m_map;
-  pNVar5 = ppNVar4[uVar13];
+  uVar12 = (ulonglong)uVar3;
+  uVar11 = (ulonglong)(uVar3 - 1 & uVar2);
+  p = this->m_map;
+  pNVar4 = p[uVar11];
   while( true ) {
-    if (pNVar5 == (Node *)0x0) {
-      uVar12 = this->m_size;
-      pbVar11 = (bdQoSProbeEntryWrapper *)0x0;
-      if (this->m_threshold < uVar12 + 1) {
-        uVar9 = bdBitOperations::nextPowerOf2(uVar3 * 2);
-        uVar12 = this->m_capacity;
-        if (uVar12 < uVar9) {
-          this->m_capacity = uVar9;
-          this->m_threshold = (uint)(longlong)((float)uVar9 * this->m_loadFactor);
-          ppNVar10 = bdMemory::allocate((ulonglong)uVar9 * 8);
-          this->m_map = ppNVar10;
+    if (pNVar4 == (Node *)0x0) {
+      uVar10 = this->m_size;
+      dest = (bdQoSProbeEntryWrapper *)0x0;
+      if (this->m_threshold < uVar10 + 1) {
+        uVar8 = bdBitOperations::nextPowerOf2(uVar3 * 2);
+        uVar10 = this->m_capacity;
+        if (uVar10 < uVar8) {
+          this->m_capacity = uVar8;
+          this->m_threshold = (uint)(longlong)((float)uVar8 * this->m_loadFactor);
+          ppNVar9 = bdMemory::allocate((ulonglong)uVar8 * 8);
+          this->m_map = ppNVar9;
           this->m_size = 0;
-          memset(ppNVar10,0,(ulonglong)this->m_capacity << 3);
-          ppNVar10 = ppNVar4;
+          memset(ppNVar9,0,(ulonglong)this->m_capacity << 3);
+          ppNVar9 = p;
           if (uVar3 != 0) {
             do {
-              pNVar5 = *ppNVar10;
-              while (pNVar5 != (Node *)0x0) {
-                put(this,&pNVar5->m_key,&pNVar5->m_data);
-                pNVar6 = pNVar5->m_next;
-                pbVar7 = (pNVar5->m_key).m_ptr;
-                if (pbVar7 != (bdCommonAddr *)0x0) {
+              pNVar4 = *ppNVar9;
+              while (pNVar4 != (Node *)0x0) {
+                put(this,&pNVar4->m_key,&pNVar4->m_data);
+                pNVar5 = pNVar4->m_next;
+                pbVar6 = (pNVar4->m_key).m_ptr;
+                if (pbVar6 != (bdCommonAddr *)0x0) {
                   LOCK();
-                  plVar1 = &pbVar7->_padding_;
-                  lVar8 = *plVar1;
+                  plVar1 = &pbVar6->_padding_;
+                  lVar7 = *plVar1;
                   *(int *)plVar1 = (int)*plVar1 + -1;
                   UNLOCK();
-                  if ((int)lVar8 == 1) {
-                    pbVar7 = (pNVar5->m_key).m_ptr;
-                    if (pbVar7 != (bdCommonAddr *)0x0) {
-                      (**(code **)pbVar7->_padding_)(pbVar7,1);
+                  if ((int)lVar7 == 1) {
+                    pbVar6 = (pNVar4->m_key).m_ptr;
+                    if (pbVar6 != (bdCommonAddr *)0x0) {
+                      (**(code **)pbVar6->_padding_)(pbVar6,1);
                     }
-                    (pNVar5->m_key).m_ptr = (bdCommonAddr *)0x0;
+                    (pNVar4->m_key).m_ptr = (bdCommonAddr *)0x0;
                   }
                 }
                 bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>::
-                ~bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>(&pNVar5->m_data);
-                bdMemory::deallocate(pNVar5);
-                pNVar5 = pNVar6;
+                ~bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>(&pNVar4->m_data);
+                bdMemory::deallocate(pNVar4);
+                pNVar4 = pNVar5;
               }
-              uVar14 = uVar14 - 1;
-              ppNVar10 = ppNVar10 + 1;
-            } while (uVar14 != 0);
+              uVar12 = uVar12 - 1;
+              ppNVar9 = ppNVar9 + 1;
+            } while (uVar12 != 0);
           }
-          bdMemory::deallocate(ppNVar4);
-          uVar12 = this->m_capacity;
+          bdMemory::deallocate(p);
+          uVar10 = this->m_capacity;
         }
-        uVar13 = (ulonglong)(uVar12 - 1 & uVar2);
-        uVar12 = this->m_size;
+        uVar11 = (ulonglong)(uVar10 - 1 & uVar2);
+        uVar10 = this->m_size;
       }
-      this->m_size = uVar12 + 1;
+      this->m_size = uVar10 + 1;
       this_00 = bdMemory::allocate(0x20);
       if (this_00 != (bdQoSProbeEntryWrapper *)0x0) {
-        pNVar5 = this->m_map[uVar13];
-        *(uint *)&this_00->m_id = param_2->m_capacity;
-        *(uint *)((longlong)&this_00->m_id + 4) = param_2->m_size;
-        if (param_2->m_capacity != 0) {
-          pbVar11 = bdMemory::allocate((ulonglong)param_2->m_capacity * 0x280);
+        pNVar4 = this->m_map[uVar11];
+        *(uint *)&this_00->m_id = value->m_capacity;
+        *(uint *)((longlong)&this_00->m_id + 4) = value->m_size;
+        if (value->m_capacity != 0) {
+          dest = bdMemory::allocate((ulonglong)value->m_capacity * 0x280);
           bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>::copyConstructArrayArray
-                    ((bdArray<bdQoSProbe::bdQoSProbeEntryWrapper> *)this_00,pbVar11,param_2->m_data,
-                     param_2->m_size);
+                    ((bdArray<bdQoSProbe::bdQoSProbeEntryWrapper> *)this_00,dest,value->m_data,
+                     value->m_size);
         }
-        this_00->m_addr = (bdReference<bdCommonAddr>)pbVar11;
-        pbVar7 = param_1->m_ptr;
-        *(bdCommonAddr **)(this_00->m_key).ab = pbVar7;
-        if (pbVar7 != (bdCommonAddr *)0x0) {
+        this_00->m_addr = (bdReference<bdCommonAddr>)dest;
+        pbVar6 = key->m_ptr;
+        *(bdCommonAddr **)(this_00->m_key).ab = pbVar6;
+        if (pbVar6 != (bdCommonAddr *)0x0) {
           LOCK();
-          *(int *)&pbVar7->_padding_ = (int)pbVar7->_padding_ + 1;
+          *(int *)&pbVar6->_padding_ = (int)pbVar6->_padding_ + 1;
           UNLOCK();
         }
-        *(Node **)((this_00->m_key).ab + 8) = pNVar5;
-        pbVar11 = this_00;
+        *(Node **)((this_00->m_key).ab + 8) = pNVar4;
+        dest = this_00;
       }
-      this->m_map[uVar13] = (Node *)pbVar11;
+      this->m_map[uVar11] = (Node *)dest;
       return true;
     }
-    if (param_1->m_ptr == (pNVar5->m_key).m_ptr) break;
-    pNVar5 = pNVar5->m_next;
+    if (key->m_ptr == (pNVar4->m_key).m_ptr) break;
+    pNVar4 = pNVar4->m_next;
   }
   return false;
 }
@@ -1254,10 +1251,10 @@ put(bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapp
 
 void __cdecl
 bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::Node::operator_delete
-          (void *param_1)
+          (void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -1265,11 +1262,10 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::Node:
 // 143731DB0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.h:119)
 
 void __cdecl
-bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::Node::operator_delete
-          (void *param_1)
+bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::Node::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -1278,10 +1274,10 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::Node::operato
 
 void __cdecl
 bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>::
-Node::operator_delete(void *param_1)
+Node::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -1305,7 +1301,7 @@ bool __thiscall bdQoSProbe::quit(bdQoSProbe *this)
 
 // 14373A4E0  setMaxBandwidth  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.cpp:137)
 
-void __thiscall bdQoSProbe::setMaxBandwidth(bdQoSProbe *this,uint param_1)
+void __thiscall bdQoSProbe::setMaxBandwidth(bdQoSProbe *this,uint maxBandwidth)
 
 {
   if (this->m_status == BD_QOS_PROBE_UNINITIALIZED) {
@@ -1313,10 +1309,10 @@ void __thiscall bdQoSProbe::setMaxBandwidth(bdQoSProbe *this,uint param_1)
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdqos\\bdqosprobe.cpp"
                  ,"bdQoSProbe::setMaxBandwidth",0x8c,
                  "Max bandwidth will be reset when this class is initialized.");
-    this->m_maxBandwidth = param_1;
+    this->m_maxBandwidth = maxBandwidth;
     return;
   }
-  this->m_maxBandwidth = param_1;
+  this->m_maxBandwidth = maxBandwidth;
   return;
 }
 
@@ -1324,20 +1320,20 @@ void __thiscall bdQoSProbe::setMaxBandwidth(bdQoSProbe *this,uint param_1)
 // 143737290  probe  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.cpp:146)
 
 bool __thiscall
-bdQoSProbe::probe(bdQoSProbe *this,bdQoSRemoteAddr *param_1,bdQoSProbeListener *param_2,uint param_3
+bdQoSProbe::probe(bdQoSProbe *this,bdQoSRemoteAddr *addr,bdQoSProbeListener *listener,uint numProbes
                  )
 
 {
   bool bVar1;
   bdCommonAddr *local_res10 [3];
   
-  local_res10[0] = (param_1->m_addr).m_ptr;
+  local_res10[0] = (addr->m_addr).m_ptr;
   if (local_res10[0] != (bdCommonAddr *)0x0) {
     LOCK();
     *(int *)&local_res10[0]->_padding_ = (int)local_res10[0]->_padding_ + 1;
     UNLOCK();
   }
-  bVar1 = probe(this,(bdCommonAddr *)local_res10,&param_1->m_id,&param_1->m_key,param_2,param_3);
+  bVar1 = probe(this,(bdCommonAddr *)local_res10,&addr->m_id,&addr->m_key,listener,numProbes);
   return bVar1;
 }
 
@@ -1345,8 +1341,8 @@ bdQoSProbe::probe(bdQoSProbe *this,bdQoSRemoteAddr *param_1,bdQoSProbeListener *
 // 1437372F0  probe  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.cpp:151)
 
 bool __thiscall
-bdQoSProbe::probe(bdQoSProbe *this,bdArray<bdQoSRemoteAddr> *param_1,bdQoSProbeListener *param_2,
-                 uint param_3)
+bdQoSProbe::probe(bdQoSProbe *this,bdArray<bdQoSRemoteAddr> *addrs,bdQoSProbeListener *listener,
+                 uint numProbes)
 
 {
   bdQoSRemoteAddr *pbVar1;
@@ -1357,31 +1353,31 @@ bdQoSProbe::probe(bdQoSProbe *this,bdArray<bdQoSRemoteAddr> *param_1,bdQoSProbeL
   
   uVar4 = 0;
   while( true ) {
-    if (param_1->m_size <= uVar4) {
+    if (addrs->m_size <= uVar4) {
       return true;
     }
     bdHandleAssert(true,"rangeCheck(i)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                    ,"bdArray<class bdQoSRemoteAddr>::operator []",0x70,
                    "bdArray<T>::operator[], rangecheck failed");
-    pbVar1 = param_1->m_data;
-    bdHandleAssert(uVar4 < param_1->m_size,"rangeCheck(i)",
+    pbVar1 = addrs->m_data;
+    bdHandleAssert(uVar4 < addrs->m_size,"rangeCheck(i)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                    ,"bdArray<class bdQoSRemoteAddr>::operator []",0x70,
                    "bdArray<T>::operator[], rangecheck failed");
-    pbVar2 = param_1->m_data;
-    bdHandleAssert(uVar4 < param_1->m_size,"rangeCheck(i)",
+    pbVar2 = addrs->m_data;
+    bdHandleAssert(uVar4 < addrs->m_size,"rangeCheck(i)",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                    ,"bdArray<class bdQoSRemoteAddr>::operator []",0x70,
                    "bdArray<T>::operator[], rangecheck failed");
-    local_38[0] = param_1->m_data[uVar4].m_addr.m_ptr;
+    local_38[0] = addrs->m_data[uVar4].m_addr.m_ptr;
     if (local_38[0] != (bdCommonAddr *)0x0) {
       LOCK();
       *(int *)&local_38[0]->_padding_ = (int)local_38[0]->_padding_ + 1;
       UNLOCK();
     }
-    bVar3 = probe(this,(bdCommonAddr *)local_38,&pbVar2[uVar4].m_id,&pbVar1[uVar4].m_key,param_2,
-                  param_3);
+    bVar3 = probe(this,(bdCommonAddr *)local_38,&pbVar2[uVar4].m_id,&pbVar1[uVar4].m_key,listener,
+                  numProbes);
     if (!bVar3) break;
     uVar4 = uVar4 + 1;
   }
@@ -1393,8 +1389,8 @@ bdQoSProbe::probe(bdQoSProbe *this,bdArray<bdQoSRemoteAddr> *param_1,bdQoSProbeL
 
 bool __thiscall
 bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::remove
-          (bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass> *this,
-          uint *param_1)
+          (bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass> *this,uint *key
+          )
 
 {
   Node **ppNVar1;
@@ -1409,18 +1405,18 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::remov
                  ,0xa5,
                  "bdHashMap::remove, another iterator is being held while removing from hashmap");
   this_00 = this->m_map
-            [((((uint)(byte)*param_1 * 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 1)) *
-               0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 2)) * 0x1000193 ^
-             (uint)*(byte *)((longlong)param_1 + 3)) & this->m_capacity - 1];
+            [((((uint)(byte)*key * 0x1000193 ^ (uint)*(byte *)((longlong)key + 1)) * 0x1000193 ^
+              (uint)*(byte *)((longlong)key + 2)) * 0x1000193 ^ (uint)*(byte *)((longlong)key + 3))
+             & this->m_capacity - 1];
   if (this_00 != (Node *)0x0) {
     pNVar2 = (Node *)0x0;
     do {
-      if (*param_1 == this_00->m_key) {
+      if (*key == this_00->m_key) {
         if (pNVar2 == (Node *)0x0) {
           this->m_map
-          [((((uint)(byte)*param_1 * 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 1)) * 0x1000193
-            ^ (uint)*(byte *)((longlong)param_1 + 2)) * 0x1000193 ^
-           (uint)*(byte *)((longlong)param_1 + 3)) & this->m_capacity - 1] = this_00->m_next;
+          [((((uint)(byte)*key * 0x1000193 ^ (uint)*(byte *)((longlong)key + 1)) * 0x1000193 ^
+            (uint)*(byte *)((longlong)key + 2)) * 0x1000193 ^ (uint)*(byte *)((longlong)key + 3)) &
+           this->m_capacity - 1] = this_00->m_next;
         }
         else {
           pNVar2->m_next = this_00->m_next;
@@ -1443,12 +1439,12 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::remov
 
 bool __thiscall
 bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::remove
-          (bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass> *this,uint *param_1)
+          (bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass> *this,uint *key)
 
 {
   Node *pNVar1;
+  Node *p;
   Node *pNVar2;
-  Node *pNVar3;
   
   bdHandleAssert((this->m_numIterators).m_value == (atomic<unsigned_int>)0x0,"(m_numIterators == 0)"
                  ,
@@ -1458,30 +1454,30 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::remove
                  ,0xa5,
                  "bdHashMap::remove, another iterator is being held while removing from hashmap");
   pNVar1 = this->m_map
-           [((((uint)(byte)*param_1 * 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 1)) *
-              0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 2)) * 0x1000193 ^
-            (uint)*(byte *)((longlong)param_1 + 3)) & this->m_capacity - 1];
+           [((((uint)(byte)*key * 0x1000193 ^ (uint)*(byte *)((longlong)key + 1)) * 0x1000193 ^
+             (uint)*(byte *)((longlong)key + 2)) * 0x1000193 ^ (uint)*(byte *)((longlong)key + 3)) &
+            this->m_capacity - 1];
   if (pNVar1 != (Node *)0x0) {
-    pNVar3 = (Node *)0x0;
+    pNVar2 = (Node *)0x0;
     do {
-      pNVar2 = pNVar1;
-      if (*param_1 == pNVar2->m_key) {
-        if (pNVar3 == (Node *)0x0) {
+      p = pNVar1;
+      if (*key == p->m_key) {
+        if (pNVar2 == (Node *)0x0) {
           this->m_map
-          [((((uint)(byte)*param_1 * 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 1)) * 0x1000193
-            ^ (uint)*(byte *)((longlong)param_1 + 2)) * 0x1000193 ^
-           (uint)*(byte *)((longlong)param_1 + 3)) & this->m_capacity - 1] = pNVar2->m_next;
+          [((((uint)(byte)*key * 0x1000193 ^ (uint)*(byte *)((longlong)key + 1)) * 0x1000193 ^
+            (uint)*(byte *)((longlong)key + 2)) * 0x1000193 ^ (uint)*(byte *)((longlong)key + 3)) &
+           this->m_capacity - 1] = p->m_next;
         }
         else {
-          pNVar3->m_next = pNVar2->m_next;
+          pNVar2->m_next = p->m_next;
         }
-        bdMemory::deallocate(pNVar2);
+        bdMemory::deallocate(p);
         this->m_size = this->m_size - 1;
         return true;
       }
-      pNVar1 = pNVar2->m_next;
-      pNVar3 = pNVar2;
-    } while (pNVar2->m_next != (Node *)0x0);
+      pNVar1 = p->m_next;
+      pNVar2 = p;
+    } while (p->m_next != (Node *)0x0);
   }
   return false;
 }
@@ -1492,7 +1488,7 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::remove
 bool __thiscall
 bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>::
 remove(bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>
-       *this,bdReference<bdCommonAddr> *param_1)
+       *this,bdReference<bdCommonAddr> *key)
 
 {
   longlong *plVar1;
@@ -1509,19 +1505,19 @@ remove(bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWr
                  "bdHashMap<class bdReference<class bdCommonAddr>,class bdArray<struct bdQoSProbe::bdQoSProbeEntryWrapper>,class bdCommonAddrHash>::remove"
                  ,0xa5,
                  "bdHashMap::remove, another iterator is being held while removing from hashmap");
-  pNVar5 = this->m_map[this->m_capacity - 1 & param_1->m_ptr->m_hash];
+  pNVar5 = this->m_map[this->m_capacity - 1 & key->m_ptr->m_hash];
   pNVar3 = (Node *)0x0;
   while( true ) {
     this_00 = pNVar5;
     if (this_00 == (Node *)0x0) {
       return false;
     }
-    if (param_1->m_ptr == (this_00->m_key).m_ptr) break;
+    if (key->m_ptr == (this_00->m_key).m_ptr) break;
     pNVar5 = this_00->m_next;
     pNVar3 = this_00;
   }
   if (pNVar3 == (Node *)0x0) {
-    this->m_map[this->m_capacity - 1 & param_1->m_ptr->m_hash] = this_00->m_next;
+    this->m_map[this->m_capacity - 1 & key->m_ptr->m_hash] = this_00->m_next;
   }
   else {
     pNVar3->m_next = this_00->m_next;
@@ -1556,8 +1552,8 @@ remove(bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWr
 /* WARNING: Type propagation algorithm not settling */
 
 bool __thiscall
-bdQoSProbe::probe(bdQoSProbe *this,bdReference<bdCommonAddr> param_1,bdSecurityID *param_2,
-                 bdSecurityKey *param_3,bdQoSProbeListener *param_4,uint param_5)
+bdQoSProbe::probe(bdQoSProbe *this,bdReference<bdCommonAddr> addr,bdSecurityID *id,
+                 bdSecurityKey *key,bdQoSProbeListener *listener,uint numProbes)
 
 {
   bdAtomic<unsigned_int> *pbVar1;
@@ -1574,16 +1570,16 @@ bdQoSProbe::probe(bdQoSProbe *this,bdReference<bdCommonAddr> param_1,bdSecurityI
   longlong lVar8;
   bool bVar9;
   char cVar10;
-  bdQoSProbeEntryWrapper *this_03;
-  bdCommonAddr *pbVar11;
-  bdNetImpl *this_04;
-  bdSocketRouter *pbVar12;
-  uint uVar13;
-  bdCommonAddr *this_05;
-  bdCommonAddr *pbVar14;
-  bdRelayAssociationListener *pbVar15;
-  uint uVar16;
-  ulonglong uVar17;
+  bdQoSProbeEntryWrapper *dest;
+  bdCommonAddr *dest_00;
+  bdNetImpl *this_03;
+  bdSocketRouter *pbVar11;
+  uint uVar12;
+  bdCommonAddr *this_04;
+  bdCommonAddr *pbVar13;
+  bdRelayAssociationListener *listener_00;
+  uint uVar14;
+  ulonglong uVar15;
   undefined1 auStackY_358 [32];
   longlong local_310;
   longlong local_308;
@@ -1596,10 +1592,10 @@ bdQoSProbe::probe(bdQoSProbe *this,bdReference<bdCommonAddr> param_1,bdSecurityI
   local_2f0 = 0xfffffffffffffffe;
   local_2c8[4]._112_8_ = __security_cookie ^ (ulonglong)auStackY_358;
   bVar9 = false;
-  local_2e8 = param_1.m_ptr;
+  local_2e8 = addr.m_ptr;
   if (this->m_status != BD_QOS_PROBE_UNINITIALIZED) {
     bdQoSProbeEntryWrapper::bdQoSProbeEntryWrapper((bdQoSProbeEntryWrapper *)local_2d8);
-    if (param_1.m_ptr != (bdCommonAddr *)local_2d8) {
+    if (addr.m_ptr != (bdCommonAddr *)local_2d8) {
       if ((bdCommonAddr *)local_2d8._0_8_ != (bdCommonAddr *)0x0) {
         LOCK();
         plVar3 = (longlong *)(local_2d8._0_8_ + 8);
@@ -1610,7 +1606,7 @@ bdQoSProbe::probe(bdQoSProbe *this,bdReference<bdCommonAddr> param_1,bdSecurityI
           (**(code **)*(longlong *)local_2d8._0_8_)(local_2d8._0_8_,1);
         }
       }
-      local_2d8._0_8_ = (param_1.m_ptr)->_padding_;
+      local_2d8._0_8_ = (addr.m_ptr)->_padding_;
       if ((bdCommonAddr *)local_2d8._0_8_ != (bdCommonAddr *)0x0) {
         LOCK();
         *(int *)&((bdCommonAddr *)local_2d8._0_8_)->_padding_ =
@@ -1618,105 +1614,104 @@ bdQoSProbe::probe(bdQoSProbe *this,bdReference<bdCommonAddr> param_1,bdSecurityI
         UNLOCK();
       }
     }
-    local_2d8._8_8_ = *(undefined8 *)param_2->ab;
-    local_2c8[0]._0_8_ = *(undefined8 *)param_3->ab;
-    local_2c8[0]._8_8_ = *(undefined8 *)(param_3->ab + 8);
-    local_2c8[0]._16_8_ = param_4;
-    pbVar11 = (bdCommonAddr *)0x0;
-    local_2c8[1]._68_4_ = ((this->m_useMultiplePacketsPerProbe != false) + 1) * param_5;
+    local_2d8._8_8_ = *(undefined8 *)id->ab;
+    local_2c8[0]._0_8_ = *(undefined8 *)key->ab;
+    local_2c8[0]._8_8_ = *(undefined8 *)(key->ab + 8);
+    local_2c8[0]._16_8_ = listener;
+    dest_00 = (bdCommonAddr *)0x0;
+    local_2c8[1]._68_4_ = ((this->m_useMultiplePacketsPerProbe != false) + 1) * numProbes;
     this_00 = &this->m_probesResolving;
     bVar9 = bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>
-            ::containsKey(this_00,(bdReference<bdCommonAddr> *)param_1.m_ptr);
+            ::containsKey(this_00,(bdReference<bdCommonAddr> *)addr.m_ptr);
     if (bVar9) {
       bdLogMessage(BD_LOG_INFO,"info/","bdSocket/qos",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdqos\\bdqosprobe.cpp"
                    ,"bdQoSProbe::probe",0xba,"Got multiple probes for the same address.\n");
-      this_05 = pbVar11;
+      this_04 = dest_00;
       if (this_00->m_size != 0) {
-        for (pbVar14 = (bdCommonAddr *)
+        for (pbVar13 = (bdCommonAddr *)
                        (this->m_probesResolving).m_map
                        [(this->m_probesResolving).m_capacity - 1 &
-                        *(uint *)((param_1.m_ptr)->_padding_ + 0x3ac)];
-            pbVar14 != (bdCommonAddr *)0x0;
-            pbVar14 = (bdCommonAddr *)
-                      (pbVar14->m_localAddrs).m_array[0].m_address.inUn.m_sockaddrStorage.__ss_align
+                        *(uint *)((addr.m_ptr)->_padding_ + 0x3ac)]; pbVar13 != (bdCommonAddr *)0x0;
+            pbVar13 = (bdCommonAddr *)
+                      (pbVar13->m_localAddrs).m_array[0].m_address.inUn.m_sockaddrStorage.__ss_align
             ) {
-          if ((param_1.m_ptr)->_padding_ ==
-              *(longlong *)&(pbVar14->m_localAddrs).m_array[0].m_address.inUn) {
+          if ((addr.m_ptr)->_padding_ ==
+              *(longlong *)&(pbVar13->m_localAddrs).m_array[0].m_address.inUn) {
             LOCK();
             pbVar1 = &(this->m_probesResolving).m_numIterators;
             pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + 1);
             UNLOCK();
-            this_05 = pbVar14;
+            this_04 = pbVar13;
             break;
           }
         }
       }
-      uVar6 = *(uint *)((bdSecurityID *)&this_05->_padding_)->ab;
-      uVar13 = *(uint *)(((bdSecurityID *)&this_05->_padding_)->ab + 4);
-      if (uVar6 == uVar13) {
-        uVar16 = 1;
+      uVar6 = *(uint *)((bdSecurityID *)&this_04->_padding_)->ab;
+      uVar12 = *(uint *)(((bdSecurityID *)&this_04->_padding_)->ab + 4);
+      if (uVar6 == uVar12) {
+        uVar14 = 1;
         if (uVar6 != 0) {
-          uVar16 = uVar6;
+          uVar14 = uVar6;
         }
-        uVar16 = uVar16 + uVar6;
-        if (uVar16 != 0) {
-          pbVar11 = bdMemory::allocate((ulonglong)uVar16 * 0x280);
+        uVar14 = uVar14 + uVar6;
+        if (uVar14 != 0) {
+          dest_00 = bdMemory::allocate((ulonglong)uVar14 * 0x280);
           bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>::copyConstructArrayArray
-                    ((bdArray<bdQoSProbe::bdQoSProbeEntryWrapper> *)this_05,
-                     (bdQoSProbeEntryWrapper *)pbVar11,
+                    ((bdArray<bdQoSProbe::bdQoSProbeEntryWrapper> *)this_04,
+                     (bdQoSProbeEntryWrapper *)dest_00,
                      (bdQoSProbeEntryWrapper *)
-                     ((bdReference<bdCommonAddr> *)&this_05->_padding_)->m_ptr,
-                     *(uint *)(((bdSecurityID *)&this_05->_padding_)->ab + 4));
-          uVar13 = *(uint *)(((bdSecurityID *)&this_05->_padding_)->ab + 4);
+                     ((bdReference<bdCommonAddr> *)&this_04->_padding_)->m_ptr,
+                     *(uint *)(((bdSecurityID *)&this_04->_padding_)->ab + 4));
+          uVar12 = *(uint *)(((bdSecurityID *)&this_04->_padding_)->ab + 4);
         }
-        pbVar14 = ((bdReference<bdCommonAddr> *)&this_05->_padding_)->m_ptr;
-        if (uVar13 != 0) {
-          uVar17 = (ulonglong)uVar13;
+        pbVar13 = ((bdReference<bdCommonAddr> *)&this_04->_padding_)->m_ptr;
+        if (uVar12 != 0) {
+          uVar15 = (ulonglong)uVar12;
           do {
-            bdQoSProbeEntryWrapper::~bdQoSProbeEntryWrapper((bdQoSProbeEntryWrapper *)pbVar14);
-            pbVar14 = (bdCommonAddr *)
+            bdQoSProbeEntryWrapper::~bdQoSProbeEntryWrapper((bdQoSProbeEntryWrapper *)pbVar13);
+            pbVar13 = (bdCommonAddr *)
                       ((longlong)
-                       &(pbVar14->m_localAddrs).m_array[4].m_address.inUn.m_ipv6Sockaddr.sin6_addr.u
+                       &(pbVar13->m_localAddrs).m_array[4].m_address.inUn.m_ipv6Sockaddr.sin6_addr.u
                       + 8);
-            uVar17 = uVar17 - 1;
-          } while (uVar17 != 0);
-          pbVar14 = ((bdReference<bdCommonAddr> *)&this_05->_padding_)->m_ptr;
+            uVar15 = uVar15 - 1;
+          } while (uVar15 != 0);
+          pbVar13 = ((bdReference<bdCommonAddr> *)&this_04->_padding_)->m_ptr;
         }
-        bdMemory::deallocate(pbVar14);
-        ((bdReference<bdCommonAddr> *)&this_05->_padding_)->m_ptr = pbVar11;
-        *(uint *)((bdSecurityID *)&this_05->_padding_)->ab = uVar16;
+        bdMemory::deallocate(pbVar13);
+        ((bdReference<bdCommonAddr> *)&this_04->_padding_)->m_ptr = dest_00;
+        *(uint *)((bdSecurityID *)&this_04->_padding_)->ab = uVar14;
       }
       else {
-        pbVar11 = ((bdReference<bdCommonAddr> *)&this_05->_padding_)->m_ptr;
+        dest_00 = ((bdReference<bdCommonAddr> *)&this_04->_padding_)->m_ptr;
       }
       bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>::copyConstructArrayArray
-                ((bdArray<bdQoSProbe::bdQoSProbeEntryWrapper> *)this_05,
+                ((bdArray<bdQoSProbe::bdQoSProbeEntryWrapper> *)this_04,
                  (bdQoSProbeEntryWrapper *)
-                 ((longlong)(pbVar11->m_localAddrs).m_array +
-                 (ulonglong)*(uint *)(((bdSecurityID *)&this_05->_padding_)->ab + 4) * 0x280 + -0x10
+                 ((longlong)(dest_00->m_localAddrs).m_array +
+                 (ulonglong)*(uint *)(((bdSecurityID *)&this_04->_padding_)->ab + 4) * 0x280 + -0x10
                  ),(bdQoSProbeEntryWrapper *)local_2d8,1);
-      puVar2 = ((bdSecurityID *)&this_05->_padding_)->ab + 4;
+      puVar2 = ((bdSecurityID *)&this_04->_padding_)->ab + 4;
       *(int *)puVar2 = *(int *)puVar2 + 1;
       bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>
-      ::releaseIterator(this_00,this_05);
+      ::releaseIterator(this_00,this_04);
     }
     else {
       local_300.m_capacity = 1;
       local_300.m_size = 1;
-      this_03 = bdMemory::allocate(0x280);
-      local_300.m_data = this_03;
+      dest = bdMemory::allocate(0x280);
+      local_300.m_data = dest;
       bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>::copyConstructArrayObject
-                (&local_300,this_03,(bdQoSProbeEntryWrapper *)local_2d8,1);
+                (&local_300,dest,(bdQoSProbeEntryWrapper *)local_2d8,1);
       bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>
-      ::put(this_00,(bdReference<bdCommonAddr> *)param_1.m_ptr,&local_300);
-      bdQoSProbeEntryWrapper::~bdQoSProbeEntryWrapper(this_03);
-      bdMemory::deallocate(this_03);
+      ::put(this_00,(bdReference<bdCommonAddr> *)addr.m_ptr,&local_300);
+      bdQoSProbeEntryWrapper::~bdQoSProbeEntryWrapper(dest);
+      bdMemory::deallocate(dest);
     }
-    this_04 = bdSingleton<bdNetImpl>::getInstance();
-    pbVar12 = bdNetImpl::getSocketRouter(this_04);
-    cVar10 = (**(code **)(pbVar12->_padding_ + 0x88))(pbVar12,param_1.m_ptr);
-    lVar8 = (param_1.m_ptr)->_padding_;
+    this_03 = bdSingleton<bdNetImpl>::getInstance();
+    pbVar11 = bdNetImpl::getSocketRouter(this_03);
+    cVar10 = (**(code **)(pbVar11->_padding_ + 0x88))(pbVar11,addr.m_ptr);
+    lVar8 = (addr.m_ptr)->_padding_;
     if (cVar10 == '\0') {
       this_02 = this->m_natTrav;
       if (lVar8 != 0) {
@@ -1730,9 +1725,9 @@ bdQoSProbe::probe(bdQoSProbe *this,bdReference<bdCommonAddr> param_1,bdSecurityI
     }
     else {
       this_01 = this->m_routingLayer;
-      pbVar15 = (bdRelayAssociationListener *)&this->_padding_;
+      listener_00 = (bdRelayAssociationListener *)&this->_padding_;
       if (this == (bdQoSProbe *)0x0) {
-        pbVar15 = (bdRelayAssociationListener *)0x0;
+        listener_00 = (bdRelayAssociationListener *)0x0;
       }
       if (lVar8 != 0) {
         LOCK();
@@ -1740,7 +1735,7 @@ bdQoSProbe::probe(bdQoSProbe *this,bdReference<bdCommonAddr> param_1,bdSecurityI
         UNLOCK();
       }
       local_310 = lVar8;
-      bVar9 = bdRoutingLayer::connect(this_01,(bdCommonAddr *)&local_310,pbVar15);
+      bVar9 = bdRoutingLayer::connect(this_01,(bdCommonAddr *)&local_310,listener_00);
     }
     if ((bdCommonAddr *)local_2c8[2]._80_8_ != (bdCommonAddr *)0x0) {
       LOCK();
@@ -1768,18 +1763,18 @@ bdQoSProbe::probe(bdQoSProbe *this,bdReference<bdCommonAddr> param_1,bdSecurityI
       }
     }
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((addr.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar4 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar4 = (int *)((addr.m_ptr)->_padding_ + 8);
     iVar5 = *piVar4;
     *piVar4 = *piVar4 + -1;
     UNLOCK();
     if (iVar5 == 1) {
-      puVar7 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar7 = (undefined8 *)(addr.m_ptr)->_padding_;
       if (puVar7 != (undefined8 *)0x0) {
         (**(code **)*puVar7)(puVar7,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (addr.m_ptr)->_padding_ = 0;
     }
   }
   return bVar9;
@@ -1790,44 +1785,44 @@ bdQoSProbe::probe(bdQoSProbe *this,bdReference<bdCommonAddr> param_1,bdSecurityI
 
 void __thiscall
 bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>::decreaseCapacity
-          (bdArray<bdQoSProbe::bdQoSProbeEntryWrapper> *this,uint param_1)
+          (bdArray<bdQoSProbe::bdQoSProbeEntryWrapper> *this,uint decrease)
 
 {
   uint uVar1;
   bdQoSProbeEntryWrapper *this_00;
-  bdQoSProbeEntryWrapper *pbVar2;
-  ulonglong uVar3;
-  uint uVar4;
+  bdQoSProbeEntryWrapper *dest;
+  ulonglong uVar2;
+  uint uVar3;
   
   uVar1 = this->m_size;
-  uVar4 = this->m_capacity;
-  if (uVar1 * 4 < uVar4) {
-    pbVar2 = (bdQoSProbeEntryWrapper *)0x0;
-    if (uVar4 - uVar1 < param_1) {
-      param_1 = uVar4 - uVar1;
+  uVar3 = this->m_capacity;
+  if (uVar1 * 4 < uVar3) {
+    dest = (bdQoSProbeEntryWrapper *)0x0;
+    if (uVar3 - uVar1 < decrease) {
+      decrease = uVar3 - uVar1;
     }
-    if (param_1 <= uVar4 >> 1) {
-      param_1 = uVar4 >> 1;
+    if (decrease <= uVar3 >> 1) {
+      decrease = uVar3 >> 1;
     }
-    uVar4 = uVar4 - param_1;
-    this->m_capacity = uVar4;
-    if (uVar4 != 0) {
-      pbVar2 = bdMemory::allocate((ulonglong)uVar4 * 0x280);
-      copyConstructArrayArray(this,pbVar2,this->m_data,this->m_size);
+    uVar3 = uVar3 - decrease;
+    this->m_capacity = uVar3;
+    if (uVar3 != 0) {
+      dest = bdMemory::allocate((ulonglong)uVar3 * 0x280);
+      copyConstructArrayArray(this,dest,this->m_data,this->m_size);
       uVar1 = this->m_size;
     }
     this_00 = this->m_data;
     if (uVar1 != 0) {
-      uVar3 = (ulonglong)uVar1;
+      uVar2 = (ulonglong)uVar1;
       do {
         bdQoSProbe::bdQoSProbeEntryWrapper::~bdQoSProbeEntryWrapper(this_00);
         this_00 = this_00 + 1;
-        uVar3 = uVar3 - 1;
-      } while (uVar3 != 0);
+        uVar2 = uVar2 - 1;
+      } while (uVar2 != 0);
       this_00 = this->m_data;
     }
     bdMemory::deallocate(this_00);
-    this->m_data = pbVar2;
+    this->m_data = dest;
   }
   return;
 }
@@ -1865,7 +1860,7 @@ bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>::clear
 
 bool __thiscall
 bdQoSProbe::setProbeAsProbing
-          (bdQoSProbe *this,bdReference<bdCommonAddr> param_1,bdAddr *param_2,bool param_3)
+          (bdQoSProbe *this,bdReference<bdCommonAddr> remote,bdAddr *realAddr,bool didUseRelay)
 
 {
   int *piVar1;
@@ -1908,39 +1903,39 @@ bdQoSProbe::setProbeAsProbing
   this_00 = &this->m_probesResolving;
   local_d8 = this_00;
   bVar5 = bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>
-          ::containsKey(this_00,(bdReference<bdCommonAddr> *)param_1.m_ptr);
+          ::containsKey(this_00,(bdReference<bdCommonAddr> *)remote.m_ptr);
   if (bVar5) {
     local_e8.m_data = (bdQoSProbeEntryWrapper *)0x0;
     local_e8.m_capacity = 0;
     local_e8.m_size = 0;
     bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>
-    ::get(this_00,(bdReference<bdCommonAddr> *)param_1.m_ptr,&local_e8);
+    ::get(this_00,(bdReference<bdCommonAddr> *)remote.m_ptr,&local_e8);
     local_f8 = 0;
     uVar4 = local_e8.m_size;
     uVar6 = (ulonglong)local_e8.m_size;
     if (local_e8.m_size != 0) {
       pbVar7 = local_e8.m_data;
-      if (param_3) {
+      if (didUseRelay) {
         do {
-          local_b8 = *(undefined8 *)&(param_2->m_address).inUn;
-          lStack_b0 = (param_2->m_address).inUn.m_sockaddrStorage.__ss_align;
-          uStack_a8 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x10);
-          uStack_a0 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x18);
-          local_98 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x20);
-          uStack_90 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x28);
-          uStack_88 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x30);
-          uStack_80 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x38);
-          local_78 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x40);
-          uStack_70 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x48);
-          uStack_68 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x50);
-          uStack_60 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x58);
-          local_58 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x60);
-          lStack_50 = *(long64 *)((longlong)&(param_2->m_address).inUn + 0x68);
-          uStack_48 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x70);
-          uStack_40 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x78);
-          local_d0 = (param_2->m_relayRoute).m_relayID;
-          uStack_c8 = *(undefined8 *)&(param_2->m_relayRoute).m_relayRoutingID;
-          local_f0 = *(undefined8 *)&param_2->m_type;
+          local_b8 = *(undefined8 *)&(realAddr->m_address).inUn;
+          lStack_b0 = (realAddr->m_address).inUn.m_sockaddrStorage.__ss_align;
+          uStack_a8 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x10);
+          uStack_a0 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x18);
+          local_98 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x20);
+          uStack_90 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x28);
+          uStack_88 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x30);
+          uStack_80 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x38);
+          local_78 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x40);
+          uStack_70 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x48);
+          uStack_68 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x50);
+          uStack_60 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x58);
+          local_58 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x60);
+          lStack_50 = *(long64 *)((longlong)&(realAddr->m_address).inUn + 0x68);
+          uStack_48 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x70);
+          uStack_40 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x78);
+          local_d0 = (realAddr->m_relayRoute).m_relayID;
+          uStack_c8 = *(undefined8 *)&(realAddr->m_relayRoute).m_relayRoutingID;
+          local_f0 = *(undefined8 *)&realAddr->m_type;
           bVar8 = local_f8 < uVar4;
           bdHandleAssert(bVar8,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
@@ -1978,7 +1973,7 @@ bdQoSProbe::setProbeAsProbing
                          ,"bdArray<struct bdQoSProbe::bdQoSProbeEntryWrapper>::operator []",0x68,
                          "bdArray<T>::operator[], rangecheck failed");
           bdQoSTelemetry::setRelayEstablished
-                    (&pbVar7->m_telemetry,(bdReference<bdCommonAddr> *)param_1.m_ptr,param_2);
+                    (&pbVar7->m_telemetry,(bdReference<bdCommonAddr> *)remote.m_ptr,realAddr);
           local_f8 = local_f8 + 1;
           pbVar7 = pbVar7 + 1;
         } while (local_f8 < uVar4);
@@ -1986,25 +1981,25 @@ bdQoSProbe::setProbeAsProbing
       else {
         local_f8 = 0;
         do {
-          local_58 = *(undefined8 *)&(param_2->m_address).inUn;
-          lStack_50 = (param_2->m_address).inUn.m_sockaddrStorage.__ss_align;
-          uStack_48 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x10);
-          uStack_40 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x18);
-          local_78 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x20);
-          uStack_70 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x28);
-          uStack_68 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x30);
-          uStack_60 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x38);
-          local_98 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x40);
-          uStack_90 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x48);
-          uStack_88 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x50);
-          uStack_80 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x58);
-          local_b8 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x60);
-          lStack_b0 = *(long64 *)((longlong)&(param_2->m_address).inUn + 0x68);
-          uStack_a8 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x70);
-          uStack_a0 = *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x78);
-          local_d0 = (param_2->m_relayRoute).m_relayID;
-          uStack_c8 = *(undefined8 *)&(param_2->m_relayRoute).m_relayRoutingID;
-          local_f0 = *(undefined8 *)&param_2->m_type;
+          local_58 = *(undefined8 *)&(realAddr->m_address).inUn;
+          lStack_50 = (realAddr->m_address).inUn.m_sockaddrStorage.__ss_align;
+          uStack_48 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x10);
+          uStack_40 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x18);
+          local_78 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x20);
+          uStack_70 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x28);
+          uStack_68 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x30);
+          uStack_60 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x38);
+          local_98 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x40);
+          uStack_90 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x48);
+          uStack_88 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x50);
+          uStack_80 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x58);
+          local_b8 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x60);
+          lStack_b0 = *(long64 *)((longlong)&(realAddr->m_address).inUn + 0x68);
+          uStack_a8 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x70);
+          uStack_a0 = *(undefined8 *)((longlong)&(realAddr->m_address).inUn + 0x78);
+          local_d0 = (realAddr->m_relayRoute).m_relayID;
+          uStack_c8 = *(undefined8 *)&(realAddr->m_relayRoute).m_relayRoutingID;
+          local_f0 = *(undefined8 *)&realAddr->m_type;
           bVar8 = local_f8 < uVar4;
           bdHandleAssert(bVar8,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
@@ -2042,7 +2037,7 @@ bdQoSProbe::setProbeAsProbing
                          ,"bdArray<struct bdQoSProbe::bdQoSProbeEntryWrapper>::operator []",0x68,
                          "bdArray<T>::operator[], rangecheck failed");
           bdQoSTelemetry::setResolved
-                    (&pbVar7->m_telemetry,(bdReference<bdCommonAddr> *)param_1.m_ptr,param_2);
+                    (&pbVar7->m_telemetry,(bdReference<bdCommonAddr> *)remote.m_ptr,realAddr);
           local_f8 = local_f8 + 1;
           pbVar7 = pbVar7 + 1;
         } while (local_f8 < uVar4);
@@ -2050,7 +2045,7 @@ bdQoSProbe::setProbeAsProbing
     }
     pbVar7 = local_e8.m_data;
     bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>
-    ::remove(local_d8,(bdReference<bdCommonAddr> *)param_1.m_ptr);
+    ::remove(local_d8,(bdReference<bdCommonAddr> *)remote.m_ptr);
     this_01 = pbVar7;
     if (uVar4 != 0) {
       do {
@@ -2061,18 +2056,18 @@ bdQoSProbe::setProbeAsProbing
     }
     bdMemory::deallocate(pbVar7);
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((remote.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((remote.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(remote.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (remote.m_ptr)->_padding_ = 0;
     }
   }
   return bVar5;
@@ -2085,7 +2080,7 @@ bdQoSProbe::setProbeAsProbing
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdQoSProbe::setProbeAsFailed(bdQoSProbe *this,bdReference<bdCommonAddr> param_1,bool param_2)
+bdQoSProbe::setProbeAsFailed(bdQoSProbe *this,bdReference<bdCommonAddr> remote,bool didUseRelay)
 
 {
   longlong *plVar1;
@@ -2097,15 +2092,15 @@ bdQoSProbe::setProbeAsFailed(bdQoSProbe *this,bdReference<bdCommonAddr> param_1,
   longlong lVar5;
   bool bVar6;
   bdAddr *pbVar7;
-  bdQoSTelemetryResultType bVar8;
-  bdQoSProbeEntryWrapper *pbVar9;
+  bdQoSTelemetryResultType result;
+  bdQoSProbeEntryWrapper *pbVar8;
   bdQoSProbeEntryWrapper *this_01;
-  bool bVar10;
-  uint uVar11;
-  ulonglong uVar12;
+  bool expr;
+  uint uVar9;
+  ulonglong uVar10;
   undefined1 auStackY_5f8 [32];
-  uint uVar13;
-  char *pcVar14;
+  uint uVar11;
+  char *format;
   bdArray<bdQoSProbe::bdQoSProbeEntryWrapper> local_5b0;
   longlong local_5a0 [2];
   bdCommonAddr *local_590;
@@ -2122,64 +2117,64 @@ bdQoSProbe::setProbeAsFailed(bdQoSProbe *this,bdReference<bdCommonAddr> param_1,
   local_580 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_5f8;
   this_00 = &this->m_probesResolving;
-  local_590 = param_1.m_ptr;
+  local_590 = remote.m_ptr;
   local_588 = this_00;
-  local_578 = param_1.m_ptr;
+  local_578 = remote.m_ptr;
   bVar6 = bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>
-          ::containsKey(this_00,(bdReference<bdCommonAddr> *)param_1.m_ptr);
-  uVar11 = 0;
+          ::containsKey(this_00,(bdReference<bdCommonAddr> *)remote.m_ptr);
+  uVar9 = 0;
   if (bVar6) {
-    local_5a0[0] = (param_1.m_ptr)->_padding_;
+    local_5a0[0] = (remote.m_ptr)->_padding_;
     if (local_5a0[0] != 0) {
       LOCK();
       *(int *)(local_5a0[0] + 8) = *(int *)(local_5a0[0] + 8) + 1;
       UNLOCK();
     }
     bdCommonAddrInfo::getBriefInfo((bdCommonAddr *)local_5a0,local_448,0x400);
-    if (param_2) {
-      pcVar14 = " Relay connect failed to %s . QoS has therefore failed";
-      uVar13 = 0xfc;
+    if (didUseRelay) {
+      format = " Relay connect failed to %s . QoS has therefore failed";
+      uVar11 = 0xfc;
     }
     else {
-      pcVar14 = " NAT addr discovery failed to %s . QoS has therefore failed";
-      uVar13 = 0x100;
+      format = " NAT addr discovery failed to %s . QoS has therefore failed";
+      uVar11 = 0x100;
     }
     bdLogMessage(BD_LOG_INFO,"info/","bdSocket/qos",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdqos\\bdqosprobe.cpp"
-                 ,"bdQoSProbe::setProbeAsFailed",uVar13,pcVar14);
+                 ,"bdQoSProbe::setProbeAsFailed",uVar11,format);
     local_5b0.m_data = (bdQoSProbeEntryWrapper *)0x0;
     local_5b0.m_capacity = 0;
     local_5b0.m_size = 0;
     bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>
-    ::get(this_00,(bdReference<bdCommonAddr> *)param_1.m_ptr,&local_5b0);
-    pbVar9 = local_5b0.m_data;
+    ::get(this_00,(bdReference<bdCommonAddr> *)remote.m_ptr,&local_5b0);
+    pbVar8 = local_5b0.m_data;
     if (local_5b0.m_size != 0) {
       do {
         bdQoSProbeInfo::bdQoSProbeInfo((bdQoSProbeInfo *)local_568);
-        uVar13 = local_5b0.m_size;
-        if (param_2) {
+        uVar11 = local_5b0.m_size;
+        if (didUseRelay) {
           local_454 = 4.2039e-45;
-          bdHandleAssert(uVar11 < local_5b0.m_size,"rangeCheck(i)",
+          bdHandleAssert(uVar9 < local_5b0.m_size,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<struct bdQoSProbe::bdQoSProbeEntryWrapper>::operator []",0x68,
                          "bdArray<T>::operator[], rangecheck failed");
-          bVar8 = BD_FAILURE_RELAY_JOIN_FAILED;
+          result = BD_FAILURE_RELAY_JOIN_FAILED;
         }
         else {
           local_454 = 2.8026e-45;
-          bdHandleAssert(uVar11 < local_5b0.m_size,"rangeCheck(i)",
+          bdHandleAssert(uVar9 < local_5b0.m_size,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<struct bdQoSProbe::bdQoSProbeEntryWrapper>::operator []",0x68,
                          "bdArray<T>::operator[], rangecheck failed");
-          bVar8 = BD_FAILURE_NAT_ADDR_DISCOVERY;
+          result = BD_FAILURE_NAT_ADDR_DISCOVERY;
         }
-        bVar10 = uVar11 < uVar13;
-        bdQoSTelemetry::setResult(&pbVar9->m_telemetry,bVar8);
-        bdHandleAssert(bVar10,"rangeCheck(i)",
+        expr = uVar9 < uVar11;
+        bdQoSTelemetry::setResult(&pbVar8->m_telemetry,result);
+        bdHandleAssert(expr,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                        ,"bdArray<struct bdQoSProbe::bdQoSProbeEntryWrapper>::operator []",0x68,
                        "bdArray<T>::operator[], rangecheck failed");
-        if (pbVar9 != (bdQoSProbeEntryWrapper *)local_568) {
+        if (pbVar8 != (bdQoSProbeEntryWrapper *)local_568) {
           if ((bdCommonAddr *)local_568._0_8_ != (bdCommonAddr *)0x0) {
             LOCK();
             plVar1 = (longlong *)(local_568._0_8_ + 8);
@@ -2190,7 +2185,7 @@ bdQoSProbe::setProbeAsFailed(bdQoSProbe *this,bdReference<bdCommonAddr> param_1,
               (**(code **)*(longlong *)local_568._0_8_)(local_568._0_8_,1);
             }
           }
-          local_568._0_8_ = (pbVar9->m_addr).m_ptr;
+          local_568._0_8_ = (pbVar8->m_addr).m_ptr;
           if ((bdCommonAddr *)local_568._0_8_ != (bdCommonAddr *)0x0) {
             LOCK();
             *(int *)&((bdCommonAddr *)local_568._0_8_)->_padding_ =
@@ -2198,11 +2193,11 @@ bdQoSProbe::setProbeAsFailed(bdQoSProbe *this,bdReference<bdCommonAddr> param_1,
             UNLOCK();
           }
         }
-        bdHandleAssert(bVar10,"rangeCheck(i)",
+        bdHandleAssert(expr,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                        ,"bdArray<struct bdQoSProbe::bdQoSProbeEntryWrapper>::operator []",0x68,
                        "bdArray<T>::operator[], rangecheck failed");
-        pbVar7 = bdCommonAddr::getPublicAddr((pbVar9->m_addr).m_ptr);
+        pbVar7 = bdCommonAddr::getPublicAddr((pbVar8->m_addr).m_ptr);
         local_568._8_8_ = *(undefined8 *)&(pbVar7->m_address).inUn;
         local_568._16_8_ = (pbVar7->m_address).inUn.m_sockaddrStorage.__ss_align;
         local_568._24_8_ = *(undefined8 *)((longlong)&(pbVar7->m_address).inUn + 0x10);
@@ -2225,16 +2220,16 @@ bdQoSProbe::setProbeAsFailed(bdQoSProbe *this,bdReference<bdCommonAddr> param_1,
         local_540._108_4_ = *(undefined4 *)&(pbVar7->m_relayRoute).field_0xc;
         local_540._112_4_ = pbVar7->m_type;
         local_540._116_4_ = *(undefined4 *)&pbVar7->field_0x94;
-        bdHandleAssert(bVar10,"rangeCheck(i)",
+        bdHandleAssert(expr,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                        ,"bdArray<struct bdQoSProbe::bdQoSProbeEntryWrapper>::operator []",0x68,
                        "bdArray<T>::operator[], rangecheck failed");
-        (**(code **)((longlong)*pbVar9->m_listener + 0x10))(pbVar9->m_listener,local_568);
-        bdHandleAssert(bVar10,"rangeCheck(i)",
+        (**(code **)((longlong)*pbVar8->m_listener + 0x10))(pbVar8->m_listener,local_568);
+        bdHandleAssert(expr,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                        ,"bdArray<struct bdQoSProbe::bdQoSProbeEntryWrapper>::operator []",0x68,
                        "bdArray<T>::operator[], rangecheck failed");
-        bdTelemetry::addQoS(&pbVar9->m_telemetry);
+        bdTelemetry::addQoS(&pbVar8->m_telemetry);
         if ((bdCommonAddr *)local_568._0_8_ != (bdCommonAddr *)0x0) {
           LOCK();
           plVar1 = (longlong *)(local_568._0_8_ + 8);
@@ -2245,37 +2240,37 @@ bdQoSProbe::setProbeAsFailed(bdQoSProbe *this,bdReference<bdCommonAddr> param_1,
             (**(code **)*(longlong *)local_568._0_8_)(local_568._0_8_,1);
           }
         }
-        uVar11 = uVar11 + 1;
-        pbVar9 = pbVar9 + 1;
-        param_1.m_ptr = local_590;
-      } while (uVar11 < local_5b0.m_size);
+        uVar9 = uVar9 + 1;
+        pbVar8 = pbVar8 + 1;
+        remote.m_ptr = local_590;
+      } while (uVar9 < local_5b0.m_size);
     }
     bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>
-    ::remove(local_588,(bdReference<bdCommonAddr> *)param_1.m_ptr);
-    pbVar9 = local_5b0.m_data;
+    ::remove(local_588,(bdReference<bdCommonAddr> *)remote.m_ptr);
+    pbVar8 = local_5b0.m_data;
     if (local_5b0.m_size != 0) {
-      uVar12 = (ulonglong)local_5b0.m_size;
+      uVar10 = (ulonglong)local_5b0.m_size;
       this_01 = local_5b0.m_data;
       do {
         bdQoSProbeEntryWrapper::~bdQoSProbeEntryWrapper(this_01);
         this_01 = this_01 + 1;
-        uVar12 = uVar12 - 1;
-      } while (uVar12 != 0);
+        uVar10 = uVar10 - 1;
+      } while (uVar10 != 0);
     }
-    bdMemory::deallocate(pbVar9);
+    bdMemory::deallocate(pbVar8);
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((remote.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar2 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar2 = (int *)((remote.m_ptr)->_padding_ + 8);
     iVar3 = *piVar2;
     *piVar2 = *piVar2 + -1;
     UNLOCK();
     if (iVar3 == 1) {
-      puVar4 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar4 = (undefined8 *)(remote.m_ptr)->_padding_;
       if (puVar4 != (undefined8 *)0x0) {
         (**(code **)*puVar4)(puVar4,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (remote.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -2287,7 +2282,7 @@ bdQoSProbe::setProbeAsFailed(bdQoSProbe *this,bdReference<bdCommonAddr> param_1,
 bool __thiscall
 bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::remove
           (bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass> *this,
-          void **param_1)
+          void **iterator)
 
 {
   uint uVar1;
@@ -2304,7 +2299,7 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::remov
                  "bdHashMap<unsigned int,struct bdQoSProbe::bdQoSProbeEntryWrapper,class bdHashingClass>::remove"
                  ,0xf9,"bdHashMap::remove, more than one iterator held while removing from hashmap")
   ;
-  pvVar2 = *param_1;
+  pvVar2 = *iterator;
   pNVar3 = *(Node **)((longlong)pvVar2 + 0x288);
   if (pNVar3 == (Node *)0x0) {
     uVar1 = this->m_capacity;
@@ -2327,8 +2322,8 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::remov
     UNLOCK();
   }
 LAB_1437393fd:
-  pvVar2 = *param_1;
-  *param_1 = pNVar3;
+  pvVar2 = *iterator;
+  *iterator = pNVar3;
   pNVar3 = this->m_map
            [((((uint)*(byte *)((longlong)pvVar2 + 0x280) * 0x1000193 ^
               (uint)*(byte *)((longlong)pvVar2 + 0x281)) * 0x1000193 ^
@@ -2367,7 +2362,7 @@ LAB_1437393fd:
 bool __thiscall
 bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>::
 remove(bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>
-       *this,void **param_1)
+       *this,void **iterator)
 
 {
   longlong *plVar1;
@@ -2387,10 +2382,10 @@ remove(bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWr
                  "bdHashMap<class bdReference<class bdCommonAddr>,class bdArray<struct bdQoSProbe::bdQoSProbeEntryWrapper>,class bdCommonAddrHash>::remove"
                  ,0xf9,"bdHashMap::remove, more than one iterator held while removing from hashmap")
   ;
-  pNVar8 = *(Node **)((longlong)*param_1 + 0x18);
+  pNVar8 = *(Node **)((longlong)*iterator + 0x18);
   if (pNVar8 == (Node *)0x0) {
     uVar2 = this->m_capacity;
-    uVar7 = (uVar2 - 1 & *(uint *)(*(longlong *)((longlong)*param_1 + 0x10) + 0x3ac)) + 1;
+    uVar7 = (uVar2 - 1 & *(uint *)(*(longlong *)((longlong)*iterator + 0x10) + 0x3ac)) + 1;
     if (uVar7 < uVar2) {
       do {
         pNVar8 = this->m_map[uVar7];
@@ -2405,8 +2400,8 @@ remove(bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWr
     UNLOCK();
   }
 LAB_14373987d:
-  pvVar3 = *param_1;
-  *param_1 = pNVar8;
+  pvVar3 = *iterator;
+  *iterator = pNVar8;
   pNVar6 = this->m_map[this->m_capacity - 1 & (*(bdCommonAddr **)((longlong)pvVar3 + 0x10))->m_hash]
   ;
   pNVar8 = (Node *)0x0;
@@ -2452,7 +2447,7 @@ LAB_14373987d:
 // 143736830  onNATAddrDiscovery  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.cpp:288)
 
 void __thiscall
-bdQoSProbe::onNATAddrDiscovery(bdQoSProbe *this,bdReference<bdCommonAddr> param_1,bdAddr *param_2)
+bdQoSProbe::onNATAddrDiscovery(bdQoSProbe *this,bdReference<bdCommonAddr> remote,bdAddr *realAddr)
 
 {
   int *piVar1;
@@ -2461,31 +2456,31 @@ bdQoSProbe::onNATAddrDiscovery(bdQoSProbe *this,bdReference<bdCommonAddr> param_
   bool bVar4;
   longlong local_res20;
   
-  local_res20 = (param_1.m_ptr)->_padding_;
+  local_res20 = (remote.m_ptr)->_padding_;
   if (local_res20 != 0) {
     LOCK();
     *(int *)(local_res20 + 8) = *(int *)(local_res20 + 8) + 1;
     UNLOCK();
   }
-  bVar4 = setProbeAsProbing(this,(bdCommonAddr *)&local_res20,param_2,false);
+  bVar4 = setProbeAsProbing(this,(bdCommonAddr *)&local_res20,realAddr,false);
   if (!bVar4) {
     bdLogMessage(BD_LOG_INFO,"info/","bdSocket/qos",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdqos\\bdqosprobe.cpp"
                  ,"bdQoSProbe::onNATAddrDiscovery",0x125,
                  "Received NAT Traversal success for unrecognized address.");
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((remote.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((remote.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(remote.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (remote.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -2497,16 +2492,16 @@ bdQoSProbe::onNATAddrDiscovery(bdQoSProbe *this,bdReference<bdCommonAddr> param_
 bool __thiscall
 bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>::
 containsKey(bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>
-            *this,bdReference<bdCommonAddr> *param_1)
+            *this,bdReference<bdCommonAddr> *key)
 
 {
   Node *pNVar1;
   bool bVar2;
   
   if (this->m_size != 0) {
-    for (pNVar1 = this->m_map[this->m_capacity - 1 & param_1->m_ptr->m_hash]; pNVar1 != (Node *)0x0;
+    for (pNVar1 = this->m_map[this->m_capacity - 1 & key->m_ptr->m_hash]; pNVar1 != (Node *)0x0;
         pNVar1 = pNVar1->m_next) {
-      if (param_1->m_ptr == (pNVar1->m_key).m_ptr) {
+      if (key->m_ptr == (pNVar1->m_key).m_ptr) {
         LOCK();
         (this->m_numIterators).m_value =
              (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + 1);
@@ -2541,7 +2536,7 @@ LAB_143733fc4:
 
 void __thiscall
 bdQoSProbe::onRelayConnectionSuccess
-          (bdQoSProbe *this,bdReference<bdCommonAddr> param_1,bdAddr *param_2)
+          (bdQoSProbe *this,bdReference<bdCommonAddr> remote,bdAddr *relay)
 
 {
   int *piVar1;
@@ -2551,33 +2546,33 @@ bdQoSProbe::onRelayConnectionSuccess
   longlong local_res8;
   bdCommonAddr *local_res10;
   
-  local_res8 = (param_1.m_ptr)->_padding_;
+  local_res8 = (remote.m_ptr)->_padding_;
   if (local_res8 != 0) {
     LOCK();
     *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
     UNLOCK();
   }
-  local_res10 = param_1.m_ptr;
+  local_res10 = remote.m_ptr;
   bVar4 = setProbeAsProbing((bdQoSProbe *)&this[-1].m_statsPerSession.m_capacity,
-                            (bdCommonAddr *)&local_res8,param_2,true);
+                            (bdCommonAddr *)&local_res8,relay,true);
   if (!bVar4) {
     bdLogMessage(BD_LOG_INFO,"info/","bdSocket/qos",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdqos\\bdqosprobe.cpp"
                  ,"bdQoSProbe::onRelayConnectionSuccess",0x12f,
                  "Received relay connection success for unrecognized address.");
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((remote.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((remote.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(remote.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (remote.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -2587,7 +2582,7 @@ bdQoSProbe::onRelayConnectionSuccess
 // 143736910  onNATAddrDiscoveryFailed  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.cpp:308)
 
 void __thiscall
-bdQoSProbe::onNATAddrDiscoveryFailed(bdQoSProbe *this,bdReference<bdCommonAddr> param_1)
+bdQoSProbe::onNATAddrDiscoveryFailed(bdQoSProbe *this,bdReference<bdCommonAddr> remote)
 
 {
   int *piVar1;
@@ -2603,14 +2598,14 @@ bdQoSProbe::onNATAddrDiscoveryFailed(bdQoSProbe *this,bdReference<bdCommonAddr> 
   
   this_01 = bdSingleton<bdNetImpl>::getInstance();
   pbVar6 = bdNetImpl::getSocketRouter(this_01);
-  cVar4 = (**(code **)(pbVar6->_padding_ + 0x98))(pbVar6,param_1.m_ptr);
+  cVar4 = (**(code **)(pbVar6->_padding_ + 0x98))(pbVar6,remote.m_ptr);
   if (cVar4 != '\0') {
     bdLogMessage(BD_LOG_INFO,"info/","bdSocket/qos",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdqos\\bdqosprobe.cpp"
                  ,"bdQoSProbe::onNATAddrDiscoveryFailed",0x139,
                  "Attempting to connect via relay instead.");
     this_00 = this->m_routingLayer;
-    local_res18 = (param_1.m_ptr)->_padding_;
+    local_res18 = (remote.m_ptr)->_padding_;
     if (local_res18 != 0) {
       LOCK();
       *(int *)(local_res18 + 8) = *(int *)(local_res18 + 8) + 1;
@@ -2621,7 +2616,7 @@ bdQoSProbe::onNATAddrDiscoveryFailed(bdQoSProbe *this,bdReference<bdCommonAddr> 
                        (bdRelayAssociationListener *)&this->_padding_);
     if (bVar5) goto LAB_143736a22;
   }
-  local_res20 = (param_1.m_ptr)->_padding_;
+  local_res20 = (remote.m_ptr)->_padding_;
   if (local_res20 != 0) {
     LOCK();
     *(int *)(local_res20 + 8) = *(int *)(local_res20 + 8) + 1;
@@ -2635,18 +2630,18 @@ bdQoSProbe::onNATAddrDiscoveryFailed(bdQoSProbe *this,bdReference<bdCommonAddr> 
                  "Received NAT Traversal failure for unrecognized address.");
   }
 LAB_143736a22:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((remote.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((remote.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(remote.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (remote.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -2759,7 +2754,7 @@ getIterator(bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEn
 // 143736AF0  onRelayConnectionFailure  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.cpp:331)
 
 void __thiscall
-bdQoSProbe::onRelayConnectionFailure(bdQoSProbe *this,bdReference<bdCommonAddr> param_1)
+bdQoSProbe::onRelayConnectionFailure(bdQoSProbe *this,bdReference<bdCommonAddr> remote)
 
 {
   int *piVar1;
@@ -2769,13 +2764,13 @@ bdQoSProbe::onRelayConnectionFailure(bdQoSProbe *this,bdReference<bdCommonAddr> 
   longlong local_res8;
   bdCommonAddr *local_res10;
   
-  local_res8 = (param_1.m_ptr)->_padding_;
+  local_res8 = (remote.m_ptr)->_padding_;
   if (local_res8 != 0) {
     LOCK();
     *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
     UNLOCK();
   }
-  local_res10 = param_1.m_ptr;
+  local_res10 = remote.m_ptr;
   bVar4 = setProbeAsFailed((bdQoSProbe *)&this[-1].m_statsPerSession.m_capacity,
                            (bdCommonAddr *)&local_res8,true);
   if (!bVar4) {
@@ -2784,18 +2779,18 @@ bdQoSProbe::onRelayConnectionFailure(bdQoSProbe *this,bdReference<bdCommonAddr> 
                  ,"bdQoSProbe::onRelayConnectionFailure",0x150,
                  "Received relay connection failure for unrecognized address.");
   }
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((remote.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((remote.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(remote.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (remote.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -2809,8 +2804,7 @@ bdQoSProbe::onRelayConnectionFailure(bdQoSProbe *this,bdReference<bdCommonAddr> 
 
 bool __thiscall
 bdQoSProbe::acceptPacket
-          (bdQoSProbe *this,bdSocket *param_1,bdAddr *param_2,void *param_3,uint param_4,
-          uchar param_5)
+          (bdQoSProbe *this,bdSocket *__formal,bdAddr *addr,void *data,uint size,uchar type)
 
 {
   bool bVar1;
@@ -2825,25 +2819,24 @@ bdQoSProbe::acceptPacket
   local_90 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_e8;
   bVar2 = false;
-  if ((*(int *)&(this->m_replyData).field_0x34 == 1) && ((byte)(param_5 - 0x28) < 10)) {
-    bdAddr::toString(param_2,local_50,0x16);
+  if ((*(int *)&(this->m_replyData).field_0x34 == 1) && ((byte)(type - 0x28) < 10)) {
+    bdAddr::toString(addr,local_50,0x16);
     bdLogMessage(BD_LOG_INFO,"info/","bdSocket/qos",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdqos\\bdqosprobe.cpp"
                  ,"bdQoSProbe::acceptPacket",0x161,"Received QoS packet from %s with type %u");
-    if (param_5 == '(') {
+    if (type == '(') {
       bdQoSRequestPacket::bdQoSRequestPacket((bdQoSRequestPacket *)&local_88);
-      bVar1 = bdQoSRequestPacket::deserialize
-                        ((bdQoSRequestPacket *)&local_88,param_3,param_4,0,local_98);
-      if ((bVar1) && (local_98[0] == param_4)) {
+      bVar1 = bdQoSRequestPacket::deserialize((bdQoSRequestPacket *)&local_88,data,size,0,local_98);
+      if ((bVar1) && (local_98[0] == size)) {
         bVar2 = handleRequest((bdQoSProbe *)this[-1].m_probeDescription,
-                              (bdQoSRequestPacket *)&local_88,param_2,param_4);
+                              (bdQoSRequestPacket *)&local_88,addr,size);
       }
     }
-    else if (param_5 == ')') {
+    else if (type == ')') {
       bdQoSReplyPacket::bdQoSReplyPacket(&local_88);
-      bVar1 = bdQoSReplyPacket::deserialize(&local_88,param_3,param_4,0,local_98);
-      if ((bVar1) && (local_98[0] == param_4)) {
-        bVar2 = handleReply((bdQoSProbe *)this[-1].m_probeDescription,&local_88,param_2,param_4);
+      bVar1 = bdQoSReplyPacket::deserialize(&local_88,data,size,0,local_98);
+      if ((bVar1) && (local_98[0] == size)) {
+        bVar2 = handleReply((bdQoSProbe *)this[-1].m_probeDescription,&local_88,addr,size);
       }
       bdQoSReplyPacket::~bdQoSReplyPacket(&local_88);
     }
@@ -2861,8 +2854,8 @@ bdQoSProbe::acceptPacket
 
 void * __thiscall
 bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::getIterator
-          (bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass> *this,
-          uint *param_1)
+          (bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass> *this,uint *key
+          )
 
 {
   Node *pNVar1;
@@ -2870,12 +2863,11 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::getIt
   if ((this->m_size != 0) &&
      (pNVar1 = this->m_map
                [this->m_capacity - 1 &
-                ((uint)*(byte *)((longlong)param_1 + 3) ^
-                (((uint)(byte)*param_1 * 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 1)) *
-                 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 2)) * 0x1000193)],
-     pNVar1 != (Node *)0x0)) {
+                ((uint)*(byte *)((longlong)key + 3) ^
+                (((uint)(byte)*key * 0x1000193 ^ (uint)*(byte *)((longlong)key + 1)) * 0x1000193 ^
+                (uint)*(byte *)((longlong)key + 2)) * 0x1000193)], pNVar1 != (Node *)0x0)) {
     do {
-      if (*param_1 == pNVar1->m_key) {
+      if (*key == pNVar1->m_key) {
         LOCK();
         (this->m_numIterators).m_value =
              (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + 1);
@@ -2893,7 +2885,7 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::getIt
 
 void * __thiscall
 bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::getIterator
-          (bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass> *this,uint *param_1)
+          (bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass> *this,uint *key)
 
 {
   Node *pNVar1;
@@ -2901,12 +2893,11 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::getIterator
   if ((this->m_size != 0) &&
      (pNVar1 = this->m_map
                [this->m_capacity - 1 &
-                ((uint)*(byte *)((longlong)param_1 + 3) ^
-                (((uint)(byte)*param_1 * 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 1)) *
-                 0x1000193 ^ (uint)*(byte *)((longlong)param_1 + 2)) * 0x1000193)],
-     pNVar1 != (Node *)0x0)) {
+                ((uint)*(byte *)((longlong)key + 3) ^
+                (((uint)(byte)*key * 0x1000193 ^ (uint)*(byte *)((longlong)key + 1)) * 0x1000193 ^
+                (uint)*(byte *)((longlong)key + 2)) * 0x1000193)], pNVar1 != (Node *)0x0)) {
     do {
-      if (*param_1 == pNVar1->m_key) {
+      if (*key == pNVar1->m_key) {
         LOCK();
         (this->m_numIterators).m_value =
              (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + 1);
@@ -2925,15 +2916,15 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::getIterator
 void * __thiscall
 bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>::
 getIterator(bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>
-            *this,bdReference<bdCommonAddr> *param_1)
+            *this,bdReference<bdCommonAddr> *key)
 
 {
   Node *pNVar1;
   
   if (this->m_size != 0) {
-    for (pNVar1 = this->m_map[this->m_capacity - 1 & param_1->m_ptr->m_hash]; pNVar1 != (Node *)0x0;
+    for (pNVar1 = this->m_map[this->m_capacity - 1 & key->m_ptr->m_hash]; pNVar1 != (Node *)0x0;
         pNVar1 = pNVar1->m_next) {
-      if (param_1->m_ptr == (pNVar1->m_key).m_ptr) {
+      if (key->m_ptr == (pNVar1->m_key).m_ptr) {
         LOCK();
         (this->m_numIterators).m_value =
              (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + 1);
@@ -2963,14 +2954,14 @@ void __thiscall bdQoSProbe::pump(bdQoSProbe *this)
   Node *pNVar7;
   bool bVar8;
   Node *pNVar9;
-  bdQoSProbeEntryWrapper *pbVar10;
-  Node *pNVar11;
+  bdQoSProbeEntryWrapper *__that;
+  Node *pNVar10;
+  uint uVar11;
   uint uVar12;
-  uint uVar13;
-  bool bVar14;
-  bool bVar15;
-  float fVar16;
-  float fVar17;
+  bool expr;
+  bool bVar13;
+  float fVar14;
+  float fVar15;
   undefined1 auStackY_878 [32];
   bool local_838 [8];
   bdQueue<unsigned_int> local_830;
@@ -2985,8 +2976,8 @@ void __thiscall bdQoSProbe::pump(bdQoSProbe *this)
   local_808 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_878;
   if (this->m_status == BD_QOS_PROBE_INITIALIZED) {
-    fVar16 = bdGlobalStopwatch::getElapsedTimeInSeconds(&this->m_probingTimer);
-    if (0.2 < fVar16) {
+    fVar14 = bdGlobalStopwatch::getElapsedTimeInSeconds(&this->m_probingTimer);
+    if (0.2 < fVar14) {
       bdServiceBandwidthArbitrator::addSliceQuota
                 (this->m_bandArb,(uint)(longlong)((float)(this->m_maxBandwidth >> 3) * 0.2));
       bdGlobalStopwatch::start(&this->m_probingTimer);
@@ -3002,20 +2993,20 @@ void __thiscall bdQoSProbe::pump(bdQoSProbe *this)
       if (pNVar9 != (Node *)0x0) {
         while( true ) {
           do {
-            pNVar11 = pNVar9;
+            pNVar10 = pNVar9;
             bVar8 = bdServiceBandwidthArbitrator::allowedSend(this->m_bandArb,0x1c);
-            pNVar9 = pNVar11;
+            pNVar9 = pNVar10;
             if ((!bVar8) || (local_838[0] != false)) goto LAB_143737ca5;
-            uVar13 = pNVar11->m_key;
-            local_818[0] = uVar13;
-            if (((pNVar11->m_data).m_retries == 0) ||
-               (fVar16 = bdStopwatch::getElapsedTimeInSeconds(&(pNVar11->m_data).m_lastTry),
-               this->m_probeTimeout < fVar16)) {
-              if ((pNVar11->m_data).m_retries < this->m_maxRetries) {
-                sendRequest(this,local_838,&pNVar11->m_data,uVar13);
+            uVar12 = pNVar10->m_key;
+            local_818[0] = uVar12;
+            if (((pNVar10->m_data).m_retries == 0) ||
+               (fVar14 = bdStopwatch::getElapsedTimeInSeconds(&(pNVar10->m_data).m_lastTry),
+               this->m_probeTimeout < fVar14)) {
+              if ((pNVar10->m_data).m_retries < this->m_maxRetries) {
+                sendRequest(this,local_838,&pNVar10->m_data,uVar12);
               }
               else {
-                local_810 = (pNVar11->m_data).m_addr.m_ptr;
+                local_810 = (pNVar10->m_data).m_addr.m_ptr;
                 if (local_810 != (bdCommonAddr *)0x0) {
                   LOCK();
                   *(int *)&local_810->_padding_ = (int)local_810->_padding_ + 1;
@@ -3028,18 +3019,18 @@ void __thiscall bdQoSProbe::pump(bdQoSProbe *this)
                 bdQueue<unsigned_int>::enqueue(&local_830,local_818);
               }
             }
-            pNVar9 = pNVar11->m_next;
-          } while (pNVar11->m_next != (Node *)0x0);
-          uVar13 = (this->m_probesProbing).m_capacity;
-          uVar12 = (uVar13 - 1 &
-                   ((((uint)(byte)pNVar11->m_key * 0x1000193 ^
-                     (uint)*(byte *)((longlong)&pNVar11->m_key + 1)) * 0x1000193 ^
-                    (uint)*(byte *)((longlong)&pNVar11->m_key + 2)) * 0x1000193 ^
-                   (uint)*(byte *)((longlong)&pNVar11->m_key + 3))) + 1;
-          if (uVar13 <= uVar12) break;
-          while (pNVar9 = (this->m_probesProbing).m_map[uVar12], pNVar9 == (Node *)0x0) {
-            uVar12 = uVar12 + 1;
-            if (uVar13 <= uVar12) goto LAB_143737c95;
+            pNVar9 = pNVar10->m_next;
+          } while (pNVar10->m_next != (Node *)0x0);
+          uVar12 = (this->m_probesProbing).m_capacity;
+          uVar11 = (uVar12 - 1 &
+                   ((((uint)(byte)pNVar10->m_key * 0x1000193 ^
+                     (uint)*(byte *)((longlong)&pNVar10->m_key + 1)) * 0x1000193 ^
+                    (uint)*(byte *)((longlong)&pNVar10->m_key + 2)) * 0x1000193 ^
+                   (uint)*(byte *)((longlong)&pNVar10->m_key + 3))) + 1;
+          if (uVar12 <= uVar11) break;
+          while (pNVar9 = (this->m_probesProbing).m_map[uVar11], pNVar9 == (Node *)0x0) {
+            uVar11 = uVar11 + 1;
+            if (uVar12 <= uVar11) goto LAB_143737c95;
           }
         }
 LAB_143737c95:
@@ -3052,10 +3043,10 @@ LAB_143737c95:
 LAB_143737ca5:
       bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::releaseIterator
                 (&this->m_probesProbing,pNVar9);
-      uVar13 = 0;
+      uVar12 = 0;
       if (local_830.m_list.m_size != 0) {
-        fVar17 = 0.0;
-        fVar16 = 2.1474836e+09;
+        fVar15 = 0.0;
+        fVar14 = 2.1474836e+09;
         do {
           local_7f8.m_addr.m_ptr = (bdCommonAddr *)0x0;
           bdSecurityID::bdSecurityID(&local_7f8.m_id);
@@ -3072,29 +3063,29 @@ LAB_143737ca5:
           local_7f8.m_currentProbe.m_bandwidthUp = 0;
           local_7f8.m_currentProbe.m_bandwidthDown = 0;
           local_7f8.m_currentProbe.m_timeBetweenPackets = 0;
-          local_7f8.m_latency = fVar17;
+          local_7f8.m_latency = fVar15;
           bdStopwatch::bdStopwatch(&local_7f8.m_currentProbe.m_timer);
-          local_7f8.m_currentProbe.m_latency = fVar16;
-          local_7f8.m_currentProbe.m_minLatency = fVar16;
+          local_7f8.m_currentProbe.m_latency = fVar14;
+          local_7f8.m_currentProbe.m_minLatency = fVar14;
           bdStopwatch::reset(&local_7f8.m_currentProbe.m_timer);
           bdQoSTelemetry::bdQoSTelemetry(&local_7f8.m_telemetry);
           bdStopwatch::reset(&local_7f8.m_lastTry);
           bVar8 = local_830.m_list.m_size != 0;
-          local_7f8.m_minLatency = fVar16;
+          local_7f8.m_minLatency = fVar14;
           bdHandleAssert(bVar8,"getSize() > 0",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdqueue.inl"
                          ,"bdQueue<unsigned int>::peek",0x19,
                          "bdQueue::dequeue, queue empty, can\'t peek.");
           pNVar5 = local_830.m_list.m_head;
-          bVar14 = local_830.m_list.m_head != (Node *)0x0;
-          bdHandleAssert(bVar14,"m_head != BD_NULL",
+          expr = local_830.m_list.m_head != (Node *)0x0;
+          bdHandleAssert(expr,"m_head != BD_NULL",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdlinkedlist.inl"
                          ,"bdLinkedList<unsigned int>::getHead",0x42,
                          "bdLinkedList::GetHead, list is empty so has no head.");
-          pbVar10 = bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::
-                    getIterator(&this->m_probesProbing,&pNVar5->m_data);
-          if (pbVar10 != (bdQoSProbeEntryWrapper *)0x0) {
-            bdQoSProbeEntryWrapper::operator=(&local_7f8,pbVar10);
+          __that = bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::
+                   getIterator(&this->m_probesProbing,&pNVar5->m_data);
+          if (__that != (bdQoSProbeEntryWrapper *)0x0) {
+            bdQoSProbeEntryWrapper::operator=(&local_7f8,__that);
             bdHandleAssert((this->m_probesProbing).m_numIterators.m_value !=
                            (atomic<unsigned_int>)0x0,"m_numIterators != 0",
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -3108,8 +3099,8 @@ LAB_143737ca5:
             pbVar2->m_value = (atomic<unsigned_int>)((int)pbVar2->m_value + -1);
             UNLOCK();
           }
-          bVar15 = this->m_useMultiplePacketsPerProbe != false;
-          uVar13 = local_7f8.m_numRepliesReceived >> bVar15;
+          bVar13 = this->m_useMultiplePacketsPerProbe != false;
+          uVar12 = local_7f8.m_numRepliesReceived >> bVar13;
           bdQoSProbeInfo::bdQoSProbeInfo(&local_578);
           local_578.m_failureReason = BD_QOS_PROBE_FAILURE_TIMED_OUT;
           local_578.m_realAddr.m_address.inUn._0_8_ = local_7f8.m_realAddr.m_address.inUn._0_8_;
@@ -3152,7 +3143,7 @@ LAB_143737ca5:
                  (int)(local_7f8.m_addr.m_ptr)->_padding_ + 1;
             UNLOCK();
           }
-          local_578.m_numProbesExpected = local_7f8.m_numRepliesExpected >> bVar15;
+          local_578.m_numProbesExpected = local_7f8.m_numRepliesExpected >> bVar13;
           local_578.m_numRetries = local_7f8.m_retries;
           local_578.m_minLatency = local_7f8.m_minLatency;
           local_578.m_latency = local_7f8.m_latency / (float)(local_7f8._208_8_ & 0xffffffff);
@@ -3173,7 +3164,7 @@ LAB_143737ca5:
           local_578.m_replies[0xe] = local_7f8.m_replies[0xe];
           local_578.m_replies[0xf] = local_7f8.m_replies[0xf];
           local_578.m_numReplies = local_7f8.m_numRepliesReceived;
-          local_578.m_numProbesReceived = uVar13;
+          local_578.m_numProbesReceived = uVar12;
           bdReference<bdCommonAddr>::operator=
                     (&local_7f8.m_telemetry.m_probeInfo.m_addr,&local_578.m_addr);
           local_7f8.m_telemetry.m_probeInfo.m_realAddr.m_address.inUn._0_8_ =
@@ -3251,7 +3242,7 @@ LAB_143737ca5:
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdqueue.inl"
                          ,"bdQueue<unsigned int>::peek",0x19,
                          "bdQueue::dequeue, queue empty, can\'t peek.");
-          bdHandleAssert(bVar14,"m_head != BD_NULL",
+          bdHandleAssert(expr,"m_head != BD_NULL",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdlinkedlist.inl"
                          ,"bdLinkedList<unsigned int>::getHead",0x42,
                          "bdLinkedList::GetHead, list is empty so has no head.");
@@ -3264,22 +3255,22 @@ LAB_143737ca5:
                          "bdHashMap::remove, another iterator is being held while removing from hashmap"
                         );
           pNVar5 = local_830.m_list.m_head;
-          uVar13 = (this->m_probesProbing).m_capacity - 1 &
+          uVar12 = (this->m_probesProbing).m_capacity - 1 &
                    ((((uint)*(byte *)((longlong)&(local_830.m_list.m_head)->m_data + 1) ^
                      (uint)(byte)(local_830.m_list.m_head)->m_data * 0x1000193) * 0x1000193 ^
                     (uint)*(byte *)((longlong)&(local_830.m_list.m_head)->m_data + 2)) * 0x1000193 ^
                    (uint)*(byte *)((longlong)&(local_830.m_list.m_head)->m_data + 3));
           ppNVar4 = (this->m_probesProbing).m_map;
-          pNVar9 = ppNVar4[uVar13];
+          pNVar9 = ppNVar4[uVar12];
           if (pNVar9 != (Node *)0x0) {
-            pNVar11 = (Node *)0x0;
+            pNVar10 = (Node *)0x0;
             do {
               if ((local_830.m_list.m_head)->m_data == pNVar9->m_key) {
-                if (pNVar11 == (Node *)0x0) {
-                  ppNVar4[uVar13] = pNVar9->m_next;
+                if (pNVar10 == (Node *)0x0) {
+                  ppNVar4[uVar12] = pNVar9->m_next;
                 }
                 else {
-                  pNVar11->m_next = pNVar9->m_next;
+                  pNVar10->m_next = pNVar9->m_next;
                 }
                 bdQoSProbeEntryWrapper::~bdQoSProbeEntryWrapper(&pNVar9->m_data);
                 bdMemory::deallocate(pNVar9);
@@ -3287,7 +3278,7 @@ LAB_143737ca5:
                 break;
               }
               ppNVar3 = &pNVar9->m_next;
-              pNVar11 = pNVar9;
+              pNVar10 = pNVar9;
               pNVar9 = *ppNVar3;
             } while (*ppNVar3 != (Node *)0x0);
           }
@@ -3343,14 +3334,14 @@ LAB_143737ca5:
               (**(code **)(local_7f8.m_addr.m_ptr)->_padding_)(local_7f8.m_addr.m_ptr,1);
             }
           }
-          uVar13 = 0;
+          uVar12 = 0;
         } while (local_830.m_list.m_size != 0);
       }
-      while (local_830.m_list.m_size = uVar13, local_830.m_list.m_head != (Node *)0x0) {
+      while (local_830.m_list.m_size = uVar12, local_830.m_list.m_head != (Node *)0x0) {
         pNVar5 = (local_830.m_list.m_head)->m_next;
         bdMemory::deallocate(local_830.m_list.m_head);
         local_830.m_list.m_head = pNVar5;
-        uVar13 = local_830.m_list.m_size;
+        uVar12 = local_830.m_list.m_size;
       }
     }
     checkHostProbes(this);
@@ -3369,10 +3360,10 @@ LAB_143737ca5:
 void __thiscall
 bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::releaseIterator
           (bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass> *this,
-          void *param_1)
+          void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -3393,10 +3384,10 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::relea
 
 void __thiscall
 bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::releaseIterator
-          (bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass> *this,void *param_1)
+          (bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass> *this,void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -3418,10 +3409,10 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::releaseIterat
 void __thiscall
 bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>::
 releaseIterator(bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>
-                *this,void *param_1)
+                *this,void *iterator)
 
 {
-  if (param_1 != (void *)0x0) {
+  if (iterator != (void *)0x0) {
     bdHandleAssert((this->m_numIterators).m_value != (atomic<unsigned_int>)0x0,"m_numIterators != 0"
                    ,
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
@@ -3443,16 +3434,16 @@ releaseIterator(bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSPro
 void __thiscall
 bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::next
           (bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass> *this,
-          void **param_1)
+          void **iterator)
 
 {
   uint uVar1;
   void *pvVar2;
   uint uVar3;
   
-  pvVar2 = *param_1;
+  pvVar2 = *iterator;
   if (*(void **)((longlong)pvVar2 + 0x288) != (void *)0x0) {
-    *param_1 = *(void **)((longlong)pvVar2 + 0x288);
+    *iterator = *(void **)((longlong)pvVar2 + 0x288);
     return;
   }
   uVar1 = this->m_capacity;
@@ -3464,13 +3455,13 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::next
   if (uVar3 < uVar1) {
     do {
       if (this->m_map[uVar3] != (Node *)0x0) {
-        *param_1 = this->m_map[uVar3];
+        *iterator = this->m_map[uVar3];
         return;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  *param_1 = (void *)0x0;
+  *iterator = (void *)0x0;
   LOCK();
   (this->m_numIterators).m_value = (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + -1);
   UNLOCK();
@@ -3482,16 +3473,16 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::next
 
 void __thiscall
 bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::next
-          (bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass> *this,void **param_1)
+          (bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass> *this,void **iterator)
 
 {
   uint uVar1;
   void *pvVar2;
   uint uVar3;
   
-  pvVar2 = *param_1;
+  pvVar2 = *iterator;
   if (*(void **)((longlong)pvVar2 + 0xe0) != (void *)0x0) {
-    *param_1 = *(void **)((longlong)pvVar2 + 0xe0);
+    *iterator = *(void **)((longlong)pvVar2 + 0xe0);
     return;
   }
   uVar1 = this->m_capacity;
@@ -3503,13 +3494,13 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::next
   if (uVar3 < uVar1) {
     do {
       if (this->m_map[uVar3] != (Node *)0x0) {
-        *param_1 = this->m_map[uVar3];
+        *iterator = this->m_map[uVar3];
         return;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  *param_1 = (void *)0x0;
+  *iterator = (void *)0x0;
   LOCK();
   (this->m_numIterators).m_value = (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + -1);
   UNLOCK();
@@ -3522,30 +3513,30 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::next
 void __thiscall
 bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>::
 next(bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>
-     *this,void **param_1)
+     *this,void **iterator)
 
 {
   uint uVar1;
   void *pvVar2;
   uint uVar3;
   
-  pvVar2 = *(void **)((longlong)*param_1 + 0x18);
+  pvVar2 = *(void **)((longlong)*iterator + 0x18);
   if (pvVar2 != (void *)0x0) {
-    *param_1 = pvVar2;
+    *iterator = pvVar2;
     return;
   }
   uVar1 = this->m_capacity;
-  uVar3 = (*(uint *)(*(longlong *)((longlong)*param_1 + 0x10) + 0x3ac) & uVar1 - 1) + 1;
+  uVar3 = (*(uint *)(*(longlong *)((longlong)*iterator + 0x10) + 0x3ac) & uVar1 - 1) + 1;
   if (uVar3 < uVar1) {
     do {
       if (this->m_map[uVar3] != (Node *)0x0) {
-        *param_1 = this->m_map[uVar3];
+        *iterator = this->m_map[uVar3];
         return;
       }
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  *param_1 = (void *)0x0;
+  *iterator = (void *)0x0;
   LOCK();
   (this->m_numIterators).m_value = (atomic<unsigned_int>)((int)(this->m_numIterators).m_value + -1);
   UNLOCK();
@@ -3580,8 +3571,8 @@ bdQosProbeHost * __thiscall bdQoSProbe::bdQosProbeHost::bdQosProbeHost(bdQosProb
 
 void __thiscall
 bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>::copyConstructArrayArray
-          (bdArray<bdQoSProbe::bdQoSProbeEntryWrapper> *this,bdQoSProbeEntryWrapper *param_1,
-          bdQoSProbeEntryWrapper *param_2,uint param_3)
+          (bdArray<bdQoSProbe::bdQoSProbeEntryWrapper> *this,bdQoSProbeEntryWrapper *dest,
+          bdQoSProbeEntryWrapper *src,uint n)
 
 {
   longlong *plVar1;
@@ -3591,19 +3582,19 @@ bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>::copyConstructArrayArray
   undefined8 uVar5;
   undefined8 uVar6;
   bdQoSTelemetry *pbVar7;
-  bdAddr *pbVar8;
-  ulonglong uVar9;
-  longlong lVar10;
+  bdAddr *other;
+  ulonglong uVar8;
+  longlong lVar9;
   
-  if (param_3 != 0) {
-    pbVar7 = &param_2->m_telemetry;
-    lVar10 = (longlong)param_1 - (longlong)param_2;
-    uVar9 = (ulonglong)param_3;
+  if (n != 0) {
+    pbVar7 = &src->m_telemetry;
+    lVar9 = (longlong)dest - (longlong)src;
+    uVar8 = (ulonglong)n;
     do {
-      pbVar8 = &(pbVar7->m_probeInfo).m_realAddr;
-      plVar1 = (longlong *)(lVar10 + -0x168 + (longlong)pbVar8);
+      other = &(pbVar7->m_probeInfo).m_realAddr;
+      plVar1 = (longlong *)(lVar9 + -0x168 + (longlong)other);
       if (plVar1 != (longlong *)0x0) {
-        lVar3 = *(longlong *)((longlong)(pbVar8 + -3) + 0x60);
+        lVar3 = *(longlong *)((longlong)(other + -3) + 0x60);
         *plVar1 = lVar3;
         if (lVar3 != 0) {
           LOCK();
@@ -3611,105 +3602,105 @@ bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>::copyConstructArrayArray
           UNLOCK();
         }
         bdSecurityID::bdSecurityID
-                  ((bdSecurityID *)((longlong)pbVar8 + lVar10 + -0x160),
-                   (bdSecurityID *)((longlong)(pbVar8 + -3) + 0x68));
+                  ((bdSecurityID *)((longlong)other + lVar9 + -0x160),
+                   (bdSecurityID *)((longlong)(other + -3) + 0x68));
         bdSecurityKey::bdSecurityKey
-                  ((bdSecurityKey *)((longlong)pbVar8 + lVar10 + -0x158),
-                   (bdSecurityKey *)((longlong)(pbVar8 + -3) + 0x70));
-        *(undefined8 *)((longlong)pbVar8 + lVar10 + -0x148) =
-             *(undefined8 *)((longlong)(pbVar8 + -3) + 0x80);
-        bdAddr::bdAddr((bdAddr *)((longlong)pbVar8 + lVar10 + -0x140),
-                       (bdAddr *)((longlong)(pbVar8 + -3) + 0x88));
-        *(undefined4 *)((longlong)pbVar8 + lVar10 + -0xa8) =
-             *(undefined4 *)((longlong)(pbVar8 + -2) + 0x88);
-        *(undefined8 *)((longlong)pbVar8 + lVar10 + -0xa0) =
-             *(undefined8 *)((longlong)(pbVar8 + -2) + 0x90);
-        *(undefined4 *)(lVar10 + -0x98 + (longlong)pbVar8) = *(undefined4 *)(pbVar8 + -1);
-        *(undefined4 *)(lVar10 + -0x94 + (longlong)pbVar8) =
-             *(undefined4 *)((longlong)(pbVar8 + -1) + 4);
-        *(undefined4 *)(lVar10 + -0x90 + (longlong)pbVar8) =
-             *(undefined4 *)((longlong)(pbVar8 + -1) + 8);
-        *(undefined4 *)(lVar10 + -0x8c + (longlong)pbVar8) =
-             *(undefined4 *)((longlong)(pbVar8 + -1) + 0xc);
-        uVar4 = *(undefined8 *)((longlong)(pbVar8 + -1) + 0x18);
-        uVar5 = *(undefined8 *)((longlong)(pbVar8 + -1) + 0x20);
-        uVar6 = *(undefined8 *)((longlong)(pbVar8 + -1) + 0x28);
-        puVar2 = (undefined8 *)(lVar10 + -0x88 + (longlong)pbVar8);
-        *puVar2 = *(undefined8 *)((longlong)(pbVar8 + -1) + 0x10);
+                  ((bdSecurityKey *)((longlong)other + lVar9 + -0x158),
+                   (bdSecurityKey *)((longlong)(other + -3) + 0x70));
+        *(undefined8 *)((longlong)other + lVar9 + -0x148) =
+             *(undefined8 *)((longlong)(other + -3) + 0x80);
+        bdAddr::bdAddr((bdAddr *)((longlong)other + lVar9 + -0x140),
+                       (bdAddr *)((longlong)(other + -3) + 0x88));
+        *(undefined4 *)((longlong)other + lVar9 + -0xa8) =
+             *(undefined4 *)((longlong)(other + -2) + 0x88);
+        *(undefined8 *)((longlong)other + lVar9 + -0xa0) =
+             *(undefined8 *)((longlong)(other + -2) + 0x90);
+        *(undefined4 *)(lVar9 + -0x98 + (longlong)other) = *(undefined4 *)(other + -1);
+        *(undefined4 *)(lVar9 + -0x94 + (longlong)other) =
+             *(undefined4 *)((longlong)(other + -1) + 4);
+        *(undefined4 *)(lVar9 + -0x90 + (longlong)other) =
+             *(undefined4 *)((longlong)(other + -1) + 8);
+        *(undefined4 *)(lVar9 + -0x8c + (longlong)other) =
+             *(undefined4 *)((longlong)(other + -1) + 0xc);
+        uVar4 = *(undefined8 *)((longlong)(other + -1) + 0x18);
+        uVar5 = *(undefined8 *)((longlong)(other + -1) + 0x20);
+        uVar6 = *(undefined8 *)((longlong)(other + -1) + 0x28);
+        puVar2 = (undefined8 *)(lVar9 + -0x88 + (longlong)other);
+        *puVar2 = *(undefined8 *)((longlong)(other + -1) + 0x10);
         puVar2[1] = uVar4;
         puVar2[2] = uVar5;
         puVar2[3] = uVar6;
-        uVar4 = *(undefined8 *)((longlong)(pbVar8 + -1) + 0x38);
-        uVar5 = *(undefined8 *)((longlong)(pbVar8 + -1) + 0x40);
-        uVar6 = *(undefined8 *)((longlong)(pbVar8 + -1) + 0x48);
-        puVar2 = (undefined8 *)(lVar10 + -0x68 + (longlong)pbVar8);
-        *puVar2 = *(undefined8 *)((longlong)(pbVar8 + -1) + 0x30);
+        uVar4 = *(undefined8 *)((longlong)(other + -1) + 0x38);
+        uVar5 = *(undefined8 *)((longlong)(other + -1) + 0x40);
+        uVar6 = *(undefined8 *)((longlong)(other + -1) + 0x48);
+        puVar2 = (undefined8 *)(lVar9 + -0x68 + (longlong)other);
+        *puVar2 = *(undefined8 *)((longlong)(other + -1) + 0x30);
         puVar2[1] = uVar4;
         puVar2[2] = uVar5;
         puVar2[3] = uVar6;
-        *(undefined4 *)(lVar10 + -0x48 + (longlong)pbVar8) =
-             *(undefined4 *)((longlong)(pbVar8 + -1) + 0x50);
-        *(undefined4 *)(lVar10 + -0x44 + (longlong)pbVar8) =
-             *(undefined4 *)((longlong)(pbVar8 + -1) + 0x54);
-        uVar4 = *(undefined8 *)((longlong)(pbVar8 + -1) + 0x60);
-        uVar5 = *(undefined8 *)((longlong)(pbVar8 + -1) + 0x68);
-        uVar6 = *(undefined8 *)((longlong)(pbVar8 + -1) + 0x70);
-        puVar2 = (undefined8 *)(lVar10 + -0x40 + (longlong)pbVar8);
-        *puVar2 = *(undefined8 *)((longlong)(pbVar8 + -1) + 0x58);
+        *(undefined4 *)(lVar9 + -0x48 + (longlong)other) =
+             *(undefined4 *)((longlong)(other + -1) + 0x50);
+        *(undefined4 *)(lVar9 + -0x44 + (longlong)other) =
+             *(undefined4 *)((longlong)(other + -1) + 0x54);
+        uVar4 = *(undefined8 *)((longlong)(other + -1) + 0x60);
+        uVar5 = *(undefined8 *)((longlong)(other + -1) + 0x68);
+        uVar6 = *(undefined8 *)((longlong)(other + -1) + 0x70);
+        puVar2 = (undefined8 *)(lVar9 + -0x40 + (longlong)other);
+        *puVar2 = *(undefined8 *)((longlong)(other + -1) + 0x58);
         puVar2[1] = uVar4;
         puVar2[2] = uVar5;
         puVar2[3] = uVar6;
-        *(undefined8 *)(lVar10 + -0x20 + (longlong)pbVar8) =
-             *(undefined8 *)((longlong)(pbVar8 + -1) + 0x78);
-        *(undefined4 *)((longlong)pbVar8 + lVar10 + -0x18) =
-             *(undefined4 *)((longlong)(pbVar8 + -1) + 0x80);
-        *(undefined4 *)((longlong)pbVar8 + lVar10 + -0x14) =
-             *(undefined4 *)((longlong)(pbVar8 + -1) + 0x84);
-        *(undefined4 *)((longlong)pbVar8 + lVar10 + -0x10) =
-             *(undefined4 *)((longlong)(pbVar8 + -1) + 0x88);
-        lVar3 = *(longlong *)((longlong)(pbVar8 + -1) + 0x90);
-        *(longlong *)((longlong)pbVar8 + lVar10 + -8) = lVar3;
+        *(undefined8 *)(lVar9 + -0x20 + (longlong)other) =
+             *(undefined8 *)((longlong)(other + -1) + 0x78);
+        *(undefined4 *)((longlong)other + lVar9 + -0x18) =
+             *(undefined4 *)((longlong)(other + -1) + 0x80);
+        *(undefined4 *)((longlong)other + lVar9 + -0x14) =
+             *(undefined4 *)((longlong)(other + -1) + 0x84);
+        *(undefined4 *)((longlong)other + lVar9 + -0x10) =
+             *(undefined4 *)((longlong)(other + -1) + 0x88);
+        lVar3 = *(longlong *)((longlong)(other + -1) + 0x90);
+        *(longlong *)((longlong)other + lVar9 + -8) = lVar3;
         if (lVar3 != 0) {
           LOCK();
           *(int *)(lVar3 + 8) = *(int *)(lVar3 + 8) + 1;
           UNLOCK();
         }
-        bdAddr::bdAddr((bdAddr *)(lVar10 + (longlong)pbVar8),pbVar8);
-        *(float *)(lVar10 + 0x98 + (longlong)pbVar8) = *(float *)(pbVar8 + 1);
-        *(uchar **)(lVar10 + 0xa0 + (longlong)pbVar8) = *(uchar **)((longlong)(pbVar8 + 1) + 8);
-        *(uint *)(lVar10 + 0xa8 + (longlong)pbVar8) = *(uint *)((longlong)(pbVar8 + 1) + 0x10);
-        *(bool *)(lVar10 + 0xac + (longlong)pbVar8) = *(bool *)((longlong)(pbVar8 + 1) + 0x14);
-        *(uint *)(lVar10 + 0xb0 + (longlong)pbVar8) = *(uint *)((longlong)(pbVar8 + 1) + 0x18);
-        *(uint *)(lVar10 + 0xb4 + (longlong)pbVar8) = *(uint *)((longlong)(pbVar8 + 1) + 0x1c);
-        *(float *)(lVar10 + 0xb8 + (longlong)pbVar8) = *(float *)((longlong)(pbVar8 + 1) + 0x20);
-        *(uint *)(lVar10 + 0xbc + (longlong)pbVar8) = *(uint *)((longlong)(pbVar8 + 1) + 0x24);
-        uVar4 = *(undefined8 *)((longlong)(pbVar8 + 1) + 0x30);
-        uVar5 = *(undefined8 *)((longlong)(pbVar8 + 1) + 0x38);
-        uVar6 = *(undefined8 *)((longlong)(pbVar8 + 1) + 0x40);
-        puVar2 = (undefined8 *)(lVar10 + 0xc0 + (longlong)pbVar8);
-        *puVar2 = *(undefined8 *)((longlong)(pbVar8 + 1) + 0x28);
+        bdAddr::bdAddr((bdAddr *)(lVar9 + (longlong)other),other);
+        *(float *)(lVar9 + 0x98 + (longlong)other) = *(float *)(other + 1);
+        *(uchar **)(lVar9 + 0xa0 + (longlong)other) = *(uchar **)((longlong)(other + 1) + 8);
+        *(uint *)(lVar9 + 0xa8 + (longlong)other) = *(uint *)((longlong)(other + 1) + 0x10);
+        *(bool *)(lVar9 + 0xac + (longlong)other) = *(bool *)((longlong)(other + 1) + 0x14);
+        *(uint *)(lVar9 + 0xb0 + (longlong)other) = *(uint *)((longlong)(other + 1) + 0x18);
+        *(uint *)(lVar9 + 0xb4 + (longlong)other) = *(uint *)((longlong)(other + 1) + 0x1c);
+        *(float *)(lVar9 + 0xb8 + (longlong)other) = *(float *)((longlong)(other + 1) + 0x20);
+        *(uint *)(lVar9 + 0xbc + (longlong)other) = *(uint *)((longlong)(other + 1) + 0x24);
+        uVar4 = *(undefined8 *)((longlong)(other + 1) + 0x30);
+        uVar5 = *(undefined8 *)((longlong)(other + 1) + 0x38);
+        uVar6 = *(undefined8 *)((longlong)(other + 1) + 0x40);
+        puVar2 = (undefined8 *)(lVar9 + 0xc0 + (longlong)other);
+        *puVar2 = *(undefined8 *)((longlong)(other + 1) + 0x28);
         puVar2[1] = uVar4;
         puVar2[2] = uVar5;
         puVar2[3] = uVar6;
-        uVar4 = *(undefined8 *)((longlong)(pbVar8 + 1) + 0x50);
-        uVar5 = *(undefined8 *)((longlong)(pbVar8 + 1) + 0x58);
-        uVar6 = *(undefined8 *)((longlong)(pbVar8 + 1) + 0x60);
-        puVar2 = (undefined8 *)(lVar10 + 0xe0 + (longlong)pbVar8);
-        *puVar2 = *(undefined8 *)((longlong)(pbVar8 + 1) + 0x48);
+        uVar4 = *(undefined8 *)((longlong)(other + 1) + 0x50);
+        uVar5 = *(undefined8 *)((longlong)(other + 1) + 0x58);
+        uVar6 = *(undefined8 *)((longlong)(other + 1) + 0x60);
+        puVar2 = (undefined8 *)(lVar9 + 0xe0 + (longlong)other);
+        *puVar2 = *(undefined8 *)((longlong)(other + 1) + 0x48);
         puVar2[1] = uVar4;
         puVar2[2] = uVar5;
         puVar2[3] = uVar6;
-        *(uint *)(lVar10 + 0x100 + (longlong)pbVar8) = *(uint *)((longlong)(pbVar8 + 1) + 0x68);
-        *(uint *)(lVar10 + 0x104 + (longlong)pbVar8) = *(uint *)((longlong)(pbVar8 + 1) + 0x6c);
-        *(uint *)(lVar10 + 0x108 + (longlong)pbVar8) = *(uint *)((longlong)(pbVar8 + 1) + 0x70);
-        *(bdQoSProbeFailureReason *)((longlong)pbVar8 + lVar10 + 0x10c) =
-             *(bdQoSProbeFailureReason *)((longlong)(pbVar8 + 1) + 0x74);
-        *(undefined1 *)((longlong)pbVar8 + lVar10 + 0x110) =
-             *(undefined1 *)((longlong)(pbVar8 + 1) + 0x78);
+        *(uint *)(lVar9 + 0x100 + (longlong)other) = *(uint *)((longlong)(other + 1) + 0x68);
+        *(uint *)(lVar9 + 0x104 + (longlong)other) = *(uint *)((longlong)(other + 1) + 0x6c);
+        *(uint *)(lVar9 + 0x108 + (longlong)other) = *(uint *)((longlong)(other + 1) + 0x70);
+        *(bdQoSProbeFailureReason *)((longlong)other + lVar9 + 0x10c) =
+             *(bdQoSProbeFailureReason *)((longlong)(other + 1) + 0x74);
+        *(undefined1 *)((longlong)other + lVar9 + 0x110) =
+             *(undefined1 *)((longlong)(other + 1) + 0x78);
       }
-      pbVar7 = (bdQoSTelemetry *)(pbVar8 + 4);
-      uVar9 = uVar9 - 1;
-    } while (uVar9 != 0);
+      pbVar7 = (bdQoSTelemetry *)(other + 4);
+      uVar8 = uVar8 - 1;
+    } while (uVar8 != 0);
   }
   return;
 }
@@ -3720,7 +3711,7 @@ bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>::copyConstructArrayArray
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __thiscall bdQoSProbe::sendReply(bdQoSProbe *this,bdAddr *param_1,bdQosProbeHost *param_2)
+bool __thiscall bdQoSProbe::sendReply(bdQoSProbe *this,bdAddr *addr,bdQosProbeHost *probe)
 
 {
   bool bVar1;
@@ -3728,7 +3719,7 @@ bool __thiscall bdQoSProbe::sendReply(bdQoSProbe *this,bdAddr *param_1,bdQosProb
   uint uVar3;
   float fVar4;
   undefined1 auStackY_aa8 [32];
-  char *pcVar5;
+  char *format;
   uint local_a68;
   uint local_a64 [3];
   undefined1 local_a58 [1296];
@@ -3736,12 +3727,12 @@ bool __thiscall bdQoSProbe::sendReply(bdQoSProbe *this,bdAddr *param_1,bdQosProb
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_aa8;
-  bdQoSReplyPacket::setId(&this->m_replyData,param_2->m_id);
-  bdQoSReplyPacket::setTimestamp(&this->m_replyData,param_2->m_probeTimestamp);
-  bdQoSReplyPacket::setBandwidth(&this->m_replyData,param_2->m_bandwidth);
-  fVar4 = bdStopwatch::getElapsedTimeInSeconds(&param_2->m_holdTimePacket1);
+  bdQoSReplyPacket::setId(&this->m_replyData,probe->m_id);
+  bdQoSReplyPacket::setTimestamp(&this->m_replyData,probe->m_probeTimestamp);
+  bdQoSReplyPacket::setBandwidth(&this->m_replyData,probe->m_bandwidth);
+  fVar4 = bdStopwatch::getElapsedTimeInSeconds(&probe->m_holdTimePacket1);
   bdQoSReplyPacket::setHostProcessingTime(&this->m_replyData,fVar4);
-  bdQoSReplyPacket::setHasData(&this->m_replyData,param_2->m_needToSendData);
+  bdQoSReplyPacket::setHasData(&this->m_replyData,probe->m_needToSendData);
   local_a68 = 0;
   local_a64[0] = 0;
   bVar1 = bdQoSReplyPacket::serialize(&this->m_replyData,local_a58,0x508,0,&local_a68);
@@ -3751,15 +3742,15 @@ LAB_143739f9e:
     if (bVar1 != false) {
       bVar1 = bdServiceBandwidthArbitrator::allowedSend(this->m_bandArb,uVar3);
       if (!bVar1) {
-        logProbeReplyFailures(this,param_2->m_secid,param_2->m_needToSendData);
+        logProbeReplyFailures(this,probe->m_secid,probe->m_needToSendData);
         bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/qos",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdqos\\bdqosprobe.cpp"
                      ,"bdQoSProbe::sendReply",0x20c,
                      "[QOS] Fail. Unable to send QoS reply with %d bytes of data\n");
         return false;
       }
-      logProbeReplys(this,param_2->m_secid,param_2->m_needToSendData);
-      iVar2 = bdRoutingLayer::sendTo(this->m_routingLayer,param_1,local_a58,local_a68);
+      logProbeReplys(this,probe->m_secid,probe->m_needToSendData);
+      iVar2 = bdRoutingLayer::sendTo(this->m_routingLayer,addr,local_a58,local_a68);
       if (this->m_useMultiplePacketsPerProbe == false) {
 LAB_14373a065:
         if (0 < iVar2) {
@@ -3772,28 +3763,28 @@ LAB_14373a065:
         }
       }
       else if (0 < iVar2) {
-        logProbeReplys(this,param_2->m_secid,param_2->m_needToSendData);
-        iVar2 = bdRoutingLayer::sendTo(this->m_routingLayer,param_1,local_548,local_a64[0]);
+        logProbeReplys(this,probe->m_secid,probe->m_needToSendData);
+        iVar2 = bdRoutingLayer::sendTo(this->m_routingLayer,addr,local_548,local_a64[0]);
         goto LAB_14373a065;
       }
-      pcVar5 = "Failed to send reply.";
+      format = "Failed to send reply.";
       uVar3 = 0x205;
       goto LAB_143739fb6;
     }
   }
   else if (bVar1) {
-    fVar4 = bdStopwatch::getElapsedTimeInSeconds(&param_2->m_holdTimePacket2);
+    fVar4 = bdStopwatch::getElapsedTimeInSeconds(&probe->m_holdTimePacket2);
     bdQoSReplyPacket::setHostProcessingTime(&this->m_replyData,fVar4);
     bVar1 = bdQoSReplyPacket::serialize(&this->m_replyData,local_548,0x508,0,local_a64);
     uVar3 = uVar3 + local_a64[0];
     goto LAB_143739f9e;
   }
-  pcVar5 = "Failed to put the reply packet into a buffer.";
+  format = "Failed to put the reply packet into a buffer.";
   uVar3 = 0x1f0;
 LAB_143739fb6:
   bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/qos",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdqos\\bdqosprobe.cpp"
-               ,"bdQoSProbe::sendReply",uVar3,pcVar5);
+               ,"bdQoSProbe::sendReply",uVar3,format);
   return false;
 }
 
@@ -3802,8 +3793,8 @@ LAB_143739fb6:
 
 void __thiscall
 bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>::copyConstructArrayObject
-          (bdArray<bdQoSProbe::bdQoSProbeEntryWrapper> *this,bdQoSProbeEntryWrapper *param_1,
-          bdQoSProbeEntryWrapper *param_2,uint param_3)
+          (bdArray<bdQoSProbe::bdQoSProbeEntryWrapper> *this,bdQoSProbeEntryWrapper *dest,
+          bdQoSProbeEntryWrapper *src,uint n)
 
 {
   bdCommonAddr *pbVar1;
@@ -3814,95 +3805,95 @@ bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>::copyConstructArrayObject
   float *pfVar6;
   uint uVar7;
   
-  if (param_3 != 0) {
+  if (n != 0) {
     uVar7 = 0;
-    pfVar6 = &(param_1->m_telemetry).m_probeInfo.m_latency;
+    pfVar6 = &(dest->m_telemetry).m_probeInfo.m_latency;
     do {
       if (pfVar6 + -0x80 != (float *)0x0) {
-        pbVar1 = (param_2->m_addr).m_ptr;
+        pbVar1 = (src->m_addr).m_ptr;
         *(bdCommonAddr **)(pfVar6 + -0x80) = pbVar1;
         if (pbVar1 != (bdCommonAddr *)0x0) {
           LOCK();
           *(int *)&pbVar1->_padding_ = (int)pbVar1->_padding_ + 1;
           UNLOCK();
         }
-        bdSecurityID::bdSecurityID((bdSecurityID *)(pfVar6 + -0x7e),&param_2->m_id);
-        bdSecurityKey::bdSecurityKey((bdSecurityKey *)(pfVar6 + -0x7c),&param_2->m_key);
-        *(bdQoSProbeListener **)(pfVar6 + -0x78) = param_2->m_listener;
-        bdAddr::bdAddr((bdAddr *)(pfVar6 + -0x76),&param_2->m_realAddr);
-        pfVar6[-0x50] = (float)param_2->m_retries;
-        *(ulong64 *)(pfVar6 + -0x4e) = (param_2->m_lastTry).m_start;
-        pfVar6[-0x4c] = (float)param_2->m_numRepliesReceived;
-        pfVar6[-0x4b] = (float)param_2->m_numRepliesExpected;
-        pfVar6[-0x4a] = param_2->m_latency;
-        pfVar6[-0x49] = param_2->m_minLatency;
-        uVar2 = *(undefined8 *)(param_2->m_replies + 2);
-        uVar3 = *(undefined8 *)(param_2->m_replies + 4);
-        uVar4 = *(undefined8 *)(param_2->m_replies + 6);
-        *(undefined8 *)(pfVar6 + -0x48) = *(undefined8 *)param_2->m_replies;
+        bdSecurityID::bdSecurityID((bdSecurityID *)(pfVar6 + -0x7e),&src->m_id);
+        bdSecurityKey::bdSecurityKey((bdSecurityKey *)(pfVar6 + -0x7c),&src->m_key);
+        *(bdQoSProbeListener **)(pfVar6 + -0x78) = src->m_listener;
+        bdAddr::bdAddr((bdAddr *)(pfVar6 + -0x76),&src->m_realAddr);
+        pfVar6[-0x50] = (float)src->m_retries;
+        *(ulong64 *)(pfVar6 + -0x4e) = (src->m_lastTry).m_start;
+        pfVar6[-0x4c] = (float)src->m_numRepliesReceived;
+        pfVar6[-0x4b] = (float)src->m_numRepliesExpected;
+        pfVar6[-0x4a] = src->m_latency;
+        pfVar6[-0x49] = src->m_minLatency;
+        uVar2 = *(undefined8 *)(src->m_replies + 2);
+        uVar3 = *(undefined8 *)(src->m_replies + 4);
+        uVar4 = *(undefined8 *)(src->m_replies + 6);
+        *(undefined8 *)(pfVar6 + -0x48) = *(undefined8 *)src->m_replies;
         *(undefined8 *)(pfVar6 + -0x46) = uVar2;
         *(undefined8 *)(pfVar6 + -0x44) = uVar3;
         *(undefined8 *)(pfVar6 + -0x42) = uVar4;
-        uVar2 = *(undefined8 *)(param_2->m_replies + 10);
-        uVar3 = *(undefined8 *)(param_2->m_replies + 0xc);
-        uVar4 = *(undefined8 *)(param_2->m_replies + 0xe);
-        *(undefined8 *)(pfVar6 + -0x40) = *(undefined8 *)(param_2->m_replies + 8);
+        uVar2 = *(undefined8 *)(src->m_replies + 10);
+        uVar3 = *(undefined8 *)(src->m_replies + 0xc);
+        uVar4 = *(undefined8 *)(src->m_replies + 0xe);
+        *(undefined8 *)(pfVar6 + -0x40) = *(undefined8 *)(src->m_replies + 8);
         *(undefined8 *)(pfVar6 + -0x3e) = uVar2;
         *(undefined8 *)(pfVar6 + -0x3c) = uVar3;
         *(undefined8 *)(pfVar6 + -0x3a) = uVar4;
-        pfVar6[-0x38] = (float)param_2->m_bandwidthUp;
-        pfVar6[-0x37] = (float)param_2->m_bandwidthDown;
-        uVar2 = *(undefined8 *)&(param_2->m_currentProbe).m_bandwidthDown;
-        uVar3 = *(undefined8 *)&(param_2->m_currentProbe).m_latency;
-        uVar5 = (param_2->m_currentProbe).m_timer.m_start;
-        *(undefined8 *)(pfVar6 + -0x36) = *(undefined8 *)&param_2->m_currentProbe;
+        pfVar6[-0x38] = (float)src->m_bandwidthUp;
+        pfVar6[-0x37] = (float)src->m_bandwidthDown;
+        uVar2 = *(undefined8 *)&(src->m_currentProbe).m_bandwidthDown;
+        uVar3 = *(undefined8 *)&(src->m_currentProbe).m_latency;
+        uVar5 = (src->m_currentProbe).m_timer.m_start;
+        *(undefined8 *)(pfVar6 + -0x36) = *(undefined8 *)&src->m_currentProbe;
         *(undefined8 *)(pfVar6 + -0x34) = uVar2;
         *(undefined8 *)(pfVar6 + -0x32) = uVar3;
         *(ulong64 *)(pfVar6 + -0x30) = uVar5;
-        *(ulong64 *)(pfVar6 + -0x2e) = (param_2->m_telemetry).m_age.m_start;
-        pfVar6[-0x2c] = (float)(param_2->m_telemetry).m_duration;
-        pfVar6[-0x2b] = (float)(param_2->m_telemetry).m_msToNatTravResolve;
-        pfVar6[-0x2a] = (float)(param_2->m_telemetry).m_msToRelayEstablished;
-        pbVar1 = (param_2->m_telemetry).m_probeInfo.m_addr.m_ptr;
+        *(ulong64 *)(pfVar6 + -0x2e) = (src->m_telemetry).m_age.m_start;
+        pfVar6[-0x2c] = (float)(src->m_telemetry).m_duration;
+        pfVar6[-0x2b] = (float)(src->m_telemetry).m_msToNatTravResolve;
+        pfVar6[-0x2a] = (float)(src->m_telemetry).m_msToRelayEstablished;
+        pbVar1 = (src->m_telemetry).m_probeInfo.m_addr.m_ptr;
         (((bdQoSProbeInfo *)(pfVar6 + -0x28))->m_addr).m_ptr = pbVar1;
         if (pbVar1 != (bdCommonAddr *)0x0) {
           LOCK();
           *(int *)&pbVar1->_padding_ = (int)pbVar1->_padding_ + 1;
           UNLOCK();
         }
-        bdAddr::bdAddr((bdAddr *)(pfVar6 + -0x26),&(param_2->m_telemetry).m_probeInfo.m_realAddr);
-        *pfVar6 = (param_2->m_telemetry).m_probeInfo.m_latency;
-        *(uchar **)(pfVar6 + 2) = (param_2->m_telemetry).m_probeInfo.m_data;
-        pfVar6[4] = (float)(param_2->m_telemetry).m_probeInfo.m_dataSize;
-        *(bool *)(pfVar6 + 5) = (param_2->m_telemetry).m_probeInfo.m_disabled;
-        pfVar6[6] = (float)(param_2->m_telemetry).m_probeInfo.m_bandwidthDown;
-        pfVar6[7] = (float)(param_2->m_telemetry).m_probeInfo.m_bandwidthUp;
-        pfVar6[8] = (param_2->m_telemetry).m_probeInfo.m_minLatency;
-        pfVar6[9] = (float)(param_2->m_telemetry).m_probeInfo.m_numReplies;
-        uVar2 = *(undefined8 *)((param_2->m_telemetry).m_probeInfo.m_replies + 2);
-        uVar3 = *(undefined8 *)((param_2->m_telemetry).m_probeInfo.m_replies + 4);
-        uVar4 = *(undefined8 *)((param_2->m_telemetry).m_probeInfo.m_replies + 6);
-        *(undefined8 *)(pfVar6 + 10) = *(undefined8 *)(param_2->m_telemetry).m_probeInfo.m_replies;
+        bdAddr::bdAddr((bdAddr *)(pfVar6 + -0x26),&(src->m_telemetry).m_probeInfo.m_realAddr);
+        *pfVar6 = (src->m_telemetry).m_probeInfo.m_latency;
+        *(uchar **)(pfVar6 + 2) = (src->m_telemetry).m_probeInfo.m_data;
+        pfVar6[4] = (float)(src->m_telemetry).m_probeInfo.m_dataSize;
+        *(bool *)(pfVar6 + 5) = (src->m_telemetry).m_probeInfo.m_disabled;
+        pfVar6[6] = (float)(src->m_telemetry).m_probeInfo.m_bandwidthDown;
+        pfVar6[7] = (float)(src->m_telemetry).m_probeInfo.m_bandwidthUp;
+        pfVar6[8] = (src->m_telemetry).m_probeInfo.m_minLatency;
+        pfVar6[9] = (float)(src->m_telemetry).m_probeInfo.m_numReplies;
+        uVar2 = *(undefined8 *)((src->m_telemetry).m_probeInfo.m_replies + 2);
+        uVar3 = *(undefined8 *)((src->m_telemetry).m_probeInfo.m_replies + 4);
+        uVar4 = *(undefined8 *)((src->m_telemetry).m_probeInfo.m_replies + 6);
+        *(undefined8 *)(pfVar6 + 10) = *(undefined8 *)(src->m_telemetry).m_probeInfo.m_replies;
         *(undefined8 *)(pfVar6 + 0xc) = uVar2;
         *(undefined8 *)(pfVar6 + 0xe) = uVar3;
         *(undefined8 *)(pfVar6 + 0x10) = uVar4;
-        uVar2 = *(undefined8 *)((param_2->m_telemetry).m_probeInfo.m_replies + 10);
-        uVar3 = *(undefined8 *)((param_2->m_telemetry).m_probeInfo.m_replies + 0xc);
-        uVar4 = *(undefined8 *)((param_2->m_telemetry).m_probeInfo.m_replies + 0xe);
+        uVar2 = *(undefined8 *)((src->m_telemetry).m_probeInfo.m_replies + 10);
+        uVar3 = *(undefined8 *)((src->m_telemetry).m_probeInfo.m_replies + 0xc);
+        uVar4 = *(undefined8 *)((src->m_telemetry).m_probeInfo.m_replies + 0xe);
         *(undefined8 *)(pfVar6 + 0x12) =
-             *(undefined8 *)((param_2->m_telemetry).m_probeInfo.m_replies + 8);
+             *(undefined8 *)((src->m_telemetry).m_probeInfo.m_replies + 8);
         *(undefined8 *)(pfVar6 + 0x14) = uVar2;
         *(undefined8 *)(pfVar6 + 0x16) = uVar3;
         *(undefined8 *)(pfVar6 + 0x18) = uVar4;
-        pfVar6[0x1a] = (float)(param_2->m_telemetry).m_probeInfo.m_numProbesReceived;
-        pfVar6[0x1b] = (float)(param_2->m_telemetry).m_probeInfo.m_numProbesExpected;
-        pfVar6[0x1c] = (float)(param_2->m_telemetry).m_probeInfo.m_numRetries;
-        pfVar6[0x1d] = (float)(param_2->m_telemetry).m_probeInfo.m_failureReason;
-        *(uchar *)(pfVar6 + 0x1e) = (param_2->m_telemetry).m_result;
+        pfVar6[0x1a] = (float)(src->m_telemetry).m_probeInfo.m_numProbesReceived;
+        pfVar6[0x1b] = (float)(src->m_telemetry).m_probeInfo.m_numProbesExpected;
+        pfVar6[0x1c] = (float)(src->m_telemetry).m_probeInfo.m_numRetries;
+        pfVar6[0x1d] = (float)(src->m_telemetry).m_probeInfo.m_failureReason;
+        *(uchar *)(pfVar6 + 0x1e) = (src->m_telemetry).m_result;
       }
       uVar7 = uVar7 + 1;
       pfVar6 = pfVar6 + 0xa0;
-    } while (uVar7 < param_3);
+    } while (uVar7 < n);
   }
   return;
 }
@@ -3910,7 +3901,7 @@ bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>::copyConstructArrayObject
 
 // 143731DF0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.h:473)
 
-void __cdecl bdQoSProbe::bdQoSProbeEntryWrapper::operator_delete(void *param_1,void *param_2)
+void __cdecl bdQoSProbe::bdQoSProbeEntryWrapper::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -3922,13 +3913,13 @@ void __cdecl bdQoSProbe::bdQoSProbeEntryWrapper::operator_delete(void *param_1,v
 void __thiscall
 bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::createMap
           (bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass> *this,
-          uint param_1,float param_2)
+          uint initialCapacity,float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -3937,10 +3928,10 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::creat
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -3952,14 +3943,14 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::creat
 
 void __thiscall
 bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::createMap
-          (bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass> *this,uint param_1,
-          float param_2)
+          (bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass> *this,
+          uint initialCapacity,float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -3968,10 +3959,10 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::createMap
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -3984,13 +3975,13 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::createMap
 void __thiscall
 bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>::
 createMap(bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>
-          *this,uint param_1,float param_2)
+          *this,uint initialCapacity,float loadFactor)
 
 {
   uint uVar1;
   Node **_Dst;
   
-  if ((param_2 <= 0.0) || (1.0 < param_2)) {
+  if ((loadFactor <= 0.0) || (1.0 < loadFactor)) {
     bdLogMessage(BD_LOG_WARNING,"warn/","hashmap",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdhashmap.inl"
                  ,
@@ -3999,10 +3990,10 @@ createMap(bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntr
     this->m_loadFactor = 0.75;
   }
   this->m_size = 0;
-  uVar1 = bdBitOperations::nextPowerOf2(param_1);
+  uVar1 = bdBitOperations::nextPowerOf2(initialCapacity);
   this->m_capacity = uVar1;
-  this->m_threshold = (uint)(longlong)((float)uVar1 * param_2);
-  this->m_loadFactor = param_2;
+  this->m_threshold = (uint)(longlong)((float)uVar1 * loadFactor);
+  this->m_loadFactor = loadFactor;
   _Dst = bdMemory::allocate((ulonglong)uVar1 << 3);
   this->m_map = _Dst;
   memset(_Dst,0,(ulonglong)this->m_capacity << 3);
@@ -4047,20 +4038,20 @@ bdQoSProbe::bdQoSProbeEntryWrapper::bdQoSProbeEntryWrapper(bdQoSProbeEntryWrappe
 
 uint __cdecl
 bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::getNextCapacity
-          (uint param_1)
+          (uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -4070,20 +4061,21 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::getNe
 // 1437352A0  getNextCapacity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdhashmap.inl:502)
 
 uint __cdecl
-bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::getNextCapacity(uint param_1)
+bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::getNextCapacity
+          (uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -4094,20 +4086,20 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::getNextCapaci
 
 uint __cdecl
 bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>::
-getNextCapacity(uint param_1)
+getNextCapacity(uint targetCapacity)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar2 = param_1 >> 1 | param_1;
+  uVar2 = targetCapacity >> 1 | targetCapacity;
   uVar2 = uVar2 | uVar2 >> 2;
   uVar2 = uVar2 | uVar2 >> 4;
   uVar2 = uVar2 | uVar2 >> 8;
   uVar2 = uVar2 | uVar2 >> 0x10;
   uVar2 = ~(uVar2 >> 1) & uVar2;
   uVar1 = uVar2 * 2;
-  if (uVar2 == param_1) {
+  if (uVar2 == targetCapacity) {
     uVar1 = uVar2;
   }
   return uVar1;
@@ -4119,15 +4111,15 @@ getNextCapacity(uint param_1)
 bdQoSProbeEntryWrapper * __thiscall
 bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>::uninitializedCopy
           (bdArray<bdQoSProbe::bdQoSProbeEntryWrapper> *this,
-          bdArray<bdQoSProbe::bdQoSProbeEntryWrapper> *param_1)
+          bdArray<bdQoSProbe::bdQoSProbeEntryWrapper> *a)
 
 {
-  bdQoSProbeEntryWrapper *pbVar1;
+  bdQoSProbeEntryWrapper *dest;
   
-  if (param_1->m_capacity != 0) {
-    pbVar1 = bdMemory::allocate((ulonglong)param_1->m_capacity * 0x280);
-    copyConstructArrayArray(this,pbVar1,param_1->m_data,param_1->m_size);
-    return pbVar1;
+  if (a->m_capacity != 0) {
+    dest = bdMemory::allocate((ulonglong)a->m_capacity * 0x280);
+    copyConstructArrayArray(this,dest,a->m_data,a->m_size);
+    return dest;
   }
   return (bdQoSProbeEntryWrapper *)0x0;
 }
@@ -4138,44 +4130,44 @@ bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>::uninitializedCopy
 void __thiscall
 bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::resize
           (bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass> *this,
-          uint param_1)
+          uint newSize)
 
 {
   uint uVar1;
-  Node **ppNVar2;
-  Node *pNVar3;
-  Node *this_00;
-  uint uVar4;
-  Node **ppNVar5;
-  ulonglong uVar6;
+  Node **p;
+  Node *pNVar2;
+  Node *value;
+  uint uVar3;
+  Node **ppNVar4;
+  ulonglong uVar5;
   
-  ppNVar2 = this->m_map;
+  p = this->m_map;
   uVar1 = this->m_capacity;
-  uVar4 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar4) {
-    this->m_capacity = uVar4;
-    this->m_threshold = (uint)(longlong)((float)uVar4 * this->m_loadFactor);
-    ppNVar5 = bdMemory::allocate((ulonglong)uVar4 * 8);
-    this->m_map = ppNVar5;
+  uVar3 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar3) {
+    this->m_capacity = uVar3;
+    this->m_threshold = (uint)(longlong)((float)uVar3 * this->m_loadFactor);
+    ppNVar4 = bdMemory::allocate((ulonglong)uVar3 * 8);
+    this->m_map = ppNVar4;
     this->m_size = 0;
-    memset(ppNVar5,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar4,0,(ulonglong)this->m_capacity << 3);
     if (uVar1 != 0) {
-      uVar6 = (ulonglong)uVar1;
-      ppNVar5 = ppNVar2;
+      uVar5 = (ulonglong)uVar1;
+      ppNVar4 = p;
       do {
-        this_00 = *ppNVar5;
-        while (this_00 != (Node *)0x0) {
-          put(this,&this_00->m_key,&this_00->m_data);
-          pNVar3 = this_00->m_next;
-          bdQoSProbe::bdQoSProbeEntryWrapper::~bdQoSProbeEntryWrapper(&this_00->m_data);
-          bdMemory::deallocate(this_00);
-          this_00 = pNVar3;
+        value = *ppNVar4;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar2 = value->m_next;
+          bdQoSProbe::bdQoSProbeEntryWrapper::~bdQoSProbeEntryWrapper(&value->m_data);
+          bdMemory::deallocate(value);
+          value = pNVar2;
         }
-        ppNVar5 = ppNVar5 + 1;
-        uVar6 = uVar6 - 1;
-      } while (uVar6 != 0);
+        ppNVar4 = ppNVar4 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    bdMemory::deallocate(ppNVar2);
+    bdMemory::deallocate(p);
   }
   return;
 }
@@ -4185,43 +4177,43 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::resiz
 
 void __thiscall
 bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::resize
-          (bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass> *this,uint param_1)
+          (bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass> *this,uint newSize)
 
 {
   uint uVar1;
-  Node **ppNVar2;
-  Node *pNVar3;
-  Node *pNVar4;
-  uint uVar5;
-  Node **ppNVar6;
-  ulonglong uVar7;
+  Node **p;
+  Node *pNVar2;
+  Node *value;
+  uint uVar3;
+  Node **ppNVar4;
+  ulonglong uVar5;
   
-  ppNVar2 = this->m_map;
+  p = this->m_map;
   uVar1 = this->m_capacity;
-  uVar5 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar5) {
-    this->m_capacity = uVar5;
-    this->m_threshold = (uint)(longlong)((float)uVar5 * this->m_loadFactor);
-    ppNVar6 = bdMemory::allocate((ulonglong)uVar5 * 8);
-    this->m_map = ppNVar6;
+  uVar3 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar3) {
+    this->m_capacity = uVar3;
+    this->m_threshold = (uint)(longlong)((float)uVar3 * this->m_loadFactor);
+    ppNVar4 = bdMemory::allocate((ulonglong)uVar3 * 8);
+    this->m_map = ppNVar4;
     this->m_size = 0;
-    memset(ppNVar6,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar4,0,(ulonglong)this->m_capacity << 3);
     if (uVar1 != 0) {
-      uVar7 = (ulonglong)uVar1;
-      ppNVar6 = ppNVar2;
+      uVar5 = (ulonglong)uVar1;
+      ppNVar4 = p;
       do {
-        pNVar4 = *ppNVar6;
-        while (pNVar4 != (Node *)0x0) {
-          put(this,&pNVar4->m_key,&pNVar4->m_data);
-          pNVar3 = pNVar4->m_next;
-          bdMemory::deallocate(pNVar4);
-          pNVar4 = pNVar3;
+        value = *ppNVar4;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar2 = value->m_next;
+          bdMemory::deallocate(value);
+          value = pNVar2;
         }
-        ppNVar6 = ppNVar6 + 1;
-        uVar7 = uVar7 - 1;
-      } while (uVar7 != 0);
+        ppNVar4 = ppNVar4 + 1;
+        uVar5 = uVar5 - 1;
+      } while (uVar5 != 0);
     }
-    bdMemory::deallocate(ppNVar2);
+    bdMemory::deallocate(p);
   }
   return;
 }
@@ -4232,63 +4224,63 @@ bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::resize
 void __thiscall
 bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>::
 resize(bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>,bdCommonAddrHash>
-       *this,uint param_1)
+       *this,uint newSize)
 
 {
   longlong *plVar1;
   uint uVar2;
-  Node **ppNVar3;
-  Node *pNVar4;
-  bdCommonAddr *pbVar5;
-  Node *this_00;
-  longlong lVar6;
-  uint uVar7;
-  Node **ppNVar8;
-  ulonglong uVar9;
+  Node **p;
+  Node *pNVar3;
+  bdCommonAddr *pbVar4;
+  Node *value;
+  longlong lVar5;
+  uint uVar6;
+  Node **ppNVar7;
+  ulonglong uVar8;
   
-  ppNVar3 = this->m_map;
+  p = this->m_map;
   uVar2 = this->m_capacity;
-  uVar7 = bdBitOperations::nextPowerOf2(param_1);
-  if (this->m_capacity < uVar7) {
-    this->m_capacity = uVar7;
-    this->m_threshold = (uint)(longlong)((float)uVar7 * this->m_loadFactor);
-    ppNVar8 = bdMemory::allocate((ulonglong)uVar7 * 8);
-    this->m_map = ppNVar8;
+  uVar6 = bdBitOperations::nextPowerOf2(newSize);
+  if (this->m_capacity < uVar6) {
+    this->m_capacity = uVar6;
+    this->m_threshold = (uint)(longlong)((float)uVar6 * this->m_loadFactor);
+    ppNVar7 = bdMemory::allocate((ulonglong)uVar6 * 8);
+    this->m_map = ppNVar7;
     this->m_size = 0;
-    memset(ppNVar8,0,(ulonglong)this->m_capacity << 3);
+    memset(ppNVar7,0,(ulonglong)this->m_capacity << 3);
     if (uVar2 != 0) {
-      uVar9 = (ulonglong)uVar2;
-      ppNVar8 = ppNVar3;
+      uVar8 = (ulonglong)uVar2;
+      ppNVar7 = p;
       do {
-        this_00 = *ppNVar8;
-        while (this_00 != (Node *)0x0) {
-          put(this,&this_00->m_key,&this_00->m_data);
-          pNVar4 = this_00->m_next;
-          pbVar5 = (this_00->m_key).m_ptr;
-          if (pbVar5 != (bdCommonAddr *)0x0) {
+        value = *ppNVar7;
+        while (value != (Node *)0x0) {
+          put(this,&value->m_key,&value->m_data);
+          pNVar3 = value->m_next;
+          pbVar4 = (value->m_key).m_ptr;
+          if (pbVar4 != (bdCommonAddr *)0x0) {
             LOCK();
-            plVar1 = &pbVar5->_padding_;
-            lVar6 = *plVar1;
+            plVar1 = &pbVar4->_padding_;
+            lVar5 = *plVar1;
             *(int *)plVar1 = (int)*plVar1 + -1;
             UNLOCK();
-            if ((int)lVar6 == 1) {
-              pbVar5 = (this_00->m_key).m_ptr;
-              if (pbVar5 != (bdCommonAddr *)0x0) {
-                (**(code **)pbVar5->_padding_)(pbVar5,1);
+            if ((int)lVar5 == 1) {
+              pbVar4 = (value->m_key).m_ptr;
+              if (pbVar4 != (bdCommonAddr *)0x0) {
+                (**(code **)pbVar4->_padding_)(pbVar4,1);
               }
-              (this_00->m_key).m_ptr = (bdCommonAddr *)0x0;
+              (value->m_key).m_ptr = (bdCommonAddr *)0x0;
             }
           }
           bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>::~bdArray<bdQoSProbe::bdQoSProbeEntryWrapper>
-                    (&this_00->m_data);
-          bdMemory::deallocate(this_00);
-          this_00 = pNVar4;
+                    (&value->m_data);
+          bdMemory::deallocate(value);
+          value = pNVar3;
         }
-        ppNVar8 = ppNVar8 + 1;
-        uVar9 = uVar9 - 1;
-      } while (uVar9 != 0);
+        ppNVar7 = ppNVar7 + 1;
+        uVar8 = uVar8 - 1;
+      } while (uVar8 != 0);
     }
-    bdMemory::deallocate(ppNVar3);
+    bdMemory::deallocate(p);
   }
   return;
 }
@@ -4300,14 +4292,14 @@ resize(bdHashMap<bdReference<bdCommonAddr>,bdArray<bdQoSProbe::bdQoSProbeEntryWr
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-bdQoSProbe::sendRequest(bdQoSProbe *this,bool *param_1,bdQoSProbeEntryWrapper *param_2,uint param_3)
+bdQoSProbe::sendRequest(bdQoSProbe *this,bool *stopProcessing,bdQoSProbeEntryWrapper *entry,uint id)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
   uint uVar4;
-  uint uVar5;
+  uint __formal;
   undefined1 auStackY_5e8 [32];
   uint local_598 [2];
   bdQoSRequestPacket local_590;
@@ -4319,27 +4311,27 @@ bdQoSProbe::sendRequest(bdQoSProbe *this,bool *param_1,bdQoSProbeEntryWrapper *p
   uVar3 = 0;
   local_598[0] = 0;
   uVar4 = 0;
-  if (&param_2->m_id != (bdSecurityID *)0x0) {
-    uVar4 = *(uint *)(param_2->m_id).ab;
+  if (&entry->m_id != (bdSecurityID *)0x0) {
+    uVar4 = *(uint *)(entry->m_id).ab;
   }
-  bdQoSRequestPacket::bdQoSRequestPacket(&local_590,uVar4,param_3);
-  if ((param_2->m_numRepliesExpected != 0) &&
-     (param_2->m_numRepliesExpected - 1 == param_2->m_numRepliesReceived)) {
+  bdQoSRequestPacket::bdQoSRequestPacket(&local_590,uVar4,id);
+  if ((entry->m_numRepliesExpected != 0) &&
+     (entry->m_numRepliesExpected - 1 == entry->m_numRepliesReceived)) {
     bdQoSRequestPacket::setRequestingData(&local_590,true);
   }
   bVar1 = bdQoSRequestPacket::serialize(&local_590,local_558,0x508,local_598[0],local_598);
   uVar4 = (this->m_useMultiplePacketsPerProbe != false) + 1;
-  uVar5 = (local_598[0] + 0x1c) * uVar4;
+  __formal = (local_598[0] + 0x1c) * uVar4;
   if (bVar1) {
-    bVar1 = bdServiceBandwidthArbitrator::allowedSend(this->m_bandArb,uVar5);
+    bVar1 = bdServiceBandwidthArbitrator::allowedSend(this->m_bandArb,__formal);
     if (bVar1) {
-      bdAddr::toString(&param_2->m_realAddr,local_570,0x16);
+      bdAddr::toString(&entry->m_realAddr,local_570,0x16);
       bdLogMessage(BD_LOG_INFO,"info/","bdSocket/qos",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdqos\\bdqosprobe.cpp"
                    ,"bdQoSProbe::sendRequest",0x22e,"Sending QOS packet to %s secId %u");
       do {
         iVar2 = bdRoutingLayer::sendTo
-                          (this->m_routingLayer,&param_2->m_realAddr,local_558,local_598[0]);
+                          (this->m_routingLayer,&entry->m_realAddr,local_558,local_598[0]);
         if (iVar2 < 0) {
           bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/qos",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdqos\\bdqosprobe.cpp"
@@ -4348,12 +4340,12 @@ bdQoSProbe::sendRequest(bdQoSProbe *this,bool *param_1,bdQoSProbeEntryWrapper *p
         }
         uVar3 = uVar3 + 1;
       } while (uVar3 < uVar4);
-      param_2->m_retries = param_2->m_retries + 1;
-      bdStopwatch::start(&param_2->m_lastTry);
-      bdServiceBandwidthArbitrator::send(this->m_bandArb,uVar5);
+      entry->m_retries = entry->m_retries + 1;
+      bdStopwatch::start(&entry->m_lastTry);
+      bdServiceBandwidthArbitrator::send(this->m_bandArb,__formal);
     }
     else {
-      *param_1 = true;
+      *stopProcessing = true;
       bdLogMessage(BD_LOG_INFO,"info/","bdSocket/qos",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdqos\\bdqosprobe.cpp"
                    ,"bdQoSProbe::sendRequest",0x242,
@@ -4364,7 +4356,7 @@ bdQoSProbe::sendRequest(bdQoSProbe *this,bool *param_1,bdQoSProbeEntryWrapper *p
     bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/qos",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdqos\\bdqosprobe.cpp"
                  ,"bdQoSProbe::sendRequest",0x226,"Failed to put the probe packet into a buffer.");
-    *param_1 = true;
+    *stopProcessing = true;
   }
   return;
 }
@@ -4376,7 +4368,7 @@ bdQoSProbe::sendRequest(bdQoSProbe *this,bool *param_1,bdQoSProbeEntryWrapper *p
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdQoSProbe::handleRequest(bdQoSProbe *this,bdQoSRequestPacket *param_1,bdAddr *param_2,int param_3)
+bdQoSProbe::handleRequest(bdQoSProbe *this,bdQoSRequestPacket *packet,bdAddr *addr,int packetSize)
 
 {
   bdServiceBandwidthArbitrator *this_00;
@@ -4392,13 +4384,13 @@ bdQoSProbe::handleRequest(bdQoSProbe *this,bdQoSRequestPacket *param_1,bdAddr *p
   ulonglong uVar6;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  bVar1 = processRequestPackets(this,param_1,param_2,param_3);
+  bVar1 = processRequestPackets(this,packet,addr,packetSize);
   if (this->m_listenState != BD_QOS_OFF) {
     if (this->m_status != BD_QOS_PROBE_UNINITIALIZED) {
       bVar2 = bdServiceBandwidthArbitrator::allowedSend(this->m_bandArb,0x1c);
       uVar7 = 0;
       if (bVar2) {
-        uVar3 = bdQoSRequestPacket::getSecId(param_1);
+        uVar3 = bdQoSRequestPacket::getSecId(packet);
         uVar4 = (this->m_secids).m_size;
         if (uVar4 != 0) {
           uVar6 = uVar7;
@@ -4409,13 +4401,13 @@ bdQoSProbe::handleRequest(bdQoSProbe *this,bdQoSRequestPacket *param_1,bdAddr *p
               bVar2 = bdServiceBandwidthArbitrator::allowedSend(this_00,uVar4 + 0x1c);
               if ((bVar2) && (this->m_useMultiplePacketsPerProbe == false)) {
                 bdQosProbeHost::bdQosProbeHost(&local_128);
-                local_128.m_id = bdQoSRequestPacket::getId(param_1);
-                local_128.m_secid = bdQoSRequestPacket::getSecId(param_1);
-                local_128.m_probeTimestamp = bdQoSRequestPacket::getTimestamp(param_1);
-                local_128.m_needToSendData = bdQoSRequestPacket::getRequestingData(param_1);
-                bVar1 = sendReply(this,param_2,&local_128);
-                bVar2 = bdQoSRequestPacket::getRequestingData(param_1);
-                uVar4 = bdQoSRequestPacket::getSecId(param_1);
+                local_128.m_id = bdQoSRequestPacket::getId(packet);
+                local_128.m_secid = bdQoSRequestPacket::getSecId(packet);
+                local_128.m_probeTimestamp = bdQoSRequestPacket::getTimestamp(packet);
+                local_128.m_needToSendData = bdQoSRequestPacket::getRequestingData(packet);
+                bVar1 = sendReply(this,addr,&local_128);
+                bVar2 = bdQoSRequestPacket::getRequestingData(packet);
+                uVar4 = bdQoSRequestPacket::getSecId(packet);
                 logProbeRequests(this,uVar4,bVar2);
                 return bVar1;
               }
@@ -4426,7 +4418,7 @@ bdQoSProbe::handleRequest(bdQoSProbe *this,bdQoSRequestPacket *param_1,bdAddr *p
           } while (uVar5 < uVar4);
         }
       }
-      uVar3 = bdQoSRequestPacket::getSecId(param_1);
+      uVar3 = bdQoSRequestPacket::getSecId(packet);
       uVar4 = (this->m_secids).m_size;
       if (uVar4 != 0) {
         do {
@@ -4437,7 +4429,7 @@ bdQoSProbe::handleRequest(bdQoSProbe *this,bdQoSRequestPacket *param_1,bdAddr *p
           uVar7 = (ulonglong)uVar5;
         } while (uVar5 < uVar4);
       }
-      bdQoSRequestPacket::getSecId(param_1);
+      bdQoSRequestPacket::getSecId(packet);
       bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/qos",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdqos\\bdqosprobe.cpp"
                    ,"bdQoSProbe::handleRequest",0x268,
@@ -4459,7 +4451,7 @@ bdQoSProbe::handleRequest(bdQoSProbe *this,bdQoSRequestPacket *param_1,bdAddr *p
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdQoSProbe::handleReply(bdQoSProbe *this,bdQoSReplyPacket *param_1,bdAddr *param_2,uint param_3)
+bdQoSProbe::handleReply(bdQoSProbe *this,bdQoSReplyPacket *packet,bdAddr *addr,uint packetSize)
 
 {
   bdAtomic<unsigned_int> *pbVar1;
@@ -4470,10 +4462,10 @@ bdQoSProbe::handleReply(bdQoSProbe *this,bdQoSReplyPacket *param_1,bdAddr *param
   bool bVar6;
   uint uVar7;
   Node *pNVar8;
-  Node *pNVar9;
-  float fVar10;
+  Node *__that;
+  float fVar9;
   undefined1 auStackY_328 [32];
-  char *pcVar11;
+  char *format;
   Node *local_2e0;
   undefined8 local_2d8;
   bdQoSProbeEntryWrapper local_2c8;
@@ -4481,14 +4473,14 @@ bdQoSProbe::handleReply(bdQoSProbe *this,bdQoSReplyPacket *param_1,bdAddr *param
   
   local_2d8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_328;
-  pNVar9 = (Node *)0x0;
+  __that = (Node *)0x0;
   bVar5 = this->m_useMultiplePacketsPerProbe;
   if (this->m_status == BD_QOS_PROBE_UNINITIALIZED) {
-    pcVar11 = "Cannot handle request when in uninitialized state";
+    format = "Cannot handle request when in uninitialized state";
     uVar7 = 0x275;
   }
   else {
-    uVar7 = bdQoSReplyPacket::getId(param_1);
+    uVar7 = bdQoSReplyPacket::getId(packet);
     if ((this->m_probesProbing).m_size != 0) {
       for (pNVar8 = (this->m_probesProbing).m_map
                     [(this->m_probesProbing).m_capacity - 1 &
@@ -4512,7 +4504,7 @@ bdQoSProbe::handleReply(bdQoSProbe *this,bdQoSReplyPacket *param_1,bdAddr *param
           pbVar1 = &(this->m_probesProbing).m_numIterators;
           pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + -1);
           UNLOCK();
-          uVar7 = bdQoSReplyPacket::getId(param_1);
+          uVar7 = bdQoSReplyPacket::getId(packet);
           if (((this->m_probesProbing).m_size == 0) ||
              (pNVar8 = (this->m_probesProbing).m_map
                        [((((uVar7 & 0xff) * 0x1000193 ^ uVar7 >> 8 & 0xff) * 0x1000193 ^
@@ -4523,7 +4515,7 @@ bdQoSProbe::handleReply(bdQoSProbe *this,bdQoSReplyPacket *param_1,bdAddr *param
         }
       }
     }
-    pcVar11 = "Received probe reply with invalid id.";
+    format = "Received probe reply with invalid id.";
     uVar7 = 0x2a8;
   }
   goto LAB_1437353f2;
@@ -4534,63 +4526,62 @@ LAB_143735500:
       pbVar1 = &(this->m_probesProbing).m_numIterators;
       pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + 1);
       UNLOCK();
-      pNVar9 = pNVar8;
+      __that = pNVar8;
       break;
     }
   }
 LAB_143735527:
-  local_2e0 = pNVar9;
-  bVar6 = bdSockAddr::compare(&(pNVar9->m_data).m_realAddr.m_address,&param_2->m_address,true);
+  local_2e0 = __that;
+  bVar6 = bdSockAddr::compare(&(__that->m_data).m_realAddr.m_address,&addr->m_address,true);
   if (bVar6) {
-    pbVar2 = &(pNVar9->m_data).m_currentProbe;
+    pbVar2 = &(__that->m_data).m_currentProbe;
     pbVar2->m_numPacketsReceived = pbVar2->m_numPacketsReceived + 1;
-    fVar10 = bdQoSReplyPacket::getElapsedTime(param_1);
-    fVar4 = (pNVar9->m_data).m_minLatency;
-    if ((fVar4 == 2.1474836e+09) || (fVar10 < fVar4)) {
-      (pNVar9->m_data).m_minLatency = fVar10;
+    fVar9 = bdQoSReplyPacket::getElapsedTime(packet);
+    fVar4 = (__that->m_data).m_minLatency;
+    if ((fVar4 == 2.1474836e+09) || (fVar9 < fVar4)) {
+      (__that->m_data).m_minLatency = fVar9;
     }
-    (pNVar9->m_data).m_latency = fVar10 + (pNVar9->m_data).m_latency;
-    (pNVar9->m_data).m_replies[(pNVar9->m_data).m_numRepliesReceived] = fVar10;
-    puVar3 = &(pNVar9->m_data).m_numRepliesReceived;
+    (__that->m_data).m_latency = fVar9 + (__that->m_data).m_latency;
+    (__that->m_data).m_replies[(__that->m_data).m_numRepliesReceived] = fVar9;
+    puVar3 = &(__that->m_data).m_numRepliesReceived;
     *puVar3 = *puVar3 + 1;
-    if ((bVar5 != false) + 1 <= (pNVar9->m_data).m_currentProbe.m_numPacketsReceived) {
-      bdQoSProbeEntryWrapper::bdQoSProbeEntryWrapper(&local_2c8,&pNVar9->m_data);
+    if ((bVar5 != false) + 1 <= (__that->m_data).m_currentProbe.m_numPacketsReceived) {
+      bdQoSProbeEntryWrapper::bdQoSProbeEntryWrapper(&local_2c8,&__that->m_data);
       bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::remove
                 (&this->m_probesProbing,&local_2e0);
       bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::releaseIterator
                 (&this->m_probesProbing,local_2e0);
-      singleProbeComplete(this,param_1,&local_2c8,param_3);
+      singleProbeComplete(this,packet,&local_2c8,packetSize);
       bdQoSTelemetry::setResult(&local_2c8.m_telemetry,BD_SUCCESS);
       bdTelemetry::addQoS(&local_2c8.m_telemetry);
       bdQoSProbeEntryWrapper::~bdQoSProbeEntryWrapper(&local_2c8);
       return true;
     }
-    bdStopwatch::start(&(pNVar9->m_data).m_currentProbe.m_timer);
+    bdStopwatch::start(&(__that->m_data).m_currentProbe.m_timer);
     bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::releaseIterator
-              (&this->m_probesProbing,pNVar9);
+              (&this->m_probesProbing,__that);
     return true;
   }
-  pcVar11 = "Received probe reply with spoofed id?";
+  format = "Received probe reply with spoofed id?";
   uVar7 = 0x2a2;
 LAB_1437353f2:
   bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/qos",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdqos\\bdqosprobe.cpp"
-               ,"bdQoSProbe::handleReply",uVar7,pcVar11);
+               ,"bdQoSProbe::handleReply",uVar7,format);
   return false;
 }
 
 
 // 143735D60  listen  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.cpp:689)
 
-bool __thiscall
-bdQoSProbe::listen(bdQoSProbe *this,bdSecurityID *param_1,uchar *param_2,uint param_3)
+bool __thiscall bdQoSProbe::listen(bdQoSProbe *this,bdSecurityID *secid,uchar *data,uint dataSize)
 
 {
   bool bVar1;
   
-  bVar1 = bdQoSReplyPacket::setData(&this->m_replyData,param_2,param_3);
+  bVar1 = bdQoSReplyPacket::setData(&this->m_replyData,data,dataSize);
   if (bVar1) {
-    registerSecId(this,param_1);
+    registerSecId(this,secid);
     this->m_listenState = BD_QOS_ENABLED;
     bdQoSReplyPacket::setEnabled(&this->m_replyData,true);
     bdLogMessage(BD_LOG_INFO,"info/","bdSocket/qos",
@@ -4608,7 +4599,7 @@ bdQoSProbe::listen(bdQoSProbe *this,bdSecurityID *param_1,uchar *param_2,uint pa
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-bdQoSProbe::listen(bdQoSProbe *this,bdFastArray<bdSecurityID> *param_1,uchar *param_2,uint param_3)
+bdQoSProbe::listen(bdQoSProbe *this,bdFastArray<bdSecurityID> *secids,uchar *data,uint dataSize)
 
 {
   bool bVar1;
@@ -4619,20 +4610,20 @@ bdQoSProbe::listen(bdQoSProbe *this,bdFastArray<bdSecurityID> *param_1,uchar *pa
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  bVar1 = bdQoSReplyPacket::setData(&this->m_replyData,param_2,param_3);
+  bVar1 = bdQoSReplyPacket::setData(&this->m_replyData,data,dataSize);
   if (bVar1) {
     uVar3 = 0;
-    if (param_1->m_size != 0) {
+    if (secids->m_size != 0) {
       do {
         bdSecurityID::bdSecurityID(&local_40);
-        if ((uint)uVar3 < param_1->m_size) {
-          local_40.ab = *&param_1->m_data[uVar3].ab;
+        if ((uint)uVar3 < secids->m_size) {
+          local_40.ab = *&secids->m_data[uVar3].ab;
         }
         registerSecId(this,&local_40);
         bdSecurityID::~bdSecurityID(&local_40);
         uVar2 = (uint)uVar3 + 1;
         uVar3 = (ulonglong)uVar2;
-      } while (uVar2 < param_1->m_size);
+      } while (uVar2 < secids->m_size);
     }
     this->m_listenState = BD_QOS_ENABLED;
     bdQoSReplyPacket::setEnabled(&this->m_replyData,true);
@@ -4650,7 +4641,7 @@ bdQoSProbe::listen(bdQoSProbe *this,bdFastArray<bdSecurityID> *param_1,uchar *pa
 
 // 143738EB0  registerSecId  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.cpp:727)
 
-void __thiscall bdQoSProbe::registerSecId(bdQoSProbe *this,bdSecurityID *param_1)
+void __thiscall bdQoSProbe::registerSecId(bdQoSProbe *this,bdSecurityID *secid)
 
 {
   uint *puVar1;
@@ -4665,7 +4656,7 @@ void __thiscall bdQoSProbe::registerSecId(bdQoSProbe *this,bdSecurityID *param_1
   uint uVar10;
   uint uVar11;
   uint uVar12;
-  bool bVar13;
+  bool expr;
   undefined4 uStack_24;
   
   bdLogMessage(BD_LOG_INFO,"info/","bdSocket/qos",
@@ -4673,8 +4664,8 @@ void __thiscall bdQoSProbe::registerSecId(bdQoSProbe *this,bdSecurityID *param_1
                ,"bdQoSProbe::registerSecId",0x2d8,"Registering new security ID with listener.");
   pbVar7 = (bdQoSHostStats *)0x0;
   uVar11 = 0;
-  if (param_1 != (bdSecurityID *)0x0) {
-    uVar11 = *(uint *)param_1->ab;
+  if (secid != (bdSecurityID *)0x0) {
+    uVar11 = *(uint *)secid->ab;
   }
   uVar10 = (this->m_secids).m_capacity;
   if ((this->m_secids).m_size == uVar10) {
@@ -4703,10 +4694,10 @@ void __thiscall bdQoSProbe::registerSecId(bdQoSProbe *this,bdSecurityID *param_1
   puVar1 = &(this->m_secids).m_size;
   *puVar1 = *puVar1 + 1;
   if ((this->m_statsPerSession).m_size != 0) {
-    bVar13 = (this->m_statsPerSession).m_size != 0;
+    expr = (this->m_statsPerSession).m_size != 0;
     pbVar6 = pbVar7;
     do {
-      bdHandleAssert(bVar13,"rangeCheck(i)",
+      bdHandleAssert(expr,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<struct bdQoSHostStats>::operator []",0x68,
                      "bdArray<T>::operator[], rangecheck failed");
@@ -4715,7 +4706,7 @@ void __thiscall bdQoSProbe::registerSecId(bdQoSProbe *this,bdSecurityID *param_1
       }
       uVar10 = (int)pbVar6 + 1;
       pbVar6 = (bdQoSHostStats *)(ulonglong)uVar10;
-      bVar13 = true;
+      expr = true;
     } while (uVar10 < (this->m_statsPerSession).m_size);
   }
   uVar12 = (this->m_statsPerSession).m_size;
@@ -4786,12 +4777,12 @@ void __thiscall bdQoSProbe::registerSecId(bdQoSProbe *this,bdSecurityID *param_1
 
 // 14373A4D0  setData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.cpp:742)
 
-bool __thiscall bdQoSProbe::setData(bdQoSProbe *this,uchar *param_1,uint param_2)
+bool __thiscall bdQoSProbe::setData(bdQoSProbe *this,uchar *data,uint dataSize)
 
 {
   bool bVar1;
   
-  bVar1 = bdQoSReplyPacket::setData(&this->m_replyData,param_1,param_2);
+  bVar1 = bdQoSReplyPacket::setData(&this->m_replyData,data,dataSize);
   return bVar1;
 }
 
@@ -4860,11 +4851,11 @@ bool __thiscall bdQoSProbe::isInitialized(bdQoSProbe *this)
 
 // 14373B050  shrinkSecId  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.cpp:781)
 
-uint __thiscall bdQoSProbe::shrinkSecId(bdQoSProbe *this,bdSecurityID *param_1)
+uint __thiscall bdQoSProbe::shrinkSecId(bdQoSProbe *this,bdSecurityID *id)
 
 {
-  if (param_1 != (bdSecurityID *)0x0) {
-    return *(uint *)param_1->ab;
+  if (id != (bdSecurityID *)0x0) {
+    return *(uint *)id->ab;
   }
   return 0;
 }
@@ -4893,7 +4884,7 @@ void __thiscall bdQoSProbe::cancelProbes(bdQoSProbe *this)
   Node *pNVar15;
   ulonglong uVar16;
   uint uVar17;
-  bool bVar18;
+  bool expr;
   longlong local_res8;
   longlong local_res10 [2];
   longlong *local_50;
@@ -5034,8 +5025,8 @@ LAB_143733257:
       if ((int)uVar16 != 0) {
         do {
           this_00 = this->m_natTrav;
-          bVar18 = uVar17 < (uint)uVar16;
-          bdHandleAssert(bVar18,"rangeCheck(i)",
+          expr = uVar17 < (uint)uVar16;
+          bdHandleAssert(expr,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<class bdReference<class bdCommonAddr> >::operator []",0x68,
                          "bdArray<T>::operator[], rangecheck failed");
@@ -5047,7 +5038,7 @@ LAB_143733257:
             uVar16 = (ulonglong)uStack_44;
           }
           bdNATTravClient::cancelConnect(this_00,(bdCommonAddr *)&local_res8);
-          bdHandleAssert(bVar18,"rangeCheck(i)",
+          bdHandleAssert(expr,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<class bdReference<class bdCommonAddr> >::operator []",0x68,
                          "bdArray<T>::operator[], rangecheck failed");
@@ -5105,7 +5096,7 @@ LAB_143733257:
 
 // 143732980  cancelProbes  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.cpp:819)
 
-void __thiscall bdQoSProbe::cancelProbes(bdQoSProbe *this,bdSecurityID *param_1)
+void __thiscall bdQoSProbe::cancelProbes(bdQoSProbe *this,bdSecurityID *id)
 
 {
   int *piVar1;
@@ -5257,7 +5248,7 @@ LAB_143732b5d:
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<struct bdQoSProbe::bdQoSProbeEntryWrapper>::operator []",0x68,
                          "bdArray<T>::operator[], rangecheck failed");
-          bVar20 = bdSecurityID::operator==(&(this_01->m_data).m_data[uVar19].m_id,param_1);
+          bVar20 = bdSecurityID::operator==(&(this_01->m_data).m_data[uVar19].m_id,id);
           if (bVar20) {
             uVar11 = (this_01->m_data).m_size;
             if ((uint)uVar19 < uVar11) {
@@ -5321,7 +5312,7 @@ LAB_143732c53:
     }
     pNVar9 = ppNVar17[uVar19];
     while (local_res20 = pNVar9, pNVar10 = local_res20, local_res20 != (Node *)0x0) {
-      bVar20 = bdSecurityID::operator==(&(local_res20->m_data).m_id,param_1);
+      bVar20 = bdSecurityID::operator==(&(local_res20->m_data).m_id,id);
       if (bVar20) {
         bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::remove
                   (&this->m_probesProbing,&local_res20);
@@ -5430,7 +5421,7 @@ LAB_143732d74:
 
 void __thiscall
 bdQoSProbe::singleProbeComplete
-          (bdQoSProbe *this,bdQoSReplyPacket *param_1,bdQoSProbeEntryWrapper *param_2,uint param_3)
+          (bdQoSProbe *this,bdQoSReplyPacket *packet,bdQoSProbeEntryWrapper *entry,uint packetSize)
 
 {
   longlong *plVar1;
@@ -5466,59 +5457,59 @@ bdQoSProbe::singleProbeComplete
   
   local_170 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_198;
-  fVar6 = bdStopwatch::getElapsedTimeInSeconds(&(param_2->m_currentProbe).m_timer);
+  fVar6 = bdStopwatch::getElapsedTimeInSeconds(&(entry->m_currentProbe).m_timer);
   if ((fVar6 == 0.0) || (this->m_useMultiplePacketsPerProbe == false)) {
     iVar5 = -1;
   }
   else {
-    iVar5 = (int)(longlong)((float)(param_3 * 8 + 0xe0) / fVar6);
+    iVar5 = (int)(longlong)((float)(packetSize * 8 + 0xe0) / fVar6);
   }
-  param_2->m_bandwidthDown = param_2->m_bandwidthDown + iVar5;
-  uVar4 = bdQoSReplyPacket::getBandwidth(param_1);
-  param_2->m_bandwidthUp = param_2->m_bandwidthUp + uVar4;
+  entry->m_bandwidthDown = entry->m_bandwidthDown + iVar5;
+  uVar4 = bdQoSReplyPacket::getBandwidth(packet);
+  entry->m_bandwidthUp = entry->m_bandwidthUp + uVar4;
   uVar4 = (this->m_useMultiplePacketsPerProbe != false) + 1;
-  if (param_2->m_numRepliesReceived < param_2->m_numRepliesExpected) {
-    param_2->m_retries = 0;
-    (param_2->m_currentProbe).m_numPacketsReceived = 0;
-    (param_2->m_currentProbe).m_bandwidthUp = 0;
-    (param_2->m_currentProbe).m_bandwidthDown = 0;
-    (param_2->m_currentProbe).m_timeBetweenPackets = 0;
-    (param_2->m_currentProbe).m_minLatency = 2.1474836e+09;
-    (param_2->m_currentProbe).m_latency = 2.1474836e+09;
-    bdStopwatch::reset(&(param_2->m_currentProbe).m_timer);
-    bdStopwatch::reset(&param_2->m_lastTry);
+  if (entry->m_numRepliesReceived < entry->m_numRepliesExpected) {
+    entry->m_retries = 0;
+    (entry->m_currentProbe).m_numPacketsReceived = 0;
+    (entry->m_currentProbe).m_bandwidthUp = 0;
+    (entry->m_currentProbe).m_bandwidthDown = 0;
+    (entry->m_currentProbe).m_timeBetweenPackets = 0;
+    (entry->m_currentProbe).m_minLatency = 2.1474836e+09;
+    (entry->m_currentProbe).m_latency = 2.1474836e+09;
+    bdStopwatch::reset(&(entry->m_currentProbe).m_timer);
+    bdStopwatch::reset(&entry->m_lastTry);
     local_178[0] = this->m_nextProbeId;
     this->m_nextProbeId = local_178[0] + 1;
     bdHashMap<unsigned_int,bdQoSProbe::bdQoSProbeEntryWrapper,bdHashingClass>::put
-              (&this->m_probesProbing,local_178,param_2);
+              (&this->m_probesProbing,local_178,entry);
   }
   else {
-    uVar2 = (ulonglong)param_2->m_numRepliesReceived / (ulonglong)uVar4;
+    uVar2 = (ulonglong)entry->m_numRepliesReceived / (ulonglong)uVar4;
     bdQoSProbeInfo::bdQoSProbeInfo((bdQoSProbeInfo *)local_168);
     local_54 = 0.0;
-    local_168._8_8_ = *(undefined8 *)&(param_2->m_realAddr).m_address.inUn;
-    local_168._16_8_ = (param_2->m_realAddr).m_address.inUn.m_sockaddrStorage.__ss_align;
-    local_168._24_8_ = *(undefined8 *)((longlong)&(param_2->m_realAddr).m_address.inUn + 0x10);
-    local_168._32_8_ = *(undefined8 *)((longlong)&(param_2->m_realAddr).m_address.inUn + 0x18);
-    local_140._0_8_ = *(undefined8 *)((longlong)&(param_2->m_realAddr).m_address.inUn + 0x20);
+    local_168._8_8_ = *(undefined8 *)&(entry->m_realAddr).m_address.inUn;
+    local_168._16_8_ = (entry->m_realAddr).m_address.inUn.m_sockaddrStorage.__ss_align;
+    local_168._24_8_ = *(undefined8 *)((longlong)&(entry->m_realAddr).m_address.inUn + 0x10);
+    local_168._32_8_ = *(undefined8 *)((longlong)&(entry->m_realAddr).m_address.inUn + 0x18);
+    local_140._0_8_ = *(undefined8 *)((longlong)&(entry->m_realAddr).m_address.inUn + 0x20);
     local_140.m_sockaddrStorage.__ss_align =
-         *(undefined8 *)((longlong)&(param_2->m_realAddr).m_address.inUn + 0x28);
-    local_140._16_8_ = *(undefined8 *)((longlong)&(param_2->m_realAddr).m_address.inUn + 0x30);
-    local_140._24_8_ = *(undefined8 *)((longlong)&(param_2->m_realAddr).m_address.inUn + 0x38);
-    local_140._32_8_ = *(undefined8 *)((longlong)&(param_2->m_realAddr).m_address.inUn + 0x40);
-    local_140._40_8_ = *(undefined8 *)((longlong)&(param_2->m_realAddr).m_address.inUn + 0x48);
-    local_140._48_8_ = *(undefined8 *)((longlong)&(param_2->m_realAddr).m_address.inUn + 0x50);
-    local_140._56_8_ = *(undefined8 *)((longlong)&(param_2->m_realAddr).m_address.inUn + 0x58);
-    local_140._64_8_ = *(undefined8 *)((longlong)&(param_2->m_realAddr).m_address.inUn + 0x60);
-    local_140._72_8_ = *(undefined8 *)((longlong)&(param_2->m_realAddr).m_address.inUn + 0x68);
-    local_140._80_8_ = *(undefined8 *)((longlong)&(param_2->m_realAddr).m_address.inUn + 0x70);
-    local_140._88_8_ = *(undefined8 *)((longlong)&(param_2->m_realAddr).m_address.inUn + 0x78);
-    local_140._96_8_ = (param_2->m_realAddr).m_relayRoute.m_relayID;
-    local_140._104_4_ = (param_2->m_realAddr).m_relayRoute.m_relayRoutingID;
-    local_140._108_4_ = *(undefined4 *)&(param_2->m_realAddr).m_relayRoute.field_0xc;
-    local_140._112_4_ = (param_2->m_realAddr).m_type;
-    local_140._116_4_ = *(undefined4 *)&(param_2->m_realAddr).field_0x94;
-    if (param_2 != (bdQoSProbeEntryWrapper *)local_168) {
+         *(undefined8 *)((longlong)&(entry->m_realAddr).m_address.inUn + 0x28);
+    local_140._16_8_ = *(undefined8 *)((longlong)&(entry->m_realAddr).m_address.inUn + 0x30);
+    local_140._24_8_ = *(undefined8 *)((longlong)&(entry->m_realAddr).m_address.inUn + 0x38);
+    local_140._32_8_ = *(undefined8 *)((longlong)&(entry->m_realAddr).m_address.inUn + 0x40);
+    local_140._40_8_ = *(undefined8 *)((longlong)&(entry->m_realAddr).m_address.inUn + 0x48);
+    local_140._48_8_ = *(undefined8 *)((longlong)&(entry->m_realAddr).m_address.inUn + 0x50);
+    local_140._56_8_ = *(undefined8 *)((longlong)&(entry->m_realAddr).m_address.inUn + 0x58);
+    local_140._64_8_ = *(undefined8 *)((longlong)&(entry->m_realAddr).m_address.inUn + 0x60);
+    local_140._72_8_ = *(undefined8 *)((longlong)&(entry->m_realAddr).m_address.inUn + 0x68);
+    local_140._80_8_ = *(undefined8 *)((longlong)&(entry->m_realAddr).m_address.inUn + 0x70);
+    local_140._88_8_ = *(undefined8 *)((longlong)&(entry->m_realAddr).m_address.inUn + 0x78);
+    local_140._96_8_ = (entry->m_realAddr).m_relayRoute.m_relayID;
+    local_140._104_4_ = (entry->m_realAddr).m_relayRoute.m_relayRoutingID;
+    local_140._108_4_ = *(undefined4 *)&(entry->m_realAddr).m_relayRoute.field_0xc;
+    local_140._112_4_ = (entry->m_realAddr).m_type;
+    local_140._116_4_ = *(undefined4 *)&(entry->m_realAddr).field_0x94;
+    if (entry != (bdQoSProbeEntryWrapper *)local_168) {
       if ((bdCommonAddr *)local_168._0_8_ != (bdCommonAddr *)0x0) {
         LOCK();
         plVar1 = (longlong *)(local_168._0_8_ + 8);
@@ -5529,7 +5520,7 @@ bdQoSProbe::singleProbeComplete
           (**(code **)*(longlong *)local_168._0_8_)(local_168._0_8_,1);
         }
       }
-      local_168._0_8_ = (param_2->m_addr).m_ptr;
+      local_168._0_8_ = (entry->m_addr).m_ptr;
       if ((bdCommonAddr *)local_168._0_8_ != (bdCommonAddr *)0x0) {
         LOCK();
         *(int *)&((bdCommonAddr *)local_168._0_8_)->_padding_ =
@@ -5537,34 +5528,34 @@ bdQoSProbe::singleProbeComplete
         UNLOCK();
       }
     }
-    local_c0 = bdQoSReplyPacket::getData(param_1);
-    local_b8 = bdQoSReplyPacket::getDataSize(param_1);
-    local_b4 = bdQoSReplyPacket::getEnabled(param_1);
+    local_c0 = bdQoSReplyPacket::getData(packet);
+    local_b8 = bdQoSReplyPacket::getDataSize(packet);
+    local_b4 = bdQoSReplyPacket::getEnabled(packet);
     local_b4 = !local_b4;
-    local_a8 = param_2->m_minLatency;
-    local_a4 = param_2->m_numRepliesReceived;
-    local_140._120_4_ = param_2->m_latency / (float)local_a4;
-    local_a0.m_start = *(ulong64 *)param_2->m_replies;
-    afStack_98 = *(float (*) [2])(param_2->m_replies + 2);
-    afStack_90 = *(float (*) [2])(param_2->m_replies + 4);
-    afStack_88 = *(float (*) [2])(param_2->m_replies + 6);
-    local_80 = *(float (*) [2])(param_2->m_replies + 8);
-    afStack_78 = *(float (*) [2])(param_2->m_replies + 10);
-    afStack_70 = *(float (*) [2])(param_2->m_replies + 0xc);
-    afStack_68 = *(float (*) [2])(param_2->m_replies + 0xe);
+    local_a8 = entry->m_minLatency;
+    local_a4 = entry->m_numRepliesReceived;
+    local_140._120_4_ = entry->m_latency / (float)local_a4;
+    local_a0.m_start = *(ulong64 *)entry->m_replies;
+    afStack_98 = *(float (*) [2])(entry->m_replies + 2);
+    afStack_90 = *(float (*) [2])(entry->m_replies + 4);
+    afStack_88 = *(float (*) [2])(entry->m_replies + 6);
+    local_80 = *(float (*) [2])(entry->m_replies + 8);
+    afStack_78 = *(float (*) [2])(entry->m_replies + 10);
+    afStack_70 = *(float (*) [2])(entry->m_replies + 0xc);
+    afStack_68 = *(float (*) [2])(entry->m_replies + 0xe);
     local_60 = (float)uVar2;
-    local_5c = (float)(param_2->m_numRepliesExpected / uVar4);
-    local_58 = (float)param_2->m_retries;
+    local_5c = (float)(entry->m_numRepliesExpected / uVar4);
+    local_58 = (float)entry->m_retries;
     if (this->m_useMultiplePacketsPerProbe == false) {
       local_b0._0_4_ = ~BD_ADDR_DIRECT;
       local_b0._4_4_ = 0xffffffff;
     }
     else {
-      local_b0._4_4_ = (uint)(param_2->m_bandwidthUp / uVar2);
-      local_b0._0_4_ = (bdAddrType)(param_2->m_bandwidthDown / uVar2);
+      local_b0._4_4_ = (uint)(entry->m_bandwidthUp / uVar2);
+      local_b0._0_4_ = (bdAddrType)(entry->m_bandwidthDown / uVar2);
     }
-    bdQoSProbeInfo::operator=(&(param_2->m_telemetry).m_probeInfo,(bdQoSProbeInfo *)local_168);
-    (**(code **)((longlong)*param_2->m_listener + 8))(param_2->m_listener,local_168);
+    bdQoSProbeInfo::operator=(&(entry->m_telemetry).m_probeInfo,(bdQoSProbeInfo *)local_168);
+    (**(code **)((longlong)*entry->m_listener + 8))(entry->m_listener,local_168);
     if ((bdCommonAddr *)local_168._0_8_ != (bdCommonAddr *)0x0) {
       LOCK();
       plVar1 = (longlong *)(local_168._0_8_ + 8);
@@ -5591,19 +5582,19 @@ void __thiscall bdQoSProbe::checkHostProbes(bdQoSProbe *this)
   Node **ppNVar1;
   bdAtomic<unsigned_int> *pbVar2;
   bdServiceBandwidthArbitrator *this_00;
-  undefined1 auVar3 [8];
-  undefined1 auVar4 [16];
-  bool bVar5;
+  undefined1 p [8];
+  undefined1 auVar3 [16];
+  bool bVar4;
+  uint uVar5;
   uint uVar6;
-  uint uVar7;
+  Node *pNVar7;
   Node *pNVar8;
   Node *pNVar9;
   Node *pNVar10;
-  Node *pNVar11;
-  Node **ppNVar12;
-  Node *pNVar13;
-  undefined1 auVar14 [8];
-  float fVar15;
+  Node **ppNVar11;
+  Node *pNVar12;
+  undefined1 p_00 [8];
+  float fVar13;
   undefined1 auStackY_198 [32];
   undefined1 local_158 [8];
   Node *pNStack_150;
@@ -5616,52 +5607,52 @@ void __thiscall bdQoSProbe::checkHostProbes(bdQoSProbe *this)
   
   local_140 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_198;
-  pNVar10 = (Node *)0x0;
-  uVar6 = 0;
-  pNVar8 = pNVar10;
+  pNVar9 = (Node *)0x0;
+  uVar5 = 0;
+  pNVar7 = pNVar9;
   if ((this->m_probesProcessing).m_size != 0) {
-    uVar7 = (this->m_probesProcessing).m_capacity;
-    if (uVar7 != 0) {
+    uVar6 = (this->m_probesProcessing).m_capacity;
+    if (uVar6 != 0) {
       do {
-        uVar6 = (uint)pNVar8;
-        if ((this->m_probesProcessing).m_map[(longlong)pNVar8] != (Node *)0x0) break;
-        uVar6 = uVar6 + 1;
-        pNVar8 = (Node *)(ulonglong)uVar6;
-      } while (uVar6 < uVar7);
+        uVar5 = (uint)pNVar7;
+        if ((this->m_probesProcessing).m_map[(longlong)pNVar7] != (Node *)0x0) break;
+        uVar5 = uVar5 + 1;
+        pNVar7 = (Node *)(ulonglong)uVar5;
+      } while (uVar5 < uVar6);
     }
-    ppNVar12 = (this->m_probesProcessing).m_map;
-    if (ppNVar12[uVar6] != (Node *)0x0) {
+    ppNVar11 = (this->m_probesProcessing).m_map;
+    if (ppNVar11[uVar5] != (Node *)0x0) {
       LOCK();
       pbVar2 = &(this->m_probesProcessing).m_numIterators;
       pbVar2->m_value = (atomic<unsigned_int>)((int)pbVar2->m_value + 1);
       UNLOCK();
-      ppNVar12 = (this->m_probesProcessing).m_map;
+      ppNVar11 = (this->m_probesProcessing).m_map;
     }
-    pNVar8 = ppNVar12[uVar6];
+    pNVar7 = ppNVar11[uVar5];
   }
   _local_158 = (undefined1  [16])0x0;
   local_148 = 0;
   local_158 = (undefined1  [8])0x0;
-  auVar14 = local_158;
-  if (pNVar8 != (Node *)0x0) {
+  p_00 = local_158;
+  if (pNVar7 != (Node *)0x0) {
     pNStack_150 = (Node *)0x0;
-    pNVar13 = pNStack_150;
+    pNVar12 = pNStack_150;
 LAB_1437335a4:
     do {
-      pNVar11 = (Node *)0x0;
-      local_128.m_numPacketsReceived = (pNVar8->m_data).m_numPacketsReceived;
-      bdAddr::bdAddr(&local_128.m_realAddr,&(pNVar8->m_data).m_realAddr);
-      local_128.m_timer.m_start = (pNVar8->m_data).m_timer.m_start;
-      local_128.m_holdTimePacket1.m_start = (pNVar8->m_data).m_holdTimePacket1.m_start;
-      local_128.m_holdTimePacket2.m_start = (pNVar8->m_data).m_holdTimePacket2.m_start;
-      local_128.m_completed = (pNVar8->m_data).m_completed;
-      local_128.m_bandwidth = (pNVar8->m_data).m_bandwidth;
-      local_128.m_id = (pNVar8->m_data).m_id;
-      local_128.m_probeTimestamp = (pNVar8->m_data).m_probeTimestamp;
-      local_128.m_needToSendData = (pNVar8->m_data).m_needToSendData;
-      local_128.m_secid = (pNVar8->m_data).m_secid;
-      fVar15 = bdStopwatch::getElapsedTimeInSeconds(&local_128.m_timer);
-      if ((this->m_hostSideTimeout < fVar15) || (local_128.m_completed == false)) {
+      pNVar10 = (Node *)0x0;
+      local_128.m_numPacketsReceived = (pNVar7->m_data).m_numPacketsReceived;
+      bdAddr::bdAddr(&local_128.m_realAddr,&(pNVar7->m_data).m_realAddr);
+      local_128.m_timer.m_start = (pNVar7->m_data).m_timer.m_start;
+      local_128.m_holdTimePacket1.m_start = (pNVar7->m_data).m_holdTimePacket1.m_start;
+      local_128.m_holdTimePacket2.m_start = (pNVar7->m_data).m_holdTimePacket2.m_start;
+      local_128.m_completed = (pNVar7->m_data).m_completed;
+      local_128.m_bandwidth = (pNVar7->m_data).m_bandwidth;
+      local_128.m_id = (pNVar7->m_data).m_id;
+      local_128.m_probeTimestamp = (pNVar7->m_data).m_probeTimestamp;
+      local_128.m_needToSendData = (pNVar7->m_data).m_needToSendData;
+      local_128.m_secid = (pNVar7->m_data).m_secid;
+      fVar13 = bdStopwatch::getElapsedTimeInSeconds(&local_128.m_timer);
+      if ((this->m_hostSideTimeout < fVar13) || (local_128.m_completed == false)) {
         bdAddr::toString(&local_128.m_realAddr,local_48,0x16);
         bdLogMessage(BD_LOG_INFO,"info/","bdSocket/qos",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdqos\\bdqosprobe.cpp"
@@ -5669,89 +5660,89 @@ LAB_1437335a4:
                      "Only received one packet from %s. Timing this request out");
         local_138 = bdMemory::allocate(0x18);
         if (local_138 != (Node *)0x0) {
-          local_138->m_data = pNVar8->m_key;
-          pNVar11 = local_138;
+          local_138->m_data = pNVar7->m_key;
+          pNVar10 = local_138;
         }
-        if (pNVar13 == (Node *)0x0) {
-          pNVar11->m_next = (Node *)0x0;
-          pNVar11->m_prev = (Node *)0x0;
-          pNStack_150 = pNVar11;
-          local_158 = (undefined1  [8])pNVar11;
-          auVar14 = (undefined1  [8])pNVar11;
+        if (pNVar12 == (Node *)0x0) {
+          pNVar10->m_next = (Node *)0x0;
+          pNVar10->m_prev = (Node *)0x0;
+          pNStack_150 = pNVar10;
+          local_158 = (undefined1  [8])pNVar10;
+          p_00 = (undefined1  [8])pNVar10;
         }
         else {
-          ppNVar1 = &pNVar13->m_next;
-          pNVar11->m_next = *ppNVar1;
-          pNVar11->m_prev = pNVar13;
+          ppNVar1 = &pNVar12->m_next;
+          pNVar10->m_next = *ppNVar1;
+          pNVar10->m_prev = pNVar12;
           if (*ppNVar1 == (Node *)0x0) {
             bdHandleAssert(true,"node == m_tail",
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdlinkedlist.inl"
                            ,"bdLinkedList<unsigned int>::insertAfter",0x176,
                            "bdLinkedList::insertAfter, node has no next entry, but is not the tail."
                           );
-            pNStack_150 = pNVar11;
-            *ppNVar1 = pNVar11;
+            pNStack_150 = pNVar10;
+            *ppNVar1 = pNVar10;
           }
           else {
-            (*ppNVar1)->m_prev = pNVar11;
-            *ppNVar1 = pNVar11;
-            pNVar11 = pNVar13;
+            (*ppNVar1)->m_prev = pNVar10;
+            *ppNVar1 = pNVar10;
+            pNVar10 = pNVar12;
           }
         }
-        local_148 = (int)pNVar10 + 1;
-        pNVar10 = (Node *)(ulonglong)local_148;
-        pNVar13 = pNVar11;
+        local_148 = (int)pNVar9 + 1;
+        pNVar9 = (Node *)(ulonglong)local_148;
+        pNVar12 = pNVar10;
       }
       else {
-        bVar5 = bdServiceBandwidthArbitrator::allowedSend(this->m_bandArb,0x1c);
-        if (bVar5) {
+        bVar4 = bdServiceBandwidthArbitrator::allowedSend(this->m_bandArb,0x1c);
+        if (bVar4) {
           this_00 = this->m_bandArb;
-          uVar6 = bdQoSReplyPacket::getSerializedSize(&this->m_replyData);
-          bVar5 = bdServiceBandwidthArbitrator::allowedSend(this_00,uVar6 + 0x1c);
-          if (((bVar5) && (this->m_useMultiplePacketsPerProbe != false)) &&
+          uVar5 = bdQoSReplyPacket::getSerializedSize(&this->m_replyData);
+          bVar4 = bdServiceBandwidthArbitrator::allowedSend(this_00,uVar5 + 0x1c);
+          if (((bVar4) && (this->m_useMultiplePacketsPerProbe != false)) &&
              (local_128.m_completed != false)) {
             sendReply(this,&local_128.m_realAddr,&local_128);
-            bdQueue<unsigned_int>::enqueue((bdQueue<unsigned_int> *)local_158,&pNVar8->m_key);
-            pNVar10 = (Node *)(ulonglong)local_148;
-            pNVar13 = pNStack_150;
-            auVar14 = local_158;
+            bdQueue<unsigned_int>::enqueue((bdQueue<unsigned_int> *)local_158,&pNVar7->m_key);
+            pNVar9 = (Node *)(ulonglong)local_148;
+            pNVar12 = pNStack_150;
+            p_00 = local_158;
           }
         }
       }
-      pNVar9 = pNVar8->m_next;
-      if (pNVar8->m_next == (Node *)0x0) {
-        uVar6 = (this->m_probesProcessing).m_capacity;
-        uVar7 = (uVar6 - 1 &
-                ((((uint)*(byte *)((longlong)&pNVar8->m_key + 1) ^
-                  (uint)(byte)pNVar8->m_key * 0x1000193) * 0x1000193 ^
-                 (uint)*(byte *)((longlong)&pNVar8->m_key + 2)) * 0x1000193 ^
-                (uint)*(byte *)((longlong)&pNVar8->m_key + 3))) + 1;
-        if (uVar7 < uVar6) {
+      pNVar8 = pNVar7->m_next;
+      if (pNVar7->m_next == (Node *)0x0) {
+        uVar5 = (this->m_probesProcessing).m_capacity;
+        uVar6 = (uVar5 - 1 &
+                ((((uint)*(byte *)((longlong)&pNVar7->m_key + 1) ^
+                  (uint)(byte)pNVar7->m_key * 0x1000193) * 0x1000193 ^
+                 (uint)*(byte *)((longlong)&pNVar7->m_key + 2)) * 0x1000193 ^
+                (uint)*(byte *)((longlong)&pNVar7->m_key + 3))) + 1;
+        if (uVar6 < uVar5) {
           do {
-            pNVar8 = (this->m_probesProcessing).m_map[uVar7];
-            if (pNVar8 != (Node *)0x0) goto LAB_1437335a4;
-            uVar7 = uVar7 + 1;
-          } while (uVar7 < uVar6);
+            pNVar7 = (this->m_probesProcessing).m_map[uVar6];
+            if (pNVar7 != (Node *)0x0) goto LAB_1437335a4;
+            uVar6 = uVar6 + 1;
+          } while (uVar6 < uVar5);
         }
         LOCK();
         pbVar2 = &(this->m_probesProcessing).m_numIterators;
         pbVar2->m_value = (atomic<unsigned_int>)((int)pbVar2->m_value + -1);
         UNLOCK();
-        pNVar10 = (Node *)(ulonglong)local_148;
-        pNVar9 = (Node *)0x0;
-        pNVar13 = pNStack_150;
-        auVar14 = local_158;
+        pNVar9 = (Node *)(ulonglong)local_148;
+        pNVar8 = (Node *)0x0;
+        pNVar12 = pNStack_150;
+        p_00 = local_158;
       }
-      pNVar8 = pNVar9;
-    } while (pNVar8 != (Node *)0x0);
-    uVar6 = (uint)pNVar10;
-    while (uVar6 != 0) {
-      bVar5 = (int)pNVar10 != 0;
-      bdHandleAssert(bVar5,"getSize() > 0",
+      pNVar7 = pNVar8;
+    } while (pNVar7 != (Node *)0x0);
+    uVar5 = (uint)pNVar9;
+    while (uVar5 != 0) {
+      bVar4 = (int)pNVar9 != 0;
+      bdHandleAssert(bVar4,"getSize() > 0",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdqueue.inl"
                      ,"bdQueue<unsigned int>::peek",0x19,
                      "bdQueue::dequeue, queue empty, can\'t peek.");
-      bdHandleAssert(auVar14 != (undefined1  [8])0x0,"m_head != BD_NULL",
+      bdHandleAssert(p_00 != (undefined1  [8])0x0,"m_head != BD_NULL",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdlinkedlist.inl"
                      ,"bdLinkedList<unsigned int>::getHead",0x42,
                      "bdLinkedList::GetHead, list is empty so has no head.");
@@ -5763,55 +5754,55 @@ LAB_1437335a4:
                      ,0xa5,
                      "bdHashMap::remove, another iterator is being held while removing from hashmap"
                     );
-      auVar3 = local_158;
-      uVar6 = (this->m_probesProcessing).m_capacity - 1 &
+      p = local_158;
+      uVar5 = (this->m_probesProcessing).m_capacity - 1 &
               ((((uint)(byte)*(uint *)local_158 * 0x1000193 ^
                 (uint)*(byte *)((longlong)(uint *)local_158 + 1)) * 0x1000193 ^
                (uint)*(byte *)((longlong)(uint *)local_158 + 2)) * 0x1000193 ^
               (uint)*(byte *)((longlong)(uint *)local_158 + 3));
-      ppNVar12 = (this->m_probesProcessing).m_map;
-      pNVar8 = ppNVar12[uVar6];
-      if (pNVar8 != (Node *)0x0) {
-        pNVar10 = (Node *)0x0;
+      ppNVar11 = (this->m_probesProcessing).m_map;
+      pNVar7 = ppNVar11[uVar5];
+      if (pNVar7 != (Node *)0x0) {
+        pNVar9 = (Node *)0x0;
         do {
-          pNVar9 = pNVar8;
-          if (*(uint *)local_158 == pNVar9->m_key) {
-            if (pNVar10 == (Node *)0x0) {
-              ppNVar12[uVar6] = pNVar9->m_next;
+          pNVar8 = pNVar7;
+          if (*(uint *)local_158 == pNVar8->m_key) {
+            if (pNVar9 == (Node *)0x0) {
+              ppNVar11[uVar5] = pNVar8->m_next;
             }
             else {
-              pNVar10->m_next = pNVar9->m_next;
+              pNVar9->m_next = pNVar8->m_next;
             }
-            bdMemory::deallocate(pNVar9);
+            bdMemory::deallocate(pNVar8);
             (this->m_probesProcessing).m_size = (this->m_probesProcessing).m_size - 1;
             break;
           }
-          pNVar8 = pNVar9->m_next;
-          pNVar10 = pNVar9;
-        } while (pNVar9->m_next != (Node *)0x0);
+          pNVar7 = pNVar8->m_next;
+          pNVar9 = pNVar8;
+        } while (pNVar8->m_next != (Node *)0x0);
       }
-      bdHandleAssert(bVar5,"getSize() > 0",
+      bdHandleAssert(bVar4,"getSize() > 0",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdqueue.inl"
                      ,"bdQueue<unsigned int>::dequeue",0x12,
                      "bdQueue::dequeue, queue empty, can\'t dequeue.");
-      auVar14 = *(undefined1 (*) [8])((longlong)auVar3 + 8);
-      local_158 = auVar14;
-      auVar4 = *(undefined1 (*) [16])((longlong)auVar3 + 8);
-      if (auVar3 != (undefined1  [8])pNStack_150) {
-        ((Node *)auVar14)->m_prev = *(Node **)((longlong)auVar3 + 0x10);
-        auVar4 = _local_158;
+      p_00 = *(undefined1 (*) [8])((longlong)p + 8);
+      local_158 = p_00;
+      auVar3 = *(undefined1 (*) [16])((longlong)p + 8);
+      if (p != (undefined1  [8])pNStack_150) {
+        ((Node *)p_00)->m_prev = *(Node **)((longlong)p + 0x10);
+        auVar3 = _local_158;
       }
-      _local_158 = auVar4;
-      bdMemory::deallocate((void *)auVar3);
+      _local_158 = auVar3;
+      bdMemory::deallocate((void *)p);
       local_148 = local_148 - 1;
-      pNVar10 = (Node *)(ulonglong)local_148;
-      uVar6 = local_148;
+      pNVar9 = (Node *)(ulonglong)local_148;
+      uVar5 = local_148;
     }
   }
-  while (auVar14 != (undefined1  [8])0x0) {
-    pNVar13 = ((Node *)auVar14)->m_next;
-    bdMemory::deallocate((void *)auVar14);
-    auVar14 = (undefined1  [8])pNVar13;
+  while (p_00 != (undefined1  [8])0x0) {
+    pNVar12 = ((Node *)p_00)->m_next;
+    bdMemory::deallocate((void *)p_00);
+    p_00 = (undefined1  [8])pNVar12;
   }
   return;
 }
@@ -5819,41 +5810,42 @@ LAB_1437335a4:
 
 // 14373A580  setMaxRetries  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.cpp:959)
 
-void __thiscall bdQoSProbe::setMaxRetries(bdQoSProbe *this,uint param_1)
+void __thiscall bdQoSProbe::setMaxRetries(bdQoSProbe *this,uint numProbeRetries)
 
 {
-  this->m_maxRetries = param_1;
+  this->m_maxRetries = numProbeRetries;
   return;
 }
 
 
 // 14373B040  setProbeTimeout  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.cpp:964)
 
-void __thiscall bdQoSProbe::setProbeTimeout(bdQoSProbe *this,float param_1)
+void __thiscall bdQoSProbe::setProbeTimeout(bdQoSProbe *this,float probeTimeout)
 
 {
-  this->m_probeTimeout = param_1;
+  this->m_probeTimeout = probeTimeout;
   return;
 }
 
 
 // 14373A570  setMaxConcurrentProbes  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.cpp:969)
 
-void __thiscall bdQoSProbe::setMaxConcurrentProbes(bdQoSProbe *this,uint param_1)
+void __thiscall bdQoSProbe::setMaxConcurrentProbes(bdQoSProbe *this,uint maxConcurrentProbes)
 
 {
-  this->m_maxConcurrentProbes = param_1;
+  this->m_maxConcurrentProbes = maxConcurrentProbes;
   return;
 }
 
 
 // 143732920  calculateBandwidth  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.cpp:974)
 
-uint __thiscall bdQoSProbe::calculateBandwidth(bdQoSProbe *this,float param_1,uint param_2)
+uint __thiscall
+bdQoSProbe::calculateBandwidth(bdQoSProbe *this,float timeDiffBetweenPackets,uint packetSize)
 
 {
-  if ((param_1 != 0.0) && (this->m_useMultiplePacketsPerProbe != false)) {
-    return (uint)(longlong)((float)(param_2 * 8 + 0xe0) / param_1);
+  if ((timeDiffBetweenPackets != 0.0) && (this->m_useMultiplePacketsPerProbe != false)) {
+    return (uint)(longlong)((float)(packetSize * 8 + 0xe0) / timeDiffBetweenPackets);
   }
   return 0xffffffff;
 }
@@ -5861,10 +5853,11 @@ uint __thiscall bdQoSProbe::calculateBandwidth(bdQoSProbe *this,float param_1,ui
 
 // 14373B490  useMultiplePacketsPerProbe  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.cpp:990)
 
-void __thiscall bdQoSProbe::useMultiplePacketsPerProbe(bdQoSProbe *this,bool param_1)
+void __thiscall
+bdQoSProbe::useMultiplePacketsPerProbe(bdQoSProbe *this,bool useMultiplePacketsPerProbe)
 
 {
-  this->m_useMultiplePacketsPerProbe = param_1;
+  this->m_useMultiplePacketsPerProbe = useMultiplePacketsPerProbe;
   return;
 }
 
@@ -5872,43 +5865,43 @@ void __thiscall bdQoSProbe::useMultiplePacketsPerProbe(bdQoSProbe *this,bool par
 // 1437352C0  getPacketSendSize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.cpp:995)
 
 void __thiscall
-bdQoSProbe::getPacketSendSize(bdQoSProbe *this,uint param_1,uint *param_2,uint *param_3)
+bdQoSProbe::getPacketSendSize(bdQoSProbe *this,uint serializedSize,uint *numPackets,uint *totalSize)
 
 {
   uint uVar1;
   
   uVar1 = (this->m_useMultiplePacketsPerProbe != false) + 1;
-  *param_2 = uVar1;
-  *param_3 = (param_1 + 0x1c) * uVar1;
+  *numPackets = uVar1;
+  *totalSize = (serializedSize + 0x1c) * uVar1;
   return;
 }
 
 
 // 143736440  logProbeRequests  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.cpp:1001)
 
-void __thiscall bdQoSProbe::logProbeRequests(bdQoSProbe *this,uint param_1,bool param_2)
+void __thiscall bdQoSProbe::logProbeRequests(bdQoSProbe *this,uint secID,bool requestingData)
 
 {
   bdQoSHostStats *pbVar1;
   ulong64 *puVar2;
   uint uVar3;
   ulonglong uVar4;
-  bool bVar5;
+  bool expr;
   
   uVar4 = 0;
   if ((this->m_statsPerSession).m_size != 0) {
-    bVar5 = (this->m_statsPerSession).m_size != 0;
+    expr = (this->m_statsPerSession).m_size != 0;
     do {
-      bdHandleAssert(bVar5,"rangeCheck(i)",
+      bdHandleAssert(expr,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<struct bdQoSHostStats>::operator []",0x68,
                      "bdArray<T>::operator[], rangecheck failed");
       uVar3 = (uint)uVar4;
-      if ((this->m_statsPerSession).m_data[uVar4].m_secID == param_1) {
+      if ((this->m_statsPerSession).m_data[uVar4].m_secID == secID) {
         bdLogMessage(BD_LOG_INFO,"info/","bdSocket/qos",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdqos\\bdqosprobe.cpp"
                      ,"bdQoSProbe::logProbeRequests",0x3ed,"log probe data for secID %u");
-        if (param_2) {
+        if (requestingData) {
           bdHandleAssert(uVar3 < (this->m_statsPerSession).m_size,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<struct bdQoSHostStats>::operator []",0x68,
@@ -5926,7 +5919,7 @@ void __thiscall bdQoSProbe::logProbeRequests(bdQoSProbe *this,uint param_1,bool 
         return;
       }
       uVar4 = (ulonglong)(uVar3 + 1);
-      bVar5 = true;
+      expr = true;
     } while (uVar3 + 1 < (this->m_statsPerSession).m_size);
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/qos",
@@ -5938,26 +5931,26 @@ void __thiscall bdQoSProbe::logProbeRequests(bdQoSProbe *this,uint param_1,bool 
 
 // 143736240  logProbeReplys  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.cpp:1015)
 
-void __thiscall bdQoSProbe::logProbeReplys(bdQoSProbe *this,uint param_1,bool param_2)
+void __thiscall bdQoSProbe::logProbeReplys(bdQoSProbe *this,uint secID,bool sendingData)
 
 {
   ulong64 *puVar1;
   uint uVar2;
   uint uVar3;
   ulonglong uVar4;
-  bool bVar5;
+  bool expr;
   
   uVar4 = 0;
   if ((this->m_statsPerSession).m_size != 0) {
-    bVar5 = (this->m_statsPerSession).m_size != 0;
+    expr = (this->m_statsPerSession).m_size != 0;
     do {
-      bdHandleAssert(bVar5,"rangeCheck(i)",
+      bdHandleAssert(expr,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<struct bdQoSHostStats>::operator []",0x68,
                      "bdArray<T>::operator[], rangecheck failed");
       uVar3 = (uint)uVar4;
-      if ((this->m_statsPerSession).m_data[uVar4].m_secID == param_1) {
-        if (param_2) {
+      if ((this->m_statsPerSession).m_data[uVar4].m_secID == secID) {
+        if (sendingData) {
           bdHandleAssert(uVar3 < (this->m_statsPerSession).m_size,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<struct bdQoSHostStats>::operator []",0x68,
@@ -5982,7 +5975,7 @@ void __thiscall bdQoSProbe::logProbeReplys(bdQoSProbe *this,uint param_1,bool pa
         return;
       }
       uVar4 = (ulonglong)(uVar3 + 1);
-      bVar5 = true;
+      expr = true;
     } while (uVar3 + 1 < (this->m_statsPerSession).m_size);
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/qos",
@@ -5994,26 +5987,26 @@ void __thiscall bdQoSProbe::logProbeReplys(bdQoSProbe *this,uint param_1,bool pa
 
 // 143735FB0  logProbeReplyFailures  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.cpp:1033)
 
-void __thiscall bdQoSProbe::logProbeReplyFailures(bdQoSProbe *this,uint param_1,bool param_2)
+void __thiscall bdQoSProbe::logProbeReplyFailures(bdQoSProbe *this,uint secID,bool sendingData)
 
 {
   ulong64 *puVar1;
   uint uVar2;
   ulonglong uVar3;
-  bool bVar4;
-  char *pcVar5;
+  bool expr;
+  char *format;
   
   uVar3 = 0;
   if ((this->m_statsPerSession).m_size != 0) {
-    bVar4 = (this->m_statsPerSession).m_size != 0;
+    expr = (this->m_statsPerSession).m_size != 0;
     do {
-      bdHandleAssert(bVar4,"rangeCheck(i)",
+      bdHandleAssert(expr,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<struct bdQoSHostStats>::operator []",0x68,
                      "bdArray<T>::operator[], rangecheck failed");
       uVar2 = (uint)uVar3;
-      if ((this->m_statsPerSession).m_data[uVar3].m_secID == param_1) {
-        if (param_2) {
+      if ((this->m_statsPerSession).m_data[uVar3].m_secID == secID) {
+        if (sendingData) {
           bdHandleAssert(uVar2 < (this->m_statsPerSession).m_size,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<struct bdQoSHostStats>::operator []",0x68,
@@ -6024,7 +6017,7 @@ void __thiscall bdQoSProbe::logProbeReplyFailures(bdQoSProbe *this,uint param_1,
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<struct bdQoSHostStats>::operator []",0x68,
                          "bdArray<T>::operator[], rangecheck failed");
-          pcVar5 = "[QOS] Data reply failure #%ld\n";
+          format = "[QOS] Data reply failure #%ld\n";
           uVar2 = 0x410;
         }
         else {
@@ -6038,44 +6031,44 @@ void __thiscall bdQoSProbe::logProbeReplyFailures(bdQoSProbe *this,uint param_1,
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<struct bdQoSHostStats>::operator []",0x68,
                          "bdArray<T>::operator[], rangecheck failed");
-          pcVar5 = "[QOS] Probe reply failure #%ld\n";
+          format = "[QOS] Probe reply failure #%ld\n";
           uVar2 = 0x415;
         }
         goto LAB_14373604a;
       }
       uVar3 = (ulonglong)(uVar2 + 1);
-      bVar4 = true;
+      expr = true;
     } while (uVar2 + 1 < (this->m_statsPerSession).m_size);
   }
-  pcVar5 = "Can\'t log probe data for secID %u";
+  format = "Can\'t log probe data for secID %u";
   uVar2 = 0x41a;
 LAB_14373604a:
   bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/qos",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdqos\\bdqosprobe.cpp"
-               ,"bdQoSProbe::logProbeReplyFailures",uVar2,pcVar5);
+               ,"bdQoSProbe::logProbeReplyFailures",uVar2,format);
   return;
 }
 
 
 // 143735E40  logProbeDiscards  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.cpp:1055)
 
-void __thiscall bdQoSProbe::logProbeDiscards(bdQoSProbe *this,uint param_1)
+void __thiscall bdQoSProbe::logProbeDiscards(bdQoSProbe *this,uint secID)
 
 {
   ulong64 *puVar1;
   uint uVar2;
   ulonglong uVar3;
-  bool bVar4;
+  bool expr;
   
   uVar3 = 0;
   if ((this->m_statsPerSession).m_size != 0) {
-    bVar4 = (this->m_statsPerSession).m_size != 0;
+    expr = (this->m_statsPerSession).m_size != 0;
     do {
-      bdHandleAssert(bVar4,"rangeCheck(i)",
+      bdHandleAssert(expr,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<struct bdQoSHostStats>::operator []",0x68,
                      "bdArray<T>::operator[], rangecheck failed");
-      if ((this->m_statsPerSession).m_data[uVar3].m_secID == param_1) {
+      if ((this->m_statsPerSession).m_data[uVar3].m_secID == secID) {
         bdHandleAssert((uint)uVar3 < (this->m_statsPerSession).m_size,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                        ,"bdArray<struct bdQoSHostStats>::operator []",0x68,
@@ -6086,7 +6079,7 @@ void __thiscall bdQoSProbe::logProbeDiscards(bdQoSProbe *this,uint param_1)
       }
       uVar2 = (uint)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
-      bVar4 = true;
+      expr = true;
     } while (uVar2 < (this->m_statsPerSession).m_size);
   }
   bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/qos",
@@ -6099,7 +6092,7 @@ void __thiscall bdQoSProbe::logProbeDiscards(bdQoSProbe *this,uint param_1)
 // 143735130  getListenStats  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.cpp:1068)
 
 bool __thiscall
-bdQoSProbe::getListenStats(bdQoSProbe *this,bdSecurityID *param_1,bdQoSHostStats *param_2)
+bdQoSProbe::getListenStats(bdQoSProbe *this,bdSecurityID *securityID,bdQoSHostStats *stats)
 
 {
   bdQoSHostStats *pbVar1;
@@ -6112,17 +6105,17 @@ bdQoSProbe::getListenStats(bdQoSProbe *this,bdSecurityID *param_1,bdQoSHostStats
   uint uVar8;
   uint uVar9;
   ulonglong uVar10;
-  bool bVar11;
+  bool expr;
   
   uVar10 = 0;
   uVar8 = 0;
-  if (param_1 != (bdSecurityID *)0x0) {
-    uVar8 = *(uint *)param_1->ab;
+  if (securityID != (bdSecurityID *)0x0) {
+    uVar8 = *(uint *)securityID->ab;
   }
   if ((this->m_statsPerSession).m_size != 0) {
-    bVar11 = (this->m_statsPerSession).m_size != 0;
+    expr = (this->m_statsPerSession).m_size != 0;
     do {
-      bdHandleAssert(bVar11,"rangeCheck(i)",
+      bdHandleAssert(expr,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<struct bdQoSHostStats>::operator []",0x68,
                      "bdArray<T>::operator[], rangecheck failed");
@@ -6136,26 +6129,26 @@ bdQoSProbe::getListenStats(bdQoSProbe *this,bdSecurityID *param_1,bdQoSHostStats
         uVar4 = pbVar1->m_numProbesReceived;
         uVar5 = pbVar1->m_numSlotsFullDiscards;
         uVar6 = pbVar1->m_numDataRepliesSent;
-        param_2->m_numDataRequestsReceived = pbVar1->m_numDataRequestsReceived;
-        param_2->m_numProbesReceived = uVar4;
-        param_2->m_numSlotsFullDiscards = uVar5;
-        param_2->m_numDataRepliesSent = uVar6;
+        stats->m_numDataRequestsReceived = pbVar1->m_numDataRequestsReceived;
+        stats->m_numProbesReceived = uVar4;
+        stats->m_numSlotsFullDiscards = uVar5;
+        stats->m_numDataRepliesSent = uVar6;
         puVar2 = &pbVar3[uVar10].m_numDataReplyBytesSent;
         uVar4 = puVar2[1];
         uVar5 = puVar2[2];
         uVar6 = puVar2[3];
-        param_2->m_numDataReplyBytesSent = *puVar2;
-        param_2->m_numDataRepliesFailed = uVar4;
-        param_2->m_numProbeRepliesSent = uVar5;
-        param_2->m_numProbeRepliesFailed = uVar6;
+        stats->m_numDataReplyBytesSent = *puVar2;
+        stats->m_numDataRepliesFailed = uVar4;
+        stats->m_numProbeRepliesSent = uVar5;
+        stats->m_numProbeRepliesFailed = uVar6;
         uVar7 = *(undefined4 *)&pbVar3[uVar10].field_0x44;
-        param_2->m_secID = pbVar3[uVar10].m_secID;
-        *(undefined4 *)&param_2->field_0x44 = uVar7;
+        stats->m_secID = pbVar3[uVar10].m_secID;
+        *(undefined4 *)&stats->field_0x44 = uVar7;
         return true;
       }
       uVar9 = (uint)uVar10 + 1;
       uVar10 = (ulonglong)uVar9;
-      bVar11 = true;
+      expr = true;
     } while (uVar9 < (this->m_statsPerSession).m_size);
     return false;
   }
@@ -6165,29 +6158,29 @@ bdQoSProbe::getListenStats(bdQoSProbe *this,bdSecurityID *param_1,bdQoSHostStats
 
 // 143734BE0  findHostStats  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bdqos/bdqosprobe.cpp:1080)
 
-bool __thiscall bdQoSProbe::findHostStats(bdQoSProbe *this,uint *param_1,uint *param_2)
+bool __thiscall bdQoSProbe::findHostStats(bdQoSProbe *this,uint *secID,uint *index)
 
 {
   uint uVar1;
   ulonglong uVar2;
-  bool bVar3;
+  bool expr;
   
   uVar2 = 0;
-  *param_2 = 0;
+  *index = 0;
   if ((this->m_statsPerSession).m_size != 0) {
-    bVar3 = (this->m_statsPerSession).m_size != 0;
+    expr = (this->m_statsPerSession).m_size != 0;
     do {
-      bdHandleAssert(bVar3,"rangeCheck(i)",
+      bdHandleAssert(expr,"rangeCheck(i)",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                      ,"bdArray<struct bdQoSHostStats>::operator []",0x68,
                      "bdArray<T>::operator[], rangecheck failed");
-      if ((this->m_statsPerSession).m_data[uVar2].m_secID == *param_1) {
+      if ((this->m_statsPerSession).m_data[uVar2].m_secID == *secID) {
         return true;
       }
-      uVar1 = *param_2 + 1;
+      uVar1 = *index + 1;
       uVar2 = (ulonglong)uVar1;
-      *param_2 = uVar1;
-      bVar3 = true;
+      *index = uVar1;
+      expr = true;
     } while (uVar1 < (this->m_statsPerSession).m_size);
   }
   return false;
@@ -6202,151 +6195,152 @@ bool __thiscall bdQoSProbe::findHostStats(bdQoSProbe *this,uint *param_1,uint *p
 
 bool __thiscall
 bdQoSProbe::processRequestPackets
-          (bdQoSProbe *this,bdQoSRequestPacket *param_1,bdAddr *param_2,int param_3)
+          (bdQoSProbe *this,bdQoSRequestPacket *packet,bdAddr *addr,int packetSize)
 
 {
   bdAtomic<unsigned_int> *pbVar1;
   ulong64 *puVar2;
-  Node *pNVar3;
+  Node *iterator;
+  bool bVar3;
   bool bVar4;
-  bool bVar5;
+  uint uVar5;
   uint uVar6;
   uint uVar7;
-  uint uVar8;
-  ulonglong uVar10;
-  float fVar11;
+  ulonglong uVar9;
+  float timeDiffBetweenPackets;
   undefined1 auStackY_1a8 [32];
   uint local_150 [2];
   bdQosProbeHost local_148;
   char local_68 [24];
   ulonglong local_50;
-  ulonglong uVar9;
+  ulonglong uVar8;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_1a8;
   if (((this->m_listenState == BD_QOS_OFF) || (this->m_status == BD_QOS_PROBE_UNINITIALIZED)) ||
      (this->m_useMultiplePacketsPerProbe == false)) {
     return false;
   }
-  uVar6 = bdQoSRequestPacket::getSecId(param_1);
-  uVar7 = (this->m_secids).m_size;
-  uVar10 = 0;
-  if (uVar7 != 0) {
-    uVar9 = uVar10;
+  uVar5 = bdQoSRequestPacket::getSecId(packet);
+  uVar6 = (this->m_secids).m_size;
+  uVar9 = 0;
+  if (uVar6 != 0) {
+    uVar8 = uVar9;
     do {
-      if (uVar6 == (this->m_secids).m_data[uVar9]) {
-        uVar7 = bdAddr::getHash(param_2);
+      if (uVar5 == (this->m_secids).m_data[uVar8]) {
+        uVar6 = bdAddr::getHash(addr);
         if ((this->m_probesProcessing).m_size != 0) {
-          for (pNVar3 = (this->m_probesProcessing).m_map
-                        [(this->m_probesProcessing).m_capacity - 1 &
-                         ((((uVar7 & 0xff) * 0x1000193 ^ uVar7 >> 8 & 0xff) * 0x1000193 ^
-                          uVar7 >> 0x10 & 0xff) * 0x1000193 ^ uVar7 >> 0x18)]; pNVar3 != (Node *)0x0
-              ; pNVar3 = pNVar3->m_next) {
-            if (uVar7 == pNVar3->m_key) {
+          for (iterator = (this->m_probesProcessing).m_map
+                          [(this->m_probesProcessing).m_capacity - 1 &
+                           ((((uVar6 & 0xff) * 0x1000193 ^ uVar6 >> 8 & 0xff) * 0x1000193 ^
+                            uVar6 >> 0x10 & 0xff) * 0x1000193 ^ uVar6 >> 0x18)];
+              iterator != (Node *)0x0; iterator = iterator->m_next) {
+            if (uVar6 == iterator->m_key) {
               LOCK();
               pbVar1 = &(this->m_probesProcessing).m_numIterators;
               pbVar1->m_value = (atomic<unsigned_int>)((int)pbVar1->m_value + 1);
               UNLOCK();
-              bVar4 = (pNVar3->m_data).m_completed == false;
-              if (bVar4) {
-                bdStopwatch::start(&(pNVar3->m_data).m_holdTimePacket2);
-                bVar5 = bdQoSRequestPacket::getRequestingData(param_1);
-                uVar7 = bdQoSRequestPacket::getSecId(param_1);
-                logProbeRequests(this,uVar7,bVar5);
-                fVar11 = bdStopwatch::getElapsedTimeInSeconds(&(pNVar3->m_data).m_timer);
-                uVar7 = calculateBandwidth(this,fVar11,param_3);
-                (pNVar3->m_data).m_numPacketsReceived = (pNVar3->m_data).m_numPacketsReceived + 1;
-                (pNVar3->m_data).m_bandwidth = uVar7;
-                (pNVar3->m_data).m_completed = true;
-                bVar5 = bdQoSRequestPacket::getRequestingData(param_1);
-                (pNVar3->m_data).m_needToSendData = bVar5;
+              bVar3 = (iterator->m_data).m_completed == false;
+              if (bVar3) {
+                bdStopwatch::start(&(iterator->m_data).m_holdTimePacket2);
+                bVar4 = bdQoSRequestPacket::getRequestingData(packet);
+                uVar6 = bdQoSRequestPacket::getSecId(packet);
+                logProbeRequests(this,uVar6,bVar4);
+                timeDiffBetweenPackets =
+                     bdStopwatch::getElapsedTimeInSeconds(&(iterator->m_data).m_timer);
+                uVar6 = calculateBandwidth(this,timeDiffBetweenPackets,packetSize);
+                (iterator->m_data).m_numPacketsReceived =
+                     (iterator->m_data).m_numPacketsReceived + 1;
+                (iterator->m_data).m_bandwidth = uVar6;
+                (iterator->m_data).m_completed = true;
+                bVar4 = bdQoSRequestPacket::getRequestingData(packet);
+                (iterator->m_data).m_needToSendData = bVar4;
               }
               bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::releaseIterator
-                        (&this->m_probesProcessing,pNVar3);
-              return bVar4;
+                        (&this->m_probesProcessing,iterator);
+              return bVar3;
             }
           }
         }
         if ((int)(this->m_probesProcessing).m_size < (int)this->m_maxConcurrentProbes) {
           bdQosProbeHost::bdQosProbeHost(&local_148);
           bdStopwatch::start(&local_148.m_holdTimePacket1);
-          bVar4 = bdQoSRequestPacket::getRequestingData(param_1);
-          uVar7 = bdQoSRequestPacket::getSecId(param_1);
-          logProbeRequests(this,uVar7,bVar4);
-          local_148.m_realAddr.m_address.inUn._0_8_ = *(undefined8 *)&(param_2->m_address).inUn;
+          bVar3 = bdQoSRequestPacket::getRequestingData(packet);
+          uVar6 = bdQoSRequestPacket::getSecId(packet);
+          logProbeRequests(this,uVar6,bVar3);
+          local_148.m_realAddr.m_address.inUn._0_8_ = *(undefined8 *)&(addr->m_address).inUn;
           local_148.m_realAddr.m_address.inUn.m_sockaddrStorage.__ss_align =
-               (param_2->m_address).inUn.m_sockaddrStorage.__ss_align;
+               (addr->m_address).inUn.m_sockaddrStorage.__ss_align;
           local_148.m_realAddr.m_address.inUn._16_8_ =
-               *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x10);
+               *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x10);
           local_148.m_realAddr.m_address.inUn._24_8_ =
-               *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x18);
+               *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x18);
           local_148.m_realAddr.m_address.inUn._32_8_ =
-               *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x20);
+               *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x20);
           local_148.m_realAddr.m_address.inUn._40_8_ =
-               *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x28);
+               *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x28);
           local_148.m_realAddr.m_address.inUn._48_8_ =
-               *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x30);
+               *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x30);
           local_148.m_realAddr.m_address.inUn._56_8_ =
-               *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x38);
+               *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x38);
           local_148.m_realAddr.m_address.inUn._64_8_ =
-               *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x40);
+               *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x40);
           local_148.m_realAddr.m_address.inUn._72_8_ =
-               *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x48);
+               *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x48);
           local_148.m_realAddr.m_address.inUn._80_8_ =
-               *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x50);
+               *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x50);
           local_148.m_realAddr.m_address.inUn._88_8_ =
-               *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x58);
+               *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x58);
           local_148.m_realAddr.m_address.inUn._96_8_ =
-               *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x60);
+               *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x60);
           local_148.m_realAddr.m_address.inUn._104_8_ =
-               *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x68);
+               *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x68);
           local_148.m_realAddr.m_address.inUn._112_8_ =
-               *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x70);
+               *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x70);
           local_148.m_realAddr.m_address.inUn._120_8_ =
-               *(undefined8 *)((longlong)&(param_2->m_address).inUn + 0x78);
-          local_148.m_realAddr.m_relayRoute.m_relayID = (param_2->m_relayRoute).m_relayID;
-          local_148.m_realAddr.m_relayRoute.m_relayRoutingID =
-               (param_2->m_relayRoute).m_relayRoutingID;
-          local_148.m_realAddr.m_relayRoute._12_4_ =
-               *(undefined4 *)&(param_2->m_relayRoute).field_0xc;
-          local_148.m_realAddr.m_type = param_2->m_type;
-          local_148.m_realAddr._148_4_ = *(undefined4 *)&param_2->field_0x94;
-          local_148.m_secid = bdQoSRequestPacket::getSecId(param_1);
+               *(undefined8 *)((longlong)&(addr->m_address).inUn + 0x78);
+          local_148.m_realAddr.m_relayRoute.m_relayID = (addr->m_relayRoute).m_relayID;
+          local_148.m_realAddr.m_relayRoute.m_relayRoutingID = (addr->m_relayRoute).m_relayRoutingID
+          ;
+          local_148.m_realAddr.m_relayRoute._12_4_ = *(undefined4 *)&(addr->m_relayRoute).field_0xc;
+          local_148.m_realAddr.m_type = addr->m_type;
+          local_148.m_realAddr._148_4_ = *(undefined4 *)&addr->field_0x94;
+          local_148.m_secid = bdQoSRequestPacket::getSecId(packet);
           local_148.m_numPacketsReceived = local_148.m_numPacketsReceived + 1;
           bdStopwatch::start(&local_148.m_timer);
-          local_148.m_id = bdQoSRequestPacket::getId(param_1);
-          local_148.m_probeTimestamp = bdQoSRequestPacket::getTimestamp(param_1);
-          local_150[0] = bdAddr::getHash(param_2);
+          local_148.m_id = bdQoSRequestPacket::getId(packet);
+          local_148.m_probeTimestamp = bdQoSRequestPacket::getTimestamp(packet);
+          local_150[0] = bdAddr::getHash(addr);
           bdHashMap<unsigned_int,bdQoSProbe::bdQosProbeHost,bdHashingClass>::put
                     (&this->m_probesProcessing,local_150,&local_148);
           return true;
         }
-        uVar7 = bdQoSRequestPacket::getSecId(param_1);
+        uVar6 = bdQoSRequestPacket::getSecId(packet);
         if ((this->m_statsPerSession).m_size != 0) {
-          bVar4 = (this->m_statsPerSession).m_size != 0;
+          bVar3 = (this->m_statsPerSession).m_size != 0;
           do {
-            bdHandleAssert(bVar4,"rangeCheck(i)",
+            bdHandleAssert(bVar3,"rangeCheck(i)",
                            "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                            ,"bdArray<struct bdQoSHostStats>::operator []",0x68,
                            "bdArray<T>::operator[], rangecheck failed");
-            if ((this->m_statsPerSession).m_data[uVar10].m_secID == uVar7) {
-              bdHandleAssert((uint)uVar10 < (this->m_statsPerSession).m_size,"rangeCheck(i)",
+            if ((this->m_statsPerSession).m_data[uVar9].m_secID == uVar6) {
+              bdHandleAssert((uint)uVar9 < (this->m_statsPerSession).m_size,"rangeCheck(i)",
                              "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                              ,"bdArray<struct bdQoSHostStats>::operator []",0x68,
                              "bdArray<T>::operator[], rangecheck failed");
-              puVar2 = &(this->m_statsPerSession).m_data[uVar10].m_numSlotsFullDiscards;
+              puVar2 = &(this->m_statsPerSession).m_data[uVar9].m_numSlotsFullDiscards;
               *puVar2 = *puVar2 + 1;
               goto LAB_14373784f;
             }
-            uVar6 = (uint)uVar10 + 1;
-            uVar10 = (ulonglong)uVar6;
-            bVar4 = true;
-          } while (uVar6 < (this->m_statsPerSession).m_size);
+            uVar5 = (uint)uVar9 + 1;
+            uVar9 = (ulonglong)uVar5;
+            bVar3 = true;
+          } while (uVar5 < (this->m_statsPerSession).m_size);
         }
         bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/qos",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdqos\\bdqosprobe.cpp"
                      ,"bdQoSProbe::logProbeDiscards",0x427,"Can\'t log probe data for secID %u");
 LAB_14373784f:
-        bdAddr::toString(param_2,local_68,0x16);
+        bdAddr::toString(addr,local_68,0x16);
         bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/qos",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bdqos\\bdqosprobe.cpp"
                      ,"bdQoSProbe::processRequestPackets",0x470,
@@ -6354,9 +6348,9 @@ LAB_14373784f:
                     );
         return false;
       }
-      uVar8 = (int)uVar9 + 1;
-      uVar9 = (ulonglong)uVar8;
-    } while (uVar8 < uVar7);
+      uVar7 = (int)uVar8 + 1;
+      uVar8 = (ulonglong)uVar7;
+    } while (uVar7 < uVar6);
   }
   return false;
 }
@@ -6366,7 +6360,7 @@ LAB_14373784f:
 
 bdQoSProbeEntryWrapper * __thiscall
 bdQoSProbe::bdQoSProbeEntryWrapper::bdQoSProbeEntryWrapper
-          (bdQoSProbeEntryWrapper *this,bdQoSProbeEntryWrapper *param_1)
+          (bdQoSProbeEntryWrapper *this,bdQoSProbeEntryWrapper *__that)
 
 {
   bdCommonAddr *pbVar1;
@@ -6380,57 +6374,57 @@ bdQoSProbe::bdQoSProbeEntryWrapper::bdQoSProbeEntryWrapper
   float fVar9;
   float fVar10;
   
-  pbVar1 = (param_1->m_addr).m_ptr;
+  pbVar1 = (__that->m_addr).m_ptr;
   (this->m_addr).m_ptr = pbVar1;
   if (pbVar1 != (bdCommonAddr *)0x0) {
     LOCK();
     *(int *)&pbVar1->_padding_ = (int)pbVar1->_padding_ + 1;
     UNLOCK();
   }
-  bdSecurityID::bdSecurityID(&this->m_id,&param_1->m_id);
-  bdSecurityKey::bdSecurityKey(&this->m_key,&param_1->m_key);
-  this->m_listener = param_1->m_listener;
-  bdAddr::bdAddr(&this->m_realAddr,&param_1->m_realAddr);
-  this->m_retries = param_1->m_retries;
-  (this->m_lastTry).m_start = (param_1->m_lastTry).m_start;
-  this->m_numRepliesReceived = param_1->m_numRepliesReceived;
-  this->m_numRepliesExpected = param_1->m_numRepliesExpected;
-  this->m_latency = param_1->m_latency;
-  this->m_minLatency = param_1->m_minLatency;
-  uVar2 = *(undefined8 *)(param_1->m_replies + 2);
-  uVar3 = *(undefined8 *)(param_1->m_replies + 4);
-  uVar4 = *(undefined8 *)(param_1->m_replies + 6);
-  *(undefined8 *)this->m_replies = *(undefined8 *)param_1->m_replies;
+  bdSecurityID::bdSecurityID(&this->m_id,&__that->m_id);
+  bdSecurityKey::bdSecurityKey(&this->m_key,&__that->m_key);
+  this->m_listener = __that->m_listener;
+  bdAddr::bdAddr(&this->m_realAddr,&__that->m_realAddr);
+  this->m_retries = __that->m_retries;
+  (this->m_lastTry).m_start = (__that->m_lastTry).m_start;
+  this->m_numRepliesReceived = __that->m_numRepliesReceived;
+  this->m_numRepliesExpected = __that->m_numRepliesExpected;
+  this->m_latency = __that->m_latency;
+  this->m_minLatency = __that->m_minLatency;
+  uVar2 = *(undefined8 *)(__that->m_replies + 2);
+  uVar3 = *(undefined8 *)(__that->m_replies + 4);
+  uVar4 = *(undefined8 *)(__that->m_replies + 6);
+  *(undefined8 *)this->m_replies = *(undefined8 *)__that->m_replies;
   *(undefined8 *)(this->m_replies + 2) = uVar2;
   *(undefined8 *)(this->m_replies + 4) = uVar3;
   *(undefined8 *)(this->m_replies + 6) = uVar4;
-  uVar2 = *(undefined8 *)(param_1->m_replies + 10);
-  uVar3 = *(undefined8 *)(param_1->m_replies + 0xc);
-  uVar4 = *(undefined8 *)(param_1->m_replies + 0xe);
-  *(undefined8 *)(this->m_replies + 8) = *(undefined8 *)(param_1->m_replies + 8);
+  uVar2 = *(undefined8 *)(__that->m_replies + 10);
+  uVar3 = *(undefined8 *)(__that->m_replies + 0xc);
+  uVar4 = *(undefined8 *)(__that->m_replies + 0xe);
+  *(undefined8 *)(this->m_replies + 8) = *(undefined8 *)(__that->m_replies + 8);
   *(undefined8 *)(this->m_replies + 10) = uVar2;
   *(undefined8 *)(this->m_replies + 0xc) = uVar3;
   *(undefined8 *)(this->m_replies + 0xe) = uVar4;
-  this->m_bandwidthUp = param_1->m_bandwidthUp;
-  this->m_bandwidthDown = param_1->m_bandwidthDown;
-  uVar6 = (param_1->m_currentProbe).m_bandwidthUp;
-  uVar7 = (param_1->m_currentProbe).m_bandwidthDown;
-  uVar8 = (param_1->m_currentProbe).m_timeBetweenPackets;
-  fVar9 = (param_1->m_currentProbe).m_latency;
-  fVar10 = (param_1->m_currentProbe).m_minLatency;
-  uVar5 = (param_1->m_currentProbe).m_timer.m_start;
-  (this->m_currentProbe).m_numPacketsReceived = (param_1->m_currentProbe).m_numPacketsReceived;
+  this->m_bandwidthUp = __that->m_bandwidthUp;
+  this->m_bandwidthDown = __that->m_bandwidthDown;
+  uVar6 = (__that->m_currentProbe).m_bandwidthUp;
+  uVar7 = (__that->m_currentProbe).m_bandwidthDown;
+  uVar8 = (__that->m_currentProbe).m_timeBetweenPackets;
+  fVar9 = (__that->m_currentProbe).m_latency;
+  fVar10 = (__that->m_currentProbe).m_minLatency;
+  uVar5 = (__that->m_currentProbe).m_timer.m_start;
+  (this->m_currentProbe).m_numPacketsReceived = (__that->m_currentProbe).m_numPacketsReceived;
   (this->m_currentProbe).m_bandwidthUp = uVar6;
   (this->m_currentProbe).m_bandwidthDown = uVar7;
   (this->m_currentProbe).m_timeBetweenPackets = uVar8;
   (this->m_currentProbe).m_latency = fVar9;
   (this->m_currentProbe).m_minLatency = fVar10;
   (this->m_currentProbe).m_timer.m_start = uVar5;
-  (this->m_telemetry).m_age.m_start = (param_1->m_telemetry).m_age.m_start;
-  (this->m_telemetry).m_duration = (param_1->m_telemetry).m_duration;
-  (this->m_telemetry).m_msToNatTravResolve = (param_1->m_telemetry).m_msToNatTravResolve;
-  (this->m_telemetry).m_msToRelayEstablished = (param_1->m_telemetry).m_msToRelayEstablished;
-  pbVar1 = (param_1->m_telemetry).m_probeInfo.m_addr.m_ptr;
+  (this->m_telemetry).m_age.m_start = (__that->m_telemetry).m_age.m_start;
+  (this->m_telemetry).m_duration = (__that->m_telemetry).m_duration;
+  (this->m_telemetry).m_msToNatTravResolve = (__that->m_telemetry).m_msToNatTravResolve;
+  (this->m_telemetry).m_msToRelayEstablished = (__that->m_telemetry).m_msToRelayEstablished;
+  pbVar1 = (__that->m_telemetry).m_probeInfo.m_addr.m_ptr;
   (this->m_telemetry).m_probeInfo.m_addr.m_ptr = pbVar1;
   if (pbVar1 != (bdCommonAddr *)0x0) {
     LOCK();
@@ -6438,40 +6432,40 @@ bdQoSProbe::bdQoSProbeEntryWrapper::bdQoSProbeEntryWrapper
     UNLOCK();
   }
   bdAddr::bdAddr(&(this->m_telemetry).m_probeInfo.m_realAddr,
-                 &(param_1->m_telemetry).m_probeInfo.m_realAddr);
-  (this->m_telemetry).m_probeInfo.m_latency = (param_1->m_telemetry).m_probeInfo.m_latency;
-  (this->m_telemetry).m_probeInfo.m_data = (param_1->m_telemetry).m_probeInfo.m_data;
-  (this->m_telemetry).m_probeInfo.m_dataSize = (param_1->m_telemetry).m_probeInfo.m_dataSize;
-  (this->m_telemetry).m_probeInfo.m_disabled = (param_1->m_telemetry).m_probeInfo.m_disabled;
+                 &(__that->m_telemetry).m_probeInfo.m_realAddr);
+  (this->m_telemetry).m_probeInfo.m_latency = (__that->m_telemetry).m_probeInfo.m_latency;
+  (this->m_telemetry).m_probeInfo.m_data = (__that->m_telemetry).m_probeInfo.m_data;
+  (this->m_telemetry).m_probeInfo.m_dataSize = (__that->m_telemetry).m_probeInfo.m_dataSize;
+  (this->m_telemetry).m_probeInfo.m_disabled = (__that->m_telemetry).m_probeInfo.m_disabled;
   (this->m_telemetry).m_probeInfo.m_bandwidthDown =
-       (param_1->m_telemetry).m_probeInfo.m_bandwidthDown;
-  (this->m_telemetry).m_probeInfo.m_bandwidthUp = (param_1->m_telemetry).m_probeInfo.m_bandwidthUp;
-  (this->m_telemetry).m_probeInfo.m_minLatency = (param_1->m_telemetry).m_probeInfo.m_minLatency;
-  (this->m_telemetry).m_probeInfo.m_numReplies = (param_1->m_telemetry).m_probeInfo.m_numReplies;
-  uVar2 = *(undefined8 *)((param_1->m_telemetry).m_probeInfo.m_replies + 2);
-  uVar3 = *(undefined8 *)((param_1->m_telemetry).m_probeInfo.m_replies + 4);
-  uVar4 = *(undefined8 *)((param_1->m_telemetry).m_probeInfo.m_replies + 6);
+       (__that->m_telemetry).m_probeInfo.m_bandwidthDown;
+  (this->m_telemetry).m_probeInfo.m_bandwidthUp = (__that->m_telemetry).m_probeInfo.m_bandwidthUp;
+  (this->m_telemetry).m_probeInfo.m_minLatency = (__that->m_telemetry).m_probeInfo.m_minLatency;
+  (this->m_telemetry).m_probeInfo.m_numReplies = (__that->m_telemetry).m_probeInfo.m_numReplies;
+  uVar2 = *(undefined8 *)((__that->m_telemetry).m_probeInfo.m_replies + 2);
+  uVar3 = *(undefined8 *)((__that->m_telemetry).m_probeInfo.m_replies + 4);
+  uVar4 = *(undefined8 *)((__that->m_telemetry).m_probeInfo.m_replies + 6);
   *(undefined8 *)(this->m_telemetry).m_probeInfo.m_replies =
-       *(undefined8 *)(param_1->m_telemetry).m_probeInfo.m_replies;
+       *(undefined8 *)(__that->m_telemetry).m_probeInfo.m_replies;
   *(undefined8 *)((this->m_telemetry).m_probeInfo.m_replies + 2) = uVar2;
   *(undefined8 *)((this->m_telemetry).m_probeInfo.m_replies + 4) = uVar3;
   *(undefined8 *)((this->m_telemetry).m_probeInfo.m_replies + 6) = uVar4;
-  uVar2 = *(undefined8 *)((param_1->m_telemetry).m_probeInfo.m_replies + 10);
-  uVar3 = *(undefined8 *)((param_1->m_telemetry).m_probeInfo.m_replies + 0xc);
-  uVar4 = *(undefined8 *)((param_1->m_telemetry).m_probeInfo.m_replies + 0xe);
+  uVar2 = *(undefined8 *)((__that->m_telemetry).m_probeInfo.m_replies + 10);
+  uVar3 = *(undefined8 *)((__that->m_telemetry).m_probeInfo.m_replies + 0xc);
+  uVar4 = *(undefined8 *)((__that->m_telemetry).m_probeInfo.m_replies + 0xe);
   *(undefined8 *)((this->m_telemetry).m_probeInfo.m_replies + 8) =
-       *(undefined8 *)((param_1->m_telemetry).m_probeInfo.m_replies + 8);
+       *(undefined8 *)((__that->m_telemetry).m_probeInfo.m_replies + 8);
   *(undefined8 *)((this->m_telemetry).m_probeInfo.m_replies + 10) = uVar2;
   *(undefined8 *)((this->m_telemetry).m_probeInfo.m_replies + 0xc) = uVar3;
   *(undefined8 *)((this->m_telemetry).m_probeInfo.m_replies + 0xe) = uVar4;
   (this->m_telemetry).m_probeInfo.m_numProbesReceived =
-       (param_1->m_telemetry).m_probeInfo.m_numProbesReceived;
+       (__that->m_telemetry).m_probeInfo.m_numProbesReceived;
   (this->m_telemetry).m_probeInfo.m_numProbesExpected =
-       (param_1->m_telemetry).m_probeInfo.m_numProbesExpected;
-  (this->m_telemetry).m_probeInfo.m_numRetries = (param_1->m_telemetry).m_probeInfo.m_numRetries;
+       (__that->m_telemetry).m_probeInfo.m_numProbesExpected;
+  (this->m_telemetry).m_probeInfo.m_numRetries = (__that->m_telemetry).m_probeInfo.m_numRetries;
   (this->m_telemetry).m_probeInfo.m_failureReason =
-       (param_1->m_telemetry).m_probeInfo.m_failureReason;
-  (this->m_telemetry).m_result = (param_1->m_telemetry).m_result;
+       (__that->m_telemetry).m_probeInfo.m_failureReason;
+  (this->m_telemetry).m_result = (__that->m_telemetry).m_result;
   return this;
 }
 
@@ -6479,20 +6473,20 @@ bdQoSProbe::bdQoSProbeEntryWrapper::bdQoSProbeEntryWrapper
 // 1437315C0  bdQosProbeHost  (line unknown)
 
 bdQosProbeHost * __thiscall
-bdQoSProbe::bdQosProbeHost::bdQosProbeHost(bdQosProbeHost *this,bdQosProbeHost *param_1)
+bdQoSProbe::bdQosProbeHost::bdQosProbeHost(bdQosProbeHost *this,bdQosProbeHost *__that)
 
 {
-  this->m_numPacketsReceived = param_1->m_numPacketsReceived;
-  bdAddr::bdAddr(&this->m_realAddr,&param_1->m_realAddr);
-  (this->m_timer).m_start = (param_1->m_timer).m_start;
-  (this->m_holdTimePacket1).m_start = (param_1->m_holdTimePacket1).m_start;
-  (this->m_holdTimePacket2).m_start = (param_1->m_holdTimePacket2).m_start;
-  this->m_completed = param_1->m_completed;
-  this->m_bandwidth = param_1->m_bandwidth;
-  this->m_id = param_1->m_id;
-  this->m_probeTimestamp = param_1->m_probeTimestamp;
-  this->m_needToSendData = param_1->m_needToSendData;
-  this->m_secid = param_1->m_secid;
+  this->m_numPacketsReceived = __that->m_numPacketsReceived;
+  bdAddr::bdAddr(&this->m_realAddr,&__that->m_realAddr);
+  (this->m_timer).m_start = (__that->m_timer).m_start;
+  (this->m_holdTimePacket1).m_start = (__that->m_holdTimePacket1).m_start;
+  (this->m_holdTimePacket2).m_start = (__that->m_holdTimePacket2).m_start;
+  this->m_completed = __that->m_completed;
+  this->m_bandwidth = __that->m_bandwidth;
+  this->m_id = __that->m_id;
+  this->m_probeTimestamp = __that->m_probeTimestamp;
+  this->m_needToSendData = __that->m_needToSendData;
+  this->m_secid = __that->m_secid;
   return this;
 }
 
@@ -6502,16 +6496,16 @@ bdQoSProbe::bdQosProbeHost::bdQosProbeHost(bdQosProbeHost *this,bdQosProbeHost *
 void __thiscall bdQueue<unsigned_int>::~bdQueue<unsigned_int>(bdQueue<unsigned_int> *this)
 
 {
+  Node *p;
   Node *pNVar1;
-  Node *pNVar2;
   
   if ((this->m_list).m_head != (Node *)0x0) {
     do {
-      pNVar1 = (this->m_list).m_head;
-      pNVar2 = pNVar1->m_next;
-      bdMemory::deallocate(pNVar1);
-      (this->m_list).m_head = pNVar2;
-    } while (pNVar2 != (Node *)0x0);
+      p = (this->m_list).m_head;
+      pNVar1 = p->m_next;
+      bdMemory::deallocate(p);
+      (this->m_list).m_head = pNVar1;
+    } while (pNVar1 != (Node *)0x0);
     (this->m_list).m_tail = (Node *)0x0;
     (this->m_list).m_size = 0;
     return;
@@ -6600,7 +6594,7 @@ void __thiscall bdQoSTelemetry::~bdQoSTelemetry(bdQoSTelemetry *this)
 
 bdQoSProbeEntryWrapper * __thiscall
 bdQoSProbe::bdQoSProbeEntryWrapper::operator=
-          (bdQoSProbeEntryWrapper *this,bdQoSProbeEntryWrapper *param_1)
+          (bdQoSProbeEntryWrapper *this,bdQoSProbeEntryWrapper *__that)
 
 {
   undefined8 uVar1;
@@ -6615,102 +6609,102 @@ bdQoSProbe::bdQoSProbeEntryWrapper::operator=
   float fVar10;
   float fVar11;
   
-  bdReference<bdCommonAddr>::operator=(&this->m_addr,&param_1->m_addr);
-  *(undefined8 *)(this->m_id).ab = *(undefined8 *)(param_1->m_id).ab;
-  uVar1 = *(undefined8 *)((param_1->m_key).ab + 8);
-  *(undefined8 *)(this->m_key).ab = *(undefined8 *)(param_1->m_key).ab;
+  bdReference<bdCommonAddr>::operator=(&this->m_addr,&__that->m_addr);
+  *(undefined8 *)(this->m_id).ab = *(undefined8 *)(__that->m_id).ab;
+  uVar1 = *(undefined8 *)((__that->m_key).ab + 8);
+  *(undefined8 *)(this->m_key).ab = *(undefined8 *)(__that->m_key).ab;
   *(undefined8 *)((this->m_key).ab + 8) = uVar1;
-  this->m_listener = param_1->m_listener;
-  lVar2 = (param_1->m_realAddr).m_address.inUn.m_sockaddrStorage.__ss_align;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x18);
+  this->m_listener = __that->m_listener;
+  lVar2 = (__that->m_realAddr).m_address.inUn.m_sockaddrStorage.__ss_align;
+  uVar1 = *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x18);
   *(undefined8 *)&(this->m_realAddr).m_address.inUn =
-       *(undefined8 *)&(param_1->m_realAddr).m_address.inUn;
+       *(undefined8 *)&(__that->m_realAddr).m_address.inUn;
   (this->m_realAddr).m_address.inUn.m_sockaddrStorage.__ss_align = lVar2;
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x10) = uVar1;
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x28);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x30);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x38);
+  uVar1 = *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x28);
+  uVar3 = *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x30);
+  uVar4 = *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x38);
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x20) =
-       *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x20);
+       *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x20);
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x28) = uVar1;
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x30) = uVar3;
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x38) = uVar4;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x48);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x50);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x58);
+  uVar1 = *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x48);
+  uVar3 = *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x50);
+  uVar4 = *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x58);
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x40) =
-       *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x40);
+       *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x40);
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x48) = uVar1;
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x50) = uVar3;
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x58) = uVar4;
-  uVar1 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x68);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x70);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x78);
+  uVar1 = *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x68);
+  uVar3 = *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x70);
+  uVar4 = *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x78);
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x60) =
-       *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x60);
+       *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x60);
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x68) = uVar1;
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x70) = uVar3;
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x78) = uVar4;
-  uVar6 = (param_1->m_realAddr).m_relayRoute.m_relayRoutingID;
-  uVar7 = *(undefined4 *)&(param_1->m_realAddr).m_relayRoute.field_0xc;
-  (this->m_realAddr).m_relayRoute.m_relayID = (param_1->m_realAddr).m_relayRoute.m_relayID;
+  uVar6 = (__that->m_realAddr).m_relayRoute.m_relayRoutingID;
+  uVar7 = *(undefined4 *)&(__that->m_realAddr).m_relayRoute.field_0xc;
+  (this->m_realAddr).m_relayRoute.m_relayID = (__that->m_realAddr).m_relayRoute.m_relayID;
   (this->m_realAddr).m_relayRoute.m_relayRoutingID = uVar6;
   *(undefined4 *)&(this->m_realAddr).m_relayRoute.field_0xc = uVar7;
-  uVar7 = *(undefined4 *)&(param_1->m_realAddr).field_0x94;
-  (this->m_realAddr).m_type = (param_1->m_realAddr).m_type;
+  uVar7 = *(undefined4 *)&(__that->m_realAddr).field_0x94;
+  (this->m_realAddr).m_type = (__that->m_realAddr).m_type;
   *(undefined4 *)&(this->m_realAddr).field_0x94 = uVar7;
-  this->m_retries = param_1->m_retries;
-  (this->m_lastTry).m_start = (param_1->m_lastTry).m_start;
-  this->m_numRepliesReceived = param_1->m_numRepliesReceived;
-  this->m_numRepliesExpected = param_1->m_numRepliesExpected;
-  this->m_latency = param_1->m_latency;
-  this->m_minLatency = param_1->m_minLatency;
-  this->m_replies[0] = param_1->m_replies[0];
-  this->m_replies[1] = param_1->m_replies[1];
-  this->m_replies[2] = param_1->m_replies[2];
-  this->m_replies[3] = param_1->m_replies[3];
-  this->m_replies[4] = param_1->m_replies[4];
-  this->m_replies[5] = param_1->m_replies[5];
-  this->m_replies[6] = param_1->m_replies[6];
-  this->m_replies[7] = param_1->m_replies[7];
-  this->m_replies[8] = param_1->m_replies[8];
-  this->m_replies[9] = param_1->m_replies[9];
-  this->m_replies[10] = param_1->m_replies[10];
-  this->m_replies[0xb] = param_1->m_replies[0xb];
-  this->m_replies[0xc] = param_1->m_replies[0xc];
-  this->m_replies[0xd] = param_1->m_replies[0xd];
-  this->m_replies[0xe] = param_1->m_replies[0xe];
-  this->m_replies[0xf] = param_1->m_replies[0xf];
-  this->m_bandwidthUp = param_1->m_bandwidthUp;
-  this->m_bandwidthDown = param_1->m_bandwidthDown;
-  uVar6 = (param_1->m_currentProbe).m_bandwidthUp;
-  uVar8 = (param_1->m_currentProbe).m_bandwidthDown;
-  uVar9 = (param_1->m_currentProbe).m_timeBetweenPackets;
-  fVar10 = (param_1->m_currentProbe).m_latency;
-  fVar11 = (param_1->m_currentProbe).m_minLatency;
-  uVar5 = (param_1->m_currentProbe).m_timer.m_start;
-  (this->m_currentProbe).m_numPacketsReceived = (param_1->m_currentProbe).m_numPacketsReceived;
+  this->m_retries = __that->m_retries;
+  (this->m_lastTry).m_start = (__that->m_lastTry).m_start;
+  this->m_numRepliesReceived = __that->m_numRepliesReceived;
+  this->m_numRepliesExpected = __that->m_numRepliesExpected;
+  this->m_latency = __that->m_latency;
+  this->m_minLatency = __that->m_minLatency;
+  this->m_replies[0] = __that->m_replies[0];
+  this->m_replies[1] = __that->m_replies[1];
+  this->m_replies[2] = __that->m_replies[2];
+  this->m_replies[3] = __that->m_replies[3];
+  this->m_replies[4] = __that->m_replies[4];
+  this->m_replies[5] = __that->m_replies[5];
+  this->m_replies[6] = __that->m_replies[6];
+  this->m_replies[7] = __that->m_replies[7];
+  this->m_replies[8] = __that->m_replies[8];
+  this->m_replies[9] = __that->m_replies[9];
+  this->m_replies[10] = __that->m_replies[10];
+  this->m_replies[0xb] = __that->m_replies[0xb];
+  this->m_replies[0xc] = __that->m_replies[0xc];
+  this->m_replies[0xd] = __that->m_replies[0xd];
+  this->m_replies[0xe] = __that->m_replies[0xe];
+  this->m_replies[0xf] = __that->m_replies[0xf];
+  this->m_bandwidthUp = __that->m_bandwidthUp;
+  this->m_bandwidthDown = __that->m_bandwidthDown;
+  uVar6 = (__that->m_currentProbe).m_bandwidthUp;
+  uVar8 = (__that->m_currentProbe).m_bandwidthDown;
+  uVar9 = (__that->m_currentProbe).m_timeBetweenPackets;
+  fVar10 = (__that->m_currentProbe).m_latency;
+  fVar11 = (__that->m_currentProbe).m_minLatency;
+  uVar5 = (__that->m_currentProbe).m_timer.m_start;
+  (this->m_currentProbe).m_numPacketsReceived = (__that->m_currentProbe).m_numPacketsReceived;
   (this->m_currentProbe).m_bandwidthUp = uVar6;
   (this->m_currentProbe).m_bandwidthDown = uVar8;
   (this->m_currentProbe).m_timeBetweenPackets = uVar9;
   (this->m_currentProbe).m_latency = fVar10;
   (this->m_currentProbe).m_minLatency = fVar11;
   (this->m_currentProbe).m_timer.m_start = uVar5;
-  (this->m_telemetry).m_age.m_start = (param_1->m_telemetry).m_age.m_start;
-  (this->m_telemetry).m_duration = (param_1->m_telemetry).m_duration;
-  (this->m_telemetry).m_msToNatTravResolve = (param_1->m_telemetry).m_msToNatTravResolve;
-  (this->m_telemetry).m_msToRelayEstablished = (param_1->m_telemetry).m_msToRelayEstablished;
-  bdQoSProbeInfo::operator=(&(this->m_telemetry).m_probeInfo,&(param_1->m_telemetry).m_probeInfo);
-  (this->m_telemetry).m_result = (param_1->m_telemetry).m_result;
+  (this->m_telemetry).m_age.m_start = (__that->m_telemetry).m_age.m_start;
+  (this->m_telemetry).m_duration = (__that->m_telemetry).m_duration;
+  (this->m_telemetry).m_msToNatTravResolve = (__that->m_telemetry).m_msToNatTravResolve;
+  (this->m_telemetry).m_msToRelayEstablished = (__that->m_telemetry).m_msToRelayEstablished;
+  bdQoSProbeInfo::operator=(&(this->m_telemetry).m_probeInfo,&(__that->m_telemetry).m_probeInfo);
+  (this->m_telemetry).m_result = (__that->m_telemetry).m_result;
   return this;
 }
 
 
 // 1437322B0  operator=  (line unknown)
 
-bdQoSProbeInfo * __thiscall bdQoSProbeInfo::operator=(bdQoSProbeInfo *this,bdQoSProbeInfo *param_1)
+bdQoSProbeInfo * __thiscall bdQoSProbeInfo::operator=(bdQoSProbeInfo *this,bdQoSProbeInfo *__that)
 
 {
   long64 lVar1;
@@ -6720,75 +6714,75 @@ bdQoSProbeInfo * __thiscall bdQoSProbeInfo::operator=(bdQoSProbeInfo *this,bdQoS
   uint uVar5;
   undefined4 uVar6;
   
-  bdReference<bdCommonAddr>::operator=(&this->m_addr,&param_1->m_addr);
-  lVar1 = (param_1->m_realAddr).m_address.inUn.m_sockaddrStorage.__ss_align;
-  uVar2 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x18);
+  bdReference<bdCommonAddr>::operator=(&this->m_addr,&__that->m_addr);
+  lVar1 = (__that->m_realAddr).m_address.inUn.m_sockaddrStorage.__ss_align;
+  uVar2 = *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x18);
   *(undefined8 *)&(this->m_realAddr).m_address.inUn =
-       *(undefined8 *)&(param_1->m_realAddr).m_address.inUn;
+       *(undefined8 *)&(__that->m_realAddr).m_address.inUn;
   (this->m_realAddr).m_address.inUn.m_sockaddrStorage.__ss_align = lVar1;
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x18) = uVar3;
-  uVar2 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x28);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x30);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x38);
+  uVar2 = *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x28);
+  uVar3 = *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x30);
+  uVar4 = *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x38);
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x20) =
-       *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x20);
+       *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x20);
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x28) = uVar2;
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x30) = uVar3;
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x38) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x48);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x50);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x58);
+  uVar2 = *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x48);
+  uVar3 = *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x50);
+  uVar4 = *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x58);
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x40) =
-       *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x40);
+       *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x40);
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x48) = uVar2;
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x50) = uVar3;
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x58) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x68);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x70);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x78);
+  uVar2 = *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x68);
+  uVar3 = *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x70);
+  uVar4 = *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x78);
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x60) =
-       *(undefined8 *)((longlong)&(param_1->m_realAddr).m_address.inUn + 0x60);
+       *(undefined8 *)((longlong)&(__that->m_realAddr).m_address.inUn + 0x60);
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x68) = uVar2;
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x70) = uVar3;
   *(undefined8 *)((longlong)&(this->m_realAddr).m_address.inUn + 0x78) = uVar4;
-  uVar5 = (param_1->m_realAddr).m_relayRoute.m_relayRoutingID;
-  uVar6 = *(undefined4 *)&(param_1->m_realAddr).m_relayRoute.field_0xc;
-  (this->m_realAddr).m_relayRoute.m_relayID = (param_1->m_realAddr).m_relayRoute.m_relayID;
+  uVar5 = (__that->m_realAddr).m_relayRoute.m_relayRoutingID;
+  uVar6 = *(undefined4 *)&(__that->m_realAddr).m_relayRoute.field_0xc;
+  (this->m_realAddr).m_relayRoute.m_relayID = (__that->m_realAddr).m_relayRoute.m_relayID;
   (this->m_realAddr).m_relayRoute.m_relayRoutingID = uVar5;
   *(undefined4 *)&(this->m_realAddr).m_relayRoute.field_0xc = uVar6;
-  uVar6 = *(undefined4 *)&(param_1->m_realAddr).field_0x94;
-  (this->m_realAddr).m_type = (param_1->m_realAddr).m_type;
+  uVar6 = *(undefined4 *)&(__that->m_realAddr).field_0x94;
+  (this->m_realAddr).m_type = (__that->m_realAddr).m_type;
   *(undefined4 *)&(this->m_realAddr).field_0x94 = uVar6;
-  this->m_latency = param_1->m_latency;
-  this->m_data = param_1->m_data;
-  this->m_dataSize = param_1->m_dataSize;
-  this->m_disabled = param_1->m_disabled;
-  this->m_bandwidthDown = param_1->m_bandwidthDown;
-  this->m_bandwidthUp = param_1->m_bandwidthUp;
-  this->m_minLatency = param_1->m_minLatency;
-  this->m_numReplies = param_1->m_numReplies;
-  this->m_replies[0] = param_1->m_replies[0];
-  this->m_replies[1] = param_1->m_replies[1];
-  this->m_replies[2] = param_1->m_replies[2];
-  this->m_replies[3] = param_1->m_replies[3];
-  this->m_replies[4] = param_1->m_replies[4];
-  this->m_replies[5] = param_1->m_replies[5];
-  this->m_replies[6] = param_1->m_replies[6];
-  this->m_replies[7] = param_1->m_replies[7];
-  this->m_replies[8] = param_1->m_replies[8];
-  this->m_replies[9] = param_1->m_replies[9];
-  this->m_replies[10] = param_1->m_replies[10];
-  this->m_replies[0xb] = param_1->m_replies[0xb];
-  this->m_replies[0xc] = param_1->m_replies[0xc];
-  this->m_replies[0xd] = param_1->m_replies[0xd];
-  this->m_replies[0xe] = param_1->m_replies[0xe];
-  this->m_replies[0xf] = param_1->m_replies[0xf];
-  this->m_numProbesReceived = param_1->m_numProbesReceived;
-  this->m_numProbesExpected = param_1->m_numProbesExpected;
-  this->m_numRetries = param_1->m_numRetries;
-  this->m_failureReason = param_1->m_failureReason;
+  this->m_latency = __that->m_latency;
+  this->m_data = __that->m_data;
+  this->m_dataSize = __that->m_dataSize;
+  this->m_disabled = __that->m_disabled;
+  this->m_bandwidthDown = __that->m_bandwidthDown;
+  this->m_bandwidthUp = __that->m_bandwidthUp;
+  this->m_minLatency = __that->m_minLatency;
+  this->m_numReplies = __that->m_numReplies;
+  this->m_replies[0] = __that->m_replies[0];
+  this->m_replies[1] = __that->m_replies[1];
+  this->m_replies[2] = __that->m_replies[2];
+  this->m_replies[3] = __that->m_replies[3];
+  this->m_replies[4] = __that->m_replies[4];
+  this->m_replies[5] = __that->m_replies[5];
+  this->m_replies[6] = __that->m_replies[6];
+  this->m_replies[7] = __that->m_replies[7];
+  this->m_replies[8] = __that->m_replies[8];
+  this->m_replies[9] = __that->m_replies[9];
+  this->m_replies[10] = __that->m_replies[10];
+  this->m_replies[0xb] = __that->m_replies[0xb];
+  this->m_replies[0xc] = __that->m_replies[0xc];
+  this->m_replies[0xd] = __that->m_replies[0xd];
+  this->m_replies[0xe] = __that->m_replies[0xe];
+  this->m_replies[0xf] = __that->m_replies[0xf];
+  this->m_numProbesReceived = __that->m_numProbesReceived;
+  this->m_numProbesExpected = __that->m_numProbesExpected;
+  this->m_numRetries = __that->m_numRetries;
+  this->m_failureReason = __that->m_failureReason;
   return this;
 }
 

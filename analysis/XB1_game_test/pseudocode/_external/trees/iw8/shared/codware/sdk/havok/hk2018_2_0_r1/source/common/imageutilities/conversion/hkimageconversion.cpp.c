@@ -5,7 +5,7 @@
 Entry * __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<hkTuple<enum_hkImageFormat::Enum,enum_hkImageFormat::Enum,void,void,void,void,void,void>,`anonymous_namespace'::TableEntry>_>
 ::_findEntry(void *this,
-            hkTuple<hkImageFormat::Enum,hkImageFormat::Enum,void,void,void,void,void,void> *param_1)
+            hkTuple<hkImageFormat::Enum,hkImageFormat::Enum,void,void,void,void,void,void> *item)
 
 {
   Enum EVar1;
@@ -16,8 +16,8 @@ hkHashBase<hkHashMapDetail::MapTuple<hkTuple<enum_hkImageFormat::Enum,enum_hkIma
   uint uVar6;
   uint uVar7;
   
-  EVar1 = param_1->m_0;
-  EVar2 = param_1->m_1;
+  EVar1 = item->m_0;
+  EVar2 = item->m_1;
   uVar7 = EVar1 * -0x61c8864f;
   uVar6 = EVar2 * -0x61c8864f;
   uVar7 = uVar7 >> 0x18 | (uVar7 & 0xff0000) >> 8 | (uVar7 & 0xff00) << 8 | EVar1 * -0x4f000000;
@@ -46,8 +46,8 @@ hkHashBase<hkHashMapDetail::MapTuple<hkTuple<enum_hkImageFormat::Enum,enum_hkIma
 bool __thiscall
 hkHashMap<hkTuple<enum_hkImageFormat::Enum,enum_hkImageFormat::Enum,void,void,void,void,void,void>,`anonymous_namespace'::TableEntry>
 ::insert(void *this,
-        hkTuple<hkImageFormat::Enum,hkImageFormat::Enum,void,void,void,void,void,void> *param_1,
-        TableEntry *param_2)
+        hkTuple<hkImageFormat::Enum,hkImageFormat::Enum,void,void,void,void,void,void> *key,
+        TableEntry *val)
 
 {
   undefined8 *puVar1;
@@ -55,78 +55,78 @@ hkHashMap<hkTuple<enum_hkImageFormat::Enum,enum_hkImageFormat::Enum,void,void,vo
   Enum EVar3;
   undefined8 uVar4;
   longlong lVar5;
-  hkMemoryAllocator *phVar6;
-  longlong lVar7;
-  ulonglong uVar8;
-  int iVar9;
-  uint uVar10;
-  uint *puVar11;
-  uint uVar12;
-  longlong lVar13;
-  uint uVar14;
+  hkMemoryAllocator *mem;
+  longlong lVar6;
+  ulonglong uVar7;
+  int iVar8;
+  uint uVar9;
+  uint *puVar10;
+  uint uVar11;
+  longlong lVar12;
+  uint uVar13;
   
-  uVar14 = *(uint *)((longlong)this + 0x18);
-  iVar9 = *(int *)((longlong)this + 8) + 1;
-  if ((int)(uVar14 * 2) < iVar9 * 3) {
-    hkHashMapDetail::Index::reserve2((Index *)((longlong)this + 0x10),iVar9);
-    uVar14 = *(uint *)((longlong)this + 0x18);
+  uVar13 = *(uint *)((longlong)this + 0x18);
+  iVar8 = *(int *)((longlong)this + 8) + 1;
+  if ((int)(uVar13 * 2) < iVar8 * 3) {
+    hkHashMapDetail::Index::reserve2((Index *)((longlong)this + 0x10),iVar8);
+    uVar13 = *(uint *)((longlong)this + 0x18);
   }
-  EVar2 = param_1->m_0;
-  EVar3 = param_1->m_1;
-  uVar12 = EVar2 * -0x61c8864f;
-  uVar10 = EVar3 * -0x61c8864f;
-  uVar12 = uVar12 >> 0x18 | (uVar12 & 0xff0000) >> 8 | (uVar12 & 0xff00) << 8 | EVar2 * -0x4f000000;
-  uVar10 = uVar10 >> 0x18 | (uVar10 & 0xff0000) >> 8 | (uVar10 & 0xff00) << 8 | EVar3 * -0x4f000000;
-  uVar12 = (uVar10 >> 2) + 0x9e3779b9 + uVar12 * 0x40 + uVar10 ^ uVar12;
-  lVar13 = *(longlong *)((longlong)this + 0x10);
-  uVar8 = (ulonglong)(uVar12 & uVar14);
-  iVar9 = *(int *)(lVar13 + 4 + uVar8 * 8);
-  puVar11 = (uint *)(lVar13 + uVar8 * 8);
-  if (-1 < iVar9) {
-    lVar7 = *(longlong *)this;
+  EVar2 = key->m_0;
+  EVar3 = key->m_1;
+  uVar11 = EVar2 * -0x61c8864f;
+  uVar9 = EVar3 * -0x61c8864f;
+  uVar11 = uVar11 >> 0x18 | (uVar11 & 0xff0000) >> 8 | (uVar11 & 0xff00) << 8 | EVar2 * -0x4f000000;
+  uVar9 = uVar9 >> 0x18 | (uVar9 & 0xff0000) >> 8 | (uVar9 & 0xff00) << 8 | EVar3 * -0x4f000000;
+  uVar11 = (uVar9 >> 2) + 0x9e3779b9 + uVar11 * 0x40 + uVar9 ^ uVar11;
+  lVar12 = *(longlong *)((longlong)this + 0x10);
+  uVar7 = (ulonglong)(uVar11 & uVar13);
+  iVar8 = *(int *)(lVar12 + 4 + uVar7 * 8);
+  puVar10 = (uint *)(lVar12 + uVar7 * 8);
+  if (-1 < iVar8) {
+    lVar6 = *(longlong *)this;
     do {
-      lVar5 = (longlong)iVar9 * 0x20;
-      if ((*(Enum *)(lVar5 + lVar7) == EVar2) && (*(Enum *)(lVar5 + 4 + lVar7) == EVar3)) {
-        uVar4 = *(undefined8 *)&param_2->m_sourceFormat;
-        puVar1 = (undefined8 *)(lVar5 + 8 + lVar7);
-        *puVar1 = param_2->m_step;
+      lVar5 = (longlong)iVar8 * 0x20;
+      if ((*(Enum *)(lVar5 + lVar6) == EVar2) && (*(Enum *)(lVar5 + 4 + lVar6) == EVar3)) {
+        uVar4 = *(undefined8 *)&val->m_sourceFormat;
+        puVar1 = (undefined8 *)(lVar5 + 8 + lVar6);
+        *puVar1 = val->m_step;
         puVar1[1] = uVar4;
-        *(undefined8 *)(lVar5 + 0x18 + lVar7) = *(undefined8 *)&param_2->m_flags;
+        *(undefined8 *)(lVar5 + 0x18 + lVar6) = *(undefined8 *)&val->m_flags;
         return false;
       }
-      uVar8 = ((longlong)puVar11 - lVar13 >> 3) + 1U & (longlong)*(int *)((longlong)this + 0x18);
-      iVar9 = *(int *)(lVar13 + 4 + uVar8 * 8);
-      puVar11 = (uint *)(lVar13 + uVar8 * 8);
-    } while (-1 < iVar9);
+      uVar7 = ((longlong)puVar10 - lVar12 >> 3) + 1U & (longlong)*(int *)((longlong)this + 0x18);
+      iVar8 = *(int *)(lVar12 + 4 + uVar7 * 8);
+      puVar10 = (uint *)(lVar12 + uVar7 * 8);
+    } while (-1 < iVar8);
   }
-  uVar14 = *(uint *)((longlong)this + 8);
-  *puVar11 = uVar12;
-  puVar11[1] = uVar14;
-  phVar6 = hkMemHeapAllocator();
-  uVar14 = *(uint *)((longlong)this + 8);
-  if (uVar14 == (*(uint *)((longlong)this + 0xc) & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar6,this,0x20);
-    uVar14 = *(uint *)((longlong)this + 8);
+  uVar13 = *(uint *)((longlong)this + 8);
+  *puVar10 = uVar11;
+  puVar10[1] = uVar13;
+  mem = hkMemHeapAllocator();
+  uVar13 = *(uint *)((longlong)this + 8);
+  if (uVar13 == (*(uint *)((longlong)this + 0xc) & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x20);
+    uVar13 = *(uint *)((longlong)this + 8);
   }
-  lVar13 = *(longlong *)this;
-  lVar7 = (longlong)(int)uVar14 * 0x20 + lVar13;
-  if (lVar7 != 0) {
-    *(undefined4 *)(lVar7 + 0x1c) = 0x7f7fffee;
-    *(undefined8 *)(lVar7 + 8) = 0;
-    *(undefined8 *)(lVar7 + 0x10) = 0;
-    *(undefined4 *)(lVar7 + 0x18) = 0;
-    uVar14 = *(uint *)((longlong)this + 8);
-    lVar13 = *(longlong *)this;
+  lVar12 = *(longlong *)this;
+  lVar6 = (longlong)(int)uVar13 * 0x20 + lVar12;
+  if (lVar6 != 0) {
+    *(undefined4 *)(lVar6 + 0x1c) = 0x7f7fffee;
+    *(undefined8 *)(lVar6 + 8) = 0;
+    *(undefined8 *)(lVar6 + 0x10) = 0;
+    *(undefined4 *)(lVar6 + 0x18) = 0;
+    uVar13 = *(uint *)((longlong)this + 8);
+    lVar12 = *(longlong *)this;
   }
-  *(uint *)((longlong)this + 8) = uVar14 + 1;
-  lVar7 = (longlong)(int)uVar14 * 0x20;
+  *(uint *)((longlong)this + 8) = uVar13 + 1;
+  lVar6 = (longlong)(int)uVar13 * 0x20;
   *(hkTuple<hkImageFormat::Enum,hkImageFormat::Enum,void,void,void,void,void,void> *)
-   (lVar7 + lVar13) = *param_1;
-  uVar4 = *(undefined8 *)&param_2->m_sourceFormat;
-  puVar1 = (undefined8 *)(lVar7 + 8 + lVar13);
-  *puVar1 = param_2->m_step;
+   (lVar6 + lVar12) = *key;
+  uVar4 = *(undefined8 *)&val->m_sourceFormat;
+  puVar1 = (undefined8 *)(lVar6 + 8 + lVar12);
+  *puVar1 = val->m_step;
   puVar1[1] = uVar4;
-  *(undefined8 *)(lVar7 + 0x18 + lVar13) = *(undefined8 *)&param_2->m_flags;
+  *(undefined8 *)(lVar6 + 0x18 + lVar12) = *(undefined8 *)&val->m_flags;
   return true;
 }
 
@@ -136,8 +136,8 @@ hkHashMap<hkTuple<enum_hkImageFormat::Enum,enum_hkImageFormat::Enum,void,void,vo
 bool __thiscall
 hkHashMap<hkTuple<enum_hkImageFormat::Enum,enum_hkImageFormat::Enum,void,void,void,void,void,void>,`anonymous_namespace'::TableEntry>
 ::insert(void *this,
-        hkTuple<hkImageFormat::Enum,hkImageFormat::Enum,void,void,void,void,void,void> *param_1,
-        TableEntry *param_2)
+        hkTuple<hkImageFormat::Enum,hkImageFormat::Enum,void,void,void,void,void,void> *key,
+        TableEntry *val)
 
 {
   undefined8 *puVar1;
@@ -145,78 +145,78 @@ hkHashMap<hkTuple<enum_hkImageFormat::Enum,enum_hkImageFormat::Enum,void,void,vo
   Enum EVar3;
   undefined8 uVar4;
   longlong lVar5;
-  hkMemoryAllocator *phVar6;
-  longlong lVar7;
-  ulonglong uVar8;
-  int iVar9;
-  uint uVar10;
-  uint *puVar11;
-  uint uVar12;
-  longlong lVar13;
-  uint uVar14;
+  hkMemoryAllocator *mem;
+  longlong lVar6;
+  ulonglong uVar7;
+  int iVar8;
+  uint uVar9;
+  uint *puVar10;
+  uint uVar11;
+  longlong lVar12;
+  uint uVar13;
   
-  uVar14 = *(uint *)((longlong)this + 0x18);
-  iVar9 = *(int *)((longlong)this + 8) + 1;
-  if ((int)(uVar14 * 2) < iVar9 * 3) {
-    hkHashMapDetail::Index::reserve2((Index *)((longlong)this + 0x10),iVar9);
-    uVar14 = *(uint *)((longlong)this + 0x18);
+  uVar13 = *(uint *)((longlong)this + 0x18);
+  iVar8 = *(int *)((longlong)this + 8) + 1;
+  if ((int)(uVar13 * 2) < iVar8 * 3) {
+    hkHashMapDetail::Index::reserve2((Index *)((longlong)this + 0x10),iVar8);
+    uVar13 = *(uint *)((longlong)this + 0x18);
   }
-  EVar2 = param_1->m_0;
-  EVar3 = param_1->m_1;
-  uVar12 = EVar2 * -0x61c8864f;
-  uVar10 = EVar3 * -0x61c8864f;
-  uVar12 = uVar12 >> 0x18 | (uVar12 & 0xff0000) >> 8 | (uVar12 & 0xff00) << 8 | EVar2 * -0x4f000000;
-  uVar10 = uVar10 >> 0x18 | (uVar10 & 0xff0000) >> 8 | (uVar10 & 0xff00) << 8 | EVar3 * -0x4f000000;
-  uVar12 = (uVar10 >> 2) + 0x9e3779b9 + uVar12 * 0x40 + uVar10 ^ uVar12;
-  lVar13 = *(longlong *)((longlong)this + 0x10);
-  uVar8 = (ulonglong)(uVar12 & uVar14);
-  iVar9 = *(int *)(lVar13 + 4 + uVar8 * 8);
-  puVar11 = (uint *)(lVar13 + uVar8 * 8);
-  if (-1 < iVar9) {
-    lVar7 = *(longlong *)this;
+  EVar2 = key->m_0;
+  EVar3 = key->m_1;
+  uVar11 = EVar2 * -0x61c8864f;
+  uVar9 = EVar3 * -0x61c8864f;
+  uVar11 = uVar11 >> 0x18 | (uVar11 & 0xff0000) >> 8 | (uVar11 & 0xff00) << 8 | EVar2 * -0x4f000000;
+  uVar9 = uVar9 >> 0x18 | (uVar9 & 0xff0000) >> 8 | (uVar9 & 0xff00) << 8 | EVar3 * -0x4f000000;
+  uVar11 = (uVar9 >> 2) + 0x9e3779b9 + uVar11 * 0x40 + uVar9 ^ uVar11;
+  lVar12 = *(longlong *)((longlong)this + 0x10);
+  uVar7 = (ulonglong)(uVar11 & uVar13);
+  iVar8 = *(int *)(lVar12 + 4 + uVar7 * 8);
+  puVar10 = (uint *)(lVar12 + uVar7 * 8);
+  if (-1 < iVar8) {
+    lVar6 = *(longlong *)this;
     do {
-      lVar5 = (longlong)iVar9 * 0x20;
-      if ((*(Enum *)(lVar5 + lVar7) == EVar2) && (*(Enum *)(lVar5 + 4 + lVar7) == EVar3)) {
-        uVar4 = *(undefined8 *)&param_2->m_sourceFormat;
-        puVar1 = (undefined8 *)(lVar5 + 8 + lVar7);
-        *puVar1 = param_2->m_step;
+      lVar5 = (longlong)iVar8 * 0x20;
+      if ((*(Enum *)(lVar5 + lVar6) == EVar2) && (*(Enum *)(lVar5 + 4 + lVar6) == EVar3)) {
+        uVar4 = *(undefined8 *)&val->m_sourceFormat;
+        puVar1 = (undefined8 *)(lVar5 + 8 + lVar6);
+        *puVar1 = val->m_step;
         puVar1[1] = uVar4;
-        *(undefined8 *)(lVar5 + 0x18 + lVar7) = *(undefined8 *)&param_2->m_flags;
+        *(undefined8 *)(lVar5 + 0x18 + lVar6) = *(undefined8 *)&val->m_flags;
         return false;
       }
-      uVar8 = ((longlong)puVar11 - lVar13 >> 3) + 1U & (longlong)*(int *)((longlong)this + 0x18);
-      iVar9 = *(int *)(lVar13 + 4 + uVar8 * 8);
-      puVar11 = (uint *)(lVar13 + uVar8 * 8);
-    } while (-1 < iVar9);
+      uVar7 = ((longlong)puVar10 - lVar12 >> 3) + 1U & (longlong)*(int *)((longlong)this + 0x18);
+      iVar8 = *(int *)(lVar12 + 4 + uVar7 * 8);
+      puVar10 = (uint *)(lVar12 + uVar7 * 8);
+    } while (-1 < iVar8);
   }
-  uVar14 = *(uint *)((longlong)this + 8);
-  *puVar11 = uVar12;
-  puVar11[1] = uVar14;
-  phVar6 = hkMemHeapAllocator();
-  uVar14 = *(uint *)((longlong)this + 8);
-  if (uVar14 == (*(uint *)((longlong)this + 0xc) & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar6,this,0x20);
-    uVar14 = *(uint *)((longlong)this + 8);
+  uVar13 = *(uint *)((longlong)this + 8);
+  *puVar10 = uVar11;
+  puVar10[1] = uVar13;
+  mem = hkMemHeapAllocator();
+  uVar13 = *(uint *)((longlong)this + 8);
+  if (uVar13 == (*(uint *)((longlong)this + 0xc) & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,this,0x20);
+    uVar13 = *(uint *)((longlong)this + 8);
   }
-  lVar13 = *(longlong *)this;
-  lVar7 = (longlong)(int)uVar14 * 0x20 + lVar13;
-  if (lVar7 != 0) {
-    *(undefined4 *)(lVar7 + 0x1c) = 0x7f7fffee;
-    *(undefined8 *)(lVar7 + 8) = 0;
-    *(undefined8 *)(lVar7 + 0x10) = 0;
-    *(undefined4 *)(lVar7 + 0x18) = 0;
-    uVar14 = *(uint *)((longlong)this + 8);
-    lVar13 = *(longlong *)this;
+  lVar12 = *(longlong *)this;
+  lVar6 = (longlong)(int)uVar13 * 0x20 + lVar12;
+  if (lVar6 != 0) {
+    *(undefined4 *)(lVar6 + 0x1c) = 0x7f7fffee;
+    *(undefined8 *)(lVar6 + 8) = 0;
+    *(undefined8 *)(lVar6 + 0x10) = 0;
+    *(undefined4 *)(lVar6 + 0x18) = 0;
+    uVar13 = *(uint *)((longlong)this + 8);
+    lVar12 = *(longlong *)this;
   }
-  *(uint *)((longlong)this + 8) = uVar14 + 1;
-  lVar7 = (longlong)(int)uVar14 * 0x20;
+  *(uint *)((longlong)this + 8) = uVar13 + 1;
+  lVar6 = (longlong)(int)uVar13 * 0x20;
   *(hkTuple<hkImageFormat::Enum,hkImageFormat::Enum,void,void,void,void,void,void> *)
-   (lVar7 + lVar13) = *param_1;
-  uVar4 = *(undefined8 *)&param_2->m_sourceFormat;
-  puVar1 = (undefined8 *)(lVar7 + 8 + lVar13);
-  *puVar1 = param_2->m_step;
+   (lVar6 + lVar12) = *key;
+  uVar4 = *(undefined8 *)&val->m_sourceFormat;
+  puVar1 = (undefined8 *)(lVar6 + 8 + lVar12);
+  *puVar1 = val->m_step;
   puVar1[1] = uVar4;
-  *(undefined8 *)(lVar7 + 0x18 + lVar13) = *(undefined8 *)&param_2->m_flags;
+  *(undefined8 *)(lVar6 + 0x18 + lVar12) = *(undefined8 *)&val->m_flags;
   return true;
 }
 
@@ -225,14 +225,14 @@ hkHashMap<hkTuple<enum_hkImageFormat::Enum,enum_hkImageFormat::Enum,void,void,vo
 
 void __thiscall
 hkConcurrencyInternals::BatchProcessorEx<<lambda_d2f5ed2e2819df6eab90a8416f76b63b>_>::process
-          (BatchProcessorEx<<lambda_d2f5ed2e2819df6eab90a8416f76b63b>_> *this,Input *param_1)
+          (BatchProcessorEx<<lambda_d2f5ed2e2819df6eab90a8416f76b63b>_> *this,Input *input)
 
 {
   uint local_38;
   Iterator local_28;
   
   local_28.m_context = &this->m_distributor;
-  local_28.m_threadId.m_value = param_1->m_multiplicityIndex;
+  local_28.m_threadId.m_value = input->m_multiplicityIndex;
   local_28.m_batchSize = local_38;
   <lambda_d2f5ed2e2819df6eab90a8416f76b63b>::operator()(&this->m_function,&local_28);
   return;
@@ -243,14 +243,14 @@ hkConcurrencyInternals::BatchProcessorEx<<lambda_d2f5ed2e2819df6eab90a8416f76b63
 
 void __thiscall
 hkConcurrencyInternals::BatchProcessorEx<<lambda_c6150076af7752db22b2c9268600bc79>_>::process
-          (BatchProcessorEx<<lambda_c6150076af7752db22b2c9268600bc79>_> *this,Input *param_1)
+          (BatchProcessorEx<<lambda_c6150076af7752db22b2c9268600bc79>_> *this,Input *input)
 
 {
   uint local_38;
   Iterator local_28;
   
   local_28.m_context = &this->m_distributor;
-  local_28.m_threadId.m_value = param_1->m_multiplicityIndex;
+  local_28.m_threadId.m_value = input->m_multiplicityIndex;
   local_28.m_batchSize = local_38;
   <lambda_c6150076af7752db22b2c9268600bc79>::operator()(&this->m_function,&local_28);
   return;
@@ -261,14 +261,14 @@ hkConcurrencyInternals::BatchProcessorEx<<lambda_c6150076af7752db22b2c9268600bc7
 
 void __thiscall
 hkConcurrencyInternals::BatchProcessorEx<<lambda_895a7748dffad0fee31a2745efa4683c>_>::process
-          (BatchProcessorEx<<lambda_895a7748dffad0fee31a2745efa4683c>_> *this,Input *param_1)
+          (BatchProcessorEx<<lambda_895a7748dffad0fee31a2745efa4683c>_> *this,Input *input)
 
 {
   uint local_38;
   Iterator local_28;
   
   local_28.m_context = &this->m_distributor;
-  local_28.m_threadId.m_value = param_1->m_multiplicityIndex;
+  local_28.m_threadId.m_value = input->m_multiplicityIndex;
   local_28.m_batchSize = local_38;
   <lambda_895a7748dffad0fee31a2745efa4683c>::operator()(&this->m_function,&local_28);
   return;
@@ -291,41 +291,41 @@ void __cdecl `anonymous_namespace'::_dynamic_initializer_for__s_conversionTable_
 uint __cdecl
 `anonymous_namespace'::allocateScratchBufferIndex
           (hkInplaceArray<_anonymous_namespace_::IntermediateBuffer,16,hkContainerHeapAllocator>
-           *param_1,uint param_2,uint param_3)
+           *scratchBuffers,uint bitsPerPixel,uint excludedIndex)
 
 {
   uint *puVar1;
   uint uVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
+  hkMemoryAllocator *mem;
+  uint uVar3;
   
-  uVar4 = (uint)param_1->_padding_;
+  uVar3 = (uint)scratchBuffers->_padding_;
   uVar2 = 0;
-  if (uVar4 != 0) {
+  if (uVar3 != 0) {
     do {
-      if ((uVar2 != param_3) &&
-         (*(uint *)(param_1->_padding_ + (longlong)(int)uVar2 * 4) == param_2)) {
+      if ((uVar2 != excludedIndex) &&
+         (*(uint *)(scratchBuffers->_padding_ + (longlong)(int)uVar2 * 4) == bitsPerPixel)) {
         if (-1 < (int)uVar2) {
           return uVar2;
         }
         break;
       }
       uVar2 = uVar2 + 1;
-    } while (uVar2 < uVar4);
+    } while (uVar2 < uVar3);
   }
-  phVar3 = hkMemHeapAllocator();
-  uVar4 = (uint)param_1->_padding_;
-  if (uVar4 == (*(uint *)((longlong)&param_1->_padding_ + 4) & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar3,param_1,4);
-    uVar4 = (uint)param_1->_padding_;
+  mem = hkMemHeapAllocator();
+  uVar3 = (uint)scratchBuffers->_padding_;
+  if (uVar3 == (*(uint *)((longlong)&scratchBuffers->_padding_ + 4) & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,scratchBuffers,4);
+    uVar3 = (uint)scratchBuffers->_padding_;
   }
-  puVar1 = (uint *)(param_1->_padding_ + (longlong)(int)uVar4 * 4);
+  puVar1 = (uint *)(scratchBuffers->_padding_ + (longlong)(int)uVar3 * 4);
   if (puVar1 != (uint *)0x0) {
-    *puVar1 = param_2;
-    uVar4 = (uint)param_1->_padding_;
+    *puVar1 = bitsPerPixel;
+    uVar3 = (uint)scratchBuffers->_padding_;
   }
-  *(uint *)&param_1->_padding_ = uVar4 + 1;
-  return uVar4;
+  *(uint *)&scratchBuffers->_padding_ = uVar3 + 1;
+  return uVar3;
 }
 
 
@@ -334,7 +334,7 @@ uint __cdecl
 // global s_conversionTable 14870d450 HighGlobal undefined8 (8)
 // global s_conversionTableValid 1564bba48 HighGlobal bool (1)
 
-hkResult __cdecl `anonymous_namespace'::clearTable(void *param_1)
+hkResult __cdecl `anonymous_namespace'::clearTable(void *__formal)
 
 {
   hkMemoryAllocator *this;
@@ -429,26 +429,26 @@ bool __thiscall hkImageConversionStep::allowExternalThreading(hkImageConversionS
 
 hkResult __cdecl
 hkImageConversion::buildPath
-          (Enum param_1,Enum param_2,bool param_3,
-          hkInplaceArray<hkImageConversion::ConversionPathNode,16,hkContainerHeapAllocator> *param_4
-          ,uint *param_5)
+          (Enum sourceFormat,Enum targetFormat,bool bSourceEqualsTarget,
+          hkInplaceArray<hkImageConversion::ConversionPathNode,16,hkContainerHeapAllocator>
+          *path_out,uint *numScratchBuffers_out)
 
 {
   uint *puVar1;
   longlong lVar2;
+  uint numElem;
   uint uVar3;
-  uint uVar4;
-  undefined4 uVar5;
-  uint uVar6;
-  hkMemoryAllocator *phVar7;
-  Entry *pEVar8;
-  longlong *plVar9;
-  undefined8 *puVar10;
-  Enum EVar11;
-  ulonglong uVar12;
+  undefined4 uVar4;
+  uint uVar5;
+  hkMemoryAllocator *phVar6;
+  Entry *pEVar7;
+  longlong *plVar8;
+  undefined8 *puVar9;
+  Enum EVar10;
+  ulonglong uVar11;
+  longlong lVar12;
   longlong lVar13;
-  longlong lVar14;
-  int iVar15;
+  int iVar14;
   undefined1 auStack_138 [32];
   longlong local_118;
   undefined8 uStack_110;
@@ -470,184 +470,184 @@ hkImageConversion::buildPath
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_138;
-  *(undefined4 *)&param_4->_padding_ = 0;
-  local_f0 = param_5;
-  *param_5 = 0;
-  if (param_1 == param_2) {
-    uStack_110 = CONCAT44(param_2,param_1);
+  *(undefined4 *)&path_out->_padding_ = 0;
+  local_f0 = numScratchBuffers_out;
+  *numScratchBuffers_out = 0;
+  if (sourceFormat == targetFormat) {
+    uStack_110 = CONCAT44(targetFormat,sourceFormat);
     uStack_108 = 0;
     local_118 = 0;
-    uStack_100 = param_3;
-    phVar7 = hkMemHeapAllocator();
-    uVar4 = (uint)param_4->_padding_;
-    if (uVar4 == (*(uint *)((longlong)&param_4->_padding_ + 4) & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar7,param_4,0x20);
-      uVar4 = (uint)param_4->_padding_;
+    uStack_100 = bSourceEqualsTarget;
+    phVar6 = hkMemHeapAllocator();
+    uVar3 = (uint)path_out->_padding_;
+    if (uVar3 == (*(uint *)((longlong)&path_out->_padding_ + 4) & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(phVar6,path_out,0x20);
+      uVar3 = (uint)path_out->_padding_;
     }
-    puVar10 = (undefined8 *)((longlong)(int)uVar4 * 0x20 + param_4->_padding_);
-    if (puVar10 != (undefined8 *)0x0) {
-      *puVar10 = local_118;
-      puVar10[1] = uStack_110;
-      puVar10[2] = uStack_108;
-      puVar10[3] = CONCAT71(uStack_ff,uStack_100);
-      uVar4 = (uint)param_4->_padding_;
+    puVar9 = (undefined8 *)((longlong)(int)uVar3 * 0x20 + path_out->_padding_);
+    if (puVar9 != (undefined8 *)0x0) {
+      *puVar9 = local_118;
+      puVar9[1] = uStack_110;
+      puVar9[2] = uStack_108;
+      puVar9[3] = CONCAT71(uStack_ff,uStack_100);
+      uVar3 = (uint)path_out->_padding_;
     }
-    *(uint *)&param_4->_padding_ = uVar4 + 1;
+    *(uint *)&path_out->_padding_ = uVar3 + 1;
   }
   else {
     if (_anon_DC7F0844::s_conversionTableValid == false) {
       rebuildConversionTable();
     }
-    uVar5 = 0x7f7fffee;
-    uVar12 = (ulonglong)param_1;
-    local_f8.m_1 = param_2;
+    uVar4 = 0x7f7fffee;
+    uVar11 = (ulonglong)sourceFormat;
+    local_f8.m_1 = targetFormat;
     do {
-      local_f8.m_0 = (Enum)uVar12;
+      local_f8.m_0 = (Enum)uVar11;
       local_e8[0] = 0;
       local_e8[1] = 0;
       local_d8 = 0;
-      uStack_d4 = uVar5;
-      pEVar8 = hkHashBase<hkHashMapDetail::MapTuple<hkTuple<enum_hkImageFormat::Enum,enum_hkImageFormat::Enum,void,void,void,void,void,void>,`anonymous_namespace'::TableEntry>_>
+      uStack_d4 = uVar4;
+      pEVar7 = hkHashBase<hkHashMapDetail::MapTuple<hkTuple<enum_hkImageFormat::Enum,enum_hkImageFormat::Enum,void,void,void,void,void,void>,`anonymous_namespace'::TableEntry>_>
                ::_findEntry(&_anon_DC7F0844::s_conversionTable,&local_f8);
-      if (pEVar8 == (Entry *)0x0) {
-        plVar9 = local_e8;
+      if (pEVar7 == (Entry *)0x0) {
+        plVar8 = local_e8;
       }
       else {
-        plVar9 = (longlong *)
-                 ((longlong)pEVar8->idx * 0x20 + 8 + _anon_DC7F0844::s_conversionTable._0_8_);
+        plVar8 = (longlong *)
+                 ((longlong)pEVar7->idx * 0x20 + 8 + _anon_DC7F0844::s_conversionTable._0_8_);
       }
-      local_118 = *plVar9;
-      uStack_110 = plVar9[1];
-      uStack_108 = plVar9[2];
+      local_118 = *plVar8;
+      uStack_110 = plVar8[1];
+      uStack_108 = plVar8[2];
       if (local_118 == 0) {
         return (hkResult)-0x7ffbfe00;
       }
       uStack_c8 = (undefined4)uStack_110;
       bStack_b8 = (byte)uStack_108 & 1;
-      uVar12 = uStack_110 >> 0x20;
-      EVar11 = (Enum)(uStack_110 >> 0x20);
+      uVar11 = uStack_110 >> 0x20;
+      EVar10 = (Enum)(uStack_110 >> 0x20);
       local_d0 = local_118;
-      EStack_c4 = EVar11;
-      phVar7 = hkMemHeapAllocator();
-      uVar4 = (uint)param_4->_padding_;
-      if (uVar4 == (*(uint *)((longlong)&param_4->_padding_ + 4) & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar7,param_4,0x20);
-        uVar4 = (uint)param_4->_padding_;
+      EStack_c4 = EVar10;
+      phVar6 = hkMemHeapAllocator();
+      uVar3 = (uint)path_out->_padding_;
+      if (uVar3 == (*(uint *)((longlong)&path_out->_padding_ + 4) & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(phVar6,path_out,0x20);
+        uVar3 = (uint)path_out->_padding_;
       }
-      plVar9 = (longlong *)((longlong)(int)uVar4 * 0x20 + param_4->_padding_);
-      if (plVar9 != (longlong *)0x0) {
-        *plVar9 = local_d0;
-        plVar9[1] = CONCAT44(EStack_c4,uStack_c8);
-        plVar9[2] = lStack_c0;
-        plVar9[3] = CONCAT71(uStack_b7,bStack_b8);
-        uVar4 = (uint)param_4->_padding_;
+      plVar8 = (longlong *)((longlong)(int)uVar3 * 0x20 + path_out->_padding_);
+      if (plVar8 != (longlong *)0x0) {
+        *plVar8 = local_d0;
+        plVar8[1] = CONCAT44(EStack_c4,uStack_c8);
+        plVar8[2] = lStack_c0;
+        plVar8[3] = CONCAT71(uStack_b7,bStack_b8);
+        uVar3 = (uint)path_out->_padding_;
       }
-      *(uint *)&param_4->_padding_ = uVar4 + 1;
-    } while (EVar11 != param_2);
+      *(uint *)&path_out->_padding_ = uVar3 + 1;
+    } while (EVar10 != targetFormat);
     local_a8._padding_ = (longlong)&local_a8.m_storage;
     local_a8._padding_._0_4_ = 0;
     local_a8._padding_._4_4_ = 0x80000010;
-    uVar4 = hkImageFormat::getBitsPerPixel(param_2);
-    phVar7 = hkMemHeapAllocator();
+    uVar3 = hkImageFormat::getBitsPerPixel(targetFormat);
+    phVar6 = hkMemHeapAllocator();
     if ((uint)local_a8._padding_ == (local_a8._padding_._4_4_ & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar7,&local_a8,4);
+      hkArrayUtil::_reserveMore(phVar6,&local_a8,4);
     }
     puVar1 = ((AlignedStorage<64,4> *)local_a8._padding_)->m_storage + (int)(uint)local_a8._padding_
     ;
     if (puVar1 != (uint *)0x0) {
-      *puVar1 = uVar4;
+      *puVar1 = uVar3;
     }
     local_a8._padding_._0_4_ = (uint)local_a8._padding_ + 1;
-    iVar15 = (int)param_4->_padding_ + -1;
-    lVar14 = (longlong)iVar15;
-    if (-1 < iVar15) {
-      lVar13 = lVar14 << 5;
+    iVar14 = (int)path_out->_padding_ + -1;
+    lVar13 = (longlong)iVar14;
+    if (-1 < iVar14) {
+      lVar12 = lVar13 << 5;
       do {
-        if (iVar15 == (int)param_4->_padding_ + -1) {
-          uVar5 = 0;
+        if (iVar14 == (int)path_out->_padding_ + -1) {
+          uVar4 = 0;
         }
         else {
-          uVar5 = *(undefined4 *)(lVar13 + 0x30 + param_4->_padding_);
+          uVar4 = *(undefined4 *)(lVar12 + 0x30 + path_out->_padding_);
         }
-        *(undefined4 *)(lVar13 + 0x14 + param_4->_padding_) = uVar5;
-        if (0 < lVar14) {
-          lVar2 = param_4->_padding_;
-          if (*(char *)(lVar2 + 0x18 + lVar13) == '\0') {
-            uVar4 = hkImageFormat::getBitsPerPixel(*(Enum *)(lVar2 + 8 + lVar13));
-            lVar2 = param_4->_padding_;
-            uVar4 = `anonymous_namespace'::allocateScratchBufferIndex
-                              (&local_a8,uVar4,*(uint *)(lVar2 + 0x14 + lVar13));
-            *(uint *)(lVar2 + 0x10 + lVar13) = uVar4;
+        *(undefined4 *)(lVar12 + 0x14 + path_out->_padding_) = uVar4;
+        if (0 < lVar13) {
+          lVar2 = path_out->_padding_;
+          if (*(char *)(lVar2 + 0x18 + lVar12) == '\0') {
+            uVar3 = hkImageFormat::getBitsPerPixel(*(Enum *)(lVar2 + 8 + lVar12));
+            lVar2 = path_out->_padding_;
+            uVar3 = `anonymous_namespace'::allocateScratchBufferIndex
+                              (&local_a8,uVar3,*(uint *)(lVar2 + 0x14 + lVar12));
+            *(uint *)(lVar2 + 0x10 + lVar12) = uVar3;
           }
           else {
-            *(undefined4 *)(lVar2 + 0x10 + lVar13) = *(undefined4 *)(lVar2 + 0x14 + lVar13);
+            *(undefined4 *)(lVar2 + 0x10 + lVar12) = *(undefined4 *)(lVar2 + 0x14 + lVar12);
           }
         }
-        iVar15 = iVar15 + -1;
-        lVar13 = lVar13 + -0x20;
-        lVar14 = lVar14 + -1;
-      } while (-1 < lVar14);
+        iVar14 = iVar14 + -1;
+        lVar12 = lVar12 + -0x20;
+        lVar13 = lVar13 + -1;
+      } while (-1 < lVar13);
     }
-    if (param_3) {
-      *(undefined4 *)(param_4->_padding_ + 0x10) = 0;
-      lVar14 = param_4->_padding_;
-      uVar4 = *(uint *)(lVar14 + 0x10);
-      if ((uVar4 == *(uint *)(lVar14 + 0x14)) && (*(char *)(lVar14 + 0x18) == '\0')) {
-        if ((int)param_4->_padding_ == 1) {
+    if (bSourceEqualsTarget) {
+      *(undefined4 *)(path_out->_padding_ + 0x10) = 0;
+      lVar13 = path_out->_padding_;
+      uVar3 = *(uint *)(lVar13 + 0x10);
+      if ((uVar3 == *(uint *)(lVar13 + 0x14)) && (*(char *)(lVar13 + 0x18) == '\0')) {
+        if ((int)path_out->_padding_ == 1) {
           uStack_100 = 0;
-          uStack_110 = CONCAT44(param_1,param_1);
-          uStack_108 = CONCAT44(uStack_108._4_4_,uVar4);
-          uVar6 = hkImageFormat::getBitsPerPixel(*(Enum *)(lVar14 + 8));
-          uVar4 = `anonymous_namespace'::allocateScratchBufferIndex(&local_a8,uVar6,uVar4);
-          uStack_108 = CONCAT44(uVar4,(undefined4)uStack_108);
+          uStack_110 = CONCAT44(sourceFormat,sourceFormat);
+          uStack_108 = CONCAT44(uStack_108._4_4_,uVar3);
+          uVar5 = hkImageFormat::getBitsPerPixel(*(Enum *)(lVar13 + 8));
+          uVar3 = `anonymous_namespace'::allocateScratchBufferIndex(&local_a8,uVar5,uVar3);
+          uStack_108 = CONCAT44(uVar3,(undefined4)uStack_108);
           local_118 = 0;
-          *(uint *)(param_4->_padding_ + 0x10) = uVar4;
-          phVar7 = hkMemHeapAllocator();
-          iVar15 = (int)param_4->_padding_;
-          uVar4 = *(uint *)((longlong)&param_4->_padding_ + 4) & 0x3fffffff;
-          uVar6 = iVar15 + 1;
-          if ((int)uVar4 < (int)uVar6) {
-            uVar4 = uVar4 * 2;
-            if (0x3ffffffe < uVar4) {
-              uVar4 = 0x3ffffffe;
+          *(uint *)(path_out->_padding_ + 0x10) = uVar3;
+          phVar6 = hkMemHeapAllocator();
+          iVar14 = (int)path_out->_padding_;
+          uVar3 = *(uint *)((longlong)&path_out->_padding_ + 4) & 0x3fffffff;
+          uVar5 = iVar14 + 1;
+          if ((int)uVar3 < (int)uVar5) {
+            uVar3 = uVar3 * 2;
+            if (0x3ffffffe < uVar3) {
+              uVar3 = 0x3ffffffe;
             }
-            uVar3 = uVar6;
-            if ((int)uVar6 < (int)uVar4) {
-              uVar3 = uVar4;
+            numElem = uVar5;
+            if ((int)uVar5 < (int)uVar3) {
+              numElem = uVar3;
             }
-            hkArrayUtil::_reserve(phVar7,param_4,uVar3,0x20);
+            hkArrayUtil::_reserve(phVar6,path_out,numElem,0x20);
           }
-          hkMemUtil::memMove((void *)(param_4->_padding_ + 0x20),(void *)param_4->_padding_,
-                             (longlong)iVar15 << 5);
-          plVar9 = (longlong *)param_4->_padding_;
-          if (plVar9 != (longlong *)0x0) {
-            *plVar9 = local_118;
-            plVar9[1] = uStack_110;
-            plVar9[2] = uStack_108;
-            plVar9[3] = CONCAT71(uStack_ff,uStack_100);
+          hkMemUtil::memMove((void *)(path_out->_padding_ + 0x20),(void *)path_out->_padding_,
+                             (longlong)iVar14 << 5);
+          plVar8 = (longlong *)path_out->_padding_;
+          if (plVar8 != (longlong *)0x0) {
+            *plVar8 = local_118;
+            plVar8[1] = uStack_110;
+            plVar8[2] = uStack_108;
+            plVar8[3] = CONCAT71(uStack_ff,uStack_100);
           }
-          *(uint *)&param_4->_padding_ = uVar6;
+          *(uint *)&path_out->_padding_ = uVar5;
         }
         else {
-          *(undefined1 *)(lVar14 + 0x38) = 0;
-          lVar14 = param_4->_padding_;
-          uVar4 = hkImageFormat::getBitsPerPixel(*(Enum *)(lVar14 + 0x28));
-          uVar4 = `anonymous_namespace'::allocateScratchBufferIndex
-                            (&local_a8,uVar4,*(uint *)(lVar14 + 0x10));
-          *(uint *)(lVar14 + 0x30) = uVar4;
-          *(undefined4 *)(param_4->_padding_ + 0x14) = *(undefined4 *)(param_4->_padding_ + 0x30);
+          *(undefined1 *)(lVar13 + 0x38) = 0;
+          lVar13 = path_out->_padding_;
+          uVar3 = hkImageFormat::getBitsPerPixel(*(Enum *)(lVar13 + 0x28));
+          uVar3 = `anonymous_namespace'::allocateScratchBufferIndex
+                            (&local_a8,uVar3,*(uint *)(lVar13 + 0x10));
+          *(uint *)(lVar13 + 0x30) = uVar3;
+          *(undefined4 *)(path_out->_padding_ + 0x14) = *(undefined4 *)(path_out->_padding_ + 0x30);
         }
       }
     }
     else {
-      *(uint *)(param_4->_padding_ + 0x10) = (uint)local_a8._padding_;
+      *(uint *)(path_out->_padding_ + 0x10) = (uint)local_a8._padding_;
     }
     *local_f0 = (uint)local_a8._padding_ - 1;
-    phVar7 = hkMemHeapAllocator();
+    phVar6 = hkMemHeapAllocator();
     local_a8._padding_._0_4_ = 0;
     if (-1 < (int)local_a8._padding_._4_4_) {
       hkMemoryAllocator::bufFree2
-                (phVar7,(void *)local_a8._padding_,4,local_a8._padding_._4_4_ & 0x3fffffff);
+                (phVar6,(void *)local_a8._padding_,4,local_a8._padding_._4_4_ & 0x3fffffff);
     }
   }
   return (hkResult)0;
@@ -658,8 +658,8 @@ hkImageConversion::buildPath
 
 void * __thiscall
 hkImage::getBlockPointer<void>
-          (hkImage *this,uint param_1,uint param_2,uint param_3,uint param_4,uint param_5,
-          uint param_6)
+          (hkImage *this,uint mipLevel,uint face,uint arrayIndex,uint blockX,uint blockY,uint blockZ
+          )
 
 {
   uint uVar1;
@@ -671,8 +671,8 @@ hkImage::getBlockPointer<void>
   uint uVar7;
   uint uVar8;
   
-  pvVar3 = getSubImagePointer<void>(this,param_1,param_2,param_3);
-  bVar4 = (byte)param_1;
+  pvVar3 = getSubImagePointer<void>(this,mipLevel,face,arrayIndex);
+  bVar4 = (byte)mipLevel;
   uVar8 = (uint)this->_padding_ >> (bVar4 & 0x1f);
   uVar7 = *(uint *)((longlong)&this->_padding_ + 4) >> (bVar4 & 0x1f);
   uVar6 = 1;
@@ -693,10 +693,10 @@ hkImage::getBlockPointer<void>
     uVar6 = uVar5;
   }
   return (void *)((longlong)pvVar3 +
-                 (ulonglong)(uVar7 * param_6) +
+                 (ulonglong)(uVar7 * blockZ) +
                  (ulonglong)
-                 (((int)(CONCAT44(0 >> (bVar4 & 0x1f),uVar6) / (ulonglong)uVar8) * param_5 + param_4
-                  ) * uVar2 * uVar1 * uVar8 >> 3));
+                 (((int)(CONCAT44(0 >> (bVar4 & 0x1f),uVar6) / (ulonglong)uVar8) * blockY + blockX)
+                  * uVar2 * uVar1 * uVar8 >> 3));
 }
 
 
@@ -704,8 +704,8 @@ hkImage::getBlockPointer<void>
 
 void * __thiscall
 hkImage::getBlockPointer<void>
-          (hkImage *this,uint param_1,uint param_2,uint param_3,uint param_4,uint param_5,
-          uint param_6)
+          (hkImage *this,uint mipLevel,uint face,uint arrayIndex,uint blockX,uint blockY,uint blockZ
+          )
 
 {
   uint uVar1;
@@ -717,8 +717,8 @@ hkImage::getBlockPointer<void>
   uint uVar7;
   uint uVar8;
   
-  pvVar3 = getSubImagePointer<void>(this,param_1,param_2,param_3);
-  bVar4 = (byte)param_1;
+  pvVar3 = getSubImagePointer<void>(this,mipLevel,face,arrayIndex);
+  bVar4 = (byte)mipLevel;
   uVar8 = (uint)this->_padding_ >> (bVar4 & 0x1f);
   uVar7 = *(uint *)((longlong)&this->_padding_ + 4) >> (bVar4 & 0x1f);
   uVar6 = 1;
@@ -739,10 +739,10 @@ hkImage::getBlockPointer<void>
     uVar6 = uVar5;
   }
   return (void *)((longlong)pvVar3 +
-                 (ulonglong)(uVar7 * param_6) +
+                 (ulonglong)(uVar7 * blockZ) +
                  (ulonglong)
-                 (((int)(CONCAT44(0 >> (bVar4 & 0x1f),uVar6) / (ulonglong)uVar8) * param_5 + param_4
-                  ) * uVar2 * uVar1 * uVar8 >> 3));
+                 (((int)(CONCAT44(0 >> (bVar4 & 0x1f),uVar6) / (ulonglong)uVar8) * blockY + blockX)
+                  * uVar2 * uVar1 * uVar8 >> 3));
 }
 
 
@@ -960,11 +960,12 @@ void __cdecl hkImageConversion::rebuildConversionTable(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 hkResult __cdecl
-hkImageConversion::convert(hkImage *param_1,hkImage *param_2,Enum param_3,hkThreadPool *param_4)
+hkImageConversion::convert
+          (hkImage *source,hkImage *target,Enum targetFormat,hkThreadPool *threadPool)
 
 {
-  Enum EVar1;
-  hkResult hVar2;
+  Enum sourceFormat;
+  hkResult hVar1;
   hkMemoryAllocator *this;
   undefined1 auStackY_288 [32];
   uint local_258 [4];
@@ -973,29 +974,29 @@ hkImageConversion::convert(hkImage *param_1,hkImage *param_2,Enum param_3,hkThre
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_288;
-  EVar1 = (Enum)param_1->_padding_;
-  if (EVar1 == param_3) {
-    if (param_1 != param_2) {
-      hkImage::operator=(param_2,param_1);
+  sourceFormat = (Enum)source->_padding_;
+  if (sourceFormat == targetFormat) {
+    if (source != target) {
+      hkImage::operator=(target,source);
     }
-    hVar2.m_code = 0;
+    hVar1.m_code = 0;
   }
   else {
     local_238._0_8_ = local_238 + 0x10;
     local_238._8_4_ = 0;
     local_238._12_4_ = 0x80000010;
     local_258[0] = 0;
-    hVar2 = buildPath(EVar1,param_3,param_1 == param_2,
+    hVar1 = buildPath(sourceFormat,targetFormat,source == target,
                       (hkInplaceArray<hkImageConversion::ConversionPathNode,16,hkContainerHeapAllocator>
                        *)local_238,local_258);
-    if (hVar2.m_code < 0) {
-      hVar2.m_code = -0x7ffbfe00;
+    if (hVar1.m_code < 0) {
+      hVar1.m_code = -0x7ffbfe00;
     }
     else {
       local_248.m_end =
            (ConversionPathNode *)(local_238._0_8_ + (longlong)(int)local_238._8_4_ * 0x20);
       local_248.m_begin = (ConversionPathNode *)local_238._0_8_;
-      hVar2 = convert(param_1,param_2,&local_248,local_258[0],param_4);
+      hVar1 = convert(source,target,&local_248,local_258[0],threadPool);
     }
     this = hkMemHeapAllocator();
     local_238._8_4_ = 0;
@@ -1003,7 +1004,7 @@ hkImageConversion::convert(hkImage *param_1,hkImage *param_2,Enum param_3,hkThre
       hkMemoryAllocator::bufFree2(this,(void *)local_238._0_8_,0x20,local_238._12_4_ & 0x3fffffff);
     }
   }
-  return (hkResult)hVar2.m_code;
+  return (hkResult)hVar1.m_code;
 }
 
 
@@ -1014,21 +1015,20 @@ hkImageConversion::convert(hkImage *param_1,hkImage *param_2,Enum param_3,hkThre
 
 hkResult __cdecl
 hkImageConversion::convert
-          (hkImage *param_1,hkImage *param_2,
-          hkArrayView<hkImageConversion::ConversionPathNode> *param_3,uint param_4,
-          hkThreadPool *param_5)
+          (hkImage *source,hkImage *target,hkArrayView<hkImageConversion::ConversionPathNode> *path,
+          uint numScratchBuffers,hkThreadPool *threadPool)
 
 {
-  uint uVar1;
-  hkResult hVar2;
-  hkMemoryAllocator *phVar3;
-  uint uVar4;
-  int iVar5;
-  longlong lVar6;
-  int iVar7;
-  hkImage *phVar8;
-  ulonglong uVar9;
-  Enum *pEVar10;
+  uint numElem;
+  hkResult hVar1;
+  hkMemoryAllocator *phVar2;
+  uint uVar3;
+  int iVar4;
+  longlong lVar5;
+  int iVar6;
+  hkImage *phVar7;
+  ulonglong uVar8;
+  Enum *pEVar9;
   undefined1 auStackY_d08 [32];
   undefined1 *local_cd8;
   uint local_cd0;
@@ -1040,76 +1040,77 @@ hkImageConversion::convert
   local_cd8 = local_cc8;
   local_cd0 = 0;
   local_ccc = 0x80000010;
-  phVar3 = hkMemHeapAllocator();
-  if ((int)(local_ccc & 0x3fffffff) < (int)param_4) {
-    uVar4 = (local_ccc & 0x3fffffff) * 2;
-    if (0x3ffffffe < uVar4) {
-      uVar4 = 0x3ffffffe;
+  phVar2 = hkMemHeapAllocator();
+  if ((int)(local_ccc & 0x3fffffff) < (int)numScratchBuffers) {
+    uVar3 = (local_ccc & 0x3fffffff) * 2;
+    if (0x3ffffffe < uVar3) {
+      uVar3 = 0x3ffffffe;
     }
-    uVar1 = param_4;
-    if ((int)param_4 < (int)uVar4) {
-      uVar1 = uVar4;
+    numElem = numScratchBuffers;
+    if ((int)numScratchBuffers < (int)uVar3) {
+      numElem = uVar3;
     }
-    hkArrayUtil::_reserve(phVar3,&local_cd8,uVar1,200);
+    hkArrayUtil::_reserve(phVar2,&local_cd8,numElem,200);
   }
-  iVar5 = (local_cd0 - param_4) + -1;
-  if (-1 < iVar5) {
-    phVar8 = (hkImage *)(local_cd8 + (longlong)iVar5 * 200 + (longlong)(int)param_4 * 200);
+  iVar4 = (local_cd0 - numScratchBuffers) + -1;
+  if (-1 < iVar4) {
+    phVar7 = (hkImage *)(local_cd8 + (longlong)iVar4 * 200 + (longlong)(int)numScratchBuffers * 200)
+    ;
     do {
-      hkImage::~hkImage(phVar8);
-      phVar8 = phVar8 + -1;
-      iVar5 = iVar5 + -1;
-    } while (-1 < iVar5);
+      hkImage::~hkImage(phVar7);
+      phVar7 = phVar7 + -1;
+      iVar4 = iVar4 + -1;
+    } while (-1 < iVar4);
   }
-  phVar8 = (hkImage *)(local_cd8 + (longlong)(int)local_cd0 * 200);
-  if (0 < (int)(param_4 - local_cd0)) {
-    uVar9 = (ulonglong)(param_4 - local_cd0);
+  phVar7 = (hkImage *)(local_cd8 + (longlong)(int)local_cd0 * 200);
+  if (0 < (int)(numScratchBuffers - local_cd0)) {
+    uVar8 = (ulonglong)(numScratchBuffers - local_cd0);
     do {
-      if (phVar8 != (hkImage *)0x0) {
-        hkImage::hkImage(phVar8);
+      if (phVar7 != (hkImage *)0x0) {
+        hkImage::hkImage(phVar7);
       }
-      phVar8 = phVar8 + 1;
-      uVar9 = uVar9 - 1;
-    } while (uVar9 != 0);
+      phVar7 = phVar7 + 1;
+      uVar8 = uVar8 - 1;
+    } while (uVar8 != 0);
   }
-  iVar5 = (int)((longlong)param_3->m_end - (longlong)param_3->m_begin >> 5);
-  local_cd0 = param_4;
-  if (0 < iVar5) {
-    lVar6 = 0;
-    pEVar10 = &param_3->m_begin->m_targetFormat;
+  iVar4 = (int)((longlong)path->m_end - (longlong)path->m_begin >> 5);
+  local_cd0 = numScratchBuffers;
+  if (0 < iVar4) {
+    lVar5 = 0;
+    pEVar9 = &path->m_begin->m_targetFormat;
     do {
-      phVar8 = param_2;
-      if (pEVar10[2] != INVALID) {
-        phVar8 = (hkImage *)(local_cd8 + (longlong)(int)(pEVar10[2] - RGBA) * 200);
+      phVar7 = target;
+      if (pEVar9[2] != INVALID) {
+        phVar7 = (hkImage *)(local_cd8 + (longlong)(int)(pEVar9[2] - RGBA) * 200);
       }
-      hVar2 = convertSingleStep(((ConversionPathNode *)(pEVar10 + -3))->m_step,param_1,phVar8,
-                                *pEVar10,param_5);
-      if (hVar2.m_code < 0) {
-        iVar5 = -0x7ffbfe00;
+      hVar1 = convertSingleStep(((ConversionPathNode *)(pEVar9 + -3))->m_step,source,phVar7,*pEVar9,
+                                threadPool);
+      if (hVar1.m_code < 0) {
+        iVar4 = -0x7ffbfe00;
         goto LAB_142e1296e;
       }
-      lVar6 = lVar6 + 1;
-      pEVar10 = pEVar10 + 8;
-      param_1 = phVar8;
-    } while (lVar6 < iVar5);
+      lVar5 = lVar5 + 1;
+      pEVar9 = pEVar9 + 8;
+      source = phVar7;
+    } while (lVar5 < iVar4);
   }
-  iVar5 = 0;
+  iVar4 = 0;
 LAB_142e1296e:
-  phVar3 = hkMemHeapAllocator();
-  iVar7 = local_cd0 - 1;
-  if (-1 < iVar7) {
-    phVar8 = (hkImage *)(local_cd8 + (longlong)iVar7 * 200);
+  phVar2 = hkMemHeapAllocator();
+  iVar6 = local_cd0 - 1;
+  if (-1 < iVar6) {
+    phVar7 = (hkImage *)(local_cd8 + (longlong)iVar6 * 200);
     do {
-      hkImage::~hkImage(phVar8);
-      phVar8 = phVar8 + -1;
-      iVar7 = iVar7 + -1;
-    } while (-1 < iVar7);
+      hkImage::~hkImage(phVar7);
+      phVar7 = phVar7 + -1;
+      iVar6 = iVar6 + -1;
+    } while (-1 < iVar6);
   }
   local_cd0 = 0;
   if (-1 < (int)local_ccc) {
-    hkMemoryAllocator::bufFree2(phVar3,local_cd8,200,local_ccc & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar2,local_cd8,200,local_ccc & 0x3fffffff);
   }
-  return (hkResult)iVar5;
+  return (hkResult)iVar4;
 }
 
 
@@ -1120,15 +1121,15 @@ LAB_142e1296e:
 
 hkResult __cdecl
 hkImageConversion::convertRaw
-          (hkArrayView<void_const_> *param_1,hkArrayView<void> *param_2,uint param_3,Enum param_4,
-          Enum param_5)
+          (hkArrayView<void_const_> *source,hkArrayView<void> *target,uint numElements,
+          Enum sourceFormat,Enum targetFormat)
 
 {
-  void *pvVar1;
-  void *pvVar2;
-  bool bVar3;
-  uint uVar4;
-  hkResult hVar5;
+  void *dst;
+  void *src;
+  bool bVar1;
+  uint uVar2;
+  hkResult hVar3;
   hkMemoryAllocator *this;
   undefined1 auStackY_2b8 [32];
   uint local_288 [4];
@@ -1139,44 +1140,44 @@ hkImageConversion::convertRaw
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_2b8;
-  if (param_3 != 0) {
-    if (param_4 != param_5) {
-      bVar3 = hkImageFormat::isCompressed(param_4);
-      if ((bVar3) || (bVar3 = hkImageFormat::isCompressed(param_5), bVar3)) {
+  if (numElements != 0) {
+    if (sourceFormat != targetFormat) {
+      bVar1 = hkImageFormat::isCompressed(sourceFormat);
+      if ((bVar1) || (bVar1 = hkImageFormat::isCompressed(targetFormat), bVar1)) {
         return (hkResult)-0x7ffbfe00;
       }
       local_248._0_8_ = local_248 + 0x10;
       local_248._8_4_ = 0;
       local_248._12_4_ = 0x80000010;
-      hVar5 = buildPath(param_4,param_5,(param_1->m_begin).m_ptr == (param_2->m_begin).m_ptr,
-                        (hkInplaceArray<hkImageConversion::ConversionPathNode,16,hkContainerHeapAllocator>
-                         *)local_248,local_288);
-      if (hVar5.m_code < 0) {
-        hVar5.m_code = -0x7ffbfe00;
+      hVar3 = buildPath(sourceFormat,targetFormat,(source->m_begin).m_ptr == (target->m_begin).m_ptr
+                        ,(hkInplaceArray<hkImageConversion::ConversionPathNode,16,hkContainerHeapAllocator>
+                          *)local_248,local_288);
+      if (hVar3.m_code < 0) {
+        hVar3.m_code = -0x7ffbfe00;
       }
       else {
-        local_268.m_begin.m_ptr = (param_2->m_begin).m_ptr;
-        local_268.m_end.m_ptr = (param_2->m_end).m_ptr;
+        local_268.m_begin.m_ptr = (target->m_begin).m_ptr;
+        local_268.m_end.m_ptr = (target->m_end).m_ptr;
         local_278.m_end =
              (ConversionPathNode *)(local_248._0_8_ + (longlong)(int)local_248._8_4_ * 0x20);
         local_278.m_begin = (ConversionPathNode *)local_248._0_8_;
-        local_258.m_begin.m_ptr = (param_1->m_begin).m_ptr;
-        local_258.m_end.m_ptr = (param_1->m_end).m_ptr;
-        hVar5 = convertRaw(&local_258,&local_268,param_3,&local_278,local_288[0]);
+        local_258.m_begin.m_ptr = (source->m_begin).m_ptr;
+        local_258.m_end.m_ptr = (source->m_end).m_ptr;
+        hVar3 = convertRaw(&local_258,&local_268,numElements,&local_278,local_288[0]);
       }
       this = hkMemHeapAllocator();
       local_248._8_4_ = 0;
       if ((int)local_248._12_4_ < 0) {
-        return (hkResult)hVar5.m_code;
+        return (hkResult)hVar3.m_code;
       }
       hkMemoryAllocator::bufFree2(this,(void *)local_248._0_8_,0x20,local_248._12_4_ & 0x3fffffff);
-      return (hkResult)hVar5.m_code;
+      return (hkResult)hVar3.m_code;
     }
-    pvVar1 = (param_2->m_begin).m_ptr;
-    pvVar2 = (param_1->m_begin).m_ptr;
-    if (pvVar1 != pvVar2) {
-      uVar4 = hkImageFormat::getBitsPerPixel(param_4);
-      hkString::memMove(pvVar1,pvVar2,(int)((ulonglong)uVar4 * (ulonglong)param_3 >> 3));
+    dst = (target->m_begin).m_ptr;
+    src = (source->m_begin).m_ptr;
+    if (dst != src) {
+      uVar2 = hkImageFormat::getBitsPerPixel(sourceFormat);
+      hkString::memMove(dst,src,(int)((ulonglong)uVar2 * (ulonglong)numElements >> 3));
     }
   }
   return (hkResult)0;
@@ -1191,31 +1192,31 @@ hkImageConversion::convertRaw
 
 hkResult __cdecl
 hkImageConversion::convertRaw
-          (hkArrayView<void_const_> *param_1,hkArrayView<void> *param_2,uint param_3,
-          hkArrayView<hkImageConversion::ConversionPathNode> *param_4,uint param_5)
+          (hkArrayView<void_const_> *source,hkArrayView<void> *target,uint numElements,
+          hkArrayView<hkImageConversion::ConversionPathNode> *path,uint numScratchBuffers)
 
 {
   Enum EVar1;
   ConversionPathNode *pCVar2;
   ConversionPathNode *pCVar3;
   hkImageConversionStep *phVar4;
-  uint uVar5;
-  bool bVar6;
+  uint numElem;
+  bool bVar5;
+  int iVar6;
   int iVar7;
-  int iVar8;
-  uint uVar9;
-  hkMemoryAllocator *phVar10;
-  int *piVar11;
+  uint uVar8;
+  hkMemoryAllocator *phVar9;
+  int *piVar10;
   hkMemoryAllocator *this;
-  uint uVar12;
-  undefined4 *puVar13;
-  uint *puVar14;
-  longlong lVar15;
-  Enum *pEVar16;
+  uint uVar11;
+  undefined4 *puVar12;
+  uint *puVar13;
+  longlong lVar14;
+  Enum *pEVar15;
+  longlong lVar16;
+  undefined1 *array;
   longlong lVar17;
-  undefined1 *puVar18;
-  longlong lVar19;
-  void *pvVar20;
+  void *dst;
   undefined1 auStack_8218 [32];
   uint local_81f8;
   Enum local_81f0;
@@ -1241,158 +1242,158 @@ hkImageConversion::convertRaw
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_8218;
-  if (param_3 == 0) {
-    iVar7 = 0;
+  if (numElements == 0) {
+    iVar6 = 0;
   }
   else {
-    pCVar2 = param_4->m_begin;
-    local_81d8 = param_3;
-    local_81d0 = param_2;
-    bVar6 = hkImageFormat::isCompressed(pCVar2->m_sourceFormat);
-    if (!bVar6) {
-      pCVar3 = param_4->m_end;
-      bVar6 = hkImageFormat::isCompressed(pCVar3[-1].m_targetFormat);
-      if (!bVar6) {
+    pCVar2 = path->m_begin;
+    local_81d8 = numElements;
+    local_81d0 = target;
+    bVar5 = hkImageFormat::isCompressed(pCVar2->m_sourceFormat);
+    if (!bVar5) {
+      pCVar3 = path->m_end;
+      bVar5 = hkImageFormat::isCompressed(pCVar3[-1].m_targetFormat);
+      if (!bVar5) {
         local_8168 = local_8158;
-        lVar19 = 0;
-        iVar7 = 0;
+        lVar17 = 0;
+        iVar6 = 0;
         local_8160 = 0;
         local_815c = 0x80000010;
-        phVar10 = hkMemHeapAllocator();
-        if ((int)(local_815c & 0x3fffffff) < (int)param_5) {
-          uVar9 = (local_815c & 0x3fffffff) * 2;
-          if (0x3ffffffe < uVar9) {
-            uVar9 = 0x3ffffffe;
+        phVar9 = hkMemHeapAllocator();
+        if ((int)(local_815c & 0x3fffffff) < (int)numScratchBuffers) {
+          uVar8 = (local_815c & 0x3fffffff) * 2;
+          if (0x3ffffffe < uVar8) {
+            uVar8 = 0x3ffffffe;
           }
-          uVar12 = param_5;
-          if ((int)param_5 < (int)uVar9) {
-            uVar12 = uVar9;
+          uVar11 = numScratchBuffers;
+          if ((int)numScratchBuffers < (int)uVar8) {
+            uVar11 = uVar8;
           }
-          hkArrayUtil::_reserve(phVar10,&local_8168,uVar12,0x810);
+          hkArrayUtil::_reserve(phVar9,&local_8168,uVar11,0x810);
         }
-        iVar8 = (local_8160 - param_5) + -1;
-        lVar15 = (longlong)iVar8;
-        if (-1 < iVar8) {
-          puVar14 = (uint *)(local_8168 + lVar15 * 0x810 + 0xc + (longlong)(int)param_5 * 0x810);
+        iVar7 = (local_8160 - numScratchBuffers) + -1;
+        lVar14 = (longlong)iVar7;
+        if (-1 < iVar7) {
+          puVar13 = (uint *)(local_8168 +
+                            lVar14 * 0x810 + 0xc + (longlong)(int)numScratchBuffers * 0x810);
           do {
-            phVar10 = hkMemHeapAllocator();
-            puVar14[-1] = 0;
-            if (-1 < (int)*puVar14) {
-              hkMemoryAllocator::bufFree2(phVar10,*(void **)(puVar14 + -3),1,*puVar14 & 0x3fffffff);
+            phVar9 = hkMemHeapAllocator();
+            puVar13[-1] = 0;
+            if (-1 < (int)*puVar13) {
+              hkMemoryAllocator::bufFree2(phVar9,*(void **)(puVar13 + -3),1,*puVar13 & 0x3fffffff);
             }
-            puVar14[-3] = 0;
-            puVar14[-2] = 0;
-            *puVar14 = 0x80000000;
-            puVar14 = puVar14 + -0x204;
-            lVar15 = lVar15 + -1;
-          } while (-1 < lVar15);
+            puVar13[-3] = 0;
+            puVar13[-2] = 0;
+            *puVar13 = 0x80000000;
+            puVar13 = puVar13 + -0x204;
+            lVar14 = lVar14 + -1;
+          } while (-1 < lVar14);
         }
-        lVar15 = (longlong)(int)(param_5 - local_8160);
-        if (0 < (int)(param_5 - local_8160)) {
-          puVar13 = (undefined4 *)(local_8168 + (longlong)(int)local_8160 * 0x810 + 8);
+        lVar14 = (longlong)(int)(numScratchBuffers - local_8160);
+        if (0 < (int)(numScratchBuffers - local_8160)) {
+          puVar12 = (undefined4 *)(local_8168 + (longlong)(int)local_8160 * 0x810 + 8);
           do {
-            if ((undefined8 *)(puVar13 + -2) != (undefined8 *)0x0) {
-              *puVar13 = 0;
-              *(undefined4 **)(puVar13 + -2) = puVar13 + 2;
-              puVar13[1] = 0x80000800;
+            if ((undefined8 *)(puVar12 + -2) != (undefined8 *)0x0) {
+              *puVar12 = 0;
+              *(undefined4 **)(puVar12 + -2) = puVar12 + 2;
+              puVar12[1] = 0x80000800;
             }
-            puVar13 = puVar13 + 0x204;
-            lVar15 = lVar15 + -1;
-          } while (lVar15 != 0);
+            puVar12 = puVar12 + 0x204;
+            lVar14 = lVar14 + -1;
+          } while (lVar14 != 0);
         }
-        local_8160 = param_5;
-        iVar8 = (int)((longlong)pCVar3 - (longlong)pCVar2 >> 5);
-        if (0 < iVar8) {
-          local_81c8 = (longlong)iVar8;
-          pEVar16 = &pCVar2->m_targetFormat;
+        local_8160 = numScratchBuffers;
+        iVar7 = (int)((longlong)pCVar3 - (longlong)pCVar2 >> 5);
+        if (0 < iVar7) {
+          local_81c8 = (longlong)iVar7;
+          pEVar15 = &pCVar2->m_targetFormat;
           do {
-            EVar1 = pEVar16[2];
-            uVar9 = hkImageFormat::getBitsPerPixel(*pEVar16);
-            uVar9 = uVar9 * local_81d8 >> 3;
+            EVar1 = pEVar15[2];
+            uVar8 = hkImageFormat::getBitsPerPixel(*pEVar15);
+            uVar8 = uVar8 * local_81d8 >> 3;
             if (EVar1 == INVALID) {
-              pvVar20 = (local_81d0->m_begin).m_ptr;
+              dst = (local_81d0->m_begin).m_ptr;
               pvStack_81b0 = (local_81d0->m_end).m_ptr;
             }
             else {
-              lVar15 = (longlong)(int)EVar1 * 0x810;
-              lVar17 = lVar15 + -0x810;
-              puVar18 = local_8168 + lVar17;
-              phVar10 = hkMemHeapAllocator();
-              if ((*(uint *)(puVar18 + 0xc) & 0x3fffffff) < uVar9) {
-                uVar12 = (*(uint *)(puVar18 + 0xc) & 0x3fffffff) * 2;
-                if (0x3ffffffe < uVar12) {
-                  uVar12 = 0x3ffffffe;
+              lVar14 = (longlong)(int)EVar1 * 0x810;
+              lVar16 = lVar14 + -0x810;
+              array = local_8168 + lVar16;
+              phVar9 = hkMemHeapAllocator();
+              if ((*(uint *)(array + 0xc) & 0x3fffffff) < uVar8) {
+                uVar11 = (*(uint *)(array + 0xc) & 0x3fffffff) * 2;
+                if (0x3ffffffe < uVar11) {
+                  uVar11 = 0x3ffffffe;
                 }
-                uVar5 = uVar9;
-                if (uVar9 < uVar12) {
-                  uVar5 = uVar12;
+                numElem = uVar8;
+                if (uVar8 < uVar11) {
+                  numElem = uVar11;
                 }
-                hkArrayUtil::_reserve(phVar10,puVar18,uVar5,1);
+                hkArrayUtil::_reserve(phVar9,array,numElem,1);
               }
-              *(uint *)(puVar18 + 8) = uVar9;
-              pvVar20 = *(void **)(local_8168 + lVar17);
-              pvStack_81b0 = (void *)((longlong)*(int *)(local_8168 + lVar15 + -0x808) +
-                                     (longlong)pvVar20);
-              local_81a8 = pvVar20;
+              *(uint *)(array + 8) = uVar8;
+              dst = *(void **)(local_8168 + lVar16);
+              pvStack_81b0 = (void *)((longlong)*(int *)(local_8168 + lVar14 + -0x808) +
+                                     (longlong)dst);
+              local_81a8 = dst;
               pvStack_81a0 = pvStack_81b0;
             }
-            phVar4 = ((ConversionPathNode *)(pEVar16 + -3))->m_step;
-            local_81b8 = pvVar20;
+            phVar4 = ((ConversionPathNode *)(pEVar15 + -3))->m_step;
+            local_81b8 = dst;
             if (phVar4 == (hkImageConversionStep *)0x0) {
-              hkString::memMove(pvVar20,(param_1->m_begin).m_ptr,uVar9);
+              hkString::memMove(dst,(source->m_begin).m_ptr,uVar8);
             }
             else {
-              local_81e8 = *pEVar16;
-              local_81f0 = pEVar16[-1];
-              local_8178 = (param_1->m_begin).m_ptr;
-              pvStack_8170 = (param_1->m_end).m_ptr;
+              local_81e8 = *pEVar15;
+              local_81f0 = pEVar15[-1];
+              local_8178 = (source->m_begin).m_ptr;
+              pvStack_8170 = (source->m_end).m_ptr;
               local_81f8 = local_81d8;
-              local_8188 = pvVar20;
+              local_8188 = dst;
               pvStack_8180 = pvStack_81b0;
-              piVar11 = (int *)(**(code **)(*(longlong *)phVar4 + 0x18))
+              piVar10 = (int *)(**(code **)(*(longlong *)phVar4 + 0x18))
                                          (phVar4,local_81d4,&local_8178,&local_8188);
-              if (*piVar11 < 0) {
-                iVar7 = -0x7ffbfe00;
+              if (*piVar10 < 0) {
+                iVar6 = -0x7ffbfe00;
                 break;
               }
             }
-            lVar19 = lVar19 + 1;
-            pEVar16 = pEVar16 + 8;
-            pvStack_8190 = (void *)((longlong)((int)pvStack_81b0 - (int)pvVar20) + (longlong)pvVar20
-                                   );
-            (param_1->m_begin).m_ptr = pvVar20;
-            (param_1->m_end).m_ptr = pvStack_8190;
-            local_8198 = pvVar20;
-          } while (lVar19 < local_81c8);
+            lVar17 = lVar17 + 1;
+            pEVar15 = pEVar15 + 8;
+            pvStack_8190 = (void *)((longlong)((int)pvStack_81b0 - (int)dst) + (longlong)dst);
+            (source->m_begin).m_ptr = dst;
+            (source->m_end).m_ptr = pvStack_8190;
+            local_8198 = dst;
+          } while (lVar17 < local_81c8);
         }
-        phVar10 = hkMemHeapAllocator();
-        lVar19 = (longlong)(int)(local_8160 - 1);
+        phVar9 = hkMemHeapAllocator();
+        lVar17 = (longlong)(int)(local_8160 - 1);
         if (-1 < (int)(local_8160 - 1)) {
-          puVar14 = (uint *)(local_8168 + lVar19 * 0x810 + 0xc);
+          puVar13 = (uint *)(local_8168 + lVar17 * 0x810 + 0xc);
           do {
             this = hkMemHeapAllocator();
-            puVar14[-1] = 0;
-            if (-1 < (int)*puVar14) {
-              hkMemoryAllocator::bufFree2(this,*(void **)(puVar14 + -3),1,*puVar14 & 0x3fffffff);
+            puVar13[-1] = 0;
+            if (-1 < (int)*puVar13) {
+              hkMemoryAllocator::bufFree2(this,*(void **)(puVar13 + -3),1,*puVar13 & 0x3fffffff);
             }
-            puVar14[-3] = 0;
-            puVar14[-2] = 0;
-            *puVar14 = 0x80000000;
-            puVar14 = puVar14 + -0x204;
-            lVar19 = lVar19 + -1;
-          } while (-1 < lVar19);
+            puVar13[-3] = 0;
+            puVar13[-2] = 0;
+            *puVar13 = 0x80000000;
+            puVar13 = puVar13 + -0x204;
+            lVar17 = lVar17 + -1;
+          } while (-1 < lVar17);
         }
         local_8160 = 0;
         if ((int)local_815c < 0) {
-          return (hkResult)iVar7;
+          return (hkResult)iVar6;
         }
-        hkMemoryAllocator::bufFree2(phVar10,local_8168,0x810,local_815c & 0x3fffffff);
-        return (hkResult)iVar7;
+        hkMemoryAllocator::bufFree2(phVar9,local_8168,0x810,local_815c & 0x3fffffff);
+        return (hkResult)iVar6;
       }
     }
-    iVar7 = -0x7ffbfe00;
+    iVar6 = -0x7ffbfe00;
   }
-  return (hkResult)iVar7;
+  return (hkResult)iVar6;
 }
 
 
@@ -1400,67 +1401,67 @@ hkImageConversion::convertRaw
 
 hkResult __cdecl
 hkImageConversion::convertSingleStep
-          (hkImageConversionStep *param_1,hkImage *param_2,hkImage *param_3,Enum param_4,
-          hkThreadPool *param_5)
+          (hkImageConversionStep *pStep,hkImage *source,hkImage *target,Enum targetFormat,
+          hkThreadPool *threadPool)
 
 {
-  Enum EVar1;
-  uint uVar2;
-  bool bVar3;
-  uint uVar4;
-  hkResult hVar5;
-  int *piVar6;
+  Enum format;
+  uint uVar1;
+  bool bVar2;
+  uint uVar3;
+  hkResult hVar4;
+  int *piVar5;
   undefined1 local_res8 [8];
   undefined8 in_stack_ffffffffffffff88;
-  undefined4 uVar7;
+  undefined4 uVar6;
   undefined8 in_stack_ffffffffffffff90;
-  undefined4 uVar8;
+  undefined4 uVar7;
   void *local_58;
   longlong lStack_50;
   void *local_48;
   longlong lStack_40;
   hkImageHeader local_38;
   
-  uVar7 = (undefined4)((ulonglong)in_stack_ffffffffffffff88 >> 0x20);
-  uVar8 = (undefined4)((ulonglong)in_stack_ffffffffffffff90 >> 0x20);
-  if (param_1 == (hkImageConversionStep *)0x0) {
-    hkImage::operator=(param_3,param_2);
-    hVar5.m_code = 0;
+  uVar6 = (undefined4)((ulonglong)in_stack_ffffffffffffff88 >> 0x20);
+  uVar7 = (undefined4)((ulonglong)in_stack_ffffffffffffff90 >> 0x20);
+  if (pStep == (hkImageConversionStep *)0x0) {
+    hkImage::operator=(target,source);
+    hVar4.m_code = 0;
   }
   else {
-    local_38._0_8_ = param_2->_padding_;
-    local_38._8_8_ = param_2->_padding_;
-    local_38._16_8_ = param_2->_padding_;
-    EVar1 = (Enum)param_2->_padding_;
-    local_38.m_format = param_4;
-    hkImage::reset(param_3,&local_38);
-    bVar3 = hkImageFormat::isCompressed(EVar1);
-    if (bVar3) {
-      hVar5 = convertSingleStepDecompress(param_2,param_3,EVar1,param_4,param_1);
+    local_38._0_8_ = source->_padding_;
+    local_38._8_8_ = source->_padding_;
+    local_38._16_8_ = source->_padding_;
+    format = (Enum)source->_padding_;
+    local_38.m_format = targetFormat;
+    hkImage::reset(target,&local_38);
+    bVar2 = hkImageFormat::isCompressed(format);
+    if (bVar2) {
+      hVar4 = convertSingleStepDecompress(source,target,format,targetFormat,pStep);
     }
     else {
-      bVar3 = hkImageFormat::isCompressed(param_4);
-      if (bVar3) {
-        hVar5 = convertSingleStepCompress(param_2,param_3,EVar1,param_4,param_1,param_5);
+      bVar2 = hkImageFormat::isCompressed(targetFormat);
+      if (bVar2) {
+        hVar4 = convertSingleStepCompress(source,target,format,targetFormat,pStep,threadPool);
       }
       else {
-        uVar2 = *(uint *)&(param_3->m_data).field_0x8;
-        uVar4 = hkImageFormat::getBitsPerPixel(param_4);
-        local_58 = hkImage::getDataPointer<void>(param_3);
-        lStack_50 = (ulonglong)*(uint *)&(param_3->m_data).field_0x8 + (longlong)local_58;
+        uVar1 = *(uint *)&(target->m_data).field_0x8;
+        uVar3 = hkImageFormat::getBitsPerPixel(targetFormat);
+        local_58 = hkImage::getDataPointer<void>(target);
+        lStack_50 = (ulonglong)*(uint *)&(target->m_data).field_0x8 + (longlong)local_58;
         local_48 = local_58;
         lStack_40 = lStack_50;
-        local_58 = hkImage::getDataPointer<void>(param_2);
-        lStack_50 = (ulonglong)*(uint *)&(param_2->m_data).field_0x8 + (longlong)local_58;
-        piVar6 = (int *)(**(code **)(*(longlong *)param_1 + 0x18))
-                                  (param_1,local_res8,&local_58,&local_48,
-                                   CONCAT44(uVar7,SUB164((ZEXT416(uVar2) << 3) / ZEXT416(uVar4),0)),
-                                   CONCAT44(uVar8,EVar1),param_4);
-        hVar5.m_code = *piVar6;
+        local_58 = hkImage::getDataPointer<void>(source);
+        lStack_50 = (ulonglong)*(uint *)&(source->m_data).field_0x8 + (longlong)local_58;
+        piVar5 = (int *)(**(code **)(*(longlong *)pStep + 0x18))
+                                  (pStep,local_res8,&local_58,&local_48,
+                                   CONCAT44(uVar6,SUB164((ZEXT416(uVar1) << 3) / ZEXT416(uVar3),0)),
+                                   CONCAT44(uVar7,format),targetFormat);
+        hVar4.m_code = *piVar5;
       }
     }
   }
-  return (hkResult)hVar5.m_code;
+  return (hkResult)hVar4.m_code;
 }
 
 
@@ -1471,8 +1472,8 @@ hkImageConversion::convertSingleStep
 
 hkResult __cdecl
 hkImageConversion::convertSingleStepDecompress
-          (hkImage *param_1,hkImage *param_2,Enum param_3,Enum param_4,
-          hkImageConversionStep *param_5)
+          (hkImage *source,hkImage *target,Enum sourceFormat,Enum targetFormat,
+          hkImageConversionStep *pStep)
 
 {
   undefined1 auVar1 [16];
@@ -1485,16 +1486,16 @@ hkImageConversion::convertSingleStepDecompress
   uint uVar8;
   hkMemoryAllocator *phVar9;
   int *piVar10;
-  uchar *puVar11;
-  byte bVar12;
+  uchar *dst;
+  byte bVar11;
+  uint uVar12;
   uint uVar13;
   uint uVar14;
   uint uVar15;
   uint uVar16;
-  uint uVar17;
-  int iVar18;
-  uint uVar19;
-  undefined1 auVar20 [64];
+  int iVar17;
+  uint uVar18;
+  undefined1 auVar19 [64];
   undefined1 auStackY_288 [32];
   uint local_248;
   uint local_244;
@@ -1520,84 +1521,84 @@ hkImageConversion::convertSingleStepDecompress
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_288;
-  local_1a8 = param_5;
+  local_1a8 = pStep;
   local_244 = 0;
-  if ((int)param_1->_padding_ != 0) {
+  if ((int)source->_padding_ != 0) {
     do {
       local_248 = 0;
-      if (*(int *)((longlong)&param_1->_padding_ + 4) != 0) {
+      if (*(int *)((longlong)&source->_padding_ + 4) != 0) {
         do {
           local_238 = 0;
-          if ((int)param_1->_padding_ != 0) {
+          if ((int)source->_padding_ != 0) {
             do {
-              bVar12 = (byte)local_238;
-              uVar3 = *(uint *)((longlong)&param_2->_padding_ + 4) >> (bVar12 & 0x1f);
-              uVar13 = 1;
+              bVar11 = (byte)local_238;
+              uVar3 = *(uint *)((longlong)&target->_padding_ + 4) >> (bVar11 & 0x1f);
+              uVar12 = 1;
               if (1 < uVar3) {
-                uVar13 = uVar3;
+                uVar12 = uVar3;
               }
-              uVar4 = (uint)param_2->_padding_ >> (bVar12 & 0x1f);
+              uVar4 = (uint)target->_padding_ >> (bVar11 & 0x1f);
               uVar3 = 1;
               if (1 < uVar4) {
                 uVar3 = uVar4;
               }
-              uVar5 = hkImageFormat::getBlockWidth(param_3);
-              uVar6 = hkImageFormat::getBlockHeight(param_3);
-              uVar15 = *(uint *)((longlong)&param_1->_padding_ + 4) >> (bVar12 & 0x1f);
-              uVar7 = hkImageFormat::getBlockWidth((Enum)param_1->_padding_);
+              uVar5 = hkImageFormat::getBlockWidth(sourceFormat);
+              uVar6 = hkImageFormat::getBlockHeight(sourceFormat);
+              uVar14 = *(uint *)((longlong)&source->_padding_ + 4) >> (bVar11 & 0x1f);
+              uVar7 = hkImageFormat::getBlockWidth((Enum)source->_padding_);
               uVar4 = 1;
-              if (1 < uVar15) {
-                uVar4 = uVar15;
+              if (1 < uVar14) {
+                uVar4 = uVar14;
               }
-              uVar15 = (uint)param_1->_padding_ >> (bVar12 & 0x1f);
-              uVar19 = (uVar4 - 1) / uVar7 + 1;
-              uVar7 = hkImageFormat::getBlockHeight((Enum)param_1->_padding_);
+              uVar14 = (uint)source->_padding_ >> (bVar11 & 0x1f);
+              uVar18 = (uVar4 - 1) / uVar7 + 1;
+              uVar7 = hkImageFormat::getBlockHeight((Enum)source->_padding_);
               uVar4 = 1;
-              if (1 < uVar15) {
-                uVar4 = uVar15;
+              if (1 < uVar14) {
+                uVar4 = uVar14;
               }
               uVar7 = (uVar4 - 1) / uVar7;
-              uVar15 = *(uint *)((longlong)&param_2->_padding_ + 4) >> (bVar12 & 0x1f);
+              uVar14 = *(uint *)((longlong)&target->_padding_ + 4) >> (bVar11 & 0x1f);
               uVar4 = 1;
-              if (1 < uVar15) {
-                uVar4 = uVar15;
+              if (1 < uVar14) {
+                uVar4 = uVar14;
               }
-              uVar4 = hkImageFormat::getRowPitch((Enum)param_2->_padding_,uVar4);
-              uVar15 = hkImageFormat::getBitsPerPixel(param_4);
-              uVar15 = uVar15 >> 3;
-              uVar8 = hkImageFormat::getBitsPerBlock(param_3);
+              uVar4 = hkImageFormat::getRowPitch((Enum)target->_padding_,uVar4);
+              uVar14 = hkImageFormat::getBitsPerPixel(targetFormat);
+              uVar14 = uVar14 >> 3;
+              uVar8 = hkImageFormat::getBitsPerBlock(sourceFormat);
               local_178 = local_168;
               local_170 = 0;
               local_16c = 0x80000100;
-              uVar16 = uVar15 * uVar19 * uVar6 * uVar5;
+              uVar15 = uVar14 * uVar18 * uVar6 * uVar5;
               phVar9 = hkMemHeapAllocator();
-              if ((int)(local_16c & 0x3fffffff) < (int)uVar16) {
-                uVar17 = (local_16c & 0x3fffffff) * 2;
-                if (0x3ffffffe < uVar17) {
-                  uVar17 = 0x3ffffffe;
+              if ((int)(local_16c & 0x3fffffff) < (int)uVar15) {
+                uVar16 = (local_16c & 0x3fffffff) * 2;
+                if (0x3ffffffe < uVar16) {
+                  uVar16 = 0x3ffffffe;
                 }
-                uVar14 = uVar16;
-                if ((int)uVar16 < (int)uVar17) {
-                  uVar14 = uVar17;
+                uVar13 = uVar15;
+                if ((int)uVar15 < (int)uVar16) {
+                  uVar13 = uVar16;
                 }
-                hkArrayUtil::_reserve(phVar9,&local_178,uVar14,1);
+                hkArrayUtil::_reserve(phVar9,&local_178,uVar13,1);
               }
               local_23c = 0;
-              uVar14 = *(uint *)((longlong)&param_1->_padding_ + 4) >> (bVar12 & 0x1f);
-              uVar17 = 1;
-              if (1 < uVar14) {
-                uVar17 = uVar14;
+              uVar13 = *(uint *)((longlong)&source->_padding_ + 4) >> (bVar11 & 0x1f);
+              uVar16 = 1;
+              if (1 < uVar13) {
+                uVar16 = uVar13;
               }
-              local_170 = uVar16;
-              if (uVar17 != 0) {
+              local_170 = uVar15;
+              if (uVar16 != 0) {
                 do {
-                  uVar16 = 0;
+                  uVar15 = 0;
                   if (uVar7 != 0xffffffff) {
-                    local_1b0 = (ulonglong)((uVar8 >> 3) * uVar19);
+                    local_1b0 = (ulonglong)((uVar8 >> 3) * uVar18);
                     do {
                       local_1d8 = hkImage::getBlockPointer<void>
-                                            (param_1,local_238,local_248,local_244,0,uVar16,
-                                             local_23c);
+                                            (source,local_238,local_248,local_244,0,uVar15,local_23c
+                                            );
                       puStack_1c0 = local_178 + (int)local_170;
                       lStack_1d0 = (longlong)local_1d8 + local_1b0;
                       local_198 = local_178;
@@ -1615,46 +1616,46 @@ hkImageConversion::convertSingleStepDecompress
                         }
                         return (hkResult)-0x7ffbfe00;
                       }
-                      if (uVar19 != 0) {
+                      if (uVar18 != 0) {
                         local_228 = 0;
-                        auVar20 = ZEXT464(uVar5);
+                        auVar19 = ZEXT464(uVar5);
                         local_224 = 0;
-                        auVar1 = vpminud_avx(ZEXT416(uVar6),ZEXT416(uVar3 - uVar16 * uVar6));
-                        local_1c8 = (undefined1 *)(ulonglong)uVar19;
-                        uVar17 = uVar13;
+                        auVar1 = vpminud_avx(ZEXT416(uVar6),ZEXT416(uVar3 - uVar15 * uVar6));
+                        local_1c8 = (undefined1 *)(ulonglong)uVar18;
+                        uVar16 = uVar12;
                         do {
-                          puVar11 = hkImage::getPixelPointer<unsigned_char>
-                                              (param_2,local_238,local_248,local_244,local_228,
-                                               uVar16 * uVar6,local_23c);
-                          auVar2 = vpminud_avx(auVar20._0_16_,ZEXT416(uVar17));
+                          dst = hkImage::getPixelPointer<unsigned_char>
+                                          (target,local_238,local_248,local_244,local_228,
+                                           uVar15 * uVar6,local_23c);
+                          auVar2 = vpminud_avx(auVar19._0_16_,ZEXT416(uVar16));
                           if (auVar1._0_4_ != 0) {
-                            iVar18 = local_224;
+                            iVar17 = local_224;
                             local_1d8 = (void *)(ulonglong)auVar1._0_4_;
                             do {
-                              hkString::memCpy(puVar11,local_178 + iVar18,auVar2._0_4_ * uVar15);
-                              iVar18 = iVar18 + uVar15 * uVar6;
-                              puVar11 = puVar11 + uVar4;
+                              hkString::memCpy(dst,local_178 + iVar17,auVar2._0_4_ * uVar14);
+                              iVar17 = iVar17 + uVar14 * uVar6;
+                              dst = dst + uVar4;
                               local_1d8 = (void *)((longlong)local_1d8 - 1);
                             } while (local_1d8 != (void *)0x0);
                             local_1d8 = (void *)0x0;
                           }
                           local_228 = local_228 + uVar5;
-                          local_224 = local_224 + uVar15 * uVar6 * uVar5;
-                          uVar17 = uVar17 - uVar5;
+                          local_224 = local_224 + uVar14 * uVar6 * uVar5;
+                          uVar16 = uVar16 - uVar5;
                           local_1c8 = local_1c8 + -1;
                         } while (local_1c8 != (undefined1 *)0x0);
                         local_1c8 = (undefined1 *)0x0;
                       }
-                      uVar16 = uVar16 + 1;
-                    } while (uVar16 < uVar7 + 1);
+                      uVar15 = uVar15 + 1;
+                    } while (uVar15 < uVar7 + 1);
                   }
                   local_23c = local_23c + 1;
-                  uVar17 = *(uint *)((longlong)&param_1->_padding_ + 4) >> (bVar12 & 0x1f);
-                  uVar16 = 1;
-                  if (1 < uVar17) {
-                    uVar16 = uVar17;
+                  uVar16 = *(uint *)((longlong)&source->_padding_ + 4) >> (bVar11 & 0x1f);
+                  uVar15 = 1;
+                  if (1 < uVar16) {
+                    uVar15 = uVar16;
                   }
-                } while (local_23c < uVar16);
+                } while (local_23c < uVar15);
               }
               phVar9 = hkMemHeapAllocator();
               local_170 = 0;
@@ -1662,13 +1663,13 @@ hkImageConversion::convertSingleStepDecompress
                 hkMemoryAllocator::bufFree2(phVar9,local_178,1,local_16c & 0x3fffffff);
               }
               local_238 = local_238 + 1;
-            } while (local_238 < (uint)param_1->_padding_);
+            } while (local_238 < (uint)source->_padding_);
           }
           local_248 = local_248 + 1;
-        } while (local_248 < *(uint *)((longlong)&param_1->_padding_ + 4));
+        } while (local_248 < *(uint *)((longlong)&source->_padding_ + 4));
       }
       local_244 = local_244 + 1;
-    } while (local_244 < (uint)param_1->_padding_);
+    } while (local_244 < (uint)source->_padding_);
   }
   return (hkResult)0;
 }
@@ -1676,7 +1677,7 @@ hkImageConversion::convertSingleStepDecompress
 
 // 142E14890  process  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/conversion/hkimageconversion.cpp:595)
 
-void __thiscall _anon_DC7F0844::CompressTask::process(CompressTask *this,Input *param_1)
+void __thiscall _anon_DC7F0844::CompressTask::process(CompressTask *this,Input *input)
 
 {
   undefined1 auVar1 [16];
@@ -1692,7 +1693,7 @@ void __thiscall _anon_DC7F0844::CompressTask::process(CompressTask *this,Input *
   longlong local_28;
   longlong lStack_20;
   
-  iVar6 = param_1->m_multiplicityIndex * this->m_rowsPerTask;
+  iVar6 = input->m_multiplicityIndex * this->m_rowsPerTask;
   auVar1 = vpminud_avx(ZEXT416(this->m_numBlocksY),ZEXT416(this->m_rowsPerTask + iVar6));
   iVar7 = auVar1._0_4_ - iVar6;
   uVar2 = hkImageFormat::getBlockHeight(this->m_targetFormat);
@@ -1720,8 +1721,8 @@ void __thiscall _anon_DC7F0844::CompressTask::process(CompressTask *this,Input *
 
 hkResult __cdecl
 hkImageConversion::convertSingleStepCompress
-          (hkImage *param_1,hkImage *param_2,Enum param_3,Enum param_4,
-          hkImageConversionStep *param_5,hkThreadPool *param_6)
+          (hkImage *source,hkImage *target,Enum sourceFormat,Enum targetFormat,
+          hkImageConversionStep *pStep,hkThreadPool *threadPool)
 
 {
   undefined1 auVar1 [16];
@@ -1738,10 +1739,10 @@ hkImageConversion::convertSingleStepCompress
   int *piVar12;
   byte bVar13;
   uint uVar14;
+  uint mipLevel;
   uint uVar15;
   uint uVar16;
-  uint uVar17;
-  undefined1 auVar18 [64];
+  undefined1 auVar17 [64];
   undefined1 auStackY_668 [32];
   uint local_628;
   uint local_624;
@@ -1787,42 +1788,42 @@ hkImageConversion::convertSingleStepCompress
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_668;
-  uVar17 = 0;
-  local_548 = param_6;
-  local_550 = param_5;
+  uVar16 = 0;
+  local_548 = threadPool;
+  local_550 = pStep;
   local_578 = (void *)0x0;
   lStack_570 = CONCAT44(lStack_570._4_4_,0x40);
   local_568 = (hkAsyncThreadPool *)0x0;
-  local_5e0 = param_1;
-  local_5d8 = param_2;
+  local_5e0 = source;
+  local_5d8 = target;
   hkDefaultTaskQueue::hkDefaultTaskQueue((hkDefaultTaskQueue *)local_3f8,(Cinfo *)&local_578);
   local_624 = 0;
-  if ((int)param_1->_padding_ != 0) {
+  if ((int)source->_padding_ != 0) {
     do {
       local_628 = 0;
-      if (*(int *)((longlong)&param_1->_padding_ + 4) != 0) {
+      if (*(int *)((longlong)&source->_padding_ + 4) != 0) {
         do {
-          uVar15 = uVar17;
-          if ((int)param_1->_padding_ != 0) {
+          mipLevel = uVar16;
+          if ((int)source->_padding_ != 0) {
             do {
-              bVar13 = (byte)uVar15;
-              uVar5 = *(uint *)((longlong)&param_1->_padding_ + 4) >> (bVar13 & 0x1f);
+              bVar13 = (byte)mipLevel;
+              uVar5 = *(uint *)((longlong)&source->_padding_ + 4) >> (bVar13 & 0x1f);
               uVar2 = 1;
               if (1 < uVar5) {
                 uVar2 = uVar5;
               }
-              uVar5 = (uint)param_1->_padding_ >> (bVar13 & 0x1f);
+              uVar5 = (uint)source->_padding_ >> (bVar13 & 0x1f);
               local_5f0 = 1;
               if (1 < uVar5) {
                 local_5f0 = uVar5;
               }
-              uVar14 = *(uint *)((longlong)&param_2->_padding_ + 4) >> (bVar13 & 0x1f);
-              uVar6 = hkImageFormat::getBlockWidth((Enum)param_2->_padding_);
+              uVar14 = *(uint *)((longlong)&target->_padding_ + 4) >> (bVar13 & 0x1f);
+              uVar6 = hkImageFormat::getBlockWidth((Enum)target->_padding_);
               uVar5 = 1;
               if (1 < uVar14) {
                 uVar5 = uVar14;
               }
-              uVar16 = (uVar5 - 1) / uVar6 + 1;
+              uVar15 = (uVar5 - 1) / uVar6 + 1;
               uVar14 = (uint)local_5d8->_padding_ >> (bVar13 & 0x1f);
               uVar6 = hkImageFormat::getBlockHeight((Enum)local_5d8->_padding_);
               uVar5 = 1;
@@ -1830,52 +1831,52 @@ hkImageConversion::convertSingleStepCompress
                 uVar5 = uVar14;
               }
               uVar6 = (uVar5 - 1) / uVar6;
-              uVar14 = hkImageFormat::getBlockWidth(param_4);
-              uVar7 = hkImageFormat::getBlockHeight(param_4);
+              uVar14 = hkImageFormat::getBlockWidth(targetFormat);
+              uVar7 = hkImageFormat::getBlockHeight(targetFormat);
               uVar7 = uVar7 * (uVar6 + 1);
-              uVar8 = *(uint *)((longlong)&param_1->_padding_ + 4) >> (bVar13 & 0x1f);
+              uVar8 = *(uint *)((longlong)&source->_padding_ + 4) >> (bVar13 & 0x1f);
               uVar5 = 1;
               if (1 < uVar8) {
                 uVar5 = uVar8;
               }
-              local_5ec = hkImageFormat::getRowPitch((Enum)param_1->_padding_,uVar5);
-              local_5e8 = hkImageFormat::getBitsPerPixel(param_3);
+              local_5ec = hkImageFormat::getRowPitch((Enum)source->_padding_,uVar5);
+              local_5e8 = hkImageFormat::getBitsPerPixel(sourceFormat);
               local_5e8 = local_5e8 >> 3;
-              uVar5 = hkImageFormat::getBitsPerBlock(param_4);
+              uVar5 = hkImageFormat::getBitsPerBlock(targetFormat);
               local_5f8 = CONCAT44(local_5f8._4_4_,uVar5 >> 3);
               hkImageHeader::hkImageHeader(&local_4f8);
-              local_4f8.m_width = uVar14 * uVar16;
+              local_4f8.m_width = uVar14 * uVar15;
               local_4f8.m_height = uVar7;
-              local_4f8.m_format = param_3;
+              local_4f8.m_format = sourceFormat;
               hkImage::hkImage(&local_4c8);
               hkImage::reset(&local_4c8,&local_4f8);
               local_610 = 0;
-              uVar8 = *(uint *)((longlong)&param_1->_padding_ + 4) >> (bVar13 & 0x1f);
+              uVar8 = *(uint *)((longlong)&source->_padding_ + 4) >> (bVar13 & 0x1f);
               uVar5 = 1;
               if (1 < uVar8) {
                 uVar5 = uVar8;
               }
               if (uVar5 != 0) {
-                local_5f8 = (ulonglong)((int)local_5f8 * (uVar6 + 1) * uVar16);
+                local_5f8 = (ulonglong)((int)local_5f8 * (uVar6 + 1) * uVar15);
                 do {
                   if (uVar7 != 0) {
-                    auVar18 = ZEXT464(local_5f0 - 1);
-                    uVar5 = uVar17;
+                    auVar17 = ZEXT464(local_5f0 - 1);
+                    uVar5 = uVar16;
                     do {
-                      auVar1 = vpminud_avx(ZEXT416(uVar5),auVar18._0_16_);
+                      auVar1 = vpminud_avx(ZEXT416(uVar5),auVar17._0_16_);
                       pvVar10 = hkImage::getPixelPointer<void>
-                                          (param_1,uVar15,local_628,local_624,0,auVar1._0_4_,0);
+                                          (source,mipLevel,local_628,local_624,0,auVar1._0_4_,0);
                       pvVar11 = hkImage::getPixelPointer<void>(&local_4c8,0,0,0,0,uVar5,0);
                       hkString::memCpy(pvVar11,pvVar10,local_5ec);
-                      param_1 = local_5e0;
-                      for (uVar8 = uVar2; local_5e0 = param_1, uVar8 < uVar14 * uVar16;
+                      source = local_5e0;
+                      for (uVar8 = uVar2; local_5e0 = source, uVar8 < uVar14 * uVar15;
                           uVar8 = uVar8 + 1) {
                         pvVar10 = hkImage::getPixelPointer<void>
-                                            (param_1,uVar15,local_628,local_624,uVar2 - 1,
+                                            (source,mipLevel,local_628,local_624,uVar2 - 1,
                                              auVar1._0_4_,0);
                         pvVar11 = hkImage::getPixelPointer<void>(&local_4c8,0,0,0,uVar8,uVar5,0);
                         hkString::memCpy(pvVar11,pvVar10,local_5e8);
-                        param_1 = local_5e0;
+                        source = local_5e0;
                       }
                       uVar5 = uVar5 + 1;
                     } while (uVar5 < uVar7);
@@ -1888,16 +1889,16 @@ hkImageConversion::convertSingleStepCompress
                   local_540 = local_5c0;
                   lStack_538 = lStack_5b8;
                   local_5b0 = hkImage::getBlockPointer<void>
-                                        (local_5d8,uVar15,local_628,local_624,0,0,local_610);
+                                        (local_5d8,mipLevel,local_628,local_624,0,0,local_610);
                   phVar3 = local_548;
                   uVar5 = uVar6 + 1;
                   lStack_5a8 = (longlong)local_5b0 + local_5f8;
                   local_590 = local_550;
                   local_584 = '\0';
-                  local_5a0 = uVar16;
+                  local_5a0 = uVar15;
                   local_59c = uVar5;
-                  local_598 = param_3;
-                  local_594 = param_4;
+                  local_598 = sourceFormat;
+                  local_594 = targetFormat;
                   local_530 = local_5b0;
                   lStack_528 = lStack_5a8;
                   if ((local_548 == (hkThreadPool *)0x0) ||
@@ -1924,10 +1925,10 @@ hkImageConversion::convertSingleStepCompress
 LAB_142e13acd:
                     local_5c8 = hkTask::vftable;
                     hkImage::~hkImage(&local_4c8);
-                    uVar17 = 0x80040200;
+                    uVar16 = 0x80040200;
                     goto LAB_142e13b13;
                   }
-                  auVar1 = vpmaxud_avx(ZEXT416(1),ZEXT416((uint)(0x80 / (ulonglong)uVar16)));
+                  auVar1 = vpmaxud_avx(ZEXT416(1),ZEXT416((uint)(0x80 / (ulonglong)uVar15)));
                   auVar1 = vpmaxud_avx(ZEXT416(uVar5 / auVar1._0_4_),ZEXT416(1));
                   auVar1 = vpminud_avx(auVar1,ZEXT416(0x20));
                   local_588 = uVar6 / auVar1._0_4_ + 1;
@@ -1955,30 +1956,30 @@ LAB_142e13a59:
                   if (1 < uVar8) {
                     uVar5 = uVar8;
                   }
-                  param_1 = local_5e0;
+                  source = local_5e0;
                 } while (local_610 < uVar5);
               }
               hkImage::~hkImage(&local_4c8);
-              uVar15 = uVar15 + 1;
-              param_2 = local_5d8;
-            } while (uVar15 < (uint)param_1->_padding_);
+              mipLevel = mipLevel + 1;
+              target = local_5d8;
+            } while (mipLevel < (uint)source->_padding_);
           }
           local_628 = local_628 + 1;
-        } while (local_628 < *(uint *)((longlong)&param_1->_padding_ + 4));
+        } while (local_628 < *(uint *)((longlong)&source->_padding_ + 4));
       }
       local_624 = local_624 + 1;
-    } while (local_624 < (uint)param_1->_padding_);
+    } while (local_624 < (uint)source->_padding_);
   }
 LAB_142e13b13:
   hkDefaultTaskQueue::~hkDefaultTaskQueue((hkDefaultTaskQueue *)local_3f8);
-  return (hkResult)uVar17;
+  return (hkResult)uVar16;
 }
 
 
 // 142E14810  isConvertible  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/conversion/hkimageconversion.cpp:738)
 // global s_conversionTableValid 1564bba48 HighGlobal bool (1)
 
-bool __cdecl hkImageConversion::isConvertible(Enum param_1,Enum param_2)
+bool __cdecl hkImageConversion::isConvertible(Enum sourceFormat,Enum targetFormat)
 
 {
   Entry *pEVar1;
@@ -1987,8 +1988,8 @@ bool __cdecl hkImageConversion::isConvertible(Enum param_1,Enum param_2)
   if (!_anon_DC7F0844::s_conversionTableValid) {
     rebuildConversionTable();
   }
-  local_res18[0].m_0 = param_1;
-  local_res18[0].m_1 = param_2;
+  local_res18[0].m_0 = sourceFormat;
+  local_res18[0].m_1 = targetFormat;
   pEVar1 = hkHashBase<hkHashMapDetail::MapTuple<hkTuple<enum_hkImageFormat::Enum,enum_hkImageFormat::Enum,void,void,void,void,void,void>,`anonymous_namespace'::TableEntry>_>
            ::_findEntry(&_anon_DC7F0844::s_conversionTable,local_res18);
   if (pEVar1 != (Entry *)0x0) {
@@ -2004,7 +2005,7 @@ bool __cdecl hkImageConversion::isConvertible(Enum param_1,Enum param_2)
 
 Enum __cdecl
 hkImageConversion::findClosestCompatibleFormat
-          (Enum param_1,hkArrayView<hkImageFormat::Enum_const_> *param_2)
+          (Enum format,hkArrayView<hkImageFormat::Enum_const_> *compatibleFormats)
 
 {
   Enum EVar1;
@@ -2029,13 +2030,13 @@ hkImageConversion::findClosestCompatibleFormat
     rebuildConversionTable();
   }
   uVar4 = _anon_DC7F0844::s_conversionTable._0_8_;
-  pEVar2 = param_2->m_begin;
+  pEVar2 = compatibleFormats->m_begin;
   EVar8 = INVALID;
   auVar12 = ZEXT464(0x7f7fffee);
   auVar11 = ZEXT1664(auVar12._0_16_);
-  EVar9 = (Enum)((longlong)param_2->m_end - (longlong)pEVar2 >> 2);
+  EVar9 = (Enum)((longlong)compatibleFormats->m_end - (longlong)pEVar2 >> 2);
   EVar7 = EVar8;
-  local_res10.m_0 = param_1;
+  local_res10.m_0 = format;
   if (EVar9 != INVALID) {
     do {
       local_78 = 0;
@@ -2069,10 +2070,10 @@ hkImageConversion::findClosestCompatibleFormat
 
 // 142E14800  isAligned  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/conversion/hkimageconversion.cpp:774)
 
-bool __cdecl isAligned(void *param_1)
+bool __cdecl isAligned(void *pointer)
 
 {
-  return ((ulonglong)param_1 & 0xf) == 0;
+  return ((ulonglong)pointer & 0xf) == 0;
 }
 
 
@@ -2097,8 +2098,8 @@ hkImageSwizzleConversion32_2103::getSupportedConversions
 
 hkResult __thiscall
 hkImageSwizzleConversion32_2103::convertPixels
-          (hkImageSwizzleConversion32_2103 *this,hkArrayView<void_const_> *param_1,
-          hkArrayView<void> *param_2,uint param_3,Enum param_4,Enum param_5)
+          (hkImageSwizzleConversion32_2103 *this,hkArrayView<void_const_> *source,
+          hkArrayView<void> *target,uint numElements,Enum sourceFormat,Enum targetFormat)
 
 {
   undefined1 uVar1;
@@ -2110,48 +2111,48 @@ hkImageSwizzleConversion32_2103::convertPixels
   bool bVar7;
   ulonglong uVar8;
   hkArrayView<void_const_> *phVar9;
-  undefined1 (*pauVar10) [16];
+  undefined1 (*pointer) [16];
   undefined4 in_register_0000008c;
-  undefined1 (*pauVar11) [16];
-  longlong lVar12;
+  undefined1 (*pointer_00) [16];
+  longlong lVar10;
   
-  pauVar10 = (param_2->m_begin).m_ptr;
-  pauVar11 = *(undefined1 (**) [16])CONCAT44(in_register_0000008c,param_3);
-  phVar9 = param_1;
-  bVar7 = isAligned(pauVar10);
+  pointer = (target->m_begin).m_ptr;
+  pointer_00 = *(undefined1 (**) [16])CONCAT44(in_register_0000008c,numElements);
+  phVar9 = source;
+  bVar7 = isAligned(pointer);
   if (((bVar7) &&
-      (bVar7 = isAligned(pauVar11), auVar6 = ___xmm_0f0c0d0e0b08090a0704050603000102, bVar7)) &&
-     ((DEPTH_STENCIL|RGBA) < param_4)) {
-    uVar8 = (ulonglong)(param_4 >> 3);
+      (bVar7 = isAligned(pointer_00), auVar6 = ___xmm_0f0c0d0e0b08090a0704050603000102, bVar7)) &&
+     ((DEPTH_STENCIL|RGBA) < sourceFormat)) {
+    uVar8 = (ulonglong)(sourceFormat >> 3);
     do {
-      auVar4 = vpshufb_avx(*pauVar10,auVar6);
-      auVar5 = vpshufb_avx(pauVar10[1],auVar6);
-      *pauVar11 = auVar4;
-      pauVar11[1] = auVar5;
-      pauVar11 = pauVar11 + 2;
-      pauVar10 = pauVar10 + 2;
-      param_4 = param_4 - 8;
+      auVar4 = vpshufb_avx(*pointer,auVar6);
+      auVar5 = vpshufb_avx(pointer[1],auVar6);
+      *pointer_00 = auVar4;
+      pointer_00[1] = auVar5;
+      pointer_00 = pointer_00 + 2;
+      pointer = pointer + 2;
+      sourceFormat = sourceFormat - 8;
       uVar8 = uVar8 - 1;
     } while (uVar8 != 0);
   }
-  if (param_4 == INVALID) {
+  if (sourceFormat == INVALID) {
     *(undefined4 *)&(phVar9->m_begin).m_ptr = 0;
-    return (hkResult)(int)param_1;
+    return (hkResult)(int)source;
   }
-  lVar12 = (longlong)pauVar11 - (longlong)pauVar10;
+  lVar10 = (longlong)pointer_00 - (longlong)pointer;
   do {
-    uVar1 = (*pauVar10)[1];
-    uVar2 = (*pauVar10)[0];
-    uVar3 = (*pauVar10)[3];
-    *(undefined1 *)(lVar12 + (longlong)pauVar10) = (*pauVar10)[2];
-    *(undefined1 *)(lVar12 + 1 + (longlong)pauVar10) = uVar1;
-    *(undefined1 *)(lVar12 + 2 + (longlong)pauVar10) = uVar2;
-    *(undefined1 *)(lVar12 + 3 + (longlong)pauVar10) = uVar3;
-    pauVar10 = (undefined1 (*) [16])(*pauVar10 + 4);
-    param_4 = param_4 - RGBA;
-  } while (param_4 != INVALID);
-  *(undefined4 *)&(param_1->m_begin).m_ptr = 0;
-  return (hkResult)(int)param_1;
+    uVar1 = (*pointer)[1];
+    uVar2 = (*pointer)[0];
+    uVar3 = (*pointer)[3];
+    *(undefined1 *)(lVar10 + (longlong)pointer) = (*pointer)[2];
+    *(undefined1 *)(lVar10 + 1 + (longlong)pointer) = uVar1;
+    *(undefined1 *)(lVar10 + 2 + (longlong)pointer) = uVar2;
+    *(undefined1 *)(lVar10 + 3 + (longlong)pointer) = uVar3;
+    pointer = (undefined1 (*) [16])(*pointer + 4);
+    sourceFormat = sourceFormat - RGBA;
+  } while (sourceFormat != INVALID);
+  *(undefined4 *)&(source->m_begin).m_ptr = 0;
+  return (hkResult)(int)source;
 }
 
 
@@ -2173,8 +2174,8 @@ hkImageConversion_AddAlpha::getSupportedConversions
 
 hkResult __thiscall
 hkImageConversion_AddAlpha::convertPixels
-          (hkImageConversion_AddAlpha *this,hkArrayView<void_const_> *param_1,
-          hkArrayView<void> *param_2,uint param_3,Enum param_4,Enum param_5)
+          (hkImageConversion_AddAlpha *this,hkArrayView<void_const_> *source,
+          hkArrayView<void> *target,uint numElements,Enum sourceFormat,Enum targetFormat)
 
 {
   uint uVar1;
@@ -2185,13 +2186,13 @@ hkImageConversion_AddAlpha::convertPixels
   undefined4 in_register_0000008c;
   uint *puVar6;
   
-  puVar6 = (param_2->m_begin).m_ptr;
-  puVar4 = *(uint **)CONCAT44(in_register_0000008c,param_3);
-  if (RG < param_4) {
-    uVar5 = (ulonglong)(param_4 >> 2);
+  puVar6 = (target->m_begin).m_ptr;
+  puVar4 = *(uint **)CONCAT44(in_register_0000008c,numElements);
+  if (RG < sourceFormat) {
+    uVar5 = (ulonglong)(sourceFormat >> 2);
     do {
       uVar1 = *puVar6;
-      param_4 = param_4 - RED;
+      sourceFormat = sourceFormat - RED;
       uVar2 = puVar6[1];
       uVar3 = puVar6[2];
       *puVar4 = uVar1 | 0xff000000;
@@ -2203,7 +2204,7 @@ hkImageConversion_AddAlpha::convertPixels
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
-  for (; param_4 != INVALID; param_4 = param_4 - RGBA) {
+  for (; sourceFormat != INVALID; sourceFormat = sourceFormat - RGBA) {
     *(char *)puVar4 = (char)*puVar6;
     *(undefined1 *)((longlong)puVar4 + 1) = *(undefined1 *)((longlong)puVar6 + 1);
     *(undefined1 *)((longlong)puVar4 + 2) = *(undefined1 *)((longlong)puVar6 + 2);
@@ -2211,8 +2212,8 @@ hkImageConversion_AddAlpha::convertPixels
     puVar4 = puVar4 + 1;
     puVar6 = (uint *)((longlong)puVar6 + 3);
   }
-  *(undefined4 *)&(param_1->m_begin).m_ptr = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&(source->m_begin).m_ptr = 0;
+  return (hkResult)(int)source;
 }
 
 
@@ -2235,8 +2236,8 @@ hkImageConversion_UNORM8_to_FLOAT::getSupportedConversions
 
 hkResult __thiscall
 hkImageConversion_UNORM8_to_FLOAT::convertPixels
-          (hkImageConversion_UNORM8_to_FLOAT *this,hkArrayView<void_const_> *param_1,
-          hkArrayView<void> *param_2,uint param_3,Enum param_4,Enum param_5)
+          (hkImageConversion_UNORM8_to_FLOAT *this,hkArrayView<void_const_> *source,
+          hkArrayView<void> *target,uint numElements,Enum sourceFormat,Enum targetFormat)
 
 {
   float fVar1;
@@ -2251,67 +2252,67 @@ hkImageConversion_UNORM8_to_FLOAT::convertPixels
   bool bVar10;
   uint uVar11;
   ulonglong uVar12;
-  float *pfVar13;
+  float *pointer;
   undefined4 in_register_0000008c;
-  undefined1 (*pauVar14) [16];
-  ulonglong uVar15;
+  undefined1 (*pointer_00) [16];
+  ulonglong uVar13;
   
-  uVar11 = hkImageFormat::getBitsPerPixel(param_5);
-  pauVar14 = (param_2->m_begin).m_ptr;
-  pfVar13 = *(float **)CONCAT44(in_register_0000008c,param_3);
-  uVar15 = (ulonglong)(param_4 * (uVar11 >> 3));
-  bVar10 = isAligned(pauVar14);
-  if (((bVar10) && (bVar10 = isAligned(pfVar13), _Var9 = g_vectorfConstants[0x1f], bVar10)) &&
-     (0xf < (uint)uVar15)) {
-    uVar12 = (uVar15 & 0xffffffff) >> 4;
+  uVar11 = hkImageFormat::getBitsPerPixel(targetFormat);
+  pointer_00 = (target->m_begin).m_ptr;
+  pointer = *(float **)CONCAT44(in_register_0000008c,numElements);
+  uVar13 = (ulonglong)(sourceFormat * (uVar11 >> 3));
+  bVar10 = isAligned(pointer_00);
+  if (((bVar10) && (bVar10 = isAligned(pointer), _Var9 = g_vectorfConstants[0x1f], bVar10)) &&
+     (0xf < (uint)uVar13)) {
+    uVar12 = (uVar13 & 0xffffffff) >> 4;
     do {
-      auVar6 = vpunpcklbw_avx(*pauVar14,(undefined1  [16])0x0);
-      auVar5 = vpunpckhbw_avx(*pauVar14,(undefined1  [16])0x0);
+      auVar6 = vpunpcklbw_avx(*pointer_00,(undefined1  [16])0x0);
+      auVar5 = vpunpckhbw_avx(*pointer_00,(undefined1  [16])0x0);
       auVar7 = vpunpcklwd_avx(auVar6,(undefined1  [16])0x0);
       auVar7 = vcvtdq2ps_avx(auVar7);
       fVar1 = _Var9.m128_f32[0];
       fVar2 = _Var9.m128_f32[1];
       fVar3 = _Var9.m128_f32[2];
       fVar4 = _Var9.m128_f32[3];
-      *pfVar13 = auVar7._0_4_ * fVar1;
-      pfVar13[1] = auVar7._4_4_ * fVar2;
-      pfVar13[2] = auVar7._8_4_ * fVar3;
-      pfVar13[3] = auVar7._12_4_ * fVar4;
+      *pointer = auVar7._0_4_ * fVar1;
+      pointer[1] = auVar7._4_4_ * fVar2;
+      pointer[2] = auVar7._8_4_ * fVar3;
+      pointer[3] = auVar7._12_4_ * fVar4;
       auVar7 = vpunpckhwd_avx(auVar6,(undefined1  [16])0x0);
       auVar7 = vcvtdq2ps_avx(auVar7);
-      pfVar13[4] = auVar7._0_4_ * fVar1;
-      pfVar13[5] = auVar7._4_4_ * fVar2;
-      pfVar13[6] = auVar7._8_4_ * fVar3;
-      pfVar13[7] = auVar7._12_4_ * fVar4;
+      pointer[4] = auVar7._0_4_ * fVar1;
+      pointer[5] = auVar7._4_4_ * fVar2;
+      pointer[6] = auVar7._8_4_ * fVar3;
+      pointer[7] = auVar7._12_4_ * fVar4;
       auVar7 = vpunpcklwd_avx(auVar5,(undefined1  [16])0x0);
       auVar7 = vcvtdq2ps_avx(auVar7);
-      pfVar13[8] = auVar7._0_4_ * fVar1;
-      pfVar13[9] = auVar7._4_4_ * fVar2;
-      pfVar13[10] = auVar7._8_4_ * fVar3;
-      pfVar13[0xb] = auVar7._12_4_ * fVar4;
+      pointer[8] = auVar7._0_4_ * fVar1;
+      pointer[9] = auVar7._4_4_ * fVar2;
+      pointer[10] = auVar7._8_4_ * fVar3;
+      pointer[0xb] = auVar7._12_4_ * fVar4;
       auVar7 = vpunpckhwd_avx(auVar5,(undefined1  [16])0x0);
       auVar7 = vcvtdq2ps_avx(auVar7);
-      pfVar13[0xc] = auVar7._0_4_ * fVar1;
-      pfVar13[0xd] = auVar7._4_4_ * fVar2;
-      pfVar13[0xe] = auVar7._8_4_ * fVar3;
-      pfVar13[0xf] = auVar7._12_4_ * fVar4;
-      pfVar13 = pfVar13 + 0x10;
-      pauVar14 = pauVar14 + 1;
-      uVar15 = (ulonglong)((int)uVar15 - 0x10);
+      pointer[0xc] = auVar7._0_4_ * fVar1;
+      pointer[0xd] = auVar7._4_4_ * fVar2;
+      pointer[0xe] = auVar7._8_4_ * fVar3;
+      pointer[0xf] = auVar7._12_4_ * fVar4;
+      pointer = pointer + 0x10;
+      pointer_00 = pointer_00 + 1;
+      uVar13 = (ulonglong)((int)uVar13 - 0x10);
       uVar12 = uVar12 - 1;
     } while (uVar12 != 0);
   }
-  uVar11 = (uint)uVar15;
+  uVar11 = (uint)uVar13;
   while (uVar11 != 0) {
-    puVar8 = *pauVar14;
-    pauVar14 = (undefined1 (*) [16])(*pauVar14 + 1);
-    *pfVar13 = (float)(byte)*puVar8 * 0.003921569;
-    uVar11 = (int)uVar15 - 1;
-    uVar15 = (ulonglong)uVar11;
-    pfVar13 = pfVar13 + 1;
+    puVar8 = *pointer_00;
+    pointer_00 = (undefined1 (*) [16])(*pointer_00 + 1);
+    *pointer = (float)(byte)*puVar8 * 0.003921569;
+    uVar11 = (int)uVar13 - 1;
+    uVar13 = (ulonglong)uVar11;
+    pointer = pointer + 1;
   }
-  *(undefined4 *)&(param_1->m_begin).m_ptr = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&(source->m_begin).m_ptr = 0;
+  return (hkResult)(int)source;
 }
 
 
@@ -2333,8 +2334,8 @@ hkImageConversion_UNORM16_to_FLOAT::getSupportedConversions
 
 hkResult __thiscall
 hkImageConversion_UNORM16_to_FLOAT::convertPixels
-          (hkImageConversion_UNORM16_to_FLOAT *this,hkArrayView<void_const_> *param_1,
-          hkArrayView<void> *param_2,uint param_3,Enum param_4,Enum param_5)
+          (hkImageConversion_UNORM16_to_FLOAT *this,hkArrayView<void_const_> *source,
+          hkArrayView<void> *target,uint numElements,Enum sourceFormat,Enum targetFormat)
 
 {
   ushort uVar1;
@@ -2344,17 +2345,17 @@ hkImageConversion_UNORM16_to_FLOAT::convertPixels
   int iVar5;
   undefined4 in_register_0000008c;
   
-  puVar2 = (param_2->m_begin).m_ptr;
-  pfVar3 = *(float **)CONCAT44(in_register_0000008c,param_3);
-  uVar4 = hkImageFormat::getBitsPerPixel(param_5);
-  for (iVar5 = param_4 * (uVar4 >> 4); iVar5 != 0; iVar5 = iVar5 + -1) {
+  puVar2 = (target->m_begin).m_ptr;
+  pfVar3 = *(float **)CONCAT44(in_register_0000008c,numElements);
+  uVar4 = hkImageFormat::getBitsPerPixel(targetFormat);
+  for (iVar5 = sourceFormat * (uVar4 >> 4); iVar5 != 0; iVar5 = iVar5 + -1) {
     uVar1 = *puVar2;
     puVar2 = puVar2 + 1;
     *pfVar3 = (float)uVar1 * 1.5259022e-05;
     pfVar3 = pfVar3 + 1;
   }
-  *(undefined4 *)&(param_1->m_begin).m_ptr = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&(source->m_begin).m_ptr = 0;
+  return (hkResult)(int)source;
 }
 
 
@@ -2383,8 +2384,8 @@ hkImageConversion_UNORM8_SRGB_to_FLOAT::getSupportedConversions
 
 hkResult __thiscall
 hkImageConversion_UNORM8_SRGB_to_FLOAT::convertPixels
-          (hkImageConversion_UNORM8_SRGB_to_FLOAT *this,hkArrayView<void_const_> *param_1,
-          hkArrayView<void> *param_2,uint param_3,Enum param_4,Enum param_5)
+          (hkImageConversion_UNORM8_SRGB_to_FLOAT *this,hkArrayView<void_const_> *source,
+          hkArrayView<void> *target,uint numElements,Enum sourceFormat,Enum targetFormat)
 
 {
   undefined1 auVar1 [16];
@@ -2394,26 +2395,26 @@ hkImageConversion_UNORM8_SRGB_to_FLOAT::convertPixels
   undefined1 (*pauVar5) [16];
   longlong lVar6;
   ulonglong uVar7;
-  undefined1 (*pauVar8) [16];
-  undefined1 (*pauVar9) [16];
+  undefined1 (*pointer) [16];
+  undefined1 (*pointer_00) [16];
   undefined4 in_register_0000008c;
+  undefined1 auVar8 [16];
+  undefined1 auVar9 [16];
   undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   undefined1 auVar13 [16];
   undefined1 auVar14 [16];
-  undefined1 auVar15 [16];
+  float fVar15;
+  float fVar18;
+  float fVar19;
   undefined1 auVar16 [16];
-  float fVar17;
   float fVar20;
-  float fVar21;
-  undefined1 auVar18 [16];
-  float fVar22;
-  undefined1 auVar19 [16];
+  undefined1 auVar17 [16];
+  undefined1 auVar21 [16];
+  undefined1 auVar22 [16];
   undefined1 auVar23 [16];
   undefined1 auVar24 [16];
-  undefined1 auVar25 [16];
-  undefined1 auVar26 [16];
   undefined8 unaff_XMM7_Qa;
   undefined8 unaff_XMM7_Qb;
   undefined8 unaff_XMM8_Qa;
@@ -2463,11 +2464,11 @@ hkImageConversion_UNORM8_SRGB_to_FLOAT::convertPixels
   undefined8 uStack_30;
   
   local_c8 = __security_cookie ^ (ulonglong)auStack_168;
-  pauVar8 = (param_2->m_begin).m_ptr;
-  pauVar9 = *(undefined1 (**) [16])CONCAT44(in_register_0000008c,param_3);
-  bVar4 = isAligned(pauVar8);
-  if (((bVar4) && (bVar4 = isAligned(pauVar9), _Var3 = g_vectorfConstants[0x1f], bVar4)) &&
-     (local_128 = g_vectorfConstants[0x1f], RG < param_4)) {
+  pointer = (target->m_begin).m_ptr;
+  pointer_00 = *(undefined1 (**) [16])CONCAT44(in_register_0000008c,numElements);
+  bVar4 = isAligned(pointer);
+  if (((bVar4) && (bVar4 = isAligned(pointer_00), _Var3 = g_vectorfConstants[0x1f], bVar4)) &&
+     (local_128 = g_vectorfConstants[0x1f], RG < sourceFormat)) {
     local_38 = unaff_XMM7_Qa;
     uStack_30 = unaff_XMM7_Qb;
     local_48 = unaff_XMM8_Qa;
@@ -2492,157 +2493,157 @@ hkImageConversion_UNORM8_SRGB_to_FLOAT::convertPixels
     uStack_134 = 0x1219373e;
     uStack_130 = 0x1219373e;
     uStack_12c = 0x1219373e;
-    uVar7 = (ulonglong)(param_4 >> 2);
+    uVar7 = (ulonglong)(sourceFormat >> 2);
     do {
-      auVar1 = vpunpcklbw_avx(*pauVar8,(undefined1  [16])0x0);
-      auVar25 = vpunpckhbw_avx(*pauVar8,(undefined1  [16])0x0);
-      auVar15 = vpunpcklwd_avx(auVar1,(undefined1  [16])0x0);
-      auVar10 = vpunpckhwd_avx(auVar1,(undefined1  [16])0x0);
-      auVar1 = vcvtdq2ps_avx(auVar15);
-      auVar10 = vcvtdq2ps_avx(auVar10);
-      fVar17 = _Var3.m128_f32[0];
-      auVar18._0_4_ = auVar10._0_4_ * fVar17;
-      fVar20 = _Var3.m128_f32[1];
-      auVar18._4_4_ = auVar10._4_4_ * fVar20;
-      fVar21 = _Var3.m128_f32[2];
-      auVar18._8_4_ = auVar10._8_4_ * fVar21;
-      fVar22 = _Var3.m128_f32[3];
-      auVar18._12_4_ = auVar10._12_4_ * fVar22;
-      auVar10 = vpunpcklwd_avx(auVar25,(undefined1  [16])0x0);
-      auVar10 = vcvtdq2ps_avx(auVar10);
-      auVar24._0_4_ = auVar10._0_4_ * fVar17;
-      auVar24._4_4_ = auVar10._4_4_ * fVar20;
-      auVar24._8_4_ = auVar10._8_4_ * fVar21;
-      auVar24._12_4_ = auVar10._12_4_ * fVar22;
-      auVar10 = vpunpckhwd_avx(auVar25,(undefined1  [16])0x0);
-      auVar10 = vcvtdq2ps_avx(auVar10);
-      auVar25._0_4_ = auVar1._0_4_ * fVar17;
-      auVar25._4_4_ = auVar1._4_4_ * fVar20;
-      auVar25._8_4_ = auVar1._8_4_ * fVar21;
-      auVar25._12_4_ = auVar1._12_4_ * fVar22;
-      auVar15._0_4_ = auVar10._0_4_ * fVar17;
-      auVar15._4_4_ = auVar10._4_4_ * fVar20;
-      auVar15._8_4_ = auVar10._8_4_ * fVar21;
-      auVar15._12_4_ = auVar10._12_4_ * fVar22;
-      auVar1 = vshufps_avx(auVar25,auVar18,0x44);
-      auVar10 = vshufps_avx(auVar25,auVar18,0xee);
-      auVar25 = vshufps_avx(auVar24,auVar15,0x44);
-      local_108 = vshufps_avx(auVar1,auVar25,0x88);
-      local_f8 = vshufps_avx(auVar1,auVar25,0xdd);
-      auVar1 = vshufps_avx(auVar24,auVar15,0xee);
-      local_d8 = vshufps_avx(auVar10,auVar1,0xdd);
-      local_e8 = vshufps_avx(auVar10,auVar1,0x88);
+      auVar1 = vpunpcklbw_avx(*pointer,(undefined1  [16])0x0);
+      auVar23 = vpunpckhbw_avx(*pointer,(undefined1  [16])0x0);
+      auVar13 = vpunpcklwd_avx(auVar1,(undefined1  [16])0x0);
+      auVar8 = vpunpckhwd_avx(auVar1,(undefined1  [16])0x0);
+      auVar1 = vcvtdq2ps_avx(auVar13);
+      auVar8 = vcvtdq2ps_avx(auVar8);
+      fVar15 = _Var3.m128_f32[0];
+      auVar16._0_4_ = auVar8._0_4_ * fVar15;
+      fVar18 = _Var3.m128_f32[1];
+      auVar16._4_4_ = auVar8._4_4_ * fVar18;
+      fVar19 = _Var3.m128_f32[2];
+      auVar16._8_4_ = auVar8._8_4_ * fVar19;
+      fVar20 = _Var3.m128_f32[3];
+      auVar16._12_4_ = auVar8._12_4_ * fVar20;
+      auVar8 = vpunpcklwd_avx(auVar23,(undefined1  [16])0x0);
+      auVar8 = vcvtdq2ps_avx(auVar8);
+      auVar22._0_4_ = auVar8._0_4_ * fVar15;
+      auVar22._4_4_ = auVar8._4_4_ * fVar18;
+      auVar22._8_4_ = auVar8._8_4_ * fVar19;
+      auVar22._12_4_ = auVar8._12_4_ * fVar20;
+      auVar8 = vpunpckhwd_avx(auVar23,(undefined1  [16])0x0);
+      auVar8 = vcvtdq2ps_avx(auVar8);
+      auVar23._0_4_ = auVar1._0_4_ * fVar15;
+      auVar23._4_4_ = auVar1._4_4_ * fVar18;
+      auVar23._8_4_ = auVar1._8_4_ * fVar19;
+      auVar23._12_4_ = auVar1._12_4_ * fVar20;
+      auVar13._0_4_ = auVar8._0_4_ * fVar15;
+      auVar13._4_4_ = auVar8._4_4_ * fVar18;
+      auVar13._8_4_ = auVar8._8_4_ * fVar19;
+      auVar13._12_4_ = auVar8._12_4_ * fVar20;
+      auVar1 = vshufps_avx(auVar23,auVar16,0x44);
+      auVar8 = vshufps_avx(auVar23,auVar16,0xee);
+      auVar23 = vshufps_avx(auVar22,auVar13,0x44);
+      local_108 = vshufps_avx(auVar1,auVar23,0x88);
+      local_f8 = vshufps_avx(auVar1,auVar23,0xdd);
+      auVar1 = vshufps_avx(auVar22,auVar13,0xee);
+      local_d8 = vshufps_avx(auVar8,auVar1,0xdd);
+      local_e8 = vshufps_avx(auVar8,auVar1,0x88);
       lVar6 = 3;
       pauVar5 = &local_108;
       do {
         auVar1 = *pauVar5;
-        fVar17 = auVar1._0_4_ + 0.055;
-        fVar20 = auVar1._4_4_ + 0.055;
-        fVar21 = auVar1._8_4_ + 0.055;
-        fVar22 = auVar1._12_4_ + 0.055;
-        auVar10._0_4_ = fVar17 * 3.6116227e+09;
-        auVar10._4_4_ = fVar20 * 3.6116227e+09;
-        auVar10._8_4_ = fVar21 * 3.6116227e+09;
-        auVar10._12_4_ = fVar22 * 3.6116227e+09;
-        auVar10 = vcvtdq2ps_avx(auVar10);
-        auVar16._0_4_ = auVar10._0_4_ * 0.8;
-        auVar16._4_4_ = auVar10._4_4_ * 0.8;
-        auVar16._8_4_ = auVar10._8_4_ * 0.8;
-        auVar16._12_4_ = auVar10._12_4_ * 0.8;
-        auVar10 = vcmpps_avx(_two31,auVar16,2);
-        auVar11._0_4_ = (int)auVar16._0_4_;
-        auVar11._4_4_ = (int)auVar16._4_4_;
-        auVar11._8_4_ = (int)auVar16._8_4_;
-        auVar11._12_4_ = (int)auVar16._12_4_;
-        auVar11 = auVar11 ^ auVar10;
-        auVar26._0_4_ = fVar17 * fVar17 * fVar17 * fVar17;
-        auVar26._4_4_ = fVar20 * fVar20 * fVar20 * fVar20;
-        auVar26._8_4_ = fVar21 * fVar21 * fVar21 * fVar21;
-        auVar26._12_4_ = fVar22 * fVar22 * fVar22 * fVar22;
-        fVar17 = auVar11._0_4_;
-        fVar20 = auVar11._4_4_;
-        fVar21 = auVar11._8_4_;
-        fVar22 = auVar11._12_4_;
-        auVar12._0_4_ = fVar17 * fVar17 * fVar17 * fVar17;
-        auVar12._4_4_ = fVar20 * fVar20 * fVar20 * fVar20;
-        auVar12._8_4_ = fVar21 * fVar21 * fVar21 * fVar21;
-        auVar12._12_4_ = fVar22 * fVar22 * fVar22 * fVar22;
-        auVar10 = vrcpps_avx(auVar12);
-        fVar17 = auVar10._0_4_ * auVar26._0_4_ + fVar17 * g_vectorfConstants[9].m128_f32[0];
-        fVar20 = auVar10._4_4_ * auVar26._4_4_ + fVar20 * g_vectorfConstants[9].m128_f32[1];
-        fVar21 = auVar10._8_4_ * auVar26._8_4_ + fVar21 * g_vectorfConstants[9].m128_f32[2];
-        fVar22 = auVar10._12_4_ * auVar26._12_4_ + fVar22 * g_vectorfConstants[9].m128_f32[3];
-        auVar23._0_4_ = auVar1._0_4_ * 0.07739938;
-        auVar23._4_4_ = auVar1._4_4_ * 0.07739938;
-        auVar23._8_4_ = auVar1._8_4_ * 0.07739938;
-        auVar23._12_4_ = auVar1._12_4_ * 0.07739938;
-        auVar13._0_4_ = fVar17 * fVar17 * fVar17 * fVar17;
-        auVar13._4_4_ = fVar20 * fVar20 * fVar20 * fVar20;
-        auVar13._8_4_ = fVar21 * fVar21 * fVar21 * fVar21;
-        auVar13._12_4_ = fVar22 * fVar22 * fVar22 * fVar22;
-        auVar10 = vrcpps_avx(auVar13);
-        fVar17 = auVar10._0_4_ * auVar26._0_4_ + fVar17 * 0.00128;
-        fVar20 = auVar10._4_4_ * auVar26._4_4_ + fVar20 * 0.00128;
-        fVar21 = auVar10._8_4_ * auVar26._8_4_ + fVar21 * 0.00128;
-        fVar22 = auVar10._12_4_ * auVar26._12_4_ + fVar22 * 0.00128;
-        auVar14._0_4_ = fVar17 * fVar17 * fVar17 * fVar17;
-        auVar14._4_4_ = fVar20 * fVar20 * fVar20 * fVar20;
-        auVar14._8_4_ = fVar21 * fVar21 * fVar21 * fVar21;
-        auVar14._12_4_ = fVar22 * fVar22 * fVar22 * fVar22;
-        auVar10 = vdivps_avx(auVar26,auVar14);
-        fVar17 = fVar17 * 1.2207031e+11 + auVar10._0_4_;
-        fVar20 = fVar20 * 1.2207031e+11 + auVar10._4_4_;
-        fVar21 = fVar21 * 1.2207031e+11 + auVar10._8_4_;
-        fVar22 = fVar22 * 1.2207031e+11 + auVar10._12_4_;
-        auVar19._0_4_ = fVar17 * fVar17 * fVar17 * 4.834638e-28;
-        auVar19._4_4_ = fVar20 * fVar20 * fVar20 * 4.834638e-28;
-        auVar19._8_4_ = fVar21 * fVar21 * fVar21 * 4.834638e-28;
-        auVar19._12_4_ = fVar22 * fVar22 * fVar22 * 4.834638e-28;
+        fVar15 = auVar1._0_4_ + 0.055;
+        fVar18 = auVar1._4_4_ + 0.055;
+        fVar19 = auVar1._8_4_ + 0.055;
+        fVar20 = auVar1._12_4_ + 0.055;
+        auVar8._0_4_ = fVar15 * 3.6116227e+09;
+        auVar8._4_4_ = fVar18 * 3.6116227e+09;
+        auVar8._8_4_ = fVar19 * 3.6116227e+09;
+        auVar8._12_4_ = fVar20 * 3.6116227e+09;
+        auVar8 = vcvtdq2ps_avx(auVar8);
+        auVar14._0_4_ = auVar8._0_4_ * 0.8;
+        auVar14._4_4_ = auVar8._4_4_ * 0.8;
+        auVar14._8_4_ = auVar8._8_4_ * 0.8;
+        auVar14._12_4_ = auVar8._12_4_ * 0.8;
+        auVar8 = vcmpps_avx(_two31,auVar14,2);
+        auVar9._0_4_ = (int)auVar14._0_4_;
+        auVar9._4_4_ = (int)auVar14._4_4_;
+        auVar9._8_4_ = (int)auVar14._8_4_;
+        auVar9._12_4_ = (int)auVar14._12_4_;
+        auVar9 = auVar9 ^ auVar8;
+        auVar24._0_4_ = fVar15 * fVar15 * fVar15 * fVar15;
+        auVar24._4_4_ = fVar18 * fVar18 * fVar18 * fVar18;
+        auVar24._8_4_ = fVar19 * fVar19 * fVar19 * fVar19;
+        auVar24._12_4_ = fVar20 * fVar20 * fVar20 * fVar20;
+        fVar15 = auVar9._0_4_;
+        fVar18 = auVar9._4_4_;
+        fVar19 = auVar9._8_4_;
+        fVar20 = auVar9._12_4_;
+        auVar10._0_4_ = fVar15 * fVar15 * fVar15 * fVar15;
+        auVar10._4_4_ = fVar18 * fVar18 * fVar18 * fVar18;
+        auVar10._8_4_ = fVar19 * fVar19 * fVar19 * fVar19;
+        auVar10._12_4_ = fVar20 * fVar20 * fVar20 * fVar20;
+        auVar8 = vrcpps_avx(auVar10);
+        fVar15 = auVar8._0_4_ * auVar24._0_4_ + fVar15 * g_vectorfConstants[9].m128_f32[0];
+        fVar18 = auVar8._4_4_ * auVar24._4_4_ + fVar18 * g_vectorfConstants[9].m128_f32[1];
+        fVar19 = auVar8._8_4_ * auVar24._8_4_ + fVar19 * g_vectorfConstants[9].m128_f32[2];
+        fVar20 = auVar8._12_4_ * auVar24._12_4_ + fVar20 * g_vectorfConstants[9].m128_f32[3];
+        auVar21._0_4_ = auVar1._0_4_ * 0.07739938;
+        auVar21._4_4_ = auVar1._4_4_ * 0.07739938;
+        auVar21._8_4_ = auVar1._8_4_ * 0.07739938;
+        auVar21._12_4_ = auVar1._12_4_ * 0.07739938;
+        auVar11._0_4_ = fVar15 * fVar15 * fVar15 * fVar15;
+        auVar11._4_4_ = fVar18 * fVar18 * fVar18 * fVar18;
+        auVar11._8_4_ = fVar19 * fVar19 * fVar19 * fVar19;
+        auVar11._12_4_ = fVar20 * fVar20 * fVar20 * fVar20;
+        auVar8 = vrcpps_avx(auVar11);
+        fVar15 = auVar8._0_4_ * auVar24._0_4_ + fVar15 * 0.00128;
+        fVar18 = auVar8._4_4_ * auVar24._4_4_ + fVar18 * 0.00128;
+        fVar19 = auVar8._8_4_ * auVar24._8_4_ + fVar19 * 0.00128;
+        fVar20 = auVar8._12_4_ * auVar24._12_4_ + fVar20 * 0.00128;
+        auVar12._0_4_ = fVar15 * fVar15 * fVar15 * fVar15;
+        auVar12._4_4_ = fVar18 * fVar18 * fVar18 * fVar18;
+        auVar12._8_4_ = fVar19 * fVar19 * fVar19 * fVar19;
+        auVar12._12_4_ = fVar20 * fVar20 * fVar20 * fVar20;
+        auVar8 = vdivps_avx(auVar24,auVar12);
+        fVar15 = fVar15 * 1.2207031e+11 + auVar8._0_4_;
+        fVar18 = fVar18 * 1.2207031e+11 + auVar8._4_4_;
+        fVar19 = fVar19 * 1.2207031e+11 + auVar8._8_4_;
+        fVar20 = fVar20 * 1.2207031e+11 + auVar8._12_4_;
+        auVar17._0_4_ = fVar15 * fVar15 * fVar15 * 4.834638e-28;
+        auVar17._4_4_ = fVar18 * fVar18 * fVar18 * 4.834638e-28;
+        auVar17._8_4_ = fVar19 * fVar19 * fVar19 * 4.834638e-28;
+        auVar17._12_4_ = fVar20 * fVar20 * fVar20 * 4.834638e-28;
         auVar1 = vcmpps_avx(auVar1,___xmm_3d25aee63d25aee63d25aee63d25aee6,1);
-        auVar1 = vblendvps_avx(auVar19,auVar23,auVar1);
+        auVar1 = vblendvps_avx(auVar17,auVar21,auVar1);
         *pauVar5 = auVar1;
         lVar6 = lVar6 + -1;
         pauVar5 = pauVar5 + 1;
       } while (lVar6 != 0);
       auVar1 = vshufps_avx(local_108,local_f8,0x44);
-      auVar10 = vshufps_avx(local_108,local_f8,0xee);
-      auVar25 = vshufps_avx(local_e8,local_d8,0x44);
-      auVar15 = vshufps_avx(local_e8,local_d8,0xee);
-      auVar18 = vshufps_avx(auVar1,auVar25,0x88);
-      *pauVar9 = auVar18;
-      auVar1 = vshufps_avx(auVar1,auVar25,0xdd);
-      pauVar9[1] = auVar1;
-      auVar1 = vshufps_avx(auVar10,auVar15,0x88);
-      pauVar9[2] = auVar1;
-      auVar1 = vshufps_avx(auVar10,auVar15,0xdd);
-      pauVar9[3] = auVar1;
-      pauVar9 = pauVar9 + 4;
-      pauVar8 = pauVar8 + 1;
-      param_4 = param_4 - RED;
+      auVar8 = vshufps_avx(local_108,local_f8,0xee);
+      auVar23 = vshufps_avx(local_e8,local_d8,0x44);
+      auVar13 = vshufps_avx(local_e8,local_d8,0xee);
+      auVar16 = vshufps_avx(auVar1,auVar23,0x88);
+      *pointer_00 = auVar16;
+      auVar1 = vshufps_avx(auVar1,auVar23,0xdd);
+      pointer_00[1] = auVar1;
+      auVar1 = vshufps_avx(auVar8,auVar13,0x88);
+      pointer_00[2] = auVar1;
+      auVar1 = vshufps_avx(auVar8,auVar13,0xdd);
+      pointer_00[3] = auVar1;
+      pointer_00 = pointer_00 + 4;
+      pointer = pointer + 1;
+      sourceFormat = sourceFormat - RED;
       uVar7 = uVar7 - 1;
     } while (uVar7 != 0);
   }
-  if (param_4 != INVALID) {
-    fVar17 = 0.003921569;
+  if (sourceFormat != INVALID) {
+    fVar15 = 0.003921569;
     do {
-      local_118 = hkColorf::gammaToLinear((float)(byte)(*pauVar8)[0] * fVar17);
-      fStack_114 = hkColorf::gammaToLinear((float)(byte)(*pauVar8)[1] * fVar17);
-      fStack_110 = hkColorf::gammaToLinear((float)(byte)(*pauVar8)[2] * fVar17);
-      puVar2 = *pauVar8;
-      pauVar8 = (undefined1 (*) [16])(*pauVar8 + 4);
-      fStack_10c = (float)(byte)puVar2[3] * fVar17;
+      local_118 = hkColorf::gammaToLinear((float)(byte)(*pointer)[0] * fVar15);
+      fStack_114 = hkColorf::gammaToLinear((float)(byte)(*pointer)[1] * fVar15);
+      fStack_110 = hkColorf::gammaToLinear((float)(byte)(*pointer)[2] * fVar15);
+      puVar2 = *pointer;
+      pointer = (undefined1 (*) [16])(*pointer + 4);
+      fStack_10c = (float)(byte)puVar2[3] * fVar15;
       auVar1._4_4_ = fStack_114;
       auVar1._0_4_ = local_118;
       auVar1._8_4_ = fStack_110;
       auVar1._12_4_ = fStack_10c;
       auVar1 = vlddqu_avx(auVar1);
-      *pauVar9 = auVar1;
-      param_4 = param_4 - RGBA;
-      pauVar9 = pauVar9 + 1;
-    } while (param_4 != INVALID);
+      *pointer_00 = auVar1;
+      sourceFormat = sourceFormat - RGBA;
+      pointer_00 = pointer_00 + 1;
+    } while (sourceFormat != INVALID);
   }
-  *(undefined4 *)&(param_1->m_begin).m_ptr = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&(source->m_begin).m_ptr = 0;
+  return (hkResult)(int)source;
 }
 
 
@@ -2667,8 +2668,8 @@ hkImageConversion_FLOAT_to_UNORM8::getSupportedConversions
 
 hkResult __thiscall
 hkImageConversion_FLOAT_to_UNORM8::convertPixels
-          (hkImageConversion_FLOAT_to_UNORM8 *this,hkArrayView<void_const_> *param_1,
-          hkArrayView<void> *param_2,uint param_3,Enum param_4,Enum param_5)
+          (hkImageConversion_FLOAT_to_UNORM8 *this,hkArrayView<void_const_> *source,
+          hkArrayView<void> *target,uint numElements,Enum sourceFormat,Enum targetFormat)
 
 {
   undefined1 auVar1 [16];
@@ -2678,10 +2679,12 @@ hkImageConversion_FLOAT_to_UNORM8::convertPixels
   uint uVar5;
   int iVar6;
   ulonglong uVar7;
-  undefined1 (*pauVar8) [16];
+  undefined1 (*pointer) [16];
   undefined4 in_register_0000008c;
-  undefined1 (*pauVar9) [16];
-  ulonglong uVar10;
+  undefined1 (*pointer_00) [16];
+  ulonglong uVar8;
+  undefined1 auVar9 [16];
+  undefined1 auVar10 [16];
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   undefined1 auVar13 [16];
@@ -2690,100 +2693,98 @@ hkImageConversion_FLOAT_to_UNORM8::convertPixels
   undefined1 auVar16 [16];
   undefined1 auVar17 [16];
   undefined1 auVar18 [16];
-  undefined1 auVar19 [16];
-  undefined1 auVar20 [16];
   Enum in_stack_00000038;
   
   uVar5 = hkImageFormat::getBitsPerPixel(in_stack_00000038);
-  pauVar8 = (param_2->m_begin).m_ptr;
-  pauVar9 = *(undefined1 (**) [16])CONCAT44(in_register_0000008c,param_3);
-  uVar10 = (ulonglong)(param_4 * (uVar5 >> 3));
-  bVar3 = isAligned(pauVar8);
+  pointer = (target->m_begin).m_ptr;
+  pointer_00 = *(undefined1 (**) [16])CONCAT44(in_register_0000008c,numElements);
+  uVar8 = (ulonglong)(sourceFormat * (uVar5 >> 3));
+  bVar3 = isAligned(pointer);
   if (((bVar3) &&
-      (bVar3 = isAligned(pauVar9), auVar2 = ___xmm_3f8000003f8000003f8000003f800000, bVar3)) &&
-     (auVar20._0_12_ = ZEXT812(0), auVar20._12_4_ = 0, 0xf < (uint)uVar10)) {
-    uVar7 = (uVar10 & 0xffffffff) >> 4;
+      (bVar3 = isAligned(pointer_00), auVar2 = ___xmm_3f8000003f8000003f8000003f800000, bVar3)) &&
+     (auVar18._0_12_ = ZEXT812(0), auVar18._12_4_ = 0, 0xf < (uint)uVar8)) {
+    uVar7 = (uVar8 & 0xffffffff) >> 4;
     do {
-      auVar16 = pauVar8[1];
-      auVar15 = *pauVar8;
-      auVar13 = pauVar8[2];
-      auVar1 = pauVar8[3];
-      auVar11 = vcmpps_avx(auVar15,auVar20,7);
-      auVar14._0_4_ = auVar11._0_4_ & auVar15._0_4_;
-      auVar14._4_4_ = auVar11._4_4_ & auVar15._4_4_;
-      auVar14._8_4_ = auVar11._8_4_ & auVar15._8_4_;
-      auVar14._12_4_ = auVar11._12_4_ & auVar15._12_4_;
-      auVar15 = vminps_avx(auVar2,auVar14);
-      auVar15 = vmaxps_avx(auVar20,auVar15);
-      auVar18._0_4_ = (int)(auVar15._0_4_ * 255.0 + 0.5);
-      auVar18._4_4_ = (int)(auVar15._4_4_ * 255.0 + 0.5);
-      auVar18._8_4_ = (int)(auVar15._8_4_ * 255.0 + 0.5);
-      auVar18._12_4_ = (int)(auVar15._12_4_ * 255.0 + 0.5);
-      auVar15 = vcmpps_avx(auVar16,auVar20,7);
-      auVar11._0_4_ = auVar15._0_4_ & auVar16._0_4_;
-      auVar11._4_4_ = auVar15._4_4_ & auVar16._4_4_;
-      auVar11._8_4_ = auVar15._8_4_ & auVar16._8_4_;
-      auVar11._12_4_ = auVar15._12_4_ & auVar16._12_4_;
-      auVar16 = vminps_avx(auVar2,auVar11);
-      auVar16 = vmaxps_avx(auVar20,auVar16);
-      auVar15._0_4_ = (int)(auVar16._0_4_ * 255.0 + 0.5);
-      auVar15._4_4_ = (int)(auVar16._4_4_ * 255.0 + 0.5);
-      auVar15._8_4_ = (int)(auVar16._8_4_ * 255.0 + 0.5);
-      auVar15._12_4_ = (int)(auVar16._12_4_ * 255.0 + 0.5);
-      auVar15 = vpackssdw_avx(auVar18,auVar15);
-      auVar16 = vcmpps_avx(auVar13,auVar20,7);
-      auVar12._0_4_ = auVar16._0_4_ & auVar13._0_4_;
-      auVar12._4_4_ = auVar16._4_4_ & auVar13._4_4_;
-      auVar12._8_4_ = auVar16._8_4_ & auVar13._8_4_;
-      auVar12._12_4_ = auVar16._12_4_ & auVar13._12_4_;
-      auVar16 = vminps_avx(auVar2,auVar12);
-      auVar16 = vmaxps_avx(auVar20,auVar16);
-      auVar19._0_4_ = (int)(auVar16._0_4_ * 255.0 + 0.5);
-      auVar19._4_4_ = (int)(auVar16._4_4_ * 255.0 + 0.5);
-      auVar19._8_4_ = (int)(auVar16._8_4_ * 255.0 + 0.5);
-      auVar19._12_4_ = (int)(auVar16._12_4_ * 255.0 + 0.5);
-      auVar16 = vcmpps_avx(auVar1,auVar20,7);
-      auVar17._0_4_ = auVar16._0_4_ & auVar1._0_4_;
-      auVar17._4_4_ = auVar16._4_4_ & auVar1._4_4_;
-      auVar17._8_4_ = auVar16._8_4_ & auVar1._8_4_;
-      auVar17._12_4_ = auVar16._12_4_ & auVar1._12_4_;
-      auVar16 = vminps_avx(auVar2,auVar17);
-      auVar16 = vmaxps_avx(auVar20,auVar16);
-      auVar13._0_4_ = (int)(auVar16._0_4_ * 255.0 + 0.5);
-      auVar13._4_4_ = (int)(auVar16._4_4_ * 255.0 + 0.5);
-      auVar13._8_4_ = (int)(auVar16._8_4_ * 255.0 + 0.5);
-      auVar13._12_4_ = (int)(auVar16._12_4_ * 255.0 + 0.5);
-      auVar16 = vpackssdw_avx(auVar19,auVar13);
-      auVar16 = vpackuswb_avx(auVar15,auVar16);
-      *pauVar9 = auVar16;
-      pauVar9 = pauVar9 + 1;
-      pauVar8 = pauVar8 + 4;
-      uVar10 = (ulonglong)((int)uVar10 - 0x10);
+      auVar14 = pointer[1];
+      auVar13 = *pointer;
+      auVar11 = pointer[2];
+      auVar1 = pointer[3];
+      auVar9 = vcmpps_avx(auVar13,auVar18,7);
+      auVar12._0_4_ = auVar9._0_4_ & auVar13._0_4_;
+      auVar12._4_4_ = auVar9._4_4_ & auVar13._4_4_;
+      auVar12._8_4_ = auVar9._8_4_ & auVar13._8_4_;
+      auVar12._12_4_ = auVar9._12_4_ & auVar13._12_4_;
+      auVar13 = vminps_avx(auVar2,auVar12);
+      auVar13 = vmaxps_avx(auVar18,auVar13);
+      auVar16._0_4_ = (int)(auVar13._0_4_ * 255.0 + 0.5);
+      auVar16._4_4_ = (int)(auVar13._4_4_ * 255.0 + 0.5);
+      auVar16._8_4_ = (int)(auVar13._8_4_ * 255.0 + 0.5);
+      auVar16._12_4_ = (int)(auVar13._12_4_ * 255.0 + 0.5);
+      auVar13 = vcmpps_avx(auVar14,auVar18,7);
+      auVar9._0_4_ = auVar13._0_4_ & auVar14._0_4_;
+      auVar9._4_4_ = auVar13._4_4_ & auVar14._4_4_;
+      auVar9._8_4_ = auVar13._8_4_ & auVar14._8_4_;
+      auVar9._12_4_ = auVar13._12_4_ & auVar14._12_4_;
+      auVar14 = vminps_avx(auVar2,auVar9);
+      auVar14 = vmaxps_avx(auVar18,auVar14);
+      auVar13._0_4_ = (int)(auVar14._0_4_ * 255.0 + 0.5);
+      auVar13._4_4_ = (int)(auVar14._4_4_ * 255.0 + 0.5);
+      auVar13._8_4_ = (int)(auVar14._8_4_ * 255.0 + 0.5);
+      auVar13._12_4_ = (int)(auVar14._12_4_ * 255.0 + 0.5);
+      auVar13 = vpackssdw_avx(auVar16,auVar13);
+      auVar14 = vcmpps_avx(auVar11,auVar18,7);
+      auVar10._0_4_ = auVar14._0_4_ & auVar11._0_4_;
+      auVar10._4_4_ = auVar14._4_4_ & auVar11._4_4_;
+      auVar10._8_4_ = auVar14._8_4_ & auVar11._8_4_;
+      auVar10._12_4_ = auVar14._12_4_ & auVar11._12_4_;
+      auVar14 = vminps_avx(auVar2,auVar10);
+      auVar14 = vmaxps_avx(auVar18,auVar14);
+      auVar17._0_4_ = (int)(auVar14._0_4_ * 255.0 + 0.5);
+      auVar17._4_4_ = (int)(auVar14._4_4_ * 255.0 + 0.5);
+      auVar17._8_4_ = (int)(auVar14._8_4_ * 255.0 + 0.5);
+      auVar17._12_4_ = (int)(auVar14._12_4_ * 255.0 + 0.5);
+      auVar14 = vcmpps_avx(auVar1,auVar18,7);
+      auVar15._0_4_ = auVar14._0_4_ & auVar1._0_4_;
+      auVar15._4_4_ = auVar14._4_4_ & auVar1._4_4_;
+      auVar15._8_4_ = auVar14._8_4_ & auVar1._8_4_;
+      auVar15._12_4_ = auVar14._12_4_ & auVar1._12_4_;
+      auVar14 = vminps_avx(auVar2,auVar15);
+      auVar14 = vmaxps_avx(auVar18,auVar14);
+      auVar11._0_4_ = (int)(auVar14._0_4_ * 255.0 + 0.5);
+      auVar11._4_4_ = (int)(auVar14._4_4_ * 255.0 + 0.5);
+      auVar11._8_4_ = (int)(auVar14._8_4_ * 255.0 + 0.5);
+      auVar11._12_4_ = (int)(auVar14._12_4_ * 255.0 + 0.5);
+      auVar14 = vpackssdw_avx(auVar17,auVar11);
+      auVar14 = vpackuswb_avx(auVar13,auVar14);
+      *pointer_00 = auVar14;
+      pointer_00 = pointer_00 + 1;
+      pointer = pointer + 4;
+      uVar8 = (ulonglong)((int)uVar8 - 0x10);
       uVar7 = uVar7 - 1;
     } while (uVar7 != 0);
   }
-  uVar5 = (uint)uVar10;
+  uVar5 = (uint)uVar8;
   while (uVar5 != 0) {
-    uVar5 = *(uint *)*pauVar8;
+    uVar5 = *(uint *)*pointer;
     auVar2 = vshufps_avx(ZEXT416(uVar5),ZEXT416(uVar5),0);
     auVar2 = vcmpps_avx(auVar2,auVar2,7);
     iVar6 = vmovmskps_avx(auVar2);
     uVar4 = 0;
     if (iVar6 != 0) {
       auVar2 = vmaxss_avx(ZEXT416(uVar5),ZEXT816(0));
-      auVar16._4_12_ = ZEXT412(0);
-      auVar16._0_4_ = 0x3f800000;
-      auVar2 = vminss_avx(auVar2,auVar16);
+      auVar14._4_12_ = ZEXT412(0);
+      auVar14._0_4_ = 0x3f800000;
+      auVar2 = vminss_avx(auVar2,auVar14);
       uVar4 = (undefined1)(int)(auVar2._0_4_ * 255.0 + 0.5);
     }
-    (*pauVar9)[0] = uVar4;
-    pauVar8 = (undefined1 (*) [16])(*pauVar8 + 4);
-    pauVar9 = (undefined1 (*) [16])(*pauVar9 + 1);
-    uVar5 = (int)uVar10 - 1;
-    uVar10 = (ulonglong)uVar5;
+    (*pointer_00)[0] = uVar4;
+    pointer = (undefined1 (*) [16])(*pointer + 4);
+    pointer_00 = (undefined1 (*) [16])(*pointer_00 + 1);
+    uVar5 = (int)uVar8 - 1;
+    uVar8 = (ulonglong)uVar5;
   }
-  *(undefined4 *)&(param_1->m_begin).m_ptr = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&(source->m_begin).m_ptr = 0;
+  return (hkResult)(int)source;
 }
 
 
@@ -2805,8 +2806,8 @@ hkImageConversion_FLOAT_to_UNORM16::getSupportedConversions
 
 hkResult __thiscall
 hkImageConversion_FLOAT_to_UNORM16::convertPixels
-          (hkImageConversion_FLOAT_to_UNORM16 *this,hkArrayView<void_const_> *param_1,
-          hkArrayView<void> *param_2,uint param_3,Enum param_4,Enum param_5)
+          (hkImageConversion_FLOAT_to_UNORM16 *this,hkArrayView<void_const_> *source,
+          hkArrayView<void> *target,uint numElements,Enum sourceFormat,Enum targetFormat)
 
 {
   undefined1 auVar1 [16];
@@ -2820,10 +2821,10 @@ hkImageConversion_FLOAT_to_UNORM16::convertPixels
   undefined1 auVar8 [16];
   Enum in_stack_00000038;
   
-  puVar7 = (param_2->m_begin).m_ptr;
-  puVar6 = *(undefined2 **)CONCAT44(in_register_0000008c,param_3);
+  puVar7 = (target->m_begin).m_ptr;
+  puVar6 = *(undefined2 **)CONCAT44(in_register_0000008c,numElements);
   uVar3 = hkImageFormat::getBitsPerPixel(in_stack_00000038);
-  for (iVar5 = param_4 * (uVar3 >> 4); iVar5 != 0; iVar5 = iVar5 + -1) {
+  for (iVar5 = sourceFormat * (uVar3 >> 4); iVar5 != 0; iVar5 = iVar5 + -1) {
     uVar3 = *puVar7;
     auVar1 = vshufps_avx(ZEXT416(uVar3),ZEXT416(uVar3),0);
     auVar1 = vcmpps_avx(auVar1,auVar1,7);
@@ -2842,8 +2843,8 @@ hkImageConversion_FLOAT_to_UNORM16::convertPixels
     puVar7 = puVar7 + 1;
     puVar6 = puVar6 + 1;
   }
-  *(undefined4 *)&(param_1->m_begin).m_ptr = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&(source->m_begin).m_ptr = 0;
+  return (hkResult)(int)source;
 }
 
 
@@ -2865,8 +2866,8 @@ hkImageConversion_FLOAT_to_UNORM8_SRGB::getSupportedConversions
 
 hkResult __thiscall
 hkImageConversion_FLOAT_to_UNORM8_SRGB::convertPixels
-          (hkImageConversion_FLOAT_to_UNORM8_SRGB *this,hkArrayView<void_const_> *param_1,
-          hkArrayView<void> *param_2,uint param_3,Enum param_4,Enum param_5)
+          (hkImageConversion_FLOAT_to_UNORM8_SRGB *this,hkArrayView<void_const_> *source,
+          hkArrayView<void> *target,uint numElements,Enum sourceFormat,Enum targetFormat)
 
 {
   undefined1 *puVar1;
@@ -2884,8 +2885,8 @@ hkImageConversion_FLOAT_to_UNORM8_SRGB::convertPixels
   undefined1 auVar12 [64];
   undefined1 auVar13 [64];
   
-  if (param_4 == INVALID) {
-    *(undefined4 *)&(param_1->m_begin).m_ptr = 0;
+  if (sourceFormat == INVALID) {
+    *(undefined4 *)&(source->m_begin).m_ptr = 0;
   }
   else {
     auVar8 = ZEXT464(0x437f0000);
@@ -2896,8 +2897,8 @@ hkImageConversion_FLOAT_to_UNORM8_SRGB::convertPixels
     auVar10 = ZEXT1664(auVar4);
     auVar11 = ZEXT1664(auVar4);
     auVar12 = ZEXT1664(auVar4);
-    puVar1 = *(undefined1 **)CONCAT44(in_register_0000008c,param_3);
-    pfVar2 = (param_2->m_begin).m_ptr;
+    puVar1 = *(undefined1 **)CONCAT44(in_register_0000008c,numElements);
+    pfVar2 = (target->m_begin).m_ptr;
     do {
       fVar3 = hkColorf::linearToGamma(*pfVar2);
       auVar5._4_8_ = SUB128(ZEXT812(0),4);
@@ -2923,13 +2924,13 @@ hkImageConversion_FLOAT_to_UNORM8_SRGB::convertPixels
       auVar4 = vmaxss_avx(ZEXT416((uint)(auVar8._0_4_ * pfVar2[3] + fVar9)),auVar13._0_16_);
       auVar4 = vminss_avx(auVar4,auVar8._0_16_);
       puVar1[3] = (char)(int)auVar4._0_4_;
-      param_4 = param_4 - RGBA;
+      sourceFormat = sourceFormat - RGBA;
       puVar1 = puVar1 + 4;
       pfVar2 = pfVar2 + 4;
-    } while (param_4 != INVALID);
-    *(undefined4 *)&(param_1->m_begin).m_ptr = 0;
+    } while (sourceFormat != INVALID);
+    *(undefined4 *)&(source->m_begin).m_ptr = 0;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)source;
 }
 
 
@@ -2951,8 +2952,8 @@ hkImageConversion_FLOAT32_to_16::getSupportedConversions
 
 hkResult __thiscall
 hkImageConversion_FLOAT32_to_16::convertPixels
-          (hkImageConversion_FLOAT32_to_16 *this,hkArrayView<void_const_> *param_1,
-          hkArrayView<void> *param_2,uint param_3,Enum param_4,Enum param_5)
+          (hkImageConversion_FLOAT32_to_16 *this,hkArrayView<void_const_> *source,
+          hkArrayView<void> *target,uint numElements,Enum sourceFormat,Enum targetFormat)
 
 {
   float *pfVar1;
@@ -2961,16 +2962,16 @@ hkImageConversion_FLOAT32_to_16::convertPixels
   hkFloat16 *this_00;
   undefined4 in_register_0000008c;
   
-  pfVar1 = (param_2->m_begin).m_ptr;
-  this_00 = *(hkFloat16 **)CONCAT44(in_register_0000008c,param_3);
-  uVar2 = hkImageFormat::getBitsPerPixel(param_5);
-  for (iVar3 = param_4 * (uVar2 >> 5); iVar3 != 0; iVar3 = iVar3 + -1) {
+  pfVar1 = (target->m_begin).m_ptr;
+  this_00 = *(hkFloat16 **)CONCAT44(in_register_0000008c,numElements);
+  uVar2 = hkImageFormat::getBitsPerPixel(targetFormat);
+  for (iVar3 = sourceFormat * (uVar2 >> 5); iVar3 != 0; iVar3 = iVar3 + -1) {
     hkFloat16::setReal<1>(this_00,*pfVar1);
     this_00 = this_00 + 1;
     pfVar1 = pfVar1 + 1;
   }
-  *(undefined4 *)&(param_1->m_begin).m_ptr = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&(source->m_begin).m_ptr = 0;
+  return (hkResult)(int)source;
 }
 
 
@@ -2992,8 +2993,8 @@ hkImageConversion_FLOAT16_to_32::getSupportedConversions
 
 hkResult __thiscall
 hkImageConversion_FLOAT16_to_32::convertPixels
-          (hkImageConversion_FLOAT16_to_32 *this,hkArrayView<void_const_> *param_1,
-          hkArrayView<void> *param_2,uint param_3,Enum param_4,Enum param_5)
+          (hkImageConversion_FLOAT16_to_32 *this,hkArrayView<void_const_> *source,
+          hkArrayView<void> *target,uint numElements,Enum sourceFormat,Enum targetFormat)
 
 {
   float *pfVar1;
@@ -3004,17 +3005,17 @@ hkImageConversion_FLOAT16_to_32::convertPixels
   float fVar4;
   Enum in_stack_00000038;
   
-  this_00 = (param_2->m_begin).m_ptr;
-  pfVar1 = *(float **)CONCAT44(in_register_0000008c,param_3);
+  this_00 = (target->m_begin).m_ptr;
+  pfVar1 = *(float **)CONCAT44(in_register_0000008c,numElements);
   uVar2 = hkImageFormat::getBitsPerPixel(in_stack_00000038);
-  for (iVar3 = param_4 * (uVar2 >> 5); iVar3 != 0; iVar3 = iVar3 + -1) {
+  for (iVar3 = sourceFormat * (uVar2 >> 5); iVar3 != 0; iVar3 = iVar3 + -1) {
     fVar4 = hkFloat16::getFloat32(this_00);
     this_00 = this_00 + 1;
     *pfVar1 = fVar4;
     pfVar1 = pfVar1 + 1;
   }
-  *(undefined4 *)&(param_1->m_begin).m_ptr = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&(source->m_begin).m_ptr = 0;
+  return (hkResult)(int)source;
 }
 
 
@@ -3069,8 +3070,8 @@ hkImageConversion_R32_G32_B32_FLOAT_to_B8_G8_R8_UNSIGNED_NORMALIZED::getSupporte
 hkResult __thiscall
 hkImageConversion_R32_G32_B32_FLOAT_to_B8_G8_R8_UNSIGNED_NORMALIZED::convertPixels
           (hkImageConversion_R32_G32_B32_FLOAT_to_B8_G8_R8_UNSIGNED_NORMALIZED *this,
-          hkArrayView<void_const_> *param_1,hkArrayView<void> *param_2,uint param_3,Enum param_4,
-          Enum param_5)
+          hkArrayView<void_const_> *source,hkArrayView<void> *target,uint numElements,
+          Enum sourceFormat,Enum targetFormat)
 
 {
   void *pvVar1;
@@ -3104,11 +3105,11 @@ hkImageConversion_R32_G32_B32_FLOAT_to_B8_G8_R8_UNSIGNED_NORMALIZED::convertPixe
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_9c8;
-  pvVar1 = (param_2->m_begin).m_ptr;
-  lVar2 = *(longlong *)CONCAT44(in_register_0000008c,param_3);
-  if ((int)param_4 < 6) {
-    if (0 < (int)param_4) goto LAB_142e0f648;
-    *(undefined4 *)&(param_1->m_begin).m_ptr = 0;
+  pvVar1 = (target->m_begin).m_ptr;
+  lVar2 = *(longlong *)CONCAT44(in_register_0000008c,numElements);
+  if ((int)sourceFormat < 6) {
+    if (0 < (int)sourceFormat) goto LAB_142e0f648;
+    *(undefined4 *)&(source->m_begin).m_ptr = 0;
   }
   else {
     if ((*(char *)((longlong)hkConcurrency::singleton + 0x58) != '\0') ||
@@ -3116,7 +3117,7 @@ hkImageConversion_R32_G32_B32_FLOAT_to_B8_G8_R8_UNSIGNED_NORMALIZED::convertPixe
        plVar3 == (longlong *)0x0)) {
 LAB_142e0f648:
       uVar6 = 0;
-      lStack_988 = (ulonglong)param_4 << 0x20;
+      lStack_988 = (ulonglong)sourceFormat << 0x20;
       local_980 = 0;
       local_990._0_4_ = 0;
       local_990._4_4_ = 0;
@@ -3164,7 +3165,7 @@ LAB_142e0f648:
       } while( true );
     }
     auVar12 = ZEXT464(0x7fff);
-    auVar13 = ZEXT464(param_4);
+    auVar13 = ZEXT464(sourceFormat);
     local_990 = pvVar1;
     lStack_988 = lVar2;
     iVar4 = (**(code **)(*plVar3 + 0x80))(plVar3);
@@ -3180,18 +3181,18 @@ LAB_142e0f648:
     local_938.m_queues._padding_ = (longlong)&local_938.m_queues.m_storage;
     local_950 = local_990;
     lStack_948 = lStack_988;
-    hkParallel::IteratorContext::initThreadInfo(&local_938,auVar10._0_4_,param_4,1);
+    hkParallel::IteratorContext::initThreadInfo(&local_938,auVar10._0_4_,sourceFormat,1);
     local_9a8 = 0x40;
     uVar7 = (**(code **)(*plVar3 + 0x60))(plVar3,&local_958,auVar10._0_4_,1);
     (**(code **)(*plVar3 + 0x68))(plVar3,uVar7);
     hkParallel::IteratorContext::~IteratorContext(&local_938);
-    *(undefined4 *)&(param_1->m_begin).m_ptr = 0;
+    *(undefined4 *)&(source->m_begin).m_ptr = 0;
   }
   goto LAB_142e0f72d;
 LAB_142e0f725:
-  *(undefined4 *)&(param_1->m_begin).m_ptr = 0;
+  *(undefined4 *)&(source->m_begin).m_ptr = 0;
 LAB_142e0f72d:
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)source;
 }
 
 
@@ -3201,7 +3202,7 @@ LAB_142e0f72d:
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __thiscall <lambda_d2f5ed2e2819df6eab90a8416f76b63b>::operator()(void *this,Iterator *param_1)
+void __thiscall <lambda_d2f5ed2e2819df6eab90a8416f76b63b>::operator()(void *this,Iterator *elements)
 
 {
   longlong lVar1;
@@ -3213,22 +3214,22 @@ void __thiscall <lambda_d2f5ed2e2819df6eab90a8416f76b63b>::operator()(void *this
   Iterator local_res10;
   
   uVar3 = 0;
-  if (param_1->m_context != (IteratorContext *)0x0) {
-    param_1->m_current = 0;
-    param_1->m_max = 0;
-    param_1->m_batchSize = 0;
+  if (elements->m_context != (IteratorContext *)0x0) {
+    elements->m_current = 0;
+    elements->m_max = 0;
+    elements->m_batchSize = 0;
   }
   do {
-    if (param_1->m_max <= uVar3) {
-      if (param_1->m_context == (IteratorContext *)0x0) {
+    if (elements->m_max <= uVar3) {
+      if (elements->m_context == (IteratorContext *)0x0) {
                     /* WARNING: Read-only address (ram,0x0001442429b0) is written */
         return;
       }
-      hkParallel::IteratorContext::getItems(param_1->m_context,&local_res10);
+      hkParallel::IteratorContext::getItems(elements->m_context,&local_res10);
       if ((int)local_res10.m_context < 0) {
         return;
       }
-      uVar3 = param_1->m_current;
+      uVar3 = elements->m_current;
     }
     lVar1 = (longlong)(int)(uVar3 * 3);
     auVar5._8_8_ = 0;
@@ -3314,8 +3315,8 @@ hkImageConversion_R32_G32_B32_FLOAT_to_R8_G8_B8_UNSIGNED_NORMALIZED::getSupporte
 hkResult __thiscall
 hkImageConversion_R32_G32_B32_FLOAT_to_R8_G8_B8_UNSIGNED_NORMALIZED::convertPixels
           (hkImageConversion_R32_G32_B32_FLOAT_to_R8_G8_B8_UNSIGNED_NORMALIZED *this,
-          hkArrayView<void_const_> *param_1,hkArrayView<void> *param_2,uint param_3,Enum param_4,
-          Enum param_5)
+          hkArrayView<void_const_> *source,hkArrayView<void> *target,uint numElements,
+          Enum sourceFormat,Enum targetFormat)
 
 {
   void *pvVar1;
@@ -3361,11 +3362,11 @@ hkImageConversion_R32_G32_B32_FLOAT_to_R8_G8_B8_UNSIGNED_NORMALIZED::convertPixe
   ulonglong uVar16;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_9d8;
-  pvVar1 = (param_2->m_begin).m_ptr;
-  lVar2 = *(longlong *)CONCAT44(in_register_0000008c,param_3);
+  pvVar1 = (target->m_begin).m_ptr;
+  lVar2 = *(longlong *)CONCAT44(in_register_0000008c,numElements);
   uVar7 = hkImageFormat::getBitsPerPixel(in_stack_00000038);
   uVar15 = 0;
-  uVar7 = param_4 * (uVar7 >> 3);
+  uVar7 = sourceFormat * (uVar7 >> 3);
   uVar14 = uVar7 >> 5;
   if (uVar14 < 6) {
     if (uVar7 >> 5 != 0) goto LAB_142e0faf6;
@@ -3514,8 +3515,8 @@ LAB_142e0fa86:
       } while (uVar18 != 0);
     }
   }
-  *(undefined4 *)&(param_1->m_begin).m_ptr = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&(source->m_begin).m_ptr = 0;
+  return (hkResult)(int)source;
 }
 
 
@@ -3525,7 +3526,7 @@ LAB_142e0fa86:
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __thiscall <lambda_c6150076af7752db22b2c9268600bc79>::operator()(void *this,Iterator *param_1)
+void __thiscall <lambda_c6150076af7752db22b2c9268600bc79>::operator()(void *this,Iterator *elements)
 
 {
   undefined1 auVar1 [16];
@@ -3538,22 +3539,22 @@ void __thiscall <lambda_c6150076af7752db22b2c9268600bc79>::operator()(void *this
   Iterator local_res10;
   
   uVar2 = 0;
-  if (param_1->m_context != (IteratorContext *)0x0) {
-    param_1->m_current = 0;
-    param_1->m_max = 0;
-    param_1->m_batchSize = 0;
+  if (elements->m_context != (IteratorContext *)0x0) {
+    elements->m_current = 0;
+    elements->m_max = 0;
+    elements->m_batchSize = 0;
   }
   do {
-    if (param_1->m_max <= uVar2) {
-      if (param_1->m_context == (IteratorContext *)0x0) {
+    if (elements->m_max <= uVar2) {
+      if (elements->m_context == (IteratorContext *)0x0) {
                     /* WARNING: Read-only address (ram,0x0001442429b0) is written */
         return;
       }
-      hkParallel::IteratorContext::getItems(param_1->m_context,&local_res10);
+      hkParallel::IteratorContext::getItems(elements->m_context,&local_res10);
       if ((int)local_res10.m_context < 0) {
         return;
       }
-      uVar2 = param_1->m_current;
+      uVar2 = elements->m_current;
     }
     lVar4 = 8;
     auVar7._0_12_ = ZEXT812(0);
@@ -3640,8 +3641,8 @@ hkImageConversion_R32_G32_B32_FLOAT_to_R8_G8_B8_A8_UNSIGNED_NORMALIZED::getSuppo
 hkResult __thiscall
 hkImageConversion_R32_G32_B32_FLOAT_to_R8_G8_B8_A8_UNSIGNED_NORMALIZED::convertPixels
           (hkImageConversion_R32_G32_B32_FLOAT_to_R8_G8_B8_A8_UNSIGNED_NORMALIZED *this,
-          hkArrayView<void_const_> *param_1,hkArrayView<void> *param_2,uint param_3,Enum param_4,
-          Enum param_5)
+          hkArrayView<void_const_> *source,hkArrayView<void> *target,uint numPixels,
+          Enum sourceFormat,Enum targetFormat)
 
 {
   void *pvVar1;
@@ -3675,13 +3676,13 @@ hkImageConversion_R32_G32_B32_FLOAT_to_R8_G8_B8_A8_UNSIGNED_NORMALIZED::convertP
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_9e8;
-  pvVar1 = (param_2->m_begin).m_ptr;
-  lVar2 = *(longlong *)CONCAT44(in_register_0000008c,param_3);
-  uVar6 = param_4 >> 5;
+  pvVar1 = (target->m_begin).m_ptr;
+  lVar2 = *(longlong *)CONCAT44(in_register_0000008c,numPixels);
+  uVar6 = sourceFormat >> 5;
   local_9a0 = pvVar1;
   lStack_998 = lVar2;
   if (uVar6 < 6) {
-    if (param_4 >> 5 == 0) goto LAB_142e10061;
+    if (sourceFormat >> 5 == 0) goto LAB_142e10061;
   }
   else if ((*(char *)((longlong)hkConcurrency::singleton + 0x58) == '\0') &&
           (plVar3 = *(longlong **)((longlong)hkConcurrency::singleton + 0x50),
@@ -3720,7 +3721,7 @@ hkImageConversion_R32_G32_B32_FLOAT_to_R8_G8_B8_A8_UNSIGNED_NORMALIZED::convertP
   <lambda_895a7748dffad0fee31a2745efa4683c>::operator()(&local_9a0,&local_988);
 LAB_142e10061:
   EVar7 = uVar6 << 5;
-  if (EVar7 < param_4) {
+  if (EVar7 < sourceFormat) {
     auVar11._0_12_ = ZEXT812(0);
     auVar11._12_4_ = 0;
     do {
@@ -3754,10 +3755,10 @@ LAB_142e10061:
       auVar9 = vpackssdw_avx(auVar8 ^ auVar9,auVar8 ^ auVar9);
       auVar9 = vpackuswb_avx(auVar9,auVar9);
       *(int *)((ulonglong)uVar6 + lVar2) = auVar9._0_4_;
-    } while (EVar7 < param_4);
+    } while (EVar7 < sourceFormat);
   }
-  *(undefined4 *)&(param_1->m_begin).m_ptr = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&(source->m_begin).m_ptr = 0;
+  return (hkResult)(int)source;
 }
 
 
@@ -3767,7 +3768,7 @@ LAB_142e10061:
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __thiscall <lambda_895a7748dffad0fee31a2745efa4683c>::operator()(void *this,Iterator *param_1)
+void __thiscall <lambda_895a7748dffad0fee31a2745efa4683c>::operator()(void *this,Iterator *elements)
 
 {
   uint uVar1;
@@ -3797,22 +3798,22 @@ void __thiscall <lambda_895a7748dffad0fee31a2745efa4683c>::operator()(void *this
   int local_res10;
   
   uVar1 = 0;
-  if (param_1->m_context != (IteratorContext *)0x0) {
-    param_1->m_current = 0;
-    param_1->m_max = 0;
-    param_1->m_batchSize = 0;
+  if (elements->m_context != (IteratorContext *)0x0) {
+    elements->m_current = 0;
+    elements->m_max = 0;
+    elements->m_batchSize = 0;
   }
   do {
-    if (param_1->m_max <= uVar1) {
-      if (param_1->m_context == (IteratorContext *)0x0) {
+    if (elements->m_max <= uVar1) {
+      if (elements->m_context == (IteratorContext *)0x0) {
                     /* WARNING: Read-only address (ram,0x0001442429b0) is written */
         return;
       }
-      hkParallel::IteratorContext::getItems(param_1->m_context,(Iterator *)&local_res10);
+      hkParallel::IteratorContext::getItems(elements->m_context,(Iterator *)&local_res10);
       if (local_res10 < 0) {
         return;
       }
-      uVar1 = param_1->m_current;
+      uVar1 = elements->m_current;
     }
     iVar8 = uVar1 * 0x60;
     lVar3 = 8;
@@ -3964,8 +3965,8 @@ hkImageConversion_Pad_to_RGBA32::getSupportedConversions
 
 hkResult __thiscall
 hkImageConversion_Pad_to_RGBA32::convertPixels
-          (hkImageConversion_Pad_to_RGBA32 *this,hkArrayView<void_const_> *param_1,
-          hkArrayView<void> *param_2,uint param_3,Enum param_4,Enum param_5)
+          (hkImageConversion_Pad_to_RGBA32 *this,hkArrayView<void_const_> *source,
+          hkArrayView<void> *target,uint numElements,Enum sourceFormat,Enum targetFormat)
 
 {
   uint uVar1;
@@ -3978,12 +3979,12 @@ hkImageConversion_Pad_to_RGBA32::convertPixels
   undefined4 *puVar7;
   Enum in_stack_00000038;
   
-  uVar2 = hkImageFormat::getBitsPerPixel(param_5);
+  uVar2 = hkImageFormat::getBitsPerPixel(targetFormat);
   uVar3 = hkImageFormat::getBitsPerPixel(in_stack_00000038);
-  puVar7 = (param_2->m_begin).m_ptr;
-  lVar6 = *(longlong *)CONCAT44(in_register_0000008c,param_3);
+  puVar7 = (target->m_begin).m_ptr;
+  lVar6 = *(longlong *)CONCAT44(in_register_0000008c,numElements);
   uVar1 = uVar2 >> 5;
-  if (param_4 != INVALID) {
+  if (sourceFormat != INVALID) {
     do {
       if (uVar1 != 0) {
         puVar4 = puVar7;
@@ -4004,11 +4005,11 @@ hkImageConversion_Pad_to_RGBA32::convertPixels
       *(undefined4 *)(lVar6 + 0xc) = 0x3f800000;
       puVar7 = (undefined4 *)((longlong)puVar7 + (ulonglong)(uVar2 >> 3));
       lVar6 = lVar6 + (ulonglong)(uVar3 >> 3);
-      param_4 = param_4 - RGBA;
-    } while (param_4 != INVALID);
+      sourceFormat = sourceFormat - RGBA;
+    } while (sourceFormat != INVALID);
   }
-  *(undefined4 *)&(param_1->m_begin).m_ptr = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&(source->m_begin).m_ptr = 0;
+  return (hkResult)(int)source;
 }
 
 
@@ -4030,34 +4031,34 @@ hkImageConversion_Pad_to_RGBA8::getSupportedConversions
 
 hkResult __thiscall
 hkImageConversion_Pad_to_RGBA8::convertPixels
-          (hkImageConversion_Pad_to_RGBA8 *this,hkArrayView<void_const_> *param_1,
-          hkArrayView<void> *param_2,uint param_3,Enum param_4,Enum param_5)
+          (hkImageConversion_Pad_to_RGBA8 *this,hkArrayView<void_const_> *source,
+          hkArrayView<void> *target,uint numElements,Enum sourceFormat,Enum targetFormat)
 
 {
   uint uVar1;
   uint uVar2;
-  void *pvVar3;
-  void *pvVar4;
+  void *dst;
+  void *src;
   undefined4 in_register_0000008c;
   Enum in_stack_00000038;
   
-  pvVar3 = *(void **)CONCAT44(in_register_0000008c,param_3);
-  pvVar4 = (param_2->m_begin).m_ptr;
-  uVar1 = hkImageFormat::getBitsPerPixel(param_5);
+  dst = *(void **)CONCAT44(in_register_0000008c,numElements);
+  src = (target->m_begin).m_ptr;
+  uVar1 = hkImageFormat::getBitsPerPixel(targetFormat);
   uVar1 = uVar1 >> 3;
   uVar2 = hkImageFormat::getBitsPerPixel(in_stack_00000038);
-  if (param_4 != INVALID) {
+  if (sourceFormat != INVALID) {
     do {
-      hkString::memCpy(pvVar3,pvVar4,uVar1);
-      hkString::memSet((void *)((ulonglong)uVar1 + (longlong)pvVar3),0,3 - uVar1);
-      *(undefined1 *)((longlong)pvVar3 + 3) = 0xff;
-      pvVar4 = (void *)((longlong)pvVar4 + (ulonglong)uVar1);
-      pvVar3 = (void *)((longlong)pvVar3 + (ulonglong)(uVar2 >> 3));
-      param_4 = param_4 - RGBA;
-    } while (param_4 != INVALID);
+      hkString::memCpy(dst,src,uVar1);
+      hkString::memSet((void *)((ulonglong)uVar1 + (longlong)dst),0,3 - uVar1);
+      *(undefined1 *)((longlong)dst + 3) = 0xff;
+      src = (void *)((longlong)src + (ulonglong)uVar1);
+      dst = (void *)((longlong)dst + (ulonglong)(uVar2 >> 3));
+      sourceFormat = sourceFormat - RGBA;
+    } while (sourceFormat != INVALID);
   }
-  *(undefined4 *)&(param_1->m_begin).m_ptr = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&(source->m_begin).m_ptr = 0;
+  return (hkResult)(int)source;
 }
 
 
@@ -4079,8 +4080,8 @@ hkImageConversion_FLOAT_to_R11G11B10::getSupportedConversions
 
 hkResult __thiscall
 hkImageConversion_FLOAT_to_R11G11B10::convertPixels
-          (hkImageConversion_FLOAT_to_R11G11B10 *this,hkArrayView<void_const_> *param_1,
-          hkArrayView<void> *param_2,uint param_3,Enum param_4,Enum param_5)
+          (hkImageConversion_FLOAT_to_R11G11B10 *this,hkArrayView<void_const_> *source,
+          hkArrayView<void> *target,uint numElements,Enum sourceFormat,Enum targetFormat)
 
 {
   uint uVar1;
@@ -4095,11 +4096,11 @@ hkImageConversion_FLOAT_to_R11G11B10::convertPixels
   undefined4 in_register_0000008c;
   Enum in_stack_00000038;
   
-  puVar8 = *(uint **)CONCAT44(in_register_0000008c,param_3);
-  puVar7 = (param_2->m_begin).m_ptr;
-  uVar2 = hkImageFormat::getBitsPerPixel(param_5);
+  puVar8 = *(uint **)CONCAT44(in_register_0000008c,numElements);
+  puVar7 = (target->m_begin).m_ptr;
+  uVar2 = hkImageFormat::getBitsPerPixel(targetFormat);
   uVar3 = hkImageFormat::getBitsPerPixel(in_stack_00000038);
-  if (param_4 != INVALID) {
+  if (sourceFormat != INVALID) {
     do {
       uVar6 = *puVar7;
       uVar4 = puVar7[1];
@@ -4188,11 +4189,11 @@ hkImageConversion_FLOAT_to_R11G11B10::convertPixels
       puVar7 = (uint *)((longlong)puVar7 + (ulonglong)(uVar2 >> 3));
       *puVar8 = (uVar5 | uVar4 << 0xb) << 0xb | uVar9;
       puVar8 = (uint *)((longlong)puVar8 + (ulonglong)(uVar3 >> 3));
-      param_4 = param_4 - RGBA;
-    } while (param_4 != INVALID);
+      sourceFormat = sourceFormat - RGBA;
+    } while (sourceFormat != INVALID);
   }
-  *(undefined4 *)&(param_1->m_begin).m_ptr = 0;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)&(source->m_begin).m_ptr = 0;
+  return (hkResult)(int)source;
 }
 
 

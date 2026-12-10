@@ -2,10 +2,10 @@
 
 // 143591750  bdSequenceNumber  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdsequencenumber.cpp:18)
 
-bdSequenceNumber * __thiscall bdSequenceNumber::bdSequenceNumber(bdSequenceNumber *this,int param_1)
+bdSequenceNumber * __thiscall bdSequenceNumber::bdSequenceNumber(bdSequenceNumber *this,int seqNum)
 
 {
-  this->m_seqNum = param_1;
+  this->m_seqNum = seqNum;
   return this;
 }
 
@@ -14,7 +14,7 @@ bdSequenceNumber * __thiscall bdSequenceNumber::bdSequenceNumber(bdSequenceNumbe
 
 bdSequenceNumber * __thiscall
 bdSequenceNumber::bdSequenceNumber
-          (bdSequenceNumber *this,bdSequenceNumber *param_1,uint param_2,uint param_3)
+          (bdSequenceNumber *this,bdSequenceNumber *last,uint seqNumber,uint bits)
 
 {
   int iVar1;
@@ -26,16 +26,16 @@ bdSequenceNumber::bdSequenceNumber
   int iVar7;
   
   this->m_seqNum = -1;
-  iVar1 = param_1->m_seqNum;
-  iVar6 = 1 << ((byte)param_3 & 0x1f);
+  iVar1 = last->m_seqNum;
+  iVar6 = 1 << ((byte)bits & 0x1f);
   iVar4 = iVar1 % iVar6;
-  iVar7 = (int)param_2 % iVar6;
-  bdHandleAssert((int)param_2 < iVar6,"static_cast<bdInt>(seqNumber) < range",
+  iVar7 = (int)seqNumber % iVar6;
+  bdHandleAssert((int)seqNumber < iVar6,"static_cast<bdInt>(seqNumber) < range",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdsequencenumber.cpp"
                  ,"bdSequenceNumber::set",0x29,"Sequence number given outside the range.");
   if (iVar4 < 0) goto LAB_1435916c2;
   if (iVar4 == iVar7) {
-    this->m_seqNum = param_1->m_seqNum;
+    this->m_seqNum = last->m_seqNum;
     return this;
   }
   if (((iVar4 < iVar7) && (iVar7 - iVar4 < iVar6 / 2)) ||
@@ -74,9 +74,9 @@ LAB_1435916b4:
                  ,"bdSequenceNumber::set",0x43,
                  "Sequence numbers are too far away and cannot be compared.");
   }
-  param_2 = iVar5 * iVar6 + iVar7 + (iVar1 - iVar4);
+  seqNumber = iVar5 * iVar6 + iVar7 + (iVar1 - iVar4);
 LAB_1435916c2:
-  this->m_seqNum = param_2;
+  this->m_seqNum = seqNumber;
   return this;
 }
 
@@ -84,7 +84,7 @@ LAB_1435916c2:
 // 143591820  set  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdsequencenumber.cpp:32)
 
 void __thiscall
-bdSequenceNumber::set(bdSequenceNumber *this,bdSequenceNumber *param_1,uint param_2,uint param_3)
+bdSequenceNumber::set(bdSequenceNumber *this,bdSequenceNumber *last,uint seqNumber,uint bits)
 
 {
   int iVar1;
@@ -95,16 +95,16 @@ bdSequenceNumber::set(bdSequenceNumber *this,bdSequenceNumber *param_1,uint para
   int iVar6;
   int iVar7;
   
-  iVar1 = param_1->m_seqNum;
-  iVar6 = 1 << ((byte)param_3 & 0x1f);
+  iVar1 = last->m_seqNum;
+  iVar6 = 1 << ((byte)bits & 0x1f);
   iVar4 = iVar1 % iVar6;
-  iVar7 = (int)param_2 % iVar6;
-  bdHandleAssert((int)param_2 < iVar6,"static_cast<bdInt>(seqNumber) < range",
+  iVar7 = (int)seqNumber % iVar6;
+  bdHandleAssert((int)seqNumber < iVar6,"static_cast<bdInt>(seqNumber) < range",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdsequencenumber.cpp"
                  ,"bdSequenceNumber::set",0x29,"Sequence number given outside the range.");
   if (iVar4 < 0) goto LAB_14359197c;
   if (iVar4 == iVar7) {
-    this->m_seqNum = param_1->m_seqNum;
+    this->m_seqNum = last->m_seqNum;
     return;
   }
   if (((iVar4 < iVar7) && (iVar7 - iVar4 < iVar6 / 2)) ||
@@ -143,9 +143,9 @@ LAB_14359196e:
                  ,"bdSequenceNumber::set",0x43,
                  "Sequence numbers are too far away and cannot be compared.");
   }
-  param_2 = iVar5 * iVar6 + iVar7 + (iVar1 - iVar4);
+  seqNumber = iVar5 * iVar6 + iVar7 + (iVar1 - iVar4);
 LAB_14359197c:
-  this->m_seqNum = param_2;
+  this->m_seqNum = seqNumber;
   return;
 }
 
@@ -162,23 +162,23 @@ int __thiscall bdSequenceNumber::getValue(bdSequenceNumber *this)
 // 1435917B0  operator+  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdsequencenumber.cpp:101)
 
 bdSequenceNumber __thiscall
-bdSequenceNumber::operator+(bdSequenceNumber *this,bdSequenceNumber *param_1)
+bdSequenceNumber::operator+(bdSequenceNumber *this,bdSequenceNumber *other)
 
 {
   int *in_R8;
   
-  param_1->m_seqNum = *in_R8 + this->m_seqNum;
-  return (bdSequenceNumber)(int)param_1;
+  other->m_seqNum = *in_R8 + this->m_seqNum;
+  return (bdSequenceNumber)(int)other;
 }
 
 
 // 143591800  operator+=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdsequencenumber.cpp:108)
 
 bdSequenceNumber * __thiscall
-bdSequenceNumber::operator+=(bdSequenceNumber *this,bdSequenceNumber *param_1)
+bdSequenceNumber::operator+=(bdSequenceNumber *this,bdSequenceNumber *other)
 
 {
-  this->m_seqNum = this->m_seqNum + param_1->m_seqNum;
+  this->m_seqNum = this->m_seqNum + other->m_seqNum;
   return this;
 }
 
@@ -195,82 +195,82 @@ bdSequenceNumber * __thiscall bdSequenceNumber::operator++(bdSequenceNumber *thi
 
 // 143591780  operator++  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdsequencenumber.cpp:120)
 
-bdSequenceNumber __thiscall bdSequenceNumber::operator++(bdSequenceNumber *this,int param_1)
+bdSequenceNumber __thiscall bdSequenceNumber::operator++(bdSequenceNumber *this,int __formal)
 
 {
   int iVar1;
   undefined4 in_register_00000014;
   
   iVar1 = this->m_seqNum;
-  *(int *)CONCAT44(in_register_00000014,param_1) = iVar1;
+  *(int *)CONCAT44(in_register_00000014,__formal) = iVar1;
   this->m_seqNum = iVar1 + 1;
-  return (bdSequenceNumber)param_1;
+  return (bdSequenceNumber)__formal;
 }
 
 
 // 1435917A0  operator-  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdsequencenumber.cpp:127)
 
 bdSequenceNumber __thiscall
-bdSequenceNumber::operator-(bdSequenceNumber *this,bdSequenceNumber *param_1)
+bdSequenceNumber::operator-(bdSequenceNumber *this,bdSequenceNumber *other)
 
 {
   int *in_R8;
   
-  param_1->m_seqNum = this->m_seqNum - *in_R8;
-  return (bdSequenceNumber)(int)param_1;
+  other->m_seqNum = this->m_seqNum - *in_R8;
+  return (bdSequenceNumber)(int)other;
 }
 
 
 // 1435917E0  operator>  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdsequencenumber.cpp:134)
 
-bool __thiscall bdSequenceNumber::operator>(bdSequenceNumber *this,bdSequenceNumber *param_1)
+bool __thiscall bdSequenceNumber::operator>(bdSequenceNumber *this,bdSequenceNumber *other)
 
 {
-  return param_1->m_seqNum < this->m_seqNum;
+  return other->m_seqNum < this->m_seqNum;
 }
 
 
 // 1435917C0  operator<  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdsequencenumber.cpp:139)
 
-bool __thiscall bdSequenceNumber::operator<(bdSequenceNumber *this,bdSequenceNumber *param_1)
+bool __thiscall bdSequenceNumber::operator<(bdSequenceNumber *this,bdSequenceNumber *other)
 
 {
-  return this->m_seqNum < param_1->m_seqNum;
+  return this->m_seqNum < other->m_seqNum;
 }
 
 
 // 1435917D0  operator<=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdsequencenumber.cpp:144)
 
-bool __thiscall bdSequenceNumber::operator<=(bdSequenceNumber *this,bdSequenceNumber *param_1)
+bool __thiscall bdSequenceNumber::operator<=(bdSequenceNumber *this,bdSequenceNumber *other)
 
 {
-  return this->m_seqNum <= param_1->m_seqNum;
+  return this->m_seqNum <= other->m_seqNum;
 }
 
 
 // 1435917F0  operator>=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdsequencenumber.cpp:149)
 
-bool __thiscall bdSequenceNumber::operator>=(bdSequenceNumber *this,bdSequenceNumber *param_1)
+bool __thiscall bdSequenceNumber::operator>=(bdSequenceNumber *this,bdSequenceNumber *other)
 
 {
-  return param_1->m_seqNum <= this->m_seqNum;
+  return other->m_seqNum <= this->m_seqNum;
 }
 
 
 // 143591760  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdsequencenumber.cpp:154)
 
-bool __thiscall bdSequenceNumber::operator==(bdSequenceNumber *this,bdSequenceNumber *param_1)
+bool __thiscall bdSequenceNumber::operator==(bdSequenceNumber *this,bdSequenceNumber *other)
 
 {
-  return this->m_seqNum == param_1->m_seqNum;
+  return this->m_seqNum == other->m_seqNum;
 }
 
 
 // 143591770  operator!=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdsequencenumber.cpp:159)
 
-bool __thiscall bdSequenceNumber::operator!=(bdSequenceNumber *this,bdSequenceNumber *param_1)
+bool __thiscall bdSequenceNumber::operator!=(bdSequenceNumber *this,bdSequenceNumber *other)
 
 {
-  return this->m_seqNum != param_1->m_seqNum;
+  return this->m_seqNum != other->m_seqNum;
 }
 

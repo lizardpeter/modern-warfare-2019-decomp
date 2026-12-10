@@ -4,19 +4,19 @@
 
 bool __thiscall
 bdStructBufferSerializer::writeString<127>
-          (bdStructBufferSerializer *this,uint param_1,bdStructFixedSizeString<127> *param_2)
+          (bdStructBufferSerializer *this,uint tag,bdStructFixedSizeString<127> *string)
 
 {
   bool bVar1;
   void *pvVar2;
-  uint uVar3;
+  uint size;
   
-  pvVar2 = memchr(param_2,0,0x7f);
-  uVar3 = 0x7f;
+  pvVar2 = memchr(string,0,0x7f);
+  size = 0x7f;
   if (pvVar2 != (void *)0x0) {
-    uVar3 = (int)pvVar2 - (int)param_2;
+    size = (int)pvVar2 - (int)string;
   }
-  bVar1 = writeString(this,param_1,param_2->m_buffer,uVar3);
+  bVar1 = writeString(this,tag,string->m_buffer,size);
   return bVar1;
 }
 
@@ -25,7 +25,7 @@ bdStructBufferSerializer::writeString<127>
 
 bdClansGetMembershipProposalsByGroupRequest * __thiscall
 bdClansGetMembershipProposalsByGroupRequest::bdClansGetMembershipProposalsByGroupRequest
-          (bdClansGetMembershipProposalsByGroupRequest *this,bdClansGroupIdentifier *param_1)
+          (bdClansGetMembershipProposalsByGroupRequest *this,bdClansGroupIdentifier *group)
 
 {
   bdStructFixedSizeString<127> *_Dst;
@@ -45,7 +45,7 @@ bdClansGetMembershipProposalsByGroupRequest::bdClansGetMembershipProposalsByGrou
   *(undefined ***)
    ((this->m_pageToken).m_buffer + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x4a) =
        &_vftable__for__bdReferencable__;
-  bdClansGroupIdentifier::bdClansGroupIdentifier(&this->m_group,param_1);
+  bdClansGroupIdentifier::bdClansGroupIdentifier(&this->m_group,group);
   this->m_limit = 0;
   _Dst = &this->m_pageToken;
   bdHandleAssert(true,"s != BD_NULL",
@@ -66,8 +66,8 @@ bdClansGetMembershipProposalsByGroupRequest::bdClansGetMembershipProposalsByGrou
     _Dst->m_buffer[_Size] = '\0';
   }
   bdStructBufferSerializable::~bdStructBufferSerializable
-            ((bdStructBufferSerializable *)&param_1->m_kind);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x30);
+            ((bdStructBufferSerializable *)&group->m_kind);
+  bdReferencable::~bdReferencable((bdReferencable *)&group->field_0x30);
   return this;
 }
 
@@ -76,10 +76,10 @@ bdClansGetMembershipProposalsByGroupRequest::bdClansGetMembershipProposalsByGrou
 
 bdStructFixedSizeString<127> * __thiscall
 bdStructFixedSizeString<127>::bdStructFixedSizeString<127>
-          (bdStructFixedSizeString<127> *this,char *param_1)
+          (bdStructFixedSizeString<127> *this,char *s)
 
 {
-  copy(this,param_1);
+  copy(this,s);
   return this;
 }
 
@@ -88,8 +88,8 @@ bdStructFixedSizeString<127>::bdStructFixedSizeString<127>
 
 bdClansGetMembershipProposalsByGroupRequest * __thiscall
 bdClansGetMembershipProposalsByGroupRequest::bdClansGetMembershipProposalsByGroupRequest
-          (bdClansGetMembershipProposalsByGroupRequest *this,bdClansGroupIdentifier *param_1,
-          ushort param_2,char *param_3)
+          (bdClansGetMembershipProposalsByGroupRequest *this,bdClansGroupIdentifier *group,
+          ushort limit,char *pageToken)
 
 {
   int in_stack_00000028;
@@ -104,12 +104,12 @@ bdClansGetMembershipProposalsByGroupRequest::bdClansGetMembershipProposalsByGrou
   *(undefined ***)
    ((this->m_pageToken).m_buffer + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x4a) =
        &_vftable__for__bdReferencable__;
-  bdClansGroupIdentifier::bdClansGroupIdentifier(&this->m_group,param_1);
-  this->m_limit = param_2;
-  bdStructFixedSizeString<127>::copy(&this->m_pageToken,param_3);
+  bdClansGroupIdentifier::bdClansGroupIdentifier(&this->m_group,group);
+  this->m_limit = limit;
+  bdStructFixedSizeString<127>::copy(&this->m_pageToken,pageToken);
   bdStructBufferSerializable::~bdStructBufferSerializable
-            ((bdStructBufferSerializable *)&param_1->m_kind);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x30);
+            ((bdStructBufferSerializable *)&group->m_kind);
+  bdReferencable::~bdReferencable((bdReferencable *)&group->field_0x30);
   return this;
 }
 
@@ -118,22 +118,21 @@ bdClansGetMembershipProposalsByGroupRequest::bdClansGetMembershipProposalsByGrou
 
 void __thiscall
 bdClansGetMembershipProposalsByGroupRequest::setGroup
-          (bdClansGetMembershipProposalsByGroupRequest *this,bdClansGroupIdentifier *param_1)
+          (bdClansGetMembershipProposalsByGroupRequest *this,bdClansGroupIdentifier *group)
 
 {
   bdReferencable::operator=
             ((bdReferencable *)
              ((this->m_pageToken).m_buffer +
              (longlong)*(int *)(*(longlong *)&(this->m_group).field_0x8 + 4) + -0x3a),
-             (bdReferencable *)
-             (&param_1->field_0x8 + *(int *)(*(longlong *)&param_1->field_0x8 + 4)));
-  (this->m_group).m_kind = param_1->m_kind;
-  (this->m_group).m_id = param_1->m_id;
-  (this->m_group).m_rootKind = param_1->m_rootKind;
-  (this->m_group).m_rootID = param_1->m_rootID;
+             (bdReferencable *)(&group->field_0x8 + *(int *)(*(longlong *)&group->field_0x8 + 4)));
+  (this->m_group).m_kind = group->m_kind;
+  (this->m_group).m_id = group->m_id;
+  (this->m_group).m_rootKind = group->m_rootKind;
+  (this->m_group).m_rootID = group->m_rootID;
   bdStructBufferSerializable::~bdStructBufferSerializable
-            ((bdStructBufferSerializable *)&param_1->m_kind);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x30);
+            ((bdStructBufferSerializable *)&group->m_kind);
+  bdReferencable::~bdReferencable((bdReferencable *)&group->field_0x30);
   return;
 }
 
@@ -142,10 +141,10 @@ bdClansGetMembershipProposalsByGroupRequest::setGroup
 
 void __thiscall
 bdClansGetMembershipProposalsByGroupRequest::setLimit
-          (bdClansGetMembershipProposalsByGroupRequest *this,ushort param_1)
+          (bdClansGetMembershipProposalsByGroupRequest *this,ushort limit)
 
 {
-  this->m_limit = param_1;
+  this->m_limit = limit;
   return;
 }
 
@@ -154,10 +153,10 @@ bdClansGetMembershipProposalsByGroupRequest::setLimit
 
 void __thiscall
 bdClansGetMembershipProposalsByGroupRequest::setPageToken
-          (bdClansGetMembershipProposalsByGroupRequest *this,char *param_1)
+          (bdClansGetMembershipProposalsByGroupRequest *this,char *pageToken)
 
 {
-  bdStructFixedSizeString<127>::copy(&this->m_pageToken,param_1);
+  bdStructFixedSizeString<127>::copy(&this->m_pageToken,pageToken);
   return;
 }
 
@@ -166,26 +165,26 @@ bdClansGetMembershipProposalsByGroupRequest::setPageToken
 
 bool __thiscall
 bdClansGetMembershipProposalsByGroupRequest::serialize
-          (bdClansGetMembershipProposalsByGroupRequest *this,bdStructBufferSerializer *param_1)
+          (bdClansGetMembershipProposalsByGroupRequest *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   void *pvVar2;
-  uint uVar3;
-  bdStructFixedSizeString<127> *_Buf;
+  uint size;
+  bdStructFixedSizeString<127> *value;
   
   bVar1 = bdStructBufferSerializer::writeObject
-                    (param_1,1,(bdStructBufferSerializable *)&this->m_group);
+                    (serializer,1,(bdStructBufferSerializable *)&this->m_group);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeUInt16(param_1,2,this->m_limit);
+    bVar1 = bdStructBufferSerializer::writeUInt16(serializer,2,this->m_limit);
     if (bVar1) {
-      _Buf = &this->m_pageToken;
-      pvVar2 = memchr(_Buf,0,0x7f);
-      uVar3 = 0x7f;
+      value = &this->m_pageToken;
+      pvVar2 = memchr(value,0,0x7f);
+      size = 0x7f;
       if (pvVar2 != (void *)0x0) {
-        uVar3 = (int)pvVar2 - (int)_Buf;
+        size = (int)pvVar2 - (int)value;
       }
-      bVar1 = bdStructBufferSerializer::writeString(param_1,3,_Buf->m_buffer,uVar3);
+      bVar1 = bdStructBufferSerializer::writeString(serializer,3,value->m_buffer,size);
       if (bVar1) {
         return true;
       }
@@ -199,7 +198,7 @@ bdClansGetMembershipProposalsByGroupRequest::serialize
 
 bool __thiscall
 bdClansGetMembershipProposalsByGroupRequest::deserialize
-          (bdClansGetMembershipProposalsByGroupRequest *this,bdStructBufferDeserializer *param_1)
+          (bdClansGetMembershipProposalsByGroupRequest *this,bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",

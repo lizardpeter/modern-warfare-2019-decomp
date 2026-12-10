@@ -4,8 +4,8 @@
 
 void __cdecl
 Algo_Merge<XPakWorkData::ItemInfo,205313,XPak_CompareItemOffset>
-          (ItemInfo *param_1,ItemInfo (*param_2) [205313],int param_3,int param_4,int param_5,
-          XPak_CompareItemOffset param_6)
+          (ItemInfo *pArray,ItemInfo (*scratchBuffer) [205313],int low,int pivot,int high,
+          XPak_CompareItemOffset compareFunc)
 
 {
   undefined8 *puVar1;
@@ -27,8 +27,8 @@ Algo_Merge<XPakWorkData::ItemInfo,205313,XPak_CompareItemOffset>
   uint local_res18;
   longlong local_48;
   
-  uVar12 = (ulonglong)param_3;
-  uVar13 = param_4 - param_3;
+  uVar12 = (ulonglong)low;
+  uVar13 = pivot - low;
   if (0x32200 < uVar13) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\algo.h",0x16,
@@ -36,10 +36,10 @@ Algo_Merge<XPakWorkData::ItemInfo,205313,XPak_CompareItemOffset>
   }
   if (-1 < (int)uVar13) {
     lVar6 = (longlong)(int)uVar13 + 1;
-    pIVar7 = *param_2;
+    pIVar7 = *scratchBuffer;
     do {
       puVar1 = (undefined8 *)
-               ((uVar12 * 0x10 - (longlong)param_2) + (longlong)param_1 + (longlong)pIVar7);
+               ((uVar12 * 0x10 - (longlong)scratchBuffer) + (longlong)pArray + (longlong)pIVar7);
       uVar15 = *puVar1;
       uVar16 = puVar1[1];
       pIVar7->partIndex = (int3)uVar15;
@@ -52,20 +52,20 @@ Algo_Merge<XPakWorkData::ItemInfo,205313,XPak_CompareItemOffset>
     } while (lVar6 != 0);
   }
   uVar9 = 0;
-  local_res18 = param_4 + 1;
+  local_res18 = pivot + 1;
   if (-1 < (int)uVar13) {
-    puVar10 = &(*param_2)[0].entryInfoLow;
+    puVar10 = &(*scratchBuffer)[0].entryInfoLow;
     local_48 = (longlong)(int)local_res18;
-    pIVar7 = param_1 + uVar12;
-    puVar14 = &param_1[local_48].entryInfoLow;
+    pIVar7 = pArray + uVar12;
+    puVar14 = &pArray[local_48].entryInfoLow;
     do {
-      param_3 = (int)uVar12;
-      if (param_5 < local_48) {
+      low = (int)uVar12;
+      if (high < local_48) {
         if ((int)uVar9 <= (int)uVar13) {
-          pIVar7 = param_1 + param_3;
-          pIVar11 = *param_2 + (int)uVar9;
+          pIVar7 = pArray + low;
+          pIVar11 = *scratchBuffer + (int)uVar9;
           do {
-            if (param_5 < (int)uVar12) {
+            if (high < (int)uVar12) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\algo.h",0x31,
                                  ASSERT_TYPE_ASSERT,"( arrayIndex ) <= ( high )",
@@ -90,13 +90,13 @@ Algo_Merge<XPakWorkData::ItemInfo,205313,XPak_CompareItemOffset>
             pIVar7 = pIVar7 + 1;
             uVar9 = uVar9 + 1;
             pIVar11 = pIVar11 + 1;
-            param_3 = (int)uVar12 + 1;
-            uVar12 = (ulonglong)(uint)param_3;
+            low = (int)uVar12 + 1;
+            uVar12 = (ulonglong)(uint)low;
           } while ((int)uVar9 <= (int)uVar13);
         }
         break;
       }
-      if (param_5 < param_3) {
+      if (high < low) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\algo.h",0x23,
                            ASSERT_TYPE_ASSERT,"( arrayIndex ) <= ( high )","%s <= %s\n\t%i, %i");
@@ -150,11 +150,11 @@ LAB_1419e2984:
       pIVar7->entryInfoHigh = (int)uVar16;
       pIVar7->zoneIndex = (int)((ulonglong)uVar16 >> 0x20);
       pIVar7 = pIVar7 + 1;
-      param_3 = param_3 + 1;
-      uVar12 = (ulonglong)(uint)param_3;
+      low = low + 1;
+      uVar12 = (ulonglong)(uint)low;
     } while ((int)uVar9 <= (int)uVar13);
   }
-  if (param_3 == local_res18) {
+  if (low == local_res18) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -167,8 +167,8 @@ LAB_1419e2984:
 
 void __cdecl
 Algo_Merge<XPakWorkData::ItemInfo,205313,XPak_CompareItemPartHashes>
-          (ItemInfo *param_1,ItemInfo (*param_2) [205313],int param_3,int param_4,int param_5,
-          XPak_CompareItemPartHashes param_6)
+          (ItemInfo *pArray,ItemInfo (*scratchBuffer) [205313],int low,int pivot,int high,
+          XPak_CompareItemPartHashes compareFunc)
 
 {
   undefined8 *puVar1;
@@ -189,8 +189,8 @@ Algo_Merge<XPakWorkData::ItemInfo,205313,XPak_CompareItemPartHashes>
   uint local_res18;
   longlong local_48;
   
-  uVar11 = (ulonglong)param_3;
-  uVar13 = param_4 - param_3;
+  uVar11 = (ulonglong)low;
+  uVar13 = pivot - low;
   if (0x32200 < uVar13) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\algo.h",0x16,
@@ -198,10 +198,10 @@ Algo_Merge<XPakWorkData::ItemInfo,205313,XPak_CompareItemPartHashes>
   }
   if (-1 < (int)uVar13) {
     lVar6 = (longlong)(int)uVar13 + 1;
-    pIVar7 = *param_2;
+    pIVar7 = *scratchBuffer;
     do {
       puVar1 = (undefined8 *)
-               ((uVar11 * 0x10 - (longlong)param_2) + (longlong)param_1 + (longlong)pIVar7);
+               ((uVar11 * 0x10 - (longlong)scratchBuffer) + (longlong)pArray + (longlong)pIVar7);
       uVar14 = *puVar1;
       uVar15 = puVar1[1];
       pIVar7->partIndex = (int3)uVar14;
@@ -214,20 +214,20 @@ Algo_Merge<XPakWorkData::ItemInfo,205313,XPak_CompareItemPartHashes>
     } while (lVar6 != 0);
   }
   uVar8 = 0;
-  local_res18 = param_4 + 1;
+  local_res18 = pivot + 1;
   if (-1 < (int)uVar13) {
-    puVar9 = &(*param_2)[0].entryInfoLow;
+    puVar9 = &(*scratchBuffer)[0].entryInfoLow;
     local_48 = (longlong)(int)local_res18;
-    pIVar7 = param_1 + uVar11;
-    puVar12 = &param_1[local_48].entryInfoLow;
+    pIVar7 = pArray + uVar11;
+    puVar12 = &pArray[local_48].entryInfoLow;
     do {
-      param_3 = (int)uVar11;
-      if (param_5 < local_48) {
+      low = (int)uVar11;
+      if (high < local_48) {
         if ((int)uVar8 <= (int)uVar13) {
-          pIVar7 = param_1 + param_3;
-          pIVar10 = *param_2 + (int)uVar8;
+          pIVar7 = pArray + low;
+          pIVar10 = *scratchBuffer + (int)uVar8;
           do {
-            if (param_5 < (int)uVar11) {
+            if (high < (int)uVar11) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\algo.h",0x31,
                                  ASSERT_TYPE_ASSERT,"( arrayIndex ) <= ( high )",
@@ -252,13 +252,13 @@ Algo_Merge<XPakWorkData::ItemInfo,205313,XPak_CompareItemPartHashes>
             pIVar7 = pIVar7 + 1;
             uVar8 = uVar8 + 1;
             pIVar10 = pIVar10 + 1;
-            param_3 = (int)uVar11 + 1;
-            uVar11 = (ulonglong)(uint)param_3;
+            low = (int)uVar11 + 1;
+            uVar11 = (ulonglong)(uint)low;
           } while ((int)uVar8 <= (int)uVar13);
         }
         break;
       }
-      if (param_5 < param_3) {
+      if (high < low) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\algo.h",0x23,
                            ASSERT_TYPE_ASSERT,"( arrayIndex ) <= ( high )","%s <= %s\n\t%i, %i");
@@ -305,11 +305,11 @@ Algo_Merge<XPakWorkData::ItemInfo,205313,XPak_CompareItemPartHashes>
       pIVar7->entryInfoHigh = (int)uVar15;
       pIVar7->zoneIndex = (int)((ulonglong)uVar15 >> 0x20);
       pIVar7 = pIVar7 + 1;
-      param_3 = param_3 + 1;
-      uVar11 = (ulonglong)(uint)param_3;
+      low = low + 1;
+      uVar11 = (ulonglong)(uint)low;
     } while ((int)uVar8 <= (int)uVar13);
   }
-  if (param_3 == local_res18) {
+  if (low == local_res18) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -320,39 +320,39 @@ Algo_Merge<XPakWorkData::ItemInfo,205313,XPak_CompareItemPartHashes>
 
 // 1419E3380  Com_sprintf<5>  (<external>/workspace/iw8/shared/codware/core/core_string.h:40)
 
-int __cdecl Com_sprintf<5>(char (*param_1) [5],char *param_2)
+int __cdecl Com_sprintf<5>(char (*dest) [5],char *fmt)
 
 {
   int iVar1;
   char local_res18 [16];
   
-  iVar1 = Com_vsprintf(*param_1,5,param_2,local_res18);
+  iVar1 = Com_vsprintf(*dest,5,fmt,local_res18);
   return iVar1;
 }
 
 
 // 1419E33C0  Com_sprintf<6>  (<external>/workspace/iw8/shared/codware/core/core_string.h:40)
 
-int __cdecl Com_sprintf<6>(char (*param_1) [6],char *param_2)
+int __cdecl Com_sprintf<6>(char (*dest) [6],char *fmt)
 
 {
   int iVar1;
   char local_res18 [16];
   
-  iVar1 = Com_vsprintf(*param_1,6,param_2,local_res18);
+  iVar1 = Com_vsprintf(*dest,6,fmt,local_res18);
   return iVar1;
 }
 
 
 // 1419E3400  Com_sprintf<260>  (<external>/workspace/iw8/shared/codware/core/core_string.h:40)
 
-int __cdecl Com_sprintf<260>(char (*param_1) [260],char *param_2)
+int __cdecl Com_sprintf<260>(char (*dest) [260],char *fmt)
 
 {
   int iVar1;
   char local_res18 [16];
   
-  iVar1 = Com_vsprintf(*param_1,0x104,param_2,local_res18);
+  iVar1 = Com_vsprintf(*dest,0x104,fmt,local_res18);
   return iVar1;
 }
 
@@ -361,20 +361,20 @@ int __cdecl Com_sprintf<260>(char (*param_1) [260],char *param_2)
 
 void __cdecl
 Algo_MergeSort<XPakWorkData::ItemInfo,205313,XPak_CompareItemOffset>
-          (ItemInfo *param_1,ItemInfo (*param_2) [205313],int param_3,int param_4,
-          XPak_CompareItemOffset param_5)
+          (ItemInfo *pArray,ItemInfo (*scratchBuffer) [205313],int low,int high,
+          XPak_CompareItemOffset compareFunc)
 
 {
-  int iVar1;
+  int high_00;
   
-  if (param_3 < param_4) {
-    iVar1 = (param_3 + param_4) / 2;
+  if (low < high) {
+    high_00 = (low + high) / 2;
     Algo_MergeSort<XPakWorkData::ItemInfo,205313,XPak_CompareItemOffset>
-              (param_1,param_2,param_3,iVar1,param_5);
+              (pArray,scratchBuffer,low,high_00,compareFunc);
     Algo_MergeSort<XPakWorkData::ItemInfo,205313,XPak_CompareItemOffset>
-              (param_1,param_2,iVar1 + 1,param_4,param_5);
+              (pArray,scratchBuffer,high_00 + 1,high,compareFunc);
     Algo_Merge<XPakWorkData::ItemInfo,205313,XPak_CompareItemOffset>
-              (param_1,param_2,param_3,iVar1,param_4,param_5);
+              (pArray,scratchBuffer,low,high_00,high,compareFunc);
   }
   return;
 }
@@ -384,20 +384,20 @@ Algo_MergeSort<XPakWorkData::ItemInfo,205313,XPak_CompareItemOffset>
 
 void __cdecl
 Algo_MergeSort<XPakWorkData::ItemInfo,205313,XPak_CompareItemPartHashes>
-          (ItemInfo *param_1,ItemInfo (*param_2) [205313],int param_3,int param_4,
-          XPak_CompareItemPartHashes param_5)
+          (ItemInfo *pArray,ItemInfo (*scratchBuffer) [205313],int low,int high,
+          XPak_CompareItemPartHashes compareFunc)
 
 {
-  int iVar1;
+  int high_00;
   
-  if (param_3 < param_4) {
-    iVar1 = (param_3 + param_4) / 2;
+  if (low < high) {
+    high_00 = (low + high) / 2;
     Algo_MergeSort<XPakWorkData::ItemInfo,205313,XPak_CompareItemPartHashes>
-              (param_1,param_2,param_3,iVar1,param_5);
+              (pArray,scratchBuffer,low,high_00,compareFunc);
     Algo_MergeSort<XPakWorkData::ItemInfo,205313,XPak_CompareItemPartHashes>
-              (param_1,param_2,iVar1 + 1,param_4,param_5);
+              (pArray,scratchBuffer,high_00 + 1,high,compareFunc);
     Algo_Merge<XPakWorkData::ItemInfo,205313,XPak_CompareItemPartHashes>
-              (param_1,param_2,param_3,iVar1,param_4,param_5);
+              (pArray,scratchBuffer,low,high_00,high,compareFunc);
   }
   return;
 }
@@ -433,15 +433,15 @@ Algo_MergeSort<XPakWorkData::ItemInfo,205313,XPak_CompareItemPartHashes>
 
 void __thiscall
 DB_AssetEntryPool::ForEachInBlock<<lambda_436323fd6ca1463ab7e52c53da1eaccb>_const_>
-          (DB_AssetEntryPool *this,DB_AssetEntryFlags *param_1,ulong64 param_2,uint param_3,
-          <lambda_436323fd6ca1463ab7e52c53da1eaccb> *param_4)
+          (DB_AssetEntryPool *this,DB_AssetEntryFlags *flags,ulong64 blockData,uint blockOffset,
+          <lambda_436323fd6ca1463ab7e52c53da1eaccb> *functor)
 
 {
   uint uVar1;
   ulonglong uVar2;
   bool bVar3;
   
-  if (0x5d9ff < param_3) {
+  if (0x5d9ff < blockOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",0x4b,
                        ASSERT_TYPE_ASSERT,
@@ -449,9 +449,9 @@ DB_AssetEntryPool::ForEachInBlock<<lambda_436323fd6ca1463ab7e52c53da1eaccb>_cons
                        "blockOffset doesn\'t index assetEntryPool_t::num_elements\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 != 0) {
+  if (blockData != 0) {
     do {
-      uVar1 = (int)LZCOUNT(param_2) + param_3;
+      uVar1 = (int)LZCOUNT(blockData) + blockOffset;
       if (0x5d9ff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",
@@ -477,7 +477,7 @@ DB_AssetEntryPool::ForEachInBlock<<lambda_436323fd6ca1463ab7e52c53da1eaccb>_cons
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                            ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
       }
-      if (((param_1->m_flags).m_data[uVar1 >> 6] & uVar2) == 0) {
+      if (((flags->m_flags).m_data[uVar1 >> 6] & uVar2) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",
                            0x54,ASSERT_TYPE_ASSERT,"(flags.Test( assetIndex ))","%s");
@@ -489,10 +489,10 @@ DB_AssetEntryPool::ForEachInBlock<<lambda_436323fd6ca1463ab7e52c53da1eaccb>_cons
       }
       XPak_AddWorkItemForAssetEntry
                 ((DB_AssetEntry *)(&(this->m_pool).field_0x0 + (ulonglong)uVar1 * 0x14),
-                 param_4->itemPartCount,param_4->work);
-      uVar2 = 0x8000000000000000 >> ((byte)LZCOUNT(param_2) & 0x3f);
-      bVar3 = uVar2 != param_2;
-      param_2 = param_2 ^ uVar2;
+                 functor->itemPartCount,functor->work);
+      uVar2 = 0x8000000000000000 >> ((byte)LZCOUNT(blockData) & 0x3f);
+      bVar3 = uVar2 != blockData;
+      blockData = blockData ^ uVar2;
     } while (bVar3);
   }
   return;
@@ -503,8 +503,8 @@ DB_AssetEntryPool::ForEachInBlock<<lambda_436323fd6ca1463ab7e52c53da1eaccb>_cons
 
 void __thiscall
 DB_AssetEntryPool::ForEachInBlock<InvalidateItemFunctor>
-          (DB_AssetEntryPool *this,DB_AssetEntryFlags *param_1,ulong64 param_2,uint param_3,
-          InvalidateItemFunctor *param_4)
+          (DB_AssetEntryPool *this,DB_AssetEntryFlags *flags,ulong64 blockData,uint blockOffset,
+          InvalidateItemFunctor *functor)
 
 {
   longlong *plVar1;
@@ -516,7 +516,7 @@ DB_AssetEntryPool::ForEachInBlock<InvalidateItemFunctor>
   ulonglong uVar7;
   bool bVar8;
   
-  if (0x5d9ff < param_3) {
+  if (0x5d9ff < blockOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",0x4b,
                        ASSERT_TYPE_ASSERT,
@@ -524,9 +524,9 @@ DB_AssetEntryPool::ForEachInBlock<InvalidateItemFunctor>
                        "blockOffset doesn\'t index assetEntryPool_t::num_elements\n\t%i not in [0, %i)"
                       );
   }
-  if (param_2 != 0) {
+  if (blockData != 0) {
     do {
-      uVar6 = (int)LZCOUNT(param_2) + param_3;
+      uVar6 = (int)LZCOUNT(blockData) + blockOffset;
       if (0x5d9ff < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",
@@ -552,7 +552,7 @@ DB_AssetEntryPool::ForEachInBlock<InvalidateItemFunctor>
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\libs\\ntl\\ntl\\bitset\\bitset.h",0xee,
                            ASSERT_TYPE_ASSERT,"( pos < num_bits )","%s");
       }
-      if (((param_1->m_flags).m_data[uVar6 >> 6] & uVar7) == 0) {
+      if (((flags->m_flags).m_data[uVar6 >> 6] & uVar7) == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_assetentrypool.h",
                            0x54,ASSERT_TYPE_ASSERT,"(flags.Test( assetIndex ))","%s");
@@ -567,7 +567,7 @@ DB_AssetEntryPool::ForEachInBlock<InvalidateItemFunctor>
       if (cVar3 == '\b') {
         lVar4 = *plVar1;
         uVar7 = *(ulonglong *)(lVar4 + 0x28);
-        if (((uVar7 >> 9 & 1) != 0) && ((uVar7 & 0xff) == (ulonglong)param_4->xpakIndex)) {
+        if (((uVar7 >> 9 & 1) != 0) && ((uVar7 & 0xff) == (ulonglong)functor->xpakIndex)) {
           *(undefined8 *)(lVar4 + 0x18) = 0;
           *(ulonglong *)(lVar4 + 0x28) = uVar7 | 0x3fffffffff0000;
           *(undefined1 *)(lVar4 + 0x28) = 0;
@@ -581,7 +581,7 @@ DB_AssetEntryPool::ForEachInBlock<InvalidateItemFunctor>
         if (*(char *)(lVar4 + 0x31) != '\0') {
           do {
             uVar5 = *(ulonglong *)(lVar4 + 0x50 + uVar7 * 0x28);
-            if (((uVar5 >> 9 & 1) != 0) && ((uVar5 & 0xff) == (ulonglong)param_4->xpakIndex)) {
+            if (((uVar5 >> 9 & 1) != 0) && ((uVar5 & 0xff) == (ulonglong)functor->xpakIndex)) {
               *(undefined8 *)(lVar4 + 0x40 + uVar7 * 0x28) = 0;
               *(ulonglong *)(lVar4 + 0x50 + uVar7 * 0x28) = uVar5 | 0x3fffffffff0000;
               *(undefined1 *)(lVar4 + 0x50 + uVar7 * 0x28) = 0;
@@ -597,7 +597,7 @@ DB_AssetEntryPool::ForEachInBlock<InvalidateItemFunctor>
       else if (cVar3 == 'b') {
         lVar4 = *plVar1;
         uVar7 = *(ulonglong *)(lVar4 + 0x20);
-        if (((uVar7 >> 9 & 1) != 0) && ((uVar7 & 0xff) == (ulonglong)param_4->xpakIndex)) {
+        if (((uVar7 >> 9 & 1) != 0) && ((uVar7 & 0xff) == (ulonglong)functor->xpakIndex)) {
           *(undefined8 *)(lVar4 + 0x10) = 0;
           *(ulonglong *)(lVar4 + 0x20) = uVar7 | 0x3fffffffff0000;
           *(undefined1 *)(lVar4 + 0x20) = 0;
@@ -605,9 +605,9 @@ DB_AssetEntryPool::ForEachInBlock<InvalidateItemFunctor>
           *(undefined8 *)(lVar4 + 0x18) = 0;
         }
       }
-      uVar7 = 0x8000000000000000 >> ((byte)LZCOUNT(param_2) & 0x3f);
-      bVar8 = uVar7 != param_2;
-      param_2 = param_2 ^ uVar7;
+      uVar7 = 0x8000000000000000 >> ((byte)LZCOUNT(blockData) & 0x3f);
+      bVar8 = uVar7 != blockData;
+      blockData = blockData ^ uVar7;
     } while (bVar8);
   }
   return;
@@ -616,17 +616,17 @@ DB_AssetEntryPool::ForEachInBlock<InvalidateItemFunctor>
 
 // 1419E3D40  XPak_GetZoneRootName<64>  (xpak/xpak_game.cpp:107)
 
-void __cdecl XPak_GetZoneRootName<64>(char (*param_1) [64],char *param_2)
+void __cdecl XPak_GetZoneRootName<64>(char (*zoneNameRoot) [64],char *zoneName)
 
 {
   char *pcVar1;
   
-  pcVar1 = strchr(param_2,0x2f);
+  pcVar1 = strchr(zoneName,0x2f);
   if (pcVar1 != (char *)0x0) {
-    param_2 = pcVar1 + 1;
+    zoneName = pcVar1 + 1;
   }
-  Core_strcpy(*param_1,0x40,param_2);
-  pcVar1 = strchr(*param_1,0x21);
+  Core_strcpy(*zoneNameRoot,0x40,zoneName);
+  pcVar1 = strchr(*zoneNameRoot,0x21);
   if (pcVar1 != (char *)0x0) {
     *pcVar1 = '\0';
   }
@@ -636,18 +636,18 @@ void __cdecl XPak_GetZoneRootName<64>(char (*param_1) [64],char *param_2)
 
 // 1419E87A0  XPak_IndexToName  (xpak/xpak_game.cpp:121)
 
-char * __cdecl XPak_IndexToName(int param_1)
+char * __cdecl XPak_IndexToName(int index)
 
 {
-  if (0xff < (uint)param_1) {
+  if (0xff < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x7a,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( XPAK_MAX_LOADED_PACKFILES )",
                        "index doesn\'t index XPAK_MAX_LOADED_PACKFILES\n\t%i not in [0, %i)");
   }
-  if (0 < s_loadedPackFiles[param_1].refCount) {
-    return s_loadedPackFiles[param_1].name;
+  if (0 < s_loadedPackFiles[index].refCount) {
+    return s_loadedPackFiles[index].name;
   }
   return "XPAK NOT LOADED";
 }
@@ -655,18 +655,18 @@ char * __cdecl XPak_IndexToName(int param_1)
 
 // 1419E8660  XPak_IndexToFileID  (xpak/xpak_game.cpp:131)
 
-FileStreamFileID __cdecl XPak_IndexToFileID(int param_1)
+FileStreamFileID __cdecl XPak_IndexToFileID(int index)
 
 {
-  if (0xff < (uint)param_1) {
+  if (0xff < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x84,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( XPAK_MAX_LOADED_PACKFILES )",
                        "index doesn\'t index XPAK_MAX_LOADED_PACKFILES\n\t%i not in [0, %i)");
   }
-  if (0 < s_loadedPackFiles[param_1].refCount) {
-    return s_loadedPackFiles[param_1].fh;
+  if (0 < s_loadedPackFiles[index].refCount) {
+    return s_loadedPackFiles[index].fh;
   }
   return INVALID;
 }
@@ -674,18 +674,18 @@ FileStreamFileID __cdecl XPak_IndexToFileID(int param_1)
 
 // 1419E8700  XPak_IndexToFileSize  (xpak/xpak_game.cpp:141)
 
-long64 __cdecl XPak_IndexToFileSize(int param_1)
+long64 __cdecl XPak_IndexToFileSize(int index)
 
 {
-  if (0xff < (uint)param_1) {
+  if (0xff < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x8e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( XPAK_MAX_LOADED_PACKFILES )",
                        "index doesn\'t index XPAK_MAX_LOADED_PACKFILES\n\t%i not in [0, %i)");
   }
-  if (0 < s_loadedPackFiles[param_1].refCount) {
-    return s_loadedPackFiles[param_1].fileSize;
+  if (0 < s_loadedPackFiles[index].refCount) {
+    return s_loadedPackFiles[index].fileSize;
   }
   return 0;
 }
@@ -693,7 +693,7 @@ long64 __cdecl XPak_IndexToFileSize(int param_1)
 
 // 1419E7ED0  XPak_FindPackIndexByName  (xpak/xpak_game.cpp:151)
 
-int __cdecl XPak_FindPackIndexByName(char *param_1)
+int __cdecl XPak_FindPackIndexByName(char *name)
 
 {
   byte bVar1;
@@ -720,15 +720,15 @@ LAB_1419e7ff7:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar5 = (byte *)param_1;
+  pbVar5 = (byte *)name;
   lVar7 = 0x7fffffff;
   do {
-    bVar1 = pbVar5[(longlong)s_loadedPackFiles + ((longlong)(int)uVar6 * 0xa0 - (longlong)param_1)];
+    bVar1 = pbVar5[(longlong)s_loadedPackFiles + ((longlong)(int)uVar6 * 0xa0 - (longlong)name)];
     uVar3 = (uint)bVar1;
     bVar2 = *pbVar5;
     pbVar5 = pbVar5 + 1;
@@ -756,7 +756,7 @@ LAB_1419e7ff7:
 
 // 1419E7D20  XPak_FindMultiVolumePackIndexByName  (xpak/xpak_game.cpp:176)
 
-int __cdecl XPak_FindMultiVolumePackIndexByName(char *param_1)
+int __cdecl XPak_FindMultiVolumePackIndexByName(char *name)
 
 {
   byte bVar1;
@@ -783,16 +783,16 @@ LAB_1419e7e43:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar5 = (byte *)param_1;
+  pbVar5 = (byte *)name;
   lVar7 = 0x7fffffff;
   do {
     bVar1 = pbVar5[(longlong)s_loadedMultiVolumePackFiles +
-                   ((longlong)(int)uVar6 * 100 - (longlong)param_1)];
+                   ((longlong)(int)uVar6 * 100 - (longlong)name)];
     uVar3 = (uint)bVar1;
     bVar2 = *pbVar5;
     pbVar5 = pbVar5 + 1;
@@ -848,7 +848,7 @@ void __cdecl XPak_MarkEntryInfoAsStale(void)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl XPak_AddPackFileInternal(Sys_Folder param_1,char *param_2)
+void __cdecl XPak_AddPackFileInternal(Sys_Folder folder,char *name)
 
 {
   long64 lVar1;
@@ -856,163 +856,163 @@ void __cdecl XPak_AddPackFileInternal(Sys_Folder param_1,char *param_2)
   long64 lVar3;
   bool bVar4;
   int iVar5;
-  FileStreamFileID FVar6;
-  uint uVar7;
+  FileStreamFileID handle;
+  uint uVar6;
+  char *pcVar7;
   char *pcVar8;
-  char *pcVar9;
-  ulonglong uVar10;
-  long64 lVar12;
-  int *piVar13;
-  long64 *plVar14;
-  XPakLoadedPackFile *pXVar15;
-  XPakLoadedPackFile *pXVar16;
+  ulonglong uVar9;
+  long64 lVar11;
+  int *piVar12;
+  long64 *plVar13;
+  XPakLoadedPackFile *dest;
+  XPakLoadedPackFile *pXVar14;
   undefined1 auStackY_3098 [32];
   undefined1 local_2048 [8200];
   undefined8 uStack_40;
-  XPakLoadedPackFile *pXVar11;
+  XPakLoadedPackFile *pXVar10;
   
   uStack_40 = 0x1419e449a;
-  plVar14 = (long64 *)((ulonglong)local_2048 & 0xfffffffffffff000);
-  plVar14[0x400] = __security_cookie ^ (ulonglong)auStackY_3098;
+  plVar13 = (long64 *)((ulonglong)local_2048 & 0xfffffffffffff000);
+  plVar13[0x400] = __security_cookie ^ (ulonglong)auStackY_3098;
   bVar4 = Sys_IsDatabaseThread();
   if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x14e,
                        ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  iVar5 = XPak_FindPackIndexByName(param_2);
+  iVar5 = XPak_FindPackIndexByName(name);
   if ((iVar5 != 0x100) && (((longlong)iVar5 * 5 & 0x7ffffffffffffffU) != 0x7fffffff57acb8d)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x150,
                        ASSERT_TYPE_ASSERT,"( ( !XPak_FindPackFile( name ) ) )","( name ) = %s");
   }
-  pcVar8 = strchr(param_2,0x2f);
-  pcVar9 = pcVar8 + 1;
-  if (pcVar8 == (char *)0x0) {
-    pcVar9 = param_2;
+  pcVar7 = strchr(name,0x2f);
+  pcVar8 = pcVar7 + 1;
+  if (pcVar7 == (char *)0x0) {
+    pcVar8 = name;
   }
-  Core_strcpy((char *)(plVar14 + 2),0x40,pcVar9);
-  pcVar9 = strchr((char *)(plVar14 + 2),0x21);
-  if (pcVar9 != (char *)0x0) {
-    *pcVar9 = '\0';
+  Core_strcpy((char *)(plVar13 + 2),0x40,pcVar8);
+  pcVar8 = strchr((char *)(plVar13 + 2),0x21);
+  if (pcVar8 != (char *)0x0) {
+    *pcVar8 = '\0';
   }
-  Com_sprintf<260>((char (*) [260])(plVar14 + 10),"%s.%s");
-  FVar6 = FileStream_OpenFile(param_1,(char *)(plVar14 + 10),0x1b);
-  if (FVar6 == INVALID) {
+  Com_sprintf<260>((char (*) [260])(plVar13 + 10),"%s.%s");
+  handle = FileStream_OpenFile(folder,(char *)(plVar13 + 10),0x1b);
+  if (handle == INVALID) {
     Com_Printf(0x24,"xpak is missing: %s\n");
   }
   else {
     s_xpakEntryInfoStale = true;
-    FileStream_Easy_SeekSet(FVar6,0);
-    uVar10 = FileStream_Easy_Read(FVar6,plVar14 + 0x200,0x1000,plVar14,FILE_STREAM_TRACK_XPAK);
-    if (uVar10 < 800) {
+    FileStream_Easy_SeekSet(handle,0);
+    uVar9 = FileStream_Easy_Read(handle,plVar13 + 0x200,0x1000,plVar13,FILE_STREAM_TRACK_XPAK);
+    if (uVar9 < 800) {
       Com_PrintError(0x24,
                      "Error performing initial read from xpak file: %s. Readbytes is %d but expected %d.\n"
                     );
-      FileStream_CloseFile(FVar6);
+      FileStream_CloseFile(handle);
     }
     else {
-      if ((int)plVar14[0x200] != 0x4950414b) {
-        FileStream_CloseFile(FVar6);
+      if ((int)plVar13[0x200] != 0x4950414b) {
+        FileStream_CloseFile(handle);
         Sys_Error((ObfuscateErrorText)0x1441e58b8);
       }
-      if (*(short *)((longlong)plVar14 + 0x1006) == 0xd) {
-        if (plVar14[0x22a] == 0) {
-          FileStream_CloseFile(FVar6);
+      if (*(short *)((longlong)plVar13 + 0x1006) == 0xd) {
+        if (plVar13[0x22a] == 0) {
+          FileStream_CloseFile(handle);
           Com_Printf(0x24,"xpak is empty: %s\n");
           bVar4 = DB_IsLoadingDebugZone();
           if ((!bVar4) && ((ulonglong)(longlong)s_emptyPackFileCount < 0x100)) {
-            Core_strcpy(s_emptyPackFiles[s_emptyPackFileCount],0x40,param_2);
+            Core_strcpy(s_emptyPackFiles[s_emptyPackFileCount],0x40,name);
             s_emptyPackFileCount = s_emptyPackFileCount + 1;
           }
         }
         else {
-          if (plVar14[0x22a] * 0x18 != plVar14[0x22c]) {
+          if (plVar13[0x22a] * 0x18 != plVar13[0x22c]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x195,
                                ASSERT_TYPE_ASSERT,
                                "(header->indexSection.itemCount * ( int64_t )sizeof( XPakIndexEntry ) == header->indexSection.size)"
                                ,"%s");
           }
-          pXVar16 = (XPakLoadedPackFile *)0x0;
-          piVar13 = &s_loadedPackFiles[0].refCount;
-          pXVar11 = pXVar16;
+          pXVar14 = (XPakLoadedPackFile *)0x0;
+          piVar12 = &s_loadedPackFiles[0].refCount;
+          pXVar10 = pXVar14;
           do {
-            if (*piVar13 == 0) {
-              pXVar15 = s_loadedPackFiles + (longlong)pXVar11;
-              if (pXVar15 != (XPakLoadedPackFile *)0x0) goto LAB_1419e47a8;
+            if (*piVar12 == 0) {
+              dest = s_loadedPackFiles + (longlong)pXVar10;
+              if (dest != (XPakLoadedPackFile *)0x0) goto LAB_1419e47a8;
               break;
             }
-            uVar7 = (int)pXVar11 + 1;
-            pXVar11 = (XPakLoadedPackFile *)(ulonglong)uVar7;
-            piVar13 = piVar13 + 0x28;
-            pXVar15 = pXVar16;
-          } while (uVar7 < 0x100);
-          FileStream_CloseFile(FVar6);
+            uVar6 = (int)pXVar10 + 1;
+            pXVar10 = (XPakLoadedPackFile *)(ulonglong)uVar6;
+            piVar12 = piVar12 + 0x28;
+            dest = pXVar14;
+          } while (uVar6 < 0x100);
+          FileStream_CloseFile(handle);
           XPak_PrintLoadedPackFiles();
           Sys_Error((ObfuscateErrorText)0x1441e5a68);
 LAB_1419e47a8:
-          lVar12 = FileStream_Easy_FileSize(FVar6);
-          if (lVar12 < 1) {
+          lVar11 = FileStream_Easy_FileSize(handle);
+          if (lVar11 < 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x1ab,
                                ASSERT_TYPE_ASSERT,"( fileSize > 0 )",
                                "Invalid file size (%zd) for XPak %s");
           }
-          Core_strcpy(pXVar15->name,0x40,param_2);
-          lVar2 = plVar14[0x228];
-          lVar1 = plVar14[0x229];
-          (pXVar15->data).itemCount = plVar14[0x227];
-          (pXVar15->data).offset = lVar2;
-          lVar2 = plVar14[0x22a];
-          lVar3 = plVar14[0x22b];
-          (pXVar15->data).size = lVar1;
-          lVar1 = plVar14[0x22c];
-          (pXVar15->index).itemCount = lVar2;
-          (pXVar15->index).offset = lVar3;
-          lVar2 = plVar14[0x230];
-          lVar3 = plVar14[0x231];
-          (pXVar15->index).size = lVar1;
-          lVar1 = plVar14[0x232];
-          (pXVar15->meta).itemCount = lVar2;
-          (pXVar15->meta).offset = lVar3;
-          (pXVar15->meta).size = lVar1;
-          pXVar15->fh = FVar6;
-          pXVar15->fileSize = lVar12;
-          if (pXVar15->refCount != 0) {
+          Core_strcpy(dest->name,0x40,name);
+          lVar2 = plVar13[0x228];
+          lVar1 = plVar13[0x229];
+          (dest->data).itemCount = plVar13[0x227];
+          (dest->data).offset = lVar2;
+          lVar2 = plVar13[0x22a];
+          lVar3 = plVar13[0x22b];
+          (dest->data).size = lVar1;
+          lVar1 = plVar13[0x22c];
+          (dest->index).itemCount = lVar2;
+          (dest->index).offset = lVar3;
+          lVar2 = plVar13[0x230];
+          lVar3 = plVar13[0x231];
+          (dest->index).size = lVar1;
+          lVar1 = plVar13[0x232];
+          (dest->meta).itemCount = lVar2;
+          (dest->meta).offset = lVar3;
+          (dest->meta).size = lVar1;
+          dest->fh = handle;
+          dest->fileSize = lVar11;
+          if (dest->refCount != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x1b8,
                                ASSERT_TYPE_ASSERT,"(pak->refCount == 0)","%s");
           }
-          pXVar15->refCount = 1;
-          plVar14 = &s_loadedPackFiles[0].fileSize;
-          pXVar11 = pXVar16;
+          dest->refCount = 1;
+          plVar13 = &s_loadedPackFiles[0].fileSize;
+          pXVar10 = pXVar14;
           do {
-            if (*(int *)(plVar14 + 1) != 0) {
-              if (*plVar14 < 1) {
+            if (*(int *)(plVar13 + 1) != 0) {
+              if (*plVar13 < 1) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x465
                                    ,ASSERT_TYPE_ASSERT,"( fileSize > 0 )",
                                    "Invalid file size (%zd) for XPak %d \'%s\'");
               }
-              pXVar11 = (XPakLoadedPackFile *)(pXVar11->name + *plVar14);
+              pXVar10 = (XPakLoadedPackFile *)(pXVar10->name + *plVar13);
             }
-            uVar7 = (int)pXVar16 + 1;
-            pXVar16 = (XPakLoadedPackFile *)(ulonglong)uVar7;
-            plVar14 = plVar14 + 0x14;
-          } while (uVar7 < 0x100);
-          if (0xffffffff < (ulonglong)pXVar11 >> 0x14) {
+            uVar6 = (int)pXVar14 + 1;
+            pXVar14 = (XPakLoadedPackFile *)(ulonglong)uVar6;
+            plVar13 = plVar13 + 0x14;
+          } while (uVar6 < 0x100);
+          if (0xffffffff < (ulonglong)pXVar10 >> 0x14) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                                ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx"
                               );
           }
-          Stream_ValidateXPakPosition((uint)((ulonglong)pXVar11 >> 0x14));
+          Stream_ValidateXPakPosition((uint)((ulonglong)pXVar10 >> 0x14));
           Com_Printf(0x24,"XPak_AddPackFile: Added xpak file: %s (%lld items)\n");
         }
       }
       else {
-        FileStream_CloseFile(FVar6);
+        FileStream_CloseFile(handle);
         Com_PrintError(0x24,"xpak version mismatch, got %08x, expected %08x: %s. Ignoring...\n");
       }
     }
@@ -1027,23 +1027,23 @@ LAB_1419e47a8:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl XPak_AddPackFile(Sys_Folder param_1,char *param_2)
+void __cdecl XPak_AddPackFile(Sys_Folder folder,char *name)
 
 {
   uint *puVar1;
   bool bVar2;
   int iVar3;
   int iVar4;
-  FileStreamFileID FVar5;
-  uint uVar6;
-  longlong lVar7;
+  FileStreamFileID handle;
+  uint uVar5;
+  longlong lVar6;
+  char *pcVar7;
   char *pcVar8;
-  char *pcVar9;
-  long64 lVar10;
-  long64 lVar11;
-  XPakLoadedMultiVolumePackFile *pXVar12;
-  int *piVar13;
-  XPakLoadedMultiVolumePackFile *pXVar14;
+  long64 bufferSize;
+  long64 lVar9;
+  XPakLoadedMultiVolumePackFile *pXVar10;
+  int *piVar11;
+  XPakLoadedMultiVolumePackFile *dest;
   undefined1 auStackY_228 [32];
   char *local_1d8;
   char *local_1d0;
@@ -1057,19 +1057,19 @@ void __cdecl XPak_AddPackFile(Sys_Folder param_1,char *param_2)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_228;
-  local_1d0 = param_2;
+  local_1d0 = name;
   bVar2 = Sys_IsDatabaseThread();
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x1cb,
                        ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  iVar3 = XPak_FindPackIndexByName(param_2);
-  if ((iVar3 == 0x100) || (lVar7 = (longlong)iVar3, lVar7 * 0xa0 == -0x150a68e60)) {
+  iVar3 = XPak_FindPackIndexByName(name);
+  if ((iVar3 == 0x100) || (lVar6 = (longlong)iVar3, lVar6 * 0xa0 == -0x150a68e60)) {
     iVar3 = 0;
     if (0 < s_emptyPackFileCount) {
       do {
-        iVar4 = I_stricmp(param_2,s_emptyPackFiles[iVar3]);
+        iVar4 = I_stricmp(name,s_emptyPackFiles[iVar3]);
         if (iVar4 == 0) {
           Com_Printf(0x24,"XPak_AddPackFile: xpak is empty: %s\n");
           return;
@@ -1077,103 +1077,104 @@ void __cdecl XPak_AddPackFile(Sys_Folder param_1,char *param_2)
         iVar3 = iVar3 + 1;
       } while (iVar3 < s_emptyPackFileCount);
     }
-    iVar3 = XPak_FindMultiVolumePackIndexByName(param_2);
+    iVar3 = XPak_FindMultiVolumePackIndexByName(name);
     if ((iVar3 == 0x20) || ((longlong)iVar3 * 100 == -0x150a72e60)) {
-      pcVar8 = strchr(param_2,0x2f);
-      pcVar9 = pcVar8 + 1;
-      if (pcVar8 == (char *)0x0) {
-        pcVar9 = param_2;
+      pcVar7 = strchr(name,0x2f);
+      pcVar8 = pcVar7 + 1;
+      if (pcVar7 == (char *)0x0) {
+        pcVar8 = name;
       }
-      Core_strcpy(local_198,0x40,pcVar9);
-      pcVar9 = strchr(local_198,0x21);
-      if (pcVar9 != (char *)0x0) {
-        *pcVar9 = '\0';
+      Core_strcpy(local_198,0x40,pcVar8);
+      pcVar8 = strchr(local_198,0x21);
+      if (pcVar8 != (char *)0x0) {
+        *pcVar8 = '\0';
       }
       Com_sprintf<260>((char (*) [260])local_158,"%s.%s");
-      FVar5 = FileStream_OpenFile(param_1,local_158,1);
-      if (FVar5 == INVALID) {
-        XPak_AddPackFileInternal(param_1,param_2);
+      handle = FileStream_OpenFile(folder,local_158,1);
+      if (handle == INVALID) {
+        XPak_AddPackFileInternal(folder,name);
       }
       else {
         local_1c0 = 0;
         uStack_1b8 = 0;
         uStack_1b0 = 0;
         uStack_1a8 = 0;
-        lVar10 = FileStream_Easy_FileSize(FVar5);
-        if (lVar10 == 0) {
+        bufferSize = FileStream_Easy_FileSize(handle);
+        if (bufferSize == 0) {
           Com_Printf(0x24,"XPak_AddPackFile: multivolume xpak empty: %s\n");
-          FileStream_CloseFile(FVar5);
+          FileStream_CloseFile(handle);
         }
         else {
-          pcVar9 = Mem_Virtual_Alloc(lVar10 + 1,"XPak_AllocMem",TRACK_DEBUG);
-          local_1c8 = pcVar9;
-          lVar11 = FileStream_Easy_Read(FVar5,pcVar9,lVar10,(long64 *)0x0,FILE_STREAM_TRACK_XPAK);
-          if (lVar11 == lVar10) {
-            pcVar9[lVar11] = '\0';
-            FileStream_CloseFile(FVar5);
+          pcVar8 = Mem_Virtual_Alloc(bufferSize + 1,"XPak_AllocMem",TRACK_DEBUG);
+          local_1c8 = pcVar8;
+          lVar9 = FileStream_Easy_Read
+                            (handle,pcVar8,bufferSize,(long64 *)0x0,FILE_STREAM_TRACK_XPAK);
+          if (lVar9 == bufferSize) {
+            pcVar8[lVar9] = '\0';
+            FileStream_CloseFile(handle);
             Com_BeginParseSession(local_158);
-            local_1d8 = pcVar9;
-            pcVar8 = Com_Parse(&local_1d8);
+            local_1d8 = pcVar8;
+            pcVar7 = Com_Parse(&local_1d8);
             while (local_1d8 != (char *)0x0) {
-              XPak_AddPackFileInternal(param_1,pcVar8);
-              uVar6 = XPak_FindPackIndexByName(pcVar8);
-              if (uVar6 != 0x100) {
-                if ((int)uVar6 < 0) {
+              XPak_AddPackFileInternal(folder,pcVar7);
+              uVar5 = XPak_FindPackIndexByName(pcVar7);
+              if (uVar5 != 0x100) {
+                if ((int)uVar5 < 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",
                                      0x181,ASSERT_TYPE_ASSERT,"",
                                      "%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
                 }
-                if (0xff < uVar6) {
+                if (0xff < uVar5) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                      0x107,ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                                      "%s < %s\n\t%u, %u");
                 }
-                puVar1 = (uint *)((longlong)&local_1c0 + (ulonglong)(uVar6 >> 5) * 4);
-                *puVar1 = *puVar1 | 0x80000000U >> ((byte)uVar6 & 0x1f);
+                puVar1 = (uint *)((longlong)&local_1c0 + (ulonglong)(uVar5 >> 5) * 4);
+                *puVar1 = *puVar1 | 0x80000000U >> ((byte)uVar5 & 0x1f);
               }
-              pcVar8 = Com_Parse(&local_1d8);
-              param_2 = local_1d0;
-              pcVar9 = local_1c8;
+              pcVar7 = Com_Parse(&local_1d8);
+              name = local_1d0;
+              pcVar8 = local_1c8;
             }
-            pXVar14 = (XPakLoadedMultiVolumePackFile *)0x0;
+            dest = (XPakLoadedMultiVolumePackFile *)0x0;
             Com_EndParseSession();
-            Mem_Virtual_Free(pcVar9);
-            piVar13 = &s_loadedMultiVolumePackFiles[0].refCount;
-            pXVar12 = pXVar14;
+            Mem_Virtual_Free(pcVar8);
+            piVar11 = &s_loadedMultiVolumePackFiles[0].refCount;
+            pXVar10 = dest;
             do {
-              if (*piVar13 == 0) {
-                pXVar14 = s_loadedMultiVolumePackFiles + (longlong)pXVar12;
-                if (pXVar14 != (XPakLoadedMultiVolumePackFile *)0x0) goto LAB_1419e425c;
+              if (*piVar11 == 0) {
+                dest = s_loadedMultiVolumePackFiles + (longlong)pXVar10;
+                if (dest != (XPakLoadedMultiVolumePackFile *)0x0) goto LAB_1419e425c;
                 break;
               }
-              uVar6 = (int)pXVar12 + 1;
-              pXVar12 = (XPakLoadedMultiVolumePackFile *)(ulonglong)uVar6;
-              piVar13 = piVar13 + 0x19;
-            } while (uVar6 < 0x20);
+              uVar5 = (int)pXVar10 + 1;
+              pXVar10 = (XPakLoadedMultiVolumePackFile *)(ulonglong)uVar5;
+              piVar11 = piVar11 + 0x19;
+            } while (uVar5 < 0x20);
             XPak_PrintLoadedPackFiles();
             Sys_Error((ObfuscateErrorText)0x1441e5d50);
 LAB_1419e425c:
-            Core_strcpy(pXVar14->name,0x40,param_2);
-            if (pXVar14->refCount != 0) {
+            Core_strcpy(dest->name,0x40,name);
+            if (dest->refCount != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x22d,
                                  ASSERT_TYPE_ASSERT,"(mvpak->refCount == 0)","%s");
             }
-            pXVar14->refCount = 1;
-            *(undefined8 *)(pXVar14->loadedPaks).array = local_1c0;
-            *(undefined8 *)((pXVar14->loadedPaks).array + 2) = uStack_1b8;
-            *(undefined8 *)((pXVar14->loadedPaks).array + 4) = uStack_1b0;
-            *(undefined8 *)((pXVar14->loadedPaks).array + 6) = uStack_1a8;
+            dest->refCount = 1;
+            *(undefined8 *)(dest->loadedPaks).array = local_1c0;
+            *(undefined8 *)((dest->loadedPaks).array + 2) = uStack_1b8;
+            *(undefined8 *)((dest->loadedPaks).array + 4) = uStack_1b0;
+            *(undefined8 *)((dest->loadedPaks).array + 6) = uStack_1a8;
             Com_Printf(0x24,"XPak_AddPackFile: Added multivolume xpak file: %s\n");
           }
           else {
             Com_PrintError(0x24,
                            "Error performing initial read from xpak multivolume list file: %s. Readbytes is %d but expected %d.\n"
                           );
-            FileStream_CloseFile(FVar5);
-            Mem_Virtual_Free(pcVar9);
+            FileStream_CloseFile(handle);
+            Mem_Virtual_Free(pcVar8);
           }
         }
       }
@@ -1185,12 +1186,12 @@ LAB_1419e425c:
     }
   }
   else {
-    if (s_loadedPackFiles[lVar7].fh == INVALID) {
+    if (s_loadedPackFiles[lVar6].fh == INVALID) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x1d0,
                          ASSERT_TYPE_SANITY,"( pak->fh != FileStreamFileID::INVALID )","%s");
     }
-    s_loadedPackFiles[lVar7].refCount = s_loadedPackFiles[lVar7].refCount + 1;
+    s_loadedPackFiles[lVar6].refCount = s_loadedPackFiles[lVar6].refCount + 1;
     Com_Printf(0x24,"XPak_AddPackFile: already added: %s (ref: %d)\n");
   }
   return;
@@ -1200,7 +1201,7 @@ LAB_1419e425c:
 // 1419E9C80  XPak_RemovePackFileInternal  (xpak/xpak_game.cpp:566)
 // global s_xpakEntryInfoStale 150a77ae4 HighGlobal bool (1)
 
-int __cdecl XPak_RemovePackFileInternal(char *param_1)
+int __cdecl XPak_RemovePackFileInternal(char *name)
 
 {
   int *piVar1;
@@ -1214,7 +1215,7 @@ int __cdecl XPak_RemovePackFileInternal(char *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x239,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  iVar3 = XPak_FindPackIndexByName(param_1);
+  iVar3 = XPak_FindPackIndexByName(name);
   if (iVar3 == 0x100) {
     Com_Printf(0x24,"XPak_RemovePackFile: xpak file not found: %s\n");
     iVar3 = -1;
@@ -1246,7 +1247,7 @@ int __cdecl XPak_RemovePackFileInternal(char *param_1)
 
 // 1419E99A0  XPak_RemovePackFile  (xpak/xpak_game.cpp:605)
 
-int __cdecl XPak_RemovePackFile(char *param_1)
+int __cdecl XPak_RemovePackFile(char *name)
 
 {
   int *piVar1;
@@ -1266,8 +1267,8 @@ int __cdecl XPak_RemovePackFile(char *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x260,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  iVar3 = XPak_FindPackIndexByName(param_1);
-  iVar4 = XPak_FindMultiVolumePackIndexByName(param_1);
+  iVar3 = XPak_FindPackIndexByName(name);
+  iVar4 = XPak_FindMultiVolumePackIndexByName(name);
   if (iVar3 == 0x100) {
     if (iVar4 == 0x20) {
       Com_Printf(0x24,"XPak_RemovePackFile: xpak or multixpak file not found: %s\n");
@@ -1317,7 +1318,7 @@ int __cdecl XPak_RemovePackFile(char *param_1)
     }
   }
   else {
-    iVar3 = XPak_RemovePackFileInternal(param_1);
+    iVar3 = XPak_RemovePackFileInternal(name);
   }
   Sys_ProfEndNamedEvent();
   return iVar3;
@@ -1329,7 +1330,7 @@ int __cdecl XPak_RemovePackFile(char *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl XPak_AddPackFilesForZone(char *param_1)
+bool __cdecl XPak_AddPackFilesForZone(char *zoneName)
 
 {
   bool bVar1;
@@ -1338,8 +1339,8 @@ bool __cdecl XPak_AddPackFilesForZone(char *param_1)
   int iVar4;
   char *pcVar5;
   char *pcVar6;
-  Sys_Folder SVar7;
-  XHash_u_8 XVar8;
+  Sys_Folder folder;
+  XHash_u_8 XVar7;
   undefined1 auStackY_158 [32];
   char *local_128 [2];
   XHash local_118;
@@ -1360,7 +1361,7 @@ bool __cdecl XPak_AddPackFilesForZone(char *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x28e,
                        ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  XVar8.hashPacked = 0;
+  XVar7.hashPacked = 0;
   local_128[0] = (char *)0x0;
   bVar1 = false;
   RG_GetCurrentRegionCode();
@@ -1368,10 +1369,10 @@ bool __cdecl XPak_AddPackFilesForZone(char *param_1)
   iVar4 = SEH_GetCurrentLanguage();
   SEH_GetLanguageCode(iVar4);
   Com_sprintf<5>((char (*) [5])local_100,"%s_");
-  pcVar5 = strchr(param_1,0x2f);
+  pcVar5 = strchr(zoneName,0x2f);
   pcVar6 = pcVar5 + 1;
   if (pcVar5 == (char *)0x0) {
-    pcVar6 = param_1;
+    pcVar6 = zoneName;
   }
   Core_strcpy(&local_e8,0x40,pcVar6);
   pcVar6 = strchr(&local_e8,0x21);
@@ -1381,18 +1382,18 @@ bool __cdecl XPak_AddPackFilesForZone(char *param_1)
   local_118.name = (char *)0x0;
   pcVar6 = &local_e8;
   if (local_e8 != '\0') {
-    XVar8.hashPacked = 0xcbf29ce484222325;
+    XVar7.hashPacked = 0xcbf29ce484222325;
     do {
       iVar4 = (int)local_e8;
       if ((byte)(local_e8 + 0xbfU) < 0x1a) {
         iVar4 = iVar4 + 0x20;
       }
-      XVar8.hashPacked = (XVar8.hashPacked ^ (longlong)iVar4) * 0x100000001b3 & 0x7fffffffffffffff;
+      XVar7.hashPacked = (XVar7.hashPacked ^ (longlong)iVar4) * 0x100000001b3 & 0x7fffffffffffffff;
       pcVar6 = pcVar6 + 1;
       local_e8 = *pcVar6;
     } while (local_e8 != '\0');
   }
-  local_118.field1_0x8 = XVar8;
+  local_118.field1_0x8 = XVar7;
   DB_SetHashDebugName(&local_118,&local_e8,true);
   bVar2 = DB_IsLoadingDebugZone();
   if (bVar2) {
@@ -1402,7 +1403,7 @@ bool __cdecl XPak_AddPackFilesForZone(char *param_1)
   }
   else {
     pcVar6 = local_118.name;
-    XVar8 = local_118.field1_0x8;
+    XVar7 = local_118.field1_0x8;
     bVar2 = KeyValuePairs_GetNextValue("xpak_read",&local_118,local_128);
     if (bVar2) {
       bVar1 = true;
@@ -1411,22 +1412,22 @@ bool __cdecl XPak_AddPackFilesForZone(char *param_1)
         bVar3 = I_StartsWith(local_128[0],local_f8);
         if (bVar2) {
           if (bVar3) goto LAB_1419e4d74;
-          SVar7 = SF_PAKFILE_LOC;
+          folder = SF_PAKFILE_LOC;
         }
         else if (bVar3) {
 LAB_1419e4d74:
-          SVar7 = SF_ZONE_REGION;
+          folder = SF_ZONE_REGION;
         }
         else {
           Com_sprintf<128>((char (*) [128])local_a8,"%s%s");
           XPak_AddPackFile(SF_PAKFILE_LOC,local_a8);
           Com_sprintf<128>((char (*) [128])local_a8,"%s%s");
           XPak_AddPackFile(SF_ZONE_REGION,local_a8);
-          SVar7 = SF_PAKFILE;
+          folder = SF_PAKFILE;
         }
-        XPak_AddPackFile(SVar7,local_128[0]);
+        XPak_AddPackFile(folder,local_128[0]);
         local_118.name = pcVar6;
-        local_118.field1_0x8 = XVar8;
+        local_118.field1_0x8 = XVar7;
         bVar2 = KeyValuePairs_GetNextValue("xpak_read",&local_118,local_128);
       } while (bVar2);
     }
@@ -1442,7 +1443,7 @@ LAB_1419e4d74:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Removing unreachable block (ram,0x0001419ea159) */
 
-void __cdecl XPak_RemovePackFilesForZone(char *param_1)
+void __cdecl XPak_RemovePackFilesForZone(char *zoneName)
 
 {
   bool bVar1;
@@ -1451,13 +1452,13 @@ void __cdecl XPak_RemovePackFilesForZone(char *param_1)
   int iVar4;
   char *pcVar5;
   char *pcVar6;
-  ulong64 *puVar7;
+  ulong64 *flags;
   DB_AssetEntryPool *this;
-  uint uVar8;
-  ulong64 *puVar9;
-  uint uVar10;
-  long64 *plVar11;
-  XHash_u_8 XVar12;
+  uint uVar7;
+  ulong64 *puVar8;
+  uint blockOffset;
+  long64 *plVar9;
+  XHash_u_8 XVar10;
   undefined1 auStackY_168 [32];
   char *local_138 [2];
   XHash local_128;
@@ -1478,10 +1479,10 @@ void __cdecl XPak_RemovePackFilesForZone(char *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x2e3,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  pcVar5 = strchr(param_1,0x2f);
+  pcVar5 = strchr(zoneName,0x2f);
   pcVar6 = pcVar5 + 1;
   if (pcVar5 == (char *)0x0) {
-    pcVar6 = param_1;
+    pcVar6 = zoneName;
   }
   Core_strcpy(&local_108,0x40,pcVar6);
   pcVar6 = strchr(&local_108,0x21);
@@ -1518,8 +1519,8 @@ void __cdecl XPak_RemovePackFilesForZone(char *param_1)
     pcVar6 = SEH_GetLanguageCode(iVar4);
     pcVar5 = RG_GetCurrentRegionCode();
     local_138[0] = (char *)0x0;
-    plVar11 = (long64 *)local_128.name;
-    XVar12 = local_128.field1_0x8;
+    plVar9 = (long64 *)local_128.name;
+    XVar10 = local_128.field1_0x8;
     bVar2 = KeyValuePairs_GetNextValue("xpak_read",&local_128,local_138);
     if (bVar2) {
       do {
@@ -1541,8 +1542,8 @@ void __cdecl XPak_RemovePackFilesForZone(char *param_1)
         if (iVar4 == 0) {
           bVar1 = true;
         }
-        local_128.name = (char *)plVar11;
-        local_128.field1_0x8 = XVar12;
+        local_128.name = (char *)plVar9;
+        local_128.field1_0x8 = XVar10;
         bVar2 = KeyValuePairs_GetNextValue("xpak_read",&local_128,local_138);
       } while (bVar2);
       if (bVar1) {
@@ -1554,18 +1555,18 @@ void __cdecl XPak_RemovePackFilesForZone(char *param_1)
           if (((int)*(longlong *)((longlong)local_128.name + 0x48) == 0) &&
              (*(longlong *)local_128.name != 0)) {
             local_114.xpakIndex = local_118;
-            puVar7 = (ulong64 *)DB_GetAssetEntryUsedFlagsIncludingStashed();
+            flags = (ulong64 *)DB_GetAssetEntryUsedFlagsIncludingStashed();
             this = DB_GetAssetEntryPool();
-            uVar10 = 0;
-            uVar8 = 0;
-            puVar9 = puVar7;
+            blockOffset = 0;
+            uVar7 = 0;
+            puVar8 = flags;
             do {
               DB_AssetEntryPool::ForEachInBlock<InvalidateItemFunctor>
-                        (this,(DB_AssetEntryFlags *)puVar7,*puVar9,uVar10,&local_114);
-              uVar10 = uVar10 + 0x40;
-              uVar8 = uVar8 + 1;
-              puVar9 = puVar9 + 1;
-            } while (uVar8 < 0x1768);
+                        (this,(DB_AssetEntryFlags *)flags,*puVar8,blockOffset,&local_114);
+              blockOffset = blockOffset + 0x40;
+              uVar7 = uVar7 + 1;
+              puVar8 = puVar8 + 1;
+            } while (uVar7 < 0x1768);
           }
           local_118 = local_118 + 1;
           local_128.name = (char *)((longlong)local_128.name + 0xa0);
@@ -1710,61 +1711,60 @@ void __cdecl XPak_EndUsingWorkData(void)
 
 void __cdecl
 XPak_IndexReadCallback
-          (FileStreamRequestID param_1,FileStreamStatus param_2,long64 param_3,void *param_4)
+          (FileStreamRequestID id,FileStreamStatus result,long64 numBytesRead,void *user)
 
 {
-  *(uint *)param_4 = (param_2 != FINISHED) + 2;
+  *(uint *)user = (result != FINISHED) + 2;
   return;
 }
 
 
 // 1419E96D0  XPak_ReadIndexData  (xpak/xpak_game.cpp:945)
 
-void __cdecl XPak_ReadIndexData(XPakWorkContext *param_1,int param_2)
+void __cdecl XPak_ReadIndexData(XPakWorkContext *work,int buffer)
 
 {
-  int *piVar1;
-  bool bVar2;
+  int *user;
+  bool bVar1;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  uint uVar5;
-  longlong lVar6;
+  uint uVar4;
+  longlong lVar5;
   
-  if (1 < (uint)param_2) {
+  if (1 < (uint)buffer) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x3b2,
                        ASSERT_TYPE_ASSERT,"(unsigned)( buffer ) < (unsigned)( 2 )",
                        "buffer doesn\'t index XPAK_INDEX_BUFFER_COUNT\n\t%i not in [0, %i)");
   }
-  piVar1 = param_1->indexBufferState + param_2;
-  if (*piVar1 == 0) {
-    lVar6 = (param_1->pak->index).size - param_1->indexReadOffset;
-    iVar4 = (int)lVar6;
-    if (lVar6 + 0x80000000U < 0x100000000) {
-      iVar3 = 0x18000;
-      if (iVar4 < 0x18000) {
-        iVar3 = iVar4;
+  user = work->indexBufferState + buffer;
+  if (*user == 0) {
+    lVar5 = (work->pak->index).size - work->indexReadOffset;
+    iVar3 = (int)lVar5;
+    if (lVar5 + 0x80000000U < 0x100000000) {
+      iVar2 = 0x18000;
+      if (iVar3 < 0x18000) {
+        iVar2 = iVar3;
       }
-      uVar5 = iVar3 + 0x7fffU & 0xffff8000;
-      if (uVar5 != 0) {
-        param_1->indexBufferOffset[param_2] = param_1->indexReadOffset;
-        *piVar1 = 1;
+      uVar4 = iVar2 + 0x7fffU & 0xffff8000;
+      if (uVar4 != 0) {
+        work->indexBufferOffset[buffer] = work->indexReadOffset;
+        *user = 1;
         Sys_ProfBeginNamedEvent(0xff808080,"XPak_ReadIndexData: IO wait");
-        lVar6 = (longlong)(int)uVar5;
-        bVar2 = FileStream_AddRequest
-                          (param_1->pak->fh,(param_1->pak->index).offset + param_1->indexReadOffset,
-                           lVar6,param_1->indexBuffer + param_2,0,NORMAL,XPak_IndexReadCallback,
-                           piVar1,(FileStreamRequestID *)0x0,FILE_STREAM_TRACK_XPAK);
-        while (!bVar2) {
+        lVar5 = (longlong)(int)uVar4;
+        bVar1 = FileStream_AddRequest
+                          (work->pak->fh,(work->pak->index).offset + work->indexReadOffset,lVar5,
+                           work->indexBuffer + buffer,0,NORMAL,XPak_IndexReadCallback,user,
+                           (FileStreamRequestID *)0x0,FILE_STREAM_TRACK_XPAK);
+        while (!bVar1) {
           Sys_Sleep(0);
-          bVar2 = FileStream_AddRequest
-                            (param_1->pak->fh,
-                             (param_1->pak->index).offset + param_1->indexReadOffset,lVar6,
-                             param_1->indexBuffer + param_2,0,NORMAL,XPak_IndexReadCallback,piVar1,
+          bVar1 = FileStream_AddRequest
+                            (work->pak->fh,(work->pak->index).offset + work->indexReadOffset,lVar5,
+                             work->indexBuffer + buffer,0,NORMAL,XPak_IndexReadCallback,user,
                              (FileStreamRequestID *)0x0,FILE_STREAM_TRACK_XPAK);
         }
         Sys_ProfEndNamedEvent();
-        param_1->indexReadOffset = param_1->indexReadOffset + lVar6;
+        work->indexReadOffset = work->indexReadOffset + lVar5;
       }
       return;
     }
@@ -1780,29 +1780,29 @@ void __cdecl XPak_ReadIndexData(XPakWorkContext *param_1,int param_2)
 
 // 1419EA310  XPak_WaitReadIndexData  (xpak/xpak_game.cpp:972)
 
-void __cdecl XPak_WaitReadIndexData(XPakWorkContext *param_1,int param_2)
+void __cdecl XPak_WaitReadIndexData(XPakWorkContext *work,int buffer)
 
 {
   int iVar1;
   
-  if (1 < (uint)param_2) {
+  if (1 < (uint)buffer) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x3cd,
                        ASSERT_TYPE_ASSERT,"(unsigned)( buffer ) < (unsigned)( 2 )",
                        "buffer doesn\'t index XPAK_INDEX_BUFFER_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_1->indexBufferState[param_2] != 0) {
+  if (work->indexBufferState[buffer] != 0) {
     Sys_ProfBeginNamedEvent(0xff808080,"XPak_WaitReadIndexData: IO wait");
-    iVar1 = param_1->indexBufferState[param_2];
+    iVar1 = work->indexBufferState[buffer];
     while (iVar1 == 1) {
       Sys_CheckQuitRequest();
       Sys_Sleep(1);
-      iVar1 = param_1->indexBufferState[param_2];
+      iVar1 = work->indexBufferState[buffer];
     }
     Sys_ProfEndNamedEvent();
-    if (param_1->indexBufferState[param_2] == 3) {
+    if (work->indexBufferState[buffer] == 3) {
       Com_PrintError(0x24,"Error while reading xpak %s index data, offset %ld\n");
-      memset(param_1->indexBuffer + param_2,0xff,0x18000);
+      memset(work->indexBuffer + buffer,0xff,0x18000);
     }
     return;
   }
@@ -1814,84 +1814,84 @@ void __cdecl XPak_WaitReadIndexData(XPakWorkContext *param_1,int param_2)
 
 // 1419E5380  XPak_BeginIndexRead  (xpak/xpak_game.cpp:994)
 
-void __cdecl XPak_BeginIndexRead(XPakWorkContext *param_1,XPakLoadedPackFile *param_2)
+void __cdecl XPak_BeginIndexRead(XPakWorkContext *work,XPakLoadedPackFile *pak)
 
 {
   bool bVar1;
   int iVar2;
-  int *piVar3;
-  XPakIndexEntry (*paXVar4) [4096];
-  int iVar5;
-  uint uVar6;
-  longlong lVar7;
-  long64 *plVar8;
-  int *piVar9;
+  int *user;
+  XPakIndexEntry (*buf) [4096];
+  int iVar3;
+  uint uVar4;
+  longlong lVar5;
+  long64 *plVar6;
+  int *piVar7;
   uint local_res8;
   
-  if (param_1 == (XPakWorkContext *)0x0) {
+  if (work == (XPakWorkContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x3e5,
                        ASSERT_TYPE_ASSERT,"(work)","%s");
   }
-  if (param_2 == (XPakLoadedPackFile *)0x0) {
+  if (pak == (XPakLoadedPackFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x3e6,
                        ASSERT_TYPE_ASSERT,"(pak)","%s");
   }
-  if (param_1->pak != (XPakLoadedPackFile *)0x0) {
+  if (work->pak != (XPakLoadedPackFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",1000,
                        ASSERT_TYPE_ASSERT,"(work->pak == nullptr)","%s");
   }
-  param_1->pak = param_2;
-  param_1->indexReadOffset = 0;
-  param_1->activeBuffer = 0;
-  param_1->currentEntry = 0;
+  work->pak = pak;
+  work->indexReadOffset = 0;
+  work->activeBuffer = 0;
+  work->currentEntry = 0;
   local_res8 = 0;
-  piVar3 = param_1->indexBufferState;
-  plVar8 = param_1->indexBufferOffset;
-  paXVar4 = param_1->indexBuffer;
-  piVar9 = piVar3;
+  user = work->indexBufferState;
+  plVar6 = work->indexBufferOffset;
+  buf = work->indexBuffer;
+  piVar7 = user;
   while( true ) {
-    *piVar9 = 0;
+    *piVar7 = 0;
     if (1 < local_res8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x3b2,
                          ASSERT_TYPE_ASSERT,"(unsigned)( buffer ) < (unsigned)( 2 )",
                          "buffer doesn\'t index XPAK_INDEX_BUFFER_COUNT\n\t%i not in [0, %i)");
     }
-    lVar7 = (param_1->pak->index).size - param_1->indexReadOffset;
-    iVar5 = (int)lVar7;
-    if (0xffffffff < lVar7 + 0x80000000U) break;
+    lVar5 = (work->pak->index).size - work->indexReadOffset;
+    iVar3 = (int)lVar5;
+    if (0xffffffff < lVar5 + 0x80000000U) break;
     iVar2 = 0x18000;
-    if (iVar5 < 0x18000) {
-      iVar2 = iVar5;
+    if (iVar3 < 0x18000) {
+      iVar2 = iVar3;
     }
-    uVar6 = iVar2 + 0x7fffU & 0xffff8000;
-    if (uVar6 != 0) {
-      *plVar8 = param_1->indexReadOffset;
-      *piVar9 = 1;
+    uVar4 = iVar2 + 0x7fffU & 0xffff8000;
+    if (uVar4 != 0) {
+      *plVar6 = work->indexReadOffset;
+      *piVar7 = 1;
       Sys_ProfBeginNamedEvent(0xff808080,"XPak_ReadIndexData: IO wait");
-      lVar7 = (longlong)(int)uVar6;
+      lVar5 = (longlong)(int)uVar4;
       bVar1 = FileStream_AddRequest
-                        (param_1->pak->fh,(param_1->pak->index).offset + param_1->indexReadOffset,
-                         lVar7,paXVar4,0,NORMAL,XPak_IndexReadCallback,piVar3,
-                         (FileStreamRequestID *)0x0,FILE_STREAM_TRACK_XPAK);
+                        (work->pak->fh,(work->pak->index).offset + work->indexReadOffset,lVar5,buf,0
+                         ,NORMAL,XPak_IndexReadCallback,user,(FileStreamRequestID *)0x0,
+                         FILE_STREAM_TRACK_XPAK);
       while (!bVar1) {
         Sys_Sleep(0);
         bVar1 = FileStream_AddRequest
-                          (param_1->pak->fh,(param_1->pak->index).offset + param_1->indexReadOffset,
-                           lVar7,paXVar4,0,NORMAL,XPak_IndexReadCallback,piVar3,
-                           (FileStreamRequestID *)0x0,FILE_STREAM_TRACK_XPAK);
+                          (work->pak->fh,(work->pak->index).offset + work->indexReadOffset,lVar5,buf
+                           ,0,NORMAL,XPak_IndexReadCallback,user,(FileStreamRequestID *)0x0,
+                           FILE_STREAM_TRACK_XPAK);
       }
       Sys_ProfEndNamedEvent();
-      param_1->indexReadOffset = param_1->indexReadOffset + lVar7;
+      work->indexReadOffset = work->indexReadOffset + lVar5;
     }
     local_res8 = local_res8 + 1;
-    piVar3 = piVar3 + 1;
-    paXVar4 = paXVar4 + 1;
-    plVar8 = plVar8 + 1;
-    piVar9 = piVar9 + 1;
+    user = user + 1;
+    buf = buf + 1;
+    plVar6 = plVar6 + 1;
+    piVar7 = piVar7 + 1;
     if (1 < (int)local_res8) {
       return;
     }
@@ -1904,7 +1904,7 @@ void __cdecl XPak_BeginIndexRead(XPakWorkContext *param_1,XPakLoadedPackFile *pa
 
 // 1419E77D0  XPak_CurrentIndexEntry  (xpak/xpak_game.cpp:1015)
 
-bool __cdecl XPak_CurrentIndexEntry(XPakWorkContext *param_1,XPakIndexEntry *param_2)
+bool __cdecl XPak_CurrentIndexEntry(XPakWorkContext *work,XPakIndexEntry *entry)
 
 {
   ulong64 *puVar1;
@@ -1912,75 +1912,75 @@ bool __cdecl XPak_CurrentIndexEntry(XPakWorkContext *param_1,XPakIndexEntry *par
   longlong lVar3;
   ulonglong uVar4;
   
-  if (param_1->pak == (XPakLoadedPackFile *)0x0) {
+  if (work->pak == (XPakLoadedPackFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x3fa,
                        ASSERT_TYPE_ASSERT,"(work->pak)","%s");
   }
-  param_2->key = 0xffffffffffffffff;
-  uVar4 = (param_1->pak->index).itemCount;
-  if (param_1->currentEntry == uVar4) {
+  entry->key = 0xffffffffffffffff;
+  uVar4 = (work->pak->index).itemCount;
+  if (work->currentEntry == uVar4) {
     return false;
   }
-  if ((longlong)uVar4 <= (longlong)(ulonglong)param_1->currentEntry) {
+  if ((longlong)uVar4 <= (longlong)(ulonglong)work->currentEntry) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x401,
                        ASSERT_TYPE_ASSERT,"(work->currentEntry < work->pak->index.itemCount)","%s");
   }
-  XPak_WaitReadIndexData(param_1,param_1->activeBuffer);
-  uVar4 = (ulonglong)param_1->indexBufferOffset[param_1->activeBuffer] / 0x18;
-  if (uVar4 + 0x1000 <= (ulonglong)param_1->currentEntry) {
+  XPak_WaitReadIndexData(work,work->activeBuffer);
+  uVar4 = (ulonglong)work->indexBufferOffset[work->activeBuffer] / 0x18;
+  if (uVar4 + 0x1000 <= (ulonglong)work->currentEntry) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x406,
                        ASSERT_TYPE_ASSERT,
                        "(work->currentEntry < bufferEntryOffset + ( ( ( 96 * 1024 ) ) / sizeof( XPakIndexEntry ) ))"
                        ,"%s");
   }
-  lVar3 = ((longlong)param_1->activeBuffer * 0x1000 + (ulonglong)param_1->currentEntry) - uVar4;
-  puVar1 = (ulong64 *)((longlong)param_1 + lVar3 * 0x18 + 0x1000);
+  lVar3 = ((longlong)work->activeBuffer * 0x1000 + (ulonglong)work->currentEntry) - uVar4;
+  puVar1 = (ulong64 *)((longlong)work + lVar3 * 0x18 + 0x1000);
   uVar2 = puVar1[1];
-  param_2->key = *puVar1;
-  param_2->offset = uVar2;
-  param_2->size = *(long64 *)((longlong)param_1 + lVar3 * 0x18 + 0x1010);
+  entry->key = *puVar1;
+  entry->offset = uVar2;
+  entry->size = *(long64 *)((longlong)work + lVar3 * 0x18 + 0x1010);
   return true;
 }
 
 
 // 1419E8B10  XPak_NextIndexEntry  (xpak/xpak_game.cpp:1038)
 
-bool __cdecl XPak_NextIndexEntry(XPakWorkContext *param_1,XPakIndexEntry *param_2)
+bool __cdecl XPak_NextIndexEntry(XPakWorkContext *work,XPakIndexEntry *entry)
 
 {
   bool bVar1;
   uint uVar2;
   
-  if (param_1->pak == (XPakLoadedPackFile *)0x0) {
+  if (work->pak == (XPakLoadedPackFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x40f,
                        ASSERT_TYPE_ASSERT,"(work->pak)","%s");
   }
-  param_2->key = 0xffffffffffffffff;
-  if ((ulonglong)param_1->currentEntry == (param_1->pak->index).itemCount) {
+  entry->key = 0xffffffffffffffff;
+  if ((ulonglong)work->currentEntry == (work->pak->index).itemCount) {
     return false;
   }
-  uVar2 = param_1->currentEntry + 1;
-  param_1->currentEntry = uVar2;
+  uVar2 = work->currentEntry + 1;
+  work->currentEntry = uVar2;
   if ((uVar2 & 0xfff) == 0) {
-    param_1->indexBufferState[param_1->activeBuffer] = 0;
-    XPak_ReadIndexData(param_1,param_1->activeBuffer);
-    param_1->activeBuffer = param_1->activeBuffer + 1;
-    if (param_1->activeBuffer == 2) {
-      param_1->activeBuffer = 0;
+    work->indexBufferState[work->activeBuffer] = 0;
+    XPak_ReadIndexData(work,work->activeBuffer);
+    work->activeBuffer = work->activeBuffer + 1;
+    if (work->activeBuffer == 2) {
+      work->activeBuffer = 0;
     }
   }
-  bVar1 = XPak_CurrentIndexEntry(param_1,param_2);
+  bVar1 = XPak_CurrentIndexEntry(work,entry);
   return bVar1;
 }
 
 
 // 1419E7990  XPak_EndIndexRead  (xpak/xpak_game.cpp:1061)
 
-void __cdecl XPak_EndIndexRead(XPakWorkContext *param_1)
+void __cdecl XPak_EndIndexRead(XPakWorkContext *work)
 
 {
   int iVar1;
@@ -1988,14 +1988,14 @@ void __cdecl XPak_EndIndexRead(XPakWorkContext *param_1)
   XPakIndexEntry (*_Dst) [4096];
   uint uVar3;
   
-  if (param_1->pak == (XPakLoadedPackFile *)0x0) {
+  if (work->pak == (XPakLoadedPackFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x428,
                        ASSERT_TYPE_ASSERT,"(work->pak)","%s");
   }
   uVar3 = 0;
-  piVar2 = param_1->indexBufferState;
-  _Dst = param_1->indexBuffer;
+  piVar2 = work->indexBufferState;
+  _Dst = work->indexBuffer;
   do {
     if (*piVar2 == 1) {
       if (1 < uVar3) {
@@ -2026,7 +2026,7 @@ void __cdecl XPak_EndIndexRead(XPakWorkContext *param_1)
     _Dst = _Dst + 1;
     piVar2 = piVar2 + 1;
     if (1 < (int)uVar3) {
-      param_1->pak = (XPakLoadedPackFile *)0x0;
+      work->pak = (XPakLoadedPackFile *)0x0;
       return;
     }
   } while( true );
@@ -2039,41 +2039,41 @@ void __cdecl XPak_EndIndexRead(XPakWorkContext *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-XPakEntryInfo * __cdecl XPak_GetEntryInfo(StreamItemType param_1,uint param_2)
+XPakEntryInfo * __cdecl XPak_GetEntryInfo(StreamItemType type,uint itemPartIndex)
 
 {
   StreamKey *pSVar1;
   XModelSurfs *pXVar2;
   GfxImage *pGVar3;
   
-  if (param_1 == STREAM_ITEM_IMAGE) {
-    pGVar3 = DB_GetGfxImageAtIndex(param_2 >> 2);
-    return &pGVar3->streams[param_2 & 3].xpakEntry;
+  if (type == STREAM_ITEM_IMAGE) {
+    pGVar3 = DB_GetGfxImageAtIndex(itemPartIndex >> 2);
+    return &pGVar3->streams[itemPartIndex & 3].xpakEntry;
   }
-  if (param_1 != STREAM_ITEM_MESH) {
-    if (param_1 != STREAM_ITEM_GENERIC) {
+  if (type != STREAM_ITEM_MESH) {
+    if (type != STREAM_ITEM_GENERIC) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x448,
                          ASSERT_TYPE_ASSERT,"","unsupported StreamItemType %d");
     }
-    pSVar1 = DB_GetStreamKeyAtIndex(param_2);
+    pSVar1 = DB_GetStreamKeyAtIndex(itemPartIndex);
     return &pSVar1->xpakInfo;
   }
-  pXVar2 = DB_GetXModelSurfsAtIndex(param_2);
+  pXVar2 = DB_GetXModelSurfsAtIndex(itemPartIndex);
   return &pXVar2->xpakEntry;
 }
 
 
 // 1419E7650  XPak_ComputeFileBlockID  (xpak/xpak_game.cpp:1112)
 
-uint __cdecl XPak_ComputeFileBlockID(uint param_1,ulong64 param_2)
+uint __cdecl XPak_ComputeFileBlockID(uint xpakIndex,ulong64 xpakOffset)
 
 {
   long64 *plVar1;
   uint uVar2;
   
   uVar2 = 0;
-  if (param_1 != 0) {
+  if (xpakIndex != 0) {
     plVar1 = &s_loadedPackFiles[0].fileSize;
     do {
       if (*(int *)(plVar1 + 1) != 0) {
@@ -2083,14 +2083,14 @@ uint __cdecl XPak_ComputeFileBlockID(uint param_1,ulong64 param_2)
                              ASSERT_TYPE_ASSERT,"( fileSize > 0 )",
                              "Invalid file size (%zd) for XPak %d \'%s\'");
         }
-        param_2 = param_2 + *plVar1;
+        xpakOffset = xpakOffset + *plVar1;
       }
       uVar2 = uVar2 + 1;
       plVar1 = plVar1 + 0x14;
-    } while (uVar2 < param_1);
+    } while (uVar2 < xpakIndex);
   }
-  if (param_2 >> 0x14 < 0x100000000) {
-    return (uint)(param_2 >> 0x14);
+  if (xpakOffset >> 0x14 < 0x100000000) {
+    return (uint)(xpakOffset >> 0x14);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -2100,7 +2100,7 @@ uint __cdecl XPak_ComputeFileBlockID(uint param_1,ulong64 param_2)
 
 // 1419E8220  XPak_IndexEntries  (xpak/xpak_game.cpp:1266)
 
-void __cdecl XPak_IndexEntries(XPakWorkData *param_1,uint param_2)
+void __cdecl XPak_IndexEntries(XPakWorkData *inOutWorkData,uint itemPartCount)
 
 {
   ulonglong uVar1;
@@ -2109,10 +2109,10 @@ void __cdecl XPak_IndexEntries(XPakWorkData *param_1,uint param_2)
   uint uVar4;
   ulonglong uVar5;
   int *piVar6;
-  int iVar7;
-  ulonglong uVar8;
-  uint uVar9;
-  uint *puVar10;
+  int buffer;
+  ulonglong uVar7;
+  uint uVar8;
+  uint *puVar9;
   int local_res8;
   int *local_res18;
   XPakIndexEntry local_68;
@@ -2121,21 +2121,22 @@ void __cdecl XPak_IndexEntries(XPakWorkData *param_1,uint param_2)
   local_res18 = &s_loadedPackFiles[0xff].refCount;
   do {
     if (*local_res18 != 0) {
-      XPak_BeginIndexRead((XPakWorkContext *)param_1,(XPakLoadedPackFile *)(local_res18 + -0x26));
-      XPak_CurrentIndexEntry((XPakWorkContext *)param_1,&local_68);
-      uVar9 = 0;
-      if (param_2 != 0) {
-        puVar10 = &param_1->items[0].entryInfoLow;
+      XPak_BeginIndexRead((XPakWorkContext *)inOutWorkData,
+                          (XPakLoadedPackFile *)(local_res18 + -0x26));
+      XPak_CurrentIndexEntry((XPakWorkContext *)inOutWorkData,&local_68);
+      uVar8 = 0;
+      if (itemPartCount != 0) {
+        puVar9 = &inOutWorkData->items[0].entryInfoLow;
         uVar5 = local_68.size;
-        uVar8 = local_68.key;
+        uVar7 = local_68.key;
         do {
-          if ((*puVar10 == 0) && (puVar10[1] == 0)) {
+          if ((*puVar9 == 0) && (puVar9[1] == 0)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x47d,
                                ASSERT_TYPE_ASSERT,"(info->entryInfoLow || info->entryInfoHigh)","%s"
                               );
           }
-          puVar3 = *(ulonglong **)puVar10;
+          puVar3 = *(ulonglong **)puVar9;
           if (puVar3 == (ulonglong *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x506,
@@ -2143,36 +2144,38 @@ void __cdecl XPak_IndexEntries(XPakWorkData *param_1,uint param_2)
           }
           if (((uint)puVar3[3] >> 9 & 1) == 0) {
             uVar1 = *puVar3;
-            while (uVar8 < uVar1) {
-              if (*(longlong *)param_1 == 0) {
+            while (uVar7 < uVar1) {
+              if (*(longlong *)inOutWorkData == 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x40f
                                    ,ASSERT_TYPE_ASSERT,"(work->pak)","%s");
               }
               local_68.key = 0xffffffffffffffff;
               uVar5 = local_68.size;
-              uVar8 = local_68.key;
-              if ((ulonglong)*(uint *)&param_1->field_0x14 !=
-                  *(ulonglong *)(*(longlong *)param_1 + 0x58)) {
-                uVar4 = *(uint *)&param_1->field_0x14 + 1;
-                *(uint *)&param_1->field_0x14 = uVar4;
+              uVar7 = local_68.key;
+              if ((ulonglong)*(uint *)&inOutWorkData->field_0x14 !=
+                  *(ulonglong *)(*(longlong *)inOutWorkData + 0x58)) {
+                uVar4 = *(uint *)&inOutWorkData->field_0x14 + 1;
+                *(uint *)&inOutWorkData->field_0x14 = uVar4;
                 if ((uVar4 & 0xfff) == 0) {
                   *(undefined4 *)
-                   (&param_1->field_0x31010 + (longlong)*(int *)&param_1->field_0x10 * 4) = 0;
-                  XPak_ReadIndexData((XPakWorkContext *)param_1,*(int *)&param_1->field_0x10);
-                  *(int *)&param_1->field_0x10 = *(int *)&param_1->field_0x10 + 1;
-                  if (*(int *)&param_1->field_0x10 == 2) {
-                    *(undefined4 *)&param_1->field_0x10 = 0;
+                   (&inOutWorkData->field_0x31010 + (longlong)*(int *)&inOutWorkData->field_0x10 * 4
+                   ) = 0;
+                  XPak_ReadIndexData((XPakWorkContext *)inOutWorkData,
+                                     *(int *)&inOutWorkData->field_0x10);
+                  *(int *)&inOutWorkData->field_0x10 = *(int *)&inOutWorkData->field_0x10 + 1;
+                  if (*(int *)&inOutWorkData->field_0x10 == 2) {
+                    *(undefined4 *)&inOutWorkData->field_0x10 = 0;
                   }
                 }
-                XPak_CurrentIndexEntry((XPakWorkContext *)param_1,&local_68);
+                XPak_CurrentIndexEntry((XPakWorkContext *)inOutWorkData,&local_68);
                 uVar5 = local_68.size;
-                uVar8 = local_68.key;
+                uVar7 = local_68.key;
               }
             }
-            if (uVar8 == 0xffffffffffffffff) break;
-            if (uVar8 <= uVar1) {
-              if (uVar1 != uVar8) {
+            if (uVar7 == 0xffffffffffffffff) break;
+            if (uVar7 <= uVar1) {
+              if (uVar1 != uVar7) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x4e5
                                    ,ASSERT_TYPE_ASSERT,"(itemKey == inOutIndexEntry.key)","%s");
@@ -2185,25 +2188,25 @@ void __cdecl XPak_IndexEntries(XPakWorkData *param_1,uint param_2)
               puVar3[3] = puVar3[3] | ((ulonglong)((uint)((longlong)uVar5 >> 0x3f) & 1) | 2) << 8;
             }
           }
-          uVar9 = uVar9 + 1;
-          puVar10 = puVar10 + 4;
-        } while (uVar9 < param_2);
+          uVar8 = uVar8 + 1;
+          puVar9 = puVar9 + 4;
+        } while (uVar8 < itemPartCount);
       }
-      if (*(longlong *)param_1 == 0) {
+      if (*(longlong *)inOutWorkData == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x428,
                            ASSERT_TYPE_ASSERT,"(work->pak)","%s");
       }
-      iVar7 = 0;
-      piVar6 = (int *)&param_1->field_0x31010;
+      buffer = 0;
+      piVar6 = (int *)&inOutWorkData->field_0x31010;
       do {
         if (*piVar6 == 1) {
-          XPak_WaitReadIndexData((XPakWorkContext *)param_1,iVar7);
+          XPak_WaitReadIndexData((XPakWorkContext *)inOutWorkData,buffer);
         }
-        iVar7 = iVar7 + 1;
+        buffer = buffer + 1;
         piVar6 = piVar6 + 1;
-      } while (iVar7 < 2);
-      *(undefined8 *)param_1 = 0;
+      } while (buffer < 2);
+      *(undefined8 *)inOutWorkData = 0;
     }
     local_res8 = local_res8 + -1;
     local_res18 = local_res18 + -0x28;
@@ -2220,27 +2223,27 @@ void __cdecl XPak_IndexEntries(XPakWorkData *param_1,uint param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-char * __cdecl XPak_GetItemName(StreamItemType param_1,uint param_2)
+char * __cdecl XPak_GetItemName(StreamItemType type,uint partIndex)
 
 {
   StreamKey *pSVar1;
   XModelSurfs *pXVar2;
   GfxImage *pGVar3;
   
-  if (param_1 == STREAM_ITEM_IMAGE) {
-    pGVar3 = DB_GetGfxImageAtIndex(param_2 >> 2);
+  if (type == STREAM_ITEM_IMAGE) {
+    pGVar3 = DB_GetGfxImageAtIndex(partIndex >> 2);
     return pGVar3->name;
   }
-  if (param_1 != STREAM_ITEM_MESH) {
-    if (param_1 != STREAM_ITEM_GENERIC) {
+  if (type != STREAM_ITEM_MESH) {
+    if (type != STREAM_ITEM_GENERIC) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x51f,
                          ASSERT_TYPE_ASSERT,"","XPak_GetItemName(): Invalid item type %d.");
     }
-    pSVar1 = DB_GetStreamKeyAtIndex(param_2);
+    pSVar1 = DB_GetStreamKeyAtIndex(partIndex);
     return pSVar1->name;
   }
-  pXVar2 = DB_GetXModelSurfsAtIndex(param_2);
+  pXVar2 = DB_GetXModelSurfsAtIndex(partIndex);
   return pXVar2->name;
 }
 
@@ -2250,7 +2253,8 @@ char * __cdecl XPak_GetItemName(StreamItemType param_1,uint param_2)
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
 void __cdecl
-XPak_AddWorkItem(XPakWorkData *param_1,int param_2,StreamItemType param_3,uint *param_4,int param_5)
+XPak_AddWorkItem(XPakWorkData *work,int partIndex,StreamItemType type,uint *itemPartIndex,
+                int zoneIndex)
 
 {
   uint uVar1;
@@ -2258,7 +2262,7 @@ XPak_AddWorkItem(XPakWorkData *param_1,int param_2,StreamItemType param_3,uint *
   XPakEntryInfo *pXVar3;
   ItemInfo *pIVar4;
   
-  if (0x643ff < *param_4) {
+  if (0x643ff < *itemPartIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x528,
                        ASSERT_TYPE_ASSERT,
@@ -2267,27 +2271,27 @@ XPak_AddWorkItem(XPakWorkData *param_1,int param_2,StreamItemType param_3,uint *
                        "itemPartIndex doesn\'t index ARRAY_COUNT( work->items )\n\t%i not in [0, %i)"
                       );
   }
-  if (0xffffff < param_2) {
+  if (0xffffff < partIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x529,
                        ASSERT_TYPE_ASSERT,"(partIndex < ( 1 << 24 ))","%s");
   }
-  pIVar4 = param_1->items + *param_4;
+  pIVar4 = work->items + *itemPartIndex;
   uVar1._0_3_ = pIVar4->partIndex;
   uVar1._3_1_ = pIVar4->streamItemType;
   pIVar4->partIndex = (int3)(uVar1 & 0xff000000);
   pIVar4->streamItemType = (char)((uVar1 & 0xff000000) >> 0x18);
   uVar2._0_3_ = pIVar4->partIndex;
   uVar2._3_1_ = pIVar4->streamItemType;
-  uVar2 = uVar2 | param_2 & 0xffffffU;
+  uVar2 = uVar2 | partIndex & 0xffffffU;
   pIVar4->partIndex = (int3)uVar2;
   pIVar4->streamItemType = (char)(uVar2 >> 0x18);
-  pIVar4->streamItemType = param_3;
-  pXVar3 = XPak_GetEntryInfo(param_3,param_2);
+  pIVar4->streamItemType = type;
+  pXVar3 = XPak_GetEntryInfo(type,partIndex);
   pIVar4->entryInfoLow = (uint)pXVar3;
   pIVar4->entryInfoHigh = (uint)((ulonglong)pXVar3 >> 0x20);
-  pIVar4->zoneIndex = param_5;
-  *param_4 = *param_4 + 1;
+  pIVar4->zoneIndex = zoneIndex;
+  *itemPartIndex = *itemPartIndex + 1;
   return;
 }
 
@@ -2322,118 +2326,118 @@ XPak_AddWorkItem(XPakWorkData *param_1,int param_2,StreamItemType param_3,uint *
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
 void __cdecl
-XPak_AddWorkItemForAssetEntry(DB_AssetEntry *param_1,uint *param_2,XPakWorkData *param_3)
+XPak_AddWorkItemForAssetEntry(DB_AssetEntry *assetEntry,uint *itemPartIndex,XPakWorkData *work)
 
 {
   byte *pbVar1;
   uchar uVar2;
   undefined2 uVar3;
-  GfxImage *pGVar4;
-  XModelSurfs *pXVar5;
-  StreamKey *pSVar6;
-  GfxImageStreamData *pGVar7;
-  undefined8 uVar8;
-  uint uVar9;
-  uint uVar10;
+  GfxImage *image;
+  XModelSurfs *modelSurfs;
+  StreamKey *key;
+  GfxImageStreamData *pGVar4;
+  undefined8 uVar5;
+  uint uVar6;
+  uint uVar7;
   
-  uVar2 = param_1->m_type;
-  uVar9 = param_1->m_zoneIndex;
+  uVar2 = assetEntry->m_type;
+  uVar6 = assetEntry->m_zoneIndex;
   if (uVar2 == '\x0f') {
-    pGVar4 = (param_1->m_header).image;
-    if (pGVar4 == (GfxImage *)0x0) {
+    image = (assetEntry->m_header).image;
+    if (image == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x543,
                          ASSERT_TYPE_ASSERT,"(image)","%s");
     }
-    if ((pGVar4->flags >> 6 & 1) != 0) {
-      uVar9 = DB_GetGfxImageIndex(pGVar4);
-      uVar10 = 0;
-      if (pGVar4->streamedPartCount != '\0') {
+    if ((image->flags >> 6 & 1) != 0) {
+      uVar6 = DB_GetGfxImageIndex(image);
+      uVar7 = 0;
+      if (image->streamedPartCount != '\0') {
         do {
-          if (pGVar4->streams[uVar10].xpakEntry.key != 0) {
-            pGVar7 = pGVar4->streams + uVar10;
+          if (image->streams[uVar7].xpakEntry.key != 0) {
+            pGVar4 = image->streams + uVar7;
             INSERT(*pbVar1,0x7ffff,0x10,0x13);
-            (pGVar7->xpakEntry).xpakIndex = (byte)uVar8;
-            *(int7 *)&(pGVar7->xpakEntry).field_0x19 = SUB87(uVar8,1);
+            (pGVar4->xpakEntry).xpakIndex = (byte)uVar5;
+            *(int7 *)&(pGVar4->xpakEntry).field_0x19 = SUB87(uVar5,1);
             INSERT(*pbVar1,0x7ffff,0x23,0x13);
-            (pGVar7->xpakEntry).xpakIndex = (byte)uVar8;
-            *(int7 *)&(pGVar7->xpakEntry).field_0x19 = SUB87(uVar8,1);
-            pGVar4->streams[uVar10].xpakEntry.xpakIndex = 0;
-            pGVar7 = pGVar4->streams + uVar10;
+            (pGVar4->xpakEntry).xpakIndex = (byte)uVar5;
+            *(int7 *)&(pGVar4->xpakEntry).field_0x19 = SUB87(uVar5,1);
+            image->streams[uVar7].xpakEntry.xpakIndex = 0;
+            pGVar4 = image->streams + uVar7;
             INSERT(*pbVar1,0,8,1);
-            (pGVar7->xpakEntry).xpakIndex = (byte)uVar8;
-            *(int7 *)&(pGVar7->xpakEntry).field_0x19 = SUB87(uVar8,1);
+            (pGVar4->xpakEntry).xpakIndex = (byte)uVar5;
+            *(int7 *)&(pGVar4->xpakEntry).field_0x19 = SUB87(uVar5,1);
             INSERT(*pbVar1,0,9,1);
-            (pGVar7->xpakEntry).xpakIndex = (byte)uVar8;
-            *(int7 *)&(pGVar7->xpakEntry).field_0x19 = SUB87(uVar8,1);
-            pGVar4->streams[uVar10].xpakEntry.offset = 0;
-            pGVar4->streams[uVar10].xpakEntry.size = 0;
-            XPak_AddWorkItem(param_3,uVar10 + uVar9 * 4,STREAM_ITEM_IMAGE,param_2,
-                             param_1->m_zoneIndex);
+            (pGVar4->xpakEntry).xpakIndex = (byte)uVar5;
+            *(int7 *)&(pGVar4->xpakEntry).field_0x19 = SUB87(uVar5,1);
+            image->streams[uVar7].xpakEntry.offset = 0;
+            image->streams[uVar7].xpakEntry.size = 0;
+            XPak_AddWorkItem(work,uVar7 + uVar6 * 4,STREAM_ITEM_IMAGE,itemPartIndex,
+                             assetEntry->m_zoneIndex);
           }
-          uVar10 = uVar10 + 1;
-        } while (uVar10 < pGVar4->streamedPartCount);
+          uVar7 = uVar7 + 1;
+        } while (uVar7 < image->streamedPartCount);
       }
     }
   }
   else if (uVar2 == '\b') {
-    pXVar5 = (param_1->m_header).modelSurfs;
-    if (pXVar5 == (XModelSurfs *)0x0) {
+    modelSurfs = (assetEntry->m_header).modelSurfs;
+    if (modelSurfs == (XModelSurfs *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x559,
                          ASSERT_TYPE_ASSERT,"(mesh)","%s");
     }
-    if (pXVar5->shared == (XSurfaceShared *)0x0) {
+    if (modelSurfs->shared == (XSurfaceShared *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_db.h",0x2eb,
                          ASSERT_TYPE_ASSERT,"(modelSurfs->shared)","%s");
     }
-    if (((pXVar5->shared->flags & STREAMED) != NONE) && ((pXVar5->xpakEntry).key != 0)) {
+    if (((modelSurfs->shared->flags & STREAMED) != NONE) && ((modelSurfs->xpakEntry).key != 0)) {
       INSERT(*pbVar1,0x7ffff,0x10,0x13);
-      (pXVar5->xpakEntry).xpakIndex = (byte)uVar8;
-      *(int7 *)&(pXVar5->xpakEntry).field_0x19 = SUB87(uVar8,1);
+      (modelSurfs->xpakEntry).xpakIndex = (byte)uVar5;
+      *(int7 *)&(modelSurfs->xpakEntry).field_0x19 = SUB87(uVar5,1);
       INSERT(*pbVar1,0x7ffff,0x23,0x13);
-      (pXVar5->xpakEntry).xpakIndex = (byte)uVar8;
-      *(int7 *)&(pXVar5->xpakEntry).field_0x19 = SUB87(uVar8,1);
-      (pXVar5->xpakEntry).xpakIndex = 0;
+      (modelSurfs->xpakEntry).xpakIndex = (byte)uVar5;
+      *(int7 *)&(modelSurfs->xpakEntry).field_0x19 = SUB87(uVar5,1);
+      (modelSurfs->xpakEntry).xpakIndex = 0;
       INSERT(*pbVar1,0,8,1);
-      (pXVar5->xpakEntry).xpakIndex = (byte)uVar8;
-      *(int7 *)&(pXVar5->xpakEntry).field_0x19 = SUB87(uVar8,1);
+      (modelSurfs->xpakEntry).xpakIndex = (byte)uVar5;
+      *(int7 *)&(modelSurfs->xpakEntry).field_0x19 = SUB87(uVar5,1);
       INSERT(*pbVar1,0,9,1);
-      (pXVar5->xpakEntry).xpakIndex = (byte)uVar8;
-      *(int7 *)&(pXVar5->xpakEntry).field_0x19 = SUB87(uVar8,1);
-      (pXVar5->xpakEntry).offset = 0;
-      (pXVar5->xpakEntry).size = 0;
-      uVar10 = DB_GetXModelSurfsIndex(pXVar5);
-      XPak_AddWorkItem(param_3,uVar10,STREAM_ITEM_MESH,param_2,uVar9);
+      (modelSurfs->xpakEntry).xpakIndex = (byte)uVar5;
+      *(int7 *)&(modelSurfs->xpakEntry).field_0x19 = SUB87(uVar5,1);
+      (modelSurfs->xpakEntry).offset = 0;
+      (modelSurfs->xpakEntry).size = 0;
+      uVar7 = DB_GetXModelSurfsIndex(modelSurfs);
+      XPak_AddWorkItem(work,uVar7,STREAM_ITEM_MESH,itemPartIndex,uVar6);
       return;
     }
   }
   else if (uVar2 == 'b') {
-    pSVar6 = (param_1->m_header).streamKey;
-    if (pSVar6 == (StreamKey *)0x0) {
+    key = (assetEntry->m_header).streamKey;
+    if (key == (StreamKey *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x56a,
                          ASSERT_TYPE_ASSERT,"(streamKey)","%s");
     }
-    if (((pSVar6->flags & 2) == 0) && ((pSVar6->xpakInfo).key != 0)) {
+    if (((key->flags & 2) == 0) && ((key->xpakInfo).key != 0)) {
       INSERT(*pbVar1,0x7ffff,0x10,0x13);
-      (pSVar6->xpakInfo).xpakIndex = (byte)uVar8;
-      *(int7 *)&(pSVar6->xpakInfo).field_0x19 = SUB87(uVar8,1);
+      (key->xpakInfo).xpakIndex = (byte)uVar5;
+      *(int7 *)&(key->xpakInfo).field_0x19 = SUB87(uVar5,1);
       INSERT(*pbVar1,0x7ffff,0x23,0x13);
-      (pSVar6->xpakInfo).xpakIndex = (byte)uVar8;
-      *(int7 *)&(pSVar6->xpakInfo).field_0x19 = SUB87(uVar8,1);
-      (pSVar6->xpakInfo).xpakIndex = 0;
+      (key->xpakInfo).xpakIndex = (byte)uVar5;
+      *(int7 *)&(key->xpakInfo).field_0x19 = SUB87(uVar5,1);
+      (key->xpakInfo).xpakIndex = 0;
       INSERT(*pbVar1,0,8,1);
-      (pSVar6->xpakInfo).xpakIndex = (byte)uVar8;
-      *(int7 *)&(pSVar6->xpakInfo).field_0x19 = SUB87(uVar8,1);
+      (key->xpakInfo).xpakIndex = (byte)uVar5;
+      *(int7 *)&(key->xpakInfo).field_0x19 = SUB87(uVar5,1);
       INSERT(*pbVar1,0,9,1);
-      (pSVar6->xpakInfo).xpakIndex = (byte)uVar8;
-      *(int7 *)&(pSVar6->xpakInfo).field_0x19 = SUB87(uVar8,1);
-      (pSVar6->xpakInfo).offset = 0;
-      (pSVar6->xpakInfo).size = 0;
-      uVar10 = DB_GetStreamKeyIndex(pSVar6);
-      XPak_AddWorkItem(param_3,uVar10,STREAM_ITEM_GENERIC,param_2,uVar9);
+      (key->xpakInfo).xpakIndex = (byte)uVar5;
+      *(int7 *)&(key->xpakInfo).field_0x19 = SUB87(uVar5,1);
+      (key->xpakInfo).offset = 0;
+      (key->xpakInfo).size = 0;
+      uVar7 = DB_GetStreamKeyIndex(key);
+      XPak_AddWorkItem(work,uVar7,STREAM_ITEM_GENERIC,itemPartIndex,uVar6);
       return;
     }
   }
@@ -2446,64 +2450,64 @@ XPak_AddWorkItemForAssetEntry(DB_AssetEntry *param_1,uint *param_2,XPakWorkData 
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl XPak_PrintEntries(XPakLoadedPackFile *param_1)
+void __cdecl XPak_PrintEntries(XPakLoadedPackFile *pak)
 
 {
   longlong lVar1;
   uint uVar2;
   uint uVar3;
-  void *pvVar4;
-  ulonglong uVar5;
-  ulonglong uVar6;
-  longlong lVar7;
-  longlong lVar8;
+  void *buf;
+  ulonglong uVar4;
+  ulonglong size;
+  longlong lVar5;
+  longlong lVar6;
   undefined1 auStackY_898 [32];
   undefined1 local_838 [2048];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_898;
-  uVar6 = (param_1->meta).size + 0xfffU & 0xfffffffffffff000;
-  pvVar4 = Mem_Virtual_TryAlloc(uVar6,"XPak_PrintEntries",TRACK_DEBUG);
-  if (pvVar4 == (void *)0x0) {
+  size = (pak->meta).size + 0xfffU & 0xfffffffffffff000;
+  buf = Mem_Virtual_TryAlloc(size,"XPak_PrintEntries",TRACK_DEBUG);
+  if (buf == (void *)0x0) {
     Com_PrintError(0x23,"XPak_PrintEntries(): Failed to allocate read buffer memory\n");
   }
   else {
-    if (((ulonglong)pvVar4 & 0xfff) != 0) {
+    if (((ulonglong)buf & 0xfff) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x58e,
                          ASSERT_TYPE_ASSERT,"(IsAligned( readBuffer, 4096 ))","%s");
     }
     Com_Printf(0x24,"Meta Entries:\n");
-    FileStream_Easy_SeekSet(param_1->fh,(param_1->meta).offset);
-    uVar5 = FileStream_Easy_Read(param_1->fh,pvVar4,uVar6,(long64 *)0x0,FILE_STREAM_TRACK_XPAK);
-    if (uVar5 != uVar6) {
+    FileStream_Easy_SeekSet(pak->fh,(pak->meta).offset);
+    uVar4 = FileStream_Easy_Read(pak->fh,buf,size,(long64 *)0x0,FILE_STREAM_TRACK_XPAK);
+    if (uVar4 != size) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x593,
                          ASSERT_TYPE_ASSERT,"( bytesRead ) == ( metaSectionReadSize )",
                          "%s == %s\n\t%lli, %lli");
     }
-    lVar7 = 0;
-    lVar8 = lVar7;
-    if (0 < (param_1->meta).itemCount) {
+    lVar5 = 0;
+    lVar6 = lVar5;
+    if (0 < (pak->meta).itemCount) {
       do {
-        lVar1 = lVar7 + 0x10;
-        if ((longlong)uVar6 < lVar1) {
+        lVar1 = lVar5 + 0x10;
+        if ((longlong)size < lVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x597,
                              ASSERT_TYPE_ASSERT,
                              "( readBufferOffset + metaEntrySize ) <= ( metaSectionReadSize )",
                              "%s <= %s\n\t%lli, %lli");
         }
-        uVar3 = *(uint *)((longlong)pvVar4 + lVar7 + 8);
-        if ((longlong)uVar6 < (longlong)((ulonglong)uVar3 + lVar1)) {
+        uVar3 = *(uint *)((longlong)buf + lVar5 + 8);
+        if ((longlong)size < (longlong)((ulonglong)uVar3 + lVar1)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x59a,
                              ASSERT_TYPE_ASSERT,
                              "( readBufferOffset + metaEntry.size ) <= ( metaSectionReadSize )",
                              "%s <= %s\n\t%lli, %lli");
         }
-        memcpy(local_838,(void *)(lVar1 + (longlong)pvVar4),(ulonglong)uVar3);
-        lVar7 = lVar1 + (ulonglong)uVar3;
+        memcpy(local_838,(void *)(lVar1 + (longlong)buf),(ulonglong)uVar3);
+        lVar5 = lVar1 + (ulonglong)uVar3;
         uVar2 = 0x7ff;
         if (uVar3 < 0x7ff) {
           uVar2 = uVar3;
@@ -2514,16 +2518,16 @@ void __cdecl XPak_PrintEntries(XPakLoadedPackFile *param_1)
         }
         local_838[uVar2] = 0;
         Com_Printf(0x24,"Meta Entry key %zu %s\n");
-        lVar8 = lVar8 + 1;
-      } while (lVar8 < (param_1->meta).itemCount);
+        lVar6 = lVar6 + 1;
+      } while (lVar6 < (pak->meta).itemCount);
     }
-    if (lVar7 != (param_1->meta).size) {
+    if (lVar5 != (pak->meta).size) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x5a1,
                          ASSERT_TYPE_ASSERT,"( readBufferOffset ) == ( pak->meta.size )",
                          "%s == %s\n\t%lli, %lli");
     }
-    Mem_Virtual_Free(pvVar4);
+    Mem_Virtual_Free(buf);
   }
   return;
 }
@@ -2553,26 +2557,26 @@ void __cdecl XPak_BuildEntryInfo(void)
   int iVar2;
   int iVar3;
   int iVar4;
-  XPakEntryInfo *pXVar5;
-  longlong lVar6;
-  undefined8 uVar7;
-  dvar_t *pdVar8;
-  bool bVar9;
-  ulong64 *puVar10;
+  XPakEntryInfo *part;
+  longlong lVar5;
+  undefined8 uVar6;
+  dvar_t *pdVar7;
+  bool bVar8;
+  ulong64 *flags;
   DB_AssetEntryPool *this;
-  GfxImage *pGVar11;
-  uint uVar12;
-  uint uVar13;
-  int iVar14;
-  XPakLoadedPackFile *pXVar16;
-  uint uVar17;
-  ulong64 *puVar19;
-  Mem_PageRange MVar20;
-  ulonglong uVar21;
-  ItemInfo *pIVar22;
-  XPakWorkData *pXVar23;
-  uint uVar24;
-  uint uVar25;
+  GfxImage *pGVar9;
+  uint uVar10;
+  uint uVar11;
+  int iVar12;
+  XPakLoadedPackFile *pak;
+  uint uVar14;
+  ulong64 *puVar16;
+  Mem_PageRange pArray;
+  ulonglong uVar17;
+  ItemInfo *pIVar18;
+  XPakWorkData *pXVar19;
+  uint uVar20;
+  uint uVar21;
   undefined1 auStackY_f8 [32];
   XPak_CompareItemPartHashes local_a8;
   uint local_a4;
@@ -2586,20 +2590,20 @@ void __cdecl XPak_BuildEntryInfo(void)
   undefined8 local_60;
   StreamerMemLoan local_58;
   ulonglong local_38;
+  ulonglong uVar13;
   ulonglong uVar15;
-  ulonglong uVar18;
   
   local_60 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_f8;
   Sys_ProfBeginNamedEvent(0xff808080,"XPak_BuildEntryInfo");
-  bVar9 = Sys_IsDatabaseThread();
-  if (!bVar9) {
+  bVar8 = Sys_IsDatabaseThread();
+  if (!bVar8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x5c5,
                        ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  bVar9 = Stream_IsEnabled();
-  if (bVar9) {
+  bVar8 = Stream_IsEnabled();
+  if (bVar8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x5ca,
                        ASSERT_TYPE_ASSERT,"(!Stream_IsEnabled())","%s");
@@ -2611,8 +2615,8 @@ void __cdecl XPak_BuildEntryInfo(void)
     local_90 = Sys_Milliseconds();
     Com_Printf(0x24,"XPak_BuildEntryInfo: started\n");
     Stream_ClearValidityBits();
-    bVar9 = Sys_IsDatabaseThread();
-    if (!bVar9) {
+    bVar8 = Sys_IsDatabaseThread();
+    if (!bVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x37f,
                          ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
@@ -2628,17 +2632,17 @@ void __cdecl XPak_BuildEntryInfo(void)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",899,
                          ASSERT_TYPE_ASSERT,"(s_xpakWorkDataInUse == 1)","%s");
     }
-    bVar9 = Mem_Paged_CommitMemoryPartial
+    bVar8 = Mem_Paged_CommitMemoryPartial
                       ((uchar *)s_xpakWorkData,&s_xpakWorkData[1].field_0x7000,
                        (uchar *)s_xpakWorkData,(StreamerMemLoan *)0x0,&s_xpakWorkDataPageRange,
                        "XPakWorkData");
-    if (!bVar9) {
+    if (!bVar8) {
       Mem_Error_CannotAlloc_Dev
                 (STREAMER,"XPak_BeginUsingWorkData",
                  "c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x38a,
                  "Failed to allocate %zu bytes for XPak work data!");
     }
-    pXVar23 = s_xpakWorkData;
+    pXVar19 = s_xpakWorkData;
     if (s_xpakWorkDataPageRange.firstPageID == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x38d,
@@ -2666,206 +2670,205 @@ void __cdecl XPak_BuildEntryInfo(void)
     }
     memset(s_xpakWorkData,0,0x32000);
     DB_LockHashRead();
-    uVar18 = 0;
+    uVar15 = 0;
     local_98 = 0;
     local_a4 = 0;
-    local_70.work = pXVar23;
+    local_70.work = pXVar19;
     local_70.itemPartCount = &local_a4;
-    puVar10 = (ulong64 *)DB_GetAssetEntryUsedFlagsIncludingStashed();
+    flags = (ulong64 *)DB_GetAssetEntryUsedFlagsIncludingStashed();
     this = DB_GetAssetEntryPool();
-    uVar15 = uVar18;
-    puVar19 = puVar10;
-    uVar21 = uVar18;
+    uVar13 = uVar15;
+    puVar16 = flags;
+    uVar17 = uVar15;
     do {
       DB_AssetEntryPool::ForEachInBlock<<lambda_436323fd6ca1463ab7e52c53da1eaccb>_const_>
-                (this,(DB_AssetEntryFlags *)puVar10,*puVar19,(uint)uVar21,&local_70);
-      uVar21 = (ulonglong)((uint)uVar21 + 0x40);
-      uVar13 = (int)uVar15 + 1;
-      uVar15 = (ulonglong)uVar13;
-      puVar19 = puVar19 + 1;
-    } while (uVar13 < 0x1768);
+                (this,(DB_AssetEntryFlags *)flags,*puVar16,(uint)uVar17,&local_70);
+      uVar17 = (ulonglong)((uint)uVar17 + 0x40);
+      uVar11 = (int)uVar13 + 1;
+      uVar13 = (ulonglong)uVar11;
+      puVar16 = puVar16 + 1;
+    } while (uVar11 < 0x1768);
     DB_UnlockHashRead();
-    pXVar23 = local_88;
-    uVar13 = local_a4;
-    pIVar22 = local_88->itemScratch;
-    MVar20 = (Mem_PageRange)local_88->items;
-    local_80 = MVar20;
-    local_78 = pIVar22;
+    pXVar19 = local_88;
+    uVar11 = local_a4;
+    pIVar18 = local_88->itemScratch;
+    pArray = (Mem_PageRange)local_88->items;
+    local_80 = pArray;
+    local_78 = pIVar18;
     Sys_ProfBeginNamedEvent(0xff808080,"XPak_MergeSort");
     Algo_MergeSort<XPakWorkData::ItemInfo,205313,XPak_CompareItemPartHashes>
-              ((ItemInfo *)MVar20,&pIVar22,0,uVar13 - 1,local_a8);
+              ((ItemInfo *)pArray,&pIVar18,0,uVar11 - 1,local_a8);
     Sys_ProfEndNamedEvent();
-    XPak_IndexEntries(pXVar23,local_a4);
-    pdVar8 = DCONST_DVARINT_stream_xpakSimulateMissingAssets;
+    XPak_IndexEntries(pXVar19,local_a4);
+    pdVar7 = DCONST_DVARINT_stream_xpakSimulateMissingAssets;
     if (DCONST_DVARINT_stream_xpakSimulateMissingAssets == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_stream_xpakSimulateMissingAssets);
-    uVar13 = (pdVar8->current).integer;
-    local_a0 = uVar13;
+    uVar11 = (pdVar7->current).integer;
+    local_a0 = uVar11;
     if (local_a4 != 0) {
       do {
-        if (0x643ff < (uint)uVar18) {
+        if (0x643ff < (uint)uVar15) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x601,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( work->items ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( work->items )\n\t%i not in [0, %i)");
         }
-        pIVar22 = pXVar23->items + uVar18;
-        if ((pIVar22->entryInfoLow == 0) && (pIVar22->entryInfoHigh == 0)) {
+        pIVar18 = pXVar19->items + uVar15;
+        if ((pIVar18->entryInfoLow == 0) && (pIVar18->entryInfoHigh == 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x47d,
                              ASSERT_TYPE_ASSERT,"(info->entryInfoLow || info->entryInfoHigh)","%s");
         }
-        pXVar5 = *(XPakEntryInfo **)&pIVar22->entryInfoLow;
-        iVar14._0_3_ = pIVar22->partIndex;
-        iVar14._3_1_ = pIVar22->streamItemType;
-        XPak_GetItemName(iVar14._3_1_,(iVar14 << 8) >> 8);
-        if (pXVar5->valid == 0) {
+        part = *(XPakEntryInfo **)&pIVar18->entryInfoLow;
+        iVar12._0_3_ = pIVar18->partIndex;
+        iVar12._3_1_ = pIVar18->streamItemType;
+        XPak_GetItemName(iVar12._3_1_,(iVar12 << 8) >> 8);
+        if (part->valid == 0) {
           Com_Printf(0x24,"XPak_BuildEntryInfo: Found invalid part\n");
-          iVar1._0_3_ = pIVar22->partIndex;
-          iVar1._3_1_ = pIVar22->streamItemType;
+          iVar1._0_3_ = pIVar18->partIndex;
+          iVar1._3_1_ = pIVar18->streamItemType;
           if (iVar1._3_1_ == '\0') {
-            pGVar11 = DB_GetGfxImageAtIndex
-                                ((int)(((iVar1 << 8) >> 0x1f & 3U) + ((iVar1 << 8) >> 8)) >> 2);
+            pGVar9 = DB_GetGfxImageAtIndex
+                               ((int)(((iVar1 << 8) >> 0x1f & 3U) + ((iVar1 << 8) >> 8)) >> 2);
             Com_Printf(0x24,"Image: %s, Part: %d\n");
-            if ((pGVar11->flags >> 6 & 1) == 0) {
+            if ((pGVar9->flags >> 6 & 1) == 0) {
               Com_Printf(0x24,"Not streamed?\n");
             }
             else {
-              iVar14 = 0;
-              if (pGVar11->streamedPartCount != '\0') {
+              iVar12 = 0;
+              if (pGVar9->streamedPartCount != '\0') {
                 do {
                   Com_Printf(0x24,"Part %d %s\n");
-                  iVar14 = iVar14 + 1;
-                  uVar13 = local_a0;
-                } while (iVar14 < (int)(uint)pGVar11->streamedPartCount);
+                  iVar12 = iVar12 + 1;
+                  uVar11 = local_a0;
+                } while (iVar12 < (int)(uint)pGVar9->streamedPartCount);
               }
             }
           }
           Com_Printf(0x24,"key: %zu\n");
           Com_Printf(0x24,"Loaded XPaks:\n");
-          pXVar16 = s_loadedPackFiles + 0xff;
+          pak = s_loadedPackFiles + 0xff;
           do {
-            if (pXVar16->refCount != 0) {
+            if (pak->refCount != 0) {
               Com_Printf(0x24,"%s\n");
-              XPak_PrintEntries(pXVar16);
+              XPak_PrintEntries(pak);
             }
-            pXVar16 = pXVar16 + -1;
-          } while (0x150a68e5f < (longlong)pXVar16);
-          if (pXVar5->valid == 0) {
-            DB_Zones_GetZoneNameFromIndex(pIVar22->zoneIndex);
+            pak = pak + -1;
+          } while (0x150a68e5f < (longlong)pak);
+          if (part->valid == 0) {
+            DB_Zones_GetZoneNameFromIndex(pIVar18->zoneIndex);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x630,
                                ASSERT_TYPE_ASSERT,"( streamedPart->valid )",
                                "%s (%s) is not found from any XPak files");
           }
         }
-        if ((0 < (int)uVar13) && ((int)(uVar18 % (ulonglong)uVar13) == 0)) {
+        if ((0 < (int)uVar11) && ((int)(uVar15 % (ulonglong)uVar11) == 0)) {
           Com_Printf(0x24,"Clearing XPakEntryInfo for: %s\n");
-          XPak_ClearAdjacencyInfoForEntry(pXVar5);
-          pXVar5->offset = 0;
-          pXVar5->size = 0;
-          INSERT(pXVar5->xpakIndex,0x7ffff,0x10,0x13);
-          pXVar5->xpakIndex = (byte)uVar7;
-          *(int7 *)&pXVar5->field_0x19 = SUB87(uVar7,1);
-          INSERT(pXVar5->xpakIndex,0x7ffff,0x23,0x13);
-          pXVar5->xpakIndex = (byte)uVar7;
-          *(int7 *)&pXVar5->field_0x19 = SUB87(uVar7,1);
-          pXVar5->xpakIndex = 0;
-          INSERT(pXVar5->xpakIndex,0,8,1);
-          pXVar5->xpakIndex = (byte)uVar7;
-          *(int7 *)&pXVar5->field_0x19 = SUB87(uVar7,1);
-          INSERT(pXVar5->xpakIndex,0,9,1);
-          pXVar5->xpakIndex = (byte)uVar7;
-          *(int7 *)&pXVar5->field_0x19 = SUB87(uVar7,1);
+          XPak_ClearAdjacencyInfoForEntry(part);
+          part->offset = 0;
+          part->size = 0;
+          INSERT(part->xpakIndex,0x7ffff,0x10,0x13);
+          part->xpakIndex = (byte)uVar6;
+          *(int7 *)&part->field_0x19 = SUB87(uVar6,1);
+          INSERT(part->xpakIndex,0x7ffff,0x23,0x13);
+          part->xpakIndex = (byte)uVar6;
+          *(int7 *)&part->field_0x19 = SUB87(uVar6,1);
+          part->xpakIndex = 0;
+          INSERT(part->xpakIndex,0,8,1);
+          part->xpakIndex = (byte)uVar6;
+          *(int7 *)&part->field_0x19 = SUB87(uVar6,1);
+          INSERT(part->xpakIndex,0,9,1);
+          part->xpakIndex = (byte)uVar6;
+          *(int7 *)&part->field_0x19 = SUB87(uVar6,1);
         }
-        uVar7._0_1_ = pXVar5->xpakIndex;
-        uVar7._1_7_ = *(undefined7 *)&pXVar5->field_0x19;
-        if (ZPULL(uVar7,9,1) != 0) {
-          iVar2._0_3_ = pIVar22->partIndex;
-          iVar2._3_1_ = pIVar22->streamItemType;
-          Stream_SetItemXPakPosition
-                    (iVar2._3_1_,(iVar2 << 8) >> 8,(uint)uVar7 & 0xff,pXVar5->offset);
+        uVar6._0_1_ = part->xpakIndex;
+        uVar6._1_7_ = *(undefined7 *)&part->field_0x19;
+        if (ZPULL(uVar6,9,1) != 0) {
+          iVar2._0_3_ = pIVar18->partIndex;
+          iVar2._3_1_ = pIVar18->streamItemType;
+          Stream_SetItemXPakPosition(iVar2._3_1_,(iVar2 << 8) >> 8,(uint)uVar6 & 0xff,part->offset);
         }
-        uVar17 = (uint)uVar18 + 1;
-        uVar18 = (ulonglong)uVar17;
-        MVar20 = local_80;
-        pIVar22 = local_78;
-        pXVar23 = local_88;
-      } while (uVar17 < local_a4);
+        uVar14 = (uint)uVar15 + 1;
+        uVar15 = (ulonglong)uVar14;
+        pArray = local_80;
+        pIVar18 = local_78;
+        pXVar19 = local_88;
+      } while (uVar14 < local_a4);
     }
-    uVar13 = local_a4;
-    uVar15 = 0;
+    uVar11 = local_a4;
+    uVar13 = 0;
     Sys_ProfBeginNamedEvent(0xff808080,"XPak_MergeSort");
     Algo_MergeSort<XPakWorkData::ItemInfo,205313,XPak_CompareItemOffset>
-              ((ItemInfo *)MVar20,(ItemInfo (*) [205313])pIVar22,0,uVar13 - 1,
+              ((ItemInfo *)pArray,(ItemInfo (*) [205313])pIVar18,0,uVar11 - 1,
                (XPak_CompareItemOffset)local_a8);
     Sys_ProfEndNamedEvent();
     local_a0 = 0xffffffff;
-    uVar13 = 0x7ffff;
-    uVar17 = 0;
+    uVar11 = 0x7ffff;
+    uVar14 = 0;
     if (local_a4 != 0) {
       do {
-        if (0x643ff < (uint)uVar15) {
+        if (0x643ff < (uint)uVar13) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x65d,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( work->items ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( work->items )\n\t%i not in [0, %i)");
         }
-        pIVar22 = local_88->items + uVar15;
-        if ((pIVar22->entryInfoLow == 0) && (pIVar22->entryInfoHigh == 0)) {
+        pIVar18 = local_88->items + uVar13;
+        if ((pIVar18->entryInfoLow == 0) && (pIVar18->entryInfoHigh == 0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x47d,
                              ASSERT_TYPE_ASSERT,"(info->entryInfoLow || info->entryInfoHigh)","%s");
         }
-        lVar6 = *(longlong *)&pIVar22->entryInfoLow;
-        iVar3._0_3_ = pIVar22->partIndex;
-        iVar3._3_1_ = pIVar22->streamItemType;
-        uVar24 = iVar3 >> 0x18;
-        uVar12 = (iVar3 << 8) >> 8;
+        lVar5 = *(longlong *)&pIVar18->entryInfoLow;
+        iVar3._0_3_ = pIVar18->partIndex;
+        iVar3._3_1_ = pIVar18->streamItemType;
+        uVar20 = iVar3 >> 0x18;
+        uVar10 = (iVar3 << 8) >> 8;
         if (iVar3._3_1_ == '\0') {
-          DB_GetGfxImageAtIndex(uVar12 >> 2);
+          DB_GetGfxImageAtIndex(uVar10 >> 2);
         }
-        else if ((uVar24 & 0xff) == 1) {
-          DB_GetXModelSurfsAtIndex(uVar12);
+        else if ((uVar20 & 0xff) == 1) {
+          DB_GetXModelSurfsAtIndex(uVar10);
         }
         else {
-          if ((uVar24 & 0xff) != 2) {
+          if ((uVar20 & 0xff) != 2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x51f,
                                ASSERT_TYPE_ASSERT,"","XPak_GetItemName(): Invalid item type %d.");
           }
-          DB_GetStreamKeyAtIndex(uVar12);
+          DB_GetStreamKeyAtIndex(uVar10);
         }
-        if ((*(ulonglong *)(lVar6 + 0x18) & 0x7ffff0000) != 0x7ffff0000) {
+        if ((*(ulonglong *)(lVar5 + 0x18) & 0x7ffff0000) != 0x7ffff0000) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x663,
                              ASSERT_TYPE_ASSERT,
                              "( ( streamedPart->adjacentLeft == XPAK_ADJACENT_INVALID ) )",
                              "( itemName ) = %s");
         }
-        if (((uint)((ulonglong)*(undefined8 *)(lVar6 + 0x18) >> 0x23) & 0x7ffff) != 0x7ffff) {
+        if (((uint)((ulonglong)*(undefined8 *)(lVar5 + 0x18) >> 0x23) & 0x7ffff) != 0x7ffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x664,
                              ASSERT_TYPE_ASSERT,
                              "( ( streamedPart->adjacentRight == XPAK_ADJACENT_INVALID ) )",
                              "( itemName ) = %s");
         }
-        uVar21 = *(ulonglong *)(lVar6 + 0x18);
-        if ((uVar21 >> 9 & 1) != 0) {
-          iVar4._0_3_ = pIVar22->partIndex;
-          iVar4._3_1_ = pIVar22->streamItemType;
-          uVar25 = (iVar4 << 8) >> 8;
-          uVar12 = (uint)uVar21 & 0xff;
-          if (local_a0 == uVar12) {
-            *(ulonglong *)(lVar6 + 0x18) =
-                 ((ulonglong)(uVar13 & 0x7ffff) << 6 | (ulonglong)(uVar17 & 7)) << 10 |
-                 uVar21 & 0xfffffff80000e3ff;
+        uVar17 = *(ulonglong *)(lVar5 + 0x18);
+        if ((uVar17 >> 9 & 1) != 0) {
+          iVar4._0_3_ = pIVar18->partIndex;
+          iVar4._3_1_ = pIVar18->streamItemType;
+          uVar21 = (iVar4 << 8) >> 8;
+          uVar10 = (uint)uVar17 & 0xff;
+          if (local_a0 == uVar10) {
+            *(ulonglong *)(lVar5 + 0x18) =
+                 ((ulonglong)(uVar11 & 0x7ffff) << 6 | (ulonglong)(uVar14 & 7)) << 10 |
+                 uVar17 & 0xfffffff80000e3ff;
             if (local_98 == 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x670,
@@ -2874,47 +2877,47 @@ void __cdecl XPak_BuildEntryInfo(void)
             *(ulonglong *)(local_98 + 0x18) = *(ulonglong *)(local_98 + 0x18) & 0xffc00007ffff1fff;
             *(ulonglong *)(local_98 + 0x18) =
                  *(ulonglong *)(local_98 + 0x18) |
-                 ((ulonglong)(uVar25 & 0x7ffff) << 0x16 | (ulonglong)(uVar24 & 7)) << 0xd;
-            if ((ulonglong)((uint)((ulonglong)*(undefined8 *)(lVar6 + 0x18) >> 0x10) & 0x7ffff) !=
-                (longlong)(int)uVar13) {
+                 ((ulonglong)(uVar21 & 0x7ffff) << 0x16 | (ulonglong)(uVar20 & 7)) << 0xd;
+            if ((ulonglong)((uint)((ulonglong)*(undefined8 *)(lVar5 + 0x18) >> 0x10) & 0x7ffff) !=
+                (longlong)(int)uVar11) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x673,
                                  ASSERT_TYPE_ASSERT,"(streamedPart->adjacentLeft == leftPartIndex)",
                                  "%s");
             }
             if ((ulonglong)((uint)((ulonglong)*(undefined8 *)(local_98 + 0x18) >> 0x23) & 0x7ffff)
-                != (longlong)(int)uVar25) {
+                != (longlong)(int)uVar21) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x674,
                                  ASSERT_TYPE_ASSERT,
                                  "(leftStreamedPart->adjacentRight == itemPartIndex)","%s");
             }
-            if ((*(uint *)(lVar6 + 0x18) >> 10 & 7) != uVar17) {
+            if ((*(uint *)(lVar5 + 0x18) >> 10 & 7) != uVar14) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x675,
                                  ASSERT_TYPE_ASSERT,
                                  "(streamedPart->adjacentLeftType == ( uint )leftPartType)","%s");
             }
-            uVar12 = local_a0;
-            if ((*(uint *)(local_98 + 0x18) >> 0xd & 7) != (uVar24 & 0xff)) {
+            uVar10 = local_a0;
+            if ((*(uint *)(local_98 + 0x18) >> 0xd & 7) != (uVar20 & 0xff)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x676,
                                  ASSERT_TYPE_ASSERT,
                                  "(leftStreamedPart->adjacentRightType == ( uint )type)","%s");
             }
           }
-          local_a0 = uVar12;
-          uVar17 = uVar24 & 0xff;
-          uVar13 = uVar25;
-          local_98 = lVar6;
+          local_a0 = uVar10;
+          uVar14 = uVar20 & 0xff;
+          uVar11 = uVar21;
+          local_98 = lVar5;
         }
-        uVar12 = (uint)uVar15 + 1;
-        uVar15 = (ulonglong)uVar12;
-      } while (uVar12 < local_a4);
+        uVar10 = (uint)uVar13 + 1;
+        uVar13 = (ulonglong)uVar10;
+      } while (uVar10 < local_a4);
     }
     s_xpakEntryInfoStale = false;
-    bVar9 = Sys_IsDatabaseThread();
-    if (!bVar9) {
+    bVar8 = Sys_IsDatabaseThread();
+    if (!bVar8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x395,
                          ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
@@ -2952,38 +2955,38 @@ void __cdecl XPak_BuildEntryInfo(void)
 void __cdecl XPak_InvalidateItems(void)
 
 {
-  ulong64 *puVar1;
+  ulong64 *flags;
   DB_AssetEntryPool *this;
-  uint uVar2;
-  ulong64 *puVar3;
-  uint uVar4;
-  uint uVar5;
+  uint uVar1;
+  ulong64 *puVar2;
+  uint blockOffset;
+  uint uVar3;
   InvalidateItemFunctor local_res8 [2];
   long64 *local_res10;
   
   Sys_ProfBeginNamedEvent(0xff808080,"XPak_InvalidateItems");
   DB_LockHashRead();
-  uVar5 = 0;
+  uVar3 = 0;
   local_res10 = &s_loadedPackFiles[0].data.size;
   do {
     if (((int)local_res10[9] == 0) && (*local_res10 != 0)) {
-      local_res8[0].xpakIndex = uVar5;
-      puVar1 = (ulong64 *)DB_GetAssetEntryUsedFlagsIncludingStashed();
+      local_res8[0].xpakIndex = uVar3;
+      flags = (ulong64 *)DB_GetAssetEntryUsedFlagsIncludingStashed();
       this = DB_GetAssetEntryPool();
-      uVar4 = 0;
-      uVar2 = 0;
-      puVar3 = puVar1;
+      blockOffset = 0;
+      uVar1 = 0;
+      puVar2 = flags;
       do {
         DB_AssetEntryPool::ForEachInBlock<InvalidateItemFunctor>
-                  (this,(DB_AssetEntryFlags *)puVar1,*puVar3,uVar4,local_res8);
-        uVar4 = uVar4 + 0x40;
-        uVar2 = uVar2 + 1;
-        puVar3 = puVar3 + 1;
-      } while (uVar2 < 0x1768);
+                  (this,(DB_AssetEntryFlags *)flags,*puVar2,blockOffset,local_res8);
+        blockOffset = blockOffset + 0x40;
+        uVar1 = uVar1 + 1;
+        puVar2 = puVar2 + 1;
+      } while (uVar1 < 0x1768);
     }
-    uVar5 = uVar5 + 1;
+    uVar3 = uVar3 + 1;
     local_res10 = local_res10 + 0x14;
-  } while (uVar5 < 0x100);
+  } while (uVar3 < 0x100);
   DB_UnlockHashRead();
   Sys_ProfEndNamedEvent();
   return;
@@ -2994,7 +2997,7 @@ void __cdecl XPak_InvalidateItems(void)
 
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-void __cdecl XPak_ClearAdjacencyInfoForEntry(XPakEntryInfo *param_1)
+void __cdecl XPak_ClearAdjacencyInfoForEntry(XPakEntryInfo *part)
 
 {
   byte *pbVar1;
@@ -3007,14 +3010,14 @@ void __cdecl XPak_ClearAdjacencyInfoForEntry(XPakEntryInfo *param_1)
   uint uVar8;
   byte bVar9;
   
-  pbVar1 = &param_1->xpakIndex;
-  uVar6._0_1_ = param_1->xpakIndex;
-  uVar6._1_7_ = *(undefined7 *)&param_1->field_0x19;
-  if (param_1->valid != 0) {
+  pbVar1 = &part->xpakIndex;
+  uVar6._0_1_ = part->xpakIndex;
+  uVar6._1_7_ = *(undefined7 *)&part->field_0x19;
+  if (part->valid != 0) {
     uVar8 = 0;
     bVar9 = 3;
-    if (param_1->adjacentLeft != 0x7ffff) {
-      pXVar5 = XPak_GetEntryInfo(ZPULL(uVar6,10,3),param_1->adjacentLeft);
+    if (part->adjacentLeft != 0x7ffff) {
+      pXVar5 = XPak_GetEntryInfo(ZPULL(uVar6,10,3),part->adjacentLeft);
       if (pXVar5->valid == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x6e3,
@@ -3022,13 +3025,12 @@ void __cdecl XPak_ClearAdjacencyInfoForEntry(XPakEntryInfo *param_1)
       }
       uVar2._0_1_ = pXVar5->xpakIndex;
       uVar2._1_7_ = *(undefined7 *)&pXVar5->field_0x19;
-      uVar6 = (uVar2 ^ *(ulonglong *)&param_1->xpakIndex) & 0x3ffff800000000 ^ uVar2;
+      uVar6 = (uVar2 ^ *(ulonglong *)&part->xpakIndex) & 0x3ffff800000000 ^ uVar2;
       *(ulonglong *)&pXVar5->xpakIndex = uVar6;
       bVar9 = pXVar5->adjacentRightType;
       uVar8 = ZPULL(uVar2,0x23,0x13);
-      *(ulonglong *)&pXVar5->xpakIndex =
-           ((uint)uVar2 ^ *(uint *)&param_1->xpakIndex) & 0xe000 ^ uVar6;
-      uVar6 = *(ulonglong *)&param_1->xpakIndex;
+      *(ulonglong *)&pXVar5->xpakIndex = ((uint)uVar2 ^ *(uint *)&part->xpakIndex) & 0xe000 ^ uVar6;
+      uVar6 = *(ulonglong *)&part->xpakIndex;
     }
     uVar4 = (uint)(uVar6 >> 0x23);
     if ((uVar4 & 0x7ffff) != 0x7ffff) {
@@ -3038,8 +3040,8 @@ void __cdecl XPak_ClearAdjacencyInfoForEntry(XPakEntryInfo *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x6f1,
                            ASSERT_TYPE_ASSERT,"(rightPart->valid)","%s");
       }
-      uVar7._0_1_ = param_1->xpakIndex;
-      uVar7._1_7_ = *(undefined7 *)&param_1->field_0x19;
+      uVar7._0_1_ = part->xpakIndex;
+      uVar7._1_7_ = *(undefined7 *)&part->field_0x19;
       if (ZPULL(uVar7,0x10,0x13) != 0x7ffff) {
         if (bVar9 != pXVar5->adjacentLeftType) {
                     /* WARNING: Subroutine does not return */
@@ -3053,18 +3055,18 @@ void __cdecl XPak_ClearAdjacencyInfoForEntry(XPakEntryInfo *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x6f5,
                              ASSERT_TYPE_ASSERT,"(oldRight == rightPart->adjacentLeft)","%s");
         }
-        uVar7 = *(ulonglong *)&param_1->xpakIndex;
+        uVar7 = *(ulonglong *)&part->xpakIndex;
       }
       *(ulonglong *)&pXVar5->xpakIndex =
            *(ulonglong *)&pXVar5->xpakIndex ^
            (*(ulonglong *)&pXVar5->xpakIndex ^ uVar7) & 0x7ffff0000;
       *(ulonglong *)&pXVar5->xpakIndex =
            (ulonglong)
-           (((uint)*(ulonglong *)&pXVar5->xpakIndex ^ *(uint *)&param_1->xpakIndex) & 0x1c00) ^
+           (((uint)*(ulonglong *)&pXVar5->xpakIndex ^ *(uint *)&part->xpakIndex) & 0x1c00) ^
            *(ulonglong *)&pXVar5->xpakIndex;
-      uVar6 = *(ulonglong *)&param_1->xpakIndex;
+      uVar6 = *(ulonglong *)&part->xpakIndex;
     }
-    *(ulonglong *)&param_1->xpakIndex = uVar6 | 0x3fffffffff0000;
+    *(ulonglong *)&part->xpakIndex = uVar6 | 0x3fffffffff0000;
   }
   return;
 }
@@ -3074,7 +3076,7 @@ void __cdecl XPak_ClearAdjacencyInfoForEntry(XPakEntryInfo *param_1)
 
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-void __cdecl XPak_PatchAdjacencyInfoForEntry(XPakEntryInfo *param_1,uint param_2)
+void __cdecl XPak_PatchAdjacencyInfoForEntry(XPakEntryInfo *part,uint itemPartIndex)
 
 {
   byte *pbVar1;
@@ -3085,14 +3087,14 @@ void __cdecl XPak_PatchAdjacencyInfoForEntry(XPakEntryInfo *param_1,uint param_2
   uint uVar6;
   byte bVar7;
   
-  pbVar1 = &param_1->xpakIndex;
-  uVar5._0_1_ = param_1->xpakIndex;
-  uVar5._1_7_ = *(undefined7 *)&param_1->field_0x19;
-  if (param_1->valid != 0) {
+  pbVar1 = &part->xpakIndex;
+  uVar5._0_1_ = part->xpakIndex;
+  uVar5._1_7_ = *(undefined7 *)&part->field_0x19;
+  if (part->valid != 0) {
     uVar6 = 0;
     bVar7 = 3;
-    if (param_1->adjacentLeft != 0x7ffff) {
-      pXVar4 = XPak_GetEntryInfo(ZPULL(uVar5,10,3),param_1->adjacentLeft);
+    if (part->adjacentLeft != 0x7ffff) {
+      pXVar4 = XPak_GetEntryInfo(ZPULL(uVar5,10,3),part->adjacentLeft);
       if (pXVar4->valid == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x710,
@@ -3103,8 +3105,8 @@ void __cdecl XPak_PatchAdjacencyInfoForEntry(XPakEntryInfo *param_1,uint param_2
       bVar7 = pXVar4->adjacentRightType;
       uVar6 = ZPULL(uVar2,0x23,0x13);
       *(ulonglong *)&pXVar4->xpakIndex =
-           ((ulonglong)param_2 << 0x23 ^ uVar2) & 0x3ffff800000000 ^ uVar2;
-      uVar5 = *(ulonglong *)&param_1->xpakIndex;
+           ((ulonglong)itemPartIndex << 0x23 ^ uVar2) & 0x3ffff800000000 ^ uVar2;
+      uVar5 = *(ulonglong *)&part->xpakIndex;
     }
     uVar3 = (uint)(uVar5 >> 0x23);
     if ((uVar3 & 0x7ffff) != 0x7ffff) {
@@ -3114,7 +3116,7 @@ void __cdecl XPak_PatchAdjacencyInfoForEntry(XPakEntryInfo *param_1,uint param_2
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x71d,
                            ASSERT_TYPE_ASSERT,"(rightPart->valid)","%s");
       }
-      if (param_1->adjacentLeft != 0x7ffff) {
+      if (part->adjacentLeft != 0x7ffff) {
         if (bVar7 != pXVar4->adjacentLeftType) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x720,
@@ -3132,7 +3134,7 @@ void __cdecl XPak_PatchAdjacencyInfoForEntry(XPakEntryInfo *param_1,uint param_2
       pXVar4->xpakIndex = (byte)uVar2;
       *(int7 *)&pXVar4->field_0x19 = SUB87(uVar2,1);
       *(ulonglong *)&pXVar4->xpakIndex =
-           *(ulonglong *)&pXVar4->xpakIndex | (ulonglong)(param_2 & 0x7ffff) << 0x10;
+           *(ulonglong *)&pXVar4->xpakIndex | (ulonglong)(itemPartIndex & 0x7ffff) << 0x10;
     }
   }
   return;
@@ -3145,7 +3147,7 @@ void __cdecl XPak_PatchAdjacencyInfoForEntry(XPakEntryInfo *param_1,uint param_2
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-void __cdecl XPak_ClearAdjacencyInfo(GfxImage *param_1)
+void __cdecl XPak_ClearAdjacencyInfo(GfxImage *image)
 
 {
   undefined8 uVar1;
@@ -3165,8 +3167,8 @@ void __cdecl XPak_ClearAdjacencyInfo(GfxImage *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x72c,
                        ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread() || Sys_IsMainThread())","%s");
   }
-  if ((param_1->flags >> 6 & 1) == 0) {
-    if (param_1->streamedPartCount != '\0') {
+  if ((image->flags >> 6 & 1) == 0) {
+    if (image->streamedPartCount != '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x730,
                          ASSERT_TYPE_ASSERT,"(image->streamedPartCount == 0)","%s");
@@ -3174,8 +3176,8 @@ void __cdecl XPak_ClearAdjacencyInfo(GfxImage *param_1)
   }
   else {
     iVar10 = 0;
-    if (param_1->streamedPartCount != '\0') {
-      pbVar7 = &param_1->streams[0].xpakEntry.xpakIndex;
+    if (image->streamedPartCount != '\0') {
+      pbVar7 = &image->streams[0].xpakEntry.xpakIndex;
       do {
         uVar6 = *(ulonglong *)pbVar7;
         if (ZPULL(*pbVar7,9,1) != 0) {
@@ -3234,7 +3236,7 @@ void __cdecl XPak_ClearAdjacencyInfo(GfxImage *param_1)
         }
         iVar10 = iVar10 + 1;
         pbVar7 = pbVar7 + 0x28;
-      } while (iVar10 < (int)(uint)param_1->streamedPartCount);
+      } while (iVar10 < (int)(uint)image->streamedPartCount);
     }
   }
   return;
@@ -3243,7 +3245,7 @@ void __cdecl XPak_ClearAdjacencyInfo(GfxImage *param_1)
 
 // 1419E72D0  XPak_ClearAdjacencyInfo  (xpak/xpak_game.cpp:1851)
 
-void __cdecl XPak_ClearAdjacencyInfo(XModelSurfs *param_1)
+void __cdecl XPak_ClearAdjacencyInfo(XModelSurfs *mesh)
 
 {
   bool bVar1;
@@ -3257,14 +3259,14 @@ void __cdecl XPak_ClearAdjacencyInfo(XModelSurfs *param_1)
                          ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread() || Sys_IsMainThread())","%s");
     }
   }
-  XPak_ClearAdjacencyInfoForEntry(&param_1->xpakEntry);
+  XPak_ClearAdjacencyInfoForEntry(&mesh->xpakEntry);
   return;
 }
 
 
 // 1419E7250  XPak_ClearAdjacencyInfo  (xpak/xpak_game.cpp:1857)
 
-void __cdecl XPak_ClearAdjacencyInfo(StreamKey *param_1)
+void __cdecl XPak_ClearAdjacencyInfo(StreamKey *key)
 
 {
   bool bVar1;
@@ -3278,7 +3280,7 @@ void __cdecl XPak_ClearAdjacencyInfo(StreamKey *param_1)
                          ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread() || Sys_IsMainThread())","%s");
     }
   }
-  XPak_ClearAdjacencyInfoForEntry(&param_1->xpakInfo);
+  XPak_ClearAdjacencyInfoForEntry(&key->xpakInfo);
   return;
 }
 
@@ -3290,7 +3292,7 @@ void __cdecl XPak_ClearAdjacencyInfo(StreamKey *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl XPak_PatchAdjacencyInfo(GfxImage *param_1,uint param_2)
+void __cdecl XPak_PatchAdjacencyInfo(GfxImage *image,uint imageIndex)
 
 {
   long64 lVar1;
@@ -3318,16 +3320,16 @@ void __cdecl XPak_PatchAdjacencyInfo(GfxImage *param_1,uint param_2)
                          ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread() || Sys_IsMainThread())","%s");
     }
   }
-  if ((param_1->flags >> 6 & 1) == 0) {
+  if ((image->flags >> 6 & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xpak\\xpak_game.cpp",0x749,
                        ASSERT_TYPE_ASSERT,"(R_IsStreamedImage( image ))","%s");
   }
-  XPak_CheckAdjacencyInfo(param_1);
-  uVar11 = (uint)param_1->streamedPartCount;
-  if (param_1->streamedPartCount != 0) {
+  XPak_CheckAdjacencyInfo(image);
+  uVar11 = (uint)image->streamedPartCount;
+  if (image->streamedPartCount != 0) {
     uVar9 = (ulonglong)uVar11;
-    pGVar8 = param_1->streams;
+    pGVar8 = image->streams;
     pXVar7 = local_98;
     do {
       pXVar3 = &pGVar8->xpakEntry;
@@ -3349,7 +3351,7 @@ void __cdecl XPak_PatchAdjacencyInfo(GfxImage *param_1,uint param_2)
   if (uVar11 != 0) {
     pXVar7 = local_98;
     do {
-      XPak_PatchAdjacencyInfoForEntry(pXVar7,param_2 * 4 + uVar10);
+      XPak_PatchAdjacencyInfoForEntry(pXVar7,imageIndex * 4 + uVar10);
       uVar10 = uVar10 + 1;
       pXVar7 = pXVar7 + 1;
     } while (uVar10 < uVar11);
@@ -3360,7 +3362,7 @@ void __cdecl XPak_PatchAdjacencyInfo(GfxImage *param_1,uint param_2)
 
 // 1419E8E20  XPak_PatchAdjacencyInfo  (xpak/xpak_game.cpp:1884)
 
-void __cdecl XPak_PatchAdjacencyInfo(XModelSurfs *param_1,uint param_2)
+void __cdecl XPak_PatchAdjacencyInfo(XModelSurfs *mesh,uint partIndex)
 
 {
   bool bVar1;
@@ -3374,14 +3376,14 @@ void __cdecl XPak_PatchAdjacencyInfo(XModelSurfs *param_1,uint param_2)
                          ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread() || Sys_IsMainThread())","%s");
     }
   }
-  XPak_PatchAdjacencyInfoForEntry(&param_1->xpakEntry,param_2);
+  XPak_PatchAdjacencyInfoForEntry(&mesh->xpakEntry,partIndex);
   return;
 }
 
 
 // 1419E8D90  XPak_PatchAdjacencyInfo  (xpak/xpak_game.cpp:1890)
 
-void __cdecl XPak_PatchAdjacencyInfo(StreamKey *param_1,uint param_2)
+void __cdecl XPak_PatchAdjacencyInfo(StreamKey *key,uint keyIndex)
 
 {
   bool bVar1;
@@ -3395,7 +3397,7 @@ void __cdecl XPak_PatchAdjacencyInfo(StreamKey *param_1,uint param_2)
                          ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread() || Sys_IsMainThread())","%s");
     }
   }
-  XPak_PatchAdjacencyInfoForEntry(&param_1->xpakInfo,param_2);
+  XPak_PatchAdjacencyInfoForEntry(&key->xpakInfo,keyIndex);
   return;
 }
 
@@ -3406,7 +3408,7 @@ void __cdecl XPak_PatchAdjacencyInfo(StreamKey *param_1,uint param_2)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "StreamItemType": Some values do not have unique names */
 
-void __cdecl XPak_CheckAdjacencyInfo(GfxImage *param_1)
+void __cdecl XPak_CheckAdjacencyInfo(GfxImage *image)
 
 {
   uint uVar1;
@@ -3416,12 +3418,12 @@ void __cdecl XPak_CheckAdjacencyInfo(GfxImage *param_1)
   ulonglong uVar5;
   byte *pbVar6;
   
-  if ((param_1->flags >> 6 & 1) != 0) {
-    uVar1 = DB_GetGfxImageIndex(param_1);
-    if (param_1->streamedPartCount != 0) {
+  if ((image->flags >> 6 & 1) != 0) {
+    uVar1 = DB_GetGfxImageIndex(image);
+    if (image->streamedPartCount != 0) {
       uVar1 = uVar1 * 4;
-      pbVar6 = &param_1->streams[0].xpakEntry.xpakIndex;
-      uVar5 = (ulonglong)param_1->streamedPartCount;
+      pbVar6 = &image->streams[0].xpakEntry.xpakIndex;
+      uVar5 = (ulonglong)image->streamedPartCount;
       do {
         uVar4 = *(ulonglong *)pbVar6;
         if (ZPULL(*pbVar6,9,1) != 0) {

@@ -9,7 +9,7 @@
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_CopyBlock(scrContext_t *param_1,scr_block_t *param_2,scr_block_t **param_3)
+void __cdecl Scr_CopyBlock(scrContext_t *scrContext,scr_block_t *from,scr_block_t **to)
 
 {
   scr_localVar_t sVar1;
@@ -21,17 +21,17 @@ void __cdecl Scr_CopyBlock(scrContext_t *param_1,scr_block_t *param_2,scr_block_
   longlong lVar7;
   scr_block_t *psVar8;
   
-  psVar5 = Scr_Mem_TempAlloc(param_1,0x218,"Scr_CopyBlock");
-  *param_3 = psVar5;
+  psVar5 = Scr_Mem_TempAlloc(scrContext,0x218,"Scr_CopyBlock");
+  *to = psVar5;
   lVar7 = 4;
   do {
-    psVar8 = param_2;
+    psVar8 = from;
     psVar6 = psVar5;
     psVar5 = (scr_block_t *)(psVar6->localVars + 0xd);
     iVar2 = psVar8->localVarsCreateCount;
     iVar3 = psVar8->localVarsPublicCount;
     iVar4 = psVar8->localVarsCount;
-    param_2 = (scr_block_t *)(psVar8->localVars + 0xd);
+    from = (scr_block_t *)(psVar8->localVars + 0xd);
     psVar6->abortLevel = psVar8->abortLevel;
     psVar6->localVarsCreateCount = iVar2;
     psVar6->localVarsPublicCount = iVar3;
@@ -59,13 +59,13 @@ void __cdecl Scr_CopyBlock(scrContext_t *param_1,scr_block_t *param_2,scr_block_
     psVar6->localVars[0xc] = sVar1;
     lVar7 = lVar7 + -1;
   } while (lVar7 != 0);
-  iVar2 = param_2->localVarsCreateCount;
+  iVar2 = from->localVarsCreateCount;
   sVar1 = psVar8->localVars[0xe];
-  psVar5->abortLevel = param_2->abortLevel;
+  psVar5->abortLevel = from->abortLevel;
   psVar5->localVarsCreateCount = iVar2;
   psVar6->localVars[0xe] = sVar1;
   psVar6->localVars[0xf] = psVar8->localVars[0xf];
-  (*param_3)->localVarsPublicCount = 0;
+  (*to)->localVarsPublicCount = 0;
   return;
 }
 
@@ -74,7 +74,7 @@ void __cdecl Scr_CopyBlock(scrContext_t *param_1,scr_block_t *param_2,scr_block_
 
 /* WARNING: Enum "ScriptAbort": Some values do not have unique names */
 
-void __cdecl Scr_InitFromChildBlocks(scr_block_t **param_1,int param_2,scr_block_t *param_3)
+void __cdecl Scr_InitFromChildBlocks(scr_block_t **childBlocks,int childCount,scr_block_t *block)
 
 {
   uchar *puVar1;
@@ -89,27 +89,27 @@ void __cdecl Scr_InitFromChildBlocks(scr_block_t **param_1,int param_2,scr_block
   byte local_res10;
   longlong local_58;
   
-  if (param_2 != 0) {
-    iVar7 = (*param_1)->localVarsPublicCount;
-    lVar9 = (longlong)param_2;
+  if (childCount != 0) {
+    iVar7 = (*childBlocks)->localVarsPublicCount;
+    lVar9 = (longlong)childCount;
     if (1 < lVar9) {
       lVar4 = 1;
       do {
-        iVar3 = param_1[lVar4]->localVarsPublicCount;
-        if (iVar7 <= param_1[lVar4]->localVarsPublicCount) {
+        iVar3 = childBlocks[lVar4]->localVarsPublicCount;
+        if (iVar7 <= childBlocks[lVar4]->localVarsPublicCount) {
           iVar3 = iVar7;
         }
         iVar7 = iVar3;
         lVar4 = lVar4 + 1;
       } while (lVar4 < lVar9);
     }
-    if (iVar7 < param_3->localVarsCreateCount) {
+    if (iVar7 < block->localVarsCreateCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",0x34,
                          ASSERT_TYPE_ASSERT,
                          "( block->localVarsCreateCount <= localVarsCreateCount )","%s");
     }
-    if (param_3->localVarsCount < iVar7) {
+    if (block->localVarsCount < iVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",0x35,
                          ASSERT_TYPE_ASSERT,"( localVarsCreateCount <= block->localVarsCount )","%s"
@@ -117,23 +117,23 @@ void __cdecl Scr_InitFromChildBlocks(scr_block_t **param_1,int param_2,scr_block
     }
     uVar6 = 0;
     local_58 = (longlong)iVar7;
-    param_3->localVarsCreateCount = iVar7;
+    block->localVarsCreateCount = iVar7;
     if (0 < iVar7) {
       local_res10 = 1;
       lVar4 = 0x18;
       do {
-        if (param_3->localVarsCount <= (int)uVar6) {
+        if (block->localVarsCount <= (int)uVar6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",
                              0x3a,ASSERT_TYPE_ASSERT,"( i < block->localVarsCount )","%s");
         }
-        puVar1 = param_3->localVarsInitBits + ((longlong)(int)uVar6 >> 3);
+        puVar1 = block->localVarsInitBits + ((longlong)(int)uVar6 >> 3);
         bVar5 = *puVar1;
         if ((local_res10 & bVar5) == 0) {
           lVar8 = 0;
           if (0 < lVar9) {
             do {
-              psVar2 = param_1[lVar8];
+              psVar2 = childBlocks[lVar8];
               if (psVar2->localVarsPublicCount < iVar7) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp"
@@ -148,7 +148,7 @@ void __cdecl Scr_InitFromChildBlocks(scr_block_t **param_1,int param_2,scr_block
                                    "( i < childBlock->localVarsPublicCount )","%s");
               }
               if (*(int *)(psVar2->localVarsInitBits + lVar4 + -0x10) !=
-                  *(int *)(param_3->localVarsInitBits + lVar4 + -0x10)) {
+                  *(int *)(block->localVarsInitBits + lVar4 + -0x10)) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp"
                                    ,0x4b,ASSERT_TYPE_ASSERT,
@@ -179,7 +179,7 @@ LAB_141458fe2:
 
 /* WARNING: Enum "ScriptAbort": Some values do not have unique names */
 
-void __cdecl Scr_AppendChildBlocks(scr_block_t **param_1,int param_2,scr_block_t *param_3)
+void __cdecl Scr_AppendChildBlocks(scr_block_t **childBlocks,int childCount,scr_block_t *block)
 
 {
   int iVar1;
@@ -196,26 +196,26 @@ void __cdecl Scr_AppendChildBlocks(scr_block_t **param_1,int param_2,scr_block_t
   longlong lVar12;
   ulonglong uVar13;
   
-  if ((param_2 != 0) && (param_3->abortLevel == None)) {
+  if ((childCount != 0) && (block->abortLevel == None)) {
     uVar13 = 0;
-    lVar11 = (longlong)param_2;
+    lVar11 = (longlong)childCount;
     uVar5 = uVar13;
-    if (0 < param_2) {
+    if (0 < childCount) {
       do {
         uVar6 = uVar5 + 1;
-        param_1[uVar5]->abortLevel = None;
+        childBlocks[uVar5]->abortLevel = None;
         uVar5 = uVar6;
       } while ((longlong)uVar6 < lVar11);
     }
-    psVar2 = *param_1;
+    psVar2 = *childBlocks;
     if (0 < psVar2->localVarsCount) {
       lVar12 = 0x18;
       uVar5 = uVar13;
       do {
-        iVar1 = param_3->localVarsCount;
+        iVar1 = block->localVarsCount;
         uVar7 = (*(scr_localVar_t *)(psVar2->localVarsInitBits + lVar12 + -0x10)).canonicalStr;
         if (0 < iVar1) {
-          psVar4 = param_3->localVars;
+          psVar4 = block->localVars;
           uVar6 = uVar13;
           do {
             if (psVar4->canonicalStr == uVar7) {
@@ -230,9 +230,9 @@ void __cdecl Scr_AppendChildBlocks(scr_block_t **param_1,int param_2,scr_block_t
         lVar10 = 1;
         if (1 < lVar11) {
           do {
-            lVar9 = (longlong)param_1[lVar10]->localVarsCount;
+            lVar9 = (longlong)childBlocks[lVar10]->localVarsCount;
             if (lVar9 < 1) goto LAB_14145684a;
-            psVar4 = param_1[lVar10]->localVars;
+            psVar4 = childBlocks[lVar10]->localVars;
             uVar6 = uVar13;
             uVar8 = uVar13;
             while (psVar4->canonicalStr != uVar7) {
@@ -245,10 +245,10 @@ void __cdecl Scr_AppendChildBlocks(scr_block_t **param_1,int param_2,scr_block_t
             lVar10 = lVar10 + 1;
           } while (lVar10 < lVar11);
         }
-        param_3->localVars[iVar1] = *(scr_localVar_t *)(psVar2->localVarsInitBits + lVar12 + -0x10);
-        param_3->localVarsCount = param_3->localVarsCount + 1;
+        block->localVars[iVar1] = *(scr_localVar_t *)(psVar2->localVarsInitBits + lVar12 + -0x10);
+        block->localVarsCount = block->localVarsCount + 1;
 LAB_14145684a:
-        psVar2 = *param_1;
+        psVar2 = *childBlocks;
         uVar7 = (int)uVar5 + 1;
         uVar5 = (ulonglong)uVar7;
         lVar12 = lVar12 + 8;
@@ -263,7 +263,7 @@ LAB_14145684a:
 
 /* WARNING: Enum "ScriptAbort": Some values do not have unique names */
 
-void __cdecl Scr_MergeChildBlocks(scr_block_t **param_1,int param_2,scr_block_t *param_3)
+void __cdecl Scr_MergeChildBlocks(scr_block_t **childBlocks,int childCount,scr_block_t *block)
 
 {
   int iVar1;
@@ -277,10 +277,10 @@ void __cdecl Scr_MergeChildBlocks(scr_block_t **param_1,int param_2,scr_block_t 
   longlong lVar9;
   longlong local_res20;
   
-  if (((param_2 != 0) && (param_3->abortLevel == None)) && (0 < param_2)) {
+  if (((childCount != 0) && (block->abortLevel == None)) && (0 < childCount)) {
     local_res20 = 0;
     do {
-      psVar2 = param_1[local_res20];
+      psVar2 = childBlocks[local_res20];
       if (psVar2->localVarsPublicCount != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",0x97
@@ -288,12 +288,12 @@ void __cdecl Scr_MergeChildBlocks(scr_block_t **param_1,int param_2,scr_block_t 
       }
       iVar5 = 0;
       lVar9 = 0;
-      psVar2->localVarsPublicCount = param_3->localVarsCount;
-      if (0 < param_3->localVarsCount) {
+      psVar2->localVarsPublicCount = block->localVarsCount;
+      if (0 < block->localVarsCount) {
         psVar6 = psVar2->localVars;
         do {
           iVar1 = psVar2->localVarsCount;
-          sVar3 = *(scr_localVar_t *)(((longlong)param_3 - (longlong)psVar2) + (longlong)psVar6);
+          sVar3 = *(scr_localVar_t *)(((longlong)block - (longlong)psVar2) + (longlong)psVar6);
           psVar8 = psVar6;
           for (iVar7 = iVar5; iVar7 < iVar1; iVar7 = iVar7 + 1) {
             if (psVar8->canonicalStr == sVar3.canonicalStr) {
@@ -324,10 +324,10 @@ LAB_14145920f:
           iVar5 = iVar5 + 1;
           psVar6 = psVar6 + 1;
           lVar9 = lVar9 + 1;
-        } while (iVar5 < param_3->localVarsCount);
+        } while (iVar5 < block->localVarsCount);
       }
       local_res20 = local_res20 + 1;
-    } while (local_res20 < param_2);
+    } while (local_res20 < childCount);
   }
   return;
 }
@@ -337,7 +337,7 @@ LAB_14145920f:
 
 /* WARNING: Enum "ScriptAbort": Some values do not have unique names */
 
-void __cdecl Scr_TransferBlock(scr_block_t *param_1,scr_block_t *param_2)
+void __cdecl Scr_TransferBlock(scr_block_t *from,scr_block_t *to)
 
 {
   uint uVar1;
@@ -350,30 +350,29 @@ void __cdecl Scr_TransferBlock(scr_block_t *param_1,scr_block_t *param_2)
   scr_localVar_t *psVar8;
   longlong lVar9;
   
-  if (param_1->localVarsCount < param_2->localVarsPublicCount) {
+  if (from->localVarsCount < to->localVarsPublicCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",0xb5,
                        ASSERT_TYPE_ASSERT,"( to->localVarsPublicCount <= from->localVarsCount )",
                        "%s");
   }
   uVar5 = 0;
-  psVar8 = param_2->localVars;
+  psVar8 = to->localVars;
   lVar9 = 0;
   do {
-    if ((param_2->localVarsPublicCount <= (int)uVar5) &&
-       (param_1->localVarsCreateCount <= (int)uVar5)) {
-      if (param_2->localVarsPublicCount < param_1->localVarsCreateCount) {
+    if ((to->localVarsPublicCount <= (int)uVar5) && (from->localVarsCreateCount <= (int)uVar5)) {
+      if (to->localVarsPublicCount < from->localVarsCreateCount) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",0xd9
                            ,ASSERT_TYPE_ASSERT,
                            "( from->localVarsCreateCount <= to->localVarsPublicCount )","%s");
       }
-      param_2->localVarsCreateCount = param_1->localVarsCreateCount;
-      param_2->abortLevel = None;
+      to->localVarsCreateCount = from->localVarsCreateCount;
+      to->abortLevel = None;
       return;
     }
-    uVar1 = param_2->localVarsCount;
-    sVar2 = *(scr_localVar_t *)(((longlong)param_1 - (longlong)param_2) + (longlong)psVar8);
+    uVar1 = to->localVarsCount;
+    sVar2 = *(scr_localVar_t *)(((longlong)from - (longlong)to) + (longlong)psVar8);
     psVar7 = psVar8;
     for (uVar6 = uVar5; (int)uVar6 < (int)uVar1; uVar6 = uVar6 + 1) {
       if (psVar7->canonicalStr == sVar2.canonicalStr) {
@@ -385,14 +384,14 @@ void __cdecl Scr_TransferBlock(scr_block_t *param_1,scr_block_t *param_2)
     uVar6 = uVar1;
     if (0x3f < (int)uVar1) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144042690);
-      uVar6 = param_2->localVarsCount;
+      uVar6 = to->localVarsCount;
     }
-    param_2->localVarsCount = uVar6 + 1;
+    to->localVarsCount = uVar6 + 1;
     uVar6 = uVar1;
 LAB_1414598e0:
-    if ((param_2->localVarsPublicCount <= (int)uVar6) &&
-       (iVar3 = param_2->localVarsPublicCount + 1, param_2->localVarsPublicCount = iVar3,
-       param_1->localVarsCount < iVar3)) {
+    if ((to->localVarsPublicCount <= (int)uVar6) &&
+       (iVar3 = to->localVarsPublicCount + 1, to->localVarsPublicCount = iVar3,
+       from->localVarsCount < iVar3)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",200,
                          ASSERT_TYPE_ASSERT,"( to->localVarsPublicCount <= from->localVarsCount )",
@@ -400,7 +399,7 @@ LAB_1414598e0:
     }
     lVar4 = (longlong)(int)uVar6;
     if (lVar9 < lVar4) {
-      psVar7 = param_2->localVars + lVar4;
+      psVar7 = to->localVars + lVar4;
       lVar4 = lVar4 - lVar9;
       do {
         *psVar7 = psVar7[-1];
@@ -410,9 +409,8 @@ LAB_1414598e0:
     }
     lVar4 = (longlong)(int)uVar5 >> 3;
     *psVar8 = sVar2;
-    if ((param_1->localVarsInitBits[lVar4] & (byte)(1 << (sbyte)(uVar5 & 7))) != 0) {
-      param_2->localVarsInitBits[lVar4] =
-           param_2->localVarsInitBits[lVar4] | (byte)(1 << (uVar5 & 7));
+    if ((from->localVarsInitBits[lVar4] & (byte)(1 << (sbyte)(uVar5 & 7))) != 0) {
+      to->localVarsInitBits[lVar4] = to->localVarsInitBits[lVar4] | (byte)(1 << (uVar5 & 7));
     }
     uVar5 = uVar5 + 1;
     lVar9 = lVar9 + 1;
@@ -423,10 +421,10 @@ LAB_1414598e0:
 
 // 141457600  Scr_CheckLocalVarsCount  (script/scr_compile_util.cpp:224)
 
-void __cdecl Scr_CheckLocalVarsCount(int param_1)
+void __cdecl Scr_CheckLocalVarsCount(int localVarsCount)
 
 {
-  if (0x3f < param_1) {
+  if (0x3f < localVarsCount) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144042690);
     return;
   }
@@ -436,10 +434,10 @@ void __cdecl Scr_CheckLocalVarsCount(int param_1)
 
 // 141457630  Scr_CheckMaxSwitchCases  (script/scr_compile_util.cpp:235)
 
-void __cdecl Scr_CheckMaxSwitchCases(int param_1)
+void __cdecl Scr_CheckMaxSwitchCases(int count)
 
 {
-  if (0x3ff < param_1) {
+  if (0x3ff < count) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144042710);
     return;
   }
@@ -451,14 +449,14 @@ void __cdecl Scr_CheckMaxSwitchCases(int param_1)
 
 /* WARNING: Enum "ScriptAbort": Some values do not have unique names */
 
-int __cdecl Scr_GetExpressionCount(sval_u param_1)
+int __cdecl Scr_GetExpressionCount(sval_u exprlist)
 
 {
   sval_u sVar1;
   int iVar2;
   
   iVar2 = 0;
-  for (sVar1 = *param_1.node; sVar1.node != (sval_u *)0x0;
+  for (sVar1 = *exprlist.node; sVar1.node != (sval_u *)0x0;
       sVar1 = (sval_u)*(sval_u *)&(sVar1.block)->localVarsPublicCount) {
     iVar2 = iVar2 + 1;
   }
@@ -470,14 +468,14 @@ int __cdecl Scr_GetExpressionCount(sval_u param_1)
 
 /* WARNING: Enum "ScriptAbort": Some values do not have unique names */
 
-scr_string_t __cdecl Scr_GetBuiltin(sval_u param_1)
+scr_string_t __cdecl Scr_GetBuiltin(sval_u func_name)
 
 {
   int *piVar1;
   
-  if ((((param_1.block)->abortLevel == 0x1d) &&
-      (**(int **)&(param_1.block)->localVarsPublicCount == 0x15)) &&
-     (piVar1 = *(int **)(*(int **)&(param_1.block)->localVarsPublicCount + 2), *piVar1 == 0x17)) {
+  if ((((func_name.block)->abortLevel == 0x1d) &&
+      (**(int **)&(func_name.block)->localVarsPublicCount == 0x15)) &&
+     (piVar1 = *(int **)(*(int **)&(func_name.block)->localVarsPublicCount + 2), *piVar1 == 0x17)) {
     return piVar1[2];
   }
   return 0;
@@ -493,22 +491,22 @@ scr_string_t __cdecl Scr_GetBuiltin(sval_u param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_PushValue(scrContext_t *param_1,VariableCompileValue *param_2)
+void __cdecl Scr_PushValue(scrContext_t *scrContext,VariableCompileValue *constValue)
 
 {
   VariableUnion *pVVar1;
   int iVar2;
   
-  iVar2 = (param_1->m_compilePub).value_count;
+  iVar2 = (scrContext->m_compilePub).value_count;
   if (0x1f < iVar2) {
-    CompileError(param_1,(param_2->sourcePos).canonicalString,"VALUE_STACK_SIZE exceeded");
+    CompileError(scrContext,(constValue->sourcePos).canonicalString,"VALUE_STACK_SIZE exceeded");
     return;
   }
-  pVVar1 = (VariableUnion *)((param_1->m_compileGlob).value_start + iVar2);
-  *pVVar1 = (param_2->value).u;
-  *(VariableType *)(pVVar1 + 1) = (param_2->value).type;
-  *(sval_u *)(pVVar1 + 2) = param_2->sourcePos;
-  (param_1->m_compilePub).value_count = (param_1->m_compilePub).value_count + 1;
+  pVVar1 = (VariableUnion *)((scrContext->m_compileGlob).value_start + iVar2);
+  *pVVar1 = (constValue->value).u;
+  *(VariableType *)(pVVar1 + 1) = (constValue->value).type;
+  *(sval_u *)(pVVar1 + 2) = constValue->sourcePos;
+  (scrContext->m_compilePub).value_count = (scrContext->m_compilePub).value_count + 1;
   return;
 }
 
@@ -522,15 +520,15 @@ void __cdecl Scr_PushValue(scrContext_t *param_1,VariableCompileValue *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_PopValue(scrContext_t *param_1)
+void __cdecl Scr_PopValue(scrContext_t *scrContext)
 
 {
-  if ((param_1->m_compilePub).value_count == 0) {
+  if ((scrContext->m_compilePub).value_count == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",299,
                        ASSERT_TYPE_ASSERT,"( scrContext.m_compilePub.value_count )","%s");
   }
-  (param_1->m_compilePub).value_count = (param_1->m_compilePub).value_count + -1;
+  (scrContext->m_compilePub).value_count = (scrContext->m_compilePub).value_count + -1;
   return;
 }
 
@@ -547,15 +545,15 @@ void __cdecl Scr_PopValue(scrContext_t *param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_CreateVector(scrContext_t *param_1,VariableCompileValue *param_2,VariableValue *param_3)
+Scr_CreateVector(scrContext_t *scrContext,VariableCompileValue *constValue,VariableValue *value)
 
 {
-  VariableType VVar1;
-  VariableCompileValue *pVVar2;
-  float *pfVar3;
+  VariableType type;
+  VariableCompileValue *pVVar1;
+  float *pfVar2;
+  ulonglong uVar3;
   ulonglong uVar4;
-  ulonglong uVar5;
-  float fVar6;
+  float fVar5;
   undefined1 auStackY_68 [32];
   float local_30;
   uint local_2c;
@@ -563,35 +561,35 @@ Scr_CreateVector(scrContext_t *param_1,VariableCompileValue *param_2,VariableVal
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_68;
-  pfVar3 = local_28;
-  uVar4 = 0;
-  pVVar2 = param_2;
-  uVar5 = uVar4;
+  pfVar2 = local_28;
+  uVar3 = 0;
+  pVVar1 = constValue;
+  uVar4 = uVar3;
   do {
-    VVar1 = (pVVar2->value).type;
-    if (VVar1 == VAR_END_REF) {
-      fVar6 = (float)(pVVar2->value).u.intValue;
+    type = (pVVar1->value).type;
+    if (type == VAR_END_REF) {
+      fVar5 = (float)(pVVar1->value).u.intValue;
     }
     else {
-      if (VVar1 != VAR_INTEGER) {
-        Scr_GetNameForType(VVar1);
-        CompileError(param_1,param_2[(int)uVar5].sourcePos.canonicalString,"type %s is not a float")
-        ;
+      if (type != VAR_INTEGER) {
+        Scr_GetNameForType(type);
+        CompileError(scrContext,constValue[(int)uVar4].sourcePos.canonicalString,
+                     "type %s is not a float");
         return;
       }
-      fVar6 = (float)(pVVar2->value).u.intValue;
+      fVar5 = (float)(pVVar1->value).u.intValue;
     }
-    *pfVar3 = fVar6;
-    pfVar3 = pfVar3 + -1;
-    uVar5 = (ulonglong)((int)uVar5 + 1);
-    uVar4 = uVar4 + 1;
-    pVVar2 = pVVar2 + 1;
-  } while ((longlong)uVar4 < 3);
-  param_3->type = VAR_VECTOR;
+    *pfVar2 = fVar5;
+    pfVar2 = pfVar2 + -1;
+    uVar4 = (ulonglong)((int)uVar4 + 1);
+    uVar3 = uVar3 + 1;
+    pVVar1 = pVVar1 + 1;
+  } while ((longlong)uVar3 < 3);
+  value->type = VAR_VECTOR;
   if (((((uint)local_30 & 0x7f800000) != 0x7f800000) && ((local_2c & 0x7f800000) != 0x7f800000)) &&
      (((uint)local_28[0] & 0x7f800000) != 0x7f800000)) {
-    pfVar3 = Scr_AllocVector(param_1,&local_30);
-    (param_3->u).vectorValue = pfVar3;
+    pfVar2 = Scr_AllocVector(scrContext,&local_30);
+    (value->u).vectorValue = pfVar2;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -607,17 +605,17 @@ Scr_CreateVector(scrContext_t *param_1,VariableCompileValue *param_2,VariableVal
 /* WARNING: Enum "ScriptAbort": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl Scr_EvalInteger(int param_1,sval_u param_2,VariableCompileValue *param_3)
+void __cdecl Scr_EvalInteger(int value,sval_u sourcePos,VariableCompileValue *constValue)
 
 {
-  if (param_3 == (VariableCompileValue *)0x0) {
+  if (constValue == (VariableCompileValue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",0x150,
                        ASSERT_TYPE_ASSERT,"( constValue )","%s");
   }
-  (param_3->value).u.intValue = param_1;
-  param_3->sourcePos = param_2;
-  (param_3->value).type = VAR_INTEGER;
+  (constValue->value).u.intValue = value;
+  constValue->sourcePos = sourcePos;
+  (constValue->value).type = VAR_INTEGER;
   return;
 }
 
@@ -627,17 +625,17 @@ void __cdecl Scr_EvalInteger(int param_1,sval_u param_2,VariableCompileValue *pa
 /* WARNING: Enum "ScriptAbort": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl Scr_EvalFloat(float param_1,sval_u param_2,VariableCompileValue *param_3)
+void __cdecl Scr_EvalFloat(float value,sval_u sourcePos,VariableCompileValue *constValue)
 
 {
-  if (param_3 == (VariableCompileValue *)0x0) {
+  if (constValue == (VariableCompileValue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",0x15a,
                        ASSERT_TYPE_ASSERT,"( constValue )","%s");
   }
-  (param_3->value).u.floatValue = param_1;
-  param_3->sourcePos = param_2;
-  (param_3->value).type = VAR_END_REF;
+  (constValue->value).u.floatValue = value;
+  constValue->sourcePos = sourcePos;
+  (constValue->value).type = VAR_END_REF;
   return;
 }
 
@@ -655,81 +653,82 @@ void __cdecl Scr_EvalFloat(float param_1,sval_u param_2,VariableCompileValue *pa
 
 bool __cdecl
 Scr_EvalPrimitiveExpressionList
-          (scrContext_t *param_1,sval_u param_2,sval_u param_3,VariableCompileValue *param_4)
+          (scrContext_t *scrContext,sval_u exprlist,sval_u sourcePos,
+          VariableCompileValue *constValue)
 
 {
-  VariableType VVar1;
-  undefined8 *puVar2;
-  bool bVar3;
-  undefined8 *puVar4;
-  VariableCompileValue *pVVar5;
-  float *pfVar6;
-  uint uVar7;
-  ulonglong uVar9;
-  float fVar10;
+  VariableType type;
+  undefined8 *puVar1;
+  bool bVar2;
+  undefined8 *puVar3;
+  VariableCompileValue *pVVar4;
+  float *pfVar5;
+  uint uVar6;
+  ulonglong uVar8;
+  float fVar9;
   undefined1 auStackY_e8 [32];
   float local_b0;
   uint local_ac;
   float local_a8 [4];
   VariableCompileValue local_98 [3];
   ulonglong local_48;
-  ulonglong uVar8;
+  ulonglong uVar7;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_e8;
-  if (param_4 == (VariableCompileValue *)0x0) {
+  if (constValue == (VariableCompileValue *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",400,
                        ASSERT_TYPE_ASSERT,"( constValue )","%s");
   }
-  puVar2 = *(undefined8 **)param_2.codePosValue;
-  uVar9 = 0;
-  puVar4 = puVar2;
-  uVar8 = uVar9;
-  if (puVar2 != (undefined8 *)0x0) {
+  puVar1 = *(undefined8 **)exprlist.codePosValue;
+  uVar8 = 0;
+  puVar3 = puVar1;
+  uVar7 = uVar8;
+  if (puVar1 != (undefined8 *)0x0) {
     do {
-      puVar4 = (undefined8 *)puVar4[1];
-      uVar7 = (int)uVar8 + 1;
-      uVar8 = (ulonglong)uVar7;
-    } while (puVar4 != (undefined8 *)0x0);
-    if (uVar7 == 1) {
-      bVar3 = Scr_EvalExpression(param_1,*(sval_u *)*puVar2,param_4);
-      return bVar3;
+      puVar3 = (undefined8 *)puVar3[1];
+      uVar6 = (int)uVar7 + 1;
+      uVar7 = (ulonglong)uVar6;
+    } while (puVar3 != (undefined8 *)0x0);
+    if (uVar6 == 1) {
+      bVar2 = Scr_EvalExpression(scrContext,*(sval_u *)*puVar1,constValue);
+      return bVar2;
     }
-    uVar8 = uVar9;
-    if (uVar7 == 3) {
+    uVar7 = uVar8;
+    if (uVar6 == 3) {
       while( true ) {
-        if (puVar2 == (undefined8 *)0x0) {
-          pVVar5 = local_98;
-          pfVar6 = local_a8;
-          uVar8 = uVar9;
+        if (puVar1 == (undefined8 *)0x0) {
+          pVVar4 = local_98;
+          pfVar5 = local_a8;
+          uVar7 = uVar8;
           do {
-            VVar1 = (pVVar5->value).type;
-            if (VVar1 == VAR_END_REF) {
-              fVar10 = (float)(pVVar5->value).u.intValue;
+            type = (pVVar4->value).type;
+            if (type == VAR_END_REF) {
+              fVar9 = (float)(pVVar4->value).u.intValue;
             }
             else {
-              if (VVar1 != VAR_INTEGER) {
-                Scr_GetNameForType(VVar1);
-                CompileError(param_1,local_98[(int)uVar8].sourcePos.canonicalString,
+              if (type != VAR_INTEGER) {
+                Scr_GetNameForType(type);
+                CompileError(scrContext,local_98[(int)uVar7].sourcePos.canonicalString,
                              "type %s is not a float");
-                param_4->sourcePos = param_3;
+                constValue->sourcePos = sourcePos;
                 return true;
               }
-              fVar10 = (float)(pVVar5->value).u.intValue;
+              fVar9 = (float)(pVVar4->value).u.intValue;
             }
-            *pfVar6 = fVar10;
-            pfVar6 = pfVar6 + -1;
-            uVar8 = (ulonglong)((int)uVar8 + 1);
-            uVar9 = uVar9 + 1;
-            pVVar5 = pVVar5 + 1;
-          } while ((longlong)uVar9 < 3);
-          (param_4->value).type = VAR_VECTOR;
+            *pfVar5 = fVar9;
+            pfVar5 = pfVar5 + -1;
+            uVar7 = (ulonglong)((int)uVar7 + 1);
+            uVar8 = uVar8 + 1;
+            pVVar4 = pVVar4 + 1;
+          } while ((longlong)uVar8 < 3);
+          (constValue->value).type = VAR_VECTOR;
           if (((((uint)local_b0 & 0x7f800000) != 0x7f800000) &&
               ((local_ac & 0x7f800000) != 0x7f800000)) &&
              (((uint)local_a8[0] & 0x7f800000) != 0x7f800000)) {
-            pfVar6 = Scr_AllocVector(param_1,&local_b0);
-            (param_4->value).u.vectorValue = pfVar6;
-            param_4->sourcePos = param_3;
+            pfVar5 = Scr_AllocVector(scrContext,&local_b0);
+            (constValue->value).u.vectorValue = pfVar5;
+            constValue->sourcePos = sourcePos;
             return true;
           }
                     /* WARNING: Subroutine does not return */
@@ -738,10 +737,10 @@ Scr_EvalPrimitiveExpressionList
                              "( !IS_NAN( ( vec )[0] ) && !IS_NAN( ( vec )[1] ) && !IS_NAN( ( vec )[2] ) )"
                              ,"%s");
         }
-        bVar3 = Scr_EvalExpression(param_1,*(sval_u *)*puVar2,local_98 + (int)uVar8);
-        if (!bVar3) break;
-        puVar2 = (undefined8 *)puVar2[1];
-        uVar8 = (ulonglong)((int)uVar8 + 1);
+        bVar2 = Scr_EvalExpression(scrContext,*(sval_u *)*puVar1,local_98 + (int)uVar7);
+        if (!bVar2) break;
+        puVar1 = (undefined8 *)puVar1[1];
+        uVar7 = (ulonglong)((int)uVar7 + 1);
       }
     }
   }
@@ -759,7 +758,7 @@ Scr_EvalPrimitiveExpressionList
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 bool __cdecl
-Scr_EvalPrimitiveExpression(scrContext_t *param_1,sval_u param_2,VariableCompileValue *param_3)
+Scr_EvalPrimitiveExpression(scrContext_t *scrContext,sval_u expr,VariableCompileValue *constValue)
 
 {
   int iVar1;
@@ -767,31 +766,31 @@ Scr_EvalPrimitiveExpression(scrContext_t *param_1,sval_u param_2,VariableCompile
   sval_u sVar3;
   bool bVar4;
   
-  switch((param_2.block)->abortLevel) {
+  switch((expr.block)->abortLevel) {
   case 9:
-    Scr_EvalInteger((param_2.block)->localVarsPublicCount,
-                    *(sval_u *)(param_2.block)->localVarsInitBits,param_3);
+    Scr_EvalInteger((expr.block)->localVarsPublicCount,*(sval_u *)(expr.block)->localVarsInitBits,
+                    constValue);
     bVar4 = true;
     break;
   case 10:
-    Scr_EvalFloat((float)(param_2.block)->localVarsPublicCount,
-                  *(sval_u *)(param_2.block)->localVarsInitBits,param_3);
+    Scr_EvalFloat((float)(expr.block)->localVarsPublicCount,
+                  *(sval_u *)(expr.block)->localVarsInitBits,constValue);
     bVar4 = true;
     break;
   case 0xb:
-    Scr_EvalInteger(-(param_2.block)->localVarsPublicCount,
-                    *(sval_u *)(param_2.block)->localVarsInitBits,param_3);
+    Scr_EvalInteger(-(expr.block)->localVarsPublicCount,*(sval_u *)(expr.block)->localVarsInitBits,
+                    constValue);
     bVar4 = true;
     break;
   case 0xc:
-    Scr_EvalFloat(-(float)(param_2.block)->localVarsPublicCount,
-                  *(sval_u *)(param_2.block)->localVarsInitBits,param_3);
+    Scr_EvalFloat(-(float)(expr.block)->localVarsPublicCount,
+                  *(sval_u *)(expr.block)->localVarsInitBits,constValue);
     bVar4 = true;
     break;
   case 0xd:
-    sVar3 = *(sval_u *)(param_2.block)->localVarsInitBits;
-    iVar1 = (param_2.block)->localVarsPublicCount;
-    if (param_3 == (VariableCompileValue *)0x0) {
+    sVar3 = *(sval_u *)(expr.block)->localVarsInitBits;
+    iVar1 = (expr.block)->localVarsPublicCount;
+    if (constValue == (VariableCompileValue *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",0x16d,
                          ASSERT_TYPE_ASSERT,"( constValue )","%s");
@@ -802,15 +801,15 @@ Scr_EvalPrimitiveExpression(scrContext_t *param_1,sval_u param_2,VariableCompile
                          ASSERT_TYPE_ASSERT,"( value != ( static_cast< scr_string_t >( 0 ) ) )","%s"
                         );
     }
-    (param_3->value).type = VAR_STRING;
+    (constValue->value).type = VAR_STRING;
     bVar4 = true;
-    (param_3->value).u.intValue = iVar1;
-    param_3->sourcePos = sVar3;
+    (constValue->value).u.intValue = iVar1;
+    constValue->sourcePos = sVar3;
     break;
   case 0xe:
-    sVar3 = *(sval_u *)(param_2.block)->localVarsInitBits;
-    iVar1 = (param_2.block)->localVarsPublicCount;
-    if (param_3 == (VariableCompileValue *)0x0) {
+    sVar3 = *(sval_u *)(expr.block)->localVarsInitBits;
+    iVar1 = (expr.block)->localVarsPublicCount;
+    if (constValue == (VariableCompileValue *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",0x178,
                          ASSERT_TYPE_ASSERT,"( constValue )","%s");
@@ -821,34 +820,34 @@ Scr_EvalPrimitiveExpression(scrContext_t *param_1,sval_u param_2,VariableCompile
                          ASSERT_TYPE_ASSERT,"( value != ( static_cast< scr_string_t >( 0 ) ) )","%s"
                         );
     }
-    (param_3->value).type = VAR_ISTRING;
+    (constValue->value).type = VAR_ISTRING;
     bVar4 = true;
-    (param_3->value).u.intValue = iVar1;
-    param_3->sourcePos = sVar3;
+    (constValue->value).u.intValue = iVar1;
+    constValue->sourcePos = sVar3;
     break;
   default:
     bVar4 = false;
     break;
   case 0x26:
-    sVar3 = *(sval_u *)&(param_2.block)->localVarsPublicCount;
-    if (param_3 == (VariableCompileValue *)0x0) {
+    sVar3 = *(sval_u *)&(expr.block)->localVarsPublicCount;
+    if (constValue == (VariableCompileValue *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",0x164,
                          ASSERT_TYPE_ASSERT,"( constValue )","%s");
     }
-    (param_3->value).type = VAR_UNDEFINED;
+    (constValue->value).type = VAR_UNDEFINED;
     bVar4 = true;
-    param_3->sourcePos = sVar3;
+    constValue->sourcePos = sVar3;
     break;
   case 0x36:
     bVar4 = Scr_EvalPrimitiveExpressionList
-                      (param_1,*(sval_u *)&(param_2.block)->localVarsPublicCount,
-                       *(sval_u *)(param_2.block)->localVarsInitBits,param_3);
+                      (scrContext,*(sval_u *)&(expr.block)->localVarsPublicCount,
+                       *(sval_u *)(expr.block)->localVarsInitBits,constValue);
     break;
   case 0x4c:
-    sVar3 = *(sval_u *)(param_2.block)->localVarsInitBits;
-    uVar2 = *(int *)((longlong)param_2 + 8);
-    if (param_3 == (VariableCompileValue *)0x0) {
+    sVar3 = *(sval_u *)(expr.block)->localVarsInitBits;
+    uVar2 = *(int *)((longlong)expr + 8);
+    if (constValue == (VariableCompileValue *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",0x183,
                          ASSERT_TYPE_ASSERT,"( constValue )","%s");
@@ -859,17 +858,17 @@ Scr_EvalPrimitiveExpression(scrContext_t *param_1,sval_u param_2,VariableCompile
                          ASSERT_TYPE_ASSERT,
                          "( anim.stringValue != ( static_cast< scr_string_t >( 0 ) ) )","%s");
     }
-    (param_3->value).type = VAR_PRE_ANIMATION;
+    (constValue->value).type = VAR_PRE_ANIMATION;
     bVar4 = true;
-    (param_3->value).u.intValue = uVar2;
-    param_3->sourcePos = sVar3;
+    (constValue->value).u.intValue = uVar2;
+    constValue->sourcePos = sVar3;
     break;
   case 0x51:
-    Scr_EvalInteger(0,*(sval_u *)&(param_2.block)->localVarsPublicCount,param_3);
+    Scr_EvalInteger(0,*(sval_u *)&(expr.block)->localVarsPublicCount,constValue);
     bVar4 = true;
     break;
   case 0x52:
-    Scr_EvalInteger(1,*(sval_u *)&(param_2.block)->localVarsPublicCount,param_3);
+    Scr_EvalInteger(1,*(sval_u *)&(expr.block)->localVarsPublicCount,constValue);
     bVar4 = true;
   }
   return bVar4;
@@ -885,47 +884,49 @@ Scr_EvalPrimitiveExpression(scrContext_t *param_1,sval_u param_2,VariableCompile
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl Scr_EvalExpression(scrContext_t *param_1,sval_u param_2,VariableCompileValue *param_3)
+bool __cdecl
+Scr_EvalExpression(scrContext_t *scrContext,sval_u expr,VariableCompileValue *constValue)
 
 {
   ScriptAbort SVar1;
   sval_u sVar2;
   scr_localVar_t sVar3;
-  sval_u sVar4;
-  bool bVar5;
+  sval_u expr_00;
+  bool bVar4;
   VariableUnion local_38;
   VariableType local_30;
   VariableUnion local_20;
   byte local_18;
   
-  SVar1 = (param_2.block)->abortLevel;
+  SVar1 = (expr.block)->abortLevel;
   if (SVar1 == 7) {
-    bVar5 = Scr_EvalPrimitiveExpression
-                      (param_1,*(sval_u *)&(param_2.block)->localVarsPublicCount,param_3);
-    return bVar5;
+    bVar4 = Scr_EvalPrimitiveExpression
+                      (scrContext,*(sval_u *)&(expr.block)->localVarsPublicCount,constValue);
+    return bVar4;
   }
   if (SVar1 != 8) {
     if (SVar1 != 0x39) {
       return false;
     }
-    sVar2 = *(sval_u *)((param_2.block)->localVars + 1);
-    sVar3 = (param_2.block)->localVars[0];
-    sVar4 = *(sval_u *)(param_2.block)->localVarsInitBits;
-    bVar5 = Scr_EvalExpression(param_1,*(sval_u *)&(param_2.block)->localVarsPublicCount,
+    sVar2 = *(sval_u *)((expr.block)->localVars + 1);
+    sVar3 = (expr.block)->localVars[0];
+    expr_00 = *(sval_u *)(expr.block)->localVarsInitBits;
+    bVar4 = Scr_EvalExpression(scrContext,*(sval_u *)&(expr.block)->localVarsPublicCount,
                                (VariableCompileValue *)&local_38);
-    if ((bVar5) &&
-       (bVar5 = Scr_EvalExpression(param_1,sVar4,(VariableCompileValue *)&local_20), bVar5)) {
-      AddRefToValue(param_1,(uint)local_30,local_38);
-      AddRefToValue(param_1,(uint)local_18,local_20);
+    if ((bVar4) &&
+       (bVar4 = Scr_EvalExpression(scrContext,expr_00,(VariableCompileValue *)&local_20), bVar4)) {
+      AddRefToValue(scrContext,(uint)local_30,local_38);
+      AddRefToValue(scrContext,(uint)local_18,local_20);
       Scr_EvalBinaryOperator
-                (param_1,sVar3.canonicalStr,(VariableValue *)&local_38,(VariableValue *)&local_20);
-      if ((param_1->m_varPub).error_message == (char *)0x0) {
-        (param_3->value).u = local_38;
-        (param_3->value).type = local_30;
-        param_3->sourcePos = sVar2;
+                (scrContext,sVar3.canonicalStr,(VariableValue *)&local_38,(VariableValue *)&local_20
+                );
+      if ((scrContext->m_varPub).error_message == (char *)0x0) {
+        (constValue->value).u = local_38;
+        (constValue->value).type = local_30;
+        constValue->sourcePos = sVar2;
         return true;
       }
-      CompileError(param_1,sVar2.canonicalString,"%s");
+      CompileError(scrContext,sVar2.canonicalString,"%s");
     }
     return false;
   }
@@ -944,35 +945,35 @@ bool __cdecl Scr_EvalExpression(scrContext_t *param_1,sval_u param_2,VariableCom
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl Scr_EvalConditional(scrContext_t *param_1,sval_u param_2)
+bool __cdecl Scr_EvalConditional(scrContext_t *scrContext,sval_u expr)
 
 {
-  VariableUnion VVar1;
-  bool bVar2;
+  VariableUnion u;
+  bool bVar1;
   VariableUnion local_28;
   byte local_20;
   
-  bVar2 = Scr_EvalExpression(param_1,param_2,(VariableCompileValue *)&local_28);
-  if (!bVar2) {
+  bVar1 = Scr_EvalExpression(scrContext,expr,(VariableCompileValue *)&local_28);
+  if (!bVar1) {
     return false;
   }
   if (local_20 == 6) {
     local_28.intValue = (int)(local_28.intValue != 0);
   }
   else {
-    bVar2 = false;
+    bVar1 = false;
     if (local_20 != 5) goto LAB_14145793d;
-    Scr_CastBool_NonInteger(param_1,(VariableValue *)&local_28);
+    Scr_CastBool_NonInteger(scrContext,(VariableValue *)&local_28);
   }
-  bVar2 = false;
+  bVar1 = false;
   if (local_28.intValue != 0) {
-    bVar2 = true;
+    bVar1 = true;
   }
 LAB_14145793d:
-  VVar1.scriptCodePosValue._4_4_ = local_28.scriptCodePosValue._4_4_;
-  VVar1.intValue = local_28.intValue;
-  RemoveRefToValue(param_1,(uint)local_20,VVar1);
-  return bVar2;
+  u.scriptCodePosValue._4_4_ = local_28.scriptCodePosValue._4_4_;
+  u.intValue = local_28.intValue;
+  RemoveRefToValue(scrContext,(uint)local_20,u);
+  return bVar1;
 }
 
 
@@ -986,7 +987,7 @@ LAB_14145793d:
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_RegisterLocalVar(scrContext_t *param_1,scr_string_t param_2,sval_u param_3,scr_block_t *param_4)
+Scr_RegisterLocalVar(scrContext_t *scrContext,scr_string_t name,sval_u sourcePos,scr_block_t *block)
 
 {
   uint uVar1;
@@ -994,16 +995,16 @@ Scr_RegisterLocalVar(scrContext_t *param_1,scr_string_t param_2,sval_u param_3,s
   int iVar3;
   int iVar4;
   
-  if (param_4->abortLevel == None) {
-    uVar1 = FindVariable(param_1,(param_1->m_compilePub).scriptsDefine,param_2);
+  if (block->abortLevel == None) {
+    uVar1 = FindVariable(scrContext,(scrContext->m_compilePub).scriptsDefine,name);
     if (uVar1 != 0) {
-      CompileError(param_1,param_3.canonicalString,"Variable is already declared as a define");
+      CompileError(scrContext,sourcePos.canonicalString,"Variable is already declared as a define");
     }
-    uVar1 = SL_GetLocalCanonicalString(param_2);
-    iVar4 = param_4->localVarsCount;
+    uVar1 = SL_GetLocalCanonicalString(name);
+    iVar4 = block->localVarsCount;
     iVar3 = 0;
     if (0 < iVar4) {
-      psVar2 = param_4->localVars;
+      psVar2 = block->localVars;
       do {
         if (psVar2->canonicalStr == uVar1) {
           return;
@@ -1014,11 +1015,11 @@ Scr_RegisterLocalVar(scrContext_t *param_1,scr_string_t param_2,sval_u param_3,s
     }
     if (0x3f < iVar4) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144042690);
-      iVar4 = param_4->localVarsCount;
+      iVar4 = block->localVarsCount;
     }
-    param_4->localVars[iVar4].canonicalStr = uVar1;
-    param_4->localVars[param_4->localVarsCount].sourcePos = param_3.canonicalString;
-    param_4->localVarsCount = param_4->localVarsCount + 1;
+    block->localVars[iVar4].canonicalStr = uVar1;
+    block->localVars[block->localVarsCount].sourcePos = sourcePos.canonicalString;
+    block->localVarsCount = block->localVarsCount + 1;
   }
   return;
 }
@@ -1034,22 +1035,22 @@ Scr_RegisterLocalVar(scrContext_t *param_1,scr_string_t param_2,sval_u param_3,s
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_CalcLocalVarsVariableExpressionRef(scrContext_t *param_1,sval_u param_2,scr_block_t *param_3)
+Scr_CalcLocalVarsVariableExpressionRef(scrContext_t *scrContext,sval_u expr,scr_block_t *block)
 
 {
   ScriptAbort SVar1;
   
-  SVar1 = (param_2.block)->abortLevel;
+  SVar1 = (expr.block)->abortLevel;
   while( true ) {
     if (SVar1 == 5) {
       Scr_RegisterLocalVar
-                (param_1,(param_2.block)->localVarsPublicCount,
-                 *(sval_u *)(param_2.block)->localVarsInitBits,param_3);
+                (scrContext,(expr.block)->localVarsPublicCount,
+                 *(sval_u *)(expr.block)->localVarsInitBits,block);
       return;
     }
-    if ((SVar1 != 0xf) || (**(int **)&(param_2.block)->localVarsPublicCount != 0x14)) break;
-    param_2 = (sval_u)((sval_u *)(*(int **)&(param_2.block)->localVarsPublicCount + 2))->block;
-    SVar1 = (param_2.block)->abortLevel;
+    if ((SVar1 != 0xf) || (**(int **)&(expr.block)->localVarsPublicCount != 0x14)) break;
+    expr = (sval_u)((sval_u *)(*(int **)&(expr.block)->localVarsPublicCount + 2))->block;
+    SVar1 = (expr.block)->abortLevel;
   }
   return;
 }
@@ -1065,7 +1066,7 @@ Scr_CalcLocalVarsVariableExpressionRef(scrContext_t *param_1,sval_u param_2,scr_
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_CalcLocalVarsSwitchStatement(scrContext_t *param_1,sval_u param_2,scr_block_t *param_3)
+Scr_CalcLocalVarsSwitchStatement(scrContext_t *scrContext,sval_u stmtlist,scr_block_t *block)
 
 {
   ScriptAbort SVar1;
@@ -1079,133 +1080,133 @@ Scr_CalcLocalVarsSwitchStatement(scrContext_t *param_1,sval_u param_2,scr_block_
   int iVar9;
   scr_block_t *psVar10;
   scr_block_t *psVar11;
-  scr_block_t **ppsVar12;
-  scr_block_t **ppsVar13;
+  scr_block_t **childBlocks;
+  scr_block_t **childBlocks_00;
+  scr_block_t *block_00;
+  longlong lVar12;
+  scr_block_t *psVar13;
   scr_block_t *psVar14;
-  longlong lVar15;
-  scr_block_t *psVar16;
-  scr_block_t *psVar17;
-  undefined8 *puVar18;
-  ScriptAbort SVar19;
-  longlong lVar20;
-  int iVar21;
+  undefined8 *puVar15;
+  ScriptAbort SVar16;
+  longlong lVar17;
+  int childCount;
   int local_res10 [2];
   
-  ppsVar2 = (param_1->m_compileGlob).breakChildBlocks;
-  piVar3 = (param_1->m_compileGlob).breakChildCount;
+  ppsVar2 = (scrContext->m_compileGlob).breakChildBlocks;
+  piVar3 = (scrContext->m_compileGlob).breakChildCount;
   local_res10[0] = 0;
-  SVar19 = Max;
-  ppsVar12 = Scr_Mem_TempAlloc(param_1,0x2000,"Scr_CalcLocalVarsSwitchStatement");
-  (param_1->m_compileGlob).breakChildBlocks = ppsVar12;
-  psVar14 = (scr_block_t *)0x0;
+  SVar16 = Max;
+  childBlocks = Scr_Mem_TempAlloc(scrContext,0x2000,"Scr_CalcLocalVarsSwitchStatement");
+  (scrContext->m_compileGlob).breakChildBlocks = childBlocks;
+  block_00 = (scr_block_t *)0x0;
   bVar6 = false;
-  (param_1->m_compileGlob).breakChildCount = local_res10;
-  iVar21 = 0;
-  ppsVar13 = Scr_Mem_TempAlloc(param_1,0x2000,"Scr_CalcLocalVarsSwitchStatement");
-  puVar18 = *(undefined8 **)&((*param_2.node).block)->localVarsPublicCount;
-  if (puVar18 == (undefined8 *)0x0) {
-    (param_1->m_compileGlob).breakChildBlocks = ppsVar2;
+  (scrContext->m_compileGlob).breakChildCount = local_res10;
+  childCount = 0;
+  childBlocks_00 = Scr_Mem_TempAlloc(scrContext,0x2000,"Scr_CalcLocalVarsSwitchStatement");
+  puVar15 = *(undefined8 **)&((*stmtlist.node).block)->localVarsPublicCount;
+  if (puVar15 == (undefined8 *)0x0) {
+    (scrContext->m_compileGlob).breakChildBlocks = ppsVar2;
   }
   else {
-    lVar20 = 0;
+    lVar17 = 0;
     do {
-      if ((((sval_u *)*puVar18).block)->abortLevel - 0x46 < 2) {
-        psVar14 = Scr_Mem_TempAlloc(param_1,0x218,"Scr_CopyBlock");
-        lVar15 = 4;
-        psVar10 = param_3;
-        psVar11 = psVar14;
+      if ((((sval_u *)*puVar15).block)->abortLevel - 0x46 < 2) {
+        block_00 = Scr_Mem_TempAlloc(scrContext,0x218,"Scr_CopyBlock");
+        lVar12 = 4;
+        psVar10 = block;
+        psVar11 = block_00;
         do {
-          psVar17 = psVar11;
-          psVar16 = psVar10;
-          psVar11 = (scr_block_t *)(psVar17->localVars + 0xd);
-          iVar7 = psVar16->localVarsCreateCount;
-          iVar8 = psVar16->localVarsPublicCount;
-          iVar9 = psVar16->localVarsCount;
-          psVar10 = (scr_block_t *)(psVar16->localVars + 0xd);
-          psVar17->abortLevel = psVar16->abortLevel;
-          psVar17->localVarsCreateCount = iVar7;
-          psVar17->localVarsPublicCount = iVar8;
-          psVar17->localVarsCount = iVar9;
-          sVar5 = psVar16->localVars[0];
-          *(undefined8 *)psVar17->localVarsInitBits = *(undefined8 *)psVar16->localVarsInitBits;
-          psVar17->localVars[0] = sVar5;
-          sVar5 = psVar16->localVars[2];
-          psVar17->localVars[1] = psVar16->localVars[1];
-          psVar17->localVars[2] = sVar5;
-          sVar5 = psVar16->localVars[4];
-          psVar17->localVars[3] = psVar16->localVars[3];
-          psVar17->localVars[4] = sVar5;
-          sVar5 = psVar16->localVars[6];
-          psVar17->localVars[5] = psVar16->localVars[5];
-          psVar17->localVars[6] = sVar5;
-          sVar5 = psVar16->localVars[8];
-          psVar17->localVars[7] = psVar16->localVars[7];
-          psVar17->localVars[8] = sVar5;
-          sVar5 = psVar16->localVars[10];
-          psVar17->localVars[9] = psVar16->localVars[9];
-          psVar17->localVars[10] = sVar5;
-          sVar5 = psVar16->localVars[0xc];
-          psVar17->localVars[0xb] = psVar16->localVars[0xb];
-          psVar17->localVars[0xc] = sVar5;
-          lVar15 = lVar15 + -1;
-        } while (lVar15 != 0);
+          psVar14 = psVar11;
+          psVar13 = psVar10;
+          psVar11 = (scr_block_t *)(psVar14->localVars + 0xd);
+          iVar7 = psVar13->localVarsCreateCount;
+          iVar8 = psVar13->localVarsPublicCount;
+          iVar9 = psVar13->localVarsCount;
+          psVar10 = (scr_block_t *)(psVar13->localVars + 0xd);
+          psVar14->abortLevel = psVar13->abortLevel;
+          psVar14->localVarsCreateCount = iVar7;
+          psVar14->localVarsPublicCount = iVar8;
+          psVar14->localVarsCount = iVar9;
+          sVar5 = psVar13->localVars[0];
+          *(undefined8 *)psVar14->localVarsInitBits = *(undefined8 *)psVar13->localVarsInitBits;
+          psVar14->localVars[0] = sVar5;
+          sVar5 = psVar13->localVars[2];
+          psVar14->localVars[1] = psVar13->localVars[1];
+          psVar14->localVars[2] = sVar5;
+          sVar5 = psVar13->localVars[4];
+          psVar14->localVars[3] = psVar13->localVars[3];
+          psVar14->localVars[4] = sVar5;
+          sVar5 = psVar13->localVars[6];
+          psVar14->localVars[5] = psVar13->localVars[5];
+          psVar14->localVars[6] = sVar5;
+          sVar5 = psVar13->localVars[8];
+          psVar14->localVars[7] = psVar13->localVars[7];
+          psVar14->localVars[8] = sVar5;
+          sVar5 = psVar13->localVars[10];
+          psVar14->localVars[9] = psVar13->localVars[9];
+          psVar14->localVars[10] = sVar5;
+          sVar5 = psVar13->localVars[0xc];
+          psVar14->localVars[0xb] = psVar13->localVars[0xb];
+          psVar14->localVars[0xc] = sVar5;
+          lVar12 = lVar12 + -1;
+        } while (lVar12 != 0);
         iVar7 = psVar10->localVarsCreateCount;
-        sVar5 = psVar16->localVars[0xe];
+        sVar5 = psVar13->localVars[0xe];
         psVar11->abortLevel = psVar10->abortLevel;
         psVar11->localVarsCreateCount = iVar7;
-        psVar17->localVars[0xe] = sVar5;
-        psVar17->localVars[0xf] = psVar16->localVars[0xf];
-        psVar14->localVarsPublicCount = 0;
-        piVar4 = (int *)*puVar18;
+        psVar14->localVars[0xe] = sVar5;
+        psVar14->localVars[0xf] = psVar13->localVars[0xf];
+        block_00->localVarsPublicCount = 0;
+        piVar4 = (int *)*puVar15;
         if (*piVar4 == 0x46) {
-          *(scr_block_t **)(piVar4 + 6) = psVar14;
+          *(scr_block_t **)(piVar4 + 6) = block_00;
         }
         else {
-          *(scr_block_t **)(piVar4 + 4) = psVar14;
+          *(scr_block_t **)(piVar4 + 4) = block_00;
           bVar6 = true;
         }
       }
-      else if (psVar14 != (scr_block_t *)0x0) {
-        Scr_CalcLocalVarsStatement(param_1,(sval_u *)*puVar18,psVar14);
-        SVar1 = psVar14->abortLevel;
+      else if (block_00 != (scr_block_t *)0x0) {
+        Scr_CalcLocalVarsStatement(scrContext,(sval_u *)*puVar15,block_00);
+        SVar1 = block_00->abortLevel;
         if (SVar1 != None) {
           if (SVar1 == Break) {
-            psVar14->abortLevel = None;
-            if (0x3ff < lVar20) {
+            block_00->abortLevel = None;
+            if (0x3ff < lVar17) {
               Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144042710);
             }
-            iVar21 = iVar21 + 1;
-            ppsVar13[lVar20] = psVar14;
-            lVar20 = lVar20 + 1;
-            SVar19 = None;
+            childCount = childCount + 1;
+            childBlocks_00[lVar17] = block_00;
+            lVar17 = lVar17 + 1;
+            SVar16 = None;
           }
-          else if ((int)SVar1 <= (int)SVar19) {
-            SVar19 = SVar1;
+          else if ((int)SVar1 <= (int)SVar16) {
+            SVar16 = SVar1;
           }
-          psVar14 = (scr_block_t *)0x0;
+          block_00 = (scr_block_t *)0x0;
         }
       }
-      puVar18 = (undefined8 *)puVar18[1];
-    } while (puVar18 != (undefined8 *)0x0);
+      puVar15 = (undefined8 *)puVar15[1];
+    } while (puVar15 != (undefined8 *)0x0);
     if (bVar6) {
-      if (psVar14 != (scr_block_t *)0x0) {
-        Scr_AddBreakBlock(param_1,psVar14);
-        if (0x3ff < iVar21) {
+      if (block_00 != (scr_block_t *)0x0) {
+        Scr_AddBreakBlock(scrContext,block_00);
+        if (0x3ff < childCount) {
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144042710);
         }
-        lVar20 = (longlong)iVar21;
-        iVar21 = iVar21 + 1;
-        ppsVar13[lVar20] = psVar14;
+        lVar17 = (longlong)childCount;
+        childCount = childCount + 1;
+        childBlocks_00[lVar17] = block_00;
       }
-      if (param_3->abortLevel == None) {
-        param_3->abortLevel = SVar19;
+      if (block->abortLevel == None) {
+        block->abortLevel = SVar16;
       }
-      Scr_AppendChildBlocks(ppsVar12,local_res10[0],param_3);
-      Scr_MergeChildBlocks(ppsVar13,iVar21,param_3);
+      Scr_AppendChildBlocks(childBlocks,local_res10[0],block);
+      Scr_MergeChildBlocks(childBlocks_00,childCount,block);
     }
-    (param_1->m_compileGlob).breakChildBlocks = ppsVar2;
+    (scrContext->m_compileGlob).breakChildBlocks = ppsVar2;
   }
-  (param_1->m_compileGlob).breakChildCount = piVar3;
+  (scrContext->m_compileGlob).breakChildCount = piVar3;
   return;
 }
 
@@ -1219,23 +1220,23 @@ Scr_CalcLocalVarsSwitchStatement(scrContext_t *param_1,sval_u param_2,scr_block_
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_AddBreakBlock(scrContext_t *param_1,scr_block_t *param_2)
+void __cdecl Scr_AddBreakBlock(scrContext_t *scrContext,scr_block_t *block)
 
 {
   int *piVar1;
   scr_block_t **ppsVar2;
   int iVar3;
   
-  if ((param_2->abortLevel == None) &&
-     (ppsVar2 = (param_1->m_compileGlob).breakChildBlocks, ppsVar2 != (scr_block_t **)0x0)) {
-    iVar3 = *(param_1->m_compileGlob).breakChildCount;
+  if ((block->abortLevel == None) &&
+     (ppsVar2 = (scrContext->m_compileGlob).breakChildBlocks, ppsVar2 != (scr_block_t **)0x0)) {
+    iVar3 = *(scrContext->m_compileGlob).breakChildCount;
     if (0x3ff < iVar3) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144042710);
-      ppsVar2 = (param_1->m_compileGlob).breakChildBlocks;
-      iVar3 = *(param_1->m_compileGlob).breakChildCount;
+      ppsVar2 = (scrContext->m_compileGlob).breakChildBlocks;
+      iVar3 = *(scrContext->m_compileGlob).breakChildCount;
     }
-    ppsVar2[iVar3] = param_2;
-    piVar1 = (param_1->m_compileGlob).breakChildCount;
+    ppsVar2[iVar3] = block;
+    piVar1 = (scrContext->m_compileGlob).breakChildCount;
     *piVar1 = *piVar1 + 1;
   }
   return;
@@ -1251,23 +1252,23 @@ void __cdecl Scr_AddBreakBlock(scrContext_t *param_1,scr_block_t *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_AddContinueBlock(scrContext_t *param_1,scr_block_t *param_2)
+void __cdecl Scr_AddContinueBlock(scrContext_t *scrContext,scr_block_t *block)
 
 {
   int *piVar1;
   scr_block_t **ppsVar2;
   int iVar3;
   
-  if ((param_2->abortLevel == None) &&
-     (ppsVar2 = (param_1->m_compileGlob).continueChildBlocks, ppsVar2 != (scr_block_t **)0x0)) {
-    iVar3 = *(param_1->m_compileGlob).continueChildCount;
+  if ((block->abortLevel == None) &&
+     (ppsVar2 = (scrContext->m_compileGlob).continueChildBlocks, ppsVar2 != (scr_block_t **)0x0)) {
+    iVar3 = *(scrContext->m_compileGlob).continueChildCount;
     if (0x3ff < iVar3) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144042710);
-      ppsVar2 = (param_1->m_compileGlob).continueChildBlocks;
-      iVar3 = *(param_1->m_compileGlob).continueChildCount;
+      ppsVar2 = (scrContext->m_compileGlob).continueChildBlocks;
+      iVar3 = *(scrContext->m_compileGlob).continueChildCount;
     }
-    ppsVar2[iVar3] = param_2;
-    piVar1 = (param_1->m_compileGlob).continueChildCount;
+    ppsVar2[iVar3] = block;
+    piVar1 = (scrContext->m_compileGlob).continueChildCount;
     *piVar1 = *piVar1 + 1;
   }
   return;
@@ -1283,7 +1284,7 @@ void __cdecl Scr_AddContinueBlock(scrContext_t *param_1,scr_block_t *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_CalcLocalVarsStatement(scrContext_t *param_1,sval_u param_2,scr_block_t *param_3)
+void __cdecl Scr_CalcLocalVarsStatement(scrContext_t *scrContext,sval_u val,scr_block_t *block)
 
 {
   scr_localVar_t *psVar1;
@@ -1308,18 +1309,18 @@ void __cdecl Scr_CalcLocalVarsStatement(scrContext_t *param_1,sval_u param_2,scr
   int aiStackX_20 [2];
   scr_localVar_t asStack_50 [3];
   
-  switch((param_2.block)->abortLevel) {
+  switch((val.block)->abortLevel) {
   case Break:
   case 0x31:
   case 0x32:
   case 0x33:
-    piVar3 = *(int **)&(param_2.block)->localVarsPublicCount;
+    piVar3 = *(int **)&(val.block)->localVarsPublicCount;
     if (*piVar3 == 5) {
-      Scr_RegisterLocalVar(param_1,piVar3[2],*(sval_u *)(piVar3 + 4),param_3);
+      Scr_RegisterLocalVar(scrContext,piVar3[2],*(sval_u *)(piVar3 + 4),block);
     }
     else if ((*piVar3 == 0xf) && (**(int **)(piVar3 + 2) == 0x14)) {
-      Scr_CalcLocalVarsVariableExpressionRef(param_1,*(sval_u *)(*(int **)(piVar3 + 2) + 2),param_3)
-      ;
+      Scr_CalcLocalVarsVariableExpressionRef
+                (scrContext,*(sval_u *)(*(int **)(piVar3 + 2) + 2),block);
     }
     break;
   case Max:
@@ -1381,23 +1382,23 @@ void __cdecl Scr_CalcLocalVarsStatement(scrContext_t *param_1,sval_u param_2,scr
     break;
   case 0x1e:
   case 0x1f:
-    if (param_3->abortLevel == None) {
-      param_3->abortLevel = Max;
+    if (block->abortLevel == None) {
+      block->abortLevel = Max;
     }
     break;
   case 0x2d:
-    sVar8 = *(sval_u *)(param_2.block)->localVarsInitBits;
-    psVar15 = (param_2.block)->localVars + 1;
-    Scr_CopyBlock(param_1,param_3,(scr_block_t **)psVar15);
-    Scr_CalcLocalVarsStatement(param_1,sVar8,(scr_block_t *)*psVar15);
+    sVar8 = *(sval_u *)(val.block)->localVarsInitBits;
+    psVar15 = (val.block)->localVars + 1;
+    Scr_CopyBlock(scrContext,block,(scr_block_t **)psVar15);
+    Scr_CalcLocalVarsStatement(scrContext,sVar8,(scr_block_t *)*psVar15);
     goto LAB_141456df0;
   case 0x2e:
-    sVar8 = *(sval_u *)(param_2.block)->localVars;
-    psVar15 = (param_2.block)->localVars + 3;
-    sVar5 = *(sval_u *)(param_2.block)->localVarsInitBits;
-    psVar1 = (param_2.block)->localVars + 4;
-    Scr_CopyBlock(param_1,param_3,(scr_block_t **)psVar15);
-    Scr_CalcLocalVarsStatement(param_1,sVar5,(scr_block_t *)*psVar15);
+    sVar8 = *(sval_u *)(val.block)->localVars;
+    psVar15 = (val.block)->localVars + 3;
+    sVar5 = *(sval_u *)(val.block)->localVarsInitBits;
+    psVar1 = (val.block)->localVars + 4;
+    Scr_CopyBlock(scrContext,block,(scr_block_t **)psVar15);
+    Scr_CalcLocalVarsStatement(scrContext,sVar5,(scr_block_t *)*psVar15);
     SVar2 = *(ScriptAbort *)*psVar15;
     SVar16 = Max;
     uVar17 = 0;
@@ -1405,125 +1406,124 @@ void __cdecl Scr_CalcLocalVarsStatement(scrContext_t *param_1,sval_u param_2,scr
       uVar17 = 1;
       asStack_50[0] = *psVar15;
     }
-    Scr_CopyBlock(param_1,param_3,(scr_block_t **)psVar1);
-    Scr_CalcLocalVarsStatement(param_1,sVar8,(scr_block_t *)*psVar1);
+    Scr_CopyBlock(scrContext,block,(scr_block_t **)psVar1);
+    Scr_CalcLocalVarsStatement(scrContext,sVar8,(scr_block_t *)*psVar1);
     SVar2 = *(ScriptAbort *)*psVar1;
     if (((int)SVar2 <= (int)SVar16) && (SVar16 = SVar2, SVar2 == None)) {
       uVar12 = (ulonglong)uVar17;
       uVar17 = uVar17 + 1;
       asStack_50[uVar12] = *psVar1;
     }
-    if (param_3->abortLevel == None) {
-      param_3->abortLevel = SVar16;
+    if (block->abortLevel == None) {
+      block->abortLevel = SVar16;
     }
-    Scr_AppendChildBlocks((scr_block_t **)asStack_50,uVar17,param_3);
-    Scr_MergeChildBlocks((scr_block_t **)asStack_50,uVar17,param_3);
+    Scr_AppendChildBlocks((scr_block_t **)asStack_50,uVar17,block);
+    Scr_MergeChildBlocks((scr_block_t **)asStack_50,uVar17,block);
     break;
   case 0x2f:
-    sVar8 = *(sval_u *)(param_2.block)->localVarsInitBits;
-    psVar15 = (param_2.block)->localVars + 2;
-    bVar11 = Scr_EvalConditional(param_1,*(sval_u *)&(param_2.block)->localVarsPublicCount);
-    ppsVar6 = (param_1->m_compileGlob).breakChildBlocks;
+    sVar8 = *(sval_u *)(val.block)->localVarsInitBits;
+    psVar15 = (val.block)->localVars + 2;
+    bVar11 = Scr_EvalConditional(scrContext,*(sval_u *)&(val.block)->localVarsPublicCount);
+    ppsVar6 = (scrContext->m_compileGlob).breakChildBlocks;
     ppsVar18 = (scr_block_t **)0x0;
-    piVar3 = (param_1->m_compileGlob).breakChildCount;
-    ppsVar7 = (param_1->m_compileGlob).continueChildBlocks;
-    piVar4 = (param_1->m_compileGlob).continueChildCount;
+    piVar3 = (scrContext->m_compileGlob).breakChildCount;
+    ppsVar7 = (scrContext->m_compileGlob).continueChildBlocks;
+    piVar4 = (scrContext->m_compileGlob).continueChildCount;
     aiStackX_20[0] = 0;
     aiStackX_10[0] = 0;
-    ppsVar13 = Scr_Mem_TempAlloc(param_1,0x2000,"Scr_CalcLocalVarsWhileStatement");
-    (param_1->m_compileGlob).continueChildBlocks = ppsVar13;
-    (param_1->m_compileGlob).continueChildCount = aiStackX_10;
+    ppsVar13 = Scr_Mem_TempAlloc(scrContext,0x2000,"Scr_CalcLocalVarsWhileStatement");
+    (scrContext->m_compileGlob).continueChildBlocks = ppsVar13;
+    (scrContext->m_compileGlob).continueChildCount = aiStackX_10;
     ppsVar14 = ppsVar18;
     if (bVar11) {
-      ppsVar14 = Scr_Mem_TempAlloc(param_1,0x2000,"Scr_CalcLocalVarsWhileStatement");
-      (param_1->m_compileGlob).breakChildCount = aiStackX_20;
+      ppsVar14 = Scr_Mem_TempAlloc(scrContext,0x2000,"Scr_CalcLocalVarsWhileStatement");
+      (scrContext->m_compileGlob).breakChildCount = aiStackX_20;
     }
-    (param_1->m_compileGlob).breakChildBlocks = ppsVar14;
-    Scr_CopyBlock(param_1,param_3,(scr_block_t **)psVar15);
-    Scr_CalcLocalVarsStatement(param_1,sVar8,(scr_block_t *)*psVar15);
-    Scr_AddContinueBlock(param_1,(scr_block_t *)*psVar15);
+    (scrContext->m_compileGlob).breakChildBlocks = ppsVar14;
+    Scr_CopyBlock(scrContext,block,(scr_block_t **)psVar15);
+    Scr_CalcLocalVarsStatement(scrContext,sVar8,(scr_block_t *)*psVar15);
+    Scr_AddContinueBlock(scrContext,(scr_block_t *)*psVar15);
     if (0 < aiStackX_10[0]) {
       do {
-        Scr_AppendChildBlocks(ppsVar13 + (int)ppsVar18,1,param_3);
+        Scr_AppendChildBlocks(ppsVar13 + (int)ppsVar18,1,block);
         uVar17 = (int)ppsVar18 + 1;
         ppsVar18 = (scr_block_t **)(ulonglong)uVar17;
       } while ((int)uVar17 < aiStackX_10[0]);
     }
     if (bVar11) {
-      Scr_AppendChildBlocks(ppsVar14,aiStackX_20[0],param_3);
+      Scr_AppendChildBlocks(ppsVar14,aiStackX_20[0],block);
     }
-    Scr_MergeChildBlocks((scr_block_t **)psVar15,1,param_3);
-    (param_1->m_compileGlob).breakChildBlocks = ppsVar6;
-    (param_1->m_compileGlob).breakChildCount = piVar3;
-    (param_1->m_compileGlob).continueChildBlocks = ppsVar7;
-    (param_1->m_compileGlob).continueChildCount = piVar4;
+    Scr_MergeChildBlocks((scr_block_t **)psVar15,1,block);
+    (scrContext->m_compileGlob).breakChildBlocks = ppsVar6;
+    (scrContext->m_compileGlob).breakChildCount = piVar3;
+    (scrContext->m_compileGlob).continueChildBlocks = ppsVar7;
+    (scrContext->m_compileGlob).continueChildCount = piVar4;
     break;
   case 0x30:
-    sVar8 = *(sval_u *)((param_2.block)->localVars + 1);
-    psVar15 = (param_2.block)->localVars + 5;
-    sVar5 = *(sval_u *)(param_2.block)->localVars;
-    piVar3 = *(int **)(param_2.block)->localVarsInitBits;
-    psVar1 = (param_2.block)->localVars + 4;
-    Scr_CalcLocalVarsStatement(param_1,*(sval_u *)&(param_2.block)->localVarsPublicCount,param_3);
+    sVar8 = *(sval_u *)((val.block)->localVars + 1);
+    psVar15 = (val.block)->localVars + 5;
+    sVar5 = *(sval_u *)(val.block)->localVars;
+    piVar3 = *(int **)(val.block)->localVarsInitBits;
+    psVar1 = (val.block)->localVars + 4;
+    Scr_CalcLocalVarsStatement(scrContext,*(sval_u *)&(val.block)->localVarsPublicCount,block);
     if (*piVar3 == 0x4a) {
-      bVar11 = Scr_EvalConditional(param_1,*(sval_u *)(piVar3 + 2));
+      bVar11 = Scr_EvalConditional(scrContext,*(sval_u *)(piVar3 + 2));
     }
     else {
       bVar11 = true;
     }
-    ppsVar6 = (param_1->m_compileGlob).breakChildBlocks;
+    ppsVar6 = (scrContext->m_compileGlob).breakChildBlocks;
     ppsVar18 = (scr_block_t **)0x0;
-    piVar3 = (param_1->m_compileGlob).breakChildCount;
-    ppsVar7 = (param_1->m_compileGlob).continueChildBlocks;
-    asStack_50[0] = (scr_localVar_t)(param_1->m_compileGlob).continueChildCount;
+    piVar3 = (scrContext->m_compileGlob).breakChildCount;
+    ppsVar7 = (scrContext->m_compileGlob).continueChildBlocks;
+    asStack_50[0] = (scr_localVar_t)(scrContext->m_compileGlob).continueChildCount;
     aiStackX_20[0] = 0;
     aiStackX_10[0] = 0;
-    ppsVar13 = Scr_Mem_TempAlloc(param_1,0x2000,"Scr_CalcLocalVarsForStatement");
-    (param_1->m_compileGlob).continueChildBlocks = ppsVar13;
-    (param_1->m_compileGlob).continueChildCount = aiStackX_10;
+    ppsVar13 = Scr_Mem_TempAlloc(scrContext,0x2000,"Scr_CalcLocalVarsForStatement");
+    (scrContext->m_compileGlob).continueChildBlocks = ppsVar13;
+    (scrContext->m_compileGlob).continueChildCount = aiStackX_10;
     ppsVar14 = ppsVar18;
     if (bVar11 != false) {
-      ppsVar14 = Scr_Mem_TempAlloc(param_1,0x2000,"Scr_CalcLocalVarsForStatement");
-      (param_1->m_compileGlob).breakChildCount = aiStackX_20;
+      ppsVar14 = Scr_Mem_TempAlloc(scrContext,0x2000,"Scr_CalcLocalVarsForStatement");
+      (scrContext->m_compileGlob).breakChildCount = aiStackX_20;
     }
-    (param_1->m_compileGlob).breakChildBlocks = ppsVar14;
-    Scr_CopyBlock(param_1,param_3,(scr_block_t **)psVar1);
-    Scr_CopyBlock(param_1,param_3,(scr_block_t **)psVar15);
-    Scr_CalcLocalVarsStatement(param_1,sVar8,(scr_block_t *)*psVar1);
-    Scr_AddContinueBlock(param_1,(scr_block_t *)*psVar1);
+    (scrContext->m_compileGlob).breakChildBlocks = ppsVar14;
+    Scr_CopyBlock(scrContext,block,(scr_block_t **)psVar1);
+    Scr_CopyBlock(scrContext,block,(scr_block_t **)psVar15);
+    Scr_CalcLocalVarsStatement(scrContext,sVar8,(scr_block_t *)*psVar1);
+    Scr_AddContinueBlock(scrContext,(scr_block_t *)*psVar1);
     if (0 < aiStackX_10[0]) {
       do {
-        Scr_AppendChildBlocks(ppsVar13 + (int)ppsVar18,1,param_3);
+        Scr_AppendChildBlocks(ppsVar13 + (int)ppsVar18,1,block);
         uVar17 = (int)ppsVar18 + 1;
         ppsVar18 = (scr_block_t **)(ulonglong)uVar17;
       } while ((int)uVar17 < aiStackX_10[0]);
     }
-    Scr_CalcLocalVarsStatement(param_1,sVar5,(scr_block_t *)*psVar15);
-    Scr_AppendChildBlocks((scr_block_t **)psVar15,1,param_3);
-    Scr_MergeChildBlocks((scr_block_t **)psVar15,1,param_3);
+    Scr_CalcLocalVarsStatement(scrContext,sVar5,(scr_block_t *)*psVar15);
+    Scr_AppendChildBlocks((scr_block_t **)psVar15,1,block);
+    Scr_MergeChildBlocks((scr_block_t **)psVar15,1,block);
     if (bVar11 != false) {
-      Scr_AppendChildBlocks(ppsVar14,aiStackX_20[0],param_3);
+      Scr_AppendChildBlocks(ppsVar14,aiStackX_20[0],block);
     }
-    Scr_MergeChildBlocks((scr_block_t **)psVar1,1,param_3);
-    (param_1->m_compileGlob).breakChildBlocks = ppsVar6;
-    (param_1->m_compileGlob).breakChildCount = piVar3;
-    (param_1->m_compileGlob).continueChildBlocks = ppsVar7;
-    (param_1->m_compileGlob).continueChildCount = (int *)asStack_50[0];
+    Scr_MergeChildBlocks((scr_block_t **)psVar1,1,block);
+    (scrContext->m_compileGlob).breakChildBlocks = ppsVar6;
+    (scrContext->m_compileGlob).breakChildCount = piVar3;
+    (scrContext->m_compileGlob).continueChildBlocks = ppsVar7;
+    (scrContext->m_compileGlob).continueChildCount = (int *)asStack_50[0];
     break;
   case 0x34:
-    Scr_CalcLocalVarsStatementList
-              (param_1,*(sval_u *)&(param_2.block)->localVarsPublicCount,param_3);
+    Scr_CalcLocalVarsStatementList(scrContext,*(sval_u *)&(val.block)->localVarsPublicCount,block);
     break;
   case 0x35:
-    sVar8 = *(sval_u *)&(param_2.block)->localVarsPublicCount;
-    psVar15 = (param_2.block)->localVars;
-    Scr_CopyBlock(param_1,param_3,(scr_block_t **)psVar15);
-    Scr_CalcLocalVarsStatementList(param_1,sVar8,(scr_block_t *)*psVar15);
+    sVar8 = *(sval_u *)&(val.block)->localVarsPublicCount;
+    psVar15 = (val.block)->localVars;
+    Scr_CopyBlock(scrContext,block,(scr_block_t **)psVar15);
+    Scr_CalcLocalVarsStatementList(scrContext,sVar8,(scr_block_t *)*psVar15);
 LAB_141456df0:
-    Scr_MergeChildBlocks((scr_block_t **)psVar15,1,param_3);
+    Scr_MergeChildBlocks((scr_block_t **)psVar15,1,block);
     break;
   case 0x3f:
-    lVar9 = *(longlong *)(**(longlong **)(param_2.block)->localVarsInitBits + 8);
+    lVar9 = *(longlong *)(**(longlong **)(val.block)->localVarsInitBits + 8);
     if (lVar9 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",0x34b,
@@ -1532,23 +1532,23 @@ LAB_141456df0:
     for (puVar10 = *(undefined8 **)(lVar9 + 8); puVar10 != (undefined8 *)0x0;
         puVar10 = (undefined8 *)puVar10[1]) {
       Scr_RegisterLocalVar
-                (param_1,*(scr_string_t *)*puVar10,*(sval_u *)((scr_string_t *)*puVar10 + 2),param_3
-                );
+                (scrContext,*(scr_string_t *)*puVar10,*(sval_u *)((scr_string_t *)*puVar10 + 2),
+                 block);
     }
     break;
   case 0x45:
-    Scr_CalcLocalVarsSwitchStatement(param_1,*(sval_u *)(param_2.block)->localVarsInitBits,param_3);
+    Scr_CalcLocalVarsSwitchStatement(scrContext,*(sval_u *)(val.block)->localVarsInitBits,block);
     break;
   case 0x48:
-    Scr_AddBreakBlock(param_1,param_3);
-    if (param_3->abortLevel == None) {
-      param_3->abortLevel = Break;
+    Scr_AddBreakBlock(scrContext,block);
+    if (block->abortLevel == None) {
+      block->abortLevel = Break;
     }
     break;
   case 0x49:
-    Scr_AddContinueBlock(param_1,param_3);
-    if (param_3->abortLevel == None) {
-      param_3->abortLevel = Continue;
+    Scr_AddContinueBlock(scrContext,block);
+    if (block->abortLevel == None) {
+      block->abortLevel = Continue;
     }
     break;
   default:
@@ -1568,15 +1568,14 @@ switchD_141456915_default:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl
-Scr_CalcLocalVarsStatementList(scrContext_t *param_1,sval_u param_2,scr_block_t *param_3)
+void __cdecl Scr_CalcLocalVarsStatementList(scrContext_t *scrContext,sval_u val,scr_block_t *block)
 
 {
   sval_u *psVar1;
   
-  for (psVar1 = *(sval_u **)&((*param_2.node).block)->localVarsPublicCount; psVar1 != (sval_u *)0x0;
+  for (psVar1 = *(sval_u **)&((*val.node).block)->localVarsPublicCount; psVar1 != (sval_u *)0x0;
       psVar1 = psVar1[1].node) {
-    Scr_CalcLocalVarsStatement(param_1,*psVar1,param_3);
+    Scr_CalcLocalVarsStatement(scrContext,*psVar1,block);
   }
   return;
 }
@@ -1592,20 +1591,20 @@ Scr_CalcLocalVarsStatementList(scrContext_t *param_1,sval_u param_2,scr_block_t 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-Scr_CalcLocalVarsThread(scrContext_t *param_1,sval_u param_2,sval_u param_3,sval_u *param_4)
+Scr_CalcLocalVarsThread(scrContext_t *scrContext,sval_u exprlist,sval_u stmtlist,sval_u *stmttblock)
 
 {
   sval_u *psVar1;
   scr_block_t *psVar2;
   undefined8 *puVar3;
   
-  psVar2 = Scr_Mem_TempAlloc(param_1,0x218,"Scr_CalcLocalVarsThread");
-  param_4->block = psVar2;
+  psVar2 = Scr_Mem_TempAlloc(scrContext,0x218,"Scr_CalcLocalVarsThread");
+  stmttblock->block = psVar2;
   psVar2->abortLevel = None;
-  param_4->block->localVarsCreateCount = 0;
-  param_4->block->localVarsCount = 0;
-  param_4->block->localVarsPublicCount = 0;
-  psVar2 = param_4->block;
+  stmttblock->block->localVarsCreateCount = 0;
+  stmttblock->block->localVarsCount = 0;
+  stmttblock->block->localVarsPublicCount = 0;
+  psVar2 = stmttblock->block;
   psVar2->localVarsInitBits[0] = '\0';
   psVar2->localVarsInitBits[1] = '\0';
   psVar2->localVarsInitBits[2] = '\0';
@@ -1614,19 +1613,20 @@ Scr_CalcLocalVarsThread(scrContext_t *param_1,sval_u param_2,sval_u param_3,sval
   psVar2->localVarsInitBits[5] = '\0';
   psVar2->localVarsInitBits[6] = '\0';
   psVar2->localVarsInitBits[7] = '\0';
-  psVar2 = param_4->block;
-  puVar3 = *(undefined8 **)&((*param_2.node).block)->localVarsPublicCount;
+  psVar2 = stmttblock->block;
+  puVar3 = *(undefined8 **)&((*exprlist.node).block)->localVarsPublicCount;
   if (puVar3 != (undefined8 *)0x0) {
     do {
       Scr_RegisterLocalVar
-                (param_1,*(scr_string_t *)*puVar3,*(sval_u *)((scr_string_t *)*puVar3 + 2),psVar2);
+                (scrContext,*(scr_string_t *)*puVar3,*(sval_u *)((scr_string_t *)*puVar3 + 2),psVar2
+                );
       puVar3 = (undefined8 *)puVar3[1];
     } while (puVar3 != (undefined8 *)0x0);
-    psVar2 = param_4->block;
+    psVar2 = stmttblock->block;
   }
-  for (psVar1 = *(sval_u **)&((*param_3.node).block)->localVarsPublicCount; psVar1 != (sval_u *)0x0;
-      psVar1 = psVar1[1].node) {
-    Scr_CalcLocalVarsStatement(param_1,*psVar1,psVar2);
+  for (psVar1 = *(sval_u **)&((*stmtlist.node).block)->localVarsPublicCount; psVar1 != (sval_u *)0x0
+      ; psVar1 = psVar1[1].node) {
+    Scr_CalcLocalVarsStatement(scrContext,*psVar1,psVar2);
   }
   return;
 }
@@ -1641,17 +1641,17 @@ Scr_CalcLocalVarsThread(scrContext_t *param_1,sval_u param_2,sval_u param_3,sval
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __cdecl Scr_GetFunction(scrContext_t *param_1,char **param_2,BuiltinType *param_3)
+uint __cdecl Scr_GetFunction(scrContext_t *scrContext,char **pName,BuiltinType *type)
 
 {
   uint uVar1;
   
-  if (param_1->m_Instance != SCRIPTINSTANCE_SERVER) {
+  if (scrContext->m_Instance != SCRIPTINSTANCE_SERVER) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",0x4a8,
                        ASSERT_TYPE_ASSERT,"","Scr_GetFunction: Invalid script instance.");
   }
-  uVar1 = GScr_GetFunction(param_2,param_3);
+  uVar1 = GScr_GetFunction(pName,type);
   return uVar1;
 }
 
@@ -1665,17 +1665,17 @@ uint __cdecl Scr_GetFunction(scrContext_t *param_1,char **param_2,BuiltinType *p
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-uint __cdecl Scr_GetMethod(scrContext_t *param_1,char **param_2,BuiltinType *param_3)
+uint __cdecl Scr_GetMethod(scrContext_t *scrContext,char **pName,BuiltinType *type)
 
 {
   uint uVar1;
   
-  if (param_1->m_Instance != SCRIPTINSTANCE_SERVER) {
+  if (scrContext->m_Instance != SCRIPTINSTANCE_SERVER) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",0x4bd,
                        ASSERT_TYPE_ASSERT,"","Scr_GetMethod: Invalid script instance.");
   }
-  uVar1 = GScr_GetMethod(param_2,param_3);
+  uVar1 = GScr_GetMethod(pName,type);
   return uVar1;
 }
 
@@ -1689,57 +1689,56 @@ uint __cdecl Scr_GetMethod(scrContext_t *param_1,char **param_2,BuiltinType *par
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl
-Scr_RegisterFunction(scrContext_t *param_1,long64 param_2,BuiltinType param_3,uint param_4)
+void __cdecl Scr_RegisterFunction(scrContext_t *scrContext,long64 func,BuiltinType type,uint name)
 
 {
   uint uVar1;
   
-  if (param_4 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",0x4c9,
                        ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  uVar1 = param_4 - param_1->m_funcBegin;
-  if (uVar1 < param_1->m_funcCount) {
-    if (param_1->m_pFuncTable[uVar1] != 0) {
+  uVar1 = name - scrContext->m_funcBegin;
+  if (uVar1 < scrContext->m_funcCount) {
+    if (scrContext->m_pFuncTable[uVar1] != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",0x4d1,
                          ASSERT_TYPE_ASSERT,"( ( !scrContext.m_pFuncTable[name] ) )",
                          "( scrContext.m_pFuncNames[name] ) = %s");
     }
-    param_1->m_pFuncTable[uVar1] = param_2;
-    if (param_3 != param_1->m_funcTypes[uVar1]) {
+    scrContext->m_pFuncTable[uVar1] = func;
+    if (type != scrContext->m_funcTypes[uVar1]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",0x4d8,
                          ASSERT_TYPE_ASSERT,"( type ) == ( scrContext.m_funcTypes[name] )",
                          "%s == %s\n\t%i, %i");
     }
-    (param_1->m_vmDebugPub).m_pFuncTable[uVar1].breakpointCount = 0;
+    (scrContext->m_vmDebugPub).m_pFuncTable[uVar1].breakpointCount = 0;
   }
   else {
-    uVar1 = param_4 - param_1->m_methBegin;
-    if (param_1->m_methCount <= uVar1) {
+    uVar1 = name - scrContext->m_methBegin;
+    if (scrContext->m_methCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",0x4e5,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( name ) < (unsigned)( scrContext.m_methCount )",
                          "name doesn\'t index scrContext.m_methCount\n\t%i not in [0, %i)");
     }
-    if (param_1->m_pMethTable[uVar1] != 0) {
+    if (scrContext->m_pMethTable[uVar1] != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",0x4e8,
                          ASSERT_TYPE_ASSERT,"( ( !scrContext.m_pMethTable[name] ) )",
                          "( scrContext.m_pMethNames[name] ) = %s");
     }
-    param_1->m_pMethTable[uVar1] = param_2;
-    if (param_3 != param_1->m_methTypes[uVar1]) {
+    scrContext->m_pMethTable[uVar1] = func;
+    if (type != scrContext->m_methTypes[uVar1]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",0x4ef,
                          ASSERT_TYPE_ASSERT,"( type ) == ( scrContext.m_methTypes[name] )",
                          "%s == %s\n\t%i, %i");
     }
-    (param_1->m_vmDebugPub).m_pFuncTable[param_1->m_funcCount + uVar1].breakpointCount = 0;
+    (scrContext->m_vmDebugPub).m_pFuncTable[scrContext->m_funcCount + uVar1].breakpointCount = 0;
   }
   return;
 }
@@ -1756,7 +1755,8 @@ Scr_RegisterFunction(scrContext_t *param_1,long64 param_2,BuiltinType param_3,ui
 
 uint __cdecl
 Scr_GetFunctionFromTable
-          (scrContext_t *param_1,char **param_2,BuiltinType *param_3,BuiltinFunctionTable *param_4)
+          (scrContext_t *scrContext,char **pName,BuiltinType *outType,
+          BuiltinFunctionTable *functionTable)
 
 {
   char cVar1;
@@ -1769,10 +1769,10 @@ Scr_GetFunctionFromTable
   uint uVar8;
   
   uVar7 = 0;
-  if (param_2 == (char **)0x0) {
-    if (param_4->count != 0) {
+  if (pName == (char **)0x0) {
+    if (functionTable->count != 0) {
       do {
-        pBVar4 = param_4->functions;
+        pBVar4 = functionTable->functions;
         uVar8 = pBVar4[uVar7].name;
         BVar3 = pBVar4[uVar7].type;
         if (uVar8 == 0) {
@@ -1780,69 +1780,70 @@ Scr_GetFunctionFromTable
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",
                              0x4c9,ASSERT_TYPE_ASSERT,"(name)","%s");
         }
-        uVar5 = uVar8 - param_1->m_funcBegin;
-        if (uVar5 < param_1->m_funcCount) {
-          if (param_1->m_pFuncTable[uVar5] != 0) {
+        uVar5 = uVar8 - scrContext->m_funcBegin;
+        if (uVar5 < scrContext->m_funcCount) {
+          if (scrContext->m_pFuncTable[uVar5] != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",
                                0x4d1,ASSERT_TYPE_ASSERT,"( ( !scrContext.m_pFuncTable[name] ) )",
                                "( scrContext.m_pFuncNames[name] ) = %s");
           }
-          param_1->m_pFuncTable[uVar5] = (long64)pBVar4[uVar7].actionFunc;
-          if (BVar3 != param_1->m_funcTypes[uVar5]) {
+          scrContext->m_pFuncTable[uVar5] = (long64)pBVar4[uVar7].actionFunc;
+          if (BVar3 != scrContext->m_funcTypes[uVar5]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",
                                0x4d8,ASSERT_TYPE_ASSERT,
                                "( type ) == ( scrContext.m_funcTypes[name] )","%s == %s\n\t%i, %i");
           }
-          (param_1->m_vmDebugPub).m_pFuncTable[uVar5].breakpointCount = 0;
+          (scrContext->m_vmDebugPub).m_pFuncTable[uVar5].breakpointCount = 0;
         }
         else {
-          uVar8 = uVar8 - param_1->m_methBegin;
-          if (param_1->m_methCount <= uVar8) {
+          uVar8 = uVar8 - scrContext->m_methBegin;
+          if (scrContext->m_methCount <= uVar8) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",
                                0x4e5,ASSERT_TYPE_ASSERT,
                                "(unsigned)( name ) < (unsigned)( scrContext.m_methCount )",
                                "name doesn\'t index scrContext.m_methCount\n\t%i not in [0, %i)");
           }
-          if (param_1->m_pMethTable[uVar8] != 0) {
+          if (scrContext->m_pMethTable[uVar8] != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",
                                0x4e8,ASSERT_TYPE_ASSERT,"( ( !scrContext.m_pMethTable[name] ) )",
                                "( scrContext.m_pMethNames[name] ) = %s");
           }
-          param_1->m_pMethTable[uVar8] = (long64)pBVar4[uVar7].actionFunc;
-          if (BVar3 != param_1->m_methTypes[uVar8]) {
+          scrContext->m_pMethTable[uVar8] = (long64)pBVar4[uVar7].actionFunc;
+          if (BVar3 != scrContext->m_methTypes[uVar8]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",
                                0x4ef,ASSERT_TYPE_ASSERT,
                                "( type ) == ( scrContext.m_methTypes[name] )","%s == %s\n\t%i, %i");
           }
-          (param_1->m_vmDebugPub).m_pFuncTable[param_1->m_funcCount + uVar8].breakpointCount = 0;
+          (scrContext->m_vmDebugPub).m_pFuncTable[scrContext->m_funcCount + uVar8].breakpointCount =
+               0;
         }
         uVar7 = (ulonglong)((int)uVar7 + 1);
-      } while (uVar7 < param_4->count);
+      } while (uVar7 < functionTable->count);
     }
   }
-  else if (param_4->count != 0) {
+  else if (functionTable->count != 0) {
     do {
-      uVar8 = param_4->functions[uVar7].name;
-      pcVar6 = *param_2;
+      uVar8 = functionTable->functions[uVar7].name;
+      pcVar6 = *pName;
       do {
         cVar1 = *pcVar6;
-        cVar2 = pcVar6[(longlong)param_1->m_pFuncNames[uVar8 - param_1->m_funcBegin] -
-                       (longlong)*param_2];
+        cVar2 = pcVar6[(longlong)scrContext->m_pFuncNames[uVar8 - scrContext->m_funcBegin] -
+                       (longlong)*pName];
         if (cVar1 != cVar2) break;
         pcVar6 = pcVar6 + 1;
       } while (cVar2 != '\0');
       if (cVar1 == cVar2) {
-        *param_2 = param_1->m_pFuncNames[uVar8 - param_1->m_funcBegin];
-        *param_3 = param_4->functions[uVar7].type;
-        return param_4->functions[uVar7].name;
+        *pName = scrContext->m_pFuncNames[uVar8 - scrContext->m_funcBegin];
+        *outType = functionTable->functions[uVar7].type;
+        return functionTable->functions[uVar7].name;
       }
       uVar7 = (ulonglong)((int)uVar7 + 1);
-    } while (uVar7 < param_4->count);
+    } while (uVar7 < functionTable->count);
   }
   return 0;
 }
@@ -1860,7 +1861,8 @@ Scr_GetFunctionFromTable
 
 uint __cdecl
 Scr_GetMethodFromTable
-          (scrContext_t *param_1,char **param_2,BuiltinType *param_3,BuiltinMethodTable *param_4)
+          (scrContext_t *scrContext,char **pName,BuiltinType *outType,
+          BuiltinMethodTable *methodTable)
 
 {
   char cVar1;
@@ -1873,10 +1875,10 @@ Scr_GetMethodFromTable
   uint uVar8;
   
   uVar7 = 0;
-  if (param_2 == (char **)0x0) {
-    if (param_4->count != 0) {
+  if (pName == (char **)0x0) {
+    if (methodTable->count != 0) {
       do {
-        pBVar4 = param_4->methods;
+        pBVar4 = methodTable->methods;
         uVar8 = pBVar4[uVar7].name;
         BVar3 = pBVar4[uVar7].type;
         if (uVar8 == 0) {
@@ -1884,69 +1886,70 @@ Scr_GetMethodFromTable
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",
                              0x4c9,ASSERT_TYPE_ASSERT,"(name)","%s");
         }
-        uVar5 = uVar8 - param_1->m_funcBegin;
-        if (uVar5 < param_1->m_funcCount) {
-          if (param_1->m_pFuncTable[uVar5] != 0) {
+        uVar5 = uVar8 - scrContext->m_funcBegin;
+        if (uVar5 < scrContext->m_funcCount) {
+          if (scrContext->m_pFuncTable[uVar5] != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",
                                0x4d1,ASSERT_TYPE_ASSERT,"( ( !scrContext.m_pFuncTable[name] ) )",
                                "( scrContext.m_pFuncNames[name] ) = %s");
           }
-          param_1->m_pFuncTable[uVar5] = (long64)pBVar4[uVar7].actionFunc;
-          if (BVar3 != param_1->m_funcTypes[uVar5]) {
+          scrContext->m_pFuncTable[uVar5] = (long64)pBVar4[uVar7].actionFunc;
+          if (BVar3 != scrContext->m_funcTypes[uVar5]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",
                                0x4d8,ASSERT_TYPE_ASSERT,
                                "( type ) == ( scrContext.m_funcTypes[name] )","%s == %s\n\t%i, %i");
           }
-          (param_1->m_vmDebugPub).m_pFuncTable[uVar5].breakpointCount = 0;
+          (scrContext->m_vmDebugPub).m_pFuncTable[uVar5].breakpointCount = 0;
         }
         else {
-          uVar8 = uVar8 - param_1->m_methBegin;
-          if (param_1->m_methCount <= uVar8) {
+          uVar8 = uVar8 - scrContext->m_methBegin;
+          if (scrContext->m_methCount <= uVar8) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",
                                0x4e5,ASSERT_TYPE_ASSERT,
                                "(unsigned)( name ) < (unsigned)( scrContext.m_methCount )",
                                "name doesn\'t index scrContext.m_methCount\n\t%i not in [0, %i)");
           }
-          if (param_1->m_pMethTable[uVar8] != 0) {
+          if (scrContext->m_pMethTable[uVar8] != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",
                                0x4e8,ASSERT_TYPE_ASSERT,"( ( !scrContext.m_pMethTable[name] ) )",
                                "( scrContext.m_pMethNames[name] ) = %s");
           }
-          param_1->m_pMethTable[uVar8] = (long64)pBVar4[uVar7].actionFunc;
-          if (BVar3 != param_1->m_methTypes[uVar8]) {
+          scrContext->m_pMethTable[uVar8] = (long64)pBVar4[uVar7].actionFunc;
+          if (BVar3 != scrContext->m_methTypes[uVar8]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_compile_util.cpp",
                                0x4ef,ASSERT_TYPE_ASSERT,
                                "( type ) == ( scrContext.m_methTypes[name] )","%s == %s\n\t%i, %i");
           }
-          (param_1->m_vmDebugPub).m_pFuncTable[param_1->m_funcCount + uVar8].breakpointCount = 0;
+          (scrContext->m_vmDebugPub).m_pFuncTable[scrContext->m_funcCount + uVar8].breakpointCount =
+               0;
         }
         uVar7 = (ulonglong)((int)uVar7 + 1);
-      } while (uVar7 < param_4->count);
+      } while (uVar7 < methodTable->count);
     }
   }
-  else if (param_4->count != 0) {
+  else if (methodTable->count != 0) {
     do {
-      uVar8 = param_4->methods[uVar7].name;
-      pcVar6 = *param_2;
+      uVar8 = methodTable->methods[uVar7].name;
+      pcVar6 = *pName;
       do {
         cVar1 = *pcVar6;
-        cVar2 = pcVar6[(longlong)param_1->m_pMethNames[uVar8 - param_1->m_methBegin] -
-                       (longlong)*param_2];
+        cVar2 = pcVar6[(longlong)scrContext->m_pMethNames[uVar8 - scrContext->m_methBegin] -
+                       (longlong)*pName];
         if (cVar1 != cVar2) break;
         pcVar6 = pcVar6 + 1;
       } while (cVar2 != '\0');
       if (cVar1 == cVar2) {
-        *param_2 = param_1->m_pMethNames[uVar8 - param_1->m_methBegin];
-        *param_3 = param_4->methods[uVar7].type;
-        return param_4->methods[uVar7].name;
+        *pName = scrContext->m_pMethNames[uVar8 - scrContext->m_methBegin];
+        *outType = methodTable->methods[uVar7].type;
+        return methodTable->methods[uVar7].name;
       }
       uVar7 = (ulonglong)((int)uVar7 + 1);
-    } while (uVar7 < param_4->count);
+    } while (uVar7 < methodTable->count);
   }
   return 0;
 }

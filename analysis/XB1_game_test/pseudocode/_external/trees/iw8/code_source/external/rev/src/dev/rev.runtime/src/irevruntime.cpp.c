@@ -406,17 +406,17 @@ uint __thiscall CrankcaseAudio::SampleBank::GetSize(SampleBank *this)
 // 1434DADD0  GetSampleAtIndex  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/data/revsamplebank.h:46)
 
 PtrWrapper<CrankcaseAudio::SampleFile> * __thiscall
-CrankcaseAudio::SampleBank::GetSampleAtIndex(SampleBank *this,void *param_1,int param_2)
+CrankcaseAudio::SampleBank::GetSampleAtIndex(SampleBank *this,void *pFileHead,int index)
 
 {
   uint uVar1;
   
   uVar1 = (this->pSampleFileArray).DataOffset;
   if (uVar1 == 0) {
-    return (PtrWrapper<CrankcaseAudio::SampleFile> *)((longlong)param_2 * 8);
+    return (PtrWrapper<CrankcaseAudio::SampleFile> *)((longlong)index * 8);
   }
   return (PtrWrapper<CrankcaseAudio::SampleFile> *)
-         ((longlong)param_1 + (longlong)param_2 * 8 + (ulonglong)uVar1);
+         ((longlong)pFileHead + (longlong)index * 8 + (ulonglong)uVar1);
 }
 
 
@@ -431,17 +431,17 @@ uint __thiscall CrankcaseAudio::RampFileHeader::GetSize(RampFileHeader *this)
 
 // 1434DB220  construct  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/irevruntime.cpp:48)
 
-IREVPlayer * __cdecl CrankcaseAudio::IREVPlayer::construct(void *param_1,int param_2)
+IREVPlayer * __cdecl CrankcaseAudio::IREVPlayer::construct(void *memory,int size)
 
 {
-  if (param_2 < 0x9320) {
+  if (size < 0x9320) {
     return (IREVPlayer *)0x0;
   }
-  *(undefined ***)param_1 = REVPlayer::vftable;
-  AccelDecelModel::AccelDecelModel((AccelDecelModel *)((longlong)param_1 + 8));
+  *(undefined ***)memory = REVPlayer::vftable;
+  AccelDecelModel::AccelDecelModel((AccelDecelModel *)((longlong)memory + 8));
   AccelDecelModelSimulation::AccelDecelModelSimulation
-            ((AccelDecelModelSimulation *)((longlong)param_1 + 0x9188));
-  return param_1;
+            ((AccelDecelModelSimulation *)((longlong)memory + 0x9188));
+  return memory;
 }
 
 
@@ -527,17 +527,17 @@ uint __thiscall CrankcaseAudio::SampleFile::GetSize(SampleFile *this)
 // 1434DAE00  GetSamplePtrAtIndex  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/data/revsamplebank.h:53)
 
 PtrWrapper<CrankcaseAudio::SampleFile> * __thiscall
-CrankcaseAudio::SampleBank::GetSamplePtrAtIndex(SampleBank *this,void *param_1,int param_2)
+CrankcaseAudio::SampleBank::GetSamplePtrAtIndex(SampleBank *this,void *pFileHead,int index)
 
 {
   uint uVar1;
   
   uVar1 = (this->pSampleFileArray).DataOffset;
   if (uVar1 == 0) {
-    return (PtrWrapper<CrankcaseAudio::SampleFile> *)((longlong)param_2 * 8);
+    return (PtrWrapper<CrankcaseAudio::SampleFile> *)((longlong)index * 8);
   }
   return (PtrWrapper<CrankcaseAudio::SampleFile> *)
-         ((longlong)param_1 + (longlong)param_2 * 8 + (ulonglong)uVar1);
+         ((longlong)pFileHead + (longlong)index * 8 + (ulonglong)uVar1);
 }
 
 
@@ -553,7 +553,7 @@ float __thiscall CrankcaseAudio::REVPlayer::getLoad(REVPlayer *this)
 // 1434DB070  Run  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/core/revbutterworthfilter.h:57)
 
 float __thiscall
-CrankcaseAudio::CFilterButterworth24db::Run(CFilterButterworth24db *this,float param_1)
+CrankcaseAudio::CFilterButterworth24db::Run(CFilterButterworth24db *this,float input)
 
 {
   float fVar1;
@@ -568,7 +568,7 @@ CrankcaseAudio::CFilterButterworth24db::Run(CFilterButterworth24db *this,float p
   fVar2 = (this->history).history4;
   fVar3 = (this->history).history1;
   fVar4 = (this->history).history2;
-  fVar7 = (param_1 * this->gain - fVar3 * this->coef0) - fVar4 * this->coef1;
+  fVar7 = (input * this->gain - fVar3 * this->coef0) - fVar4 * this->coef1;
   fVar5 = this->coef2;
   fVar6 = this->coef3;
   (this->history).history1 = fVar7;
@@ -585,7 +585,7 @@ CrankcaseAudio::CFilterButterworth24db::Run(CFilterButterworth24db *this,float p
 Queue<CrankcaseAudio::RampReadAction,80> * __thiscall
 Queue<CrankcaseAudio::RampReadAction,80>::Queue<CrankcaseAudio::RampReadAction,80>
           (Queue<CrankcaseAudio::RampReadAction,80> *this,
-          Queue<CrankcaseAudio::RampReadAction,80> *param_1)
+          Queue<CrankcaseAudio::RampReadAction,80> *OtherQueue)
 
 {
   undefined8 *puVar1;
@@ -615,11 +615,11 @@ Queue<CrankcaseAudio::RampReadAction,80>::Queue<CrankcaseAudio::RampReadAction,8
     piVar8 = piVar8 + 0x2a;
     lVar9 = lVar9 + -1;
   } while (lVar9 != 0);
-  this->Beginning = param_1->Beginning;
+  this->Beginning = OtherQueue->Beginning;
   lVar10 = 2;
-  this->End = param_1->End;
-  lVar9 = (longlong)param_1 - (longlong)this;
-  this->ElemCount = param_1->ElemCount;
+  this->End = OtherQueue->End;
+  lVar9 = (longlong)OtherQueue - (longlong)this;
+  this->ElemCount = OtherQueue->ElemCount;
   pRVar7 = this->Data + 1;
   do {
     puVar1 = (undefined8 *)((longlong)pRVar7 + lVar9 + -0xa8);
@@ -2968,7 +2968,8 @@ Queue<CrankcaseAudio::RampReadAction,80>::Queue<CrankcaseAudio::RampReadAction,8
 
 Queue<CrankcaseAudio::ReadAction,5> * __thiscall
 Queue<CrankcaseAudio::ReadAction,5>::Queue<CrankcaseAudio::ReadAction,5>
-          (Queue<CrankcaseAudio::ReadAction,5> *this,Queue<CrankcaseAudio::ReadAction,5> *param_1)
+          (Queue<CrankcaseAudio::ReadAction,5> *this,Queue<CrankcaseAudio::ReadAction,5> *OtherQueue
+          )
 
 {
   IntFloat IVar1;
@@ -3025,17 +3026,17 @@ Queue<CrankcaseAudio::ReadAction,5>::Queue<CrankcaseAudio::ReadAction,5>
   this->Data[4].NumberToRead.iVal = 0;
   this->Data[4].BufferWriteIndex = 0;
   this->Data[4].wasCapped = false;
-  this->Beginning = param_1->Beginning;
-  this->End = param_1->End;
-  this->ElemCount = param_1->ElemCount;
-  fVar2 = param_1->Data[0].EndSample;
-  fVar3 = param_1->Data[0].StartVolume;
-  fVar4 = param_1->Data[0].EndVolume;
-  IVar1 = param_1->Data[0].NumberToRead;
-  bVar5 = param_1->Data[0].wasCapped;
-  uVar6 = *(undefined3 *)&param_1->Data[0].field_0x19;
-  iVar7 = param_1->Data[0].BufferWriteIndex;
-  this->Data[0].StartSample = param_1->Data[0].StartSample;
+  this->Beginning = OtherQueue->Beginning;
+  this->End = OtherQueue->End;
+  this->ElemCount = OtherQueue->ElemCount;
+  fVar2 = OtherQueue->Data[0].EndSample;
+  fVar3 = OtherQueue->Data[0].StartVolume;
+  fVar4 = OtherQueue->Data[0].EndVolume;
+  IVar1 = OtherQueue->Data[0].NumberToRead;
+  bVar5 = OtherQueue->Data[0].wasCapped;
+  uVar6 = *(undefined3 *)&OtherQueue->Data[0].field_0x19;
+  iVar7 = OtherQueue->Data[0].BufferWriteIndex;
+  this->Data[0].StartSample = OtherQueue->Data[0].StartSample;
   this->Data[0].EndSample = fVar2;
   this->Data[0].StartVolume = fVar3;
   this->Data[0].EndVolume = fVar4;
@@ -3043,15 +3044,15 @@ Queue<CrankcaseAudio::ReadAction,5>::Queue<CrankcaseAudio::ReadAction,5>
   this->Data[0].wasCapped = bVar5;
   *(undefined3 *)&this->Data[0].field_0x19 = uVar6;
   this->Data[0].BufferWriteIndex = iVar7;
-  this->Data[0].pSampleFile = param_1->Data[0].pSampleFile;
-  fVar2 = param_1->Data[1].EndSample;
-  fVar3 = param_1->Data[1].StartVolume;
-  fVar4 = param_1->Data[1].EndVolume;
-  IVar1 = param_1->Data[1].NumberToRead;
-  bVar5 = param_1->Data[1].wasCapped;
-  uVar6 = *(undefined3 *)&param_1->Data[1].field_0x19;
-  iVar7 = param_1->Data[1].BufferWriteIndex;
-  this->Data[1].StartSample = param_1->Data[1].StartSample;
+  this->Data[0].pSampleFile = OtherQueue->Data[0].pSampleFile;
+  fVar2 = OtherQueue->Data[1].EndSample;
+  fVar3 = OtherQueue->Data[1].StartVolume;
+  fVar4 = OtherQueue->Data[1].EndVolume;
+  IVar1 = OtherQueue->Data[1].NumberToRead;
+  bVar5 = OtherQueue->Data[1].wasCapped;
+  uVar6 = *(undefined3 *)&OtherQueue->Data[1].field_0x19;
+  iVar7 = OtherQueue->Data[1].BufferWriteIndex;
+  this->Data[1].StartSample = OtherQueue->Data[1].StartSample;
   this->Data[1].EndSample = fVar2;
   this->Data[1].StartVolume = fVar3;
   this->Data[1].EndVolume = fVar4;
@@ -3059,15 +3060,15 @@ Queue<CrankcaseAudio::ReadAction,5>::Queue<CrankcaseAudio::ReadAction,5>
   this->Data[1].wasCapped = bVar5;
   *(undefined3 *)&this->Data[1].field_0x19 = uVar6;
   this->Data[1].BufferWriteIndex = iVar7;
-  this->Data[1].pSampleFile = param_1->Data[1].pSampleFile;
-  fVar2 = param_1->Data[2].EndSample;
-  fVar3 = param_1->Data[2].StartVolume;
-  fVar4 = param_1->Data[2].EndVolume;
-  IVar1 = param_1->Data[2].NumberToRead;
-  bVar5 = param_1->Data[2].wasCapped;
-  uVar6 = *(undefined3 *)&param_1->Data[2].field_0x19;
-  iVar7 = param_1->Data[2].BufferWriteIndex;
-  this->Data[2].StartSample = param_1->Data[2].StartSample;
+  this->Data[1].pSampleFile = OtherQueue->Data[1].pSampleFile;
+  fVar2 = OtherQueue->Data[2].EndSample;
+  fVar3 = OtherQueue->Data[2].StartVolume;
+  fVar4 = OtherQueue->Data[2].EndVolume;
+  IVar1 = OtherQueue->Data[2].NumberToRead;
+  bVar5 = OtherQueue->Data[2].wasCapped;
+  uVar6 = *(undefined3 *)&OtherQueue->Data[2].field_0x19;
+  iVar7 = OtherQueue->Data[2].BufferWriteIndex;
+  this->Data[2].StartSample = OtherQueue->Data[2].StartSample;
   this->Data[2].EndSample = fVar2;
   this->Data[2].StartVolume = fVar3;
   this->Data[2].EndVolume = fVar4;
@@ -3075,15 +3076,15 @@ Queue<CrankcaseAudio::ReadAction,5>::Queue<CrankcaseAudio::ReadAction,5>
   this->Data[2].wasCapped = bVar5;
   *(undefined3 *)&this->Data[2].field_0x19 = uVar6;
   this->Data[2].BufferWriteIndex = iVar7;
-  this->Data[2].pSampleFile = param_1->Data[2].pSampleFile;
-  fVar2 = param_1->Data[3].EndSample;
-  fVar3 = param_1->Data[3].StartVolume;
-  fVar4 = param_1->Data[3].EndVolume;
-  IVar1 = param_1->Data[3].NumberToRead;
-  bVar5 = param_1->Data[3].wasCapped;
-  uVar6 = *(undefined3 *)&param_1->Data[3].field_0x19;
-  iVar7 = param_1->Data[3].BufferWriteIndex;
-  this->Data[3].StartSample = param_1->Data[3].StartSample;
+  this->Data[2].pSampleFile = OtherQueue->Data[2].pSampleFile;
+  fVar2 = OtherQueue->Data[3].EndSample;
+  fVar3 = OtherQueue->Data[3].StartVolume;
+  fVar4 = OtherQueue->Data[3].EndVolume;
+  IVar1 = OtherQueue->Data[3].NumberToRead;
+  bVar5 = OtherQueue->Data[3].wasCapped;
+  uVar6 = *(undefined3 *)&OtherQueue->Data[3].field_0x19;
+  iVar7 = OtherQueue->Data[3].BufferWriteIndex;
+  this->Data[3].StartSample = OtherQueue->Data[3].StartSample;
   this->Data[3].EndSample = fVar2;
   this->Data[3].StartVolume = fVar3;
   this->Data[3].EndVolume = fVar4;
@@ -3091,15 +3092,15 @@ Queue<CrankcaseAudio::ReadAction,5>::Queue<CrankcaseAudio::ReadAction,5>
   this->Data[3].wasCapped = bVar5;
   *(undefined3 *)&this->Data[3].field_0x19 = uVar6;
   this->Data[3].BufferWriteIndex = iVar7;
-  this->Data[3].pSampleFile = param_1->Data[3].pSampleFile;
-  fVar2 = param_1->Data[4].EndSample;
-  fVar3 = param_1->Data[4].StartVolume;
-  fVar4 = param_1->Data[4].EndVolume;
-  IVar1 = param_1->Data[4].NumberToRead;
-  bVar5 = param_1->Data[4].wasCapped;
-  uVar6 = *(undefined3 *)&param_1->Data[4].field_0x19;
-  iVar7 = param_1->Data[4].BufferWriteIndex;
-  this->Data[4].StartSample = param_1->Data[4].StartSample;
+  this->Data[3].pSampleFile = OtherQueue->Data[3].pSampleFile;
+  fVar2 = OtherQueue->Data[4].EndSample;
+  fVar3 = OtherQueue->Data[4].StartVolume;
+  fVar4 = OtherQueue->Data[4].EndVolume;
+  IVar1 = OtherQueue->Data[4].NumberToRead;
+  bVar5 = OtherQueue->Data[4].wasCapped;
+  uVar6 = *(undefined3 *)&OtherQueue->Data[4].field_0x19;
+  iVar7 = OtherQueue->Data[4].BufferWriteIndex;
+  this->Data[4].StartSample = OtherQueue->Data[4].StartSample;
   this->Data[4].EndSample = fVar2;
   this->Data[4].StartVolume = fVar3;
   this->Data[4].EndVolume = fVar4;
@@ -3107,7 +3108,7 @@ Queue<CrankcaseAudio::ReadAction,5>::Queue<CrankcaseAudio::ReadAction,5>
   this->Data[4].wasCapped = bVar5;
   *(undefined3 *)&this->Data[4].field_0x19 = uVar6;
   this->Data[4].BufferWriteIndex = iVar7;
-  this->Data[4].pSampleFile = param_1->Data[4].pSampleFile;
+  this->Data[4].pSampleFile = OtherQueue->Data[4].pSampleFile;
   return this;
 }
 
@@ -3294,26 +3295,26 @@ void __thiscall CrankcaseAudio::SampleFile::FixupEndian(SampleFile *this)
 
 float __thiscall
 CrankcaseAudio::ADPCM::ADPCMDecoder::Read
-          (ADPCMDecoder *this,int param_1,int param_2,SampleFile *param_3,void *param_4)
+          (ADPCMDecoder *this,int sampleIndex,int channel,SampleFile *pSampleFile,void *pFileHead)
 
 {
   uint uVar1;
   longlong lVar2;
   int iVar3;
   
-  iVar3 = ((uint)param_1 >> 6) * (uint)param_3->Channels + param_2;
+  iVar3 = ((uint)sampleIndex >> 6) * (uint)pSampleFile->Channels + channel;
   if (iVar3 != this->currentFrameIndex) {
-    uVar1 = (param_3->pCompressedData).DataOffset;
+    uVar1 = (pSampleFile->pCompressedData).DataOffset;
     if (uVar1 == 0) {
       lVar2 = 0;
     }
     else {
-      lVar2 = (ulonglong)uVar1 + (longlong)param_4;
+      lVar2 = (ulonglong)uVar1 + (longlong)pFileHead;
     }
     DecodeFrame((uchar *)((ulonglong)(uint)(iVar3 * 0x22) + lVar2),this->SampleBuffer);
     this->currentFrameIndex = iVar3;
   }
-  return this->SampleBuffer[param_1 & 0x3f];
+  return this->SampleBuffer[sampleIndex & 0x3f];
 }
 
 
@@ -3334,10 +3335,10 @@ void __thiscall CrankcaseAudio::SampleBank::FixupEndian(SampleBank *this)
 
 // 1434DB300  setRPMSmoothness  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/irevruntime.cpp:76)
 
-void __thiscall CrankcaseAudio::REVPlayer::setRPMSmoothness(REVPlayer *this,float param_1)
+void __thiscall CrankcaseAudio::REVPlayer::setRPMSmoothness(REVPlayer *this,float value)
 
 {
-  (this->mAccelDecelModel).ModelControlData.RPMSmoothness = param_1;
+  (this->mAccelDecelModel).ModelControlData.RPMSmoothness = value;
   return;
 }
 
@@ -3377,20 +3378,20 @@ CrankcaseAudio::AccelDecelModelControlData::DefaultSingleRamp
 
 // 1434DAEF0  LoadData  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/irevruntime.cpp:85)
 
-void __thiscall CrankcaseAudio::REVPlayer::LoadData(REVPlayer *this,void *param_1)
+void __thiscall CrankcaseAudio::REVPlayer::LoadData(REVPlayer *this,void *modelHandle)
 
 {
-  AccelDecelModel::LoadData(&this->mAccelDecelModel,param_1,-1);
+  AccelDecelModel::LoadData(&this->mAccelDecelModel,modelHandle,-1);
   AccelDecelModelSimulation::Initialize
-            (&this->mEngineSimulator,(EngineSimulationControlData *)((longlong)param_1 + 0x3c),
-             param_1);
+            (&this->mEngineSimulator,(EngineSimulationControlData *)((longlong)modelHandle + 0x3c),
+             modelHandle);
   return;
 }
 
 
 // 1434DA9F0  FixupInternal  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/data/revrampfile.h:89)
 
-void __thiscall CrankcaseAudio::RampFileHeader::FixupInternal(RampFileHeader *this,void *param_1)
+void __thiscall CrankcaseAudio::RampFileHeader::FixupInternal(RampFileHeader *this,void *pFileHead)
 
 {
   uint uVar1;
@@ -3414,15 +3415,15 @@ void __thiscall CrankcaseAudio::RampFileHeader::FixupInternal(RampFileHeader *th
   }
   uVar1 = (this->pLoopSampleBank).DataOffset;
   if ((uVar1 != 0) &&
-     (this_00 = (SampleBank *)((ulonglong)uVar1 + (longlong)param_1), this_00 != (SampleBank *)0x0))
-  {
-    SampleBank::FixupInternal(this_00,param_1);
+     (this_00 = (SampleBank *)((ulonglong)uVar1 + (longlong)pFileHead), this_00 != (SampleBank *)0x0
+     )) {
+    SampleBank::FixupInternal(this_00,pFileHead);
   }
   uVar1 = (this->pGrainFile).DataOffset;
   if ((uVar1 != 0) &&
-     (this_01 = (GrainFileHeader *)((ulonglong)uVar1 + (longlong)param_1),
+     (this_01 = (GrainFileHeader *)((ulonglong)uVar1 + (longlong)pFileHead),
      this_01 != (GrainFileHeader *)0x0)) {
-    GrainFileHeader::FixupInternal(this_01,param_1);
+    GrainFileHeader::FixupInternal(this_01,pFileHead);
   }
   return;
 }
@@ -3430,7 +3431,7 @@ void __thiscall CrankcaseAudio::RampFileHeader::FixupInternal(RampFileHeader *th
 
 // 1434DAA90  FixupInternal  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/data/revsamplebank.h:93)
 
-void __thiscall CrankcaseAudio::SampleBank::FixupInternal(SampleBank *this,void *param_1)
+void __thiscall CrankcaseAudio::SampleBank::FixupInternal(SampleBank *this,void *pFileHead)
 
 {
   uint uVar1;
@@ -3456,7 +3457,7 @@ void __thiscall CrankcaseAudio::SampleBank::FixupInternal(SampleBank *this,void 
         lVar2 = 0;
       }
       else {
-        lVar2 = (ulonglong)uVar1 + (longlong)param_1;
+        lVar2 = (ulonglong)uVar1 + (longlong)pFileHead;
       }
       if ((*(byte *)(lVar4 + lVar2) & 1) == 0) {
         *(undefined2 *)(lVar4 + lVar2) = 1;
@@ -3466,7 +3467,7 @@ void __thiscall CrankcaseAudio::SampleBank::FixupInternal(SampleBank *this,void 
         lVar2 = 0;
       }
       else {
-        lVar2 = (longlong)param_1 + (ulonglong)uVar1;
+        lVar2 = (longlong)pFileHead + (ulonglong)uVar1;
       }
       if ((*(byte *)(lVar2 + 0x18) & 1) == 0) {
         *(undefined2 *)(lVar2 + 0x18) = 1;
@@ -3485,20 +3486,21 @@ void __thiscall CrankcaseAudio::SampleBank::FixupInternal(SampleBank *this,void 
 // 1434DB170  Update  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/irevruntime.cpp:94)
 
 void __thiscall
-CrankcaseAudio::REVPlayer::Update(REVPlayer *this,REVPlayerUpdateParams *param_1,float param_2)
+CrankcaseAudio::REVPlayer::Update
+          (REVPlayer *this,REVPlayerUpdateParams *updateParams,float deltaTimeSec)
 
 {
   AccelDecelModelUpdateParams local_48;
   EngineSimulationUpdateParams local_30;
   
-  local_30.Pitch = param_1->Pitch;
-  local_30.EnableShifting = param_1->EnableShifting;
-  local_30.Rpm = param_1->Rpm;
-  local_30.Throttle = param_1->Throttle;
-  local_30.Volume = param_1->Volume;
-  local_30.Velocity = param_1->Velocity;
-  local_30.Gear = param_1->Gear;
-  AccelDecelModelSimulation::Update(&this->mEngineSimulator,&local_48,&local_30,param_2);
+  local_30.Pitch = updateParams->Pitch;
+  local_30.EnableShifting = updateParams->EnableShifting;
+  local_30.Rpm = updateParams->Rpm;
+  local_30.Throttle = updateParams->Throttle;
+  local_30.Volume = updateParams->Volume;
+  local_30.Velocity = updateParams->Velocity;
+  local_30.Gear = updateParams->Gear;
+  AccelDecelModelSimulation::Update(&this->mEngineSimulator,&local_48,&local_30,deltaTimeSec);
   AccelDecelModel::Update(&this->mAccelDecelModel,&local_48);
   return;
 }
@@ -3562,10 +3564,10 @@ uint __thiscall CrankcaseAudio::SampleFile::GetMetaDataSize(SampleFile *this)
 
 // 1434DB210  WriteBuffer  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/irevruntime.cpp:110)
 
-void __thiscall CrankcaseAudio::REVPlayer::WriteBuffer(REVPlayer *this,Buffer *param_1)
+void __thiscall CrankcaseAudio::REVPlayer::WriteBuffer(REVPlayer *this,Buffer *buffer)
 
 {
-  AccelDecelModel::Write(&this->mAccelDecelModel,param_1);
+  AccelDecelModel::Write(&this->mAccelDecelModel,buffer);
   return;
 }
 
@@ -3638,10 +3640,10 @@ uint __thiscall CrankcaseAudio::SampleBank::GetMetaDataSize(SampleBank *this)
 
 // 1434DAFD0  Rebase  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/irevruntime.cpp:115)
 
-void __thiscall CrankcaseAudio::REVPlayer::Rebase(REVPlayer *this,void *param_1)
+void __thiscall CrankcaseAudio::REVPlayer::Rebase(REVPlayer *this,void *modelHandle)
 
 {
-  AccelDecelModel::Rebase(&this->mAccelDecelModel,param_1);
+  AccelDecelModel::Rebase(&this->mAccelDecelModel,modelHandle);
   return;
 }
 
@@ -3658,7 +3660,8 @@ eRampType __thiscall CrankcaseAudio::GrainFileHeader::GetRampType(GrainFileHeade
 // 1434DAFE0  Reset  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/irevruntime.cpp:121)
 
 float __thiscall
-CrankcaseAudio::REVPlayer::Reset(REVPlayer *this,REVPlayerUpdateParams *param_1,float param_2)
+CrankcaseAudio::REVPlayer::Reset
+          (REVPlayer *this,REVPlayerUpdateParams *updateParams,float deltaTimeSec)
 
 {
   bool bVar1;
@@ -3668,15 +3671,15 @@ CrankcaseAudio::REVPlayer::Reset(REVPlayer *this,REVPlayerUpdateParams *param_1,
   undefined1 auVar4 [64];
   
   auVar4._4_60_ = in_register_00001284;
-  auVar4._0_4_ = param_2;
+  auVar4._0_4_ = deltaTimeSec;
   auVar4 = ZEXT1664(auVar4._0_16_);
   AccelDecelModelSimulation::Reset(&this->mEngineSimulator);
-  bVar1 = param_1->EnableShifting;
+  bVar1 = updateParams->EnableShifting;
   lVar2 = this->_padding_;
-  param_1->EnableShifting = false;
-  (**(code **)(lVar2 + 0x10))(this,param_1,auVar4._0_8_);
-  param_1->EnableShifting = bVar1;
-  fVar3 = AccelDecelModel::ResetToNormalizedRPM(&this->mAccelDecelModel,param_1->Rpm);
+  updateParams->EnableShifting = false;
+  (**(code **)(lVar2 + 0x10))(this,updateParams,auVar4._0_8_);
+  updateParams->EnableShifting = bVar1;
+  fVar3 = AccelDecelModel::ResetToNormalizedRPM(&this->mAccelDecelModel,updateParams->Rpm);
   return fVar3;
 }
 
@@ -3711,7 +3714,8 @@ bool __thiscall CrankcaseAudio::GrainFileHeader::FixupEndian(GrainFileHeader *th
 
 // 1434DAB60  FixupModel  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/irevruntime.cpp:131)
 
-bool __cdecl CrankcaseAudio::FixupModel(void *param_1,void **param_2,ModelFixupError *param_3)
+bool __cdecl
+CrankcaseAudio::FixupModel(void *inRawModelData,void **outModelHandle,ModelFixupError *outError)
 
 {
   bool bVar1;
@@ -3719,17 +3723,17 @@ bool __cdecl CrankcaseAudio::FixupModel(void *param_1,void **param_2,ModelFixupE
   AccelDecelFileFixupError local_res8 [2];
   
   pAVar2 = local_res8;
-  if (param_3 != (ModelFixupError *)0x0) {
-    pAVar2 = param_3;
+  if (outError != (ModelFixupError *)0x0) {
+    pAVar2 = outError;
   }
-  if (param_1 == (void *)0x0) {
+  if (inRawModelData == (void *)0x0) {
     *pAVar2 = AccelDecelFileFixupError_InvalidHeaderAppStore;
     return false;
   }
-  bVar1 = AccelDecelModelFileHeader::FixUp(param_1,local_res8);
+  bVar1 = AccelDecelModelFileHeader::FixUp(inRawModelData,local_res8);
   if (bVar1) {
-    if (param_2 != (void **)0x0) {
-      *param_2 = param_1;
+    if (outModelHandle != (void **)0x0) {
+      *outModelHandle = inRawModelData;
     }
     return true;
   }
@@ -3827,7 +3831,8 @@ uint __thiscall CrankcaseAudio::GrainFileHeader::GetSize(GrainFileHeader *this)
 
 // 1434DA970  FixupInternal  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/data/revgrainfile.h:164)
 
-void __thiscall CrankcaseAudio::GrainFileHeader::FixupInternal(GrainFileHeader *this,void *param_1)
+void __thiscall
+CrankcaseAudio::GrainFileHeader::FixupInternal(GrainFileHeader *this,void *pFileHead)
 
 {
   uint uVar1;
@@ -3850,7 +3855,7 @@ void __thiscall CrankcaseAudio::GrainFileHeader::FixupInternal(GrainFileHeader *
     lVar2 = 0;
   }
   else {
-    lVar2 = (ulonglong)uVar1 + (longlong)param_1;
+    lVar2 = (ulonglong)uVar1 + (longlong)pFileHead;
   }
   if ((*(byte *)(lVar2 + 0x18) & 1) == 0) {
     *(undefined2 *)(lVar2 + 0x18) = 1;
@@ -3867,15 +3872,15 @@ void __thiscall CrankcaseAudio::GrainFileHeader::FixupInternal(GrainFileHeader *
 
 // 1434DAD60  GetNumberOfChannels  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/irevruntime.cpp:169)
 
-int __cdecl CrankcaseAudio::GetNumberOfChannels(void *param_1)
+int __cdecl CrankcaseAudio::GetNumberOfChannels(void *inModelHandle)
 
 {
   int iVar1;
   
-  AccelDecelModelFileHeader::FixupEndian(param_1);
+  AccelDecelModelFileHeader::FixupEndian(inModelHandle);
   iVar1 = -1;
-  if ((*(uint *)((longlong)param_1 + 8) & 0xffff0000) == 0x60000) {
-    iVar1 = *(int *)((longlong)param_1 + 0x14);
+  if ((*(uint *)((longlong)inModelHandle + 8) & 0xffff0000) == 0x60000) {
+    iVar1 = *(int *)((longlong)inModelHandle + 0x14);
   }
   return iVar1;
 }
@@ -3883,19 +3888,19 @@ int __cdecl CrankcaseAudio::GetNumberOfChannels(void *param_1)
 
 // 1434DACB0  GetHasLoops  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/irevruntime.cpp:175)
 
-bool __cdecl CrankcaseAudio::GetHasLoops(void *param_1)
+bool __cdecl CrankcaseAudio::GetHasLoops(void *inModelHandle)
 
 {
   longlong lVar1;
   
-  if (*(uint *)((longlong)param_1 + 0xfc) == 0) {
+  if (*(uint *)((longlong)inModelHandle + 0xfc) == 0) {
     lVar1 = 0;
   }
   else {
-    lVar1 = (ulonglong)*(uint *)((longlong)param_1 + 0xfc) + (longlong)param_1;
+    lVar1 = (ulonglong)*(uint *)((longlong)inModelHandle + 0xfc) + (longlong)inModelHandle;
   }
   if (((*(uint *)(lVar1 + 0x1c) != 0) &&
-      (lVar1 = (ulonglong)*(uint *)(lVar1 + 0x1c) + (longlong)param_1, lVar1 != 0)) &&
+      (lVar1 = (ulonglong)*(uint *)(lVar1 + 0x1c) + (longlong)inModelHandle, lVar1 != 0)) &&
      (*(int *)(lVar1 + 0x10) != 0)) {
     return true;
   }
@@ -3935,11 +3940,12 @@ CrankcaseAudio::GetREVPhysicsControlData
 
 // 1434DA760  CheckModelHeader  (<external>/trees/iw8/code_source/external/rev/src/dev/rev.runtime/src/irevruntime.cpp:200)
 
-bool __cdecl CrankcaseAudio::CheckModelHeader(void *param_1)
+bool __cdecl CrankcaseAudio::CheckModelHeader(void *outModelHandle)
 
 {
-  if ((((*(char *)param_1 == 'A') && (*(char *)((longlong)param_1 + 1) == 'D')) &&
-      (*(char *)((longlong)param_1 + 2) == 'M')) && (*(char *)((longlong)param_1 + 3) == '3')) {
+  if ((((*(char *)outModelHandle == 'A') && (*(char *)((longlong)outModelHandle + 1) == 'D')) &&
+      (*(char *)((longlong)outModelHandle + 2) == 'M')) &&
+     (*(char *)((longlong)outModelHandle + 3) == '3')) {
     return true;
   }
   return false;
@@ -3960,7 +3966,7 @@ CrankcaseAudio::AccelDecelModelSimulation::GetControlDataPtr(AccelDecelModelSimu
 
 void __thiscall
 CrankcaseAudio::AccelDecelModelSimulation::SetControlData
-          (AccelDecelModelSimulation *this,EngineSimulationControlData *param_1)
+          (AccelDecelModelSimulation *this,EngineSimulationControlData *pData)
 
 {
   ushort uVar1;
@@ -3974,16 +3980,16 @@ CrankcaseAudio::AccelDecelModelSimulation::SetControlData
   float fVar9;
   float fVar10;
   
-  uVar1 = param_1->SizeOf;
-  fVar2 = param_1->UpShiftDuration;
-  fVar3 = param_1->UpShiftAttackDuration;
-  fVar4 = param_1->UpShiftAttackVolumeSpike;
-  fVar5 = param_1->UpShiftAttackRPM;
-  fVar6 = param_1->UpShiftAttackThrottleTime;
-  bVar7 = param_1->UpShiftWobbleEnabled;
-  uVar8 = *(undefined3 *)&param_1->field_0x19;
-  fVar9 = param_1->UpShiftWobblePitchFreq;
-  (this->mEngineSimulationControlData).EndianStatus = param_1->EndianStatus;
+  uVar1 = pData->SizeOf;
+  fVar2 = pData->UpShiftDuration;
+  fVar3 = pData->UpShiftAttackDuration;
+  fVar4 = pData->UpShiftAttackVolumeSpike;
+  fVar5 = pData->UpShiftAttackRPM;
+  fVar6 = pData->UpShiftAttackThrottleTime;
+  bVar7 = pData->UpShiftWobbleEnabled;
+  uVar8 = *(undefined3 *)&pData->field_0x19;
+  fVar9 = pData->UpShiftWobblePitchFreq;
+  (this->mEngineSimulationControlData).EndianStatus = pData->EndianStatus;
   (this->mEngineSimulationControlData).SizeOf = uVar1;
   (this->mEngineSimulationControlData).UpShiftDuration = fVar2;
   (this->mEngineSimulationControlData).UpShiftAttackDuration = fVar3;
@@ -3993,14 +3999,14 @@ CrankcaseAudio::AccelDecelModelSimulation::SetControlData
   (this->mEngineSimulationControlData).UpShiftWobbleEnabled = bVar7;
   *(undefined3 *)&(this->mEngineSimulationControlData).field_0x19 = uVar8;
   (this->mEngineSimulationControlData).UpShiftWobblePitchFreq = fVar9;
-  fVar2 = param_1->UpShiftWobbleVolFreq;
-  fVar3 = param_1->UpShiftWobbleVolAmp;
-  fVar4 = param_1->UpShiftWobbleDuration;
-  fVar5 = param_1->DownShiftDuration;
-  fVar6 = param_1->PopDuration;
-  fVar9 = param_1->ClutchRPMSpike;
-  fVar10 = param_1->ClutchRPMSpikeDuration;
-  (this->mEngineSimulationControlData).UpShiftWobblePitchAmp = param_1->UpShiftWobblePitchAmp;
+  fVar2 = pData->UpShiftWobbleVolFreq;
+  fVar3 = pData->UpShiftWobbleVolAmp;
+  fVar4 = pData->UpShiftWobbleDuration;
+  fVar5 = pData->DownShiftDuration;
+  fVar6 = pData->PopDuration;
+  fVar9 = pData->ClutchRPMSpike;
+  fVar10 = pData->ClutchRPMSpikeDuration;
+  (this->mEngineSimulationControlData).UpShiftWobblePitchAmp = pData->UpShiftWobblePitchAmp;
   (this->mEngineSimulationControlData).UpShiftWobbleVolFreq = fVar2;
   (this->mEngineSimulationControlData).UpShiftWobbleVolAmp = fVar3;
   (this->mEngineSimulationControlData).UpShiftWobbleDuration = fVar4;
@@ -4008,7 +4014,7 @@ CrankcaseAudio::AccelDecelModelSimulation::SetControlData
   (this->mEngineSimulationControlData).PopDuration = fVar6;
   (this->mEngineSimulationControlData).ClutchRPMSpike = fVar9;
   (this->mEngineSimulationControlData).ClutchRPMSpikeDuration = fVar10;
-  (this->mEngineSimulationControlData).ClutchRPMMergeTime = param_1->ClutchRPMMergeTime;
+  (this->mEngineSimulationControlData).ClutchRPMMergeTime = pData->ClutchRPMMergeTime;
   return;
 }
 
@@ -4027,7 +4033,7 @@ CrankcaseAudio::AccelDecelModelSimulation::GetSimulationData(AccelDecelModelSimu
 
 void __thiscall
 CrankcaseAudio::AccelDecelModelSimulation::GetSimulationData
-          (AccelDecelModelSimulation *this,SimulationOutputData *param_1)
+          (AccelDecelModelSimulation *this,SimulationOutputData *outputData)
 
 {
   float fVar1;
@@ -4039,12 +4045,12 @@ CrankcaseAudio::AccelDecelModelSimulation::GetSimulationData
   fVar2 = (this->mSimulationOutputData).VolumeScale;
   bVar3 = (this->mSimulationOutputData).DisableSmoothness;
   uVar4 = *(undefined3 *)&(this->mSimulationOutputData).field_0xd;
-  param_1->Rpm = (this->mSimulationOutputData).Rpm;
-  param_1->Load = fVar1;
-  param_1->VolumeScale = fVar2;
-  param_1->DisableSmoothness = bVar3;
-  *(undefined3 *)&param_1->field_0xd = uVar4;
-  param_1->VisualRPM = (this->mSimulationOutputData).VisualRPM;
+  outputData->Rpm = (this->mSimulationOutputData).Rpm;
+  outputData->Load = fVar1;
+  outputData->VolumeScale = fVar2;
+  outputData->DisableSmoothness = bVar3;
+  *(undefined3 *)&outputData->field_0xd = uVar4;
+  outputData->VisualRPM = (this->mSimulationOutputData).VisualRPM;
   return;
 }
 
@@ -4052,7 +4058,7 @@ CrankcaseAudio::AccelDecelModelSimulation::GetSimulationData
 // 1434D7330  AccelDecelModel  (line unknown)
 
 AccelDecelModel * __thiscall
-CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDecelModel *param_1)
+CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDecelModel *__that)
 
 {
   PtrWrapper<CrankcaseAudio::SampleFile> PVar1;
@@ -4088,39 +4094,39 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
   longlong lVar31;
   longlong lVar32;
   
-  this->SampleRate = param_1->SampleRate;
-  this->Channels = param_1->Channels;
-  this->pFileHead = param_1->pFileHead;
-  PVar3 = (param_1->LocalData).AccelRamp;
-  PVar1 = (param_1->LocalData).AccelSampleFile;
-  PVar4 = (param_1->LocalData).DecelRamp;
-  (this->LocalData).pFileHead = (param_1->LocalData).pFileHead;
+  this->SampleRate = __that->SampleRate;
+  this->Channels = __that->Channels;
+  this->pFileHead = __that->pFileHead;
+  PVar3 = (__that->LocalData).AccelRamp;
+  PVar1 = (__that->LocalData).AccelSampleFile;
+  PVar4 = (__that->LocalData).DecelRamp;
+  (this->LocalData).pFileHead = (__that->LocalData).pFileHead;
   (this->LocalData).AccelRamp = PVar3;
   (this->LocalData).AccelSampleFile = PVar1;
   (this->LocalData).DecelRamp = PVar4;
-  PVar1 = (param_1->LocalData).IdleSampleFile;
-  (this->LocalData).DecelSampleFile = (param_1->LocalData).DecelSampleFile;
+  PVar1 = (__that->LocalData).IdleSampleFile;
+  (this->LocalData).DecelSampleFile = (__that->LocalData).DecelSampleFile;
   (this->LocalData).IdleSampleFile = PVar1;
-  fVar7 = (param_1->UpdateParams).Load;
-  fVar8 = (param_1->UpdateParams).Volume;
-  fVar9 = (param_1->UpdateParams).Pitch;
-  (this->UpdateParams).Frequency = (param_1->UpdateParams).Frequency;
+  fVar7 = (__that->UpdateParams).Load;
+  fVar8 = (__that->UpdateParams).Volume;
+  fVar9 = (__that->UpdateParams).Pitch;
+  (this->UpdateParams).Frequency = (__that->UpdateParams).Frequency;
   (this->UpdateParams).Load = fVar7;
   (this->UpdateParams).Volume = fVar8;
   (this->UpdateParams).Pitch = fVar9;
-  uVar10 = *(undefined3 *)&(param_1->UpdateParams).field_0x11;
-  (this->UpdateParams).DisableSmoothness = (param_1->UpdateParams).DisableSmoothness;
+  uVar10 = *(undefined3 *)&(__that->UpdateParams).field_0x11;
+  (this->UpdateParams).DisableSmoothness = (__that->UpdateParams).DisableSmoothness;
   *(undefined3 *)&(this->UpdateParams).field_0x11 = uVar10;
-  uVar11 = (param_1->ModelControlData).SizeOf;
-  fVar7 = (param_1->ModelControlData).MasterVolume;
-  fVar8 = (param_1->ModelControlData).IdleVolume;
-  iVar12 = (param_1->ModelControlData).IdleTechnique;
-  fVar9 = (param_1->ModelControlData).IdleRampIn;
-  bVar13 = (param_1->ModelControlData).LowPassEnabled;
-  uVar10 = *(undefined3 *)&(param_1->ModelControlData).field_0x15;
-  iVar14 = (param_1->ModelControlData).HarmonicToTrack;
-  fVar15 = (param_1->ModelControlData).QFactor;
-  (this->ModelControlData).EndianStatus = (param_1->ModelControlData).EndianStatus;
+  uVar11 = (__that->ModelControlData).SizeOf;
+  fVar7 = (__that->ModelControlData).MasterVolume;
+  fVar8 = (__that->ModelControlData).IdleVolume;
+  iVar12 = (__that->ModelControlData).IdleTechnique;
+  fVar9 = (__that->ModelControlData).IdleRampIn;
+  bVar13 = (__that->ModelControlData).LowPassEnabled;
+  uVar10 = *(undefined3 *)&(__that->ModelControlData).field_0x15;
+  iVar14 = (__that->ModelControlData).HarmonicToTrack;
+  fVar15 = (__that->ModelControlData).QFactor;
+  (this->ModelControlData).EndianStatus = (__that->ModelControlData).EndianStatus;
   (this->ModelControlData).SizeOf = uVar11;
   (this->ModelControlData).MasterVolume = fVar7;
   (this->ModelControlData).IdleVolume = fVar8;
@@ -4130,15 +4136,15 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
   *(undefined3 *)&(this->ModelControlData).field_0x15 = uVar10;
   (this->ModelControlData).HarmonicToTrack = iVar14;
   (this->ModelControlData).QFactor = fVar15;
-  iVar12 = (param_1->ModelControlData).CrossfadeDuration;
-  fVar7 = (param_1->ModelControlData).RPMSmoothness;
-  uVar11 = (param_1->ModelControlData).AccelModelControlData.EndianStatus;
-  uVar16 = (param_1->ModelControlData).AccelModelControlData.SizeOf;
-  iVar14 = (param_1->ModelControlData).AccelModelControlData.isValid;
-  fVar8 = (param_1->ModelControlData).AccelModelControlData.LoadVolumeOff;
-  fVar9 = (param_1->ModelControlData).AccelModelControlData.LoadVolumeOn;
-  fVar15 = (param_1->ModelControlData).AccelModelControlData.RampVsLoopMaxWetDry;
-  (this->ModelControlData).FilterDepth = (param_1->ModelControlData).FilterDepth;
+  iVar12 = (__that->ModelControlData).CrossfadeDuration;
+  fVar7 = (__that->ModelControlData).RPMSmoothness;
+  uVar11 = (__that->ModelControlData).AccelModelControlData.EndianStatus;
+  uVar16 = (__that->ModelControlData).AccelModelControlData.SizeOf;
+  iVar14 = (__that->ModelControlData).AccelModelControlData.isValid;
+  fVar8 = (__that->ModelControlData).AccelModelControlData.LoadVolumeOff;
+  fVar9 = (__that->ModelControlData).AccelModelControlData.LoadVolumeOn;
+  fVar15 = (__that->ModelControlData).AccelModelControlData.RampVsLoopMaxWetDry;
+  (this->ModelControlData).FilterDepth = (__that->ModelControlData).FilterDepth;
   (this->ModelControlData).CrossfadeDuration = iVar12;
   (this->ModelControlData).RPMSmoothness = fVar7;
   (this->ModelControlData).AccelModelControlData.EndianStatus = uVar11;
@@ -4147,16 +4153,16 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
   (this->ModelControlData).AccelModelControlData.LoadVolumeOff = fVar8;
   (this->ModelControlData).AccelModelControlData.LoadVolumeOn = fVar9;
   (this->ModelControlData).AccelModelControlData.RampVsLoopMaxWetDry = fVar15;
-  fVar7 = (param_1->ModelControlData).AccelModelControlData.RampVsLoopSensitivity;
-  iVar12 = (param_1->ModelControlData).AccelModelControlData.LoopCrossfadeStyle;
-  iVar14 = (param_1->ModelControlData).AccelModelControlData.GrainWidth;
-  uVar11 = (param_1->ModelControlData).DecelModelControlData.EndianStatus;
-  uVar16 = (param_1->ModelControlData).DecelModelControlData.SizeOf;
-  iVar17 = (param_1->ModelControlData).DecelModelControlData.isValid;
-  fVar8 = (param_1->ModelControlData).DecelModelControlData.LoadVolumeOff;
-  fVar9 = (param_1->ModelControlData).DecelModelControlData.LoadVolumeOn;
+  fVar7 = (__that->ModelControlData).AccelModelControlData.RampVsLoopSensitivity;
+  iVar12 = (__that->ModelControlData).AccelModelControlData.LoopCrossfadeStyle;
+  iVar14 = (__that->ModelControlData).AccelModelControlData.GrainWidth;
+  uVar11 = (__that->ModelControlData).DecelModelControlData.EndianStatus;
+  uVar16 = (__that->ModelControlData).DecelModelControlData.SizeOf;
+  iVar17 = (__that->ModelControlData).DecelModelControlData.isValid;
+  fVar8 = (__that->ModelControlData).DecelModelControlData.LoadVolumeOff;
+  fVar9 = (__that->ModelControlData).DecelModelControlData.LoadVolumeOn;
   (this->ModelControlData).AccelModelControlData.RampVsLoopMinWetDry =
-       (param_1->ModelControlData).AccelModelControlData.RampVsLoopMinWetDry;
+       (__that->ModelControlData).AccelModelControlData.RampVsLoopMinWetDry;
   (this->ModelControlData).AccelModelControlData.RampVsLoopSensitivity = fVar7;
   (this->ModelControlData).AccelModelControlData.LoopCrossfadeStyle = iVar12;
   (this->ModelControlData).AccelModelControlData.GrainWidth = iVar14;
@@ -4165,26 +4171,26 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
   (this->ModelControlData).DecelModelControlData.isValid = iVar17;
   (this->ModelControlData).DecelModelControlData.LoadVolumeOff = fVar8;
   (this->ModelControlData).DecelModelControlData.LoadVolumeOn = fVar9;
-  fVar7 = (param_1->ModelControlData).DecelModelControlData.RampVsLoopMinWetDry;
-  fVar8 = (param_1->ModelControlData).DecelModelControlData.RampVsLoopSensitivity;
-  iVar12 = (param_1->ModelControlData).DecelModelControlData.LoopCrossfadeStyle;
+  fVar7 = (__that->ModelControlData).DecelModelControlData.RampVsLoopMinWetDry;
+  fVar8 = (__that->ModelControlData).DecelModelControlData.RampVsLoopSensitivity;
+  iVar12 = (__that->ModelControlData).DecelModelControlData.LoopCrossfadeStyle;
   (this->ModelControlData).DecelModelControlData.RampVsLoopMaxWetDry =
-       (param_1->ModelControlData).DecelModelControlData.RampVsLoopMaxWetDry;
+       (__that->ModelControlData).DecelModelControlData.RampVsLoopMaxWetDry;
   (this->ModelControlData).DecelModelControlData.RampVsLoopMinWetDry = fVar7;
   (this->ModelControlData).DecelModelControlData.RampVsLoopSensitivity = fVar8;
   (this->ModelControlData).DecelModelControlData.LoopCrossfadeStyle = iVar12;
   (this->ModelControlData).DecelModelControlData.GrainWidth =
-       (param_1->ModelControlData).DecelModelControlData.GrainWidth;
-  uVar11 = (param_1->QueuedModelControlData).SizeOf;
-  fVar7 = (param_1->QueuedModelControlData).MasterVolume;
-  fVar8 = (param_1->QueuedModelControlData).IdleVolume;
-  iVar12 = (param_1->QueuedModelControlData).IdleTechnique;
-  fVar9 = (param_1->QueuedModelControlData).IdleRampIn;
-  bVar13 = (param_1->QueuedModelControlData).LowPassEnabled;
-  uVar10 = *(undefined3 *)&(param_1->QueuedModelControlData).field_0x15;
-  iVar14 = (param_1->QueuedModelControlData).HarmonicToTrack;
-  fVar15 = (param_1->QueuedModelControlData).QFactor;
-  (this->QueuedModelControlData).EndianStatus = (param_1->QueuedModelControlData).EndianStatus;
+       (__that->ModelControlData).DecelModelControlData.GrainWidth;
+  uVar11 = (__that->QueuedModelControlData).SizeOf;
+  fVar7 = (__that->QueuedModelControlData).MasterVolume;
+  fVar8 = (__that->QueuedModelControlData).IdleVolume;
+  iVar12 = (__that->QueuedModelControlData).IdleTechnique;
+  fVar9 = (__that->QueuedModelControlData).IdleRampIn;
+  bVar13 = (__that->QueuedModelControlData).LowPassEnabled;
+  uVar10 = *(undefined3 *)&(__that->QueuedModelControlData).field_0x15;
+  iVar14 = (__that->QueuedModelControlData).HarmonicToTrack;
+  fVar15 = (__that->QueuedModelControlData).QFactor;
+  (this->QueuedModelControlData).EndianStatus = (__that->QueuedModelControlData).EndianStatus;
   (this->QueuedModelControlData).SizeOf = uVar11;
   (this->QueuedModelControlData).MasterVolume = fVar7;
   (this->QueuedModelControlData).IdleVolume = fVar8;
@@ -4194,15 +4200,15 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
   *(undefined3 *)&(this->QueuedModelControlData).field_0x15 = uVar10;
   (this->QueuedModelControlData).HarmonicToTrack = iVar14;
   (this->QueuedModelControlData).QFactor = fVar15;
-  iVar12 = (param_1->QueuedModelControlData).CrossfadeDuration;
-  fVar7 = (param_1->QueuedModelControlData).RPMSmoothness;
-  uVar11 = (param_1->QueuedModelControlData).AccelModelControlData.EndianStatus;
-  uVar16 = (param_1->QueuedModelControlData).AccelModelControlData.SizeOf;
-  iVar14 = (param_1->QueuedModelControlData).AccelModelControlData.isValid;
-  fVar8 = (param_1->QueuedModelControlData).AccelModelControlData.LoadVolumeOff;
-  fVar9 = (param_1->QueuedModelControlData).AccelModelControlData.LoadVolumeOn;
-  fVar15 = (param_1->QueuedModelControlData).AccelModelControlData.RampVsLoopMaxWetDry;
-  (this->QueuedModelControlData).FilterDepth = (param_1->QueuedModelControlData).FilterDepth;
+  iVar12 = (__that->QueuedModelControlData).CrossfadeDuration;
+  fVar7 = (__that->QueuedModelControlData).RPMSmoothness;
+  uVar11 = (__that->QueuedModelControlData).AccelModelControlData.EndianStatus;
+  uVar16 = (__that->QueuedModelControlData).AccelModelControlData.SizeOf;
+  iVar14 = (__that->QueuedModelControlData).AccelModelControlData.isValid;
+  fVar8 = (__that->QueuedModelControlData).AccelModelControlData.LoadVolumeOff;
+  fVar9 = (__that->QueuedModelControlData).AccelModelControlData.LoadVolumeOn;
+  fVar15 = (__that->QueuedModelControlData).AccelModelControlData.RampVsLoopMaxWetDry;
+  (this->QueuedModelControlData).FilterDepth = (__that->QueuedModelControlData).FilterDepth;
   (this->QueuedModelControlData).CrossfadeDuration = iVar12;
   (this->QueuedModelControlData).RPMSmoothness = fVar7;
   (this->QueuedModelControlData).AccelModelControlData.EndianStatus = uVar11;
@@ -4211,16 +4217,16 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
   (this->QueuedModelControlData).AccelModelControlData.LoadVolumeOff = fVar8;
   (this->QueuedModelControlData).AccelModelControlData.LoadVolumeOn = fVar9;
   (this->QueuedModelControlData).AccelModelControlData.RampVsLoopMaxWetDry = fVar15;
-  fVar7 = (param_1->QueuedModelControlData).AccelModelControlData.RampVsLoopSensitivity;
-  iVar12 = (param_1->QueuedModelControlData).AccelModelControlData.LoopCrossfadeStyle;
-  iVar14 = (param_1->QueuedModelControlData).AccelModelControlData.GrainWidth;
-  uVar11 = (param_1->QueuedModelControlData).DecelModelControlData.EndianStatus;
-  uVar16 = (param_1->QueuedModelControlData).DecelModelControlData.SizeOf;
-  iVar17 = (param_1->QueuedModelControlData).DecelModelControlData.isValid;
-  fVar8 = (param_1->QueuedModelControlData).DecelModelControlData.LoadVolumeOff;
-  fVar9 = (param_1->QueuedModelControlData).DecelModelControlData.LoadVolumeOn;
+  fVar7 = (__that->QueuedModelControlData).AccelModelControlData.RampVsLoopSensitivity;
+  iVar12 = (__that->QueuedModelControlData).AccelModelControlData.LoopCrossfadeStyle;
+  iVar14 = (__that->QueuedModelControlData).AccelModelControlData.GrainWidth;
+  uVar11 = (__that->QueuedModelControlData).DecelModelControlData.EndianStatus;
+  uVar16 = (__that->QueuedModelControlData).DecelModelControlData.SizeOf;
+  iVar17 = (__that->QueuedModelControlData).DecelModelControlData.isValid;
+  fVar8 = (__that->QueuedModelControlData).DecelModelControlData.LoadVolumeOff;
+  fVar9 = (__that->QueuedModelControlData).DecelModelControlData.LoadVolumeOn;
   (this->QueuedModelControlData).AccelModelControlData.RampVsLoopMinWetDry =
-       (param_1->QueuedModelControlData).AccelModelControlData.RampVsLoopMinWetDry;
+       (__that->QueuedModelControlData).AccelModelControlData.RampVsLoopMinWetDry;
   (this->QueuedModelControlData).AccelModelControlData.RampVsLoopSensitivity = fVar7;
   (this->QueuedModelControlData).AccelModelControlData.LoopCrossfadeStyle = iVar12;
   (this->QueuedModelControlData).AccelModelControlData.GrainWidth = iVar14;
@@ -4229,22 +4235,22 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
   (this->QueuedModelControlData).DecelModelControlData.isValid = iVar17;
   (this->QueuedModelControlData).DecelModelControlData.LoadVolumeOff = fVar8;
   (this->QueuedModelControlData).DecelModelControlData.LoadVolumeOn = fVar9;
-  fVar7 = (param_1->QueuedModelControlData).DecelModelControlData.RampVsLoopMinWetDry;
-  fVar8 = (param_1->QueuedModelControlData).DecelModelControlData.RampVsLoopSensitivity;
-  iVar12 = (param_1->QueuedModelControlData).DecelModelControlData.LoopCrossfadeStyle;
+  fVar7 = (__that->QueuedModelControlData).DecelModelControlData.RampVsLoopMinWetDry;
+  fVar8 = (__that->QueuedModelControlData).DecelModelControlData.RampVsLoopSensitivity;
+  iVar12 = (__that->QueuedModelControlData).DecelModelControlData.LoopCrossfadeStyle;
   (this->QueuedModelControlData).DecelModelControlData.RampVsLoopMaxWetDry =
-       (param_1->QueuedModelControlData).DecelModelControlData.RampVsLoopMaxWetDry;
+       (__that->QueuedModelControlData).DecelModelControlData.RampVsLoopMaxWetDry;
   (this->QueuedModelControlData).DecelModelControlData.RampVsLoopMinWetDry = fVar7;
   (this->QueuedModelControlData).DecelModelControlData.RampVsLoopSensitivity = fVar8;
   (this->QueuedModelControlData).DecelModelControlData.LoopCrossfadeStyle = iVar12;
   (this->QueuedModelControlData).DecelModelControlData.GrainWidth =
-       (param_1->QueuedModelControlData).DecelModelControlData.GrainWidth;
-  this->bControlParametersQueued = param_1->bControlParametersQueued;
-  memcpy(this->CurrentRamps,param_1->CurrentRamps,0x9d0);
-  memcpy(this->CrossfadeRamps,param_1->CrossfadeRamps,0x9d0);
+       (__that->QueuedModelControlData).DecelModelControlData.GrainWidth;
+  this->bControlParametersQueued = __that->bControlParametersQueued;
+  memcpy(this->CurrentRamps,__that->CurrentRamps,0x9d0);
+  memcpy(this->CrossfadeRamps,__that->CrossfadeRamps,0x9d0);
   lVar32 = 2;
   lVar31 = 2;
-  pAVar23 = &param_1->mDecoder;
+  pAVar23 = &__that->mDecoder;
   pAVar27 = &this->mDecoder;
   do {
     pfVar26 = pAVar27->SampleBuffer;
@@ -4280,12 +4286,12 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
   ((ADPCMDecoder *)(pfVar26 + 0x20))->SampleBuffer[0] =
        ((ADPCMDecoder *)(pfVar30 + 0x20))->SampleBuffer[0];
   Queue<CrankcaseAudio::RampReadAction,80>::Queue<CrankcaseAudio::RampReadAction,80>
-            (&this->RampReadActionQueue,&param_1->RampReadActionQueue);
+            (&this->RampReadActionQueue,&__that->RampReadActionQueue);
   Queue<CrankcaseAudio::ReadAction,5>::Queue<CrankcaseAudio::ReadAction,5>
-            (&this->ReadActionQueue,&param_1->ReadActionQueue);
-  this->bDecelEnabled = param_1->bDecelEnabled;
+            (&this->ReadActionQueue,&__that->ReadActionQueue);
+  this->bDecelEnabled = __that->bDecelEnabled;
   lVar31 = 2;
-  pSVar20 = &param_1->IdlePlayer;
+  pSVar20 = &__that->IdlePlayer;
   pSVar22 = &this->IdlePlayer;
   do {
     pSVar28 = pSVar22;
@@ -4340,7 +4346,7 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
   lVar31 = 2;
   *(undefined8 *)((pSVar28->mDecoder).SampleBuffer + 0x2c) =
        *(undefined8 *)((pSVar24->mDecoder).SampleBuffer + 0x2c);
-  pSVar20 = &param_1->PopPlayer;
+  pSVar20 = &__that->PopPlayer;
   pSVar22 = &this->PopPlayer;
   do {
     pSVar28 = pSVar22;
@@ -4395,7 +4401,7 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
   lVar31 = 4;
   *(undefined8 *)((pSVar28->mDecoder).SampleBuffer + 0x2c) =
        *(undefined8 *)((pSVar24->mDecoder).SampleBuffer + 0x2c);
-  pCVar19 = &param_1->Filter;
+  pCVar19 = &__that->Filter;
   pCVar21 = &this->Filter;
   do {
     pCVar29 = pCVar21;
@@ -4472,55 +4478,54 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
   pCVar29->FilterBank[2].t3 = fVar8;
   pCVar29->FilterBank[2].coef0 = fVar9;
   pCVar29->FilterBank[2].coef1 = pCVar25->FilterBank[2].coef1;
-  this->State = param_1->State;
-  this->CurrentCrossfadeLocation = param_1->CurrentCrossfadeLocation;
-  this->TargetNumberOfSamples = param_1->TargetNumberOfSamples;
-  fVar7 = (param_1->mMixRatios).FilteredAccelRatio;
-  fVar8 = (param_1->mMixRatios).DecelRampRatio;
-  fVar9 = (param_1->mMixRatios).IdleRatio;
-  (this->mMixRatios).AccelRatio = (param_1->mMixRatios).AccelRatio;
+  this->State = __that->State;
+  this->CurrentCrossfadeLocation = __that->CurrentCrossfadeLocation;
+  this->TargetNumberOfSamples = __that->TargetNumberOfSamples;
+  fVar7 = (__that->mMixRatios).FilteredAccelRatio;
+  fVar8 = (__that->mMixRatios).DecelRampRatio;
+  fVar9 = (__that->mMixRatios).IdleRatio;
+  (this->mMixRatios).AccelRatio = (__that->mMixRatios).AccelRatio;
   (this->mMixRatios).FilteredAccelRatio = fVar7;
   (this->mMixRatios).DecelRampRatio = fVar8;
   (this->mMixRatios).IdleRatio = fVar9;
-  (this->mMixRatios).IdlePitch = (param_1->mMixRatios).IdlePitch;
-  fVar7 = (param_1->mStartSampleMixRatios).LoadAccelNormalizedVolume;
-  fVar8 = (param_1->mStartSampleMixRatios).FilteredAccelRegularVol;
-  fVar9 = (param_1->mStartSampleMixRatios).FilterAccelNormalizeVolume;
-  (this->mStartSampleMixRatios).LoadAccelVolume = (param_1->mStartSampleMixRatios).LoadAccelVolume;
+  (this->mMixRatios).IdlePitch = (__that->mMixRatios).IdlePitch;
+  fVar7 = (__that->mStartSampleMixRatios).LoadAccelNormalizedVolume;
+  fVar8 = (__that->mStartSampleMixRatios).FilteredAccelRegularVol;
+  fVar9 = (__that->mStartSampleMixRatios).FilterAccelNormalizeVolume;
+  (this->mStartSampleMixRatios).LoadAccelVolume = (__that->mStartSampleMixRatios).LoadAccelVolume;
   (this->mStartSampleMixRatios).LoadAccelNormalizedVolume = fVar7;
   (this->mStartSampleMixRatios).FilteredAccelRegularVol = fVar8;
   (this->mStartSampleMixRatios).FilterAccelNormalizeVolume = fVar9;
-  fVar7 = (param_1->mStartSampleMixRatios).DecelSampleNormalizedVolume;
+  fVar7 = (__that->mStartSampleMixRatios).DecelSampleNormalizedVolume;
   (this->mStartSampleMixRatios).DecelSampleVolume =
-       (param_1->mStartSampleMixRatios).DecelSampleVolume;
+       (__that->mStartSampleMixRatios).DecelSampleVolume;
   (this->mStartSampleMixRatios).DecelSampleNormalizedVolume = fVar7;
-  fVar7 = (param_1->mCurrentSampleMixRatios).LoadAccelNormalizedVolume;
-  fVar8 = (param_1->mCurrentSampleMixRatios).FilteredAccelRegularVol;
-  fVar9 = (param_1->mCurrentSampleMixRatios).FilterAccelNormalizeVolume;
+  fVar7 = (__that->mCurrentSampleMixRatios).LoadAccelNormalizedVolume;
+  fVar8 = (__that->mCurrentSampleMixRatios).FilteredAccelRegularVol;
+  fVar9 = (__that->mCurrentSampleMixRatios).FilterAccelNormalizeVolume;
   (this->mCurrentSampleMixRatios).LoadAccelVolume =
-       (param_1->mCurrentSampleMixRatios).LoadAccelVolume;
+       (__that->mCurrentSampleMixRatios).LoadAccelVolume;
   (this->mCurrentSampleMixRatios).LoadAccelNormalizedVolume = fVar7;
   (this->mCurrentSampleMixRatios).FilteredAccelRegularVol = fVar8;
   (this->mCurrentSampleMixRatios).FilterAccelNormalizeVolume = fVar9;
-  fVar7 = (param_1->mCurrentSampleMixRatios).DecelSampleNormalizedVolume;
+  fVar7 = (__that->mCurrentSampleMixRatios).DecelSampleNormalizedVolume;
   (this->mCurrentSampleMixRatios).DecelSampleVolume =
-       (param_1->mCurrentSampleMixRatios).DecelSampleVolume;
+       (__that->mCurrentSampleMixRatios).DecelSampleVolume;
   (this->mCurrentSampleMixRatios).DecelSampleNormalizedVolume = fVar7;
-  fVar7 = (param_1->mTargetSampleMixRatios).LoadAccelNormalizedVolume;
-  fVar8 = (param_1->mTargetSampleMixRatios).FilteredAccelRegularVol;
-  fVar9 = (param_1->mTargetSampleMixRatios).FilterAccelNormalizeVolume;
-  (this->mTargetSampleMixRatios).LoadAccelVolume = (param_1->mTargetSampleMixRatios).LoadAccelVolume
-  ;
+  fVar7 = (__that->mTargetSampleMixRatios).LoadAccelNormalizedVolume;
+  fVar8 = (__that->mTargetSampleMixRatios).FilteredAccelRegularVol;
+  fVar9 = (__that->mTargetSampleMixRatios).FilterAccelNormalizeVolume;
+  (this->mTargetSampleMixRatios).LoadAccelVolume = (__that->mTargetSampleMixRatios).LoadAccelVolume;
   (this->mTargetSampleMixRatios).LoadAccelNormalizedVolume = fVar7;
   (this->mTargetSampleMixRatios).FilteredAccelRegularVol = fVar8;
   (this->mTargetSampleMixRatios).FilterAccelNormalizeVolume = fVar9;
-  fVar7 = (param_1->mTargetSampleMixRatios).DecelSampleNormalizedVolume;
+  fVar7 = (__that->mTargetSampleMixRatios).DecelSampleNormalizedVolume;
   (this->mTargetSampleMixRatios).DecelSampleVolume =
-       (param_1->mTargetSampleMixRatios).DecelSampleVolume;
+       (__that->mTargetSampleMixRatios).DecelSampleVolume;
   (this->mTargetSampleMixRatios).DecelSampleNormalizedVolume = fVar7;
-  memcpy(this->mInternalBufferStorage,param_1->mInternalBufferStorage,0x4000);
+  memcpy(this->mInternalBufferStorage,__that->mInternalBufferStorage,0x4000);
   pfVar26 = this->mWorkingStorage;
-  pfVar30 = param_1->mWorkingStorage;
+  pfVar30 = __that->mWorkingStorage;
   do {
     uVar2 = *(undefined8 *)(pfVar30 + 2);
     *(undefined8 *)pfVar26 = *(undefined8 *)pfVar30;
@@ -4550,21 +4555,21 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
     pfVar26 = pfVar26 + 0x20;
     pfVar30 = pfVar30 + 0x20;
   } while (lVar32 != 0);
-  uVar2 = *(undefined8 *)(param_1->mInternalBuffer).WriteIndex;
-  uVar5 = *(undefined8 *)((param_1->mInternalBuffer).WriteIndex + 2);
-  uVar6 = *(undefined8 *)((param_1->mInternalBuffer).WriteIndex + 4);
-  (this->mInternalBuffer).pBuffer = (param_1->mInternalBuffer).pBuffer;
+  uVar2 = *(undefined8 *)(__that->mInternalBuffer).WriteIndex;
+  uVar5 = *(undefined8 *)((__that->mInternalBuffer).WriteIndex + 2);
+  uVar6 = *(undefined8 *)((__that->mInternalBuffer).WriteIndex + 4);
+  (this->mInternalBuffer).pBuffer = (__that->mInternalBuffer).pBuffer;
   *(undefined8 *)(this->mInternalBuffer).WriteIndex = uVar2;
   *(undefined8 *)((this->mInternalBuffer).WriteIndex + 2) = uVar5;
   *(undefined8 *)((this->mInternalBuffer).WriteIndex + 4) = uVar6;
-  iVar12 = (param_1->mInternalBuffer).SizeOfOneChannelInFloats;
-  iVar14 = (param_1->mInternalBuffer).Channels;
+  iVar12 = (__that->mInternalBuffer).SizeOfOneChannelInFloats;
+  iVar14 = (__that->mInternalBuffer).Channels;
   *(undefined8 *)((this->mInternalBuffer).WriteIndex + 6) =
-       *(undefined8 *)((param_1->mInternalBuffer).WriteIndex + 6);
+       *(undefined8 *)((__that->mInternalBuffer).WriteIndex + 6);
   (this->mInternalBuffer).SizeOfOneChannelInFloats = iVar12;
   (this->mInternalBuffer).Channels = iVar14;
-  uVar18 = *(undefined4 *)&(param_1->mInternalBuffer).field_0x34;
-  (this->mInternalBuffer).Marker = (param_1->mInternalBuffer).Marker;
+  uVar18 = *(undefined4 *)&(__that->mInternalBuffer).field_0x34;
+  (this->mInternalBuffer).Marker = (__that->mInternalBuffer).Marker;
   *(undefined4 *)&(this->mInternalBuffer).field_0x34 = uVar18;
   return this;
 }
@@ -4573,7 +4578,7 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
 // 1434D7960  AccelDecelModel  (line unknown)
 
 AccelDecelModel * __thiscall
-CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDecelModel *param_1)
+CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDecelModel *__that)
 
 {
   PtrWrapper<CrankcaseAudio::SampleFile> PVar1;
@@ -4609,39 +4614,39 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
   longlong lVar31;
   longlong lVar32;
   
-  this->SampleRate = param_1->SampleRate;
-  this->Channels = param_1->Channels;
-  this->pFileHead = param_1->pFileHead;
-  PVar3 = (param_1->LocalData).AccelRamp;
-  PVar1 = (param_1->LocalData).AccelSampleFile;
-  PVar4 = (param_1->LocalData).DecelRamp;
-  (this->LocalData).pFileHead = (param_1->LocalData).pFileHead;
+  this->SampleRate = __that->SampleRate;
+  this->Channels = __that->Channels;
+  this->pFileHead = __that->pFileHead;
+  PVar3 = (__that->LocalData).AccelRamp;
+  PVar1 = (__that->LocalData).AccelSampleFile;
+  PVar4 = (__that->LocalData).DecelRamp;
+  (this->LocalData).pFileHead = (__that->LocalData).pFileHead;
   (this->LocalData).AccelRamp = PVar3;
   (this->LocalData).AccelSampleFile = PVar1;
   (this->LocalData).DecelRamp = PVar4;
-  PVar1 = (param_1->LocalData).IdleSampleFile;
-  (this->LocalData).DecelSampleFile = (param_1->LocalData).DecelSampleFile;
+  PVar1 = (__that->LocalData).IdleSampleFile;
+  (this->LocalData).DecelSampleFile = (__that->LocalData).DecelSampleFile;
   (this->LocalData).IdleSampleFile = PVar1;
-  fVar7 = (param_1->UpdateParams).Load;
-  fVar8 = (param_1->UpdateParams).Volume;
-  fVar9 = (param_1->UpdateParams).Pitch;
-  (this->UpdateParams).Frequency = (param_1->UpdateParams).Frequency;
+  fVar7 = (__that->UpdateParams).Load;
+  fVar8 = (__that->UpdateParams).Volume;
+  fVar9 = (__that->UpdateParams).Pitch;
+  (this->UpdateParams).Frequency = (__that->UpdateParams).Frequency;
   (this->UpdateParams).Load = fVar7;
   (this->UpdateParams).Volume = fVar8;
   (this->UpdateParams).Pitch = fVar9;
-  uVar10 = *(undefined3 *)&(param_1->UpdateParams).field_0x11;
-  (this->UpdateParams).DisableSmoothness = (param_1->UpdateParams).DisableSmoothness;
+  uVar10 = *(undefined3 *)&(__that->UpdateParams).field_0x11;
+  (this->UpdateParams).DisableSmoothness = (__that->UpdateParams).DisableSmoothness;
   *(undefined3 *)&(this->UpdateParams).field_0x11 = uVar10;
-  uVar11 = (param_1->ModelControlData).SizeOf;
-  fVar7 = (param_1->ModelControlData).MasterVolume;
-  fVar8 = (param_1->ModelControlData).IdleVolume;
-  iVar12 = (param_1->ModelControlData).IdleTechnique;
-  fVar9 = (param_1->ModelControlData).IdleRampIn;
-  bVar13 = (param_1->ModelControlData).LowPassEnabled;
-  uVar10 = *(undefined3 *)&(param_1->ModelControlData).field_0x15;
-  iVar14 = (param_1->ModelControlData).HarmonicToTrack;
-  fVar15 = (param_1->ModelControlData).QFactor;
-  (this->ModelControlData).EndianStatus = (param_1->ModelControlData).EndianStatus;
+  uVar11 = (__that->ModelControlData).SizeOf;
+  fVar7 = (__that->ModelControlData).MasterVolume;
+  fVar8 = (__that->ModelControlData).IdleVolume;
+  iVar12 = (__that->ModelControlData).IdleTechnique;
+  fVar9 = (__that->ModelControlData).IdleRampIn;
+  bVar13 = (__that->ModelControlData).LowPassEnabled;
+  uVar10 = *(undefined3 *)&(__that->ModelControlData).field_0x15;
+  iVar14 = (__that->ModelControlData).HarmonicToTrack;
+  fVar15 = (__that->ModelControlData).QFactor;
+  (this->ModelControlData).EndianStatus = (__that->ModelControlData).EndianStatus;
   (this->ModelControlData).SizeOf = uVar11;
   (this->ModelControlData).MasterVolume = fVar7;
   (this->ModelControlData).IdleVolume = fVar8;
@@ -4651,15 +4656,15 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
   *(undefined3 *)&(this->ModelControlData).field_0x15 = uVar10;
   (this->ModelControlData).HarmonicToTrack = iVar14;
   (this->ModelControlData).QFactor = fVar15;
-  iVar12 = (param_1->ModelControlData).CrossfadeDuration;
-  fVar7 = (param_1->ModelControlData).RPMSmoothness;
-  uVar11 = (param_1->ModelControlData).AccelModelControlData.EndianStatus;
-  uVar16 = (param_1->ModelControlData).AccelModelControlData.SizeOf;
-  iVar14 = (param_1->ModelControlData).AccelModelControlData.isValid;
-  fVar8 = (param_1->ModelControlData).AccelModelControlData.LoadVolumeOff;
-  fVar9 = (param_1->ModelControlData).AccelModelControlData.LoadVolumeOn;
-  fVar15 = (param_1->ModelControlData).AccelModelControlData.RampVsLoopMaxWetDry;
-  (this->ModelControlData).FilterDepth = (param_1->ModelControlData).FilterDepth;
+  iVar12 = (__that->ModelControlData).CrossfadeDuration;
+  fVar7 = (__that->ModelControlData).RPMSmoothness;
+  uVar11 = (__that->ModelControlData).AccelModelControlData.EndianStatus;
+  uVar16 = (__that->ModelControlData).AccelModelControlData.SizeOf;
+  iVar14 = (__that->ModelControlData).AccelModelControlData.isValid;
+  fVar8 = (__that->ModelControlData).AccelModelControlData.LoadVolumeOff;
+  fVar9 = (__that->ModelControlData).AccelModelControlData.LoadVolumeOn;
+  fVar15 = (__that->ModelControlData).AccelModelControlData.RampVsLoopMaxWetDry;
+  (this->ModelControlData).FilterDepth = (__that->ModelControlData).FilterDepth;
   (this->ModelControlData).CrossfadeDuration = iVar12;
   (this->ModelControlData).RPMSmoothness = fVar7;
   (this->ModelControlData).AccelModelControlData.EndianStatus = uVar11;
@@ -4668,16 +4673,16 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
   (this->ModelControlData).AccelModelControlData.LoadVolumeOff = fVar8;
   (this->ModelControlData).AccelModelControlData.LoadVolumeOn = fVar9;
   (this->ModelControlData).AccelModelControlData.RampVsLoopMaxWetDry = fVar15;
-  fVar7 = (param_1->ModelControlData).AccelModelControlData.RampVsLoopSensitivity;
-  iVar12 = (param_1->ModelControlData).AccelModelControlData.LoopCrossfadeStyle;
-  iVar14 = (param_1->ModelControlData).AccelModelControlData.GrainWidth;
-  uVar11 = (param_1->ModelControlData).DecelModelControlData.EndianStatus;
-  uVar16 = (param_1->ModelControlData).DecelModelControlData.SizeOf;
-  iVar17 = (param_1->ModelControlData).DecelModelControlData.isValid;
-  fVar8 = (param_1->ModelControlData).DecelModelControlData.LoadVolumeOff;
-  fVar9 = (param_1->ModelControlData).DecelModelControlData.LoadVolumeOn;
+  fVar7 = (__that->ModelControlData).AccelModelControlData.RampVsLoopSensitivity;
+  iVar12 = (__that->ModelControlData).AccelModelControlData.LoopCrossfadeStyle;
+  iVar14 = (__that->ModelControlData).AccelModelControlData.GrainWidth;
+  uVar11 = (__that->ModelControlData).DecelModelControlData.EndianStatus;
+  uVar16 = (__that->ModelControlData).DecelModelControlData.SizeOf;
+  iVar17 = (__that->ModelControlData).DecelModelControlData.isValid;
+  fVar8 = (__that->ModelControlData).DecelModelControlData.LoadVolumeOff;
+  fVar9 = (__that->ModelControlData).DecelModelControlData.LoadVolumeOn;
   (this->ModelControlData).AccelModelControlData.RampVsLoopMinWetDry =
-       (param_1->ModelControlData).AccelModelControlData.RampVsLoopMinWetDry;
+       (__that->ModelControlData).AccelModelControlData.RampVsLoopMinWetDry;
   (this->ModelControlData).AccelModelControlData.RampVsLoopSensitivity = fVar7;
   (this->ModelControlData).AccelModelControlData.LoopCrossfadeStyle = iVar12;
   (this->ModelControlData).AccelModelControlData.GrainWidth = iVar14;
@@ -4686,26 +4691,26 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
   (this->ModelControlData).DecelModelControlData.isValid = iVar17;
   (this->ModelControlData).DecelModelControlData.LoadVolumeOff = fVar8;
   (this->ModelControlData).DecelModelControlData.LoadVolumeOn = fVar9;
-  fVar7 = (param_1->ModelControlData).DecelModelControlData.RampVsLoopMinWetDry;
-  fVar8 = (param_1->ModelControlData).DecelModelControlData.RampVsLoopSensitivity;
-  iVar12 = (param_1->ModelControlData).DecelModelControlData.LoopCrossfadeStyle;
+  fVar7 = (__that->ModelControlData).DecelModelControlData.RampVsLoopMinWetDry;
+  fVar8 = (__that->ModelControlData).DecelModelControlData.RampVsLoopSensitivity;
+  iVar12 = (__that->ModelControlData).DecelModelControlData.LoopCrossfadeStyle;
   (this->ModelControlData).DecelModelControlData.RampVsLoopMaxWetDry =
-       (param_1->ModelControlData).DecelModelControlData.RampVsLoopMaxWetDry;
+       (__that->ModelControlData).DecelModelControlData.RampVsLoopMaxWetDry;
   (this->ModelControlData).DecelModelControlData.RampVsLoopMinWetDry = fVar7;
   (this->ModelControlData).DecelModelControlData.RampVsLoopSensitivity = fVar8;
   (this->ModelControlData).DecelModelControlData.LoopCrossfadeStyle = iVar12;
   (this->ModelControlData).DecelModelControlData.GrainWidth =
-       (param_1->ModelControlData).DecelModelControlData.GrainWidth;
-  uVar11 = (param_1->QueuedModelControlData).SizeOf;
-  fVar7 = (param_1->QueuedModelControlData).MasterVolume;
-  fVar8 = (param_1->QueuedModelControlData).IdleVolume;
-  iVar12 = (param_1->QueuedModelControlData).IdleTechnique;
-  fVar9 = (param_1->QueuedModelControlData).IdleRampIn;
-  bVar13 = (param_1->QueuedModelControlData).LowPassEnabled;
-  uVar10 = *(undefined3 *)&(param_1->QueuedModelControlData).field_0x15;
-  iVar14 = (param_1->QueuedModelControlData).HarmonicToTrack;
-  fVar15 = (param_1->QueuedModelControlData).QFactor;
-  (this->QueuedModelControlData).EndianStatus = (param_1->QueuedModelControlData).EndianStatus;
+       (__that->ModelControlData).DecelModelControlData.GrainWidth;
+  uVar11 = (__that->QueuedModelControlData).SizeOf;
+  fVar7 = (__that->QueuedModelControlData).MasterVolume;
+  fVar8 = (__that->QueuedModelControlData).IdleVolume;
+  iVar12 = (__that->QueuedModelControlData).IdleTechnique;
+  fVar9 = (__that->QueuedModelControlData).IdleRampIn;
+  bVar13 = (__that->QueuedModelControlData).LowPassEnabled;
+  uVar10 = *(undefined3 *)&(__that->QueuedModelControlData).field_0x15;
+  iVar14 = (__that->QueuedModelControlData).HarmonicToTrack;
+  fVar15 = (__that->QueuedModelControlData).QFactor;
+  (this->QueuedModelControlData).EndianStatus = (__that->QueuedModelControlData).EndianStatus;
   (this->QueuedModelControlData).SizeOf = uVar11;
   (this->QueuedModelControlData).MasterVolume = fVar7;
   (this->QueuedModelControlData).IdleVolume = fVar8;
@@ -4715,15 +4720,15 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
   *(undefined3 *)&(this->QueuedModelControlData).field_0x15 = uVar10;
   (this->QueuedModelControlData).HarmonicToTrack = iVar14;
   (this->QueuedModelControlData).QFactor = fVar15;
-  iVar12 = (param_1->QueuedModelControlData).CrossfadeDuration;
-  fVar7 = (param_1->QueuedModelControlData).RPMSmoothness;
-  uVar11 = (param_1->QueuedModelControlData).AccelModelControlData.EndianStatus;
-  uVar16 = (param_1->QueuedModelControlData).AccelModelControlData.SizeOf;
-  iVar14 = (param_1->QueuedModelControlData).AccelModelControlData.isValid;
-  fVar8 = (param_1->QueuedModelControlData).AccelModelControlData.LoadVolumeOff;
-  fVar9 = (param_1->QueuedModelControlData).AccelModelControlData.LoadVolumeOn;
-  fVar15 = (param_1->QueuedModelControlData).AccelModelControlData.RampVsLoopMaxWetDry;
-  (this->QueuedModelControlData).FilterDepth = (param_1->QueuedModelControlData).FilterDepth;
+  iVar12 = (__that->QueuedModelControlData).CrossfadeDuration;
+  fVar7 = (__that->QueuedModelControlData).RPMSmoothness;
+  uVar11 = (__that->QueuedModelControlData).AccelModelControlData.EndianStatus;
+  uVar16 = (__that->QueuedModelControlData).AccelModelControlData.SizeOf;
+  iVar14 = (__that->QueuedModelControlData).AccelModelControlData.isValid;
+  fVar8 = (__that->QueuedModelControlData).AccelModelControlData.LoadVolumeOff;
+  fVar9 = (__that->QueuedModelControlData).AccelModelControlData.LoadVolumeOn;
+  fVar15 = (__that->QueuedModelControlData).AccelModelControlData.RampVsLoopMaxWetDry;
+  (this->QueuedModelControlData).FilterDepth = (__that->QueuedModelControlData).FilterDepth;
   (this->QueuedModelControlData).CrossfadeDuration = iVar12;
   (this->QueuedModelControlData).RPMSmoothness = fVar7;
   (this->QueuedModelControlData).AccelModelControlData.EndianStatus = uVar11;
@@ -4732,16 +4737,16 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
   (this->QueuedModelControlData).AccelModelControlData.LoadVolumeOff = fVar8;
   (this->QueuedModelControlData).AccelModelControlData.LoadVolumeOn = fVar9;
   (this->QueuedModelControlData).AccelModelControlData.RampVsLoopMaxWetDry = fVar15;
-  fVar7 = (param_1->QueuedModelControlData).AccelModelControlData.RampVsLoopSensitivity;
-  iVar12 = (param_1->QueuedModelControlData).AccelModelControlData.LoopCrossfadeStyle;
-  iVar14 = (param_1->QueuedModelControlData).AccelModelControlData.GrainWidth;
-  uVar11 = (param_1->QueuedModelControlData).DecelModelControlData.EndianStatus;
-  uVar16 = (param_1->QueuedModelControlData).DecelModelControlData.SizeOf;
-  iVar17 = (param_1->QueuedModelControlData).DecelModelControlData.isValid;
-  fVar8 = (param_1->QueuedModelControlData).DecelModelControlData.LoadVolumeOff;
-  fVar9 = (param_1->QueuedModelControlData).DecelModelControlData.LoadVolumeOn;
+  fVar7 = (__that->QueuedModelControlData).AccelModelControlData.RampVsLoopSensitivity;
+  iVar12 = (__that->QueuedModelControlData).AccelModelControlData.LoopCrossfadeStyle;
+  iVar14 = (__that->QueuedModelControlData).AccelModelControlData.GrainWidth;
+  uVar11 = (__that->QueuedModelControlData).DecelModelControlData.EndianStatus;
+  uVar16 = (__that->QueuedModelControlData).DecelModelControlData.SizeOf;
+  iVar17 = (__that->QueuedModelControlData).DecelModelControlData.isValid;
+  fVar8 = (__that->QueuedModelControlData).DecelModelControlData.LoadVolumeOff;
+  fVar9 = (__that->QueuedModelControlData).DecelModelControlData.LoadVolumeOn;
   (this->QueuedModelControlData).AccelModelControlData.RampVsLoopMinWetDry =
-       (param_1->QueuedModelControlData).AccelModelControlData.RampVsLoopMinWetDry;
+       (__that->QueuedModelControlData).AccelModelControlData.RampVsLoopMinWetDry;
   (this->QueuedModelControlData).AccelModelControlData.RampVsLoopSensitivity = fVar7;
   (this->QueuedModelControlData).AccelModelControlData.LoopCrossfadeStyle = iVar12;
   (this->QueuedModelControlData).AccelModelControlData.GrainWidth = iVar14;
@@ -4750,22 +4755,22 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
   (this->QueuedModelControlData).DecelModelControlData.isValid = iVar17;
   (this->QueuedModelControlData).DecelModelControlData.LoadVolumeOff = fVar8;
   (this->QueuedModelControlData).DecelModelControlData.LoadVolumeOn = fVar9;
-  fVar7 = (param_1->QueuedModelControlData).DecelModelControlData.RampVsLoopMinWetDry;
-  fVar8 = (param_1->QueuedModelControlData).DecelModelControlData.RampVsLoopSensitivity;
-  iVar12 = (param_1->QueuedModelControlData).DecelModelControlData.LoopCrossfadeStyle;
+  fVar7 = (__that->QueuedModelControlData).DecelModelControlData.RampVsLoopMinWetDry;
+  fVar8 = (__that->QueuedModelControlData).DecelModelControlData.RampVsLoopSensitivity;
+  iVar12 = (__that->QueuedModelControlData).DecelModelControlData.LoopCrossfadeStyle;
   (this->QueuedModelControlData).DecelModelControlData.RampVsLoopMaxWetDry =
-       (param_1->QueuedModelControlData).DecelModelControlData.RampVsLoopMaxWetDry;
+       (__that->QueuedModelControlData).DecelModelControlData.RampVsLoopMaxWetDry;
   (this->QueuedModelControlData).DecelModelControlData.RampVsLoopMinWetDry = fVar7;
   (this->QueuedModelControlData).DecelModelControlData.RampVsLoopSensitivity = fVar8;
   (this->QueuedModelControlData).DecelModelControlData.LoopCrossfadeStyle = iVar12;
   (this->QueuedModelControlData).DecelModelControlData.GrainWidth =
-       (param_1->QueuedModelControlData).DecelModelControlData.GrainWidth;
-  this->bControlParametersQueued = param_1->bControlParametersQueued;
-  memcpy(this->CurrentRamps,param_1->CurrentRamps,0x9d0);
-  memcpy(this->CrossfadeRamps,param_1->CrossfadeRamps,0x9d0);
+       (__that->QueuedModelControlData).DecelModelControlData.GrainWidth;
+  this->bControlParametersQueued = __that->bControlParametersQueued;
+  memcpy(this->CurrentRamps,__that->CurrentRamps,0x9d0);
+  memcpy(this->CrossfadeRamps,__that->CrossfadeRamps,0x9d0);
   lVar32 = 2;
   lVar31 = 2;
-  pAVar23 = &param_1->mDecoder;
+  pAVar23 = &__that->mDecoder;
   pAVar27 = &this->mDecoder;
   do {
     pfVar26 = pAVar27->SampleBuffer;
@@ -4801,12 +4806,12 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
   ((ADPCMDecoder *)(pfVar26 + 0x20))->SampleBuffer[0] =
        ((ADPCMDecoder *)(pfVar30 + 0x20))->SampleBuffer[0];
   Queue<CrankcaseAudio::RampReadAction,80>::Queue<CrankcaseAudio::RampReadAction,80>
-            (&this->RampReadActionQueue,&param_1->RampReadActionQueue);
+            (&this->RampReadActionQueue,&__that->RampReadActionQueue);
   Queue<CrankcaseAudio::ReadAction,5>::Queue<CrankcaseAudio::ReadAction,5>
-            (&this->ReadActionQueue,&param_1->ReadActionQueue);
-  this->bDecelEnabled = param_1->bDecelEnabled;
+            (&this->ReadActionQueue,&__that->ReadActionQueue);
+  this->bDecelEnabled = __that->bDecelEnabled;
   lVar31 = 2;
-  pSVar20 = &param_1->IdlePlayer;
+  pSVar20 = &__that->IdlePlayer;
   pSVar22 = &this->IdlePlayer;
   do {
     pSVar28 = pSVar22;
@@ -4861,7 +4866,7 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
   lVar31 = 2;
   *(undefined8 *)((pSVar28->mDecoder).SampleBuffer + 0x2c) =
        *(undefined8 *)((pSVar24->mDecoder).SampleBuffer + 0x2c);
-  pSVar20 = &param_1->PopPlayer;
+  pSVar20 = &__that->PopPlayer;
   pSVar22 = &this->PopPlayer;
   do {
     pSVar28 = pSVar22;
@@ -4916,7 +4921,7 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
   lVar31 = 4;
   *(undefined8 *)((pSVar28->mDecoder).SampleBuffer + 0x2c) =
        *(undefined8 *)((pSVar24->mDecoder).SampleBuffer + 0x2c);
-  pCVar19 = &param_1->Filter;
+  pCVar19 = &__that->Filter;
   pCVar21 = &this->Filter;
   do {
     pCVar29 = pCVar21;
@@ -4993,55 +4998,54 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
   pCVar29->FilterBank[2].t3 = fVar8;
   pCVar29->FilterBank[2].coef0 = fVar9;
   pCVar29->FilterBank[2].coef1 = pCVar25->FilterBank[2].coef1;
-  this->State = param_1->State;
-  this->CurrentCrossfadeLocation = param_1->CurrentCrossfadeLocation;
-  this->TargetNumberOfSamples = param_1->TargetNumberOfSamples;
-  fVar7 = (param_1->mMixRatios).FilteredAccelRatio;
-  fVar8 = (param_1->mMixRatios).DecelRampRatio;
-  fVar9 = (param_1->mMixRatios).IdleRatio;
-  (this->mMixRatios).AccelRatio = (param_1->mMixRatios).AccelRatio;
+  this->State = __that->State;
+  this->CurrentCrossfadeLocation = __that->CurrentCrossfadeLocation;
+  this->TargetNumberOfSamples = __that->TargetNumberOfSamples;
+  fVar7 = (__that->mMixRatios).FilteredAccelRatio;
+  fVar8 = (__that->mMixRatios).DecelRampRatio;
+  fVar9 = (__that->mMixRatios).IdleRatio;
+  (this->mMixRatios).AccelRatio = (__that->mMixRatios).AccelRatio;
   (this->mMixRatios).FilteredAccelRatio = fVar7;
   (this->mMixRatios).DecelRampRatio = fVar8;
   (this->mMixRatios).IdleRatio = fVar9;
-  (this->mMixRatios).IdlePitch = (param_1->mMixRatios).IdlePitch;
-  fVar7 = (param_1->mStartSampleMixRatios).LoadAccelNormalizedVolume;
-  fVar8 = (param_1->mStartSampleMixRatios).FilteredAccelRegularVol;
-  fVar9 = (param_1->mStartSampleMixRatios).FilterAccelNormalizeVolume;
-  (this->mStartSampleMixRatios).LoadAccelVolume = (param_1->mStartSampleMixRatios).LoadAccelVolume;
+  (this->mMixRatios).IdlePitch = (__that->mMixRatios).IdlePitch;
+  fVar7 = (__that->mStartSampleMixRatios).LoadAccelNormalizedVolume;
+  fVar8 = (__that->mStartSampleMixRatios).FilteredAccelRegularVol;
+  fVar9 = (__that->mStartSampleMixRatios).FilterAccelNormalizeVolume;
+  (this->mStartSampleMixRatios).LoadAccelVolume = (__that->mStartSampleMixRatios).LoadAccelVolume;
   (this->mStartSampleMixRatios).LoadAccelNormalizedVolume = fVar7;
   (this->mStartSampleMixRatios).FilteredAccelRegularVol = fVar8;
   (this->mStartSampleMixRatios).FilterAccelNormalizeVolume = fVar9;
-  fVar7 = (param_1->mStartSampleMixRatios).DecelSampleNormalizedVolume;
+  fVar7 = (__that->mStartSampleMixRatios).DecelSampleNormalizedVolume;
   (this->mStartSampleMixRatios).DecelSampleVolume =
-       (param_1->mStartSampleMixRatios).DecelSampleVolume;
+       (__that->mStartSampleMixRatios).DecelSampleVolume;
   (this->mStartSampleMixRatios).DecelSampleNormalizedVolume = fVar7;
-  fVar7 = (param_1->mCurrentSampleMixRatios).LoadAccelNormalizedVolume;
-  fVar8 = (param_1->mCurrentSampleMixRatios).FilteredAccelRegularVol;
-  fVar9 = (param_1->mCurrentSampleMixRatios).FilterAccelNormalizeVolume;
+  fVar7 = (__that->mCurrentSampleMixRatios).LoadAccelNormalizedVolume;
+  fVar8 = (__that->mCurrentSampleMixRatios).FilteredAccelRegularVol;
+  fVar9 = (__that->mCurrentSampleMixRatios).FilterAccelNormalizeVolume;
   (this->mCurrentSampleMixRatios).LoadAccelVolume =
-       (param_1->mCurrentSampleMixRatios).LoadAccelVolume;
+       (__that->mCurrentSampleMixRatios).LoadAccelVolume;
   (this->mCurrentSampleMixRatios).LoadAccelNormalizedVolume = fVar7;
   (this->mCurrentSampleMixRatios).FilteredAccelRegularVol = fVar8;
   (this->mCurrentSampleMixRatios).FilterAccelNormalizeVolume = fVar9;
-  fVar7 = (param_1->mCurrentSampleMixRatios).DecelSampleNormalizedVolume;
+  fVar7 = (__that->mCurrentSampleMixRatios).DecelSampleNormalizedVolume;
   (this->mCurrentSampleMixRatios).DecelSampleVolume =
-       (param_1->mCurrentSampleMixRatios).DecelSampleVolume;
+       (__that->mCurrentSampleMixRatios).DecelSampleVolume;
   (this->mCurrentSampleMixRatios).DecelSampleNormalizedVolume = fVar7;
-  fVar7 = (param_1->mTargetSampleMixRatios).LoadAccelNormalizedVolume;
-  fVar8 = (param_1->mTargetSampleMixRatios).FilteredAccelRegularVol;
-  fVar9 = (param_1->mTargetSampleMixRatios).FilterAccelNormalizeVolume;
-  (this->mTargetSampleMixRatios).LoadAccelVolume = (param_1->mTargetSampleMixRatios).LoadAccelVolume
-  ;
+  fVar7 = (__that->mTargetSampleMixRatios).LoadAccelNormalizedVolume;
+  fVar8 = (__that->mTargetSampleMixRatios).FilteredAccelRegularVol;
+  fVar9 = (__that->mTargetSampleMixRatios).FilterAccelNormalizeVolume;
+  (this->mTargetSampleMixRatios).LoadAccelVolume = (__that->mTargetSampleMixRatios).LoadAccelVolume;
   (this->mTargetSampleMixRatios).LoadAccelNormalizedVolume = fVar7;
   (this->mTargetSampleMixRatios).FilteredAccelRegularVol = fVar8;
   (this->mTargetSampleMixRatios).FilterAccelNormalizeVolume = fVar9;
-  fVar7 = (param_1->mTargetSampleMixRatios).DecelSampleNormalizedVolume;
+  fVar7 = (__that->mTargetSampleMixRatios).DecelSampleNormalizedVolume;
   (this->mTargetSampleMixRatios).DecelSampleVolume =
-       (param_1->mTargetSampleMixRatios).DecelSampleVolume;
+       (__that->mTargetSampleMixRatios).DecelSampleVolume;
   (this->mTargetSampleMixRatios).DecelSampleNormalizedVolume = fVar7;
-  memcpy(this->mInternalBufferStorage,param_1->mInternalBufferStorage,0x4000);
+  memcpy(this->mInternalBufferStorage,__that->mInternalBufferStorage,0x4000);
   pfVar26 = this->mWorkingStorage;
-  pfVar30 = param_1->mWorkingStorage;
+  pfVar30 = __that->mWorkingStorage;
   do {
     uVar2 = *(undefined8 *)(pfVar30 + 2);
     *(undefined8 *)pfVar26 = *(undefined8 *)pfVar30;
@@ -5071,21 +5075,21 @@ CrankcaseAudio::AccelDecelModel::AccelDecelModel(AccelDecelModel *this,AccelDece
     pfVar26 = pfVar26 + 0x20;
     pfVar30 = pfVar30 + 0x20;
   } while (lVar32 != 0);
-  uVar2 = *(undefined8 *)(param_1->mInternalBuffer).WriteIndex;
-  uVar5 = *(undefined8 *)((param_1->mInternalBuffer).WriteIndex + 2);
-  uVar6 = *(undefined8 *)((param_1->mInternalBuffer).WriteIndex + 4);
-  (this->mInternalBuffer).pBuffer = (param_1->mInternalBuffer).pBuffer;
+  uVar2 = *(undefined8 *)(__that->mInternalBuffer).WriteIndex;
+  uVar5 = *(undefined8 *)((__that->mInternalBuffer).WriteIndex + 2);
+  uVar6 = *(undefined8 *)((__that->mInternalBuffer).WriteIndex + 4);
+  (this->mInternalBuffer).pBuffer = (__that->mInternalBuffer).pBuffer;
   *(undefined8 *)(this->mInternalBuffer).WriteIndex = uVar2;
   *(undefined8 *)((this->mInternalBuffer).WriteIndex + 2) = uVar5;
   *(undefined8 *)((this->mInternalBuffer).WriteIndex + 4) = uVar6;
-  iVar12 = (param_1->mInternalBuffer).SizeOfOneChannelInFloats;
-  iVar14 = (param_1->mInternalBuffer).Channels;
+  iVar12 = (__that->mInternalBuffer).SizeOfOneChannelInFloats;
+  iVar14 = (__that->mInternalBuffer).Channels;
   *(undefined8 *)((this->mInternalBuffer).WriteIndex + 6) =
-       *(undefined8 *)((param_1->mInternalBuffer).WriteIndex + 6);
+       *(undefined8 *)((__that->mInternalBuffer).WriteIndex + 6);
   (this->mInternalBuffer).SizeOfOneChannelInFloats = iVar12;
   (this->mInternalBuffer).Channels = iVar14;
-  uVar18 = *(undefined4 *)&(param_1->mInternalBuffer).field_0x34;
-  (this->mInternalBuffer).Marker = (param_1->mInternalBuffer).Marker;
+  uVar18 = *(undefined4 *)&(__that->mInternalBuffer).field_0x34;
+  (this->mInternalBuffer).Marker = (__that->mInternalBuffer).Marker;
   *(undefined4 *)&(this->mInternalBuffer).field_0x34 = uVar18;
   return this;
 }
@@ -5116,74 +5120,74 @@ void __thiscall CrankcaseAudio::CFilterMultiChannel::~CFilterMultiChannel(CFilte
 // 1434D8900  operator=  (line unknown)
 
 ADPCMDecoder * __thiscall
-CrankcaseAudio::ADPCM::ADPCMDecoder::operator=(ADPCMDecoder *this,ADPCMDecoder *param_1)
+CrankcaseAudio::ADPCM::ADPCMDecoder::operator=(ADPCMDecoder *this,ADPCMDecoder *__that)
 
 {
-  this->SampleBuffer[0] = param_1->SampleBuffer[0];
-  this->SampleBuffer[1] = param_1->SampleBuffer[1];
-  this->SampleBuffer[2] = param_1->SampleBuffer[2];
-  this->SampleBuffer[3] = param_1->SampleBuffer[3];
-  this->SampleBuffer[4] = param_1->SampleBuffer[4];
-  this->SampleBuffer[5] = param_1->SampleBuffer[5];
-  this->SampleBuffer[6] = param_1->SampleBuffer[6];
-  this->SampleBuffer[7] = param_1->SampleBuffer[7];
-  this->SampleBuffer[8] = param_1->SampleBuffer[8];
-  this->SampleBuffer[9] = param_1->SampleBuffer[9];
-  this->SampleBuffer[10] = param_1->SampleBuffer[10];
-  this->SampleBuffer[0xb] = param_1->SampleBuffer[0xb];
-  this->SampleBuffer[0xc] = param_1->SampleBuffer[0xc];
-  this->SampleBuffer[0xd] = param_1->SampleBuffer[0xd];
-  this->SampleBuffer[0xe] = param_1->SampleBuffer[0xe];
-  this->SampleBuffer[0xf] = param_1->SampleBuffer[0xf];
-  this->SampleBuffer[0x10] = param_1->SampleBuffer[0x10];
-  this->SampleBuffer[0x11] = param_1->SampleBuffer[0x11];
-  this->SampleBuffer[0x12] = param_1->SampleBuffer[0x12];
-  this->SampleBuffer[0x13] = param_1->SampleBuffer[0x13];
-  this->SampleBuffer[0x14] = param_1->SampleBuffer[0x14];
-  this->SampleBuffer[0x15] = param_1->SampleBuffer[0x15];
-  this->SampleBuffer[0x16] = param_1->SampleBuffer[0x16];
-  this->SampleBuffer[0x17] = param_1->SampleBuffer[0x17];
-  this->SampleBuffer[0x18] = param_1->SampleBuffer[0x18];
-  this->SampleBuffer[0x19] = param_1->SampleBuffer[0x19];
-  this->SampleBuffer[0x1a] = param_1->SampleBuffer[0x1a];
-  this->SampleBuffer[0x1b] = param_1->SampleBuffer[0x1b];
-  this->SampleBuffer[0x1c] = param_1->SampleBuffer[0x1c];
-  this->SampleBuffer[0x1d] = param_1->SampleBuffer[0x1d];
-  this->SampleBuffer[0x1e] = param_1->SampleBuffer[0x1e];
-  this->SampleBuffer[0x1f] = param_1->SampleBuffer[0x1f];
-  this->SampleBuffer[0x20] = param_1->SampleBuffer[0x20];
-  this->SampleBuffer[0x21] = param_1->SampleBuffer[0x21];
-  this->SampleBuffer[0x22] = param_1->SampleBuffer[0x22];
-  this->SampleBuffer[0x23] = param_1->SampleBuffer[0x23];
-  this->SampleBuffer[0x24] = param_1->SampleBuffer[0x24];
-  this->SampleBuffer[0x25] = param_1->SampleBuffer[0x25];
-  this->SampleBuffer[0x26] = param_1->SampleBuffer[0x26];
-  this->SampleBuffer[0x27] = param_1->SampleBuffer[0x27];
-  this->SampleBuffer[0x28] = param_1->SampleBuffer[0x28];
-  this->SampleBuffer[0x29] = param_1->SampleBuffer[0x29];
-  this->SampleBuffer[0x2a] = param_1->SampleBuffer[0x2a];
-  this->SampleBuffer[0x2b] = param_1->SampleBuffer[0x2b];
-  this->SampleBuffer[0x2c] = param_1->SampleBuffer[0x2c];
-  this->SampleBuffer[0x2d] = param_1->SampleBuffer[0x2d];
-  this->SampleBuffer[0x2e] = param_1->SampleBuffer[0x2e];
-  this->SampleBuffer[0x2f] = param_1->SampleBuffer[0x2f];
-  this->SampleBuffer[0x30] = param_1->SampleBuffer[0x30];
-  this->SampleBuffer[0x31] = param_1->SampleBuffer[0x31];
-  this->SampleBuffer[0x32] = param_1->SampleBuffer[0x32];
-  this->SampleBuffer[0x33] = param_1->SampleBuffer[0x33];
-  this->SampleBuffer[0x34] = param_1->SampleBuffer[0x34];
-  this->SampleBuffer[0x35] = param_1->SampleBuffer[0x35];
-  this->SampleBuffer[0x36] = param_1->SampleBuffer[0x36];
-  this->SampleBuffer[0x37] = param_1->SampleBuffer[0x37];
-  this->SampleBuffer[0x38] = param_1->SampleBuffer[0x38];
-  this->SampleBuffer[0x39] = param_1->SampleBuffer[0x39];
-  this->SampleBuffer[0x3a] = param_1->SampleBuffer[0x3a];
-  this->SampleBuffer[0x3b] = param_1->SampleBuffer[0x3b];
-  this->SampleBuffer[0x3c] = param_1->SampleBuffer[0x3c];
-  this->SampleBuffer[0x3d] = param_1->SampleBuffer[0x3d];
-  this->SampleBuffer[0x3e] = param_1->SampleBuffer[0x3e];
-  this->SampleBuffer[0x3f] = param_1->SampleBuffer[0x3f];
-  this->currentFrameIndex = param_1->currentFrameIndex;
+  this->SampleBuffer[0] = __that->SampleBuffer[0];
+  this->SampleBuffer[1] = __that->SampleBuffer[1];
+  this->SampleBuffer[2] = __that->SampleBuffer[2];
+  this->SampleBuffer[3] = __that->SampleBuffer[3];
+  this->SampleBuffer[4] = __that->SampleBuffer[4];
+  this->SampleBuffer[5] = __that->SampleBuffer[5];
+  this->SampleBuffer[6] = __that->SampleBuffer[6];
+  this->SampleBuffer[7] = __that->SampleBuffer[7];
+  this->SampleBuffer[8] = __that->SampleBuffer[8];
+  this->SampleBuffer[9] = __that->SampleBuffer[9];
+  this->SampleBuffer[10] = __that->SampleBuffer[10];
+  this->SampleBuffer[0xb] = __that->SampleBuffer[0xb];
+  this->SampleBuffer[0xc] = __that->SampleBuffer[0xc];
+  this->SampleBuffer[0xd] = __that->SampleBuffer[0xd];
+  this->SampleBuffer[0xe] = __that->SampleBuffer[0xe];
+  this->SampleBuffer[0xf] = __that->SampleBuffer[0xf];
+  this->SampleBuffer[0x10] = __that->SampleBuffer[0x10];
+  this->SampleBuffer[0x11] = __that->SampleBuffer[0x11];
+  this->SampleBuffer[0x12] = __that->SampleBuffer[0x12];
+  this->SampleBuffer[0x13] = __that->SampleBuffer[0x13];
+  this->SampleBuffer[0x14] = __that->SampleBuffer[0x14];
+  this->SampleBuffer[0x15] = __that->SampleBuffer[0x15];
+  this->SampleBuffer[0x16] = __that->SampleBuffer[0x16];
+  this->SampleBuffer[0x17] = __that->SampleBuffer[0x17];
+  this->SampleBuffer[0x18] = __that->SampleBuffer[0x18];
+  this->SampleBuffer[0x19] = __that->SampleBuffer[0x19];
+  this->SampleBuffer[0x1a] = __that->SampleBuffer[0x1a];
+  this->SampleBuffer[0x1b] = __that->SampleBuffer[0x1b];
+  this->SampleBuffer[0x1c] = __that->SampleBuffer[0x1c];
+  this->SampleBuffer[0x1d] = __that->SampleBuffer[0x1d];
+  this->SampleBuffer[0x1e] = __that->SampleBuffer[0x1e];
+  this->SampleBuffer[0x1f] = __that->SampleBuffer[0x1f];
+  this->SampleBuffer[0x20] = __that->SampleBuffer[0x20];
+  this->SampleBuffer[0x21] = __that->SampleBuffer[0x21];
+  this->SampleBuffer[0x22] = __that->SampleBuffer[0x22];
+  this->SampleBuffer[0x23] = __that->SampleBuffer[0x23];
+  this->SampleBuffer[0x24] = __that->SampleBuffer[0x24];
+  this->SampleBuffer[0x25] = __that->SampleBuffer[0x25];
+  this->SampleBuffer[0x26] = __that->SampleBuffer[0x26];
+  this->SampleBuffer[0x27] = __that->SampleBuffer[0x27];
+  this->SampleBuffer[0x28] = __that->SampleBuffer[0x28];
+  this->SampleBuffer[0x29] = __that->SampleBuffer[0x29];
+  this->SampleBuffer[0x2a] = __that->SampleBuffer[0x2a];
+  this->SampleBuffer[0x2b] = __that->SampleBuffer[0x2b];
+  this->SampleBuffer[0x2c] = __that->SampleBuffer[0x2c];
+  this->SampleBuffer[0x2d] = __that->SampleBuffer[0x2d];
+  this->SampleBuffer[0x2e] = __that->SampleBuffer[0x2e];
+  this->SampleBuffer[0x2f] = __that->SampleBuffer[0x2f];
+  this->SampleBuffer[0x30] = __that->SampleBuffer[0x30];
+  this->SampleBuffer[0x31] = __that->SampleBuffer[0x31];
+  this->SampleBuffer[0x32] = __that->SampleBuffer[0x32];
+  this->SampleBuffer[0x33] = __that->SampleBuffer[0x33];
+  this->SampleBuffer[0x34] = __that->SampleBuffer[0x34];
+  this->SampleBuffer[0x35] = __that->SampleBuffer[0x35];
+  this->SampleBuffer[0x36] = __that->SampleBuffer[0x36];
+  this->SampleBuffer[0x37] = __that->SampleBuffer[0x37];
+  this->SampleBuffer[0x38] = __that->SampleBuffer[0x38];
+  this->SampleBuffer[0x39] = __that->SampleBuffer[0x39];
+  this->SampleBuffer[0x3a] = __that->SampleBuffer[0x3a];
+  this->SampleBuffer[0x3b] = __that->SampleBuffer[0x3b];
+  this->SampleBuffer[0x3c] = __that->SampleBuffer[0x3c];
+  this->SampleBuffer[0x3d] = __that->SampleBuffer[0x3d];
+  this->SampleBuffer[0x3e] = __that->SampleBuffer[0x3e];
+  this->SampleBuffer[0x3f] = __that->SampleBuffer[0x3f];
+  this->currentFrameIndex = __that->currentFrameIndex;
   return this;
 }
 
@@ -5191,7 +5195,7 @@ CrankcaseAudio::ADPCM::ADPCMDecoder::operator=(ADPCMDecoder *this,ADPCMDecoder *
 // 1434D8BF0  operator=  (line unknown)
 
 ADPCMDecoder * __thiscall
-CrankcaseAudio::ADPCM::ADPCMDecoder::operator=(ADPCMDecoder *this,ADPCMDecoder *param_1)
+CrankcaseAudio::ADPCM::ADPCMDecoder::operator=(ADPCMDecoder *this,ADPCMDecoder *__that)
 
 {
   undefined8 uVar1;
@@ -5204,34 +5208,34 @@ CrankcaseAudio::ADPCM::ADPCMDecoder::operator=(ADPCMDecoder *this,ADPCMDecoder *
   pAVar4 = this;
   do {
     pfVar2 = pAVar4->SampleBuffer;
-    uVar1 = *(undefined8 *)(param_1->SampleBuffer + 2);
-    pfVar3 = param_1->SampleBuffer;
-    *(undefined8 *)pAVar4->SampleBuffer = *(undefined8 *)param_1->SampleBuffer;
+    uVar1 = *(undefined8 *)(__that->SampleBuffer + 2);
+    pfVar3 = __that->SampleBuffer;
+    *(undefined8 *)pAVar4->SampleBuffer = *(undefined8 *)__that->SampleBuffer;
     *(undefined8 *)(pAVar4->SampleBuffer + 2) = uVar1;
-    uVar1 = *(undefined8 *)(param_1->SampleBuffer + 6);
-    *(undefined8 *)(pAVar4->SampleBuffer + 4) = *(undefined8 *)(param_1->SampleBuffer + 4);
+    uVar1 = *(undefined8 *)(__that->SampleBuffer + 6);
+    *(undefined8 *)(pAVar4->SampleBuffer + 4) = *(undefined8 *)(__that->SampleBuffer + 4);
     *(undefined8 *)(pAVar4->SampleBuffer + 6) = uVar1;
-    uVar1 = *(undefined8 *)(param_1->SampleBuffer + 10);
-    *(undefined8 *)(pAVar4->SampleBuffer + 8) = *(undefined8 *)(param_1->SampleBuffer + 8);
+    uVar1 = *(undefined8 *)(__that->SampleBuffer + 10);
+    *(undefined8 *)(pAVar4->SampleBuffer + 8) = *(undefined8 *)(__that->SampleBuffer + 8);
     *(undefined8 *)(pAVar4->SampleBuffer + 10) = uVar1;
-    uVar1 = *(undefined8 *)(param_1->SampleBuffer + 0xe);
-    *(undefined8 *)(pAVar4->SampleBuffer + 0xc) = *(undefined8 *)(param_1->SampleBuffer + 0xc);
+    uVar1 = *(undefined8 *)(__that->SampleBuffer + 0xe);
+    *(undefined8 *)(pAVar4->SampleBuffer + 0xc) = *(undefined8 *)(__that->SampleBuffer + 0xc);
     *(undefined8 *)(pAVar4->SampleBuffer + 0xe) = uVar1;
-    uVar1 = *(undefined8 *)(param_1->SampleBuffer + 0x12);
-    *(undefined8 *)(pAVar4->SampleBuffer + 0x10) = *(undefined8 *)(param_1->SampleBuffer + 0x10);
+    uVar1 = *(undefined8 *)(__that->SampleBuffer + 0x12);
+    *(undefined8 *)(pAVar4->SampleBuffer + 0x10) = *(undefined8 *)(__that->SampleBuffer + 0x10);
     *(undefined8 *)(pAVar4->SampleBuffer + 0x12) = uVar1;
-    uVar1 = *(undefined8 *)(param_1->SampleBuffer + 0x16);
-    *(undefined8 *)(pAVar4->SampleBuffer + 0x14) = *(undefined8 *)(param_1->SampleBuffer + 0x14);
+    uVar1 = *(undefined8 *)(__that->SampleBuffer + 0x16);
+    *(undefined8 *)(pAVar4->SampleBuffer + 0x14) = *(undefined8 *)(__that->SampleBuffer + 0x14);
     *(undefined8 *)(pAVar4->SampleBuffer + 0x16) = uVar1;
-    uVar1 = *(undefined8 *)(param_1->SampleBuffer + 0x1a);
-    *(undefined8 *)(pAVar4->SampleBuffer + 0x18) = *(undefined8 *)(param_1->SampleBuffer + 0x18);
+    uVar1 = *(undefined8 *)(__that->SampleBuffer + 0x1a);
+    *(undefined8 *)(pAVar4->SampleBuffer + 0x18) = *(undefined8 *)(__that->SampleBuffer + 0x18);
     *(undefined8 *)(pAVar4->SampleBuffer + 0x1a) = uVar1;
-    uVar1 = *(undefined8 *)(param_1->SampleBuffer + 0x1e);
-    *(undefined8 *)(pAVar4->SampleBuffer + 0x1c) = *(undefined8 *)(param_1->SampleBuffer + 0x1c);
+    uVar1 = *(undefined8 *)(__that->SampleBuffer + 0x1e);
+    *(undefined8 *)(pAVar4->SampleBuffer + 0x1c) = *(undefined8 *)(__that->SampleBuffer + 0x1c);
     *(undefined8 *)(pAVar4->SampleBuffer + 0x1e) = uVar1;
     lVar5 = lVar5 + -1;
     pAVar4 = (ADPCMDecoder *)(pfVar2 + 0x20);
-    param_1 = (ADPCMDecoder *)(pfVar3 + 0x20);
+    __that = (ADPCMDecoder *)(pfVar3 + 0x20);
   } while (lVar5 != 0);
   ((ADPCMDecoder *)(pfVar2 + 0x20))->SampleBuffer[0] =
        ((ADPCMDecoder *)(pfVar3 + 0x20))->SampleBuffer[0];
@@ -5242,7 +5246,7 @@ CrankcaseAudio::ADPCM::ADPCMDecoder::operator=(ADPCMDecoder *this,ADPCMDecoder *
 // 1434D8C90  operator=  (line unknown)
 
 AccelDecelModel * __thiscall
-CrankcaseAudio::AccelDecelModel::operator=(AccelDecelModel *this,AccelDecelModel *param_1)
+CrankcaseAudio::AccelDecelModel::operator=(AccelDecelModel *this,AccelDecelModel *__that)
 
 {
   PtrWrapper<CrankcaseAudio::SampleFile> PVar1;
@@ -5286,39 +5290,39 @@ CrankcaseAudio::AccelDecelModel::operator=(AccelDecelModel *this,AccelDecelModel
   longlong lVar39;
   longlong lVar40;
   
-  this->SampleRate = param_1->SampleRate;
-  this->Channels = param_1->Channels;
-  this->pFileHead = param_1->pFileHead;
-  PVar3 = (param_1->LocalData).AccelRamp;
-  PVar1 = (param_1->LocalData).AccelSampleFile;
-  PVar7 = (param_1->LocalData).DecelRamp;
-  (this->LocalData).pFileHead = (param_1->LocalData).pFileHead;
+  this->SampleRate = __that->SampleRate;
+  this->Channels = __that->Channels;
+  this->pFileHead = __that->pFileHead;
+  PVar3 = (__that->LocalData).AccelRamp;
+  PVar1 = (__that->LocalData).AccelSampleFile;
+  PVar7 = (__that->LocalData).DecelRamp;
+  (this->LocalData).pFileHead = (__that->LocalData).pFileHead;
   (this->LocalData).AccelRamp = PVar3;
   (this->LocalData).AccelSampleFile = PVar1;
   (this->LocalData).DecelRamp = PVar7;
-  PVar1 = (param_1->LocalData).IdleSampleFile;
-  (this->LocalData).DecelSampleFile = (param_1->LocalData).DecelSampleFile;
+  PVar1 = (__that->LocalData).IdleSampleFile;
+  (this->LocalData).DecelSampleFile = (__that->LocalData).DecelSampleFile;
   (this->LocalData).IdleSampleFile = PVar1;
-  fVar11 = (param_1->UpdateParams).Load;
-  fVar12 = (param_1->UpdateParams).Volume;
-  fVar13 = (param_1->UpdateParams).Pitch;
-  (this->UpdateParams).Frequency = (param_1->UpdateParams).Frequency;
+  fVar11 = (__that->UpdateParams).Load;
+  fVar12 = (__that->UpdateParams).Volume;
+  fVar13 = (__that->UpdateParams).Pitch;
+  (this->UpdateParams).Frequency = (__that->UpdateParams).Frequency;
   (this->UpdateParams).Load = fVar11;
   (this->UpdateParams).Volume = fVar12;
   (this->UpdateParams).Pitch = fVar13;
-  uVar14 = *(undefined3 *)&(param_1->UpdateParams).field_0x11;
-  (this->UpdateParams).DisableSmoothness = (param_1->UpdateParams).DisableSmoothness;
+  uVar14 = *(undefined3 *)&(__that->UpdateParams).field_0x11;
+  (this->UpdateParams).DisableSmoothness = (__that->UpdateParams).DisableSmoothness;
   *(undefined3 *)&(this->UpdateParams).field_0x11 = uVar14;
-  uVar15 = (param_1->ModelControlData).SizeOf;
-  fVar11 = (param_1->ModelControlData).MasterVolume;
-  fVar12 = (param_1->ModelControlData).IdleVolume;
-  iVar16 = (param_1->ModelControlData).IdleTechnique;
-  fVar13 = (param_1->ModelControlData).IdleRampIn;
-  bVar17 = (param_1->ModelControlData).LowPassEnabled;
-  uVar14 = *(undefined3 *)&(param_1->ModelControlData).field_0x15;
-  iVar18 = (param_1->ModelControlData).HarmonicToTrack;
-  fVar19 = (param_1->ModelControlData).QFactor;
-  (this->ModelControlData).EndianStatus = (param_1->ModelControlData).EndianStatus;
+  uVar15 = (__that->ModelControlData).SizeOf;
+  fVar11 = (__that->ModelControlData).MasterVolume;
+  fVar12 = (__that->ModelControlData).IdleVolume;
+  iVar16 = (__that->ModelControlData).IdleTechnique;
+  fVar13 = (__that->ModelControlData).IdleRampIn;
+  bVar17 = (__that->ModelControlData).LowPassEnabled;
+  uVar14 = *(undefined3 *)&(__that->ModelControlData).field_0x15;
+  iVar18 = (__that->ModelControlData).HarmonicToTrack;
+  fVar19 = (__that->ModelControlData).QFactor;
+  (this->ModelControlData).EndianStatus = (__that->ModelControlData).EndianStatus;
   (this->ModelControlData).SizeOf = uVar15;
   (this->ModelControlData).MasterVolume = fVar11;
   (this->ModelControlData).IdleVolume = fVar12;
@@ -5328,15 +5332,15 @@ CrankcaseAudio::AccelDecelModel::operator=(AccelDecelModel *this,AccelDecelModel
   *(undefined3 *)&(this->ModelControlData).field_0x15 = uVar14;
   (this->ModelControlData).HarmonicToTrack = iVar18;
   (this->ModelControlData).QFactor = fVar19;
-  iVar16 = (param_1->ModelControlData).CrossfadeDuration;
-  fVar11 = (param_1->ModelControlData).RPMSmoothness;
-  uVar15 = (param_1->ModelControlData).AccelModelControlData.EndianStatus;
-  uVar20 = (param_1->ModelControlData).AccelModelControlData.SizeOf;
-  iVar18 = (param_1->ModelControlData).AccelModelControlData.isValid;
-  fVar12 = (param_1->ModelControlData).AccelModelControlData.LoadVolumeOff;
-  fVar13 = (param_1->ModelControlData).AccelModelControlData.LoadVolumeOn;
-  fVar19 = (param_1->ModelControlData).AccelModelControlData.RampVsLoopMaxWetDry;
-  (this->ModelControlData).FilterDepth = (param_1->ModelControlData).FilterDepth;
+  iVar16 = (__that->ModelControlData).CrossfadeDuration;
+  fVar11 = (__that->ModelControlData).RPMSmoothness;
+  uVar15 = (__that->ModelControlData).AccelModelControlData.EndianStatus;
+  uVar20 = (__that->ModelControlData).AccelModelControlData.SizeOf;
+  iVar18 = (__that->ModelControlData).AccelModelControlData.isValid;
+  fVar12 = (__that->ModelControlData).AccelModelControlData.LoadVolumeOff;
+  fVar13 = (__that->ModelControlData).AccelModelControlData.LoadVolumeOn;
+  fVar19 = (__that->ModelControlData).AccelModelControlData.RampVsLoopMaxWetDry;
+  (this->ModelControlData).FilterDepth = (__that->ModelControlData).FilterDepth;
   (this->ModelControlData).CrossfadeDuration = iVar16;
   (this->ModelControlData).RPMSmoothness = fVar11;
   (this->ModelControlData).AccelModelControlData.EndianStatus = uVar15;
@@ -5345,16 +5349,16 @@ CrankcaseAudio::AccelDecelModel::operator=(AccelDecelModel *this,AccelDecelModel
   (this->ModelControlData).AccelModelControlData.LoadVolumeOff = fVar12;
   (this->ModelControlData).AccelModelControlData.LoadVolumeOn = fVar13;
   (this->ModelControlData).AccelModelControlData.RampVsLoopMaxWetDry = fVar19;
-  fVar11 = (param_1->ModelControlData).AccelModelControlData.RampVsLoopSensitivity;
-  iVar16 = (param_1->ModelControlData).AccelModelControlData.LoopCrossfadeStyle;
-  iVar18 = (param_1->ModelControlData).AccelModelControlData.GrainWidth;
-  uVar15 = (param_1->ModelControlData).DecelModelControlData.EndianStatus;
-  uVar20 = (param_1->ModelControlData).DecelModelControlData.SizeOf;
-  iVar21 = (param_1->ModelControlData).DecelModelControlData.isValid;
-  fVar12 = (param_1->ModelControlData).DecelModelControlData.LoadVolumeOff;
-  fVar13 = (param_1->ModelControlData).DecelModelControlData.LoadVolumeOn;
+  fVar11 = (__that->ModelControlData).AccelModelControlData.RampVsLoopSensitivity;
+  iVar16 = (__that->ModelControlData).AccelModelControlData.LoopCrossfadeStyle;
+  iVar18 = (__that->ModelControlData).AccelModelControlData.GrainWidth;
+  uVar15 = (__that->ModelControlData).DecelModelControlData.EndianStatus;
+  uVar20 = (__that->ModelControlData).DecelModelControlData.SizeOf;
+  iVar21 = (__that->ModelControlData).DecelModelControlData.isValid;
+  fVar12 = (__that->ModelControlData).DecelModelControlData.LoadVolumeOff;
+  fVar13 = (__that->ModelControlData).DecelModelControlData.LoadVolumeOn;
   (this->ModelControlData).AccelModelControlData.RampVsLoopMinWetDry =
-       (param_1->ModelControlData).AccelModelControlData.RampVsLoopMinWetDry;
+       (__that->ModelControlData).AccelModelControlData.RampVsLoopMinWetDry;
   (this->ModelControlData).AccelModelControlData.RampVsLoopSensitivity = fVar11;
   (this->ModelControlData).AccelModelControlData.LoopCrossfadeStyle = iVar16;
   (this->ModelControlData).AccelModelControlData.GrainWidth = iVar18;
@@ -5363,26 +5367,26 @@ CrankcaseAudio::AccelDecelModel::operator=(AccelDecelModel *this,AccelDecelModel
   (this->ModelControlData).DecelModelControlData.isValid = iVar21;
   (this->ModelControlData).DecelModelControlData.LoadVolumeOff = fVar12;
   (this->ModelControlData).DecelModelControlData.LoadVolumeOn = fVar13;
-  fVar11 = (param_1->ModelControlData).DecelModelControlData.RampVsLoopMinWetDry;
-  fVar12 = (param_1->ModelControlData).DecelModelControlData.RampVsLoopSensitivity;
-  iVar16 = (param_1->ModelControlData).DecelModelControlData.LoopCrossfadeStyle;
+  fVar11 = (__that->ModelControlData).DecelModelControlData.RampVsLoopMinWetDry;
+  fVar12 = (__that->ModelControlData).DecelModelControlData.RampVsLoopSensitivity;
+  iVar16 = (__that->ModelControlData).DecelModelControlData.LoopCrossfadeStyle;
   (this->ModelControlData).DecelModelControlData.RampVsLoopMaxWetDry =
-       (param_1->ModelControlData).DecelModelControlData.RampVsLoopMaxWetDry;
+       (__that->ModelControlData).DecelModelControlData.RampVsLoopMaxWetDry;
   (this->ModelControlData).DecelModelControlData.RampVsLoopMinWetDry = fVar11;
   (this->ModelControlData).DecelModelControlData.RampVsLoopSensitivity = fVar12;
   (this->ModelControlData).DecelModelControlData.LoopCrossfadeStyle = iVar16;
   (this->ModelControlData).DecelModelControlData.GrainWidth =
-       (param_1->ModelControlData).DecelModelControlData.GrainWidth;
-  uVar15 = (param_1->QueuedModelControlData).SizeOf;
-  fVar11 = (param_1->QueuedModelControlData).MasterVolume;
-  fVar12 = (param_1->QueuedModelControlData).IdleVolume;
-  iVar16 = (param_1->QueuedModelControlData).IdleTechnique;
-  fVar13 = (param_1->QueuedModelControlData).IdleRampIn;
-  bVar17 = (param_1->QueuedModelControlData).LowPassEnabled;
-  uVar14 = *(undefined3 *)&(param_1->QueuedModelControlData).field_0x15;
-  iVar18 = (param_1->QueuedModelControlData).HarmonicToTrack;
-  fVar19 = (param_1->QueuedModelControlData).QFactor;
-  (this->QueuedModelControlData).EndianStatus = (param_1->QueuedModelControlData).EndianStatus;
+       (__that->ModelControlData).DecelModelControlData.GrainWidth;
+  uVar15 = (__that->QueuedModelControlData).SizeOf;
+  fVar11 = (__that->QueuedModelControlData).MasterVolume;
+  fVar12 = (__that->QueuedModelControlData).IdleVolume;
+  iVar16 = (__that->QueuedModelControlData).IdleTechnique;
+  fVar13 = (__that->QueuedModelControlData).IdleRampIn;
+  bVar17 = (__that->QueuedModelControlData).LowPassEnabled;
+  uVar14 = *(undefined3 *)&(__that->QueuedModelControlData).field_0x15;
+  iVar18 = (__that->QueuedModelControlData).HarmonicToTrack;
+  fVar19 = (__that->QueuedModelControlData).QFactor;
+  (this->QueuedModelControlData).EndianStatus = (__that->QueuedModelControlData).EndianStatus;
   (this->QueuedModelControlData).SizeOf = uVar15;
   (this->QueuedModelControlData).MasterVolume = fVar11;
   (this->QueuedModelControlData).IdleVolume = fVar12;
@@ -5392,15 +5396,15 @@ CrankcaseAudio::AccelDecelModel::operator=(AccelDecelModel *this,AccelDecelModel
   *(undefined3 *)&(this->QueuedModelControlData).field_0x15 = uVar14;
   (this->QueuedModelControlData).HarmonicToTrack = iVar18;
   (this->QueuedModelControlData).QFactor = fVar19;
-  iVar16 = (param_1->QueuedModelControlData).CrossfadeDuration;
-  fVar11 = (param_1->QueuedModelControlData).RPMSmoothness;
-  uVar15 = (param_1->QueuedModelControlData).AccelModelControlData.EndianStatus;
-  uVar20 = (param_1->QueuedModelControlData).AccelModelControlData.SizeOf;
-  iVar18 = (param_1->QueuedModelControlData).AccelModelControlData.isValid;
-  fVar12 = (param_1->QueuedModelControlData).AccelModelControlData.LoadVolumeOff;
-  fVar13 = (param_1->QueuedModelControlData).AccelModelControlData.LoadVolumeOn;
-  fVar19 = (param_1->QueuedModelControlData).AccelModelControlData.RampVsLoopMaxWetDry;
-  (this->QueuedModelControlData).FilterDepth = (param_1->QueuedModelControlData).FilterDepth;
+  iVar16 = (__that->QueuedModelControlData).CrossfadeDuration;
+  fVar11 = (__that->QueuedModelControlData).RPMSmoothness;
+  uVar15 = (__that->QueuedModelControlData).AccelModelControlData.EndianStatus;
+  uVar20 = (__that->QueuedModelControlData).AccelModelControlData.SizeOf;
+  iVar18 = (__that->QueuedModelControlData).AccelModelControlData.isValid;
+  fVar12 = (__that->QueuedModelControlData).AccelModelControlData.LoadVolumeOff;
+  fVar13 = (__that->QueuedModelControlData).AccelModelControlData.LoadVolumeOn;
+  fVar19 = (__that->QueuedModelControlData).AccelModelControlData.RampVsLoopMaxWetDry;
+  (this->QueuedModelControlData).FilterDepth = (__that->QueuedModelControlData).FilterDepth;
   (this->QueuedModelControlData).CrossfadeDuration = iVar16;
   (this->QueuedModelControlData).RPMSmoothness = fVar11;
   (this->QueuedModelControlData).AccelModelControlData.EndianStatus = uVar15;
@@ -5409,16 +5413,16 @@ CrankcaseAudio::AccelDecelModel::operator=(AccelDecelModel *this,AccelDecelModel
   (this->QueuedModelControlData).AccelModelControlData.LoadVolumeOff = fVar12;
   (this->QueuedModelControlData).AccelModelControlData.LoadVolumeOn = fVar13;
   (this->QueuedModelControlData).AccelModelControlData.RampVsLoopMaxWetDry = fVar19;
-  fVar11 = (param_1->QueuedModelControlData).AccelModelControlData.RampVsLoopSensitivity;
-  iVar16 = (param_1->QueuedModelControlData).AccelModelControlData.LoopCrossfadeStyle;
-  iVar18 = (param_1->QueuedModelControlData).AccelModelControlData.GrainWidth;
-  uVar15 = (param_1->QueuedModelControlData).DecelModelControlData.EndianStatus;
-  uVar20 = (param_1->QueuedModelControlData).DecelModelControlData.SizeOf;
-  iVar21 = (param_1->QueuedModelControlData).DecelModelControlData.isValid;
-  fVar12 = (param_1->QueuedModelControlData).DecelModelControlData.LoadVolumeOff;
-  fVar13 = (param_1->QueuedModelControlData).DecelModelControlData.LoadVolumeOn;
+  fVar11 = (__that->QueuedModelControlData).AccelModelControlData.RampVsLoopSensitivity;
+  iVar16 = (__that->QueuedModelControlData).AccelModelControlData.LoopCrossfadeStyle;
+  iVar18 = (__that->QueuedModelControlData).AccelModelControlData.GrainWidth;
+  uVar15 = (__that->QueuedModelControlData).DecelModelControlData.EndianStatus;
+  uVar20 = (__that->QueuedModelControlData).DecelModelControlData.SizeOf;
+  iVar21 = (__that->QueuedModelControlData).DecelModelControlData.isValid;
+  fVar12 = (__that->QueuedModelControlData).DecelModelControlData.LoadVolumeOff;
+  fVar13 = (__that->QueuedModelControlData).DecelModelControlData.LoadVolumeOn;
   (this->QueuedModelControlData).AccelModelControlData.RampVsLoopMinWetDry =
-       (param_1->QueuedModelControlData).AccelModelControlData.RampVsLoopMinWetDry;
+       (__that->QueuedModelControlData).AccelModelControlData.RampVsLoopMinWetDry;
   (this->QueuedModelControlData).AccelModelControlData.RampVsLoopSensitivity = fVar11;
   (this->QueuedModelControlData).AccelModelControlData.LoopCrossfadeStyle = iVar16;
   (this->QueuedModelControlData).AccelModelControlData.GrainWidth = iVar18;
@@ -5427,20 +5431,20 @@ CrankcaseAudio::AccelDecelModel::operator=(AccelDecelModel *this,AccelDecelModel
   (this->QueuedModelControlData).DecelModelControlData.isValid = iVar21;
   (this->QueuedModelControlData).DecelModelControlData.LoadVolumeOff = fVar12;
   (this->QueuedModelControlData).DecelModelControlData.LoadVolumeOn = fVar13;
-  fVar11 = (param_1->QueuedModelControlData).DecelModelControlData.RampVsLoopMinWetDry;
-  fVar12 = (param_1->QueuedModelControlData).DecelModelControlData.RampVsLoopSensitivity;
-  iVar16 = (param_1->QueuedModelControlData).DecelModelControlData.LoopCrossfadeStyle;
+  fVar11 = (__that->QueuedModelControlData).DecelModelControlData.RampVsLoopMinWetDry;
+  fVar12 = (__that->QueuedModelControlData).DecelModelControlData.RampVsLoopSensitivity;
+  iVar16 = (__that->QueuedModelControlData).DecelModelControlData.LoopCrossfadeStyle;
   (this->QueuedModelControlData).DecelModelControlData.RampVsLoopMaxWetDry =
-       (param_1->QueuedModelControlData).DecelModelControlData.RampVsLoopMaxWetDry;
+       (__that->QueuedModelControlData).DecelModelControlData.RampVsLoopMaxWetDry;
   (this->QueuedModelControlData).DecelModelControlData.RampVsLoopMinWetDry = fVar11;
   (this->QueuedModelControlData).DecelModelControlData.RampVsLoopSensitivity = fVar12;
   (this->QueuedModelControlData).DecelModelControlData.LoopCrossfadeStyle = iVar16;
   (this->QueuedModelControlData).DecelModelControlData.GrainWidth =
-       (param_1->QueuedModelControlData).DecelModelControlData.GrainWidth;
-  this->bControlParametersQueued = param_1->bControlParametersQueued;
+       (__that->QueuedModelControlData).DecelModelControlData.GrainWidth;
+  this->bControlParametersQueued = __that->bControlParametersQueued;
   lVar39 = 9;
   lVar40 = 9;
-  pRVar26 = param_1->CurrentRamps;
+  pRVar26 = __that->CurrentRamps;
   pRVar29 = this->CurrentRamps;
   do {
     pRVar34 = pRVar29;
@@ -5508,7 +5512,7 @@ CrankcaseAudio::AccelDecelModel::operator=(AccelDecelModel *this,AccelDecelModel
   lVar40 = 9;
   (pRVar34->rampLoopPlayerState).LoopPlayers[0]._padding_ =
        (pRVar30->rampLoopPlayerState).LoopPlayers[0]._padding_;
-  pRVar26 = param_1->CurrentRamps + 1;
+  pRVar26 = __that->CurrentRamps + 1;
   pRVar29 = this->CurrentRamps + 1;
   do {
     pRVar34 = pRVar29;
@@ -5576,7 +5580,7 @@ CrankcaseAudio::AccelDecelModel::operator=(AccelDecelModel *this,AccelDecelModel
   lVar40 = 9;
   (pRVar34->rampLoopPlayerState).LoopPlayers[0]._padding_ =
        (pRVar30->rampLoopPlayerState).LoopPlayers[0]._padding_;
-  pRVar26 = param_1->CrossfadeRamps;
+  pRVar26 = __that->CrossfadeRamps;
   pRVar29 = this->CrossfadeRamps;
   do {
     pRVar34 = pRVar29;
@@ -5643,7 +5647,7 @@ CrankcaseAudio::AccelDecelModel::operator=(AccelDecelModel *this,AccelDecelModel
   (pRVar34->rampLoopPlayerState).LoopPlayers[0]._padding_ = lVar40;
   (pRVar34->rampLoopPlayerState).LoopPlayers[0]._padding_ =
        (pRVar30->rampLoopPlayerState).LoopPlayers[0]._padding_;
-  pRVar26 = param_1->CrossfadeRamps + 1;
+  pRVar26 = __that->CrossfadeRamps + 1;
   pRVar29 = this->CrossfadeRamps + 1;
   do {
     pRVar34 = pRVar29;
@@ -5712,7 +5716,7 @@ CrankcaseAudio::AccelDecelModel::operator=(AccelDecelModel *this,AccelDecelModel
   (pRVar34->rampLoopPlayerState).LoopPlayers[0]._padding_ =
        (pRVar30->rampLoopPlayerState).LoopPlayers[0]._padding_;
   lVar39 = 2;
-  pAVar31 = &param_1->mDecoder;
+  pAVar31 = &__that->mDecoder;
   pAVar35 = &this->mDecoder;
   do {
     pfVar38 = pAVar35->SampleBuffer;
@@ -5747,92 +5751,92 @@ CrankcaseAudio::AccelDecelModel::operator=(AccelDecelModel *this,AccelDecelModel
   } while (lVar39 != 0);
   ((ADPCMDecoder *)(pfVar38 + 0x20))->SampleBuffer[0] =
        ((ADPCMDecoder *)(pfVar10 + 0x20))->SampleBuffer[0];
-  memcpy(&this->RampReadActionQueue,&param_1->RampReadActionQueue,0x348c);
-  fVar11 = (param_1->ReadActionQueue).Data[0].EndSample;
-  fVar12 = (param_1->ReadActionQueue).Data[0].StartVolume;
-  fVar13 = (param_1->ReadActionQueue).Data[0].EndVolume;
-  (this->ReadActionQueue).Data[0].StartSample = (param_1->ReadActionQueue).Data[0].StartSample;
+  memcpy(&this->RampReadActionQueue,&__that->RampReadActionQueue,0x348c);
+  fVar11 = (__that->ReadActionQueue).Data[0].EndSample;
+  fVar12 = (__that->ReadActionQueue).Data[0].StartVolume;
+  fVar13 = (__that->ReadActionQueue).Data[0].EndVolume;
+  (this->ReadActionQueue).Data[0].StartSample = (__that->ReadActionQueue).Data[0].StartSample;
   (this->ReadActionQueue).Data[0].EndSample = fVar11;
   (this->ReadActionQueue).Data[0].StartVolume = fVar12;
   (this->ReadActionQueue).Data[0].EndVolume = fVar13;
-  bVar17 = (param_1->ReadActionQueue).Data[0].wasCapped;
-  uVar14 = *(undefined3 *)&(param_1->ReadActionQueue).Data[0].field_0x19;
-  iVar16 = (param_1->ReadActionQueue).Data[0].BufferWriteIndex;
-  (this->ReadActionQueue).Data[0].NumberToRead = (param_1->ReadActionQueue).Data[0].NumberToRead;
+  bVar17 = (__that->ReadActionQueue).Data[0].wasCapped;
+  uVar14 = *(undefined3 *)&(__that->ReadActionQueue).Data[0].field_0x19;
+  iVar16 = (__that->ReadActionQueue).Data[0].BufferWriteIndex;
+  (this->ReadActionQueue).Data[0].NumberToRead = (__that->ReadActionQueue).Data[0].NumberToRead;
   (this->ReadActionQueue).Data[0].wasCapped = bVar17;
   *(undefined3 *)&(this->ReadActionQueue).Data[0].field_0x19 = uVar14;
   (this->ReadActionQueue).Data[0].BufferWriteIndex = iVar16;
-  fVar11 = (param_1->ReadActionQueue).Data[1].StartSample;
-  fVar12 = (param_1->ReadActionQueue).Data[1].EndSample;
-  (this->ReadActionQueue).Data[0].pSampleFile = (param_1->ReadActionQueue).Data[0].pSampleFile;
+  fVar11 = (__that->ReadActionQueue).Data[1].StartSample;
+  fVar12 = (__that->ReadActionQueue).Data[1].EndSample;
+  (this->ReadActionQueue).Data[0].pSampleFile = (__that->ReadActionQueue).Data[0].pSampleFile;
   (this->ReadActionQueue).Data[1].StartSample = fVar11;
   (this->ReadActionQueue).Data[1].EndSample = fVar12;
-  fVar11 = (param_1->ReadActionQueue).Data[1].EndVolume;
-  IVar6 = (param_1->ReadActionQueue).Data[1].NumberToRead;
-  (this->ReadActionQueue).Data[1].StartVolume = (param_1->ReadActionQueue).Data[1].StartVolume;
+  fVar11 = (__that->ReadActionQueue).Data[1].EndVolume;
+  IVar6 = (__that->ReadActionQueue).Data[1].NumberToRead;
+  (this->ReadActionQueue).Data[1].StartVolume = (__that->ReadActionQueue).Data[1].StartVolume;
   (this->ReadActionQueue).Data[1].EndVolume = fVar11;
   (this->ReadActionQueue).Data[1].NumberToRead = IVar6;
-  uVar14 = *(undefined3 *)&(param_1->ReadActionQueue).Data[1].field_0x19;
-  iVar16 = (param_1->ReadActionQueue).Data[1].BufferWriteIndex;
-  PVar1 = (param_1->ReadActionQueue).Data[1].pSampleFile;
-  (this->ReadActionQueue).Data[1].wasCapped = (param_1->ReadActionQueue).Data[1].wasCapped;
+  uVar14 = *(undefined3 *)&(__that->ReadActionQueue).Data[1].field_0x19;
+  iVar16 = (__that->ReadActionQueue).Data[1].BufferWriteIndex;
+  PVar1 = (__that->ReadActionQueue).Data[1].pSampleFile;
+  (this->ReadActionQueue).Data[1].wasCapped = (__that->ReadActionQueue).Data[1].wasCapped;
   *(undefined3 *)&(this->ReadActionQueue).Data[1].field_0x19 = uVar14;
   (this->ReadActionQueue).Data[1].BufferWriteIndex = iVar16;
   (this->ReadActionQueue).Data[1].pSampleFile = PVar1;
-  fVar11 = (param_1->ReadActionQueue).Data[2].EndSample;
-  fVar12 = (param_1->ReadActionQueue).Data[2].StartVolume;
-  fVar13 = (param_1->ReadActionQueue).Data[2].EndVolume;
-  (this->ReadActionQueue).Data[2].StartSample = (param_1->ReadActionQueue).Data[2].StartSample;
+  fVar11 = (__that->ReadActionQueue).Data[2].EndSample;
+  fVar12 = (__that->ReadActionQueue).Data[2].StartVolume;
+  fVar13 = (__that->ReadActionQueue).Data[2].EndVolume;
+  (this->ReadActionQueue).Data[2].StartSample = (__that->ReadActionQueue).Data[2].StartSample;
   (this->ReadActionQueue).Data[2].EndSample = fVar11;
   (this->ReadActionQueue).Data[2].StartVolume = fVar12;
   (this->ReadActionQueue).Data[2].EndVolume = fVar13;
-  bVar17 = (param_1->ReadActionQueue).Data[2].wasCapped;
-  uVar14 = *(undefined3 *)&(param_1->ReadActionQueue).Data[2].field_0x19;
-  iVar16 = (param_1->ReadActionQueue).Data[2].BufferWriteIndex;
-  (this->ReadActionQueue).Data[2].NumberToRead = (param_1->ReadActionQueue).Data[2].NumberToRead;
+  bVar17 = (__that->ReadActionQueue).Data[2].wasCapped;
+  uVar14 = *(undefined3 *)&(__that->ReadActionQueue).Data[2].field_0x19;
+  iVar16 = (__that->ReadActionQueue).Data[2].BufferWriteIndex;
+  (this->ReadActionQueue).Data[2].NumberToRead = (__that->ReadActionQueue).Data[2].NumberToRead;
   (this->ReadActionQueue).Data[2].wasCapped = bVar17;
   *(undefined3 *)&(this->ReadActionQueue).Data[2].field_0x19 = uVar14;
   (this->ReadActionQueue).Data[2].BufferWriteIndex = iVar16;
-  fVar11 = (param_1->ReadActionQueue).Data[3].StartSample;
-  fVar12 = (param_1->ReadActionQueue).Data[3].EndSample;
-  (this->ReadActionQueue).Data[2].pSampleFile = (param_1->ReadActionQueue).Data[2].pSampleFile;
+  fVar11 = (__that->ReadActionQueue).Data[3].StartSample;
+  fVar12 = (__that->ReadActionQueue).Data[3].EndSample;
+  (this->ReadActionQueue).Data[2].pSampleFile = (__that->ReadActionQueue).Data[2].pSampleFile;
   (this->ReadActionQueue).Data[3].StartSample = fVar11;
   (this->ReadActionQueue).Data[3].EndSample = fVar12;
-  fVar11 = (param_1->ReadActionQueue).Data[3].EndVolume;
-  IVar6 = (param_1->ReadActionQueue).Data[3].NumberToRead;
-  (this->ReadActionQueue).Data[3].StartVolume = (param_1->ReadActionQueue).Data[3].StartVolume;
+  fVar11 = (__that->ReadActionQueue).Data[3].EndVolume;
+  IVar6 = (__that->ReadActionQueue).Data[3].NumberToRead;
+  (this->ReadActionQueue).Data[3].StartVolume = (__that->ReadActionQueue).Data[3].StartVolume;
   (this->ReadActionQueue).Data[3].EndVolume = fVar11;
   (this->ReadActionQueue).Data[3].NumberToRead = IVar6;
-  uVar14 = *(undefined3 *)&(param_1->ReadActionQueue).Data[3].field_0x19;
-  iVar16 = (param_1->ReadActionQueue).Data[3].BufferWriteIndex;
-  PVar1 = (param_1->ReadActionQueue).Data[3].pSampleFile;
-  (this->ReadActionQueue).Data[3].wasCapped = (param_1->ReadActionQueue).Data[3].wasCapped;
+  uVar14 = *(undefined3 *)&(__that->ReadActionQueue).Data[3].field_0x19;
+  iVar16 = (__that->ReadActionQueue).Data[3].BufferWriteIndex;
+  PVar1 = (__that->ReadActionQueue).Data[3].pSampleFile;
+  (this->ReadActionQueue).Data[3].wasCapped = (__that->ReadActionQueue).Data[3].wasCapped;
   *(undefined3 *)&(this->ReadActionQueue).Data[3].field_0x19 = uVar14;
   (this->ReadActionQueue).Data[3].BufferWriteIndex = iVar16;
   (this->ReadActionQueue).Data[3].pSampleFile = PVar1;
-  fVar11 = (param_1->ReadActionQueue).Data[4].EndSample;
-  fVar12 = (param_1->ReadActionQueue).Data[4].StartVolume;
-  fVar13 = (param_1->ReadActionQueue).Data[4].EndVolume;
-  (this->ReadActionQueue).Data[4].StartSample = (param_1->ReadActionQueue).Data[4].StartSample;
+  fVar11 = (__that->ReadActionQueue).Data[4].EndSample;
+  fVar12 = (__that->ReadActionQueue).Data[4].StartVolume;
+  fVar13 = (__that->ReadActionQueue).Data[4].EndVolume;
+  (this->ReadActionQueue).Data[4].StartSample = (__that->ReadActionQueue).Data[4].StartSample;
   (this->ReadActionQueue).Data[4].EndSample = fVar11;
   (this->ReadActionQueue).Data[4].StartVolume = fVar12;
   (this->ReadActionQueue).Data[4].EndVolume = fVar13;
-  bVar17 = (param_1->ReadActionQueue).Data[4].wasCapped;
-  uVar14 = *(undefined3 *)&(param_1->ReadActionQueue).Data[4].field_0x19;
-  iVar16 = (param_1->ReadActionQueue).Data[4].BufferWriteIndex;
-  (this->ReadActionQueue).Data[4].NumberToRead = (param_1->ReadActionQueue).Data[4].NumberToRead;
+  bVar17 = (__that->ReadActionQueue).Data[4].wasCapped;
+  uVar14 = *(undefined3 *)&(__that->ReadActionQueue).Data[4].field_0x19;
+  iVar16 = (__that->ReadActionQueue).Data[4].BufferWriteIndex;
+  (this->ReadActionQueue).Data[4].NumberToRead = (__that->ReadActionQueue).Data[4].NumberToRead;
   (this->ReadActionQueue).Data[4].wasCapped = bVar17;
   *(undefined3 *)&(this->ReadActionQueue).Data[4].field_0x19 = uVar14;
   (this->ReadActionQueue).Data[4].BufferWriteIndex = iVar16;
-  iVar16 = (param_1->ReadActionQueue).Beginning;
-  iVar18 = (param_1->ReadActionQueue).End;
-  (this->ReadActionQueue).Data[4].pSampleFile = (param_1->ReadActionQueue).Data[4].pSampleFile;
+  iVar16 = (__that->ReadActionQueue).Beginning;
+  iVar18 = (__that->ReadActionQueue).End;
+  (this->ReadActionQueue).Data[4].pSampleFile = (__that->ReadActionQueue).Data[4].pSampleFile;
   (this->ReadActionQueue).Beginning = iVar16;
   (this->ReadActionQueue).End = iVar18;
-  (this->ReadActionQueue).ElemCount = (param_1->ReadActionQueue).ElemCount;
+  (this->ReadActionQueue).ElemCount = (__that->ReadActionQueue).ElemCount;
   lVar39 = 2;
-  this->bDecelEnabled = param_1->bDecelEnabled;
-  pSVar25 = &param_1->IdlePlayer;
+  this->bDecelEnabled = __that->bDecelEnabled;
+  pSVar25 = &__that->IdlePlayer;
   pSVar28 = &this->IdlePlayer;
   do {
     pSVar36 = pSVar28;
@@ -5886,7 +5890,7 @@ CrankcaseAudio::AccelDecelModel::operator=(AccelDecelModel *this,AccelDecelModel
   *(undefined8 *)((pSVar36->mDecoder).SampleBuffer + 0x2a) = uVar5;
   *(undefined8 *)((pSVar36->mDecoder).SampleBuffer + 0x2c) =
        *(undefined8 *)((pSVar32->mDecoder).SampleBuffer + 0x2c);
-  pSVar25 = &param_1->PopPlayer;
+  pSVar25 = &__that->PopPlayer;
   pSVar28 = &this->PopPlayer;
   do {
     pSVar36 = pSVar28;
@@ -5941,7 +5945,7 @@ CrankcaseAudio::AccelDecelModel::operator=(AccelDecelModel *this,AccelDecelModel
   lVar39 = 4;
   *(undefined8 *)((pSVar36->mDecoder).SampleBuffer + 0x2c) =
        *(undefined8 *)((pSVar32->mDecoder).SampleBuffer + 0x2c);
-  pCVar24 = &param_1->Filter;
+  pCVar24 = &__that->Filter;
   pCVar27 = &this->Filter;
   do {
     pCVar37 = pCVar27;
@@ -6018,54 +6022,53 @@ CrankcaseAudio::AccelDecelModel::operator=(AccelDecelModel *this,AccelDecelModel
   pCVar37->FilterBank[2].t3 = fVar12;
   pCVar37->FilterBank[2].coef0 = fVar13;
   pCVar37->FilterBank[2].coef1 = pCVar33->FilterBank[2].coef1;
-  lVar39 = (longlong)param_1 - (longlong)this;
+  lVar39 = (longlong)__that - (longlong)this;
   pfVar38 = this->mInternalBufferStorage;
-  this->State = param_1->State;
+  this->State = __that->State;
   lVar40 = 0x200;
-  this->CurrentCrossfadeLocation = param_1->CurrentCrossfadeLocation;
-  this->TargetNumberOfSamples = param_1->TargetNumberOfSamples;
-  fVar11 = (param_1->mMixRatios).FilteredAccelRatio;
-  fVar12 = (param_1->mMixRatios).DecelRampRatio;
-  fVar13 = (param_1->mMixRatios).IdleRatio;
-  (this->mMixRatios).AccelRatio = (param_1->mMixRatios).AccelRatio;
+  this->CurrentCrossfadeLocation = __that->CurrentCrossfadeLocation;
+  this->TargetNumberOfSamples = __that->TargetNumberOfSamples;
+  fVar11 = (__that->mMixRatios).FilteredAccelRatio;
+  fVar12 = (__that->mMixRatios).DecelRampRatio;
+  fVar13 = (__that->mMixRatios).IdleRatio;
+  (this->mMixRatios).AccelRatio = (__that->mMixRatios).AccelRatio;
   (this->mMixRatios).FilteredAccelRatio = fVar11;
   (this->mMixRatios).DecelRampRatio = fVar12;
   (this->mMixRatios).IdleRatio = fVar13;
-  (this->mMixRatios).IdlePitch = (param_1->mMixRatios).IdlePitch;
-  fVar11 = (param_1->mStartSampleMixRatios).LoadAccelNormalizedVolume;
-  fVar12 = (param_1->mStartSampleMixRatios).FilteredAccelRegularVol;
-  fVar13 = (param_1->mStartSampleMixRatios).FilterAccelNormalizeVolume;
-  (this->mStartSampleMixRatios).LoadAccelVolume = (param_1->mStartSampleMixRatios).LoadAccelVolume;
+  (this->mMixRatios).IdlePitch = (__that->mMixRatios).IdlePitch;
+  fVar11 = (__that->mStartSampleMixRatios).LoadAccelNormalizedVolume;
+  fVar12 = (__that->mStartSampleMixRatios).FilteredAccelRegularVol;
+  fVar13 = (__that->mStartSampleMixRatios).FilterAccelNormalizeVolume;
+  (this->mStartSampleMixRatios).LoadAccelVolume = (__that->mStartSampleMixRatios).LoadAccelVolume;
   (this->mStartSampleMixRatios).LoadAccelNormalizedVolume = fVar11;
   (this->mStartSampleMixRatios).FilteredAccelRegularVol = fVar12;
   (this->mStartSampleMixRatios).FilterAccelNormalizeVolume = fVar13;
-  fVar11 = (param_1->mStartSampleMixRatios).DecelSampleNormalizedVolume;
+  fVar11 = (__that->mStartSampleMixRatios).DecelSampleNormalizedVolume;
   (this->mStartSampleMixRatios).DecelSampleVolume =
-       (param_1->mStartSampleMixRatios).DecelSampleVolume;
+       (__that->mStartSampleMixRatios).DecelSampleVolume;
   (this->mStartSampleMixRatios).DecelSampleNormalizedVolume = fVar11;
-  fVar11 = (param_1->mCurrentSampleMixRatios).LoadAccelNormalizedVolume;
-  fVar12 = (param_1->mCurrentSampleMixRatios).FilteredAccelRegularVol;
-  fVar13 = (param_1->mCurrentSampleMixRatios).FilterAccelNormalizeVolume;
+  fVar11 = (__that->mCurrentSampleMixRatios).LoadAccelNormalizedVolume;
+  fVar12 = (__that->mCurrentSampleMixRatios).FilteredAccelRegularVol;
+  fVar13 = (__that->mCurrentSampleMixRatios).FilterAccelNormalizeVolume;
   (this->mCurrentSampleMixRatios).LoadAccelVolume =
-       (param_1->mCurrentSampleMixRatios).LoadAccelVolume;
+       (__that->mCurrentSampleMixRatios).LoadAccelVolume;
   (this->mCurrentSampleMixRatios).LoadAccelNormalizedVolume = fVar11;
   (this->mCurrentSampleMixRatios).FilteredAccelRegularVol = fVar12;
   (this->mCurrentSampleMixRatios).FilterAccelNormalizeVolume = fVar13;
-  fVar11 = (param_1->mCurrentSampleMixRatios).DecelSampleNormalizedVolume;
+  fVar11 = (__that->mCurrentSampleMixRatios).DecelSampleNormalizedVolume;
   (this->mCurrentSampleMixRatios).DecelSampleVolume =
-       (param_1->mCurrentSampleMixRatios).DecelSampleVolume;
+       (__that->mCurrentSampleMixRatios).DecelSampleVolume;
   (this->mCurrentSampleMixRatios).DecelSampleNormalizedVolume = fVar11;
-  fVar11 = (param_1->mTargetSampleMixRatios).LoadAccelNormalizedVolume;
-  fVar12 = (param_1->mTargetSampleMixRatios).FilteredAccelRegularVol;
-  fVar13 = (param_1->mTargetSampleMixRatios).FilterAccelNormalizeVolume;
-  (this->mTargetSampleMixRatios).LoadAccelVolume = (param_1->mTargetSampleMixRatios).LoadAccelVolume
-  ;
+  fVar11 = (__that->mTargetSampleMixRatios).LoadAccelNormalizedVolume;
+  fVar12 = (__that->mTargetSampleMixRatios).FilteredAccelRegularVol;
+  fVar13 = (__that->mTargetSampleMixRatios).FilterAccelNormalizeVolume;
+  (this->mTargetSampleMixRatios).LoadAccelVolume = (__that->mTargetSampleMixRatios).LoadAccelVolume;
   (this->mTargetSampleMixRatios).LoadAccelNormalizedVolume = fVar11;
   (this->mTargetSampleMixRatios).FilteredAccelRegularVol = fVar12;
   (this->mTargetSampleMixRatios).FilterAccelNormalizeVolume = fVar13;
-  fVar11 = (param_1->mTargetSampleMixRatios).DecelSampleNormalizedVolume;
+  fVar11 = (__that->mTargetSampleMixRatios).DecelSampleNormalizedVolume;
   (this->mTargetSampleMixRatios).DecelSampleVolume =
-       (param_1->mTargetSampleMixRatios).DecelSampleVolume;
+       (__that->mTargetSampleMixRatios).DecelSampleVolume;
   (this->mTargetSampleMixRatios).DecelSampleNormalizedVolume = fVar11;
   do {
     *pfVar38 = *(float *)(lVar39 + (longlong)pfVar38);
@@ -6079,85 +6082,85 @@ CrankcaseAudio::AccelDecelModel::operator=(AccelDecelModel *this,AccelDecelModel
     pfVar38 = pfVar38 + 8;
     lVar40 = lVar40 + -1;
   } while (lVar40 != 0);
-  this->mWorkingStorage[0] = param_1->mWorkingStorage[0];
-  this->mWorkingStorage[1] = param_1->mWorkingStorage[1];
-  this->mWorkingStorage[2] = param_1->mWorkingStorage[2];
-  this->mWorkingStorage[3] = param_1->mWorkingStorage[3];
-  this->mWorkingStorage[4] = param_1->mWorkingStorage[4];
-  this->mWorkingStorage[5] = param_1->mWorkingStorage[5];
-  this->mWorkingStorage[6] = param_1->mWorkingStorage[6];
-  this->mWorkingStorage[7] = param_1->mWorkingStorage[7];
-  this->mWorkingStorage[8] = param_1->mWorkingStorage[8];
-  this->mWorkingStorage[9] = param_1->mWorkingStorage[9];
-  this->mWorkingStorage[10] = param_1->mWorkingStorage[10];
-  this->mWorkingStorage[0xb] = param_1->mWorkingStorage[0xb];
-  this->mWorkingStorage[0xc] = param_1->mWorkingStorage[0xc];
-  this->mWorkingStorage[0xd] = param_1->mWorkingStorage[0xd];
-  this->mWorkingStorage[0xe] = param_1->mWorkingStorage[0xe];
-  this->mWorkingStorage[0xf] = param_1->mWorkingStorage[0xf];
-  this->mWorkingStorage[0x10] = param_1->mWorkingStorage[0x10];
-  this->mWorkingStorage[0x11] = param_1->mWorkingStorage[0x11];
-  this->mWorkingStorage[0x12] = param_1->mWorkingStorage[0x12];
-  this->mWorkingStorage[0x13] = param_1->mWorkingStorage[0x13];
-  this->mWorkingStorage[0x14] = param_1->mWorkingStorage[0x14];
-  this->mWorkingStorage[0x15] = param_1->mWorkingStorage[0x15];
-  this->mWorkingStorage[0x16] = param_1->mWorkingStorage[0x16];
-  this->mWorkingStorage[0x17] = param_1->mWorkingStorage[0x17];
-  this->mWorkingStorage[0x18] = param_1->mWorkingStorage[0x18];
-  this->mWorkingStorage[0x19] = param_1->mWorkingStorage[0x19];
-  this->mWorkingStorage[0x1a] = param_1->mWorkingStorage[0x1a];
-  this->mWorkingStorage[0x1b] = param_1->mWorkingStorage[0x1b];
-  this->mWorkingStorage[0x1c] = param_1->mWorkingStorage[0x1c];
-  this->mWorkingStorage[0x1d] = param_1->mWorkingStorage[0x1d];
-  this->mWorkingStorage[0x1e] = param_1->mWorkingStorage[0x1e];
-  this->mWorkingStorage[0x1f] = param_1->mWorkingStorage[0x1f];
-  this->mWorkingStorage[0x20] = param_1->mWorkingStorage[0x20];
-  this->mWorkingStorage[0x21] = param_1->mWorkingStorage[0x21];
-  this->mWorkingStorage[0x22] = param_1->mWorkingStorage[0x22];
-  this->mWorkingStorage[0x23] = param_1->mWorkingStorage[0x23];
-  this->mWorkingStorage[0x24] = param_1->mWorkingStorage[0x24];
-  this->mWorkingStorage[0x25] = param_1->mWorkingStorage[0x25];
-  this->mWorkingStorage[0x26] = param_1->mWorkingStorage[0x26];
-  this->mWorkingStorage[0x27] = param_1->mWorkingStorage[0x27];
-  this->mWorkingStorage[0x28] = param_1->mWorkingStorage[0x28];
-  this->mWorkingStorage[0x29] = param_1->mWorkingStorage[0x29];
-  this->mWorkingStorage[0x2a] = param_1->mWorkingStorage[0x2a];
-  this->mWorkingStorage[0x2b] = param_1->mWorkingStorage[0x2b];
-  this->mWorkingStorage[0x2c] = param_1->mWorkingStorage[0x2c];
-  this->mWorkingStorage[0x2d] = param_1->mWorkingStorage[0x2d];
-  this->mWorkingStorage[0x2e] = param_1->mWorkingStorage[0x2e];
-  this->mWorkingStorage[0x2f] = param_1->mWorkingStorage[0x2f];
-  this->mWorkingStorage[0x30] = param_1->mWorkingStorage[0x30];
-  this->mWorkingStorage[0x31] = param_1->mWorkingStorage[0x31];
-  this->mWorkingStorage[0x32] = param_1->mWorkingStorage[0x32];
-  this->mWorkingStorage[0x33] = param_1->mWorkingStorage[0x33];
-  this->mWorkingStorage[0x34] = param_1->mWorkingStorage[0x34];
-  this->mWorkingStorage[0x35] = param_1->mWorkingStorage[0x35];
-  this->mWorkingStorage[0x36] = param_1->mWorkingStorage[0x36];
-  this->mWorkingStorage[0x37] = param_1->mWorkingStorage[0x37];
-  this->mWorkingStorage[0x38] = param_1->mWorkingStorage[0x38];
-  this->mWorkingStorage[0x39] = param_1->mWorkingStorage[0x39];
-  this->mWorkingStorage[0x3a] = param_1->mWorkingStorage[0x3a];
-  this->mWorkingStorage[0x3b] = param_1->mWorkingStorage[0x3b];
-  this->mWorkingStorage[0x3c] = param_1->mWorkingStorage[0x3c];
-  this->mWorkingStorage[0x3d] = param_1->mWorkingStorage[0x3d];
-  this->mWorkingStorage[0x3e] = param_1->mWorkingStorage[0x3e];
-  this->mWorkingStorage[0x3f] = param_1->mWorkingStorage[0x3f];
-  uVar5 = *(undefined8 *)(param_1->mInternalBuffer).WriteIndex;
-  uVar8 = *(undefined8 *)((param_1->mInternalBuffer).WriteIndex + 2);
-  uVar9 = *(undefined8 *)((param_1->mInternalBuffer).WriteIndex + 4);
-  (this->mInternalBuffer).pBuffer = (param_1->mInternalBuffer).pBuffer;
+  this->mWorkingStorage[0] = __that->mWorkingStorage[0];
+  this->mWorkingStorage[1] = __that->mWorkingStorage[1];
+  this->mWorkingStorage[2] = __that->mWorkingStorage[2];
+  this->mWorkingStorage[3] = __that->mWorkingStorage[3];
+  this->mWorkingStorage[4] = __that->mWorkingStorage[4];
+  this->mWorkingStorage[5] = __that->mWorkingStorage[5];
+  this->mWorkingStorage[6] = __that->mWorkingStorage[6];
+  this->mWorkingStorage[7] = __that->mWorkingStorage[7];
+  this->mWorkingStorage[8] = __that->mWorkingStorage[8];
+  this->mWorkingStorage[9] = __that->mWorkingStorage[9];
+  this->mWorkingStorage[10] = __that->mWorkingStorage[10];
+  this->mWorkingStorage[0xb] = __that->mWorkingStorage[0xb];
+  this->mWorkingStorage[0xc] = __that->mWorkingStorage[0xc];
+  this->mWorkingStorage[0xd] = __that->mWorkingStorage[0xd];
+  this->mWorkingStorage[0xe] = __that->mWorkingStorage[0xe];
+  this->mWorkingStorage[0xf] = __that->mWorkingStorage[0xf];
+  this->mWorkingStorage[0x10] = __that->mWorkingStorage[0x10];
+  this->mWorkingStorage[0x11] = __that->mWorkingStorage[0x11];
+  this->mWorkingStorage[0x12] = __that->mWorkingStorage[0x12];
+  this->mWorkingStorage[0x13] = __that->mWorkingStorage[0x13];
+  this->mWorkingStorage[0x14] = __that->mWorkingStorage[0x14];
+  this->mWorkingStorage[0x15] = __that->mWorkingStorage[0x15];
+  this->mWorkingStorage[0x16] = __that->mWorkingStorage[0x16];
+  this->mWorkingStorage[0x17] = __that->mWorkingStorage[0x17];
+  this->mWorkingStorage[0x18] = __that->mWorkingStorage[0x18];
+  this->mWorkingStorage[0x19] = __that->mWorkingStorage[0x19];
+  this->mWorkingStorage[0x1a] = __that->mWorkingStorage[0x1a];
+  this->mWorkingStorage[0x1b] = __that->mWorkingStorage[0x1b];
+  this->mWorkingStorage[0x1c] = __that->mWorkingStorage[0x1c];
+  this->mWorkingStorage[0x1d] = __that->mWorkingStorage[0x1d];
+  this->mWorkingStorage[0x1e] = __that->mWorkingStorage[0x1e];
+  this->mWorkingStorage[0x1f] = __that->mWorkingStorage[0x1f];
+  this->mWorkingStorage[0x20] = __that->mWorkingStorage[0x20];
+  this->mWorkingStorage[0x21] = __that->mWorkingStorage[0x21];
+  this->mWorkingStorage[0x22] = __that->mWorkingStorage[0x22];
+  this->mWorkingStorage[0x23] = __that->mWorkingStorage[0x23];
+  this->mWorkingStorage[0x24] = __that->mWorkingStorage[0x24];
+  this->mWorkingStorage[0x25] = __that->mWorkingStorage[0x25];
+  this->mWorkingStorage[0x26] = __that->mWorkingStorage[0x26];
+  this->mWorkingStorage[0x27] = __that->mWorkingStorage[0x27];
+  this->mWorkingStorage[0x28] = __that->mWorkingStorage[0x28];
+  this->mWorkingStorage[0x29] = __that->mWorkingStorage[0x29];
+  this->mWorkingStorage[0x2a] = __that->mWorkingStorage[0x2a];
+  this->mWorkingStorage[0x2b] = __that->mWorkingStorage[0x2b];
+  this->mWorkingStorage[0x2c] = __that->mWorkingStorage[0x2c];
+  this->mWorkingStorage[0x2d] = __that->mWorkingStorage[0x2d];
+  this->mWorkingStorage[0x2e] = __that->mWorkingStorage[0x2e];
+  this->mWorkingStorage[0x2f] = __that->mWorkingStorage[0x2f];
+  this->mWorkingStorage[0x30] = __that->mWorkingStorage[0x30];
+  this->mWorkingStorage[0x31] = __that->mWorkingStorage[0x31];
+  this->mWorkingStorage[0x32] = __that->mWorkingStorage[0x32];
+  this->mWorkingStorage[0x33] = __that->mWorkingStorage[0x33];
+  this->mWorkingStorage[0x34] = __that->mWorkingStorage[0x34];
+  this->mWorkingStorage[0x35] = __that->mWorkingStorage[0x35];
+  this->mWorkingStorage[0x36] = __that->mWorkingStorage[0x36];
+  this->mWorkingStorage[0x37] = __that->mWorkingStorage[0x37];
+  this->mWorkingStorage[0x38] = __that->mWorkingStorage[0x38];
+  this->mWorkingStorage[0x39] = __that->mWorkingStorage[0x39];
+  this->mWorkingStorage[0x3a] = __that->mWorkingStorage[0x3a];
+  this->mWorkingStorage[0x3b] = __that->mWorkingStorage[0x3b];
+  this->mWorkingStorage[0x3c] = __that->mWorkingStorage[0x3c];
+  this->mWorkingStorage[0x3d] = __that->mWorkingStorage[0x3d];
+  this->mWorkingStorage[0x3e] = __that->mWorkingStorage[0x3e];
+  this->mWorkingStorage[0x3f] = __that->mWorkingStorage[0x3f];
+  uVar5 = *(undefined8 *)(__that->mInternalBuffer).WriteIndex;
+  uVar8 = *(undefined8 *)((__that->mInternalBuffer).WriteIndex + 2);
+  uVar9 = *(undefined8 *)((__that->mInternalBuffer).WriteIndex + 4);
+  (this->mInternalBuffer).pBuffer = (__that->mInternalBuffer).pBuffer;
   *(undefined8 *)(this->mInternalBuffer).WriteIndex = uVar5;
   *(undefined8 *)((this->mInternalBuffer).WriteIndex + 2) = uVar8;
   *(undefined8 *)((this->mInternalBuffer).WriteIndex + 4) = uVar9;
-  iVar16 = (param_1->mInternalBuffer).SizeOfOneChannelInFloats;
-  iVar18 = (param_1->mInternalBuffer).Channels;
+  iVar16 = (__that->mInternalBuffer).SizeOfOneChannelInFloats;
+  iVar18 = (__that->mInternalBuffer).Channels;
   *(undefined8 *)((this->mInternalBuffer).WriteIndex + 6) =
-       *(undefined8 *)((param_1->mInternalBuffer).WriteIndex + 6);
+       *(undefined8 *)((__that->mInternalBuffer).WriteIndex + 6);
   (this->mInternalBuffer).SizeOfOneChannelInFloats = iVar16;
   (this->mInternalBuffer).Channels = iVar18;
-  uVar23 = *(undefined4 *)&(param_1->mInternalBuffer).field_0x34;
-  (this->mInternalBuffer).Marker = (param_1->mInternalBuffer).Marker;
+  uVar23 = *(undefined4 *)&(__that->mInternalBuffer).field_0x34;
+  (this->mInternalBuffer).Marker = (__that->mInternalBuffer).Marker;
   *(undefined4 *)&(this->mInternalBuffer).field_0x34 = uVar23;
   return this;
 }
@@ -6166,10 +6169,10 @@ CrankcaseAudio::AccelDecelModel::operator=(AccelDecelModel *this,AccelDecelModel
 // 1434D9A90  operator=  (line unknown)
 
 AccelDecelModel * __thiscall
-CrankcaseAudio::AccelDecelModel::operator=(AccelDecelModel *this,AccelDecelModel *param_1)
+CrankcaseAudio::AccelDecelModel::operator=(AccelDecelModel *this,AccelDecelModel *__that)
 
 {
-  memcpy(this,param_1,0x9180);
+  memcpy(this,__that,0x9180);
   return this;
 }
 
@@ -6178,7 +6181,7 @@ CrankcaseAudio::AccelDecelModel::operator=(AccelDecelModel *this,AccelDecelModel
 
 AccelDecelModelControlData * __thiscall
 CrankcaseAudio::AccelDecelModelControlData::operator=
-          (AccelDecelModelControlData *this,AccelDecelModelControlData *param_1)
+          (AccelDecelModelControlData *this,AccelDecelModelControlData *__that)
 
 {
   ushort uVar1;
@@ -6190,27 +6193,27 @@ CrankcaseAudio::AccelDecelModelControlData::operator=
   float fVar7;
   int iVar8;
   
-  this->EndianStatus = param_1->EndianStatus;
-  this->SizeOf = param_1->SizeOf;
-  this->MasterVolume = param_1->MasterVolume;
-  this->IdleVolume = param_1->IdleVolume;
-  this->IdleTechnique = param_1->IdleTechnique;
-  this->IdleRampIn = param_1->IdleRampIn;
-  this->LowPassEnabled = param_1->LowPassEnabled;
-  this->HarmonicToTrack = param_1->HarmonicToTrack;
-  this->QFactor = param_1->QFactor;
-  this->FilterDepth = param_1->FilterDepth;
-  this->CrossfadeDuration = param_1->CrossfadeDuration;
-  this->RPMSmoothness = param_1->RPMSmoothness;
-  uVar1 = (param_1->AccelModelControlData).SizeOf;
-  iVar2 = (param_1->AccelModelControlData).isValid;
-  fVar3 = (param_1->AccelModelControlData).LoadVolumeOff;
-  fVar4 = (param_1->AccelModelControlData).LoadVolumeOn;
-  fVar5 = (param_1->AccelModelControlData).RampVsLoopMaxWetDry;
-  fVar6 = (param_1->AccelModelControlData).RampVsLoopMinWetDry;
-  fVar7 = (param_1->AccelModelControlData).RampVsLoopSensitivity;
-  iVar8 = (param_1->AccelModelControlData).LoopCrossfadeStyle;
-  (this->AccelModelControlData).EndianStatus = (param_1->AccelModelControlData).EndianStatus;
+  this->EndianStatus = __that->EndianStatus;
+  this->SizeOf = __that->SizeOf;
+  this->MasterVolume = __that->MasterVolume;
+  this->IdleVolume = __that->IdleVolume;
+  this->IdleTechnique = __that->IdleTechnique;
+  this->IdleRampIn = __that->IdleRampIn;
+  this->LowPassEnabled = __that->LowPassEnabled;
+  this->HarmonicToTrack = __that->HarmonicToTrack;
+  this->QFactor = __that->QFactor;
+  this->FilterDepth = __that->FilterDepth;
+  this->CrossfadeDuration = __that->CrossfadeDuration;
+  this->RPMSmoothness = __that->RPMSmoothness;
+  uVar1 = (__that->AccelModelControlData).SizeOf;
+  iVar2 = (__that->AccelModelControlData).isValid;
+  fVar3 = (__that->AccelModelControlData).LoadVolumeOff;
+  fVar4 = (__that->AccelModelControlData).LoadVolumeOn;
+  fVar5 = (__that->AccelModelControlData).RampVsLoopMaxWetDry;
+  fVar6 = (__that->AccelModelControlData).RampVsLoopMinWetDry;
+  fVar7 = (__that->AccelModelControlData).RampVsLoopSensitivity;
+  iVar8 = (__that->AccelModelControlData).LoopCrossfadeStyle;
+  (this->AccelModelControlData).EndianStatus = (__that->AccelModelControlData).EndianStatus;
   (this->AccelModelControlData).SizeOf = uVar1;
   (this->AccelModelControlData).isValid = iVar2;
   (this->AccelModelControlData).LoadVolumeOff = fVar3;
@@ -6219,16 +6222,16 @@ CrankcaseAudio::AccelDecelModelControlData::operator=
   (this->AccelModelControlData).RampVsLoopMinWetDry = fVar6;
   (this->AccelModelControlData).RampVsLoopSensitivity = fVar7;
   (this->AccelModelControlData).LoopCrossfadeStyle = iVar8;
-  (this->AccelModelControlData).GrainWidth = (param_1->AccelModelControlData).GrainWidth;
-  uVar1 = (param_1->DecelModelControlData).SizeOf;
-  iVar2 = (param_1->DecelModelControlData).isValid;
-  fVar3 = (param_1->DecelModelControlData).LoadVolumeOff;
-  fVar4 = (param_1->DecelModelControlData).LoadVolumeOn;
-  fVar5 = (param_1->DecelModelControlData).RampVsLoopMaxWetDry;
-  fVar6 = (param_1->DecelModelControlData).RampVsLoopMinWetDry;
-  fVar7 = (param_1->DecelModelControlData).RampVsLoopSensitivity;
-  iVar8 = (param_1->DecelModelControlData).LoopCrossfadeStyle;
-  (this->DecelModelControlData).EndianStatus = (param_1->DecelModelControlData).EndianStatus;
+  (this->AccelModelControlData).GrainWidth = (__that->AccelModelControlData).GrainWidth;
+  uVar1 = (__that->DecelModelControlData).SizeOf;
+  iVar2 = (__that->DecelModelControlData).isValid;
+  fVar3 = (__that->DecelModelControlData).LoadVolumeOff;
+  fVar4 = (__that->DecelModelControlData).LoadVolumeOn;
+  fVar5 = (__that->DecelModelControlData).RampVsLoopMaxWetDry;
+  fVar6 = (__that->DecelModelControlData).RampVsLoopMinWetDry;
+  fVar7 = (__that->DecelModelControlData).RampVsLoopSensitivity;
+  iVar8 = (__that->DecelModelControlData).LoopCrossfadeStyle;
+  (this->DecelModelControlData).EndianStatus = (__that->DecelModelControlData).EndianStatus;
   (this->DecelModelControlData).SizeOf = uVar1;
   (this->DecelModelControlData).isValid = iVar2;
   (this->DecelModelControlData).LoadVolumeOff = fVar3;
@@ -6237,7 +6240,7 @@ CrankcaseAudio::AccelDecelModelControlData::operator=
   (this->DecelModelControlData).RampVsLoopMinWetDry = fVar6;
   (this->DecelModelControlData).RampVsLoopSensitivity = fVar7;
   (this->DecelModelControlData).LoopCrossfadeStyle = iVar8;
-  (this->DecelModelControlData).GrainWidth = (param_1->DecelModelControlData).GrainWidth;
+  (this->DecelModelControlData).GrainWidth = (__that->DecelModelControlData).GrainWidth;
   return this;
 }
 
@@ -6246,7 +6249,7 @@ CrankcaseAudio::AccelDecelModelControlData::operator=
 
 AccelDecelModelControlData * __thiscall
 CrankcaseAudio::AccelDecelModelControlData::operator=
-          (AccelDecelModelControlData *this,AccelDecelModelControlData *param_1)
+          (AccelDecelModelControlData *this,AccelDecelModelControlData *__that)
 
 {
   ushort uVar1;
@@ -6261,16 +6264,16 @@ CrankcaseAudio::AccelDecelModelControlData::operator=
   ushort uVar10;
   int iVar11;
   
-  uVar1 = param_1->SizeOf;
-  fVar2 = param_1->MasterVolume;
-  fVar3 = param_1->IdleVolume;
-  iVar4 = param_1->IdleTechnique;
-  fVar5 = param_1->IdleRampIn;
-  bVar6 = param_1->LowPassEnabled;
-  uVar7 = *(undefined3 *)&param_1->field_0x15;
-  iVar8 = param_1->HarmonicToTrack;
-  fVar9 = param_1->QFactor;
-  this->EndianStatus = param_1->EndianStatus;
+  uVar1 = __that->SizeOf;
+  fVar2 = __that->MasterVolume;
+  fVar3 = __that->IdleVolume;
+  iVar4 = __that->IdleTechnique;
+  fVar5 = __that->IdleRampIn;
+  bVar6 = __that->LowPassEnabled;
+  uVar7 = *(undefined3 *)&__that->field_0x15;
+  iVar8 = __that->HarmonicToTrack;
+  fVar9 = __that->QFactor;
+  this->EndianStatus = __that->EndianStatus;
   this->SizeOf = uVar1;
   this->MasterVolume = fVar2;
   this->IdleVolume = fVar3;
@@ -6280,15 +6283,15 @@ CrankcaseAudio::AccelDecelModelControlData::operator=
   *(undefined3 *)&this->field_0x15 = uVar7;
   this->HarmonicToTrack = iVar8;
   this->QFactor = fVar9;
-  iVar4 = param_1->CrossfadeDuration;
-  fVar2 = param_1->RPMSmoothness;
-  uVar1 = (param_1->AccelModelControlData).EndianStatus;
-  uVar10 = (param_1->AccelModelControlData).SizeOf;
-  iVar8 = (param_1->AccelModelControlData).isValid;
-  fVar3 = (param_1->AccelModelControlData).LoadVolumeOff;
-  fVar5 = (param_1->AccelModelControlData).LoadVolumeOn;
-  fVar9 = (param_1->AccelModelControlData).RampVsLoopMaxWetDry;
-  this->FilterDepth = param_1->FilterDepth;
+  iVar4 = __that->CrossfadeDuration;
+  fVar2 = __that->RPMSmoothness;
+  uVar1 = (__that->AccelModelControlData).EndianStatus;
+  uVar10 = (__that->AccelModelControlData).SizeOf;
+  iVar8 = (__that->AccelModelControlData).isValid;
+  fVar3 = (__that->AccelModelControlData).LoadVolumeOff;
+  fVar5 = (__that->AccelModelControlData).LoadVolumeOn;
+  fVar9 = (__that->AccelModelControlData).RampVsLoopMaxWetDry;
+  this->FilterDepth = __that->FilterDepth;
   this->CrossfadeDuration = iVar4;
   this->RPMSmoothness = fVar2;
   (this->AccelModelControlData).EndianStatus = uVar1;
@@ -6297,16 +6300,16 @@ CrankcaseAudio::AccelDecelModelControlData::operator=
   (this->AccelModelControlData).LoadVolumeOff = fVar3;
   (this->AccelModelControlData).LoadVolumeOn = fVar5;
   (this->AccelModelControlData).RampVsLoopMaxWetDry = fVar9;
-  fVar2 = (param_1->AccelModelControlData).RampVsLoopSensitivity;
-  iVar4 = (param_1->AccelModelControlData).LoopCrossfadeStyle;
-  iVar8 = (param_1->AccelModelControlData).GrainWidth;
-  uVar1 = (param_1->DecelModelControlData).EndianStatus;
-  uVar10 = (param_1->DecelModelControlData).SizeOf;
-  iVar11 = (param_1->DecelModelControlData).isValid;
-  fVar3 = (param_1->DecelModelControlData).LoadVolumeOff;
-  fVar5 = (param_1->DecelModelControlData).LoadVolumeOn;
+  fVar2 = (__that->AccelModelControlData).RampVsLoopSensitivity;
+  iVar4 = (__that->AccelModelControlData).LoopCrossfadeStyle;
+  iVar8 = (__that->AccelModelControlData).GrainWidth;
+  uVar1 = (__that->DecelModelControlData).EndianStatus;
+  uVar10 = (__that->DecelModelControlData).SizeOf;
+  iVar11 = (__that->DecelModelControlData).isValid;
+  fVar3 = (__that->DecelModelControlData).LoadVolumeOff;
+  fVar5 = (__that->DecelModelControlData).LoadVolumeOn;
   (this->AccelModelControlData).RampVsLoopMinWetDry =
-       (param_1->AccelModelControlData).RampVsLoopMinWetDry;
+       (__that->AccelModelControlData).RampVsLoopMinWetDry;
   (this->AccelModelControlData).RampVsLoopSensitivity = fVar2;
   (this->AccelModelControlData).LoopCrossfadeStyle = iVar4;
   (this->AccelModelControlData).GrainWidth = iVar8;
@@ -6315,15 +6318,15 @@ CrankcaseAudio::AccelDecelModelControlData::operator=
   (this->DecelModelControlData).isValid = iVar11;
   (this->DecelModelControlData).LoadVolumeOff = fVar3;
   (this->DecelModelControlData).LoadVolumeOn = fVar5;
-  fVar2 = (param_1->DecelModelControlData).RampVsLoopMinWetDry;
-  fVar3 = (param_1->DecelModelControlData).RampVsLoopSensitivity;
-  iVar4 = (param_1->DecelModelControlData).LoopCrossfadeStyle;
+  fVar2 = (__that->DecelModelControlData).RampVsLoopMinWetDry;
+  fVar3 = (__that->DecelModelControlData).RampVsLoopSensitivity;
+  iVar4 = (__that->DecelModelControlData).LoopCrossfadeStyle;
   (this->DecelModelControlData).RampVsLoopMaxWetDry =
-       (param_1->DecelModelControlData).RampVsLoopMaxWetDry;
+       (__that->DecelModelControlData).RampVsLoopMaxWetDry;
   (this->DecelModelControlData).RampVsLoopMinWetDry = fVar2;
   (this->DecelModelControlData).RampVsLoopSensitivity = fVar3;
   (this->DecelModelControlData).LoopCrossfadeStyle = iVar4;
-  (this->DecelModelControlData).GrainWidth = (param_1->DecelModelControlData).GrainWidth;
+  (this->DecelModelControlData).GrainWidth = (__that->DecelModelControlData).GrainWidth;
   return this;
 }
 
@@ -6332,7 +6335,7 @@ CrankcaseAudio::AccelDecelModelControlData::operator=
 
 AccelDecelModelFileHeader * __thiscall
 CrankcaseAudio::AccelDecelModelFileHeader::operator=
-          (AccelDecelModelFileHeader *this,AccelDecelModelFileHeader *param_1)
+          (AccelDecelModelFileHeader *this,AccelDecelModelFileHeader *__that)
 
 {
   undefined8 uVar1;
@@ -6352,23 +6355,23 @@ CrankcaseAudio::AccelDecelModelFileHeader::operator=
   ushort uVar15;
   int iVar16;
   
-  this->ID[0] = param_1->ID[0];
-  this->ID[1] = param_1->ID[1];
-  this->ID[2] = param_1->ID[2];
-  this->ID[3] = param_1->ID[3];
-  this->ID[4] = param_1->ID[4];
-  this->Version = param_1->Version;
-  this->SizeOf = param_1->SizeOf;
-  this->MetaDataSize = param_1->MetaDataSize;
-  this->Channels = param_1->Channels;
-  uVar3 = (param_1->mVehiclePhysicsControlData).SizeOf;
-  fVar4 = (param_1->mVehiclePhysicsControlData).Weight;
-  fVar5 = (param_1->mVehiclePhysicsControlData).EngineTorque;
-  fVar6 = (param_1->mVehiclePhysicsControlData).BreakingHorsePower;
-  uVar1 = *(undefined8 *)(param_1->mVehiclePhysicsControlData).GearRatios;
-  uVar2 = *(undefined8 *)((param_1->mVehiclePhysicsControlData).GearRatios + 2);
+  this->ID[0] = __that->ID[0];
+  this->ID[1] = __that->ID[1];
+  this->ID[2] = __that->ID[2];
+  this->ID[3] = __that->ID[3];
+  this->ID[4] = __that->ID[4];
+  this->Version = __that->Version;
+  this->SizeOf = __that->SizeOf;
+  this->MetaDataSize = __that->MetaDataSize;
+  this->Channels = __that->Channels;
+  uVar3 = (__that->mVehiclePhysicsControlData).SizeOf;
+  fVar4 = (__that->mVehiclePhysicsControlData).Weight;
+  fVar5 = (__that->mVehiclePhysicsControlData).EngineTorque;
+  fVar6 = (__that->mVehiclePhysicsControlData).BreakingHorsePower;
+  uVar1 = *(undefined8 *)(__that->mVehiclePhysicsControlData).GearRatios;
+  uVar2 = *(undefined8 *)((__that->mVehiclePhysicsControlData).GearRatios + 2);
   (this->mVehiclePhysicsControlData).EndianStatus =
-       (param_1->mVehiclePhysicsControlData).EndianStatus;
+       (__that->mVehiclePhysicsControlData).EndianStatus;
   (this->mVehiclePhysicsControlData).SizeOf = uVar3;
   (this->mVehiclePhysicsControlData).Weight = fVar4;
   (this->mVehiclePhysicsControlData).EngineTorque = fVar5;
@@ -6376,18 +6379,18 @@ CrankcaseAudio::AccelDecelModelFileHeader::operator=
   *(undefined8 *)(this->mVehiclePhysicsControlData).GearRatios = uVar1;
   *(undefined8 *)((this->mVehiclePhysicsControlData).GearRatios + 2) = uVar2;
   (this->mVehiclePhysicsControlData).GearRatios[4] =
-       (param_1->mVehiclePhysicsControlData).GearRatios[4];
-  uVar3 = (param_1->mEngineSimulationControlData).SizeOf;
-  fVar4 = (param_1->mEngineSimulationControlData).UpShiftDuration;
-  fVar5 = (param_1->mEngineSimulationControlData).UpShiftAttackDuration;
-  fVar6 = (param_1->mEngineSimulationControlData).UpShiftAttackVolumeSpike;
-  fVar7 = (param_1->mEngineSimulationControlData).UpShiftAttackRPM;
-  fVar8 = (param_1->mEngineSimulationControlData).UpShiftAttackThrottleTime;
-  bVar9 = (param_1->mEngineSimulationControlData).UpShiftWobbleEnabled;
-  uVar10 = *(undefined3 *)&(param_1->mEngineSimulationControlData).field_0x19;
-  fVar11 = (param_1->mEngineSimulationControlData).UpShiftWobblePitchFreq;
+       (__that->mVehiclePhysicsControlData).GearRatios[4];
+  uVar3 = (__that->mEngineSimulationControlData).SizeOf;
+  fVar4 = (__that->mEngineSimulationControlData).UpShiftDuration;
+  fVar5 = (__that->mEngineSimulationControlData).UpShiftAttackDuration;
+  fVar6 = (__that->mEngineSimulationControlData).UpShiftAttackVolumeSpike;
+  fVar7 = (__that->mEngineSimulationControlData).UpShiftAttackRPM;
+  fVar8 = (__that->mEngineSimulationControlData).UpShiftAttackThrottleTime;
+  bVar9 = (__that->mEngineSimulationControlData).UpShiftWobbleEnabled;
+  uVar10 = *(undefined3 *)&(__that->mEngineSimulationControlData).field_0x19;
+  fVar11 = (__that->mEngineSimulationControlData).UpShiftWobblePitchFreq;
   (this->mEngineSimulationControlData).EndianStatus =
-       (param_1->mEngineSimulationControlData).EndianStatus;
+       (__that->mEngineSimulationControlData).EndianStatus;
   (this->mEngineSimulationControlData).SizeOf = uVar3;
   (this->mEngineSimulationControlData).UpShiftDuration = fVar4;
   (this->mEngineSimulationControlData).UpShiftAttackDuration = fVar5;
@@ -6397,15 +6400,15 @@ CrankcaseAudio::AccelDecelModelFileHeader::operator=
   (this->mEngineSimulationControlData).UpShiftWobbleEnabled = bVar9;
   *(undefined3 *)&(this->mEngineSimulationControlData).field_0x19 = uVar10;
   (this->mEngineSimulationControlData).UpShiftWobblePitchFreq = fVar11;
-  fVar4 = (param_1->mEngineSimulationControlData).UpShiftWobbleVolFreq;
-  fVar5 = (param_1->mEngineSimulationControlData).UpShiftWobbleVolAmp;
-  fVar6 = (param_1->mEngineSimulationControlData).UpShiftWobbleDuration;
-  fVar7 = (param_1->mEngineSimulationControlData).DownShiftDuration;
-  fVar8 = (param_1->mEngineSimulationControlData).PopDuration;
-  fVar11 = (param_1->mEngineSimulationControlData).ClutchRPMSpike;
-  fVar12 = (param_1->mEngineSimulationControlData).ClutchRPMSpikeDuration;
+  fVar4 = (__that->mEngineSimulationControlData).UpShiftWobbleVolFreq;
+  fVar5 = (__that->mEngineSimulationControlData).UpShiftWobbleVolAmp;
+  fVar6 = (__that->mEngineSimulationControlData).UpShiftWobbleDuration;
+  fVar7 = (__that->mEngineSimulationControlData).DownShiftDuration;
+  fVar8 = (__that->mEngineSimulationControlData).PopDuration;
+  fVar11 = (__that->mEngineSimulationControlData).ClutchRPMSpike;
+  fVar12 = (__that->mEngineSimulationControlData).ClutchRPMSpikeDuration;
   (this->mEngineSimulationControlData).UpShiftWobblePitchAmp =
-       (param_1->mEngineSimulationControlData).UpShiftWobblePitchAmp;
+       (__that->mEngineSimulationControlData).UpShiftWobblePitchAmp;
   (this->mEngineSimulationControlData).UpShiftWobbleVolFreq = fVar4;
   (this->mEngineSimulationControlData).UpShiftWobbleVolAmp = fVar5;
   (this->mEngineSimulationControlData).UpShiftWobbleDuration = fVar6;
@@ -6414,17 +6417,17 @@ CrankcaseAudio::AccelDecelModelFileHeader::operator=
   (this->mEngineSimulationControlData).ClutchRPMSpike = fVar11;
   (this->mEngineSimulationControlData).ClutchRPMSpikeDuration = fVar12;
   (this->mEngineSimulationControlData).ClutchRPMMergeTime =
-       (param_1->mEngineSimulationControlData).ClutchRPMMergeTime;
-  uVar3 = (param_1->mModelControlData).SizeOf;
-  fVar4 = (param_1->mModelControlData).MasterVolume;
-  fVar5 = (param_1->mModelControlData).IdleVolume;
-  iVar13 = (param_1->mModelControlData).IdleTechnique;
-  fVar6 = (param_1->mModelControlData).IdleRampIn;
-  bVar9 = (param_1->mModelControlData).LowPassEnabled;
-  uVar10 = *(undefined3 *)&(param_1->mModelControlData).field_0x15;
-  iVar14 = (param_1->mModelControlData).HarmonicToTrack;
-  fVar7 = (param_1->mModelControlData).QFactor;
-  (this->mModelControlData).EndianStatus = (param_1->mModelControlData).EndianStatus;
+       (__that->mEngineSimulationControlData).ClutchRPMMergeTime;
+  uVar3 = (__that->mModelControlData).SizeOf;
+  fVar4 = (__that->mModelControlData).MasterVolume;
+  fVar5 = (__that->mModelControlData).IdleVolume;
+  iVar13 = (__that->mModelControlData).IdleTechnique;
+  fVar6 = (__that->mModelControlData).IdleRampIn;
+  bVar9 = (__that->mModelControlData).LowPassEnabled;
+  uVar10 = *(undefined3 *)&(__that->mModelControlData).field_0x15;
+  iVar14 = (__that->mModelControlData).HarmonicToTrack;
+  fVar7 = (__that->mModelControlData).QFactor;
+  (this->mModelControlData).EndianStatus = (__that->mModelControlData).EndianStatus;
   (this->mModelControlData).SizeOf = uVar3;
   (this->mModelControlData).MasterVolume = fVar4;
   (this->mModelControlData).IdleVolume = fVar5;
@@ -6434,15 +6437,15 @@ CrankcaseAudio::AccelDecelModelFileHeader::operator=
   *(undefined3 *)&(this->mModelControlData).field_0x15 = uVar10;
   (this->mModelControlData).HarmonicToTrack = iVar14;
   (this->mModelControlData).QFactor = fVar7;
-  iVar13 = (param_1->mModelControlData).CrossfadeDuration;
-  fVar4 = (param_1->mModelControlData).RPMSmoothness;
-  uVar3 = (param_1->mModelControlData).AccelModelControlData.EndianStatus;
-  uVar15 = (param_1->mModelControlData).AccelModelControlData.SizeOf;
-  iVar14 = (param_1->mModelControlData).AccelModelControlData.isValid;
-  fVar5 = (param_1->mModelControlData).AccelModelControlData.LoadVolumeOff;
-  fVar6 = (param_1->mModelControlData).AccelModelControlData.LoadVolumeOn;
-  fVar7 = (param_1->mModelControlData).AccelModelControlData.RampVsLoopMaxWetDry;
-  (this->mModelControlData).FilterDepth = (param_1->mModelControlData).FilterDepth;
+  iVar13 = (__that->mModelControlData).CrossfadeDuration;
+  fVar4 = (__that->mModelControlData).RPMSmoothness;
+  uVar3 = (__that->mModelControlData).AccelModelControlData.EndianStatus;
+  uVar15 = (__that->mModelControlData).AccelModelControlData.SizeOf;
+  iVar14 = (__that->mModelControlData).AccelModelControlData.isValid;
+  fVar5 = (__that->mModelControlData).AccelModelControlData.LoadVolumeOff;
+  fVar6 = (__that->mModelControlData).AccelModelControlData.LoadVolumeOn;
+  fVar7 = (__that->mModelControlData).AccelModelControlData.RampVsLoopMaxWetDry;
+  (this->mModelControlData).FilterDepth = (__that->mModelControlData).FilterDepth;
   (this->mModelControlData).CrossfadeDuration = iVar13;
   (this->mModelControlData).RPMSmoothness = fVar4;
   (this->mModelControlData).AccelModelControlData.EndianStatus = uVar3;
@@ -6451,16 +6454,16 @@ CrankcaseAudio::AccelDecelModelFileHeader::operator=
   (this->mModelControlData).AccelModelControlData.LoadVolumeOff = fVar5;
   (this->mModelControlData).AccelModelControlData.LoadVolumeOn = fVar6;
   (this->mModelControlData).AccelModelControlData.RampVsLoopMaxWetDry = fVar7;
-  fVar4 = (param_1->mModelControlData).AccelModelControlData.RampVsLoopSensitivity;
-  iVar13 = (param_1->mModelControlData).AccelModelControlData.LoopCrossfadeStyle;
-  iVar14 = (param_1->mModelControlData).AccelModelControlData.GrainWidth;
-  uVar3 = (param_1->mModelControlData).DecelModelControlData.EndianStatus;
-  uVar15 = (param_1->mModelControlData).DecelModelControlData.SizeOf;
-  iVar16 = (param_1->mModelControlData).DecelModelControlData.isValid;
-  fVar5 = (param_1->mModelControlData).DecelModelControlData.LoadVolumeOff;
-  fVar6 = (param_1->mModelControlData).DecelModelControlData.LoadVolumeOn;
+  fVar4 = (__that->mModelControlData).AccelModelControlData.RampVsLoopSensitivity;
+  iVar13 = (__that->mModelControlData).AccelModelControlData.LoopCrossfadeStyle;
+  iVar14 = (__that->mModelControlData).AccelModelControlData.GrainWidth;
+  uVar3 = (__that->mModelControlData).DecelModelControlData.EndianStatus;
+  uVar15 = (__that->mModelControlData).DecelModelControlData.SizeOf;
+  iVar16 = (__that->mModelControlData).DecelModelControlData.isValid;
+  fVar5 = (__that->mModelControlData).DecelModelControlData.LoadVolumeOff;
+  fVar6 = (__that->mModelControlData).DecelModelControlData.LoadVolumeOn;
   (this->mModelControlData).AccelModelControlData.RampVsLoopMinWetDry =
-       (param_1->mModelControlData).AccelModelControlData.RampVsLoopMinWetDry;
+       (__that->mModelControlData).AccelModelControlData.RampVsLoopMinWetDry;
   (this->mModelControlData).AccelModelControlData.RampVsLoopSensitivity = fVar4;
   (this->mModelControlData).AccelModelControlData.LoopCrossfadeStyle = iVar13;
   (this->mModelControlData).AccelModelControlData.GrainWidth = iVar14;
@@ -6469,21 +6472,21 @@ CrankcaseAudio::AccelDecelModelFileHeader::operator=
   (this->mModelControlData).DecelModelControlData.isValid = iVar16;
   (this->mModelControlData).DecelModelControlData.LoadVolumeOff = fVar5;
   (this->mModelControlData).DecelModelControlData.LoadVolumeOn = fVar6;
-  fVar4 = (param_1->mModelControlData).DecelModelControlData.RampVsLoopMinWetDry;
-  fVar5 = (param_1->mModelControlData).DecelModelControlData.RampVsLoopSensitivity;
-  iVar13 = (param_1->mModelControlData).DecelModelControlData.LoopCrossfadeStyle;
+  fVar4 = (__that->mModelControlData).DecelModelControlData.RampVsLoopMinWetDry;
+  fVar5 = (__that->mModelControlData).DecelModelControlData.RampVsLoopSensitivity;
+  iVar13 = (__that->mModelControlData).DecelModelControlData.LoopCrossfadeStyle;
   (this->mModelControlData).DecelModelControlData.RampVsLoopMaxWetDry =
-       (param_1->mModelControlData).DecelModelControlData.RampVsLoopMaxWetDry;
+       (__that->mModelControlData).DecelModelControlData.RampVsLoopMaxWetDry;
   (this->mModelControlData).DecelModelControlData.RampVsLoopMinWetDry = fVar4;
   (this->mModelControlData).DecelModelControlData.RampVsLoopSensitivity = fVar5;
   (this->mModelControlData).DecelModelControlData.LoopCrossfadeStyle = iVar13;
   (this->mModelControlData).DecelModelControlData.GrainWidth =
-       (param_1->mModelControlData).DecelModelControlData.GrainWidth;
-  this->EndianStatus = param_1->EndianStatus;
-  this->AccelRamp = param_1->AccelRamp;
-  this->DecelRamp = param_1->DecelRamp;
-  this->IdleSampleFile = param_1->IdleSampleFile;
-  this->PopsSampleBank = param_1->PopsSampleBank;
+       (__that->mModelControlData).DecelModelControlData.GrainWidth;
+  this->EndianStatus = __that->EndianStatus;
+  this->AccelRamp = __that->AccelRamp;
+  this->DecelRamp = __that->DecelRamp;
+  this->IdleSampleFile = __that->IdleSampleFile;
+  this->PopsSampleBank = __that->PopsSampleBank;
   return this;
 }
 
@@ -6492,7 +6495,7 @@ CrankcaseAudio::AccelDecelModelFileHeader::operator=
 
 AccelDecelModelFileHeader * __thiscall
 CrankcaseAudio::AccelDecelModelFileHeader::operator=
-          (AccelDecelModelFileHeader *this,AccelDecelModelFileHeader *param_1)
+          (AccelDecelModelFileHeader *this,AccelDecelModelFileHeader *__that)
 
 {
   undefined8 uVar1;
@@ -6518,7 +6521,7 @@ CrankcaseAudio::AccelDecelModelFileHeader::operator=
   lVar19 = 2;
   pAVar16 = this;
   do {
-    pAVar18 = param_1;
+    pAVar18 = __that;
     pAVar17 = pAVar16;
     pAVar16 = (AccelDecelModelFileHeader *)&pAVar17->mModelControlData;
     cVar2 = pAVar18->ID[1];
@@ -6529,7 +6532,7 @@ CrankcaseAudio::AccelDecelModelFileHeader::operator=
     uVar7 = pAVar18->Version;
     uVar8 = pAVar18->SizeOf;
     uVar9 = *(undefined2 *)&pAVar18->field_0xe;
-    param_1 = (AccelDecelModelFileHeader *)&pAVar18->mModelControlData;
+    __that = (AccelDecelModelFileHeader *)&pAVar18->mModelControlData;
     pAVar17->ID[0] = pAVar18->ID[0];
     pAVar17->ID[1] = cVar2;
     pAVar17->ID[2] = cVar3;
@@ -6594,12 +6597,12 @@ CrankcaseAudio::AccelDecelModelFileHeader::operator=
     (pAVar17->mEngineSimulationControlData).ClutchRPMMergeTime = fVar13;
     lVar19 = lVar19 + -1;
   } while (lVar19 != 0);
-  uVar8 = ((AccelDecelModelControlData *)param_1)->SizeOf;
-  fVar11 = ((AccelDecelModelControlData *)param_1)->MasterVolume;
+  uVar8 = ((AccelDecelModelControlData *)__that)->SizeOf;
+  fVar11 = ((AccelDecelModelControlData *)__that)->MasterVolume;
   fVar12 = (pAVar18->mModelControlData).IdleVolume;
   iVar15 = (pAVar18->mModelControlData).IdleTechnique;
   ((AccelDecelModelControlData *)pAVar16)->EndianStatus =
-       ((AccelDecelModelControlData *)param_1)->EndianStatus;
+       ((AccelDecelModelControlData *)__that)->EndianStatus;
   ((AccelDecelModelControlData *)pAVar16)->SizeOf = uVar8;
   ((AccelDecelModelControlData *)pAVar16)->MasterVolume = fVar11;
   (pAVar17->mModelControlData).IdleVolume = fVar12;
@@ -6617,7 +6620,7 @@ CrankcaseAudio::AccelDecelModelFileHeader::operator=
 
 AccelDecelModelSimulation * __thiscall
 CrankcaseAudio::AccelDecelModelSimulation::operator=
-          (AccelDecelModelSimulation *this,AccelDecelModelSimulation *param_1)
+          (AccelDecelModelSimulation *this,AccelDecelModelSimulation *__that)
 
 {
   longlong lVar1;
@@ -6638,153 +6641,153 @@ CrankcaseAudio::AccelDecelModelSimulation::operator=
   float fVar16;
   float fVar17;
   
-  fVar3 = (param_1->mSimulationStates).mDrivingState.mThrottleOffElapsed;
-  fVar4 = (param_1->mSimulationStates).mDrivingState.mIdleElapsed;
+  fVar3 = (__that->mSimulationStates).mDrivingState.mThrottleOffElapsed;
+  fVar4 = (__that->mSimulationStates).mDrivingState.mIdleElapsed;
   (this->mSimulationStates).mDrivingState._padding_ =
-       (param_1->mSimulationStates).mDrivingState._padding_;
+       (__that->mSimulationStates).mDrivingState._padding_;
   (this->mSimulationStates).mDrivingState.mThrottleOffElapsed = fVar3;
   (this->mSimulationStates).mDrivingState.mIdleElapsed = fVar4;
-  uVar5 = *(undefined7 *)&(param_1->mSimulationStates).mDrivingState.field_0x11;
-  lVar1 = (param_1->mSimulationStates).mShiftingState._padding_;
+  uVar5 = *(undefined7 *)&(__that->mSimulationStates).mDrivingState.field_0x11;
+  lVar1 = (__that->mSimulationStates).mShiftingState._padding_;
   (this->mSimulationStates).mDrivingState.mbIdling =
-       (param_1->mSimulationStates).mDrivingState.mbIdling;
+       (__that->mSimulationStates).mDrivingState.mbIdling;
   *(undefined7 *)&(this->mSimulationStates).mDrivingState.field_0x11 = uVar5;
   (this->mSimulationStates).mShiftingState._padding_ = lVar1;
-  fVar3 = (param_1->mSimulationStates).mShiftingState.mShiftingRPM.mStart;
-  fVar4 = (param_1->mSimulationStates).mShiftingState.mShiftingRPM.mEnd;
-  fVar6 = (param_1->mSimulationStates).mShiftingState.mShiftingRPM.mDuration;
+  fVar3 = (__that->mSimulationStates).mShiftingState.mShiftingRPM.mStart;
+  fVar4 = (__that->mSimulationStates).mShiftingState.mShiftingRPM.mEnd;
+  fVar6 = (__that->mSimulationStates).mShiftingState.mShiftingRPM.mDuration;
   (this->mSimulationStates).mShiftingState.meShiftingState =
-       (param_1->mSimulationStates).mShiftingState.meShiftingState;
+       (__that->mSimulationStates).mShiftingState.meShiftingState;
   (this->mSimulationStates).mShiftingState.mShiftingRPM.mStart = fVar3;
   (this->mSimulationStates).mShiftingState.mShiftingRPM.mEnd = fVar4;
   (this->mSimulationStates).mShiftingState.mShiftingRPM.mDuration = fVar6;
-  fVar3 = (param_1->mSimulationStates).mShiftingState.mShiftingRPM.mElapsedTime;
-  fVar4 = (param_1->mSimulationStates).mShiftingState.mShiftingLoad.mStart;
-  fVar6 = (param_1->mSimulationStates).mShiftingState.mShiftingLoad.mEnd;
+  fVar3 = (__that->mSimulationStates).mShiftingState.mShiftingRPM.mElapsedTime;
+  fVar4 = (__that->mSimulationStates).mShiftingState.mShiftingLoad.mStart;
+  fVar6 = (__that->mSimulationStates).mShiftingState.mShiftingLoad.mEnd;
   (this->mSimulationStates).mShiftingState.mShiftingRPM.mCurveType =
-       (param_1->mSimulationStates).mShiftingState.mShiftingRPM.mCurveType;
+       (__that->mSimulationStates).mShiftingState.mShiftingRPM.mCurveType;
   (this->mSimulationStates).mShiftingState.mShiftingRPM.mElapsedTime = fVar3;
   (this->mSimulationStates).mShiftingState.mShiftingLoad.mStart = fVar4;
   (this->mSimulationStates).mShiftingState.mShiftingLoad.mEnd = fVar6;
-  eVar7 = (param_1->mSimulationStates).mShiftingState.mShiftingLoad.mCurveType;
-  uVar2 = *(undefined8 *)&(param_1->mSimulationStates).mShiftingState.mShiftingLoad.mElapsedTime;
+  eVar7 = (__that->mSimulationStates).mShiftingState.mShiftingLoad.mCurveType;
+  uVar2 = *(undefined8 *)&(__that->mSimulationStates).mShiftingState.mShiftingLoad.mElapsedTime;
   (this->mSimulationStates).mShiftingState.mShiftingLoad.mDuration =
-       (param_1->mSimulationStates).mShiftingState.mShiftingLoad.mDuration;
+       (__that->mSimulationStates).mShiftingState.mShiftingLoad.mDuration;
   (this->mSimulationStates).mShiftingState.mShiftingLoad.mCurveType = eVar7;
   *(undefined8 *)&(this->mSimulationStates).mShiftingState.mShiftingLoad.mElapsedTime = uVar2;
-  fVar3 = (param_1->mSimulationStates).mShiftingState.mShiftingVolume.mDuration;
-  eVar7 = (param_1->mSimulationStates).mShiftingState.mShiftingVolume.mCurveType;
-  fVar4 = (param_1->mSimulationStates).mShiftingState.mShiftingVolume.mElapsedTime;
+  fVar3 = (__that->mSimulationStates).mShiftingState.mShiftingVolume.mDuration;
+  eVar7 = (__that->mSimulationStates).mShiftingState.mShiftingVolume.mCurveType;
+  fVar4 = (__that->mSimulationStates).mShiftingState.mShiftingVolume.mElapsedTime;
   (this->mSimulationStates).mShiftingState.mShiftingVolume.mEnd =
-       (param_1->mSimulationStates).mShiftingState.mShiftingVolume.mEnd;
+       (__that->mSimulationStates).mShiftingState.mShiftingVolume.mEnd;
   (this->mSimulationStates).mShiftingState.mShiftingVolume.mDuration = fVar3;
   (this->mSimulationStates).mShiftingState.mShiftingVolume.mCurveType = eVar7;
   (this->mSimulationStates).mShiftingState.mShiftingVolume.mElapsedTime = fVar4;
-  fVar3 = (param_1->mSimulationStates).mShiftingState.mShiftingVisualRPM.mEnd;
-  fVar4 = (param_1->mSimulationStates).mShiftingState.mShiftingVisualRPM.mDuration;
-  eVar7 = (param_1->mSimulationStates).mShiftingState.mShiftingVisualRPM.mCurveType;
+  fVar3 = (__that->mSimulationStates).mShiftingState.mShiftingVisualRPM.mEnd;
+  fVar4 = (__that->mSimulationStates).mShiftingState.mShiftingVisualRPM.mDuration;
+  eVar7 = (__that->mSimulationStates).mShiftingState.mShiftingVisualRPM.mCurveType;
   (this->mSimulationStates).mShiftingState.mShiftingVisualRPM.mStart =
-       (param_1->mSimulationStates).mShiftingState.mShiftingVisualRPM.mStart;
+       (__that->mSimulationStates).mShiftingState.mShiftingVisualRPM.mStart;
   (this->mSimulationStates).mShiftingState.mShiftingVisualRPM.mEnd = fVar3;
   (this->mSimulationStates).mShiftingState.mShiftingVisualRPM.mDuration = fVar4;
   (this->mSimulationStates).mShiftingState.mShiftingVisualRPM.mCurveType = eVar7;
-  fVar3 = (param_1->mSimulationStates).mShiftingState.mWobbleVol.Freq;
-  fVar4 = (param_1->mSimulationStates).mShiftingState.mWobbleVol.Phase;
+  fVar3 = (__that->mSimulationStates).mShiftingState.mWobbleVol.Freq;
+  fVar4 = (__that->mSimulationStates).mShiftingState.mWobbleVol.Phase;
   *(undefined8 *)&(this->mSimulationStates).mShiftingState.mShiftingVisualRPM.mElapsedTime =
-       *(undefined8 *)&(param_1->mSimulationStates).mShiftingState.mShiftingVisualRPM.mElapsedTime;
+       *(undefined8 *)&(__that->mSimulationStates).mShiftingState.mShiftingVisualRPM.mElapsedTime;
   (this->mSimulationStates).mShiftingState.mWobbleVol.Freq = fVar3;
   (this->mSimulationStates).mShiftingState.mWobbleVol.Phase = fVar4;
-  fVar3 = (param_1->mSimulationStates).mShiftingState.mWobbleVol.FadeDuration;
-  uVar2 = *(undefined8 *)&(param_1->mSimulationStates).mShiftingState.mWobbleVol.elapsed;
+  fVar3 = (__that->mSimulationStates).mShiftingState.mWobbleVol.FadeDuration;
+  uVar2 = *(undefined8 *)&(__that->mSimulationStates).mShiftingState.mWobbleVol.elapsed;
   (this->mSimulationStates).mShiftingState.mWobbleVol.ConstantOffset =
-       (param_1->mSimulationStates).mShiftingState.mWobbleVol.ConstantOffset;
+       (__that->mSimulationStates).mShiftingState.mWobbleVol.ConstantOffset;
   (this->mSimulationStates).mShiftingState.mWobbleVol.FadeDuration = fVar3;
   *(undefined8 *)&(this->mSimulationStates).mShiftingState.mWobbleVol.elapsed = uVar2;
-  fVar3 = (param_1->mSimulationStates).mShiftingState.mWobblePitch.Phase;
-  fVar4 = (param_1->mSimulationStates).mShiftingState.mWobblePitch.ConstantOffset;
-  fVar6 = (param_1->mSimulationStates).mShiftingState.mWobblePitch.FadeDuration;
+  fVar3 = (__that->mSimulationStates).mShiftingState.mWobblePitch.Phase;
+  fVar4 = (__that->mSimulationStates).mShiftingState.mWobblePitch.ConstantOffset;
+  fVar6 = (__that->mSimulationStates).mShiftingState.mWobblePitch.FadeDuration;
   (this->mSimulationStates).mShiftingState.mWobblePitch.Freq =
-       (param_1->mSimulationStates).mShiftingState.mWobblePitch.Freq;
+       (__that->mSimulationStates).mShiftingState.mWobblePitch.Freq;
   (this->mSimulationStates).mShiftingState.mWobblePitch.Phase = fVar3;
   (this->mSimulationStates).mShiftingState.mWobblePitch.ConstantOffset = fVar4;
   (this->mSimulationStates).mShiftingState.mWobblePitch.FadeDuration = fVar6;
-  lVar1 = (param_1->mSimulationStates).mGearClutchState._padding_;
+  lVar1 = (__that->mSimulationStates).mGearClutchState._padding_;
   *(undefined8 *)&(this->mSimulationStates).mShiftingState.mWobblePitch.elapsed =
-       *(undefined8 *)&(param_1->mSimulationStates).mShiftingState.mWobblePitch.elapsed;
+       *(undefined8 *)&(__that->mSimulationStates).mShiftingState.mWobblePitch.elapsed;
   (this->mSimulationStates).mGearClutchState._padding_ = lVar1;
-  fVar3 = (param_1->mSimulationStates).mGearClutchState.mClutchRPM.mEnd;
-  fVar4 = (param_1->mSimulationStates).mGearClutchState.mClutchRPM.mDuration;
-  eVar7 = (param_1->mSimulationStates).mGearClutchState.mClutchRPM.mCurveType;
+  fVar3 = (__that->mSimulationStates).mGearClutchState.mClutchRPM.mEnd;
+  fVar4 = (__that->mSimulationStates).mGearClutchState.mClutchRPM.mDuration;
+  eVar7 = (__that->mSimulationStates).mGearClutchState.mClutchRPM.mCurveType;
   (this->mSimulationStates).mGearClutchState.mClutchRPM.mStart =
-       (param_1->mSimulationStates).mGearClutchState.mClutchRPM.mStart;
+       (__that->mSimulationStates).mGearClutchState.mClutchRPM.mStart;
   (this->mSimulationStates).mGearClutchState.mClutchRPM.mEnd = fVar3;
   (this->mSimulationStates).mGearClutchState.mClutchRPM.mDuration = fVar4;
   (this->mSimulationStates).mGearClutchState.mClutchRPM.mCurveType = eVar7;
-  fVar3 = (param_1->mSimulationStates).mGearClutchState.mClutchLoad.mEnd;
-  fVar4 = (param_1->mSimulationStates).mGearClutchState.mClutchLoad.mDuration;
+  fVar3 = (__that->mSimulationStates).mGearClutchState.mClutchLoad.mEnd;
+  fVar4 = (__that->mSimulationStates).mGearClutchState.mClutchLoad.mDuration;
   *(undefined8 *)&(this->mSimulationStates).mGearClutchState.mClutchRPM.mElapsedTime =
-       *(undefined8 *)&(param_1->mSimulationStates).mGearClutchState.mClutchRPM.mElapsedTime;
+       *(undefined8 *)&(__that->mSimulationStates).mGearClutchState.mClutchRPM.mElapsedTime;
   (this->mSimulationStates).mGearClutchState.mClutchLoad.mEnd = fVar3;
   (this->mSimulationStates).mGearClutchState.mClutchLoad.mDuration = fVar4;
-  fVar3 = (param_1->mSimulationStates).mGearClutchState.mClutchLoad.mElapsedTime;
-  CVar8 = (param_1->mSimulationStates).mGearClutchState.meClutchState;
-  uVar9 = *(undefined4 *)&(param_1->mSimulationStates).mGearClutchState.field_0x34;
+  fVar3 = (__that->mSimulationStates).mGearClutchState.mClutchLoad.mElapsedTime;
+  CVar8 = (__that->mSimulationStates).mGearClutchState.meClutchState;
+  uVar9 = *(undefined4 *)&(__that->mSimulationStates).mGearClutchState.field_0x34;
   (this->mSimulationStates).mGearClutchState.mClutchLoad.mCurveType =
-       (param_1->mSimulationStates).mGearClutchState.mClutchLoad.mCurveType;
+       (__that->mSimulationStates).mGearClutchState.mClutchLoad.mCurveType;
   (this->mSimulationStates).mGearClutchState.mClutchLoad.mElapsedTime = fVar3;
   (this->mSimulationStates).mGearClutchState.meClutchState = CVar8;
   *(undefined4 *)&(this->mSimulationStates).mGearClutchState.field_0x34 = uVar9;
-  this->meCurrentSimulationState = param_1->meCurrentSimulationState;
-  fVar3 = (param_1->mAccelDecelUpdateParams).Load;
-  fVar4 = (param_1->mAccelDecelUpdateParams).Volume;
-  fVar6 = (param_1->mAccelDecelUpdateParams).Pitch;
-  (this->mAccelDecelUpdateParams).Frequency = (param_1->mAccelDecelUpdateParams).Frequency;
+  this->meCurrentSimulationState = __that->meCurrentSimulationState;
+  fVar3 = (__that->mAccelDecelUpdateParams).Load;
+  fVar4 = (__that->mAccelDecelUpdateParams).Volume;
+  fVar6 = (__that->mAccelDecelUpdateParams).Pitch;
+  (this->mAccelDecelUpdateParams).Frequency = (__that->mAccelDecelUpdateParams).Frequency;
   (this->mAccelDecelUpdateParams).Load = fVar3;
   (this->mAccelDecelUpdateParams).Volume = fVar4;
   (this->mAccelDecelUpdateParams).Pitch = fVar6;
-  uVar10 = *(undefined3 *)&(param_1->mAccelDecelUpdateParams).field_0x11;
+  uVar10 = *(undefined3 *)&(__that->mAccelDecelUpdateParams).field_0x11;
   (this->mAccelDecelUpdateParams).DisableSmoothness =
-       (param_1->mAccelDecelUpdateParams).DisableSmoothness;
+       (__that->mAccelDecelUpdateParams).DisableSmoothness;
   *(undefined3 *)&(this->mAccelDecelUpdateParams).field_0x11 = uVar10;
-  this->mMinFreq = param_1->mMinFreq;
-  this->mMaxFreq = param_1->mMaxFreq;
-  fVar3 = (param_1->mUpdateParams).Rpm;
-  fVar4 = (param_1->mUpdateParams).Throttle;
-  iVar11 = (param_1->mUpdateParams).Gear;
-  (this->mUpdateParams).Volume = (param_1->mUpdateParams).Volume;
+  this->mMinFreq = __that->mMinFreq;
+  this->mMaxFreq = __that->mMaxFreq;
+  fVar3 = (__that->mUpdateParams).Rpm;
+  fVar4 = (__that->mUpdateParams).Throttle;
+  iVar11 = (__that->mUpdateParams).Gear;
+  (this->mUpdateParams).Volume = (__that->mUpdateParams).Volume;
   (this->mUpdateParams).Rpm = fVar3;
   (this->mUpdateParams).Throttle = fVar4;
   (this->mUpdateParams).Gear = iVar11;
-  fVar3 = (param_1->mUpdateParams).Pitch;
-  (this->mUpdateParams).Velocity = (param_1->mUpdateParams).Velocity;
+  fVar3 = (__that->mUpdateParams).Pitch;
+  (this->mUpdateParams).Velocity = (__that->mUpdateParams).Velocity;
   (this->mUpdateParams).Pitch = fVar3;
-  uVar10 = *(undefined3 *)&(param_1->mUpdateParams).field_0x19;
-  (this->mUpdateParams).EnableShifting = (param_1->mUpdateParams).EnableShifting;
+  uVar10 = *(undefined3 *)&(__that->mUpdateParams).field_0x19;
+  (this->mUpdateParams).EnableShifting = (__that->mUpdateParams).EnableShifting;
   *(undefined3 *)&(this->mUpdateParams).field_0x19 = uVar10;
-  fVar3 = (param_1->mPreviousUpdateParams).Rpm;
-  fVar4 = (param_1->mPreviousUpdateParams).Throttle;
-  iVar11 = (param_1->mPreviousUpdateParams).Gear;
-  (this->mPreviousUpdateParams).Volume = (param_1->mPreviousUpdateParams).Volume;
+  fVar3 = (__that->mPreviousUpdateParams).Rpm;
+  fVar4 = (__that->mPreviousUpdateParams).Throttle;
+  iVar11 = (__that->mPreviousUpdateParams).Gear;
+  (this->mPreviousUpdateParams).Volume = (__that->mPreviousUpdateParams).Volume;
   (this->mPreviousUpdateParams).Rpm = fVar3;
   (this->mPreviousUpdateParams).Throttle = fVar4;
   (this->mPreviousUpdateParams).Gear = iVar11;
-  fVar3 = (param_1->mPreviousUpdateParams).Pitch;
-  (this->mPreviousUpdateParams).Velocity = (param_1->mPreviousUpdateParams).Velocity;
+  fVar3 = (__that->mPreviousUpdateParams).Pitch;
+  (this->mPreviousUpdateParams).Velocity = (__that->mPreviousUpdateParams).Velocity;
   (this->mPreviousUpdateParams).Pitch = fVar3;
-  uVar10 = *(undefined3 *)&(param_1->mPreviousUpdateParams).field_0x19;
-  (this->mPreviousUpdateParams).EnableShifting = (param_1->mPreviousUpdateParams).EnableShifting;
+  uVar10 = *(undefined3 *)&(__that->mPreviousUpdateParams).field_0x19;
+  (this->mPreviousUpdateParams).EnableShifting = (__that->mPreviousUpdateParams).EnableShifting;
   *(undefined3 *)&(this->mPreviousUpdateParams).field_0x19 = uVar10;
-  uVar12 = (param_1->mEngineSimulationControlData).SizeOf;
-  fVar3 = (param_1->mEngineSimulationControlData).UpShiftDuration;
-  fVar4 = (param_1->mEngineSimulationControlData).UpShiftAttackDuration;
-  fVar6 = (param_1->mEngineSimulationControlData).UpShiftAttackVolumeSpike;
-  fVar13 = (param_1->mEngineSimulationControlData).UpShiftAttackRPM;
-  fVar14 = (param_1->mEngineSimulationControlData).UpShiftAttackThrottleTime;
-  bVar15 = (param_1->mEngineSimulationControlData).UpShiftWobbleEnabled;
-  uVar10 = *(undefined3 *)&(param_1->mEngineSimulationControlData).field_0x19;
-  fVar16 = (param_1->mEngineSimulationControlData).UpShiftWobblePitchFreq;
+  uVar12 = (__that->mEngineSimulationControlData).SizeOf;
+  fVar3 = (__that->mEngineSimulationControlData).UpShiftDuration;
+  fVar4 = (__that->mEngineSimulationControlData).UpShiftAttackDuration;
+  fVar6 = (__that->mEngineSimulationControlData).UpShiftAttackVolumeSpike;
+  fVar13 = (__that->mEngineSimulationControlData).UpShiftAttackRPM;
+  fVar14 = (__that->mEngineSimulationControlData).UpShiftAttackThrottleTime;
+  bVar15 = (__that->mEngineSimulationControlData).UpShiftWobbleEnabled;
+  uVar10 = *(undefined3 *)&(__that->mEngineSimulationControlData).field_0x19;
+  fVar16 = (__that->mEngineSimulationControlData).UpShiftWobblePitchFreq;
   (this->mEngineSimulationControlData).EndianStatus =
-       (param_1->mEngineSimulationControlData).EndianStatus;
+       (__that->mEngineSimulationControlData).EndianStatus;
   (this->mEngineSimulationControlData).SizeOf = uVar12;
   (this->mEngineSimulationControlData).UpShiftDuration = fVar3;
   (this->mEngineSimulationControlData).UpShiftAttackDuration = fVar4;
@@ -6794,15 +6797,15 @@ CrankcaseAudio::AccelDecelModelSimulation::operator=
   (this->mEngineSimulationControlData).UpShiftWobbleEnabled = bVar15;
   *(undefined3 *)&(this->mEngineSimulationControlData).field_0x19 = uVar10;
   (this->mEngineSimulationControlData).UpShiftWobblePitchFreq = fVar16;
-  fVar3 = (param_1->mEngineSimulationControlData).UpShiftWobbleVolFreq;
-  fVar4 = (param_1->mEngineSimulationControlData).UpShiftWobbleVolAmp;
-  fVar6 = (param_1->mEngineSimulationControlData).UpShiftWobbleDuration;
-  fVar13 = (param_1->mEngineSimulationControlData).DownShiftDuration;
-  fVar14 = (param_1->mEngineSimulationControlData).PopDuration;
-  fVar16 = (param_1->mEngineSimulationControlData).ClutchRPMSpike;
-  fVar17 = (param_1->mEngineSimulationControlData).ClutchRPMSpikeDuration;
+  fVar3 = (__that->mEngineSimulationControlData).UpShiftWobbleVolFreq;
+  fVar4 = (__that->mEngineSimulationControlData).UpShiftWobbleVolAmp;
+  fVar6 = (__that->mEngineSimulationControlData).UpShiftWobbleDuration;
+  fVar13 = (__that->mEngineSimulationControlData).DownShiftDuration;
+  fVar14 = (__that->mEngineSimulationControlData).PopDuration;
+  fVar16 = (__that->mEngineSimulationControlData).ClutchRPMSpike;
+  fVar17 = (__that->mEngineSimulationControlData).ClutchRPMSpikeDuration;
   (this->mEngineSimulationControlData).UpShiftWobblePitchAmp =
-       (param_1->mEngineSimulationControlData).UpShiftWobblePitchAmp;
+       (__that->mEngineSimulationControlData).UpShiftWobblePitchAmp;
   (this->mEngineSimulationControlData).UpShiftWobbleVolFreq = fVar3;
   (this->mEngineSimulationControlData).UpShiftWobbleVolAmp = fVar4;
   (this->mEngineSimulationControlData).UpShiftWobbleDuration = fVar6;
@@ -6811,19 +6814,19 @@ CrankcaseAudio::AccelDecelModelSimulation::operator=
   (this->mEngineSimulationControlData).ClutchRPMSpike = fVar16;
   (this->mEngineSimulationControlData).ClutchRPMSpikeDuration = fVar17;
   (this->mEngineSimulationControlData).ClutchRPMMergeTime =
-       (param_1->mEngineSimulationControlData).ClutchRPMMergeTime;
-  this->mElapsedTime = param_1->mElapsedTime;
-  this->mLastAudioFramesElapsed = param_1->mLastAudioFramesElapsed;
-  fVar3 = (param_1->mSimulationOutputData).Load;
-  fVar4 = (param_1->mSimulationOutputData).VolumeScale;
-  bVar15 = (param_1->mSimulationOutputData).DisableSmoothness;
-  uVar10 = *(undefined3 *)&(param_1->mSimulationOutputData).field_0xd;
-  (this->mSimulationOutputData).Rpm = (param_1->mSimulationOutputData).Rpm;
+       (__that->mEngineSimulationControlData).ClutchRPMMergeTime;
+  this->mElapsedTime = __that->mElapsedTime;
+  this->mLastAudioFramesElapsed = __that->mLastAudioFramesElapsed;
+  fVar3 = (__that->mSimulationOutputData).Load;
+  fVar4 = (__that->mSimulationOutputData).VolumeScale;
+  bVar15 = (__that->mSimulationOutputData).DisableSmoothness;
+  uVar10 = *(undefined3 *)&(__that->mSimulationOutputData).field_0xd;
+  (this->mSimulationOutputData).Rpm = (__that->mSimulationOutputData).Rpm;
   (this->mSimulationOutputData).Load = fVar3;
   (this->mSimulationOutputData).VolumeScale = fVar4;
   (this->mSimulationOutputData).DisableSmoothness = bVar15;
   *(undefined3 *)&(this->mSimulationOutputData).field_0xd = uVar10;
-  (this->mSimulationOutputData).VisualRPM = (param_1->mSimulationOutputData).VisualRPM;
+  (this->mSimulationOutputData).VisualRPM = (__that->mSimulationOutputData).VisualRPM;
   return this;
 }
 
@@ -6832,7 +6835,7 @@ CrankcaseAudio::AccelDecelModelSimulation::operator=
 
 AccelDecelModelSimulation * __thiscall
 CrankcaseAudio::AccelDecelModelSimulation::operator=
-          (AccelDecelModelSimulation *this,AccelDecelModelSimulation *param_1)
+          (AccelDecelModelSimulation *this,AccelDecelModelSimulation *__that)
 
 {
   longlong lVar1;
@@ -6850,7 +6853,7 @@ CrankcaseAudio::AccelDecelModelSimulation::operator=
   lVar11 = 3;
   pAVar8 = this;
   do {
-    pAVar10 = param_1;
+    pAVar10 = __that;
     pAVar9 = pAVar8;
     fVar3 = (pAVar10->mSimulationStates).mDrivingState.mThrottleOffElapsed;
     fVar4 = (pAVar10->mSimulationStates).mDrivingState.mIdleElapsed;
@@ -6912,8 +6915,8 @@ CrankcaseAudio::AccelDecelModelSimulation::operator=
     lVar11 = lVar11 + -1;
     pAVar8 = (AccelDecelModelSimulation *)
              &(pAVar9->mSimulationStates).mShiftingState.mWobbleVol.ConstantOffset;
-    param_1 = (AccelDecelModelSimulation *)
-              &(pAVar10->mSimulationStates).mShiftingState.mWobbleVol.ConstantOffset;
+    __that = (AccelDecelModelSimulation *)
+             &(pAVar10->mSimulationStates).mShiftingState.mWobbleVol.ConstantOffset;
   } while (lVar11 != 0);
   fVar3 = (pAVar10->mSimulationStates).mShiftingState.mWobbleVol.FadeDuration;
   uVar2 = *(undefined8 *)&(pAVar10->mSimulationStates).mShiftingState.mWobbleVol.elapsed;
@@ -6933,14 +6936,14 @@ CrankcaseAudio::AccelDecelModelSimulation::operator=
 
 AccelDecelModelUpdateParams * __thiscall
 CrankcaseAudio::AccelDecelModelUpdateParams::operator=
-          (AccelDecelModelUpdateParams *this,AccelDecelModelUpdateParams *param_1)
+          (AccelDecelModelUpdateParams *this,AccelDecelModelUpdateParams *__that)
 
 {
-  this->Frequency = param_1->Frequency;
-  this->Load = param_1->Load;
-  this->Volume = param_1->Volume;
-  this->Pitch = param_1->Pitch;
-  this->DisableSmoothness = param_1->DisableSmoothness;
+  this->Frequency = __that->Frequency;
+  this->Load = __that->Load;
+  this->Volume = __that->Volume;
+  this->Pitch = __that->Pitch;
+  this->DisableSmoothness = __that->DisableSmoothness;
   return this;
 }
 
@@ -6949,7 +6952,7 @@ CrankcaseAudio::AccelDecelModelUpdateParams::operator=
 
 AccelDecelModelUpdateParams * __thiscall
 CrankcaseAudio::AccelDecelModelUpdateParams::operator=
-          (AccelDecelModelUpdateParams *this,AccelDecelModelUpdateParams *param_1)
+          (AccelDecelModelUpdateParams *this,AccelDecelModelUpdateParams *__that)
 
 {
   float fVar1;
@@ -6957,15 +6960,15 @@ CrankcaseAudio::AccelDecelModelUpdateParams::operator=
   float fVar3;
   undefined3 uVar4;
   
-  fVar1 = param_1->Load;
-  fVar2 = param_1->Volume;
-  fVar3 = param_1->Pitch;
-  this->Frequency = param_1->Frequency;
+  fVar1 = __that->Load;
+  fVar2 = __that->Volume;
+  fVar3 = __that->Pitch;
+  this->Frequency = __that->Frequency;
   this->Load = fVar1;
   this->Volume = fVar2;
   this->Pitch = fVar3;
-  uVar4 = *(undefined3 *)&param_1->field_0x11;
-  this->DisableSmoothness = param_1->DisableSmoothness;
+  uVar4 = *(undefined3 *)&__that->field_0x11;
+  this->DisableSmoothness = __that->DisableSmoothness;
   *(undefined3 *)&this->field_0x11 = uVar4;
   return this;
 }
@@ -6975,7 +6978,7 @@ CrankcaseAudio::AccelDecelModelUpdateParams::operator=
 
 CFilterButterworth24db * __thiscall
 CrankcaseAudio::CFilterButterworth24db::operator=
-          (CFilterButterworth24db *this,CFilterButterworth24db *param_1)
+          (CFilterButterworth24db *this,CFilterButterworth24db *__that)
 
 {
   float fVar1;
@@ -6986,14 +6989,14 @@ CrankcaseAudio::CFilterButterworth24db::operator=
   float fVar6;
   float fVar7;
   
-  fVar1 = param_1->t1;
-  fVar2 = param_1->t2;
-  fVar3 = param_1->t3;
-  fVar4 = param_1->coef0;
-  fVar5 = param_1->coef1;
-  fVar6 = param_1->coef2;
-  fVar7 = param_1->coef3;
-  this->t0 = param_1->t0;
+  fVar1 = __that->t1;
+  fVar2 = __that->t2;
+  fVar3 = __that->t3;
+  fVar4 = __that->coef0;
+  fVar5 = __that->coef1;
+  fVar6 = __that->coef2;
+  fVar7 = __that->coef3;
+  this->t0 = __that->t0;
   this->t1 = fVar1;
   this->t2 = fVar2;
   this->t3 = fVar3;
@@ -7001,14 +7004,14 @@ CrankcaseAudio::CFilterButterworth24db::operator=
   this->coef1 = fVar5;
   this->coef2 = fVar6;
   this->coef3 = fVar7;
-  fVar1 = (param_1->history).history2;
-  fVar2 = (param_1->history).history3;
-  fVar3 = (param_1->history).history4;
-  fVar4 = param_1->gain;
-  fVar5 = param_1->min_cutoff;
-  fVar6 = param_1->max_cutoff;
-  fVar7 = param_1->currentCutoff;
-  (this->history).history1 = (param_1->history).history1;
+  fVar1 = (__that->history).history2;
+  fVar2 = (__that->history).history3;
+  fVar3 = (__that->history).history4;
+  fVar4 = __that->gain;
+  fVar5 = __that->min_cutoff;
+  fVar6 = __that->max_cutoff;
+  fVar7 = __that->currentCutoff;
+  (this->history).history1 = (__that->history).history1;
   (this->history).history2 = fVar1;
   (this->history).history3 = fVar2;
   (this->history).history4 = fVar3;
@@ -7016,7 +7019,7 @@ CrankcaseAudio::CFilterButterworth24db::operator=
   this->min_cutoff = fVar5;
   this->max_cutoff = fVar6;
   this->currentCutoff = fVar7;
-  this->currentQFactor = param_1->currentQFactor;
+  this->currentQFactor = __that->currentQFactor;
   return this;
 }
 
@@ -7025,7 +7028,7 @@ CrankcaseAudio::CFilterButterworth24db::operator=
 
 CFilterMultiChannel * __thiscall
 CrankcaseAudio::CFilterMultiChannel::operator=
-          (CFilterMultiChannel *this,CFilterMultiChannel *param_1)
+          (CFilterMultiChannel *this,CFilterMultiChannel *__that)
 
 {
   float fVar1;
@@ -7036,15 +7039,15 @@ CrankcaseAudio::CFilterMultiChannel::operator=
   float fVar6;
   float fVar7;
   
-  this->Channels = param_1->Channels;
-  fVar1 = param_1->FilterBank[0].t1;
-  fVar2 = param_1->FilterBank[0].t2;
-  fVar3 = param_1->FilterBank[0].t3;
-  fVar4 = param_1->FilterBank[0].coef0;
-  fVar5 = param_1->FilterBank[0].coef1;
-  fVar6 = param_1->FilterBank[0].coef2;
-  fVar7 = param_1->FilterBank[0].coef3;
-  this->FilterBank[0].t0 = param_1->FilterBank[0].t0;
+  this->Channels = __that->Channels;
+  fVar1 = __that->FilterBank[0].t1;
+  fVar2 = __that->FilterBank[0].t2;
+  fVar3 = __that->FilterBank[0].t3;
+  fVar4 = __that->FilterBank[0].coef0;
+  fVar5 = __that->FilterBank[0].coef1;
+  fVar6 = __that->FilterBank[0].coef2;
+  fVar7 = __that->FilterBank[0].coef3;
+  this->FilterBank[0].t0 = __that->FilterBank[0].t0;
   this->FilterBank[0].t1 = fVar1;
   this->FilterBank[0].t2 = fVar2;
   this->FilterBank[0].t3 = fVar3;
@@ -7052,14 +7055,14 @@ CrankcaseAudio::CFilterMultiChannel::operator=
   this->FilterBank[0].coef1 = fVar5;
   this->FilterBank[0].coef2 = fVar6;
   this->FilterBank[0].coef3 = fVar7;
-  fVar1 = param_1->FilterBank[0].history.history2;
-  fVar2 = param_1->FilterBank[0].history.history3;
-  fVar3 = param_1->FilterBank[0].history.history4;
-  fVar4 = param_1->FilterBank[0].gain;
-  fVar5 = param_1->FilterBank[0].min_cutoff;
-  fVar6 = param_1->FilterBank[0].max_cutoff;
-  fVar7 = param_1->FilterBank[0].currentCutoff;
-  this->FilterBank[0].history.history1 = param_1->FilterBank[0].history.history1;
+  fVar1 = __that->FilterBank[0].history.history2;
+  fVar2 = __that->FilterBank[0].history.history3;
+  fVar3 = __that->FilterBank[0].history.history4;
+  fVar4 = __that->FilterBank[0].gain;
+  fVar5 = __that->FilterBank[0].min_cutoff;
+  fVar6 = __that->FilterBank[0].max_cutoff;
+  fVar7 = __that->FilterBank[0].currentCutoff;
+  this->FilterBank[0].history.history1 = __that->FilterBank[0].history.history1;
   this->FilterBank[0].history.history2 = fVar1;
   this->FilterBank[0].history.history3 = fVar2;
   this->FilterBank[0].history.history4 = fVar3;
@@ -7067,15 +7070,15 @@ CrankcaseAudio::CFilterMultiChannel::operator=
   this->FilterBank[0].min_cutoff = fVar5;
   this->FilterBank[0].max_cutoff = fVar6;
   this->FilterBank[0].currentCutoff = fVar7;
-  this->FilterBank[0].currentQFactor = param_1->FilterBank[0].currentQFactor;
-  fVar1 = param_1->FilterBank[1].t1;
-  fVar2 = param_1->FilterBank[1].t2;
-  fVar3 = param_1->FilterBank[1].t3;
-  fVar4 = param_1->FilterBank[1].coef0;
-  fVar5 = param_1->FilterBank[1].coef1;
-  fVar6 = param_1->FilterBank[1].coef2;
-  fVar7 = param_1->FilterBank[1].coef3;
-  this->FilterBank[1].t0 = param_1->FilterBank[1].t0;
+  this->FilterBank[0].currentQFactor = __that->FilterBank[0].currentQFactor;
+  fVar1 = __that->FilterBank[1].t1;
+  fVar2 = __that->FilterBank[1].t2;
+  fVar3 = __that->FilterBank[1].t3;
+  fVar4 = __that->FilterBank[1].coef0;
+  fVar5 = __that->FilterBank[1].coef1;
+  fVar6 = __that->FilterBank[1].coef2;
+  fVar7 = __that->FilterBank[1].coef3;
+  this->FilterBank[1].t0 = __that->FilterBank[1].t0;
   this->FilterBank[1].t1 = fVar1;
   this->FilterBank[1].t2 = fVar2;
   this->FilterBank[1].t3 = fVar3;
@@ -7083,14 +7086,14 @@ CrankcaseAudio::CFilterMultiChannel::operator=
   this->FilterBank[1].coef1 = fVar5;
   this->FilterBank[1].coef2 = fVar6;
   this->FilterBank[1].coef3 = fVar7;
-  fVar1 = param_1->FilterBank[1].history.history2;
-  fVar2 = param_1->FilterBank[1].history.history3;
-  fVar3 = param_1->FilterBank[1].history.history4;
-  fVar4 = param_1->FilterBank[1].gain;
-  fVar5 = param_1->FilterBank[1].min_cutoff;
-  fVar6 = param_1->FilterBank[1].max_cutoff;
-  fVar7 = param_1->FilterBank[1].currentCutoff;
-  this->FilterBank[1].history.history1 = param_1->FilterBank[1].history.history1;
+  fVar1 = __that->FilterBank[1].history.history2;
+  fVar2 = __that->FilterBank[1].history.history3;
+  fVar3 = __that->FilterBank[1].history.history4;
+  fVar4 = __that->FilterBank[1].gain;
+  fVar5 = __that->FilterBank[1].min_cutoff;
+  fVar6 = __that->FilterBank[1].max_cutoff;
+  fVar7 = __that->FilterBank[1].currentCutoff;
+  this->FilterBank[1].history.history1 = __that->FilterBank[1].history.history1;
   this->FilterBank[1].history.history2 = fVar1;
   this->FilterBank[1].history.history3 = fVar2;
   this->FilterBank[1].history.history4 = fVar3;
@@ -7098,15 +7101,15 @@ CrankcaseAudio::CFilterMultiChannel::operator=
   this->FilterBank[1].min_cutoff = fVar5;
   this->FilterBank[1].max_cutoff = fVar6;
   this->FilterBank[1].currentCutoff = fVar7;
-  this->FilterBank[1].currentQFactor = param_1->FilterBank[1].currentQFactor;
-  fVar1 = param_1->FilterBank[2].t1;
-  fVar2 = param_1->FilterBank[2].t2;
-  fVar3 = param_1->FilterBank[2].t3;
-  fVar4 = param_1->FilterBank[2].coef0;
-  fVar5 = param_1->FilterBank[2].coef1;
-  fVar6 = param_1->FilterBank[2].coef2;
-  fVar7 = param_1->FilterBank[2].coef3;
-  this->FilterBank[2].t0 = param_1->FilterBank[2].t0;
+  this->FilterBank[1].currentQFactor = __that->FilterBank[1].currentQFactor;
+  fVar1 = __that->FilterBank[2].t1;
+  fVar2 = __that->FilterBank[2].t2;
+  fVar3 = __that->FilterBank[2].t3;
+  fVar4 = __that->FilterBank[2].coef0;
+  fVar5 = __that->FilterBank[2].coef1;
+  fVar6 = __that->FilterBank[2].coef2;
+  fVar7 = __that->FilterBank[2].coef3;
+  this->FilterBank[2].t0 = __that->FilterBank[2].t0;
   this->FilterBank[2].t1 = fVar1;
   this->FilterBank[2].t2 = fVar2;
   this->FilterBank[2].t3 = fVar3;
@@ -7114,14 +7117,14 @@ CrankcaseAudio::CFilterMultiChannel::operator=
   this->FilterBank[2].coef1 = fVar5;
   this->FilterBank[2].coef2 = fVar6;
   this->FilterBank[2].coef3 = fVar7;
-  fVar1 = param_1->FilterBank[2].history.history2;
-  fVar2 = param_1->FilterBank[2].history.history3;
-  fVar3 = param_1->FilterBank[2].history.history4;
-  fVar4 = param_1->FilterBank[2].gain;
-  fVar5 = param_1->FilterBank[2].min_cutoff;
-  fVar6 = param_1->FilterBank[2].max_cutoff;
-  fVar7 = param_1->FilterBank[2].currentCutoff;
-  this->FilterBank[2].history.history1 = param_1->FilterBank[2].history.history1;
+  fVar1 = __that->FilterBank[2].history.history2;
+  fVar2 = __that->FilterBank[2].history.history3;
+  fVar3 = __that->FilterBank[2].history.history4;
+  fVar4 = __that->FilterBank[2].gain;
+  fVar5 = __that->FilterBank[2].min_cutoff;
+  fVar6 = __that->FilterBank[2].max_cutoff;
+  fVar7 = __that->FilterBank[2].currentCutoff;
+  this->FilterBank[2].history.history1 = __that->FilterBank[2].history.history1;
   this->FilterBank[2].history.history2 = fVar1;
   this->FilterBank[2].history.history3 = fVar2;
   this->FilterBank[2].history.history4 = fVar3;
@@ -7129,15 +7132,15 @@ CrankcaseAudio::CFilterMultiChannel::operator=
   this->FilterBank[2].min_cutoff = fVar5;
   this->FilterBank[2].max_cutoff = fVar6;
   this->FilterBank[2].currentCutoff = fVar7;
-  this->FilterBank[2].currentQFactor = param_1->FilterBank[2].currentQFactor;
-  fVar1 = param_1->FilterBank[3].t1;
-  fVar2 = param_1->FilterBank[3].t2;
-  fVar3 = param_1->FilterBank[3].t3;
-  fVar4 = param_1->FilterBank[3].coef0;
-  fVar5 = param_1->FilterBank[3].coef1;
-  fVar6 = param_1->FilterBank[3].coef2;
-  fVar7 = param_1->FilterBank[3].coef3;
-  this->FilterBank[3].t0 = param_1->FilterBank[3].t0;
+  this->FilterBank[2].currentQFactor = __that->FilterBank[2].currentQFactor;
+  fVar1 = __that->FilterBank[3].t1;
+  fVar2 = __that->FilterBank[3].t2;
+  fVar3 = __that->FilterBank[3].t3;
+  fVar4 = __that->FilterBank[3].coef0;
+  fVar5 = __that->FilterBank[3].coef1;
+  fVar6 = __that->FilterBank[3].coef2;
+  fVar7 = __that->FilterBank[3].coef3;
+  this->FilterBank[3].t0 = __that->FilterBank[3].t0;
   this->FilterBank[3].t1 = fVar1;
   this->FilterBank[3].t2 = fVar2;
   this->FilterBank[3].t3 = fVar3;
@@ -7145,14 +7148,14 @@ CrankcaseAudio::CFilterMultiChannel::operator=
   this->FilterBank[3].coef1 = fVar5;
   this->FilterBank[3].coef2 = fVar6;
   this->FilterBank[3].coef3 = fVar7;
-  fVar1 = param_1->FilterBank[3].history.history2;
-  fVar2 = param_1->FilterBank[3].history.history3;
-  fVar3 = param_1->FilterBank[3].history.history4;
-  fVar4 = param_1->FilterBank[3].gain;
-  fVar5 = param_1->FilterBank[3].min_cutoff;
-  fVar6 = param_1->FilterBank[3].max_cutoff;
-  fVar7 = param_1->FilterBank[3].currentCutoff;
-  this->FilterBank[3].history.history1 = param_1->FilterBank[3].history.history1;
+  fVar1 = __that->FilterBank[3].history.history2;
+  fVar2 = __that->FilterBank[3].history.history3;
+  fVar3 = __that->FilterBank[3].history.history4;
+  fVar4 = __that->FilterBank[3].gain;
+  fVar5 = __that->FilterBank[3].min_cutoff;
+  fVar6 = __that->FilterBank[3].max_cutoff;
+  fVar7 = __that->FilterBank[3].currentCutoff;
+  this->FilterBank[3].history.history1 = __that->FilterBank[3].history.history1;
   this->FilterBank[3].history.history2 = fVar1;
   this->FilterBank[3].history.history3 = fVar2;
   this->FilterBank[3].history.history4 = fVar3;
@@ -7160,15 +7163,15 @@ CrankcaseAudio::CFilterMultiChannel::operator=
   this->FilterBank[3].min_cutoff = fVar5;
   this->FilterBank[3].max_cutoff = fVar6;
   this->FilterBank[3].currentCutoff = fVar7;
-  this->FilterBank[3].currentQFactor = param_1->FilterBank[3].currentQFactor;
-  fVar1 = param_1->FilterBank[4].t1;
-  fVar2 = param_1->FilterBank[4].t2;
-  fVar3 = param_1->FilterBank[4].t3;
-  fVar4 = param_1->FilterBank[4].coef0;
-  fVar5 = param_1->FilterBank[4].coef1;
-  fVar6 = param_1->FilterBank[4].coef2;
-  fVar7 = param_1->FilterBank[4].coef3;
-  this->FilterBank[4].t0 = param_1->FilterBank[4].t0;
+  this->FilterBank[3].currentQFactor = __that->FilterBank[3].currentQFactor;
+  fVar1 = __that->FilterBank[4].t1;
+  fVar2 = __that->FilterBank[4].t2;
+  fVar3 = __that->FilterBank[4].t3;
+  fVar4 = __that->FilterBank[4].coef0;
+  fVar5 = __that->FilterBank[4].coef1;
+  fVar6 = __that->FilterBank[4].coef2;
+  fVar7 = __that->FilterBank[4].coef3;
+  this->FilterBank[4].t0 = __that->FilterBank[4].t0;
   this->FilterBank[4].t1 = fVar1;
   this->FilterBank[4].t2 = fVar2;
   this->FilterBank[4].t3 = fVar3;
@@ -7176,14 +7179,14 @@ CrankcaseAudio::CFilterMultiChannel::operator=
   this->FilterBank[4].coef1 = fVar5;
   this->FilterBank[4].coef2 = fVar6;
   this->FilterBank[4].coef3 = fVar7;
-  fVar1 = param_1->FilterBank[4].history.history2;
-  fVar2 = param_1->FilterBank[4].history.history3;
-  fVar3 = param_1->FilterBank[4].history.history4;
-  fVar4 = param_1->FilterBank[4].gain;
-  fVar5 = param_1->FilterBank[4].min_cutoff;
-  fVar6 = param_1->FilterBank[4].max_cutoff;
-  fVar7 = param_1->FilterBank[4].currentCutoff;
-  this->FilterBank[4].history.history1 = param_1->FilterBank[4].history.history1;
+  fVar1 = __that->FilterBank[4].history.history2;
+  fVar2 = __that->FilterBank[4].history.history3;
+  fVar3 = __that->FilterBank[4].history.history4;
+  fVar4 = __that->FilterBank[4].gain;
+  fVar5 = __that->FilterBank[4].min_cutoff;
+  fVar6 = __that->FilterBank[4].max_cutoff;
+  fVar7 = __that->FilterBank[4].currentCutoff;
+  this->FilterBank[4].history.history1 = __that->FilterBank[4].history.history1;
   this->FilterBank[4].history.history2 = fVar1;
   this->FilterBank[4].history.history3 = fVar2;
   this->FilterBank[4].history.history4 = fVar3;
@@ -7191,15 +7194,15 @@ CrankcaseAudio::CFilterMultiChannel::operator=
   this->FilterBank[4].min_cutoff = fVar5;
   this->FilterBank[4].max_cutoff = fVar6;
   this->FilterBank[4].currentCutoff = fVar7;
-  this->FilterBank[4].currentQFactor = param_1->FilterBank[4].currentQFactor;
-  fVar1 = param_1->FilterBank[5].t1;
-  fVar2 = param_1->FilterBank[5].t2;
-  fVar3 = param_1->FilterBank[5].t3;
-  fVar4 = param_1->FilterBank[5].coef0;
-  fVar5 = param_1->FilterBank[5].coef1;
-  fVar6 = param_1->FilterBank[5].coef2;
-  fVar7 = param_1->FilterBank[5].coef3;
-  this->FilterBank[5].t0 = param_1->FilterBank[5].t0;
+  this->FilterBank[4].currentQFactor = __that->FilterBank[4].currentQFactor;
+  fVar1 = __that->FilterBank[5].t1;
+  fVar2 = __that->FilterBank[5].t2;
+  fVar3 = __that->FilterBank[5].t3;
+  fVar4 = __that->FilterBank[5].coef0;
+  fVar5 = __that->FilterBank[5].coef1;
+  fVar6 = __that->FilterBank[5].coef2;
+  fVar7 = __that->FilterBank[5].coef3;
+  this->FilterBank[5].t0 = __that->FilterBank[5].t0;
   this->FilterBank[5].t1 = fVar1;
   this->FilterBank[5].t2 = fVar2;
   this->FilterBank[5].t3 = fVar3;
@@ -7207,14 +7210,14 @@ CrankcaseAudio::CFilterMultiChannel::operator=
   this->FilterBank[5].coef1 = fVar5;
   this->FilterBank[5].coef2 = fVar6;
   this->FilterBank[5].coef3 = fVar7;
-  fVar1 = param_1->FilterBank[5].history.history2;
-  fVar2 = param_1->FilterBank[5].history.history3;
-  fVar3 = param_1->FilterBank[5].history.history4;
-  fVar4 = param_1->FilterBank[5].gain;
-  fVar5 = param_1->FilterBank[5].min_cutoff;
-  fVar6 = param_1->FilterBank[5].max_cutoff;
-  fVar7 = param_1->FilterBank[5].currentCutoff;
-  this->FilterBank[5].history.history1 = param_1->FilterBank[5].history.history1;
+  fVar1 = __that->FilterBank[5].history.history2;
+  fVar2 = __that->FilterBank[5].history.history3;
+  fVar3 = __that->FilterBank[5].history.history4;
+  fVar4 = __that->FilterBank[5].gain;
+  fVar5 = __that->FilterBank[5].min_cutoff;
+  fVar6 = __that->FilterBank[5].max_cutoff;
+  fVar7 = __that->FilterBank[5].currentCutoff;
+  this->FilterBank[5].history.history1 = __that->FilterBank[5].history.history1;
   this->FilterBank[5].history.history2 = fVar1;
   this->FilterBank[5].history.history3 = fVar2;
   this->FilterBank[5].history.history4 = fVar3;
@@ -7222,15 +7225,15 @@ CrankcaseAudio::CFilterMultiChannel::operator=
   this->FilterBank[5].min_cutoff = fVar5;
   this->FilterBank[5].max_cutoff = fVar6;
   this->FilterBank[5].currentCutoff = fVar7;
-  this->FilterBank[5].currentQFactor = param_1->FilterBank[5].currentQFactor;
-  fVar1 = param_1->FilterBank[6].t1;
-  fVar2 = param_1->FilterBank[6].t2;
-  fVar3 = param_1->FilterBank[6].t3;
-  fVar4 = param_1->FilterBank[6].coef0;
-  fVar5 = param_1->FilterBank[6].coef1;
-  fVar6 = param_1->FilterBank[6].coef2;
-  fVar7 = param_1->FilterBank[6].coef3;
-  this->FilterBank[6].t0 = param_1->FilterBank[6].t0;
+  this->FilterBank[5].currentQFactor = __that->FilterBank[5].currentQFactor;
+  fVar1 = __that->FilterBank[6].t1;
+  fVar2 = __that->FilterBank[6].t2;
+  fVar3 = __that->FilterBank[6].t3;
+  fVar4 = __that->FilterBank[6].coef0;
+  fVar5 = __that->FilterBank[6].coef1;
+  fVar6 = __that->FilterBank[6].coef2;
+  fVar7 = __that->FilterBank[6].coef3;
+  this->FilterBank[6].t0 = __that->FilterBank[6].t0;
   this->FilterBank[6].t1 = fVar1;
   this->FilterBank[6].t2 = fVar2;
   this->FilterBank[6].t3 = fVar3;
@@ -7238,14 +7241,14 @@ CrankcaseAudio::CFilterMultiChannel::operator=
   this->FilterBank[6].coef1 = fVar5;
   this->FilterBank[6].coef2 = fVar6;
   this->FilterBank[6].coef3 = fVar7;
-  fVar1 = param_1->FilterBank[6].history.history2;
-  fVar2 = param_1->FilterBank[6].history.history3;
-  fVar3 = param_1->FilterBank[6].history.history4;
-  fVar4 = param_1->FilterBank[6].gain;
-  fVar5 = param_1->FilterBank[6].min_cutoff;
-  fVar6 = param_1->FilterBank[6].max_cutoff;
-  fVar7 = param_1->FilterBank[6].currentCutoff;
-  this->FilterBank[6].history.history1 = param_1->FilterBank[6].history.history1;
+  fVar1 = __that->FilterBank[6].history.history2;
+  fVar2 = __that->FilterBank[6].history.history3;
+  fVar3 = __that->FilterBank[6].history.history4;
+  fVar4 = __that->FilterBank[6].gain;
+  fVar5 = __that->FilterBank[6].min_cutoff;
+  fVar6 = __that->FilterBank[6].max_cutoff;
+  fVar7 = __that->FilterBank[6].currentCutoff;
+  this->FilterBank[6].history.history1 = __that->FilterBank[6].history.history1;
   this->FilterBank[6].history.history2 = fVar1;
   this->FilterBank[6].history.history3 = fVar2;
   this->FilterBank[6].history.history4 = fVar3;
@@ -7253,15 +7256,15 @@ CrankcaseAudio::CFilterMultiChannel::operator=
   this->FilterBank[6].min_cutoff = fVar5;
   this->FilterBank[6].max_cutoff = fVar6;
   this->FilterBank[6].currentCutoff = fVar7;
-  this->FilterBank[6].currentQFactor = param_1->FilterBank[6].currentQFactor;
-  fVar1 = param_1->FilterBank[7].t1;
-  fVar2 = param_1->FilterBank[7].t2;
-  fVar3 = param_1->FilterBank[7].t3;
-  fVar4 = param_1->FilterBank[7].coef0;
-  fVar5 = param_1->FilterBank[7].coef1;
-  fVar6 = param_1->FilterBank[7].coef2;
-  fVar7 = param_1->FilterBank[7].coef3;
-  this->FilterBank[7].t0 = param_1->FilterBank[7].t0;
+  this->FilterBank[6].currentQFactor = __that->FilterBank[6].currentQFactor;
+  fVar1 = __that->FilterBank[7].t1;
+  fVar2 = __that->FilterBank[7].t2;
+  fVar3 = __that->FilterBank[7].t3;
+  fVar4 = __that->FilterBank[7].coef0;
+  fVar5 = __that->FilterBank[7].coef1;
+  fVar6 = __that->FilterBank[7].coef2;
+  fVar7 = __that->FilterBank[7].coef3;
+  this->FilterBank[7].t0 = __that->FilterBank[7].t0;
   this->FilterBank[7].t1 = fVar1;
   this->FilterBank[7].t2 = fVar2;
   this->FilterBank[7].t3 = fVar3;
@@ -7269,14 +7272,14 @@ CrankcaseAudio::CFilterMultiChannel::operator=
   this->FilterBank[7].coef1 = fVar5;
   this->FilterBank[7].coef2 = fVar6;
   this->FilterBank[7].coef3 = fVar7;
-  fVar1 = param_1->FilterBank[7].history.history2;
-  fVar2 = param_1->FilterBank[7].history.history3;
-  fVar3 = param_1->FilterBank[7].history.history4;
-  fVar4 = param_1->FilterBank[7].gain;
-  fVar5 = param_1->FilterBank[7].min_cutoff;
-  fVar6 = param_1->FilterBank[7].max_cutoff;
-  fVar7 = param_1->FilterBank[7].currentCutoff;
-  this->FilterBank[7].history.history1 = param_1->FilterBank[7].history.history1;
+  fVar1 = __that->FilterBank[7].history.history2;
+  fVar2 = __that->FilterBank[7].history.history3;
+  fVar3 = __that->FilterBank[7].history.history4;
+  fVar4 = __that->FilterBank[7].gain;
+  fVar5 = __that->FilterBank[7].min_cutoff;
+  fVar6 = __that->FilterBank[7].max_cutoff;
+  fVar7 = __that->FilterBank[7].currentCutoff;
+  this->FilterBank[7].history.history1 = __that->FilterBank[7].history.history1;
   this->FilterBank[7].history.history2 = fVar1;
   this->FilterBank[7].history.history3 = fVar2;
   this->FilterBank[7].history.history4 = fVar3;
@@ -7284,7 +7287,7 @@ CrankcaseAudio::CFilterMultiChannel::operator=
   this->FilterBank[7].min_cutoff = fVar5;
   this->FilterBank[7].max_cutoff = fVar6;
   this->FilterBank[7].currentCutoff = fVar7;
-  this->FilterBank[7].currentQFactor = param_1->FilterBank[7].currentQFactor;
+  this->FilterBank[7].currentQFactor = __that->FilterBank[7].currentQFactor;
   return this;
 }
 
@@ -7293,7 +7296,7 @@ CrankcaseAudio::CFilterMultiChannel::operator=
 
 CFilterMultiChannel * __thiscall
 CrankcaseAudio::CFilterMultiChannel::operator=
-          (CFilterMultiChannel *this,CFilterMultiChannel *param_1)
+          (CFilterMultiChannel *this,CFilterMultiChannel *__that)
 
 {
   undefined8 uVar1;
@@ -7308,7 +7311,7 @@ CrankcaseAudio::CFilterMultiChannel::operator=
   lVar8 = 4;
   pCVar5 = this;
   do {
-    pCVar7 = param_1;
+    pCVar7 = __that;
     pCVar6 = pCVar5;
     fVar2 = pCVar7->FilterBank[0].t0;
     fVar3 = pCVar7->FilterBank[0].t1;
@@ -7367,7 +7370,7 @@ CrankcaseAudio::CFilterMultiChannel::operator=
     pCVar6->FilterBank[1].min_cutoff = fVar4;
     lVar8 = lVar8 + -1;
     pCVar5 = (CFilterMultiChannel *)&pCVar6->FilterBank[1].max_cutoff;
-    param_1 = (CFilterMultiChannel *)&pCVar7->FilterBank[1].max_cutoff;
+    __that = (CFilterMultiChannel *)&pCVar7->FilterBank[1].max_cutoff;
   } while (lVar8 != 0);
   fVar2 = pCVar7->FilterBank[1].currentCutoff;
   uVar1 = *(undefined8 *)&pCVar7->FilterBank[1].currentQFactor;
@@ -7390,27 +7393,27 @@ CrankcaseAudio::CFilterMultiChannel::operator=
 
 EngineSimulationControlData * __thiscall
 CrankcaseAudio::EngineSimulationControlData::operator=
-          (EngineSimulationControlData *this,EngineSimulationControlData *param_1)
+          (EngineSimulationControlData *this,EngineSimulationControlData *__that)
 
 {
-  this->EndianStatus = param_1->EndianStatus;
-  this->SizeOf = param_1->SizeOf;
-  this->UpShiftDuration = param_1->UpShiftDuration;
-  this->UpShiftAttackDuration = param_1->UpShiftAttackDuration;
-  this->UpShiftAttackVolumeSpike = param_1->UpShiftAttackVolumeSpike;
-  this->UpShiftAttackRPM = param_1->UpShiftAttackRPM;
-  this->UpShiftAttackThrottleTime = param_1->UpShiftAttackThrottleTime;
-  this->UpShiftWobbleEnabled = param_1->UpShiftWobbleEnabled;
-  this->UpShiftWobblePitchFreq = param_1->UpShiftWobblePitchFreq;
-  this->UpShiftWobblePitchAmp = param_1->UpShiftWobblePitchAmp;
-  this->UpShiftWobbleVolFreq = param_1->UpShiftWobbleVolFreq;
-  this->UpShiftWobbleVolAmp = param_1->UpShiftWobbleVolAmp;
-  this->UpShiftWobbleDuration = param_1->UpShiftWobbleDuration;
-  this->DownShiftDuration = param_1->DownShiftDuration;
-  this->PopDuration = param_1->PopDuration;
-  this->ClutchRPMSpike = param_1->ClutchRPMSpike;
-  this->ClutchRPMSpikeDuration = param_1->ClutchRPMSpikeDuration;
-  this->ClutchRPMMergeTime = param_1->ClutchRPMMergeTime;
+  this->EndianStatus = __that->EndianStatus;
+  this->SizeOf = __that->SizeOf;
+  this->UpShiftDuration = __that->UpShiftDuration;
+  this->UpShiftAttackDuration = __that->UpShiftAttackDuration;
+  this->UpShiftAttackVolumeSpike = __that->UpShiftAttackVolumeSpike;
+  this->UpShiftAttackRPM = __that->UpShiftAttackRPM;
+  this->UpShiftAttackThrottleTime = __that->UpShiftAttackThrottleTime;
+  this->UpShiftWobbleEnabled = __that->UpShiftWobbleEnabled;
+  this->UpShiftWobblePitchFreq = __that->UpShiftWobblePitchFreq;
+  this->UpShiftWobblePitchAmp = __that->UpShiftWobblePitchAmp;
+  this->UpShiftWobbleVolFreq = __that->UpShiftWobbleVolFreq;
+  this->UpShiftWobbleVolAmp = __that->UpShiftWobbleVolAmp;
+  this->UpShiftWobbleDuration = __that->UpShiftWobbleDuration;
+  this->DownShiftDuration = __that->DownShiftDuration;
+  this->PopDuration = __that->PopDuration;
+  this->ClutchRPMSpike = __that->ClutchRPMSpike;
+  this->ClutchRPMSpikeDuration = __that->ClutchRPMSpikeDuration;
+  this->ClutchRPMMergeTime = __that->ClutchRPMMergeTime;
   return this;
 }
 
@@ -7419,7 +7422,7 @@ CrankcaseAudio::EngineSimulationControlData::operator=
 
 EngineSimulationControlData * __thiscall
 CrankcaseAudio::EngineSimulationControlData::operator=
-          (EngineSimulationControlData *this,EngineSimulationControlData *param_1)
+          (EngineSimulationControlData *this,EngineSimulationControlData *__that)
 
 {
   ushort uVar1;
@@ -7433,16 +7436,16 @@ CrankcaseAudio::EngineSimulationControlData::operator=
   float fVar9;
   float fVar10;
   
-  uVar1 = param_1->SizeOf;
-  fVar2 = param_1->UpShiftDuration;
-  fVar3 = param_1->UpShiftAttackDuration;
-  fVar4 = param_1->UpShiftAttackVolumeSpike;
-  fVar5 = param_1->UpShiftAttackRPM;
-  fVar6 = param_1->UpShiftAttackThrottleTime;
-  bVar7 = param_1->UpShiftWobbleEnabled;
-  uVar8 = *(undefined3 *)&param_1->field_0x19;
-  fVar9 = param_1->UpShiftWobblePitchFreq;
-  this->EndianStatus = param_1->EndianStatus;
+  uVar1 = __that->SizeOf;
+  fVar2 = __that->UpShiftDuration;
+  fVar3 = __that->UpShiftAttackDuration;
+  fVar4 = __that->UpShiftAttackVolumeSpike;
+  fVar5 = __that->UpShiftAttackRPM;
+  fVar6 = __that->UpShiftAttackThrottleTime;
+  bVar7 = __that->UpShiftWobbleEnabled;
+  uVar8 = *(undefined3 *)&__that->field_0x19;
+  fVar9 = __that->UpShiftWobblePitchFreq;
+  this->EndianStatus = __that->EndianStatus;
   this->SizeOf = uVar1;
   this->UpShiftDuration = fVar2;
   this->UpShiftAttackDuration = fVar3;
@@ -7452,14 +7455,14 @@ CrankcaseAudio::EngineSimulationControlData::operator=
   this->UpShiftWobbleEnabled = bVar7;
   *(undefined3 *)&this->field_0x19 = uVar8;
   this->UpShiftWobblePitchFreq = fVar9;
-  fVar2 = param_1->UpShiftWobbleVolFreq;
-  fVar3 = param_1->UpShiftWobbleVolAmp;
-  fVar4 = param_1->UpShiftWobbleDuration;
-  fVar5 = param_1->DownShiftDuration;
-  fVar6 = param_1->PopDuration;
-  fVar9 = param_1->ClutchRPMSpike;
-  fVar10 = param_1->ClutchRPMSpikeDuration;
-  this->UpShiftWobblePitchAmp = param_1->UpShiftWobblePitchAmp;
+  fVar2 = __that->UpShiftWobbleVolFreq;
+  fVar3 = __that->UpShiftWobbleVolAmp;
+  fVar4 = __that->UpShiftWobbleDuration;
+  fVar5 = __that->DownShiftDuration;
+  fVar6 = __that->PopDuration;
+  fVar9 = __that->ClutchRPMSpike;
+  fVar10 = __that->ClutchRPMSpikeDuration;
+  this->UpShiftWobblePitchAmp = __that->UpShiftWobblePitchAmp;
   this->UpShiftWobbleVolFreq = fVar2;
   this->UpShiftWobbleVolAmp = fVar3;
   this->UpShiftWobbleDuration = fVar4;
@@ -7467,7 +7470,7 @@ CrankcaseAudio::EngineSimulationControlData::operator=
   this->PopDuration = fVar6;
   this->ClutchRPMSpike = fVar9;
   this->ClutchRPMSpikeDuration = fVar10;
-  this->ClutchRPMMergeTime = param_1->ClutchRPMMergeTime;
+  this->ClutchRPMMergeTime = __that->ClutchRPMMergeTime;
   return this;
 }
 
@@ -7475,7 +7478,7 @@ CrankcaseAudio::EngineSimulationControlData::operator=
 // 1434DA3E0  operator=  (line unknown)
 
 GrainFileHeader * __thiscall
-CrankcaseAudio::GrainFileHeader::operator=(GrainFileHeader *this,GrainFileHeader *param_1)
+CrankcaseAudio::GrainFileHeader::operator=(GrainFileHeader *this,GrainFileHeader *__that)
 
 {
   ushort uVar1;
@@ -7487,30 +7490,30 @@ CrankcaseAudio::GrainFileHeader::operator=(GrainFileHeader *this,GrainFileHeader
   float fVar7;
   int iVar8;
   
-  this->ID[0] = param_1->ID[0];
-  this->ID[1] = param_1->ID[1];
-  this->ID[2] = param_1->ID[2];
-  this->ID[3] = param_1->ID[3];
-  this->ID[4] = param_1->ID[4];
-  this->EndianStatus = param_1->EndianStatus;
-  this->Version = param_1->Version;
-  this->SizeOf = param_1->SizeOf;
-  this->MetaDataSize = param_1->MetaDataSize;
-  this->NumberOfGrains = param_1->NumberOfGrains;
-  this->RampType = param_1->RampType;
-  this->MinFrequency = param_1->MinFrequency;
-  this->MaxFrequency = param_1->MaxFrequency;
-  this->Duration = param_1->Duration;
-  this->SamplingRate = param_1->SamplingRate;
-  uVar1 = (param_1->ControlData).SizeOf;
-  iVar2 = (param_1->ControlData).isValid;
-  fVar3 = (param_1->ControlData).LoadVolumeOff;
-  fVar4 = (param_1->ControlData).LoadVolumeOn;
-  fVar5 = (param_1->ControlData).RampVsLoopMaxWetDry;
-  fVar6 = (param_1->ControlData).RampVsLoopMinWetDry;
-  fVar7 = (param_1->ControlData).RampVsLoopSensitivity;
-  iVar8 = (param_1->ControlData).LoopCrossfadeStyle;
-  (this->ControlData).EndianStatus = (param_1->ControlData).EndianStatus;
+  this->ID[0] = __that->ID[0];
+  this->ID[1] = __that->ID[1];
+  this->ID[2] = __that->ID[2];
+  this->ID[3] = __that->ID[3];
+  this->ID[4] = __that->ID[4];
+  this->EndianStatus = __that->EndianStatus;
+  this->Version = __that->Version;
+  this->SizeOf = __that->SizeOf;
+  this->MetaDataSize = __that->MetaDataSize;
+  this->NumberOfGrains = __that->NumberOfGrains;
+  this->RampType = __that->RampType;
+  this->MinFrequency = __that->MinFrequency;
+  this->MaxFrequency = __that->MaxFrequency;
+  this->Duration = __that->Duration;
+  this->SamplingRate = __that->SamplingRate;
+  uVar1 = (__that->ControlData).SizeOf;
+  iVar2 = (__that->ControlData).isValid;
+  fVar3 = (__that->ControlData).LoadVolumeOff;
+  fVar4 = (__that->ControlData).LoadVolumeOn;
+  fVar5 = (__that->ControlData).RampVsLoopMaxWetDry;
+  fVar6 = (__that->ControlData).RampVsLoopMinWetDry;
+  fVar7 = (__that->ControlData).RampVsLoopSensitivity;
+  iVar8 = (__that->ControlData).LoopCrossfadeStyle;
+  (this->ControlData).EndianStatus = (__that->ControlData).EndianStatus;
   (this->ControlData).SizeOf = uVar1;
   (this->ControlData).isValid = iVar2;
   (this->ControlData).LoadVolumeOff = fVar3;
@@ -7519,9 +7522,9 @@ CrankcaseAudio::GrainFileHeader::operator=(GrainFileHeader *this,GrainFileHeader
   (this->ControlData).RampVsLoopMinWetDry = fVar6;
   (this->ControlData).RampVsLoopSensitivity = fVar7;
   (this->ControlData).LoopCrossfadeStyle = iVar8;
-  (this->ControlData).GrainWidth = (param_1->ControlData).GrainWidth;
-  this->pGrains = param_1->pGrains;
-  this->pSampleFile = param_1->pSampleFile;
+  (this->ControlData).GrainWidth = (__that->ControlData).GrainWidth;
+  this->pGrains = __that->pGrains;
+  this->pSampleFile = __that->pSampleFile;
   return this;
 }
 
@@ -7529,7 +7532,7 @@ CrankcaseAudio::GrainFileHeader::operator=(GrainFileHeader *this,GrainFileHeader
 // 1434DA490  operator=  (line unknown)
 
 GrainFileHeader * __thiscall
-CrankcaseAudio::GrainFileHeader::operator=(GrainFileHeader *this,GrainFileHeader *param_1)
+CrankcaseAudio::GrainFileHeader::operator=(GrainFileHeader *this,GrainFileHeader *__that)
 
 {
   PtrWrapper<CrankcaseAudio::GrainHeader> PVar1;
@@ -7553,20 +7556,20 @@ CrankcaseAudio::GrainFileHeader::operator=(GrainFileHeader *this,GrainFileHeader
   float fVar19;
   int iVar20;
   
-  cVar3 = param_1->ID[1];
-  cVar4 = param_1->ID[2];
-  cVar5 = param_1->ID[3];
-  cVar6 = param_1->ID[4];
-  uVar7 = param_1->field_0x5;
-  uVar8 = param_1->EndianStatus;
-  uVar9 = param_1->Version;
-  uVar10 = param_1->SizeOf;
-  uVar11 = *(undefined2 *)&param_1->field_0xe;
-  uVar12 = param_1->MetaDataSize;
-  iVar13 = param_1->NumberOfGrains;
-  eVar14 = param_1->RampType;
-  fVar15 = param_1->MinFrequency;
-  this->ID[0] = param_1->ID[0];
+  cVar3 = __that->ID[1];
+  cVar4 = __that->ID[2];
+  cVar5 = __that->ID[3];
+  cVar6 = __that->ID[4];
+  uVar7 = __that->field_0x5;
+  uVar8 = __that->EndianStatus;
+  uVar9 = __that->Version;
+  uVar10 = __that->SizeOf;
+  uVar11 = *(undefined2 *)&__that->field_0xe;
+  uVar12 = __that->MetaDataSize;
+  iVar13 = __that->NumberOfGrains;
+  eVar14 = __that->RampType;
+  fVar15 = __that->MinFrequency;
+  this->ID[0] = __that->ID[0];
   this->ID[1] = cVar3;
   this->ID[2] = cVar4;
   this->ID[3] = cVar5;
@@ -7580,15 +7583,15 @@ CrankcaseAudio::GrainFileHeader::operator=(GrainFileHeader *this,GrainFileHeader
   this->NumberOfGrains = iVar13;
   this->RampType = eVar14;
   this->MinFrequency = fVar15;
-  fVar15 = param_1->Duration;
-  fVar16 = param_1->SamplingRate;
-  uVar8 = (param_1->ControlData).EndianStatus;
-  uVar10 = (param_1->ControlData).SizeOf;
-  iVar13 = (param_1->ControlData).isValid;
-  fVar17 = (param_1->ControlData).LoadVolumeOff;
-  fVar18 = (param_1->ControlData).LoadVolumeOn;
-  fVar19 = (param_1->ControlData).RampVsLoopMaxWetDry;
-  this->MaxFrequency = param_1->MaxFrequency;
+  fVar15 = __that->Duration;
+  fVar16 = __that->SamplingRate;
+  uVar8 = (__that->ControlData).EndianStatus;
+  uVar10 = (__that->ControlData).SizeOf;
+  iVar13 = (__that->ControlData).isValid;
+  fVar17 = (__that->ControlData).LoadVolumeOff;
+  fVar18 = (__that->ControlData).LoadVolumeOn;
+  fVar19 = (__that->ControlData).RampVsLoopMaxWetDry;
+  this->MaxFrequency = __that->MaxFrequency;
   this->Duration = fVar15;
   this->SamplingRate = fVar16;
   (this->ControlData).EndianStatus = uVar8;
@@ -7597,12 +7600,12 @@ CrankcaseAudio::GrainFileHeader::operator=(GrainFileHeader *this,GrainFileHeader
   (this->ControlData).LoadVolumeOff = fVar17;
   (this->ControlData).LoadVolumeOn = fVar18;
   (this->ControlData).RampVsLoopMaxWetDry = fVar19;
-  fVar15 = (param_1->ControlData).RampVsLoopSensitivity;
-  iVar13 = (param_1->ControlData).LoopCrossfadeStyle;
-  iVar20 = (param_1->ControlData).GrainWidth;
-  PVar1 = param_1->pGrains;
-  PVar2 = param_1->pSampleFile;
-  (this->ControlData).RampVsLoopMinWetDry = (param_1->ControlData).RampVsLoopMinWetDry;
+  fVar15 = (__that->ControlData).RampVsLoopSensitivity;
+  iVar13 = (__that->ControlData).LoopCrossfadeStyle;
+  iVar20 = (__that->ControlData).GrainWidth;
+  PVar1 = __that->pGrains;
+  PVar2 = __that->pSampleFile;
+  (this->ControlData).RampVsLoopMinWetDry = (__that->ControlData).RampVsLoopMinWetDry;
   (this->ControlData).RampVsLoopSensitivity = fVar15;
   (this->ControlData).LoopCrossfadeStyle = iVar13;
   (this->ControlData).GrainWidth = iVar20;
@@ -7615,13 +7618,13 @@ CrankcaseAudio::GrainFileHeader::operator=(GrainFileHeader *this,GrainFileHeader
 // 1434DA4C0  operator=  (line unknown)
 
 GrainHeader * __thiscall
-CrankcaseAudio::GrainHeader::operator=(GrainHeader *this,GrainHeader *param_1)
+CrankcaseAudio::GrainHeader::operator=(GrainHeader *this,GrainHeader *__that)
 
 {
-  this->Index = param_1->Index;
-  this->SizeOfGrain = param_1->SizeOfGrain;
-  this->Frequency = param_1->Frequency;
-  this->OffsetIntoWav = param_1->OffsetIntoWav;
+  this->Index = __that->Index;
+  this->SizeOfGrain = __that->SizeOfGrain;
+  this->Frequency = __that->Frequency;
+  this->OffsetIntoWav = __that->OffsetIntoWav;
   return this;
 }
 
@@ -7629,18 +7632,18 @@ CrankcaseAudio::GrainHeader::operator=(GrainHeader *this,GrainHeader *param_1)
 // 1434DA4F0  operator=  (line unknown)
 
 GrainHeader * __thiscall
-CrankcaseAudio::GrainHeader::operator=(GrainHeader *this,GrainHeader *param_1)
+CrankcaseAudio::GrainHeader::operator=(GrainHeader *this,GrainHeader *__that)
 
 {
   ushort uVar1;
   float fVar2;
   
-  uVar1 = param_1->SizeOfGrain;
-  fVar2 = param_1->Frequency;
-  this->Index = param_1->Index;
+  uVar1 = __that->SizeOfGrain;
+  fVar2 = __that->Frequency;
+  this->Index = __that->Index;
   this->SizeOfGrain = uVar1;
   this->Frequency = fVar2;
-  this->OffsetIntoWav = param_1->OffsetIntoWav;
+  this->OffsetIntoWav = __that->OffsetIntoWav;
   return this;
 }
 
@@ -7649,19 +7652,19 @@ CrankcaseAudio::GrainHeader::operator=(GrainHeader *this,GrainHeader *param_1)
 
 GranularModelControlData * __thiscall
 CrankcaseAudio::GranularModelControlData::operator=
-          (GranularModelControlData *this,GranularModelControlData *param_1)
+          (GranularModelControlData *this,GranularModelControlData *__that)
 
 {
-  this->EndianStatus = param_1->EndianStatus;
-  this->SizeOf = param_1->SizeOf;
-  this->isValid = param_1->isValid;
-  this->LoadVolumeOff = param_1->LoadVolumeOff;
-  this->LoadVolumeOn = param_1->LoadVolumeOn;
-  this->RampVsLoopMaxWetDry = param_1->RampVsLoopMaxWetDry;
-  this->RampVsLoopMinWetDry = param_1->RampVsLoopMinWetDry;
-  this->RampVsLoopSensitivity = param_1->RampVsLoopSensitivity;
-  this->LoopCrossfadeStyle = param_1->LoopCrossfadeStyle;
-  this->GrainWidth = param_1->GrainWidth;
+  this->EndianStatus = __that->EndianStatus;
+  this->SizeOf = __that->SizeOf;
+  this->isValid = __that->isValid;
+  this->LoadVolumeOff = __that->LoadVolumeOff;
+  this->LoadVolumeOn = __that->LoadVolumeOn;
+  this->RampVsLoopMaxWetDry = __that->RampVsLoopMaxWetDry;
+  this->RampVsLoopMinWetDry = __that->RampVsLoopMinWetDry;
+  this->RampVsLoopSensitivity = __that->RampVsLoopSensitivity;
+  this->LoopCrossfadeStyle = __that->LoopCrossfadeStyle;
+  this->GrainWidth = __that->GrainWidth;
   return this;
 }
 
@@ -7670,7 +7673,7 @@ CrankcaseAudio::GranularModelControlData::operator=
 
 GranularModelControlData * __thiscall
 CrankcaseAudio::GranularModelControlData::operator=
-          (GranularModelControlData *this,GranularModelControlData *param_1)
+          (GranularModelControlData *this,GranularModelControlData *__that)
 
 {
   ushort uVar1;
@@ -7682,15 +7685,15 @@ CrankcaseAudio::GranularModelControlData::operator=
   float fVar7;
   int iVar8;
   
-  uVar1 = param_1->SizeOf;
-  iVar2 = param_1->isValid;
-  fVar3 = param_1->LoadVolumeOff;
-  fVar4 = param_1->LoadVolumeOn;
-  fVar5 = param_1->RampVsLoopMaxWetDry;
-  fVar6 = param_1->RampVsLoopMinWetDry;
-  fVar7 = param_1->RampVsLoopSensitivity;
-  iVar8 = param_1->LoopCrossfadeStyle;
-  this->EndianStatus = param_1->EndianStatus;
+  uVar1 = __that->SizeOf;
+  iVar2 = __that->isValid;
+  fVar3 = __that->LoadVolumeOff;
+  fVar4 = __that->LoadVolumeOn;
+  fVar5 = __that->RampVsLoopMaxWetDry;
+  fVar6 = __that->RampVsLoopMinWetDry;
+  fVar7 = __that->RampVsLoopSensitivity;
+  iVar8 = __that->LoopCrossfadeStyle;
+  this->EndianStatus = __that->EndianStatus;
   this->SizeOf = uVar1;
   this->isValid = iVar2;
   this->LoadVolumeOff = fVar3;
@@ -7699,7 +7702,7 @@ CrankcaseAudio::GranularModelControlData::operator=
   this->RampVsLoopMinWetDry = fVar6;
   this->RampVsLoopSensitivity = fVar7;
   this->LoopCrossfadeStyle = iVar8;
-  this->GrainWidth = param_1->GrainWidth;
+  this->GrainWidth = __that->GrainWidth;
   return this;
 }
 
@@ -7707,21 +7710,21 @@ CrankcaseAudio::GranularModelControlData::operator=
 // 1434DA590  operator=  (line unknown)
 
 RampFileHeader * __thiscall
-CrankcaseAudio::RampFileHeader::operator=(RampFileHeader *this,RampFileHeader *param_1)
+CrankcaseAudio::RampFileHeader::operator=(RampFileHeader *this,RampFileHeader *__that)
 
 {
-  this->ID[0] = param_1->ID[0];
-  this->ID[1] = param_1->ID[1];
-  this->ID[2] = param_1->ID[2];
-  this->ID[3] = param_1->ID[3];
-  this->ID[4] = param_1->ID[4];
-  this->Version = param_1->Version;
-  this->EndianStatus = param_1->EndianStatus;
-  this->SizeOf = param_1->SizeOf;
-  this->MinMixRatio = param_1->MinMixRatio;
-  this->MaxMixRatio = param_1->MaxMixRatio;
-  this->pLoopSampleBank = param_1->pLoopSampleBank;
-  this->pGrainFile = param_1->pGrainFile;
+  this->ID[0] = __that->ID[0];
+  this->ID[1] = __that->ID[1];
+  this->ID[2] = __that->ID[2];
+  this->ID[3] = __that->ID[3];
+  this->ID[4] = __that->ID[4];
+  this->Version = __that->Version;
+  this->EndianStatus = __that->EndianStatus;
+  this->SizeOf = __that->SizeOf;
+  this->MinMixRatio = __that->MinMixRatio;
+  this->MaxMixRatio = __that->MaxMixRatio;
+  this->pLoopSampleBank = __that->pLoopSampleBank;
+  this->pGrainFile = __that->pGrainFile;
   return this;
 }
 
@@ -7729,7 +7732,7 @@ CrankcaseAudio::RampFileHeader::operator=(RampFileHeader *this,RampFileHeader *p
 // 1434DA600  operator=  (line unknown)
 
 RampFileHeader * __thiscall
-CrankcaseAudio::RampFileHeader::operator=(RampFileHeader *this,RampFileHeader *param_1)
+CrankcaseAudio::RampFileHeader::operator=(RampFileHeader *this,RampFileHeader *__that)
 
 {
   PtrWrapper<CrankcaseAudio::SampleBank> PVar1;
@@ -7744,18 +7747,18 @@ CrankcaseAudio::RampFileHeader::operator=(RampFileHeader *this,RampFileHeader *p
   float fVar10;
   float fVar11;
   
-  cVar2 = param_1->ID[1];
-  cVar3 = param_1->ID[2];
-  cVar4 = param_1->ID[3];
-  cVar5 = param_1->ID[4];
-  uVar6 = *(undefined3 *)&param_1->field_0x5;
-  uVar7 = param_1->Version;
-  uVar8 = param_1->EndianStatus;
-  uVar9 = param_1->SizeOf;
-  fVar10 = param_1->MinMixRatio;
-  fVar11 = param_1->MaxMixRatio;
-  PVar1 = param_1->pLoopSampleBank;
-  this->ID[0] = param_1->ID[0];
+  cVar2 = __that->ID[1];
+  cVar3 = __that->ID[2];
+  cVar4 = __that->ID[3];
+  cVar5 = __that->ID[4];
+  uVar6 = *(undefined3 *)&__that->field_0x5;
+  uVar7 = __that->Version;
+  uVar8 = __that->EndianStatus;
+  uVar9 = __that->SizeOf;
+  fVar10 = __that->MinMixRatio;
+  fVar11 = __that->MaxMixRatio;
+  PVar1 = __that->pLoopSampleBank;
+  this->ID[0] = __that->ID[0];
   this->ID[1] = cVar2;
   this->ID[2] = cVar3;
   this->ID[3] = cVar4;
@@ -7767,33 +7770,33 @@ CrankcaseAudio::RampFileHeader::operator=(RampFileHeader *this,RampFileHeader *p
   this->MinMixRatio = fVar10;
   this->MaxMixRatio = fVar11;
   this->pLoopSampleBank = PVar1;
-  this->pGrainFile = param_1->pGrainFile;
+  this->pGrainFile = __that->pGrainFile;
   return this;
 }
 
 
 // 1434DA620  operator=  (line unknown)
 
-SampleBank * __thiscall CrankcaseAudio::SampleBank::operator=(SampleBank *this,SampleBank *param_1)
+SampleBank * __thiscall CrankcaseAudio::SampleBank::operator=(SampleBank *this,SampleBank *__that)
 
 {
-  this->ID[0] = param_1->ID[0];
-  this->ID[1] = param_1->ID[1];
-  this->ID[2] = param_1->ID[2];
-  this->ID[3] = param_1->ID[3];
-  this->ID[4] = param_1->ID[4];
-  this->Version = param_1->Version;
-  this->EndianStatus = param_1->EndianStatus;
-  this->SizeOf = param_1->SizeOf;
-  this->NumberOfSamples = param_1->NumberOfSamples;
-  this->pSampleFileArray = param_1->pSampleFileArray;
+  this->ID[0] = __that->ID[0];
+  this->ID[1] = __that->ID[1];
+  this->ID[2] = __that->ID[2];
+  this->ID[3] = __that->ID[3];
+  this->ID[4] = __that->ID[4];
+  this->Version = __that->Version;
+  this->EndianStatus = __that->EndianStatus;
+  this->SizeOf = __that->SizeOf;
+  this->NumberOfSamples = __that->NumberOfSamples;
+  this->pSampleFileArray = __that->pSampleFileArray;
   return this;
 }
 
 
 // 1434DA680  operator=  (line unknown)
 
-SampleBank * __thiscall CrankcaseAudio::SampleBank::operator=(SampleBank *this,SampleBank *param_1)
+SampleBank * __thiscall CrankcaseAudio::SampleBank::operator=(SampleBank *this,SampleBank *__that)
 
 {
   char cVar1;
@@ -7806,15 +7809,15 @@ SampleBank * __thiscall CrankcaseAudio::SampleBank::operator=(SampleBank *this,S
   ushort uVar8;
   undefined2 uVar9;
   
-  cVar1 = param_1->ID[1];
-  cVar2 = param_1->ID[2];
-  cVar3 = param_1->ID[3];
-  cVar4 = param_1->ID[4];
-  uVar5 = *(undefined3 *)&param_1->field_0x5;
-  uVar6 = param_1->Version;
-  uVar7 = param_1->EndianStatus;
-  uVar8 = param_1->SizeOf;
-  this->ID[0] = param_1->ID[0];
+  cVar1 = __that->ID[1];
+  cVar2 = __that->ID[2];
+  cVar3 = __that->ID[3];
+  cVar4 = __that->ID[4];
+  uVar5 = *(undefined3 *)&__that->field_0x5;
+  uVar6 = __that->Version;
+  uVar7 = __that->EndianStatus;
+  uVar8 = __that->SizeOf;
+  this->ID[0] = __that->ID[0];
   this->ID[1] = cVar1;
   this->ID[2] = cVar2;
   this->ID[3] = cVar3;
@@ -7823,43 +7826,43 @@ SampleBank * __thiscall CrankcaseAudio::SampleBank::operator=(SampleBank *this,S
   this->Version = uVar6;
   this->EndianStatus = uVar7;
   this->SizeOf = uVar8;
-  uVar7 = (param_1->pSampleFileArray).EndianStatus;
-  uVar9 = *(undefined2 *)&(param_1->pSampleFileArray).field_0x2;
-  this->NumberOfSamples = param_1->NumberOfSamples;
+  uVar7 = (__that->pSampleFileArray).EndianStatus;
+  uVar9 = *(undefined2 *)&(__that->pSampleFileArray).field_0x2;
+  this->NumberOfSamples = __that->NumberOfSamples;
   (this->pSampleFileArray).EndianStatus = uVar7;
   *(undefined2 *)&(this->pSampleFileArray).field_0x2 = uVar9;
-  (this->pSampleFileArray).DataOffset = (param_1->pSampleFileArray).DataOffset;
+  (this->pSampleFileArray).DataOffset = (__that->pSampleFileArray).DataOffset;
   return this;
 }
 
 
 // 1434DA6B0  operator=  (line unknown)
 
-SampleFile * __thiscall CrankcaseAudio::SampleFile::operator=(SampleFile *this,SampleFile *param_1)
+SampleFile * __thiscall CrankcaseAudio::SampleFile::operator=(SampleFile *this,SampleFile *__that)
 
 {
-  this->ID[0] = param_1->ID[0];
-  this->ID[1] = param_1->ID[1];
-  this->ID[2] = param_1->ID[2];
-  this->ID[3] = param_1->ID[3];
-  this->ID[4] = param_1->ID[4];
-  this->Version = param_1->Version;
-  this->Channels = param_1->Channels;
-  this->Frequency = param_1->Frequency;
-  this->NumberOfGrains = param_1->NumberOfGrains;
-  this->EndianStatus = param_1->EndianStatus;
-  this->SizeOf = param_1->SizeOf;
-  this->SampleRate = param_1->SampleRate;
-  this->DataLength = param_1->DataLength;
-  this->CompressedDataLength = param_1->CompressedDataLength;
-  this->pCompressedData = param_1->pCompressedData;
+  this->ID[0] = __that->ID[0];
+  this->ID[1] = __that->ID[1];
+  this->ID[2] = __that->ID[2];
+  this->ID[3] = __that->ID[3];
+  this->ID[4] = __that->ID[4];
+  this->Version = __that->Version;
+  this->Channels = __that->Channels;
+  this->Frequency = __that->Frequency;
+  this->NumberOfGrains = __that->NumberOfGrains;
+  this->EndianStatus = __that->EndianStatus;
+  this->SizeOf = __that->SizeOf;
+  this->SampleRate = __that->SampleRate;
+  this->DataLength = __that->DataLength;
+  this->CompressedDataLength = __that->CompressedDataLength;
+  this->pCompressedData = __that->pCompressedData;
   return this;
 }
 
 
 // 1434DA740  operator=  (line unknown)
 
-SampleFile * __thiscall CrankcaseAudio::SampleFile::operator=(SampleFile *this,SampleFile *param_1)
+SampleFile * __thiscall CrankcaseAudio::SampleFile::operator=(SampleFile *this,SampleFile *__that)
 
 {
   PtrWrapper<unsigned_char> PVar1;
@@ -7877,20 +7880,20 @@ SampleFile * __thiscall CrankcaseAudio::SampleFile::operator=(SampleFile *this,S
   ushort uVar13;
   int iVar14;
   
-  cVar2 = param_1->ID[1];
-  cVar3 = param_1->ID[2];
-  cVar4 = param_1->ID[3];
-  cVar5 = param_1->ID[4];
-  uVar6 = *(undefined3 *)&param_1->field_0x5;
-  uVar7 = param_1->Version;
-  uVar8 = param_1->Channels;
-  uVar9 = *(undefined2 *)&param_1->field_0xe;
-  fVar10 = param_1->Frequency;
-  iVar11 = param_1->NumberOfGrains;
-  uVar12 = param_1->EndianStatus;
-  uVar13 = param_1->SizeOf;
-  iVar14 = param_1->SampleRate;
-  this->ID[0] = param_1->ID[0];
+  cVar2 = __that->ID[1];
+  cVar3 = __that->ID[2];
+  cVar4 = __that->ID[3];
+  cVar5 = __that->ID[4];
+  uVar6 = *(undefined3 *)&__that->field_0x5;
+  uVar7 = __that->Version;
+  uVar8 = __that->Channels;
+  uVar9 = *(undefined2 *)&__that->field_0xe;
+  fVar10 = __that->Frequency;
+  iVar11 = __that->NumberOfGrains;
+  uVar12 = __that->EndianStatus;
+  uVar13 = __that->SizeOf;
+  iVar14 = __that->SampleRate;
+  this->ID[0] = __that->ID[0];
   this->ID[1] = cVar2;
   this->ID[2] = cVar3;
   this->ID[3] = cVar4;
@@ -7904,9 +7907,9 @@ SampleFile * __thiscall CrankcaseAudio::SampleFile::operator=(SampleFile *this,S
   this->EndianStatus = uVar12;
   this->SizeOf = uVar13;
   this->SampleRate = iVar14;
-  iVar11 = param_1->CompressedDataLength;
-  PVar1 = param_1->pCompressedData;
-  this->DataLength = param_1->DataLength;
+  iVar11 = __that->CompressedDataLength;
+  PVar1 = __that->pCompressedData;
+  this->DataLength = __that->DataLength;
   this->CompressedDataLength = iVar11;
   this->pCompressedData = PVar1;
   return this;

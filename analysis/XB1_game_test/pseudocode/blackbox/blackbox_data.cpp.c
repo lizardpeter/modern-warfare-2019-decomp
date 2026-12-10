@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1417FFEC0  BB_Copy  (blackbox/blackbox_data.h:60)
 
-void __cdecl BB_Copy(bb_msg_t *param_1,void *param_2,ulong64 param_3)
+void __cdecl BB_Copy(bb_msg_t *msg,void *_data,ulong64 len)
 
 {
   uint uVar1;
@@ -24,24 +24,23 @@ void __cdecl BB_Copy(bb_msg_t *param_1,void *param_2,ulong64 param_3)
   uint uVar3;
   int iVar4;
   
-  if (param_1->pppHashTable == (uchar *)0x0) {
-    if ((param_1->overflow == false) &&
-       (param_1->cursize + param_3 <= (ulonglong)(longlong)param_1->maxsize)) {
-      uVar3 = truncate_cast<unsigned_int,unsigned___int64>(param_1->cursize);
+  if (msg->pppHashTable == (uchar *)0x0) {
+    if ((msg->overflow == false) && (msg->cursize + len <= (ulonglong)(longlong)msg->maxsize)) {
+      uVar3 = truncate_cast<unsigned_int,unsigned___int64>(msg->cursize);
       iVar4 = 0;
-      if (param_3 != 0) {
-        puVar2 = param_1->data;
+      if (len != 0) {
+        puVar2 = msg->data;
         do {
           uVar1 = iVar4 + uVar3;
           iVar4 = iVar4 + 1;
-          puVar2[uVar1] = *(uchar *)param_2;
-          param_2 = (void *)((longlong)param_2 + 1);
-        } while ((ulonglong)(longlong)iVar4 < param_3);
+          puVar2[uVar1] = *(uchar *)_data;
+          _data = (void *)((longlong)_data + 1);
+        } while ((ulonglong)(longlong)iVar4 < len);
       }
-      param_1->cursize = param_1->cursize + param_3;
+      msg->cursize = msg->cursize + len;
       return;
     }
-    param_1->overflow = true;
+    msg->overflow = true;
   }
   return;
 }
@@ -79,16 +78,16 @@ void __cdecl BB_ClearStringCache(void)
 
 // 1418006C0  BB_HashString  (blackbox/blackbox_data.cpp:84)
 
-uint __cdecl BB_HashString(char *param_1,ulong64 param_2)
+uint __cdecl BB_HashString(char *str,ulong64 len)
 
 {
   char cVar1;
   uint uVar2;
   
   uVar2 = 0x1505;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    cVar1 = *param_1;
-    param_1 = param_1 + 1;
+  for (; len != 0; len = len - 1) {
+    cVar1 = *str;
+    str = str + 1;
     uVar2 = uVar2 * 0x21 + (int)cVar1;
   }
   return uVar2;
@@ -101,7 +100,7 @@ uint __cdecl BB_HashString(char *param_1,ulong64 param_2)
 // global s_stringMisses 14f8ee194 HighGlobal uint (4)
 // global s_stringCollisions 14f8ee19c HighGlobal uint (4)
 
-uint __cdecl BB_CacheString(char *param_1,ulong64 param_2)
+uint __cdecl BB_CacheString(char *str,ulong64 len)
 
 {
   char cVar1;
@@ -110,15 +109,15 @@ uint __cdecl BB_CacheString(char *param_1,ulong64 param_2)
   ulong64 uVar4;
   
   uVar3 = 0x1505;
-  for (uVar4 = param_2; uVar4 != 0; uVar4 = uVar4 - 1) {
-    cVar1 = *param_1;
-    param_1 = param_1 + 1;
+  for (uVar4 = len; uVar4 != 0; uVar4 = uVar4 - 1) {
+    cVar1 = *str;
+    str = str + 1;
     uVar3 = uVar3 * 0x21 + (int)cVar1;
   }
   uVar2 = uVar3 & 0x3ff;
   if (s_stringHashTable[uVar2] == uVar3) {
     s_stringHits = s_stringHits + 1;
-    uVar3 = truncate_cast<unsigned_int,unsigned___int64>(param_2);
+    uVar3 = truncate_cast<unsigned_int,unsigned___int64>(len);
     s_stringHitBytes = s_stringHitBytes + uVar3;
     return uVar2 * 2;
   }
@@ -136,20 +135,19 @@ uint __cdecl BB_CacheString(char *param_1,ulong64 param_2)
 /* WARNING: Heritage AFTER dead removal. Example location: s0x00000010 : 0x000141801f80 */
 /* WARNING: Restarted to delay deadcode elimination for space: stack */
 
-void __cdecl BB_WriteInt8(bb_msg_t *param_1,int param_2)
+void __cdecl BB_WriteInt8(bb_msg_t *msg,int c)
 
 {
   uint uVar1;
   
-  if (param_1->pppHashTable == (uchar *)0x0) {
-    if ((param_1->overflow == false) &&
-       (param_1->cursize + 1 <= (ulonglong)(longlong)param_1->maxsize)) {
-      uVar1 = truncate_cast<unsigned_int,unsigned___int64>(param_1->cursize);
-      param_1->data[uVar1] = (uchar)param_2;
-      param_1->cursize = param_1->cursize + 1;
+  if (msg->pppHashTable == (uchar *)0x0) {
+    if ((msg->overflow == false) && (msg->cursize + 1 <= (ulonglong)(longlong)msg->maxsize)) {
+      uVar1 = truncate_cast<unsigned_int,unsigned___int64>(msg->cursize);
+      msg->data[uVar1] = (uchar)c;
+      msg->cursize = msg->cursize + 1;
       return;
     }
-    param_1->overflow = true;
+    msg->overflow = true;
   }
   return;
 }
@@ -161,7 +159,7 @@ void __cdecl BB_WriteInt8(bb_msg_t *param_1,int param_2)
 // global s_stringMisses 14f8ee194 HighGlobal uint (4)
 // global s_stringCollisions 14f8ee19c HighGlobal uint (4)
 
-void __cdecl BB_WriteString(bb_msg_t *param_1,char *param_2,ulong64 param_3)
+void __cdecl BB_WriteString(bb_msg_t *msg,char *str,ulong64 len)
 
 {
   char *pcVar1;
@@ -171,8 +169,8 @@ void __cdecl BB_WriteString(bb_msg_t *param_1,char *param_2,ulong64 param_3)
   ulong64 uVar5;
   
   uVar4 = 0x1505;
-  pcVar1 = param_2;
-  for (uVar5 = param_3; uVar5 != 0; uVar5 = uVar5 - 1) {
+  pcVar1 = str;
+  for (uVar5 = len; uVar5 != 0; uVar5 = uVar5 - 1) {
     cVar2 = *pcVar1;
     pcVar1 = pcVar1 + 1;
     uVar4 = uVar4 * 0x21 + (int)cVar2;
@@ -180,7 +178,7 @@ void __cdecl BB_WriteString(bb_msg_t *param_1,char *param_2,ulong64 param_3)
   uVar3 = uVar4 & 0x3ff;
   if (s_stringHashTable[uVar3] == uVar4) {
     s_stringHits = s_stringHits + 1;
-    uVar4 = truncate_cast<unsigned_int,unsigned___int64>(param_3);
+    uVar4 = truncate_cast<unsigned_int,unsigned___int64>(len);
     s_stringHitBytes = s_stringHitBytes + uVar4;
     uVar3 = uVar3 * 2;
   }
@@ -192,12 +190,12 @@ void __cdecl BB_WriteString(bb_msg_t *param_1,char *param_2,ulong64 param_3)
     s_stringHashTable[uVar3] = uVar4;
     uVar3 = uVar3 * 2 | 1;
   }
-  BB_WriteVarUInt32(param_1,uVar3);
+  BB_WriteVarUInt32(msg,uVar3);
   if ((uVar3 & 1) != 0) {
-    uVar4 = truncate_cast<unsigned_int,unsigned___int64>(param_3);
-    BB_WriteVarUInt32(param_1,uVar4);
-    uVar4 = truncate_cast<unsigned_int,unsigned___int64>(param_3);
-    BB_Copy(param_1,param_2,(ulonglong)uVar4);
+    uVar4 = truncate_cast<unsigned_int,unsigned___int64>(len);
+    BB_WriteVarUInt32(msg,uVar4);
+    uVar4 = truncate_cast<unsigned_int,unsigned___int64>(len);
+    BB_Copy(msg,str,(ulonglong)uVar4);
   }
   return;
 }
@@ -205,34 +203,34 @@ void __cdecl BB_WriteString(bb_msg_t *param_1,char *param_2,ulong64 param_3)
 
 // 141801FE0  BB_WriteKnownString  (blackbox/blackbox_data.cpp:144)
 
-void __cdecl BB_WriteKnownString(bb_msg_t *param_1,char *param_2,ulong64 param_3)
+void __cdecl BB_WriteKnownString(bb_msg_t *msg,char *str,ulong64 len)
 
 {
   char cVar1;
-  uint uVar2;
+  uint c;
   
-  uVar2 = 0x1505;
-  for (; param_3 != 0; param_3 = param_3 - 1) {
-    cVar1 = *param_2;
-    param_2 = param_2 + 1;
-    uVar2 = uVar2 * 0x21 + (int)cVar1;
+  c = 0x1505;
+  for (; len != 0; len = len - 1) {
+    cVar1 = *str;
+    str = str + 1;
+    c = c * 0x21 + (int)cVar1;
   }
-  BB_WriteVarUInt32(param_1,uVar2);
+  BB_WriteVarUInt32(msg,c);
   return;
 }
 
 
 // 141802150  BB_WriteStringAlways  (blackbox/blackbox_data.cpp:149)
 
-void __cdecl BB_WriteStringAlways(bb_msg_t *param_1,char *param_2,ulong64 param_3)
+void __cdecl BB_WriteStringAlways(bb_msg_t *msg,char *str,ulong64 len)
 
 {
   uint uVar1;
   
-  uVar1 = truncate_cast<unsigned_int,unsigned___int64>(param_3);
-  BB_WriteVarUInt32(param_1,uVar1);
-  uVar1 = truncate_cast<unsigned_int,unsigned___int64>(param_3);
-  BB_Copy(param_1,param_2,(ulonglong)uVar1);
+  uVar1 = truncate_cast<unsigned_int,unsigned___int64>(len);
+  BB_WriteVarUInt32(msg,uVar1);
+  uVar1 = truncate_cast<unsigned_int,unsigned___int64>(len);
+  BB_Copy(msg,str,(ulonglong)uVar1);
   return;
 }
 
@@ -240,16 +238,16 @@ void __cdecl BB_WriteStringAlways(bb_msg_t *param_1,char *param_2,ulong64 param_
 // 1418007E0  BB_MsgInit  (blackbox/blackbox_data.cpp:155)
 // global overFlowCounter 14f8ee1a4 HighGlobal uint (4)
 
-void __cdecl BB_MsgInit(bb_msg_t *param_1,void *param_2,int param_3)
+void __cdecl BB_MsgInit(bb_msg_t *msg,void *data,int maxsize)
 
 {
-  param_1->data = param_2;
-  param_1->maxsize = param_3;
-  param_1->cursize = 0;
-  param_1->overflow = false;
-  param_1->pppHashTable = (uchar *)0x0;
-  param_1->compressed_data_start = (uchar *)0x0;
-  memset(param_2,0,(longlong)param_3);
+  msg->data = data;
+  msg->maxsize = maxsize;
+  msg->cursize = 0;
+  msg->overflow = false;
+  msg->pppHashTable = (uchar *)0x0;
+  msg->compressed_data_start = (uchar *)0x0;
+  memset(data,0,(longlong)maxsize);
   overFlowCounter = 0;
   return;
 }
@@ -258,12 +256,12 @@ void __cdecl BB_MsgInit(bb_msg_t *param_1,void *param_2,int param_3)
 // 141800830  BB_MsgReset  (blackbox/blackbox_data.cpp:168)
 // global overFlowCounter 14f8ee1a4 HighGlobal uint (4)
 
-void __cdecl BB_MsgReset(bb_msg_t *param_1)
+void __cdecl BB_MsgReset(bb_msg_t *msg)
 
 {
-  param_1->cursize = 0;
-  param_1->overflow = false;
-  param_1->pppHashTable = (uchar *)0x0;
+  msg->cursize = 0;
+  msg->overflow = false;
+  msg->pppHashTable = (uchar *)0x0;
   overFlowCounter = 0;
   return;
 }
@@ -276,7 +274,7 @@ void __cdecl BB_MsgReset(bb_msg_t *param_1)
 /* WARNING: Heritage AFTER dead removal. Example location: s0xffffffffffffffd8 : 0x000141802220 */
 /* WARNING: Restarted to delay deadcode elimination for space: stack */
 
-void __cdecl BB_WriteVarUInt32(bb_msg_t *param_1,uint param_2)
+void __cdecl BB_WriteVarUInt32(bb_msg_t *msg,uint c)
 
 {
   byte *pbVar1;
@@ -290,129 +288,124 @@ void __cdecl BB_WriteVarUInt32(bb_msg_t *param_1,uint param_2)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_48;
-  uVar5 = LZCOUNT(param_2);
+  uVar5 = LZCOUNT(c);
   if (uVar5 < 0x19) {
-    local_28[0] = (byte)param_2 | 0x80;
-    local_28[1] = (byte)(param_2 >> 7);
+    local_28[0] = (byte)c | 0x80;
+    local_28[1] = (byte)(c >> 7);
     if (uVar5 < 0x12) {
       local_28[1] = local_28[1] | 0x80;
-      local_28[2] = (byte)(param_2 >> 0xe);
+      local_28[2] = (byte)(c >> 0xe);
       if (uVar5 < 0xb) {
         local_28[2] = local_28[2] | 0x80;
-        local_28[3] = (byte)(param_2 >> 0x15);
+        local_28[3] = (byte)(c >> 0x15);
         if (uVar5 < 4) {
           local_28[3] = local_28[3] | 0x80;
-          local_28[4] = (byte)(param_2 >> 0x1c);
-          if (param_1->pppHashTable != (uchar *)0x0) {
+          local_28[4] = (byte)(c >> 0x1c);
+          if (msg->pppHashTable != (uchar *)0x0) {
             return;
           }
-          if ((param_1->overflow == false) &&
-             (param_1->cursize + 5 <= (ulonglong)(longlong)param_1->maxsize)) {
-            uVar5 = truncate_cast<unsigned_int,unsigned___int64>(param_1->cursize);
+          if ((msg->overflow == false) && (msg->cursize + 5 <= (ulonglong)(longlong)msg->maxsize)) {
+            uVar5 = truncate_cast<unsigned_int,unsigned___int64>(msg->cursize);
             uVar4 = 0;
             pbVar6 = local_28 + 1;
             do {
               bVar3 = *pbVar6;
-              param_1->data[uVar4 + uVar5] = pbVar6[-1];
-              param_1->data[uVar5 + 1 + uVar4] = bVar3;
-              param_1->data[uVar5 + 2 + uVar4] = pbVar6[1];
-              param_1->data[uVar5 + 3 + uVar4] = pbVar6[2];
+              msg->data[uVar4 + uVar5] = pbVar6[-1];
+              msg->data[uVar5 + 1 + uVar4] = bVar3;
+              msg->data[uVar5 + 2 + uVar4] = pbVar6[1];
+              msg->data[uVar5 + 3 + uVar4] = pbVar6[2];
               uVar2 = uVar5 + 4 + uVar4;
               uVar4 = uVar4 + 5;
-              param_1->data[uVar2] = pbVar6[3];
+              msg->data[uVar2] = pbVar6[3];
               pbVar6 = pbVar6 + 5;
             } while (uVar4 < 5);
-            param_1->cursize = param_1->cursize + 5;
+            msg->cursize = msg->cursize + 5;
             return;
           }
         }
         else {
           local_28[3] = local_28[3] & 0x7f;
-          if (param_1->pppHashTable != (uchar *)0x0) {
+          if (msg->pppHashTable != (uchar *)0x0) {
             return;
           }
-          if ((param_1->overflow == false) &&
-             (param_1->cursize + 4 <= (ulonglong)(longlong)param_1->maxsize)) {
-            uVar5 = truncate_cast<unsigned_int,unsigned___int64>(param_1->cursize);
+          if ((msg->overflow == false) && (msg->cursize + 4 <= (ulonglong)(longlong)msg->maxsize)) {
+            uVar5 = truncate_cast<unsigned_int,unsigned___int64>(msg->cursize);
             uVar4 = 0;
             pbVar6 = local_28 + 1;
             do {
               bVar3 = *pbVar6;
-              param_1->data[uVar4 + uVar5] = pbVar6[-1];
-              param_1->data[uVar5 + 1 + uVar4] = bVar3;
-              param_1->data[uVar5 + 2 + uVar4] = pbVar6[1];
+              msg->data[uVar4 + uVar5] = pbVar6[-1];
+              msg->data[uVar5 + 1 + uVar4] = bVar3;
+              msg->data[uVar5 + 2 + uVar4] = pbVar6[1];
               uVar2 = uVar5 + 3 + uVar4;
               uVar4 = uVar4 + 4;
-              param_1->data[uVar2] = pbVar6[2];
+              msg->data[uVar2] = pbVar6[2];
               pbVar6 = pbVar6 + 4;
             } while (uVar4 < 4);
-            param_1->cursize = param_1->cursize + 4;
+            msg->cursize = msg->cursize + 4;
             return;
           }
         }
-        param_1->overflow = true;
+        msg->overflow = true;
       }
       else {
         local_28[2] = local_28[2] & 0x7f;
-        if (param_1->pppHashTable == (uchar *)0x0) {
-          if ((param_1->overflow == false) &&
-             (param_1->cursize + 3 <= (ulonglong)(longlong)param_1->maxsize)) {
-            uVar5 = truncate_cast<unsigned_int,unsigned___int64>(param_1->cursize);
+        if (msg->pppHashTable == (uchar *)0x0) {
+          if ((msg->overflow == false) && (msg->cursize + 3 <= (ulonglong)(longlong)msg->maxsize)) {
+            uVar5 = truncate_cast<unsigned_int,unsigned___int64>(msg->cursize);
             uVar4 = 0;
             pbVar6 = local_28 + 1;
             do {
               bVar3 = *pbVar6;
-              param_1->data[uVar4 + uVar5] = pbVar6[-1];
-              param_1->data[uVar5 + 1 + uVar4] = bVar3;
+              msg->data[uVar4 + uVar5] = pbVar6[-1];
+              msg->data[uVar5 + 1 + uVar4] = bVar3;
               uVar2 = uVar5 + 2 + uVar4;
               uVar4 = uVar4 + 3;
-              param_1->data[uVar2] = pbVar6[1];
+              msg->data[uVar2] = pbVar6[1];
               pbVar6 = pbVar6 + 3;
             } while (uVar4 < 3);
-            param_1->cursize = param_1->cursize + 3;
+            msg->cursize = msg->cursize + 3;
           }
           else {
-            param_1->overflow = true;
+            msg->overflow = true;
           }
         }
       }
     }
     else {
       local_28[1] = local_28[1] & 0x7f;
-      if (param_1->pppHashTable == (uchar *)0x0) {
-        if ((param_1->overflow == false) &&
-           (param_1->cursize + 2 <= (ulonglong)(longlong)param_1->maxsize)) {
-          uVar5 = truncate_cast<unsigned_int,unsigned___int64>(param_1->cursize);
+      if (msg->pppHashTable == (uchar *)0x0) {
+        if ((msg->overflow == false) && (msg->cursize + 2 <= (ulonglong)(longlong)msg->maxsize)) {
+          uVar5 = truncate_cast<unsigned_int,unsigned___int64>(msg->cursize);
           pbVar6 = local_28 + 1;
           uVar4 = 0;
           do {
             pbVar1 = pbVar6 + -1;
             bVar3 = *pbVar6;
             pbVar6 = pbVar6 + 2;
-            param_1->data[uVar4 + uVar5] = *pbVar1;
+            msg->data[uVar4 + uVar5] = *pbVar1;
             uVar2 = uVar5 + 1 + uVar4;
             uVar4 = uVar4 + 2;
-            param_1->data[uVar2] = bVar3;
+            msg->data[uVar2] = bVar3;
           } while (uVar4 < 2);
-          param_1->cursize = param_1->cursize + 2;
+          msg->cursize = msg->cursize + 2;
         }
         else {
-          param_1->overflow = true;
+          msg->overflow = true;
         }
       }
     }
   }
   else {
-    local_28[0] = (byte)param_2 & 0x7f;
-    if (param_1->pppHashTable == (uchar *)0x0) {
-      if ((param_1->overflow == false) &&
-         (param_1->cursize + 1 <= (ulonglong)(longlong)param_1->maxsize)) {
-        uVar5 = truncate_cast<unsigned_int,unsigned___int64>(param_1->cursize);
-        param_1->data[uVar5] = local_28[0];
-        param_1->cursize = param_1->cursize + 1;
+    local_28[0] = (byte)c & 0x7f;
+    if (msg->pppHashTable == (uchar *)0x0) {
+      if ((msg->overflow == false) && (msg->cursize + 1 <= (ulonglong)(longlong)msg->maxsize)) {
+        uVar5 = truncate_cast<unsigned_int,unsigned___int64>(msg->cursize);
+        msg->data[uVar5] = local_28[0];
+        msg->cursize = msg->cursize + 1;
         return;
       }
-      param_1->overflow = true;
+      msg->overflow = true;
       return;
     }
   }
@@ -453,11 +446,11 @@ void __cdecl BB_InitDefinitions(void)
 // global s_definitionMsg 14f8e4d40 HighGlobal uchar * (8)
 // ptradd PTRADD 14f8e4d40 -1 1
 
-void __cdecl BB_WriteDefinitions(bb_msg_t *param_1)
+void __cdecl BB_WriteDefinitions(bb_msg_t *msg)
 
 {
   if (s_definitionSentOffset < s_definitionMsg.cursize) {
-    BB_Copy(param_1,s_definitionMsg.data + s_definitionSentOffset,
+    BB_Copy(msg,s_definitionMsg.data + s_definitionSentOffset,
             s_definitionMsg.cursize - s_definitionSentOffset);
     s_definitionSentOffset = s_definitionMsg.cursize;
   }
@@ -470,12 +463,12 @@ void __cdecl BB_WriteDefinitions(bb_msg_t *param_1)
 // global s_definitionMsg 14f8e4d58 HighGlobal ulong64 (8)
 // global s_definitionMsg 14f8e4d40 HighGlobal uchar * (8)
 
-void __cdecl BB_RewriteDefinitions(bb_msg_t *param_1)
+void __cdecl BB_RewriteDefinitions(bb_msg_t *msg)
 
 {
   s_definitionSentOffset = 0;
   if (s_definitionMsg.cursize != 0) {
-    BB_Copy(param_1,s_definitionMsg.data,s_definitionMsg.cursize);
+    BB_Copy(msg,s_definitionMsg.data,s_definitionMsg.cursize);
     s_definitionSentOffset = s_definitionMsg.cursize;
   }
   return;
@@ -490,59 +483,59 @@ void __cdecl BB_RewriteDefinitions(bb_msg_t *param_1)
 // global s_definitionMsg 14f8e4d50 HighGlobal int (4)
 // ptradd PTRADD 14f8e4d40 -1 1
 
-int __cdecl BB_BeginDefinition(char *param_1,bool param_2)
+int __cdecl BB_BeginDefinition(char *name,bool isBlackboxWhitelisted)
 
 {
   uint uVar1;
   uchar uVar2;
   int iVar3;
   uint uVar4;
-  ulong64 uVar5;
-  ulonglong uVar6;
-  int iVar7;
+  ulong64 val;
+  ulonglong uVar5;
+  int iVar6;
   
   iVar3 = s_definitionId;
-  iVar7 = s_definitionId + 1;
+  iVar6 = s_definitionId + 1;
   if (0xff < s_definitionId) {
-    s_definitionId = iVar7;
+    s_definitionId = iVar6;
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\blackbox\\blackbox_data.cpp",0xcf,
                        ASSERT_TYPE_ASSERT,"(definition_id < 256)","%s");
   }
-  if (param_2) {
+  if (isBlackboxWhitelisted) {
     uVar4 = s_definitionId << 4;
-    s_definitionId = iVar7;
+    s_definitionId = iVar6;
     BB_WriteVarUInt32(&s_definitionMsg,uVar4 | 1);
-    uVar5 = 0xffffffffffffffff;
+    val = 0xffffffffffffffff;
     do {
-      uVar5 = uVar5 + 1;
-    } while (param_1[uVar5] != '\0');
-    uVar4 = truncate_cast<unsigned_int,unsigned___int64>(uVar5);
+      val = val + 1;
+    } while (name[val] != '\0');
+    uVar4 = truncate_cast<unsigned_int,unsigned___int64>(val);
     BB_WriteVarUInt32(&s_definitionMsg,uVar4);
-    uVar4 = truncate_cast<unsigned_int,unsigned___int64>(uVar5);
-    uVar6 = (ulonglong)uVar4;
-    iVar7 = s_definitionId;
+    uVar4 = truncate_cast<unsigned_int,unsigned___int64>(val);
+    uVar5 = (ulonglong)uVar4;
+    iVar6 = s_definitionId;
     if (s_definitionMsg.pppHashTable == (uchar *)0x0) {
       if ((s_definitionMsg.overflow == false) &&
-         (s_definitionMsg.cursize + uVar6 <= (ulonglong)(longlong)s_definitionMsg.maxsize)) {
+         (s_definitionMsg.cursize + uVar5 <= (ulonglong)(longlong)s_definitionMsg.maxsize)) {
         uVar4 = truncate_cast<unsigned_int,unsigned___int64>(s_definitionMsg.cursize);
-        iVar7 = 0;
-        if (uVar6 != 0) {
+        iVar6 = 0;
+        if (uVar5 != 0) {
           do {
-            uVar1 = iVar7 + uVar4;
-            uVar2 = *param_1;
-            param_1 = param_1 + 1;
-            iVar7 = iVar7 + 1;
+            uVar1 = iVar6 + uVar4;
+            uVar2 = *name;
+            name = name + 1;
+            iVar6 = iVar6 + 1;
             s_definitionMsg.data[uVar1] = uVar2;
-          } while ((ulonglong)(longlong)iVar7 < uVar6);
+          } while ((ulonglong)(longlong)iVar6 < uVar5);
         }
-        s_definitionMsg.cursize = s_definitionMsg.cursize + uVar6;
+        s_definitionMsg.cursize = s_definitionMsg.cursize + uVar5;
         return iVar3;
       }
       s_definitionMsg.overflow = true;
     }
   }
-  s_definitionId = iVar7;
+  s_definitionId = iVar6;
   return iVar3;
 }
 
@@ -554,293 +547,293 @@ int __cdecl BB_BeginDefinition(char *param_1,bool param_2)
 /* WARNING: Heritage AFTER dead removal. Example location: s0xffffffffffffffb8 : 0x0001418026a0 */
 /* WARNING: Restarted to delay deadcode elimination for space: stack */
 
-void __cdecl BB_WriteVarUInt64(bb_msg_t *param_1,ulong64 param_2)
+void __cdecl BB_WriteVarUInt64(bb_msg_t *msg,ulong64 c)
 
 {
   byte *pbVar1;
   int iVar2;
   byte bVar3;
-  ulong64 uVar4;
+  ulong64 val;
+  uint uVar4;
   uint uVar5;
-  uint uVar6;
-  ulonglong uVar7;
-  uint uVar8;
-  byte *pbVar9;
+  ulonglong uVar6;
+  uint uVar7;
+  byte *pbVar8;
   undefined1 auStack_68 [32];
   byte local_48 [16];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_68;
-  if (param_1->overflow == false) {
-    uVar4 = param_1->cursize;
-    uVar7 = (ulonglong)param_1->maxsize;
-    if (uVar4 + 10 <= uVar7) {
-      uVar5 = (uint)LZCOUNT(param_2);
-      if (uVar5 < 0x39) {
-        local_48[0] = (byte)param_2 | 0x80;
-        local_48[1] = (byte)(param_2 >> 7);
-        if (0x31 < uVar5) {
+  if (msg->overflow == false) {
+    val = msg->cursize;
+    uVar6 = (ulonglong)msg->maxsize;
+    if (val + 10 <= uVar6) {
+      uVar4 = (uint)LZCOUNT(c);
+      if (uVar4 < 0x39) {
+        local_48[0] = (byte)c | 0x80;
+        local_48[1] = (byte)(c >> 7);
+        if (0x31 < uVar4) {
           local_48[1] = local_48[1] & 0x7f;
-          if (param_1->pppHashTable != (uchar *)0x0) {
+          if (msg->pppHashTable != (uchar *)0x0) {
             return;
           }
-          if (uVar4 + 2 <= uVar7) {
-            uVar5 = truncate_cast<unsigned_int,unsigned___int64>(uVar4);
-            pbVar9 = local_48 + 1;
-            uVar6 = 0;
+          if (val + 2 <= uVar6) {
+            uVar4 = truncate_cast<unsigned_int,unsigned___int64>(val);
+            pbVar8 = local_48 + 1;
+            uVar5 = 0;
             do {
-              pbVar1 = pbVar9 + -1;
-              bVar3 = *pbVar9;
-              pbVar9 = pbVar9 + 2;
-              param_1->data[uVar6 + uVar5] = *pbVar1;
-              uVar8 = uVar5 + 1 + uVar6;
-              uVar6 = uVar6 + 2;
-              param_1->data[uVar8] = bVar3;
-            } while (uVar6 < 2);
-            param_1->cursize = param_1->cursize + 2;
+              pbVar1 = pbVar8 + -1;
+              bVar3 = *pbVar8;
+              pbVar8 = pbVar8 + 2;
+              msg->data[uVar5 + uVar4] = *pbVar1;
+              uVar7 = uVar4 + 1 + uVar5;
+              uVar5 = uVar5 + 2;
+              msg->data[uVar7] = bVar3;
+            } while (uVar5 < 2);
+            msg->cursize = msg->cursize + 2;
             return;
           }
-          param_1->overflow = true;
+          msg->overflow = true;
           return;
         }
         local_48[1] = local_48[1] | 0x80;
-        local_48[2] = (byte)(param_2 >> 0xe);
-        if (0x2a < uVar5) {
+        local_48[2] = (byte)(c >> 0xe);
+        if (0x2a < uVar4) {
           local_48[2] = local_48[2] & 0x7f;
-          if (param_1->pppHashTable != (uchar *)0x0) {
+          if (msg->pppHashTable != (uchar *)0x0) {
             return;
           }
-          if (uVar4 + 3 <= uVar7) {
-            uVar5 = truncate_cast<unsigned_int,unsigned___int64>(uVar4);
-            uVar6 = 0;
-            pbVar9 = local_48 + 1;
+          if (val + 3 <= uVar6) {
+            uVar4 = truncate_cast<unsigned_int,unsigned___int64>(val);
+            uVar5 = 0;
+            pbVar8 = local_48 + 1;
             do {
-              bVar3 = *pbVar9;
-              param_1->data[uVar6 + uVar5] = pbVar9[-1];
-              param_1->data[uVar5 + 1 + uVar6] = bVar3;
-              uVar8 = uVar5 + 2 + uVar6;
-              uVar6 = uVar6 + 3;
-              param_1->data[uVar8] = pbVar9[1];
-              pbVar9 = pbVar9 + 3;
-            } while (uVar6 < 3);
-            param_1->cursize = param_1->cursize + 3;
+              bVar3 = *pbVar8;
+              msg->data[uVar5 + uVar4] = pbVar8[-1];
+              msg->data[uVar4 + 1 + uVar5] = bVar3;
+              uVar7 = uVar4 + 2 + uVar5;
+              uVar5 = uVar5 + 3;
+              msg->data[uVar7] = pbVar8[1];
+              pbVar8 = pbVar8 + 3;
+            } while (uVar5 < 3);
+            msg->cursize = msg->cursize + 3;
             return;
           }
-          param_1->overflow = true;
+          msg->overflow = true;
           return;
         }
         local_48[2] = local_48[2] | 0x80;
-        local_48[3] = (byte)(param_2 >> 0x15);
-        if (uVar5 < 0x24) {
+        local_48[3] = (byte)(c >> 0x15);
+        if (uVar4 < 0x24) {
           local_48[3] = local_48[3] | 0x80;
-          local_48[4] = (byte)(param_2 >> 0x1c);
-          if (uVar5 < 0x1d) {
+          local_48[4] = (byte)(c >> 0x1c);
+          if (uVar4 < 0x1d) {
             local_48[4] = local_48[4] | 0x80;
-            local_48[5] = (byte)(param_2 >> 0x23);
-            if (uVar5 < 0x16) {
+            local_48[5] = (byte)(c >> 0x23);
+            if (uVar4 < 0x16) {
               local_48[5] = local_48[5] | 0x80;
-              local_48[6] = (byte)(param_2 >> 0x2a);
-              if (0xe < uVar5) {
+              local_48[6] = (byte)(c >> 0x2a);
+              if (0xe < uVar4) {
                 local_48[6] = local_48[6] & 0x7f;
-                if (param_1->pppHashTable != (uchar *)0x0) {
+                if (msg->pppHashTable != (uchar *)0x0) {
                   return;
                 }
-                if (uVar4 + 7 <= uVar7) {
-                  uVar5 = truncate_cast<unsigned_int,unsigned___int64>(uVar4);
-                  uVar6 = 0;
-                  pbVar9 = local_48 + 1;
+                if (val + 7 <= uVar6) {
+                  uVar4 = truncate_cast<unsigned_int,unsigned___int64>(val);
+                  uVar5 = 0;
+                  pbVar8 = local_48 + 1;
                   do {
-                    param_1->data[uVar6 + uVar5] = pbVar9[-1];
-                    param_1->data[uVar5 + 1 + uVar6] = *pbVar9;
-                    param_1->data[uVar5 + 2 + uVar6] = pbVar9[1];
-                    param_1->data[uVar5 + 3 + uVar6] = pbVar9[2];
-                    param_1->data[uVar5 + 4 + uVar6] = pbVar9[3];
-                    param_1->data[uVar5 + 5 + uVar6] = pbVar9[4];
-                    uVar8 = uVar5 + 6 + uVar6;
-                    uVar6 = uVar6 + 7;
-                    param_1->data[uVar8] = pbVar9[5];
-                    pbVar9 = pbVar9 + 7;
-                  } while (uVar6 < 7);
-                  param_1->cursize = param_1->cursize + 7;
+                    msg->data[uVar5 + uVar4] = pbVar8[-1];
+                    msg->data[uVar4 + 1 + uVar5] = *pbVar8;
+                    msg->data[uVar4 + 2 + uVar5] = pbVar8[1];
+                    msg->data[uVar4 + 3 + uVar5] = pbVar8[2];
+                    msg->data[uVar4 + 4 + uVar5] = pbVar8[3];
+                    msg->data[uVar4 + 5 + uVar5] = pbVar8[4];
+                    uVar7 = uVar4 + 6 + uVar5;
+                    uVar5 = uVar5 + 7;
+                    msg->data[uVar7] = pbVar8[5];
+                    pbVar8 = pbVar8 + 7;
+                  } while (uVar5 < 7);
+                  msg->cursize = msg->cursize + 7;
                   return;
                 }
-                param_1->overflow = true;
+                msg->overflow = true;
                 return;
               }
               local_48[6] = local_48[6] | 0x80;
-              local_48[7] = (byte)(param_2 >> 0x31);
-              if (uVar5 < 8) {
+              local_48[7] = (byte)(c >> 0x31);
+              if (uVar4 < 8) {
                 local_48[7] = local_48[7] | 0x80;
-                local_48[9] = (byte)(param_2 >> 0x38);
-                if (uVar5 == 0) {
+                local_48[9] = (byte)(c >> 0x38);
+                if (uVar4 == 0) {
                   local_48[8] = local_48[9] | 0x80;
                   local_48[9] = local_48[9] >> 7;
-                  if (param_1->pppHashTable != (uchar *)0x0) {
+                  if (msg->pppHashTable != (uchar *)0x0) {
                     return;
                   }
-                  uVar5 = truncate_cast<unsigned_int,unsigned___int64>(uVar4);
-                  uVar6 = 0;
-                  pbVar9 = local_48 + 1;
+                  uVar4 = truncate_cast<unsigned_int,unsigned___int64>(val);
+                  uVar5 = 0;
+                  pbVar8 = local_48 + 1;
                   do {
-                    param_1->data[uVar6 + uVar5] = pbVar9[-1];
-                    param_1->data[uVar5 + 1 + uVar6] = *pbVar9;
-                    param_1->data[uVar5 + 2 + uVar6] = pbVar9[1];
-                    param_1->data[uVar5 + 3 + uVar6] = pbVar9[2];
-                    param_1->data[uVar5 + 4 + uVar6] = pbVar9[3];
-                    param_1->data[uVar5 + 5 + uVar6] = pbVar9[4];
-                    param_1->data[uVar5 + 6 + uVar6] = pbVar9[5];
-                    param_1->data[uVar5 + 7 + uVar6] = pbVar9[6];
-                    param_1->data[uVar5 + 8 + uVar6] = pbVar9[7];
-                    iVar2 = uVar6 + 9;
-                    uVar6 = uVar6 + 10;
-                    param_1->data[iVar2 + uVar5] = pbVar9[8];
-                    pbVar9 = pbVar9 + 10;
-                  } while (uVar6 < 10);
-                  param_1->cursize = param_1->cursize + 10;
+                    msg->data[uVar5 + uVar4] = pbVar8[-1];
+                    msg->data[uVar4 + 1 + uVar5] = *pbVar8;
+                    msg->data[uVar4 + 2 + uVar5] = pbVar8[1];
+                    msg->data[uVar4 + 3 + uVar5] = pbVar8[2];
+                    msg->data[uVar4 + 4 + uVar5] = pbVar8[3];
+                    msg->data[uVar4 + 5 + uVar5] = pbVar8[4];
+                    msg->data[uVar4 + 6 + uVar5] = pbVar8[5];
+                    msg->data[uVar4 + 7 + uVar5] = pbVar8[6];
+                    msg->data[uVar4 + 8 + uVar5] = pbVar8[7];
+                    iVar2 = uVar5 + 9;
+                    uVar5 = uVar5 + 10;
+                    msg->data[iVar2 + uVar4] = pbVar8[8];
+                    pbVar8 = pbVar8 + 10;
+                  } while (uVar5 < 10);
+                  msg->cursize = msg->cursize + 10;
                   return;
                 }
                 local_48[8] = local_48[9] & 0x7f;
-                if (param_1->pppHashTable != (uchar *)0x0) {
+                if (msg->pppHashTable != (uchar *)0x0) {
                   return;
                 }
-                if (uVar4 + 9 <= uVar7) {
-                  uVar5 = truncate_cast<unsigned_int,unsigned___int64>(uVar4);
-                  uVar6 = 0;
-                  pbVar9 = local_48 + 1;
+                if (val + 9 <= uVar6) {
+                  uVar4 = truncate_cast<unsigned_int,unsigned___int64>(val);
+                  uVar5 = 0;
+                  pbVar8 = local_48 + 1;
                   do {
-                    param_1->data[uVar6 + uVar5] = pbVar9[-1];
-                    param_1->data[uVar5 + 1 + uVar6] = *pbVar9;
-                    param_1->data[uVar5 + 2 + uVar6] = pbVar9[1];
-                    param_1->data[uVar5 + 3 + uVar6] = pbVar9[2];
-                    param_1->data[uVar5 + 4 + uVar6] = pbVar9[3];
-                    param_1->data[uVar5 + 5 + uVar6] = pbVar9[4];
-                    param_1->data[uVar5 + 6 + uVar6] = pbVar9[5];
-                    param_1->data[uVar5 + 7 + uVar6] = pbVar9[6];
-                    uVar8 = uVar5 + 8 + uVar6;
-                    uVar6 = uVar6 + 9;
-                    param_1->data[uVar8] = pbVar9[7];
-                    pbVar9 = pbVar9 + 9;
-                  } while (uVar6 < 9);
-                  param_1->cursize = param_1->cursize + 9;
+                    msg->data[uVar5 + uVar4] = pbVar8[-1];
+                    msg->data[uVar4 + 1 + uVar5] = *pbVar8;
+                    msg->data[uVar4 + 2 + uVar5] = pbVar8[1];
+                    msg->data[uVar4 + 3 + uVar5] = pbVar8[2];
+                    msg->data[uVar4 + 4 + uVar5] = pbVar8[3];
+                    msg->data[uVar4 + 5 + uVar5] = pbVar8[4];
+                    msg->data[uVar4 + 6 + uVar5] = pbVar8[5];
+                    msg->data[uVar4 + 7 + uVar5] = pbVar8[6];
+                    uVar7 = uVar4 + 8 + uVar5;
+                    uVar5 = uVar5 + 9;
+                    msg->data[uVar7] = pbVar8[7];
+                    pbVar8 = pbVar8 + 9;
+                  } while (uVar5 < 9);
+                  msg->cursize = msg->cursize + 9;
                   return;
                 }
               }
               else {
                 local_48[7] = local_48[7] & 0x7f;
-                if (param_1->pppHashTable != (uchar *)0x0) {
+                if (msg->pppHashTable != (uchar *)0x0) {
                   return;
                 }
-                if (uVar4 + 8 <= uVar7) {
-                  uVar5 = truncate_cast<unsigned_int,unsigned___int64>(uVar4);
-                  uVar6 = 0;
-                  pbVar9 = local_48 + 1;
+                if (val + 8 <= uVar6) {
+                  uVar4 = truncate_cast<unsigned_int,unsigned___int64>(val);
+                  uVar5 = 0;
+                  pbVar8 = local_48 + 1;
                   do {
-                    param_1->data[uVar6 + uVar5] = pbVar9[-1];
-                    param_1->data[uVar6 + 1 + uVar5] = *pbVar9;
-                    param_1->data[uVar6 + 2 + uVar5] = pbVar9[1];
-                    param_1->data[uVar6 + 3 + uVar5] = pbVar9[2];
-                    param_1->data[uVar5 + 4 + uVar6] = pbVar9[3];
-                    param_1->data[uVar5 + 5 + uVar6] = pbVar9[4];
-                    param_1->data[uVar5 + 6 + uVar6] = pbVar9[5];
-                    uVar8 = uVar5 + 7 + uVar6;
-                    uVar6 = uVar6 + 8;
-                    param_1->data[uVar8] = pbVar9[6];
-                    pbVar9 = pbVar9 + 8;
-                  } while (uVar6 < 8);
-                  param_1->cursize = param_1->cursize + 8;
+                    msg->data[uVar5 + uVar4] = pbVar8[-1];
+                    msg->data[uVar5 + 1 + uVar4] = *pbVar8;
+                    msg->data[uVar5 + 2 + uVar4] = pbVar8[1];
+                    msg->data[uVar5 + 3 + uVar4] = pbVar8[2];
+                    msg->data[uVar4 + 4 + uVar5] = pbVar8[3];
+                    msg->data[uVar4 + 5 + uVar5] = pbVar8[4];
+                    msg->data[uVar4 + 6 + uVar5] = pbVar8[5];
+                    uVar7 = uVar4 + 7 + uVar5;
+                    uVar5 = uVar5 + 8;
+                    msg->data[uVar7] = pbVar8[6];
+                    pbVar8 = pbVar8 + 8;
+                  } while (uVar5 < 8);
+                  msg->cursize = msg->cursize + 8;
                   return;
                 }
               }
-              param_1->overflow = true;
+              msg->overflow = true;
               return;
             }
             local_48[5] = local_48[5] & 0x7f;
-            if (param_1->pppHashTable != (uchar *)0x0) {
+            if (msg->pppHashTable != (uchar *)0x0) {
               return;
             }
-            if (uVar4 + 6 <= uVar7) {
-              uVar5 = truncate_cast<unsigned_int,unsigned___int64>(uVar4);
-              uVar6 = 0;
-              pbVar9 = local_48 + 1;
+            if (val + 6 <= uVar6) {
+              uVar4 = truncate_cast<unsigned_int,unsigned___int64>(val);
+              uVar5 = 0;
+              pbVar8 = local_48 + 1;
               do {
-                param_1->data[uVar6 + uVar5] = pbVar9[-1];
-                param_1->data[uVar5 + 1 + uVar6] = *pbVar9;
-                param_1->data[uVar5 + 2 + uVar6] = pbVar9[1];
-                param_1->data[uVar5 + 3 + uVar6] = pbVar9[2];
-                param_1->data[uVar5 + 4 + uVar6] = pbVar9[3];
-                uVar8 = uVar5 + 5 + uVar6;
-                uVar6 = uVar6 + 6;
-                param_1->data[uVar8] = pbVar9[4];
-                pbVar9 = pbVar9 + 6;
-              } while (uVar6 < 6);
-              param_1->cursize = param_1->cursize + 6;
+                msg->data[uVar5 + uVar4] = pbVar8[-1];
+                msg->data[uVar4 + 1 + uVar5] = *pbVar8;
+                msg->data[uVar4 + 2 + uVar5] = pbVar8[1];
+                msg->data[uVar4 + 3 + uVar5] = pbVar8[2];
+                msg->data[uVar4 + 4 + uVar5] = pbVar8[3];
+                uVar7 = uVar4 + 5 + uVar5;
+                uVar5 = uVar5 + 6;
+                msg->data[uVar7] = pbVar8[4];
+                pbVar8 = pbVar8 + 6;
+              } while (uVar5 < 6);
+              msg->cursize = msg->cursize + 6;
               return;
             }
           }
           else {
             local_48[4] = local_48[4] & 0x7f;
-            if (param_1->pppHashTable != (uchar *)0x0) {
+            if (msg->pppHashTable != (uchar *)0x0) {
               return;
             }
-            if (uVar4 + 5 <= uVar7) {
-              uVar5 = truncate_cast<unsigned_int,unsigned___int64>(uVar4);
-              uVar6 = 0;
-              pbVar9 = local_48 + 1;
+            if (val + 5 <= uVar6) {
+              uVar4 = truncate_cast<unsigned_int,unsigned___int64>(val);
+              uVar5 = 0;
+              pbVar8 = local_48 + 1;
               do {
-                bVar3 = *pbVar9;
-                param_1->data[uVar6 + uVar5] = pbVar9[-1];
-                param_1->data[uVar5 + 1 + uVar6] = bVar3;
-                param_1->data[uVar5 + 2 + uVar6] = pbVar9[1];
-                param_1->data[uVar5 + 3 + uVar6] = pbVar9[2];
-                uVar8 = uVar5 + 4 + uVar6;
-                uVar6 = uVar6 + 5;
-                param_1->data[uVar8] = pbVar9[3];
-                pbVar9 = pbVar9 + 5;
-              } while (uVar6 < 5);
-              param_1->cursize = param_1->cursize + 5;
+                bVar3 = *pbVar8;
+                msg->data[uVar5 + uVar4] = pbVar8[-1];
+                msg->data[uVar4 + 1 + uVar5] = bVar3;
+                msg->data[uVar4 + 2 + uVar5] = pbVar8[1];
+                msg->data[uVar4 + 3 + uVar5] = pbVar8[2];
+                uVar7 = uVar4 + 4 + uVar5;
+                uVar5 = uVar5 + 5;
+                msg->data[uVar7] = pbVar8[3];
+                pbVar8 = pbVar8 + 5;
+              } while (uVar5 < 5);
+              msg->cursize = msg->cursize + 5;
               return;
             }
           }
         }
         else {
           local_48[3] = local_48[3] & 0x7f;
-          if (param_1->pppHashTable != (uchar *)0x0) {
+          if (msg->pppHashTable != (uchar *)0x0) {
             return;
           }
-          if (uVar4 + 4 <= uVar7) {
-            uVar5 = truncate_cast<unsigned_int,unsigned___int64>(uVar4);
-            uVar6 = 0;
-            pbVar9 = local_48 + 1;
+          if (val + 4 <= uVar6) {
+            uVar4 = truncate_cast<unsigned_int,unsigned___int64>(val);
+            uVar5 = 0;
+            pbVar8 = local_48 + 1;
             do {
-              bVar3 = *pbVar9;
-              param_1->data[uVar6 + uVar5] = pbVar9[-1];
-              param_1->data[uVar5 + 1 + uVar6] = bVar3;
-              param_1->data[uVar5 + 2 + uVar6] = pbVar9[1];
-              uVar8 = uVar5 + 3 + uVar6;
-              uVar6 = uVar6 + 4;
-              param_1->data[uVar8] = pbVar9[2];
-              pbVar9 = pbVar9 + 4;
-            } while (uVar6 < 4);
-            param_1->cursize = param_1->cursize + 4;
+              bVar3 = *pbVar8;
+              msg->data[uVar5 + uVar4] = pbVar8[-1];
+              msg->data[uVar4 + 1 + uVar5] = bVar3;
+              msg->data[uVar4 + 2 + uVar5] = pbVar8[1];
+              uVar7 = uVar4 + 3 + uVar5;
+              uVar5 = uVar5 + 4;
+              msg->data[uVar7] = pbVar8[2];
+              pbVar8 = pbVar8 + 4;
+            } while (uVar5 < 4);
+            msg->cursize = msg->cursize + 4;
             return;
           }
         }
-        param_1->overflow = true;
+        msg->overflow = true;
         return;
       }
-      local_48[0] = (byte)param_2 & 0x7f;
-      if (param_1->pppHashTable != (uchar *)0x0) {
+      local_48[0] = (byte)c & 0x7f;
+      if (msg->pppHashTable != (uchar *)0x0) {
         return;
       }
-      if (uVar4 + 1 <= uVar7) {
-        uVar5 = truncate_cast<unsigned_int,unsigned___int64>(uVar4);
-        param_1->data[uVar5] = local_48[0];
-        param_1->cursize = param_1->cursize + 1;
+      if (val + 1 <= uVar6) {
+        uVar4 = truncate_cast<unsigned_int,unsigned___int64>(val);
+        msg->data[uVar4] = local_48[0];
+        msg->cursize = msg->cursize + 1;
         return;
       }
     }
   }
-  param_1->overflow = true;
+  msg->overflow = true;
   return;
 }
 
@@ -855,7 +848,7 @@ void __cdecl BB_WriteVarUInt64(bb_msg_t *param_1,ulong64 param_2)
 /* WARNING: Heritage AFTER dead removal. Example location: s0x00000008 : 0x000141800000 */
 /* WARNING: Restarted to delay deadcode elimination for space: stack */
 
-void __cdecl BB_DefineConstant(char *param_1,ulong64 param_2)
+void __cdecl BB_DefineConstant(char *constant,ulong64 len)
 
 {
   char cVar1;
@@ -873,9 +866,9 @@ void __cdecl BB_DefineConstant(char *param_1,ulong64 param_2)
     }
   }
   uVar2 = 0x1505;
-  for (; param_2 != 0; param_2 = param_2 - 1) {
-    cVar1 = *param_1;
-    param_1 = param_1 + 1;
+  for (; len != 0; len = len - 1) {
+    cVar1 = *constant;
+    constant = constant + 1;
     uVar2 = uVar2 * 0x21 + (int)cVar1;
   }
   BB_WriteVarUInt32(&s_definitionMsg,uVar2);
@@ -893,7 +886,7 @@ void __cdecl BB_DefineConstant(char *param_1,ulong64 param_2)
 /* WARNING: Heritage AFTER dead removal. Example location: s0x00000008 : 0x000141800140 */
 /* WARNING: Restarted to delay deadcode elimination for space: stack */
 
-void __cdecl BB_DefineParameter(int param_1)
+void __cdecl BB_DefineParameter(int parameter)
 
 {
   uint uVar1;
@@ -902,7 +895,7 @@ void __cdecl BB_DefineParameter(int param_1)
     if ((!s_definitionMsg.overflow) &&
        (s_definitionMsg.cursize + 1 <= (ulonglong)(longlong)s_definitionMsg.maxsize)) {
       uVar1 = truncate_cast<unsigned_int,unsigned___int64>(s_definitionMsg.cursize);
-      s_definitionMsg.data[uVar1] = (byte)param_1 & 0xdf;
+      s_definitionMsg.data[uVar1] = (byte)parameter & 0xdf;
       s_definitionMsg.cursize = s_definitionMsg.cursize + 1;
       return;
     }
@@ -914,17 +907,17 @@ void __cdecl BB_DefineParameter(int param_1)
 
 // 1418000A0  BB_DefinePair  (blackbox/blackbox_data.cpp:230)
 
-void __cdecl BB_DefinePair(char *param_1,int param_2)
+void __cdecl BB_DefinePair(char *name,int parameter)
 
 {
-  ulong64 uVar1;
+  ulong64 len;
   
-  uVar1 = 0xffffffffffffffff;
+  len = 0xffffffffffffffff;
   do {
-    uVar1 = uVar1 + 1;
-  } while (param_1[uVar1] != '\0');
-  BB_DefineConstant(param_1,uVar1);
-  BB_DefineParameter(param_2);
+    len = len + 1;
+  } while (name[len] != '\0');
+  BB_DefineConstant(name,len);
+  BB_DefineParameter(parameter);
   return;
 }
 
@@ -967,7 +960,7 @@ void __cdecl BB_EndDefinition(void)
 
 // 1418010F0  BB_ParseParameter  (blackbox/blackbox_data.cpp:256)
 
-uchar __cdecl BB_ParseParameter(char *param_1,ulong64 param_2)
+uchar __cdecl BB_ParseParameter(char *string,ulong64 len)
 
 {
   char *pcVar1;
@@ -977,17 +970,17 @@ uchar __cdecl BB_ParseParameter(char *param_1,ulong64 param_2)
   ulonglong uVar5;
   
   iVar4 = 0;
-  pcVar1 = param_1;
+  pcVar1 = string;
 LAB_141801150:
   do {
     pcVar3 = pcVar1;
-    uVar5 = (longlong)pcVar3 - (longlong)param_1;
+    uVar5 = (longlong)pcVar3 - (longlong)string;
     if ((longlong)uVar5 < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    if (param_2 <= uVar5) {
+    if (len <= uVar5) {
       return '#';
     }
     if ((longlong)uVar5 < 0) {
@@ -1050,7 +1043,7 @@ code_r0x000141801317:
 // 141800520  BB_GetDefinitionMap  (blackbox/blackbox_data.cpp:463)
 // global s_definitionMapCount 14f8e3d34 HighGlobal short (2)
 
-DefinitionMap * __cdecl BB_GetDefinitionMap(uint param_1,uint param_2)
+DefinitionMap * __cdecl BB_GetDefinitionMap(uint nameHash,uint formatHash)
 
 {
   short sVar1;
@@ -1060,7 +1053,7 @@ DefinitionMap * __cdecl BB_GetDefinitionMap(uint param_1,uint param_2)
   uint uVar5;
   ulonglong uVar6;
   
-  uVar2 = param_2 & 0x1ff;
+  uVar2 = formatHash & 0x1ff;
   uVar6 = (ulonglong)uVar2;
   sVar1 = s_definitionMapHashTable[uVar2];
   while( true ) {
@@ -1078,8 +1071,8 @@ DefinitionMap * __cdecl BB_GetDefinitionMap(uint param_1,uint param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\blackbox\\blackbox_data.cpp",0x1e6,
                          ASSERT_TYPE_ASSERT,"(s_definitionMapCount != 256)","%s");
     }
-    if ((s_definitionMapPool[s_definitionMapHashTable[uVar6]].nameHash == param_1) &&
-       (s_definitionMapPool[s_definitionMapHashTable[uVar6]].formatHash == param_2)) break;
+    if ((s_definitionMapPool[s_definitionMapHashTable[uVar6]].nameHash == nameHash) &&
+       (s_definitionMapPool[s_definitionMapHashTable[uVar6]].formatHash == formatHash)) break;
     uVar5 = (int)uVar6 + 1U & 0x1ff;
     uVar6 = (ulonglong)uVar5;
     if (uVar2 == uVar5) {
@@ -1095,50 +1088,50 @@ DefinitionMap * __cdecl BB_GetDefinitionMap(uint param_1,uint param_2)
 
 // 141800F20  BB_ParseParamForDLog  (blackbox/blackbox_data.cpp:499)
 
-void __cdecl BB_ParseParamForDLog(DLogContext *param_1,char *param_2,uchar param_3,char *param_4)
+void __cdecl BB_ParseParamForDLog(DLogContext *context,char *columnName,uchar parameter,char *args)
 
 {
   byte bVar1;
   
-  if (param_1 == (DLogContext *)0x0) {
+  if (context == (DLogContext *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\blackbox\\blackbox_data.cpp",500,
                        ASSERT_TYPE_ASSERT,"(context)","%s");
   }
-  bVar1 = param_3 & 3;
-  if ((param_3 & 3) != 0) {
+  bVar1 = parameter & 3;
+  if ((parameter & 3) != 0) {
     if (bVar1 != 1) {
       if (bVar1 == 2) {
-        if ((param_3 & 0x1c) == 0xc) {
-          DLog_Float64(param_1,param_2,*(double *)param_4);
+        if ((parameter & 0x1c) == 0xc) {
+          DLog_Float64(context,columnName,*(double *)args);
           return;
         }
-        DLog_Float32(param_1,param_2,(float)*(double *)param_4);
+        DLog_Float32(context,columnName,(float)*(double *)args);
         return;
       }
       if (bVar1 == 3) {
-        DLog_String(param_1,param_2,*(char **)param_4,false);
+        DLog_String(context,columnName,*(char **)args,false);
         return;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\blackbox\\blackbox_data.cpp",0x24c,
                          ASSERT_TYPE_ASSERT,"","Unknown type!");
     }
-    if ((param_3 & 0x1c) == 0x1c) {
-      DLog_UInt64(param_1,param_2,*(ulong64 *)param_4);
+    if ((parameter & 0x1c) == 0x1c) {
+      DLog_UInt64(context,columnName,*(ulong64 *)args);
       return;
     }
-    if ((param_3 & 0x10) != 0) {
-      DLog_UInt32(param_1,param_2,*(uint *)param_4);
+    if ((parameter & 0x10) != 0) {
+      DLog_UInt32(context,columnName,*(uint *)args);
       return;
     }
   }
-  bVar1 = param_3 & 0x1c;
+  bVar1 = parameter & 0x1c;
   if ((bVar1 == 0xc) || (bVar1 == 0x1c)) {
-    DLog_Int64(param_1,param_2,*(long64 *)param_4);
+    DLog_Int64(context,columnName,*(long64 *)args);
   }
-  else if (((((param_3 & 0x10) != 0) || (bVar1 == 8)) || (bVar1 == 4)) || (bVar1 == 0)) {
-    DLog_Int32(param_1,param_2,*(int *)param_4);
+  else if (((((parameter & 0x10) != 0) || (bVar1 == 8)) || (bVar1 == 4)) || (bVar1 == 0)) {
+    DLog_Int32(context,columnName,*(int *)args);
   }
   return;
 }
@@ -1149,12 +1142,12 @@ void __cdecl BB_ParseParamForDLog(DLogContext *param_1,char *param_2,uchar param
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl BB_DlogParseAndWrite(char *param_1,char *param_2,char *param_3)
+void __cdecl BB_DlogParseAndWrite(char *tableName,char *formatString,char *args)
 
 {
-  byte bVar1;
-  size_t sVar2;
-  int iVar3;
+  byte parameter;
+  size_t sVar1;
+  int iVar2;
   ulonglong _Size;
   char *_Str;
   undefined1 auStackY_238 [32];
@@ -1164,37 +1157,37 @@ void __cdecl BB_DlogParseAndWrite(char *param_1,char *param_2,char *param_3)
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_238;
   DLog_CreateContext(&local_1e8,0,s_bbTempMsgBuffer,0xfc00);
-  DLog_BeginEvent(&local_1e8,param_1);
+  DLog_BeginEvent(&local_1e8,tableName);
   while( true ) {
     while( true ) {
-      sVar2 = strspn(param_2,": \t\n,");
-      _Str = param_2 + sVar2;
+      sVar1 = strspn(formatString,": \t\n,");
+      _Str = formatString + sVar1;
       if (*_Str == '\0') {
         DLog_EndEvent(&local_1e8);
         DLog_RecordContext(&local_1e8);
         return;
       }
-      sVar2 = strcspn(_Str,": \t\n,");
-      param_2 = _Str + sVar2;
-      bVar1 = BB_ParseParameter(_Str,sVar2);
-      if ((bVar1 & 0x20) != 0) break;
-      BB_ParseParamForDLog(&local_1e8,local_88,bVar1,param_3);
+      sVar1 = strcspn(_Str,": \t\n,");
+      formatString = _Str + sVar1;
+      parameter = BB_ParseParameter(_Str,sVar1);
+      if ((parameter & 0x20) != 0) break;
+      BB_ParseParamForDLog(&local_1e8,local_88,parameter,args);
     }
-    if (0x3f < sVar2) {
+    if (0x3f < sVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\blackbox\\blackbox_data.cpp",0x277,
                          ASSERT_TYPE_ASSERT,"(tokenLength < MAX_COLUMN_NAME_LEN)","%s");
     }
-    iVar3 = (int)sVar2;
-    if ((0x7fffffffffffffff < sVar2) || (0xffffffff < sVar2 + 0x80000000)) {
+    iVar2 = (int)sVar1;
+    if ((0x7fffffffffffffff < sVar1) || (0xffffffff < sVar1 + 0x80000000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    if (0x3f < iVar3) {
-      iVar3 = 0x3f;
+    if (0x3f < iVar2) {
+      iVar2 = 0x3f;
     }
-    _Size = (ulonglong)iVar3;
+    _Size = (ulonglong)iVar2;
     memcpy(local_88,_Str,_Size);
     if (0x3f < _Size) break;
     local_88[_Size] = '\0';
@@ -1221,7 +1214,8 @@ void __cdecl BB_DlogParseAndWrite(char *param_1,char *param_2,char *param_3)
 
 int __cdecl
 BB_ParseAndCacheFormatString
-          (bb_msg_t *param_1,char *param_2,char *param_3,int *param_4,uchar **param_5,bool param_6)
+          (bb_msg_t *msg,char *name,char *fmt,int *parameterCount,uchar **parameters,
+          bool isBlackboxWhitelisted)
 
 {
   int iVar1;
@@ -1242,17 +1236,17 @@ BB_ParseAndCacheFormatString
   uint uVar16;
   uint uVar17;
   longlong lVar18;
-  ulong64 uVar19;
+  ulong64 val;
   
   uVar15 = 0x1505;
-  uVar19 = 0xffffffffffffffff;
+  val = 0xffffffffffffffff;
   bVar6 = false;
   uVar16 = 0x1505;
   lVar18 = -1;
   do {
     lVar18 = lVar18 + 1;
-    pcVar14 = param_3;
-  } while (param_3[lVar18] != '\0');
+    pcVar14 = fmt;
+  } while (fmt[lVar18] != '\0');
   for (; lVar18 != 0; lVar18 = lVar18 + -1) {
     uVar16 = uVar16 * 0x21 + (int)*pcVar14;
     pcVar14 = pcVar14 + 1;
@@ -1260,8 +1254,8 @@ BB_ParseAndCacheFormatString
   lVar18 = -1;
   do {
     lVar18 = lVar18 + 1;
-    pcVar14 = param_2;
-  } while (param_2[lVar18] != '\0');
+    pcVar14 = name;
+  } while (name[lVar18] != '\0');
   for (; lVar18 != 0; lVar18 = lVar18 + -1) {
     uVar15 = uVar15 * 0x21 + (int)*pcVar14;
     pcVar14 = pcVar14 + 1;
@@ -1300,8 +1294,8 @@ LAB_141800a31:
   if ((uVar12 == uVar15) && (pDVar11->formatHash == uVar16)) {
     bVar4 = true;
     bVar6 = true;
-    *param_4 = pDVar11->parameterCount;
-    *param_5 = pDVar11->parameters;
+    *parameterCount = pDVar11->parameterCount;
+    *parameters = pDVar11->parameters;
   }
   else {
     bVar4 = false;
@@ -1318,16 +1312,16 @@ LAB_141800a31:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\blackbox\\blackbox_data.cpp",0xcf,
                          ASSERT_TYPE_ASSERT,"(definition_id < 256)","%s");
     }
-    if (param_6) {
+    if (isBlackboxWhitelisted) {
       uVar15 = s_definitionId << 4;
       s_definitionId = iVar1;
       BB_WriteVarUInt32(&s_definitionMsg,uVar15 | 1);
       do {
-        uVar19 = uVar19 + 1;
-      } while (param_2[uVar19] != '\0');
-      uVar15 = truncate_cast<unsigned_int,unsigned___int64>(uVar19);
+        val = val + 1;
+      } while (name[val] != '\0');
+      uVar15 = truncate_cast<unsigned_int,unsigned___int64>(val);
       BB_WriteVarUInt32(&s_definitionMsg,uVar15);
-      uVar15 = truncate_cast<unsigned_int,unsigned___int64>(uVar19);
+      uVar15 = truncate_cast<unsigned_int,unsigned___int64>(val);
       uVar13 = (ulonglong)uVar15;
       iVar1 = s_definitionId;
       if (s_definitionMsg.pppHashTable == (uchar *)0x0) {
@@ -1336,9 +1330,9 @@ LAB_141800a31:
           uVar15 = truncate_cast<unsigned_int,unsigned___int64>(s_definitionMsg.cursize);
           if (uVar13 != 0) {
             do {
-              uVar2 = *param_2;
+              uVar2 = *name;
               uVar16 = uVar17 + uVar15;
-              param_2 = param_2 + 1;
+              name = name + 1;
               uVar17 = uVar17 + 1;
               s_definitionMsg.data[uVar16] = uVar2;
             } while ((ulonglong)(longlong)(int)uVar17 < uVar13);
@@ -1357,15 +1351,15 @@ LAB_141800a31:
   bVar4 = true;
   bVar5 = false;
   while( true ) {
-    sVar10 = strspn(param_3,": \t\n,");
-    pcVar14 = param_3 + sVar10;
+    sVar10 = strspn(fmt,": \t\n,");
+    pcVar14 = fmt + sVar10;
     if (*pcVar14 == '\0') break;
     sVar10 = strcspn(pcVar14,": \t\n,");
-    param_3 = pcVar14 + sVar10;
+    fmt = pcVar14 + sVar10;
     bVar8 = BB_ParseParameter(pcVar14,sVar10);
     if ((bVar8 & 0x20) == 0) {
       if (!bVar6) {
-        if (param_6) {
+        if (isBlackboxWhitelisted) {
           BB_DefineParameter((uint)bVar8);
         }
         pDVar11->parameters[pDVar11->parameterCount] = bVar8;
@@ -1377,7 +1371,7 @@ LAB_141800a31:
       bVar4 = true;
     }
     else {
-      if ((!bVar6) && (param_6)) {
+      if ((!bVar6) && (isBlackboxWhitelisted)) {
         BB_DefineConstant(pcVar14,sVar10);
       }
       if (!bVar4) {
@@ -1387,7 +1381,7 @@ LAB_141800a31:
     }
   }
   if (!bVar6) {
-    if (param_6) {
+    if (isBlackboxWhitelisted) {
       if (s_definitionMsg.pppHashTable == (uchar *)0x0) {
         if ((s_definitionMsg.overflow == false) &&
            (s_definitionMsg.cursize + 1 <= (ulonglong)(longlong)s_definitionMsg.maxsize)) {
@@ -1406,13 +1400,13 @@ LAB_141800a31:
                            ,"%s");
       }
       if (s_definitionSentOffset < s_definitionMsg.cursize) {
-        BB_Copy(param_1,s_definitionMsg.data + s_definitionSentOffset,
+        BB_Copy(msg,s_definitionMsg.data + s_definitionSentOffset,
                 s_definitionMsg.cursize - s_definitionSentOffset);
         s_definitionSentOffset = s_definitionMsg.cursize;
       }
     }
-    *param_4 = pDVar11->parameterCount;
-    *param_5 = pDVar11->parameters;
+    *parameterCount = pDVar11->parameterCount;
+    *parameters = pDVar11->parameters;
   }
   if (bVar5) {
     Com_PrintWarning(0x10,
@@ -1432,7 +1426,8 @@ LAB_141800a31:
 
 void __cdecl
 BB_WriteFormatParameters
-          (bb_msg_t *param_1,bool param_2,bool param_3,int param_4,uchar *param_5,char *param_6)
+          (bb_msg_t *msg,bool isProtoWhitelisted,bool isBlackboxWhitelisted,int parameterCount,
+          uchar *parameters,char *args)
 
 {
   char *pcVar1;
@@ -1444,262 +1439,265 @@ BB_WriteFormatParameters
   uchar uVar7;
   byte bVar8;
   uint uVar9;
-  char *pcVar10;
+  char *_data;
+  ulong64 val;
+  double *pdVar10;
   ulong64 uVar11;
-  double *pdVar12;
-  ulong64 uVar13;
-  uchar *puVar14;
-  uint uVar15;
+  uchar *puVar12;
+  uint uVar13;
   longlong local_res8;
   undefined4 local_res20;
   undefined8 local_48;
   longlong local_40;
   
-  local_40 = (longlong)param_4;
-  if (0 < param_4) {
+  local_40 = (longlong)parameterCount;
+  if (0 < parameterCount) {
     local_res8 = 0;
     do {
-      bVar5 = param_5[local_res8];
+      bVar5 = parameters[local_res8];
       bVar8 = bVar5 & 3;
-      pdVar12 = (double *)param_6;
+      pdVar10 = (double *)args;
       if ((bVar5 & 3) == 0) {
 LAB_141801a4d:
         bVar8 = bVar5 & 0x1c;
         if (bVar8 == 0xc) {
-          pdVar12 = (double *)((longlong)param_6 + 8);
-          if ((param_3) && (local_48 = *(double *)param_6, param_1->pppHashTable == (uchar *)0x0)) {
-            if ((param_1->overflow != false) ||
-               ((ulonglong)(longlong)param_1->maxsize < param_1->cursize + 8)) goto LAB_141801b51;
-            uVar9 = truncate_cast<unsigned_int,unsigned___int64>(param_1->cursize);
-            uVar15 = 0;
-            puVar14 = (uchar *)((longlong)&local_48 + 1);
+          pdVar10 = (double *)((longlong)args + 8);
+          if ((isBlackboxWhitelisted) &&
+             (local_48 = *(double *)args, msg->pppHashTable == (uchar *)0x0)) {
+            if ((msg->overflow != false) || ((ulonglong)(longlong)msg->maxsize < msg->cursize + 8))
+            goto LAB_141801b51;
+            uVar9 = truncate_cast<unsigned_int,unsigned___int64>(msg->cursize);
+            uVar13 = 0;
+            puVar12 = (uchar *)((longlong)&local_48 + 1);
             do {
-              param_1->data[uVar15 + uVar9] = puVar14[-1];
-              param_1->data[uVar9 + 1 + uVar15] = *puVar14;
-              param_1->data[uVar9 + 2 + uVar15] = puVar14[1];
-              param_1->data[uVar9 + 3 + uVar15] = puVar14[2];
-              param_1->data[uVar9 + 4 + uVar15] = puVar14[3];
-              param_1->data[uVar9 + 5 + uVar15] = puVar14[4];
-              param_1->data[uVar9 + 6 + uVar15] = puVar14[5];
-              uVar3 = uVar9 + 7 + uVar15;
-              uVar15 = uVar15 + 8;
-              param_1->data[uVar3] = puVar14[6];
-              puVar14 = puVar14 + 8;
-            } while (uVar15 < 8);
-            param_1->cursize = param_1->cursize + 8;
+              msg->data[uVar13 + uVar9] = puVar12[-1];
+              msg->data[uVar9 + 1 + uVar13] = *puVar12;
+              msg->data[uVar9 + 2 + uVar13] = puVar12[1];
+              msg->data[uVar9 + 3 + uVar13] = puVar12[2];
+              msg->data[uVar9 + 4 + uVar13] = puVar12[3];
+              msg->data[uVar9 + 5 + uVar13] = puVar12[4];
+              msg->data[uVar9 + 6 + uVar13] = puVar12[5];
+              uVar3 = uVar9 + 7 + uVar13;
+              uVar13 = uVar13 + 8;
+              msg->data[uVar3] = puVar12[6];
+              puVar12 = puVar12 + 8;
+            } while (uVar13 < 8);
+            msg->cursize = msg->cursize + 8;
 LAB_141801d0f:
-            pdVar12 = (double *)((longlong)param_6 + 8);
+            pdVar10 = (double *)((longlong)args + 8);
           }
         }
         else if (bVar8 == 0x1c) {
-          pdVar12 = (double *)((longlong)param_6 + 8);
-          if (param_3) {
-            BB_WriteVarUInt64(param_1,(longlong)*(double *)param_6 >> 0x3f ^
-                                      (longlong)*(double *)param_6 * 2);
+          pdVar10 = (double *)((longlong)args + 8);
+          if (isBlackboxWhitelisted) {
+            BB_WriteVarUInt64(msg,(longlong)*(double *)args >> 0x3f ^ (longlong)*(double *)args * 2)
+            ;
             goto LAB_141801d0f;
           }
         }
         else if ((bVar5 & 0x10) == 0) {
           if (bVar8 == 8) {
-            pdVar12 = (double *)((longlong)param_6 + 8);
-            if ((param_3) &&
-               (local_res20 = *(float *)param_6, param_1->pppHashTable == (uchar *)0x0)) {
-              if ((param_1->overflow == false) &&
-                 (param_1->cursize + 4 <= (ulonglong)(longlong)param_1->maxsize)) {
-                uVar9 = truncate_cast<unsigned_int,unsigned___int64>(param_1->cursize);
-                uVar15 = 0;
-                puVar14 = (uchar *)((longlong)&local_res20 + 1);
+            pdVar10 = (double *)((longlong)args + 8);
+            if ((isBlackboxWhitelisted) &&
+               (local_res20 = *(float *)args, msg->pppHashTable == (uchar *)0x0)) {
+              if ((msg->overflow == false) &&
+                 (msg->cursize + 4 <= (ulonglong)(longlong)msg->maxsize)) {
+                uVar9 = truncate_cast<unsigned_int,unsigned___int64>(msg->cursize);
+                uVar13 = 0;
+                puVar12 = (uchar *)((longlong)&local_res20 + 1);
                 do {
-                  uVar7 = *puVar14;
-                  param_1->data[uVar15 + uVar9] = puVar14[-1];
-                  param_1->data[uVar9 + 1 + uVar15] = uVar7;
-                  param_1->data[uVar9 + 2 + uVar15] = puVar14[1];
-                  uVar3 = uVar9 + 3 + uVar15;
-                  uVar15 = uVar15 + 4;
-                  param_1->data[uVar3] = puVar14[2];
-                  puVar14 = puVar14 + 4;
-                } while (uVar15 < 4);
-                param_1->cursize = param_1->cursize + 4;
+                  uVar7 = *puVar12;
+                  msg->data[uVar13 + uVar9] = puVar12[-1];
+                  msg->data[uVar9 + 1 + uVar13] = uVar7;
+                  msg->data[uVar9 + 2 + uVar13] = puVar12[1];
+                  uVar3 = uVar9 + 3 + uVar13;
+                  uVar13 = uVar13 + 4;
+                  msg->data[uVar3] = puVar12[2];
+                  puVar12 = puVar12 + 4;
+                } while (uVar13 < 4);
+                msg->cursize = msg->cursize + 4;
                 goto LAB_141801d0f;
               }
 LAB_141801b51:
-              param_1->overflow = true;
-              pdVar12 = (double *)((longlong)param_6 + 8);
+              msg->overflow = true;
+              pdVar10 = (double *)((longlong)args + 8);
             }
           }
           else if (bVar8 == 4) {
-            pdVar12 = (double *)((longlong)param_6 + 8);
-            if (param_3) {
-              local_res20 = (float)CONCAT22(local_res20._2_2_,*(undefined2 *)param_6);
-              if (param_1->pppHashTable == (uchar *)0x0) {
-                if ((param_1->overflow != false) ||
-                   ((ulonglong)(longlong)param_1->maxsize < param_1->cursize + 2))
-                goto LAB_141801b51;
-                uVar9 = truncate_cast<unsigned_int,unsigned___int64>(param_1->cursize);
-                puVar14 = (uchar *)((longlong)&local_res20 + 1);
-                uVar15 = 0;
+            pdVar10 = (double *)((longlong)args + 8);
+            if (isBlackboxWhitelisted) {
+              local_res20 = (float)CONCAT22(local_res20._2_2_,*(undefined2 *)args);
+              if (msg->pppHashTable == (uchar *)0x0) {
+                if ((msg->overflow != false) ||
+                   ((ulonglong)(longlong)msg->maxsize < msg->cursize + 2)) goto LAB_141801b51;
+                uVar9 = truncate_cast<unsigned_int,unsigned___int64>(msg->cursize);
+                puVar12 = (uchar *)((longlong)&local_res20 + 1);
+                uVar13 = 0;
                 do {
-                  puVar2 = puVar14 + -1;
-                  uVar7 = *puVar14;
-                  puVar14 = puVar14 + 2;
-                  param_1->data[uVar15 + uVar9] = *puVar2;
-                  uVar3 = uVar9 + 1 + uVar15;
-                  uVar15 = uVar15 + 2;
-                  param_1->data[uVar3] = uVar7;
-                } while (uVar15 < 2);
-                param_1->cursize = param_1->cursize + 2;
+                  puVar2 = puVar12 + -1;
+                  uVar7 = *puVar12;
+                  puVar12 = puVar12 + 2;
+                  msg->data[uVar13 + uVar9] = *puVar2;
+                  uVar3 = uVar9 + 1 + uVar13;
+                  uVar13 = uVar13 + 2;
+                  msg->data[uVar3] = uVar7;
+                } while (uVar13 < 2);
+                msg->cursize = msg->cursize + 2;
                 goto LAB_141801d0f;
               }
             }
           }
-          else if ((bVar8 == 0) && (pdVar12 = (double *)((longlong)param_6 + 8), param_3)) {
-            BB_WriteInt8(param_1,*(int *)param_6);
+          else if ((bVar8 == 0) && (pdVar10 = (double *)((longlong)args + 8), isBlackboxWhitelisted)
+                  ) {
+            BB_WriteInt8(msg,*(int *)args);
             goto LAB_141801d0f;
           }
         }
         else {
-          pdVar12 = (double *)((longlong)param_6 + 8);
-          if (param_3) {
-            BB_WriteVarUInt32(param_1,*(int *)param_6 >> 0x1f ^ *(int *)param_6 * 2);
+          pdVar10 = (double *)((longlong)args + 8);
+          if (isBlackboxWhitelisted) {
+            BB_WriteVarUInt32(msg,*(int *)args >> 0x1f ^ *(int *)args * 2);
             goto LAB_141801d0f;
           }
         }
       }
       else if (bVar8 == 1) {
         if ((bVar5 & 0x1c) == 0x1c) {
-          pdVar12 = (double *)((longlong)param_6 + 8);
-          if (param_3) {
-            BB_WriteVarUInt64(param_1,(ulong64)*(double *)param_6);
+          pdVar10 = (double *)((longlong)args + 8);
+          if (isBlackboxWhitelisted) {
+            BB_WriteVarUInt64(msg,(ulong64)*(double *)args);
             goto LAB_141801d0f;
           }
         }
         else {
           if ((bVar5 & 0x10) == 0) goto LAB_141801a4d;
-          pdVar12 = (double *)((longlong)param_6 + 8);
-          if (param_3) {
-            BB_WriteVarUInt32(param_1,*(uint *)param_6);
+          pdVar10 = (double *)((longlong)args + 8);
+          if (isBlackboxWhitelisted) {
+            BB_WriteVarUInt32(msg,*(uint *)args);
             goto LAB_141801d0f;
           }
         }
       }
       else if (bVar8 == 2) {
-        dVar4 = *(double *)param_6;
-        pdVar12 = (double *)((longlong)param_6 + 8);
+        dVar4 = *(double *)args;
+        pdVar10 = (double *)((longlong)args + 8);
         if ((bVar5 & 0x1c) == 0xc) {
-          if ((param_3) && (local_48 = dVar4, param_1->pppHashTable == (uchar *)0x0)) {
-            if ((param_1->overflow != false) ||
-               ((ulonglong)(longlong)param_1->maxsize < param_1->cursize + 8)) goto LAB_141801b51;
-            uVar9 = truncate_cast<unsigned_int,unsigned___int64>(param_1->cursize);
-            uVar15 = 0;
-            puVar14 = (uchar *)((longlong)&local_48 + 1);
+          if ((isBlackboxWhitelisted) && (local_48 = dVar4, msg->pppHashTable == (uchar *)0x0)) {
+            if ((msg->overflow != false) || ((ulonglong)(longlong)msg->maxsize < msg->cursize + 8))
+            goto LAB_141801b51;
+            uVar9 = truncate_cast<unsigned_int,unsigned___int64>(msg->cursize);
+            uVar13 = 0;
+            puVar12 = (uchar *)((longlong)&local_48 + 1);
             do {
-              param_1->data[uVar15 + uVar9] = puVar14[-1];
-              param_1->data[uVar9 + 1 + uVar15] = *puVar14;
-              param_1->data[uVar9 + 2 + uVar15] = puVar14[1];
-              param_1->data[uVar9 + 3 + uVar15] = puVar14[2];
-              param_1->data[uVar9 + 4 + uVar15] = puVar14[3];
-              param_1->data[uVar9 + 5 + uVar15] = puVar14[4];
-              param_1->data[uVar9 + 6 + uVar15] = puVar14[5];
-              uVar3 = uVar9 + 7 + uVar15;
-              uVar15 = uVar15 + 8;
-              param_1->data[uVar3] = puVar14[6];
-              puVar14 = puVar14 + 8;
-            } while (uVar15 < 8);
-            param_1->cursize = param_1->cursize + 8;
+              msg->data[uVar13 + uVar9] = puVar12[-1];
+              msg->data[uVar9 + 1 + uVar13] = *puVar12;
+              msg->data[uVar9 + 2 + uVar13] = puVar12[1];
+              msg->data[uVar9 + 3 + uVar13] = puVar12[2];
+              msg->data[uVar9 + 4 + uVar13] = puVar12[3];
+              msg->data[uVar9 + 5 + uVar13] = puVar12[4];
+              msg->data[uVar9 + 6 + uVar13] = puVar12[5];
+              uVar3 = uVar9 + 7 + uVar13;
+              uVar13 = uVar13 + 8;
+              msg->data[uVar3] = puVar12[6];
+              puVar12 = puVar12 + 8;
+            } while (uVar13 < 8);
+            msg->cursize = msg->cursize + 8;
             goto LAB_141801d0f;
           }
         }
         else if ((bVar5 & 0x1c) == 4) {
-          if ((param_3) && (local_res20 = (float)dVar4, param_1->pppHashTable == (uchar *)0x0)) {
-            if ((param_1->overflow == false) &&
-               (param_1->cursize + 4 <= (ulonglong)(longlong)param_1->maxsize)) {
-              uVar9 = truncate_cast<unsigned_int,unsigned___int64>(param_1->cursize);
-              uVar15 = 0;
-              puVar14 = (uchar *)((longlong)&local_res20 + 1);
+          if ((isBlackboxWhitelisted) &&
+             (local_res20 = (float)dVar4, msg->pppHashTable == (uchar *)0x0)) {
+            if ((msg->overflow == false) && (msg->cursize + 4 <= (ulonglong)(longlong)msg->maxsize))
+            {
+              uVar9 = truncate_cast<unsigned_int,unsigned___int64>(msg->cursize);
+              uVar13 = 0;
+              puVar12 = (uchar *)((longlong)&local_res20 + 1);
               do {
-                uVar7 = *puVar14;
-                param_1->data[uVar15 + uVar9] = puVar14[-1];
-                param_1->data[uVar9 + 1 + uVar15] = uVar7;
-                param_1->data[uVar9 + 2 + uVar15] = puVar14[1];
-                uVar3 = uVar9 + 3 + uVar15;
-                uVar15 = uVar15 + 4;
-                param_1->data[uVar3] = puVar14[2];
-                puVar14 = puVar14 + 4;
-              } while (uVar15 < 4);
-              param_1->cursize = param_1->cursize + 4;
+                uVar7 = *puVar12;
+                msg->data[uVar13 + uVar9] = puVar12[-1];
+                msg->data[uVar9 + 1 + uVar13] = uVar7;
+                msg->data[uVar9 + 2 + uVar13] = puVar12[1];
+                uVar3 = uVar9 + 3 + uVar13;
+                uVar13 = uVar13 + 4;
+                msg->data[uVar3] = puVar12[2];
+                puVar12 = puVar12 + 4;
+              } while (uVar13 < 4);
+              msg->cursize = msg->cursize + 4;
               goto LAB_141801d0f;
             }
             goto LAB_141801b51;
           }
         }
-        else if ((param_3) && (local_res20 = (float)dVar4, param_1->pppHashTable == (uchar *)0x0)) {
-          if ((param_1->overflow != false) ||
-             ((ulonglong)(longlong)param_1->maxsize < param_1->cursize + 4)) goto LAB_141801b51;
-          uVar9 = truncate_cast<unsigned_int,unsigned___int64>(param_1->cursize);
-          uVar15 = 0;
-          puVar14 = (uchar *)((longlong)&local_res20 + 1);
+        else if ((isBlackboxWhitelisted) &&
+                (local_res20 = (float)dVar4, msg->pppHashTable == (uchar *)0x0)) {
+          if ((msg->overflow != false) || ((ulonglong)(longlong)msg->maxsize < msg->cursize + 4))
+          goto LAB_141801b51;
+          uVar9 = truncate_cast<unsigned_int,unsigned___int64>(msg->cursize);
+          uVar13 = 0;
+          puVar12 = (uchar *)((longlong)&local_res20 + 1);
           do {
-            uVar7 = *puVar14;
-            param_1->data[uVar15 + uVar9] = puVar14[-1];
-            param_1->data[uVar9 + 1 + uVar15] = uVar7;
-            param_1->data[uVar9 + 2 + uVar15] = puVar14[1];
-            uVar3 = uVar9 + 3 + uVar15;
-            uVar15 = uVar15 + 4;
-            param_1->data[uVar3] = puVar14[2];
-            puVar14 = puVar14 + 4;
-          } while (uVar15 < 4);
-          param_1->cursize = param_1->cursize + 4;
+            uVar7 = *puVar12;
+            msg->data[uVar13 + uVar9] = puVar12[-1];
+            msg->data[uVar9 + 1 + uVar13] = uVar7;
+            msg->data[uVar9 + 2 + uVar13] = puVar12[1];
+            uVar3 = uVar9 + 3 + uVar13;
+            uVar13 = uVar13 + 4;
+            msg->data[uVar3] = puVar12[2];
+            puVar12 = puVar12 + 4;
+          } while (uVar13 < 4);
+          msg->cursize = msg->cursize + 4;
           goto LAB_141801d0f;
         }
       }
       else if (bVar8 == 3) {
-        pcVar10 = "NULL";
-        if (*(char **)param_6 != (char *)0x0) {
-          pcVar10 = *(char **)param_6;
+        _data = "NULL";
+        if (*(char **)args != (char *)0x0) {
+          _data = *(char **)args;
         }
-        pdVar12 = (double *)((longlong)param_6 + 8);
-        if (param_3) {
-          uVar11 = 0xffffffffffffffff;
+        pdVar10 = (double *)((longlong)args + 8);
+        if (isBlackboxWhitelisted) {
+          val = 0xffffffffffffffff;
           do {
-            uVar11 = uVar11 + 1;
-          } while (pcVar10[uVar11] != '\0');
+            val = val + 1;
+          } while (_data[val] != '\0');
           uVar9 = 0x1505;
-          pcVar1 = pcVar10;
-          for (uVar13 = uVar11; uVar13 != 0; uVar13 = uVar13 - 1) {
+          pcVar1 = _data;
+          for (uVar11 = val; uVar11 != 0; uVar11 = uVar11 - 1) {
             cVar6 = *pcVar1;
             pcVar1 = pcVar1 + 1;
             uVar9 = uVar9 * 0x21 + (int)cVar6;
           }
-          uVar15 = uVar9 & 0x3ff;
-          if (s_stringHashTable[uVar15] == uVar9) {
+          uVar13 = uVar9 & 0x3ff;
+          if (s_stringHashTable[uVar13] == uVar9) {
             s_stringHits = s_stringHits + 1;
-            uVar9 = truncate_cast<unsigned_int,unsigned___int64>(uVar11);
+            uVar9 = truncate_cast<unsigned_int,unsigned___int64>(val);
             s_stringHitBytes = s_stringHitBytes + uVar9;
-            uVar15 = uVar15 * 2;
+            uVar13 = uVar13 * 2;
           }
           else {
             s_stringMisses = s_stringMisses + 1;
-            if (s_stringHashTable[uVar15] != 0) {
+            if (s_stringHashTable[uVar13] != 0) {
               s_stringCollisions = s_stringCollisions + 1;
             }
-            s_stringHashTable[uVar15] = uVar9;
-            uVar15 = uVar15 * 2 | 1;
+            s_stringHashTable[uVar13] = uVar9;
+            uVar13 = uVar13 * 2 | 1;
           }
-          BB_WriteVarUInt32(param_1,uVar15);
-          if ((uVar15 & 1) != 0) {
-            uVar9 = truncate_cast<unsigned_int,unsigned___int64>(uVar11);
-            BB_WriteVarUInt32(param_1,uVar9);
-            uVar9 = truncate_cast<unsigned_int,unsigned___int64>(uVar11);
-            BB_Copy(param_1,pcVar10,(ulonglong)uVar9);
+          BB_WriteVarUInt32(msg,uVar13);
+          if ((uVar13 & 1) != 0) {
+            uVar9 = truncate_cast<unsigned_int,unsigned___int64>(val);
+            BB_WriteVarUInt32(msg,uVar9);
+            uVar9 = truncate_cast<unsigned_int,unsigned___int64>(val);
+            BB_Copy(msg,_data,(ulonglong)uVar9);
           }
           goto LAB_141801d0f;
         }
       }
       local_res8 = local_res8 + 1;
-      param_6 = (char *)pdVar12;
+      args = (char *)pdVar10;
     } while (local_res8 < local_40);
   }
-  if (param_1->overflow != false) {
+  if (msg->overflow != false) {
     overFlowCounter = overFlowCounter + 1;
   }
   return;

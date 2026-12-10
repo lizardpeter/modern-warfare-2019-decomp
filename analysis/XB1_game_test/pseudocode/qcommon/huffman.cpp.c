@@ -16,7 +16,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1413DA320  Huff_offsetTransmit  (qcommon/huffman.cpp:1508)
 
-bool __cdecl Huff_offsetTransmit(int *param_1,int param_2,uchar *param_3,int param_4,int *param_5)
+bool __cdecl
+Huff_offsetTransmit(int *huffTable,int ch,uchar *fout,int maxOutputSize,int *inOutOffset)
 
 {
   uint uVar1;
@@ -27,38 +28,38 @@ bool __cdecl Huff_offsetTransmit(int *param_1,int param_2,uchar *param_3,int par
   int iVar6;
   uint uVar7;
   
-  uVar1 = *param_5;
-  uVar7 = param_1[param_2] & 0x1f;
-  uVar2 = (uint)param_1[param_2] >> 5;
+  uVar1 = *inOutOffset;
+  uVar7 = huffTable[ch] & 0x1f;
+  uVar2 = (uint)huffTable[ch] >> 5;
   uVar5 = uVar1 & 7;
   iVar6 = (int)uVar1 >> 3;
-  if (param_4 <= iVar6) {
+  if (maxOutputSize <= iVar6) {
     return false;
   }
-  *param_5 = uVar1 + uVar7;
+  *inOutOffset = uVar1 + uVar7;
   if (uVar5 != 0) {
     iVar3 = 8 - uVar5;
-    param_3[iVar6] = param_3[iVar6] | (char)uVar2 << (sbyte)uVar5;
+    fout[iVar6] = fout[iVar6] | (char)uVar2 << (sbyte)uVar5;
     if ((int)uVar7 <= iVar3) {
       return true;
     }
     iVar6 = iVar6 + 1;
-    if (param_4 <= iVar6) {
+    if (maxOutputSize <= iVar6) {
       return false;
     }
     uVar7 = uVar7 - iVar3;
     uVar2 = uVar2 >> ((byte)iVar3 & 0x1f);
   }
   lVar4 = (longlong)iVar6;
-  param_3[lVar4] = (uchar)uVar2;
+  fout[lVar4] = (uchar)uVar2;
   while( true ) {
     if ((int)uVar7 < 9) {
       return true;
     }
     lVar4 = lVar4 + 1;
-    if (param_4 <= lVar4) break;
+    if (maxOutputSize <= lVar4) break;
     uVar7 = uVar7 - 8;
-    param_3[lVar4] = (uchar)(uVar2 >> 8);
+    fout[lVar4] = (uchar)(uVar2 >> 8);
     uVar2 = uVar2 >> 8;
   }
   return false;
@@ -68,7 +69,8 @@ bool __cdecl Huff_offsetTransmit(int *param_1,int param_2,uchar *param_3,int par
 // 1413DA1A0  Huff_offsetReceive  (qcommon/huffman.cpp:1572)
 
 bool __cdecl
-Huff_offsetReceive(uchar *param_1,uchar *param_2,int param_3,int *param_4,uchar *param_5)
+Huff_offsetReceive(uchar *huffReadTable,uchar *fin,int inputSize,int *inOutOffset,uchar *outRecvByte
+                  )
 
 {
   byte bVar1;
@@ -79,37 +81,37 @@ Huff_offsetReceive(uchar *param_1,uchar *param_2,int param_3,int *param_4,uchar 
   int iVar6;
   uint uVar7;
   
-  uVar7 = *param_4;
+  uVar7 = *inOutOffset;
   iVar6 = (int)uVar7 >> 3;
-  if (iVar6 < param_3) {
-    uVar3 = (uint)(param_2[iVar6] >> (sbyte)(uVar7 & 7));
+  if (iVar6 < inputSize) {
+    uVar3 = (uint)(fin[iVar6] >> (sbyte)(uVar7 & 7));
     uVar4 = 8 - (uVar7 & 7);
-    uVar5 = (uint)param_1[uVar3];
+    uVar5 = (uint)huffReadTable[uVar3];
     if (uVar4 < uVar5) {
-      if (param_3 <= iVar6 + 1) {
+      if (inputSize <= iVar6 + 1) {
         return false;
       }
-      uVar3 = (uint)param_2[(longlong)iVar6 + 1] << ((byte)uVar4 & 0x1f) & 0xff | uVar3;
-      uVar5 = (uint)param_1[uVar3];
+      uVar3 = (uint)fin[(longlong)iVar6 + 1] << ((byte)uVar4 & 0x1f) & 0xff | uVar3;
+      uVar5 = (uint)huffReadTable[uVar3];
     }
-    bVar1 = param_1[(ulonglong)uVar3 + 0x100];
+    bVar1 = huffReadTable[(ulonglong)uVar3 + 0x100];
     if (uVar5 < 9) {
-      *param_4 = uVar7 + uVar5;
-      *param_5 = bVar1;
+      *inOutOffset = uVar7 + uVar5;
+      *outRecvByte = bVar1;
       return true;
     }
-    *param_4 = uVar7 + 8;
+    *inOutOffset = uVar7 + 8;
     iVar6 = bVar1 + 0x200;
     iVar2 = uVar7 + 8;
-    while (iVar2 >> 3 < param_3) {
-      bVar1 = param_2[(longlong)iVar2 >> 3];
-      *param_4 = iVar2 + 1;
+    while (iVar2 >> 3 < inputSize) {
+      bVar1 = fin[(longlong)iVar2 >> 3];
+      *inOutOffset = iVar2 + 1;
       uVar7 = iVar6 + (uint)((bVar1 & (byte)(1 << ((byte)iVar2 & 7))) != 0);
-      if (param_1[uVar7] == 0) {
-        *param_5 = param_1[uVar7 + 0x100];
+      if (huffReadTable[uVar7] == 0) {
+        *outRecvByte = huffReadTable[uVar7 + 0x100];
         return true;
       }
-      iVar6 = uVar7 + param_1[uVar7];
+      iVar6 = uVar7 + huffReadTable[uVar7];
       iVar2 = iVar2 + 1;
     }
   }
@@ -119,21 +121,21 @@ Huff_offsetReceive(uchar *param_1,uchar *param_2,int param_3,int *param_4,uchar 
 
 // 1413DA400  huffman_send  (qcommon/huffman.cpp:1646)
 
-int __cdecl huffman_send(node_t *param_1,node_t *param_2,int param_3,uchar *param_4)
+int __cdecl huffman_send(node_t *node,node_t *child,int offset,uchar *fout)
 
 {
-  if (param_1->parent != (node_t *)0x0) {
-    param_3 = huffman_send(param_1->parent,param_1,param_3,param_4);
+  if (node->parent != (node_t *)0x0) {
+    offset = huffman_send(node->parent,node,offset,fout);
   }
-  if (param_2 != (node_t *)0x0) {
-    if ((param_3 & 7U) == 0) {
-      param_4[(longlong)param_3 >> 3] = '\0';
+  if (child != (node_t *)0x0) {
+    if ((offset & 7U) == 0) {
+      fout[(longlong)offset >> 3] = '\0';
     }
-    param_4[(longlong)param_3 >> 3] =
-         param_4[(longlong)param_3 >> 3] | (param_1->child[1] == param_2) << (sbyte)(param_3 & 7U);
-    return param_3 + 1;
+    fout[(longlong)offset >> 3] =
+         fout[(longlong)offset >> 3] | (node->child[1] == child) << (sbyte)(offset & 7U);
+    return offset + 1;
   }
-  return param_3;
+  return offset;
 }
 
 
@@ -142,7 +144,7 @@ int __cdecl huffman_send(node_t *param_1,node_t *param_2,int param_3,uchar *para
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Huff_CheckTable(huff_t *param_1,int *param_2,uchar *param_3)
+void __cdecl Huff_CheckTable(huff_t *huff,int *huffTable,uchar *huffReadTable)
 
 {
   bool bVar1;
@@ -172,8 +174,8 @@ void __cdecl Huff_CheckTable(huff_t *param_1,int *param_2,uchar *param_3)
   bVar2 = true;
 LAB_1413d9206:
   iVar12 = 0;
-  ppnVar17 = param_1->loc;
-  puVar10 = (uint *)param_2;
+  ppnVar17 = huff->loc;
+  puVar10 = (uint *)huffTable;
   do {
     if (0xff < iVar12) {
       bVar1 = true;
@@ -206,17 +208,17 @@ LAB_1413d9206:
     puVar10 = puVar10 + 1;
   } while( true );
 LAB_1413d9315:
-  memset(param_1->nodes,0,0x2400);
+  memset(huff->nodes,0,0x2400);
   uVar16 = 0;
   local_74 = 0;
   uVar3 = 0;
-  pbVar11 = param_3;
+  pbVar11 = huffReadTable;
   do {
     iVar12 = 0;
     lVar13 = 0;
     do {
-      uVar6 = param_2[lVar13] & 0x1f;
-      uVar14 = (uint)param_2[lVar13] >> 5 & 0xff;
+      uVar6 = huffTable[lVar13] & 0x1f;
+      uVar14 = (uint)huffTable[lVar13] >> 5 & 0xff;
       if (uVar6 < 8) {
         uVar4 = 0xff >> (8U - (char)uVar6 & 0x1f);
         uVar14 = ~uVar4 & uVar3 | uVar4 & uVar14;
@@ -247,8 +249,8 @@ LAB_1413d9315:
     uVar6 = 0;
     lVar13 = 0;
     do {
-      uVar4 = param_2[lVar13] & 0x1f;
-      uVar14 = (uint)param_2[lVar13] >> 5 & 0xff;
+      uVar4 = huffTable[lVar13] & 0x1f;
+      uVar14 = (uint)huffTable[lVar13] >> 5 & 0xff;
       if (uVar4 < 8) {
         uVar5 = 0xff >> (8U - (char)uVar4 & 0x1f);
         uVar14 = ~uVar5 & uVar3 | uVar5 & uVar14;
@@ -264,7 +266,7 @@ LAB_1413d9315:
     }
     if (uVar4 < 9) {
       if (bVar1) {
-        if (param_3[uVar3 + 0x100] != uVar6) {
+        if (huffReadTable[uVar3 + 0x100] != uVar6) {
           bVar1 = false;
           goto LAB_1413d9315;
         }
@@ -276,7 +278,7 @@ LAB_1413d9315:
     else {
       uVar6 = (uint)uVar16;
       if (bVar1) {
-        if (param_3[uVar3 + 0x100] != uVar6) {
+        if (huffReadTable[uVar3 + 0x100] != uVar6) {
           bVar1 = false;
           goto LAB_1413d9315;
         }
@@ -284,7 +286,7 @@ LAB_1413d9315:
       else {
         Com_Printf(0x19,"\t%d,\t%s// %d (node)\n");
       }
-      pnVar7 = param_1->tree;
+      pnVar7 = huff->tree;
       lVar13 = 8;
       do {
         if (pnVar7->symbol != 0x101) {
@@ -310,7 +312,7 @@ LAB_1413d9315:
                            "nodeCount doesn\'t index ARRAY_COUNT( huff->nodes )\n\t%i not in [0, %i)"
                           );
       }
-      param_1->nodes[uVar16] = pnVar7->child[0];
+      huff->nodes[uVar16] = pnVar7->child[0];
       if (0x47f < uVar6 + 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\huffman.cpp",0x729,
@@ -320,7 +322,7 @@ LAB_1413d9315:
                            "nodeCount doesn\'t index ARRAY_COUNT( huff->nodes )\n\t%i not in [0, %i)"
                           );
       }
-      param_1->nodes[uVar6 + 1] = pnVar7->child[1];
+      huff->nodes[uVar6 + 1] = pnVar7->child[1];
       uVar16 = (ulonglong)(uVar6 + 2);
     }
     uVar3 = uVar3 + 1;
@@ -353,9 +355,9 @@ LAB_1413d9ca6:
                          ,"nodeIndex doesn\'t index ARRAY_COUNT( huff->nodes )\n\t%i not in [0, %i)"
                         );
     }
-    pnVar7 = param_1->nodes[uVar14];
+    pnVar7 = huff->nodes[uVar14];
     if (pnVar7 != (node_t *)0x0) {
-      if (param_1->nodeList < (node_t *)0x2021) {
+      if (huff->nodeList < (node_t *)0x2021) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\huffman.cpp",0x745,
                            ASSERT_TYPE_ASSERT,
@@ -365,7 +367,7 @@ LAB_1413d9ca6:
       uVar8 = (longlong)(pnVar7 + -1) >> 5;
       if ((longlong)uVar8 < 0x100) {
         if (bVar1) {
-          if (param_3[uVar3 + 0x100] != uVar8) break;
+          if (huffReadTable[uVar3 + 0x100] != uVar8) break;
           uVar3 = uVar3 + 1;
         }
         else {
@@ -396,7 +398,7 @@ LAB_1413d9ca6:
             }
             uVar9 = (ulonglong)(uVar6 + 1);
             uVar16 = uVar9;
-          } while (param_1->nodes[uVar8] != (node_t *)0x0);
+          } while (huff->nodes[uVar8] != (node_t *)0x0);
           if (0x47f < uVar6 + 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\huffman.cpp",0x782,
@@ -406,7 +408,7 @@ LAB_1413d9ca6:
                                "nodeCount + 1 doesn\'t index ARRAY_COUNT( huff->nodes )\n\t%i not in [0, %i)"
                               );
           }
-          if (param_1->nodes[uVar9] == (node_t *)0x0) break;
+          if (huff->nodes[uVar9] == (node_t *)0x0) break;
           uVar16 = (ulonglong)(uVar6 + 2);
         }
         uVar14 = uVar6 - (uVar3 - 0x100);
@@ -422,7 +424,7 @@ LAB_1413d9ca6:
                              ASSERT_TYPE_ASSERT,"(offset)","%s");
         }
         if (bVar1) {
-          if (param_3[uVar3 + 0x100] != uVar14) {
+          if (huffReadTable[uVar3 + 0x100] != uVar14) {
             bVar1 = false;
             goto LAB_1413d9315;
           }
@@ -445,7 +447,7 @@ LAB_1413d9ca6:
                              "nodeCount doesn\'t index ARRAY_COUNT( huff->nodes )\n\t%i not in [0, %i)"
                             );
         }
-        param_1->nodes[uVar8] = pnVar7->child[0];
+        huff->nodes[uVar8] = pnVar7->child[0];
         if (0x47f < uVar6 + 1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\huffman.cpp",0x7a2,
@@ -456,13 +458,13 @@ LAB_1413d9ca6:
                             );
         }
         uVar16 = (ulonglong)(uVar6 + 2);
-        param_1->nodes[uVar9] = pnVar7->child[1];
+        huff->nodes[uVar9] = pnVar7->child[1];
 LAB_1413d9c84:
         uVar3 = uVar3 + 1;
         goto LAB_1413d96ab;
       }
       if (bVar1) {
-        if (param_3[uVar3 + 0x100] != '\0') break;
+        if (huffReadTable[uVar3 + 0x100] != '\0') break;
       }
       else {
         Com_Printf(0x19,"\t0,\t\t// %d (terminator)\n");
@@ -482,18 +484,18 @@ LAB_1413d9c84:
                            "reservedNodeIndex doesn\'t index ARRAY_COUNT( huff->nodes )\n\t%i not in [0, %i)"
                           );
       }
-      if (param_1->nodes[uVar3] != (node_t *)0x0) {
+      if (huff->nodes[uVar3] != (node_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\huffman.cpp",0x773,
                            ASSERT_TYPE_ASSERT,"(!huff->nodes[reservedNodeIndex])","%s");
       }
       local_74 = uVar3 + 1;
-      param_1->nodes[uVar3] = (node_t *)(((ulonglong)(byte)pnVar7->symbol + 1) * 0x20);
+      huff->nodes[uVar3] = (node_t *)(((ulonglong)(byte)pnVar7->symbol + 1) * 0x20);
       uVar3 = uVar3 + 1;
       goto LAB_1413d96ab;
     }
     if (bVar1) {
-      if (param_3[uVar3 + 0x100] == '\0') goto LAB_1413d9c84;
+      if (huffReadTable[uVar3 + 0x100] == '\0') goto LAB_1413d9c84;
       break;
     }
     Com_Printf(0x19,"\t0,\t\t// %d (void)\n");
@@ -509,13 +511,13 @@ code_r0x0001413d92b1:
 
 // 1413DA070  Huff_initNode  (qcommon/huffman.cpp:1988)
 
-node_t * __cdecl Huff_initNode(huff_t *param_1,int param_2,int param_3)
+node_t * __cdecl Huff_initNode(huff_t *huff,int ch,int weight)
 
 {
   node_t *pnVar1;
   uint uVar2;
   
-  uVar2 = param_1->blocNode;
+  uVar2 = huff->blocNode;
   if (0x47f < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\huffman.cpp",0x7c9,
@@ -525,25 +527,25 @@ node_t * __cdecl Huff_initNode(huff_t *param_1,int param_2,int param_3)
                        "nodeIndex doesn\'t index ARRAY_COUNT( huff->nodeList )\n\t%i not in [0, %i)"
                       );
   }
-  param_1->blocNode = param_1->blocNode + 1;
-  pnVar1 = param_1->nodeList + uVar2;
-  pnVar1->symbol = param_2;
-  pnVar1->weight = param_3;
+  huff->blocNode = huff->blocNode + 1;
+  pnVar1 = huff->nodeList + uVar2;
+  pnVar1->symbol = ch;
+  pnVar1->weight = weight;
   pnVar1->child[0] = (node_t *)0x0;
   pnVar1->child[1] = (node_t *)0x0;
   pnVar1->parent = (node_t *)0x0;
-  if (param_2 == 0x101) {
-    param_1->nodes[0] = pnVar1;
+  if (ch == 0x101) {
+    huff->nodes[0] = pnVar1;
   }
   else {
-    if (0x100 < (uint)param_2) {
+    if (0x100 < (uint)ch) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\huffman.cpp",0x7dd,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( ch ) < (unsigned)( ( sizeof( *array_counter( huff->loc ) ) + 0 ) )"
                          ,"ch doesn\'t index ARRAY_COUNT( huff->loc )\n\t%i not in [0, %i)");
     }
-    param_1->loc[param_2] = pnVar1;
+    huff->loc[ch] = pnVar1;
   }
   return pnVar1;
 }
@@ -551,10 +553,10 @@ node_t * __cdecl Huff_initNode(huff_t *param_1,int param_2,int param_3)
 
 // 1413DA4A0  nodeCmp  (qcommon/huffman.cpp:2022)
 
-int __cdecl nodeCmp(void *param_1,void *param_2)
+int __cdecl nodeCmp(void *left,void *right)
 
 {
-  return *(int *)(*(longlong *)param_1 + 0x18) - *(int *)(*(longlong *)param_2 + 0x18);
+  return *(int *)(*(longlong *)left + 0x18) - *(int *)(*(longlong *)right + 0x18);
 }
 
 
@@ -564,7 +566,7 @@ int __cdecl nodeCmp(void *param_1,void *param_2)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Type propagation algorithm not settling */
 
-void __cdecl Huff_BuildFromData(huff_t *param_1,int *param_2)
+void __cdecl Huff_BuildFromData(huff_t *huff,int *data)
 
 {
   node_t *pnVar1;
@@ -583,33 +585,33 @@ void __cdecl Huff_BuildFromData(huff_t *param_1,int *param_2)
   ulonglong uVar5;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_878;
-  *(undefined4 *)&param_1->field_0x4 = 0;
-  memset(param_1->loc,0,0x800);
-  memset(param_1->nodes,0,0x2400);
-  memset(param_1->nodeList[0].child + 1,0,0x8ff8);
-  pnVar3 = param_1->nodeList;
-  param_1->blocNode = 1;
-  param_1->loc[0x100] = pnVar3;
+  *(undefined4 *)&huff->field_0x4 = 0;
+  memset(huff->loc,0,0x800);
+  memset(huff->nodes,0,0x2400);
+  memset(huff->nodeList[0].child + 1,0,0x8ff8);
+  pnVar3 = huff->nodeList;
+  huff->blocNode = 1;
+  huff->loc[0x100] = pnVar3;
   ppnVar8 = local_838;
   uVar7 = 0;
-  param_1->tree = pnVar3;
-  param_1->nodeList[0].weight = 0;
+  huff->tree = pnVar3;
+  huff->nodeList[0].weight = 0;
   iVar6 = 0x100;
-  param_1->nodeList[0].symbol = 0x100;
-  param_1->nodeList[0].parent = (node_t *)0x0;
+  huff->nodeList[0].symbol = 0x100;
+  huff->nodeList[0].parent = (node_t *)0x0;
   pnVar3->child[0] = (node_t *)0x0;
-  param_1->nodeList[0].child[1] = (node_t *)0x0;
+  huff->nodeList[0].child[1] = (node_t *)0x0;
   uVar5 = uVar7;
   do {
-    pnVar3 = Huff_initNode(param_1,(int)uVar5,*param_2);
+    pnVar3 = Huff_initNode(huff,(int)uVar5,*data);
     uVar4 = (int)uVar5 + 1;
     uVar5 = (ulonglong)uVar4;
     *ppnVar8 = pnVar3;
-    param_2 = param_2 + 1;
+    data = data + 1;
     ppnVar8 = ppnVar8 + 1;
   } while ((int)uVar4 < 0x100);
   qsort(local_838,0x100,8,nodeCmp);
-  uVar4 = param_1->blocNode;
+  uVar4 = huff->blocNode;
   if (0x47f < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\huffman.cpp",0x7c9,
@@ -619,18 +621,18 @@ void __cdecl Huff_BuildFromData(huff_t *param_1,int *param_2)
                        "nodeIndex doesn\'t index ARRAY_COUNT( huff->nodeList )\n\t%i not in [0, %i)"
                       );
   }
-  param_1->blocNode = param_1->blocNode + 1;
+  huff->blocNode = huff->blocNode + 1;
   ppnVar10 = local_838;
   lVar9 = 0xff;
-  pnVar3 = param_1->nodeList + uVar4;
+  pnVar3 = huff->nodeList + uVar4;
   pnVar3->weight = 1;
   pnVar3->symbol = 0x101;
   pnVar3->child[0] = (node_t *)0x0;
   pnVar3->child[1] = (node_t *)0x0;
   pnVar3->parent = (node_t *)0x0;
   ppnVar8 = local_838;
-  param_1->nodes[0] = pnVar3;
-  pnVar1 = param_1->tree;
+  huff->nodes[0] = pnVar3;
+  pnVar1 = huff->tree;
   pnVar3->child[0] = pnVar1;
   pnVar3->child[1] = local_838[0];
   pnVar1->parent = pnVar3;
@@ -641,7 +643,7 @@ void __cdecl Huff_BuildFromData(huff_t *param_1,int *param_2)
   do {
     ppnVar10 = (node_t **)((longlong)ppnVar10 + 8);
     qsort(local_838 + (int)uVar7,(longlong)iVar6,8,nodeCmp);
-    uVar4 = param_1->blocNode;
+    uVar4 = huff->blocNode;
     if (0x47f < uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\huffman.cpp",0x7c9,
@@ -651,11 +653,11 @@ void __cdecl Huff_BuildFromData(huff_t *param_1,int *param_2)
                          "nodeIndex doesn\'t index ARRAY_COUNT( huff->nodeList )\n\t%i not in [0, %i)"
                         );
     }
-    param_1->blocNode = param_1->blocNode + 1;
+    huff->blocNode = huff->blocNode + 1;
     uVar11 = (int)uVar7 + 1;
     uVar7 = (ulonglong)uVar11;
     iVar6 = iVar6 + -1;
-    pnVar3 = param_1->nodeList + uVar4;
+    pnVar3 = huff->nodeList + uVar4;
     pnVar3->weight = 1;
     pnVar3->symbol = 0x101;
     pnVar3->child[0] = (node_t *)0x0;
@@ -663,7 +665,7 @@ void __cdecl Huff_BuildFromData(huff_t *param_1,int *param_2)
     pnVar3->parent = (node_t *)0x0;
     pnVar1 = *ppnVar8;
     ppnVar8 = local_838 + uVar5 + 1;
-    param_1->nodes[0] = pnVar3;
+    huff->nodes[0] = pnVar3;
     pnVar3->child[0] = pnVar1;
     pnVar2 = *ppnVar10;
     pnVar3->child[1] = pnVar2;
@@ -674,7 +676,7 @@ void __cdecl Huff_BuildFromData(huff_t *param_1,int *param_2)
     lVar9 = lVar9 + -1;
     uVar5 = uVar5 + 1;
   } while (lVar9 != 0);
-  param_1->tree = local_838[(int)uVar11];
+  huff->tree = local_838[(int)uVar11];
   return;
 }
 

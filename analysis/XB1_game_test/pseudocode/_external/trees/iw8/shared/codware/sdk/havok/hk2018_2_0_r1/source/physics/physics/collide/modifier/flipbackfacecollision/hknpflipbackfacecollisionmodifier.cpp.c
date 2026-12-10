@@ -21,9 +21,9 @@ hknpFlipBackfaceCollisionModifier::getEnabledFunctions(hknpFlipBackfaceCollision
 
 void __thiscall
 hknpFlipBackfaceCollisionModifier::manifoldProcessCallback
-          (hknpFlipBackfaceCollisionModifier *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpCdBodyBase *param_3,hknpCdBodyBase *param_4,
-          hknpManifold *param_5)
+          (hknpFlipBackfaceCollisionModifier *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpCdBodyBase *cdBodyA,hknpCdBodyBase *cdBodyB,
+          hknpManifold *manifold)
 
 {
   hknpCollisionFlags *phVar1;
@@ -107,7 +107,7 @@ hknpFlipBackfaceCollisionModifier::manifoldProcessCallback
   local_c98 = 0;
   local_b90 = 0;
   local_b88 = 8;
-  phVar7 = param_3->m_body;
+  phVar7 = cdBodyA->m_body;
   fVar24 = 1.1920929e-07;
   local_1968[0] = 1.1920929e-07;
   local_cd8.m128_u64[0] = ((__m128 *)&(phVar7->m_transform).m_rotation)->m128_u64[0];
@@ -139,22 +139,21 @@ hknpFlipBackfaceCollisionModifier::manifoldProcessCallback
     }
   }
   local_a4 = 0xffff;
-  phVar8 = param_3->m_body->m_shape;
+  phVar8 = cdBodyA->m_body->m_shape;
   uVar6 = (phVar8->m_dispatchType).m_storage;
   if (uVar6 == '\x03') {
-    (**(code **)(phVar8->_padding_ + 0xb0))(phVar8,&param_3->m_shapeKey,1,&local_cd8);
+    (**(code **)(phVar8->_padding_ + 0xb0))(phVar8,&cdBodyA->m_shapeKey,1,&local_cd8);
     phVar12 = local_b68;
     if (((uint)local_b88 >> 4 & 1) != 0) {
       phVar12 = hknpShapeCollector::getTriangleShape
-                          ((hknpShapeCollector *)&local_cd8,0,param_1->m_triangleShapePrototypes[0])
-      ;
+                          ((hknpShapeCollector *)&local_cd8,0,tl->m_triangleShapePrototypes[0]);
     }
   }
   else {
-    phVar12 = (hknpTriangleShape *)param_3->m_shapeAtLod;
+    phVar12 = (hknpTriangleShape *)cdBodyA->m_shapeAtLod;
   }
   if ((phVar12->field_0x1c != '\x02') && ((phVar12->field_0x18 & 1) == 0)) goto LAB_142f89ac7;
-  phVar7 = param_4->m_body;
+  phVar7 = cdBodyB->m_body;
   local_1798 = local_1788;
   local_17a0 = (longlong *)0x0;
   local_17a8 = hknpInplaceShapeBuffer<2048>::vftable;
@@ -193,14 +192,13 @@ hknpFlipBackfaceCollisionModifier::manifoldProcessCallback
     }
   }
   local_cf4 = 0xffff;
-  phVar8 = param_4->m_body->m_shape;
+  phVar8 = cdBodyB->m_body->m_shape;
   if ((phVar8->m_dispatchType).m_storage == '\x03') {
-    (**(code **)(phVar8->_padding_ + 0xb0))(phVar8,&param_4->m_shapeKey,1,&local_1928);
+    (**(code **)(phVar8->_padding_ + 0xb0))(phVar8,&cdBodyB->m_shapeKey,1,&local_1928);
     phVar13 = local_17b8;
     if (((uint)local_17d8 >> 4 & 1) != 0) {
       phVar13 = hknpShapeCollector::getTriangleShape
-                          ((hknpShapeCollector *)&local_1928,0,param_1->m_triangleShapePrototypes[1]
-                          );
+                          ((hknpShapeCollector *)&local_1928,0,tl->m_triangleShapePrototypes[1]);
     }
     if (phVar13->field_0x1a != '\x05') goto LAB_142f898e0;
     auVar22 = *(undefined1 (*) [16])(&phVar13->field_0x50 + *(ushort *)&phVar13->field_0x42);
@@ -219,9 +217,9 @@ hknpFlipBackfaceCollisionModifier::manifoldProcessCallback
     local_1948._12_4_ =
          auVar19._12_4_ * uStack_1910._4_4_ + auVar20._12_4_ * local_1928.m128_f32[3] +
          auVar22._12_4_ * uStack_1900._4_4_;
-    auVar3._0_8_ = param_5->_padding_;
-    auVar3._8_8_ = param_5->_padding_;
-    if (*(float *)((longlong)&param_5->_padding_ + 4) < -0.001) {
+    auVar3._0_8_ = manifold->_padding_;
+    auVar3._8_8_ = manifold->_padding_;
+    if (*(float *)((longlong)&manifold->_padding_ + 4) < -0.001) {
       auVar21._0_8_ =
            CONCAT44((float)((ulonglong)auVar3._0_8_ >> 0x20) + local_1948._4_4_,
                     (float)auVar3._0_8_ + local_1948._0_4_) & 0x7fffffff7fffffff;
@@ -232,31 +230,31 @@ hknpFlipBackfaceCollisionModifier::manifoldProcessCallback
       if ((uVar11 & 7) != 0) {
         auVar22 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
         auVar22 = vpshufd_avx(auVar22,0);
-        *(uint *)&param_5->_padding_ = (uint)local_1948._0_4_ ^ auVar22._0_4_;
-        *(uint *)((longlong)&param_5->_padding_ + 4) = (uint)local_1948._4_4_ ^ auVar22._4_4_;
-        *(uint *)&param_5->_padding_ = (uint)local_1948._8_4_ ^ auVar22._8_4_;
-        *(uint *)((longlong)&param_5->_padding_ + 4) = (uint)local_1948._12_4_ ^ auVar22._12_4_;
+        *(uint *)&manifold->_padding_ = (uint)local_1948._0_4_ ^ auVar22._0_4_;
+        *(uint *)((longlong)&manifold->_padding_ + 4) = (uint)local_1948._4_4_ ^ auVar22._4_4_;
+        *(uint *)&manifold->_padding_ = (uint)local_1948._8_4_ ^ auVar22._8_4_;
+        *(uint *)((longlong)&manifold->_padding_ + 4) = (uint)local_1948._12_4_ ^ auVar22._12_4_;
         hkVector4f::setRotatedInverseDir
                   ((hkVector4f *)&local_1938,(hkMatrix3Impl<float> *)&local_cd8,
                    (hkVector4f *)&local_1948);
         (**(code **)(*(longlong *)phVar12 + 0x50))(phVar12,&local_1938,&local_1958);
         hkVector4f::setTransformedPos
                   ((hkVector4f *)&local_1958,(hkTransformf *)&local_cd8,(hkVector4f *)&local_1958);
-        if (0 < (int)param_5->_padding_) {
+        if (0 < (int)manifold->_padding_) {
           fVar24 = *(float *)&phVar12->field_0x20;
           lVar16 = 0x40;
-          plVar14 = &param_5->_padding_;
+          plVar14 = &manifold->_padding_;
           do {
             auVar22 = vsubps_avx((undefined1  [16])local_1958,
-                                 *(undefined1 (*) [16])((longlong)&param_5->_padding_ + lVar16));
-            auVar4._0_8_ = param_5->_padding_;
-            auVar4._8_8_ = param_5->_padding_;
+                                 *(undefined1 (*) [16])((longlong)&manifold->_padding_ + lVar16));
+            auVar4._0_8_ = manifold->_padding_;
+            auVar4._8_8_ = manifold->_padding_;
             auVar22 = vdpps_avx(auVar22,auVar4,0x7f);
             *(float *)plVar14 = auVar22._0_4_ - fVar24;
             iVar17 = iVar17 + 1;
             lVar16 = lVar16 + 0x10;
             plVar14 = (longlong *)((longlong)plVar14 + 4);
-          } while (iVar17 < (int)param_5->_padding_);
+          } while (iVar17 < (int)manifold->_padding_);
         }
       }
     }
@@ -265,17 +263,17 @@ hknpFlipBackfaceCollisionModifier::manifoldProcessCallback
       fVar24 = auVar22._0_4_;
 LAB_142f89973:
       if (0.0 < fVar24) {
-        phVar1 = &param_5->m_collisionCache->m_collisionFlags;
+        phVar1 = &manifold->m_collisionCache->m_collisionFlags;
         *phVar1 = (hknpCollisionFlags)((uint)*phVar1 | 0x200);
         goto LAB_142f89a95;
       }
     }
 LAB_142f89a87:
-    phVar1 = &param_5->m_collisionCache->m_collisionFlags;
+    phVar1 = &manifold->m_collisionCache->m_collisionFlags;
     *phVar1 = (hknpCollisionFlags)((uint)*phVar1 & 0xfffffdff);
   }
   else {
-    phVar13 = (hknpTriangleShape *)param_4->m_shapeAtLod;
+    phVar13 = (hknpTriangleShape *)cdBodyB->m_shapeAtLod;
 LAB_142f898e0:
     if ((uVar6 == '\x03') &&
        (((phVar13->field_0x1c == '\x02' || ((phVar13->field_0x18 & 1) != 0)) &&
@@ -298,12 +296,12 @@ LAB_142f898e0:
            auVar19._12_4_ * uStack_cc0._4_4_ + auVar20._12_4_ * local_cd8.m128_f32[3] +
            auVar25._12_4_ * uStack_cb0._4_4_;
       auVar22 = vpshufd_avx(auVar22,0);
-      auVar25._0_4_ = (float)(auVar22._0_4_ ^ (uint)param_5->_padding_);
-      auVar25._4_4_ = (float)(auVar22._4_4_ ^ *(uint *)((longlong)&param_5->_padding_ + 4));
-      auVar25._8_4_ = (float)(auVar22._8_4_ ^ (uint)param_5->_padding_);
-      auVar25._12_4_ = (float)(auVar22._12_4_ ^ *(uint *)((longlong)&param_5->_padding_ + 4));
+      auVar25._0_4_ = (float)(auVar22._0_4_ ^ (uint)manifold->_padding_);
+      auVar25._4_4_ = (float)(auVar22._4_4_ ^ *(uint *)((longlong)&manifold->_padding_ + 4));
+      auVar25._8_4_ = (float)(auVar22._8_4_ ^ (uint)manifold->_padding_);
+      auVar25._12_4_ = (float)(auVar22._12_4_ ^ *(uint *)((longlong)&manifold->_padding_ + 4));
       auVar26 = ZEXT1664(auVar25);
-      if (-0.001 <= *(float *)((longlong)&param_5->_padding_ + 4)) {
+      if (-0.001 <= *(float *)((longlong)&manifold->_padding_ + 4)) {
         auVar22 = vdpps_avx((undefined1  [16])local_1938,auVar25,0x7f);
         fVar24 = auVar22._0_4_;
         goto LAB_142f89973;
@@ -316,14 +314,14 @@ LAB_142f898e0:
       auVar22 = vcmpps_avx(___xmm_3c23d70a3c23d70a3c23d70a3c23d70a,auVar22,1);
       uVar11 = vmovmskps_avx(auVar22);
       if ((uVar11 & 7) != 0) {
-        *(__m128 *)&param_5->_padding_ = local_1938;
+        *(__m128 *)&manifold->_padding_ = local_1938;
         hkVector4f::setRotatedInverseDir
                   ((hkVector4f *)&local_1948,(hkMatrix3Impl<float> *)&local_1928,
                    (hkVector4f *)&local_1938);
         (**(code **)(*(longlong *)phVar13 + 0x50))(phVar13,&local_1948,&local_1958);
         hkVector4f::setTransformedPos
                   ((hkVector4f *)&local_1958,(hkTransformf *)&local_1928,(hkVector4f *)&local_1958);
-        if (0 < (int)param_5->_padding_) {
+        if (0 < (int)manifold->_padding_) {
           uVar2 = *(undefined4 *)&phVar13->field_0x20;
           auVar28._4_4_ = uVar2;
           auVar28._0_4_ = uVar2;
@@ -332,33 +330,33 @@ LAB_142f898e0:
           auVar27._0_12_ = ZEXT812(0);
           auVar27._12_4_ = 0;
           lVar16 = 0x40;
-          plVar14 = &param_5->_padding_;
+          plVar14 = &manifold->_padding_;
           do {
             lVar15 = (longlong)iVar17;
             iVar17 = iVar17 + 1;
-            fVar24 = *(float *)((longlong)&param_5->_padding_ + lVar15 * 4);
+            fVar24 = *(float *)((longlong)&manifold->_padding_ + lVar15 * 4);
             auVar23._0_4_ = fVar24 * auVar26._0_4_;
             auVar23._4_4_ = fVar24 * auVar26._4_4_;
             auVar23._8_4_ = fVar24 * auVar26._8_4_;
             auVar23._12_4_ = fVar24 * auVar26._12_4_;
-            auVar19 = vsubps_avx(*(undefined1 (*) [16])((longlong)&param_5->_padding_ + lVar16),
+            auVar19 = vsubps_avx(*(undefined1 (*) [16])((longlong)&manifold->_padding_ + lVar16),
                                  auVar23);
             auVar22 = vsubps_avx((undefined1  [16])local_1958,auVar19);
-            auVar5._0_8_ = param_5->_padding_;
-            auVar5._8_8_ = param_5->_padding_;
+            auVar5._0_8_ = manifold->_padding_;
+            auVar5._8_8_ = manifold->_padding_;
             auVar22 = vdpps_avx(auVar22,auVar5,0x7f);
             auVar22 = vsubps_avx(auVar27,auVar22);
             auVar22 = vsubps_avx(auVar22,auVar28);
-            auVar18._0_4_ = auVar22._0_4_ * *(float *)&param_5->_padding_;
-            auVar18._4_4_ = auVar22._4_4_ * *(float *)((longlong)&param_5->_padding_ + 4);
-            auVar18._8_4_ = auVar22._8_4_ * *(float *)&param_5->_padding_;
-            auVar18._12_4_ = auVar22._12_4_ * *(float *)((longlong)&param_5->_padding_ + 4);
+            auVar18._0_4_ = auVar22._0_4_ * *(float *)&manifold->_padding_;
+            auVar18._4_4_ = auVar22._4_4_ * *(float *)((longlong)&manifold->_padding_ + 4);
+            auVar18._8_4_ = auVar22._8_4_ * *(float *)&manifold->_padding_;
+            auVar18._12_4_ = auVar22._12_4_ * *(float *)((longlong)&manifold->_padding_ + 4);
             auVar19 = vsubps_avx(auVar19,auVar18);
-            *(undefined1 (*) [16])((longlong)&param_5->_padding_ + lVar16) = auVar19;
+            *(undefined1 (*) [16])((longlong)&manifold->_padding_ + lVar16) = auVar19;
             *(float *)plVar14 = auVar22._0_4_;
             lVar16 = lVar16 + 0x10;
             plVar14 = (longlong *)((longlong)plVar14 + 4);
-          } while (iVar17 < (int)param_5->_padding_);
+          } while (iVar17 < (int)manifold->_padding_);
         }
       }
       goto LAB_142f89a87;
@@ -386,9 +384,9 @@ LAB_142f89ac7:
 
 void __thiscall
 hknpFlipBackfaceCollisionModifier::manifoldFullCastCallback
-          (hknpFlipBackfaceCollisionModifier *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpCdBody *param_3,hknpCdBody *param_4,
-          ManifoldFullCastCallbackInput *param_5)
+          (hknpFlipBackfaceCollisionModifier *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpCdBody *cdBodyA,hknpCdBody *cdBodyB,
+          ManifoldFullCastCallbackInput *input)
 
 {
   hknpCollisionFlags *phVar1;
@@ -426,7 +424,7 @@ hknpFlipBackfaceCollisionModifier::manifoldFullCastCallback
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_ca8;
-  this_00 = (hkMatrix3Impl<float> *)param_4->_padding_;
+  this_00 = (hkMatrix3Impl<float> *)cdBodyB->_padding_;
   if ((*(byte *)(this_00[2].m_col0.m_quad.m128_u64[0] + 0x18) & 4) != 0) {
     local_ae0 = 0x800;
     local_af0 = (longlong *)0x0;
@@ -465,12 +463,12 @@ hknpFlipBackfaceCollisionModifier::manifoldFullCastCallback
       }
     }
     local_44 = 0xffff;
-    plVar2 = *(longlong **)(param_4->_padding_ + 0x60);
-    (**(code **)(*plVar2 + 0xb0))(plVar2,&param_4->_padding_,1,local_c78);
+    plVar2 = *(longlong **)(cdBodyB->_padding_ + 0x60);
+    (**(code **)(*plVar2 + 0xb0))(plVar2,&cdBodyB->_padding_,1,local_c78);
     phVar7 = local_b08;
     if ((local_b28._0_4_ >> 4 & 1) != 0) {
       phVar7 = hknpShapeCollector::getTriangleShape
-                         ((hknpShapeCollector *)local_c78,0,param_1->m_triangleShapePrototypes[0]);
+                         ((hknpShapeCollector *)local_c78,0,tl->m_triangleShapePrototypes[0]);
     }
     if ((*(ushort *)&phVar7->field_0x18 & 0x200) != 0) {
       auVar4 = *(undefined1 (*) [16])(&phVar7->field_0x50 + *(ushort *)&phVar7->field_0x42);
@@ -486,11 +484,11 @@ hknpFlipBackfaceCollisionModifier::manifoldFullCastCallback
       auVar9._12_4_ =
            auVar8._12_4_ * uStack_c60._4_4_ + auVar3._12_4_ * uStack_c70._4_4_ +
            auVar4._12_4_ * uStack_c50._4_4_;
-      auVar4._0_8_ = param_5->m_manifold->_padding_;
-      auVar4._8_8_ = param_5->m_manifold->_padding_;
+      auVar4._0_8_ = input->m_manifold->_padding_;
+      auVar4._8_8_ = input->m_manifold->_padding_;
       auVar4 = vdpps_avx(auVar9,auVar4,0x7f);
       if (0.0 < auVar4._0_4_) {
-        phVar1 = &param_5->m_collisionCache->m_collisionFlags;
+        phVar1 = &input->m_collisionCache->m_collisionFlags;
         *phVar1 = (hknpCollisionFlags)((uint)*phVar1 | 0x100);
       }
     }

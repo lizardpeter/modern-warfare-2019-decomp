@@ -6,8 +6,8 @@
 
 hkResult __cdecl
 hkProcessSerializeUtils::varToBuffer
-          (hkRefPtr<hkSerialize::WriteFormat> *param_1,Var *param_2,
-          hkArray<char,hkContainerHeapAllocator> *param_3)
+          (hkRefPtr<hkSerialize::WriteFormat> *format,Var *var,
+          hkArray<char,hkContainerHeapAllocator> *buf)
 
 {
   hkMemoryRouter *phVar1;
@@ -20,7 +20,7 @@ hkProcessSerializeUtils::varToBuffer
   undefined1 local_f8 [64];
   BundleBuilder local_b8;
   
-  if (param_1->m_ptr == (WriteFormat *)0x0) {
+  if (format->m_ptr == (WriteFormat *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -33,18 +33,18 @@ hkProcessSerializeUtils::varToBuffer
     else {
       pTVar2 = hkSerialize::TagfileWriteFormat::TagfileWriteFormat(pTVar2);
     }
-    this_00 = (TagfileWriteFormat *)param_1->m_ptr;
+    this_00 = (TagfileWriteFormat *)format->m_ptr;
     if (pTVar2 != this_00) {
       if (this_00 != (TagfileWriteFormat *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this_00);
       }
-      param_1->m_ptr = (WriteFormat *)pTVar2;
+      format->m_ptr = (WriteFormat *)pTVar2;
       this_00 = pTVar2;
     }
     (**(code **)(this_00->_padding_ + 0x48))(this_00,local_res8);
   }
   local_118._0_8_ = (hkReferencedObject *)0x0;
-  this = (hkReferencedObject *)hkIo::Detail::createWriterImpl<hkContainerHeapAllocator>(param_3);
+  this = (hkReferencedObject *)hkIo::Detail::createWriterImpl<hkContainerHeapAllocator>(buf);
   if (this != (hkReferencedObject *)0x0) {
     hkReferencedObject::addReference(this);
   }
@@ -60,8 +60,8 @@ hkProcessSerializeUtils::varToBuffer
   if ((hkReferencedObject *)local_118._0_8_ != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)local_118._0_8_);
   }
-  hkSerialize::BundleBuilder::BundleBuilder(&local_b8,param_1->m_ptr,(WriteBuffer *)local_f8);
-  hkSerialize::BundleBuilder::add(&local_b8,param_2);
+  hkSerialize::BundleBuilder::BundleBuilder(&local_b8,format->m_ptr,(WriteBuffer *)local_f8);
+  hkSerialize::BundleBuilder::add(&local_b8,var);
   hkSerialize::BundleBuilder::recursiveAdd(&local_b8);
   hkSerialize::BundleBuilder::~BundleBuilder(&local_b8);
   hkIo::WriteBuffer::~WriteBuffer((WriteBuffer *)local_f8);
@@ -75,7 +75,7 @@ hkProcessSerializeUtils::varToBuffer
 
 hkResult __cdecl
 hkProcessSerializeUtils::bufferToVar
-          (hkRefPtr<hkSerialize::ReadFormat> *param_1,hkArrayView<char> *param_2,Var *param_3)
+          (hkRefPtr<hkSerialize::ReadFormat> *format,hkArrayView<char> *buf,Var *var)
 
 {
   hkMemoryRouter *phVar1;
@@ -96,8 +96,8 @@ hkProcessSerializeUtils::bufferToVar
   CloneToRegistered local_48;
   
   pTVar3 = (TagfileReadFormat *)0x0;
-  pTVar2 = (TagfileReadFormat *)param_1->m_ptr;
-  if ((TagfileReadFormat *)param_1->m_ptr == (TagfileReadFormat *)0x0) {
+  pTVar2 = (TagfileReadFormat *)format->m_ptr;
+  if ((TagfileReadFormat *)format->m_ptr == (TagfileReadFormat *)0x0) {
     phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar1 == (hkMemoryRouter *)0x0) {
       phVar1 = hkMemoryRouter::s_fallbackRouter;
@@ -106,31 +106,31 @@ hkProcessSerializeUtils::bufferToVar
     if (pTVar2 != (TagfileReadFormat *)0x0) {
       pTVar3 = hkSerialize::TagfileReadFormat::TagfileReadFormat(pTVar2);
     }
-    pTVar2 = (TagfileReadFormat *)param_1->m_ptr;
+    pTVar2 = (TagfileReadFormat *)format->m_ptr;
     if (pTVar3 != pTVar2) {
       if (pTVar2 != (TagfileReadFormat *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)pTVar2);
       }
-      param_1->m_ptr = (ReadFormat *)pTVar3;
+      format->m_ptr = (ReadFormat *)pTVar3;
       pTVar2 = pTVar3;
     }
   }
   local_res10[0] = 0;
   (**(code **)(pTVar2->_padding_ + 0x20))
-            (pTVar2,&local_res8,param_2->m_begin,
-             (longlong)(*(int *)&param_2->m_end - *(int *)&param_2->m_begin),local_res10);
+            (pTVar2,&local_res8,buf->m_begin,(longlong)(*(int *)&buf->m_end - *(int *)&buf->m_begin)
+             ,local_res10);
   if (local_res8 != (longlong *)0x0) {
     hkSerialize::Detail::CloneToRegistered::CloneToRegistered(&local_48,(TypeReg *)0x0);
     pVVar4 = (Var *)(**(code **)(*local_res8 + 8))(local_res8,local_60);
     this = hkReflect::Cloner::Cloner(&local_res20);
     pVVar4 = hkReflect::Cloner::cloneVar(this,&local_78,pVVar4,(Callback *)&local_48);
-    param_3->m_addr = pVVar4->m_addr;
-    (param_3->m_type).m_type = (pVVar4->m_type).m_type;
-    if ((*(byte *)&param_3->m_impl & 1) != 0) {
+    var->m_addr = pVVar4->m_addr;
+    (var->m_type).m_type = (pVVar4->m_type).m_type;
+    if ((*(byte *)&var->m_impl & 1) != 0) {
       hkReflect::Detail::Impl::removeReference
-                ((Impl *)((ulonglong)param_3->m_impl & 0xfffffffffffffffe));
+                ((Impl *)((ulonglong)var->m_impl & 0xfffffffffffffffe));
     }
-    param_3->m_impl = pVVar4->m_impl;
+    var->m_impl = pVVar4->m_impl;
     pVVar4->m_impl = (ImplPtr)0x0;
     if (((ulonglong)local_78.m_impl & 1) != 0) {
       hkReflect::Detail::Impl::removeReference
@@ -140,9 +140,8 @@ hkProcessSerializeUtils::bufferToVar
     if ((local_50 & 1) != 0) {
       hkReflect::Detail::Impl::removeReference((Impl *)(local_50 & 0xfffffffffffffffe));
     }
-    if (param_3->m_addr != (void *)0x0) {
-      this_00 = hkReflect::upCast<hkReferencedObject,void>(param_3->m_addr,(param_3->m_type).m_type)
-      ;
+    if (var->m_addr != (void *)0x0) {
+      this_00 = hkReflect::upCast<hkReferencedObject,void>(var->m_addr,(var->m_type).m_type);
       if (this_00 != (hkReferencedObject *)0x0) {
         hkReferencedObject::addReference(this_00);
       }

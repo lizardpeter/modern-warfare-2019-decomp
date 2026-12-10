@@ -2,7 +2,7 @@
 
 // 140B267B0  UB_BoundProbes  (gfx_d3d/r_lightgrid_volumes.cpp:12)
 
-void __cdecl UB_BoundProbes(int param_1,int param_2,uint param_3,int *param_4)
+void __cdecl UB_BoundProbes(int minAxisUse,int medAxisUse,uint maxProbesUse,int *lgvSize)
 
 {
   int iVar1;
@@ -12,51 +12,51 @@ void __cdecl UB_BoundProbes(int param_1,int param_2,uint param_3,int *param_4)
   float fVar5;
   undefined1 auVar6 [16];
   
-  uVar4 = *param_4 * param_4[1] * param_4[2];
-  if (param_3 < uVar4) {
-    bVar2 = (*param_4 == 1) + 1;
-    if (param_4[1] != 1) {
-      bVar2 = *param_4 == 1;
+  uVar4 = *lgvSize * lgvSize[1] * lgvSize[2];
+  if (maxProbesUse < uVar4) {
+    bVar2 = (*lgvSize == 1) + 1;
+    if (lgvSize[1] != 1) {
+      bVar2 = *lgvSize == 1;
     }
     bVar3 = bVar2 + 1;
-    if (param_4[2] != 1) {
+    if (lgvSize[2] != 1) {
       bVar3 = bVar2;
     }
-    fVar5 = (float)param_3 / (float)uVar4;
-    if ((-1 < param_1) && (1 < param_4[param_1])) {
+    fVar5 = (float)maxProbesUse / (float)uVar4;
+    if ((-1 < minAxisUse) && (1 < lgvSize[minAxisUse])) {
       bVar3 = bVar3 + 1;
       fVar5 = fVar5 * 0.5;
     }
-    if ((-1 < param_2) && (1 < param_4[param_2])) {
+    if ((-1 < medAxisUse) && (1 < lgvSize[medAxisUse])) {
       bVar3 = bVar3 + 1;
       fVar5 = fVar5 * 0.5;
     }
     fVar5 = powf(fVar5,1.0 / (3.0 - (float)bVar3));
     auVar6._0_12_ = ZEXT812(0);
     auVar6._12_4_ = 0;
-    auVar6 = vroundss_avx(auVar6,ZEXT416((uint)((float)*param_4 * fVar5)),1);
+    auVar6 = vroundss_avx(auVar6,ZEXT416((uint)((float)*lgvSize * fVar5)),1);
     iVar1 = (int)auVar6._0_4_;
     if (iVar1 < 1) {
       iVar1 = 1;
     }
-    *param_4 = iVar1;
-    auVar6 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)((float)param_4[1] * fVar5)),1);
+    *lgvSize = iVar1;
+    auVar6 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)((float)lgvSize[1] * fVar5)),1);
     iVar1 = (int)auVar6._0_4_;
     if (iVar1 < 1) {
       iVar1 = 1;
     }
-    param_4[1] = iVar1;
-    auVar6 = vroundss_avx(ZEXT816(0),ZEXT416((uint)((float)param_4[2] * fVar5)),1);
+    lgvSize[1] = iVar1;
+    auVar6 = vroundss_avx(ZEXT816(0),ZEXT416((uint)((float)lgvSize[2] * fVar5)),1);
     iVar1 = (int)auVar6._0_4_;
     if (iVar1 < 1) {
       iVar1 = 1;
     }
-    param_4[2] = iVar1;
-    if ((-1 < param_1) && (param_4[param_1] < 2)) {
-      param_4[param_1] = 2;
+    lgvSize[2] = iVar1;
+    if ((-1 < minAxisUse) && (lgvSize[minAxisUse] < 2)) {
+      lgvSize[minAxisUse] = 2;
     }
-    if ((-1 < param_2) && (param_4[param_2] < 2)) {
-      param_4[param_2] = 2;
+    if ((-1 < medAxisUse) && (lgvSize[medAxisUse] < 2)) {
+      lgvSize[medAxisUse] = 2;
     }
   }
   return;
@@ -81,8 +81,9 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 int __thiscall
 LightGridVolumePacker3D::Pack<LightGridVolumeSrcParams>
-          (LightGridVolumePacker3D *this,LightGridVolumeSrcParams *param_1,
-          LightGridVolumePackingParams *param_2,uint *param_3,uint param_4,bool param_5,int param_6)
+          (LightGridVolumePacker3D *this,LightGridVolumeSrcParams *volumes,
+          LightGridVolumePackingParams *volumePackingParams,uint *volumesToPack,
+          uint numVolumesToPack,bool squeezePacked,int depthAlignment)
 
 {
   uint uVar1;
@@ -107,7 +108,7 @@ LightGridVolumePacker3D::Pack<LightGridVolumeSrcParams>
   uint local_70;
   longlong local_68;
   
-  if (param_4 == 0) {
+  if (numVolumesToPack == 0) {
     return 0;
   }
   iVar9 = 0;
@@ -115,7 +116,8 @@ LightGridVolumePacker3D::Pack<LightGridVolumeSrcParams>
   Sys_ProfBeginNamedEvent(0xff008008,"Sort Volumes");
   std::
   _Sort_unchecked<unsigned_int_*,_LightGridVolumePacker3D::SortVolumes<LightGridVolumeSrcParams>_::__l2::SortVolumesPred>
-            (param_3,param_3 + param_4,(ulonglong)param_4,(SortVolumesPred)param_1);
+            (volumesToPack,volumesToPack + numVolumesToPack,(ulonglong)numVolumesToPack,
+             (SortVolumesPred)volumes);
   Sys_ProfEndNamedEvent();
   uVar18 = 0;
   uVar13 = 0;
@@ -123,32 +125,32 @@ LightGridVolumePacker3D::Pack<LightGridVolumeSrcParams>
   uVar17 = 0;
   uVar5 = 0;
   uVar4 = 0;
-  uVar10 = param_4;
-  if (0 < (int)param_4) {
+  uVar10 = numVolumesToPack;
+  if (0 < (int)numVolumesToPack) {
     local_68 = 0;
     uVar15 = 0;
     do {
-      uVar1 = param_3[local_68];
-      pLVar11 = param_2 + uVar1;
-      if (this->m_width < (uint)param_1[uVar1].m_volumeSize[0]) {
+      uVar1 = volumesToPack[local_68];
+      pLVar11 = volumePackingParams + uVar1;
+      if (this->m_width < (uint)volumes[uVar1].m_volumeSize[0]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_packer.h"
                            ,0x39,ASSERT_TYPE_ASSERT,"(currVolume.m_volumeSize[0] <= m_width)","%s");
       }
       uVar16 = uVar18;
       uVar4 = 0;
-      if (param_1[uVar1].m_volumeSize[0] + uVar13 <= this->m_width) {
+      if (volumes[uVar1].m_volumeSize[0] + uVar13 <= this->m_width) {
         uVar16 = uVar17;
         uVar4 = uVar13;
       }
-      if (this->m_height < (uint)param_1[uVar1].m_volumeSize[1]) {
+      if (this->m_height < (uint)volumes[uVar1].m_volumeSize[1]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_packer.h"
                            ,0x42,ASSERT_TYPE_ASSERT,"(currVolume.m_volumeSize[1] <= m_height)","%s")
         ;
       }
       uVar2 = this->m_height;
-      uVar7 = param_1[uVar1].m_volumeSize[1] + uVar16;
+      uVar7 = volumes[uVar1].m_volumeSize[1] + uVar16;
       uVar13 = uVar15;
       uVar17 = 0;
       if (uVar7 <= uVar2) {
@@ -164,89 +166,89 @@ LightGridVolumePacker3D::Pack<LightGridVolumeSrcParams>
       if (uVar7 <= uVar2) {
         uVar13 = uVar4;
       }
-      if (this->m_depth < (uint)param_1[uVar1].m_volumeSize[2]) {
+      if (this->m_depth < (uint)volumes[uVar1].m_volumeSize[2]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_packer.h"
                            ,0x4d,ASSERT_TYPE_ASSERT,"(currVolume.m_volumeSize[2] <= m_depth)","%s");
       }
       bVar3 = false;
-      if ((this->m_width <= param_1[uVar1].m_volumeSize[0] + uVar13) &&
-         (this->m_height <= param_1[uVar1].m_volumeSize[1] + uVar17)) {
+      if ((this->m_width <= volumes[uVar1].m_volumeSize[0] + uVar13) &&
+         (this->m_height <= volumes[uVar1].m_volumeSize[1] + uVar17)) {
         bVar3 = false;
-        if (this->m_depth <= param_1[uVar1].m_volumeSize[2] + uVar5) {
+        if (this->m_depth <= volumes[uVar1].m_volumeSize[2] + uVar5) {
           bVar3 = true;
         }
       }
       uVar4 = uVar15;
-      if ((this->m_depth < param_1[uVar1].m_volumeSize[2] + uVar5) ||
+      if ((this->m_depth < volumes[uVar1].m_volumeSize[2] + uVar5) ||
          ((this->m_reserveLastTexel != false && (bVar3)))) {
         uVar10 = local_70;
-        if ((int)local_70 < (int)param_4) {
+        if ((int)local_70 < (int)numVolumesToPack) {
           uVar18 = local_70;
-          if (3 < (int)(param_4 - local_70)) {
+          if (3 < (int)(numVolumesToPack - local_70)) {
             lVar14 = local_68 + 2;
-            uVar5 = ((param_4 - local_70) - 4 >> 2) + 1;
+            uVar5 = ((numVolumesToPack - local_70) - 4 >> 2) + 1;
             uVar8 = (ulonglong)uVar5;
             uVar18 = local_70 + uVar5 * 4;
             local_68 = local_68 + (ulonglong)uVar5 * 4;
-            puVar12 = param_3 + lVar14;
+            puVar12 = volumesToPack + lVar14;
             do {
-              pLVar11 = param_2 + puVar12[-2];
+              pLVar11 = volumePackingParams + puVar12[-2];
               (pLVar11->m_uvBias).v[0] = 0.5 / (float)this->m_width;
               (pLVar11->m_uvBias).v[1] = 0.5 / (float)this->m_height;
               (pLVar11->m_uvBias).v[2] = 0.5;
               (pLVar11->m_uvScale).v[0] =
-                   ((float)param_1[uVar1].m_volumeSize[0] - 1.0) / (float)this->m_width;
+                   ((float)volumes[uVar1].m_volumeSize[0] - 1.0) / (float)this->m_width;
               (pLVar11->m_uvScale).v[1] =
-                   ((float)param_1[uVar1].m_volumeSize[1] - 1.0) / (float)this->m_height;
-              (pLVar11->m_uvScale).v[2] = (float)param_1[uVar1].m_volumeSize[2] - 1.0;
-              pLVar11 = param_2 + puVar12[-1];
+                   ((float)volumes[uVar1].m_volumeSize[1] - 1.0) / (float)this->m_height;
+              (pLVar11->m_uvScale).v[2] = (float)volumes[uVar1].m_volumeSize[2] - 1.0;
+              pLVar11 = volumePackingParams + puVar12[-1];
               (pLVar11->m_uvBias).v[0] = 0.5 / (float)this->m_width;
               (pLVar11->m_uvBias).v[1] = 0.5 / (float)this->m_height;
               (pLVar11->m_uvBias).v[2] = 0.5;
               (pLVar11->m_uvScale).v[0] =
-                   ((float)param_1[uVar1].m_volumeSize[0] - 1.0) / (float)this->m_width;
+                   ((float)volumes[uVar1].m_volumeSize[0] - 1.0) / (float)this->m_width;
               (pLVar11->m_uvScale).v[1] =
-                   ((float)param_1[uVar1].m_volumeSize[1] - 1.0) / (float)this->m_height;
-              (pLVar11->m_uvScale).v[2] = (float)param_1[uVar1].m_volumeSize[2] - 1.0;
-              pLVar11 = param_2 + *puVar12;
+                   ((float)volumes[uVar1].m_volumeSize[1] - 1.0) / (float)this->m_height;
+              (pLVar11->m_uvScale).v[2] = (float)volumes[uVar1].m_volumeSize[2] - 1.0;
+              pLVar11 = volumePackingParams + *puVar12;
               (pLVar11->m_uvBias).v[0] = 0.5 / (float)this->m_width;
               (pLVar11->m_uvBias).v[1] = 0.5 / (float)this->m_height;
               (pLVar11->m_uvBias).v[2] = 0.5;
               (pLVar11->m_uvScale).v[0] =
-                   ((float)param_1[uVar1].m_volumeSize[0] - 1.0) / (float)this->m_width;
+                   ((float)volumes[uVar1].m_volumeSize[0] - 1.0) / (float)this->m_width;
               (pLVar11->m_uvScale).v[1] =
-                   ((float)param_1[uVar1].m_volumeSize[1] - 1.0) / (float)this->m_height;
-              (pLVar11->m_uvScale).v[2] = (float)param_1[uVar1].m_volumeSize[2] - 1.0;
-              pLVar11 = param_2 + puVar12[1];
+                   ((float)volumes[uVar1].m_volumeSize[1] - 1.0) / (float)this->m_height;
+              (pLVar11->m_uvScale).v[2] = (float)volumes[uVar1].m_volumeSize[2] - 1.0;
+              pLVar11 = volumePackingParams + puVar12[1];
               (pLVar11->m_uvBias).v[0] = 0.5 / (float)this->m_width;
               (pLVar11->m_uvBias).v[1] = 0.5 / (float)this->m_height;
               (pLVar11->m_uvBias).v[2] = 0.5;
               (pLVar11->m_uvScale).v[0] =
-                   ((float)param_1[uVar1].m_volumeSize[0] - 1.0) / (float)this->m_width;
+                   ((float)volumes[uVar1].m_volumeSize[0] - 1.0) / (float)this->m_width;
               (pLVar11->m_uvScale).v[1] =
-                   ((float)param_1[uVar1].m_volumeSize[1] - 1.0) / (float)this->m_height;
-              (pLVar11->m_uvScale).v[2] = (float)param_1[uVar1].m_volumeSize[2] - 1.0;
+                   ((float)volumes[uVar1].m_volumeSize[1] - 1.0) / (float)this->m_height;
+              (pLVar11->m_uvScale).v[2] = (float)volumes[uVar1].m_volumeSize[2] - 1.0;
               uVar8 = uVar8 - 1;
               puVar12 = puVar12 + 4;
             } while (uVar8 != 0);
           }
           uVar10 = local_70;
-          if ((int)uVar18 < (int)param_4) {
-            puVar12 = param_3 + local_68;
-            lVar14 = (longlong)(int)(param_4 - uVar18);
+          if ((int)uVar18 < (int)numVolumesToPack) {
+            puVar12 = volumesToPack + local_68;
+            lVar14 = (longlong)(int)(numVolumesToPack - uVar18);
             do {
               uVar18 = *puVar12;
               puVar12 = puVar12 + 1;
-              pLVar11 = param_2 + uVar18;
+              pLVar11 = volumePackingParams + uVar18;
               (pLVar11->m_uvBias).v[0] = 0.5 / (float)this->m_width;
               (pLVar11->m_uvBias).v[1] = 0.5 / (float)this->m_height;
               (pLVar11->m_uvBias).v[2] = 0.5;
               (pLVar11->m_uvScale).v[0] =
-                   ((float)param_1[uVar1].m_volumeSize[0] - 1.0) / (float)this->m_width;
+                   ((float)volumes[uVar1].m_volumeSize[0] - 1.0) / (float)this->m_width;
               (pLVar11->m_uvScale).v[1] =
-                   ((float)param_1[uVar1].m_volumeSize[1] - 1.0) / (float)this->m_height;
-              (pLVar11->m_uvScale).v[2] = (float)param_1[uVar1].m_volumeSize[2] - 1.0;
+                   ((float)volumes[uVar1].m_volumeSize[1] - 1.0) / (float)this->m_height;
+              (pLVar11->m_uvScale).v[2] = (float)volumes[uVar1].m_volumeSize[2] - 1.0;
               lVar14 = lVar14 + -1;
               uVar10 = local_70;
             } while (lVar14 != 0);
@@ -258,32 +260,32 @@ LightGridVolumePacker3D::Pack<LightGridVolumeSrcParams>
       (pLVar11->m_uvBias).v[1] = ((float)uVar17 + 0.5) / (float)this->m_height;
       (pLVar11->m_uvBias).v[2] = ((float)uVar5 + 0.5) / (float)this->m_depth;
       (pLVar11->m_uvScale).v[0] =
-           ((float)param_1[uVar1].m_volumeSize[0] - 1.0) / (float)this->m_width;
+           ((float)volumes[uVar1].m_volumeSize[0] - 1.0) / (float)this->m_width;
       (pLVar11->m_uvScale).v[1] =
-           ((float)param_1[uVar1].m_volumeSize[1] - 1.0) / (float)this->m_height;
+           ((float)volumes[uVar1].m_volumeSize[1] - 1.0) / (float)this->m_height;
       (pLVar11->m_uvScale).v[2] =
-           ((float)param_1[uVar1].m_volumeSize[2] - 1.0) / (float)this->m_depth;
-      uVar13 = param_1[uVar1].m_volumeSize[0] + uVar13;
-      uVar18 = param_1[uVar1].m_volumeSize[1] + uVar17;
+           ((float)volumes[uVar1].m_volumeSize[2] - 1.0) / (float)this->m_depth;
+      uVar13 = volumes[uVar1].m_volumeSize[0] + uVar13;
+      uVar18 = volumes[uVar1].m_volumeSize[1] + uVar17;
       if (uVar18 < uVar16) {
         uVar18 = uVar16;
       }
-      uVar4 = param_1[uVar1].m_volumeSize[2] + uVar5;
+      uVar4 = volumes[uVar1].m_volumeSize[2] + uVar5;
       if (uVar4 < uVar15) {
         uVar4 = uVar15;
       }
       local_70 = local_70 + 1;
       local_68 = local_68 + 1;
       uVar15 = uVar4;
-    } while ((int)local_70 < (int)param_4);
+    } while ((int)local_70 < (int)numVolumesToPack);
   }
-  uVar18 = AlignUp<unsigned_int>(uVar4,(longlong)param_6);
+  uVar18 = AlignUp<unsigned_int>(uVar4,(longlong)depthAlignment);
   this->m_packedDepth = uVar18;
-  if (param_5) {
+  if (squeezePacked) {
     fVar19 = (float)this->m_depth / (float)uVar18;
-    if (3 < (int)param_4) {
-      pfVar6 = param_2[2].m_uvScale.v + 2;
-      uVar18 = (param_4 - 4 >> 2) + 1;
+    if (3 < (int)numVolumesToPack) {
+      pfVar6 = volumePackingParams[2].m_uvScale.v + 2;
+      uVar18 = (numVolumesToPack - 4 >> 2) + 1;
       uVar8 = (ulonglong)uVar18;
       iVar9 = uVar18 * 4;
       do {
@@ -299,9 +301,9 @@ LightGridVolumePacker3D::Pack<LightGridVolumeSrcParams>
         uVar8 = uVar8 - 1;
       } while (uVar8 != 0);
     }
-    if (iVar9 < (int)param_4) {
-      uVar8 = (ulonglong)(param_4 - iVar9);
-      pfVar6 = param_2[iVar9].m_uvScale.v + 2;
+    if (iVar9 < (int)numVolumesToPack) {
+      uVar8 = (ulonglong)(numVolumesToPack - iVar9);
+      pfVar6 = volumePackingParams[iVar9].m_uvScale.v + 2;
       do {
         pfVar6[4] = fVar19 * pfVar6[4];
         *pfVar6 = fVar19 * *pfVar6;
@@ -319,7 +321,7 @@ LightGridVolumePacker3D::Pack<LightGridVolumeSrcParams>
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_LGV_SortAxes(uchar *param_1,vec4_t *param_2,int *param_3)
+void __cdecl R_LGV_SortAxes(uchar *volumeSize,vec4_t *volumeTransform,int *axesSorted)
 
 {
   float *pfVar1;
@@ -345,64 +347,67 @@ void __cdecl R_LGV_SortAxes(uchar *param_1,vec4_t *param_2,int *param_3)
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)local_68;
-  param_3[1] = 1;
-  *param_3 = 0;
-  param_3[2] = 2;
-  bVar12 = param_1[1] <= *param_1;
+  axesSorted[1] = 1;
+  *axesSorted = 0;
+  axesSorted[2] = 2;
+  bVar12 = volumeSize[1] <= *volumeSize;
   if (!bVar12) {
-    param_3[0] = 1;
-    param_3[1] = 0;
+    axesSorted[0] = 1;
+    axesSorted[1] = 0;
   }
   uVar10 = (ulonglong)bVar12;
   uVar6 = (ulonglong)!bVar12;
   uVar9 = (uint)bVar12;
   uVar8 = 2;
-  if (param_1[uVar10] < param_1[2]) {
+  if (volumeSize[uVar10] < volumeSize[2]) {
     uVar10 = 2;
-    param_3[1] = 2;
+    axesSorted[1] = 2;
     uVar9 = 2;
-    param_3[2] = (uint)bVar12;
+    axesSorted[2] = (uint)bVar12;
     uVar8 = (uint)bVar12;
   }
   uVar4 = (uint)!bVar12;
   uVar7 = uVar6;
-  if (param_1[uVar6] < param_1[uVar10]) {
-    param_3[1] = uVar4;
-    *param_3 = (int)uVar10;
+  if (volumeSize[uVar6] < volumeSize[uVar10]) {
+    axesSorted[1] = uVar4;
+    *axesSorted = (int)uVar10;
     uVar7 = uVar10;
     uVar10 = uVar6;
     uVar9 = uVar4;
   }
   uVar5 = (uint)uVar7;
   uVar4 = uVar5;
-  if (param_1[(int)uVar8] == '\x01') {
-    if (((2 < param_1[uVar10]) && (1 < param_1[uVar7])) && (param_1[uVar10] < param_1[uVar7])) {
-      *param_3 = (uint)uVar10;
-      param_3[1] = uVar5;
+  if (volumeSize[(int)uVar8] == '\x01') {
+    if (((2 < volumeSize[uVar10]) && (1 < volumeSize[uVar7])) &&
+       (volumeSize[uVar10] < volumeSize[uVar7])) {
+      *axesSorted = (uint)uVar10;
+      axesSorted[1] = uVar5;
       uVar4 = (uint)uVar10;
       uVar9 = uVar5;
     }
   }
-  local_60 = *(undefined8 *)(param_2 + uVar4);
-  uStack_58 = *(undefined8 *)(param_2[uVar4].v + 2);
-  local_50 = *(undefined8 *)(param_2 + (int)uVar9);
-  uStack_48 = *(undefined8 *)(param_2[(int)uVar9].v + 2);
+  local_60 = *(undefined8 *)(volumeTransform + uVar4);
+  uStack_58 = *(undefined8 *)(volumeTransform[uVar4].v + 2);
+  local_50 = *(undefined8 *)(volumeTransform + (int)uVar9);
+  uStack_48 = *(undefined8 *)(volumeTransform[(int)uVar9].v + 2);
   lVar11 = 3;
-  local_68[0] = param_1[uVar4];
-  local_68[1] = param_1[(int)uVar9];
-  lVar2 = -(longlong)param_1;
-  local_68[2] = param_1[(int)uVar8];
-  local_40 = *(undefined8 *)(param_2 + (int)uVar8);
-  uStack_38 = *(undefined8 *)(param_2[(int)uVar8].v + 2);
-  pfVar3 = param_2->v + 1;
+  local_68[0] = volumeSize[uVar4];
+  local_68[1] = volumeSize[(int)uVar9];
+  lVar2 = -(longlong)volumeSize;
+  local_68[2] = volumeSize[(int)uVar8];
+  local_40 = *(undefined8 *)(volumeTransform + (int)uVar8);
+  uStack_38 = *(undefined8 *)(volumeTransform[(int)uVar8].v + 2);
+  pfVar3 = volumeTransform->v + 1;
   do {
     pfVar1 = pfVar3 + 4;
-    *param_1 = param_1[(longlong)(local_68 + lVar2)];
-    param_1 = param_1 + 1;
-    pfVar3[-1] = *(float *)(&stack0xffffffffffffff8c + -(longlong)param_2 + (longlong)pfVar1);
-    *pfVar3 = *(float *)(&stack0xffffffffffffff90 + -(longlong)param_2 + (longlong)pfVar1);
-    pfVar3[1] = *(float *)(&stack0xffffffffffffff94 + -(longlong)param_2 + (longlong)pfVar1);
-    pfVar3[2] = *(float *)(local_68 + -(longlong)param_2 + (longlong)pfVar1);
+    *volumeSize = volumeSize[(longlong)(local_68 + lVar2)];
+    volumeSize = volumeSize + 1;
+    pfVar3[-1] = *(float *)(&stack0xffffffffffffff8c + -(longlong)volumeTransform + (longlong)pfVar1
+                           );
+    *pfVar3 = *(float *)(&stack0xffffffffffffff90 + -(longlong)volumeTransform + (longlong)pfVar1);
+    pfVar3[1] = *(float *)(&stack0xffffffffffffff94 + -(longlong)volumeTransform + (longlong)pfVar1)
+    ;
+    pfVar3[2] = *(float *)(local_68 + -(longlong)volumeTransform + (longlong)pfVar1);
     lVar11 = lVar11 + -1;
     pfVar3 = pfVar1;
   } while (lVar11 != 0);
@@ -412,19 +417,19 @@ void __cdecl R_LGV_SortAxes(uchar *param_1,vec4_t *param_2,int *param_3)
 
 // 140B25730  R_LGV_SortAxes  (gfx_d3d/r_lightgrid_volumes.cpp:174)
 
-void __cdecl R_LGV_SortAxes(uchar *param_1,vec4_t *param_2)
+void __cdecl R_LGV_SortAxes(uchar *volumeSize,vec4_t *volumeTransform)
 
 {
   int local_18 [6];
   
-  R_LGV_SortAxes(param_1,param_2,local_18);
+  R_LGV_SortAxes(volumeSize,volumeTransform,local_18);
   return;
 }
 
 
 // 140B1BA10  R_LGV_CalcTransform  (gfx_d3d/r_lightgrid_volumes.cpp:182)
 
-void __cdecl R_LGV_CalcTransform(Bounds *param_1,vec3_t *param_2,vec3_t *param_3,vec4_t *param_4)
+void __cdecl R_LGV_CalcTransform(Bounds *bounds,vec3_t *pos,vec3_t *axes,vec4_t *transform)
 
 {
   float fVar1;
@@ -435,75 +440,75 @@ void __cdecl R_LGV_CalcTransform(Bounds *param_1,vec3_t *param_2,vec3_t *param_3
   float fVar6;
   float fVar7;
   
-  fVar4 = (param_1->midPoint).v[1] - (param_1->halfSize).v[1];
-  fVar1 = (param_1->halfSize).v[0];
-  fVar5 = (param_1->midPoint).v[0] - fVar1;
-  fVar6 = (param_1->midPoint).v[2] - (param_1->halfSize).v[2];
-  fVar2 = param_3->v[0] * fVar5 + fVar4 * param_3[1].v[0] + fVar6 * param_3[2].v[0] + param_2->v[0];
-  fVar3 = fVar5 * param_3->v[1] + fVar4 * *(float *)((longlong)param_3 + 0x10) +
-          fVar6 * *(float *)((longlong)param_3 + 0x1c) + param_2->v[1];
+  fVar4 = (bounds->midPoint).v[1] - (bounds->halfSize).v[1];
+  fVar1 = (bounds->halfSize).v[0];
+  fVar5 = (bounds->midPoint).v[0] - fVar1;
+  fVar6 = (bounds->midPoint).v[2] - (bounds->halfSize).v[2];
+  fVar2 = axes->v[0] * fVar5 + fVar4 * axes[1].v[0] + fVar6 * axes[2].v[0] + pos->v[0];
+  fVar3 = fVar5 * axes->v[1] + fVar4 * *(float *)((longlong)axes + 0x10) +
+          fVar6 * *(float *)((longlong)axes + 0x1c) + pos->v[1];
   fVar7 = 1.0;
-  fVar4 = fVar4 * *(float *)((longlong)param_3 + 0x14) + fVar5 * param_3->v[2] +
-          fVar6 * *(float *)((longlong)param_3 + 0x20) + param_2->v[2];
+  fVar4 = fVar4 * *(float *)((longlong)axes + 0x14) + fVar5 * axes->v[2] +
+          fVar6 * *(float *)((longlong)axes + 0x20) + pos->v[2];
   fVar6 = 1.0;
   fVar5 = fVar6;
   if (0.001 <= fVar1) {
     fVar5 = 0.5 / fVar1;
   }
-  param_4->v[0] = param_3->v[0] * fVar5;
-  param_4->v[1] = fVar5 * param_3->v[1];
-  param_4->v[2] = fVar5 * param_3->v[2];
-  if (0.001 <= (param_1->halfSize).v[1]) {
-    fVar6 = 0.5 / (param_1->halfSize).v[1];
+  transform->v[0] = axes->v[0] * fVar5;
+  transform->v[1] = fVar5 * axes->v[1];
+  transform->v[2] = fVar5 * axes->v[2];
+  if (0.001 <= (bounds->halfSize).v[1]) {
+    fVar6 = 0.5 / (bounds->halfSize).v[1];
   }
-  param_4[1].v[0] = fVar6 * param_3[1].v[0];
-  *(float *)((longlong)param_4 + 0x14) = fVar6 * *(float *)((longlong)param_3 + 0x10);
-  *(float *)((longlong)param_4 + 0x18) = fVar6 * *(float *)((longlong)param_3 + 0x14);
-  if (0.001 <= (param_1->halfSize).v[2]) {
-    fVar7 = 0.5 / (param_1->halfSize).v[2];
+  transform[1].v[0] = fVar6 * axes[1].v[0];
+  *(float *)((longlong)transform + 0x14) = fVar6 * *(float *)((longlong)axes + 0x10);
+  *(float *)((longlong)transform + 0x18) = fVar6 * *(float *)((longlong)axes + 0x14);
+  if (0.001 <= (bounds->halfSize).v[2]) {
+    fVar7 = 0.5 / (bounds->halfSize).v[2];
   }
-  param_4[2].v[0] = fVar7 * param_3[2].v[0];
-  *(float *)((longlong)param_4 + 0x24) = fVar7 * *(float *)((longlong)param_3 + 0x1c);
-  *(float *)((longlong)param_4 + 0x28) = fVar7 * *(float *)((longlong)param_3 + 0x20);
-  param_4->v[3] = -(fVar2 * param_4->v[0] + fVar3 * param_4->v[1] + fVar4 * param_4->v[2]);
-  *(float *)((longlong)param_4 + 0x1c) =
-       -(fVar3 * *(float *)((longlong)param_4 + 0x14) + fVar2 * param_4[1].v[0] +
-        fVar4 * *(float *)((longlong)param_4 + 0x18));
-  *(float *)((longlong)param_4 + 0x2c) =
-       -(fVar3 * *(float *)((longlong)param_4 + 0x24) + fVar2 * param_4[2].v[0] +
-        fVar4 * *(float *)((longlong)param_4 + 0x28));
+  transform[2].v[0] = fVar7 * axes[2].v[0];
+  *(float *)((longlong)transform + 0x24) = fVar7 * *(float *)((longlong)axes + 0x1c);
+  *(float *)((longlong)transform + 0x28) = fVar7 * *(float *)((longlong)axes + 0x20);
+  transform->v[3] = -(fVar2 * transform->v[0] + fVar3 * transform->v[1] + fVar4 * transform->v[2]);
+  *(float *)((longlong)transform + 0x1c) =
+       -(fVar3 * *(float *)((longlong)transform + 0x14) + fVar2 * transform[1].v[0] +
+        fVar4 * *(float *)((longlong)transform + 0x18));
+  *(float *)((longlong)transform + 0x2c) =
+       -(fVar3 * *(float *)((longlong)transform + 0x24) + fVar2 * transform[2].v[0] +
+        fVar4 * *(float *)((longlong)transform + 0x28));
   return;
 }
 
 
 // 140B26CC0  XModelGetIntegerMaterialLod  (xanim/xmodel_utils.h:199)
 
-uint __cdecl XModelGetIntegerMaterialLod(float param_1)
+uint __cdecl XModelGetIntegerMaterialLod(float lod)
 
 {
   bool bVar1;
   bool bVar2;
   
-  if ((param_1 < 0.0) || (16777216.0 < param_1)) {
+  if ((lod < 0.0) || (16777216.0 < lod)) {
     bVar1 = false;
   }
   else {
     bVar1 = true;
   }
-  if ((param_1 < 0.0) || (4.2949673e+09 < param_1)) {
+  if ((lod < 0.0) || (4.2949673e+09 < lod)) {
     bVar2 = false;
   }
   else {
     bVar2 = true;
   }
   if ((bVar1) && (bVar2)) {
-    if (1 < (uint)(longlong)param_1) {
+    if (1 < (uint)(longlong)lod) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0xc9,
                          ASSERT_TYPE_ASSERT,"( retVal ) <= ( MAX_MATERIAL_LOD )",
                          "%s <= %s\n\t%u, %u");
     }
-    return (uint)(longlong)param_1;
+    return (uint)(longlong)lod;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x1b5,
@@ -514,40 +519,40 @@ uint __cdecl XModelGetIntegerMaterialLod(float param_1)
 // 140B17570  R_GetWrappedBufferData<GfxSampleLightGridVolumesLightingConsts>  (gfx_d3d/r_buffers.h:203)
 
 GfxSampleLightGridVolumesLightingConsts * __cdecl
-R_GetWrappedBufferData<GfxSampleLightGridVolumesLightingConsts>(GfxWrappedBuffer *param_1)
+R_GetWrappedBufferData<GfxSampleLightGridVolumesLightingConsts>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
 // 140B17580  R_GetWrappedBufferData<LightGridVolumePackingParams>  (gfx_d3d/r_buffers.h:203)
 
 LightGridVolumePackingParams * __cdecl
-R_GetWrappedBufferData<LightGridVolumePackingParams>(GfxWrappedBuffer *param_1)
+R_GetWrappedBufferData<LightGridVolumePackingParams>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
 // 140B17590  R_GetWrappedBufferData<LightGridVolumeTransformParams>  (gfx_d3d/r_buffers.h:203)
 
 LightGridVolumeTransformParams * __cdecl
-R_GetWrappedBufferData<LightGridVolumeTransformParams>(GfxWrappedBuffer *param_1)
+R_GetWrappedBufferData<LightGridVolumeTransformParams>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
 // 140B17560  R_BeginWrappedBufferDataWrite<GfxGpuLightGridVolumesDebugParams>  (gfx_d3d/r_buffers.h:212)
 
 GfxGpuLightGridVolumesDebugParams * __cdecl
-R_BeginWrappedBufferDataWrite<GfxGpuLightGridVolumesDebugParams>(GfxWrappedBuffer *param_1)
+R_BeginWrappedBufferDataWrite<GfxGpuLightGridVolumesDebugParams>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
@@ -807,29 +812,29 @@ void __cdecl R_LGV_LazyAllocSamplingBuffers(void)
 void __cdecl R_LGV_InitSamplingConstBuffers(void)
 
 {
-  int *piVar1;
-  int iVar2;
-  GfxWrappedBuffer *pGVar3;
-  char *pcVar4;
-  char *pcVar5;
+  int *initialData;
+  int iVar1;
+  GfxWrappedBuffer *buffer;
+  char *pcVar2;
+  char *pcVar3;
   GfxBufferCreationContext local_28 [2];
   
-  iVar2 = 0;
-  pGVar3 = lgvGlob.samplingPrepBuffers.samplePerLightGridLightGridVolumeLighting;
-  pcVar4 = "";
-  pcVar5 = "per lightgrid consts";
+  iVar1 = 0;
+  buffer = lgvGlob.samplingPrepBuffers.samplePerLightGridLightGridVolumeLighting;
+  pcVar2 = "";
+  pcVar3 = "per lightgrid consts";
   do {
-    local_28[0].zoneName = pcVar4;
-    local_28[0].objectName = pcVar5;
-    piVar1 = R_AllocGfxBufferMemory(0x10,local_28);
-    *piVar1 = iVar2;
+    local_28[0].zoneName = pcVar2;
+    local_28[0].objectName = pcVar3;
+    initialData = R_AllocGfxBufferMemory(0x10,local_28);
+    *initialData = iVar1;
     R_CreateGfxWrappedBuffer
-              (pGVar3,GfxWrappedBuffer_Const,0x10,1,GFX_DATA_FORMAT_R32_UINT,8,
-               D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,piVar1,
+              (buffer,GfxWrappedBuffer_Const,0x10,1,GFX_DATA_FORMAT_R32_UINT,8,
+               D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,initialData,
                "lightgrid volume lighting sampling constant buffer");
-    iVar2 = iVar2 + 1;
-    pGVar3 = pGVar3 + 1;
-  } while (iVar2 < 0x14);
+    iVar1 = iVar1 + 1;
+    buffer = buffer + 1;
+  } while (iVar1 < 0x14);
   return;
 }
 
@@ -884,74 +889,74 @@ void __cdecl R_LGV_Init(void)
 
 {
   uint uVar1;
-  int *piVar2;
-  LightGridVolumeSrcParams *pLVar3;
-  int iVar4;
-  LightGridVolumeFrameData *pLVar5;
-  GfxWrappedBuffer *pGVar6;
+  int *initialData;
+  LightGridVolumeSrcParams *pLVar2;
+  int iVar3;
+  LightGridVolumeFrameData *pLVar4;
+  GfxWrappedBuffer *pGVar5;
+  longlong lVar6;
   longlong lVar7;
-  longlong lVar8;
+  char *pcVar8;
   char *pcVar9;
-  char *pcVar10;
   GfxBufferCreationContext local_48 [2];
   
-  iVar4 = 0;
+  iVar3 = 0;
   lgvGlob.globalFrame = 0;
   lgvGlob.smpFrame = 0;
-  pGVar6 = lgvGlob.samplingPrepBuffers.samplePerLightGridLightGridVolumeLighting;
+  pGVar5 = lgvGlob.samplingPrepBuffers.samplePerLightGridLightGridVolumeLighting;
   lgvGlob.useMultiLightGridSampling = false;
-  pcVar9 = "";
-  pcVar10 = "per lightgrid consts";
+  pcVar8 = "";
+  pcVar9 = "per lightgrid consts";
   do {
-    local_48[0].zoneName = pcVar9;
-    local_48[0].objectName = pcVar10;
-    piVar2 = R_AllocGfxBufferMemory(0x10,local_48);
-    *piVar2 = iVar4;
+    local_48[0].zoneName = pcVar8;
+    local_48[0].objectName = pcVar9;
+    initialData = R_AllocGfxBufferMemory(0x10,local_48);
+    *initialData = iVar3;
     R_CreateGfxWrappedBuffer
-              (pGVar6,GfxWrappedBuffer_Const,0x10,1,GFX_DATA_FORMAT_R32_UINT,8,
-               D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,piVar2,
+              (pGVar5,GfxWrappedBuffer_Const,0x10,1,GFX_DATA_FORMAT_R32_UINT,8,
+               D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,initialData,
                "lightgrid volume lighting sampling constant buffer");
-    iVar4 = iVar4 + 1;
-    pGVar6 = pGVar6 + 1;
-  } while (iVar4 < 0x14);
+    iVar3 = iVar3 + 1;
+    pGVar5 = pGVar5 + 1;
+  } while (iVar3 < 0x14);
+  lVar6 = 2;
+  pLVar4 = lgvGlob.frameData;
   lVar7 = 2;
-  pLVar5 = lgvGlob.frameData;
-  lVar8 = 2;
   do {
-    pLVar3 = PMem_Alloc(0x150000,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,"src volume data");
-    pLVar5->lightGridVolumeSrcParams = pLVar3;
-    pLVar5 = pLVar5 + 1;
-    lVar8 = lVar8 + -1;
-  } while (lVar8 != 0);
-  pGVar6 = &lgvGlob.gfxBuffers[0].lightGridVolumesIndexingBuffer;
+    pLVar2 = PMem_Alloc(0x150000,0x40,MEM_POOL_MAIN,PMEM_STACK_GAME,"src volume data");
+    pLVar4->lightGridVolumeSrcParams = pLVar2;
+    pLVar4 = pLVar4 + 1;
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
+  pGVar5 = &lgvGlob.gfxBuffers[0].lightGridVolumesIndexingBuffer;
   do {
     R_CreateGfxWrappedBuffer
-              (pGVar6 + -2,GfxWrappedBuffer_Structured,0x40,0x4000,GFX_DATA_FORMAT_R32_UINT,0xc,
+              (pGVar5 + -2,GfxWrappedBuffer_Structured,0x40,0x4000,GFX_DATA_FORMAT_R32_UINT,0xc,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                "LightGrid volume transform params");
     R_CreateGfxWrappedBuffer
-              (pGVar6 + -1,GfxWrappedBuffer_Structured,0x20,0x4000,GFX_DATA_FORMAT_R32_UINT,0xc,
+              (pGVar5 + -1,GfxWrappedBuffer_Structured,0x20,0x4000,GFX_DATA_FORMAT_R32_UINT,0xc,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                "LightGrid volume packing params");
     uVar1 = Buffers_GetElementSizeForDataFormat(GFX_DATA_FORMAT_R32_UINT);
     R_CreateGfxWrappedBuffer
-              (pGVar6,GfxWrappedBuffer_Data,uVar1,0x4000,GFX_DATA_FORMAT_R32_UINT,0xc,
+              (pGVar5,GfxWrappedBuffer_Data,uVar1,0x4000,GFX_DATA_FORMAT_R32_UINT,0xc,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                "LightGrid volumes indexing buffer");
     R_CreateGfxWrappedBuffer
-              (pGVar6 + 1,GfxWrappedBuffer_Const,0x30,1,GFX_DATA_FORMAT_R32_UINT,0xc,
+              (pGVar5 + 1,GfxWrappedBuffer_Const,0x30,1,GFX_DATA_FORMAT_R32_UINT,0xc,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,
                "lightgrid volume lighting sampling constant buffer");
     R_CreateGfxWrappedBuffer
-              (pGVar6 + 2,GfxWrappedBuffer_Structured,0xc,1,GFX_DATA_FORMAT_R32_UINT,10,
+              (pGVar5 + 2,GfxWrappedBuffer_Structured,0xc,1,GFX_DATA_FORMAT_R32_UINT,10,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,"debug");
     uVar1 = Buffers_GetElementSizeForDataFormat(GFX_DATA_FORMAT_R32G32_UINT);
     R_CreateGfxWrappedBuffer
-              (pGVar6 + 3,GfxWrappedBuffer_Data,uVar1,0x10000,GFX_DATA_FORMAT_R32G32_UINT,10,
+              (pGVar5 + 3,GfxWrappedBuffer_Data,uVar1,0x10000,GFX_DATA_FORMAT_R32G32_UINT,10,
                D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,(void *)0x0,"Debug indexing buffer");
-    pGVar6 = pGVar6 + 6;
-    lVar7 = lVar7 + -1;
-  } while (lVar7 != 0);
+    pGVar5 = pGVar5 + 6;
+    lVar6 = lVar6 + -1;
+  } while (lVar6 != 0);
   lgvGlob.lightGridVolumeMaxUsageStats.packing3dHighWatermark = 0;
   lgvGlob.lightGridVolumeMaxUsageStats.volumesUsed = 0;
   lgvGlob.lightGridVolumeMaxUsageStats.volumeProbesUsed = 0;
@@ -1202,7 +1207,7 @@ void __cdecl R_LGV_FreeSamplingBuffers(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_LGV_InitWorld(GfxWorld *param_1)
+void __cdecl R_LGV_InitWorld(GfxWorld *world)
 
 {
   long *plVar1;
@@ -1244,7 +1249,7 @@ void __cdecl R_LGV_InitWorld(GfxWorld *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_LGV_ShutdownWorld(GfxWorld *param_1)
+void __cdecl R_LGV_ShutdownWorld(GfxWorld *world)
 
 {
   long *plVar1;
@@ -1294,16 +1299,16 @@ void __cdecl R_LGV_ShutdownWorld(GfxWorld *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_LGV_ToggleSmpFrame(uint param_1,uint param_2)
+void __cdecl R_LGV_ToggleSmpFrame(uint globalFrame,uint smpFrame)
 
 {
   uint uVar1;
   undefined1 auVar2 [16];
-  dvar_t *pdVar3;
+  dvar_t *dvar;
+  uint uVar3;
+  vec4_t *transform;
   uint uVar4;
-  vec4_t *pvVar5;
-  uint uVar6;
-  long *plVar7;
+  long *plVar5;
   undefined1 auStackY_98 [32];
   int local_58 [4];
   vec3_t local_48 [2];
@@ -1312,9 +1317,9 @@ void __cdecl R_LGV_ToggleSmpFrame(uint param_1,uint param_2)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_98;
-  lgvGlob.globalFrame = param_1;
-  lgvGlob.smpFrame = param_2;
-  if (1 < param_2) {
+  lgvGlob.globalFrame = globalFrame;
+  lgvGlob.smpFrame = smpFrame;
+  if (1 < smpFrame) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp",
                        0x2a5,ASSERT_TYPE_ASSERT,
@@ -1323,61 +1328,61 @@ void __cdecl R_LGV_ToggleSmpFrame(uint param_1,uint param_2)
                        "smpFrame doesn\'t index ARRAY_COUNT( lgvGlob.frameData )\n\t%i not in [0, %i)"
                       );
   }
-  uVar4 = lgvGlob.frameData[param_2].numLightGridVolumesUsed;
-  if (uVar4 < lgvGlob.lightGridVolumeMaxUsageStats.volumesUsed) {
-    uVar4 = lgvGlob.lightGridVolumeMaxUsageStats.volumesUsed;
+  uVar3 = lgvGlob.frameData[smpFrame].numLightGridVolumesUsed;
+  if (uVar3 < lgvGlob.lightGridVolumeMaxUsageStats.volumesUsed) {
+    uVar3 = lgvGlob.lightGridVolumeMaxUsageStats.volumesUsed;
   }
-  uVar6 = lgvGlob.frameData[param_2].numLightGridVolumeProbesUsed;
-  if (uVar6 < lgvGlob.lightGridVolumeMaxUsageStats.volumeProbesUsed) {
-    uVar6 = lgvGlob.lightGridVolumeMaxUsageStats.volumeProbesUsed;
+  uVar4 = lgvGlob.frameData[smpFrame].numLightGridVolumeProbesUsed;
+  if (uVar4 < lgvGlob.lightGridVolumeMaxUsageStats.volumeProbesUsed) {
+    uVar4 = lgvGlob.lightGridVolumeMaxUsageStats.volumeProbesUsed;
   }
-  uVar1 = lgvGlob.frameData[param_2].numLightGridVolumeHistoryEntriesUsed;
+  uVar1 = lgvGlob.frameData[smpFrame].numLightGridVolumeHistoryEntriesUsed;
   if (uVar1 < lgvGlob.lightGridVolumeMaxUsageStats.historyEntriesUsed) {
     uVar1 = lgvGlob.lightGridVolumeMaxUsageStats.historyEntriesUsed;
   }
-  lgvGlob.lightGridVolumeMaxUsageStats.volumesUsed = uVar4;
-  lgvGlob.lightGridVolumeMaxUsageStats.volumeProbesUsed = uVar6;
+  lgvGlob.lightGridVolumeMaxUsageStats.volumesUsed = uVar3;
+  lgvGlob.lightGridVolumeMaxUsageStats.volumeProbesUsed = uVar4;
   lgvGlob.lightGridVolumeMaxUsageStats.historyEntriesUsed = uVar1;
-  lgvGlob.frameData[param_2].lgvSamplingSafeZone = (float)(r_lgvSamplingSafeZone->current).integer;
-  pdVar3 = r_lgvDumpXModels;
-  lgvGlob.frameData[param_2].smodelDebugVolumeIndex = -1;
-  lgvGlob.frameData[param_2].entityDebugVolumeIndexCount = 0;
-  lgvGlob.frameData[param_2].debugSceneEnt = (GfxSceneEntity *)0x0;
-  lgvGlob.frameData[param_2].debugVisibleStaticVolumeCount = 0;
-  lgvGlob.frameData[param_2].dumpXModels = (pdVar3->current).integer;
-  if ((pdVar3->current).integer != 0) {
-    Dvar_SetInt_Internal(pdVar3,0);
+  lgvGlob.frameData[smpFrame].lgvSamplingSafeZone = (float)(r_lgvSamplingSafeZone->current).integer;
+  dvar = r_lgvDumpXModels;
+  lgvGlob.frameData[smpFrame].smodelDebugVolumeIndex = -1;
+  lgvGlob.frameData[smpFrame].entityDebugVolumeIndexCount = 0;
+  lgvGlob.frameData[smpFrame].debugSceneEnt = (GfxSceneEntity *)0x0;
+  lgvGlob.frameData[smpFrame].debugVisibleStaticVolumeCount = 0;
+  lgvGlob.frameData[smpFrame].dumpXModels = (dvar->current).integer;
+  if ((dvar->current).integer != 0) {
+    Dvar_SetInt_Internal(dvar,0);
   }
-  lgvGlob.frameData[param_2].numLightGridVolumesUsed = 0;
-  lgvGlob.frameData[param_2].numLightGridVolumeProbesUsed = 0;
-  lgvGlob.frameData[param_2].numLightGridVolumeHistoryEntriesUsed = 0;
+  lgvGlob.frameData[smpFrame].numLightGridVolumesUsed = 0;
+  lgvGlob.frameData[smpFrame].numLightGridVolumeProbesUsed = 0;
+  lgvGlob.frameData[smpFrame].numLightGridVolumeHistoryEntriesUsed = 0;
   local_58[0] = 0;
-  pvVar5 = R_LGV_AllocateVolumeInfo_Dynamic(local_58)->m_volumeTransform;
-  if (pvVar5 != (vec4_t *)0x0) {
+  transform = R_LGV_AllocateVolumeInfo_Dynamic(local_58)->m_volumeTransform;
+  if (transform != (vec4_t *)0x0) {
     if (local_58[0] == 0) {
-      *(undefined2 *)(pvVar5 + 3) = 0x101;
-      *(undefined1 *)((longlong)pvVar5 + 0x32) = 1;
-      plVar7 = &lgvGlob.frameData[lgvGlob.smpFrame].numLightGridVolumeProbesUsed;
+      *(undefined2 *)(transform + 3) = 0x101;
+      *(undefined1 *)((longlong)transform + 0x32) = 1;
+      plVar5 = &lgvGlob.frameData[lgvGlob.smpFrame].numLightGridVolumeProbesUsed;
       LOCK();
-      *plVar7 = *plVar7 + 1;
+      *plVar5 = *plVar5 + 1;
       UNLOCK();
-      uVar4 = R_LGV_AllocateHistoryEntries(1);
-      *(uint *)((longlong)pvVar5 + 0x3c) = uVar4;
-      pvVar5[4].v[0] = 9.18341e-41;
-      *(undefined1 *)((longlong)pvVar5 + 0x34) = 1;
-      uVar4 = R_LGV_PackStaticProbeIndex(false,0,true,false);
+      uVar3 = R_LGV_AllocateHistoryEntries(1);
+      *(uint *)((longlong)transform + 0x3c) = uVar3;
+      transform[4].v[0] = 9.18341e-41;
+      *(undefined1 *)((longlong)transform + 0x34) = 1;
+      uVar3 = R_LGV_PackStaticProbeIndex(false,0,true,false);
       local_28._0_8_ = 0;
       local_28._8_8_ = 0x3f00000000000000;
       local_30 = 0;
       auVar2 = vunpcklps_avx(ZEXT816(0) << 0x20,ZEXT816(0) << 0x20);
-      *(uint *)((longlong)pvVar5 + 0x38) = uVar4;
+      *(uint *)((longlong)transform + 0x38) = uVar3;
       local_48[0].v[2] = 0.0;
       local_48[0]._0_8_ = auVar2._0_8_;
       local_28._16_4_ = 0.5;
       local_28._20_4_ = 0.5;
-      R_LGV_CalcTransform((Bounds *)local_28,local_48,identityMatrix33.m,pvVar5);
-      *(undefined8 *)((longlong)pvVar5 + 0x44) = 0;
-      *(undefined4 *)((longlong)pvVar5 + 0x4c) = 0;
+      R_LGV_CalcTransform((Bounds *)local_28,local_48,identityMatrix33.m,transform);
+      *(undefined8 *)((longlong)transform + 0x44) = 0;
+      *(undefined4 *)((longlong)transform + 0x4c) = 0;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -1408,36 +1413,38 @@ void __cdecl R_LGV_ToggleSmpFrame(uint param_1,uint param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_LGV_InitPerFrameData(vec3_t *param_1)
+void __cdecl R_LGV_InitPerFrameData(vec3_t *camera_ws)
 
 {
   ulonglong uVar1;
   
   uVar1 = (ulonglong)lgvGlob.smpFrame;
-  *(undefined8 *)&lgvGlob.frameData[uVar1].camera_ws = *(undefined8 *)param_1;
-  lgvGlob.frameData[uVar1].camera_ws.v[2] = param_1->v[2];
+  *(undefined8 *)&lgvGlob.frameData[uVar1].camera_ws = *(undefined8 *)camera_ws;
+  lgvGlob.frameData[uVar1].camera_ws.v[2] = camera_ws->v[2];
   return;
 }
 
 
 // 140B22270  R_LGV_PackStaticProbeIndex  (gfx_d3d/r_lightgrid_volumes.cpp:719)
 
-uint __cdecl R_LGV_PackStaticProbeIndex(bool param_1,uint param_2,bool param_3,bool param_4)
+uint __cdecl
+R_LGV_PackStaticProbeIndex(bool isStatic,uint staticIndex,bool forceFallback,bool skipSampling)
 
 {
-  if ((param_2 & 0x1fffffff) != param_2) {
+  if ((staticIndex & 0x1fffffff) != staticIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp",
                        0x2d0,ASSERT_TYPE_ASSERT,"(( staticIndex & 0x1FFFFFFF ) == staticIndex)","%s"
                       );
   }
-  return (uint)param_3 << 0x1e | (uint)param_4 << 0x1d | (uint)param_1 << 0x1f | param_2;
+  return (uint)forceFallback << 0x1e | (uint)skipSampling << 0x1d | (uint)isStatic << 0x1f |
+         staticIndex;
 }
 
 
 // 140B21B00  R_LGV_ModifyDimension  (gfx_d3d/r_lightgrid_volumes.cpp:735)
 
-void __cdecl R_LGV_ModifyDimension(LightGridVolumeModifier *param_1,int *param_2)
+void __cdecl R_LGV_ModifyDimension(LightGridVolumeModifier *lgvModifier,int *volumeSize)
 
 {
   uint uVar1;
@@ -1450,16 +1457,16 @@ void __cdecl R_LGV_ModifyDimension(LightGridVolumeModifier *param_1,int *param_2
   longlong lVar8;
   uint uVar9;
   
-  uVar1 = param_1->dimension;
+  uVar1 = lgvModifier->dimension;
   if (uVar1 == 0) {
-    param_2[2] = 1;
-    param_2[1] = 1;
-    *param_2 = 1;
+    volumeSize[2] = 1;
+    volumeSize[1] = 1;
+    *volumeSize = 1;
     return;
   }
   lVar8 = 0;
-  iVar2 = param_2[1];
-  iVar3 = *param_2;
+  iVar2 = volumeSize[1];
+  iVar3 = *volumeSize;
   uVar9 = (uint)(iVar2 <= iVar3);
   uVar5 = (ulonglong)(iVar3 < iVar2);
   lVar4 = lVar8;
@@ -1468,7 +1475,7 @@ void __cdecl R_LGV_ModifyDimension(LightGridVolumeModifier *param_1,int *param_2
   }
   uVar6 = (ulonglong)(iVar2 <= iVar3);
   uVar7 = 2;
-  if (*(int *)(lVar4 + (longlong)param_2) < param_2[2]) {
+  if (*(int *)(lVar4 + (longlong)volumeSize) < volumeSize[2]) {
     uVar6 = 2;
     uVar9 = 2;
     uVar7 = (ulonglong)(iVar2 <= iVar3);
@@ -1476,16 +1483,16 @@ void __cdecl R_LGV_ModifyDimension(LightGridVolumeModifier *param_1,int *param_2
   if (iVar3 < iVar2) {
     lVar8 = 4;
   }
-  if (param_2[uVar6] <= *(int *)(lVar8 + (longlong)param_2)) {
+  if (volumeSize[uVar6] <= *(int *)(lVar8 + (longlong)volumeSize)) {
     uVar5 = (ulonglong)uVar9;
   }
   if (uVar1 == 1) {
-    param_2[uVar5] = 1;
-    param_2[uVar7] = 1;
+    volumeSize[uVar5] = 1;
+    volumeSize[uVar7] = 1;
     return;
   }
   if (uVar1 == 2) {
-    param_2[uVar7] = 1;
+    volumeSize[uVar7] = 1;
   }
   return;
 }
@@ -1766,7 +1773,7 @@ R_LGV_CalcModifier(LightGridVolumeModifier *__return_storage_ptr__,uint param_1,
 
 // 140B26970  UnitQuatToAxis  (<external>/workspace/iw8/shared/codware/core/core_math.h:766)
 
-void __cdecl UnitQuatToAxis(vec4_t *param_1,tmat33_t<vec3_t> *param_2)
+void __cdecl UnitQuatToAxis(vec4_t *quat,tmat33_t<vec3_t> *axis)
 
 {
   float fVar1;
@@ -1778,30 +1785,30 @@ void __cdecl UnitQuatToAxis(vec4_t *param_1,tmat33_t<vec3_t> *param_2)
   float fVar7;
   float fVar8;
   
-  if (0.002 <= ABS((param_1->v[0] * param_1->v[0] + param_1->v[1] * param_1->v[1] +
-                    param_1->v[2] * param_1->v[2] + param_1->v[3] * param_1->v[3]) - 1.0)) {
+  if (0.002 <= ABS((quat->v[0] * quat->v[0] + quat->v[1] * quat->v[1] + quat->v[2] * quat->v[2] +
+                   quat->v[3] * quat->v[3]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x302,
                        ASSERT_TYPE_ASSERT,"( Vec4IsNormalized( quat ) )","(%g, %g, %g, %g) len: %g")
     ;
   }
-  fVar1 = param_1->v[1];
-  fVar2 = param_1->v[2];
-  fVar3 = param_1->v[3];
-  fVar5 = param_1->v[0] * 2.0;
-  fVar4 = param_1->v[0];
+  fVar1 = quat->v[1];
+  fVar2 = quat->v[2];
+  fVar3 = quat->v[3];
+  fVar5 = quat->v[0] * 2.0;
+  fVar4 = quat->v[0];
   fVar6 = fVar1 * 2.0;
   fVar7 = fVar3 * fVar2 * 2.0;
   fVar8 = fVar2 * fVar2 * 2.0;
-  *(float *)param_2 = 1.0 - (fVar8 + fVar1 * fVar6);
-  (param_2->_s_1).row0.v[1] = fVar7 + fVar1 * fVar5;
-  (param_2->_s_1).row0.v[2] = fVar2 * fVar5 - fVar3 * fVar6;
-  param_2->m[1].v[0] = fVar1 * fVar5 - fVar7;
-  (param_2->_s_1).row1.v[1] = 1.0 - (fVar8 + fVar5 * fVar4);
-  (param_2->_s_1).row1.v[2] = fVar2 * fVar6 + fVar3 * fVar5;
-  param_2->m[2].v[0] = fVar3 * fVar6 + fVar2 * fVar5;
-  (param_2->_s_1).row2.v[1] = fVar2 * fVar6 - fVar3 * fVar5;
-  (param_2->_s_1).row2.v[2] = 1.0 - (fVar1 * fVar6 + fVar5 * fVar4);
+  *(float *)axis = 1.0 - (fVar8 + fVar1 * fVar6);
+  (axis->_s_1).row0.v[1] = fVar7 + fVar1 * fVar5;
+  (axis->_s_1).row0.v[2] = fVar2 * fVar5 - fVar3 * fVar6;
+  axis->m[1].v[0] = fVar1 * fVar5 - fVar7;
+  (axis->_s_1).row1.v[1] = 1.0 - (fVar8 + fVar5 * fVar4);
+  (axis->_s_1).row1.v[2] = fVar2 * fVar6 + fVar3 * fVar5;
+  axis->m[2].v[0] = fVar3 * fVar6 + fVar2 * fVar5;
+  (axis->_s_1).row2.v[1] = fVar2 * fVar6 - fVar3 * fVar5;
+  (axis->_s_1).row2.v[2] = 1.0 - (fVar1 * fVar6 + fVar5 * fVar4);
   return;
 }
 
@@ -1831,51 +1838,51 @@ void __cdecl UnitQuatToAxis(vec4_t *param_1,tmat33_t<vec3_t> *param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_LGV_SetCodeBuffers(GfxCmdBufInput *param_1,uint param_2)
+void __cdecl R_LGV_SetCodeBuffers(GfxCmdBufInput *input,uint frameIndex)
 
 {
   GfxBackEndData *pGVar1;
   GfxWrappedBuffer *pGVar2;
   
   pGVar2 = &gfxBuf.dummyBuffer;
-  if (1 < (uint)lgvGlob.gfxBuffers[param_2].lgvDebugDataBuffer._padding_) {
-    pGVar2 = &lgvGlob.gfxBuffers[param_2].lgvDebugDataBuffer;
+  if (1 < (uint)lgvGlob.gfxBuffers[frameIndex].lgvDebugDataBuffer._padding_) {
+    pGVar2 = &lgvGlob.gfxBuffers[frameIndex].lgvDebugDataBuffer;
   }
-  if (param_1 == (GfxCmdBufInput *)0x0) {
+  if (input == (GfxCmdBufInput *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5d6,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  param_1->codeBuffers[0x18] = pGVar2;
+  input->codeBuffers[0x18] = pGVar2;
   pGVar2 = &gfxBuf.dummyBuffer;
-  if (1 < (uint)lgvGlob.gfxBuffers[param_2].lightGridVolumesIndexingBuffer._padding_) {
-    pGVar2 = &lgvGlob.gfxBuffers[param_2].lightGridVolumesIndexingBuffer;
+  if (1 < (uint)lgvGlob.gfxBuffers[frameIndex].lightGridVolumesIndexingBuffer._padding_) {
+    pGVar2 = &lgvGlob.gfxBuffers[frameIndex].lightGridVolumesIndexingBuffer;
   }
-  param_1->codeBuffers[0x1a] = pGVar2;
+  input->codeBuffers[0x1a] = pGVar2;
   pGVar2 = &gfxBuf.dummyBuffer;
-  if (1 < (uint)lgvGlob.gfxBuffers[param_2].lgvDebugDirectIndexingBuffer._padding_) {
-    pGVar2 = &lgvGlob.gfxBuffers[param_2].lgvDebugDirectIndexingBuffer;
+  if (1 < (uint)lgvGlob.gfxBuffers[frameIndex].lgvDebugDirectIndexingBuffer._padding_) {
+    pGVar2 = &lgvGlob.gfxBuffers[frameIndex].lgvDebugDirectIndexingBuffer;
   }
-  param_1->codeBuffers[0x19] = pGVar2;
+  input->codeBuffers[0x19] = pGVar2;
   pGVar2 = &gfxBuf.dummyBuffer;
-  if (1 < (uint)lgvGlob.gfxBuffers[param_2].lightGridVolumeTransformParams._padding_) {
-    pGVar2 = &lgvGlob.gfxBuffers[param_2].lightGridVolumeTransformParams;
+  if (1 < (uint)lgvGlob.gfxBuffers[frameIndex].lightGridVolumeTransformParams._padding_) {
+    pGVar2 = &lgvGlob.gfxBuffers[frameIndex].lightGridVolumeTransformParams;
   }
-  param_1->codeBuffers[0x1b] = pGVar2;
-  pGVar1 = param_1->data;
+  input->codeBuffers[0x1b] = pGVar2;
+  pGVar1 = input->data;
   pGVar2 = &gfxBuf.dummyBuffer;
-  if (1 < (uint)lgvGlob.gfxBuffers[param_2].lightGridVolumePackingParams._padding_) {
-    pGVar2 = &lgvGlob.gfxBuffers[param_2].lightGridVolumePackingParams;
+  if (1 < (uint)lgvGlob.gfxBuffers[frameIndex].lightGridVolumePackingParams._padding_) {
+    pGVar2 = &lgvGlob.gfxBuffers[frameIndex].lightGridVolumePackingParams;
   }
-  param_1->codeBuffers[0x1c] = pGVar2;
+  input->codeBuffers[0x1c] = pGVar2;
   pGVar2 = R_GetLightGridVolumesAtlasTransformParamsBuffer(pGVar1);
-  pGVar1 = param_1->data;
-  param_1->codeBuffers[0x1d] = pGVar2;
+  pGVar1 = input->data;
+  input->codeBuffers[0x1d] = pGVar2;
   pGVar2 = R_GetLightGridVolumesAtlasPackingParamsBuffer(pGVar1);
-  pGVar1 = param_1->data;
-  param_1->codeBuffers[0x1e] = pGVar2;
+  pGVar1 = input->data;
+  input->codeBuffers[0x1e] = pGVar2;
   pGVar2 = R_GetLightGridVolumesAtlasTransientPackingBuffer(pGVar1);
-  param_1->codeBuffers[0x1f] = pGVar2;
+  input->codeBuffers[0x1f] = pGVar2;
   return;
 }
 
@@ -1898,14 +1905,14 @@ void __cdecl R_LGV_SetCodeBuffers(GfxCmdBufInput *param_1,uint param_2)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_LGV_AddProbes(int param_1,uint param_2)
+void __cdecl R_LGV_AddProbes(int count,uint smpFrame)
 
 {
   long *plVar1;
   
-  plVar1 = &lgvGlob.frameData[param_2].numLightGridVolumeProbesUsed;
+  plVar1 = &lgvGlob.frameData[smpFrame].numLightGridVolumeProbesUsed;
   LOCK();
-  *plVar1 = *plVar1 + param_1;
+  *plVar1 = *plVar1 + count;
   UNLOCK();
   return;
 }
@@ -1931,7 +1938,7 @@ void __cdecl R_LGV_AddProbes(int param_1,uint param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-uint __cdecl R_LGV_AllocateHistoryEntries(int param_1)
+uint __cdecl R_LGV_AllocateHistoryEntries(int numEntries)
 
 {
   uint uVar1;
@@ -1940,7 +1947,7 @@ uint __cdecl R_LGV_AllocateHistoryEntries(int param_1)
   plVar2 = &lgvGlob.frameData[lgvGlob.smpFrame].numLightGridVolumeHistoryEntriesUsed;
   LOCK();
   uVar1 = *plVar2;
-  *plVar2 = *plVar2 + param_1;
+  *plVar2 = *plVar2 + numEntries;
   UNLOCK();
   if (uVar1 < 0xc000) {
     return uVar1;
@@ -1970,7 +1977,7 @@ uint __cdecl R_LGV_AllocateHistoryEntries(int param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-LightGridVolumeSrcParams * __cdecl R_LGV_AllocateVolumeInfo_Dynamic(int *param_1)
+LightGridVolumeSrcParams * __cdecl R_LGV_AllocateVolumeInfo_Dynamic(int *allocatedVolumeInfoSlot)
 
 {
   long *plVar1;
@@ -1990,7 +1997,7 @@ LightGridVolumeSrcParams * __cdecl R_LGV_AllocateVolumeInfo_Dynamic(int *param_1
   }
   if (uVar2 != 0xffff) {
     pLVar4 = lgvGlob.frameData[uVar3].lightGridVolumeSrcParams + uVar2;
-    *param_1 = uVar2;
+    *allocatedVolumeInfoSlot = uVar2;
     pLVar4->m_flags = 0;
     return pLVar4;
   }
@@ -2016,33 +2023,36 @@ LightGridVolumeSrcParams * __cdecl R_LGV_AllocateVolumeInfo_Dynamic(int *param_1
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-uint __cdecl R_LGV_EncodeLastFrameEntryAndSetup(uint param_1,GpuLightGridRequestRecord *param_2)
+uint __cdecl
+R_LGV_EncodeLastFrameEntryAndSetup(uint lgvModifierFlags,GpuLightGridRequestRecord *lastRequest)
 
 {
-  if (((((param_1 >> 4 & 1) != 0) || (param_2 == (GpuLightGridRequestRecord *)0x0)) ||
-      (param_2->lgvHistoryEntry == 0xffff)) || (param_2->lgvFrame + 1 != lgvGlob.globalFrame)) {
+  if (((((lgvModifierFlags >> 4 & 1) != 0) || (lastRequest == (GpuLightGridRequestRecord *)0x0)) ||
+      (lastRequest->lgvHistoryEntry == 0xffff)) ||
+     (lastRequest->lgvFrame + 1 != lgvGlob.globalFrame)) {
     return 0xffff;
   }
-  if (1 < param_2->lgvBasisType) {
+  if (1 < lastRequest->lgvBasisType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp",
                        0x3e5,ASSERT_TYPE_ASSERT,"(lastRequest->lgvBasisType <= ( ( 1 << 1 ) - 1 ))",
                        "%s");
   }
-  if (0xfff < param_2->lgvNumProbes) {
+  if (0xfff < lastRequest->lgvNumProbes) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp",
                        0x3e6,ASSERT_TYPE_ASSERT,"(lastRequest->lgvNumProbes <= ( ( 1 << 12 ) - 1 ))"
                        ,"%s");
   }
-  if (0x7ffff < param_2->lgvHistoryEntry) {
+  if (0x7ffff < lastRequest->lgvHistoryEntry) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp",999,
                        ASSERT_TYPE_ASSERT,
                        "(( lastRequest->lgvHistoryEntry == 0xFFFF ) || ( lastRequest->lgvHistoryEntry <= ( ( 1 << 19 ) - 1 ) ))"
                        ,"%s");
   }
-  return (param_2->lgvBasisType << 0xc | param_2->lgvNumProbes) << 0x13 | param_2->lgvHistoryEntry;
+  return (lastRequest->lgvBasisType << 0xc | lastRequest->lgvNumProbes) << 0x13 |
+         lastRequest->lgvHistoryEntry;
 }
 
 
@@ -2072,8 +2082,8 @@ void __cdecl R_LGV_PrepareDefaultDynamicVolume(void)
 {
   undefined1 auVar1 [16];
   uint uVar2;
-  vec4_t *pvVar3;
-  long *plVar4;
+  vec4_t *transform;
+  long *plVar3;
   undefined1 auStackY_88 [32];
   int local_58 [4];
   vec3_t local_48 [2];
@@ -2083,36 +2093,36 @@ void __cdecl R_LGV_PrepareDefaultDynamicVolume(void)
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_88;
   local_58[0] = 0;
-  pvVar3 = R_LGV_AllocateVolumeInfo_Dynamic(local_58)->m_volumeTransform;
-  if (pvVar3 == (vec4_t *)0x0) {
+  transform = R_LGV_AllocateVolumeInfo_Dynamic(local_58)->m_volumeTransform;
+  if (transform == (vec4_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp",
                        0x3fc,ASSERT_TYPE_ASSERT,"(params)","%s");
   }
   if (local_58[0] == 0) {
-    *(undefined2 *)(pvVar3 + 3) = 0x101;
-    *(undefined1 *)((longlong)pvVar3 + 0x32) = 1;
-    plVar4 = &lgvGlob.frameData[lgvGlob.smpFrame].numLightGridVolumeProbesUsed;
+    *(undefined2 *)(transform + 3) = 0x101;
+    *(undefined1 *)((longlong)transform + 0x32) = 1;
+    plVar3 = &lgvGlob.frameData[lgvGlob.smpFrame].numLightGridVolumeProbesUsed;
     LOCK();
-    *plVar4 = *plVar4 + 1;
+    *plVar3 = *plVar3 + 1;
     UNLOCK();
     uVar2 = R_LGV_AllocateHistoryEntries(1);
-    *(uint *)((longlong)pvVar3 + 0x3c) = uVar2;
-    pvVar3[4].v[0] = 9.18341e-41;
-    *(undefined1 *)((longlong)pvVar3 + 0x34) = 1;
+    *(uint *)((longlong)transform + 0x3c) = uVar2;
+    transform[4].v[0] = 9.18341e-41;
+    *(undefined1 *)((longlong)transform + 0x34) = 1;
     uVar2 = R_LGV_PackStaticProbeIndex(false,0,true,false);
     local_28._0_8_ = 0;
     local_28._8_8_ = 0x3f00000000000000;
     local_30 = 0;
     auVar1 = vunpcklps_avx(ZEXT816(0) << 0x20,ZEXT816(0) << 0x20);
-    *(uint *)((longlong)pvVar3 + 0x38) = uVar2;
+    *(uint *)((longlong)transform + 0x38) = uVar2;
     local_48[0].v[2] = 0.0;
     local_48[0]._0_8_ = auVar1._0_8_;
     local_28._16_4_ = 0.5;
     local_28._20_4_ = 0.5;
-    R_LGV_CalcTransform((Bounds *)local_28,local_48,identityMatrix33.m,pvVar3);
-    *(undefined8 *)((longlong)pvVar3 + 0x44) = 0;
-    *(undefined4 *)((longlong)pvVar3 + 0x4c) = 0;
+    R_LGV_CalcTransform((Bounds *)local_28,local_48,identityMatrix33.m,transform);
+    *(undefined8 *)((longlong)transform + 0x44) = 0;
+    *(undefined4 *)((longlong)transform + 0x4c) = 0;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2123,30 +2133,30 @@ void __cdecl R_LGV_PrepareDefaultDynamicVolume(void)
 
 // 140B21AF0  R_LGV_MaterialLodForcesSingleProbe  (gfx_d3d/r_lightgrid_volumes.cpp:1048)
 
-bool __cdecl R_LGV_MaterialLodForcesSingleProbe(uint param_1)
+bool __cdecl R_LGV_MaterialLodForcesSingleProbe(uint materialLod)
 
 {
-  return param_1 != 0;
+  return materialLod != 0;
 }
 
 
 // 140B25CD0  R_LGV_UpdateTransform  (gfx_d3d/r_lightgrid_volumes.cpp:1056)
 
-void __cdecl R_LGV_UpdateTransform(float param_1,vec4_t *param_2,vec3_t *param_3)
+void __cdecl R_LGV_UpdateTransform(float shiftVal,vec4_t *rowUse,vec3_t *camera_ws)
 
 {
   float fVar1;
   
-  fVar1 = param_2->v[1] * param_3->v[1] + param_2->v[0] * param_3->v[0] +
-          param_2->v[2] * param_3->v[2] + param_2->v[3];
+  fVar1 = rowUse->v[1] * camera_ws->v[1] + rowUse->v[0] * camera_ws->v[0] +
+          rowUse->v[2] * camera_ws->v[2] + rowUse->v[3];
   if (1.0 < fVar1) {
-    fVar1 = I_fclamp((fVar1 - 1.0) * param_1,0.0,1.0);
-    param_2->v[3] = fVar1 * param_1 + param_2->v[3];
+    fVar1 = I_fclamp((fVar1 - 1.0) * shiftVal,0.0,1.0);
+    rowUse->v[3] = fVar1 * shiftVal + rowUse->v[3];
     return;
   }
   if (fVar1 < 0.0) {
-    fVar1 = I_fclamp(-(fVar1 * param_1),0.0,1.0);
-    param_2->v[3] = param_2->v[3] - fVar1 * param_1;
+    fVar1 = I_fclamp(-(fVar1 * shiftVal),0.0,1.0);
+    rowUse->v[3] = rowUse->v[3] - fVar1 * shiftVal;
   }
   return;
 }
@@ -2172,16 +2182,16 @@ void __cdecl R_LGV_UpdateTransform(float param_1,vec4_t *param_2,vec3_t *param_3
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_LGV_AddToEntityDebugVolume(int param_1,LightGridVolumeSrcParams *param_2)
+void __cdecl R_LGV_AddToEntityDebugVolume(int entNum,LightGridVolumeSrcParams *params)
 
 {
   int *piVar1;
   ulonglong uVar2;
   longlong lVar3;
   
-  if ((-1 < (r_lgvDebugEnt->current).integer) && ((r_lgvDebugEnt->current).integer == param_1)) {
+  if ((-1 < (r_lgvDebugEnt->current).integer) && ((r_lgvDebugEnt->current).integer == entNum)) {
     uVar2 = (ulonglong)lgvGlob.smpFrame;
-    lVar3 = (longlong)param_2 - (longlong)lgvGlob.frameData[uVar2].lightGridVolumeSrcParams;
+    lVar3 = (longlong)params - (longlong)lgvGlob.frameData[uVar2].lightGridVolumeSrcParams;
     lVar3 = SUB168(SEXT816(-0x3cf3cf3cf3cf3cf3) * SEXT816(lVar3),8) + lVar3;
     *(int *)(uVar2 * 0x8240 + 0x149e73de4 +
             (longlong)lgvGlob.frameData[uVar2].entityDebugVolumeIndexCount * 4) =
@@ -2201,7 +2211,7 @@ void __cdecl R_LGV_AddToEntityDebugVolume(int param_1,LightGridVolumeSrcParams *
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 void __cdecl
-R_LGV_CalcModelBounds(Bounds *param_1,vec3_t *param_2,tmat33_t<vec3_t> *param_3,Bounds *param_4)
+R_LGV_CalcModelBounds(Bounds *worldBounds,vec3_t *origin,tmat33_t<vec3_t> *axis,Bounds *modelBounds)
 
 {
   float fVar1;
@@ -2227,34 +2237,34 @@ R_LGV_CalcModelBounds(Bounds *param_1,vec3_t *param_2,tmat33_t<vec3_t> *param_3,
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStack_c8;
-  Vec3Rotate(&param_1->midPoint,param_3,&local_98);
-  Vec3Rotate(param_2,param_3,&local_a8);
-  fVar1 = (param_1->halfSize).v[0];
-  fVar2 = (param_1->halfSize).v[2];
-  fVar3 = (param_1->halfSize).v[1];
-  fVar7 = ABS((param_3->_s_1).row0.v[1]) * fVar3 + ABS(*(float *)param_3) * fVar1 +
-          ABS((param_3->_s_1).row0.v[2]) * fVar2;
-  fVar8 = ABS(param_3->m[1].v[0]) * fVar1 + ABS((param_3->_s_1).row1.v[1]) * fVar3 +
-          ABS((param_3->_s_1).row1.v[2]) * fVar2;
-  fVar4 = param_3->m[2].v[0];
-  fVar5 = (param_3->_s_1).row2.v[1];
-  fVar6 = (param_3->_s_1).row2.v[2];
-  *(undefined8 *)&param_4->midPoint = 0;
-  (param_4->midPoint).v[2] = 0.0;
+  Vec3Rotate(&worldBounds->midPoint,axis,&local_98);
+  Vec3Rotate(origin,axis,&local_a8);
+  fVar1 = (worldBounds->halfSize).v[0];
+  fVar2 = (worldBounds->halfSize).v[2];
+  fVar3 = (worldBounds->halfSize).v[1];
+  fVar7 = ABS((axis->_s_1).row0.v[1]) * fVar3 + ABS(*(float *)axis) * fVar1 +
+          ABS((axis->_s_1).row0.v[2]) * fVar2;
+  fVar8 = ABS(axis->m[1].v[0]) * fVar1 + ABS((axis->_s_1).row1.v[1]) * fVar3 +
+          ABS((axis->_s_1).row1.v[2]) * fVar2;
+  fVar4 = axis->m[2].v[0];
+  fVar5 = (axis->_s_1).row2.v[1];
+  fVar6 = (axis->_s_1).row2.v[2];
+  *(undefined8 *)&modelBounds->midPoint = 0;
+  (modelBounds->midPoint).v[2] = 0.0;
   fVar2 = ABS(fVar4) * fVar1 + ABS(fVar5) * fVar3 + ABS(fVar6) * fVar2;
-  (param_4->halfSize).v[0] = -3.4028235e+38;
-  (param_4->halfSize).v[1] = -3.4028235e+38;
-  (param_4->halfSize).v[2] = -3.4028235e+38;
+  (modelBounds->halfSize).v[0] = -3.4028235e+38;
+  (modelBounds->halfSize).v[1] = -3.4028235e+38;
+  (modelBounds->halfSize).v[2] = -3.4028235e+38;
   auVar16._4_8_ = local_a8._4_8_;
   auVar16._0_4_ = (local_98.v[0] - local_a8.v[0]) - fVar7;
   auVar16._12_4_ = 0;
   auVar16 = vinsertps_avx(auVar16,ZEXT416((uint)((local_98.v[1] - local_a8.v[1]) - fVar8)),0x10);
   auVar16 = vinsertps_avx(auVar16,ZEXT416((uint)((local_98.v[2] - local_a8.v[2]) - fVar2)),0x20);
   auVar12._4_8_ = auVar16._4_8_;
-  auVar12._0_4_ = (param_4->midPoint).v[0];
+  auVar12._0_4_ = (modelBounds->midPoint).v[0];
   auVar12._12_4_ = 0;
-  auVar12 = vinsertps_avx(auVar12,ZEXT416((uint)(param_4->midPoint).v[1]),0x10);
-  auVar12 = vinsertps_avx(auVar12,ZEXT416((uint)(param_4->midPoint).v[2]),0x20);
+  auVar12 = vinsertps_avx(auVar12,ZEXT416((uint)(modelBounds->midPoint).v[1]),0x10);
+  auVar12 = vinsertps_avx(auVar12,ZEXT416((uint)(modelBounds->midPoint).v[2]),0x20);
   auVar15 = vsubps_avx(auVar12,___xmm_00000000ff7fffffff7fffffff7fffff);
   auVar9._0_4_ = auVar12._0_4_ + -3.4028235e+38;
   auVar9._4_4_ = auVar12._4_4_ + -3.4028235e+38;
@@ -2266,27 +2276,27 @@ R_LGV_CalcModelBounds(Bounds *param_1,vec3_t *param_2,tmat33_t<vec3_t> *param_3,
   auVar13._4_4_ = (auVar15._4_4_ + auVar16._4_4_) * g_oneHalf.v._4_4_;
   auVar13._8_4_ = (auVar15._8_4_ + auVar16._8_4_) * g_oneHalf.v._8_4_;
   auVar13._12_4_ = (auVar15._12_4_ + auVar16._12_4_) * g_oneHalf.v._12_4_;
-  (param_4->midPoint).v[0] = auVar13._0_4_;
+  (modelBounds->midPoint).v[0] = auVar13._0_4_;
   fVar1 = (float)vextractps_avx(auVar13,1);
-  (param_4->midPoint).v[1] = fVar1;
+  (modelBounds->midPoint).v[1] = fVar1;
   fVar1 = (float)vextractps_avx(auVar13,2);
-  (param_4->midPoint).v[2] = fVar1;
+  (modelBounds->midPoint).v[2] = fVar1;
   auVar11 = vsubps_avx(auVar13,auVar15);
-  *(int *)&param_4->halfSize = auVar11._0_4_;
+  *(int *)&modelBounds->halfSize = auVar11._0_4_;
   auVar15 = vshufps_avx(auVar11,auVar11,0x55);
-  (param_4->halfSize).v[1] = auVar15._0_4_;
+  (modelBounds->halfSize).v[1] = auVar15._0_4_;
   auVar17._4_8_ = auVar12._4_8_;
   auVar17._0_4_ = fVar7 + (local_98.v[0] - local_a8.v[0]);
   auVar17._12_4_ = 0;
   auVar9 = vshufps_avx(auVar11,auVar11,0xaa);
-  (param_4->halfSize).v[2] = auVar9._0_4_;
+  (modelBounds->halfSize).v[2] = auVar9._0_4_;
   auVar16 = vinsertps_avx(auVar17,ZEXT416((uint)(fVar8 + (local_98.v[1] - local_a8.v[1]))),0x10);
   auVar16 = vinsertps_avx(auVar16,ZEXT416((uint)(fVar2 + (local_98.v[2] - local_a8.v[2]))),0x20);
   auVar14._4_8_ = auVar16._4_8_;
-  auVar14._0_4_ = (param_4->midPoint).v[0];
+  auVar14._0_4_ = (modelBounds->midPoint).v[0];
   auVar14._12_4_ = 0;
-  auVar12 = vinsertps_avx(auVar14,ZEXT416((uint)(param_4->midPoint).v[1]),0x10);
-  auVar12 = vinsertps_avx(auVar12,ZEXT416((uint)(param_4->midPoint).v[2]),0x20);
+  auVar12 = vinsertps_avx(auVar14,ZEXT416((uint)(modelBounds->midPoint).v[1]),0x10);
+  auVar12 = vinsertps_avx(auVar12,ZEXT416((uint)(modelBounds->midPoint).v[2]),0x20);
   auVar10._4_8_ = auVar12._4_8_;
   auVar10._0_4_ = auVar11._0_4_;
   auVar10._12_4_ = 0;
@@ -2303,17 +2313,17 @@ R_LGV_CalcModelBounds(Bounds *param_1,vec3_t *param_2,tmat33_t<vec3_t> *param_3,
   auVar15._4_4_ = (auVar12._4_4_ + auVar16._4_4_) * g_oneHalf.v._4_4_;
   auVar15._8_4_ = (auVar12._8_4_ + auVar16._8_4_) * g_oneHalf.v._8_4_;
   auVar15._12_4_ = (auVar12._12_4_ + auVar16._12_4_) * g_oneHalf.v._12_4_;
-  (param_4->midPoint).v[0] = auVar15._0_4_;
+  (modelBounds->midPoint).v[0] = auVar15._0_4_;
   auVar16 = vsubps_avx(auVar15,auVar12);
   fVar1 = (float)vextractps_avx(auVar15,1);
-  (param_4->midPoint).v[1] = fVar1;
+  (modelBounds->midPoint).v[1] = fVar1;
   fVar1 = (float)vextractps_avx(auVar15,2);
-  (param_4->midPoint).v[2] = fVar1;
-  (param_4->halfSize).v[0] = auVar16._0_4_;
+  (modelBounds->midPoint).v[2] = fVar1;
+  (modelBounds->halfSize).v[0] = auVar16._0_4_;
   fVar1 = (float)vextractps_avx(auVar16,1);
-  (param_4->halfSize).v[1] = fVar1;
+  (modelBounds->halfSize).v[1] = fVar1;
   fVar1 = (float)vextractps_avx(auVar16,2);
-  (param_4->halfSize).v[2] = fVar1;
+  (modelBounds->halfSize).v[2] = fVar1;
   return;
 }
 
@@ -2337,43 +2347,43 @@ R_LGV_CalcModelBounds(Bounds *param_1,vec3_t *param_2,tmat33_t<vec3_t> *param_3,
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-float __cdecl R_SceneEnt_GetLgvDensity(GfxSceneEntity *param_1)
+float __cdecl R_SceneEnt_GetLgvDensity(GfxSceneEntity *sceneEnt)
 
 {
-  DObj *pDVar1;
-  int iVar2;
-  XModel *pXVar3;
-  int iVar4;
+  DObj *obj;
+  int iVar1;
+  XModel *model;
+  int modelIndex;
+  undefined1 auVar2 [64];
+  undefined1 auVar3 [16];
+  undefined1 auVar4 [16];
   undefined1 auVar5 [64];
-  undefined1 auVar6 [16];
-  undefined1 auVar7 [16];
-  undefined1 auVar8 [64];
-  float fVar9;
+  float fVar6;
   undefined1 extraout_var [60];
   
-  pDVar1 = param_1->obj;
-  auVar8 = ZEXT464(0x44800000);
-  iVar2 = DObjGetNumModels(pDVar1);
-  auVar6 = auVar8._0_16_;
-  iVar4 = 0;
-  if (0 < iVar2) {
-    fVar9 = 0.0;
+  obj = sceneEnt->obj;
+  auVar5 = ZEXT464(0x44800000);
+  iVar1 = DObjGetNumModels(obj);
+  auVar3 = auVar5._0_16_;
+  modelIndex = 0;
+  if (0 < iVar1) {
+    fVar6 = 0.0;
     do {
-      pXVar3 = DObjGetModel(pDVar1,iVar4);
-      auVar7 = auVar8._0_16_;
-      auVar6 = ZEXT416((uint)(r_lgvForceXModelDensity->current).value);
-      if ((r_lgvForceXModelDensity->current).value <= fVar9) {
-        auVar5._0_4_ = XModelGetLgvDensity(pXVar3);
-        auVar7 = auVar8._0_16_;
-        auVar5._4_60_ = extraout_var;
-        auVar6 = auVar5._0_16_;
+      model = DObjGetModel(obj,modelIndex);
+      auVar4 = auVar5._0_16_;
+      auVar3 = ZEXT416((uint)(r_lgvForceXModelDensity->current).value);
+      if ((r_lgvForceXModelDensity->current).value <= fVar6) {
+        auVar2._0_4_ = XModelGetLgvDensity(model);
+        auVar4 = auVar5._0_16_;
+        auVar2._4_60_ = extraout_var;
+        auVar3 = auVar2._0_16_;
       }
-      iVar4 = iVar4 + 1;
-      auVar6 = vminss_avx(auVar6,auVar7);
-      auVar8 = ZEXT1664(auVar6);
-    } while (iVar4 < iVar2);
+      modelIndex = modelIndex + 1;
+      auVar3 = vminss_avx(auVar3,auVar4);
+      auVar5 = ZEXT1664(auVar3);
+    } while (modelIndex < iVar1);
   }
-  return auVar6._0_4_;
+  return auVar3._0_4_;
 }
 
 
@@ -2398,21 +2408,24 @@ float __cdecl R_SceneEnt_GetLgvDensity(GfxSceneEntity *param_1)
 
 void __cdecl
 R_SceneEnt_CalcModelBounds
-          (GfxSceneEntity *param_1,vec3_t *param_2,tmat33_t<vec3_t> *param_3,Bounds *param_4)
+          (GfxSceneEntity *sceneEnt,vec3_t *entOrigin,tmat33_t<vec3_t> *entAxis,Bounds *entBounds)
 
 {
-  DObj *pDVar1;
+  DObj *obj;
+  float fVar1;
   float fVar2;
   float fVar3;
   float fVar4;
   float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
-  byte bVar9;
-  int iVar10;
-  XModel *pXVar11;
-  int iVar12;
+  byte bVar8;
+  int iVar9;
+  XModel *model;
+  int modelIndex;
+  undefined1 auVar10 [16];
+  undefined1 auVar11 [16];
+  undefined1 auVar12 [16];
   undefined1 auVar13 [16];
   undefined1 auVar14 [16];
   undefined1 auVar15 [16];
@@ -2420,9 +2433,6 @@ R_SceneEnt_CalcModelBounds
   undefined1 auVar17 [16];
   undefined1 auVar18 [16];
   undefined1 auVar19 [16];
-  undefined1 auVar20 [16];
-  undefined1 auVar21 [16];
-  undefined1 auVar22 [16];
   undefined1 auStackY_218 [32];
   tmat33_t<vec3_t> local_1e0;
   vec3_t local_1b8;
@@ -2441,119 +2451,119 @@ R_SceneEnt_CalcModelBounds
   ulonglong local_e0;
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_218;
-  iVar12 = 0;
-  *(undefined8 *)&param_4->midPoint = 0;
-  (param_4->midPoint).v[2] = 0.0;
-  (param_4->halfSize).v[0] = -3.4028235e+38;
-  (param_4->halfSize).v[1] = -3.4028235e+38;
-  (param_4->halfSize).v[2] = -3.4028235e+38;
-  pDVar1 = param_1->obj;
-  iVar10 = DObjGetNumModels(pDVar1);
-  MatrixTranspose(param_3,&local_130);
-  if (0 < iVar10) {
+  modelIndex = 0;
+  *(undefined8 *)&entBounds->midPoint = 0;
+  (entBounds->midPoint).v[2] = 0.0;
+  (entBounds->halfSize).v[0] = -3.4028235e+38;
+  (entBounds->halfSize).v[1] = -3.4028235e+38;
+  (entBounds->halfSize).v[2] = -3.4028235e+38;
+  obj = sceneEnt->obj;
+  iVar9 = DObjGetNumModels(obj);
+  MatrixTranspose(entAxis,&local_130);
+  if (0 < iVar9) {
     do {
-      pXVar11 = DObjGetModel(pDVar1,iVar12);
-      bVar9 = DObjGetModelRootBoneIndex(pDVar1,iVar12);
-      CG_DObjGetWorldBoneMatrix((param_1->info).pose,pDVar1,(uint)bVar9,&local_108,&local_1b8);
-      XModelGetBounds(pXVar11,(Bounds *)&local_148._s_1);
+      model = DObjGetModel(obj,modelIndex);
+      bVar8 = DObjGetModelRootBoneIndex(obj,modelIndex);
+      CG_DObjGetWorldBoneMatrix((sceneEnt->info).pose,obj,(uint)bVar8,&local_108,&local_1b8);
+      XModelGetBounds(model,(Bounds *)&local_148._s_1);
       MatrixMultiply(&local_108,&local_130,&local_1e0);
-      fVar6 = local_1b8.v[0] - param_2->v[0];
-      fVar7 = local_1b8.v[2] - param_2->v[2];
-      fVar8 = local_1b8.v[1] - param_2->v[1];
-      fVar2 = fVar8 * (param_3->_s_1).row0.v[1] + fVar6 * *(float *)param_3 +
-              fVar7 * (param_3->_s_1).row0.v[2] +
+      fVar5 = local_1b8.v[0] - entOrigin->v[0];
+      fVar6 = local_1b8.v[2] - entOrigin->v[2];
+      fVar7 = local_1b8.v[1] - entOrigin->v[1];
+      fVar1 = fVar7 * (entAxis->_s_1).row0.v[1] + fVar5 * *(float *)entAxis +
+              fVar6 * (entAxis->_s_1).row0.v[2] +
               local_148.v[0] * (float)local_1e0._0_4_ + local_148.v[1] * (float)local_1e0._4_4_ +
               local_148.v[2] * (float)local_1e0._8_4_;
-      fVar3 = fVar6 * param_3->m[1].v[0] + fVar8 * (param_3->_s_1).row1.v[1] +
-              fVar7 * (param_3->_s_1).row1.v[2] +
+      fVar2 = fVar5 * entAxis->m[1].v[0] + fVar7 * (entAxis->_s_1).row1.v[1] +
+              fVar6 * (entAxis->_s_1).row1.v[2] +
               local_148.v[0] * (float)local_1e0._12_4_ + local_148.v[1] * (float)local_1e0._16_4_ +
               local_148.v[2] * (float)local_1e0._20_4_;
-      fVar7 = fVar6 * param_3->m[2].v[0] + fVar8 * (param_3->_s_1).row2.v[1] +
-              fVar7 * (param_3->_s_1).row2.v[2] +
+      fVar6 = fVar5 * entAxis->m[2].v[0] + fVar7 * (entAxis->_s_1).row2.v[1] +
+              fVar6 * (entAxis->_s_1).row2.v[2] +
               local_148.v[0] * (float)local_1e0._24_4_ + local_148.v[1] * (float)local_1e0._28_4_ +
               local_148.v[2] * (float)local_1e0._32_4_;
-      fVar8 = ABS((float)local_1e0._0_4_) * local_13c + ABS((float)local_1e0._4_4_) * local_138 +
+      fVar7 = ABS((float)local_1e0._0_4_) * local_13c + ABS((float)local_1e0._4_4_) * local_138 +
               ABS((float)local_1e0._8_4_) * local_134;
-      fVar4 = ABS((float)local_1e0._12_4_) * local_13c + ABS((float)local_1e0._16_4_) * local_138 +
+      fVar3 = ABS((float)local_1e0._12_4_) * local_13c + ABS((float)local_1e0._16_4_) * local_138 +
               ABS((float)local_1e0._20_4_) * local_134;
-      fVar5 = ABS((float)local_1e0._24_4_) * local_13c + ABS((float)local_1e0._28_4_) * local_138 +
+      fVar4 = ABS((float)local_1e0._24_4_) * local_13c + ABS((float)local_1e0._28_4_) * local_138 +
               ABS((float)local_1e0._32_4_) * local_134;
-      auVar21._4_8_ = local_1a8._4_8_;
-      auVar21._0_4_ = fVar2 - fVar8;
-      auVar21._12_4_ = 0;
-      auVar15 = vinsertps_avx(auVar21,ZEXT416((uint)(fVar3 - fVar4)),0x10);
-      local_1a8 = vinsertps_avx(auVar15,ZEXT416((uint)(fVar7 - fVar5)),0x20);
-      auVar19._4_8_ = local_198._4_8_;
-      auVar19._0_4_ = (param_4->midPoint).v[0];
-      auVar19._12_4_ = 0;
-      auVar15 = vinsertps_avx(auVar19,ZEXT416((uint)(param_4->midPoint).v[1]),0x10);
-      local_198 = vinsertps_avx(auVar15,ZEXT416((uint)(param_4->midPoint).v[2]),0x20);
-      auVar15._4_8_ = local_188._4_8_;
-      auVar15._0_4_ = (param_4->halfSize).v[0];
-      auVar15._12_4_ = 0;
-      auVar15 = vinsertps_avx(auVar15,ZEXT416((uint)(param_4->halfSize).v[1]),0x10);
-      local_188 = vinsertps_avx(auVar15,ZEXT416((uint)(param_4->halfSize).v[2]),0x20);
-      auVar15 = vsubps_avx(local_198,local_188);
-      auVar13._0_4_ = local_198._0_4_ + local_188._0_4_;
-      auVar13._4_4_ = local_198._4_4_ + local_188._4_4_;
-      auVar13._8_4_ = local_198._8_4_ + local_188._8_4_;
-      auVar13._12_4_ = local_198._12_4_ + local_188._12_4_;
-      auVar17 = vminps_avx(auVar15,local_1a8);
-      auVar15 = vmaxps_avx(auVar13,local_1a8);
-      auVar16._0_4_ = (auVar17._0_4_ + auVar15._0_4_) * g_oneHalf.v._0_4_;
-      auVar16._4_4_ = (auVar17._4_4_ + auVar15._4_4_) * g_oneHalf.v._4_4_;
-      auVar16._8_4_ = (auVar17._8_4_ + auVar15._8_4_) * g_oneHalf.v._8_4_;
-      auVar16._12_4_ = (auVar17._12_4_ + auVar15._12_4_) * g_oneHalf.v._12_4_;
-      (param_4->midPoint).v[0] = auVar16._0_4_;
-      fVar6 = (float)vextractps_avx(auVar16,1);
-      (param_4->midPoint).v[1] = fVar6;
-      fVar6 = (float)vextractps_avx(auVar16,2);
-      (param_4->midPoint).v[2] = fVar6;
-      auVar15 = vsubps_avx(auVar16,auVar17);
-      (param_4->halfSize).v[0] = auVar15._0_4_;
-      fVar6 = (float)vextractps_avx(auVar15,1);
-      (param_4->halfSize).v[1] = fVar6;
-      fVar6 = (float)vextractps_avx(auVar15,2);
-      (param_4->halfSize).v[2] = fVar6;
-      auVar20._4_8_ = local_168._4_8_;
-      auVar20._0_4_ = (param_4->midPoint).v[0];
-      auVar20._12_4_ = 0;
-      auVar15 = vinsertps_avx(auVar20,ZEXT416((uint)(param_4->midPoint).v[1]),0x10);
-      local_168 = vinsertps_avx(auVar15,ZEXT416((uint)(param_4->midPoint).v[2]),0x20);
-      auVar17._4_8_ = local_158._4_8_;
-      auVar17._0_4_ = (param_4->halfSize).v[0];
+      auVar18._4_8_ = local_1a8._4_8_;
+      auVar18._0_4_ = fVar1 - fVar7;
+      auVar18._12_4_ = 0;
+      auVar12 = vinsertps_avx(auVar18,ZEXT416((uint)(fVar2 - fVar3)),0x10);
+      local_1a8 = vinsertps_avx(auVar12,ZEXT416((uint)(fVar6 - fVar4)),0x20);
+      auVar16._4_8_ = local_198._4_8_;
+      auVar16._0_4_ = (entBounds->midPoint).v[0];
+      auVar16._12_4_ = 0;
+      auVar12 = vinsertps_avx(auVar16,ZEXT416((uint)(entBounds->midPoint).v[1]),0x10);
+      local_198 = vinsertps_avx(auVar12,ZEXT416((uint)(entBounds->midPoint).v[2]),0x20);
+      auVar12._4_8_ = local_188._4_8_;
+      auVar12._0_4_ = (entBounds->halfSize).v[0];
+      auVar12._12_4_ = 0;
+      auVar12 = vinsertps_avx(auVar12,ZEXT416((uint)(entBounds->halfSize).v[1]),0x10);
+      local_188 = vinsertps_avx(auVar12,ZEXT416((uint)(entBounds->halfSize).v[2]),0x20);
+      auVar12 = vsubps_avx(local_198,local_188);
+      auVar10._0_4_ = local_198._0_4_ + local_188._0_4_;
+      auVar10._4_4_ = local_198._4_4_ + local_188._4_4_;
+      auVar10._8_4_ = local_198._8_4_ + local_188._8_4_;
+      auVar10._12_4_ = local_198._12_4_ + local_188._12_4_;
+      auVar14 = vminps_avx(auVar12,local_1a8);
+      auVar12 = vmaxps_avx(auVar10,local_1a8);
+      auVar13._0_4_ = (auVar14._0_4_ + auVar12._0_4_) * g_oneHalf.v._0_4_;
+      auVar13._4_4_ = (auVar14._4_4_ + auVar12._4_4_) * g_oneHalf.v._4_4_;
+      auVar13._8_4_ = (auVar14._8_4_ + auVar12._8_4_) * g_oneHalf.v._8_4_;
+      auVar13._12_4_ = (auVar14._12_4_ + auVar12._12_4_) * g_oneHalf.v._12_4_;
+      (entBounds->midPoint).v[0] = auVar13._0_4_;
+      fVar5 = (float)vextractps_avx(auVar13,1);
+      (entBounds->midPoint).v[1] = fVar5;
+      fVar5 = (float)vextractps_avx(auVar13,2);
+      (entBounds->midPoint).v[2] = fVar5;
+      auVar12 = vsubps_avx(auVar13,auVar14);
+      (entBounds->halfSize).v[0] = auVar12._0_4_;
+      fVar5 = (float)vextractps_avx(auVar12,1);
+      (entBounds->halfSize).v[1] = fVar5;
+      fVar5 = (float)vextractps_avx(auVar12,2);
+      (entBounds->halfSize).v[2] = fVar5;
+      auVar17._4_8_ = local_168._4_8_;
+      auVar17._0_4_ = (entBounds->midPoint).v[0];
       auVar17._12_4_ = 0;
-      auVar15 = vinsertps_avx(auVar17,ZEXT416((uint)(param_4->halfSize).v[1]),0x10);
-      local_158 = vinsertps_avx(auVar15,ZEXT416((uint)(param_4->halfSize).v[2]),0x20);
-      auVar22._4_8_ = local_178._4_8_;
-      auVar22._0_4_ = fVar8 + fVar2;
-      auVar22._12_4_ = 0;
-      auVar15 = vinsertps_avx(auVar22,ZEXT416((uint)(fVar4 + fVar3)),0x10);
-      local_178 = vinsertps_avx(auVar15,ZEXT416((uint)(fVar5 + fVar7)),0x20);
-      auVar15 = vsubps_avx(local_168,local_158);
-      auVar14._0_4_ = local_168._0_4_ + local_158._0_4_;
-      auVar14._4_4_ = local_168._4_4_ + local_158._4_4_;
-      auVar14._8_4_ = local_168._8_4_ + local_158._8_4_;
-      auVar14._12_4_ = local_168._12_4_ + local_158._12_4_;
-      auVar17 = vminps_avx(auVar15,local_178);
-      auVar15 = vmaxps_avx(auVar14,local_178);
-      auVar18._0_4_ = (auVar17._0_4_ + auVar15._0_4_) * g_oneHalf.v._0_4_;
-      auVar18._4_4_ = (auVar17._4_4_ + auVar15._4_4_) * g_oneHalf.v._4_4_;
-      auVar18._8_4_ = (auVar17._8_4_ + auVar15._8_4_) * g_oneHalf.v._8_4_;
-      auVar18._12_4_ = (auVar17._12_4_ + auVar15._12_4_) * g_oneHalf.v._12_4_;
-      (param_4->midPoint).v[0] = auVar18._0_4_;
-      auVar15 = vsubps_avx(auVar18,auVar17);
-      fVar6 = (float)vextractps_avx(auVar18,1);
-      (param_4->midPoint).v[1] = fVar6;
-      fVar6 = (float)vextractps_avx(auVar18,2);
-      (param_4->midPoint).v[2] = fVar6;
-      iVar12 = iVar12 + 1;
-      (param_4->halfSize).v[0] = auVar15._0_4_;
-      fVar6 = (float)vextractps_avx(auVar15,1);
-      (param_4->halfSize).v[1] = fVar6;
-      fVar6 = (float)vextractps_avx(auVar15,2);
-      (param_4->halfSize).v[2] = fVar6;
-    } while (iVar12 < iVar10);
+      auVar12 = vinsertps_avx(auVar17,ZEXT416((uint)(entBounds->midPoint).v[1]),0x10);
+      local_168 = vinsertps_avx(auVar12,ZEXT416((uint)(entBounds->midPoint).v[2]),0x20);
+      auVar14._4_8_ = local_158._4_8_;
+      auVar14._0_4_ = (entBounds->halfSize).v[0];
+      auVar14._12_4_ = 0;
+      auVar12 = vinsertps_avx(auVar14,ZEXT416((uint)(entBounds->halfSize).v[1]),0x10);
+      local_158 = vinsertps_avx(auVar12,ZEXT416((uint)(entBounds->halfSize).v[2]),0x20);
+      auVar19._4_8_ = local_178._4_8_;
+      auVar19._0_4_ = fVar7 + fVar1;
+      auVar19._12_4_ = 0;
+      auVar12 = vinsertps_avx(auVar19,ZEXT416((uint)(fVar3 + fVar2)),0x10);
+      local_178 = vinsertps_avx(auVar12,ZEXT416((uint)(fVar4 + fVar6)),0x20);
+      auVar12 = vsubps_avx(local_168,local_158);
+      auVar11._0_4_ = local_168._0_4_ + local_158._0_4_;
+      auVar11._4_4_ = local_168._4_4_ + local_158._4_4_;
+      auVar11._8_4_ = local_168._8_4_ + local_158._8_4_;
+      auVar11._12_4_ = local_168._12_4_ + local_158._12_4_;
+      auVar14 = vminps_avx(auVar12,local_178);
+      auVar12 = vmaxps_avx(auVar11,local_178);
+      auVar15._0_4_ = (auVar14._0_4_ + auVar12._0_4_) * g_oneHalf.v._0_4_;
+      auVar15._4_4_ = (auVar14._4_4_ + auVar12._4_4_) * g_oneHalf.v._4_4_;
+      auVar15._8_4_ = (auVar14._8_4_ + auVar12._8_4_) * g_oneHalf.v._8_4_;
+      auVar15._12_4_ = (auVar14._12_4_ + auVar12._12_4_) * g_oneHalf.v._12_4_;
+      (entBounds->midPoint).v[0] = auVar15._0_4_;
+      auVar12 = vsubps_avx(auVar15,auVar14);
+      fVar5 = (float)vextractps_avx(auVar15,1);
+      (entBounds->midPoint).v[1] = fVar5;
+      fVar5 = (float)vextractps_avx(auVar15,2);
+      (entBounds->midPoint).v[2] = fVar5;
+      modelIndex = modelIndex + 1;
+      (entBounds->halfSize).v[0] = auVar12._0_4_;
+      fVar5 = (float)vextractps_avx(auVar12,1);
+      (entBounds->halfSize).v[1] = fVar5;
+      fVar5 = (float)vextractps_avx(auVar12,2);
+      (entBounds->halfSize).v[2] = fVar5;
+    } while (modelIndex < iVar9);
   }
   return;
 }
@@ -2578,7 +2588,8 @@ R_SceneEnt_CalcModelBounds
 
 bool __cdecl
 R_SceneEnt_UseSingleProbe
-          (GfxSceneEntity *param_1,float param_2,Bounds *param_3,LightGridVolumeModifier *param_4)
+          (GfxSceneEntity *sceneEnt,float volumeDensity,Bounds *entWorldBounds,
+          LightGridVolumeModifier *lgvModifier)
 
 {
   undefined1 auVar1 [16];
@@ -2593,11 +2604,11 @@ R_SceneEnt_UseSingleProbe
   uint uVar10;
   float fVar11;
   
-  uVar10 = param_4->flags & 0x440;
-  if (((param_4->flags & 2) == 0) || (param_4->dimension != 0)) {
-    fVar11 = 2.0 / param_2;
-    auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar11 * (param_3->halfSize).v[0])),1);
-    auVar2 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar11 * (param_3->halfSize).v[1])),1);
+  uVar10 = lgvModifier->flags & 0x440;
+  if (((lgvModifier->flags & 2) == 0) || (lgvModifier->dimension != 0)) {
+    fVar11 = 2.0 / volumeDensity;
+    auVar1 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar11 * (entWorldBounds->halfSize).v[0])),1);
+    auVar2 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar11 * (entWorldBounds->halfSize).v[1])),1);
     iVar5 = 1;
     if (1 < (int)auVar1._0_4_) {
       iVar5 = (int)auVar1._0_4_;
@@ -2606,7 +2617,8 @@ R_SceneEnt_UseSingleProbe
     if (1 < (int)auVar2._0_4_) {
       iVar7 = (int)auVar2._0_4_;
     }
-    auVar1 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(fVar11 * (param_3->halfSize).v[2])),1);
+    auVar1 = vroundss_avx(ZEXT816(0) << 0x20,
+                          ZEXT416((uint)(fVar11 * (entWorldBounds->halfSize).v[2])),1);
     iVar6 = 1;
     if (1 < (int)auVar1._0_4_) {
       iVar6 = (int)auVar1._0_4_;
@@ -2621,10 +2633,10 @@ R_SceneEnt_UseSingleProbe
       iVar5 = 0x10;
     }
     if (iVar6 * iVar7 * iVar5 != 1) {
-      iVar5 = DObjGetNumModels(param_1->obj);
+      iVar5 = DObjGetNumModels(sceneEnt->obj);
       if (0 < iVar5) {
         lVar9 = 0;
-        pfVar8 = param_1->materialLods;
+        pfVar8 = sceneEnt->materialLods;
         do {
           fVar11 = *pfVar8;
           if ((fVar11 < 0.0) || (16777216.0 < fVar11)) {
@@ -2687,22 +2699,22 @@ LAB_140b266b4:
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_LGV_DumpSceneEnt(GfxSceneEntity *param_1,LightGridVolumeSrcParams *param_2)
+void __cdecl R_LGV_DumpSceneEnt(GfxSceneEntity *sceneEnt,LightGridVolumeSrcParams *params)
 
 {
   uint uVar1;
   
   uVar1 = lgvGlob.frameData[lgvGlob.smpFrame].dumpXModels;
   if (uVar1 != 0) {
-    if (((uVar1 <= param_2->m_volumeSize[0]) || (uVar1 <= param_2->m_volumeSize[1])) ||
-       (uVar1 <= param_2->m_volumeSize[2])) {
+    if (((uVar1 <= params->m_volumeSize[0]) || (uVar1 <= params->m_volumeSize[1])) ||
+       (uVar1 <= params->m_volumeSize[2])) {
       Com_Printf(8,"SceneEnt: %u (LGV Dim: %ux%ux%u)\n");
       uVar1 = 0;
-      if (param_1->obj->numModels != '\0') {
+      if (sceneEnt->obj->numModels != '\0') {
         do {
           Com_Printf(8,"%u: %s\n");
           uVar1 = uVar1 + 1;
-        } while (uVar1 < param_1->obj->numModels);
+        } while (uVar1 < sceneEnt->obj->numModels);
       }
     }
   }
@@ -2749,39 +2761,39 @@ void __cdecl R_LGV_DumpSceneEnt(GfxSceneEntity *param_1,LightGridVolumeSrcParams
 
 LightGridVolumeSrcParams * __cdecl
 R_LGV_PrepareVolumeInfo_Model
-          (LightGridVolumeModifier *param_1,XModel *param_2,vec3_t *param_3,
-          tmat33_t<vec3_t> *param_4,uint param_5,GfxModelLightingProbeInfo *param_6,
-          GpuLightGridRequestRecord *param_7,GpuLightGridRequestRecord *param_8)
+          (LightGridVolumeModifier *lgvModifier,XModel *model,vec3_t *origin,tmat33_t<vec3_t> *rot,
+          uint materialLod,GfxModelLightingProbeInfo *lightingInfo,
+          GpuLightGridRequestRecord *request,GpuLightGridRequestRecord *lastRequest)
 
 {
   float fVar1;
   uint uVar2;
   undefined1 auVar3 [16];
   undefined1 auVar4 [16];
-  uint uVar5;
-  int iVar6;
-  uchar uVar7;
-  GfxModelLGVProbeInfo GVar8;
-  float fVar9;
-  vec4_t *pvVar10;
-  float *pfVar11;
-  int iVar12;
-  int iVar13;
-  int *piVar14;
-  uint uVar15;
-  ulonglong uVar16;
-  float fVar17;
+  uint lgvModifierFlags;
+  int val;
+  uchar uVar5;
+  GfxModelLGVProbeInfo GVar6;
+  float fVar7;
+  vec4_t *transform;
+  float *pfVar8;
+  int iVar9;
+  int iVar10;
+  int *piVar11;
+  uint uVar12;
+  ulonglong uVar13;
+  float fVar14;
   undefined1 extraout_var [60];
-  undefined1 auVar18 [64];
+  undefined1 auVar15 [64];
+  undefined4 uVar16;
+  undefined1 auVar17 [64];
+  undefined4 uVar18;
   undefined4 uVar19;
-  undefined1 auVar20 [64];
-  undefined4 uVar21;
-  undefined4 uVar22;
-  float fVar23;
-  float fVar24;
-  float fVar25;
-  undefined1 auVar26 [64];
-  undefined1 auVar27 [64];
+  float fVar20;
+  float fVar21;
+  float fVar22;
+  undefined1 auVar23 [64];
+  undefined1 auVar24 [64];
   undefined1 auStack_188 [32];
   uint local_168;
   uint local_160;
@@ -2804,49 +2816,49 @@ R_LGV_PrepareVolumeInfo_Model
   undefined1 extraout_var_00 [60];
   
   local_d8 = __security_cookie ^ (ulonglong)auStack_188;
-  local_110 = param_7;
-  local_108 = param_6;
-  local_118 = param_8;
+  local_110 = request;
+  local_108 = lightingInfo;
+  local_118 = lastRequest;
   local_140[0].allocatedVolumeInfoSlot = 0;
-  local_148 = param_2;
-  local_138._0_8_ = param_3;
-  local_128._0_8_ = param_4;
-  pvVar10 = R_LGV_AllocateVolumeInfo_Dynamic((int *)local_140)->m_volumeTransform;
-  fVar23 = 1.0;
-  fVar24 = 0.0;
+  local_148 = model;
+  local_138._0_8_ = origin;
+  local_128._0_8_ = rot;
+  transform = R_LGV_AllocateVolumeInfo_Dynamic((int *)local_140)->m_volumeTransform;
+  fVar20 = 1.0;
+  fVar21 = 0.0;
   local_154 = (float)(r_lgvMaxProbes->current).unsignedInt;
   local_158 = (r_lgvThinDisable->current).enabled;
   local_150 = CONCAT31(local_150._1_3_,1);
   local_157 = (r_lgvThinOverride->current).enabled;
-  auVar27 = ZEXT464((r_lgvThinOverridePushOff->current).unsignedInt);
-  fVar9 = (float)(r_lgvThinOverrideShrink->current).integer;
+  auVar24 = ZEXT464((r_lgvThinOverridePushOff->current).unsignedInt);
+  fVar7 = (float)(r_lgvThinOverrideShrink->current).integer;
   local_14c = (r_lgvThinOverrideStable->current).integer;
   fVar1 = (r_lgvForceXModelDensity->current).value;
-  if (pvVar10 == (vec4_t *)0x0) {
-    (param_6->lgv).allocatedVolumeInfoSlot = 0;
+  if (transform == (vec4_t *)0x0) {
+    (lightingInfo->lgv).allocatedVolumeInfoSlot = 0;
     goto LAB_140b2300a;
   }
-  fVar25 = fVar23;
-  XModelGetBounds(param_2,(Bounds *)local_100);
-  uVar15 = param_1->flags;
-  auVar26 = ZEXT464(0xbf800000);
-  if (((uVar15 & 0x440) == 0) &&
-     ((param_5 != 0 || (((uVar15 & 2) != 0 && (param_1->dimension == 0)))))) {
+  fVar22 = fVar20;
+  XModelGetBounds(model,(Bounds *)local_100);
+  uVar12 = lgvModifier->flags;
+  auVar23 = ZEXT464(0xbf800000);
+  if (((uVar12 & 0x440) == 0) &&
+     ((materialLod != 0 || (((uVar12 & 2) != 0 && (lgvModifier->dimension == 0)))))) {
     local_e8[0] = 1;
     local_e8[1] = 1;
     local_e8[2] = 1;
   }
   else {
-    fVar17 = (r_lgvForceXModelDensity->current).value;
-    if (fVar17 <= fVar24) {
-      fVar17 = XModelGetLgvDensity(param_2);
-      uVar15 = param_1->flags;
+    fVar14 = (r_lgvForceXModelDensity->current).value;
+    if (fVar14 <= fVar21) {
+      fVar14 = XModelGetLgvDensity(model);
+      uVar12 = lgvModifier->flags;
     }
-    if ((fVar1 <= 0.0) && ((uVar15 >> 0xb & 1) != 0)) {
-      fVar17 = param_1->density;
+    if ((fVar1 <= 0.0) && ((uVar12 >> 0xb & 1) != 0)) {
+      fVar14 = lgvModifier->density;
     }
-    fVar17 = 2.0 / fVar17;
-    auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(local_f4.v[0] * fVar17)),1);
+    fVar14 = 2.0 / fVar14;
+    auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(local_f4.v[0] * fVar14)),1);
     local_e8[0] = 1;
     if (1 < (int)auVar3._0_4_) {
       local_e8[0] = (int)auVar3._0_4_;
@@ -2854,7 +2866,7 @@ R_LGV_PrepareVolumeInfo_Model
     if (0x10 < local_e8[0]) {
       local_e8[0] = 0x10;
     }
-    auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(local_f4.v[1] * fVar17)),1);
+    auVar3 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(local_f4.v[1] * fVar14)),1);
     local_e8[1] = 1;
     if (1 < (int)auVar3._0_4_) {
       local_e8[1] = (int)auVar3._0_4_;
@@ -2862,7 +2874,7 @@ R_LGV_PrepareVolumeInfo_Model
     if (0x10 < local_e8[1]) {
       local_e8[1] = 0x10;
     }
-    auVar3 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(local_f4.v[2] * fVar17)),1);
+    auVar3 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(local_f4.v[2] * fVar14)),1);
     local_e8[2] = 1;
     if (1 < (int)auVar3._0_4_) {
       local_e8[2] = (int)auVar3._0_4_;
@@ -2870,190 +2882,191 @@ R_LGV_PrepareVolumeInfo_Model
     if (0xf < local_e8[2]) {
       local_e8[2] = 0xf;
     }
-    uVar21 = local_f4.v[1];
-    uVar22 = local_f4.v[0];
-    uVar19 = local_f4.v[2];
+    uVar18 = local_f4.v[1];
+    uVar19 = local_f4.v[0];
+    uVar16 = local_f4.v[2];
     if (0 < (int)local_154) {
-      iVar13 = -1;
-      if ((uVar15 >> 10 & 1) != 0) {
+      iVar10 = -1;
+      if ((uVar12 >> 10 & 1) != 0) {
         if (local_f4.v[1] <= local_f4.v[0]) {
           if (local_f4.v[2] < local_f4.v[1]) {
-            iVar13 = 1;
+            iVar10 = 1;
           }
           else {
-            iVar13 = 0;
+            iVar10 = 0;
             if (local_f4.v[2] < local_f4.v[0]) {
-              iVar13 = 2;
+              iVar10 = 2;
             }
           }
         }
         else {
-          iVar13 = 0;
+          iVar10 = 0;
           if (local_f4.v[0] <= local_f4.v[2]) {
-            iVar13 = (local_f4.v[2] <= local_f4.v[1]) + 1;
+            iVar10 = (local_f4.v[2] <= local_f4.v[1]) + 1;
           }
         }
       }
-      iVar12 = -1;
-      if (((uVar15 & 0x40) != 0) && (local_158 == '\0')) {
+      iVar9 = -1;
+      if (((uVar12 & 0x40) != 0) && (local_158 == '\0')) {
         if (local_f4.v[1] <= local_f4.v[0]) {
-          iVar12 = (local_f4.v[2] <= local_f4.v[1]) + 1;
+          iVar9 = (local_f4.v[2] <= local_f4.v[1]) + 1;
         }
         else {
-          iVar12 = 2;
+          iVar9 = 2;
           if (local_f4.v[0] < local_f4.v[2]) {
-            iVar12 = 0;
+            iVar9 = 0;
           }
         }
       }
-      UB_BoundProbes(iVar12,iVar13,(uint)local_154,local_e8);
+      UB_BoundProbes(iVar9,iVar10,(uint)local_154,local_e8);
     }
-    if ((uVar15 >> 10 & 1) != 0) {
-      iVar13 = local_e8[1];
-      if ((float)uVar21 <= (float)uVar22) {
-        if ((float)uVar21 <= (float)uVar19) {
-          if ((float)uVar19 < (float)uVar22) goto LAB_140b22cb3;
+    if ((uVar12 >> 10 & 1) != 0) {
+      iVar10 = local_e8[1];
+      if ((float)uVar18 <= (float)uVar19) {
+        if ((float)uVar18 <= (float)uVar16) {
+          if ((float)uVar16 < (float)uVar19) goto LAB_140b22cb3;
           goto LAB_140b22cbc;
         }
-        piVar14 = local_e8 + 1;
+        piVar11 = local_e8 + 1;
       }
-      else if ((float)uVar19 < (float)uVar22) {
+      else if ((float)uVar16 < (float)uVar19) {
 LAB_140b22cbc:
-        piVar14 = local_e8;
-        iVar13 = local_e8[0];
+        piVar11 = local_e8;
+        iVar10 = local_e8[0];
       }
-      else if ((float)uVar19 <= (float)uVar21) {
+      else if ((float)uVar16 <= (float)uVar18) {
 LAB_140b22cb3:
-        piVar14 = local_e8 + 2;
-        iVar13 = local_e8[2];
+        piVar11 = local_e8 + 2;
+        iVar10 = local_e8[2];
       }
       else {
-        piVar14 = local_e8 + 1;
+        piVar11 = local_e8 + 1;
       }
-      if (iVar13 == 1) {
-        *piVar14 = 2;
+      if (iVar10 == 1) {
+        *piVar11 = 2;
       }
     }
-    if (((uVar15 & 0x40) != 0) && (local_158 == '\0')) {
-      if ((float)uVar21 <= (float)uVar22) {
-        uVar16 = (ulonglong)(((float)uVar19 <= (float)uVar21) + 1);
+    if (((uVar12 & 0x40) != 0) && (local_158 == '\0')) {
+      if ((float)uVar18 <= (float)uVar19) {
+        uVar13 = (ulonglong)(((float)uVar16 <= (float)uVar18) + 1);
       }
       else {
-        uVar16 = 2;
-        if ((float)uVar22 < (float)uVar19) {
-          uVar16 = 0;
+        uVar13 = 2;
+        if ((float)uVar19 < (float)uVar16) {
+          uVar13 = 0;
         }
       }
-      auVar20._0_4_ = XModelGetLgvThinShrink(local_148);
-      auVar20._4_60_ = extraout_var;
-      auVar20 = ZEXT1664(auVar20._0_16_);
-      iVar13 = XModelGetLgvThinStable(local_148);
-      uVar15 = param_1->flags;
-      auVar3 = vcmpss_avx(ZEXT416((uint)param_1->thinShrink),auVar26._0_16_,4);
+      auVar17._0_4_ = XModelGetLgvThinShrink(local_148);
+      auVar17._4_60_ = extraout_var;
+      auVar17 = ZEXT1664(auVar17._0_16_);
+      iVar10 = XModelGetLgvThinStable(local_148);
+      uVar12 = lgvModifier->flags;
+      auVar3 = vcmpss_avx(ZEXT416((uint)lgvModifier->thinShrink),auVar23._0_16_,4);
       local_150 = 0;
-      if ((uVar15 >> 8 & 1) == 0) {
-        local_150 = (uint)((uVar15 & 0x80) != 0 || iVar13 != 0);
+      if ((uVar12 >> 8 & 1) == 0) {
+        local_150 = (uint)((uVar12 & 0x80) != 0 || iVar10 != 0);
       }
-      auVar3 = vblendvps_avx(auVar20._0_16_,ZEXT416((uint)param_1->thinShrink),auVar3);
+      auVar3 = vblendvps_avx(auVar17._0_16_,ZEXT416((uint)lgvModifier->thinShrink),auVar3);
       local_154 = auVar3._0_4_;
-      fVar23 = local_154;
-      if ((local_157 != 0) && (fVar23 = fVar9, local_14c != 0xffffffff)) {
+      fVar20 = local_154;
+      if ((local_157 != 0) && (fVar20 = fVar7, local_14c != 0xffffffff)) {
         local_150 = (uint)(local_14c == 1);
       }
-      fVar9 = *(float *)((longlong)&local_f4 + uVar16 * 4);
-      local_e8[uVar16] = 2;
-      *(float *)((longlong)&local_f4 + uVar16 * 4) = fVar23 * fVar9;
+      fVar7 = *(float *)((longlong)&local_f4 + uVar13 * 4);
+      local_e8[uVar13] = 2;
+      *(float *)((longlong)&local_f4 + uVar13 * 4) = fVar20 * fVar7;
     }
   }
-  if ((uVar15 & 2) != 0) {
-    R_LGV_ModifyDimension(param_1,local_e8);
+  if ((uVar12 & 2) != 0) {
+    R_LGV_ModifyDimension(lgvModifier,local_e8);
   }
-  iVar6 = local_e8[2];
-  iVar12 = local_e8[1];
-  iVar13 = local_e8[0];
-  uVar15 = local_e8[2] * local_e8[1] * local_e8[0];
-  local_14c = uVar15;
-  R_LGV_AddProbes(uVar15,lgvGlob.smpFrame);
-  GVar8.allocatedVolumeInfoSlot = R_LGV_AllocateHistoryEntries(uVar15);
-  uVar15 = param_1->flags;
+  val = local_e8[2];
+  iVar9 = local_e8[1];
+  iVar10 = local_e8[0];
+  uVar12 = local_e8[2] * local_e8[1] * local_e8[0];
+  local_14c = uVar12;
+  R_LGV_AddProbes(uVar12,lgvGlob.smpFrame);
+  GVar6.allocatedVolumeInfoSlot = R_LGV_AllocateHistoryEntries(uVar12);
+  uVar12 = lgvModifier->flags;
   uVar2 = local_148->flags;
-  *(uint *)((longlong)pvVar10 + 0x3c) = GVar8.allocatedVolumeInfoSlot;
-  uVar5 = uVar15 | 0x10;
+  *(uint *)((longlong)transform + 0x3c) = GVar6.allocatedVolumeInfoSlot;
+  lgvModifierFlags = uVar12 | 0x10;
   if ((uVar2 & 0x400000) == 0) {
-    uVar5 = uVar15;
+    lgvModifierFlags = uVar12;
   }
-  local_154 = (float)GVar8.allocatedVolumeInfoSlot;
-  fVar9 = (float)R_LGV_EncodeLastFrameEntryAndSetup(uVar5,local_118);
-  pvVar10[4].v[0] = fVar9;
-  uVar15 = R_LGV_PackStaticProbeIndex(false,0,false,false);
-  *(uint *)((longlong)pvVar10 + 0x38) = uVar15;
-  uVar7 = truncate_cast<unsigned_char,int>(iVar13);
-  *(uchar *)(pvVar10 + 3) = uVar7;
-  uVar7 = truncate_cast<unsigned_char,int>(iVar12);
-  *(uchar *)((longlong)pvVar10 + 0x31) = uVar7;
-  uVar7 = truncate_cast<unsigned_char,int>(iVar6);
-  *(uchar *)((longlong)pvVar10 + 0x32) = uVar7;
-  *(undefined1 *)((longlong)pvVar10 + 0x34) = 1;
+  local_154 = (float)GVar6.allocatedVolumeInfoSlot;
+  fVar7 = (float)R_LGV_EncodeLastFrameEntryAndSetup(lgvModifierFlags,local_118);
+  transform[4].v[0] = fVar7;
+  uVar12 = R_LGV_PackStaticProbeIndex(false,0,false,false);
+  *(uint *)((longlong)transform + 0x38) = uVar12;
+  uVar5 = truncate_cast<unsigned_char,int>(iVar10);
+  *(uchar *)(transform + 3) = uVar5;
+  uVar5 = truncate_cast<unsigned_char,int>(iVar9);
+  *(uchar *)((longlong)transform + 0x31) = uVar5;
+  uVar5 = truncate_cast<unsigned_char,int>(val);
+  *(uchar *)((longlong)transform + 0x32) = uVar5;
+  *(undefined1 *)((longlong)transform + 0x34) = 1;
   local_138.v[2] = *(float *)(local_138._0_8_ + 8);
   local_138._0_8_ = *(vec3_t **)local_138._0_8_;
-  R_LGV_CalcTransform((Bounds *)local_100,&local_138,(vec3_t *)local_128._0_8_,pvVar10);
-  if ((param_1->flags & 1) == 0) {
-    *(undefined8 *)((longlong)pvVar10 + 0x44) = 0;
+  R_LGV_CalcTransform((Bounds *)local_100,&local_138,(vec3_t *)local_128._0_8_,transform);
+  if ((lgvModifier->flags & 1) == 0) {
+    *(undefined8 *)((longlong)transform + 0x44) = 0;
   }
   else {
-    *(undefined4 *)((longlong)pvVar10 + 0x44) = *(undefined4 *)&param_1->field1_0x4;
-    *(undefined4 *)((longlong)pvVar10 + 0x48) = *(undefined4 *)((longlong)&param_1->field1_0x4 + 4);
-    fVar24 = *(float *)((longlong)&param_1->field1_0x4 + 8);
+    *(undefined4 *)((longlong)transform + 0x44) = *(undefined4 *)&lgvModifier->field1_0x4;
+    *(undefined4 *)((longlong)transform + 0x48) =
+         *(undefined4 *)((longlong)&lgvModifier->field1_0x4 + 4);
+    fVar21 = *(float *)((longlong)&lgvModifier->field1_0x4 + 8);
   }
-  *(float *)((longlong)pvVar10 + 0x4c) = fVar24;
-  if ((local_158 == '\0') && ((param_1->flags & 0x40) != 0)) {
+  *(float *)((longlong)transform + 0x4c) = fVar21;
+  if ((local_158 == '\0') && ((lgvModifier->flags & 0x40) != 0)) {
     if (local_f4.v[1] <= local_f4.v[0]) {
-      uVar16 = (ulonglong)((local_f4.v[2] <= local_f4.v[1]) + 1);
+      uVar13 = (ulonglong)((local_f4.v[2] <= local_f4.v[1]) + 1);
     }
     else {
-      uVar16 = 2;
+      uVar13 = 2;
       if (local_f4.v[0] < local_f4.v[2]) {
-        uVar16 = 0;
+        uVar13 = 0;
       }
     }
-    auVar18._0_4_ = XModelGetLgvThinPush(local_148);
-    auVar18._4_60_ = extraout_var_00;
-    auVar3 = vcmpss_avx(ZEXT416((uint)param_1->thinPush),auVar26._0_16_,4);
-    auVar3 = vblendvps_avx(auVar18._0_16_,ZEXT416((uint)param_1->thinPush),auVar3);
+    auVar15._0_4_ = XModelGetLgvThinPush(local_148);
+    auVar15._4_60_ = extraout_var_00;
+    auVar3 = vcmpss_avx(ZEXT416((uint)lgvModifier->thinPush),auVar23._0_16_,4);
+    auVar3 = vblendvps_avx(auVar15._0_16_,ZEXT416((uint)lgvModifier->thinPush),auVar3);
     auVar4 = vpcmpeqd_avx(ZEXT116(local_157),ZEXT416(0));
-    auVar3 = vblendvps_avx(auVar27._0_16_,auVar3,auVar4);
-    fVar9 = (auVar3._0_4_ * 0.5) / *(float *)((longlong)&local_f4 + uVar16 * 4);
-    pfVar11 = vec3_t::operator[]((vec3_t *)((longlong)pvVar10 + 0x44),(int)uVar16);
-    *pfVar11 = fVar9;
-    pvVar10[5].v[0] = (float)((uint)pvVar10[5].v[0] | 0x40);
-    GVar8.allocatedVolumeInfoSlot = (uint)local_154;
+    auVar3 = vblendvps_avx(auVar24._0_16_,auVar3,auVar4);
+    fVar7 = (auVar3._0_4_ * 0.5) / *(float *)((longlong)&local_f4 + uVar13 * 4);
+    pfVar8 = vec3_t::operator[]((vec3_t *)((longlong)transform + 0x44),(int)uVar13);
+    *pfVar8 = fVar7;
+    transform[5].v[0] = (float)((uint)transform[5].v[0] | 0x40);
+    GVar6.allocatedVolumeInfoSlot = (uint)local_154;
     if ((char)local_150 == '\0') {
       local_128._0_8_ = *(undefined8 *)&lgvGlob.frameData[lgvGlob.smpFrame].camera_ws;
       local_128.v[2] = lgvGlob.frameData[lgvGlob.smpFrame].camera_ws.v[2];
-      R_LGV_UpdateTransform(fVar25 / fVar23,pvVar10 + uVar16,&local_128);
-      GVar8.allocatedVolumeInfoSlot = (uint)local_154;
+      R_LGV_UpdateTransform(fVar22 / fVar20,transform + uVar13,&local_128);
+      GVar6.allocatedVolumeInfoSlot = (uint)local_154;
     }
   }
   if (local_110 != (GpuLightGridRequestRecord *)0x0) {
     local_110->lgvFrame = lgvGlob.globalFrame;
     if (s_world.draw.lightGridType == GFX_LIGHTGRID_TYPE_MULTI) {
-      GVar8.allocatedVolumeInfoSlot = local_140[0].allocatedVolumeInfoSlot;
+      GVar6.allocatedVolumeInfoSlot = local_140[0].allocatedVolumeInfoSlot;
     }
     local_110->lgvNumProbes = local_14c;
-    local_110->lgvHistoryEntry = GVar8.allocatedVolumeInfoSlot;
-    local_110->lgvBasisType = (uint)*(byte *)((longlong)pvVar10 + 0x34);
+    local_110->lgvHistoryEntry = GVar6.allocatedVolumeInfoSlot;
+    local_110->lgvBasisType = (uint)*(byte *)((longlong)transform + 0x34);
   }
   (local_108->lgv).allocatedVolumeInfoSlot = local_140[0].allocatedVolumeInfoSlot;
 LAB_140b2300a:
-  uVar15 = lgvGlob.frameData[lgvGlob.smpFrame].dumpXModels;
-  if (uVar15 != 0) {
-    local_168 = (uint)*(byte *)((longlong)pvVar10 + 0x31);
-    local_160 = (uint)*(byte *)((longlong)pvVar10 + 0x32);
-    if (((uVar15 <= *(byte *)(pvVar10 + 3)) || (uVar15 <= local_168)) || (uVar15 <= local_160)) {
+  uVar12 = lgvGlob.frameData[lgvGlob.smpFrame].dumpXModels;
+  if (uVar12 != 0) {
+    local_168 = (uint)*(byte *)((longlong)transform + 0x31);
+    local_160 = (uint)*(byte *)((longlong)transform + 0x32);
+    if (((uVar12 <= *(byte *)(transform + 3)) || (uVar12 <= local_168)) || (uVar12 <= local_160)) {
       Com_Printf(8,"Model: %s (LGV Dim: %ux%ux%u)\n");
     }
   }
-  return (LightGridVolumeSrcParams *)pvVar10;
+  return (LightGridVolumeSrcParams *)transform;
 }
 
 
@@ -3085,74 +3098,74 @@ LAB_140b2300a:
 
 void __cdecl
 R_LGV_PrepareVolumeInfo_SceneEnt_ExplodeModels
-          (LightGridVolumeModifier *param_1,GfxSceneEntity *param_2,
-          GfxModelLightingProbeInfo *param_3,GpuLightGridRequestRecord *param_4,
-          GpuLightGridRequestRecord *param_5)
+          (LightGridVolumeModifier *lgvModifier,GfxSceneEntity *sceneEnt,
+          GfxModelLightingProbeInfo *lightingInfo,GpuLightGridRequestRecord *request,
+          GpuLightGridRequestRecord *lastRequest)
 
 {
   int *piVar1;
   float fVar2;
-  DObj *pDVar3;
+  DObj *obj;
+  bool bVar3;
   bool bVar4;
-  bool bVar5;
-  byte bVar6;
-  int iVar7;
-  vec4_t *pvVar8;
-  XModel *pXVar9;
-  LightGridVolumeSrcParams *pLVar10;
-  ulonglong uVar11;
-  int iVar12;
-  float *pfVar13;
-  longlong lVar14;
-  longlong lVar15;
-  float fVar16;
-  float fVar17;
-  float fVar18;
+  byte bVar5;
+  int iVar6;
+  vec4_t *quat;
+  XModel *model;
+  LightGridVolumeSrcParams *pLVar7;
+  ulonglong uVar8;
+  int iVar9;
+  float *pfVar10;
+  longlong lVar11;
+  longlong lVar12;
+  float fVar13;
+  float fVar14;
+  float fVar15;
   undefined1 auStackY_128 [32];
   vec3_t local_c0;
   tmat33_t<vec3_t> local_b0;
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_128;
-  pDVar3 = param_2->obj;
-  iVar7 = DObjGetNumModels(pDVar3);
-  iVar12 = 0x80;
-  if (iVar7 < 0x80) {
-    iVar12 = iVar7;
+  obj = sceneEnt->obj;
+  iVar6 = DObjGetNumModels(obj);
+  iVar9 = 0x80;
+  if (iVar6 < 0x80) {
+    iVar9 = iVar6;
   }
-  if (((iVar12 == 1) && ((param_1->flags & 0x200) != 0)) &&
-     (s_world.gfxMapEntLookup[param_2->mapEntLookup].portalGISlot != -1)) {
-    DObjGetModel(pDVar3,0);
-    bVar6 = DObjGetModelRootBoneIndex(pDVar3,0);
-    pvVar8 = &CG_DObjGetLocalBoneMatrix((param_2->info).pose,pDVar3,(uint)bVar6)->quat;
-    if (pvVar8 != (vec4_t *)0x0) {
-      R_UpdateDLS_Quat(pvVar8,s_world.gfxMapEntLookup[param_2->mapEntLookup].portalGISlot,
+  if (((iVar9 == 1) && ((lgvModifier->flags & 0x200) != 0)) &&
+     (s_world.gfxMapEntLookup[sceneEnt->mapEntLookup].portalGISlot != -1)) {
+    DObjGetModel(obj,0);
+    bVar5 = DObjGetModelRootBoneIndex(obj,0);
+    quat = &CG_DObjGetLocalBoneMatrix((sceneEnt->info).pose,obj,(uint)bVar5)->quat;
+    if (quat != (vec4_t *)0x0) {
+      R_UpdateDLS_Quat(quat,s_world.gfxMapEntLookup[sceneEnt->mapEntLookup].portalGISlot,
                        lgvGlob.smpFrame);
     }
   }
-  iVar7 = 0;
-  lVar15 = (longlong)iVar12;
-  if (0 < iVar12) {
-    pfVar13 = param_2->materialLods;
-    fVar17 = 16777216.0;
-    fVar18 = 4.2949673e+09;
-    fVar16 = 0.0;
+  iVar6 = 0;
+  lVar12 = (longlong)iVar9;
+  if (0 < iVar9) {
+    pfVar10 = sceneEnt->materialLods;
+    fVar14 = 16777216.0;
+    fVar15 = 4.2949673e+09;
+    fVar13 = 0.0;
     do {
-      pXVar9 = DObjGetModel(pDVar3,iVar7);
-      fVar2 = *pfVar13;
-      if ((fVar2 < fVar16) || (fVar17 < fVar2)) {
+      model = DObjGetModel(obj,iVar6);
+      fVar2 = *pfVar10;
+      if ((fVar2 < fVar13) || (fVar14 < fVar2)) {
+        bVar3 = false;
+      }
+      else {
+        bVar3 = true;
+      }
+      if ((fVar2 < fVar13) || (fVar15 < fVar2)) {
         bVar4 = false;
       }
       else {
         bVar4 = true;
       }
-      if ((fVar2 < fVar16) || (fVar18 < fVar2)) {
-        bVar5 = false;
-      }
-      else {
-        bVar5 = true;
-      }
-      if ((!bVar4) || (!bVar5)) {
+      if ((!bVar3) || (!bVar4)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x1b5,
                            ASSERT_TYPE_ASSERT,"","%s (IntegralType) 0x%jx == (FloatType) %f");
@@ -3163,26 +3176,26 @@ R_LGV_PrepareVolumeInfo_SceneEnt_ExplodeModels
                            ASSERT_TYPE_ASSERT,"( retVal ) <= ( MAX_MATERIAL_LOD )",
                            "%s <= %s\n\t%u, %u");
       }
-      bVar6 = DObjGetModelRootBoneIndex(pDVar3,iVar7);
-      CG_DObjGetWorldBoneMatrix((param_2->info).pose,pDVar3,(uint)bVar6,&local_b0,&local_c0);
-      pLVar10 = R_LGV_PrepareVolumeInfo_Model
-                          (param_1,pXVar9,&local_c0,&local_b0,(uint)(longlong)fVar2,param_3 + iVar7,
-                           param_4 + iVar7,param_5 + iVar7);
+      bVar5 = DObjGetModelRootBoneIndex(obj,iVar6);
+      CG_DObjGetWorldBoneMatrix((sceneEnt->info).pose,obj,(uint)bVar5,&local_b0,&local_c0);
+      pLVar7 = R_LGV_PrepareVolumeInfo_Model
+                         (lgvModifier,model,&local_c0,&local_b0,(uint)(longlong)fVar2,
+                          lightingInfo + iVar6,request + iVar6,lastRequest + iVar6);
       if ((-1 < (r_lgvDebugEnt->current).integer) &&
-         ((r_lgvDebugEnt->current).integer == param_2->entnum)) {
-        uVar11 = (ulonglong)lgvGlob.smpFrame;
-        lVar14 = (longlong)pLVar10 - (longlong)lgvGlob.frameData[uVar11].lightGridVolumeSrcParams;
-        lVar14 = SUB168(SEXT816(-0x3cf3cf3cf3cf3cf3) * SEXT816(lVar14),8) + lVar14;
-        *(int *)(uVar11 * 0x8240 + 0x149e73de4 +
-                (longlong)lgvGlob.frameData[uVar11].entityDebugVolumeIndexCount * 4) =
-             (int)(lVar14 >> 6) - (int)(lVar14 >> 0x3f);
-        piVar1 = &lgvGlob.frameData[uVar11].entityDebugVolumeIndexCount;
+         ((r_lgvDebugEnt->current).integer == sceneEnt->entnum)) {
+        uVar8 = (ulonglong)lgvGlob.smpFrame;
+        lVar11 = (longlong)pLVar7 - (longlong)lgvGlob.frameData[uVar8].lightGridVolumeSrcParams;
+        lVar11 = SUB168(SEXT816(-0x3cf3cf3cf3cf3cf3) * SEXT816(lVar11),8) + lVar11;
+        *(int *)(uVar8 * 0x8240 + 0x149e73de4 +
+                (longlong)lgvGlob.frameData[uVar8].entityDebugVolumeIndexCount * 4) =
+             (int)(lVar11 >> 6) - (int)(lVar11 >> 0x3f);
+        piVar1 = &lgvGlob.frameData[uVar8].entityDebugVolumeIndexCount;
         *piVar1 = *piVar1 + 1;
       }
-      iVar7 = iVar7 + 1;
-      pfVar13 = pfVar13 + 1;
-      lVar15 = lVar15 + -1;
-    } while (lVar15 != 0);
+      iVar6 = iVar6 + 1;
+      pfVar10 = pfVar10 + 1;
+      lVar12 = lVar12 + -1;
+    } while (lVar12 != 0);
   }
   return;
 }
@@ -3228,9 +3241,9 @@ R_LGV_PrepareVolumeInfo_SceneEnt_ExplodeModels
 
 void __cdecl
 R_LGV_PrepareVolumeInfo_SceneEnt_CombineModels
-          (LightGridVolumeModifier *param_1,GfxSceneEntity *param_2,
-          GfxModelLightingProbeInfo *param_3,GpuLightGridRequestRecord *param_4,
-          GpuLightGridRequestRecord *param_5)
+          (LightGridVolumeModifier *lgvModifier,GfxSceneEntity *sceneEnt,
+          GfxModelLightingProbeInfo *lightingInfo,GpuLightGridRequestRecord *request,
+          GpuLightGridRequestRecord *lastRequest)
 
 {
   vec3_t *this;
@@ -3241,48 +3254,48 @@ R_LGV_PrepareVolumeInfo_SceneEnt_CombineModels
   bool bVar5;
   dvar_t *pdVar6;
   dvar_t *pdVar7;
-  undefined8 uVar8;
-  bool bVar9;
-  uchar uVar10;
+  undefined8 obj;
+  bool bVar8;
+  uchar uVar9;
+  int iVar10;
   int iVar11;
-  int iVar12;
-  uint uVar13;
-  float fVar14;
-  uint uVar15;
-  undefined8 uVar16;
-  XModel *pXVar17;
-  ulonglong uVar18;
-  float *pfVar19;
+  uint uVar12;
+  float fVar13;
+  uint uVar14;
+  undefined8 transform;
+  XModel *model;
+  ulonglong uVar15;
+  float *pfVar16;
+  uint minAxisUse;
+  int iVar17;
+  longlong lVar18;
+  uint *puVar19;
   uint uVar20;
-  int iVar21;
+  int *piVar21;
   longlong lVar22;
-  uint *puVar23;
-  uint uVar24;
-  int *piVar25;
-  longlong lVar26;
-  ulonglong uVar27;
-  GfxModelLGVProbeInfo GVar28;
-  uint uVar29;
-  uint uVar30;
-  LightGridVolumeModifier *pLVar31;
-  bool bVar32;
-  bool bVar33;
-  float fVar34;
+  ulonglong uVar23;
+  GfxModelLGVProbeInfo GVar24;
+  uint uVar25;
+  uint uVar26;
+  LightGridVolumeModifier *pLVar27;
+  bool bVar28;
+  bool bVar29;
+  float fVar30;
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
+  undefined4 uVar31;
+  undefined1 auVar32 [64];
+  undefined4 uVar33;
+  undefined1 auVar34 [64];
   undefined4 uVar35;
   undefined1 auVar36 [64];
-  undefined4 uVar37;
-  undefined1 auVar38 [64];
-  undefined4 uVar39;
+  undefined1 auVar37 [64];
+  float fVar38;
+  undefined1 auVar39 [16];
   undefined1 auVar40 [64];
-  undefined1 auVar41 [64];
-  float fVar42;
-  undefined1 auVar43 [16];
-  undefined1 auVar44 [64];
-  undefined1 auVar45 [16];
-  undefined1 auVar46 [64];
-  undefined1 auVar47 [64];
+  undefined1 auVar41 [16];
+  undefined1 auVar42 [64];
+  undefined1 auVar43 [64];
   undefined1 auStackY_1f8 [32];
   bool local_1b4;
   uint local_1b0;
@@ -3305,43 +3318,43 @@ R_LGV_PrepareVolumeInfo_SceneEnt_CombineModels
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  uVar27 = 0;
-  local_188._0_8_ = param_5;
-  uVar29 = 0xffff;
-  GVar28.allocatedVolumeInfoSlot = 0;
-  uVar30 = (r_lgvMaxProbes->current).unsignedInt;
-  bVar33 = (r_lgvThinDisable->current).enabled;
-  auVar47 = ZEXT464(0x3f800000);
+  uVar23 = 0;
+  local_188._0_8_ = lastRequest;
+  uVar25 = 0xffff;
+  GVar24.allocatedVolumeInfoSlot = 0;
+  uVar26 = (r_lgvMaxProbes->current).unsignedInt;
+  bVar29 = (r_lgvThinDisable->current).enabled;
+  auVar43 = ZEXT464(0x3f800000);
   bVar1 = (r_lgvThinOverride->current).enabled;
-  fVar42 = 0.0;
-  auVar44 = ZEXT464((r_lgvThinOverridePushOff->current).unsignedInt);
+  fVar38 = 0.0;
+  auVar40 = ZEXT464((r_lgvThinOverridePushOff->current).unsignedInt);
   local_1a4.allocatedVolumeInfoSlot = 0xffff;
-  auVar41 = ZEXT1264(ZEXT812(0));
-  auVar46 = ZEXT464((r_lgvThinOverrideShrink->current).unsignedInt);
-  auVar40 = ZEXT1664(auVar47._0_16_);
+  auVar37 = ZEXT1264(ZEXT812(0));
+  auVar42 = ZEXT464((r_lgvThinOverrideShrink->current).unsignedInt);
+  auVar36 = ZEXT1664(auVar43._0_16_);
   local_1b4 = true;
-  bVar32 = local_1b4;
+  bVar28 = local_1b4;
   local_1b4 = true;
   iVar2 = (r_lgvThinOverrideStable->current).integer;
-  fVar14 = (r_lgvForceXModelDensity->current).value;
-  local_1a0 = param_1;
-  local_178 = param_2;
-  local_170 = param_3;
-  local_168 = param_4;
-  uVar16 = R_LGV_AllocateVolumeInfo_Dynamic((int *)&local_1a4);
-  uVar13 = GVar28.allocatedVolumeInfoSlot;
-  local_198._0_8_ = uVar16;
-  if ((vec4_t *)uVar16 == (vec4_t *)0x0) goto LAB_140b23d0d;
-  GfxSceneEntity_GetPlacementOrigin(param_2,&local_160);
-  if (param_2 == (GfxSceneEntity *)0x0) {
+  fVar13 = (r_lgvForceXModelDensity->current).value;
+  local_1a0 = lgvModifier;
+  local_178 = sceneEnt;
+  local_170 = lightingInfo;
+  local_168 = request;
+  transform = R_LGV_AllocateVolumeInfo_Dynamic((int *)&local_1a4);
+  uVar12 = GVar24.allocatedVolumeInfoSlot;
+  local_198._0_8_ = transform;
+  if ((vec4_t *)transform == (vec4_t *)0x0) goto LAB_140b23d0d;
+  GfxSceneEntity_GetPlacementOrigin(sceneEnt,&local_160);
+  if (sceneEnt == (GfxSceneEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_scene_api.h",0x229,
                        ASSERT_TYPE_ASSERT,"(sceneEnt)","%s");
   }
-  local_150._0_8_ = *(undefined8 *)&(param_2->placement).placement.quat;
-  local_150._8_8_ = *(undefined8 *)((longlong)&(param_2->placement).placement.quat + 8);
+  local_150._0_8_ = *(undefined8 *)&(sceneEnt->placement).placement.quat;
+  local_150._8_8_ = *(undefined8 *)((longlong)&(sceneEnt->placement).placement.quat + 8);
   UnitQuatToAxis(&local_150,&local_110);
-  GfxSceneEntity_GetBounds(&param_2->cull,(Bounds *)&local_128._s_1);
+  GfxSceneEntity_GetBounds(&sceneEnt->cull,(Bounds *)&local_128._s_1);
   pdVar6 = DVARFLT_r_corpse_lighting_hack;
   if (DVARFLT_r_corpse_lighting_hack == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3350,10 +3363,10 @@ R_LGV_PrepareVolumeInfo_SceneEnt_CombineModels
   }
   Dvar_CheckFrontendServerThread(DVARFLT_r_corpse_lighting_hack);
   pdVar7 = DCONST_DVARFLT_r_character_lighting_hack;
-  fVar34 = (pdVar6->current).value;
-  uVar18 = uVar27;
-  if ((fVar42 < fVar34) && (uVar18 = 0, (param_2->renderFlags & 0x100) != 0)) {
-    uVar18 = 1;
+  fVar30 = (pdVar6->current).value;
+  uVar15 = uVar23;
+  if ((fVar38 < fVar30) && (uVar15 = 0, (sceneEnt->renderFlags & 0x100) != 0)) {
+    uVar15 = 1;
   }
   if (DCONST_DVARFLT_r_character_lighting_hack == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3361,23 +3374,23 @@ R_LGV_PrepareVolumeInfo_SceneEnt_CombineModels
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_r_character_lighting_hack);
-  if (((pdVar7->current).value <= fVar42) || ((param_2->field_0x56c & 0x40) == 0)) {
+  if (((pdVar7->current).value <= fVar38) || ((sceneEnt->field_0x56c & 0x40) == 0)) {
     bVar5 = false;
   }
   else {
     bVar5 = true;
   }
-  if (((char)uVar18 != '\0') || (fVar34 = (pdVar7->current).value, bVar5)) {
-    local_128.v[2] = fVar34 + local_160.v[2];
+  if (((char)uVar15 != '\0') || (fVar30 = (pdVar7->current).value, bVar5)) {
+    local_128.v[2] = fVar30 + local_160.v[2];
     local_128._0_8_ = CONCAT44(local_160.v[1],local_160.v[0]);
   }
-  fVar34 = R_SceneEnt_GetLgvDensity(param_2);
-  pLVar31 = local_1a0;
-  if ((fVar14 <= 0.0) && ((local_1a0->flags & 0x800) != 0)) {
-    fVar34 = local_1a0->density;
+  fVar30 = R_SceneEnt_GetLgvDensity(sceneEnt);
+  pLVar27 = local_1a0;
+  if ((fVar13 <= 0.0) && ((local_1a0->flags & 0x800) != 0)) {
+    fVar30 = local_1a0->density;
   }
-  bVar9 = R_SceneEnt_UseSingleProbe(param_2,fVar34,(Bounds *)&local_128._s_1,local_1a0);
-  if (((bVar9) || (bVar5)) || ((char)uVar18 != '\0')) {
+  bVar8 = R_SceneEnt_UseSingleProbe(sceneEnt,fVar30,(Bounds *)&local_128._s_1,local_1a0);
+  if (((bVar8) || (bVar5)) || ((char)uVar15 != '\0')) {
     local_110._0_8_ = 0x3f800000;
     local_110._8_8_ = 0;
     local_110._16_8_ = 0x3f800000;
@@ -3391,341 +3404,342 @@ R_LGV_PrepareVolumeInfo_SceneEnt_CombineModels
     local_e8[1] = 1;
     local_150.v[0] = (float)1;
     local_e8[2] = 1;
-    iVar21 = 1;
-    iVar12 = 1;
+    iVar17 = 1;
     iVar11 = 1;
-    local_160.v[0] = fVar42;
-    local_160.v[1] = fVar42;
-    local_160.v[2] = fVar42;
+    iVar10 = 1;
+    local_160.v[0] = fVar38;
+    local_160.v[1] = fVar38;
+    local_160.v[2] = fVar38;
   }
   else {
-    R_SceneEnt_CalcModelBounds(param_2,&local_160,&local_110,(Bounds *)local_140);
-    auVar38 = ZEXT464((uint)vStack_134.v[1]);
-    uVar13 = pLVar31->flags;
-    fVar34 = 2.0 / fVar34;
-    auVar36 = ZEXT464((uint)vStack_134.v[2]);
-    auVar43 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(vStack_134.v[0] * fVar34)),1);
+    R_SceneEnt_CalcModelBounds(sceneEnt,&local_160,&local_110,(Bounds *)local_140);
+    auVar34 = ZEXT464((uint)vStack_134.v[1]);
+    uVar12 = pLVar27->flags;
+    fVar30 = 2.0 / fVar30;
+    auVar32 = ZEXT464((uint)vStack_134.v[2]);
+    auVar39 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(vStack_134.v[0] * fVar30)),1);
     local_e8[0] = 1;
-    if (1 < (int)auVar43._0_4_) {
-      local_e8[0] = (int)auVar43._0_4_;
+    if (1 < (int)auVar39._0_4_) {
+      local_e8[0] = (int)auVar39._0_4_;
     }
     if (0x10 < local_e8[0]) {
       local_e8[0] = 0x10;
     }
-    auVar43 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(vStack_134.v[1] * fVar34)),1);
+    auVar39 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(vStack_134.v[1] * fVar30)),1);
     local_e8[1] = 1;
-    if (1 < (int)auVar43._0_4_) {
-      local_e8[1] = (int)auVar43._0_4_;
+    if (1 < (int)auVar39._0_4_) {
+      local_e8[1] = (int)auVar39._0_4_;
     }
     if (0x10 < local_e8[1]) {
       local_e8[1] = 0x10;
     }
-    auVar43 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(vStack_134.v[2] * fVar34)),1);
+    auVar39 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(vStack_134.v[2] * fVar30)),1);
     local_e8[2] = 1;
-    if (1 < (int)auVar43._0_4_) {
-      local_e8[2] = (int)auVar43._0_4_;
+    if (1 < (int)auVar39._0_4_) {
+      local_e8[2] = (int)auVar39._0_4_;
     }
     if (0xf < local_e8[2]) {
       local_e8[2] = 0xf;
     }
     local_150.v[0] = (float)local_e8[2];
-    uVar29 = 0xffffffff;
-    uVar15 = 0;
-    uVar39 = vStack_134.v[0];
-    uVar37 = vStack_134.v[1];
-    uVar35 = vStack_134.v[2];
-    if (0 < (int)uVar30) {
-      uVar24 = uVar29;
-      if ((uVar13 >> 10 & 1) != 0) {
-        uVar24 = uVar15;
+    uVar25 = 0xffffffff;
+    uVar14 = 0;
+    uVar35 = vStack_134.v[0];
+    uVar33 = vStack_134.v[1];
+    uVar31 = vStack_134.v[2];
+    if (0 < (int)uVar26) {
+      uVar20 = uVar25;
+      if ((uVar12 >> 10 & 1) != 0) {
+        uVar20 = uVar14;
         if (vStack_134.v[1] <= vStack_134.v[0]) {
           if (vStack_134.v[1] <= vStack_134.v[2]) {
             if (vStack_134.v[2] < vStack_134.v[0]) {
-              uVar24 = 2;
+              uVar20 = 2;
             }
           }
           else {
-            uVar24 = 1;
+            uVar20 = 1;
           }
         }
         else if (vStack_134.v[0] <= vStack_134.v[2]) {
-          uVar24 = (vStack_134.v[2] <= vStack_134.v[1]) + 1;
-        }
-      }
-      uVar20 = uVar29;
-      if (((uVar13 & 0x40) != 0) && (bVar33 == false)) {
-        if (vStack_134.v[1] <= vStack_134.v[0]) {
           uVar20 = (vStack_134.v[2] <= vStack_134.v[1]) + 1;
         }
+      }
+      minAxisUse = uVar25;
+      if (((uVar12 & 0x40) != 0) && (bVar29 == false)) {
+        if (vStack_134.v[1] <= vStack_134.v[0]) {
+          minAxisUse = (vStack_134.v[2] <= vStack_134.v[1]) + 1;
+        }
         else {
-          uVar20 = 2;
+          minAxisUse = 2;
           if (vStack_134.v[0] < vStack_134.v[2]) {
-            uVar20 = GVar28.allocatedVolumeInfoSlot;
+            minAxisUse = GVar24.allocatedVolumeInfoSlot;
           }
         }
       }
-      UB_BoundProbes(uVar20,uVar24,uVar30,local_e8);
-      uVar35 = auVar36._0_4_;
-      uVar37 = auVar38._0_4_;
+      UB_BoundProbes(minAxisUse,uVar20,uVar26,local_e8);
+      uVar31 = auVar32._0_4_;
+      uVar33 = auVar34._0_4_;
       local_150._0_4_ = local_e8[2];
     }
-    if ((uVar13 >> 10 & 1) != 0) {
-      iVar11 = local_e8[1];
-      if ((float)uVar37 <= (float)uVar39) {
-        if ((float)uVar37 <= (float)uVar35) {
-          if ((float)uVar35 < (float)uVar39) goto LAB_140b23876;
+    if ((uVar12 >> 10 & 1) != 0) {
+      iVar10 = local_e8[1];
+      if ((float)uVar33 <= (float)uVar35) {
+        if ((float)uVar33 <= (float)uVar31) {
+          if ((float)uVar31 < (float)uVar35) goto LAB_140b23876;
           goto LAB_140b2387e;
         }
-        piVar25 = local_e8 + 1;
+        piVar21 = local_e8 + 1;
       }
-      else if ((float)uVar35 < (float)uVar39) {
+      else if ((float)uVar31 < (float)uVar35) {
 LAB_140b2387e:
-        piVar25 = local_e8;
-        iVar11 = local_e8[0];
+        piVar21 = local_e8;
+        iVar10 = local_e8[0];
       }
-      else if ((float)uVar35 <= (float)uVar37) {
+      else if ((float)uVar31 <= (float)uVar33) {
 LAB_140b23876:
-        piVar25 = local_e8 + 2;
-        iVar11 = local_e8[2];
+        piVar21 = local_e8 + 2;
+        iVar10 = local_e8[2];
       }
       else {
-        piVar25 = local_e8 + 1;
+        piVar21 = local_e8 + 1;
       }
-      if (iVar11 == 1) {
-        *piVar25 = 2;
+      if (iVar10 == 1) {
+        *piVar21 = 2;
         local_150._0_4_ = local_e8[2];
       }
     }
-    iVar21 = local_e8[2];
-    iVar12 = local_e8[1];
-    iVar11 = local_e8[0];
-    local_1b4 = bVar32;
-    if ((bVar33 == false) && ((uVar13 & 0x40) != 0)) {
-      if ((float)uVar37 <= (float)uVar39) {
-        local_1b0 = ((float)uVar35 <= (float)uVar37) + 1;
+    iVar17 = local_e8[2];
+    iVar11 = local_e8[1];
+    iVar10 = local_e8[0];
+    local_1b4 = bVar28;
+    if ((bVar29 == false) && ((uVar12 & 0x40) != 0)) {
+      if ((float)uVar33 <= (float)uVar35) {
+        local_1b0 = ((float)uVar31 <= (float)uVar33) + 1;
       }
       else {
         local_1b0 = 2;
-        if ((float)uVar39 < (float)uVar35) {
-          local_1b0 = uVar15;
+        if ((float)uVar35 < (float)uVar31) {
+          local_1b0 = uVar14;
         }
       }
       local_150._0_8_ = local_178->obj;
-      iVar12 = DObjGetNumModels((DObj *)local_150._0_8_);
-      uVar8 = local_150._0_8_;
-      auVar45 = auVar46._0_16_;
-      auVar43 = auVar44._0_16_;
-      iVar11 = 0x80;
-      if (iVar12 < 0x80) {
-        iVar11 = iVar12;
+      iVar11 = DObjGetNumModels((DObj *)local_150._0_8_);
+      obj = local_150._0_8_;
+      auVar41 = auVar42._0_16_;
+      auVar39 = auVar40._0_16_;
+      iVar10 = 0x80;
+      if (iVar11 < 0x80) {
+        iVar10 = iVar11;
       }
-      bVar32 = false;
-      uVar18 = uVar27;
-      if (iVar11 < 1) {
+      bVar28 = false;
+      uVar15 = uVar23;
+      if (iVar10 < 1) {
 LAB_140b239db:
-        bVar32 = true;
+        bVar28 = true;
       }
       else {
         do {
-          pXVar17 = DObjGetModel((DObj *)uVar8,(int)uVar18);
-          uVar30 = uVar29;
-          if ((pXVar17->flags & 0x1000000) != 0) {
-            auVar36._0_4_ = XModelGetLgvThinPush(pXVar17);
-            auVar36._4_60_ = extraout_var;
-            auVar36 = ZEXT1664(auVar36._0_16_);
-            auVar38._0_4_ = XModelGetLgvThinShrink(pXVar17);
-            auVar38._4_60_ = extraout_var_00;
-            auVar38 = ZEXT1664(auVar38._0_16_);
-            uVar13 = XModelGetLgvThinStable(pXVar17);
-            if (bVar32) {
-              auVar43 = vminss_avx(auVar36._0_16_,auVar41._0_16_);
-              auVar41 = ZEXT1664(auVar43);
-              auVar43 = vminss_avx(auVar38._0_16_,auVar40._0_16_);
-              auVar40 = ZEXT1664(auVar43);
-              if ((-1 < (int)uVar13) && (uVar30 = uVar13, -1 < (int)uVar29)) {
-                uVar30 = uVar29 | uVar13;
+          model = DObjGetModel((DObj *)obj,(int)uVar15);
+          uVar26 = uVar25;
+          if ((model->flags & 0x1000000) != 0) {
+            auVar32._0_4_ = XModelGetLgvThinPush(model);
+            auVar32._4_60_ = extraout_var;
+            auVar32 = ZEXT1664(auVar32._0_16_);
+            auVar34._0_4_ = XModelGetLgvThinShrink(model);
+            auVar34._4_60_ = extraout_var_00;
+            auVar34 = ZEXT1664(auVar34._0_16_);
+            uVar12 = XModelGetLgvThinStable(model);
+            if (bVar28) {
+              auVar39 = vminss_avx(auVar32._0_16_,auVar37._0_16_);
+              auVar37 = ZEXT1664(auVar39);
+              auVar39 = vminss_avx(auVar34._0_16_,auVar36._0_16_);
+              auVar36 = ZEXT1664(auVar39);
+              if ((-1 < (int)uVar12) && (uVar26 = uVar12, -1 < (int)uVar25)) {
+                uVar26 = uVar25 | uVar12;
               }
             }
             else {
-              bVar32 = true;
-              auVar41 = ZEXT1664(auVar36._0_16_);
-              if (uVar13 != 0xffffffff) {
-                uVar29 = uVar13;
+              bVar28 = true;
+              auVar37 = ZEXT1664(auVar32._0_16_);
+              if (uVar12 != 0xffffffff) {
+                uVar25 = uVar12;
               }
-              auVar40 = ZEXT1664(auVar38._0_16_);
-              uVar30 = uVar29;
+              auVar36 = ZEXT1664(auVar34._0_16_);
+              uVar26 = uVar25;
             }
           }
-          uVar29 = uVar30;
-          auVar45 = auVar46._0_16_;
-          auVar43 = auVar44._0_16_;
-          uVar30 = (int)uVar18 + 1;
-          uVar18 = (ulonglong)uVar30;
-        } while ((int)uVar30 < iVar11);
-        uVar16 = local_198._0_8_;
-        pLVar31 = local_1a0;
-        if (!bVar32) goto LAB_140b239db;
+          uVar25 = uVar26;
+          auVar41 = auVar42._0_16_;
+          auVar39 = auVar40._0_16_;
+          uVar26 = (int)uVar15 + 1;
+          uVar15 = (ulonglong)uVar26;
+        } while ((int)uVar26 < iVar10);
+        transform = local_198._0_8_;
+        pLVar27 = local_1a0;
+        if (!bVar28) goto LAB_140b239db;
         auVar3 = vcmpss_avx(ZEXT416((uint)local_1a0->thinPush),ZEXT416(0xbf800000),4);
-        auVar3 = vblendvps_avx(auVar41._0_16_,ZEXT416((uint)local_1a0->thinPush),auVar3);
+        auVar3 = vblendvps_avx(auVar37._0_16_,ZEXT416((uint)local_1a0->thinPush),auVar3);
         local_150.v[0] = (float)auVar3._0_4_;
         auVar4 = vcmpss_avx(ZEXT416((uint)local_1a0->thinShrink),ZEXT416(0xbf800000),4);
-        auVar41 = ZEXT464(auVar3._0_4_);
-        auVar3 = vblendvps_avx(auVar40._0_16_,ZEXT416((uint)local_1a0->thinShrink),auVar4);
-        auVar40 = ZEXT464(auVar3._0_4_);
-        if (uVar29 == 0xffffffff) goto LAB_140b239db;
-        bVar32 = uVar29 == 1;
+        auVar37 = ZEXT464(auVar3._0_4_);
+        auVar3 = vblendvps_avx(auVar36._0_16_,ZEXT416((uint)local_1a0->thinShrink),auVar4);
+        auVar36 = ZEXT464(auVar3._0_4_);
+        if (uVar25 == 0xffffffff) goto LAB_140b239db;
+        bVar28 = uVar25 == 1;
       }
-      if ((pLVar31->flags & 0x80) != 0) {
-        bVar32 = true;
+      if ((pLVar27->flags & 0x80) != 0) {
+        bVar28 = true;
       }
-      if ((pLVar31->flags >> 8 & 1) == 0) {
-        uVar15 = (uint)bVar32;
+      if ((pLVar27->flags >> 8 & 1) == 0) {
+        uVar14 = (uint)bVar28;
       }
-      local_1b4 = SUB41(uVar15,0);
+      local_1b4 = SUB41(uVar14,0);
       if (bVar1 != false) {
-        auVar41 = ZEXT1664(auVar43);
-        auVar40 = ZEXT1664(auVar45);
+        auVar37 = ZEXT1664(auVar39);
+        auVar36 = ZEXT1664(auVar41);
         if (iVar2 != -1) {
           local_1b4 = iVar2 == 1;
         }
       }
-      uVar18 = (ulonglong)local_1b0;
-      local_e8[uVar18] = 2;
+      uVar15 = (ulonglong)local_1b0;
+      local_e8[uVar15] = 2;
       local_150.v[0] = (float)local_e8[2];
-      iVar12 = local_e8[1];
-      iVar11 = local_e8[0];
-      vStack_134.v[uVar18] = auVar40._0_4_ * vStack_134.v[uVar18];
-      iVar21 = (int)local_150.v[0];
+      iVar11 = local_e8[1];
+      iVar10 = local_e8[0];
+      vStack_134.v[uVar15] = auVar36._0_4_ * vStack_134.v[uVar15];
+      iVar17 = (int)local_150.v[0];
     }
   }
-  if ((pLVar31->flags & 2) != 0) {
-    R_LGV_ModifyDimension(pLVar31,local_e8);
+  if ((pLVar27->flags & 2) != 0) {
+    R_LGV_ModifyDimension(pLVar27,local_e8);
     local_150.v[0] = (float)local_e8[2];
-    iVar21 = local_e8[2];
-    iVar12 = local_e8[1];
-    iVar11 = local_e8[0];
+    iVar17 = local_e8[2];
+    iVar11 = local_e8[1];
+    iVar10 = local_e8[0];
   }
-  uVar13 = iVar21 * iVar12 * iVar11;
-  R_LGV_AddProbes(uVar13,lgvGlob.smpFrame);
-  uVar29 = R_LGV_AllocateHistoryEntries(uVar13);
-  uVar10 = truncate_cast<unsigned_char,int>(iVar11);
-  *(uchar *)(uVar16 + 0x30) = uVar10;
-  uVar10 = truncate_cast<unsigned_char,int>(iVar12);
-  *(uchar *)(uVar16 + 0x31) = uVar10;
-  uVar10 = truncate_cast<unsigned_char,int>((int)local_150.v[0]);
-  pLVar31 = local_1a0;
-  *(uchar *)(uVar16 + 0x32) = uVar10;
-  *(uint *)(uVar16 + 0x3c) = uVar29;
-  fVar14 = (float)R_LGV_EncodeLastFrameEntryAndSetup
+  uVar12 = iVar17 * iVar11 * iVar10;
+  R_LGV_AddProbes(uVar12,lgvGlob.smpFrame);
+  uVar25 = R_LGV_AllocateHistoryEntries(uVar12);
+  uVar9 = truncate_cast<unsigned_char,int>(iVar10);
+  *(uchar *)(transform + 0x30) = uVar9;
+  uVar9 = truncate_cast<unsigned_char,int>(iVar11);
+  *(uchar *)(transform + 0x31) = uVar9;
+  uVar9 = truncate_cast<unsigned_char,int>((int)local_150.v[0]);
+  pLVar27 = local_1a0;
+  *(uchar *)(transform + 0x32) = uVar9;
+  *(uint *)(transform + 0x3c) = uVar25;
+  fVar13 = (float)R_LGV_EncodeLastFrameEntryAndSetup
                             (local_1a0->flags,(GpuLightGridRequestRecord *)local_188._0_8_);
-  ((vec4_t *)(uVar16 + 0x40))->v[0] = fVar14;
-  *(undefined1 *)(uVar16 + 0x34) = 1;
-  uVar30 = R_LGV_PackStaticProbeIndex(false,0,false,false);
+  ((vec4_t *)(transform + 0x40))->v[0] = fVar13;
+  *(undefined1 *)(transform + 0x34) = 1;
+  uVar26 = R_LGV_PackStaticProbeIndex(false,0,false,false);
   local_188._0_8_ = CONCAT44(local_160.v[1],local_160.v[0]);
-  *(uint *)(uVar16 + 0x38) = uVar30;
+  *(uint *)(transform + 0x38) = uVar26;
   local_188.v[2] = local_160.v[2];
-  R_LGV_CalcTransform((Bounds *)local_140,&local_188,local_110.m,(vec4_t *)uVar16);
-  this = (vec3_t *)(uVar16 + 0x44);
-  if ((pLVar31->flags & 4) == 0) {
-    if ((pLVar31->flags & 1) == 0) {
+  R_LGV_CalcTransform((Bounds *)local_140,&local_188,local_110.m,(vec4_t *)transform);
+  this = (vec3_t *)(transform + 0x44);
+  if ((pLVar27->flags & 4) == 0) {
+    if ((pLVar27->flags & 1) == 0) {
       *(undefined8 *)this = 0;
     }
     else {
-      *(undefined4 *)this = *(undefined4 *)&pLVar31->field1_0x4;
-      *(undefined4 *)(uVar16 + 0x48) = *(undefined4 *)((longlong)&pLVar31->field1_0x4 + 4);
-      fVar42 = *(float *)((longlong)&pLVar31->field1_0x4 + 8);
+      *(undefined4 *)this = *(undefined4 *)&pLVar27->field1_0x4;
+      *(undefined4 *)(transform + 0x48) = *(undefined4 *)((longlong)&pLVar27->field1_0x4 + 4);
+      fVar38 = *(float *)((longlong)&pLVar27->field1_0x4 + 8);
     }
   }
   else {
     *(float *)this =
-         *(float *)&pLVar31->field1_0x4 -
+         *(float *)&pLVar27->field1_0x4 -
          ((float)local_140._0_4_ * (float)local_110._0_4_ +
           (float)local_140._4_4_ * (float)local_110._12_4_ +
           (float)local_140._8_4_ * (float)local_110._24_4_ + local_160.v[0]);
-    *(float *)(uVar16 + 0x48) =
-         *(float *)((longlong)&pLVar31->field1_0x4 + 4) -
+    *(float *)(transform + 0x48) =
+         *(float *)((longlong)&pLVar27->field1_0x4 + 4) -
          ((float)local_140._0_4_ * (float)local_110._4_4_ +
           (float)local_140._4_4_ * (float)local_110._16_4_ +
           (float)local_140._8_4_ * (float)local_110._28_4_ + local_160.v[1]);
-    fVar42 = *(float *)((longlong)&pLVar31->field1_0x4 + 8) -
+    fVar38 = *(float *)((longlong)&pLVar27->field1_0x4 + 8) -
              ((float)local_140._0_4_ * (float)local_110._8_4_ +
               (float)local_140._4_4_ * (float)local_110._20_4_ +
               (float)local_140._8_4_ * (float)local_110._32_4_ + local_160.v[2]);
   }
-  *(float *)(uVar16 + 0x4c) = fVar42;
-  if ((bVar33 == false) && ((pLVar31->flags & 0x40) != 0)) {
+  *(float *)(transform + 0x4c) = fVar38;
+  if ((bVar29 == false) && ((pLVar27->flags & 0x40) != 0)) {
     if (vStack_134.v[1] <= vStack_134.v[0]) {
-      uVar18 = (ulonglong)((vStack_134.v[2] <= vStack_134.v[1]) + 1);
+      uVar15 = (ulonglong)((vStack_134.v[2] <= vStack_134.v[1]) + 1);
     }
     else {
-      uVar18 = 2;
+      uVar15 = 2;
       if (vStack_134.v[0] < vStack_134.v[2]) {
-        uVar18 = uVar27;
+        uVar15 = uVar23;
       }
     }
-    pfVar19 = vec3_t::operator[](this,(int)uVar18);
-    *pfVar19 = (0.5 / vStack_134.v[uVar18]) * auVar41._0_4_;
+    pfVar16 = vec3_t::operator[](this,(int)uVar15);
+    *pfVar16 = (0.5 / vStack_134.v[uVar15]) * auVar37._0_4_;
     if (local_1b4 == false) {
       local_198._0_8_ = *(undefined8 *)&lgvGlob.frameData[lgvGlob.smpFrame].camera_ws;
       local_198.v[2] = lgvGlob.frameData[lgvGlob.smpFrame].camera_ws.v[2];
       R_LGV_UpdateTransform
-                (auVar47._0_4_ / auVar40._0_4_,(vec4_t *)(uVar16 + uVar18 * 0x10),&local_198);
+                (auVar43._0_4_ / auVar36._0_4_,(vec4_t *)(transform + uVar15 * 0x10),&local_198);
     }
-    ((vec4_t *)(uVar16 + 0x50))->v[0] = (float)((uint)((vec4_t *)(uVar16 + 0x50))->v[0] | 0x40);
+    ((vec4_t *)(transform + 0x50))->v[0] =
+         (float)((uint)((vec4_t *)(transform + 0x50))->v[0] | 0x40);
   }
-  param_2 = local_178;
-  R_LGV_AddToEntityDebugVolume(local_178->entnum,(LightGridVolumeSrcParams *)uVar16);
-  R_LGV_DumpSceneEnt(param_2,(LightGridVolumeSrcParams *)uVar16);
-  GVar28.allocatedVolumeInfoSlot = local_1a4.allocatedVolumeInfoSlot;
+  sceneEnt = local_178;
+  R_LGV_AddToEntityDebugVolume(local_178->entnum,(LightGridVolumeSrcParams *)transform);
+  R_LGV_DumpSceneEnt(sceneEnt,(LightGridVolumeSrcParams *)transform);
+  GVar24.allocatedVolumeInfoSlot = local_1a4.allocatedVolumeInfoSlot;
 LAB_140b23d0d:
-  uVar15 = DObjGetNumModels(param_2->obj);
-  uVar30 = 0x80;
-  if ((int)uVar15 < 0x80) {
-    uVar30 = uVar15;
+  uVar14 = DObjGetNumModels(sceneEnt->obj);
+  uVar26 = 0x80;
+  if ((int)uVar14 < 0x80) {
+    uVar26 = uVar14;
   }
-  lVar26 = (longlong)(int)uVar30;
-  lVar22 = lVar26;
-  if (0 < (int)uVar30) {
-    for (; lVar22 != 0; lVar22 = lVar22 + -1) {
-      (local_170->lgv).allocatedVolumeInfoSlot = GVar28.allocatedVolumeInfoSlot;
+  lVar22 = (longlong)(int)uVar26;
+  lVar18 = lVar22;
+  if (0 < (int)uVar26) {
+    for (; lVar18 != 0; lVar18 = lVar18 + -1) {
+      (local_170->lgv).allocatedVolumeInfoSlot = GVar24.allocatedVolumeInfoSlot;
       local_170 = local_170 + 1;
     }
   }
-  if ((local_168 != (GpuLightGridRequestRecord *)0x0) && (0 < (int)uVar30)) {
-    if ((vec4_t *)uVar16 == (vec4_t *)0x0) {
-      if (0 < lVar26) {
-        puVar23 = &local_168->lgvNumProbes;
+  if ((local_168 != (GpuLightGridRequestRecord *)0x0) && (0 < (int)uVar26)) {
+    if ((vec4_t *)transform == (vec4_t *)0x0) {
+      if (0 < lVar22) {
+        puVar19 = &local_168->lgvNumProbes;
         do {
-          ((GpuLightGridRequestRecord *)(puVar23 + -2))->lgvFrame = lgvGlob.globalFrame;
-          bVar33 = s_world.draw.lightGridType == GFX_LIGHTGRID_TYPE_MULTI;
-          *puVar23 = uVar13;
-          uVar30 = uVar29;
-          if (bVar33) {
-            uVar30 = GVar28.allocatedVolumeInfoSlot;
+          ((GpuLightGridRequestRecord *)(puVar19 + -2))->lgvFrame = lgvGlob.globalFrame;
+          bVar29 = s_world.draw.lightGridType == GFX_LIGHTGRID_TYPE_MULTI;
+          *puVar19 = uVar12;
+          uVar26 = uVar25;
+          if (bVar29) {
+            uVar26 = GVar24.allocatedVolumeInfoSlot;
           }
-          uVar27 = uVar27 + 1;
-          puVar23[-1] = uVar30;
-          puVar23[1] = 1;
-          puVar23 = puVar23 + 4;
-        } while ((longlong)uVar27 < lVar26);
+          uVar23 = uVar23 + 1;
+          puVar19[-1] = uVar26;
+          puVar19[1] = 1;
+          puVar19 = puVar19 + 4;
+        } while ((longlong)uVar23 < lVar22);
       }
     }
     else {
-      uVar27 = (ulonglong)uVar30;
-      puVar23 = &local_168->lgvNumProbes;
+      uVar23 = (ulonglong)uVar26;
+      puVar19 = &local_168->lgvNumProbes;
       do {
-        ((GpuLightGridRequestRecord *)(puVar23 + -2))->lgvFrame = lgvGlob.globalFrame;
-        bVar33 = s_world.draw.lightGridType == GFX_LIGHTGRID_TYPE_MULTI;
-        *puVar23 = uVar13;
-        uVar30 = uVar29;
-        if (bVar33) {
-          uVar30 = GVar28.allocatedVolumeInfoSlot;
+        ((GpuLightGridRequestRecord *)(puVar19 + -2))->lgvFrame = lgvGlob.globalFrame;
+        bVar29 = s_world.draw.lightGridType == GFX_LIGHTGRID_TYPE_MULTI;
+        *puVar19 = uVar12;
+        uVar26 = uVar25;
+        if (bVar29) {
+          uVar26 = GVar24.allocatedVolumeInfoSlot;
         }
-        puVar23[-1] = uVar30;
-        puVar23[1] = (uint)*(uchar *)(uVar16 + 0x34);
-        uVar27 = uVar27 - 1;
-        puVar23 = puVar23 + 4;
-      } while (uVar27 != 0);
+        puVar19[-1] = uVar26;
+        puVar19[1] = (uint)*(uchar *)(transform + 0x34);
+        uVar23 = uVar23 - 1;
+        puVar19 = puVar19 + 4;
+      } while (uVar23 != 0);
     }
   }
   return;
@@ -3734,7 +3748,7 @@ LAB_140b23d0d:
 
 // 140B26BC0  Vec3Rotate  (<external>/workspace/iw8/shared/codware/core/core_vector.h:1776)
 
-void __cdecl Vec3Rotate(vec3_t *param_1,tmat33_t<vec3_t> *param_2,vec3_t *param_3)
+void __cdecl Vec3Rotate(vec3_t *in,tmat33_t<vec3_t> *matrix,vec3_t *out)
 
 {
   float fVar1;
@@ -3743,23 +3757,20 @@ void __cdecl Vec3Rotate(vec3_t *param_1,tmat33_t<vec3_t> *param_2,vec3_t *param_
   float fVar4;
   float fVar5;
   
-  if (param_1 == param_3) {
+  if (in == out) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x6f1,
                        ASSERT_TYPE_SANITY,"( &in != &out )","%s");
   }
-  fVar1 = param_1->v[1];
-  fVar2 = param_1->v[0];
-  fVar3 = param_1->v[2];
-  fVar4 = param_2->m[1].v[0];
-  param_3->v[0] =
-       fVar1 * (param_2->_s_1).row0.v[1] + fVar2 * *(float *)param_2 +
-       fVar3 * (param_2->_s_1).row0.v[2];
-  fVar5 = param_2->m[2].v[0];
-  param_3->v[1] =
-       fVar2 * fVar4 + fVar1 * (param_2->_s_1).row1.v[1] + fVar3 * (param_2->_s_1).row1.v[2];
-  param_3->v[2] =
-       fVar2 * fVar5 + fVar1 * (param_2->_s_1).row2.v[1] + fVar3 * (param_2->_s_1).row2.v[2];
+  fVar1 = in->v[1];
+  fVar2 = in->v[0];
+  fVar3 = in->v[2];
+  fVar4 = matrix->m[1].v[0];
+  out->v[0] = fVar1 * (matrix->_s_1).row0.v[1] + fVar2 * *(float *)matrix +
+              fVar3 * (matrix->_s_1).row0.v[2];
+  fVar5 = matrix->m[2].v[0];
+  out->v[1] = fVar2 * fVar4 + fVar1 * (matrix->_s_1).row1.v[1] + fVar3 * (matrix->_s_1).row1.v[2];
+  out->v[2] = fVar2 * fVar5 + fVar1 * (matrix->_s_1).row2.v[1] + fVar3 * (matrix->_s_1).row2.v[2];
   return;
 }
 
@@ -3792,9 +3803,9 @@ void __cdecl Vec3Rotate(vec3_t *param_1,tmat33_t<vec3_t> *param_2,vec3_t *param_
 
 void __cdecl
 R_LGV_PrepareVolumeInfo_SceneEnt_UseEntBounds
-          (LightGridVolumeModifier *param_1,GfxSceneEntity *param_2,
-          GfxModelLightingProbeInfo *param_3,GpuLightGridRequestRecord *param_4,
-          GpuLightGridRequestRecord *param_5)
+          (LightGridVolumeModifier *lgvModifier,GfxSceneEntity *sceneEnt,
+          GfxModelLightingProbeInfo *lightingInfo,GpuLightGridRequestRecord *request,
+          GpuLightGridRequestRecord *lastRequest)
 
 {
   byte bVar1;
@@ -3802,22 +3813,22 @@ R_LGV_PrepareVolumeInfo_SceneEnt_UseEntBounds
   uint uVar3;
   uint uVar4;
   uint uVar5;
-  vec4_t *pvVar6;
-  byte bVar7;
-  longlong lVar8;
-  uint *puVar9;
-  uint uVar10;
-  ulonglong uVar11;
-  GfxModelLGVProbeInfo GVar12;
-  longlong lVar13;
+  vec4_t *transform;
+  byte bVar6;
+  longlong lVar7;
+  uint *puVar8;
+  uint uVar9;
+  ulonglong uVar10;
+  GfxModelLGVProbeInfo GVar11;
+  longlong lVar12;
+  int iVar13;
   int iVar14;
   int iVar15;
-  int iVar16;
-  bool bVar17;
+  bool bVar16;
+  float fVar17;
   float fVar18;
-  float fVar19;
-  undefined1 auVar20 [16];
-  float fVar21;
+  undefined1 auVar19 [16];
+  float fVar20;
   undefined1 auStackY_148 [32];
   GfxModelLGVProbeInfo local_110;
   uint local_10c;
@@ -3838,191 +3849,191 @@ R_LGV_PrepareVolumeInfo_SceneEnt_UseEntBounds
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_148;
-  lVar13 = 0;
+  lVar12 = 0;
   uVar3 = 0xffff;
-  local_108._0_8_ = param_5;
-  GVar12.allocatedVolumeInfoSlot = 0;
+  local_108._0_8_ = lastRequest;
+  GVar11.allocatedVolumeInfoSlot = 0;
   local_10c = (r_lgvMaxProbes->current).integer;
   local_110.allocatedVolumeInfoSlot = 0xffff;
-  local_f8 = param_3;
-  local_f0 = param_4;
-  pvVar6 = R_LGV_AllocateVolumeInfo_Dynamic((int *)&local_110)->m_volumeTransform;
-  fVar21 = 0.0;
-  fVar19 = (r_lgvForceXModelDensity->current).value;
-  uVar10 = GVar12.allocatedVolumeInfoSlot;
-  if (pvVar6 != (vec4_t *)0x0) {
-    GfxSceneEntity_GetPlacementOrigin(param_2,&local_e8);
-    if (param_2 == (GfxSceneEntity *)0x0) {
+  local_f8 = lightingInfo;
+  local_f0 = request;
+  transform = R_LGV_AllocateVolumeInfo_Dynamic((int *)&local_110)->m_volumeTransform;
+  fVar20 = 0.0;
+  fVar18 = (r_lgvForceXModelDensity->current).value;
+  uVar9 = GVar11.allocatedVolumeInfoSlot;
+  if (transform != (vec4_t *)0x0) {
+    GfxSceneEntity_GetPlacementOrigin(sceneEnt,&local_e8);
+    if (sceneEnt == (GfxSceneEntity *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_scene_api.h",0x229,
                          ASSERT_TYPE_ASSERT,"(sceneEnt)","%s");
     }
-    local_98._0_8_ = *(undefined8 *)&(param_2->placement).placement.quat;
-    local_98._8_8_ = *(undefined8 *)((longlong)&(param_2->placement).placement.quat + 8);
+    local_98._0_8_ = *(undefined8 *)&(sceneEnt->placement).placement.quat;
+    local_98._8_8_ = *(undefined8 *)((longlong)&(sceneEnt->placement).placement.quat + 8);
     UnitQuatToAxis(&local_98,&local_c0);
-    GfxSceneEntity_GetBounds(&param_2->cull,&local_88);
+    GfxSceneEntity_GetBounds(&sceneEnt->cull,&local_88);
     R_LGV_CalcModelBounds(&local_88,&local_e8,&local_c0,(Bounds *)&local_d8._s_1);
-    fVar18 = R_SceneEnt_GetLgvDensity(param_2);
-    if ((fVar19 <= 0.0) && ((param_1->flags & 0x800) != 0)) {
-      fVar18 = param_1->density;
+    fVar17 = R_SceneEnt_GetLgvDensity(sceneEnt);
+    if ((fVar18 <= 0.0) && ((lgvModifier->flags & 0x800) != 0)) {
+      fVar17 = lgvModifier->density;
     }
-    fVar18 = 2.0 / fVar18;
-    auVar20 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar18 * local_cc)),1);
-    iVar15 = 1;
-    if (1 < (int)auVar20._0_4_) {
-      iVar15 = (int)auVar20._0_4_;
-    }
-    auVar20 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar18 * local_c8)),1);
-    if (0x10 < iVar15) {
-      iVar15 = 0x10;
-    }
+    fVar17 = 2.0 / fVar17;
+    auVar19 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar17 * local_cc)),1);
     iVar14 = 1;
-    if (1 < (int)auVar20._0_4_) {
-      iVar14 = (int)auVar20._0_4_;
+    if (1 < (int)auVar19._0_4_) {
+      iVar14 = (int)auVar19._0_4_;
     }
-    auVar20 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(fVar18 * local_c4)),1);
+    auVar19 = vroundss_avx(ZEXT816(0),ZEXT416((uint)(fVar17 * local_c8)),1);
     if (0x10 < iVar14) {
       iVar14 = 0x10;
     }
-    iVar16 = 1;
-    if (1 < (int)auVar20._0_4_) {
-      iVar16 = (int)auVar20._0_4_;
+    iVar13 = 1;
+    if (1 < (int)auVar19._0_4_) {
+      iVar13 = (int)auVar19._0_4_;
     }
-    if (0xf < iVar16) {
-      iVar16 = 0xf;
+    auVar19 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)(fVar17 * local_c4)),1);
+    if (0x10 < iVar13) {
+      iVar13 = 0x10;
     }
-    local_70 = iVar15;
-    local_6c = iVar14;
-    local_68 = iVar16;
-    if ((0 < (int)local_10c) && (uVar10 = iVar15 * iVar14 * iVar16, local_10c < uVar10)) {
-      bVar7 = (iVar15 == 1) + 1;
-      if (iVar14 != 1) {
-        bVar7 = iVar15 == 1;
+    iVar15 = 1;
+    if (1 < (int)auVar19._0_4_) {
+      iVar15 = (int)auVar19._0_4_;
+    }
+    if (0xf < iVar15) {
+      iVar15 = 0xf;
+    }
+    local_70 = iVar14;
+    local_6c = iVar13;
+    local_68 = iVar15;
+    if ((0 < (int)local_10c) && (uVar9 = iVar14 * iVar13 * iVar15, local_10c < uVar9)) {
+      bVar6 = (iVar14 == 1) + 1;
+      if (iVar13 != 1) {
+        bVar6 = iVar14 == 1;
       }
-      bVar1 = bVar7 + 1;
-      if (iVar16 != 1) {
-        bVar1 = bVar7;
+      bVar1 = bVar6 + 1;
+      if (iVar15 != 1) {
+        bVar1 = bVar6;
       }
-      fVar19 = powf((float)local_10c / (float)uVar10,1.0 / (3.0 - (float)bVar1));
-      auVar20._0_12_ = ZEXT812(0);
-      auVar20._12_4_ = 0;
-      auVar20 = vroundss_avx(auVar20,ZEXT416((uint)((float)iVar15 * fVar19)),1);
-      local_70 = (int)auVar20._0_4_;
-      if ((int)auVar20._0_4_ < 1) {
+      fVar18 = powf((float)local_10c / (float)uVar9,1.0 / (3.0 - (float)bVar1));
+      auVar19._0_12_ = ZEXT812(0);
+      auVar19._12_4_ = 0;
+      auVar19 = vroundss_avx(auVar19,ZEXT416((uint)((float)iVar14 * fVar18)),1);
+      local_70 = (int)auVar19._0_4_;
+      if ((int)auVar19._0_4_ < 1) {
         local_70 = 1;
       }
-      auVar20 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)((float)iVar14 * fVar19)),1);
-      local_6c = (int)auVar20._0_4_;
-      if ((int)auVar20._0_4_ < 1) {
+      auVar19 = vroundss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)((float)iVar13 * fVar18)),1);
+      local_6c = (int)auVar19._0_4_;
+      if ((int)auVar19._0_4_ < 1) {
         local_6c = 1;
       }
-      auVar20 = vroundss_avx(ZEXT816(0),ZEXT416((uint)((float)iVar16 * fVar19)),1);
-      local_68 = (int)auVar20._0_4_;
-      if ((int)auVar20._0_4_ < 1) {
+      auVar19 = vroundss_avx(ZEXT816(0),ZEXT416((uint)((float)iVar15 * fVar18)),1);
+      local_68 = (int)auVar19._0_4_;
+      if ((int)auVar19._0_4_ < 1) {
         local_68 = 1;
       }
     }
-    if ((param_1->flags & 2) != 0) {
-      R_LGV_ModifyDimension(param_1,&local_70);
+    if ((lgvModifier->flags & 2) != 0) {
+      R_LGV_ModifyDimension(lgvModifier,&local_70);
     }
-    iVar16 = local_68;
-    iVar14 = local_6c;
-    iVar15 = local_70;
-    uVar10 = local_68 * local_6c * local_70;
-    R_LGV_AddProbes(uVar10,lgvGlob.smpFrame);
-    uVar3 = R_LGV_AllocateHistoryEntries(uVar10);
-    uVar2 = truncate_cast<unsigned_char,int>(iVar15);
-    *(uchar *)(pvVar6 + 3) = uVar2;
+    iVar15 = local_68;
+    iVar13 = local_6c;
+    iVar14 = local_70;
+    uVar9 = local_68 * local_6c * local_70;
+    R_LGV_AddProbes(uVar9,lgvGlob.smpFrame);
+    uVar3 = R_LGV_AllocateHistoryEntries(uVar9);
     uVar2 = truncate_cast<unsigned_char,int>(iVar14);
-    *(uchar *)((longlong)pvVar6 + 0x31) = uVar2;
-    uVar2 = truncate_cast<unsigned_char,int>(iVar16);
-    *(uchar *)((longlong)pvVar6 + 0x32) = uVar2;
-    *(uint *)((longlong)pvVar6 + 0x3c) = uVar3;
-    fVar19 = (float)R_LGV_EncodeLastFrameEntryAndSetup
-                              (param_1->flags,(GpuLightGridRequestRecord *)local_108._0_8_);
-    pvVar6[4].v[0] = fVar19;
-    *(undefined1 *)((longlong)pvVar6 + 0x34) = 1;
+    *(uchar *)(transform + 3) = uVar2;
+    uVar2 = truncate_cast<unsigned_char,int>(iVar13);
+    *(uchar *)((longlong)transform + 0x31) = uVar2;
+    uVar2 = truncate_cast<unsigned_char,int>(iVar15);
+    *(uchar *)((longlong)transform + 0x32) = uVar2;
+    *(uint *)((longlong)transform + 0x3c) = uVar3;
+    fVar18 = (float)R_LGV_EncodeLastFrameEntryAndSetup
+                              (lgvModifier->flags,(GpuLightGridRequestRecord *)local_108._0_8_);
+    transform[4].v[0] = fVar18;
+    *(undefined1 *)((longlong)transform + 0x34) = 1;
     uVar4 = R_LGV_PackStaticProbeIndex(false,0,false,false);
     local_108._0_8_ = CONCAT44(local_e8.v[1],local_e8.v[0]);
-    *(uint *)((longlong)pvVar6 + 0x38) = uVar4;
+    *(uint *)((longlong)transform + 0x38) = uVar4;
     local_108.v[2] = local_e8.v[2];
-    R_LGV_CalcTransform((Bounds *)&local_d8._s_1,&local_108,local_c0.m,pvVar6);
-    if ((param_1->flags & 4) == 0) {
-      if ((param_1->flags & 1) == 0) {
-        *(undefined8 *)((longlong)pvVar6 + 0x44) = 0;
+    R_LGV_CalcTransform((Bounds *)&local_d8._s_1,&local_108,local_c0.m,transform);
+    if ((lgvModifier->flags & 4) == 0) {
+      if ((lgvModifier->flags & 1) == 0) {
+        *(undefined8 *)((longlong)transform + 0x44) = 0;
       }
       else {
-        *(undefined4 *)((longlong)pvVar6 + 0x44) = *(undefined4 *)&param_1->field1_0x4;
-        *(undefined4 *)((longlong)pvVar6 + 0x48) =
-             *(undefined4 *)((longlong)&param_1->field1_0x4 + 4);
-        fVar21 = *(float *)((longlong)&param_1->field1_0x4 + 8);
+        *(undefined4 *)((longlong)transform + 0x44) = *(undefined4 *)&lgvModifier->field1_0x4;
+        *(undefined4 *)((longlong)transform + 0x48) =
+             *(undefined4 *)((longlong)&lgvModifier->field1_0x4 + 4);
+        fVar20 = *(float *)((longlong)&lgvModifier->field1_0x4 + 8);
       }
     }
     else {
-      *(float *)((longlong)pvVar6 + 0x44) =
-           *(float *)&param_1->field1_0x4 -
+      *(float *)((longlong)transform + 0x44) =
+           *(float *)&lgvModifier->field1_0x4 -
            (local_d8.v[0] * (float)local_c0._0_4_ + local_d8.v[1] * (float)local_c0._12_4_ +
             local_d8.v[2] * (float)local_c0._24_4_ + local_e8.v[0]);
-      *(float *)((longlong)pvVar6 + 0x48) =
-           *(float *)((longlong)&param_1->field1_0x4 + 4) -
+      *(float *)((longlong)transform + 0x48) =
+           *(float *)((longlong)&lgvModifier->field1_0x4 + 4) -
            (local_d8.v[0] * (float)local_c0._4_4_ + local_d8.v[1] * (float)local_c0._16_4_ +
             local_d8.v[2] * (float)local_c0._28_4_ + local_e8.v[1]);
-      fVar21 = *(float *)((longlong)&param_1->field1_0x4 + 8) -
+      fVar20 = *(float *)((longlong)&lgvModifier->field1_0x4 + 8) -
                (local_d8.v[0] * (float)local_c0._8_4_ + local_d8.v[1] * (float)local_c0._20_4_ +
                 local_d8.v[2] * (float)local_c0._32_4_ + local_e8.v[2]);
     }
-    *(float *)((longlong)pvVar6 + 0x4c) = fVar21;
-    R_LGV_AddToEntityDebugVolume(param_2->entnum,(LightGridVolumeSrcParams *)&pvVar6->_s_1);
-    R_LGV_DumpSceneEnt(param_2,(LightGridVolumeSrcParams *)&pvVar6->_s_1);
-    GVar12.allocatedVolumeInfoSlot = local_110.allocatedVolumeInfoSlot;
+    *(float *)((longlong)transform + 0x4c) = fVar20;
+    R_LGV_AddToEntityDebugVolume(sceneEnt->entnum,(LightGridVolumeSrcParams *)&transform->_s_1);
+    R_LGV_DumpSceneEnt(sceneEnt,(LightGridVolumeSrcParams *)&transform->_s_1);
+    GVar11.allocatedVolumeInfoSlot = local_110.allocatedVolumeInfoSlot;
   }
-  uVar5 = DObjGetNumModels(param_2->obj);
+  uVar5 = DObjGetNumModels(sceneEnt->obj);
   uVar4 = 0x80;
   if ((int)uVar5 < 0x80) {
     uVar4 = uVar5;
   }
-  lVar8 = (longlong)(int)uVar4;
+  lVar7 = (longlong)(int)uVar4;
   if (0 < (int)uVar4) {
-    for (; lVar8 != 0; lVar8 = lVar8 + -1) {
-      (local_f8->lgv).allocatedVolumeInfoSlot = GVar12.allocatedVolumeInfoSlot;
+    for (; lVar7 != 0; lVar7 = lVar7 + -1) {
+      (local_f8->lgv).allocatedVolumeInfoSlot = GVar11.allocatedVolumeInfoSlot;
       local_f8 = local_f8 + 1;
     }
   }
   if ((local_f0 != (GpuLightGridRequestRecord *)0x0) && (0 < (int)uVar4)) {
-    if (pvVar6 == (vec4_t *)0x0) {
+    if (transform == (vec4_t *)0x0) {
       if (0 < (int)uVar4) {
-        puVar9 = &local_f0->lgvNumProbes;
+        puVar8 = &local_f0->lgvNumProbes;
         do {
-          ((GpuLightGridRequestRecord *)(puVar9 + -2))->lgvFrame = lgvGlob.globalFrame;
-          bVar17 = s_world.draw.lightGridType == GFX_LIGHTGRID_TYPE_MULTI;
-          *puVar9 = uVar10;
+          ((GpuLightGridRequestRecord *)(puVar8 + -2))->lgvFrame = lgvGlob.globalFrame;
+          bVar16 = s_world.draw.lightGridType == GFX_LIGHTGRID_TYPE_MULTI;
+          *puVar8 = uVar9;
           uVar5 = uVar3;
-          if (bVar17) {
-            uVar5 = GVar12.allocatedVolumeInfoSlot;
+          if (bVar16) {
+            uVar5 = GVar11.allocatedVolumeInfoSlot;
           }
-          puVar9[1] = 1;
-          lVar13 = lVar13 + 1;
-          puVar9[-1] = uVar5;
-          puVar9 = puVar9 + 4;
-        } while (lVar13 < (int)uVar4);
+          puVar8[1] = 1;
+          lVar12 = lVar12 + 1;
+          puVar8[-1] = uVar5;
+          puVar8 = puVar8 + 4;
+        } while (lVar12 < (int)uVar4);
       }
     }
     else {
-      uVar11 = (ulonglong)uVar4;
-      puVar9 = &local_f0->lgvNumProbes;
+      uVar10 = (ulonglong)uVar4;
+      puVar8 = &local_f0->lgvNumProbes;
       do {
-        ((GpuLightGridRequestRecord *)(puVar9 + -2))->lgvFrame = lgvGlob.globalFrame;
-        bVar17 = s_world.draw.lightGridType == GFX_LIGHTGRID_TYPE_MULTI;
-        *puVar9 = uVar10;
+        ((GpuLightGridRequestRecord *)(puVar8 + -2))->lgvFrame = lgvGlob.globalFrame;
+        bVar16 = s_world.draw.lightGridType == GFX_LIGHTGRID_TYPE_MULTI;
+        *puVar8 = uVar9;
         uVar4 = uVar3;
-        if (bVar17) {
-          uVar4 = GVar12.allocatedVolumeInfoSlot;
+        if (bVar16) {
+          uVar4 = GVar11.allocatedVolumeInfoSlot;
         }
-        puVar9[-1] = uVar4;
-        puVar9[1] = (uint)*(byte *)((longlong)pvVar6 + 0x34);
-        uVar11 = uVar11 - 1;
-        puVar9 = puVar9 + 4;
-      } while (uVar11 != 0);
+        puVar8[-1] = uVar4;
+        puVar8[1] = (uint)*(byte *)((longlong)transform + 0x34);
+        uVar10 = uVar10 - 1;
+        puVar8 = puVar8 + 4;
+      } while (uVar10 != 0);
     }
   }
   return;
@@ -4052,9 +4063,9 @@ R_LGV_PrepareVolumeInfo_SceneEnt_UseEntBounds
 
 void __cdecl
 R_LGV_PrepareVolumeInfo_SceneEnt
-          (LightGridVolumeModifier *param_1,GfxSceneEntity *param_2,
-          GfxModelLightingProbeInfo *param_3,GpuLightGridRequestRecord *param_4,
-          GpuLightGridRequestRecord *param_5)
+          (LightGridVolumeModifier *lgvModifier,GfxSceneEntity *sceneEnt,
+          GfxModelLightingProbeInfo *lightingInfo,GpuLightGridRequestRecord *request,
+          GpuLightGridRequestRecord *lastRequest)
 
 {
   bool bVar1;
@@ -4062,25 +4073,28 @@ R_LGV_PrepareVolumeInfo_SceneEnt
   
   bVar1 = R_GpuLightGrid_DataAvailable();
   if (bVar1) {
-    uVar2 = DObjGetNumModels(param_2->obj);
+    uVar2 = DObjGetNumModels(sceneEnt->obj);
     if (0x7f < uVar2) {
-      DObjGetNumModels(param_2->obj);
+      DObjGetNumModels(sceneEnt->obj);
       R_WarnOncePerFrame(R_WARN_MODEL_SH_LIGHTING_SCENEENT_MAX_MODELCOUNT);
     }
-    if ((param_1->flags & 8) == 0) {
-      if ((param_1->flags & 0x20) == 0) {
-        R_LGV_PrepareVolumeInfo_SceneEnt_CombineModels(param_1,param_2,param_3,param_4,param_5);
+    if ((lgvModifier->flags & 8) == 0) {
+      if ((lgvModifier->flags & 0x20) == 0) {
+        R_LGV_PrepareVolumeInfo_SceneEnt_CombineModels
+                  (lgvModifier,sceneEnt,lightingInfo,request,lastRequest);
       }
       else {
-        R_LGV_PrepareVolumeInfo_SceneEnt_ExplodeModels(param_1,param_2,param_3,param_4,param_5);
+        R_LGV_PrepareVolumeInfo_SceneEnt_ExplodeModels
+                  (lgvModifier,sceneEnt,lightingInfo,request,lastRequest);
       }
     }
     else {
-      R_LGV_PrepareVolumeInfo_SceneEnt_UseEntBounds(param_1,param_2,param_3,param_4,param_5);
+      R_LGV_PrepareVolumeInfo_SceneEnt_UseEntBounds
+                (lgvModifier,sceneEnt,lightingInfo,request,lastRequest);
     }
     if ((-1 < (r_lgvDebugEnt->current).integer) &&
-       ((r_lgvDebugEnt->current).integer == param_2->entnum)) {
-      lgvGlob.frameData[lgvGlob.smpFrame].debugSceneEnt = param_2;
+       ((r_lgvDebugEnt->current).integer == sceneEnt->entnum)) {
+      lgvGlob.frameData[lgvGlob.smpFrame].debugSceneEnt = sceneEnt;
     }
   }
   return;
@@ -4108,30 +4122,30 @@ R_LGV_PrepareVolumeInfo_SceneEnt
 
 void __cdecl
 R_LGV_PrepareVolumeInfo_SceneModel
-          (LightGridVolumeModifier *param_1,GfxSceneModel *param_2,
-          GfxModelLightingProbeInfo *param_3,GpuLightGridRequestRecord *param_4,
-          GpuLightGridRequestRecord *param_5)
+          (LightGridVolumeModifier *lgvModifier,GfxSceneModel *sceneModel,
+          GfxModelLightingProbeInfo *lightingInfo,GpuLightGridRequestRecord *request,
+          GpuLightGridRequestRecord *lastRequest)
 
 {
-  XModel *pXVar1;
-  bool bVar2;
-  uint uVar3;
-  LightGridVolumeSrcParams *pLVar4;
+  XModel *model;
+  bool bVar1;
+  uint materialLod;
+  LightGridVolumeSrcParams *params;
   undefined1 auStackY_b8 [32];
   tmat33_t<vec3_t> local_78;
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_b8;
-  bVar2 = R_GpuLightGrid_DataAvailable();
-  if (bVar2) {
-    pXVar1 = param_2->model;
-    uVar3 = XModelGetIntegerMaterialLod(param_2->materialLod);
-    UnitQuatToAxis((vec4_t *)&param_2->placement,&local_78);
-    pLVar4 = R_LGV_PrepareVolumeInfo_Model
-                       (param_1,pXVar1,&(param_2->placement).base.origin,&local_78,uVar3,param_3,
-                        param_4,param_5);
-    if (pLVar4 != (LightGridVolumeSrcParams *)0x0) {
-      R_LGV_AddToEntityDebugVolume(param_2->entnum,pLVar4);
+  bVar1 = R_GpuLightGrid_DataAvailable();
+  if (bVar1) {
+    model = sceneModel->model;
+    materialLod = XModelGetIntegerMaterialLod(sceneModel->materialLod);
+    UnitQuatToAxis((vec4_t *)&sceneModel->placement,&local_78);
+    params = R_LGV_PrepareVolumeInfo_Model
+                       (lgvModifier,model,&(sceneModel->placement).base.origin,&local_78,materialLod
+                        ,lightingInfo,request,lastRequest);
+    if (params != (LightGridVolumeSrcParams *)0x0) {
+      R_LGV_AddToEntityDebugVolume(sceneModel->entnum,params);
     }
   }
   return;
@@ -4163,9 +4177,9 @@ R_LGV_PrepareVolumeInfo_SceneModel
 
 void __cdecl
 R_LGV_PrepareVolumeInfo_DynModel
-          (LightGridVolumeModifier *param_1,uint param_2,XModel *param_3,uint param_4,
-          GfxPlacement *param_5,GfxModelLightingProbeInfo *param_6,
-          GpuLightGridRequestRecord *param_7,GpuLightGridRequestRecord *param_8)
+          (LightGridVolumeModifier *lgvModifier,uint mapEntLookup,XModel *probeModel,
+          uint materialLod,GfxPlacement *pose,GfxModelLightingProbeInfo *lightingInfo,
+          GpuLightGridRequestRecord *request,GpuLightGridRequestRecord *lastRequest)
 
 {
   bool bVar1;
@@ -4177,14 +4191,17 @@ R_LGV_PrepareVolumeInfo_DynModel
   local_40 = __security_cookie ^ (ulonglong)auStackY_b8;
   bVar1 = R_GpuLightGrid_DataAvailable();
   if (bVar1) {
-    UnitQuatToAxis(&param_5->quat,&local_68);
-    if (((param_1->flags & 0x200) != 0) && (s_world.gfxMapEntLookup[param_2].portalGISlot != -1)) {
-      local_78._0_8_ = *(undefined8 *)&param_5->quat;
-      local_78._8_8_ = *(undefined8 *)((longlong)&param_5->quat + 8);
-      R_UpdateDLS_Quat(&local_78,s_world.gfxMapEntLookup[param_2].portalGISlot,lgvGlob.smpFrame);
+    UnitQuatToAxis(&pose->quat,&local_68);
+    if (((lgvModifier->flags & 0x200) != 0) &&
+       (s_world.gfxMapEntLookup[mapEntLookup].portalGISlot != -1)) {
+      local_78._0_8_ = *(undefined8 *)&pose->quat;
+      local_78._8_8_ = *(undefined8 *)((longlong)&pose->quat + 8);
+      R_UpdateDLS_Quat(&local_78,s_world.gfxMapEntLookup[mapEntLookup].portalGISlot,lgvGlob.smpFrame
+                      );
     }
     R_LGV_PrepareVolumeInfo_Model
-              (param_1,param_3,&param_5->origin,&local_68,param_4,param_6,param_7,param_8);
+              (lgvModifier,probeModel,&pose->origin,&local_68,materialLod,lightingInfo,request,
+               lastRequest);
   }
   return;
 }
@@ -4210,13 +4227,13 @@ R_LGV_PrepareVolumeInfo_DynModel
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-uint __cdecl R_LGV_PrepareVolumeInfo(vec3_t *param_1)
+uint __cdecl R_LGV_PrepareVolumeInfo(vec3_t *samplePos)
 
 {
   bool bVar1;
   uchar uVar2;
   uint uVar3;
-  vec4_t *pvVar4;
+  vec4_t *transform;
   undefined1 auStack_68 [32];
   uint local_48 [4];
   vec3_t local_38;
@@ -4229,31 +4246,31 @@ uint __cdecl R_LGV_PrepareVolumeInfo(vec3_t *param_1)
     return 0xffff;
   }
   local_48[0] = 0;
-  pvVar4 = R_LGV_AllocateVolumeInfo_Dynamic((int *)local_48)->m_volumeTransform;
+  transform = R_LGV_AllocateVolumeInfo_Dynamic((int *)local_48)->m_volumeTransform;
   uVar3 = 0;
-  if (pvVar4 != (vec4_t *)0x0) {
+  if (transform != (vec4_t *)0x0) {
     uVar2 = truncate_cast<unsigned_char,int>(1);
-    *(uchar *)(pvVar4 + 3) = uVar2;
+    *(uchar *)(transform + 3) = uVar2;
     uVar2 = truncate_cast<unsigned_char,int>(1);
-    *(uchar *)((longlong)pvVar4 + 0x31) = uVar2;
+    *(uchar *)((longlong)transform + 0x31) = uVar2;
     uVar2 = truncate_cast<unsigned_char,int>(1);
-    *(uchar *)((longlong)pvVar4 + 0x32) = uVar2;
+    *(uchar *)((longlong)transform + 0x32) = uVar2;
     R_LGV_AddProbes(1,lgvGlob.smpFrame);
     uVar3 = R_LGV_AllocateHistoryEntries(1);
-    *(uint *)((longlong)pvVar4 + 0x3c) = uVar3;
-    pvVar4[4].v[0] = 9.18341e-41;
-    *(undefined1 *)((longlong)pvVar4 + 0x34) = 1;
+    *(uint *)((longlong)transform + 0x3c) = uVar3;
+    transform[4].v[0] = 9.18341e-41;
+    *(undefined1 *)((longlong)transform + 0x34) = 1;
     uVar3 = R_LGV_PackStaticProbeIndex(false,0,false,false);
-    *(uint *)((longlong)pvVar4 + 0x38) = uVar3;
-    local_38.v[2] = param_1->v[2];
+    *(uint *)((longlong)transform + 0x38) = uVar3;
+    local_38.v[2] = samplePos->v[2];
     local_28._0_8_ = 0;
     local_28._8_8_ = 0x3f00000000000000;
-    local_38._0_8_ = *(undefined8 *)param_1;
+    local_38._0_8_ = *(undefined8 *)samplePos;
     local_28._16_4_ = 0.5;
     local_28._20_4_ = 0.5;
-    R_LGV_CalcTransform((Bounds *)local_28,&local_38,identityMatrix33.m,pvVar4);
-    *(undefined8 *)((longlong)pvVar4 + 0x44) = 0;
-    *(undefined4 *)((longlong)pvVar4 + 0x4c) = 0;
+    R_LGV_CalcTransform((Bounds *)local_28,&local_38,identityMatrix33.m,transform);
+    *(undefined8 *)((longlong)transform + 0x44) = 0;
+    *(undefined4 *)((longlong)transform + 0x4c) = 0;
     uVar3 = local_48[0];
   }
   return uVar3;
@@ -4262,7 +4279,7 @@ uint __cdecl R_LGV_PrepareVolumeInfo(vec3_t *param_1)
 
 // 140B20550  R_LGV_GetInverseVolumeTransform  (gfx_d3d/r_lightgrid_volumes.cpp:2086)
 
-void __cdecl R_LGV_GetInverseVolumeTransform(vec4_t *param_1,vec4_t *param_2)
+void __cdecl R_LGV_GetInverseVolumeTransform(vec4_t *transform,vec4_t *invTransform)
 
 {
   float fVar1;
@@ -4283,49 +4300,53 @@ void __cdecl R_LGV_GetInverseVolumeTransform(vec4_t *param_1,vec4_t *param_2)
   uint uVar16;
   longlong lVar17;
   
-  fVar1 = *(float *)((longlong)param_1 + 0x24);
-  fVar2 = *(float *)((longlong)param_1 + 0x14);
-  fVar3 = param_1->v[1];
-  fVar4 = *(float *)((longlong)param_1 + 0x1c);
-  fVar5 = *(float *)((longlong)param_1 + 0x18);
-  fVar6 = param_1->v[2];
-  fVar7 = *(float *)((longlong)param_1 + 0x28);
+  fVar1 = *(float *)((longlong)transform + 0x24);
+  fVar2 = *(float *)((longlong)transform + 0x14);
+  fVar3 = transform->v[1];
+  fVar4 = *(float *)((longlong)transform + 0x1c);
+  fVar5 = *(float *)((longlong)transform + 0x18);
+  fVar6 = transform->v[2];
+  fVar7 = *(float *)((longlong)transform + 0x28);
   fVar13 = fVar2 * fVar7 - fVar5 * fVar1;
-  fVar8 = param_1[2].v[0];
-  fVar9 = param_1[1].v[0];
-  fVar10 = param_1->v[0];
-  fVar11 = param_1->v[3];
-  fVar12 = *(float *)((longlong)param_1 + 0x2c);
-  param_2->v[0] = fVar13;
+  fVar8 = transform[2].v[0];
+  fVar9 = transform[1].v[0];
+  fVar10 = transform->v[0];
+  fVar11 = transform->v[3];
+  fVar12 = *(float *)((longlong)transform + 0x2c);
+  invTransform->v[0] = fVar13;
   fVar14 = fVar9 * fVar7 - fVar8 * fVar5;
   fVar15 = fVar9 * fVar1 - fVar8 * fVar2;
-  param_2->v[1] =
-       param_1->v[2] * *(float *)((longlong)param_1 + 0x24) -
-       param_1->v[1] * *(float *)((longlong)param_1 + 0x28);
-  param_2->v[2] =
-       *(float *)((longlong)param_1 + 0x18) * param_1->v[1] -
-       *(float *)((longlong)param_1 + 0x14) * param_1->v[2];
-  param_2->v[3] =
+  invTransform->v[1] =
+       transform->v[2] * *(float *)((longlong)transform + 0x24) -
+       transform->v[1] * *(float *)((longlong)transform + 0x28);
+  invTransform->v[2] =
+       *(float *)((longlong)transform + 0x18) * transform->v[1] -
+       *(float *)((longlong)transform + 0x14) * transform->v[2];
+  invTransform->v[3] =
        ((fVar7 * fVar3 - fVar6 * fVar1) * fVar4 - fVar13 * fVar11) -
        (fVar5 * fVar3 - fVar6 * fVar2) * fVar12;
-  param_2[1].v[0] =
-       param_1[2].v[0] * *(float *)((longlong)param_1 + 0x18) -
-       param_1[1].v[0] * *(float *)((longlong)param_1 + 0x28);
-  *(float *)((longlong)param_2 + 0x14) =
-       param_1->v[0] * *(float *)((longlong)param_1 + 0x28) - param_1[2].v[0] * param_1->v[2];
-  *(float *)((longlong)param_2 + 0x18) =
-       param_1[1].v[0] * param_1->v[2] - *(float *)((longlong)param_1 + 0x18) * param_1->v[0];
-  *(float *)((longlong)param_2 + 0x1c) =
+  invTransform[1].v[0] =
+       transform[2].v[0] * *(float *)((longlong)transform + 0x18) -
+       transform[1].v[0] * *(float *)((longlong)transform + 0x28);
+  *(float *)((longlong)invTransform + 0x14) =
+       transform->v[0] * *(float *)((longlong)transform + 0x28) -
+       transform[2].v[0] * transform->v[2];
+  *(float *)((longlong)invTransform + 0x18) =
+       transform[1].v[0] * transform->v[2] -
+       *(float *)((longlong)transform + 0x18) * transform->v[0];
+  *(float *)((longlong)invTransform + 0x1c) =
        (fVar14 * fVar11 - (fVar7 * fVar10 - fVar8 * fVar6) * fVar4) +
        (fVar5 * fVar10 - fVar9 * fVar6) * fVar12;
-  param_2[2].v[0] =
-       param_1[1].v[0] * *(float *)((longlong)param_1 + 0x24) -
-       param_1[2].v[0] * *(float *)((longlong)param_1 + 0x14);
-  *(float *)((longlong)param_2 + 0x24) =
-       param_1[2].v[0] * param_1->v[1] - *(float *)((longlong)param_1 + 0x24) * param_1->v[0];
-  *(float *)((longlong)param_2 + 0x28) =
-       *(float *)((longlong)param_1 + 0x14) * param_1->v[0] - param_1[1].v[0] * param_1->v[1];
-  *(float *)((longlong)param_2 + 0x2c) =
+  invTransform[2].v[0] =
+       transform[1].v[0] * *(float *)((longlong)transform + 0x24) -
+       transform[2].v[0] * *(float *)((longlong)transform + 0x14);
+  *(float *)((longlong)invTransform + 0x24) =
+       transform[2].v[0] * transform->v[1] -
+       *(float *)((longlong)transform + 0x24) * transform->v[0];
+  *(float *)((longlong)invTransform + 0x28) =
+       *(float *)((longlong)transform + 0x14) * transform->v[0] -
+       transform[1].v[0] * transform->v[1];
+  *(float *)((longlong)invTransform + 0x2c) =
        ((fVar10 * fVar1 - fVar8 * fVar3) * fVar4 - fVar15 * fVar11) -
        (fVar10 * fVar2 - fVar9 * fVar3) * fVar12;
   lVar17 = 3;
@@ -4339,8 +4360,9 @@ void __cdecl R_LGV_GetInverseVolumeTransform(vec4_t *param_1,vec4_t *param_2)
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      param_2->v[0] = param_2->v[0] / ((fVar13 * fVar10 - fVar14 * fVar3) + fVar15 * fVar6);
-      param_2 = (vec4_t *)(param_2->v + 1);
+      invTransform->v[0] =
+           invTransform->v[0] / ((fVar13 * fVar10 - fVar14 * fVar3) + fVar15 * fVar6);
+      invTransform = (vec4_t *)(invTransform->v + 1);
       uVar16 = uVar16 + 1;
     } while ((int)uVar16 < 4);
     lVar17 = lVar17 + -1;
@@ -4395,7 +4417,7 @@ LightGridVolumesMaxUsageStats * __cdecl R_LGV_GetUsageStats(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_LGV_DebugMarkStaticLGVVisible(uint param_1,uint param_2)
+void __cdecl R_LGV_DebugMarkStaticLGVVisible(uint smpFrame,uint smodelInstanceIndex)
 
 {
   uint uVar1;
@@ -4410,8 +4432,8 @@ void __cdecl R_LGV_DebugMarkStaticLGVVisible(uint param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp",
                        0x86f,ASSERT_TYPE_ASSERT,"(rgp.world)","%s");
   }
-  if (param_2 < ((rgp.world)->smodels).instanceCount) {
-    uVar1 = ((rgp.world)->smodels).instances[param_2].lgvIndex_transientIndex;
+  if (smodelInstanceIndex < ((rgp.world)->smodels).instanceCount) {
+    uVar1 = ((rgp.world)->smodels).instances[smodelInstanceIndex].lgvIndex_transientIndex;
     if (uVar1 != 0xffffffff) {
       uVar5 = uVar1 >> 0x15;
       if (((uVar5 <= s_world.draw.transientZoneCount) &&
@@ -4424,8 +4446,9 @@ void __cdecl R_LGV_DebugMarkStaticLGVVisible(uint param_1,uint param_2)
                              "(staticVolumeIndex <= s_world.draw.transientZones[worldTransient]->gpuLightGrid.staticModelVolumeCount)"
                              ,"%s");
         }
-        lVar6 = (ulonglong)param_1 * 0x8240;
-        iVar4 = Sys_InterlockedIncrement(&lgvGlob.frameData[param_1].debugVisibleStaticVolumeCount);
+        lVar6 = (ulonglong)smpFrame * 0x8240;
+        iVar4 = Sys_InterlockedIncrement(&lgvGlob.frameData[smpFrame].debugVisibleStaticVolumeCount)
+        ;
         iVar4 = iVar4 + -1;
         if (iVar4 < 0x1000) {
           *(uint *)(lVar6 + 0x149e73ff0 + (longlong)iVar4 * 8) = uVar1 & 0x1fffff;
@@ -4453,8 +4476,8 @@ void __cdecl R_LGV_DebugMarkStaticLGVVisible(uint param_1,uint param_2)
 
 void __cdecl
 R_LGV_DrawSingleVolume<unsigned_char>
-          (vec3_t *param_1,vec4_t *param_2,vec3_t *param_3,uchar *param_4,int param_5,bool param_6,
-          bool param_7)
+          (vec3_t *cameraPos,vec4_t *volumeTransform,vec3_t *samplingOffset,uchar *volumeSize,
+          int volumeIndex,bool drawInfo,bool volumeIsStatic)
 
 {
   vec4_t *pvVar1;
@@ -4485,7 +4508,7 @@ R_LGV_DrawSingleVolume<unsigned_char>
   
   uStack_30 = 0x140b175b9;
   local_58 = __security_cookie ^ (ulonglong)auStackY_1148;
-  R_LGV_GetInverseVolumeTransform(param_2,&local_1088);
+  R_LGV_GetInverseVolumeTransform(volumeTransform,&local_1088);
   local_10b0._0_4_ = local_1088.v[0];
   local_10b0._8_4_ = local_1068;
   local_10b0._4_4_ = local_1078;
@@ -4509,12 +4532,13 @@ R_LGV_DrawSingleVolume<unsigned_char>
   local_10f8.v[1] = local_10e8.v[1];
   local_10f8.v[2] = local_10e8.v[2];
   CG_DebugStar(&local_10f8,&colorYellow,1,0);
-  if ((param_6) &&
-     (fVar2 = (local_10f8.v[1] - param_1->v[1]) * (local_10f8.v[1] - param_1->v[1]) +
-              (local_10f8.v[0] - param_1->v[0]) * (local_10f8.v[0] - param_1->v[0]) +
-              (local_10f8.v[2] - param_1->v[2]) * (local_10f8.v[2] - param_1->v[2]),
+  if ((drawInfo) &&
+     (fVar2 = (local_10f8.v[1] - cameraPos->v[1]) * (local_10f8.v[1] - cameraPos->v[1]) +
+              (local_10f8.v[0] - cameraPos->v[0]) * (local_10f8.v[0] - cameraPos->v[0]) +
+              (local_10f8.v[2] - cameraPos->v[2]) * (local_10f8.v[2] - cameraPos->v[2]),
      fVar2 < 250000.0)) {
-    if ((param_3->v[0] == 0.0) && ((param_3->v[1] == 0.0 && (param_3->v[2] == 0.0)))) {
+    if ((samplingOffset->v[0] == 0.0) &&
+       ((samplingOffset->v[1] == 0.0 && (samplingOffset->v[2] == 0.0)))) {
       local_1058[0] = '\0';
     }
     else {
@@ -4522,7 +4546,7 @@ R_LGV_DrawSingleVolume<unsigned_char>
     }
     Com_sprintf(local_858,0x800,"%s size:(%ux%ux%u) %s idx:%i");
     pvVar1 = &colorGreen;
-    if (param_7) {
+    if (volumeIsStatic) {
       pvVar1 = &colorBlue;
     }
     local_10d8._0_8_ = *(undefined8 *)pvVar1;
@@ -4544,8 +4568,8 @@ R_LGV_DrawSingleVolume<unsigned_char>
 
 void __cdecl
 R_LGV_DrawSingleVolume<unsigned_short>
-          (vec3_t *param_1,vec4_t *param_2,vec3_t *param_3,ushort *param_4,int param_5,bool param_6,
-          bool param_7)
+          (vec3_t *cameraPos,vec4_t *volumeTransform,vec3_t *samplingOffset,ushort *volumeSize,
+          int volumeIndex,bool drawInfo,bool volumeIsStatic)
 
 {
   vec4_t *pvVar1;
@@ -4576,7 +4600,7 @@ R_LGV_DrawSingleVolume<unsigned_short>
   
   uStack_30 = 0x140b17999;
   local_58 = __security_cookie ^ (ulonglong)auStackY_1148;
-  R_LGV_GetInverseVolumeTransform(param_2,&local_1088);
+  R_LGV_GetInverseVolumeTransform(volumeTransform,&local_1088);
   local_10b0._0_4_ = local_1088.v[0];
   local_10b0._8_4_ = local_1068;
   local_10b0._4_4_ = local_1078;
@@ -4600,12 +4624,13 @@ R_LGV_DrawSingleVolume<unsigned_short>
   local_10f8.v[1] = local_10e8.v[1];
   local_10f8.v[2] = local_10e8.v[2];
   CG_DebugStar(&local_10f8,&colorYellow,1,0);
-  if ((param_6) &&
-     (fVar2 = (local_10f8.v[1] - param_1->v[1]) * (local_10f8.v[1] - param_1->v[1]) +
-              (local_10f8.v[0] - param_1->v[0]) * (local_10f8.v[0] - param_1->v[0]) +
-              (local_10f8.v[2] - param_1->v[2]) * (local_10f8.v[2] - param_1->v[2]),
+  if ((drawInfo) &&
+     (fVar2 = (local_10f8.v[1] - cameraPos->v[1]) * (local_10f8.v[1] - cameraPos->v[1]) +
+              (local_10f8.v[0] - cameraPos->v[0]) * (local_10f8.v[0] - cameraPos->v[0]) +
+              (local_10f8.v[2] - cameraPos->v[2]) * (local_10f8.v[2] - cameraPos->v[2]),
      fVar2 < 250000.0)) {
-    if ((param_3->v[0] == 0.0) && ((param_3->v[1] == 0.0 && (param_3->v[2] == 0.0)))) {
+    if ((samplingOffset->v[0] == 0.0) &&
+       ((samplingOffset->v[1] == 0.0 && (samplingOffset->v[2] == 0.0)))) {
       local_1058[0] = '\0';
     }
     else {
@@ -4613,7 +4638,7 @@ R_LGV_DrawSingleVolume<unsigned_short>
     }
     Com_sprintf(local_858,0x800,"%s size:(%ux%ux%u) %s idx:%i");
     pvVar1 = &colorGreen;
-    if (param_7) {
+    if (volumeIsStatic) {
       pvVar1 = &colorBlue;
     }
     local_10d8._0_8_ = *(undefined8 *)pvVar1;
@@ -4655,7 +4680,7 @@ R_LGV_DrawSingleVolume<unsigned_short>
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 
-void __cdecl R_LGV_DrawVolumes(vec3_t *param_1)
+void __cdecl R_LGV_DrawVolumes(vec3_t *cameraPos)
 
 {
   int iVar1;
@@ -4696,10 +4721,10 @@ void __cdecl R_LGV_DrawVolumes(vec3_t *param_1)
       pGVar3 = (pGVar2->gpuLightGrid).staticModelVolumes;
       auVar13 = vunpcklps_avx(auVar13,auVar13);
       local_b8._0_8_ = auVar13._0_8_;
-      local_a8._0_8_ = *(undefined8 *)param_1;
+      local_a8._0_8_ = *(undefined8 *)cameraPos;
       local_48[0].v[2] = 0.0;
       local_b8.v[2] = 0.0;
-      local_a8.v[2] = param_1->v[2];
+      local_a8.v[2] = cameraPos->v[2];
       R_LGV_DrawSingleVolume<unsigned_short>
                 (&local_a8,pGVar3[uVar6].volumeTransform,&local_b8,pGVar3[uVar6].m_volumeSize,uVar6,
                  true,true);
@@ -4714,8 +4739,8 @@ void __cdecl R_LGV_DrawVolumes(vec3_t *param_1)
       pvVar8 = lgvGlob.frameData[uVar4].lightGridVolumeSrcParams[*piVar12].m_volumeTransform;
       local_98.v[2] = *(float *)((longlong)pvVar8 + 0x4c);
       local_98._0_8_ = *(undefined8 *)((longlong)pvVar8 + 0x44);
-      local_88.v[2] = param_1->v[2];
-      local_88._0_8_ = *(undefined8 *)param_1;
+      local_88.v[2] = cameraPos->v[2];
+      local_88._0_8_ = *(undefined8 *)cameraPos;
       R_LGV_DrawSingleVolume<unsigned_char>
                 (&local_88,pvVar8,&local_98,(uchar *)(pvVar8 + 3),*piVar12,true,
                  SUB41((uint)*(undefined4 *)((longlong)pvVar8 + 0x38) >> 0x1f,0));
@@ -4735,8 +4760,8 @@ void __cdecl R_LGV_DrawVolumes(vec3_t *param_1)
                  uVar11);
         local_78._0_8_ = *(undefined8 *)((longlong)pvVar8 + 0x44);
         local_78.v[2] = *(float *)((longlong)pvVar8 + 0x4c);
-        local_68._0_8_ = *(undefined8 *)param_1;
-        local_68.v[2] = param_1->v[2];
+        local_68._0_8_ = *(undefined8 *)cameraPos;
+        local_68.v[2] = cameraPos->v[2];
         R_LGV_DrawSingleVolume<unsigned_char>
                   (&local_68,pvVar8,&local_78,(uchar *)(pvVar8 + 3),(int)uVar10,true,false);
         uVar10 = (ulonglong)((int)uVar10 + 1);
@@ -4756,9 +4781,9 @@ void __cdecl R_LGV_DrawVolumes(vec3_t *param_1)
           pGVar3 = (pGVar2->gpuLightGrid).staticModelVolumes;
           auVar13 = vunpcklps_avx(auVar14._0_16_,auVar14._0_16_);
           local_58._0_8_ = auVar13._0_8_;
-          local_48[0]._0_8_ = *(undefined8 *)param_1;
+          local_48[0]._0_8_ = *(undefined8 *)cameraPos;
           local_68.v[2] = (float)auVar14._0_4_;
-          local_48[0]._8_4_ = param_1->v[2];
+          local_48[0]._8_4_ = cameraPos->v[2];
           local_58.v[2] = local_68.v[2];
           R_LGV_DrawSingleVolume<unsigned_short>
                     (local_48,pGVar3[uVar6].volumeTransform,&local_58,pGVar3[uVar6].m_volumeSize,
@@ -4802,49 +4827,50 @@ void __cdecl R_LGV_DrawVolumes(vec3_t *param_1)
 
 void __cdecl
 R_LGV_DrawProbesInternal
-          (GfxCmdBufContext *param_1,GfxViewInfo *param_2,LightGridVolumeFrameData *param_3,
-          LightGridVolumeGfxBuffers *param_4,int param_5,int param_6,int param_7,bool param_8)
+          (GfxCmdBufContext *context,GfxViewInfo *viewInfo,LightGridVolumeFrameData *frameData,
+          LightGridVolumeGfxBuffers *gfxBuffers,int lightGridVolumesDebugMode,int sphereIndexShift,
+          int numSpheresToRender,bool drawStatic)
 
 {
   bool bVar1;
   int *piVar2;
-  Material *pMVar3;
+  Material *material;
   GfxCmdBufContext local_18;
   
-  pMVar3 = rgp.gpuLightGridVolumesDebugMaterial;
-  if (param_8) {
-    pMVar3 = rgp.gpuLightGridVolumesDebugStaticMaterial;
+  material = rgp.gpuLightGridVolumesDebugMaterial;
+  if (drawStatic) {
+    material = rgp.gpuLightGridVolumesDebugStaticMaterial;
   }
-  bVar1 = R_BeginMaterial(param_1->state,pMVar3,TECHNIQUE_DEFAULT);
+  bVar1 = R_BeginMaterial(context->state,material,TECHNIQUE_DEFAULT);
   if (bVar1) {
-    local_18.source = param_1->source;
-    local_18.state = param_1->state;
+    local_18.source = context->source;
+    local_18.state = context->state;
     bVar1 = R_SetupPass(&local_18);
     if (bVar1) {
-      piVar2 = R_BeginWrappedBufferDataWrite(&param_4->lgvDebugDataBuffer);
-      *piVar2 = param_5 + -1;
-      piVar2[1] = (int)param_3->lgvSamplingSafeZone;
-      piVar2[2] = param_6;
-      R_EndWrappedBufferDataWrite(&param_4->lgvDebugDataBuffer);
-      local_18.source = param_1->source;
-      local_18.state = param_1->state;
+      piVar2 = R_BeginWrappedBufferDataWrite(&gfxBuffers->lgvDebugDataBuffer);
+      *piVar2 = lightGridVolumesDebugMode + -1;
+      piVar2[1] = (int)frameData->lgvSamplingSafeZone;
+      piVar2[2] = sphereIndexShift;
+      R_EndWrappedBufferDataWrite(&gfxBuffers->lgvDebugDataBuffer);
+      local_18.source = context->source;
+      local_18.state = context->state;
       R_SetupPassStableArgsInternal
                 (&local_18,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp(2371)");
-      local_18.source = param_1->source;
-      local_18.state = param_1->state;
+      local_18.source = context->source;
+      local_18.state = context->state;
       R_SetupPassPerObjectArgsInternal
                 (&local_18,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp(2372)");
-      local_18.source = param_1->source;
-      local_18.state = param_1->state;
+      local_18.source = context->source;
+      local_18.state = context->state;
       R_SetupPassPerPrimArgsInternal
                 (&local_18,
                  "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp(2373)");
-      if (0 < param_7) {
-        local_18.source = param_1->source;
-        local_18.state = param_1->state;
-        R_GpuLightGrid_DrawDebugSpheres(&local_18,param_7);
+      if (0 < numSpheresToRender) {
+        local_18.source = context->source;
+        local_18.state = context->state;
+        R_GpuLightGrid_DrawDebugSpheres(&local_18,numSpheresToRender);
       }
     }
   }
@@ -4875,7 +4901,7 @@ R_LGV_DrawProbesInternal
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-bool __cdecl R_LGV_DrawProbes_Enabled(GfxViewInfo *param_1)
+bool __cdecl R_LGV_DrawProbes_Enabled(GfxViewInfo *viewInfo)
 
 {
   bool bVar1;
@@ -4883,7 +4909,7 @@ bool __cdecl R_LGV_DrawProbes_Enabled(GfxViewInfo *param_1)
   if ((rg.useLightGridVolumes) &&
      ((((r_lgvDrawProbes->current).integer != 0 || ((r_lgvDebugEnt->current).integer != -1)) ||
       ((r_lgvDebugSmodelId->current).integer != 0)))) {
-    bVar1 = RB_GpuLightGrid_DataAvailable(param_1);
+    bVar1 = RB_GpuLightGrid_DataAvailable(viewInfo);
     if (bVar1) {
       return true;
     }
@@ -4918,20 +4944,20 @@ bool __cdecl R_LGV_DrawProbes_Enabled(GfxViewInfo *param_1)
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "R_RT_Flags": Some values do not have unique names */
 
-void __cdecl RB_LGV_DrawProbes(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
+void __cdecl RB_LGV_DrawProbes(GfxCmdBufContext *context,GfxViewInfo *viewInfo)
 
 {
   R_RT_DepthHandle *pRVar1;
   ushort uVar2;
-  GfxCmdBufSourceState *pGVar3;
-  GfxCmdBufState *pGVar4;
-  undefined1 *puVar5;
-  undefined1 *puVar6;
-  bool bVar7;
-  R_RT_Surface *pRVar8;
-  GfxCmdBufContext *pGVar9;
-  GfxCmdBufSourceState *pGVar10;
-  GfxCmdBufState *pGVar11;
+  GfxCmdBufSourceState *source;
+  GfxCmdBufState *out;
+  undefined1 *puVar3;
+  undefined1 *puVar4;
+  bool bVar5;
+  R_RT_Surface *pRVar6;
+  GfxCmdBufContext *pGVar7;
+  GfxCmdBufSourceState *pGVar8;
+  GfxCmdBufState *pGVar9;
   undefined1 auStackY_298 [32];
   undefined1 local_268 [16];
   char *pcStack_258;
@@ -4980,61 +5006,61 @@ void __cdecl RB_LGV_DrawProbes(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
   if (((rg.useLightGridVolumes) &&
       ((((r_lgvDrawProbes->current).integer != 0 || ((r_lgvDebugEnt->current).integer != -1)) ||
        ((r_lgvDebugSmodelId->current).integer != 0)))) &&
-     (bVar7 = RB_GpuLightGrid_DataAvailable(param_2), bVar7)) {
-    pGVar3 = param_1->source;
-    pGVar4 = param_1->state;
-    R_InitCmdBufSourceState(pGVar3,&param_2->input);
-    if ((pGVar3->input).cmdBufWorker) {
-      R_LockIfGfxImmediateContext(*(GfxDevice **)&pGVar4->field_0x550);
-      R_InitCmdBufState(pGVar4);
+     (bVar5 = RB_GpuLightGrid_DataAvailable(viewInfo), bVar5)) {
+    source = context->source;
+    out = context->state;
+    R_InitCmdBufSourceState(source,&viewInfo->input);
+    if ((source->input).cmdBufWorker) {
+      R_LockIfGfxImmediateContext(*(GfxDevice **)&out->field_0x550);
+      R_InitCmdBufState(out);
     }
     else {
       R_LockGfxImmediateContext();
-      pGVar9 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_268);
-      if (pGVar4 != pGVar9->state) {
-        GfxCmdBufState::Copy(pGVar4,pGVar9->state);
+      pGVar7 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_268);
+      if (out != pGVar7->state) {
+        GfxCmdBufState::Copy(out,pGVar7->state);
       }
     }
-    memset(pGVar4->perPrimConstantState,0xff,0x140);
-    memset(pGVar4->perObjectConstantState,0xff,0x80);
-    memset(pGVar4->stableConstantState,0xff,0x118);
-    *(GfxBackEndData **)&pGVar4->field_0x9c8 = (pGVar3->input).data;
-    R_BeginViewInternal(pGVar3,&param_2->sceneDef,(GfxViewParms *)param_2,
-                        &(param_2->field0_0x0)._s_1.prevFrameViewParms);
-    R_SetViewportStruct(pGVar3,&param_2->sceneViewport);
-    local_268._0_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneColorRt;
-    local_268._8_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneColorRt.field_0x8;
-    pcStack_258 = *(char **)&(param_2->sceneRtInput).m_mainSceneColorRt.field_0x10;
-    pcStack_250 = *(char **)&(param_2->sceneRtInput).m_mainSceneColorRt.field_0x18;
-    pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)local_268);
-    uVar2 = (pRVar8->m_image).m_base.height;
-    pRVar8 = R_RT_Handle::GetSurface((R_RT_Handle *)local_268);
+    memset(out->perPrimConstantState,0xff,0x140);
+    memset(out->perObjectConstantState,0xff,0x80);
+    memset(out->stableConstantState,0xff,0x118);
+    *(GfxBackEndData **)&out->field_0x9c8 = (source->input).data;
+    R_BeginViewInternal(source,&viewInfo->sceneDef,(GfxViewParms *)viewInfo,
+                        &(viewInfo->field0_0x0)._s_1.prevFrameViewParms);
+    R_SetViewportStruct(source,&viewInfo->sceneViewport);
+    local_268._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneColorRt;
+    local_268._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x8;
+    pcStack_258 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x10;
+    pcStack_250 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x18;
+    pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)local_268);
+    uVar2 = (pRVar6->m_image).m_base.height;
+    pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)local_268);
     R_SetRenderTargetSize
-              (pGVar3,(uint)(pRVar8->m_image).m_base.width,(uint)uVar2,GFX_USE_VIEWPORT_FOR_VIEW);
-    pRVar1 = &(param_2->sceneRtInput).m_mainSceneDepthRt;
+              (source,(uint)(pRVar6->m_image).m_base.width,(uint)uVar2,GFX_USE_VIEWPORT_FOR_VIEW);
+    pRVar1 = &(viewInfo->sceneRtInput).m_mainSceneDepthRt;
     local_268._0_8_ = *(undefined8 *)pRVar1;
     local_228 = *(GfxCmdBufSourceState **)pRVar1;
-    puVar5 = &(param_2->sceneRtInput).m_mainSceneDepthRt.field_0x8;
-    local_268._8_8_ = *(undefined8 *)puVar5;
-    pGStack_220 = *(GfxCmdBufState **)puVar5;
-    puVar6 = &(param_2->sceneRtInput).m_mainSceneDepthRt.field_0x10;
-    pcStack_258 = *(char **)puVar6;
-    pcStack_218 = *(char **)puVar6;
-    puVar6 = &(param_2->sceneRtInput).m_mainSceneDepthRt.field_0x18;
-    pcStack_250 = *(char **)puVar6;
-    pcStack_210 = *(char **)puVar6;
-    local_248 = *(GfxCmdBufSourceState **)&(param_2->sceneRtInput).m_mainSceneColorRt;
-    pGStack_240 = *(GfxCmdBufState **)&(param_2->sceneRtInput).m_mainSceneColorRt.field_0x8;
-    pcStack_238 = *(char **)&(param_2->sceneRtInput).m_mainSceneColorRt.field_0x10;
-    pcStack_230 = *(char **)&(param_2->sceneRtInput).m_mainSceneColorRt.field_0x18;
-    pGVar10 = param_1->source;
-    pGVar11 = param_1->state;
+    puVar3 = &(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x8;
+    local_268._8_8_ = *(undefined8 *)puVar3;
+    pGStack_220 = *(GfxCmdBufState **)puVar3;
+    puVar4 = &(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x10;
+    pcStack_258 = *(char **)puVar4;
+    pcStack_218 = *(char **)puVar4;
+    puVar4 = &(viewInfo->sceneRtInput).m_mainSceneDepthRt.field_0x18;
+    pcStack_250 = *(char **)puVar4;
+    pcStack_210 = *(char **)puVar4;
+    local_248 = *(GfxCmdBufSourceState **)&(viewInfo->sceneRtInput).m_mainSceneColorRt;
+    pGStack_240 = *(GfxCmdBufState **)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x8;
+    pcStack_238 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x10;
+    pcStack_230 = *(char **)&(viewInfo->sceneRtInput).m_mainSceneColorRt.field_0x18;
+    pGVar8 = context->source;
+    pGVar9 = context->state;
     local_208 = local_248;
     pGStack_200 = pGStack_240;
     pcStack_1f8 = pcStack_238;
     pcStack_1f0 = pcStack_230;
     if ((short)*(undefined4 *)pRVar1 == 0) {
-      if (*(int *)puVar5 == 0) {
+      if (*(int *)puVar3 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_handle.h",0x1cf,
                            ASSERT_TYPE_ASSERT,"(depthRt)","%s");
@@ -5098,23 +5124,23 @@ void __cdecl RB_LGV_DrawProbes(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
     RStack_70._8_8_ = RStack_140._8_8_;
     RStack_70._16_8_ = RStack_140._16_8_;
     RStack_70._24_8_ = RStack_140._24_8_;
-    local_268._0_8_ = pGVar10;
-    local_268._8_8_ = pGVar11;
+    local_268._0_8_ = pGVar8;
+    local_268._8_8_ = pGVar9;
     R_SetRenderTargetsInternal
               ((GfxCmdBufContext *)local_268,(R_RT_Group *)local_118,
                "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp(2419)");
-    local_268._0_8_ = pGVar10;
-    local_268._8_8_ = pGVar11;
-    R_LGV_DrawProbes((GfxCmdBufContext *)local_268,param_2);
-    R_ResetRenderTargets(pGVar4);
-    if ((pGVar3->input).cmdBufWorker) {
-      R_ShutdownCmdBufState(pGVar4);
-      R_UnlockIfGfxImmediateContext(*(GfxDevice **)&pGVar4->field_0x550);
+    local_268._0_8_ = pGVar8;
+    local_268._8_8_ = pGVar9;
+    R_LGV_DrawProbes((GfxCmdBufContext *)local_268,viewInfo);
+    R_ResetRenderTargets(out);
+    if ((source->input).cmdBufWorker) {
+      R_ShutdownCmdBufState(out);
+      R_UnlockIfGfxImmediateContext(*(GfxDevice **)&out->field_0x550);
     }
     else {
-      pGVar9 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_268);
-      if (pGVar4 != pGVar9->state) {
-        GfxCmdBufState::Copy(pGVar9->state,pGVar4);
+      pGVar7 = RB_GetBackendCmdBufContext((GfxCmdBufContext *)local_268);
+      if (out != pGVar7->state) {
+        GfxCmdBufState::Copy(pGVar7->state,out);
         R_FlushImmediateContext();
       }
       R_UnlockGfxImmediateContext();
@@ -5153,8 +5179,8 @@ void __cdecl RB_LGV_DrawProbes(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
 
 uint __cdecl
 R_LGV_PrepareDebugProbeDirectIndexingBuffer
-          (GfxCmdBufContext *param_1,LightGridVolumeGfxBuffers *param_2,
-          DebugVisibleLightGridVolume *param_3,uint param_4)
+          (GfxCmdBufContext *context,LightGridVolumeGfxBuffers *gfxBuffers,
+          DebugVisibleLightGridVolume *volumesToRender,uint numVolumesToRender)
 
 {
   uint uVar1;
@@ -5168,15 +5194,15 @@ R_LGV_PrepareDebugProbeDirectIndexingBuffer
   int iVar9;
   int iVar10;
   
-  pvVar7 = R_BeginWrappedBufferDataWrite(&param_2->lgvDebugDirectIndexingBuffer);
+  pvVar7 = R_BeginWrappedBufferDataWrite(&gfxBuffers->lgvDebugDirectIndexingBuffer);
   uVar8 = 0;
   iVar9 = 0;
-  if (0 < (int)param_4) {
+  if (0 < (int)numVolumesToRender) {
     do {
-      uVar1 = param_3->worldTransient;
+      uVar1 = volumesToRender->worldTransient;
       if (((uVar1 <= s_world.draw.transientZoneCount) &&
           (pGVar3 = s_world.draw.transientZones[uVar1], pGVar3 != (GfxWorldTransientZone *)0x0)) &&
-         (uVar2 = param_3->index, uVar2 <= (pGVar3->gpuLightGrid).staticModelVolumeCount)) {
+         (uVar2 = volumesToRender->index, uVar2 <= (pGVar3->gpuLightGrid).staticModelVolumeCount)) {
         pGVar4 = (pGVar3->gpuLightGrid).staticModelVolumes;
         iVar10 = (uint)pGVar4[uVar2].m_volumeSize[2] * (uint)pGVar4[uVar2].m_volumeSize[1] *
                  (uint)pGVar4[uVar2].m_volumeSize[0];
@@ -5194,11 +5220,11 @@ R_LGV_PrepareDebugProbeDirectIndexingBuffer
         if (0xffff < uVar8) break;
       }
       iVar9 = iVar9 + 1;
-      param_3 = param_3 + 1;
-    } while (iVar9 < (int)param_4);
+      volumesToRender = volumesToRender + 1;
+    } while (iVar9 < (int)numVolumesToRender);
   }
 LAB_140b22411:
-  R_EndWrappedBufferDataWrite(&param_2->lgvDebugDirectIndexingBuffer);
+  R_EndWrappedBufferDataWrite(&gfxBuffers->lgvDebugDirectIndexingBuffer);
   return uVar8;
 }
 
@@ -5242,35 +5268,35 @@ LAB_140b22411:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_LGV_DrawProbes(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
+void __cdecl R_LGV_DrawProbes(GfxCmdBufContext *context,GfxViewInfo *viewInfo)
 
 {
+  int lightGridVolumesDebugMode;
   int iVar1;
-  int iVar2;
-  GfxCmdBufSourceState *pGVar3;
-  GfxCmdBufState *pGVar4;
-  GfxBackEndData *pGVar5;
-  GfxGpuLightGrid *pGVar6;
-  LightGridVolumeSrcParams *pLVar7;
-  GfxWorldTransientZone *pGVar8;
-  GfxStaticModelLightGridVolume *pGVar9;
-  bool bVar10;
-  int iVar11;
-  GfxGpuLightGrid **ppGVar12;
-  void *pvVar13;
-  int *piVar14;
+  GfxCmdBufSourceState *source;
+  GfxCmdBufState *state;
+  GfxBackEndData *pGVar2;
+  GfxGpuLightGrid *gpuLightGrid;
+  LightGridVolumeSrcParams *pLVar3;
+  GfxWorldTransientZone *pGVar4;
+  GfxStaticModelLightGridVolume *pGVar5;
+  bool bVar6;
+  int iVar7;
+  GfxGpuLightGrid **ppGVar8;
+  void *pvVar9;
+  int *piVar10;
+  uint uVar11;
+  longlong lVar12;
+  ulonglong uVar13;
+  uint numSpheresToRender;
+  LightGridVolumeFrameData *frameData;
   uint uVar15;
-  longlong lVar16;
-  ulonglong uVar17;
+  uint uVar17;
   uint uVar18;
-  LightGridVolumeFrameData *pLVar20;
-  uint uVar21;
-  uint uVar23;
-  uint uVar24;
-  ulonglong uVar25;
-  ulonglong uVar26;
-  ulonglong uVar27;
-  float fVar28;
+  ulonglong uVar19;
+  ulonglong uVar20;
+  ulonglong uVar21;
+  float sphereScale;
   undefined1 auStackY_208 [32];
   uint local_1a0 [2];
   LightGridVolumeFrameData *local_198;
@@ -5294,269 +5320,270 @@ void __cdecl R_LGV_DrawProbes(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
   GfxCmdBufContext local_78;
   GfxViewport local_68;
   ulonglong local_58;
-  ulonglong uVar19;
-  ulonglong uVar22;
+  ulonglong uVar14;
+  ulonglong uVar16;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_208;
-  pGVar3 = param_1->source;
-  pGVar4 = param_1->state;
-  iVar1 = (r_lgvDrawProbes->current).integer;
-  pGVar5 = (pGVar3->input).data;
-  iVar11 = (r_lgvDebugEnt->current).integer;
-  iVar2 = (r_lgvDebugSmodelId->current).integer;
-  uVar23 = pGVar5->shLightingIndex;
-  uVar15 = pGVar5->smpFrame;
-  pLVar20 = lgvGlob.frameData + uVar15;
-  local_198 = pLVar20;
-  R_Set3D(pGVar3);
-  if (pGVar3->viewportIsDirty) {
-    R_GetViewport(pGVar3,&local_68);
-    R_SetViewportAndScissorSeparate(pGVar4,&local_68,&local_68);
-    R_UpdateViewport(pGVar3,&local_68);
+  source = context->source;
+  state = context->state;
+  lightGridVolumesDebugMode = (r_lgvDrawProbes->current).integer;
+  pGVar2 = (source->input).data;
+  iVar7 = (r_lgvDebugEnt->current).integer;
+  iVar1 = (r_lgvDebugSmodelId->current).integer;
+  uVar17 = pGVar2->shLightingIndex;
+  uVar11 = pGVar2->smpFrame;
+  frameData = lgvGlob.frameData + uVar11;
+  local_198 = frameData;
+  R_Set3D(source);
+  if (source->viewportIsDirty) {
+    R_GetViewport(source,&local_68);
+    R_SetViewportAndScissorSeparate(state,&local_68,&local_68);
+    R_UpdateViewport(source,&local_68);
   }
-  if (pGVar4->vertDeclType != VERTDECL_GENERIC) {
-    pGVar4->pipelineStateDirty = true;
+  if (state->vertDeclType != VERTDECL_GENERIC) {
+    state->pipelineStateDirty = true;
   }
-  pGVar4->vertDeclType = VERTDECL_GENERIC;
-  if (pGVar4->depthRangeType != GFX_DEPTH_RANGE_SCENE) {
-    R_ChangeDepthRange(pGVar4,GFX_DEPTH_RANGE_SCENE);
+  state->vertDeclType = VERTDECL_GENERIC;
+  if (state->depthRangeType != GFX_DEPTH_RANGE_SCENE) {
+    R_ChangeDepthRange(state,GFX_DEPTH_RANGE_SCENE);
   }
-  if ((iVar1 == 0) || (2 < iVar1 - 3U)) {
-    if (((1 < iVar1 - 1U) && (iVar11 == -1)) && (iVar2 == 0)) {
+  if ((lightGridVolumesDebugMode == 0) || (2 < lightGridVolumesDebugMode - 3U)) {
+    if (((1 < lightGridVolumesDebugMode - 1U) && (iVar7 == -1)) && (iVar1 == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp",
                          0x9f4,ASSERT_TYPE_ASSERT,
                          "(lgvDrawProbesMode == LGV_DRAW_PROBES_LIGHTING || lgvDrawProbesMode == LGV_DRAW_PROBES_SUN_VISIBILITY || drawEntProbes || drawSmodelProbes)"
                          ,"%s");
     }
-    uVar27 = 0;
-    if ((iVar11 != -1) && (0 < lgvGlob.frameData[uVar15].entityDebugVolumeIndexCount)) {
-      piVar14 = lgvGlob.frameData[uVar15].entityDebugVolumeIndices;
-      uVar17 = uVar27;
+    uVar21 = 0;
+    if ((iVar7 != -1) && (0 < lgvGlob.frameData[uVar11].entityDebugVolumeIndexCount)) {
+      piVar10 = lgvGlob.frameData[uVar11].entityDebugVolumeIndices;
+      uVar13 = uVar21;
       do {
-        uVar19 = uVar27;
-        uVar22 = uVar27;
-        uVar25 = uVar27;
-        uVar26 = uVar27;
-        if (0 < lgvGlob.frameData[uVar15].numLightGridVolumesUsed) {
+        uVar14 = uVar21;
+        uVar16 = uVar21;
+        uVar19 = uVar21;
+        uVar20 = uVar21;
+        if (0 < lgvGlob.frameData[uVar11].numLightGridVolumesUsed) {
           do {
-            pLVar7 = pLVar20->lightGridVolumeSrcParams;
-            iVar11 = (uint)pLVar7->m_volumeSize[uVar19 + 2] * (uint)pLVar7->m_volumeSize[uVar19 + 1]
-                     * (uint)pLVar7->m_volumeSize[uVar19];
-            if (uVar25 == (longlong)*piVar14) {
-              local_178.source = param_1->source;
-              local_178.state = param_1->state;
+            pLVar3 = frameData->lightGridVolumeSrcParams;
+            iVar7 = (uint)pLVar3->m_volumeSize[uVar14 + 2] * (uint)pLVar3->m_volumeSize[uVar14 + 1]
+                    * (uint)pLVar3->m_volumeSize[uVar14];
+            if (uVar19 == (longlong)*piVar10) {
+              local_178.source = context->source;
+              local_178.state = context->state;
               R_LGV_DrawProbesInternal
-                        (&local_178,param_2,pLVar20,lgvGlob.gfxBuffers + uVar23,iVar1,(int)uVar26,
-                         iVar11,false);
+                        (&local_178,viewInfo,frameData,lgvGlob.gfxBuffers + uVar17,
+                         lightGridVolumesDebugMode,(int)uVar20,iVar7,false);
               break;
             }
-            uVar24 = (int)uVar22 + 1;
-            uVar19 = uVar19 + 0x54;
-            uVar22 = (ulonglong)uVar24;
-            uVar25 = uVar25 + 1;
-            uVar26 = (ulonglong)(uint)((int)uVar26 + iVar11);
-          } while ((int)uVar24 < lgvGlob.frameData[uVar15].numLightGridVolumesUsed);
+            uVar18 = (int)uVar16 + 1;
+            uVar14 = uVar14 + 0x54;
+            uVar16 = (ulonglong)uVar18;
+            uVar19 = uVar19 + 1;
+            uVar20 = (ulonglong)(uint)((int)uVar20 + iVar7);
+          } while ((int)uVar18 < lgvGlob.frameData[uVar11].numLightGridVolumesUsed);
         }
-        uVar24 = (int)uVar17 + 1;
-        uVar17 = (ulonglong)uVar24;
-        piVar14 = piVar14 + 1;
-      } while ((int)uVar24 < lgvGlob.frameData[uVar15].entityDebugVolumeIndexCount);
+        uVar18 = (int)uVar13 + 1;
+        uVar13 = (ulonglong)uVar18;
+        piVar10 = piVar10 + 1;
+      } while ((int)uVar18 < lgvGlob.frameData[uVar11].entityDebugVolumeIndexCount);
     }
-    if (iVar2 != 0) {
+    if (iVar1 != 0) {
       local_1a0[0] = s_world.smodels.instances[(r_lgvDebugSmodelId->current).unsignedInt].
                      lgvIndex_transientIndex & 0x1fffff;
       local_1a0[1] = s_world.smodels.instances[(r_lgvDebugSmodelId->current).unsignedInt].
                      lgvIndex_transientIndex >> 0x15;
-      pvVar13 = R_BeginWrappedBufferDataWrite
-                          (&lgvGlob.gfxBuffers[uVar23].lgvDebugDirectIndexingBuffer);
-      uVar17 = uVar27;
-      uVar19 = uVar27;
+      pvVar9 = R_BeginWrappedBufferDataWrite
+                         (&lgvGlob.gfxBuffers[uVar17].lgvDebugDirectIndexingBuffer);
+      uVar13 = uVar21;
+      uVar14 = uVar21;
       do {
-        uVar15 = local_1a0[uVar17 * 2 + 1];
-        if (((uVar15 <= s_world.draw.transientZoneCount) &&
-            (pGVar8 = s_world.draw.transientZones[uVar15], pGVar8 != (GfxWorldTransientZone *)0x0))
-           && (uVar24 = local_1a0[uVar17 * 2],
-              uVar24 <= (pGVar8->gpuLightGrid).staticModelVolumeCount)) {
-          pGVar9 = (pGVar8->gpuLightGrid).staticModelVolumes;
-          iVar11 = (uint)pGVar9[uVar24].m_volumeSize[2] * (uint)pGVar9[uVar24].m_volumeSize[1] *
-                   (uint)pGVar9[uVar24].m_volumeSize[0];
-          if (0 < iVar11) {
-            uVar22 = uVar27;
+        uVar11 = local_1a0[uVar13 * 2 + 1];
+        if (((uVar11 <= s_world.draw.transientZoneCount) &&
+            (pGVar4 = s_world.draw.transientZones[uVar11], pGVar4 != (GfxWorldTransientZone *)0x0))
+           && (uVar18 = local_1a0[uVar13 * 2],
+              uVar18 <= (pGVar4->gpuLightGrid).staticModelVolumeCount)) {
+          pGVar5 = (pGVar4->gpuLightGrid).staticModelVolumes;
+          iVar7 = (uint)pGVar5[uVar18].m_volumeSize[2] * (uint)pGVar5[uVar18].m_volumeSize[1] *
+                  (uint)pGVar5[uVar18].m_volumeSize[0];
+          if (0 < iVar7) {
+            uVar16 = uVar21;
             do {
-              uVar21 = (int)uVar19 * 2;
-              *(uint *)((longlong)pvVar13 + (ulonglong)(uVar21 + 1) * 4) = uVar15;
-              uVar18 = (int)uVar19 + 1;
-              uVar19 = (ulonglong)uVar18;
-              *(uint *)((longlong)pvVar13 + (ulonglong)uVar21 * 4) =
-                   (int)uVar22 << 0x14 | uVar24 & 0xfffff;
-              if (0xffff < uVar18) goto LAB_140b1d011;
-              uVar21 = (int)uVar22 + 1;
-              uVar22 = (ulonglong)uVar21;
-            } while ((int)uVar21 < iVar11);
+              uVar15 = (int)uVar14 * 2;
+              *(uint *)((longlong)pvVar9 + (ulonglong)(uVar15 + 1) * 4) = uVar11;
+              numSpheresToRender = (int)uVar14 + 1;
+              uVar14 = (ulonglong)numSpheresToRender;
+              *(uint *)((longlong)pvVar9 + (ulonglong)uVar15 * 4) =
+                   (int)uVar16 << 0x14 | uVar18 & 0xfffff;
+              if (0xffff < numSpheresToRender) goto LAB_140b1d011;
+              uVar15 = (int)uVar16 + 1;
+              uVar16 = (ulonglong)uVar15;
+            } while ((int)uVar15 < iVar7);
           }
-          uVar18 = (uint)uVar19;
-          if (0xffff < uVar18) break;
+          numSpheresToRender = (uint)uVar14;
+          if (0xffff < numSpheresToRender) break;
         }
-        uVar18 = (uint)uVar19;
-        uVar17 = uVar17 + 1;
-      } while ((longlong)uVar17 < 1);
+        numSpheresToRender = (uint)uVar14;
+        uVar13 = uVar13 + 1;
+      } while ((longlong)uVar13 < 1);
 LAB_140b1d011:
-      R_EndWrappedBufferDataWrite(&lgvGlob.gfxBuffers[uVar23].lgvDebugDirectIndexingBuffer);
-      bVar10 = R_BeginMaterial(param_1->state,rgp.gpuLightGridVolumesDebugStaticMaterial,
-                               TECHNIQUE_DEFAULT);
-      pLVar20 = local_198;
-      if (bVar10) {
-        local_168.source = param_1->source;
-        local_168.state = param_1->state;
-        bVar10 = R_SetupPass(&local_168);
-        if (bVar10) {
-          piVar14 = R_BeginWrappedBufferDataWrite(&lgvGlob.gfxBuffers[uVar23].lgvDebugDataBuffer);
-          *piVar14 = iVar1 + -1;
-          piVar14[1] = (int)pLVar20->lgvSamplingSafeZone;
-          piVar14[2] = 0;
-          R_EndWrappedBufferDataWrite(&lgvGlob.gfxBuffers[uVar23].lgvDebugDataBuffer);
-          local_158.source = param_1->source;
-          local_158.state = param_1->state;
+      R_EndWrappedBufferDataWrite(&lgvGlob.gfxBuffers[uVar17].lgvDebugDirectIndexingBuffer);
+      bVar6 = R_BeginMaterial(context->state,rgp.gpuLightGridVolumesDebugStaticMaterial,
+                              TECHNIQUE_DEFAULT);
+      frameData = local_198;
+      if (bVar6) {
+        local_168.source = context->source;
+        local_168.state = context->state;
+        bVar6 = R_SetupPass(&local_168);
+        if (bVar6) {
+          piVar10 = R_BeginWrappedBufferDataWrite(&lgvGlob.gfxBuffers[uVar17].lgvDebugDataBuffer);
+          *piVar10 = lightGridVolumesDebugMode + -1;
+          piVar10[1] = (int)frameData->lgvSamplingSafeZone;
+          piVar10[2] = 0;
+          R_EndWrappedBufferDataWrite(&lgvGlob.gfxBuffers[uVar17].lgvDebugDataBuffer);
+          local_158.source = context->source;
+          local_158.state = context->state;
           R_SetupPassStableArgsInternal
                     (&local_158,
                      "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp(2371)")
           ;
-          local_148.source = param_1->source;
-          local_148.state = param_1->state;
+          local_148.source = context->source;
+          local_148.state = context->state;
           R_SetupPassPerObjectArgsInternal
                     (&local_148,
                      "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp(2372)")
           ;
-          local_138.source = param_1->source;
-          local_138.state = param_1->state;
+          local_138.source = context->source;
+          local_138.state = context->state;
           R_SetupPassPerPrimArgsInternal
                     (&local_138,
                      "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp(2373)")
           ;
-          if (0 < (int)uVar18) {
-            local_128.source = param_1->source;
-            local_128.state = param_1->state;
-            R_GpuLightGrid_DrawDebugSpheres(&local_128,uVar18);
+          if (0 < (int)numSpheresToRender) {
+            local_128.source = context->source;
+            local_128.state = context->state;
+            R_GpuLightGrid_DrawDebugSpheres(&local_128,numSpheresToRender);
           }
         }
       }
     }
-    if (iVar1 != 0) {
-      local_118.source = param_1->source;
-      local_118.state = param_1->state;
-      uVar24 = R_LGV_PrepareDebugProbeDirectIndexingBuffer
-                         (&local_118,lgvGlob.gfxBuffers + uVar23,pLVar20->debugVisibleStaticVolumes,
-                          pLVar20->debugVisibleStaticVolumeCount);
-      uVar15 = pLVar20->numLightGridVolumeProbesUsed;
-      bVar10 = R_BeginMaterial(param_1->state,rgp.gpuLightGridVolumesDebugStaticMaterial,
-                               TECHNIQUE_DEFAULT);
-      if (bVar10) {
-        local_108.source = param_1->source;
-        local_108.state = param_1->state;
-        bVar10 = R_SetupPass(&local_108);
-        if (bVar10) {
-          piVar14 = R_BeginWrappedBufferDataWrite(&lgvGlob.gfxBuffers[uVar23].lgvDebugDataBuffer);
-          *piVar14 = iVar1 + -1;
-          piVar14[1] = (int)pLVar20->lgvSamplingSafeZone;
-          piVar14[2] = 0;
-          R_EndWrappedBufferDataWrite(&lgvGlob.gfxBuffers[uVar23].lgvDebugDataBuffer);
-          local_f8.source = param_1->source;
-          local_f8.state = param_1->state;
+    if (lightGridVolumesDebugMode != 0) {
+      local_118.source = context->source;
+      local_118.state = context->state;
+      uVar18 = R_LGV_PrepareDebugProbeDirectIndexingBuffer
+                         (&local_118,lgvGlob.gfxBuffers + uVar17,
+                          frameData->debugVisibleStaticVolumes,
+                          frameData->debugVisibleStaticVolumeCount);
+      uVar11 = frameData->numLightGridVolumeProbesUsed;
+      bVar6 = R_BeginMaterial(context->state,rgp.gpuLightGridVolumesDebugStaticMaterial,
+                              TECHNIQUE_DEFAULT);
+      if (bVar6) {
+        local_108.source = context->source;
+        local_108.state = context->state;
+        bVar6 = R_SetupPass(&local_108);
+        if (bVar6) {
+          piVar10 = R_BeginWrappedBufferDataWrite(&lgvGlob.gfxBuffers[uVar17].lgvDebugDataBuffer);
+          *piVar10 = lightGridVolumesDebugMode + -1;
+          piVar10[1] = (int)frameData->lgvSamplingSafeZone;
+          piVar10[2] = 0;
+          R_EndWrappedBufferDataWrite(&lgvGlob.gfxBuffers[uVar17].lgvDebugDataBuffer);
+          local_f8.source = context->source;
+          local_f8.state = context->state;
           R_SetupPassStableArgsInternal
                     (&local_f8,
                      "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp(2371)")
           ;
-          local_e8.source = param_1->source;
-          local_e8.state = param_1->state;
+          local_e8.source = context->source;
+          local_e8.state = context->state;
           R_SetupPassPerObjectArgsInternal
                     (&local_e8,
                      "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp(2372)")
           ;
-          local_d8.source = param_1->source;
-          local_d8.state = param_1->state;
+          local_d8.source = context->source;
+          local_d8.state = context->state;
           R_SetupPassPerPrimArgsInternal
                     (&local_d8,
                      "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp(2373)")
           ;
-          if (0 < (int)uVar24) {
-            local_c8.source = param_1->source;
-            local_c8.state = param_1->state;
-            R_GpuLightGrid_DrawDebugSpheres(&local_c8,uVar24);
+          if (0 < (int)uVar18) {
+            local_c8.source = context->source;
+            local_c8.state = context->state;
+            R_GpuLightGrid_DrawDebugSpheres(&local_c8,uVar18);
           }
         }
       }
-      bVar10 = R_BeginMaterial(param_1->state,rgp.gpuLightGridVolumesDebugMaterial,TECHNIQUE_DEFAULT
-                              );
-      if (bVar10) {
-        local_b8.source = param_1->source;
-        local_b8.state = param_1->state;
-        bVar10 = R_SetupPass(&local_b8);
-        if (bVar10) {
-          piVar14 = R_BeginWrappedBufferDataWrite(&lgvGlob.gfxBuffers[uVar23].lgvDebugDataBuffer);
-          *piVar14 = iVar1 + -1;
-          piVar14[1] = (int)pLVar20->lgvSamplingSafeZone;
-          piVar14[2] = 0;
-          R_EndWrappedBufferDataWrite(&lgvGlob.gfxBuffers[uVar23].lgvDebugDataBuffer);
-          local_a8.source = param_1->source;
-          local_a8.state = param_1->state;
+      bVar6 = R_BeginMaterial(context->state,rgp.gpuLightGridVolumesDebugMaterial,TECHNIQUE_DEFAULT)
+      ;
+      if (bVar6) {
+        local_b8.source = context->source;
+        local_b8.state = context->state;
+        bVar6 = R_SetupPass(&local_b8);
+        if (bVar6) {
+          piVar10 = R_BeginWrappedBufferDataWrite(&lgvGlob.gfxBuffers[uVar17].lgvDebugDataBuffer);
+          *piVar10 = lightGridVolumesDebugMode + -1;
+          piVar10[1] = (int)frameData->lgvSamplingSafeZone;
+          piVar10[2] = 0;
+          R_EndWrappedBufferDataWrite(&lgvGlob.gfxBuffers[uVar17].lgvDebugDataBuffer);
+          local_a8.source = context->source;
+          local_a8.state = context->state;
           R_SetupPassStableArgsInternal
                     (&local_a8,
                      "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp(2371)")
           ;
-          local_98.source = param_1->source;
-          local_98.state = param_1->state;
+          local_98.source = context->source;
+          local_98.state = context->state;
           R_SetupPassPerObjectArgsInternal
                     (&local_98,
                      "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp(2372)")
           ;
-          local_88.source = param_1->source;
-          local_88.state = param_1->state;
+          local_88.source = context->source;
+          local_88.state = context->state;
           R_SetupPassPerPrimArgsInternal
                     (&local_88,
                      "c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp(2373)")
           ;
-          if (0 < (int)uVar15) {
-            local_78.source = param_1->source;
-            local_78.state = param_1->state;
-            R_GpuLightGrid_DrawDebugSpheres(&local_78,uVar15);
+          if (0 < (int)uVar11) {
+            local_78.source = context->source;
+            local_78.state = context->state;
+            R_GpuLightGrid_DrawDebugSpheres(&local_78,uVar11);
           }
         }
       }
     }
   }
-  else if (lgvGlob.frameData[uVar15].smodelDebugVolumeIndex == -1) {
-    ppGVar12 = R_GetActiveLightGridsList((param_2->input).data);
-    iVar11 = R_GetNumActiveLightGrids((param_2->input).data);
-    if (0 < iVar11) {
-      lVar16 = 0;
-      fVar28 = 5.0;
+  else if (lgvGlob.frameData[uVar11].smodelDebugVolumeIndex == -1) {
+    ppGVar8 = R_GetActiveLightGridsList((viewInfo->input).data);
+    iVar7 = R_GetNumActiveLightGrids((viewInfo->input).data);
+    if (0 < iVar7) {
+      lVar12 = 0;
+      sphereScale = 5.0;
       do {
-        pGVar6 = ppGVar12[lVar16];
-        if (iVar1 == 3) {
-          uVar23 = 1;
+        gpuLightGrid = ppGVar8[lVar12];
+        if (lightGridVolumesDebugMode == 3) {
+          uVar17 = 1;
 LAB_140b1cdcc:
-          uVar15 = pGVar6->probeCount;
+          uVar11 = gpuLightGrid->probeCount;
         }
         else {
-          if (iVar1 == 4) {
-            uVar23 = 8;
+          if (lightGridVolumesDebugMode == 4) {
+            uVar17 = 8;
             goto LAB_140b1cdcc;
           }
-          uVar23 = 0;
-          uVar15 = 0;
-          if (iVar1 == 5) {
-            uVar23 = 4;
-            uVar15 = 2;
+          uVar17 = 0;
+          uVar11 = 0;
+          if (lightGridVolumesDebugMode == 5) {
+            uVar17 = 4;
+            uVar11 = 2;
           }
         }
-        local_188.source = param_1->source;
-        local_188.state = param_1->state;
+        local_188.source = context->source;
+        local_188.state = context->state;
         R_GpuLightGrid_DrawDebug
-                  (&local_188,param_2,pGVar6,uVar23,fVar28,(GfxWrappedBuffer *)0x0,
-                   &pGVar6->probesBuffer,uVar15,0,0);
-        lVar16 = lVar16 + 1;
-      } while (lVar16 < iVar11);
+                  (&local_188,viewInfo,gpuLightGrid,uVar17,sphereScale,(GfxWrappedBuffer *)0x0,
+                   &gpuLightGrid->probesBuffer,uVar11,0,0);
+        lVar12 = lVar12 + 1;
+      } while (lVar12 < iVar7);
     }
   }
   return;
@@ -5579,7 +5606,7 @@ LAB_140b1cdcc:
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_LGV_KickOffPacking(GfxBackEndData *param_1)
+void __cdecl R_LGV_KickOffPacking(GfxBackEndData *data)
 
 {
   return;
@@ -5613,7 +5640,7 @@ void __cdecl R_LGV_KickOffPacking(GfxBackEndData *param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl RB_LGV_WaitForPacking(GfxBackEndData *param_1)
+void __cdecl RB_LGV_WaitForPacking(GfxBackEndData *data)
 
 {
   bool bVar1;
@@ -5639,10 +5666,10 @@ void __cdecl RB_LGV_WaitForPacking(GfxBackEndData *param_1)
                        0x17,ASSERT_TYPE_ASSERT,"(!R_IsLockedGfxImmediateContext())","%s");
   }
   local_28 = 0x40;
-  local_38 = (ulonglong)param_1->smpFrame * 0x8240 + 0x149e73dd0;
+  local_38 = (ulonglong)data->smpFrame * 0x8240 + 0x149e73dd0;
   local_24 = 0x40;
   local_20 = 0x10;
-  local_30 = (ulonglong)param_1->shLightingIndex * 0xc0 + 0x149e84250;
+  local_30 = (ulonglong)data->shLightingIndex * 0xc0 + 0x149e84250;
   R_LGV_Pack3dCmd(&local_38);
   bVar1 = R_IsLockedGfxImmediateContext();
   if (bVar1) {
@@ -5676,24 +5703,24 @@ void __cdecl RB_LGV_WaitForPacking(GfxBackEndData *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxWarningType": Some values do not have unique names */
 
-void __cdecl R_LGV_Pack3dCmd(void *param_1)
+void __cdecl R_LGV_Pack3dCmd(void *data)
 
 {
-  vec4_t *pvVar1;
+  vec4_t *volumes;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
-  LightGridVolumePackingParams *pLVar4;
-  longlong lVar5;
-  vec4_t *pvVar6;
-  ulonglong uVar7;
-  undefined4 *puVar8;
-  uint uVar9;
-  uchar *puVar10;
-  longlong lVar11;
-  longlong lVar12;
-  undefined4 *puVar13;
-  ulonglong uVar14;
-  LightGridVolumePackingParams *pLVar15;
+  LightGridVolumePackingParams *pLVar3;
+  longlong lVar4;
+  vec4_t *volumeTransform;
+  ulonglong uVar5;
+  undefined4 *puVar6;
+  uint numVolumesToPack;
+  uchar *puVar7;
+  longlong lVar8;
+  longlong lVar9;
+  undefined4 *puVar10;
+  ulonglong uVar11;
+  LightGridVolumePackingParams *volumePackingParams;
   undefined1 auStackY_100d8 [32];
   LightGridVolumePacker3D LStack_10078;
   uint uStack_10060;
@@ -5710,29 +5737,30 @@ void __cdecl R_LGV_Pack3dCmd(void *param_1)
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_100d8;
-  if (param_1 == (void *)0x0) {
+  if (data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp",
                        0xa7a,ASSERT_TYPE_ASSERT,"(data)","%s");
   }
   Sys_ProfBeginNamedEvent(0xff0000ff,"LG++ pack 3d");
-  uVar2 = *(uint *)((longlong)*(undefined8 **)param_1 + 0x8224);
-  pvVar1 = (vec4_t *)**(undefined8 **)param_1;
-  lVar5 = *(longlong *)(*(longlong *)((longlong)param_1 + 8) + 0x18);
-  uVar9 = 0x4000;
-  if ((int)uVar2 < 0x4000) {
-    uVar9 = uVar2;
+  uVar1 = *(uint *)((longlong)*(undefined8 **)data + 0x8224);
+  volumes = (vec4_t *)**(undefined8 **)data;
+  lVar4 = *(longlong *)(*(longlong *)((longlong)data + 8) + 0x18);
+  numVolumesToPack = 0x4000;
+  if ((int)uVar1 < 0x4000) {
+    numVolumesToPack = uVar1;
   }
-  pLVar15 = *(LightGridVolumePackingParams **)(*(longlong *)((longlong)param_1 + 8) + 0x38);
-  pLStack_10050 = pLVar15;
+  volumePackingParams = *(LightGridVolumePackingParams **)(*(longlong *)((longlong)data + 8) + 0x38)
+  ;
+  pLStack_10050 = volumePackingParams;
   Sys_ProfBeginNamedEvent(0xffff0000,"analyze volumes");
-  lVar11 = (longlong)(int)uVar9;
-  pvVar6 = pvVar1;
-  lVar12 = lVar11;
-  if (0 < (int)uVar9) {
+  lVar8 = (longlong)(int)numVolumesToPack;
+  volumeTransform = volumes;
+  lVar9 = lVar8;
+  if (0 < (int)numVolumesToPack) {
     do {
-      R_LGV_SortAxes((uchar *)(pvVar6 + 3),pvVar6,(int *)&uStack_10060);
-      if ((*(byte *)(pvVar6 + 5) & 0x40) != 0) {
+      R_LGV_SortAxes((uchar *)(volumeTransform + 3),volumeTransform,(int *)&uStack_10060);
+      if ((*(byte *)(volumeTransform + 5) & 0x40) != 0) {
         if (2 < uStack_10060) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -5740,7 +5768,8 @@ void __cdecl R_LGV_Pack3dCmd(void *param_1)
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        uStack_10048 = *(undefined4 *)((longlong)pvVar6 + (longlong)(int)uStack_10060 * 4 + 0x44);
+        uStack_10048 = *(undefined4 *)
+                        ((longlong)volumeTransform + (longlong)(int)uStack_10060 * 4 + 0x44);
         if (2 < uStack_1005c) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -5748,7 +5777,8 @@ void __cdecl R_LGV_Pack3dCmd(void *param_1)
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        uStack_10044 = *(undefined4 *)((longlong)pvVar6 + (longlong)(int)uStack_1005c * 4 + 0x44);
+        uStack_10044 = *(undefined4 *)
+                        ((longlong)volumeTransform + (longlong)(int)uStack_1005c * 4 + 0x44);
         if (2 < uStack_10058) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
@@ -5756,107 +5786,105 @@ void __cdecl R_LGV_Pack3dCmd(void *param_1)
                              "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                              ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
         }
-        uStack_10040 = *(undefined4 *)((longlong)pvVar6 + (longlong)(int)uStack_10058 * 4 + 0x44);
-        *(ulonglong *)((longlong)pvVar6 + 0x44) = CONCAT44(uStack_10044,uStack_10048);
-        *(undefined4 *)((longlong)pvVar6 + 0x4c) = uStack_10040;
+        uStack_10040 = *(undefined4 *)
+                        ((longlong)volumeTransform + (longlong)(int)uStack_10058 * 4 + 0x44);
+        *(ulonglong *)((longlong)volumeTransform + 0x44) = CONCAT44(uStack_10044,uStack_10048);
+        *(undefined4 *)((longlong)volumeTransform + 0x4c) = uStack_10040;
       }
-      lVar12 = lVar12 + -1;
-      pvVar6 = (vec4_t *)((longlong)pvVar6 + 0x54);
-    } while (lVar12 != 0);
+      lVar9 = lVar9 + -1;
+      volumeTransform = (vec4_t *)((longlong)volumeTransform + 0x54);
+    } while (lVar9 != 0);
   }
   Sys_ProfEndNamedEvent();
-  uVar7 = 0;
-  if (0 < (int)uVar9) {
-    puVar8 = (undefined4 *)((longlong)pvVar1 + 0x18);
-    puVar10 = pLVar15->m_volumeSize + 1;
-    puVar13 = (undefined4 *)(lVar5 + 0x18);
-    uVar14 = uVar7;
+  uVar5 = 0;
+  if (0 < (int)numVolumesToPack) {
+    puVar6 = (undefined4 *)((longlong)volumes + 0x18);
+    puVar7 = volumePackingParams->m_volumeSize + 1;
+    puVar10 = (undefined4 *)(lVar4 + 0x18);
+    uVar11 = uVar5;
     do {
-      puVar13[-6] = puVar8[-6];
-      puVar13[-5] = puVar8[-5];
-      puVar13[-4] = puVar8[-4];
-      puVar13[-3] = puVar8[-3];
-      puVar13[-2] = puVar8[-2];
-      puVar13[-1] = puVar8[-1];
-      *puVar13 = *puVar8;
-      puVar13[1] = puVar8[1];
-      puVar13[2] = puVar8[2];
-      puVar13[3] = puVar8[3];
-      puVar13[4] = puVar8[4];
-      puVar13[5] = puVar8[5];
-      uVar2 = puVar8[0xe];
-      Half3FromFloat((vec3_t *)(puVar8 + 0xb),&local_38);
-      puVar13[6] = puVar8[9];
-      puVar13[7] = puVar8[10];
-      puVar13[8] = (uVar2 >> 6 & 1) << 0x10 | (uint)local_34;
-      puVar13[9] = CONCAT22(local_38,local_36);
-      puVar10[-1] = *(uchar *)(puVar8 + 6);
-      *puVar10 = *(uchar *)((longlong)puVar8 + 0x19);
-      puVar10[1] = *(uchar *)((longlong)puVar8 + 0x1a);
-      puVar10[2] = *(uchar *)(puVar8 + 7);
-      *(undefined4 *)(puVar10 + 0xf) = puVar8[8];
-      auStack_10038[uVar7] = (uint)uVar14;
-      uVar14 = (ulonglong)((uint)uVar14 + 1);
-      uVar7 = uVar7 + 1;
-      puVar8 = puVar8 + 0x15;
-      puVar10 = puVar10 + 0x20;
-      puVar13 = puVar13 + 0x10;
-      pLVar15 = pLStack_10050;
-    } while ((longlong)uVar7 < lVar11);
+      puVar10[-6] = puVar6[-6];
+      puVar10[-5] = puVar6[-5];
+      puVar10[-4] = puVar6[-4];
+      puVar10[-3] = puVar6[-3];
+      puVar10[-2] = puVar6[-2];
+      puVar10[-1] = puVar6[-1];
+      *puVar10 = *puVar6;
+      puVar10[1] = puVar6[1];
+      puVar10[2] = puVar6[2];
+      puVar10[3] = puVar6[3];
+      puVar10[4] = puVar6[4];
+      puVar10[5] = puVar6[5];
+      uVar1 = puVar6[0xe];
+      Half3FromFloat((vec3_t *)(puVar6 + 0xb),&local_38);
+      puVar10[6] = puVar6[9];
+      puVar10[7] = puVar6[10];
+      puVar10[8] = (uVar1 >> 6 & 1) << 0x10 | (uint)local_34;
+      puVar10[9] = CONCAT22(local_38,local_36);
+      puVar7[-1] = *(uchar *)(puVar6 + 6);
+      *puVar7 = *(uchar *)((longlong)puVar6 + 0x19);
+      puVar7[1] = *(uchar *)((longlong)puVar6 + 0x1a);
+      puVar7[2] = *(uchar *)(puVar6 + 7);
+      *(undefined4 *)(puVar7 + 0xf) = puVar6[8];
+      auStack_10038[uVar5] = (uint)uVar11;
+      uVar11 = (ulonglong)((uint)uVar11 + 1);
+      uVar5 = uVar5 + 1;
+      puVar6 = puVar6 + 0x15;
+      puVar7 = puVar7 + 0x20;
+      puVar10 = puVar10 + 0x10;
+      volumePackingParams = pLStack_10050;
+    } while ((longlong)uVar5 < lVar8);
   }
-  LStack_10078.m_width = *(uint *)((longlong)param_1 + 0x10);
-  LStack_10078.m_height = *(uint *)((longlong)param_1 + 0x14);
-  LStack_10078.m_depth = *(uint *)((longlong)param_1 + 0x18);
+  LStack_10078.m_width = *(uint *)((longlong)data + 0x10);
+  LStack_10078.m_height = *(uint *)((longlong)data + 0x14);
+  LStack_10078.m_depth = *(uint *)((longlong)data + 0x18);
   LStack_10078.m_reserveLastTexel = true;
   LStack_10078.m_packedDepth = 0;
-  uVar2 = LightGridVolumePacker3D::Pack<LightGridVolumeSrcParams>
-                    (&LStack_10078,(LightGridVolumeSrcParams *)&pvVar1->_s_1,pLVar15,auStack_10038,
-                     uVar9,false,1);
-  if (uVar2 != uVar9) {
-    for (lVar5 = (longlong)(int)uVar2; lVar5 < lVar11; lVar5 = lVar5 + 1) {
-      pLVar4 = pLVar15 + auStack_10038[lVar5];
-      (pLVar4->m_uvBias).v[0] =
-           ((float)*(uint *)((longlong)param_1 + 0x10) - 0.5) /
-           (float)*(uint *)((longlong)param_1 + 0x10);
-      (pLVar4->m_uvBias).v[1] =
-           ((float)*(uint *)((longlong)param_1 + 0x14) - 0.5) /
-           (float)*(uint *)((longlong)param_1 + 0x14);
-      (pLVar4->m_uvBias).v[2] =
-           ((float)*(uint *)((longlong)param_1 + 0x18) - 0.5) /
-           (float)*(uint *)((longlong)param_1 + 0x18);
-      *(undefined8 *)&pLVar4->m_uvScale = 0;
-      (pLVar4->m_uvScale).v[2] = 0.0;
-      pLVar4->m_volumeSize[0] = '\x01';
-      pLVar4->m_volumeSize[1] = '\x01';
-      pLVar4->m_volumeSize[2] = '\x01';
-      pLVar4->m_firstStaticProbeIndex = 0x20000000;
+  uVar1 = LightGridVolumePacker3D::Pack<LightGridVolumeSrcParams>
+                    (&LStack_10078,(LightGridVolumeSrcParams *)&volumes->_s_1,volumePackingParams,
+                     auStack_10038,numVolumesToPack,false,1);
+  if (uVar1 != numVolumesToPack) {
+    for (lVar4 = (longlong)(int)uVar1; lVar4 < lVar8; lVar4 = lVar4 + 1) {
+      pLVar3 = volumePackingParams + auStack_10038[lVar4];
+      (pLVar3->m_uvBias).v[0] =
+           ((float)*(uint *)((longlong)data + 0x10) - 0.5) / (float)*(uint *)((longlong)data + 0x10)
+      ;
+      (pLVar3->m_uvBias).v[1] =
+           ((float)*(uint *)((longlong)data + 0x14) - 0.5) / (float)*(uint *)((longlong)data + 0x14)
+      ;
+      (pLVar3->m_uvBias).v[2] =
+           ((float)*(uint *)((longlong)data + 0x18) - 0.5) / (float)*(uint *)((longlong)data + 0x18)
+      ;
+      *(undefined8 *)&pLVar3->m_uvScale = 0;
+      (pLVar3->m_uvScale).v[2] = 0.0;
+      pLVar3->m_volumeSize[0] = '\x01';
+      pLVar3->m_volumeSize[1] = '\x01';
+      pLVar3->m_volumeSize[2] = '\x01';
+      pLVar3->m_firstStaticProbeIndex = 0x20000000;
     }
   }
-  (pLVar15->m_uvBias).v[0] =
-       ((float)*(uint *)((longlong)param_1 + 0x10) - 0.5) /
-       (float)*(uint *)((longlong)param_1 + 0x10);
-  (pLVar15->m_uvBias).v[1] =
-       ((float)*(uint *)((longlong)param_1 + 0x14) - 0.5) /
-       (float)*(uint *)((longlong)param_1 + 0x14);
-  (pLVar15->m_uvBias).v[2] =
-       ((float)*(uint *)((longlong)param_1 + 0x18) - 0.5) /
-       (float)*(uint *)((longlong)param_1 + 0x18);
-  *(undefined8 *)&pLVar15->m_uvScale = 0;
-  (pLVar15->m_uvScale).v[2] = 0.0;
-  pLVar15->m_firstStaticProbeIndex = 0x40000000;
-  if (*(uint *)((longlong)pvVar1 + 0x38) != 0x40000000) {
+  (volumePackingParams->m_uvBias).v[0] =
+       ((float)*(uint *)((longlong)data + 0x10) - 0.5) / (float)*(uint *)((longlong)data + 0x10);
+  (volumePackingParams->m_uvBias).v[1] =
+       ((float)*(uint *)((longlong)data + 0x14) - 0.5) / (float)*(uint *)((longlong)data + 0x14);
+  (volumePackingParams->m_uvBias).v[2] =
+       ((float)*(uint *)((longlong)data + 0x18) - 0.5) / (float)*(uint *)((longlong)data + 0x18);
+  *(undefined8 *)&volumePackingParams->m_uvScale = 0;
+  (volumePackingParams->m_uvScale).v[2] = 0.0;
+  volumePackingParams->m_firstStaticProbeIndex = 0x40000000;
+  if (*(uint *)((longlong)volumes + 0x38) != 0x40000000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp",
                        0xad1,ASSERT_TYPE_ASSERT,
                        "(lightGridVolumeSrcParams[0].m_firstStaticProbeIndex == R_LGV_PackStaticProbeIndex( false, 0, true, false ))"
                        ,"%s");
   }
-  uVar3 = LStack_10078.m_packedDepth;
+  uVar2 = LStack_10078.m_packedDepth;
   if (LStack_10078.m_packedDepth < lgvGlob.lightGridVolumeMaxUsageStats.packing3dHighWatermark) {
-    uVar3 = lgvGlob.lightGridVolumeMaxUsageStats.packing3dHighWatermark;
+    uVar2 = lgvGlob.lightGridVolumeMaxUsageStats.packing3dHighWatermark;
   }
-  lgvGlob.lightGridVolumeMaxUsageStats.packing3dHighWatermark = uVar3;
-  if (uVar2 != uVar9) {
+  lgvGlob.lightGridVolumeMaxUsageStats.packing3dHighWatermark = uVar2;
+  if (uVar1 != numVolumesToPack) {
     R_WarnOncePerFrame(R_WARN_LIGHTGRID_VOLUMES_PACKING_3D_FAILED);
   }
   Sys_ProfEndNamedEvent();
@@ -5891,8 +5919,8 @@ void __cdecl R_LGV_Pack3dCmd(void *param_1)
 
 void __cdecl
 RB_LGV_UpdateSampleLightingConstantBuffer
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3,bool param_4,
-          LightGridVolumeFrameData *param_5)
+          (ComputeCmdBufState *state,GfxBackEndData *data,GfxViewInfo *viewInfo,bool prevFrameValid,
+          LightGridVolumeFrameData *frameData)
 
 {
   uint uVar1;
@@ -5900,10 +5928,10 @@ RB_LGV_UpdateSampleLightingConstantBuffer
   int iVar3;
   float fVar4;
   
-  uVar1 = param_2->shLightingIndex;
+  uVar1 = data->shLightingIndex;
   iVar3 = 0x4000;
-  if (param_5->numLightGridVolumesUsed < 0x4000) {
-    iVar3 = param_5->numLightGridVolumesUsed;
+  if (frameData->numLightGridVolumesUsed < 0x4000) {
+    iVar3 = frameData->numLightGridVolumesUsed;
   }
   piVar2 = lgvGlob.gfxBuffers[(int)uVar1].sampleLightGridVolumeLightingConsts.data;
   *piVar2 = iVar3;
@@ -5911,22 +5939,22 @@ RB_LGV_UpdateSampleLightingConstantBuffer
   piVar2[4] = iVar3;
   iVar3 = iVar3 + 0x3f;
   piVar2[5] = (int)(iVar3 + (iVar3 >> 0x1f & 0x3fU)) >> 6;
-  piVar2[6] = (uint)param_4;
-  if (param_4) {
-    fVar4 = (param_3->lightGrid).temporalSmoothingFactor;
+  piVar2[6] = (uint)prevFrameValid;
+  if (prevFrameValid) {
+    fVar4 = (viewInfo->lightGrid).temporalSmoothingFactor;
   }
   else {
     fVar4 = 0.0;
   }
   piVar2[3] = (int)fVar4;
-  piVar2[2] = (int)param_5->lgvSamplingSafeZone;
-  iVar3 = R_GetNumActiveLightGrids(param_2);
+  piVar2[2] = (int)frameData->lgvSamplingSafeZone;
+  iVar3 = R_GetNumActiveLightGrids(data);
   piVar2[1] = iVar3;
-  *(undefined8 *)(piVar2 + 8) = *(undefined8 *)((longlong)&param_3->field0_0x0 + 0x100);
-  piVar2[10] = *(int *)((longlong)&param_3->field0_0x0 + 0x108);
-  param_5 = (LightGridVolumeFrameData *)
-            lgvGlob.gfxBuffers[(int)uVar1].sampleLightGridVolumeLightingConsts._padding_;
-  R_SetComputeConstantBuffers(param_1,0,1,(ID3D12Resource **)&param_5);
+  *(undefined8 *)(piVar2 + 8) = *(undefined8 *)((longlong)&viewInfo->field0_0x0 + 0x100);
+  piVar2[10] = *(int *)((longlong)&viewInfo->field0_0x0 + 0x108);
+  frameData = (LightGridVolumeFrameData *)
+              lgvGlob.gfxBuffers[(int)uVar1].sampleLightGridVolumeLightingConsts._padding_;
+  R_SetComputeConstantBuffers(state,0,1,(ID3D12Resource **)&frameData);
   return;
 }
 
@@ -5951,8 +5979,8 @@ RB_LGV_UpdateSampleLightingConstantBuffer
 
 void __cdecl
 RB_LGV_UpdateAndSetSampleLightingVoxelTreeConstantBuffer
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3,
-          GfxGpuLightGrid *param_4,uint param_5)
+          (ComputeCmdBufState *state,GfxBackEndData *data,GfxViewInfo *viewInfo,
+          GfxGpuLightGrid *gpuLightGrid,uint zoneIndex)
 
 {
   GfxGpuLightGridZone *pGVar1;
@@ -5963,9 +5991,9 @@ RB_LGV_UpdateAndSetSampleLightingVoxelTreeConstantBuffer
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
   pGVar1 = (GfxGpuLightGridZone *)0x0;
-  if ((param_5 < param_4->zoneCount) &&
-     (pGVar1 = param_4->zones, pGVar1 != (GfxGpuLightGridZone *)0x0)) {
-    local_28 = pGVar1[param_5].firstTetrahedron;
+  if ((zoneIndex < gpuLightGrid->zoneCount) &&
+     (pGVar1 = gpuLightGrid->zones, pGVar1 != (GfxGpuLightGridZone *)0x0)) {
+    local_28 = pGVar1[zoneIndex].firstTetrahedron;
   }
   else {
     local_28 = 0;
@@ -5974,10 +6002,10 @@ RB_LGV_UpdateAndSetSampleLightingVoxelTreeConstantBuffer
     local_24 = 0;
   }
   else {
-    local_24 = CONCAT44(pGVar1[param_5].voxelTetrahedronInternalNodeShift,
-                        pGVar1[param_5].firstVoxelTetrahedronIndex);
+    local_24 = CONCAT44(pGVar1[zoneIndex].voxelTetrahedronInternalNodeShift,
+                        pGVar1[zoneIndex].firstVoxelTetrahedronIndex);
   }
-  R_UploadAndSetComputeConstants(param_1,1,&local_28,0x10,(void *)0x0);
+  R_UploadAndSetComputeConstants(state,1,&local_28,0x10,(void *)0x0);
   return;
 }
 
@@ -6013,20 +6041,21 @@ RB_LGV_UpdateAndSetSampleLightingVoxelTreeConstantBuffer
 
 void __cdecl
 RB_LGV_SampleLightingVolumes
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3,bool param_4,
-          GfxGpuLightGrid *param_5,R_RT_ColorHandle *param_6,R_RT_ColorHandle *param_7,
-          GfxWrappedRWBuffer *param_8,GfxWrappedRWBuffer *param_9,GfxWrappedBuffer *param_10,
-          GfxWrappedBuffer *param_11)
+          (ComputeCmdBufState *state,GfxBackEndData *data,GfxViewInfo *viewInfo,bool prevFrameValid,
+          GfxGpuLightGrid *gpuLightGrid,R_RT_ColorHandle *lightGridVolumeData3D,
+          R_RT_ColorHandle *lightGridVolumeHighBandData3D,GfxWrappedRWBuffer *sampledLightingData,
+          GfxWrappedRWBuffer *sampledPrimaryVisTets,GfxWrappedBuffer *prevFrameSampledLightingData,
+          GfxWrappedBuffer *prevFrameSampledPrimaryVisTets)
 
 {
   uint uVar1;
   uint uVar2;
-  uint uVar3;
-  bool bVar4;
-  int iVar5;
-  GfxWrappedBuffer *pGVar6;
-  R_RT_Surface *pRVar7;
-  ComputeShader *pCVar8;
+  uint zoneIndex;
+  bool bVar3;
+  int iVar4;
+  GfxWrappedBuffer *pGVar5;
+  R_RT_Surface *pRVar6;
+  ComputeShader *computeShader;
   GfxShaderBufferView *local_res18 [2];
   GfxShaderBufferView *local_a8;
   GfxShaderBufferView *local_a0;
@@ -6042,73 +6071,73 @@ RB_LGV_SampleLightingVolumes
   GfxShaderBufferView *local_50;
   GfxShaderBufferView *local_48 [2];
   
-  uVar1 = param_2->shLightingIndex;
-  uVar2 = param_2->smpFrame;
-  uVar3 = (param_3->input).voxelTreeZoneIndex;
+  uVar1 = data->shLightingIndex;
+  uVar2 = data->smpFrame;
+  zoneIndex = (viewInfo->input).voxelTreeZoneIndex;
   if (lgvGlob.frameData[uVar2].numLightGridVolumeProbesUsed != 0) {
-    bVar4 = R_ReflectionProbe_UseLightgridOverride(param_2->reflectionProbeFrameIndex);
-    pCVar8 = rgp.sampleLightGridVolumesLighting;
-    if (bVar4) {
-      pCVar8 = rgp.sampleLightGridReflectionVolumesLighting;
+    bVar3 = R_ReflectionProbe_UseLightgridOverride(data->reflectionProbeFrameIndex);
+    computeShader = rgp.sampleLightGridVolumesLighting;
+    if (bVar3) {
+      computeShader = rgp.sampleLightGridReflectionVolumesLighting;
     }
-    R_SetComputeShader(param_1,pCVar8);
+    R_SetComputeShader(state,computeShader);
     RB_LGV_UpdateSampleLightingConstantBuffer
-              (param_1,param_2,param_3,param_4,lgvGlob.frameData + uVar2);
-    RB_LGV_UpdateAndSetSampleLightingVoxelTreeConstantBuffer(param_1,param_2,param_3,param_5,uVar3);
-    RB_GpuLightGrid_SetResouces(param_1,&param_3->input,param_5);
+              (state,data,viewInfo,prevFrameValid,lgvGlob.frameData + uVar2);
+    RB_LGV_UpdateAndSetSampleLightingVoxelTreeConstantBuffer
+              (state,data,viewInfo,gpuLightGrid,zoneIndex);
+    RB_GpuLightGrid_SetResouces(state,&viewInfo->input,gpuLightGrid);
     local_res18[0] =
          (GfxShaderBufferView *)&lgvGlob.gfxBuffers[uVar1].lightGridVolumesIndexingBuffer._padding_;
-    R_SetComputeViews(param_1,0xd,1,local_res18);
+    R_SetComputeViews(state,0xd,1,local_res18);
     local_a8 = (GfxShaderBufferView *)
                &lgvGlob.gfxBuffers[uVar1].lightGridVolumeTransformParams._padding_;
-    R_SetComputeViews(param_1,0xe,1,&local_a8);
+    R_SetComputeViews(state,0xe,1,&local_a8);
     local_a0 = (GfxShaderBufferView *)
                &lgvGlob.gfxBuffers[uVar1].lightGridVolumePackingParams._padding_;
-    R_SetComputeViews(param_1,0xf,1,&local_a0);
-    pGVar6 = R_GetFallbackProbe();
+    R_SetComputeViews(state,0xf,1,&local_a0);
+    pGVar5 = R_GetFallbackProbe();
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,pGVar6,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+              ((CmdBufState *)state,pGVar5,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)param_1);
-    pGVar6 = R_GetFallbackProbe();
-    local_98 = (GfxShaderBufferView *)&pGVar6->_padding_;
-    R_SetComputeViews(param_1,0x11,1,&local_98);
-    if (bVar4) {
-      pGVar6 = R_ReflectionProbe_GetInstanceBuffer(param_2->reflectionProbeFrameIndex);
-      local_90 = (GfxShaderBufferView *)&pGVar6->_padding_;
-      R_SetComputeViews(param_1,10,1,&local_90);
-      pGVar6 = R_ReflectionProbe_GetObbBuffer(param_2->reflectionProbeFrameIndex);
-      local_88 = (GfxShaderBufferView *)&pGVar6->_padding_;
-      R_SetComputeViews(param_1,0xb,1,&local_88);
-      pGVar6 = R_ReflectionProbe_GetLightgridOverrideBuffer(param_2->reflectionProbeFrameIndex);
-      local_80 = (GfxShaderBufferView *)&pGVar6->_padding_;
-      R_SetComputeViews(param_1,0xc,1,&local_80);
-      pGVar6 = R_ReflectionProbe_GetSHBuffer();
-      local_78 = (GfxShaderBufferView *)&pGVar6->_padding_;
-      R_SetComputeViews(param_1,0x14,1,&local_78);
+    R_FlushResourceTransitions((CmdBufState *)state);
+    pGVar5 = R_GetFallbackProbe();
+    local_98 = (GfxShaderBufferView *)&pGVar5->_padding_;
+    R_SetComputeViews(state,0x11,1,&local_98);
+    if (bVar3) {
+      pGVar5 = R_ReflectionProbe_GetInstanceBuffer(data->reflectionProbeFrameIndex);
+      local_90 = (GfxShaderBufferView *)&pGVar5->_padding_;
+      R_SetComputeViews(state,10,1,&local_90);
+      pGVar5 = R_ReflectionProbe_GetObbBuffer(data->reflectionProbeFrameIndex);
+      local_88 = (GfxShaderBufferView *)&pGVar5->_padding_;
+      R_SetComputeViews(state,0xb,1,&local_88);
+      pGVar5 = R_ReflectionProbe_GetLightgridOverrideBuffer(data->reflectionProbeFrameIndex);
+      local_80 = (GfxShaderBufferView *)&pGVar5->_padding_;
+      R_SetComputeViews(state,0xc,1,&local_80);
+      pGVar5 = R_ReflectionProbe_GetSHBuffer();
+      local_78 = (GfxShaderBufferView *)&pGVar5->_padding_;
+      R_SetComputeViews(state,0x14,1,&local_78);
     }
-    pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_6);
-    local_70 = R_Texture_GetResident((pRVar7->m_image).m_base.textureId);
-    R_SetComputeRWTextures(param_1,0,1,&local_70);
-    pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_7);
-    local_68 = R_Texture_GetResident((pRVar7->m_image).m_base.textureId);
-    R_SetComputeRWTextures(param_1,1,1,&local_68);
-    local_60 = &param_8->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,2,1,&local_60,(uint *)0x0);
-    local_58 = &param_9->rwView;
-    R_SetComputeRWViewsWithCounters(param_1,3,1,&local_58,(uint *)0x0);
-    local_50 = (GfxShaderBufferView *)&param_10->_padding_;
-    R_SetComputeViews(param_1,0x12,1,&local_50);
-    local_48[0] = (GfxShaderBufferView *)&param_11->_padding_;
-    R_SetComputeViews(param_1,0x13,1,local_48);
-    iVar5 = lgvGlob.frameData[uVar2].numLightGridVolumeProbesUsed + 0x3f;
-    R_Dispatch(param_1,(int)((iVar5 >> 0x1f & 0x3fU) + iVar5) >> 6,1,1);
-    pGVar6 = R_GetFallbackProbe();
+    pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)lightGridVolumeData3D);
+    local_70 = R_Texture_GetResident((pRVar6->m_image).m_base.textureId);
+    R_SetComputeRWTextures(state,0,1,&local_70);
+    pRVar6 = R_RT_Handle::GetSurface((R_RT_Handle *)lightGridVolumeHighBandData3D);
+    local_68 = R_Texture_GetResident((pRVar6->m_image).m_base.textureId);
+    R_SetComputeRWTextures(state,1,1,&local_68);
+    local_60 = &sampledLightingData->rwView;
+    R_SetComputeRWViewsWithCounters(state,2,1,&local_60,(uint *)0x0);
+    local_58 = &sampledPrimaryVisTets->rwView;
+    R_SetComputeRWViewsWithCounters(state,3,1,&local_58,(uint *)0x0);
+    local_50 = (GfxShaderBufferView *)&prevFrameSampledLightingData->_padding_;
+    R_SetComputeViews(state,0x12,1,&local_50);
+    local_48[0] = (GfxShaderBufferView *)&prevFrameSampledPrimaryVisTets->_padding_;
+    R_SetComputeViews(state,0x13,1,local_48);
+    iVar4 = lgvGlob.frameData[uVar2].numLightGridVolumeProbesUsed + 0x3f;
+    R_Dispatch(state,(int)((iVar4 >> 0x1f & 0x3fU) + iVar4) >> 6,1,1);
+    pGVar5 = R_GetFallbackProbe();
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,pGVar6,0xffffffff,
-               D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
-               D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)param_1);
+              ((CmdBufState *)state,pGVar5,0xffffffff,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE
+               ,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
+    R_FlushResourceTransitions((CmdBufState *)state);
   }
   return;
 }
@@ -6119,7 +6148,7 @@ RB_LGV_SampleLightingVolumes
 void __cdecl
 std::
 _Pop_heap_hole_by_index<unsigned_int_*,unsigned_int,_LightGridVolumePacker3D::SortVolumes<LightGridVolumeSrcParams>_::__l2::SortVolumesPred>
-          (uint *param_1,long64 param_2,long64 param_3,uint *param_4,SortVolumesPred param_5)
+          (uint *_First,long64 _Hole,long64 _Bottom,uint *_Val,SortVolumesPred _Pred)
 
 {
   longlong lVar1;
@@ -6130,66 +6159,66 @@ _Pop_heap_hole_by_index<unsigned_int_*,unsigned_int,_LightGridVolumePacker3D::So
   bool bVar6;
   bool bVar7;
   
-  lVar5 = param_3 + -1 >> 1;
-  lVar4 = param_2;
+  lVar5 = _Bottom + -1 >> 1;
+  lVar4 = _Hole;
   while (lVar4 < lVar5) {
-    uVar2 = param_1[lVar4 * 2 + 2];
-    uVar3 = param_1[lVar4 * 2 + 1];
-    bVar6 = param_5.m_volumeParams[(int)uVar2].m_volumeSize[2] <
-            param_5.m_volumeParams[(int)uVar3].m_volumeSize[2];
+    uVar2 = _First[lVar4 * 2 + 2];
+    uVar3 = _First[lVar4 * 2 + 1];
+    bVar6 = _Pred.m_volumeParams[(int)uVar2].m_volumeSize[2] <
+            _Pred.m_volumeParams[(int)uVar3].m_volumeSize[2];
     bVar7 = false;
-    if (param_5.m_volumeParams[(int)uVar2].m_volumeSize[2] ==
-        param_5.m_volumeParams[(int)uVar3].m_volumeSize[2]) {
-      bVar6 = param_5.m_volumeParams[(int)uVar2].m_volumeSize[1] <
-              param_5.m_volumeParams[(int)uVar3].m_volumeSize[1];
+    if (_Pred.m_volumeParams[(int)uVar2].m_volumeSize[2] ==
+        _Pred.m_volumeParams[(int)uVar3].m_volumeSize[2]) {
+      bVar6 = _Pred.m_volumeParams[(int)uVar2].m_volumeSize[1] <
+              _Pred.m_volumeParams[(int)uVar3].m_volumeSize[1];
       bVar7 = false;
-      if (param_5.m_volumeParams[(int)uVar2].m_volumeSize[1] ==
-          param_5.m_volumeParams[(int)uVar3].m_volumeSize[1]) {
-        bVar6 = param_5.m_volumeParams[(int)uVar2].m_volumeSize[0] <
-                param_5.m_volumeParams[(int)uVar3].m_volumeSize[0];
-        bVar7 = param_5.m_volumeParams[(int)uVar2].m_volumeSize[0] ==
-                param_5.m_volumeParams[(int)uVar3].m_volumeSize[0];
+      if (_Pred.m_volumeParams[(int)uVar2].m_volumeSize[1] ==
+          _Pred.m_volumeParams[(int)uVar3].m_volumeSize[1]) {
+        bVar6 = _Pred.m_volumeParams[(int)uVar2].m_volumeSize[0] <
+                _Pred.m_volumeParams[(int)uVar3].m_volumeSize[0];
+        bVar7 = _Pred.m_volumeParams[(int)uVar2].m_volumeSize[0] ==
+                _Pred.m_volumeParams[(int)uVar3].m_volumeSize[0];
       }
     }
     lVar1 = ((ulonglong)(!bVar6 && !bVar7) ^ 1) + 1 + lVar4 * 2;
-    param_1[lVar4] = param_1[lVar1];
+    _First[lVar4] = _First[lVar1];
     lVar4 = lVar1;
   }
-  if ((lVar4 == lVar5) && ((param_3 & 1U) == 0)) {
-    param_1[lVar4] = param_1[param_3 + -1];
-    lVar4 = param_3 + -1;
+  if ((lVar4 == lVar5) && ((_Bottom & 1U) == 0)) {
+    _First[lVar4] = _First[_Bottom + -1];
+    lVar4 = _Bottom + -1;
   }
-  if (param_2 < lVar4) {
+  if (_Hole < lVar4) {
     while( true ) {
-      uVar2 = *param_4;
+      uVar2 = *_Val;
       lVar5 = lVar4 + -1 >> 1;
-      uVar3 = param_1[lVar5];
-      bVar6 = param_5.m_volumeParams[(int)uVar3].m_volumeSize[2] <
-              param_5.m_volumeParams[(int)uVar2].m_volumeSize[2];
+      uVar3 = _First[lVar5];
+      bVar6 = _Pred.m_volumeParams[(int)uVar3].m_volumeSize[2] <
+              _Pred.m_volumeParams[(int)uVar2].m_volumeSize[2];
       bVar7 = false;
-      if (param_5.m_volumeParams[(int)uVar3].m_volumeSize[2] ==
-          param_5.m_volumeParams[(int)uVar2].m_volumeSize[2]) {
-        bVar6 = param_5.m_volumeParams[(int)uVar3].m_volumeSize[1] <
-                param_5.m_volumeParams[(int)uVar2].m_volumeSize[1];
+      if (_Pred.m_volumeParams[(int)uVar3].m_volumeSize[2] ==
+          _Pred.m_volumeParams[(int)uVar2].m_volumeSize[2]) {
+        bVar6 = _Pred.m_volumeParams[(int)uVar3].m_volumeSize[1] <
+                _Pred.m_volumeParams[(int)uVar2].m_volumeSize[1];
         bVar7 = false;
-        if (param_5.m_volumeParams[(int)uVar3].m_volumeSize[1] ==
-            param_5.m_volumeParams[(int)uVar2].m_volumeSize[1]) {
-          bVar6 = param_5.m_volumeParams[(int)uVar3].m_volumeSize[0] <
-                  param_5.m_volumeParams[(int)uVar2].m_volumeSize[0];
-          bVar7 = param_5.m_volumeParams[(int)uVar3].m_volumeSize[0] ==
-                  param_5.m_volumeParams[(int)uVar2].m_volumeSize[0];
+        if (_Pred.m_volumeParams[(int)uVar3].m_volumeSize[1] ==
+            _Pred.m_volumeParams[(int)uVar2].m_volumeSize[1]) {
+          bVar6 = _Pred.m_volumeParams[(int)uVar3].m_volumeSize[0] <
+                  _Pred.m_volumeParams[(int)uVar2].m_volumeSize[0];
+          bVar7 = _Pred.m_volumeParams[(int)uVar3].m_volumeSize[0] ==
+                  _Pred.m_volumeParams[(int)uVar2].m_volumeSize[0];
         }
       }
       if (bVar6 || bVar7) break;
-      param_1[lVar4] = uVar3;
+      _First[lVar4] = uVar3;
       lVar4 = lVar5;
-      if (lVar5 <= param_2) {
-        param_1[lVar5] = *param_4;
+      if (lVar5 <= _Hole) {
+        _First[lVar5] = *_Val;
         return;
       }
     }
   }
-  param_1[lVar4] = *param_4;
+  _First[lVar4] = *_Val;
   return;
 }
 
@@ -6222,7 +6251,7 @@ _Pop_heap_hole_by_index<unsigned_int_*,unsigned_int,_LightGridVolumePacker3D::So
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl RB_LGV_SampleLightingSetup(ComputeCmdBufState *param_1,GfxBackEndData *param_2)
+void __cdecl RB_LGV_SampleLightingSetup(ComputeCmdBufState *state,GfxBackEndData *data)
 
 {
   void *pvVar1;
@@ -6245,7 +6274,7 @@ void __cdecl RB_LGV_SampleLightingSetup(ComputeCmdBufState *param_1,GfxBackEndDa
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+  if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
     R_UnlockGfxImmediateContext();
   }
   bVar2 = R_IsLockedGfxImmediateContext();
@@ -6260,11 +6289,11 @@ void __cdecl RB_LGV_SampleLightingSetup(ComputeCmdBufState *param_1,GfxBackEndDa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x17,ASSERT_TYPE_ASSERT,"(!R_IsLockedGfxImmediateContext())","%s");
   }
-  local_58 = (ulonglong)param_2->smpFrame * 0x8240 + 0x149e73dd0;
+  local_58 = (ulonglong)data->smpFrame * 0x8240 + 0x149e73dd0;
   local_48 = 0x40;
   local_44 = 0x40;
   local_40 = 0x10;
-  local_50 = (ulonglong)param_2->shLightingIndex * 0xc0 + 0x149e84250;
+  local_50 = (ulonglong)data->shLightingIndex * 0xc0 + 0x149e84250;
   R_LGV_Pack3dCmd(&local_58);
   bVar2 = R_IsLockedGfxImmediateContext();
   if (bVar2) {
@@ -6272,13 +6301,13 @@ void __cdecl RB_LGV_SampleLightingSetup(ComputeCmdBufState *param_1,GfxBackEndDa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x17,ASSERT_TYPE_ASSERT,"(!R_IsLockedGfxImmediateContext())","%s");
   }
-  if (param_1->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
+  if (state->computeContextType == COMPUTE_CONTEXT_TYPE_GFX) {
     R_LockGfxImmediateContext();
   }
   iVar6 = 0;
   iVar7 = 0x3f;
-  pvVar1 = lgvGlob.gfxBuffers[param_2->shLightingIndex].lightGridVolumesIndexingBuffer.data;
-  iVar8 = lgvGlob.frameData[param_2->smpFrame].numLightGridVolumesUsed;
+  pvVar1 = lgvGlob.gfxBuffers[data->shLightingIndex].lightGridVolumesIndexingBuffer.data;
+  iVar8 = lgvGlob.frameData[data->smpFrame].numLightGridVolumesUsed;
   iVar3 = 0x4000;
   if (iVar8 < 0x4000) {
     iVar3 = iVar8;
@@ -6286,7 +6315,7 @@ void __cdecl RB_LGV_SampleLightingSetup(ComputeCmdBufState *param_1,GfxBackEndDa
   if (0 < iVar3) {
     lVar5 = 0;
     lVar11 = 0;
-    puVar10 = (lgvGlob.frameData[param_2->smpFrame].lightGridVolumeSrcParams)->m_volumeSize + 1;
+    puVar10 = (lgvGlob.frameData[data->smpFrame].lightGridVolumeSrcParams)->m_volumeSize + 1;
     do {
       if (0x3fff < lVar5) {
         return;
@@ -6347,106 +6376,112 @@ void __cdecl RB_LGV_SampleLightingSetup(ComputeCmdBufState *param_1,GfxBackEndDa
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
 void __cdecl
-RB_LGV_SampleLighting(ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3)
+RB_LGV_SampleLighting(ComputeCmdBufState *state,GfxBackEndData *data,GfxViewInfo *viewInfo)
 
 {
-  GfxGpuLightGrid *pGVar1;
-  int iVar2;
-  GfxGpuLightGrid **ppGVar3;
-  GfxWrappedRWBuffer *pGVar4;
-  GfxWrappedRWBuffer *pGVar5;
-  GfxWrappedRWBuffer *pGVar6;
-  GfxWrappedRWBuffer *pGVar7;
-  bool bVar8;
+  GfxGpuLightGrid *gpuLightGrid;
+  int iVar1;
+  GfxGpuLightGrid **ppGVar2;
+  GfxWrappedRWBuffer *prevFrameSampledPrimaryVisTets;
+  GfxWrappedRWBuffer *prevFrameSampledLightingData;
+  GfxWrappedRWBuffer *sampledPrimaryVisTets;
+  GfxWrappedRWBuffer *sampledLightingData;
+  bool bVar3;
   R_RT_ColorHandle local_a8;
   R_RT_ColorHandle local_88;
   R_RT_ColorHandle local_68;
   R_RT_ColorHandle local_48;
   
   if (s_world.draw.lightGridType == GFX_LIGHTGRID_TYPE_MULTI) {
-    iVar2 = R_GetNumActiveLightGrids(param_2);
-    bVar8 = iVar2 == 0;
+    iVar1 = R_GetNumActiveLightGrids(data);
+    bVar3 = iVar1 == 0;
   }
   else {
-    bVar8 = RB_GpuLightGrid_DataAvailable(param_3);
-    bVar8 = !bVar8;
+    bVar3 = RB_GpuLightGrid_DataAvailable(viewInfo);
+    bVar3 = !bVar3;
   }
-  if (!bVar8) {
-    RB_LGV_SampleLightingSetup(param_1,param_2);
-    if (lgvGlob.frameData[param_2->smpFrame].numLightGridVolumeProbesUsed != 0) {
-      bVar8 = RB_GpuLightGrid_DataAvailable(param_3);
-      if (bVar8) {
-        R_LockIfGfxImmediateContext((GfxDevice *)param_1->_padding_);
+  if (!bVar3) {
+    RB_LGV_SampleLightingSetup(state,data);
+    if (lgvGlob.frameData[data->smpFrame].numLightGridVolumeProbesUsed != 0) {
+      bVar3 = RB_GpuLightGrid_DataAvailable(viewInfo);
+      if (bVar3) {
+        R_LockIfGfxImmediateContext((GfxDevice *)state->_padding_);
         R_GPU_BeginTimer(GPU_TIMER_SAMPLE_LIGHT_GRID);
         Sys_ProfBeginNamedEvent(0xffff7f50,"Sample light grid volumes");
-        R_ProfBeginNamedEvent((CmdBufState *)param_1,"Sample light grid volumes");
+        R_ProfBeginNamedEvent((CmdBufState *)state,"Sample light grid volumes");
         if (s_world.draw.lightGridType == GFX_LIGHTGRID_TYPE_MULTI) {
-          local_a8._0_8_ = *(undefined8 *)&(param_3->sceneRtInput).m_lightGridVolumeHighBandsData3D;
-          local_a8._8_8_ =
-               *(undefined8 *)&(param_3->sceneRtInput).m_lightGridVolumeHighBandsData3D.field_0x8;
-          local_a8._16_8_ =
-               *(undefined8 *)&(param_3->sceneRtInput).m_lightGridVolumeHighBandsData3D.field_0x10;
-          local_a8._24_8_ =
-               *(undefined8 *)&(param_3->sceneRtInput).m_lightGridVolumeHighBandsData3D.field_0x18;
-          local_88._0_8_ = *(undefined8 *)&(param_3->sceneRtInput).m_lightGridVolumeData3D;
-          local_88._8_8_ = *(undefined8 *)&(param_3->sceneRtInput).m_lightGridVolumeData3D.field_0x8
+          local_a8._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_lightGridVolumeHighBandsData3D
           ;
+          local_a8._8_8_ =
+               *(undefined8 *)&(viewInfo->sceneRtInput).m_lightGridVolumeHighBandsData3D.field_0x8;
+          local_a8._16_8_ =
+               *(undefined8 *)&(viewInfo->sceneRtInput).m_lightGridVolumeHighBandsData3D.field_0x10;
+          local_a8._24_8_ =
+               *(undefined8 *)&(viewInfo->sceneRtInput).m_lightGridVolumeHighBandsData3D.field_0x18;
+          local_88._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_lightGridVolumeData3D;
+          local_88._8_8_ =
+               *(undefined8 *)&(viewInfo->sceneRtInput).m_lightGridVolumeData3D.field_0x8;
           local_88._16_8_ =
-               *(undefined8 *)&(param_3->sceneRtInput).m_lightGridVolumeData3D.field_0x10;
+               *(undefined8 *)&(viewInfo->sceneRtInput).m_lightGridVolumeData3D.field_0x10;
           local_88._24_8_ =
-               *(undefined8 *)&(param_3->sceneRtInput).m_lightGridVolumeData3D.field_0x18;
-          RB_LGV_SampleLightingMultiLightGrid(param_1,param_2,param_3,true,&local_88,&local_a8);
+               *(undefined8 *)&(viewInfo->sceneRtInput).m_lightGridVolumeData3D.field_0x18;
+          RB_LGV_SampleLightingMultiLightGrid(state,data,viewInfo,true,&local_88,&local_a8);
         }
         else {
-          iVar2 = R_GetNumActiveLightGrids(param_2);
-          if (iVar2 != 1) {
+          iVar1 = R_GetNumActiveLightGrids(data);
+          if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp"
                                ,0xbfa,ASSERT_TYPE_ASSERT,"(R_GetNumActiveLightGrids( data ) == 1)",
                                "%s");
           }
-          ppGVar3 = R_GetActiveLightGridsList(param_2);
-          pGVar1 = *ppGVar3;
-          if (pGVar1 == (GfxGpuLightGrid *)0x0) {
+          ppGVar2 = R_GetActiveLightGridsList(data);
+          gpuLightGrid = *ppGVar2;
+          if (gpuLightGrid == (GfxGpuLightGrid *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes.cpp"
                                ,0xbfc,ASSERT_TYPE_ASSERT,"(gpuLightGrid)","%s");
           }
-          pGVar4 = R_RT_Handle::GetWrappedBuffer
-                             ((R_RT_Handle *)
-                              &lgvGlob.samplingBuffers[1 - param_2->shLightingIndex].
-                               lightGridVolumeSampledPrimaryVisTets);
-          pGVar5 = R_RT_Handle::GetWrappedBuffer
-                             ((R_RT_Handle *)
-                              (lgvGlob.samplingBuffers + (1 - param_2->shLightingIndex)));
-          pGVar6 = R_RT_Handle::GetWrappedBuffer
-                             ((R_RT_Handle *)
-                              &lgvGlob.samplingBuffers[param_2->shLightingIndex].
-                               lightGridVolumeSampledPrimaryVisTets);
-          pGVar7 = R_RT_Handle::GetWrappedBuffer
-                             ((R_RT_Handle *)(lgvGlob.samplingBuffers + param_2->shLightingIndex));
-          local_68._0_8_ = *(undefined8 *)&(param_3->sceneRtInput).m_lightGridVolumeHighBandsData3D;
-          local_68._8_8_ =
-               *(undefined8 *)&(param_3->sceneRtInput).m_lightGridVolumeHighBandsData3D.field_0x8;
-          local_68._16_8_ =
-               *(undefined8 *)&(param_3->sceneRtInput).m_lightGridVolumeHighBandsData3D.field_0x10;
-          local_68._24_8_ =
-               *(undefined8 *)&(param_3->sceneRtInput).m_lightGridVolumeHighBandsData3D.field_0x18;
-          local_48._0_8_ = *(undefined8 *)&(param_3->sceneRtInput).m_lightGridVolumeData3D;
-          local_48._8_8_ = *(undefined8 *)&(param_3->sceneRtInput).m_lightGridVolumeData3D.field_0x8
+          prevFrameSampledPrimaryVisTets =
+               R_RT_Handle::GetWrappedBuffer
+                         ((R_RT_Handle *)
+                          &lgvGlob.samplingBuffers[1 - data->shLightingIndex].
+                           lightGridVolumeSampledPrimaryVisTets);
+          prevFrameSampledLightingData =
+               R_RT_Handle::GetWrappedBuffer
+                         ((R_RT_Handle *)(lgvGlob.samplingBuffers + (1 - data->shLightingIndex)));
+          sampledPrimaryVisTets =
+               R_RT_Handle::GetWrappedBuffer
+                         ((R_RT_Handle *)
+                          &lgvGlob.samplingBuffers[data->shLightingIndex].
+                           lightGridVolumeSampledPrimaryVisTets);
+          sampledLightingData =
+               R_RT_Handle::GetWrappedBuffer
+                         ((R_RT_Handle *)(lgvGlob.samplingBuffers + data->shLightingIndex));
+          local_68._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_lightGridVolumeHighBandsData3D
           ;
+          local_68._8_8_ =
+               *(undefined8 *)&(viewInfo->sceneRtInput).m_lightGridVolumeHighBandsData3D.field_0x8;
+          local_68._16_8_ =
+               *(undefined8 *)&(viewInfo->sceneRtInput).m_lightGridVolumeHighBandsData3D.field_0x10;
+          local_68._24_8_ =
+               *(undefined8 *)&(viewInfo->sceneRtInput).m_lightGridVolumeHighBandsData3D.field_0x18;
+          local_48._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_lightGridVolumeData3D;
+          local_48._8_8_ =
+               *(undefined8 *)&(viewInfo->sceneRtInput).m_lightGridVolumeData3D.field_0x8;
           local_48._16_8_ =
-               *(undefined8 *)&(param_3->sceneRtInput).m_lightGridVolumeData3D.field_0x10;
+               *(undefined8 *)&(viewInfo->sceneRtInput).m_lightGridVolumeData3D.field_0x10;
           local_48._24_8_ =
-               *(undefined8 *)&(param_3->sceneRtInput).m_lightGridVolumeData3D.field_0x18;
+               *(undefined8 *)&(viewInfo->sceneRtInput).m_lightGridVolumeData3D.field_0x18;
           RB_LGV_SampleLightingVolumes
-                    (param_1,param_2,param_3,true,pGVar1,&local_48,&local_68,pGVar7,pGVar6,
-                     (GfxWrappedBuffer *)pGVar5,(GfxWrappedBuffer *)pGVar4);
+                    (state,data,viewInfo,true,gpuLightGrid,&local_48,&local_68,sampledLightingData,
+                     sampledPrimaryVisTets,(GfxWrappedBuffer *)prevFrameSampledLightingData,
+                     (GfxWrappedBuffer *)prevFrameSampledPrimaryVisTets);
         }
-        R_ProfEndNamedEvent((CmdBufState *)param_1);
+        R_ProfEndNamedEvent((CmdBufState *)state);
         Sys_ProfEndNamedEvent();
         R_GPU_EndTimer();
-        R_UnlockIfGfxImmediateContext((GfxDevice *)param_1->_padding_);
+        R_UnlockIfGfxImmediateContext((GfxDevice *)state->_padding_);
       }
     }
   }
@@ -6459,7 +6494,7 @@ RB_LGV_SampleLighting(ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxVie
 void __cdecl
 std::
 _Make_heap_unchecked<unsigned_int_*,_LightGridVolumePacker3D::SortVolumes<LightGridVolumeSrcParams>_::__l2::SortVolumesPred>
-          (uint *param_1,uint *param_2,SortVolumesPred param_3)
+          (uint *_First,uint *_Last,SortVolumesPred _Pred)
 
 {
   longlong lVar1;
@@ -6473,65 +6508,65 @@ _Make_heap_unchecked<unsigned_int_*,_LightGridVolumePacker3D::SortVolumes<LightG
   bool bVar9;
   bool bVar10;
   
-  uVar8 = (longlong)param_2 - (longlong)param_1 >> 2;
-  lVar7 = (longlong)param_2 - (longlong)param_1 >> 3;
+  uVar8 = (longlong)_Last - (longlong)_First >> 2;
+  lVar7 = (longlong)_Last - (longlong)_First >> 3;
   if (0 < lVar7) {
     lVar6 = (longlong)(uVar8 - 1) >> 1;
     do {
-      uVar2 = param_1[lVar7 + -1];
+      uVar2 = _First[lVar7 + -1];
       lVar7 = lVar7 + -1;
       lVar1 = lVar7;
       while (lVar1 < lVar6) {
-        uVar3 = param_1[lVar1 * 2 + 2];
-        uVar4 = param_1[lVar1 * 2 + 1];
-        bVar9 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[2] <
-                param_3.m_volumeParams[(int)uVar4].m_volumeSize[2];
+        uVar3 = _First[lVar1 * 2 + 2];
+        uVar4 = _First[lVar1 * 2 + 1];
+        bVar9 = _Pred.m_volumeParams[(int)uVar3].m_volumeSize[2] <
+                _Pred.m_volumeParams[(int)uVar4].m_volumeSize[2];
         bVar10 = false;
-        if (param_3.m_volumeParams[(int)uVar3].m_volumeSize[2] ==
-            param_3.m_volumeParams[(int)uVar4].m_volumeSize[2]) {
-          bVar9 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[1] <
-                  param_3.m_volumeParams[(int)uVar4].m_volumeSize[1];
+        if (_Pred.m_volumeParams[(int)uVar3].m_volumeSize[2] ==
+            _Pred.m_volumeParams[(int)uVar4].m_volumeSize[2]) {
+          bVar9 = _Pred.m_volumeParams[(int)uVar3].m_volumeSize[1] <
+                  _Pred.m_volumeParams[(int)uVar4].m_volumeSize[1];
           bVar10 = false;
-          if (param_3.m_volumeParams[(int)uVar3].m_volumeSize[1] ==
-              param_3.m_volumeParams[(int)uVar4].m_volumeSize[1]) {
-            bVar9 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[0] <
-                    param_3.m_volumeParams[(int)uVar4].m_volumeSize[0];
-            bVar10 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[0] ==
-                     param_3.m_volumeParams[(int)uVar4].m_volumeSize[0];
+          if (_Pred.m_volumeParams[(int)uVar3].m_volumeSize[1] ==
+              _Pred.m_volumeParams[(int)uVar4].m_volumeSize[1]) {
+            bVar9 = _Pred.m_volumeParams[(int)uVar3].m_volumeSize[0] <
+                    _Pred.m_volumeParams[(int)uVar4].m_volumeSize[0];
+            bVar10 = _Pred.m_volumeParams[(int)uVar3].m_volumeSize[0] ==
+                     _Pred.m_volumeParams[(int)uVar4].m_volumeSize[0];
           }
         }
         lVar5 = ((ulonglong)(!bVar9 && !bVar10) ^ 1) + 1 + lVar1 * 2;
-        param_1[lVar1] = param_1[lVar5];
+        _First[lVar1] = _First[lVar5];
         lVar1 = lVar5;
       }
       if ((lVar1 == lVar6) && ((uVar8 & 1) == 0)) {
-        param_1[lVar1] = param_1[uVar8 - 1];
+        _First[lVar1] = _First[uVar8 - 1];
         lVar1 = uVar8 - 1;
       }
       while (lVar7 < lVar1) {
         lVar5 = lVar1 + -1 >> 1;
-        uVar3 = param_1[lVar5];
-        bVar9 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[2] <
-                param_3.m_volumeParams[(int)uVar2].m_volumeSize[2];
+        uVar3 = _First[lVar5];
+        bVar9 = _Pred.m_volumeParams[(int)uVar3].m_volumeSize[2] <
+                _Pred.m_volumeParams[(int)uVar2].m_volumeSize[2];
         bVar10 = false;
-        if (param_3.m_volumeParams[(int)uVar3].m_volumeSize[2] ==
-            param_3.m_volumeParams[(int)uVar2].m_volumeSize[2]) {
-          bVar9 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[1] <
-                  param_3.m_volumeParams[(int)uVar2].m_volumeSize[1];
+        if (_Pred.m_volumeParams[(int)uVar3].m_volumeSize[2] ==
+            _Pred.m_volumeParams[(int)uVar2].m_volumeSize[2]) {
+          bVar9 = _Pred.m_volumeParams[(int)uVar3].m_volumeSize[1] <
+                  _Pred.m_volumeParams[(int)uVar2].m_volumeSize[1];
           bVar10 = false;
-          if (param_3.m_volumeParams[(int)uVar3].m_volumeSize[1] ==
-              param_3.m_volumeParams[(int)uVar2].m_volumeSize[1]) {
-            bVar9 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[0] <
-                    param_3.m_volumeParams[(int)uVar2].m_volumeSize[0];
-            bVar10 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[0] ==
-                     param_3.m_volumeParams[(int)uVar2].m_volumeSize[0];
+          if (_Pred.m_volumeParams[(int)uVar3].m_volumeSize[1] ==
+              _Pred.m_volumeParams[(int)uVar2].m_volumeSize[1]) {
+            bVar9 = _Pred.m_volumeParams[(int)uVar3].m_volumeSize[0] <
+                    _Pred.m_volumeParams[(int)uVar2].m_volumeSize[0];
+            bVar10 = _Pred.m_volumeParams[(int)uVar3].m_volumeSize[0] ==
+                     _Pred.m_volumeParams[(int)uVar2].m_volumeSize[0];
           }
         }
         if (bVar9 || bVar10) break;
-        param_1[lVar1] = uVar3;
+        _First[lVar1] = uVar3;
         lVar1 = lVar5;
       }
-      param_1[lVar1] = uVar2;
+      _First[lVar1] = uVar2;
     } while (0 < lVar7);
   }
   return;
@@ -6567,103 +6602,103 @@ _Make_heap_unchecked<unsigned_int_*,_LightGridVolumePacker3D::SortVolumes<LightG
 
 void __cdecl
 RB_LGV_PrepareInitialResourceStates
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3)
+          (ComputeCmdBufState *state,GfxBackEndData *data,GfxViewInfo *viewInfo)
 
 {
-  GfxWrappedRWBuffer *pGVar1;
+  GfxWrappedRWBuffer *wrappedBuffer;
   R_RT_Handle local_28;
   
-  pGVar1 = R_RT_Handle::GetWrappedBuffer
-                     ((R_RT_Handle *)
-                      &lgvGlob.samplingBuffers[param_2->shLightingIndex].
-                       lightGridVolumeActiveLightGrids);
+  wrappedBuffer =
+       R_RT_Handle::GetWrappedBuffer
+                 ((R_RT_Handle *)
+                  &lgvGlob.samplingBuffers[data->shLightingIndex].lightGridVolumeActiveLightGrids);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,(GfxWrappedBuffer *)pGVar1,0xffffffff,
+            ((CmdBufState *)state,(GfxWrappedBuffer *)wrappedBuffer,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_28 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.samplingBufferOffsets1;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_28,0xffffffff,
+            ((CmdBufState *)state,&local_28,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_28 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.globalProbeOffsets1;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_28,0xffffffff,
+            ((CmdBufState *)state,&local_28,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_28 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.lightgridProbeCounts1;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_28,0xffffffff,
+            ((CmdBufState *)state,&local_28,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_28 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.lightgridVolumeCounts1;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_28,0xffffffff,
+            ((CmdBufState *)state,&local_28,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_28 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.samplingBufferOffsets2;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_28,0xffffffff,
+            ((CmdBufState *)state,&local_28,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_28 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.globalProbeOffsets2;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_28,0xffffffff,
+            ((CmdBufState *)state,&local_28,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_28 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.lightgridProbeCounts2;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_28,0xffffffff,
+            ((CmdBufState *)state,&local_28,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_28 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.lightgridVolumeCounts2;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_28,0xffffffff,
+            ((CmdBufState *)state,&local_28,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_28 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.lightGridVolumeCount;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_28,0xffffffff,
+            ((CmdBufState *)state,&local_28,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_28 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.indirectDispatchParams;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_28,0xffffffff,D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,
+            ((CmdBufState *)state,&local_28,0xffffffff,D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_28 = *(R_RT_Handle *)
-              &lgvGlob.samplingBuffers[param_2->shLightingIndex].lightGridVolumeSamplingSlot;
+              &lgvGlob.samplingBuffers[data->shLightingIndex].lightGridVolumeSamplingSlot;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_28,0xffffffff,
+            ((CmdBufState *)state,&local_28,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_28 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.globalProbeOffset;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_28,0xffffffff,
+            ((CmdBufState *)state,&local_28,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_28 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.lightGridVolumesList;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_28,0xffffffff,
+            ((CmdBufState *)state,&local_28,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_28 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.lightGridProbeOffset;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_28,0xffffffff,
+            ((CmdBufState *)state,&local_28,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_28 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.globalVolumeIndexingBuffer;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_28,0xffffffff,
+            ((CmdBufState *)state,&local_28,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_28 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.lightGridVolumeIndexingBuffer;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_28,0xffffffff,
+            ((CmdBufState *)state,&local_28,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  local_28 = *(R_RT_Handle *)(lgvGlob.samplingBuffers + param_2->shLightingIndex);
+  local_28 = *(R_RT_Handle *)(lgvGlob.samplingBuffers + data->shLightingIndex);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_28,0xffffffff,
+            ((CmdBufState *)state,&local_28,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   return;
@@ -6699,8 +6734,8 @@ RB_LGV_PrepareInitialResourceStates
 
 void __cdecl
 R_LGV_GenerateActiveLightGridsMask
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3,
-          GfxWrappedRWBuffer *param_4)
+          (ComputeCmdBufState *state,GfxBackEndData *data,GfxViewInfo *viewInfo,
+          GfxWrappedRWBuffer *lightGridVolumeActiveLightGrids)
 
 {
   uint uVar1;
@@ -6712,25 +6747,25 @@ R_LGV_GenerateActiveLightGridsMask
   GfxShaderBufferView *local_30;
   GfxShaderBufferRWView *local_28 [2];
   
-  uVar1 = param_2->smpFrame;
-  R_SetComputeShader(param_1,rgp.findLightGridsToSample);
+  uVar1 = data->smpFrame;
+  R_SetComputeShader(state,rgp.findLightGridsToSample);
   local_res10 = (ID3D12Resource *)
-                lgvGlob.gfxBuffers[param_2->shLightingIndex].sampleLightGridVolumeLightingConsts.
+                lgvGlob.gfxBuffers[data->shLightingIndex].sampleLightGridVolumeLightingConsts.
                 _padding_;
-  R_SetComputeConstantBuffers(param_1,0,1,&local_res10);
-  pGVar3 = R_GetActiveLightGrids(param_2);
+  R_SetComputeConstantBuffers(state,0,1,&local_res10);
+  pGVar3 = R_GetActiveLightGrids(data);
   local_res20 = (GfxShaderBufferView *)&pGVar3->_padding_;
-  R_SetComputeViews(param_1,0,1,&local_res20);
+  R_SetComputeViews(state,0,1,&local_res20);
   local_38 = (GfxShaderBufferView *)
-             &lgvGlob.gfxBuffers[param_2->shLightingIndex].lightGridVolumeTransformParams._padding_;
-  R_SetComputeViews(param_1,1,1,&local_38);
+             &lgvGlob.gfxBuffers[data->shLightingIndex].lightGridVolumeTransformParams._padding_;
+  R_SetComputeViews(state,1,1,&local_38);
   local_30 = (GfxShaderBufferView *)
-             &lgvGlob.gfxBuffers[param_2->shLightingIndex].lightGridVolumePackingParams._padding_;
-  R_SetComputeViews(param_1,2,1,&local_30);
-  local_28[0] = &param_4->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,local_28,(uint *)0x0);
+             &lgvGlob.gfxBuffers[data->shLightingIndex].lightGridVolumePackingParams._padding_;
+  R_SetComputeViews(state,2,1,&local_30);
+  local_28[0] = &lightGridVolumeActiveLightGrids->rwView;
+  R_SetComputeRWViewsWithCounters(state,0,1,local_28,(uint *)0x0);
   iVar2 = lgvGlob.frameData[uVar1].numLightGridVolumesUsed + 0x3f;
-  R_Dispatch(param_1,(int)((iVar2 >> 0x1f & 0x3fU) + iVar2) >> 6,1,1);
+  R_Dispatch(state,(int)((iVar2 >> 0x1f & 0x3fU) + iVar2) >> 6,1,1);
   return;
 }
 
@@ -6764,9 +6799,10 @@ R_LGV_GenerateActiveLightGridsMask
 
 void __cdecl
 R_LGV_GenerateLightGridSamplingListsBase
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3,
-          GfxWrappedRWBuffer *param_4,GfxWrappedRWBuffer *param_5,GfxWrappedRWBuffer *param_6,
-          GfxWrappedRWBuffer *param_7,GfxWrappedRWBuffer *param_8)
+          (ComputeCmdBufState *state,GfxBackEndData *data,GfxViewInfo *viewInfo,
+          GfxWrappedRWBuffer *lightGridVolumeActiveLightGrids,
+          GfxWrappedRWBuffer *samplingBufferOffsets1,GfxWrappedRWBuffer *globalProbeOffsets1,
+          GfxWrappedRWBuffer *lightgridProbeCounts1,GfxWrappedRWBuffer *lightgridVolumeCounts1)
 
 {
   uint uVar1;
@@ -6775,28 +6811,31 @@ R_LGV_GenerateLightGridSamplingListsBase
   GfxShaderBufferView *local_res20;
   GfxShaderBufferView *local_28 [2];
   
-  uVar1 = param_2->smpFrame;
-  R_SetComputeShader(param_1,rgp.computeLightGridSamplingOffsetsBase);
+  uVar1 = data->smpFrame;
+  R_SetComputeShader(state,rgp.computeLightGridSamplingOffsetsBase);
   local_res10 = (ID3D12Resource *)
-                lgvGlob.gfxBuffers[param_2->shLightingIndex].sampleLightGridVolumeLightingConsts.
+                lgvGlob.gfxBuffers[data->shLightingIndex].sampleLightGridVolumeLightingConsts.
                 _padding_;
-  R_SetComputeConstantBuffers(param_1,0,1,&local_res10);
-  local_res20 = (GfxShaderBufferView *)&param_4->_padding_;
-  R_SetComputeViews(param_1,0,1,&local_res20);
+  R_SetComputeConstantBuffers(state,0,1,&local_res10);
+  local_res20 = (GfxShaderBufferView *)&lightGridVolumeActiveLightGrids->_padding_;
+  R_SetComputeViews(state,0,1,&local_res20);
   local_28[0] = (GfxShaderBufferView *)
-                &lgvGlob.gfxBuffers[param_2->shLightingIndex].lightGridVolumePackingParams._padding_
-  ;
-  R_SetComputeViews(param_1,1,1,local_28);
-  param_5 = (GfxWrappedRWBuffer *)&param_5->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&param_5,(uint *)0x0);
-  param_6 = (GfxWrappedRWBuffer *)&param_6->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,1,1,(GfxShaderBufferRWView **)&param_6,(uint *)0x0);
-  param_7 = (GfxWrappedRWBuffer *)&param_7->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,2,1,(GfxShaderBufferRWView **)&param_7,(uint *)0x0);
-  param_8 = (GfxWrappedRWBuffer *)&param_8->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,3,1,(GfxShaderBufferRWView **)&param_8,(uint *)0x0);
+                &lgvGlob.gfxBuffers[data->shLightingIndex].lightGridVolumePackingParams._padding_;
+  R_SetComputeViews(state,1,1,local_28);
+  samplingBufferOffsets1 = (GfxWrappedRWBuffer *)&samplingBufferOffsets1->rwView;
+  R_SetComputeRWViewsWithCounters
+            (state,0,1,(GfxShaderBufferRWView **)&samplingBufferOffsets1,(uint *)0x0);
+  globalProbeOffsets1 = (GfxWrappedRWBuffer *)&globalProbeOffsets1->rwView;
+  R_SetComputeRWViewsWithCounters
+            (state,1,1,(GfxShaderBufferRWView **)&globalProbeOffsets1,(uint *)0x0);
+  lightgridProbeCounts1 = (GfxWrappedRWBuffer *)&lightgridProbeCounts1->rwView;
+  R_SetComputeRWViewsWithCounters
+            (state,2,1,(GfxShaderBufferRWView **)&lightgridProbeCounts1,(uint *)0x0);
+  lightgridVolumeCounts1 = (GfxWrappedRWBuffer *)&lightgridVolumeCounts1->rwView;
+  R_SetComputeRWViewsWithCounters
+            (state,3,1,(GfxShaderBufferRWView **)&lightgridVolumeCounts1,(uint *)0x0);
   iVar2 = lgvGlob.frameData[uVar1].numLightGridVolumesUsed + 0x3f;
-  R_Dispatch(param_1,(int)((iVar2 >> 0x1f & 0x3fU) + iVar2) >> 6,1,1);
+  R_Dispatch(state,(int)((iVar2 >> 0x1f & 0x3fU) + iVar2) >> 6,1,1);
   return;
 }
 
@@ -6830,10 +6869,11 @@ R_LGV_GenerateLightGridSamplingListsBase
 
 void __cdecl
 R_LGV_GenerateLightGridSamplingListsDownsweep
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3,
-          GfxWrappedRWBuffer *param_4,GfxWrappedRWBuffer *param_5,GfxWrappedRWBuffer *param_6,
-          GfxWrappedRWBuffer *param_7,GfxWrappedRWBuffer *param_8,GfxWrappedRWBuffer *param_9,
-          GfxWrappedRWBuffer *param_10,GfxWrappedRWBuffer *param_11)
+          (ComputeCmdBufState *state,GfxBackEndData *data,GfxViewInfo *viewInfo,
+          GfxWrappedRWBuffer *samplingBufferOffsets1,GfxWrappedRWBuffer *globalProbeOffsets1,
+          GfxWrappedRWBuffer *lightgridProbeCounts1,GfxWrappedRWBuffer *lightgridVolumeCounts1,
+          GfxWrappedRWBuffer *samplingBufferOffsets2,GfxWrappedRWBuffer *globalProbeOffsets2,
+          GfxWrappedRWBuffer *lightgridProbeCounts2,GfxWrappedRWBuffer *lightgridVolumeCounts2)
 
 {
   uint uVar1;
@@ -6841,30 +6881,34 @@ R_LGV_GenerateLightGridSamplingListsDownsweep
   ID3D12Resource *local_res10;
   GfxShaderBufferView *local_res20;
   
-  uVar1 = param_2->smpFrame;
-  R_SetComputeShader(param_1,rgp.computeLightGridSamplingOffsetsDownsweep);
+  uVar1 = data->smpFrame;
+  R_SetComputeShader(state,rgp.computeLightGridSamplingOffsetsDownsweep);
   local_res10 = (ID3D12Resource *)
-                lgvGlob.gfxBuffers[param_2->shLightingIndex].sampleLightGridVolumeLightingConsts.
+                lgvGlob.gfxBuffers[data->shLightingIndex].sampleLightGridVolumeLightingConsts.
                 _padding_;
-  R_SetComputeConstantBuffers(param_1,0,1,&local_res10);
-  local_res20 = (GfxShaderBufferView *)&param_4->_padding_;
-  R_SetComputeViews(param_1,0,1,&local_res20);
-  param_5 = (GfxWrappedRWBuffer *)&param_5->_padding_;
-  R_SetComputeViews(param_1,1,1,(GfxShaderBufferView **)&param_5);
-  param_6 = (GfxWrappedRWBuffer *)&param_6->_padding_;
-  R_SetComputeViews(param_1,2,1,(GfxShaderBufferView **)&param_6);
-  param_7 = (GfxWrappedRWBuffer *)&param_7->_padding_;
-  R_SetComputeViews(param_1,3,1,(GfxShaderBufferView **)&param_7);
-  param_8 = (GfxWrappedRWBuffer *)&param_8->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&param_8,(uint *)0x0);
-  param_9 = (GfxWrappedRWBuffer *)&param_9->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,1,1,(GfxShaderBufferRWView **)&param_9,(uint *)0x0);
-  param_10 = (GfxWrappedRWBuffer *)&param_10->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,2,1,(GfxShaderBufferRWView **)&param_10,(uint *)0x0);
-  param_11 = (GfxWrappedRWBuffer *)&param_11->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,3,1,(GfxShaderBufferRWView **)&param_11,(uint *)0x0);
+  R_SetComputeConstantBuffers(state,0,1,&local_res10);
+  local_res20 = (GfxShaderBufferView *)&samplingBufferOffsets1->_padding_;
+  R_SetComputeViews(state,0,1,&local_res20);
+  globalProbeOffsets1 = (GfxWrappedRWBuffer *)&globalProbeOffsets1->_padding_;
+  R_SetComputeViews(state,1,1,(GfxShaderBufferView **)&globalProbeOffsets1);
+  lightgridProbeCounts1 = (GfxWrappedRWBuffer *)&lightgridProbeCounts1->_padding_;
+  R_SetComputeViews(state,2,1,(GfxShaderBufferView **)&lightgridProbeCounts1);
+  lightgridVolumeCounts1 = (GfxWrappedRWBuffer *)&lightgridVolumeCounts1->_padding_;
+  R_SetComputeViews(state,3,1,(GfxShaderBufferView **)&lightgridVolumeCounts1);
+  samplingBufferOffsets2 = (GfxWrappedRWBuffer *)&samplingBufferOffsets2->rwView;
+  R_SetComputeRWViewsWithCounters
+            (state,0,1,(GfxShaderBufferRWView **)&samplingBufferOffsets2,(uint *)0x0);
+  globalProbeOffsets2 = (GfxWrappedRWBuffer *)&globalProbeOffsets2->rwView;
+  R_SetComputeRWViewsWithCounters
+            (state,1,1,(GfxShaderBufferRWView **)&globalProbeOffsets2,(uint *)0x0);
+  lightgridProbeCounts2 = (GfxWrappedRWBuffer *)&lightgridProbeCounts2->rwView;
+  R_SetComputeRWViewsWithCounters
+            (state,2,1,(GfxShaderBufferRWView **)&lightgridProbeCounts2,(uint *)0x0);
+  lightgridVolumeCounts2 = (GfxWrappedRWBuffer *)&lightgridVolumeCounts2->rwView;
+  R_SetComputeRWViewsWithCounters
+            (state,3,1,(GfxShaderBufferRWView **)&lightgridVolumeCounts2,(uint *)0x0);
   iVar2 = lgvGlob.frameData[uVar1].numLightGridVolumesUsed + 0x3f;
-  R_Dispatch(param_1,((int)((iVar2 >> 0x1f & 0x3fU) + iVar2) >> 6) + 0x3fU >> 6,1,1);
+  R_Dispatch(state,((int)((iVar2 >> 0x1f & 0x3fU) + iVar2) >> 6) + 0x3fU >> 6,1,1);
   return;
 }
 
@@ -6899,11 +6943,12 @@ R_LGV_GenerateLightGridSamplingListsDownsweep
 
 void __cdecl
 R_LGV_GenerateLightGridSamplingListsUpsweep
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3,
-          GfxWrappedRWBuffer *param_4,GfxWrappedRWBuffer *param_5,GfxWrappedRWBuffer *param_6,
-          GfxWrappedRWBuffer *param_7,GfxWrappedRWBuffer *param_8,GfxWrappedRWBuffer *param_9,
-          GfxWrappedRWBuffer *param_10,GfxWrappedRWBuffer *param_11,GfxWrappedRWBuffer *param_12,
-          GfxWrappedRWBuffer *param_13)
+          (ComputeCmdBufState *state,GfxBackEndData *data,GfxViewInfo *viewInfo,
+          GfxWrappedRWBuffer *samplingBufferOffsets2,GfxWrappedRWBuffer *globalProbeOffsets2,
+          GfxWrappedRWBuffer *lightgridProbeCounts2,GfxWrappedRWBuffer *lightgridVolumeCounts2,
+          GfxWrappedRWBuffer *samplingBufferOffsets1,GfxWrappedRWBuffer *globalProbeOffsets1,
+          GfxWrappedRWBuffer *lightgridProbeCounts1,GfxWrappedRWBuffer *lightgridVolumeCounts1,
+          GfxWrappedRWBuffer *lightGridVolumeCount,GfxWrappedRWBuffer *indirectDispatchParams)
 
 {
   uint uVar1;
@@ -6911,35 +6956,41 @@ R_LGV_GenerateLightGridSamplingListsUpsweep
   ID3D12Resource *local_res10;
   GfxShaderBufferView *local_res20;
   
-  uVar1 = param_2->smpFrame;
-  R_SetComputeShader(param_1,rgp.computeLightGridSamplingOffsetsUpsweep);
+  uVar1 = data->smpFrame;
+  R_SetComputeShader(state,rgp.computeLightGridSamplingOffsetsUpsweep);
   local_res10 = (ID3D12Resource *)
-                lgvGlob.gfxBuffers[param_2->shLightingIndex].sampleLightGridVolumeLightingConsts.
+                lgvGlob.gfxBuffers[data->shLightingIndex].sampleLightGridVolumeLightingConsts.
                 _padding_;
-  R_SetComputeConstantBuffers(param_1,0,1,&local_res10);
-  local_res20 = (GfxShaderBufferView *)&param_4->_padding_;
-  R_SetComputeViews(param_1,0,1,&local_res20);
-  param_5 = (GfxWrappedRWBuffer *)&param_5->_padding_;
-  R_SetComputeViews(param_1,1,1,(GfxShaderBufferView **)&param_5);
-  param_6 = (GfxWrappedRWBuffer *)&param_6->_padding_;
-  R_SetComputeViews(param_1,2,1,(GfxShaderBufferView **)&param_6);
-  param_7 = (GfxWrappedRWBuffer *)&param_7->_padding_;
-  R_SetComputeViews(param_1,3,1,(GfxShaderBufferView **)&param_7);
-  param_8 = (GfxWrappedRWBuffer *)&param_8->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&param_8,(uint *)0x0);
-  param_9 = (GfxWrappedRWBuffer *)&param_9->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,1,1,(GfxShaderBufferRWView **)&param_9,(uint *)0x0);
-  param_10 = (GfxWrappedRWBuffer *)&param_10->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,2,1,(GfxShaderBufferRWView **)&param_10,(uint *)0x0);
-  param_11 = (GfxWrappedRWBuffer *)&param_11->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,3,1,(GfxShaderBufferRWView **)&param_11,(uint *)0x0);
-  param_12 = (GfxWrappedRWBuffer *)&param_12->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,4,1,(GfxShaderBufferRWView **)&param_12,(uint *)0x0);
-  param_13 = (GfxWrappedRWBuffer *)&param_13->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,5,1,(GfxShaderBufferRWView **)&param_13,(uint *)0x0);
-  R_FlushResourceTransitions((CmdBufState *)param_1);
+  R_SetComputeConstantBuffers(state,0,1,&local_res10);
+  local_res20 = (GfxShaderBufferView *)&samplingBufferOffsets2->_padding_;
+  R_SetComputeViews(state,0,1,&local_res20);
+  globalProbeOffsets2 = (GfxWrappedRWBuffer *)&globalProbeOffsets2->_padding_;
+  R_SetComputeViews(state,1,1,(GfxShaderBufferView **)&globalProbeOffsets2);
+  lightgridProbeCounts2 = (GfxWrappedRWBuffer *)&lightgridProbeCounts2->_padding_;
+  R_SetComputeViews(state,2,1,(GfxShaderBufferView **)&lightgridProbeCounts2);
+  lightgridVolumeCounts2 = (GfxWrappedRWBuffer *)&lightgridVolumeCounts2->_padding_;
+  R_SetComputeViews(state,3,1,(GfxShaderBufferView **)&lightgridVolumeCounts2);
+  samplingBufferOffsets1 = (GfxWrappedRWBuffer *)&samplingBufferOffsets1->rwView;
+  R_SetComputeRWViewsWithCounters
+            (state,0,1,(GfxShaderBufferRWView **)&samplingBufferOffsets1,(uint *)0x0);
+  globalProbeOffsets1 = (GfxWrappedRWBuffer *)&globalProbeOffsets1->rwView;
+  R_SetComputeRWViewsWithCounters
+            (state,1,1,(GfxShaderBufferRWView **)&globalProbeOffsets1,(uint *)0x0);
+  lightgridProbeCounts1 = (GfxWrappedRWBuffer *)&lightgridProbeCounts1->rwView;
+  R_SetComputeRWViewsWithCounters
+            (state,2,1,(GfxShaderBufferRWView **)&lightgridProbeCounts1,(uint *)0x0);
+  lightgridVolumeCounts1 = (GfxWrappedRWBuffer *)&lightgridVolumeCounts1->rwView;
+  R_SetComputeRWViewsWithCounters
+            (state,3,1,(GfxShaderBufferRWView **)&lightgridVolumeCounts1,(uint *)0x0);
+  lightGridVolumeCount = (GfxWrappedRWBuffer *)&lightGridVolumeCount->rwView;
+  R_SetComputeRWViewsWithCounters
+            (state,4,1,(GfxShaderBufferRWView **)&lightGridVolumeCount,(uint *)0x0);
+  indirectDispatchParams = (GfxWrappedRWBuffer *)&indirectDispatchParams->rwView;
+  R_SetComputeRWViewsWithCounters
+            (state,5,1,(GfxShaderBufferRWView **)&indirectDispatchParams,(uint *)0x0);
+  R_FlushResourceTransitions((CmdBufState *)state);
   iVar2 = lgvGlob.frameData[uVar1].numLightGridVolumesUsed + 0x3f;
-  R_Dispatch(param_1,((int)((iVar2 >> 0x1f & 0x3fU) + iVar2) >> 6) + 0x3fU >> 6,1,1);
+  R_Dispatch(state,((int)((iVar2 >> 0x1f & 0x3fU) + iVar2) >> 6) + 0x3fU >> 6,1,1);
   return;
 }
 
@@ -6973,10 +7024,12 @@ R_LGV_GenerateLightGridSamplingListsUpsweep
 
 void __cdecl
 R_LGV_CompactLightGridSamplingLists
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3,
-          GfxWrappedRWBuffer *param_4,GfxWrappedRWBuffer *param_5,GfxWrappedRWBuffer *param_6,
-          GfxWrappedRWBuffer *param_7,GfxWrappedRWBuffer *param_8,GfxWrappedRWBuffer *param_9,
-          GfxWrappedRWBuffer *param_10,GfxWrappedRWBuffer *param_11,GfxWrappedRWBuffer *param_12)
+          (ComputeCmdBufState *state,GfxBackEndData *data,GfxViewInfo *viewInfo,
+          GfxWrappedRWBuffer *lightGridVolumeActiveLightGrids,
+          GfxWrappedRWBuffer *lightGridVolumeSamplingSlot,GfxWrappedRWBuffer *samplingBufferOffsets1
+          ,GfxWrappedRWBuffer *globalProbeOffsets1,GfxWrappedRWBuffer *lightgridProbeCounts1,
+          GfxWrappedRWBuffer *lightgridVolumeCounts1,GfxWrappedRWBuffer *globalProbeOffset,
+          GfxWrappedRWBuffer *lightGridVolumesList,GfxWrappedRWBuffer *lightGridProbeOffset)
 
 {
   uint uVar1;
@@ -6985,36 +7038,39 @@ R_LGV_CompactLightGridSamplingLists
   GfxShaderBufferView *local_res20;
   GfxShaderBufferView *local_28 [2];
   
-  uVar1 = param_2->smpFrame;
-  R_SetComputeShader(param_1,rgp.compactLgvSamplingLists);
+  uVar1 = data->smpFrame;
+  R_SetComputeShader(state,rgp.compactLgvSamplingLists);
   local_res10 = (ID3D12Resource *)
-                lgvGlob.gfxBuffers[param_2->shLightingIndex].sampleLightGridVolumeLightingConsts.
+                lgvGlob.gfxBuffers[data->shLightingIndex].sampleLightGridVolumeLightingConsts.
                 _padding_;
-  R_SetComputeConstantBuffers(param_1,0,1,&local_res10);
-  local_res20 = (GfxShaderBufferView *)&param_4->_padding_;
-  R_SetComputeViews(param_1,0,1,&local_res20);
+  R_SetComputeConstantBuffers(state,0,1,&local_res10);
+  local_res20 = (GfxShaderBufferView *)&lightGridVolumeActiveLightGrids->_padding_;
+  R_SetComputeViews(state,0,1,&local_res20);
   local_28[0] = (GfxShaderBufferView *)
-                &lgvGlob.gfxBuffers[param_2->shLightingIndex].lightGridVolumePackingParams._padding_
-  ;
-  R_SetComputeViews(param_1,1,1,local_28);
-  param_6 = (GfxWrappedRWBuffer *)&param_6->_padding_;
-  R_SetComputeViews(param_1,2,1,(GfxShaderBufferView **)&param_6);
-  param_7 = (GfxWrappedRWBuffer *)&param_7->_padding_;
-  R_SetComputeViews(param_1,3,1,(GfxShaderBufferView **)&param_7);
-  param_8 = (GfxWrappedRWBuffer *)&param_8->_padding_;
-  R_SetComputeViews(param_1,4,1,(GfxShaderBufferView **)&param_8);
-  param_9 = (GfxWrappedRWBuffer *)&param_9->_padding_;
-  R_SetComputeViews(param_1,5,1,(GfxShaderBufferView **)&param_9);
-  param_5 = (GfxWrappedRWBuffer *)&param_5->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&param_5,(uint *)0x0);
-  param_10 = (GfxWrappedRWBuffer *)&param_10->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,1,1,(GfxShaderBufferRWView **)&param_10,(uint *)0x0);
-  param_11 = (GfxWrappedRWBuffer *)&param_11->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,2,1,(GfxShaderBufferRWView **)&param_11,(uint *)0x0);
-  param_12 = (GfxWrappedRWBuffer *)&param_12->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,3,1,(GfxShaderBufferRWView **)&param_12,(uint *)0x0);
+                &lgvGlob.gfxBuffers[data->shLightingIndex].lightGridVolumePackingParams._padding_;
+  R_SetComputeViews(state,1,1,local_28);
+  samplingBufferOffsets1 = (GfxWrappedRWBuffer *)&samplingBufferOffsets1->_padding_;
+  R_SetComputeViews(state,2,1,(GfxShaderBufferView **)&samplingBufferOffsets1);
+  globalProbeOffsets1 = (GfxWrappedRWBuffer *)&globalProbeOffsets1->_padding_;
+  R_SetComputeViews(state,3,1,(GfxShaderBufferView **)&globalProbeOffsets1);
+  lightgridProbeCounts1 = (GfxWrappedRWBuffer *)&lightgridProbeCounts1->_padding_;
+  R_SetComputeViews(state,4,1,(GfxShaderBufferView **)&lightgridProbeCounts1);
+  lightgridVolumeCounts1 = (GfxWrappedRWBuffer *)&lightgridVolumeCounts1->_padding_;
+  R_SetComputeViews(state,5,1,(GfxShaderBufferView **)&lightgridVolumeCounts1);
+  lightGridVolumeSamplingSlot = (GfxWrappedRWBuffer *)&lightGridVolumeSamplingSlot->rwView;
+  R_SetComputeRWViewsWithCounters
+            (state,0,1,(GfxShaderBufferRWView **)&lightGridVolumeSamplingSlot,(uint *)0x0);
+  globalProbeOffset = (GfxWrappedRWBuffer *)&globalProbeOffset->rwView;
+  R_SetComputeRWViewsWithCounters
+            (state,1,1,(GfxShaderBufferRWView **)&globalProbeOffset,(uint *)0x0);
+  lightGridVolumesList = (GfxWrappedRWBuffer *)&lightGridVolumesList->rwView;
+  R_SetComputeRWViewsWithCounters
+            (state,2,1,(GfxShaderBufferRWView **)&lightGridVolumesList,(uint *)0x0);
+  lightGridProbeOffset = (GfxWrappedRWBuffer *)&lightGridProbeOffset->rwView;
+  R_SetComputeRWViewsWithCounters
+            (state,3,1,(GfxShaderBufferRWView **)&lightGridProbeOffset,(uint *)0x0);
   iVar2 = lgvGlob.frameData[uVar1].numLightGridVolumesUsed + 0x3f;
-  R_Dispatch(param_1,(int)((iVar2 >> 0x1f & 0x3fU) + iVar2) >> 6,1,1);
+  R_Dispatch(state,(int)((iVar2 >> 0x1f & 0x3fU) + iVar2) >> 6,1,1);
   return;
 }
 
@@ -7048,8 +7104,8 @@ R_LGV_CompactLightGridSamplingLists
 
 void __cdecl
 R_LGV_ComputeGlobalGroupStartProbeIndices
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3,
-          GfxWrappedRWBuffer *param_4,GfxWrappedRWBuffer *param_5)
+          (ComputeCmdBufState *state,GfxBackEndData *data,GfxViewInfo *viewInfo,
+          GfxWrappedRWBuffer *globalProbeOffset,GfxWrappedRWBuffer *globalVolumeIndexingBuffer)
 
 {
   uint uVar1;
@@ -7057,18 +7113,19 @@ R_LGV_ComputeGlobalGroupStartProbeIndices
   ID3D12Resource *local_res10 [2];
   GfxShaderBufferView *local_res20;
   
-  uVar1 = param_2->smpFrame;
-  R_SetComputeShader(param_1,rgp.computeGlobalGroupStartProbeIndex);
+  uVar1 = data->smpFrame;
+  R_SetComputeShader(state,rgp.computeGlobalGroupStartProbeIndex);
   local_res10[0] =
        (ID3D12Resource *)
-       lgvGlob.gfxBuffers[param_2->shLightingIndex].sampleLightGridVolumeLightingConsts._padding_;
-  R_SetComputeConstantBuffers(param_1,0,1,local_res10);
-  local_res20 = (GfxShaderBufferView *)&param_4->_padding_;
-  R_SetComputeViews(param_1,1,1,&local_res20);
-  param_5 = (GfxWrappedRWBuffer *)&param_5->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&param_5,(uint *)0x0);
+       lgvGlob.gfxBuffers[data->shLightingIndex].sampleLightGridVolumeLightingConsts._padding_;
+  R_SetComputeConstantBuffers(state,0,1,local_res10);
+  local_res20 = (GfxShaderBufferView *)&globalProbeOffset->_padding_;
+  R_SetComputeViews(state,1,1,&local_res20);
+  globalVolumeIndexingBuffer = (GfxWrappedRWBuffer *)&globalVolumeIndexingBuffer->rwView;
+  R_SetComputeRWViewsWithCounters
+            (state,0,1,(GfxShaderBufferRWView **)&globalVolumeIndexingBuffer,(uint *)0x0);
   iVar2 = lgvGlob.frameData[uVar1].numLightGridVolumeProbesUsed + 0x3f;
-  R_Dispatch(param_1,((int)((iVar2 >> 0x1f & 0x3fU) + iVar2) >> 6) + 0x3fU >> 6,1,1);
+  R_Dispatch(state,((int)((iVar2 >> 0x1f & 0x3fU) + iVar2) >> 6) + 0x3fU >> 6,1,1);
   return;
 }
 
@@ -7102,31 +7159,33 @@ R_LGV_ComputeGlobalGroupStartProbeIndices
 
 void __cdecl
 R_LGV_ComputeGroupStartProbeIndices
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3,
-          GfxWrappedRWBuffer *param_4,GfxWrappedRWBuffer *param_5,GfxWrappedRWBuffer *param_6,
-          GfxWrappedRWBuffer *param_7,int param_8)
+          (ComputeCmdBufState *state,GfxBackEndData *data,GfxViewInfo *viewInfo,
+          GfxWrappedRWBuffer *lightGridVolumeCount,GfxWrappedRWBuffer *lightGridProbeOffset,
+          GfxWrappedRWBuffer *lightGridVolumeIndexingBuffer,
+          GfxWrappedRWBuffer *indirectDispatchParams,int lightGridIndex)
 
 {
   int iVar1;
   ID3D12Resource *local_res10;
   
-  R_SetComputeShader(param_1,rgp.computeGroupStartProbeIndex);
+  R_SetComputeShader(state,rgp.computeGroupStartProbeIndex);
   local_res10 = (ID3D12Resource *)
-                lgvGlob.gfxBuffers[param_2->shLightingIndex].sampleLightGridVolumeLightingConsts.
+                lgvGlob.gfxBuffers[data->shLightingIndex].sampleLightGridVolumeLightingConsts.
                 _padding_;
-  R_SetComputeConstantBuffers(param_1,0,1,&local_res10);
-  iVar1 = param_8;
+  R_SetComputeConstantBuffers(state,0,1,&local_res10);
+  iVar1 = lightGridIndex;
   local_res10 = (ID3D12Resource *)
-                lgvGlob.samplingPrepBuffers.samplePerLightGridLightGridVolumeLighting[param_8].
-                _padding_;
-  R_SetComputeConstantBuffers(param_1,2,1,&local_res10);
-  local_res10 = (ID3D12Resource *)&param_4->_padding_;
-  R_SetComputeViews(param_1,0,1,(GfxShaderBufferView **)&local_res10);
-  param_5 = (GfxWrappedRWBuffer *)&param_5->_padding_;
-  R_SetComputeViews(param_1,1,1,(GfxShaderBufferView **)&param_5);
-  param_5 = (GfxWrappedRWBuffer *)&param_6->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&param_5,(uint *)0x0);
-  R_DispatchIndirect(param_1,(ID3D12Resource *)param_7->_padding_,iVar1 * 0x60 + 0x40);
+                lgvGlob.samplingPrepBuffers.samplePerLightGridLightGridVolumeLighting
+                [lightGridIndex]._padding_;
+  R_SetComputeConstantBuffers(state,2,1,&local_res10);
+  local_res10 = (ID3D12Resource *)&lightGridVolumeCount->_padding_;
+  R_SetComputeViews(state,0,1,(GfxShaderBufferView **)&local_res10);
+  lightGridProbeOffset = (GfxWrappedRWBuffer *)&lightGridProbeOffset->_padding_;
+  R_SetComputeViews(state,1,1,(GfxShaderBufferView **)&lightGridProbeOffset);
+  lightGridProbeOffset = (GfxWrappedRWBuffer *)&lightGridVolumeIndexingBuffer->rwView;
+  R_SetComputeRWViewsWithCounters
+            (state,0,1,(GfxShaderBufferRWView **)&lightGridProbeOffset,(uint *)0x0);
+  R_DispatchIndirect(state,(ID3D12Resource *)indirectDispatchParams->_padding_,iVar1 * 0x60 + 0x40);
   return;
 }
 
@@ -7160,9 +7219,11 @@ R_LGV_ComputeGroupStartProbeIndices
 
 void __cdecl
 R_LGV_ComputeGroupStartProbeIndices
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3,
-          GfxWrappedRWBuffer *param_4,GfxWrappedRWBuffer *param_5,GfxWrappedRWBuffer *param_6,
-          GfxWrappedRWBuffer *param_7,GfxWrappedRWBuffer *param_8,GfxWrappedRWBuffer *param_9)
+          (ComputeCmdBufState *state,GfxBackEndData *data,GfxViewInfo *viewInfo,
+          GfxWrappedRWBuffer *globalProbeOffset,GfxWrappedRWBuffer *globalVolumeIndexingBuffer,
+          GfxWrappedRWBuffer *lightGridVolumeCount,GfxWrappedRWBuffer *lightGridProbeOffset,
+          GfxWrappedRWBuffer *lightGridVolumeIndexingBuffer,
+          GfxWrappedRWBuffer *indirectDispatchParams)
 
 {
   GfxWrappedRWBuffer *pGVar1;
@@ -7181,42 +7242,43 @@ R_LGV_ComputeGroupStartProbeIndices
   GfxShaderBufferView *local_48;
   GfxShaderBufferRWView *local_40;
   
-  uVar5 = param_2->smpFrame;
-  R_SetComputeShader(param_1,rgp.computeGlobalGroupStartProbeIndex);
+  uVar5 = data->smpFrame;
+  R_SetComputeShader(state,rgp.computeGlobalGroupStartProbeIndex);
   local_res20 = (ID3D12Resource *)
-                lgvGlob.gfxBuffers[param_2->shLightingIndex].sampleLightGridVolumeLightingConsts.
+                lgvGlob.gfxBuffers[data->shLightingIndex].sampleLightGridVolumeLightingConsts.
                 _padding_;
-  R_SetComputeConstantBuffers(param_1,0,1,&local_res20);
-  local_68 = (GfxShaderBufferView *)&param_4->_padding_;
-  R_SetComputeViews(param_1,1,1,&local_68);
-  param_5 = (GfxWrappedRWBuffer *)&param_5->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&param_5,(uint *)0x0);
+  R_SetComputeConstantBuffers(state,0,1,&local_res20);
+  local_68 = (GfxShaderBufferView *)&globalProbeOffset->_padding_;
+  R_SetComputeViews(state,1,1,&local_68);
+  globalVolumeIndexingBuffer = (GfxWrappedRWBuffer *)&globalVolumeIndexingBuffer->rwView;
+  R_SetComputeRWViewsWithCounters
+            (state,0,1,(GfxShaderBufferRWView **)&globalVolumeIndexingBuffer,(uint *)0x0);
   iVar2 = lgvGlob.frameData[uVar5].numLightGridVolumeProbesUsed + 0x3f;
-  R_Dispatch(param_1,((int)((iVar2 >> 0x1f & 0x3fU) + iVar2) >> 6) + 0x3fU >> 6,1,1);
-  iVar2 = R_GetNumActiveLightGrids(param_2);
-  pGVar1 = param_9;
+  R_Dispatch(state,((int)((iVar2 >> 0x1f & 0x3fU) + iVar2) >> 6) + 0x3fU >> 6,1,1);
+  iVar2 = R_GetNumActiveLightGrids(data);
+  pGVar1 = indirectDispatchParams;
   lVar3 = (longlong)iVar2;
   if (0 < iVar2) {
     pGVar4 = lgvGlob.samplingPrepBuffers.samplePerLightGridLightGridVolumeLighting;
-    plVar7 = &param_6->_padding_;
+    plVar7 = &lightGridVolumeCount->_padding_;
     uVar5 = 0x40;
-    plVar8 = &param_7->_padding_;
-    pGVar6 = &param_8->rwView;
+    plVar8 = &lightGridProbeOffset->_padding_;
+    pGVar6 = &lightGridVolumeIndexingBuffer->rwView;
     do {
-      R_SetComputeShader(param_1,rgp.computeGroupStartProbeIndex);
+      R_SetComputeShader(state,rgp.computeGroupStartProbeIndex);
       local_60 = (ID3D12Resource *)
-                 lgvGlob.gfxBuffers[param_2->shLightingIndex].sampleLightGridVolumeLightingConsts.
+                 lgvGlob.gfxBuffers[data->shLightingIndex].sampleLightGridVolumeLightingConsts.
                  _padding_;
-      R_SetComputeConstantBuffers(param_1,0,1,&local_60);
+      R_SetComputeConstantBuffers(state,0,1,&local_60);
       local_58 = (ID3D12Resource *)pGVar4->_padding_;
-      R_SetComputeConstantBuffers(param_1,2,1,&local_58);
+      R_SetComputeConstantBuffers(state,2,1,&local_58);
       local_50 = (GfxShaderBufferView *)plVar7;
-      R_SetComputeViews(param_1,0,1,&local_50);
+      R_SetComputeViews(state,0,1,&local_50);
       local_48 = (GfxShaderBufferView *)plVar8;
-      R_SetComputeViews(param_1,1,1,&local_48);
+      R_SetComputeViews(state,1,1,&local_48);
       local_40 = pGVar6;
-      R_SetComputeRWViewsWithCounters(param_1,0,1,&local_40,(uint *)0x0);
-      R_DispatchIndirect(param_1,(ID3D12Resource *)pGVar1->_padding_,uVar5);
+      R_SetComputeRWViewsWithCounters(state,0,1,&local_40,(uint *)0x0);
+      R_DispatchIndirect(state,(ID3D12Resource *)pGVar1->_padding_,uVar5);
       uVar5 = uVar5 + 0x60;
       pGVar4 = pGVar4 + 1;
       lVar3 = lVar3 + -1;
@@ -7258,7 +7320,7 @@ R_LGV_ComputeGroupStartProbeIndices
 
 void __cdecl
 R_LGV_GenerateLightGridSamplingLists
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3)
+          (ComputeCmdBufState *state,GfxBackEndData *data,GfxViewInfo *viewInfo)
 
 {
   uint uVar1;
@@ -7310,8 +7372,8 @@ R_LGV_GenerateLightGridSamplingLists
   R_RT_Handle local_78;
   R_RT_Handle local_58;
   
-  local_res18 = param_3;
-  R_FlushResourceTransitions((CmdBufState *)param_1);
+  local_res18 = viewInfo;
+  R_FlushResourceTransitions((CmdBufState *)state);
   local_3a8 = R_RT_Handle::GetSurface
                         ((R_RT_Handle *)&lgvGlob.samplingPrepBuffers.lightgridVolumeCounts1);
   if ((~(byte)(local_3a8->m_rtFlagsInternal >> 3) & 1) != 0) {
@@ -7345,7 +7407,7 @@ R_LGV_GenerateLightGridSamplingLists
   }
   pRVar6 = R_RT_Handle::GetSurface
                      ((R_RT_Handle *)
-                      &lgvGlob.samplingBuffers[param_2->shLightingIndex].
+                      &lgvGlob.samplingBuffers[data->shLightingIndex].
                        lightGridVolumeActiveLightGrids);
   if ((~(byte)(pRVar6->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -7353,45 +7415,45 @@ R_LGV_GenerateLightGridSamplingLists
                        ASSERT_TYPE_ASSERT,"(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)",
                        "%s");
   }
-  uVar1 = param_2->smpFrame;
-  R_SetComputeShader(param_1,rgp.computeLightGridSamplingOffsetsBase);
+  uVar1 = data->smpFrame;
+  R_SetComputeShader(state,rgp.computeLightGridSamplingOffsetsBase);
   local_res10 = (R_RT_Surface *)
-                lgvGlob.gfxBuffers[param_2->shLightingIndex].sampleLightGridVolumeLightingConsts.
+                lgvGlob.gfxBuffers[data->shLightingIndex].sampleLightGridVolumeLightingConsts.
                 _padding_;
-  R_SetComputeConstantBuffers(param_1,0,1,(ID3D12Resource **)&local_res10);
+  R_SetComputeConstantBuffers(state,0,1,(ID3D12Resource **)&local_res10);
   local_res20 = (R_RT_Surface *)((longlong)&pRVar6->field19_0x438 + 8);
-  R_SetComputeViews(param_1,0,1,(GfxShaderBufferView **)&local_res20);
+  R_SetComputeViews(state,0,1,(GfxShaderBufferView **)&local_res20);
   local_380 = (GfxShaderBufferView *)
-              &lgvGlob.gfxBuffers[param_2->shLightingIndex].lightGridVolumePackingParams._padding_;
-  R_SetComputeViews(param_1,1,1,&local_380);
+              &lgvGlob.gfxBuffers[data->shLightingIndex].lightGridVolumePackingParams._padding_;
+  R_SetComputeViews(state,1,1,&local_380);
   local_378 = (GfxShaderBufferRWView *)((longlong)&pRVar5->field19_0x438 + 0x20);
-  R_SetComputeRWViewsWithCounters(param_1,0,1,&local_378,(uint *)0x0);
+  R_SetComputeRWViewsWithCounters(state,0,1,&local_378,(uint *)0x0);
   local_370 = (GfxShaderBufferRWView *)((longlong)&pRVar4->field19_0x438 + 0x20);
-  R_SetComputeRWViewsWithCounters(param_1,1,1,&local_370,(uint *)0x0);
+  R_SetComputeRWViewsWithCounters(state,1,1,&local_370,(uint *)0x0);
   local_390 = (R_RT_Surface *)((longlong)&pRVar3->field19_0x438 + 0x20);
-  R_SetComputeRWViewsWithCounters(param_1,2,1,(GfxShaderBufferRWView **)&local_390,(uint *)0x0);
+  R_SetComputeRWViewsWithCounters(state,2,1,(GfxShaderBufferRWView **)&local_390,(uint *)0x0);
   local_3a8 = (R_RT_Surface *)((longlong)&local_3a8->field19_0x438 + 0x20);
-  R_SetComputeRWViewsWithCounters(param_1,3,1,(GfxShaderBufferRWView **)&local_3a8,(uint *)0x0);
+  R_SetComputeRWViewsWithCounters(state,3,1,(GfxShaderBufferRWView **)&local_3a8,(uint *)0x0);
   iVar2 = lgvGlob.frameData[uVar1].numLightGridVolumesUsed + 0x3f;
-  R_Dispatch(param_1,(int)((iVar2 >> 0x1f & 0x3fU) + iVar2) >> 6,1,1);
+  R_Dispatch(state,(int)((iVar2 >> 0x1f & 0x3fU) + iVar2) >> 6,1,1);
   local_338 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.samplingBufferOffsets1;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_338,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_338,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_318 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.globalProbeOffsets1;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_318,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_318,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_2f8 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.lightgridProbeCounts1;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_2f8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_2f8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_2d8 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.lightgridVolumeCounts1;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_2d8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_2d8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
-  R_FlushResourceTransitions((CmdBufState *)param_1);
+  R_ComputeWaitForCompute(state,PIPE_FLUSH_PARTIAL);
+  R_FlushResourceTransitions((CmdBufState *)state);
   local_390 = R_RT_Handle::GetSurface
                         ((R_RT_Handle *)&lgvGlob.samplingPrepBuffers.lightgridVolumeCounts2);
   if ((~(byte)(local_390->m_rtFlagsInternal >> 3) & 1) != 0) {
@@ -7455,68 +7517,68 @@ R_LGV_GenerateLightGridSamplingLists
                        ASSERT_TYPE_ASSERT,"(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)",
                        "%s");
   }
-  uVar1 = param_2->smpFrame;
-  R_SetComputeShader(param_1,rgp.computeLightGridSamplingOffsetsDownsweep);
+  uVar1 = data->smpFrame;
+  R_SetComputeShader(state,rgp.computeLightGridSamplingOffsetsDownsweep);
   local_368 = (ID3D12Resource *)
-              lgvGlob.gfxBuffers[param_2->shLightingIndex].sampleLightGridVolumeLightingConsts.
+              lgvGlob.gfxBuffers[data->shLightingIndex].sampleLightGridVolumeLightingConsts.
               _padding_;
-  R_SetComputeConstantBuffers(param_1,0,1,&local_368);
+  R_SetComputeConstantBuffers(state,0,1,&local_368);
   local_360 = (GfxShaderBufferView *)((longlong)&pRVar6->field19_0x438 + 8);
-  R_SetComputeViews(param_1,0,1,&local_360);
+  R_SetComputeViews(state,0,1,&local_360);
   local_358 = (GfxShaderBufferView *)((longlong)&pRVar5->field19_0x438 + 8);
-  R_SetComputeViews(param_1,1,1,&local_358);
+  R_SetComputeViews(state,1,1,&local_358);
   local_350 = (GfxShaderBufferView *)((longlong)&pRVar4->field19_0x438 + 8);
-  R_SetComputeViews(param_1,2,1,&local_350);
+  R_SetComputeViews(state,2,1,&local_350);
   local_348 = (GfxShaderBufferView *)((longlong)&pRVar3->field19_0x438 + 8);
-  R_SetComputeViews(param_1,3,1,&local_348);
+  R_SetComputeViews(state,3,1,&local_348);
   local_340 = (GfxShaderBufferRWView *)((longlong)&local_res10->field19_0x438 + 0x20);
-  R_SetComputeRWViewsWithCounters(param_1,0,1,&local_340,(uint *)0x0);
+  R_SetComputeRWViewsWithCounters(state,0,1,&local_340,(uint *)0x0);
   local_388 = (GfxWrappedRWBuffer *)((longlong)&local_res20->field19_0x438 + 0x20);
-  R_SetComputeRWViewsWithCounters(param_1,1,1,(GfxShaderBufferRWView **)&local_388,(uint *)0x0);
+  R_SetComputeRWViewsWithCounters(state,1,1,(GfxShaderBufferRWView **)&local_388,(uint *)0x0);
   local_3a0 = (GfxWrappedRWBuffer *)((longlong)&local_3a8->field19_0x438 + 0x20);
-  R_SetComputeRWViewsWithCounters(param_1,2,1,(GfxShaderBufferRWView **)&local_3a0,(uint *)0x0);
+  R_SetComputeRWViewsWithCounters(state,2,1,(GfxShaderBufferRWView **)&local_3a0,(uint *)0x0);
   local_398 = (GfxWrappedRWBuffer *)((longlong)&local_390->field19_0x438 + 0x20);
-  R_SetComputeRWViewsWithCounters(param_1,3,1,(GfxShaderBufferRWView **)&local_398,(uint *)0x0);
+  R_SetComputeRWViewsWithCounters(state,3,1,(GfxShaderBufferRWView **)&local_398,(uint *)0x0);
   iVar2 = lgvGlob.frameData[uVar1].numLightGridVolumesUsed + 0x3f;
-  R_Dispatch(param_1,((int)((iVar2 >> 0x1f & 0x3fU) + iVar2) >> 6) + 0x3fU >> 6,1,1);
+  R_Dispatch(state,((int)((iVar2 >> 0x1f & 0x3fU) + iVar2) >> 6) + 0x3fU >> 6,1,1);
   local_2b8 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.samplingBufferOffsets1;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_2b8,0xffffffff,
+            ((CmdBufState *)state,&local_2b8,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_298 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.globalProbeOffsets1;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_298,0xffffffff,
+            ((CmdBufState *)state,&local_298,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_278 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.lightgridProbeCounts1;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_278,0xffffffff,
+            ((CmdBufState *)state,&local_278,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_258 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.lightgridVolumeCounts1;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_258,0xffffffff,
+            ((CmdBufState *)state,&local_258,0xffffffff,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_238 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.samplingBufferOffsets2;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_238,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_238,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_218 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.globalProbeOffsets2;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_218,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_218,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_1f8 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.lightgridProbeCounts2;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_1f8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_1f8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_1d8 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.lightgridVolumeCounts2;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_1d8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_1d8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
-  R_FlushResourceTransitions((CmdBufState *)param_1);
+  R_ComputeWaitForCompute(state,PIPE_FLUSH_PARTIAL);
+  R_FlushResourceTransitions((CmdBufState *)state);
   pRVar3 = R_RT_Handle::GetSurface
                      ((R_RT_Handle *)&lgvGlob.samplingPrepBuffers.indirectDispatchParams);
   if ((~(byte)(pRVar3->m_rtFlagsInternal >> 3) & 1) != 0) {
@@ -7600,7 +7662,7 @@ R_LGV_GenerateLightGridSamplingLists
                        "%s");
   }
   R_LGV_GenerateLightGridSamplingListsUpsweep
-            (param_1,param_2,local_res18,(GfxWrappedRWBuffer *)&(pRVar7->field19_0x438).m_color,
+            (state,data,local_res18,(GfxWrappedRWBuffer *)&(pRVar7->field19_0x438).m_color,
              (GfxWrappedRWBuffer *)&(pRVar6->field19_0x438).m_color,
              (GfxWrappedRWBuffer *)&(pRVar5->field19_0x438).m_color,
              (GfxWrappedRWBuffer *)&(pRVar4->field19_0x438).m_color,
@@ -7608,30 +7670,30 @@ R_LGV_GenerateLightGridSamplingLists
              (GfxWrappedRWBuffer *)local_res20,(GfxWrappedRWBuffer *)local_res10);
   local_1b8 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.samplingBufferOffsets1;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_1b8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_1b8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_198 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.globalProbeOffsets1;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_198,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_198,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_178 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.lightgridProbeCounts1;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_178,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_178,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_158 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.lightgridVolumeCounts1;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_158,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_158,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_138 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.lightGridVolumeCount;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_138,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_138,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_118 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.indirectDispatchParams;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_118,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_118,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
-  R_FlushResourceTransitions((CmdBufState *)param_1);
+  R_ComputeWaitForCompute(state,PIPE_FLUSH_PARTIAL);
+  R_FlushResourceTransitions((CmdBufState *)state);
   pRVar3 = R_RT_Handle::GetSurface((R_RT_Handle *)&lgvGlob.samplingPrepBuffers.lightGridProbeOffset)
   ;
   if ((~(byte)(pRVar3->m_rtFlagsInternal >> 3) & 1) != 0) {
@@ -7692,8 +7754,7 @@ R_LGV_GenerateLightGridSamplingLists
   }
   pRVar6 = R_RT_Handle::GetSurface
                      ((R_RT_Handle *)
-                      &lgvGlob.samplingBuffers[param_2->shLightingIndex].lightGridVolumeSamplingSlot
-                     );
+                      &lgvGlob.samplingBuffers[data->shLightingIndex].lightGridVolumeSamplingSlot);
   if ((~(byte)(pRVar6->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
@@ -7702,7 +7763,7 @@ R_LGV_GenerateLightGridSamplingLists
   }
   pRVar7 = R_RT_Handle::GetSurface
                      ((R_RT_Handle *)
-                      &lgvGlob.samplingBuffers[param_2->shLightingIndex].
+                      &lgvGlob.samplingBuffers[data->shLightingIndex].
                        lightGridVolumeActiveLightGrids);
   if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -7711,13 +7772,13 @@ R_LGV_GenerateLightGridSamplingLists
                        "%s");
   }
   R_LGV_CompactLightGridSamplingLists
-            (param_1,param_2,local_res18,(GfxWrappedRWBuffer *)&(pRVar7->field19_0x438).m_color,
+            (state,data,local_res18,(GfxWrappedRWBuffer *)&(pRVar7->field19_0x438).m_color,
              (GfxWrappedRWBuffer *)&(pRVar6->field19_0x438).m_color,
              (GfxWrappedRWBuffer *)&(pRVar5->field19_0x438).m_color,
              (GfxWrappedRWBuffer *)&(pRVar4->field19_0x438).m_color,
              (GfxWrappedRWBuffer *)&(pRVar3->field19_0x438).m_color,local_3a0,local_398,
              (GfxWrappedRWBuffer *)local_res20,(GfxWrappedRWBuffer *)local_res10);
-  uVar1 = param_2->shLightingIndex;
+  uVar1 = data->shLightingIndex;
   local_f8.m_surfaceID =
        *(ushort *)&lgvGlob.samplingBuffers[uVar1].lightGridVolumeSamplingSlot.field_0x0;
   local_f8._2_6_ =
@@ -7731,22 +7792,22 @@ R_LGV_GenerateLightGridSamplingLists
   local_f8.m_tracking.m_location =
        *(char **)&lgvGlob.samplingBuffers[uVar1].lightGridVolumeSamplingSlot.field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_f8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_f8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_d8 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.globalProbeOffset;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_d8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_d8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_b8 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.lightGridVolumesList;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_b8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_b8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_98 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.lightGridProbeOffset;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_98,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_98,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
-  R_FlushResourceTransitions((CmdBufState *)param_1);
+  R_ComputeWaitForCompute(state,PIPE_FLUSH_PARTIAL);
+  R_FlushResourceTransitions((CmdBufState *)state);
   pRVar3 = R_RT_Handle::GetSurface
                      ((R_RT_Handle *)&lgvGlob.samplingPrepBuffers.indirectDispatchParams);
   if ((~(byte)(pRVar3->m_rtFlagsInternal >> 3) & 1) != 0) {
@@ -7795,7 +7856,7 @@ R_LGV_GenerateLightGridSamplingLists
                        "%s");
   }
   R_LGV_ComputeGroupStartProbeIndices
-            (param_1,param_2,local_res18,(GfxWrappedRWBuffer *)&(pRVar7->field19_0x438).m_color,
+            (state,data,local_res18,(GfxWrappedRWBuffer *)&(pRVar7->field19_0x438).m_color,
              (GfxWrappedRWBuffer *)&(pRVar6->field19_0x438).m_color,
              (GfxWrappedRWBuffer *)&(pRVar5->field19_0x438).m_color,
              (GfxWrappedRWBuffer *)&(pRVar4->field19_0x438).m_color,
@@ -7803,13 +7864,13 @@ R_LGV_GenerateLightGridSamplingLists
              (GfxWrappedRWBuffer *)local_res10);
   local_78 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.globalVolumeIndexingBuffer;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_78,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_78,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   local_58 = (R_RT_Handle)lgvGlob.samplingPrepBuffers.lightGridVolumeIndexingBuffer;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_58,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_58,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
+  R_ComputeWaitForCompute(state,PIPE_FLUSH_PARTIAL);
   return;
 }
 
@@ -7843,59 +7904,69 @@ R_LGV_GenerateLightGridSamplingLists
 
 void __cdecl
 R_LGV_SampleLightingPerLightGrid
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3,
-          GfxWrappedBuffer *param_4,GfxWrappedBuffer *param_5,GfxWrappedRWBuffer *param_6,
-          GfxWrappedBuffer *param_7,GfxWrappedBuffer *param_8,GfxWrappedBuffer *param_9,
-          GfxWrappedBuffer *param_10,GfxWrappedBuffer *param_11,GfxWrappedBuffer *param_12,
-          GfxWrappedBuffer *param_13,GfxGpuLightGrid *param_14,int param_15)
+          (ComputeCmdBufState *state,GfxBackEndData *data,GfxViewInfo *viewInfo,
+          GfxWrappedBuffer *lightGridVolumeActiveLightGrids,
+          GfxWrappedBuffer *lightGridVolumeSamplingSlot,
+          GfxWrappedRWBuffer *lightGridVolumeSampledLightingData,
+          GfxWrappedBuffer *prevFrameLightGridVolumeActiveLightGrids,
+          GfxWrappedBuffer *prevFrameLightGridVolumeSamplingSlot,
+          GfxWrappedBuffer *prevFrameLightGridVolumeSampledLightingData,
+          GfxWrappedBuffer *lightGridVolumeCount,GfxWrappedBuffer *lightGridVolumeIndexingBuffer,
+          GfxWrappedBuffer *lightGridVolumesList,GfxWrappedBuffer *indirectDispatchParams,
+          GfxGpuLightGrid *gpuLightGrid,int lightGridIndex)
 
 {
-  uint uVar1;
-  int iVar2;
-  GfxWrappedBuffer *pGVar3;
+  uint zoneIndex;
+  int iVar1;
+  GfxWrappedBuffer *pGVar2;
   ID3D12Resource *local_res10;
   
-  uVar1 = (param_3->input).voxelTreeZoneIndex;
-  R_SetComputeShader(param_1,rgp.samplePerLightLGVLighting);
+  zoneIndex = (viewInfo->input).voxelTreeZoneIndex;
+  R_SetComputeShader(state,rgp.samplePerLightLGVLighting);
   local_res10 = (ID3D12Resource *)
-                lgvGlob.gfxBuffers[param_2->shLightingIndex].sampleLightGridVolumeLightingConsts.
+                lgvGlob.gfxBuffers[data->shLightingIndex].sampleLightGridVolumeLightingConsts.
                 _padding_;
-  R_SetComputeConstantBuffers(param_1,0,1,&local_res10);
-  iVar2 = param_15;
+  R_SetComputeConstantBuffers(state,0,1,&local_res10);
+  iVar1 = lightGridIndex;
   local_res10 = (ID3D12Resource *)
-                lgvGlob.samplingPrepBuffers.samplePerLightGridLightGridVolumeLighting[param_15].
-                _padding_;
-  R_SetComputeConstantBuffers(param_1,2,1,&local_res10);
-  RB_LGV_UpdateAndSetSampleLightingVoxelTreeConstantBuffer(param_1,param_2,param_3,param_14,uVar1);
-  RB_GpuLightGrid_SetResouces(param_1,&param_3->input,param_14);
-  param_10 = (GfxWrappedBuffer *)&param_10->_padding_;
-  R_SetComputeViews(param_1,0xd,1,(GfxShaderBufferView **)&param_10);
-  param_10 = (GfxWrappedBuffer *)&param_4->_padding_;
-  R_SetComputeViews(param_1,0xe,1,(GfxShaderBufferView **)&param_10);
-  param_10 = (GfxWrappedBuffer *)
-             &lgvGlob.gfxBuffers[param_2->shLightingIndex].lightGridVolumeTransformParams._padding_;
-  R_SetComputeViews(param_1,0xf,1,(GfxShaderBufferView **)&param_10);
-  param_10 = (GfxWrappedBuffer *)
-             &lgvGlob.gfxBuffers[param_2->shLightingIndex].lightGridVolumePackingParams._padding_;
-  R_SetComputeViews(param_1,0x10,1,(GfxShaderBufferView **)&param_10);
-  param_10 = (GfxWrappedBuffer *)&param_11->_padding_;
-  R_SetComputeViews(param_1,0x11,1,(GfxShaderBufferView **)&param_10);
-  param_10 = (GfxWrappedBuffer *)&param_12->_padding_;
-  R_SetComputeViews(param_1,0x12,1,(GfxShaderBufferView **)&param_10);
-  param_10 = (GfxWrappedBuffer *)&param_5->_padding_;
-  R_SetComputeViews(param_1,0x13,1,(GfxShaderBufferView **)&param_10);
-  param_10 = (GfxWrappedBuffer *)&param_7->_padding_;
-  R_SetComputeViews(param_1,0x14,1,(GfxShaderBufferView **)&param_10);
-  param_10 = (GfxWrappedBuffer *)&param_8->_padding_;
-  R_SetComputeViews(param_1,0x15,1,(GfxShaderBufferView **)&param_10);
-  pGVar3 = R_GetPrevFrameLightGridIndices(param_2);
-  param_10 = (GfxWrappedBuffer *)&pGVar3->_padding_;
-  R_SetComputeViews(param_1,0x16,1,(GfxShaderBufferView **)&param_10);
-  param_10 = (GfxWrappedBuffer *)&param_9->_padding_;
-  R_SetComputeViews(param_1,0x17,1,(GfxShaderBufferView **)&param_10);
-  param_10 = (GfxWrappedBuffer *)&param_6->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&param_10,(uint *)0x0);
-  R_DispatchIndirect(param_1,(ID3D12Resource *)param_13->_padding_,iVar2 * 0x60);
+                lgvGlob.samplingPrepBuffers.samplePerLightGridLightGridVolumeLighting
+                [lightGridIndex]._padding_;
+  R_SetComputeConstantBuffers(state,2,1,&local_res10);
+  RB_LGV_UpdateAndSetSampleLightingVoxelTreeConstantBuffer
+            (state,data,viewInfo,gpuLightGrid,zoneIndex);
+  RB_GpuLightGrid_SetResouces(state,&viewInfo->input,gpuLightGrid);
+  lightGridVolumeCount = (GfxWrappedBuffer *)&lightGridVolumeCount->_padding_;
+  R_SetComputeViews(state,0xd,1,(GfxShaderBufferView **)&lightGridVolumeCount);
+  lightGridVolumeCount = (GfxWrappedBuffer *)&lightGridVolumeActiveLightGrids->_padding_;
+  R_SetComputeViews(state,0xe,1,(GfxShaderBufferView **)&lightGridVolumeCount);
+  lightGridVolumeCount =
+       (GfxWrappedBuffer *)
+       &lgvGlob.gfxBuffers[data->shLightingIndex].lightGridVolumeTransformParams._padding_;
+  R_SetComputeViews(state,0xf,1,(GfxShaderBufferView **)&lightGridVolumeCount);
+  lightGridVolumeCount =
+       (GfxWrappedBuffer *)
+       &lgvGlob.gfxBuffers[data->shLightingIndex].lightGridVolumePackingParams._padding_;
+  R_SetComputeViews(state,0x10,1,(GfxShaderBufferView **)&lightGridVolumeCount);
+  lightGridVolumeCount = (GfxWrappedBuffer *)&lightGridVolumeIndexingBuffer->_padding_;
+  R_SetComputeViews(state,0x11,1,(GfxShaderBufferView **)&lightGridVolumeCount);
+  lightGridVolumeCount = (GfxWrappedBuffer *)&lightGridVolumesList->_padding_;
+  R_SetComputeViews(state,0x12,1,(GfxShaderBufferView **)&lightGridVolumeCount);
+  lightGridVolumeCount = (GfxWrappedBuffer *)&lightGridVolumeSamplingSlot->_padding_;
+  R_SetComputeViews(state,0x13,1,(GfxShaderBufferView **)&lightGridVolumeCount);
+  lightGridVolumeCount = (GfxWrappedBuffer *)&prevFrameLightGridVolumeActiveLightGrids->_padding_;
+  R_SetComputeViews(state,0x14,1,(GfxShaderBufferView **)&lightGridVolumeCount);
+  lightGridVolumeCount = (GfxWrappedBuffer *)&prevFrameLightGridVolumeSamplingSlot->_padding_;
+  R_SetComputeViews(state,0x15,1,(GfxShaderBufferView **)&lightGridVolumeCount);
+  pGVar2 = R_GetPrevFrameLightGridIndices(data);
+  lightGridVolumeCount = (GfxWrappedBuffer *)&pGVar2->_padding_;
+  R_SetComputeViews(state,0x16,1,(GfxShaderBufferView **)&lightGridVolumeCount);
+  lightGridVolumeCount = (GfxWrappedBuffer *)&prevFrameLightGridVolumeSampledLightingData->_padding_
+  ;
+  R_SetComputeViews(state,0x17,1,(GfxShaderBufferView **)&lightGridVolumeCount);
+  lightGridVolumeCount = (GfxWrappedBuffer *)&lightGridVolumeSampledLightingData->rwView;
+  R_SetComputeRWViewsWithCounters
+            (state,0,1,(GfxShaderBufferRWView **)&lightGridVolumeCount,(uint *)0x0);
+  R_DispatchIndirect(state,(ID3D12Resource *)indirectDispatchParams->_padding_,iVar1 * 0x60);
   return;
 }
 
@@ -7929,18 +8000,22 @@ R_LGV_SampleLightingPerLightGrid
 
 void __cdecl
 R_LGV_SampleLightingPerLightGrid
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3,
-          GfxWrappedBuffer *param_4,GfxWrappedBuffer *param_5,GfxWrappedRWBuffer *param_6,
-          GfxWrappedBuffer *param_7,GfxWrappedBuffer *param_8,GfxWrappedBuffer *param_9,
-          GfxWrappedBuffer *param_10,GfxWrappedBuffer *param_11,GfxWrappedBuffer *param_12,
-          GfxWrappedBuffer *param_13)
+          (ComputeCmdBufState *state,GfxBackEndData *data,GfxViewInfo *viewInfo,
+          GfxWrappedBuffer *lightGridVolumeActiveLightGrids,
+          GfxWrappedBuffer *lightGridVolumeSamplingSlot,
+          GfxWrappedRWBuffer *lightGridVolumeSampledLightingData,
+          GfxWrappedBuffer *prevFrameLightGridVolumeActiveLightGrids,
+          GfxWrappedBuffer *prevFrameLightGridVolumeSamplingSlot,
+          GfxWrappedBuffer *prevFrameLightGridVolumeSampledLightingData,
+          GfxWrappedBuffer *lightGridVolumeCount,GfxWrappedBuffer *lightGridVolumeIndexingBuffer,
+          GfxWrappedBuffer *lightGridVolumesList,GfxWrappedBuffer *indirectDispatchParams)
 
 {
   uint uVar1;
-  GfxGpuLightGrid *pGVar2;
-  int iVar3;
-  GfxWrappedBuffer *pGVar4;
-  longlong lVar5;
+  GfxGpuLightGrid *gpuLightGrid;
+  int iVar2;
+  GfxWrappedBuffer *pGVar3;
+  longlong lVar4;
   GfxShaderBufferRWView *local_98;
   uint local_90;
   GfxWrappedBuffer *local_88;
@@ -7955,69 +8030,68 @@ R_LGV_SampleLightingPerLightGrid
   GfxShaderBufferRWView *local_40;
   GfxGpuLightGrid **local_38;
   
-  iVar3 = R_GetNumActiveLightGrids(param_2);
-  local_38 = R_GetActiveLightGridsList(param_2);
-  if (0 < iVar3) {
-    local_80 = (GfxShaderBufferRWView *)&param_10->_padding_;
-    lVar5 = 0;
-    local_78 = (GfxShaderBufferRWView *)&param_4->_padding_;
+  iVar2 = R_GetNumActiveLightGrids(data);
+  local_38 = R_GetActiveLightGridsList(data);
+  if (0 < iVar2) {
+    local_80 = (GfxShaderBufferRWView *)&lightGridVolumeCount->_padding_;
+    lVar4 = 0;
+    local_78 = (GfxShaderBufferRWView *)&lightGridVolumeActiveLightGrids->_padding_;
     local_90 = 0;
-    local_70 = (GfxShaderBufferRWView *)&param_11->_padding_;
-    local_68 = (GfxShaderBufferRWView *)&param_12->_padding_;
-    local_60 = (GfxShaderBufferRWView *)&param_5->_padding_;
-    local_58 = (GfxShaderBufferRWView *)&param_7->_padding_;
-    local_50 = (GfxShaderBufferRWView *)&param_8->_padding_;
-    local_48 = (GfxShaderBufferRWView *)&param_9->_padding_;
-    local_40 = &param_6->rwView;
+    local_70 = (GfxShaderBufferRWView *)&lightGridVolumeIndexingBuffer->_padding_;
+    local_68 = (GfxShaderBufferRWView *)&lightGridVolumesList->_padding_;
+    local_60 = (GfxShaderBufferRWView *)&lightGridVolumeSamplingSlot->_padding_;
+    local_58 = (GfxShaderBufferRWView *)&prevFrameLightGridVolumeActiveLightGrids->_padding_;
+    local_50 = (GfxShaderBufferRWView *)&prevFrameLightGridVolumeSamplingSlot->_padding_;
+    local_48 = (GfxShaderBufferRWView *)&prevFrameLightGridVolumeSampledLightingData->_padding_;
+    local_40 = &lightGridVolumeSampledLightingData->rwView;
     local_88 = lgvGlob.samplingPrepBuffers.samplePerLightGridLightGridVolumeLighting;
     do {
-      pGVar2 = local_38[lVar5];
-      uVar1 = (param_3->input).voxelTreeZoneIndex;
-      R_SetComputeShader(param_1,rgp.samplePerLightLGVLighting);
+      gpuLightGrid = local_38[lVar4];
+      uVar1 = (viewInfo->input).voxelTreeZoneIndex;
+      R_SetComputeShader(state,rgp.samplePerLightLGVLighting);
       local_98 = (GfxShaderBufferRWView *)
-                 lgvGlob.gfxBuffers[param_2->shLightingIndex].sampleLightGridVolumeLightingConsts.
+                 lgvGlob.gfxBuffers[data->shLightingIndex].sampleLightGridVolumeLightingConsts.
                  _padding_;
-      R_SetComputeConstantBuffers(param_1,0,1,(ID3D12Resource **)&local_98);
+      R_SetComputeConstantBuffers(state,0,1,(ID3D12Resource **)&local_98);
       local_98 = (GfxShaderBufferRWView *)local_88->_padding_;
-      R_SetComputeConstantBuffers(param_1,2,1,(ID3D12Resource **)&local_98);
-      RB_LGV_UpdateAndSetSampleLightingVoxelTreeConstantBuffer(param_1,param_2,param_3,pGVar2,uVar1)
-      ;
-      RB_GpuLightGrid_SetResouces(param_1,&param_3->input,pGVar2);
+      R_SetComputeConstantBuffers(state,2,1,(ID3D12Resource **)&local_98);
+      RB_LGV_UpdateAndSetSampleLightingVoxelTreeConstantBuffer
+                (state,data,viewInfo,gpuLightGrid,uVar1);
+      RB_GpuLightGrid_SetResouces(state,&viewInfo->input,gpuLightGrid);
       local_98 = local_80;
-      R_SetComputeViews(param_1,0xd,1,(GfxShaderBufferView **)&local_98);
+      R_SetComputeViews(state,0xd,1,(GfxShaderBufferView **)&local_98);
       local_98 = local_78;
-      R_SetComputeViews(param_1,0xe,1,(GfxShaderBufferView **)&local_98);
+      R_SetComputeViews(state,0xe,1,(GfxShaderBufferView **)&local_98);
       local_98 = (GfxShaderBufferRWView *)
-                 &lgvGlob.gfxBuffers[param_2->shLightingIndex].lightGridVolumeTransformParams.
-                  _padding_;
-      R_SetComputeViews(param_1,0xf,1,(GfxShaderBufferView **)&local_98);
+                 &lgvGlob.gfxBuffers[data->shLightingIndex].lightGridVolumeTransformParams._padding_
+      ;
+      R_SetComputeViews(state,0xf,1,(GfxShaderBufferView **)&local_98);
       local_98 = (GfxShaderBufferRWView *)
-                 &lgvGlob.gfxBuffers[param_2->shLightingIndex].lightGridVolumePackingParams.
-                  _padding_;
-      R_SetComputeViews(param_1,0x10,1,(GfxShaderBufferView **)&local_98);
+                 &lgvGlob.gfxBuffers[data->shLightingIndex].lightGridVolumePackingParams._padding_;
+      R_SetComputeViews(state,0x10,1,(GfxShaderBufferView **)&local_98);
       local_98 = local_70;
-      R_SetComputeViews(param_1,0x11,1,(GfxShaderBufferView **)&local_98);
+      R_SetComputeViews(state,0x11,1,(GfxShaderBufferView **)&local_98);
       local_98 = local_68;
-      R_SetComputeViews(param_1,0x12,1,(GfxShaderBufferView **)&local_98);
+      R_SetComputeViews(state,0x12,1,(GfxShaderBufferView **)&local_98);
       local_98 = local_60;
-      R_SetComputeViews(param_1,0x13,1,(GfxShaderBufferView **)&local_98);
+      R_SetComputeViews(state,0x13,1,(GfxShaderBufferView **)&local_98);
       local_98 = local_58;
-      R_SetComputeViews(param_1,0x14,1,(GfxShaderBufferView **)&local_98);
+      R_SetComputeViews(state,0x14,1,(GfxShaderBufferView **)&local_98);
       local_98 = local_50;
-      R_SetComputeViews(param_1,0x15,1,(GfxShaderBufferView **)&local_98);
-      pGVar4 = R_GetPrevFrameLightGridIndices(param_2);
-      local_98 = (GfxShaderBufferRWView *)&pGVar4->_padding_;
-      R_SetComputeViews(param_1,0x16,1,(GfxShaderBufferView **)&local_98);
+      R_SetComputeViews(state,0x15,1,(GfxShaderBufferView **)&local_98);
+      pGVar3 = R_GetPrevFrameLightGridIndices(data);
+      local_98 = (GfxShaderBufferRWView *)&pGVar3->_padding_;
+      R_SetComputeViews(state,0x16,1,(GfxShaderBufferView **)&local_98);
       local_98 = local_48;
-      R_SetComputeViews(param_1,0x17,1,(GfxShaderBufferView **)&local_98);
+      R_SetComputeViews(state,0x17,1,(GfxShaderBufferView **)&local_98);
       local_98 = local_40;
-      R_SetComputeRWViewsWithCounters(param_1,0,1,&local_98,(uint *)0x0);
+      R_SetComputeRWViewsWithCounters(state,0,1,&local_98,(uint *)0x0);
       uVar1 = local_90;
-      R_DispatchIndirect(param_1,(ID3D12Resource *)param_13->_padding_,local_90);
+      R_DispatchIndirect(state,(ID3D12Resource *)indirectDispatchParams->_padding_,local_90);
       local_88 = local_88 + 1;
       local_90 = uVar1 + 0x60;
-      lVar5 = lVar5 + 1;
-    } while (lVar5 < iVar3);
+      lVar4 = lVar4 + 1;
+    } while (lVar4 < iVar2);
   }
   return;
 }
@@ -8066,10 +8140,12 @@ R_LGV_SampleLightingPerLightGrid
 
 void __cdecl
 R_LGV_CombineSampledLighting
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3,
-          GfxWrappedRWBuffer *param_4,GfxWrappedRWBuffer *param_5,GfxWrappedRWBuffer *param_6,
-          GfxWrappedRWBuffer *param_7,R_RT_ColorHandle *param_8,R_RT_ColorHandle *param_9,
-          bool param_10)
+          (ComputeCmdBufState *state,GfxBackEndData *data,GfxViewInfo *viewInfo,
+          GfxWrappedRWBuffer *lightGridVolumeActiveLightGrids,
+          GfxWrappedRWBuffer *lightGridVolumeSamplingSlot,
+          GfxWrappedRWBuffer *lightGridVolumeSampledLightingData,
+          GfxWrappedRWBuffer *globalVolumeIndexingBuffer,R_RT_ColorHandle *lightGridVolumeData3D,
+          R_RT_ColorHandle *lightGridVolumeHighBandData3D,bool reflectionVolumes)
 
 {
   uint uVar1;
@@ -8079,8 +8155,8 @@ R_LGV_CombineSampledLighting
   GfxWrappedBuffer *pGVar5;
   GfxImage *pGVar6;
   R_RT_Surface *pRVar7;
-  ComputeShader *pCVar8;
-  GfxTexture **ppGVar9;
+  ComputeShader *computeShader;
+  GfxTexture **textures;
   ID3D12Resource *local_res10;
   ID3D12Resource *local_res20;
   GfxShaderBufferView *local_d8;
@@ -8114,91 +8190,92 @@ R_LGV_CombineSampledLighting
   else {
     bVar3 = true;
   }
-  uVar1 = param_2->smpFrame;
-  uVar2 = param_2->shLightingIndex;
-  pCVar8 = rgp.combineSampledLGVData;
-  if (param_10) {
-    pCVar8 = rgp.combineSampledLGVDataReflectionVolumes;
+  uVar1 = data->smpFrame;
+  uVar2 = data->shLightingIndex;
+  computeShader = rgp.combineSampledLGVData;
+  if (reflectionVolumes) {
+    computeShader = rgp.combineSampledLGVDataReflectionVolumes;
   }
-  R_SetComputeShader(param_1,pCVar8);
+  R_SetComputeShader(state,computeShader);
   local_res10 = (ID3D12Resource *)
                 lgvGlob.gfxBuffers[uVar2].sampleLightGridVolumeLightingConsts._padding_;
-  R_SetComputeConstantBuffers(param_1,0,1,&local_res10);
-  local_res20 = (ID3D12Resource *)param_2->globalSceneConstantBuffer->_padding_;
-  R_SetComputeConstantBuffers(param_1,7,1,&local_res20);
-  local_d8 = (GfxShaderBufferView *)&param_4->_padding_;
-  R_SetComputeViews(param_1,0,1,&local_d8);
+  R_SetComputeConstantBuffers(state,0,1,&local_res10);
+  local_res20 = (ID3D12Resource *)data->globalSceneConstantBuffer->_padding_;
+  R_SetComputeConstantBuffers(state,7,1,&local_res20);
+  local_d8 = (GfxShaderBufferView *)&lightGridVolumeActiveLightGrids->_padding_;
+  R_SetComputeViews(state,0,1,&local_d8);
   local_d0 = (GfxShaderBufferView *)
              &lgvGlob.gfxBuffers[uVar2].lightGridVolumePackingParams._padding_;
-  R_SetComputeViews(param_1,1,1,&local_d0);
+  R_SetComputeViews(state,1,1,&local_d0);
   local_c8 = (GfxShaderBufferView *)
              &lgvGlob.gfxBuffers[uVar2].lightGridVolumeTransformParams._padding_;
-  R_SetComputeViews(param_1,2,1,&local_c8);
-  param_5 = (GfxWrappedRWBuffer *)&param_5->_padding_;
-  R_SetComputeViews(param_1,3,1,(GfxShaderBufferView **)&param_5);
-  param_6 = (GfxWrappedRWBuffer *)&param_6->_padding_;
-  R_SetComputeViews(param_1,4,1,(GfxShaderBufferView **)&param_6);
-  param_7 = (GfxWrappedRWBuffer *)&param_7->_padding_;
-  R_SetComputeViews(param_1,5,1,(GfxShaderBufferView **)&param_7);
+  R_SetComputeViews(state,2,1,&local_c8);
+  lightGridVolumeSamplingSlot = (GfxWrappedRWBuffer *)&lightGridVolumeSamplingSlot->_padding_;
+  R_SetComputeViews(state,3,1,(GfxShaderBufferView **)&lightGridVolumeSamplingSlot);
+  lightGridVolumeSampledLightingData =
+       (GfxWrappedRWBuffer *)&lightGridVolumeSampledLightingData->_padding_;
+  R_SetComputeViews(state,4,1,(GfxShaderBufferView **)&lightGridVolumeSampledLightingData);
+  globalVolumeIndexingBuffer = (GfxWrappedRWBuffer *)&globalVolumeIndexingBuffer->_padding_;
+  R_SetComputeViews(state,5,1,(GfxShaderBufferView **)&globalVolumeIndexingBuffer);
   pGVar5 = R_GetFallbackProbe();
   local_c0 = (GfxShaderBufferView *)&pGVar5->_padding_;
-  R_SetComputeViews(param_1,6,1,&local_c0);
+  R_SetComputeViews(state,6,1,&local_c0);
   if (bVar3) {
     local_b8 = R_Texture_GetResident((s_world.precomputedSkyIllumination.heightMap)->textureId);
-    R_SetComputeTextures(param_1,0x14,1,&local_b8);
+    R_SetComputeTextures(state,0x14,1,&local_b8);
     local_b0 = R_Texture_GetResident((s_world.precomputedSkyIllumination.detailMask)->textureId);
-    R_SetComputeTextures(param_1,0x15,1,&local_b0);
+    R_SetComputeTextures(state,0x15,1,&local_b0);
     local_a8 = R_Texture_GetResident((s_world.precomputedSkyIllumination.SVDCoefficient)->textureId)
     ;
-    R_SetComputeTextures(param_1,0x16,1,&local_a8);
+    R_SetComputeTextures(state,0x16,1,&local_a8);
     local_a0 = R_Texture_GetResident((s_world.precomputedSkyIllumination.SVDBasis)->textureId);
-    ppGVar9 = &local_a0;
+    textures = &local_a0;
   }
   else {
     local_98 = R_Texture_GetResident((rgp.blackImage)->textureId);
-    R_SetComputeTextures(param_1,0x14,1,&local_98);
+    R_SetComputeTextures(state,0x14,1,&local_98);
     local_90 = R_Texture_GetResident((rgp.whiteImage)->textureId);
-    R_SetComputeTextures(param_1,0x15,1,&local_90);
+    R_SetComputeTextures(state,0x15,1,&local_90);
     local_88 = R_Texture_GetResident((rgp.blackImage3D)->textureId);
-    R_SetComputeTextures(param_1,0x16,1,&local_88);
+    R_SetComputeTextures(state,0x16,1,&local_88);
     local_80 = R_Texture_GetResident((rgp.blackImage)->textureId);
-    ppGVar9 = &local_80;
+    textures = &local_80;
   }
-  R_SetComputeTextures(param_1,0x17,1,ppGVar9);
-  pGVar5 = R_GetLightGridVolumesAtlasTransientPackingBuffer(param_2);
+  R_SetComputeTextures(state,0x17,1,textures);
+  pGVar5 = R_GetLightGridVolumesAtlasTransientPackingBuffer(data);
   local_78 = (GfxShaderBufferView *)&pGVar5->_padding_;
-  R_SetComputeViews(param_1,0xe,1,&local_78);
-  pGVar5 = R_GetLightGridVolumesAtlasTransformParamsBuffer(param_2);
+  R_SetComputeViews(state,0xe,1,&local_78);
+  pGVar5 = R_GetLightGridVolumesAtlasTransformParamsBuffer(data);
   local_70 = (GfxShaderBufferView *)&pGVar5->_padding_;
-  R_SetComputeViews(param_1,0xf,1,&local_70);
-  pGVar5 = R_GetLightGridVolumesAtlasPackingParamsBuffer(param_2);
+  R_SetComputeViews(state,0xf,1,&local_70);
+  pGVar5 = R_GetLightGridVolumesAtlasPackingParamsBuffer(data);
   local_68 = (GfxShaderBufferView *)&pGVar5->_padding_;
-  R_SetComputeViews(param_1,0x10,1,&local_68);
-  pGVar6 = R_GetLightGridVolumeAtlasTexture(param_2,LIGHTGRID_VOLUME_ATLAS_TEXTURE_DC);
+  R_SetComputeViews(state,0x10,1,&local_68);
+  pGVar6 = R_GetLightGridVolumeAtlasTexture(data,LIGHTGRID_VOLUME_ATLAS_TEXTURE_DC);
   local_60 = R_Texture_GetResident(pGVar6->textureId);
-  R_SetComputeTextures(param_1,0x11,1,&local_60);
-  pGVar6 = R_GetLightGridVolumeAtlasTexture(param_2,LIGHTGRID_VOLUME_ATLAS_TEXTURE_HIGH_BANDS);
+  R_SetComputeTextures(state,0x11,1,&local_60);
+  pGVar6 = R_GetLightGridVolumeAtlasTexture(data,LIGHTGRID_VOLUME_ATLAS_TEXTURE_HIGH_BANDS);
   local_58 = R_Texture_GetResident(pGVar6->textureId);
-  R_SetComputeTextures(param_1,0x12,1,&local_58);
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_8);
+  R_SetComputeTextures(state,0x12,1,&local_58);
+  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)lightGridVolumeData3D);
   local_50 = R_Texture_GetResident((pRVar7->m_image).m_base.textureId);
-  R_SetComputeRWTextures(param_1,0,1,&local_50);
-  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)param_9);
+  R_SetComputeRWTextures(state,0,1,&local_50);
+  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)lightGridVolumeHighBandData3D);
   local_48 = R_Texture_GetResident((pRVar7->m_image).m_base.textureId);
-  R_SetComputeRWTextures(param_1,1,1,&local_48);
-  if (param_10 != false) {
-    pGVar5 = R_ReflectionProbe_GetInstanceBuffer(param_2->reflectionProbeFrameIndex);
+  R_SetComputeRWTextures(state,1,1,&local_48);
+  if (reflectionVolumes != false) {
+    pGVar5 = R_ReflectionProbe_GetInstanceBuffer(data->reflectionProbeFrameIndex);
     local_40 = (GfxShaderBufferView *)&pGVar5->_padding_;
-    R_SetComputeViews(param_1,10,1,&local_40);
-    pGVar5 = R_ReflectionProbe_GetObbBuffer(param_2->reflectionProbeFrameIndex);
+    R_SetComputeViews(state,10,1,&local_40);
+    pGVar5 = R_ReflectionProbe_GetObbBuffer(data->reflectionProbeFrameIndex);
     local_38 = (GfxShaderBufferView *)&pGVar5->_padding_;
-    R_SetComputeViews(param_1,0xb,1,&local_38);
+    R_SetComputeViews(state,0xb,1,&local_38);
     pGVar5 = R_ReflectionProbe_GetSHBuffer();
     local_30 = (GfxShaderBufferView *)&pGVar5->_padding_;
-    R_SetComputeViews(param_1,0xd,1,&local_30);
+    R_SetComputeViews(state,0xd,1,&local_30);
   }
   iVar4 = lgvGlob.frameData[uVar1].numLightGridVolumeProbesUsed + 0x3f;
-  R_Dispatch(param_1,(int)((iVar4 >> 0x1f & 0x3fU) + iVar4) >> 6,1,1);
+  R_Dispatch(state,(int)((iVar4 >> 0x1f & 0x3fU) + iVar4) >> 6,1,1);
   return;
 }
 
@@ -8230,14 +8307,14 @@ R_LGV_CombineSampledLighting
 
 bool __cdecl
 R_LGV_SetupMultiLightGridSampling
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3,bool param_4)
+          (ComputeCmdBufState *state,GfxBackEndData *data,GfxViewInfo *viewInfo,bool prevFrameValid)
 
 {
   bool bVar1;
   
   RB_LGV_UpdateSampleLightingConstantBuffer
-            (param_1,param_2,param_3,param_4,lgvGlob.frameData + param_2->smpFrame);
-  bVar1 = R_ReflectionProbe_UseLightgridOverride(param_2->reflectionProbeFrameIndex);
+            (state,data,viewInfo,prevFrameValid,lgvGlob.frameData + data->smpFrame);
+  bVar1 = R_ReflectionProbe_UseLightgridOverride(data->reflectionProbeFrameIndex);
   return bVar1;
 }
 
@@ -8273,21 +8350,21 @@ R_LGV_SetupMultiLightGridSampling
 
 void __cdecl
 RB_LGV_SampleLightingMultiLightGrid
-          (ComputeCmdBufState *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3,bool param_4,
-          R_RT_ColorHandle *param_5,R_RT_ColorHandle *param_6)
+          (ComputeCmdBufState *state,GfxBackEndData *data,GfxViewInfo *viewInfo,bool prevFrameValid,
+          R_RT_ColorHandle *lightGridVolumeData3D,R_RT_ColorHandle *lightGridVolumeHighBandData3D)
 
 {
   uint uVar1;
-  bool bVar2;
-  int iVar3;
-  GfxWrappedRWBuffer *pGVar4;
+  bool reflectionVolumes;
+  int iVar2;
+  GfxWrappedRWBuffer *pGVar3;
+  R_RT_Surface *pRVar4;
   R_RT_Surface *pRVar5;
   R_RT_Surface *pRVar6;
   R_RT_Surface *pRVar7;
   R_RT_Surface *pRVar8;
   R_RT_Surface *pRVar9;
-  R_RT_Surface *pRVar10;
-  GfxTexture *pGVar11;
+  GfxTexture *pGVar10;
   GfxWrappedBuffer *local_e8;
   GfxWrappedBuffer *local_e0;
   GfxWrappedBuffer *local_d8;
@@ -8299,34 +8376,34 @@ RB_LGV_SampleLightingMultiLightGrid
   R_RT_ColorHandle local_58;
   
   RB_LGV_UpdateSampleLightingConstantBuffer
-            (param_1,param_2,param_3,param_4,lgvGlob.frameData + param_2->smpFrame);
-  bVar2 = R_ReflectionProbe_UseLightgridOverride(param_2->reflectionProbeFrameIndex);
-  RB_LGV_PrepareInitialResourceStates(param_1,param_2,param_3);
-  R_FlushResourceTransitions((CmdBufState *)param_1);
-  pGVar4 = R_RT_Handle::GetWrappedBuffer
+            (state,data,viewInfo,prevFrameValid,lgvGlob.frameData + data->smpFrame);
+  reflectionVolumes = R_ReflectionProbe_UseLightgridOverride(data->reflectionProbeFrameIndex);
+  RB_LGV_PrepareInitialResourceStates(state,data,viewInfo);
+  R_FlushResourceTransitions((CmdBufState *)state);
+  pGVar3 = R_RT_Handle::GetWrappedBuffer
                      ((R_RT_Handle *)
-                      &lgvGlob.samplingBuffers[param_2->shLightingIndex].
+                      &lgvGlob.samplingBuffers[data->shLightingIndex].
                        lightGridVolumeActiveLightGrids);
-  uVar1 = param_2->smpFrame;
-  R_SetComputeShader(param_1,rgp.findLightGridsToSample);
+  uVar1 = data->smpFrame;
+  R_SetComputeShader(state,rgp.findLightGridsToSample);
   local_c8[0] = (ID3D12Resource *)
-                lgvGlob.gfxBuffers[param_2->shLightingIndex].sampleLightGridVolumeLightingConsts.
+                lgvGlob.gfxBuffers[data->shLightingIndex].sampleLightGridVolumeLightingConsts.
                 _padding_;
-  R_SetComputeConstantBuffers(param_1,0,1,local_c8);
-  local_e8 = R_GetActiveLightGrids(param_2);
+  R_SetComputeConstantBuffers(state,0,1,local_c8);
+  local_e8 = R_GetActiveLightGrids(data);
   local_e8 = (GfxWrappedBuffer *)&local_e8->_padding_;
-  R_SetComputeViews(param_1,0,1,(GfxShaderBufferView **)&local_e8);
+  R_SetComputeViews(state,0,1,(GfxShaderBufferView **)&local_e8);
   local_e0 = (GfxWrappedBuffer *)
-             &lgvGlob.gfxBuffers[param_2->shLightingIndex].lightGridVolumeTransformParams._padding_;
-  R_SetComputeViews(param_1,1,1,(GfxShaderBufferView **)&local_e0);
+             &lgvGlob.gfxBuffers[data->shLightingIndex].lightGridVolumeTransformParams._padding_;
+  R_SetComputeViews(state,1,1,(GfxShaderBufferView **)&local_e0);
   local_d8 = (GfxWrappedBuffer *)
-             &lgvGlob.gfxBuffers[param_2->shLightingIndex].lightGridVolumePackingParams._padding_;
-  R_SetComputeViews(param_1,2,1,(GfxShaderBufferView **)&local_d8);
-  local_d0 = (GfxWrappedBuffer *)&pGVar4->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&local_d0,(uint *)0x0);
-  iVar3 = lgvGlob.frameData[uVar1].numLightGridVolumesUsed + 0x3f;
-  R_Dispatch(param_1,(int)((iVar3 >> 0x1f & 0x3fU) + iVar3) >> 6,1,1);
-  uVar1 = param_2->shLightingIndex;
+             &lgvGlob.gfxBuffers[data->shLightingIndex].lightGridVolumePackingParams._padding_;
+  R_SetComputeViews(state,2,1,(GfxShaderBufferView **)&local_d8);
+  local_d0 = (GfxWrappedBuffer *)&pGVar3->rwView;
+  R_SetComputeRWViewsWithCounters(state,0,1,(GfxShaderBufferRWView **)&local_d0,(uint *)0x0);
+  iVar2 = lgvGlob.frameData[uVar1].numLightGridVolumesUsed + 0x3f;
+  R_Dispatch(state,(int)((iVar2 >> 0x1f & 0x3fU) + iVar2) >> 6,1,1);
+  uVar1 = data->shLightingIndex;
   local_b8.m_surfaceID =
        *(ushort *)&lgvGlob.samplingBuffers[uVar1].lightGridVolumeActiveLightGrids.field_0x0;
   local_b8._2_6_ =
@@ -8340,48 +8417,58 @@ RB_LGV_SampleLightingMultiLightGrid
   local_b8.m_tracking.m_location =
        *(char **)&lgvGlob.samplingBuffers[uVar1].lightGridVolumeActiveLightGrids.field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_b8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_b8,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
-  R_LGV_GenerateLightGridSamplingLists(param_1,param_2,param_3);
-  R_FlushResourceTransitions((CmdBufState *)param_1);
-  pRVar5 = R_RT_Handle::GetSurface
+  R_ComputeWaitForCompute(state,PIPE_FLUSH_PARTIAL);
+  R_LGV_GenerateLightGridSamplingLists(state,data,viewInfo);
+  R_FlushResourceTransitions((CmdBufState *)state);
+  pRVar4 = R_RT_Handle::GetSurface
                      ((R_RT_Handle *)&lgvGlob.samplingPrepBuffers.indirectDispatchParams);
-  if ((~(byte)(pRVar5->m_rtFlagsInternal >> 3) & 1) != 0) {
+  if ((~(byte)(pRVar4->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                        ASSERT_TYPE_ASSERT,"(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)",
                        "%s");
   }
-  local_d0 = (GfxWrappedBuffer *)&pRVar5->field19_0x438;
-  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)&lgvGlob.samplingPrepBuffers.lightGridVolumesList)
+  local_d0 = (GfxWrappedBuffer *)&pRVar4->field19_0x438;
+  pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)&lgvGlob.samplingPrepBuffers.lightGridVolumesList)
   ;
-  if ((~(byte)(pRVar5->m_rtFlagsInternal >> 3) & 1) != 0) {
+  if ((~(byte)(pRVar4->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                        ASSERT_TYPE_ASSERT,"(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)",
                        "%s");
   }
-  local_d8 = (GfxWrappedBuffer *)&pRVar5->field19_0x438;
-  pRVar5 = R_RT_Handle::GetSurface
+  local_d8 = (GfxWrappedBuffer *)&pRVar4->field19_0x438;
+  pRVar4 = R_RT_Handle::GetSurface
                      ((R_RT_Handle *)&lgvGlob.samplingPrepBuffers.lightGridVolumeIndexingBuffer);
-  if ((~(byte)(pRVar5->m_rtFlagsInternal >> 3) & 1) != 0) {
+  if ((~(byte)(pRVar4->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                        ASSERT_TYPE_ASSERT,"(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)",
                        "%s");
   }
-  local_e0 = (GfxWrappedBuffer *)&pRVar5->field19_0x438;
-  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)&lgvGlob.samplingPrepBuffers);
-  if ((~(byte)(pRVar5->m_rtFlagsInternal >> 3) & 1) != 0) {
+  local_e0 = (GfxWrappedBuffer *)&pRVar4->field19_0x438;
+  pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)&lgvGlob.samplingPrepBuffers);
+  if ((~(byte)(pRVar4->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                        ASSERT_TYPE_ASSERT,"(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)",
                        "%s");
   }
-  local_e8 = (GfxWrappedBuffer *)&pRVar5->field19_0x438;
+  local_e8 = (GfxWrappedBuffer *)&pRVar4->field19_0x438;
+  pRVar4 = R_RT_Handle::GetSurface
+                     ((R_RT_Handle *)(lgvGlob.samplingBuffers + (1 - data->shLightingIndex)));
+  if ((~(byte)(pRVar4->m_rtFlagsInternal >> 3) & 1) != 0) {
+                    /* WARNING: Subroutine does not return */
+    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
+                       ASSERT_TYPE_ASSERT,"(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)",
+                       "%s");
+  }
   pRVar5 = R_RT_Handle::GetSurface
-                     ((R_RT_Handle *)(lgvGlob.samplingBuffers + (1 - param_2->shLightingIndex)));
+                     ((R_RT_Handle *)
+                      &lgvGlob.samplingBuffers[1 - data->shLightingIndex].
+                       lightGridVolumeSamplingSlot);
   if ((~(byte)(pRVar5->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
@@ -8390,18 +8477,16 @@ RB_LGV_SampleLightingMultiLightGrid
   }
   pRVar6 = R_RT_Handle::GetSurface
                      ((R_RT_Handle *)
-                      &lgvGlob.samplingBuffers[1 - param_2->shLightingIndex].
-                       lightGridVolumeSamplingSlot);
+                      &lgvGlob.samplingBuffers[1 - data->shLightingIndex].
+                       lightGridVolumeActiveLightGrids);
   if ((~(byte)(pRVar6->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                        ASSERT_TYPE_ASSERT,"(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)",
                        "%s");
   }
-  pRVar7 = R_RT_Handle::GetSurface
-                     ((R_RT_Handle *)
-                      &lgvGlob.samplingBuffers[1 - param_2->shLightingIndex].
-                       lightGridVolumeActiveLightGrids);
+  pRVar7 = R_RT_Handle::GetSurface((R_RT_Handle *)(lgvGlob.samplingBuffers + data->shLightingIndex))
+  ;
   if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
@@ -8409,7 +8494,8 @@ RB_LGV_SampleLightingMultiLightGrid
                        "%s");
   }
   pRVar8 = R_RT_Handle::GetSurface
-                     ((R_RT_Handle *)(lgvGlob.samplingBuffers + param_2->shLightingIndex));
+                     ((R_RT_Handle *)
+                      &lgvGlob.samplingBuffers[data->shLightingIndex].lightGridVolumeSamplingSlot);
   if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
@@ -8418,33 +8504,23 @@ RB_LGV_SampleLightingMultiLightGrid
   }
   pRVar9 = R_RT_Handle::GetSurface
                      ((R_RT_Handle *)
-                      &lgvGlob.samplingBuffers[param_2->shLightingIndex].lightGridVolumeSamplingSlot
-                     );
+                      &lgvGlob.samplingBuffers[data->shLightingIndex].
+                       lightGridVolumeActiveLightGrids);
   if ((~(byte)(pRVar9->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                        ASSERT_TYPE_ASSERT,"(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)",
                        "%s");
   }
-  pRVar10 = R_RT_Handle::GetSurface
-                      ((R_RT_Handle *)
-                       &lgvGlob.samplingBuffers[param_2->shLightingIndex].
-                        lightGridVolumeActiveLightGrids);
-  if ((~(byte)(pRVar10->m_rtFlagsInternal >> 3) & 1) != 0) {
-                    /* WARNING: Subroutine does not return */
-    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
-                       ASSERT_TYPE_ASSERT,"(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)",
-                       "%s");
-  }
   R_LGV_SampleLightingPerLightGrid
-            (param_1,param_2,param_3,(GfxWrappedBuffer *)&(pRVar10->field19_0x438).m_color,
-             (GfxWrappedBuffer *)&(pRVar9->field19_0x438).m_color,
-             (GfxWrappedRWBuffer *)&(pRVar8->field19_0x438).m_color,
-             (GfxWrappedBuffer *)&(pRVar7->field19_0x438).m_color,
+            (state,data,viewInfo,(GfxWrappedBuffer *)&(pRVar9->field19_0x438).m_color,
+             (GfxWrappedBuffer *)&(pRVar8->field19_0x438).m_color,
+             (GfxWrappedRWBuffer *)&(pRVar7->field19_0x438).m_color,
              (GfxWrappedBuffer *)&(pRVar6->field19_0x438).m_color,
-             (GfxWrappedBuffer *)&(pRVar5->field19_0x438).m_color,local_e8,local_e0,local_d8,
+             (GfxWrappedBuffer *)&(pRVar5->field19_0x438).m_color,
+             (GfxWrappedBuffer *)&(pRVar4->field19_0x438).m_color,local_e8,local_e0,local_d8,
              local_d0);
-  uVar1 = param_2->shLightingIndex;
+  uVar1 = data->shLightingIndex;
   local_98.m_surfaceID =
        *(ushort *)&lgvGlob.samplingBuffers[uVar1].lightGridVolumeSampledLightingData.field_0x0;
   local_98._2_6_ =
@@ -8458,17 +8534,25 @@ RB_LGV_SampleLightingMultiLightGrid
   local_98.m_tracking.m_location =
        *(char **)&lgvGlob.samplingBuffers[uVar1].lightGridVolumeSampledLightingData.field_0x18;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&local_98,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,&local_98,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
-  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)param_5);
-  pGVar11 = R_Texture_GetResident((pRVar5->m_image).m_base.textureId);
+  R_ComputeWaitForCompute(state,PIPE_FLUSH_PARTIAL);
+  pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)lightGridVolumeData3D);
+  pGVar10 = R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,pGVar11,0xffffffff,D3D12_RESOURCE_STATE_COMMON,
+            ((CmdBufState *)state,pGVar10,0xffffffff,D3D12_RESOURCE_STATE_COMMON,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)param_1);
-  pRVar5 = R_RT_Handle::GetSurface
+  R_FlushResourceTransitions((CmdBufState *)state);
+  pRVar4 = R_RT_Handle::GetSurface
                      ((R_RT_Handle *)&lgvGlob.samplingPrepBuffers.globalVolumeIndexingBuffer);
+  if ((~(byte)(pRVar4->m_rtFlagsInternal >> 3) & 1) != 0) {
+                    /* WARNING: Subroutine does not return */
+    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
+                       ASSERT_TYPE_ASSERT,"(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)",
+                       "%s");
+  }
+  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)(lgvGlob.samplingBuffers + data->shLightingIndex))
+  ;
   if ((~(byte)(pRVar5->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
@@ -8476,7 +8560,8 @@ RB_LGV_SampleLightingMultiLightGrid
                        "%s");
   }
   pRVar6 = R_RT_Handle::GetSurface
-                     ((R_RT_Handle *)(lgvGlob.samplingBuffers + param_2->shLightingIndex));
+                     ((R_RT_Handle *)
+                      &lgvGlob.samplingBuffers[data->shLightingIndex].lightGridVolumeSamplingSlot);
   if ((~(byte)(pRVar6->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
@@ -8485,45 +8570,36 @@ RB_LGV_SampleLightingMultiLightGrid
   }
   pRVar7 = R_RT_Handle::GetSurface
                      ((R_RT_Handle *)
-                      &lgvGlob.samplingBuffers[param_2->shLightingIndex].lightGridVolumeSamplingSlot
-                     );
+                      &lgvGlob.samplingBuffers[data->shLightingIndex].
+                       lightGridVolumeActiveLightGrids);
   if ((~(byte)(pRVar7->m_rtFlagsInternal >> 3) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
                        ASSERT_TYPE_ASSERT,"(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)",
                        "%s");
   }
-  pRVar8 = R_RT_Handle::GetSurface
-                     ((R_RT_Handle *)
-                      &lgvGlob.samplingBuffers[param_2->shLightingIndex].
-                       lightGridVolumeActiveLightGrids);
-  if ((~(byte)(pRVar8->m_rtFlagsInternal >> 3) & 1) != 0) {
-                    /* WARNING: Subroutine does not return */
-    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_rt_manager.h",0x11b,
-                       ASSERT_TYPE_ASSERT,"(surface->m_rtFlagsInternal & R_RT_FlagInternal_Buffer)",
-                       "%s");
-  }
-  local_78._0_8_ = *(undefined8 *)param_6;
-  local_78._8_8_ = *(undefined8 *)&param_6->field_0x8;
-  local_78._16_8_ = *(undefined8 *)&param_6->field_0x10;
-  local_78._24_8_ = *(undefined8 *)&param_6->field_0x18;
-  local_58._0_8_ = *(undefined8 *)param_5;
-  local_58._8_8_ = *(undefined8 *)&param_5->field_0x8;
-  local_58._16_8_ = *(undefined8 *)&param_5->field_0x10;
-  local_58._24_8_ = *(undefined8 *)&param_5->field_0x18;
+  local_78._0_8_ = *(undefined8 *)lightGridVolumeHighBandData3D;
+  local_78._8_8_ = *(undefined8 *)&lightGridVolumeHighBandData3D->field_0x8;
+  local_78._16_8_ = *(undefined8 *)&lightGridVolumeHighBandData3D->field_0x10;
+  local_78._24_8_ = *(undefined8 *)&lightGridVolumeHighBandData3D->field_0x18;
+  local_58._0_8_ = *(undefined8 *)lightGridVolumeData3D;
+  local_58._8_8_ = *(undefined8 *)&lightGridVolumeData3D->field_0x8;
+  local_58._16_8_ = *(undefined8 *)&lightGridVolumeData3D->field_0x10;
+  local_58._24_8_ = *(undefined8 *)&lightGridVolumeData3D->field_0x18;
   R_LGV_CombineSampledLighting
-            (param_1,param_2,param_3,(GfxWrappedRWBuffer *)&(pRVar8->field19_0x438).m_color,
-             (GfxWrappedRWBuffer *)&(pRVar7->field19_0x438).m_color,
+            (state,data,viewInfo,(GfxWrappedRWBuffer *)&(pRVar7->field19_0x438).m_color,
              (GfxWrappedRWBuffer *)&(pRVar6->field19_0x438).m_color,
-             (GfxWrappedRWBuffer *)&(pRVar5->field19_0x438).m_color,&local_58,&local_78,bVar2);
-  pRVar5 = R_RT_Handle::GetSurface((R_RT_Handle *)param_5);
-  pGVar11 = R_Texture_GetResident((pRVar5->m_image).m_base.textureId);
+             (GfxWrappedRWBuffer *)&(pRVar5->field19_0x438).m_color,
+             (GfxWrappedRWBuffer *)&(pRVar4->field19_0x438).m_color,&local_58,&local_78,
+             reflectionVolumes);
+  pRVar4 = R_RT_Handle::GetSurface((R_RT_Handle *)lightGridVolumeData3D);
+  pGVar10 = R_Texture_GetResident((pRVar4->m_image).m_base.textureId);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,pGVar11,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+            ((CmdBufState *)state,pGVar10,0xffffffff,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)param_1);
-  R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
+  R_FlushResourceTransitions((CmdBufState *)state);
+  R_ComputeWaitForCompute(state,PIPE_FLUSH_PARTIAL);
   return;
 }
 
@@ -8533,7 +8609,7 @@ RB_LGV_SampleLightingMultiLightGrid
 uint * __cdecl
 std::
 _Insertion_sort_unchecked<unsigned_int_*,_LightGridVolumePacker3D::SortVolumes<LightGridVolumeSrcParams>_::__l2::SortVolumesPred>
-          (uint *param_1,uint *param_2,SortVolumesPred param_3)
+          (uint *_First,uint *_Last,SortVolumesPred _Pred)
 
 {
   uint *_Dst;
@@ -8545,48 +8621,48 @@ _Insertion_sort_unchecked<unsigned_int_*,_LightGridVolumePacker3D::SortVolumes<L
   bool bVar5;
   bool bVar6;
   
-  if (param_1 != param_2) {
-    _Dst = param_1 + 1;
-    if (_Dst != param_2) {
-      _Size = (longlong)_Dst - (longlong)param_1;
+  if (_First != _Last) {
+    _Dst = _First + 1;
+    if (_Dst != _Last) {
+      _Size = (longlong)_Dst - (longlong)_First;
       puVar3 = _Dst;
       do {
-        uVar1 = *param_1;
+        uVar1 = *_First;
         uVar2 = *puVar3;
-        bVar5 = param_3.m_volumeParams[(int)uVar2].m_volumeSize[2] <
-                param_3.m_volumeParams[(int)uVar1].m_volumeSize[2];
+        bVar5 = _Pred.m_volumeParams[(int)uVar2].m_volumeSize[2] <
+                _Pred.m_volumeParams[(int)uVar1].m_volumeSize[2];
         bVar6 = false;
-        if (param_3.m_volumeParams[(int)uVar2].m_volumeSize[2] ==
-            param_3.m_volumeParams[(int)uVar1].m_volumeSize[2]) {
-          bVar5 = param_3.m_volumeParams[(int)uVar2].m_volumeSize[1] <
-                  param_3.m_volumeParams[(int)uVar1].m_volumeSize[1];
+        if (_Pred.m_volumeParams[(int)uVar2].m_volumeSize[2] ==
+            _Pred.m_volumeParams[(int)uVar1].m_volumeSize[2]) {
+          bVar5 = _Pred.m_volumeParams[(int)uVar2].m_volumeSize[1] <
+                  _Pred.m_volumeParams[(int)uVar1].m_volumeSize[1];
           bVar6 = false;
-          if (param_3.m_volumeParams[(int)uVar2].m_volumeSize[1] ==
-              param_3.m_volumeParams[(int)uVar1].m_volumeSize[1]) {
-            bVar5 = param_3.m_volumeParams[(int)uVar2].m_volumeSize[0] <
-                    param_3.m_volumeParams[(int)uVar1].m_volumeSize[0];
-            bVar6 = param_3.m_volumeParams[(int)uVar2].m_volumeSize[0] ==
-                    param_3.m_volumeParams[(int)uVar1].m_volumeSize[0];
+          if (_Pred.m_volumeParams[(int)uVar2].m_volumeSize[1] ==
+              _Pred.m_volumeParams[(int)uVar1].m_volumeSize[1]) {
+            bVar5 = _Pred.m_volumeParams[(int)uVar2].m_volumeSize[0] <
+                    _Pred.m_volumeParams[(int)uVar1].m_volumeSize[0];
+            bVar6 = _Pred.m_volumeParams[(int)uVar2].m_volumeSize[0] ==
+                    _Pred.m_volumeParams[(int)uVar1].m_volumeSize[0];
           }
         }
         puVar4 = puVar3;
         if (bVar5 || bVar6) {
           while( true ) {
             uVar1 = puVar4[-1];
-            bVar5 = param_3.m_volumeParams[(int)uVar2].m_volumeSize[2] <
-                    param_3.m_volumeParams[(int)uVar1].m_volumeSize[2];
+            bVar5 = _Pred.m_volumeParams[(int)uVar2].m_volumeSize[2] <
+                    _Pred.m_volumeParams[(int)uVar1].m_volumeSize[2];
             bVar6 = false;
-            if (param_3.m_volumeParams[(int)uVar2].m_volumeSize[2] ==
-                param_3.m_volumeParams[(int)uVar1].m_volumeSize[2]) {
-              bVar5 = param_3.m_volumeParams[(int)uVar2].m_volumeSize[1] <
-                      param_3.m_volumeParams[(int)uVar1].m_volumeSize[1];
+            if (_Pred.m_volumeParams[(int)uVar2].m_volumeSize[2] ==
+                _Pred.m_volumeParams[(int)uVar1].m_volumeSize[2]) {
+              bVar5 = _Pred.m_volumeParams[(int)uVar2].m_volumeSize[1] <
+                      _Pred.m_volumeParams[(int)uVar1].m_volumeSize[1];
               bVar6 = false;
-              if (param_3.m_volumeParams[(int)uVar2].m_volumeSize[1] ==
-                  param_3.m_volumeParams[(int)uVar1].m_volumeSize[1]) {
-                bVar5 = param_3.m_volumeParams[(int)uVar2].m_volumeSize[0] <
-                        param_3.m_volumeParams[(int)uVar1].m_volumeSize[0];
-                bVar6 = param_3.m_volumeParams[(int)uVar2].m_volumeSize[0] ==
-                        param_3.m_volumeParams[(int)uVar1].m_volumeSize[0];
+              if (_Pred.m_volumeParams[(int)uVar2].m_volumeSize[1] ==
+                  _Pred.m_volumeParams[(int)uVar1].m_volumeSize[1]) {
+                bVar5 = _Pred.m_volumeParams[(int)uVar2].m_volumeSize[0] <
+                        _Pred.m_volumeParams[(int)uVar1].m_volumeSize[0];
+                bVar6 = _Pred.m_volumeParams[(int)uVar2].m_volumeSize[0] ==
+                        _Pred.m_volumeParams[(int)uVar1].m_volumeSize[0];
               }
             }
             if (bVar5 || bVar6) break;
@@ -8596,16 +8672,16 @@ _Insertion_sort_unchecked<unsigned_int_*,_LightGridVolumePacker3D::SortVolumes<L
           *puVar4 = uVar2;
         }
         else {
-          memmove(_Dst,param_1,_Size);
-          *param_1 = uVar2;
+          memmove(_Dst,_First,_Size);
+          *_First = uVar2;
         }
         puVar3 = puVar3 + 1;
         _Size = _Size + 4;
-      } while (puVar3 != param_2);
+      } while (puVar3 != _Last);
     }
-    return param_2;
+    return _Last;
   }
-  return param_2;
+  return _Last;
 }
 
 
@@ -8614,7 +8690,7 @@ _Insertion_sort_unchecked<unsigned_int_*,_LightGridVolumePacker3D::SortVolumes<L
 void __cdecl
 std::
 _Med3_unchecked<unsigned_int_*,_LightGridVolumePacker3D::SortVolumes<LightGridVolumeSrcParams>_::__l2::SortVolumesPred>
-          (uint *param_1,uint *param_2,uint *param_3,SortVolumesPred param_4)
+          (uint *_First,uint *_Mid,uint *_Last,SortVolumesPred _Pred)
 
 {
   uint uVar1;
@@ -8622,69 +8698,69 @@ _Med3_unchecked<unsigned_int_*,_LightGridVolumePacker3D::SortVolumes<LightGridVo
   bool bVar3;
   bool bVar4;
   
-  uVar1 = *param_1;
-  uVar2 = *param_2;
-  bVar3 = param_4.m_volumeParams[(int)uVar2].m_volumeSize[2] <
-          param_4.m_volumeParams[(int)uVar1].m_volumeSize[2];
+  uVar1 = *_First;
+  uVar2 = *_Mid;
+  bVar3 = _Pred.m_volumeParams[(int)uVar2].m_volumeSize[2] <
+          _Pred.m_volumeParams[(int)uVar1].m_volumeSize[2];
   bVar4 = false;
-  if (param_4.m_volumeParams[(int)uVar2].m_volumeSize[2] ==
-      param_4.m_volumeParams[(int)uVar1].m_volumeSize[2]) {
-    bVar3 = param_4.m_volumeParams[(int)uVar2].m_volumeSize[1] <
-            param_4.m_volumeParams[(int)uVar1].m_volumeSize[1];
+  if (_Pred.m_volumeParams[(int)uVar2].m_volumeSize[2] ==
+      _Pred.m_volumeParams[(int)uVar1].m_volumeSize[2]) {
+    bVar3 = _Pred.m_volumeParams[(int)uVar2].m_volumeSize[1] <
+            _Pred.m_volumeParams[(int)uVar1].m_volumeSize[1];
     bVar4 = false;
-    if (param_4.m_volumeParams[(int)uVar2].m_volumeSize[1] ==
-        param_4.m_volumeParams[(int)uVar1].m_volumeSize[1]) {
-      bVar3 = param_4.m_volumeParams[(int)uVar2].m_volumeSize[0] <
-              param_4.m_volumeParams[(int)uVar1].m_volumeSize[0];
-      bVar4 = param_4.m_volumeParams[(int)uVar2].m_volumeSize[0] ==
-              param_4.m_volumeParams[(int)uVar1].m_volumeSize[0];
+    if (_Pred.m_volumeParams[(int)uVar2].m_volumeSize[1] ==
+        _Pred.m_volumeParams[(int)uVar1].m_volumeSize[1]) {
+      bVar3 = _Pred.m_volumeParams[(int)uVar2].m_volumeSize[0] <
+              _Pred.m_volumeParams[(int)uVar1].m_volumeSize[0];
+      bVar4 = _Pred.m_volumeParams[(int)uVar2].m_volumeSize[0] ==
+              _Pred.m_volumeParams[(int)uVar1].m_volumeSize[0];
     }
   }
   if (!bVar3 && !bVar4) {
-    *param_2 = uVar1;
-    *param_1 = uVar2;
-    uVar2 = *param_2;
+    *_Mid = uVar1;
+    *_First = uVar2;
+    uVar2 = *_Mid;
   }
-  uVar1 = *param_3;
-  bVar3 = param_4.m_volumeParams[(int)uVar1].m_volumeSize[2] <
-          param_4.m_volumeParams[(int)uVar2].m_volumeSize[2];
+  uVar1 = *_Last;
+  bVar3 = _Pred.m_volumeParams[(int)uVar1].m_volumeSize[2] <
+          _Pred.m_volumeParams[(int)uVar2].m_volumeSize[2];
   bVar4 = false;
-  if (param_4.m_volumeParams[(int)uVar1].m_volumeSize[2] ==
-      param_4.m_volumeParams[(int)uVar2].m_volumeSize[2]) {
-    bVar3 = param_4.m_volumeParams[(int)uVar1].m_volumeSize[1] <
-            param_4.m_volumeParams[(int)uVar2].m_volumeSize[1];
+  if (_Pred.m_volumeParams[(int)uVar1].m_volumeSize[2] ==
+      _Pred.m_volumeParams[(int)uVar2].m_volumeSize[2]) {
+    bVar3 = _Pred.m_volumeParams[(int)uVar1].m_volumeSize[1] <
+            _Pred.m_volumeParams[(int)uVar2].m_volumeSize[1];
     bVar4 = false;
-    if (param_4.m_volumeParams[(int)uVar1].m_volumeSize[1] ==
-        param_4.m_volumeParams[(int)uVar2].m_volumeSize[1]) {
-      bVar3 = param_4.m_volumeParams[(int)uVar1].m_volumeSize[0] <
-              param_4.m_volumeParams[(int)uVar2].m_volumeSize[0];
-      bVar4 = param_4.m_volumeParams[(int)uVar1].m_volumeSize[0] ==
-              param_4.m_volumeParams[(int)uVar2].m_volumeSize[0];
+    if (_Pred.m_volumeParams[(int)uVar1].m_volumeSize[1] ==
+        _Pred.m_volumeParams[(int)uVar2].m_volumeSize[1]) {
+      bVar3 = _Pred.m_volumeParams[(int)uVar1].m_volumeSize[0] <
+              _Pred.m_volumeParams[(int)uVar2].m_volumeSize[0];
+      bVar4 = _Pred.m_volumeParams[(int)uVar1].m_volumeSize[0] ==
+              _Pred.m_volumeParams[(int)uVar2].m_volumeSize[0];
     }
   }
   if (!bVar3 && !bVar4) {
-    *param_3 = uVar2;
-    *param_2 = uVar1;
-    uVar2 = *param_1;
-    bVar3 = param_4.m_volumeParams[(int)uVar1].m_volumeSize[2] <
-            param_4.m_volumeParams[(int)uVar2].m_volumeSize[2];
+    *_Last = uVar2;
+    *_Mid = uVar1;
+    uVar2 = *_First;
+    bVar3 = _Pred.m_volumeParams[(int)uVar1].m_volumeSize[2] <
+            _Pred.m_volumeParams[(int)uVar2].m_volumeSize[2];
     bVar4 = false;
-    if (param_4.m_volumeParams[(int)uVar1].m_volumeSize[2] ==
-        param_4.m_volumeParams[(int)uVar2].m_volumeSize[2]) {
-      bVar3 = param_4.m_volumeParams[(int)uVar1].m_volumeSize[1] <
-              param_4.m_volumeParams[(int)uVar2].m_volumeSize[1];
+    if (_Pred.m_volumeParams[(int)uVar1].m_volumeSize[2] ==
+        _Pred.m_volumeParams[(int)uVar2].m_volumeSize[2]) {
+      bVar3 = _Pred.m_volumeParams[(int)uVar1].m_volumeSize[1] <
+              _Pred.m_volumeParams[(int)uVar2].m_volumeSize[1];
       bVar4 = false;
-      if (param_4.m_volumeParams[(int)uVar1].m_volumeSize[1] ==
-          param_4.m_volumeParams[(int)uVar2].m_volumeSize[1]) {
-        bVar3 = param_4.m_volumeParams[(int)uVar1].m_volumeSize[0] <
-                param_4.m_volumeParams[(int)uVar2].m_volumeSize[0];
-        bVar4 = param_4.m_volumeParams[(int)uVar1].m_volumeSize[0] ==
-                param_4.m_volumeParams[(int)uVar2].m_volumeSize[0];
+      if (_Pred.m_volumeParams[(int)uVar1].m_volumeSize[1] ==
+          _Pred.m_volumeParams[(int)uVar2].m_volumeSize[1]) {
+        bVar3 = _Pred.m_volumeParams[(int)uVar1].m_volumeSize[0] <
+                _Pred.m_volumeParams[(int)uVar2].m_volumeSize[0];
+        bVar4 = _Pred.m_volumeParams[(int)uVar1].m_volumeSize[0] ==
+                _Pred.m_volumeParams[(int)uVar2].m_volumeSize[0];
       }
     }
     if (!bVar3 && !bVar4) {
-      *param_2 = uVar2;
-      *param_1 = uVar1;
+      *_Mid = uVar2;
+      *_First = uVar1;
     }
   }
   return;
@@ -8709,105 +8785,105 @@ _Partition_by_median_guess_unchecked<unsigned_int_*,_LightGridVolumePacker3D::So
   uint *puVar7;
   uint *puVar8;
   uint *puVar9;
-  uint *puVar10;
+  uint *_Mid;
+  bool bVar10;
   bool bVar11;
-  bool bVar12;
   
-  puVar10 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 3);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 3);
   lVar5 = (longlong)param_2 + (-4 - (longlong)param_1) >> 2;
   if (lVar5 < 0x29) {
     _Med3_unchecked<unsigned_int_*,_LightGridVolumePacker3D::SortVolumes<LightGridVolumeSrcParams>_::__l2::SortVolumesPred>
-              (param_1,puVar10,param_2 + -1,param_3);
+              (param_1,_Mid,param_2 + -1,param_3);
   }
   else {
     lVar5 = lVar5 + 1 >> 3;
     _Med3_unchecked<unsigned_int_*,_LightGridVolumePacker3D::SortVolumes<LightGridVolumeSrcParams>_::__l2::SortVolumesPred>
               (param_1,param_1 + lVar5,param_1 + lVar5 * 2,param_3);
     _Med3_unchecked<unsigned_int_*,_LightGridVolumePacker3D::SortVolumes<LightGridVolumeSrcParams>_::__l2::SortVolumesPred>
-              (puVar10 + -lVar5,puVar10,puVar10 + lVar5,param_3);
+              (_Mid + -lVar5,_Mid,_Mid + lVar5,param_3);
     _Med3_unchecked<unsigned_int_*,_LightGridVolumePacker3D::SortVolumes<LightGridVolumeSrcParams>_::__l2::SortVolumesPred>
               (param_2 + lVar5 * -2 + -1,param_2 + (-1 - lVar5),param_2 + -1,param_3);
     _Med3_unchecked<unsigned_int_*,_LightGridVolumePacker3D::SortVolumes<LightGridVolumeSrcParams>_::__l2::SortVolumesPred>
-              (param_1 + lVar5,puVar10,param_2 + (-1 - lVar5),param_3);
+              (param_1 + lVar5,_Mid,param_2 + (-1 - lVar5),param_3);
   }
-  puVar6 = puVar10 + 1;
-  if (param_1 < puVar10) {
+  puVar6 = _Mid + 1;
+  if (param_1 < _Mid) {
     while( true ) {
-      uVar3 = puVar10[-1];
-      uVar4 = *puVar10;
+      uVar3 = _Mid[-1];
+      uVar4 = *_Mid;
       bVar1 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[2];
       bVar2 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[2];
-      bVar11 = bVar2 < bVar1;
-      bVar12 = false;
+      bVar10 = bVar2 < bVar1;
+      bVar11 = false;
       if (bVar2 == bVar1) {
-        bVar11 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[1] <
+        bVar10 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[1] <
                  param_3.m_volumeParams[(int)uVar4].m_volumeSize[1];
-        bVar12 = false;
+        bVar11 = false;
         if (param_3.m_volumeParams[(int)uVar3].m_volumeSize[1] ==
             param_3.m_volumeParams[(int)uVar4].m_volumeSize[1]) {
-          bVar11 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[0] <
+          bVar10 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[0] <
                    param_3.m_volumeParams[(int)uVar4].m_volumeSize[0];
-          bVar12 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[0] ==
+          bVar11 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[0] ==
                    param_3.m_volumeParams[(int)uVar4].m_volumeSize[0];
         }
       }
-      if (!bVar11 && !bVar12) break;
-      bVar11 = bVar1 < bVar2;
-      bVar12 = false;
+      if (!bVar10 && !bVar11) break;
+      bVar10 = bVar1 < bVar2;
+      bVar11 = false;
       if (bVar1 == bVar2) {
-        bVar11 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[1] <
+        bVar10 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[1] <
                  param_3.m_volumeParams[(int)uVar3].m_volumeSize[1];
-        bVar12 = false;
+        bVar11 = false;
         if (param_3.m_volumeParams[(int)uVar4].m_volumeSize[1] ==
             param_3.m_volumeParams[(int)uVar3].m_volumeSize[1]) {
-          bVar11 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[0] <
+          bVar10 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[0] <
                    param_3.m_volumeParams[(int)uVar3].m_volumeSize[0];
-          bVar12 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[0] ==
+          bVar11 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[0] ==
                    param_3.m_volumeParams[(int)uVar3].m_volumeSize[0];
         }
       }
-      if ((!bVar11 && !bVar12) || (puVar10 = puVar10 + -1, puVar10 <= param_1)) break;
+      if ((!bVar10 && !bVar11) || (_Mid = _Mid + -1, _Mid <= param_1)) break;
     }
   }
   puVar7 = puVar6;
-  puVar9 = puVar10;
+  puVar9 = _Mid;
   if (puVar6 < param_2) {
-    uVar3 = *puVar10;
+    uVar3 = *_Mid;
     bVar1 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[2];
     while( true ) {
       uVar4 = *puVar6;
       bVar2 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[2];
-      bVar11 = bVar2 < bVar1;
-      bVar12 = false;
+      bVar10 = bVar2 < bVar1;
+      bVar11 = false;
       if (bVar2 == bVar1) {
-        bVar11 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[1] <
+        bVar10 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[1] <
                  param_3.m_volumeParams[(int)uVar3].m_volumeSize[1];
-        bVar12 = false;
+        bVar11 = false;
         if (param_3.m_volumeParams[(int)uVar4].m_volumeSize[1] ==
             param_3.m_volumeParams[(int)uVar3].m_volumeSize[1]) {
-          bVar11 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[0] <
+          bVar10 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[0] <
                    param_3.m_volumeParams[(int)uVar3].m_volumeSize[0];
-          bVar12 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[0] ==
+          bVar11 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[0] ==
                    param_3.m_volumeParams[(int)uVar3].m_volumeSize[0];
         }
       }
       puVar7 = puVar6;
-      if (!bVar11 && !bVar12) break;
-      bVar11 = bVar1 < bVar2;
-      bVar12 = false;
+      if (!bVar10 && !bVar11) break;
+      bVar10 = bVar1 < bVar2;
+      bVar11 = false;
       if (bVar1 == bVar2) {
-        bVar11 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[1] <
+        bVar10 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[1] <
                  param_3.m_volumeParams[(int)uVar4].m_volumeSize[1];
-        bVar12 = false;
+        bVar11 = false;
         if (param_3.m_volumeParams[(int)uVar3].m_volumeSize[1] ==
             param_3.m_volumeParams[(int)uVar4].m_volumeSize[1]) {
-          bVar11 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[0] <
+          bVar10 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[0] <
                    param_3.m_volumeParams[(int)uVar4].m_volumeSize[0];
-          bVar12 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[0] ==
+          bVar11 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[0] ==
                    param_3.m_volumeParams[(int)uVar4].m_volumeSize[0];
         }
       }
-      if ((!bVar11 && !bVar12) || (puVar6 = puVar6 + 1, puVar7 = puVar6, param_2 <= puVar6)) break;
+      if ((!bVar10 && !bVar11) || (puVar6 = puVar6 + 1, puVar7 = puVar6, param_2 <= puVar6)) break;
     }
   }
 joined_r0x000140b183c6:
@@ -8818,61 +8894,61 @@ joined_r0x000140b18454:
       for (; param_1 < puVar9; puVar9 = puVar9 + -1) {
         puVar8 = puVar8 + -1;
         uVar3 = *puVar8;
-        uVar4 = *puVar10;
+        uVar4 = *_Mid;
         bVar1 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[2];
         bVar2 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[2];
-        bVar11 = bVar1 < bVar2;
-        bVar12 = false;
+        bVar10 = bVar1 < bVar2;
+        bVar11 = false;
         if (bVar1 == bVar2) {
-          bVar11 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[1] <
+          bVar10 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[1] <
                    param_3.m_volumeParams[(int)uVar4].m_volumeSize[1];
-          bVar12 = false;
+          bVar11 = false;
           if (param_3.m_volumeParams[(int)uVar3].m_volumeSize[1] ==
               param_3.m_volumeParams[(int)uVar4].m_volumeSize[1]) {
-            bVar11 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[0] <
+            bVar10 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[0] <
                      param_3.m_volumeParams[(int)uVar4].m_volumeSize[0];
-            bVar12 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[0] ==
+            bVar11 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[0] ==
                      param_3.m_volumeParams[(int)uVar4].m_volumeSize[0];
           }
         }
-        if (bVar11 || bVar12) {
-          bVar11 = bVar2 < bVar1;
-          bVar12 = false;
+        if (bVar10 || bVar11) {
+          bVar10 = bVar2 < bVar1;
+          bVar11 = false;
           if (bVar2 == bVar1) {
-            bVar11 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[1] <
+            bVar10 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[1] <
                      param_3.m_volumeParams[(int)uVar3].m_volumeSize[1];
-            bVar12 = false;
+            bVar11 = false;
             if (param_3.m_volumeParams[(int)uVar4].m_volumeSize[1] ==
                 param_3.m_volumeParams[(int)uVar3].m_volumeSize[1]) {
-              bVar11 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[0] <
+              bVar10 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[0] <
                        param_3.m_volumeParams[(int)uVar3].m_volumeSize[0];
-              bVar12 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[0] ==
+              bVar11 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[0] ==
                        param_3.m_volumeParams[(int)uVar3].m_volumeSize[0];
             }
           }
-          if (!bVar11 && !bVar12) break;
-          puVar10 = puVar10 + -1;
-          if (puVar10 != puVar8) {
-            uVar4 = *puVar10;
-            *puVar10 = uVar3;
+          if (!bVar10 && !bVar11) break;
+          _Mid = _Mid + -1;
+          if (_Mid != puVar8) {
+            uVar4 = *_Mid;
+            *_Mid = uVar3;
             *puVar8 = uVar4;
           }
         }
       }
       if (puVar9 == param_1) {
         if (puVar6 == param_2) {
-          __return_storage_ptr__->first = puVar10;
+          __return_storage_ptr__->first = _Mid;
           __return_storage_ptr__->second = puVar7;
           return __return_storage_ptr__;
         }
         if (puVar7 != puVar6) {
-          uVar3 = *puVar10;
-          *puVar10 = *puVar7;
+          uVar3 = *_Mid;
+          *_Mid = *puVar7;
           *puVar7 = uVar3;
         }
-        uVar3 = *puVar10;
-        *puVar10 = *puVar6;
-        puVar10 = puVar10 + 1;
+        uVar3 = *_Mid;
+        *_Mid = *puVar6;
+        _Mid = _Mid + 1;
         *puVar6 = uVar3;
         puVar6 = puVar6 + 1;
         puVar7 = puVar7 + 1;
@@ -8880,14 +8956,14 @@ joined_r0x000140b18454:
       else {
         puVar9 = puVar9 + -1;
         if (puVar6 == param_2) {
-          puVar10 = puVar10 + -1;
-          if (puVar9 != puVar10) {
+          _Mid = _Mid + -1;
+          if (puVar9 != _Mid) {
             uVar3 = *puVar9;
-            *puVar9 = *puVar10;
-            *puVar10 = uVar3;
+            *puVar9 = *_Mid;
+            *_Mid = uVar3;
           }
-          uVar3 = *puVar10;
-          *puVar10 = puVar7[-1];
+          uVar3 = *_Mid;
+          *_Mid = puVar7[-1];
           puVar7[-1] = uVar3;
           puVar7 = puVar7 + -1;
         }
@@ -8900,40 +8976,40 @@ joined_r0x000140b18454:
       }
       goto joined_r0x000140b183c6;
     }
-    uVar3 = *puVar10;
+    uVar3 = *_Mid;
     uVar4 = *puVar6;
     bVar1 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[2];
     bVar2 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[2];
-    bVar11 = bVar1 < bVar2;
-    bVar12 = false;
+    bVar10 = bVar1 < bVar2;
+    bVar11 = false;
     if (bVar1 == bVar2) {
-      bVar11 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[1] <
+      bVar10 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[1] <
                param_3.m_volumeParams[(int)uVar4].m_volumeSize[1];
-      bVar12 = false;
+      bVar11 = false;
       if (param_3.m_volumeParams[(int)uVar3].m_volumeSize[1] ==
           param_3.m_volumeParams[(int)uVar4].m_volumeSize[1]) {
-        bVar11 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[0] <
+        bVar10 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[0] <
                  param_3.m_volumeParams[(int)uVar4].m_volumeSize[0];
-        bVar12 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[0] ==
+        bVar11 = param_3.m_volumeParams[(int)uVar3].m_volumeSize[0] ==
                  param_3.m_volumeParams[(int)uVar4].m_volumeSize[0];
       }
     }
-    if (bVar11 || bVar12) {
-      bVar11 = bVar2 < bVar1;
-      bVar12 = false;
+    if (bVar10 || bVar11) {
+      bVar10 = bVar2 < bVar1;
+      bVar11 = false;
       if (bVar2 == bVar1) {
-        bVar11 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[1] <
+        bVar10 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[1] <
                  param_3.m_volumeParams[(int)uVar3].m_volumeSize[1];
-        bVar12 = false;
+        bVar11 = false;
         if (param_3.m_volumeParams[(int)uVar4].m_volumeSize[1] ==
             param_3.m_volumeParams[(int)uVar3].m_volumeSize[1]) {
-          bVar11 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[0] <
+          bVar10 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[0] <
                    param_3.m_volumeParams[(int)uVar3].m_volumeSize[0];
-          bVar12 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[0] ==
+          bVar11 = param_3.m_volumeParams[(int)uVar4].m_volumeSize[0] ==
                    param_3.m_volumeParams[(int)uVar3].m_volumeSize[0];
         }
       }
-      if (!bVar11 && !bVar12) goto joined_r0x000140b18454;
+      if (!bVar10 && !bVar11) goto joined_r0x000140b18454;
       if (puVar7 != puVar6) {
         uVar3 = *puVar7;
         *puVar7 = uVar4;
@@ -8951,7 +9027,7 @@ joined_r0x000140b18454:
 void __cdecl
 std::
 _Sort_unchecked<unsigned_int_*,_LightGridVolumePacker3D::SortVolumes<LightGridVolumeSrcParams>_::__l2::SortVolumesPred>
-          (uint *param_1,uint *param_2,long64 param_3,SortVolumesPred param_4)
+          (uint *_First,uint *_Last,long64 _Ideal,SortVolumesPred _Pred)
 
 {
   uint *puVar1;
@@ -8960,57 +9036,57 @@ _Sort_unchecked<unsigned_int_*,_LightGridVolumePacker3D::SortVolumes<LightGridVo
   uint local_res8 [2];
   pair<unsigned_int_*,unsigned_int_*> local_28;
   
-  lVar2 = (longlong)param_2 - (longlong)param_1;
+  lVar2 = (longlong)_Last - (longlong)_First;
   do {
     lVar2 = lVar2 >> 2;
     if (lVar2 < 0x21) {
 LAB_140b188b8:
       if (1 < lVar2) {
         _Insertion_sort_unchecked<unsigned_int_*,_LightGridVolumePacker3D::SortVolumes<LightGridVolumeSrcParams>_::__l2::SortVolumesPred>
-                  (param_1,param_2,param_4);
+                  (_First,_Last,_Pred);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar2) {
         _Make_heap_unchecked<unsigned_int_*,_LightGridVolumePacker3D::SortVolumes<LightGridVolumeSrcParams>_::__l2::SortVolumesPred>
-                  (param_1,param_2,param_4);
-        lVar2 = (longlong)param_2 - (longlong)param_1 >> 2;
+                  (_First,_Last,_Pred);
+        lVar2 = (longlong)_Last - (longlong)_First >> 2;
         if (lVar2 < 2) {
           return;
         }
-        puVar3 = param_2 + -1;
+        puVar3 = _Last + -1;
         if (lVar2 < 2) goto LAB_140b18944;
         do {
           local_res8[0] = *puVar3;
-          *puVar3 = *param_1;
+          *puVar3 = *_First;
           _Pop_heap_hole_by_index<unsigned_int_*,unsigned_int,_LightGridVolumePacker3D::SortVolumes<LightGridVolumeSrcParams>_::__l2::SortVolumesPred>
-                    (param_1,0,(longlong)puVar3 - (longlong)param_1 >> 2,local_res8,param_4);
+                    (_First,0,(longlong)puVar3 - (longlong)_First >> 2,local_res8,_Pred);
 LAB_140b18944:
           puVar3 = puVar3 + -1;
-        } while (1 < (4 - (longlong)param_1) + (longlong)puVar3 >> 2);
+        } while (1 < (4 - (longlong)_First) + (longlong)puVar3 >> 2);
         return;
       }
       goto LAB_140b188b8;
     }
     _Partition_by_median_guess_unchecked<unsigned_int_*,_LightGridVolumePacker3D::SortVolumes<LightGridVolumeSrcParams>_::__l2::SortVolumesPred>
-              (&local_28,param_1,param_2,param_4);
+              (&local_28,_First,_Last,_Pred);
     puVar1 = local_28.second;
     puVar3 = local_28.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_28.first - (longlong)param_1 & 0xfffffffffffffffcU) <
-        (longlong)((longlong)param_2 - (longlong)local_28.second & 0xfffffffffffffffcU)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_28.first - (longlong)_First & 0xfffffffffffffffcU) <
+        (longlong)((longlong)_Last - (longlong)local_28.second & 0xfffffffffffffffcU)) {
       _Sort_unchecked<unsigned_int_*,_LightGridVolumePacker3D::SortVolumes<LightGridVolumeSrcParams>_::__l2::SortVolumesPred>
-                (param_1,local_28.first,param_3,param_4);
-      puVar3 = param_2;
-      param_1 = puVar1;
+                (_First,local_28.first,_Ideal,_Pred);
+      puVar3 = _Last;
+      _First = puVar1;
     }
     else {
       _Sort_unchecked<unsigned_int_*,_LightGridVolumePacker3D::SortVolumes<LightGridVolumeSrcParams>_::__l2::SortVolumesPred>
-                (local_28.second,param_2,param_3,param_4);
+                (local_28.second,_Last,_Ideal,_Pred);
     }
-    lVar2 = (longlong)puVar3 - (longlong)param_1;
-    param_2 = puVar3;
+    lVar2 = (longlong)puVar3 - (longlong)_First;
+    _Last = puVar3;
   } while( true );
 }
 

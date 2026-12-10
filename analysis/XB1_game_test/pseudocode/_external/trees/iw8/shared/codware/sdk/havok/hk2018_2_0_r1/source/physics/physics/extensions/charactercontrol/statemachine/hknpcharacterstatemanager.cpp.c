@@ -53,15 +53,15 @@ hknpCharacterStateManager::~hknpCharacterStateManager(hknpCharacterStateManager 
 
 void __thiscall
 hknpCharacterStateManager::registerState
-          (hknpCharacterStateManager *this,hknpCharacterState *param_1,
-          hknpCharacterStateType param_2)
+          (hknpCharacterStateManager *this,hknpCharacterState *state,
+          hknpCharacterStateType stateType)
 
 {
-  hkReferencedObject::addReference((hkReferencedObject *)param_1);
-  if ((hkReferencedObject *)this->m_states[(int)param_2] != (hkReferencedObject *)0x0) {
-    hkReferencedObject::removeReference((hkReferencedObject *)this->m_states[(int)param_2]);
+  hkReferencedObject::addReference((hkReferencedObject *)state);
+  if ((hkReferencedObject *)this->m_states[(int)stateType] != (hkReferencedObject *)0x0) {
+    hkReferencedObject::removeReference((hkReferencedObject *)this->m_states[(int)stateType]);
   }
-  this->m_states[(int)param_2] = param_1;
+  this->m_states[(int)stateType] = state;
   return;
 }
 
@@ -69,10 +69,11 @@ hknpCharacterStateManager::registerState
 // 1430434D0  getState  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/charactercontrol/statemachine/hknpcharacterstatemanager.cpp:48)
 
 hknpCharacterState * __thiscall
-hknpCharacterStateManager::getState(hknpCharacterStateManager *this,hknpCharacterStateType param_1)
+hknpCharacterStateManager::getState
+          (hknpCharacterStateManager *this,hknpCharacterStateType stateType)
 
 {
-  return this->m_states[(int)param_1];
+  return this->m_states[(int)stateType];
 }
 
 

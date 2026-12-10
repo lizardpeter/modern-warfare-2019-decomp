@@ -4,7 +4,7 @@
 
 basic_ostream<char,std::char_traits<char>_> * __cdecl
 std::_Insert_string<char,std::char_traits<char>,unsigned___int64>
-          (basic_ostream<char,std::char_traits<char>_> *param_1,char *param_2,ulong64 param_3)
+          (basic_ostream<char,std::char_traits<char>_> *_Ostr,char *_Data,ulong64 _Size)
 
 {
   char cVar1;
@@ -20,32 +20,31 @@ std::_Insert_string<char,std::char_traits<char>,unsigned___int64>
   sentry local_40;
   
   lVar10 = 0;
-  _Var5 = std::ios_base::width
-                    ((ios_base *)(&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
+  _Var5 = std::ios_base::width((ios_base *)(&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
   lVar9 = lVar10;
   if ((0 < _Var5) &&
      (uVar6 = std::ios_base::width
-                        ((ios_base *)(&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4))),
-     param_3 < uVar6)) {
-    _Var5 = std::ios_base::width
-                      ((ios_base *)(&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
-    lVar9 = _Var5 - param_3;
+                        ((ios_base *)(&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4))),
+     _Size < uVar6)) {
+    _Var5 = std::ios_base::width((ios_base *)(&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)))
+    ;
+    lVar9 = _Var5 - _Size;
   }
-  basic_ostream<char,std::char_traits<char>_>::sentry::sentry(&local_40,param_1);
+  basic_ostream<char,std::char_traits<char>_>::sentry::sentry(&local_40,_Ostr);
   if (local_40._Ok == false) {
     iVar4 = 4;
   }
   else {
-    uVar3 = std::ios_base::flags
-                      ((ios_base *)(&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
+    uVar3 = std::ios_base::flags((ios_base *)(&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)))
+    ;
     if ((uVar3 & 0x1c0) != 0x40) {
       for (; lVar9 != 0; lVar9 = lVar9 + -1) {
         cVar1 = std::basic_ios<char,std::char_traits<char>_>::fill
                           ((basic_ios<char,std::char_traits<char>_> *)
-                           (&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
+                           (&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
         pbVar8 = std::basic_ios<char,std::char_traits<char>_>::rdbuf
                            ((basic_ios<char,std::char_traits<char>_> *)
-                            (&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
+                            (&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
         iVar4 = std::basic_streambuf<char,std::char_traits<char>_>::sputc(pbVar8,cVar1);
         if (iVar4 == -1) {
           lVar10 = 4;
@@ -55,19 +54,19 @@ std::_Insert_string<char,std::char_traits<char>,unsigned___int64>
     }
     pbVar8 = std::basic_ios<char,std::char_traits<char>_>::rdbuf
                        ((basic_ios<char,std::char_traits<char>_> *)
-                        (&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
-    uVar7 = std::basic_streambuf<char,std::char_traits<char>_>::sputn(pbVar8,param_2,param_3);
-    if (uVar7 == param_3) {
+                        (&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
+    uVar7 = std::basic_streambuf<char,std::char_traits<char>_>::sputn(pbVar8,_Data,_Size);
+    if (uVar7 == _Size) {
 LAB_14310aa8e:
       do {
         iVar4 = (int)lVar10;
         if (lVar9 == 0) goto LAB_14310aad3;
         cVar1 = std::basic_ios<char,std::char_traits<char>_>::fill
                           ((basic_ios<char,std::char_traits<char>_> *)
-                           (&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
+                           (&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
         pbVar8 = std::basic_ios<char,std::char_traits<char>_>::rdbuf
                            ((basic_ios<char,std::char_traits<char>_> *)
-                            (&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
+                            (&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
         iVar4 = std::basic_streambuf<char,std::char_traits<char>_>::sputc(pbVar8,cVar1);
         if (iVar4 == -1) break;
         lVar9 = lVar9 + -1;
@@ -75,11 +74,11 @@ LAB_14310aa8e:
     }
     iVar4 = 4;
 LAB_14310aad3:
-    std::ios_base::width((ios_base *)(&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)),0);
+    std::ios_base::width((ios_base *)(&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)),0);
   }
   std::basic_ios<char,std::char_traits<char>_>::setstate
             ((basic_ios<char,std::char_traits<char>_> *)
-             (&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)),iVar4,false);
+             (&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)),iVar4,false);
   bVar2 = uncaught_exception();
   if (!bVar2) {
     std::basic_ostream<char,std::char_traits<char>_>::_Osfx
@@ -96,7 +95,7 @@ LAB_14310aad3:
                         (longlong)*(int *)(*(longlong *)local_40._padding_ + 4)));
     (**(code **)(pbVar8->_padding_ + 0x10))(pbVar8);
   }
-  return param_1;
+  return _Ostr;
 }
 
 
@@ -104,8 +103,7 @@ LAB_14310aad3:
 
 basic_ostream<wchar_t,std::char_traits<wchar_t>_> * __cdecl
 std::_Insert_string<wchar_t,std::char_traits<wchar_t>,unsigned___int64>
-          (basic_ostream<wchar_t,std::char_traits<wchar_t>_> *param_1,wchar_t *param_2,
-          ulong64 param_3)
+          (basic_ostream<wchar_t,std::char_traits<wchar_t>_> *_Ostr,wchar_t *_Data,ulong64 _Size)
 
 {
   bool bVar1;
@@ -122,32 +120,31 @@ std::_Insert_string<wchar_t,std::char_traits<wchar_t>,unsigned___int64>
   sentry local_40;
   
   lVar11 = 0;
-  _Var5 = std::ios_base::width
-                    ((ios_base *)(&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
+  _Var5 = std::ios_base::width((ios_base *)(&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
   lVar9 = lVar11;
   if ((0 < _Var5) &&
      (uVar6 = std::ios_base::width
-                        ((ios_base *)(&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4))),
-     param_3 < uVar6)) {
-    _Var5 = std::ios_base::width
-                      ((ios_base *)(&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
-    lVar9 = _Var5 - param_3;
+                        ((ios_base *)(&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4))),
+     _Size < uVar6)) {
+    _Var5 = std::ios_base::width((ios_base *)(&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)))
+    ;
+    lVar9 = _Var5 - _Size;
   }
-  basic_ostream<wchar_t,std::char_traits<wchar_t>_>::sentry::sentry(&local_40,param_1);
+  basic_ostream<wchar_t,std::char_traits<wchar_t>_>::sentry::sentry(&local_40,_Ostr);
   if (local_40._Ok == false) {
     iVar10 = 4;
   }
   else {
-    uVar4 = std::ios_base::flags
-                      ((ios_base *)(&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
+    uVar4 = std::ios_base::flags((ios_base *)(&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)))
+    ;
     if ((uVar4 & 0x1c0) != 0x40) {
       for (; lVar9 != 0; lVar9 = lVar9 + -1) {
         wVar2 = std::basic_ios<wchar_t,std::char_traits<wchar_t>_>::fill
                           ((basic_ios<wchar_t,std::char_traits<wchar_t>_> *)
-                           (&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
+                           (&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
         pbVar8 = std::basic_ios<wchar_t,std::char_traits<wchar_t>_>::rdbuf
                            ((basic_ios<wchar_t,std::char_traits<wchar_t>_> *)
-                            (&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
+                            (&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
         uVar3 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::sputc(pbVar8,wVar2);
         if (uVar3 == 0xffff) {
           lVar11 = 4;
@@ -157,19 +154,19 @@ std::_Insert_string<wchar_t,std::char_traits<wchar_t>,unsigned___int64>
     }
     pbVar8 = std::basic_ios<wchar_t,std::char_traits<wchar_t>_>::rdbuf
                        ((basic_ios<wchar_t,std::char_traits<wchar_t>_> *)
-                        (&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
-    uVar7 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::sputn(pbVar8,param_2,param_3);
-    if (uVar7 == param_3) {
+                        (&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
+    uVar7 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::sputn(pbVar8,_Data,_Size);
+    if (uVar7 == _Size) {
 LAB_14310ad4a:
       do {
         iVar10 = (int)lVar11;
         if (lVar9 == 0) goto LAB_14310ad90;
         wVar2 = std::basic_ios<wchar_t,std::char_traits<wchar_t>_>::fill
                           ((basic_ios<wchar_t,std::char_traits<wchar_t>_> *)
-                           (&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
+                           (&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
         pbVar8 = std::basic_ios<wchar_t,std::char_traits<wchar_t>_>::rdbuf
                            ((basic_ios<wchar_t,std::char_traits<wchar_t>_> *)
-                            (&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
+                            (&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
         uVar3 = std::basic_streambuf<wchar_t,std::char_traits<wchar_t>_>::sputc(pbVar8,wVar2);
         if (uVar3 == 0xffff) break;
         lVar9 = lVar9 + -1;
@@ -177,11 +174,11 @@ LAB_14310ad4a:
     }
     iVar10 = 4;
 LAB_14310ad90:
-    std::ios_base::width((ios_base *)(&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)),0);
+    std::ios_base::width((ios_base *)(&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)),0);
   }
   std::basic_ios<wchar_t,std::char_traits<wchar_t>_>::setstate
             ((basic_ios<wchar_t,std::char_traits<wchar_t>_> *)
-             (&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)),iVar10,false);
+             (&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)),iVar10,false);
   bVar1 = uncaught_exception();
   if (!bVar1) {
     std::basic_ostream<wchar_t,std::char_traits<wchar_t>_>::_Osfx
@@ -198,7 +195,7 @@ LAB_14310ad90:
                         (longlong)*(int *)(*(longlong *)local_40._padding_ + 4)));
     (**(code **)(pbVar8->_padding_ + 0x10))(pbVar8);
   }
-  return param_1;
+  return _Ostr;
 }
 
 
@@ -208,13 +205,13 @@ LAB_14310ad90:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-web::json::value::serialize(value *this,basic_ostream<char,std::char_traits<char>_> *param_1)
+web::json::value::serialize(value *this,basic_ostream<char,std::char_traits<char>_> *stream)
 
 {
   void *pvVar1;
-  void *pvVar2;
-  char *pcVar3;
-  ulong64 uVar4;
+  void *ptr;
+  char *_Data;
+  ulong64 size;
   undefined1 auStack_58 [32];
   undefined8 local_38;
   char local_30;
@@ -229,24 +226,24 @@ web::json::value::serialize(value *this,basic_ostream<char,std::char_traits<char
   local_18 = 0xf;
   local_30 = '\0';
   (**(code **)(*(longlong *)this->m_value + 0x48))(this->m_value,&local_30);
-  pcVar3 = &local_30;
+  _Data = &local_30;
   if (0xf < local_18) {
-    pcVar3 = (char *)CONCAT71(uStack_2f,local_30);
+    _Data = (char *)CONCAT71(uStack_2f,local_30);
   }
-  std::_Insert_string<char,std::char_traits<char>,unsigned___int64>(param_1,pcVar3,local_20);
+  std::_Insert_string<char,std::char_traits<char>,unsigned___int64>(stream,_Data,local_20);
   if (0xf < local_18) {
-    uVar4 = local_18 + 1;
+    size = local_18 + 1;
     pvVar1 = (void *)CONCAT71(uStack_2f,local_30);
-    pvVar2 = pvVar1;
-    if (0xfff < uVar4) {
-      uVar4 = local_18 + 0x28;
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    ptr = pvVar1;
+    if (0xfff < size) {
+      size = local_18 + 0x28;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar4);
+    ::operator_delete(ptr,size);
   }
   return;
 }
@@ -257,7 +254,7 @@ web::json::value::serialize(value *this,basic_ostream<char,std::char_traits<char
 void __thiscall
 web::json::value::format
           (value *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *string)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014310c286. Too many branches */
@@ -273,13 +270,13 @@ web::json::value::format
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-web::json::value::serialize(value *this,basic_ostream<wchar_t,std::char_traits<wchar_t>_> *param_1)
+web::json::value::serialize(value *this,basic_ostream<wchar_t,std::char_traits<wchar_t>_> *stream)
 
 {
   void *pvVar1;
-  void *pvVar2;
-  wchar_t *pwVar3;
-  ulonglong uVar4;
+  void *ptr;
+  wchar_t *_Data;
+  ulonglong size;
   undefined1 auStack_58 [32];
   undefined8 local_38;
   wchar_t local_30;
@@ -294,24 +291,24 @@ web::json::value::serialize(value *this,basic_ostream<wchar_t,std::char_traits<w
   local_18 = 7;
   local_30 = L'\0';
   (**(code **)(*(longlong *)this->m_value + 0x40))(this->m_value,&local_30);
-  pwVar3 = &local_30;
+  _Data = &local_30;
   if (7 < local_18) {
-    pwVar3 = (wchar_t *)CONCAT62(uStack_2e,local_30);
+    _Data = (wchar_t *)CONCAT62(uStack_2e,local_30);
   }
-  std::_Insert_string<wchar_t,std::char_traits<wchar_t>,unsigned___int64>(param_1,pwVar3,local_20);
+  std::_Insert_string<wchar_t,std::char_traits<wchar_t>,unsigned___int64>(stream,_Data,local_20);
   if (7 < local_18) {
-    uVar4 = local_18 * 2 + 2;
+    size = local_18 * 2 + 2;
     pvVar1 = (void *)CONCAT62(uStack_2e,local_30);
-    pvVar2 = pvVar1;
-    if (0xfff < uVar4) {
-      uVar4 = local_18 * 2 + 0x29;
-      pvVar2 = *(void **)((longlong)pvVar1 + -8);
-      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)pvVar2))) {
+    ptr = pvVar1;
+    if (0xfff < size) {
+      size = local_18 * 2 + 0x29;
+      ptr = *(void **)((longlong)pvVar1 + -8);
+      if (0x1f < (ulonglong)((longlong)pvVar1 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar2,uVar4);
+    ::operator_delete(ptr,size);
   }
   return;
 }
@@ -351,7 +348,7 @@ undefined *
 
 void __thiscall
 web::json::value::format
-          (value *this,basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_1)
+          (value *this,basic_string<char,std::char_traits<char>,std::allocator<char>_> *string)
 
 {
                     /* WARNING: Could not recover jumptable at 0x00014310c276. Too many branches */
@@ -365,316 +362,316 @@ web::json::value::format
 
 void __cdecl
 web::json::details::append_escape_string<char>
-          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_1,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_2)
+          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *str,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *escaped)
 
 {
-  char cVar1;
-  longlong lVar2;
+  char <_Args_0>;
+  longlong lVar1;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar2;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar3;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar4;
+  ulonglong uVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
-  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar7;
-  byte bVar8;
+  basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar6;
+  byte <_Args_0>_00;
   
-  pbVar4 = param_2;
-  pbVar7 = param_2;
-  if (0xf < *(ulonglong *)&param_2->field_0x18) {
-    pbVar7 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_2;
-    pbVar4 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_2;
+  pbVar3 = escaped;
+  pbVar6 = escaped;
+  if (0xf < *(ulonglong *)&escaped->field_0x18) {
+    pbVar6 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)escaped;
+    pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)escaped;
   }
-  lVar2 = *(longlong *)&param_2->field_0x10;
+  lVar1 = *(longlong *)&escaped->field_0x10;
   do {
-    if (pbVar7 == (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
-                  (&pbVar4->field_0x0 + lVar2)) {
+    if (pbVar6 == (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)
+                  (&pbVar3->field_0x0 + lVar1)) {
       return;
     }
-    bVar8 = *(byte *)pbVar7;
-    switch(bVar8) {
+    <_Args_0>_00 = *(byte *)pbVar6;
+    switch(<_Args_0>_00) {
     case 8:
-      uVar5 = *(ulonglong *)&param_1->field_0x10;
-      if (uVar5 < *(ulonglong *)&param_1->field_0x18) {
-        *(ulonglong *)&param_1->field_0x10 = uVar5 + 1;
-        pbVar3 = param_1;
-        if (0xf < *(ulonglong *)&param_1->field_0x18) {
-          pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+      uVar4 = *(ulonglong *)&str->field_0x10;
+      if (uVar4 < *(ulonglong *)&str->field_0x18) {
+        *(ulonglong *)&str->field_0x10 = uVar4 + 1;
+        pbVar2 = str;
+        if (0xf < *(ulonglong *)&str->field_0x18) {
+          pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
         }
-        *(undefined2 *)(&pbVar3->field_0x0 + uVar5) = 0x5c;
+        *(undefined2 *)(&pbVar2->field_0x0 + uVar4) = 0x5c;
       }
       else {
         std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
         _Reallocate_grow_by<<lambda_319d5e083f45f90dcdce5dce53cbb275>,char>
-                  (param_1,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'\\');
+                  (str,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'\\');
       }
-      uVar5 = *(ulonglong *)&param_1->field_0x10;
-      if (uVar5 < *(ulonglong *)&param_1->field_0x18) {
-        *(ulonglong *)&param_1->field_0x10 = uVar5 + 1;
-        pbVar3 = param_1;
-        if (0xf < *(ulonglong *)&param_1->field_0x18) {
-          pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+      uVar4 = *(ulonglong *)&str->field_0x10;
+      if (uVar4 < *(ulonglong *)&str->field_0x18) {
+        *(ulonglong *)&str->field_0x10 = uVar4 + 1;
+        pbVar2 = str;
+        if (0xf < *(ulonglong *)&str->field_0x18) {
+          pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
         }
-        *(undefined2 *)(&pbVar3->field_0x0 + uVar5) = 0x62;
+        *(undefined2 *)(&pbVar2->field_0x0 + uVar4) = 0x62;
       }
       else {
-        bVar8 = 0x62;
+        <_Args_0>_00 = 0x62;
 LAB_14310afd1:
         std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
         _Reallocate_grow_by<<lambda_319d5e083f45f90dcdce5dce53cbb275>,char>
-                  (param_1,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,bVar8);
+                  (str,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,<_Args_0>_00);
       }
       break;
     case 9:
-      uVar5 = *(ulonglong *)&param_1->field_0x10;
-      if (uVar5 < *(ulonglong *)&param_1->field_0x18) {
-        *(ulonglong *)&param_1->field_0x10 = uVar5 + 1;
-        pbVar3 = param_1;
-        if (0xf < *(ulonglong *)&param_1->field_0x18) {
-          pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+      uVar4 = *(ulonglong *)&str->field_0x10;
+      if (uVar4 < *(ulonglong *)&str->field_0x18) {
+        *(ulonglong *)&str->field_0x10 = uVar4 + 1;
+        pbVar2 = str;
+        if (0xf < *(ulonglong *)&str->field_0x18) {
+          pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
         }
-        *(undefined2 *)(&pbVar3->field_0x0 + uVar5) = 0x5c;
+        *(undefined2 *)(&pbVar2->field_0x0 + uVar4) = 0x5c;
       }
       else {
         std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
         _Reallocate_grow_by<<lambda_319d5e083f45f90dcdce5dce53cbb275>,char>
-                  (param_1,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'\\');
+                  (str,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'\\');
       }
-      uVar5 = *(ulonglong *)&param_1->field_0x10;
-      if (*(ulonglong *)&param_1->field_0x18 <= uVar5) {
-        bVar8 = 0x74;
+      uVar4 = *(ulonglong *)&str->field_0x10;
+      if (*(ulonglong *)&str->field_0x18 <= uVar4) {
+        <_Args_0>_00 = 0x74;
         goto LAB_14310afd1;
       }
-      *(ulonglong *)&param_1->field_0x10 = uVar5 + 1;
-      pbVar3 = param_1;
-      if (0xf < *(ulonglong *)&param_1->field_0x18) {
-        pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+      *(ulonglong *)&str->field_0x10 = uVar4 + 1;
+      pbVar2 = str;
+      if (0xf < *(ulonglong *)&str->field_0x18) {
+        pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
       }
-      *(undefined2 *)(&pbVar3->field_0x0 + uVar5) = 0x74;
+      *(undefined2 *)(&pbVar2->field_0x0 + uVar4) = 0x74;
       break;
     case 10:
-      uVar5 = *(ulonglong *)&param_1->field_0x10;
-      if (uVar5 < *(ulonglong *)&param_1->field_0x18) {
-        *(ulonglong *)&param_1->field_0x10 = uVar5 + 1;
-        pbVar3 = param_1;
-        if (0xf < *(ulonglong *)&param_1->field_0x18) {
-          pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+      uVar4 = *(ulonglong *)&str->field_0x10;
+      if (uVar4 < *(ulonglong *)&str->field_0x18) {
+        *(ulonglong *)&str->field_0x10 = uVar4 + 1;
+        pbVar2 = str;
+        if (0xf < *(ulonglong *)&str->field_0x18) {
+          pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
         }
-        *(undefined2 *)(&pbVar3->field_0x0 + uVar5) = 0x5c;
+        *(undefined2 *)(&pbVar2->field_0x0 + uVar4) = 0x5c;
       }
       else {
         std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
         _Reallocate_grow_by<<lambda_319d5e083f45f90dcdce5dce53cbb275>,char>
-                  (param_1,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'\\');
+                  (str,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'\\');
       }
-      uVar5 = *(ulonglong *)&param_1->field_0x10;
-      if (*(ulonglong *)&param_1->field_0x18 <= uVar5) {
-        bVar8 = 0x6e;
+      uVar4 = *(ulonglong *)&str->field_0x10;
+      if (*(ulonglong *)&str->field_0x18 <= uVar4) {
+        <_Args_0>_00 = 0x6e;
         goto LAB_14310afd1;
       }
-      *(ulonglong *)&param_1->field_0x10 = uVar5 + 1;
-      pbVar3 = param_1;
-      if (0xf < *(ulonglong *)&param_1->field_0x18) {
-        pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+      *(ulonglong *)&str->field_0x10 = uVar4 + 1;
+      pbVar2 = str;
+      if (0xf < *(ulonglong *)&str->field_0x18) {
+        pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
       }
-      *(undefined2 *)(&pbVar3->field_0x0 + uVar5) = 0x6e;
+      *(undefined2 *)(&pbVar2->field_0x0 + uVar4) = 0x6e;
       break;
     default:
-      uVar5 = *(ulonglong *)&param_1->field_0x10;
-      uVar6 = *(ulonglong *)&param_1->field_0x18;
-      if (bVar8 < 0x20) {
-        if (uVar5 < uVar6) {
-          *(ulonglong *)&param_1->field_0x10 = uVar5 + 1;
-          pbVar3 = param_1;
-          if (0xf < uVar6) {
-            pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+      uVar4 = *(ulonglong *)&str->field_0x10;
+      uVar5 = *(ulonglong *)&str->field_0x18;
+      if (<_Args_0>_00 < 0x20) {
+        if (uVar4 < uVar5) {
+          *(ulonglong *)&str->field_0x10 = uVar4 + 1;
+          pbVar2 = str;
+          if (0xf < uVar5) {
+            pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
           }
-          *(undefined2 *)(&pbVar3->field_0x0 + uVar5) = 0x5c;
+          *(undefined2 *)(&pbVar2->field_0x0 + uVar4) = 0x5c;
         }
         else {
           std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
           _Reallocate_grow_by<<lambda_319d5e083f45f90dcdce5dce53cbb275>,char>
-                    (param_1,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'\\');
+                    (str,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'\\');
         }
-        uVar5 = *(ulonglong *)&param_1->field_0x10;
-        if (uVar5 < *(ulonglong *)&param_1->field_0x18) {
-          *(ulonglong *)&param_1->field_0x10 = uVar5 + 1;
-          pbVar3 = param_1;
-          if (0xf < *(ulonglong *)&param_1->field_0x18) {
-            pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+        uVar4 = *(ulonglong *)&str->field_0x10;
+        if (uVar4 < *(ulonglong *)&str->field_0x18) {
+          *(ulonglong *)&str->field_0x10 = uVar4 + 1;
+          pbVar2 = str;
+          if (0xf < *(ulonglong *)&str->field_0x18) {
+            pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
           }
-          *(undefined2 *)(&pbVar3->field_0x0 + uVar5) = 0x75;
+          *(undefined2 *)(&pbVar2->field_0x0 + uVar4) = 0x75;
         }
         else {
           std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
           _Reallocate_grow_by<<lambda_319d5e083f45f90dcdce5dce53cbb275>,char>
-                    (param_1,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'u');
+                    (str,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'u');
         }
-        uVar5 = *(ulonglong *)&param_1->field_0x10;
-        if (uVar5 < *(ulonglong *)&param_1->field_0x18) {
-          *(ulonglong *)&param_1->field_0x10 = uVar5 + 1;
-          pbVar3 = param_1;
-          if (0xf < *(ulonglong *)&param_1->field_0x18) {
-            pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+        uVar4 = *(ulonglong *)&str->field_0x10;
+        if (uVar4 < *(ulonglong *)&str->field_0x18) {
+          *(ulonglong *)&str->field_0x10 = uVar4 + 1;
+          pbVar2 = str;
+          if (0xf < *(ulonglong *)&str->field_0x18) {
+            pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
           }
-          *(undefined2 *)(&pbVar3->field_0x0 + uVar5) = 0x30;
+          *(undefined2 *)(&pbVar2->field_0x0 + uVar4) = 0x30;
         }
         else {
           std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
           _Reallocate_grow_by<<lambda_319d5e083f45f90dcdce5dce53cbb275>,char>
-                    (param_1,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'0');
+                    (str,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'0');
         }
-        uVar5 = *(ulonglong *)&param_1->field_0x10;
-        if (uVar5 < *(ulonglong *)&param_1->field_0x18) {
-          *(ulonglong *)&param_1->field_0x10 = uVar5 + 1;
-          pbVar3 = param_1;
-          if (0xf < *(ulonglong *)&param_1->field_0x18) {
-            pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+        uVar4 = *(ulonglong *)&str->field_0x10;
+        if (uVar4 < *(ulonglong *)&str->field_0x18) {
+          *(ulonglong *)&str->field_0x10 = uVar4 + 1;
+          pbVar2 = str;
+          if (0xf < *(ulonglong *)&str->field_0x18) {
+            pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
           }
-          *(undefined2 *)(&pbVar3->field_0x0 + uVar5) = 0x30;
+          *(undefined2 *)(&pbVar2->field_0x0 + uVar4) = 0x30;
         }
         else {
           std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
           _Reallocate_grow_by<<lambda_319d5e083f45f90dcdce5dce53cbb275>,char>
-                    (param_1,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'0');
+                    (str,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'0');
         }
-        uVar5 = *(ulonglong *)&param_1->field_0x10;
-        cVar1 = "0123456789ABCDEF"[*(byte *)pbVar7 >> 4];
-        if (uVar5 < *(ulonglong *)&param_1->field_0x18) {
-          *(ulonglong *)&param_1->field_0x10 = uVar5 + 1;
-          pbVar3 = param_1;
-          if (0xf < *(ulonglong *)&param_1->field_0x18) {
-            pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+        uVar4 = *(ulonglong *)&str->field_0x10;
+        <_Args_0> = "0123456789ABCDEF"[*(byte *)pbVar6 >> 4];
+        if (uVar4 < *(ulonglong *)&str->field_0x18) {
+          *(ulonglong *)&str->field_0x10 = uVar4 + 1;
+          pbVar2 = str;
+          if (0xf < *(ulonglong *)&str->field_0x18) {
+            pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
           }
-          (&pbVar3->field_0x0)[uVar5] = cVar1;
-          (&pbVar3->field_0x1)[uVar5] = 0;
+          (&pbVar2->field_0x0)[uVar4] = <_Args_0>;
+          (&pbVar2->field_0x1)[uVar4] = 0;
         }
         else {
           std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
           _Reallocate_grow_by<<lambda_319d5e083f45f90dcdce5dce53cbb275>,char>
-                    (param_1,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,cVar1);
+                    (str,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,<_Args_0>);
         }
-        uVar5 = *(ulonglong *)&param_1->field_0x10;
-        uVar6 = *(ulonglong *)&param_1->field_0x18;
-        bVar8 = "0123456789ABCDEF"[(int)(char)*(byte *)pbVar7 & 0xf];
+        uVar4 = *(ulonglong *)&str->field_0x10;
+        uVar5 = *(ulonglong *)&str->field_0x18;
+        <_Args_0>_00 = "0123456789ABCDEF"[(int)(char)*(byte *)pbVar6 & 0xf];
       }
-      if (uVar6 <= uVar5) goto LAB_14310afd1;
-      *(ulonglong *)&param_1->field_0x10 = uVar5 + 1;
-      pbVar3 = param_1;
-      if (0xf < uVar6) {
-        pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+      if (uVar5 <= uVar4) goto LAB_14310afd1;
+      *(ulonglong *)&str->field_0x10 = uVar4 + 1;
+      pbVar2 = str;
+      if (0xf < uVar5) {
+        pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
       }
-      (&pbVar3->field_0x1)[uVar5] = 0;
-      (&pbVar3->field_0x0)[uVar5] = bVar8;
+      (&pbVar2->field_0x1)[uVar4] = 0;
+      (&pbVar2->field_0x0)[uVar4] = <_Args_0>_00;
       break;
     case 0xc:
-      uVar5 = *(ulonglong *)&param_1->field_0x10;
-      if (uVar5 < *(ulonglong *)&param_1->field_0x18) {
-        *(ulonglong *)&param_1->field_0x10 = uVar5 + 1;
-        pbVar3 = param_1;
-        if (0xf < *(ulonglong *)&param_1->field_0x18) {
-          pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+      uVar4 = *(ulonglong *)&str->field_0x10;
+      if (uVar4 < *(ulonglong *)&str->field_0x18) {
+        *(ulonglong *)&str->field_0x10 = uVar4 + 1;
+        pbVar2 = str;
+        if (0xf < *(ulonglong *)&str->field_0x18) {
+          pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
         }
-        *(undefined2 *)(&pbVar3->field_0x0 + uVar5) = 0x5c;
+        *(undefined2 *)(&pbVar2->field_0x0 + uVar4) = 0x5c;
       }
       else {
         std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
         _Reallocate_grow_by<<lambda_319d5e083f45f90dcdce5dce53cbb275>,char>
-                  (param_1,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'\\');
+                  (str,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'\\');
       }
-      uVar5 = *(ulonglong *)&param_1->field_0x10;
-      if (*(ulonglong *)&param_1->field_0x18 <= uVar5) {
-        bVar8 = 0x66;
+      uVar4 = *(ulonglong *)&str->field_0x10;
+      if (*(ulonglong *)&str->field_0x18 <= uVar4) {
+        <_Args_0>_00 = 0x66;
         goto LAB_14310afd1;
       }
-      *(ulonglong *)&param_1->field_0x10 = uVar5 + 1;
-      pbVar3 = param_1;
-      if (0xf < *(ulonglong *)&param_1->field_0x18) {
-        pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+      *(ulonglong *)&str->field_0x10 = uVar4 + 1;
+      pbVar2 = str;
+      if (0xf < *(ulonglong *)&str->field_0x18) {
+        pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
       }
-      *(undefined2 *)(&pbVar3->field_0x0 + uVar5) = 0x66;
+      *(undefined2 *)(&pbVar2->field_0x0 + uVar4) = 0x66;
       break;
     case 0xd:
-      uVar5 = *(ulonglong *)&param_1->field_0x10;
-      if (uVar5 < *(ulonglong *)&param_1->field_0x18) {
-        *(ulonglong *)&param_1->field_0x10 = uVar5 + 1;
-        pbVar3 = param_1;
-        if (0xf < *(ulonglong *)&param_1->field_0x18) {
-          pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+      uVar4 = *(ulonglong *)&str->field_0x10;
+      if (uVar4 < *(ulonglong *)&str->field_0x18) {
+        *(ulonglong *)&str->field_0x10 = uVar4 + 1;
+        pbVar2 = str;
+        if (0xf < *(ulonglong *)&str->field_0x18) {
+          pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
         }
-        *(undefined2 *)(&pbVar3->field_0x0 + uVar5) = 0x5c;
+        *(undefined2 *)(&pbVar2->field_0x0 + uVar4) = 0x5c;
       }
       else {
         std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
         _Reallocate_grow_by<<lambda_319d5e083f45f90dcdce5dce53cbb275>,char>
-                  (param_1,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'\\');
+                  (str,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'\\');
       }
-      uVar5 = *(ulonglong *)&param_1->field_0x10;
-      if (*(ulonglong *)&param_1->field_0x18 <= uVar5) {
-        bVar8 = 0x72;
+      uVar4 = *(ulonglong *)&str->field_0x10;
+      if (*(ulonglong *)&str->field_0x18 <= uVar4) {
+        <_Args_0>_00 = 0x72;
         goto LAB_14310afd1;
       }
-      *(ulonglong *)&param_1->field_0x10 = uVar5 + 1;
-      pbVar3 = param_1;
-      if (0xf < *(ulonglong *)&param_1->field_0x18) {
-        pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+      *(ulonglong *)&str->field_0x10 = uVar4 + 1;
+      pbVar2 = str;
+      if (0xf < *(ulonglong *)&str->field_0x18) {
+        pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
       }
-      *(undefined2 *)(&pbVar3->field_0x0 + uVar5) = 0x72;
+      *(undefined2 *)(&pbVar2->field_0x0 + uVar4) = 0x72;
       break;
     case 0x22:
-      uVar5 = *(ulonglong *)&param_1->field_0x10;
-      if (uVar5 < *(ulonglong *)&param_1->field_0x18) {
-        *(ulonglong *)&param_1->field_0x10 = uVar5 + 1;
-        pbVar3 = param_1;
-        if (0xf < *(ulonglong *)&param_1->field_0x18) {
-          pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+      uVar4 = *(ulonglong *)&str->field_0x10;
+      if (uVar4 < *(ulonglong *)&str->field_0x18) {
+        *(ulonglong *)&str->field_0x10 = uVar4 + 1;
+        pbVar2 = str;
+        if (0xf < *(ulonglong *)&str->field_0x18) {
+          pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
         }
-        *(undefined2 *)(&pbVar3->field_0x0 + uVar5) = 0x5c;
+        *(undefined2 *)(&pbVar2->field_0x0 + uVar4) = 0x5c;
       }
       else {
         std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
         _Reallocate_grow_by<<lambda_319d5e083f45f90dcdce5dce53cbb275>,char>
-                  (param_1,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'\\');
+                  (str,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'\\');
       }
-      uVar5 = *(ulonglong *)&param_1->field_0x10;
-      if (*(ulonglong *)&param_1->field_0x18 <= uVar5) {
-        bVar8 = 0x22;
+      uVar4 = *(ulonglong *)&str->field_0x10;
+      if (*(ulonglong *)&str->field_0x18 <= uVar4) {
+        <_Args_0>_00 = 0x22;
         goto LAB_14310afd1;
       }
-      *(ulonglong *)&param_1->field_0x10 = uVar5 + 1;
-      pbVar3 = param_1;
-      if (0xf < *(ulonglong *)&param_1->field_0x18) {
-        pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+      *(ulonglong *)&str->field_0x10 = uVar4 + 1;
+      pbVar2 = str;
+      if (0xf < *(ulonglong *)&str->field_0x18) {
+        pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
       }
-      *(undefined2 *)(&pbVar3->field_0x0 + uVar5) = 0x22;
+      *(undefined2 *)(&pbVar2->field_0x0 + uVar4) = 0x22;
       break;
     case 0x5c:
-      uVar5 = *(ulonglong *)&param_1->field_0x10;
-      if (uVar5 < *(ulonglong *)&param_1->field_0x18) {
-        *(ulonglong *)&param_1->field_0x10 = uVar5 + 1;
-        pbVar3 = param_1;
-        if (0xf < *(ulonglong *)&param_1->field_0x18) {
-          pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+      uVar4 = *(ulonglong *)&str->field_0x10;
+      if (uVar4 < *(ulonglong *)&str->field_0x18) {
+        *(ulonglong *)&str->field_0x10 = uVar4 + 1;
+        pbVar2 = str;
+        if (0xf < *(ulonglong *)&str->field_0x18) {
+          pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
         }
-        *(undefined2 *)(&pbVar3->field_0x0 + uVar5) = 0x5c;
+        *(undefined2 *)(&pbVar2->field_0x0 + uVar4) = 0x5c;
       }
       else {
         std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
         _Reallocate_grow_by<<lambda_319d5e083f45f90dcdce5dce53cbb275>,char>
-                  (param_1,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'\\');
+                  (str,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'\\');
       }
-      uVar5 = *(ulonglong *)&param_1->field_0x10;
-      if (*(ulonglong *)&param_1->field_0x18 <= uVar5) {
-        bVar8 = 0x5c;
+      uVar4 = *(ulonglong *)&str->field_0x10;
+      if (*(ulonglong *)&str->field_0x18 <= uVar4) {
+        <_Args_0>_00 = 0x5c;
         goto LAB_14310afd1;
       }
-      *(ulonglong *)&param_1->field_0x10 = uVar5 + 1;
-      pbVar3 = param_1;
-      if (0xf < *(ulonglong *)&param_1->field_0x18) {
-        pbVar3 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+      *(ulonglong *)&str->field_0x10 = uVar4 + 1;
+      pbVar2 = str;
+      if (0xf < *(ulonglong *)&str->field_0x18) {
+        pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
       }
-      *(undefined2 *)(&pbVar3->field_0x0 + uVar5) = 0x5c;
+      *(undefined2 *)(&pbVar2->field_0x0 + uVar4) = 0x5c;
     }
-    pbVar7 = (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)&pbVar7->field_0x1;
+    pbVar6 = (basic_string<char,std::char_traits<char>,std::allocator<char>_> *)&pbVar6->field_0x1;
   } while( true );
 }
 
@@ -683,82 +680,82 @@ LAB_14310afd1:
 
 void __cdecl
 web::json::details::append_escape_string<wchar_t>
-          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2)
+          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *str,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *escaped)
 
 {
   longlong lVar1;
   basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar2;
-  wchar_t wVar3;
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar4;
+  wchar_t _Ch;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar3;
   
-  pbVar2 = param_2;
-  pbVar4 = param_2;
-  if (7 < *(ulonglong *)&param_2->field_0x18) {
-    pbVar4 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_2;
-    pbVar2 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)param_2;
+  pbVar2 = escaped;
+  pbVar3 = escaped;
+  if (7 < *(ulonglong *)&escaped->field_0x18) {
+    pbVar3 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)escaped;
+    pbVar2 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)escaped;
   }
-  lVar1 = *(longlong *)&param_2->field_0x10;
-  if (pbVar4 != (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+  lVar1 = *(longlong *)&escaped->field_0x10;
+  if (pbVar3 != (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                 (&pbVar2->field_0x0 + lVar1 * 2)) {
     do {
-      wVar3 = *(wchar_t *)pbVar4;
-      switch(wVar3) {
+      _Ch = *(wchar_t *)pbVar3;
+      switch(_Ch) {
       case L'\b':
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::push_back
-                  (param_1,L'\\');
-        wVar3 = L'b';
+                  (str,L'\\');
+        _Ch = L'b';
         break;
       case L'\t':
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::push_back
-                  (param_1,L'\\');
-        wVar3 = L't';
+                  (str,L'\\');
+        _Ch = L't';
         break;
       case L'\n':
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::push_back
-                  (param_1,L'\\');
-        wVar3 = L'n';
+                  (str,L'\\');
+        _Ch = L'n';
         break;
       default:
-        if ((ushort)wVar3 < 0x20) {
+        if ((ushort)_Ch < 0x20) {
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::push_back
-                    (param_1,L'\\');
+                    (str,L'\\');
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::push_back
-                    (param_1,L'u');
+                    (str,L'u');
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::push_back
-                    (param_1,L'0');
+                    (str,L'0');
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::push_back
-                    (param_1,L'0');
+                    (str,L'0');
           std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::push_back
-                    (param_1,L"0123456789ABCDEF"[(ushort)*(wchar_t *)pbVar4 >> 4 & 0xf]);
-          wVar3 = L"0123456789ABCDEF"[(ushort)*(wchar_t *)pbVar4 & 0xf];
+                    (str,L"0123456789ABCDEF"[(ushort)*(wchar_t *)pbVar3 >> 4 & 0xf]);
+          _Ch = L"0123456789ABCDEF"[(ushort)*(wchar_t *)pbVar3 & 0xf];
         }
         break;
       case L'\f':
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::push_back
-                  (param_1,L'\\');
-        wVar3 = L'f';
+                  (str,L'\\');
+        _Ch = L'f';
         break;
       case L'\r':
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::push_back
-                  (param_1,L'\\');
-        wVar3 = L'r';
+                  (str,L'\\');
+        _Ch = L'r';
         break;
       case L'\"':
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::push_back
-                  (param_1,L'\\');
-        wVar3 = L'\"';
+                  (str,L'\\');
+        _Ch = L'\"';
         break;
       case L'\\':
         std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::push_back
-                  (param_1,L'\\');
-        wVar3 = L'\\';
+                  (str,L'\\');
+        _Ch = L'\\';
       }
       std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::push_back
-                (param_1,wVar3);
-      pbVar4 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
-               &pbVar4->field_0x2;
-    } while (pbVar4 != (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+                (str,_Ch);
+      pbVar3 = (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
+               &pbVar3->field_0x2;
+    } while (pbVar3 != (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *)
                        (&pbVar2->field_0x0 + lVar1 * 2));
   }
   return;
@@ -816,43 +813,41 @@ std::basic_ostream<wchar_t,std::char_traits<wchar_t>_>::_Sentry_base::~_Sentry_b
 
 sentry * __thiscall
 std::basic_ostream<char,std::char_traits<char>_>::sentry::sentry
-          (sentry *this,basic_ostream<char,std::char_traits<char>_> *param_1)
+          (sentry *this,basic_ostream<char,std::char_traits<char>_> *_Ostr)
 
 {
   bool bVar1;
   basic_streambuf<char,std::char_traits<char>_> *pbVar2;
   basic_ostream<char,std::char_traits<char>_> *pbVar3;
   
-  this->_padding_ = (longlong)param_1;
+  this->_padding_ = (longlong)_Ostr;
   pbVar2 = std::basic_ios<char,std::char_traits<char>_>::rdbuf
                      ((basic_ios<char,std::char_traits<char>_> *)
-                      (&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
+                      (&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
   if (pbVar2 != (basic_streambuf<char,std::char_traits<char>_> *)0x0) {
     pbVar2 = std::basic_ios<char,std::char_traits<char>_>::rdbuf
                        ((basic_ios<char,std::char_traits<char>_> *)
                         ((longlong)*(int *)(*(longlong *)this->_padding_ + 4) + this->_padding_));
     (**(code **)(pbVar2->_padding_ + 8))(pbVar2);
   }
-  bVar1 = std::ios_base::good((ios_base *)(&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4))
-                             );
+  bVar1 = std::ios_base::good((ios_base *)(&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
   if (bVar1) {
     pbVar3 = std::basic_ios<char,std::char_traits<char>_>::tie
                        ((basic_ios<char,std::char_traits<char>_> *)
-                        (&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
+                        (&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
     if (pbVar3 != (basic_ostream<char,std::char_traits<char>_> *)0x0) {
       pbVar3 = std::basic_ios<char,std::char_traits<char>_>::tie
                          ((basic_ios<char,std::char_traits<char>_> *)
-                          (&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
-      if (pbVar3 != param_1) {
+                          (&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
+      if (pbVar3 != _Ostr) {
         pbVar3 = std::basic_ios<char,std::char_traits<char>_>::tie
                            ((basic_ios<char,std::char_traits<char>_> *)
-                            (&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
+                            (&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
         std::basic_ostream<char,std::char_traits<char>_>::flush(pbVar3);
       }
     }
   }
-  bVar1 = std::ios_base::good((ios_base *)(&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4))
-                             );
+  bVar1 = std::ios_base::good((ios_base *)(&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
   this->_Ok = bVar1;
   return this;
 }
@@ -862,43 +857,41 @@ std::basic_ostream<char,std::char_traits<char>_>::sentry::sentry
 
 sentry * __thiscall
 std::basic_ostream<wchar_t,std::char_traits<wchar_t>_>::sentry::sentry
-          (sentry *this,basic_ostream<wchar_t,std::char_traits<wchar_t>_> *param_1)
+          (sentry *this,basic_ostream<wchar_t,std::char_traits<wchar_t>_> *_Ostr)
 
 {
   bool bVar1;
   basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *pbVar2;
   basic_ostream<wchar_t,std::char_traits<wchar_t>_> *pbVar3;
   
-  this->_padding_ = (longlong)param_1;
+  this->_padding_ = (longlong)_Ostr;
   pbVar2 = std::basic_ios<wchar_t,std::char_traits<wchar_t>_>::rdbuf
                      ((basic_ios<wchar_t,std::char_traits<wchar_t>_> *)
-                      (&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
+                      (&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
   if (pbVar2 != (basic_streambuf<wchar_t,std::char_traits<wchar_t>_> *)0x0) {
     pbVar2 = std::basic_ios<wchar_t,std::char_traits<wchar_t>_>::rdbuf
                        ((basic_ios<wchar_t,std::char_traits<wchar_t>_> *)
                         ((longlong)*(int *)(*(longlong *)this->_padding_ + 4) + this->_padding_));
     (**(code **)(pbVar2->_padding_ + 8))(pbVar2);
   }
-  bVar1 = std::ios_base::good((ios_base *)(&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4))
-                             );
+  bVar1 = std::ios_base::good((ios_base *)(&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
   if (bVar1) {
     pbVar3 = std::basic_ios<wchar_t,std::char_traits<wchar_t>_>::tie
                        ((basic_ios<wchar_t,std::char_traits<wchar_t>_> *)
-                        (&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
+                        (&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
     if (pbVar3 != (basic_ostream<wchar_t,std::char_traits<wchar_t>_> *)0x0) {
       pbVar3 = std::basic_ios<wchar_t,std::char_traits<wchar_t>_>::tie
                          ((basic_ios<wchar_t,std::char_traits<wchar_t>_> *)
-                          (&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
-      if (pbVar3 != param_1) {
+                          (&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
+      if (pbVar3 != _Ostr) {
         pbVar3 = std::basic_ios<wchar_t,std::char_traits<wchar_t>_>::tie
                            ((basic_ios<wchar_t,std::char_traits<wchar_t>_> *)
-                            (&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4)));
+                            (&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
         std::basic_ostream<wchar_t,std::char_traits<wchar_t>_>::flush(pbVar3);
       }
     }
   }
-  bVar1 = std::ios_base::good((ios_base *)(&param_1->field_0x0 + *(int *)(*(longlong *)param_1 + 4))
-                             );
+  bVar1 = std::ios_base::good((ios_base *)(&_Ostr->field_0x0 + *(int *)(*(longlong *)_Ostr + 4)));
   this->_Ok = bVar1;
   return this;
 }
@@ -908,15 +901,15 @@ std::basic_ostream<wchar_t,std::char_traits<wchar_t>_>::sentry::sentry
 
 void __cdecl
 web::json::details::format_string
-          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_2)
+          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *key,
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *str)
 
 {
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::push_back
-            (param_2,L'\"');
-  append_escape_string<wchar_t>(param_2,param_1);
+            (str,L'\"');
+  append_escape_string<wchar_t>(str,key);
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::push_back
-            (param_2,L'\"');
+            (str,L'\"');
   return;
 }
 
@@ -981,14 +974,14 @@ std::basic_ostream<wchar_t,std::char_traits<wchar_t>_>::sentry::~sentry(sentry *
 
 void __cdecl
 web::json::details::format_string
-          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_2)
+          (basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *key,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *str)
 
 {
   ulonglong uVar1;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar2;
-  void *pvVar3;
-  ulong64 uVar4;
+  void *ptr;
+  ulong64 size;
   undefined1 auStack_58 [32];
   undefined8 local_38;
   void *local_30 [3];
@@ -997,49 +990,49 @@ web::json::details::format_string
   
   local_38 = 0xfffffffffffffffe;
   local_10 = __security_cookie ^ (ulonglong)auStack_58;
-  uVar1 = *(ulonglong *)&param_2->field_0x10;
-  if (uVar1 < *(ulonglong *)&param_2->field_0x18) {
-    *(ulonglong *)&param_2->field_0x10 = uVar1 + 1;
-    pbVar2 = param_2;
-    if (0xf < *(ulonglong *)&param_2->field_0x18) {
-      pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_2;
+  uVar1 = *(ulonglong *)&str->field_0x10;
+  if (uVar1 < *(ulonglong *)&str->field_0x18) {
+    *(ulonglong *)&str->field_0x10 = uVar1 + 1;
+    pbVar2 = str;
+    if (0xf < *(ulonglong *)&str->field_0x18) {
+      pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
     }
     *(undefined2 *)(&pbVar2->field_0x0 + uVar1) = 0x22;
   }
   else {
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
     _Reallocate_grow_by<<lambda_319d5e083f45f90dcdce5dce53cbb275>,char>
-              (param_2,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'\"');
+              (str,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'\"');
   }
   pbVar2 = utility::conversions::to_utf8string
                      ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)local_30,
-                      param_1);
-  append_escape_string<char>(param_2,pbVar2);
+                      key);
+  append_escape_string<char>(str,pbVar2);
   if (0xf < local_18) {
-    uVar4 = local_18 + 1;
-    pvVar3 = local_30[0];
-    if (0xfff < uVar4) {
-      uVar4 = local_18 + 0x28;
-      pvVar3 = *(void **)((longlong)local_30[0] + -8);
-      if (0x1f < (ulonglong)((longlong)local_30[0] + (-8 - (longlong)pvVar3))) {
+    size = local_18 + 1;
+    ptr = local_30[0];
+    if (0xfff < size) {
+      size = local_18 + 0x28;
+      ptr = *(void **)((longlong)local_30[0] + -8);
+      if (0x1f < (ulonglong)((longlong)local_30[0] + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar3,uVar4);
+    ::operator_delete(ptr,size);
   }
-  uVar1 = *(ulonglong *)&param_2->field_0x10;
-  if (uVar1 < *(ulonglong *)&param_2->field_0x18) {
-    *(ulonglong *)&param_2->field_0x10 = uVar1 + 1;
-    if (0xf < *(ulonglong *)&param_2->field_0x18) {
-      param_2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_2;
+  uVar1 = *(ulonglong *)&str->field_0x10;
+  if (uVar1 < *(ulonglong *)&str->field_0x18) {
+    *(ulonglong *)&str->field_0x10 = uVar1 + 1;
+    if (0xf < *(ulonglong *)&str->field_0x18) {
+      str = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
     }
-    *(undefined2 *)(&param_2->field_0x0 + uVar1) = 0x22;
+    *(undefined2 *)(&str->field_0x0 + uVar1) = 0x22;
   }
   else {
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
     _Reallocate_grow_by<<lambda_319d5e083f45f90dcdce5dce53cbb275>,char>
-              (param_2,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'\"');
+              (str,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'\"');
   }
   return;
 }
@@ -1052,14 +1045,14 @@ web::json::details::format_string
 
 void __thiscall
 web::json::details::_String::format
-          (_String *this,basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_1)
+          (_String *this,basic_string<char,std::char_traits<char>,std::allocator<char>_> *str)
 
 {
   ulonglong uVar1;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar2;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar3;
-  void *pvVar4;
-  ulong64 uVar5;
+  void *ptr;
+  ulong64 size;
   undefined1 auStack_58 [32];
   undefined8 local_38;
   void *local_30 [3];
@@ -1068,19 +1061,19 @@ web::json::details::_String::format
   
   local_38 = 0xfffffffffffffffe;
   local_10 = __security_cookie ^ (ulonglong)auStack_58;
-  uVar1 = *(ulonglong *)&param_1->field_0x10;
-  if (uVar1 < *(ulonglong *)&param_1->field_0x18) {
-    *(ulonglong *)&param_1->field_0x10 = uVar1 + 1;
-    pbVar2 = param_1;
-    if (0xf < *(ulonglong *)&param_1->field_0x18) {
-      pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+  uVar1 = *(ulonglong *)&str->field_0x10;
+  if (uVar1 < *(ulonglong *)&str->field_0x18) {
+    *(ulonglong *)&str->field_0x10 = uVar1 + 1;
+    pbVar2 = str;
+    if (0xf < *(ulonglong *)&str->field_0x18) {
+      pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
     }
     *(undefined2 *)(&pbVar2->field_0x0 + uVar1) = 0x22;
   }
   else {
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
     _Reallocate_grow_by<<lambda_319d5e083f45f90dcdce5dce53cbb275>,char>
-              (param_1,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'\"');
+              (str,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'\"');
   }
   if (this->m_has_escape_char == false) {
     pbVar3 = utility::conversions::to_utf8string
@@ -1091,14 +1084,14 @@ web::json::details::_String::format
       pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)pbVar3;
     }
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::append
-              (param_1,(char *)pbVar2,*(ulong64 *)&pbVar3->field_0x10);
+              (str,(char *)pbVar2,*(ulong64 *)&pbVar3->field_0x10);
     if (local_18 < 0x10) goto LAB_14310c134;
-    uVar5 = local_18 + 1;
-    pvVar4 = local_30[0];
-    if (0xfff < uVar5) {
-      uVar5 = local_18 + 0x28;
-      pvVar4 = *(void **)((longlong)local_30[0] + -8);
-      if (0x1f < (ulonglong)((longlong)local_30[0] + (-8 - (longlong)pvVar4))) {
+    size = local_18 + 1;
+    ptr = local_30[0];
+    if (0xfff < size) {
+      size = local_18 + 0x28;
+      ptr = *(void **)((longlong)local_30[0] + -8);
+      if (0x1f < (ulonglong)((longlong)local_30[0] + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
@@ -1108,13 +1101,13 @@ web::json::details::_String::format
     pbVar2 = utility::conversions::to_utf8string
                        ((basic_string<char,std::char_traits<char>,std::allocator<char>_> *)local_30,
                         &this->m_string);
-    append_escape_string<char>(param_1,pbVar2);
+    append_escape_string<char>(str,pbVar2);
     if (local_18 < 0x10) goto LAB_14310c134;
-    uVar5 = local_18 + 1;
-    pvVar4 = local_30[0];
-    if (0xfff < uVar5) {
-      uVar5 = local_18 + 0x28;
-      pvVar4 = *(void **)((longlong)local_30[0] + -8);
+    size = local_18 + 1;
+    ptr = local_30[0];
+    if (0xfff < size) {
+      size = local_18 + 0x28;
+      ptr = *(void **)((longlong)local_30[0] + -8);
       if (0x1f < (ulonglong)
                  ((longlong)local_30[0] + (-8 - (longlong)*(void **)((longlong)local_30[0] + -8))))
       {
@@ -1123,20 +1116,20 @@ web::json::details::_String::format
       }
     }
   }
-  ::operator_delete(pvVar4,uVar5);
+  ::operator_delete(ptr,size);
 LAB_14310c134:
-  uVar1 = *(ulonglong *)&param_1->field_0x10;
-  if (uVar1 < *(ulonglong *)&param_1->field_0x18) {
-    *(ulonglong *)&param_1->field_0x10 = uVar1 + 1;
-    if (0xf < *(ulonglong *)&param_1->field_0x18) {
-      param_1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+  uVar1 = *(ulonglong *)&str->field_0x10;
+  if (uVar1 < *(ulonglong *)&str->field_0x18) {
+    *(ulonglong *)&str->field_0x10 = uVar1 + 1;
+    if (0xf < *(ulonglong *)&str->field_0x18) {
+      str = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)str;
     }
-    *(undefined2 *)(&param_1->field_0x0 + uVar1) = 0x22;
+    *(undefined2 *)(&str->field_0x0 + uVar1) = 0x22;
   }
   else {
     std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
     _Reallocate_grow_by<<lambda_319d5e083f45f90dcdce5dce53cbb275>,char>
-              (param_1,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'\"');
+              (str,1,(<lambda_319d5e083f45f90dcdce5dce53cbb275>)0x0,'\"');
   }
   return;
 }
@@ -1149,7 +1142,7 @@ LAB_14310c134:
 
 void __thiscall
 web::json::details::_Number::format
-          (_Number *this,basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_1)
+          (_Number *this,basic_string<char,std::char_traits<char>,std::allocator<char>_> *stream)
 
 {
   type tVar1;
@@ -1157,7 +1150,7 @@ web::json::details::_Number::format
   longlong lVar2;
   int iVar3;
   size_t _Size;
-  __crt_locale_pointers *p_Var4;
+  __crt_locale_pointers *_Locale;
   undefined1 auStackY_68 [32];
   char local_38 [32];
   ulonglong local_18;
@@ -1165,17 +1158,17 @@ web::json::details::_Number::format
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
   tVar1 = (this->m_number).m_type;
   if (tVar1 == double_type) {
-    p_Var4 = utility::details::scoped_c_thread_locale::c_locale();
-    iVar3 = _sprintf_s_l(local_38,0x19,"%.*g",p_Var4);
-    lVar2 = *(longlong *)&param_1->field_0x10;
+    _Locale = utility::details::scoped_c_thread_locale::c_locale();
+    iVar3 = _sprintf_s_l(local_38,0x19,"%.*g",_Locale);
+    lVar2 = *(longlong *)&stream->field_0x10;
     _Size = (size_t)iVar3;
-    if (_Size <= *(ulonglong *)&param_1->field_0x18 - lVar2) {
-      *(size_t *)&param_1->field_0x10 = lVar2 + _Size;
-      if (0xf < *(ulonglong *)&param_1->field_0x18) {
-        param_1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+    if (_Size <= *(ulonglong *)&stream->field_0x18 - lVar2) {
+      *(size_t *)&stream->field_0x10 = lVar2 + _Size;
+      if (0xf < *(ulonglong *)&stream->field_0x18) {
+        stream = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)stream;
       }
-      memmove(&param_1->field_0x0 + lVar2,local_38,_Size);
-      *(undefined1 *)((longlong)(&param_1->field_0x0 + lVar2) + _Size) = 0;
+      memmove(&stream->field_0x0 + lVar2,local_38,_Size);
+      *(undefined1 *)((longlong)(&stream->field_0x0 + lVar2) + _Size) = 0;
       return;
     }
   }
@@ -1188,20 +1181,20 @@ web::json::details::_Number::format
       _ui64toa_s(_Val,local_38,0x16,10);
     }
     _Size = strnlen(local_38,0x16);
-    lVar2 = *(longlong *)&param_1->field_0x10;
-    if (_Size <= *(ulonglong *)&param_1->field_0x18 - lVar2) {
-      *(size_t *)&param_1->field_0x10 = lVar2 + _Size;
-      if (0xf < *(ulonglong *)&param_1->field_0x18) {
-        param_1 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)param_1;
+    lVar2 = *(longlong *)&stream->field_0x10;
+    if (_Size <= *(ulonglong *)&stream->field_0x18 - lVar2) {
+      *(size_t *)&stream->field_0x10 = lVar2 + _Size;
+      if (0xf < *(ulonglong *)&stream->field_0x18) {
+        stream = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)stream;
       }
-      memmove(&param_1->field_0x0 + lVar2,local_38,_Size);
-      *(undefined1 *)((longlong)(&param_1->field_0x0 + lVar2) + _Size) = 0;
+      memmove(&stream->field_0x0 + lVar2,local_38,_Size);
+      *(undefined1 *)((longlong)(&stream->field_0x0 + lVar2) + _Size) = 0;
       return;
     }
   }
   std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::
   _Reallocate_grow_by<<lambda_65e615be2a453ca0576c979606f46740>,char_const_*,unsigned___int64>
-            (param_1,_Size,(<lambda_65e615be2a453ca0576c979606f46740>)0x0,local_38,_Size);
+            (stream,_Size,(<lambda_65e615be2a453ca0576c979606f46740>)0x0,local_38,_Size);
   return;
 }
 
@@ -1211,27 +1204,27 @@ web::json::details::_Number::format
 void __thiscall
 web::json::details::_String::format
           (_String *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *str)
 
 {
-  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *pbVar1;
+  basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *escaped;
   
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::push_back
-            (param_1,L'\"');
-  pbVar1 = &this->m_string;
+            (str,L'\"');
+  escaped = &this->m_string;
   if (this->m_has_escape_char == false) {
     if (7 < *(ulonglong *)&(this->m_string).field_0x18) {
-      pbVar1 = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
-                &this->m_string;
+      escaped = *(basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> **)
+                 &this->m_string;
     }
     std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::append
-              (param_1,(wchar_t *)pbVar1,*(ulong64 *)&(this->m_string).field_0x10);
+              (str,(wchar_t *)escaped,*(ulong64 *)&(this->m_string).field_0x10);
   }
   else {
-    append_escape_string<wchar_t>(param_1,pbVar1);
+    append_escape_string<wchar_t>(str,escaped);
   }
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::push_back
-            (param_1,L'\"');
+            (str,L'\"');
   return;
 }
 
@@ -1244,14 +1237,14 @@ web::json::details::_String::format
 void __thiscall
 web::json::details::_Number::format
           (_Number *this,
-          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *param_1)
+          basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_> *stream)
 
 {
   type tVar1;
   ulonglong _Val;
   int iVar2;
-  size_t sVar3;
-  __crt_locale_pointers *p_Var4;
+  size_t _Count;
+  __crt_locale_pointers *_Locale;
   undefined1 auStack_78 [32];
   undefined4 local_58;
   number_u_0 local_50;
@@ -1261,11 +1254,11 @@ web::json::details::_Number::format
   local_10 = __security_cookie ^ (ulonglong)auStack_78;
   tVar1 = (this->m_number).m_type;
   if (tVar1 == double_type) {
-    p_Var4 = utility::details::scoped_c_thread_locale::c_locale();
+    _Locale = utility::details::scoped_c_thread_locale::c_locale();
     local_50 = (this->m_number).field0_0x0;
     local_58 = 0x11;
-    iVar2 = _swprintf_s_l(local_48,0x19,L"%.*g",p_Var4);
-    sVar3 = (size_t)iVar2;
+    iVar2 = _swprintf_s_l(local_48,0x19,L"%.*g",_Locale);
+    _Count = (size_t)iVar2;
   }
   else {
     _Val = (this->m_number).field0_0x0.m_intval;
@@ -1275,10 +1268,10 @@ web::json::details::_Number::format
     else {
       _ui64tow_s(_Val,local_48,0x16,10);
     }
-    sVar3 = wcsnlen(local_48,0x16);
+    _Count = wcsnlen(local_48,0x16);
   }
   std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>_>::append
-            (param_1,local_48,sVar3);
+            (stream,local_48,_Count);
   return;
 }
 
@@ -1326,14 +1319,14 @@ web::json::value::serialize
 // 14310C6C0  _swprintf_s_l  (<external>/program files (x86)/microsoft durango xdk/180711/xdk/ucrt/inc/corecrt_wstdio.h:1515)
 
 int __cdecl
-_swprintf_s_l(wchar_t *param_1,ulong64 param_2,wchar_t *param_3,__crt_locale_pointers *param_4)
+_swprintf_s_l(wchar_t *_Buffer,ulong64 _BufferCount,wchar_t *_Format,__crt_locale_pointers *_Locale)
 
 {
   int iVar1;
   ulong64 *puVar2;
   
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vswprintf_s(*puVar2,param_1,param_2,param_3,param_4,&stack0x00000028);
+  iVar1 = __stdio_common_vswprintf_s(*puVar2,_Buffer,_BufferCount,_Format,_Locale,&stack0x00000028);
   if (iVar1 < 0) {
     iVar1 = -1;
   }
@@ -1343,14 +1336,15 @@ _swprintf_s_l(wchar_t *param_1,ulong64 param_2,wchar_t *param_3,__crt_locale_poi
 
 // 14310C650  _sprintf_s_l  (<external>/program files (x86)/microsoft durango xdk/180711/xdk/ucrt/inc/stdio.h:1812)
 
-int __cdecl _sprintf_s_l(char *param_1,ulong64 param_2,char *param_3,__crt_locale_pointers *param_4)
+int __cdecl
+_sprintf_s_l(char *_Buffer,ulong64 _BufferCount,char *_Format,__crt_locale_pointers *_Locale)
 
 {
   int iVar1;
   ulong64 *puVar2;
   
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vsprintf_s(*puVar2,param_1,param_2,param_3,param_4,&stack0x00000028);
+  iVar1 = __stdio_common_vsprintf_s(*puVar2,_Buffer,_BufferCount,_Format,_Locale,&stack0x00000028);
   if (iVar1 < 0) {
     iVar1 = -1;
   }
@@ -1362,26 +1356,26 @@ int __cdecl _sprintf_s_l(char *param_1,ulong64 param_2,char *param_3,__crt_local
 
 basic_string<char,std::char_traits<char>,std::allocator<char>_> * __thiscall
 std::basic_string<char,std::char_traits<char>,std::allocator<char>_>::append
-          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *this,char *param_1,
-          ulong64 param_2)
+          (basic_string<char,std::char_traits<char>,std::allocator<char>_> *this,char *_Ptr,
+          ulong64 _Count)
 
 {
   longlong lVar1;
   basic_string<char,std::char_traits<char>,std::allocator<char>_> *pbVar2;
   
   lVar1 = *(longlong *)&this->field_0x10;
-  if (param_2 <= *(ulonglong *)&this->field_0x18 - lVar1) {
-    *(ulong64 *)&this->field_0x10 = lVar1 + param_2;
+  if (_Count <= *(ulonglong *)&this->field_0x18 - lVar1) {
+    *(ulong64 *)&this->field_0x10 = lVar1 + _Count;
     pbVar2 = this;
     if (0xf < *(ulonglong *)&this->field_0x18) {
       pbVar2 = *(basic_string<char,std::char_traits<char>,std::allocator<char>_> **)this;
     }
-    memmove(&pbVar2->field_0x0 + lVar1,param_1,param_2);
-    *(undefined1 *)((longlong)(&pbVar2->field_0x0 + lVar1) + param_2) = 0;
+    memmove(&pbVar2->field_0x0 + lVar1,_Ptr,_Count);
+    *(undefined1 *)((longlong)(&pbVar2->field_0x0 + lVar1) + _Count) = 0;
     return this;
   }
   pbVar2 = _Reallocate_grow_by<<lambda_65e615be2a453ca0576c979606f46740>,char_const_*,unsigned___int64>
-                     (this,param_2,(<lambda_65e615be2a453ca0576c979606f46740>)0x0,param_1,param_2);
+                     (this,_Count,(<lambda_65e615be2a453ca0576c979606f46740>)0x0,_Ptr,_Count);
   return pbVar2;
 }
 

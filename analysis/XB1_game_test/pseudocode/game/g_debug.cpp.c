@@ -16,10 +16,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 141292890  G_DebugLine  (game/g_debug.cpp:99)
 
-void __cdecl G_DebugLine(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,int param_4)
+void __cdecl G_DebugLine(vec3_t *start,vec3_t *end,vec4_t *color,int depthTest)
 
 {
-  CL_AddDebugLine(param_1,param_2,param_3,param_4,0,1);
+  CL_AddDebugLine(start,end,color,depthTest,0,1);
   return;
 }
 
@@ -27,40 +27,40 @@ void __cdecl G_DebugLine(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,int par
 // 141292BB0  G_DebugLineWithDuration  (game/g_debug.cpp:107)
 
 void __cdecl
-G_DebugLineWithDuration(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,int param_4,int param_5)
+G_DebugLineWithDuration(vec3_t *start,vec3_t *end,vec4_t *color,int depthTest,int duration)
 
 {
-  CL_AddDebugLine(param_1,param_2,param_3,param_4,param_5,1);
+  CL_AddDebugLine(start,end,color,depthTest,duration,1);
   return;
 }
 
 
 // 141293350  G_DebugStar  (game/g_debug.cpp:115)
 
-void __cdecl G_DebugStar(vec3_t *param_1,vec4_t *param_2)
+void __cdecl G_DebugStar(vec3_t *point,vec4_t *color)
 
 {
-  CL_AddDebugStar(param_1,param_2,0,0x14,1);
+  CL_AddDebugStar(point,color,0,0x14,1);
   return;
 }
 
 
 // 141293380  G_DebugStarWithDuration  (game/g_debug.cpp:123)
 
-void __cdecl G_DebugStarWithDuration(vec3_t *param_1,vec4_t *param_2,int param_3)
+void __cdecl G_DebugStarWithDuration(vec3_t *point,vec4_t *color,int duration)
 
 {
-  CL_AddDebugStar(param_1,param_2,0,param_3,1);
+  CL_AddDebugStar(point,color,0,duration,1);
   return;
 }
 
 
 // 1412933B0  G_DebugStarWithSize  (game/g_debug.cpp:131)
 
-void __cdecl G_DebugStarWithSize(vec3_t *param_1,vec4_t *param_2,float param_3)
+void __cdecl G_DebugStarWithSize(vec3_t *point,vec4_t *color,float size)
 
 {
-  CL_AddDebugStarWithSize(param_1,param_2,0x14,1,param_3);
+  CL_AddDebugStarWithSize(point,color,0x14,1,size);
   return;
 }
 
@@ -68,10 +68,10 @@ void __cdecl G_DebugStarWithSize(vec3_t *param_1,vec4_t *param_2,float param_3)
 // 1412933E0  G_DebugStarWithText  (game/g_debug.cpp:139)
 
 void __cdecl
-G_DebugStarWithText(vec3_t *param_1,vec4_t *param_2,vec4_t *param_3,char *param_4,float param_5)
+G_DebugStarWithText(vec3_t *point,vec4_t *starColor,vec4_t *textColor,char *string,float fontsize)
 
 {
-  CL_AddDebugStarWithText(param_1,param_2,param_3,param_4,param_5,0,0,1);
+  CL_AddDebugStarWithText(point,starColor,textColor,string,fontsize,0,0,1);
   return;
 }
 
@@ -80,10 +80,11 @@ G_DebugStarWithText(vec3_t *param_1,vec4_t *param_2,vec4_t *param_3,char *param_
 
 void __cdecl
 G_DebugStarWithTextDuration
-          (vec3_t *param_1,vec4_t *param_2,vec4_t *param_3,char *param_4,float param_5,int param_6)
+          (vec3_t *point,vec4_t *starColor,vec4_t *textColor,char *string,float fontsize,
+          int duration)
 
 {
-  CL_AddDebugStarWithText(param_1,param_2,param_3,param_4,param_5,0,param_6,1);
+  CL_AddDebugStarWithText(point,starColor,textColor,string,fontsize,0,duration,1);
   return;
 }
 
@@ -93,7 +94,7 @@ G_DebugStarWithTextDuration
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl G_DebugArrow(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,int param_4)
+void __cdecl G_DebugArrow(vec3_t *pos,vec3_t *angles,vec4_t *color,int duration)
 
 {
   longlong lVar1;
@@ -122,11 +123,11 @@ void __cdecl G_DebugArrow(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,int pa
   local_54 = 0;
   local_50 = 0;
   local_58 = 0xbf000000;
-  AnglesToAxis(param_2,(tmat33_t<vec3_t> *)&local_f8);
-  local_f8._36_4_ = param_1->v[0];
-  local_f8._40_4_ = param_1->v[1];
+  AnglesToAxis(angles,(tmat33_t<vec3_t> *)&local_f8);
+  local_f8._36_4_ = pos->v[0];
+  local_f8._40_4_ = pos->v[1];
   lVar1 = 0;
-  local_f8._44_4_ = param_1->v[2];
+  local_f8._44_4_ = pos->v[2];
   lVar2 = 5;
   do {
     MatrixTransformVector43
@@ -134,12 +135,12 @@ void __cdecl G_DebugArrow(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,int pa
     lVar1 = lVar1 + 0xc;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  CL_AddDebugLine(local_c8,local_c8 + 1,param_3,0,param_4,1);
-  CL_AddDebugLine(local_c8 + 1,local_c8 + 2,param_3,0,param_4,1);
-  CL_AddDebugLine(local_c8 + 2,local_c8,param_3,0,param_4,1);
-  CL_AddDebugLine(local_c8 + 3,&local_98,param_3,0,param_4,1);
-  CL_AddDebugLine(&local_98,param_1,param_3,0,param_4,1);
-  CL_AddDebugLine(param_1,local_c8 + 3,param_3,0,param_4,1);
+  CL_AddDebugLine(local_c8,local_c8 + 1,color,0,duration,1);
+  CL_AddDebugLine(local_c8 + 1,local_c8 + 2,color,0,duration,1);
+  CL_AddDebugLine(local_c8 + 2,local_c8,color,0,duration,1);
+  CL_AddDebugLine(local_c8 + 3,&local_98,color,0,duration,1);
+  CL_AddDebugLine(&local_98,pos,color,0,duration,1);
+  CL_AddDebugLine(pos,local_c8 + 3,color,0,duration,1);
   return;
 }
 
@@ -149,7 +150,7 @@ void __cdecl G_DebugArrow(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,int pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl G_DebugLineWithArrow(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,int param_4)
+void __cdecl G_DebugLineWithArrow(vec3_t *startPos,vec3_t *endPos,vec4_t *color,int duration)
 
 {
   undefined1 auVar1 [16];
@@ -177,10 +178,10 @@ void __cdecl G_DebugLineWithArrow(vec3_t *param_1,vec3_t *param_2,vec4_t *param_
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_168;
-  CL_AddDebugLine(param_1,param_2,param_3,0,param_4,1);
-  fVar2 = param_2->v[0] - param_1->v[0];
-  fVar3 = param_2->v[1] - param_1->v[1];
-  fVar4 = param_2->v[2] - param_1->v[2];
+  CL_AddDebugLine(startPos,endPos,color,0,duration,1);
+  fVar2 = endPos->v[0] - startPos->v[0];
+  fVar3 = endPos->v[1] - startPos->v[1];
+  fVar4 = endPos->v[2] - startPos->v[2];
   auVar8 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4));
   auVar1 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar1);
@@ -199,10 +200,10 @@ void __cdecl G_DebugLineWithArrow(vec3_t *param_1,vec3_t *param_2,vec4_t *param_
   local_74 = 0;
   local_70 = 0;
   AnglesToAxis(&local_128,(tmat33_t<vec3_t> *)&local_118);
-  local_118._36_4_ = param_2->v[0];
-  local_118._40_4_ = param_2->v[1];
+  local_118._36_4_ = endPos->v[0];
+  local_118._40_4_ = endPos->v[1];
   lVar5 = 0;
-  local_118._44_4_ = param_2->v[2];
+  local_118._44_4_ = endPos->v[2];
   lVar6 = 5;
   do {
     MatrixTransformVector43
@@ -210,12 +211,12 @@ void __cdecl G_DebugLineWithArrow(vec3_t *param_1,vec3_t *param_2,vec4_t *param_
     lVar5 = lVar5 + 0xc;
     lVar6 = lVar6 + -1;
   } while (lVar6 != 0);
-  CL_AddDebugLine(local_e8,local_e8 + 1,param_3,0,param_4,1);
-  CL_AddDebugLine(local_e8 + 1,local_e8 + 2,param_3,0,param_4,1);
-  CL_AddDebugLine(local_e8 + 2,local_e8,param_3,0,param_4,1);
-  CL_AddDebugLine(local_e8 + 3,&local_b8,param_3,0,param_4,1);
-  CL_AddDebugLine(&local_b8,param_2,param_3,0,param_4,1);
-  CL_AddDebugLine(param_2,local_e8 + 3,param_3,0,param_4,1);
+  CL_AddDebugLine(local_e8,local_e8 + 1,color,0,duration,1);
+  CL_AddDebugLine(local_e8 + 1,local_e8 + 2,color,0,duration,1);
+  CL_AddDebugLine(local_e8 + 2,local_e8,color,0,duration,1);
+  CL_AddDebugLine(local_e8 + 3,&local_b8,color,0,duration,1);
+  CL_AddDebugLine(&local_b8,endPos,color,0,duration,1);
+  CL_AddDebugLine(endPos,local_e8 + 3,color,0,duration,1);
   return;
 }
 
@@ -224,11 +225,11 @@ void __cdecl G_DebugLineWithArrow(vec3_t *param_1,vec3_t *param_2,vec4_t *param_
 
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-VariableValue * __thiscall VariableValue::VariableValue(VariableValue *this,VariableValue *param_1)
+VariableValue * __thiscall VariableValue::VariableValue(VariableValue *this,VariableValue *rhs)
 
 {
-  this->u = param_1->u;
-  this->type = param_1->type;
+  this->u = rhs->u;
+  this->type = rhs->type;
   return this;
 }
 
@@ -239,7 +240,7 @@ VariableValue * __thiscall VariableValue::VariableValue(VariableValue *this,Vari
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-G_DebugBox(vec3_t *param_1,Bounds *param_2,float param_3,vec4_t *param_4,int param_5,int param_6)
+G_DebugBox(vec3_t *origin,Bounds *box,float yaw,vec4_t *color,int depthTest,int duration)
 
 {
   float fVar1;
@@ -279,29 +280,29 @@ G_DebugBox(vec3_t *param_1,Bounds *param_2,float param_3,vec4_t *param_4,int par
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_178;
-  FastSinCos(param_3 * 0.017453292,&local_148,local_144);
-  local_110 = param_1->v[1];
-  fVar4 = (param_2->midPoint).v[0] - (param_2->halfSize).v[0];
-  fVar2 = (param_2->midPoint).v[0] + (param_2->halfSize).v[0];
-  local_10c = (param_2->midPoint).v[2] - (param_2->halfSize).v[2];
-  local_e4 = param_1->v[0];
-  fVar5 = (param_2->midPoint).v[1] - (param_2->halfSize).v[1];
-  fVar3 = (param_2->midPoint).v[1] + (param_2->halfSize).v[1];
-  local_138 = (fVar4 * local_144[0] - fVar5 * local_148) + param_1->v[0];
-  local_134 = fVar4 * local_148 + fVar5 * local_144[0] + param_1->v[1];
-  local_130 = local_10c + param_1->v[2];
-  local_12c = (fVar2 * local_144[0] - fVar5 * local_148) + param_1->v[0];
-  local_124 = local_10c + param_1->v[2];
+  FastSinCos(yaw * 0.017453292,&local_148,local_144);
+  local_110 = origin->v[1];
+  fVar4 = (box->midPoint).v[0] - (box->halfSize).v[0];
+  fVar2 = (box->midPoint).v[0] + (box->halfSize).v[0];
+  local_10c = (box->midPoint).v[2] - (box->halfSize).v[2];
+  local_e4 = origin->v[0];
+  fVar5 = (box->midPoint).v[1] - (box->halfSize).v[1];
+  fVar3 = (box->midPoint).v[1] + (box->halfSize).v[1];
+  local_138 = (fVar4 * local_144[0] - fVar5 * local_148) + origin->v[0];
+  local_134 = fVar4 * local_148 + fVar5 * local_144[0] + origin->v[1];
+  local_130 = local_10c + origin->v[2];
+  local_12c = (fVar2 * local_144[0] - fVar5 * local_148) + origin->v[0];
+  local_124 = local_10c + origin->v[2];
   local_128 = local_110 + fVar2 * local_148 + fVar5 * local_144[0];
   local_120 = local_e4 + (fVar4 * local_144[0] - fVar3 * local_148);
-  local_118 = local_10c + param_1->v[2];
+  local_118 = local_10c + origin->v[2];
   local_11c = local_110 + fVar4 * local_148 + fVar3 * local_144[0];
   local_114 = local_e4 + (fVar2 * local_144[0] - fVar3 * local_148);
-  local_10c = local_10c + param_1->v[2];
-  local_e0 = param_1->v[1];
+  local_10c = local_10c + origin->v[2];
+  local_e0 = origin->v[1];
   local_110 = local_110 + fVar2 * local_148 + fVar3 * local_144[0];
-  local_dc = (param_2->midPoint).v[2] + (param_2->halfSize).v[2];
-  fVar1 = param_1->v[2];
+  local_dc = (box->midPoint).v[2] + (box->halfSize).v[2];
+  fVar1 = origin->v[2];
   local_108 = local_e4 + (fVar4 * local_144[0] - fVar5 * local_148);
   local_104 = local_e0 + fVar4 * local_148 + fVar5 * local_144[0];
   local_100 = local_dc + fVar1;
@@ -318,7 +319,8 @@ G_DebugBox(vec3_t *param_1,Bounds *param_2,float param_3,vec4_t *param_4,int par
   local_dc = local_dc + fVar1;
   do {
     CL_AddDebugLine((vec3_t *)(&local_138 + (longlong)(*paiVar6)[0] * 3),
-                    (vec3_t *)(&local_138 + (longlong)(*paiVar6)[1] * 3),param_4,param_5,param_6,1);
+                    (vec3_t *)(&local_138 + (longlong)(*paiVar6)[1] * 3),color,depthTest,duration,1)
+    ;
     paiVar6 = paiVar6 + 1;
     lVar7 = lVar7 + -1;
   } while (lVar7 != 0);
@@ -332,8 +334,8 @@ G_DebugBox(vec3_t *param_1,Bounds *param_2,float param_3,vec4_t *param_4,int par
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-G_DebugBoxOriented(vec3_t *param_1,Bounds *param_2,tmat33_t<vec3_t> *param_3,vec4_t *param_4,
-                  int param_5,int param_6)
+G_DebugBoxOriented(vec3_t *origin,Bounds *box,tmat33_t<vec3_t> *rotation,vec4_t *color,int depthTest
+                  ,int duration)
 
 {
   float *pfVar1;
@@ -364,17 +366,17 @@ G_DebugBoxOriented(vec3_t *param_1,Bounds *param_2,tmat33_t<vec3_t> *param_3,vec
   do {
     pfVar1 = pfVar14 + -2;
     auVar13 = vpcmpeqd_avx(ZEXT416(uVar16 & 1),SUB6416(ZEXT464(0),0));
-    auVar13 = vblendvps_avx(ZEXT416(*(uint *)&param_2->halfSize),
-                            ZEXT416(*(uint *)&param_2->halfSize ^ 0x80000000),auVar13);
-    uVar2 = *(uint *)((longlong)&param_2->halfSize + 4);
-    *pfVar1 = auVar13._0_4_ + (param_2->midPoint).v[0];
+    auVar13 = vblendvps_avx(ZEXT416(*(uint *)&box->halfSize),
+                            ZEXT416(*(uint *)&box->halfSize ^ 0x80000000),auVar13);
+    uVar2 = *(uint *)((longlong)&box->halfSize + 4);
+    *pfVar1 = auVar13._0_4_ + (box->midPoint).v[0];
     auVar13 = vpcmpeqd_avx(ZEXT416(uVar16 & 2),ZEXT416(0));
     auVar13 = vblendvps_avx(ZEXT416(uVar2),ZEXT416(uVar2 ^ 0x80000000),auVar13);
-    uVar2 = *(uint *)((longlong)&param_2->halfSize + 8);
-    pfVar14[-1] = auVar13._0_4_ + (param_2->midPoint).v[1];
+    uVar2 = *(uint *)((longlong)&box->halfSize + 8);
+    pfVar14[-1] = auVar13._0_4_ + (box->midPoint).v[1];
     auVar13 = vpcmpeqd_avx(ZEXT416(uVar16 & 4),ZEXT416(0));
     auVar13 = vblendvps_avx(ZEXT416(uVar2),ZEXT416(uVar2 ^ 0x80000000),auVar13);
-    *pfVar14 = auVar13._0_4_ + (param_2->midPoint).v[2];
+    *pfVar14 = auVar13._0_4_ + (box->midPoint).v[2];
     if (pfVar1 == local_f0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
@@ -383,19 +385,19 @@ G_DebugBoxOriented(vec3_t *param_1,Bounds *param_2,tmat33_t<vec3_t> *param_3,vec
     fVar3 = pfVar14[-1];
     fVar4 = *pfVar1;
     fVar5 = *pfVar14;
-    fVar6 = *(float *)param_3;
-    fVar7 = param_3->m[1].v[0];
-    fVar8 = param_3->m[2].v[0];
-    fVar9 = (param_3->_s_1).row0.v[2];
-    fVar10 = (param_3->_s_1).row1.v[2];
-    fVar11 = (param_3->_s_1).row2.v[2];
-    pfVar14[-1] = fVar3 * (param_3->_s_1).row1.v[1] + fVar4 * (param_3->_s_1).row0.v[1] +
-                  fVar5 * (param_3->_s_1).row2.v[1];
-    fVar12 = param_1->v[0];
+    fVar6 = *(float *)rotation;
+    fVar7 = rotation->m[1].v[0];
+    fVar8 = rotation->m[2].v[0];
+    fVar9 = (rotation->_s_1).row0.v[2];
+    fVar10 = (rotation->_s_1).row1.v[2];
+    fVar11 = (rotation->_s_1).row2.v[2];
+    pfVar14[-1] = fVar3 * (rotation->_s_1).row1.v[1] + fVar4 * (rotation->_s_1).row0.v[1] +
+                  fVar5 * (rotation->_s_1).row2.v[1];
+    fVar12 = origin->v[0];
     *pfVar14 = fVar4 * fVar9 + fVar3 * fVar10 + fVar5 * fVar11;
     *pfVar1 = fVar4 * fVar6 + fVar3 * fVar7 + fVar5 * fVar8 + fVar12;
-    fVar3 = param_1->v[2];
-    pfVar14[-1] = pfVar14[-1] + param_1->v[1];
+    fVar3 = origin->v[2];
+    pfVar14[-1] = pfVar14[-1] + origin->v[1];
     *pfVar14 = fVar3 + *pfVar14;
     pfVar14 = pfVar14 + 3;
     uVar16 = uVar16 + 1;
@@ -404,8 +406,8 @@ G_DebugBoxOriented(vec3_t *param_1,Bounds *param_2,tmat33_t<vec3_t> *param_3,vec
   lVar17 = 0xc;
   do {
     CL_AddDebugLine((vec3_t *)(local_d8 + (longlong)(*paiVar15)[0] * 0xc),
-                    (vec3_t *)(local_d8 + (longlong)(*paiVar15)[1] * 0xc),param_4,param_5,param_6,1)
-    ;
+                    (vec3_t *)(local_d8 + (longlong)(*paiVar15)[1] * 0xc),color,depthTest,duration,1
+                   );
     paiVar15 = paiVar15 + 1;
     lVar17 = lVar17 + -1;
   } while (lVar17 != 0);
@@ -449,7 +451,7 @@ G_DebugBoxOriented(vec3_t *param_1,Bounds *param_2,tmat33_t<vec3_t> *param_3,vec
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-G_DebugCircle(vec3_t *param_1,float param_2,vec4_t *param_3,int param_4,int param_5,int param_6)
+G_DebugCircle(vec3_t *center,float radius,vec4_t *color,int depthTest,int onGround,int duration)
 
 {
   undefined1 auStackY_58 [32];
@@ -457,11 +459,11 @@ G_DebugCircle(vec3_t *param_1,float param_2,vec4_t *param_3,int param_4,int para
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (param_5 == 0) {
-    local_28.v[0] = param_1->v[0] - ((level.clients)->ps).origin.v[0];
-    local_28.v[1] = param_1->v[1] - ((level.clients)->ps).origin.v[1];
+  if (onGround == 0) {
+    local_28.v[0] = center->v[0] - ((level.clients)->ps).origin.v[0];
+    local_28.v[1] = center->v[1] - ((level.clients)->ps).origin.v[1];
     local_28.v[2] =
-         param_1->v[2] -
+         center->v[2] -
          (((level.clients)->ps).viewHeightCurrent + ((level.clients)->ps).origin.v[2]);
   }
   else {
@@ -469,7 +471,7 @@ G_DebugCircle(vec3_t *param_1,float param_2,vec4_t *param_3,int param_4,int para
     local_28.v[1] = 0.0;
     local_28.v[2] = 1.0;
   }
-  G_DebugCircleEx(param_1,param_2,&local_28,param_3,param_4,param_6);
+  G_DebugCircleEx(center,radius,&local_28,color,depthTest,duration);
   return;
 }
 
@@ -480,8 +482,7 @@ G_DebugCircle(vec3_t *param_1,float param_2,vec4_t *param_3,int param_4,int para
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-G_DebugCircleEx(vec3_t *param_1,float param_2,vec3_t *param_3,vec4_t *param_4,int param_5,
-               int param_6)
+G_DebugCircleEx(vec3_t *center,float radius,vec3_t *dir,vec4_t *color,int depthTest,int duration)
 
 {
   float fVar1;
@@ -489,12 +490,12 @@ G_DebugCircleEx(vec3_t *param_1,float param_2,vec3_t *param_3,vec4_t *param_4,in
   float *pfVar3;
   longlong lVar4;
   uint uVar5;
-  vec3_t *pvVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
+  vec3_t *start;
+  float fVar6;
+  undefined1 auVar7 [16];
+  float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
   undefined1 auStackY_198 [32];
   float local_168;
   float local_164;
@@ -504,42 +505,42 @@ G_DebugCircleEx(vec3_t *param_1,float param_2,vec3_t *param_3,vec4_t *param_4,in
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_198;
-  fVar10 = param_3->v[1];
-  fVar11 = param_3->v[0];
-  fVar9 = param_3->v[2];
-  auVar8 = ZEXT416((uint)SQRT(fVar11 * fVar11 + fVar10 * fVar10 + fVar9 * fVar9));
-  auVar2 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
-  auVar2 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-  fVar7 = 1.0 / auVar2._0_4_;
-  local_160.v[0] = fVar11 * fVar7;
-  local_160.v[2] = fVar9 * fVar7;
-  local_160.v[1] = fVar10 * fVar7;
+  fVar9 = dir->v[1];
+  fVar10 = dir->v[0];
+  fVar8 = dir->v[2];
+  auVar7 = ZEXT416((uint)SQRT(fVar10 * fVar10 + fVar9 * fVar9 + fVar8 * fVar8));
+  auVar2 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
+  auVar2 = vblendvps_avx(auVar7,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+  fVar6 = 1.0 / auVar2._0_4_;
+  local_160.v[0] = fVar10 * fVar6;
+  local_160.v[2] = fVar8 * fVar6;
+  local_160.v[1] = fVar9 * fVar6;
   PerpendicularVector(&local_160,local_150);
-  fVar7 = 0.3926991;
-  fVar10 = local_160.v[1] * (float)local_150[0]._8_4_ - local_160.v[2] * (float)local_150[0]._4_4_;
-  fVar11 = local_160.v[2] * (float)local_150[0]._0_4_ - (float)local_150[0]._8_4_ * local_160.v[0];
-  fVar9 = (float)local_150[0]._4_4_ * local_160.v[0] - local_160.v[1] * (float)local_150[0]._0_4_;
+  fVar6 = 0.3926991;
+  fVar9 = local_160.v[1] * (float)local_150[0]._8_4_ - local_160.v[2] * (float)local_150[0]._4_4_;
+  fVar10 = local_160.v[2] * (float)local_150[0]._0_4_ - (float)local_150[0]._8_4_ * local_160.v[0];
+  fVar8 = (float)local_150[0]._4_4_ * local_160.v[0] - local_160.v[1] * (float)local_150[0]._0_4_;
   uVar5 = 0;
   pfVar3 = (float *)(local_138 + 8);
   do {
-    FastSinCos((float)uVar5 * fVar7,&local_168,&local_164);
-    local_168 = param_2 * local_168;
-    local_164 = param_2 * local_164;
-    pfVar3[-2] = fVar10 * local_168 + param_1->v[0] + local_164 * (float)local_150[0]._0_4_;
-    fVar1 = param_1->v[1];
+    FastSinCos((float)uVar5 * fVar6,&local_168,&local_164);
+    local_168 = radius * local_168;
+    local_164 = radius * local_164;
+    pfVar3[-2] = fVar9 * local_168 + center->v[0] + local_164 * (float)local_150[0]._0_4_;
+    fVar1 = center->v[1];
     uVar5 = uVar5 + 1;
-    *pfVar3 = fVar9 * local_168 + param_1->v[2] + local_164 * (float)local_150[0]._8_4_;
-    pfVar3[-1] = fVar11 * local_168 + fVar1 + local_164 * (float)local_150[0]._4_4_;
+    *pfVar3 = fVar8 * local_168 + center->v[2] + local_164 * (float)local_150[0]._8_4_;
+    pfVar3[-1] = fVar10 * local_168 + fVar1 + local_164 * (float)local_150[0]._4_4_;
     pfVar3 = pfVar3 + 3;
   } while (uVar5 < 0x10);
-  pvVar6 = (vec3_t *)local_138;
+  start = (vec3_t *)local_138;
   uVar5 = 1;
   lVar4 = 0x10;
   do {
-    CL_AddDebugLine(pvVar6,(vec3_t *)(local_138 + (ulonglong)(uVar5 & 0xf) * 0xc),param_4,param_5,
-                    param_6,1);
+    CL_AddDebugLine(start,(vec3_t *)(local_138 + (ulonglong)(uVar5 & 0xf) * 0xc),color,depthTest,
+                    duration,1);
     uVar5 = uVar5 + 1;
-    pvVar6 = pvVar6 + 1;
+    start = start + 1;
     lVar4 = lVar4 + -1;
   } while (lVar4 != 0);
   return;
@@ -551,7 +552,7 @@ G_DebugCircleEx(vec3_t *param_1,float param_2,vec3_t *param_3,vec4_t *param_4,in
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl G_DebugSphere(vec3_t *param_1,float param_2,vec4_t *param_3,int param_4,int param_5)
+void __cdecl G_DebugSphere(vec3_t *center,float radius,vec4_t *color,int depthTest,int duration)
 
 {
   undefined1 auStackY_88 [32];
@@ -566,9 +567,9 @@ void __cdecl G_DebugSphere(vec3_t *param_1,float param_2,vec4_t *param_3,int par
   stack0xffffffffffffffb0 = 0;
   vStack_4c._4_8_ = 0x3f800000;
   vStack_40._0_8_ = 0;
-  G_DebugCircleEx(param_1,param_2,(vec3_t *)local_58,param_3,param_4,param_5);
-  G_DebugCircleEx(param_1,param_2,&vStack_4c,param_3,param_4,param_5);
-  G_DebugCircleEx(param_1,param_2,&vStack_40,param_3,param_4,param_5);
+  G_DebugCircleEx(center,radius,(vec3_t *)local_58,color,depthTest,duration);
+  G_DebugCircleEx(center,radius,&vStack_4c,color,depthTest,duration);
+  G_DebugCircleEx(center,radius,&vStack_40,color,depthTest,duration);
   return;
 }
 
@@ -579,8 +580,7 @@ void __cdecl G_DebugSphere(vec3_t *param_1,float param_2,vec4_t *param_3,int par
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-G_DebugCylinder(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,int param_5,
-               int param_6)
+G_DebugCylinder(vec3_t *start,vec3_t *end,float radius,vec4_t *color,int depthTest,int duration)
 
 {
   float fVar1;
@@ -606,9 +606,9 @@ G_DebugCylinder(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,in
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_198;
-  fVar3 = param_2->v[0] - param_1->v[0];
-  fVar4 = param_2->v[1] - param_1->v[1];
-  fVar5 = param_2->v[2] - param_1->v[2];
+  fVar3 = end->v[0] - start->v[0];
+  fVar4 = end->v[1] - start->v[1];
+  fVar5 = end->v[2] - start->v[2];
   auVar8 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5));
   auVar2 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
   auVar2 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar2);
@@ -618,43 +618,43 @@ G_DebugCylinder(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,in
   local_148.v[1] = fVar4 * fVar6;
   PerpendicularVector(&local_148,&local_160);
   Vec3Cross(&local_148,&local_160,&local_154);
-  G_DebugCircleEx(param_1,param_3,&local_148,param_4,param_5,param_6);
-  G_DebugCircleEx(param_2,param_3,&local_148,param_4,param_5,param_6);
-  fVar7 = -param_3;
-  fVar3 = param_1->v[0];
-  fVar4 = param_1->v[1];
-  fVar5 = param_1->v[2];
-  local_108.v[0] = param_3 * local_160.v[0] + fVar3;
-  local_108.v[1] = param_3 * local_160.v[1] + fVar4;
-  local_108.v[2] = param_3 * local_160.v[2] + fVar5;
+  G_DebugCircleEx(start,radius,&local_148,color,depthTest,duration);
+  G_DebugCircleEx(end,radius,&local_148,color,depthTest,duration);
+  fVar7 = -radius;
+  fVar3 = start->v[0];
+  fVar4 = start->v[1];
+  fVar5 = start->v[2];
+  local_108.v[0] = radius * local_160.v[0] + fVar3;
+  local_108.v[1] = radius * local_160.v[1] + fVar4;
+  local_108.v[2] = radius * local_160.v[2] + fVar5;
   local_fc.v[0] = fVar7 * local_160.v[0] + fVar3;
   local_fc.v[2] = fVar7 * local_160.v[2] + fVar5;
-  local_f0.v[0] = param_3 * local_154.v[0] + fVar3;
-  local_f0.v[1] = param_3 * local_154.v[1] + fVar4;
+  local_f0.v[0] = radius * local_154.v[0] + fVar3;
+  local_f0.v[1] = radius * local_154.v[1] + fVar4;
   local_fc.v[1] = fVar7 * local_160.v[1] + fVar4;
-  local_f0.v[2] = param_3 * local_154.v[2] + fVar5;
-  fVar6 = param_2->v[1];
-  fVar1 = param_2->v[2];
+  local_f0.v[2] = radius * local_154.v[2] + fVar5;
+  fVar6 = end->v[1];
+  fVar1 = end->v[2];
   local_e4.v[0] = fVar7 * local_154.v[0] + fVar3;
   local_e4.v[1] = fVar7 * local_154.v[1] + fVar4;
-  fVar3 = param_2->v[0];
-  local_138.v[0] = fVar3 + param_3 * local_160.v[0];
+  fVar3 = end->v[0];
+  local_138.v[0] = fVar3 + radius * local_160.v[0];
   local_e4.v[2] = fVar7 * local_154.v[2] + fVar5;
-  local_138.v[1] = fVar6 + param_3 * local_160.v[1];
+  local_138.v[1] = fVar6 + radius * local_160.v[1];
   local_12c.v[0] = fVar7 * local_160.v[0] + fVar3;
-  local_138.v[2] = param_3 * local_160.v[2] + fVar1;
+  local_138.v[2] = radius * local_160.v[2] + fVar1;
   local_12c.v[2] = fVar7 * local_160.v[2] + fVar1;
   local_12c.v[1] = fVar7 * local_160.v[1] + fVar6;
-  local_120.v[1] = param_3 * local_154.v[1] + fVar6;
-  local_120.v[0] = param_3 * local_154.v[0] + fVar3;
+  local_120.v[1] = radius * local_154.v[1] + fVar6;
+  local_120.v[0] = radius * local_154.v[0] + fVar3;
   local_114.v[0] = fVar7 * local_154.v[0] + fVar3;
-  local_120.v[2] = param_3 * local_154.v[2] + fVar1;
+  local_120.v[2] = radius * local_154.v[2] + fVar1;
   local_114.v[2] = fVar7 * local_154.v[2] + fVar1;
   local_114.v[1] = fVar7 * local_154.v[1] + fVar6;
-  CL_AddDebugLine(&local_108,&local_138,param_4,param_5,param_6,1);
-  CL_AddDebugLine(&local_fc,&local_12c,param_4,param_5,param_6,1);
-  CL_AddDebugLine(&local_f0,&local_120,param_4,param_5,param_6,1);
-  CL_AddDebugLine(&local_e4,&local_114,param_4,param_5,param_6,1);
+  CL_AddDebugLine(&local_108,&local_138,color,depthTest,duration,1);
+  CL_AddDebugLine(&local_fc,&local_12c,color,depthTest,duration,1);
+  CL_AddDebugLine(&local_f0,&local_120,color,depthTest,duration,1);
+  CL_AddDebugLine(&local_e4,&local_114,color,depthTest,duration,1);
   return;
 }
 
@@ -662,13 +662,12 @@ G_DebugCylinder(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,in
 // 141291840  G_DebugCapsule  (game/g_debug.cpp:381)
 
 void __cdecl
-G_DebugCapsule(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,int param_5,int param_6
-              )
+G_DebugCapsule(vec3_t *start,vec3_t *end,float radius,vec4_t *color,int depthTest,int duration)
 
 {
-  G_DebugCylinder(param_1,param_2,param_3,param_4,param_5,param_6);
-  G_DebugSphere(param_1,param_3,param_4,param_5,param_6);
-  G_DebugSphere(param_2,param_3,param_4,param_5,param_6);
+  G_DebugCylinder(start,end,radius,color,depthTest,duration);
+  G_DebugSphere(start,radius,color,depthTest,duration);
+  G_DebugSphere(end,radius,color,depthTest,duration);
   return;
 }
 
@@ -679,17 +678,17 @@ G_DebugCapsule(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,int
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-G_DebugArc(vec3_t *param_1,float param_2,float param_3,float param_4,vec4_t *param_5,int param_6,
-          int param_7)
+G_DebugArc(vec3_t *center,float radius,float angle0,float angle1,vec4_t *color,int depthTest,
+          int duration)
 
 {
   float fVar1;
-  vec3_t *pvVar2;
-  float *pfVar3;
-  uint uVar4;
-  longlong lVar5;
+  vec3_t *start;
+  float *pfVar2;
+  uint uVar3;
+  longlong lVar4;
+  float fVar5;
   float fVar6;
-  float fVar7;
   undefined1 auStackY_168 [32];
   float local_138;
   float local_134 [3];
@@ -697,30 +696,30 @@ G_DebugArc(vec3_t *param_1,float param_2,float param_3,float param_4,vec4_t *par
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_168;
-  fVar6 = (param_4 - param_3) * 0.06666667;
-  if (fVar6 < 0.0) {
-    param_3 = param_3 + -360.0;
-    fVar6 = (param_4 - param_3) * 0.06666667;
+  fVar5 = (angle1 - angle0) * 0.06666667;
+  if (fVar5 < 0.0) {
+    angle0 = angle0 + -360.0;
+    fVar5 = (angle1 - angle0) * 0.06666667;
   }
-  fVar7 = 0.017453292;
-  uVar4 = 0;
-  pfVar3 = (float *)(local_128 + 4);
+  fVar6 = 0.017453292;
+  uVar3 = 0;
+  pfVar2 = (float *)(local_128 + 4);
   do {
-    FastSinCos(((float)uVar4 * fVar6 + param_3) * fVar7,local_134,&local_138);
-    fVar1 = param_1->v[2];
-    uVar4 = uVar4 + 1;
-    pfVar3[-1] = param_2 * local_138 + param_1->v[0];
-    *pfVar3 = param_2 * local_134[0] + param_1->v[1];
-    pfVar3[1] = fVar1;
-    pfVar3 = pfVar3 + 3;
-  } while (uVar4 < 0x10);
-  lVar5 = 0xf;
-  pvVar2 = (vec3_t *)local_128;
+    FastSinCos(((float)uVar3 * fVar5 + angle0) * fVar6,local_134,&local_138);
+    fVar1 = center->v[2];
+    uVar3 = uVar3 + 1;
+    pfVar2[-1] = radius * local_138 + center->v[0];
+    *pfVar2 = radius * local_134[0] + center->v[1];
+    pfVar2[1] = fVar1;
+    pfVar2 = pfVar2 + 3;
+  } while (uVar3 < 0x10);
+  lVar4 = 0xf;
+  start = (vec3_t *)local_128;
   do {
-    CL_AddDebugLine(pvVar2,pvVar2 + 1,param_5,param_6,param_7,1);
-    lVar5 = lVar5 + -1;
-    pvVar2 = pvVar2 + 1;
-  } while (lVar5 != 0);
+    CL_AddDebugLine(start,start + 1,color,depthTest,duration,1);
+    lVar4 = lVar4 + -1;
+    start = start + 1;
+  } while (lVar4 != 0);
   return;
 }
 
@@ -731,8 +730,8 @@ G_DebugArc(vec3_t *param_1,float param_2,float param_3,float param_4,vec4_t *par
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-G_DebugPlane(vec2_t *param_1,float param_2,vec3_t *param_3,vec4_t *param_4,float param_5,int param_6
-            ,int param_7)
+G_DebugPlane(vec2_t *normal,float dist,vec3_t *origin,vec4_t *color,float size,int depthTest,
+            int duration)
 
 {
   float fVar1;
@@ -750,51 +749,51 @@ G_DebugPlane(vec2_t *param_1,float param_2,vec3_t *param_3,vec4_t *param_4,float
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_f8;
-  fVar1 = param_1->v[0];
-  fVar2 = param_1->v[1];
+  fVar1 = normal->v[0];
+  fVar2 = normal->v[1];
   fVar5 = SQRT(fVar2 * fVar2 + fVar1 * fVar1);
   auVar3 = vcmpss_avx(ZEXT416((uint)fVar5),ZEXT416(0x80000000),2);
   auVar3 = vblendvps_avx(ZEXT416((uint)fVar5),SUB6416(ZEXT464(0x3f800000),0),auVar3);
   fVar4 = 1.0 / auVar3._0_4_;
   fVar7 = fVar1 * fVar4;
   fVar4 = fVar2 * fVar4;
-  fVar6 = param_5 * 0.5;
-  fVar5 = (param_2 - (fVar2 * param_3->v[1] + fVar1 * param_3->v[0])) / fVar5;
-  local_c8.v[2] = fVar6 + param_3->v[2];
-  local_98.v[0] = fVar7 * fVar5 + param_3->v[0];
-  local_98.v[1] = fVar4 * fVar5 + param_3->v[1];
+  fVar6 = size * 0.5;
+  fVar5 = (dist - (fVar2 * origin->v[1] + fVar1 * origin->v[0])) / fVar5;
+  local_c8.v[2] = fVar6 + origin->v[2];
+  local_98.v[0] = fVar7 * fVar5 + origin->v[0];
+  local_98.v[1] = fVar4 * fVar5 + origin->v[1];
   local_c8.v[0] = fVar7 * -fVar5 + local_98.v[0];
   local_c8.v[1] = fVar4 * -fVar5 + local_98.v[1];
   local_98.v[2] = local_c8.v[2];
-  CL_AddDebugLine(&local_98,&local_c8,param_4,param_6,param_7,1);
+  CL_AddDebugLine(&local_98,&local_c8,color,depthTest,duration,1);
   local_b8.v[0] = -fVar4 * fVar6 + local_98.v[0];
   local_b8.v[1] = fVar7 * fVar6 + local_98.v[1];
-  local_c8.v[0] = -fVar4 * param_5 * -0.5 + local_98.v[0];
-  local_c8.v[1] = fVar7 * param_5 * -0.5 + local_98.v[1];
-  local_c8.v[2] = param_3->v[2];
+  local_c8.v[0] = -fVar4 * size * -0.5 + local_98.v[0];
+  local_c8.v[1] = fVar7 * size * -0.5 + local_98.v[1];
+  local_c8.v[2] = origin->v[2];
   local_b8.v[2] = local_c8.v[2];
-  CL_AddDebugLine(&local_b8,&local_c8,param_4,param_6,param_7,1);
-  local_b8.v[2] = param_5 + local_b8.v[2];
-  local_c8.v[2] = param_5 + local_c8.v[2];
-  CL_AddDebugLine(&local_b8,&local_c8,param_4,param_6,param_7,1);
+  CL_AddDebugLine(&local_b8,&local_c8,color,depthTest,duration,1);
+  local_b8.v[2] = size + local_b8.v[2];
+  local_c8.v[2] = size + local_c8.v[2];
+  CL_AddDebugLine(&local_b8,&local_c8,color,depthTest,duration,1);
   local_a8.v[0] = local_b8.v[0];
-  local_a8.v[2] = local_b8.v[2] - param_5;
+  local_a8.v[2] = local_b8.v[2] - size;
   local_a8.v[1] = local_b8.v[1];
-  CL_AddDebugLine(&local_b8,&local_a8,param_4,param_6,param_7,1);
+  CL_AddDebugLine(&local_b8,&local_a8,color,depthTest,duration,1);
   local_a8.v[0] = local_c8.v[0];
-  local_a8.v[2] = local_c8.v[2] - param_5;
+  local_a8.v[2] = local_c8.v[2] - size;
   local_a8.v[1] = local_c8.v[1];
-  CL_AddDebugLine(&local_c8,&local_a8,param_4,param_6,param_7,1);
+  CL_AddDebugLine(&local_c8,&local_a8,color,depthTest,duration,1);
   return;
 }
 
 
 // 141293460  G_DebugString  (game/g_debug.cpp:479)
 
-void __cdecl G_DebugString(vec3_t *param_1,vec4_t *param_2,float param_3,char *param_4,int param_5)
+void __cdecl G_DebugString(vec3_t *point,vec4_t *color,float scale,char *text,int duration)
 
 {
-  CL_AddDebugString(param_1,param_2,param_3,param_4,1,param_5);
+  CL_AddDebugString(point,color,scale,text,1,duration);
   return;
 }
 
@@ -804,7 +803,7 @@ void __cdecl G_DebugString(vec3_t *param_1,vec4_t *param_2,float param_3,char *p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl G_Debug2DRect(vec2_t *param_1,vec2_t *param_2,vec4_t *param_3,int param_4,int param_5)
+void __cdecl G_Debug2DRect(vec2_t *min,vec2_t *max,vec4_t *color,int depthTest,int duration)
 
 {
   undefined1 auVar1 [16];
@@ -816,22 +815,22 @@ void __cdecl G_Debug2DRect(vec2_t *param_1,vec2_t *param_2,vec4_t *param_3,int p
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  auVar1 = vunpcklps_avx(ZEXT416((uint)param_1->v[0]),ZEXT416((uint)param_1->v[1]));
+  auVar1 = vunpcklps_avx(ZEXT416((uint)min->v[0]),ZEXT416((uint)min->v[1]));
   local_58._0_8_ = auVar1._0_8_;
-  auVar1 = vunpcklps_avx(ZEXT416((uint)param_2->v[0]),ZEXT416((uint)param_1->v[1]));
+  auVar1 = vunpcklps_avx(ZEXT416((uint)max->v[0]),ZEXT416((uint)min->v[1]));
   local_58.v[2] = 0.0;
   local_4c._0_8_ = auVar1._0_8_;
-  auVar1 = vunpcklps_avx(ZEXT416((uint)param_2->v[0]),ZEXT416((uint)param_2->v[1]));
+  auVar1 = vunpcklps_avx(ZEXT416((uint)max->v[0]),ZEXT416((uint)max->v[1]));
   local_4c.v[2] = 0.0;
   local_40._0_8_ = auVar1._0_8_;
-  auVar1 = vunpcklps_avx(ZEXT416((uint)param_1->v[0]),ZEXT416((uint)param_2->v[1]));
+  auVar1 = vunpcklps_avx(ZEXT416((uint)min->v[0]),ZEXT416((uint)max->v[1]));
   local_40.v[2] = 0.0;
   local_34._0_8_ = auVar1._0_8_;
   local_34.v[2] = 0.0;
-  CL_AddDebugLine(&local_58,&local_4c,param_3,param_4,param_5,1);
-  CL_AddDebugLine(&local_4c,&local_40,param_3,param_4,param_5,1);
-  CL_AddDebugLine(&local_40,&local_34,param_3,param_4,param_5,1);
-  CL_AddDebugLine(&local_34,&local_58,param_3,param_4,param_5,1);
+  CL_AddDebugLine(&local_58,&local_4c,color,depthTest,duration,1);
+  CL_AddDebugLine(&local_4c,&local_40,color,depthTest,duration,1);
+  CL_AddDebugLine(&local_40,&local_34,color,depthTest,duration,1);
+  CL_AddDebugLine(&local_34,&local_58,color,depthTest,duration,1);
   return;
 }
 
@@ -841,8 +840,7 @@ void __cdecl G_Debug2DRect(vec2_t *param_1,vec2_t *param_2,vec4_t *param_3,int p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-G_DebugAxis(tmat33_t<vec3_t> *param_1,vec3_t *param_2,float param_3,int param_4,int param_5)
+void __cdecl G_DebugAxis(tmat33_t<vec3_t> *axes,vec3_t *pos,float length,int depthTest,int duration)
 
 {
   undefined1 auStackY_78 [32];
@@ -850,18 +848,18 @@ G_DebugAxis(tmat33_t<vec3_t> *param_1,vec3_t *param_2,float param_3,int param_4,
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_78;
-  local_48.v[0] = param_3 * *(float *)param_1 + param_2->v[0];
-  local_48.v[1] = param_3 * (param_1->_s_1).row0.v[1] + param_2->v[1];
-  local_48.v[2] = param_3 * (param_1->_s_1).row0.v[2] + param_2->v[2];
-  CL_AddDebugLine(param_2,&local_48,&colorRed,param_4,param_5,1);
-  local_48.v[0] = param_3 * param_1->m[1].v[0] + param_2->v[0];
-  local_48.v[1] = param_3 * (param_1->_s_1).row1.v[1] + param_2->v[1];
-  local_48.v[2] = param_3 * (param_1->_s_1).row1.v[2] + param_2->v[2];
-  CL_AddDebugLine(param_2,&local_48,&colorGreen,param_4,param_5,1);
-  local_48.v[0] = param_3 * param_1->m[2].v[0] + param_2->v[0];
-  local_48.v[1] = param_3 * (param_1->_s_1).row2.v[1] + param_2->v[1];
-  local_48.v[2] = param_3 * (param_1->_s_1).row2.v[2] + param_2->v[2];
-  CL_AddDebugLine(param_2,&local_48,&colorBlue,param_4,param_5,1);
+  local_48.v[0] = length * *(float *)axes + pos->v[0];
+  local_48.v[1] = length * (axes->_s_1).row0.v[1] + pos->v[1];
+  local_48.v[2] = length * (axes->_s_1).row0.v[2] + pos->v[2];
+  CL_AddDebugLine(pos,&local_48,&colorRed,depthTest,duration,1);
+  local_48.v[0] = length * axes->m[1].v[0] + pos->v[0];
+  local_48.v[1] = length * (axes->_s_1).row1.v[1] + pos->v[1];
+  local_48.v[2] = length * (axes->_s_1).row1.v[2] + pos->v[2];
+  CL_AddDebugLine(pos,&local_48,&colorGreen,depthTest,duration,1);
+  local_48.v[0] = length * axes->m[2].v[0] + pos->v[0];
+  local_48.v[1] = length * (axes->_s_1).row2.v[1] + pos->v[1];
+  local_48.v[2] = length * (axes->_s_1).row2.v[2] + pos->v[2];
+  CL_AddDebugLine(pos,&local_48,&colorBlue,depthTest,duration,1);
   return;
 }
 
@@ -873,8 +871,8 @@ G_DebugAxis(tmat33_t<vec3_t> *param_1,vec3_t *param_2,float param_3,int param_4,
 
 void __cdecl
 G_DebugAxisWithColor
-          (tmat33_t<vec3_t> *param_1,vec3_t *param_2,float param_3,float param_4,int param_5,
-          int param_6)
+          (tmat33_t<vec3_t> *axes,vec3_t *pos,float length,float colorScale,int depthTest,
+          int duration)
 
 {
   float fVar1;
@@ -886,7 +884,7 @@ G_DebugAxisWithColor
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_98;
-  fVar1 = I_fclamp(param_4,0.0,2.0);
+  fVar1 = I_fclamp(colorScale,0.0,2.0);
   local_58.v[3] = 1.0;
   local_48.v[3] = 1.0;
   local_38.v[3] = 1.0;
@@ -913,18 +911,18 @@ G_DebugAxisWithColor
     local_38.v[0] = fVar1 * 0.0;
     local_38.v[1] = fVar1 * 0.0;
   }
-  local_68.v[0] = param_3 * *(float *)param_1 + param_2->v[0];
-  local_68.v[1] = param_3 * (param_1->_s_1).row0.v[1] + param_2->v[1];
-  local_68.v[2] = param_3 * (param_1->_s_1).row0.v[2] + param_2->v[2];
-  CL_AddDebugLine(param_2,&local_68,&local_58,param_5,param_6,1);
-  local_68.v[0] = param_3 * param_1->m[1].v[0] + param_2->v[0];
-  local_68.v[1] = param_3 * (param_1->_s_1).row1.v[1] + param_2->v[1];
-  local_68.v[2] = param_3 * (param_1->_s_1).row1.v[2] + param_2->v[2];
-  CL_AddDebugLine(param_2,&local_68,&local_48,param_5,param_6,1);
-  local_68.v[0] = param_3 * param_1->m[2].v[0] + param_2->v[0];
-  local_68.v[1] = param_3 * (param_1->_s_1).row2.v[1] + param_2->v[1];
-  local_68.v[2] = param_3 * (param_1->_s_1).row2.v[2] + param_2->v[2];
-  CL_AddDebugLine(param_2,&local_68,&local_38,param_5,param_6,1);
+  local_68.v[0] = length * *(float *)axes + pos->v[0];
+  local_68.v[1] = length * (axes->_s_1).row0.v[1] + pos->v[1];
+  local_68.v[2] = length * (axes->_s_1).row0.v[2] + pos->v[2];
+  CL_AddDebugLine(pos,&local_68,&local_58,depthTest,duration,1);
+  local_68.v[0] = length * axes->m[1].v[0] + pos->v[0];
+  local_68.v[1] = length * (axes->_s_1).row1.v[1] + pos->v[1];
+  local_68.v[2] = length * (axes->_s_1).row1.v[2] + pos->v[2];
+  CL_AddDebugLine(pos,&local_68,&local_48,depthTest,duration,1);
+  local_68.v[0] = length * axes->m[2].v[0] + pos->v[0];
+  local_68.v[1] = length * (axes->_s_1).row2.v[1] + pos->v[1];
+  local_68.v[2] = length * (axes->_s_1).row2.v[2] + pos->v[2];
+  CL_AddDebugLine(pos,&local_68,&local_38,depthTest,duration,1);
   return;
 }
 
@@ -933,11 +931,11 @@ G_DebugAxisWithColor
 
 void __cdecl
 G_DebugPolyWithDuration
-          (int param_1,vec3_t *param_2,vec4_t *param_3,bool param_4,bool param_5,bool param_6,
-          int param_7)
+          (int pointCount,vec3_t *points,vec4_t *color,bool drawOutline,bool drawBackFace,
+          bool depthTest,int duration)
 
 {
-  CL_AddDebugPoly(param_1,param_2,param_3,param_4,param_5,param_6,param_7,true);
+  CL_AddDebugPoly(pointCount,points,color,drawOutline,drawBackFace,depthTest,duration,true);
   return;
 }
 
@@ -946,12 +944,12 @@ G_DebugPolyWithDuration
 
 void __cdecl
 G_DebugPolyWithTransformAndDuration
-          (int param_1,vec3_t *param_2,tmat43_t<vec3_t> *param_3,vec4_t *param_4,bool param_5,
-          bool param_6,bool param_7,int param_8)
+          (int pointCount,vec3_t *points,tmat43_t<vec3_t> *transform,vec4_t *color,bool drawOutline,
+          bool drawBackFace,bool depthTest,int duration)
 
 {
-  CL_AddDebugPolyWithTransform(param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,true)
-  ;
+  CL_AddDebugPolyWithTransform
+            (pointCount,points,transform,color,drawOutline,drawBackFace,depthTest,duration,true);
   return;
 }
 
@@ -962,32 +960,33 @@ G_DebugPolyWithTransformAndDuration
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl DrawBrushPoly(int param_1,vec3_t *param_2,vec4_t *param_3,bool param_4,vec4_t *param_5)
+void __cdecl
+DrawBrushPoly(int numPoints,vec3_t *points,vec4_t *color,bool drawSolid,vec4_t *interiorColor)
 
 {
-  vec3_t *pvVar1;
-  int iVar2;
+  vec3_t *in1;
+  int iVar1;
   undefined1 auStackY_b8 [32];
   vec3_t local_68;
   vec3_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  iVar2 = 0;
-  pvVar1 = param_2;
-  if (0 < param_1) {
+  iVar1 = 0;
+  in1 = points;
+  if (0 < numPoints) {
     do {
-      MatrixTransformVector43(pvVar1,&g_debugDrawBrushInfo.transform,&local_58);
-      iVar2 = iVar2 + 1;
-      MatrixTransformVector43(param_2 + iVar2 % param_1,&g_debugDrawBrushInfo.transform,&local_68);
-      CL_AddDebugLine(&local_58,&local_68,param_3,g_debugDrawBrushInfo.depthTest,
+      MatrixTransformVector43(in1,&g_debugDrawBrushInfo.transform,&local_58);
+      iVar1 = iVar1 + 1;
+      MatrixTransformVector43(points + iVar1 % numPoints,&g_debugDrawBrushInfo.transform,&local_68);
+      CL_AddDebugLine(&local_58,&local_68,color,g_debugDrawBrushInfo.depthTest,
                       g_debugDrawBrushInfo.duration,1);
-      pvVar1 = pvVar1 + 1;
-    } while (iVar2 < param_1);
+      in1 = in1 + 1;
+    } while (iVar1 < numPoints);
   }
-  if (param_4) {
+  if (drawSolid) {
     CL_AddDebugPolyWithTransform
-              (param_1,param_2,&g_debugDrawBrushInfo.transform,param_5,false,false,
+              (numPoints,points,&g_debugDrawBrushInfo.transform,interiorColor,false,false,
                g_debugDrawBrushInfo.depthTest != 0,g_debugDrawBrushInfo.duration,true);
   }
   return;
@@ -1015,20 +1014,22 @@ void __cdecl DrawBrushPoly(int param_1,vec3_t *param_2,vec4_t *param_3,bool para
 
 void __cdecl
 G_DebugDrawTriggerModel
-          (gentity_s *param_1,vec4_t *param_2,int param_3,int param_4,bool param_5,vec4_t *param_6)
+          (gentity_s *entity,vec4_t *color,int depthTest,int duration,bool drawSolid,
+          vec4_t *interiorColor)
 
 {
-  MapTriggers *pMVar1;
-  TriggerModel *pTVar2;
+  MapTriggers *triggerSrc;
+  TriggerModel *trigger;
   
-  pMVar1 = CM_TriggerSource((param_1->s).index.brushModel);
-  pTVar2 = CM_GetTriggerModel((param_1->s).index.brushModel);
-  AnglesToAxis(&(param_1->r).currentAngles,(tmat33_t<vec3_t> *)&g_debugDrawBrushInfo.transform);
-  g_debugDrawBrushInfo.transform._36_4_ = (param_1->r).currentOrigin.v[0];
-  g_debugDrawBrushInfo.transform._40_4_ = (param_1->r).currentOrigin.v[1];
-  g_debugDrawBrushInfo.transform._44_4_ = (param_1->r).currentOrigin.v[2];
-  g_debugDrawBrushInfo.depthTest = param_3;
-  CM_ShowTriggerModelCollision(pMVar1,pTVar2,&vec3_origin,param_2,param_5,param_6,DrawBrushPoly);
+  triggerSrc = CM_TriggerSource((entity->s).index.brushModel);
+  trigger = CM_GetTriggerModel((entity->s).index.brushModel);
+  AnglesToAxis(&(entity->r).currentAngles,(tmat33_t<vec3_t> *)&g_debugDrawBrushInfo.transform);
+  g_debugDrawBrushInfo.transform._36_4_ = (entity->r).currentOrigin.v[0];
+  g_debugDrawBrushInfo.transform._40_4_ = (entity->r).currentOrigin.v[1];
+  g_debugDrawBrushInfo.transform._44_4_ = (entity->r).currentOrigin.v[2];
+  g_debugDrawBrushInfo.depthTest = depthTest;
+  CM_ShowTriggerModelCollision
+            (triggerSrc,trigger,&vec3_origin,color,drawSolid,interiorColor,DrawBrushPoly);
   return;
 }
 
@@ -1054,7 +1055,8 @@ G_DebugDrawTriggerModel
 
 void __cdecl
 G_DrawTriggerGeometry
-          (gentity_s *param_1,vec4_t *param_2,int param_3,int param_4,bool param_5,vec4_t *param_6)
+          (gentity_s *ent,vec4_t *color,int depthTest,int duration,bool drawSolid,
+          vec4_t *interiorColor)
 
 {
   float fVar1;
@@ -1067,30 +1069,30 @@ G_DrawTriggerGeometry
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_a8;
-  _Str2 = SL_ConvertToString(param_1->classname);
+  _Str2 = SL_ConvertToString(ent->classname);
   if (_Str2 != (char *)0x0) {
     iVar2 = strncmp("trigger_radius",_Str2,0xe);
     if (iVar2 == 0) {
-      local_78.v[1] = (param_1->r).currentOrigin.v[1];
-      local_78.v[0] = (param_1->r).currentOrigin.v[0];
-      local_78.v[2] = (param_1->r).currentOrigin.v[2];
-      local_68.v[2] = (param_1->r).box.halfSize.v[2] * 2.0 + local_78.v[2];
+      local_78.v[1] = (ent->r).currentOrigin.v[1];
+      local_78.v[0] = (ent->r).currentOrigin.v[0];
+      local_78.v[2] = (ent->r).currentOrigin.v[2];
+      local_68.v[2] = (ent->r).box.halfSize.v[2] * 2.0 + local_78.v[2];
       local_68.v[0] = local_78.v[0];
       local_68.v[1] = local_78.v[1];
-      G_DebugCylinder(&local_78,&local_68,(param_1->r).box.halfSize.v[0],param_2,param_3,param_4);
+      G_DebugCylinder(&local_78,&local_68,(ent->r).box.halfSize.v[0],color,depthTest,duration);
     }
     else {
       iVar2 = strncmp("trigger_rotatable_radius",_Str2,0x18);
       if (iVar2 == 0) {
-        AnglesToAxis(&(param_1->r).currentAngles,&local_58);
-        local_78.v[0] = (param_1->r).currentOrigin.v[0];
-        local_78.v[1] = (param_1->r).currentOrigin.v[1];
-        local_78.v[2] = (param_1->r).currentOrigin.v[2];
-        fVar1 = (param_1->r).box.halfSize.v[2] * 2.0;
+        AnglesToAxis(&(ent->r).currentAngles,&local_58);
+        local_78.v[0] = (ent->r).currentOrigin.v[0];
+        local_78.v[1] = (ent->r).currentOrigin.v[1];
+        local_78.v[2] = (ent->r).currentOrigin.v[2];
+        fVar1 = (ent->r).box.halfSize.v[2] * 2.0;
         local_68.v[0] = fVar1 * (float)local_58._24_4_ + local_78.v[0];
         local_68.v[1] = fVar1 * (float)local_58._28_4_ + local_78.v[1];
         local_68.v[2] = fVar1 * (float)local_58._32_4_ + local_78.v[2];
-        G_DebugCylinder(&local_78,&local_68,(param_1->r).box.halfSize.v[0],param_2,param_3,param_4);
+        G_DebugCylinder(&local_78,&local_68,(ent->r).box.halfSize.v[0],color,depthTest,duration);
       }
       else {
         iVar2 = strncmp("trigger_disk",_Str2,0xc);
@@ -1098,15 +1100,15 @@ G_DrawTriggerGeometry
           local_78.v[0] = 0.0;
           local_78.v[1] = 0.0;
           local_78.v[2] = 1.0;
-          G_DebugCircleEx(&(param_1->r).currentOrigin,(param_1->r).box.halfSize.v[0],&local_78,
-                          param_2,param_3,param_4);
+          G_DebugCircleEx(&(ent->r).currentOrigin,(ent->r).box.halfSize.v[0],&local_78,color,
+                          depthTest,duration);
         }
         else {
           iVar2 = strncmp("trigger_",_Str2,8);
           if ((iVar2 != 0) && (iVar2 = strncmp("info_volume",_Str2,0xb), iVar2 != 0)) {
             return;
           }
-          G_DebugDrawTriggerModel(param_1,param_2,param_3,param_4,param_5,param_6);
+          G_DebugDrawTriggerModel(ent,color,depthTest,duration,drawSolid,interiorColor);
         }
       }
     }
@@ -1118,12 +1120,12 @@ G_DrawTriggerGeometry
 // 141290030  FX_IsValidFxId  (effectscore/fx_shared.h:670)
 // global ms_data 148a886f8 HighGlobal int (4)
 
-bool __cdecl FX_IsValidFxId(int param_1)
+bool __cdecl FX_IsValidFxId(int fxId)
 
 {
   bool bVar1;
   
-  if (0 < param_1) {
+  if (0 < fxId) {
     bVar1 = BgDynamicLimits::IsValidGameMode();
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1131,7 +1133,7 @@ bool __cdecl FX_IsValidFxId(int param_1)
                          ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                          "%s\n\tAccessing BgDynamicLimits during invalid game mode");
     }
-    if (param_1 < BgDynamicLimits::ms_data.m_effectNamesCount) {
+    if (fxId < BgDynamicLimits::ms_data.m_effectNamesCount) {
       return true;
     }
   }
@@ -1188,56 +1190,56 @@ bool __cdecl FX_IsValidFxId(int param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_DrawTriggers(trigger_draw_type_t param_1)
+void __cdecl G_DrawTriggers(trigger_draw_type_t drawType)
 
 {
-  vec3_t *pvVar1;
+  vec3_t *point;
+  float fVar1;
   float fVar2;
-  float fVar3;
-  bool bVar4;
-  char *pcVar5;
-  undefined1 auVar6 [16];
-  float fVar7;
-  dvar_t *pdVar8;
-  dvar_t *pdVar9;
-  bool bVar10;
-  uint uVar11;
-  uint uVar12;
+  bool drawSolid;
+  char *str;
+  undefined1 auVar3 [16];
+  float fVar4;
+  dvar_t *pdVar5;
+  dvar_t *pdVar6;
+  bool bVar7;
+  uint uVar8;
+  uint uVar9;
+  float fVar10;
+  scr_string_t stringValue;
+  cg_t *pcVar11;
+  gentity_s *pgVar12;
+  scrContext_t *scrContext;
   float fVar13;
-  scr_string_t sVar14;
-  cg_t *pcVar15;
-  gentity_s *pgVar16;
-  scrContext_t *psVar17;
-  float fVar18;
-  float fVar19;
-  uint uVar20;
-  RefdefViewOrg *pRVar21;
-  gentity_s *pgVar22;
-  ulonglong uVar23;
-  gentity_s *pgVar24;
-  ulonglong uVar25;
-  longlong lVar26;
-  float fVar27;
-  float fVar28;
-  float fVar29;
-  undefined1 auVar30 [16];
+  float fVar14;
+  uint uVar15;
+  RefdefViewOrg *pRVar16;
+  gentity_s *ent;
+  ulonglong uVar17;
+  gentity_s *ent_00;
+  ulonglong uVar18;
+  longlong lVar19;
+  float fVar20;
+  float fVar21;
+  float fVar22;
+  undefined1 auVar23 [16];
   undefined1 in_ZMM7 [64];
-  float fVar32;
-  undefined1 auVar33 [64];
-  undefined1 auVar34 [64];
-  undefined1 auVar35 [64];
+  float fVar25;
+  undefined1 auVar26 [64];
+  undefined1 auVar27 [64];
+  undefined1 auVar28 [64];
   undefined1 auStackY_178 [32];
   vec4_t local_108;
   vec4_t local_f8;
   vec4_t local_e8;
   ulonglong local_d8;
   undefined1 local_48 [16];
-  undefined1 auVar31 [64];
+  undefined1 auVar24 [64];
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_178;
-  auVar34 = ZEXT464(0x3f51b3f2);
-  pgVar22 = (gentity_s *)0x0;
-  sVar14 = 0;
+  auVar27 = ZEXT464(0x3f51b3f2);
+  ent = (gentity_s *)0x0;
+  stringValue = 0;
   local_f8._0_1_ = 'f';
   local_f8._1_1_ = 'f';
   local_f8._2_1_ = 'f';
@@ -1249,69 +1251,69 @@ void __cdecl G_DrawTriggers(trigger_draw_type_t param_1)
   local_f8._8_8_ = 0x3f8000003f666666;
   local_e8._0_8_ = 0x3f8000003f800000;
   local_e8._8_8_ = 0x3f8000003f800000;
-  auVar33 = ZEXT1264(ZEXT812(0));
+  auVar26 = ZEXT1264(ZEXT812(0));
   if (0 < cg_t::ms_allocatedCount) {
-    pcVar15 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-    if (pcVar15 == (cg_t *)0xffffffffffff96d0) {
+    pcVar11 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
+    if (pcVar11 == (cg_t *)0xffffffffffff96d0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x524,
                          ASSERT_TYPE_ASSERT,"(refdefView)","%s");
     }
-    uVar20 = (pcVar15->refdef).view.refdefViewOrg_aab;
-    pRVar21 = &(pcVar15->refdef).view.org;
-    if (pRVar21 == (RefdefViewOrg *)0x0) {
+    uVar15 = (pcVar11->refdef).view.refdefViewOrg_aab;
+    pRVar16 = &(pcVar11->refdef).view.org;
+    if (pRVar16 == (RefdefViewOrg *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\renderer\\tr_types.h",0x504,
                          ASSERT_TYPE_ASSERT,"(viewOrg)","%s");
     }
-    uVar11 = (uint)pRVar21 ^ uVar20;
-    uVar12 = (int)pcVar15 + 0x693cU ^ uVar20;
-    fVar18 = (float)((uVar11 + 2) * uVar11 ^ (uint)(pRVar21->org).v[0]);
-    fVar19 = (float)((uVar12 + 2) * uVar12 ^ (uint)(pcVar15->refdef).view.org.org.v[1]);
-    uVar20 = (int)pcVar15 + 0x6940U ^ uVar20;
-    fVar13 = (float)((uVar20 + 2) * uVar20 ^ (uint)(pcVar15->refdef).view.org.org.v[2]);
-    pcVar15 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-    pdVar8 = DVARSTR_trigger_drawTargetName;
-    fVar29 = *(float *)&(pcVar15->refdef).view.axis;
-    fVar2 = *(float *)((longlong)&(pcVar15->refdef).view.axis + 4);
-    fVar3 = *(float *)((longlong)&(pcVar15->refdef).view.axis + 8);
+    uVar8 = (uint)pRVar16 ^ uVar15;
+    uVar9 = (int)pcVar11 + 0x693cU ^ uVar15;
+    fVar13 = (float)((uVar8 + 2) * uVar8 ^ (uint)(pRVar16->org).v[0]);
+    fVar14 = (float)((uVar9 + 2) * uVar9 ^ (uint)(pcVar11->refdef).view.org.org.v[1]);
+    uVar15 = (int)pcVar11 + 0x6940U ^ uVar15;
+    fVar10 = (float)((uVar15 + 2) * uVar15 ^ (uint)(pcVar11->refdef).view.org.org.v[2]);
+    pcVar11 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
+    pdVar5 = DVARSTR_trigger_drawTargetName;
+    fVar22 = *(float *)&(pcVar11->refdef).view.axis;
+    fVar1 = *(float *)((longlong)&(pcVar11->refdef).view.axis + 4);
+    fVar2 = *(float *)((longlong)&(pcVar11->refdef).view.axis + 8);
     if (DVARSTR_trigger_drawTargetName == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARSTR_trigger_drawTargetName);
-    pcVar5 = (pdVar8->current).string;
-    if (*pcVar5 != '\0') {
-      sVar14 = SL_GetString(pcVar5,0);
+    str = (pdVar5->current).string;
+    if (*str != '\0') {
+      stringValue = SL_GetString(str,0);
     }
-    pdVar8 = DVARBOOL_trigger_drawSolid;
+    pdVar5 = DVARBOOL_trigger_drawSolid;
     if (DVARBOOL_trigger_drawSolid == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_trigger_drawSolid);
-    pdVar9 = DVARVEC4_trigger_drawSolidColor;
-    bVar4 = (pdVar8->current).enabled;
+    pdVar6 = DVARVEC4_trigger_drawSolidColor;
+    drawSolid = (pdVar5->current).enabled;
     if (DVARVEC4_trigger_drawSolidColor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2e5,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARVEC4_trigger_drawSolidColor);
-    local_108.v[0] = (float)(pdVar9->current).integer;
-    uVar23 = (ulonglong)level.maxclients;
-    local_108.v[1] = *(float *)((longlong)&pdVar9->current + 4);
-    local_108.v[2] = *(float *)((longlong)&pdVar9->current + 8);
-    local_108.v[3] = *(float *)((longlong)&pdVar9->current + 0xc);
+    local_108.v[0] = (float)(pdVar6->current).integer;
+    uVar17 = (ulonglong)level.maxclients;
+    local_108.v[1] = *(float *)((longlong)&pdVar6->current + 4);
+    local_108.v[2] = *(float *)((longlong)&pdVar6->current + 8);
+    local_108.v[3] = *(float *)((longlong)&pdVar6->current + 0xc);
     if (level.maxclients < level.num_entities) {
       local_48 = in_ZMM7._0_16_;
-      auVar35 = ZEXT464(0x3f800000);
-      lVar26 = uVar23 * 0x5b0;
-      uVar25 = uVar23;
+      auVar28 = ZEXT464(0x3f800000);
+      lVar19 = uVar17 * 0x5b0;
+      uVar18 = uVar17;
       do {
-        if (0x7ff < (uint)uVar23) {
+        if (0x7ff < (uint)uVar17) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                              ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )"
@@ -1322,7 +1324,7 @@ void __cdecl G_DrawTriggers(trigger_draw_type_t param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar26] != g_entityIsInUse[uVar25])
+        if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar19] != g_entityIsInUse[uVar18])
         {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
@@ -1330,23 +1332,23 @@ void __cdecl G_DrawTriggers(trigger_draw_type_t param_1)
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if (g_entityIsInUse[uVar25] != '\0') {
-          pgVar24 = (gentity_s *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + lVar26);
-          bVar10 = G_IsTriggerModelType(pgVar24);
-          pdVar8 = DVARINT_trigger_drawDistance;
-          if ((bVar10) && ((sVar14 == 0 || (sVar14 == pgVar24->targetname)))) {
-            pvVar1 = &(pgVar24->r).currentOrigin;
-            fVar28 = pvVar1->v[0] - fVar18;
-            fVar32 = (pgVar24->r).currentOrigin.v[1] - fVar19;
-            fVar7 = (pgVar24->r).currentOrigin.v[2] - fVar13;
-            auVar30 = ZEXT416((uint)SQRT(fVar32 * fVar32 + fVar28 * fVar28 + fVar7 * fVar7));
-            auVar31 = ZEXT1664(auVar30);
-            auVar6 = vcmpss_avx(auVar30,ZEXT416(0x80000000),2);
-            auVar6 = vblendvps_avx(auVar30,auVar35._0_16_,auVar6);
-            fVar27 = auVar35._0_4_ / auVar6._0_4_;
-            fVar28 = fVar27 * fVar28;
-            fVar32 = fVar27 * fVar32;
-            fVar27 = fVar27 * fVar7;
+        if (g_entityIsInUse[uVar18] != '\0') {
+          ent_00 = (gentity_s *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + lVar19);
+          bVar7 = G_IsTriggerModelType(ent_00);
+          pdVar5 = DVARINT_trigger_drawDistance;
+          if ((bVar7) && ((stringValue == 0 || (stringValue == ent_00->targetname)))) {
+            point = &(ent_00->r).currentOrigin;
+            fVar21 = point->v[0] - fVar13;
+            fVar25 = (ent_00->r).currentOrigin.v[1] - fVar14;
+            fVar4 = (ent_00->r).currentOrigin.v[2] - fVar10;
+            auVar23 = ZEXT416((uint)SQRT(fVar25 * fVar25 + fVar21 * fVar21 + fVar4 * fVar4));
+            auVar24 = ZEXT1664(auVar23);
+            auVar3 = vcmpss_avx(auVar23,ZEXT416(0x80000000),2);
+            auVar3 = vblendvps_avx(auVar23,auVar28._0_16_,auVar3);
+            fVar20 = auVar28._0_4_ / auVar3._0_4_;
+            fVar21 = fVar20 * fVar21;
+            fVar25 = fVar20 * fVar25;
+            fVar20 = fVar20 * fVar4;
             if (DVARINT_trigger_drawDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1354,21 +1356,21 @@ void __cdecl G_DrawTriggers(trigger_draw_type_t param_1)
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DVARINT_trigger_drawDistance);
-            if (auVar31._0_4_ <= (float)(pdVar8->current).integer) {
-              CL_AddDebugStar(pvVar1,&colorRed,0,0x14,1);
-              pdVar8 = DVARBOOL_trigger_drawDepthTest;
-              fVar28 = fVar28 * fVar29 + fVar32 * fVar2 + fVar27 * fVar3;
-              auVar6 = vcmpss_avx(auVar34._0_16_,ZEXT416((uint)fVar28),1);
-              auVar6 = vblendvps_avx(auVar33._0_16_,auVar31._0_16_,auVar6);
-              pgVar16 = pgVar24;
-              if (fVar28 <= auVar34._0_4_) {
-                pgVar16 = pgVar22;
+            if (auVar24._0_4_ <= (float)(pdVar5->current).integer) {
+              CL_AddDebugStar(point,&colorRed,0,0x14,1);
+              pdVar5 = DVARBOOL_trigger_drawDepthTest;
+              fVar21 = fVar21 * fVar22 + fVar25 * fVar1 + fVar20 * fVar2;
+              auVar3 = vcmpss_avx(auVar27._0_16_,ZEXT416((uint)fVar21),1);
+              auVar3 = vblendvps_avx(auVar26._0_16_,auVar24._0_16_,auVar3);
+              pgVar12 = ent_00;
+              if (fVar21 <= auVar27._0_4_) {
+                pgVar12 = ent;
               }
-              auVar30 = vmaxss_avx(ZEXT416((uint)fVar28),auVar34._0_16_);
-              auVar34 = ZEXT1664(auVar30);
-              auVar33 = ZEXT1664(auVar6);
-              pgVar22 = pgVar16;
-              if (param_1 == TRIGGER_DRAW_ALL) {
+              auVar23 = vmaxss_avx(ZEXT416((uint)fVar21),auVar27._0_16_);
+              auVar27 = ZEXT1664(auVar23);
+              auVar26 = ZEXT1664(auVar3);
+              ent = pgVar12;
+              if (drawType == TRIGGER_DRAW_ALL) {
                 if (DVARBOOL_trigger_drawDepthTest == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4
@@ -1377,19 +1379,20 @@ void __cdecl G_DrawTriggers(trigger_draw_type_t param_1)
                 }
                 Dvar_CheckFrontendServerThread(DVARBOOL_trigger_drawDepthTest);
                 G_DrawTriggerGeometry
-                          (pgVar24,&local_f8,(uint)(pdVar8->current).color[0],0,bVar4,&local_108);
+                          (ent_00,&local_f8,(uint)(pdVar5->current).color[0],0,drawSolid,&local_108)
+                ;
               }
             }
           }
         }
-        pdVar8 = DVARBOOL_trigger_drawDepthTest;
-        uVar20 = (uint)uVar23 + 1;
-        uVar23 = (ulonglong)uVar20;
-        uVar25 = uVar25 + 1;
-        lVar26 = lVar26 + 0x5b0;
-      } while ((int)uVar20 < level.num_entities);
-      if (pgVar22 != (gentity_s *)0x0) {
-        if (param_1 == TRIGGER_DRAW_SELECTED) {
+        pdVar5 = DVARBOOL_trigger_drawDepthTest;
+        uVar15 = (uint)uVar17 + 1;
+        uVar17 = (ulonglong)uVar15;
+        uVar18 = uVar18 + 1;
+        lVar19 = lVar19 + 0x5b0;
+      } while ((int)uVar15 < level.num_entities);
+      if (ent != (gentity_s *)0x0) {
+        if (drawType == TRIGGER_DRAW_SELECTED) {
           if (DVARBOOL_trigger_drawDepthTest == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -1398,21 +1401,21 @@ void __cdecl G_DrawTriggers(trigger_draw_type_t param_1)
           }
           Dvar_CheckFrontendServerThread(DVARBOOL_trigger_drawDepthTest);
           G_DrawTriggerGeometry
-                    (pgVar22,&local_f8,(uint)(pdVar8->current).color[0],0,bVar4,&local_108);
+                    (ent,&local_f8,(uint)(pdVar5->current).color[0],0,drawSolid,&local_108);
         }
-        if (10.0 <= auVar33._0_4_) {
-          fVar29 = auVar33._0_4_ * 0.00175;
+        if (10.0 <= auVar26._0_4_) {
+          fVar22 = auVar26._0_4_ * 0.00175;
         }
         else {
-          fVar29 = 0.0175;
+          fVar22 = 0.0175;
         }
-        psVar17 = ScriptContext_Server();
+        scrContext = ScriptContext_Server();
         Scr_DrawDebugVariablesForEntity
-                  (psVar17,(int)(pgVar22->s).number,&(pgVar22->r).currentOrigin,&local_e8,fVar29);
+                  (scrContext,(int)(ent->s).number,&(ent->r).currentOrigin,&local_e8,fVar22);
       }
     }
-    if (*pcVar5 != '\0') {
-      SL_RemoveRefToString(sVar14);
+    if (*str != '\0') {
+      SL_RemoveRefToString(stringValue);
     }
   }
   return;
@@ -1436,14 +1439,14 @@ void __cdecl G_DrawTriggers(trigger_draw_type_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_DebugDrawVolumeModel(gentity_s *param_1,vec4_t *param_2,int param_3,int param_4)
+void __cdecl G_DebugDrawVolumeModel(gentity_s *entity,vec4_t *color,int depthTest,int duration)
 
 {
   uchar uVar1;
   
-  uVar1 = (param_1->r).modelType;
+  uVar1 = (entity->r).modelType;
   if (uVar1 == '\x04') {
-    G_DebugDrawTriggerModel(param_1,param_2,param_3,param_4,false,&colorWhite);
+    G_DebugDrawTriggerModel(entity,color,depthTest,duration,false,&colorWhite);
   }
   else if (uVar1 != '\x05') {
                     /* WARNING: Subroutine does not return */
@@ -1491,17 +1494,19 @@ void __cdecl G_DebugDrawVolumeModel(gentity_s *param_1,vec4_t *param_2,int param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_Debug_EntInfoLine(int param_1,vec3_t *param_2,int param_3,char *param_4,uint param_5)
+void __cdecl
+G_Debug_EntInfoLine(int entNum,vec3_t *viewpos,int filterClientIndex,char *outputString,
+                   uint outputStringSize)
 
 {
-  int iVar1;
-  bool bVar2;
-  gentity_s *pgVar3;
-  XModel *pXVar4;
+  int fxId;
+  bool bVar1;
+  gentity_s *ent;
+  XModel *pXVar2;
   GWeaponMap *this;
-  Weapon *pWVar5;
-  GConfigStrings *pGVar6;
-  scrContext_t *psVar7;
+  Weapon *r_weapon;
+  GConfigStrings *pGVar3;
+  scrContext_t *scrContext;
   undefined1 auStackY_758 [32];
   char local_660 [8];
   char local_658 [512];
@@ -1509,30 +1514,29 @@ void __cdecl G_Debug_EntInfoLine(int param_1,vec3_t *param_2,int param_3,char *p
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_758;
-  pgVar3 = G_GetGEntity(param_1);
-  if ((ushort)((pgVar3->s).eType - ET_FX) < 2) {
-    iVar1 = (pgVar3->s).staticState.mover.moverFlags;
-    bVar2 = FX_IsValidFxId(iVar1);
-    if (bVar2) {
-      pGVar6 = GConfigStrings::GetConfigStringSystem();
-      (**(code **)((longlong)*pGVar6 + 0x68))(pGVar6,iVar1,local_658,0x200);
+  ent = G_GetGEntity(entNum);
+  if ((ushort)((ent->s).eType - ET_FX) < 2) {
+    fxId = (ent->s).staticState.mover.moverFlags;
+    bVar1 = FX_IsValidFxId(fxId);
+    if (bVar1) {
+      pGVar3 = GConfigStrings::GetConfigStringSystem();
+      (**(code **)((longlong)*pGVar3 + 0x68))(pGVar3,fxId,local_658,0x200);
     }
   }
-  else if (pgVar3->model == 0) {
-    if ((pgVar3->s).weaponHandle.m_mapEntryId == 0) {
+  else if (ent->model == 0) {
+    if ((ent->s).weaponHandle.m_mapEntryId == 0) {
       local_658[0] = '\0';
     }
     else {
       this = GWeaponMap::GetInstance();
-      pWVar5 = BgWeaponMap::GetWeapon
-                         ((BgWeaponMap *)this,(BgWeaponHandle)(pgVar3->s).weaponHandle.m_mapEntryId)
-      ;
-      BG_GetWeaponName(pWVar5,local_658,0x200);
+      r_weapon = BgWeaponMap::GetWeapon
+                           ((BgWeaponMap *)this,(BgWeaponHandle)(ent->s).weaponHandle.m_mapEntryId);
+      BG_GetWeaponName(r_weapon,local_658,0x200);
     }
   }
   else {
-    pXVar4 = G_Utils_GetModel((uint)pgVar3->model);
-    Core_strcpy(local_658,0x200,pXVar4->name);
+    pXVar2 = G_Utils_GetModel((uint)ent->model);
+    Core_strcpy(local_658,0x200,pXVar2->name);
   }
   if (GUtils::ms_gUtils == (GUtils *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1540,39 +1544,39 @@ void __cdecl G_Debug_EntInfoLine(int param_1,vec3_t *param_2,int param_3,char *p
                        ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
   }
   (**(code **)(GUtils::ms_gUtils->_padding_ + 0xe8))();
-  BG_GetEntityTypeName((pgVar3->s).eType);
-  if (pgVar3->classname != 0) {
-    SL_ConvertToString(pgVar3->classname);
+  BG_GetEntityTypeName((ent->s).eType);
+  if (ent->classname != 0) {
+    SL_ConvertToString(ent->classname);
   }
-  if (pgVar3->script_classname != 0) {
-    SL_ConvertToString(pgVar3->script_classname);
+  if (ent->script_classname != 0) {
+    SL_ConvertToString(ent->script_classname);
   }
-  if (pgVar3->script_noteworthy != 0) {
-    SL_ConvertToString(pgVar3->script_noteworthy);
+  if (ent->script_noteworthy != 0) {
+    SL_ConvertToString(ent->script_noteworthy);
   }
-  if (pgVar3->script_linkName != 0) {
-    SL_ConvertToString(pgVar3->script_linkName);
+  if (ent->script_linkName != 0) {
+    SL_ConvertToString(ent->script_linkName);
   }
-  if (pgVar3->script_linkto != 0) {
-    SL_ConvertToString(pgVar3->script_linkto);
+  if (ent->script_linkto != 0) {
+    SL_ConvertToString(ent->script_linkto);
   }
-  if (pgVar3->targetname != 0) {
-    SL_ConvertToString(pgVar3->targetname);
+  if (ent->targetname != 0) {
+    SL_ConvertToString(ent->targetname);
   }
-  if (pgVar3->target != 0) {
-    SL_ConvertToString(pgVar3->target);
+  if (ent->target != 0) {
+    SL_ConvertToString(ent->target);
   }
-  if (pgVar3->tagInfo == (EntityTagInfo *)0x0) {
+  if (ent->tagInfo == (EntityTagInfo *)0x0) {
     local_660[0] = '\0';
   }
   else {
     Com_sprintf(local_660,5,"%i");
   }
-  bVar2 = Com_GameMode_SupportsFeature(SNAPSHOTS_MULTIPLAYER);
-  if (bVar2) {
-    bVar2 = SV_SnapshotMP_CanClientsSeeEntity(pgVar3);
-    if ((bVar2) && (param_3 != -1)) {
-      if (SvClient::ms_clientCount <= (uint)param_3) {
+  bVar1 = Com_GameMode_SupportsFeature(SNAPSHOTS_MULTIPLAYER);
+  if (bVar1) {
+    bVar1 = SV_SnapshotMP_CanClientsSeeEntity(ent);
+    if ((bVar1) && (filterClientIndex != -1)) {
+      if (SvClient::ms_clientCount <= (uint)filterClientIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp.h",0x2a8
                            ,ASSERT_TYPE_ASSERT,
@@ -1581,7 +1585,7 @@ void __cdecl G_Debug_EntInfoLine(int param_1,vec3_t *param_2,int param_3,char *p
                            "characterIndex doesn\'t index SvClient::GetClientCount()\n\t%i not in [0, %i)"
                           );
       }
-      if (((pgVar3->s).number != param_3) && (&pgVar3->clientMask == (ClientBits *)0x0)) {
+      if (((ent->s).number != filterClientIndex) && (&ent->clientMask == (ClientBits *)0x0)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_snapshot_mp.h",0x2b2
                            ,ASSERT_TYPE_ASSERT,"( clientHiddenBits != nullptr )","%s");
@@ -1589,14 +1593,14 @@ void __cdecl G_Debug_EntInfoLine(int param_1,vec3_t *param_2,int param_3,char *p
     }
   }
   else {
-    SV_SnapshotSP_CanClientSeeEntity(pgVar3);
+    SV_SnapshotSP_CanClientSeeEntity(ent);
   }
-  psVar7 = ScriptContext_Server();
+  scrContext = ScriptContext_Server();
   memset(local_458,0,0x400);
   Scr_Scr_GetScriptStackTraceFromRecordForCSV
-            (psVar7,local_458,0x400,s_entitySpawnCallstack + param_1);
+            (scrContext,local_458,0x400,s_entitySpawnCallstack + entNum);
   Com_sprintf_truncate
-            (param_4,(ulonglong)param_5,
+            (outputString,(ulonglong)outputStringSize,
              "%i,%s,%.0f,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,(%.0f %.0f %.0f),(%.0f %.0f %.0f),%i,%s\n");
   return;
 }
@@ -1639,29 +1643,29 @@ void __cdecl G_Debug_EntInfoLine(int param_1,vec3_t *param_2,int param_3,char *p
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Debug_PrintEntityDebugInfoToCSV(char *param_1,int param_2)
+void __cdecl G_Debug_PrintEntityDebugInfoToCSV(char *filenameSuffix,int filterClientIndex)
 
 {
   longlong lVar1;
   dvar_t *pdVar2;
-  char *pcVar3;
-  fileHandle_t fVar4;
+  char *filename;
+  fileHandle_t h;
+  longlong lVar3;
+  uint entNum;
+  ulong64 len;
   longlong lVar5;
-  uint uVar6;
-  ulong64 uVar7;
-  longlong lVar9;
   undefined1 auStackY_898 [32];
   vec3_t local_850 [2];
   char local_838 [2048];
   ulonglong local_38;
-  ulong64 uVar8;
+  ulong64 uVar4;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_898;
-  pcVar3 = va("%s%s%s%s");
+  filename = va("%s%s%s%s");
   Com_Printf(0xf,"Opening file \"%s\" for writing.\n");
-  fVar4 = FS_FOpenTextFileWrite(pcVar3);
+  h = FS_FOpenTextFileWrite(filename);
   pdVar2 = DVARVEC3_viewposNow;
-  if (fVar4.handle.handle == -1) {
+  if (h.handle.handle == -1) {
     Com_PrintError(0xf,"Couldn\'t open file \"%s\" for writing.\n");
   }
   else {
@@ -1675,13 +1679,13 @@ void __cdecl G_Debug_PrintEntityDebugInfoToCSV(char *param_1,int param_2)
     local_850[0]._4_4_ = *(float *)((longlong)&pdVar2->current + 4);
     local_850[0]._8_4_ = *(float *)((longlong)&pdVar2->current + 8);
     FS_Write("Number,Type,Distance,Classname,CodeClassname,Asset,Targetname,Target,ScriptNoteworthy,ScriptLinkname,ScriptLinkTo,Team,ParentNum,Origin,Angles,SentToClient(s),SpawnCallstack\n"
-             ,0xae,fVar4);
-    uVar6 = 0;
+             ,0xae,h);
+    entNum = 0;
     if (0 < level.num_entities) {
-      lVar9 = 0;
       lVar5 = 0;
+      lVar3 = 0;
       do {
-        if (0x7ff < uVar6) {
+        if (0x7ff < entNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                              ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )"
@@ -1692,34 +1696,34 @@ void __cdecl G_Debug_PrintEntityDebugInfoToCSV(char *param_1,int param_2)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar9] != g_entityIsInUse[lVar5]) {
+        if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar5] != g_entityIsInUse[lVar3]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                              ASSERT_TYPE_ASSERT,
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if (g_entityIsInUse[lVar5] != '\0') {
-          G_Debug_EntInfoLine(uVar6,local_850,-1,local_838,0x800);
-          uVar8 = 0xffffffffffffffff;
+        if (g_entityIsInUse[lVar3] != '\0') {
+          G_Debug_EntInfoLine(entNum,local_850,-1,local_838,0x800);
+          uVar4 = 0xffffffffffffffff;
           do {
-            uVar7 = uVar8 + 1;
-            lVar1 = uVar8 + 1;
-            uVar8 = uVar7;
+            len = uVar4 + 1;
+            lVar1 = uVar4 + 1;
+            uVar4 = len;
           } while (local_838[lVar1] != '\0');
-          if (uVar7 == 0) {
+          if (len == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_debug.cpp",0x3d0,
                                ASSERT_TYPE_ASSERT,"(lineLen)","%s");
           }
-          FS_Write(local_838,uVar7,fVar4);
+          FS_Write(local_838,len,h);
         }
-        uVar6 = uVar6 + 1;
-        lVar5 = lVar5 + 1;
-        lVar9 = lVar9 + 0x5b0;
-      } while ((int)uVar6 < level.num_entities);
+        entNum = entNum + 1;
+        lVar3 = lVar3 + 1;
+        lVar5 = lVar5 + 0x5b0;
+      } while ((int)entNum < level.num_entities);
     }
-    FS_FCloseFile(fVar4);
+    FS_FCloseFile(h);
     Com_Printf(0xf,"Done writing file: %s.\n");
   }
   return;
@@ -1763,14 +1767,14 @@ void __cdecl G_Debug_PrintEntityDebugInfoToCSV(char *param_1,int param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Debug_PrintEntityDebugInfoToConsole(bool param_1,int param_2)
+void __cdecl G_Debug_PrintEntityDebugInfoToConsole(bool logfileOnly,int filterClientIndex)
 
 {
   dvar_t *pdVar1;
+  uint entNum;
   uint uVar2;
-  uint uVar3;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
   undefined1 auStackY_898 [32];
   vec3_t local_858;
   char local_848 [2048];
@@ -1787,24 +1791,24 @@ void __cdecl G_Debug_PrintEntityDebugInfoToConsole(bool param_1,int param_2)
   local_858.v[0] = (float)(pdVar1->current).integer;
   local_858.v[1] = *(float *)((longlong)&pdVar1->current + 4);
   local_858.v[2] = *(float *)((longlong)&pdVar1->current + 8);
-  uVar3 = 0xf;
-  if (param_1) {
-    uVar3 = 6;
+  uVar2 = 0xf;
+  if (logfileOnly) {
+    uVar2 = 6;
   }
-  uVar3 = uVar3 | 0x20000;
-  Com_Printf(uVar3,
+  uVar2 = uVar2 | 0x20000;
+  Com_Printf(uVar2,
              "=====================================================================================\n"
             );
-  Com_Printf(uVar3,"============(entity list begin)\n");
-  Com_Printf(uVar3,
+  Com_Printf(uVar2,"============(entity list begin)\n");
+  Com_Printf(uVar2,
              "Number,Type,Distance,Classname,CodeClassname,Asset,Targetname,Target,ScriptNoteworthy,ScriptLinkname,ScriptLinkTo,Team,ParentNum,Origin,Angles,SentToClient(s),SpawnCallstack\n"
             );
-  uVar2 = 0;
+  entNum = 0;
   if (0 < level.num_entities) {
-    lVar5 = 0;
     lVar4 = 0;
+    lVar3 = 0;
     do {
-      if (0x7ff < uVar2) {
+      if (0x7ff < entNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -1815,24 +1819,24 @@ void __cdecl G_Debug_PrintEntityDebugInfoToConsole(bool param_1,int param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar4] != g_entityIsInUse[lVar5]) {
+      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar3] != g_entityIsInUse[lVar4]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (g_entityIsInUse[lVar5] != '\0') {
-        G_Debug_EntInfoLine(uVar2,&local_858,param_2,local_848,0x800);
-        Com_Printf(uVar3,"%s");
+      if (g_entityIsInUse[lVar4] != '\0') {
+        G_Debug_EntInfoLine(entNum,&local_858,filterClientIndex,local_848,0x800);
+        Com_Printf(uVar2,"%s");
       }
-      uVar2 = uVar2 + 1;
-      lVar5 = lVar5 + 1;
-      lVar4 = lVar4 + 0x5b0;
-    } while ((int)uVar2 < level.num_entities);
+      entNum = entNum + 1;
+      lVar4 = lVar4 + 1;
+      lVar3 = lVar3 + 0x5b0;
+    } while ((int)entNum < level.num_entities);
   }
-  Com_Printf(uVar3,"(entity list end)============\n");
-  Com_Printf(uVar3,
+  Com_Printf(uVar2,"(entity list end)============\n");
+  Com_Printf(uVar2,
              "=====================================================================================\n"
             );
   return;
@@ -2196,13 +2200,13 @@ void __cdecl G_LogDebugEntInfoEnd(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_LogDebugEntInfo(gentity_s *param_1)
+void __cdecl G_LogDebugEntInfo(gentity_s *ent)
 
 {
   int iVar1;
   
   if (g_startedCounting) {
-    iVar1 = (int)(short)(param_1->s).eType;
+    iVar1 = (int)(short)(ent->s).eType;
     if (0x1c < iVar1) {
       iVar1 = 0x1d;
     }
@@ -2418,7 +2422,7 @@ bool __cdecl G_LogDebugEntInfoResults(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl G_IsServerGameSystem(int param_1)
+int __cdecl G_IsServerGameSystem(int clientNum)
 
 {
   dvar_t *pdVar1;
@@ -2426,7 +2430,7 @@ int __cdecl G_IsServerGameSystem(int param_1)
   pdVar1 = DVARINT_s_debugPlayerAnimScript;
   if (DVARINT_s_debugPlayerAnimScript != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DVARINT_s_debugPlayerAnimScript);
-    if (param_1 == (pdVar1->current).integer) {
+    if (clientNum == (pdVar1->current).integer) {
       if (*(longlong *)
            (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x110)
           == 0) {
@@ -2483,7 +2487,7 @@ int __cdecl G_IsServerGameSystem(int param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_DebugPlayerAnimScript_Print(int param_1,char *param_2)
+void __cdecl G_DebugPlayerAnimScript_Print(int clientNum,char *msg)
 
 {
   dvar_t *pdVar1;
@@ -2491,7 +2495,7 @@ void __cdecl G_DebugPlayerAnimScript_Print(int param_1,char *param_2)
   pdVar1 = DVARINT_s_debugPlayerAnimScript;
   if ((DVARINT_s_debugPlayerAnimScript != (dvar_t *)0x0) &&
      (Dvar_CheckFrontendServerThread(DVARINT_s_debugPlayerAnimScript),
-     param_1 == (pdVar1->current).integer)) {
+     clientNum == (pdVar1->current).integer)) {
     if (*(longlong *)
          (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x110) ==
         0) {
@@ -2549,65 +2553,66 @@ void __cdecl G_DebugPlayerAnimScript_Print(int param_1,char *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Debug_PrintEntityLineWithMessage(int param_1,entityState_t *param_2,char *param_3)
+void __cdecl
+G_Debug_PrintEntityLineWithMessage(int channel,entityState_t *entityState,char *message)
 
 {
   bool bVar1;
   int iVar2;
   uint uVar3;
   int iVar4;
-  gentity_s *pgVar5;
-  XModel *pXVar6;
+  gentity_s *ent;
+  XModel *pXVar5;
   GWeaponMap *this;
-  Weapon *pWVar7;
-  GConfigStrings *pGVar8;
-  char *pcVar9;
-  char *pcVar10;
-  char *pcVar11;
-  short sVar12;
+  Weapon *r_weapon;
+  GConfigStrings *pGVar6;
+  char *pcVar7;
+  char *pcVar8;
+  char *fmt;
+  short sVar9;
   undefined1 auStackY_a98 [32];
   char local_a48 [512];
   char local_848 [2048];
   ulonglong local_48 [2];
   
   local_48[0] = __security_cookie ^ (ulonglong)auStackY_a98;
-  iVar2 = G_IsEntityInUse((int)param_2->number);
-  pcVar10 = "";
-  sVar12 = 0x7ff;
+  iVar2 = G_IsEntityInUse((int)entityState->number);
+  pcVar8 = "";
+  sVar9 = 0x7ff;
   bVar1 = false;
   local_a48[0] = '\0';
   if (iVar2 != 0) {
-    pgVar5 = G_GetGEntity((int)param_2->number);
-    if ((pgVar5 != (gentity_s *)0x0) && ((pgVar5->s).number == param_2->number)) {
-      uVar3 = ScriptableSv_GetScriptableIndexForEntityNum((int)param_2->number);
-      if ((ushort)((pgVar5->s).eType - ET_FX) < 2) {
-        iVar4 = (pgVar5->s).staticState.mover.moverFlags;
+    ent = G_GetGEntity((int)entityState->number);
+    if ((ent != (gentity_s *)0x0) && ((ent->s).number == entityState->number)) {
+      uVar3 = ScriptableSv_GetScriptableIndexForEntityNum((int)entityState->number);
+      if ((ushort)((ent->s).eType - ET_FX) < 2) {
+        iVar4 = (ent->s).staticState.mover.moverFlags;
         bVar1 = FX_IsValidFxId(iVar4);
         if (bVar1) {
-          pGVar8 = GConfigStrings::GetConfigStringSystem();
-          (**(code **)((longlong)*pGVar8 + 0x68))(pGVar8,iVar4,local_a48,0x200);
+          pGVar6 = GConfigStrings::GetConfigStringSystem();
+          (**(code **)((longlong)*pGVar6 + 0x68))(pGVar6,iVar4,local_a48,0x200);
         }
       }
       else {
-        if (pgVar5->model == 0) {
-          if ((pgVar5->s).weaponHandle.m_mapEntryId != 0) {
+        if (ent->model == 0) {
+          if ((ent->s).weaponHandle.m_mapEntryId != 0) {
             this = GWeaponMap::GetInstance();
-            pWVar7 = BgWeaponMap::GetWeapon
-                               ((BgWeaponMap *)this,
-                                (BgWeaponHandle)(pgVar5->s).weaponHandle.m_mapEntryId);
-            BG_GetWeaponName(pWVar7,local_a48,0x200);
+            r_weapon = BgWeaponMap::GetWeapon
+                                 ((BgWeaponMap *)this,
+                                  (BgWeaponHandle)(ent->s).weaponHandle.m_mapEntryId);
+            BG_GetWeaponName(r_weapon,local_a48,0x200);
             goto LAB_141294847;
           }
-          if ((param_2->eType == ET_SCRIPTMOVER) &&
-             (iVar4 = (param_2->lerp).u.anonymous.data[1], iVar4 != 0)) {
-            pXVar6 = G_Utils_GetModel(iVar4);
-            if (pXVar6 == (XModel *)0x0) {
+          if ((entityState->eType == ET_SCRIPTMOVER) &&
+             (iVar4 = (entityState->lerp).u.anonymous.data[1], iVar4 != 0)) {
+            pXVar5 = G_Utils_GetModel(iVar4);
+            if (pXVar5 == (XModel *)0x0) {
               iVar2 = 0x4e7;
-              pcVar10 = "( model )";
+              pcVar8 = "( model )";
 LAB_1412947eb:
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_debug.cpp",iVar2,
-                                 ASSERT_TYPE_ASSERT,pcVar10,"%s");
+                                 ASSERT_TYPE_ASSERT,pcVar8,"%s");
             }
           }
           else {
@@ -2629,66 +2634,66 @@ LAB_1412947eb:
                                  "scriptableIndex doesn\'t index ScriptableCommon_GetServerInstanceCount()\n\t%i not in [0, %i)"
                                 );
             }
-            pXVar6 = *(XModel **)&g_scriptableSv_instanceContexts[uVar3].commonContext;
-            if (pXVar6 == (XModel *)0x0) {
+            pXVar5 = *(XModel **)&g_scriptableSv_instanceContexts[uVar3].commonContext;
+            if (pXVar5 == (XModel *)0x0) {
               iVar2 = 0x4ed;
-              pcVar10 = "( scriptableDef )";
+              pcVar8 = "( scriptableDef )";
               goto LAB_1412947eb;
             }
           }
-          pcVar9 = pXVar6->name;
+          pcVar7 = pXVar5->name;
         }
         else {
-          pXVar6 = G_Utils_GetModel((uint)pgVar5->model);
-          pcVar9 = pXVar6->name;
+          pXVar5 = G_Utils_GetModel((uint)ent->model);
+          pcVar7 = pXVar5->name;
         }
-        Core_strcpy(local_a48,0x200,pcVar9);
+        Core_strcpy(local_a48,0x200,pcVar7);
       }
 LAB_141294847:
       bVar1 = Com_GameMode_SupportsFeature(SNAPSHOTS_MULTIPLAYER);
       if (bVar1) {
-        bVar1 = SV_SnapshotMP_CanClientsSeeEntity(pgVar5);
+        bVar1 = SV_SnapshotMP_CanClientsSeeEntity(ent);
       }
       else {
-        bVar1 = SV_SnapshotSP_CanClientSeeEntity(pgVar5);
+        bVar1 = SV_SnapshotSP_CanClientSeeEntity(ent);
       }
-      if (pgVar5->classname != 0) {
-        SL_ConvertToString(pgVar5->classname);
+      if (ent->classname != 0) {
+        SL_ConvertToString(ent->classname);
       }
-      if (pgVar5->targetname != 0) {
-        pcVar10 = SL_ConvertToString(pgVar5->targetname);
+      if (ent->targetname != 0) {
+        pcVar8 = SL_ConvertToString(ent->targetname);
       }
-      if (pgVar5->tagInfo != (EntityTagInfo *)0x0) {
-        sVar12 = (pgVar5->tagInfo->parent->s).number;
+      if (ent->tagInfo != (EntityTagInfo *)0x0) {
+        sVar9 = (ent->tagInfo->parent->s).number;
       }
     }
   }
   iVar4 = Com_sprintf(local_848,0x800,"Entity %d");
-  pcVar9 = local_848 + iVar4;
-  BG_GetEntityTypeName(param_2->eType);
-  iVar4 = Com_sprintf(pcVar9,(longlong)local_48 - (longlong)pcVar9," %s");
-  pcVar9 = pcVar9 + iVar4;
+  pcVar7 = local_848 + iVar4;
+  BG_GetEntityTypeName(entityState->eType);
+  iVar4 = Com_sprintf(pcVar7,(longlong)local_48 - (longlong)pcVar7," %s");
+  pcVar7 = pcVar7 + iVar4;
   if (iVar2 == 0) {
-    pcVar11 = " !INUSE";
+    fmt = " !INUSE";
   }
   else {
     if (bVar1 != false) goto LAB_14129492d;
-    pcVar11 = " !CLIENT";
+    fmt = " !CLIENT";
   }
-  iVar2 = Com_sprintf(pcVar9,(longlong)local_48 - (longlong)pcVar9,pcVar11);
-  pcVar9 = pcVar9 + iVar2;
+  iVar2 = Com_sprintf(pcVar7,(longlong)local_48 - (longlong)pcVar7,fmt);
+  pcVar7 = pcVar7 + iVar2;
 LAB_14129492d:
   if (local_a48[0] != '\0') {
-    iVar2 = Com_sprintf(pcVar9,(longlong)local_48 - (longlong)pcVar9,", %s");
-    pcVar9 = pcVar9 + iVar2;
+    iVar2 = Com_sprintf(pcVar7,(longlong)local_48 - (longlong)pcVar7,", %s");
+    pcVar7 = pcVar7 + iVar2;
   }
-  if ((pcVar10 != (char *)0x0) && (*pcVar10 != '\0')) {
-    iVar2 = Com_sprintf(pcVar9,(longlong)local_48 - (longlong)pcVar9,", targetname %s");
-    pcVar9 = pcVar9 + iVar2;
+  if ((pcVar8 != (char *)0x0) && (*pcVar8 != '\0')) {
+    iVar2 = Com_sprintf(pcVar7,(longlong)local_48 - (longlong)pcVar7,", targetname %s");
+    pcVar7 = pcVar7 + iVar2;
   }
-  if (sVar12 != 0x7ff) {
-    iVar2 = Com_sprintf(pcVar9,(longlong)local_48 - (longlong)pcVar9,", link %d");
-    pcVar9 = pcVar9 + iVar2;
+  if (sVar9 != 0x7ff) {
+    iVar2 = Com_sprintf(pcVar7,(longlong)local_48 - (longlong)pcVar7,", link %d");
+    pcVar7 = pcVar7 + iVar2;
   }
   bVar1 = Com_GameMode_SupportsFeature(SNAPSHOTS_MULTIPLAYER);
   if (bVar1) {
@@ -2699,12 +2704,12 @@ LAB_14129492d:
                          "%s\n\tThis function must be used in a MP-only context");
     }
     bVar1 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-            ::TestFlagInternal(&param_2->lerp,ACTIVE,0x1e);
+            ::TestFlagInternal(&entityState->lerp,ACTIVE,0x1e);
     if (bVar1) {
-      Com_sprintf(pcVar9,(longlong)local_48 - (longlong)pcVar9,", NEVERCHANGES");
+      Com_sprintf(pcVar7,(longlong)local_48 - (longlong)pcVar7,", NEVERCHANGES");
     }
   }
-  Com_Printf(param_1,"%s %s\n");
+  Com_Printf(channel,"%s %s\n");
   return;
 }
 
@@ -2714,14 +2719,14 @@ LAB_14129492d:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl G_DebugDrawDenseGrid(DenseGrid *param_1)
+void __cdecl G_DebugDrawDenseGrid(DenseGrid *grid)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
-  char *pcVar3;
-  float fVar4;
-  float fVar5;
+  char *text;
+  float fVar3;
+  float scale;
   undefined1 auStackY_148 [32];
   PageIterator local_118;
   CellIterator local_108;
@@ -2732,21 +2737,21 @@ void __cdecl G_DebugDrawDenseGrid(DenseGrid *param_1)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_148;
-  bVar2 = DenseGrid::IsInitialized(param_1);
+  bVar2 = DenseGrid::IsInitialized(grid);
   if (((bVar2) &&
-      (DenseGrid::GetLastAABBQuery(param_1,&local_e8,&local_e0), local_e8.v[0] < local_e0.v[0])) &&
+      (DenseGrid::GetLastAABBQuery(grid,&local_e8,&local_e0), local_e8.v[0] < local_e0.v[0])) &&
      (local_e8.v[1] < local_e0.v[1])) {
     G_Debug2DRect(&local_e8,&local_e0,&colorCyan,0,0);
-    DenseGrid::FindInAABB(param_1,&local_e8,&local_e0,&local_108);
+    DenseGrid::FindInAABB(grid,&local_e8,&local_e0,&local_108);
     bVar2 = DenseGrid::CellIterator::Advance(&local_108);
     if (bVar2) {
-      fVar4 = 0.5;
-      fVar5 = 1.0;
+      fVar3 = 0.5;
+      scale = 1.0;
       local_d8.v[2] = 0.0;
       do {
-        DenseGrid::GetCellBounds(param_1,local_108.m_currentCellIndex,&local_e8,&local_e0);
+        DenseGrid::GetCellBounds(grid,local_108.m_currentCellIndex,&local_e8,&local_e0);
         G_Debug2DRect(&local_e8,&local_e0,&colorWhite,0,0);
-        DenseGrid::PageIterator::Init(&local_118,param_1,local_108.m_currentCellIndex);
+        DenseGrid::PageIterator::Init(&local_118,grid,local_108.m_currentCellIndex);
         bVar2 = DenseGrid::PageIterator::Advance(&local_118);
         if (bVar2) {
           do {
@@ -2754,14 +2759,14 @@ void __cdecl G_DebugDrawDenseGrid(DenseGrid *param_1)
             bVar2 = DenseGrid::PageIterator::Advance(&local_118);
           } while (bVar2);
         }
-        auVar1 = vunpcklps_avx(ZEXT416((uint)((local_e0.v[0] - local_e8.v[0]) * fVar4 +
+        auVar1 = vunpcklps_avx(ZEXT416((uint)((local_e0.v[0] - local_e8.v[0]) * fVar3 +
                                              local_e8.v[0])),
-                               ZEXT416((uint)((local_e0.v[1] - local_e8.v[1]) * fVar4 +
+                               ZEXT416((uint)((local_e0.v[1] - local_e8.v[1]) * fVar3 +
                                              local_e8.v[1])));
         local_d8.v[2] = 0.0;
         local_d8._0_8_ = auVar1._0_8_;
-        pcVar3 = va("#%d (%d)");
-        CL_AddDebugString(&local_d8,&colorWhite,fVar5,pcVar3,1,0);
+        text = va("#%d (%d)");
+        CL_AddDebugString(&local_d8,&colorWhite,scale,text,1,0);
         bVar2 = DenseGrid::CellIterator::Advance(&local_108);
       } while (bVar2);
     }
@@ -2798,7 +2803,7 @@ void __cdecl G_DebugDrawDenseGrid(DenseGrid *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_Debug_LogFxInfo(vec3_t *param_1,uint param_2,scr_string_t param_3)
+void __cdecl G_Debug_LogFxInfo(vec3_t *pos,uint fxId,scr_string_t tag)
 
 {
   float fVar1;
@@ -2808,7 +2813,7 @@ void __cdecl G_Debug_LogFxInfo(vec3_t *param_1,uint param_2,scr_string_t param_3
   dvar_t *pdVar5;
   int iVar6;
   GConfigStrings *pGVar7;
-  scrContext_t *psVar8;
+  scrContext_t *scrContext;
   undefined1 auStackY_498 [32];
   int local_458 [2];
   char *local_450;
@@ -2834,24 +2839,24 @@ void __cdecl G_Debug_LogFxInfo(vec3_t *param_1,uint param_2,scr_string_t param_3
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_fx_dump);
-    fVar1 = param_1->v[0] - (g_entities->r).currentOrigin.v[0];
-    fVar2 = param_1->v[1] - (g_entities->r).currentOrigin.v[1];
-    fVar3 = param_1->v[2] - (g_entities->r).currentOrigin.v[2];
+    fVar1 = pos->v[0] - (g_entities->r).currentOrigin.v[0];
+    fVar2 = pos->v[1] - (g_entities->r).currentOrigin.v[1];
+    fVar3 = pos->v[2] - (g_entities->r).currentOrigin.v[2];
     if (fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3 <= (float)((pdVar5->current).integer * iVar6))
     {
       pGVar7 = GConfigStrings::GetConfigStringSystem();
-      (**(code **)((longlong)*pGVar7 + 0x68))(pGVar7,param_2,local_448,0x400);
-      if (param_3 == 0) {
+      (**(code **)((longlong)*pGVar7 + 0x68))(pGVar7,fxId,local_448,0x400);
+      if (tag == 0) {
         Com_Printf(7,"PlayFX: %i \"%s\" (%.2f %.2f %.2f)");
       }
       else {
-        SL_ConvertToString(param_3);
+        SL_ConvertToString(tag);
         Com_Printf(7,"PlayFXOnTag: %i \"%s\" (%.2f %.2f %.2f) on tag \"%s\"");
       }
       iVar6 = G_Main_IsScriptPlaceRecorded();
       if (iVar6 != 0) {
-        psVar8 = ScriptContext_Server();
-        Scr_GetLastScriptPlace(psVar8,local_458,&local_450);
+        scrContext = ScriptContext_Server();
+        Scr_GetLastScriptPlace(scrContext,local_458,&local_450);
         Com_Printf(7," at %s:%i");
       }
       Com_Printf(7,"\n");
@@ -2889,15 +2894,15 @@ void __cdecl G_Debug_LogFxInfo(vec3_t *param_1,uint param_2,scr_string_t param_3
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-char * __cdecl G_DebugGetEntityModelName(gentity_s *param_1)
+char * __cdecl G_DebugGetEntityModelName(gentity_s *ent)
 
 {
   DObj *pDVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
     return "No-Entity";
   }
-  pDVar1 = Com_GetServerDObjForEnt(param_1);
+  pDVar1 = Com_GetServerDObjForEnt(ent);
   if (pDVar1 == (DObj *)0x0) {
     return "No-DObj";
   }
@@ -2950,11 +2955,11 @@ void __cdecl G_DebugInfils(void)
 
 {
   dvar_t *pdVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
+  ulonglong uVar2;
   ulonglong uVar3;
-  ulonglong uVar4;
-  float fVar5;
-  undefined1 auVar6 [64];
+  float length;
+  undefined1 auVar4 [64];
   undefined1 auStackY_d8 [32];
   undefined1 local_98 [48];
   tmat33_t<vec3_t> local_68;
@@ -2969,27 +2974,27 @@ void __cdecl G_DebugInfils(void)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_g_debugInfil);
   if (-1 < (pdVar1->current).integer) {
-    uVar3 = 0;
-    fVar5 = 50.0;
-    auVar6 = ZEXT464(0x42340000);
-    uVar4 = uVar3;
+    uVar2 = 0;
+    length = 50.0;
+    auVar4 = ZEXT464(0x42340000);
+    uVar3 = uVar2;
     while( true ) {
       if (ComCharacterLimits::ms_isGameDataValid == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h",
                            0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
       }
-      if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= (int)uVar4) break;
-      pgVar2 = (gentity_s *)((longlong)(&((level.gentities)->s).lerp.eFlags + -3) + uVar3);
-      if ((((pgVar2->r).isInUse != '\0') && (pgVar2->tagInfo != (EntityTagInfo *)0x0)) &&
-         (pgVar2->tagInfo->parent != (gentity_s *)0x0)) {
-        G_CalcTagParentAxis(pgVar2,(tmat43_t<vec3_t> *)local_98);
-        G_DebugAxis((tmat33_t<vec3_t> *)local_98,(vec3_t *)(local_98 + 0x24),fVar5,1,0);
-        AnglesToAxis(&(pgVar2->r).currentAngles,&local_68);
-        G_DebugAxis(&local_68,&(pgVar2->r).currentOrigin,auVar6._0_4_,1,0);
+      if ((int)ComCharacterLimits::ms_gameData.m_characterCount <= (int)uVar3) break;
+      ent = (gentity_s *)((longlong)(&((level.gentities)->s).lerp.eFlags + -3) + uVar2);
+      if ((((ent->r).isInUse != '\0') && (ent->tagInfo != (EntityTagInfo *)0x0)) &&
+         (ent->tagInfo->parent != (gentity_s *)0x0)) {
+        G_CalcTagParentAxis(ent,(tmat43_t<vec3_t> *)local_98);
+        G_DebugAxis((tmat33_t<vec3_t> *)local_98,(vec3_t *)(local_98 + 0x24),length,1,0);
+        AnglesToAxis(&(ent->r).currentAngles,&local_68);
+        G_DebugAxis(&local_68,&(ent->r).currentOrigin,auVar4._0_4_,1,0);
       }
-      uVar4 = (ulonglong)((int)uVar4 + 1);
-      uVar3 = uVar3 + 0x5b0;
+      uVar3 = (ulonglong)((int)uVar3 + 1);
+      uVar2 = uVar2 + 0x5b0;
     }
   }
   return;
@@ -2998,13 +3003,13 @@ void __cdecl G_DebugInfils(void)
 
 // 1412900B0  G_CompareEntSpawnCallstackRecord  (game/g_debug.cpp:1504)
 
-int __cdecl G_CompareEntSpawnCallstackRecord(void *param_1,void *param_2)
+int __cdecl G_CompareEntSpawnCallstackRecord(void *a,void *b)
 
 {
-  if (*(int *)param_1 < *(int *)param_2) {
+  if (*(int *)a < *(int *)b) {
     return 1;
   }
-  return (*(int *)param_1 <= *(int *)param_2) - 1;
+  return (*(int *)a <= *(int *)b) - 1;
 }
 
 
@@ -3038,23 +3043,23 @@ int __cdecl G_CompareEntSpawnCallstackRecord(void *param_1,void *param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-char * __cdecl G_DebugBlameForEntCount_Internal(bool param_1)
+char * __cdecl G_DebugBlameForEntCount_Internal(bool snapshotOnly)
 
 {
   bool bVar1;
   int iVar2;
-  scrContext_t *psVar3;
-  char *pcVar4;
-  longlong *plVar5;
-  uint uVar6;
-  gentity_s *pgVar7;
-  int *piVar9;
-  ulonglong uVar10;
-  ulonglong uVar11;
-  ScriptStackTraceRecord *pSVar12;
-  longlong lVar13;
+  scrContext_t *scrContext;
+  char *pcVar3;
+  longlong *plVar4;
+  uint uVar5;
+  gentity_s *ent;
+  int *piVar7;
+  ulonglong uVar8;
+  ulonglong uVar9;
+  ScriptStackTraceRecord *pSVar10;
+  longlong lVar11;
   ScriptStackTraceRecord *_Buf1;
-  ushort uVar14;
+  ushort uVar12;
   undefined1 auStackY_8488 [32];
   int local_8438 [2];
   longlong local_8430 [4093];
@@ -3063,26 +3068,26 @@ char * __cdecl G_DebugBlameForEntCount_Internal(bool param_1)
   char local_438 [1024];
   ulonglong local_38;
   undefined8 local_30;
-  ulonglong uVar8;
+  ulonglong uVar6;
   
   local_30 = 0x141290c02;
   local_38 = __security_cookie ^ (ulonglong)auStackY_8488;
-  psVar3 = ScriptContext_Server();
+  scrContext = ScriptContext_Server();
   _Buf1 = s_entitySpawnCallstack;
-  plVar5 = local_8430;
-  pSVar12 = s_entitySpawnCallstack;
-  lVar13 = 0x800;
-  uVar10 = 0;
+  plVar4 = local_8430;
+  pSVar10 = s_entitySpawnCallstack;
+  lVar11 = 0x800;
+  uVar8 = 0;
   do {
-    *plVar5 = (longlong)pSVar12;
-    pSVar12 = pSVar12 + 1;
-    *(undefined4 *)(plVar5 + -1) = 0;
-    plVar5 = plVar5 + 2;
-    lVar13 = lVar13 + -1;
-  } while (lVar13 != 0);
-  uVar14 = 0;
+    *plVar4 = (longlong)pSVar10;
+    pSVar10 = pSVar10 + 1;
+    *(undefined4 *)(plVar4 + -1) = 0;
+    plVar4 = plVar4 + 2;
+    lVar11 = lVar11 + -1;
+  } while (lVar11 != 0);
+  uVar12 = 0;
   do {
-    if (0x7ff < uVar14) {
+    if (0x7ff < uVar12) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                          ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -3093,16 +3098,16 @@ char * __cdecl G_DebugBlameForEntCount_Internal(bool param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    if (g_entities[(short)uVar14].r.isInUse != g_entityIsInUse[(short)uVar14]) {
+    if (g_entities[(short)uVar12].r.isInUse != g_entityIsInUse[(short)uVar12]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[(short)uVar14] != '\0') {
-      if (param_1) {
-        if (0x7ff < uVar14) {
+    if (g_entityIsInUse[(short)uVar12] != '\0') {
+      if (snapshotOnly) {
+        if (0x7ff < uVar12) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbc,
                              ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )"
@@ -3113,67 +3118,67 @@ char * __cdecl G_DebugBlameForEntCount_Internal(bool param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbd,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        pgVar7 = g_entities + (short)uVar14;
+        ent = g_entities + (short)uVar12;
         bVar1 = Com_GameMode_SupportsFeature(SNAPSHOTS_MULTIPLAYER);
         if (bVar1) {
-          bVar1 = SV_SnapshotMP_CanClientsSeeEntity(pgVar7);
+          bVar1 = SV_SnapshotMP_CanClientsSeeEntity(ent);
         }
         else {
-          bVar1 = SV_SnapshotSP_CanClientSeeEntity(pgVar7);
+          bVar1 = SV_SnapshotSP_CanClientSeeEntity(ent);
         }
         if (bVar1 == false) goto LAB_141290e24;
       }
-      plVar5 = local_8430;
-      uVar8 = uVar10;
-      uVar11 = uVar10;
+      plVar4 = local_8430;
+      uVar6 = uVar8;
+      uVar9 = uVar8;
       do {
-        iVar2 = memcmp(_Buf1,(void *)*plVar5,0x68);
+        iVar2 = memcmp(_Buf1,(void *)*plVar4,0x68);
         if (iVar2 == 0) {
-          local_8438[uVar11 * 4] = local_8438[uVar11 * 4] + 1;
+          local_8438[uVar9 * 4] = local_8438[uVar9 * 4] + 1;
           break;
         }
-        uVar6 = (int)uVar8 + 1;
-        uVar8 = (ulonglong)uVar6;
-        uVar11 = uVar11 + 1;
-        plVar5 = plVar5 + 2;
-      } while (uVar6 < 0x800);
+        uVar5 = (int)uVar6 + 1;
+        uVar6 = (ulonglong)uVar5;
+        uVar9 = uVar9 + 1;
+        plVar4 = plVar4 + 2;
+      } while (uVar5 < 0x800);
     }
 LAB_141290e24:
-    uVar14 = uVar14 + 1;
+    uVar12 = uVar12 + 1;
     _Buf1 = _Buf1 + 1;
-    if (0x7ff < (short)uVar14) {
+    if (0x7ff < (short)uVar12) {
       qsort(local_8438,0x800,0x10,G_CompareEntSpawnCallstackRecord);
       Com_Printf(0xf,"==============================================\n");
       Com_Printf(0xf,"Dumping GSC callstacks that spawned the most %s:\n");
-      piVar9 = local_448;
-      lVar13 = 0x7ff;
+      piVar7 = local_448;
+      lVar11 = 0x7ff;
       do {
-        if (0 < *piVar9) {
+        if (0 < *piVar7) {
           memset(local_438,0,0x400);
           Scr_Scr_GetScriptStackTraceFromRecordForCSV
-                    (psVar3,local_438,0x400,*(ScriptStackTraceRecord **)(piVar9 + 2));
+                    (scrContext,local_438,0x400,*(ScriptStackTraceRecord **)(piVar7 + 2));
           Com_Printf(0xf,"%d spawned from %s\n");
         }
-        piVar9 = piVar9 + -4;
-        lVar13 = lVar13 + -1;
-      } while (-1 < lVar13);
+        piVar7 = piVar7 + -4;
+        lVar11 = lVar11 + -1;
+      } while (-1 < lVar11);
       Com_Printf(0xf,"End of dump\n");
       Com_Printf(0xf,"==============================================\n");
-      plVar5 = local_8430;
+      plVar4 = local_8430;
       do {
-        if (0 < (int)plVar5[-1]) {
+        if (0 < (int)plVar4[-1]) {
           memset(local_438,0,0x400);
           Scr_GetScriptStackTraceFromRecord
-                    (psVar3,local_438,0x400,(ScriptStackTraceRecord *)*plVar5,true,true,true);
+                    (scrContext,local_438,0x400,(ScriptStackTraceRecord *)*plVar4,true,true,true);
           if (local_438[0] != '\0') {
-            pcVar4 = va("%d %s from\n%s");
-            return pcVar4;
+            pcVar3 = va("%d %s from\n%s");
+            return pcVar3;
           }
         }
-        uVar6 = (int)uVar10 + 1;
-        uVar10 = (ulonglong)uVar6;
-        plVar5 = plVar5 + 2;
-      } while (uVar6 < 0x800);
+        uVar5 = (int)uVar8 + 1;
+        uVar8 = (ulonglong)uVar5;
+        plVar4 = plVar4 + 2;
+      } while (uVar5 < 0x800);
       return "unknown";
     }
   } while( true );
@@ -3182,13 +3187,13 @@ LAB_141290e24:
 
 // 141290BA0  G_DebugBlameForEntCount  (game/g_debug.cpp:1611)
 
-char * __cdecl G_DebugBlameForEntCount(bool param_1)
+char * __cdecl G_DebugBlameForEntCount(bool snapshotOnly)
 
 {
   char *pcVar1;
   
   G_DumpUnreferencedEnts();
-  pcVar1 = G_DebugBlameForEntCount_Internal(param_1);
+  pcVar1 = G_DebugBlameForEntCount_Internal(snapshotOnly);
   return pcVar1;
 }
 
@@ -3215,26 +3220,26 @@ char * __cdecl G_DebugBlameForEntCount(bool param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl G_DebugLogEntitySpawn(gentity_s *param_1)
+void __cdecl G_DebugLogEntitySpawn(gentity_s *ent)
 
 {
   longlong lVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   
   if (g_entities == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  lVar1 = ((longlong)param_1 - (longlong)g_entities) / 0x5b0;
+  lVar1 = ((longlong)ent - (longlong)g_entities) / 0x5b0;
   if (0x7ff < (uint)lVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
                        ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 2048 ) )",
                        "index doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  psVar2 = ScriptContext_Server();
-  Scr_DoScriptStackTraceToRecord(psVar2,s_entitySpawnCallstack + (short)lVar1);
+  scrContext = ScriptContext_Server();
+  Scr_DoScriptStackTraceToRecord(scrContext,s_entitySpawnCallstack + (short)lVar1);
   return;
 }
 
@@ -3271,18 +3276,18 @@ void __cdecl G_DumpUnreferencedEnts(void)
   gentity_s *pgVar1;
   dvar_t *pdVar2;
   int iVar3;
-  scrContext_t *psVar4;
-  uint *puVar5;
-  longlong lVar6;
-  ulonglong uVar7;
-  uint uVar8;
+  scrContext_t *__that;
+  uint *puVar4;
+  longlong lVar5;
+  ulonglong uVar6;
+  uint uVar7;
+  ulonglong uVar8;
   ulonglong uVar9;
-  ulonglong uVar10;
-  int *piVar11;
-  short sVar12;
-  int *piVar13;
+  int *piVar10;
+  short sVar11;
+  int *piVar12;
   ScriptStackTraceRecord *_Buf2;
-  ulonglong uVar14;
+  ulonglong uVar13;
   undefined1 auStackY_f32e8 [32];
   int iStack_f3298;
   longlong lStack_f3290;
@@ -3298,49 +3303,49 @@ void __cdecl G_DumpUnreferencedEnts(void)
   local_30 = 0x141295894;
   local_38 = __security_cookie ^ (ulonglong)auStackY_f32e8;
   Mem_LargeLocal::Mem_LargeLocal(&MStack_f3270,0x8000,"RecordArray records");
-  psVar4 = ScriptContext_Server();
-  scrContext_t::scrContext_t(&sStack_f3258,psVar4);
+  __that = ScriptContext_Server();
+  scrContext_t::scrContext_t(&sStack_f3258,__that);
   pdVar2 = DVARVEC3_viewposNow;
-  uVar7 = 0;
-  lVar6 = 4;
-  puVar5 = local_d38;
+  uVar6 = 0;
+  lVar5 = 4;
+  puVar4 = local_d38;
   do {
-    puVar5[0] = 0;
-    puVar5[1] = 0;
-    puVar5[2] = 0;
-    puVar5[3] = 0;
-    puVar5[4] = 0;
-    puVar5[5] = 0;
-    puVar5[6] = 0;
-    puVar5[7] = 0;
-    puVar5[8] = 0;
-    puVar5[9] = 0;
-    puVar5[10] = 0;
-    puVar5[0xb] = 0;
-    puVar5[0xc] = 0;
-    puVar5[0xd] = 0;
-    puVar5[0xe] = 0;
-    puVar5[0xf] = 0;
-    lVar6 = lVar6 + -1;
-    puVar5 = puVar5 + 0x10;
-  } while (lVar6 != 0);
-  uVar9 = 1;
+    puVar4[0] = 0;
+    puVar4[1] = 0;
+    puVar4[2] = 0;
+    puVar4[3] = 0;
+    puVar4[4] = 0;
+    puVar4[5] = 0;
+    puVar4[6] = 0;
+    puVar4[7] = 0;
+    puVar4[8] = 0;
+    puVar4[9] = 0;
+    puVar4[10] = 0;
+    puVar4[0xb] = 0;
+    puVar4[0xc] = 0;
+    puVar4[0xd] = 0;
+    puVar4[0xe] = 0;
+    puVar4[0xf] = 0;
+    lVar5 = lVar5 + -1;
+    puVar4 = puVar4 + 0x10;
+  } while (lVar5 != 0);
+  uVar8 = 1;
   if (1 < sStack_f3258.m_variableListParentSize) {
     do {
-      if ((*(char *)&sStack_f3258.m_varGlob.objectVariableValue[uVar9].w == '\x17') &&
-         ((char)(sStack_f3258.m_varGlob.objectVariableValue[uVar9].w.type >> 8) == '\0')) {
-        uVar8 = sStack_f3258.m_varGlob.objectVariableValue[uVar9].u.f.next;
-        if (0x7ff < uVar8) {
+      if ((*(char *)&sStack_f3258.m_varGlob.objectVariableValue[uVar8].w == '\x17') &&
+         ((char)(sStack_f3258.m_varGlob.objectVariableValue[uVar8].w.type >> 8) == '\0')) {
+        uVar7 = sStack_f3258.m_varGlob.objectVariableValue[uVar8].u.f.next;
+        if (0x7ff < uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "%s < %s\n\t%u, %u");
         }
-        local_d38[uVar8 >> 5] = local_d38[uVar8 >> 5] | 0x80000000U >> ((byte)uVar8 & 0x1f);
+        local_d38[uVar7 >> 5] = local_d38[uVar7 >> 5] | 0x80000000U >> ((byte)uVar7 & 0x1f);
       }
-      uVar8 = (int)uVar9 + 1;
-      uVar9 = (ulonglong)uVar8;
-    } while (uVar8 < sStack_f3258.m_variableListParentSize);
+      uVar7 = (int)uVar8 + 1;
+      uVar8 = (ulonglong)uVar7;
+    } while (uVar7 < sStack_f3258.m_variableListParentSize);
   }
   if (DVARVEC3_viewposNow == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3352,46 +3357,46 @@ void __cdecl G_DumpUnreferencedEnts(void)
   local_d48.v[1] = *(float *)((longlong)&pdVar2->current + 4);
   local_d48.v[2] = *(float *)((longlong)&pdVar2->current + 8);
   iStack_f3298 = 0;
-  sVar12 = 0;
+  sVar11 = 0;
   lStack_f3290 = 0;
   _Buf2 = s_entitySpawnCallstack;
-  uVar9 = uVar7;
-  piVar13 = MStack_f3270.m_ptr;
-  uVar14 = uVar7;
+  uVar8 = uVar6;
+  piVar12 = MStack_f3270.m_ptr;
+  uVar13 = uVar6;
   do {
     pgVar1 = g_entities;
-    uVar8 = (uint)sVar12;
-    if (0x7ff < uVar8) {
+    uVar7 = (uint)sVar11;
+    if (0x7ff < uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                          ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                          "pos < impl()->getBitCount()\n\t%i, %i");
     }
-    if (((((local_d38[uVar8 >> 5] & 0x80000000U >> ((byte)sVar12 & 0x1f)) == 0) &&
-         (iVar3 = G_IsEntityInUse(uVar8), iVar3 != 0)) && (_Buf2->entryCount != 0)) &&
+    if (((((local_d38[uVar7 >> 5] & 0x80000000U >> ((byte)sVar11 & 0x1f)) == 0) &&
+         (iVar3 = G_IsEntityInUse(uVar7), iVar3 != 0)) && (_Buf2->entryCount != 0)) &&
        (*(short *)((longlong)(&(pgVar1->s).lerp.eFlags + -1) + lStack_f3290) < 0x1d)) {
       iVar3 = iStack_f3298 + 1;
-      G_Debug_EntInfoLine(uVar8,&local_d48,-1,local_838,0x800);
+      G_Debug_EntInfoLine(uVar7,&local_d48,-1,local_838,0x800);
       if (iVar3 == 1) {
         Com_Printf(iStack_f3298 + 0xf,
                    "======== dumpUnreferencedEnts raw dump begin\nWARNING: Problem,%s");
       }
       Com_Printf(0xf,"WARNING: Script does not reference ent, %s");
-      uVar10 = uVar7;
-      piVar11 = MStack_f3270.m_ptr;
+      uVar9 = uVar6;
+      piVar10 = MStack_f3270.m_ptr;
       iStack_f3298 = iVar3;
-      if (0 < (longlong)uVar9) {
+      if (0 < (longlong)uVar8) {
         do {
-          iVar3 = memcmp(*(void **)(piVar11 + 2),_Buf2,0x68);
+          iVar3 = memcmp(*(void **)(piVar10 + 2),_Buf2,0x68);
           if (iVar3 == 0) {
-            *piVar11 = *piVar11 + 1;
+            *piVar10 = *piVar10 + 1;
             goto LAB_141295c14;
           }
-          uVar10 = uVar10 + 1;
-          piVar11 = piVar11 + 4;
-        } while ((longlong)uVar10 < (longlong)uVar9);
+          uVar9 = uVar9 + 1;
+          piVar10 = piVar10 + 4;
+        } while ((longlong)uVar9 < (longlong)uVar8);
       }
-      if (0x7ff < (uint)uVar14) {
+      if (0x7ff < (uint)uVar13) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_debug.cpp",0x6b8,
                            ASSERT_TYPE_ASSERT,
@@ -3399,18 +3404,18 @@ void __cdecl G_DumpUnreferencedEnts(void)
                            ,"recordCount doesn\'t index ARRAY_COUNT( records )\n\t%i not in [0, %i)"
                           );
       }
-      uVar14 = (ulonglong)((uint)uVar14 + 1);
-      uVar9 = uVar9 + 1;
-      piVar13[1] = 0;
-      *piVar13 = 1;
-      *(ScriptStackTraceRecord **)(piVar13 + 2) = _Buf2;
-      piVar13 = piVar13 + 4;
+      uVar13 = (ulonglong)((uint)uVar13 + 1);
+      uVar8 = uVar8 + 1;
+      piVar12[1] = 0;
+      *piVar12 = 1;
+      *(ScriptStackTraceRecord **)(piVar12 + 2) = _Buf2;
+      piVar12 = piVar12 + 4;
     }
 LAB_141295c14:
-    sVar12 = sVar12 + 1;
+    sVar11 = sVar11 + 1;
     lStack_f3290 = lStack_f3290 + 0x5b0;
     _Buf2 = _Buf2 + 1;
-    if (0x7ff < sVar12) {
+    if (0x7ff < sVar11) {
       if (iStack_f3298 < 1) {
         Com_Printf(0xf,
                    "dumpUnreferencedEnts could not find any ents that GSC spawned but forgot - hooray!\n"
@@ -3419,24 +3424,24 @@ LAB_141295c14:
       else {
         Com_Printf(0xf,"======== dumpUnreferencedEnts raw dump end\n");
         Com_Printf(0xf,"======== dumpUnreferencedEnts unique callstacks dump begin\n");
-        qsort(MStack_f3270.m_ptr,(longlong)(int)uVar14,0x10,G_CompareEntSpawnCallstackRecord);
-        iVar3 = (int)uVar14 + -1;
-        lVar6 = (longlong)iVar3;
+        qsort(MStack_f3270.m_ptr,(longlong)(int)uVar13,0x10,G_CompareEntSpawnCallstackRecord);
+        iVar3 = (int)uVar13 + -1;
+        lVar5 = (longlong)iVar3;
         if (-1 < iVar3) {
-          puVar5 = (uint *)((longlong)MStack_f3270.m_ptr + lVar6 * 4 * 4);
+          puVar4 = (uint *)((longlong)MStack_f3270.m_ptr + lVar5 * 4 * 4);
           do {
             memset(local_c38,0,0x400);
             Scr_Scr_GetScriptStackTraceFromRecordForCSV
-                      (&sStack_f3258,local_c38,0x400,*(ScriptStackTraceRecord **)(puVar5 + 2));
+                      (&sStack_f3258,local_c38,0x400,*(ScriptStackTraceRecord **)(puVar4 + 2));
             Com_Printf(0xf,"%s%d unreferenced ents spawned from callstack: %s\n");
-            uVar8 = *puVar5;
-            if ((int)*puVar5 < (int)(uint)uVar7) {
-              uVar8 = (uint)uVar7;
+            uVar7 = *puVar4;
+            if ((int)*puVar4 < (int)(uint)uVar6) {
+              uVar7 = (uint)uVar6;
             }
-            uVar7 = (ulonglong)uVar8;
-            puVar5 = puVar5 + -4;
-            lVar6 = lVar6 + -1;
-          } while (-1 < lVar6);
+            uVar6 = (ulonglong)uVar7;
+            puVar4 = puVar4 + -4;
+            lVar5 = lVar5 + -1;
+          } while (-1 < lVar5);
         }
         Com_Printf(0xf,"======== dumpUnreferencedEnts unique callstacks dump end\n");
         Com_Printf(0xf,
@@ -3455,12 +3460,12 @@ LAB_141295c14:
 /* WARNING: Enum "ScriptAbort": Some values do not have unique names */
 
 VariableCompileValue * __thiscall
-VariableCompileValue::VariableCompileValue(VariableCompileValue *this,VariableCompileValue *param_1)
+VariableCompileValue::VariableCompileValue(VariableCompileValue *this,VariableCompileValue *__that)
 
 {
-  (this->value).u = (param_1->value).u;
-  (this->value).type = (param_1->value).type;
-  this->sourcePos = param_1->sourcePos;
+  (this->value).u = (__that->value).u;
+  (this->value).type = (__that->value).type;
+  this->sourcePos = __that->sourcePos;
   return this;
 }
 
@@ -3474,7 +3479,7 @@ VariableCompileValue::VariableCompileValue(VariableCompileValue *this,VariableCo
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-scrContext_t * __thiscall scrContext_t::scrContext_t(scrContext_t *this,scrContext_t *param_1)
+scrContext_t * __thiscall scrContext_t::scrContext_t(scrContext_t *this,scrContext_t *__that)
 
 {
   VariableCompileValue *pVVar1;
@@ -3539,22 +3544,22 @@ scrContext_t * __thiscall scrContext_t::scrContext_t(scrContext_t *this,scrConte
   uint *puVar60;
   float *pfVar61;
   longlong lVar62;
-  VariableCompileValue *pVVar63;
-  longlong lVar64;
-  VariableValue *pVVar65;
-  longlong lVar66;
+  VariableCompileValue *__that_00;
+  longlong lVar63;
+  VariableValue *pVVar64;
+  longlong lVar65;
   
-  this->m_hunkUser = param_1->m_hunkUser;
-  this->m_variableListParentSize = param_1->m_variableListParentSize;
-  this->m_variableListChildSize = param_1->m_variableListChildSize;
-  this->m_scrDebugFunctionCount = param_1->m_scrDebugFunctionCount;
-  this->m_scrDebugFunctionBufferSize = param_1->m_scrDebugFunctionBufferSize;
-  this->m_variableListParentSizeDev = param_1->m_variableListParentSizeDev;
-  this->m_variableListChildSizeDev = param_1->m_variableListChildSizeDev;
-  this->m_variableListParentSizeWarn = param_1->m_variableListParentSizeWarn;
-  this->m_variableListChildSizeWarn = param_1->m_variableListChildSizeWarn;
+  this->m_hunkUser = __that->m_hunkUser;
+  this->m_variableListParentSize = __that->m_variableListParentSize;
+  this->m_variableListChildSize = __that->m_variableListChildSize;
+  this->m_scrDebugFunctionCount = __that->m_scrDebugFunctionCount;
+  this->m_scrDebugFunctionBufferSize = __that->m_scrDebugFunctionBufferSize;
+  this->m_variableListParentSizeDev = __that->m_variableListParentSizeDev;
+  this->m_variableListChildSizeDev = __that->m_variableListChildSizeDev;
+  this->m_variableListParentSizeWarn = __that->m_variableListParentSizeWarn;
+  this->m_variableListChildSizeWarn = __that->m_variableListChildSizeWarn;
   lVar62 = 8;
-  psVar46 = &param_1->m_animGlob;
+  psVar46 = &__that->m_animGlob;
   psVar49 = &this->m_animGlob;
   do {
     psVar56 = psVar49;
@@ -3598,52 +3603,51 @@ scrContext_t * __thiscall scrContext_t::scrContext_t(scrContext_t *this,scrConte
   *(undefined8 *)(psVar56->using_xanim_lookup[0] + 0x1e) = uVar5;
   *(undefined8 *)(psVar56->using_xanim_lookup[0] + 0x20) =
        *(undefined8 *)(psVar50->using_xanim_lookup[0] + 0x20);
-  memcpy(&this->m_animPub,&param_1->m_animPub,0x820);
-  this->m_jmpDepth = param_1->m_jmpDepth;
-  this->m_lockJmpDepth = param_1->m_lockJmpDepth;
-  memcpy(this->m_jmpStack,param_1->m_jmpStack,0x600);
-  (this->m_compileGlob).codePos = (param_1->m_compileGlob).codePos;
-  pVVar1 = (param_1->m_compileGlob).value_start;
+  memcpy(&this->m_animPub,&__that->m_animPub,0x820);
+  this->m_jmpDepth = __that->m_jmpDepth;
+  this->m_lockJmpDepth = __that->m_lockJmpDepth;
+  memcpy(this->m_jmpStack,__that->m_jmpStack,0x600);
+  (this->m_compileGlob).codePos = (__that->m_compileGlob).codePos;
+  pVVar1 = (__that->m_compileGlob).value_start;
   lVar62 = 0x20;
-  (this->m_compileGlob).prevOpcodePos = (param_1->m_compileGlob).prevOpcodePos;
-  (this->m_compileGlob).filePosId = (param_1->m_compileGlob).filePosId;
-  (this->m_compileGlob).fileCountId = (param_1->m_compileGlob).fileCountId;
-  (this->m_compileGlob).cumulOffset = (param_1->m_compileGlob).cumulOffset;
-  (this->m_compileGlob).prevCumulOffset = (param_1->m_compileGlob).prevCumulOffset;
-  (this->m_compileGlob).maxOffset = (param_1->m_compileGlob).maxOffset;
-  (this->m_compileGlob).maxCallOffset = (param_1->m_compileGlob).maxCallOffset;
-  (this->m_compileGlob).bConstRefCount = (param_1->m_compileGlob).bConstRefCount;
-  (this->m_compileGlob).in_developer_thread = (param_1->m_compileGlob).in_developer_thread;
+  (this->m_compileGlob).prevOpcodePos = (__that->m_compileGlob).prevOpcodePos;
+  (this->m_compileGlob).filePosId = (__that->m_compileGlob).filePosId;
+  (this->m_compileGlob).fileCountId = (__that->m_compileGlob).fileCountId;
+  (this->m_compileGlob).cumulOffset = (__that->m_compileGlob).cumulOffset;
+  (this->m_compileGlob).prevCumulOffset = (__that->m_compileGlob).prevCumulOffset;
+  (this->m_compileGlob).maxOffset = (__that->m_compileGlob).maxOffset;
+  (this->m_compileGlob).maxCallOffset = (__that->m_compileGlob).maxCallOffset;
+  (this->m_compileGlob).bConstRefCount = (__that->m_compileGlob).bConstRefCount;
+  (this->m_compileGlob).in_developer_thread = (__that->m_compileGlob).in_developer_thread;
   (this->m_compileGlob).developer_thread_sourcePos =
-       (param_1->m_compileGlob).developer_thread_sourcePos;
+       (__that->m_compileGlob).developer_thread_sourcePos;
   *(undefined2 *)(this->m_compileGlob).firstThread =
-       *(undefined2 *)(param_1->m_compileGlob).firstThread;
-  (this->m_compileGlob).currentCaseStatement = (param_1->m_compileGlob).currentCaseStatement;
-  (this->m_compileGlob).bCanBreak = (param_1->m_compileGlob).bCanBreak;
-  (this->m_compileGlob).currentBreakStatement = (param_1->m_compileGlob).currentBreakStatement;
-  (this->m_compileGlob).bCanContinue = (param_1->m_compileGlob).bCanContinue;
-  (this->m_compileGlob).currentContinueStatement = (param_1->m_compileGlob).currentContinueStatement
-  ;
-  (this->m_compileGlob).breakChildBlocks = (param_1->m_compileGlob).breakChildBlocks;
-  (this->m_compileGlob).breakChildCount = (param_1->m_compileGlob).breakChildCount;
-  (this->m_compileGlob).breakBlock = (param_1->m_compileGlob).breakBlock;
-  (this->m_compileGlob).continueChildBlocks = (param_1->m_compileGlob).continueChildBlocks;
-  (this->m_compileGlob).continueChildCount = (param_1->m_compileGlob).continueChildCount;
-  (this->m_compileGlob).forceNotCreate = (param_1->m_compileGlob).forceNotCreate;
-  (this->m_compileGlob).precachescriptList = (param_1->m_compileGlob).precachescriptList;
-  (this->m_compileGlob).precachescriptListStart = (param_1->m_compileGlob).precachescriptListStart;
-  pVVar63 = pVVar1;
+       *(undefined2 *)(__that->m_compileGlob).firstThread;
+  (this->m_compileGlob).currentCaseStatement = (__that->m_compileGlob).currentCaseStatement;
+  (this->m_compileGlob).bCanBreak = (__that->m_compileGlob).bCanBreak;
+  (this->m_compileGlob).currentBreakStatement = (__that->m_compileGlob).currentBreakStatement;
+  (this->m_compileGlob).bCanContinue = (__that->m_compileGlob).bCanContinue;
+  (this->m_compileGlob).currentContinueStatement = (__that->m_compileGlob).currentContinueStatement;
+  (this->m_compileGlob).breakChildBlocks = (__that->m_compileGlob).breakChildBlocks;
+  (this->m_compileGlob).breakChildCount = (__that->m_compileGlob).breakChildCount;
+  (this->m_compileGlob).breakBlock = (__that->m_compileGlob).breakBlock;
+  (this->m_compileGlob).continueChildBlocks = (__that->m_compileGlob).continueChildBlocks;
+  (this->m_compileGlob).continueChildCount = (__that->m_compileGlob).continueChildCount;
+  (this->m_compileGlob).forceNotCreate = (__that->m_compileGlob).forceNotCreate;
+  (this->m_compileGlob).precachescriptList = (__that->m_compileGlob).precachescriptList;
+  (this->m_compileGlob).precachescriptListStart = (__that->m_compileGlob).precachescriptListStart;
+  __that_00 = pVVar1;
   do {
     VariableCompileValue::VariableCompileValue
               ((VariableCompileValue *)
-               ((longlong)&this->m_compileGlob + (0xa0 - (longlong)pVVar1) + (longlong)pVVar63),
-               pVVar63);
-    pVVar63 = pVVar63 + 1;
+               ((longlong)&this->m_compileGlob + (0xa0 - (longlong)pVVar1) + (longlong)__that_00),
+               __that_00);
+    __that_00 = __that_00 + 1;
     lVar62 = lVar62 + -1;
   } while (lVar62 != 0);
   lVar62 = 9;
   psVar45 = &this->m_compilePub;
-  psVar48 = &param_1->m_compilePub;
+  psVar48 = &__that->m_compilePub;
   do {
     psVar57 = psVar48;
     psVar51 = psVar45;
@@ -3716,217 +3720,216 @@ scrContext_t * __thiscall scrContext_t::scrContext_t(scrContext_t *this,scrConte
   uVar5 = *(undefined8 *)psVar57->scriptCompileFileList;
   psVar51->pauseBlock = psVar57->pauseBlock;
   *(undefined8 *)psVar51->scriptCompileFileList = uVar5;
-  this->m_pFuncNames = param_1->m_pFuncNames;
-  this->m_pMethNames = param_1->m_pMethNames;
-  this->m_funcTypes = param_1->m_funcTypes;
-  this->m_methTypes = param_1->m_methTypes;
-  this->m_funcBegin = param_1->m_funcBegin;
-  this->m_funcEnd = param_1->m_funcEnd;
-  this->m_funcCount = param_1->m_funcCount;
-  this->m_methBegin = param_1->m_methBegin;
-  this->m_methEnd = param_1->m_methEnd;
-  this->m_methCount = param_1->m_methCount;
-  this->m_pFuncTable = param_1->m_pFuncTable;
-  this->m_pMethTable = param_1->m_pMethTable;
-  (this->m_debuggerGlob).prevMouseTime = (param_1->m_debuggerGlob).prevMouseTime;
-  (this->m_debuggerGlob).prevMousePos = (param_1->m_debuggerGlob).prevMousePos;
-  (this->m_debuggerGlob).breakpoints = (param_1->m_debuggerGlob).breakpoints;
-  (this->m_debuggerGlob).breakpointOpcode = (param_1->m_debuggerGlob).breakpointOpcode;
-  (this->m_debuggerGlob).breakpointCodePos = (param_1->m_debuggerGlob).breakpointCodePos;
-  iVar28 = (param_1->m_debuggerGlob).breakpointPos.lineNum;
+  this->m_pFuncNames = __that->m_pFuncNames;
+  this->m_pMethNames = __that->m_pMethNames;
+  this->m_funcTypes = __that->m_funcTypes;
+  this->m_methTypes = __that->m_methTypes;
+  this->m_funcBegin = __that->m_funcBegin;
+  this->m_funcEnd = __that->m_funcEnd;
+  this->m_funcCount = __that->m_funcCount;
+  this->m_methBegin = __that->m_methBegin;
+  this->m_methEnd = __that->m_methEnd;
+  this->m_methCount = __that->m_methCount;
+  this->m_pFuncTable = __that->m_pFuncTable;
+  this->m_pMethTable = __that->m_pMethTable;
+  (this->m_debuggerGlob).prevMouseTime = (__that->m_debuggerGlob).prevMouseTime;
+  (this->m_debuggerGlob).prevMousePos = (__that->m_debuggerGlob).prevMousePos;
+  (this->m_debuggerGlob).breakpoints = (__that->m_debuggerGlob).breakpoints;
+  (this->m_debuggerGlob).breakpointOpcode = (__that->m_debuggerGlob).breakpointOpcode;
+  (this->m_debuggerGlob).breakpointCodePos = (__that->m_debuggerGlob).breakpointCodePos;
+  iVar28 = (__that->m_debuggerGlob).breakpointPos.lineNum;
   (this->m_debuggerGlob).breakpointPos.bufferIndex =
-       (param_1->m_debuggerGlob).breakpointPos.bufferIndex;
+       (__that->m_debuggerGlob).breakpointPos.bufferIndex;
   (this->m_debuggerGlob).breakpointPos.lineNum = iVar28;
-  (this->m_debuggerGlob).breakpointPos.sourcePos = (param_1->m_debuggerGlob).breakpointPos.sourcePos
-  ;
-  (this->m_debuggerGlob).atBreakpoint = (param_1->m_debuggerGlob).atBreakpoint;
-  (this->m_debuggerGlob).abort = (param_1->m_debuggerGlob).abort;
-  (this->m_debuggerGlob).nextBreakpointCodePos = (param_1->m_debuggerGlob).nextBreakpointCodePos;
-  (this->m_debuggerGlob).isReturnPos = (param_1->m_debuggerGlob).isReturnPos;
-  (this->m_debuggerGlob).nextBreakpointThreadId = (param_1->m_debuggerGlob).nextBreakpointThreadId;
+  (this->m_debuggerGlob).breakpointPos.sourcePos = (__that->m_debuggerGlob).breakpointPos.sourcePos;
+  (this->m_debuggerGlob).atBreakpoint = (__that->m_debuggerGlob).atBreakpoint;
+  (this->m_debuggerGlob).abort = (__that->m_debuggerGlob).abort;
+  (this->m_debuggerGlob).nextBreakpointCodePos = (__that->m_debuggerGlob).nextBreakpointCodePos;
+  (this->m_debuggerGlob).isReturnPos = (__that->m_debuggerGlob).isReturnPos;
+  (this->m_debuggerGlob).nextBreakpointThreadId = (__that->m_debuggerGlob).nextBreakpointThreadId;
   (this->m_debuggerGlob).nextBreakpointCodePosMasked =
-       (param_1->m_debuggerGlob).nextBreakpointCodePosMasked;
-  (this->m_debuggerGlob).killThreadCodePos = (param_1->m_debuggerGlob).killThreadCodePos;
-  (this->m_debuggerGlob).kill_thread = (param_1->m_debuggerGlob).kill_thread;
-  (this->m_debuggerGlob).breakpointTop = (param_1->m_debuggerGlob).breakpointTop;
-  (this->m_debuggerGlob).run_debugger = (param_1->m_debuggerGlob).run_debugger;
-  (this->m_debuggerGlob).step_mode = (param_1->m_debuggerGlob).step_mode;
-  (this->m_debuggerGlob).skip_instr = (param_1->m_debuggerGlob).skip_instr;
-  (this->m_debuggerGlob).assignHead = (param_1->m_debuggerGlob).assignHead;
-  (this->m_debuggerGlob).assignHeadCodePos = (param_1->m_debuggerGlob).assignHeadCodePos;
-  (this->m_debuggerGlob).assignBreakpointSet = (param_1->m_debuggerGlob).assignBreakpointSet;
-  (this->m_debuggerGlob).add = (param_1->m_debuggerGlob).add;
-  (this->m_debuggerGlob).currentElement = (param_1->m_debuggerGlob).currentElement;
-  (this->m_debuggerGlob).removeId = (param_1->m_debuggerGlob).removeId;
-  (this->m_debuggerGlob).variableBreakpoints = (param_1->m_debuggerGlob).variableBreakpoints;
-  (this->m_debuggerGlob).debugger_inited_main = (param_1->m_debuggerGlob).debugger_inited_main;
-  (this->m_debuggerGlob).debugger_inited = (param_1->m_debuggerGlob).debugger_inited;
-  (this->m_debuggerGlob).debugger_inited_system = (param_1->m_debuggerGlob).debugger_inited_system;
-  (this->m_debuggerGlob).objectId = (param_1->m_debuggerGlob).objectId;
-  (this->m_debuggerGlob).colBuf = (param_1->m_debuggerGlob).colBuf;
-  (this->m_debuggerGlob).disableBreakpoints = (param_1->m_debuggerGlob).disableBreakpoints;
-  (this->m_debuggerGlob).showConsole = (param_1->m_debuggerGlob).showConsole;
-  (this->m_debuggerGlob).disableDebuggerRemote = (param_1->m_debuggerGlob).disableDebuggerRemote;
-  (this->m_debuggerGlob).stepLineNum = (param_1->m_debuggerGlob).stepLineNum;
-  (this->m_debuggerGlob).stepBufferIndex = (param_1->m_debuggerGlob).stepBufferIndex;
+       (__that->m_debuggerGlob).nextBreakpointCodePosMasked;
+  (this->m_debuggerGlob).killThreadCodePos = (__that->m_debuggerGlob).killThreadCodePos;
+  (this->m_debuggerGlob).kill_thread = (__that->m_debuggerGlob).kill_thread;
+  (this->m_debuggerGlob).breakpointTop = (__that->m_debuggerGlob).breakpointTop;
+  (this->m_debuggerGlob).run_debugger = (__that->m_debuggerGlob).run_debugger;
+  (this->m_debuggerGlob).step_mode = (__that->m_debuggerGlob).step_mode;
+  (this->m_debuggerGlob).skip_instr = (__that->m_debuggerGlob).skip_instr;
+  (this->m_debuggerGlob).assignHead = (__that->m_debuggerGlob).assignHead;
+  (this->m_debuggerGlob).assignHeadCodePos = (__that->m_debuggerGlob).assignHeadCodePos;
+  (this->m_debuggerGlob).assignBreakpointSet = (__that->m_debuggerGlob).assignBreakpointSet;
+  (this->m_debuggerGlob).add = (__that->m_debuggerGlob).add;
+  (this->m_debuggerGlob).currentElement = (__that->m_debuggerGlob).currentElement;
+  (this->m_debuggerGlob).removeId = (__that->m_debuggerGlob).removeId;
+  (this->m_debuggerGlob).variableBreakpoints = (__that->m_debuggerGlob).variableBreakpoints;
+  (this->m_debuggerGlob).debugger_inited_main = (__that->m_debuggerGlob).debugger_inited_main;
+  (this->m_debuggerGlob).debugger_inited = (__that->m_debuggerGlob).debugger_inited;
+  (this->m_debuggerGlob).debugger_inited_system = (__that->m_debuggerGlob).debugger_inited_system;
+  (this->m_debuggerGlob).objectId = (__that->m_debuggerGlob).objectId;
+  (this->m_debuggerGlob).colBuf = (__that->m_debuggerGlob).colBuf;
+  (this->m_debuggerGlob).disableBreakpoints = (__that->m_debuggerGlob).disableBreakpoints;
+  (this->m_debuggerGlob).showConsole = (__that->m_debuggerGlob).showConsole;
+  (this->m_debuggerGlob).disableDebuggerRemote = (__that->m_debuggerGlob).disableDebuggerRemote;
+  (this->m_debuggerGlob).stepLineNum = (__that->m_debuggerGlob).stepLineNum;
+  (this->m_debuggerGlob).stepBufferIndex = (__that->m_debuggerGlob).stepBufferIndex;
   (this->m_debuggerGlob).currentThreadExecutionTimeStartTime =
-       (param_1->m_debuggerGlob).currentThreadExecutionTimeStartTime;
-  (this->m_debuggerGlob).breakpointCount = (param_1->m_debuggerGlob).breakpointCount;
-  (this->m_debuggerGlob).smpDisplay = (param_1->m_debuggerGlob).smpDisplay;
-  (this->m_debuggerGlob).ignoreSmpDisplay = (param_1->m_debuggerGlob).ignoreSmpDisplay;
-  memcpy((this->m_debuggerGlob).m_breakpoints,(param_1->m_debuggerGlob).m_breakpoints,0x1800);
-  (this->m_debuggerGlob).m_breakpointsHead = (param_1->m_debuggerGlob).m_breakpointsHead;
-  (this->m_debuggerGlob).m_debugCallStack = (param_1->m_debuggerGlob).m_debugCallStack;
-  (this->m_debuggerGlob).m_debugCallStackEntry = (param_1->m_debuggerGlob).m_debugCallStackEntry;
-  (this->m_debuggerGlob).m_debugCallStackEntry2 = (param_1->m_debuggerGlob).m_debugCallStackEntry2;
-  (this->m_debuggerGlob).m_freeDebugCallStack = (param_1->m_debuggerGlob).m_freeDebugCallStack;
-  (this->m_debuggerGlob).m_lastKeepAliveTime = (param_1->m_debuggerGlob).m_lastKeepAliveTime;
-  (this->m_debuggerGlob).m_pDynamic = (param_1->m_debuggerGlob).m_pDynamic;
-  (this->m_debuggerGlob).m_debugThreadTimes = (param_1->m_debuggerGlob).m_debugThreadTimes;
-  bVar34 = (param_1->m_evaluateGlob).freezeObjects;
-  bVar38 = (param_1->m_evaluateGlob).objectChanged;
-  uVar39 = (param_1->m_evaluateGlob).field_0x3;
-  iVar28 = (param_1->m_evaluateGlob).m_breakonExpr;
-  iVar29 = (param_1->m_evaluateGlob).m_breakonHit;
-  uVar31 = (param_1->m_evaluateGlob).m_breakonObject;
-  (this->m_evaluateGlob).freezeScope = (param_1->m_evaluateGlob).freezeScope;
+       (__that->m_debuggerGlob).currentThreadExecutionTimeStartTime;
+  (this->m_debuggerGlob).breakpointCount = (__that->m_debuggerGlob).breakpointCount;
+  (this->m_debuggerGlob).smpDisplay = (__that->m_debuggerGlob).smpDisplay;
+  (this->m_debuggerGlob).ignoreSmpDisplay = (__that->m_debuggerGlob).ignoreSmpDisplay;
+  memcpy((this->m_debuggerGlob).m_breakpoints,(__that->m_debuggerGlob).m_breakpoints,0x1800);
+  (this->m_debuggerGlob).m_breakpointsHead = (__that->m_debuggerGlob).m_breakpointsHead;
+  (this->m_debuggerGlob).m_debugCallStack = (__that->m_debuggerGlob).m_debugCallStack;
+  (this->m_debuggerGlob).m_debugCallStackEntry = (__that->m_debuggerGlob).m_debugCallStackEntry;
+  (this->m_debuggerGlob).m_debugCallStackEntry2 = (__that->m_debuggerGlob).m_debugCallStackEntry2;
+  (this->m_debuggerGlob).m_freeDebugCallStack = (__that->m_debuggerGlob).m_freeDebugCallStack;
+  (this->m_debuggerGlob).m_lastKeepAliveTime = (__that->m_debuggerGlob).m_lastKeepAliveTime;
+  (this->m_debuggerGlob).m_pDynamic = (__that->m_debuggerGlob).m_pDynamic;
+  (this->m_debuggerGlob).m_debugThreadTimes = (__that->m_debuggerGlob).m_debugThreadTimes;
+  bVar34 = (__that->m_evaluateGlob).freezeObjects;
+  bVar38 = (__that->m_evaluateGlob).objectChanged;
+  uVar39 = (__that->m_evaluateGlob).field_0x3;
+  iVar28 = (__that->m_evaluateGlob).m_breakonExpr;
+  iVar29 = (__that->m_evaluateGlob).m_breakonHit;
+  uVar31 = (__that->m_evaluateGlob).m_breakonObject;
+  (this->m_evaluateGlob).freezeScope = (__that->m_evaluateGlob).freezeScope;
   (this->m_evaluateGlob).freezeObjects = bVar34;
   (this->m_evaluateGlob).objectChanged = bVar38;
   (this->m_evaluateGlob).field_0x3 = uVar39;
   (this->m_evaluateGlob).m_breakonExpr = iVar28;
   (this->m_evaluateGlob).m_breakonHit = iVar29;
   (this->m_evaluateGlob).m_breakonObject = uVar31;
-  (this->m_evaluateGlob).m_breakonString = (param_1->m_evaluateGlob).m_breakonString;
-  pHVar10 = (param_1->m_parserGlob).sourcePosLookupUser;
-  pHVar11 = (param_1->m_parserGlob).sourceBufferLookupUser;
-  pHVar12 = (param_1->m_parserGlob).sourceBufferCodeLookupUser;
-  (this->m_parserGlob).opcodeLookupUser = (param_1->m_parserGlob).opcodeLookupUser;
+  (this->m_evaluateGlob).m_breakonString = (__that->m_evaluateGlob).m_breakonString;
+  pHVar10 = (__that->m_parserGlob).sourcePosLookupUser;
+  pHVar11 = (__that->m_parserGlob).sourceBufferLookupUser;
+  pHVar12 = (__that->m_parserGlob).sourceBufferCodeLookupUser;
+  (this->m_parserGlob).opcodeLookupUser = (__that->m_parserGlob).opcodeLookupUser;
   (this->m_parserGlob).sourcePosLookupUser = pHVar10;
   (this->m_parserGlob).sourceBufferLookupUser = pHVar11;
   (this->m_parserGlob).sourceBufferCodeLookupUser = pHVar12;
-  uVar31 = (param_1->m_parserGlob).opcodeLookupLen;
-  uVar40 = *(undefined4 *)&(param_1->m_parserGlob).field_0x2c;
-  pSVar13 = (param_1->m_parserGlob).sourcePosLookup;
-  uVar32 = (param_1->m_parserGlob).sourcePosLookupLen;
-  uVar41 = *(undefined4 *)&(param_1->m_parserGlob).field_0x3c;
-  (this->m_parserGlob).opcodeLookup = (param_1->m_parserGlob).opcodeLookup;
+  uVar31 = (__that->m_parserGlob).opcodeLookupLen;
+  uVar40 = *(undefined4 *)&(__that->m_parserGlob).field_0x2c;
+  pSVar13 = (__that->m_parserGlob).sourcePosLookup;
+  uVar32 = (__that->m_parserGlob).sourcePosLookupLen;
+  uVar41 = *(undefined4 *)&(__that->m_parserGlob).field_0x3c;
+  (this->m_parserGlob).opcodeLookup = (__that->m_parserGlob).opcodeLookup;
   (this->m_parserGlob).opcodeLookupLen = uVar31;
   *(undefined4 *)&(this->m_parserGlob).field_0x2c = uVar40;
   (this->m_parserGlob).sourcePosLookup = pSVar13;
   (this->m_parserGlob).sourcePosLookupLen = uVar32;
   *(undefined4 *)&(this->m_parserGlob).field_0x3c = uVar41;
-  uVar31 = (param_1->m_parserGlob).currentSourcePosCount;
-  uVar40 = *(undefined4 *)&(param_1->m_parserGlob).field_0x4c;
-  pSVar14 = (param_1->m_parserGlob).saveSourceBufferLookup;
-  uVar32 = (param_1->m_parserGlob).saveSourceBufferLookupLen;
-  iVar28 = (param_1->m_parserGlob).delayedSourceIndex;
-  (this->m_parserGlob).currentCodePos = (param_1->m_parserGlob).currentCodePos;
+  uVar31 = (__that->m_parserGlob).currentSourcePosCount;
+  uVar40 = *(undefined4 *)&(__that->m_parserGlob).field_0x4c;
+  pSVar14 = (__that->m_parserGlob).saveSourceBufferLookup;
+  uVar32 = (__that->m_parserGlob).saveSourceBufferLookupLen;
+  iVar28 = (__that->m_parserGlob).delayedSourceIndex;
+  (this->m_parserGlob).currentCodePos = (__that->m_parserGlob).currentCodePos;
   (this->m_parserGlob).currentSourcePosCount = uVar31;
   *(undefined4 *)&(this->m_parserGlob).field_0x4c = uVar40;
   (this->m_parserGlob).saveSourceBufferLookup = pSVar14;
   (this->m_parserGlob).saveSourceBufferLookupLen = uVar32;
   (this->m_parserGlob).delayedSourceIndex = iVar28;
-  uVar40 = *(undefined4 *)&(param_1->m_parserGlob).field_0x64;
-  (this->m_parserGlob).threadStartSourceIndex = (param_1->m_parserGlob).threadStartSourceIndex;
+  uVar40 = *(undefined4 *)&(__that->m_parserGlob).field_0x64;
+  (this->m_parserGlob).threadStartSourceIndex = (__that->m_parserGlob).threadStartSourceIndex;
   *(undefined4 *)&(this->m_parserGlob).field_0x64 = uVar40;
-  uVar31 = (param_1->m_parserPub).sourceBufferLookupLen;
-  uVar40 = *(undefined4 *)&(param_1->m_parserPub).field_0xc;
-  pSVar15 = (param_1->m_parserPub).sourceBufferCodeLookup;
-  uVar32 = (param_1->m_parserPub).sourceBufferCodeLookupLen;
-  uVar41 = *(undefined4 *)&(param_1->m_parserPub).field_0x1c;
-  (this->m_parserPub).sourceBufferLookup = (param_1->m_parserPub).sourceBufferLookup;
+  uVar31 = (__that->m_parserPub).sourceBufferLookupLen;
+  uVar40 = *(undefined4 *)&(__that->m_parserPub).field_0xc;
+  pSVar15 = (__that->m_parserPub).sourceBufferCodeLookup;
+  uVar32 = (__that->m_parserPub).sourceBufferCodeLookupLen;
+  uVar41 = *(undefined4 *)&(__that->m_parserPub).field_0x1c;
+  (this->m_parserPub).sourceBufferLookup = (__that->m_parserPub).sourceBufferLookup;
   (this->m_parserPub).sourceBufferLookupLen = uVar31;
   *(undefined4 *)&(this->m_parserPub).field_0xc = uVar40;
   (this->m_parserPub).sourceBufferCodeLookup = pSVar15;
   (this->m_parserPub).sourceBufferCodeLookupLen = uVar32;
   *(undefined4 *)&(this->m_parserPub).field_0x1c = uVar41;
-  pcVar4 = (param_1->m_parserPub).sourceBuf;
-  pCVar16 = (param_1->m_parserPub).codeOffsetMap;
-  uVar31 = (param_1->m_parserPub).codeOffsetMapLen;
-  iVar28 = (param_1->m_parserPub).useCodeOffsetMap;
-  (this->m_parserPub).scriptExtFilename = (param_1->m_parserPub).scriptExtFilename;
+  pcVar4 = (__that->m_parserPub).sourceBuf;
+  pCVar16 = (__that->m_parserPub).codeOffsetMap;
+  uVar31 = (__that->m_parserPub).codeOffsetMapLen;
+  iVar28 = (__that->m_parserPub).useCodeOffsetMap;
+  (this->m_parserPub).scriptExtFilename = (__that->m_parserPub).scriptExtFilename;
   (this->m_parserPub).sourceBuf = pcVar4;
   (this->m_parserPub).codeOffsetMap = pCVar16;
   (this->m_parserPub).codeOffsetMapLen = uVar31;
   (this->m_parserPub).useCodeOffsetMap = iVar28;
-  uVar40 = *(undefined4 *)&(param_1->m_parserPub).field_0x44;
-  psVar7 = (param_1->m_parserPub).functionList;
-  (this->m_parserPub).functionCount = (param_1->m_parserPub).functionCount;
+  uVar40 = *(undefined4 *)&(__that->m_parserPub).field_0x44;
+  psVar7 = (__that->m_parserPub).functionList;
+  (this->m_parserPub).functionCount = (__that->m_parserPub).functionCount;
   *(undefined4 *)&(this->m_parserPub).field_0x44 = uVar40;
   (this->m_parserPub).functionList = psVar7;
-  (this->m_parserPub).functionBuffer = (param_1->m_parserPub).functionBuffer;
-  this->m_parserBasePointer = param_1->m_parserBasePointer;
-  piVar17 = (param_1->m_parseTreeGlob).m_pExprHeap;
-  bVar34 = (param_1->m_parseTreeGlob).m_exprHeapInited;
-  uVar42 = *(undefined7 *)&(param_1->m_parseTreeGlob).field_0x11;
-  pHVar10 = (param_1->m_parseTreeGlob).m_allocNodeUser;
-  (this->m_parseTreeGlob).m_debugExprHead = (param_1->m_parseTreeGlob).m_debugExprHead;
+  (this->m_parserPub).functionBuffer = (__that->m_parserPub).functionBuffer;
+  this->m_parserBasePointer = __that->m_parserBasePointer;
+  piVar17 = (__that->m_parseTreeGlob).m_pExprHeap;
+  bVar34 = (__that->m_parseTreeGlob).m_exprHeapInited;
+  uVar42 = *(undefined7 *)&(__that->m_parseTreeGlob).field_0x11;
+  pHVar10 = (__that->m_parseTreeGlob).m_allocNodeUser;
+  (this->m_parseTreeGlob).m_debugExprHead = (__that->m_parseTreeGlob).m_debugExprHead;
   (this->m_parseTreeGlob).m_pExprHeap = piVar17;
   (this->m_parseTreeGlob).m_exprHeapInited = bVar34;
   *(undefined7 *)&(this->m_parseTreeGlob).field_0x11 = uVar42;
   (this->m_parseTreeGlob).m_allocNodeUser = pHVar10;
-  memcpy(&this->m_readWriteGlob,&param_1->m_readWriteGlob,0x2808);
-  pOVar18 = (param_1->m_varGlob).objectVariableChildren;
-  puVar54 = (param_1->m_varGlob).childVariableBucket;
-  pCVar19 = (param_1->m_varGlob).childVariableValue;
-  (this->m_varGlob).objectVariableValue = (param_1->m_varGlob).objectVariableValue;
+  memcpy(&this->m_readWriteGlob,&__that->m_readWriteGlob,0x2808);
+  pOVar18 = (__that->m_varGlob).objectVariableChildren;
+  puVar54 = (__that->m_varGlob).childVariableBucket;
+  pCVar19 = (__that->m_varGlob).childVariableValue;
+  (this->m_varGlob).objectVariableValue = (__that->m_varGlob).objectVariableValue;
   (this->m_varGlob).objectVariableChildren = pOVar18;
   (this->m_varGlob).childVariableBucket = puVar54;
   (this->m_varGlob).childVariableValue = pCVar19;
-  (this->m_varPub).fieldBuffer = (param_1->m_varPub).fieldBuffer;
-  (this->m_varPub).developer = (param_1->m_varPub).developer;
-  (this->m_varPub).allowDebugger = (param_1->m_varPub).allowDebugger;
-  (this->m_varPub).developer_script = (param_1->m_varPub).developer_script;
-  (this->m_varPub).evaluate = (param_1->m_varPub).evaluate;
-  (this->m_varPub).error_message = (param_1->m_varPub).error_message;
-  (this->m_varPub).error_index = (param_1->m_varPub).error_index;
-  (this->m_varPub).framerate = (param_1->m_varPub).framerate;
-  (this->m_varPub).time = (param_1->m_varPub).time;
-  (this->m_varPub).timeArrayId = (param_1->m_varPub).timeArrayId;
-  (this->m_varPub).pauseArrayId = (param_1->m_varPub).pauseArrayId;
-  (this->m_varPub).notifyArrayId = (param_1->m_varPub).notifyArrayId;
-  (this->m_varPub).objectStackId = (param_1->m_varPub).objectStackId;
-  (this->m_varPub).levelId = (param_1->m_varPub).levelId;
-  (this->m_varPub).gameId = (param_1->m_varPub).gameId;
-  (this->m_varPub).animId = (param_1->m_varPub).animId;
-  (this->m_varPub).freeEntList = (param_1->m_varPub).freeEntList;
-  (this->m_varPub).tempVariable = (param_1->m_varPub).tempVariable;
-  (this->m_varPub).numScriptValues = (param_1->m_varPub).numScriptValues;
-  (this->m_varPub).bInited = (param_1->m_varPub).bInited;
-  (this->m_varPub).abort = (param_1->m_varPub).abort;
-  (this->m_varPub).vmExecuting = (param_1->m_varPub).vmExecuting;
-  (this->m_varPub).vmThreadContext = (param_1->m_varPub).vmThreadContext;
-  (this->m_varPub).savecount = (param_1->m_varPub).savecount;
-  (this->m_varPub).savecountMark = (param_1->m_varPub).savecountMark;
-  (this->m_varPub).entId = (param_1->m_varPub).entId;
-  (this->m_varPub).entFieldName = (param_1->m_varPub).entFieldName;
-  (this->m_varPub).checksum = (param_1->m_varPub).checksum;
-  (this->m_varPub).programHunkUser = (param_1->m_varPub).programHunkUser;
-  (this->m_varPub).canonicalStringHunkUser = (param_1->m_varPub).canonicalStringHunkUser;
-  (this->m_varPub).tempMemHunkUser = (param_1->m_varPub).tempMemHunkUser;
-  (this->m_varPub).debugMemHunkUser = (param_1->m_varPub).debugMemHunkUser;
-  (this->m_varPub).readWriteTempHunkUser = (param_1->m_varPub).readWriteTempHunkUser;
-  (this->m_varPub).endScriptBuffer = (param_1->m_varPub).endScriptBuffer;
-  (this->m_varPub).programBuffer = (param_1->m_varPub).programBuffer;
-  (this->m_varPub).saveIdMap = (param_1->m_varPub).saveIdMap;
-  (this->m_varPub).saveIdMapRev = (param_1->m_varPub).saveIdMapRev;
-  (this->m_varPub).bScriptProfile = (param_1->m_varPub).bScriptProfile;
-  (this->m_varPub).scriptProfileMinTime = (param_1->m_varPub).scriptProfileMinTime;
-  (this->m_varPub).bScriptProfileBuiltin = (param_1->m_varPub).bScriptProfileBuiltin;
-  lVar64 = 2;
-  (this->m_varPub).scriptProfileBuiltinMinTime = (param_1->m_varPub).scriptProfileBuiltinMinTime;
+  (this->m_varPub).fieldBuffer = (__that->m_varPub).fieldBuffer;
+  (this->m_varPub).developer = (__that->m_varPub).developer;
+  (this->m_varPub).allowDebugger = (__that->m_varPub).allowDebugger;
+  (this->m_varPub).developer_script = (__that->m_varPub).developer_script;
+  (this->m_varPub).evaluate = (__that->m_varPub).evaluate;
+  (this->m_varPub).error_message = (__that->m_varPub).error_message;
+  (this->m_varPub).error_index = (__that->m_varPub).error_index;
+  (this->m_varPub).framerate = (__that->m_varPub).framerate;
+  (this->m_varPub).time = (__that->m_varPub).time;
+  (this->m_varPub).timeArrayId = (__that->m_varPub).timeArrayId;
+  (this->m_varPub).pauseArrayId = (__that->m_varPub).pauseArrayId;
+  (this->m_varPub).notifyArrayId = (__that->m_varPub).notifyArrayId;
+  (this->m_varPub).objectStackId = (__that->m_varPub).objectStackId;
+  (this->m_varPub).levelId = (__that->m_varPub).levelId;
+  (this->m_varPub).gameId = (__that->m_varPub).gameId;
+  (this->m_varPub).animId = (__that->m_varPub).animId;
+  (this->m_varPub).freeEntList = (__that->m_varPub).freeEntList;
+  (this->m_varPub).tempVariable = (__that->m_varPub).tempVariable;
+  (this->m_varPub).numScriptValues = (__that->m_varPub).numScriptValues;
+  (this->m_varPub).bInited = (__that->m_varPub).bInited;
+  (this->m_varPub).abort = (__that->m_varPub).abort;
+  (this->m_varPub).vmExecuting = (__that->m_varPub).vmExecuting;
+  (this->m_varPub).vmThreadContext = (__that->m_varPub).vmThreadContext;
+  (this->m_varPub).savecount = (__that->m_varPub).savecount;
+  (this->m_varPub).savecountMark = (__that->m_varPub).savecountMark;
+  (this->m_varPub).entId = (__that->m_varPub).entId;
+  (this->m_varPub).entFieldName = (__that->m_varPub).entFieldName;
+  (this->m_varPub).checksum = (__that->m_varPub).checksum;
+  (this->m_varPub).programHunkUser = (__that->m_varPub).programHunkUser;
+  (this->m_varPub).canonicalStringHunkUser = (__that->m_varPub).canonicalStringHunkUser;
+  (this->m_varPub).tempMemHunkUser = (__that->m_varPub).tempMemHunkUser;
+  (this->m_varPub).debugMemHunkUser = (__that->m_varPub).debugMemHunkUser;
+  (this->m_varPub).readWriteTempHunkUser = (__that->m_varPub).readWriteTempHunkUser;
+  (this->m_varPub).endScriptBuffer = (__that->m_varPub).endScriptBuffer;
+  (this->m_varPub).programBuffer = (__that->m_varPub).programBuffer;
+  (this->m_varPub).saveIdMap = (__that->m_varPub).saveIdMap;
+  (this->m_varPub).saveIdMapRev = (__that->m_varPub).saveIdMapRev;
+  (this->m_varPub).bScriptProfile = (__that->m_varPub).bScriptProfile;
+  (this->m_varPub).scriptProfileMinTime = (__that->m_varPub).scriptProfileMinTime;
+  (this->m_varPub).bScriptProfileBuiltin = (__that->m_varPub).bScriptProfileBuiltin;
+  lVar63 = 2;
+  (this->m_varPub).scriptProfileBuiltinMinTime = (__that->m_varPub).scriptProfileBuiltinMinTime;
   lVar62 = 2;
-  (this->m_varPub).bScriptUsageProfile = (param_1->m_varPub).bScriptUsageProfile;
-  (this->m_varPub).numScriptThreads = (param_1->m_varPub).numScriptThreads;
-  (this->m_varPub).numScriptObjects = (param_1->m_varPub).numScriptObjects;
-  (this->m_varPub).varUsagePos.field0_0x0 = (param_1->m_varPub).varUsagePos.field0_0x0;
-  (this->m_varPub).hwmScriptValues = (param_1->m_varPub).hwmScriptValues;
-  (this->m_varPub).hwmScriptObjects = (param_1->m_varPub).hwmScriptObjects;
-  (this->m_varPub).ext_threadcount = (param_1->m_varPub).ext_threadcount;
-  (this->m_varPub).totalObjectRefCount = (param_1->m_varPub).totalObjectRefCount;
-  (this->m_varPub).totalVectorRefCount = (param_1->m_varPub).totalVectorRefCount;
-  (this->m_varPub).removeId = (param_1->m_varPub).removeId;
-  psVar44 = (param_1->m_varPub).m_classMap;
+  (this->m_varPub).bScriptUsageProfile = (__that->m_varPub).bScriptUsageProfile;
+  (this->m_varPub).numScriptThreads = (__that->m_varPub).numScriptThreads;
+  (this->m_varPub).numScriptObjects = (__that->m_varPub).numScriptObjects;
+  (this->m_varPub).varUsagePos.field0_0x0 = (__that->m_varPub).varUsagePos.field0_0x0;
+  (this->m_varPub).hwmScriptValues = (__that->m_varPub).hwmScriptValues;
+  (this->m_varPub).hwmScriptObjects = (__that->m_varPub).hwmScriptObjects;
+  (this->m_varPub).ext_threadcount = (__that->m_varPub).ext_threadcount;
+  (this->m_varPub).totalObjectRefCount = (__that->m_varPub).totalObjectRefCount;
+  (this->m_varPub).totalVectorRefCount = (__that->m_varPub).totalVectorRefCount;
+  (this->m_varPub).removeId = (__that->m_varPub).removeId;
+  psVar44 = (__that->m_varPub).m_classMap;
   psVar47 = (this->m_varPub).m_classMap;
   do {
     psVar58 = psVar47;
@@ -3982,24 +3985,24 @@ scrContext_t * __thiscall scrContext_t::scrContext_t(scrContext_t *this,scrConte
     psVar47 = (scr_classStruct_t *)&psVar58[5].charId;
   } while (lVar62 != 0);
   uVar42 = *(undefined7 *)&psVar52[5].field_0x9;
-  lVar66 = 4;
+  lVar65 = 4;
   psVar58[5].charId = psVar52[5].charId;
   *(undefined7 *)&psVar58[5].field_0x9 = uVar42;
   lVar62 = 4;
-  uVar42 = *(undefined7 *)&(param_1->m_varDebugPub).field_0x1;
-  pSVar20 = (param_1->m_varDebugPub).objectVarUsage;
-  pSVar21 = (param_1->m_varDebugPub).childVarUsage;
-  puVar22 = (param_1->m_varDebugPub).extRefCount;
-  (this->m_varDebugPub).m_Inited = (param_1->m_varDebugPub).m_Inited;
+  uVar42 = *(undefined7 *)&(__that->m_varDebugPub).field_0x1;
+  pSVar20 = (__that->m_varDebugPub).objectVarUsage;
+  pSVar21 = (__that->m_varDebugPub).childVarUsage;
+  puVar22 = (__that->m_varDebugPub).extRefCount;
+  (this->m_varDebugPub).m_Inited = (__that->m_varDebugPub).m_Inited;
   *(undefined7 *)&(this->m_varDebugPub).field_0x1 = uVar42;
   (this->m_varDebugPub).objectVarUsage = pSVar20;
   (this->m_varDebugPub).childVarUsage = pSVar21;
   (this->m_varDebugPub).extRefCount = puVar22;
-  piVar8 = (param_1->m_varDebugPub).objectLeakCount;
-  (this->m_varDebugPub).refCount = (param_1->m_varDebugPub).refCount;
+  piVar8 = (__that->m_varDebugPub).objectLeakCount;
+  (this->m_varDebugPub).refCount = (__that->m_varDebugPub).refCount;
   (this->m_varDebugPub).objectLeakCount = piVar8;
-  (this->m_varDebugPub).childLeakCount = (param_1->m_varDebugPub).childLeakCount;
-  puVar53 = param_1->m_largeLocalMark;
+  (this->m_varDebugPub).childLeakCount = (__that->m_varDebugPub).childLeakCount;
+  puVar53 = __that->m_largeLocalMark;
   puVar59 = this->m_largeLocalMark;
   do {
     puVar2 = puVar59 + 0x10;
@@ -4033,67 +4036,67 @@ scrContext_t * __thiscall scrContext_t::scrContext_t(scrContext_t *this,scrConte
     puVar59 = puVar2;
   } while (lVar62 != 0);
   *puVar2 = *puVar3;
-  memcpy(this->m_error,param_1->m_error,0x4100);
-  this->m_errorLevel = param_1->m_errorLevel;
-  (this->m_vmGlob).dialog_error_message = (param_1->m_vmGlob).dialog_error_message;
-  (this->m_vmGlob).loading = (param_1->m_vmGlob).loading;
-  (this->m_vmGlob).starttime = (param_1->m_vmGlob).starttime;
-  memcpy((this->m_vmGlob).localVarsStack,(param_1->m_vmGlob).localVarsStack,0x4000);
-  pVVar23 = (param_1->m_vmGlob).eval_stack;
-  (this->m_vmGlob).recordPlace = (param_1->m_vmGlob).recordPlace;
-  (this->m_vmGlob).lastFileName = (param_1->m_vmGlob).lastFileName;
-  (this->m_vmGlob).lastLine = (param_1->m_vmGlob).lastLine;
-  pVVar65 = pVVar23;
+  memcpy(this->m_error,__that->m_error,0x4100);
+  this->m_errorLevel = __that->m_errorLevel;
+  (this->m_vmGlob).dialog_error_message = (__that->m_vmGlob).dialog_error_message;
+  (this->m_vmGlob).loading = (__that->m_vmGlob).loading;
+  (this->m_vmGlob).starttime = (__that->m_vmGlob).starttime;
+  memcpy((this->m_vmGlob).localVarsStack,(__that->m_vmGlob).localVarsStack,0x4000);
+  pVVar23 = (__that->m_vmGlob).eval_stack;
+  (this->m_vmGlob).recordPlace = (__that->m_vmGlob).recordPlace;
+  (this->m_vmGlob).lastFileName = (__that->m_vmGlob).lastFileName;
+  (this->m_vmGlob).lastLine = (__that->m_vmGlob).lastLine;
+  pVVar64 = pVVar23;
   do {
     VariableValue::VariableValue
               ((VariableValue *)
-               ((longlong)&this->m_vmGlob + (0x4028 - (longlong)pVVar23) + (longlong)pVVar65),
-               pVVar65);
-    pVVar65 = pVVar65 + 1;
-    lVar64 = lVar64 + -1;
-  } while (lVar64 != 0);
-  (this->m_vmPub).localVars = (param_1->m_vmPub).localVars;
-  (this->m_vmPub).maxstack = (param_1->m_vmPub).maxstack;
-  (this->m_vmPub).function_count = (param_1->m_vmPub).function_count;
-  (this->m_vmPub).function_frame = (param_1->m_vmPub).function_frame;
-  (this->m_vmPub).top = (param_1->m_vmPub).top;
-  (this->m_vmPub).inparamcount = (param_1->m_vmPub).inparamcount;
-  (this->m_vmPub).outparamcount = (param_1->m_vmPub).outparamcount;
-  (this->m_vmPub).breakpointOutparamcount = (param_1->m_vmPub).breakpointOutparamcount;
-  memcpy((this->m_vmPub).function_frame_start,(param_1->m_vmPub).function_frame_start,0xa00);
-  pVVar23 = (param_1->m_vmPub).stack;
+               ((longlong)&this->m_vmGlob + (0x4028 - (longlong)pVVar23) + (longlong)pVVar64),
+               pVVar64);
+    pVVar64 = pVVar64 + 1;
+    lVar63 = lVar63 + -1;
+  } while (lVar63 != 0);
+  (this->m_vmPub).localVars = (__that->m_vmPub).localVars;
+  (this->m_vmPub).maxstack = (__that->m_vmPub).maxstack;
+  (this->m_vmPub).function_count = (__that->m_vmPub).function_count;
+  (this->m_vmPub).function_frame = (__that->m_vmPub).function_frame;
+  (this->m_vmPub).top = (__that->m_vmPub).top;
+  (this->m_vmPub).inparamcount = (__that->m_vmPub).inparamcount;
+  (this->m_vmPub).outparamcount = (__that->m_vmPub).outparamcount;
+  (this->m_vmPub).breakpointOutparamcount = (__that->m_vmPub).breakpointOutparamcount;
+  memcpy((this->m_vmPub).function_frame_start,(__that->m_vmPub).function_frame_start,0xa00);
+  pVVar23 = (__that->m_vmPub).stack;
   lVar62 = 0x800;
-  pVVar65 = pVVar23;
+  pVVar64 = pVVar23;
   do {
     VariableValue::VariableValue
-              ((VariableValue *)((longlong)this + (0xed28 - (longlong)pVVar23) + (longlong)pVVar65),
-               pVVar65);
-    pVVar65 = pVVar65 + 1;
+              ((VariableValue *)((longlong)this + (0xed28 - (longlong)pVVar23) + (longlong)pVVar64),
+               pVVar64);
+    pVVar64 = pVVar64 + 1;
     lVar62 = lVar62 + -1;
   } while (lVar62 != 0);
-  (this->m_vmPub).recordErrors = (param_1->m_vmPub).recordErrors;
-  (this->m_vmPub).debugCode = (param_1->m_vmPub).debugCode;
-  (this->m_vmPub).abort_on_error = (param_1->m_vmPub).abort_on_error;
-  (this->m_vmPub).terminal_error = (param_1->m_vmPub).terminal_error;
-  (this->m_vmPub).showError = (param_1->m_vmPub).showError;
-  memcpy(&this->m_vmDebugPub,&param_1->m_vmDebugPub,0x2ff40);
-  uVar31 = (param_1->m_fs).localId;
-  uVar32 = (param_1->m_fs).localVarCount;
-  pVVar23 = (param_1->m_fs).top;
-  pVVar65 = (param_1->m_fs).startTop;
-  (this->m_fs).pos.field0_0x0 = (param_1->m_fs).pos.field0_0x0;
+  (this->m_vmPub).recordErrors = (__that->m_vmPub).recordErrors;
+  (this->m_vmPub).debugCode = (__that->m_vmPub).debugCode;
+  (this->m_vmPub).abort_on_error = (__that->m_vmPub).abort_on_error;
+  (this->m_vmPub).terminal_error = (__that->m_vmPub).terminal_error;
+  (this->m_vmPub).showError = (__that->m_vmPub).showError;
+  memcpy(&this->m_vmDebugPub,&__that->m_vmDebugPub,0x2ff40);
+  uVar31 = (__that->m_fs).localId;
+  uVar32 = (__that->m_fs).localVarCount;
+  pVVar23 = (__that->m_fs).top;
+  pVVar64 = (__that->m_fs).startTop;
+  (this->m_fs).pos.field0_0x0 = (__that->m_fs).pos.field0_0x0;
   (this->m_fs).localId = uVar31;
   (this->m_fs).localVarCount = uVar32;
   (this->m_fs).top = pVVar23;
-  (this->m_fs).startTop = pVVar65;
-  this->m_threadCount = param_1->m_threadCount;
-  this->m_caseCount = param_1->m_caseCount;
-  this->m_nativeScriptLibrary = param_1->m_nativeScriptLibrary;
-  this->m_tempAllocHighWatermark = param_1->m_tempAllocHighWatermark;
-  memcpy(&this->m_profileScript,&param_1->m_profileScript,0x800);
+  (this->m_fs).startTop = pVVar64;
+  this->m_threadCount = __that->m_threadCount;
+  this->m_caseCount = __that->m_caseCount;
+  this->m_nativeScriptLibrary = __that->m_nativeScriptLibrary;
+  this->m_tempAllocHighWatermark = __that->m_tempAllocHighWatermark;
+  memcpy(&this->m_profileScript,&__that->m_profileScript,0x800);
   lVar62 = 4;
   puVar54 = (this->m_profileScript).totalTime;
-  puVar60 = (param_1->m_profileScript).totalTime;
+  puVar60 = (__that->m_profileScript).totalTime;
   do {
     uVar5 = *(undefined8 *)(puVar60 + 2);
     *(undefined8 *)puVar54 = *(undefined8 *)puVar60;
@@ -4125,7 +4128,7 @@ scrContext_t * __thiscall scrContext_t::scrContext_t(scrContext_t *this,scrConte
   } while (lVar62 != 0);
   lVar62 = 4;
   puVar54 = (this->m_profileScript).totalCount;
-  puVar60 = (param_1->m_profileScript).totalCount;
+  puVar60 = (__that->m_profileScript).totalCount;
   do {
     uVar5 = *(undefined8 *)(puVar60 + 2);
     *(undefined8 *)puVar54 = *(undefined8 *)puVar60;
@@ -4157,7 +4160,7 @@ scrContext_t * __thiscall scrContext_t::scrContext_t(scrContext_t *this,scrConte
   } while (lVar62 != 0);
   lVar62 = 4;
   puVar54 = (this->m_profileScript).maxTime;
-  puVar60 = (param_1->m_profileScript).maxTime;
+  puVar60 = (__that->m_profileScript).maxTime;
   do {
     uVar5 = *(undefined8 *)(puVar60 + 2);
     *(undefined8 *)puVar54 = *(undefined8 *)puVar60;
@@ -4188,7 +4191,7 @@ scrContext_t * __thiscall scrContext_t::scrContext_t(scrContext_t *this,scrConte
     puVar60 = puVar60 + 0x20;
   } while (lVar62 != 0);
   pfVar55 = (this->m_profileScript).cumulative;
-  pfVar61 = (param_1->m_profileScript).cumulative;
+  pfVar61 = (__that->m_profileScript).cumulative;
   do {
     uVar5 = *(undefined8 *)(pfVar61 + 2);
     *(undefined8 *)pfVar55 = *(undefined8 *)pfVar61;
@@ -4214,160 +4217,160 @@ scrContext_t * __thiscall scrContext_t::scrContext_t(scrContext_t *this,scrConte
     uVar5 = *(undefined8 *)(pfVar61 + 0x1e);
     *(undefined8 *)(pfVar55 + 0x1c) = *(undefined8 *)(pfVar61 + 0x1c);
     *(undefined8 *)(pfVar55 + 0x1e) = uVar5;
-    lVar66 = lVar66 + -1;
+    lVar65 = lVar65 + -1;
     pfVar55 = pfVar55 + 0x20;
     pfVar61 = pfVar61 + 0x20;
-  } while (lVar66 != 0);
-  memcpy((this->m_profileScript).history,(param_1->m_profileScript).history,0x8000);
-  (this->m_profileScript).historyIndex = (param_1->m_profileScript).historyIndex;
-  memcpy((this->m_profileScript).profileScriptNames,(param_1->m_profileScript).profileScriptNames,
+  } while (lVar65 != 0);
+  memcpy((this->m_profileScript).history,(__that->m_profileScript).history,0x8000);
+  (this->m_profileScript).historyIndex = (__that->m_profileScript).historyIndex;
+  memcpy((this->m_profileScript).profileScriptNames,(__that->m_profileScript).profileScriptNames,
          0xa00);
-  uVar5 = *(undefined8 *)((param_1->m_profileScript).parentIndex + 8);
-  uVar24 = *(undefined8 *)((param_1->m_profileScript).parentIndex + 0x10);
-  uVar25 = *(undefined8 *)((param_1->m_profileScript).parentIndex + 0x18);
+  uVar5 = *(undefined8 *)((__that->m_profileScript).parentIndex + 8);
+  uVar24 = *(undefined8 *)((__that->m_profileScript).parentIndex + 0x10);
+  uVar25 = *(undefined8 *)((__that->m_profileScript).parentIndex + 0x18);
   *(undefined8 *)(this->m_profileScript).parentIndex =
-       *(undefined8 *)(param_1->m_profileScript).parentIndex;
+       *(undefined8 *)(__that->m_profileScript).parentIndex;
   *(undefined8 *)((this->m_profileScript).parentIndex + 8) = uVar5;
   *(undefined8 *)((this->m_profileScript).parentIndex + 0x10) = uVar24;
   *(undefined8 *)((this->m_profileScript).parentIndex + 0x18) = uVar25;
-  uVar5 = *(undefined8 *)((param_1->m_profileScript).parentIndex + 0x28);
-  uVar24 = *(undefined8 *)((param_1->m_profileScript).parentIndex + 0x30);
-  uVar25 = *(undefined8 *)((param_1->m_profileScript).parentIndex + 0x38);
+  uVar5 = *(undefined8 *)((__that->m_profileScript).parentIndex + 0x28);
+  uVar24 = *(undefined8 *)((__that->m_profileScript).parentIndex + 0x30);
+  uVar25 = *(undefined8 *)((__that->m_profileScript).parentIndex + 0x38);
   *(undefined8 *)((this->m_profileScript).parentIndex + 0x20) =
-       *(undefined8 *)((param_1->m_profileScript).parentIndex + 0x20);
+       *(undefined8 *)((__that->m_profileScript).parentIndex + 0x20);
   *(undefined8 *)((this->m_profileScript).parentIndex + 0x28) = uVar5;
   *(undefined8 *)((this->m_profileScript).parentIndex + 0x30) = uVar24;
   *(undefined8 *)((this->m_profileScript).parentIndex + 0x38) = uVar25;
-  uVar5 = *(undefined8 *)((param_1->m_profileScript).parentIndex + 0x48);
-  uVar24 = *(undefined8 *)((param_1->m_profileScript).parentIndex + 0x50);
-  uVar25 = *(undefined8 *)((param_1->m_profileScript).parentIndex + 0x58);
+  uVar5 = *(undefined8 *)((__that->m_profileScript).parentIndex + 0x48);
+  uVar24 = *(undefined8 *)((__that->m_profileScript).parentIndex + 0x50);
+  uVar25 = *(undefined8 *)((__that->m_profileScript).parentIndex + 0x58);
   *(undefined8 *)((this->m_profileScript).parentIndex + 0x40) =
-       *(undefined8 *)((param_1->m_profileScript).parentIndex + 0x40);
+       *(undefined8 *)((__that->m_profileScript).parentIndex + 0x40);
   *(undefined8 *)((this->m_profileScript).parentIndex + 0x48) = uVar5;
   *(undefined8 *)((this->m_profileScript).parentIndex + 0x50) = uVar24;
   *(undefined8 *)((this->m_profileScript).parentIndex + 0x58) = uVar25;
-  uVar5 = *(undefined8 *)((param_1->m_profileScript).parentIndex + 0x68);
-  uVar24 = *(undefined8 *)((param_1->m_profileScript).parentIndex + 0x70);
-  uVar25 = *(undefined8 *)((param_1->m_profileScript).parentIndex + 0x78);
+  uVar5 = *(undefined8 *)((__that->m_profileScript).parentIndex + 0x68);
+  uVar24 = *(undefined8 *)((__that->m_profileScript).parentIndex + 0x70);
+  uVar25 = *(undefined8 *)((__that->m_profileScript).parentIndex + 0x78);
   *(undefined8 *)((this->m_profileScript).parentIndex + 0x60) =
-       *(undefined8 *)((param_1->m_profileScript).parentIndex + 0x60);
+       *(undefined8 *)((__that->m_profileScript).parentIndex + 0x60);
   *(undefined8 *)((this->m_profileScript).parentIndex + 0x68) = uVar5;
   *(undefined8 *)((this->m_profileScript).parentIndex + 0x70) = uVar24;
   *(undefined8 *)((this->m_profileScript).parentIndex + 0x78) = uVar25;
-  uVar5 = *(undefined8 *)((param_1->m_profileScript).depth + 8);
-  uVar24 = *(undefined8 *)((param_1->m_profileScript).depth + 0x10);
-  uVar25 = *(undefined8 *)((param_1->m_profileScript).depth + 0x18);
-  *(undefined8 *)(this->m_profileScript).depth = *(undefined8 *)(param_1->m_profileScript).depth;
+  uVar5 = *(undefined8 *)((__that->m_profileScript).depth + 8);
+  uVar24 = *(undefined8 *)((__that->m_profileScript).depth + 0x10);
+  uVar25 = *(undefined8 *)((__that->m_profileScript).depth + 0x18);
+  *(undefined8 *)(this->m_profileScript).depth = *(undefined8 *)(__that->m_profileScript).depth;
   *(undefined8 *)((this->m_profileScript).depth + 8) = uVar5;
   *(undefined8 *)((this->m_profileScript).depth + 0x10) = uVar24;
   *(undefined8 *)((this->m_profileScript).depth + 0x18) = uVar25;
-  uVar5 = *(undefined8 *)((param_1->m_profileScript).depth + 0x28);
-  uVar24 = *(undefined8 *)((param_1->m_profileScript).depth + 0x30);
-  uVar25 = *(undefined8 *)((param_1->m_profileScript).depth + 0x38);
+  uVar5 = *(undefined8 *)((__that->m_profileScript).depth + 0x28);
+  uVar24 = *(undefined8 *)((__that->m_profileScript).depth + 0x30);
+  uVar25 = *(undefined8 *)((__that->m_profileScript).depth + 0x38);
   *(undefined8 *)((this->m_profileScript).depth + 0x20) =
-       *(undefined8 *)((param_1->m_profileScript).depth + 0x20);
+       *(undefined8 *)((__that->m_profileScript).depth + 0x20);
   *(undefined8 *)((this->m_profileScript).depth + 0x28) = uVar5;
   *(undefined8 *)((this->m_profileScript).depth + 0x30) = uVar24;
   *(undefined8 *)((this->m_profileScript).depth + 0x38) = uVar25;
-  uVar5 = *(undefined8 *)((param_1->m_profileScript).depth + 0x48);
-  uVar24 = *(undefined8 *)((param_1->m_profileScript).depth + 0x50);
-  uVar25 = *(undefined8 *)((param_1->m_profileScript).depth + 0x58);
+  uVar5 = *(undefined8 *)((__that->m_profileScript).depth + 0x48);
+  uVar24 = *(undefined8 *)((__that->m_profileScript).depth + 0x50);
+  uVar25 = *(undefined8 *)((__that->m_profileScript).depth + 0x58);
   *(undefined8 *)((this->m_profileScript).depth + 0x40) =
-       *(undefined8 *)((param_1->m_profileScript).depth + 0x40);
+       *(undefined8 *)((__that->m_profileScript).depth + 0x40);
   *(undefined8 *)((this->m_profileScript).depth + 0x48) = uVar5;
   *(undefined8 *)((this->m_profileScript).depth + 0x50) = uVar24;
   *(undefined8 *)((this->m_profileScript).depth + 0x58) = uVar25;
-  uVar5 = *(undefined8 *)((param_1->m_profileScript).depth + 0x68);
-  uVar24 = *(undefined8 *)((param_1->m_profileScript).depth + 0x70);
-  uVar25 = *(undefined8 *)((param_1->m_profileScript).depth + 0x78);
+  uVar5 = *(undefined8 *)((__that->m_profileScript).depth + 0x68);
+  uVar24 = *(undefined8 *)((__that->m_profileScript).depth + 0x70);
+  uVar25 = *(undefined8 *)((__that->m_profileScript).depth + 0x78);
   *(undefined8 *)((this->m_profileScript).depth + 0x60) =
-       *(undefined8 *)((param_1->m_profileScript).depth + 0x60);
+       *(undefined8 *)((__that->m_profileScript).depth + 0x60);
   *(undefined8 *)((this->m_profileScript).depth + 0x68) = uVar5;
   *(undefined8 *)((this->m_profileScript).depth + 0x70) = uVar24;
   *(undefined8 *)((this->m_profileScript).depth + 0x78) = uVar25;
-  uVar5 = *(undefined8 *)((param_1->m_profileScript).scriptSrcBufferIndex + 2);
-  uVar24 = *(undefined8 *)((param_1->m_profileScript).scriptSrcBufferIndex + 4);
-  uVar25 = *(undefined8 *)((param_1->m_profileScript).scriptSrcBufferIndex + 6);
+  uVar5 = *(undefined8 *)((__that->m_profileScript).scriptSrcBufferIndex + 2);
+  uVar24 = *(undefined8 *)((__that->m_profileScript).scriptSrcBufferIndex + 4);
+  uVar25 = *(undefined8 *)((__that->m_profileScript).scriptSrcBufferIndex + 6);
   *(undefined8 *)(this->m_profileScript).scriptSrcBufferIndex =
-       *(undefined8 *)(param_1->m_profileScript).scriptSrcBufferIndex;
+       *(undefined8 *)(__that->m_profileScript).scriptSrcBufferIndex;
   *(undefined8 *)((this->m_profileScript).scriptSrcBufferIndex + 2) = uVar5;
   *(undefined8 *)((this->m_profileScript).scriptSrcBufferIndex + 4) = uVar24;
   *(undefined8 *)((this->m_profileScript).scriptSrcBufferIndex + 6) = uVar25;
-  uVar5 = *(undefined8 *)((param_1->m_profileScript).scriptSrcBufferIndex + 10);
-  uVar24 = *(undefined8 *)((param_1->m_profileScript).scriptSrcBufferIndex + 0xc);
-  uVar25 = *(undefined8 *)((param_1->m_profileScript).scriptSrcBufferIndex + 0xe);
+  uVar5 = *(undefined8 *)((__that->m_profileScript).scriptSrcBufferIndex + 10);
+  uVar24 = *(undefined8 *)((__that->m_profileScript).scriptSrcBufferIndex + 0xc);
+  uVar25 = *(undefined8 *)((__that->m_profileScript).scriptSrcBufferIndex + 0xe);
   *(undefined8 *)((this->m_profileScript).scriptSrcBufferIndex + 8) =
-       *(undefined8 *)((param_1->m_profileScript).scriptSrcBufferIndex + 8);
+       *(undefined8 *)((__that->m_profileScript).scriptSrcBufferIndex + 8);
   *(undefined8 *)((this->m_profileScript).scriptSrcBufferIndex + 10) = uVar5;
   *(undefined8 *)((this->m_profileScript).scriptSrcBufferIndex + 0xc) = uVar24;
   *(undefined8 *)((this->m_profileScript).scriptSrcBufferIndex + 0xe) = uVar25;
-  uVar5 = *(undefined8 *)((param_1->m_profileScript).scriptSrcBufferIndex + 0x12);
-  uVar24 = *(undefined8 *)((param_1->m_profileScript).scriptSrcBufferIndex + 0x14);
-  uVar25 = *(undefined8 *)((param_1->m_profileScript).scriptSrcBufferIndex + 0x16);
+  uVar5 = *(undefined8 *)((__that->m_profileScript).scriptSrcBufferIndex + 0x12);
+  uVar24 = *(undefined8 *)((__that->m_profileScript).scriptSrcBufferIndex + 0x14);
+  uVar25 = *(undefined8 *)((__that->m_profileScript).scriptSrcBufferIndex + 0x16);
   *(undefined8 *)((this->m_profileScript).scriptSrcBufferIndex + 0x10) =
-       *(undefined8 *)((param_1->m_profileScript).scriptSrcBufferIndex + 0x10);
+       *(undefined8 *)((__that->m_profileScript).scriptSrcBufferIndex + 0x10);
   *(undefined8 *)((this->m_profileScript).scriptSrcBufferIndex + 0x12) = uVar5;
   *(undefined8 *)((this->m_profileScript).scriptSrcBufferIndex + 0x14) = uVar24;
   *(undefined8 *)((this->m_profileScript).scriptSrcBufferIndex + 0x16) = uVar25;
-  uVar5 = *(undefined8 *)((param_1->m_profileScript).scriptSrcBufferIndex + 0x1a);
-  uVar24 = *(undefined8 *)((param_1->m_profileScript).scriptSrcBufferIndex + 0x1c);
-  uVar25 = *(undefined8 *)((param_1->m_profileScript).scriptSrcBufferIndex + 0x1e);
+  uVar5 = *(undefined8 *)((__that->m_profileScript).scriptSrcBufferIndex + 0x1a);
+  uVar24 = *(undefined8 *)((__that->m_profileScript).scriptSrcBufferIndex + 0x1c);
+  uVar25 = *(undefined8 *)((__that->m_profileScript).scriptSrcBufferIndex + 0x1e);
   *(undefined8 *)((this->m_profileScript).scriptSrcBufferIndex + 0x18) =
-       *(undefined8 *)((param_1->m_profileScript).scriptSrcBufferIndex + 0x18);
+       *(undefined8 *)((__that->m_profileScript).scriptSrcBufferIndex + 0x18);
   *(undefined8 *)((this->m_profileScript).scriptSrcBufferIndex + 0x1a) = uVar5;
   *(undefined8 *)((this->m_profileScript).scriptSrcBufferIndex + 0x1c) = uVar24;
   *(undefined8 *)((this->m_profileScript).scriptSrcBufferIndex + 0x1e) = uVar25;
-  (this->m_profileScript).threadId = (param_1->m_profileScript).threadId;
-  (this->m_profileScript).enabled = (param_1->m_profileScript).enabled;
-  memcpy((this->m_profileScript).scrFileTimeTracking,(param_1->m_profileScript).scrFileTimeTracking,
+  (this->m_profileScript).threadId = (__that->m_profileScript).threadId;
+  (this->m_profileScript).enabled = (__that->m_profileScript).enabled;
+  memcpy((this->m_profileScript).scrFileTimeTracking,(__that->m_profileScript).scrFileTimeTracking,
          0x8e800);
   (this->m_profileScript).scrProfileScriptUsageOpCount =
-       (param_1->m_profileScript).scrProfileScriptUsageOpCount;
+       (__that->m_profileScript).scrProfileScriptUsageOpCount;
   (this->m_profileScript).scrProfileScriptThreadResumeCount =
-       (param_1->m_profileScript).scrProfileScriptThreadResumeCount;
+       (__that->m_profileScript).scrProfileScriptThreadResumeCount;
   (this->m_profileScript).scrProfileScriptThreadCreateTime =
-       (param_1->m_profileScript).scrProfileScriptThreadCreateTime;
+       (__that->m_profileScript).scrProfileScriptThreadCreateTime;
   (this->m_profileScript).scrProfileScriptThreadCreateCount =
-       (param_1->m_profileScript).scrProfileScriptThreadCreateCount;
+       (__that->m_profileScript).scrProfileScriptThreadCreateCount;
   (this->m_profileScript).scrProfileCalcTimeTotal =
-       (param_1->m_profileScript).scrProfileCalcTimeTotal;
-  (this->m_profileScript).srcTotal = (param_1->m_profileScript).srcTotal;
-  (this->m_profileScript).srcAvgTime = (param_1->m_profileScript).srcAvgTime;
-  (this->m_profileScript).srcMaxTime = (param_1->m_profileScript).srcMaxTime;
-  this->m_runThreadsTimeStart = param_1->m_runThreadsTimeStart;
-  this->m_runThreadsTime = param_1->m_runThreadsTime;
-  this->m_builtinTime = param_1->m_builtinTime;
-  this->m_entFieldTime = param_1->m_entFieldTime;
-  this->m_threadProfileCount = param_1->m_threadProfileCount;
-  uVar5 = *(undefined8 *)(param_1->m_idHistory + 2);
-  uVar24 = *(undefined8 *)(param_1->m_idHistory + 4);
-  uVar25 = *(undefined8 *)(param_1->m_idHistory + 6);
-  *(undefined8 *)this->m_idHistory = *(undefined8 *)param_1->m_idHistory;
+       (__that->m_profileScript).scrProfileCalcTimeTotal;
+  (this->m_profileScript).srcTotal = (__that->m_profileScript).srcTotal;
+  (this->m_profileScript).srcAvgTime = (__that->m_profileScript).srcAvgTime;
+  (this->m_profileScript).srcMaxTime = (__that->m_profileScript).srcMaxTime;
+  this->m_runThreadsTimeStart = __that->m_runThreadsTimeStart;
+  this->m_runThreadsTime = __that->m_runThreadsTime;
+  this->m_builtinTime = __that->m_builtinTime;
+  this->m_entFieldTime = __that->m_entFieldTime;
+  this->m_threadProfileCount = __that->m_threadProfileCount;
+  uVar5 = *(undefined8 *)(__that->m_idHistory + 2);
+  uVar24 = *(undefined8 *)(__that->m_idHistory + 4);
+  uVar25 = *(undefined8 *)(__that->m_idHistory + 6);
+  *(undefined8 *)this->m_idHistory = *(undefined8 *)__that->m_idHistory;
   *(undefined8 *)(this->m_idHistory + 2) = uVar5;
   *(undefined8 *)(this->m_idHistory + 4) = uVar24;
   *(undefined8 *)(this->m_idHistory + 6) = uVar25;
-  uVar5 = *(undefined8 *)(param_1->m_idHistory + 10);
-  uVar24 = *(undefined8 *)(param_1->m_idHistory + 0xc);
-  uVar25 = *(undefined8 *)(param_1->m_idHistory + 0xe);
-  *(undefined8 *)(this->m_idHistory + 8) = *(undefined8 *)(param_1->m_idHistory + 8);
+  uVar5 = *(undefined8 *)(__that->m_idHistory + 10);
+  uVar24 = *(undefined8 *)(__that->m_idHistory + 0xc);
+  uVar25 = *(undefined8 *)(__that->m_idHistory + 0xe);
+  *(undefined8 *)(this->m_idHistory + 8) = *(undefined8 *)(__that->m_idHistory + 8);
   *(undefined8 *)(this->m_idHistory + 10) = uVar5;
   *(undefined8 *)(this->m_idHistory + 0xc) = uVar24;
   *(undefined8 *)(this->m_idHistory + 0xe) = uVar25;
-  this->m_idHistoryIndex = param_1->m_idHistoryIndex;
-  memcpy(&this->m_weaponTable,&param_1->m_weaponTable,0x113c4);
-  this->m_Instance = param_1->m_Instance;
-  memcpy(&this->m_debugSys,&param_1->m_debugSys,0x2040);
-  iVar28 = (param_1->m_dumpStack).m_scriptThreadThreshDumps;
-  uVar9 = (param_1->m_dumpStack).m_scriptThreadThreshStopDumpingTime;
-  uVar26 = (param_1->m_dumpStack).m_threshRawTimerCount;
-  uVar27 = (param_1->m_dumpStack).m_threshRawMaxResetTime;
+  this->m_idHistoryIndex = __that->m_idHistoryIndex;
+  memcpy(&this->m_weaponTable,&__that->m_weaponTable,0x113c4);
+  this->m_Instance = __that->m_Instance;
+  memcpy(&this->m_debugSys,&__that->m_debugSys,0x2040);
+  iVar28 = (__that->m_dumpStack).m_scriptThreadThreshDumps;
+  uVar9 = (__that->m_dumpStack).m_scriptThreadThreshStopDumpingTime;
+  uVar26 = (__that->m_dumpStack).m_threshRawTimerCount;
+  uVar27 = (__that->m_dumpStack).m_threshRawMaxResetTime;
   (this->m_dumpStack).m_scriptThreadThreshLoopsPerCheck =
-       (param_1->m_dumpStack).m_scriptThreadThreshLoopsPerCheck;
+       (__that->m_dumpStack).m_scriptThreadThreshLoopsPerCheck;
   (this->m_dumpStack).m_scriptThreadThreshDumps = iVar28;
   (this->m_dumpStack).m_scriptThreadThreshStopDumpingTime = uVar9;
   (this->m_dumpStack).m_threshRawTimerCount = uVar26;
   (this->m_dumpStack).m_threshRawMaxResetTime = uVar27;
-  (this->m_dumpStack).m_prevStartTime = (param_1->m_dumpStack).m_prevStartTime;
+  (this->m_dumpStack).m_prevStartTime = (__that->m_dumpStack).m_prevStartTime;
   return this;
 }
 

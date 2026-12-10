@@ -73,14 +73,14 @@ void __cdecl Online_Skill_Reset(void)
 // 140E3F6E0  Online_Skill_SetRankForXuid  (online/online_skill.cpp:64)
 // global s_performanceCount 14b6a4dd0 HighGlobal int (4)
 
-void __cdecl Online_Skill_SetRankForXuid(XUID *param_1,float param_2)
+void __cdecl Online_Skill_SetRankForXuid(XUID *xuid,float rank)
 
 {
   ulong64 uVar1;
   int iVar2;
   ulong64 *puVar3;
   
-  uVar1 = XUID::ToUint64(param_1);
+  uVar1 = XUID::ToUint64(xuid);
   iVar2 = 0;
   if (0 < s_performanceCount) {
     puVar3 = &s_performanceValues[0].m_entityID;
@@ -92,14 +92,14 @@ void __cdecl Online_Skill_SetRankForXuid(XUID *param_1,float param_2)
   }
   if (iVar2 == s_performanceCount) {
     if (0x47 < s_performanceCount) {
-      XUID::ToDevString(param_1);
+      XUID::ToDevString(xuid);
       Com_PrintError(0x19,"%s failed for %s because the cache is full\n");
       return;
     }
     s_performanceCount = s_performanceCount + 1;
   }
   s_performanceValues[iVar2].m_entityID = uVar1;
-  s_performanceValues[iVar2].m_performanceValue = (longlong)(int)(param_2 * 1000.0);
+  s_performanceValues[iVar2].m_performanceValue = (longlong)(int)(rank * 1000.0);
   return;
 }
 
@@ -108,14 +108,14 @@ void __cdecl Online_Skill_SetRankForXuid(XUID *param_1,float param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Online_Skill_RetryBackoffTaskUpdate(GenericTask *param_1)
+void __cdecl Online_Skill_RetryBackoffTaskUpdate(GenericTask *pTask)
 
 {
   bool bVar1;
   
   bVar1 = RetryTimer::IsExpired(&s_retryTimer);
   if (bVar1) {
-    param_1->m_genericTaskState = TASKSTATE_SUCCESS;
+    pTask->m_genericTaskState = TASKSTATE_SUCCESS;
   }
   return;
 }
@@ -125,10 +125,10 @@ void __cdecl Online_Skill_RetryBackoffTaskUpdate(GenericTask *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Online_Skill_RetryBackoffComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl Online_Skill_RetryBackoffComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Online_Skill_Upload();
     return;
   }
@@ -233,17 +233,17 @@ bool __cdecl Online_Skill_RetrySubmit(void)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __cdecl
-Online_Skill_SubmitPerformanceComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+Online_Skill_SubmitPerformanceComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   bool bVar1;
   
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"Performance stats write complete, resetting skill\n");
     Online_Skill_Reset();
     return;
   }
-  if ((param_2 != TASKSTATE_ERROR) && (param_2 != TASKSTATE_TIMEDOUT)) {
+  if ((taskState != TASKSTATE_ERROR) && (taskState != TASKSTATE_TIMEDOUT)) {
     Com_PrintError(0x19,"Unhandled error writing performance stats, resetting skill\n");
     Online_Skill_Reset();
     return;
@@ -374,10 +374,10 @@ void __cdecl Online_Skill_Upload(void)
 
 // 140E3F360  Online_Skill_ConvertPerformanceToInt  (online/online_skill.cpp:204)
 
-int __cdecl Online_Skill_ConvertPerformanceToInt(float param_1)
+int __cdecl Online_Skill_ConvertPerformanceToInt(float performanceValue)
 
 {
-  return (int)(param_1 * 1000.0);
+  return (int)(performanceValue * 1000.0);
 }
 
 

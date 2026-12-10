@@ -3,38 +3,38 @@
 // 14371DBE0  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/bdmarketplaceinventoryv3.cpp:17)
 
 bool __thiscall
-bdMarketplaceInventoryV3::serialize(bdMarketplaceInventoryV3 *this,bdByteBuffer *param_1)
+bdMarketplaceInventoryV3::serialize(bdMarketplaceInventoryV3 *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   bdByteBuffer *local_res8;
   
-  if (param_1 != (bdByteBuffer *)0x0) {
+  if (buffer != (bdByteBuffer *)0x0) {
     LOCK();
-    *(int *)&param_1->_padding_ = (int)param_1->_padding_ + 1;
+    *(int *)&buffer->_padding_ = (int)buffer->_padding_ + 1;
     UNLOCK();
   }
-  local_res8 = param_1;
+  local_res8 = buffer;
   bVar1 = ContextSerialization::writeUserID
                     ((bdByteBuffer *)&local_res8,(bdUserAccountID *)&this->field_0x10);
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)&this->field_0x58);
+    bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)&this->field_0x58);
     if (bVar1) {
-      bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)&this->field_0x5c);
+      bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)&this->field_0x5c);
       if (bVar1) {
-        bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)&this->field_0x60);
+        bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)&this->field_0x60);
         if (bVar1) {
-          bVar1 = bdByteBuffer::writeBlob(param_1,&this->field_0x64,(uint)(byte)this->field_0xa4);
+          bVar1 = bdByteBuffer::writeBlob(buffer,&this->field_0x64,(uint)(byte)this->field_0xa4);
           if (bVar1) {
-            bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)&this->field_0xa8);
+            bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)&this->field_0xa8);
             if (bVar1) {
-              bVar1 = bdByteBuffer::writeInt64(param_1,*(long64 *)&this->field_0xb0);
+              bVar1 = bdByteBuffer::writeInt64(buffer,*(long64 *)&this->field_0xb0);
               if (bVar1) {
-                bVar1 = bdByteBuffer::writeUInt16(param_1,*(ushort *)&this->field_0xb8);
+                bVar1 = bdByteBuffer::writeUInt16(buffer,*(ushort *)&this->field_0xb8);
                 if (bVar1) {
-                  bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)&this->field_0xbc);
+                  bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)&this->field_0xbc);
                   if (bVar1) {
-                    bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)&this->field_0xc0);
+                    bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)&this->field_0xc0);
                     if (bVar1) {
                       return true;
                     }
@@ -58,7 +58,7 @@ bdMarketplaceInventoryV3::serialize(bdMarketplaceInventoryV3 *this,bdByteBuffer 
 
 bool __thiscall
 bdMarketplaceInventoryV3::deserialize
-          (bdMarketplaceInventoryV3 *this,bdReference<bdByteBuffer> param_1,bdUserAccountID *param_2
+          (bdMarketplaceInventoryV3 *this,bdReference<bdByteBuffer> buffer,bdUserAccountID *playerId
           )
 
 {
@@ -77,14 +77,14 @@ bdMarketplaceInventoryV3::deserialize
   local_b0[2] = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_d8;
   local_b0[1] = 0xffffffffffffffff;
-  local_98 = param_1.m_ptr;
-  local_90 = param_2;
+  local_98 = buffer.m_ptr;
+  local_90 = playerId;
   bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_88,(ulong64 *)(local_b0 + 1));
-  bVar4 = bdUserAccountID::operator==(param_2,(bdUserAccountID *)local_88);
+  bVar4 = bdUserAccountID::operator==(playerId,(bdUserAccountID *)local_88);
   bdUserAccountID::~bdUserAccountID((bdUserAccountID *)(local_88 + 0x38));
   bdReferencable::~bdReferencable((bdReferencable *)(local_88 + 0x38));
   if (bVar4) {
-    local_b0[0] = (param_1.m_ptr)->_padding_;
+    local_b0[0] = (buffer.m_ptr)->_padding_;
     if (local_b0[0] != 0) {
       LOCK();
       *(int *)(local_b0[0] + 8) = *(int *)(local_b0[0] + 8) + 1;
@@ -99,40 +99,39 @@ LAB_14371d9f3:
     bVar4 = false;
   }
   else {
-    bdUserAccountID::operator=((bdUserAccountID *)&this->field_0x20,param_2);
+    bdUserAccountID::operator=((bdUserAccountID *)&this->field_0x20,playerId);
 LAB_14371da88:
     bVar4 = bdByteBuffer::readUInt32
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,(uint *)&this->field_0x68);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,(uint *)&this->field_0x68);
     if (!bVar4) goto LAB_14371d9eb;
     bVar4 = bdByteBuffer::readUInt32
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,(uint *)&this->field_0x6c);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,(uint *)&this->field_0x6c);
     if (!bVar4) goto LAB_14371d9eb;
     bVar4 = bdByteBuffer::readUInt32
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,(uint *)&this->field_0x70);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,(uint *)&this->field_0x70);
     if (!bVar4) goto LAB_14371d9eb;
     local_b8[0] = 0x40;
     bVar4 = bdByteBuffer::readBlob
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->field_0x74,local_b8);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->field_0x74,local_b8);
     if (!bVar4) goto LAB_14371d9f3;
     bVar4 = true;
   }
   this->field_0xb4 = (undefined1)local_b8[0];
   if (bVar4) {
     bVar4 = bdByteBuffer::readUInt32
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,(uint *)&this->field_0xb8);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,(uint *)&this->field_0xb8);
     if (bVar4) {
       bVar4 = bdByteBuffer::readInt64
-                        ((bdByteBuffer *)(param_1.m_ptr)->_padding_,(long64 *)&this->field_0xc0);
+                        ((bdByteBuffer *)(buffer.m_ptr)->_padding_,(long64 *)&this->field_0xc0);
       if (bVar4) {
         bVar4 = bdByteBuffer::readUInt16
-                          ((bdByteBuffer *)(param_1.m_ptr)->_padding_,(ushort *)&this->field_0xc8);
+                          ((bdByteBuffer *)(buffer.m_ptr)->_padding_,(ushort *)&this->field_0xc8);
         if (bVar4) {
           bVar4 = bdByteBuffer::readUInt32
-                            ((bdByteBuffer *)(param_1.m_ptr)->_padding_,(uint *)&this->field_0xcc);
+                            ((bdByteBuffer *)(buffer.m_ptr)->_padding_,(uint *)&this->field_0xcc);
           if (bVar4) {
             bVar4 = bdByteBuffer::readUInt32
-                              ((bdByteBuffer *)(param_1.m_ptr)->_padding_,(uint *)&this->field_0xd0)
-            ;
+                              ((bdByteBuffer *)(buffer.m_ptr)->_padding_,(uint *)&this->field_0xd0);
             if (bVar4) {
               bVar4 = true;
               goto LAB_14371daef;
@@ -144,22 +143,22 @@ LAB_14371da88:
   }
   bVar4 = false;
 LAB_14371daef:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_2->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_2->field_0x38);
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&playerId->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&playerId->field_0x38);
   return bVar4;
 }
 

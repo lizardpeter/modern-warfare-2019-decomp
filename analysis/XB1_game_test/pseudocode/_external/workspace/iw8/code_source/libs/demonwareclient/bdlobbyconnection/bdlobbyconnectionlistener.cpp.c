@@ -26,25 +26,25 @@ bdLobbyConnectionListener::~bdLobbyConnectionListener(bdLobbyConnectionListener 
 
 void __thiscall
 bdLobbyConnectionListener::onConnect
-          (bdLobbyConnectionListener *this,bdReference<bdLobbyConnection> param_1)
+          (bdLobbyConnectionListener *this,bdReference<bdLobbyConnection> __formal)
 
 {
   int *piVar1;
   int iVar2;
   undefined8 *puVar3;
   
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((__formal.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((__formal.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(__formal.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (__formal.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -55,25 +55,25 @@ bdLobbyConnectionListener::onConnect
 
 void __thiscall
 bdLobbyConnectionListener::onConnectFailed
-          (bdLobbyConnectionListener *this,bdReference<bdLobbyConnection> param_1)
+          (bdLobbyConnectionListener *this,bdReference<bdLobbyConnection> __formal)
 
 {
   int *piVar1;
   int iVar2;
   undefined8 *puVar3;
   
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((__formal.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((__formal.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(__formal.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (__formal.m_ptr)->_padding_ = 0;
     }
   }
   return;
@@ -84,25 +84,25 @@ bdLobbyConnectionListener::onConnectFailed
 
 void __thiscall
 bdLobbyConnectionListener::onDisconnect
-          (bdLobbyConnectionListener *this,bdReference<bdLobbyConnection> param_1)
+          (bdLobbyConnectionListener *this,bdReference<bdLobbyConnection> __formal)
 
 {
   int *piVar1;
   int iVar2;
   undefined8 *puVar3;
   
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((__formal.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((__formal.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(__formal.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (__formal.m_ptr)->_padding_ = 0;
     }
   }
   return;

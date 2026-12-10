@@ -7,7 +7,7 @@
 
 void __cdecl
 hkpConstraintDataUtils::convertToPowered
-          (hkpConstraintData *param_1,hkpConstraintMotor *param_2,bool param_3)
+          (hkpConstraintData *data,hkpConstraintMotor *motor,bool enableMotors)
 
 {
   int iVar1;
@@ -17,24 +17,24 @@ hkpConstraintDataUtils::convertToPowered
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_268;
-  iVar1 = (**(code **)(param_1->_padding_ + 0x18))();
+  iVar1 = (**(code **)(data->_padding_ + 0x18))();
   if (iVar1 == 2) {
-    hkpLimitedHingeConstraintData::setMotor((hkpLimitedHingeConstraintData *)param_1,param_2);
+    hkpLimitedHingeConstraintData::setMotor((hkpLimitedHingeConstraintData *)data,motor);
     hkpLimitedHingeConstraintData::setMotorEnabled
-              ((hkpLimitedHingeConstraintData *)param_1,(hkpConstraintRuntime *)0x0,(hkBool)param_3)
-    ;
+              ((hkpLimitedHingeConstraintData *)data,(hkpConstraintRuntime *)0x0,
+               (hkBool)enableMotors);
   }
   else if (iVar1 == 7) {
-    hkpRagdollConstraintData::setTwistMotor((hkpRagdollConstraintData *)param_1,param_2);
-    hkpRagdollConstraintData::setPlaneMotor((hkpRagdollConstraintData *)param_1,param_2);
-    hkpRagdollConstraintData::setConeMotor((hkpRagdollConstraintData *)param_1,param_2);
+    hkpRagdollConstraintData::setTwistMotor((hkpRagdollConstraintData *)data,motor);
+    hkpRagdollConstraintData::setPlaneMotor((hkpRagdollConstraintData *)data,motor);
+    hkpRagdollConstraintData::setConeMotor((hkpRagdollConstraintData *)data,motor);
     hkpRagdollConstraintData::setMotorsEnabled
-              ((hkpRagdollConstraintData *)param_1,(hkpConstraintRuntime *)0x0,(hkBool)param_3);
+              ((hkpRagdollConstraintData *)data,(hkpConstraintRuntime *)0x0,(hkBool)enableMotors);
   }
   else if (iVar1 == 0x1b) {
-    hkp6DofConstraintData::setAngularMotor((hkp6DofConstraintData *)param_1,MOTOR_ALL,param_2);
-    hkp6DofConstraintData::setAngularMotorsEnabled((hkp6DofConstraintData *)param_1,param_3);
-    (**(code **)(param_1->_padding_ + 0xb0))(param_1);
+    hkp6DofConstraintData::setAngularMotor((hkp6DofConstraintData *)data,MOTOR_ALL,motor);
+    hkp6DofConstraintData::setAngularMotorsEnabled((hkp6DofConstraintData *)data,enableMotors);
+    (**(code **)(data->_padding_ + 0xb0))(data);
   }
   else {
     hkErrStream::hkErrStream((hkErrStream *)&local_248,local_228,0x200);
@@ -53,7 +53,7 @@ hkpConstraintDataUtils::convertToPowered
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkpConstraintData * __cdecl hkpConstraintDataUtils::createLimited(hkpConstraintData *param_1)
+hkpConstraintData * __cdecl hkpConstraintDataUtils::createLimited(hkpConstraintData *data)
 
 {
   ulong64 uVar1;
@@ -73,7 +73,7 @@ hkpConstraintData * __cdecl hkpConstraintDataUtils::createLimited(hkpConstraintD
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_258;
-  iVar7 = (**(code **)(param_1->_padding_ + 0x18))();
+  iVar7 = (**(code **)(data->_padding_ + 0x18))();
   if (iVar7 == 2) {
     phVar8 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar8 == (hkMemoryRouter *)0x0) {
@@ -87,38 +87,38 @@ hkpConstraintData * __cdecl hkpConstraintDataUtils::createLimited(hkpConstraintD
     else {
       this_00 = (hkpRagdollLimitsData *)hkpHingeLimitsData::hkpHingeLimitsData(this_01);
     }
-    uVar1 = param_1[1].m_userData;
-    *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationA = param_1[1]._padding_;
+    uVar1 = data[1].m_userData;
+    *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationA = data[1]._padding_;
     *(ulong64 *)&(this_00->m_atoms).m_rotations.m_rotationA.field_0x8 = uVar1;
-    lVar2 = param_1[2]._padding_;
-    *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationA.field_0x10 = param_1[2]._padding_;
+    lVar2 = data[2]._padding_;
+    *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationA.field_0x10 = data[2]._padding_;
     *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationA.field_0x18 = lVar2;
-    uVar1 = param_1[2].m_userData;
-    *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationA.field_0x20 = param_1[2]._padding_;
+    uVar1 = data[2].m_userData;
+    *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationA.field_0x20 = data[2]._padding_;
     *(ulong64 *)&(this_00->m_atoms).m_rotations.m_rotationA.field_0x28 = uVar1;
-    uVar1 = param_1[3].m_userData;
-    *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationB = param_1[3]._padding_;
+    uVar1 = data[3].m_userData;
+    *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationB = data[3]._padding_;
     *(ulong64 *)&(this_00->m_atoms).m_rotations.m_rotationB.field_0x8 = uVar1;
-    lVar2 = param_1[4]._padding_;
-    *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationB.field_0x10 = param_1[4]._padding_;
+    lVar2 = data[4]._padding_;
+    *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationB.field_0x10 = data[4]._padding_;
     *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationB.field_0x18 = lVar2;
-    uVar1 = param_1[4].m_userData;
-    *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationB.field_0x20 = param_1[4]._padding_;
+    uVar1 = data[4].m_userData;
+    *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationB.field_0x20 = data[4]._padding_;
     *(ulong64 *)&(this_00->m_atoms).m_rotations.m_rotationB.field_0x28 = uVar1;
-    uVar3 = *(undefined4 *)&param_1[7].m_userData;
-    uVar4 = *(undefined4 *)((longlong)&param_1[7].m_userData + 4);
-    uVar5 = *(undefined4 *)&param_1[8]._padding_;
-    uVar6 = *(undefined4 *)((longlong)&param_1[8]._padding_ + 4);
-    lVar2 = param_1[8]._padding_;
-    *(longlong *)&(this_00->m_atoms).m_twistLimit = param_1[7]._padding_;
+    uVar3 = *(undefined4 *)&data[7].m_userData;
+    uVar4 = *(undefined4 *)((longlong)&data[7].m_userData + 4);
+    uVar5 = *(undefined4 *)&data[8]._padding_;
+    uVar6 = *(undefined4 *)((longlong)&data[8]._padding_ + 4);
+    lVar2 = data[8]._padding_;
+    *(longlong *)&(this_00->m_atoms).m_twistLimit = data[7]._padding_;
     (this_00->m_atoms).m_twistLimit.m_minAngle = (float)uVar3;
     (this_00->m_atoms).m_twistLimit.m_maxAngle = (float)uVar4;
     (this_00->m_atoms).m_twistLimit.m_angularLimitsTauFactor = (float)uVar5;
     (this_00->m_atoms).m_twistLimit.m_angularLimitsDampFactor = (float)uVar6;
     *(longlong *)&((hkpAngLimitConstraintAtom *)&(this_00->m_atoms).m_twistLimit)->field_0x18 =
          lVar2;
-    uVar1 = param_1[8].m_userData;
-    *(longlong *)&(this_00->m_atoms).m_coneLimit = param_1[8]._padding_;
+    uVar1 = data[8].m_userData;
+    *(longlong *)&(this_00->m_atoms).m_coneLimit = data[8]._padding_;
     *(ulong64 *)&(this_00->m_atoms).m_coneLimit.m_minAngle = uVar1;
   }
   else if (iVar7 == 7) {
@@ -132,63 +132,63 @@ hkpConstraintData * __cdecl hkpConstraintDataUtils::createLimited(hkpConstraintD
     if (this != (hkpRagdollLimitsData *)0x0) {
       this_00 = hkpRagdollLimitsData::hkpRagdollLimitsData(this);
     }
-    uVar1 = param_1[1].m_userData;
-    *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationA = param_1[1]._padding_;
+    uVar1 = data[1].m_userData;
+    *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationA = data[1]._padding_;
     *(ulong64 *)&(this_00->m_atoms).m_rotations.m_rotationA.field_0x8 = uVar1;
-    lVar2 = param_1[2]._padding_;
-    *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationA.field_0x10 = param_1[2]._padding_;
+    lVar2 = data[2]._padding_;
+    *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationA.field_0x10 = data[2]._padding_;
     *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationA.field_0x18 = lVar2;
-    uVar1 = param_1[2].m_userData;
-    *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationA.field_0x20 = param_1[2]._padding_;
+    uVar1 = data[2].m_userData;
+    *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationA.field_0x20 = data[2]._padding_;
     *(ulong64 *)&(this_00->m_atoms).m_rotations.m_rotationA.field_0x28 = uVar1;
-    uVar1 = param_1[3].m_userData;
-    *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationB = param_1[3]._padding_;
+    uVar1 = data[3].m_userData;
+    *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationB = data[3]._padding_;
     *(ulong64 *)&(this_00->m_atoms).m_rotations.m_rotationB.field_0x8 = uVar1;
-    lVar2 = param_1[4]._padding_;
-    *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationB.field_0x10 = param_1[4]._padding_;
+    lVar2 = data[4]._padding_;
+    *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationB.field_0x10 = data[4]._padding_;
     *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationB.field_0x18 = lVar2;
-    uVar1 = param_1[4].m_userData;
-    *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationB.field_0x20 = param_1[4]._padding_;
+    uVar1 = data[4].m_userData;
+    *(longlong *)&(this_00->m_atoms).m_rotations.m_rotationB.field_0x20 = data[4]._padding_;
     *(ulong64 *)&(this_00->m_atoms).m_rotations.m_rotationB.field_0x28 = uVar1;
-    uVar3 = *(undefined4 *)&param_1[9].m_userData;
-    uVar4 = *(undefined4 *)((longlong)&param_1[9].m_userData + 4);
-    uVar5 = *(undefined4 *)&param_1[10]._padding_;
-    uVar6 = *(undefined4 *)((longlong)&param_1[10]._padding_ + 4);
-    lVar2 = param_1[10]._padding_;
-    *(longlong *)&(this_00->m_atoms).m_twistLimit = param_1[9]._padding_;
+    uVar3 = *(undefined4 *)&data[9].m_userData;
+    uVar4 = *(undefined4 *)((longlong)&data[9].m_userData + 4);
+    uVar5 = *(undefined4 *)&data[10]._padding_;
+    uVar6 = *(undefined4 *)((longlong)&data[10]._padding_ + 4);
+    lVar2 = data[10]._padding_;
+    *(longlong *)&(this_00->m_atoms).m_twistLimit = data[9]._padding_;
     (this_00->m_atoms).m_twistLimit.m_minAngle = (float)uVar3;
     (this_00->m_atoms).m_twistLimit.m_maxAngle = (float)uVar4;
     (this_00->m_atoms).m_twistLimit.m_angularLimitsTauFactor = (float)uVar5;
     (this_00->m_atoms).m_twistLimit.m_angularLimitsDampFactor = (float)uVar6;
     *(longlong *)&(this_00->m_atoms).m_twistLimit.field_0x18 = lVar2;
-    uVar3 = *(undefined4 *)&param_1[0xb].m_userData;
-    uVar4 = *(undefined4 *)((longlong)&param_1[0xb].m_userData + 4);
-    uVar5 = *(undefined4 *)&param_1[0xc]._padding_;
-    uVar6 = *(undefined4 *)((longlong)&param_1[0xc]._padding_ + 4);
-    lVar2 = param_1[0xc]._padding_;
-    *(longlong *)&(this_00->m_atoms).m_planesLimit = param_1[0xb]._padding_;
+    uVar3 = *(undefined4 *)&data[0xb].m_userData;
+    uVar4 = *(undefined4 *)((longlong)&data[0xb].m_userData + 4);
+    uVar5 = *(undefined4 *)&data[0xc]._padding_;
+    uVar6 = *(undefined4 *)((longlong)&data[0xc]._padding_ + 4);
+    lVar2 = data[0xc]._padding_;
+    *(longlong *)&(this_00->m_atoms).m_planesLimit = data[0xb]._padding_;
     (this_00->m_atoms).m_planesLimit.m_minAngle = (float)uVar3;
     (this_00->m_atoms).m_planesLimit.m_maxAngle = (float)uVar4;
     (this_00->m_atoms).m_planesLimit.m_angularLimitsTauFactor = (float)uVar5;
     (this_00->m_atoms).m_planesLimit.m_angularLimitsDampFactor = (float)uVar6;
     *(longlong *)&(this_00->m_atoms).m_planesLimit.field_0x18 = lVar2;
-    uVar3 = *(undefined4 *)&param_1[10].m_userData;
-    uVar4 = *(undefined4 *)((longlong)&param_1[10].m_userData + 4);
-    uVar5 = *(undefined4 *)&param_1[0xb]._padding_;
-    uVar6 = *(undefined4 *)((longlong)&param_1[0xb]._padding_ + 4);
-    lVar2 = param_1[0xb]._padding_;
-    *(longlong *)&(this_00->m_atoms).m_coneLimit = param_1[10]._padding_;
+    uVar3 = *(undefined4 *)&data[10].m_userData;
+    uVar4 = *(undefined4 *)((longlong)&data[10].m_userData + 4);
+    uVar5 = *(undefined4 *)&data[0xb]._padding_;
+    uVar6 = *(undefined4 *)((longlong)&data[0xb]._padding_ + 4);
+    lVar2 = data[0xb]._padding_;
+    *(longlong *)&(this_00->m_atoms).m_coneLimit = data[10]._padding_;
     (this_00->m_atoms).m_coneLimit.m_minAngle = (float)uVar3;
     (this_00->m_atoms).m_coneLimit.m_maxAngle = (float)uVar4;
     (this_00->m_atoms).m_coneLimit.m_angularLimitsTauFactor = (float)uVar5;
     (this_00->m_atoms).m_coneLimit.m_angularLimitsDampFactor = (float)uVar6;
     *(longlong *)&(this_00->m_atoms).m_coneLimit.field_0x18 = lVar2;
     hkpRagdollLimitsData::setConeLimitStabilization
-              (this_00,(hkBool)(*(short *)((longlong)&param_1[10]._padding_ + 6) != 0));
+              (this_00,(hkBool)(*(short *)((longlong)&data[10]._padding_ + 6) != 0));
   }
   else if (((iVar7 - 0x12U & 0xfffffff6) == 0) && (iVar7 != 0x1a)) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
-    this_00 = (hkpRagdollLimitsData *)param_1;
+    hkReferencedObject::addReference((hkReferencedObject *)data);
+    this_00 = (hkpRagdollLimitsData *)data;
   }
   else {
     hkErrStream::hkErrStream((hkErrStream *)&local_238,local_218,0x200);
@@ -205,20 +205,20 @@ hkpConstraintData * __cdecl hkpConstraintDataUtils::createLimited(hkpConstraintD
 // 1430849E0  unwrapConstraintData<hkpConstraintData_const_>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/hkpconstraintdatautils.cpp:148)
 
 hkpConstraintData * __cdecl
-hkpConstraintDataUtils::unwrapConstraintData<hkpConstraintData_const_>(hkpConstraintData *param_1)
+hkpConstraintDataUtils::unwrapConstraintData<hkpConstraintData_const_>(hkpConstraintData *dataIn)
 
 {
   int iVar1;
   
   do {
-    iVar1 = (**(code **)(param_1->_padding_ + 0x18))(param_1);
+    iVar1 = (**(code **)(dataIn->_padding_ + 0x18))(dataIn);
     if (iVar1 != 0xc) {
-      iVar1 = (**(code **)(param_1->_padding_ + 0x18))(param_1);
+      iVar1 = (**(code **)(dataIn->_padding_ + 0x18))(dataIn);
       if (iVar1 != 0xd) {
-        return param_1;
+        return dataIn;
       }
     }
-    param_1 = (hkpConstraintData *)(**(code **)(param_1->_padding_ + 0xd8))(param_1);
+    dataIn = (hkpConstraintData *)(**(code **)(dataIn->_padding_ + 0xd8))(dataIn);
   } while( true );
 }
 
@@ -226,20 +226,20 @@ hkpConstraintDataUtils::unwrapConstraintData<hkpConstraintData_const_>(hkpConstr
 // 143084A30  unwrapConstraintData<hkpConstraintData>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/hkpconstraintdatautils.cpp:148)
 
 hkpConstraintData * __cdecl
-hkpConstraintDataUtils::unwrapConstraintData<hkpConstraintData>(hkpConstraintData *param_1)
+hkpConstraintDataUtils::unwrapConstraintData<hkpConstraintData>(hkpConstraintData *dataIn)
 
 {
   int iVar1;
   
   do {
-    iVar1 = (**(code **)(param_1->_padding_ + 0x18))(param_1);
+    iVar1 = (**(code **)(dataIn->_padding_ + 0x18))(dataIn);
     if (iVar1 != 0xc) {
-      iVar1 = (**(code **)(param_1->_padding_ + 0x18))(param_1);
+      iVar1 = (**(code **)(dataIn->_padding_ + 0x18))(dataIn);
       if (iVar1 != 0xd) {
-        return param_1;
+        return dataIn;
       }
     }
-    param_1 = (hkpConstraintData *)(**(code **)(param_1->_padding_ + 0xd0))(param_1);
+    dataIn = (hkpConstraintData *)(**(code **)(dataIn->_padding_ + 0xd0))(dataIn);
   } while( true );
 }
 
@@ -269,7 +269,7 @@ hkVector4f * __cdecl hkpConstraintDataUtils::getVec4ZeroOrNull<0>(void)
 
 hkVector4f * __cdecl
 hkpConstraintDataUtils::getPivotIntern<hkpConstraintData_const_>
-          (hkpConstraintData *param_1,int param_2)
+          (hkpConstraintData *data,int pivotIndex)
 
 {
   hkpConstraintData *phVar1;
@@ -282,18 +282,18 @@ hkpConstraintDataUtils::getPivotIntern<hkpConstraintData_const_>
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  phVar1 = unwrapConstraintData<hkpConstraintData_const_>(param_1);
+  phVar1 = unwrapConstraintData<hkpConstraintData_const_>(data);
   local_1c = 0;
   (**(code **)(phVar1->_padding_ + 0x20))(phVar1,local_38);
   if (*local_28 == 2) {
-    lVar3 = ((longlong)param_2 + 1) * 0x40;
+    lVar3 = ((longlong)pivotIndex + 1) * 0x40;
   }
   else {
     if (*local_28 != 3) {
       phVar2 = getVec4ZeroOrNull<1>();
       return phVar2;
     }
-    lVar3 = ((longlong)param_2 + 1) * 0x10;
+    lVar3 = ((longlong)pivotIndex + 1) * 0x10;
   }
   return (hkVector4f *)(lVar3 + (longlong)local_28);
 }
@@ -305,7 +305,7 @@ hkpConstraintDataUtils::getPivotIntern<hkpConstraintData_const_>
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 hkVector4f * __cdecl
-hkpConstraintDataUtils::getPivotIntern<hkpConstraintData>(hkpConstraintData *param_1,int param_2)
+hkpConstraintDataUtils::getPivotIntern<hkpConstraintData>(hkpConstraintData *data,int pivotIndex)
 
 {
   hkpConstraintData *phVar1;
@@ -318,18 +318,18 @@ hkpConstraintDataUtils::getPivotIntern<hkpConstraintData>(hkpConstraintData *par
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  phVar1 = unwrapConstraintData<hkpConstraintData>(param_1);
+  phVar1 = unwrapConstraintData<hkpConstraintData>(data);
   local_1c = 0;
   (**(code **)(phVar1->_padding_ + 0x20))(phVar1,local_38);
   if (*local_28 == 2) {
-    lVar3 = ((longlong)param_2 + 1) * 0x40;
+    lVar3 = ((longlong)pivotIndex + 1) * 0x40;
   }
   else {
     if (*local_28 != 3) {
       phVar2 = getVec4ZeroOrNull<0>();
       return phVar2;
     }
-    lVar3 = ((longlong)param_2 + 1) * 0x10;
+    lVar3 = ((longlong)pivotIndex + 1) * 0x10;
   }
   return (hkVector4f *)(lVar3 + (longlong)local_28);
 }
@@ -342,7 +342,7 @@ hkpConstraintDataUtils::getPivotIntern<hkpConstraintData>(hkpConstraintData *par
 
 hkTransformf * __cdecl
 hkpConstraintDataUtils::getPivotTransformIntern<hkpConstraintData_const_>
-          (hkpConstraintData *param_1,int param_2)
+          (hkpConstraintData *data,int pivotIndex)
 
 {
   hkpConstraintData *phVar1;
@@ -353,11 +353,11 @@ hkpConstraintDataUtils::getPivotTransformIntern<hkpConstraintData_const_>
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  phVar1 = unwrapConstraintData<hkpConstraintData_const_>(param_1);
+  phVar1 = unwrapConstraintData<hkpConstraintData_const_>(data);
   local_1c = 0;
   (**(code **)(phVar1->_padding_ + 0x20))(phVar1,local_38);
   if (*local_28 == 2) {
-    return (hkTransformf *)(local_28 + (longlong)param_2 * 0x20 + 8);
+    return (hkTransformf *)(local_28 + (longlong)pivotIndex * 0x20 + 8);
   }
   return (hkTransformf *)0x0;
 }
@@ -370,7 +370,7 @@ hkpConstraintDataUtils::getPivotTransformIntern<hkpConstraintData_const_>
 
 hkTransformf * __cdecl
 hkpConstraintDataUtils::getPivotTransformIntern<hkpConstraintData>
-          (hkpConstraintData *param_1,int param_2)
+          (hkpConstraintData *data,int pivotIndex)
 
 {
   hkpConstraintData *phVar1;
@@ -381,11 +381,11 @@ hkpConstraintDataUtils::getPivotTransformIntern<hkpConstraintData>
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  phVar1 = unwrapConstraintData<hkpConstraintData>(param_1);
+  phVar1 = unwrapConstraintData<hkpConstraintData>(data);
   local_1c = 0;
   (**(code **)(phVar1->_padding_ + 0x20))(phVar1,local_38);
   if (*local_28 == 2) {
-    return (hkTransformf *)(local_28 + (longlong)param_2 * 0x20 + 8);
+    return (hkTransformf *)(local_28 + (longlong)pivotIndex * 0x20 + 8);
   }
   return (hkTransformf *)0x0;
 }
@@ -395,7 +395,7 @@ hkpConstraintDataUtils::getPivotTransformIntern<hkpConstraintData>
 
 hkResult __cdecl
 hkpConstraintDataUtils::getConstraintPivots
-          (hkpConstraintData *param_1,hkVector4f *param_2,hkVector4f *param_3)
+          (hkpConstraintData *data,hkVector4f *pivotInAOut,hkVector4f *pivotInBOut)
 
 {
   ulong64 uVar1;
@@ -404,22 +404,22 @@ hkpConstraintDataUtils::getConstraintPivots
   hkVector4f *phVar4;
   __m128 _Var5;
   
-  phVar3 = getPivotIntern<hkpConstraintData_const_>(param_1,0);
-  phVar4 = getPivotIntern<hkpConstraintData_const_>(param_1,1);
+  phVar3 = getPivotIntern<hkpConstraintData_const_>(data,0);
+  phVar4 = getPivotIntern<hkpConstraintData_const_>(data,1);
   if ((phVar3 == (hkVector4f *)0x0) || (phVar4 == (hkVector4f *)0x0)) {
     _Var5._0_12_ = ZEXT812(0);
     _Var5.m128_f32[3] = 0.0;
-    param_2->m_quad = _Var5;
-    param_3->m_quad = _Var5;
+    pivotInAOut->m_quad = _Var5;
+    pivotInBOut->m_quad = _Var5;
     iVar2 = -0x7ffbfe00;
   }
   else {
     uVar1 = (phVar3->m_quad).m128_u64[1];
-    (param_2->m_quad).m128_u64[0] = (phVar3->m_quad).m128_u64[0];
-    (param_2->m_quad).m128_u64[1] = uVar1;
+    (pivotInAOut->m_quad).m128_u64[0] = (phVar3->m_quad).m128_u64[0];
+    (pivotInAOut->m_quad).m128_u64[1] = uVar1;
     uVar1 = (phVar4->m_quad).m128_u64[1];
-    (param_3->m_quad).m128_u64[0] = (phVar4->m_quad).m128_u64[0];
-    (param_3->m_quad).m128_u64[1] = uVar1;
+    (pivotInBOut->m_quad).m128_u64[0] = (phVar4->m_quad).m128_u64[0];
+    (pivotInBOut->m_quad).m128_u64[1] = uVar1;
     iVar2 = 0;
   }
   return (hkResult)iVar2;
@@ -433,8 +433,8 @@ hkpConstraintDataUtils::getConstraintPivots
 
 hkResult __cdecl
 hkpConstraintDataUtils::getConstraintMotors
-          (hkpConstraintData *param_1,hkpConstraintMotor **param_2,hkpConstraintMotor **param_3,
-          hkpConstraintMotor **param_4)
+          (hkpConstraintData *data,hkpConstraintMotor **motor0,hkpConstraintMotor **motor1,
+          hkpConstraintMotor **motor2)
 
 {
   int iVar1;
@@ -445,37 +445,37 @@ hkpConstraintDataUtils::getConstraintMotors
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_278;
-  iVar1 = (**(code **)(param_1->_padding_ + 0x18))();
+  iVar1 = (**(code **)(data->_padding_ + 0x18))();
   if (iVar1 == 2) {
     phVar2 = (hkpConstraintMotor *)0x0;
-    *param_2 = (hkpConstraintMotor *)param_1[6]._padding_;
-    *param_3 = (hkpConstraintMotor *)0x0;
+    *motor0 = (hkpConstraintMotor *)data[6]._padding_;
+    *motor1 = (hkpConstraintMotor *)0x0;
   }
   else if (iVar1 == 7) {
-    phVar2 = hkpRagdollConstraintData::getTwistMotor((hkpRagdollConstraintData *)param_1);
-    *param_2 = phVar2;
-    phVar2 = hkpRagdollConstraintData::getConeMotor((hkpRagdollConstraintData *)param_1);
-    *param_3 = phVar2;
-    phVar2 = hkpRagdollConstraintData::getPlaneMotor((hkpRagdollConstraintData *)param_1);
+    phVar2 = hkpRagdollConstraintData::getTwistMotor((hkpRagdollConstraintData *)data);
+    *motor0 = phVar2;
+    phVar2 = hkpRagdollConstraintData::getConeMotor((hkpRagdollConstraintData *)data);
+    *motor1 = phVar2;
+    phVar2 = hkpRagdollConstraintData::getPlaneMotor((hkpRagdollConstraintData *)data);
   }
   else {
     if (iVar1 != 0x1b) {
-      *param_4 = (hkpConstraintMotor *)0x0;
-      *param_3 = (hkpConstraintMotor *)0x0;
-      *param_2 = (hkpConstraintMotor *)0x0;
+      *motor2 = (hkpConstraintMotor *)0x0;
+      *motor1 = (hkpConstraintMotor *)0x0;
+      *motor0 = (hkpConstraintMotor *)0x0;
       hkErrStream::hkErrStream((hkErrStream *)&local_258,local_238,0x200);
       hkOstream::operator<<(&local_258,"This type of constraint does not have motors");
       hkErrorFwd::messageWarning(-0x54451dcd,local_238,"Data\\hkpConstraintDataUtils.cpp",0x119);
       hkErrStream::~hkErrStream((hkErrStream *)&local_258);
       return (hkResult)-0x7ffbfe00;
     }
-    phVar2 = hkp6DofConstraintData::getAngularMotor((hkp6DofConstraintData *)param_1,MOTOR_TWIST);
-    *param_2 = phVar2;
-    phVar2 = hkp6DofConstraintData::getAngularMotor((hkp6DofConstraintData *)param_1,MOTOR_SWING0);
-    *param_3 = phVar2;
-    phVar2 = hkp6DofConstraintData::getAngularMotor((hkp6DofConstraintData *)param_1,MOTOR_SWING1);
+    phVar2 = hkp6DofConstraintData::getAngularMotor((hkp6DofConstraintData *)data,MOTOR_TWIST);
+    *motor0 = phVar2;
+    phVar2 = hkp6DofConstraintData::getAngularMotor((hkp6DofConstraintData *)data,MOTOR_SWING0);
+    *motor1 = phVar2;
+    phVar2 = hkp6DofConstraintData::getAngularMotor((hkp6DofConstraintData *)data,MOTOR_SWING1);
   }
-  *param_4 = phVar2;
+  *motor2 = phVar2;
   return (hkResult)0;
 }
 
@@ -489,7 +489,7 @@ hkpConstraintDataUtils::getConstraintMotors
 
 hkResult __cdecl
 hkpConstraintDataUtils::loosenConstraintLimits
-          (hkpConstraintData *param_1,hkTransformf *param_2,hkTransformf *param_3)
+          (hkpConstraintData *data,hkTransformf *bodyATransform,hkTransformf *bodyBTransform)
 
 {
   undefined1 auVar1 [16];
@@ -541,49 +541,49 @@ hkpConstraintDataUtils::loosenConstraintLimits
   undefined1 auVar29 [64];
   
   local_98 = __security_cookie ^ (ulonglong)auStackY_348;
-  p_Var4 = (__m128 *)param_2;
-  iVar2 = (**(code **)(param_1->_padding_ + 0x18))();
+  p_Var4 = (__m128 *)bodyATransform;
+  iVar2 = (**(code **)(data->_padding_ + 0x18))();
   if (iVar2 == 2) {
-    auVar1._0_8_ = param_1[2]._padding_;
-    auVar1._8_8_ = param_1[2]._padding_;
-    fVar9 = *(float *)&param_3->m_rotation;
-    fVar15 = *(float *)&(param_3->m_rotation).field_0x4;
-    fVar16 = *(float *)&(param_3->m_rotation).field_0x8;
-    fVar17 = *(float *)&(param_3->m_rotation).field_0xc;
-    fVar18 = *(float *)&(param_3->m_rotation).field_0x10;
-    fVar19 = *(float *)&(param_3->m_rotation).field_0x14;
-    fVar20 = *(float *)&(param_3->m_rotation).field_0x18;
-    fVar21 = *(float *)&(param_3->m_rotation).field_0x1c;
-    fVar22 = *(float *)&(param_3->m_rotation).field_0x20;
-    fVar23 = *(float *)&(param_3->m_rotation).field_0x24;
-    fVar24 = *(float *)&(param_3->m_rotation).field_0x28;
-    fVar25 = *(float *)&(param_3->m_rotation).field_0x2c;
-    auVar12._0_8_ = param_1[4]._padding_;
-    auVar12._8_8_ = param_1[4].m_userData;
+    auVar1._0_8_ = data[2]._padding_;
+    auVar1._8_8_ = data[2]._padding_;
+    fVar9 = *(float *)&bodyBTransform->m_rotation;
+    fVar15 = *(float *)&(bodyBTransform->m_rotation).field_0x4;
+    fVar16 = *(float *)&(bodyBTransform->m_rotation).field_0x8;
+    fVar17 = *(float *)&(bodyBTransform->m_rotation).field_0xc;
+    fVar18 = *(float *)&(bodyBTransform->m_rotation).field_0x10;
+    fVar19 = *(float *)&(bodyBTransform->m_rotation).field_0x14;
+    fVar20 = *(float *)&(bodyBTransform->m_rotation).field_0x18;
+    fVar21 = *(float *)&(bodyBTransform->m_rotation).field_0x1c;
+    fVar22 = *(float *)&(bodyBTransform->m_rotation).field_0x20;
+    fVar23 = *(float *)&(bodyBTransform->m_rotation).field_0x24;
+    fVar24 = *(float *)&(bodyBTransform->m_rotation).field_0x28;
+    fVar25 = *(float *)&(bodyBTransform->m_rotation).field_0x2c;
+    auVar12._0_8_ = data[4]._padding_;
+    auVar12._8_8_ = data[4].m_userData;
     auVar27 = ZEXT1664(auVar12);
-    auVar30 = ZEXT464((uint)param_1[7].m_userData);
-    auVar31 = ZEXT464(*(uint *)((longlong)&param_1[7].m_userData + 4));
+    auVar30 = ZEXT464((uint)data[7].m_userData);
+    auVar31 = ZEXT464(*(uint *)((longlong)&data[7].m_userData + 4));
     auVar12 = vshufps_avx(auVar1,auVar1,0x55);
     auVar11 = vshufps_avx(auVar1,auVar1,0);
     auVar1 = vshufps_avx(auVar1,auVar1,0xaa);
-    auVar26._0_8_ = param_1[4]._padding_;
-    auVar26._8_8_ = param_1[4]._padding_;
+    auVar26._0_8_ = data[4]._padding_;
+    auVar26._8_8_ = data[4]._padding_;
     auVar28._0_4_ =
-         auVar12._0_4_ * *(float *)&(param_2->m_rotation).field_0x10 +
-         auVar11._0_4_ * *(float *)&param_2->m_rotation +
-         auVar1._0_4_ * *(float *)&(param_2->m_rotation).field_0x20;
+         auVar12._0_4_ * *(float *)&(bodyATransform->m_rotation).field_0x10 +
+         auVar11._0_4_ * *(float *)&bodyATransform->m_rotation +
+         auVar1._0_4_ * *(float *)&(bodyATransform->m_rotation).field_0x20;
     auVar28._4_4_ =
-         auVar12._4_4_ * *(float *)&(param_2->m_rotation).field_0x14 +
-         auVar11._4_4_ * *(float *)&(param_2->m_rotation).field_0x4 +
-         auVar1._4_4_ * *(float *)&(param_2->m_rotation).field_0x24;
+         auVar12._4_4_ * *(float *)&(bodyATransform->m_rotation).field_0x14 +
+         auVar11._4_4_ * *(float *)&(bodyATransform->m_rotation).field_0x4 +
+         auVar1._4_4_ * *(float *)&(bodyATransform->m_rotation).field_0x24;
     auVar28._8_4_ =
-         auVar12._8_4_ * *(float *)&(param_2->m_rotation).field_0x18 +
-         auVar11._8_4_ * *(float *)&(param_2->m_rotation).field_0x8 +
-         auVar1._8_4_ * *(float *)&(param_2->m_rotation).field_0x28;
+         auVar12._8_4_ * *(float *)&(bodyATransform->m_rotation).field_0x18 +
+         auVar11._8_4_ * *(float *)&(bodyATransform->m_rotation).field_0x8 +
+         auVar1._8_4_ * *(float *)&(bodyATransform->m_rotation).field_0x28;
     auVar28._12_4_ =
-         auVar12._12_4_ * *(float *)&(param_2->m_rotation).field_0x1c +
-         auVar11._12_4_ * *(float *)&(param_2->m_rotation).field_0xc +
-         auVar1._12_4_ * *(float *)&(param_2->m_rotation).field_0x2c;
+         auVar12._12_4_ * *(float *)&(bodyATransform->m_rotation).field_0x1c +
+         auVar11._12_4_ * *(float *)&(bodyATransform->m_rotation).field_0xc +
+         auVar1._12_4_ * *(float *)&(bodyATransform->m_rotation).field_0x2c;
     auVar29 = ZEXT1664(auVar28);
     auVar1 = vshufps_avx(auVar26,auVar26,0);
     auVar12 = vshufps_avx(auVar26,auVar26,0x55);
@@ -616,13 +616,13 @@ hkpConstraintDataUtils::loosenConstraintLimits
       auVar8._4_12_ = SUB1612(ZEXT816(0),0);
       auVar8._0_4_ = fVar9 - 0.01;
       auVar1 = vminss_avx(auVar30._0_16_,auVar8);
-      *(int *)&param_1[7].m_userData = auVar1._0_4_;
+      *(int *)&data[7].m_userData = auVar1._0_4_;
     }
     else {
       auVar7._4_12_ = SUB1612(ZEXT816(0),0);
       auVar7._0_4_ = fVar9 + 0.01;
       auVar1 = vmaxss_avx(auVar31._0_16_,auVar7);
-      *(int *)((longlong)&param_1[7].m_userData + 4) = auVar1._0_4_;
+      *(int *)((longlong)&data[7].m_userData + 4) = auVar1._0_4_;
     }
   }
   else {
@@ -634,87 +634,83 @@ hkpConstraintDataUtils::loosenConstraintLimits
       return (hkResult)-0x7ffbfe00;
     }
     auVar1 = *(undefined1 (*) [16])
-              (&param_1[1]._padding_ +
-              (ulonglong)*(byte *)((longlong)&param_1[10]._padding_ + 3) * 2);
+              (&data[1]._padding_ + (ulonglong)*(byte *)((longlong)&data[10]._padding_ + 3) * 2);
     auVar12 = vshufps_avx(auVar1,auVar1,0);
     auVar26 = vshufps_avx(auVar1,auVar1,0x55);
     auVar1 = vshufps_avx(auVar1,auVar1,0xaa);
     local_2e8._0_4_ =
-         auVar12._0_4_ * *(float *)&param_2->m_rotation +
-         auVar26._0_4_ * *(float *)&(param_2->m_rotation).field_0x10 +
-         auVar1._0_4_ * *(float *)&(param_2->m_rotation).field_0x20;
+         auVar12._0_4_ * *(float *)&bodyATransform->m_rotation +
+         auVar26._0_4_ * *(float *)&(bodyATransform->m_rotation).field_0x10 +
+         auVar1._0_4_ * *(float *)&(bodyATransform->m_rotation).field_0x20;
     local_2e8._4_4_ =
-         auVar12._4_4_ * *(float *)&(param_2->m_rotation).field_0x4 +
-         auVar26._4_4_ * *(float *)&(param_2->m_rotation).field_0x14 +
-         auVar1._4_4_ * *(float *)&(param_2->m_rotation).field_0x24;
-    fStack_2e0 = auVar12._8_4_ * *(float *)&(param_2->m_rotation).field_0x8 +
-                 auVar26._8_4_ * *(float *)&(param_2->m_rotation).field_0x18 +
-                 auVar1._8_4_ * *(float *)&(param_2->m_rotation).field_0x28;
-    fStack_2dc = auVar12._12_4_ * *(float *)&(param_2->m_rotation).field_0xc +
-                 auVar26._12_4_ * *(float *)&(param_2->m_rotation).field_0x1c +
-                 auVar1._12_4_ * *(float *)&(param_2->m_rotation).field_0x2c;
+         auVar12._4_4_ * *(float *)&(bodyATransform->m_rotation).field_0x4 +
+         auVar26._4_4_ * *(float *)&(bodyATransform->m_rotation).field_0x14 +
+         auVar1._4_4_ * *(float *)&(bodyATransform->m_rotation).field_0x24;
+    fStack_2e0 = auVar12._8_4_ * *(float *)&(bodyATransform->m_rotation).field_0x8 +
+                 auVar26._8_4_ * *(float *)&(bodyATransform->m_rotation).field_0x18 +
+                 auVar1._8_4_ * *(float *)&(bodyATransform->m_rotation).field_0x28;
+    fStack_2dc = auVar12._12_4_ * *(float *)&(bodyATransform->m_rotation).field_0xc +
+                 auVar26._12_4_ * *(float *)&(bodyATransform->m_rotation).field_0x1c +
+                 auVar1._12_4_ * *(float *)&(bodyATransform->m_rotation).field_0x2c;
     auVar1 = *(undefined1 (*) [16])
-              (&param_1[3]._padding_ +
-              (ulonglong)*(byte *)((longlong)&param_1[10]._padding_ + 4) * 2);
+              (&data[3]._padding_ + (ulonglong)*(byte *)((longlong)&data[10]._padding_ + 4) * 2);
     auVar12 = vshufps_avx(auVar1,auVar1,0);
     auVar26 = vshufps_avx(auVar1,auVar1,0x55);
     auVar1 = vshufps_avx(auVar1,auVar1,0xaa);
     local_2f8._0_4_ =
-         auVar12._0_4_ * *(float *)&param_3->m_rotation +
-         auVar26._0_4_ * *(float *)&(param_3->m_rotation).field_0x10 +
-         auVar1._0_4_ * *(float *)&(param_3->m_rotation).field_0x20;
+         auVar12._0_4_ * *(float *)&bodyBTransform->m_rotation +
+         auVar26._0_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x10 +
+         auVar1._0_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x20;
     local_2f8._4_4_ =
-         auVar12._4_4_ * *(float *)&(param_3->m_rotation).field_0x4 +
-         auVar26._4_4_ * *(float *)&(param_3->m_rotation).field_0x14 +
-         auVar1._4_4_ * *(float *)&(param_3->m_rotation).field_0x24;
-    fStack_2f0 = auVar12._8_4_ * *(float *)&(param_3->m_rotation).field_0x8 +
-                 auVar26._8_4_ * *(float *)&(param_3->m_rotation).field_0x18 +
-                 auVar1._8_4_ * *(float *)&(param_3->m_rotation).field_0x28;
-    fStack_2ec = auVar12._12_4_ * *(float *)&(param_3->m_rotation).field_0xc +
-                 auVar26._12_4_ * *(float *)&(param_3->m_rotation).field_0x1c +
-                 auVar1._12_4_ * *(float *)&(param_3->m_rotation).field_0x2c;
+         auVar12._4_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x4 +
+         auVar26._4_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x14 +
+         auVar1._4_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x24;
+    fStack_2f0 = auVar12._8_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x8 +
+                 auVar26._8_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x18 +
+                 auVar1._8_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x28;
+    fStack_2ec = auVar12._12_4_ * *(float *)&(bodyBTransform->m_rotation).field_0xc +
+                 auVar26._12_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x1c +
+                 auVar1._12_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x2c;
     auVar12 = vdpps_avx((undefined1  [16])_local_2e8,(undefined1  [16])_local_2f8,0x7f);
     auVar1 = *(undefined1 (*) [16])
-              (&param_1[3]._padding_ +
-              (ulonglong)*(byte *)((longlong)&param_1[0xb]._padding_ + 4) * 2);
+              (&data[3]._padding_ + (ulonglong)*(byte *)((longlong)&data[0xb]._padding_ + 4) * 2);
     auVar26 = vshufps_avx(auVar1,auVar1,0);
     auVar11 = vshufps_avx(auVar1,auVar1,0x55);
     auVar1 = vshufps_avx(auVar1,auVar1,0xaa);
     auVar14._0_4_ =
-         auVar26._0_4_ * *(float *)&param_3->m_rotation +
-         auVar11._0_4_ * *(float *)&(param_3->m_rotation).field_0x10 +
-         auVar1._0_4_ * *(float *)&(param_3->m_rotation).field_0x20;
+         auVar26._0_4_ * *(float *)&bodyBTransform->m_rotation +
+         auVar11._0_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x10 +
+         auVar1._0_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x20;
     auVar14._4_4_ =
-         auVar26._4_4_ * *(float *)&(param_3->m_rotation).field_0x4 +
-         auVar11._4_4_ * *(float *)&(param_3->m_rotation).field_0x14 +
-         auVar1._4_4_ * *(float *)&(param_3->m_rotation).field_0x24;
+         auVar26._4_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x4 +
+         auVar11._4_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x14 +
+         auVar1._4_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x24;
     auVar14._8_4_ =
-         auVar26._8_4_ * *(float *)&(param_3->m_rotation).field_0x8 +
-         auVar11._8_4_ * *(float *)&(param_3->m_rotation).field_0x18 +
-         auVar1._8_4_ * *(float *)&(param_3->m_rotation).field_0x28;
+         auVar26._8_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x8 +
+         auVar11._8_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x18 +
+         auVar1._8_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x28;
     auVar14._12_4_ =
-         auVar26._12_4_ * *(float *)&(param_3->m_rotation).field_0xc +
-         auVar11._12_4_ * *(float *)&(param_3->m_rotation).field_0x1c +
-         auVar1._12_4_ * *(float *)&(param_3->m_rotation).field_0x2c;
+         auVar26._12_4_ * *(float *)&(bodyBTransform->m_rotation).field_0xc +
+         auVar11._12_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x1c +
+         auVar1._12_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x2c;
     auVar1 = *(undefined1 (*) [16])
-              (&param_1[1]._padding_ +
-              (ulonglong)*(byte *)((longlong)&param_1[0xb]._padding_ + 3) * 2);
+              (&data[1]._padding_ + (ulonglong)*(byte *)((longlong)&data[0xb]._padding_ + 3) * 2);
     auVar26 = vshufps_avx(auVar1,auVar1,0);
     auVar11 = vshufps_avx(auVar1,auVar1,0xaa);
     auVar1 = vshufps_avx(auVar1,auVar1,0x55);
-    auVar6._0_4_ = auVar26._0_4_ * *(float *)&param_2->m_rotation +
-                   auVar1._0_4_ * *(float *)&(param_2->m_rotation).field_0x10 +
-                   auVar11._0_4_ * *(float *)&(param_2->m_rotation).field_0x20;
-    auVar6._4_4_ = auVar26._4_4_ * *(float *)&(param_2->m_rotation).field_0x4 +
-                   auVar1._4_4_ * *(float *)&(param_2->m_rotation).field_0x14 +
-                   auVar11._4_4_ * *(float *)&(param_2->m_rotation).field_0x24;
-    auVar6._8_4_ = auVar26._8_4_ * *(float *)&(param_2->m_rotation).field_0x8 +
-                   auVar1._8_4_ * *(float *)&(param_2->m_rotation).field_0x18 +
-                   auVar11._8_4_ * *(float *)&(param_2->m_rotation).field_0x28;
+    auVar6._0_4_ = auVar26._0_4_ * *(float *)&bodyATransform->m_rotation +
+                   auVar1._0_4_ * *(float *)&(bodyATransform->m_rotation).field_0x10 +
+                   auVar11._0_4_ * *(float *)&(bodyATransform->m_rotation).field_0x20;
+    auVar6._4_4_ = auVar26._4_4_ * *(float *)&(bodyATransform->m_rotation).field_0x4 +
+                   auVar1._4_4_ * *(float *)&(bodyATransform->m_rotation).field_0x14 +
+                   auVar11._4_4_ * *(float *)&(bodyATransform->m_rotation).field_0x24;
+    auVar6._8_4_ = auVar26._8_4_ * *(float *)&(bodyATransform->m_rotation).field_0x8 +
+                   auVar1._8_4_ * *(float *)&(bodyATransform->m_rotation).field_0x18 +
+                   auVar11._8_4_ * *(float *)&(bodyATransform->m_rotation).field_0x28;
     auVar6._12_4_ =
-         auVar26._12_4_ * *(float *)&(param_2->m_rotation).field_0xc +
-         auVar1._12_4_ * *(float *)&(param_2->m_rotation).field_0x1c +
-         auVar11._12_4_ * *(float *)&(param_2->m_rotation).field_0x2c;
+         auVar26._12_4_ * *(float *)&(bodyATransform->m_rotation).field_0xc +
+         auVar1._12_4_ * *(float *)&(bodyATransform->m_rotation).field_0x1c +
+         auVar11._12_4_ * *(float *)&(bodyATransform->m_rotation).field_0x2c;
     auVar1 = vdpps_avx(auVar6,auVar14,0x7f);
     auVar26 = vunpcklps_avx((undefined1  [16])g_vectorfConstants[5],
                             (undefined1  [16])g_vectorfConstants[5]);
@@ -732,106 +728,104 @@ hkpConstraintDataUtils::loosenConstraintLimits
     auVar10._12_4_ = 0;
     auVar1 = vshufps_avx(auVar1,auVar1,0x55);
     fVar9 = auVar1._0_4_;
-    auVar1 = vmaxss_avx(ZEXT416(*(uint *)((longlong)&param_1[10].m_userData + 4)),auVar10);
-    *(int *)((longlong)&param_1[10].m_userData + 4) = auVar1._0_4_;
+    auVar1 = vmaxss_avx(ZEXT416(*(uint *)((longlong)&data[10].m_userData + 4)),auVar10);
+    *(int *)((longlong)&data[10].m_userData + 4) = auVar1._0_4_;
     if (1.5707964 < fVar9) {
-      auVar1 = vminss_avx(ZEXT416((uint)param_1[0xb].m_userData),ZEXT416((uint)(1.5607964 - fVar9)))
-      ;
-      *(int *)&param_1[0xb].m_userData = auVar1._0_4_;
+      auVar1 = vminss_avx(ZEXT416((uint)data[0xb].m_userData),ZEXT416((uint)(1.5607964 - fVar9)));
+      *(int *)&data[0xb].m_userData = auVar1._0_4_;
     }
     else {
-      auVar1 = vmaxss_avx(ZEXT416(*(uint *)((longlong)&param_1[0xb].m_userData + 4)),
+      auVar1 = vmaxss_avx(ZEXT416(*(uint *)((longlong)&data[0xb].m_userData + 4)),
                           ZEXT416((uint)((1.5707964 - fVar9) + 0.01)));
-      *(int *)((longlong)&param_1[0xb].m_userData + 4) = auVar1._0_4_;
+      *(int *)((longlong)&data[0xb].m_userData + 4) = auVar1._0_4_;
     }
-    uVar3 = (ulonglong)*(byte *)((longlong)&param_1[9]._padding_ + 3);
-    auVar1 = *(undefined1 (*) [16])(&param_1[1]._padding_ + uVar3 * 2);
+    uVar3 = (ulonglong)*(byte *)((longlong)&data[9]._padding_ + 3);
+    auVar1 = *(undefined1 (*) [16])(&data[1]._padding_ + uVar3 * 2);
     auVar12 = vshufps_avx(auVar1,auVar1,0x55);
     auVar26 = vshufps_avx(auVar1,auVar1,0);
     auVar1 = vshufps_avx(auVar1,auVar1,0xaa);
     local_2e8._4_4_ =
-         auVar12._4_4_ * *(float *)&(param_2->m_rotation).field_0x14 +
-         auVar26._4_4_ * *(float *)&(param_2->m_rotation).field_0x4 +
-         auVar1._4_4_ * *(float *)&(param_2->m_rotation).field_0x24;
+         auVar12._4_4_ * *(float *)&(bodyATransform->m_rotation).field_0x14 +
+         auVar26._4_4_ * *(float *)&(bodyATransform->m_rotation).field_0x4 +
+         auVar1._4_4_ * *(float *)&(bodyATransform->m_rotation).field_0x24;
     local_2e8._0_4_ =
-         auVar12._0_4_ * *(float *)&(param_2->m_rotation).field_0x10 +
-         auVar26._0_4_ * *(float *)&param_2->m_rotation +
-         auVar1._0_4_ * *(float *)&(param_2->m_rotation).field_0x20;
-    fStack_2e0 = auVar12._8_4_ * *(float *)&(param_2->m_rotation).field_0x18 +
-                 auVar26._8_4_ * *(float *)&(param_2->m_rotation).field_0x8 +
-                 auVar1._8_4_ * *(float *)&(param_2->m_rotation).field_0x28;
-    fStack_2dc = auVar12._12_4_ * *(float *)&(param_2->m_rotation).field_0x1c +
-                 auVar26._12_4_ * *(float *)&(param_2->m_rotation).field_0xc +
-                 auVar1._12_4_ * *(float *)&(param_2->m_rotation).field_0x2c;
-    auVar1 = *(undefined1 (*) [16])(&param_1[3]._padding_ + uVar3 * 2);
-    uVar3 = (ulonglong)*(byte *)((longlong)&param_1[9]._padding_ + 4);
+         auVar12._0_4_ * *(float *)&(bodyATransform->m_rotation).field_0x10 +
+         auVar26._0_4_ * *(float *)&bodyATransform->m_rotation +
+         auVar1._0_4_ * *(float *)&(bodyATransform->m_rotation).field_0x20;
+    fStack_2e0 = auVar12._8_4_ * *(float *)&(bodyATransform->m_rotation).field_0x18 +
+                 auVar26._8_4_ * *(float *)&(bodyATransform->m_rotation).field_0x8 +
+                 auVar1._8_4_ * *(float *)&(bodyATransform->m_rotation).field_0x28;
+    fStack_2dc = auVar12._12_4_ * *(float *)&(bodyATransform->m_rotation).field_0x1c +
+                 auVar26._12_4_ * *(float *)&(bodyATransform->m_rotation).field_0xc +
+                 auVar1._12_4_ * *(float *)&(bodyATransform->m_rotation).field_0x2c;
+    auVar1 = *(undefined1 (*) [16])(&data[3]._padding_ + uVar3 * 2);
+    uVar3 = (ulonglong)*(byte *)((longlong)&data[9]._padding_ + 4);
     auVar12 = vshufps_avx(auVar1,auVar1,0);
     auVar26 = vshufps_avx(auVar1,auVar1,0x55);
     auVar1 = vshufps_avx(auVar1,auVar1,0xaa);
     local_2f8._4_4_ =
-         auVar12._4_4_ * *(float *)&(param_3->m_rotation).field_0x4 +
-         auVar26._4_4_ * *(float *)&(param_3->m_rotation).field_0x14 +
-         auVar1._4_4_ * *(float *)&(param_3->m_rotation).field_0x24;
+         auVar12._4_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x4 +
+         auVar26._4_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x14 +
+         auVar1._4_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x24;
     local_2f8._0_4_ =
-         auVar12._0_4_ * *(float *)&param_3->m_rotation +
-         auVar26._0_4_ * *(float *)&(param_3->m_rotation).field_0x10 +
-         auVar1._0_4_ * *(float *)&(param_3->m_rotation).field_0x20;
-    fStack_2f0 = auVar12._8_4_ * *(float *)&(param_3->m_rotation).field_0x8 +
-                 auVar26._8_4_ * *(float *)&(param_3->m_rotation).field_0x18 +
-                 auVar1._8_4_ * *(float *)&(param_3->m_rotation).field_0x28;
-    fStack_2ec = auVar12._12_4_ * *(float *)&(param_3->m_rotation).field_0xc +
-                 auVar26._12_4_ * *(float *)&(param_3->m_rotation).field_0x1c +
-                 auVar1._12_4_ * *(float *)&(param_3->m_rotation).field_0x2c;
-    auVar1 = *(undefined1 (*) [16])(&param_1[1]._padding_ + uVar3 * 2);
+         auVar12._0_4_ * *(float *)&bodyBTransform->m_rotation +
+         auVar26._0_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x10 +
+         auVar1._0_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x20;
+    fStack_2f0 = auVar12._8_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x8 +
+                 auVar26._8_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x18 +
+                 auVar1._8_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x28;
+    fStack_2ec = auVar12._12_4_ * *(float *)&(bodyBTransform->m_rotation).field_0xc +
+                 auVar26._12_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x1c +
+                 auVar1._12_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x2c;
+    auVar1 = *(undefined1 (*) [16])(&data[1]._padding_ + uVar3 * 2);
     auVar12 = vshufps_avx(auVar1,auVar1,0);
     auVar26 = vshufps_avx(auVar1,auVar1,0x55);
     auVar1 = vshufps_avx(auVar1,auVar1,0xaa);
     local_308._4_4_ =
-         auVar12._4_4_ * *(float *)&(param_2->m_rotation).field_0x4 +
-         auVar26._4_4_ * *(float *)&(param_2->m_rotation).field_0x14 +
-         auVar1._4_4_ * *(float *)&(param_2->m_rotation).field_0x24;
+         auVar12._4_4_ * *(float *)&(bodyATransform->m_rotation).field_0x4 +
+         auVar26._4_4_ * *(float *)&(bodyATransform->m_rotation).field_0x14 +
+         auVar1._4_4_ * *(float *)&(bodyATransform->m_rotation).field_0x24;
     local_308._0_4_ =
-         auVar12._0_4_ * *(float *)&param_2->m_rotation +
-         auVar26._0_4_ * *(float *)&(param_2->m_rotation).field_0x10 +
-         auVar1._0_4_ * *(float *)&(param_2->m_rotation).field_0x20;
-    fStack_300 = auVar12._8_4_ * *(float *)&(param_2->m_rotation).field_0x8 +
-                 auVar26._8_4_ * *(float *)&(param_2->m_rotation).field_0x18 +
-                 auVar1._8_4_ * *(float *)&(param_2->m_rotation).field_0x28;
-    fStack_2fc = auVar12._12_4_ * *(float *)&(param_2->m_rotation).field_0xc +
-                 auVar26._12_4_ * *(float *)&(param_2->m_rotation).field_0x1c +
-                 auVar1._12_4_ * *(float *)&(param_2->m_rotation).field_0x2c;
-    auVar1 = *(undefined1 (*) [16])(&param_1[3]._padding_ + uVar3 * 2);
+         auVar12._0_4_ * *(float *)&bodyATransform->m_rotation +
+         auVar26._0_4_ * *(float *)&(bodyATransform->m_rotation).field_0x10 +
+         auVar1._0_4_ * *(float *)&(bodyATransform->m_rotation).field_0x20;
+    fStack_300 = auVar12._8_4_ * *(float *)&(bodyATransform->m_rotation).field_0x8 +
+                 auVar26._8_4_ * *(float *)&(bodyATransform->m_rotation).field_0x18 +
+                 auVar1._8_4_ * *(float *)&(bodyATransform->m_rotation).field_0x28;
+    fStack_2fc = auVar12._12_4_ * *(float *)&(bodyATransform->m_rotation).field_0xc +
+                 auVar26._12_4_ * *(float *)&(bodyATransform->m_rotation).field_0x1c +
+                 auVar1._12_4_ * *(float *)&(bodyATransform->m_rotation).field_0x2c;
+    auVar1 = *(undefined1 (*) [16])(&data[3]._padding_ + uVar3 * 2);
     auVar12 = vshufps_avx(auVar1,auVar1,0);
     auVar26 = vshufps_avx(auVar1,auVar1,0x55);
     auVar1 = vshufps_avx(auVar1,auVar1,0xaa);
     local_2c8.m128_f32[0] =
-         auVar12._0_4_ * *(float *)&param_3->m_rotation +
-         auVar26._0_4_ * *(float *)&(param_3->m_rotation).field_0x10 +
-         auVar1._0_4_ * *(float *)&(param_3->m_rotation).field_0x20;
+         auVar12._0_4_ * *(float *)&bodyBTransform->m_rotation +
+         auVar26._0_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x10 +
+         auVar1._0_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x20;
     local_2c8.m128_f32[1] =
-         auVar12._4_4_ * *(float *)&(param_3->m_rotation).field_0x4 +
-         auVar26._4_4_ * *(float *)&(param_3->m_rotation).field_0x14 +
-         auVar1._4_4_ * *(float *)&(param_3->m_rotation).field_0x24;
+         auVar12._4_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x4 +
+         auVar26._4_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x14 +
+         auVar1._4_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x24;
     local_2c8.m128_f32[2] =
-         auVar12._8_4_ * *(float *)&(param_3->m_rotation).field_0x8 +
-         auVar26._8_4_ * *(float *)&(param_3->m_rotation).field_0x18 +
-         auVar1._8_4_ * *(float *)&(param_3->m_rotation).field_0x28;
+         auVar12._8_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x8 +
+         auVar26._8_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x18 +
+         auVar1._8_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x28;
     local_2c8.m128_f32[3] =
-         auVar12._12_4_ * *(float *)&(param_3->m_rotation).field_0xc +
-         auVar26._12_4_ * *(float *)&(param_3->m_rotation).field_0x1c +
-         auVar1._12_4_ * *(float *)&(param_3->m_rotation).field_0x2c;
+         auVar12._12_4_ * *(float *)&(bodyBTransform->m_rotation).field_0xc +
+         auVar26._12_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x1c +
+         auVar1._12_4_ * *(float *)&(bodyBTransform->m_rotation).field_0x2c;
     hkInternalConstraintUtils_calcRelativeAngle
               ((hkVector4f *)local_2e8,(hkVector4f *)local_2f8,(hkVector4f *)local_308,
                (hkVector4f *)&local_2c8,(hkVector4f *)&local_2b8,local_310);
     if (local_310[0] < 0.0) {
-      auVar1 = vminss_avx(ZEXT416((uint)param_1[9].m_userData),
-                          ZEXT416((uint)(local_310[0] - fVar15)));
-      *(int *)&param_1[9].m_userData = auVar1._0_4_;
+      auVar1 = vminss_avx(ZEXT416((uint)data[9].m_userData),ZEXT416((uint)(local_310[0] - fVar15)));
+      *(int *)&data[9].m_userData = auVar1._0_4_;
     }
     else {
-      auVar1 = vmaxss_avx(ZEXT416(*(uint *)((longlong)&param_1[9].m_userData + 4)),
+      auVar1 = vmaxss_avx(ZEXT416(*(uint *)((longlong)&data[9].m_userData + 4)),
                           ZEXT416((uint)(local_310[0] + fVar15)));
-      *(int *)((longlong)&param_1[9].m_userData + 4) = auVar1._0_4_;
+      *(int *)((longlong)&data[9].m_userData + 4) = auVar1._0_4_;
     }
   }
                     /* WARNING: Read-only address (ram,0x000144575bf0) is written */
@@ -841,12 +835,12 @@ hkpConstraintDataUtils::loosenConstraintLimits
 
 // 143086140  getSizeOfRuntime  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/hkpconstraintdatautils.cpp:420)
 
-int __cdecl hkpConstraintDataUtils::getSizeOfRuntime(hkpConstraintData *param_1)
+int __cdecl hkpConstraintDataUtils::getSizeOfRuntime(hkpConstraintData *dataIn)
 
 {
   undefined4 uVar1;
   
-  uVar1 = (**(code **)(param_1->_padding_ + 0x18))();
+  uVar1 = (**(code **)(dataIn->_padding_ + 0x18))();
   switch(uVar1) {
   case 0:
     return 0x18;
@@ -884,7 +878,7 @@ int __cdecl hkpConstraintDataUtils::getSizeOfRuntime(hkpConstraintData *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl hkpConstraintDataUtils::constraintSupportsPivotGetSet(hkpConstraintData *param_1)
+bool __cdecl hkpConstraintDataUtils::constraintSupportsPivotGetSet(hkpConstraintData *data)
 
 {
   hkpConstraintData *phVar1;
@@ -895,7 +889,7 @@ bool __cdecl hkpConstraintDataUtils::constraintSupportsPivotGetSet(hkpConstraint
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
-  phVar1 = unwrapConstraintData<hkpConstraintData_const_>(param_1);
+  phVar1 = unwrapConstraintData<hkpConstraintData_const_>(data);
   local_1c = 0;
   (**(code **)(phVar1->_padding_ + 0x20))(phVar1,local_38);
   return (ushort)(*local_28 - 2U) < 2;
@@ -907,7 +901,7 @@ bool __cdecl hkpConstraintDataUtils::constraintSupportsPivotGetSet(hkpConstraint
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkVector4f * __cdecl hkpConstraintDataUtils::getPivot(hkpConstraintData *param_1,int param_2)
+hkVector4f * __cdecl hkpConstraintDataUtils::getPivot(hkpConstraintData *data,int pivotIndex)
 
 {
   hkpConstraintData *phVar1;
@@ -920,18 +914,18 @@ hkVector4f * __cdecl hkpConstraintDataUtils::getPivot(hkpConstraintData *param_1
   ulonglong uStack_18;
   
   uStack_18 = __security_cookie ^ (ulonglong)auStack_58;
-  phVar1 = unwrapConstraintData<hkpConstraintData_const_>(param_1);
+  phVar1 = unwrapConstraintData<hkpConstraintData_const_>(data);
   uStack_1c = 0;
   (**(code **)(phVar1->_padding_ + 0x20))(phVar1,auStack_38);
   if (*psStack_28 == 2) {
-    lVar3 = ((longlong)param_2 + 1) * 0x40;
+    lVar3 = ((longlong)pivotIndex + 1) * 0x40;
   }
   else {
     if (*psStack_28 != 3) {
       phVar2 = getVec4ZeroOrNull<1>();
       return phVar2;
     }
-    lVar3 = ((longlong)param_2 + 1) * 0x10;
+    lVar3 = ((longlong)pivotIndex + 1) * 0x10;
   }
   return (hkVector4f *)(lVar3 + (longlong)psStack_28);
 }
@@ -939,41 +933,40 @@ hkVector4f * __cdecl hkpConstraintDataUtils::getPivot(hkpConstraintData *param_1
 
 // 143086050  getPivotA  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/hkpconstraintdatautils.cpp:468)
 
-hkVector4f * __cdecl hkpConstraintDataUtils::getPivotA(hkpConstraintData *param_1)
+hkVector4f * __cdecl hkpConstraintDataUtils::getPivotA(hkpConstraintData *data)
 
 {
   hkVector4f *phVar1;
   
-  phVar1 = getPivotIntern<hkpConstraintData_const_>(param_1,0);
+  phVar1 = getPivotIntern<hkpConstraintData_const_>(data,0);
   return phVar1;
 }
 
 
 // 143086060  getPivotB  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/hkpconstraintdatautils.cpp:473)
 
-hkVector4f * __cdecl hkpConstraintDataUtils::getPivotB(hkpConstraintData *param_1)
+hkVector4f * __cdecl hkpConstraintDataUtils::getPivotB(hkpConstraintData *data)
 
 {
   hkVector4f *phVar1;
   
-  phVar1 = getPivotIntern<hkpConstraintData_const_>(param_1,1);
+  phVar1 = getPivotIntern<hkpConstraintData_const_>(data,1);
   return phVar1;
 }
 
 
 // 143087030  setPivot  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/hkpconstraintdatautils.cpp:479)
 
-void __cdecl
-hkpConstraintDataUtils::setPivot(hkpConstraintData *param_1,hkVector4f *param_2,int param_3)
+void __cdecl hkpConstraintDataUtils::setPivot(hkpConstraintData *data,hkVector4f *pivotIn,int index)
 
 {
   ulong64 uVar1;
   hkVector4f *phVar2;
   
-  phVar2 = getPivotIntern<hkpConstraintData>(param_1,param_3);
+  phVar2 = getPivotIntern<hkpConstraintData>(data,index);
   if (phVar2 != (hkVector4f *)0x0) {
-    uVar1 = (param_2->m_quad).m128_u64[1];
-    (phVar2->m_quad).m128_u64[0] = (param_2->m_quad).m128_u64[0];
+    uVar1 = (pivotIn->m_quad).m128_u64[1];
+    (phVar2->m_quad).m128_u64[0] = (pivotIn->m_quad).m128_u64[0];
     (phVar2->m_quad).m128_u64[1] = uVar1;
   }
   return;
@@ -983,8 +976,7 @@ hkpConstraintDataUtils::setPivot(hkpConstraintData *param_1,hkVector4f *param_2,
 // 143087060  setPivotTransform  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/hkpconstraintdatautils.cpp:488)
 
 void __cdecl
-hkpConstraintDataUtils::setPivotTransform
-          (hkpConstraintData *param_1,hkTransformf *param_2,int param_3)
+hkpConstraintDataUtils::setPivotTransform(hkpConstraintData *data,hkTransformf *pivot,int index)
 
 {
   undefined8 uVar1;
@@ -992,28 +984,28 @@ hkpConstraintDataUtils::setPivotTransform
   hkTransformf *phVar3;
   hkVector4f *phVar4;
   
-  phVar3 = getPivotTransformIntern<hkpConstraintData>(param_1,param_3);
+  phVar3 = getPivotTransformIntern<hkpConstraintData>(data,index);
   if (phVar3 != (hkTransformf *)0x0) {
-    uVar1 = *(undefined8 *)&(param_2->m_rotation).field_0x8;
-    *(undefined8 *)&phVar3->m_rotation = *(undefined8 *)&param_2->m_rotation;
+    uVar1 = *(undefined8 *)&(pivot->m_rotation).field_0x8;
+    *(undefined8 *)&phVar3->m_rotation = *(undefined8 *)&pivot->m_rotation;
     *(undefined8 *)&(phVar3->m_rotation).field_0x8 = uVar1;
-    uVar1 = *(undefined8 *)&(param_2->m_rotation).field_0x18;
-    *(undefined8 *)&(phVar3->m_rotation).field_0x10 =
-         *(undefined8 *)&(param_2->m_rotation).field_0x10;
+    uVar1 = *(undefined8 *)&(pivot->m_rotation).field_0x18;
+    *(undefined8 *)&(phVar3->m_rotation).field_0x10 = *(undefined8 *)&(pivot->m_rotation).field_0x10
+    ;
     *(undefined8 *)&(phVar3->m_rotation).field_0x18 = uVar1;
-    uVar1 = *(undefined8 *)&(param_2->m_rotation).field_0x28;
-    *(undefined8 *)&(phVar3->m_rotation).field_0x20 =
-         *(undefined8 *)&(param_2->m_rotation).field_0x20;
+    uVar1 = *(undefined8 *)&(pivot->m_rotation).field_0x28;
+    *(undefined8 *)&(phVar3->m_rotation).field_0x20 = *(undefined8 *)&(pivot->m_rotation).field_0x20
+    ;
     *(undefined8 *)&(phVar3->m_rotation).field_0x28 = uVar1;
-    uVar2 = (param_2->m_translation).m_quad.m128_u64[1];
-    (phVar3->m_translation).m_quad.m128_u64[0] = (param_2->m_translation).m_quad.m128_u64[0];
+    uVar2 = (pivot->m_translation).m_quad.m128_u64[1];
+    (phVar3->m_translation).m_quad.m128_u64[0] = (pivot->m_translation).m_quad.m128_u64[0];
     (phVar3->m_translation).m_quad.m128_u64[1] = uVar2;
     return;
   }
-  phVar4 = getPivotIntern<hkpConstraintData>(param_1,param_3);
+  phVar4 = getPivotIntern<hkpConstraintData>(data,index);
   if (phVar4 != (hkVector4f *)0x0) {
-    uVar2 = (param_2->m_translation).m_quad.m128_u64[1];
-    (phVar4->m_quad).m128_u64[0] = (param_2->m_translation).m_quad.m128_u64[0];
+    uVar2 = (pivot->m_translation).m_quad.m128_u64[1];
+    (phVar4->m_quad).m128_u64[0] = (pivot->m_translation).m_quad.m128_u64[0];
     (phVar4->m_quad).m128_u64[1] = uVar2;
   }
   return;
@@ -1024,8 +1016,7 @@ hkpConstraintDataUtils::setPivotTransform
 // global g_vectorfConstants 1486ed080 HighGlobal __m128 (16)
 
 hkResult __cdecl
-hkpConstraintDataUtils::getPivotTransform
-          (hkpConstraintData *param_1,int param_2,hkTransformf *param_3)
+hkpConstraintDataUtils::getPivotTransform(hkpConstraintData *data,int index,hkTransformf *pivot)
 
 {
   undefined8 uVar1;
@@ -1034,12 +1025,12 @@ hkpConstraintDataUtils::getPivotTransform
   __m128 *p_Var4;
   __m128 _Var5;
   
-  phVar3 = getPivotTransformIntern<hkpConstraintData_const_>(param_1,param_2);
+  phVar3 = getPivotTransformIntern<hkpConstraintData_const_>(data,index);
   if (phVar3 == (hkTransformf *)0x0) {
-    p_Var4 = &getPivotIntern<hkpConstraintData_const_>(param_1,param_2)->m_quad;
-    *(__m128 *)&param_3->m_rotation = g_vectorfConstants[0x20];
-    *(__m128 *)&(param_3->m_rotation).field_0x10 = g_vectorfConstants[0x21];
-    *(__m128 *)&(param_3->m_rotation).field_0x20 = g_vectorfConstants[0x22];
+    p_Var4 = &getPivotIntern<hkpConstraintData_const_>(data,index)->m_quad;
+    *(__m128 *)&pivot->m_rotation = g_vectorfConstants[0x20];
+    *(__m128 *)&(pivot->m_rotation).field_0x10 = g_vectorfConstants[0x21];
+    *(__m128 *)&(pivot->m_rotation).field_0x20 = g_vectorfConstants[0x22];
     if (p_Var4 == (__m128 *)0x0) {
       iVar2 = -0x7ffbfe00;
       _Var5 = g_vectorfConstants[0x23];
@@ -1051,20 +1042,20 @@ hkpConstraintDataUtils::getPivotTransform
   }
   else {
     uVar1 = *(undefined8 *)&(phVar3->m_rotation).field_0x8;
-    *(undefined8 *)&param_3->m_rotation = *(undefined8 *)&phVar3->m_rotation;
-    *(undefined8 *)&(param_3->m_rotation).field_0x8 = uVar1;
+    *(undefined8 *)&pivot->m_rotation = *(undefined8 *)&phVar3->m_rotation;
+    *(undefined8 *)&(pivot->m_rotation).field_0x8 = uVar1;
     uVar1 = *(undefined8 *)&(phVar3->m_rotation).field_0x18;
-    *(undefined8 *)&(param_3->m_rotation).field_0x10 =
-         *(undefined8 *)&(phVar3->m_rotation).field_0x10;
-    *(undefined8 *)&(param_3->m_rotation).field_0x18 = uVar1;
+    *(undefined8 *)&(pivot->m_rotation).field_0x10 = *(undefined8 *)&(phVar3->m_rotation).field_0x10
+    ;
+    *(undefined8 *)&(pivot->m_rotation).field_0x18 = uVar1;
     uVar1 = *(undefined8 *)&(phVar3->m_rotation).field_0x28;
-    *(undefined8 *)&(param_3->m_rotation).field_0x20 =
-         *(undefined8 *)&(phVar3->m_rotation).field_0x20;
-    *(undefined8 *)&(param_3->m_rotation).field_0x28 = uVar1;
+    *(undefined8 *)&(pivot->m_rotation).field_0x20 = *(undefined8 *)&(phVar3->m_rotation).field_0x20
+    ;
+    *(undefined8 *)&(pivot->m_rotation).field_0x28 = uVar1;
     iVar2 = 0;
     _Var5 = (phVar3->m_translation).m_quad;
   }
-  (param_3->m_translation).m_quad = _Var5;
+  (pivot->m_translation).m_quad = _Var5;
   return (hkResult)iVar2;
 }
 
@@ -1075,7 +1066,7 @@ hkpConstraintDataUtils::getPivotTransform
 
 /* WARNING: Type propagation algorithm not settling */
 
-hkpConstraintData * __cdecl hkpConstraintDataUtils::cloneIfCanHaveMotors(hkpConstraintData *param_1)
+hkpConstraintData * __cdecl hkpConstraintDataUtils::cloneIfCanHaveMotors(hkpConstraintData *data)
 
 {
   longlong *plVar1;
@@ -1106,7 +1097,7 @@ hkpConstraintData * __cdecl hkpConstraintDataUtils::cloneIfCanHaveMotors(hkpCons
   longlong lVar24;
   hkpConstraintMotor **pphVar25;
   
-  iVar17 = (**(code **)(param_1->_padding_ + 0x18))();
+  iVar17 = (**(code **)(data->_padding_ + 0x18))();
   if (iVar17 == 2) {
     phVar18 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
     if (phVar18 == (hkMemoryRouter *)0x0) {
@@ -1121,62 +1112,62 @@ hkpConstraintData * __cdecl hkpConstraintDataUtils::cloneIfCanHaveMotors(hkpCons
       phVar20 = (hkpLinearClearanceConstraintData *)
                 hkpLimitedHingeConstraintData::hkpLimitedHingeConstraintData(this_00);
     }
-    lVar3 = param_1[1]._padding_;
-    (phVar20->m_atoms).m_transforms._padding_ = param_1[1]._padding_;
+    lVar3 = data[1]._padding_;
+    (phVar20->m_atoms).m_transforms._padding_ = data[1]._padding_;
     (phVar20->m_atoms).m_transforms._padding_ = lVar3;
-    uVar2 = param_1[1].m_userData;
-    *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformA.m_rotation = param_1[1]._padding_;
+    uVar2 = data[1].m_userData;
+    *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformA.m_rotation = data[1]._padding_;
     *(ulong64 *)&(phVar20->m_atoms).m_transforms.m_transformA.m_rotation.field_0x8 = uVar2;
-    lVar3 = param_1[2]._padding_;
+    lVar3 = data[2]._padding_;
     *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformA.m_rotation.field_0x10 =
-         param_1[2]._padding_;
+         data[2]._padding_;
     *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformA.m_rotation.field_0x18 = lVar3;
-    uVar2 = param_1[2].m_userData;
+    uVar2 = data[2].m_userData;
     *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformA.m_rotation.field_0x20 =
-         param_1[2]._padding_;
+         data[2]._padding_;
     *(ulong64 *)&(phVar20->m_atoms).m_transforms.m_transformA.m_rotation.field_0x28 = uVar2;
-    uVar2 = param_1[3]._padding_;
+    uVar2 = data[3]._padding_;
     (phVar20->m_atoms).m_transforms.m_transformA.m_translation.m_quad.m128_u64[0] =
-         param_1[3]._padding_;
+         data[3]._padding_;
     (phVar20->m_atoms).m_transforms.m_transformA.m_translation.m_quad.m128_u64[1] = uVar2;
-    uVar2 = param_1[3].m_userData;
-    *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformB.m_rotation = param_1[3]._padding_;
+    uVar2 = data[3].m_userData;
+    *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformB.m_rotation = data[3]._padding_;
     *(ulong64 *)&(phVar20->m_atoms).m_transforms.m_transformB.m_rotation.field_0x8 = uVar2;
-    lVar3 = param_1[4]._padding_;
+    lVar3 = data[4]._padding_;
     *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformB.m_rotation.field_0x10 =
-         param_1[4]._padding_;
+         data[4]._padding_;
     *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformB.m_rotation.field_0x18 = lVar3;
-    uVar2 = param_1[4].m_userData;
+    uVar2 = data[4].m_userData;
     *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformB.m_rotation.field_0x20 =
-         param_1[4]._padding_;
+         data[4]._padding_;
     *(ulong64 *)&(phVar20->m_atoms).m_transforms.m_transformB.m_rotation.field_0x28 = uVar2;
-    uVar2 = param_1[5]._padding_;
+    uVar2 = data[5]._padding_;
     (phVar20->m_atoms).m_transforms.m_transformB.m_translation.m_quad.m128_u64[0] =
-         param_1[5]._padding_;
+         data[5]._padding_;
     (phVar20->m_atoms).m_transforms.m_transformB.m_translation.m_quad.m128_u64[1] = uVar2;
-    phVar21 = (hkpConstraintMotor *)param_1[5].m_userData;
-    *(longlong *)&(phVar20->m_atoms).m_motor = param_1[5]._padding_;
+    phVar21 = (hkpConstraintMotor *)data[5].m_userData;
+    *(longlong *)&(phVar20->m_atoms).m_motor = data[5]._padding_;
     (phVar20->m_atoms).m_motor.m_motor = phVar21;
-    lVar3 = param_1[6]._padding_;
-    lVar24 = param_1[6]._padding_;
-    uVar2 = param_1[6].m_userData;
-    *(longlong *)&(phVar20->m_atoms).m_motor.m_targetPosition = param_1[6]._padding_;
+    lVar3 = data[6]._padding_;
+    lVar24 = data[6]._padding_;
+    uVar2 = data[6].m_userData;
+    *(longlong *)&(phVar20->m_atoms).m_motor.m_targetPosition = data[6]._padding_;
     *(longlong *)&(phVar20->m_atoms).m_motor.field_0x18 = lVar3;
     *(longlong *)&(phVar20->m_atoms).m_friction0 = lVar24;
     *(ulong64 *)&(phVar20->m_atoms).m_friction0.field_0x8 = uVar2;
-    lVar3 = param_1[7]._padding_;
-    *(longlong *)&(phVar20->m_atoms).m_friction1 = param_1[7]._padding_;
+    lVar3 = data[7]._padding_;
+    *(longlong *)&(phVar20->m_atoms).m_friction1 = data[7]._padding_;
     *(longlong *)&(phVar20->m_atoms).m_friction1.field_0x8 = lVar3;
-    uVar2 = param_1[7].m_userData;
-    uVar15 = *(undefined2 *)&param_1[8]._padding_;
-    uVar4 = *(undefined1 *)((longlong)&param_1[8]._padding_ + 2);
-    uVar5 = *(undefined1 *)((longlong)&param_1[8]._padding_ + 3);
-    uVar10 = *(undefined1 *)((longlong)&param_1[8]._padding_ + 4);
-    uVar14 = *(undefined1 *)((longlong)&param_1[8]._padding_ + 5);
-    uVar16 = *(undefined2 *)((longlong)&param_1[8]._padding_ + 6);
-    uVar6 = *(undefined4 *)&param_1[8]._padding_;
-    uVar7 = *(undefined4 *)((longlong)&param_1[8]._padding_ + 4);
-    *(longlong *)&(phVar20->m_atoms).m_friction2 = param_1[7]._padding_;
+    uVar2 = data[7].m_userData;
+    uVar15 = *(undefined2 *)&data[8]._padding_;
+    uVar4 = *(undefined1 *)((longlong)&data[8]._padding_ + 2);
+    uVar5 = *(undefined1 *)((longlong)&data[8]._padding_ + 3);
+    uVar10 = *(undefined1 *)((longlong)&data[8]._padding_ + 4);
+    uVar14 = *(undefined1 *)((longlong)&data[8]._padding_ + 5);
+    uVar16 = *(undefined2 *)((longlong)&data[8]._padding_ + 6);
+    uVar6 = *(undefined4 *)&data[8]._padding_;
+    uVar7 = *(undefined4 *)((longlong)&data[8]._padding_ + 4);
+    *(longlong *)&(phVar20->m_atoms).m_friction2 = data[7]._padding_;
     *(ulong64 *)&(phVar20->m_atoms).m_friction2.field_0x8 = uVar2;
     (phVar20->m_atoms).m_ang._padding_ = uVar15;
     (phVar20->m_atoms).m_ang.m_constrainedAxes[0] = uVar4;
@@ -1186,21 +1177,21 @@ hkpConstraintData * __cdecl hkpConstraintDataUtils::cloneIfCanHaveMotors(hkpCons
     *(undefined2 *)&(phVar20->m_atoms).m_ang.field_0x6 = uVar16;
     (phVar20->m_atoms).m_ang.m_tauFactor = (float)uVar6;
     (phVar20->m_atoms).m_ang.m_dampingFactor = (float)uVar7;
-    uVar6 = *(undefined4 *)&param_1[8].m_userData;
-    uVar7 = *(undefined4 *)((longlong)&param_1[8].m_userData + 4);
-    *(longlong *)&(phVar20->m_atoms).m_linLimit0 = param_1[8]._padding_;
+    uVar6 = *(undefined4 *)&data[8].m_userData;
+    uVar7 = *(undefined4 *)((longlong)&data[8].m_userData + 4);
+    *(longlong *)&(phVar20->m_atoms).m_linLimit0 = data[8]._padding_;
     (phVar20->m_atoms).m_linLimit0.m_max = (float)uVar6;
     (phVar20->m_atoms).m_linLimit0.m_tauFactor = (float)uVar7;
-    lVar3 = param_1[9]._padding_;
-    lVar24 = param_1[9]._padding_;
-    uVar6 = *(undefined4 *)&param_1[9].m_userData;
-    uVar7 = *(undefined4 *)((longlong)&param_1[9].m_userData + 4);
-    *(longlong *)&(phVar20->m_atoms).m_linLimit0.m_dampingFactor = param_1[9]._padding_;
+    lVar3 = data[9]._padding_;
+    lVar24 = data[9]._padding_;
+    uVar6 = *(undefined4 *)&data[9].m_userData;
+    uVar7 = *(undefined4 *)((longlong)&data[9].m_userData + 4);
+    *(longlong *)&(phVar20->m_atoms).m_linLimit0.m_dampingFactor = data[9]._padding_;
     *(longlong *)&(phVar20->m_atoms).m_linLimit0.field_0x18 = lVar3;
     *(longlong *)&(phVar20->m_atoms).m_linLimit1 = lVar24;
     (phVar20->m_atoms).m_linLimit1.m_max = (float)uVar6;
     (phVar20->m_atoms).m_linLimit1.m_tauFactor = (float)uVar7;
-    phVar20->_padding_ = param_1->m_userData;
+    phVar20->_padding_ = data->m_userData;
     plVar1 = *(longlong **)&(phVar20->m_atoms).m_motor.field_0x18;
     if (plVar1 != (longlong *)0x0) {
       uVar23 = (**(code **)(*plVar1 + 0x18))();
@@ -1222,63 +1213,63 @@ hkpConstraintData * __cdecl hkpConstraintDataUtils::cloneIfCanHaveMotors(hkpCons
         phVar20 = (hkpLinearClearanceConstraintData *)
                   hkpPrismaticConstraintData::hkpPrismaticConstraintData(this);
       }
-      lVar3 = param_1[1]._padding_;
-      (phVar20->m_atoms).m_transforms._padding_ = param_1[1]._padding_;
+      lVar3 = data[1]._padding_;
+      (phVar20->m_atoms).m_transforms._padding_ = data[1]._padding_;
       (phVar20->m_atoms).m_transforms._padding_ = lVar3;
-      uVar2 = param_1[1].m_userData;
-      *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformA.m_rotation = param_1[1]._padding_;
+      uVar2 = data[1].m_userData;
+      *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformA.m_rotation = data[1]._padding_;
       *(ulong64 *)&(phVar20->m_atoms).m_transforms.m_transformA.m_rotation.field_0x8 = uVar2;
-      lVar3 = param_1[2]._padding_;
+      lVar3 = data[2]._padding_;
       *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformA.m_rotation.field_0x10 =
-           param_1[2]._padding_;
+           data[2]._padding_;
       *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformA.m_rotation.field_0x18 = lVar3;
-      uVar2 = param_1[2].m_userData;
+      uVar2 = data[2].m_userData;
       *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformA.m_rotation.field_0x20 =
-           param_1[2]._padding_;
+           data[2]._padding_;
       *(ulong64 *)&(phVar20->m_atoms).m_transforms.m_transformA.m_rotation.field_0x28 = uVar2;
-      uVar2 = param_1[3]._padding_;
+      uVar2 = data[3]._padding_;
       (phVar20->m_atoms).m_transforms.m_transformA.m_translation.m_quad.m128_u64[0] =
-           param_1[3]._padding_;
+           data[3]._padding_;
       (phVar20->m_atoms).m_transforms.m_transformA.m_translation.m_quad.m128_u64[1] = uVar2;
-      uVar2 = param_1[3].m_userData;
-      *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformB.m_rotation = param_1[3]._padding_;
+      uVar2 = data[3].m_userData;
+      *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformB.m_rotation = data[3]._padding_;
       *(ulong64 *)&(phVar20->m_atoms).m_transforms.m_transformB.m_rotation.field_0x8 = uVar2;
-      lVar3 = param_1[4]._padding_;
+      lVar3 = data[4]._padding_;
       *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformB.m_rotation.field_0x10 =
-           param_1[4]._padding_;
+           data[4]._padding_;
       *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformB.m_rotation.field_0x18 = lVar3;
-      uVar2 = param_1[4].m_userData;
+      uVar2 = data[4].m_userData;
       *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformB.m_rotation.field_0x20 =
-           param_1[4]._padding_;
+           data[4]._padding_;
       *(ulong64 *)&(phVar20->m_atoms).m_transforms.m_transformB.m_rotation.field_0x28 = uVar2;
-      uVar2 = param_1[5]._padding_;
+      uVar2 = data[5]._padding_;
       (phVar20->m_atoms).m_transforms.m_transformB.m_translation.m_quad.m128_u64[0] =
-           param_1[5]._padding_;
+           data[5]._padding_;
       (phVar20->m_atoms).m_transforms.m_transformB.m_translation.m_quad.m128_u64[1] = uVar2;
-      phVar21 = (hkpConstraintMotor *)param_1[5].m_userData;
-      lVar3 = param_1[6]._padding_;
-      lVar24 = param_1[6]._padding_;
-      *(longlong *)&(phVar20->m_atoms).m_motor = param_1[5]._padding_;
+      phVar21 = (hkpConstraintMotor *)data[5].m_userData;
+      lVar3 = data[6]._padding_;
+      lVar24 = data[6]._padding_;
+      *(longlong *)&(phVar20->m_atoms).m_motor = data[5]._padding_;
       (phVar20->m_atoms).m_motor.m_motor = phVar21;
       *(longlong *)&(phVar20->m_atoms).m_motor.m_targetPosition = lVar3;
       *(longlong *)&(phVar20->m_atoms).m_motor.field_0x18 = lVar24;
-      uVar2 = param_1[6].m_userData;
-      *(longlong *)&(phVar20->m_atoms).m_friction0 = param_1[6]._padding_;
+      uVar2 = data[6].m_userData;
+      *(longlong *)&(phVar20->m_atoms).m_friction0 = data[6]._padding_;
       *(ulong64 *)&(phVar20->m_atoms).m_friction0.field_0x8 = uVar2;
-      lVar3 = param_1[7]._padding_;
-      *(longlong *)&(phVar20->m_atoms).m_friction1 = param_1[7]._padding_;
+      lVar3 = data[7]._padding_;
+      *(longlong *)&(phVar20->m_atoms).m_friction1 = data[7]._padding_;
       *(longlong *)&(phVar20->m_atoms).m_friction1.field_0x8 = lVar3;
-      uVar2 = param_1[7].m_userData;
-      *(longlong *)&(phVar20->m_atoms).m_friction2 = param_1[7]._padding_;
+      uVar2 = data[7].m_userData;
+      *(longlong *)&(phVar20->m_atoms).m_friction2 = data[7]._padding_;
       *(ulong64 *)&(phVar20->m_atoms).m_friction2.field_0x8 = uVar2;
-      uVar4 = *(undefined1 *)((longlong)&param_1[8]._padding_ + 2);
-      uVar5 = *(undefined1 *)((longlong)&param_1[8]._padding_ + 3);
-      uVar10 = *(undefined1 *)((longlong)&param_1[8]._padding_ + 4);
-      uVar14 = *(undefined1 *)((longlong)&param_1[8]._padding_ + 5);
-      uVar15 = *(undefined2 *)((longlong)&param_1[8]._padding_ + 6);
-      uVar6 = *(undefined4 *)&param_1[8]._padding_;
-      uVar7 = *(undefined4 *)((longlong)&param_1[8]._padding_ + 4);
-      (phVar20->m_atoms).m_ang._padding_ = *(undefined2 *)&param_1[8]._padding_;
+      uVar4 = *(undefined1 *)((longlong)&data[8]._padding_ + 2);
+      uVar5 = *(undefined1 *)((longlong)&data[8]._padding_ + 3);
+      uVar10 = *(undefined1 *)((longlong)&data[8]._padding_ + 4);
+      uVar14 = *(undefined1 *)((longlong)&data[8]._padding_ + 5);
+      uVar15 = *(undefined2 *)((longlong)&data[8]._padding_ + 6);
+      uVar6 = *(undefined4 *)&data[8]._padding_;
+      uVar7 = *(undefined4 *)((longlong)&data[8]._padding_ + 4);
+      (phVar20->m_atoms).m_ang._padding_ = *(undefined2 *)&data[8]._padding_;
       (phVar20->m_atoms).m_ang.m_constrainedAxes[0] = uVar4;
       (phVar20->m_atoms).m_ang.m_constrainedAxes[1] = uVar5;
       (phVar20->m_atoms).m_ang.m_constrainedAxes[2] = uVar10;
@@ -1286,16 +1277,16 @@ hkpConstraintData * __cdecl hkpConstraintDataUtils::cloneIfCanHaveMotors(hkpCons
       *(undefined2 *)&(phVar20->m_atoms).m_ang.field_0x6 = uVar15;
       (phVar20->m_atoms).m_ang.m_tauFactor = (float)uVar6;
       (phVar20->m_atoms).m_ang.m_dampingFactor = (float)uVar7;
-      uVar6 = *(undefined4 *)&param_1[8].m_userData;
-      uVar7 = *(undefined4 *)((longlong)&param_1[8].m_userData + 4);
-      lVar3 = param_1[9]._padding_;
-      lVar24 = param_1[9]._padding_;
-      *(longlong *)&(phVar20->m_atoms).m_linLimit0 = param_1[8]._padding_;
+      uVar6 = *(undefined4 *)&data[8].m_userData;
+      uVar7 = *(undefined4 *)((longlong)&data[8].m_userData + 4);
+      lVar3 = data[9]._padding_;
+      lVar24 = data[9]._padding_;
+      *(longlong *)&(phVar20->m_atoms).m_linLimit0 = data[8]._padding_;
       (phVar20->m_atoms).m_linLimit0.m_max = (float)uVar6;
       (phVar20->m_atoms).m_linLimit0.m_tauFactor = (float)uVar7;
       *(longlong *)&(phVar20->m_atoms).m_linLimit0.m_dampingFactor = lVar3;
       *(longlong *)&(phVar20->m_atoms).m_linLimit0.field_0x18 = lVar24;
-      phVar20->_padding_ = param_1->m_userData;
+      phVar20->_padding_ = data->m_userData;
       phVar21 = (phVar20->m_atoms).m_motor.m_motor;
     }
     else {
@@ -1312,126 +1303,124 @@ hkpConstraintData * __cdecl hkpConstraintDataUtils::cloneIfCanHaveMotors(hkpCons
         else {
           phVar22 = hkpRagdollConstraintData::hkpRagdollConstraintData(phVar22);
         }
-        lVar3 = param_1[1]._padding_;
-        (phVar22->m_atoms).m_transforms._padding_ = param_1[1]._padding_;
+        lVar3 = data[1]._padding_;
+        (phVar22->m_atoms).m_transforms._padding_ = data[1]._padding_;
         (phVar22->m_atoms).m_transforms._padding_ = lVar3;
-        uVar2 = param_1[1].m_userData;
-        *(longlong *)&(phVar22->m_atoms).m_transforms.m_transformA.m_rotation = param_1[1]._padding_
-        ;
+        uVar2 = data[1].m_userData;
+        *(longlong *)&(phVar22->m_atoms).m_transforms.m_transformA.m_rotation = data[1]._padding_;
         *(ulong64 *)&(phVar22->m_atoms).m_transforms.m_transformA.m_rotation.field_0x8 = uVar2;
-        lVar3 = param_1[2]._padding_;
+        lVar3 = data[2]._padding_;
         *(longlong *)&(phVar22->m_atoms).m_transforms.m_transformA.m_rotation.field_0x10 =
-             param_1[2]._padding_;
+             data[2]._padding_;
         *(longlong *)&(phVar22->m_atoms).m_transforms.m_transformA.m_rotation.field_0x18 = lVar3;
-        uVar2 = param_1[2].m_userData;
+        uVar2 = data[2].m_userData;
         *(longlong *)&(phVar22->m_atoms).m_transforms.m_transformA.m_rotation.field_0x20 =
-             param_1[2]._padding_;
+             data[2]._padding_;
         *(ulong64 *)&(phVar22->m_atoms).m_transforms.m_transformA.m_rotation.field_0x28 = uVar2;
-        uVar2 = param_1[3]._padding_;
+        uVar2 = data[3]._padding_;
         (phVar22->m_atoms).m_transforms.m_transformA.m_translation.m_quad.m128_u64[0] =
-             param_1[3]._padding_;
+             data[3]._padding_;
         (phVar22->m_atoms).m_transforms.m_transformA.m_translation.m_quad.m128_u64[1] = uVar2;
-        uVar2 = param_1[3].m_userData;
-        *(longlong *)&(phVar22->m_atoms).m_transforms.m_transformB.m_rotation = param_1[3]._padding_
-        ;
+        uVar2 = data[3].m_userData;
+        *(longlong *)&(phVar22->m_atoms).m_transforms.m_transformB.m_rotation = data[3]._padding_;
         *(ulong64 *)&(phVar22->m_atoms).m_transforms.m_transformB.m_rotation.field_0x8 = uVar2;
-        lVar3 = param_1[4]._padding_;
+        lVar3 = data[4]._padding_;
         *(longlong *)&(phVar22->m_atoms).m_transforms.m_transformB.m_rotation.field_0x10 =
-             param_1[4]._padding_;
+             data[4]._padding_;
         *(longlong *)&(phVar22->m_atoms).m_transforms.m_transformB.m_rotation.field_0x18 = lVar3;
-        uVar2 = param_1[4].m_userData;
+        uVar2 = data[4].m_userData;
         *(longlong *)&(phVar22->m_atoms).m_transforms.m_transformB.m_rotation.field_0x20 =
-             param_1[4]._padding_;
+             data[4]._padding_;
         *(ulong64 *)&(phVar22->m_atoms).m_transforms.m_transformB.m_rotation.field_0x28 = uVar2;
-        uVar2 = param_1[5]._padding_;
+        uVar2 = data[5]._padding_;
         (phVar22->m_atoms).m_transforms.m_transformB.m_translation.m_quad.m128_u64[0] =
-             param_1[5]._padding_;
+             data[5]._padding_;
         (phVar22->m_atoms).m_transforms.m_transformB.m_translation.m_quad.m128_u64[1] = uVar2;
-        uVar4 = *(undefined1 *)((longlong)&param_1[5]._padding_ + 2);
-        uVar5 = *(undefined1 *)((longlong)&param_1[5]._padding_ + 3);
-        uVar6 = *(undefined4 *)((longlong)&param_1[5]._padding_ + 4);
-        uVar7 = *(undefined4 *)&param_1[5].m_userData;
-        uVar8 = *(undefined4 *)((longlong)&param_1[5].m_userData + 4);
-        (phVar22->m_atoms).m_setupStabilization._padding_ = *(undefined2 *)&param_1[5]._padding_;
+        uVar4 = *(undefined1 *)((longlong)&data[5]._padding_ + 2);
+        uVar5 = *(undefined1 *)((longlong)&data[5]._padding_ + 3);
+        uVar6 = *(undefined4 *)((longlong)&data[5]._padding_ + 4);
+        uVar7 = *(undefined4 *)&data[5].m_userData;
+        uVar8 = *(undefined4 *)((longlong)&data[5].m_userData + 4);
+        (phVar22->m_atoms).m_setupStabilization._padding_ = *(undefined2 *)&data[5]._padding_;
         (phVar22->m_atoms).m_setupStabilization.m_enabled = (hkBool)uVar4;
         (phVar22->m_atoms).m_setupStabilization.field_0x3 = uVar5;
         (phVar22->m_atoms).m_setupStabilization.m_maxLinImpulse = (float)uVar6;
         (phVar22->m_atoms).m_setupStabilization.m_maxAngImpulse = (float)uVar7;
         (phVar22->m_atoms).m_setupStabilization.m_maxAngle = (float)uVar8;
-        lVar3 = param_1[6]._padding_;
-        *(longlong *)&(phVar22->m_atoms).m_ragdollMotors = param_1[6]._padding_;
+        lVar3 = data[6]._padding_;
+        *(longlong *)&(phVar22->m_atoms).m_ragdollMotors = data[6]._padding_;
         *(longlong *)&(phVar22->m_atoms).m_ragdollMotors.field_0x8 = lVar3;
         lVar24 = 3;
         (phVar22->m_atoms).m_ragdollMotors.m_isEnabled.m_bool =
-             *(char *)((longlong)&param_1[6]._padding_ + 2);
+             *(char *)((longlong)&data[6]._padding_ + 2);
         (phVar22->m_atoms).m_ragdollMotors.m_initializedOffset =
-             *(short *)((longlong)&param_1[6]._padding_ + 4);
+             *(short *)((longlong)&data[6]._padding_ + 4);
         (phVar22->m_atoms).m_ragdollMotors.m_previousTargetAnglesOffset =
-             *(short *)((longlong)&param_1[6]._padding_ + 6);
-        uVar2 = param_1[6].m_userData;
+             *(short *)((longlong)&data[6]._padding_ + 6);
+        uVar2 = data[6].m_userData;
         (phVar22->m_atoms).m_ragdollMotors.m_target_bRca.m_col0.m_quad.m128_u64[0] =
-             param_1[6]._padding_;
+             data[6]._padding_;
         (phVar22->m_atoms).m_ragdollMotors.m_target_bRca.m_col0.m_quad.m128_u64[1] = uVar2;
-        uVar2 = param_1[7]._padding_;
+        uVar2 = data[7]._padding_;
         (phVar22->m_atoms).m_ragdollMotors.m_target_bRca.m_col1.m_quad.m128_u64[0] =
-             param_1[7]._padding_;
+             data[7]._padding_;
         (phVar22->m_atoms).m_ragdollMotors.m_target_bRca.m_col1.m_quad.m128_u64[1] = uVar2;
-        uVar2 = param_1[7].m_userData;
+        uVar2 = data[7].m_userData;
         (phVar22->m_atoms).m_ragdollMotors.m_target_bRca.m_col2.m_quad.m128_u64[0] =
-             param_1[7]._padding_;
+             data[7]._padding_;
         (phVar22->m_atoms).m_ragdollMotors.m_target_bRca.m_col2.m_quad.m128_u64[1] = uVar2;
-        (phVar22->m_atoms).m_ragdollMotors.m_motors[0] = (hkpConstraintMotor *)param_1[8]._padding_;
-        (phVar22->m_atoms).m_ragdollMotors.m_motors[1] = (hkpConstraintMotor *)param_1[8]._padding_;
-        (phVar22->m_atoms).m_ragdollMotors.m_motors[2] = (hkpConstraintMotor *)param_1[8]._padding_;
-        lVar3 = param_1[9]._padding_;
-        *(longlong *)&(phVar22->m_atoms).m_angFriction = param_1[9]._padding_;
+        (phVar22->m_atoms).m_ragdollMotors.m_motors[0] = (hkpConstraintMotor *)data[8]._padding_;
+        (phVar22->m_atoms).m_ragdollMotors.m_motors[1] = (hkpConstraintMotor *)data[8]._padding_;
+        (phVar22->m_atoms).m_ragdollMotors.m_motors[2] = (hkpConstraintMotor *)data[8]._padding_;
+        lVar3 = data[9]._padding_;
+        *(longlong *)&(phVar22->m_atoms).m_angFriction = data[9]._padding_;
         *(longlong *)&(phVar22->m_atoms).m_angFriction.m_maxFrictionTorque = lVar3;
-        uVar6 = *(undefined4 *)&param_1[9].m_userData;
-        uVar7 = *(undefined4 *)((longlong)&param_1[9].m_userData + 4);
-        uVar8 = *(undefined4 *)&param_1[10]._padding_;
-        uVar9 = *(undefined4 *)((longlong)&param_1[10]._padding_ + 4);
-        lVar3 = param_1[10]._padding_;
-        *(longlong *)&(phVar22->m_atoms).m_twistLimit = param_1[9]._padding_;
+        uVar6 = *(undefined4 *)&data[9].m_userData;
+        uVar7 = *(undefined4 *)((longlong)&data[9].m_userData + 4);
+        uVar8 = *(undefined4 *)&data[10]._padding_;
+        uVar9 = *(undefined4 *)((longlong)&data[10]._padding_ + 4);
+        lVar3 = data[10]._padding_;
+        *(longlong *)&(phVar22->m_atoms).m_twistLimit = data[9]._padding_;
         (phVar22->m_atoms).m_twistLimit.m_minAngle = (float)uVar6;
         (phVar22->m_atoms).m_twistLimit.m_maxAngle = (float)uVar7;
         (phVar22->m_atoms).m_twistLimit.m_angularLimitsTauFactor = (float)uVar8;
         (phVar22->m_atoms).m_twistLimit.m_angularLimitsDampFactor = (float)uVar9;
         *(longlong *)&(phVar22->m_atoms).m_twistLimit.field_0x18 = lVar3;
-        uVar6 = *(undefined4 *)&param_1[10].m_userData;
-        uVar7 = *(undefined4 *)((longlong)&param_1[10].m_userData + 4);
-        uVar8 = *(undefined4 *)&param_1[0xb]._padding_;
-        uVar9 = *(undefined4 *)((longlong)&param_1[0xb]._padding_ + 4);
-        lVar3 = param_1[0xb]._padding_;
-        *(longlong *)&(phVar22->m_atoms).m_coneLimit = param_1[10]._padding_;
+        uVar6 = *(undefined4 *)&data[10].m_userData;
+        uVar7 = *(undefined4 *)((longlong)&data[10].m_userData + 4);
+        uVar8 = *(undefined4 *)&data[0xb]._padding_;
+        uVar9 = *(undefined4 *)((longlong)&data[0xb]._padding_ + 4);
+        lVar3 = data[0xb]._padding_;
+        *(longlong *)&(phVar22->m_atoms).m_coneLimit = data[10]._padding_;
         (phVar22->m_atoms).m_coneLimit.m_minAngle = (float)uVar6;
         (phVar22->m_atoms).m_coneLimit.m_maxAngle = (float)uVar7;
         (phVar22->m_atoms).m_coneLimit.m_angularLimitsTauFactor = (float)uVar8;
         (phVar22->m_atoms).m_coneLimit.m_angularLimitsDampFactor = (float)uVar9;
         *(longlong *)&(phVar22->m_atoms).m_coneLimit.field_0x18 = lVar3;
-        uVar6 = *(undefined4 *)&param_1[0xb].m_userData;
-        uVar7 = *(undefined4 *)((longlong)&param_1[0xb].m_userData + 4);
-        uVar8 = *(undefined4 *)&param_1[0xc]._padding_;
-        uVar9 = *(undefined4 *)((longlong)&param_1[0xc]._padding_ + 4);
-        lVar3 = param_1[0xc]._padding_;
-        *(longlong *)&(phVar22->m_atoms).m_planesLimit = param_1[0xb]._padding_;
+        uVar6 = *(undefined4 *)&data[0xb].m_userData;
+        uVar7 = *(undefined4 *)((longlong)&data[0xb].m_userData + 4);
+        uVar8 = *(undefined4 *)&data[0xc]._padding_;
+        uVar9 = *(undefined4 *)((longlong)&data[0xc]._padding_ + 4);
+        lVar3 = data[0xc]._padding_;
+        *(longlong *)&(phVar22->m_atoms).m_planesLimit = data[0xb]._padding_;
         (phVar22->m_atoms).m_planesLimit.m_minAngle = (float)uVar6;
         (phVar22->m_atoms).m_planesLimit.m_maxAngle = (float)uVar7;
         (phVar22->m_atoms).m_planesLimit.m_angularLimitsTauFactor = (float)uVar8;
         (phVar22->m_atoms).m_planesLimit.m_angularLimitsDampFactor = (float)uVar9;
         *(longlong *)&(phVar22->m_atoms).m_planesLimit.field_0x18 = lVar3;
-        uVar6 = *(undefined4 *)&param_1[0xc].m_userData;
-        uVar7 = *(undefined4 *)((longlong)&param_1[0xc].m_userData + 4);
-        uVar8 = *(undefined4 *)&param_1[0xd]._padding_;
-        uVar9 = *(undefined4 *)((longlong)&param_1[0xd]._padding_ + 4);
-        lVar3 = param_1[0xd]._padding_;
-        *(longlong *)&(phVar22->m_atoms).m_ballSocket = param_1[0xc]._padding_;
+        uVar6 = *(undefined4 *)&data[0xc].m_userData;
+        uVar7 = *(undefined4 *)((longlong)&data[0xc].m_userData + 4);
+        uVar8 = *(undefined4 *)&data[0xd]._padding_;
+        uVar9 = *(undefined4 *)((longlong)&data[0xd]._padding_ + 4);
+        lVar3 = data[0xd]._padding_;
+        *(longlong *)&(phVar22->m_atoms).m_ballSocket = data[0xc]._padding_;
         (phVar22->m_atoms).m_ballSocket.m_breachImpulse = (float)uVar6;
         (phVar22->m_atoms).m_ballSocket.m_tauFactor = (float)uVar7;
         (phVar22->m_atoms).m_ballSocket.m_dampingFactor = (float)uVar8;
         (phVar22->m_atoms).m_ballSocket.m_inertiaStabilizationFactor = (float)uVar9;
         *(longlong *)&(phVar22->m_atoms).m_ballSocket.field_0x18 = lVar3;
         pphVar25 = (phVar22->m_atoms).m_ragdollMotors.m_motors;
-        phVar22->_padding_ = param_1->m_userData;
+        phVar22->_padding_ = data->m_userData;
         do {
           if (*pphVar25 != (hkpConstraintMotor *)0x0) {
             phVar21 = (hkpConstraintMotor *)(**(code **)((*pphVar25)->_padding_ + 0x18))();
@@ -1458,133 +1447,131 @@ hkpConstraintData * __cdecl hkpConstraintDataUtils::cloneIfCanHaveMotors(hkpCons
         else {
           phVar19 = hkp6DofConstraintData::hkp6DofConstraintData(phVar19);
         }
-        (phVar19->m_blueprints).m_axisMode[0].m_storage = (uchar)param_1[1]._padding_;
+        (phVar19->m_blueprints).m_axisMode[0].m_storage = (uchar)data[1]._padding_;
         (phVar19->m_blueprints).m_axisMode[1].m_storage =
-             *(uchar *)((longlong)&param_1[1]._padding_ + 1);
+             *(uchar *)((longlong)&data[1]._padding_ + 1);
         (phVar19->m_blueprints).m_axisMode[2].m_storage =
-             *(uchar *)((longlong)&param_1[1]._padding_ + 2);
+             *(uchar *)((longlong)&data[1]._padding_ + 2);
         (phVar19->m_blueprints).m_axisMode[3].m_storage =
-             *(uchar *)((longlong)&param_1[1]._padding_ + 3);
+             *(uchar *)((longlong)&data[1]._padding_ + 3);
         (phVar19->m_blueprints).m_axisMode[4].m_storage =
-             *(uchar *)((longlong)&param_1[1]._padding_ + 4);
+             *(uchar *)((longlong)&data[1]._padding_ + 4);
         (phVar19->m_blueprints).m_axisMode[5].m_storage =
-             *(uchar *)((longlong)&param_1[1]._padding_ + 5);
-        (phVar19->m_blueprints).m_ellipticalMinMax[0] = *(float *)&param_1[1]._padding_;
-        (phVar19->m_blueprints).m_ellipticalMinMax[1] =
-             *(float *)((longlong)&param_1[1]._padding_ + 4);
-        (phVar19->m_blueprints).m_ellipticalMinMax[2] = *(float *)&param_1[1]._padding_;
-        (phVar19->m_blueprints).m_ellipticalMinMax[3] =
-             *(float *)((longlong)&param_1[1]._padding_ + 4);
-        lVar3 = param_1[2]._padding_;
-        (phVar19->m_blueprints).m_transforms._padding_ = param_1[2]._padding_;
+             *(uchar *)((longlong)&data[1]._padding_ + 5);
+        (phVar19->m_blueprints).m_ellipticalMinMax[0] = *(float *)&data[1]._padding_;
+        (phVar19->m_blueprints).m_ellipticalMinMax[1] = *(float *)((longlong)&data[1]._padding_ + 4)
+        ;
+        (phVar19->m_blueprints).m_ellipticalMinMax[2] = *(float *)&data[1]._padding_;
+        (phVar19->m_blueprints).m_ellipticalMinMax[3] = *(float *)((longlong)&data[1]._padding_ + 4)
+        ;
+        lVar3 = data[2]._padding_;
+        (phVar19->m_blueprints).m_transforms._padding_ = data[2]._padding_;
         (phVar19->m_blueprints).m_transforms._padding_ = lVar3;
-        uVar2 = param_1[2].m_userData;
+        uVar2 = data[2].m_userData;
         *(longlong *)&(phVar19->m_blueprints).m_transforms.m_transformA.m_rotation =
-             param_1[2]._padding_;
+             data[2]._padding_;
         *(ulong64 *)&(phVar19->m_blueprints).m_transforms.m_transformA.m_rotation.field_0x8 = uVar2;
-        lVar3 = param_1[3]._padding_;
+        lVar3 = data[3]._padding_;
         *(longlong *)&(phVar19->m_blueprints).m_transforms.m_transformA.m_rotation.field_0x10 =
-             param_1[3]._padding_;
+             data[3]._padding_;
         *(longlong *)&(phVar19->m_blueprints).m_transforms.m_transformA.m_rotation.field_0x18 =
              lVar3;
-        uVar2 = param_1[3].m_userData;
+        uVar2 = data[3].m_userData;
         *(longlong *)&(phVar19->m_blueprints).m_transforms.m_transformA.m_rotation.field_0x20 =
-             param_1[3]._padding_;
+             data[3]._padding_;
         *(ulong64 *)&(phVar19->m_blueprints).m_transforms.m_transformA.m_rotation.field_0x28 = uVar2
         ;
-        uVar2 = param_1[4]._padding_;
+        uVar2 = data[4]._padding_;
         (phVar19->m_blueprints).m_transforms.m_transformA.m_translation.m_quad.m128_u64[0] =
-             param_1[4]._padding_;
+             data[4]._padding_;
         (phVar19->m_blueprints).m_transforms.m_transformA.m_translation.m_quad.m128_u64[1] = uVar2;
-        uVar2 = param_1[4].m_userData;
+        uVar2 = data[4].m_userData;
         *(longlong *)&(phVar19->m_blueprints).m_transforms.m_transformB.m_rotation =
-             param_1[4]._padding_;
+             data[4]._padding_;
         *(ulong64 *)&(phVar19->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x8 = uVar2;
-        lVar3 = param_1[5]._padding_;
+        lVar3 = data[5]._padding_;
         *(longlong *)&(phVar19->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x10 =
-             param_1[5]._padding_;
+             data[5]._padding_;
         *(longlong *)&(phVar19->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x18 =
              lVar3;
-        uVar2 = param_1[5].m_userData;
+        uVar2 = data[5].m_userData;
         *(longlong *)&(phVar19->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x20 =
-             param_1[5]._padding_;
+             data[5]._padding_;
         *(ulong64 *)&(phVar19->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x28 = uVar2
         ;
-        uVar2 = param_1[6]._padding_;
+        uVar2 = data[6]._padding_;
         (phVar19->m_blueprints).m_transforms.m_transformB.m_translation.m_quad.m128_u64[0] =
-             param_1[6]._padding_;
+             data[6]._padding_;
         (phVar19->m_blueprints).m_transforms.m_transformB.m_translation.m_quad.m128_u64[1] = uVar2;
-        uVar4 = *(undefined1 *)((longlong)&param_1[6]._padding_ + 2);
-        uVar5 = *(undefined1 *)((longlong)&param_1[6]._padding_ + 3);
-        uVar6 = *(undefined4 *)((longlong)&param_1[6]._padding_ + 4);
-        uVar7 = *(undefined4 *)&param_1[6].m_userData;
-        uVar8 = *(undefined4 *)((longlong)&param_1[6].m_userData + 4);
-        (phVar19->m_blueprints).m_setupStabilization._padding_ =
-             *(undefined2 *)&param_1[6]._padding_;
+        uVar4 = *(undefined1 *)((longlong)&data[6]._padding_ + 2);
+        uVar5 = *(undefined1 *)((longlong)&data[6]._padding_ + 3);
+        uVar6 = *(undefined4 *)((longlong)&data[6]._padding_ + 4);
+        uVar7 = *(undefined4 *)&data[6].m_userData;
+        uVar8 = *(undefined4 *)((longlong)&data[6].m_userData + 4);
+        (phVar19->m_blueprints).m_setupStabilization._padding_ = *(undefined2 *)&data[6]._padding_;
         (phVar19->m_blueprints).m_setupStabilization.m_enabled = (hkBool)uVar4;
         (phVar19->m_blueprints).m_setupStabilization.field_0x3 = uVar5;
         (phVar19->m_blueprints).m_setupStabilization.m_maxLinImpulse = (float)uVar6;
         (phVar19->m_blueprints).m_setupStabilization.m_maxAngImpulse = (float)uVar7;
         (phVar19->m_blueprints).m_setupStabilization.m_maxAngle = (float)uVar8;
-        lVar3 = param_1[7]._padding_;
-        *(longlong *)&(phVar19->m_blueprints).m_ragdollMotors = param_1[7]._padding_;
+        lVar3 = data[7]._padding_;
+        *(longlong *)&(phVar19->m_blueprints).m_ragdollMotors = data[7]._padding_;
         *(longlong *)&(phVar19->m_blueprints).m_ragdollMotors.field_0x8 = lVar3;
         (phVar19->m_blueprints).m_ragdollMotors.m_isEnabled.m_bool =
-             *(char *)((longlong)&param_1[7]._padding_ + 2);
+             *(char *)((longlong)&data[7]._padding_ + 2);
         (phVar19->m_blueprints).m_ragdollMotors.m_initializedOffset =
-             *(short *)((longlong)&param_1[7]._padding_ + 4);
+             *(short *)((longlong)&data[7]._padding_ + 4);
         (phVar19->m_blueprints).m_ragdollMotors.m_previousTargetAnglesOffset =
-             *(short *)((longlong)&param_1[7]._padding_ + 6);
-        uVar2 = param_1[7].m_userData;
+             *(short *)((longlong)&data[7]._padding_ + 6);
+        uVar2 = data[7].m_userData;
         (phVar19->m_blueprints).m_ragdollMotors.m_target_bRca.m_col0.m_quad.m128_u64[0] =
-             param_1[7]._padding_;
+             data[7]._padding_;
         (phVar19->m_blueprints).m_ragdollMotors.m_target_bRca.m_col0.m_quad.m128_u64[1] = uVar2;
-        uVar2 = param_1[8]._padding_;
+        uVar2 = data[8]._padding_;
         (phVar19->m_blueprints).m_ragdollMotors.m_target_bRca.m_col1.m_quad.m128_u64[0] =
-             param_1[8]._padding_;
+             data[8]._padding_;
         (phVar19->m_blueprints).m_ragdollMotors.m_target_bRca.m_col1.m_quad.m128_u64[1] = uVar2;
-        uVar2 = param_1[8].m_userData;
+        uVar2 = data[8].m_userData;
         (phVar19->m_blueprints).m_ragdollMotors.m_target_bRca.m_col2.m_quad.m128_u64[0] =
-             param_1[8]._padding_;
+             data[8]._padding_;
         (phVar19->m_blueprints).m_ragdollMotors.m_target_bRca.m_col2.m_quad.m128_u64[1] = uVar2;
         (phVar19->m_blueprints).m_ragdollMotors.m_motors[0] =
-             (hkpConstraintMotor *)param_1[9]._padding_;
+             (hkpConstraintMotor *)data[9]._padding_;
         (phVar19->m_blueprints).m_ragdollMotors.m_motors[1] =
-             (hkpConstraintMotor *)param_1[9]._padding_;
+             (hkpConstraintMotor *)data[9]._padding_;
         (phVar19->m_blueprints).m_ragdollMotors.m_motors[2] =
-             (hkpConstraintMotor *)param_1[9]._padding_;
-        lVar3 = param_1[10]._padding_;
-        *(longlong *)(phVar19->m_blueprints).m_angFrictions = param_1[10]._padding_;
+             (hkpConstraintMotor *)data[9]._padding_;
+        lVar3 = data[10]._padding_;
+        *(longlong *)(phVar19->m_blueprints).m_angFrictions = data[10]._padding_;
         *(longlong *)&(phVar19->m_blueprints).m_angFrictions[0].m_maxFrictionTorque = lVar3;
-        uVar2 = param_1[10].m_userData;
-        *(longlong *)((phVar19->m_blueprints).m_angFrictions + 1) = param_1[10]._padding_;
+        uVar2 = data[10].m_userData;
+        *(longlong *)((phVar19->m_blueprints).m_angFrictions + 1) = data[10]._padding_;
         *(ulong64 *)&(phVar19->m_blueprints).m_angFrictions[1].m_maxFrictionTorque = uVar2;
-        lVar3 = param_1[0xb]._padding_;
-        *(longlong *)((phVar19->m_blueprints).m_angFrictions + 2) = param_1[0xb]._padding_;
+        lVar3 = data[0xb]._padding_;
+        *(longlong *)((phVar19->m_blueprints).m_angFrictions + 2) = data[0xb]._padding_;
         *(longlong *)&(phVar19->m_blueprints).m_angFrictions[2].m_maxFrictionTorque = lVar3;
-        uVar6 = *(undefined4 *)&param_1[0xb].m_userData;
-        uVar7 = *(undefined4 *)((longlong)&param_1[0xb].m_userData + 4);
-        uVar8 = *(undefined4 *)&param_1[0xc]._padding_;
-        uVar9 = *(undefined4 *)((longlong)&param_1[0xc]._padding_ + 4);
-        lVar3 = param_1[0xc]._padding_;
-        *(longlong *)&(phVar19->m_blueprints).m_twistLimit = param_1[0xb]._padding_;
+        uVar6 = *(undefined4 *)&data[0xb].m_userData;
+        uVar7 = *(undefined4 *)((longlong)&data[0xb].m_userData + 4);
+        uVar8 = *(undefined4 *)&data[0xc]._padding_;
+        uVar9 = *(undefined4 *)((longlong)&data[0xc]._padding_ + 4);
+        lVar3 = data[0xc]._padding_;
+        *(longlong *)&(phVar19->m_blueprints).m_twistLimit = data[0xb]._padding_;
         (phVar19->m_blueprints).m_twistLimit.m_minAngle = (float)uVar6;
         (phVar19->m_blueprints).m_twistLimit.m_maxAngle = (float)uVar7;
         (phVar19->m_blueprints).m_twistLimit.m_angularLimitsTauFactor = (float)uVar8;
         (phVar19->m_blueprints).m_twistLimit.m_angularLimitsDampFactor = (float)uVar9;
         *(longlong *)&(phVar19->m_blueprints).m_twistLimit.field_0x18 = lVar3;
-        uVar4 = *(undefined1 *)((longlong)&param_1[0xc]._padding_ + 2);
-        uVar5 = *(undefined1 *)((longlong)&param_1[0xc]._padding_ + 3);
-        uVar10 = *(undefined1 *)((longlong)&param_1[0xc]._padding_ + 4);
-        uVar11 = *(undefined3 *)((longlong)&param_1[0xc]._padding_ + 5);
-        uVar6 = *(undefined4 *)&param_1[0xc].m_userData;
-        uVar7 = *(undefined4 *)((longlong)&param_1[0xc].m_userData + 4);
-        uVar8 = *(undefined4 *)&param_1[0xd]._padding_;
-        uVar9 = *(undefined4 *)((longlong)&param_1[0xd]._padding_ + 4);
-        uVar12 = *(undefined4 *)&param_1[0xd]._padding_;
-        uVar13 = *(undefined4 *)((longlong)&param_1[0xd]._padding_ + 4);
-        (phVar19->m_blueprints).m_ellipticalLimit._padding_ = *(undefined2 *)&param_1[0xc]._padding_
-        ;
+        uVar4 = *(undefined1 *)((longlong)&data[0xc]._padding_ + 2);
+        uVar5 = *(undefined1 *)((longlong)&data[0xc]._padding_ + 3);
+        uVar10 = *(undefined1 *)((longlong)&data[0xc]._padding_ + 4);
+        uVar11 = *(undefined3 *)((longlong)&data[0xc]._padding_ + 5);
+        uVar6 = *(undefined4 *)&data[0xc].m_userData;
+        uVar7 = *(undefined4 *)((longlong)&data[0xc].m_userData + 4);
+        uVar8 = *(undefined4 *)&data[0xd]._padding_;
+        uVar9 = *(undefined4 *)((longlong)&data[0xd]._padding_ + 4);
+        uVar12 = *(undefined4 *)&data[0xd]._padding_;
+        uVar13 = *(undefined4 *)((longlong)&data[0xd]._padding_ + 4);
+        (phVar19->m_blueprints).m_ellipticalLimit._padding_ = *(undefined2 *)&data[0xc]._padding_;
         (phVar19->m_blueprints).m_ellipticalLimit.m_isEnabled = uVar4;
         (phVar19->m_blueprints).m_ellipticalLimit.m_elipticalLimitEnabled = (hkBool)uVar5;
         (phVar19->m_blueprints).m_ellipticalLimit.m_coneLimitEnabled = (hkBool)uVar10;
@@ -1595,119 +1582,119 @@ hkpConstraintData * __cdecl hkpConstraintDataUtils::cloneIfCanHaveMotors(hkpCons
         (phVar19->m_blueprints).m_ellipticalLimit.m_angleCorrected0 = (float)uVar9;
         (phVar19->m_blueprints).m_ellipticalLimit.m_angleCorrected1 = (float)uVar12;
         (phVar19->m_blueprints).m_ellipticalLimit.m_coneAngleCorrected = (float)uVar13;
-        uVar6 = *(undefined4 *)((longlong)&param_1[0xd]._padding_ + 4);
-        uVar7 = *(undefined4 *)&param_1[0xd].m_userData;
-        uVar8 = *(undefined4 *)((longlong)&param_1[0xd].m_userData + 4);
+        uVar6 = *(undefined4 *)((longlong)&data[0xd]._padding_ + 4);
+        uVar7 = *(undefined4 *)&data[0xd].m_userData;
+        uVar8 = *(undefined4 *)((longlong)&data[0xd].m_userData + 4);
         (phVar19->m_blueprints).m_ellipticalLimit.m_angleCorrected0Inv =
-             (float)*(undefined4 *)&param_1[0xd]._padding_;
+             (float)*(undefined4 *)&data[0xd]._padding_;
         (phVar19->m_blueprints).m_ellipticalLimit.m_angleCorrected1Inv = (float)uVar6;
         (phVar19->m_blueprints).m_ellipticalLimit.m_angularLimitsTauFactor = (float)uVar7;
         (phVar19->m_blueprints).m_ellipticalLimit.m_angularLimitsDampFactor = (float)uVar8;
-        lVar3 = param_1[0xe]._padding_;
-        uVar6 = *(undefined4 *)&param_1[0xe]._padding_;
-        uVar7 = *(undefined4 *)((longlong)&param_1[0xe]._padding_ + 4);
-        uVar8 = *(undefined4 *)&param_1[0xe].m_userData;
-        uVar9 = *(undefined4 *)((longlong)&param_1[0xe].m_userData + 4);
-        (phVar19->m_blueprints).m_stiffSpring._padding_ = param_1[0xe]._padding_;
+        lVar3 = data[0xe]._padding_;
+        uVar6 = *(undefined4 *)&data[0xe]._padding_;
+        uVar7 = *(undefined4 *)((longlong)&data[0xe]._padding_ + 4);
+        uVar8 = *(undefined4 *)&data[0xe].m_userData;
+        uVar9 = *(undefined4 *)((longlong)&data[0xe].m_userData + 4);
+        (phVar19->m_blueprints).m_stiffSpring._padding_ = data[0xe]._padding_;
         (phVar19->m_blueprints).m_stiffSpring._padding_ = lVar3;
         (phVar19->m_blueprints).m_stiffSpring.m_length = (float)uVar6;
         (phVar19->m_blueprints).m_stiffSpring.m_maxLength = (float)uVar7;
         (phVar19->m_blueprints).m_stiffSpring.m_springConstant = (float)uVar8;
         (phVar19->m_blueprints).m_stiffSpring.m_springDamping = (float)uVar9;
-        uVar6 = *(undefined4 *)&param_1[0xf]._padding_;
-        uVar7 = *(undefined4 *)((longlong)&param_1[0xf]._padding_ + 4);
-        lVar3 = param_1[0xf]._padding_;
-        uVar2 = param_1[0xf].m_userData;
-        *(longlong *)(phVar19->m_blueprints).m_linearLimits = param_1[0xf]._padding_;
+        uVar6 = *(undefined4 *)&data[0xf]._padding_;
+        uVar7 = *(undefined4 *)((longlong)&data[0xf]._padding_ + 4);
+        lVar3 = data[0xf]._padding_;
+        uVar2 = data[0xf].m_userData;
+        *(longlong *)(phVar19->m_blueprints).m_linearLimits = data[0xf]._padding_;
         (phVar19->m_blueprints).m_linearLimits[0].m_max = (float)uVar6;
         (phVar19->m_blueprints).m_linearLimits[0].m_tauFactor = (float)uVar7;
         *(longlong *)&(phVar19->m_blueprints).m_linearLimits[0].m_dampingFactor = lVar3;
         *(ulong64 *)&(phVar19->m_blueprints).m_linearLimits[0].field_0x18 = uVar2;
-        uVar6 = *(undefined4 *)&param_1[0x10]._padding_;
-        uVar7 = *(undefined4 *)((longlong)&param_1[0x10]._padding_ + 4);
-        lVar3 = param_1[0x10]._padding_;
-        uVar2 = param_1[0x10].m_userData;
-        *(longlong *)((phVar19->m_blueprints).m_linearLimits + 1) = param_1[0x10]._padding_;
+        uVar6 = *(undefined4 *)&data[0x10]._padding_;
+        uVar7 = *(undefined4 *)((longlong)&data[0x10]._padding_ + 4);
+        lVar3 = data[0x10]._padding_;
+        uVar2 = data[0x10].m_userData;
+        *(longlong *)((phVar19->m_blueprints).m_linearLimits + 1) = data[0x10]._padding_;
         (phVar19->m_blueprints).m_linearLimits[1].m_max = (float)uVar6;
         (phVar19->m_blueprints).m_linearLimits[1].m_tauFactor = (float)uVar7;
         *(longlong *)&(phVar19->m_blueprints).m_linearLimits[1].m_dampingFactor = lVar3;
         *(ulong64 *)&(phVar19->m_blueprints).m_linearLimits[1].field_0x18 = uVar2;
-        uVar6 = *(undefined4 *)&param_1[0x11]._padding_;
-        uVar7 = *(undefined4 *)((longlong)&param_1[0x11]._padding_ + 4);
-        lVar3 = param_1[0x11]._padding_;
-        uVar2 = param_1[0x11].m_userData;
-        *(longlong *)((phVar19->m_blueprints).m_linearLimits + 2) = param_1[0x11]._padding_;
+        uVar6 = *(undefined4 *)&data[0x11]._padding_;
+        uVar7 = *(undefined4 *)((longlong)&data[0x11]._padding_ + 4);
+        lVar3 = data[0x11]._padding_;
+        uVar2 = data[0x11].m_userData;
+        *(longlong *)((phVar19->m_blueprints).m_linearLimits + 2) = data[0x11]._padding_;
         (phVar19->m_blueprints).m_linearLimits[2].m_max = (float)uVar6;
         (phVar19->m_blueprints).m_linearLimits[2].m_tauFactor = (float)uVar7;
         *(longlong *)&(phVar19->m_blueprints).m_linearLimits[2].m_dampingFactor = lVar3;
         *(ulong64 *)&(phVar19->m_blueprints).m_linearLimits[2].field_0x18 = uVar2;
-        lVar3 = param_1[0x12]._padding_;
-        *(longlong *)(phVar19->m_blueprints).m_linearFriction = param_1[0x12]._padding_;
+        lVar3 = data[0x12]._padding_;
+        *(longlong *)(phVar19->m_blueprints).m_linearFriction = data[0x12]._padding_;
         *(longlong *)&(phVar19->m_blueprints).m_linearFriction[0].field_0x8 = lVar3;
-        uVar2 = param_1[0x12].m_userData;
-        *(longlong *)((phVar19->m_blueprints).m_linearFriction + 1) = param_1[0x12]._padding_;
+        uVar2 = data[0x12].m_userData;
+        *(longlong *)((phVar19->m_blueprints).m_linearFriction + 1) = data[0x12]._padding_;
         *(ulong64 *)&(phVar19->m_blueprints).m_linearFriction[1].field_0x8 = uVar2;
-        lVar3 = param_1[0x13]._padding_;
-        *(longlong *)((phVar19->m_blueprints).m_linearFriction + 2) = param_1[0x13]._padding_;
+        lVar3 = data[0x13]._padding_;
+        *(longlong *)((phVar19->m_blueprints).m_linearFriction + 2) = data[0x13]._padding_;
         *(longlong *)&(phVar19->m_blueprints).m_linearFriction[2].field_0x8 = lVar3;
-        phVar21 = (hkpConstraintMotor *)param_1[0x13].m_userData;
-        lVar3 = param_1[0x14]._padding_;
-        lVar24 = param_1[0x14]._padding_;
-        *(longlong *)&(phVar19->m_blueprints).m_linearMotor0 = param_1[0x13]._padding_;
+        phVar21 = (hkpConstraintMotor *)data[0x13].m_userData;
+        lVar3 = data[0x14]._padding_;
+        lVar24 = data[0x14]._padding_;
+        *(longlong *)&(phVar19->m_blueprints).m_linearMotor0 = data[0x13]._padding_;
         (phVar19->m_blueprints).m_linearMotor0.m_motor = phVar21;
         *(longlong *)&(phVar19->m_blueprints).m_linearMotor0.m_targetPosition = lVar3;
         *(longlong *)&(phVar19->m_blueprints).m_linearMotor0.field_0x18 = lVar24;
-        phVar21 = (hkpConstraintMotor *)param_1[0x14].m_userData;
-        lVar3 = param_1[0x15]._padding_;
-        lVar24 = param_1[0x15]._padding_;
-        *(longlong *)&(phVar19->m_blueprints).m_linearMotor1 = param_1[0x14]._padding_;
+        phVar21 = (hkpConstraintMotor *)data[0x14].m_userData;
+        lVar3 = data[0x15]._padding_;
+        lVar24 = data[0x15]._padding_;
+        *(longlong *)&(phVar19->m_blueprints).m_linearMotor1 = data[0x14]._padding_;
         (phVar19->m_blueprints).m_linearMotor1.m_motor = phVar21;
         *(longlong *)&(phVar19->m_blueprints).m_linearMotor1.m_targetPosition = lVar3;
         *(longlong *)&(phVar19->m_blueprints).m_linearMotor1.field_0x18 = lVar24;
-        phVar21 = (hkpConstraintMotor *)param_1[0x15].m_userData;
-        lVar3 = param_1[0x16]._padding_;
-        lVar24 = param_1[0x16]._padding_;
-        *(longlong *)&(phVar19->m_blueprints).m_linearMotor2 = param_1[0x15]._padding_;
+        phVar21 = (hkpConstraintMotor *)data[0x15].m_userData;
+        lVar3 = data[0x16]._padding_;
+        lVar24 = data[0x16]._padding_;
+        *(longlong *)&(phVar19->m_blueprints).m_linearMotor2 = data[0x15]._padding_;
         (phVar19->m_blueprints).m_linearMotor2.m_motor = phVar21;
         *(longlong *)&(phVar19->m_blueprints).m_linearMotor2.m_targetPosition = lVar3;
         *(longlong *)&(phVar19->m_blueprints).m_linearMotor2.field_0x18 = lVar24;
-        uVar6 = *(undefined4 *)&param_1[0x16].m_userData;
-        uVar7 = *(undefined4 *)((longlong)&param_1[0x16].m_userData + 4);
-        uVar8 = *(undefined4 *)&param_1[0x17]._padding_;
-        uVar9 = *(undefined4 *)((longlong)&param_1[0x17]._padding_ + 4);
-        lVar3 = param_1[0x17]._padding_;
-        *(longlong *)&(phVar19->m_blueprints).m_ballSocket = param_1[0x16]._padding_;
+        uVar6 = *(undefined4 *)&data[0x16].m_userData;
+        uVar7 = *(undefined4 *)((longlong)&data[0x16].m_userData + 4);
+        uVar8 = *(undefined4 *)&data[0x17]._padding_;
+        uVar9 = *(undefined4 *)((longlong)&data[0x17]._padding_ + 4);
+        lVar3 = data[0x17]._padding_;
+        *(longlong *)&(phVar19->m_blueprints).m_ballSocket = data[0x16]._padding_;
         (phVar19->m_blueprints).m_ballSocket.m_breachImpulse = (float)uVar6;
         (phVar19->m_blueprints).m_ballSocket.m_tauFactor = (float)uVar7;
         (phVar19->m_blueprints).m_ballSocket.m_dampingFactor = (float)uVar8;
         (phVar19->m_blueprints).m_ballSocket.m_inertiaStabilizationFactor = (float)uVar9;
         *(longlong *)&(phVar19->m_blueprints).m_ballSocket.field_0x18 = lVar3;
-        phVar19->_padding_ = param_1->m_userData;
-        if ((hkpConstraintMotor *)param_1[0x13].m_userData != (hkpConstraintMotor *)0x0) {
+        phVar19->_padding_ = data->m_userData;
+        if ((hkpConstraintMotor *)data[0x13].m_userData != (hkpConstraintMotor *)0x0) {
           (phVar19->m_blueprints).m_linearMotor0.m_motor =
-               (hkpConstraintMotor *)param_1[0x13].m_userData;
+               (hkpConstraintMotor *)data[0x13].m_userData;
         }
-        if ((hkpConstraintMotor *)param_1[9]._padding_ != (hkpConstraintMotor *)0x0) {
+        if ((hkpConstraintMotor *)data[9]._padding_ != (hkpConstraintMotor *)0x0) {
           (phVar19->m_blueprints).m_ragdollMotors.m_motors[0] =
-               (hkpConstraintMotor *)param_1[9]._padding_;
+               (hkpConstraintMotor *)data[9]._padding_;
         }
-        if ((hkpConstraintMotor *)param_1[0x14].m_userData != (hkpConstraintMotor *)0x0) {
+        if ((hkpConstraintMotor *)data[0x14].m_userData != (hkpConstraintMotor *)0x0) {
           (phVar19->m_blueprints).m_linearMotor1.m_motor =
-               (hkpConstraintMotor *)param_1[0x14].m_userData;
+               (hkpConstraintMotor *)data[0x14].m_userData;
         }
-        if ((hkpConstraintMotor *)param_1[9]._padding_ != (hkpConstraintMotor *)0x0) {
+        if ((hkpConstraintMotor *)data[9]._padding_ != (hkpConstraintMotor *)0x0) {
           (phVar19->m_blueprints).m_ragdollMotors.m_motors[1] =
-               (hkpConstraintMotor *)param_1[9]._padding_;
+               (hkpConstraintMotor *)data[9]._padding_;
         }
-        if ((hkpConstraintMotor *)param_1[0x15].m_userData != (hkpConstraintMotor *)0x0) {
+        if ((hkpConstraintMotor *)data[0x15].m_userData != (hkpConstraintMotor *)0x0) {
           (phVar19->m_blueprints).m_linearMotor2.m_motor =
-               (hkpConstraintMotor *)param_1[0x15].m_userData;
+               (hkpConstraintMotor *)data[0x15].m_userData;
         }
-        if ((hkpConstraintMotor *)param_1[9]._padding_ == (hkpConstraintMotor *)0x0) {
+        if ((hkpConstraintMotor *)data[9]._padding_ == (hkpConstraintMotor *)0x0) {
           return (hkpConstraintData *)phVar19;
         }
         (phVar19->m_blueprints).m_ragdollMotors.m_motors[2] =
-             (hkpConstraintMotor *)param_1[9]._padding_;
+             (hkpConstraintMotor *)data[9]._padding_;
         return (hkpConstraintData *)phVar19;
       }
       phVar18 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
@@ -1722,63 +1709,63 @@ hkpConstraintData * __cdecl hkpConstraintDataUtils::cloneIfCanHaveMotors(hkpCons
       else {
         phVar20 = hkpLinearClearanceConstraintData::hkpLinearClearanceConstraintData(phVar20);
       }
-      lVar3 = param_1[1]._padding_;
-      (phVar20->m_atoms).m_transforms._padding_ = param_1[1]._padding_;
+      lVar3 = data[1]._padding_;
+      (phVar20->m_atoms).m_transforms._padding_ = data[1]._padding_;
       (phVar20->m_atoms).m_transforms._padding_ = lVar3;
-      uVar2 = param_1[1].m_userData;
-      *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformA.m_rotation = param_1[1]._padding_;
+      uVar2 = data[1].m_userData;
+      *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformA.m_rotation = data[1]._padding_;
       *(ulong64 *)&(phVar20->m_atoms).m_transforms.m_transformA.m_rotation.field_0x8 = uVar2;
-      lVar3 = param_1[2]._padding_;
+      lVar3 = data[2]._padding_;
       *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformA.m_rotation.field_0x10 =
-           param_1[2]._padding_;
+           data[2]._padding_;
       *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformA.m_rotation.field_0x18 = lVar3;
-      uVar2 = param_1[2].m_userData;
+      uVar2 = data[2].m_userData;
       *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformA.m_rotation.field_0x20 =
-           param_1[2]._padding_;
+           data[2]._padding_;
       *(ulong64 *)&(phVar20->m_atoms).m_transforms.m_transformA.m_rotation.field_0x28 = uVar2;
-      uVar2 = param_1[3]._padding_;
+      uVar2 = data[3]._padding_;
       (phVar20->m_atoms).m_transforms.m_transformA.m_translation.m_quad.m128_u64[0] =
-           param_1[3]._padding_;
+           data[3]._padding_;
       (phVar20->m_atoms).m_transforms.m_transformA.m_translation.m_quad.m128_u64[1] = uVar2;
-      uVar2 = param_1[3].m_userData;
-      *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformB.m_rotation = param_1[3]._padding_;
+      uVar2 = data[3].m_userData;
+      *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformB.m_rotation = data[3]._padding_;
       *(ulong64 *)&(phVar20->m_atoms).m_transforms.m_transformB.m_rotation.field_0x8 = uVar2;
-      lVar3 = param_1[4]._padding_;
+      lVar3 = data[4]._padding_;
       *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformB.m_rotation.field_0x10 =
-           param_1[4]._padding_;
+           data[4]._padding_;
       *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformB.m_rotation.field_0x18 = lVar3;
-      uVar2 = param_1[4].m_userData;
+      uVar2 = data[4].m_userData;
       *(longlong *)&(phVar20->m_atoms).m_transforms.m_transformB.m_rotation.field_0x20 =
-           param_1[4]._padding_;
+           data[4]._padding_;
       *(ulong64 *)&(phVar20->m_atoms).m_transforms.m_transformB.m_rotation.field_0x28 = uVar2;
-      uVar2 = param_1[5]._padding_;
+      uVar2 = data[5]._padding_;
       (phVar20->m_atoms).m_transforms.m_transformB.m_translation.m_quad.m128_u64[0] =
-           param_1[5]._padding_;
+           data[5]._padding_;
       (phVar20->m_atoms).m_transforms.m_transformB.m_translation.m_quad.m128_u64[1] = uVar2;
-      phVar21 = (hkpConstraintMotor *)param_1[5].m_userData;
-      lVar3 = param_1[6]._padding_;
-      lVar24 = param_1[6]._padding_;
-      *(longlong *)&(phVar20->m_atoms).m_motor = param_1[5]._padding_;
+      phVar21 = (hkpConstraintMotor *)data[5].m_userData;
+      lVar3 = data[6]._padding_;
+      lVar24 = data[6]._padding_;
+      *(longlong *)&(phVar20->m_atoms).m_motor = data[5]._padding_;
       (phVar20->m_atoms).m_motor.m_motor = phVar21;
       *(longlong *)&(phVar20->m_atoms).m_motor.m_targetPosition = lVar3;
       *(longlong *)&(phVar20->m_atoms).m_motor.field_0x18 = lVar24;
-      uVar2 = param_1[6].m_userData;
-      *(longlong *)&(phVar20->m_atoms).m_friction0 = param_1[6]._padding_;
+      uVar2 = data[6].m_userData;
+      *(longlong *)&(phVar20->m_atoms).m_friction0 = data[6]._padding_;
       *(ulong64 *)&(phVar20->m_atoms).m_friction0.field_0x8 = uVar2;
-      lVar3 = param_1[7]._padding_;
-      *(longlong *)&(phVar20->m_atoms).m_friction1 = param_1[7]._padding_;
+      lVar3 = data[7]._padding_;
+      *(longlong *)&(phVar20->m_atoms).m_friction1 = data[7]._padding_;
       *(longlong *)&(phVar20->m_atoms).m_friction1.field_0x8 = lVar3;
-      uVar2 = param_1[7].m_userData;
-      *(longlong *)&(phVar20->m_atoms).m_friction2 = param_1[7]._padding_;
+      uVar2 = data[7].m_userData;
+      *(longlong *)&(phVar20->m_atoms).m_friction2 = data[7]._padding_;
       *(ulong64 *)&(phVar20->m_atoms).m_friction2.field_0x8 = uVar2;
-      uVar4 = *(undefined1 *)((longlong)&param_1[8]._padding_ + 2);
-      uVar5 = *(undefined1 *)((longlong)&param_1[8]._padding_ + 3);
-      uVar10 = *(undefined1 *)((longlong)&param_1[8]._padding_ + 4);
-      uVar14 = *(undefined1 *)((longlong)&param_1[8]._padding_ + 5);
-      uVar15 = *(undefined2 *)((longlong)&param_1[8]._padding_ + 6);
-      uVar6 = *(undefined4 *)&param_1[8]._padding_;
-      uVar7 = *(undefined4 *)((longlong)&param_1[8]._padding_ + 4);
-      (phVar20->m_atoms).m_ang._padding_ = *(undefined2 *)&param_1[8]._padding_;
+      uVar4 = *(undefined1 *)((longlong)&data[8]._padding_ + 2);
+      uVar5 = *(undefined1 *)((longlong)&data[8]._padding_ + 3);
+      uVar10 = *(undefined1 *)((longlong)&data[8]._padding_ + 4);
+      uVar14 = *(undefined1 *)((longlong)&data[8]._padding_ + 5);
+      uVar15 = *(undefined2 *)((longlong)&data[8]._padding_ + 6);
+      uVar6 = *(undefined4 *)&data[8]._padding_;
+      uVar7 = *(undefined4 *)((longlong)&data[8]._padding_ + 4);
+      (phVar20->m_atoms).m_ang._padding_ = *(undefined2 *)&data[8]._padding_;
       (phVar20->m_atoms).m_ang.m_constrainedAxes[0] = uVar4;
       (phVar20->m_atoms).m_ang.m_constrainedAxes[1] = uVar5;
       (phVar20->m_atoms).m_ang.m_constrainedAxes[2] = uVar10;
@@ -1786,35 +1773,35 @@ hkpConstraintData * __cdecl hkpConstraintDataUtils::cloneIfCanHaveMotors(hkpCons
       *(undefined2 *)&(phVar20->m_atoms).m_ang.field_0x6 = uVar15;
       (phVar20->m_atoms).m_ang.m_tauFactor = (float)uVar6;
       (phVar20->m_atoms).m_ang.m_dampingFactor = (float)uVar7;
-      uVar6 = *(undefined4 *)&param_1[8].m_userData;
-      uVar7 = *(undefined4 *)((longlong)&param_1[8].m_userData + 4);
-      lVar3 = param_1[9]._padding_;
-      lVar24 = param_1[9]._padding_;
-      *(longlong *)&(phVar20->m_atoms).m_linLimit0 = param_1[8]._padding_;
+      uVar6 = *(undefined4 *)&data[8].m_userData;
+      uVar7 = *(undefined4 *)((longlong)&data[8].m_userData + 4);
+      lVar3 = data[9]._padding_;
+      lVar24 = data[9]._padding_;
+      *(longlong *)&(phVar20->m_atoms).m_linLimit0 = data[8]._padding_;
       (phVar20->m_atoms).m_linLimit0.m_max = (float)uVar6;
       (phVar20->m_atoms).m_linLimit0.m_tauFactor = (float)uVar7;
       *(longlong *)&(phVar20->m_atoms).m_linLimit0.m_dampingFactor = lVar3;
       *(longlong *)&(phVar20->m_atoms).m_linLimit0.field_0x18 = lVar24;
-      uVar6 = *(undefined4 *)&param_1[9].m_userData;
-      uVar7 = *(undefined4 *)((longlong)&param_1[9].m_userData + 4);
-      lVar3 = param_1[10]._padding_;
-      lVar24 = param_1[10]._padding_;
-      *(longlong *)&(phVar20->m_atoms).m_linLimit1 = param_1[9]._padding_;
+      uVar6 = *(undefined4 *)&data[9].m_userData;
+      uVar7 = *(undefined4 *)((longlong)&data[9].m_userData + 4);
+      lVar3 = data[10]._padding_;
+      lVar24 = data[10]._padding_;
+      *(longlong *)&(phVar20->m_atoms).m_linLimit1 = data[9]._padding_;
       (phVar20->m_atoms).m_linLimit1.m_max = (float)uVar6;
       (phVar20->m_atoms).m_linLimit1.m_tauFactor = (float)uVar7;
       *(longlong *)&(phVar20->m_atoms).m_linLimit1.m_dampingFactor = lVar3;
       *(longlong *)&(phVar20->m_atoms).m_linLimit1.field_0x18 = lVar24;
-      uVar6 = *(undefined4 *)&param_1[10].m_userData;
-      uVar7 = *(undefined4 *)((longlong)&param_1[10].m_userData + 4);
-      lVar3 = param_1[0xb]._padding_;
-      lVar24 = param_1[0xb]._padding_;
-      *(longlong *)&(phVar20->m_atoms).m_linLimit2 = param_1[10]._padding_;
+      uVar6 = *(undefined4 *)&data[10].m_userData;
+      uVar7 = *(undefined4 *)((longlong)&data[10].m_userData + 4);
+      lVar3 = data[0xb]._padding_;
+      lVar24 = data[0xb]._padding_;
+      *(longlong *)&(phVar20->m_atoms).m_linLimit2 = data[10]._padding_;
       (phVar20->m_atoms).m_linLimit2.m_max = (float)uVar6;
       (phVar20->m_atoms).m_linLimit2.m_tauFactor = (float)uVar7;
       *(longlong *)&(phVar20->m_atoms).m_linLimit2.m_dampingFactor = lVar3;
       *(longlong *)&(phVar20->m_atoms).m_linLimit2.field_0x18 = lVar24;
-      phVar20->_padding_ = param_1->m_userData;
-      phVar21 = (hkpConstraintMotor *)param_1[5].m_userData;
+      phVar20->_padding_ = data->m_userData;
+      phVar21 = (hkpConstraintMotor *)data[5].m_userData;
     }
     if (phVar21 != (hkpConstraintMotor *)0x0) {
       phVar21 = (hkpConstraintMotor *)(**(code **)(phVar21->_padding_ + 0x18))();
@@ -1831,7 +1818,7 @@ hkpConstraintData * __cdecl hkpConstraintDataUtils::cloneIfCanHaveMotors(hkpCons
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkpAngularFrictionConstraintData * __cdecl
-hkpConstraintDataUtils_copyAtoms<hkpAngularFrictionConstraintData>(hkpConstraintData *param_1)
+hkpConstraintDataUtils_copyAtoms<hkpAngularFrictionConstraintData>(hkpConstraintData *constraintIn)
 
 {
   hkMemoryRouter *phVar1;
@@ -1849,7 +1836,7 @@ hkpConstraintDataUtils_copyAtoms<hkpAngularFrictionConstraintData>(hkpConstraint
   else {
     phVar2 = hkpAngularFrictionConstraintData::hkpAngularFrictionConstraintData(phVar2);
   }
-  hkString::memCpy(&phVar2->m_atoms,param_1 + 1,0xa0);
+  hkString::memCpy(&phVar2->m_atoms,constraintIn + 1,0xa0);
   return phVar2;
 }
 
@@ -1859,7 +1846,7 @@ hkpConstraintDataUtils_copyAtoms<hkpAngularFrictionConstraintData>(hkpConstraint
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkpBallAndSocketConstraintData * __cdecl
-hkpConstraintDataUtils_copyAtoms<hkpBallAndSocketConstraintData>(hkpConstraintData *param_1)
+hkpConstraintDataUtils_copyAtoms<hkpBallAndSocketConstraintData>(hkpConstraintData *constraintIn)
 
 {
   hkMemoryRouter *phVar1;
@@ -1877,7 +1864,7 @@ hkpConstraintDataUtils_copyAtoms<hkpBallAndSocketConstraintData>(hkpConstraintDa
   else {
     phVar2 = hkpBallAndSocketConstraintData::hkpBallAndSocketConstraintData(phVar2);
   }
-  hkString::memCpy(&phVar2->m_atoms,param_1 + 1,0x60);
+  hkString::memCpy(&phVar2->m_atoms,constraintIn + 1,0x60);
   return phVar2;
 }
 
@@ -1887,7 +1874,7 @@ hkpConstraintDataUtils_copyAtoms<hkpBallAndSocketConstraintData>(hkpConstraintDa
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkpCogWheelConstraintData * __cdecl
-hkpConstraintDataUtils_copyAtoms<hkpCogWheelConstraintData>(hkpConstraintData *param_1)
+hkpConstraintDataUtils_copyAtoms<hkpCogWheelConstraintData>(hkpConstraintData *constraintIn)
 
 {
   hkMemoryRouter *phVar1;
@@ -1905,7 +1892,7 @@ hkpConstraintDataUtils_copyAtoms<hkpCogWheelConstraintData>(hkpConstraintData *p
   else {
     phVar2 = hkpCogWheelConstraintData::hkpCogWheelConstraintData(phVar2);
   }
-  hkString::memCpy(&phVar2->m_atoms,param_1 + 1,0xa0);
+  hkString::memCpy(&phVar2->m_atoms,constraintIn + 1,0xa0);
   return phVar2;
 }
 
@@ -1915,7 +1902,7 @@ hkpConstraintDataUtils_copyAtoms<hkpCogWheelConstraintData>(hkpConstraintData *p
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkpDeformableFixedConstraintData * __cdecl
-hkpConstraintDataUtils_copyAtoms<hkpDeformableFixedConstraintData>(hkpConstraintData *param_1)
+hkpConstraintDataUtils_copyAtoms<hkpDeformableFixedConstraintData>(hkpConstraintData *constraintIn)
 
 {
   hkMemoryRouter *phVar1;
@@ -1933,7 +1920,7 @@ hkpConstraintDataUtils_copyAtoms<hkpDeformableFixedConstraintData>(hkpConstraint
   else {
     phVar2 = hkpDeformableFixedConstraintData::hkpDeformableFixedConstraintData(phVar2);
   }
-  hkString::memCpy(&phVar2->m_atoms,param_1 + 1,0x150);
+  hkString::memCpy(&phVar2->m_atoms,constraintIn + 1,0x150);
   return phVar2;
 }
 
@@ -1943,7 +1930,7 @@ hkpConstraintDataUtils_copyAtoms<hkpDeformableFixedConstraintData>(hkpConstraint
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkpFixedConstraintData * __cdecl
-hkpConstraintDataUtils_copyAtoms<hkpFixedConstraintData>(hkpConstraintData *param_1)
+hkpConstraintDataUtils_copyAtoms<hkpFixedConstraintData>(hkpConstraintData *constraintIn)
 
 {
   hkMemoryRouter *phVar1;
@@ -1961,7 +1948,7 @@ hkpConstraintDataUtils_copyAtoms<hkpFixedConstraintData>(hkpConstraintData *para
   else {
     phVar2 = hkpFixedConstraintData::hkpFixedConstraintData(phVar2);
   }
-  hkString::memCpy(&phVar2->m_atoms,param_1 + 1,0xd0);
+  hkString::memCpy(&phVar2->m_atoms,constraintIn + 1,0xd0);
   return phVar2;
 }
 
@@ -1971,7 +1958,7 @@ hkpConstraintDataUtils_copyAtoms<hkpFixedConstraintData>(hkpConstraintData *para
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkpHingeConstraintData * __cdecl
-hkpConstraintDataUtils_copyAtoms<hkpHingeConstraintData>(hkpConstraintData *param_1)
+hkpConstraintDataUtils_copyAtoms<hkpHingeConstraintData>(hkpConstraintData *constraintIn)
 
 {
   hkMemoryRouter *phVar1;
@@ -1989,7 +1976,7 @@ hkpConstraintDataUtils_copyAtoms<hkpHingeConstraintData>(hkpConstraintData *para
   else {
     phVar2 = hkpHingeConstraintData::hkpHingeConstraintData(phVar2);
   }
-  hkString::memCpy(&phVar2->m_atoms,param_1 + 1,0xd0);
+  hkString::memCpy(&phVar2->m_atoms,constraintIn + 1,0xd0);
   return phVar2;
 }
 
@@ -1999,7 +1986,7 @@ hkpConstraintDataUtils_copyAtoms<hkpHingeConstraintData>(hkpConstraintData *para
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkpHingeLimitsData * __cdecl
-hkpConstraintDataUtils_copyAtoms<hkpHingeLimitsData>(hkpConstraintData *param_1)
+hkpConstraintDataUtils_copyAtoms<hkpHingeLimitsData>(hkpConstraintData *constraintIn)
 
 {
   hkMemoryRouter *phVar1;
@@ -2016,7 +2003,7 @@ hkpConstraintDataUtils_copyAtoms<hkpHingeLimitsData>(hkpConstraintData *param_1)
   else {
     phVar2 = hkpHingeLimitsData::hkpHingeLimitsData(phVar2);
   }
-  hkString::memCpy(&phVar2->m_atoms,param_1 + 1,0xa0);
+  hkString::memCpy(&phVar2->m_atoms,constraintIn + 1,0xa0);
   return phVar2;
 }
 
@@ -2026,7 +2013,7 @@ hkpConstraintDataUtils_copyAtoms<hkpHingeLimitsData>(hkpConstraintData *param_1)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkpLimitedHingeConstraintData * __cdecl
-hkpConstraintDataUtils_copyAtoms<hkpLimitedHingeConstraintData>(hkpConstraintData *param_1)
+hkpConstraintDataUtils_copyAtoms<hkpLimitedHingeConstraintData>(hkpConstraintData *constraintIn)
 
 {
   hkMemoryRouter *phVar1;
@@ -2044,7 +2031,7 @@ hkpConstraintDataUtils_copyAtoms<hkpLimitedHingeConstraintData>(hkpConstraintDat
   else {
     phVar2 = hkpLimitedHingeConstraintData::hkpLimitedHingeConstraintData(phVar2);
   }
-  hkString::memCpy(&phVar2->m_atoms,param_1 + 1,0x120);
+  hkString::memCpy(&phVar2->m_atoms,constraintIn + 1,0x120);
   return phVar2;
 }
 
@@ -2054,7 +2041,7 @@ hkpConstraintDataUtils_copyAtoms<hkpLimitedHingeConstraintData>(hkpConstraintDat
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkpLinearClearanceConstraintData * __cdecl
-hkpConstraintDataUtils_copyAtoms<hkpLinearClearanceConstraintData>(hkpConstraintData *param_1)
+hkpConstraintDataUtils_copyAtoms<hkpLinearClearanceConstraintData>(hkpConstraintData *constraintIn)
 
 {
   hkMemoryRouter *phVar1;
@@ -2072,7 +2059,7 @@ hkpConstraintDataUtils_copyAtoms<hkpLinearClearanceConstraintData>(hkpConstraint
   else {
     phVar2 = hkpLinearClearanceConstraintData::hkpLinearClearanceConstraintData(phVar2);
   }
-  hkString::memCpy(&phVar2->m_atoms,param_1 + 1,0x150);
+  hkString::memCpy(&phVar2->m_atoms,constraintIn + 1,0x150);
   return phVar2;
 }
 
@@ -2082,7 +2069,7 @@ hkpConstraintDataUtils_copyAtoms<hkpLinearClearanceConstraintData>(hkpConstraint
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkpPointToPathConstraintData * __cdecl
-hkpConstraintDataUtils_copyAtoms<hkpPointToPathConstraintData>(hkpConstraintData *param_1)
+hkpConstraintDataUtils_copyAtoms<hkpPointToPathConstraintData>(hkpConstraintData *constraintIn)
 
 {
   hkMemoryRouter *phVar1;
@@ -2100,7 +2087,7 @@ hkpConstraintDataUtils_copyAtoms<hkpPointToPathConstraintData>(hkpConstraintData
   else {
     phVar2 = hkpPointToPathConstraintData::hkpPointToPathConstraintData(phVar2);
   }
-  hkString::memCpy(&phVar2->m_atoms,param_1 + 1,0x20);
+  hkString::memCpy(&phVar2->m_atoms,constraintIn + 1,0x20);
   return phVar2;
 }
 
@@ -2110,7 +2097,7 @@ hkpConstraintDataUtils_copyAtoms<hkpPointToPathConstraintData>(hkpConstraintData
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkpPointToPlaneConstraintData * __cdecl
-hkpConstraintDataUtils_copyAtoms<hkpPointToPlaneConstraintData>(hkpConstraintData *param_1)
+hkpConstraintDataUtils_copyAtoms<hkpPointToPlaneConstraintData>(hkpConstraintData *constraintIn)
 
 {
   hkMemoryRouter *phVar1;
@@ -2128,7 +2115,7 @@ hkpConstraintDataUtils_copyAtoms<hkpPointToPlaneConstraintData>(hkpConstraintDat
   else {
     phVar2 = hkpPointToPlaneConstraintData::hkpPointToPlaneConstraintData(phVar2);
   }
-  hkString::memCpy(&phVar2->m_atoms,param_1 + 1,0xa0);
+  hkString::memCpy(&phVar2->m_atoms,constraintIn + 1,0xa0);
   return phVar2;
 }
 
@@ -2138,7 +2125,7 @@ hkpConstraintDataUtils_copyAtoms<hkpPointToPlaneConstraintData>(hkpConstraintDat
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkpPrismaticConstraintData * __cdecl
-hkpConstraintDataUtils_copyAtoms<hkpPrismaticConstraintData>(hkpConstraintData *param_1)
+hkpConstraintDataUtils_copyAtoms<hkpPrismaticConstraintData>(hkpConstraintData *constraintIn)
 
 {
   hkMemoryRouter *phVar1;
@@ -2156,7 +2143,7 @@ hkpConstraintDataUtils_copyAtoms<hkpPrismaticConstraintData>(hkpConstraintData *
   else {
     phVar2 = hkpPrismaticConstraintData::hkpPrismaticConstraintData(phVar2);
   }
-  hkString::memCpy(&phVar2->m_atoms,param_1 + 1,0x110);
+  hkString::memCpy(&phVar2->m_atoms,constraintIn + 1,0x110);
   return phVar2;
 }
 
@@ -2166,7 +2153,7 @@ hkpConstraintDataUtils_copyAtoms<hkpPrismaticConstraintData>(hkpConstraintData *
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkpPulleyConstraintData * __cdecl
-hkpConstraintDataUtils_copyAtoms<hkpPulleyConstraintData>(hkpConstraintData *param_1)
+hkpConstraintDataUtils_copyAtoms<hkpPulleyConstraintData>(hkpConstraintData *constraintIn)
 
 {
   hkMemoryRouter *phVar1;
@@ -2184,7 +2171,7 @@ hkpConstraintDataUtils_copyAtoms<hkpPulleyConstraintData>(hkpConstraintData *par
   else {
     phVar2 = hkpPulleyConstraintData::hkpPulleyConstraintData(phVar2);
   }
-  hkString::memCpy(&phVar2->m_atoms,param_1 + 1,0x70);
+  hkString::memCpy(&phVar2->m_atoms,constraintIn + 1,0x70);
   return phVar2;
 }
 
@@ -2194,7 +2181,7 @@ hkpConstraintDataUtils_copyAtoms<hkpPulleyConstraintData>(hkpConstraintData *par
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkpRackAndPinionConstraintData * __cdecl
-hkpConstraintDataUtils_copyAtoms<hkpRackAndPinionConstraintData>(hkpConstraintData *param_1)
+hkpConstraintDataUtils_copyAtoms<hkpRackAndPinionConstraintData>(hkpConstraintData *constraintIn)
 
 {
   hkMemoryRouter *phVar1;
@@ -2212,7 +2199,7 @@ hkpConstraintDataUtils_copyAtoms<hkpRackAndPinionConstraintData>(hkpConstraintDa
   else {
     phVar2 = hkpRackAndPinionConstraintData::hkpRackAndPinionConstraintData(phVar2);
   }
-  hkString::memCpy(&phVar2->m_atoms,param_1 + 1,0xa0);
+  hkString::memCpy(&phVar2->m_atoms,constraintIn + 1,0xa0);
   return phVar2;
 }
 
@@ -2222,7 +2209,7 @@ hkpConstraintDataUtils_copyAtoms<hkpRackAndPinionConstraintData>(hkpConstraintDa
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkpRagdollConstraintData * __cdecl
-hkpConstraintDataUtils_copyAtoms<hkpRagdollConstraintData>(hkpConstraintData *param_1)
+hkpConstraintDataUtils_copyAtoms<hkpRagdollConstraintData>(hkpConstraintData *constraintIn)
 
 {
   hkMemoryRouter *phVar1;
@@ -2240,7 +2227,7 @@ hkpConstraintDataUtils_copyAtoms<hkpRagdollConstraintData>(hkpConstraintData *pa
   else {
     phVar2 = hkpRagdollConstraintData::hkpRagdollConstraintData(phVar2);
   }
-  hkString::memCpy(&phVar2->m_atoms,param_1 + 1,400);
+  hkString::memCpy(&phVar2->m_atoms,constraintIn + 1,400);
   return phVar2;
 }
 
@@ -2250,7 +2237,7 @@ hkpConstraintDataUtils_copyAtoms<hkpRagdollConstraintData>(hkpConstraintData *pa
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkpRagdollLimitsData * __cdecl
-hkpConstraintDataUtils_copyAtoms<hkpRagdollLimitsData>(hkpConstraintData *param_1)
+hkpConstraintDataUtils_copyAtoms<hkpRagdollLimitsData>(hkpConstraintData *constraintIn)
 
 {
   hkMemoryRouter *phVar1;
@@ -2268,7 +2255,7 @@ hkpConstraintDataUtils_copyAtoms<hkpRagdollLimitsData>(hkpConstraintData *param_
   else {
     phVar2 = hkpRagdollLimitsData::hkpRagdollLimitsData(phVar2);
   }
-  hkString::memCpy(&phVar2->m_atoms,param_1 + 1,0xd0);
+  hkString::memCpy(&phVar2->m_atoms,constraintIn + 1,0xd0);
   return phVar2;
 }
 
@@ -2278,7 +2265,7 @@ hkpConstraintDataUtils_copyAtoms<hkpRagdollLimitsData>(hkpConstraintData *param_
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkpRotationalConstraintData * __cdecl
-hkpConstraintDataUtils_copyAtoms<hkpRotationalConstraintData>(hkpConstraintData *param_1)
+hkpConstraintDataUtils_copyAtoms<hkpRotationalConstraintData>(hkpConstraintData *constraintIn)
 
 {
   hkMemoryRouter *phVar1;
@@ -2296,7 +2283,7 @@ hkpConstraintDataUtils_copyAtoms<hkpRotationalConstraintData>(hkpConstraintData 
   else {
     phVar2 = hkpRotationalConstraintData::hkpRotationalConstraintData(phVar2);
   }
-  hkString::memCpy(&phVar2->m_atoms,param_1 + 1,0x80);
+  hkString::memCpy(&phVar2->m_atoms,constraintIn + 1,0x80);
   return phVar2;
 }
 
@@ -2306,7 +2293,7 @@ hkpConstraintDataUtils_copyAtoms<hkpRotationalConstraintData>(hkpConstraintData 
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkpStiffSpringConstraintData * __cdecl
-hkpConstraintDataUtils_copyAtoms<hkpStiffSpringConstraintData>(hkpConstraintData *param_1)
+hkpConstraintDataUtils_copyAtoms<hkpStiffSpringConstraintData>(hkpConstraintData *constraintIn)
 
 {
   hkMemoryRouter *phVar1;
@@ -2324,7 +2311,7 @@ hkpConstraintDataUtils_copyAtoms<hkpStiffSpringConstraintData>(hkpConstraintData
   else {
     phVar2 = hkpStiffSpringConstraintData::hkpStiffSpringConstraintData(phVar2);
   }
-  hkString::memCpy(&phVar2->m_atoms,param_1 + 1,0x60);
+  hkString::memCpy(&phVar2->m_atoms,constraintIn + 1,0x60);
   return phVar2;
 }
 
@@ -2334,7 +2321,7 @@ hkpConstraintDataUtils_copyAtoms<hkpStiffSpringConstraintData>(hkpConstraintData
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkpWheelConstraintData * __cdecl
-hkpConstraintDataUtils_copyAtoms<hkpWheelConstraintData>(hkpConstraintData *param_1)
+hkpConstraintDataUtils_copyAtoms<hkpWheelConstraintData>(hkpConstraintData *constraintIn)
 
 {
   hkMemoryRouter *phVar1;
@@ -2352,7 +2339,7 @@ hkpConstraintDataUtils_copyAtoms<hkpWheelConstraintData>(hkpConstraintData *para
   else {
     phVar2 = hkpWheelConstraintData::hkpWheelConstraintData(phVar2);
   }
-  hkString::memCpy(&phVar2->m_atoms,param_1 + 1,0x160);
+  hkString::memCpy(&phVar2->m_atoms,constraintIn + 1,0x160);
   return phVar2;
 }
 
@@ -2361,7 +2348,8 @@ hkpConstraintDataUtils_copyAtoms<hkpWheelConstraintData>(hkpConstraintData *para
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-hkp6DofConstraintData * __cdecl hkpConstraintDataUtils_copyAtoms2(hkp6DofConstraintData *param_1)
+hkp6DofConstraintData * __cdecl
+hkpConstraintDataUtils_copyAtoms2(hkp6DofConstraintData *constraintIn)
 
 {
   hkMemoryRouter *phVar1;
@@ -2379,7 +2367,7 @@ hkp6DofConstraintData * __cdecl hkpConstraintDataUtils_copyAtoms2(hkp6DofConstra
   else {
     phVar2 = hkp6DofConstraintData::hkp6DofConstraintData(phVar2);
   }
-  hkString::memCpy(&phVar2->m_blueprints,&param_1->m_blueprints,0x2d0);
+  hkString::memCpy(&phVar2->m_blueprints,&constraintIn->m_blueprints,0x2d0);
   return phVar2;
 }
 
@@ -2388,153 +2376,153 @@ hkp6DofConstraintData * __cdecl hkpConstraintDataUtils_copyAtoms2(hkp6DofConstra
 
 /* WARNING: Type propagation algorithm not settling */
 
-hkpConstraintData * __cdecl hkpConstraintDataUtils::deepClone(hkpConstraintData *param_1)
+hkpConstraintData * __cdecl hkpConstraintDataUtils::deepClone(hkpConstraintData *data)
 
 {
-  hkpParametricCurve *phVar1;
-  undefined4 uVar2;
-  hkpBallAndSocketConstraintData *phVar3;
-  hkpFixedConstraintData *phVar4;
-  hkpDeformableFixedConstraintData *phVar5;
-  hkpHingeConstraintData *phVar6;
-  hkpStiffSpringConstraintData *phVar7;
-  hkpWheelConstraintData *phVar8;
-  hkpPointToPlaneConstraintData *phVar9;
-  hkpPulleyConstraintData *phVar10;
-  hkpHingeLimitsData *phVar11;
-  hkpRagdollLimitsData *phVar12;
-  hkpRotationalConstraintData *phVar13;
-  hkpAngularFrictionConstraintData *phVar14;
-  hkpCogWheelConstraintData *phVar15;
-  hkpRackAndPinionConstraintData *phVar16;
+  hkpParametricCurve *path;
+  undefined4 uVar1;
+  hkpBallAndSocketConstraintData *phVar2;
+  hkpFixedConstraintData *phVar3;
+  hkpDeformableFixedConstraintData *phVar4;
+  hkpHingeConstraintData *phVar5;
+  hkpStiffSpringConstraintData *phVar6;
+  hkpWheelConstraintData *phVar7;
+  hkpPointToPlaneConstraintData *phVar8;
+  hkpPulleyConstraintData *phVar9;
+  hkpHingeLimitsData *phVar10;
+  hkpRagdollLimitsData *phVar11;
+  hkpRotationalConstraintData *phVar12;
+  hkpAngularFrictionConstraintData *phVar13;
+  hkpCogWheelConstraintData *phVar14;
+  hkpRackAndPinionConstraintData *phVar15;
   hkpPointToPathConstraintData *this;
   hkReferencedObject *this_00;
-  hkp6DofConstraintData *phVar17;
-  hkpConstraintMotor *phVar18;
-  hkpConstraintData *phVar19;
+  hkp6DofConstraintData *phVar16;
+  hkpConstraintMotor *phVar17;
+  hkpConstraintData *phVar18;
   
-  uVar2 = (**(code **)(param_1->_padding_ + 0x18))();
-  switch(uVar2) {
+  uVar1 = (**(code **)(data->_padding_ + 0x18))();
+  switch(uVar1) {
   case 0:
-    phVar3 = hkpConstraintDataUtils_copyAtoms<hkpBallAndSocketConstraintData>(param_1);
-    return (hkpConstraintData *)phVar3;
+    phVar2 = hkpConstraintDataUtils_copyAtoms<hkpBallAndSocketConstraintData>(data);
+    return (hkpConstraintData *)phVar2;
   case 1:
-    phVar6 = hkpConstraintDataUtils_copyAtoms<hkpHingeConstraintData>(param_1);
-    return (hkpConstraintData *)phVar6;
+    phVar5 = hkpConstraintDataUtils_copyAtoms<hkpHingeConstraintData>(data);
+    return (hkpConstraintData *)phVar5;
   case 2:
-    phVar17 = (hkp6DofConstraintData *)
-              hkpConstraintDataUtils_copyAtoms<hkpLimitedHingeConstraintData>(param_1);
-    phVar18 = (hkpConstraintMotor *)
-              (phVar17->m_blueprints).m_transforms.m_transformB.m_translation.m_quad.m128_u64[1];
+    phVar16 = (hkp6DofConstraintData *)
+              hkpConstraintDataUtils_copyAtoms<hkpLimitedHingeConstraintData>(data);
+    phVar17 = (hkpConstraintMotor *)
+              (phVar16->m_blueprints).m_transforms.m_transformB.m_translation.m_quad.m128_u64[1];
     break;
   case 3:
-    this = hkpConstraintDataUtils_copyAtoms<hkpPointToPathConstraintData>(param_1);
-    phVar1 = (hkpParametricCurve *)param_1[2]._padding_;
-    this_00 = (hkReferencedObject *)(**(code **)(*(longlong *)phVar1 + 0x68))(phVar1);
-    hkpPointToPathConstraintData::setPath(this,phVar1);
+    this = hkpConstraintDataUtils_copyAtoms<hkpPointToPathConstraintData>(data);
+    path = (hkpParametricCurve *)data[2]._padding_;
+    this_00 = (hkReferencedObject *)(**(code **)(*(longlong *)path + 0x68))(path);
+    hkpPointToPathConstraintData::setPath(this,path);
     hkReferencedObject::removeReference(this_00);
     return (hkpConstraintData *)this;
   default:
     return (hkpConstraintData *)0x0;
   case 6:
-    phVar17 = (hkp6DofConstraintData *)
-              hkpConstraintDataUtils_copyAtoms<hkpPrismaticConstraintData>(param_1);
-    phVar18 = *(hkpConstraintMotor **)
-               &(phVar17->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x28;
+    phVar16 = (hkp6DofConstraintData *)
+              hkpConstraintDataUtils_copyAtoms<hkpPrismaticConstraintData>(data);
+    phVar17 = *(hkpConstraintMotor **)
+               &(phVar16->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x28;
     break;
   case 7:
-    phVar17 = (hkp6DofConstraintData *)
-              hkpConstraintDataUtils_copyAtoms<hkpRagdollConstraintData>(param_1);
-    phVar18 = hkpRagdollConstraintData::getTwistMotor((hkpRagdollConstraintData *)phVar17);
-    if (phVar18 != (hkpConstraintMotor *)0x0) {
-      hkReferencedObject::addReference((hkReferencedObject *)phVar18);
+    phVar16 = (hkp6DofConstraintData *)
+              hkpConstraintDataUtils_copyAtoms<hkpRagdollConstraintData>(data);
+    phVar17 = hkpRagdollConstraintData::getTwistMotor((hkpRagdollConstraintData *)phVar16);
+    if (phVar17 != (hkpConstraintMotor *)0x0) {
+      hkReferencedObject::addReference((hkReferencedObject *)phVar17);
     }
-    phVar18 = hkpRagdollConstraintData::getConeMotor((hkpRagdollConstraintData *)phVar17);
-    if (phVar18 != (hkpConstraintMotor *)0x0) {
-      hkReferencedObject::addReference((hkReferencedObject *)phVar18);
+    phVar17 = hkpRagdollConstraintData::getConeMotor((hkpRagdollConstraintData *)phVar16);
+    if (phVar17 != (hkpConstraintMotor *)0x0) {
+      hkReferencedObject::addReference((hkReferencedObject *)phVar17);
     }
-    phVar18 = hkpRagdollConstraintData::getPlaneMotor((hkpRagdollConstraintData *)phVar17);
-    if (phVar18 == (hkpConstraintMotor *)0x0) {
-      return (hkpConstraintData *)phVar17;
+    phVar17 = hkpRagdollConstraintData::getPlaneMotor((hkpRagdollConstraintData *)phVar16);
+    if (phVar17 == (hkpConstraintMotor *)0x0) {
+      return (hkpConstraintData *)phVar16;
     }
-    hkReferencedObject::addReference((hkReferencedObject *)phVar18);
-    return (hkpConstraintData *)phVar17;
+    hkReferencedObject::addReference((hkReferencedObject *)phVar17);
+    return (hkpConstraintData *)phVar16;
   case 8:
-    phVar7 = hkpConstraintDataUtils_copyAtoms<hkpStiffSpringConstraintData>(param_1);
-    return (hkpConstraintData *)phVar7;
+    phVar6 = hkpConstraintDataUtils_copyAtoms<hkpStiffSpringConstraintData>(data);
+    return (hkpConstraintData *)phVar6;
   case 9:
-    phVar8 = hkpConstraintDataUtils_copyAtoms<hkpWheelConstraintData>(param_1);
-    return (hkpConstraintData *)phVar8;
+    phVar7 = hkpConstraintDataUtils_copyAtoms<hkpWheelConstraintData>(data);
+    return (hkpConstraintData *)phVar7;
   case 0xc:
   case 0xd:
                     /* WARNING: Could not recover jumptable at 0x000143085cdf. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    phVar19 = (hkpConstraintData *)(**(code **)(param_1->_padding_ + 0xe0))(param_1);
-    return phVar19;
+    phVar18 = (hkpConstraintData *)(**(code **)(data->_padding_ + 0xe0))(data);
+    return phVar18;
   case 0xe:
-    phVar9 = hkpConstraintDataUtils_copyAtoms<hkpPointToPlaneConstraintData>(param_1);
-    return (hkpConstraintData *)phVar9;
+    phVar8 = hkpConstraintDataUtils_copyAtoms<hkpPointToPlaneConstraintData>(data);
+    return (hkpConstraintData *)phVar8;
   case 0xf:
-    phVar10 = hkpConstraintDataUtils_copyAtoms<hkpPulleyConstraintData>(param_1);
-    return (hkpConstraintData *)phVar10;
+    phVar9 = hkpConstraintDataUtils_copyAtoms<hkpPulleyConstraintData>(data);
+    return (hkpConstraintData *)phVar9;
   case 0x10:
-    phVar13 = hkpConstraintDataUtils_copyAtoms<hkpRotationalConstraintData>(param_1);
-    return (hkpConstraintData *)phVar13;
-  case 0x12:
-    phVar11 = hkpConstraintDataUtils_copyAtoms<hkpHingeLimitsData>(param_1);
-    return (hkpConstraintData *)phVar11;
-  case 0x13:
-    phVar12 = hkpConstraintDataUtils_copyAtoms<hkpRagdollLimitsData>(param_1);
+    phVar12 = hkpConstraintDataUtils_copyAtoms<hkpRotationalConstraintData>(data);
     return (hkpConstraintData *)phVar12;
+  case 0x12:
+    phVar10 = hkpConstraintDataUtils_copyAtoms<hkpHingeLimitsData>(data);
+    return (hkpConstraintData *)phVar10;
+  case 0x13:
+    phVar11 = hkpConstraintDataUtils_copyAtoms<hkpRagdollLimitsData>(data);
+    return (hkpConstraintData *)phVar11;
   case 0x15:
-    phVar16 = hkpConstraintDataUtils_copyAtoms<hkpRackAndPinionConstraintData>(param_1);
-    return (hkpConstraintData *)phVar16;
-  case 0x16:
-    phVar15 = hkpConstraintDataUtils_copyAtoms<hkpCogWheelConstraintData>(param_1);
+    phVar15 = hkpConstraintDataUtils_copyAtoms<hkpRackAndPinionConstraintData>(data);
     return (hkpConstraintData *)phVar15;
+  case 0x16:
+    phVar14 = hkpConstraintDataUtils_copyAtoms<hkpCogWheelConstraintData>(data);
+    return (hkpConstraintData *)phVar14;
   case 0x17:
-    phVar4 = hkpConstraintDataUtils_copyAtoms<hkpFixedConstraintData>(param_1);
-    return (hkpConstraintData *)phVar4;
+    phVar3 = hkpConstraintDataUtils_copyAtoms<hkpFixedConstraintData>(data);
+    return (hkpConstraintData *)phVar3;
   case 0x18:
-    phVar5 = hkpConstraintDataUtils_copyAtoms<hkpDeformableFixedConstraintData>(param_1);
-    return (hkpConstraintData *)phVar5;
+    phVar4 = hkpConstraintDataUtils_copyAtoms<hkpDeformableFixedConstraintData>(data);
+    return (hkpConstraintData *)phVar4;
   case 0x19:
-    phVar17 = (hkp6DofConstraintData *)
-              hkpConstraintDataUtils_copyAtoms<hkpLinearClearanceConstraintData>(param_1);
-    phVar18 = *(hkpConstraintMotor **)
-               &(phVar17->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x28;
+    phVar16 = (hkp6DofConstraintData *)
+              hkpConstraintDataUtils_copyAtoms<hkpLinearClearanceConstraintData>(data);
+    phVar17 = *(hkpConstraintMotor **)
+               &(phVar16->m_blueprints).m_transforms.m_transformB.m_rotation.field_0x28;
     break;
   case 0x1a:
-    phVar14 = hkpConstraintDataUtils_copyAtoms<hkpAngularFrictionConstraintData>(param_1);
-    return (hkpConstraintData *)phVar14;
+    phVar13 = hkpConstraintDataUtils_copyAtoms<hkpAngularFrictionConstraintData>(data);
+    return (hkpConstraintData *)phVar13;
   case 0x1b:
-    phVar17 = hkpConstraintDataUtils_copyAtoms2((hkp6DofConstraintData *)param_1);
-    phVar18 = hkp6DofConstraintData::getAngularMotor(phVar17,MOTOR_SWING0);
-    if (phVar18 != (hkpConstraintMotor *)0x0) {
-      hkReferencedObject::addReference((hkReferencedObject *)phVar18);
+    phVar16 = hkpConstraintDataUtils_copyAtoms2((hkp6DofConstraintData *)data);
+    phVar17 = hkp6DofConstraintData::getAngularMotor(phVar16,MOTOR_SWING0);
+    if (phVar17 != (hkpConstraintMotor *)0x0) {
+      hkReferencedObject::addReference((hkReferencedObject *)phVar17);
     }
-    phVar18 = hkp6DofConstraintData::getAngularMotor(phVar17,MOTOR_SWING1);
-    if (phVar18 != (hkpConstraintMotor *)0x0) {
-      hkReferencedObject::addReference((hkReferencedObject *)phVar18);
+    phVar17 = hkp6DofConstraintData::getAngularMotor(phVar16,MOTOR_SWING1);
+    if (phVar17 != (hkpConstraintMotor *)0x0) {
+      hkReferencedObject::addReference((hkReferencedObject *)phVar17);
     }
-    phVar18 = hkp6DofConstraintData::getAngularMotor(phVar17,MOTOR_TWIST);
-    if (phVar18 != (hkpConstraintMotor *)0x0) {
-      hkReferencedObject::addReference((hkReferencedObject *)phVar18);
+    phVar17 = hkp6DofConstraintData::getAngularMotor(phVar16,MOTOR_TWIST);
+    if (phVar17 != (hkpConstraintMotor *)0x0) {
+      hkReferencedObject::addReference((hkReferencedObject *)phVar17);
     }
-    phVar18 = (phVar17->m_blueprints).m_linearMotor0.m_motor;
-    if (phVar18 != (hkpConstraintMotor *)0x0) {
-      hkReferencedObject::addReference((hkReferencedObject *)phVar18);
+    phVar17 = (phVar16->m_blueprints).m_linearMotor0.m_motor;
+    if (phVar17 != (hkpConstraintMotor *)0x0) {
+      hkReferencedObject::addReference((hkReferencedObject *)phVar17);
     }
-    phVar18 = (phVar17->m_blueprints).m_linearMotor1.m_motor;
-    if (phVar18 != (hkpConstraintMotor *)0x0) {
-      hkReferencedObject::addReference((hkReferencedObject *)phVar18);
+    phVar17 = (phVar16->m_blueprints).m_linearMotor1.m_motor;
+    if (phVar17 != (hkpConstraintMotor *)0x0) {
+      hkReferencedObject::addReference((hkReferencedObject *)phVar17);
     }
-    phVar18 = (phVar17->m_blueprints).m_linearMotor2.m_motor;
+    phVar17 = (phVar16->m_blueprints).m_linearMotor2.m_motor;
   }
-  if (phVar18 != (hkpConstraintMotor *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)phVar18);
+  if (phVar17 != (hkpConstraintMotor *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)phVar17);
   }
-  return (hkpConstraintData *)phVar17;
+  return (hkpConstraintData *)phVar16;
 }
 
 
@@ -2547,7 +2535,7 @@ hkpConstraintData * __cdecl hkpConstraintDataUtils::deepClone(hkpConstraintData 
 
 void __cdecl
 hkpConstraintDataUtils::transformPivot
-          (hkpConstraintData *param_1,hkTransformf *param_2,Pivot param_3)
+          (hkpConstraintData *data,hkTransformf *extraTransform,Pivot pivotId)
 
 {
   float *pfVar1;
@@ -2580,22 +2568,22 @@ hkpConstraintDataUtils::transformPivot
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  while ((iVar2 = (**(code **)(((hkp6DofConstraintData *)param_1)->_padding_ + 0x18))(param_1),
+  while ((iVar2 = (**(code **)(((hkp6DofConstraintData *)data)->_padding_ + 0x18))(data),
          iVar2 == 0xd ||
-         (iVar2 = (**(code **)(((hkp6DofConstraintData *)param_1)->_padding_ + 0x18))(param_1),
+         (iVar2 = (**(code **)(((hkp6DofConstraintData *)data)->_padding_ + 0x18))(data),
          iVar2 == 0xc))) {
-    param_1 = (hkpConstraintData *)
-              (**(code **)(((hkp6DofConstraintData *)param_1)->_padding_ + 0xd0))(param_1);
+    data = (hkpConstraintData *)
+           (**(code **)(((hkp6DofConstraintData *)data)->_padding_ + 0xd0))(data);
   }
-  if (param_3 == PIVOT_A) {
-    local_f8.m128_u64[0] = *(undefined8 *)&param_2->m_rotation;
-    local_f8.m128_u64[1] = *(undefined8 *)&(param_2->m_rotation).field_0x8;
-    uStack_e8 = *(ulong64 *)&(param_2->m_rotation).field_0x10;
-    uStack_e0 = *(ulong64 *)&(param_2->m_rotation).field_0x18;
-    local_d8 = *(ulong64 *)&(param_2->m_rotation).field_0x20;
-    uStack_d0 = *(ulong64 *)&(param_2->m_rotation).field_0x28;
-    uStack_c8 = (param_2->m_translation).m_quad.m128_u64[0];
-    uStack_c0 = (param_2->m_translation).m_quad.m128_u64[1];
+  if (pivotId == PIVOT_A) {
+    local_f8.m128_u64[0] = *(undefined8 *)&extraTransform->m_rotation;
+    local_f8.m128_u64[1] = *(undefined8 *)&(extraTransform->m_rotation).field_0x8;
+    uStack_e8 = *(ulong64 *)&(extraTransform->m_rotation).field_0x10;
+    uStack_e0 = *(ulong64 *)&(extraTransform->m_rotation).field_0x18;
+    local_d8 = *(ulong64 *)&(extraTransform->m_rotation).field_0x20;
+    uStack_d0 = *(ulong64 *)&(extraTransform->m_rotation).field_0x28;
+    uStack_c8 = (extraTransform->m_translation).m_quad.m128_u64[0];
+    uStack_c0 = (extraTransform->m_translation).m_quad.m128_u64[1];
     local_138.m128_u64[0] = g_vectorfConstants[0x20].m128_u64[0];
     local_138.m128_u64[1] = g_vectorfConstants[0x20].m128_u64[1];
     uStack_128 = g_vectorfConstants[0x21].m128_u64[0];
@@ -2614,85 +2602,85 @@ hkpConstraintDataUtils::transformPivot
     uStack_d0 = g_vectorfConstants[0x22].m128_u64[1];
     uStack_c8 = g_vectorfConstants[0x23].m128_u64[0];
     uStack_c0 = g_vectorfConstants[0x23].m128_u64[1];
-    local_138.m128_u64[0] = *(undefined8 *)&param_2->m_rotation;
-    local_138.m128_u64[1] = *(undefined8 *)&(param_2->m_rotation).field_0x8;
-    uStack_128 = *(ulong64 *)&(param_2->m_rotation).field_0x10;
-    uStack_120 = *(ulong64 *)&(param_2->m_rotation).field_0x18;
-    local_118 = *(ulong64 *)&(param_2->m_rotation).field_0x20;
-    uStack_110 = *(ulong64 *)&(param_2->m_rotation).field_0x28;
-    uStack_108 = (param_2->m_translation).m_quad.m128_u64[0];
-    uStack_100 = (param_2->m_translation).m_quad.m128_u64[1];
+    local_138.m128_u64[0] = *(undefined8 *)&extraTransform->m_rotation;
+    local_138.m128_u64[1] = *(undefined8 *)&(extraTransform->m_rotation).field_0x8;
+    uStack_128 = *(ulong64 *)&(extraTransform->m_rotation).field_0x10;
+    uStack_120 = *(ulong64 *)&(extraTransform->m_rotation).field_0x18;
+    local_118 = *(ulong64 *)&(extraTransform->m_rotation).field_0x20;
+    uStack_110 = *(ulong64 *)&(extraTransform->m_rotation).field_0x28;
+    uStack_108 = (extraTransform->m_translation).m_quad.m128_u64[0];
+    uStack_100 = (extraTransform->m_translation).m_quad.m128_u64[1];
   }
-  uVar3 = (**(code **)(((hkp6DofConstraintData *)param_1)->_padding_ + 0x18))(param_1);
+  uVar3 = (**(code **)(((hkp6DofConstraintData *)data)->_padding_ + 0x18))(data);
   switch(uVar3) {
   case 0:
     hkVector4f::setTransformedPos
               ((hkVector4f *)
-               ((((hkp6DofConstraintData *)param_1)->m_blueprints).m_ellipticalMinMax + 2),
+               ((((hkp6DofConstraintData *)data)->m_blueprints).m_ellipticalMinMax + 2),
                (hkTransformf *)&local_f8,
                (hkVector4f *)
-               ((((hkp6DofConstraintData *)param_1)->m_blueprints).m_ellipticalMinMax + 2));
+               ((((hkp6DofConstraintData *)data)->m_blueprints).m_ellipticalMinMax + 2));
     hkVector4f::setTransformedPos
-              ((hkVector4f *)&(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms,
+              ((hkVector4f *)&(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms,
                (hkTransformf *)&local_138,
-               (hkVector4f *)&(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms);
+               (hkVector4f *)&(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms);
     hkpBallAndSocketConstraintData::setInBodySpace
-              ((hkpBallAndSocketConstraintData *)param_1,
+              ((hkpBallAndSocketConstraintData *)data,
                (hkVector4f *)
-               ((((hkp6DofConstraintData *)param_1)->m_blueprints).m_ellipticalMinMax + 2),
-               (hkVector4f *)&(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms);
+               ((((hkp6DofConstraintData *)data)->m_blueprints).m_ellipticalMinMax + 2),
+               (hkVector4f *)&(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms);
     break;
   case 1:
     hStack_b8.m_rotation._32_8_ =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation;
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation;
     hStack_b8.m_rotation._40_8_ =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x8;
     hStack_b8.m_translation.m_quad.m128_u64[0] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x10;
     hStack_b8.m_translation.m_quad.m128_u64[1] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x18;
     _Stack_198.m128_u64[0] =
-         *(undefined8 *)((((hkp6DofConstraintData *)param_1)->m_blueprints).m_ellipticalMinMax + 2);
-    _Stack_198.m128_u64[1] = (((hkp6DofConstraintData *)param_1)->m_blueprints)._padding_;
+         *(undefined8 *)((((hkp6DofConstraintData *)data)->m_blueprints).m_ellipticalMinMax + 2);
+    _Stack_198.m128_u64[1] = (((hkp6DofConstraintData *)data)->m_blueprints)._padding_;
     hStack_b8.m_rotation._16_8_ =
-         (((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms._padding_;
+         (((hkp6DofConstraintData *)data)->m_blueprints).m_transforms._padding_;
     hStack_b8.m_rotation._24_8_ =
-         (((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms._padding_;
+         (((hkp6DofConstraintData *)data)->m_blueprints).m_transforms._padding_;
     _Stack_188.m128_u64[0] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x20;
     _Stack_188.m128_u64[1] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x28;
     hStack_78.m_rotation._16_8_ =
-         (((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_translation.
+         (((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_translation.
          m_quad.m128_u64[0];
     hStack_78.m_rotation._24_8_ =
-         (((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_translation.
+         (((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_translation.
          m_quad.m128_u64[1];
     hStack_78.m_rotation._32_8_ =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformB.m_rotation;
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformB.m_rotation;
     hStack_78.m_rotation._40_8_ =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformB.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformB.m_rotation.
            field_0x8;
     hStack_78.m_translation.m_quad.m128_u64[0] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformB.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformB.m_rotation.
            field_0x10;
     hStack_78.m_translation.m_quad.m128_u64[1] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformB.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformB.m_rotation.
            field_0x18;
     hStack_b8.m_rotation._0_8_ = _Stack_198.m128_u64[0];
     hStack_b8.m_rotation._8_8_ = _Stack_198.m128_u64[1];
@@ -2709,60 +2697,58 @@ hkpConstraintDataUtils::transformPivot
               ((hkVector4f *)&_Stack_188,(hkMatrix3Impl<float> *)&local_138,
                (hkVector4f *)&_Stack_188);
     hkpHingeConstraintData::setInBodySpace
-              ((hkpHingeConstraintData *)param_1,&hStack_b8.m_translation,&hStack_78.m_translation,
+              ((hkpHingeConstraintData *)data,&hStack_b8.m_translation,&hStack_78.m_translation,
                (hkVector4f *)&_Stack_198,(hkVector4f *)&_Stack_188);
     break;
   case 2:
     _Stack_168.m128_u64[0] =
-         *(undefined8 *)((((hkp6DofConstraintData *)param_1)->m_blueprints).m_ellipticalMinMax + 2);
-    _Stack_168.m128_u64[1] = (((hkp6DofConstraintData *)param_1)->m_blueprints)._padding_;
-    _Stack_188.m128_u64[0] =
-         (((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms._padding_;
-    _Stack_188.m128_u64[1] =
-         (((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms._padding_;
+         *(undefined8 *)((((hkp6DofConstraintData *)data)->m_blueprints).m_ellipticalMinMax + 2);
+    _Stack_168.m128_u64[1] = (((hkp6DofConstraintData *)data)->m_blueprints)._padding_;
+    _Stack_188.m128_u64[0] = (((hkp6DofConstraintData *)data)->m_blueprints).m_transforms._padding_;
+    _Stack_188.m128_u64[1] = (((hkp6DofConstraintData *)data)->m_blueprints).m_transforms._padding_;
     _Stack_178.m128_u64[0] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x20;
     _Stack_178.m128_u64[1] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x28;
     _Stack_198.m128_u64[0] =
-         (((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_translation.
+         (((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_translation.
          m_quad.m128_u64[0];
     _Stack_198.m128_u64[1] =
-         (((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_translation.
+         (((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_translation.
          m_quad.m128_u64[1];
     hStack_78.m_rotation._32_8_ =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation;
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation;
     hStack_78.m_rotation._40_8_ =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x8;
     hStack_78.m_translation.m_quad.m128_u64[0] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x10;
     hStack_78.m_translation.m_quad.m128_u64[1] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x18;
     hStack_b8.m_rotation._32_8_ =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformB.m_rotation;
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformB.m_rotation;
     hStack_b8.m_rotation._40_8_ =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformB.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformB.m_rotation.
            field_0x8;
     hStack_b8.m_translation.m_quad.m128_u64[0] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformB.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformB.m_rotation.
            field_0x10;
     hStack_b8.m_translation.m_quad.m128_u64[1] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformB.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformB.m_rotation.
            field_0x18;
     hStack_b8.m_rotation._0_8_ = _Stack_178.m128_u64[0];
     hStack_b8.m_rotation._8_8_ = _Stack_178.m128_u64[1];
@@ -2789,47 +2775,45 @@ hkpConstraintDataUtils::transformPivot
               ((hkVector4f *)&_Stack_198,(hkMatrix3Impl<float> *)&local_138,
                (hkVector4f *)&_Stack_198);
     hkpLimitedHingeConstraintData::setInBodySpace
-              ((hkpLimitedHingeConstraintData *)param_1,&hStack_78.m_translation,
+              ((hkpLimitedHingeConstraintData *)data,&hStack_78.m_translation,
                &hStack_b8.m_translation,(hkVector4f *)&_Stack_168,(hkVector4f *)&_Stack_178,
                (hkVector4f *)&_Stack_188,(hkVector4f *)&_Stack_198);
     break;
   case 6:
     _Stack_188.m128_u64[0] =
-         *(undefined8 *)((((hkp6DofConstraintData *)param_1)->m_blueprints).m_ellipticalMinMax + 2);
-    _Stack_188.m128_u64[1] = (((hkp6DofConstraintData *)param_1)->m_blueprints)._padding_;
-    _Stack_178.m128_u64[0] =
-         (((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms._padding_;
-    _Stack_178.m128_u64[1] =
-         (((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms._padding_;
+         *(undefined8 *)((((hkp6DofConstraintData *)data)->m_blueprints).m_ellipticalMinMax + 2);
+    _Stack_188.m128_u64[1] = (((hkp6DofConstraintData *)data)->m_blueprints)._padding_;
+    _Stack_178.m128_u64[0] = (((hkp6DofConstraintData *)data)->m_blueprints).m_transforms._padding_;
+    _Stack_178.m128_u64[1] = (((hkp6DofConstraintData *)data)->m_blueprints).m_transforms._padding_;
     _Stack_198.m128_u64[0] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x20;
     _Stack_198.m128_u64[1] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x28;
     _Stack_168.m128_u64[0] =
-         (((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_translation.
+         (((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_translation.
          m_quad.m128_u64[0];
     _Stack_168.m128_u64[1] =
-         (((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_translation.
+         (((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_translation.
          m_quad.m128_u64[1];
     _Stack_148.m128_u64[1] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x18;
     _Stack_148.m128_u64[0] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x10;
     _Stack_158.m128_u64[1] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformB.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformB.m_rotation.
            field_0x18;
     _Stack_158.m128_u64[0] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformB.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformB.m_rotation.
            field_0x10;
     hkVector4f::setTransformedPos
               ((hkVector4f *)&_Stack_148,(hkTransformf *)&local_f8,(hkVector4f *)&_Stack_148);
@@ -2848,47 +2832,45 @@ hkpConstraintDataUtils::transformPivot
               ((hkVector4f *)&_Stack_168,(hkMatrix3Impl<float> *)&local_138,
                (hkVector4f *)&_Stack_168);
     hkpPrismaticConstraintData::setInBodySpace
-              ((hkpPrismaticConstraintData *)param_1,(hkVector4f *)&_Stack_148,
+              ((hkpPrismaticConstraintData *)data,(hkVector4f *)&_Stack_148,
                (hkVector4f *)&_Stack_158,(hkVector4f *)&_Stack_188,(hkVector4f *)&_Stack_198,
                (hkVector4f *)&_Stack_178,(hkVector4f *)&_Stack_168);
     break;
   case 7:
     _Stack_158.m128_u64[0] =
-         *(undefined8 *)((((hkp6DofConstraintData *)param_1)->m_blueprints).m_ellipticalMinMax + 2);
-    _Stack_158.m128_u64[1] = (((hkp6DofConstraintData *)param_1)->m_blueprints)._padding_;
-    _Stack_178.m128_u64[0] =
-         (((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms._padding_;
-    _Stack_178.m128_u64[1] =
-         (((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms._padding_;
+         *(undefined8 *)((((hkp6DofConstraintData *)data)->m_blueprints).m_ellipticalMinMax + 2);
+    _Stack_158.m128_u64[1] = (((hkp6DofConstraintData *)data)->m_blueprints)._padding_;
+    _Stack_178.m128_u64[0] = (((hkp6DofConstraintData *)data)->m_blueprints).m_transforms._padding_;
+    _Stack_178.m128_u64[1] = (((hkp6DofConstraintData *)data)->m_blueprints).m_transforms._padding_;
     _Stack_148.m128_u64[0] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x20;
     _Stack_148.m128_u64[1] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x28;
     _Stack_168.m128_u64[0] =
-         (((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_translation.
+         (((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_translation.
          m_quad.m128_u64[0];
     _Stack_168.m128_u64[1] =
-         (((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_translation.
+         (((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_translation.
          m_quad.m128_u64[1];
     _Stack_188.m128_u64[1] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x18;
     _Stack_188.m128_u64[0] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x10;
     _Stack_198.m128_u64[1] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformB.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformB.m_rotation.
            field_0x18;
     _Stack_198.m128_u64[0] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformB.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformB.m_rotation.
            field_0x10;
     hkVector4f::setTransformedPos
               ((hkVector4f *)&_Stack_188,(hkTransformf *)&local_f8,(hkVector4f *)&_Stack_188);
@@ -2907,87 +2889,83 @@ hkpConstraintDataUtils::transformPivot
               ((hkVector4f *)&_Stack_148,(hkMatrix3Impl<float> *)&local_138,
                (hkVector4f *)&_Stack_148);
     hkpRagdollConstraintData::setInBodySpace
-              ((hkpRagdollConstraintData *)param_1,(hkVector4f *)&_Stack_188,
-               (hkVector4f *)&_Stack_198,(hkVector4f *)&_Stack_178,(hkVector4f *)&_Stack_168,
-               (hkVector4f *)&_Stack_158,(hkVector4f *)&_Stack_148);
+              ((hkpRagdollConstraintData *)data,(hkVector4f *)&_Stack_188,(hkVector4f *)&_Stack_198,
+               (hkVector4f *)&_Stack_178,(hkVector4f *)&_Stack_168,(hkVector4f *)&_Stack_158,
+               (hkVector4f *)&_Stack_148);
     break;
   case 8:
     _Stack_148.m128_u64[0] =
-         *(undefined8 *)((((hkp6DofConstraintData *)param_1)->m_blueprints).m_ellipticalMinMax + 2);
-    _Stack_148.m128_u64[1] = (((hkp6DofConstraintData *)param_1)->m_blueprints)._padding_;
-    _Stack_158.m128_u64[0] =
-         (((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms._padding_;
-    _Stack_158.m128_u64[1] =
-         (((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms._padding_;
+         *(undefined8 *)((((hkp6DofConstraintData *)data)->m_blueprints).m_ellipticalMinMax + 2);
+    _Stack_148.m128_u64[1] = (((hkp6DofConstraintData *)data)->m_blueprints)._padding_;
+    _Stack_158.m128_u64[0] = (((hkp6DofConstraintData *)data)->m_blueprints).m_transforms._padding_;
+    _Stack_158.m128_u64[1] = (((hkp6DofConstraintData *)data)->m_blueprints).m_transforms._padding_;
     uVar3 = *(undefined4 *)
-             &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.
-              m_rotation.field_0x24;
+             &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
+              field_0x24;
     uVar4 = *(undefined4 *)
-             &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.
-              m_rotation.field_0x20;
+             &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
+              field_0x20;
     hkVector4f::setTransformedPos
               ((hkVector4f *)&_Stack_148,(hkTransformf *)&local_f8,(hkVector4f *)&_Stack_148);
     hkVector4f::setTransformedPos
               ((hkVector4f *)&_Stack_158,(hkTransformf *)&local_138,(hkVector4f *)&_Stack_158);
     *(undefined4 *)
-     &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+     &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
       field_0x20 = uVar4;
     *(undefined4 *)
-     &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+     &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
       field_0x24 = uVar3;
-    *(ulong64 *)((((hkp6DofConstraintData *)param_1)->m_blueprints).m_ellipticalMinMax + 2) =
+    *(ulong64 *)((((hkp6DofConstraintData *)data)->m_blueprints).m_ellipticalMinMax + 2) =
          _Stack_148.m128_u64[0];
-    (((hkp6DofConstraintData *)param_1)->m_blueprints)._padding_ = _Stack_148.m128_u64[1];
-    (((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms._padding_ =
-         _Stack_158.m128_u64[0];
-    (((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms._padding_ =
-         _Stack_158.m128_u64[1];
+    (((hkp6DofConstraintData *)data)->m_blueprints)._padding_ = _Stack_148.m128_u64[1];
+    (((hkp6DofConstraintData *)data)->m_blueprints).m_transforms._padding_ = _Stack_158.m128_u64[0];
+    (((hkp6DofConstraintData *)data)->m_blueprints).m_transforms._padding_ = _Stack_158.m128_u64[1];
     break;
   case 9:
     _Stack_158.m128_u64[0] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x20;
     _Stack_158.m128_u64[1] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x28;
     _Stack_198.m128_u64[1] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformB.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformB.m_rotation.
            field_0x18;
     _Stack_198.m128_u64[0] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformB.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformB.m_rotation.
            field_0x10;
     _Stack_178.m128_u64[0] =
-         (((hkp6DofConstraintData *)param_1)->m_blueprints).m_ragdollMotors.m_target_bRca.m_col2.
-         m_quad.m128_u64[0];
+         (((hkp6DofConstraintData *)data)->m_blueprints).m_ragdollMotors.m_target_bRca.m_col2.m_quad
+         .m128_u64[0];
     _Stack_178.m128_u64[1] =
-         (((hkp6DofConstraintData *)param_1)->m_blueprints).m_ragdollMotors.m_target_bRca.m_col2.
-         m_quad.m128_u64[1];
+         (((hkp6DofConstraintData *)data)->m_blueprints).m_ragdollMotors.m_target_bRca.m_col2.m_quad
+         .m128_u64[1];
     _Stack_168.m128_u64[0] =
-         *(undefined8 *)(((hkp6DofConstraintData *)param_1)->m_blueprints).m_angFrictions;
+         *(undefined8 *)(((hkp6DofConstraintData *)data)->m_blueprints).m_angFrictions;
     _Stack_168.m128_u64[1] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_angFrictions[0].m_maxFrictionTorque;
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_angFrictions[0].m_maxFrictionTorque;
     _Stack_188.m128_u64[1] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x18;
     _Stack_188.m128_u64[0] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x10;
     hkVector4f::setTransformedPos
               ((hkVector4f *)&_Stack_188,(hkTransformf *)&local_f8,(hkVector4f *)&_Stack_188);
     hkVector4f::setTransformedPos
               ((hkVector4f *)&_Stack_198,(hkTransformf *)&local_138,(hkVector4f *)&_Stack_198);
     _Stack_148.m128_u64[0] =
-         *(undefined8 *)((((hkp6DofConstraintData *)param_1)->m_blueprints).m_angFrictions + 1);
+         *(undefined8 *)((((hkp6DofConstraintData *)data)->m_blueprints).m_angFrictions + 1);
     _Stack_148.m128_u64[1] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_angFrictions[1].m_maxFrictionTorque;
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_angFrictions[1].m_maxFrictionTorque;
     hkVector4f::setRotatedDir
               ((hkVector4f *)&_Stack_158,(hkMatrix3Impl<float> *)&local_138,
                (hkVector4f *)&_Stack_158);
@@ -3001,30 +2979,30 @@ hkpConstraintDataUtils::transformPivot
               ((hkVector4f *)&_Stack_148,(hkMatrix3Impl<float> *)&local_138,
                (hkVector4f *)&_Stack_148);
     hkpWheelConstraintData::setInBodySpace
-              ((hkpWheelConstraintData *)param_1,(hkVector4f *)&_Stack_188,(hkVector4f *)&_Stack_198
-               ,(hkVector4f *)&_Stack_178,(hkVector4f *)&_Stack_168,(hkVector4f *)&_Stack_158,
+              ((hkpWheelConstraintData *)data,(hkVector4f *)&_Stack_188,(hkVector4f *)&_Stack_198,
+               (hkVector4f *)&_Stack_178,(hkVector4f *)&_Stack_168,(hkVector4f *)&_Stack_158,
                (hkVector4f *)&_Stack_148);
     break;
   case 0xe:
     _Stack_198.m128_u64[0] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x10;
     _Stack_198.m128_u64[1] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x18;
     _Stack_178.m128_u64[0] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformB.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformB.m_rotation.
            field_0x10;
     _Stack_178.m128_u64[1] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformB.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformB.m_rotation.
            field_0x18;
-    pfVar1 = (((hkp6DofConstraintData *)param_1)->m_blueprints).m_ellipticalMinMax +
+    pfVar1 = (((hkp6DofConstraintData *)data)->m_blueprints).m_ellipticalMinMax +
              (ulonglong)
-             (byte)(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformB.
+             (byte)(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformB.
                    m_rotation.field_0x22 * 4 + 0x12;
     _Stack_168.m128_u64[0] = *(undefined8 *)pfVar1;
     _Stack_168.m128_u64[1] = *(undefined8 *)(pfVar1 + 2);
@@ -3036,76 +3014,76 @@ hkpConstraintDataUtils::transformPivot
               ((hkVector4f *)&_Stack_168,(hkMatrix3Impl<float> *)&local_138,
                (hkVector4f *)&_Stack_168);
     hkpPointToPlaneConstraintData::setInBodySpace
-              ((hkpPointToPlaneConstraintData *)param_1,(hkVector4f *)&_Stack_198,
+              ((hkpPointToPlaneConstraintData *)data,(hkVector4f *)&_Stack_198,
                (hkVector4f *)&_Stack_178,(hkVector4f *)&_Stack_168);
     break;
   case 0x17:
     hkTransformf::setMul
               (&hStack_78,(hkTransformf *)&local_f8,
                (hkTransformf *)
-               ((((hkp6DofConstraintData *)param_1)->m_blueprints).m_ellipticalMinMax + 2));
+               ((((hkp6DofConstraintData *)data)->m_blueprints).m_ellipticalMinMax + 2));
     hkTransformf::setMul
               (&hStack_b8,(hkTransformf *)&local_138,
                (hkTransformf *)
-               &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.
-                m_rotation.field_0x20);
-    hkpFixedConstraintData::setInBodySpace((hkpFixedConstraintData *)param_1,&hStack_78,&hStack_b8);
+               &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation
+                .field_0x20);
+    hkpFixedConstraintData::setInBodySpace((hkpFixedConstraintData *)data,&hStack_78,&hStack_b8);
     break;
   case 0x18:
     hkTransformf::setMul
               (&hStack_78,(hkTransformf *)&local_f8,
                (hkTransformf *)
-               ((((hkp6DofConstraintData *)param_1)->m_blueprints).m_ellipticalMinMax + 2));
+               ((((hkp6DofConstraintData *)data)->m_blueprints).m_ellipticalMinMax + 2));
     hkTransformf::setMul
               (&hStack_b8,(hkTransformf *)&local_138,
                (hkTransformf *)
-               &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.
-                m_rotation.field_0x20);
+               &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation
+                .field_0x20);
     hkpDeformableFixedConstraintData::setInBodySpace
-              ((hkpDeformableFixedConstraintData *)param_1,&hStack_78,&hStack_b8);
+              ((hkpDeformableFixedConstraintData *)data,&hStack_78,&hStack_b8);
     break;
   case 0x1b:
     _Stack_178.m128_u64[0] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation;
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation;
     _Stack_178.m128_u64[1] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x8;
     _Stack_158.m128_u64[0] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x10;
     _Stack_158.m128_u64[1] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_rotation.
            field_0x18;
     _Stack_168.m128_u64[0] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformB.m_rotation;
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformB.m_rotation;
     _Stack_168.m128_u64[1] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformB.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformB.m_rotation.
            field_0x8;
     _Stack_148.m128_u64[0] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformB.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformB.m_rotation.
            field_0x10;
     _Stack_148.m128_u64[1] =
          *(undefined8 *)
-          &(((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformB.m_rotation.
+          &(((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformB.m_rotation.
            field_0x18;
     _Stack_188.m128_u64[1] =
-         (((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_translation.
+         (((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_translation.
          m_quad.m128_u64[1];
     _Stack_188.m128_u64[0] =
-         (((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformA.m_translation.
+         (((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformA.m_translation.
          m_quad.m128_u64[0];
     _Stack_198.m128_u64[1] =
-         (((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformB.m_translation.
+         (((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformB.m_translation.
          m_quad.m128_u64[1];
     _Stack_198.m128_u64[0] =
-         (((hkp6DofConstraintData *)param_1)->m_blueprints).m_transforms.m_transformB.m_translation.
+         (((hkp6DofConstraintData *)data)->m_blueprints).m_transforms.m_transformB.m_translation.
          m_quad.m128_u64[0];
     hkVector4f::setTransformedPos
               ((hkVector4f *)&_Stack_188,(hkTransformf *)&local_f8,(hkVector4f *)&_Stack_188);
@@ -3124,10 +3102,10 @@ hkpConstraintDataUtils::transformPivot
               ((hkVector4f *)&_Stack_168,(hkMatrix3Impl<float> *)&local_138,
                (hkVector4f *)&_Stack_168);
     hkp6DofConstraintData::setInBodySpace
-              ((hkp6DofConstraintData *)param_1,(hkVector4f *)&_Stack_188,(hkVector4f *)&_Stack_198,
+              ((hkp6DofConstraintData *)data,(hkVector4f *)&_Stack_188,(hkVector4f *)&_Stack_198,
                (hkVector4f *)&_Stack_178,(hkVector4f *)&_Stack_168,(hkVector4f *)&_Stack_158,
                (hkVector4f *)&_Stack_148);
-    (**(code **)(((hkp6DofConstraintData *)param_1)->_padding_ + 0xb0))(param_1);
+    (**(code **)(((hkp6DofConstraintData *)data)->_padding_ + 0xb0))(data);
   }
   return;
 }
@@ -3135,28 +3113,28 @@ hkpConstraintDataUtils::transformPivot
 
 // 143086900  isMotorActive  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/hkpconstraintdatautils.cpp:1053)
 
-bool __cdecl hkpConstraintDataUtils::isMotorActive(hkpConstraintMotor *param_1)
+bool __cdecl hkpConstraintDataUtils::isMotorActive(hkpConstraintMotor *motor)
 
 {
   float fVar1;
   char cVar2;
   
-  if (param_1 != (hkpConstraintMotor *)0x0) {
-    cVar2 = (param_1->m_type).m_storage;
+  if (motor != (hkpConstraintMotor *)0x0) {
+    cVar2 = (motor->m_type).m_storage;
     if (cVar2 == '\x01') {
-      if (*(float *)&param_1[1]._padding_ == 0.0) {
+      if (*(float *)&motor[1]._padding_ == 0.0) {
         return false;
       }
-      fVar1 = *(float *)((longlong)&param_1[1]._padding_ + 4);
+      fVar1 = *(float *)((longlong)&motor[1]._padding_ + 4);
     }
     else {
       if ((cVar2 != '\x02') && (cVar2 != '\x03')) {
         return false;
       }
-      if (*(float *)&param_1[1]._padding_ == 0.0) {
+      if (*(float *)&motor[1]._padding_ == 0.0) {
         return false;
       }
-      fVar1 = *(float *)((longlong)&param_1[1]._padding_ + 4);
+      fVar1 = *(float *)((longlong)&motor[1]._padding_ + 4);
     }
     if (fVar1 != 0.0) {
       return true;
@@ -3168,61 +3146,62 @@ bool __cdecl hkpConstraintDataUtils::isMotorActive(hkpConstraintMotor *param_1)
 
 // 143086710  hasActiveMotor  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/constraint/data/hkpconstraintdatautils.cpp:1101)
 
-bool __cdecl hkpConstraintDataUtils::hasActiveMotor(hkpConstraintData *param_1)
+bool __cdecl hkpConstraintDataUtils::hasActiveMotor(hkpConstraintData *constraintData)
 
 {
   bool bVar1;
   int iVar2;
   hkpConstraintMotor *phVar3;
-  MotorIndex MVar4;
-  ulonglong uVar5;
-  uint uVar6;
-  ulonglong uVar7;
-  ulong64 *puVar8;
+  MotorIndex index;
+  ulonglong uVar4;
+  uint uVar5;
+  ulonglong uVar6;
+  ulong64 *puVar7;
   
-  if (param_1 != (hkpConstraintData *)0x0) {
-    iVar2 = (**(code **)(param_1->_padding_ + 0x18))();
+  if (constraintData != (hkpConstraintData *)0x0) {
+    iVar2 = (**(code **)(constraintData->_padding_ + 0x18))();
     if (iVar2 == 2) {
-      if ((*(char *)((longlong)&param_1[6]._padding_ + 2) != '\0') &&
-         (bVar1 = isMotorActive((hkpConstraintMotor *)param_1[6]._padding_), bVar1)) {
+      if ((*(char *)((longlong)&constraintData[6]._padding_ + 2) != '\0') &&
+         (bVar1 = isMotorActive((hkpConstraintMotor *)constraintData[6]._padding_), bVar1)) {
         return true;
       }
     }
     else if (iVar2 == 7) {
-      if (*(char *)((longlong)&param_1[6]._padding_ + 2) != '\0') {
-        MVar4 = MOTOR_TWIST;
+      if (*(char *)((longlong)&constraintData[6]._padding_ + 2) != '\0') {
+        index = MOTOR_TWIST;
         do {
-          phVar3 = hkpRagdollConstraintData::getMotor((hkpRagdollConstraintData *)param_1,MVar4);
+          phVar3 = hkpRagdollConstraintData::getMotor
+                             ((hkpRagdollConstraintData *)constraintData,index);
           bVar1 = isMotorActive(phVar3);
           if (bVar1) {
             return true;
           }
-          MVar4 = MVar4 + MOTOR_PLANE;
-        } while ((int)MVar4 < 3);
+          index = index + MOTOR_PLANE;
+        } while ((int)index < 3);
         return false;
       }
     }
     else if (iVar2 == 0x1b) {
-      uVar5 = 0;
-      uVar7 = uVar5;
-      if (*(char *)((longlong)&param_1[7]._padding_ + 2) != '\0') {
+      uVar4 = 0;
+      uVar6 = uVar4;
+      if (*(char *)((longlong)&constraintData[7]._padding_ + 2) != '\0') {
         do {
           phVar3 = hkp6DofConstraintData::getAngularMotor
-                             ((hkp6DofConstraintData *)param_1,(MotorIndex)uVar7);
+                             ((hkp6DofConstraintData *)constraintData,(MotorIndex)uVar6);
           bVar1 = isMotorActive(phVar3);
           if (bVar1) {
             return true;
           }
-          uVar6 = (MotorIndex)uVar7 + MOTOR_SWING0;
-          uVar7 = (ulonglong)uVar6;
-        } while ((int)uVar6 < 3);
+          uVar5 = (MotorIndex)uVar6 + MOTOR_SWING0;
+          uVar6 = (ulonglong)uVar5;
+        } while ((int)uVar5 < 3);
       }
-      puVar8 = &param_1[0x13].m_userData;
-      while ((*(char *)((longlong)puVar8 + -6) == '\0' ||
-             (bVar1 = isMotorActive((hkpConstraintMotor *)*puVar8), !bVar1))) {
-        uVar5 = uVar5 + 1;
-        puVar8 = puVar8 + 4;
-        if (2 < (longlong)uVar5) {
+      puVar7 = &constraintData[0x13].m_userData;
+      while ((*(char *)((longlong)puVar7 + -6) == '\0' ||
+             (bVar1 = isMotorActive((hkpConstraintMotor *)*puVar7), !bVar1))) {
+        uVar4 = uVar4 + 1;
+        puVar7 = puVar7 + 4;
+        if (2 < (longlong)uVar4) {
           return false;
         }
       }
@@ -3237,8 +3216,8 @@ bool __cdecl hkpConstraintDataUtils::hasActiveMotor(hkpConstraintData *param_1)
 
 hkResult __cdecl
 hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
-          (hkpConstraintAtom *param_1,hkpSolverResults *param_2,AppliedImpulses *param_3,
-          bool *param_4,bool *param_5)
+          (hkpConstraintAtom *atomIn,hkpSolverResults *solverResultsIn,
+          AppliedImpulses *appliedImpulses,bool *isInBodyA,bool *isInWorldSpace)
 
 {
   byte bVar1;
@@ -3251,76 +3230,78 @@ hkpConstraintDataUtils::getSolverImpulsesInSolverSpaceFromAtom
   int iVar8;
   float fVar9;
   
-  phVar3 = getVectorComponentFromImpulseStructure(param_1,param_3);
+  phVar3 = getVectorComponentFromImpulseStructure(atomIn,appliedImpulses);
   if (phVar3 == (hkVector4f *)0x0) {
     return (hkResult)-0x7ffbfe00;
   }
-  *param_5 = false;
-  *param_4 = false;
-  switch((param_1->m_type).m_storage) {
+  *isInWorldSpace = false;
+  *isInBodyA = false;
+  switch((atomIn->m_type).m_storage) {
   case 5:
   case 0x18:
   case 0x19:
   case 0x1a:
-    *param_5 = true;
-    (phVar3->m_quad).m128_f32[0] = (phVar3->m_quad).m128_f32[0] + param_2->m_impulseApplied;
-    (phVar3->m_quad).m128_f32[1] = param_2[1].m_impulseApplied + (phVar3->m_quad).m128_f32[1];
-    (phVar3->m_quad).m128_f32[2] = param_2[2].m_impulseApplied + (phVar3->m_quad).m128_f32[2];
+    *isInWorldSpace = true;
+    (phVar3->m_quad).m128_f32[0] = (phVar3->m_quad).m128_f32[0] + solverResultsIn->m_impulseApplied;
+    (phVar3->m_quad).m128_f32[1] =
+         solverResultsIn[1].m_impulseApplied + (phVar3->m_quad).m128_f32[1];
+    (phVar3->m_quad).m128_f32[2] =
+         solverResultsIn[2].m_impulseApplied + (phVar3->m_quad).m128_f32[2];
     return (hkResult)0;
   case 6:
   case 0x14:
   case 0x15:
   case 0x16:
-    *param_5 = true;
-    (phVar3->m_quad).m128_f32[0] = (phVar3->m_quad).m128_f32[0] + param_2->m_impulseApplied;
+    *isInWorldSpace = true;
+    (phVar3->m_quad).m128_f32[0] = (phVar3->m_quad).m128_f32[0] + solverResultsIn->m_impulseApplied;
     return (hkResult)0;
   case 7:
   case 9:
-    bVar1 = param_1->field_0x2;
+    bVar1 = atomIn->field_0x2;
     goto LAB_14308632c;
   default:
     return (hkResult)-0x7ffbfe00;
   case 10:
-    (phVar3->m_quad).m128_f32[(byte)param_1->field_0x3] =
-         (phVar3->m_quad).m128_f32[(byte)param_1->field_0x3] + param_2->m_impulseApplied;
+    (phVar3->m_quad).m128_f32[(byte)atomIn->field_0x3] =
+         (phVar3->m_quad).m128_f32[(byte)atomIn->field_0x3] + solverResultsIn->m_impulseApplied;
     return (hkResult)0;
   case 0xc:
-    uVar7 = ((byte)param_1->field_0x2 + 1) % 3;
+    uVar7 = ((byte)atomIn->field_0x2 + 1) % 3;
     (phVar3->m_quad).m128_f32[(int)uVar7] =
-         param_2->m_impulseApplied + (phVar3->m_quad).m128_f32[(int)uVar7];
-    fVar9 = param_2[1].m_impulseApplied;
-    uVar4 = (ulonglong)(int)(((byte)param_1->field_0x2 + 2) % 3);
+         solverResultsIn->m_impulseApplied + (phVar3->m_quad).m128_f32[(int)uVar7];
+    fVar9 = solverResultsIn[1].m_impulseApplied;
+    uVar4 = (ulonglong)(int)(((byte)atomIn->field_0x2 + 2) % 3);
     goto LAB_143086330;
   case 0xd:
     iVar8 = 0;
-    *param_4 = true;
-    if (param_1->field_0x5 != '\0') {
-      pbVar6 = &param_1->field_0x2;
+    *isInBodyA = true;
+    if (atomIn->field_0x5 != '\0') {
+      pbVar6 = &atomIn->field_0x2;
       do {
         bVar1 = *pbVar6;
         pbVar6 = pbVar6 + 1;
         iVar8 = iVar8 + 1;
         (phVar3->m_quad).m128_f32[bVar1] =
-             (phVar3->m_quad).m128_f32[bVar1] + param_2->m_impulseApplied;
-        param_2 = param_2 + 1;
-      } while (iVar8 < (int)(uint)(byte)param_1->field_0x5);
+             (phVar3->m_quad).m128_f32[bVar1] + solverResultsIn->m_impulseApplied;
+        solverResultsIn = solverResultsIn + 1;
+      } while (iVar8 < (int)(uint)(byte)atomIn->field_0x5);
       return (hkResult)0;
     }
     break;
   case 0xf:
-    *param_4 = true;
-    uVar4 = (ulonglong)(byte)param_1->field_0x3;
-    fVar9 = (phVar3->m_quad).m128_f32[uVar4] + param_2->m_impulseApplied;
+    *isInBodyA = true;
+    uVar4 = (ulonglong)(byte)atomIn->field_0x3;
+    fVar9 = (phVar3->m_quad).m128_f32[uVar4] + solverResultsIn->m_impulseApplied;
     goto LAB_143086336;
   case 0x10:
-    *param_4 = true;
+    *isInBodyA = true;
   case 0xb:
   case 0xe:
   case 0x12:
-    bVar1 = param_1->field_0x3;
+    bVar1 = atomIn->field_0x3;
 LAB_14308632c:
     uVar4 = (ulonglong)bVar1;
-    fVar9 = param_2->m_impulseApplied;
+    fVar9 = solverResultsIn->m_impulseApplied;
 LAB_143086330:
     fVar9 = fVar9 + (phVar3->m_quad).m128_f32[uVar4];
 LAB_143086336:
@@ -3328,36 +3309,40 @@ LAB_143086336:
     return (hkResult)0;
   case 0x11:
     iVar8 = 0;
-    *param_4 = true;
-    if (param_1->field_0x4 != '\0') {
+    *isInBodyA = true;
+    if (atomIn->field_0x4 != '\0') {
       do {
-        pfVar2 = &param_2->m_impulseApplied;
-        param_2 = param_2 + 2;
-        iVar5 = (uint)(byte)param_1->field_0x3 + iVar8;
+        pfVar2 = &solverResultsIn->m_impulseApplied;
+        solverResultsIn = solverResultsIn + 2;
+        iVar5 = (uint)(byte)atomIn->field_0x3 + iVar8;
         iVar8 = iVar8 + 1;
         iVar5 = iVar5 + (iVar5 / 3 + (iVar5 >> 0x1f) +
                         (int)(((longlong)iVar5 / 3 + ((longlong)iVar5 >> 0x3f) & 0xffffffffU) >>
                              0x1f)) * -3;
         (phVar3->m_quad).m128_f32[iVar5] = *pfVar2 + (phVar3->m_quad).m128_f32[iVar5];
-      } while (iVar8 < (int)(uint)(byte)param_1->field_0x4);
+      } while (iVar8 < (int)(uint)(byte)atomIn->field_0x4);
       return (hkResult)0;
     }
     break;
   case 0x13:
-    *param_4 = true;
-    if (*(longlong *)(param_1 + 4) != 0) {
-      (phVar3->m_quad).m128_f32[0] = (phVar3->m_quad).m128_f32[0] + param_2->m_impulseApplied;
+    *isInBodyA = true;
+    if (*(longlong *)(atomIn + 4) != 0) {
+      (phVar3->m_quad).m128_f32[0] =
+           (phVar3->m_quad).m128_f32[0] + solverResultsIn->m_impulseApplied;
     }
-    if (*(longlong *)&param_1[4].field_0x8 != 0) {
-      (phVar3->m_quad).m128_f32[1] = param_2[2].m_impulseApplied + (phVar3->m_quad).m128_f32[1];
+    if (*(longlong *)&atomIn[4].field_0x8 != 0) {
+      (phVar3->m_quad).m128_f32[1] =
+           solverResultsIn[2].m_impulseApplied + (phVar3->m_quad).m128_f32[1];
     }
-    if (*(longlong *)(param_1 + 5) != 0) {
-      (phVar3->m_quad).m128_f32[2] = param_2[4].m_impulseApplied + (phVar3->m_quad).m128_f32[2];
+    if (*(longlong *)(atomIn + 5) != 0) {
+      (phVar3->m_quad).m128_f32[2] =
+           solverResultsIn[4].m_impulseApplied + (phVar3->m_quad).m128_f32[2];
     }
     break;
   case 0x1d:
-    (phVar3->m_quad).m128_f32[1] = param_2->m_impulseApplied + (phVar3->m_quad).m128_f32[1];
-    (phVar3->m_quad).m128_f32[2] = param_2[1].m_impulseApplied + (phVar3->m_quad).m128_f32[2];
+    (phVar3->m_quad).m128_f32[1] = solverResultsIn->m_impulseApplied + (phVar3->m_quad).m128_f32[1];
+    (phVar3->m_quad).m128_f32[2] =
+         solverResultsIn[1].m_impulseApplied + (phVar3->m_quad).m128_f32[2];
     return (hkResult)-0x7ffbfe00;
   }
   return (hkResult)0;
@@ -3368,40 +3353,40 @@ LAB_143086336:
 
 hkVector4f * __cdecl
 hkpConstraintDataUtils::getVectorComponentFromImpulseStructure
-          (hkpConstraintAtom *param_1,AppliedImpulses *param_2)
+          (hkpConstraintAtom *atomIn,AppliedImpulses *appliedImpulses)
 
 {
-  switch((param_1->m_type).m_storage) {
+  switch((atomIn->m_type).m_storage) {
   case 5:
   case 6:
   case 7:
   case 0x14:
-    return (hkVector4f *)param_2;
+    return (hkVector4f *)appliedImpulses;
   default:
     return (hkVector4f *)0x0;
   case 9:
-    return &(param_2->m_limit).m_linear;
+    return &(appliedImpulses->m_limit).m_linear;
   case 10:
-    return &(param_2->m_friction).m_linear;
+    return &(appliedImpulses->m_friction).m_linear;
   case 0xb:
-    return &(param_2->m_motor).m_linear;
+    return &(appliedImpulses->m_motor).m_linear;
   case 0xc:
   case 0xd:
   case 0x15:
   case 0x16:
   case 0x18:
   case 0x1a:
-    return &(param_2->m_homolitic).m_angular;
+    return &(appliedImpulses->m_homolitic).m_angular;
   case 0xe:
   case 0xf:
   case 0x10:
   case 0x1d:
-    return &(param_2->m_limit).m_angular;
+    return &(appliedImpulses->m_limit).m_angular;
   case 0x11:
-    return &(param_2->m_friction).m_angular;
+    return &(appliedImpulses->m_friction).m_angular;
   case 0x12:
   case 0x13:
-    return &(param_2->m_motor).m_angular;
+    return &(appliedImpulses->m_motor).m_angular;
   }
 }
 

@@ -3,11 +3,11 @@
 // 142FF49D0  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/viewers/compositequeryaabb/hknpcompositequeryaabbviewer.cpp:24)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hknpCompositeQueryAabbViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hknpCompositeQueryAabbViewer::registerViewer(hkProcessFactory *factory)
 
 {
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Physics/Rigid Bodies/Advanced/Composite Query AABB",create,
+                    (factory,"Physics/Rigid Bodies/Advanced/Composite Query AABB",create,
                      (hkProcessRegisterFlags)0x0);
   return;
 }
@@ -18,7 +18,7 @@ void __cdecl hknpCompositeQueryAabbViewer::registerViewer(hkProcessFactory *para
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkProcess * __cdecl
-hknpCompositeQueryAabbViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+hknpCompositeQueryAabbViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -33,7 +33,7 @@ hknpCompositeQueryAabbViewer::create(hkArray<hkProcessContext_*,hkContainerHeapA
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x70);
   phVar3 = (hknpCompositeQueryAabbViewer *)0x0;
   if (phVar2 != (hknpCompositeQueryAabbViewer *)0x0) {
-    phVar3 = hknpCompositeQueryAabbViewer(phVar2,param_1);
+    phVar3 = hknpCompositeQueryAabbViewer(phVar2,contexts);
   }
   phVar2 = (hknpCompositeQueryAabbViewer *)&phVar3->field_0x18;
   if (phVar3 == (hknpCompositeQueryAabbViewer *)0x0) {
@@ -48,13 +48,13 @@ hknpCompositeQueryAabbViewer::create(hkArray<hkProcessContext_*,hkContainerHeapA
 hknpCompositeQueryAabbViewer * __thiscall
 hknpCompositeQueryAabbViewer::hknpCompositeQueryAabbViewer
           (hknpCompositeQueryAabbViewer *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkArrayView<hkProcessContext_*> local_18;
   
-  local_18.m_begin = *(hkProcessContext ***)param_1;
-  local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+  local_18.m_begin = *(hkProcessContext ***)contexts;
+  local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
   hknpViewer::hknpViewer((hknpViewer *)this,&local_18);
   *(undefined ***)this = vftable_for_hkReferencedObject_;
   *(undefined ***)&this->field_0x18 = vftable_for_hkProcess_;
@@ -95,17 +95,17 @@ int __thiscall hknpCompositeQueryAabbViewer::getProcessTag(hknpCompositeQueryAab
 
 void __thiscall
 hknpCompositeQueryAabbViewer::worldAddedCallback
-          (hknpCompositeQueryAabbViewer *this,hknpWorld *param_1)
+          (hknpCompositeQueryAabbViewer *this,hknpWorld *world)
 
 {
-  hknpModifier *phVar1;
+  hknpModifier *modifier;
   
-  phVar1 = (hknpModifier *)&this->field_0x68;
+  modifier = (hknpModifier *)&this->field_0x68;
   if (this == (hknpCompositeQueryAabbViewer *)0x0) {
-    phVar1 = (hknpModifier *)0x0;
+    modifier = (hknpModifier *)0x0;
   }
   hknpModifierManager::addModifier
-            (param_1->m_modifierManager,(hknpCollisionFlags)0x8,phVar1,PRIORITY_LOWER);
+            (world->m_modifierManager,(hknpCollisionFlags)0x8,modifier,PRIORITY_LOWER);
   return;
 }
 
@@ -116,16 +116,16 @@ hknpCompositeQueryAabbViewer::worldAddedCallback
 
 void __thiscall
 hknpCompositeQueryAabbViewer::worldRemovedCallback
-          (hknpCompositeQueryAabbViewer *this,hknpWorld *param_1)
+          (hknpCompositeQueryAabbViewer *this,hknpWorld *world)
 
 {
-  hknpModifier *phVar1;
+  hknpModifier *modifier;
   
-  phVar1 = (hknpModifier *)&this->field_0x68;
+  modifier = (hknpModifier *)&this->field_0x68;
   if (this == (hknpCompositeQueryAabbViewer *)0x0) {
-    phVar1 = (hknpModifier *)0x0;
+    modifier = (hknpModifier *)0x0;
   }
-  hknpModifierManager::removeModifier(param_1->m_modifierManager,phVar1);
+  hknpModifierManager::removeModifier(world->m_modifierManager,modifier);
   return;
 }
 
@@ -148,11 +148,11 @@ int __thiscall hknpCompositeQueryAabbViewer::getEnabledFunctions(hknpCompositeQu
 
 int __thiscall
 hknpCompositeQueryAabbViewer::postCompositeQueryAabb
-          (hknpCompositeQueryAabbViewer *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpAabbQuery *param_3,hknpShapeQueryInfo *param_4,
-          hknpShapeQueryInfo *param_5,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *param_6,int param_7,
-          int param_8)
+          (hknpCompositeQueryAabbViewer *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpAabbQuery *aabbQuery,
+          hknpShapeQueryInfo *queryShapeInfo,hknpShapeQueryInfo *targetShapeInfo,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *keys,int numKeys,
+          int maxNumKeys)
 
 {
   hkTransformf *this_00;
@@ -163,8 +163,8 @@ hknpCompositeQueryAabbViewer::postCompositeQueryAabb
   hknpTriangleShape *phVar5;
   ulonglong uVar6;
   undefined1 auVar7 [16];
+  float radius;
   float fVar8;
-  float fVar9;
   undefined1 auStack_ed8 [32];
   hknpShapeCollector *local_eb8;
   undefined4 local_eb0;
@@ -193,18 +193,18 @@ hknpCompositeQueryAabbViewer::postCompositeQueryAabb
   }
   *(hkDisplayAABB **)(local_e90 + (longlong)(int)local_e88 * 8) = &local_e58;
   local_e88 = local_e88 + 1;
-  hkDisplayAABB::setExtents(&local_e58,&(param_3->m_aabb).m_min,&(param_3->m_aabb).m_max);
+  hkDisplayAABB::setExtents(&local_e58,&(aabbQuery->m_aabb).m_min,&(aabbQuery->m_aabb).m_max);
   local_ea8 = s_tag;
-  local_eb8 = (hknpShapeCollector *)param_5->m_shapeToWorld;
+  local_eb8 = (hknpShapeCollector *)targetShapeInfo->m_shapeToWorld;
   local_eb0 = 0xff7dcf3e;
   (**(code **)(**(longlong **)&this[-1].field_0x38 + 0x100))
             (*(longlong **)&this[-1].field_0x38,&local_e98,0,&local_e90);
-  if (0 < param_7) {
-    uVar6 = (ulonglong)(uint)param_7;
-    fVar8 = 0.015;
-    fVar9 = 1.1920929e-07;
+  if (0 < numKeys) {
+    uVar6 = (ulonglong)(uint)numKeys;
+    radius = 0.015;
+    fVar8 = 1.1920929e-07;
     do {
-      this_00 = param_5->m_shapeToWorld;
+      this_00 = targetShapeInfo->m_shapeToWorld;
       local_db8.m_internal.m_shapeBuffer._padding_ =
            (longlong)local_db8.m_internal.m_shapeBuffer.m_storage;
       local_db8.m_internal.m_shapeBuffer._padding_ = (longlong)hknpInplaceShapeBuffer<2048>::vftable
@@ -229,7 +229,7 @@ hknpCompositeQueryAabbViewer::postCompositeQueryAabb
       local_db8.m_transform.m_translation.m_quad.m128_u64[1] =
            (this_00->m_translation).m_quad.m128_u64[1];
       local_db8.m_internal.m_scale.m_quad = g_vectorfConstants[6];
-      local_e98 = fVar9;
+      local_e98 = fVar8;
       bVar3 = hkMatrix3Impl<float>::isApproximatelyEqual
                         ((hkMatrix3Impl<float> *)this_00,
                          (hkMatrix3Impl<float> *)(g_vectorfConstants + 0x20),&local_e98);
@@ -250,9 +250,9 @@ hknpCompositeQueryAabbViewer::postCompositeQueryAabb
         }
       }
       local_db8.m_internal.m_shapeTags[0] = 0xffff;
-      (**(code **)(param_5->m_rootShape->_padding_ + 0xb0))
-                (param_5->m_rootShape,param_6,1,&local_db8);
-      hknpInplaceTriangleShape::hknpInplaceTriangleShape(&local_168,fVar8);
+      (**(code **)(targetShapeInfo->m_rootShape->_padding_ + 0xb0))
+                (targetShapeInfo->m_rootShape,keys,1,&local_db8);
+      hknpInplaceTriangleShape::hknpInplaceTriangleShape(&local_168,radius);
       phVar5 = (hknpTriangleShape *)local_db8.m_internal.m_shape;
       if ((local_db8.m_internal.m_flags.m_storage >> 4 & 1) != 0) {
         phVar5 = hknpShapeCollector::getTriangleShape(&local_db8,0,(hknpTriangleShape *)&local_168);
@@ -269,7 +269,7 @@ hknpCompositeQueryAabbViewer::postCompositeQueryAabb
         (**(code **)(*(longlong *)local_db8.m_internal.m_shapeBuffer._padding_ + 8))
                   (local_db8.m_internal.m_shapeBuffer._padding_,0);
       }
-      param_6 = param_6 + 1;
+      keys = keys + 1;
       uVar6 = uVar6 - 1;
     } while (uVar6 != 0);
   }
@@ -281,7 +281,7 @@ hknpCompositeQueryAabbViewer::postCompositeQueryAabb
   local_e90 = (undefined1 *)0x0;
   local_e84 = 0x80000000;
   hkDisplayGeometry::~hkDisplayGeometry((hkDisplayGeometry *)&local_e58);
-  return param_7;
+  return numKeys;
 }
 
 

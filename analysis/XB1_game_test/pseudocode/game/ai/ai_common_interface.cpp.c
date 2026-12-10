@@ -43,20 +43,20 @@ AICommonInterface * __thiscall AICommonInterface::AICommonInterface(AICommonInte
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AICommonInterface::SetAICommon(AICommonInterface *this,ai_common_t *param_1)
+void __thiscall AICommonInterface::SetAICommon(AICommonInterface *this,ai_common_t *pAI)
 
 {
-  if (param_1 == (ai_common_t *)0x0) {
+  if (pAI == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_common_interface.cpp",0xf
                        ,ASSERT_TYPE_ASSERT,"( pAI )","%s");
   }
-  if (param_1->sentientInfo == (sentient_info_t *)0x0) {
+  if (pAI->sentientInfo == (sentient_info_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_common_interface.cpp",
                        0x10,ASSERT_TYPE_ASSERT,"( pAI->sentientInfo != nullptr )","%s");
   }
-  this->m_pAI = param_1;
+  this->m_pAI = pAI;
   return;
 }
 
@@ -176,15 +176,15 @@ sentient_s * __thiscall AICommonInterface::GetSentient(AICommonInterface *this)
 bool __thiscall AICommonInterface::HasPath(AICommonInterface *this)
 
 {
-  AINavigator *pAVar1;
-  bool bVar2;
+  AINavigator *pNav;
+  bool bVar1;
   
-  pAVar1 = this->m_pAI->pNavigator;
-  if (pAVar1 == (AINavigator *)0x0) {
+  pNav = this->m_pAI->pNavigator;
+  if (pNav == (AINavigator *)0x0) {
     return false;
   }
-  bVar2 = Nav_HasPath(pAVar1);
-  return bVar2;
+  bVar1 = Nav_HasPath(pNav);
+  return bVar1;
 }
 
 
@@ -246,7 +246,7 @@ sentient_s * __thiscall AICommonInterface::GetTargetSentient(AICommonInterface *
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-float __cdecl AICommonInterface::GetDefaultScarinessForDistance(sentient_s *param_1,float param_2)
+float __cdecl AICommonInterface::GetDefaultScarinessForDistance(sentient_s *enemy,float fDist)
 
 {
   dvar_t *pdVar1;
@@ -286,12 +286,12 @@ float __cdecl AICommonInterface::GetDefaultScarinessForDistance(sentient_s *para
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_ai_playerFarRange);
-  if (fVar5 < param_2) {
-    if (((pdVar2->current).value <= param_2) || (fVar3 == fVar4)) {
+  if (fVar5 < fDist) {
+    if (((pdVar2->current).value <= fDist) || (fVar3 == fVar4)) {
       fVar3 = fVar4 * 5.0;
     }
     else {
-      fVar3 = (((param_2 - fVar5) / ((pdVar2->current).value - fVar5)) * (fVar4 - fVar3) + fVar3) *
+      fVar3 = (((fDist - fVar5) / ((pdVar2->current).value - fVar5)) * (fVar4 - fVar3) + fVar3) *
               5.0;
     }
   }
@@ -324,8 +324,7 @@ float __cdecl AICommonInterface::GetDefaultScarinessForDistance(sentient_s *para
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 float __thiscall
-AICommonInterface::GetScarinessForDistance
-          (AICommonInterface *this,sentient_s *param_1,float param_2)
+AICommonInterface::GetScarinessForDistance(AICommonInterface *this,sentient_s *enemy,float fDist)
 
 {
   dvar_t *pdVar1;
@@ -365,12 +364,12 @@ AICommonInterface::GetScarinessForDistance
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_ai_playerFarRange);
-  if (fVar5 < param_2) {
-    if (((pdVar2->current).value <= param_2) || (fVar3 == fVar4)) {
+  if (fVar5 < fDist) {
+    if (((pdVar2->current).value <= fDist) || (fVar3 == fVar4)) {
       fVar3 = fVar4 * 5.0;
     }
     else {
-      fVar3 = (((param_2 - fVar5) / ((pdVar2->current).value - fVar5)) * (fVar4 - fVar3) + fVar3) *
+      fVar3 = (((fDist - fVar5) / ((pdVar2->current).value - fVar5)) * (fVar4 - fVar3) + fVar3) *
               5.0;
     }
   }
@@ -446,7 +445,7 @@ void __thiscall AICommonInterface::EnterCombatState(AICommonInterface *this)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __thiscall AICommonInterface::IsValidTarget(AICommonInterface *this,gentity_s *param_1)
+bool __thiscall AICommonInterface::IsValidTarget(AICommonInterface *this,gentity_s *ent)
 
 {
   return true;
@@ -471,7 +470,7 @@ bool __thiscall AICommonInterface::IsValidTarget(AICommonInterface *this,gentity
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __thiscall
-AICommonInterface::StoreSentientThreat(AICommonInterface *this,sentient_s *param_1,int param_2)
+AICommonInterface::StoreSentientThreat(AICommonInterface *this,sentient_s *enemy,int threat)
 
 {
   return;
@@ -519,7 +518,7 @@ bool __thiscall AICommonInterface::IsDoingUpdateMovingPlatform(AICommonInterface
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __thiscall AICommonInterface::CheckAvoidTarget(AICommonInterface *this,sentient_s *param_1)
+bool __thiscall AICommonInterface::CheckAvoidTarget(AICommonInterface *this,sentient_s *enemy)
 
 {
   return false;
@@ -545,8 +544,8 @@ bool __thiscall AICommonInterface::CheckAvoidTarget(AICommonInterface *this,sent
 
 int __thiscall
 AICommonInterface::ThreatBehindEnemyLines
-          (AICommonInterface *this,sentient_s *param_1,vec3_t *param_2,vec3_t *param_3,
-          EnemySelector *param_4)
+          (AICommonInterface *this,sentient_s *enemy,vec3_t *combatLinePos,vec3_t *combatLineAllyDir
+          ,EnemySelector *enemySelector)
 
 {
   return 0;
@@ -572,7 +571,7 @@ AICommonInterface::ThreatBehindEnemyLines
 
 int __thiscall
 AICommonInterface::ThreatFromCover
-          (AICommonInterface *this,sentient_s *param_1,float param_2,EnemySelector *param_3)
+          (AICommonInterface *this,sentient_s *enemy,float distance,EnemySelector *enemySelector)
 
 {
   return 0;
@@ -598,7 +597,7 @@ AICommonInterface::ThreatFromCover
 
 int __thiscall
 AICommonInterface::ThreatCoveringFire
-          (AICommonInterface *this,sentient_s *param_1,EnemySelector *param_2)
+          (AICommonInterface *this,sentient_s *enemy,EnemySelector *enemySelector)
 
 {
   return 0;
@@ -624,7 +623,8 @@ AICommonInterface::ThreatCoveringFire
 
 int __thiscall
 AICommonInterface::ThreatFromPlayerAttackedMeRecently
-          (AICommonInterface *this,sentient_s *param_1,int param_2,EnemySelector *param_3)
+          (AICommonInterface *this,sentient_s *enemy,int lastAttackedTime,
+          EnemySelector *enemySelector)
 
 {
   return 0;
@@ -650,7 +650,7 @@ AICommonInterface::ThreatFromPlayerAttackedMeRecently
 
 int __thiscall
 AICommonInterface::ThreatFromKilledNearbyTeammate
-          (AICommonInterface *this,sentient_s *param_1,EnemySelector *param_2)
+          (AICommonInterface *this,sentient_s *enemy,EnemySelector *enemySelector)
 
 {
   return 0;
@@ -675,7 +675,7 @@ AICommonInterface::ThreatFromKilledNearbyTeammate
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 bool __thiscall
-AICommonInterface::ShouldContinueTargetingDeadEnemy(AICommonInterface *this,int param_1)
+AICommonInterface::ShouldContinueTargetingDeadEnemy(AICommonInterface *this,int maxThreat)
 
 {
   return false;
@@ -701,8 +701,8 @@ AICommonInterface::ShouldContinueTargetingDeadEnemy(AICommonInterface *this,int 
 
 void __thiscall
 AICommonInterface::AddSuppressionLine
-          (AICommonInterface *this,sentient_s *param_1,vec3_t *param_2,vec3_t *param_3,
-          vec3_t *param_4)
+          (AICommonInterface *this,sentient_s *pSuppressor,vec3_t *vStart,vec3_t *vEnd,
+          vec3_t *vClosest)
 
 {
   return;
@@ -727,7 +727,8 @@ AICommonInterface::AddSuppressionLine
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 bool __thiscall
-AICommonInterface::Cover_IsValidCover(AICommonInterface *this,pathnode_t *param_1,bool param_2)
+AICommonInterface::Cover_IsValidCover
+          (AICommonInterface *this,pathnode_t *node,bool isForNewCoverSearch)
 
 {
   return true;
@@ -752,61 +753,60 @@ AICommonInterface::Cover_IsValidCover(AICommonInterface *this,pathnode_t *param_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-float __thiscall
-AICommonInterface::GetNodeAngleYawOffset(AICommonInterface *this,pathnode_t *param_1)
+float __thiscall AICommonInterface::GetNodeAngleYawOffset(AICommonInterface *this,pathnode_t *node)
 
 {
-  scr_string_t sVar1;
-  ai_stance_e aVar2;
-  ushort uVar3;
-  scr_string_t sVar4;
-  float fVar5;
+  scr_string_t animsetName;
+  ai_stance_e aVar1;
+  ushort uVar2;
+  scr_string_t nodeType;
+  float fVar3;
   
-  sVar1 = BG_AnimationState_GetAnimsetName(&this->m_pAI->ent->s);
-  if (sVar1 == 0) {
-    fVar5 = Path_NodeActorAngleYawOffset(param_1);
-    return fVar5;
+  animsetName = BG_AnimationState_GetAnimsetName(&this->m_pAI->ent->s);
+  if (animsetName == 0) {
+    fVar3 = Path_NodeActorAngleYawOffset(node);
+    return fVar3;
   }
-  uVar3 = (param_1->constant).type;
-  if (uVar3 == 0x1f) {
-    uVar3 = (param_1->dynamic).field4_0x1e.turretEntNumber;
+  uVar2 = (node->constant).type;
+  if (uVar2 == 0x1f) {
+    uVar2 = (node->dynamic).field4_0x1e.turretEntNumber;
   }
-  if (uVar3 == 3) {
-    fVar5 = BG_Animset_GetNodeSnapYawOffset(sVar1,scr_const.cover_crouch_cc);
-    return fVar5;
+  if (uVar2 == 3) {
+    fVar3 = BG_Animset_GetNodeSnapYawOffset(animsetName,scr_const.cover_crouch_cc);
+    return fVar3;
   }
-  if (uVar3 == 2) {
-    fVar5 = BG_Animset_GetNodeSnapYawOffset(sVar1,scr_const.cover_stand_cc);
-    return fVar5;
+  if (uVar2 == 2) {
+    fVar3 = BG_Animset_GetNodeSnapYawOffset(animsetName,scr_const.cover_stand_cc);
+    return fVar3;
   }
-  if (uVar3 == 7) {
-    aVar2 = Path_AllowedStancesForNode(param_1);
-    if ((aVar2 & STANCE_STAND) != STANCE_BAD) {
-      fVar5 = BG_Animset_GetNodeSnapYawOffset(sVar1,scr_const.cover_left_cc);
-      return fVar5;
+  if (uVar2 == 7) {
+    aVar1 = Path_AllowedStancesForNode(node);
+    if ((aVar1 & STANCE_STAND) != STANCE_BAD) {
+      fVar3 = BG_Animset_GetNodeSnapYawOffset(animsetName,scr_const.cover_left_cc);
+      return fVar3;
     }
-    sVar4 = 0;
-    if ((aVar2 & STANCE_CROUCH) != STANCE_BAD) {
-      fVar5 = BG_Animset_GetNodeSnapYawOffset(sVar1,scr_const.cover_left_crouch_cc);
-      return fVar5;
+    nodeType = 0;
+    if ((aVar1 & STANCE_CROUCH) != STANCE_BAD) {
+      fVar3 = BG_Animset_GetNodeSnapYawOffset(animsetName,scr_const.cover_left_crouch_cc);
+      return fVar3;
     }
   }
   else {
-    sVar4 = 0;
-    if (uVar3 == 6) {
-      aVar2 = Path_AllowedStancesForNode(param_1);
-      if ((aVar2 & STANCE_STAND) != STANCE_BAD) {
-        fVar5 = BG_Animset_GetNodeSnapYawOffset(sVar1,scr_const.cover_right_cc);
-        return fVar5;
+    nodeType = 0;
+    if (uVar2 == 6) {
+      aVar1 = Path_AllowedStancesForNode(node);
+      if ((aVar1 & STANCE_STAND) != STANCE_BAD) {
+        fVar3 = BG_Animset_GetNodeSnapYawOffset(animsetName,scr_const.cover_right_cc);
+        return fVar3;
       }
-      sVar4 = 0;
-      if ((aVar2 & STANCE_CROUCH) != STANCE_BAD) {
-        sVar4 = scr_const.cover_right_crouch_cc;
+      nodeType = 0;
+      if ((aVar1 & STANCE_CROUCH) != STANCE_BAD) {
+        nodeType = scr_const.cover_right_crouch_cc;
       }
     }
   }
-  fVar5 = BG_Animset_GetNodeSnapYawOffset(sVar1,sVar4);
-  return fVar5;
+  fVar3 = BG_Animset_GetNodeSnapYawOffset(animsetName,nodeType);
+  return fVar3;
 }
 
 
@@ -893,7 +893,7 @@ gentity_s * __thiscall AICommonInterface::GetTargetEntity(AICommonInterface *thi
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AICommonInterface::SetCommitToFixedNode(AICommonInterface *this,bool param_1)
+void __thiscall AICommonInterface::SetCommitToFixedNode(AICommonInterface *this,bool bCommit)
 
 {
   return;
@@ -917,7 +917,7 @@ void __thiscall AICommonInterface::SetCommitToFixedNode(AICommonInterface *this,
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-bool __thiscall AICommonInterface::ShouldDoFOVCheck(AICommonInterface *this,sentient_s *param_1)
+bool __thiscall AICommonInterface::ShouldDoFOVCheck(AICommonInterface *this,sentient_s *sentient)
 
 {
   return true;
@@ -942,7 +942,7 @@ bool __thiscall AICommonInterface::ShouldDoFOVCheck(AICommonInterface *this,sent
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __thiscall
-AICommonInterface::CheckSurprisedBySentient(AICommonInterface *this,sentient_s *param_1)
+AICommonInterface::CheckSurprisedBySentient(AICommonInterface *this,sentient_s *other)
 
 {
   return;
@@ -1015,7 +1015,8 @@ void __thiscall AICommonInterface::ReactToDanger(AICommonInterface *this)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __thiscall
-AICommonInterface::ReactToTeamDeath(AICommonInterface *this,sentient_s *param_1,sentient_s *param_2)
+AICommonInterface::ReactToTeamDeath
+          (AICommonInterface *this,sentient_s *pCasualty,sentient_s *pAttacker)
 
 {
   return;

@@ -3,7 +3,7 @@
 // 140E6D780  AddPlayer  (online/online_platformblocklist.cpp:13)
 // global DVARINT_blocklist_xuid_batch_time 150a51aa0 HighGlobal dvar_t * (8)
 
-void __thiscall PlatformBlocklist::AddPlayer(PlatformBlocklist *this,ulong64 param_1)
+void __thiscall PlatformBlocklist::AddPlayer(PlatformBlocklist *this,ulong64 platformId)
 
 {
   uint uVar1;
@@ -14,7 +14,7 @@ void __thiscall PlatformBlocklist::AddPlayer(PlatformBlocklist *this,ulong64 par
   uVar4 = 0;
   if (this->m_numBlocked != 0) {
     do {
-      if (this->m_list[uVar4].platformId == param_1) {
+      if (this->m_list[uVar4].platformId == platformId) {
         return;
       }
       uVar1 = (int)uVar4 + 1;
@@ -24,7 +24,7 @@ void __thiscall PlatformBlocklist::AddPlayer(PlatformBlocklist *this,ulong64 par
   Com_Printf(0xe,"%s: Adding player %zu to our platform blocklist\n");
   if (this->m_numBlocked < 1000) {
     if (this->m_numBlocked < 1000) {
-      this->m_list[this->m_numBlocked].platformId = param_1;
+      this->m_list[this->m_numBlocked].platformId = platformId;
       this->m_numBlocked = this->m_numBlocked + 1;
       this->m_xuidFetchRequired = true;
       iVar2 = Dvar_GetInt_Internal_DebugName
@@ -45,7 +45,7 @@ void __thiscall PlatformBlocklist::AddPlayer(PlatformBlocklist *this,ulong64 par
 
 // 140E6E3D0  RemovePlayer  (online/online_platformblocklist.cpp:35)
 
-void __thiscall PlatformBlocklist::RemovePlayer(PlatformBlocklist *this,ulong64 param_1)
+void __thiscall PlatformBlocklist::RemovePlayer(PlatformBlocklist *this,ulong64 platformId)
 
 {
   PlatformBlockedUser *pPVar1;
@@ -57,7 +57,7 @@ void __thiscall PlatformBlocklist::RemovePlayer(PlatformBlocklist *this,ulong64 
   uVar5 = 0;
   uVar3 = this->m_numBlocked;
   if (uVar3 != 0) {
-    while (this->m_list[uVar5].platformId != param_1) {
+    while (this->m_list[uVar5].platformId != platformId) {
       uVar4 = (int)uVar5 + 1;
       uVar5 = (ulonglong)uVar4;
       if (uVar3 <= uVar4) {
@@ -80,49 +80,49 @@ void __thiscall PlatformBlocklist::RemovePlayer(PlatformBlocklist *this,ulong64 
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __thiscall UserIdResolver<200>::Send(UserIdResolver<200> *this,TaskCreateRequest *param_1)
+bool __thiscall UserIdResolver<200>::Send(UserIdResolver<200> *this,TaskCreateRequest *taskRequest)
 
 {
-  uint uVar1;
-  bool bVar2;
+  uint numXuids;
+  bool bVar1;
   TaskCreateResult local_20;
   
   if (this->m_taskId == 0) {
-    uVar1 = this->m_numXuids;
-    if (uVar1 != 0) {
+    numXuids = this->m_numXuids;
+    if (numXuids != 0) {
       if (this->m_numPlatformIds != 0) {
         Com_PrintError(0x19,
                        "UserIdResolver contains both xuids and platformids, we don\'t know which direction to resolve.\n"
                       );
-        TaskCreateRequest::~TaskCreateRequest(param_1);
+        TaskCreateRequest::~TaskCreateRequest(taskRequest);
         return false;
       }
-      if (uVar1 != 0) goto LAB_140e6e552;
+      if (numXuids != 0) goto LAB_140e6e552;
     }
     if (this->m_numPlatformIds != 0) {
 LAB_140e6e552:
       local_20.m_localTaskId = 0;
       local_20.m_task = (GenericTask *)0x0;
-      if (uVar1 == 0) {
-        bVar2 = dwUserIdMap_ResolveUniversalIds
-                          (param_1,&local_20,this->m_platformIds,this->m_numPlatformIds,
+      if (numXuids == 0) {
+        bVar1 = dwUserIdMap_ResolveUniversalIds
+                          (taskRequest,&local_20,this->m_platformIds,this->m_numPlatformIds,
                            this->m_xuids,&this->m_numXuids);
         this->m_taskId = local_20.m_localTaskId;
       }
       else {
-        bVar2 = dwUserIdMap_ResolvePlatformIds
-                          (param_1,&local_20,this->m_xuids,uVar1,this->m_platformIds,
+        bVar1 = dwUserIdMap_ResolvePlatformIds
+                          (taskRequest,&local_20,this->m_xuids,numXuids,this->m_platformIds,
                            &this->m_numPlatformIds);
         this->m_taskId = local_20.m_localTaskId;
       }
-      TaskCreateRequest::~TaskCreateRequest(param_1);
-      return bVar2;
+      TaskCreateRequest::~TaskCreateRequest(taskRequest);
+      return bVar1;
     }
   }
   else {
     Com_PrintError(0x19,"Trying to send user id resolve request when one is already in flight.\n ");
   }
-  TaskCreateRequest::~TaskCreateRequest(param_1);
+  TaskCreateRequest::~TaskCreateRequest(taskRequest);
   return false;
 }
 
@@ -130,7 +130,7 @@ LAB_140e6e552:
 // 140E6E2E0  GetPlayerIndex  (online/online_platformblocklist.cpp:48)
 
 bool __thiscall
-PlatformBlocklist::GetPlayerIndex(PlatformBlocklist *this,ulong64 param_1,uint *param_2)
+PlatformBlocklist::GetPlayerIndex(PlatformBlocklist *this,ulong64 platformId,uint *indexOut)
 
 {
   uint *puVar1;
@@ -140,8 +140,8 @@ PlatformBlocklist::GetPlayerIndex(PlatformBlocklist *this,ulong64 param_1,uint *
   uVar2 = 0;
   if (*puVar1 != 0) {
     do {
-      if (this->m_list[0].platformId == param_1) {
-        *param_2 = uVar2;
+      if (this->m_list[0].platformId == platformId) {
+        *indexOut = uVar2;
         return true;
       }
       uVar2 = uVar2 + 1;
@@ -154,8 +154,7 @@ PlatformBlocklist::GetPlayerIndex(PlatformBlocklist *this,ulong64 param_1,uint *
 
 // 140E6E240  GetPlayerIndex  (online/online_platformblocklist.cpp:63)
 
-bool __thiscall
-PlatformBlocklist::GetPlayerIndex(PlatformBlocklist *this,XUID param_1,uint *param_2)
+bool __thiscall PlatformBlocklist::GetPlayerIndex(PlatformBlocklist *this,XUID xuid,uint *indexOut)
 
 {
   bool bVar1;
@@ -164,12 +163,12 @@ PlatformBlocklist::GetPlayerIndex(PlatformBlocklist *this,XUID param_1,uint *par
   XUID local_res10;
   
   uVar3 = 0;
-  local_res10.m_id = param_1.m_id;
+  local_res10.m_id = xuid.m_id;
   if (this->m_numBlocked != 0) {
     do {
       bVar1 = XUID::operator==(&this->m_list[uVar3].xuid,&local_res10);
       if (bVar1) {
-        *param_2 = (uint)uVar3;
+        *indexOut = (uint)uVar3;
         return true;
       }
       uVar2 = (uint)uVar3 + 1;
@@ -209,7 +208,7 @@ void __thiscall PlatformBlocklist::Clear(PlatformBlocklist *this)
 
 // 140E6D640  AddPlatformId  (online/online_userid_resolver.cpp:81)
 
-void __thiscall UserIdResolver<200>::AddPlatformId(UserIdResolver<200> *this,ulong64 *param_1)
+void __thiscall UserIdResolver<200>::AddPlatformId(UserIdResolver<200> *this,ulong64 *platformId)
 
 {
   if (199 < this->m_numPlatformIds) {
@@ -229,7 +228,7 @@ void __thiscall UserIdResolver<200>::AddPlatformId(UserIdResolver<200> *this,ulo
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_userid_resolver.cpp",
                        0x54,ASSERT_TYPE_SANITY,"( !IsBusy() )","%s");
   }
-  this->m_platformIds[this->m_numPlatformIds] = *param_1;
+  this->m_platformIds[this->m_numPlatformIds] = *platformId;
   this->m_numPlatformIds = this->m_numPlatformIds + 1;
   return;
 }
@@ -239,8 +238,7 @@ void __thiscall UserIdResolver<200>::AddPlatformId(UserIdResolver<200> *this,ulo
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl
-PlatformBlocklist::FetchXUIDsComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl PlatformBlocklist::FetchXUIDsComplete(GenericTask *task,eTaskManagerTaskState state)
 
 {
   void *pvVar1;
@@ -250,9 +248,9 @@ PlatformBlocklist::FetchXUIDsComplete(GenericTask *param_1,eTaskManagerTaskState
   XUID local_res8;
   ulonglong uVar4;
   
-  pvVar1 = param_1->m_appData;
-  if (param_2 != TASKSTATE_SUCCESS) {
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+  pvVar1 = task->m_appData;
+  if (state != TASKSTATE_SUCCESS) {
+    bdRemoteTask::getErrorCode((task->m_remoteDemonwareTask).m_ptr);
     Com_PrintError(0xe,"%s: Failed to fetch xuids for platform blocklist, dw error (%i)\n");
     *(int *)((longlong)pvVar1 + 0x5dcc) = *(int *)((longlong)pvVar1 + 0x5dcc) + 1;
     iVar3 = Sys_Milliseconds();
@@ -339,17 +337,17 @@ uint __thiscall UserIdResolver<200>::PlatformIdCount(UserIdResolver<200> *this)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall PlatformBlocklist::FetchXUIDs(PlatformBlocklist *this,int param_1)
+void __thiscall PlatformBlocklist::FetchXUIDs(PlatformBlocklist *this,int controllerIndex)
 
 {
-  UserIdResolver<200> *pUVar1;
-  uint *puVar2;
-  PlatformBlockedUser *pPVar3;
+  UserIdResolver<200> *numResults;
+  uint *numResults_00;
+  PlatformBlockedUser *pPVar1;
+  uint numXuids;
+  bool bVar2;
+  int iVar3;
+  char *fmt;
   uint uVar4;
-  bool bVar5;
-  int iVar6;
-  char *pcVar7;
-  uint uVar8;
   undefined1 local_e8 [40];
   code *local_c0;
   _func___cdecl_void_GenericTask_ptr *local_b8;
@@ -367,24 +365,24 @@ void __thiscall PlatformBlocklist::FetchXUIDs(PlatformBlocklist *this,int param_
   undefined1 local_50;
   undefined4 local_4c;
   undefined8 local_48;
-  ulonglong uVar9;
+  ulonglong uVar5;
   
   local_48 = 0xfffffffffffffffe;
-  pUVar1 = &this->m_userIdResolver;
-  uVar9 = 0;
+  numResults = &this->m_userIdResolver;
+  uVar5 = 0;
   (this->m_userIdResolver).m_numXuids = 0;
-  pUVar1->m_numPlatformIds = 0;
+  numResults->m_numPlatformIds = 0;
   (this->m_userIdResolver).m_taskId = 0;
   if (this->m_numBlocked != 0) {
     do {
-      pPVar3 = this->m_list + uVar9;
-      if (pPVar3->fetched == false) {
-        if (pPVar3->platformId == 0) {
+      pPVar1 = this->m_list + uVar5;
+      if (pPVar1->fetched == false) {
+        if (pPVar1->platformId == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_platformblocklist.cpp"
                              ,0x8c,ASSERT_TYPE_ASSERT,"(m_list[blockIndex].platformId != 0)","%s");
         }
-        if (199 < pUVar1->m_numPlatformIds) {
+        if (199 < numResults->m_numPlatformIds) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_userid_resolver.cpp"
                              ,0x52,ASSERT_TYPE_SANITY,"( m_numPlatformIds < MAX_REQUESTS )","%s");
@@ -401,15 +399,15 @@ void __thiscall PlatformBlocklist::FetchXUIDs(PlatformBlocklist *this,int param_
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_userid_resolver.cpp"
                              ,0x54,ASSERT_TYPE_SANITY,"( !IsBusy() )","%s");
         }
-        (this->m_userIdResolver).m_platformIds[pUVar1->m_numPlatformIds] = pPVar3->platformId;
-        pUVar1->m_numPlatformIds = pUVar1->m_numPlatformIds + 1;
+        (this->m_userIdResolver).m_platformIds[numResults->m_numPlatformIds] = pPVar1->platformId;
+        numResults->m_numPlatformIds = numResults->m_numPlatformIds + 1;
       }
-      uVar8 = (int)uVar9 + 1;
-      uVar9 = (ulonglong)uVar8;
-    } while (uVar8 < this->m_numBlocked);
+      uVar4 = (int)uVar5 + 1;
+      uVar5 = (ulonglong)uVar4;
+    } while (uVar4 < this->m_numBlocked);
   }
-  uVar8 = pUVar1->m_numPlatformIds;
-  if (uVar8 == 0) {
+  uVar4 = numResults->m_numPlatformIds;
+  if (uVar4 == 0) {
     this->m_xuidFetchRequired = false;
     return;
   }
@@ -428,68 +426,69 @@ void __thiscall PlatformBlocklist::FetchXUIDs(PlatformBlocklist *this,int param_
   local_b8 = (_func___cdecl_void_GenericTask_ptr *)0x0;
   local_b0 = true;
   local_ac = 0;
-  local_e8._0_4_ = param_1;
+  local_e8._0_4_ = controllerIndex;
   local_e8._8_8_ = this;
-  local_88 = param_1;
+  local_88 = controllerIndex;
   local_80 = this;
   if ((this->m_userIdResolver).m_taskId == 0) {
-    puVar2 = &(this->m_userIdResolver).m_numXuids;
-    uVar4 = *puVar2;
-    if (uVar4 != 0) {
-      if (uVar8 == 0) {
-        if (uVar4 == 0) goto LAB_140e6dd10;
+    numResults_00 = &(this->m_userIdResolver).m_numXuids;
+    numXuids = *numResults_00;
+    if (numXuids != 0) {
+      if (uVar4 == 0) {
+        if (numXuids == 0) goto LAB_140e6dd10;
         goto LAB_140e6dd14;
       }
-      pcVar7 = 
+      fmt = 
       "UserIdResolver contains both xuids and platformids, we don\'t know which direction to resolve.\n"
       ;
       goto LAB_140e6dcd2;
     }
 LAB_140e6dd10:
-    if (uVar8 == 0) goto LAB_140e6dcdd;
+    if (uVar4 == 0) goto LAB_140e6dcdd;
 LAB_140e6dd14:
     local_a8.m_localTaskId = 0;
     local_a8.m_task = (GenericTask *)0x0;
-    if (uVar4 == 0) {
-      bVar5 = dwUserIdMap_ResolveUniversalIds
+    if (numXuids == 0) {
+      bVar2 = dwUserIdMap_ResolveUniversalIds
                         ((TaskCreateRequest *)local_e8,&local_a8,
-                         (this->m_userIdResolver).m_platformIds,uVar8,
-                         (this->m_userIdResolver).m_xuids,puVar2);
+                         (this->m_userIdResolver).m_platformIds,uVar4,
+                         (this->m_userIdResolver).m_xuids,numResults_00);
       (this->m_userIdResolver).m_taskId = local_a8.m_localTaskId;
     }
     else {
-      bVar5 = dwUserIdMap_ResolvePlatformIds
+      bVar2 = dwUserIdMap_ResolvePlatformIds
                         ((TaskCreateRequest *)local_e8,&local_a8,(this->m_userIdResolver).m_xuids,
-                         uVar4,(this->m_userIdResolver).m_platformIds,&pUVar1->m_numPlatformIds);
+                         numXuids,(this->m_userIdResolver).m_platformIds,
+                         &numResults->m_numPlatformIds);
       (this->m_userIdResolver).m_taskId = local_a8.m_localTaskId;
     }
     TaskCreateRequest::~TaskCreateRequest((TaskCreateRequest *)local_e8);
-    if (bVar5 != false) {
+    if (bVar2 != false) {
       Com_Printf(0xe,"%s: Fetching XUIDs for platform blocklist players\n");
       goto LAB_140e6ddd6;
     }
   }
   else {
-    pcVar7 = "Trying to send user id resolve request when one is already in flight.\n ";
+    fmt = "Trying to send user id resolve request when one is already in flight.\n ";
 LAB_140e6dcd2:
-    Com_PrintError(0x19,pcVar7);
+    Com_PrintError(0x19,fmt);
 LAB_140e6dcdd:
     TaskCreateRequest::~TaskCreateRequest((TaskCreateRequest *)local_e8);
-    bVar5 = false;
+    bVar2 = false;
   }
   Com_PrintError(0xe,"%s: Failed to start fetching xuids for platform blocklist\n");
   this->m_numErrors = this->m_numErrors + 1;
-  iVar6 = Sys_Milliseconds();
-  this->m_lastErrorTimestamp = iVar6;
+  iVar3 = Sys_Milliseconds();
+  this->m_lastErrorTimestamp = iVar3;
 LAB_140e6ddd6:
-  this->m_xuidFetchRequired = (bool)(bVar5 ^ 1);
+  this->m_xuidFetchRequired = (bool)(bVar2 ^ 1);
   return;
 }
 
 
 // 140E6E310  GetXuid  (online/online_userid_resolver.cpp:135)
 
-XUID __thiscall UserIdResolver<200>::GetXuid(UserIdResolver<200> *this,int param_1)
+XUID __thiscall UserIdResolver<200>::GetXuid(UserIdResolver<200> *this,int index)
 
 {
   undefined4 in_register_00000014;
@@ -501,24 +500,24 @@ XUID __thiscall UserIdResolver<200>::GetXuid(UserIdResolver<200> *this,int param
                        0x88,ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( m_numXuids )",
                        "index doesn\'t index m_numXuids\n\t%i not in [0, %i)");
   }
-  *(ulong64 *)CONCAT44(in_register_00000014,param_1) = this->m_xuids[(int)in_R8D].m_id;
-  return (XUID)(ulong64)CONCAT44(in_register_00000014,param_1);
+  *(ulong64 *)CONCAT44(in_register_00000014,index) = this->m_xuids[(int)in_R8D].m_id;
+  return (XUID)(ulong64)CONCAT44(in_register_00000014,index);
 }
 
 
 // 140E6E1B0  GetPlatformId  (online/online_userid_resolver.cpp:159)
 
-ulong64 __thiscall UserIdResolver<200>::GetPlatformId(UserIdResolver<200> *this,int param_1)
+ulong64 __thiscall UserIdResolver<200>::GetPlatformId(UserIdResolver<200> *this,int index)
 
 {
-  if (this->m_numPlatformIds <= (uint)param_1) {
+  if (this->m_numPlatformIds <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_userid_resolver.cpp",
                        0xa0,ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( m_numPlatformIds )",
                        "index doesn\'t index m_numPlatformIds\n\t%i not in [0, %i)");
   }
-  return this->m_platformIds[param_1];
+  return this->m_platformIds[index];
 }
 
 
@@ -535,7 +534,7 @@ bool __thiscall UserIdResolver<200>::IsBusy(UserIdResolver<200> *this)
 // global DVARINT_blocklist_max_errors 150a51a90 HighGlobal dvar_t * (8)
 // global DVARINT_blocklist_retry_threshold 150a51a98 HighGlobal dvar_t * (8)
 
-void __thiscall PlatformBlocklist::ControllerFrame(PlatformBlocklist *this,int param_1)
+void __thiscall PlatformBlocklist::ControllerFrame(PlatformBlocklist *this,int controllerIndex)
 
 {
   bool bVar1;
@@ -543,14 +542,14 @@ void __thiscall PlatformBlocklist::ControllerFrame(PlatformBlocklist *this,int p
   int iVar3;
   
   if ((((this->m_xuidFetchRequired != false) &&
-       (bVar1 = Live_IsConnectedToDemonware(param_1), bVar1)) &&
+       (bVar1 = Live_IsConnectedToDemonware(controllerIndex), bVar1)) &&
       (iVar2 = Dvar_GetInt_Internal_DebugName(DVARINT_blocklist_max_errors,"blocklist_max_errors"),
       this->m_numErrors <= iVar2)) &&
      ((iVar2 = Sys_Milliseconds(), this->m_nextXuidBatchTime <= iVar2 &&
       (iVar3 = Dvar_GetInt_Internal_DebugName
                          (DVARINT_blocklist_retry_threshold,"blocklist_retry_threshold"),
       iVar3 * (1 << ((byte)this->m_numErrors & 0x1f)) + this->m_lastErrorTimestamp < iVar2)))) {
-    FetchXUIDs(this,param_1);
+    FetchXUIDs(this,controllerIndex);
   }
   return;
 }
@@ -585,14 +584,14 @@ void __thiscall PlatformBlocklist::ClearErrors(PlatformBlocklist *this)
 // global DVARINT_blocklist_max_errors 150a51a90 HighGlobal dvar_t * (8)
 // global DVARINT_blocklist_retry_threshold 150a51a98 HighGlobal dvar_t * (8)
 
-bool __thiscall PlatformBlocklist::CanFetchXUIDs(PlatformBlocklist *this,int param_1)
+bool __thiscall PlatformBlocklist::CanFetchXUIDs(PlatformBlocklist *this,int controllerIndex)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
   
-  bVar1 = Live_IsConnectedToDemonware(param_1);
+  bVar1 = Live_IsConnectedToDemonware(controllerIndex);
   if (bVar1) {
     iVar2 = Dvar_GetInt_Internal_DebugName(DVARINT_blocklist_max_errors,"blocklist_max_errors");
     if (this->m_numErrors <= iVar2) {

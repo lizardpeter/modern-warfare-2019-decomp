@@ -45,58 +45,58 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_WeaponSounds_UpdateTriggerDisconnect(LocalClientNum_t param_1)
+void __cdecl CG_WeaponSounds_UpdateTriggerDisconnect(LocalClientNum_t localClientNum)
 
 {
-  playerState_s *ppVar1;
+  playerState_s *ps;
   ClientTriggerDisconnectSoundState *_Buf1;
-  int iVar2;
-  LocalClientNum_t LVar3;
-  cg_t *pcVar4;
-  BgWeaponMap *pBVar5;
-  char *pcVar6;
+  int iVar1;
+  LocalClientNum_t LVar2;
+  cg_t *pcVar3;
+  BgWeaponMap *weaponMap;
+  char *pcVar4;
+  undefined8 uVar5;
+  undefined8 uVar6;
   undefined8 uVar7;
-  undefined8 uVar8;
-  undefined8 uVar9;
+  ushort uVar8;
+  ushort uVar9;
   ushort uVar10;
-  ushort uVar11;
-  ushort uVar12;
+  uchar uVar11;
+  uchar uVar12;
   uchar uVar13;
   uchar uVar14;
-  uchar uVar15;
-  uchar uVar16;
+  bool bVar15;
+  bool bVar16;
   bool bVar17;
-  bool bVar18;
-  bool bVar19;
-  char cVar20;
-  int iVar21;
-  PlayerHandIndex PVar22;
-  weapFireType_t wVar23;
-  Weapon *_Buf2;
-  longlong lVar24;
-  WeaponSFXPackage *pWVar25;
-  SndAliasList *pSVar26;
-  int *piVar27;
-  longlong lVar28;
-  char *pcVar29;
-  GamepadPhysicalAxis GVar30;
+  char cVar18;
+  int iVar19;
+  PlayerHandIndex PVar20;
+  weapFireType_t wVar21;
+  Weapon *r_weapon;
+  longlong lVar22;
+  WeaponSFXPackage *pWVar23;
+  SndAliasList *aliasList;
+  int *piVar24;
+  longlong lVar25;
+  char *name;
+  GamepadPhysicalAxis physicalAxis;
   GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *this;
-  bool *pbVar31;
-  uint uVar32;
-  float fVar33;
-  float fVar34;
-  float fVar35;
+  bool *pbVar26;
+  uint uVar27;
+  float fVar28;
+  float fVar29;
+  float fVar30;
   int *local_res10;
   longlong local_res20;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_sounds.cpp",0x47,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -104,7 +104,7 @@ void __cdecl CG_WeaponSounds_UpdateTriggerDisconnect(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -118,124 +118,124 @@ void __cdecl CG_WeaponSounds_UpdateTriggerDisconnect(LocalClientNum_t param_1)
                        "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                       );
   }
-  pcVar4 = cg_t::ms_cgArray[(int)param_1];
-  if (pcVar4 == (cg_t *)0x0) {
+  pcVar3 = cg_t::ms_cgArray[(int)localClientNum];
+  if (pcVar3 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_sounds.cpp",0x49,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  ppVar1 = &pcVar4->predictedPlayerState;
-  if (pcVar4->inKillCam != 0) {
+  ps = &pcVar3->predictedPlayerState;
+  if (pcVar3->inKillCam != 0) {
     return;
   }
-  bVar17 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-           TestFlagInternal(&(pcVar4->predictedPlayerState).otherFlags,
+  bVar15 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+           TestFlagInternal(&(pcVar3->predictedPlayerState).otherFlags,
                             GameModeFlagValues::ms_mpValue,0x21);
-  if (bVar17) {
+  if (bVar15) {
     return;
   }
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pBVar5 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-  if (pBVar5 == (BgWeaponMap *)0x0) {
+  weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_sounds.cpp",0x55,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  _Buf1 = &pcVar4->triggerDisconnectState;
-  _Buf2 = BG_GetViewmodelWeapon(pBVar5,ppVar1);
-  if (ppVar1 == (playerState_s *)0x0) {
+  _Buf1 = &pcVar3->triggerDisconnectState;
+  r_weapon = BG_GetViewmodelWeapon(weaponMap,ps);
+  if (ps == (playerState_s *)0x0) {
     this = (GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *)0x728;
 LAB_1403fc580:
-    if ((ppVar1 != (playerState_s *)0x0) &&
-       ((bVar17 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                  ::TestFlagInternal(this,ACTIVE,0x11), bVar17 ||
-        ((ppVar1 != (playerState_s *)0x0 &&
-         (bVar17 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                   ::TestFlagInternal(this,ACTIVE,0x1b), bVar17)))))) {
-      bVar17 = true;
+    if ((ps != (playerState_s *)0x0) &&
+       ((bVar15 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                  ::TestFlagInternal(this,ACTIVE,0x11), bVar15 ||
+        ((ps != (playerState_s *)0x0 &&
+         (bVar15 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                   ::TestFlagInternal(this,ACTIVE,0x1b), bVar15)))))) {
+      bVar15 = true;
       goto LAB_1403fc3b2;
     }
   }
   else {
-    this = &(pcVar4->predictedPlayerState).weapCommon.weapFlags;
-    bVar17 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+    this = &(pcVar3->predictedPlayerState).weapCommon.weapFlags;
+    bVar15 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
              ::TestFlagInternal(this,ACTIVE,0x22);
-    if (!bVar17) goto LAB_1403fc580;
+    if (!bVar15) goto LAB_1403fc580;
   }
-  bVar17 = false;
+  bVar15 = false;
 LAB_1403fc3b2:
-  iVar21 = memcmp(_Buf1,_Buf2,0x3c);
-  lVar24 = 0;
-  if ((iVar21 != 0) || ((pcVar4->triggerDisconnectState).lastAltMode != bVar17)) {
-    PVar22 = BG_PlayerLastWeaponHand(pBVar5,ppVar1);
-    if (-1 < (int)PVar22) {
-      piVar27 = (pcVar4->triggerDisconnectState).lastTriggerTime;
+  iVar19 = memcmp(_Buf1,r_weapon,0x3c);
+  lVar22 = 0;
+  if ((iVar19 != 0) || ((pcVar3->triggerDisconnectState).lastAltMode != bVar15)) {
+    PVar20 = BG_PlayerLastWeaponHand(weaponMap,ps);
+    if (-1 < (int)PVar20) {
+      piVar24 = (pcVar3->triggerDisconnectState).lastTriggerTime;
       do {
-        _Buf1->waitForTriggerRelease[lVar24] = false;
-        lVar24 = lVar24 + 1;
-        *piVar27 = 0;
-        piVar27 = piVar27 + 1;
-      } while (lVar24 <= (int)PVar22);
+        _Buf1->waitForTriggerRelease[lVar22] = false;
+        lVar22 = lVar22 + 1;
+        *piVar24 = 0;
+        piVar24 = piVar24 + 1;
+      } while (lVar22 <= (int)PVar20);
     }
   }
-  wVar23 = BG_GetWeaponFireType(_Buf2,bVar17);
-  if (WEAPON_FIRETYPE_BEAM < wVar23) {
+  wVar21 = BG_GetWeaponFireType(r_weapon,bVar15);
+  if (WEAPON_FIRETYPE_BEAM < wVar21) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_sounds.cpp",0x6a,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( fireType ) < (unsigned)( WEAPON_FIRETYPECOUNT )",
                        "fireType doesn\'t index WEAPON_FIRETYPECOUNT\n\t%i not in [0, %i)");
   }
-  pWVar25 = BG_GetSfxPackage(_Buf2,bVar17);
-  if (((pWVar25 != (WeaponSFXPackage *)0x0) &&
-      ((pWVar25->sounds->triggerDisconnectSound).name != (char *)0x0)) &&
-     ((pWVar25->triggerDisconnectSoundData).enabledForFireType[(int)wVar23] != false)) {
-    uVar32 = 0;
-    PVar22 = BG_PlayerLastWeaponHand(pBVar5,ppVar1);
-    if (-1 < (int)PVar22) {
-      local_res20 = (longlong)(int)PVar22 + 1;
-      fVar35 = 1.0;
-      pbVar31 = (pcVar4->triggerDisconnectState).waitForTriggerRelease;
-      local_res10 = (pcVar4->triggerDisconnectState).lastTriggerTime;
-      piVar27 = &(pcVar4->predictedPlayerState).weapState[0].weaponFireTime;
+  pWVar23 = BG_GetSfxPackage(r_weapon,bVar15);
+  if (((pWVar23 != (WeaponSFXPackage *)0x0) &&
+      ((pWVar23->sounds->triggerDisconnectSound).name != (char *)0x0)) &&
+     ((pWVar23->triggerDisconnectSoundData).enabledForFireType[(int)wVar21] != false)) {
+    uVar27 = 0;
+    PVar20 = BG_PlayerLastWeaponHand(weaponMap,ps);
+    if (-1 < (int)PVar20) {
+      local_res20 = (longlong)(int)PVar20 + 1;
+      fVar30 = 1.0;
+      pbVar26 = (pcVar3->triggerDisconnectState).waitForTriggerRelease;
+      local_res10 = (pcVar3->triggerDisconnectState).lastTriggerTime;
+      piVar24 = &(pcVar3->predictedPlayerState).weapState[0].weaponFireTime;
       do {
-        if (1 < uVar32) {
+        if (1 < uVar27) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_sounds.cpp",
                              0x75,ASSERT_TYPE_ASSERT,
                              "(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                              "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
         }
-        iVar21 = piVar27[6];
-        if (ppVar1 == (playerState_s *)0x0) {
+        iVar19 = piVar24[6];
+        if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x556,
                              ASSERT_TYPE_ASSERT,"(ps)","%s");
         }
-        bVar18 = BG_Skydive_IsSkydiving(ppVar1);
-        if (bVar18) {
-          bVar18 = false;
+        bVar16 = BG_Skydive_IsSkydiving(ps);
+        if (bVar16) {
+          bVar16 = false;
         }
         else {
-          bVar19 = BG_Ladder_IsDualWieldingAllowed(ppVar1);
-          bVar18 = false;
-          if (bVar19) {
-            bVar18 = (pcVar4->predictedPlayerState).weapCommon.lastWeaponHand == WEAPON_HAND_LEFT;
+          bVar17 = BG_Ladder_IsDualWieldingAllowed(ps);
+          bVar16 = false;
+          if (bVar17) {
+            bVar16 = (pcVar3->predictedPlayerState).weapCommon.lastWeaponHand == WEAPON_HAND_LEFT;
           }
         }
-        if (*pbVar31 == false) {
-          if ((iVar21 == 0x10) && (*local_res10 < *piVar27)) {
-            *pbVar31 = true;
-            *local_res10 = *piVar27;
+        if (*pbVar26 == false) {
+          if ((iVar19 == 0x10) && (*local_res10 < *piVar24)) {
+            *pbVar26 = true;
+            *local_res10 = *piVar24;
           }
         }
         else {
-          fVar34 = (pWVar25->triggerDisconnectSoundData).analogTriggerValue;
-          if (LOCAL_CLIENT_1 < param_1) {
+          fVar29 = (pWVar23->triggerDisconnectSoundData).analogTriggerValue;
+          if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_sounds.cpp",
                                0xd,ASSERT_TYPE_ASSERT,
@@ -243,59 +243,59 @@ LAB_1403fc3b2:
                                "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                               );
           }
-          if (1 < uVar32) {
+          if (1 < uVar27) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_sounds.cpp",
                                0xe,ASSERT_TYPE_ASSERT,
                                "(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                                "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
           }
-          bVar19 = CL_Input_IsGamepadEnabled(param_1);
-          if ((!bVar18) || (bVar19)) {
-            lVar24 = 0x1f;
-            lVar28 = 0x13;
+          bVar17 = CL_Input_IsGamepadEnabled(localClientNum);
+          if ((!bVar16) || (bVar17)) {
+            lVar22 = 0x1f;
+            lVar25 = 0x13;
           }
           else {
-            lVar24 = 0x13;
-            lVar28 = 0x1f;
+            lVar22 = 0x13;
+            lVar25 = 0x1f;
           }
-          fVar33 = 0.0;
-          if (uVar32 == 0) {
-            lVar24 = lVar28;
+          fVar28 = 0.0;
+          if (uVar27 == 0) {
+            lVar22 = lVar25;
           }
-          lVar28 = 0;
+          lVar25 = 0;
           do {
-            iVar2 = g_playersKb[(int)param_1][lVar24].down[lVar28];
-            if (iVar2 != 0) {
-              cVar20 = (char)iVar2;
-              if (cVar20 == '\x13') {
-                GVar30 = GPAD_PHYSAXIS_RTRIGGER;
+            iVar1 = g_playersKb[(int)localClientNum][lVar22].down[lVar25];
+            if (iVar1 != 0) {
+              cVar18 = (char)iVar1;
+              if (cVar18 == '\x13') {
+                physicalAxis = GPAD_PHYSAXIS_RTRIGGER;
               }
               else {
-                fVar33 = fVar35;
-                if (cVar20 != '\x12') goto LAB_1403fc6f3;
-                GVar30 = GPAD_PHYSAXIS_LTRIGGER;
+                fVar28 = fVar30;
+                if (cVar18 != '\x12') goto LAB_1403fc6f3;
+                physicalAxis = GPAD_PHYSAXIS_LTRIGGER;
               }
-              fVar33 = CL_GamepadPhysicalAxisValue(param_1,GVar30);
+              fVar28 = CL_GamepadPhysicalAxisValue(localClientNum,physicalAxis);
               break;
             }
 LAB_1403fc6f3:
-            lVar28 = lVar28 + 1;
-          } while (lVar28 < 2);
-          if (((fVar33 <= fVar34) || (iVar21 - 7U < 6)) || (iVar21 == 0x32)) {
-            pcVar29 = (pWVar25->sounds->triggerDisconnectSound).name;
-            if (bVar18) {
-              lVar24 = 0x2d8;
-              if (uVar32 != 1) {
-                lVar24 = 0x2e0;
+            lVar25 = lVar25 + 1;
+          } while (lVar25 < 2);
+          if (((fVar28 <= fVar29) || (iVar19 - 7U < 6)) || (iVar19 == 0x32)) {
+            name = (pWVar23->sounds->triggerDisconnectSound).name;
+            if (bVar16) {
+              lVar22 = 0x2d8;
+              if (uVar27 != 1) {
+                lVar22 = 0x2e0;
               }
-              pcVar6 = *(char **)((longlong)&pWVar25->sounds->name + lVar24);
-              if (pcVar6 != (char *)0x0) {
-                pcVar29 = pcVar6;
+              pcVar4 = *(char **)((longlong)&pWVar23->sounds->name + lVar22);
+              if (pcVar4 != (char *)0x0) {
+                name = pcVar4;
               }
             }
-            pSVar26 = SND_TryFindAlias(pcVar29);
-            LVar3 = pcVar4->localClientNum;
+            aliasList = SND_TryFindAlias(name);
+            LVar2 = pcVar3->localClientNum;
             if (CgSoundSystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_sound.h",0xb3,
@@ -303,7 +303,7 @@ LAB_1403fc6f3:
                                  "%s\n\tTrying to access the sound system for localClientNum %d but the sound system type is not known\n"
                                 );
             }
-            if ((uint)CgSoundSystem::ms_allocatedCount <= LVar3) {
+            if ((uint)CgSoundSystem::ms_allocatedCount <= LVar2) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_sound.h",0xb4,
                                  ASSERT_TYPE_ASSERT,
@@ -311,7 +311,7 @@ LAB_1403fc6f3:
                                  "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)"
                                 );
             }
-            if (CgSoundSystem::ms_soundSystemArray[(int)LVar3] == (CgSoundSystem *)0x0) {
+            if (CgSoundSystem::ms_soundSystemArray[(int)LVar2] == (CgSoundSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_sound.h",0xb5,
                                  ASSERT_TYPE_ASSERT,"(ms_soundSystemArray[localClientNum])",
@@ -319,47 +319,47 @@ LAB_1403fc6f3:
                                 );
             }
             CgSoundSystem::PlayClientSoundAlias
-                      (CgSoundSystem::ms_soundSystemArray[(int)LVar3],pSVar26);
-            *pbVar31 = false;
+                      (CgSoundSystem::ms_soundSystemArray[(int)LVar2],aliasList);
+            *pbVar26 = false;
           }
         }
         local_res10 = local_res10 + 1;
-        pbVar31 = pbVar31 + 1;
-        uVar32 = uVar32 + 1;
-        piVar27 = piVar27 + 0x14;
+        pbVar26 = pbVar26 + 1;
+        uVar27 = uVar27 + 1;
+        piVar24 = piVar24 + 0x14;
         local_res20 = local_res20 + -1;
       } while (local_res20 != 0);
     }
   }
-  uVar10 = _Buf2->stickerIndices[0];
-  uVar11 = _Buf2->stickerIndices[1];
-  uVar12 = _Buf2->stickerIndices[2];
-  uVar7 = *(undefined8 *)(_Buf2->stickerIndices + 3);
-  uVar8 = *(undefined8 *)(_Buf2->weaponAttachments + 2);
-  uVar9 = *(undefined8 *)(_Buf2->weaponAttachments + 10);
-  (_Buf1->lastWeapon).weaponIdx = _Buf2->weaponIdx;
-  (_Buf1->lastWeapon).stickerIndices[0] = uVar10;
-  (_Buf1->lastWeapon).stickerIndices[1] = uVar11;
-  (_Buf1->lastWeapon).stickerIndices[2] = uVar12;
-  *(undefined8 *)((pcVar4->triggerDisconnectState).lastWeapon.stickerIndices + 3) = uVar7;
-  *(undefined8 *)((pcVar4->triggerDisconnectState).lastWeapon.weaponAttachments + 2) = uVar8;
-  *(undefined8 *)((pcVar4->triggerDisconnectState).lastWeapon.weaponAttachments + 10) = uVar9;
-  uVar7 = *(undefined8 *)(_Buf2->attachmentVariationIndices + 0xd);
-  *(undefined8 *)((pcVar4->triggerDisconnectState).lastWeapon.attachmentVariationIndices + 5) =
-       *(undefined8 *)(_Buf2->attachmentVariationIndices + 5);
-  *(undefined8 *)((pcVar4->triggerDisconnectState).lastWeapon.attachmentVariationIndices + 0xd) =
-       uVar7;
-  *(undefined8 *)((pcVar4->triggerDisconnectState).lastWeapon.attachmentVariationIndices + 0x15) =
-       *(undefined8 *)(_Buf2->attachmentVariationIndices + 0x15);
-  uVar13 = _Buf2->weaponCamo;
-  uVar14 = _Buf2->weaponLootId;
-  uVar15 = _Buf2->scopeVariation;
-  uVar16 = _Buf2->visualAttachmentHighAddr;
-  (pcVar4->triggerDisconnectState).lastAltMode = bVar17;
-  (pcVar4->triggerDisconnectState).lastWeapon.weaponCamo = uVar13;
-  (pcVar4->triggerDisconnectState).lastWeapon.weaponLootId = uVar14;
-  (pcVar4->triggerDisconnectState).lastWeapon.scopeVariation = uVar15;
-  (pcVar4->triggerDisconnectState).lastWeapon.visualAttachmentHighAddr = uVar16;
+  uVar8 = r_weapon->stickerIndices[0];
+  uVar9 = r_weapon->stickerIndices[1];
+  uVar10 = r_weapon->stickerIndices[2];
+  uVar5 = *(undefined8 *)(r_weapon->stickerIndices + 3);
+  uVar6 = *(undefined8 *)(r_weapon->weaponAttachments + 2);
+  uVar7 = *(undefined8 *)(r_weapon->weaponAttachments + 10);
+  (_Buf1->lastWeapon).weaponIdx = r_weapon->weaponIdx;
+  (_Buf1->lastWeapon).stickerIndices[0] = uVar8;
+  (_Buf1->lastWeapon).stickerIndices[1] = uVar9;
+  (_Buf1->lastWeapon).stickerIndices[2] = uVar10;
+  *(undefined8 *)((pcVar3->triggerDisconnectState).lastWeapon.stickerIndices + 3) = uVar5;
+  *(undefined8 *)((pcVar3->triggerDisconnectState).lastWeapon.weaponAttachments + 2) = uVar6;
+  *(undefined8 *)((pcVar3->triggerDisconnectState).lastWeapon.weaponAttachments + 10) = uVar7;
+  uVar5 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 0xd);
+  *(undefined8 *)((pcVar3->triggerDisconnectState).lastWeapon.attachmentVariationIndices + 5) =
+       *(undefined8 *)(r_weapon->attachmentVariationIndices + 5);
+  *(undefined8 *)((pcVar3->triggerDisconnectState).lastWeapon.attachmentVariationIndices + 0xd) =
+       uVar5;
+  *(undefined8 *)((pcVar3->triggerDisconnectState).lastWeapon.attachmentVariationIndices + 0x15) =
+       *(undefined8 *)(r_weapon->attachmentVariationIndices + 0x15);
+  uVar11 = r_weapon->weaponCamo;
+  uVar12 = r_weapon->weaponLootId;
+  uVar13 = r_weapon->scopeVariation;
+  uVar14 = r_weapon->visualAttachmentHighAddr;
+  (pcVar3->triggerDisconnectState).lastAltMode = bVar15;
+  (pcVar3->triggerDisconnectState).lastWeapon.weaponCamo = uVar11;
+  (pcVar3->triggerDisconnectState).lastWeapon.weaponLootId = uVar12;
+  (pcVar3->triggerDisconnectState).lastWeapon.scopeVariation = uVar13;
+  (pcVar3->triggerDisconnectState).lastWeapon.visualAttachmentHighAddr = uVar14;
   return;
 }
 
@@ -395,58 +395,58 @@ LAB_1403fc6f3:
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_WeaponSounds_Update(LocalClientNum_t param_1)
+void __cdecl CG_WeaponSounds_Update(LocalClientNum_t localClientNum)
 
 {
-  playerState_s *ppVar1;
+  playerState_s *ps;
   ClientTriggerDisconnectSoundState *_Buf1;
-  int iVar2;
-  LocalClientNum_t LVar3;
-  cg_t *pcVar4;
-  BgWeaponMap *pBVar5;
-  char *pcVar6;
+  int iVar1;
+  LocalClientNum_t LVar2;
+  cg_t *pcVar3;
+  BgWeaponMap *weaponMap;
+  char *pcVar4;
+  undefined8 uVar5;
+  undefined8 uVar6;
   undefined8 uVar7;
-  undefined8 uVar8;
-  undefined8 uVar9;
+  ushort uVar8;
+  ushort uVar9;
   ushort uVar10;
-  ushort uVar11;
-  ushort uVar12;
+  uchar uVar11;
+  uchar uVar12;
   uchar uVar13;
   uchar uVar14;
-  uchar uVar15;
-  uchar uVar16;
+  bool bVar15;
+  bool bVar16;
   bool bVar17;
-  bool bVar18;
-  bool bVar19;
-  char cVar20;
-  int iVar21;
-  PlayerHandIndex PVar22;
-  weapFireType_t wVar23;
-  Weapon *_Buf2;
-  longlong lVar24;
-  WeaponSFXPackage *pWVar25;
-  SndAliasList *pSVar26;
-  int *piVar27;
-  longlong lVar28;
-  char *pcVar29;
-  GamepadPhysicalAxis GVar30;
+  char cVar18;
+  int iVar19;
+  PlayerHandIndex PVar20;
+  weapFireType_t wVar21;
+  Weapon *r_weapon;
+  longlong lVar22;
+  WeaponSFXPackage *pWVar23;
+  SndAliasList *aliasList;
+  int *piVar24;
+  longlong lVar25;
+  char *name;
+  GamepadPhysicalAxis physicalAxis;
   GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *this;
-  bool *pbVar31;
-  uint uVar32;
-  float fVar33;
-  float fVar34;
-  float fVar35;
+  bool *pbVar26;
+  uint uVar27;
+  float fVar28;
+  float fVar29;
+  float fVar30;
   int *piStackX_10;
   longlong lStackX_20;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_sounds.cpp",0x47,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((uint)cg_t::ms_allocatedCount <= param_1) {
+  if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                        ASSERT_TYPE_ASSERT,
@@ -454,7 +454,7 @@ void __cdecl CG_WeaponSounds_Update(LocalClientNum_t param_1)
                        "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)")
     ;
   }
-  if (cg_t::ms_cgArray[(int)param_1] == (cg_t *)0x0) {
+  if (cg_t::ms_cgArray[(int)localClientNum] == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48f,
                        ASSERT_TYPE_ASSERT,"(cg_t::ms_cgArray[localClientNum])",
@@ -468,124 +468,124 @@ void __cdecl CG_WeaponSounds_Update(LocalClientNum_t param_1)
                        "%s\n\tTrying to access client globals for localClientNum %d but the client global type is not known\n"
                       );
   }
-  pcVar4 = cg_t::ms_cgArray[(int)param_1];
-  if (pcVar4 == (cg_t *)0x0) {
+  pcVar3 = cg_t::ms_cgArray[(int)localClientNum];
+  if (pcVar3 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_sounds.cpp",0x49,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  ppVar1 = &pcVar4->predictedPlayerState;
-  if (pcVar4->inKillCam != 0) {
+  ps = &pcVar3->predictedPlayerState;
+  if (pcVar3->inKillCam != 0) {
     return;
   }
-  bVar17 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
-           TestFlagInternal(&(pcVar4->predictedPlayerState).otherFlags,
+  bVar15 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>::
+           TestFlagInternal(&(pcVar3->predictedPlayerState).otherFlags,
                             GameModeFlagValues::ms_mpValue,0x21);
-  if (bVar17) {
+  if (bVar15) {
     return;
   }
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  pBVar5 = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1];
-  if (pBVar5 == (BgWeaponMap *)0x0) {
+  weaponMap = (BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum];
+  if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_sounds.cpp",0x55,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  _Buf1 = &pcVar4->triggerDisconnectState;
-  _Buf2 = BG_GetViewmodelWeapon(pBVar5,ppVar1);
-  if (ppVar1 == (playerState_s *)0x0) {
+  _Buf1 = &pcVar3->triggerDisconnectState;
+  r_weapon = BG_GetViewmodelWeapon(weaponMap,ps);
+  if (ps == (playerState_s *)0x0) {
     this = (GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *)0x728;
 LAB_1403fc580:
-    if ((ppVar1 != (playerState_s *)0x0) &&
-       ((bVar17 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                  ::TestFlagInternal(this,ACTIVE,0x11), bVar17 ||
-        ((ppVar1 != (playerState_s *)0x0 &&
-         (bVar17 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
-                   ::TestFlagInternal(this,ACTIVE,0x1b), bVar17)))))) {
-      bVar17 = true;
+    if ((ps != (playerState_s *)0x0) &&
+       ((bVar15 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                  ::TestFlagInternal(this,ACTIVE,0x11), bVar15 ||
+        ((ps != (playerState_s *)0x0 &&
+         (bVar15 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+                   ::TestFlagInternal(this,ACTIVE,0x1b), bVar15)))))) {
+      bVar15 = true;
       goto LAB_1403fc3b2;
     }
   }
   else {
-    this = &(pcVar4->predictedPlayerState).weapCommon.weapFlags;
-    bVar17 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
+    this = &(pcVar3->predictedPlayerState).weapCommon.weapFlags;
+    bVar15 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
              ::TestFlagInternal(this,ACTIVE,0x22);
-    if (!bVar17) goto LAB_1403fc580;
+    if (!bVar15) goto LAB_1403fc580;
   }
-  bVar17 = false;
+  bVar15 = false;
 LAB_1403fc3b2:
-  iVar21 = memcmp(_Buf1,_Buf2,0x3c);
-  lVar24 = 0;
-  if ((iVar21 != 0) || ((pcVar4->triggerDisconnectState).lastAltMode != bVar17)) {
-    PVar22 = BG_PlayerLastWeaponHand(pBVar5,ppVar1);
-    if (-1 < (int)PVar22) {
-      piVar27 = (pcVar4->triggerDisconnectState).lastTriggerTime;
+  iVar19 = memcmp(_Buf1,r_weapon,0x3c);
+  lVar22 = 0;
+  if ((iVar19 != 0) || ((pcVar3->triggerDisconnectState).lastAltMode != bVar15)) {
+    PVar20 = BG_PlayerLastWeaponHand(weaponMap,ps);
+    if (-1 < (int)PVar20) {
+      piVar24 = (pcVar3->triggerDisconnectState).lastTriggerTime;
       do {
-        _Buf1->waitForTriggerRelease[lVar24] = false;
-        lVar24 = lVar24 + 1;
-        *piVar27 = 0;
-        piVar27 = piVar27 + 1;
-      } while (lVar24 <= (int)PVar22);
+        _Buf1->waitForTriggerRelease[lVar22] = false;
+        lVar22 = lVar22 + 1;
+        *piVar24 = 0;
+        piVar24 = piVar24 + 1;
+      } while (lVar22 <= (int)PVar20);
     }
   }
-  wVar23 = BG_GetWeaponFireType(_Buf2,bVar17);
-  if (WEAPON_FIRETYPE_BEAM < wVar23) {
+  wVar21 = BG_GetWeaponFireType(r_weapon,bVar15);
+  if (WEAPON_FIRETYPE_BEAM < wVar21) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_sounds.cpp",0x6a,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( fireType ) < (unsigned)( WEAPON_FIRETYPECOUNT )",
                        "fireType doesn\'t index WEAPON_FIRETYPECOUNT\n\t%i not in [0, %i)");
   }
-  pWVar25 = BG_GetSfxPackage(_Buf2,bVar17);
-  if (((pWVar25 != (WeaponSFXPackage *)0x0) &&
-      ((pWVar25->sounds->triggerDisconnectSound).name != (char *)0x0)) &&
-     ((pWVar25->triggerDisconnectSoundData).enabledForFireType[(int)wVar23] != false)) {
-    uVar32 = 0;
-    PVar22 = BG_PlayerLastWeaponHand(pBVar5,ppVar1);
-    if (-1 < (int)PVar22) {
-      lStackX_20 = (longlong)(int)PVar22 + 1;
-      fVar35 = 1.0;
-      pbVar31 = (pcVar4->triggerDisconnectState).waitForTriggerRelease;
-      piStackX_10 = (pcVar4->triggerDisconnectState).lastTriggerTime;
-      piVar27 = &(pcVar4->predictedPlayerState).weapState[0].weaponFireTime;
+  pWVar23 = BG_GetSfxPackage(r_weapon,bVar15);
+  if (((pWVar23 != (WeaponSFXPackage *)0x0) &&
+      ((pWVar23->sounds->triggerDisconnectSound).name != (char *)0x0)) &&
+     ((pWVar23->triggerDisconnectSoundData).enabledForFireType[(int)wVar21] != false)) {
+    uVar27 = 0;
+    PVar20 = BG_PlayerLastWeaponHand(weaponMap,ps);
+    if (-1 < (int)PVar20) {
+      lStackX_20 = (longlong)(int)PVar20 + 1;
+      fVar30 = 1.0;
+      pbVar26 = (pcVar3->triggerDisconnectState).waitForTriggerRelease;
+      piStackX_10 = (pcVar3->triggerDisconnectState).lastTriggerTime;
+      piVar24 = &(pcVar3->predictedPlayerState).weapState[0].weaponFireTime;
       do {
-        if (1 < uVar32) {
+        if (1 < uVar27) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_sounds.cpp",
                              0x75,ASSERT_TYPE_ASSERT,
                              "(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                              "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
         }
-        iVar21 = piVar27[6];
-        if (ppVar1 == (playerState_s *)0x0) {
+        iVar19 = piVar24[6];
+        if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x556,
                              ASSERT_TYPE_ASSERT,"(ps)","%s");
         }
-        bVar18 = BG_Skydive_IsSkydiving(ppVar1);
-        if (bVar18) {
-          bVar18 = false;
+        bVar16 = BG_Skydive_IsSkydiving(ps);
+        if (bVar16) {
+          bVar16 = false;
         }
         else {
-          bVar19 = BG_Ladder_IsDualWieldingAllowed(ppVar1);
-          bVar18 = false;
-          if (bVar19) {
-            bVar18 = (pcVar4->predictedPlayerState).weapCommon.lastWeaponHand == WEAPON_HAND_LEFT;
+          bVar17 = BG_Ladder_IsDualWieldingAllowed(ps);
+          bVar16 = false;
+          if (bVar17) {
+            bVar16 = (pcVar3->predictedPlayerState).weapCommon.lastWeaponHand == WEAPON_HAND_LEFT;
           }
         }
-        if (*pbVar31 == false) {
-          if ((iVar21 == 0x10) && (*piStackX_10 < *piVar27)) {
-            *pbVar31 = true;
-            *piStackX_10 = *piVar27;
+        if (*pbVar26 == false) {
+          if ((iVar19 == 0x10) && (*piStackX_10 < *piVar24)) {
+            *pbVar26 = true;
+            *piStackX_10 = *piVar24;
           }
         }
         else {
-          fVar34 = (pWVar25->triggerDisconnectSoundData).analogTriggerValue;
-          if (LOCAL_CLIENT_1 < param_1) {
+          fVar29 = (pWVar23->triggerDisconnectSoundData).analogTriggerValue;
+          if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_sounds.cpp",
                                0xd,ASSERT_TYPE_ASSERT,
@@ -593,59 +593,59 @@ LAB_1403fc3b2:
                                "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                               );
           }
-          if (1 < uVar32) {
+          if (1 < uVar27) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_sounds.cpp",
                                0xe,ASSERT_TYPE_ASSERT,
                                "(unsigned)( hand ) < (unsigned)( NUM_WEAPON_HANDS )",
                                "hand doesn\'t index NUM_WEAPON_HANDS\n\t%i not in [0, %i)");
           }
-          bVar19 = CL_Input_IsGamepadEnabled(param_1);
-          if ((!bVar18) || (bVar19)) {
-            lVar24 = 0x1f;
-            lVar28 = 0x13;
+          bVar17 = CL_Input_IsGamepadEnabled(localClientNum);
+          if ((!bVar16) || (bVar17)) {
+            lVar22 = 0x1f;
+            lVar25 = 0x13;
           }
           else {
-            lVar24 = 0x13;
-            lVar28 = 0x1f;
+            lVar22 = 0x13;
+            lVar25 = 0x1f;
           }
-          fVar33 = 0.0;
-          if (uVar32 == 0) {
-            lVar24 = lVar28;
+          fVar28 = 0.0;
+          if (uVar27 == 0) {
+            lVar22 = lVar25;
           }
-          lVar28 = 0;
+          lVar25 = 0;
           do {
-            iVar2 = g_playersKb[(int)param_1][lVar24].down[lVar28];
-            if (iVar2 != 0) {
-              cVar20 = (char)iVar2;
-              if (cVar20 == '\x13') {
-                GVar30 = GPAD_PHYSAXIS_RTRIGGER;
+            iVar1 = g_playersKb[(int)localClientNum][lVar22].down[lVar25];
+            if (iVar1 != 0) {
+              cVar18 = (char)iVar1;
+              if (cVar18 == '\x13') {
+                physicalAxis = GPAD_PHYSAXIS_RTRIGGER;
               }
               else {
-                fVar33 = fVar35;
-                if (cVar20 != '\x12') goto LAB_1403fc6f3;
-                GVar30 = GPAD_PHYSAXIS_LTRIGGER;
+                fVar28 = fVar30;
+                if (cVar18 != '\x12') goto LAB_1403fc6f3;
+                physicalAxis = GPAD_PHYSAXIS_LTRIGGER;
               }
-              fVar33 = CL_GamepadPhysicalAxisValue(param_1,GVar30);
+              fVar28 = CL_GamepadPhysicalAxisValue(localClientNum,physicalAxis);
               break;
             }
 LAB_1403fc6f3:
-            lVar28 = lVar28 + 1;
-          } while (lVar28 < 2);
-          if (((fVar33 <= fVar34) || (iVar21 - 7U < 6)) || (iVar21 == 0x32)) {
-            pcVar29 = (pWVar25->sounds->triggerDisconnectSound).name;
-            if (bVar18) {
-              lVar24 = 0x2d8;
-              if (uVar32 != 1) {
-                lVar24 = 0x2e0;
+            lVar25 = lVar25 + 1;
+          } while (lVar25 < 2);
+          if (((fVar28 <= fVar29) || (iVar19 - 7U < 6)) || (iVar19 == 0x32)) {
+            name = (pWVar23->sounds->triggerDisconnectSound).name;
+            if (bVar16) {
+              lVar22 = 0x2d8;
+              if (uVar27 != 1) {
+                lVar22 = 0x2e0;
               }
-              pcVar6 = *(char **)((longlong)&pWVar25->sounds->name + lVar24);
-              if (pcVar6 != (char *)0x0) {
-                pcVar29 = pcVar6;
+              pcVar4 = *(char **)((longlong)&pWVar23->sounds->name + lVar22);
+              if (pcVar4 != (char *)0x0) {
+                name = pcVar4;
               }
             }
-            pSVar26 = SND_TryFindAlias(pcVar29);
-            LVar3 = pcVar4->localClientNum;
+            aliasList = SND_TryFindAlias(name);
+            LVar2 = pcVar3->localClientNum;
             if (CgSoundSystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_sound.h",0xb3,
@@ -653,7 +653,7 @@ LAB_1403fc6f3:
                                  "%s\n\tTrying to access the sound system for localClientNum %d but the sound system type is not known\n"
                                 );
             }
-            if ((uint)CgSoundSystem::ms_allocatedCount <= LVar3) {
+            if ((uint)CgSoundSystem::ms_allocatedCount <= LVar2) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_sound.h",0xb4,
                                  ASSERT_TYPE_ASSERT,
@@ -661,7 +661,7 @@ LAB_1403fc6f3:
                                  "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)"
                                 );
             }
-            if (CgSoundSystem::ms_soundSystemArray[(int)LVar3] == (CgSoundSystem *)0x0) {
+            if (CgSoundSystem::ms_soundSystemArray[(int)LVar2] == (CgSoundSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_sound.h",0xb5,
                                  ASSERT_TYPE_ASSERT,"(ms_soundSystemArray[localClientNum])",
@@ -669,47 +669,47 @@ LAB_1403fc6f3:
                                 );
             }
             CgSoundSystem::PlayClientSoundAlias
-                      (CgSoundSystem::ms_soundSystemArray[(int)LVar3],pSVar26);
-            *pbVar31 = false;
+                      (CgSoundSystem::ms_soundSystemArray[(int)LVar2],aliasList);
+            *pbVar26 = false;
           }
         }
         piStackX_10 = piStackX_10 + 1;
-        pbVar31 = pbVar31 + 1;
-        uVar32 = uVar32 + 1;
-        piVar27 = piVar27 + 0x14;
+        pbVar26 = pbVar26 + 1;
+        uVar27 = uVar27 + 1;
+        piVar24 = piVar24 + 0x14;
         lStackX_20 = lStackX_20 + -1;
       } while (lStackX_20 != 0);
     }
   }
-  uVar10 = _Buf2->stickerIndices[0];
-  uVar11 = _Buf2->stickerIndices[1];
-  uVar12 = _Buf2->stickerIndices[2];
-  uVar7 = *(undefined8 *)(_Buf2->stickerIndices + 3);
-  uVar8 = *(undefined8 *)(_Buf2->weaponAttachments + 2);
-  uVar9 = *(undefined8 *)(_Buf2->weaponAttachments + 10);
-  (_Buf1->lastWeapon).weaponIdx = _Buf2->weaponIdx;
-  (_Buf1->lastWeapon).stickerIndices[0] = uVar10;
-  (_Buf1->lastWeapon).stickerIndices[1] = uVar11;
-  (_Buf1->lastWeapon).stickerIndices[2] = uVar12;
-  *(undefined8 *)((pcVar4->triggerDisconnectState).lastWeapon.stickerIndices + 3) = uVar7;
-  *(undefined8 *)((pcVar4->triggerDisconnectState).lastWeapon.weaponAttachments + 2) = uVar8;
-  *(undefined8 *)((pcVar4->triggerDisconnectState).lastWeapon.weaponAttachments + 10) = uVar9;
-  uVar7 = *(undefined8 *)(_Buf2->attachmentVariationIndices + 0xd);
-  *(undefined8 *)((pcVar4->triggerDisconnectState).lastWeapon.attachmentVariationIndices + 5) =
-       *(undefined8 *)(_Buf2->attachmentVariationIndices + 5);
-  *(undefined8 *)((pcVar4->triggerDisconnectState).lastWeapon.attachmentVariationIndices + 0xd) =
-       uVar7;
-  *(undefined8 *)((pcVar4->triggerDisconnectState).lastWeapon.attachmentVariationIndices + 0x15) =
-       *(undefined8 *)(_Buf2->attachmentVariationIndices + 0x15);
-  uVar13 = _Buf2->weaponCamo;
-  uVar14 = _Buf2->weaponLootId;
-  uVar15 = _Buf2->scopeVariation;
-  uVar16 = _Buf2->visualAttachmentHighAddr;
-  (pcVar4->triggerDisconnectState).lastAltMode = bVar17;
-  (pcVar4->triggerDisconnectState).lastWeapon.weaponCamo = uVar13;
-  (pcVar4->triggerDisconnectState).lastWeapon.weaponLootId = uVar14;
-  (pcVar4->triggerDisconnectState).lastWeapon.scopeVariation = uVar15;
-  (pcVar4->triggerDisconnectState).lastWeapon.visualAttachmentHighAddr = uVar16;
+  uVar8 = r_weapon->stickerIndices[0];
+  uVar9 = r_weapon->stickerIndices[1];
+  uVar10 = r_weapon->stickerIndices[2];
+  uVar5 = *(undefined8 *)(r_weapon->stickerIndices + 3);
+  uVar6 = *(undefined8 *)(r_weapon->weaponAttachments + 2);
+  uVar7 = *(undefined8 *)(r_weapon->weaponAttachments + 10);
+  (_Buf1->lastWeapon).weaponIdx = r_weapon->weaponIdx;
+  (_Buf1->lastWeapon).stickerIndices[0] = uVar8;
+  (_Buf1->lastWeapon).stickerIndices[1] = uVar9;
+  (_Buf1->lastWeapon).stickerIndices[2] = uVar10;
+  *(undefined8 *)((pcVar3->triggerDisconnectState).lastWeapon.stickerIndices + 3) = uVar5;
+  *(undefined8 *)((pcVar3->triggerDisconnectState).lastWeapon.weaponAttachments + 2) = uVar6;
+  *(undefined8 *)((pcVar3->triggerDisconnectState).lastWeapon.weaponAttachments + 10) = uVar7;
+  uVar5 = *(undefined8 *)(r_weapon->attachmentVariationIndices + 0xd);
+  *(undefined8 *)((pcVar3->triggerDisconnectState).lastWeapon.attachmentVariationIndices + 5) =
+       *(undefined8 *)(r_weapon->attachmentVariationIndices + 5);
+  *(undefined8 *)((pcVar3->triggerDisconnectState).lastWeapon.attachmentVariationIndices + 0xd) =
+       uVar5;
+  *(undefined8 *)((pcVar3->triggerDisconnectState).lastWeapon.attachmentVariationIndices + 0x15) =
+       *(undefined8 *)(r_weapon->attachmentVariationIndices + 0x15);
+  uVar11 = r_weapon->weaponCamo;
+  uVar12 = r_weapon->weaponLootId;
+  uVar13 = r_weapon->scopeVariation;
+  uVar14 = r_weapon->visualAttachmentHighAddr;
+  (pcVar3->triggerDisconnectState).lastAltMode = bVar15;
+  (pcVar3->triggerDisconnectState).lastWeapon.weaponCamo = uVar11;
+  (pcVar3->triggerDisconnectState).lastWeapon.weaponLootId = uVar12;
+  (pcVar3->triggerDisconnectState).lastWeapon.scopeVariation = uVar13;
+  (pcVar3->triggerDisconnectState).lastWeapon.visualAttachmentHighAddr = uVar14;
   return;
 }
 

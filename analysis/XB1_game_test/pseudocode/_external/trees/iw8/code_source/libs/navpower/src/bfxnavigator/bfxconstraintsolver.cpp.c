@@ -2,11 +2,12 @@
 
 // 142AD4760  SolverEntity  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxconstraintsolver.cpp:18)
 
-SolverEntity * __thiscall bfx::SolverEntity::SolverEntity(SolverEntity *this,RepulsorImpl *param_1)
+SolverEntity * __thiscall
+bfx::SolverEntity::SolverEntity(SolverEntity *this,RepulsorImpl *pRepulsor)
 
 {
-  this->m_pRepulsor = param_1;
-  this->m_radius = (param_1->m_radiusData).m_radius;
+  this->m_pRepulsor = pRepulsor;
+  this->m_radius = (pRepulsor->m_radiusData).m_radius;
   (this->m_initialConstraint).m_constraintType = CONSTRAINT_NONE;
   RepulsorImpl::GetSolverPos(this->m_pRepulsor,&this->m_origPos);
   RepulsorImpl::GetInitialConstraint(this->m_pRepulsor,&this->m_initialConstraint);
@@ -17,7 +18,7 @@ SolverEntity * __thiscall bfx::SolverEntity::SolverEntity(SolverEntity *this,Rep
 
 // 142AD4E90  KeepWithinRadius  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxconstraintsolver.cpp:28)
 
-void __thiscall bfx::SolverEntity::KeepWithinRadius(SolverEntity *this,float param_1)
+void __thiscall bfx::SolverEntity::KeepWithinRadius(SolverEntity *this,float radius)
 
 {
   Vec3 local_48;
@@ -30,9 +31,9 @@ void __thiscall bfx::SolverEntity::KeepWithinRadius(SolverEntity *this,float par
     local_48.m_z = (this->m_origPos).m_z - local_48.m_z;
     local_38[0].m_z =
          local_48.m_y * local_48.m_y + local_48.m_x * local_48.m_x + local_48.m_z * local_48.m_z;
-    if (param_1 * param_1 < local_38[0].m_z) {
+    if (radius * radius < local_38[0].m_z) {
       local_38[0].m_z = SQRT(local_38[0].m_z);
-      local_38[0].m_z = (local_38[0].m_z - param_1) / local_38[0].m_z;
+      local_38[0].m_z = (local_38[0].m_z - radius) / local_38[0].m_z;
       local_38[0].m_x = local_38[0].m_z * local_48.m_x;
       local_38[0].m_y = local_38[0].m_z * local_48.m_y;
       local_38[0].m_z = local_38[0].m_z * local_48.m_z;
@@ -46,7 +47,7 @@ void __thiscall bfx::SolverEntity::KeepWithinRadius(SolverEntity *this,float par
 // 142AD47C0  SolverPair  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxconstraintsolver.cpp:48)
 
 SolverPair * __thiscall
-bfx::SolverPair::SolverPair(SolverPair *this,RepulsorImpl *param_1,RepulsorImpl *param_2)
+bfx::SolverPair::SolverPair(SolverPair *this,RepulsorImpl *pRepulsorA,RepulsorImpl *pRepulsorB)
 
 {
   ConstraintType CVar1;
@@ -55,17 +56,17 @@ bfx::SolverPair::SolverPair(SolverPair *this,RepulsorImpl *param_1,RepulsorImpl 
   uint uVar4;
   float fVar5;
   
-  (this->m_entityA).m_pRepulsor = param_1;
-  (this->m_entityA).m_radius = (param_1->m_radiusData).m_radius;
+  (this->m_entityA).m_pRepulsor = pRepulsorA;
+  (this->m_entityA).m_radius = (pRepulsorA->m_radiusData).m_radius;
   (this->m_entityA).m_initialConstraint.m_constraintType = CONSTRAINT_NONE;
   RepulsorImpl::GetSolverPos((this->m_entityA).m_pRepulsor,&(this->m_entityA).m_origPos);
   RepulsorImpl::GetInitialConstraint
             ((this->m_entityA).m_pRepulsor,&(this->m_entityA).m_initialConstraint);
   (this->m_entityA).m_effectFraction = 0.0;
-  (this->m_entityB).m_pRepulsor = param_2;
-  (this->m_entityB).m_radius = (param_2->m_radiusData).m_radius;
+  (this->m_entityB).m_pRepulsor = pRepulsorB;
+  (this->m_entityB).m_radius = (pRepulsorB->m_radiusData).m_radius;
   (this->m_entityB).m_initialConstraint.m_constraintType = CONSTRAINT_NONE;
-  RepulsorImpl::GetSolverPos(param_2,&(this->m_entityB).m_origPos);
+  RepulsorImpl::GetSolverPos(pRepulsorB,&(this->m_entityB).m_origPos);
   RepulsorImpl::GetInitialConstraint
             ((this->m_entityB).m_pRepulsor,&(this->m_entityB).m_initialConstraint);
   (this->m_entityB).m_effectFraction = 0.0;
@@ -124,7 +125,7 @@ bfx::SolverPair::SolverPair(SolverPair *this,RepulsorImpl *param_1,RepulsorImpl 
 /* WARNING: Removing unreachable block (ram,0x000142ad557e) */
 /* WARNING: Type propagation algorithm not settling */
 
-void __cdecl bfx::ResolveMoverOverlapConstraints(Array<bfx::RepulsorImpl_*> *param_1)
+void __cdecl bfx::ResolveMoverOverlapConstraints(Array<bfx::RepulsorImpl_*> *theList)
 
 {
   uint *puVar1;
@@ -169,7 +170,7 @@ void __cdecl bfx::ResolveMoverOverlapConstraints(Array<bfx::RepulsorImpl_*> *par
   undefined1 auVar37 [64];
   float fVar38;
   undefined1 auVar39 [64];
-  float fVar40;
+  float time;
   int local_res18;
   uint local_res20;
   uint local_238;
@@ -266,12 +267,12 @@ void __cdecl bfx::ResolveMoverOverlapConstraints(Array<bfx::RepulsorImpl_*> *par
   local_208 = pSVar16;
   Array<bfx::MetricOb<bfx::RepulsorImpl_*>_>::expand_cap(&local_1d0,5);
   bVar30 = MEM_BFXNAVIGATOR & __MEM_TAG_MAX;
-  fVar40 = 1.0;
+  time = 1.0;
   local_230 = (undefined8 *)0x0;
   local_res18 = 0;
   local_res20 = 0;
   puVar17 = puVar18;
-  if (param_1->m_size < 1) {
+  if (theList->m_size < 1) {
     local_220 = local_1d0.m_data;
   }
   else {
@@ -284,7 +285,7 @@ void __cdecl bfx::ResolveMoverOverlapConstraints(Array<bfx::RepulsorImpl_*> *par
     do {
       pMVar25 = (MetricOb<bfx::RepulsorImpl_*> *)0x0;
       uVar14 = (uint)puVar18;
-      pRVar4 = param_1->m_data[(int)uVar14];
+      pRVar4 = theList->m_data[(int)uVar14];
       local_200 = pRVar4;
       if (pRVar4 != (RepulsorImpl *)0x0) {
         uVar24 = pRVar4->m_repulsorID;
@@ -515,24 +516,24 @@ LAB_142ad571f:
                       fVar5 = fStack_12c;
                     }
                     else {
-                      fVar5 = fVar40;
+                      fVar5 = time;
                       if (uVar24 == 0) {
                         fVar5 = fVar35;
                       }
                     }
                   }
                   else {
-                    fVar34 = fVar40;
+                    fVar34 = time;
                     if (auStack_13c._0_4_ != CONSTRAINT_POINT) {
                       if ((pRStack_148->m_repulsorIdentityFlags & local_178->m_blockageFlags) == 0)
                       {
                         fVar34 = fStack_15c;
-                        fStack_12c = fVar40;
+                        fStack_12c = time;
                         if (uVar24 != 0) goto LAB_142ad571f;
                       }
                       else if (uVar24 != 0) {
                         fVar34 = pRStack_148->m_bulk / (pRStack_148->m_bulk + local_178->m_bulk);
-                        fVar5 = fVar40 - fVar34;
+                        fVar5 = time - fVar34;
                       }
                     }
                   }
@@ -590,7 +591,7 @@ LAB_142ad571f:
       }
       local_res20 = uVar14 + 1;
       puVar18 = (undefined8 *)(ulonglong)local_res20;
-    } while ((int)local_res20 < param_1->m_size);
+    } while ((int)local_res20 < theList->m_size);
   }
   iVar28 = 0;
   uVar14 = 0x80000000;
@@ -641,7 +642,7 @@ LAB_142ad571f:
                                fVar5 * (((SolverEntity *)NVar26.m_pNext)->m_initialConstraint).m_dir
                                        .m_x);
         }
-        RepulsorImpl::Move(((SolverEntity *)NVar26.m_pNext)->m_pRepulsor,(Vec3 *)&local_200,fVar40);
+        RepulsorImpl::Move(((SolverEntity *)NVar26.m_pNext)->m_pRepulsor,(Vec3 *)&local_200,time);
         SolverEntity::KeepWithinRadius((SolverEntity *)NVar26.m_pNext,fVar32);
         ((SolverEntity *)NVar26.m_pNext)->m_pRepulsor->m_posModifiedBySolver = true;
         CVar2 = (((SolverEntity *)((longlong)NVar26.m_pNext + 0x30))->m_initialConstraint).
@@ -669,7 +670,7 @@ LAB_142ad571f:
                                          m_initialConstraint).m_dir.m_x);
           }
           RepulsorImpl::Move(((SolverEntity *)((longlong)NVar26.m_pNext + 0x30))->m_pRepulsor,
-                             (Vec3 *)&local_230,fVar40);
+                             (Vec3 *)&local_230,time);
           SolverEntity::KeepWithinRadius((SolverEntity *)((longlong)NVar26.m_pNext + 0x30),fVar32);
           *(undefined1 *)
            ((longlong)((SolverEntity *)((longlong)NVar26.m_pNext + 0x30))->m_pRepulsor + 0x88) = 1;
@@ -727,7 +728,7 @@ LAB_142ad571f:
 
 void __thiscall
 bfx::Array<bfx::MetricOb<bfx::RepulsorImpl_*>_>::expand_cap
-          (Array<bfx::MetricOb<bfx::RepulsorImpl_*>_> *this,int param_1)
+          (Array<bfx::MetricOb<bfx::RepulsorImpl_*>_> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -738,8 +739,8 @@ bfx::Array<bfx::MetricOb<bfx::RepulsorImpl_*>_>::expand_cap
   int iVar5;
   
   pMVar3 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,(uint)(byte)this->m_flags
+                     );
   iVar5 = 0;
   pMVar4 = pMVar3;
   if (0 < this->m_size) {
@@ -768,7 +769,7 @@ bfx::Array<bfx::MetricOb<bfx::RepulsorImpl_*>_>::expand_cap
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pMVar3;
   return;
 }
@@ -778,10 +779,10 @@ bfx::Array<bfx::MetricOb<bfx::RepulsorImpl_*>_>::expand_cap
 
 void __thiscall
 bfx::Array<bfx::MetricOb<bfx::RepulsorImpl_*>_>::shrink
-          (Array<bfx::MetricOb<bfx::RepulsorImpl_*>_> *this,int param_1)
+          (Array<bfx::MetricOb<bfx::RepulsorImpl_*>_> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -848,7 +849,7 @@ bfx::Array<bfx::MetricOb<bfx::RepulsorImpl_*>_>::~Array<bfx::MetricOb<bfx::Repul
 
 void __thiscall
 bfx::Array<bfx::MetricOb<bfx::RepulsorImpl_*>_>::push_back
-          (Array<bfx::MetricOb<bfx::RepulsorImpl_*>_> *this,MetricOb<bfx::RepulsorImpl_*> *param_1)
+          (Array<bfx::MetricOb<bfx::RepulsorImpl_*>_> *this,MetricOb<bfx::RepulsorImpl_*> *val)
 
 {
   int iVar1;
@@ -856,18 +857,18 @@ bfx::Array<bfx::MetricOb<bfx::RepulsorImpl_*>_>::push_back
   float fVar3;
   undefined4 uVar4;
   MetricOb<bfx::RepulsorImpl_*> *pMVar5;
-  int iVar6;
+  int size;
   
   iVar1 = this->m_cap;
   if (iVar1 == this->m_size) {
-    pRVar2 = param_1->m_data;
-    fVar3 = param_1->m_metric;
-    uVar4 = *(undefined4 *)&param_1->field_0xc;
-    iVar6 = iVar1 * 2;
+    pRVar2 = val->m_data;
+    fVar3 = val->m_metric;
+    uVar4 = *(undefined4 *)&val->field_0xc;
+    size = iVar1 * 2;
     if (iVar1 == 0) {
-      iVar6 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar6);
+    expand_cap(this,size);
     pMVar5 = this->m_data + this->m_size;
     if (pMVar5 != (MetricOb<bfx::RepulsorImpl_*> *)0x0) {
       pMVar5->m_data = pRVar2;
@@ -880,9 +881,9 @@ bfx::Array<bfx::MetricOb<bfx::RepulsorImpl_*>_>::push_back
   else {
     pMVar5 = this->m_data + this->m_size;
     if (pMVar5 != (MetricOb<bfx::RepulsorImpl_*> *)0x0) {
-      fVar3 = param_1->m_metric;
-      uVar4 = *(undefined4 *)&param_1->field_0xc;
-      pMVar5->m_data = param_1->m_data;
+      fVar3 = val->m_metric;
+      uVar4 = *(undefined4 *)&val->field_0xc;
+      pMVar5->m_data = val->m_data;
       pMVar5->m_metric = fVar3;
       *(undefined4 *)&pMVar5->field_0xc = uVar4;
     }
@@ -897,8 +898,7 @@ bfx::Array<bfx::MetricOb<bfx::RepulsorImpl_*>_>::push_back
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall
-bfx::Array<bfx::RepulsorImpl_*>::reserve(Array<bfx::RepulsorImpl_*> *this,int param_1)
+void __thiscall bfx::Array<bfx::RepulsorImpl_*>::reserve(Array<bfx::RepulsorImpl_*> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -906,9 +906,9 @@ bfx::Array<bfx::RepulsorImpl_*>::reserve(Array<bfx::RepulsorImpl_*> *this,int pa
   RepulsorImpl **ppRVar2;
   int iVar3;
   
-  if (this->m_cap < param_1) {
+  if (this->m_cap < size) {
     ppRVar1 = MemoryManager::MallocWrapper
-                        (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
+                        (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,
                          (uint)(byte)this->m_flags);
     iVar3 = 0;
     ppRVar2 = ppRVar1;
@@ -936,7 +936,7 @@ bfx::Array<bfx::RepulsorImpl_*>::reserve(Array<bfx::RepulsorImpl_*> *this,int pa
         this->m_flags = this->m_flags & 0xfffffeff;
       }
     }
-    this->m_cap = param_1;
+    this->m_cap = size;
     this->m_data = ppRVar1;
     return;
   }
@@ -951,7 +951,7 @@ bfx::Array<bfx::RepulsorImpl_*>::reserve(Array<bfx::RepulsorImpl_*> *this,int pa
 
 void __thiscall
 bfx::Array<bfx::MetricOb<bfx::RepulsorImpl_*>_>::reserve
-          (Array<bfx::MetricOb<bfx::RepulsorImpl_*>_> *this,int param_1)
+          (Array<bfx::MetricOb<bfx::RepulsorImpl_*>_> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -961,9 +961,9 @@ bfx::Array<bfx::MetricOb<bfx::RepulsorImpl_*>_>::reserve
   MetricOb<bfx::RepulsorImpl_*> *pMVar4;
   int iVar5;
   
-  if (this->m_cap < param_1) {
+  if (this->m_cap < size) {
     pMVar3 = MemoryManager::MallocWrapper
-                       (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 4,
+                       (g_pCurInstance->m_pMemoryManager,(longlong)size << 4,
                         (uint)(byte)this->m_flags);
     iVar5 = 0;
     pMVar4 = pMVar3;
@@ -993,7 +993,7 @@ bfx::Array<bfx::MetricOb<bfx::RepulsorImpl_*>_>::reserve
         this->m_flags = this->m_flags & 0xfffffeff;
       }
     }
-    this->m_cap = param_1;
+    this->m_cap = size;
     this->m_data = pMVar3;
     return;
   }
@@ -1064,7 +1064,7 @@ void __thiscall bfx::List<bfx::SolverPair>::Init(List<bfx::SolverPair> *this)
 
 List<bfx::SolverPair> * __thiscall
 bfx::List<bfx::SolverPair>::List<bfx::SolverPair>
-          (List<bfx::SolverPair> *this,uint param_1,bfxMemTag param_2)
+          (List<bfx::SolverPair> *this,uint numNodesPerPoolBlock,bfxMemTag memTag)
 
 {
   uint *puVar1;
@@ -1094,7 +1094,7 @@ bfx::List<bfx::SolverPair>::List<bfx::SolverPair>
     }
   }
   else {
-    pPVar2 = Pool::Pool(this_01,0x70,param_1,param_2);
+    pPVar2 = Pool::Pool(this_01,0x70,numNodesPerPoolBlock,memTag);
   }
   this->m_pPool = pPVar2;
   (this->m_poolAutoPtr).m_data = pPVar2;
@@ -1161,7 +1161,7 @@ void __thiscall bfx::List<bfx::SolverPair>::~List<bfx::SolverPair>(List<bfx::Sol
 // 142AD6030  insert  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:1285)
 
 void __thiscall
-bfx::List<bfx::SolverPair>::insert(List<bfx::SolverPair> *this,Node *param_1,SolverPair *param_2)
+bfx::List<bfx::SolverPair>::insert(List<bfx::SolverPair> *this,Node *pNode,SolverPair *val)
 
 {
   uint *puVar1;
@@ -1190,45 +1190,45 @@ bfx::List<bfx::SolverPair>::insert(List<bfx::SolverPair> *this,Node *param_1,Sol
   }
   (pPVar2->m_data).m_pUnused = (Node *)(pNVar11->m_val).m_entityA.m_pRepulsor;
   if (pNVar11 != (Node *)0x0) {
-    fVar6 = (param_2->m_entityA).m_radius;
-    CVar7 = (param_2->m_entityA).m_initialConstraint.m_constraintType;
-    fVar8 = (param_2->m_entityA).m_initialConstraint.m_dir.m_x;
-    fVar9 = (param_2->m_entityA).m_initialConstraint.m_dir.m_y;
-    uVar3 = *(undefined8 *)&(param_2->m_entityA).m_initialConstraint.m_dir.m_z;
-    (pNVar11->m_val).m_entityA.m_pRepulsor = (param_2->m_entityA).m_pRepulsor;
+    fVar6 = (val->m_entityA).m_radius;
+    CVar7 = (val->m_entityA).m_initialConstraint.m_constraintType;
+    fVar8 = (val->m_entityA).m_initialConstraint.m_dir.m_x;
+    fVar9 = (val->m_entityA).m_initialConstraint.m_dir.m_y;
+    uVar3 = *(undefined8 *)&(val->m_entityA).m_initialConstraint.m_dir.m_z;
+    (pNVar11->m_val).m_entityA.m_pRepulsor = (val->m_entityA).m_pRepulsor;
     (pNVar11->m_val).m_entityA.m_radius = fVar6;
     (pNVar11->m_val).m_entityA.m_initialConstraint.m_constraintType = CVar7;
     (pNVar11->m_val).m_entityA.m_initialConstraint.m_dir.m_x = fVar8;
     (pNVar11->m_val).m_entityA.m_initialConstraint.m_dir.m_y = fVar9;
     *(undefined8 *)&(pNVar11->m_val).m_entityA.m_initialConstraint.m_dir.m_z = uVar3;
-    fVar6 = (param_2->m_entityA).m_origPos.m_y;
-    uVar3 = *(undefined8 *)&(param_2->m_entityA).m_origPos.m_z;
-    pRVar4 = (param_2->m_entityB).m_pRepulsor;
-    fVar8 = (param_2->m_entityB).m_radius;
-    CVar7 = (param_2->m_entityB).m_initialConstraint.m_constraintType;
-    (pNVar11->m_val).m_entityA.m_origPos.m_x = (param_2->m_entityA).m_origPos.m_x;
+    fVar6 = (val->m_entityA).m_origPos.m_y;
+    uVar3 = *(undefined8 *)&(val->m_entityA).m_origPos.m_z;
+    pRVar4 = (val->m_entityB).m_pRepulsor;
+    fVar8 = (val->m_entityB).m_radius;
+    CVar7 = (val->m_entityB).m_initialConstraint.m_constraintType;
+    (pNVar11->m_val).m_entityA.m_origPos.m_x = (val->m_entityA).m_origPos.m_x;
     (pNVar11->m_val).m_entityA.m_origPos.m_y = fVar6;
     *(undefined8 *)&(pNVar11->m_val).m_entityA.m_origPos.m_z = uVar3;
     (pNVar11->m_val).m_entityB.m_pRepulsor = pRVar4;
     (pNVar11->m_val).m_entityB.m_radius = fVar8;
     (pNVar11->m_val).m_entityB.m_initialConstraint.m_constraintType = CVar7;
-    fVar6 = (param_2->m_entityB).m_initialConstraint.m_dir.m_y;
-    uVar3 = *(undefined8 *)&(param_2->m_entityB).m_initialConstraint.m_dir.m_z;
-    fVar8 = (param_2->m_entityB).m_origPos.m_x;
-    fVar9 = (param_2->m_entityB).m_origPos.m_y;
-    uVar5 = *(undefined8 *)&(param_2->m_entityB).m_origPos.m_z;
+    fVar6 = (val->m_entityB).m_initialConstraint.m_dir.m_y;
+    uVar3 = *(undefined8 *)&(val->m_entityB).m_initialConstraint.m_dir.m_z;
+    fVar8 = (val->m_entityB).m_origPos.m_x;
+    fVar9 = (val->m_entityB).m_origPos.m_y;
+    uVar5 = *(undefined8 *)&(val->m_entityB).m_origPos.m_z;
     (pNVar11->m_val).m_entityB.m_initialConstraint.m_dir.m_x =
-         (param_2->m_entityB).m_initialConstraint.m_dir.m_x;
+         (val->m_entityB).m_initialConstraint.m_dir.m_x;
     (pNVar11->m_val).m_entityB.m_initialConstraint.m_dir.m_y = fVar6;
     *(undefined8 *)&(pNVar11->m_val).m_entityB.m_initialConstraint.m_dir.m_z = uVar3;
     (pNVar11->m_val).m_entityB.m_origPos.m_x = fVar8;
     (pNVar11->m_val).m_entityB.m_origPos.m_y = fVar9;
     *(undefined8 *)&(pNVar11->m_val).m_entityB.m_origPos.m_z = uVar5;
   }
-  pNVar11->m_pNext = param_1;
-  pNVar11->m_pPrev = param_1->m_pPrev;
-  param_1->m_pPrev->m_pNext = pNVar11;
-  param_1->m_pPrev = pNVar11;
+  pNVar11->m_pNext = pNode;
+  pNVar11->m_pPrev = pNode->m_pPrev;
+  pNode->m_pPrev->m_pNext = pNVar11;
+  pNode->m_pPrev = pNVar11;
   return;
 }
 
@@ -1259,7 +1259,7 @@ bfx::SmallestN<bfx::RepulsorImpl_*>::GetLargest(SmallestN<bfx::RepulsorImpl_*> *
 
 void __thiscall
 bfx::SmallestN<bfx::RepulsorImpl_*>::Add
-          (SmallestN<bfx::RepulsorImpl_*> *this,RepulsorImpl **param_1,float param_2)
+          (SmallestN<bfx::RepulsorImpl_*> *this,RepulsorImpl **data,float metric)
 
 {
   int *piVar1;
@@ -1274,7 +1274,7 @@ bfx::SmallestN<bfx::RepulsorImpl_*>::Add
   if (0 < this->m_N) {
     iVar6 = (this->m_data).m_size;
     if (iVar6 < this->m_N) {
-      pRVar3 = *param_1;
+      pRVar3 = *data;
       iVar2 = (this->m_data).m_cap;
       if (iVar2 == iVar6) {
         iVar6 = iVar2 * 2;
@@ -1289,7 +1289,7 @@ bfx::SmallestN<bfx::RepulsorImpl_*>::Add
       }
       if (pMVar7 != (MetricOb<bfx::RepulsorImpl_*> *)0x0) {
         pMVar7->m_data = pRVar3;
-        *(ulonglong *)&pMVar7->m_metric = CONCAT44(uStack_1c,param_2);
+        *(ulonglong *)&pMVar7->m_metric = CONCAT44(uStack_1c,metric);
       }
       piVar1 = &(this->m_data).m_size;
       *piVar1 = *piVar1 + 1;
@@ -1312,11 +1312,11 @@ bfx::SmallestN<bfx::RepulsorImpl_*>::Add
       }
     }
     else {
-      if (this->m_pLargest->m_metric <= param_2) {
+      if (this->m_pLargest->m_metric <= metric) {
         return;
       }
-      this->m_pLargest->m_data = *param_1;
-      this->m_pLargest->m_metric = param_2;
+      this->m_pLargest->m_data = *data;
+      this->m_pLargest->m_metric = metric;
       pMVar4 = (this->m_data).m_data;
       pMVar5 = pMVar4 + (this->m_data).m_size;
       pMVar7 = pMVar4;
@@ -1336,7 +1336,7 @@ bfx::SmallestN<bfx::RepulsorImpl_*>::Add
 
 void __thiscall
 bfx::SmallestN<bfx::RepulsorImpl_*>::GetData
-          (SmallestN<bfx::RepulsorImpl_*> *this,Array<bfx::RepulsorImpl_*> *param_1)
+          (SmallestN<bfx::RepulsorImpl_*> *this,Array<bfx::RepulsorImpl_*> *dataOut)
 
 {
   int iVar1;
@@ -1346,15 +1346,15 @@ bfx::SmallestN<bfx::RepulsorImpl_*>::GetData
   int iVar5;
   
   iVar3 = (this->m_data).m_size;
-  if (param_1->m_cap < iVar3) {
-    Array<bfx::RepulsorImpl_*>::expand_cap(param_1,iVar3);
+  if (dataOut->m_cap < iVar3) {
+    Array<bfx::RepulsorImpl_*>::expand_cap(dataOut,iVar3);
     iVar3 = (this->m_data).m_size;
   }
   iVar5 = 0;
   if (0 < iVar3) {
-    iVar3 = param_1->m_size;
+    iVar3 = dataOut->m_size;
     do {
-      iVar1 = param_1->m_cap;
+      iVar1 = dataOut->m_cap;
       pMVar4 = (this->m_data).m_data + iVar5;
       if (iVar1 == iVar3) {
         pRVar2 = pMVar4->m_data;
@@ -1362,17 +1362,17 @@ bfx::SmallestN<bfx::RepulsorImpl_*>::GetData
         if (iVar1 == 0) {
           iVar3 = 1;
         }
-        Array<bfx::RepulsorImpl_*>::expand_cap(param_1,iVar3);
-        if (param_1->m_data + param_1->m_size != (RepulsorImpl **)0x0) {
-          param_1->m_data[param_1->m_size] = pRVar2;
+        Array<bfx::RepulsorImpl_*>::expand_cap(dataOut,iVar3);
+        if (dataOut->m_data + dataOut->m_size != (RepulsorImpl **)0x0) {
+          dataOut->m_data[dataOut->m_size] = pRVar2;
         }
       }
-      else if (param_1->m_data + iVar3 != (RepulsorImpl **)0x0) {
-        param_1->m_data[iVar3] = pMVar4->m_data;
+      else if (dataOut->m_data + iVar3 != (RepulsorImpl **)0x0) {
+        dataOut->m_data[iVar3] = pMVar4->m_data;
       }
-      param_1->m_size = param_1->m_size + 1;
+      dataOut->m_size = dataOut->m_size + 1;
       iVar5 = iVar5 + 1;
-      iVar3 = param_1->m_size;
+      iVar3 = dataOut->m_size;
     } while (iVar5 < (this->m_data).m_size);
   }
   return;

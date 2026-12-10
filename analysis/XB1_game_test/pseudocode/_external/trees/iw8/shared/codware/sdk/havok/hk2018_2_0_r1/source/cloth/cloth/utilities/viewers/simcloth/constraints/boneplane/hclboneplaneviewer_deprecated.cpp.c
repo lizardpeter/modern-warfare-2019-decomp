@@ -20,7 +20,8 @@ void __cdecl hclBonePlaneViewer_Deprecated::registerViewer(void)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkProcess * __cdecl
-hclBonePlaneViewer_Deprecated::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+hclBonePlaneViewer_Deprecated::create
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -35,7 +36,7 @@ hclBonePlaneViewer_Deprecated::create(hkArray<hkProcessContext_*,hkContainerHeap
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0xa0);
   phVar3 = (hclBonePlaneViewer_Deprecated *)0x0;
   if (phVar2 != (hclBonePlaneViewer_Deprecated *)0x0) {
-    phVar3 = hclBonePlaneViewer_Deprecated(phVar2,param_1);
+    phVar3 = hclBonePlaneViewer_Deprecated(phVar2,contexts);
   }
   phVar2 = (hclBonePlaneViewer_Deprecated *)&phVar3->_padding_;
   if (phVar3 == (hclBonePlaneViewer_Deprecated *)0x0) {
@@ -61,7 +62,7 @@ void __thiscall
 hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
 MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
 ::call(MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
-       *this,hclClothInstance *param_1,StateChangedInfo *param_2)
+       *this,hclClothInstance *p0,StateChangedInfo *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d89bfb. Too many branches */
@@ -78,8 +79,8 @@ hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothIns
 ::
 MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
 ::call(MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
-       *this,hclClothInstance *param_1,hclSimulateOperatorInstanceData *param_2,
-      SimulateOpInstanceDataChangedInfo *param_3)
+       *this,hclClothInstance *p0,hclSimulateOperatorInstanceData *p1,
+      SimulateOpInstanceDataChangedInfo *p2)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d89c1b. Too many branches */
@@ -95,7 +96,7 @@ void __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,bool)>
 ::call(MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,bool)>
-       *this,hclClothInstance *param_1,bool param_2)
+       *this,hclClothInstance *p0,bool p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d89c3b. Too many branches */
@@ -111,7 +112,7 @@ void __thiscall
 hkSignal2<hclSimClothInstance_*,float>::
 MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclSimClothInstance_*,float)>
 ::call(MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclSimClothInstance_*,float)>
-       *this,hclSimClothInstance *param_1,float param_2)
+       *this,hclSimClothInstance *p0,float p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d89c5b. Too many branches */
@@ -127,7 +128,7 @@ void __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
 ::call(MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
-       *this,hclWorld *param_1,hclClothInstance *param_2)
+       *this,hclWorld *p0,hclClothInstance *p1)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142d89c7b. Too many branches */
@@ -143,20 +144,20 @@ uint __thiscall
 hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
 MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
 ::matchMethod(MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -170,20 +171,20 @@ hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothIns
 ::
 MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
 ::matchMethod(MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -196,20 +197,20 @@ uint __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,bool)>
 ::matchMethod(MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,bool)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -222,20 +223,20 @@ uint __thiscall
 hkSignal2<hclSimClothInstance_*,float>::
 MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclSimClothInstance_*,float)>
 ::matchMethod(MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclSimClothInstance_*,float)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -248,20 +249,20 @@ uint __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
 ::matchMethod(MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
-              *this,void *param_1,int param_2)
+              *this,void *methodData,int methodLength)
 
 {
   bool bVar1;
   
-  if ((*(longlong *)param_1 == *(longlong *)&this->m_method) &&
-     ((*(longlong *)param_1 == 0 ||
-      (*(int *)((longlong)param_1 + 8) == *(int *)&(this->m_method).field_0x8)))) {
+  if ((*(longlong *)methodData == *(longlong *)&this->m_method) &&
+     ((*(longlong *)methodData == 0 ||
+      (*(int *)((longlong)methodData + 8) == *(int *)&(this->m_method).field_0x8)))) {
     bVar1 = true;
   }
   else {
     bVar1 = false;
   }
-  if ((param_2 == 0x10) && (bVar1)) {
+  if ((methodLength == 0x10) && (bVar1)) {
     return 1;
   }
   return 0;
@@ -275,7 +276,7 @@ hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>:
 MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
 ::subscribe(MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
             *this,hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>
-                  *param_1)
+                  *signal)
 
 {
   pmf_86840ab7 local_18;
@@ -283,7 +284,7 @@ MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprec
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
-            (param_1,(hclBonePlaneViewer_Deprecated *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclBonePlaneViewer_Deprecated *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -296,7 +297,7 @@ hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothIns
 MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
 ::subscribe(MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
             *this,hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&>
-                  *param_1)
+                  *signal)
 
 {
   pmf_17d2cad7 local_18;
@@ -304,7 +305,7 @@ MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprec
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
-            (param_1,(hclBonePlaneViewer_Deprecated *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclBonePlaneViewer_Deprecated *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -315,7 +316,7 @@ void __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,bool)>
 ::subscribe(MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,bool)>
-            *this,hkSignal2<hclClothInstance_*,bool> *param_1)
+            *this,hkSignal2<hclClothInstance_*,bool> *signal)
 
 {
   pmf_c58704ca local_18;
@@ -323,7 +324,7 @@ MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprec
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,bool)>
-            (param_1,(hclBonePlaneViewer_Deprecated *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclBonePlaneViewer_Deprecated *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -334,7 +335,7 @@ void __thiscall
 hkSignal2<hclSimClothInstance_*,float>::
 MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclSimClothInstance_*,float)>
 ::subscribe(MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclSimClothInstance_*,float)>
-            *this,hkSignal2<hclSimClothInstance_*,float> *param_1)
+            *this,hkSignal2<hclSimClothInstance_*,float> *signal)
 
 {
   pmf_ff479aa2 local_18;
@@ -342,7 +343,7 @@ MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprec
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclSimClothInstance_*,float)>
-            (param_1,(hclBonePlaneViewer_Deprecated *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclBonePlaneViewer_Deprecated *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -353,7 +354,7 @@ void __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
 ::subscribe(MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
-            *this,hkSignal2<hclWorld_*,hclClothInstance_*> *param_1)
+            *this,hkSignal2<hclWorld_*,hclClothInstance_*> *signal)
 
 {
   pmf_d62bb1f3 local_18;
@@ -361,7 +362,7 @@ MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprec
   local_18._0_8_ = *(undefined8 *)&this->m_method;
   local_18._8_8_ = *(undefined8 *)&(this->m_method).field_0x8;
   subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
-            (param_1,(hclBonePlaneViewer_Deprecated *)this->_padding_,&local_18,"Unnamed");
+            (signal,(hclBonePlaneViewer_Deprecated *)this->_padding_,&local_18,"Unnamed");
   return;
 }
 
@@ -372,11 +373,11 @@ void __thiscall
 hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
 MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
 ::getMethod(MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -388,11 +389,11 @@ hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothIns
 ::
 MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
 ::getMethod(MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -403,11 +404,11 @@ void __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,bool)>
 ::getMethod(MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,bool)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -418,11 +419,11 @@ void __thiscall
 hkSignal2<hclSimClothInstance_*,float>::
 MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclSimClothInstance_*,float)>
 ::getMethod(MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclSimClothInstance_*,float)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -433,11 +434,11 @@ void __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
 ::getMethod(MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
-            *this,void **param_1,int *param_2)
+            *this,void **methodDataOut,int *methodLengthOut)
 
 {
-  *param_1 = &this->m_method;
-  *param_2 = 0x10;
+  *methodDataOut = &this->m_method;
+  *methodLengthOut = 0x10;
   return;
 }
 
@@ -446,40 +447,41 @@ MemberSlot<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprec
 
 void __thiscall
 hclBonePlaneViewerEx_Deprecated::addCloth
-          (hclBonePlaneViewerEx_Deprecated *this,hclClothInstance *param_1)
+          (hclBonePlaneViewerEx_Deprecated *this,hclClothInstance *cloth)
 
 {
-  int iVar1;
-  longlong lVar2;
-  bool bVar3;
+  int simClothDataIndex;
+  longlong lVar1;
+  bool bVar2;
+  ulonglong uVar3;
   ulonglong uVar4;
-  ulonglong uVar5;
-  int *piVar6;
-  ulonglong uVar7;
+  int *piVar5;
+  ulonglong uVar6;
   
-  if (*(int *)&(param_1->m_simClothInstances).field_0x8 != 0) {
-    uVar5 = 0;
-    lVar2 = *(longlong *)
-             (*(longlong *)&param_1->m_clothData->m_clothStateDatas +
-             (longlong)(int)param_1->m_currentState * 8);
-    piVar6 = *(int **)(lVar2 + 0x50);
-    uVar4 = (ulonglong)*(int *)(lVar2 + 0x58);
-    uVar7 = uVar4 & 0x3fffffffffffffff;
-    if (piVar6 + uVar4 < piVar6) {
-      uVar7 = uVar5;
+  if (*(int *)&(cloth->m_simClothInstances).field_0x8 != 0) {
+    uVar4 = 0;
+    lVar1 = *(longlong *)
+             (*(longlong *)&cloth->m_clothData->m_clothStateDatas +
+             (longlong)(int)cloth->m_currentState * 8);
+    piVar5 = *(int **)(lVar1 + 0x50);
+    uVar3 = (ulonglong)*(int *)(lVar1 + 0x58);
+    uVar6 = uVar3 & 0x3fffffffffffffff;
+    if (piVar5 + uVar3 < piVar5) {
+      uVar6 = uVar4;
     }
-    if (uVar7 != 0) {
+    if (uVar6 != 0) {
       do {
-        iVar1 = *piVar6;
-        bVar3 = hclSimClothUtils::isSimClothSimulated
-                          (param_1->m_clothData,param_1->m_currentState,iVar1);
-        if (bVar3) {
+        simClothDataIndex = *piVar5;
+        bVar2 = hclSimClothUtils::isSimClothSimulated
+                          (cloth->m_clothData,cloth->m_currentState,simClothDataIndex);
+        if (bVar2) {
           addSimCloth(this,*(hclSimClothInstance **)
-                            (*(longlong *)&param_1->m_simClothInstances + (longlong)iVar1 * 8));
+                            (*(longlong *)&cloth->m_simClothInstances +
+                            (longlong)simClothDataIndex * 8));
         }
-        piVar6 = piVar6 + 1;
-        uVar5 = uVar5 + 1;
-      } while (uVar5 != uVar7);
+        piVar5 = piVar5 + 1;
+        uVar4 = uVar4 + 1;
+      } while (uVar4 != uVar6);
     }
   }
   return;
@@ -492,25 +494,25 @@ hclBonePlaneViewerEx_Deprecated::addCloth
 
 void __thiscall
 hclBonePlaneViewerEx_Deprecated::removeCloth
-          (hclBonePlaneViewerEx_Deprecated *this,hclClothInstance *param_1)
+          (hclBonePlaneViewerEx_Deprecated *this,hclClothInstance *cloth)
 
 {
   longlong *plVar1;
   uint uVar2;
-  hclSimClothInstance *phVar3;
-  longlong lVar4;
-  byte bVar5;
-  ushort uVar6;
-  ulong64 *puVar7;
-  ulong64 uVar8;
+  hclSimClothInstance *simCloth;
+  longlong lVar3;
+  byte bVar4;
+  ushort uVar5;
+  ulong64 *puVar6;
+  ulong64 uVar7;
   hkMemoryAllocator *this_00;
-  hkMemoryRouter *phVar9;
-  hkPackInt<14> hVar10;
-  ulonglong uVar11;
-  longlong lVar12;
-  undefined8 *puVar13;
+  hkMemoryRouter *phVar8;
+  hkPackInt<14> hVar9;
+  ulonglong uVar10;
+  longlong lVar11;
+  undefined8 *puVar12;
+  longlong *plVar13;
   longlong *plVar14;
-  longlong *plVar15;
   hclSimClothInstance *local_res10;
   ushort local_res18 [4];
   ulong64 local_res20;
@@ -521,73 +523,73 @@ hclBonePlaneViewerEx_Deprecated::removeCloth
   longlong *local_48;
   undefined8 *local_40;
   
-  puVar13 = *(undefined8 **)&param_1->m_simClothInstances;
-  local_40 = puVar13 + *(int *)&(param_1->m_simClothInstances).field_0x8;
-  hVar10 = local_60;
-  if (puVar13 != local_40) {
+  puVar12 = *(undefined8 **)&cloth->m_simClothInstances;
+  local_40 = puVar12 + *(int *)&(cloth->m_simClothInstances).field_0x8;
+  hVar9 = local_60;
+  if (puVar12 != local_40) {
     do {
-      phVar3 = (hclSimClothInstance *)*puVar13;
+      simCloth = (hclSimClothInstance *)*puVar12;
       local_58 = 0;
-      local_50 = phVar3;
-      puVar7 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
+      local_50 = simCloth;
+      puVar6 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
                getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                                *)&this->field_0x68,(ulong64 *)&local_50,&local_58);
-      plVar15 = (longlong *)*puVar7;
-      local_res10 = phVar3;
-      local_48 = plVar15;
+      plVar14 = (longlong *)*puVar6;
+      local_res10 = simCloth;
+      local_48 = plVar14;
       hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
                 ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
                  &this->field_0x68,&local_res20);
-      if (plVar15 != (longlong *)0x0) {
-        uVar6 = hclViewer::getSimClothId((hclViewer *)this,phVar3);
-        plVar14 = (longlong *)*plVar15;
-        plVar1 = plVar14 + (int)plVar15[1];
-        if (plVar14 != plVar1) {
+      if (plVar14 != (longlong *)0x0) {
+        uVar5 = hclViewer::getSimClothId((hclViewer *)this,simCloth);
+        plVar13 = (longlong *)*plVar14;
+        plVar1 = plVar13 + (int)plVar14[1];
+        if (plVar13 != plVar1) {
           local_res18[0] = 0;
           do {
-            lVar4 = *plVar14;
-            hVar10 = (hkPackInt<14>)
-                     ((ulonglong)hVar10 & 0xffffffffffffc000 | (ulonglong)(uVar6 & 0x3fff));
+            lVar3 = *plVar13;
+            hVar9 = (hkPackInt<14>)
+                    ((ulonglong)hVar9 & 0xffffffffffffc000 | (ulonglong)(uVar5 & 0x3fff));
             local_res10 = (hclSimClothInstance *)
-                          CONCAT71(local_res10._1_7_,*(undefined1 *)(lVar4 + 0x20));
-            local_60 = hVar10;
-            bVar5 = hkServerObjectSerializer::getOrCreateTypeStreamId
+                          CONCAT71(local_res10._1_7_,*(undefined1 *)(lVar3 + 0x20));
+            local_60 = hVar9;
+            bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
                               (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38)
                                ,(Type *)&hclVdbConstraintGeometry::typeData);
-            uVar8 = hkPack::
+            uVar7 = hkPack::
                     Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
                               (&local_60,(uchar *)&local_res10,local_res18);
-            lVar12 = ((ulonglong)bVar5 << 0x26) + uVar8;
-            uVar2 = *(uint *)(lVar4 + 0x30);
+            lVar11 = ((ulonglong)bVar4 << 0x26) + uVar7;
+            uVar2 = *(uint *)(lVar3 + 0x30);
             if (0 < (int)uVar2) {
-              uVar11 = (ulonglong)uVar2;
+              uVar10 = (ulonglong)uVar2;
               do {
                 (**(code **)(**(longlong **)&this->field_0x30 + 0x88))
-                          (*(longlong **)&this->field_0x30,local_68,lVar12);
-                lVar12 = lVar12 + 1;
-                uVar11 = uVar11 - 1;
-              } while (uVar11 != 0);
+                          (*(longlong **)&this->field_0x30,local_68,lVar11);
+                lVar11 = lVar11 + 1;
+                uVar10 = uVar10 - 1;
+              } while (uVar10 != 0);
             }
-            plVar14 = plVar14 + 1;
-            plVar15 = local_48;
-          } while (plVar14 != plVar1);
+            plVar13 = plVar13 + 1;
+            plVar14 = local_48;
+          } while (plVar13 != plVar1);
         }
         this_00 = hkMemHeapAllocator();
-        *(undefined4 *)(plVar15 + 1) = 0;
-        if (-1 < (int)*(uint *)((longlong)plVar15 + 0xc)) {
+        *(undefined4 *)(plVar14 + 1) = 0;
+        if (-1 < (int)*(uint *)((longlong)plVar14 + 0xc)) {
           hkMemoryAllocator::bufFree2
-                    (this_00,(void *)*plVar15,8,*(uint *)((longlong)plVar15 + 0xc) & 0x3fffffff);
+                    (this_00,(void *)*plVar14,8,*(uint *)((longlong)plVar14 + 0xc) & 0x3fffffff);
         }
-        *plVar15 = 0;
-        *(undefined4 *)((longlong)plVar15 + 0xc) = 0x80000000;
-        phVar9 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-        if (phVar9 == (hkMemoryRouter *)0x0) {
-          phVar9 = hkMemoryRouter::s_fallbackRouter;
+        *plVar14 = 0;
+        *(undefined4 *)((longlong)plVar14 + 0xc) = 0x80000000;
+        phVar8 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+        if (phVar8 == (hkMemoryRouter *)0x0) {
+          phVar8 = hkMemoryRouter::s_fallbackRouter;
         }
-        (**(code **)((longlong)*phVar9->m_heap + 0x10))(phVar9->m_heap,plVar15,0x10);
+        (**(code **)((longlong)*phVar8->m_heap + 0x10))(phVar8->m_heap,plVar14,0x10);
       }
-      puVar13 = puVar13 + 1;
-    } while (puVar13 != local_40);
+      puVar12 = puVar12 + 1;
+    } while (puVar12 != local_40);
   }
   return;
 }
@@ -603,7 +605,7 @@ hclBonePlaneViewerEx_Deprecated::removeCloth
 
 void __thiscall
 hclBonePlaneViewerEx_Deprecated::addSimCloth
-          (hclBonePlaneViewerEx_Deprecated *this,hclSimClothInstance *param_1)
+          (hclBonePlaneViewerEx_Deprecated *this,hclSimClothInstance *simCloth)
 
 {
   longlong lVar1;
@@ -611,34 +613,34 @@ hclBonePlaneViewerEx_Deprecated::addSimCloth
   bool bVar3;
   byte bVar4;
   ushort uVar5;
-  int iVar6;
-  hkMemoryRouter *phVar7;
-  hkMemoryAllocator *phVar8;
-  ulong64 uVar9;
-  hkPackInt<14> hVar10;
+  int simClothDataIndex;
+  hkMemoryRouter *phVar6;
+  hkMemoryAllocator *phVar7;
+  ulong64 uVar8;
+  hkPackInt<14> hVar9;
+  hkDisplayPlane *phVar10;
   hkDisplayPlane *phVar11;
-  hkDisplayPlane *phVar12;
   hkMatrix4Impl<float> *this_00;
-  uint uVar13;
-  hkPackInt<14> hVar14;
-  hkDisplayPlane *phVar15;
-  longlong *plVar16;
-  hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *phVar17;
-  hclSimClothInstance *phVar18;
-  hkPackInt<14> hVar19;
-  hkDisplayPlane *phVar20;
-  longlong lVar21;
+  uint uVar12;
+  hkPackInt<14> hVar13;
+  hkDisplayPlane *phVar14;
+  longlong *plVar15;
+  hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *constraintsOut;
+  hclSimClothInstance *clothInstance;
+  hkPackInt<14> hVar16;
+  hkDisplayPlane *phVar17;
+  longlong lVar18;
+  undefined1 auVar19 [16];
+  undefined1 auVar20 [16];
+  undefined1 auVar21 [16];
   undefined1 auVar22 [16];
   undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
-  undefined1 auVar26 [16];
-  undefined1 auVar27 [16];
-  undefined1 auVar28 [16];
-  undefined1 auVar29 [64];
-  undefined1 auVar30 [64];
+  undefined1 auVar26 [64];
+  undefined1 auVar27 [64];
   undefined1 in_ZMM8 [64];
-  undefined1 auVar31 [64];
+  undefined1 auVar28 [64];
   undefined1 auStackY_1f8 [32];
   uchar local_1b8 [8];
   hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *local_1b0;
@@ -671,20 +673,21 @@ hclBonePlaneViewerEx_Deprecated::addSimCloth
   undefined1 local_58 [16];
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  phVar18 = (hclSimClothInstance *)param_1->m_clothInstance;
-  local_170 = param_1;
-  local_160 = phVar18;
-  iVar6 = hclSimClothUtils::getSimClothDataIndex
-                    ((hclClothData *)phVar18->m_simClothData,
-                     (char *)((ulonglong)(param_1->m_simClothData->m_name).m_stringAndFlag &
-                             0xfffffffffffffffe));
-  phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar7 == (hkMemoryRouter *)0x0) {
-    phVar7 = hkMemoryRouter::s_fallbackRouter;
+  clothInstance = (hclSimClothInstance *)simCloth->m_clothInstance;
+  local_170 = simCloth;
+  local_160 = clothInstance;
+  simClothDataIndex =
+       hclSimClothUtils::getSimClothDataIndex
+                 ((hclClothData *)clothInstance->m_simClothData,
+                  (char *)((ulonglong)(simCloth->m_simClothData->m_name).m_stringAndFlag &
+                          0xfffffffffffffffe));
+  phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar6 == (hkMemoryRouter *)0x0) {
+    phVar6 = hkMemoryRouter::s_fallbackRouter;
   }
   local_158 = (hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *)
-              (**(code **)((longlong)*phVar7->m_heap + 8))(phVar7->m_heap,0x10);
-  phVar15 = (hkDisplayPlane *)0x0;
+              (**(code **)((longlong)*phVar6->m_heap + 8))(phVar6->m_heap,0x10);
+  phVar14 = (hkDisplayPlane *)0x0;
   if (local_158 == (hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *)0x0) {
     local_158 = (hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *)0x0;
   }
@@ -693,7 +696,7 @@ hclBonePlaneViewerEx_Deprecated::addSimCloth
     *(undefined4 *)&local_158->field_0x8 = 0;
     *(undefined4 *)&local_158->field_0xc = 0x80000000;
   }
-  phVar17 = local_158;
+  constraintsOut = local_158;
   local_188 = (hkPackInt<14>)0x0;
   local_180 = 0;
   local_17c = 0x80000000;
@@ -704,231 +707,232 @@ hclBonePlaneViewerEx_Deprecated::addSimCloth
   local_190 = 0;
   local_18c = 0x80000000;
   hclSimClothUtils::getSimulateOperatorConfigsInState
-            ((hclClothInstance *)phVar18,
-             (phVar18->m_previousTransferWorldFromModel).m_translation.m_quad.m128_i32[1],iVar6,
-             (hkArray<hclOperator_const_*,hkContainerHeapAllocator> *)&local_188,
+            ((hclClothInstance *)clothInstance,
+             (clothInstance->m_previousTransferWorldFromModel).m_translation.m_quad.m128_i32[1],
+             simClothDataIndex,(hkArray<hclOperator_const_*,hkContainerHeapAllocator> *)&local_188,
              (hkArray<int,hkContainerHeapAllocator> *)&local_1b0,
              (hkArray<int,hkContainerHeapAllocator> *)&local_198);
-  if ((local_180 != 0) && (phVar12 = phVar15, phVar11 = phVar15, phVar20 = phVar15, 0 < local_180))
+  if ((local_180 != 0) && (phVar11 = phVar14, phVar10 = phVar14, phVar17 = phVar14, 0 < local_180))
   {
     do {
       hclSimClothUtils::getConstraintsInSimulateOperator
-                ((hclClothData *)phVar18->m_simClothData,
-                 *(hclSimulateOperator **)((longlong)&phVar11->_padding_ + (longlong)local_188),
-                 *(int *)((longlong)&phVar20->_padding_ + (longlong)local_1b0),
-                 HCL_CONSTRAINTSET_BONE_PLANES,phVar17,false,true);
-      uVar13 = (int)phVar12 + 1;
-      phVar12 = (hkDisplayPlane *)(ulonglong)uVar13;
-      param_1 = local_170;
-      phVar11 = (hkDisplayPlane *)&phVar11->_padding_;
-      phVar20 = (hkDisplayPlane *)((longlong)&phVar20->_padding_ + 4);
-    } while ((int)uVar13 < local_180);
+                ((hclClothData *)clothInstance->m_simClothData,
+                 *(hclSimulateOperator **)((longlong)&phVar10->_padding_ + (longlong)local_188),
+                 *(int *)((longlong)&phVar17->_padding_ + (longlong)local_1b0),
+                 HCL_CONSTRAINTSET_BONE_PLANES,constraintsOut,false,true);
+      uVar12 = (int)phVar11 + 1;
+      phVar11 = (hkDisplayPlane *)(ulonglong)uVar12;
+      simCloth = local_170;
+      phVar10 = (hkDisplayPlane *)&phVar10->_padding_;
+      phVar17 = (hkDisplayPlane *)((longlong)&phVar17->_padding_ + 4);
+    } while ((int)uVar12 < local_180);
   }
-  phVar8 = hkMemHeapAllocator();
+  phVar7 = hkMemHeapAllocator();
   local_190 = 0;
   if (-1 < (int)local_18c) {
-    hkMemoryAllocator::bufFree2(phVar8,local_198,4,local_18c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar7,local_198,4,local_18c & 0x3fffffff);
   }
   local_198 = (longlong *)0x0;
   local_18c = 0x80000000;
-  phVar8 = hkMemHeapAllocator();
+  phVar7 = hkMemHeapAllocator();
   local_1a8 = 0;
   if (-1 < (int)local_1a4) {
-    hkMemoryAllocator::bufFree2(phVar8,local_1b0,4,local_1a4 & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar7,local_1b0,4,local_1a4 & 0x3fffffff);
   }
   local_1b0 = (hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *)0x0;
   local_1a4 = 0x80000000;
-  phVar8 = hkMemHeapAllocator();
+  phVar7 = hkMemHeapAllocator();
   local_180 = 0;
   if (-1 < (int)local_17c) {
-    hkMemoryAllocator::bufFree2(phVar8,(void *)local_188,8,local_17c & 0x3fffffff);
+    hkMemoryAllocator::bufFree2(phVar7,(void *)local_188,8,local_17c & 0x3fffffff);
   }
-  if (*(int *)&phVar17->field_0x8 == 0) {
-    phVar8 = hkMemHeapAllocator();
-    *(undefined4 *)&phVar17->field_0x8 = 0;
-    if (-1 < (int)*(uint *)&phVar17->field_0xc) {
+  if (*(int *)&constraintsOut->field_0x8 == 0) {
+    phVar7 = hkMemHeapAllocator();
+    *(undefined4 *)&constraintsOut->field_0x8 = 0;
+    if (-1 < (int)*(uint *)&constraintsOut->field_0xc) {
       hkMemoryAllocator::bufFree2
-                (phVar8,*(void **)phVar17,8,*(uint *)&phVar17->field_0xc & 0x3fffffff);
+                (phVar7,*(void **)constraintsOut,8,*(uint *)&constraintsOut->field_0xc & 0x3fffffff)
+      ;
     }
-    *(undefined8 *)phVar17 = 0;
-    *(undefined4 *)&phVar17->field_0xc = 0x80000000;
-    phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-    if (phVar7 == (hkMemoryRouter *)0x0) {
-      phVar7 = hkMemoryRouter::s_fallbackRouter;
+    *(undefined8 *)constraintsOut = 0;
+    *(undefined4 *)&constraintsOut->field_0xc = 0x80000000;
+    phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+    if (phVar6 == (hkMemoryRouter *)0x0) {
+      phVar6 = hkMemoryRouter::s_fallbackRouter;
     }
-    (**(code **)((longlong)*phVar7->m_heap + 0x10))(phVar7->m_heap,phVar17,0x10);
+    (**(code **)((longlong)*phVar6->m_heap + 0x10))(phVar6->m_heap,constraintsOut,0x10);
   }
   else {
-    auVar29 = ZEXT464(0x3dcccccd);
-    bVar3 = hkAabb::isValid(&param_1->m_particlesAabb);
-    auVar22 = auVar29._0_16_;
+    auVar26 = ZEXT464(0x3dcccccd);
+    bVar3 = hkAabb::isValid(&simCloth->m_particlesAabb);
+    auVar19 = auVar26._0_16_;
     if (bVar3) {
-      auVar23 = vsubps_avx((undefined1  [16])(param_1->m_particlesAabb).m_max.m_quad,
-                           (undefined1  [16])(param_1->m_particlesAabb).m_min.m_quad);
-      auVar28._0_8_ = auVar23._0_8_ & 0x7fffffff7fffffff;
-      auVar28._8_4_ = auVar23._8_4_ & 0x7fffffff;
-      auVar28._12_4_ = auVar23._12_4_ & 0x7fffffff;
-      auVar22 = vpshufd_avx(auVar28,0);
-      auVar25 = vpshufd_avx(auVar28,0x55);
-      auVar22 = vpmaxsd_avx(auVar22,auVar25);
-      auVar25 = vpshufd_avx(auVar28,0xaa);
-      auVar22 = vpmaxsd_avx(auVar25,auVar22);
-      auVar22 = vcmpps_avx(auVar22,auVar28,2);
-      uVar13 = vmovmskps_avx(auVar22);
-      auVar22 = vpshufb_avx(auVar23,*(undefined1 (*) [16])
+      auVar20 = vsubps_avx((undefined1  [16])(simCloth->m_particlesAabb).m_max.m_quad,
+                           (undefined1  [16])(simCloth->m_particlesAabb).m_min.m_quad);
+      auVar25._0_8_ = auVar20._0_8_ & 0x7fffffff7fffffff;
+      auVar25._8_4_ = auVar20._8_4_ & 0x7fffffff;
+      auVar25._12_4_ = auVar20._12_4_ & 0x7fffffff;
+      auVar19 = vpshufd_avx(auVar25,0);
+      auVar22 = vpshufd_avx(auVar25,0x55);
+      auVar19 = vpmaxsd_avx(auVar19,auVar22);
+      auVar22 = vpshufd_avx(auVar25,0xaa);
+      auVar19 = vpmaxsd_avx(auVar22,auVar19);
+      auVar19 = vcmpps_avx(auVar19,auVar25,2);
+      uVar12 = vmovmskps_avx(auVar19);
+      auVar19 = vpshufb_avx(auVar20,*(undefined1 (*) [16])
                                      (hkVector4f_indexToComponent32_SSE3 +
-                                     ((int)""[uVar13 & 7] << 2)));
-      auVar22 = ZEXT416((uint)(auVar22._0_4_ * 0.01));
+                                     ((int)""[uVar12 & 7] << 2)));
+      auVar19 = ZEXT416((uint)(auVar19._0_4_ * 0.01));
     }
-    local_f8 = (__m128)vshufps_avx(auVar22,auVar22,0);
-    uVar5 = hclViewer::getSimClothId((hclViewer *)this,param_1);
-    plVar16 = *(longlong **)phVar17;
-    local_198 = plVar16 + *(int *)&phVar17->field_0x8;
-    local_168 = plVar16;
-    if (plVar16 != local_198) {
+    local_f8 = (__m128)vshufps_avx(auVar19,auVar19,0);
+    uVar5 = hclViewer::getSimClothId((hclViewer *)this,simCloth);
+    plVar15 = *(longlong **)constraintsOut;
+    local_198 = plVar15 + *(int *)&constraintsOut->field_0x8;
+    local_168 = plVar15;
+    if (plVar15 != local_198) {
       local_1b0 = (hkArray<hclConstraintSet_const_*,hkContainerHeapAllocator> *)
                   (ulonglong)(uVar5 & 0x3fff);
       local_58 = in_ZMM8._0_16_;
       local_1a0[0] = 0;
-      hVar14 = local_178;
+      hVar13 = local_178;
       do {
-        lVar1 = *plVar16;
-        hVar14 = (hkPackInt<14>)((ulonglong)hVar14 & 0xffffffffffffc000 | (ulonglong)local_1b0);
+        lVar1 = *plVar15;
+        hVar13 = (hkPackInt<14>)((ulonglong)hVar13 & 0xffffffffffffc000 | (ulonglong)local_1b0);
         local_128.m128_u64[0] =
              *(undefined8 *)
-              (*(longlong *)&phVar18->m_particlePositionsPrevious +
+              (*(longlong *)&clothInstance->m_particlePositionsPrevious +
               (longlong)*(int *)(lVar1 + 0x38) * 8);
         local_1b8[0] = *(uchar *)(lVar1 + 0x20);
-        local_188 = hVar14;
-        local_178 = hVar14;
-        local_168 = plVar16;
+        local_188 = hVar13;
+        local_178 = hVar13;
+        local_168 = plVar15;
         bVar4 = hkServerObjectSerializer::getOrCreateTypeStreamId
                           (*(hkServerObjectSerializer **)(*(longlong *)&this->field_0x38 + 0x38),
                            (Type *)&hclVdbConstraintGeometry::typeData);
-        uVar9 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
+        uVar8 = hkPack::Pack<unsigned___int64,hkPack::hkPackInt<14>,unsigned_char,unsigned_short>
                           (&local_178,local_1b8,local_1a0);
-        hVar19 = *(hkPackInt<14> *)(lVar1 + 0x28);
-        lVar21 = ((ulonglong)bVar4 << 0x26) + uVar9;
-        hVar10 = (hkPackInt<14>)((longlong)*(int *)(lVar1 + 0x30) * 0x20 + (longlong)hVar19);
-        param_1 = local_170;
-        local_178 = hVar10;
-        if (hVar19 != hVar10) {
+        hVar16 = *(hkPackInt<14> *)(lVar1 + 0x28);
+        lVar18 = ((ulonglong)bVar4 << 0x26) + uVar8;
+        hVar9 = (hkPackInt<14>)((longlong)*(int *)(lVar1 + 0x30) * 0x20 + (longlong)hVar16);
+        simCloth = local_170;
+        local_178 = hVar9;
+        if (hVar16 != hVar9) {
           uVar2 = local_128.m128_u64[0];
-          auVar22 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
-          auVar29 = ZEXT1664(auVar22);
-          auVar31 = ZEXT1264(ZEXT812(0));
+          auVar19 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
+          auVar26 = ZEXT1664(auVar19);
+          auVar28 = ZEXT1264(ZEXT812(0));
           do {
-            local_118 = *(undefined1 (*) [32])hVar19;
-            auVar25 = local_118._0_16_;
-            auVar22 = vpslldq_avx(auVar25,4);
-            auVar28 = vpsrldq_avx(auVar22,4);
-            auVar23 = vshufps_avx(auVar28,auVar28,0xce);
-            auVar22 = vdpps_avx(auVar23,auVar23,0xff);
-            auVar25 = vdpps_avx(auVar25,auVar25,0x3f);
-            auVar22 = vcmpps_avx(auVar25,auVar22,1);
-            auVar25 = vshufps_avx(auVar28,auVar28,0xf1);
-            auVar26._0_4_ = auVar23._0_4_ ^ auVar29._0_4_;
-            auVar26._4_4_ = auVar23._4_4_ ^ auVar29._4_4_;
-            auVar26._8_4_ = auVar23._8_4_ ^ auVar29._8_4_;
-            auVar26._12_4_ = auVar23._12_4_ ^ auVar29._12_4_;
-            auVar23._0_4_ = auVar25._0_4_ ^ auVar29._0_4_;
-            auVar23._4_4_ = auVar25._4_4_ ^ auVar29._4_4_;
-            auVar23._8_4_ = auVar25._8_4_ ^ auVar29._8_4_;
-            auVar23._12_4_ = auVar25._12_4_ ^ auVar29._12_4_;
-            local_128 = (__m128)vblendvps_avx(auVar23,auVar26,auVar22);
-            phVar7 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-            if (phVar7 == (hkMemoryRouter *)0x0) {
-              phVar7 = hkMemoryRouter::s_fallbackRouter;
+            local_118 = *(undefined1 (*) [32])hVar16;
+            auVar22 = local_118._0_16_;
+            auVar19 = vpslldq_avx(auVar22,4);
+            auVar25 = vpsrldq_avx(auVar19,4);
+            auVar20 = vshufps_avx(auVar25,auVar25,0xce);
+            auVar19 = vdpps_avx(auVar20,auVar20,0xff);
+            auVar22 = vdpps_avx(auVar22,auVar22,0x3f);
+            auVar19 = vcmpps_avx(auVar22,auVar19,1);
+            auVar22 = vshufps_avx(auVar25,auVar25,0xf1);
+            auVar23._0_4_ = auVar20._0_4_ ^ auVar26._0_4_;
+            auVar23._4_4_ = auVar20._4_4_ ^ auVar26._4_4_;
+            auVar23._8_4_ = auVar20._8_4_ ^ auVar26._8_4_;
+            auVar23._12_4_ = auVar20._12_4_ ^ auVar26._12_4_;
+            auVar20._0_4_ = auVar22._0_4_ ^ auVar26._0_4_;
+            auVar20._4_4_ = auVar22._4_4_ ^ auVar26._4_4_;
+            auVar20._8_4_ = auVar22._8_4_ ^ auVar26._8_4_;
+            auVar20._12_4_ = auVar22._12_4_ ^ auVar26._12_4_;
+            local_128 = (__m128)vblendvps_avx(auVar20,auVar23,auVar19);
+            phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+            if (phVar6 == (hkMemoryRouter *)0x0) {
+              phVar6 = hkMemoryRouter::s_fallbackRouter;
             }
-            phVar11 = (hkDisplayPlane *)
-                      (**(code **)((longlong)*phVar7->m_heap + 8))(phVar7->m_heap,0xc0);
-            phVar12 = phVar15;
-            if (phVar11 != (hkDisplayPlane *)0x0) {
-              phVar12 = hkDisplayPlane::hkDisplayPlane
-                                  (phVar11,(hkVector4f *)local_118,(hkVector4f *)&local_128,
+            phVar10 = (hkDisplayPlane *)
+                      (**(code **)((longlong)*phVar6->m_heap + 8))(phVar6->m_heap,0xc0);
+            phVar11 = phVar14;
+            if (phVar10 != (hkDisplayPlane *)0x0) {
+              phVar11 = hkDisplayPlane::hkDisplayPlane
+                                  (phVar10,(hkVector4f *)local_118,(hkVector4f *)&local_128,
                                    (hkVector4f *)(g_vectorfConstants + 0x23),(hkVector4f *)&local_f8
                                   );
             }
-            (**(code **)(phVar12->_padding_ + 0x18))(phVar12);
+            (**(code **)(phVar11->_padding_ + 0x18))(phVar11);
             local_148 = local_138;
             local_140 = 0;
             local_13c = 0x80000001;
-            phVar8 = hkMemHeapAllocator();
+            phVar7 = hkMemHeapAllocator();
             if (local_140 == (local_13c & 0x3fffffff)) {
-              hkArrayUtil::_reserveMore(phVar8,&local_148,8);
+              hkArrayUtil::_reserveMore(phVar7,&local_148,8);
             }
-            *(hkDisplayPlane **)(local_148 + (longlong)(int)local_140 * 8) = phVar12;
+            *(hkDisplayPlane **)(local_148 + (longlong)(int)local_140 * 8) = phVar11;
             local_140 = local_140 + 1;
             (**(code **)(**(longlong **)&this->field_0x30 + 0x28))
-                      (*(longlong **)&this->field_0x30,local_150,lVar21,&local_148);
-            phVar8 = hkMemHeapAllocator();
+                      (*(longlong **)&this->field_0x30,local_150,lVar18,&local_148);
+            phVar7 = hkMemHeapAllocator();
             local_140 = 0;
             if (-1 < (int)local_13c) {
-              hkMemoryAllocator::bufFree2(phVar8,local_148,8,local_13c & 0x3fffffff);
+              hkMemoryAllocator::bufFree2(phVar7,local_148,8,local_13c & 0x3fffffff);
             }
-            hkReferencedObject::removeReference((hkReferencedObject *)phVar12);
-            param_1 = local_170;
-            auVar22 = vshufps_avx(local_118._0_16_,local_118._0_16_,0x55);
-            auVar25 = vshufps_avx(local_118._0_16_,local_118._0_16_,0);
+            hkReferencedObject::removeReference((hkReferencedObject *)phVar11);
+            simCloth = local_170;
+            auVar19 = vshufps_avx(local_118._0_16_,local_118._0_16_,0x55);
+            auVar22 = vshufps_avx(local_118._0_16_,local_118._0_16_,0);
             this_00 = (hkMatrix4Impl<float> *)
                       ((ulonglong)(ushort)local_118._18_2_ * 0x40 + *(longlong *)(uVar2 + 0x18));
-            auVar23 = vshufps_avx(local_118._0_16_,local_118._0_16_,0xaa);
-            auVar27._0_4_ =
-                 auVar22._0_4_ * (this_00->m_col1).m_quad.m128_f32[0] +
-                 auVar25._0_4_ * (this_00->m_col0).m_quad.m128_f32[0] +
-                 auVar23._0_4_ * (this_00->m_col2).m_quad.m128_f32[0];
-            auVar27._4_4_ =
-                 auVar22._4_4_ * (this_00->m_col1).m_quad.m128_f32[1] +
-                 auVar25._4_4_ * (this_00->m_col0).m_quad.m128_f32[1] +
-                 auVar23._4_4_ * (this_00->m_col2).m_quad.m128_f32[1];
-            auVar27._8_4_ =
-                 auVar22._8_4_ * (this_00->m_col1).m_quad.m128_f32[2] +
-                 auVar25._8_4_ * (this_00->m_col0).m_quad.m128_f32[2] +
-                 auVar23._8_4_ * (this_00->m_col2).m_quad.m128_f32[2];
-            auVar27._12_4_ =
-                 auVar22._12_4_ * (this_00->m_col1).m_quad.m128_f32[3] +
-                 auVar25._12_4_ * (this_00->m_col0).m_quad.m128_f32[3] +
-                 auVar23._12_4_ * (this_00->m_col2).m_quad.m128_f32[3];
-            auVar22 = *(undefined1 (*) [16])
+            auVar20 = vshufps_avx(local_118._0_16_,local_118._0_16_,0xaa);
+            auVar24._0_4_ =
+                 auVar19._0_4_ * (this_00->m_col1).m_quad.m128_f32[0] +
+                 auVar22._0_4_ * (this_00->m_col0).m_quad.m128_f32[0] +
+                 auVar20._0_4_ * (this_00->m_col2).m_quad.m128_f32[0];
+            auVar24._4_4_ =
+                 auVar19._4_4_ * (this_00->m_col1).m_quad.m128_f32[1] +
+                 auVar22._4_4_ * (this_00->m_col0).m_quad.m128_f32[1] +
+                 auVar20._4_4_ * (this_00->m_col2).m_quad.m128_f32[1];
+            auVar24._8_4_ =
+                 auVar19._8_4_ * (this_00->m_col1).m_quad.m128_f32[2] +
+                 auVar22._8_4_ * (this_00->m_col0).m_quad.m128_f32[2] +
+                 auVar20._8_4_ * (this_00->m_col2).m_quad.m128_f32[2];
+            auVar24._12_4_ =
+                 auVar19._12_4_ * (this_00->m_col1).m_quad.m128_f32[3] +
+                 auVar22._12_4_ * (this_00->m_col0).m_quad.m128_f32[3] +
+                 auVar20._12_4_ * (this_00->m_col2).m_quad.m128_f32[3];
+            auVar19 = *(undefined1 (*) [16])
                        (*(longlong *)&local_170->m_particlePositions +
                        (ulonglong)(ushort)local_118._16_2_ * 0x10);
-            auVar25 = vsubps_avx(auVar22,(undefined1  [16])(this_00->m_col3).m_quad);
-            auVar25 = vdpps_avx(auVar27,auVar25,0x7f);
-            auVar23 = vshufps_avx(local_118._0_16_,local_118._0_16_,0xff);
-            auVar24._0_4_ = auVar25._0_4_ + auVar23._0_4_;
-            auVar24._4_4_ = auVar25._4_4_ + auVar23._4_4_;
-            auVar24._8_4_ = auVar25._8_4_ + auVar23._8_4_;
-            auVar24._12_4_ = auVar25._12_4_ + auVar23._12_4_;
-            auVar25 = vsubps_avx(auVar31._0_16_,auVar24);
-            auVar30 = ZEXT1664(CONCAT412(auVar25._12_4_ * auVar27._12_4_ + auVar22._12_4_,
-                                         CONCAT48(auVar25._8_4_ * auVar27._8_4_ + auVar22._8_4_,
-                                                  CONCAT44(auVar25._4_4_ * auVar27._4_4_ +
-                                                           auVar22._4_4_,
-                                                           auVar25._0_4_ * auVar27._0_4_ +
-                                                           auVar22._0_4_))));
+            auVar22 = vsubps_avx(auVar19,(undefined1  [16])(this_00->m_col3).m_quad);
+            auVar22 = vdpps_avx(auVar24,auVar22,0x7f);
+            auVar20 = vshufps_avx(local_118._0_16_,local_118._0_16_,0xff);
+            auVar21._0_4_ = auVar22._0_4_ + auVar20._0_4_;
+            auVar21._4_4_ = auVar22._4_4_ + auVar20._4_4_;
+            auVar21._8_4_ = auVar22._8_4_ + auVar20._8_4_;
+            auVar21._12_4_ = auVar22._12_4_ + auVar20._12_4_;
+            auVar22 = vsubps_avx(auVar28._0_16_,auVar21);
+            auVar27 = ZEXT1664(CONCAT412(auVar22._12_4_ * auVar24._12_4_ + auVar19._12_4_,
+                                         CONCAT48(auVar22._8_4_ * auVar24._8_4_ + auVar19._8_4_,
+                                                  CONCAT44(auVar22._4_4_ * auVar24._4_4_ +
+                                                           auVar19._4_4_,
+                                                           auVar22._0_4_ * auVar24._0_4_ +
+                                                           auVar19._0_4_))));
             hkMatrix4Impl<float>::get4x4ColumnMajor(this_00,local_a8);
             hkTransformf::set4x4ColumnMajor(&local_e8,local_a8);
-            local_e8.m_translation.m_quad = auVar30._0_16_;
+            local_e8.m_translation.m_quad = auVar27._0_16_;
             (**(code **)(**(longlong **)&this->field_0x30 + 0x60))
-                      (*(longlong **)&this->field_0x30,local_14c,lVar21,&local_e8);
-            lVar21 = lVar21 + 1;
-            hVar19 = (hkPackInt<14>)((longlong)hVar19 + 0x20);
-            hVar14 = local_188;
-            plVar16 = local_168;
-          } while (hVar19 != hVar10);
+                      (*(longlong **)&this->field_0x30,local_14c,lVar18,&local_e8);
+            lVar18 = lVar18 + 1;
+            hVar16 = (hkPackInt<14>)((longlong)hVar16 + 0x20);
+            hVar13 = local_188;
+            plVar15 = local_168;
+          } while (hVar16 != hVar9);
         }
-        plVar16 = plVar16 + 1;
-        phVar17 = local_158;
-        phVar18 = local_160;
-        local_168 = plVar16;
-      } while (plVar16 != local_198);
+        plVar15 = plVar15 + 1;
+        constraintsOut = local_158;
+        clothInstance = local_160;
+        local_168 = plVar15;
+      } while (plVar15 != local_198);
     }
-    local_1b0 = phVar17;
-    local_160 = param_1;
-    phVar8 = hkMemHeapAllocator();
+    local_1b0 = constraintsOut;
+    local_160 = simCloth;
+    phVar7 = hkMemHeapAllocator();
     hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::insert
               ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
-               &this->field_0x68,phVar8,(ulong64 *)&local_160,(ulong64 *)&local_1b0);
+               &this->field_0x68,phVar7,(ulong64 *)&local_160,(ulong64 *)&local_1b0);
   }
   return;
 }
@@ -942,7 +946,7 @@ Slot * __thiscall
 hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
 subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
           (hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&> *this,
-          hclBonePlaneViewer_Deprecated *param_1,pmf_86840ab7 *param_2,char *param_3)
+          hclBonePlaneViewer_Deprecated *object,pmf_86840ab7 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -956,11 +960,11 @@ subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Depreca
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclBonePlaneViewer_Deprecated **)&pSVar4->field_0x10 = param_1;
+    *(hclBonePlaneViewer_Deprecated **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>)
             ((ulonglong)*this & 3);
     *this = (hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>)
@@ -987,7 +991,7 @@ hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothIns
 ::
 subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
           (hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&>
-           *this,hclBonePlaneViewer_Deprecated *param_1,pmf_17d2cad7 *param_2,char *param_3)
+           *this,hclBonePlaneViewer_Deprecated *object,pmf_17d2cad7 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1001,11 +1005,11 @@ subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Depreca
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclBonePlaneViewer_Deprecated **)&pSVar4->field_0x10 = param_1;
+    *(hclBonePlaneViewer_Deprecated **)&pSVar4->field_0x10 = object;
     *this = (hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&>
              )((ulonglong)*this & 3);
     *this = (hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&>
@@ -1030,8 +1034,8 @@ subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Depreca
 Slot * __thiscall
 hkSignal2<hclClothInstance_*,bool>::
 subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,bool)>
-          (hkSignal2<hclClothInstance_*,bool> *this,hclBonePlaneViewer_Deprecated *param_1,
-          pmf_c58704ca *param_2,char *param_3)
+          (hkSignal2<hclClothInstance_*,bool> *this,hclBonePlaneViewer_Deprecated *object,
+          pmf_c58704ca *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1045,11 +1049,11 @@ subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Depreca
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclBonePlaneViewer_Deprecated **)&pSVar4->field_0x10 = param_1;
+    *(hclBonePlaneViewer_Deprecated **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclClothInstance_*,bool>)((ulonglong)*this & 3);
     *this = (hkSignal2<hclClothInstance_*,bool>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -1071,8 +1075,8 @@ subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Depreca
 Slot * __thiscall
 hkSignal2<hclSimClothInstance_*,float>::
 subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclSimClothInstance_*,float)>
-          (hkSignal2<hclSimClothInstance_*,float> *this,hclBonePlaneViewer_Deprecated *param_1,
-          pmf_ff479aa2 *param_2,char *param_3)
+          (hkSignal2<hclSimClothInstance_*,float> *this,hclBonePlaneViewer_Deprecated *object,
+          pmf_ff479aa2 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1086,11 +1090,11 @@ subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Depreca
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclBonePlaneViewer_Deprecated **)&pSVar4->field_0x10 = param_1;
+    *(hclBonePlaneViewer_Deprecated **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclSimClothInstance_*,float>)((ulonglong)*this & 3);
     *this = (hkSignal2<hclSimClothInstance_*,float>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -1112,8 +1116,8 @@ subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Depreca
 Slot * __thiscall
 hkSignal2<hclWorld_*,hclClothInstance_*>::
 subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
-          (hkSignal2<hclWorld_*,hclClothInstance_*> *this,hclBonePlaneViewer_Deprecated *param_1,
-          pmf_d62bb1f3 *param_2,char *param_3)
+          (hkSignal2<hclWorld_*,hclClothInstance_*> *this,hclBonePlaneViewer_Deprecated *object,
+          pmf_d62bb1f3 *method,char *name)
 
 {
   undefined8 uVar1;
@@ -1127,11 +1131,11 @@ subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Depreca
   }
   pSVar4 = (Slot *)(**(code **)((longlong)*phVar3->m_heap + 8))(phVar3->m_heap,0x28);
   if (pSVar4 != (Slot *)0x0) {
-    uVar1 = *(undefined8 *)param_2;
-    uVar2 = *(undefined8 *)&param_2->field_0x8;
+    uVar1 = *(undefined8 *)method;
+    uVar2 = *(undefined8 *)&method->field_0x8;
     *(undefined ***)pSVar4 = hkSlot::vftable;
     *(ulonglong *)&pSVar4->field_0x8 = (ulonglong)*this & 0xfffffffffffffffc;
-    *(hclBonePlaneViewer_Deprecated **)&pSVar4->field_0x10 = param_1;
+    *(hclBonePlaneViewer_Deprecated **)&pSVar4->field_0x10 = object;
     *this = (hkSignal2<hclWorld_*,hclClothInstance_*>)((ulonglong)*this & 3);
     *this = (hkSignal2<hclWorld_*,hclClothInstance_*>)((ulonglong)*this | (ulonglong)pSVar4);
     *(undefined ***)pSVar4 =
@@ -1152,7 +1156,7 @@ subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Depreca
 
 void __thiscall
 hclBonePlaneViewerEx_Deprecated::removeSimCloth
-          (hclBonePlaneViewerEx_Deprecated *this,hclSimClothInstance *param_1)
+          (hclBonePlaneViewerEx_Deprecated *this,hclSimClothInstance *simCloth)
 
 {
   longlong *plVar1;
@@ -1177,17 +1181,17 @@ hclBonePlaneViewerEx_Deprecated::removeSimCloth
   hclSimClothInstance *local_50 [2];
   
   local_58 = 0;
-  local_50[0] = param_1;
+  local_50[0] = simCloth;
   puVar7 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
            getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
                            *)&this->field_0x68,(ulong64 *)local_50,&local_58);
   plVar3 = (longlong *)*puVar7;
-  local_res10 = param_1;
+  local_res10 = simCloth;
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::remove
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
              &this->field_0x68,(ulong64 *)local_res8);
   if (plVar3 != (longlong *)0x0) {
-    uVar6 = hclViewer::getSimClothId((hclViewer *)this,param_1);
+    uVar6 = hclViewer::getSimClothId((hclViewer *)this,simCloth);
     plVar13 = (longlong *)*plVar3;
     plVar1 = plVar13 + (int)plVar3[1];
     if (plVar13 != plVar1) {
@@ -1244,7 +1248,7 @@ hclBonePlaneViewerEx_Deprecated::removeSimCloth
 
 void __thiscall
 hclBonePlaneViewerEx_Deprecated::updateSimClothPostSimulate
-          (hclBonePlaneViewerEx_Deprecated *this,hclSimClothInstance *param_1,float param_2)
+          (hclBonePlaneViewerEx_Deprecated *this,hclSimClothInstance *simCloth,float timestep)
 
 {
   longlong *plVar1;
@@ -1317,13 +1321,13 @@ hclBonePlaneViewerEx_Deprecated::updateSimClothPostSimulate
   undefined1 auVar26 [64];
   
   local_98 = __security_cookie ^ (ulonglong)auStack_1f8;
-  phVar18 = param_1->m_clothInstance;
+  phVar18 = simCloth->m_clothInstance;
   if ((phVar18->m_viewersEnabled != false) && ((phVar18->m_update).m_bool != '\0')) {
     auVar2._8_8_ = 0;
     auVar2._0_8_ = local_148._8_8_;
     local_148 = auVar2 << 0x40;
-    local_198 = param_1;
-    local_180 = param_1;
+    local_198 = simCloth;
+    local_180 = simCloth;
     local_150 = phVar18;
     puVar11 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
               getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
@@ -1332,10 +1336,10 @@ hclBonePlaneViewerEx_Deprecated::updateSimClothPostSimulate
     if ((plVar1 != (longlong *)0x0) && ((int)plVar1[1] != 0)) {
       local_38 = in_ZMM6._0_16_;
       auVar30 = ZEXT464(0x3dcccccd);
-      bVar6 = hkAabb::isValid(&param_1->m_particlesAabb);
+      bVar6 = hkAabb::isValid(&simCloth->m_particlesAabb);
       if (bVar6) {
-        auVar4 = vsubps_avx((undefined1  [16])(param_1->m_particlesAabb).m_max.m_quad,
-                            (undefined1  [16])(param_1->m_particlesAabb).m_min.m_quad);
+        auVar4 = vsubps_avx((undefined1  [16])(simCloth->m_particlesAabb).m_max.m_quad,
+                            (undefined1  [16])(simCloth->m_particlesAabb).m_min.m_quad);
         auVar20._0_8_ = auVar4._0_8_ & 0x7fffffff7fffffff;
         auVar20._8_4_ = auVar4._8_4_ & 0x7fffffff;
         auVar20._12_4_ = auVar4._12_4_ & 0x7fffffff;
@@ -1351,7 +1355,7 @@ hclBonePlaneViewerEx_Deprecated::updateSimClothPostSimulate
                                      ((int)""[uVar10 & 7] << 2)));
         auVar30 = ZEXT464((uint)(auVar2._0_4_ * 0.01));
       }
-      uVar9 = hclViewer::getSimClothId((hclViewer *)this,param_1);
+      uVar9 = hclViewer::getSimClothId((hclViewer *)this,simCloth);
       local_190 = (longlong *)*plVar1;
       local_160 = local_190 + (int)plVar1[1];
       if (local_190 != local_160) {
@@ -1496,10 +1500,10 @@ hclBonePlaneViewerEx_Deprecated::updateSimClothPostSimulate
 hclBonePlaneViewer_Deprecated * __thiscall
 hclBonePlaneViewer_Deprecated::hclBonePlaneViewer_Deprecated
           (hclBonePlaneViewer_Deprecated *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
-  hclViewer::hclViewer((hclViewer *)this,param_1);
+  hclViewer::hclViewer((hclViewer *)this,contexts);
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
   *(undefined8 *)&(this->m_instanceToConstraintsMap).m_map = 0;
@@ -1516,16 +1520,16 @@ void __thiscall
 hclBonePlaneViewer_Deprecated::~hclBonePlaneViewer_Deprecated(hclBonePlaneViewer_Deprecated *this)
 
 {
-  hkMemoryAllocator *phVar1;
+  hkMemoryAllocator *alloc;
   
   this->_padding_ = (longlong)vftable_for_hkReferencedObject_;
   this->_padding_ = (longlong)vftable_for_hkProcess_;
   hclViewer::deinit((hclViewer *)this);
   hkCriticalSection::~hkCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-  phVar1 = hkMemHeapAllocator();
+  alloc = hkMemHeapAllocator();
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   clearAndDeallocate((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
-                      *)&this->m_instanceToConstraintsMap,phVar1);
+                      *)&this->m_instanceToConstraintsMap,alloc);
   hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
   ~hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
             ((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_> *)
@@ -1539,7 +1543,7 @@ hclBonePlaneViewer_Deprecated::~hclBonePlaneViewer_Deprecated(hclBonePlaneViewer
 
 void __thiscall
 hclBonePlaneViewer_Deprecated::worldAddedCallback
-          (hclBonePlaneViewer_Deprecated *this,hclWorld *param_1)
+          (hclBonePlaneViewer_Deprecated *this,hclWorld *world)
 
 {
   ulonglong uVar1;
@@ -1549,9 +1553,9 @@ hclBonePlaneViewer_Deprecated::worldAddedCallback
   code *local_28;
   undefined8 uStack_20;
   
-  if (param_1 != (hclWorld *)0x0) {
-    uVar1 = (ulonglong)*(int *)&(param_1->m_clothInstances).field_0x8;
-    puVar2 = *(undefined8 **)&param_1->m_clothInstances;
+  if (world != (hclWorld *)0x0) {
+    uVar1 = (ulonglong)*(int *)&(world->m_clothInstances).field_0x8;
+    puVar2 = *(undefined8 **)&world->m_clothInstances;
     uVar3 = 0;
     uVar4 = uVar1 & 0x1fffffffffffffff;
     if (puVar2 + uVar1 < puVar2) {
@@ -1559,7 +1563,7 @@ hclBonePlaneViewer_Deprecated::worldAddedCallback
     }
     if (uVar4 != 0) {
       do {
-        onClothAdded(this,param_1,(hclClothInstance *)*puVar2);
+        onClothAdded(this,world,(hclClothInstance *)*puVar2);
         uVar3 = uVar3 + 1;
         puVar2 = puVar2 + 1;
       } while (uVar3 != uVar4);
@@ -1568,14 +1572,14 @@ hclBonePlaneViewer_Deprecated::worldAddedCallback
     local_28 = onClothAdded;
     hkSignal2<hclWorld_*,hclClothInstance_*>::
     subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
-              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&param_1->m_signals,this,
+              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&world->m_signals,this,
                (pmf_d62bb1f3 *)&local_28,(char *)0x0);
     uStack_20 = (ulonglong)uStack_20._4_4_ << 0x20;
     local_28 = onClothRemoved;
     hkSignal2<hclWorld_*,hclClothInstance_*>::
     subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclWorld_*,hclClothInstance_*)>
-              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&(param_1->m_signals).m_clothRemoved,this
-               ,(pmf_d62bb1f3 *)&local_28,(char *)0x0);
+              ((hkSignal2<hclWorld_*,hclClothInstance_*> *)&(world->m_signals).m_clothRemoved,this,
+               (pmf_d62bb1f3 *)&local_28,(char *)0x0);
   }
   return;
 }
@@ -1585,7 +1589,7 @@ hclBonePlaneViewer_Deprecated::worldAddedCallback
 
 void __thiscall
 hclBonePlaneViewer_Deprecated::worldRemovedCallback
-          (hclBonePlaneViewer_Deprecated *this,hclWorld *param_1)
+          (hclBonePlaneViewer_Deprecated *this,hclWorld *world)
 
 {
   ulonglong uVar1;
@@ -1593,19 +1597,19 @@ hclBonePlaneViewer_Deprecated::worldRemovedCallback
   ulonglong uVar3;
   ulonglong uVar4;
   
-  if (param_1 != (hclWorld *)0x0) {
-    hkSignal::unsubscribeAll((hkSignal *)&(param_1->m_signals).m_clothRemoved,this);
-    hkSignal::unsubscribeAll((hkSignal *)&param_1->m_signals,this);
-    uVar1 = (ulonglong)*(int *)&(param_1->m_clothInstances).field_0x8;
+  if (world != (hclWorld *)0x0) {
+    hkSignal::unsubscribeAll((hkSignal *)&(world->m_signals).m_clothRemoved,this);
+    hkSignal::unsubscribeAll((hkSignal *)&world->m_signals,this);
+    uVar1 = (ulonglong)*(int *)&(world->m_clothInstances).field_0x8;
     uVar3 = 0;
-    puVar2 = *(undefined8 **)&param_1->m_clothInstances;
+    puVar2 = *(undefined8 **)&world->m_clothInstances;
     uVar4 = uVar1 & 0x1fffffffffffffff;
     if (puVar2 + uVar1 < puVar2) {
       uVar4 = uVar3;
     }
     if (uVar4 != 0) {
       do {
-        onClothRemoved(this,param_1,(hclClothInstance *)*puVar2);
+        onClothRemoved(this,world,(hclClothInstance *)*puVar2);
         uVar3 = uVar3 + 1;
         puVar2 = puVar2 + 1;
       } while (uVar3 != uVar4);
@@ -1621,39 +1625,38 @@ hclBonePlaneViewer_Deprecated::worldRemovedCallback
 
 void __thiscall
 hclBonePlaneViewer_Deprecated::onClothAdded
-          (hclBonePlaneViewer_Deprecated *this,hclWorld *param_1,hclClothInstance *param_2)
+          (hclBonePlaneViewer_Deprecated *this,hclWorld *world,hclClothInstance *cloth)
 
 {
   bool bVar1;
   code *local_18;
   undefined8 uStack_10;
   
-  if (*(int *)&(param_2->m_simClothInstances).field_0x8 != 0) {
-    bVar1 = hclSimClothUtils::usesConstraint
-                      (param_2->m_clothData,HCL_CONSTRAINTSET_BONE_PLANES,true);
+  if (*(int *)&(cloth->m_simClothInstances).field_0x8 != 0) {
+    bVar1 = hclSimClothUtils::usesConstraint(cloth->m_clothData,HCL_CONSTRAINTSET_BONE_PLANES,true);
     if (bVar1) {
-      if ((param_2->m_viewersEnabled != false) && ((param_2->m_update).m_bool != '\0')) {
+      if ((cloth->m_viewersEnabled != false) && ((cloth->m_update).m_bool != '\0')) {
         EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-        hclBonePlaneViewerEx_Deprecated::addCloth((hclBonePlaneViewerEx_Deprecated *)this,param_2);
+        hclBonePlaneViewerEx_Deprecated::addCloth((hclBonePlaneViewerEx_Deprecated *)this,cloth);
         LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
       }
       uStack_10._0_4_ = 0;
       local_18 = onPostSimulate;
       hkSignal2<hclSimClothInstance_*,float>::
       subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclSimClothInstance_*,float)>
-                ((hkSignal2<hclSimClothInstance_*,float> *)&(param_2->m_signals).m_postSimulate,this
-                 ,(pmf_ff479aa2 *)&local_18,(char *)0x0);
+                ((hkSignal2<hclSimClothInstance_*,float> *)&(cloth->m_signals).m_postSimulate,this,
+                 (pmf_ff479aa2 *)&local_18,(char *)0x0);
       uStack_10._0_4_ = 0;
       local_18 = onStateChanged;
       hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&>::
       subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&)>
                 ((hkSignal2<hclClothInstance_*,hclClothInstanceSignals::StateChangedInfo_const_&> *)
-                 &param_2->m_signals,this,(pmf_86840ab7 *)&local_18,(char *)0x0);
+                 &cloth->m_signals,this,(pmf_86840ab7 *)&local_18,(char *)0x0);
       uStack_10._0_4_ = 0;
       local_18 = onEnableUpdateChanged;
       hkSignal2<hclClothInstance_*,bool>::
       subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,bool)>
-                ((hkSignal2<hclClothInstance_*,bool> *)&(param_2->m_signals).m_enableUpdateChanged,
+                ((hkSignal2<hclClothInstance_*,bool> *)&(cloth->m_signals).m_enableUpdateChanged,
                  this,(pmf_c58704ca *)&local_18,(char *)0x0);
       uStack_10._0_4_ = 0;
       local_18 = onSimulateOpInstanceDataChangedSignal;
@@ -1661,13 +1664,13 @@ hclBonePlaneViewer_Deprecated::onClothAdded
       ::
       subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&)>
                 ((hkSignal3<hclClothInstance_*,hclSimulateOperatorInstanceData_const_*,hclClothInstanceSignals::SimulateOpInstanceDataChangedInfo_const_&>
-                  *)&(param_2->m_signals).m_simulateOpInstanceDataChanged,this,
+                  *)&(cloth->m_signals).m_simulateOpInstanceDataChanged,this,
                  (pmf_17d2cad7 *)&local_18,(char *)0x0);
       uStack_10 = (ulonglong)uStack_10._4_4_ << 0x20;
       local_18 = onViewersEnabled;
       hkSignal2<hclClothInstance_*,bool>::
       subscribe<hclBonePlaneViewer_Deprecated,void_(__cdecl_hclBonePlaneViewer_Deprecated::*)(hclClothInstance_*,bool)>
-                ((hkSignal2<hclClothInstance_*,bool> *)&(param_2->m_signals).m_viewersEnabled,this,
+                ((hkSignal2<hclClothInstance_*,bool> *)&(cloth->m_signals).m_viewersEnabled,this,
                  (pmf_c58704ca *)&local_18,(char *)0x0);
     }
   }
@@ -1681,25 +1684,23 @@ hclBonePlaneViewer_Deprecated::onClothAdded
 
 void __thiscall
 hclBonePlaneViewer_Deprecated::onClothRemoved
-          (hclBonePlaneViewer_Deprecated *this,hclWorld *param_1,hclClothInstance *param_2)
+          (hclBonePlaneViewer_Deprecated *this,hclWorld *world,hclClothInstance *cloth)
 
 {
   bool bVar1;
   
-  if (*(int *)&(param_2->m_simClothInstances).field_0x8 != 0) {
-    bVar1 = hclSimClothUtils::usesConstraint
-                      (param_2->m_clothData,HCL_CONSTRAINTSET_BONE_PLANES,true);
+  if (*(int *)&(cloth->m_simClothInstances).field_0x8 != 0) {
+    bVar1 = hclSimClothUtils::usesConstraint(cloth->m_clothData,HCL_CONSTRAINTSET_BONE_PLANES,true);
     if (bVar1) {
-      hkSignal::unsubscribeAll((hkSignal *)&(param_2->m_signals).m_postSimulate,this);
-      hkSignal::unsubscribeAll((hkSignal *)&param_2->m_signals,this);
-      hkSignal::unsubscribeAll((hkSignal *)&(param_2->m_signals).m_enableUpdateChanged,this);
-      hkSignal::unsubscribeAll
-                ((hkSignal *)&(param_2->m_signals).m_simulateOpInstanceDataChanged,this);
-      hkSignal::unsubscribeAll((hkSignal *)&(param_2->m_signals).m_viewersEnabled,this);
-      if ((param_2->m_viewersEnabled != false) && ((param_2->m_update).m_bool != '\0')) {
+      hkSignal::unsubscribeAll((hkSignal *)&(cloth->m_signals).m_postSimulate,this);
+      hkSignal::unsubscribeAll((hkSignal *)&cloth->m_signals,this);
+      hkSignal::unsubscribeAll((hkSignal *)&(cloth->m_signals).m_enableUpdateChanged,this);
+      hkSignal::unsubscribeAll((hkSignal *)&(cloth->m_signals).m_simulateOpInstanceDataChanged,this)
+      ;
+      hkSignal::unsubscribeAll((hkSignal *)&(cloth->m_signals).m_viewersEnabled,this);
+      if ((cloth->m_viewersEnabled != false) && ((cloth->m_update).m_bool != '\0')) {
         EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-        hclBonePlaneViewerEx_Deprecated::removeCloth
-                  ((hclBonePlaneViewerEx_Deprecated *)this,param_2);
+        hclBonePlaneViewerEx_Deprecated::removeCloth((hclBonePlaneViewerEx_Deprecated *)this,cloth);
         LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
       }
     }
@@ -1716,7 +1717,7 @@ hclBonePlaneViewer_Deprecated::onClothRemoved
 
 void __thiscall
 hclBonePlaneViewer_Deprecated::onPostSimulate
-          (hclBonePlaneViewer_Deprecated *this,hclSimClothInstance *param_1,float param_2)
+          (hclBonePlaneViewer_Deprecated *this,hclSimClothInstance *simCloth,float timestep)
 
 {
   longlong *plVar1;
@@ -1788,17 +1789,17 @@ hclBonePlaneViewer_Deprecated::onPostSimulate
   undefined1 auVar24 [64];
   undefined1 auVar26 [64];
   
-  if (param_1->m_clothInstance->m_viewersEnabled == false) {
+  if (simCloth->m_clothInstance->m_viewersEnabled == false) {
     return;
   }
   uStack_98 = __security_cookie ^ (ulonglong)auStack_1f8;
-  phVar18 = param_1->m_clothInstance;
+  phVar18 = simCloth->m_clothInstance;
   if ((phVar18->m_viewersEnabled != false) && ((phVar18->m_update).m_bool != '\0')) {
     auVar2._8_8_ = 0;
     auVar2._0_8_ = auStack_148._8_8_;
     auStack_148 = auVar2 << 0x40;
-    phStack_198 = param_1;
-    phStack_180 = param_1;
+    phStack_198 = simCloth;
+    phStack_180 = simCloth;
     phStack_150 = phVar18;
     puVar11 = hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>::
               getWithDefault((hkMapBase<unsigned___int64,unsigned___int64,hkMapOperations<unsigned___int64>_>
@@ -1808,10 +1809,10 @@ hclBonePlaneViewer_Deprecated::onPostSimulate
     if ((plVar1 != (longlong *)0x0) && ((int)plVar1[1] != 0)) {
       auStack_38 = in_ZMM6._0_16_;
       auVar30 = ZEXT464(0x3dcccccd);
-      bVar6 = hkAabb::isValid(&param_1->m_particlesAabb);
+      bVar6 = hkAabb::isValid(&simCloth->m_particlesAabb);
       if (bVar6) {
-        auVar4 = vsubps_avx((undefined1  [16])(param_1->m_particlesAabb).m_max.m_quad,
-                            (undefined1  [16])(param_1->m_particlesAabb).m_min.m_quad);
+        auVar4 = vsubps_avx((undefined1  [16])(simCloth->m_particlesAabb).m_max.m_quad,
+                            (undefined1  [16])(simCloth->m_particlesAabb).m_min.m_quad);
         auVar20._0_8_ = auVar4._0_8_ & 0x7fffffff7fffffff;
         auVar20._8_4_ = auVar4._8_4_ & 0x7fffffff;
         auVar20._12_4_ = auVar4._12_4_ & 0x7fffffff;
@@ -1827,7 +1828,7 @@ hclBonePlaneViewer_Deprecated::onPostSimulate
                                      ((int)""[uVar10 & 7] << 2)));
         auVar30 = ZEXT464((uint)(auVar2._0_4_ * 0.01));
       }
-      uVar9 = hclViewer::getSimClothId((hclViewer *)this,param_1);
+      uVar9 = hclViewer::getSimClothId((hclViewer *)this,simCloth);
       plStack_190 = (longlong *)*plVar1;
       plStack_160 = plStack_190 + (int)plVar1[1];
       if (plStack_190 != plStack_160) {
@@ -1971,13 +1972,13 @@ hclBonePlaneViewer_Deprecated::onPostSimulate
 
 void __thiscall
 hclBonePlaneViewer_Deprecated::onStateChanged
-          (hclBonePlaneViewer_Deprecated *this,hclClothInstance *param_1,StateChangedInfo *param_2)
+          (hclBonePlaneViewer_Deprecated *this,hclClothInstance *cloth,StateChangedInfo *info)
 
 {
-  if (((param_1->m_update).m_bool != '\0') && (param_1->m_viewersEnabled != false)) {
+  if (((cloth->m_update).m_bool != '\0') && (cloth->m_viewersEnabled != false)) {
     EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-    hclBonePlaneViewerEx_Deprecated::removeCloth((hclBonePlaneViewerEx_Deprecated *)this,param_1);
-    hclBonePlaneViewerEx_Deprecated::addCloth((hclBonePlaneViewerEx_Deprecated *)this,param_1);
+    hclBonePlaneViewerEx_Deprecated::removeCloth((hclBonePlaneViewerEx_Deprecated *)this,cloth);
+    hclBonePlaneViewerEx_Deprecated::addCloth((hclBonePlaneViewerEx_Deprecated *)this,cloth);
     LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   }
   return;
@@ -1988,16 +1989,16 @@ hclBonePlaneViewer_Deprecated::onStateChanged
 
 void __thiscall
 hclBonePlaneViewer_Deprecated::onEnableUpdateChanged
-          (hclBonePlaneViewer_Deprecated *this,hclClothInstance *param_1,bool param_2)
+          (hclBonePlaneViewer_Deprecated *this,hclClothInstance *cloth,bool update)
 
 {
-  if (param_1->m_viewersEnabled != false) {
+  if (cloth->m_viewersEnabled != false) {
     EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-    if (param_2) {
-      hclBonePlaneViewerEx_Deprecated::addCloth((hclBonePlaneViewerEx_Deprecated *)this,param_1);
+    if (update) {
+      hclBonePlaneViewerEx_Deprecated::addCloth((hclBonePlaneViewerEx_Deprecated *)this,cloth);
     }
     else {
-      hclBonePlaneViewerEx_Deprecated::removeCloth((hclBonePlaneViewerEx_Deprecated *)this,param_1);
+      hclBonePlaneViewerEx_Deprecated::removeCloth((hclBonePlaneViewerEx_Deprecated *)this,cloth);
     }
     LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   }
@@ -2009,21 +2010,23 @@ hclBonePlaneViewer_Deprecated::onEnableUpdateChanged
 
 void __thiscall
 hclBonePlaneViewer_Deprecated::onSimulateOpInstanceDataChangedSignal
-          (hclBonePlaneViewer_Deprecated *this,hclClothInstance *param_1,
-          hclSimulateOperatorInstanceData *param_2,SimulateOpInstanceDataChangedInfo *param_3)
+          (hclBonePlaneViewer_Deprecated *this,hclClothInstance *cloth,
+          hclSimulateOperatorInstanceData *simOpInstanceData,SimulateOpInstanceDataChangedInfo *info
+          )
 
 {
-  hclSimClothInstance *phVar1;
+  hclSimClothInstance *simCloth;
   
-  if ((((param_1->m_viewersEnabled != false) && ((param_1->m_update).m_bool != '\0')) &&
-      (((param_3->m_changedFlag).m_storage & 1) != 0)) &&
-     (param_2->m_stateId == param_1->m_currentState)) {
-    phVar1 = *(hclSimClothInstance **)
-              (*(longlong *)&param_1->m_simClothInstances +
-              (longlong)(int)param_2->m_owner->m_simClothIndex * 8);
+  if ((((cloth->m_viewersEnabled != false) && ((cloth->m_update).m_bool != '\0')) &&
+      (((info->m_changedFlag).m_storage & 1) != 0)) &&
+     (simOpInstanceData->m_stateId == cloth->m_currentState)) {
+    simCloth = *(hclSimClothInstance **)
+                (*(longlong *)&cloth->m_simClothInstances +
+                (longlong)(int)simOpInstanceData->m_owner->m_simClothIndex * 8);
     EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-    hclBonePlaneViewerEx_Deprecated::removeSimCloth((hclBonePlaneViewerEx_Deprecated *)this,phVar1);
-    hclBonePlaneViewerEx_Deprecated::addSimCloth((hclBonePlaneViewerEx_Deprecated *)this,phVar1);
+    hclBonePlaneViewerEx_Deprecated::removeSimCloth
+              ((hclBonePlaneViewerEx_Deprecated *)this,simCloth);
+    hclBonePlaneViewerEx_Deprecated::addSimCloth((hclBonePlaneViewerEx_Deprecated *)this,simCloth);
     LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   }
   return;
@@ -2034,16 +2037,16 @@ hclBonePlaneViewer_Deprecated::onSimulateOpInstanceDataChangedSignal
 
 void __thiscall
 hclBonePlaneViewer_Deprecated::onViewersEnabled
-          (hclBonePlaneViewer_Deprecated *this,hclClothInstance *param_1,bool param_2)
+          (hclBonePlaneViewer_Deprecated *this,hclClothInstance *cloth,bool enable)
 
 {
-  if ((param_1->m_update).m_bool != '\0') {
+  if ((cloth->m_update).m_bool != '\0') {
     EnterCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
-    if (param_2) {
-      hclBonePlaneViewerEx_Deprecated::addCloth((hclBonePlaneViewerEx_Deprecated *)this,param_1);
+    if (enable) {
+      hclBonePlaneViewerEx_Deprecated::addCloth((hclBonePlaneViewerEx_Deprecated *)this,cloth);
     }
     else {
-      hclBonePlaneViewerEx_Deprecated::removeCloth((hclBonePlaneViewerEx_Deprecated *)this,param_1);
+      hclBonePlaneViewerEx_Deprecated::removeCloth((hclBonePlaneViewerEx_Deprecated *)this,cloth);
     }
     LeaveCriticalSection((LPCRITICAL_SECTION)&this->m_criticalSection);
   }

@@ -2,7 +2,7 @@
 
 // 1437B31E0  der_decode_object_identifier  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/object_identifier/der_decode_object_identifier.c:27)
 
-int __cdecl der_decode_object_identifier(uchar *param_1,ulong param_2,ulong *param_3,ulong *param_4)
+int __cdecl der_decode_object_identifier(uchar *in,ulong inlen,ulong *words,ulong *outlen)
 
 {
   byte bVar1;
@@ -12,12 +12,12 @@ int __cdecl der_decode_object_identifier(uchar *param_1,ulong param_2,ulong *par
   ulonglong uVar5;
   ulonglong uVar6;
   
-  if (2 < param_2) {
-    if (*param_4 < 2) {
+  if (2 < inlen) {
+    if (*outlen < 2) {
       return 6;
     }
-    if ((*param_1 & 0x1f) == 6) {
-      bVar1 = param_1[1];
+    if ((*in & 0x1f) == 6) {
+      bVar1 = in[1];
       if (bVar1 < 0x80) {
         uVar3 = (uint)bVar1;
         uVar5 = 2;
@@ -34,36 +34,36 @@ int __cdecl der_decode_object_identifier(uchar *param_1,ulong param_2,ulong *par
         }
         do {
           uVar5 = (ulonglong)((int)uVar6 + 1);
-          uVar3 = uVar3 << 8 | (uint)param_1[uVar6];
+          uVar3 = uVar3 << 8 | (uint)in[uVar6];
           uVar2 = uVar2 - 1;
           uVar6 = uVar5;
         } while (uVar2 != 0);
       }
-      if ((uVar3 != 0) && (uVar3 + (int)uVar5 <= param_2)) {
+      if ((uVar3 != 0) && (uVar3 + (int)uVar5 <= inlen)) {
         uVar2 = 0;
         uVar4 = 0;
         do {
           uVar3 = uVar3 - 1;
-          uVar4 = param_1[uVar5] & 0x7f | uVar4 << 7;
-          if (-1 < (char)param_1[uVar5]) {
-            if (*param_4 <= uVar2) {
+          uVar4 = in[uVar5] & 0x7f | uVar4 << 7;
+          if (-1 < (char)in[uVar5]) {
+            if (*outlen <= uVar2) {
               return 6;
             }
             if (uVar2 == 0) {
               uVar2 = 2;
-              *param_3 = uVar4 / 0x28;
-              param_3[1] = uVar4 % 0x28;
+              *words = uVar4 / 0x28;
+              words[1] = uVar4 % 0x28;
             }
             else {
               uVar6 = (ulonglong)uVar2;
               uVar2 = uVar2 + 1;
-              param_3[uVar6] = uVar4;
+              words[uVar6] = uVar4;
             }
             uVar4 = 0;
           }
           uVar5 = (ulonglong)((int)uVar5 + 1);
         } while (uVar3 != 0);
-        *param_4 = uVar2;
+        *outlen = uVar2;
         return 0;
       }
     }

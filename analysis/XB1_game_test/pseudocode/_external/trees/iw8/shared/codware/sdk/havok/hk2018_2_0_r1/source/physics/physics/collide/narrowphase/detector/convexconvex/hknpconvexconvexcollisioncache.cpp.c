@@ -4,21 +4,22 @@
 
 hknpCollisionCache * __cdecl
 hknpGskCollisionCache::construct
-          (hknpCreateCollisionCacheInput *param_1,hknpCollisionCacheWriter *param_2)
+          (hknpCreateCollisionCacheInput *input,hknpCollisionCacheWriter *cacheWriterInOut)
 
 {
   hknpGskCollisionCache *this;
   
-  if (*(int *)&param_2->field_0x18 + 0x20 < 0xee1) {
+  if (*(int *)&cacheWriterInOut->field_0x18 + 0x20 < 0xee1) {
     this = (hknpGskCollisionCache *)
-           (*(longlong *)&param_2->field_0x10 + 0x20 + (longlong)*(int *)&param_2->field_0x18);
+           (*(longlong *)&cacheWriterInOut->field_0x10 + 0x20 +
+           (longlong)*(int *)&cacheWriterInOut->field_0x18);
   }
   else {
-    this = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)param_2);
+    this = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)cacheWriterInOut);
   }
-  init(this,param_1);
-  *(int *)&param_2->field_0x18 = *(int *)&param_2->field_0x18 + 0x20;
-  *(int *)&param_2->field_0x1c = *(int *)&param_2->field_0x1c + 1;
+  init(this,input);
+  *(int *)&cacheWriterInOut->field_0x18 = *(int *)&cacheWriterInOut->field_0x18 + 0x20;
+  *(int *)&cacheWriterInOut->field_0x1c = *(int *)&cacheWriterInOut->field_0x1c + 1;
   return (hknpCollisionCache *)this;
 }
 
@@ -30,7 +31,7 @@ hknpGskCollisionCache::construct
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 void __thiscall
-hknpGskCollisionCache::init(hknpGskCollisionCache *this,hknpCreateCollisionCacheInput *param_1)
+hknpGskCollisionCache::init(hknpGskCollisionCache *this,hknpCreateCollisionCacheInput *input)
 
 {
   byte *pbVar1;
@@ -55,14 +56,14 @@ hknpGskCollisionCache::init(hknpGskCollisionCache *this,hknpCreateCollisionCache
   undefined1 auVar20 [16];
   undefined1 auVar21 [16];
   
-  phVar6 = param_1->m_qualityLibrary;
-  hVar2 = param_1->m_bodyA->m_qualityId;
-  hVar3 = param_1->m_bodyB->m_qualityId;
+  phVar6 = input->m_qualityLibrary;
+  hVar2 = input->m_bodyA->m_qualityId;
+  hVar3 = input->m_bodyB->m_qualityId;
   hVar15._16_16_ = g_vectorfConstants[5];
   hVar15._0_16_ = g_vectorfConstants[5];
-  lVar13 = *(longlong *)&(param_1->m_materialLibrary->m_materials).m_objects;
-  hVar4 = param_1->m_bodyA->m_materialId;
-  hVar5 = param_1->m_bodyB->m_materialId;
+  lVar13 = *(longlong *)&(input->m_materialLibrary->m_materials).m_objects;
+  hVar4 = input->m_bodyA->m_materialId;
+  hVar5 = input->m_bodyB->m_materialId;
   *this = hVar15;
   *(undefined4 *)&this->_padding_ = 0x202;
   lVar14 = (ulonglong)(ushort)hVar4 * 0x70 + lVar13;
@@ -78,12 +79,12 @@ hknpGskCollisionCache::init(hknpGskCollisionCache *this,hknpCreateCollisionCache
   (this->m_separatingNormal).m_packed[0] = '\x7f';
   (this->m_separatingNormal).m_packed[1] = '\x7f';
   (this->m_separatingNormal).m_packed[2] = '\x7f';
-  *(uint *)((longlong)&this->_padding_ + 4) = (param_1->m_bodyA->m_id).m_serialAndIndex;
-  *(uint *)&this->_padding_ = (param_1->m_bodyB->m_id).m_serialAndIndex;
-  *(uchar *)((longlong)&this->_padding_ + 6) = (param_1->m_lodInfo).m_data;
-  phVar7 = param_1->m_bodyB;
-  phVar8 = param_1->m_bodyA;
-  phVar9 = param_1->m_solverInfo;
+  *(uint *)((longlong)&this->_padding_ + 4) = (input->m_bodyA->m_id).m_serialAndIndex;
+  *(uint *)&this->_padding_ = (input->m_bodyB->m_id).m_serialAndIndex;
+  *(uchar *)((longlong)&this->_padding_ + 6) = (input->m_lodInfo).m_data;
+  phVar7 = input->m_bodyB;
+  phVar8 = input->m_bodyA;
+  phVar9 = input->m_solverInfo;
   if (phVar6->m_qualities[(byte)hVar2].m_priority < phVar6->m_qualities[(byte)hVar3].m_priority) {
     uVar10 = (ushort)phVar6->m_qualities[(byte)hVar2].m_supportedFlags.m_storage &
              (ushort)phVar6->m_qualities[(byte)hVar3].m_requestedFlags.m_storage;
@@ -92,8 +93,8 @@ hknpGskCollisionCache::init(hknpGskCollisionCache *this,hknpCreateCollisionCache
     uVar10 = (ushort)phVar6->m_qualities[(byte)hVar2].m_requestedFlags.m_storage &
              (ushort)phVar6->m_qualities[(byte)hVar3].m_supportedFlags.m_storage;
   }
-  if ((((byte)(param_1->m_shapeA->m_flags).m_storage | (byte)(param_1->m_shapeB->m_flags).m_storage)
-      & 0x10) != 0) {
+  if ((((byte)(input->m_shapeA->m_flags).m_storage | (byte)(input->m_shapeB->m_flags).m_storage) &
+      0x10) != 0) {
     uVar10 = uVar10 | 4;
   }
   uVar11 = uVar10;
@@ -156,8 +157,8 @@ hknpGskCollisionCache::init(hknpGskCollisionCache *this,hknpCreateCollisionCache
 
 void __thiscall
 hknpManifoldCollisionCache::initMaterialAndShapeSettings
-          (hknpManifoldCollisionCache *this,hknpMaterial *param_1,hknpMaterial *param_2,
-          hknpShape *param_3,hknpShape *param_4)
+          (hknpManifoldCollisionCache *this,hknpMaterial *materialA,hknpMaterial *materialB,
+          hknpShape *shapeA,hknpShape *shapeB)
 
 {
   float fVar1;
@@ -176,19 +177,19 @@ hknpManifoldCollisionCache::initMaterialAndShapeSettings
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_68;
-  bVar2 = (param_1->m_frictionCombinePolicy).m_storage;
-  bVar3 = (param_2->m_frictionCombinePolicy).m_storage;
-  auVar7 = ZEXT416((uint)((int)(param_2->m_staticFriction).m_value << 0x10));
+  bVar2 = (materialA->m_frictionCombinePolicy).m_storage;
+  bVar3 = (materialB->m_frictionCombinePolicy).m_storage;
+  auVar7 = ZEXT416((uint)((int)(materialB->m_staticFriction).m_value << 0x10));
   auVar7 = vshufps_avx(auVar7,auVar7,0);
   if (bVar2 <= bVar3) {
     bVar2 = bVar3;
   }
-  auVar6 = ZEXT416((uint)((int)(param_1->m_staticFriction).m_value << 0x10));
+  auVar6 = ZEXT416((uint)((int)(materialA->m_staticFriction).m_value << 0x10));
   auVar6 = vshufps_avx(auVar6,auVar6,0);
   auVar7 = vmaxps_avx(auVar6,auVar7);
-  auVar6 = ZEXT416((uint)((int)(param_1->m_dynamicFriction).m_value << 0x10));
+  auVar6 = ZEXT416((uint)((int)(materialA->m_dynamicFriction).m_value << 0x10));
   auVar6 = vshufps_avx(auVar6,auVar6,0);
-  auVar4 = ZEXT416((uint)((int)(param_2->m_dynamicFriction).m_value << 0x10));
+  auVar4 = ZEXT416((uint)((int)(materialB->m_dynamicFriction).m_value << 0x10));
   auVar4 = vshufps_avx(auVar4,auVar4,0);
   if (bVar2 == 0) {
     auVar8._0_4_ = auVar4._0_4_ * auVar6._0_4_;
@@ -214,16 +215,16 @@ hknpManifoldCollisionCache::initMaterialAndShapeSettings
     auVar10._8_4_ = (auVar4._8_4_ + auVar6._8_4_) * g_vectorfConstants[0x15].m128_f32[2];
     auVar10._12_4_ = (auVar4._12_4_ + auVar6._12_4_) * g_vectorfConstants[0x15].m128_f32[3];
   }
-  bVar2 = (param_2->m_restitutionCombinePolicy).m_storage;
-  bVar3 = (param_1->m_restitutionCombinePolicy).m_storage;
+  bVar2 = (materialB->m_restitutionCombinePolicy).m_storage;
+  bVar3 = (materialA->m_restitutionCombinePolicy).m_storage;
   auVar7 = vsubps_avx(auVar7,auVar10);
   auVar7 = vmaxps_avx(auVar7,(undefined1  [16])g_vectorfConstants[5]);
   if (bVar3 <= bVar2) {
     bVar3 = bVar2;
   }
-  auVar6 = ZEXT416((uint)((int)(param_1->m_restitution).m_value << 0x10));
+  auVar6 = ZEXT416((uint)((int)(materialA->m_restitution).m_value << 0x10));
   auVar6 = vshufps_avx(auVar6,auVar6,0);
-  auVar4 = ZEXT416((uint)((int)(param_2->m_restitution).m_value << 0x10));
+  auVar4 = ZEXT416((uint)((int)(materialB->m_restitution).m_value << 0x10));
   auVar4 = vshufps_avx(auVar4,auVar4,0);
   if (bVar3 == 0) {
     auVar9._0_4_ = auVar4._0_4_ * auVar6._0_4_;
@@ -262,13 +263,13 @@ hknpManifoldCollisionCache::initMaterialAndShapeSettings
   local_48._0_2_ = auVar7._0_2_;
   (this->m_staticFrictionExtra).m_value = (short)local_48;
   local_48 = auVar7._0_4_;
-  hknpConvexShape::combineMaximumAllowedPenetration((hkSimdFloat32 *)&local_38,param_3,param_4);
-  fVar1 = param_1->m_weldingTolerance;
+  hknpConvexShape::combineMaximumAllowedPenetration((hkSimdFloat32 *)&local_38,shapeA,shapeB);
+  fVar1 = materialA->m_weldingTolerance;
   auVar6._4_4_ = fVar1;
   auVar6._0_4_ = fVar1;
   auVar6._8_4_ = fVar1;
   auVar6._12_4_ = fVar1;
-  fVar1 = param_2->m_weldingTolerance;
+  fVar1 = materialB->m_weldingTolerance;
   auVar7._4_4_ = fVar1;
   auVar7._0_4_ = fVar1;
   auVar7._8_4_ = fVar1;
@@ -284,10 +285,10 @@ hknpManifoldCollisionCache::initMaterialAndShapeSettings
 
 void __thiscall
 hknpManifoldCollisionCache::fireManifoldDestroyed
-          (hknpManifoldCollisionCache *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpBodyId *param_3,hknpBodyId *param_4,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *param_5,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *param_6)
+          (hknpManifoldCollisionCache *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpBodyId *bodyIdA,hknpBodyId *bodyIdB,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *shapeKeyA,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *shapeKeyB)
 
 {
   hknpCollisionFlags hVar1;
@@ -297,7 +298,7 @@ hknpManifoldCollisionCache::fireManifoldDestroyed
   int iVar5;
   hknpModifier **pphVar6;
   
-  phVar2 = param_1->m_modifierManager;
+  phVar2 = tl->m_modifierManager;
   hVar1 = this->m_collisionFlags;
   if ((phVar2->m_modifiersPerFunction[0].m_allEnablingFlags & (uint)hVar1) != 0) {
     iVar5 = 0;
@@ -308,7 +309,7 @@ hknpManifoldCollisionCache::fireManifoldDestroyed
       {
         phVar3 = *pphVar6;
         (**(code **)((longlong)*phVar3 + 0x20))
-                  (phVar3,param_1,param_2,param_3,param_4,param_5,param_6,this);
+                  (phVar3,tl,sharedData,bodyIdA,bodyIdB,shapeKeyA,shapeKeyB,this);
       }
       iVar5 = iVar5 + 1;
       phVar4 = (hknpModifierManager *)pphVar6;
@@ -322,7 +323,7 @@ hknpManifoldCollisionCache::fireManifoldDestroyed
 
 void __thiscall
 hknpContactPointSolverProperties::relocate
-          (hknpContactPointSolverProperties *this,int param_1,int param_2)
+          (hknpContactPointSolverProperties *this,int shiftInBytes,int numContactPoints)
 
 {
   undefined8 *puVar1;
@@ -332,8 +333,8 @@ hknpContactPointSolverProperties::relocate
   longlong lVar5;
   longlong lVar6;
   
-  lVar6 = (longlong)this->m_impulsesAppliedBuffer + (longlong)param_1;
-  iVar4 = ((int)((param_2 + 3U & 0xfffffffc) * 0xc) >> 4) + -1;
+  lVar6 = (longlong)this->m_impulsesAppliedBuffer + (longlong)shiftInBytes;
+  iVar4 = ((int)((numContactPoints + 3U & 0xfffffffc) * 0xc) >> 4) + -1;
   lVar5 = (longlong)iVar4;
   if (-1 < iVar4) {
     puVar3 = (undefined8 *)(lVar5 * 0x10 + lVar6);
@@ -356,7 +357,7 @@ hknpContactPointSolverProperties::relocate
 
 void * __thiscall
 hknpManifoldCollisionCache::allocateProperty
-          (hknpManifoldCollisionCache *this,PropertyKey param_1,uint param_2,uint param_3)
+          (hknpManifoldCollisionCache *this,PropertyKey key,uint sizeRequested,uint alignment)
 
 {
   byte bVar1;
@@ -370,17 +371,17 @@ hknpManifoldCollisionCache::allocateProperty
   uint uVar9;
   
   bVar4 = *(byte *)((longlong)&this->_padding_ + 5);
-  if ((bVar4 >> (param_1 & 0x1f) & 1) == 0) {
+  if ((bVar4 >> (key & 0x1f) & 1) == 0) {
     uVar8 = *(uint *)((longlong)&this->_padding_ + 4);
-    uVar7 = ((uVar8 & 0xff) - 1) + param_3 & -param_3;
-    uVar6 = ((param_2 & 0xff) + 3 & 0xfffffffc) + uVar7;
+    uVar7 = ((uVar8 & 0xff) - 1) + alignment & -alignment;
+    uVar6 = ((sizeRequested & 0xff) + 3 & 0xfffffffc) + uVar7;
     uVar5 = uVar6 + 0xf & 0xfffffff0;
     if ((int)uVar5 < 0x41) {
       bVar1 = this->m_numContactPoints;
       bVar2 = *(byte *)((longlong)&this->_padding_ + 3);
       uVar9 = (uint)bVar2;
-      *(byte *)((longlong)&this->_padding_ + 5) = bVar4 | (byte)(1 << (param_1 & 0x1f));
-      bVar4 = (char)param_1 * '\x04';
+      *(byte *)((longlong)&this->_padding_ + 5) = bVar4 | (byte)(1 << (key & 0x1f));
+      bVar4 = (char)key * '\x04';
       uVar3 = (uint)*(byte *)((longlong)&this->_padding_ + 1);
       uVar8 = ~(0xf << (bVar4 & 0x1f)) & uVar8 | (uVar7 >> 2) << (bVar4 & 0x1f);
       *(uint *)((longlong)&this->_padding_ + 4) = uVar8;
@@ -407,7 +408,7 @@ hknpManifoldCollisionCache::allocateProperty
 
 int __thiscall
 hknpConvexConvexManifoldCollisionCache::getPointIds
-          (hknpConvexConvexManifoldCollisionCache *this,uint *param_1)
+          (hknpConvexConvexManifoldCollisionCache *this,uint *idsOut)
 
 {
   byte bVar1;
@@ -429,8 +430,8 @@ hknpConvexConvexManifoldCollisionCache::getPointIds
       bVar1 = *puVar3;
       puVar3 = puVar3 + 1;
       iVar4 = iVar4 + 1;
-      *param_1 = bVar1 ^ uVar5;
-      param_1 = param_1 + 1;
+      *idsOut = bVar1 ^ uVar5;
+      idsOut = idsOut + 1;
       uVar2 = (uint)*(byte *)((longlong)&this->_padding_ + 3);
     } while (iVar4 < (int)uVar2);
     return uVar2;
@@ -442,7 +443,7 @@ hknpConvexConvexManifoldCollisionCache::getPointIds
 // 142F638A0  getPointIds  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/collide/narrowphase/detector/convexconvex/hknpconvexconvexcollisioncache.cpp:252)
 
 int __thiscall
-hknpManifoldCollisionCache::getPointIds(hknpManifoldCollisionCache *this,uint *param_1)
+hknpManifoldCollisionCache::getPointIds(hknpManifoldCollisionCache *this,uint *idsOut)
 
 {
   byte bVar1;
@@ -458,8 +459,8 @@ hknpManifoldCollisionCache::getPointIds(hknpManifoldCollisionCache *this,uint *p
       do {
         plVar2 = &phVar3->_padding_;
         phVar3 = (hknpManifoldCollisionCache *)((longlong)&phVar3->_padding_ + 2);
-        *param_1 = (uint)(ushort)*plVar2;
-        param_1 = param_1 + 1;
+        *idsOut = (uint)(ushort)*plVar2;
+        idsOut = idsOut + 1;
         bVar1 = this->m_numContactPoints;
         iVar4 = iVar4 + 1;
       } while (iVar4 < (int)(uint)bVar1);
@@ -467,7 +468,7 @@ hknpManifoldCollisionCache::getPointIds(hknpManifoldCollisionCache *this,uint *p
     return (uint)bVar1;
   }
   iVar4 = hknpConvexConvexManifoldCollisionCache::getPointIds
-                    ((hknpConvexConvexManifoldCollisionCache *)this,param_1);
+                    ((hknpConvexConvexManifoldCollisionCache *)this,idsOut);
   return iVar4;
 }
 

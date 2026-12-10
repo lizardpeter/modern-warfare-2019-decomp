@@ -31,7 +31,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // global DCONST_DVARFLT_sm_spotShadowScore2Min 1526fc650 HighGlobal dvar_t * (8)
 // global DCONST_DVARFLT_sm_spotShadowScore2ConstA 1526fc658 HighGlobal dvar_t * (8)
 
-void __cdecl R_GetShadowedSpotLightScoreConfig(GfxLightScoreConfig *param_1)
+void __cdecl R_GetShadowedSpotLightScoreConfig(GfxLightScoreConfig *config)
 
 {
   float fVar1;
@@ -48,7 +48,7 @@ void __cdecl R_GetShadowedSpotLightScoreConfig(GfxLightScoreConfig *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_sm_spotShadowScoreSystem);
-  param_1->m_scoreSystem = (pdVar3->current).integer;
+  config->m_scoreSystem = (pdVar3->current).integer;
   pdVar3 = DCONST_DVARINT_sm_spotShadowSampleCountMin;
   if (DCONST_DVARINT_sm_spotShadowSampleCountMin == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -57,7 +57,7 @@ void __cdecl R_GetShadowedSpotLightScoreConfig(GfxLightScoreConfig *param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_sm_spotShadowSampleCountMin);
   uVar4 = (pdVar3->current).integer;
-  param_1->m_sampleCountMin = uVar4;
+  config->m_sampleCountMin = uVar4;
   pdVar3 = DCONST_DVARINT_sm_spotShadowSampleCountMax;
   if (DCONST_DVARINT_sm_spotShadowSampleCountMax == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -68,7 +68,7 @@ void __cdecl R_GetShadowedSpotLightScoreConfig(GfxLightScoreConfig *param_1)
   if ((int)uVar4 < (pdVar3->current).integer) {
     uVar4 = (pdVar3->current).integer;
   }
-  param_1->m_sampleCountMax = uVar4;
+  config->m_sampleCountMax = uVar4;
   pdVar3 = DCONST_DVARFLT_sm_spotShadowSampleDistance;
   if (DCONST_DVARFLT_sm_spotShadowSampleDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -77,7 +77,7 @@ void __cdecl R_GetShadowedSpotLightScoreConfig(GfxLightScoreConfig *param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_sm_spotShadowSampleDistance);
   fVar6 = 1.0;
-  param_1->m_sampleDistanceRcp = 1.0 / (pdVar3->current).value;
+  config->m_sampleDistanceRcp = 1.0 / (pdVar3->current).value;
   pdVar3 = DCONST_DVARFLT_sm_spotShadowSampleBegin;
   if (DCONST_DVARFLT_sm_spotShadowSampleBegin == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -86,7 +86,7 @@ void __cdecl R_GetShadowedSpotLightScoreConfig(GfxLightScoreConfig *param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_sm_spotShadowSampleBegin);
   auVar5 = ZEXT464((uint)((pdVar3->current).value + 0.01));
-  param_1->m_sampleBegin = (pdVar3->current).value;
+  config->m_sampleBegin = (pdVar3->current).value;
   pdVar3 = DCONST_DVARFLT_sm_spotShadowSampleEnd;
   if (DCONST_DVARFLT_sm_spotShadowSampleEnd == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -95,8 +95,8 @@ void __cdecl R_GetShadowedSpotLightScoreConfig(GfxLightScoreConfig *param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_sm_spotShadowSampleEnd);
   auVar2 = vmaxss_avx(ZEXT416((pdVar3->current).unsignedInt),auVar5._0_16_);
-  param_1->m_sampleEnd = auVar2._0_4_;
-  param_1->m_sampleRange = auVar2._0_4_ - param_1->m_sampleBegin;
+  config->m_sampleEnd = auVar2._0_4_;
+  config->m_sampleRange = auVar2._0_4_ - config->m_sampleBegin;
   pdVar3 = DCONST_DVARFLT_sm_spotShadowSampleLargeLightThreshold0;
   if (DCONST_DVARFLT_sm_spotShadowSampleLargeLightThreshold0 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -104,7 +104,7 @@ void __cdecl R_GetShadowedSpotLightScoreConfig(GfxLightScoreConfig *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_sm_spotShadowSampleLargeLightThreshold0);
-  param_1->m_sampleExtraThreshold0 = (float)(pdVar3->current).integer;
+  config->m_sampleExtraThreshold0 = (float)(pdVar3->current).integer;
   pdVar3 = DCONST_DVARFLT_sm_spotShadowSampleLargeLightThreshold1;
   if (DCONST_DVARFLT_sm_spotShadowSampleLargeLightThreshold1 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -112,7 +112,7 @@ void __cdecl R_GetShadowedSpotLightScoreConfig(GfxLightScoreConfig *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_sm_spotShadowSampleLargeLightThreshold1);
-  param_1->m_sampleExtraThreshold1 = (float)(pdVar3->current).integer;
+  config->m_sampleExtraThreshold1 = (float)(pdVar3->current).integer;
   pdVar3 = DVARFLT_sm_spotShadowSampleExtra0;
   if (DVARFLT_sm_spotShadowSampleExtra0 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -120,7 +120,7 @@ void __cdecl R_GetShadowedSpotLightScoreConfig(GfxLightScoreConfig *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_sm_spotShadowSampleExtra0);
-  param_1->m_sampleExtra0 = (float)(pdVar3->current).integer;
+  config->m_sampleExtra0 = (float)(pdVar3->current).integer;
   pdVar3 = DVARFLT_sm_spotShadowSampleExtra0;
   if (DVARFLT_sm_spotShadowSampleExtra0 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -128,7 +128,7 @@ void __cdecl R_GetShadowedSpotLightScoreConfig(GfxLightScoreConfig *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_sm_spotShadowSampleExtra0);
-  param_1->m_sampleExtra1 = (pdVar3->current).value * 0.5;
+  config->m_sampleExtra1 = (pdVar3->current).value * 0.5;
   pdVar3 = DVARFLT_sm_spotShadowScore0Min;
   if (DVARFLT_sm_spotShadowScore0Min == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -136,8 +136,8 @@ void __cdecl R_GetShadowedSpotLightScoreConfig(GfxLightScoreConfig *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_sm_spotShadowScore0Min);
-  param_1->m_score0Min = (float)(pdVar3->current).integer;
-  param_1->m_score0Max = 1.0;
+  config->m_score0Min = (float)(pdVar3->current).integer;
+  config->m_score0Max = 1.0;
   pdVar3 = DCONST_DVARFLT_sm_spotShadowScore1Min;
   if (DCONST_DVARFLT_sm_spotShadowScore1Min == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -145,8 +145,8 @@ void __cdecl R_GetShadowedSpotLightScoreConfig(GfxLightScoreConfig *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_sm_spotShadowScore1Min);
-  param_1->m_score1Min = (float)(pdVar3->current).integer;
-  param_1->m_score1Max = 1.0;
+  config->m_score1Min = (float)(pdVar3->current).integer;
+  config->m_score1Max = 1.0;
   pdVar3 = DCONST_DVARFLT_sm_spotShadowScore1ConstA;
   if (DCONST_DVARFLT_sm_spotShadowScore1ConstA == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -155,7 +155,7 @@ void __cdecl R_GetShadowedSpotLightScoreConfig(GfxLightScoreConfig *param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_sm_spotShadowScore1ConstA);
   fVar1 = (pdVar3->current).value;
-  param_1->m_score1ConstA = fVar1;
+  config->m_score1ConstA = fVar1;
   pdVar3 = DCONST_DVARFLT_sm_spotShadowScore1ConstB;
   auVar5 = ZEXT464((uint)(fVar1 + fVar6));
   if (DCONST_DVARFLT_sm_spotShadowScore1ConstB == (dvar_t *)0x0) {
@@ -165,8 +165,8 @@ void __cdecl R_GetShadowedSpotLightScoreConfig(GfxLightScoreConfig *param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_sm_spotShadowScore1ConstB);
   auVar2 = vmaxss_avx(ZEXT416((pdVar3->current).unsignedInt),auVar5._0_16_);
-  param_1->m_score1DistanceFalloffRcp = fVar6 / (auVar2._0_4_ - param_1->m_score1ConstA);
-  param_1->m_score1ConstB = auVar2._0_4_;
+  config->m_score1DistanceFalloffRcp = fVar6 / (auVar2._0_4_ - config->m_score1ConstA);
+  config->m_score1ConstB = auVar2._0_4_;
   pdVar3 = DCONST_DVARFLT_sm_spotShadowScore2Min;
   if (DCONST_DVARFLT_sm_spotShadowScore2Min == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -174,8 +174,8 @@ void __cdecl R_GetShadowedSpotLightScoreConfig(GfxLightScoreConfig *param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_sm_spotShadowScore2Min);
-  param_1->m_score2Min = (float)(pdVar3->current).integer;
-  param_1->m_score2Max = 1.0;
+  config->m_score2Min = (float)(pdVar3->current).integer;
+  config->m_score2Max = 1.0;
   pdVar3 = DCONST_DVARFLT_sm_spotShadowScore2ConstA;
   if (DCONST_DVARFLT_sm_spotShadowScore2ConstA == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -184,8 +184,8 @@ void __cdecl R_GetShadowedSpotLightScoreConfig(GfxLightScoreConfig *param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_sm_spotShadowScore2ConstA);
   fVar1 = (pdVar3->current).value;
-  param_1->m_score2ConstA = fVar1;
-  param_1->m_score2IntensityFalloffRcp = fVar6 / fVar1;
+  config->m_score2ConstA = fVar1;
+  config->m_score2IntensityFalloffRcp = fVar6 / fVar1;
   return;
 }
 
@@ -197,7 +197,7 @@ void __cdecl R_GetShadowedSpotLightScoreConfig(GfxLightScoreConfig *param_1)
 
 float __cdecl
 R_ShadowedSpotLightScore_MultiSamples
-          (GfxLightScoreConfig *param_1,GfxViewParms *param_2,GfxLight *param_3,bool param_4)
+          (GfxLightScoreConfig *config,GfxViewParms *viewParms,GfxLight *light,bool nvgMode)
 
 {
   uint uVar1;
@@ -257,33 +257,33 @@ R_ShadowedSpotLightScore_MultiSamples
   ulonglong uVar30;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_498;
-  fVar4 = param_3->intensity;
-  if (param_4) {
-    fVar4 = fVar4 + param_3->irIntensity;
+  fVar4 = light->intensity;
+  if (nvgMode) {
+    fVar4 = fVar4 + light->irIntensity;
   }
   if (fVar4 < 1.1920929e-07) {
     return 0.0;
   }
-  fVar5 = param_1->m_score0Min;
-  fVar16 = (param_2->camera).origin.v[2];
-  fVar6 = param_1->m_score0Max;
-  fVar7 = param_1->m_score1ConstA;
-  fVar8 = param_1->m_score1Min;
-  fVar9 = param_1->m_score1Max;
-  fVar10 = param_1->m_score1DistanceFalloffRcp;
+  fVar5 = config->m_score0Min;
+  fVar16 = (viewParms->camera).origin.v[2];
+  fVar6 = config->m_score0Max;
+  fVar7 = config->m_score1ConstA;
+  fVar8 = config->m_score1Min;
+  fVar9 = config->m_score1Max;
+  fVar10 = config->m_score1DistanceFalloffRcp;
   bVar20 = false;
-  uVar14 = *(undefined8 *)&(param_2->camera).axis;
-  pvVar2 = &param_3->dir;
+  uVar14 = *(undefined8 *)&(viewParms->camera).axis;
+  pvVar2 = &light->dir;
   auVar41._8_8_ = 0;
   auVar41._0_8_ = *(ulonglong *)pvVar2;
-  fVar40 = param_3->bulbRadius;
-  fVar39 = param_3->cosHalfFovOuter;
+  fVar40 = light->bulbRadius;
+  fVar39 = light->cosHalfFovOuter;
   auVar44 = ZEXT464(0x3f800000);
-  fVar17 = *(float *)((longlong)&(param_2->camera).axis + 8);
-  fVar36 = (float)*(undefined8 *)&param_3->bulbLength;
-  fStack_424 = (float)((ulonglong)*(undefined8 *)&param_3->bulbLength >> 0x20);
-  fVar42 = (param_3->bulbLength).v[2];
-  local_3e0 = (param_3->dir).v[2];
+  fVar17 = *(float *)((longlong)&(viewParms->camera).axis + 8);
+  fVar36 = (float)*(undefined8 *)&light->bulbLength;
+  fStack_424 = (float)((ulonglong)*(undefined8 *)&light->bulbLength >> 0x20);
+  fVar42 = (light->bulbLength).v[2];
+  local_3e0 = (light->dir).v[2];
   auVar34 = ZEXT416((uint)SQRT(fVar36 * fVar36 + fStack_424 * fStack_424 + fVar42 * fVar42));
   auVar43 = vcmpss_avx(auVar34,ZEXT416(0x80000000),2);
   auVar43 = vblendvps_avx(auVar34,auVar44._0_16_,auVar43);
@@ -292,34 +292,34 @@ R_ShadowedSpotLightScore_MultiSamples
   fStack_424 = fVar33 * fStack_424 * fVar40 + fStack_424;
   fVar42 = fVar33 * fVar42 * fVar40 + fVar42;
   auVar43 = vshufps_avx(auVar41,auVar41,0x55);
-  uVar15 = *(undefined8 *)&(param_2->camera).origin;
+  uVar15 = *(undefined8 *)&(viewParms->camera).origin;
   fVar40 = ABS((float)*(ulonglong *)pvVar2 * fVar36 + auVar43._0_4_ * fStack_424 +
                fVar42 * local_3e0);
   fVar40 = (SQRT((fStack_424 * fStack_424 + fVar36 * fVar36 + fVar42 * fVar42) - fVar40 * fVar40) *
            fVar39) / SQRT(1.0 - fVar39 * fVar39) + fVar40;
   fStack_40c = (float)((ulonglong)uVar15 >> 0x20);
-  fVar42 = (fVar40 * (param_3->dir).v[1] + (param_3->origin).v[1]) - fStack_40c;
-  fVar36 = (fVar40 * (param_3->dir).v[2] + (param_3->origin).v[2]) - fVar16;
+  fVar42 = (fVar40 * (light->dir).v[1] + (light->origin).v[1]) - fStack_40c;
+  fVar36 = (fVar40 * (light->dir).v[2] + (light->origin).v[2]) - fVar16;
   fVar45 = (float)uVar15;
-  fVar33 = (fVar40 * pvVar2->v[0] + (param_3->origin).v[0]) - fVar45;
+  fVar33 = (fVar40 * pvVar2->v[0] + (light->origin).v[0]) - fVar45;
   fVar46 = SQRT(fVar42 * fVar42 + fVar33 * fVar33 + fVar36 * fVar36);
   auVar43 = vcmpss_avx(ZEXT416((uint)fVar46),ZEXT416(0x80000000),2);
   auVar43 = vblendvps_avx(ZEXT416((uint)fVar46),auVar44._0_16_,auVar43);
   fVar37 = 1.0 / auVar43._0_4_;
   uVar31 = 1;
-  if ((fVar39 < fVar37 * fVar42 * (param_3->dir).v[1] + fVar37 * fVar33 * pvVar2->v[0] +
-                fVar36 * fVar37 * (param_3->dir).v[2]) && (fVar46 < fVar40 + param_3->radius)) {
+  if ((fVar39 < fVar37 * fVar42 * (light->dir).v[1] + fVar37 * fVar33 * pvVar2->v[0] +
+                fVar36 * fVar37 * (light->dir).v[2]) && (fVar46 < fVar40 + light->radius)) {
     bVar20 = fVar40 < fVar46;
   }
-  fVar40 = param_1->m_sampleBegin;
+  fVar40 = config->m_sampleBegin;
   uVar23 = I_clamp((int)(longlong)
-                        (param_1->m_sampleRange * param_3->radius * param_1->m_sampleDistanceRcp),
-                   param_1->m_sampleCountMin,param_1->m_sampleCountMax);
+                        (config->m_sampleRange * light->radius * config->m_sampleDistanceRcp),
+                   config->m_sampleCountMin,config->m_sampleCountMax);
   auVar43 = auVar44._0_16_;
-  fVar39 = param_3->cosHalfFovOuter;
+  fVar39 = light->cosHalfFovOuter;
   uVar1 = uVar23 - 1;
-  pvVar3 = &param_3->up;
-  fVar42 = (param_1->m_sampleEnd - param_1->m_sampleBegin) / (float)uVar1;
+  pvVar3 = &light->up;
+  fVar42 = (config->m_sampleEnd - config->m_sampleBegin) / (float)uVar1;
   if (pvVar3 == (vec3_t *)local_3e8) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x683,
@@ -330,19 +330,19 @@ R_ShadowedSpotLightScore_MultiSamples
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x684,
                        ASSERT_TYPE_ASSERT,"( &v1 != &cross )","%s");
   }
-  fVar36 = (param_3->dir).v[2];
-  fVar33 = (param_3->dir).v[1];
+  fVar36 = (light->dir).v[2];
+  fVar33 = (light->dir).v[1];
   fVar37 = pvVar2->v[0];
-  fVar46 = fVar36 * (param_3->up).v[1] - fVar33 * (param_3->up).v[2];
-  fVar18 = fVar37 * (param_3->up).v[2] - fVar36 * pvVar3->v[0];
+  fVar46 = fVar36 * (light->up).v[1] - fVar33 * (light->up).v[2];
+  fVar18 = fVar37 * (light->up).v[2] - fVar36 * pvVar3->v[0];
   uVar27 = 0;
-  fVar19 = fVar33 * pvVar3->v[0] - fVar37 * (param_3->up).v[1];
+  fVar19 = fVar33 * pvVar3->v[0] - fVar37 * (light->up).v[1];
   uVar30 = uVar27;
   if (3 < uVar23) {
-    fVar11 = param_3->radius;
-    fVar12 = (param_3->origin).v[0];
-    fVar13 = (param_3->origin).v[1];
-    fVar38 = (param_3->origin).v[2];
+    fVar11 = light->radius;
+    fVar12 = (light->origin).v[0];
+    fVar13 = (light->origin).v[1];
+    fVar38 = (light->origin).v[2];
     uVar29 = 1;
     do {
       fVar35 = -(((float)uVar30 * fVar42 + fVar40) * fVar11);
@@ -371,11 +371,11 @@ R_ShadowedSpotLightScore_MultiSamples
     } while (uVar32 <= uVar23 - 4);
     if (uVar1 < uVar32) goto LAB_142305230;
   }
-  fVar37 = param_3->radius;
+  fVar37 = light->radius;
   fVar11 = pvVar2->v[0];
-  fVar12 = (param_3->origin).v[0];
-  fVar13 = (param_3->origin).v[1];
-  fVar38 = (param_3->origin).v[2];
+  fVar12 = (light->origin).v[0];
+  fVar13 = (light->origin).v[1];
+  fVar38 = (light->origin).v[2];
   uVar29 = uVar27;
   do {
     fVar35 = -(((float)uVar30 * fVar42 + fVar40) * fVar37);
@@ -394,16 +394,16 @@ LAB_142305230:
                        ASSERT_TYPE_ASSERT,
                        "(sampleCount <= ( sizeof( *array_counter( sampleTable ) ) + 0 ))","%s");
   }
-  fVar36 = param_3->radius;
-  fVar33 = param_1->m_sampleExtra1;
-  fVar37 = param_1->m_sampleExtra0;
-  if ((fVar36 < param_1->m_sampleExtraThreshold0) || (fVar37 <= 0.0)) {
+  fVar36 = light->radius;
+  fVar33 = config->m_sampleExtra1;
+  fVar37 = config->m_sampleExtra0;
+  if ((fVar36 < config->m_sampleExtraThreshold0) || (fVar37 <= 0.0)) {
     bVar21 = false;
   }
   else {
     bVar21 = true;
   }
-  if ((fVar36 < param_1->m_sampleExtraThreshold1) || (fVar33 <= 0.0)) {
+  if ((fVar36 < config->m_sampleExtraThreshold1) || (fVar33 <= 0.0)) {
     bVar22 = false;
   }
   else {
@@ -418,16 +418,16 @@ LAB_142305230:
           fVar38 = fVar11 * fVar37;
           iVar28 = (int)uVar27;
           uVar30 = (ulonglong)(iVar28 + 1);
-          fVar12 = (param_3->up).v[1];
+          fVar12 = (light->up).v[1];
           local_3d8[uVar27 * 3] = fVar38 * pvVar3->v[0] + local_3d8[uVar31 * 3];
-          fVar13 = (param_3->up).v[2];
+          fVar13 = (light->up).v[2];
           local_3d8[uVar27 * 3 + 1] = fVar38 * fVar12 + local_3d8[uVar31 * 3 + 1];
           local_3d8[uVar27 * 3 + 2] = fVar38 * fVar13 + local_3d8[uVar31 * 3 + 2];
           uVar27 = (ulonglong)(iVar28 + 2);
           fVar35 = -fVar38;
-          fVar12 = (param_3->up).v[1];
+          fVar12 = (light->up).v[1];
           local_3d8[uVar30 * 3] = fVar35 * pvVar3->v[0] + local_3d8[uVar31 * 3];
-          fVar13 = (param_3->up).v[2];
+          fVar13 = (light->up).v[2];
           local_3d8[uVar30 * 3 + 1] = fVar35 * fVar12 + local_3d8[uVar31 * 3 + 1];
           local_3d8[uVar30 * 3 + 2] = fVar35 * fVar13 + local_3d8[uVar31 * 3 + 2];
           uVar30 = (ulonglong)(iVar28 + 3);
@@ -444,16 +444,16 @@ LAB_142305230:
           fVar11 = fVar11 * fVar33;
           iVar28 = (int)uVar27;
           uVar30 = (ulonglong)(iVar28 + 1);
-          fVar12 = (param_3->up).v[1];
+          fVar12 = (light->up).v[1];
           local_3d8[uVar27 * 3] = fVar11 * pvVar3->v[0] + local_3d8[uVar31 * 3];
-          fVar13 = (param_3->up).v[2];
+          fVar13 = (light->up).v[2];
           local_3d8[uVar27 * 3 + 1] = fVar11 * fVar12 + local_3d8[uVar31 * 3 + 1];
           local_3d8[uVar27 * 3 + 2] = fVar11 * fVar13 + local_3d8[uVar31 * 3 + 2];
           uVar27 = (ulonglong)(iVar28 + 2);
           fVar38 = -fVar11;
-          fVar12 = (param_3->up).v[1];
+          fVar12 = (light->up).v[1];
           local_3d8[uVar30 * 3] = fVar38 * pvVar3->v[0] + local_3d8[uVar31 * 3];
-          fVar13 = (param_3->up).v[2];
+          fVar13 = (light->up).v[2];
           local_3d8[uVar30 * 3 + 1] = fVar38 * fVar12 + local_3d8[uVar31 * 3 + 1];
           local_3d8[uVar30 * 3 + 2] = fVar38 * fVar13 + local_3d8[uVar31 * 3 + 2];
           uVar30 = (ulonglong)(iVar28 + 3);
@@ -508,8 +508,8 @@ LAB_142305230:
       uVar27 = uVar27 - 1;
     } while (uVar27 != 0);
   }
-  auVar43 = vminss_avx(ZEXT416((uint)(fVar4 * param_1->m_score2IntensityFalloffRcp)),auVar43);
-  return ((fVar40 - auVar43._0_4_) * param_1->m_score2Min + auVar43._0_4_ * param_1->m_score2Max) *
+  auVar43 = vminss_avx(ZEXT416((uint)(fVar4 * config->m_score2IntensityFalloffRcp)),auVar43);
+  return ((fVar40 - auVar43._0_4_) * config->m_score2Min + auVar43._0_4_ * config->m_score2Max) *
          auVar44._0_4_;
 }
 
@@ -518,7 +518,7 @@ LAB_142305230:
 
 float __cdecl
 PhysicallyBasedLight_AreaLightVPLOffsetTube
-          (vec3_t *param_1,vec3_t *param_2,float param_3,float param_4)
+          (vec3_t *axis,vec3_t *halfVector,float bulbRadius,float cosTheta)
 
 {
   float fVar1;
@@ -529,22 +529,22 @@ PhysicallyBasedLight_AreaLightVPLOffsetTube
   undefined1 auVar6 [16];
   float fStack_84;
   
-  fVar1 = param_2->v[2];
+  fVar1 = halfVector->v[2];
   auVar6._8_8_ = 0;
-  auVar6._0_8_ = *(ulonglong *)param_1;
-  fVar5 = (float)*(undefined8 *)param_2;
-  fStack_84 = (float)((ulonglong)*(undefined8 *)param_2 >> 0x20);
+  auVar6._0_8_ = *(ulonglong *)axis;
+  fVar5 = (float)*(undefined8 *)halfVector;
+  fStack_84 = (float)((ulonglong)*(undefined8 *)halfVector >> 0x20);
   auVar3 = ZEXT416((uint)SQRT(fVar5 * fVar5 + fStack_84 * fStack_84 + fVar1 * fVar1));
   auVar2 = vcmpss_avx(auVar3,ZEXT416(0x80000000),2);
   auVar2 = vblendvps_avx(auVar3,SUB6416(ZEXT464(0x3f800000),0),auVar2);
   fVar4 = 1.0 / auVar2._0_4_;
-  fVar5 = fVar4 * fVar5 * param_3 + fVar5;
-  fStack_84 = fVar4 * fStack_84 * param_3 + fStack_84;
-  fVar1 = fVar1 * fVar4 * param_3 + fVar1;
+  fVar5 = fVar4 * fVar5 * bulbRadius + fVar5;
+  fStack_84 = fVar4 * fStack_84 * bulbRadius + fStack_84;
+  fVar1 = fVar1 * fVar4 * bulbRadius + fVar1;
   auVar2 = vshufps_avx(auVar6,auVar6,0x55);
-  fVar4 = fStack_84 * auVar2._0_4_ + fVar5 * (float)*(ulonglong *)param_1 + fVar1 * param_1->v[2];
+  fVar4 = fStack_84 * auVar2._0_4_ + fVar5 * (float)*(ulonglong *)axis + fVar1 * axis->v[2];
   return (SQRT((fStack_84 * fStack_84 + fVar5 * fVar5 + fVar1 * fVar1) - ABS(fVar4 * fVar4)) *
-         param_4) / SQRT(1.0 - param_4 * param_4) + ABS(fVar4);
+         cosTheta) / SQRT(1.0 - cosTheta * cosTheta) + ABS(fVar4);
 }
 
 
@@ -582,50 +582,51 @@ PhysicallyBasedLight_AreaLightVPLOffsetTube
 
 uint __cdecl
 R_AddPotentiallyShadowedLight
-          (GfxLightScoreConfig *param_1,GfxBackEndData *param_2,GfxViewInfo *param_3,
-          GfxViewParms *param_4,uint param_5,GfxCandidateShadowedLight *param_6,uint param_7,
-          uint param_8,float param_9)
+          (GfxLightScoreConfig *config,GfxBackEndData *backEndData,GfxViewInfo *viewInfo,
+          GfxViewParms *viewParmsDpvs,uint sceneLightIndex,
+          GfxCandidateShadowedLight *candidateLights,uint candidateLightCount,
+          uint candidateLightLimit,float scoreScale)
 
 {
-  GfxLight *pGVar1;
+  GfxLight *light;
+  float fVar1;
   float fVar2;
   float fVar3;
-  float fVar4;
-  int iVar5;
-  bool bVar6;
-  ulonglong uVar7;
-  GfxCandidateShadowedLight *pGVar8;
-  uint uVar9;
+  int iVar4;
+  bool bVar5;
+  ulonglong uVar6;
+  GfxCandidateShadowedLight *pGVar7;
+  uint uVar8;
+  float fVar10;
   float fVar11;
-  float fVar12;
-  ulonglong uVar10;
+  ulonglong uVar9;
   
-  uVar7 = (ulonglong)param_5;
-  g_lightScore[uVar7].score = 0.0;
-  g_lightScore[uVar7].ranking0 = 0xff;
-  g_lightScore[uVar7].ranking1 = 0xff;
-  if ((((param_5 != 0) && ((rgp.world)->lastSunPrimaryLightIndex < param_5)) &&
-      (pGVar1 = param_2->sceneLights + uVar7, (pGVar1->flags >> 4 & 1) == 0)) &&
-     (pGVar1->canUseShadowMap != '\0')) {
-    fVar12 = 0.0;
+  uVar6 = (ulonglong)sceneLightIndex;
+  g_lightScore[uVar6].score = 0.0;
+  g_lightScore[uVar6].ranking0 = 0xff;
+  g_lightScore[uVar6].ranking1 = 0xff;
+  if ((((sceneLightIndex != 0) && ((rgp.world)->lastSunPrimaryLightIndex < sceneLightIndex)) &&
+      (light = backEndData->sceneLights + uVar6, (light->flags >> 4 & 1) == 0)) &&
+     (light->canUseShadowMap != '\0')) {
+    fVar11 = 0.0;
     if (0.0 < rg.smSpotDistCull) {
-      fVar11 = rg.smSpotDistCull + pGVar1->radius;
-      fVar2 = (pGVar1->origin).v[0] - (param_4->camera).origin.v[0];
-      fVar3 = (pGVar1->origin).v[1] - (param_4->camera).origin.v[1];
-      fVar4 = (pGVar1->origin).v[2] - (param_4->camera).origin.v[2];
-      if (fVar11 * fVar11 <= fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4) {
-        return param_7;
+      fVar10 = rg.smSpotDistCull + light->radius;
+      fVar1 = (light->origin).v[0] - (viewParmsDpvs->camera).origin.v[0];
+      fVar2 = (light->origin).v[1] - (viewParmsDpvs->camera).origin.v[1];
+      fVar3 = (light->origin).v[2] - (viewParmsDpvs->camera).origin.v[2];
+      if (fVar10 * fVar10 <= fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3) {
+        return candidateLightCount;
       }
-      bVar6 = CullSphereFromCone(&pGVar1->origin,&pGVar1->dir,pGVar1->cosHalfFovOuter,
-                                 &(param_4->camera).origin,rg.smSpotDistCull);
-      if (bVar6) {
-        return param_7;
+      bVar5 = CullSphereFromCone(&light->origin,&light->dir,light->cosHalfFovOuter,
+                                 &(viewParmsDpvs->camera).origin,rg.smSpotDistCull);
+      if (bVar5) {
+        return candidateLightCount;
       }
     }
-    bVar6 = (param_3->thermalParams).useNightAndThermalVisionCombo;
-    if (param_1->m_scoreSystem == 0) {
+    bVar5 = (viewInfo->thermalParams).useNightAndThermalVisionCombo;
+    if (config->m_scoreSystem == 0) {
       if ((((uint)scene.sceneSMLightScoreEyeProjectDist & 0x7f800000) == 0x7f800000) ||
-         (scene.sceneSMLightScoreEyeProjectDist < fVar12)) {
+         (scene.sceneSMLightScoreEyeProjectDist < fVar11)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",
                            0x14c,ASSERT_TYPE_ASSERT,
@@ -633,87 +634,87 @@ R_AddPotentiallyShadowedLight
                            ,"( scene.sceneSMLightScoreEyeProjectDist ) = %g");
       }
       if ((((uint)scene.sceneSMlightScorespotProjectFrac & 0x7f800000) == 0x7f800000) ||
-         (scene.sceneSMlightScorespotProjectFrac < fVar12)) {
+         (scene.sceneSMlightScorespotProjectFrac < fVar11)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",
                            0x14d,ASSERT_TYPE_ASSERT,
                            "( ( !IS_NAN(scene.sceneSMlightScorespotProjectFrac) && (scene.sceneSMlightScorespotProjectFrac >= 0.0f) ) )"
                            ,"( scene.sceneSMlightScorespotProjectFrac ) = %g");
       }
-      fVar11 = -(pGVar1->radius * scene.sceneSMlightScorespotProjectFrac);
-      fVar2 = ((pGVar1->origin).v[0] -
-              (scene.sceneSMLightScoreEyeProjectDist * *(float *)&(param_4->camera).axis +
-              (param_4->camera).origin.v[0])) + fVar11 * (pGVar1->dir).v[0];
-      fVar3 = ((pGVar1->origin).v[1] -
+      fVar10 = -(light->radius * scene.sceneSMlightScorespotProjectFrac);
+      fVar1 = ((light->origin).v[0] -
+              (scene.sceneSMLightScoreEyeProjectDist * *(float *)&(viewParmsDpvs->camera).axis +
+              (viewParmsDpvs->camera).origin.v[0])) + fVar10 * (light->dir).v[0];
+      fVar2 = ((light->origin).v[1] -
               (scene.sceneSMLightScoreEyeProjectDist *
-               *(float *)((longlong)&(param_4->camera).axis + 4) + (param_4->camera).origin.v[1])) +
-              fVar11 * (pGVar1->dir).v[1];
-      fVar4 = ((pGVar1->origin).v[2] -
+               *(float *)((longlong)&(viewParmsDpvs->camera).axis + 4) +
+              (viewParmsDpvs->camera).origin.v[1])) + fVar10 * (light->dir).v[1];
+      fVar3 = ((light->origin).v[2] -
               (scene.sceneSMLightScoreEyeProjectDist *
-               *(float *)((longlong)&(param_4->camera).axis + 8) + (param_4->camera).origin.v[2])) +
-              fVar11 * (pGVar1->dir).v[2];
-      fVar11 = pGVar1->intensity;
-      if (bVar6 != false) {
-        fVar11 = fVar11 + pGVar1->irIntensity;
+               *(float *)((longlong)&(viewParmsDpvs->camera).axis + 8) +
+              (viewParmsDpvs->camera).origin.v[2])) + fVar10 * (light->dir).v[2];
+      fVar10 = light->intensity;
+      if (bVar5 != false) {
+        fVar10 = fVar10 + light->irIntensity;
       }
-      fVar11 = (pGVar1->radius * fVar11) /
-               (SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4) + 1.0);
+      fVar10 = (light->radius * fVar10) /
+               (SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3) + 1.0);
     }
     else {
-      fVar11 = R_ShadowedSpotLightScore_MultiSamples(param_1,param_4,pGVar1,bVar6);
+      fVar10 = R_ShadowedSpotLightScore_MultiSamples(config,viewParmsDpvs,light,bVar5);
     }
-    fVar11 = fVar11 * param_9;
-    g_lightScore[uVar7].score = fVar11;
-    if ((fVar11 != fVar12) &&
-       (((sm_minSpotLightScore->current).value <= fVar11 || (param_1->m_scoreSystem != 0)))) {
-      uVar7 = (ulonglong)param_7;
-      if (3 < param_7) {
-        pGVar8 = param_6 + (uVar7 - 2);
+    fVar10 = fVar10 * scoreScale;
+    g_lightScore[uVar6].score = fVar10;
+    if ((fVar10 != fVar11) &&
+       (((sm_minSpotLightScore->current).value <= fVar10 || (config->m_scoreSystem != 0)))) {
+      uVar6 = (ulonglong)candidateLightCount;
+      if (3 < candidateLightCount) {
+        pGVar7 = candidateLights + (uVar6 - 2);
         do {
-          iVar5 = (int)uVar7;
-          if (fVar11 <= param_6[iVar5 - 1U].score) goto LAB_1422ff3b5;
-          pGVar8[2] = param_6[iVar5 - 1U];
-          if (fVar11 <= param_6[iVar5 - 2U].score) {
-            uVar7 = (ulonglong)(iVar5 - 1);
+          iVar4 = (int)uVar6;
+          if (fVar10 <= candidateLights[iVar4 - 1U].score) goto LAB_1422ff3b5;
+          pGVar7[2] = candidateLights[iVar4 - 1U];
+          if (fVar10 <= candidateLights[iVar4 - 2U].score) {
+            uVar6 = (ulonglong)(iVar4 - 1);
             goto LAB_1422ff3b5;
           }
-          pGVar8[1] = param_6[iVar5 - 2U];
-          if (fVar11 <= param_6[iVar5 - 3U].score) {
-            uVar7 = (ulonglong)(iVar5 - 2);
+          pGVar7[1] = candidateLights[iVar4 - 2U];
+          if (fVar10 <= candidateLights[iVar4 - 3U].score) {
+            uVar6 = (ulonglong)(iVar4 - 2);
             goto LAB_1422ff3b5;
           }
-          uVar7 = (ulonglong)(iVar5 - 4U);
-          fVar12 = param_6[uVar7].score;
-          *pGVar8 = param_6[iVar5 - 3U];
-          if (fVar11 <= fVar12) {
-            uVar7 = (ulonglong)(iVar5 - 3);
+          uVar6 = (ulonglong)(iVar4 - 4U);
+          fVar11 = candidateLights[uVar6].score;
+          *pGVar7 = candidateLights[iVar4 - 3U];
+          if (fVar10 <= fVar11) {
+            uVar6 = (ulonglong)(iVar4 - 3);
             goto LAB_1422ff3b5;
           }
-          pGVar8[-1] = param_6[uVar7];
-          pGVar8 = pGVar8 + -4;
-        } while (3 < iVar5 - 4U);
+          pGVar7[-1] = candidateLights[uVar6];
+          pGVar7 = pGVar7 + -4;
+        } while (3 < iVar4 - 4U);
       }
-      if ((int)uVar7 != 0) {
-        pGVar8 = param_6 + uVar7;
+      if ((int)uVar6 != 0) {
+        pGVar7 = candidateLights + uVar6;
         do {
-          uVar9 = (int)uVar7 - 1;
-          uVar10 = (ulonglong)uVar9;
-          if (fVar11 <= param_6[uVar10].score) break;
-          *pGVar8 = param_6[uVar10];
-          pGVar8 = pGVar8 + -1;
-          uVar7 = uVar10;
-        } while (uVar9 != 0);
+          uVar8 = (int)uVar6 - 1;
+          uVar9 = (ulonglong)uVar8;
+          if (fVar10 <= candidateLights[uVar9].score) break;
+          *pGVar7 = candidateLights[uVar9];
+          pGVar7 = pGVar7 + -1;
+          uVar6 = uVar9;
+        } while (uVar8 != 0);
       }
 LAB_1422ff3b5:
-      param_6[uVar7].score = fVar11;
-      param_6[uVar7].sceneLightIndex = param_5;
-      param_7 = param_7 + 1;
-      if (param_8 < param_7) {
-        param_7 = param_8;
+      candidateLights[uVar6].score = fVar10;
+      candidateLights[uVar6].sceneLightIndex = sceneLightIndex;
+      candidateLightCount = candidateLightCount + 1;
+      if (candidateLightLimit < candidateLightCount) {
+        candidateLightCount = candidateLightLimit;
       }
     }
   }
-  return param_7;
+  return candidateLightCount;
 }
 
 
@@ -733,7 +734,7 @@ LAB_1422ff3b5:
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-uint __cdecl R_AddDynamicSceneLight(GfxBackEndData *param_1,GfxViewInfo *param_2,GfxLight *param_3)
+uint __cdecl R_AddDynamicSceneLight(GfxBackEndData *data,GfxViewInfo *viewInfo,GfxLight *light)
 
 {
   GfxLight *pGVar1;
@@ -752,12 +753,12 @@ uint __cdecl R_AddDynamicSceneLight(GfxBackEndData *param_1,GfxViewInfo *param_2
   float fVar14;
   float fVar15;
   
-  if (param_1 == (GfxBackEndData *)0x0) {
+  if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",0x1ba,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (0x1983 < param_1->sceneLightCount) {
+  if (0x1983 < data->sceneLightCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",0x1bb,
                        ASSERT_TYPE_ASSERT,
@@ -766,18 +767,18 @@ uint __cdecl R_AddDynamicSceneLight(GfxBackEndData *param_1,GfxViewInfo *param_2
                        "data->sceneLightCount doesn\'t index GFX_MAX_SCENE_LIGHTS\n\t%i not in [0, %i)"
                       );
   }
-  uVar5 = param_1->sceneLightCount;
-  param_1->sceneLightCount = uVar5 + 1;
-  uVar10 = param_3->canUseShadowMap;
-  uVar11 = param_3->needsDynamicShadows;
-  uVar12 = param_3->isVolumetric;
-  fVar13 = param_3->uvIntensity;
-  fVar14 = param_3->irIntensity;
-  fVar15 = param_3->heatIntensity;
-  uVar6 = *(undefined8 *)&param_3->intensity;
-  uVar7 = *(undefined8 *)((longlong)&param_3->colorLinearSrgb + 4);
-  pGVar1 = param_1->sceneLights + uVar5;
-  pGVar1->type = param_3->type;
+  uVar5 = data->sceneLightCount;
+  data->sceneLightCount = uVar5 + 1;
+  uVar10 = light->canUseShadowMap;
+  uVar11 = light->needsDynamicShadows;
+  uVar12 = light->isVolumetric;
+  fVar13 = light->uvIntensity;
+  fVar14 = light->irIntensity;
+  fVar15 = light->heatIntensity;
+  uVar6 = *(undefined8 *)&light->intensity;
+  uVar7 = *(undefined8 *)((longlong)&light->colorLinearSrgb + 4);
+  pGVar1 = data->sceneLights + uVar5;
+  pGVar1->type = light->type;
   pGVar1->canUseShadowMap = uVar10;
   pGVar1->needsDynamicShadows = uVar11;
   pGVar1->isVolumetric = uVar12;
@@ -786,53 +787,53 @@ uint __cdecl R_AddDynamicSceneLight(GfxBackEndData *param_1,GfxViewInfo *param_2
   pGVar1->heatIntensity = fVar15;
   *(undefined8 *)&pGVar1->intensity = uVar6;
   *(undefined8 *)((longlong)&pGVar1->colorLinearSrgb + 4) = uVar7;
-  uVar6 = *(undefined8 *)((longlong)&param_3->dir + 8);
-  uVar7 = *(undefined8 *)((longlong)&param_3->up + 4);
-  uVar8 = *(undefined8 *)&param_3->origin;
-  pvVar2 = &param_1->sceneLights[uVar5].dir;
-  *(undefined8 *)pvVar2 = *(undefined8 *)&param_3->dir;
+  uVar6 = *(undefined8 *)((longlong)&light->dir + 8);
+  uVar7 = *(undefined8 *)((longlong)&light->up + 4);
+  uVar8 = *(undefined8 *)&light->origin;
+  pvVar2 = &data->sceneLights[uVar5].dir;
+  *(undefined8 *)pvVar2 = *(undefined8 *)&light->dir;
   *(undefined8 *)((longlong)pvVar2 + 8) = uVar6;
   *(undefined8 *)((longlong)pvVar2 + 0x10) = uVar7;
   *(undefined8 *)(pvVar2 + 2) = uVar8;
-  vVar9 = param_3->fadeOffsetRt;
-  uVar6 = *(undefined8 *)&param_3->bulbRadius;
-  uVar7 = *(undefined8 *)((longlong)&param_3->bulbLength + 4);
-  puVar3 = (undefined8 *)((longlong)&param_1->sceneLights[uVar5].origin + 8);
-  *puVar3 = *(undefined8 *)((longlong)&param_3->origin + 8);
+  vVar9 = light->fadeOffsetRt;
+  uVar6 = *(undefined8 *)&light->bulbRadius;
+  uVar7 = *(undefined8 *)((longlong)&light->bulbLength + 4);
+  puVar3 = (undefined8 *)((longlong)&data->sceneLights[uVar5].origin + 8);
+  *puVar3 = *(undefined8 *)((longlong)&light->origin + 8);
   *(vec2_t *)(puVar3 + 1) = vVar9;
   puVar3[2] = uVar6;
   puVar3[3] = uVar7;
-  fVar13 = param_3->cosHalfFovInner;
-  uVar6 = *(undefined8 *)&param_3->entityId;
-  uVar7 = *(undefined8 *)&param_3->tonemappingScaleFactor;
-  uVar8 = *(undefined8 *)&param_3->shadowSoftness;
-  pGVar1 = param_1->sceneLights + uVar5;
+  fVar13 = light->cosHalfFovInner;
+  uVar6 = *(undefined8 *)&light->entityId;
+  uVar7 = *(undefined8 *)&light->tonemappingScaleFactor;
+  uVar8 = *(undefined8 *)&light->shadowSoftness;
+  pGVar1 = data->sceneLights + uVar5;
   pfVar4 = &pGVar1->cosHalfFovOuter;
-  pGVar1->cosHalfFovOuter = param_3->cosHalfFovOuter;
+  pGVar1->cosHalfFovOuter = light->cosHalfFovOuter;
   pGVar1->cosHalfFovInner = fVar13;
   *(undefined8 *)(pfVar4 + 2) = uVar6;
   *(undefined8 *)(pfVar4 + 4) = uVar7;
   *(undefined8 *)(pfVar4 + 6) = uVar8;
-  fVar13 = param_3->distanceFalloff;
-  uVar6 = *(undefined8 *)&param_3->cosHalfFovCollimation;
-  pGVar1 = param_1->sceneLights + uVar5;
-  pGVar1->shadowArea = param_3->shadowArea;
+  fVar13 = light->distanceFalloff;
+  uVar6 = *(undefined8 *)&light->cosHalfFovCollimation;
+  pGVar1 = data->sceneLights + uVar5;
+  pGVar1->shadowArea = light->shadowArea;
   pGVar1->distanceFalloff = fVar13;
   *(undefined8 *)(&pGVar1->shadowArea + 2) = uVar6;
-  param_1->sceneLights[uVar5].def = param_3->def;
+  data->sceneLights[uVar5].def = light->def;
   return uVar5;
 }
 
 
 // 1422FECD0  Compare  (gfx_d3d/r_primarylights.cpp:467)
 
-int __cdecl GfxSpotShadowUpdateCandidate::Compare(void *param_1,void *param_2)
+int __cdecl GfxSpotShadowUpdateCandidate::Compare(void *v0,void *v1)
 
 {
-  if (*(byte *)((longlong)param_2 + 2) != *(byte *)((longlong)param_1 + 2)) {
-    return (uint)*(byte *)((longlong)param_2 + 2) - (uint)*(byte *)((longlong)param_1 + 2);
+  if (*(byte *)((longlong)v1 + 2) != *(byte *)((longlong)v0 + 2)) {
+    return (uint)*(byte *)((longlong)v1 + 2) - (uint)*(byte *)((longlong)v0 + 2);
   }
-  return (uint)*(byte *)((longlong)param_1 + 3) - (uint)*(byte *)((longlong)param_2 + 3);
+  return (uint)*(byte *)((longlong)v0 + 3) - (uint)*(byte *)((longlong)v1 + 3);
 }
 
 
@@ -891,7 +892,8 @@ int __cdecl GfxSpotShadowUpdateCandidate::Compare(void *param_1,void *param_2)
 
 void __cdecl
 R_ChooseShadowedLights
-          (GfxBackEndData *param_1,GfxViewInfo *param_2,GfxViewParms *param_3,uint *param_4)
+          (GfxBackEndData *backEndData,GfxViewInfo *viewInfo,GfxViewParms *viewParmsDpvs,
+          uint *sceneLightIsUsed)
 
 {
   uint *puVar1;
@@ -920,12 +922,12 @@ R_ChooseShadowedLights
   ulonglong uVar24;
   ushort uVar25;
   ulonglong uVar26;
+  uint sceneLightIndex;
+  char *expr;
   uint uVar27;
-  char *pcVar28;
-  uint uVar29;
-  ulonglong uVar30;
-  uchar *puVar31;
-  float fVar32;
+  ulonglong uVar28;
+  uchar *puVar29;
+  float scoreScale;
   undefined1 auStackY_4a8 [32];
   uint local_454;
   uint local_450;
@@ -942,13 +944,13 @@ R_ChooseShadowedLights
   
   iVar12 = rg.spotCandidateLimit;
   local_68 = __security_cookie ^ (ulonglong)auStackY_4a8;
-  uVar3 = param_1->spotShadowUpdateLimit;
+  uVar3 = backEndData->spotShadowUpdateLimit;
   local_440 = (sm_roundRobinPrioritySpotShadowsMax->current).unsignedInt;
   if (rg.roundRobinPrioritySpotShadows <
       (int)(sm_roundRobinPrioritySpotShadowsMax->current).unsignedInt) {
     local_440 = rg.roundRobinPrioritySpotShadows;
   }
-  uVar19 = param_1->spotShadowDynLightUpdateLimit;
+  uVar19 = backEndData->spotShadowDynLightUpdateLimit;
   R_GetShadowedSpotLightScoreConfig(&local_418);
   pdVar7 = DVARINT_r_evictPrimaryLightActiveCache;
   if (DVARINT_r_evictPrimaryLightActiveCache == (dvar_t *)0x0) {
@@ -958,7 +960,7 @@ R_ChooseShadowedLights
   }
   Dvar_CheckFrontendServerThread(DVARINT_r_evictPrimaryLightActiveCache);
   pdVar8 = DVARINT_r_evictPrimaryLightStaleCache;
-  uVar29 = (pdVar7->current).unsignedInt;
+  uVar27 = (pdVar7->current).unsignedInt;
   if (DVARINT_r_evictPrimaryLightStaleCache == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -982,7 +984,7 @@ R_ChooseShadowedLights
     }
     Dvar_CheckFrontendServerThread(DVARINT_r_evictPrimaryLightCache);
     pdVar7 = DVARINT_r_evictPrimaryLightCache;
-    uVar29 = (pdVar8->current).unsignedInt;
+    uVar27 = (pdVar8->current).unsignedInt;
     if (DVARINT_r_evictPrimaryLightCache == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -992,9 +994,9 @@ R_ChooseShadowedLights
     uVar23 = (pdVar7->current).unsignedInt;
     Dvar_SetInt_Internal(DVARINT_r_evictPrimaryLightCache,0);
   }
-  if (0 < (int)uVar29) {
+  if (0 < (int)uVar27) {
     Com_Printf(8,"force evict primary light(%d) spotshadow active cache\n");
-    R_SpotShadow_EvictSceneLightFromActiveCache(uVar29);
+    R_SpotShadow_EvictSceneLightFromActiveCache(uVar27);
     Dvar_SetInt_Internal(DVARINT_r_evictPrimaryLightActiveCache,0);
   }
   if (0 < (int)uVar23) {
@@ -1005,15 +1007,15 @@ R_ChooseShadowedLights
   pbVar13 = CL_TransientsWorldMP_GetChangeVisible();
   bVar10 = CL_TransientsWorldMP_IsActive();
   if ((bVar10) && (pbVar13 != (bitarray<1536> *)0x0)) {
-    R_SpotShadow_StaleCacheSnapshot(param_1,param_2->clientIndex,false);
+    R_SpotShadow_StaleCacheSnapshot(backEndData,viewInfo->clientIndex,false);
     uVar20 = 0;
-    if (param_1->spotShadowCount != 0) {
+    if (backEndData->spotShadowCount != 0) {
       do {
-        pRVar16 = param_1->spotShadows[uVar20].staleCacheEntry;
+        pRVar16 = backEndData->spotShadows[uVar20].staleCacheEntry;
         if ((pRVar16 != (R_SpotShadow_StaleCacheEntry *)0x0) &&
            ((uint)pRVar16->missingTransientSModel + (uint)pRVar16->missingTransientBSP != 0)) {
-          uVar29 = param_1->spotShadows[uVar20].sceneLightIndex;
-          pCVar14 = Com_GetPrimaryLight(uVar29);
+          uVar27 = backEndData->spotShadows[uVar20].sceneLightIndex;
+          pCVar14 = Com_GetPrimaryLight(uVar27);
           if (comWorld.transientTableSize <= pCVar14->transientZoneList) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_bsp_api.h",0x3a,
@@ -1056,64 +1058,64 @@ R_ChooseShadowedLights
               if ((pbVar13->array[uVar2 >> 5] & 0x80000000U >> ((byte)uVar2 & 0x1f)) != 0) {
                 Com_Printf(8,"TransientZone(%d) trigger light(%d) cache eviction at frame(%d)\n");
                 R_SpotShadow_EvictSceneLightFromStaleCache
-                          (param_1->spotShadows[uVar20].staleCacheEntry);
-                R_SpotShadow_EvictSceneLightFromActiveCache(uVar29);
+                          (backEndData->spotShadows[uVar20].staleCacheEntry);
+                R_SpotShadow_EvictSceneLightFromActiveCache(uVar27);
                 break;
               }
               uVar25 = uVar25 + 1;
             } while (uVar25 < uVar22);
           }
         }
-        uVar29 = (int)uVar20 + 1;
-        uVar20 = (ulonglong)uVar29;
-      } while (uVar29 < param_1->spotShadowCount);
+        uVar27 = (int)uVar20 + 1;
+        uVar20 = (ulonglong)uVar27;
+      } while (uVar27 < backEndData->spotShadowCount);
     }
-    param_1->spotShadowCount = 0;
+    backEndData->spotShadowCount = 0;
   }
   uVar24 = 0;
   uVar11 = 0;
   local_428 = 0;
   local_428._0_4_ = 0;
-  uVar29 = (uint)local_428;
+  uVar27 = (uint)local_428;
   local_428._0_4_ = 0;
   uVar20 = uVar24;
   uVar23 = uVar11;
   if (iVar12 != 0) {
-    if (param_1->sceneLightCount < (rgp.world)->primaryLightCount) {
+    if (backEndData->sceneLightCount < (rgp.world)->primaryLightCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",0x246,
                          ASSERT_TYPE_ASSERT,
                          "(backEndData->sceneLightCount >= rgp.world->primaryLightCount)","%s");
     }
     local_44c = 0;
-    uVar23 = param_1->sceneLightCount + 0x1f >> 5;
-    local_428._0_4_ = uVar29;
+    uVar23 = backEndData->sceneLightCount + 0x1f >> 5;
+    local_428._0_4_ = uVar27;
     if (uVar23 != 0) {
-      fVar32 = 1.0;
+      scoreScale = 1.0;
       uVar26 = uVar24;
-      uVar30 = uVar24;
+      uVar28 = uVar24;
       do {
-        uVar29 = param_4[uVar24];
+        uVar27 = sceneLightIsUsed[uVar24];
         uVar6 = (uint)uVar24;
         while( true ) {
-          uVar11 = (uint)uVar30;
-          if (LZCOUNT(uVar29) == 0x20) break;
-          iVar18 = 0x1f - LZCOUNT(uVar29);
-          uVar29 = uVar29 & ~(1 << ((byte)iVar18 & 0x1f));
-          uVar27 = (int)uVar26 + iVar18;
+          uVar11 = (uint)uVar28;
+          if (LZCOUNT(uVar27) == 0x20) break;
+          iVar18 = 0x1f - LZCOUNT(uVar27);
+          uVar27 = uVar27 & ~(1 << ((byte)iVar18 & 0x1f));
+          sceneLightIndex = (int)uVar26 + iVar18;
           uVar6 = local_44c;
           local_428 = uVar20;
-          if (uVar27 < param_1->sceneLightCount) {
-            if (uVar27 < (rgp.world)->primaryLightCount) {
+          if (sceneLightIndex < backEndData->sceneLightCount) {
+            if (sceneLightIndex < (rgp.world)->primaryLightCount) {
               uVar11 = R_AddPotentiallyShadowedLight
-                                 (&local_418,param_1,param_2,param_3,uVar27,local_278,uVar11,
-                                  iVar12 - (uint)uVar20,fVar32);
-              uVar30 = (ulonglong)uVar11;
+                                 (&local_418,backEndData,viewInfo,viewParmsDpvs,sceneLightIndex,
+                                  local_278,uVar11,iVar12 - (uint)uVar20,scoreScale);
+              uVar28 = (ulonglong)uVar11;
             }
             else {
               uVar11 = R_AddPotentiallyShadowedLight
-                                 (&local_418,param_1,param_2,param_3,uVar27,local_3b8,(uint)uVar20,
-                                  uVar19,fVar32);
+                                 (&local_418,backEndData,viewInfo,viewParmsDpvs,sceneLightIndex,
+                                  local_3b8,(uint)uVar20,uVar19,scoreScale);
               uVar20 = (ulonglong)uVar11;
               local_428 = uVar20;
             }
@@ -1134,13 +1136,13 @@ R_ChooseShadowedLights
   }
   pGVar9 = rgp.world;
   uVar24 = 0;
-  if (param_1->spotShadowCount != 0) {
+  if (backEndData->spotShadowCount != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",0x269,
                        ASSERT_TYPE_SANITY,"( backEndData->spotShadowCount ) == ( 0 )",
                        "backEndData->spotShadowCount == 0\n\t%i, %i");
   }
-  if (param_1->spotShadowUpdateCount != 0) {
+  if (backEndData->spotShadowUpdateCount != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",0x26a,
                        ASSERT_TYPE_SANITY,"( backEndData->spotShadowUpdateCount ) == ( 0 )",
@@ -1174,10 +1176,10 @@ R_ChooseShadowedLights
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",
                            0x28f,ASSERT_TYPE_ASSERT,"(R_IsPrimaryLight( sceneLightIndex ))","%s");
       }
-      puVar1 = &param_1->sceneLights[uVar19].flags;
+      puVar1 = &backEndData->sceneLights[uVar19].flags;
       *puVar1 = *puVar1 | 0x100;
-      uVar29 = (uint)uVar24;
-      if (0xffff < uVar29) {
+      uVar27 = (uint)uVar24;
+      if (0xffff < uVar27) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
@@ -1191,15 +1193,15 @@ R_ChooseShadowedLights
       }
       (&local_378)[uVar20 * 2] = (ushort)uVar19;
       (&local_376)[uVar20 * 4] = 0xff;
-      if (0xff < uVar29) {
+      if (0xff < uVar27) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
       local_375[uVar20 * 4] = (byte)uVar24;
-      if (param_1->sceneLights[uVar19].needsDynamicShadows == '\0') {
+      if (backEndData->sceneLights[uVar19].needsDynamicShadows == '\0') {
         uVar11 = local_440 + 1;
-        if (local_440 <= uVar29) {
+        if (local_440 <= uVar27) {
           uVar11 = local_440;
         }
         local_440 = uVar11;
@@ -1216,17 +1218,17 @@ LAB_142300283:
         if (pRVar16 != (R_SpotShadow_StaleCacheEntry *)0x0) {
           R_SpotShadow_StaleCacheEntry::Unrot(pRVar16);
           (&local_376)[uVar20 * 4] = pRVar16->staleness;
-          iVar12 = R_CheckPrimaryLightMotionBit(param_2->clientIndex,uVar19);
+          iVar12 = R_CheckPrimaryLightMotionBit(viewInfo->clientIndex,uVar19);
           if ((rg.primaryLightMotionDetect == 0) || (iVar12 != 0)) {
             if (pRVar16->staleness != '\0') goto LAB_1423002bd;
           }
           else if (pRVar16->staleness != '\0') {
-            puVar1 = &param_1->sceneLights[uVar19].flags;
+            puVar1 = &backEndData->sceneLights[uVar19].flags;
             *puVar1 = *puVar1 | 0x200;
             goto LAB_142300283;
           }
-          if ((local_440 <= uVar29) && (bVar10 == false)) {
-            puVar1 = &param_1->sceneLights[uVar19].flags;
+          if ((local_440 <= uVar27) && (bVar10 == false)) {
+            puVar1 = &backEndData->sceneLights[uVar19].flags;
             *puVar1 = *puVar1 | 0x400;
             uVar20 = (ulonglong)local_454;
             goto LAB_1423002d6;
@@ -1237,16 +1239,16 @@ LAB_142300283:
 LAB_1423002bd:
         local_454 = local_454 + 1;
         uVar20 = (ulonglong)local_454;
-        puVar1 = &param_1->sceneLights[uVar19].flags;
+        puVar1 = &backEndData->sceneLights[uVar19].flags;
         *puVar1 = *puVar1 | 0x800;
       }
 LAB_1423002d6:
       pGVar15 = pGVar15 + 1;
-      uVar24 = (ulonglong)(uVar29 + 1);
+      uVar24 = (ulonglong)(uVar27 + 1);
       uVar19 = (uint)local_428;
-    } while (uVar29 + 1 < uVar23);
+    } while (uVar27 + 1 < uVar23);
   }
-  uVar29 = 0;
+  uVar27 = 0;
   local_450 = 0;
   if (uVar19 != 0) {
     pGVar15 = local_3b8;
@@ -1265,48 +1267,48 @@ LAB_1423002d6:
                            "(!R_SpotShadow_GetStaleCacheEntryForSceneLight( sceneLightIndex ))","%s"
                           );
       }
-      R_AddSpotShadowUpdateForSceneLight(param_1,param_2,uVar23,1);
+      R_AddSpotShadowUpdateForSceneLight(backEndData,viewInfo,uVar23,1);
       uVar11 = local_450 + 1;
-      puVar1 = &param_1->sceneLights[uVar23].flags;
+      puVar1 = &backEndData->sceneLights[uVar23].flags;
       *puVar1 = *puVar1 | 0x1000;
-      if (0xffff < uVar29) {
+      if (0xffff < uVar27) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      g_lightScore[uVar23].ranking0 = (ushort)uVar29;
+      g_lightScore[uVar23].ranking0 = (ushort)uVar27;
       if (0xffff < local_450) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
-      uVar29 = uVar29 + 1;
+      uVar27 = uVar27 + 1;
       g_lightScore[uVar23].ranking1 = (ushort)local_450;
       pGVar15 = pGVar15 + 1;
       local_450 = uVar11;
-    } while (uVar29 < uVar19);
+    } while (uVar27 < uVar19);
   }
   uVar20 = (ulonglong)local_454;
   qsort(&local_378,(ulonglong)local_454,4,GfxSpotShadowUpdateCandidate::Compare);
   bVar4 = false;
   bVar5 = false;
   if (local_454 != 0) {
-    puVar31 = &local_376;
+    puVar29 = &local_376;
     uVar19 = local_450;
     do {
-      uVar22 = *(ushort *)(puVar31 + -2);
+      uVar22 = *(ushort *)(puVar29 + -2);
       if ((rgp.world)->primaryLightCount <= (uint)uVar22) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",
                            0x311,ASSERT_TYPE_ASSERT,"(R_IsPrimaryLight( sceneLightIndex ))","%s");
       }
       if (uVar19 < uVar3) {
-        if ((puVar31[1] < local_440) || (iVar12 = 0, bVar10 != false)) {
+        if ((puVar29[1] < local_440) || (iVar12 = 0, bVar10 != false)) {
           iVar12 = 1;
         }
         uVar23 = (uint)uVar22;
-        R_AddSpotShadowUpdateForSceneLight(param_1,param_2,uVar23,iVar12);
-        uVar29 = uVar19;
+        R_AddSpotShadowUpdateForSceneLight(backEndData,viewInfo,uVar23,iVar12);
+        uVar27 = uVar19;
         if (iVar12 != 0) {
           if ((uVar23 <= (rgp.world)->lastSunPrimaryLightIndex) ||
              ((rgp.world)->primaryLightCount - (rgp.world)->movingScriptablePrimaryLightCount <=
@@ -1317,26 +1319,26 @@ LAB_1423002d6:
                                "(primaryLightIndex > rgp.world->lastSunPrimaryLightIndex && primaryLightIndex < rgp.world->primaryLightCount - rgp.world->movingScriptablePrimaryLightCount)"
                                ,"%s");
           }
-          uVar29 = (rgp.world)->staticSpotOmniPrimaryLightCountAligned * param_2->clientIndex;
-          if ((uVar29 & 0x1f) != 0) {
+          uVar27 = (rgp.world)->staticSpotOmniPrimaryLightCountAligned * viewInfo->clientIndex;
+          if ((uVar27 & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",
                                0x3a0,ASSERT_TYPE_ASSERT,"((firstBit & 31) == 0)","%s");
           }
-          puVar1 = (rgp.world)->primaryLightMotionDetectBits + (uVar29 >> 5);
-          uVar29 = R_GetEntityPrimaryLightShadowBitArrayIndex((uint)uVar22);
+          puVar1 = (rgp.world)->primaryLightMotionDetectBits + (uVar27 >> 5);
+          uVar27 = R_GetEntityPrimaryLightShadowBitArrayIndex((uint)uVar22);
           if (puVar1 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x1c,
                                ASSERT_TYPE_SANITY,"( array )","%s");
           }
-          puVar1[(longlong)(int)uVar29 >> 5] =
-               puVar1[(longlong)(int)uVar29 >> 5] & ~(1 << ((byte)uVar29 & 0x1f));
-          uVar29 = local_450;
+          puVar1[(longlong)(int)uVar27 >> 5] =
+               puVar1[(longlong)(int)uVar27 >> 5] & ~(1 << ((byte)uVar27 & 0x1f));
+          uVar27 = local_450;
         }
-        *puVar31 = (uchar)iVar12;
-        local_450 = uVar29 + 1;
-        puVar1 = &param_1->sceneLights[uVar22].flags;
+        *puVar29 = (uchar)iVar12;
+        local_450 = uVar27 + 1;
+        puVar1 = &backEndData->sceneLights[uVar22].flags;
         *puVar1 = *puVar1 | iVar12 << 0xd | 0x1000U;
         if (0xffff < uVar19) {
                     /* WARNING: Subroutine does not return */
@@ -1347,19 +1349,19 @@ LAB_1423002d6:
         uVar19 = local_450;
         bVar4 = bVar5;
       }
-      else if ((byte)(*puVar31 - 1) < 0xfd) {
-        uVar17 = param_1->sceneLights[uVar22].needsDynamicShadows;
+      else if ((byte)(*puVar29 - 1) < 0xfd) {
+        uVar17 = backEndData->sceneLights[uVar22].needsDynamicShadows;
         if (rg.primaryLightMotionDetect != 0) {
           if ((uVar17 == '\0') ||
-             (iVar12 = R_CheckPrimaryLightMotionBit(param_2->clientIndex,(uint)uVar22), iVar12 == 0)
-             ) {
+             (iVar12 = R_CheckPrimaryLightMotionBit(viewInfo->clientIndex,(uint)uVar22), iVar12 == 0
+             )) {
             uVar17 = '\0';
           }
           else {
             uVar17 = '\x01';
           }
         }
-        *puVar31 = *puVar31 + (uVar17 != '\0');
+        *puVar29 = *puVar29 + (uVar17 != '\0');
         if ((bVar4) || (uVar17 != '\0')) {
           bVar4 = true;
           bVar5 = bVar4;
@@ -1369,7 +1371,7 @@ LAB_1423002d6:
           bVar5 = bVar4;
         }
       }
-      puVar31 = puVar31 + 4;
+      puVar29 = puVar29 + 4;
       uVar20 = uVar20 - 1;
     } while (uVar20 != 0);
     uVar19 = (uint)local_428;
@@ -1378,7 +1380,7 @@ LAB_1423002d6:
     }
   }
   uVar20 = (ulonglong)local_454;
-  R_SpotShadow_StaleCacheSnapshot(param_1,param_2->clientIndex,true);
+  R_SpotShadow_StaleCacheSnapshot(backEndData,viewInfo->clientIndex,true);
   if (uVar19 != 0) {
     uVar24 = (ulonglong)uVar19;
     pGVar15 = local_3b8;
@@ -1394,10 +1396,10 @@ LAB_1423002d6:
     } while (uVar24 != 0);
   }
   if (local_454 != 0) {
-    puVar31 = &local_376;
+    puVar29 = &local_376;
     do {
-      pRVar16 = R_SpotShadow_GetStaleCacheEntryForSceneLight((uint)*(ushort *)(puVar31 + -2));
-      uVar17 = *puVar31;
+      pRVar16 = R_SpotShadow_GetStaleCacheEntryForSceneLight((uint)*(ushort *)(puVar29 + -2));
+      uVar17 = *puVar29;
       if (uVar17 == '\0') {
         if (pRVar16 == (R_SpotShadow_StaleCacheEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1405,17 +1407,17 @@ LAB_1423002d6:
                              0x35c,ASSERT_TYPE_ASSERT,"(entry != nullptr)","%s");
         }
         if (pRVar16->staleness != '\0') {
-          pcVar28 = "(entry->staleness == R_SpotShadow_StaleCacheEntry::STALENESS_IMMORTAL)";
+          expr = "(entry->staleness == R_SpotShadow_StaleCacheEntry::STALENESS_IMMORTAL)";
           iVar12 = 0x35d;
 LAB_1423009dd:
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",
-                             iVar12,ASSERT_TYPE_ASSERT,pcVar28,"%s");
+                             iVar12,ASSERT_TYPE_ASSERT,expr,"%s");
         }
       }
       else if (uVar17 == 0xff) {
         if (pRVar16 != (R_SpotShadow_StaleCacheEntry *)0x0) {
-          pcVar28 = "(entry == nullptr)";
+          expr = "(entry == nullptr)";
           iVar12 = 0x364;
           goto LAB_1423009dd;
         }
@@ -1428,7 +1430,7 @@ LAB_1423009dd:
                              "(spotShadowUpdateCandidate->staleness >= R_SpotShadow_StaleCacheEntry::STALENESS_FRESH)"
                              ,"%s");
         }
-        if (*puVar31 == 0xff) {
+        if (*puVar29 == 0xff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",
                              0x36b,ASSERT_TYPE_ASSERT,
@@ -1436,10 +1438,10 @@ LAB_1423009dd:
                              ,"%s");
         }
         if (rg.primaryLightMotionDetect == 0) {
-          pRVar16->staleness = *puVar31;
+          pRVar16->staleness = *puVar29;
         }
       }
-      puVar31 = puVar31 + 4;
+      puVar29 = puVar29 + 4;
       uVar20 = uVar20 - 1;
     } while (uVar20 != 0);
   }
@@ -1467,7 +1469,9 @@ LAB_1423009dd:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 uint __cdecl
-R_BitsArrayToLightList(uint *param_1,uint param_2,uint param_3,ushort *param_4,uint param_5)
+R_BitsArrayToLightList
+          (uint *bitsArray,uint bitsArraySize,uint lightCount,ushort *lightListOut,
+          uint lightListSize)
 
 {
   int iVar1;
@@ -1481,27 +1485,27 @@ R_BitsArrayToLightList(uint *param_1,uint param_2,uint param_3,ushort *param_4,u
   uint uVar9;
   uint uVar10;
   
-  uVar3 = param_5;
+  uVar3 = lightListSize;
   iVar6 = s_world.lastSunPrimaryLightIndex + 1;
   uVar7 = 0;
   uVar9 = 1;
-  uVar4 = truncate_cast<unsigned_short,unsigned_int>(param_5 - 1);
-  uVar5 = truncate_cast<unsigned_short,unsigned_int>(param_3);
+  uVar4 = truncate_cast<unsigned_short,unsigned_int>(lightListSize - 1);
+  uVar5 = truncate_cast<unsigned_short,unsigned_int>(lightCount);
   if (uVar5 < uVar4) {
     uVar4 = uVar5;
   }
-  *param_4 = uVar4;
-  param_5 = 0;
-  if (param_2 != 0) {
+  *lightListOut = uVar4;
+  lightListSize = 0;
+  if (bitsArraySize != 0) {
     do {
-      uVar10 = *param_1;
+      uVar10 = *bitsArray;
       if (uVar10 != 0) {
         do {
           iVar1 = 0;
           for (uVar2 = uVar10; (uVar2 & 1) == 0; uVar2 = uVar2 >> 1 | 0x80000000) {
             iVar1 = iVar1 + 1;
           }
-          uVar2 = iVar6 + param_5 * 0x20 + iVar1;
+          uVar2 = iVar6 + lightListSize * 0x20 + iVar1;
           if (uVar9 < uVar3) {
             if (0xffff < uVar2) {
                     /* WARNING: Subroutine does not return */
@@ -1511,7 +1515,7 @@ R_BitsArrayToLightList(uint *param_1,uint param_2,uint param_3,ushort *param_4,u
             }
             uVar8 = (ulonglong)uVar9;
             uVar9 = uVar9 + 1;
-            param_4[uVar8] = (ushort)uVar2;
+            lightListOut[uVar8] = (ushort)uVar2;
           }
           else {
             uVar7 = uVar7 + 1;
@@ -1519,12 +1523,12 @@ R_BitsArrayToLightList(uint *param_1,uint param_2,uint param_3,ushort *param_4,u
           uVar10 = uVar10 & ~(1 << ((byte)iVar1 & 0x1f));
         } while (uVar10 != 0);
       }
-      param_5 = param_5 + 1;
-      param_1 = param_1 + 1;
-    } while (param_5 < param_2);
+      lightListSize = lightListSize + 1;
+      bitsArray = bitsArray + 1;
+    } while (lightListSize < bitsArraySize);
   }
   if (uVar9 < uVar3) {
-    param_4[uVar9] = 0;
+    lightListOut[uVar9] = 0;
   }
   return uVar7;
 }
@@ -1552,12 +1556,12 @@ R_BitsArrayToLightList(uint *param_1,uint param_2,uint param_3,ushort *param_4,u
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint * __cdecl R_GetPrimaryLightMotionBits(LocalClientNum_t param_1)
+uint * __cdecl R_GetPrimaryLightMotionBits(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
   
-  uVar1 = (rgp.world)->staticSpotOmniPrimaryLightCountAligned * param_1;
+  uVar1 = (rgp.world)->staticSpotOmniPrimaryLightCountAligned * localClientNum;
   if ((uVar1 & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",0x3a0,
@@ -1588,12 +1592,12 @@ uint * __cdecl R_GetPrimaryLightMotionBits(LocalClientNum_t param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl R_GetEntityPrimaryLightShadowBitArrayIndex(uint param_1)
+uint __cdecl R_GetEntityPrimaryLightShadowBitArrayIndex(uint primaryLightIndex)
 
 {
   uint uVar1;
   
-  uVar1 = (param_1 - (rgp.world)->lastSunPrimaryLightIndex) - 1;
+  uVar1 = (primaryLightIndex - (rgp.world)->lastSunPrimaryLightIndex) - 1;
   if (((s_world.primaryLightCount - s_world.lastSunPrimaryLightIndex) -
       s_world.movingScriptablePrimaryLightCount) - 1 <= uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -1628,7 +1632,7 @@ uint __cdecl R_GetEntityPrimaryLightShadowBitArrayIndex(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint * __cdecl R_GetPrimaryLightEntityShadowBitsArray(uint param_1,uint param_2)
+uint * __cdecl R_GetPrimaryLightEntityShadowBitsArray(uint localClientNum,uint entnum)
 
 {
   uint uVar1;
@@ -1640,12 +1644,12 @@ uint * __cdecl R_GetPrimaryLightEntityShadowBitsArray(uint param_1,uint param_2)
                        "(gfxCfg.entCount <= ( ( 2048 ) + ( 96 + ( 32 ) + CLIENT_MODEL_MAX_COUNT + 0 ) ))"
                        ,"%s");
   }
-  if (gfxCfg.entCount <= param_2) {
+  if (gfxCfg.entCount <= entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",0x3b8,
                        ASSERT_TYPE_ASSERT,"( entnum ) < ( gfxCfg.entCount )","%s < %s\n\t%i, %i");
   }
-  uVar1 = (gfxCfg.entCount * param_1 + param_2) * (rgp.world)->shadowBitsArrayPitch;
+  uVar1 = (gfxCfg.entCount * localClientNum + entnum) * (rgp.world)->shadowBitsArrayPitch;
   if ((uVar1 & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",0x3ba,
@@ -1686,7 +1690,7 @@ uint * __cdecl R_GetPrimaryLightEntityShadowBitsArray(uint param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl R_PrimaryLightFrustumTestBox(uint param_1,Bounds *param_2)
+bool __cdecl R_PrimaryLightFrustumTestBox(uint primaryLightIndex,Bounds *bounds)
 
 {
   byte bVar1;
@@ -1703,7 +1707,7 @@ bool __cdecl R_PrimaryLightFrustumTestBox(uint param_1,Bounds *param_2)
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_108;
-  pCVar5 = Com_GetPrimaryLight(param_1);
+  pCVar5 = Com_GetPrimaryLight(primaryLightIndex);
   if (1 < (byte)(pCVar5->type - 2)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",0x3e1,
@@ -1712,17 +1716,17 @@ bool __cdecl R_PrimaryLightFrustumTestBox(uint param_1,Bounds *param_2)
   }
   if ((sm_spotShadowCulling->current).integer == 2) {
     pGVar2 = (rgp.world)->lightViewFrustums;
-    if ((pGVar2 != (GfxLightViewFrustum *)0x0) && (bVar1 = pGVar2[param_1].planeCount, bVar1 != 0))
-    {
-      pvVar6 = pGVar2[param_1].planes;
+    if ((pGVar2 != (GfxLightViewFrustum *)0x0) &&
+       (bVar1 = pGVar2[primaryLightIndex].planeCount, bVar1 != 0)) {
+      pvVar6 = pGVar2[primaryLightIndex].planes;
       iVar4 = 0;
       if (bVar1 != 0) {
         do {
-          if (ABS(pvVar6->v[0]) * (param_2->halfSize).v[0] +
-              (param_2->midPoint).v[0] * pvVar6->v[0] + pvVar6->v[3] +
-              (param_2->midPoint).v[1] * pvVar6->v[1] + ABS(pvVar6->v[1]) * (param_2->halfSize).v[1]
-              + (param_2->midPoint).v[2] * pvVar6->v[2] +
-              ABS(pvVar6->v[2]) * (param_2->halfSize).v[2] <= 0.0) {
+          if (ABS(pvVar6->v[0]) * (bounds->halfSize).v[0] +
+              (bounds->midPoint).v[0] * pvVar6->v[0] + pvVar6->v[3] +
+              (bounds->midPoint).v[1] * pvVar6->v[1] + ABS(pvVar6->v[1]) * (bounds->halfSize).v[1] +
+              (bounds->midPoint).v[2] * pvVar6->v[2] + ABS(pvVar6->v[2]) * (bounds->halfSize).v[2]
+              <= 0.0) {
             return false;
           }
           iVar4 = iVar4 + 1;
@@ -1747,7 +1751,7 @@ LAB_14230472a:
   local_b8.v[1] = fVar7 * (pCVar5->dir).v[1] + (pCVar5->origin).v[1];
   local_b8.v[2] = fVar7 * (pCVar5->dir).v[2] + (pCVar5->origin).v[2];
   bVar3 = CullBoxFromConicSectionOfSphere
-                    (&local_b8,&pCVar5->dir,pCVar5->cosHalfFovOuter,fVar7 + pCVar5->radius,param_2);
+                    (&local_b8,&pCVar5->dir,pCVar5->cosHalfFovOuter,fVar7 + pCVar5->radius,bounds);
   return !bVar3;
 }
 
@@ -1777,7 +1781,7 @@ LAB_14230472a:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl R_PrimaryLightFrustumTestSphere(uint param_1,Sphere *param_2)
+bool __cdecl R_PrimaryLightFrustumTestSphere(uint primaryLightIndex,Sphere *sphere)
 
 {
   byte bVar1;
@@ -1793,7 +1797,7 @@ bool __cdecl R_PrimaryLightFrustumTestSphere(uint param_1,Sphere *param_2)
   float fVar11;
   float fVar12;
   float fVar13;
-  float fVar14;
+  float radius;
   undefined1 auStackY_b8 [32];
   vec3_t local_88;
   vec3_t local_78;
@@ -1801,7 +1805,7 @@ bool __cdecl R_PrimaryLightFrustumTestSphere(uint param_1,Sphere *param_2)
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_b8;
-  pCVar7 = Com_GetPrimaryLight(param_1);
+  pCVar7 = Com_GetPrimaryLight(primaryLightIndex);
   if (1 < (byte)(pCVar7->type - 2)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",0x40c,
@@ -1810,14 +1814,14 @@ bool __cdecl R_PrimaryLightFrustumTestSphere(uint param_1,Sphere *param_2)
   }
   if (((sm_spotShadowCulling->current).integer == 2) &&
      (pGVar2 = (rgp.world)->lightViewFrustums, pGVar2 != (GfxLightViewFrustum *)0x0)) {
-    bVar1 = pGVar2[param_1].planeCount;
+    bVar1 = pGVar2[primaryLightIndex].planeCount;
     if (bVar1 != 0) {
-      pvVar8 = pGVar2[param_1].planes;
+      pvVar8 = pGVar2[primaryLightIndex].planes;
       iVar9 = 0;
       if (bVar1 != 0) {
         do {
-          if ((param_2->origin).v[1] * pvVar8->v[1] + (param_2->origin).v[0] * pvVar8->v[0] +
-              (param_2->origin).v[2] * pvVar8->v[2] + pvVar8->v[3] + param_2->radius <= 0.0) {
+          if ((sphere->origin).v[1] * pvVar8->v[1] + (sphere->origin).v[0] * pvVar8->v[0] +
+              (sphere->origin).v[2] * pvVar8->v[2] + pvVar8->v[3] + sphere->radius <= 0.0) {
             return false;
           }
           iVar9 = iVar9 + 1;
@@ -1827,7 +1831,7 @@ bool __cdecl R_PrimaryLightFrustumTestSphere(uint param_1,Sphere *param_2)
       return true;
     }
   }
-  fVar14 = param_2->radius;
+  radius = sphere->radius;
   if ((byte)(pCVar7->type - 2) < 2) {
     fVar10 = 0.0;
     if ((sm_spotShadowCulling->current).integer == 0) {
@@ -1838,12 +1842,12 @@ bool __cdecl R_PrimaryLightFrustumTestSphere(uint param_1,Sphere *param_2)
                     (pCVar7->bulbLength).v[1] * (pCVar7->bulbLength).v[1] +
                     (pCVar7->bulbLength).v[2] * (pCVar7->bulbLength).v[2]);
     }
-    fVar3 = (param_2->origin).v[0] - (pCVar7->origin).v[0];
+    fVar3 = (sphere->origin).v[0] - (pCVar7->origin).v[0];
     fVar12 = (pCVar7->origin).v[1];
     fVar13 = (pCVar7->origin).v[2];
-    fVar4 = (param_2->origin).v[1] - fVar12;
-    fVar5 = (param_2->origin).v[2] - fVar13;
-    fVar11 = fVar11 + pCVar7->radius + fVar14;
+    fVar4 = (sphere->origin).v[1] - fVar12;
+    fVar5 = (sphere->origin).v[2] - fVar13;
+    fVar11 = fVar11 + pCVar7->radius + radius;
     if (fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5 < fVar11 * fVar11) {
       if ((sm_spotShadowCulling->current).integer != 0) {
         local_88._0_8_ = *(undefined8 *)&pCVar7->bulbLength;
@@ -1858,8 +1862,8 @@ bool __cdecl R_PrimaryLightFrustumTestSphere(uint param_1,Sphere *param_2)
       local_68.v[0] = fVar10 * (pCVar7->dir).v[0] + (pCVar7->origin).v[0];
       local_68.v[1] = fVar10 * (pCVar7->dir).v[1] + fVar12;
       local_68.v[2] = fVar10 * (pCVar7->dir).v[2] + fVar13;
-      bVar6 = CullSphereFromCone(&local_68,&pCVar7->dir,pCVar7->cosHalfFovOuter,&param_2->origin,
-                                 fVar14);
+      bVar6 = CullSphereFromCone(&local_68,&pCVar7->dir,pCVar7->cosHalfFovOuter,&sphere->origin,
+                                 radius);
     }
     else {
       bVar6 = true;
@@ -1893,7 +1897,7 @@ bool __cdecl R_PrimaryLightFrustumTestSphere(uint param_1,Sphere *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl R_LinkSphereEntityToPrimaryLightsAABBTree(uint param_1,Sphere *param_2,uint *param_3)
+uint __cdecl R_LinkSphereEntityToPrimaryLightsAABBTree(uint nodeIndex,Sphere *sphere,uint *visBits)
 
 {
   ushort uVar1;
@@ -1915,18 +1919,18 @@ uint __cdecl R_LinkSphereEntityToPrimaryLightsAABBTree(uint param_1,Sphere *para
   
   pGVar4 = rgp.world;
   uVar8 = 0;
-  pGVar10 = ((rgp.world)->lightAABB).nodeArray + param_1;
+  pGVar10 = ((rgp.world)->lightAABB).nodeArray + nodeIndex;
   if (pGVar10 == (GfxLightAABBNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",0x537,
                        ASSERT_TYPE_ASSERT,"(b)","%s");
   }
-  if (param_2 != (Sphere *)0x0) {
+  if (sphere != (Sphere *)0x0) {
     auVar15._4_8_ = local_58._4_8_;
-    auVar15._0_4_ = (param_2->origin).v[0];
+    auVar15._0_4_ = (sphere->origin).v[0];
     auVar15._12_4_ = 0;
-    auVar13 = vinsertps_avx(auVar15,ZEXT416((uint)(param_2->origin).v[1]),0x10);
-    auVar13 = vinsertps_avx(auVar13,ZEXT416((uint)(param_2->origin).v[2]),0x20);
+    auVar13 = vinsertps_avx(auVar15,ZEXT416((uint)(sphere->origin).v[1]),0x10);
+    auVar13 = vinsertps_avx(auVar13,ZEXT416((uint)(sphere->origin).v[2]),0x20);
     auVar14._4_8_ = auVar13._4_8_;
     auVar14._0_4_ = (pGVar10->bound).midPoint.v[0];
     auVar14._12_4_ = 0;
@@ -1951,7 +1955,7 @@ uint __cdecl R_LinkSphereEntityToPrimaryLightsAABBTree(uint param_1,Sphere *para
     auVar13 = vhaddps_avx(auVar12,auVar12);
     auVar13 = vhaddps_avx(auVar13,auVar13);
     uVar6 = 0;
-    if (auVar13._0_4_ <= param_2->radiusSq) {
+    if (auVar13._0_4_ <= sphere->radiusSq) {
       uVar1 = pGVar10->childCount;
       uVar2 = pGVar10->firstChild;
       uVar9 = 0;
@@ -1970,15 +1974,15 @@ uint __cdecl R_LinkSphereEntityToPrimaryLightsAABBTree(uint param_1,Sphere *para
             }
             uVar6 = uVar8;
             if ((pCVar7->needsDynamicShadows != '\0') &&
-               (bVar5 = R_PrimaryLightFrustumTestSphere((uint)uVar3,param_2), bVar5)) {
+               (bVar5 = R_PrimaryLightFrustumTestSphere((uint)uVar3,sphere), bVar5)) {
               uVar6 = R_GetEntityPrimaryLightShadowBitArrayIndex((uint)uVar3);
-              if (param_3 == (uint *)0x0) {
+              if (visBits == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x14,
                                    ASSERT_TYPE_SANITY,"( array )","%s");
               }
-              param_3[(longlong)(int)uVar6 >> 5] =
-                   param_3[(longlong)(int)uVar6 >> 5] | 1 << ((byte)uVar6 & 0x1f);
+              visBits[(longlong)(int)uVar6 >> 5] =
+                   visBits[(longlong)(int)uVar6 >> 5] | 1 << ((byte)uVar6 & 0x1f);
               uVar6 = uVar8 + 1;
             }
             uVar9 = uVar9 + 1;
@@ -1991,7 +1995,7 @@ uint __cdecl R_LinkSphereEntityToPrimaryLightsAABBTree(uint param_1,Sphere *para
         if (uVar1 != 0) {
           do {
             uVar6 = R_LinkSphereEntityToPrimaryLightsAABBTree
-                              (pGVar10->firstChild + uVar9,param_2,param_3);
+                              (pGVar10->firstChild + uVar9,sphere,visBits);
             uVar8 = uVar8 + uVar6;
             uVar9 = uVar9 + 1;
             uVar6 = uVar8;
@@ -2027,7 +2031,7 @@ uint __cdecl R_LinkSphereEntityToPrimaryLightsAABBTree(uint param_1,Sphere *para
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl R_LinkBoxEntityToPrimaryLightsAABBTree(uint param_1,Bounds *param_2,uint *param_3)
+uint __cdecl R_LinkBoxEntityToPrimaryLightsAABBTree(uint nodeIndex,Bounds *bounds,uint *visBits)
 
 {
   ushort uVar1;
@@ -2043,19 +2047,19 @@ uint __cdecl R_LinkBoxEntityToPrimaryLightsAABBTree(uint param_1,Bounds *param_2
   
   pGVar4 = rgp.world;
   uVar8 = 0;
-  pGVar10 = ((rgp.world)->lightAABB).nodeArray + param_1;
+  pGVar10 = ((rgp.world)->lightAABB).nodeArray + nodeIndex;
   if (pGVar10 == (GfxLightAABBNode *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\bounds_inline.h",0x250,
                        ASSERT_TYPE_ASSERT,"(b0)","%s");
   }
-  if (param_2 != (Bounds *)0x0) {
-    if (((ABS((pGVar10->bound).midPoint.v[0] - (param_2->midPoint).v[0]) <
-          (pGVar10->bound).halfSize.v[0] + (param_2->halfSize).v[0]) &&
-        (ABS((pGVar10->bound).midPoint.v[1] - (param_2->midPoint).v[1]) <
-         (pGVar10->bound).halfSize.v[1] + (param_2->halfSize).v[1])) &&
-       (ABS((pGVar10->bound).midPoint.v[2] - (param_2->midPoint).v[2]) <
-        (pGVar10->bound).halfSize.v[2] + (param_2->halfSize).v[2])) {
+  if (bounds != (Bounds *)0x0) {
+    if (((ABS((pGVar10->bound).midPoint.v[0] - (bounds->midPoint).v[0]) <
+          (pGVar10->bound).halfSize.v[0] + (bounds->halfSize).v[0]) &&
+        (ABS((pGVar10->bound).midPoint.v[1] - (bounds->midPoint).v[1]) <
+         (pGVar10->bound).halfSize.v[1] + (bounds->halfSize).v[1])) &&
+       (ABS((pGVar10->bound).midPoint.v[2] - (bounds->midPoint).v[2]) <
+        (pGVar10->bound).halfSize.v[2] + (bounds->halfSize).v[2])) {
       uVar1 = pGVar10->childCount;
       uVar9 = 0;
       uVar2 = pGVar10->firstChild;
@@ -2072,15 +2076,15 @@ uint __cdecl R_LinkBoxEntityToPrimaryLightsAABBTree(uint param_1,Bounds *param_2
                                  "( light->type ) = %i");
             }
             if ((pCVar7->needsDynamicShadows != '\0') &&
-               (bVar5 = R_PrimaryLightFrustumTestBox((uint)uVar3,param_2), bVar5)) {
+               (bVar5 = R_PrimaryLightFrustumTestBox((uint)uVar3,bounds), bVar5)) {
               uVar6 = R_GetEntityPrimaryLightShadowBitArrayIndex((uint)uVar3);
-              if (param_3 == (uint *)0x0) {
+              if (visBits == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x14,
                                    ASSERT_TYPE_SANITY,"( array )","%s");
               }
-              param_3[(longlong)(int)uVar6 >> 5] =
-                   param_3[(longlong)(int)uVar6 >> 5] | 1 << ((byte)uVar6 & 0x1f);
+              visBits[(longlong)(int)uVar6 >> 5] =
+                   visBits[(longlong)(int)uVar6 >> 5] | 1 << ((byte)uVar6 & 0x1f);
               uVar8 = uVar8 + 1;
             }
             uVar9 = uVar9 + 1;
@@ -2089,8 +2093,8 @@ uint __cdecl R_LinkBoxEntityToPrimaryLightsAABBTree(uint param_1,Bounds *param_2
       }
       else if (uVar1 != 0) {
         do {
-          uVar6 = R_LinkBoxEntityToPrimaryLightsAABBTree
-                            (pGVar10->firstChild + uVar9,param_2,param_3);
+          uVar6 = R_LinkBoxEntityToPrimaryLightsAABBTree(pGVar10->firstChild + uVar9,bounds,visBits)
+          ;
           uVar8 = uVar8 + uVar6;
           uVar9 = uVar9 + 1;
         } while (uVar9 < pGVar10->childCount);
@@ -2133,13 +2137,13 @@ uint __cdecl R_LinkBoxEntityToPrimaryLightsAABBTree(uint param_1,Bounds *param_2
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 uint __cdecl
-R_LinkSphereEntityToPrimaryLights(uint param_1,uint param_2,vec3_t *param_3,float param_4)
+R_LinkSphereEntityToPrimaryLights(uint localClientNum,uint entityNum,vec3_t *origin,float radius)
 
 {
+  uint lightCount;
+  uint *lightListOut;
+  uint *visBits;
   uint uVar1;
-  uint *puVar2;
-  uint *puVar3;
-  uint uVar4;
   undefined1 auStackY_3c8 [32];
   vec3_t local_398;
   float local_38c;
@@ -2150,30 +2154,30 @@ R_LinkSphereEntityToPrimaryLights(uint param_1,uint param_2,vec3_t *param_3,floa
   local_48 = __security_cookie ^ (ulonglong)auStackY_3c8;
   if (((rgp.world)->staticSpotOmniPrimaryLightCountAligned == 0) ||
      (((rgp.world)->lightAABB).nodeCount == 0)) {
-    uVar1 = 0;
+    lightCount = 0;
   }
   else {
-    uVar4 = (rgp.world)->staticSpotOmniPrimaryLightCountAligned >> 5;
-    puVar2 = R_GetPrimaryLightEntityShadowBitsArray(param_1,param_2);
-    puVar3 = puVar2;
+    uVar1 = (rgp.world)->staticSpotOmniPrimaryLightCountAligned >> 5;
+    lightListOut = R_GetPrimaryLightEntityShadowBitsArray(localClientNum,entityNum);
+    visBits = lightListOut;
     if ((rgp.world)->shadowBitsArrayPitch != (rgp.world)->staticSpotOmniPrimaryLightCountAligned) {
-      memset(local_378,0,(ulonglong)uVar4 << 2);
-      puVar3 = local_378;
+      memset(local_378,0,(ulonglong)uVar1 << 2);
+      visBits = local_378;
     }
-    local_398.v[0] = param_3->v[0];
-    local_398.v[1] = param_3->v[1];
-    local_398.v[2] = param_3->v[2];
-    local_388 = param_4 * param_4;
-    local_38c = param_4;
-    uVar1 = R_LinkSphereEntityToPrimaryLightsAABBTree(0,(Sphere *)&local_398._s_1,puVar3);
+    local_398.v[0] = origin->v[0];
+    local_398.v[1] = origin->v[1];
+    local_398.v[2] = origin->v[2];
+    local_388 = radius * radius;
+    local_38c = radius;
+    lightCount = R_LinkSphereEntityToPrimaryLightsAABBTree(0,(Sphere *)&local_398._s_1,visBits);
     if (((rgp.world)->shadowBitsArrayPitch != (rgp.world)->staticSpotOmniPrimaryLightCountAligned)
-       && (uVar4 = R_BitsArrayToLightList
-                             (puVar3,uVar4,uVar1,(ushort *)puVar2,
-                              (rgp.world)->shadowBitsArrayPitch >> 4), uVar4 != 0)) {
+       && (uVar1 = R_BitsArrayToLightList
+                             (visBits,uVar1,lightCount,(ushort *)lightListOut,
+                              (rgp.world)->shadowBitsArrayPitch >> 4), uVar1 != 0)) {
       Com_Printf(8,"R_LinkSphereEntityToPrimaryLights missing %d lights for ent(%d)\n");
     }
   }
-  return uVar1;
+  return lightCount;
 }
 
 
@@ -2204,13 +2208,13 @@ R_LinkSphereEntityToPrimaryLights(uint param_1,uint param_2,vec3_t *param_3,floa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl R_LinkBoxEntityToPrimaryLights(uint param_1,uint param_2,Bounds *param_3)
+uint __cdecl R_LinkBoxEntityToPrimaryLights(uint localClientNum,uint entityNum,Bounds *bounds)
 
 {
+  uint lightCount;
+  uint *lightListOut;
+  uint *visBits;
   uint uVar1;
-  uint *puVar2;
-  uint *puVar3;
-  uint uVar4;
   undefined1 auStackY_398 [32];
   uint local_368 [204];
   ulonglong local_38;
@@ -2218,25 +2222,25 @@ uint __cdecl R_LinkBoxEntityToPrimaryLights(uint param_1,uint param_2,Bounds *pa
   local_38 = __security_cookie ^ (ulonglong)auStackY_398;
   if (((rgp.world)->staticSpotOmniPrimaryLightCountAligned == 0) ||
      (((rgp.world)->lightAABB).nodeCount == 0)) {
-    uVar1 = 0;
+    lightCount = 0;
   }
   else {
-    uVar4 = (rgp.world)->staticSpotOmniPrimaryLightCountAligned >> 5;
-    puVar2 = R_GetPrimaryLightEntityShadowBitsArray(param_1,param_2);
-    puVar3 = puVar2;
+    uVar1 = (rgp.world)->staticSpotOmniPrimaryLightCountAligned >> 5;
+    lightListOut = R_GetPrimaryLightEntityShadowBitsArray(localClientNum,entityNum);
+    visBits = lightListOut;
     if ((rgp.world)->shadowBitsArrayPitch != (rgp.world)->staticSpotOmniPrimaryLightCountAligned) {
-      memset(local_368,0,(ulonglong)uVar4 << 2);
-      puVar3 = local_368;
+      memset(local_368,0,(ulonglong)uVar1 << 2);
+      visBits = local_368;
     }
-    uVar1 = R_LinkBoxEntityToPrimaryLightsAABBTree(0,param_3,puVar3);
+    lightCount = R_LinkBoxEntityToPrimaryLightsAABBTree(0,bounds,visBits);
     if (((rgp.world)->shadowBitsArrayPitch != (rgp.world)->staticSpotOmniPrimaryLightCountAligned)
-       && (uVar4 = R_BitsArrayToLightList
-                             (puVar3,uVar4,uVar1,(ushort *)puVar2,
-                              (rgp.world)->shadowBitsArrayPitch >> 4), uVar4 != 0)) {
+       && (uVar1 = R_BitsArrayToLightList
+                             (visBits,uVar1,lightCount,(ushort *)lightListOut,
+                              (rgp.world)->shadowBitsArrayPitch >> 4), uVar1 != 0)) {
       Com_Printf(8,"R_LinkSphereEntityToPrimaryLights missing %d lights for ent(%d)\n");
     }
   }
-  return uVar1;
+  return lightCount;
 }
 
 
@@ -2262,7 +2266,7 @@ uint __cdecl R_LinkBoxEntityToPrimaryLights(uint param_1,uint param_2,Bounds *pa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_UnlinkEntityFromPrimaryLights(uint param_1,uint param_2)
+void __cdecl R_UnlinkEntityFromPrimaryLights(uint localClientNum,uint entityNum)
 
 {
   uint *_Dst;
@@ -2270,7 +2274,7 @@ void __cdecl R_UnlinkEntityFromPrimaryLights(uint param_1,uint param_2)
   if ((rgp.world)->staticSpotOmniPrimaryLightCountAligned == 0) {
     return;
   }
-  _Dst = R_GetPrimaryLightEntityShadowBitsArray(param_1,param_2);
+  _Dst = R_GetPrimaryLightEntityShadowBitsArray(localClientNum,entityNum);
   if ((rgp.world)->shadowBitsArrayPitch != (rgp.world)->staticSpotOmniPrimaryLightCountAligned) {
     *(undefined2 *)_Dst = 0;
     return;
@@ -2301,7 +2305,8 @@ void __cdecl R_UnlinkEntityFromPrimaryLights(uint param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl R_IsEntityVisibleToPrimaryLight(uint param_1,uint param_2,uint param_3)
+int __cdecl
+R_IsEntityVisibleToPrimaryLight(uint localClientNum,uint entityNum,uint primaryLightIndex)
 
 {
   ushort uVar1;
@@ -2309,9 +2314,9 @@ int __cdecl R_IsEntityVisibleToPrimaryLight(uint param_1,uint param_2,uint param
   uint *puVar3;
   ushort uVar4;
   
-  puVar3 = R_GetPrimaryLightEntityShadowBitsArray(param_1,param_2);
+  puVar3 = R_GetPrimaryLightEntityShadowBitsArray(localClientNum,entityNum);
   if ((rgp.world)->shadowBitsArrayPitch == (rgp.world)->staticSpotOmniPrimaryLightCountAligned) {
-    uVar2 = R_GetEntityPrimaryLightShadowBitArrayIndex(param_3);
+    uVar2 = R_GetEntityPrimaryLightShadowBitArrayIndex(primaryLightIndex);
     if (puVar3 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
@@ -2328,7 +2333,7 @@ int __cdecl R_IsEntityVisibleToPrimaryLight(uint param_1,uint param_2,uint param
   uVar4 = 0;
   if (uVar1 != 0) {
     do {
-      if (param_3 == *(ushort *)((longlong)puVar3 + (ulonglong)uVar4 * 2 + 2)) {
+      if (primaryLightIndex == *(ushort *)((longlong)puVar3 + (ulonglong)uVar4 * 2 + 2)) {
         return 1;
       }
       uVar4 = uVar4 + 1;
@@ -2371,7 +2376,7 @@ int __cdecl R_IsEntityVisibleToPrimaryLight(uint param_1,uint param_2,uint param
 
 int __cdecl
 R_IsEntityVisibleToAnyShadowedPrimaryLight
-          (GfxBackEndData *param_1,GfxViewInfo *param_2,uint param_3)
+          (GfxBackEndData *data,GfxViewInfo *viewInfo,uint entityNum)
 
 {
   ushort uVar1;
@@ -2383,12 +2388,12 @@ R_IsEntityVisibleToAnyShadowedPrimaryLight
   uint uVar8;
   ulonglong uVar6;
   
-  if (param_1 == (GfxBackEndData *)0x0) {
+  if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",0x500,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  uVar2 = param_1->spotShadowUpdateCount;
+  uVar2 = data->spotShadowUpdateCount;
   if (8 < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",0x503,
@@ -2397,7 +2402,7 @@ R_IsEntityVisibleToAnyShadowedPrimaryLight
   }
   uVar8 = 0;
   if (uVar2 != 0) {
-    piVar7 = &param_1->spotShadowUpdates[0].needsDynamicShadows;
+    piVar7 = &data->spotShadowUpdates[0].needsDynamicShadows;
     do {
       uVar4 = piVar7[-2];
       if (uVar4 <= (rgp.world)->lastSunPrimaryLightIndex) {
@@ -2407,7 +2412,7 @@ R_IsEntityVisibleToAnyShadowedPrimaryLight
                            "(sceneLightIndex > rgp.world->lastSunPrimaryLightIndex)","%s");
       }
       if ((uVar4 < (rgp.world)->primaryLightCount) && (*piVar7 != 0)) {
-        puVar5 = R_GetPrimaryLightEntityShadowBitsArray(param_2->clientIndex,param_3);
+        puVar5 = R_GetPrimaryLightEntityShadowBitsArray(viewInfo->clientIndex,entityNum);
         if ((rgp.world)->shadowBitsArrayPitch == (rgp.world)->staticSpotOmniPrimaryLightCountAligned
            ) {
           uVar4 = R_GetEntityPrimaryLightShadowBitArrayIndex(uVar4);
@@ -2471,12 +2476,12 @@ R_IsEntityVisibleToAnyShadowedPrimaryLight
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_EntityMoved(LocalClientNum_t param_1,uint param_2)
+void __cdecl R_EntityMoved(LocalClientNum_t localClientNum,uint entnum)
 
 {
   uint uVar1;
   
-  if (0x9ff < param_2) {
+  if (0x9ff < entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",0x51b,
                        ASSERT_TYPE_ASSERT,
@@ -2484,13 +2489,13 @@ void __cdecl R_EntityMoved(LocalClientNum_t param_1,uint param_2)
                       );
   }
   if (((rg.primaryLightMotionDetect & 0xfffffffdU) != 0) && (rgp.world != (GfxWorld *)0x0)) {
-    uVar1 = param_1 * 0x50 + (param_2 >> 5);
+    uVar1 = localClientNum * 0x50 + (entnum >> 5);
     if ((rgp.world)->entityMotionBitsEntries <= uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",0x52b,
                          ASSERT_TYPE_ASSERT,"(entry < rgp.world->entityMotionBitsEntries)","%s");
     }
-    Sys_InterlockedOr((long *)((rgp.world)->entityMotionBits + uVar1),1 << ((byte)param_2 & 0x1f));
+    Sys_InterlockedOr((long *)((rgp.world)->entityMotionBits + uVar1),1 << ((byte)entnum & 0x1f));
   }
   return;
 }
@@ -2520,13 +2525,13 @@ void __cdecl R_EntityMoved(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_EntityHasSkinningAnimation(LocalClientNum_t param_1,uint param_2)
+void __cdecl R_EntityHasSkinningAnimation(LocalClientNum_t localClientNum,uint entnum)
 
 {
   uint uVar1;
   
   if (rg.primaryLightMotionDetectUseSkinnedModel) {
-    if (0x9ff < param_2) {
+    if (0x9ff < entnum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",0x51b,
                          ASSERT_TYPE_ASSERT,
@@ -2534,15 +2539,14 @@ void __cdecl R_EntityHasSkinningAnimation(LocalClientNum_t param_1,uint param_2)
                          "%s");
     }
     if (((rg.primaryLightMotionDetect & 0xfffffffdU) != 0) && (rgp.world != (GfxWorld *)0x0)) {
-      uVar1 = param_1 * 0x50 + (param_2 >> 5);
+      uVar1 = localClientNum * 0x50 + (entnum >> 5);
       if ((rgp.world)->entityMotionBitsEntries <= uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",
                            0x52b,ASSERT_TYPE_ASSERT,"(entry < rgp.world->entityMotionBitsEntries)",
                            "%s");
       }
-      Sys_InterlockedOr((long *)((rgp.world)->entityMotionBits + uVar1),1 << ((byte)param_2 & 0x1f))
-      ;
+      Sys_InterlockedOr((long *)((rgp.world)->entityMotionBits + uVar1),1 << ((byte)entnum & 0x1f));
     }
   }
   return;
@@ -2575,26 +2579,26 @@ void __cdecl R_EntityHasSkinningAnimation(LocalClientNum_t param_1,uint param_2)
 
 uint * __cdecl
 R_GetPrimaryLightDynEntClientShadowBitsArray
-          (LocalClientNum_t param_1,DynEntityBasis param_2,ushort param_3)
+          (LocalClientNum_t localClientNum,DynEntityBasis basis,ushort entnum)
 
 {
   uint uVar1;
   
-  if (((rgp.world)->dpvsDyn).dynEntClientCount[param_2] <= (uint)param_3) {
+  if (((rgp.world)->dpvsDyn).dynEntClientCount[basis] <= (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",0x53f,
                        ASSERT_TYPE_ASSERT,
                        "( entnum ) < ( rgp.world->dpvsDyn.dynEntClientCount[basis] )",
                        "%s < %s\n\t%i, %i");
   }
-  uVar1 = (((rgp.world)->dpvsDyn).dynEntClientCount[param_2] * param_1 + (uint)param_3) *
+  uVar1 = (((rgp.world)->dpvsDyn).dynEntClientCount[basis] * localClientNum + (uint)entnum) *
           (rgp.world)->shadowBitsArrayPitch;
   if ((uVar1 & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",0x541,
                        ASSERT_TYPE_ASSERT,"((firstBit & 31) == 0)","%s");
   }
-  return (rgp.world)->primaryLightDynEntShadowVis[param_2] + (uVar1 >> 5);
+  return (rgp.world)->primaryLightDynEntShadowVis[basis] + (uVar1 >> 5);
 }
 
 
@@ -2628,13 +2632,14 @@ R_GetPrimaryLightDynEntClientShadowBitsArray
 
 uint __cdecl
 R_LinkDynEntClientToPrimaryLights
-          (LocalClientNum_t param_1,ushort param_2,DynEntityBasis param_3,Bounds *param_4)
+          (LocalClientNum_t localClientNum,ushort dynEntClientId,DynEntityBasis basis,Bounds *bounds
+          )
 
 {
+  uint lightCount;
+  uint *lightListOut;
   uint uVar1;
-  uint *puVar2;
-  uint uVar3;
-  uint *puVar4;
+  uint *visBits;
   undefined1 auStackY_398 [32];
   uint local_368 [204];
   ulonglong local_38;
@@ -2642,25 +2647,26 @@ R_LinkDynEntClientToPrimaryLights
   local_38 = __security_cookie ^ (ulonglong)auStackY_398;
   if (((rgp.world)->staticSpotOmniPrimaryLightCountAligned == 0) ||
      (((rgp.world)->lightAABB).nodeCount == 0)) {
-    uVar1 = 0;
+    lightCount = 0;
   }
   else {
-    uVar3 = (rgp.world)->staticSpotOmniPrimaryLightCountAligned >> 5;
-    puVar2 = R_GetPrimaryLightDynEntClientShadowBitsArray(param_1,param_3,param_2);
-    puVar4 = puVar2;
+    uVar1 = (rgp.world)->staticSpotOmniPrimaryLightCountAligned >> 5;
+    lightListOut = R_GetPrimaryLightDynEntClientShadowBitsArray(localClientNum,basis,dynEntClientId)
+    ;
+    visBits = lightListOut;
     if ((rgp.world)->shadowBitsArrayPitch != (rgp.world)->staticSpotOmniPrimaryLightCountAligned) {
-      memset(local_368,0,(ulonglong)uVar3 << 2);
-      puVar4 = local_368;
+      memset(local_368,0,(ulonglong)uVar1 << 2);
+      visBits = local_368;
     }
-    uVar1 = R_LinkBoxEntityToPrimaryLightsAABBTree(0,param_4,puVar4);
+    lightCount = R_LinkBoxEntityToPrimaryLightsAABBTree(0,bounds,visBits);
     if (((rgp.world)->shadowBitsArrayPitch != (rgp.world)->staticSpotOmniPrimaryLightCountAligned)
-       && (uVar3 = R_BitsArrayToLightList
-                             (puVar4,uVar3,uVar1,(ushort *)puVar2,
-                              (rgp.world)->shadowBitsArrayPitch >> 4), uVar3 != 0)) {
+       && (uVar1 = R_BitsArrayToLightList
+                             (visBits,uVar1,lightCount,(ushort *)lightListOut,
+                              (rgp.world)->shadowBitsArrayPitch >> 4), uVar1 != 0)) {
       Com_Printf(8,"R_LinkDynEntClientToPrimaryLights missing %d lights for dynEnt(%d)\n");
     }
   }
-  return uVar1;
+  return lightCount;
 }
 
 
@@ -2689,7 +2695,7 @@ R_LinkDynEntClientToPrimaryLights
 
 void __cdecl
 R_UnlinkDynEntClientFromPrimaryLights
-          (LocalClientNum_t param_1,ushort param_2,DynEntityBasis param_3)
+          (LocalClientNum_t localClientNum,ushort dynEntClientId,DynEntityBasis basis)
 
 {
   uint *_Dst;
@@ -2697,7 +2703,7 @@ R_UnlinkDynEntClientFromPrimaryLights
   if ((rgp.world)->staticSpotOmniPrimaryLightCountAligned == 0) {
     return;
   }
-  _Dst = R_GetPrimaryLightDynEntClientShadowBitsArray(param_1,param_3,param_2);
+  _Dst = R_GetPrimaryLightDynEntClientShadowBitsArray(localClientNum,basis,dynEntClientId);
   if ((rgp.world)->shadowBitsArrayPitch != (rgp.world)->staticSpotOmniPrimaryLightCountAligned) {
     *(undefined2 *)_Dst = 0;
     return;
@@ -2732,7 +2738,8 @@ R_UnlinkDynEntClientFromPrimaryLights
 
 int __cdecl
 R_IsDynEntClientVisibleToPrimaryLight
-          (LocalClientNum_t param_1,ushort param_2,DynEntityBasis param_3,uint param_4)
+          (LocalClientNum_t localClientNum,ushort dynEntClientId,DynEntityBasis basis,
+          uint primaryLightIndex)
 
 {
   ushort uVar1;
@@ -2746,30 +2753,30 @@ R_IsDynEntClientVisibleToPrimaryLight
                        ASSERT_TYPE_ASSERT,"(rgp.world->staticSpotOmniPrimaryLightCountAligned)","%s"
                       );
   }
-  puVar3 = R_GetPrimaryLightDynEntClientShadowBitsArray(param_1,param_3,param_2);
+  puVar3 = R_GetPrimaryLightDynEntClientShadowBitsArray(localClientNum,basis,dynEntClientId);
   if ((rgp.world)->shadowBitsArrayPitch == (rgp.world)->staticSpotOmniPrimaryLightCountAligned) {
-    if (LOCAL_CLIENT_1 < param_1) {
+    if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",300,
                          ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                          "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                         );
     }
-    if (DYNENT_BASIS_BRUSH < param_3) {
+    if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x12d
                          ,ASSERT_TYPE_ASSERT,
                          "(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )",
                          "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
     }
-    if (g_dynEntClientEntsAllocCount[(int)param_1][param_3] <= param_2) {
+    if (g_dynEntClientEntsAllocCount[(int)localClientNum][basis] <= dynEntClientId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",0x59a,
                          ASSERT_TYPE_ASSERT,
                          "(dynEntClientId < DynEnt_GetAllocatedClientCount(localClientNum, basis ))"
                          ,"%s");
     }
-    uVar2 = R_GetEntityPrimaryLightShadowBitArrayIndex(param_4);
+    uVar2 = R_GetEntityPrimaryLightShadowBitArrayIndex(primaryLightIndex);
     if (puVar3 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
@@ -2787,7 +2794,7 @@ R_IsDynEntClientVisibleToPrimaryLight
     uVar4 = 0;
     if (uVar1 != 0) {
       do {
-        if (param_4 == *(ushort *)((longlong)puVar3 + (ulonglong)uVar4 * 2 + 2)) {
+        if (primaryLightIndex == *(ushort *)((longlong)puVar3 + (ulonglong)uVar4 * 2 + 2)) {
           return 1;
         }
         uVar4 = uVar4 + 1;
@@ -2830,60 +2837,62 @@ R_IsDynEntClientVisibleToPrimaryLight
 
 int __cdecl
 R_IsDynEntClientVisibleToAnyShadowedPrimaryLight
-          (LocalClientNum_t param_1,GfxBackEndData *param_2,ushort param_3,DynEntityBasis param_4)
+          (LocalClientNum_t localClientNum,GfxBackEndData *data,ushort dynEntClientId,
+          DynEntityBasis basis)
 
 {
   uint uVar1;
-  uint uVar2;
-  int iVar3;
-  int *piVar4;
-  uint uVar5;
+  uint primaryLightIndex;
+  int iVar2;
+  int *piVar3;
+  uint uVar4;
   
-  if (param_2 == (GfxBackEndData *)0x0) {
+  if (data == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",0x5a3,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",300,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (DYNENT_BASIS_BRUSH < param_4) {
+  if (DYNENT_BASIS_BRUSH < basis) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",0x12d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( basis ) < (unsigned)( DYNENT_BASIS_COUNT )",
                        "basis doesn\'t index DYNENT_BASIS_COUNT\n\t%i not in [0, %i)");
   }
-  if (param_3 < g_dynEntClientEntsAllocCount[(int)param_1][param_4]) {
-    uVar1 = param_2->spotShadowUpdateCount;
+  if (dynEntClientId < g_dynEntClientEntsAllocCount[(int)localClientNum][basis]) {
+    uVar1 = data->spotShadowUpdateCount;
     if (8 < uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",0x5a7,
                          ASSERT_TYPE_ASSERT,
                          "(spotShadowUpdateCount <= R_SPOTSHADOW_UPDATE_PER_FRAME_LIMIT)","%s");
     }
-    uVar5 = 0;
+    uVar4 = 0;
     if (uVar1 != 0) {
-      piVar4 = &param_2->spotShadowUpdates[0].needsDynamicShadows;
+      piVar3 = &data->spotShadowUpdates[0].needsDynamicShadows;
       do {
-        uVar2 = piVar4[-2];
-        if (uVar2 <= (rgp.world)->lastSunPrimaryLightIndex) {
+        primaryLightIndex = piVar3[-2];
+        if (primaryLightIndex <= (rgp.world)->lastSunPrimaryLightIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",
                              0x5ac,ASSERT_TYPE_ASSERT,
                              "(sceneLightIndex > rgp.world->lastSunPrimaryLightIndex)","%s");
         }
-        if (((uVar2 < (rgp.world)->primaryLightCount) && (*piVar4 != 0)) &&
-           (iVar3 = R_IsDynEntClientVisibleToPrimaryLight(param_1,param_3,param_4,uVar2), iVar3 != 0
-           )) {
+        if (((primaryLightIndex < (rgp.world)->primaryLightCount) && (*piVar3 != 0)) &&
+           (iVar2 = R_IsDynEntClientVisibleToPrimaryLight
+                              (localClientNum,dynEntClientId,basis,primaryLightIndex), iVar2 != 0))
+        {
           return 1;
         }
-        uVar5 = uVar5 + 1;
-        piVar4 = piVar4 + 0x1070;
-      } while (uVar5 < uVar1);
+        uVar4 = uVar4 + 1;
+        piVar3 = piVar3 + 0x1070;
+      } while (uVar4 < uVar1);
     }
     return 0;
   }
@@ -2920,7 +2929,7 @@ R_IsDynEntClientVisibleToAnyShadowedPrimaryLight
 
 uint __cdecl
 R_NumPrimaryShadowLightsLinkedToDynEntClient
-          (LocalClientNum_t param_1,ushort param_2,DynEntityBasis param_3)
+          (LocalClientNum_t localClientNum,ushort dynEntClientId,DynEntityBasis basis)
 
 {
   uint uVar1;
@@ -2928,7 +2937,7 @@ R_NumPrimaryShadowLightsLinkedToDynEntClient
   uint uVar3;
   ulonglong uVar4;
   
-  puVar2 = R_GetPrimaryLightDynEntClientShadowBitsArray(param_1,param_3,param_2);
+  puVar2 = R_GetPrimaryLightDynEntClientShadowBitsArray(localClientNum,basis,dynEntClientId);
   uVar1 = 0;
   if ((rgp.world)->shadowBitsArrayPitch != (rgp.world)->staticSpotOmniPrimaryLightCountAligned) {
     return (uint)(ushort)*puVar2;
@@ -2936,7 +2945,7 @@ R_NumPrimaryShadowLightsLinkedToDynEntClient
   uVar3 = (rgp.world)->staticSpotOmniPrimaryLightCountAligned >> 5;
   if (uVar3 != 0) {
     uVar4 = (ulonglong)uVar3;
-    puVar2 = (rgp.world)->primaryLightDynEntShadowVis[param_3];
+    puVar2 = (rgp.world)->primaryLightDynEntShadowVis[basis];
     do {
       uVar1 = uVar1 + POPCOUNT(*puVar2);
       puVar2 = puVar2 + 1;
@@ -2970,28 +2979,29 @@ R_NumPrimaryShadowLightsLinkedToDynEntClient
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_DynEntClientMoved(LocalClientNum_t param_1,DynEntityBasis param_2,ushort param_3)
+void __cdecl
+R_DynEntClientMoved(LocalClientNum_t localClientNum,DynEntityBasis basis,ushort dynEntClientId)
 
 {
   uint uVar1;
   
-  if (s_world.dpvsDyn.dynEntClientCount[param_2] <= (uint)param_3) {
+  if (s_world.dpvsDyn.dynEntClientCount[basis] <= (uint)dynEntClientId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",0x5d6,
                        ASSERT_TYPE_ASSERT,
                        "(dynEntClientId < s_world.dpvsDyn.dynEntClientCount[basis])","%s");
   }
   if (1 < (uint)rg.primaryLightMotionDetect) {
-    uVar1 = (s_world.dpvsDyn.dynEntClientCount[param_2] + 0x1f >> 5) * param_1 +
-            (uint)(param_3 >> 5);
-    if ((rgp.world)->dynEntMotionBitsEntries[param_2] <= uVar1) {
+    uVar1 = (s_world.dpvsDyn.dynEntClientCount[basis] + 0x1f >> 5) * localClientNum +
+            (uint)(dynEntClientId >> 5);
+    if ((rgp.world)->dynEntMotionBitsEntries[basis] <= uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",0x5e0,
                          ASSERT_TYPE_ASSERT,"(entry < rgp.world->dynEntMotionBitsEntries[basis])",
                          "%s");
     }
-    Sys_InterlockedOr((long *)((rgp.world)->dynEntMotionBits[param_2] + uVar1),
-                      1 << ((byte)param_3 & 0x1f));
+    Sys_InterlockedOr((long *)((rgp.world)->dynEntMotionBits[basis] + uVar1),
+                      1 << ((byte)dynEntClientId & 0x1f));
   }
   return;
 }
@@ -3038,7 +3048,7 @@ void __cdecl R_DynEntClientMoved(LocalClientNum_t param_1,DynEntityBasis param_2
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-uint __cdecl R_PopulateMotionBits(LocalClientNum_t param_1)
+uint __cdecl R_PopulateMotionBits(LocalClientNum_t localClientNum)
 
 {
   uint *puVar1;
@@ -3070,12 +3080,12 @@ uint __cdecl R_PopulateMotionBits(LocalClientNum_t param_1)
     return 0;
   }
   uVar8 = (rgp.world)->staticSpotOmniPrimaryLightCountAligned >> 5;
-  puVar5 = R_GetPrimaryLightMotionBits(param_1);
+  puVar5 = R_GetPrimaryLightMotionBits(localClientNum);
   local_a0 = 0;
   local_res20 = 0;
   local_a8 = 0;
   do {
-    uVar7 = param_1 * 0x50 + local_a8;
+    uVar7 = localClientNum * 0x50 + local_a8;
     if ((rgp.world)->entityMotionBitsEntries <= uVar7) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",0x617,
@@ -3103,7 +3113,7 @@ uint __cdecl R_PopulateMotionBits(LocalClientNum_t param_1)
                            0x3b8,ASSERT_TYPE_ASSERT,"( entnum ) < ( gfxCfg.entCount )",
                            "%s < %s\n\t%i, %i");
       }
-      uVar7 = (gfxCfg.entCount * param_1 + uVar7) * (rgp.world)->shadowBitsArrayPitch;
+      uVar7 = (gfxCfg.entCount * localClientNum + uVar7) * (rgp.world)->shadowBitsArrayPitch;
       if ((uVar7 & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",
@@ -3212,7 +3222,7 @@ uint __cdecl R_PopulateMotionBits(LocalClientNum_t param_1)
       uVar6 = uVar7 >> 5;
       if (uVar7 >> 5 != 0) {
         do {
-          uVar7 = local_a8 + uVar6 * param_1;
+          uVar7 = local_a8 + uVar6 * localClientNum;
           if (*(uint *)((longlong)&(rgp.world)->name + local_80) <= uVar7) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_primarylights.cpp",
@@ -3245,7 +3255,7 @@ uint __cdecl R_PopulateMotionBits(LocalClientNum_t param_1)
                                    "( entnum ) < ( rgp.world->dpvsDyn.dynEntClientCount[basis] )",
                                    "%s < %s\n\t%i, %i");
               }
-              uVar7 = (((rgp.world)->dpvsDyn).dynEntClientCount[uVar12] * param_1 + uVar7) *
+              uVar7 = (((rgp.world)->dpvsDyn).dynEntClientCount[uVar12] * localClientNum + uVar7) *
                       (rgp.world)->shadowBitsArrayPitch;
               if ((uVar7 & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -3425,16 +3435,17 @@ void __cdecl R_ClearAllPrimaryLightMotionBits(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_ClearPrimaryLightMotionBit(LocalClientNum_t param_1,uint param_2)
+void __cdecl R_ClearPrimaryLightMotionBit(LocalClientNum_t localClientNum,uint primaryLightIndex)
 
 {
   uint uVar1;
   uint *puVar2;
   
-  if (((rgp.world)->lastSunPrimaryLightIndex < param_2) &&
-     (param_2 < (rgp.world)->primaryLightCount - (rgp.world)->movingScriptablePrimaryLightCount)) {
-    puVar2 = R_GetPrimaryLightMotionBits(param_1);
-    uVar1 = R_GetEntityPrimaryLightShadowBitArrayIndex(param_2);
+  if (((rgp.world)->lastSunPrimaryLightIndex < primaryLightIndex) &&
+     (primaryLightIndex <
+      (rgp.world)->primaryLightCount - (rgp.world)->movingScriptablePrimaryLightCount)) {
+    puVar2 = R_GetPrimaryLightMotionBits(localClientNum);
+    uVar1 = R_GetEntityPrimaryLightShadowBitArrayIndex(primaryLightIndex);
     if (puVar2 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x1c,
@@ -3475,16 +3486,17 @@ void __cdecl R_ClearPrimaryLightMotionBit(LocalClientNum_t param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl R_CheckPrimaryLightMotionBit(LocalClientNum_t param_1,uint param_2)
+int __cdecl R_CheckPrimaryLightMotionBit(LocalClientNum_t localClientNum,uint primaryLightIndex)
 
 {
   uint uVar1;
   uint *puVar2;
   
-  if (((rgp.world)->lastSunPrimaryLightIndex < param_2) &&
-     (param_2 < (rgp.world)->primaryLightCount - (rgp.world)->movingScriptablePrimaryLightCount)) {
-    puVar2 = R_GetPrimaryLightMotionBits(param_1);
-    uVar1 = R_GetEntityPrimaryLightShadowBitArrayIndex(param_2);
+  if (((rgp.world)->lastSunPrimaryLightIndex < primaryLightIndex) &&
+     (primaryLightIndex <
+      (rgp.world)->primaryLightCount - (rgp.world)->movingScriptablePrimaryLightCount)) {
+    puVar2 = R_GetPrimaryLightMotionBits(localClientNum);
+    uVar1 = R_GetEntityPrimaryLightShadowBitArrayIndex(primaryLightIndex);
     if (puVar2 == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,

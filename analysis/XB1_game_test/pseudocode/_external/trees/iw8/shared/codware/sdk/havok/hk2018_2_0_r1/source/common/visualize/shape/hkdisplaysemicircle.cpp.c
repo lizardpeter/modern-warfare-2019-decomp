@@ -5,8 +5,8 @@
 
 hkDisplaySemiCircle * __thiscall
 hkDisplaySemiCircle::hkDisplaySemiCircle
-          (hkDisplaySemiCircle *this,hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,
-          float param_4,float param_5,float param_6,int param_7)
+          (hkDisplaySemiCircle *this,hkVector4f *center,hkVector4f *normal,hkVector4f *startPerp,
+          float thetaMin,float thetaMax,float radius,int numSegments)
 
 {
   ulong64 uVar1;
@@ -22,19 +22,19 @@ hkDisplaySemiCircle::hkDisplaySemiCircle
   *(__m128 *)&this->_padding_ = g_vectorfConstants[0x22];
   *(__m128 *)&this->_padding_ = g_vectorfConstants[0x23];
   this->_padding_ = (longlong)vftable;
-  uVar1 = (param_2->m_quad).m128_u64[1];
-  (this->m_normal).m_quad.m128_u64[0] = (param_2->m_quad).m128_u64[0];
+  uVar1 = (normal->m_quad).m128_u64[1];
+  (this->m_normal).m_quad.m128_u64[0] = (normal->m_quad).m128_u64[0];
   (this->m_normal).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_3->m_quad).m128_u64[1];
-  (this->m_perp).m_quad.m128_u64[0] = (param_3->m_quad).m128_u64[0];
+  uVar1 = (startPerp->m_quad).m128_u64[1];
+  (this->m_perp).m_quad.m128_u64[0] = (startPerp->m_quad).m128_u64[0];
   (this->m_perp).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_1->m_quad).m128_u64[1];
-  (this->m_center).m_quad.m128_u64[0] = (param_1->m_quad).m128_u64[0];
+  uVar1 = (center->m_quad).m128_u64[1];
+  (this->m_center).m_quad.m128_u64[0] = (center->m_quad).m128_u64[0];
   (this->m_center).m_quad.m128_u64[1] = uVar1;
-  this->m_thetaMin = param_4;
-  this->m_numSegments = param_7;
-  this->m_thetaMax = param_5;
-  this->m_radius = param_6;
+  this->m_thetaMin = thetaMin;
+  this->m_numSegments = numSegments;
+  this->m_thetaMax = thetaMax;
+  this->m_radius = radius;
   return this;
 }
 
@@ -74,19 +74,19 @@ hkDisplaySemiCircle * __thiscall hkDisplaySemiCircle::hkDisplaySemiCircle(hkDisp
 
 void __thiscall
 hkDisplaySemiCircle::generatePoints
-          (hkDisplaySemiCircle *this,hkArray<hkVector4f,hkContainerHeapAllocator> *param_1)
+          (hkDisplaySemiCircle *this,hkArray<hkVector4f,hkContainerHeapAllocator> *points)
 
 {
   float *pfVar1;
   float fVar2;
   ulong64 *puVar3;
+  uint numElem;
+  hkMemoryAllocator *mem;
   uint uVar4;
-  hkMemoryAllocator *phVar5;
-  uint uVar6;
-  uint uVar7;
-  int iVar8;
-  longlong lVar9;
-  float fVar10;
+  uint uVar5;
+  int iVar6;
+  longlong lVar7;
+  float angle;
   undefined1 auStack_a8 [32];
   undefined1 local_88 [8];
   float fStack_80;
@@ -98,7 +98,7 @@ hkDisplaySemiCircle::generatePoints
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_a8;
-  fVar10 = (this->m_thetaMax - this->m_thetaMin) / (float)this->m_numSegments;
+  angle = (this->m_thetaMax - this->m_thetaMin) / (float)this->m_numSegments;
   hkRotationImpl<float>::setAxisAngle
             ((hkRotationImpl<float> *)&local_68,&this->m_normal,this->m_thetaMin);
   fVar2 = this->m_radius;
@@ -111,25 +111,25 @@ hkDisplaySemiCircle::generatePoints
   local_88._0_4_ = (float)local_88._0_4_ + (this->m_center).m_quad.m128_f32[0];
   fStack_80 = fStack_80 + (this->m_center).m_quad.m128_f32[2];
   fStack_7c = fStack_7c + (this->m_center).m_quad.m128_f32[3];
-  hkRotationImpl<float>::setAxisAngle((hkRotationImpl<float> *)&local_68,&this->m_normal,fVar10);
-  uVar7 = this->m_numSegments + 2;
-  phVar5 = hkMemHeapAllocator();
-  lVar9 = 0x10;
-  uVar6 = *(uint *)&param_1->field_0xc & 0x3fffffff;
-  if ((int)uVar6 < (int)uVar7) {
-    uVar6 = uVar6 * 2;
-    if (0x3ffffffe < uVar6) {
-      uVar6 = 0x3ffffffe;
+  hkRotationImpl<float>::setAxisAngle((hkRotationImpl<float> *)&local_68,&this->m_normal,angle);
+  uVar5 = this->m_numSegments + 2;
+  mem = hkMemHeapAllocator();
+  lVar7 = 0x10;
+  uVar4 = *(uint *)&points->field_0xc & 0x3fffffff;
+  if ((int)uVar4 < (int)uVar5) {
+    uVar4 = uVar4 * 2;
+    if (0x3ffffffe < uVar4) {
+      uVar4 = 0x3ffffffe;
     }
-    uVar4 = uVar7;
-    if ((int)uVar7 < (int)uVar6) {
-      uVar4 = uVar6;
+    numElem = uVar5;
+    if ((int)uVar5 < (int)uVar4) {
+      numElem = uVar4;
     }
-    hkArrayUtil::_reserve(phVar5,param_1,uVar4,0x10);
+    hkArrayUtil::_reserve(mem,points,numElem,0x10);
   }
-  puVar3 = *(ulong64 **)param_1;
-  *(uint *)&param_1->field_0x8 = uVar7;
-  iVar8 = 0;
+  puVar3 = *(ulong64 **)points;
+  *(uint *)&points->field_0x8 = uVar5;
+  iVar6 = 0;
   *puVar3 = (ulong64)local_88;
   puVar3[1] = _fStack_80;
   if (-1 < this->m_numSegments) {
@@ -140,15 +140,15 @@ hkDisplaySemiCircle::generatePoints
       local_78._4_4_ = (float)local_78._4_4_ + (this->m_center).m_quad.m128_f32[1];
       fStack_70 = fStack_70 + (this->m_center).m_quad.m128_f32[2];
       fStack_6c = fStack_6c + (this->m_center).m_quad.m128_f32[3];
-      iVar8 = iVar8 + 1;
-      pfVar1 = (float *)(lVar9 + *(longlong *)param_1);
+      iVar6 = iVar6 + 1;
+      pfVar1 = (float *)(lVar7 + *(longlong *)points);
       *pfVar1 = (float)local_78._0_4_;
       pfVar1[1] = (float)local_78._4_4_;
       pfVar1[2] = fStack_70;
       pfVar1[3] = fStack_6c;
       _local_88 = _local_78;
-      lVar9 = lVar9 + 0x10;
-    } while (iVar8 <= this->m_numSegments);
+      lVar7 = lVar7 + 0x10;
+    } while (iVar6 <= this->m_numSegments);
   }
   return;
 }
@@ -163,82 +163,82 @@ void __thiscall hkDisplaySemiCircle::buildGeometry(hkDisplaySemiCircle *this)
 {
   int iVar1;
   longlong lVar2;
-  uint uVar3;
-  ulong64 uVar4;
-  uint uVar5;
-  hkMemoryRouter *phVar6;
-  undefined8 *puVar7;
-  hkMemoryAllocator *phVar8;
-  ulong64 *puVar9;
-  uint uVar10;
+  uint numElem;
+  ulong64 uVar3;
+  uint uVar4;
+  hkMemoryRouter *phVar5;
+  undefined8 *puVar6;
+  hkMemoryAllocator *phVar7;
+  ulong64 *puVar8;
+  uint uVar9;
+  undefined8 *puVar10;
   undefined8 *puVar11;
-  undefined8 *puVar12;
   
-  phVar6 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
-  if (phVar6 == (hkMemoryRouter *)0x0) {
-    phVar6 = hkMemoryRouter::s_fallbackRouter;
+  phVar5 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
+  if (phVar5 == (hkMemoryRouter *)0x0) {
+    phVar5 = hkMemoryRouter::s_fallbackRouter;
   }
-  puVar7 = (undefined8 *)(**(code **)((longlong)*phVar6->m_heap + 8))(phVar6->m_heap,0x38);
-  puVar11 = (undefined8 *)0x0;
-  puVar12 = puVar11;
-  if (puVar7 != (undefined8 *)0x0) {
-    puVar7[1] = 0;
-    *(undefined4 *)(puVar7 + 2) = 0x1ffff;
-    *puVar7 = hkGeometry::vftable;
-    puVar7[3] = 0;
-    *(undefined4 *)(puVar7 + 4) = 0;
-    *(undefined4 *)((longlong)puVar7 + 0x24) = 0x80000000;
-    puVar7[5] = 0;
-    *(undefined4 *)(puVar7 + 6) = 0;
-    *(undefined4 *)((longlong)puVar7 + 0x34) = 0x80000000;
-    puVar12 = puVar7;
+  puVar6 = (undefined8 *)(**(code **)((longlong)*phVar5->m_heap + 8))(phVar5->m_heap,0x38);
+  puVar10 = (undefined8 *)0x0;
+  puVar11 = puVar10;
+  if (puVar6 != (undefined8 *)0x0) {
+    puVar6[1] = 0;
+    *(undefined4 *)(puVar6 + 2) = 0x1ffff;
+    *puVar6 = hkGeometry::vftable;
+    puVar6[3] = 0;
+    *(undefined4 *)(puVar6 + 4) = 0;
+    *(undefined4 *)((longlong)puVar6 + 0x24) = 0x80000000;
+    puVar6[5] = 0;
+    *(undefined4 *)(puVar6 + 6) = 0;
+    *(undefined4 *)((longlong)puVar6 + 0x34) = 0x80000000;
+    puVar11 = puVar6;
   }
   if ((hkReferencedObject *)this->_padding_ != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this->_padding_);
   }
-  this->_padding_ = (longlong)puVar12;
-  generatePoints(this,(hkArray<hkVector4f,hkContainerHeapAllocator> *)(puVar12 + 3));
+  this->_padding_ = (longlong)puVar11;
+  generatePoints(this,(hkArray<hkVector4f,hkContainerHeapAllocator> *)(puVar11 + 3));
   lVar2 = this->_padding_;
-  phVar8 = hkMemHeapAllocator();
-  uVar5 = *(uint *)(lVar2 + 0x20);
-  if (uVar5 == (*(uint *)(lVar2 + 0x24) & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar8,(void *)(lVar2 + 0x18),0x10);
-    uVar5 = *(uint *)(lVar2 + 0x20);
+  phVar7 = hkMemHeapAllocator();
+  uVar4 = *(uint *)(lVar2 + 0x20);
+  if (uVar4 == (*(uint *)(lVar2 + 0x24) & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(phVar7,(void *)(lVar2 + 0x18),0x10);
+    uVar4 = *(uint *)(lVar2 + 0x20);
   }
-  uVar4 = (this->m_center).m_quad.m128_u64[1];
-  puVar9 = (ulong64 *)((longlong)(int)uVar5 * 0x10 + *(longlong *)(lVar2 + 0x18));
-  *puVar9 = (this->m_center).m_quad.m128_u64[0];
-  puVar9[1] = uVar4;
+  uVar3 = (this->m_center).m_quad.m128_u64[1];
+  puVar8 = (ulong64 *)((longlong)(int)uVar4 * 0x10 + *(longlong *)(lVar2 + 0x18));
+  *puVar8 = (this->m_center).m_quad.m128_u64[0];
+  puVar8[1] = uVar3;
   *(int *)(lVar2 + 0x20) = *(int *)(lVar2 + 0x20) + 1;
   lVar2 = this->_padding_;
-  uVar5 = this->m_numSegments;
+  uVar4 = this->m_numSegments;
   iVar1 = *(int *)(lVar2 + 0x20);
-  phVar8 = hkMemHeapAllocator();
-  uVar10 = *(uint *)(lVar2 + 0x34) & 0x3fffffff;
-  if ((int)uVar10 < (int)uVar5) {
-    uVar10 = uVar10 * 2;
-    if (0x3ffffffe < uVar10) {
-      uVar10 = 0x3ffffffe;
+  phVar7 = hkMemHeapAllocator();
+  uVar9 = *(uint *)(lVar2 + 0x34) & 0x3fffffff;
+  if ((int)uVar9 < (int)uVar4) {
+    uVar9 = uVar9 * 2;
+    if (0x3ffffffe < uVar9) {
+      uVar9 = 0x3ffffffe;
     }
-    uVar3 = uVar5;
-    if ((int)uVar5 < (int)uVar10) {
-      uVar3 = uVar10;
+    numElem = uVar4;
+    if ((int)uVar4 < (int)uVar9) {
+      numElem = uVar9;
     }
-    hkArrayUtil::_reserve(phVar8,(void *)(lVar2 + 0x28),uVar3,0x10);
+    hkArrayUtil::_reserve(phVar7,(void *)(lVar2 + 0x28),numElem,0x10);
   }
-  *(uint *)(lVar2 + 0x30) = uVar5;
-  puVar12 = puVar11;
+  *(uint *)(lVar2 + 0x30) = uVar4;
+  puVar11 = puVar10;
   if (0 < this->m_numSegments) {
     do {
       lVar2 = *(longlong *)(this->_padding_ + 0x28);
-      uVar5 = (int)puVar12 + 1;
-      *(int *)((longlong)puVar11 + lVar2 + 8) = (int)puVar12;
-      *(int *)((longlong)puVar11 + lVar2) = iVar1 + -1;
-      *(uint *)((longlong)puVar11 + lVar2 + 4) = uVar5;
-      *(undefined4 *)((longlong)puVar11 + lVar2 + 0xc) = 0xffffffff;
-      puVar11 = puVar11 + 2;
-      puVar12 = (undefined8 *)(ulonglong)uVar5;
-    } while ((int)uVar5 < this->m_numSegments);
+      uVar4 = (int)puVar11 + 1;
+      *(int *)((longlong)puVar10 + lVar2 + 8) = (int)puVar11;
+      *(int *)((longlong)puVar10 + lVar2) = iVar1 + -1;
+      *(uint *)((longlong)puVar10 + lVar2 + 4) = uVar4;
+      *(undefined4 *)((longlong)puVar10 + lVar2 + 0xc) = 0xffffffff;
+      puVar10 = puVar10 + 2;
+      puVar11 = (undefined8 *)(ulonglong)uVar4;
+    } while ((int)uVar4 < this->m_numSegments);
   }
   return;
 }
@@ -248,19 +248,19 @@ void __thiscall hkDisplaySemiCircle::buildGeometry(hkDisplaySemiCircle *this)
 
 void __thiscall
 hkDisplaySemiCircle::getWireframeGeometry
-          (hkDisplaySemiCircle *this,hkArrayBase<hkVector4f> *param_1,hkMemoryAllocator *param_2)
+          (hkDisplaySemiCircle *this,hkArrayBase<hkVector4f> *lines,hkMemoryAllocator *a)
 
 {
   undefined8 *puVar1;
   undefined8 *puVar2;
+  uint numElem;
   uint uVar3;
-  uint uVar4;
-  undefined8 uVar5;
-  uint uVar6;
+  undefined8 uVar4;
+  uint uVar5;
   hkMemoryAllocator *this_00;
+  longlong lVar6;
   longlong lVar7;
-  longlong lVar8;
-  int iVar9;
+  int iVar8;
   void *local_18;
   undefined4 local_10;
   uint local_c;
@@ -269,38 +269,38 @@ hkDisplaySemiCircle::getWireframeGeometry
   local_10 = 0;
   local_c = 0x80000000;
   generatePoints(this,(hkArray<hkVector4f,hkContainerHeapAllocator> *)&local_18);
-  uVar6 = param_1->m_capacityAndFlags & 0x3fffffff;
-  uVar4 = this->m_numSegments * 2;
-  if ((int)uVar6 < (int)uVar4) {
-    uVar6 = uVar6 * 2;
-    if (0x3ffffffe < uVar6) {
-      uVar6 = 0x3ffffffe;
+  uVar5 = lines->m_capacityAndFlags & 0x3fffffff;
+  uVar3 = this->m_numSegments * 2;
+  if ((int)uVar5 < (int)uVar3) {
+    uVar5 = uVar5 * 2;
+    if (0x3ffffffe < uVar5) {
+      uVar5 = 0x3ffffffe;
     }
-    uVar3 = uVar4;
-    if ((int)uVar4 < (int)uVar6) {
-      uVar3 = uVar6;
+    numElem = uVar3;
+    if ((int)uVar3 < (int)uVar5) {
+      numElem = uVar5;
     }
-    hkArrayUtil::_reserve(param_2,param_1,uVar3,0x10);
+    hkArrayUtil::_reserve(a,lines,numElem,0x10);
   }
-  iVar9 = 0;
-  param_1->m_size = uVar4;
+  iVar8 = 0;
+  lines->m_size = uVar3;
   if (0 < this->m_numSegments) {
+    lVar6 = 0;
     lVar7 = 0;
-    lVar8 = 0;
     do {
-      iVar9 = iVar9 + 1;
-      uVar5 = ((undefined8 *)(lVar8 + (longlong)local_18))[1];
-      puVar1 = (undefined8 *)((longlong)&param_1->m_data->m_quad + lVar7);
-      *puVar1 = *(undefined8 *)(lVar8 + (longlong)local_18);
-      puVar1[1] = uVar5;
-      puVar1 = (undefined8 *)(lVar8 + 0x10 + (longlong)local_18);
-      uVar5 = puVar1[1];
-      puVar2 = (undefined8 *)((longlong)&param_1->m_data[1].m_quad + lVar7);
+      iVar8 = iVar8 + 1;
+      uVar4 = ((undefined8 *)(lVar7 + (longlong)local_18))[1];
+      puVar1 = (undefined8 *)((longlong)&lines->m_data->m_quad + lVar6);
+      *puVar1 = *(undefined8 *)(lVar7 + (longlong)local_18);
+      puVar1[1] = uVar4;
+      puVar1 = (undefined8 *)(lVar7 + 0x10 + (longlong)local_18);
+      uVar4 = puVar1[1];
+      puVar2 = (undefined8 *)((longlong)&lines->m_data[1].m_quad + lVar6);
       *puVar2 = *puVar1;
-      puVar2[1] = uVar5;
-      lVar7 = lVar7 + 0x20;
-      lVar8 = lVar8 + 0x10;
-    } while (iVar9 < this->m_numSegments);
+      puVar2[1] = uVar4;
+      lVar6 = lVar6 + 0x20;
+      lVar7 = lVar7 + 0x10;
+    } while (iVar8 < this->m_numSegments);
   }
   this_00 = hkMemHeapAllocator();
   local_10 = 0;
@@ -315,25 +315,25 @@ hkDisplaySemiCircle::getWireframeGeometry
 
 void __thiscall
 hkDisplaySemiCircle::setParameters
-          (hkDisplaySemiCircle *this,float param_1,float param_2,float param_3,int param_4,
-          hkVector4f *param_5,hkVector4f *param_6,hkVector4f *param_7)
+          (hkDisplaySemiCircle *this,float radius,float thetaMin,float thetaMax,int numSegments,
+          hkVector4f *center,hkVector4f *normal,hkVector4f *startPerp)
 
 {
   ulong64 uVar1;
   
-  uVar1 = (param_5->m_quad).m128_u64[1];
-  (this->m_center).m_quad.m128_u64[0] = (param_5->m_quad).m128_u64[0];
+  uVar1 = (center->m_quad).m128_u64[1];
+  (this->m_center).m_quad.m128_u64[0] = (center->m_quad).m128_u64[0];
   (this->m_center).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_6->m_quad).m128_u64[1];
-  (this->m_normal).m_quad.m128_u64[0] = (param_6->m_quad).m128_u64[0];
+  uVar1 = (normal->m_quad).m128_u64[1];
+  (this->m_normal).m_quad.m128_u64[0] = (normal->m_quad).m128_u64[0];
   (this->m_normal).m_quad.m128_u64[1] = uVar1;
-  uVar1 = (param_7->m_quad).m128_u64[1];
-  (this->m_perp).m_quad.m128_u64[0] = (param_7->m_quad).m128_u64[0];
+  uVar1 = (startPerp->m_quad).m128_u64[1];
+  (this->m_perp).m_quad.m128_u64[0] = (startPerp->m_quad).m128_u64[0];
   (this->m_perp).m_quad.m128_u64[1] = uVar1;
-  this->m_numSegments = param_4;
-  this->m_thetaMin = param_2;
-  this->m_thetaMax = param_3;
-  this->m_radius = param_1;
+  this->m_numSegments = numSegments;
+  this->m_thetaMin = thetaMin;
+  this->m_thetaMax = thetaMax;
+  this->m_radius = radius;
   return;
 }
 

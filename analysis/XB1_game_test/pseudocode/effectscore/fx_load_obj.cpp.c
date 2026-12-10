@@ -29,12 +29,12 @@
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-VectorField * __cdecl FX_RegisterVectorField_FastFile(char *param_1)
+VectorField * __cdecl FX_RegisterVectorField_FastFile(char *name)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_VECTORFIELD,param_1,1);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_VECTORFIELD,name,1);
   return (VectorField *)XVar1.physicsLibrary;
 }
 
@@ -70,7 +70,7 @@ VectorField * __cdecl FX_RegisterVectorField_FastFile(char *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-VectorField * __cdecl FX_RegisterVectorField(char *param_1)
+VectorField * __cdecl FX_RegisterVectorField(char *name)
 
 {
   byte bVar1;
@@ -86,14 +86,14 @@ VectorField * __cdecl FX_RegisterVectorField(char *param_1)
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_158;
   pcVar6 = "vectorfields/";
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   lVar7 = 0xc;
   do {
-    bVar1 = (param_1 + -0x1443377c8)[(longlong)pcVar6];
+    bVar1 = (name + -0x1443377c8)[(longlong)pcVar6];
     uVar3 = (uint)bVar1;
     bVar2 = *pcVar6;
     pcVar6 = pcVar6 + 1;
@@ -109,13 +109,13 @@ VectorField * __cdecl FX_RegisterVectorField(char *param_1)
       }
       if (uVar3 != uVar5) {
         Com_sprintf(local_128,0x104,"vectorfields/%s");
-        param_1 = local_128;
+        name = local_128;
         break;
       }
     }
     lVar7 = lVar7 + -1;
   } while (uVar3 != 0);
-  XVar4 = DB_FindXAssetHeader(ASSET_TYPE_VECTORFIELD,param_1,1);
+  XVar4 = DB_FindXAssetHeader(ASSET_TYPE_VECTORFIELD,name,1);
   return (VectorField *)XVar4.physicsLibrary;
 }
 

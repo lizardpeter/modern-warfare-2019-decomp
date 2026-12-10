@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -175,32 +175,32 @@ void __cdecl CG_VehicleAudio_ResetDistanceScales(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl CG_VehicleAudio_ResetSounds(VehicleClient *param_1)
+void __cdecl CG_VehicleAudio_ResetSounds(VehicleClient *veh)
 
 {
-  LocalClientNum_t LVar1;
-  dvar_t *pdVar2;
-  bool bVar3;
+  LocalClientNum_t localClientNum;
+  dvar_t *pdVar1;
+  bool bVar2;
   
-  if (param_1 == (VehicleClient *)0x0) {
+  if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x45,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  (param_1->audioState).spawnTime = param_1->time;
-  pdVar2 = DVARFLT_vehAudio_spawnVolumeTime;
+  (veh->audioState).spawnTime = veh->time;
+  pdVar1 = DVARFLT_vehAudio_spawnVolumeTime;
   if (DVARFLT_vehAudio_spawnVolumeTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_vehAudio_spawnVolumeTime);
-  LVar1 = param_1->localClientNum;
-  (param_1->audioState).spawnTimeDelay = (int)((pdVar2->current).value * 1000.0);
-  bVar3 = ClStatic::IsFirstActiveGameLocalClient(&cls,LVar1);
-  pdVar2 = DVARFLT_vehAudio_idleDistanceScale;
-  if (bVar3) {
-    if (0x7f < (uint)param_1->index) {
+  localClientNum = veh->localClientNum;
+  (veh->audioState).spawnTimeDelay = (int)((pdVar1->current).value * 1000.0);
+  bVar2 = ClStatic::IsFirstActiveGameLocalClient(&cls,localClientNum);
+  pdVar1 = DVARFLT_vehAudio_idleDistanceScale;
+  if (bVar2) {
+    if (0x7f < (uint)veh->index) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x4d,
                          ASSERT_TYPE_ASSERT,
@@ -215,10 +215,10 @@ void __cdecl CG_VehicleAudio_ResetSounds(VehicleClient *param_1)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_vehAudio_idleDistanceScale);
-    s_VehicleAudioDistanceScales[param_1->index] = (float)(pdVar2->current).integer;
+    s_VehicleAudioDistanceScales[veh->index] = (float)(pdVar1->current).integer;
   }
-  (param_1->audioState).engineState = ~(param_1->flags >> 4) & VEH_ENGINE_STATE_IDLE;
-  (param_1->audioState).audioOriginTagBoneIndex = 0xfe;
+  (veh->audioState).engineState = ~(veh->flags >> 4) & VEH_ENGINE_STATE_IDLE;
+  (veh->audioState).audioOriginTagBoneIndex = 0xfe;
   return;
 }
 
@@ -230,7 +230,8 @@ void __cdecl CG_VehicleAudio_ResetSounds(VehicleClient *param_1)
 
 void __cdecl
 VehicleAudio_PlaySound
-          (VehicleClient *param_1,SndAliasLookup param_2,int param_3,float param_4,float param_5)
+          (VehicleClient *veh,SndAliasLookup aliasLookup,int timeShift,float volumeScale,float pitch
+          )
 
 {
   SndAliasList *pSVar1;
@@ -243,31 +244,31 @@ VehicleAudio_PlaySound
   
   uVar4 = (undefined4)((ulonglong)in_stack_ffffffffffffffb8 >> 0x20);
   uVar5 = (undefined4)((ulonglong)in_stack_ffffffffffffffc0 >> 0x20);
-  if (param_1 == (VehicleClient *)0x0) {
+  if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x7e,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
   fVar3 = 0.0;
-  if (param_4 != 0.0) {
-    pSVar1 = SND_FindAlias(param_2.name);
+  if (volumeScale != 0.0) {
+    pSVar1 = SND_FindAlias(aliasLookup.name);
     if ((pSVar1 != (SndAliasList *)0x0) &&
        (((pSVar1->head->flags & 1) == 0 ||
-        (param_4 = param_4 * (param_1->audioState).spawnVolumeScale, param_4 != fVar3)))) {
-      if (((uint)param_4 & 0x7f800000) == 0x7f800000) {
+        (volumeScale = volumeScale * (veh->audioState).spawnVolumeScale, volumeScale != fVar3)))) {
+      if (((uint)volumeScale & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x95,
                            ASSERT_TYPE_SANITY,"( !IS_NAN( volumeScale ) )","%s");
       }
-      if (((uint)param_5 & 0x7f800000) == 0x7f800000) {
+      if (((uint)pitch & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x96,
                            ASSERT_TYPE_SANITY,"( !IS_NAN( pitch ) )","%s");
       }
-      pCVar2 = CgSoundSystem::GetSoundSystem(param_1->localClientNum);
+      pCVar2 = CgSoundSystem::GetSoundSystem(veh->localClientNum);
       (**(code **)(pCVar2->_padding_ + 0x20))
-                (pCVar2,param_1->entIndex,&param_1->audioState,pSVar1,CONCAT44(uVar4,param_4),
-                 CONCAT44(uVar5,param_5),param_3);
+                (pCVar2,veh->entIndex,&veh->audioState,pSVar1,CONCAT44(uVar4,volumeScale),
+                 CONCAT44(uVar5,pitch),timeShift);
     }
   }
   return;
@@ -281,8 +282,8 @@ VehicleAudio_PlaySound
 
 void __cdecl
 VehicleAudio_PlaySoundPosition
-          (VehicleClient *param_1,SndAliasLookup param_2,int param_3,float param_4,float param_5,
-          vec3_t *param_6)
+          (VehicleClient *veh,SndAliasLookup aliasLookup,int timeShift,float volumeScale,float pitch
+          ,vec3_t *position)
 
 {
   SndAliasList *pSVar1;
@@ -295,31 +296,31 @@ VehicleAudio_PlaySoundPosition
   
   uVar4 = (undefined4)((ulonglong)in_stack_ffffffffffffffb8 >> 0x20);
   uVar5 = (undefined4)((ulonglong)in_stack_ffffffffffffffc0 >> 0x20);
-  if (param_1 == (VehicleClient *)0x0) {
+  if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0xa0,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
   fVar3 = 0.0;
-  if (param_4 != 0.0) {
-    pSVar1 = SND_FindAlias(param_2.name);
+  if (volumeScale != 0.0) {
+    pSVar1 = SND_FindAlias(aliasLookup.name);
     if ((pSVar1 != (SndAliasList *)0x0) &&
        (((pSVar1->head->flags & 1) == 0 ||
-        (param_4 = param_4 * (param_1->audioState).spawnVolumeScale, param_4 != fVar3)))) {
-      if (((uint)param_4 & 0x7f800000) == 0x7f800000) {
+        (volumeScale = volumeScale * (veh->audioState).spawnVolumeScale, volumeScale != fVar3)))) {
+      if (((uint)volumeScale & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0xb7,
                            ASSERT_TYPE_SANITY,"( !IS_NAN( volumeScale ) )","%s");
       }
-      if (((uint)param_5 & 0x7f800000) == 0x7f800000) {
+      if (((uint)pitch & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0xb8,
                            ASSERT_TYPE_SANITY,"( !IS_NAN( pitch ) )","%s");
       }
-      pCVar2 = CgSoundSystem::GetSoundSystem(param_1->localClientNum);
+      pCVar2 = CgSoundSystem::GetSoundSystem(veh->localClientNum);
       (**(code **)(pCVar2->_padding_ + 0x20))
-                (pCVar2,param_1->entIndex,param_6,pSVar1,CONCAT44(uVar4,param_4),
-                 CONCAT44(uVar5,param_5),param_3);
+                (pCVar2,veh->entIndex,position,pSVar1,CONCAT44(uVar4,volumeScale),
+                 CONCAT44(uVar5,pitch),timeShift);
     }
   }
   return;
@@ -333,8 +334,9 @@ VehicleAudio_PlaySoundPosition
 
 void __cdecl
 VehicleAudio_PlayBlendedSound
-          (VehicleClient *param_1,SndAliasLookup param_2,SndAliasLookup param_3,
-          SndAliasLookup param_4,SndAliasLookup param_5,float param_6,float param_7,float param_8)
+          (VehicleClient *veh,SndAliasLookup aliasLookup0,SndAliasLookup aliasLookup1,
+          SndAliasLookup fallbackAliasLookup0,SndAliasLookup fallbackAliasLookup1,float lerp,
+          float volumeScale,float pitch)
 
 {
   SndAliasList *pSVar1;
@@ -347,50 +349,50 @@ VehicleAudio_PlayBlendedSound
   undefined4 uVar5;
   
   uVar5 = (undefined4)((ulonglong)in_stack_ffffffffffffffb0 >> 0x20);
-  if (param_1 == (VehicleClient *)0x0) {
+  if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0xc2,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
   fVar4 = 0.0;
-  if (param_7 == 0.0) {
+  if (volumeScale == 0.0) {
     return;
   }
-  pSVar1 = SND_TryFindAlias(param_2.name);
+  pSVar1 = SND_TryFindAlias(aliasLookup0.name);
   if (pSVar1 == (SndAliasList *)0x0) {
-    if (param_4.name == (char *)0x0) {
+    if (fallbackAliasLookup0.name == (char *)0x0) {
       return;
     }
-    pSVar1 = SND_FindAlias(param_4.name);
+    pSVar1 = SND_FindAlias(fallbackAliasLookup0.name);
     if (pSVar1 == (SndAliasList *)0x0) {
       return;
     }
   }
   if (((pSVar1->head->flags & 1) != 0) &&
-     (param_7 = param_7 * (param_1->audioState).spawnVolumeScale, param_7 == fVar4)) {
+     (volumeScale = volumeScale * (veh->audioState).spawnVolumeScale, volumeScale == fVar4)) {
     return;
   }
-  pSVar2 = SND_TryFindAlias(param_3.name);
+  pSVar2 = SND_TryFindAlias(aliasLookup1.name);
   if (pSVar2 == (SndAliasList *)0x0) {
-    if (param_5.name == (char *)0x0) {
+    if (fallbackAliasLookup1.name == (char *)0x0) {
       return;
     }
-    pSVar2 = SND_FindAlias(param_5.name);
+    pSVar2 = SND_FindAlias(fallbackAliasLookup1.name);
     if (pSVar2 == (SndAliasList *)0x0) {
       return;
     }
   }
-  if (((uint)param_6 & 0x7f800000) == 0x7f800000) {
+  if (((uint)lerp & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0xe7,
                        ASSERT_TYPE_SANITY,"( !IS_NAN( lerp ) )","%s");
   }
-  if (((uint)param_7 & 0x7f800000) != 0x7f800000) {
-    if (((uint)param_8 & 0x7f800000) != 0x7f800000) {
-      pCVar3 = CgSoundSystem::GetSoundSystem(param_1->localClientNum);
+  if (((uint)volumeScale & 0x7f800000) != 0x7f800000) {
+    if (((uint)pitch & 0x7f800000) != 0x7f800000) {
+      pCVar3 = CgSoundSystem::GetSoundSystem(veh->localClientNum);
       (**(code **)(pCVar3->_padding_ + 0x28))
-                (pCVar3,param_1->entIndex,&param_1->audioState,pSVar1,pSVar2,CONCAT44(uVar5,param_6)
-                 ,param_7,param_8,unaff_XMM8_Qa,unaff_XMM8_Qb);
+                (pCVar3,veh->entIndex,&veh->audioState,pSVar1,pSVar2,CONCAT44(uVar5,lerp),
+                 volumeScale,pitch,unaff_XMM8_Qa,unaff_XMM8_Qb);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -408,28 +410,28 @@ VehicleAudio_PlayBlendedSound
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl VehicleAudio_StopSound(VehicleClient *param_1,SndAliasLookup param_2)
+void __cdecl VehicleAudio_StopSound(VehicleClient *veh,SndAliasLookup aliasLookup)
 
 {
   bool bVar1;
-  ulong64 uVar2;
+  ulong64 sndEnt;
   SndAliasLookup local_res10 [3];
   
-  local_res10[0].name = param_2.name;
-  if (param_1 == (VehicleClient *)0x0) {
+  local_res10[0].name = aliasLookup.name;
+  if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0xf6,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (param_2.name == (char *)0x0) {
+  if (aliasLookup.name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0xf7,
                        ASSERT_TYPE_ASSERT,"(aliasLookup.name)","%s");
   }
-  bVar1 = CG_EntityWorkers_TryAddStopSoundAliasRequest(param_1->entIndex,local_res10);
+  bVar1 = CG_EntityWorkers_TryAddStopSoundAliasRequest(veh->entIndex,local_res10);
   if (!bVar1) {
-    uVar2 = CG_GenerateSndEntHandle(param_1->localClientNum,param_1->entIndex);
-    SND_StopSoundAliasOnEnt(uVar2,local_res10[0].name);
+    sndEnt = CG_GenerateSndEntHandle(veh->localClientNum,veh->entIndex);
+    SND_StopSoundAliasOnEnt(sndEnt,local_res10[0].name);
   }
   return;
 }
@@ -454,22 +456,22 @@ void __cdecl VehicleAudio_StopSound(VehicleClient *param_1,SndAliasLookup param_
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl VehicleAudio_EngineIdle_Start(VehicleClient *param_1,VehicleDef *param_2)
+void __cdecl VehicleAudio_EngineIdle_Start(VehicleClient *veh,VehicleDef *vehDef)
 
 {
-  if (param_1 == (VehicleClient *)0x0) {
+  if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x138,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (param_2 == (VehicleDef *)0x0) {
+  if (vehDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x139,
                        ASSERT_TYPE_ASSERT,"(vehDef)","%s");
   }
-  (param_1->audioState).engineState = VEH_ENGINE_STATE_IDLE;
-  if ((param_2->engineIdleSnd).name != (char *)0x0) {
-    VehicleAudio_PlaySound(param_1,(SndAliasLookup)(param_2->engineIdleSnd).name,0,1.0,1.0);
+  (veh->audioState).engineState = VEH_ENGINE_STATE_IDLE;
+  if ((vehDef->engineIdleSnd).name != (char *)0x0) {
+    VehicleAudio_PlaySound(veh,(SndAliasLookup)(vehDef->engineIdleSnd).name,0,1.0,1.0);
   }
   return;
 }
@@ -494,46 +496,45 @@ void __cdecl VehicleAudio_EngineIdle_Start(VehicleClient *param_1,VehicleDef *pa
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl
-VehicleAudio_EngineRampUp_Start(VehicleClient *param_1,VehicleDef *param_2,float param_3)
+void __cdecl VehicleAudio_EngineRampUp_Start(VehicleClient *veh,VehicleDef *vehDef,float frac)
 
 {
   int iVar1;
   uint uVar2;
-  int iVar3;
+  int timeShift;
   
-  if (param_1 == (VehicleClient *)0x0) {
+  if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x159,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (param_2 == (VehicleDef *)0x0) {
+  if (vehDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x15a,
                        ASSERT_TYPE_ASSERT,"(vehDef)","%s");
   }
-  if ((0.0 <= param_3) && (param_3 <= 1.0)) {
-    if ((param_2->engineRampUpSnd).name == (char *)0x0) {
-      VehicleAudio_EngineSustain_Start(param_1,param_2);
+  if ((0.0 <= frac) && (frac <= 1.0)) {
+    if ((vehDef->engineRampUpSnd).name == (char *)0x0) {
+      VehicleAudio_EngineSustain_Start(veh,vehDef);
     }
     else {
-      iVar1 = param_1->time;
-      iVar3 = (int)((float)param_2->engineRampUpLength * param_3);
-      (param_1->audioState).engineState = VEH_ENGINE_STATE_RAMPUP;
-      uVar2 = param_1->flags;
-      (param_1->audioState).engineRampUpTime = (iVar1 - iVar3) + param_2->engineRampUpLength;
-      if (((uVar2 & 2) == 0) || ((param_2->engineSustainSnd).name == (char *)0x0)) {
-        VehicleAudio_PlaySound
-                  (param_1,(SndAliasLookup)(param_2->engineRampUpSnd).name,iVar3,1.0,1.0);
-        (param_1->audioState).engineRampUpDelay = false;
-        (param_1->audioState).engineRampUpDelayFrac = 0.0;
+      iVar1 = veh->time;
+      timeShift = (int)((float)vehDef->engineRampUpLength * frac);
+      (veh->audioState).engineState = VEH_ENGINE_STATE_RAMPUP;
+      uVar2 = veh->flags;
+      (veh->audioState).engineRampUpTime = (iVar1 - timeShift) + vehDef->engineRampUpLength;
+      if (((uVar2 & 2) == 0) || ((vehDef->engineSustainSnd).name == (char *)0x0)) {
+        VehicleAudio_PlaySound(veh,(SndAliasLookup)(vehDef->engineRampUpSnd).name,timeShift,1.0,1.0)
+        ;
+        (veh->audioState).engineRampUpDelay = false;
+        (veh->audioState).engineRampUpDelayFrac = 0.0;
       }
       else {
         VehicleAudio_PlaySound
-                  (param_1,(SndAliasLookup)(param_2->engineSustainSnd).name,0,1.0,
-                   (param_1->audioState).inAirPitch);
-        (param_1->audioState).engineRampUpDelayFrac = param_3;
-        (param_1->audioState).engineRampUpDelay = true;
+                  (veh,(SndAliasLookup)(vehDef->engineSustainSnd).name,0,1.0,
+                   (veh->audioState).inAirPitch);
+        (veh->audioState).engineRampUpDelayFrac = frac;
+        (veh->audioState).engineRampUpDelay = true;
       }
     }
     return;
@@ -564,7 +565,7 @@ VehicleAudio_EngineRampUp_Start(VehicleClient *param_1,VehicleDef *param_2,float
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl VehicleAudio_EngineRampUp(VehicleClient *param_1,VehicleDef *param_2)
+void __cdecl VehicleAudio_EngineRampUp(VehicleClient *veh,VehicleDef *vehDef)
 
 {
   int *piVar1;
@@ -572,63 +573,63 @@ void __cdecl VehicleAudio_EngineRampUp(VehicleClient *param_1,VehicleDef *param_
   float fVar3;
   undefined1 auVar4 [64];
   
-  if (param_1 == (VehicleClient *)0x0) {
+  if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x17d,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (param_2 == (VehicleDef *)0x0) {
+  if (vehDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x17e,
                        ASSERT_TYPE_ASSERT,"(vehDef)","%s");
   }
-  if ((param_2->engineRampUpSnd).name == (char *)0x0) {
+  if ((vehDef->engineRampUpSnd).name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x17f,
                        ASSERT_TYPE_ASSERT,"(vehDef->engineRampUpSnd.name)","%s");
   }
-  if ((param_1->audioState).engineRampUpTime <= param_1->time) {
-    VehicleAudio_EngineSustain_Start(param_1,param_2);
+  if ((veh->audioState).engineRampUpTime <= veh->time) {
+    VehicleAudio_EngineSustain_Start(veh,vehDef);
     return;
   }
-  if ((param_1->audioState).throttle == false) {
-    if (param_2->engineRampUpLength < 1) {
+  if ((veh->audioState).throttle == false) {
+    if (vehDef->engineRampUpLength < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x189,
                          ASSERT_TYPE_ASSERT,"(vehDef->engineRampUpLength > 0)","%s");
     }
-    fVar3 = (float)((param_1->audioState).engineRampUpTime - param_1->time) /
-            (float)param_2->engineRampUpLength;
-    VehicleAudio_StopSound(param_1,(SndAliasLookup)(param_2->engineRampUpSnd).name);
-    VehicleAudio_EngineRampDown_Start(param_1,param_2,fVar3);
+    fVar3 = (float)((veh->audioState).engineRampUpTime - veh->time) /
+            (float)vehDef->engineRampUpLength;
+    VehicleAudio_StopSound(veh,(SndAliasLookup)(vehDef->engineRampUpSnd).name);
+    VehicleAudio_EngineRampDown_Start(veh,vehDef,fVar3);
   }
-  else if (((param_1->flags & 2) == 0) || ((param_2->engineSustainSnd).name == (char *)0x0)) {
-    if ((param_1->audioState).engineRampUpDelay != false) {
-      VehicleAudio_EngineRampUp_Start(param_1,param_2,(param_1->audioState).engineRampUpDelayFrac);
+  else if (((veh->flags & 2) == 0) || ((vehDef->engineSustainSnd).name == (char *)0x0)) {
+    if ((veh->audioState).engineRampUpDelay != false) {
+      VehicleAudio_EngineRampUp_Start(veh,vehDef,(veh->audioState).engineRampUpDelayFrac);
     }
   }
   else {
     auVar4 = ZEXT464(0x3f800000);
     fVar3 = 1.0;
-    if ((param_1->audioState).engineRampUpDelay == false) {
-      if (param_2->engineRampUpLength < 1) {
+    if ((veh->audioState).engineRampUpDelay == false) {
+      if (vehDef->engineRampUpLength < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x195
                            ,ASSERT_TYPE_ASSERT,"(vehDef->engineRampUpLength > 0)","%s");
       }
-      iVar2 = param_1->time;
-      (param_1->audioState).engineRampUpDelay = true;
-      (param_1->audioState).engineRampUpDelayFrac =
-           1.0 - (float)((param_1->audioState).engineRampUpTime - iVar2) /
-                 (float)param_2->engineRampUpLength;
-      VehicleAudio_StopSound(param_1,(SndAliasLookup)(param_2->engineRampUpSnd).name);
+      iVar2 = veh->time;
+      (veh->audioState).engineRampUpDelay = true;
+      (veh->audioState).engineRampUpDelayFrac =
+           1.0 - (float)((veh->audioState).engineRampUpTime - iVar2) /
+                 (float)vehDef->engineRampUpLength;
+      VehicleAudio_StopSound(veh,(SndAliasLookup)(vehDef->engineRampUpSnd).name);
       fVar3 = auVar4._0_4_;
     }
     VehicleAudio_PlaySound
-              (param_1,(SndAliasLookup)(param_2->engineSustainSnd).name,0,fVar3,
-               (param_1->audioState).inAirPitch);
-    piVar1 = &(param_1->audioState).engineRampUpTime;
-    *piVar1 = *piVar1 + param_1->frameTime;
+              (veh,(SndAliasLookup)(vehDef->engineSustainSnd).name,0,fVar3,
+               (veh->audioState).inAirPitch);
+    piVar1 = &(veh->audioState).engineRampUpTime;
+    *piVar1 = *piVar1 + veh->frameTime;
   }
   return;
 }
@@ -653,24 +654,24 @@ void __cdecl VehicleAudio_EngineRampUp(VehicleClient *param_1,VehicleDef *param_
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl VehicleAudio_EngineSustain_Start(VehicleClient *param_1,VehicleDef *param_2)
+void __cdecl VehicleAudio_EngineSustain_Start(VehicleClient *veh,VehicleDef *vehDef)
 
 {
-  if (param_1 == (VehicleClient *)0x0) {
+  if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x1a9,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (param_2 == (VehicleDef *)0x0) {
+  if (vehDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x1aa,
                        ASSERT_TYPE_ASSERT,"(vehDef)","%s");
   }
-  (param_1->audioState).engineState = VEH_ENGINE_STATE_SUSTAIN;
-  if ((param_2->engineSustainSnd).name != (char *)0x0) {
+  (veh->audioState).engineState = VEH_ENGINE_STATE_SUSTAIN;
+  if ((vehDef->engineSustainSnd).name != (char *)0x0) {
     VehicleAudio_PlaySound
-              (param_1,(SndAliasLookup)(param_2->engineSustainSnd).name,0,1.0,
-               (param_1->audioState).inAirPitch);
+              (veh,(SndAliasLookup)(vehDef->engineSustainSnd).name,0,1.0,
+               (veh->audioState).inAirPitch);
   }
   return;
 }
@@ -695,35 +696,33 @@ void __cdecl VehicleAudio_EngineSustain_Start(VehicleClient *param_1,VehicleDef 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __cdecl
-VehicleAudio_EngineRampDown_Start(VehicleClient *param_1,VehicleDef *param_2,float param_3)
+void __cdecl VehicleAudio_EngineRampDown_Start(VehicleClient *veh,VehicleDef *vehDef,float frac)
 
 {
   int iVar1;
   int iVar2;
   
-  if (param_1 == (VehicleClient *)0x0) {
+  if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x1c4,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (param_2 == (VehicleDef *)0x0) {
+  if (vehDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x1c5,
                        ASSERT_TYPE_ASSERT,"(vehDef)","%s");
   }
-  if ((0.0 <= param_3) && (param_3 <= 1.0)) {
-    if ((param_2->engineRampDownSnd).name == (char *)0x0) {
-      VehicleAudio_EngineIdle_Start(param_1,param_2);
+  if ((0.0 <= frac) && (frac <= 1.0)) {
+    if ((vehDef->engineRampDownSnd).name == (char *)0x0) {
+      VehicleAudio_EngineIdle_Start(veh,vehDef);
     }
     else {
-      iVar1 = param_1->time;
-      iVar2 = param_2->engineRampDownLength;
-      (param_1->audioState).engineState = VEH_ENGINE_STATE_RAMPDOWN;
-      iVar2 = (int)((float)iVar2 * param_3);
-      (param_1->audioState).engineRampDownTime = (iVar1 - iVar2) + param_2->engineRampDownLength;
-      VehicleAudio_PlaySound
-                (param_1,(SndAliasLookup)(param_2->engineRampDownSnd).name,iVar2,1.0,1.0);
+      iVar1 = veh->time;
+      iVar2 = vehDef->engineRampDownLength;
+      (veh->audioState).engineState = VEH_ENGINE_STATE_RAMPDOWN;
+      iVar2 = (int)((float)iVar2 * frac);
+      (veh->audioState).engineRampDownTime = (iVar1 - iVar2) + vehDef->engineRampDownLength;
+      VehicleAudio_PlaySound(veh,(SndAliasLookup)(vehDef->engineRampDownSnd).name,iVar2,1.0,1.0);
     }
     return;
   }
@@ -753,63 +752,62 @@ VehicleAudio_EngineRampDown_Start(VehicleClient *param_1,VehicleDef *param_2,flo
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl VehicleAudio_PlayEngineBlendSounds(VehicleClient *param_1,VehicleDef *param_2)
+void __cdecl VehicleAudio_PlayEngineBlendSounds(VehicleClient *veh,VehicleDef *vehDef)
 
 {
   undefined1 auVar1 [16];
   undefined1 extraout_var [60];
   undefined1 auVar2 [64];
+  float max;
   float fVar3;
-  float fVar4;
-  undefined1 auVar5 [64];
+  undefined1 auVar4 [64];
   undefined1 extraout_var_00 [60];
   
-  if (param_1 == (VehicleClient *)0x0) {
+  if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x1f6,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (param_2 != (VehicleDef *)0x0) {
-    if (VEH_ENGINE_STATE_STARTUP < (param_1->audioState).engineState) {
-      if (param_2->engineSndSpeed < 0.001) {
+  if (vehDef != (VehicleDef *)0x0) {
+    if (VEH_ENGINE_STATE_STARTUP < (veh->audioState).engineState) {
+      if (vehDef->engineSndSpeed < 0.001) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x1fd
                            ,ASSERT_TYPE_ASSERT,"(engineSpeed >= 0.001f)",
                            "%s\n\tengineSpeed (%f) < EQUAL_EPSILON (%f) will result eventually in NaN\'s due to a divide by zero on the following line of code."
                           );
       }
-      fVar3 = 1.0;
-      fVar4 = 0.0;
-      auVar5._0_4_ = I_fclamp(ABS((param_1->localSpeed).v[0]) / param_2->engineSndSpeed,0.0,1.0);
-      auVar5._4_60_ = extraout_var;
-      auVar5 = ZEXT1664(auVar5._0_16_);
-      if ((param_2->type == VEH_TREADED) && (fVar4 < param_2->rotRate)) {
-        auVar2._0_4_ = I_fclamp(ABS((param_1->rotateSpeed).v[1]) / param_2->rotRate,0.0,fVar3);
+      max = 1.0;
+      fVar3 = 0.0;
+      auVar4._0_4_ = I_fclamp(ABS((veh->localSpeed).v[0]) / vehDef->engineSndSpeed,0.0,1.0);
+      auVar4._4_60_ = extraout_var;
+      auVar4 = ZEXT1664(auVar4._0_16_);
+      if ((vehDef->type == VEH_TREADED) && (fVar3 < vehDef->rotRate)) {
+        auVar2._0_4_ = I_fclamp(ABS((veh->rotateSpeed).v[1]) / vehDef->rotRate,0.0,max);
         auVar2._4_60_ = extraout_var_00;
-        auVar1 = vmaxss_avx(auVar2._0_16_,auVar5._0_16_);
-        auVar5 = ZEXT1664(auVar1);
+        auVar1 = vmaxss_avx(auVar2._0_16_,auVar4._0_16_);
+        auVar4 = ZEXT1664(auVar1);
       }
-      fVar4 = auVar5._0_4_;
-      if ((((param_2->idleLowSnd).name != (char *)0x0) &&
-          ((param_2->idleHighSnd).name != (char *)0x0)) ||
-         (((param_2->fallbackIdleLowSnd).name != (char *)0x0 &&
-          ((param_2->fallbackIdleHighSnd).name != (char *)0x0)))) {
+      fVar3 = auVar4._0_4_;
+      if ((((vehDef->idleLowSnd).name != (char *)0x0) && ((vehDef->idleHighSnd).name != (char *)0x0)
+          ) || (((vehDef->fallbackIdleLowSnd).name != (char *)0x0 &&
+                ((vehDef->fallbackIdleHighSnd).name != (char *)0x0)))) {
         VehicleAudio_PlayBlendedSound
-                  (param_1,(SndAliasLookup)(param_2->idleLowSnd).name,
-                   (SndAliasLookup)(param_2->idleHighSnd).name,
-                   (SndAliasLookup)(param_2->fallbackIdleLowSnd).name,
-                   (SndAliasLookup)(param_2->fallbackIdleHighSnd).name,fVar3 - fVar4,fVar3,fVar3);
-        fVar4 = auVar5._0_4_;
+                  (veh,(SndAliasLookup)(vehDef->idleLowSnd).name,
+                   (SndAliasLookup)(vehDef->idleHighSnd).name,
+                   (SndAliasLookup)(vehDef->fallbackIdleLowSnd).name,
+                   (SndAliasLookup)(vehDef->fallbackIdleHighSnd).name,max - fVar3,max,max);
+        fVar3 = auVar4._0_4_;
       }
-      if ((((param_2->engineLowSnd).name != (char *)0x0) &&
-          ((param_2->engineHighSnd).name != (char *)0x0)) ||
-         (((param_2->fallbackEngineLowSnd).name != (char *)0x0 &&
-          ((param_2->fallbackEngineHighSnd).name != (char *)0x0)))) {
+      if ((((vehDef->engineLowSnd).name != (char *)0x0) &&
+          ((vehDef->engineHighSnd).name != (char *)0x0)) ||
+         (((vehDef->fallbackEngineLowSnd).name != (char *)0x0 &&
+          ((vehDef->fallbackEngineHighSnd).name != (char *)0x0)))) {
         VehicleAudio_PlayBlendedSound
-                  (param_1,(SndAliasLookup)(param_2->engineLowSnd).name,
-                   (SndAliasLookup)(param_2->engineHighSnd).name,
-                   (SndAliasLookup)(param_2->fallbackEngineLowSnd).name,
-                   (SndAliasLookup)(param_2->fallbackEngineHighSnd).name,fVar4,fVar3,fVar3);
+                  (veh,(SndAliasLookup)(vehDef->engineLowSnd).name,
+                   (SndAliasLookup)(vehDef->engineHighSnd).name,
+                   (SndAliasLookup)(vehDef->fallbackEngineLowSnd).name,
+                   (SndAliasLookup)(vehDef->fallbackEngineHighSnd).name,fVar3,max,max);
       }
     }
     return;
@@ -841,8 +839,7 @@ void __cdecl VehicleAudio_PlayEngineBlendSounds(VehicleClient *param_1,VehicleDe
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 
-void __cdecl
-VehicleAudio_PlaySurfaceSounds(centity_t *param_1,VehicleClient *param_2,VehicleDef *param_3)
+void __cdecl VehicleAudio_PlaySurfaceSounds(centity_t *cent,VehicleClient *veh,VehicleDef *vehDef)
 
 {
   byte bVar1;
@@ -852,65 +849,65 @@ VehicleAudio_PlaySurfaceSounds(centity_t *param_1,VehicleClient *param_2,Vehicle
   float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
+  float max;
   undefined8 in_stack_ffffffffffffff98;
-  undefined4 uVar9;
+  undefined4 uVar8;
   undefined8 in_stack_ffffffffffffffa0;
-  undefined4 uVar10;
+  undefined4 uVar9;
   
-  uVar9 = (undefined4)((ulonglong)in_stack_ffffffffffffff98 >> 0x20);
-  uVar10 = (undefined4)((ulonglong)in_stack_ffffffffffffffa0 >> 0x20);
-  if (param_1 == (centity_t *)0x0) {
+  uVar8 = (undefined4)((ulonglong)in_stack_ffffffffffffff98 >> 0x20);
+  uVar9 = (undefined4)((ulonglong)in_stack_ffffffffffffffa0 >> 0x20);
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x23b,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (param_2 == (VehicleClient *)0x0) {
+  if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x23c,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (param_3 == (VehicleDef *)0x0) {
+  if (vehDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x23d,
                        ASSERT_TYPE_ASSERT,"(vehDef)","%s");
   }
-  uVar2 = (param_2->audioState).surfaceType;
-  if ((param_1->pose).field20_0xa0.vehicle.boneUsage == '\0') {
-    uVar2 = *(uchar *)((longlong)&(param_1->pose).field20_0xa0 + 0x40);
+  uVar2 = (veh->audioState).surfaceType;
+  if ((cent->pose).field20_0xa0.vehicle.boneUsage == '\0') {
+    uVar2 = *(uchar *)((longlong)&(cent->pose).field20_0xa0 + 0x40);
   }
-  (param_2->audioState).surfaceType = uVar2;
-  if ((uVar2 != '\0') && (param_3->surfaceSndName != (char *)0x0)) {
+  (veh->audioState).surfaceType = uVar2;
+  if ((uVar2 != '\0') && (vehDef->surfaceSndName != (char *)0x0)) {
     fVar7 = 0.0;
-    if (param_3->surfaceSndBlendSpeed <= 0.0) {
+    if (vehDef->surfaceSndBlendSpeed <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x24b,
                          ASSERT_TYPE_ASSERT,"(vehDef->surfaceSndBlendSpeed > 0.0f)","%s");
     }
-    if (param_3->slideBlendSpeed <= 0.0) {
+    if (vehDef->slideBlendSpeed <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x24c,
                          ASSERT_TYPE_ASSERT,"(vehDef->slideBlendSpeed > 0.0f)","%s");
     }
-    fVar8 = 1.0;
-    fVar5 = I_fclamp(ABS((param_2->localSpeed).v[0]) / param_3->surfaceSndBlendSpeed,0.0,1.0);
-    fVar6 = I_fclamp(ABS((param_2->localSpeed).v[1]) / param_3->slideBlendSpeed,0.0,fVar8);
-    fVar5 = fVar5 + fVar6 * param_3->slideVolume;
+    max = 1.0;
+    fVar5 = I_fclamp(ABS((veh->localSpeed).v[0]) / vehDef->surfaceSndBlendSpeed,0.0,1.0);
+    fVar6 = I_fclamp(ABS((veh->localSpeed).v[1]) / vehDef->slideBlendSpeed,0.0,max);
+    fVar5 = fVar5 + fVar6 * vehDef->slideVolume;
     if (fVar7 < fVar5) {
-      bVar1 = (param_2->audioState).surfaceType;
-      pSVar3 = SND_FindAlias(param_3->surfaceSndName);
+      bVar1 = (veh->audioState).surfaceType;
+      pSVar3 = SND_FindAlias(vehDef->surfaceSndName);
       if ((pSVar3 != (SndAliasList *)0x0) &&
          (((pSVar3->head->flags & 1) == 0 ||
-          (fVar5 = fVar5 * (param_2->audioState).spawnVolumeScale, fVar5 != fVar7)))) {
+          (fVar5 = fVar5 * (veh->audioState).spawnVolumeScale, fVar5 != fVar7)))) {
         if (((uint)fVar5 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",
                              0x73,ASSERT_TYPE_SANITY,"( !IS_NAN( volumeScale ) )","%s");
         }
-        pCVar4 = CgSoundSystem::GetSoundSystem(param_2->localClientNum);
+        pCVar4 = CgSoundSystem::GetSoundSystem(veh->localClientNum);
         (**(code **)(pCVar4->_padding_ + 0x48))
-                  (pCVar4,param_2->entIndex,&param_2->audioState,pSVar3,CONCAT44(uVar9,(uint)bVar1),
-                   CONCAT44(uVar10,fVar5),fVar8,0);
+                  (pCVar4,veh->entIndex,&veh->audioState,pSVar3,CONCAT44(uVar8,(uint)bVar1),
+                   CONCAT44(uVar9,fVar5),max,0);
       }
     }
   }
@@ -939,39 +936,38 @@ VehicleAudio_PlaySurfaceSounds(centity_t *param_1,VehicleClient *param_2,Vehicle
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl
-VehicleAudio_PlayTurretSounds(centity_t *param_1,VehicleClient *param_2,VehicleDef *param_3)
+void __cdecl VehicleAudio_PlayTurretSounds(centity_t *cent,VehicleClient *veh,VehicleDef *vehDef)
 
 {
   ulong64 *puVar1;
   bool bVar2;
-  LocalClientNum_t LVar3;
-  float fVar4;
-  undefined1 auVar5 [16];
+  LocalClientNum_t localClientNum;
+  float fVar3;
+  undefined1 auVar4 [16];
+  ulong64 uVar5;
   ulong64 uVar6;
-  ulong64 uVar7;
-  base_vec2_t<int> bVar8;
-  ulong64 uVar9;
-  bool bVar10;
-  uint uVar11;
-  int iVar12;
-  centity_t *pcVar13;
-  centity_t *pcVar14;
-  Weapon *pWVar15;
-  SndAliasLookup SVar16;
-  SndAliasLookup SVar17;
-  ClActiveClient *pCVar18;
-  longlong lVar19;
-  ulong64 *puVar20;
-  SndAliasLookup SVar21;
-  SndAliasLookup SVar22;
-  int *piVar23;
-  usercmd_s *puVar24;
-  float fVar25;
-  float fVar26;
-  undefined1 auVar27 [16];
-  undefined1 auVar28 [64];
-  undefined1 auVar29 [64];
+  base_vec2_t<int> bVar7;
+  ulong64 uVar8;
+  bool bVar9;
+  uint uVar10;
+  int iVar11;
+  centity_t *cent_00;
+  centity_t *pcVar12;
+  Weapon *r_weapon;
+  SndAliasLookup SVar13;
+  SndAliasLookup SVar14;
+  ClActiveClient *pCVar15;
+  longlong lVar16;
+  ulong64 *puVar17;
+  SndAliasLookup aliasLookup;
+  SndAliasLookup aliasLookup_00;
+  int *piVar18;
+  usercmd_s *puVar19;
+  float fVar20;
+  float fVar21;
+  undefined1 auVar22 [16];
+  undefined1 auVar23 [64];
+  undefined1 auVar24 [64];
   int local_198 [2];
   undefined8 local_190;
   ulong64 local_188 [19];
@@ -979,160 +975,160 @@ VehicleAudio_PlayTurretSounds(centity_t *param_1,VehicleClient *param_2,VehicleD
   char local_e9;
   
   local_190 = 0xfffffffffffffffe;
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x261,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (param_2 == (VehicleClient *)0x0) {
+  if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x262,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (param_3 == (VehicleDef *)0x0) {
+  if (vehDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x263,
                        ASSERT_TYPE_ASSERT,"(vehDef)","%s");
   }
-  SVar22.name = (param_3->turretSpinSnd).name;
-  SVar21.name = (param_3->turretStopSnd).name;
-  LVar3 = param_2->localClientNum;
-  auVar29 = ZEXT464(0x3f800000);
-  auVar28 = ZEXT1664(auVar29._0_16_);
-  bVar2 = (param_2->audioState).turretMoving;
-  pcVar13 = CG_Turret_GetTurretEnt(LVar3);
-  fVar25 = auVar28._0_4_;
-  if (pcVar13 != (centity_t *)0x0) {
-    pcVar14 = CG_Entity_GetLinkToParent(LVar3,pcVar13);
-    fVar25 = auVar28._0_4_;
-    if ((pcVar14 != (centity_t *)0x0) &&
-       ((pcVar14->nextState).number == (param_1->nextState).number)) {
-      if (CgWeaponMap::ms_instance[(int)LVar3] == (CgWeaponMap *)0x0) {
+  aliasLookup_00.name = (vehDef->turretSpinSnd).name;
+  aliasLookup.name = (vehDef->turretStopSnd).name;
+  localClientNum = veh->localClientNum;
+  auVar24 = ZEXT464(0x3f800000);
+  auVar23 = ZEXT1664(auVar24._0_16_);
+  bVar2 = (veh->audioState).turretMoving;
+  cent_00 = CG_Turret_GetTurretEnt(localClientNum);
+  fVar20 = auVar23._0_4_;
+  if (cent_00 != (centity_t *)0x0) {
+    pcVar12 = CG_Entity_GetLinkToParent(localClientNum,cent_00);
+    fVar20 = auVar23._0_4_;
+    if ((pcVar12 != (centity_t *)0x0) && ((pcVar12->nextState).number == (cent->nextState).number))
+    {
+      if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                            ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
       }
-      if ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)LVar3] == (BgWeaponMap *)0x0) {
+      if ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum] == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b6,
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      if (pcVar13 == (centity_t *)0xfffffffffffffe70) {
+      if (cent_00 == (centity_t *)0xfffffffffffffe70) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b7,
                            ASSERT_TYPE_ASSERT,"(es)","%s");
       }
-      pWVar15 = BgWeaponMap::GetWeapon
-                          ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)LVar3],
-                           (BgWeaponHandle)(pcVar13->nextState).weaponHandle.m_mapEntryId);
-      if (pWVar15->weaponIdx == 0) {
+      r_weapon = BgWeaponMap::GetWeapon
+                           ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],
+                            (BgWeaponHandle)(cent_00->nextState).weaponHandle.m_mapEntryId);
+      if (r_weapon->weaponIdx == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x278
                            ,ASSERT_TYPE_ASSERT,"(!BG_IsNullWeapon( turretWeap ))","%s");
       }
-      SVar16 = BG_TurretSpinSound(pWVar15,false);
-      SVar17 = BG_TurretStopSpinSound(pWVar15,false);
-      if (SVar16.name != (char *)0x0) {
-        SVar22 = SVar16;
+      SVar13 = BG_TurretSpinSound(r_weapon,false);
+      SVar14 = BG_TurretStopSpinSound(r_weapon,false);
+      if (SVar13.name != (char *)0x0) {
+        aliasLookup_00 = SVar13;
       }
-      if (SVar17.name != (char *)0x0) {
-        SVar21 = SVar17;
+      if (SVar14.name != (char *)0x0) {
+        aliasLookup = SVar14;
       }
-      pCVar18 = ClActiveClient::GetClient(LVar3);
-      uVar11 = ClActiveClient_GetCmdNumber(pCVar18);
-      pCVar18 = ClActiveClient::GetClient(LVar3);
-      iVar12 = ClActiveClient_GetCmdNumber(pCVar18);
-      local_198[0] = iVar12;
-      if (iVar12 < (int)uVar11) {
+      pCVar15 = ClActiveClient::GetClient(localClientNum);
+      uVar10 = ClActiveClient_GetCmdNumber(pCVar15);
+      pCVar15 = ClActiveClient::GetClient(localClientNum);
+      iVar11 = ClActiveClient_GetCmdNumber(pCVar15);
+      local_198[0] = iVar11;
+      if (iVar11 < (int)uVar10) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143cee128);
       }
-      if (((int)uVar11 <= iVar12 + -0x80) || ((int)uVar11 < 1)) {
-        piVar23 = local_198;
-        for (lVar19 = 4; lVar19 != 0; lVar19 = lVar19 + -1) {
-          *(undefined1 *)piVar23 = 0;
-          piVar23 = (int *)((longlong)piVar23 + 1);
+      if (((int)uVar10 <= iVar11 + -0x80) || ((int)uVar10 < 1)) {
+        piVar18 = local_198;
+        for (lVar16 = 4; lVar16 != 0; lVar16 = lVar16 + -1) {
+          *(undefined1 *)piVar18 = 0;
+          piVar18 = (int *)((longlong)piVar18 + 1);
         }
         return;
       }
-      puVar24 = pCVar18->cmds + (uVar11 & 0x7f);
-      piVar23 = local_198;
-      for (lVar19 = 4; lVar19 != 0; lVar19 = lVar19 + -1) {
-        *(undefined1 *)piVar23 = 0;
-        piVar23 = (int *)((longlong)piVar23 + 1);
+      puVar19 = pCVar15->cmds + (uVar10 & 0x7f);
+      piVar18 = local_198;
+      for (lVar16 = 4; lVar16 != 0; lVar16 = lVar16 + -1) {
+        *(undefined1 *)piVar18 = 0;
+        piVar18 = (int *)((longlong)piVar18 + 1);
       }
-      if (puVar24 == (usercmd_s *)0x0) {
+      if (puVar19 == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_active_client.h",0x181,
                            ASSERT_TYPE_ASSERT,"(requestedCmd)","%s");
       }
-      lVar19 = 2;
-      puVar20 = local_188;
+      lVar16 = 2;
+      puVar17 = local_188;
       do {
-        uVar6 = *(ulong64 *)&puVar24->stateFlags;
-        uVar7 = *(ulong64 *)&puVar24->commandTime;
-        bVar8 = (puVar24->angles).xy;
-        *puVar20 = puVar24->buttons;
-        puVar20[1] = uVar6;
-        puVar20[2] = uVar7;
-        *(base_vec2_t<int> *)(puVar20 + 3) = bVar8;
-        uVar6 = *(ulong64 *)((puVar24->weapon).stickerIndices + 1);
-        uVar7 = *(ulong64 *)&(puVar24->weapon).weaponOthers;
-        uVar9 = *(ulong64 *)((puVar24->weapon).weaponAttachments + 6);
-        puVar20[4] = *(ulong64 *)((longlong)&puVar24->angles + 8);
-        puVar20[5] = uVar6;
-        puVar20[6] = uVar7;
-        puVar20[7] = uVar9;
-        uVar6 = *(ulong64 *)((puVar24->weapon).attachmentVariationIndices + 9);
-        uVar7 = *(ulong64 *)((puVar24->weapon).attachmentVariationIndices + 0x11);
-        uVar9 = *(ulong64 *)((puVar24->weapon).attachmentVariationIndices + 0x19);
-        puVar20[8] = *(ulong64 *)((puVar24->weapon).attachmentVariationIndices + 1);
-        puVar20[9] = uVar6;
-        puVar20[10] = uVar7;
-        puVar20[0xb] = uVar9;
-        uVar6 = *(ulong64 *)((puVar24->offHand).stickerIndices + 3);
-        puVar20[0xc] = *(ulong64 *)&puVar24->offHand;
-        puVar20[0xd] = uVar6;
-        puVar1 = puVar20 + 0x10;
-        uVar6 = *(ulong64 *)((puVar24->offHand).weaponAttachments + 10);
-        puVar20[0xe] = *(ulong64 *)((puVar24->offHand).weaponAttachments + 2);
-        puVar20[0xf] = uVar6;
-        puVar24 = (usercmd_s *)((puVar24->offHand).attachmentVariationIndices + 5);
-        lVar19 = lVar19 + -1;
-        puVar20 = puVar1;
-      } while (lVar19 != 0);
-      *puVar1 = puVar24->buttons;
-      fVar25 = I_fclamp(ABS((float)(int)local_ea * 0.007874016),0.0,auVar29._0_4_);
-      fVar26 = I_fclamp(ABS((float)(int)local_e9 * 0.007874016),0.0,auVar29._0_4_);
-      fVar25 = SQRT(fVar25 * fVar25 + fVar26 * fVar26);
-      bVar10 = 0.1 < fVar25;
+        uVar5 = *(ulong64 *)&puVar19->stateFlags;
+        uVar6 = *(ulong64 *)&puVar19->commandTime;
+        bVar7 = (puVar19->angles).xy;
+        *puVar17 = puVar19->buttons;
+        puVar17[1] = uVar5;
+        puVar17[2] = uVar6;
+        *(base_vec2_t<int> *)(puVar17 + 3) = bVar7;
+        uVar5 = *(ulong64 *)((puVar19->weapon).stickerIndices + 1);
+        uVar6 = *(ulong64 *)&(puVar19->weapon).weaponOthers;
+        uVar8 = *(ulong64 *)((puVar19->weapon).weaponAttachments + 6);
+        puVar17[4] = *(ulong64 *)((longlong)&puVar19->angles + 8);
+        puVar17[5] = uVar5;
+        puVar17[6] = uVar6;
+        puVar17[7] = uVar8;
+        uVar5 = *(ulong64 *)((puVar19->weapon).attachmentVariationIndices + 9);
+        uVar6 = *(ulong64 *)((puVar19->weapon).attachmentVariationIndices + 0x11);
+        uVar8 = *(ulong64 *)((puVar19->weapon).attachmentVariationIndices + 0x19);
+        puVar17[8] = *(ulong64 *)((puVar19->weapon).attachmentVariationIndices + 1);
+        puVar17[9] = uVar5;
+        puVar17[10] = uVar6;
+        puVar17[0xb] = uVar8;
+        uVar5 = *(ulong64 *)((puVar19->offHand).stickerIndices + 3);
+        puVar17[0xc] = *(ulong64 *)&puVar19->offHand;
+        puVar17[0xd] = uVar5;
+        puVar1 = puVar17 + 0x10;
+        uVar5 = *(ulong64 *)((puVar19->offHand).weaponAttachments + 10);
+        puVar17[0xe] = *(ulong64 *)((puVar19->offHand).weaponAttachments + 2);
+        puVar17[0xf] = uVar5;
+        puVar19 = (usercmd_s *)((puVar19->offHand).attachmentVariationIndices + 5);
+        lVar16 = lVar16 + -1;
+        puVar17 = puVar1;
+      } while (lVar16 != 0);
+      *puVar1 = puVar19->buttons;
+      fVar20 = I_fclamp(ABS((float)(int)local_ea * 0.007874016),0.0,auVar24._0_4_);
+      fVar21 = I_fclamp(ABS((float)(int)local_e9 * 0.007874016),0.0,auVar24._0_4_);
+      fVar20 = SQRT(fVar20 * fVar20 + fVar21 * fVar21);
+      bVar9 = 0.1 < fVar20;
       goto LAB_141d84751;
     }
   }
-  fVar26 = ((param_1->prevState).u.vehicle.gunPitch - (param_1->nextState).lerp.u.vehicle.gunPitch)
-           * 0.0027777778;
-  auVar27._0_12_ = ZEXT812(0);
-  auVar27._12_4_ = 0;
-  fVar4 = ((param_1->prevState).u.actor.pupilDiameter -
-          (param_1->nextState).lerp.u.actor.pupilDiameter) * 0.0027777778;
-  auVar5 = vroundss_avx(auVar27,ZEXT416((uint)(fVar4 + 0.5)),1);
-  auVar27 = vroundss_avx(auVar27,ZEXT416((uint)(fVar26 + 0.5)),1);
-  if ((0.5 < ABS((fVar26 - auVar27._0_4_) * 360.0)) || (0.5 < ABS((fVar4 - auVar5._0_4_) * 360.0)))
+  fVar21 = ((cent->prevState).u.vehicle.gunPitch - (cent->nextState).lerp.u.vehicle.gunPitch) *
+           0.0027777778;
+  auVar22._0_12_ = ZEXT812(0);
+  auVar22._12_4_ = 0;
+  fVar3 = ((cent->prevState).u.actor.pupilDiameter - (cent->nextState).lerp.u.actor.pupilDiameter) *
+          0.0027777778;
+  auVar4 = vroundss_avx(auVar22,ZEXT416((uint)(fVar3 + 0.5)),1);
+  auVar22 = vroundss_avx(auVar22,ZEXT416((uint)(fVar21 + 0.5)),1);
+  if ((0.5 < ABS((fVar21 - auVar22._0_4_) * 360.0)) || (0.5 < ABS((fVar3 - auVar4._0_4_) * 360.0)))
   {
-    bVar10 = true;
+    bVar9 = true;
   }
   else {
-    bVar10 = false;
+    bVar9 = false;
   }
 LAB_141d84751:
-  fVar26 = auVar29._0_4_;
-  (param_2->audioState).turretMoving = bVar10;
-  if ((SVar22.name != (char *)0x0) && (bVar10 != false)) {
-    VehicleAudio_PlaySound(param_2,SVar22,0,fVar25,fVar26);
-    fVar26 = auVar29._0_4_;
+  fVar21 = auVar24._0_4_;
+  (veh->audioState).turretMoving = bVar9;
+  if ((aliasLookup_00.name != (char *)0x0) && (bVar9 != false)) {
+    VehicleAudio_PlaySound(veh,aliasLookup_00,0,fVar20,fVar21);
+    fVar21 = auVar24._0_4_;
   }
-  if (((SVar21.name != (char *)0x0) && (bVar2 != false)) &&
-     ((param_2->audioState).turretMoving == false)) {
-    VehicleAudio_PlaySound(param_2,SVar21,0,fVar26,fVar26);
+  if (((aliasLookup.name != (char *)0x0) && (bVar2 != false)) &&
+     ((veh->audioState).turretMoving == false)) {
+    VehicleAudio_PlaySound(veh,aliasLookup,0,fVar21,fVar21);
   }
   return;
 }
@@ -1140,32 +1136,31 @@ LAB_141d84751:
 
 // 141D825F0  GetAudioBlendCurvePointMinMax  (cgame/cg_vehicle_audio.cpp:690)
 
-float __cdecl
-GetAudioBlendCurvePointMinMax(float param_1,float *param_2,float param_3,float param_4)
+float __cdecl GetAudioBlendCurvePointMinMax(float value,float *blendCurve,float minVal,float maxVal)
 
 {
   int iVar1;
   float fVar2;
   float fVar3;
   
-  iVar1 = (int)(param_1 * 4.0);
+  iVar1 = (int)(value * 4.0);
   if (3 < iVar1) {
     iVar1 = 3;
   }
   if (iVar1 < 0) {
     iVar1 = 0;
   }
-  fVar2 = param_1 * 4.0 - (float)iVar1;
-  if (param_2[5] <= 0.001) {
+  fVar2 = value * 4.0 - (float)iVar1;
+  if (blendCurve[5] <= 0.001) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x2b5,
                        ASSERT_TYPE_ASSERT,
                        "(blendCurve[HFD_AUDIO_MAX_BLEND_POINTS_PLUS_TWO - 1] > 0.001f)","%s");
   }
   fVar3 = 1.0;
-  fVar2 = I_fclamp(((1.0 - fVar2) * param_2[iVar1] + fVar2 * param_2[(longlong)iVar1 + 1]) /
-                   param_2[5],0.0,1.0);
-  return (fVar3 - fVar2) * param_3 + fVar2 * param_4;
+  fVar2 = I_fclamp(((1.0 - fVar2) * blendCurve[iVar1] + fVar2 * blendCurve[(longlong)iVar1 + 1]) /
+                   blendCurve[5],0.0,1.0);
+  return (fVar3 - fVar2) * minVal + fVar2 * maxVal;
 }
 
 
@@ -1238,34 +1233,34 @@ GetAudioBlendCurvePointMinMax(float param_1,float *param_2,float param_3,float p
 
 bool __cdecl
 CG_VehicleAudio_UpdateNonRevAudio
-          (centity_t *param_1,VehicleClient *param_2,VehicleDef *param_3,tmat33_t<vec3_t> *param_4)
+          (centity_t *cent,VehicleClient *veh,VehicleDef *vehDef,tmat33_t<vec3_t> *vehicleAudioAxis)
 
 {
-  LocalClientNum_t LVar1;
-  undefined1 auVar2 [16];
+  LocalClientNum_t localClientNum;
+  undefined1 auVar1 [16];
+  dvar_t *pdVar2;
   dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  char cVar6;
-  byte bVar7;
-  cg_t *pcVar8;
-  CgVehicleSystem *pCVar9;
+  bool bVar4;
+  char cVar5;
+  byte bVar6;
+  cg_t *pcVar7;
+  CgVehicleSystem *pCVar8;
   BgVehiclePhysicsManager *this;
-  BgVehiclePhysics *pBVar10;
-  SndAliasList *pSVar11;
-  byte bVar12;
-  byte *pbVar13;
-  uint uVar14;
+  BgVehiclePhysics *pBVar9;
+  SndAliasList *pSVar10;
+  byte bVar11;
+  byte *pbVar12;
+  uint uVar13;
+  float fVar14;
   float fVar15;
   float fVar16;
   float fVar17;
   float fVar18;
+  float minVal;
   float fVar19;
-  float fVar20;
-  float fVar21;
-  undefined1 auVar22 [64];
-  undefined1 auVar23 [64];
-  float fVar24;
+  undefined1 auVar20 [64];
+  undefined1 auVar21 [64];
+  float fVar22;
   undefined1 auStackY_148 [32];
   float local_e8;
   char local_e4;
@@ -1278,353 +1273,349 @@ CG_VehicleAudio_UpdateNonRevAudio
   ulonglong local_c0;
   
   local_c0 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x2bd,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (param_2 == (VehicleClient *)0x0) {
+  if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x2be,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (param_3 == (VehicleDef *)0x0) {
+  if (vehDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x2bf,
                        ASSERT_TYPE_ASSERT,"(vehDef)","%s");
   }
-  bVar5 = BGVehicles::PhysicsIsValid(param_2->physicsId);
-  if (!bVar5) {
-    return bVar5;
+  bVar4 = BGVehicles::PhysicsIsValid(veh->physicsId);
+  if (!bVar4) {
+    return bVar4;
   }
-  LVar1 = param_2->localClientNum;
-  pcVar8 = CG_GetLocalClientGlobals(LVar1);
-  pCVar9 = CgVehicleSystem::GetVehicleSystem(LVar1);
-  this = (BgVehiclePhysicsManager *)(**(code **)(pCVar9->_padding_ + 0x170))(pCVar9);
-  pBVar10 = BgVehiclePhysicsManager::GetObjectById(this,param_2->physicsId);
-  cVar6 = (**(code **)(pBVar10->_padding_ + 0x48))(pBVar10,10);
-  if (cVar6 == '\0') {
+  localClientNum = veh->localClientNum;
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
+  pCVar8 = CgVehicleSystem::GetVehicleSystem(localClientNum);
+  this = (BgVehiclePhysicsManager *)(**(code **)(pCVar8->_padding_ + 0x170))(pCVar8);
+  pBVar9 = BgVehiclePhysicsManager::GetObjectById(this,veh->physicsId);
+  cVar5 = (**(code **)(pBVar9->_padding_ + 0x48))(pBVar9,10);
+  if (cVar5 == '\0') {
     return false;
   }
-  pbVar13 = (byte *)(param_3->mainRotorOperatingRpmSnd).name;
-  uVar14 = 0;
-  if ((pbVar13 != (byte *)0x0) && (bVar7 = *pbVar13, bVar7 != 0)) {
-    uVar14 = 0x1505;
+  pbVar12 = (byte *)(vehDef->mainRotorOperatingRpmSnd).name;
+  uVar13 = 0;
+  if ((pbVar12 != (byte *)0x0) && (bVar6 = *pbVar12, bVar6 != 0)) {
+    uVar13 = 0x1505;
     do {
-      pbVar13 = pbVar13 + 1;
-      bVar12 = bVar7 | 0x20;
-      if (0x19 < (int)(char)bVar7 - 0x41U) {
-        bVar12 = bVar7;
+      pbVar12 = pbVar12 + 1;
+      bVar11 = bVar6 | 0x20;
+      if (0x19 < (int)(char)bVar6 - 0x41U) {
+        bVar11 = bVar6;
       }
-      uVar14 = uVar14 * 0x1003f + (int)(char)bVar12;
-      bVar7 = *pbVar13;
-    } while (bVar7 != 0);
-    if (uVar14 == 0) {
-      uVar14 = 1;
+      uVar13 = uVar13 * 0x1003f + (int)(char)bVar11;
+      bVar6 = *pbVar12;
+    } while (bVar6 != 0);
+    if (uVar13 == 0) {
+      uVar13 = 1;
     }
   }
-  pSVar11 = SND_FindAliasFromId(uVar14);
-  if (pSVar11 == (SndAliasList *)0x0) {
+  pSVar10 = SND_FindAliasFromId(uVar13);
+  if (pSVar10 == (SndAliasList *)0x0) {
     return false;
   }
-  (**(code **)(pBVar10->_padding_ + 0x148))(pBVar10,LVar1,pcVar8->oldTime,&local_e0);
-  pdVar3 = DCONST_DVARVEC3_vehAudio_remoteClientLocalRotorOffset;
-  if (pBVar10->m_playerControlled == false) {
+  (**(code **)(pBVar9->_padding_ + 0x148))(pBVar9,localClientNum,pcVar7->oldTime,&local_e0);
+  pdVar2 = DCONST_DVARVEC3_vehAudio_remoteClientLocalRotorOffset;
+  if (pBVar9->m_playerControlled == false) {
     if (DCONST_DVARVEC3_vehAudio_remoteClientLocalRotorOffset == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2de,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARVEC3_vehAudio_remoteClientLocalRotorOffset);
-    fVar15 = (pdVar3->current).value;
-    fVar21 = *(float *)((longlong)&pdVar3->current + 4);
-    fVar24 = *(float *)((longlong)&pdVar3->current + 8);
+    fVar14 = (pdVar2->current).value;
+    fVar19 = *(float *)((longlong)&pdVar2->current + 4);
+    fVar22 = *(float *)((longlong)&pdVar2->current + 8);
     local_d0.v[0] =
-         fVar21 * param_4->m[1].v[0] + fVar15 * *(float *)param_4 + fVar24 * param_4->m[2].v[0] +
-         (param_2->audioState).entOrigin.v[0];
+         fVar19 * vehicleAudioAxis->m[1].v[0] + fVar14 * *(float *)vehicleAudioAxis +
+         fVar22 * vehicleAudioAxis->m[2].v[0] + (veh->audioState).entOrigin.v[0];
     local_d0.v[1] =
-         fVar21 * (param_4->_s_1).row1.v[1] + fVar15 * (param_4->_s_1).row0.v[1] +
-         fVar24 * (param_4->_s_1).row2.v[1] + (param_2->audioState).entOrigin.v[1];
+         fVar19 * (vehicleAudioAxis->_s_1).row1.v[1] + fVar14 * (vehicleAudioAxis->_s_1).row0.v[1] +
+         fVar22 * (vehicleAudioAxis->_s_1).row2.v[1] + (veh->audioState).entOrigin.v[1];
     local_d0.v[2] =
-         fVar21 * (param_4->_s_1).row1.v[2] + fVar15 * (param_4->_s_1).row0.v[2] +
-         fVar24 * (param_4->_s_1).row2.v[2] + (param_2->audioState).entOrigin.v[2];
+         fVar19 * (vehicleAudioAxis->_s_1).row1.v[2] + fVar14 * (vehicleAudioAxis->_s_1).row0.v[2] +
+         fVar22 * (vehicleAudioAxis->_s_1).row2.v[2] + (veh->audioState).entOrigin.v[2];
   }
   local_d4 = ABS(local_d4);
-  (param_2->audioState).inAirPitch = local_e8;
-  fVar15 = FD_ComputeExpo(local_d8 - 0.6,0.5);
+  (veh->audioState).inAirPitch = local_e8;
+  fVar14 = FD_ComputeExpo(local_d8 - 0.6,0.5);
   local_d8 = powf(ABS(local_d8),0.1);
   local_e0 = powf(local_e0,4.0);
-  fVar21 = 1.0;
-  if (((param_3->physicsHeliStartup).name != (char *)0x0) && (local_e4 != '\0')) {
-    uVar14 = param_2->flags;
-    if ((uVar14 & 0x20) == 0) {
-      VehicleAudio_PlaySound(param_2,(SndAliasLookup)(param_3->physicsHeliStartup).name,0,1.0,1.0);
-      uVar14 = param_2->flags;
+  fVar19 = 1.0;
+  if (((vehDef->physicsHeliStartup).name != (char *)0x0) && (local_e4 != '\0')) {
+    uVar13 = veh->flags;
+    if ((uVar13 & 0x20) == 0) {
+      VehicleAudio_PlaySound(veh,(SndAliasLookup)(vehDef->physicsHeliStartup).name,0,1.0,1.0);
+      uVar13 = veh->flags;
     }
-    param_2->flags = uVar14 & 0xffffffdf;
-    if ((param_3->physicsHeliShutdown).name == (char *)0x0) goto LAB_141d7ff7b;
-    VehicleAudio_StopSound(param_2,(SndAliasLookup)(param_3->physicsHeliShutdown).name);
+    veh->flags = uVar13 & 0xffffffdf;
+    if ((vehDef->physicsHeliShutdown).name == (char *)0x0) goto LAB_141d7ff7b;
+    VehicleAudio_StopSound(veh,(SndAliasLookup)(vehDef->physicsHeliShutdown).name);
   }
-  if (((param_3->physicsHeliShutdown).name != (char *)0x0) && (local_e3 != '\0')) {
-    VehicleAudio_PlaySound
-              (param_2,(SndAliasLookup)(param_3->physicsHeliShutdown).name,0,fVar21,fVar21);
-    if ((param_3->physicsHeliStartup).name != (char *)0x0) {
-      VehicleAudio_StopSound(param_2,(SndAliasLookup)(param_3->physicsHeliStartup).name);
+  if (((vehDef->physicsHeliShutdown).name != (char *)0x0) && (local_e3 != '\0')) {
+    VehicleAudio_PlaySound(veh,(SndAliasLookup)(vehDef->physicsHeliShutdown).name,0,fVar19,fVar19);
+    if ((vehDef->physicsHeliStartup).name != (char *)0x0) {
+      VehicleAudio_StopSound(veh,(SndAliasLookup)(vehDef->physicsHeliStartup).name);
     }
-    param_2->flags = param_2->flags | 0x20;
+    veh->flags = veh->flags | 0x20;
   }
 LAB_141d7ff7b:
-  fVar24 = 0.001;
+  fVar22 = 0.001;
   if (local_e8 <= 0.001) {
-    param_2->flags = param_2->flags | 0x22;
+    veh->flags = veh->flags | 0x22;
   }
   else {
-    param_2->flags = param_2->flags & 0xfffffffd;
-    (param_2->audioState).engineState = VEH_ENGINE_STATE_SUSTAIN;
-    if ((param_3->mainRotorLowRpmSnd).name != (char *)0x0) {
-      fVar16 = Dvar_GetFloat_Internal_DebugName
+    veh->flags = veh->flags & 0xfffffffd;
+    (veh->audioState).engineState = VEH_ENGINE_STATE_SUSTAIN;
+    if ((vehDef->mainRotorLowRpmSnd).name != (char *)0x0) {
+      fVar15 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_main_low_rpm_volume_max,
                           "fd_helicopter_audio_main_low_rpm_volume_max");
-      fVar17 = Dvar_GetFloat_Internal_DebugName
+      fVar16 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_main_low_rpm_volume_min,
                           "fd_helicopter_audio_main_low_rpm_volume_min");
-      fVar16 = GetAudioBlendCurvePointMinMax(local_e8,sBlendCurveMainRotorVolumeLow,fVar17,fVar16);
-      if (fVar24 < fVar16) {
-        fVar17 = Dvar_GetFloat_Internal_DebugName
+      fVar15 = GetAudioBlendCurvePointMinMax(local_e8,sBlendCurveMainRotorVolumeLow,fVar16,fVar15);
+      if (fVar22 < fVar15) {
+        fVar16 = Dvar_GetFloat_Internal_DebugName
                            (DVARFLT_fd_helicopter_audio_main_low_rpm_pitch_max,
                             "fd_helicopter_audio_main_low_rpm_pitch_max");
-        fVar18 = Dvar_GetFloat_Internal_DebugName
+        fVar17 = Dvar_GetFloat_Internal_DebugName
                            (DVARFLT_fd_helicopter_audio_main_low_rpm_pitch_min,
                             "fd_helicopter_audio_main_low_rpm_pitch_min");
-        fVar17 = GetAudioBlendCurvePointMinMax(local_e8,sBlendCurveMainRotorPitchLow,fVar18,fVar17);
+        fVar16 = GetAudioBlendCurvePointMinMax(local_e8,sBlendCurveMainRotorPitchLow,fVar17,fVar16);
         VehicleAudio_PlaySound
-                  (param_2,(SndAliasLookup)(param_3->mainRotorLowRpmSnd).name,0,fVar16,fVar17);
+                  (veh,(SndAliasLookup)(vehDef->mainRotorLowRpmSnd).name,0,fVar15,fVar16);
       }
     }
-    pdVar3 = DVARFLT_fd_helicopter_audio_main_effort_rpm_volume_max;
+    pdVar2 = DVARFLT_fd_helicopter_audio_main_effort_rpm_volume_max;
     if (DVARFLT_fd_helicopter_audio_main_effort_rpm_volume_max == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_fd_helicopter_audio_main_effort_rpm_volume_max);
-    pdVar4 = DVARFLT_fd_helicopter_audio_main_effort_rpm_volume_min;
-    fVar16 = (pdVar3->current).value;
+    pdVar3 = DVARFLT_fd_helicopter_audio_main_effort_rpm_volume_min;
+    fVar15 = (pdVar2->current).value;
     if (DVARFLT_fd_helicopter_audio_main_effort_rpm_volume_min == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_fd_helicopter_audio_main_effort_rpm_volume_min);
-    pdVar3 = DVARFLT_fd_helicopter_audio_min_rpm_to_allow_effort;
-    fVar17 = (pdVar4->current).value;
+    pdVar2 = DVARFLT_fd_helicopter_audio_min_rpm_to_allow_effort;
+    fVar16 = (pdVar3->current).value;
     if (DVARFLT_fd_helicopter_audio_min_rpm_to_allow_effort == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
-    fVar19 = local_d4;
+    fVar18 = local_d4;
     Dvar_CheckFrontendServerThread(DVARFLT_fd_helicopter_audio_min_rpm_to_allow_effort);
-    fVar18 = (pdVar3->current).value;
-    fVar16 = GetAudioBlendCurvePointMinMax(fVar19,sBlendCurveMainRotorVolumeEffort,fVar17,fVar16);
-    fVar16 = (float)(fVar18 < local_e8) * fVar16 * local_e8;
-    if ((param_3->mainRotorOperatingRpmSnd).name != (char *)0x0) {
-      fVar17 = Dvar_GetFloat_Internal_DebugName
+    fVar17 = (pdVar2->current).value;
+    fVar15 = GetAudioBlendCurvePointMinMax(fVar18,sBlendCurveMainRotorVolumeEffort,fVar16,fVar15);
+    fVar15 = (float)(fVar17 < local_e8) * fVar15 * local_e8;
+    if ((vehDef->mainRotorOperatingRpmSnd).name != (char *)0x0) {
+      fVar16 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_main_operating_rpm_volume_max,
                           "fd_helicopter_audio_main_operating_rpm_volume_max");
-      fVar18 = Dvar_GetFloat_Internal_DebugName
+      fVar17 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_main_operating_rpm_volume_min,
                           "fd_helicopter_audio_main_operating_rpm_volume_min");
-      fVar17 = GetAudioBlendCurvePointMinMax(local_e8,sBlendCurveMainRotorVolumeHigh,fVar18,fVar17);
-      fVar17 = I_fclamp(fVar17 - fVar16,0.0,fVar21);
-      if (fVar24 < fVar17) {
-        fVar18 = Dvar_GetFloat_Internal_DebugName
+      fVar16 = GetAudioBlendCurvePointMinMax(local_e8,sBlendCurveMainRotorVolumeHigh,fVar17,fVar16);
+      fVar16 = I_fclamp(fVar16 - fVar15,0.0,fVar19);
+      if (fVar22 < fVar16) {
+        fVar17 = Dvar_GetFloat_Internal_DebugName
                            (DVARFLT_fd_helicopter_audio_main_operating_rpm_pitch_max,
                             "fd_helicopter_audio_main_operating_rpm_pitch_max");
-        fVar19 = Dvar_GetFloat_Internal_DebugName
+        fVar18 = Dvar_GetFloat_Internal_DebugName
                            (DVARFLT_fd_helicopter_audio_main_operating_rpm_pitch_min,
                             "fd_helicopter_audio_main_operating_rpm_pitch_min");
-        fVar18 = GetAudioBlendCurvePointMinMax(local_e8,sBlendCurveMainRotorPitchHigh,fVar19,fVar18)
+        fVar17 = GetAudioBlendCurvePointMinMax(local_e8,sBlendCurveMainRotorPitchHigh,fVar18,fVar17)
         ;
         VehicleAudio_PlaySound
-                  (param_2,(SndAliasLookup)(param_3->mainRotorOperatingRpmSnd).name,0,fVar17,fVar18)
-        ;
+                  (veh,(SndAliasLookup)(vehDef->mainRotorOperatingRpmSnd).name,0,fVar16,fVar17);
       }
     }
-    if ((param_3->mainRotorOperatingEffortSnd).name != (char *)0x0) {
-      fVar19 = Dvar_GetFloat_Internal_DebugName
+    if ((vehDef->mainRotorOperatingEffortSnd).name != (char *)0x0) {
+      fVar18 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_main_effort_rpm_pitch_max,
                           "fd_helicopter_audio_main_effort_rpm_pitch_max");
-      fVar20 = Dvar_GetFloat_Internal_DebugName
+      minVal = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_main_effort_rpm_pitch_min,
                           "fd_helicopter_audio_main_effort_rpm_pitch_min");
-      fVar18 = local_e8;
-      fVar17 = Dvar_GetFloat_Internal_DebugName
+      fVar17 = local_e8;
+      fVar16 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_pitch_throttle_decrease,
                           "fd_helicopter_audio_pitch_throttle_decrease");
-      fVar17 = fVar21 - fVar17 * local_e0;
-      fVar18 = GetAudioBlendCurvePointMinMax(fVar18,sBlendCurveMainRotorPitchHigh,fVar20,fVar19);
-      if (fVar24 < fVar16) {
+      fVar16 = fVar19 - fVar16 * local_e0;
+      fVar17 = GetAudioBlendCurvePointMinMax(fVar17,sBlendCurveMainRotorPitchHigh,minVal,fVar18);
+      if (fVar22 < fVar15) {
         VehicleAudio_PlaySound
-                  (param_2,(SndAliasLookup)(param_3->mainRotorOperatingEffortSnd).name,0,fVar16,
-                   fVar18 * fVar17);
+                  (veh,(SndAliasLookup)(vehDef->mainRotorOperatingEffortSnd).name,0,fVar15,
+                   fVar17 * fVar16);
       }
     }
-    if ((param_3->turbineLowRpmSnd).name != (char *)0x0) {
-      fVar16 = Dvar_GetFloat_Internal_DebugName
+    if ((vehDef->turbineLowRpmSnd).name != (char *)0x0) {
+      fVar15 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_turbine_low_rpm_volume_max,
                           "fd_helicopter_audio_turbine_low_rpm_volume_max");
-      fVar17 = Dvar_GetFloat_Internal_DebugName
+      fVar16 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_turbine_low_rpm_volume_min,
                           "fd_helicopter_audio_turbine_low_rpm_volume_min");
-      fVar16 = GetAudioBlendCurvePointMinMax(local_dc,sBlendCurveVolumeTurbineLow,fVar17,fVar16);
-      fVar17 = Dvar_GetFloat_Internal_DebugName
+      fVar15 = GetAudioBlendCurvePointMinMax(local_dc,sBlendCurveVolumeTurbineLow,fVar16,fVar15);
+      fVar16 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_turbine_low_rpm_pitch_max,
                           "fd_helicopter_audio_turbine_low_rpm_pitch_max");
-      fVar18 = Dvar_GetFloat_Internal_DebugName
+      fVar17 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_turbine_low_rpm_pitch_min,
                           "fd_helicopter_audio_turbine_low_rpm_pitch_min");
-      fVar17 = GetAudioBlendCurvePointMinMax(local_dc,sBlendCurveMainRotorPitchLow,fVar18,fVar17);
-      if (fVar24 < fVar16) {
-        VehicleAudio_PlaySound
-                  (param_2,(SndAliasLookup)(param_3->turbineLowRpmSnd).name,0,fVar16,fVar17);
+      fVar16 = GetAudioBlendCurvePointMinMax(local_dc,sBlendCurveMainRotorPitchLow,fVar17,fVar16);
+      if (fVar22 < fVar15) {
+        VehicleAudio_PlaySound(veh,(SndAliasLookup)(vehDef->turbineLowRpmSnd).name,0,fVar15,fVar16);
       }
     }
-    if ((param_3->turbineOperatingRpmSnd).name != (char *)0x0) {
-      fVar16 = Dvar_GetFloat_Internal_DebugName
+    if ((vehDef->turbineOperatingRpmSnd).name != (char *)0x0) {
+      fVar15 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_turbine_operating_rpm_volume_max,
                           "fd_helicopter_audio_turbine_operating_rpm_volume_max");
-      fVar17 = Dvar_GetFloat_Internal_DebugName
+      fVar16 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_turbine_operating_rpm_volume_min,
                           "fd_helicopter_audio_turbine_operating_rpm_volume_min");
-      fVar16 = GetAudioBlendCurvePointMinMax(local_dc,sBlendCurveVolumeTurbineHigh,fVar17,fVar16);
-      fVar17 = Dvar_GetFloat_Internal_DebugName
+      fVar15 = GetAudioBlendCurvePointMinMax(local_dc,sBlendCurveVolumeTurbineHigh,fVar16,fVar15);
+      fVar16 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_turbine_operating_rpm_pitch_max,
                           "fd_helicopter_audio_turbine_operating_rpm_pitch_max");
-      fVar18 = Dvar_GetFloat_Internal_DebugName
+      fVar17 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_turbine_operating_rpm_pitch_min,
                           "fd_helicopter_audio_turbine_operating_rpm_pitch_min");
-      fVar17 = GetAudioBlendCurvePointMinMax(local_dc,sBlendCurveMainRotorPitchHigh,fVar18,fVar17);
-      if (fVar24 < fVar16) {
-        fVar18 = Dvar_GetFloat_Internal_DebugName
+      fVar16 = GetAudioBlendCurvePointMinMax(local_dc,sBlendCurveMainRotorPitchHigh,fVar17,fVar16);
+      if (fVar22 < fVar15) {
+        fVar17 = Dvar_GetFloat_Internal_DebugName
                            (DVARFLT_fd_helicopter_audio_volume_throttle_increase,
                             "fd_helicopter_audio_volume_throttle_increase");
-        fVar16 = (fVar18 * local_e0 + fVar21) * fVar16;
-        fVar18 = Dvar_GetFloat_Internal_DebugName
+        fVar15 = (fVar17 * local_e0 + fVar19) * fVar15;
+        fVar17 = Dvar_GetFloat_Internal_DebugName
                            (DVARFLT_fd_helicopter_audio_pitch_throttle_decrease,
                             "fd_helicopter_audio_pitch_throttle_decrease");
         VehicleAudio_PlaySound
-                  (param_2,(SndAliasLookup)(param_3->turbineOperatingRpmSnd).name,0,fVar16,
-                   (fVar21 - fVar18 * local_e0) * fVar17);
+                  (veh,(SndAliasLookup)(vehDef->turbineOperatingRpmSnd).name,0,fVar15,
+                   (fVar19 - fVar17 * local_e0) * fVar16);
       }
     }
-    if ((param_3->tailRotorLowRpmSnd).name != (char *)0x0) {
-      fVar16 = Dvar_GetFloat_Internal_DebugName
+    if ((vehDef->tailRotorLowRpmSnd).name != (char *)0x0) {
+      fVar15 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_tail_low_rpm_volume_max,
                           "fd_helicopter_audio_tail_low_rpm_volume_max");
-      fVar17 = Dvar_GetFloat_Internal_DebugName
+      fVar16 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_tail_low_rpm_volume_min,
                           "fd_helicopter_audio_tail_low_rpm_volume_min");
-      fVar16 = GetAudioBlendCurvePointMinMax(local_e8,sBlendCurveTailRotorVolumeLow,fVar17,fVar16);
-      fVar17 = Dvar_GetFloat_Internal_DebugName
+      fVar15 = GetAudioBlendCurvePointMinMax(local_e8,sBlendCurveTailRotorVolumeLow,fVar16,fVar15);
+      fVar16 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_tail_low_rpm_pitch_max,
                           "fd_helicopter_audio_tail_low_rpm_pitch_max");
-      fVar18 = Dvar_GetFloat_Internal_DebugName
+      fVar17 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_tail_low_rpm_pitch_min,
                           "fd_helicopter_audio_tail_low_rpm_pitch_min");
-      fVar17 = GetAudioBlendCurvePointMinMax(local_e8,sBlendCurveTailRotorPitchLow,fVar18,fVar17);
-      if (fVar24 < fVar16) {
+      fVar16 = GetAudioBlendCurvePointMinMax(local_e8,sBlendCurveTailRotorPitchLow,fVar17,fVar16);
+      if (fVar22 < fVar15) {
         VehicleAudio_PlaySoundPosition
-                  (param_2,(SndAliasLookup)(param_3->tailRotorLowRpmSnd).name,0,fVar16,fVar17,
-                   &local_d0);
+                  (veh,(SndAliasLookup)(vehDef->tailRotorLowRpmSnd).name,0,fVar15,fVar16,&local_d0);
       }
     }
-    pdVar3 = DVARFLT_fd_helicopter_audio_tail_effort_rpm_volume_max;
+    pdVar2 = DVARFLT_fd_helicopter_audio_tail_effort_rpm_volume_max;
     if (DVARFLT_fd_helicopter_audio_tail_effort_rpm_volume_max == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_fd_helicopter_audio_tail_effort_rpm_volume_max);
-    pdVar4 = DVARFLT_fd_helicopter_audio_tail_effort_rpm_volume_min;
-    fVar16 = (pdVar3->current).value;
+    pdVar3 = DVARFLT_fd_helicopter_audio_tail_effort_rpm_volume_min;
+    fVar15 = (pdVar2->current).value;
     if (DVARFLT_fd_helicopter_audio_tail_effort_rpm_volume_min == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_fd_helicopter_audio_tail_effort_rpm_volume_min);
-    fVar16 = GetAudioBlendCurvePointMinMax
-                       (local_d8,sBlendCurveTailRotorVolumeEffort,(pdVar4->current).value,fVar16);
-    pdVar3 = DVARFLT_fd_helicopter_audio_min_rpm_to_allow_effort;
+    fVar15 = GetAudioBlendCurvePointMinMax
+                       (local_d8,sBlendCurveTailRotorVolumeEffort,(pdVar3->current).value,fVar15);
+    pdVar2 = DVARFLT_fd_helicopter_audio_min_rpm_to_allow_effort;
     if (DVARFLT_fd_helicopter_audio_min_rpm_to_allow_effort == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_fd_helicopter_audio_min_rpm_to_allow_effort);
-    fVar17 = (pdVar3->current).value;
-    fVar18 = I_fclamp(fVar15,0.0,fVar21);
-    pdVar3 = DVARFLT_fd_helicopter_audio_min_rpm_to_allow_effort;
-    auVar23 = ZEXT464((uint)(fVar18 * (float)(fVar17 < local_e8) * fVar16 * local_e8));
+    fVar16 = (pdVar2->current).value;
+    fVar17 = I_fclamp(fVar14,0.0,fVar19);
+    pdVar2 = DVARFLT_fd_helicopter_audio_min_rpm_to_allow_effort;
+    auVar21 = ZEXT464((uint)(fVar17 * (float)(fVar16 < local_e8) * fVar15 * local_e8));
     if (DVARFLT_fd_helicopter_audio_min_rpm_to_allow_effort == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARFLT_fd_helicopter_audio_min_rpm_to_allow_effort);
-    fVar17 = (pdVar3->current).value;
-    fVar15 = I_fclamp(-fVar15,0.0,fVar21);
-    auVar22 = ZEXT464((uint)(fVar15 * (float)(fVar17 < local_e8) * fVar16 * local_e8));
-    if ((param_3->tailRotorOperatingRpmSnd).name != (char *)0x0) {
-      fVar15 = Dvar_GetFloat_Internal_DebugName
+    fVar16 = (pdVar2->current).value;
+    fVar14 = I_fclamp(-fVar14,0.0,fVar19);
+    auVar20 = ZEXT464((uint)(fVar14 * (float)(fVar16 < local_e8) * fVar15 * local_e8));
+    if ((vehDef->tailRotorOperatingRpmSnd).name != (char *)0x0) {
+      fVar14 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_tail_operating_rpm_volume_max,
                           "fd_helicopter_audio_tail_operating_rpm_volume_max");
-      fVar21 = Dvar_GetFloat_Internal_DebugName
+      fVar19 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_tail_operating_rpm_volume_min,
                           "fd_helicopter_audio_tail_operating_rpm_volume_min");
-      fVar15 = GetAudioBlendCurvePointMinMax(local_e8,sBlendCurveTailRotorVolumeHigh,fVar21,fVar15);
-      auVar2 = vmaxss_avx(auVar22._0_16_,auVar23._0_16_);
-      fVar15 = fVar15 - auVar2._0_4_;
-      fVar21 = Dvar_GetFloat_Internal_DebugName
+      fVar14 = GetAudioBlendCurvePointMinMax(local_e8,sBlendCurveTailRotorVolumeHigh,fVar19,fVar14);
+      auVar1 = vmaxss_avx(auVar20._0_16_,auVar21._0_16_);
+      fVar14 = fVar14 - auVar1._0_4_;
+      fVar19 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_tail_operating_rpm_pitch_max,
                           "fd_helicopter_audio_tail_operating_rpm_pitch_max");
-      fVar16 = Dvar_GetFloat_Internal_DebugName
+      fVar15 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_tail_operating_rpm_pitch_min,
                           "fd_helicopter_audio_tail_operating_rpm_pitch_min");
-      fVar21 = GetAudioBlendCurvePointMinMax(local_e8,sBlendCurveTailRotorPitchHigh,fVar16,fVar21);
-      if (fVar24 < fVar15) {
+      fVar19 = GetAudioBlendCurvePointMinMax(local_e8,sBlendCurveTailRotorPitchHigh,fVar15,fVar19);
+      if (fVar22 < fVar14) {
         VehicleAudio_PlaySoundPosition
-                  (param_2,(SndAliasLookup)(param_3->tailRotorOperatingRpmSnd).name,0,fVar15,fVar21,
+                  (veh,(SndAliasLookup)(vehDef->tailRotorOperatingRpmSnd).name,0,fVar14,fVar19,
                    &local_d0);
       }
     }
-    if ((param_3->tailRotorOperatingEffortSndRight).name != (char *)0x0) {
-      fVar15 = Dvar_GetFloat_Internal_DebugName
+    if ((vehDef->tailRotorOperatingEffortSndRight).name != (char *)0x0) {
+      fVar14 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_tail_effort_rpm_pitch_max,
                           "fd_helicopter_audio_tail_effort_rpm_pitch_max");
-      fVar21 = Dvar_GetFloat_Internal_DebugName
+      fVar19 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_tail_effort_rpm_pitch_min,
                           "fd_helicopter_audio_tail_effort_rpm_pitch_min");
-      fVar15 = GetAudioBlendCurvePointMinMax(local_e8,sBlendCurveTailRotorPitchHigh,fVar21,fVar15);
-      if (fVar24 < auVar23._0_4_) {
+      fVar14 = GetAudioBlendCurvePointMinMax(local_e8,sBlendCurveTailRotorPitchHigh,fVar19,fVar14);
+      if (fVar22 < auVar21._0_4_) {
         VehicleAudio_PlaySoundPosition
-                  (param_2,(SndAliasLookup)(param_3->tailRotorOperatingEffortSndRight).name,0,
-                   auVar23._0_4_,fVar15,&local_d0);
+                  (veh,(SndAliasLookup)(vehDef->tailRotorOperatingEffortSndRight).name,0,
+                   auVar21._0_4_,fVar14,&local_d0);
       }
     }
-    if ((param_3->tailRotorOperatingEffortSndLeft).name != (char *)0x0) {
-      fVar15 = Dvar_GetFloat_Internal_DebugName
+    if ((vehDef->tailRotorOperatingEffortSndLeft).name != (char *)0x0) {
+      fVar14 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_tail_effort_rpm_pitch_max,
                           "fd_helicopter_audio_tail_effort_rpm_pitch_max");
-      fVar21 = Dvar_GetFloat_Internal_DebugName
+      fVar19 = Dvar_GetFloat_Internal_DebugName
                          (DVARFLT_fd_helicopter_audio_tail_effort_rpm_pitch_min,
                           "fd_helicopter_audio_tail_effort_rpm_pitch_min");
-      fVar15 = GetAudioBlendCurvePointMinMax(local_e8,sBlendCurveTailRotorPitchHigh,fVar21,fVar15);
-      if (fVar24 < auVar22._0_4_) {
+      fVar14 = GetAudioBlendCurvePointMinMax(local_e8,sBlendCurveTailRotorPitchHigh,fVar19,fVar14);
+      if (fVar22 < auVar20._0_4_) {
         VehicleAudio_PlaySoundPosition
-                  (param_2,(SndAliasLookup)(param_3->tailRotorOperatingEffortSndLeft).name,0,
-                   auVar22._0_4_,fVar15,&local_d0);
+                  (veh,(SndAliasLookup)(vehDef->tailRotorOperatingEffortSndLeft).name,0,
+                   auVar20._0_4_,fVar14,&local_d0);
       }
     }
   }
@@ -1657,7 +1648,7 @@ LAB_141d7ff7b:
 
 void __cdecl
 VehicleAudio_GetVehicleAndTurretExtentBounds
-          (LocalClientNum_t param_1,BgVehiclePhysics *param_2,ExtentBounds *param_3)
+          (LocalClientNum_t localClientNum,BgVehiclePhysics *vehObj,ExtentBounds *outExtBounds)
 
 {
   float fVar1;
@@ -1669,10 +1660,10 @@ VehicleAudio_GetVehicleAndTurretExtentBounds
   CgEntitySystem *this;
   DObj *pDVar7;
   longlong lVar8;
-  int iVar9;
-  vec3_t *pvVar10;
-  undefined1 auVar11 [16];
-  undefined1 auVar12 [64];
+  int entNum;
+  vec3_t *pvVar9;
+  undefined1 auVar10 [16];
+  undefined1 auVar11 [64];
   undefined1 auStackY_d8 [32];
   vec3_t local_a8;
   undefined8 local_98;
@@ -1685,13 +1676,13 @@ VehicleAudio_GetVehicleAndTurretExtentBounds
   
   local_98 = 0xfffffffffffffffe;
   local_60 = __security_cookie ^ (ulonglong)auStackY_d8;
-  pcVar6 = CG_GetEntity(param_1,param_2->m_entityNumber);
+  pcVar6 = CG_GetEntity(localClientNum,vehObj->m_entityNumber);
   if (pcVar6 == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x39d,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  this = CgEntitySystem::GetEntitySystem(param_1);
+  this = CgEntitySystem::GetEntitySystem(localClientNum);
   if (this == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x39f,
@@ -1716,40 +1707,40 @@ VehicleAudio_GetVehicleAndTurretExtentBounds
     fVar1 = local_a8.v[0] + local_90.v[0];
     fVar2 = local_a8.v[1] + local_90.v[1];
     fVar3 = local_a8.v[2] + local_90.v[2];
-    pvVar10 = &local_a8;
+    pvVar9 = &local_a8;
     local_90.v[0] = fVar1;
     local_90.v[1] = fVar2;
     local_90.v[2] = fVar3;
     for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-      *(undefined1 *)pvVar10 = 0;
-      pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
+      *(undefined1 *)pvVar9 = 0;
+      pvVar9 = (vec3_t *)((longlong)&(pvVar9->_s_1).x + 1);
     }
-    (param_3->mins).v[0] = fVar1 - local_84;
-    (param_3->mins).v[1] = fVar2 - local_80;
-    (param_3->mins).v[2] = fVar3 - local_7c;
-    (param_3->maxs).v[0] = fVar1 + local_84;
-    (param_3->maxs).v[1] = fVar2 + local_80;
-    (param_3->maxs).v[2] = fVar3 + local_7c;
-    cVar4 = (**(code **)(param_2->_padding_ + 0x48))(param_2,3);
-    if ((cVar4 != '\0') && (param_2->m_vehicleAnimProfile == VEH_ANIMPROFILE_ATANGO)) {
-      (param_3->maxs).v[2] = (param_3->maxs).v[2] + 30.0;
+    (outExtBounds->mins).v[0] = fVar1 - local_84;
+    (outExtBounds->mins).v[1] = fVar2 - local_80;
+    (outExtBounds->mins).v[2] = fVar3 - local_7c;
+    (outExtBounds->maxs).v[0] = fVar1 + local_84;
+    (outExtBounds->maxs).v[1] = fVar2 + local_80;
+    (outExtBounds->maxs).v[2] = fVar3 + local_7c;
+    cVar4 = (**(code **)(vehObj->_padding_ + 0x48))(vehObj,3);
+    if ((cVar4 != '\0') && (vehObj->m_vehicleAnimProfile == VEH_ANIMPROFILE_ATANGO)) {
+      (outExtBounds->maxs).v[2] = (outExtBounds->maxs).v[2] + 30.0;
     }
-    cVar4 = (**(code **)(param_2->_padding_ + 0x48))(param_2,0x15);
+    cVar4 = (**(code **)(vehObj->_padding_ + 0x48))(vehObj,0x15);
     if (cVar4 != '\0') {
-      auVar12 = ZEXT1264(ZEXT812(0));
-      pcVar6 = CG_Turret_GetTurretEnt(param_1);
-      auVar11 = auVar12._0_16_;
+      auVar11 = ZEXT1264(ZEXT812(0));
+      pcVar6 = CG_Turret_GetTurretEnt(localClientNum);
+      auVar10 = auVar11._0_16_;
       if (pcVar6 != (centity_t *)0x0) {
-        iVar9 = (int)(pcVar6->nextState).number;
+        entNum = (int)(pcVar6->nextState).number;
         cVar4 = (**(code **)(this->_padding_ + 0x40))(this);
         if (cVar4 == '\0') {
-          pDVar7 = Com_GetClientDObj(iVar9,this->m_localClientNum);
+          pDVar7 = Com_GetClientDObj(entNum,this->m_localClientNum);
         }
         else {
-          pDVar7 = CgEntitySystemMP::GetDObj_General((CgEntitySystemMP *)this,iVar9,(bool *)0x0);
+          pDVar7 = CgEntitySystemMP::GetDObj_General((CgEntitySystemMP *)this,entNum,(bool *)0x0);
         }
         bVar5 = CgVehicleSystem::IsDobjValidForVehicle(pDVar7);
-        auVar11 = auVar12._0_16_;
+        auVar10 = auVar11._0_16_;
         if (bVar5) {
           if (pDVar7 == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1758,26 +1749,26 @@ VehicleAudio_GetVehicleAndTurretExtentBounds
           }
           DObjGetVisibleBounds(pDVar7,&local_78);
           CG_GetPoseOrigin(&pcVar6->pose,&local_a8);
-          auVar11 = ZEXT416((uint)((local_a8.v[2] + local_78.midPoint.v[2] + local_78.halfSize.v[2])
-                                  - (param_3->maxs).v[2]));
-          pvVar10 = &local_a8;
+          auVar10 = ZEXT416((uint)((local_a8.v[2] + local_78.midPoint.v[2] + local_78.halfSize.v[2])
+                                  - (outExtBounds->maxs).v[2]));
+          pvVar9 = &local_a8;
           for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-            *(undefined1 *)pvVar10 = 0;
-            pvVar10 = (vec3_t *)((longlong)&(pvVar10->_s_1).x + 1);
+            *(undefined1 *)pvVar9 = 0;
+            pvVar9 = (vec3_t *)((longlong)&(pvVar9->_s_1).x + 1);
           }
         }
       }
-      auVar11 = vmaxss_avx(auVar11,ZEXT416(0x42700000));
-      (param_3->maxs).v[2] = auVar11._0_4_ + (param_3->maxs).v[2];
+      auVar10 = vmaxss_avx(auVar10,ZEXT416(0x42700000));
+      (outExtBounds->maxs).v[2] = auVar10._0_4_ + (outExtBounds->maxs).v[2];
     }
   }
   else {
-    (param_3->mins).v[0] = -1.0;
-    (param_3->mins).v[1] = -1.0;
-    (param_3->mins).v[2] = -1.0;
-    (param_3->maxs).v[0] = 1.0;
-    (param_3->maxs).v[1] = 1.0;
-    (param_3->maxs).v[2] = 1.0;
+    (outExtBounds->mins).v[0] = -1.0;
+    (outExtBounds->mins).v[1] = -1.0;
+    (outExtBounds->mins).v[2] = -1.0;
+    (outExtBounds->maxs).v[0] = 1.0;
+    (outExtBounds->maxs).v[1] = 1.0;
+    (outExtBounds->maxs).v[2] = 1.0;
   }
   return;
 }
@@ -1792,7 +1783,8 @@ VehicleAudio_GetVehicleAndTurretExtentBounds
 
 void __cdecl
 CG_VehicleAudio_CalculateUnoccludedAudioEntOrigin
-          (LocalClientNum_t param_1,BgVehiclePhysics *param_2,vec3_t *param_3,vec3_t *param_4)
+          (LocalClientNum_t localClientNum,BgVehiclePhysics *vehObj,vec3_t *audioEntOrigin,
+          vec3_t *outNotOccludedAudioEntOrigin)
 
 {
   float fVar1;
@@ -1806,17 +1798,17 @@ CG_VehicleAudio_CalculateUnoccludedAudioEntOrigin
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStack_58;
-  VehicleAudio_GetVehicleAndTurretExtentBounds(param_1,param_2,(ExtentBounds *)&local_38._s_1);
+  VehicleAudio_GetVehicleAndTurretExtentBounds(localClientNum,vehObj,(ExtentBounds *)&local_38._s_1)
+  ;
   fVar3 = (local_24 + local_38.v[2]) * 0.5;
   auVar2 = vmaxss_avx(ZEXT416((uint)(local_24 - fVar3)),ZEXT416((uint)(fVar3 - local_38.v[2])));
   fVar1 = auVar2._0_4_ + 5.0;
-  param_4->v[0] =
-       (local_38.v[0] + local_2c) * 0.5 + fVar1 * *(float *)((longlong)&param_2->m_transform + 0x18)
-  ;
-  param_4->v[1] =
-       (local_28 + local_38.v[1]) * 0.5 + fVar1 * *(float *)((longlong)&param_2->m_transform + 0x1c)
-  ;
-  param_4->v[2] = fVar1 * *(float *)((longlong)&param_2->m_transform + 0x20) + fVar3;
+  outNotOccludedAudioEntOrigin->v[0] =
+       (local_38.v[0] + local_2c) * 0.5 + fVar1 * *(float *)((longlong)&vehObj->m_transform + 0x18);
+  outNotOccludedAudioEntOrigin->v[1] =
+       (local_28 + local_38.v[1]) * 0.5 + fVar1 * *(float *)((longlong)&vehObj->m_transform + 0x1c);
+  outNotOccludedAudioEntOrigin->v[2] =
+       fVar1 * *(float *)((longlong)&vehObj->m_transform + 0x20) + fVar3;
   return;
 }
 
@@ -1859,33 +1851,32 @@ CG_VehicleAudio_CalculateUnoccludedAudioEntOrigin
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-bool __cdecl
-CG_VehicleAudio_UpdateRevAudio(centity_t *param_1,VehicleClient *param_2,VehicleDef *param_3)
+bool __cdecl CG_VehicleAudio_UpdateRevAudio(centity_t *cent,VehicleClient *veh,VehicleDef *vehDef)
 
 {
-  LocalClientNum_t LVar1;
-  uint uVar2;
-  float fVar3;
-  undefined1 auVar4 [16];
+  LocalClientNum_t localClientNum;
+  uint characterIndex;
+  float fVar1;
+  undefined1 auVar2 [16];
+  bool bVar3;
+  dvar_t *dvar;
+  char cVar4;
   bool bVar5;
-  dvar_t *pdVar6;
-  char cVar7;
-  bool bVar8;
-  int iVar9;
-  cg_t *pcVar10;
+  int iVar6;
+  cg_t *pcVar7;
   CgHandler *this;
   CgGlobalsSP *this_00;
-  characterInfo_t *pcVar11;
-  centity_t *pcVar12;
-  entityState_t *peVar13;
-  SndAliasList *pSVar14;
-  CgVehicleSystem *pCVar15;
+  characterInfo_t *ci;
+  centity_t *pcVar8;
+  entityState_t *es;
+  SndAliasList *pSVar9;
+  CgVehicleSystem *pCVar10;
   BgVehiclePhysicsManager *this_01;
   BgVehiclePhysics *this_02;
-  CgSoundSystem *pCVar16;
+  CgSoundSystem *pCVar11;
   undefined1 extraout_var [60];
-  undefined1 auVar17 [64];
-  undefined1 auVar18 [64];
+  undefined1 auVar12 [64];
+  undefined1 auVar13 [64];
   bool local_res10 [8];
   float local_res18 [2];
   float local_res20 [2];
@@ -1896,52 +1887,53 @@ CG_VehicleAudio_UpdateRevAudio(centity_t *param_1,VehicleClient *param_2,Vehicle
   float local_78;
   animScriptVehicleType_t local_74 [13];
   
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x41a,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if (param_2 == (VehicleClient *)0x0) {
+  if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x41b,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  if (param_3 == (VehicleDef *)0x0) {
+  if (vehDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x41c,
                        ASSERT_TYPE_ASSERT,"(vehDef)","%s");
   }
-  if ((param_2->audioState).hasRevPriority == false) {
+  if ((veh->audioState).hasRevPriority == false) {
     return false;
   }
-  LVar1 = param_2->localClientNum;
-  pcVar10 = CG_GetLocalClientGlobals(LVar1);
-  if (pcVar10 == (cg_t *)0x0) {
+  localClientNum = veh->localClientNum;
+  pcVar7 = CG_GetLocalClientGlobals(localClientNum);
+  if (pcVar7 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x426,
                        ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
   }
-  this = CgHandler::getHandler(LVar1);
+  this = CgHandler::getHandler(localClientNum);
   if ((this == (CgHandler *)0x0) ||
-     (this_00 = (CgGlobalsSP *)CG_GetLocalClientGlobals(LVar1), this_00 == (CgGlobalsSP *)0x0)) {
+     (this_00 = (CgGlobalsSP *)CG_GetLocalClientGlobals(localClientNum),
+     this_00 == (CgGlobalsSP *)0x0)) {
 LAB_141d80fb7:
-    bVar8 = false;
+    bVar5 = false;
 LAB_141d80fba:
-    bVar5 = bVar8;
-    pSVar14 = SND_TryFindAlias((param_3->revLowFidelityMod).name);
-    if (pSVar14 == (SndAliasList *)0x0) {
+    bVar3 = bVar5;
+    pSVar9 = SND_TryFindAlias((vehDef->revLowFidelityMod).name);
+    if (pSVar9 == (SndAliasList *)0x0) {
       return false;
     }
   }
   else {
-    uVar2 = *(uint *)&this_00->field_0x1d4;
-    cVar7 = (**(code **)(*(longlong *)this_00 + 0x50))(this_00);
-    if (cVar7 == '\0') {
-      pcVar11 = CgGlobalsSP::GetCharacterInfo(this_00,uVar2);
+    characterIndex = *(uint *)&this_00->field_0x1d4;
+    cVar4 = (**(code **)(*(longlong *)this_00 + 0x50))(this_00);
+    if (cVar4 == '\0') {
+      ci = CgGlobalsSP::GetCharacterInfo(this_00,characterIndex);
     }
     else {
-      if (*(uint *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <= uVar2
-         ) {
+      if (*(uint *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
+          characterIndex) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h",
                            0x13,ASSERT_TYPE_ASSERT,
@@ -1950,65 +1942,62 @@ LAB_141d80fba:
                            "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                           );
       }
-      pcVar11 = (characterInfo_t *)
-                ((longlong)(int)uVar2 * 0x39c8 +
-                *(longlong *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc)
-                );
+      ci = (characterInfo_t *)
+           ((longlong)(int)characterIndex * 0x39c8 +
+           *(longlong *)(this_00->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
     }
-    if (pcVar11 == (characterInfo_t *)0x0) goto LAB_141d80fb7;
-    iVar9 = pcVar11->entityNum;
-    cVar7 = (**(code **)(this->_padding_ + 0x1b8))(this);
-    if (cVar7 == '\0') {
-      peVar13 = GHandler::GetEntityState((GHandler *)this,iVar9);
+    if (ci == (characterInfo_t *)0x0) goto LAB_141d80fb7;
+    iVar6 = ci->entityNum;
+    cVar4 = (**(code **)(this->_padding_ + 0x1b8))(this);
+    if (cVar4 == '\0') {
+      es = GHandler::GetEntityState((GHandler *)this,iVar6);
     }
     else {
-      pcVar12 = CG_GetEntity(this->m_localClientNum,iVar9);
-      if (pcVar12 == (centity_t *)0x0) {
-        peVar13 = (entityState_t *)0x0;
+      pcVar8 = CG_GetEntity(this->m_localClientNum,iVar6);
+      if (pcVar8 == (centity_t *)0x0) {
+        es = (entityState_t *)0x0;
       }
       else {
-        peVar13 = &pcVar12->nextState;
+        es = &pcVar8->nextState;
       }
     }
-    if (((peVar13 == (entityState_t *)0x0) ||
-        (iVar9 = BG_VehicleOccupancy_GetLinkedVehicle
-                           ((BgHandler *)this,peVar13,pcVar11,local_74,&local_7c),
-        iVar9 != (param_1->nextState).number)) || (9 < local_7c - VEHICLE_SEAT_0))
-    goto LAB_141d80fb7;
+    if (((es == (entityState_t *)0x0) ||
+        (iVar6 = BG_VehicleOccupancy_GetLinkedVehicle((BgHandler *)this,es,ci,local_74,&local_7c),
+        iVar6 != (cent->nextState).number)) || (9 < local_7c - VEHICLE_SEAT_0)) goto LAB_141d80fb7;
+    bVar3 = true;
+    pSVar9 = SND_TryFindAlias((vehDef->revHighFidelityMod).name);
     bVar5 = true;
-    pSVar14 = SND_TryFindAlias((param_3->revHighFidelityMod).name);
-    bVar8 = true;
-    if (pSVar14 == (SndAliasList *)0x0) goto LAB_141d80fba;
+    if (pSVar9 == (SndAliasList *)0x0) goto LAB_141d80fba;
   }
-  auVar18 = ZEXT1264(ZEXT812(0));
+  auVar13 = ZEXT1264(ZEXT812(0));
   local_res10[0] = false;
   local_res20[0] = 0.0;
   local_78 = 0.0;
-  BG_Vehicle_UnpackPhysicsParams(&(param_1->prevState).u.vehicle,local_res20,local_res10,&local_78);
-  auVar17 = ZEXT464(0x3f800000);
-  auVar4 = vpcmpeqd_avx(ZEXT116(local_res10[0]),ZEXT416(0));
-  auVar4 = vblendvps_avx(auVar17._0_16_,auVar18._0_16_,auVar4);
+  BG_Vehicle_UnpackPhysicsParams(&(cent->prevState).u.vehicle,local_res20,local_res10,&local_78);
+  auVar12 = ZEXT464(0x3f800000);
+  auVar2 = vpcmpeqd_avx(ZEXT116(local_res10[0]),ZEXT416(0));
+  auVar2 = vblendvps_avx(auVar12._0_16_,auVar13._0_16_,auVar2);
   local_88 = 0;
-  local_80 = auVar4._0_4_;
-  local_res18[0] = auVar18._0_4_;
+  local_80 = auVar2._0_4_;
+  local_res18[0] = auVar13._0_4_;
   local_84 = local_res18[0];
-  bVar8 = BGVehicles::PhysicsIsValid(param_2->physicsId);
-  if (bVar8) {
-    pCVar15 = CgVehicleSystem::GetVehicleSystem(LVar1);
-    this_01 = (BgVehiclePhysicsManager *)(**(code **)(pCVar15->_padding_ + 0x170))(pCVar15);
-    this_02 = BgVehiclePhysicsManager::GetObjectById(this_01,param_2->physicsId);
-    cVar7 = (**(code **)(this_02->_padding_ + 0x48))(this_02,0x11);
-    if (cVar7 != '\0') {
+  bVar5 = BGVehicles::PhysicsIsValid(veh->physicsId);
+  if (bVar5) {
+    pCVar10 = CgVehicleSystem::GetVehicleSystem(localClientNum);
+    this_01 = (BgVehiclePhysicsManager *)(**(code **)(pCVar10->_padding_ + 0x170))(pCVar10);
+    this_02 = BgVehiclePhysicsManager::GetObjectById(this_01,veh->physicsId);
+    cVar4 = (**(code **)(this_02->_padding_ + 0x48))(this_02,0x11);
+    if (cVar4 != '\0') {
       (**(code **)(this_02->_padding_ + 0x98))
-                (this_02,pcVar10->clientNum,pcVar10->oldTime,local_res20,&local_80,local_res18,
+                (this_02,pcVar7->clientNum,pcVar7->oldTime,local_res20,&local_80,local_res18,
                  &local_88,&local_84);
     }
-    if (((!bVar5) && (this_02->m_playerControlled != false)) &&
-       (bVar8 = BgVehiclePhysics::IsDynamic(this_02), bVar8)) goto LAB_141d8110b;
+    if (((!bVar3) && (this_02->m_playerControlled != false)) &&
+       (bVar5 = BgVehiclePhysics::IsDynamic(this_02), bVar5)) goto LAB_141d8110b;
   }
-  (param_2->audioState).entOriginForRev.v[0] = (param_2->audioState).entOrigin.v[0];
-  (param_2->audioState).entOriginForRev.v[1] = (param_2->audioState).entOrigin.v[1];
-  (param_2->audioState).entOriginForRev.v[2] = (param_2->audioState).entOrigin.v[2];
+  (veh->audioState).entOriginForRev.v[0] = (veh->audioState).entOrigin.v[0];
+  (veh->audioState).entOriginForRev.v[1] = (veh->audioState).entOrigin.v[1];
+  (veh->audioState).entOriginForRev.v[2] = (veh->audioState).entOrigin.v[2];
 LAB_141d8110b:
   if (((uint)local_84 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
@@ -2030,10 +2019,10 @@ LAB_141d8110b:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x45c,
                        ASSERT_TYPE_SANITY,"( !IS_NAN( rpmNormal ) )","%s");
   }
-  local_res18[0] = I_fclamp(local_res18[0],0.0,auVar17._0_4_);
-  pdVar6 = DVARFLT_vehAudio_idleDistanceScale;
+  local_res18[0] = I_fclamp(local_res18[0],0.0,auVar12._0_4_);
+  dvar = DVARFLT_vehAudio_idleDistanceScale;
   local_88 = (local_88 ^ (int)local_88 >> 0x1f) - ((int)local_88 >> 0x1f);
-  if ((uint)cl_maxLocalClients <= LVar1) {
+  if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_static.h",0x160,
                        ASSERT_TYPE_ASSERT,
@@ -2059,13 +2048,13 @@ LAB_141d8110b:
                        "(m_localClientsActive.firstActiveIndex != LOCAL_CLIENT_INVALID)",
                        "%s\n\tClient active data has not been setup");
   }
-  if (LVar1 != cls.m_localClientsActive.firstActiveIndex) {
+  if (localClientNum != cls.m_localClientsActive.firstActiveIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x460,
                        ASSERT_TYPE_ASSERT,"( cls.IsFirstActiveGameLocalClient( localClientNum ) )",
                        "We only have an array set up for the first local client. %d");
   }
-  if (0x7f < (uint)param_2->index) {
+  if (0x7f < (uint)veh->index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x461,
                        ASSERT_TYPE_ASSERT,
@@ -2074,26 +2063,26 @@ LAB_141d8110b:
                        "veh->index doesn\'t index s_VehicleAudioDistanceScales\n\t%i not in [0, %i)"
                       );
   }
-  iVar9 = param_2->index;
-  if (((bVar5) || (auVar17._0_4_ <= local_84)) ||
-     ((local_res20[0] != auVar18._0_4_ || (0.1 <= local_res18[0])))) {
-    auVar4 = vmaxss_avx(ZEXT416((uint)(s_VehicleAudioDistanceScales[iVar9] -
-                                      (param_2->animinfo).m_deltaTime * 2.0)),auVar17._0_16_);
-    fVar3 = auVar4._0_4_;
+  iVar6 = veh->index;
+  if (((bVar3) || (auVar12._0_4_ <= local_84)) ||
+     ((local_res20[0] != auVar13._0_4_ || (0.1 <= local_res18[0])))) {
+    auVar2 = vmaxss_avx(ZEXT416((uint)(s_VehicleAudioDistanceScales[iVar6] -
+                                      (veh->animinfo).m_deltaTime * 2.0)),auVar12._0_16_);
+    fVar1 = auVar2._0_4_;
   }
   else {
-    s_VehicleAudioDistanceScales[iVar9] =
-         (param_2->animinfo).m_deltaTime * 0.25 + s_VehicleAudioDistanceScales[iVar9];
-    auVar17._0_4_ = Dvar_GetFloat_Internal_DebugName(pdVar6,"vehAudio_idleDistanceScale");
-    auVar17._4_60_ = extraout_var;
-    auVar4 = vminss_avx(ZEXT416((uint)s_VehicleAudioDistanceScales[iVar9]),auVar17._0_16_);
-    fVar3 = auVar4._0_4_;
+    s_VehicleAudioDistanceScales[iVar6] =
+         (veh->animinfo).m_deltaTime * 0.25 + s_VehicleAudioDistanceScales[iVar6];
+    auVar12._0_4_ = Dvar_GetFloat_Internal_DebugName(dvar,"vehAudio_idleDistanceScale");
+    auVar12._4_60_ = extraout_var;
+    auVar2 = vminss_avx(ZEXT416((uint)s_VehicleAudioDistanceScales[iVar6]),auVar12._0_16_);
+    fVar1 = auVar2._0_4_;
   }
-  s_VehicleAudioDistanceScales[iVar9] = fVar3;
-  pCVar16 = CgSoundSystem::GetSoundSystem(LVar1);
-  (**(code **)(pCVar16->_padding_ + 0x80))
-            (pCVar16,param_2->entIndex,&(param_2->audioState).entOriginForRev,pSVar14,local_res20[0]
-             ,local_80,local_res18[0],local_84,local_88,s_VehicleAudioDistanceScales[iVar9]);
+  s_VehicleAudioDistanceScales[iVar6] = fVar1;
+  pCVar11 = CgSoundSystem::GetSoundSystem(localClientNum);
+  (**(code **)(pCVar11->_padding_ + 0x80))
+            (pCVar11,veh->entIndex,&(veh->audioState).entOriginForRev,pSVar9,local_res20[0],local_80
+             ,local_res18[0],local_84,local_88,s_VehicleAudioDistanceScales[iVar6]);
   return true;
 }
 
@@ -2133,28 +2122,28 @@ LAB_141d8110b:
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-CG_VehicleAudio_UpdateSounds(LocalClientNum_t param_1,centity_t *param_2,VehicleClient *param_3)
+CG_VehicleAudio_UpdateSounds(LocalClientNum_t localClientNum,centity_t *cent,VehicleClient *veh)
 
 {
-  scr_string_t sVar1;
-  undefined1 auVar2 [16];
-  bool bVar3;
-  int iVar4;
-  CgVehicleSystem *pCVar5;
-  VehicleDef *pVVar6;
-  DObj *pDVar7;
+  scr_string_t name;
+  undefined1 auVar1 [16];
+  bool bVar2;
+  int iVar3;
+  CgVehicleSystem *vehicleSystem;
+  VehicleDef *vehDef;
+  DObj *dobj;
   BgVehiclePhysicsManager *this;
-  BgVehiclePhysics *pBVar8;
-  int iVar9;
-  longlong lVar10;
-  uint uVar11;
-  vec3_t *pvVar12;
-  float fVar13;
-  float fVar14;
-  float fVar15;
-  float fVar16;
-  undefined1 auVar17 [64];
-  float fVar18;
+  BgVehiclePhysics *vehObj;
+  int iVar4;
+  longlong lVar5;
+  uint uVar6;
+  vec3_t *pvVar7;
+  float fVar8;
+  float rate;
+  float fVar9;
+  float deltaTime;
+  undefined1 auVar10 [64];
+  float fVar11;
   undefined1 auStackY_138 [32];
   int local_104;
   XModel *local_100;
@@ -2169,224 +2158,221 @@ CG_VehicleAudio_UpdateSounds(LocalClientNum_t param_1,centity_t *param_2,Vehicle
   
   local_f8 = 0xfffffffffffffffe;
   local_98 = __security_cookie ^ (ulonglong)auStackY_138;
-  bVar3 = SND_Active();
-  if (!bVar3) {
+  bVar2 = SND_Active();
+  if (!bVar2) {
     return;
   }
-  bVar3 = ClStatic::IsFirstActiveGameLocalClient(&cls,param_1);
-  if (!bVar3) {
+  bVar2 = ClStatic::IsFirstActiveGameLocalClient(&cls,localClientNum);
+  if (!bVar2) {
     return;
   }
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x489,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  bVar3 = CG_Vehicle_IsCorpse(param_2);
-  if (bVar3) {
+  bVar2 = CG_Vehicle_IsCorpse(cent);
+  if (bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x48a,
                        ASSERT_TYPE_ASSERT,"(!CG_Vehicle_IsCorpse( cent ))","%s");
   }
-  if (param_3 == (VehicleClient *)0x0) {
+  if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x48b,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  pCVar5 = CgVehicleSystem::GetVehicleSystem(param_1);
-  if (param_3->entIndex != (int)(param_2->nextState).number) {
+  vehicleSystem = CgVehicleSystem::GetVehicleSystem(localClientNum);
+  if (veh->entIndex != (int)(cent->nextState).number) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x48f,
                        ASSERT_TYPE_ASSERT,"(veh->entIndex == cent->nextState.number)","%s");
   }
-  pVVar6 = CgVehicleSystem::GetClientDef(param_3);
-  pDVar7 = CG_Vehicle_GetEntityDObj(pCVar5,param_2);
-  bVar3 = CgVehicleSystem::IsDobjValidForVehicle(pDVar7);
-  if (!bVar3) {
+  vehDef = CgVehicleSystem::GetClientDef(veh);
+  dobj = CG_Vehicle_GetEntityDObj(vehicleSystem,cent);
+  bVar2 = CgVehicleSystem::IsDobjValidForVehicle(dobj);
+  if (!bVar2) {
     return;
   }
-  local_100 = DObjGetModel(pDVar7,0);
-  bVar3 = true;
-  sVar1 = pVVar6->audioOriginTag;
-  if (sVar1 == 0) {
+  local_100 = DObjGetModel(dobj,0);
+  bVar2 = true;
+  name = vehDef->audioOriginTag;
+  if (name == 0) {
 LAB_141d8199a:
-    CG_GetPoseOrigin(&param_2->pose,local_f0);
-    (param_3->audioState).entOrigin.v[0] =
-         (float)local_f0[0]._0_4_ + (local_100->bounds).midPoint.v[0];
-    (param_3->audioState).entOrigin.v[1] =
-         (float)local_f0[0]._4_4_ + (local_100->bounds).midPoint.v[1];
-    (param_3->audioState).entOrigin.v[2] =
-         (float)local_f0[0]._8_4_ + (local_100->bounds).midPoint.v[2];
-    local_d8.v[0] = (param_2->pose).angles.v[0];
-    local_d8.v[1] = (param_2->pose).angles.v[1];
-    local_d8.v[2] = (param_2->pose).angles.v[2];
+    CG_GetPoseOrigin(&cent->pose,local_f0);
+    (veh->audioState).entOrigin.v[0] = (float)local_f0[0]._0_4_ + (local_100->bounds).midPoint.v[0];
+    (veh->audioState).entOrigin.v[1] = (float)local_f0[0]._4_4_ + (local_100->bounds).midPoint.v[1];
+    (veh->audioState).entOrigin.v[2] = (float)local_f0[0]._8_4_ + (local_100->bounds).midPoint.v[2];
+    local_d8.v[0] = (cent->pose).angles.v[0];
+    local_d8.v[1] = (cent->pose).angles.v[1];
+    local_d8.v[2] = (cent->pose).angles.v[2];
     AnglesToAxis(&local_d8,&local_c0);
-    pvVar12 = local_f0;
-    for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
-      *(undefined1 *)pvVar12 = 0;
-      pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
+    pvVar7 = local_f0;
+    for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
+      *(undefined1 *)pvVar7 = 0;
+      pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
     }
   }
   else {
-    CG_GetPoseOrigin(&param_2->pose,local_f0);
-    fVar15 = (float)local_f0[0]._0_4_ - (g_activeRefDef->viewOffset).v[0];
-    fVar18 = (float)local_f0[0]._4_4_ - (g_activeRefDef->viewOffset).v[1];
-    fVar13 = (float)local_f0[0]._8_4_ - (g_activeRefDef->viewOffset).v[2];
-    if ((fVar18 * fVar18 + fVar15 * fVar15 + fVar13 * fVar13 < 160000.0) &&
-       (iVar4 = DObjGetBoneIndexInternal
-                          (pDVar7,sVar1,&(param_3->audioState).audioOriginTagBoneIndex,&local_104),
-       iVar4 != 0)) {
-      iVar4 = CG_DObjGetWorldBoneMatrix
-                        (&param_2->pose,pDVar7,(uint)(param_3->audioState).audioOriginTagBoneIndex,
-                         &local_c0,&(param_3->audioState).entOrigin);
-      bVar3 = iVar4 == 0;
+    CG_GetPoseOrigin(&cent->pose,local_f0);
+    fVar9 = (float)local_f0[0]._0_4_ - (g_activeRefDef->viewOffset).v[0];
+    fVar11 = (float)local_f0[0]._4_4_ - (g_activeRefDef->viewOffset).v[1];
+    fVar8 = (float)local_f0[0]._8_4_ - (g_activeRefDef->viewOffset).v[2];
+    if ((fVar11 * fVar11 + fVar9 * fVar9 + fVar8 * fVar8 < 160000.0) &&
+       (iVar3 = DObjGetBoneIndexInternal
+                          (dobj,name,&(veh->audioState).audioOriginTagBoneIndex,&local_104),
+       iVar3 != 0)) {
+      iVar3 = CG_DObjGetWorldBoneMatrix
+                        (&cent->pose,dobj,(uint)(veh->audioState).audioOriginTagBoneIndex,&local_c0,
+                         &(veh->audioState).entOrigin);
+      bVar2 = iVar3 == 0;
     }
-    pvVar12 = local_f0;
-    for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
-      *(undefined1 *)pvVar12 = 0;
-      pvVar12 = (vec3_t *)((longlong)&(pvVar12->_s_1).x + 1);
+    pvVar7 = local_f0;
+    for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
+      *(undefined1 *)pvVar7 = 0;
+      pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
     }
-    if (bVar3) goto LAB_141d8199a;
+    if (bVar2) goto LAB_141d8199a;
   }
-  bVar3 = BGVehicles::PhysicsIsValid(param_3->physicsId);
-  if (bVar3) {
-    this = (BgVehiclePhysicsManager *)(**(code **)(pCVar5->_padding_ + 0x170))(pCVar5);
-    pBVar8 = BgVehiclePhysicsManager::GetObjectById(this,param_3->physicsId);
-    if (pBVar8 == (BgVehiclePhysics *)0x0) {
+  bVar2 = BGVehicles::PhysicsIsValid(veh->physicsId);
+  if (bVar2) {
+    this = (BgVehiclePhysicsManager *)(**(code **)(vehicleSystem->_padding_ + 0x170))(vehicleSystem)
+    ;
+    vehObj = BgVehiclePhysicsManager::GetObjectById(this,veh->physicsId);
+    if (vehObj == (BgVehiclePhysics *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x4bf,
                          ASSERT_TYPE_ASSERT,"(vehObj)","%s");
     }
-    VehicleAudio_GetVehicleAndTurretExtentBounds(param_1,pBVar8,(ExtentBounds *)&local_d8._s_1);
-    fVar18 = (local_c4 + local_d8.v[2]) * 0.5;
-    auVar2 = vmaxss_avx(ZEXT416((uint)(fVar18 - local_d8.v[2])),ZEXT416((uint)(local_c4 - fVar18)));
-    fVar15 = auVar2._0_4_ + 5.0;
-    (param_3->audioState).entOrigin.v[0] =
-         fVar15 * *(float *)((longlong)&pBVar8->m_transform + 0x18) +
+    VehicleAudio_GetVehicleAndTurretExtentBounds
+              (localClientNum,vehObj,(ExtentBounds *)&local_d8._s_1);
+    fVar11 = (local_c4 + local_d8.v[2]) * 0.5;
+    auVar1 = vmaxss_avx(ZEXT416((uint)(fVar11 - local_d8.v[2])),ZEXT416((uint)(local_c4 - fVar11)));
+    fVar9 = auVar1._0_4_ + 5.0;
+    (veh->audioState).entOrigin.v[0] =
+         fVar9 * *(float *)((longlong)&vehObj->m_transform + 0x18) +
          (local_cc + local_d8.v[0]) * 0.5;
-    (param_3->audioState).entOrigin.v[1] =
-         fVar15 * *(float *)((longlong)&pBVar8->m_transform + 0x1c) +
+    (veh->audioState).entOrigin.v[1] =
+         fVar9 * *(float *)((longlong)&vehObj->m_transform + 0x1c) +
          (local_c8 + local_d8.v[1]) * 0.5;
-    (param_3->audioState).entOrigin.v[2] =
-         fVar15 * *(float *)((longlong)&pBVar8->m_transform + 0x20) + fVar18;
+    (veh->audioState).entOrigin.v[2] =
+         fVar9 * *(float *)((longlong)&vehObj->m_transform + 0x20) + fVar11;
   }
-  uVar11 = param_3->flags;
-  (param_3->audioState).throttle = ((byte)uVar11 & 0xc) == 4;
-  iVar4 = (param_3->audioState).spawnTimeDelay;
-  iVar9 = (param_3->audioState).spawnTime + iVar4;
-  fVar15 = 1.0;
-  fVar18 = 0.0;
-  if ((iVar4 < 1) || (iVar9 <= param_3->time)) {
-    (param_3->audioState).spawnVolumeScale = 1.0;
-  }
-  else {
-    fVar13 = I_fclamp((float)(iVar9 - param_3->time) / (float)iVar4,0.0,1.0);
-    (param_3->audioState).spawnVolumeScale = fVar15 - fVar13;
-    uVar11 = param_3->flags;
-  }
-  if (((uVar11 & 2) == 0) || ((param_3->audioState).throttle == false)) {
-    auVar17 = ZEXT464((uint)((float)param_3->frameTime * 0.001));
-    fVar14 = Dvar_GetFloat_Internal_DebugName
-                       (DVARFLT_vehAudio_inAirPitchDownLerp,"vehAudio_inAirPitchDownLerp");
-    fVar16 = auVar17._0_4_;
-    fVar13 = fVar15;
+  uVar6 = veh->flags;
+  (veh->audioState).throttle = ((byte)uVar6 & 0xc) == 4;
+  iVar3 = (veh->audioState).spawnTimeDelay;
+  iVar4 = (veh->audioState).spawnTime + iVar3;
+  fVar9 = 1.0;
+  fVar11 = 0.0;
+  if ((iVar3 < 1) || (iVar4 <= veh->time)) {
+    (veh->audioState).spawnVolumeScale = 1.0;
   }
   else {
-    auVar17 = ZEXT464((uint)((float)param_3->frameTime * 0.001));
-    fVar13 = fVar15;
-    fVar14 = Dvar_GetFloat_Internal_DebugName
-                       (DVARFLT_vehAudio_inAirPitchUpLerp,"vehAudio_inAirPitchUpLerp");
-    fVar16 = auVar17._0_4_;
-    fVar15 = pVVar6->inAirPitch;
+    fVar8 = I_fclamp((float)(iVar4 - veh->time) / (float)iVar3,0.0,1.0);
+    (veh->audioState).spawnVolumeScale = fVar9 - fVar8;
+    uVar6 = veh->flags;
   }
-  fVar15 = LinearTrack(fVar15,(param_3->audioState).inAirPitch,fVar14,fVar16);
-  (param_3->audioState).inAirPitch = fVar15;
-  if (pVVar6->useRevAudioSettings == false) {
-    bVar3 = CG_VehicleAudio_UpdateNonRevAudio(param_2,param_3,pVVar6,&local_c0);
+  if (((uVar6 & 2) == 0) || ((veh->audioState).throttle == false)) {
+    auVar10 = ZEXT464((uint)((float)veh->frameTime * 0.001));
+    rate = Dvar_GetFloat_Internal_DebugName
+                     (DVARFLT_vehAudio_inAirPitchDownLerp,"vehAudio_inAirPitchDownLerp");
+    deltaTime = auVar10._0_4_;
+    fVar8 = fVar9;
   }
   else {
-    if (((pVVar6->revLowFidelityMod).name == (char *)0x0) ||
-       ((pVVar6->revHighFidelityMod).name == (char *)0x0)) {
+    auVar10 = ZEXT464((uint)((float)veh->frameTime * 0.001));
+    fVar8 = fVar9;
+    rate = Dvar_GetFloat_Internal_DebugName
+                     (DVARFLT_vehAudio_inAirPitchUpLerp,"vehAudio_inAirPitchUpLerp");
+    deltaTime = auVar10._0_4_;
+    fVar9 = vehDef->inAirPitch;
+  }
+  fVar9 = LinearTrack(fVar9,(veh->audioState).inAirPitch,rate,deltaTime);
+  (veh->audioState).inAirPitch = fVar9;
+  if (vehDef->useRevAudioSettings == false) {
+    bVar2 = CG_VehicleAudio_UpdateNonRevAudio(cent,veh,vehDef,&local_c0);
+  }
+  else {
+    if (((vehDef->revLowFidelityMod).name == (char *)0x0) ||
+       ((vehDef->revHighFidelityMod).name == (char *)0x0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x4d9,
                          ASSERT_TYPE_ASSERT,
                          "(vehDef->revLowFidelityMod.name && vehDef->revHighFidelityMod.name)","%s")
       ;
     }
-    bVar3 = CG_VehicleAudio_UpdateRevAudio(param_2,param_3,pVVar6);
+    bVar2 = CG_VehicleAudio_UpdateRevAudio(cent,veh,vehDef);
   }
-  if (bVar3 == false) {
-    switch((param_3->audioState).engineState) {
+  if (bVar2 == false) {
+    switch((veh->audioState).engineState) {
     case VEH_ENGINE_STATE_OFF:
-      if ((param_3->flags & 0x20) == 0) {
-        (param_3->audioState).engineState = VEH_ENGINE_STATE_STARTUP;
-        if ((pVVar6->engineStartUpSnd).name == (char *)0x0) {
-          VehicleAudio_EngineIdle_Start(param_3,pVVar6);
+      if ((veh->flags & 0x20) == 0) {
+        (veh->audioState).engineState = VEH_ENGINE_STATE_STARTUP;
+        if ((vehDef->engineStartUpSnd).name == (char *)0x0) {
+          VehicleAudio_EngineIdle_Start(veh,vehDef);
         }
         else {
-          (param_3->audioState).stateTime = param_3->time + pVVar6->engineStartUpLength;
-          VehicleAudio_PlaySound
-                    (param_3,(SndAliasLookup)(pVVar6->engineStartUpSnd).name,0,fVar13,fVar13);
+          (veh->audioState).stateTime = veh->time + vehDef->engineStartUpLength;
+          VehicleAudio_PlaySound(veh,(SndAliasLookup)(vehDef->engineStartUpSnd).name,0,fVar8,fVar8);
         }
       }
       break;
     case VEH_ENGINE_STATE_STARTUP:
-      if ((param_3->audioState).stateTime <= param_3->time) {
-        VehicleAudio_EngineIdle_Start(param_3,pVVar6);
+      if ((veh->audioState).stateTime <= veh->time) {
+        VehicleAudio_EngineIdle_Start(veh,vehDef);
       }
       break;
     case VEH_ENGINE_STATE_IDLE:
-      if ((pVVar6->engineIdleSnd).name != (char *)0x0) {
-        VehicleAudio_PlaySound(param_3,(SndAliasLookup)(pVVar6->engineIdleSnd).name,0,fVar13,fVar13)
-        ;
+      if ((vehDef->engineIdleSnd).name != (char *)0x0) {
+        VehicleAudio_PlaySound(veh,(SndAliasLookup)(vehDef->engineIdleSnd).name,0,fVar8,fVar8);
       }
-      if ((param_3->flags & 0x20) == 0) {
-        if ((param_3->audioState).throttle != false) {
-          VehicleAudio_EngineRampUp_Start(param_3,pVVar6,0.0);
+      if ((veh->flags & 0x20) == 0) {
+        if ((veh->audioState).throttle != false) {
+          VehicleAudio_EngineRampUp_Start(veh,vehDef,0.0);
         }
       }
       else {
-        (param_3->audioState).engineState = VEH_ENGINE_STATE_OFF;
-        if ((pVVar6->engineShutdownSnd).name != (char *)0x0) {
-          VehicleAudio_PlaySound
-                    (param_3,(SndAliasLookup)(pVVar6->engineShutdownSnd).name,0,fVar13,fVar13);
+        (veh->audioState).engineState = VEH_ENGINE_STATE_OFF;
+        if ((vehDef->engineShutdownSnd).name != (char *)0x0) {
+          VehicleAudio_PlaySound(veh,(SndAliasLookup)(vehDef->engineShutdownSnd).name,0,fVar8,fVar8)
+          ;
         }
       }
       break;
     case VEH_ENGINE_STATE_RAMPUP:
-      VehicleAudio_EngineRampUp(param_3,pVVar6);
+      VehicleAudio_EngineRampUp(veh,vehDef);
       break;
     case VEH_ENGINE_STATE_SUSTAIN:
-      if ((pVVar6->engineSustainSnd).name != (char *)0x0) {
+      if ((vehDef->engineSustainSnd).name != (char *)0x0) {
         VehicleAudio_PlaySound
-                  (param_3,(SndAliasLookup)(pVVar6->engineSustainSnd).name,0,fVar13,
-                   (param_3->audioState).inAirPitch);
+                  (veh,(SndAliasLookup)(vehDef->engineSustainSnd).name,0,fVar8,
+                   (veh->audioState).inAirPitch);
       }
-      if ((param_3->audioState).throttle == false) {
-        VehicleAudio_EngineRampDown_Start(param_3,pVVar6,0.0);
+      if ((veh->audioState).throttle == false) {
+        VehicleAudio_EngineRampDown_Start(veh,vehDef,0.0);
       }
       break;
     case VEH_ENGINE_STATE_RAMPDOWN:
-      if ((pVVar6->engineRampDownSnd).name == (char *)0x0) {
+      if ((vehDef->engineRampDownSnd).name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x1de
                            ,ASSERT_TYPE_ASSERT,"(vehDef->engineRampDownSnd.name)","%s");
       }
-      if (param_3->time < (param_3->audioState).engineRampDownTime) {
-        if ((param_3->audioState).throttle != false) {
-          if (pVVar6->engineRampDownLength < 1) {
+      if (veh->time < (veh->audioState).engineRampDownTime) {
+        if ((veh->audioState).throttle != false) {
+          if (vehDef->engineRampDownLength < 1) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",
                                0x1e8,ASSERT_TYPE_ASSERT,"(vehDef->engineRampDownLength > 0)","%s");
           }
-          fVar15 = (float)((param_3->audioState).engineRampDownTime - param_3->time) /
-                   (float)pVVar6->engineRampDownLength;
-          VehicleAudio_StopSound(param_3,(SndAliasLookup)(pVVar6->engineRampDownSnd).name);
-          VehicleAudio_EngineRampUp_Start(param_3,pVVar6,fVar15);
+          fVar9 = (float)((veh->audioState).engineRampDownTime - veh->time) /
+                  (float)vehDef->engineRampDownLength;
+          VehicleAudio_StopSound(veh,(SndAliasLookup)(vehDef->engineRampDownSnd).name);
+          VehicleAudio_EngineRampUp_Start(veh,vehDef,fVar9);
         }
       }
       else {
-        VehicleAudio_EngineIdle_Start(param_3,pVVar6);
+        VehicleAudio_EngineIdle_Start(veh,vehDef);
       }
       break;
     default:
@@ -2395,26 +2381,26 @@ LAB_141d8199a:
                          ASSERT_TYPE_ASSERT,"","VehicleAudio_UpdateSounds: Invalid audio state %d\n"
                         );
     }
-    VehicleAudio_PlayEngineBlendSounds(param_3,pVVar6);
+    VehicleAudio_PlayEngineBlendSounds(veh,vehDef);
   }
-  bVar3 = BGVehicles::PhysicsIsValid(param_3->physicsId);
-  if (bVar3) goto LAB_141d81fc1;
-  if ((pVVar6->speedSnd).name != (char *)0x0) {
-    if (pVVar6->speedSndBlendSpeed <= fVar18) {
-      fVar15 = fVar13;
-      if ((param_3->audioState).engineState != VEH_ENGINE_STATE_OFF) goto LAB_141d81f97;
+  bVar2 = BGVehicles::PhysicsIsValid(veh->physicsId);
+  if (bVar2) goto LAB_141d81fc1;
+  if ((vehDef->speedSnd).name != (char *)0x0) {
+    if (vehDef->speedSndBlendSpeed <= fVar11) {
+      fVar9 = fVar8;
+      if ((veh->audioState).engineState != VEH_ENGINE_STATE_OFF) goto LAB_141d81f97;
     }
     else {
-      fVar15 = I_fclamp(ABS((param_3->localSpeed).v[0]) / pVVar6->speedSndBlendSpeed,0.0,fVar13);
-      if (fVar18 < fVar15) {
+      fVar9 = I_fclamp(ABS((veh->localSpeed).v[0]) / vehDef->speedSndBlendSpeed,0.0,fVar8);
+      if (fVar11 < fVar9) {
 LAB_141d81f97:
-        VehicleAudio_PlaySound(param_3,(SndAliasLookup)(pVVar6->speedSnd).name,0,fVar15,fVar13);
+        VehicleAudio_PlaySound(veh,(SndAliasLookup)(vehDef->speedSnd).name,0,fVar9,fVar8);
       }
     }
   }
-  VehicleAudio_PlaySurfaceSounds(param_2,param_3,pVVar6);
+  VehicleAudio_PlaySurfaceSounds(cent,veh,vehDef);
 LAB_141d81fc1:
-  VehicleAudio_PlayTurretSounds(param_2,param_3,pVVar6);
+  VehicleAudio_PlayTurretSounds(cent,veh,vehDef);
   return;
 }
 
@@ -2442,46 +2428,46 @@ LAB_141d81fc1:
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-CG_VehicleAudio_CollisionEvent(LocalClientNum_t param_1,centity_t *param_2,uint param_3)
+CG_VehicleAudio_CollisionEvent(LocalClientNum_t localClientNum,centity_t *cent,uint entEventParam)
 
 {
   bool bVar1;
   CgVehicleSystem *this;
-  VehicleClient *pVVar2;
-  VehicleDef *pVVar3;
+  VehicleClient *veh;
+  VehicleDef *pVVar2;
   BgVehiclePhysicsManager *this_00;
-  BgVehiclePhysics *pBVar4;
-  float fVar5;
+  BgVehiclePhysics *pBVar3;
+  float volumeScale;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x513,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  bVar1 = CG_Vehicle_IsCorpse(param_2);
+  bVar1 = CG_Vehicle_IsCorpse(cent);
   if (!bVar1) {
-    this = CgVehicleSystem::GetVehicleSystem(param_1);
-    pVVar2 = CgVehicleSystem::GetClient(this,param_2);
-    bVar1 = BGVehicles::PhysicsIsValid(pVVar2->physicsId);
+    this = CgVehicleSystem::GetVehicleSystem(localClientNum);
+    veh = CgVehicleSystem::GetClient(this,cent);
+    bVar1 = BGVehicles::PhysicsIsValid(veh->physicsId);
     if (bVar1) {
       this_00 = (BgVehiclePhysicsManager *)(**(code **)(this->_padding_ + 0x170))(this);
-      pBVar4 = BgVehiclePhysicsManager::GetObjectById(this_00,pVVar2->physicsId);
-      if (pBVar4 == (BgVehiclePhysics *)0x0) {
+      pBVar3 = BgVehiclePhysicsManager::GetObjectById(this_00,veh->physicsId);
+      if (pBVar3 == (BgVehiclePhysics *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x52d
                            ,ASSERT_TYPE_ASSERT,"(vehObj)","%s");
       }
-      (**(code **)(pBVar4->_padding_ + 0xb8))(pBVar4,0xa6,param_3);
+      (**(code **)(pBVar3->_padding_ + 0xb8))(pBVar3,0xa6,entEventParam);
     }
     else {
-      fVar5 = (float)param_3 * 0.003921569;
-      pVVar3 = CgVehicleSystem::GetClientDef(pVVar2);
-      if (((pVVar3->collisionSnd).name != (char *)0x0) &&
-         (((pVVar2->audioState).lastImpactTime <= pVVar2->time ||
-          ((pVVar2->audioState).lastImpactScale <= fVar5)))) {
-        (pVVar2->audioState).lastImpactTime = pVVar2->time + 500;
-        (pVVar2->audioState).lastImpactScale = fVar5;
-        VehicleAudio_PlaySound(pVVar2,(SndAliasLookup)(pVVar3->collisionSnd).name,0,fVar5,1.0);
+      volumeScale = (float)entEventParam * 0.003921569;
+      pVVar2 = CgVehicleSystem::GetClientDef(veh);
+      if (((pVVar2->collisionSnd).name != (char *)0x0) &&
+         (((veh->audioState).lastImpactTime <= veh->time ||
+          ((veh->audioState).lastImpactScale <= volumeScale)))) {
+        (veh->audioState).lastImpactTime = veh->time + 500;
+        (veh->audioState).lastImpactScale = volumeScale;
+        VehicleAudio_PlaySound(veh,(SndAliasLookup)(pVVar2->collisionSnd).name,0,volumeScale,1.0);
       }
     }
     return;
@@ -2514,48 +2500,48 @@ CG_VehicleAudio_CollisionEvent(LocalClientNum_t param_1,centity_t *param_2,uint 
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 void __cdecl
-CG_VehicleAudio_SuspensionEvent(LocalClientNum_t param_1,centity_t *param_2,int param_3)
+CG_VehicleAudio_SuspensionEvent(LocalClientNum_t localClientNum,centity_t *cent,int soundEvent)
 
 {
   bool bVar1;
   CgVehicleSystem *this;
-  VehicleClient *pVVar2;
-  VehicleDef *pVVar3;
-  SndAliasLookup SVar4;
+  VehicleClient *veh;
+  VehicleDef *pVVar2;
+  SndAliasLookup aliasLookup;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x538,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  bVar1 = CG_Vehicle_IsCorpse(param_2);
+  bVar1 = CG_Vehicle_IsCorpse(cent);
   if (bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x539,
                        ASSERT_TYPE_ASSERT,"(!CG_Vehicle_IsCorpse( cent ))","%s");
   }
-  this = CgVehicleSystem::GetVehicleSystem(param_1);
-  pVVar2 = CgVehicleSystem::GetClient(this,param_2);
-  pVVar3 = CgVehicleSystem::GetClientDef(pVVar2);
-  if (param_3 == 0xa7) {
-    if ((pVVar3->suspensionSoftSnd).name == (char *)0x0) {
+  this = CgVehicleSystem::GetVehicleSystem(localClientNum);
+  veh = CgVehicleSystem::GetClient(this,cent);
+  pVVar2 = CgVehicleSystem::GetClientDef(veh);
+  if (soundEvent == 0xa7) {
+    if ((pVVar2->suspensionSoftSnd).name == (char *)0x0) {
       return;
     }
-    SVar4.name = (pVVar3->suspensionSoftSnd).name;
+    aliasLookup.name = (pVVar2->suspensionSoftSnd).name;
   }
   else {
-    if (param_3 != 0xa8) {
+    if (soundEvent != 0xa8) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_vehicle_audio.cpp",0x54d,
                          ASSERT_TYPE_ASSERT,"",
                          "VehicleAudio_SuspensionEvent: Invalid sound event %d\n");
     }
-    if ((pVVar3->suspensionHardSnd).name == (char *)0x0) {
+    if ((pVVar2->suspensionHardSnd).name == (char *)0x0) {
       return;
     }
-    SVar4.name = (pVVar3->suspensionHardSnd).name;
+    aliasLookup.name = (pVVar2->suspensionHardSnd).name;
   }
-  VehicleAudio_PlaySound(pVVar2,SVar4,0,1.0,1.0);
+  VehicleAudio_PlaySound(veh,aliasLookup,0,1.0,1.0);
   return;
 }
 

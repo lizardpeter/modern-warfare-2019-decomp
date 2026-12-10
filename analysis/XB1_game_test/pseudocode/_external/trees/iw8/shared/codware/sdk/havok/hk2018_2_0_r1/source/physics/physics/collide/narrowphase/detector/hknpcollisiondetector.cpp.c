@@ -4,9 +4,10 @@
 
 void __thiscall
 hknpCompositeCollisionDetector::moveAndConsumeChildCachesZeroJacobianPointers
-          (hknpCompositeCollisionDetector *this,hknpSimulationThreadContext *param_1,
-          hknpCompositeCollisionCache *param_2,hknpCollisionCacheBatchConsumer *param_3,
-          hknpCollisionCacheWriter *param_4)
+          (hknpCompositeCollisionDetector *this,hknpSimulationThreadContext *tl,
+          hknpCompositeCollisionCache *compositeCdCache,
+          hknpCollisionCacheBatchConsumer *childCacheConsumer,
+          hknpCollisionCacheWriter *childCdCacheWriter)
 
 {
   byte *pbVar1;
@@ -23,56 +24,62 @@ hknpCompositeCollisionDetector::moveAndConsumeChildCachesZeroJacobianPointers
   longlong lVar12;
   undefined8 *puVar13;
   
-  uVar8 = *(undefined8 *)&param_3->field_0x18;
-  if (*(int *)&(param_2->m_childCacheRange).field_0xc == 0) {
-    *(undefined8 *)&param_3->field_0x8 = 0;
+  uVar8 = *(undefined8 *)&childCacheConsumer->field_0x18;
+  if (*(int *)&(compositeCdCache->m_childCacheRange).field_0xc == 0) {
+    *(undefined8 *)&childCacheConsumer->field_0x8 = 0;
   }
   else {
-    if (*(longlong *)&param_2->m_childCacheRange == *(longlong *)&param_3->field_0x20) {
-      *(uint *)&param_3->field_0x28 =
-           *(int *)&param_3->field_0x28 + (uint)*(ushort *)&(param_2->m_childCacheRange).field_0xa;
+    if (*(longlong *)&compositeCdCache->m_childCacheRange ==
+        *(longlong *)&childCacheConsumer->field_0x20) {
+      *(uint *)&childCacheConsumer->field_0x28 =
+           *(int *)&childCacheConsumer->field_0x28 +
+           (uint)*(ushort *)&(compositeCdCache->m_childCacheRange).field_0xa;
     }
     else {
-      hkBlockStream::BatchConsumerBase::consumeData((BatchConsumerBase *)param_3);
-      *(undefined8 *)&param_3->field_0x20 = *(undefined8 *)&param_2->m_childCacheRange;
-      *(uint *)&param_3->field_0x28 = (uint)*(ushort *)&(param_2->m_childCacheRange).field_0xa;
-      *(undefined8 *)&param_3->field_0x18 = uVar8;
+      hkBlockStream::BatchConsumerBase::consumeData((BatchConsumerBase *)childCacheConsumer);
+      *(undefined8 *)&childCacheConsumer->field_0x20 =
+           *(undefined8 *)&compositeCdCache->m_childCacheRange;
+      *(uint *)&childCacheConsumer->field_0x28 =
+           (uint)*(ushort *)&(compositeCdCache->m_childCacheRange).field_0xa;
+      *(undefined8 *)&childCacheConsumer->field_0x18 = uVar8;
     }
-    if (*(int *)&(param_2->m_childCacheRange).field_0xc == 0) {
-      *(undefined8 *)&param_3->field_0x8 = 0;
+    if (*(int *)&(compositeCdCache->m_childCacheRange).field_0xc == 0) {
+      *(undefined8 *)&childCacheConsumer->field_0x8 = 0;
     }
     else {
-      lVar12 = *(longlong *)&param_2->m_childCacheRange;
-      *(longlong *)param_3 = lVar12;
-      lVar12 = (ulonglong)*(ushort *)&(param_2->m_childCacheRange).field_0x8 + 0x20 + lVar12;
-      *(longlong *)&param_3->field_0x8 = lVar12;
-      uVar5 = *(ushort *)&(param_2->m_childCacheRange).field_0xa;
-      *(uint *)&param_3->field_0x14 = (uint)uVar5;
-      *(uint *)&param_3->field_0x10 = *(int *)&(param_2->m_childCacheRange).field_0xc - (uint)uVar5;
+      lVar12 = *(longlong *)&compositeCdCache->m_childCacheRange;
+      *(longlong *)childCacheConsumer = lVar12;
+      lVar12 = (ulonglong)*(ushort *)&(compositeCdCache->m_childCacheRange).field_0x8 + 0x20 +
+               lVar12;
+      *(longlong *)&childCacheConsumer->field_0x8 = lVar12;
+      uVar5 = *(ushort *)&(compositeCdCache->m_childCacheRange).field_0xa;
+      *(uint *)&childCacheConsumer->field_0x14 = (uint)uVar5;
+      *(uint *)&childCacheConsumer->field_0x10 =
+           *(int *)&(compositeCdCache->m_childCacheRange).field_0xc - (uint)uVar5;
       if (uVar5 == 0) {
         lVar12 = 0;
       }
-      *(longlong *)&param_3->field_0x8 = lVar12;
+      *(longlong *)&childCacheConsumer->field_0x8 = lVar12;
     }
   }
-  uVar6 = *(undefined2 *)&param_4->field_0x18;
-  uVar7 = *(undefined2 *)&param_4->field_0x1c;
-  uVar8 = *(undefined8 *)&param_4->field_0x10;
-  *(int *)&(param_2->m_childCacheRange).field_0xc =
-       -(*(int *)(*(longlong *)param_4 + 8) + *(int *)&param_4->field_0x1c);
-  *(undefined8 *)&param_2->m_childCacheRange = uVar8;
-  *(undefined2 *)&(param_2->m_childCacheRange).field_0x8 = uVar6;
-  *(undefined2 *)&(param_2->m_childCacheRange).field_0xa = uVar7;
-  puVar13 = *(undefined8 **)&param_3->field_0x8;
+  uVar6 = *(undefined2 *)&childCdCacheWriter->field_0x18;
+  uVar7 = *(undefined2 *)&childCdCacheWriter->field_0x1c;
+  uVar8 = *(undefined8 *)&childCdCacheWriter->field_0x10;
+  *(int *)&(compositeCdCache->m_childCacheRange).field_0xc =
+       -(*(int *)(*(longlong *)childCdCacheWriter + 8) + *(int *)&childCdCacheWriter->field_0x1c);
+  *(undefined8 *)&compositeCdCache->m_childCacheRange = uVar8;
+  *(undefined2 *)&(compositeCdCache->m_childCacheRange).field_0x8 = uVar6;
+  *(undefined2 *)&(compositeCdCache->m_childCacheRange).field_0xa = uVar7;
+  puVar13 = *(undefined8 **)&childCacheConsumer->field_0x8;
   while (puVar13 != (undefined8 *)0x0) {
     uVar11 = (uint)*(byte *)((longlong)puVar13 + 9);
     pbVar1 = (byte *)((longlong)puVar13 + 9);
-    if ((int)(uVar11 * 0x10 + *(int *)&param_4->field_0x18) < 0xee1) {
-      pvVar10 = (void *)((longlong)*(int *)&param_4->field_0x18 + 0x20 +
-                        *(longlong *)&param_4->field_0x10);
+    if ((int)(uVar11 * 0x10 + *(int *)&childCdCacheWriter->field_0x18) < 0xee1) {
+      pvVar10 = (void *)((longlong)*(int *)&childCdCacheWriter->field_0x18 + 0x20 +
+                        *(longlong *)&childCdCacheWriter->field_0x10);
     }
     else {
-      pvVar10 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)param_4);
+      pvVar10 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)childCdCacheWriter);
       uVar11 = (uint)*pbVar1;
     }
     lVar12 = (longlong)pvVar10 - (longlong)puVar13;
@@ -87,7 +94,7 @@ hknpCompositeCollisionDetector::moveAndConsumeChildCachesZeroJacobianPointers
     if (*(char *)((longlong)pvVar10 + 8) == '\x02') {
       if (2 < *(byte *)((longlong)pvVar10 + 9)) {
         if (*(longlong *)((longlong)pvVar10 + 0x28) != 0) {
-          pbVar2 = (byte *)((longlong)&param_2->_padding_ + 7);
+          pbVar2 = (byte *)((longlong)&compositeCdCache->_padding_ + 7);
           *pbVar2 = *pbVar2 | 8;
         }
         *(undefined8 *)((longlong)pvVar10 + 0x28) = 0;
@@ -98,22 +105,25 @@ hknpCompositeCollisionDetector::moveAndConsumeChildCachesZeroJacobianPointers
       *(undefined4 *)((longlong)pvVar10 + 0x18) = 0;
     }
     bVar4 = *pbVar1;
-    *(int *)&param_4->field_0x1c = *(int *)&param_4->field_0x1c + 1;
-    *(uint *)&param_4->field_0x18 = *(int *)&param_4->field_0x18 + (uint)bVar4 * 0x10;
-    iVar9 = *(int *)&param_3->field_0x14 + -1;
-    puVar13 = (undefined8 *)((ulonglong)*pbVar1 * 0x10 + *(longlong *)&param_3->field_0x8);
-    *(int *)&param_3->field_0x14 = iVar9;
+    *(int *)&childCdCacheWriter->field_0x1c = *(int *)&childCdCacheWriter->field_0x1c + 1;
+    *(uint *)&childCdCacheWriter->field_0x18 =
+         *(int *)&childCdCacheWriter->field_0x18 + (uint)bVar4 * 0x10;
+    iVar9 = *(int *)&childCacheConsumer->field_0x14 + -1;
+    puVar13 = (undefined8 *)
+              ((ulonglong)*pbVar1 * 0x10 + *(longlong *)&childCacheConsumer->field_0x8);
+    *(int *)&childCacheConsumer->field_0x14 = iVar9;
     if (iVar9 < 1) {
       puVar13 = hkBlockStream::BatchConsumerBase::freeAndAdvanceToNewBlock
-                          ((BatchConsumerBase *)param_3);
+                          ((BatchConsumerBase *)childCacheConsumer);
     }
     else {
-      *(undefined8 **)&param_3->field_0x8 = puVar13;
+      *(undefined8 **)&childCacheConsumer->field_0x8 = puVar13;
     }
   }
-  hkBlockStream::Range::setEndPoint((Range *)&param_2->m_childCacheRange,(Writer *)param_4);
-  param_2->m_manifoldAngularTim = 0;
-  param_2->m_contactCacheLinearTim = 0;
+  hkBlockStream::Range::setEndPoint
+            ((Range *)&compositeCdCache->m_childCacheRange,(Writer *)childCdCacheWriter);
+  compositeCdCache->m_manifoldAngularTim = 0;
+  compositeCdCache->m_contactCacheLinearTim = 0;
   return;
 }
 
@@ -122,11 +132,11 @@ hknpCompositeCollisionDetector::moveAndConsumeChildCachesZeroJacobianPointers
 
 void __thiscall
 hknpCompositeCollisionDetector::destructAndKillJacobian
-          (hknpCompositeCollisionDetector *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpCollisionCache *param_3,
-          hknpCollisionCacheBatchConsumer *param_4,hknpBodyId param_5,hknpBodyId param_6,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> param_7,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> param_8)
+          (hknpCompositeCollisionDetector *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpCollisionCache *cacheToDestruct,
+          hknpCollisionCacheBatchConsumer *childCacheConsumer,hknpBodyId bodyA,hknpBodyId bodyB,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> shapeKeyA,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> shapeKeyB)
 
 {
   byte bVar1;
@@ -138,14 +148,14 @@ hknpCompositeCollisionDetector::destructAndKillJacobian
   uchar *puVar7;
   Reader local_38;
   
-  if (*(int *)&param_3[2].m_linearTim != 0) {
-    local_38.m_currentBlock = *(Block **)(param_3 + 2);
-    uVar2._0_1_ = param_3[2].m_type;
-    uVar2._1_1_ = param_3[2].m_sizeDiv16;
-    uVar3 = param_3[2].m_qualityFlags.m_storage;
+  if (*(int *)&cacheToDestruct[2].m_linearTim != 0) {
+    local_38.m_currentBlock = *(Block **)(cacheToDestruct + 2);
+    uVar2._0_1_ = cacheToDestruct[2].m_type;
+    uVar2._1_1_ = cacheToDestruct[2].m_sizeDiv16;
+    uVar3 = cacheToDestruct[2].m_qualityFlags.m_storage;
     local_38.m_numElementsToReadInThisBlock = (int)uVar3;
     local_38.m_numElementsToReadInOtherBlocks =
-         *(int *)&param_3[2].m_linearTim - local_38.m_numElementsToReadInThisBlock;
+         *(int *)&cacheToDestruct[2].m_linearTim - local_38.m_numElementsToReadInThisBlock;
     puVar7 = (local_38.m_currentBlock)->m_data + uVar2;
     local_38.m_currentByteLocation = (char *)((local_38.m_currentBlock)->m_data + uVar2);
     if (uVar3 == 0) {
@@ -154,7 +164,7 @@ hknpCompositeCollisionDetector::destructAndKillJacobian
     }
     while (puVar7 != (uchar *)0x0) {
       bVar1 = puVar7[8];
-      phVar4 = param_1->m_modifierManager->m_collisionDetectors[bVar1];
+      phVar4 = tl->m_modifierManager->m_collisionDetectors[bVar1];
       uVar5 = 0xffffffff;
       uVar6 = 0xffffffff;
       if (bVar1 == 2) {
@@ -164,8 +174,8 @@ hknpCompositeCollisionDetector::destructAndKillJacobian
         uVar5 = *(undefined4 *)(puVar7 + 4);
       }
       (**(code **)(phVar4->_padding_ + 0x18))
-                (phVar4,param_1,param_2,puVar7,param_4,param_5.m_serialAndIndex,
-                 param_6.m_serialAndIndex,uVar5,uVar6);
+                (phVar4,tl,sharedData,puVar7,childCacheConsumer,bodyA.m_serialAndIndex,
+                 bodyB.m_serialAndIndex,uVar5,uVar6);
       local_38.m_numElementsToReadInThisBlock = local_38.m_numElementsToReadInThisBlock - 1;
       if (local_38.m_numElementsToReadInThisBlock < 1) {
         puVar7 = hkBlockStream::Reader::advanceToNewBlock(&local_38);
@@ -184,8 +194,8 @@ hknpCompositeCollisionDetector::destructAndKillJacobian
 
 void __thiscall
 hknpCompositeCollisionDetector::moveChildCachesWithoutConsuming
-          (hknpCompositeCollisionDetector *this,hknpCompositeCollisionCache *param_1,
-          hknpCollisionCacheWriter *param_2)
+          (hknpCompositeCollisionDetector *this,hknpCompositeCollisionCache *compositeCdCache,
+          hknpCollisionCacheWriter *childCdCacheWriter)
 
 {
   uchar *puVar1;
@@ -203,36 +213,37 @@ hknpCompositeCollisionDetector::moveChildCachesWithoutConsuming
   Reader local_38;
   
   puVar12 = (uchar *)0x0;
-  iVar6 = *(int *)&(param_1->m_childCacheRange).field_0xc;
+  iVar6 = *(int *)&(compositeCdCache->m_childCacheRange).field_0xc;
   if (iVar6 != 0) {
-    local_38.m_currentBlock = *(Block **)&param_1->m_childCacheRange;
-    puVar12 = (local_38.m_currentBlock)->m_data + *(ushort *)&(param_1->m_childCacheRange).field_0x8
-    ;
-    uVar3 = *(ushort *)&(param_1->m_childCacheRange).field_0xa;
+    local_38.m_currentBlock = *(Block **)&compositeCdCache->m_childCacheRange;
+    puVar12 = (local_38.m_currentBlock)->m_data +
+              *(ushort *)&(compositeCdCache->m_childCacheRange).field_0x8;
+    uVar3 = *(ushort *)&(compositeCdCache->m_childCacheRange).field_0xa;
     local_38.m_numElementsToReadInThisBlock = (int)uVar3;
     local_38.m_numElementsToReadInOtherBlocks = iVar6 - local_38.m_numElementsToReadInThisBlock;
     if (uVar3 == 0) {
       puVar12 = (uchar *)0x0;
     }
   }
-  uVar4 = *(undefined2 *)&param_2->field_0x18;
-  uVar5 = *(undefined2 *)&param_2->field_0x1c;
-  iVar6 = *(int *)(*(longlong *)param_2 + 8);
-  iVar7 = *(int *)&param_2->field_0x1c;
-  *(undefined8 *)&param_1->m_childCacheRange = *(undefined8 *)&param_2->field_0x10;
-  *(undefined2 *)&(param_1->m_childCacheRange).field_0x8 = uVar4;
-  *(undefined2 *)&(param_1->m_childCacheRange).field_0xa = uVar5;
-  *(int *)&(param_1->m_childCacheRange).field_0xc = -(iVar6 + iVar7);
+  uVar4 = *(undefined2 *)&childCdCacheWriter->field_0x18;
+  uVar5 = *(undefined2 *)&childCdCacheWriter->field_0x1c;
+  iVar6 = *(int *)(*(longlong *)childCdCacheWriter + 8);
+  iVar7 = *(int *)&childCdCacheWriter->field_0x1c;
+  *(undefined8 *)&compositeCdCache->m_childCacheRange =
+       *(undefined8 *)&childCdCacheWriter->field_0x10;
+  *(undefined2 *)&(compositeCdCache->m_childCacheRange).field_0x8 = uVar4;
+  *(undefined2 *)&(compositeCdCache->m_childCacheRange).field_0xa = uVar5;
+  *(int *)&(compositeCdCache->m_childCacheRange).field_0xc = -(iVar6 + iVar7);
   local_38.m_currentByteLocation = (char *)puVar12;
   while (puVar12 != (uchar *)0x0) {
     uVar10 = (uint)puVar12[9];
     puVar1 = puVar12 + 9;
-    if ((int)(uVar10 * 0x10 + *(int *)&param_2->field_0x18) < 0xee1) {
-      pvVar9 = (void *)((longlong)*(int *)&param_2->field_0x18 + 0x20 +
-                       *(longlong *)&param_2->field_0x10);
+    if ((int)(uVar10 * 0x10 + *(int *)&childCdCacheWriter->field_0x18) < 0xee1) {
+      pvVar9 = (void *)((longlong)*(int *)&childCdCacheWriter->field_0x18 + 0x20 +
+                       *(longlong *)&childCdCacheWriter->field_0x10);
     }
     else {
-      pvVar9 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)param_2);
+      pvVar9 = hkBlockStream::Writer::allocateAndAccessNewBlock((Writer *)childCdCacheWriter);
       uVar10 = (uint)*puVar1;
     }
     lVar11 = (longlong)pvVar9 - (longlong)puVar12;
@@ -253,8 +264,9 @@ hknpCompositeCollisionDetector::moveChildCachesWithoutConsuming
       *(undefined4 *)((longlong)pvVar9 + 0x18) = 0;
     }
     bVar2 = *puVar1;
-    *(int *)&param_2->field_0x1c = *(int *)&param_2->field_0x1c + 1;
-    *(uint *)&param_2->field_0x18 = *(int *)&param_2->field_0x18 + (uint)bVar2 * 0x10;
+    *(int *)&childCdCacheWriter->field_0x1c = *(int *)&childCdCacheWriter->field_0x1c + 1;
+    *(uint *)&childCdCacheWriter->field_0x18 =
+         *(int *)&childCdCacheWriter->field_0x18 + (uint)bVar2 * 0x10;
     local_38.m_numElementsToReadInThisBlock = local_38.m_numElementsToReadInThisBlock - 1;
     if (local_38.m_numElementsToReadInThisBlock < 1) {
       puVar12 = hkBlockStream::Reader::advanceToNewBlock(&local_38);
@@ -264,8 +276,9 @@ hknpCompositeCollisionDetector::moveChildCachesWithoutConsuming
       local_38.m_currentByteLocation = (char *)puVar12;
     }
   }
-  hkBlockStream::Range::setEndPoint((Range *)&param_1->m_childCacheRange,(Writer *)param_2);
-  param_1->m_contactCacheLinearTim = 0;
+  hkBlockStream::Range::setEndPoint
+            ((Range *)&compositeCdCache->m_childCacheRange,(Writer *)childCdCacheWriter);
+  compositeCdCache->m_contactCacheLinearTim = 0;
   return;
 }
 
@@ -274,11 +287,11 @@ hknpCompositeCollisionDetector::moveChildCachesWithoutConsuming
 
 void __thiscall
 hknpCompositeCollisionDetector::destructCollisionCache
-          (hknpCompositeCollisionDetector *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpCollisionCache *param_3,
-          hknpCollisionCacheBatchConsumer *param_4,hknpBodyId *param_5,hknpBodyId *param_6,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *param_7,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *param_8)
+          (hknpCompositeCollisionDetector *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpCollisionCache *cacheToDestruct,
+          hknpCollisionCacheBatchConsumer *childCacheConsumer,hknpBodyId *bodyIdA,
+          hknpBodyId *bodyIdB,hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *__formal,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *__formal_2)
 
 {
   byte bVar1;
@@ -298,37 +311,37 @@ hknpCompositeCollisionDetector::destructCollisionCache
   undefined4 local_res20 [2];
   Modifier local_48;
   
-  phVar10 = param_6;
-  phVar9 = param_5;
-  this_00 = param_4;
+  phVar10 = bodyIdB;
+  phVar9 = bodyIdA;
+  this_00 = childCacheConsumer;
   uVar12 = 0xffffffff;
-  if (param_4 == (hknpCollisionCacheBatchConsumer *)0x0) {
-    if (*(int *)&param_3[2].m_linearTim != 0) {
-      local_48._padding_ = *(longlong *)(param_3 + 2);
-      uVar2._0_1_ = param_3[2].m_type;
-      uVar2._1_1_ = param_3[2].m_sizeDiv16;
-      uVar3 = param_3[2].m_qualityFlags.m_storage;
+  if (childCacheConsumer == (hknpCollisionCacheBatchConsumer *)0x0) {
+    if (*(int *)&cacheToDestruct[2].m_linearTim != 0) {
+      local_48._padding_ = *(longlong *)(cacheToDestruct + 2);
+      uVar2._0_1_ = cacheToDestruct[2].m_type;
+      uVar2._1_1_ = cacheToDestruct[2].m_sizeDiv16;
+      uVar3 = cacheToDestruct[2].m_qualityFlags.m_storage;
       local_48._padding_._4_4_ = (uint)uVar3;
-      local_48._padding_._0_4_ = *(int *)&param_3[2].m_linearTim - local_48._padding_._4_4_;
+      local_48._padding_._0_4_ = *(int *)&cacheToDestruct[2].m_linearTim - local_48._padding_._4_4_;
       local_48._padding_ = (longlong)((ulonglong)uVar2 + 0x20 + local_48._padding_);
       if (uVar3 == 0) {
         local_48._padding_ = (longlong)(undefined4 *)0x0;
       }
-      param_4._4_4_ = 0;
+      childCacheConsumer._4_4_ = 0;
       puVar13 = (undefined4 *)local_48._padding_;
       while (puVar13 != (undefined4 *)0x0) {
         bVar1 = *(byte *)(puVar13 + 2);
-        param_4._0_4_ = 0xffffffff;
+        childCacheConsumer._0_4_ = 0xffffffff;
         if (bVar1 == 2) {
-          param_4._0_4_ = *puVar13;
+          childCacheConsumer._0_4_ = *puVar13;
         }
         else if (bVar1 == 3) {
           uVar12 = puVar13[1];
         }
-        phVar7 = param_1->m_modifierManager->m_collisionDetectors[bVar1];
+        phVar7 = tl->m_modifierManager->m_collisionDetectors[bVar1];
         local_res20[0] = uVar12;
         (**(code **)(phVar7->_padding_ + 0x10))
-                  (phVar7,param_1,param_2,puVar13,0,phVar9,phVar10,local_res20,&param_4);
+                  (phVar7,tl,sharedData,puVar13,0,phVar9,phVar10,local_res20,&childCacheConsumer);
         *(undefined1 *)(puVar13 + 2) = 0;
         local_48._padding_._4_4_ = local_48._padding_._4_4_ - 1;
         local_48._padding_ =
@@ -341,57 +354,58 @@ hknpCompositeCollisionDetector::destructCollisionCache
     }
   }
   else {
-    iVar11._0_2_ = param_3[2].m_linearTim;
-    iVar11._2_1_ = param_3[2].m_lodInfo;
-    iVar11._3_1_ = param_3[2].m_scratch;
-    uVar5 = *(undefined8 *)&param_4->field_0x18;
+    iVar11._0_2_ = cacheToDestruct[2].m_linearTim;
+    iVar11._2_1_ = cacheToDestruct[2].m_lodInfo;
+    iVar11._3_1_ = cacheToDestruct[2].m_scratch;
+    uVar5 = *(undefined8 *)&childCacheConsumer->field_0x18;
     if (iVar11 != 0) {
-      lVar6._0_4_ = param_3[2].m_bodyB;
-      lVar6._4_4_ = param_3[2].m_bodyA;
-      if (lVar6 == *(longlong *)&param_4->field_0x20) {
-        *(uint *)&param_4->field_0x28 =
-             *(int *)&param_4->field_0x28 + (uint)param_3[2].m_qualityFlags.m_storage;
+      lVar6._0_4_ = cacheToDestruct[2].m_bodyB;
+      lVar6._4_4_ = cacheToDestruct[2].m_bodyA;
+      if (lVar6 == *(longlong *)&childCacheConsumer->field_0x20) {
+        *(uint *)&childCacheConsumer->field_0x28 =
+             *(int *)&childCacheConsumer->field_0x28 +
+             (uint)cacheToDestruct[2].m_qualityFlags.m_storage;
       }
       else {
-        hkBlockStream::BatchConsumerBase::consumeData((BatchConsumerBase *)param_4);
-        hVar8.m_serialAndIndex = param_3[2].m_bodyA.m_serialAndIndex;
-        *(uint *)&this_00->field_0x20 = param_3[2].m_bodyB.m_serialAndIndex;
+        hkBlockStream::BatchConsumerBase::consumeData((BatchConsumerBase *)childCacheConsumer);
+        hVar8.m_serialAndIndex = cacheToDestruct[2].m_bodyA.m_serialAndIndex;
+        *(uint *)&this_00->field_0x20 = cacheToDestruct[2].m_bodyB.m_serialAndIndex;
         *(uint *)&this_00->field_0x24 = hVar8.m_serialAndIndex;
-        *(uint *)&this_00->field_0x28 = (uint)param_3[2].m_qualityFlags.m_storage;
+        *(uint *)&this_00->field_0x28 = (uint)cacheToDestruct[2].m_qualityFlags.m_storage;
         *(undefined8 *)&this_00->field_0x18 = uVar5;
       }
-      phVar10 = param_6;
-      phVar9 = param_5;
-      iVar4._0_2_ = param_3[2].m_linearTim;
-      iVar4._2_1_ = param_3[2].m_lodInfo;
-      iVar4._3_1_ = param_3[2].m_scratch;
+      phVar10 = bodyIdB;
+      phVar9 = bodyIdA;
+      iVar4._0_2_ = cacheToDestruct[2].m_linearTim;
+      iVar4._2_1_ = cacheToDestruct[2].m_lodInfo;
+      iVar4._3_1_ = cacheToDestruct[2].m_scratch;
       if (iVar4 != 0) {
-        lVar6 = *(longlong *)(param_3 + 2);
+        lVar6 = *(longlong *)(cacheToDestruct + 2);
         *(longlong *)this_00 = lVar6;
-        uVar3._0_1_ = param_3[2].m_type;
-        uVar3._1_1_ = param_3[2].m_sizeDiv16;
+        uVar3._0_1_ = cacheToDestruct[2].m_type;
+        uVar3._1_1_ = cacheToDestruct[2].m_sizeDiv16;
         puVar13 = (undefined4 *)((ulonglong)uVar3 + 0x20 + lVar6);
         *(undefined4 **)&this_00->field_0x8 = puVar13;
-        uVar2 = param_3[2].m_qualityFlags.m_storage;
+        uVar2 = cacheToDestruct[2].m_qualityFlags.m_storage;
         *(uint *)&this_00->field_0x14 = (uint)uVar2;
-        *(uint *)&this_00->field_0x10 = *(int *)&param_3[2].m_linearTim - (uint)uVar2;
+        *(uint *)&this_00->field_0x10 = *(int *)&cacheToDestruct[2].m_linearTim - (uint)uVar2;
         if (uVar2 == 0) {
           *(undefined8 *)&this_00->field_0x8 = 0;
           puVar13 = (undefined4 *)0x0;
         }
         while (puVar13 != (undefined4 *)0x0) {
           bVar1 = *(byte *)(puVar13 + 2);
-          param_4._0_4_ = 0xffffffff;
+          childCacheConsumer._0_4_ = 0xffffffff;
           if (bVar1 == 2) {
-            param_4._0_4_ = *puVar13;
+            childCacheConsumer._0_4_ = *puVar13;
           }
           else if (bVar1 == 3) {
             uVar12 = puVar13[1];
           }
-          phVar7 = param_1->m_modifierManager->m_collisionDetectors[bVar1];
+          phVar7 = tl->m_modifierManager->m_collisionDetectors[bVar1];
           local_res20[0] = uVar12;
           (**(code **)(phVar7->_padding_ + 0x10))
-                    (phVar7,param_1,param_2,puVar13,0,phVar9,phVar10,local_res20,&param_4);
+                    (phVar7,tl,sharedData,puVar13,0,phVar9,phVar10,local_res20,&childCacheConsumer);
           iVar11 = *(int *)&this_00->field_0x14 + -1;
           puVar13 = (undefined4 *)
                     ((ulonglong)*(byte *)((longlong)puVar13 + 9) * 0x10 +
@@ -418,11 +432,11 @@ hknpCompositeCollisionDetector::destructCollisionCache
 
 void __thiscall
 hknpShapeKeyArrayCacheCdDetector::destructCollisionCache
-          (hknpShapeKeyArrayCacheCdDetector *this,hknpSimulationThreadContext *param_1,
-          hknpModifierSharedData *param_2,hknpCollisionCache *param_3,
-          hknpCollisionCacheBatchConsumer *param_4,hknpBodyId *param_5,hknpBodyId *param_6,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *param_7,
-          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *param_8)
+          (hknpShapeKeyArrayCacheCdDetector *this,hknpSimulationThreadContext *tl,
+          hknpModifierSharedData *sharedData,hknpCollisionCache *cacheToDestruct,
+          hknpCollisionCacheBatchConsumer *childCacheConsumer,hknpBodyId *bodyIdA,
+          hknpBodyId *bodyIdB,hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *shapeKeyA,
+          hkHandle<unsigned_int,4294967295,hknpShapeKeyDiscriminant> *shapeKeyB)
 
 {
   return;

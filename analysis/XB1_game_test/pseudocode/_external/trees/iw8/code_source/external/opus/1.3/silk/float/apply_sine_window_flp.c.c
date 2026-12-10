@@ -2,7 +2,7 @@
 
 // 14352C060  silk_apply_sine_window_FLP  (<external>/trees/iw8/code_source/external/opus/1.3/silk/float/apply_sine_window_flp.c:44)
 
-void __cdecl silk_apply_sine_window_FLP(float *param_1,float *param_2,int param_3,int param_4)
+void __cdecl silk_apply_sine_window_FLP(float *px_win,float *px,int win_type,int length)
 
 {
   float *pfVar1;
@@ -13,31 +13,29 @@ void __cdecl silk_apply_sine_window_FLP(float *param_1,float *param_2,int param_
   float fVar6;
   float fVar7;
   
-  fVar7 = 1.0 / (float)(param_4 + 1);
+  fVar7 = 1.0 / (float)(length + 1);
   fVar3 = 2.0 - fVar7 * fVar7 * 9.869605;
-  if (param_3 < 2) {
+  if (win_type < 2) {
     fVar7 = fVar7 * 3.1415927;
   }
   else {
     fVar7 = fVar3 * 0.5;
   }
-  if (0 < param_4) {
-    auVar2 = vpcmpgtd_avx(ZEXT416(2),ZEXT416((uint)param_3));
+  if (0 < length) {
+    auVar2 = vpcmpgtd_avx(ZEXT416(2),ZEXT416((uint)win_type));
     auVar2 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),ZEXT816(0),auVar2);
     fVar6 = auVar2._0_4_;
-    lVar5 = ((longlong)param_4 - 1U >> 2) + 1;
-    pfVar4 = param_1 + 1;
+    lVar5 = ((longlong)length - 1U >> 2) + 1;
+    pfVar4 = px_win + 1;
     do {
       pfVar1 = pfVar4 + 4;
-      pfVar4[-1] = *(float *)((longlong)param_2 + (-4 - (longlong)param_1) + (longlong)pfVar4) * 0.5
-                   * (fVar7 + fVar6);
+      pfVar4[-1] = *(float *)((longlong)px + (-4 - (longlong)px_win) + (longlong)pfVar4) * 0.5 *
+                   (fVar7 + fVar6);
       fVar6 = fVar7 * fVar3 - fVar6;
-      *pfVar4 = fVar7 * *(float *)((longlong)param_2 + (-0x10 - (longlong)param_1) +
-                                  (longlong)pfVar1);
-      pfVar4[1] = *(float *)((longlong)param_2 + (-0xc - (longlong)param_1) + (longlong)pfVar1) *
-                  0.5 * (fVar7 + fVar6);
-      pfVar4[2] = fVar6 * *(float *)((longlong)param_2 + (-8 - (longlong)param_1) + (longlong)pfVar1
-                                    );
+      *pfVar4 = fVar7 * *(float *)((longlong)px + (-0x10 - (longlong)px_win) + (longlong)pfVar1);
+      pfVar4[1] = *(float *)((longlong)px + (-0xc - (longlong)px_win) + (longlong)pfVar1) * 0.5 *
+                  (fVar7 + fVar6);
+      pfVar4[2] = fVar6 * *(float *)((longlong)px + (-8 - (longlong)px_win) + (longlong)pfVar1);
       fVar7 = fVar6 * fVar3 - fVar7;
       lVar5 = lVar5 + -1;
       pfVar4 = pfVar1;

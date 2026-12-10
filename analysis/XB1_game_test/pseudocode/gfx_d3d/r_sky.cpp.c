@@ -49,9 +49,9 @@ uint __cdecl R_GetSunDvarCount(void)
 void __cdecl R_RegisterSunDvars(void)
 
 {
-  float fVar1;
-  float fVar2;
-  float fVar3;
+  float value;
+  float max;
+  float max_00;
   
   r_sunsprite_shader =
        Dvar_RegisterString("TNTMMQQLP","sun",0,"name for static sprite; can be any material");
@@ -63,7 +63,7 @@ void __cdecl R_RegisterSunDvars(void)
   r_sunflare_min_size =
        Dvar_RegisterFloat("PKNOSRPLT",0.0,0.0,10000.0,0,
                           "smallest size of flare effect in pixels at 640x480");
-  fVar3 = 90.0;
+  max_00 = 90.0;
   r_sunflare_min_angle =
        Dvar_RegisterFloat("LLQPNKQQKR",45.0,0.0,90.0,0,
                           "angle from sun in degrees outside which effect is 0");
@@ -71,49 +71,49 @@ void __cdecl R_RegisterSunDvars(void)
        Dvar_RegisterFloat("SNQORQKMP",2500.0,0.0,10000.0,0,
                           "largest size of flare effect in pixels at 640x480");
   r_sunflare_max_angle =
-       Dvar_RegisterFloat("MQRMPRPQPR",2.0,0.0,fVar3,0,
+       Dvar_RegisterFloat("MQRMPRPQPR",2.0,0.0,max_00,0,
                           "angle from sun in degrees inside which effect is max");
-  fVar1 = 1.0;
+  value = 1.0;
   r_sunflare_max_alpha =
        Dvar_RegisterFloat("NMLMMPLPQ",1.0,0.0,1.0,0,
                           "0-1 vertex color and alpha of sun at max effect");
-  fVar2 = 60.0;
+  max = 60.0;
   r_sunflare_fadein =
-       Dvar_RegisterFloat("OMKTMROMTS",fVar1,0.0,60.0,0,
+       Dvar_RegisterFloat("OMKTMROMTS",value,0.0,60.0,0,
                           "time in seconds to fade alpha from 0% to 100%");
   r_sunflare_fadeout =
-       Dvar_RegisterFloat("MRRLOSOKTP",fVar1,0.0,fVar2,0,
+       Dvar_RegisterFloat("MRRLOSOKTP",value,0.0,max,0,
                           "time in seconds to fade alpha from 100% to 0%");
   r_sunblind_min_angle =
-       Dvar_RegisterFloat("SKQPQQNS",30.0,0.0,fVar3,0,
+       Dvar_RegisterFloat("SKQPQQNS",30.0,0.0,max_00,0,
                           "angle from sun in degrees outside which blinding is 0");
   r_sunblind_max_angle =
-       Dvar_RegisterFloat("LTLOOSMMTQ",5.0,0.0,fVar3,0,
+       Dvar_RegisterFloat("LTLOOSMMTQ",5.0,0.0,max_00,0,
                           "angle from sun in degrees inside which blinding is max");
   r_sunblind_max_darken =
-       Dvar_RegisterFloat("MTKKKTNKRS",0.75,0.0,fVar1,0,
+       Dvar_RegisterFloat("MTKKKTNKRS",0.75,0.0,value,0,
                           "0-1 fraction for how black the world is at max blind");
   r_sunblind_fadein =
-       Dvar_RegisterFloat("QTQNPTNTL",0.5,0.0,fVar2,0,
-                          "time in seconds to fade blind from 0% to 100%");
+       Dvar_RegisterFloat("QTQNPTNTL",0.5,0.0,max,0,"time in seconds to fade blind from 0% to 100%")
+  ;
   r_sunblind_fadeout =
-       Dvar_RegisterFloat("NSRNPQOMLO",3.0,0.0,fVar2,0,
-                          "time in seconds to fade blind from 100% to 0%");
+       Dvar_RegisterFloat("NSRNPQOMLO",3.0,0.0,max,0,"time in seconds to fade blind from 100% to 0%"
+                         );
   r_sunglare_min_angle =
-       Dvar_RegisterFloat("NQMMNTSQNS",30.0,0.0,fVar3,0,
+       Dvar_RegisterFloat("NQMMNTSQNS",30.0,0.0,max_00,0,
                           "angle from sun in degrees inside which glare is maximum");
   r_sunglare_max_angle =
-       Dvar_RegisterFloat("MSNKLLSORM",5.0,0.0,fVar3,0,
+       Dvar_RegisterFloat("MSNKLLSORM",5.0,0.0,max_00,0,
                           "angle from sun in degrees inside which glare is minimum");
   r_sunglare_max_lighten =
-       Dvar_RegisterFloat("OMKTKNNRNM",0.75,0.0,fVar1,0,
+       Dvar_RegisterFloat("OMKTKNNRNM",0.75,0.0,value,0,
                           "0-1 fraction for how white the world is at max glare");
   r_sunglare_fadein =
-       Dvar_RegisterFloat("LMQRKPOLTL",0.5,0.0,fVar2,0,
-                          "time in seconds to fade glare from 0% to 100%");
+       Dvar_RegisterFloat("LMQRKPOLTL",0.5,0.0,max,0,"time in seconds to fade glare from 0% to 100%"
+                         );
   r_sunglare_fadeout =
-       Dvar_RegisterFloat("LRTNOSMQNK",3.0,0.0,fVar2,0,
-                          "time in seconds to fade glare from 100% to 0%");
+       Dvar_RegisterFloat("LRTNOSMQNK",3.0,0.0,max,0,"time in seconds to fade glare from 100% to 0%"
+                         );
   r_sun_fx_position =
        Dvar_RegisterVec3("MQPTPTQSMN",0.0,0.0,0.0,-360.0,360.0,0,
                          "Position in degrees of the sun effect");
@@ -141,7 +141,7 @@ void __cdecl R_RegisterSunDvars(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_SetSunFlarePosition(vec3_t *param_1)
+void __cdecl R_SetSunFlarePosition(vec3_t *angles)
 
 {
   if (rgp.world == (GfxWorld *)0x0) {
@@ -149,7 +149,7 @@ void __cdecl R_SetSunFlarePosition(vec3_t *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sky.cpp",0x77,
                        ASSERT_TYPE_ASSERT,"(rgp.world)","%s");
   }
-  AngleVectors(param_1,&((rgp.world)->sun).sunFxPosition,(vec3_t *)0x0,(vec3_t *)0x0);
+  AngleVectors(angles,&((rgp.world)->sun).sunFxPosition,(vec3_t *)0x0,(vec3_t *)0x0);
   return;
 }
 
@@ -204,7 +204,7 @@ void __cdecl R_SetSunFlarePosition(vec3_t *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_SetSunFromDvars(sunflare_t *param_1)
+void __cdecl R_SetSunFromDvars(sunflare_t *sun)
 
 {
   char *pcVar1;
@@ -218,64 +218,64 @@ void __cdecl R_SetSunFromDvars(sunflare_t *param_1)
   float fVar10;
   undefined1 auVar9 [64];
   
-  if (param_1 != (sunflare_t *)0x0) {
+  if (sun != (sunflare_t *)0x0) {
     pMVar4 = (Material *)0x0;
     pcVar1 = (r_sunsprite_shader->current).string;
     pMVar3 = pMVar4;
     if ((pcVar1 != (char *)0x0) && (*pcVar1 != '\0')) {
       pMVar3 = Material_RegisterHandle(pcVar1,IMAGE_TRACK_FX);
     }
-    param_1->spriteMaterial = pMVar3;
-    param_1->spriteSize = (float)(r_sunsprite_size->current).integer;
+    sun->spriteMaterial = pMVar3;
+    sun->spriteSize = (float)(r_sunsprite_size->current).integer;
     pcVar1 = (r_sunflare_shader->current).string;
     if ((pcVar1 != (char *)0x0) && (*pcVar1 != '\0')) {
       pMVar4 = Material_RegisterHandle(pcVar1,IMAGE_TRACK_FX);
     }
-    param_1->flareMaterial = pMVar4;
+    sun->flareMaterial = pMVar4;
     fVar10 = 0.5;
     fVar7 = 0.017453292;
-    param_1->flareMinSize = (r_sunflare_min_size->current).value * 0.5;
+    sun->flareMinSize = (r_sunflare_min_size->current).value * 0.5;
     fVar5 = cosf((r_sunflare_min_angle->current).value * 0.017453292);
-    param_1->flareMinDot = fVar5;
-    param_1->flareMaxSize = fVar10 * (r_sunflare_max_size->current).value;
+    sun->flareMinDot = fVar5;
+    sun->flareMaxSize = fVar10 * (r_sunflare_max_size->current).value;
     fVar5 = cosf(fVar7 * (r_sunflare_max_angle->current).value);
     fVar6 = 1000.0;
-    param_1->flareMaxDot = fVar5;
+    sun->flareMaxDot = fVar5;
     auVar8._0_12_ = ZEXT812(0);
     auVar8._12_4_ = 0;
     auVar9 = ZEXT1664(auVar8);
-    param_1->flareMaxAlpha = (float)(r_sunflare_max_alpha->current).integer;
+    sun->flareMaxAlpha = (float)(r_sunflare_max_alpha->current).integer;
     auVar2 = vroundss_avx(auVar8,ZEXT416((uint)((r_sunflare_fadein->current).value * 1000.0 + fVar10
                                                )),1);
-    param_1->flareFadeInTime = (int)auVar2._0_4_;
+    sun->flareFadeInTime = (int)auVar2._0_4_;
     auVar2 = vroundss_avx(auVar8,ZEXT416((uint)((r_sunflare_fadeout->current).value * 1000.0 +
                                                fVar10)),1);
-    param_1->flareFadeOutTime = (int)auVar2._0_4_;
+    sun->flareFadeOutTime = (int)auVar2._0_4_;
     fVar5 = cosf(fVar7 * (r_sunblind_min_angle->current).value);
-    param_1->blindMinDot = fVar5;
+    sun->blindMinDot = fVar5;
     fVar5 = cosf(fVar7 * (r_sunblind_max_angle->current).value);
-    param_1->blindMaxDot = fVar5;
-    param_1->blindMaxDarken = (float)(r_sunblind_max_darken->current).integer;
+    sun->blindMaxDot = fVar5;
+    sun->blindMaxDarken = (float)(r_sunblind_max_darken->current).integer;
     auVar2 = vroundss_avx(auVar9._0_16_,
                           ZEXT416((uint)(fVar6 * (r_sunblind_fadein->current).value + fVar10)),1);
-    param_1->blindFadeInTime = (int)auVar2._0_4_;
+    sun->blindFadeInTime = (int)auVar2._0_4_;
     auVar2 = vroundss_avx(auVar9._0_16_,
                           ZEXT416((uint)(fVar6 * (r_sunblind_fadeout->current).value + fVar10)),1);
-    param_1->blindFadeOutTime = (int)auVar2._0_4_;
+    sun->blindFadeOutTime = (int)auVar2._0_4_;
     fVar5 = cosf(fVar7 * (r_sunglare_min_angle->current).value);
-    param_1->glareMinDot = fVar5;
+    sun->glareMinDot = fVar5;
     fVar5 = cosf(fVar7 * (r_sunglare_max_angle->current).value);
-    param_1->glareMaxDot = fVar5;
-    param_1->glareMaxLighten = (float)(r_sunglare_max_lighten->current).integer;
+    sun->glareMaxDot = fVar5;
+    sun->glareMaxLighten = (float)(r_sunglare_max_lighten->current).integer;
     auVar2 = vroundss_avx(auVar9._0_16_,
                           ZEXT416((uint)(fVar6 * (r_sunglare_fadein->current).value + fVar10)),1);
-    param_1->glareFadeInTime = (int)auVar2._0_4_;
+    sun->glareFadeInTime = (int)auVar2._0_4_;
     auVar2 = vroundss_avx(auVar9._0_16_,
                           ZEXT416((uint)(fVar6 * (r_sunglare_fadeout->current).value + fVar10)),1);
-    param_1->glareFadeOutTime = (int)auVar2._0_4_;
-    AngleVectors((vec3_t *)&r_sun_fx_position->current,&param_1->sunFxPosition,(vec3_t *)0x0,
+    sun->glareFadeOutTime = (int)auVar2._0_4_;
+    AngleVectors((vec3_t *)&r_sun_fx_position->current,&sun->sunFxPosition,(vec3_t *)0x0,
                  (vec3_t *)0x0);
-    param_1->hasValidData = true;
+    sun->hasValidData = true;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -292,33 +292,33 @@ void __cdecl R_SetSunFromDvars(sunflare_t *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_LoadSunThroughDvars(char *param_1,sunflare_t *param_2)
+void __cdecl R_LoadSunThroughDvars(char *sunName,sunflare_t *sun)
 
 {
   bool bVar1;
-  char *pcVar2;
-  long64 lVar3;
+  char *qpath;
+  long64 lVar2;
   char *local_res8;
   
-  if (param_1 == (char *)0x0) {
+  if (sunName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sky.cpp",0xb5,
                        ASSERT_TYPE_ASSERT,"(sunName)","%s");
   }
-  if (param_2 == (sunflare_t *)0x0) {
+  if (sun == (sunflare_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sky.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(sun)","%s");
   }
-  pcVar2 = va("sun/%s.sun");
-  lVar3 = FS_ReadFile(pcVar2,&local_res8);
-  if (lVar3 < 0) {
+  qpath = va("sun/%s.sun");
+  lVar2 = FS_ReadFile(qpath,&local_res8);
+  if (lVar2 < 0) {
     Com_Printf(8,"WARNING: couldn\'t load sun file \'%s\'\n");
     return;
   }
-  bVar1 = Com_LoadDvarsFromBuffer(sunDvarNames,0x15,local_res8,pcVar2);
+  bVar1 = Com_LoadDvarsFromBuffer(sunDvarNames,0x15,local_res8,qpath);
   if (bVar1) {
-    R_SetSunFromDvars(param_2);
+    R_SetSunFromDvars(sun);
   }
   FS_FreeFile(local_res8);
   return;
@@ -348,20 +348,20 @@ void __cdecl R_LoadSunThroughDvars(char *param_1,sunflare_t *param_2)
 void __cdecl R_Cmd_LoadSun(void)
 
 {
-  sunflare_t *psVar1;
-  bool bVar2;
-  int iVar3;
-  char *pcVar4;
-  long64 lVar5;
+  sunflare_t *sun;
+  bool bVar1;
+  int iVar2;
+  char *pcVar3;
+  long64 lVar4;
   char *local_res8;
   
-  iVar3 = Cmd_Argc();
-  if (iVar3 != 2) {
+  iVar2 = Cmd_Argc();
+  if (iVar2 != 2) {
     Com_Printf(8,"USAGE: r_loadsun <sunname>\n  sunname must not have an extension\n");
     return;
   }
-  bVar2 = Dvar_GetBoolSafe("NTPNRQTKNP");
-  if (!bVar2) {
+  bVar1 = Dvar_GetBoolSafe("NTPNRQTKNP");
+  if (!bVar1) {
     Com_Printf(8,"You must have cheats enabled to use r_loadsun\n");
     return;
   }
@@ -369,27 +369,27 @@ void __cdecl R_Cmd_LoadSun(void)
     Com_Printf(8,"You can\'t r_loadsun while a map isn\'t loaded\n");
     return;
   }
-  psVar1 = &(rgp.world)->sun;
-  pcVar4 = Cmd_Argv(1);
-  if (pcVar4 == (char *)0x0) {
+  sun = &(rgp.world)->sun;
+  pcVar3 = Cmd_Argv(1);
+  if (pcVar3 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sky.cpp",0xb5,
                        ASSERT_TYPE_ASSERT,"(sunName)","%s");
   }
-  if (psVar1 == (sunflare_t *)0x0) {
+  if (sun == (sunflare_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sky.cpp",0xb6,
                        ASSERT_TYPE_ASSERT,"(sun)","%s");
   }
-  pcVar4 = va("sun/%s.sun");
-  lVar5 = FS_ReadFile(pcVar4,&local_res8);
-  if (lVar5 < 0) {
+  pcVar3 = va("sun/%s.sun");
+  lVar4 = FS_ReadFile(pcVar3,&local_res8);
+  if (lVar4 < 0) {
     Com_Printf(8,"WARNING: couldn\'t load sun file \'%s\'\n");
     return;
   }
-  bVar2 = Com_LoadDvarsFromBuffer(sunDvarNames,0x15,local_res8,pcVar4);
-  if (bVar2) {
-    R_SetSunFromDvars(psVar1);
+  bVar1 = Com_LoadDvarsFromBuffer(sunDvarNames,0x15,local_res8,pcVar3);
+  if (bVar1) {
+    R_SetSunFromDvars(sun);
   }
   FS_FreeFile(local_res8);
   return;
@@ -402,13 +402,13 @@ void __cdecl R_Cmd_LoadSun(void)
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_SaveSunFromDvars(char *param_1)
+void __cdecl R_SaveSunFromDvars(char *sunName)
 
 {
   longlong lVar1;
   bool bVar2;
   ulonglong uVar3;
-  char *pcVar5;
+  char *filename;
   undefined1 auStack_2038 [32];
   char local_2018 [8192];
   ulonglong local_18;
@@ -425,8 +425,8 @@ void __cdecl R_SaveSunFromDvars(char *param_1)
       lVar1 = uVar4 + 1;
       uVar4 = uVar3;
     } while (local_2018[lVar1] != '\0');
-    pcVar5 = va("sun/%s.sun");
-    FS_WriteFile(pcVar5,local_2018,uVar3 & 0xffffffff);
+    filename = va("sun/%s.sun");
+    FS_WriteFile(filename,local_2018,uVar3 & 0xffffffff);
   }
   return;
 }
@@ -438,15 +438,15 @@ void __cdecl R_Cmd_SaveSun(void)
 
 {
   int iVar1;
-  char *pcVar2;
+  char *sunName;
   
   iVar1 = Cmd_Argc();
   if (iVar1 != 2) {
     Com_Printf(8,"USAGE: r_savesun <sunname>\n  sunname must not have an extension\n");
     return;
   }
-  pcVar2 = Cmd_Argv(1);
-  R_SaveSunFromDvars(pcVar2);
+  sunName = Cmd_Argv(1);
+  R_SaveSunFromDvars(sunName);
   return;
 }
 

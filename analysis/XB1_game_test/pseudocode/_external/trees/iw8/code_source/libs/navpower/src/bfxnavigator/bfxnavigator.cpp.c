@@ -2,31 +2,31 @@
 
 // 142AC6FA0  NavConvert  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:33)
 
-NavWedge __cdecl bfx::NavConvert(NavWedgeImpl *param_1)
+NavWedge __cdecl bfx::NavConvert(NavWedgeImpl *convertMe)
 
 {
   float fVar1;
   float *in_RDX;
   
   fVar1 = *in_RDX;
-  param_1->m_endAngle = in_RDX[1] * 57.295776;
-  param_1->m_startAngle = fVar1 * 57.295776;
-  return (NavWedge)param_1;
+  convertMe->m_endAngle = in_RDX[1] * 57.295776;
+  convertMe->m_startAngle = fVar1 * 57.295776;
+  return (NavWedge)convertMe;
 }
 
 
 // 142AC6FD0  NavConvert  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:38)
 
-NavWedgeImpl __cdecl bfx::NavConvert(NavWedge *param_1)
+NavWedgeImpl __cdecl bfx::NavConvert(NavWedge *convertMe)
 
 {
   float fVar1;
   float *in_RDX;
   
   fVar1 = *in_RDX;
-  param_1->m_endAngle = in_RDX[1] * 0.017453292;
-  param_1->m_startAngle = fVar1 * 0.017453292;
-  return (NavWedgeImpl)param_1;
+  convertMe->m_endAngle = in_RDX[1] * 0.017453292;
+  convertMe->m_startAngle = fVar1 * 0.017453292;
+  return (NavWedgeImpl)convertMe;
 }
 
 
@@ -71,7 +71,7 @@ void __thiscall bfx::LinkFlowBase::~LinkFlowBase(LinkFlowBase *this)
 // global MEM_BFXNAVIGATOR 1564a538c HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl bfx::AllocateLinkFlowForLinkIfNeeded(LinkBase *param_1)
+void __cdecl bfx::AllocateLinkFlowForLinkIfNeeded(LinkBase *pLinkBase)
 
 {
   LinkFlowBase *pLVar1;
@@ -79,7 +79,7 @@ void __cdecl bfx::AllocateLinkFlowForLinkIfNeeded(LinkBase *param_1)
   LinkFlowBase *pLVar2;
   longlong lVar3;
   
-  if ((param_1 != (LinkBase *)0x0) && (param_1->m_pLinkFlow == (LinkFlowBase *)0x0)) {
+  if ((pLinkBase != (LinkBase *)0x0) && (pLinkBase->m_pLinkFlow == (LinkFlowBase *)0x0)) {
     this = g_pCurInstance->m_pMemoryManager;
     if (this->m_debugFlags == 0) {
       pLVar2 = (LinkFlowBase *)(**(code **)*this->m_pCustomAllocator)(this->m_pCustomAllocator,0x28)
@@ -104,8 +104,8 @@ void __cdecl bfx::AllocateLinkFlowForLinkIfNeeded(LinkBase *param_1)
       pLVar2[2] = (LinkFlowBase)0x0;
       *pLVar2 = (LinkFlowBase)LinkFlowImpl::vftable;
       pLVar2[3] = (LinkFlowBase)0x0;
-      pLVar2[4] = (LinkFlowBase)param_1;
-      lVar3 = (**(code **)(param_1->m_pPlanner->_padding_ + 0x20))();
+      pLVar2[4] = (LinkFlowBase)pLinkBase;
+      lVar3 = (**(code **)(pLinkBase->m_pPlanner->_padding_ + 0x20))();
       lVar3 = *(longlong *)(*(longlong *)(lVar3 + 0xd0) + 0x18);
       if (lVar3 != 0) {
         pLVar2[2] = *(LinkFlowBase *)(lVar3 + 0x60);
@@ -114,7 +114,7 @@ void __cdecl bfx::AllocateLinkFlowForLinkIfNeeded(LinkBase *param_1)
         **(undefined8 **)(lVar3 + 0x60) = pLVar1;
       }
     }
-    param_1->m_pLinkFlow = pLVar2;
+    pLinkBase->m_pLinkFlow = pLVar2;
   }
   return;
 }
@@ -122,7 +122,7 @@ void __cdecl bfx::AllocateLinkFlowForLinkIfNeeded(LinkBase *param_1)
 
 // 142AC4BA0  LinkFlowImpl  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:108)
 
-LinkFlowImpl * __thiscall bfx::LinkFlowImpl::LinkFlowImpl(LinkFlowImpl *this,LinkBase *param_1)
+LinkFlowImpl * __thiscall bfx::LinkFlowImpl::LinkFlowImpl(LinkFlowImpl *this,LinkBase *pLink)
 
 {
   longlong *plVar1;
@@ -134,9 +134,9 @@ LinkFlowImpl * __thiscall bfx::LinkFlowImpl::LinkFlowImpl(LinkFlowImpl *this,Lin
   this->_padding_ = (longlong)vftable;
   this->m_reservationCount = 0;
   this->m_countdownToGetOn = 0.0;
-  this->m_pLink = param_1;
-  if (param_1 != (LinkBase *)0x0) {
-    lVar2 = (**(code **)(param_1->m_pPlanner->_padding_ + 0x20))();
+  this->m_pLink = pLink;
+  if (pLink != (LinkBase *)0x0) {
+    lVar2 = (**(code **)(pLink->m_pPlanner->_padding_ + 0x20))();
     lVar2 = *(longlong *)(*(longlong *)(lVar2 + 0xd0) + 0x18);
     if (lVar2 != 0) {
       this->_padding_ = *(longlong *)(lVar2 + 0x60);
@@ -171,7 +171,7 @@ void __thiscall bfx::LinkFlowImpl::~LinkFlowImpl(LinkFlowImpl *this)
 
 // 142AC6F40  LinkFlowSimulate  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:140)
 
-void __cdecl bfx::LinkFlowSimulate(float param_1,CircularList *param_2)
+void __cdecl bfx::LinkFlowSimulate(float simTime,CircularList *linkFlowRecords)
 
 {
   float fVar1;
@@ -179,7 +179,7 @@ void __cdecl bfx::LinkFlowSimulate(float param_1,CircularList *param_2)
   CircularListNode *pCVar3;
   CircularListNode **ppCVar4;
   
-  pCVar2 = param_2->m_pEnd;
+  pCVar2 = linkFlowRecords->m_pEnd;
   pCVar3 = pCVar2->m_pNext;
   if (pCVar3 != pCVar2) {
     do {
@@ -190,7 +190,7 @@ void __cdecl bfx::LinkFlowSimulate(float param_1,CircularList *param_2)
       if (ppCVar4 != (CircularListNode **)0x0) {
         fVar1 = *(float *)((longlong)ppCVar4 + 0x1c);
         if (0.0 < fVar1) {
-          fVar1 = fVar1 - param_1;
+          fVar1 = fVar1 - simTime;
           *(float *)((longlong)ppCVar4 + 0x1c) = fVar1;
         }
         if (fVar1 < 0.0) {
@@ -210,7 +210,7 @@ void __cdecl bfx::LinkFlowSimulate(float param_1,CircularList *param_2)
 
 LinkReservation * __thiscall
 bfx::LinkReservation::LinkReservation
-          (LinkReservation *this,LinkBase *param_1,LinkReservationType param_2)
+          (LinkReservation *this,LinkBase *pLinkBase,LinkReservationType type)
 
 {
   int *piVar1;
@@ -221,22 +221,22 @@ bfx::LinkReservation::LinkReservation
   this->_padding_ = (longlong)vftable;
   pLVar4 = (LinkFlowBase *)0x0;
   this->_padding_ = 0;
-  Handle<bfx::LinkBase>::Handle<bfx::LinkBase>(&this->m_link,param_1);
-  this->m_type = param_2;
+  Handle<bfx::LinkBase>::Handle<bfx::LinkBase>(&this->m_link,pLinkBase);
+  this->m_type = type;
   pIVar3 = g_pCurInstance->m_pComponentManager->m_components[3];
   this->m_linkReservationID = *(uint *)((longlong)&pIVar3[3]._padding_ + 4);
   piVar1 = (int *)((longlong)&pIVar3[3]._padding_ + 4);
   *piVar1 = *piVar1 + 1;
-  if ((this->m_type == API_LINK_RESERVATION) && (param_1 != (LinkBase *)0x0)) {
-    LogCreateLinkReservation(param_1->m_linkID,this->m_linkReservationID);
+  if ((this->m_type == API_LINK_RESERVATION) && (pLinkBase != (LinkBase *)0x0)) {
+    LogCreateLinkReservation(pLinkBase->m_linkID,this->m_linkReservationID);
   }
-  AllocateLinkFlowForLinkIfNeeded(param_1);
-  if (param_1 != (LinkBase *)0x0) {
-    pLVar4 = param_1->m_pLinkFlow;
+  AllocateLinkFlowForLinkIfNeeded(pLinkBase);
+  if (pLinkBase != (LinkBase *)0x0) {
+    pLVar4 = pLinkBase->m_pLinkFlow;
   }
   if (pLVar4 != (LinkFlowBase *)0x0) {
     *(int *)(pLVar4 + 3) = *(int *)(pLVar4 + 3) + 1;
-    fVar2 = (param_1->m_linkDat).m_flowTune.m_delayBeforeNextUser;
+    fVar2 = (pLinkBase->m_linkDat).m_flowTune.m_delayBeforeNextUser;
     if (0.0 < fVar2) {
       *(float *)&pLVar4[3].field_0x4 = fVar2;
     }
@@ -294,14 +294,14 @@ bfx::LinkReservationRCPtr::LinkReservationRCPtr(LinkReservationRCPtr *this)
 
 LinkReservationRCPtr * __thiscall
 bfx::LinkReservationRCPtr::LinkReservationRCPtr
-          (LinkReservationRCPtr *this,LinkReservationRCPtr *param_1)
+          (LinkReservationRCPtr *this,LinkReservationRCPtr *rhs)
 
 {
   uint uVar1;
   void *pvVar2;
   
   if (this != (LinkReservationRCPtr *)0x0) {
-    pvVar2 = param_1->m_pProxy;
+    pvVar2 = rhs->m_pProxy;
     this->m_pProxy = pvVar2;
     if (pvVar2 != (void *)0x0) {
       uVar1 = *(uint *)((longlong)pvVar2 + 8);
@@ -317,7 +317,7 @@ bfx::LinkReservationRCPtr::LinkReservationRCPtr
 // global MEM_BFXSYSTEM 1564a408c HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-LinkReservationRCPtr __cdecl bfx::CreateLinkReservationRCPtr(LinkReservation *param_1)
+LinkReservationRCPtr __cdecl bfx::CreateLinkReservationRCPtr(LinkReservation *pLinkReservation)
 
 {
   uint uVar1;
@@ -326,8 +326,8 @@ LinkReservationRCPtr __cdecl bfx::CreateLinkReservationRCPtr(LinkReservation *pa
   HandleTargetBase *in_RDX;
   
   if (in_RDX == (HandleTargetBase *)0x0) {
-    if (param_1 != (LinkReservation *)0x0) {
-      param_1->_padding_ = 0;
+    if (pLinkReservation != (LinkReservation *)0x0) {
+      pLinkReservation->_padding_ = 0;
     }
   }
   else {
@@ -356,20 +356,20 @@ LinkReservationRCPtr __cdecl bfx::CreateLinkReservationRCPtr(LinkReservation *pa
       uVar1 = *(uint *)&this_00->m_refCount;
       *(uint *)&this_00->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
     }
-    if (param_1 != (LinkReservation *)0x0) {
-      param_1->_padding_ = (longlong)this_00;
+    if (pLinkReservation != (LinkReservation *)0x0) {
+      pLinkReservation->_padding_ = (longlong)this_00;
       if (this_00 == (HandleProxy *)0x0) {
-        return (LinkReservationRCPtr)param_1;
+        return (LinkReservationRCPtr)pLinkReservation;
       }
       uVar1 = *(uint *)&this_00->m_refCount;
       *(uint *)&this_00->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
     }
     if (this_00 != (HandleProxy *)0x0) {
       HandleProxy::DisconnectFromHandle(this_00);
-      return (LinkReservationRCPtr)param_1;
+      return (LinkReservationRCPtr)pLinkReservation;
     }
   }
-  return (LinkReservationRCPtr)param_1;
+  return (LinkReservationRCPtr)pLinkReservation;
 }
 
 
@@ -390,17 +390,17 @@ void __thiscall bfx::LinkReservationRCPtr::~LinkReservationRCPtr(LinkReservation
 // 142AC5140  operator=  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:254)
 
 LinkReservationRCPtr * __thiscall
-bfx::LinkReservationRCPtr::operator=(LinkReservationRCPtr *this,LinkReservationRCPtr *param_1)
+bfx::LinkReservationRCPtr::operator=(LinkReservationRCPtr *this,LinkReservationRCPtr *rhs)
 
 {
   uint uVar1;
   void *pvVar2;
   
-  if (param_1 != this) {
+  if (rhs != this) {
     if (this->m_pProxy != (HandleProxy *)0x0) {
       HandleProxy::DisconnectFromHandle(this->m_pProxy);
     }
-    pvVar2 = param_1->m_pProxy;
+    pvVar2 = rhs->m_pProxy;
     this->m_pProxy = pvVar2;
     if (pvVar2 != (void *)0x0) {
       uVar1 = *(uint *)((longlong)pvVar2 + 8);
@@ -419,11 +419,11 @@ bfx::LinkReservationRCPtr::GetLink(LinkReservationRCPtr *this,LinkHandle *__retu
 {
   LinkBase *pLVar1;
   void *pvVar2;
-  LinkBase *pLVar3;
+  LinkBase *pTarget;
   LinkHandle local_18;
   
-  pLVar3 = (LinkBase *)0x0;
-  pLVar1 = pLVar3;
+  pTarget = (LinkBase *)0x0;
+  pLVar1 = pTarget;
   if (this->m_pProxy != (longlong *)0x0) {
     pLVar1 = *(LinkBase **)this->m_pProxy;
   }
@@ -432,10 +432,10 @@ bfx::LinkReservationRCPtr::GetLink(LinkReservationRCPtr *this,LinkHandle *__retu
   }
   else {
     if (pLVar1->m_pPlanner != (Planner *)0x0) {
-      pLVar3 = (LinkBase *)pLVar1->m_pPlanner->_padding_;
+      pTarget = (LinkBase *)pLVar1->m_pPlanner->_padding_;
     }
-    pvVar2 = (void *)(**(code **)(pLVar3->m_pPlanner->_padding_ + 0x20))();
-    Handle<bfx::LinkBase>::Handle<bfx::LinkBase>((Handle<bfx::LinkBase> *)&local_18,pLVar3);
+    pvVar2 = (void *)(**(code **)(pTarget->m_pPlanner->_padding_ + 0x20))();
+    Handle<bfx::LinkBase>::Handle<bfx::LinkBase>((Handle<bfx::LinkBase> *)&local_18,pTarget);
     local_18.m_pSpace = pvVar2;
     LinkHandle::LinkHandle(__return_storage_ptr__,&local_18);
     if (local_18.m_pProxy != (HandleProxy *)0x0) {
@@ -474,17 +474,17 @@ void __thiscall bfx::LinkReservationRCPtr::Release(LinkReservationRCPtr *this)
 
 // 142AC6E60  IsLinkFull  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:303)
 
-bool __cdecl bfx::IsLinkFull(LinkBase *param_1)
+bool __cdecl bfx::IsLinkFull(LinkBase *pLinkBase)
 
 {
   uint uVar1;
   LinkFlowBase *pLVar2;
   bool bVar3;
   
-  if (param_1 != (LinkBase *)0x0) {
-    uVar1 = (param_1->m_linkDat).m_flowTune.m_maxSimultaneous;
-    AllocateLinkFlowForLinkIfNeeded(param_1);
-    pLVar2 = param_1->m_pLinkFlow;
+  if (pLinkBase != (LinkBase *)0x0) {
+    uVar1 = (pLinkBase->m_linkDat).m_flowTune.m_maxSimultaneous;
+    AllocateLinkFlowForLinkIfNeeded(pLinkBase);
+    pLVar2 = pLinkBase->m_pLinkFlow;
     if (pLVar2 != (LinkFlowBase *)0x0) {
       if (uVar1 == 0) {
         bVar3 = false;
@@ -506,13 +506,13 @@ bool __cdecl bfx::IsLinkFull(LinkBase *param_1)
 
 // 142AC6E20  IsLinkFull  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:345)
 
-bool __cdecl bfx::IsLinkFull(Handle<bfx::LinkBase> *param_1)
+bool __cdecl bfx::IsLinkFull(Handle<bfx::LinkBase> *link)
 
 {
   bool bVar1;
   
-  if (param_1->m_pProxy != (HandleProxy *)0x0) {
-    bVar1 = IsLinkFull((LinkBase *)param_1->m_pProxy->m_pTarget);
+  if (link->m_pProxy != (HandleProxy *)0x0) {
+    bVar1 = IsLinkFull((LinkBase *)link->m_pProxy->m_pTarget);
     return bVar1;
   }
   bVar1 = IsLinkFull((LinkBase *)0x0);
@@ -522,15 +522,15 @@ bool __cdecl bfx::IsLinkFull(Handle<bfx::LinkBase> *param_1)
 
 // 142AC6DF0  IsLinkFull  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:353)
 
-bool __cdecl bfx::IsLinkFull(Handle<bfx::HalfLink> *param_1)
+bool __cdecl bfx::IsLinkFull(Handle<bfx::HalfLink> *halfLink)
 
 {
   bool bVar1;
   HandleTargetBase *pHVar2;
   
   pHVar2 = (HandleTargetBase *)0x0;
-  if (param_1->m_pProxy != (HandleProxy *)0x0) {
-    pHVar2 = param_1->m_pProxy->m_pTarget;
+  if (halfLink->m_pProxy != (HandleProxy *)0x0) {
+    pHVar2 = halfLink->m_pProxy->m_pTarget;
   }
   if (pHVar2 == (HandleTargetBase *)0x0) {
     return true;
@@ -545,8 +545,7 @@ bool __cdecl bfx::IsLinkFull(Handle<bfx::HalfLink> *param_1)
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall
-bfx::Array<bfx::NavWedgeImpl>::expand_cap(Array<bfx::NavWedgeImpl> *this,int param_1)
+void __thiscall bfx::Array<bfx::NavWedgeImpl>::expand_cap(Array<bfx::NavWedgeImpl> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -555,8 +554,8 @@ bfx::Array<bfx::NavWedgeImpl>::expand_cap(Array<bfx::NavWedgeImpl> *this,int par
   int iVar3;
   
   pNVar1 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 3,
-                      (uint)(byte)this->m_flags);
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 3,(uint)(byte)this->m_flags
+                     );
   iVar3 = 0;
   pNVar2 = pNVar1;
   if (0 < this->m_size) {
@@ -582,7 +581,7 @@ bfx::Array<bfx::NavWedgeImpl>::expand_cap(Array<bfx::NavWedgeImpl> *this,int par
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pNVar1;
   return;
 }
@@ -590,25 +589,25 @@ bfx::Array<bfx::NavWedgeImpl>::expand_cap(Array<bfx::NavWedgeImpl> *this,int par
 
 // 142AC6E40  IsLinkFull  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:365)
 
-bool __cdecl bfx::IsLinkFull(HalfLink *param_1)
+bool __cdecl bfx::IsLinkFull(HalfLink *pHalfLink)
 
 {
   bool bVar1;
   
-  if (param_1 == (HalfLink *)0x0) {
+  if (pHalfLink == (HalfLink *)0x0) {
     return true;
   }
-  bVar1 = IsLinkFull(param_1->m_pLinkBase);
+  bVar1 = IsLinkFull(pHalfLink->m_pLinkBase);
   return bVar1;
 }
 
 
 // 142AC7940  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::NavWedgeImpl>::shrink(Array<bfx::NavWedgeImpl> *this,int param_1)
+void __thiscall bfx::Array<bfx::NavWedgeImpl>::shrink(Array<bfx::NavWedgeImpl> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -619,7 +618,7 @@ void __thiscall bfx::Array<bfx::NavWedgeImpl>::shrink(Array<bfx::NavWedgeImpl> *
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 24 1
 
-LinkReservationRCPtr __cdecl bfx::ReserveLink(LinkHandle *param_1)
+LinkReservationRCPtr __cdecl bfx::ReserveLink(LinkHandle *link)
 
 {
   int *piVar1;
@@ -630,13 +629,13 @@ LinkReservationRCPtr __cdecl bfx::ReserveLink(LinkHandle *param_1)
   bool bVar5;
   undefined8 *puVar6;
   longlong *in_RDX;
-  LinkBase *pLVar7;
+  LinkBase *pLinkBase;
   
-  pLVar7 = (LinkBase *)0x0;
+  pLinkBase = (LinkBase *)0x0;
   if ((undefined8 *)*in_RDX != (undefined8 *)0x0) {
-    pLVar7 = *(LinkBase **)*in_RDX;
+    pLinkBase = *(LinkBase **)*in_RDX;
   }
-  if ((pLVar7 != (LinkBase *)0x0) && (bVar5 = IsLinkFull(pLVar7), !bVar5)) {
+  if ((pLinkBase != (LinkBase *)0x0) && (bVar5 = IsLinkFull(pLinkBase), !bVar5)) {
     this = g_pCurInstance->m_pMemoryManager;
     if (this->m_debugFlags == 0) {
       puVar6 = (undefined8 *)(**(code **)*this->m_pCustomAllocator)(this->m_pCustomAllocator,0x20);
@@ -655,7 +654,7 @@ LinkReservationRCPtr __cdecl bfx::ReserveLink(LinkHandle *param_1)
     else {
       puVar6[1] = 0;
       *puVar6 = LinkReservation::vftable;
-      Handle<bfx::LinkBase>::Handle<bfx::LinkBase>((Handle<bfx::LinkBase> *)(puVar6 + 2),pLVar7);
+      Handle<bfx::LinkBase>::Handle<bfx::LinkBase>((Handle<bfx::LinkBase> *)(puVar6 + 2),pLinkBase);
       *(undefined4 *)(puVar6 + 3) = 0;
       pIVar3 = g_pCurInstance->m_pComponentManager->m_components[3];
       *(undefined4 *)((longlong)puVar6 + 0x1c) = *(undefined4 *)((longlong)&pIVar3[3]._padding_ + 4)
@@ -663,37 +662,37 @@ LinkReservationRCPtr __cdecl bfx::ReserveLink(LinkHandle *param_1)
       piVar1 = (int *)((longlong)&pIVar3[3]._padding_ + 4);
       *piVar1 = *piVar1 + 1;
       if (*(int *)(puVar6 + 3) == 0) {
-        LogCreateLinkReservation(pLVar7->m_linkID,*(uint *)((longlong)puVar6 + 0x1c));
+        LogCreateLinkReservation(pLinkBase->m_linkID,*(uint *)((longlong)puVar6 + 0x1c));
       }
-      AllocateLinkFlowForLinkIfNeeded(pLVar7);
-      pLVar4 = pLVar7->m_pLinkFlow;
+      AllocateLinkFlowForLinkIfNeeded(pLinkBase);
+      pLVar4 = pLinkBase->m_pLinkFlow;
       if (pLVar4 != (LinkFlowBase *)0x0) {
         *(int *)(pLVar4 + 3) = *(int *)(pLVar4 + 3) + 1;
-        fVar2 = (pLVar7->m_linkDat).m_flowTune.m_delayBeforeNextUser;
+        fVar2 = (pLinkBase->m_linkDat).m_flowTune.m_delayBeforeNextUser;
         if (0.0 < fVar2) {
           *(float *)&pLVar4[3].field_0x4 = fVar2;
         }
       }
     }
-    CreateLinkReservationRCPtr((LinkReservation *)param_1);
-    return (LinkReservationRCPtr)param_1;
+    CreateLinkReservationRCPtr((LinkReservation *)link);
+    return (LinkReservationRCPtr)link;
   }
-  if (param_1 != (LinkHandle *)0x0) {
-    param_1->m_pProxy = (void *)0x0;
+  if (link != (LinkHandle *)0x0) {
+    link->m_pProxy = (void *)0x0;
   }
-  return (LinkReservationRCPtr)param_1;
+  return (LinkReservationRCPtr)link;
 }
 
 
 // 142AC6EE0  IsReservationAvailable  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:394)
 
-bool __cdecl bfx::IsReservationAvailable(LinkHandle *param_1)
+bool __cdecl bfx::IsReservationAvailable(LinkHandle *link)
 
 {
   bool bVar1;
   
-  if (param_1->m_pProxy != (undefined8 *)0x0) {
-    bVar1 = IsLinkFull(*(LinkBase **)param_1->m_pProxy);
+  if (link->m_pProxy != (undefined8 *)0x0) {
+    bVar1 = IsLinkFull(*(LinkBase **)link->m_pProxy);
     return !bVar1;
   }
   bVar1 = IsLinkFull((LinkBase *)0x0);
@@ -707,32 +706,99 @@ bool __cdecl bfx::IsReservationAvailable(LinkHandle *param_1)
 // ptradd PTRSUB 1564a4080 24 1
 // ptradd PTRSUB 1564a4080 8 1
 
-Navigator * __cdecl
-bfx::CreateNavigator(SpaceHandle *param_1,Vector3 *param_2,NavigatorTune *param_3)
+Navigator * __cdecl bfx::CreateNavigator(SpaceHandle *space,Vector3 *_pos,NavigatorTune *tune)
 
 {
   int *piVar1;
   InstanceComponent *pIVar2;
   MemoryManager *this;
-  Space *pSVar3;
-  NavigatorImpl *pNVar4;
+  Space *pSpace;
+  NavigatorImpl *pNVar3;
   NavigatorSpaceComponent *this_00;
   Vec3 local_28;
   Vec3 local_18;
   
   pIVar2 = g_pCurInstance->m_pComponentManager->m_components[3];
-  LogCreateNavigator(param_1,*(uint *)((longlong)&pIVar2[2].m_pInstance + 4),param_2,param_3);
-  pSVar3 = GetSpace(param_1);
-  if (pSVar3 == (Space *)0x0) {
+  LogCreateNavigator(space,*(uint *)((longlong)&pIVar2[2].m_pInstance + 4),_pos,tune);
+  pSpace = GetSpace(space);
+  if (pSpace == (Space *)0x0) {
+    piVar1 = (int *)((longlong)&pIVar2[2].m_pInstance + 4);
+    *piVar1 = *piVar1 + 1;
+    pNVar3 = (NavigatorImpl *)0x0;
+  }
+  else {
+    local_28.m_x = _pos->m_x;
+    local_28.m_y = _pos->m_y;
+    local_28.m_z = _pos->m_z;
+    Matrix::operator*(&pSpace->m_matWorldToSpace,&local_18,&local_28);
+    this = g_pCurInstance->m_pMemoryManager;
+    if (this->m_debugFlags == 0) {
+      pNVar3 = (NavigatorImpl *)
+               (**(code **)*this->m_pCustomAllocator)(this->m_pCustomAllocator,0x2f8);
+    }
+    else {
+      pNVar3 = MemoryManager::Malloc(this,0x2f8,MEM_BFXNAVIGATOR,8);
+    }
+    if (pNVar3 == (NavigatorImpl *)0x0) {
+      if (this->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
+        OutOfMemoryCrash();
+        pNVar3 = (NavigatorImpl *)0x0;
+      }
+      else {
+        (*this->m_pOutOfMemCB)();
+        pNVar3 = (NavigatorImpl *)0x0;
+      }
+    }
+    else {
+      pNVar3 = NavigatorImpl::NavigatorImpl(pNVar3,pSpace,&local_18,tune);
+    }
+    this_00 = GetNavigatorSpaceComponent(pSpace);
+    NavigatorSpaceComponent::AddNavigator(this_00,pNVar3);
+  }
+  return (Navigator *)pNVar3;
+}
+
+
+// 142AC6320  CreateNavigator  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:432)
+// global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
+// global MEM_BFXNAVIGATOR 1564a538c HighGlobal bfxMemTag (4)
+// ptradd PTRSUB 1564a4080 24 1
+// ptradd PTRSUB 1564a4080 8 1
+
+Navigator * __cdecl bfx::CreateNavigator(Vector3 *pos,NavigatorTune *tune)
+
+{
+  int *piVar1;
+  InstanceComponent *pIVar2;
+  MemoryManager *this;
+  bool bVar3;
+  SpaceHandle *spaceHandle;
+  Space *pSpace;
+  NavigatorImpl *pNVar4;
+  NavigatorSpaceComponent *this_00;
+  Vec3 local_28;
+  Vec3 local_18;
+  
+  bVar3 = SystemInstance::IsDefaultSpaceDisabled(g_pCurInstance);
+  if (bVar3) {
+    InternalWarning(
+                   "CreateNavigator called on the default space after the default space was disabled\n"
+                   );
+  }
+  spaceHandle = SystemInstance::GetDefaultSpaceHandle(g_pCurInstance);
+  pIVar2 = g_pCurInstance->m_pComponentManager->m_components[3];
+  LogCreateNavigator(spaceHandle,*(uint *)((longlong)&pIVar2[2].m_pInstance + 4),pos,tune);
+  pSpace = GetSpace(spaceHandle);
+  if (pSpace == (Space *)0x0) {
     piVar1 = (int *)((longlong)&pIVar2[2].m_pInstance + 4);
     *piVar1 = *piVar1 + 1;
     pNVar4 = (NavigatorImpl *)0x0;
   }
   else {
-    local_28.m_x = param_2->m_x;
-    local_28.m_y = param_2->m_y;
-    local_28.m_z = param_2->m_z;
-    Matrix::operator*(&pSVar3->m_matWorldToSpace,&local_18,&local_28);
+    local_28.m_x = pos->m_x;
+    local_28.m_y = pos->m_y;
+    local_28.m_z = pos->m_z;
+    Matrix::operator*(&pSpace->m_matWorldToSpace,&local_18,&local_28);
     this = g_pCurInstance->m_pMemoryManager;
     if (this->m_debugFlags == 0) {
       pNVar4 = (NavigatorImpl *)
@@ -752,128 +818,60 @@ bfx::CreateNavigator(SpaceHandle *param_1,Vector3 *param_2,NavigatorTune *param_
       }
     }
     else {
-      pNVar4 = NavigatorImpl::NavigatorImpl(pNVar4,pSVar3,&local_18,param_3);
+      pNVar4 = NavigatorImpl::NavigatorImpl(pNVar4,pSpace,&local_18,tune);
     }
-    this_00 = GetNavigatorSpaceComponent(pSVar3);
+    this_00 = GetNavigatorSpaceComponent(pSpace);
     NavigatorSpaceComponent::AddNavigator(this_00,pNVar4);
   }
   return (Navigator *)pNVar4;
 }
 
 
-// 142AC6320  CreateNavigator  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:432)
-// global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
-// global MEM_BFXNAVIGATOR 1564a538c HighGlobal bfxMemTag (4)
-// ptradd PTRSUB 1564a4080 24 1
-// ptradd PTRSUB 1564a4080 8 1
-
-Navigator * __cdecl bfx::CreateNavigator(Vector3 *param_1,NavigatorTune *param_2)
-
-{
-  int *piVar1;
-  InstanceComponent *pIVar2;
-  MemoryManager *this;
-  bool bVar3;
-  SpaceHandle *pSVar4;
-  Space *pSVar5;
-  NavigatorImpl *pNVar6;
-  NavigatorSpaceComponent *this_00;
-  Vec3 local_28;
-  Vec3 local_18;
-  
-  bVar3 = SystemInstance::IsDefaultSpaceDisabled(g_pCurInstance);
-  if (bVar3) {
-    InternalWarning(
-                   "CreateNavigator called on the default space after the default space was disabled\n"
-                   );
-  }
-  pSVar4 = SystemInstance::GetDefaultSpaceHandle(g_pCurInstance);
-  pIVar2 = g_pCurInstance->m_pComponentManager->m_components[3];
-  LogCreateNavigator(pSVar4,*(uint *)((longlong)&pIVar2[2].m_pInstance + 4),param_1,param_2);
-  pSVar5 = GetSpace(pSVar4);
-  if (pSVar5 == (Space *)0x0) {
-    piVar1 = (int *)((longlong)&pIVar2[2].m_pInstance + 4);
-    *piVar1 = *piVar1 + 1;
-    pNVar6 = (NavigatorImpl *)0x0;
-  }
-  else {
-    local_28.m_x = param_1->m_x;
-    local_28.m_y = param_1->m_y;
-    local_28.m_z = param_1->m_z;
-    Matrix::operator*(&pSVar5->m_matWorldToSpace,&local_18,&local_28);
-    this = g_pCurInstance->m_pMemoryManager;
-    if (this->m_debugFlags == 0) {
-      pNVar6 = (NavigatorImpl *)
-               (**(code **)*this->m_pCustomAllocator)(this->m_pCustomAllocator,0x2f8);
-    }
-    else {
-      pNVar6 = MemoryManager::Malloc(this,0x2f8,MEM_BFXNAVIGATOR,8);
-    }
-    if (pNVar6 == (NavigatorImpl *)0x0) {
-      if (this->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
-        OutOfMemoryCrash();
-        pNVar6 = (NavigatorImpl *)0x0;
-      }
-      else {
-        (*this->m_pOutOfMemCB)();
-        pNVar6 = (NavigatorImpl *)0x0;
-      }
-    }
-    else {
-      pNVar6 = NavigatorImpl::NavigatorImpl(pNVar6,pSVar5,&local_18,param_2);
-    }
-    this_00 = GetNavigatorSpaceComponent(pSVar5);
-    NavigatorSpaceComponent::AddNavigator(this_00,pNVar6);
-  }
-  return (Navigator *)pNVar6;
-}
-
-
 // 142AC64D0  DestroyNavigator  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:441)
 
-void __cdecl bfx::DestroyNavigator(Navigator *param_1)
+void __cdecl bfx::DestroyNavigator(Navigator *pNavigator)
 
 {
   NavigatorSpaceComponent *this;
   
-  LogDestroyNavigator(*(uint *)(param_1 + 0x18));
-  this = GetNavigatorSpaceComponent(*(Space **)(param_1 + 0x10));
-  NavigatorSpaceComponent::RemoveNavigator(this,(NavigatorImpl *)param_1);
+  LogDestroyNavigator(*(uint *)(pNavigator + 0x18));
+  this = GetNavigatorSpaceComponent(*(Space **)(pNavigator + 0x10));
+  NavigatorSpaceComponent::RemoveNavigator(this,(NavigatorImpl *)pNavigator);
                     /* WARNING: Could not recover jumptable at 0x000142ac6505. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*(code *)**(undefined8 **)param_1)(param_1,1);
+  (*(code *)**(undefined8 **)pNavigator)(pNavigator,1);
   return;
 }
 
 
 // 142AC73A0  SetPos  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:457)
 
-void __thiscall bfx::Navigator::SetPos(Navigator *this,Vector3 *param_1,AreaHandle *param_2)
+void __thiscall bfx::Navigator::SetPos(Navigator *this,Vector3 *navigatorPos,AreaHandle *area)
 
 {
   Space *pSVar1;
-  Area *pAVar2;
-  Space *pSVar3;
+  Area *pArea;
+  Space *pSVar2;
   Vec3 local_28;
   Vec3 local_1c;
   
   pSVar1 = *(Space **)(this + 0x10);
-  LogNavigatorSetPos(*(uint *)(this + 0x18),param_1,param_2);
-  pAVar2 = bfx::GetArea(param_2);
-  if (pAVar2 != (Area *)0x0) {
-    pSVar3 = GetSpace(param_2);
-    if (pSVar3 != pSVar1) {
+  LogNavigatorSetPos(*(uint *)(this + 0x18),navigatorPos,area);
+  pArea = bfx::GetArea(area);
+  if (pArea != (Area *)0x0) {
+    pSVar2 = GetSpace(area);
+    if (pSVar2 != pSVar1) {
       InternalWarning(
                      "Navigator::SetPos() called with an area from a different space than the navigator is in\n"
                      );
-      pAVar2 = (Area *)0x0;
+      pArea = (Area *)0x0;
     }
   }
-  local_28.m_x = param_1->m_x;
-  local_28.m_y = param_1->m_y;
-  local_28.m_z = param_1->m_z;
+  local_28.m_x = navigatorPos->m_x;
+  local_28.m_y = navigatorPos->m_y;
+  local_28.m_z = navigatorPos->m_z;
   Matrix::operator*(&pSVar1->m_matWorldToSpace,&local_1c,&local_28);
-  NavigatorImpl::SetPos((NavigatorImpl *)this,&local_1c,pAVar2);
+  NavigatorImpl::SetPos((NavigatorImpl *)this,&local_1c,pArea);
   return;
 }
 
@@ -915,7 +913,7 @@ bfx::Array<bfx::NavWedgeImpl>::~Array<bfx::NavWedgeImpl>(Array<bfx::NavWedgeImpl
 
 // 142AC74D0  SetVel  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:474)
 
-void __thiscall bfx::Navigator::SetVel(Navigator *this,Vector3 *param_1)
+void __thiscall bfx::Navigator::SetVel(Navigator *this,Vector3 *inVel)
 
 {
   longlong lVar1;
@@ -923,10 +921,10 @@ void __thiscall bfx::Navigator::SetVel(Navigator *this,Vector3 *param_1)
   Vec3 local_18;
   
   lVar1 = *(longlong *)(this + 0x10);
-  LogNavigatorSetVel(*(uint *)(this + 0x18),param_1);
-  local_28.m_x = param_1->m_x;
-  local_28.m_y = param_1->m_y;
-  local_28.m_z = param_1->m_z;
+  LogNavigatorSetVel(*(uint *)(this + 0x18),inVel);
+  local_28.m_x = inVel->m_x;
+  local_28.m_y = inVel->m_y;
+  local_28.m_z = inVel->m_z;
   Matrix::Rot((Matrix *)(lVar1 + 0x8c),&local_18,&local_28);
   NavigatorImpl::SetVel((NavigatorImpl *)this,&local_18);
   return;
@@ -959,32 +957,32 @@ Vector3 * __thiscall bfx::Navigator::GetVel(Navigator *this,Vector3 *__return_st
 
 // 142AC72B0  SetGoalPos  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:496)
 
-void __thiscall bfx::Navigator::SetGoalPos(Navigator *this,Vector3 *param_1,AreaHandle *param_2)
+void __thiscall bfx::Navigator::SetGoalPos(Navigator *this,Vector3 *goalPos,AreaHandle *area)
 
 {
   Space *pSVar1;
-  Area *pAVar2;
-  Space *pSVar3;
+  Area *pArea;
+  Space *pSVar2;
   Vec3 local_28;
   Vec3 local_1c;
   
   pSVar1 = *(Space **)(this + 0x10);
-  LogNavigatorSetGoalPos(*(uint *)(this + 0x18),param_1,param_2);
-  pAVar2 = bfx::GetArea(param_2);
-  if (pAVar2 != (Area *)0x0) {
-    pSVar3 = GetSpace(param_2);
-    if (pSVar3 != pSVar1) {
+  LogNavigatorSetGoalPos(*(uint *)(this + 0x18),goalPos,area);
+  pArea = bfx::GetArea(area);
+  if (pArea != (Area *)0x0) {
+    pSVar2 = GetSpace(area);
+    if (pSVar2 != pSVar1) {
       InternalWarning(
                      "Navigator::SetGoalPos() called with an area from a different space than the navigator is in\n"
                      );
-      pAVar2 = (Area *)0x0;
+      pArea = (Area *)0x0;
     }
   }
-  local_28.m_x = param_1->m_x;
-  local_28.m_y = param_1->m_y;
-  local_28.m_z = param_1->m_z;
+  local_28.m_x = goalPos->m_x;
+  local_28.m_y = goalPos->m_y;
+  local_28.m_z = goalPos->m_z;
   Matrix::operator*(&pSVar1->m_matWorldToSpace,&local_1c,&local_28);
-  NavigatorImpl::SetGoalPos((NavigatorImpl *)this,&local_1c,pAVar2);
+  NavigatorImpl::SetGoalPos((NavigatorImpl *)this,&local_1c,pArea);
   return;
 }
 
@@ -1017,14 +1015,14 @@ AreaHandle * __thiscall bfx::Navigator::GetArea(Navigator *this,AreaHandle *__re
 
 {
   void *pvVar1;
-  Area *pAVar2;
+  Area *pArea;
   AreaHandle local_18;
   
   LogNavigatorGetArea(*(uint *)(this + 0x18));
   pvVar1 = *(void **)(this + 0x10);
-  pAVar2 = NavigatorImpl::GetArea((NavigatorImpl *)this);
+  pArea = NavigatorImpl::GetArea((NavigatorImpl *)this);
   local_18.m_handleImpl = (void *)0x0;
-  Handle<bfx::Area>::operator=((Handle<bfx::Area> *)&local_18,pAVar2);
+  Handle<bfx::Area>::operator=((Handle<bfx::Area> *)&local_18,pArea);
   local_18.m_pSpace = pvVar1;
   AreaHandle::AreaHandle(__return_storage_ptr__,&local_18);
   Handle<bfx::Area>::~Handle<bfx::Area>((Handle<bfx::Area> *)&local_18);
@@ -1072,7 +1070,7 @@ Vector3 * __thiscall bfx::Navigator::GetPos(Navigator *this,Vector3 *__return_st
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::NavWedgeImpl>::resize(Array<bfx::NavWedgeImpl> *this,int param_1)
+void __thiscall bfx::Array<bfx::NavWedgeImpl>::resize(Array<bfx::NavWedgeImpl> *this,int size)
 
 {
   MemoryManager *this_00;
@@ -1084,10 +1082,10 @@ void __thiscall bfx::Array<bfx::NavWedgeImpl>::resize(Array<bfx::NavWedgeImpl> *
   int iVar6;
   
   iVar1 = this->m_size;
-  lVar5 = (longlong)param_1;
-  if (iVar1 < param_1) {
+  lVar5 = (longlong)size;
+  if (iVar1 < size) {
     iVar6 = 0;
-    if (this->m_cap < param_1) {
+    if (this->m_cap < size) {
       pNVar2 = MemoryManager::MallocWrapper
                          (g_pCurInstance->m_pMemoryManager,lVar5 * 8,(uint)(byte)this->m_flags);
       pNVar4 = pNVar2;
@@ -1117,7 +1115,7 @@ void __thiscall bfx::Array<bfx::NavWedgeImpl>::resize(Array<bfx::NavWedgeImpl> *
       }
       iVar1 = this->m_size;
       this->m_data = pNVar2;
-      this->m_cap = param_1;
+      this->m_cap = size;
     }
     lVar3 = (longlong)iVar1;
     if (lVar3 < lVar5) {
@@ -1159,15 +1157,15 @@ void __thiscall bfx::Array<bfx::NavWedgeImpl>::resize(Array<bfx::NavWedgeImpl> *
           }
           lVar3 = lVar3 + 1;
         } while (lVar3 < lVar5);
-        this->m_size = param_1;
+        this->m_size = size;
         return;
       }
     }
   }
-  else if (iVar1 <= param_1) {
+  else if (iVar1 <= size) {
     return;
   }
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
@@ -1195,12 +1193,12 @@ Vector3 * __thiscall bfx::Navigator::GetGoalPos(Navigator *this,Vector3 *__retur
 
 // 142AC4A90  DestroyAPIRCPtrImpl<bfx::LinkReservation>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmulticore.h:553)
 
-void __cdecl bfx::DestroyAPIRCPtrImpl<bfx::LinkReservation>(Handle<bfx::LinkReservation> *param_1)
+void __cdecl bfx::DestroyAPIRCPtrImpl<bfx::LinkReservation>(Handle<bfx::LinkReservation> *pImpl)
 
 {
-  if (param_1->m_pProxy != (HandleProxy *)0x0) {
-    HandleProxy::DisconnectFromHandle(param_1->m_pProxy);
-    param_1->m_pProxy = (HandleProxy *)0x0;
+  if (pImpl->m_pProxy != (HandleProxy *)0x0) {
+    HandleProxy::DisconnectFromHandle(pImpl->m_pProxy);
+    pImpl->m_pProxy = (HandleProxy *)0x0;
   }
   return;
 }
@@ -1230,18 +1228,18 @@ bfx::Navigator::GetRequestedGoalPos(Navigator *this,Vector3 *__return_storage_pt
 
 // 142AC7490  SetTune  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:570)
 
-void __thiscall bfx::Navigator::SetTune(Navigator *this,NavigatorTune *param_1)
+void __thiscall bfx::Navigator::SetTune(Navigator *this,NavigatorTune *pTune)
 
 {
-  LogNavigatorSetTune(*(uint *)(this + 0x18),param_1);
-  NavigatorImpl::SetTune((NavigatorImpl *)this,param_1);
+  LogNavigatorSetTune(*(uint *)(this + 0x18),pTune);
+  NavigatorImpl::SetTune((NavigatorImpl *)this,pTune);
   return;
 }
 
 
 // 142AC6CD0  GetTune  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:579)
 
-void __thiscall bfx::Navigator::GetTune(Navigator *this,NavigatorTune *param_1)
+void __thiscall bfx::Navigator::GetTune(Navigator *this,NavigatorTune *outTune)
 
 {
   undefined8 uVar1;
@@ -1253,45 +1251,45 @@ void __thiscall bfx::Navigator::GetTune(Navigator *this,NavigatorTune *param_1)
   uVar2 = *(undefined8 *)(this + 0x78);
   uVar3 = *(undefined8 *)(this + 0x80);
   uVar4 = *(undefined8 *)(this + 0x88);
-  (param_1->m_radiusData).m_radius = (float)(int)uVar1;
-  (param_1->m_radiusData).m_outerCushion = (float)(int)((ulonglong)uVar1 >> 0x20);
-  *(undefined8 *)&(param_1->m_radiusData).m_innerCushion = uVar2;
-  (param_1->m_pathSpec).m_obstacleMode = (int)uVar3;
-  (param_1->m_pathSpec).m_obstacleBlockageFlags = (int)((ulonglong)uVar3 >> 0x20);
-  (param_1->m_pathSpec).m_areaUsageFlags = (int)uVar4;
-  (param_1->m_pathSpec).m_areaPenaltyFlags = (int)((ulonglong)uVar4 >> 0x20);
+  (outTune->m_radiusData).m_radius = (float)(int)uVar1;
+  (outTune->m_radiusData).m_outerCushion = (float)(int)((ulonglong)uVar1 >> 0x20);
+  *(undefined8 *)&(outTune->m_radiusData).m_innerCushion = uVar2;
+  (outTune->m_pathSpec).m_obstacleMode = (int)uVar3;
+  (outTune->m_pathSpec).m_obstacleBlockageFlags = (int)((ulonglong)uVar3 >> 0x20);
+  (outTune->m_pathSpec).m_areaUsageFlags = (int)uVar4;
+  (outTune->m_pathSpec).m_areaPenaltyFlags = (int)((ulonglong)uVar4 >> 0x20);
   uVar1 = *(undefined8 *)(this + 0x90);
   uVar2 = *(undefined8 *)(this + 0x98);
   uVar3 = *(undefined8 *)(this + 0xa0);
   uVar4 = *(undefined8 *)(this + 0xa8);
-  (param_1->m_pathSpec).m_linkUsageFlags = (int)uVar1;
-  (param_1->m_pathSpec).m_usePathSharingPenalty = (bool)(char)((ulonglong)uVar1 >> 0x20);
-  *(int3 *)&(param_1->m_pathSpec).field_0x15 = (int3)((ulonglong)uVar1 >> 0x28);
-  (param_1->m_pathSpec).m_pathSharingPenalty = (float)(int)uVar2;
-  (param_1->m_pathSpec).m_maxPathSharingPenalty = (float)(int)((ulonglong)uVar2 >> 0x20);
-  (param_1->m_pathSpec).m_maxSearchDist = (float)(int)uVar3;
-  (param_1->m_pathSpec).m_penaltyTable.m_mode = (int)((ulonglong)uVar3 >> 0x20);
-  *(undefined8 *)(param_1->m_pathSpec).m_penaltyTable.m_perFlagPenalties = uVar4;
+  (outTune->m_pathSpec).m_linkUsageFlags = (int)uVar1;
+  (outTune->m_pathSpec).m_usePathSharingPenalty = (bool)(char)((ulonglong)uVar1 >> 0x20);
+  *(int3 *)&(outTune->m_pathSpec).field_0x15 = (int3)((ulonglong)uVar1 >> 0x28);
+  (outTune->m_pathSpec).m_pathSharingPenalty = (float)(int)uVar2;
+  (outTune->m_pathSpec).m_maxPathSharingPenalty = (float)(int)((ulonglong)uVar2 >> 0x20);
+  (outTune->m_pathSpec).m_maxSearchDist = (float)(int)uVar3;
+  (outTune->m_pathSpec).m_penaltyTable.m_mode = (int)((ulonglong)uVar3 >> 0x20);
+  *(undefined8 *)(outTune->m_pathSpec).m_penaltyTable.m_perFlagPenalties = uVar4;
   uVar1 = *(undefined8 *)(this + 0xb8);
   uVar2 = *(undefined8 *)(this + 0xc0);
   uVar3 = *(undefined8 *)(this + 200);
-  *(undefined8 *)((param_1->m_pathSpec).m_penaltyTable.m_perFlagPenalties + 8) =
+  *(undefined8 *)((outTune->m_pathSpec).m_penaltyTable.m_perFlagPenalties + 8) =
        *(undefined8 *)(this + 0xb0);
-  *(undefined8 *)((param_1->m_pathSpec).m_penaltyTable.m_perFlagPenalties + 0x10) = uVar1;
-  *(undefined8 *)((param_1->m_pathSpec).m_penaltyTable.m_perFlagPenalties + 0x18) = uVar2;
-  *(undefined8 *)&(param_1->m_pathSpec).m_penaltyTable.m_fixedPointDenominator = uVar3;
+  *(undefined8 *)((outTune->m_pathSpec).m_penaltyTable.m_perFlagPenalties + 0x10) = uVar1;
+  *(undefined8 *)((outTune->m_pathSpec).m_penaltyTable.m_perFlagPenalties + 0x18) = uVar2;
+  *(undefined8 *)&(outTune->m_pathSpec).m_penaltyTable.m_fixedPointDenominator = uVar3;
   uVar1 = *(undefined8 *)(this + 0xd0);
   uVar2 = *(undefined8 *)(this + 0xd8);
   uVar3 = *(undefined8 *)(this + 0xe0);
   uVar4 = *(undefined8 *)(this + 0xe8);
-  param_1->m_bulk = (float)(int)uVar1;
-  param_1->m_repulsorBlockageFlags = (int)((ulonglong)uVar1 >> 0x20);
-  param_1->m_repulsorIdentityFlags = (int)uVar2;
-  (param_1->m_detectionCylinderTune).m_radius = (float)(int)((ulonglong)uVar2 >> 0x20);
-  (param_1->m_detectionCylinderTune).m_height = (float)(int)uVar3;
-  (param_1->m_detectionCylinderTune).m_surfaceOrientThreshold =
+  outTune->m_bulk = (float)(int)uVar1;
+  outTune->m_repulsorBlockageFlags = (int)((ulonglong)uVar1 >> 0x20);
+  outTune->m_repulsorIdentityFlags = (int)uVar2;
+  (outTune->m_detectionCylinderTune).m_radius = (float)(int)((ulonglong)uVar2 >> 0x20);
+  (outTune->m_detectionCylinderTune).m_height = (float)(int)uVar3;
+  (outTune->m_detectionCylinderTune).m_surfaceOrientThreshold =
        (float)(int)((ulonglong)uVar3 >> 0x20);
-  *(undefined8 *)&(param_1->m_detectionCylinderTune).m_alwaysVerticalOnAutoGen = uVar4;
+  *(undefined8 *)&(outTune->m_detectionCylinderTune).m_alwaysVerticalOnAutoGen = uVar4;
   return;
 }
 
@@ -1311,12 +1309,15 @@ bfx::CalculateCornersSpec::CalculateCornersSpec(CalculateCornersSpec *this)
 // 142AC5550  BuildCornerSpecFromAPIClass  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:594)
 
 void __cdecl
-bfx::BuildCornerSpecFromAPIClass(CalculateCornersSpec *param_1,int param_2,CalcCornersSpec *param_3)
+bfx::BuildCornerSpecFromAPIClass
+          (CalculateCornersSpec *calculateCornersSpec,int maxNumCorners,
+          CalcCornersSpec *calcCornersSpecOut)
 
 {
-  param_3->m_maxNumCorners = param_2;
-  param_3->m_maxPathDist = param_1->m_pathDistThreshold;
-  param_3->m_addCornersAtEveryAreaBoundary = param_1->m_addCornersAtEveryAreaBoundary;
+  calcCornersSpecOut->m_maxNumCorners = maxNumCorners;
+  calcCornersSpecOut->m_maxPathDist = calculateCornersSpec->m_pathDistThreshold;
+  calcCornersSpecOut->m_addCornersAtEveryAreaBoundary =
+       calculateCornersSpec->m_addCornersAtEveryAreaBoundary;
   return;
 }
 
@@ -1325,69 +1326,71 @@ bfx::BuildCornerSpecFromAPIClass(CalculateCornersSpec *param_1,int param_2,CalcC
 
 int __thiscall
 bfx::Navigator::CalculateNextNCorners
-          (Navigator *this,CalculateCornersSpec *param_1,int param_2,CornerData *param_3)
+          (Navigator *this,CalculateCornersSpec *calculateCornersSpec,int maxNumCorners,
+          CornerData *cornersOutArray)
 
 {
-  Space *pSVar1;
-  undefined1 auVar2 [16];
-  Array<bfx::SmartPathCorner> *pAVar3;
-  Vec3 *pVVar4;
-  SmartPathCorner *pSVar5;
-  LinkBase *pLVar6;
-  CornerLinkType *pCVar7;
-  uint uVar8;
+  Space *pSpace;
+  undefined1 auVar1 [16];
+  Array<bfx::SmartPathCorner> *pAVar2;
+  Vec3 *pVVar3;
+  SmartPathCorner *pSVar4;
+  LinkBase *pLink;
+  CornerLinkType *pCVar5;
+  uint uVar6;
   CalcCornersSpec local_58 [2];
   float local_40;
   Vec3 local_3c;
-  LinkBase *pLVar9;
+  LinkBase *pLVar7;
   
-  LogNavigatorCalculateNextNCorners(*(uint *)(this + 0x18),param_1,param_2);
-  local_58[0].m_maxPathDist = param_1->m_pathDistThreshold;
-  local_58[0].m_addCornersAtEveryAreaBoundary = param_1->m_addCornersAtEveryAreaBoundary;
-  pSVar1 = *(Space **)(this + 0x10);
+  LogNavigatorCalculateNextNCorners(*(uint *)(this + 0x18),calculateCornersSpec,maxNumCorners);
+  local_58[0].m_maxPathDist = calculateCornersSpec->m_pathDistThreshold;
+  local_58[0].m_addCornersAtEveryAreaBoundary =
+       calculateCornersSpec->m_addCornersAtEveryAreaBoundary;
+  pSpace = *(Space **)(this + 0x10);
   local_58[0].m_addCornerAtStartingPosition = false;
   local_58[0].m_stopAtFirstLink = false;
-  local_58[0].m_maxNumCorners = param_2;
-  pAVar3 = SmartPath::CalcNextNCorners((SmartPath *)(this + 0x100),local_58);
-  uVar8 = 0;
-  if ((pAVar3 != (Array<bfx::SmartPathCorner> *)0x0) &&
-     (pSVar5 = pAVar3->m_data, uVar8 = 0, pSVar5 != pSVar5 + pAVar3->m_size)) {
-    pCVar7 = &param_3->m_linkType;
-    pLVar9 = (LinkBase *)0x0;
+  local_58[0].m_maxNumCorners = maxNumCorners;
+  pAVar2 = SmartPath::CalcNextNCorners((SmartPath *)(this + 0x100),local_58);
+  uVar6 = 0;
+  if ((pAVar2 != (Array<bfx::SmartPathCorner> *)0x0) &&
+     (pSVar4 = pAVar2->m_data, uVar6 = 0, pSVar4 != pSVar4 + pAVar2->m_size)) {
+    pCVar5 = &cornersOutArray->m_linkType;
+    pLVar7 = (LinkBase *)0x0;
     do {
-      pVVar4 = Matrix::operator*(&pSVar1->m_matSpaceToWorld,&local_3c,&pSVar5->m_pos);
-      local_40 = pVVar4->m_z;
-      auVar2 = vunpcklps_avx(ZEXT416((uint)pVVar4->m_x),ZEXT416((uint)pVVar4->m_y));
-      (((CornerData *)(pCVar7 + -4))->m_pos).m_x = (float)(int)auVar2._0_8_;
-      (((CornerData *)(pCVar7 + -4))->m_pos).m_y = (float)(int)((ulonglong)auVar2._0_8_ >> 0x20);
-      pCVar7[-2] = (CornerLinkType)local_40;
-      *(bool *)(pCVar7 + -1) = pSVar5->m_isGoal;
-      if (pSVar5->m_linkType == SMART_PATH_CORNER_LINK_START) {
-        *pCVar7 = CORNER_LINK_START;
+      pVVar3 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_3c,&pSVar4->m_pos);
+      local_40 = pVVar3->m_z;
+      auVar1 = vunpcklps_avx(ZEXT416((uint)pVVar3->m_x),ZEXT416((uint)pVVar3->m_y));
+      (((CornerData *)(pCVar5 + -4))->m_pos).m_x = (float)(int)auVar1._0_8_;
+      (((CornerData *)(pCVar5 + -4))->m_pos).m_y = (float)(int)((ulonglong)auVar1._0_8_ >> 0x20);
+      pCVar5[-2] = (CornerLinkType)local_40;
+      *(bool *)(pCVar5 + -1) = pSVar4->m_isGoal;
+      if (pSVar4->m_linkType == SMART_PATH_CORNER_LINK_START) {
+        *pCVar5 = CORNER_LINK_START;
       }
-      else if (pSVar5->m_linkType == SMART_PATH_CORNER_LINK_END) {
-        *pCVar7 = CORNER_LINK_END;
+      else if (pSVar4->m_linkType == SMART_PATH_CORNER_LINK_END) {
+        *pCVar5 = CORNER_LINK_END;
       }
       else {
-        *pCVar7 = CORNER_NOT_A_LINK;
+        *pCVar5 = CORNER_NOT_A_LINK;
       }
-      pLVar6 = (LinkBase *)0x0;
-      if (pSVar5->m_pHalfLink != (HalfLink *)0x0) {
-        pLVar6 = pSVar5->m_pHalfLink->m_pLinkBase;
+      pLink = (LinkBase *)0x0;
+      if (pSVar4->m_pHalfLink != (HalfLink *)0x0) {
+        pLink = pSVar4->m_pHalfLink->m_pLinkBase;
       }
-      SetLinkHandleWithoutConcurrentMultithreadingSafety((LinkHandle *)(pCVar7 + 1),pLVar6);
-      if (pLVar6 != (LinkBase *)0x0) {
-        *(bool *)(pCVar7 + 9) = pSVar5->m_pHalfLink->m_dir == 1;
+      SetLinkHandleWithoutConcurrentMultithreadingSafety((LinkHandle *)(pCVar5 + 1),pLink);
+      if (pLink != (LinkBase *)0x0) {
+        *(bool *)(pCVar5 + 9) = pSVar4->m_pHalfLink->m_dir == 1;
       }
       SetAreaHandleWithoutConcurrentMultithreadingSafety
-                ((AreaHandle *)(pCVar7 + 5),pSVar1,pSVar5->m_pArea);
-      pSVar5 = pSVar5 + 1;
-      uVar8 = (int)pLVar9 + 1;
-      pLVar9 = (LinkBase *)(ulonglong)uVar8;
-      pCVar7 = pCVar7 + 0xe;
-    } while (pSVar5 != pAVar3->m_data + pAVar3->m_size);
+                ((AreaHandle *)(pCVar5 + 5),pSpace,pSVar4->m_pArea);
+      pSVar4 = pSVar4 + 1;
+      uVar6 = (int)pLVar7 + 1;
+      pLVar7 = (LinkBase *)(ulonglong)uVar6;
+      pCVar5 = pCVar5 + 0xe;
+    } while (pSVar4 != pAVar2->m_data + pAVar2->m_size);
   }
-  return uVar8;
+  return uVar6;
 }
 
 
@@ -1402,13 +1405,13 @@ PolylinePathRCPtr __thiscall bfx::Navigator::CalculatePolylinePath(Navigator *th
   longlong lVar1;
   longlong lVar2;
   MemoryManager *this_00;
-  Array<bfx::SmartPathCorner> *pAVar3;
-  Area *pAVar4;
-  Vec3 *pVVar5;
-  NavLayer *pNVar6;
+  Array<bfx::SmartPathCorner> *corners;
+  Area *pStartArea;
+  Vec3 *pVVar3;
+  NavLayer *pNavLayer;
   PolylinePath *in_RDX;
-  uint uVar7;
-  float fVar8;
+  uint polylinePathID;
+  float scale;
   CalcCornersSpec local_58;
   Vec3 local_48;
   Array<bfx::PathSeg> local_38;
@@ -1419,32 +1422,33 @@ PolylinePathRCPtr __thiscall bfx::Navigator::CalculatePolylinePath(Navigator *th
   local_58.m_stopAtFirstLink = false;
   local_58.m_maxPathDist = 3.4028235e+38;
   local_58.m_addCornersAtEveryAreaBoundary = true;
-  pAVar3 = SmartPath::CalcNextNCorners((SmartPath *)(this + 0x100),&local_58);
-  if (pAVar3 == (Array<bfx::SmartPathCorner> *)0x0) {
+  corners = SmartPath::CalcNextNCorners((SmartPath *)(this + 0x100),&local_58);
+  if (corners == (Array<bfx::SmartPathCorner> *)0x0) {
     CreatePolylinePathRCPtr(in_RDX);
   }
   else {
     local_38.m_flags = (uint)(byte)(undefined1)MEM_BFXNAVIGATOR;
-    pNVar6 = (NavLayer *)0x0;
+    pNavLayer = (NavLayer *)0x0;
     local_38.m_data = (PathSeg *)0x0;
     local_38.m_size = 0;
     local_38.m_cap = 0;
-    pAVar4 = NavigatorImpl::GetArea((NavigatorImpl *)this);
-    pVVar5 = SmartPath::GetSnappedStartPos((SmartPath *)(this + 0x100));
-    local_48.m_x = pVVar5->m_x;
-    local_48.m_y = pVVar5->m_y;
-    local_48.m_z = pVVar5->m_z;
-    fVar8 = GetScale(*(SystemInstance **)(*(longlong *)(this + 0x10) + 0x10));
+    pStartArea = NavigatorImpl::GetArea((NavigatorImpl *)this);
+    pVVar3 = SmartPath::GetSnappedStartPos((SmartPath *)(this + 0x100));
+    local_48.m_x = pVVar3->m_x;
+    local_48.m_y = pVVar3->m_y;
+    local_48.m_z = pVVar3->m_z;
+    scale = GetScale(*(SystemInstance **)(*(longlong *)(this + 0x10) + 0x10));
     ExtractPolylineSegmentsFromSmartPathCorners
-              (pAVar3,pAVar4,&local_48,&g_defaultPathCreationOptions,fVar8,&local_38);
+              (corners,pStartArea,&local_48,&g_defaultPathCreationOptions,scale,&local_38);
     lVar1 = *(longlong *)(*(longlong *)(*(longlong *)(this + 0x10) + 0xd0) + 8);
     lVar2 = *(longlong *)(lVar1 + 0x10);
-    uVar7 = *(int *)(lVar2 + 0xd0) + 1;
-    *(uint *)(lVar2 + 0xd0) = uVar7;
+    polylinePathID = *(int *)(lVar2 + 0xd0) + 1;
+    *(uint *)(lVar2 + 0xd0) = polylinePathID;
     if (*(uint *)(this + 0x7c) < 0x20) {
-      pNVar6 = *(NavLayer **)(lVar1 + 0x20 + (ulonglong)*(uint *)(this + 0x7c) * 8);
+      pNavLayer = *(NavLayer **)(lVar1 + 0x20 + (ulonglong)*(uint *)(this + 0x7c) * 8);
     }
-    CreatePolylinePathFromPathSegments(pNVar6,uVar7,(PathSpec *)(this + 0x80),&local_38);
+    CreatePolylinePathFromPathSegments(pNavLayer,polylinePathID,(PathSpec *)(this + 0x80),&local_38)
+    ;
     CreatePolylinePathRCPtr(in_RDX);
     local_38._8_8_ = local_38._8_8_ & 0xffffffff00000000;
     if ((local_38.m_data != (PathSeg *)0x0) && ((local_38.m_flags >> 8 & 1) == 0)) {
@@ -1476,14 +1480,14 @@ float __thiscall bfx::Navigator::CalculatePathDistanceToGoal(Navigator *this)
 
 // 142AC5E30  ConvertPosAlongPathTypeEnum  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:667)
 
-PosAlongPathType __cdecl bfx::ConvertPosAlongPathTypeEnum(PosAlongPathTypeInternal param_1)
+PosAlongPathType __cdecl bfx::ConvertPosAlongPathTypeEnum(PosAlongPathTypeInternal type)
 
 {
-  if (param_1 != POS_ON_SURFACE_INTERNAL) {
-    if (param_1 == POS_ON_LINK_INTERNAL) {
+  if (type != POS_ON_SURFACE_INTERNAL) {
+    if (type == POS_ON_LINK_INTERNAL) {
       return POS_ON_LINK;
     }
-    if (param_1 == POS_AT_GOAL_INTERNAL) {
+    if (type == POS_AT_GOAL_INTERNAL) {
       return POS_AT_GOAL;
     }
   }
@@ -1496,7 +1500,7 @@ PosAlongPathType __cdecl bfx::ConvertPosAlongPathTypeEnum(PosAlongPathTypeIntern
 
 bool __thiscall
 bfx::Navigator::GetPosAlongPath
-          (Navigator *this,PosAlongPathSpec *param_1,PosAlongPathResults *param_2)
+          (Navigator *this,PosAlongPathSpec *posAlongPathSpec,PosAlongPathResults *dataOut)
 
 {
   float fVar1;
@@ -1512,8 +1516,8 @@ bfx::Navigator::GetPosAlongPath
   float local_28;
   Vec3 local_24;
   
-  LogNavigatorGetPosAlongPath(*(uint *)(this + 0x18),param_1);
-  fVar1 = param_1->m_distAlongPath;
+  LogNavigatorGetPosAlongPath(*(uint *)(this + 0x18),posAlongPathSpec);
+  fVar1 = posAlongPathSpec->m_distAlongPath;
   auVar6._0_12_ = ZEXT812(0);
   auVar6._12_4_ = 0;
   if (fVar1 < 0.0) {
@@ -1527,7 +1531,7 @@ bfx::Navigator::GetPosAlongPath
     auVar6 = vmaxss_avx(ZEXT416((uint)fVar1),auVar6);
     local_res8.m_distAlongPath = auVar6._0_4_;
   }
-  local_res8.m_stopAtLink = param_1->m_stopAtLink;
+  local_res8.m_stopAtLink = posAlongPathSpec->m_stopAtLink;
   local_48._8_4_ = ZERO_VEC.m_z;
   local_24.m_z = ZERO_VEC.m_z;
   local_28 = 0.0;
@@ -1542,9 +1546,9 @@ bfx::Navigator::GetPosAlongPath
   pVVar4 = Matrix::operator*((Matrix *)(lVar2 + 0x4c),&local_58,(Vec3 *)local_48);
   local_58.m_z = pVVar4->m_z;
   auVar6 = vunpcklps_avx(ZEXT416((uint)pVVar4->m_x),ZEXT416((uint)pVVar4->m_y));
-  (param_2->m_pos).m_x = (float)(int)auVar6._0_8_;
-  (param_2->m_pos).m_y = (float)(int)((ulonglong)auVar6._0_8_ >> 0x20);
-  (param_2->m_pos).m_z = local_58.m_z;
+  (dataOut->m_pos).m_x = (float)(int)auVar6._0_8_;
+  (dataOut->m_pos).m_y = (float)(int)((ulonglong)auVar6._0_8_ >> 0x20);
+  (dataOut->m_pos).m_z = local_58.m_z;
   PVar5 = POS_ON_SURFACE;
   if (local_48._12_4_ != POS_ON_SURFACE_INTERNAL) {
     if (local_48._12_4_ == POS_ON_LINK_INTERNAL) {
@@ -1557,31 +1561,31 @@ bfx::Navigator::GetPosAlongPath
       }
     }
   }
-  param_2->m_posType = PVar5;
-  param_2->m_backwardsLink = false;
-  param_2->m_pathDistToPos = local_28;
+  dataOut->m_posType = PVar5;
+  dataOut->m_backwardsLink = false;
+  dataOut->m_pathDistToPos = local_28;
   pVVar4 = Matrix::Rot((Matrix *)(lVar2 + 0x4c),&local_58,&local_24);
-  PVar5 = param_2->m_posType;
+  PVar5 = dataOut->m_posType;
   local_58.m_z = pVVar4->m_z;
   auVar6 = vunpcklps_avx(ZEXT416((uint)pVVar4->m_x),ZEXT416((uint)pVVar4->m_y));
-  (param_2->m_directionOfApproach).m_x = (float)(int)auVar6._0_8_;
-  (param_2->m_directionOfApproach).m_y = (float)(int)((ulonglong)auVar6._0_8_ >> 0x20);
-  (param_2->m_directionOfApproach).m_z = local_58.m_z;
+  (dataOut->m_directionOfApproach).m_x = (float)(int)auVar6._0_8_;
+  (dataOut->m_directionOfApproach).m_y = (float)(int)((ulonglong)auVar6._0_8_ >> 0x20);
+  (dataOut->m_directionOfApproach).m_z = local_58.m_z;
   if (PVar5 == POS_ON_LINK) {
     if (pHStack_30 == (HalfLink *)0x0) {
-      SetLinkHandleWithoutConcurrentMultithreadingSafety(&param_2->m_link,(LinkBase *)0x0);
-      AreaHandle::Release(&param_2->m_area);
+      SetLinkHandleWithoutConcurrentMultithreadingSafety(&dataOut->m_link,(LinkBase *)0x0);
+      AreaHandle::Release(&dataOut->m_area);
     }
     else {
-      SetLinkHandleWithoutConcurrentMultithreadingSafety(&param_2->m_link,pHStack_30->m_pLinkBase);
-      param_2->m_backwardsLink = pHStack_30->m_dir == 1;
-      AreaHandle::Release(&param_2->m_area);
+      SetLinkHandleWithoutConcurrentMultithreadingSafety(&dataOut->m_link,pHStack_30->m_pLinkBase);
+      dataOut->m_backwardsLink = pHStack_30->m_dir == 1;
+      AreaHandle::Release(&dataOut->m_area);
     }
   }
   else {
     SetAreaHandleWithoutConcurrentMultithreadingSafety
-              (&param_2->m_area,*(Space **)(this + 0x10),(Area *)local_48._16_8_);
-    LinkHandle::Release(&param_2->m_link);
+              (&dataOut->m_area,*(Space **)(this + 0x10),(Area *)local_48._16_8_);
+    LinkHandle::Release(&dataOut->m_link);
   }
   return bVar3;
 }
@@ -1591,38 +1595,38 @@ bfx::Navigator::GetPosAlongPath
 
 bool __thiscall
 bfx::Navigator::GetPosInDirection
-          (Navigator *this,Vector3 *param_1,float param_2,PosInDirectionResults *param_3)
+          (Navigator *this,Vector3 *direction,float distance,PosInDirectionResults *dataOut)
 
 {
-  Space *pSVar1;
-  undefined1 auVar2 [16];
-  bool bVar3;
-  Vec3 *pVVar4;
+  Space *pSpace;
+  undefined1 auVar1 [16];
+  bool bVar2;
+  Vec3 *pVVar3;
   bool local_res8 [8];
   Area *local_res10;
   Vec3 local_58;
   Vec3 local_4c;
   Vec3 local_40 [3];
   
-  LogNavigatorGetPosInDirection(*(uint *)(this + 0x18),param_1,param_2);
-  local_58.m_x = param_1->m_x;
-  pSVar1 = *(Space **)(this + 0x10);
-  local_58.m_y = param_1->m_y;
-  local_58.m_z = param_1->m_z;
-  Matrix::Rot(&pSVar1->m_matWorldToSpace,&local_4c,&local_58);
-  bVar3 = NavigatorImpl::GetPosInDirection
-                    ((NavigatorImpl *)this,&local_4c,param_2,local_40,local_res8,&local_res10);
-  if (bVar3) {
-    pVVar4 = Matrix::operator*(&pSVar1->m_matSpaceToWorld,&local_4c,local_40);
-    local_4c.m_z = pVVar4->m_z;
-    auVar2 = vunpcklps_avx(ZEXT416((uint)pVVar4->m_x),ZEXT416((uint)pVVar4->m_y));
-    (param_3->m_pos).m_x = (float)(int)auVar2._0_8_;
-    (param_3->m_pos).m_y = (float)(int)((ulonglong)auVar2._0_8_ >> 0x20);
-    (param_3->m_pos).m_z = local_4c.m_z;
-    param_3->m_posType = (uint)(local_res8[0] != false);
-    SetAreaHandleWithoutConcurrentMultithreadingSafety(&param_3->m_area,pSVar1,local_res10);
+  LogNavigatorGetPosInDirection(*(uint *)(this + 0x18),direction,distance);
+  local_58.m_x = direction->m_x;
+  pSpace = *(Space **)(this + 0x10);
+  local_58.m_y = direction->m_y;
+  local_58.m_z = direction->m_z;
+  Matrix::Rot(&pSpace->m_matWorldToSpace,&local_4c,&local_58);
+  bVar2 = NavigatorImpl::GetPosInDirection
+                    ((NavigatorImpl *)this,&local_4c,distance,local_40,local_res8,&local_res10);
+  if (bVar2) {
+    pVVar3 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_4c,local_40);
+    local_4c.m_z = pVVar3->m_z;
+    auVar1 = vunpcklps_avx(ZEXT416((uint)pVVar3->m_x),ZEXT416((uint)pVVar3->m_y));
+    (dataOut->m_pos).m_x = (float)(int)auVar1._0_8_;
+    (dataOut->m_pos).m_y = (float)(int)((ulonglong)auVar1._0_8_ >> 0x20);
+    (dataOut->m_pos).m_z = local_4c.m_z;
+    dataOut->m_posType = (uint)(local_res8[0] != false);
+    SetAreaHandleWithoutConcurrentMultithreadingSafety(&dataOut->m_area,pSpace,local_res10);
   }
-  return bVar3;
+  return bVar2;
 }
 
 
@@ -1671,34 +1675,34 @@ void __thiscall bfx::Navigator::ClearCachedData(Navigator *this)
 
 int __thiscall
 bfx::Navigator::CalculateCollisionFreeWedges
-          (Navigator *this,float param_1,Vector3 *param_2,int param_3,NavWedge *param_4,
-          NavWedgeSpec *param_5)
+          (Navigator *this,float speed,Vector3 *dirOfZeroAngle,int maxNumWedges,
+          NavWedge *wedgesOutArray,NavWedgeSpec *spec)
 
 {
   longlong lVar1;
   float fVar2;
   MemoryManager *this_00;
-  int iVar3;
-  Area *pAVar4;
-  int iVar5;
+  int size;
+  Area *pAVar3;
+  int iVar4;
+  longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
-  float *pfVar8;
+  float *pfVar7;
   undefined1 in_register_00001244 [60];
-  undefined1 auVar9 [64];
+  undefined1 auVar8 [64];
   Vec3 local_88;
   Vec3 local_78;
   Vec3 local_68;
   Array<bfx::NavWedgeImpl> local_58 [2];
   
-  auVar9._4_60_ = in_register_00001244;
-  auVar9._0_4_ = param_1;
-  auVar9 = ZEXT1664(auVar9._0_16_);
-  if (param_3 < 1) {
-    iVar3 = 0;
+  auVar8._4_60_ = in_register_00001244;
+  auVar8._0_4_ = speed;
+  auVar8 = ZEXT1664(auVar8._0_16_);
+  if (maxNumWedges < 1) {
+    size = 0;
   }
   else {
-    lVar6 = 0;
+    lVar5 = 0;
     if (`class_bfx::APISynchronizer*___ptr64___cdecl_bfx::GetAPISynchronizer(void)'::__l2::
         s_firstTime) {
       `class_bfx::APISynchronizer*___ptr64___cdecl_bfx::GetAPISynchronizer(void)'::__l2::s_firstTime
@@ -1708,71 +1712,72 @@ bfx::Navigator::CalculateCollisionFreeWedges
     if (g_pAPISynchronizer != (APISynchronizer *)0x0) {
       EnterCriticalSection((LPCRITICAL_SECTION)g_pAPISynchronizer);
     }
-    pAVar4 = SmartPath::GetSnappedStartArea((SmartPath *)(this + 0x100));
+    pAVar3 = SmartPath::GetSnappedStartArea((SmartPath *)(this + 0x100));
     local_58[0].m_flags = (uint)(byte)(undefined1)MEM_BFXNAVIGATOR;
-    lVar7 = *(longlong *)(this + 0x10);
+    lVar6 = *(longlong *)(this + 0x10);
     local_58[0].m_data = (NavWedgeImpl *)0x0;
     local_58[0].m_size = 0;
     local_58[0].m_cap = 0;
-    iVar5 = 0;
-    if (pAVar4 != (Area *)0x0) {
-      NavigatorImpl::CalcUpVector((NavigatorImpl *)this,&local_88,pAVar4);
-      local_78.m_x = param_2->m_x;
-      local_78.m_y = param_2->m_y;
-      local_78.m_z = param_2->m_z;
-      Matrix::Rot((Matrix *)(lVar7 + 0x8c),&local_68,&local_78);
+    iVar4 = 0;
+    if (pAVar3 != (Area *)0x0) {
+      NavigatorImpl::CalcUpVector((NavigatorImpl *)this,&local_88,pAVar3);
+      local_78.m_x = dirOfZeroAngle->m_x;
+      local_78.m_y = dirOfZeroAngle->m_y;
+      local_78.m_z = dirOfZeroAngle->m_z;
+      Matrix::Rot((Matrix *)(lVar6 + 0x8c),&local_68,&local_78);
       NavigatorImpl::CalculateCollisionFreeWedges
-                ((NavigatorImpl *)this,auVar9._0_4_,&local_68,&local_88,local_58,
-                 param_5->m_ignoreGoalCampers);
-      iVar5 = local_58[0].m_size;
+                ((NavigatorImpl *)this,auVar8._0_4_,&local_68,&local_88,local_58,
+                 spec->m_ignoreGoalCampers);
+      iVar4 = local_58[0].m_size;
     }
-    iVar3 = param_3;
-    if (iVar5 < param_3) {
-      iVar3 = iVar5;
+    size = maxNumWedges;
+    if (iVar4 < maxNumWedges) {
+      size = iVar4;
     }
-    Array<bfx::NavWedgeImpl>::resize((Array<bfx::NavWedgeImpl> *)(this + 0x2c8),iVar3);
-    if (3 < (longlong)iVar3) {
-      local_88._0_8_ = -4 - (longlong)param_4;
-      lVar7 = ((longlong)iVar3 - 4U >> 2) + 1;
-      lVar6 = lVar7 * 4;
-      pfVar8 = &param_4[2].m_endAngle;
+    Array<bfx::NavWedgeImpl>::resize((Array<bfx::NavWedgeImpl> *)(this + 0x2c8),size);
+    if (3 < (longlong)size) {
+      local_88._0_8_ = -4 - (longlong)wedgesOutArray;
+      lVar6 = ((longlong)size - 4U >> 2) + 1;
+      lVar5 = lVar6 * 4;
+      pfVar7 = &wedgesOutArray[2].m_endAngle;
       do {
-        lVar1 = (longlong)pfVar8 + (-0x14 - (longlong)param_4);
+        lVar1 = (longlong)pfVar7 + (-0x14 - (longlong)wedgesOutArray);
         fVar2 = *(float *)(lVar1 + 4 + (longlong)local_58[0].m_data);
-        pfVar8[-5] = *(float *)(lVar1 + (longlong)local_58[0].m_data) * 57.295776;
-        pfVar8[-4] = fVar2 * 57.295776;
+        pfVar7[-5] = *(float *)(lVar1 + (longlong)local_58[0].m_data) * 57.295776;
+        pfVar7[-4] = fVar2 * 57.295776;
         *(undefined8 *)(lVar1 + *(longlong *)(this + 0x2c8)) =
              *(undefined8 *)(lVar1 + (longlong)local_58[0].m_data);
         fVar2 = *(float *)(lVar1 + 0xc + (longlong)local_58[0].m_data);
-        pfVar8[-3] = *(float *)(lVar1 + 8 + (longlong)local_58[0].m_data) * 57.295776;
-        pfVar8[-2] = fVar2 * 57.295776;
+        pfVar7[-3] = *(float *)(lVar1 + 8 + (longlong)local_58[0].m_data) * 57.295776;
+        pfVar7[-2] = fVar2 * 57.295776;
         *(undefined8 *)(lVar1 + 8 + *(longlong *)(this + 0x2c8)) =
              *(undefined8 *)(lVar1 + 8 + (longlong)local_58[0].m_data);
-        lVar1 = local_88._0_8_ + (longlong)pfVar8;
+        lVar1 = local_88._0_8_ + (longlong)pfVar7;
         fVar2 = *(float *)(lVar1 + 4 + (longlong)local_58[0].m_data);
-        ((NavWedge *)(pfVar8 + -1))->m_startAngle =
+        ((NavWedge *)(pfVar7 + -1))->m_startAngle =
              *(float *)(lVar1 + (longlong)local_58[0].m_data) * 57.295776;
-        *pfVar8 = fVar2 * 57.295776;
+        *pfVar7 = fVar2 * 57.295776;
         *(undefined8 *)(lVar1 + *(longlong *)(this + 0x2c8)) =
              *(undefined8 *)(lVar1 + (longlong)local_58[0].m_data);
-        lVar1 = (4 - (longlong)param_4) + (longlong)pfVar8;
+        lVar1 = (4 - (longlong)wedgesOutArray) + (longlong)pfVar7;
         fVar2 = *(float *)(lVar1 + 4 + (longlong)local_58[0].m_data);
-        pfVar8[1] = *(float *)(lVar1 + (longlong)local_58[0].m_data) * 57.295776;
-        pfVar8[2] = fVar2 * 57.295776;
+        pfVar7[1] = *(float *)(lVar1 + (longlong)local_58[0].m_data) * 57.295776;
+        pfVar7[2] = fVar2 * 57.295776;
         *(undefined8 *)(lVar1 + *(longlong *)(this + 0x2c8)) =
              *(undefined8 *)(lVar1 + (longlong)local_58[0].m_data);
-        lVar7 = lVar7 + -1;
-        pfVar8 = pfVar8 + 8;
-      } while (lVar7 != 0);
+        lVar6 = lVar6 + -1;
+        pfVar7 = pfVar7 + 8;
+      } while (lVar6 != 0);
     }
-    for (; lVar6 < iVar3; lVar6 = lVar6 + 1) {
-      fVar2 = local_58[0].m_data[lVar6].m_endAngle;
-      param_4[lVar6].m_startAngle = local_58[0].m_data[lVar6].m_startAngle * 57.295776;
-      param_4[lVar6].m_endAngle = fVar2 * 57.295776;
-      *(NavWedgeImpl *)(*(longlong *)(this + 0x2c8) + lVar6 * 8) = local_58[0].m_data[lVar6];
+    for (; lVar5 < size; lVar5 = lVar5 + 1) {
+      fVar2 = local_58[0].m_data[lVar5].m_endAngle;
+      wedgesOutArray[lVar5].m_startAngle = local_58[0].m_data[lVar5].m_startAngle * 57.295776;
+      wedgesOutArray[lVar5].m_endAngle = fVar2 * 57.295776;
+      *(NavWedgeImpl *)(*(longlong *)(this + 0x2c8) + lVar5 * 8) = local_58[0].m_data[lVar5];
     }
     LogCalculateCollisionFreeWedges
-              (*(uint *)(this + 0x18),auVar9._0_4_,param_2,param_3,param_5,iVar3,param_4);
+              (*(uint *)(this + 0x18),auVar8._0_4_,dirOfZeroAngle,maxNumWedges,spec,size,
+               wedgesOutArray);
     local_58[0]._8_8_ = local_58[0]._8_8_ & 0xffffffff00000000;
     if (local_58[0].m_data != (NavWedgeImpl *)0x0) {
       if ((local_58[0].m_flags >> 8 & 1) == 0) {
@@ -1800,28 +1805,28 @@ bfx::Navigator::CalculateCollisionFreeWedges
       LeaveCriticalSection((LPCRITICAL_SECTION)g_pAPISynchronizer);
     }
   }
-  return iVar3;
+  return size;
 }
 
 
 // 142AC6520  EnableRepulsor  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:816)
 
-void __thiscall bfx::Navigator::EnableRepulsor(Navigator *this,bool param_1)
+void __thiscall bfx::Navigator::EnableRepulsor(Navigator *this,bool enable)
 
 {
-  NavigatorImpl::EnableRepulsor((NavigatorImpl *)this,param_1);
-  LogNavigatorEnableRepulsor(*(uint *)(this + 0x18),param_1);
+  NavigatorImpl::EnableRepulsor((NavigatorImpl *)this,enable);
+  LogNavigatorEnableRepulsor(*(uint *)(this + 0x18),enable);
   return;
 }
 
 
 // 142AC7270  SetDebugName  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:825)
 
-void __thiscall bfx::Navigator::SetDebugName(Navigator *this,char *param_1)
+void __thiscall bfx::Navigator::SetDebugName(Navigator *this,char *name)
 
 {
-  NavigatorImpl::SetDebugName((NavigatorImpl *)this,param_1);
-  LogNavigatorSetDebugName(*(uint *)(this + 0x18),param_1);
+  NavigatorImpl::SetDebugName((NavigatorImpl *)this,name);
+  LogNavigatorSetDebugName(*(uint *)(this + 0x18),name);
   return;
 }
 
@@ -1903,42 +1908,42 @@ bfx::DetectionCylinderTune::DetectionCylinderTune(DetectionCylinderTune *this)
 // global MEM_BFXSYSTEM 1564a408c HighGlobal bfxMemTag (4)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::CornerDataInternal::CopyFrom(CornerDataInternal *this,SmartPathCorner *param_1)
+void __thiscall bfx::CornerDataInternal::CopyFrom(CornerDataInternal *this,SmartPathCorner *rhs)
 
 {
   uint uVar1;
   MemoryManager *this_00;
   HandleProxy *pHVar2;
-  LinkBase *pLVar3;
+  LinkBase *pTarget;
   
-  (this->m_cornerPos).m_x = (param_1->m_pos).m_x;
-  (this->m_cornerPos).m_y = (param_1->m_pos).m_y;
-  (this->m_cornerPos).m_z = (param_1->m_pos).m_z;
+  (this->m_cornerPos).m_x = (rhs->m_pos).m_x;
+  (this->m_cornerPos).m_y = (rhs->m_pos).m_y;
+  (this->m_cornerPos).m_z = (rhs->m_pos).m_z;
   this->m_cornerType = UNDEFINED_CORNER;
-  this->m_isGoal = param_1->m_isGoal;
-  if (param_1->m_linkType == SMART_PATH_CORNER_LINK_START) {
+  this->m_isGoal = rhs->m_isGoal;
+  if (rhs->m_linkType == SMART_PATH_CORNER_LINK_START) {
     this->m_linkType = CORNER_LINK_START;
   }
-  else if (param_1->m_linkType == SMART_PATH_CORNER_LINK_END) {
+  else if (rhs->m_linkType == SMART_PATH_CORNER_LINK_END) {
     this->m_linkType = CORNER_LINK_END;
   }
   else {
     this->m_linkType = CORNER_NOT_A_LINK;
   }
-  pLVar3 = (LinkBase *)0x0;
-  if (param_1->m_pHalfLink != (HalfLink *)0x0) {
-    pLVar3 = param_1->m_pHalfLink->m_pLinkBase;
+  pTarget = (LinkBase *)0x0;
+  if (rhs->m_pHalfLink != (HalfLink *)0x0) {
+    pTarget = rhs->m_pHalfLink->m_pLinkBase;
   }
   pHVar2 = (this->m_linkHandle).m_pProxy;
   if (pHVar2 != (HandleProxy *)0x0) {
-    if ((LinkBase *)pHVar2->m_pTarget == pLVar3) goto LAB_142ac5f93;
+    if ((LinkBase *)pHVar2->m_pTarget == pTarget) goto LAB_142ac5f93;
     HandleProxy::DisconnectFromHandle(pHVar2);
   }
-  if (pLVar3 == (LinkBase *)0x0) {
+  if (pTarget == (LinkBase *)0x0) {
     (this->m_linkHandle).m_pProxy = (HandleProxy *)0x0;
   }
   else {
-    pHVar2 = (HandleProxy *)pLVar3->_padding_;
+    pHVar2 = (HandleProxy *)pTarget->_padding_;
     if (pHVar2 == (HandleProxy *)0x0) {
       this_00 = g_pCurInstance->m_pMemoryManager;
       if (this_00->m_debugFlags == 0) {
@@ -1960,7 +1965,7 @@ void __thiscall bfx::CornerDataInternal::CopyFrom(CornerDataInternal *this,Smart
       else {
         *(uint *)&pHVar2->m_refCount = *(uint *)&pHVar2->m_refCount & 0xc0000000;
         pHVar2->m_pTarget = (HandleTargetBase *)0x0;
-        HandleProxy::ConnectToTarget(pHVar2,(HandleTargetBase *)pLVar3);
+        HandleProxy::ConnectToTarget(pHVar2,(HandleTargetBase *)pTarget);
       }
     }
     (this->m_linkHandle).m_pProxy = pHVar2;
@@ -1968,9 +1973,9 @@ void __thiscall bfx::CornerDataInternal::CopyFrom(CornerDataInternal *this,Smart
     *(uint *)&pHVar2->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
   }
 LAB_142ac5f93:
-  Handle<bfx::Area>::operator=(&this->m_areaHandle,param_1->m_pArea);
+  Handle<bfx::Area>::operator=(&this->m_areaHandle,rhs->m_pArea);
   if (this->m_linkType != CORNER_NOT_A_LINK) {
-    this->m_backwardsLink = param_1->m_pHalfLink->m_dir == 1;
+    this->m_backwardsLink = rhs->m_pHalfLink->m_dir == 1;
     return;
   }
   this->m_backwardsLink = false;
@@ -1981,62 +1986,62 @@ LAB_142ac5f93:
 // 142AC7570  SmartPathCorners2CornerData  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:900)
 
 void __cdecl
-bfx::SmartPathCorners2CornerData(CornerData *param_1,SmartPathCorner *param_2,Space *param_3)
+bfx::SmartPathCorners2CornerData(CornerData *cornerOut,SmartPathCorner *cornerIn,Space *pSpace)
 
 {
   undefined1 auVar1 [16];
   Vec3 *pVVar2;
-  LinkBase *pLVar3;
+  LinkBase *pLink;
   Vec3 local_18;
   
-  pVVar2 = Matrix::operator*(&param_3->m_matSpaceToWorld,&local_18,&param_2->m_pos);
-  pLVar3 = (LinkBase *)0x0;
+  pVVar2 = Matrix::operator*(&pSpace->m_matSpaceToWorld,&local_18,&cornerIn->m_pos);
+  pLink = (LinkBase *)0x0;
   local_18.m_z = pVVar2->m_z;
   auVar1 = vunpcklps_avx(ZEXT416((uint)pVVar2->m_x),ZEXT416((uint)pVVar2->m_y));
-  (param_1->m_pos).m_x = (float)(int)auVar1._0_8_;
-  (param_1->m_pos).m_y = (float)(int)((ulonglong)auVar1._0_8_ >> 0x20);
-  (param_1->m_pos).m_z = local_18.m_z;
-  param_1->m_isGoal = param_2->m_isGoal;
-  if (param_2->m_linkType == SMART_PATH_CORNER_LINK_START) {
-    param_1->m_linkType = CORNER_LINK_START;
+  (cornerOut->m_pos).m_x = (float)(int)auVar1._0_8_;
+  (cornerOut->m_pos).m_y = (float)(int)((ulonglong)auVar1._0_8_ >> 0x20);
+  (cornerOut->m_pos).m_z = local_18.m_z;
+  cornerOut->m_isGoal = cornerIn->m_isGoal;
+  if (cornerIn->m_linkType == SMART_PATH_CORNER_LINK_START) {
+    cornerOut->m_linkType = CORNER_LINK_START;
   }
-  else if (param_2->m_linkType == SMART_PATH_CORNER_LINK_END) {
-    param_1->m_linkType = CORNER_LINK_END;
+  else if (cornerIn->m_linkType == SMART_PATH_CORNER_LINK_END) {
+    cornerOut->m_linkType = CORNER_LINK_END;
   }
   else {
-    param_1->m_linkType = CORNER_NOT_A_LINK;
+    cornerOut->m_linkType = CORNER_NOT_A_LINK;
   }
-  if (param_2->m_pHalfLink != (HalfLink *)0x0) {
-    pLVar3 = param_2->m_pHalfLink->m_pLinkBase;
+  if (cornerIn->m_pHalfLink != (HalfLink *)0x0) {
+    pLink = cornerIn->m_pHalfLink->m_pLinkBase;
   }
-  SetLinkHandleWithoutConcurrentMultithreadingSafety(&param_1->m_linkHandle,pLVar3);
-  if (pLVar3 != (LinkBase *)0x0) {
-    param_1->m_isLinkBackwards = param_2->m_pHalfLink->m_dir == 1;
+  SetLinkHandleWithoutConcurrentMultithreadingSafety(&cornerOut->m_linkHandle,pLink);
+  if (pLink != (LinkBase *)0x0) {
+    cornerOut->m_isLinkBackwards = cornerIn->m_pHalfLink->m_dir == 1;
   }
   SetAreaHandleWithoutConcurrentMultithreadingSafety
-            (&param_1->m_areaHandle,param_3,param_2->m_pArea);
+            (&cornerOut->m_areaHandle,pSpace,cornerIn->m_pArea);
   return;
 }
 
 
 // 142AC7060  ReleaseHandlesInArray  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:932)
 
-void __cdecl bfx::ReleaseHandlesInArray(CornerData *param_1,int param_2)
+void __cdecl bfx::ReleaseHandlesInArray(CornerData *handleArray,int numHandles)
 
 {
-  LinkHandle *pLVar1;
-  ulonglong uVar2;
+  LinkHandle *apiLinkHandle;
+  ulonglong uVar1;
   
-  if (0 < param_2) {
-    pLVar1 = &param_1->m_linkHandle;
-    uVar2 = (ulonglong)(uint)param_2;
+  if (0 < numHandles) {
+    apiLinkHandle = &handleArray->m_linkHandle;
+    uVar1 = (ulonglong)(uint)numHandles;
     do {
       SetAreaHandleWithoutConcurrentMultithreadingSafety
-                ((AreaHandle *)(pLVar1 + 1),(Space *)0x0,(Area *)0x0);
-      SetLinkHandleWithoutConcurrentMultithreadingSafety(pLVar1,(LinkBase *)0x0);
-      pLVar1 = (LinkHandle *)&pLVar1[3].m_pSpace;
-      uVar2 = uVar2 - 1;
-    } while (uVar2 != 0);
+                ((AreaHandle *)(apiLinkHandle + 1),(Space *)0x0,(Area *)0x0);
+      SetLinkHandleWithoutConcurrentMultithreadingSafety(apiLinkHandle,(LinkBase *)0x0);
+      apiLinkHandle = (LinkHandle *)&apiLinkHandle[3].m_pSpace;
+      uVar1 = uVar1 - 1;
+    } while (uVar1 != 0);
   }
   return;
 }
@@ -2044,14 +2049,15 @@ void __cdecl bfx::ReleaseHandlesInArray(CornerData *param_1,int param_2)
 
 // 142AC6DA0  IsHeadingInside  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:947)
 
-bool __thiscall bfx::NavWedge::IsHeadingInside(NavWedge *this,float param_1)
+bool __thiscall bfx::NavWedge::IsHeadingInside(NavWedge *this,float headingInDegrees)
 
 {
   float fVar1;
   
   fVar1 = this->m_endAngle;
-  if (((fVar1 < param_1) || (param_1 < this->m_startAngle)) &&
-     ((fVar1 <= 180.0 || ((fVar1 < param_1 + 360.0 || (param_1 + 360.0 < this->m_startAngle)))))) {
+  if (((fVar1 < headingInDegrees) || (headingInDegrees < this->m_startAngle)) &&
+     ((fVar1 <= 180.0 ||
+      ((fVar1 < headingInDegrees + 360.0 || (headingInDegrees + 360.0 < this->m_startAngle)))))) {
     return false;
   }
   return true;
@@ -2060,15 +2066,15 @@ bool __thiscall bfx::NavWedge::IsHeadingInside(NavWedge *this,float param_1)
 
 // 142AC6770  GetNavigatorFromRepulsor  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:966)
 
-Navigator * __cdecl bfx::GetNavigatorFromRepulsor(Repulsor *param_1)
+Navigator * __cdecl bfx::GetNavigatorFromRepulsor(Repulsor *pRepulsor)
 
 {
   longlong *plVar1;
   Navigator *pNVar2;
   
-  if (((param_1 != (Repulsor *)0x0) &&
-      (plVar1 = *(longlong **)(param_1 + 0x80), plVar1 != (longlong *)0x0)) && ((int)plVar1[1] == 2)
-     ) {
+  if (((pRepulsor != (Repulsor *)0x0) &&
+      (plVar1 = *(longlong **)(pRepulsor + 0x80), plVar1 != (longlong *)0x0)) &&
+     ((int)plVar1[1] == 2)) {
                     /* WARNING: Could not recover jumptable at 0x000142ac678a. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     pNVar2 = (Navigator *)(**(code **)(*plVar1 + 8))();
@@ -2080,13 +2086,13 @@ Navigator * __cdecl bfx::GetNavigatorFromRepulsor(Repulsor *param_1)
 
 // 142AC6BC0  GetRepulsorFromNavigator  (<external>/trees/iw8/code_source/libs/navpower/src/bfxnavigator/bfxnavigator.cpp:979)
 
-Repulsor * __cdecl bfx::GetRepulsorFromNavigator(Navigator *param_1)
+Repulsor * __cdecl bfx::GetRepulsorFromNavigator(Navigator *pNavigator)
 
 {
-  if (param_1 == (Navigator *)0x0) {
+  if (pNavigator == (Navigator *)0x0) {
     return (Repulsor *)0x0;
   }
-  return *(Repulsor **)(param_1 + 0xf0);
+  return *(Repulsor **)(pNavigator + 0xf0);
 }
 
 
@@ -2105,15 +2111,15 @@ bfx::Handle<bfx::LinkReservation>::Handle<bfx::LinkReservation>(Handle<bfx::Link
 
 Handle<bfx::LinkReservation> * __thiscall
 bfx::Handle<bfx::LinkReservation>::Handle<bfx::LinkReservation>
-          (Handle<bfx::LinkReservation> *this,HandleProxy *param_1)
+          (Handle<bfx::LinkReservation> *this,HandleProxy *pProxy)
 
 {
   uint uVar1;
   
-  this->m_pProxy = param_1;
-  if (param_1 != (HandleProxy *)0x0) {
-    uVar1 = *(uint *)&param_1->m_refCount;
-    *(uint *)&param_1->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
+  this->m_pProxy = pProxy;
+  if (pProxy != (HandleProxy *)0x0) {
+    uVar1 = *(uint *)&pProxy->m_refCount;
+    *(uint *)&pProxy->m_refCount = (uVar1 + 1 ^ uVar1) & 0xffffff ^ uVar1;
   }
   return this;
 }
@@ -2123,13 +2129,13 @@ bfx::Handle<bfx::LinkReservation>::Handle<bfx::LinkReservation>
 
 Handle<bfx::LinkReservation> * __thiscall
 bfx::Handle<bfx::LinkReservation>::Handle<bfx::LinkReservation>
-          (Handle<bfx::LinkReservation> *this,Handle<bfx::LinkReservation> *param_1)
+          (Handle<bfx::LinkReservation> *this,Handle<bfx::LinkReservation> *rhs)
 
 {
   uint uVar1;
   HandleProxy *pHVar2;
   
-  pHVar2 = param_1->m_pProxy;
+  pHVar2 = rhs->m_pProxy;
   this->m_pProxy = pHVar2;
   if (pHVar2 != (HandleProxy *)0x0) {
     uVar1 = *(uint *)&pHVar2->m_refCount;
@@ -2170,17 +2176,17 @@ bfx::Handle<bfx::LinkReservation>::~Handle<bfx::LinkReservation>(Handle<bfx::Lin
 
 Handle<bfx::LinkReservation> * __thiscall
 bfx::Handle<bfx::LinkReservation>::operator=
-          (Handle<bfx::LinkReservation> *this,Handle<bfx::LinkReservation> *param_1)
+          (Handle<bfx::LinkReservation> *this,Handle<bfx::LinkReservation> *rhs)
 
 {
   uint uVar1;
   HandleProxy *pHVar2;
   
-  if (param_1 != this) {
+  if (rhs != this) {
     if (this->m_pProxy != (HandleProxy *)0x0) {
       HandleProxy::DisconnectFromHandle(this->m_pProxy);
     }
-    pHVar2 = param_1->m_pProxy;
+    pHVar2 = rhs->m_pProxy;
     this->m_pProxy = pHVar2;
     if (pHVar2 != (HandleProxy *)0x0) {
       uVar1 = *(uint *)&pHVar2->m_refCount;
@@ -2195,10 +2201,10 @@ bfx::Handle<bfx::LinkReservation>::operator=
 
 LinkReservationRCPtr * __cdecl
 bfx::ConvertPtr<bfx::LinkReservationRCPtr,bfx::LinkReservation>
-          (Handle<bfx::LinkReservation> *param_1)
+          (Handle<bfx::LinkReservation> *pInternalHandleObject)
 
 {
-  return (LinkReservationRCPtr *)param_1;
+  return (LinkReservationRCPtr *)pInternalHandleObject;
 }
 
 

@@ -2,10 +2,10 @@
 
 // 140B5E150  MemBudget_GetPollTypeName  (membudget/membudget_types.cpp:103)
 
-char * __cdecl MemBudget_GetPollTypeName(MemBudget_PollType param_1)
+char * __cdecl MemBudget_GetPollTypeName(MemBudget_PollType type)
 
 {
-  if (AuxMemFree < param_1) {
+  if (AuxMemFree < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_types.cpp",0x68,
                        ASSERT_TYPE_ASSERT,
@@ -14,13 +14,13 @@ char * __cdecl MemBudget_GetPollTypeName(MemBudget_PollType param_1)
                        "type doesn\'t index ARRAY_COUNT( MEMBUDGET_POLL_NAMES )\n\t%i not in [0, %i)"
                       );
   }
-  return MEMBUDGET_POLL_NAMES[param_1];
+  return MEMBUDGET_POLL_NAMES[type];
 }
 
 
 // 140B5DDC0  MemBudget_GetPollTypeFromName  (membudget/membudget_types.cpp:110)
 
-MemBudget_PollType __cdecl MemBudget_GetPollTypeFromName(char *param_1)
+MemBudget_PollType __cdecl MemBudget_GetPollTypeFromName(char *str)
 
 {
   byte bVar1;
@@ -31,7 +31,7 @@ MemBudget_PollType __cdecl MemBudget_GetPollTypeFromName(char *param_1)
   ulonglong uVar6;
   longlong lVar7;
   
-  if (param_1 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_types.cpp",0x6f,
                        ASSERT_TYPE_ASSERT,"(str)","%s");
@@ -43,15 +43,15 @@ LAB_140b5de31:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_1 == (char *)0x0) {
+  if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar4 = (byte *)param_1;
+  pbVar4 = (byte *)str;
   lVar7 = 0x7fffffff;
   do {
-    bVar1 = pbVar4[(longlong)MEMBUDGET_POLL_NAMES[uVar6] - (longlong)param_1];
+    bVar1 = pbVar4[(longlong)MEMBUDGET_POLL_NAMES[uVar6] - (longlong)str];
     uVar5 = (uint)bVar1;
     bVar2 = *pbVar4;
     pbVar4 = pbVar4 + 1;
@@ -84,19 +84,19 @@ LAB_140b5dee8:
 
 // 140B5DF80  MemBudget_GetPollTypeFromZoneFlagIndex  (membudget/membudget_types.cpp:174)
 
-MemBudget_PollType __cdecl MemBudget_GetPollTypeFromZoneFlagIndex(uint param_1)
+MemBudget_PollType __cdecl MemBudget_GetPollTypeFromZoneFlagIndex(uint flagIndex)
 
 {
   MemBudget_PollType MVar1;
   uint uVar2;
   
-  if (0x1f < param_1) {
+  if (0x1f < flagIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_types.cpp",0xaf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( flagIndex ) < (unsigned)( 32 )",
                        "flagIndex doesn\'t index 32\n\t%i not in [0, %i)");
   }
-  uVar2 = 1 << ((byte)param_1 & 0x1f);
+  uVar2 = 1 << ((byte)flagIndex & 0x1f);
   if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_types.cpp",0x7d,
@@ -189,48 +189,48 @@ MemBudget_GameModeType __cdecl MemBudget_GetCurrentGameModeType(void)
 
 // 140B5DD40  MemBudget_GetHardwareTypeName  (membudget/membudget_types.cpp:230)
 
-char * __cdecl MemBudget_GetHardwareTypeName(MemBudget_HardwareType param_1)
+char * __cdecl MemBudget_GetHardwareTypeName(MemBudget_HardwareType type)
 
 {
-  if (Scorpio < param_1) {
+  if (Scorpio < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_types.cpp",0xe7,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( type ) < (unsigned)( ( sizeof( *array_counter( HWTYPE_NAMES ) ) + 0 ) )"
                        ,"type doesn\'t index ARRAY_COUNT( HWTYPE_NAMES )\n\t%i not in [0, %i)");
   }
-  return HWTYPE_NAMES[param_1];
+  return HWTYPE_NAMES[type];
 }
 
 
 // 140B5DBA0  MemBudget_GetBuildTypeName  (membudget/membudget_types.cpp:237)
 
-char * __cdecl MemBudget_GetBuildTypeName(MemBudget_BuildType param_1)
+char * __cdecl MemBudget_GetBuildTypeName(MemBudget_BuildType type)
 
 {
-  if (Ship < param_1) {
+  if (Ship < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_types.cpp",0xee,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( type ) < (unsigned)( ( sizeof( *array_counter( BUILDTYPE_NAMES ) ) + 0 ) )"
                        ,"type doesn\'t index ARRAY_COUNT( BUILDTYPE_NAMES )\n\t%i not in [0, %i)");
   }
-  return BUILDTYPE_NAMES[param_1];
+  return BUILDTYPE_NAMES[type];
 }
 
 
 // 140B5DCC0  MemBudget_GetGameModeTypeName  (membudget/membudget_types.cpp:244)
 
-char * __cdecl MemBudget_GetGameModeTypeName(MemBudget_GameModeType param_1)
+char * __cdecl MemBudget_GetGameModeTypeName(MemBudget_GameModeType type)
 
 {
-  if (FE < param_1) {
+  if (FE < type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\membudget\\membudget_types.cpp",0xf5,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( type ) < (unsigned)( ( sizeof( *array_counter( GAMEMODE_NAMES ) ) + 0 ) )"
                        ,"type doesn\'t index ARRAY_COUNT( GAMEMODE_NAMES )\n\t%i not in [0, %i)");
   }
-  return GAMEMODE_NAMES[param_1];
+  return GAMEMODE_NAMES[type];
 }
 

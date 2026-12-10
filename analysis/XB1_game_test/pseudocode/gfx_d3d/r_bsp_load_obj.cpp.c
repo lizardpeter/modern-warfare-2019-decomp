@@ -40,7 +40,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_InitSelectedPrimaryLights(uint param_1,uint param_2,GfxLight *param_3)
+void __cdecl R_InitSelectedPrimaryLights(uint firstLight,uint lastLight,GfxLight *primaryLights)
 
 {
   vec3_t *pvVar1;
@@ -75,14 +75,15 @@ void __cdecl R_InitSelectedPrimaryLights(uint param_1,uint param_2,GfxLight *par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp_load_obj.cpp",0x3a2a,
                        ASSERT_TYPE_ASSERT,"(rgp.world)","%s");
   }
-  if (((rgp.world)->primaryLightCount <= param_1) || ((rgp.world)->primaryLightCount <= param_2)) {
+  if (((rgp.world)->primaryLightCount <= firstLight) ||
+     ((rgp.world)->primaryLightCount <= lastLight)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp_load_obj.cpp",0x3a2b,
                        ASSERT_TYPE_ASSERT,
                        "(firstLight < rgp.world->primaryLightCount && lastLight < rgp.world->primaryLightCount)"
                        ,"%s");
   }
-  if (param_2 < param_1) {
+  if (lastLight < firstLight) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp_load_obj.cpp",0x3a2c,
                        ASSERT_TYPE_ASSERT,"(firstLight >= 0 && firstLight <= lastLight)","%s");
@@ -101,7 +102,7 @@ void __cdecl R_InitSelectedPrimaryLights(uint param_1,uint param_2,GfxLight *par
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_bsp_api.h",0x31,
                          ASSERT_TYPE_ASSERT,"(comWorld.isInUse)","%s");
     }
-    if (comWorld.primaryLightCount <= param_1) {
+    if (comWorld.primaryLightCount <= firstLight) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_bsp_api.h",0x32,
                          ASSERT_TYPE_ASSERT,
@@ -110,8 +111,8 @@ void __cdecl R_InitSelectedPrimaryLights(uint param_1,uint param_2,GfxLight *par
                          "primaryLightIndex doesn\'t index comWorld.primaryLightCount\n\t%i not in [0, %i)"
                         );
     }
-    pGVar9 = param_3 + param_1;
-    pCVar8 = comWorld.primaryLights + param_1;
+    pGVar9 = primaryLights + firstLight;
+    pCVar8 = comWorld.primaryLights + firstLight;
     pGVar9->type = pCVar8->type;
     pGVar9->canUseShadowMap = pCVar8->canUseShadowMap;
     pGVar9->needsDynamicShadows = pCVar8->needsDynamicShadows;
@@ -228,8 +229,8 @@ void __cdecl R_InitSelectedPrimaryLights(uint param_1,uint param_2,GfxLight *par
       pGVar9->uvIntensity = (float)((uint)pGVar9->uvIntensity ^ uVar16);
       pGVar9->flags = uVar5 | 0x4000;
     }
-    param_1 = param_1 + 1;
-    if (param_2 < param_1) {
+    firstLight = firstLight + 1;
+    if (lastLight < firstLight) {
       return;
     }
   }

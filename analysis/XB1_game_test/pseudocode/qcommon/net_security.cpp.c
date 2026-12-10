@@ -3,43 +3,43 @@
 // 1413EE9E0  XSECURITY_INFO  (qcommon/net_security.cpp:12)
 
 XSECURITY_INFO * __thiscall
-XSECURITY_INFO::XSECURITY_INFO(XSECURITY_INFO *this,bdSecurityID *param_1,bdSecurityKey *param_2)
+XSECURITY_INFO::XSECURITY_INFO(XSECURITY_INFO *this,bdSecurityID *id,bdSecurityKey *key)
 
 {
-  bdSecurityID::bdSecurityID(&this->m_id,param_1);
-  bdSecurityKey::bdSecurityKey(&this->m_key,param_2);
+  bdSecurityID::bdSecurityID(&this->m_id,id);
+  bdSecurityKey::bdSecurityKey(&this->m_key,key);
   return this;
 }
 
 
 // 1413EEA50  operator==  (qcommon/net_security.cpp:17)
 
-bool __thiscall XSECURITY_INFO::operator==(XSECURITY_INFO *this,XSECURITY_INFO *param_1)
+bool __thiscall XSECURITY_INFO::operator==(XSECURITY_INFO *this,XSECURITY_INFO *other)
 
 {
-  return *(longlong *)(this->m_id).ab == *(longlong *)(param_1->m_id).ab;
+  return *(longlong *)(this->m_id).ab == *(longlong *)(other->m_id).ab;
 }
 
 
 // 1413EEA60  operator!=  (qcommon/net_security.cpp:23)
 
-bool __thiscall XSECURITY_INFO::operator!=(XSECURITY_INFO *this,XSECURITY_INFO *param_1)
+bool __thiscall XSECURITY_INFO::operator!=(XSECURITY_INFO *this,XSECURITY_INFO *other)
 
 {
-  return *(longlong *)(this->m_id).ab != *(longlong *)(param_1->m_id).ab;
+  return *(longlong *)(this->m_id).ab != *(longlong *)(other->m_id).ab;
 }
 
 
 // 1413EEA30  operator=  (qcommon/net_security.cpp:29)
 
-XSECURITY_INFO * __thiscall XSECURITY_INFO::operator=(XSECURITY_INFO *this,XSECURITY_INFO *param_1)
+XSECURITY_INFO * __thiscall XSECURITY_INFO::operator=(XSECURITY_INFO *this,XSECURITY_INFO *other)
 
 {
   undefined8 uVar1;
   
-  *(undefined8 *)(this->m_id).ab = *(undefined8 *)(param_1->m_id).ab;
-  uVar1 = *(undefined8 *)((param_1->m_key).ab + 8);
-  *(undefined8 *)(this->m_key).ab = *(undefined8 *)(param_1->m_key).ab;
+  *(undefined8 *)(this->m_id).ab = *(undefined8 *)(other->m_id).ab;
+  uVar1 = *(undefined8 *)((other->m_key).ab + 8);
+  *(undefined8 *)(this->m_key).ab = *(undefined8 *)(other->m_key).ab;
   *(undefined8 *)((this->m_key).ab + 8) = uVar1;
   return this;
 }
@@ -106,15 +106,14 @@ bool __thiscall XSECURITY_INFO::IsValid(XSECURITY_INFO *this)
 
 // 1413EECC0  Set  (qcommon/net_security.cpp:66)
 
-void __thiscall
-XSECURITY_INFO::Set(XSECURITY_INFO *this,bdSecurityID *param_1,bdSecurityKey *param_2)
+void __thiscall XSECURITY_INFO::Set(XSECURITY_INFO *this,bdSecurityID *id,bdSecurityKey *key)
 
 {
   undefined8 uVar1;
   
-  *(undefined8 *)(this->m_id).ab = *(undefined8 *)param_1->ab;
-  uVar1 = *(undefined8 *)(param_2->ab + 8);
-  *(undefined8 *)(this->m_key).ab = *(undefined8 *)param_2->ab;
+  *(undefined8 *)(this->m_id).ab = *(undefined8 *)id->ab;
+  uVar1 = *(undefined8 *)(key->ab + 8);
+  *(undefined8 *)(this->m_key).ab = *(undefined8 *)key->ab;
   *(undefined8 *)((this->m_key).ab + 8) = uVar1;
   return;
 }
@@ -161,7 +160,7 @@ char * __thiscall XSECURITY_INFO::GetString(XSECURITY_INFO *this)
   
   uStack_10 = __security_cookie ^ (ulonglong)auStack_48;
   bdSecurityInfo::toString(&this->m_id,acStack_28,0x12);
-  pcVar1 = va("%s");
+  pcVar1 = ::va("%s");
   return pcVar1;
 }
 
@@ -170,31 +169,31 @@ char * __thiscall XSECURITY_INFO::GetString(XSECURITY_INFO *this)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall XSECURITY_INFO::Serialize(XSECURITY_INFO *this,msg_t *param_1)
+void __thiscall XSECURITY_INFO::Serialize(XSECURITY_INFO *this,msg_t *msg)
 
 {
-  MSG_WriteData(param_1,&this->m_key,0x10);
-  MSG_WriteData(param_1,this,8);
+  MSG_WriteData(msg,&this->m_key,0x10);
+  MSG_WriteData(msg,this,8);
   return;
 }
 
 
 // 1413EEBE0  Serialize  (qcommon/net_security.cpp:93)
 
-int __thiscall XSECURITY_INFO::Serialize(XSECURITY_INFO *this,uchar *param_1,int param_2)
+int __thiscall XSECURITY_INFO::Serialize(XSECURITY_INFO *this,uchar *buffer,int size)
 
 {
   undefined8 uVar1;
   
-  if ((uint)param_2 < 0x18) {
+  if ((uint)size < 0x18) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_security.cpp",0x60,
                        ASSERT_TYPE_ASSERT,"(size >= sizeof( m_key.ab ) + sizeof( m_id.ab ))","%s");
   }
   uVar1 = *(undefined8 *)((this->m_key).ab + 8);
-  *(undefined8 *)param_1 = *(undefined8 *)(this->m_key).ab;
-  *(undefined8 *)(param_1 + 8) = uVar1;
-  *(undefined8 *)(param_1 + 0x10) = *(undefined8 *)(this->m_id).ab;
+  *(undefined8 *)buffer = *(undefined8 *)(this->m_key).ab;
+  *(undefined8 *)(buffer + 8) = uVar1;
+  *(undefined8 *)(buffer + 0x10) = *(undefined8 *)(this->m_id).ab;
   return 0x18;
 }
 
@@ -203,31 +202,31 @@ int __thiscall XSECURITY_INFO::Serialize(XSECURITY_INFO *this,uchar *param_1,int
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall XSECURITY_INFO::Deserialize(XSECURITY_INFO *this,msg_t *param_1)
+void __thiscall XSECURITY_INFO::Deserialize(XSECURITY_INFO *this,msg_t *msg)
 
 {
-  MSG_ReadData(param_1,0x10,&this->m_key,0x10);
-  MSG_ReadData(param_1,8,this,8);
+  MSG_ReadData(msg,0x10,&this->m_key,0x10);
+  MSG_ReadData(msg,8,this,8);
   return;
 }
 
 
 // 1413EEA90  Deserialize  (qcommon/net_security.cpp:116)
 
-int __thiscall XSECURITY_INFO::Deserialize(XSECURITY_INFO *this,uchar *param_1,int param_2)
+int __thiscall XSECURITY_INFO::Deserialize(XSECURITY_INFO *this,uchar *data,int length)
 
 {
   undefined8 uVar1;
   
-  if (param_2 < 0x18) {
+  if (length < 0x18) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_security.cpp",0x77,
                        ASSERT_TYPE_ASSERT,"(length >= Size())","%s");
   }
-  uVar1 = *(undefined8 *)(param_1 + 8);
-  *(undefined8 *)(this->m_key).ab = *(undefined8 *)param_1;
+  uVar1 = *(undefined8 *)(data + 8);
+  *(undefined8 *)(this->m_key).ab = *(undefined8 *)data;
   *(undefined8 *)((this->m_key).ab + 8) = uVar1;
-  *(undefined8 *)(this->m_id).ab = *(undefined8 *)(param_1 + 0x10);
+  *(undefined8 *)(this->m_id).ab = *(undefined8 *)(data + 0x10);
   return 0x18;
 }
 

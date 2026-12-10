@@ -2,10 +2,10 @@
 
 // 142C167E0  s_convertFileNameToNative  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/platform/win32/hkwin32filesystem.cpp:33)
 
-void __cdecl s_convertFileNameToNative(hkStringBuf *param_1)
+void __cdecl s_convertFileNameToNative(hkStringBuf *filename)
 
 {
-  hkStringBuf::replace(param_1,'/','\\',REPLACE_ALL);
+  hkStringBuf::replace(filename,'/','\\',REPLACE_ALL);
   return;
 }
 
@@ -23,19 +23,19 @@ void __cdecl _dynamic_initializer_for__s_debugLog__(void)
 
 // 142C167D0  s_combineHiLoDwords  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/platform/win32/hkwin32filesystem.cpp:49)
 
-ulong64 __cdecl s_combineHiLoDwords(ulong param_1,ulong param_2)
+ulong64 __cdecl s_combineHiLoDwords(ulong high,ulong low)
 
 {
-  return CONCAT44(param_1,param_2);
+  return CONCAT44(high,low);
 }
 
 
 // 142C16800  s_convertWindowsFiletimeToUnixTime  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/platform/win32/hkwin32filesystem.cpp:54)
 
-ulong64 __cdecl s_convertWindowsFiletimeToUnixTime(ulong param_1,ulong param_2)
+ulong64 __cdecl s_convertWindowsFiletimeToUnixTime(ulong high,ulong low)
 
 {
-  return CONCAT44(param_1,param_2) * 100 + 0x5e6684f4b3960000;
+  return CONCAT44(high,low) * 100 + 0x5e6684f4b3960000;
 }
 
 
@@ -44,38 +44,36 @@ ulong64 __cdecl s_convertWindowsFiletimeToUnixTime(ulong param_1,ulong param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-s_entryFromFindData(Entry *param_1,hkFileSystem *param_2,char *param_3,_WIN32_FIND_DATAW *param_4)
+void __cdecl s_entryFromFindData(Entry *e,hkFileSystem *fs,char *top,_WIN32_FIND_DATAW *f)
 
 {
   ulong uVar1;
-  TimeStamp TVar2;
-  Utf8FromWide *pUVar3;
-  hkStringBuf *phVar4;
-  ulong64 uVar5;
-  char *pcVar6;
-  _WIN32_FIND_DATAW *p_Var7;
+  TimeStamp mt;
+  Utf8FromWide *pUVar2;
+  hkStringBuf *phVar3;
+  ulong64 sz;
+  char *pcVar4;
+  _WIN32_FIND_DATAW *p_Var5;
   undefined1 auStackY_218 [32];
   hkStringBuf local_1e8;
   Utf8FromWide local_158;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_218;
-  p_Var7 = param_4;
-  TVar2.m_time = s_convertWindowsFiletimeToUnixTime
-                           ((param_4->ftLastWriteTime).dwHighDateTime,
-                            (param_4->ftLastWriteTime).dwLowDateTime);
-  uVar1 = p_Var7->dwFileAttributes;
-  pUVar3 = hkUtf8::Utf8FromWide::Utf8FromWide(&local_158,p_Var7->cFileName);
-  pcVar6 = (char *)(pUVar3->m_utf8)._padding_;
-  phVar4 = hkStringBuf::hkStringBuf(&local_1e8,param_3);
-  phVar4 = hkStringBuf::pathAppend(phVar4,pcVar6,(char *)0x0,(char *)0x0);
-  pcVar6 = (char *)(phVar4->m_string)._padding_;
-  uVar5 = s_combineHiLoDwords(param_4->nFileSizeHigh,param_4->nFileSizeLow);
+  p_Var5 = f;
+  mt.m_time = s_convertWindowsFiletimeToUnixTime
+                        ((f->ftLastWriteTime).dwHighDateTime,(f->ftLastWriteTime).dwLowDateTime);
+  uVar1 = p_Var5->dwFileAttributes;
+  pUVar2 = hkUtf8::Utf8FromWide::Utf8FromWide(&local_158,p_Var5->cFileName);
+  pcVar4 = (char *)(pUVar2->m_utf8)._padding_;
+  phVar3 = hkStringBuf::hkStringBuf(&local_1e8,top);
+  phVar3 = hkStringBuf::pathAppend(phVar3,pcVar4,(char *)0x0,(char *)0x0);
+  pcVar4 = (char *)(phVar3->m_string)._padding_;
+  sz = s_combineHiLoDwords(f->nFileSizeHigh,f->nFileSizeLow);
   hkFileSystem::Entry::setAll
-            (param_1,param_2,pcVar6,
-             (hkFlags<hkFileSystem::Entry::FlagValues,unsigned_int>)(((uVar1 & 0x10) != 0) + 1),
-             TVar2,uVar5);
+            (e,fs,pcVar4,
+             (hkFlags<hkFileSystem::Entry::FlagValues,unsigned_int>)(((uVar1 & 0x10) != 0) + 1),mt,
+             sz);
   local_1e8.m_string._padding_._0_4_ = 0;
   if (-1 < (int)local_1e8.m_string._padding_._4_4_) {
     hkMemoryAllocator::bufFree2
@@ -102,11 +100,11 @@ s_entryFromFindData(Entry *param_1,hkFileSystem *param_2,char *param_3,_WIN32_FI
 /* WARNING: Enum "OpenFlags": Some values do not have unique names */
 
 hkRefNew<hkStreamReader> __thiscall
-hkWin32FileSystem::_openReader(hkWin32FileSystem *this,char *param_1,OpenFlags param_2)
+hkWin32FileSystem::_openReader(hkWin32FileSystem *this,char *name,OpenFlags flags)
 
 {
-  hkStdioStreamReader *phVar1;
-  hkStreamReader *phVar2;
+  hkStdioStreamReader *sr;
+  hkStreamReader *phVar1;
   undefined4 in_register_00000084;
   OpenFlags in_R9D;
   undefined1 auStack_d8 [32];
@@ -114,12 +112,12 @@ hkWin32FileSystem::_openReader(hkWin32FileSystem *this,char *param_1,OpenFlags p
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_d8;
-  hkStringBuf::hkStringBuf(&local_b8,(char *)CONCAT44(in_register_00000084,param_2));
+  hkStringBuf::hkStringBuf(&local_b8,(char *)CONCAT44(in_register_00000084,flags));
   s_convertFileNameToNative(&local_b8);
-  phVar1 = hkStdioStreamReader::open((char *)local_b8.m_string._padding_);
-  phVar2 = hkFileSystem::_handleFlags
-                     ((hkFileSystem *)this,(hkStreamReader *)phVar1,in_R9D & ~OPEN_BUFFERED);
-  *(hkStreamReader **)param_1 = phVar2;
+  sr = hkStdioStreamReader::open((char *)local_b8.m_string._padding_);
+  phVar1 = hkFileSystem::_handleFlags
+                     ((hkFileSystem *)this,(hkStreamReader *)sr,in_R9D & ~OPEN_BUFFERED);
+  *(hkStreamReader **)name = phVar1;
   local_b8.m_string._padding_._0_4_ = 0;
   if (-1 < (int)local_b8.m_string._padding_._4_4_) {
     hkMemoryAllocator::bufFree2
@@ -127,7 +125,7 @@ hkWin32FileSystem::_openReader(hkWin32FileSystem *this,char *param_1,OpenFlags p
                (void *)local_b8.m_string._padding_,1,local_b8.m_string._padding_._4_4_ & 0x3fffffff)
     ;
   }
-  return (hkRefNew<hkStreamReader>)(hkStreamReader *)param_1;
+  return (hkRefNew<hkStreamReader>)(hkStreamReader *)name;
 }
 
 
@@ -138,12 +136,12 @@ hkWin32FileSystem::_openReader(hkWin32FileSystem *this,char *param_1,OpenFlags p
 /* WARNING: Enum "OpenFlags": Some values do not have unique names */
 
 hkRefNew<hkStreamWriter> __thiscall
-hkWin32FileSystem::_openWriter(hkWin32FileSystem *this,char *param_1,OpenFlags param_2)
+hkWin32FileSystem::_openWriter(hkWin32FileSystem *this,char *name,OpenFlags flags)
 
 {
-  hkWin32StreamWriter *phVar1;
-  hkStreamWriter *phVar2;
-  int iVar3;
+  hkWin32StreamWriter *sw;
+  hkStreamWriter *phVar1;
+  int dwCreationDisposition;
   undefined4 in_register_00000084;
   OpenFlags in_R9D;
   undefined1 auStack_d8 [32];
@@ -151,16 +149,17 @@ hkWin32FileSystem::_openWriter(hkWin32FileSystem *this,char *param_1,OpenFlags p
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_d8;
-  hkStringBuf::hkStringBuf(&local_b8,(char *)CONCAT44(in_register_00000084,param_2));
+  hkStringBuf::hkStringBuf(&local_b8,(char *)CONCAT44(in_register_00000084,flags));
   s_convertFileNameToNative(&local_b8);
-  iVar3 = 4;
+  dwCreationDisposition = 4;
   if ((in_R9D & OPEN_TRUNCATE) != 0) {
-    iVar3 = 2;
+    dwCreationDisposition = 2;
   }
-  phVar1 = hkWin32StreamWriter::open
-                     ((char *)local_b8.m_string._padding_,iVar3,(bool)(~(byte)(in_R9D >> 2) & 1));
-  phVar2 = hkFileSystem::_handleFlags((hkFileSystem *)this,(hkStreamWriter *)phVar1,in_R9D);
-  *(hkStreamWriter **)param_1 = phVar2;
+  sw = hkWin32StreamWriter::open
+                 ((char *)local_b8.m_string._padding_,dwCreationDisposition,
+                  (bool)(~(byte)(in_R9D >> 2) & 1));
+  phVar1 = hkFileSystem::_handleFlags((hkFileSystem *)this,(hkStreamWriter *)sw,in_R9D);
+  *(hkStreamWriter **)name = phVar1;
   local_b8.m_string._padding_._0_4_ = 0;
   if (-1 < (int)local_b8.m_string._padding_._4_4_) {
     hkMemoryAllocator::bufFree2
@@ -168,7 +167,7 @@ hkWin32FileSystem::_openWriter(hkWin32FileSystem *this,char *param_1,OpenFlags p
                (void *)local_b8.m_string._padding_,1,local_b8.m_string._padding_._4_4_ & 0x3fffffff)
     ;
   }
-  return (hkRefNew<hkStreamWriter>)(hkStreamWriter *)param_1;
+  return (hkRefNew<hkStreamWriter>)(hkStreamWriter *)name;
 }
 
 
@@ -177,7 +176,7 @@ hkWin32FileSystem::_openWriter(hkWin32FileSystem *this,char *param_1,OpenFlags p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __thiscall hkWin32FileSystem::remove(hkWin32FileSystem *this,char *param_1)
+hkResult __thiscall hkWin32FileSystem::remove(hkWin32FileSystem *this,char *path)
 
 {
   uint dwFileAttributes;
@@ -209,10 +208,10 @@ hkResult __thiscall hkWin32FileSystem::remove(hkWin32FileSystem *this,char *para
   else {
     BVar1 = RemoveDirectoryW((LPCWSTR)local_228.m_wide._padding_);
     if (BVar1 != 0) {
-      param_1[0] = '\0';
-      param_1[1] = '\0';
-      param_1[2] = '\0';
-      param_1[3] = '\0';
+      path[0] = '\0';
+      path[1] = '\0';
+      path[2] = '\0';
+      path[3] = '\0';
       goto LAB_142c166eb;
     }
     DVar2 = GetLastError();
@@ -221,7 +220,7 @@ hkResult __thiscall hkWin32FileSystem::remove(hkWin32FileSystem *this,char *para
       uVar3 = 0x80040202;
     }
   }
-  *(undefined4 *)param_1 = uVar3;
+  *(undefined4 *)path = uVar3;
 LAB_142c166eb:
   local_228.m_wide._padding_._0_4_ = 0;
   if (-1 < (int)local_228.m_wide._padding_._4_4_) {
@@ -238,7 +237,7 @@ LAB_142c166eb:
                (void *)local_2b8.m_string._padding_,1,
                local_2b8.m_string._padding_._4_4_ & 0x3fffffff);
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)path;
 }
 
 
@@ -247,8 +246,7 @@ LAB_142c166eb:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __thiscall
-hkWin32FileSystem::mkdir(hkWin32FileSystem *this,char *param_1,CreateFlag param_2)
+hkResult __thiscall hkWin32FileSystem::mkdir(hkWin32FileSystem *this,char *path,CreateFlag flag)
 
 {
   BOOL BVar1;
@@ -263,7 +261,7 @@ hkWin32FileSystem::mkdir(hkWin32FileSystem *this,char *param_1,CreateFlag param_
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_2e8;
-  hkStringBuf::hkStringBuf(&local_2c8,(char *)CONCAT44(in_register_00000084,param_2));
+  hkStringBuf::hkStringBuf(&local_2c8,(char *)CONCAT44(in_register_00000084,flag));
   s_convertFileNameToNative(&local_2c8);
   pWVar3 = hkUtf8::WideFromUtf8::WideFromUtf8(&local_238,(char *)local_2c8.m_string._padding_);
   BVar1 = CreateDirectoryW((LPCWSTR)(pWVar3->m_wide)._padding_,(LPSECURITY_ATTRIBUTES)0x0);
@@ -280,20 +278,20 @@ hkWin32FileSystem::mkdir(hkWin32FileSystem *this,char *param_1,CreateFlag param_
       if (in_R9D != 2) {
         uVar4 = 0;
       }
-      *(undefined4 *)param_1 = uVar4;
+      *(undefined4 *)path = uVar4;
     }
     else {
-      param_1[0] = '\0';
-      param_1[1] = '\x02';
-      param_1[2] = '\x04';
-      param_1[3] = -0x80;
+      path[0] = '\0';
+      path[1] = '\x02';
+      path[2] = '\x04';
+      path[3] = -0x80;
     }
   }
   else {
-    param_1[0] = '\0';
-    param_1[1] = '\0';
-    param_1[2] = '\0';
-    param_1[3] = '\0';
+    path[0] = '\0';
+    path[1] = '\0';
+    path[2] = '\0';
+    path[3] = '\0';
   }
   local_2c8.m_string._padding_._0_4_ = 0;
   if (-1 < (int)local_2c8.m_string._padding_._4_4_) {
@@ -302,7 +300,7 @@ hkWin32FileSystem::mkdir(hkWin32FileSystem *this,char *param_1,CreateFlag param_
                (void *)local_2c8.m_string._padding_,1,
                local_2c8.m_string._padding_._4_4_ & 0x3fffffff);
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)path;
 }
 
 
@@ -311,7 +309,8 @@ hkWin32FileSystem::mkdir(hkWin32FileSystem *this,char *param_1,CreateFlag param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __thiscall hkWin32FileSystem::moveFile(hkWin32FileSystem *this,char *param_1,char *param_2)
+hkResult __thiscall
+hkWin32FileSystem::moveFile(hkWin32FileSystem *this,char *sourceFile,char *destPath)
 
 {
   BOOL BVar1;
@@ -324,7 +323,7 @@ hkResult __thiscall hkWin32FileSystem::moveFile(hkWin32FileSystem *this,char *pa
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_588;
-  hkStringBuf::hkStringBuf(&local_4d8,param_2);
+  hkStringBuf::hkStringBuf(&local_4d8,destPath);
   s_convertFileNameToNative(&local_4d8);
   hkStringBuf::hkStringBuf(&local_568,in_R9);
   s_convertFileNameToNative(&local_568);
@@ -332,16 +331,16 @@ hkResult __thiscall hkWin32FileSystem::moveFile(hkWin32FileSystem *this,char *pa
   hkUtf8::WideFromUtf8::WideFromUtf8(&local_448,(char *)local_568.m_string._padding_);
   BVar1 = MoveFileExW((LPCWSTR)local_238.m_wide._padding_,(LPCWSTR)local_448.m_wide._padding_,0);
   if (BVar1 == 0) {
-    param_1[0] = '\0';
-    param_1[1] = '\x02';
-    param_1[2] = '\x04';
-    param_1[3] = -0x80;
+    sourceFile[0] = '\0';
+    sourceFile[1] = '\x02';
+    sourceFile[2] = '\x04';
+    sourceFile[3] = -0x80;
   }
   else {
-    param_1[0] = '\0';
-    param_1[1] = '\0';
-    param_1[2] = '\0';
-    param_1[3] = '\0';
+    sourceFile[0] = '\0';
+    sourceFile[1] = '\0';
+    sourceFile[2] = '\0';
+    sourceFile[3] = '\0';
   }
   local_448.m_wide._padding_._0_4_ = 0;
   if (-1 < (int)local_448.m_wide._padding_._4_4_) {
@@ -375,13 +374,13 @@ hkResult __thiscall hkWin32FileSystem::moveFile(hkWin32FileSystem *this,char *pa
                (void *)local_4d8.m_string._padding_,1,
                local_4d8.m_string._padding_._4_4_ & 0x3fffffff);
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)sourceFile;
 }
 
 
 // 142C162B0  getTempDir  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/platform/win32/hkwin32filesystem.cpp:161)
 
-hkResult __cdecl hkWin32FileSystem::getTempDir(hkStringBuf *param_1)
+hkResult __cdecl hkWin32FileSystem::getTempDir(hkStringBuf *tempDirOut)
 
 {
   return (hkResult)-0x7ffbfe00;
@@ -394,7 +393,7 @@ hkResult __cdecl hkWin32FileSystem::getTempDir(hkStringBuf *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __cdecl hkWin32FileSystem::createTempSubDir(hkStringBuf *param_1)
+hkResult __cdecl hkWin32FileSystem::createTempSubDir(hkStringBuf *tempDirOut)
 
 {
   hkResult hVar1;
@@ -407,7 +406,7 @@ hkResult __cdecl hkWin32FileSystem::createTempSubDir(hkStringBuf *param_1)
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStack_68;
-  hVar1 = getTempDir(param_1);
+  hVar1 = getTempDir(tempDirOut);
   if (hVar1.m_code < 0) {
     return (hkResult)-0x7ffbfe00;
   }
@@ -415,20 +414,20 @@ hkResult __cdecl hkWin32FileSystem::createTempSubDir(hkStringBuf *param_1)
   local_40.m_type = (Type *)&hkUuid::typeData;
   local_30.m_addr = &local_40;
   local_30.m_type = (Type *)&local_30;
-  hkStringBuf::appendFormatV(param_1,"{}",(Vector *)&local_30);
+  hkStringBuf::appendFormatV(tempDirOut,"{}",(Vector *)&local_30);
   piVar2 = (int *)(**(code **)(*(longlong *)hkFileSystem::singleton + 0x28))
-                            (hkFileSystem::singleton,local_48,(param_1->m_string)._padding_,2);
+                            (hkFileSystem::singleton,local_48,(tempDirOut->m_string)._padding_,2);
   return (hkResult)*piVar2;
 }
 
 
 // 142C15F20  copy  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/platform/win32/hkwin32filesystem.cpp:192)
 
-hkResult __thiscall hkWin32FileSystem::copy(hkWin32FileSystem *this,char *param_1,char *param_2)
+hkResult __thiscall hkWin32FileSystem::copy(hkWin32FileSystem *this,char *srcPath,char *dstPath)
 
 {
-  hkFileSystem::copy((hkFileSystem *)this,param_1,param_2);
-  return (hkResult)(int)param_1;
+  hkFileSystem::copy((hkFileSystem *)this,srcPath,dstPath);
+  return (hkResult)(int)srcPath;
 }
 
 
@@ -437,7 +436,7 @@ hkResult __thiscall hkWin32FileSystem::copy(hkWin32FileSystem *this,char *param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __thiscall hkWin32FileSystem::stat(hkWin32FileSystem *this,char *param_1,Entry *param_2)
+hkResult __thiscall hkWin32FileSystem::stat(hkWin32FileSystem *this,char *path,Entry *entryOut)
 
 {
   bool bVar1;
@@ -445,9 +444,9 @@ hkResult __thiscall hkWin32FileSystem::stat(hkWin32FileSystem *this,char *param_
   DWORD DVar3;
   WideFromUtf8 *pWVar4;
   HANDLE hFindFile;
-  TimeStamp TVar5;
-  ulong64 uVar6;
-  hkFlags<hkFileSystem::Entry::FlagValues,unsigned_int> hVar7;
+  TimeStamp mt;
+  ulong64 sz;
+  hkFlags<hkFileSystem::Entry::FlagValues,unsigned_int> flags;
   Entry *in_R9;
   undefined1 auStackY_568 [32];
   _WIN32_FIND_DATAW local_538;
@@ -456,7 +455,7 @@ hkResult __thiscall hkWin32FileSystem::stat(hkWin32FileSystem *this,char *param_
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_568;
-  hkStringBuf::hkStringBuf(&local_2e8,(char *)param_2);
+  hkStringBuf::hkStringBuf(&local_2e8,(char *)entryOut);
   s_convertFileNameToNative(&local_2e8);
   bVar1 = hkStringBuf::endsWith(&local_2e8,"\\");
   if (bVar1) {
@@ -482,10 +481,10 @@ hkResult __thiscall hkWin32FileSystem::stat(hkWin32FileSystem *this,char *param_
       hkFileSystem::Entry::setAll
                 (in_R9,(hkFileSystem *)this,(char *)local_2e8.m_string._padding_,
                  (hkFlags<hkFileSystem::Entry::FlagValues,unsigned_int>)0x2,(TimeStamp)0x0,0);
-      param_1[0] = '\0';
-      param_1[1] = '\0';
-      param_1[2] = '\0';
-      param_1[3] = '\0';
+      path[0] = '\0';
+      path[1] = '\0';
+      path[2] = '\0';
+      path[3] = '\0';
       goto LAB_142c16c07;
     }
   }
@@ -502,25 +501,25 @@ hkResult __thiscall hkWin32FileSystem::stat(hkWin32FileSystem *this,char *param_
     local_258.m_wide._padding_ = 0;
     local_258.m_wide._padding_._4_4_ = 0x80000000;
     if (hFindFile != (HANDLE)0xffffffffffffffff) {
-      TVar5.m_time = s_convertWindowsFiletimeToUnixTime
-                               (local_538.ftLastWriteTime.dwHighDateTime,
-                                local_538.ftLastWriteTime.dwLowDateTime);
-      hVar7.m_storage = (((byte)local_538.dwFileAttributes & 0x10) != 0) + 1;
-      uVar6 = s_combineHiLoDwords(local_538.nFileSizeHigh,local_538.nFileSizeLow);
+      mt.m_time = s_convertWindowsFiletimeToUnixTime
+                            (local_538.ftLastWriteTime.dwHighDateTime,
+                             local_538.ftLastWriteTime.dwLowDateTime);
+      flags.m_storage = (((byte)local_538.dwFileAttributes & 0x10) != 0) + 1;
+      sz = s_combineHiLoDwords(local_538.nFileSizeHigh,local_538.nFileSizeLow);
       hkFileSystem::Entry::setAll
-                (in_R9,(hkFileSystem *)this,(char *)local_2e8.m_string._padding_,hVar7,TVar5,uVar6);
+                (in_R9,(hkFileSystem *)this,(char *)local_2e8.m_string._padding_,flags,mt,sz);
       FindClose(hFindFile);
-      param_1[0] = '\0';
-      param_1[1] = '\0';
-      param_1[2] = '\0';
-      param_1[3] = '\0';
+      path[0] = '\0';
+      path[1] = '\0';
+      path[2] = '\0';
+      path[3] = '\0';
       goto LAB_142c16c07;
     }
   }
-  param_1[0] = '\0';
-  param_1[1] = '\x02';
-  param_1[2] = '\x04';
-  param_1[3] = -0x80;
+  path[0] = '\0';
+  path[1] = '\x02';
+  path[2] = '\x04';
+  path[3] = -0x80;
 LAB_142c16c07:
   local_2e8.m_string._padding_._0_4_ = 0;
   if (-1 < (int)local_2e8.m_string._padding_._4_4_) {
@@ -529,7 +528,7 @@ LAB_142c16c07:
                (void *)local_2e8.m_string._padding_,1,
                local_2e8.m_string._padding_._4_4_ & 0x3fffffff);
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)path;
 }
 
 
@@ -540,7 +539,7 @@ LAB_142c16c07:
 
 char * __thiscall
 hkWin32FileSystem::getOperatingSystemPath
-          (hkWin32FileSystem *this,char *param_1,hkStringBuf *param_2,OSPathFlags param_3)
+          (hkWin32FileSystem *this,char *pathIn,hkStringBuf *pathOut,OSPathFlags flags)
 
 {
   DWORD DVar1;
@@ -565,10 +564,10 @@ hkWin32FileSystem::getOperatingSystemPath
   local_460 = 0;
   local_450 = 0;
   _local_470 = (undefined1  [16])0x0;
-  piVar2 = (int *)(**(code **)(this->_padding_ + 0x40))(0,local_478,param_1,local_470);
+  piVar2 = (int *)(**(code **)(this->_padding_ + 0x40))(0,local_478,pathIn,local_470);
   if (-1 < *piVar2) {
-    if ((param_3 & OS_PATH_ABSOLUTE) == OS_PATH_NONE) {
-      hkStringBuf::operator=(param_2,hStack_468.m_stringAndFlag & 0xfffffffffffffffeU);
+    if ((flags & OS_PATH_ABSOLUTE) == OS_PATH_NONE) {
+      hkStringBuf::operator=(pathOut,hStack_468.m_stringAndFlag & 0xfffffffffffffffeU);
     }
     else {
       pWVar3 = hkUtf8::WideFromUtf8::WideFromUtf8
@@ -583,7 +582,7 @@ hkWin32FileSystem::getOperatingSystemPath
       }
       if (DVar1 == 0) goto LAB_142c16238;
       pUVar4 = hkUtf8::Utf8FromWide::Utf8FromWide((Utf8FromWide *)&local_448,local_238);
-      hkStringBuf::operator=(param_2,(char *)(pUVar4->m_utf8)._padding_);
+      hkStringBuf::operator=(pathOut,(char *)(pUVar4->m_utf8)._padding_);
       local_448.m_wide._padding_._0_4_ = 0;
       if (-1 < (int)local_448.m_wide._padding_._4_4_) {
         hkMemoryAllocator::bufFree2
@@ -592,7 +591,7 @@ hkWin32FileSystem::getOperatingSystemPath
                    local_448.m_wide._padding_._4_4_ & 0x3fffffff);
       }
     }
-    pcVar5 = (char *)(param_2->m_string)._padding_;
+    pcVar5 = (char *)(pathOut->m_string)._padding_;
   }
 LAB_142c16238:
   hkStringPtr::~hkStringPtr((hkStringPtr *)(local_470 + 8));
@@ -606,7 +605,7 @@ LAB_142c16238:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Type propagation algorithm not settling */
 
-bool __thiscall _anon_7ED67D27::Win32Impl::advance(Win32Impl *this,Entry *param_1)
+bool __thiscall _anon_7ED67D27::Win32Impl::advance(Win32Impl *this,Entry *e)
 
 {
   int iVar1;
@@ -682,7 +681,7 @@ bool __thiscall _anon_7ED67D27::Win32Impl::advance(Win32Impl *this,Entry *param_
         hFindFile = this->m_handle;
         goto LAB_142c15d95;
       }
-      s_entryFromFindData(param_1,this->m_fs,
+      s_entryFromFindData(e,this->m_fs,
                           (char *)((ulonglong)(this->m_top).m_stringAndFlag & 0xfffffffffffffffe),
                           (_WIN32_FIND_DATAW *)&local_288);
       bVar6 = true;
@@ -711,7 +710,7 @@ LAB_142c15d95:
                      local_498.m_wide._padding_._4_4_ & 0x3fffffff);
         }
         if (bVar6) {
-          s_entryFromFindData(param_1,this->m_fs,
+          s_entryFromFindData(e,this->m_fs,
                               (char *)((ulonglong)(this->m_top).m_stringAndFlag & 0xfffffffffffffffe
                                       ),(_WIN32_FIND_DATAW *)&local_6e8);
           return true;
@@ -730,18 +729,18 @@ LAB_142c15d95:
 // 142C16110  createWatcher  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/system/io/platform/win32/hkwin32filesystem.cpp:768)
 
 hkRefNew<hkFileSystem::Watcher> __thiscall
-hkWin32FileSystem::createWatcher(hkWin32FileSystem *this,char *param_1)
+hkWin32FileSystem::createWatcher(hkWin32FileSystem *this,char *topDirectory)
 
 {
-  param_1[0] = '\0';
-  param_1[1] = '\0';
-  param_1[2] = '\0';
-  param_1[3] = '\0';
-  param_1[4] = '\0';
-  param_1[5] = '\0';
-  param_1[6] = '\0';
-  param_1[7] = '\0';
-  return (hkRefNew<hkFileSystem::Watcher>)(Watcher *)param_1;
+  topDirectory[0] = '\0';
+  topDirectory[1] = '\0';
+  topDirectory[2] = '\0';
+  topDirectory[3] = '\0';
+  topDirectory[4] = '\0';
+  topDirectory[5] = '\0';
+  topDirectory[6] = '\0';
+  topDirectory[7] = '\0';
+  return (hkRefNew<hkFileSystem::Watcher>)(Watcher *)topDirectory;
 }
 
 
@@ -750,7 +749,7 @@ hkWin32FileSystem::createWatcher(hkWin32FileSystem *this,char *param_1)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkRefNew<hkFileSystem::Iterator::Impl> __thiscall
-hkWin32FileSystem::createIterator(hkWin32FileSystem *this,char *param_1,char *param_2)
+hkWin32FileSystem::createIterator(hkWin32FileSystem *this,char *top,char *wildcard)
 
 {
   hkMemoryRouter *phVar1;
@@ -763,26 +762,26 @@ hkWin32FileSystem::createIterator(hkWin32FileSystem *this,char *param_1,char *pa
   }
   puVar2 = (undefined8 *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x38);
   if (puVar2 == (undefined8 *)0x0) {
-    param_1[0] = '\0';
-    param_1[1] = '\0';
-    param_1[2] = '\0';
-    param_1[3] = '\0';
-    param_1[4] = '\0';
-    param_1[5] = '\0';
-    param_1[6] = '\0';
-    param_1[7] = '\0';
+    top[0] = '\0';
+    top[1] = '\0';
+    top[2] = '\0';
+    top[3] = '\0';
+    top[4] = '\0';
+    top[5] = '\0';
+    top[6] = '\0';
+    top[7] = '\0';
   }
   else {
     puVar2[1] = 0;
     *(undefined4 *)(puVar2 + 2) = 0x1ffff;
     puVar2[3] = this;
     *puVar2 = _anon_7ED67D27::Win32Impl::vftable;
-    hkStringPtr::hkStringPtr((hkStringPtr *)(puVar2 + 4),param_2);
+    hkStringPtr::hkStringPtr((hkStringPtr *)(puVar2 + 4),wildcard);
     hkStringPtr::hkStringPtr((hkStringPtr *)(puVar2 + 5),in_R9);
     puVar2[6] = 0;
-    *(undefined8 **)param_1 = puVar2;
+    *(undefined8 **)top = puVar2;
   }
-  return (hkRefNew<hkFileSystem::Iterator::Impl>)(Impl *)param_1;
+  return (hkRefNew<hkFileSystem::Iterator::Impl>)(Impl *)top;
 }
 
 

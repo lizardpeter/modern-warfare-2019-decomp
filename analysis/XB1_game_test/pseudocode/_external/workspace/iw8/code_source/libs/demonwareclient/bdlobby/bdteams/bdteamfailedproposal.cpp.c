@@ -42,7 +42,7 @@ void __thiscall bdTeamFailedProposal::~bdTeamFailedProposal(bdTeamFailedProposal
 // 1435CFB40  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdteams/bdteamfailedproposal.cpp:22)
 
 bool __thiscall
-bdTeamFailedProposal::deserialize(bdTeamFailedProposal *this,bdReference<bdByteBuffer> param_1)
+bdTeamFailedProposal::deserialize(bdTeamFailedProposal *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -55,20 +55,20 @@ bdTeamFailedProposal::deserialize(bdTeamFailedProposal *this,bdReference<bdByteB
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  local_res8 = (param_1.m_ptr)->_padding_;
+  local_res8 = (buffer.m_ptr)->_padding_;
   if (local_res8 != 0) {
     LOCK();
     *(int *)(local_res8 + 8) = *(int *)(local_res8 + 8) + 1;
     UNLOCK();
   }
-  local_res10 = param_1.m_ptr;
+  local_res10 = buffer.m_ptr;
   bVar4 = ContextSerialization::readUserID((bdByteBuffer *)&local_res8,&this->m_userID);
   if (bVar4) {
     bVar4 = bdByteBuffer::readString
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_userName,0x40);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_userName,0x40);
     if (bVar4) {
       bVar4 = bdByteBuffer::readUByte8
-                        ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_failureReason);
+                        ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_failureReason);
       if (bVar4) {
         bVar4 = true;
         goto LAB_1435cfbb6;
@@ -77,18 +77,18 @@ bdTeamFailedProposal::deserialize(bdTeamFailedProposal *this,bdReference<bdByteB
   }
   bVar4 = false;
 LAB_1435cfbb6:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

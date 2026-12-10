@@ -2,7 +2,7 @@
 
 // 141832D10  StringTable_HashString  (universal/com_stringtable_obj.cpp:36)
 
-int __cdecl StringTable_HashString(char *param_1)
+int __cdecl StringTable_HashString(char *string)
 
 {
   char *pcVar1;
@@ -10,10 +10,10 @@ int __cdecl StringTable_HashString(char *param_1)
   int iVar3;
   
   iVar3 = 0;
-  iVar2 = tolower((int)*param_1);
+  iVar2 = tolower((int)*string);
   while (iVar2 != 0) {
-    pcVar1 = param_1 + 1;
-    param_1 = param_1 + 1;
+    pcVar1 = string + 1;
+    string = string + 1;
     iVar3 = iVar3 * 0x1f + iVar2;
     iVar2 = tolower((int)*pcVar1);
   }

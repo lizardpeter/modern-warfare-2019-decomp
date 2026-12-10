@@ -2,7 +2,7 @@
 
 // 142317DD0  R_ReflectionProbeFiltering_SetProbeInfo  (gfx_d3d/r_reflection_probe_filtering.cpp:201)
 
-void __cdecl R_ReflectionProbeFiltering_SetProbeInfo(vec3_t *param_1,uint param_2)
+void __cdecl R_ReflectionProbeFiltering_SetProbeInfo(vec3_t *origin,uint probeIndex)
 
 {
   return;
@@ -51,7 +51,8 @@ void __cdecl R_ReflectionProbeFiltering_ClearProbeInfo(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_ReflectionProbeSH_CopySHToSHArrayBuffer(ComputeCmdBufState *param_1,uint param_2)
+void __cdecl
+R_ReflectionProbeSH_CopySHToSHArrayBuffer(ComputeCmdBufState *computeState,uint dstProbeIndex)
 
 {
   GfxWorldDraw *pGVar1;
@@ -70,34 +71,34 @@ void __cdecl R_ReflectionProbeSH_CopySHToSHArrayBuffer(ComputeCmdBufState *param
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_filtering.cpp"
                        ,0x21f,ASSERT_TYPE_ASSERT,"(!R_ReflectionProbeSH_UseOfflineShader())","%s");
   }
-  R_ProfBeginNamedEvent((CmdBufState *)param_1,"RB_ReflectionProbeSH_CopySHToSHArrayBuffer");
+  R_ProfBeginNamedEvent((CmdBufState *)computeState,"RB_ReflectionProbeSH_CopySHToSHArrayBuffer");
   pGVar1 = g_worldDraw;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,
+            ((CmdBufState *)computeState,
              (GfxWrappedBuffer *)&(g_worldDraw->reflectionProbeData).reflectionProbeSHBuffer,
              0xffffffff,
              D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)param_1);
-  R_SetComputeShader(param_1,rgp.shCopy);
+  R_HW_FlushResourceTransitions((CmdBufState *)computeState);
+  R_SetComputeShader(computeState,rgp.shCopy);
   local_58[0] = (GfxShaderBufferRWView *)&s_reflectionProbeFiltering.m_shCoeffs._padding_;
-  R_SetComputeViews(param_1,0,1,(GfxShaderBufferView **)local_58);
+  R_SetComputeViews(computeState,0,1,(GfxShaderBufferView **)local_58);
   local_58[0] = &(pGVar1->reflectionProbeData).reflectionProbeSHBuffer.rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,local_58,(uint *)0x0);
+  R_SetComputeRWViewsWithCounters(computeState,0,1,local_58,(uint *)0x0);
   local_34 = (g_worldDraw->reflectionProbeData).reflectionProbeCount;
-  local_30 = param_2;
-  R_UploadAndSetComputeConstants(param_1,0,local_48,0x20,(void *)0x0);
-  R_Dispatch(param_1,1,1,1);
+  local_30 = dstProbeIndex;
+  R_UploadAndSetComputeConstants(computeState,0,local_48,0x20,(void *)0x0);
+  R_Dispatch(computeState,1,1,1);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,
+            ((CmdBufState *)computeState,
              (GfxWrappedBuffer *)&(pGVar1->reflectionProbeData).reflectionProbeSHBuffer,0xffffffff,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)param_1);
-  R_ProfEndNamedEvent((CmdBufState *)param_1);
+  R_HW_FlushResourceTransitions((CmdBufState *)computeState);
+  R_ProfEndNamedEvent((CmdBufState *)computeState);
   return;
 }
 
@@ -138,7 +139,7 @@ void __cdecl R_ReflectionProbeSH_CopySHToSHArrayBuffer(ComputeCmdBufState *param
 
 void __cdecl
 R_ExecuteReflectionProbeSHComputeCmd
-          (ComputeCmdBufState *param_1,ReflectionProbeFilteringComputeCmd *param_2)
+          (ComputeCmdBufState *cmdBufState,ReflectionProbeFilteringComputeCmd *cmd)
 
 {
   GfxWrappedRWBuffer *pGVar1;
@@ -158,15 +159,15 @@ R_ExecuteReflectionProbeSHComputeCmd
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
-  R_ProfBeginNamedEvent((CmdBufState *)param_1,"SH Projection");
-  pGVar1 = param_2->shCoeffs;
+  R_ProfBeginNamedEvent((CmdBufState *)cmdBufState,"SH Projection");
+  pGVar1 = cmd->shCoeffs;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,(GfxWrappedBuffer *)pGVar1,0xffffffff,
+            ((CmdBufState *)cmdBufState,(GfxWrappedBuffer *)pGVar1,0xffffffff,
              D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)param_1);
+  R_HW_FlushResourceTransitions((CmdBufState *)cmdBufState);
   bVar2 = R_ReflectionProbeSH_UseOfflineShader();
   if ((*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                0x6ec) < DAT_152e3d89c) && (_Init_thread_header(&DAT_152e3d89c), DAT_152e3d89c == -1)
@@ -174,13 +175,13 @@ R_ExecuteReflectionProbeSHComputeCmd
     DAT_152e3d890 = rgp.cubeMapToSH;
     _Init_thread_footer(&DAT_152e3d89c);
   }
-  R_SetComputeShader(param_1,DAT_152e3d890);
-  local_70 = param_2->srcCubeMapView;
-  R_SetComputeTextureViews(param_1,0,1,&local_70);
+  R_SetComputeShader(cmdBufState,DAT_152e3d890);
+  local_70 = cmd->srcCubeMapView;
+  R_SetComputeTextureViews(cmdBufState,0,1,&local_70);
   local_78 = (GfxWrappedBuffer *)&pGVar1->rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&local_78,(uint *)0x0);
-  local_58 = param_2->srcImageSize;
-  uVar4 = param_2->faceCount;
+  R_SetComputeRWViewsWithCounters(cmdBufState,0,1,(GfxShaderBufferRWView **)&local_78,(uint *)0x0);
+  local_58 = cmd->srcImageSize;
+  uVar4 = cmd->faceCount;
   uVar3 = 0x10;
   if (bVar2) {
     uVar3 = 8;
@@ -191,14 +192,14 @@ R_ExecuteReflectionProbeSHComputeCmd
   local_64 = uVar3;
   local_60 = uVar3;
   local_5c = uVar4;
-  R_UploadAndSetComputeConstants(param_1,0,&local_68,0x20,(void *)0x0);
-  R_Dispatch(param_1,uVar3,uVar3,uVar4);
-  pGVar1 = param_2->shCoeffs;
+  R_UploadAndSetComputeConstants(cmdBufState,0,&local_68,0x20,(void *)0x0);
+  R_Dispatch(cmdBufState,uVar3,uVar3,uVar4);
+  pGVar1 = cmd->shCoeffs;
   if (1 < uVar5) {
     do {
-      R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
+      R_ComputeWaitForCompute(cmdBufState,PIPE_FLUSH_PARTIAL);
       bVar2 = R_ReflectionProbeSH_UseOfflineShader();
-      R_SetComputeShader(param_1,rgp.shReduce);
+      R_SetComputeShader(cmdBufState,rgp.shReduce);
       local_60 = 1;
       uVar4 = 0x100;
       if (bVar2) {
@@ -206,25 +207,26 @@ R_ExecuteReflectionProbeSHComputeCmd
       }
       local_5c = 1;
       uVar4 = ((uVar4 - 1) + uVar5) / uVar4;
-      local_58 = param_2->srcImageSize;
+      local_58 = cmd->srcImageSize;
       local_68 = uVar4;
       local_64 = uVar4;
       local_54 = uVar5;
-      R_UploadAndSetComputeConstants(param_1,0,&local_68,0x20,(void *)0x0);
+      R_UploadAndSetComputeConstants(cmdBufState,0,&local_68,0x20,(void *)0x0);
       local_78 = (GfxWrappedBuffer *)&pGVar1->rwView;
-      R_SetComputeRWViewsWithCounters(param_1,0,1,(GfxShaderBufferRWView **)&local_78,(uint *)0x0);
-      R_Dispatch(param_1,uVar4,1,1);
+      R_SetComputeRWViewsWithCounters
+                (cmdBufState,0,1,(GfxShaderBufferRWView **)&local_78,(uint *)0x0);
+      R_Dispatch(cmdBufState,uVar4,1,1);
       uVar5 = uVar4;
     } while (1 < uVar4);
   }
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,(GfxWrappedBuffer *)pGVar1,0xffffffff,
+            ((CmdBufState *)cmdBufState,(GfxWrappedBuffer *)pGVar1,0xffffffff,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)param_1);
-  R_ProfEndNamedEvent((CmdBufState *)param_1);
+  R_HW_FlushResourceTransitions((CmdBufState *)cmdBufState);
+  R_ProfEndNamedEvent((CmdBufState *)cmdBufState);
   return;
 }
 
@@ -264,14 +266,14 @@ R_ExecuteReflectionProbeSHComputeCmd
 
 void __cdecl
 R_ExecuteReflectionProbeFilteringComputeCmd
-          (ComputeCmdBufState *param_1,ReflectionProbeFilteringComputeCmd *param_2)
+          (ComputeCmdBufState *cmdBufState,ReflectionProbeFilteringComputeCmd *cmd)
 
 {
-  uint uVar1;
-  GfxReflectionProbeFilteringStaticData_conflict *pGVar2;
-  int iVar3;
-  uint uVar4;
-  ComputeShader *pCVar5;
+  uint subresource;
+  GfxReflectionProbeFilteringStaticData_conflict *pGVar1;
+  int startIndex;
+  uint xCount;
+  ComputeShader *computeShader;
   undefined1 auStackY_88 [32];
   GfxShaderTextureRWView *apGStack_58 [2];
   uint uStack_48;
@@ -285,49 +287,49 @@ R_ExecuteReflectionProbeFilteringComputeCmd
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
-  switch(param_2->shaderType) {
+  R_ComputeWaitForCompute(cmdBufState,PIPE_FLUSH_PARTIAL);
+  switch(cmd->shaderType) {
   case BOX:
-    pCVar5 = rgp.reflectionProbeFilteringBoxShader;
+    computeShader = rgp.reflectionProbeFilteringBoxShader;
     break;
   case BOX_FLIP_FACES:
-    pCVar5 = rgp.reflectionProbeFilteringBoxFlipFacesShader;
+    computeShader = rgp.reflectionProbeFilteringBoxFlipFacesShader;
     break;
   case BRUTE_FORCE:
-    pCVar5 = rgp.reflectionProbeFilteringBruteForceShader;
+    computeShader = rgp.reflectionProbeFilteringBruteForceShader;
     break;
   case IMPORTANCE_SAMPLE:
-    pCVar5 = rgp.reflectionProbeFilteringImportanceSampleShader;
+    computeShader = rgp.reflectionProbeFilteringImportanceSampleShader;
     break;
   default:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_filtering.cpp"
                        ,0x28f,ASSERT_TYPE_ASSERT,"","Invalid shader type %u");
   case OCTAHEDRON_FROM_CUBE:
-    pCVar5 = rgp.reflectionProbeFilteringOctahedronFromCubemap;
+    computeShader = rgp.reflectionProbeFilteringOctahedronFromCubemap;
     break;
   case OCTAHEDRON_BRUTE_FORCE:
-    pCVar5 = rgp.reflectionProbeFilteringOctahedronBruteForce;
+    computeShader = rgp.reflectionProbeFilteringOctahedronBruteForce;
     break;
   case OCTAHEDRON_IMPORTANCE_SAMPLE:
-    pCVar5 = rgp.reflectionProbeFilteringOctahedronImportanceSample;
+    computeShader = rgp.reflectionProbeFilteringOctahedronImportanceSample;
   }
-  R_SetComputeShader(param_1,pCVar5);
-  switch(param_2->shaderType) {
+  R_SetComputeShader(cmdBufState,computeShader);
+  switch(cmd->shaderType) {
   default:
-    apGStack_58[0] = (GfxShaderTextureRWView *)param_2->src2DArrayView;
-    iVar3 = 0;
+    apGStack_58[0] = (GfxShaderTextureRWView *)cmd->src2DArrayView;
+    startIndex = 0;
     break;
   case IMPORTANCE_SAMPLE:
   case OCTAHEDRON_FROM_CUBE:
   case OCTAHEDRON_IMPORTANCE_SAMPLE:
-    apGStack_58[0] = (GfxShaderTextureRWView *)param_2->srcCubeMapView;
-    iVar3 = 1;
+    apGStack_58[0] = (GfxShaderTextureRWView *)cmd->srcCubeMapView;
+    startIndex = 1;
   }
-  R_SetComputeTextureViews(param_1,iVar3,1,(GfxShaderTextureView **)apGStack_58);
-  pGVar2 = (GfxReflectionProbeFilteringStaticData_conflict *)param_2->shCoeffs;
-  if ((pGVar2 != (GfxReflectionProbeFilteringStaticData_conflict *)0x0) &&
-     (pGVar2 != &s_reflectionProbeFiltering)) {
+  R_SetComputeTextureViews(cmdBufState,startIndex,1,(GfxShaderTextureView **)apGStack_58);
+  pGVar1 = (GfxReflectionProbeFilteringStaticData_conflict *)cmd->shCoeffs;
+  if ((pGVar1 != (GfxReflectionProbeFilteringStaticData_conflict *)0x0) &&
+     (pGVar1 != &s_reflectionProbeFiltering)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_filtering.cpp"
                        ,0x2de,ASSERT_TYPE_ASSERT,
@@ -335,36 +337,36 @@ R_ExecuteReflectionProbeFilteringComputeCmd
                        ,"%s");
   }
   apGStack_58[0] = (GfxShaderTextureRWView *)&s_reflectionProbeFiltering.m_shCoeffs._padding_;
-  R_SetComputeViews(param_1,2,1,(GfxShaderBufferView **)apGStack_58);
+  R_SetComputeViews(cmdBufState,2,1,(GfxShaderBufferView **)apGStack_58);
   Dvar_GetInt_Internal_DebugName
             (DVARINT_r_reflectionProbeCompressionMaxMipLevels,
              "r_reflectionProbeCompressionMaxMipLevels");
-  uVar1 = param_2->dstMipLevel;
+  subresource = cmd->dstMipLevel;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,param_2->dst2DArrayRWView,uVar1,
+            ((CmdBufState *)cmdBufState,cmd->dst2DArrayRWView,subresource,
              D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)param_1);
-  apGStack_58[0] = param_2->dst2DArrayRWView;
-  R_SetComputeTextureRWViews(param_1,2,1,apGStack_58);
-  uStack_48 = param_2->firstFaceIndex;
-  fStack_34 = param_2->specularGloss;
-  uStack_44 = param_2->faceCount;
-  uStack_40 = param_2->srcImageSize;
-  uStack_3c = param_2->sampleCount;
-  uStack_38 = (uint)(pGVar2 != (GfxReflectionProbeFilteringStaticData_conflict *)0x0);
+  R_HW_FlushResourceTransitions((CmdBufState *)cmdBufState);
+  apGStack_58[0] = cmd->dst2DArrayRWView;
+  R_SetComputeTextureRWViews(cmdBufState,2,1,apGStack_58);
+  uStack_48 = cmd->firstFaceIndex;
+  fStack_34 = cmd->specularGloss;
+  uStack_44 = cmd->faceCount;
+  uStack_40 = cmd->srcImageSize;
+  uStack_3c = cmd->sampleCount;
+  uStack_38 = (uint)(pGVar1 != (GfxReflectionProbeFilteringStaticData_conflict *)0x0);
   iStack_30 = (r_reflectionProbeIrradianceMin->current).integer;
-  fStack_2c = (float)param_2->dstMipLevel;
-  R_UploadAndSetComputeConstants(param_1,0,&uStack_48,0x20,(void *)0x0);
-  uVar4 = param_2->dstImageSize + 7 >> 3;
-  R_Dispatch(param_1,uVar4,uVar4,param_2->faceCount);
+  fStack_2c = (float)cmd->dstMipLevel;
+  R_UploadAndSetComputeConstants(cmdBufState,0,&uStack_48,0x20,(void *)0x0);
+  xCount = cmd->dstImageSize + 7 >> 3;
+  R_Dispatch(cmdBufState,xCount,xCount,cmd->faceCount);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,param_2->dst2DArrayRWView,uVar1,
+            ((CmdBufState *)cmdBufState,cmd->dst2DArrayRWView,subresource,
              D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
              D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_HW_FlushResourceTransitions((CmdBufState *)param_1);
+  R_HW_FlushResourceTransitions((CmdBufState *)cmdBufState);
   return;
 }
 
@@ -389,28 +391,28 @@ R_ExecuteReflectionProbeFilteringComputeCmd
 
 void __cdecl
 R_ExecuteReflectionProbeFilteringComputeCmds
-          (ComputeCmdBufState *param_1,ComputeCmdList *param_2,ComputeCmdType param_3,
-          ComputeCmdHeader *param_4)
+          (ComputeCmdBufState *cmdBufState,ComputeCmdList *list,ComputeCmdType type,
+          ComputeCmdHeader *header)
 
 {
-  ulong64 *puVar1;
-  ReflectionProbeFilteringComputeCmd *pRVar2;
+  ulong64 *labelAddress;
+  ReflectionProbeFilteringComputeCmd *cmd;
   
   do {
-    pRVar2 = R_GetComputeCmdData(param_2,param_4);
-    puVar1 = (pRVar2->waitLabel).labelAddress;
-    if (puVar1 != (ulong64 *)0x0) {
-      R_GPULabel_Wait((CmdBufState *)param_1,puVar1,(pRVar2->waitLabel).value,
+    cmd = R_GetComputeCmdData(list,header);
+    labelAddress = (cmd->waitLabel).labelAddress;
+    if (labelAddress != (ulong64 *)0x0) {
+      R_GPULabel_Wait((CmdBufState *)cmdBufState,labelAddress,(cmd->waitLabel).value,
                       GFX_LABEL_COMPARE_FUNC_GREATEREQUAL);
     }
-    if (pRVar2->shaderType == SH_PROJECTION) {
-      R_ExecuteReflectionProbeSHComputeCmd(param_1,pRVar2);
+    if (cmd->shaderType == SH_PROJECTION) {
+      R_ExecuteReflectionProbeSHComputeCmd(cmdBufState,cmd);
     }
     else {
-      R_ExecuteReflectionProbeFilteringComputeCmd(param_1,pRVar2);
+      R_ExecuteReflectionProbeFilteringComputeCmd(cmdBufState,cmd);
     }
-    param_4 = R_NextComputeCmdOfSameType(param_2,param_4);
-  } while (param_4 != (ComputeCmdHeader *)0x0);
+    header = R_NextComputeCmdOfSameType(list,header);
+  } while (header != (ComputeCmdHeader *)0x0);
   return;
 }
 
@@ -469,10 +471,10 @@ uint __thiscall FilteringComputeCmdSequence::GetCmdCount(FilteringComputeCmdSequ
 // 142316FB0  GetCmd  (gfx_d3d/r_reflection_probe_filtering.cpp:866)
 
 ReflectionProbeFilteringComputeCmd * __thiscall
-FilteringComputeCmdSequence::GetCmd(FilteringComputeCmdSequence *this,uint param_1)
+FilteringComputeCmdSequence::GetCmd(FilteringComputeCmdSequence *this,uint index)
 
 {
-  return this->m_computeCmds + param_1;
+  return this->m_computeCmds + index;
 }
 
 
@@ -483,18 +485,18 @@ FilteringComputeCmdSequence::GetCmd(FilteringComputeCmdSequence *this,uint param
 
 GfxShaderTextureView * __thiscall
 FilteringComputeCmdSequence::GetSourceTextureView
-          (FilteringComputeCmdSequence *this,TargetImage param_1,uint param_2)
+          (FilteringComputeCmdSequence *this,TargetImage source,uint mipLevel)
 
 {
-  if (param_1 == INITIAL) {
-    return s_reflectionProbeFiltering.m_initialFilteredImage.m_imageMipView + param_2;
+  if (source == INITIAL) {
+    return s_reflectionProbeFiltering.m_initialFilteredImage.m_imageMipView + mipLevel;
   }
-  if (param_1 != FINAL) {
+  if (source != FINAL) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_filtering.cpp"
                        ,0x36e,ASSERT_TYPE_ASSERT,"(false)","%s");
   }
-  return s_reflectionProbeFiltering.m_finalFilteredImage.m_imageMipView + param_2;
+  return s_reflectionProbeFiltering.m_finalFilteredImage.m_imageMipView + mipLevel;
 }
 
 
@@ -505,34 +507,34 @@ FilteringComputeCmdSequence::GetSourceTextureView
 
 GfxShaderTextureRWView * __thiscall
 FilteringComputeCmdSequence::GetTargetTextureRWView
-          (FilteringComputeCmdSequence *this,TargetImage param_1,uint param_2)
+          (FilteringComputeCmdSequence *this,TargetImage destination,uint mipLevel)
 
 {
-  if (param_1 == INITIAL) {
-    return s_reflectionProbeFiltering.m_initialFilteredImage.m_imageMipRWView + param_2;
+  if (destination == INITIAL) {
+    return s_reflectionProbeFiltering.m_initialFilteredImage.m_imageMipRWView + mipLevel;
   }
-  if (param_1 != FINAL) {
-    if (param_1 != OCTAHEDRON) {
+  if (destination != FINAL) {
+    if (destination != OCTAHEDRON) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_filtering.cpp"
                          ,0x37e,ASSERT_TYPE_ASSERT,"(false)","%s");
     }
-    return s_reflectionProbeFiltering.m_filteredOctahedronImage.m_imageMipRWView + param_2;
+    return s_reflectionProbeFiltering.m_filteredOctahedronImage.m_imageMipRWView + mipLevel;
   }
-  return s_reflectionProbeFiltering.m_finalFilteredImage.m_imageMipRWView + param_2;
+  return s_reflectionProbeFiltering.m_finalFilteredImage.m_imageMipRWView + mipLevel;
 }
 
 
 // 142317170  GetTextureMipSize  (gfx_d3d/r_reflection_probe_filtering.cpp:901)
 
 uint __thiscall
-FilteringComputeCmdSequence::GetTextureMipSize(FilteringComputeCmdSequence *this,uint param_1)
+FilteringComputeCmdSequence::GetTextureMipSize(FilteringComputeCmdSequence *this,uint mipLevel)
 
 {
   int iVar1;
   
   iVar1 = ReflectionProbeCompressionMaxResolution();
-  return iVar1 >> ((byte)param_1 & 0x1f);
+  return iVar1 >> ((byte)mipLevel & 0x1f);
 }
 
 
@@ -540,13 +542,13 @@ FilteringComputeCmdSequence::GetTextureMipSize(FilteringComputeCmdSequence *this
 
 uint __thiscall
 FilteringComputeCmdSequence::GetTargetTextureSize_Octahedron
-          (FilteringComputeCmdSequence *this,uint param_1)
+          (FilteringComputeCmdSequence *this,uint mipLevel)
 
 {
   int iVar1;
   
   iVar1 = ReflectionProbeCompressionMaxResolution_Octahedron();
-  return iVar1 >> ((byte)param_1 & 0x1f);
+  return iVar1 >> ((byte)mipLevel & 0x1f);
 }
 
 
@@ -558,52 +560,55 @@ FilteringComputeCmdSequence::GetTargetTextureSize_Octahedron
 
 void __thiscall
 FilteringComputeCmdSequence::SetupCmdSequence
-          (FilteringComputeCmdSequence *this,GfxImage *param_1,
-          GfxReflectionProbeFilteringMethod param_2,bool param_3,bool param_4,uint param_5,
-          uint param_6)
+          (FilteringComputeCmdSequence *this,GfxImage *sourceImage,
+          GfxReflectionProbeFilteringMethod filteringMethod,bool flipFaces,bool boxFilterTopMip,
+          uint sampleCount,uint dstProbeIndex)
 
 {
   bool bVar1;
   GfxImage *pGVar2;
-  ReflectionProbeFilteringShaderType RVar3;
+  ReflectionProbeFilteringShaderType shaderType;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (sourceImage == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_filtering.cpp"
                        ,0x394,ASSERT_TYPE_ASSERT,"(sourceImage)","%s");
   }
   this->m_cmdCount = 0;
-  if (param_2 == BRUTE_FORCE) {
-    AddBruteForceFilterSequence(this,param_1,param_3,param_4,param_6);
+  if (filteringMethod == BRUTE_FORCE) {
+    AddBruteForceFilterSequence(this,sourceImage,flipFaces,boxFilterTopMip,dstProbeIndex);
   }
-  else if (param_2 == IMPORTANCE_SAMPLE) {
-    AddImportanceSampleFilterSequence(this,param_1,param_3,param_4,param_5,param_6);
+  else if (filteringMethod == IMPORTANCE_SAMPLE) {
+    AddImportanceSampleFilterSequence
+              (this,sourceImage,flipFaces,boxFilterTopMip,sampleCount,dstProbeIndex);
   }
   else {
-    AddBoxFilterSequence(this,param_1,param_3,FINAL,&s_reflectionProbeFiltering.m_shCoeffs,param_6);
+    AddBoxFilterSequence
+              (this,sourceImage,flipFaces,FINAL,&s_reflectionProbeFiltering.m_shCoeffs,dstProbeIndex
+              );
   }
   bVar1 = R_ReflectionProbe_IsOctahedronFilteringEnabled();
   if (bVar1) {
-    if (param_2 == BOX) {
-      param_5 = 0;
-      RVar3 = OCTAHEDRON_FROM_CUBE;
+    if (filteringMethod == BOX) {
+      sampleCount = 0;
+      shaderType = OCTAHEDRON_FROM_CUBE;
       pGVar2 = s_reflectionProbeFiltering.m_finalFilteredImage.m_image;
     }
     else {
       pGVar2 = s_reflectionProbeFiltering.m_initialFilteredImage.m_image;
-      if (param_2 == BRUTE_FORCE) {
-        RVar3 = OCTAHEDRON_BRUTE_FORCE;
+      if (filteringMethod == BRUTE_FORCE) {
+        shaderType = OCTAHEDRON_BRUTE_FORCE;
       }
       else {
-        if (param_2 != IMPORTANCE_SAMPLE) {
+        if (filteringMethod != IMPORTANCE_SAMPLE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_filtering.cpp"
                              ,0x3cd,ASSERT_TYPE_ASSERT,"","filtering method %u not implemented\n");
         }
-        RVar3 = OCTAHEDRON_IMPORTANCE_SAMPLE;
+        shaderType = OCTAHEDRON_IMPORTANCE_SAMPLE;
       }
     }
-    AddSampleOctahedronSequence(this,pGVar2,OCTAHEDRON,param_5,RVar3,0);
+    AddSampleOctahedronSequence(this,pGVar2,OCTAHEDRON,sampleCount,shaderType,0);
   }
   return;
 }
@@ -613,8 +618,9 @@ FilteringComputeCmdSequence::SetupCmdSequence
 
 bool __thiscall
 FilteringComputeCmdSequence::AddBoxFilterCmd
-          (FilteringComputeCmdSequence *this,GfxShaderTextureView *param_1,uint param_2,
-          TargetImage param_3,uint param_4,bool param_5,GfxWrappedRWBuffer *param_6)
+          (FilteringComputeCmdSequence *this,GfxShaderTextureView *sourceTexture,
+          uint sourceTextureSize,TargetImage destination,uint destinationMipLevel,bool flipFaces,
+          GfxWrappedRWBuffer *shCoeffs)
 
 {
   int iVar1;
@@ -623,16 +629,16 @@ FilteringComputeCmdSequence::AddBoxFilterCmd
   
   pRVar2 = AddCommand(this);
   if (pRVar2 != (ReflectionProbeFilteringComputeCmd *)0x0) {
-    pRVar2->src2DArrayView = param_1;
-    pRVar2->srcImageSize = param_2;
+    pRVar2->src2DArrayView = sourceTexture;
+    pRVar2->srcImageSize = sourceTextureSize;
     pRVar2->srcCubeMapView = (GfxShaderTextureView *)0x0;
-    pRVar2->shaderType = (uint)param_5;
-    pGVar3 = GetTargetTextureRWView(this,param_3,param_4);
+    pRVar2->shaderType = (uint)flipFaces;
+    pGVar3 = GetTargetTextureRWView(this,destination,destinationMipLevel);
     pRVar2->dst2DArrayRWView = pGVar3;
     iVar1 = ReflectionProbeCompressionMaxResolution();
-    pRVar2->dstMipLevel = param_4;
-    pRVar2->dstImageSize = iVar1 >> ((byte)param_4 & 0x1f);
-    pRVar2->shCoeffs = param_6;
+    pRVar2->dstMipLevel = destinationMipLevel;
+    pRVar2->dstImageSize = iVar1 >> ((byte)destinationMipLevel & 0x1f);
+    pRVar2->shCoeffs = shCoeffs;
     pRVar2->sampleCount = 0;
     pRVar2->specularGloss = 0.0;
     pRVar2->firstFaceIndex = 0;
@@ -651,17 +657,18 @@ FilteringComputeCmdSequence::AddBoxFilterCmd
 
 bool __thiscall
 FilteringComputeCmdSequence::AddBoxFilterFromImageCmd
-          (FilteringComputeCmdSequence *this,GfxImage *param_1,TargetImage param_2,uint param_3,
-          bool param_4,GfxWrappedRWBuffer *param_5)
+          (FilteringComputeCmdSequence *this,GfxImage *sourceImage,TargetImage destination,
+          uint destinationMipLevel,bool flipFaces,GfxWrappedRWBuffer *shCoeffs)
 
 {
   ushort uVar1;
   bool bVar2;
   GfxTexture *pGVar3;
   
-  uVar1 = param_1->width;
-  pGVar3 = R_Texture_GetResident(param_1->textureId);
-  bVar2 = AddBoxFilterCmd(this,&pGVar3->shaderView,(uint)uVar1,param_2,param_3,param_4,param_5);
+  uVar1 = sourceImage->width;
+  pGVar3 = R_Texture_GetResident(sourceImage->textureId);
+  bVar2 = AddBoxFilterCmd(this,&pGVar3->shaderView,(uint)uVar1,destination,destinationMipLevel,
+                          flipFaces,shCoeffs);
   return bVar2;
 }
 
@@ -670,18 +677,19 @@ FilteringComputeCmdSequence::AddBoxFilterFromImageCmd
 
 bool __thiscall
 FilteringComputeCmdSequence::AddBoxFilterFromTargetCmd
-          (FilteringComputeCmdSequence *this,TargetImage param_1,uint param_2,TargetImage param_3,
-          uint param_4,bool param_5,GfxWrappedRWBuffer *param_6)
+          (FilteringComputeCmdSequence *this,TargetImage source,uint sourceMipLevel,
+          TargetImage destination,uint destinationMipLevel,bool flipFaces,
+          GfxWrappedRWBuffer *shCoeffs)
 
 {
   bool bVar1;
   int iVar2;
-  GfxShaderTextureView *pGVar3;
+  GfxShaderTextureView *sourceTexture;
   
   iVar2 = ReflectionProbeCompressionMaxResolution();
-  pGVar3 = GetSourceTextureView(this,param_1,param_2);
-  bVar1 = AddBoxFilterCmd(this,pGVar3,iVar2 >> ((byte)param_2 & 0x1f),param_3,param_4,param_5,
-                          param_6);
+  sourceTexture = GetSourceTextureView(this,source,sourceMipLevel);
+  bVar1 = AddBoxFilterCmd(this,sourceTexture,iVar2 >> ((byte)sourceMipLevel & 0x1f),destination,
+                          destinationMipLevel,flipFaces,shCoeffs);
   return bVar1;
 }
 
@@ -690,8 +698,9 @@ FilteringComputeCmdSequence::AddBoxFilterFromTargetCmd
 
 bool __thiscall
 FilteringComputeCmdSequence::AddBruteForceFilterCmd
-          (FilteringComputeCmdSequence *this,GfxShaderTextureView *param_1,uint param_2,
-          TargetImage param_3,uint param_4,float param_5,GfxWrappedRWBuffer *param_6)
+          (FilteringComputeCmdSequence *this,GfxShaderTextureView *sourceTexture,
+          uint sourceTextureSize,TargetImage destination,uint destinationMipLevel,
+          float specularGloss,GfxWrappedRWBuffer *shCoeffs)
 
 {
   int iVar1;
@@ -700,17 +709,17 @@ FilteringComputeCmdSequence::AddBruteForceFilterCmd
   
   pRVar2 = AddCommand(this);
   if (pRVar2 != (ReflectionProbeFilteringComputeCmd *)0x0) {
-    pRVar2->src2DArrayView = param_1;
-    pRVar2->srcImageSize = param_2;
+    pRVar2->src2DArrayView = sourceTexture;
+    pRVar2->srcImageSize = sourceTextureSize;
     pRVar2->srcCubeMapView = (GfxShaderTextureView *)0x0;
     pRVar2->shaderType = BRUTE_FORCE;
-    pGVar3 = GetTargetTextureRWView(this,param_3,param_4);
+    pGVar3 = GetTargetTextureRWView(this,destination,destinationMipLevel);
     pRVar2->dst2DArrayRWView = pGVar3;
     iVar1 = ReflectionProbeCompressionMaxResolution();
-    pRVar2->dstMipLevel = param_4;
-    pRVar2->dstImageSize = iVar1 >> ((byte)param_4 & 0x1f);
-    pRVar2->shCoeffs = param_6;
-    pRVar2->specularGloss = param_5;
+    pRVar2->dstMipLevel = destinationMipLevel;
+    pRVar2->dstImageSize = iVar1 >> ((byte)destinationMipLevel & 0x1f);
+    pRVar2->shCoeffs = shCoeffs;
+    pRVar2->specularGloss = specularGloss;
     pRVar2->sampleCount = 0;
     pRVar2->firstFaceIndex = 0;
     pRVar2->faceCount = 6;
@@ -725,8 +734,9 @@ FilteringComputeCmdSequence::AddBruteForceFilterCmd
 
 bool __thiscall
 FilteringComputeCmdSequence::AddBruteForceFilterFromTargetCmd
-          (FilteringComputeCmdSequence *this,TargetImage param_1,uint param_2,TargetImage param_3,
-          uint param_4,float param_5,GfxWrappedRWBuffer *param_6)
+          (FilteringComputeCmdSequence *this,TargetImage source,uint sourceMipLevel,
+          TargetImage destination,uint destinationMipLevel,float specularGloss,
+          GfxWrappedRWBuffer *shCoeffs)
 
 {
   byte bVar1;
@@ -737,8 +747,8 @@ FilteringComputeCmdSequence::AddBruteForceFilterFromTargetCmd
   uint uVar6;
   
   iVar2 = ReflectionProbeCompressionMaxResolution();
-  bVar1 = (byte)param_2 & 0x1f;
-  pGVar3 = GetSourceTextureView(this,param_1,param_2);
+  bVar1 = (byte)sourceMipLevel & 0x1f;
+  pGVar3 = GetSourceTextureView(this,source,sourceMipLevel);
   pRVar4 = AddCommand(this);
   if (pRVar4 != (ReflectionProbeFilteringComputeCmd *)0x0) {
     pRVar4->src2DArrayView = pGVar3;
@@ -746,13 +756,13 @@ FilteringComputeCmdSequence::AddBruteForceFilterFromTargetCmd
     uVar6 = 0 >> bVar1;
     pRVar4->shaderType = BRUTE_FORCE;
     pRVar4->srcCubeMapView = (GfxShaderTextureView *)(ulonglong)uVar6;
-    pGVar5 = GetTargetTextureRWView(this,param_3,param_4);
+    pGVar5 = GetTargetTextureRWView(this,destination,destinationMipLevel);
     pRVar4->dst2DArrayRWView = pGVar5;
     iVar2 = ReflectionProbeCompressionMaxResolution();
-    pRVar4->dstMipLevel = param_4;
-    pRVar4->dstImageSize = iVar2 >> ((byte)param_4 & 0x1f);
-    pRVar4->shCoeffs = param_6;
-    pRVar4->specularGloss = param_5;
+    pRVar4->dstMipLevel = destinationMipLevel;
+    pRVar4->dstImageSize = iVar2 >> ((byte)destinationMipLevel & 0x1f);
+    pRVar4->shCoeffs = shCoeffs;
+    pRVar4->specularGloss = specularGloss;
     pRVar4->sampleCount = uVar6;
     pRVar4->firstFaceIndex = uVar6;
     pRVar4->faceCount = 6;
@@ -767,8 +777,9 @@ FilteringComputeCmdSequence::AddBruteForceFilterFromTargetCmd
 
 bool __thiscall
 FilteringComputeCmdSequence::AddImportanceSampleFilterCmd
-          (FilteringComputeCmdSequence *this,GfxShaderTextureView *param_1,uint param_2,
-          TargetImage param_3,uint param_4,float param_5,uint param_6,GfxWrappedRWBuffer *param_7)
+          (FilteringComputeCmdSequence *this,GfxShaderTextureView *sourceCubemapTexture,
+          uint sourceTextureSize,TargetImage destination,uint destinationMipLevel,
+          float specularGloss,uint sampleCount,GfxWrappedRWBuffer *shCoeffs)
 
 {
   int iVar1;
@@ -777,21 +788,21 @@ FilteringComputeCmdSequence::AddImportanceSampleFilterCmd
   
   pRVar2 = AddCommand(this);
   if (pRVar2 != (ReflectionProbeFilteringComputeCmd *)0x0) {
-    pRVar2->srcImageSize = param_2;
+    pRVar2->srcImageSize = sourceTextureSize;
     pRVar2->shaderType = IMPORTANCE_SAMPLE;
     pRVar2->src2DArrayView = (GfxShaderTextureView *)0x0;
-    pRVar2->srcCubeMapView = param_1;
-    pGVar3 = GetTargetTextureRWView(this,param_3,param_4);
+    pRVar2->srcCubeMapView = sourceCubemapTexture;
+    pGVar3 = GetTargetTextureRWView(this,destination,destinationMipLevel);
     pRVar2->dst2DArrayRWView = pGVar3;
     iVar1 = ReflectionProbeCompressionMaxResolution();
     pRVar2->firstFaceIndex = 0;
-    pRVar2->dstImageSize = iVar1 >> ((byte)param_4 & 0x1f);
-    pRVar2->shCoeffs = param_7;
-    pRVar2->sampleCount = param_6;
+    pRVar2->dstImageSize = iVar1 >> ((byte)destinationMipLevel & 0x1f);
+    pRVar2->shCoeffs = shCoeffs;
+    pRVar2->sampleCount = sampleCount;
     (pRVar2->waitLabel).labelAddress = (ulong64 *)0x0;
     (pRVar2->waitLabel).value = 0;
-    pRVar2->specularGloss = param_5;
-    pRVar2->dstMipLevel = param_4;
+    pRVar2->specularGloss = specularGloss;
+    pRVar2->dstMipLevel = destinationMipLevel;
     pRVar2->faceCount = 6;
   }
   return pRVar2 != (ReflectionProbeFilteringComputeCmd *)0x0;
@@ -805,8 +816,9 @@ FilteringComputeCmdSequence::AddImportanceSampleFilterCmd
 
 bool __thiscall
 FilteringComputeCmdSequence::AddImportanceSampleFilterFromImageCmd
-          (FilteringComputeCmdSequence *this,GfxImage *param_1,TargetImage param_2,uint param_3,
-          float param_4,uint param_5,GfxWrappedRWBuffer *param_6)
+          (FilteringComputeCmdSequence *this,GfxImage *sourceCubemapImage,TargetImage destination,
+          uint destinationMipLevel,float specularGloss,uint sampleCount,GfxWrappedRWBuffer *shCoeffs
+          )
 
 {
   ushort uVar1;
@@ -815,25 +827,25 @@ FilteringComputeCmdSequence::AddImportanceSampleFilterFromImageCmd
   ReflectionProbeFilteringComputeCmd *pRVar4;
   GfxShaderTextureRWView *pGVar5;
   
-  uVar1 = param_1->width;
-  pGVar3 = R_Texture_GetResident(param_1->textureId);
+  uVar1 = sourceCubemapImage->width;
+  pGVar3 = R_Texture_GetResident(sourceCubemapImage->textureId);
   pRVar4 = AddCommand(this);
   if (pRVar4 != (ReflectionProbeFilteringComputeCmd *)0x0) {
     pRVar4->shaderType = IMPORTANCE_SAMPLE;
     pRVar4->src2DArrayView = (GfxShaderTextureView *)0x0;
     pRVar4->srcImageSize = (uint)uVar1;
     pRVar4->srcCubeMapView = &pGVar3->shaderView;
-    pGVar5 = GetTargetTextureRWView(this,param_2,param_3);
+    pGVar5 = GetTargetTextureRWView(this,destination,destinationMipLevel);
     pRVar4->dst2DArrayRWView = pGVar5;
     iVar2 = ReflectionProbeCompressionMaxResolution();
     pRVar4->firstFaceIndex = 0;
-    pRVar4->dstImageSize = iVar2 >> ((byte)param_3 & 0x1f);
-    pRVar4->shCoeffs = param_6;
-    pRVar4->sampleCount = param_5;
+    pRVar4->dstImageSize = iVar2 >> ((byte)destinationMipLevel & 0x1f);
+    pRVar4->shCoeffs = shCoeffs;
+    pRVar4->sampleCount = sampleCount;
     (pRVar4->waitLabel).labelAddress = (ulong64 *)0x0;
     (pRVar4->waitLabel).value = 0;
-    pRVar4->specularGloss = param_4;
-    pRVar4->dstMipLevel = param_3;
+    pRVar4->specularGloss = specularGloss;
+    pRVar4->dstMipLevel = destinationMipLevel;
     pRVar4->faceCount = 6;
   }
   return pRVar4 != (ReflectionProbeFilteringComputeCmd *)0x0;
@@ -844,8 +856,8 @@ FilteringComputeCmdSequence::AddImportanceSampleFilterFromImageCmd
 
 bool __thiscall
 FilteringComputeCmdSequence::AddSHProjectionCmd
-          (FilteringComputeCmdSequence *this,GfxShaderTextureView *param_1,uint param_2,
-          GfxWrappedRWBuffer *param_3,uint param_4)
+          (FilteringComputeCmdSequence *this,GfxShaderTextureView *sourceCubemapTexture,
+          uint sourceTextureSize,GfxWrappedRWBuffer *shCoeffs,uint dstProbeIndex)
 
 {
   ReflectionProbeFilteringComputeCmd *_Dst;
@@ -853,11 +865,11 @@ FilteringComputeCmdSequence::AddSHProjectionCmd
   _Dst = AddCommand(this);
   if (_Dst != (ReflectionProbeFilteringComputeCmd *)0x0) {
     memset(_Dst,0,0x60);
-    _Dst->dstProbeIndex = param_4;
+    _Dst->dstProbeIndex = dstProbeIndex;
     _Dst->shaderType = SH_PROJECTION;
-    _Dst->shCoeffs = param_3;
-    _Dst->srcImageSize = param_2;
-    _Dst->srcCubeMapView = param_1;
+    _Dst->shCoeffs = shCoeffs;
+    _Dst->srcImageSize = sourceTextureSize;
+    _Dst->srcCubeMapView = sourceCubemapTexture;
     _Dst->faceCount = 6;
   }
   return _Dst != (ReflectionProbeFilteringComputeCmd *)0x0;
@@ -871,22 +883,22 @@ FilteringComputeCmdSequence::AddSHProjectionCmd
 
 bool __thiscall
 FilteringComputeCmdSequence::AddSHProjectionFromImageCmd
-          (FilteringComputeCmdSequence *this,GfxImage *param_1,GfxWrappedRWBuffer *param_2,
-          uint param_3)
+          (FilteringComputeCmdSequence *this,GfxImage *sourceCubemapImage,
+          GfxWrappedRWBuffer *shCoeffs,uint dstProbeIndex)
 
 {
   ushort uVar1;
   GfxTexture *pGVar2;
   ReflectionProbeFilteringComputeCmd *_Dst;
   
-  uVar1 = param_1->width;
-  pGVar2 = R_Texture_GetResident(param_1->textureId);
+  uVar1 = sourceCubemapImage->width;
+  pGVar2 = R_Texture_GetResident(sourceCubemapImage->textureId);
   _Dst = AddCommand(this);
   if (_Dst != (ReflectionProbeFilteringComputeCmd *)0x0) {
     memset(_Dst,0,0x60);
     _Dst->shaderType = SH_PROJECTION;
-    _Dst->shCoeffs = param_2;
-    _Dst->dstProbeIndex = param_3;
+    _Dst->shCoeffs = shCoeffs;
+    _Dst->dstProbeIndex = dstProbeIndex;
     _Dst->srcImageSize = (uint)uVar1;
     _Dst->srcCubeMapView = &pGVar2->shaderView;
     _Dst->faceCount = 6;
@@ -903,54 +915,54 @@ FilteringComputeCmdSequence::AddSHProjectionFromImageCmd
 
 void __thiscall
 FilteringComputeCmdSequence::AddSampleOctahedronSequence
-          (FilteringComputeCmdSequence *this,GfxImage *param_1,TargetImage param_2,uint param_3,
-          ReflectionProbeFilteringShaderType param_4,uint param_5)
+          (FilteringComputeCmdSequence *this,GfxImage *sourceImage,TargetImage destination,
+          uint sampleCount,ReflectionProbeFilteringShaderType shaderType,uint maxLevels)
 
 {
   uint uVar1;
   GfxTexture *pGVar2;
   ushort uVar3;
-  uint uVar4;
+  uint destinationMipLevel;
+  float fVar4;
   float fVar5;
   float fVar6;
-  float fVar7;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (sourceImage == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_filtering.cpp"
                        ,0x484,ASSERT_TYPE_ASSERT,"(sourceImage)","%s");
   }
   uVar1 = R_ReflectionProbeCompression_MainMipLevelCount_Octahedron();
-  if ((param_5 != 0) && (param_5 < uVar1)) {
-    uVar1 = param_5;
+  if ((maxLevels != 0) && (maxLevels < uVar1)) {
+    uVar1 = maxLevels;
   }
-  uVar4 = 0;
+  destinationMipLevel = 0;
   if (uVar1 != 0) {
-    fVar6 = 5.0;
-    fVar7 = 0.2;
+    fVar5 = 5.0;
+    fVar6 = 0.2;
     do {
-      if (param_4 == OCTAHEDRON_BRUTE_FORCE) {
-        if (s_reflectionProbeFiltering.m_initialFilteredImage.m_image != param_1) {
+      if (shaderType == OCTAHEDRON_BRUTE_FORCE) {
+        if (s_reflectionProbeFiltering.m_initialFilteredImage.m_image != sourceImage) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_filtering.cpp"
                              ,0x496,ASSERT_TYPE_ASSERT,
                              "(s_reflectionProbeFiltering.m_initialFilteredImage.m_image == sourceImage)"
                              ,"%s");
         }
-        uVar3 = param_1->width;
-        fVar5 = fVar6 - (float)uVar4;
+        uVar3 = sourceImage->width;
+        fVar4 = fVar5 - (float)destinationMipLevel;
         pGVar2 = (GfxTexture *)&s_reflectionProbeFiltering.m_initialFilteredImage;
       }
       else {
-        uVar3 = param_1->width;
-        fVar5 = fVar6 - (float)uVar4;
-        pGVar2 = R_Texture_GetResident(param_1->textureId);
+        uVar3 = sourceImage->width;
+        fVar4 = fVar5 - (float)destinationMipLevel;
+        pGVar2 = R_Texture_GetResident(sourceImage->textureId);
       }
       AddSampleOctahedronCmd
-                (this,&pGVar2->shaderView,(uint)uVar3,param_2,uVar4,fVar5 * fVar7,param_3,param_4,
-                 &s_reflectionProbeFiltering.m_shCoeffs);
-      uVar4 = uVar4 + 1;
-    } while (uVar4 < uVar1);
+                (this,&pGVar2->shaderView,(uint)uVar3,destination,destinationMipLevel,fVar4 * fVar6,
+                 sampleCount,shaderType,&s_reflectionProbeFiltering.m_shCoeffs);
+      destinationMipLevel = destinationMipLevel + 1;
+    } while (destinationMipLevel < uVar1);
   }
   return;
 }
@@ -960,9 +972,10 @@ FilteringComputeCmdSequence::AddSampleOctahedronSequence
 
 bool __thiscall
 FilteringComputeCmdSequence::AddSampleOctahedronCmd
-          (FilteringComputeCmdSequence *this,GfxShaderTextureView *param_1,uint param_2,
-          TargetImage param_3,uint param_4,float param_5,uint param_6,
-          ReflectionProbeFilteringShaderType param_7,GfxWrappedRWBuffer *param_8)
+          (FilteringComputeCmdSequence *this,GfxShaderTextureView *sourceTextureView,
+          uint sourceTextureSize,TargetImage destination,uint destinationMipLevel,
+          float specularGloss,uint sampleCount,ReflectionProbeFilteringShaderType shaderType,
+          GfxWrappedRWBuffer *shCoeffs)
 
 {
   int iVar1;
@@ -971,21 +984,21 @@ FilteringComputeCmdSequence::AddSampleOctahedronCmd
   
   pRVar2 = AddCommand(this);
   if (pRVar2 != (ReflectionProbeFilteringComputeCmd *)0x0) {
-    pRVar2->src2DArrayView = param_1;
-    pRVar2->srcCubeMapView = param_1;
-    pRVar2->shaderType = param_7;
-    pRVar2->srcImageSize = param_2;
-    pGVar3 = GetTargetTextureRWView(this,param_3,param_4);
+    pRVar2->src2DArrayView = sourceTextureView;
+    pRVar2->srcCubeMapView = sourceTextureView;
+    pRVar2->shaderType = shaderType;
+    pRVar2->srcImageSize = sourceTextureSize;
+    pGVar3 = GetTargetTextureRWView(this,destination,destinationMipLevel);
     pRVar2->dst2DArrayRWView = pGVar3;
     iVar1 = ReflectionProbeCompressionMaxResolution_Octahedron();
-    pRVar2->dstMipLevel = param_4;
-    pRVar2->dstImageSize = iVar1 >> ((byte)param_4 & 0x1f);
-    pRVar2->shCoeffs = param_8;
-    pRVar2->sampleCount = param_6;
+    pRVar2->dstMipLevel = destinationMipLevel;
+    pRVar2->dstImageSize = iVar1 >> ((byte)destinationMipLevel & 0x1f);
+    pRVar2->shCoeffs = shCoeffs;
+    pRVar2->sampleCount = sampleCount;
     pRVar2->firstFaceIndex = 0;
     (pRVar2->waitLabel).labelAddress = (ulong64 *)0x0;
     (pRVar2->waitLabel).value = 0;
-    pRVar2->specularGloss = param_5;
+    pRVar2->specularGloss = specularGloss;
     pRVar2->faceCount = 1;
   }
   return pRVar2 != (ReflectionProbeFilteringComputeCmd *)0x0;
@@ -1000,8 +1013,8 @@ FilteringComputeCmdSequence::AddSampleOctahedronCmd
 
 void __thiscall
 FilteringComputeCmdSequence::AddBoxFilterSequence
-          (FilteringComputeCmdSequence *this,GfxImage *param_1,bool param_2,TargetImage param_3,
-          GfxWrappedRWBuffer *param_4,uint param_5)
+          (FilteringComputeCmdSequence *this,GfxImage *sourceImage,bool flipFaces,
+          TargetImage destination,GfxWrappedRWBuffer *shCoeffs,uint dstProbeIndex)
 
 {
   ReflectionProbeFilteringComputeCmd *pRVar1;
@@ -1011,39 +1024,39 @@ FilteringComputeCmdSequence::AddBoxFilterSequence
   int iVar5;
   int iVar6;
   GfxTexture *pGVar7;
-  GfxShaderTextureView *pGVar8;
-  longlong lVar9;
-  GfxShaderTextureRWView *pGVar10;
-  uint uVar11;
-  GfxImage *pGVar12;
-  TargetImage TVar13;
+  GfxShaderTextureView *sourceTexture;
+  longlong lVar8;
+  GfxShaderTextureRWView *pGVar9;
+  uint uVar10;
+  GfxImage *sourceCubemapImage;
+  TargetImage destination_00;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (sourceImage == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_filtering.cpp"
                        ,0x4c6,ASSERT_TYPE_ASSERT,"(sourceImage)","%s");
   }
-  uVar2 = param_1->width;
+  uVar2 = sourceImage->width;
   uVar4 = (uint)uVar2;
-  if (param_4 == (GfxWrappedRWBuffer *)0x0) {
-    pGVar7 = R_Texture_GetResident(param_1->textureId);
-    pGVar8 = &pGVar7->shaderView;
-    param_4 = (GfxWrappedRWBuffer *)0x0;
+  if (shCoeffs == (GfxWrappedRWBuffer *)0x0) {
+    pGVar7 = R_Texture_GetResident(sourceImage->textureId);
+    sourceTexture = &pGVar7->shaderView;
+    shCoeffs = (GfxWrappedRWBuffer *)0x0;
   }
   else {
-    pGVar12 = s_reflectionProbeFiltering.m_initialFilteredImage.m_image;
-    if (param_3 != FINAL) {
-      pGVar12 = s_reflectionProbeFiltering.m_finalFilteredImage.m_image;
+    sourceCubemapImage = s_reflectionProbeFiltering.m_initialFilteredImage.m_image;
+    if (destination != FINAL) {
+      sourceCubemapImage = s_reflectionProbeFiltering.m_finalFilteredImage.m_image;
     }
-    pGVar7 = R_Texture_GetResident(param_1->textureId);
-    TVar13 = (TargetImage)(param_3 != FINAL);
-    AddBoxFilterCmd(this,&pGVar7->shaderView,(uint)uVar2,TVar13,0,param_2,(GfxWrappedRWBuffer *)0x0)
-    ;
-    AddSHProjectionFromImageCmd(this,pGVar12,param_4,param_5);
+    pGVar7 = R_Texture_GetResident(sourceImage->textureId);
+    destination_00 = (TargetImage)(destination != FINAL);
+    AddBoxFilterCmd(this,&pGVar7->shaderView,(uint)uVar2,destination_00,0,flipFaces,
+                    (GfxWrappedRWBuffer *)0x0);
+    AddSHProjectionFromImageCmd(this,sourceCubemapImage,shCoeffs,dstProbeIndex);
     uVar4 = ReflectionProbeCompressionMaxResolution();
-    pGVar8 = GetSourceTextureView(this,TVar13,0);
+    sourceTexture = GetSourceTextureView(this,destination_00,0);
   }
-  AddBoxFilterCmd(this,pGVar8,uVar4,param_3,0,param_2,param_4);
+  AddBoxFilterCmd(this,sourceTexture,uVar4,destination,0,flipFaces,shCoeffs);
   iVar5 = ReflectionProbeCompressionMaxResolution();
   if (iVar5 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -1054,33 +1067,33 @@ FilteringComputeCmdSequence::AddBoxFilterSequence
   if (1 < 0x20U - LZCOUNT(iVar5)) {
     do {
       iVar6 = ReflectionProbeCompressionMaxResolution();
-      if (param_3 == INITIAL) {
-        lVar9 = 0x152e3cf70;
+      if (destination == INITIAL) {
+        lVar8 = 0x152e3cf70;
       }
       else {
-        if (param_3 != FINAL) {
+        if (destination != FINAL) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_filtering.cpp"
                              ,0x36e,ASSERT_TYPE_ASSERT,"(false)","%s");
         }
-        lVar9 = 0x152e3d1f8;
+        lVar8 = 0x152e3d1f8;
       }
       uVar3 = this->m_cmdCount;
-      uVar11 = uVar3 + 1;
-      if (0x31 < uVar11) {
+      uVar10 = uVar3 + 1;
+      if (0x31 < uVar10) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_filtering.cpp"
                            ,0x350,ASSERT_TYPE_ASSERT,"(nextCmdIndex <= MAX_COMPUTE_COMMANDS)","%s");
       }
-      this->m_cmdCount = uVar11;
+      this->m_cmdCount = uVar10;
       pRVar1 = this->m_computeCmds + uVar3;
       if (pRVar1 != (ReflectionProbeFilteringComputeCmd *)0x0) {
-        pRVar1->src2DArrayView = (GfxShaderTextureView *)((ulonglong)(uVar4 - 1) * 0x10 + lVar9);
+        pRVar1->src2DArrayView = (GfxShaderTextureView *)((ulonglong)(uVar4 - 1) * 0x10 + lVar8);
         pRVar1->shaderType = BOX;
         pRVar1->srcImageSize = iVar6 >> ((byte)(uVar4 - 1) & 0x1f);
         pRVar1->srcCubeMapView = (GfxShaderTextureView *)0x0;
-        pGVar10 = GetTargetTextureRWView(this,param_3,uVar4);
-        pRVar1->dst2DArrayRWView = pGVar10;
+        pGVar9 = GetTargetTextureRWView(this,destination,uVar4);
+        pRVar1->dst2DArrayRWView = pGVar9;
         iVar6 = ReflectionProbeCompressionMaxResolution();
         pRVar1->dstMipLevel = uVar4;
         pRVar1->dstImageSize = iVar6 >> ((byte)uVar4 & 0x1f);
@@ -1107,8 +1120,8 @@ FilteringComputeCmdSequence::AddBoxFilterSequence
 
 void __thiscall
 FilteringComputeCmdSequence::AddBruteForceFilterSequence
-          (FilteringComputeCmdSequence *this,GfxImage *param_1,bool param_2,bool param_3,
-          uint param_4)
+          (FilteringComputeCmdSequence *this,GfxImage *sourceImage,bool flipFaces,
+          bool boxFilterTopMip,uint dstProbeIndex)
 
 {
   ReflectionProbeFilteringComputeCmd *pRVar1;
@@ -1124,26 +1137,27 @@ FilteringComputeCmdSequence::AddBruteForceFilterSequence
   float fVar11;
   float fVar12;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (sourceImage == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_filtering.cpp"
                        ,0x4eb,ASSERT_TYPE_ASSERT,"(sourceImage)","%s");
   }
-  uVar2 = param_1->width;
-  pGVar7 = R_Texture_GetResident(param_1->textureId);
-  AddBoxFilterCmd(this,&pGVar7->shaderView,(uint)uVar2,INITIAL,0,param_2,(GfxWrappedRWBuffer *)0x0);
+  uVar2 = sourceImage->width;
+  pGVar7 = R_Texture_GetResident(sourceImage->textureId);
+  AddBoxFilterCmd(this,&pGVar7->shaderView,(uint)uVar2,INITIAL,0,flipFaces,(GfxWrappedRWBuffer *)0x0
+                 );
   AddSHProjectionFromImageCmd
             (this,s_reflectionProbeFiltering.m_initialFilteredImage.m_image,
-             &s_reflectionProbeFiltering.m_shCoeffs,param_4);
-  if (param_3) {
+             &s_reflectionProbeFiltering.m_shCoeffs,dstProbeIndex);
+  if (boxFilterTopMip) {
     uVar3 = ReflectionProbeCompressionMaxResolution();
     AddBoxFilterCmd(this,s_reflectionProbeFiltering.m_initialFilteredImage.m_imageMipView,uVar3,
-                    FINAL,0,param_2,&s_reflectionProbeFiltering.m_shCoeffs);
+                    FINAL,0,flipFaces,&s_reflectionProbeFiltering.m_shCoeffs);
   }
-  uVar9 = (ulonglong)param_3;
+  uVar9 = (ulonglong)boxFilterTopMip;
   iVar4 = ReflectionProbeCompressionMaxResolution();
   if (iVar4 != 0) {
-    if ((uint)param_3 < 0x20U - LZCOUNT(iVar4)) {
+    if ((uint)boxFilterTopMip < 0x20U - LZCOUNT(iVar4)) {
       fVar11 = 5.0;
       fVar12 = 0.2;
       do {
@@ -1196,76 +1210,78 @@ FilteringComputeCmdSequence::AddBruteForceFilterSequence
 
 void __thiscall
 FilteringComputeCmdSequence::AddImportanceSampleFilterSequence
-          (FilteringComputeCmdSequence *this,GfxImage *param_1,bool param_2,bool param_3,
-          uint param_4,uint param_5)
+          (FilteringComputeCmdSequence *this,GfxImage *sourceImage,bool flipFaces,
+          bool boxFilterTopMip,uint sampleCount,uint dstProbeIndex)
 
 {
   ReflectionProbeFilteringComputeCmd *pRVar1;
   ushort uVar2;
-  GfxImage *pGVar3;
-  int iVar4;
-  uint uVar5;
-  int iVar6;
-  GfxTexture *pGVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  GfxImage *sourceCubemapImage;
+  int iVar3;
+  uint uVar4;
+  int iVar5;
+  GfxTexture *pGVar6;
+  uint uVar7;
+  ulonglong uVar8;
+  float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
   
-  if (param_1 == (GfxImage *)0x0) {
+  if (sourceImage == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_filtering.cpp"
                        ,0x521,ASSERT_TYPE_ASSERT,"(sourceImage)","%s");
   }
-  iVar4 = ReflectionProbeCompressionMaxResolution();
-  pGVar3 = s_reflectionProbeFiltering.m_initialFilteredImage.m_image;
-  if (iVar4 != 0) {
-    AddBoxFilterSequence(this,param_1,param_2,INITIAL,(GfxWrappedRWBuffer *)0x0,param_5);
-    AddSHProjectionFromImageCmd(this,pGVar3,&s_reflectionProbeFiltering.m_shCoeffs,param_5);
-    if (param_3) {
-      uVar5 = ReflectionProbeCompressionMaxResolution();
-      AddBoxFilterCmd(this,s_reflectionProbeFiltering.m_initialFilteredImage.m_imageMipView,uVar5,
+  iVar3 = ReflectionProbeCompressionMaxResolution();
+  sourceCubemapImage = s_reflectionProbeFiltering.m_initialFilteredImage.m_image;
+  if (iVar3 != 0) {
+    AddBoxFilterSequence(this,sourceImage,flipFaces,INITIAL,(GfxWrappedRWBuffer *)0x0,dstProbeIndex)
+    ;
+    AddSHProjectionFromImageCmd
+              (this,sourceCubemapImage,&s_reflectionProbeFiltering.m_shCoeffs,dstProbeIndex);
+    if (boxFilterTopMip) {
+      uVar4 = ReflectionProbeCompressionMaxResolution();
+      AddBoxFilterCmd(this,s_reflectionProbeFiltering.m_initialFilteredImage.m_imageMipView,uVar4,
                       FINAL,0,false,&s_reflectionProbeFiltering.m_shCoeffs);
     }
-    uVar9 = (ulonglong)param_3;
-    if ((uint)param_3 < 0x20U - LZCOUNT(iVar4)) {
-      fVar11 = 5.0;
-      fVar12 = 0.2;
+    uVar8 = (ulonglong)boxFilterTopMip;
+    if ((uint)boxFilterTopMip < 0x20U - LZCOUNT(iVar3)) {
+      fVar10 = 5.0;
+      fVar11 = 0.2;
       do {
-        uVar2 = pGVar3->width;
-        fVar10 = (fVar11 - (float)uVar9) * fVar12;
-        pGVar7 = R_Texture_GetResident(pGVar3->textureId);
-        uVar5 = this->m_cmdCount;
-        uVar8 = uVar5 + 1;
-        if (0x31 < uVar8) {
+        uVar2 = sourceCubemapImage->width;
+        fVar9 = (fVar10 - (float)uVar8) * fVar11;
+        pGVar6 = R_Texture_GetResident(sourceCubemapImage->textureId);
+        uVar4 = this->m_cmdCount;
+        uVar7 = uVar4 + 1;
+        if (0x31 < uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_filtering.cpp"
                              ,0x350,ASSERT_TYPE_ASSERT,"(nextCmdIndex <= MAX_COMPUTE_COMMANDS)","%s"
                             );
         }
-        this->m_cmdCount = uVar8;
-        pRVar1 = this->m_computeCmds + uVar5;
+        this->m_cmdCount = uVar7;
+        pRVar1 = this->m_computeCmds + uVar4;
         if (pRVar1 != (ReflectionProbeFilteringComputeCmd *)0x0) {
           pRVar1->srcImageSize = (uint)uVar2;
           pRVar1->shaderType = IMPORTANCE_SAMPLE;
           pRVar1->src2DArrayView = (GfxShaderTextureView *)0x0;
-          pRVar1->dst2DArrayRWView = (GfxShaderTextureRWView *)(uVar9 * 0x18 + 0x152e3d2f8);
-          pRVar1->srcCubeMapView = &pGVar7->shaderView;
-          iVar6 = ReflectionProbeCompressionMaxResolution();
-          pRVar1->dstMipLevel = (uint)uVar9;
-          pRVar1->dstImageSize = iVar6 >> ((byte)uVar9 & 0x1f);
-          pRVar1->specularGloss = fVar10;
+          pRVar1->dst2DArrayRWView = (GfxShaderTextureRWView *)(uVar8 * 0x18 + 0x152e3d2f8);
+          pRVar1->srcCubeMapView = &pGVar6->shaderView;
+          iVar5 = ReflectionProbeCompressionMaxResolution();
+          pRVar1->dstMipLevel = (uint)uVar8;
+          pRVar1->dstImageSize = iVar5 >> ((byte)uVar8 & 0x1f);
+          pRVar1->specularGloss = fVar9;
           pRVar1->shCoeffs = &s_reflectionProbeFiltering.m_shCoeffs;
-          pRVar1->sampleCount = param_4;
+          pRVar1->sampleCount = sampleCount;
           pRVar1->firstFaceIndex = 0;
           pRVar1->faceCount = 6;
           (pRVar1->waitLabel).labelAddress = (ulong64 *)0x0;
           (pRVar1->waitLabel).value = 0;
         }
-        uVar5 = (uint)uVar9 + 1;
-        uVar9 = (ulonglong)uVar5;
-      } while (uVar5 < 0x20U - LZCOUNT(iVar4));
+        uVar4 = (uint)uVar8 + 1;
+        uVar8 = (ulonglong)uVar4;
+      } while (uVar4 < 0x20U - LZCOUNT(iVar3));
     }
     return;
   }
@@ -1299,22 +1315,22 @@ FilteringComputeCmdSequence::AddImportanceSampleFilterSequence
 
 bool __cdecl
 R_ReflectionProbeFiltering_FilterImage
-          (GfxImage *param_1,GfxReflectionProbeFilteringMethod param_2,bool param_3,bool param_4,
-          uint param_5,uint param_6,GfxLabelSyncInfo *param_7)
+          (GfxImage *sourceImage,GfxReflectionProbeFilteringMethod filteringMethod,bool flipFaces,
+          bool boxFilterTopMip,uint sampleCount,uint dstProbeIndex,GfxLabelSyncInfo *waitLabelInfo)
 
 {
-  ComputeCmdList *pCVar1;
-  undefined8 uVar2;
-  GfxShaderTextureView *pGVar3;
-  undefined8 uVar4;
-  GfxShaderTextureRWView *pGVar5;
-  GfxWrappedRWBuffer *pGVar6;
-  ulong64 *puVar7;
-  uint uVar8;
-  bool bVar9;
+  ComputeCmdList *list;
+  undefined8 uVar1;
+  GfxShaderTextureView *pGVar2;
+  undefined8 uVar3;
+  GfxShaderTextureRWView *pGVar4;
+  GfxWrappedRWBuffer *pGVar5;
+  ulong64 *puVar6;
+  uint uVar7;
+  bool bVar8;
+  uint uVar9;
+  undefined8 *data;
   uint uVar10;
-  undefined8 *puVar11;
-  uint uVar12;
   undefined1 auStackY_12e8 [32];
   FilteringComputeCmdSequence local_12a8;
   ulonglong local_38;
@@ -1322,61 +1338,62 @@ R_ReflectionProbeFiltering_FilterImage
   
   uStack_30 = 0x142317a86;
   local_38 = __security_cookie ^ (ulonglong)auStackY_12e8;
-  if (param_1 == (GfxImage *)0x0) {
+  if (sourceImage == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_filtering.cpp"
                        ,0x546,ASSERT_TYPE_ASSERT,"(sourceImage)","%s");
   }
-  uVar12 = 0;
+  uVar10 = 0;
   local_12a8.m_cmdCount = 0;
   FilteringComputeCmdSequence::SetupCmdSequence
-            (&local_12a8,param_1,param_2,param_3,param_4,param_5,param_6);
-  uVar8 = local_12a8.m_cmdCount;
-  pCVar1 = (frontEndDataOut->compute).cmdList;
-  puVar11 = R_AllocComputeCmdDataAligned(pCVar1,local_12a8.m_cmdCount * 0x60,8);
-  if (puVar11 == (undefined8 *)0x0) {
+            (&local_12a8,sourceImage,filteringMethod,flipFaces,boxFilterTopMip,sampleCount,
+             dstProbeIndex);
+  uVar7 = local_12a8.m_cmdCount;
+  list = (frontEndDataOut->compute).cmdList;
+  data = R_AllocComputeCmdDataAligned(list,local_12a8.m_cmdCount * 0x60,8);
+  if (data == (undefined8 *)0x0) {
 LAB_142317bbb:
-    bVar9 = false;
+    bVar8 = false;
   }
   else {
-    if (uVar8 != 0) {
+    if (uVar7 != 0) {
       do {
-        uVar10 = (uVar8 - 1) - uVar12;
-        uVar2 = *(undefined8 *)&local_12a8.m_computeCmds[uVar10].faceCount;
-        pGVar3 = local_12a8.m_computeCmds[uVar10].src2DArrayView;
-        uVar4 = *(undefined8 *)&local_12a8.m_computeCmds[uVar10].srcImageSize;
-        *puVar11 = *(undefined8 *)(local_12a8.m_computeCmds + uVar10);
-        puVar11[1] = uVar2;
-        puVar11[2] = pGVar3;
-        puVar11[3] = uVar4;
-        pGVar5 = local_12a8.m_computeCmds[uVar10].dst2DArrayRWView;
-        uVar2 = *(undefined8 *)&local_12a8.m_computeCmds[uVar10].dstImageSize;
-        pGVar6 = local_12a8.m_computeCmds[uVar10].shCoeffs;
-        puVar11[4] = local_12a8.m_computeCmds[uVar10].srcCubeMapView;
-        puVar11[5] = pGVar5;
-        puVar11[6] = uVar2;
-        puVar11[7] = pGVar6;
-        uVar2 = *(undefined8 *)&local_12a8.m_computeCmds[uVar10].specularGloss;
-        puVar7 = local_12a8.m_computeCmds[uVar10].waitLabel.labelAddress;
-        uVar4 = *(undefined8 *)&local_12a8.m_computeCmds[uVar10].waitLabel.value;
-        puVar11[8] = *(undefined8 *)&local_12a8.m_computeCmds[uVar10].dstProbeIndex;
-        puVar11[9] = uVar2;
-        puVar11[10] = puVar7;
-        puVar11[0xb] = uVar4;
-        if ((uVar12 == uVar8 - 1) && (param_7 != (GfxLabelSyncInfo *)0x0)) {
-          uVar2 = *(undefined8 *)&param_7->value;
-          puVar11[10] = param_7->labelAddress;
-          puVar11[0xb] = uVar2;
+        uVar9 = (uVar7 - 1) - uVar10;
+        uVar1 = *(undefined8 *)&local_12a8.m_computeCmds[uVar9].faceCount;
+        pGVar2 = local_12a8.m_computeCmds[uVar9].src2DArrayView;
+        uVar3 = *(undefined8 *)&local_12a8.m_computeCmds[uVar9].srcImageSize;
+        *data = *(undefined8 *)(local_12a8.m_computeCmds + uVar9);
+        data[1] = uVar1;
+        data[2] = pGVar2;
+        data[3] = uVar3;
+        pGVar4 = local_12a8.m_computeCmds[uVar9].dst2DArrayRWView;
+        uVar1 = *(undefined8 *)&local_12a8.m_computeCmds[uVar9].dstImageSize;
+        pGVar5 = local_12a8.m_computeCmds[uVar9].shCoeffs;
+        data[4] = local_12a8.m_computeCmds[uVar9].srcCubeMapView;
+        data[5] = pGVar4;
+        data[6] = uVar1;
+        data[7] = pGVar5;
+        uVar1 = *(undefined8 *)&local_12a8.m_computeCmds[uVar9].specularGloss;
+        puVar6 = local_12a8.m_computeCmds[uVar9].waitLabel.labelAddress;
+        uVar3 = *(undefined8 *)&local_12a8.m_computeCmds[uVar9].waitLabel.value;
+        data[8] = *(undefined8 *)&local_12a8.m_computeCmds[uVar9].dstProbeIndex;
+        data[9] = uVar1;
+        data[10] = puVar6;
+        data[0xb] = uVar3;
+        if ((uVar10 == uVar7 - 1) && (waitLabelInfo != (GfxLabelSyncInfo *)0x0)) {
+          uVar1 = *(undefined8 *)&waitLabelInfo->value;
+          data[10] = waitLabelInfo->labelAddress;
+          data[0xb] = uVar1;
         }
-        bVar9 = R_AddComputeCmd(pCVar1,COMPUTECMD_REFLECTION_PROBE_FILTERING,puVar11);
-        if (!bVar9) goto LAB_142317bbb;
-        uVar12 = uVar12 + 1;
-        puVar11 = puVar11 + 0xc;
-      } while (uVar12 < uVar8);
+        bVar8 = R_AddComputeCmd(list,COMPUTECMD_REFLECTION_PROBE_FILTERING,data);
+        if (!bVar8) goto LAB_142317bbb;
+        uVar10 = uVar10 + 1;
+        data = data + 0xc;
+      } while (uVar10 < uVar7);
     }
-    bVar9 = true;
+    bVar8 = true;
   }
-  return bVar9;
+  return bVar8;
 }
 
 
@@ -1402,12 +1419,13 @@ LAB_142317bbb:
 
 void __cdecl
 R_ReflectionProbeFiltering_GfxFilterImage
-          (ComputeCmdBufState *param_1,GfxImage *param_2,GfxReflectionProbeFilteringMethod param_3,
-          bool param_4,bool param_5,uint param_6,uint param_7)
+          (ComputeCmdBufState *state,GfxImage *sourceImage,
+          GfxReflectionProbeFilteringMethod filteringMethod,bool flipFaces,bool boxFilterTopMip,
+          uint sampleCount,uint dstProbeIndex)
 
 {
-  ReflectionProbeFilteringComputeCmd *pRVar1;
-  ulonglong uVar2;
+  ReflectionProbeFilteringComputeCmd *cmd;
+  ulonglong uVar1;
   undefined1 auStackY_12d8 [32];
   FilteringComputeCmdSequence local_1298;
   ulonglong local_28;
@@ -1415,30 +1433,31 @@ R_ReflectionProbeFiltering_GfxFilterImage
   
   uStack_20 = 0x142317c82;
   local_28 = __security_cookie ^ (ulonglong)auStackY_12d8;
-  if (param_2 == (GfxImage *)0x0) {
+  if (sourceImage == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_filtering.cpp"
                        ,0x571,ASSERT_TYPE_ASSERT,"(sourceImage)","%s");
   }
   local_1298.m_cmdCount = 0;
   FilteringComputeCmdSequence::SetupCmdSequence
-            (&local_1298,param_2,param_3,param_4,param_5,param_6,param_7);
-  R_ProfBeginNamedEvent((CmdBufState *)param_1,"ReflectionProbeFiltering");
+            (&local_1298,sourceImage,filteringMethod,flipFaces,boxFilterTopMip,sampleCount,
+             dstProbeIndex);
+  R_ProfBeginNamedEvent((CmdBufState *)state,"ReflectionProbeFiltering");
   if (local_1298.m_cmdCount != 0) {
-    pRVar1 = local_1298.m_computeCmds;
-    uVar2 = (ulonglong)local_1298.m_cmdCount;
+    cmd = local_1298.m_computeCmds;
+    uVar1 = (ulonglong)local_1298.m_cmdCount;
     do {
-      if (pRVar1->shaderType == SH_PROJECTION) {
-        R_ExecuteReflectionProbeSHComputeCmd(param_1,pRVar1);
+      if (cmd->shaderType == SH_PROJECTION) {
+        R_ExecuteReflectionProbeSHComputeCmd(state,cmd);
       }
       else {
-        R_ExecuteReflectionProbeFilteringComputeCmd(param_1,pRVar1);
+        R_ExecuteReflectionProbeFilteringComputeCmd(state,cmd);
       }
-      pRVar1 = pRVar1 + 1;
-      uVar2 = uVar2 - 1;
-    } while (uVar2 != 0);
+      cmd = cmd + 1;
+      uVar1 = uVar1 - 1;
+    } while (uVar1 != 0);
   }
-  R_ProfEndNamedEvent((CmdBufState *)param_1);
+  R_ProfEndNamedEvent((CmdBufState *)state);
   return;
 }
 
@@ -1474,18 +1493,18 @@ R_ReflectionProbeFiltering_GfxFilterImage
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
 void __cdecl
-R_ReflectionProbeFiltering_SetupImageViews(GfxReflectionProbeFilteringImageData *param_1)
+R_ReflectionProbeFiltering_SetupImageViews(GfxReflectionProbeFilteringImageData *imageData)
 
 {
-  ID3D12DeviceChild *pIVar1;
+  ID3D12DeviceChild *resource;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
-  GfxTexture *pGVar4;
-  ulonglong uVar5;
-  GfxShaderTextureView *pGVar6;
-  uint uVar7;
-  GfxShaderTextureRWView *pGVar8;
-  bool bVar9;
+  GfxTexture *pGVar3;
+  ulonglong uVar4;
+  GfxShaderTextureView *pGVar5;
+  uint uVar6;
+  GfxShaderTextureRWView *pGVar7;
+  bool bVar8;
   undefined1 auStackY_118 [32];
   undefined4 local_a0;
   undefined4 local_9c;
@@ -1501,33 +1520,33 @@ R_ReflectionProbeFiltering_SetupImageViews(GfxReflectionProbeFilteringImageData 
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_118;
-  uVar3 = Dvar_GetInt_Internal_DebugName
+  uVar2 = Dvar_GetInt_Internal_DebugName
                     (DVARINT_r_reflectionProbeCompressionMaxMipLevels,
                      "r_reflectionProbeCompressionMaxMipLevels");
-  uVar7 = 0;
-  if (uVar3 != 0) {
-    pGVar6 = param_1->m_imageMipView;
-    pGVar8 = param_1->m_imageMipRWView;
+  uVar6 = 0;
+  if (uVar2 != 0) {
+    pGVar5 = imageData->m_imageMipView;
+    pGVar7 = imageData->m_imageMipRWView;
     do {
-      pGVar4 = R_Texture_GetResident(param_1->m_image->textureId);
-      pIVar1 = (ID3D12DeviceChild *)(pGVar4->field0_0x0).basemap;
-      (**(code **)(*(longlong *)pIVar1 + 0x50))(pIVar1,local_68);
+      pGVar3 = R_Texture_GetResident(imageData->m_image->textureId);
+      resource = (ID3D12DeviceChild *)(pGVar3->field0_0x0).basemap;
+      (**(code **)(*(longlong *)resource + 0x50))(resource,local_68);
       local_a0 = local_48;
       local_8c = (undefined1  [16])0x0;
       local_7c = 0;
       local_9c = 5;
       local_90 = 6;
       local_94 = 0;
-      local_98 = uVar7;
+      local_98 = uVar6;
       while( true ) {
-        uVar2 = g_descriptorPools.shaderViewPool.freeSlot;
+        uVar1 = g_descriptorPools.shaderViewPool.freeSlot;
         LOCK();
-        bVar9 = g_descriptorPools.shaderViewPool.lock == 0;
-        if (bVar9) {
+        bVar8 = g_descriptorPools.shaderViewPool.lock == 0;
+        if (bVar8) {
           g_descriptorPools.shaderViewPool.lock = 1;
         }
         UNLOCK();
-        if (bVar9) break;
+        if (bVar8) break;
         Sys_Sleep(0);
       }
       if (g_descriptorPools.shaderViewPool.freeSlot == 0) {
@@ -1535,32 +1554,32 @@ R_ReflectionProbeFiltering_SetupImageViews(GfxReflectionProbeFilteringImageData 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.h",0x1e8,
                            ASSERT_TYPE_ASSERT,"","Descriptor heap pool out of free slots");
       }
-      uVar5 = (ulonglong)g_descriptorPools.shaderViewPool.freeSlot;
-      g_descriptorPools.shaderViewPool.freeSlot = g_descriptorPools.shaderViewPool.nextSlot[uVar5];
-      g_descriptorPools.shaderViewPool.nextSlot[uVar5] = 0;
+      uVar4 = (ulonglong)g_descriptorPools.shaderViewPool.freeSlot;
+      g_descriptorPools.shaderViewPool.freeSlot = g_descriptorPools.shaderViewPool.nextSlot[uVar4];
+      g_descriptorPools.shaderViewPool.nextSlot[uVar4] = 0;
       g_descriptorPools.shaderViewPool.handle.used =
            g_descriptorPools.shaderViewPool.handle.used + 1;
       LOCK();
       g_descriptorPools.shaderViewPool.lock = 0;
       UNLOCK();
       local_78 = (ulonglong)
-                 ((g_descriptorPools.shaderViewPool.handle.startSlot + uVar2) *
+                 ((g_descriptorPools.shaderViewPool.handle.startSlot + uVar1) *
                  (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize) +
                  ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr;
-      (**(code **)((g_dx.d3d12device)->_padding_ + 0x98))(g_dx.d3d12device,pIVar1,0,&local_a0);
-      *(uint *)&pGVar8->field_0x10 = uVar2;
-      *(ID3D12DeviceChild **)pGVar8 = pIVar1;
-      *(undefined8 *)&pGVar8->field_0x8 = 0;
-      *(uint *)&pGVar8->field_0x14 = uVar7;
+      (**(code **)((g_dx.d3d12device)->_padding_ + 0x98))(g_dx.d3d12device,resource,0,&local_a0);
+      *(uint *)&pGVar7->field_0x10 = uVar1;
+      *(ID3D12DeviceChild **)pGVar7 = resource;
+      *(undefined8 *)&pGVar7->field_0x8 = 0;
+      *(uint *)&pGVar7->field_0x14 = uVar6;
       while( true ) {
-        uVar2 = g_descriptorPools.shaderViewPool.freeSlot;
+        uVar1 = g_descriptorPools.shaderViewPool.freeSlot;
         LOCK();
-        bVar9 = g_descriptorPools.shaderViewPool.lock == 0;
-        if (bVar9) {
+        bVar8 = g_descriptorPools.shaderViewPool.lock == 0;
+        if (bVar8) {
           g_descriptorPools.shaderViewPool.lock = 1;
         }
         UNLOCK();
-        if (bVar9) break;
+        if (bVar8) break;
         Sys_Sleep(0);
       }
       if (g_descriptorPools.shaderViewPool.freeSlot == 0) {
@@ -1568,27 +1587,27 @@ R_ReflectionProbeFiltering_SetupImageViews(GfxReflectionProbeFilteringImageData 
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.h",0x1e8,
                            ASSERT_TYPE_ASSERT,"","Descriptor heap pool out of free slots");
       }
-      uVar5 = (ulonglong)g_descriptorPools.shaderViewPool.freeSlot;
-      g_descriptorPools.shaderViewPool.freeSlot = g_descriptorPools.shaderViewPool.nextSlot[uVar5];
-      g_descriptorPools.shaderViewPool.nextSlot[uVar5] = 0;
+      uVar4 = (ulonglong)g_descriptorPools.shaderViewPool.freeSlot;
+      g_descriptorPools.shaderViewPool.freeSlot = g_descriptorPools.shaderViewPool.nextSlot[uVar4];
+      g_descriptorPools.shaderViewPool.nextSlot[uVar4] = 0;
       g_descriptorPools.shaderViewPool.handle.used =
            g_descriptorPools.shaderViewPool.handle.used + 1;
       LOCK();
       g_descriptorPools.shaderViewPool.lock = 0;
       UNLOCK();
       local_70 = (ulonglong)
-                 ((g_descriptorPools.shaderViewPool.handle.startSlot + uVar2) *
+                 ((g_descriptorPools.shaderViewPool.handle.startSlot + uVar1) *
                  (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize) +
                  ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr;
-      (**(code **)((g_dx.d3d12device)->_padding_ + 0x90))(g_dx.d3d12device,pIVar1);
-      *(undefined4 *)&pGVar6->field_0xc = 0;
-      *(uint *)&pGVar6->field_0x8 = uVar2;
-      *(ID3D12DeviceChild **)pGVar6 = pIVar1;
-      PIXSetDebugName(pIVar1,param_1->m_image->name);
-      uVar7 = uVar7 + 1;
-      pGVar8 = pGVar8 + 1;
-      pGVar6 = pGVar6 + 1;
-    } while (uVar7 < uVar3);
+      (**(code **)((g_dx.d3d12device)->_padding_ + 0x90))(g_dx.d3d12device,resource);
+      *(undefined4 *)&pGVar5->field_0xc = 0;
+      *(uint *)&pGVar5->field_0x8 = uVar1;
+      *(ID3D12DeviceChild **)pGVar5 = resource;
+      PIXSetDebugName(resource,imageData->m_image->name);
+      uVar6 = uVar6 + 1;
+      pGVar7 = pGVar7 + 1;
+      pGVar5 = pGVar5 + 1;
+    } while (uVar6 < uVar2);
   }
   return;
 }
@@ -1624,18 +1643,19 @@ R_ReflectionProbeFiltering_SetupImageViews(GfxReflectionProbeFilteringImageData 
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
 void __cdecl
-R_ReflectionProbeFiltering_SetupImageViews_Octahedron(GfxReflectionProbeFilteringImageData *param_1)
+R_ReflectionProbeFiltering_SetupImageViews_Octahedron
+          (GfxReflectionProbeFilteringImageData *imageData)
 
 {
-  ID3D12DeviceChild *pIVar1;
+  ID3D12DeviceChild *resource;
+  uint uVar1;
   uint uVar2;
-  uint uVar3;
-  GfxTexture *pGVar4;
-  ulonglong uVar5;
-  GfxShaderTextureRWView *pGVar6;
-  GfxShaderTextureView *pGVar7;
-  uint uVar8;
-  bool bVar9;
+  GfxTexture *pGVar3;
+  ulonglong uVar4;
+  GfxShaderTextureRWView *pGVar5;
+  GfxShaderTextureView *pGVar6;
+  uint uVar7;
+  bool bVar8;
   undefined1 auStackY_118 [32];
   undefined4 local_a0;
   undefined4 local_9c;
@@ -1651,31 +1671,31 @@ R_ReflectionProbeFiltering_SetupImageViews_Octahedron(GfxReflectionProbeFilterin
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_118;
-  uVar8 = 0;
-  uVar3 = (uint)param_1->m_image->levelCount;
-  if (uVar3 != 0) {
-    pGVar6 = param_1->m_imageMipRWView;
-    pGVar7 = param_1->m_imageMipView;
+  uVar7 = 0;
+  uVar2 = (uint)imageData->m_image->levelCount;
+  if (uVar2 != 0) {
+    pGVar5 = imageData->m_imageMipRWView;
+    pGVar6 = imageData->m_imageMipView;
     do {
-      pGVar4 = R_Texture_GetResident(param_1->m_image->textureId);
-      pIVar1 = (ID3D12DeviceChild *)(pGVar4->field0_0x0).basemap;
-      (**(code **)(*(longlong *)pIVar1 + 0x50))(pIVar1,local_68);
+      pGVar3 = R_Texture_GetResident(imageData->m_image->textureId);
+      resource = (ID3D12DeviceChild *)(pGVar3->field0_0x0).basemap;
+      (**(code **)(*(longlong *)resource + 0x50))(resource,local_68);
       local_a0 = local_48;
       local_8c = (undefined1  [16])0x0;
       local_7c = 0;
       local_9c = 5;
       local_90 = 1;
       local_94 = 0;
-      local_98 = uVar8;
+      local_98 = uVar7;
       while( true ) {
-        uVar2 = g_descriptorPools.shaderViewPool.freeSlot;
+        uVar1 = g_descriptorPools.shaderViewPool.freeSlot;
         LOCK();
-        bVar9 = g_descriptorPools.shaderViewPool.lock == 0;
-        if (bVar9) {
+        bVar8 = g_descriptorPools.shaderViewPool.lock == 0;
+        if (bVar8) {
           g_descriptorPools.shaderViewPool.lock = 1;
         }
         UNLOCK();
-        if (bVar9) break;
+        if (bVar8) break;
         Sys_Sleep(0);
       }
       if (g_descriptorPools.shaderViewPool.freeSlot == 0) {
@@ -1683,32 +1703,32 @@ R_ReflectionProbeFiltering_SetupImageViews_Octahedron(GfxReflectionProbeFilterin
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.h",0x1e8,
                            ASSERT_TYPE_ASSERT,"","Descriptor heap pool out of free slots");
       }
-      uVar5 = (ulonglong)g_descriptorPools.shaderViewPool.freeSlot;
-      g_descriptorPools.shaderViewPool.freeSlot = g_descriptorPools.shaderViewPool.nextSlot[uVar5];
-      g_descriptorPools.shaderViewPool.nextSlot[uVar5] = 0;
+      uVar4 = (ulonglong)g_descriptorPools.shaderViewPool.freeSlot;
+      g_descriptorPools.shaderViewPool.freeSlot = g_descriptorPools.shaderViewPool.nextSlot[uVar4];
+      g_descriptorPools.shaderViewPool.nextSlot[uVar4] = 0;
       g_descriptorPools.shaderViewPool.handle.used =
            g_descriptorPools.shaderViewPool.handle.used + 1;
       LOCK();
       g_descriptorPools.shaderViewPool.lock = 0;
       UNLOCK();
       local_78 = (ulonglong)
-                 ((g_descriptorPools.shaderViewPool.handle.startSlot + uVar2) *
+                 ((g_descriptorPools.shaderViewPool.handle.startSlot + uVar1) *
                  (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize) +
                  ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr;
-      (**(code **)((g_dx.d3d12device)->_padding_ + 0x98))(g_dx.d3d12device,pIVar1,0,&local_a0);
-      *(uint *)&pGVar6->field_0x10 = uVar2;
-      *(ID3D12DeviceChild **)pGVar6 = pIVar1;
-      *(undefined8 *)&pGVar6->field_0x8 = 0;
-      *(uint *)&pGVar6->field_0x14 = uVar8;
+      (**(code **)((g_dx.d3d12device)->_padding_ + 0x98))(g_dx.d3d12device,resource,0,&local_a0);
+      *(uint *)&pGVar5->field_0x10 = uVar1;
+      *(ID3D12DeviceChild **)pGVar5 = resource;
+      *(undefined8 *)&pGVar5->field_0x8 = 0;
+      *(uint *)&pGVar5->field_0x14 = uVar7;
       while( true ) {
-        uVar2 = g_descriptorPools.shaderViewPool.freeSlot;
+        uVar1 = g_descriptorPools.shaderViewPool.freeSlot;
         LOCK();
-        bVar9 = g_descriptorPools.shaderViewPool.lock == 0;
-        if (bVar9) {
+        bVar8 = g_descriptorPools.shaderViewPool.lock == 0;
+        if (bVar8) {
           g_descriptorPools.shaderViewPool.lock = 1;
         }
         UNLOCK();
-        if (bVar9) break;
+        if (bVar8) break;
         Sys_Sleep(0);
       }
       if (g_descriptorPools.shaderViewPool.freeSlot == 0) {
@@ -1716,27 +1736,27 @@ R_ReflectionProbeFiltering_SetupImageViews_Octahedron(GfxReflectionProbeFilterin
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_binding.h",0x1e8,
                            ASSERT_TYPE_ASSERT,"","Descriptor heap pool out of free slots");
       }
-      uVar5 = (ulonglong)g_descriptorPools.shaderViewPool.freeSlot;
-      g_descriptorPools.shaderViewPool.freeSlot = g_descriptorPools.shaderViewPool.nextSlot[uVar5];
-      g_descriptorPools.shaderViewPool.nextSlot[uVar5] = 0;
+      uVar4 = (ulonglong)g_descriptorPools.shaderViewPool.freeSlot;
+      g_descriptorPools.shaderViewPool.freeSlot = g_descriptorPools.shaderViewPool.nextSlot[uVar4];
+      g_descriptorPools.shaderViewPool.nextSlot[uVar4] = 0;
       g_descriptorPools.shaderViewPool.handle.used =
            g_descriptorPools.shaderViewPool.handle.used + 1;
       LOCK();
       g_descriptorPools.shaderViewPool.lock = 0;
       UNLOCK();
       local_70 = (ulonglong)
-                 ((g_descriptorPools.shaderViewPool.handle.startSlot + uVar2) *
+                 ((g_descriptorPools.shaderViewPool.handle.startSlot + uVar1) *
                  (g_descriptorPools.shaderViewPool.handle.parent)->descriptorSize) +
                  ((g_descriptorPools.shaderViewPool.handle.parent)->heapStartCPUHandle).ptr;
-      (**(code **)((g_dx.d3d12device)->_padding_ + 0x90))(g_dx.d3d12device,pIVar1);
-      *(undefined4 *)&pGVar7->field_0xc = 0;
-      *(uint *)&pGVar7->field_0x8 = uVar2;
-      *(ID3D12DeviceChild **)pGVar7 = pIVar1;
-      PIXSetDebugName(pIVar1,param_1->m_image->name);
-      uVar8 = uVar8 + 1;
+      (**(code **)((g_dx.d3d12device)->_padding_ + 0x90))(g_dx.d3d12device,resource);
+      *(undefined4 *)&pGVar6->field_0xc = 0;
+      *(uint *)&pGVar6->field_0x8 = uVar1;
+      *(ID3D12DeviceChild **)pGVar6 = resource;
+      PIXSetDebugName(resource,imageData->m_image->name);
+      uVar7 = uVar7 + 1;
+      pGVar5 = pGVar5 + 1;
       pGVar6 = pGVar6 + 1;
-      pGVar7 = pGVar7 + 1;
-    } while (uVar8 < uVar3);
+    } while (uVar7 < uVar2);
   }
   return;
 }
@@ -1747,35 +1767,36 @@ R_ReflectionProbeFiltering_SetupImageViews_Octahedron(GfxReflectionProbeFilterin
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_ReflectionProbeFiltering_ShutdownImage(GfxReflectionProbeFilteringImageData *param_1)
+void __cdecl
+R_ReflectionProbeFiltering_ShutdownImage(GfxReflectionProbeFilteringImageData *imageData)
 
 {
   GfxImage *pGVar1;
-  GfxShaderTextureRWView *pGVar2;
-  ulonglong uVar3;
-  GfxShaderTextureView *pGVar4;
+  GfxShaderTextureRWView *rwView;
+  ulonglong uVar2;
+  GfxShaderTextureView *view;
   
-  pGVar1 = param_1->m_image;
+  pGVar1 = imageData->m_image;
   if (pGVar1->levelCount != 0) {
-    pGVar2 = param_1->m_imageMipRWView;
-    pGVar4 = param_1->m_imageMipView;
-    uVar3 = (ulonglong)pGVar1->levelCount;
+    rwView = imageData->m_imageMipRWView;
+    view = imageData->m_imageMipView;
+    uVar2 = (ulonglong)pGVar1->levelCount;
     do {
-      R_ReleaseShaderTextureView(pGVar4);
-      R_ReleaseShaderTextureRWView(pGVar2);
-      pGVar4 = pGVar4 + 1;
-      pGVar2 = pGVar2 + 1;
-      uVar3 = uVar3 - 1;
-    } while (uVar3 != 0);
-    pGVar1 = param_1->m_image;
+      R_ReleaseShaderTextureView(view);
+      R_ReleaseShaderTextureRWView(rwView);
+      view = view + 1;
+      rwView = rwView + 1;
+      uVar2 = uVar2 - 1;
+    } while (uVar2 != 0);
+    pGVar1 = imageData->m_image;
   }
   if (pGVar1 == (GfxImage *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_reflection_probe_filtering.cpp"
                        ,0x6de,ASSERT_TYPE_ASSERT,"(imageData->m_image)","%s");
   }
-  Image_Release(param_1->m_image);
-  param_1->m_image = (GfxImage *)0x0;
+  Image_Release(imageData->m_image);
+  imageData->m_image = (GfxImage *)0x0;
   return;
 }
 
@@ -1797,7 +1818,7 @@ void __cdecl R_ReflectionProbeFiltering_Startup(void)
   int iVar3;
   GfxPixelFormat GVar4;
   int iVar5;
-  int iVar6;
+  int elemSize;
   undefined4 uStack_6c;
   undefined4 uStack_4c;
   Image_SetupParams local_48;
@@ -1809,12 +1830,12 @@ void __cdecl R_ReflectionProbeFiltering_Startup(void)
   }
   iVar2 = ReflectionProbeCompressionMaxResolution();
   iVar3 = ReflectionProbeCompressionMaxResolution();
-  iVar6 = 0x24;
+  elemSize = 0x24;
   if (bVar1) {
-    iVar6 = 0x114;
+    elemSize = 0x114;
   }
   R_CreateGfxWrappedBuffer
-            (&s_reflectionProbeFiltering.m_shCoeffs,GfxWrappedBuffer_Structured,iVar6,
+            (&s_reflectionProbeFiltering.m_shCoeffs,GfxWrappedBuffer_Structured,elemSize,
              ((iVar3 + iVar5 + -1) / iVar5) * ((iVar2 + iVar5 + -1) / iVar5) * 0x18,
              GFX_DATA_FORMAT_R32_UINT,9,
              D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
@@ -1942,7 +1963,7 @@ GfxWrappedRWBuffer * __cdecl R_ReflectionProbeFiltering_GetSHData(void)
 
 bool __cdecl
 R_ReflectionProbeFiltering_CompressFilteredImage
-          (ComputeCmdBufState *param_1,bool param_2,bool param_3)
+          (ComputeCmdBufState *state,bool highQuality,bool asyncCompress)
 
 {
   bool bVar1;
@@ -1970,7 +1991,8 @@ R_ReflectionProbeFiltering_CompressFilteredImage
       uVar5 = uVar5 - 1;
     } while (uVar5 != 0);
   }
-  bVar1 = R_ReflectionProbeCompression_CompressImage(param_1,local_128,uVar2,param_2,param_3);
+  bVar1 = R_ReflectionProbeCompression_CompressImage
+                    (state,local_128,uVar2,highQuality,asyncCompress);
   if (bVar1) {
     uVar2 = R_ReflectionProbeCompression_MainMipLevelCount_Octahedron();
     if (uVar2 != 0) {
@@ -1985,7 +2007,7 @@ R_ReflectionProbeFiltering_CompressFilteredImage
       } while (uVar5 != 0);
     }
     bVar1 = R_ReflectionProbeCompression_CompressImage_Octahedron
-                      (param_1,local_a8,uVar2,param_2,param_3);
+                      (state,local_a8,uVar2,highQuality,asyncCompress);
     if (bVar1) {
       return true;
     }

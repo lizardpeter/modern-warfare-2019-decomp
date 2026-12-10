@@ -2,55 +2,55 @@
 
 // 14372CC50  createMutex  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformmutex-win32.cpp:24)
 
-void * __cdecl bdPlatformMutex::createMutex(_RTL_CRITICAL_SECTION *param_1)
+void * __cdecl bdPlatformMutex::createMutex(_RTL_CRITICAL_SECTION *storage)
 
 {
-  InitializeCriticalSection((LPCRITICAL_SECTION)param_1);
-  SetCriticalSectionSpinCount((LPCRITICAL_SECTION)param_1,4000);
-  return param_1;
+  InitializeCriticalSection((LPCRITICAL_SECTION)storage);
+  SetCriticalSectionSpinCount((LPCRITICAL_SECTION)storage,4000);
+  return storage;
 }
 
 
 // 14372CCB0  lock  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformmutex-win32.cpp:33)
 
-bool __cdecl bdPlatformMutex::lock(void **param_1)
+bool __cdecl bdPlatformMutex::lock(void **handle)
 
 {
-  EnterCriticalSection(*param_1);
+  EnterCriticalSection(*handle);
   return true;
 }
 
 
 // 14372CCD0  tryLock  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformmutex-win32.cpp:39)
 
-bool __cdecl bdPlatformMutex::tryLock(void **param_1)
+bool __cdecl bdPlatformMutex::tryLock(void **handle)
 
 {
   BOOL BVar1;
   
-  BVar1 = TryEnterCriticalSection(*param_1);
+  BVar1 = TryEnterCriticalSection(*handle);
   return BVar1 != 0;
 }
 
 
 // 14372CCF0  unlock  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformmutex-win32.cpp:45)
 
-bool __cdecl bdPlatformMutex::unlock(void **param_1)
+bool __cdecl bdPlatformMutex::unlock(void **handle)
 
 {
-  LeaveCriticalSection(*param_1);
+  LeaveCriticalSection(*handle);
   return true;
 }
 
 
 // 14372CC80  destroy  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformthread/bdplatformmutex-win32.cpp:51)
 
-bool __cdecl bdPlatformMutex::destroy(void **param_1)
+bool __cdecl bdPlatformMutex::destroy(void **handle)
 
 {
-  if (*param_1 != (LPCRITICAL_SECTION)0x0) {
-    DeleteCriticalSection(*param_1);
-    *param_1 = (void *)0x0;
+  if (*handle != (LPCRITICAL_SECTION)0x0) {
+    DeleteCriticalSection(*handle);
+    *handle = (void *)0x0;
   }
   return true;
 }

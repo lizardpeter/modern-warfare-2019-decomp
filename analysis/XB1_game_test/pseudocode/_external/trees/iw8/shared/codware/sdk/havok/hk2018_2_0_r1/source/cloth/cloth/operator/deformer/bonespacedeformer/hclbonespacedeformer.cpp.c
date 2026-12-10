@@ -310,7 +310,8 @@ hclBoneSpaceDeformer::LocalBlockUnpackedPNTB::LocalBlockUnpackedPNTB(LocalBlockU
 
 void __thiscall
 hclBoneSpaceDeformer::flagVerticesWritten
-          (hclBoneSpaceDeformer *this,hclBufferUsageTracker *param_1,uint param_2,Component param_3)
+          (hclBoneSpaceDeformer *this,hclBufferUsageTracker *tracker,uint bufferIndex,
+          Component component)
 
 {
   longlong lVar1;
@@ -327,8 +328,8 @@ hclBoneSpaceDeformer::flagVerticesWritten
       uVar2 = uVar3;
       do {
         hclBufferUsageTracker::flagVertexWritten
-                  (param_1,param_2,(uint)*(ushort *)(uVar2 + *(longlong *)&this->m_fourBlendEntries)
-                   ,param_3);
+                  (tracker,bufferIndex,
+                   (uint)*(ushort *)(uVar2 + *(longlong *)&this->m_fourBlendEntries),component);
         uVar2 = uVar2 + 2;
         lVar1 = lVar1 + -1;
       } while (lVar1 != 0);
@@ -345,8 +346,8 @@ hclBoneSpaceDeformer::flagVerticesWritten
       uVar2 = uVar5;
       do {
         hclBufferUsageTracker::flagVertexWritten
-                  (param_1,param_2,
-                   (uint)*(ushort *)(*(longlong *)&this->m_threeBlendEntries + uVar2),param_3);
+                  (tracker,bufferIndex,
+                   (uint)*(ushort *)(*(longlong *)&this->m_threeBlendEntries + uVar2),component);
         uVar2 = uVar2 + 2;
         lVar1 = lVar1 + -1;
       } while (lVar1 != 0);
@@ -363,8 +364,8 @@ hclBoneSpaceDeformer::flagVerticesWritten
       uVar2 = uVar5;
       do {
         hclBufferUsageTracker::flagVertexWritten
-                  (param_1,param_2,(uint)*(ushort *)(*(longlong *)&this->m_twoBlendEntries + uVar2),
-                   param_3);
+                  (tracker,bufferIndex,
+                   (uint)*(ushort *)(*(longlong *)&this->m_twoBlendEntries + uVar2),component);
         uVar2 = uVar2 + 2;
         lVar1 = lVar1 + -1;
       } while (lVar1 != 0);
@@ -381,8 +382,8 @@ hclBoneSpaceDeformer::flagVerticesWritten
       uVar2 = uVar3;
       do {
         hclBufferUsageTracker::flagVertexWritten
-                  (param_1,param_2,(uint)*(ushort *)(*(longlong *)&this->m_oneBlendEntries + uVar2),
-                   param_3);
+                  (tracker,bufferIndex,
+                   (uint)*(ushort *)(*(longlong *)&this->m_oneBlendEntries + uVar2),component);
         uVar2 = uVar2 + 2;
         lVar1 = lVar1 + -1;
       } while (lVar1 != 0);
@@ -399,7 +400,7 @@ hclBoneSpaceDeformer::flagVerticesWritten
 
 void __thiscall
 hclBoneSpaceDeformer::flagTransformsRead
-          (hclBoneSpaceDeformer *this,hclTransformSetUsageTracker *param_1,uint param_2)
+          (hclBoneSpaceDeformer *this,hclTransformSetUsageTracker *tracker,uint tsetIndex)
 
 {
   longlong lVar1;
@@ -417,8 +418,9 @@ hclBoneSpaceDeformer::flagTransformsRead
       lVar1 = lVar2;
       do {
         hclTransformSetUsageTracker::flagTransformRead
-                  (param_1,param_2,(uint)*(ushort *)(lVar1 + *(longlong *)&this->m_fourBlendEntries)
-                   ,COMPONENT_TRANSFORM);
+                  (tracker,tsetIndex,
+                   (uint)*(ushort *)(lVar1 + *(longlong *)&this->m_fourBlendEntries),
+                   COMPONENT_TRANSFORM);
         lVar1 = lVar1 + 2;
         lVar4 = lVar4 + -1;
       } while (lVar4 != 0);
@@ -434,7 +436,7 @@ hclBoneSpaceDeformer::flagTransformsRead
       lVar1 = lVar2;
       do {
         hclTransformSetUsageTracker::flagTransformRead
-                  (param_1,param_2,
+                  (tracker,tsetIndex,
                    (uint)*(ushort *)(lVar1 + *(longlong *)&this->m_threeBlendEntries),
                    COMPONENT_TRANSFORM);
         lVar1 = lVar1 + 2;
@@ -452,7 +454,8 @@ hclBoneSpaceDeformer::flagTransformsRead
       lVar1 = lVar2;
       do {
         hclTransformSetUsageTracker::flagTransformRead
-                  (param_1,param_2,(uint)*(ushort *)(lVar1 + *(longlong *)&this->m_twoBlendEntries),
+                  (tracker,tsetIndex,
+                   (uint)*(ushort *)(lVar1 + *(longlong *)&this->m_twoBlendEntries),
                    COMPONENT_TRANSFORM);
         lVar1 = lVar1 + 2;
         lVar4 = lVar4 + -1;
@@ -468,7 +471,8 @@ hclBoneSpaceDeformer::flagTransformsRead
       lVar1 = lVar2;
       do {
         hclTransformSetUsageTracker::flagTransformRead
-                  (param_1,param_2,(uint)*(ushort *)(lVar1 + *(longlong *)&this->m_oneBlendEntries),
+                  (tracker,tsetIndex,
+                   (uint)*(ushort *)(lVar1 + *(longlong *)&this->m_oneBlendEntries),
                    COMPONENT_TRANSFORM);
         lVar1 = lVar1 + 2;
         lVar4 = lVar4 + -1;

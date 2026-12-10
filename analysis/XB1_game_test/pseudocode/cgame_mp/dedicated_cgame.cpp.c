@@ -3,8 +3,8 @@
 // 141130BD0  vmMain  (cgame_mp/dedicated_cgame.cpp:9)
 
 int __cdecl
-vmMain(int param_1,int param_2,int param_3,int param_4,int param_5,int param_6,int param_7,
-      int param_8,int param_9,int param_10,int param_11,int param_12,int param_13)
+vmMain(int command,int arg0,int arg1,int arg2,int arg3,int arg4,int arg5,int arg6,int arg7,int arg8,
+      int arg9,int arg10,int arg11)
 
 {
   return -1;
@@ -13,7 +13,7 @@ vmMain(int param_1,int param_2,int param_3,int param_4,int param_5,int param_6,i
 
 // 141130BC0  dllEntry  (cgame_mp/dedicated_cgame.cpp:21)
 
-void __cdecl dllEntry(_func___cdecl_int_int *param_1)
+void __cdecl dllEntry(_func___cdecl_int_int *syscallptr)
 
 {
   return;

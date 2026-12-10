@@ -80,8 +80,8 @@ void __thiscall LOSPrecomputeSystem::LoadDynamicPathNodeDeclarationFile(LOSPreco
   char *pcVar10;
   byte *_Source;
   char *pcVar11;
-  int iVar12;
-  longlong lVar13;
+  int row;
+  longlong lVar12;
   undefined1 auStackY_c8 [32];
   StringTable *local_88 [2];
   char local_78 [64];
@@ -123,7 +123,7 @@ void __thiscall LOSPrecomputeSystem::LoadDynamicPathNodeDeclarationFile(LOSPreco
   } while (cVar3 != '\0');
   memset((this->m_timingData).m_dynamicPathNodeLocations,0,0x800);
   memset((this->m_timingData).m_dynamicPathNodeIndexList,0xffff,0x80);
-  iVar12 = 0;
+  row = 0;
   (this->m_timingData).m_dynamicNodeCountFromFile = 0;
   (this->m_timingData).m_dynamicPathNodesSpawnedCount = 0;
   StringTable_GetAsset("mp/dynamicPathNodes.csv",local_88);
@@ -135,21 +135,21 @@ void __thiscall LOSPrecomputeSystem::LoadDynamicPathNodeDeclarationFile(LOSPreco
   iVar7 = StringTable_GetRowCount(local_88[0]);
   if (0 < iVar7) {
     do {
-      pcVar10 = StringTable_GetColumnValueForRow(local_88[0],iVar12,0);
+      pcVar10 = StringTable_GetColumnValueForRow(local_88[0],row,0);
       if ((*pcVar10 != '\0') && (iVar8 = strncmp(pcVar10,"//",2), iVar8 != 0)) {
         pcVar11 = local_78;
-        lVar13 = 0x7fffffff;
+        lVar12 = 0x7fffffff;
         while( true ) {
           pcVar2 = pcVar11 + ((longlong)pcVar10 - (longlong)local_78);
           cVar3 = *pcVar11;
           pcVar11 = pcVar11 + 1;
-          if (lVar13 == 0) goto LAB_140de13b5;
+          if (lVar12 == 0) goto LAB_140de13b5;
           if (*pcVar2 != cVar3) break;
-          lVar13 = lVar13 + -1;
+          lVar12 = lVar12 + -1;
           if (*pcVar2 == '\0') {
 LAB_140de13b5:
             iVar7 = 1;
-            _Source = (byte *)StringTable_GetColumnValueForRow(local_88[0],iVar12,1);
+            _Source = (byte *)StringTable_GetColumnValueForRow(local_88[0],row,1);
             bVar4 = *_Source;
             while( true ) {
               if (bVar4 == 0) {
@@ -169,7 +169,7 @@ LAB_140de13b5:
               Com_Printf(0x10,
                          "Loading dynamic node (current dynamic count %d) at [%s] for map [%s]\n");
               iVar7 = iVar7 + 1;
-              _Source = (byte *)StringTable_GetColumnValueForRow(local_88[0],iVar12,iVar7);
+              _Source = (byte *)StringTable_GetColumnValueForRow(local_88[0],row,iVar7);
               bVar4 = *_Source;
             }
                     /* WARNING: Subroutine does not return */
@@ -179,8 +179,8 @@ LAB_140de13b5:
           }
         }
       }
-      iVar12 = iVar12 + 1;
-    } while (iVar12 < iVar7);
+      row = row + 1;
+    } while (row < iVar7);
   }
   Com_Printf(0x10,"No dynamic nodes specified in %s for map %s.\n");
   return;
@@ -228,7 +228,7 @@ LAB_140de10e1:
 /* WARNING: Enum "LOSPrecomputeStates": Some values do not have unique names */
 
 void __thiscall
-LOSPrecomputeSystem::AllocateTimingDataTable(LOSPrecomputeSystem *this,HunkUser *param_1)
+LOSPrecomputeSystem::AllocateTimingDataTable(LOSPrecomputeSystem *this,HunkUser *hunkUser)
 
 {
   uint uVar1;
@@ -238,7 +238,7 @@ LOSPrecomputeSystem::AllocateTimingDataTable(LOSPrecomputeSystem *this,HunkUser 
   ushort uVar5;
   dvar_t *pdVar6;
   uchar *puVar7;
-  uint uVar8;
+  uint val;
   
   pdVar6 = Dvar_FindVarByName("LSQOPROPRS");
   pdVar4 = DVARBOOL_dev_verifyLOSDataFile;
@@ -258,16 +258,16 @@ LOSPrecomputeSystem::AllocateTimingDataTable(LOSPrecomputeSystem *this,HunkUser 
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\los_precompute\\los_precompute_system.cpp"
                        ,0xf5,ASSERT_TYPE_ASSERT,"(!m_timingData.m_allocatedDataBuffer)","%s");
   }
-  uVar8 = (uint)(this->m_timingData).m_dynamicNodeCountFromFile + pathData.fixedNodeCount;
+  val = (uint)(this->m_timingData).m_dynamicNodeCountFromFile + pathData.fixedNodeCount;
   if (pathData.visDistDataSize != 0) {
     uVar1 = pathData.visDistDataSize - 6;
     (this->m_timingData).m_allocatedNodesStorageSizeInBytes = uVar1;
     if ((~(byte)uVar1 & 1) != 0) {
       LoadDynamicPathNodeDeclarationFile(this);
-      uVar5 = truncate_cast<unsigned_short,unsigned_int>(uVar8);
+      uVar5 = truncate_cast<unsigned_short,unsigned_int>(val);
       (this->m_timingData).m_nodeCount = uVar5;
       puVar7 = Mem_HunkUser_AllocInternal
-                         (param_1,(ulonglong)(iVar3 + 1U),4,
+                         (hunkUser,(ulonglong)(iVar3 + 1U),4,
                           "LOSPrecomputeSystem::AllocateTimingDataTable");
       (this->m_timingData).m_allocatedStorageBuffer = puVar7;
       Com_Printf(0x10,
@@ -362,16 +362,16 @@ void __thiscall LOSPrecomputeSystem::ReleaseTimingDataTable(LOSPrecomputeSystem 
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-bool __thiscall LOSPrecomputeSystem::LoadTimingDataFromFile(LOSPrecomputeSystem *this,char *param_1)
+bool __thiscall LOSPrecomputeSystem::LoadTimingDataFromFile(LOSPrecomputeSystem *this,char *mapname)
 
 {
   ushort uVar1;
-  uint uVar2;
-  visDistanceDataFileHeader *pvVar3;
-  GameModeType GVar4;
-  bool bVar5;
-  int iVar6;
-  XAssetHeader XVar7;
+  uint size;
+  visDistanceDataFileHeader *pvVar2;
+  GameModeType gameMode;
+  bool bVar3;
+  int iVar4;
+  XAssetHeader rawfile;
   undefined1 auStackY_a8 [32];
   char local_58 [64];
   ulonglong local_18;
@@ -379,20 +379,20 @@ bool __thiscall LOSPrecomputeSystem::LoadTimingDataFromFile(LOSPrecomputeSystem 
   local_18 = __security_cookie ^ (ulonglong)auStackY_a8;
   (this->m_timingData).m_initializedData = false;
   if ((this->m_timingData).m_allocatedStorageSizeInBytes != 0) {
-    GVar4 = Com_GameMode_GetActiveGameMode();
-    bVar5 = BG_GameInterface_GameModeIsMP(GVar4);
-    if (bVar5) {
+    gameMode = Com_GameMode_GetActiveGameMode();
+    bVar3 = BG_GameInterface_GameModeIsMP(gameMode);
+    if (bVar3) {
       Com_sprintf<64>(&local_58,"maps/%s%s.%s");
-      XVar7 = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,local_58,1);
-      if ((XVar7.physicsLibrary == (PhysicsLibrary *)0x0) ||
-         (iVar6 = DB_IsXAssetDefault(ASSET_TYPE_RAWFILE,local_58), iVar6 != 0)) {
+      rawfile = DB_FindXAssetHeader(ASSET_TYPE_RAWFILE,local_58,1);
+      if ((rawfile.physicsLibrary == (PhysicsLibrary *)0x0) ||
+         (iVar4 = DB_IsXAssetDefault(ASSET_TYPE_RAWFILE,local_58), iVar4 != 0)) {
         (this->m_timingData).m_initializedData = false;
         Com_PrintError(0x10,
                        ">>>>> !!!! Missing precomputed los data file [%s] for map [%s] !!!! <<<<<\n"
                       );
         if ((DVARBOOL_dev_verifyLOSDataFile != (dvar_t *)0x0) &&
-           (bVar5 = Dvar_GetBool_Internal_DebugName
-                              (DVARBOOL_dev_verifyLOSDataFile,"dev_verifyLOSDataFile"), bVar5)) {
+           (bVar3 = Dvar_GetBool_Internal_DebugName
+                              (DVARBOOL_dev_verifyLOSDataFile,"dev_verifyLOSDataFile"), bVar3)) {
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e5b270);
         }
       }
@@ -403,25 +403,25 @@ bool __thiscall LOSPrecomputeSystem::LoadTimingDataFromFile(LOSPrecomputeSystem 
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\los_precompute\\los_precompute_system.cpp"
                              ,0x1bf,ASSERT_TYPE_ASSERT,"(m_timingData.m_allocatedDataBuffer)","%s");
         }
-        uVar2 = (this->m_timingData).m_allocatedStorageSizeInBytes;
-        if (uVar2 < (XVar7.physicsLibrary)->havokDataSize) {
+        size = (this->m_timingData).m_allocatedStorageSizeInBytes;
+        if (size < (rawfile.physicsLibrary)->havokDataSize) {
           Com_PrintError(0x10,
                          ">>>>> !!!! LoadTimingDataFromFile - precomputed los data file [%s] for map [%s] is larger than our buffer size for this map (%d > %d)! Rebuild the visdata for this map. !!!! <<<<<\n"
                         );
           if ((DVARBOOL_dev_verifyLOSDataFile != (dvar_t *)0x0) &&
-             (bVar5 = Dvar_GetBool_Internal_DebugName
-                                (DVARBOOL_dev_verifyLOSDataFile,"dev_verifyLOSDataFile"), bVar5)) {
+             (bVar3 = Dvar_GetBool_Internal_DebugName
+                                (DVARBOOL_dev_verifyLOSDataFile,"dev_verifyLOSDataFile"), bVar3)) {
             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e5b4a0);
           }
         }
         else {
-          DB_GetRawBuffer(XVar7.rawfile,(char *)(this->m_timingData).m_allocatedStorageBuffer,uVar2)
-          ;
-          pvVar3 = (this->m_timingData).m_pFileDataHeader;
-          if (pvVar3->version == '\x04') {
-            uVar1 = pvVar3->nodeCount;
+          DB_GetRawBuffer(rawfile.rawfile,(char *)(this->m_timingData).m_allocatedStorageBuffer,size
+                         );
+          pvVar2 = (this->m_timingData).m_pFileDataHeader;
+          if (pvVar2->version == '\x04') {
+            uVar1 = pvVar2->nodeCount;
             if (uVar1 == (this->m_timingData).m_nodeCount) {
-              if (pvVar3->quantizationAmount == '\n') {
+              if (pvVar2->quantizationAmount == '\n') {
                 if ((this->m_timingData).m_allocatedNodesStorageSizeInBytes ==
                     ((uVar1 + 1) * (uint)uVar1 & 0xfffffffe)) {
                   Com_Printf(0x10,
@@ -440,8 +440,8 @@ bool __thiscall LOSPrecomputeSystem::LoadTimingDataFromFile(LOSPrecomputeSystem 
                              "LoadTimingDataFromFile_LooseFile - failed! quantization mismatch between local map %d and generated file %d.\n"
                             );
               if ((DVARBOOL_dev_verifyLOSDataFile != (dvar_t *)0x0) &&
-                 (bVar5 = Dvar_GetBool_Internal_DebugName
-                                    (DVARBOOL_dev_verifyLOSDataFile,"dev_verifyLOSDataFile"), bVar5)
+                 (bVar3 = Dvar_GetBool_Internal_DebugName
+                                    (DVARBOOL_dev_verifyLOSDataFile,"dev_verifyLOSDataFile"), bVar3)
                  ) {
                 Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e5b940);
               }
@@ -451,8 +451,8 @@ bool __thiscall LOSPrecomputeSystem::LoadTimingDataFromFile(LOSPrecomputeSystem 
                              ">>>>> !!!! LoadTimingDataFromFile_LooseFile - failed! node count mismatch between local map (%d nodes) and generated file (%d nodes). !!!! <<<<<\n"
                             );
               if ((DVARBOOL_dev_verifyLOSDataFile != (dvar_t *)0x0) &&
-                 (bVar5 = Dvar_GetBool_Internal_DebugName
-                                    (DVARBOOL_dev_verifyLOSDataFile,"dev_verifyLOSDataFile"), bVar5)
+                 (bVar3 = Dvar_GetBool_Internal_DebugName
+                                    (DVARBOOL_dev_verifyLOSDataFile,"dev_verifyLOSDataFile"), bVar3)
                  ) {
                 Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e5b7d0);
               }
@@ -463,8 +463,8 @@ bool __thiscall LOSPrecomputeSystem::LoadTimingDataFromFile(LOSPrecomputeSystem 
                            ">>>>> !!!! LoadTimingDataFromFile_LooseFile - Reading failed due to version mismatch for %s local = version %d, file = version %d. !!!! <<<<<\n"
                           );
             if ((DVARBOOL_dev_verifyLOSDataFile != (dvar_t *)0x0) &&
-               (bVar5 = Dvar_GetBool_Internal_DebugName
-                                  (DVARBOOL_dev_verifyLOSDataFile,"dev_verifyLOSDataFile"), bVar5))
+               (bVar3 = Dvar_GetBool_Internal_DebugName
+                                  (DVARBOOL_dev_verifyLOSDataFile,"dev_verifyLOSDataFile"), bVar3))
             {
               Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e5b640);
             }
@@ -555,7 +555,8 @@ void __thiscall LOSPrecomputeSystem::SpawnDynamicNodes(LOSPrecomputeSystem *this
 /* WARNING: Enum "LOSPrecomputeStates": Some values do not have unique names */
 
 void __thiscall
-LOSPrecomputeSystem::CacheSpawnNodeList(LOSPrecomputeSystem *this,ushort *param_1,uint param_2)
+LOSPrecomputeSystem::CacheSpawnNodeList
+          (LOSPrecomputeSystem *this,ushort *pathNodeIndexList,uint pathNodeListCount)
 
 {
   uint *puVar1;
@@ -577,28 +578,29 @@ LOSPrecomputeSystem::CacheSpawnNodeList(LOSPrecomputeSystem *this,ushort *param_
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_b8;
-  uVar11 = (ulonglong)param_2;
-  if (0x800 < param_2) {
+  uVar11 = (ulonglong)pathNodeListCount;
+  if (0x800 < pathNodeListCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\los_precompute\\los_precompute_system.cpp"
                        ,0x2c0,ASSERT_TYPE_ASSERT,"(pathNodeListCount <= 2048)","%s");
   }
   uVar10 = 0;
-  if (param_2 != 0) {
+  if (pathNodeListCount != 0) {
     do {
       uVar7 = 0;
       if (uVar10 != 0) {
         do {
-          if (*param_1 == (this->m_timingData).m_spawnPathNodeIndexList[uVar7]) goto LAB_140de0dbf;
+          if (*pathNodeIndexList == (this->m_timingData).m_spawnPathNodeIndexList[uVar7])
+          goto LAB_140de0dbf;
           uVar6 = (int)uVar7 + 1;
           uVar7 = (ulonglong)uVar6;
         } while (uVar6 < uVar10);
       }
       uVar7 = (ulonglong)uVar10;
       uVar10 = uVar10 + 1;
-      (this->m_timingData).m_spawnPathNodeIndexList[uVar7] = *param_1;
+      (this->m_timingData).m_spawnPathNodeIndexList[uVar7] = *pathNodeIndexList;
 LAB_140de0dbf:
-      param_1 = param_1 + 1;
+      pathNodeIndexList = pathNodeIndexList + 1;
       uVar11 = uVar11 - 1;
     } while (uVar11 != 0);
   }

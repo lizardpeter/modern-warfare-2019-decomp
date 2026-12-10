@@ -4,14 +4,14 @@
 
 Environment * __thiscall
 bdAchievementArchetypeHandler::Environment::Environment
-          (Environment *this,bdUserAccountID *param_1,bdAchievementEvent *param_2,
-          bdAchievementDefinition *param_3,bdAchievementState *param_4)
+          (Environment *this,bdUserAccountID *user,bdAchievementEvent *event,
+          bdAchievementDefinition *definition,bdAchievementState *state)
 
 {
-  this->m_state = param_4;
-  this->m_user = param_1;
-  this->m_event = param_2;
-  this->m_definition = param_3;
+  this->m_state = state;
+  this->m_user = user;
+  this->m_event = event;
+  this->m_definition = definition;
   return this;
 }
 
@@ -58,7 +58,7 @@ bdAchievementArchetypeHandler::Environment::getState(Environment *this)
 // 1436C8D90  process  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdachievementarchetypehandler.cpp:47)
 
 Result __thiscall
-bdAchievementArchetypeHandler::process(bdAchievementArchetypeHandler *this,Environment *param_1)
+bdAchievementArchetypeHandler::process(bdAchievementArchetypeHandler *this,Environment *env)
 
 {
   bdAchievementState *this_00;
@@ -67,21 +67,21 @@ bdAchievementArchetypeHandler::process(bdAchievementArchetypeHandler *this,Envir
   Result RVar3;
   uint uVar4;
   uint uVar5;
-  ulong64 uVar6;
+  ulong64 newCompletionTimestamp;
   
-  EVar2 = bdAchievementState::getStatus(param_1->m_state);
+  EVar2 = bdAchievementState::getStatus(env->m_state);
   if (EVar2 != IN_PROGRESS) {
     return RESULT_UNCOMPLETED;
   }
-  RVar3 = (**(code **)*this)(this,param_1);
+  RVar3 = (**(code **)*this)(this,env);
   if (RVar3 == RESULT_COMPLETED) {
-    uVar4 = bdAchievementState::getCompletionCount(param_1->m_state);
-    bdAchievementState::setCompletionCount(param_1->m_state,uVar4 + 1);
-    this_00 = param_1->m_state;
-    uVar6 = bdAchievementEvent::getTimeStamp(param_1->m_event);
-    bdAchievementState::setCompletionTimestamp(this_00,uVar6);
-    uVar5 = bdAchievementDefinition::getSuccessLimit(param_1->m_definition);
-    bVar1 = bdAchievementDefinition::getRequiresActivation(param_1->m_definition);
+    uVar4 = bdAchievementState::getCompletionCount(env->m_state);
+    bdAchievementState::setCompletionCount(env->m_state,uVar4 + 1);
+    this_00 = env->m_state;
+    newCompletionTimestamp = bdAchievementEvent::getTimeStamp(env->m_event);
+    bdAchievementState::setCompletionTimestamp(this_00,newCompletionTimestamp);
+    uVar5 = bdAchievementDefinition::getSuccessLimit(env->m_definition);
+    bVar1 = bdAchievementDefinition::getRequiresActivation(env->m_definition);
     if (bVar1) {
       EVar2 = INACTIVE;
     }
@@ -94,7 +94,7 @@ bdAchievementArchetypeHandler::process(bdAchievementArchetypeHandler *this,Envir
       }
       EVar2 = FINISHED;
     }
-    bdAchievementState::setStatus(param_1->m_state,EVar2);
+    bdAchievementState::setStatus(env->m_state,EVar2);
   }
   return RVar3;
 }
@@ -104,25 +104,25 @@ bdAchievementArchetypeHandler::process(bdAchievementArchetypeHandler *this,Envir
 
 void __thiscall
 bdAchievementArchetypeHandler::processCompletion
-          (bdAchievementArchetypeHandler *this,Environment *param_1)
+          (bdAchievementArchetypeHandler *this,Environment *env)
 
 {
   bdAchievementState *this_00;
   bool bVar1;
   uint uVar2;
   uint uVar3;
-  ulong64 uVar4;
-  Enum EVar5;
+  ulong64 newCompletionTimestamp;
+  Enum newStatus;
   
-  uVar2 = bdAchievementState::getCompletionCount(param_1->m_state);
-  bdAchievementState::setCompletionCount(param_1->m_state,uVar2 + 1);
-  this_00 = param_1->m_state;
-  uVar4 = bdAchievementEvent::getTimeStamp(param_1->m_event);
-  bdAchievementState::setCompletionTimestamp(this_00,uVar4);
-  uVar3 = bdAchievementDefinition::getSuccessLimit(param_1->m_definition);
-  bVar1 = bdAchievementDefinition::getRequiresActivation(param_1->m_definition);
+  uVar2 = bdAchievementState::getCompletionCount(env->m_state);
+  bdAchievementState::setCompletionCount(env->m_state,uVar2 + 1);
+  this_00 = env->m_state;
+  newCompletionTimestamp = bdAchievementEvent::getTimeStamp(env->m_event);
+  bdAchievementState::setCompletionTimestamp(this_00,newCompletionTimestamp);
+  uVar3 = bdAchievementDefinition::getSuccessLimit(env->m_definition);
+  bVar1 = bdAchievementDefinition::getRequiresActivation(env->m_definition);
   if (bVar1) {
-    EVar5 = INACTIVE;
+    newStatus = INACTIVE;
   }
   else {
     if (uVar3 == 0) {
@@ -131,9 +131,9 @@ bdAchievementArchetypeHandler::processCompletion
     if (uVar2 + 1 < uVar3) {
       return;
     }
-    EVar5 = FINISHED;
+    newStatus = FINISHED;
   }
-  bdAchievementState::setStatus(param_1->m_state,EVar5);
+  bdAchievementState::setStatus(env->m_state,newStatus);
   return;
 }
 

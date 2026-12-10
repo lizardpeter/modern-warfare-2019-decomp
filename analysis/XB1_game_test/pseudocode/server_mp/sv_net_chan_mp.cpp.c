@@ -38,55 +38,55 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl SV_Netchan_Transmit(SvClientMP *param_1,uchar *param_2,int param_3,NetPingInfo *param_4)
+int __cdecl SV_Netchan_Transmit(SvClientMP *client,uchar *data,int length,NetPingInfo *packetInfo)
 
 {
-  netchan_t *pnVar1;
-  int *piVar2;
-  int iVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
+  netchan_t *chan;
+  int *piVar1;
+  int iVar2;
+  dvar_t *pdVar3;
+  bool bVar4;
+  int iVar5;
   int iVar6;
-  int iVar7;
   
-  pnVar1 = &param_1->netchan;
-  iVar6 = Netchan_Transmit(pnVar1,param_3,param_2,param_4);
-  if (param_1 == (SvClientMP *)0x0) {
+  chan = &client->netchan;
+  iVar5 = Netchan_Transmit(chan,length,data,packetInfo);
+  if (client == (SvClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_net_chan_mp.cpp",100,
                        ASSERT_TYPE_ASSERT,"( client )","%s");
   }
-  if (pnVar1 == (netchan_t *)0x0) {
+  if (chan == (netchan_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_net_chan_mp.cpp",0x65,
                        ASSERT_TYPE_ASSERT,"( chan )","%s");
   }
-  if (pnVar1->outgoingSequence < 1) {
+  if (chan->outgoingSequence < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_net_chan_mp.cpp",0x68,
                        ASSERT_TYPE_ASSERT,"( chan->outgoingSequence > 0 )","%s");
   }
-  bVar5 = SV_IsDemoPlaying();
-  if (!bVar5) {
-    iVar3 = pnVar1->outgoingSequence;
-    if (iVar3 + -1 < 0) {
+  bVar4 = SV_IsDemoPlaying();
+  if (!bVar4) {
+    iVar2 = chan->outgoingSequence;
+    if (iVar2 + -1 < 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x41e,
                          ASSERT_TYPE_ASSERT,"( sequence ) >= ( 0 )","sequence >= 0\n\t%i, %i");
     }
-    iVar7 = Sys_Milliseconds();
-    pdVar4 = DVARINT_sv_snapshotReportTimeThreshold;
+    iVar6 = Sys_Milliseconds();
+    pdVar3 = DVARINT_sv_snapshotReportTimeThreshold;
     if (DVARINT_sv_snapshotReportTimeThreshold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_sv_snapshotReportTimeThreshold);
-    if ((pdVar4->current).integer < iVar7 - param_1->m_frameInfo[iVar3 - 1U & 0x3f].sentTime) {
+    if ((pdVar3->current).integer < iVar6 - client->m_frameInfo[iVar2 - 1U & 0x3f].sentTime) {
       Com_Printf(0xf,"OutgoingSequenceIncremented - %s: last complete snapshot took %ims\n");
     }
   }
-  if (0 < iVar6) {
+  if (0 < iVar5) {
     if (SvGameGlobals::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_game_globals_mp.h",
@@ -99,11 +99,11 @@ int __cdecl SV_Netchan_Transmit(SvClientMP *param_1,uchar *param_2,int param_3,N
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game_globals.h",99,
                          ASSERT_TYPE_ASSERT,"( ms_svGameGlobals )","%s");
     }
-    piVar2 = &SvGameGlobals::ms_svGameGlobals[0x5e].profile.animCallsMin;
-    *piVar2 = *piVar2 + iVar6;
-    param_1->totalBytesThisFrame = param_1->totalBytesThisFrame + iVar6;
+    piVar1 = &SvGameGlobals::ms_svGameGlobals[0x5e].profile.animCallsMin;
+    *piVar1 = *piVar1 + iVar5;
+    client->totalBytesThisFrame = client->totalBytesThisFrame + iVar5;
   }
-  return iVar6;
+  return iVar5;
 }
 
 
@@ -128,7 +128,7 @@ int __cdecl SV_Netchan_Transmit(SvClientMP *param_1,uchar *param_2,int param_3,N
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_Netchan_AddOOBProfilePacket(int param_1)
+void __cdecl SV_Netchan_AddOOBProfilePacket(int iLength)
 
 {
   bool bVar1;
@@ -138,7 +138,7 @@ void __cdecl SV_Netchan_AddOOBProfilePacket(int param_1)
   if (((bVar1) && (SvClient::ms_clientCount != 0)) && ((net_profile->current).integer != 0)) {
     pSVar2 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
     NetProf_PrepProfiling(&pSVar2->OOBProf);
-    NetProf_AddPacket(&(pSVar2->OOBProf).send,param_1,0);
+    NetProf_AddPacket(&(pSVar2->OOBProf).send,iLength,0);
   }
   return;
 }
@@ -171,16 +171,16 @@ void __cdecl SV_Netchan_UpdateProfileStats(void)
 {
   SvPersistentGlobalsMP *pSVar1;
   SvClient *pSVar2;
-  uint uVar3;
+  uint clientNum;
   
   if ((SvClient::ms_clientCount != 0) && ((net_profile->current).integer != 0)) {
     pSVar1 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
     NetProf_UpdateStatistics(&(pSVar1->OOBProf).send);
     NetProf_UpdateStatistics(&(pSVar1->OOBProf).recieve);
-    uVar3 = 0;
+    clientNum = 0;
     if (0 < (int)SvClient::ms_clientCount) {
       do {
-        pSVar2 = SvClient::GetCommonClient(uVar3);
+        pSVar2 = SvClient::GetCommonClient(clientNum);
         if (pSVar2->state != CS_FREE) {
           if (SvClient::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
@@ -188,13 +188,13 @@ void __cdecl SV_Netchan_UpdateProfileStats(void)
                                0x3bd,ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )",
                                "%s");
           }
-          pSVar2 = SvClient::GetCommonClient(uVar3);
+          pSVar2 = SvClient::GetCommonClient(clientNum);
           NetProf_UpdateStatistics
                     ((netProfileStream_t *)(pSVar2[0x2fd].lastUsercmd.sightedClientsMask.data + 6));
           NetProf_UpdateStatistics((netProfileStream_t *)&pSVar2[0x306].lastUsercmd.offHand);
         }
-        uVar3 = uVar3 + 1;
-      } while ((int)uVar3 < (int)SvClient::ms_clientCount);
+        clientNum = clientNum + 1;
+      } while ((int)clientNum < (int)SvClient::ms_clientCount);
     }
   }
   return;

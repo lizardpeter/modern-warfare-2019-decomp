@@ -2,103 +2,103 @@
 
 // 14382A380  bit_checkbit  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_bit.c:41)
 
-int __cdecl bit_checkbit(lua_State *param_1,int param_2)
+int __cdecl bit_checkbit(lua_State *L,int narg)
 
 {
-  TValue *pTVar1;
-  code *pcVar2;
-  uint uVar3;
-  int iVar4;
+  TValue *o;
+  code *pcVar1;
+  uint uVar2;
+  int iVar3;
   int local_res8;
   
-  pTVar1 = param_1->base + (longlong)param_2 + -1;
-  if (pTVar1 < param_1->top) {
-    uVar3 = (int)(pTVar1->_s_4).it >> 0xf;
-    if (uVar3 < 0xfffffff3) {
+  o = L->base + (longlong)narg + -1;
+  if (o < L->top) {
+    uVar2 = (int)(o->_s_4).it >> 0xf;
+    if (uVar2 < 0xfffffff3) {
 LAB_14382a3d5:
-      if (0xfffffff1 < (uint)((int)(pTVar1->_s_4).it >> 0xf)) {
-        iVar4 = CoreAssert_Handler_AssertTypeAssert
+      if (0xfffffff1 < (uint)((int)(o->_s_4).it >> 0xf)) {
+        iVar3 = CoreAssert_Handler_AssertTypeAssert
                           ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lib_bit.c"
                            ,0x30,"(((uint32_t)((o)->it64 >> 47)) < (~13u))");
-        if (iVar4 != 0) {
-          pcVar2 = (code *)swi(3);
-          iVar4 = (*pcVar2)();
-          return iVar4;
+        if (iVar3 != 0) {
+          pcVar1 = (code *)swi(3);
+          iVar3 = (*pcVar1)();
+          return iVar3;
         }
       }
-      local_res8 = SUB84(pTVar1->n + 6755399441055744.0,0);
+      local_res8 = SUB84(o->n + 6755399441055744.0,0);
       return local_res8;
     }
-    if (uVar3 == 0xfffffffb) {
-      iVar4 = lj_strscan_num((GCstr *)((ulonglong)pTVar1->_s_4 & 0x7fffffffffff),pTVar1);
-      if (iVar4 != 0) goto LAB_14382a3d5;
+    if (uVar2 == 0xfffffffb) {
+      iVar3 = lj_strscan_num((GCstr *)((ulonglong)o->_s_4 & 0x7fffffffffff),o);
+      if (iVar3 != 0) goto LAB_14382a3d5;
     }
   }
                     /* WARNING: Subroutine does not return */
-  lj_err_argt(param_1,param_2,3);
+  lj_err_argt(L,narg,3);
 }
 
 
 // 14382A0C0  lj_ffh_bit_tobit  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_bit.c:56)
 
-int __cdecl lj_ffh_bit_tobit(lua_State *param_1)
+int __cdecl lj_ffh_bit_tobit(lua_State *L)
 
 {
-  lj_lib_checknum(param_1,1);
+  lj_lib_checknum(L,1);
   return 0;
 }
 
 
 // 14382A0E0  lj_ffh_bit_bnot  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_bit.c:68)
 
-int __cdecl lj_ffh_bit_bnot(lua_State *param_1)
+int __cdecl lj_ffh_bit_bnot(lua_State *L)
 
 {
-  lj_lib_checknum(param_1,1);
+  lj_lib_checknum(L,1);
   return 0;
 }
 
 
 // 14382A100  lj_ffh_bit_bswap  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_bit.c:80)
 
-int __cdecl lj_ffh_bit_bswap(lua_State *param_1)
+int __cdecl lj_ffh_bit_bswap(lua_State *L)
 
 {
-  lj_lib_checknum(param_1,1);
+  lj_lib_checknum(L,1);
   return 0;
 }
 
 
 // 14382A120  lj_ffh_bit_lshift  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_bit.c:92)
 
-int __cdecl lj_ffh_bit_lshift(lua_State *param_1)
+int __cdecl lj_ffh_bit_lshift(lua_State *L)
 
 {
-  lj_lib_checknum(param_1,1);
-  bit_checkbit(param_1,2);
+  lj_lib_checknum(L,1);
+  bit_checkbit(L,2);
   return 0;
 }
 
 
 // 14382A150  lj_ffh_bit_band  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_bit.c:115)
 
-int __cdecl lj_ffh_bit_band(lua_State *param_1)
+int __cdecl lj_ffh_bit_band(lua_State *L)
 
 {
-  int iVar1;
+  int narg;
   
-  iVar1 = 0;
+  narg = 0;
   do {
-    iVar1 = iVar1 + 1;
-    lj_lib_checknum(param_1,iVar1);
-  } while (param_1->base + iVar1 < param_1->top);
+    narg = narg + 1;
+    lj_lib_checknum(L,narg);
+  } while (L->base + narg < L->top);
   return 0;
 }
 
 
 // 14382A190  lj_cf_bit_tohex  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_bit.c:146)
 
-int __cdecl lj_cf_bit_tohex(lua_State *param_1)
+int __cdecl lj_cf_bit_tohex(lua_State *L)
 
 {
   ulong64 uVar1;
@@ -110,31 +110,31 @@ int __cdecl lj_cf_bit_tohex(lua_State *param_1)
   int iVar7;
   uint uVar8;
   
-  uVar3 = bit_checkbit(param_1,1);
-  if (param_1->base + 1 < param_1->top) {
-    uVar4 = bit_checkbit(param_1,2);
+  uVar3 = bit_checkbit(L,1);
+  if (L->base + 1 < L->top) {
+    uVar4 = bit_checkbit(L,2);
   }
   else {
     uVar4 = 8;
   }
-  uVar1 = (param_1->glref).ptr64;
+  uVar1 = (L->glref).ptr64;
   *(undefined8 *)(uVar1 + 0x98) = *(undefined8 *)(uVar1 + 0xa8);
   uVar8 = (int)uVar4 >> 0x1f;
-  *(lua_State **)(uVar1 + 0xb0) = param_1;
+  *(lua_State **)(uVar1 + 0xb0) = L;
   iVar7 = (uVar4 ^ uVar8) - uVar8;
   if (iVar7 < 8) {
     uVar3 = uVar3 & (1 << ((char)iVar7 * '\x04' & 0x1fU)) - 1U;
   }
   pSVar5 = lj_strfmt_putfxint((SBuf *)(uVar1 + 0x98),
                               (uVar8 & 0x2000) + 0x14 | (iVar7 + 1) * 0x1000000,(ulonglong)uVar3);
-  pGVar6 = lj_str_new(param_1,(char *)(pSVar5->b).ptr64,
+  pGVar6 = lj_str_new(L,(char *)(pSVar5->b).ptr64,
                       (ulonglong)(uint)((int)(pSVar5->p).ptr64 - (int)(pSVar5->b).ptr64));
-  param_1->top[-1]._s_4 = (TValue_s_4)((ulonglong)pGVar6 | 0xfffd800000000000);
+  L->top[-1]._s_4 = (TValue_s_4)((ulonglong)pGVar6 | 0xfffd800000000000);
   uVar3 = (int)SUB84((ulonglong)pGVar6 | 0xfffd800000000000,4) >> 0xf;
   if ((0xfffffff6 < uVar3 + 4) &&
      ((~uVar3 != (uint)*(byte *)(((ulonglong)pGVar6 & 0x7fffffffffff) + 9) ||
-      ((~*(byte *)((param_1->glref).ptr64 + 0x40) &
-        *(byte *)(((ulonglong)pGVar6 & 0x7fffffffffff) + 8) & 3) != 0)))) {
+      ((~*(byte *)((L->glref).ptr64 + 0x40) & *(byte *)(((ulonglong)pGVar6 & 0x7fffffffffff) + 8) &
+       3) != 0)))) {
     iVar7 = CoreAssert_Handler_AssertTypeAssert
                       ("c:\\workspace\\iw8\\code_source\\external\\luajit\\2.1.0-beta3\\src\\lj_obj.h"
                        ,0x36e,
@@ -146,9 +146,9 @@ int __cdecl lj_cf_bit_tohex(lua_State *param_1)
       return iVar7;
     }
   }
-  uVar1 = (param_1->glref).ptr64;
+  uVar1 = (L->glref).ptr64;
   if (*(ulonglong *)(uVar1 + 0x38) <= *(ulonglong *)(uVar1 + 0x30)) {
-    lj_gc_step(param_1);
+    lj_gc_step(L);
   }
   return 1;
 }
@@ -156,10 +156,10 @@ int __cdecl lj_cf_bit_tohex(lua_State *param_1)
 
 // 14382A090  luaopen_bit  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lib_bit.c:176)
 
-int __cdecl luaopen_bit(lua_State *param_1)
+int __cdecl luaopen_bit(lua_State *L)
 
 {
-  lj_lib_register(param_1,"bit",lj_lib_init_bit,lj_lib_cf_bit);
+  lj_lib_register(L,"bit",lj_lib_init_bit,lj_lib_cf_bit);
   return 1;
 }
 

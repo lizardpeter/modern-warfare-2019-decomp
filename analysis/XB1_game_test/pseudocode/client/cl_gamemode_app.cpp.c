@@ -29,15 +29,15 @@ void __thiscall ClGameModeApplication::~ClGameModeApplication(ClGameModeApplicat
 void __thiscall ClGameModeApplication::InitGameMode(ClGameModeApplication *this)
 
 {
-  GameModeType GVar1;
+  GameModeType gameMode;
   
   R_RegisterGameDvars();
   LUI_CoD_RegisterGameDvars();
   CL_Main_RegisterGameDvars();
   CG_Main_RegisterGameDvars();
   R_UpdateDvarGameModeDefaults();
-  GVar1 = Com_GameMode_GetActiveGameMode();
-  CL_Main_ReInitDevGUI(GVar1);
+  gameMode = Com_GameMode_GetActiveGameMode();
+  CL_Main_ReInitDevGUI(gameMode);
   DB_MyChangesMainThreadInit();
   CL_Streaming_Init();
   return;

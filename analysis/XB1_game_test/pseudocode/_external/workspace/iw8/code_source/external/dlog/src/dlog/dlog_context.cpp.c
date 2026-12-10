@@ -2,22 +2,22 @@
 
 // 143777E70  DLog_Write  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:37)
 
-int __cdecl DLog_Write(DLogContext *param_1,void *param_2,int param_3)
+int __cdecl DLog_Write(DLogContext *context,void *data,int dataSize)
 
 {
-  if (param_1->bufferSize - param_1->position < param_3) {
-    DLog_ErrorOutOfMemory(param_1);
+  if (context->bufferSize - context->position < dataSize) {
+    DLog_ErrorOutOfMemory(context);
     return 0;
   }
-  memcpy(param_1->buffer + param_1->position,param_2,(longlong)param_3);
-  param_1->position = param_1->position + param_3;
-  return param_3;
+  memcpy(context->buffer + context->position,data,(longlong)dataSize);
+  context->position = context->position + dataSize;
+  return dataSize;
 }
 
 
 // 143777EE0  DLog_WriteColumn  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:87)
 
-bool __cdecl DLog_WriteColumn(DLogContext *param_1,char *param_2,DLogType param_3)
+bool __cdecl DLog_WriteColumn(DLogContext *context,char *name,DLogType type)
 
 {
   longlong lVar1;
@@ -31,97 +31,97 @@ bool __cdecl DLog_WriteColumn(DLogContext *param_1,char *param_2,DLogType param_
   char *pcVar9;
   longlong lVar10;
   char *pcVar11;
-  DLogType DVar12;
+  DLogType type_00;
   
-  if (param_1->eventName[0] == '\0') {
-    DLog_ErrorUnexpected(param_1,param_2,"Unexpected Column while context is not inside an event");
+  if (context->eventName[0] == '\0') {
+    DLog_ErrorUnexpected(context,name,"Unexpected Column while context is not inside an event");
     return false;
   }
-  if (((param_1->row == (DLogRow *)0x0) && (param_1->rowArrayName[0] != '\0')) &&
-     (bVar6 = DLog_EndRowArray(param_1), !bVar6)) {
+  if (((context->row == (DLogRow *)0x0) && (context->rowArrayName[0] != '\0')) &&
+     (bVar6 = DLog_EndRowArray(context), !bVar6)) {
     return false;
   }
-  pDVar4 = param_1->event;
+  pDVar4 = context->event;
   if (((pDVar4 != (DLogEvent *)0x0) && ((pDVar4->columnCount != 0 || (pDVar4->rowCount != 0)))) ||
-     (param_1->row != (DLogRow *)0x0)) {
-    pDVar8 = param_1->column;
+     (context->row != (DLogRow *)0x0)) {
+    pDVar8 = context->column;
     if (pDVar8 == (DLogColumn *)0x0) {
-      pDVar8 = DLog_FindColumn(param_1,param_2);
-      param_1->column = pDVar8;
+      pDVar8 = DLog_FindColumn(context,name);
+      context->column = pDVar8;
     }
-    if (param_1->arrayColumn != (DLogColumn *)0x0) {
-      pDVar8 = param_1->arrayColumn;
+    if (context->arrayColumn != (DLogColumn *)0x0) {
+      pDVar8 = context->arrayColumn;
     }
     if (pDVar8 == (DLogColumn *)0x0) {
-      DLog_ErrorNotAMember(param_1,param_2);
+      DLog_ErrorNotAMember(context,name);
       return false;
     }
     pcVar11 = pDVar8->name;
     pcVar9 = pcVar11;
     do {
       cVar2 = *pcVar9;
-      cVar3 = pcVar9[(longlong)param_2 - (longlong)pcVar11];
+      cVar3 = pcVar9[(longlong)name - (longlong)pcVar11];
       if (cVar2 != cVar3) break;
       pcVar9 = pcVar9 + 1;
     } while (cVar3 != '\0');
     if (cVar2 != cVar3) {
-      DLog_ErrorUnexpectedMember(param_1,pcVar11,param_2);
+      DLog_ErrorUnexpectedMember(context,pcVar11,name);
       return false;
     }
-    if (param_3 == DLOG_TYPE_ARRAY) {
+    if (type == DLOG_TYPE_ARRAY) {
       if (pDVar8->arrayCount < 1) {
 LAB_143778054:
-        pcVar11 = DLog_TypeToString(param_3);
-        DVar12 = (DLogType)pDVar8->type;
+        pcVar11 = DLog_TypeToString(type);
+        type_00 = (DLogType)pDVar8->type;
         goto LAB_143778105;
       }
     }
-    else if (pDVar8->type != (uint)param_3) goto LAB_143778054;
+    else if (pDVar8->type != (uint)type) goto LAB_143778054;
   }
-  if (param_1->arrayName[0] == '\0') {
-    if (param_1->bufferSize - param_1->position < 1) {
+  if (context->arrayName[0] == '\0') {
+    if (context->bufferSize - context->position < 1) {
 LAB_14377803d:
-      DLog_ErrorOutOfMemory(param_1);
+      DLog_ErrorOutOfMemory(context);
       return false;
     }
-    param_1->buffer[param_1->position] = '\x04';
+    context->buffer[context->position] = '\x04';
     lVar10 = -1;
-    param_1->position = param_1->position + 1;
+    context->position = context->position + 1;
     do {
       lVar1 = lVar10 + 1;
       lVar10 = lVar10 + 1;
-    } while (param_2[lVar1] != '\0');
-    iVar7 = DLog_Write(param_1,param_2,(int)lVar10 + 1);
+    } while (name[lVar1] != '\0');
+    iVar7 = DLog_Write(context,name,(int)lVar10 + 1);
     if (iVar7 == 0) {
       return false;
     }
-    if (param_1->bufferSize - param_1->position < 1) goto LAB_14377803d;
-    param_1->buffer[param_1->position] = param_3;
-    param_1->position = param_1->position + 1;
-    if (param_1->arrayName[0] == '\0') goto LAB_1437780a0;
+    if (context->bufferSize - context->position < 1) goto LAB_14377803d;
+    context->buffer[context->position] = type;
+    context->position = context->position + 1;
+    if (context->arrayName[0] == '\0') goto LAB_1437780a0;
   }
-  iVar7 = param_1->arrayIndex;
+  iVar7 = context->arrayIndex;
   if (iVar7 == 0) {
-    *param_1->arrayType = param_3 | 0x80;
-    iVar7 = param_1->arrayIndex;
+    *context->arrayType = type | 0x80;
+    iVar7 = context->arrayIndex;
   }
-  else if (param_3 != (*param_1->arrayType & 0x7f)) {
-    pcVar11 = DLog_TypeToString(param_3);
-    DVar12 = *param_1->arrayType & 0x7f;
+  else if (type != (*context->arrayType & 0x7f)) {
+    pcVar11 = DLog_TypeToString(type);
+    type_00 = *context->arrayType & 0x7f;
 LAB_143778105:
-    pcVar9 = DLog_TypeToString(DVar12);
-    DLog_ErrorTypeMismatch(param_1,param_2,pcVar9,pcVar11);
+    pcVar9 = DLog_TypeToString(type_00);
+    DLog_ErrorTypeMismatch(context,name,pcVar9,pcVar11);
     return false;
   }
-  param_1->arrayIndex = iVar7 + 1;
+  context->arrayIndex = iVar7 + 1;
 LAB_1437780a0:
-  if ((param_1->column != (DLogColumn *)0x0) &&
-     ((param_1->arrayColumn == (DLogColumn *)0x0 || (param_1->arrayIndex == 0)))) {
-    pDVar5 = param_1->row;
-    pDVar8 = param_1->column + 1;
-    param_1->column = pDVar8;
+  if ((context->column != (DLogColumn *)0x0) &&
+     ((context->arrayColumn == (DLogColumn *)0x0 || (context->arrayIndex == 0)))) {
+    pDVar5 = context->row;
+    pDVar8 = context->column + 1;
+    context->column = pDVar8;
     if (pDVar5 == (DLogRow *)0x0) {
-      pDVar4 = param_1->event;
+      pDVar4 = context->event;
       if (pDVar4 == (DLogEvent *)0x0) {
         return true;
       }
@@ -132,7 +132,7 @@ LAB_1437780a0:
     else if ((longlong)pDVar8 - (longlong)pDVar5->columns >> 5 < (longlong)pDVar5->columnCount) {
       return true;
     }
-    param_1->column = (DLogColumn *)0x0;
+    context->column = (DLogColumn *)0x0;
   }
   return true;
 }
@@ -141,27 +141,27 @@ LAB_1437780a0:
 // 1437760B0  DLog_CreateReadContext  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:187)
 
 void __cdecl
-DLog_CreateReadContext(DLogReadContext *param_1,ulong64 param_2,void *param_3,int param_4)
+DLog_CreateReadContext(DLogReadContext *context,ulong64 userId,void *buffer,int bufferSize)
 
 {
-  memset(param_1,0,0x78);
-  param_1->buffer = param_3;
-  param_1->bufferSize = param_4;
-  param_1->userId = param_2;
+  memset(context,0,0x78);
+  context->buffer = buffer;
+  context->bufferSize = bufferSize;
+  context->userId = userId;
   return;
 }
 
 
 // 143777760  DLog_PeekNextCmdType  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:196)
 
-DLogCmdType __cdecl DLog_PeekNextCmdType(DLogReadContext *param_1)
+DLogCmdType __cdecl DLog_PeekNextCmdType(DLogReadContext *context)
 
 {
   DLogCmdType DVar1;
   
   DVar1 = DLOG_CMD_INVALID;
-  if (param_1->position < param_1->bufferSize) {
-    DVar1 = param_1->buffer[param_1->position] & DLOG_CMD_MASK;
+  if (context->position < context->bufferSize) {
+    DVar1 = context->buffer[context->position] & DLOG_CMD_MASK;
     DLog_Assert((byte)(DVar1 - DLOG_CMD_EVENT) < 8,
                 "cmdType > DLOG_CMD_INVALID && cmdType < DLOG_CMD_COUNT",
                 "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_context.cpp",
@@ -176,7 +176,7 @@ DLogCmdType __cdecl DLog_PeekNextCmdType(DLogReadContext *param_1)
 
 // 143776820  DLog_GetNextCmd  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:213)
 
-bool __cdecl DLog_GetNextCmd(DLogReadContext *param_1,DLogCmd *param_2)
+bool __cdecl DLog_GetNextCmd(DLogReadContext *context,DLogCmd *cmd)
 
 {
   byte bVar1;
@@ -187,253 +187,252 @@ bool __cdecl DLog_GetNextCmd(DLogReadContext *param_1,DLogCmd *param_2)
   DLogSchema *pDVar6;
   int iVar7;
   longlong lVar8;
-  DLogHashTable *pDVar9;
-  uint uVar10;
-  char *pcVar11;
-  ulonglong uVar12;
+  DLogHashTable *table;
+  uint uVar9;
+  char *exprString;
+  ulonglong uVar10;
   
-  if (param_1->position < param_1->bufferSize) {
-    *(undefined8 *)param_2 = 0;
-    *(undefined8 *)&param_2->field1_0x8 = 0;
-    (param_2->field1_0x8).event.name = (char *)0x0;
-    (param_2->field1_0x8).event.timestamp = 0;
-    (param_2->field1_0x8).column.field4_0x18.u8 = (uchar *)0x0;
-    (param_2->field1_0x8).row.arrayIndex = -1;
-    bVar1 = param_1->buffer[param_1->position];
-    DVar4 = DLog_PeekNextCmdType(param_1);
-    param_2->type = DVar4;
+  if (context->position < context->bufferSize) {
+    *(undefined8 *)cmd = 0;
+    *(undefined8 *)&cmd->field1_0x8 = 0;
+    (cmd->field1_0x8).event.name = (char *)0x0;
+    (cmd->field1_0x8).event.timestamp = 0;
+    (cmd->field1_0x8).column.field4_0x18.u8 = (uchar *)0x0;
+    (cmd->field1_0x8).row.arrayIndex = -1;
+    bVar1 = context->buffer[context->position];
+    DVar4 = DLog_PeekNextCmdType(context);
+    cmd->type = DVar4;
     if (DVar4 == DLOG_CMD_INVALID) goto LAB_143776c1e;
-    param_1->position = param_1->position + 1;
+    context->position = context->position + 1;
     pDVar6 = DLog_GetSchema();
-    DVar4 = param_2->type;
+    DVar4 = cmd->type;
     if (DVar4 == DLOG_CMD_EVENT) {
-      iVar7 = param_1->position;
+      iVar7 = context->position;
       lVar8 = -1;
-      puVar3 = param_1->buffer;
-      (param_2->field1_0x8).event.name = (char *)(puVar3 + iVar7);
+      puVar3 = context->buffer;
+      (cmd->field1_0x8).event.name = (char *)(puVar3 + iVar7);
       do {
         lVar8 = lVar8 + 1;
       } while ((puVar3 + iVar7)[lVar8] != '\0');
-      iVar7 = (int)lVar8 + param_1->position;
-      param_1->position = iVar7 + 1;
-      (param_2->field1_0x8).event.timestamp = *(ulong64 *)(param_1->buffer + (longlong)iVar7 + 1);
-      param_1->position = param_1->position + 8;
-      (param_2->field1_0x8).event.sampled = (bool)(bVar1 >> 7);
+      iVar7 = (int)lVar8 + context->position;
+      context->position = iVar7 + 1;
+      (cmd->field1_0x8).event.timestamp = *(ulong64 *)(context->buffer + (longlong)iVar7 + 1);
+      context->position = context->position + 8;
+      (cmd->field1_0x8).event.sampled = (bool)(bVar1 >> 7);
       if (pDVar6 != (DLogSchema *)0x0) {
-        (param_2->field1_0x8).event.index = -1;
-        bVar5 = DLog_HashTableFind(&pDVar6->eventHashTable,(param_2->field1_0x8).event.name,
-                                   (int *)&param_2->field1_0x8);
+        (cmd->field1_0x8).event.index = -1;
+        bVar5 = DLog_HashTableFind(&pDVar6->eventHashTable,(cmd->field1_0x8).event.name,
+                                   (int *)&cmd->field1_0x8);
         if (bVar5) {
-          param_1->event = pDVar6->events + (param_2->field1_0x8).event.index;
+          context->event = pDVar6->events + (cmd->field1_0x8).event.index;
           return true;
         }
       }
       goto switchD_143776b55_caseD_3;
     }
     if (DVar4 == DLOG_CMD_EVENT_END) {
-      param_1->event = (DLogEvent *)0x0;
+      context->event = (DLogEvent *)0x0;
       return true;
     }
     if (DVar4 == DLOG_CMD_ROW_ARRAY) {
-      iVar7 = param_1->position;
+      iVar7 = context->position;
       lVar8 = -1;
-      puVar3 = param_1->buffer;
-      (param_2->field1_0x8).event.name = (char *)(puVar3 + iVar7);
+      puVar3 = context->buffer;
+      (cmd->field1_0x8).event.name = (char *)(puVar3 + iVar7);
       do {
         lVar8 = lVar8 + 1;
       } while ((puVar3 + iVar7)[lVar8] != '\0');
-      param_1->position = param_1->position + (int)lVar8 + 1;
-      DLog_strcpy(param_1->rowArrayName,0x40,(param_2->field1_0x8).event.name);
+      context->position = context->position + (int)lVar8 + 1;
+      DLog_strcpy(context->rowArrayName,0x40,(cmd->field1_0x8).event.name);
 LAB_1437769e3:
       if (pDVar6 != (DLogSchema *)0x0) {
-        (param_2->field1_0x8).event.index = -1;
-        if ((param_1->event != (DLogEvent *)0x0) &&
-           (bVar5 = DLog_HashTableFind(&param_1->event->rowHashTable,
-                                       (param_2->field1_0x8).event.name,(int *)&param_2->field1_0x8)
-           , bVar5)) {
-          param_1->row = param_1->event->rows + (param_2->field1_0x8).event.index;
+        (cmd->field1_0x8).event.index = -1;
+        if ((context->event != (DLogEvent *)0x0) &&
+           (bVar5 = DLog_HashTableFind(&context->event->rowHashTable,(cmd->field1_0x8).event.name,
+                                       (int *)&cmd->field1_0x8), bVar5)) {
+          context->row = context->event->rows + (cmd->field1_0x8).event.index;
           return true;
         }
       }
       goto switchD_143776b55_caseD_3;
     }
     if (DVar4 == DLOG_CMD_ROW_ARRAY_END) {
-      param_1->rowArrayName[0] = '\0';
-      param_1->rowArrayName[1] = '\0';
-      param_1->rowArrayName[2] = '\0';
-      param_1->rowArrayName[3] = '\0';
-      param_1->rowArrayName[4] = '\0';
-      param_1->rowArrayName[5] = '\0';
-      param_1->rowArrayName[6] = '\0';
-      param_1->rowArrayName[7] = '\0';
-      param_1->rowArrayName[8] = '\0';
-      param_1->rowArrayName[9] = '\0';
-      param_1->rowArrayName[10] = '\0';
-      param_1->rowArrayName[0xb] = '\0';
-      param_1->rowArrayName[0xc] = '\0';
-      param_1->rowArrayName[0xd] = '\0';
-      param_1->rowArrayName[0xe] = '\0';
-      param_1->rowArrayName[0xf] = '\0';
-      param_1->rowArrayName[0x10] = '\0';
-      param_1->rowArrayName[0x11] = '\0';
-      param_1->rowArrayName[0x12] = '\0';
-      param_1->rowArrayName[0x13] = '\0';
-      param_1->rowArrayName[0x14] = '\0';
-      param_1->rowArrayName[0x15] = '\0';
-      param_1->rowArrayName[0x16] = '\0';
-      param_1->rowArrayName[0x17] = '\0';
-      param_1->rowArrayName[0x18] = '\0';
-      param_1->rowArrayName[0x19] = '\0';
-      param_1->rowArrayName[0x1a] = '\0';
-      param_1->rowArrayName[0x1b] = '\0';
-      param_1->rowArrayName[0x1c] = '\0';
-      param_1->rowArrayName[0x1d] = '\0';
-      param_1->rowArrayName[0x1e] = '\0';
-      param_1->rowArrayName[0x1f] = '\0';
-      param_1->rowArrayName[0x20] = '\0';
-      param_1->rowArrayName[0x21] = '\0';
-      param_1->rowArrayName[0x22] = '\0';
-      param_1->rowArrayName[0x23] = '\0';
-      param_1->rowArrayName[0x24] = '\0';
-      param_1->rowArrayName[0x25] = '\0';
-      param_1->rowArrayName[0x26] = '\0';
-      param_1->rowArrayName[0x27] = '\0';
-      param_1->rowArrayName[0x28] = '\0';
-      param_1->rowArrayName[0x29] = '\0';
-      param_1->rowArrayName[0x2a] = '\0';
-      param_1->rowArrayName[0x2b] = '\0';
-      param_1->rowArrayName[0x2c] = '\0';
-      param_1->rowArrayName[0x2d] = '\0';
-      param_1->rowArrayName[0x2e] = '\0';
-      param_1->rowArrayName[0x2f] = '\0';
-      param_1->rowArrayName[0x30] = '\0';
-      param_1->rowArrayName[0x31] = '\0';
-      param_1->rowArrayName[0x32] = '\0';
-      param_1->rowArrayName[0x33] = '\0';
-      param_1->rowArrayName[0x34] = '\0';
-      param_1->rowArrayName[0x35] = '\0';
-      param_1->rowArrayName[0x36] = '\0';
-      param_1->rowArrayName[0x37] = '\0';
-      param_1->rowArrayName[0x38] = '\0';
-      param_1->rowArrayName[0x39] = '\0';
-      param_1->rowArrayName[0x3a] = '\0';
-      param_1->rowArrayName[0x3b] = '\0';
-      param_1->rowArrayName[0x3c] = '\0';
-      param_1->rowArrayName[0x3d] = '\0';
-      param_1->rowArrayName[0x3e] = '\0';
-      param_1->rowArrayName[0x3f] = '\0';
+      context->rowArrayName[0] = '\0';
+      context->rowArrayName[1] = '\0';
+      context->rowArrayName[2] = '\0';
+      context->rowArrayName[3] = '\0';
+      context->rowArrayName[4] = '\0';
+      context->rowArrayName[5] = '\0';
+      context->rowArrayName[6] = '\0';
+      context->rowArrayName[7] = '\0';
+      context->rowArrayName[8] = '\0';
+      context->rowArrayName[9] = '\0';
+      context->rowArrayName[10] = '\0';
+      context->rowArrayName[0xb] = '\0';
+      context->rowArrayName[0xc] = '\0';
+      context->rowArrayName[0xd] = '\0';
+      context->rowArrayName[0xe] = '\0';
+      context->rowArrayName[0xf] = '\0';
+      context->rowArrayName[0x10] = '\0';
+      context->rowArrayName[0x11] = '\0';
+      context->rowArrayName[0x12] = '\0';
+      context->rowArrayName[0x13] = '\0';
+      context->rowArrayName[0x14] = '\0';
+      context->rowArrayName[0x15] = '\0';
+      context->rowArrayName[0x16] = '\0';
+      context->rowArrayName[0x17] = '\0';
+      context->rowArrayName[0x18] = '\0';
+      context->rowArrayName[0x19] = '\0';
+      context->rowArrayName[0x1a] = '\0';
+      context->rowArrayName[0x1b] = '\0';
+      context->rowArrayName[0x1c] = '\0';
+      context->rowArrayName[0x1d] = '\0';
+      context->rowArrayName[0x1e] = '\0';
+      context->rowArrayName[0x1f] = '\0';
+      context->rowArrayName[0x20] = '\0';
+      context->rowArrayName[0x21] = '\0';
+      context->rowArrayName[0x22] = '\0';
+      context->rowArrayName[0x23] = '\0';
+      context->rowArrayName[0x24] = '\0';
+      context->rowArrayName[0x25] = '\0';
+      context->rowArrayName[0x26] = '\0';
+      context->rowArrayName[0x27] = '\0';
+      context->rowArrayName[0x28] = '\0';
+      context->rowArrayName[0x29] = '\0';
+      context->rowArrayName[0x2a] = '\0';
+      context->rowArrayName[0x2b] = '\0';
+      context->rowArrayName[0x2c] = '\0';
+      context->rowArrayName[0x2d] = '\0';
+      context->rowArrayName[0x2e] = '\0';
+      context->rowArrayName[0x2f] = '\0';
+      context->rowArrayName[0x30] = '\0';
+      context->rowArrayName[0x31] = '\0';
+      context->rowArrayName[0x32] = '\0';
+      context->rowArrayName[0x33] = '\0';
+      context->rowArrayName[0x34] = '\0';
+      context->rowArrayName[0x35] = '\0';
+      context->rowArrayName[0x36] = '\0';
+      context->rowArrayName[0x37] = '\0';
+      context->rowArrayName[0x38] = '\0';
+      context->rowArrayName[0x39] = '\0';
+      context->rowArrayName[0x3a] = '\0';
+      context->rowArrayName[0x3b] = '\0';
+      context->rowArrayName[0x3c] = '\0';
+      context->rowArrayName[0x3d] = '\0';
+      context->rowArrayName[0x3e] = '\0';
+      context->rowArrayName[0x3f] = '\0';
       return true;
     }
     if (DVar4 == DLOG_CMD_ROW) {
-      if (param_1->rowArrayName[0] == '\0') {
-        iVar7 = param_1->position;
+      if (context->rowArrayName[0] == '\0') {
+        iVar7 = context->position;
         lVar8 = -1;
-        puVar3 = param_1->buffer;
-        (param_2->field1_0x8).event.name = (char *)(puVar3 + iVar7);
+        puVar3 = context->buffer;
+        (cmd->field1_0x8).event.name = (char *)(puVar3 + iVar7);
         do {
           lVar8 = lVar8 + 1;
         } while ((puVar3 + iVar7)[lVar8] != '\0');
-        param_1->position = param_1->position + (int)lVar8 + 1;
+        context->position = context->position + (int)lVar8 + 1;
       }
       else {
-        (param_2->field1_0x8).event.name = param_1->rowArrayName;
-        iVar7 = param_1->rowArrayIndex;
-        param_1->rowArrayIndex = iVar7 + 1;
-        (param_2->field1_0x8).row.arrayIndex = iVar7;
+        (cmd->field1_0x8).event.name = context->rowArrayName;
+        iVar7 = context->rowArrayIndex;
+        context->rowArrayIndex = iVar7 + 1;
+        (cmd->field1_0x8).row.arrayIndex = iVar7;
       }
       goto LAB_1437769e3;
     }
     if (DVar4 == DLOG_CMD_ROW_END) {
-      param_1->row = (DLogRow *)0x0;
+      context->row = (DLogRow *)0x0;
       return true;
     }
     if (DVar4 != DLOG_CMD_COLUMN) {
       if (DVar4 == DLOG_CMD_BREAK) goto switchD_143776b55_caseD_3;
       iVar7 = 0x18d;
-      pcVar11 = "\"Unhandled DLogType!\"";
+      exprString = "\"Unhandled DLogType!\"";
       bVar5 = true;
 LAB_143776c0b:
-      DLog_Assert(bVar5,pcVar11,
+      DLog_Assert(bVar5,exprString,
                   "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_context.cpp",
                   "DLog_GetNextCmd",iVar7);
       goto LAB_143776c1e;
     }
-    iVar7 = param_1->position;
+    iVar7 = context->position;
     lVar8 = -1;
-    puVar3 = param_1->buffer;
-    (param_2->field1_0x8).event.name = (char *)(puVar3 + iVar7);
+    puVar3 = context->buffer;
+    (cmd->field1_0x8).event.name = (char *)(puVar3 + iVar7);
     do {
       lVar8 = lVar8 + 1;
     } while ((puVar3 + iVar7)[lVar8] != '\0');
-    iVar7 = (int)lVar8 + param_1->position;
-    param_1->position = iVar7 + 1;
-    DVar2 = param_1->buffer[(longlong)iVar7 + 1];
-    (param_2->field1_0x8).column.type = DVar2 & 0x7f;
-    param_1->position = param_1->position + 1;
-    DLog_Assert((byte)((param_2->field1_0x8).column.type - DLOG_TYPE_OBJECT) < 0x10,
+    iVar7 = (int)lVar8 + context->position;
+    context->position = iVar7 + 1;
+    DVar2 = context->buffer[(longlong)iVar7 + 1];
+    (cmd->field1_0x8).column.type = DVar2 & 0x7f;
+    context->position = context->position + 1;
+    DLog_Assert((byte)((cmd->field1_0x8).column.type - DLOG_TYPE_OBJECT) < 0x10,
                 "cmd->column.type > DLOG_TYPE_INVALID && cmd->column.type < DLOG_TYPE_COUNT",
                 "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_context.cpp",
                 "DLog_GetNextCmd",0x134);
-    if (0xf < (byte)((param_2->field1_0x8).column.type - DLOG_TYPE_OBJECT)) goto LAB_143776c1e;
+    if (0xf < (byte)((cmd->field1_0x8).column.type - DLOG_TYPE_OBJECT)) goto LAB_143776c1e;
     if (pDVar6 != (DLogSchema *)0x0) {
-      (param_2->field1_0x8).event.index = -1;
-      if (param_1->row == (DLogRow *)0x0) {
-        if (param_1->event == (DLogEvent *)0x0) goto LAB_143776afb;
-        pDVar9 = &param_1->event->columnHashTable;
+      (cmd->field1_0x8).event.index = -1;
+      if (context->row == (DLogRow *)0x0) {
+        if (context->event == (DLogEvent *)0x0) goto LAB_143776afb;
+        table = &context->event->columnHashTable;
       }
       else {
-        pDVar9 = &param_1->row->columnHashTable;
+        table = &context->row->columnHashTable;
       }
-      DLog_HashTableFind(pDVar9,(param_2->field1_0x8).event.name,(int *)&param_2->field1_0x8);
+      DLog_HashTableFind(table,(cmd->field1_0x8).event.name,(int *)&cmd->field1_0x8);
     }
 LAB_143776afb:
-    (param_2->field1_0x8).column.arrayCount = -1;
-    uVar10 = 1;
-    iVar7 = param_1->position;
+    (cmd->field1_0x8).column.arrayCount = -1;
+    uVar9 = 1;
+    iVar7 = context->position;
     if ((char)DVar2 < '\0') {
-      (param_2->field1_0x8).column.arrayCount = *(int *)(param_1->buffer + iVar7);
-      param_1->position = param_1->position + 4;
-      iVar7 = param_1->position;
-      uVar10 = (param_2->field1_0x8).column.arrayCount;
+      (cmd->field1_0x8).column.arrayCount = *(int *)(context->buffer + iVar7);
+      context->position = context->position + 4;
+      iVar7 = context->position;
+      uVar9 = (cmd->field1_0x8).column.arrayCount;
     }
-    (param_2->field1_0x8).column.field4_0x18.u8 = param_1->buffer + iVar7;
-    switch((param_2->field1_0x8).column.type) {
+    (cmd->field1_0x8).column.field4_0x18.u8 = context->buffer + iVar7;
+    switch((cmd->field1_0x8).column.type) {
     case DLOG_TYPE_BOOL:
     case DLOG_TYPE_INT8:
     case DLOG_TYPE_UINT8:
-      param_1->position = param_1->position + uVar10;
+      context->position = context->position + uVar9;
       bVar5 = true;
       break;
     case DLOG_TYPE_FLOAT32:
     case DLOG_TYPE_INT32:
     case DLOG_TYPE_UINT32:
-      param_1->position = param_1->position + uVar10 * 4;
+      context->position = context->position + uVar9 * 4;
       bVar5 = true;
       break;
     case DLOG_TYPE_FLOAT64:
     case DLOG_TYPE_INT64:
     case DLOG_TYPE_UINT64:
-      param_1->position = param_1->position + uVar10 * 8;
+      context->position = context->position + uVar9 * 8;
       bVar5 = true;
       break;
     case DLOG_TYPE_INT16:
     case DLOG_TYPE_UINT16:
-      param_1->position = param_1->position + uVar10 * 2;
+      context->position = context->position + uVar9 * 2;
       bVar5 = true;
       break;
     case DLOG_TYPE_STRING:
-      if (0 < (int)uVar10) {
-        iVar7 = param_1->position;
-        uVar12 = (ulonglong)uVar10;
+      if (0 < (int)uVar9) {
+        iVar7 = context->position;
+        uVar10 = (ulonglong)uVar9;
         do {
           lVar8 = -1;
           do {
             lVar8 = lVar8 + 1;
-          } while (param_1->buffer[lVar8 + iVar7] != '\0');
+          } while (context->buffer[lVar8 + iVar7] != '\0');
           iVar7 = iVar7 + 1 + (int)lVar8;
-          param_1->position = iVar7;
-          uVar12 = uVar12 - 1;
-        } while (uVar12 != 0);
+          context->position = iVar7;
+          uVar10 = uVar10 - 1;
+        } while (uVar10 != 0);
         return true;
       }
     case DLOG_TYPE_NULL:
@@ -441,12 +440,12 @@ switchD_143776b55_caseD_3:
       bVar5 = true;
       break;
     case DLOG_TYPE_BYTES:
-      param_1->position = *(int *)(param_1->buffer + param_1->position) + 4 + param_1->position;
+      context->position = *(int *)(context->buffer + context->position) + 4 + context->position;
       bVar5 = true;
       break;
     default:
       iVar7 = 0x183;
-      pcVar11 = "false";
+      exprString = "false";
       bVar5 = false;
       goto LAB_143776c0b;
     }
@@ -461,106 +460,106 @@ LAB_143776c1e:
 
 // 143776D90  DLog_GetNextCmdType  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:406)
 
-bool __cdecl DLog_GetNextCmdType(DLogReadContext *param_1,DLogCmdType param_2)
+bool __cdecl DLog_GetNextCmdType(DLogReadContext *context,DLogCmdType type)
 
 {
   DLogCmdType DVar1;
   
-  DVar1 = DLog_PeekNextCmdType(param_1);
-  if (DVar1 != param_2) {
+  DVar1 = DLog_PeekNextCmdType(context);
+  if (DVar1 != type) {
     return false;
   }
   if (DVar1 == DLOG_CMD_EVENT_END) {
-    param_1->position = param_1->position + 1;
-    param_1->event = (DLogEvent *)0x0;
+    context->position = context->position + 1;
+    context->event = (DLogEvent *)0x0;
     return true;
   }
   if (DVar1 == DLOG_CMD_ROW_END) {
-    if (param_1->rowArrayName[0] == '\0') {
-      param_1->position = param_1->position + 1;
-      param_1->row = (DLogRow *)0x0;
+    if (context->rowArrayName[0] == '\0') {
+      context->position = context->position + 1;
+      context->row = (DLogRow *)0x0;
       return true;
     }
   }
-  else if ((DVar1 == DLOG_CMD_ROW_ARRAY_END) && (param_1->rowArrayName[0] != '\0')) {
-    param_1->rowArrayName[0] = '\0';
-    param_1->rowArrayName[1] = '\0';
-    param_1->rowArrayName[2] = '\0';
-    param_1->rowArrayName[3] = '\0';
-    param_1->rowArrayName[4] = '\0';
-    param_1->rowArrayName[5] = '\0';
-    param_1->rowArrayName[6] = '\0';
-    param_1->rowArrayName[7] = '\0';
-    param_1->rowArrayName[8] = '\0';
-    param_1->rowArrayName[9] = '\0';
-    param_1->rowArrayName[10] = '\0';
-    param_1->rowArrayName[0xb] = '\0';
-    param_1->rowArrayName[0xc] = '\0';
-    param_1->rowArrayName[0xd] = '\0';
-    param_1->rowArrayName[0xe] = '\0';
-    param_1->rowArrayName[0xf] = '\0';
-    param_1->rowArrayName[0x10] = '\0';
-    param_1->rowArrayName[0x11] = '\0';
-    param_1->rowArrayName[0x12] = '\0';
-    param_1->rowArrayName[0x13] = '\0';
-    param_1->rowArrayName[0x14] = '\0';
-    param_1->rowArrayName[0x15] = '\0';
-    param_1->rowArrayName[0x16] = '\0';
-    param_1->rowArrayName[0x17] = '\0';
-    param_1->rowArrayName[0x18] = '\0';
-    param_1->rowArrayName[0x19] = '\0';
-    param_1->rowArrayName[0x1a] = '\0';
-    param_1->rowArrayName[0x1b] = '\0';
-    param_1->rowArrayName[0x1c] = '\0';
-    param_1->rowArrayName[0x1d] = '\0';
-    param_1->rowArrayName[0x1e] = '\0';
-    param_1->rowArrayName[0x1f] = '\0';
-    param_1->rowArrayName[0x20] = '\0';
-    param_1->rowArrayName[0x21] = '\0';
-    param_1->rowArrayName[0x22] = '\0';
-    param_1->rowArrayName[0x23] = '\0';
-    param_1->rowArrayName[0x24] = '\0';
-    param_1->rowArrayName[0x25] = '\0';
-    param_1->rowArrayName[0x26] = '\0';
-    param_1->rowArrayName[0x27] = '\0';
-    param_1->rowArrayName[0x28] = '\0';
-    param_1->rowArrayName[0x29] = '\0';
-    param_1->rowArrayName[0x2a] = '\0';
-    param_1->rowArrayName[0x2b] = '\0';
-    param_1->rowArrayName[0x2c] = '\0';
-    param_1->rowArrayName[0x2d] = '\0';
-    param_1->rowArrayName[0x2e] = '\0';
-    param_1->rowArrayName[0x2f] = '\0';
-    param_1->rowArrayName[0x30] = '\0';
-    param_1->rowArrayName[0x31] = '\0';
-    param_1->rowArrayName[0x32] = '\0';
-    param_1->rowArrayName[0x33] = '\0';
-    param_1->rowArrayName[0x34] = '\0';
-    param_1->rowArrayName[0x35] = '\0';
-    param_1->rowArrayName[0x36] = '\0';
-    param_1->rowArrayName[0x37] = '\0';
-    param_1->rowArrayName[0x38] = '\0';
-    param_1->rowArrayName[0x39] = '\0';
-    param_1->rowArrayName[0x3a] = '\0';
-    param_1->rowArrayName[0x3b] = '\0';
-    param_1->rowArrayName[0x3c] = '\0';
-    param_1->rowArrayName[0x3d] = '\0';
-    param_1->rowArrayName[0x3e] = '\0';
-    param_1->rowArrayName[0x3f] = '\0';
-    param_1->row = (DLogRow *)0x0;
+  else if ((DVar1 == DLOG_CMD_ROW_ARRAY_END) && (context->rowArrayName[0] != '\0')) {
+    context->rowArrayName[0] = '\0';
+    context->rowArrayName[1] = '\0';
+    context->rowArrayName[2] = '\0';
+    context->rowArrayName[3] = '\0';
+    context->rowArrayName[4] = '\0';
+    context->rowArrayName[5] = '\0';
+    context->rowArrayName[6] = '\0';
+    context->rowArrayName[7] = '\0';
+    context->rowArrayName[8] = '\0';
+    context->rowArrayName[9] = '\0';
+    context->rowArrayName[10] = '\0';
+    context->rowArrayName[0xb] = '\0';
+    context->rowArrayName[0xc] = '\0';
+    context->rowArrayName[0xd] = '\0';
+    context->rowArrayName[0xe] = '\0';
+    context->rowArrayName[0xf] = '\0';
+    context->rowArrayName[0x10] = '\0';
+    context->rowArrayName[0x11] = '\0';
+    context->rowArrayName[0x12] = '\0';
+    context->rowArrayName[0x13] = '\0';
+    context->rowArrayName[0x14] = '\0';
+    context->rowArrayName[0x15] = '\0';
+    context->rowArrayName[0x16] = '\0';
+    context->rowArrayName[0x17] = '\0';
+    context->rowArrayName[0x18] = '\0';
+    context->rowArrayName[0x19] = '\0';
+    context->rowArrayName[0x1a] = '\0';
+    context->rowArrayName[0x1b] = '\0';
+    context->rowArrayName[0x1c] = '\0';
+    context->rowArrayName[0x1d] = '\0';
+    context->rowArrayName[0x1e] = '\0';
+    context->rowArrayName[0x1f] = '\0';
+    context->rowArrayName[0x20] = '\0';
+    context->rowArrayName[0x21] = '\0';
+    context->rowArrayName[0x22] = '\0';
+    context->rowArrayName[0x23] = '\0';
+    context->rowArrayName[0x24] = '\0';
+    context->rowArrayName[0x25] = '\0';
+    context->rowArrayName[0x26] = '\0';
+    context->rowArrayName[0x27] = '\0';
+    context->rowArrayName[0x28] = '\0';
+    context->rowArrayName[0x29] = '\0';
+    context->rowArrayName[0x2a] = '\0';
+    context->rowArrayName[0x2b] = '\0';
+    context->rowArrayName[0x2c] = '\0';
+    context->rowArrayName[0x2d] = '\0';
+    context->rowArrayName[0x2e] = '\0';
+    context->rowArrayName[0x2f] = '\0';
+    context->rowArrayName[0x30] = '\0';
+    context->rowArrayName[0x31] = '\0';
+    context->rowArrayName[0x32] = '\0';
+    context->rowArrayName[0x33] = '\0';
+    context->rowArrayName[0x34] = '\0';
+    context->rowArrayName[0x35] = '\0';
+    context->rowArrayName[0x36] = '\0';
+    context->rowArrayName[0x37] = '\0';
+    context->rowArrayName[0x38] = '\0';
+    context->rowArrayName[0x39] = '\0';
+    context->rowArrayName[0x3a] = '\0';
+    context->rowArrayName[0x3b] = '\0';
+    context->rowArrayName[0x3c] = '\0';
+    context->rowArrayName[0x3d] = '\0';
+    context->rowArrayName[0x3e] = '\0';
+    context->rowArrayName[0x3f] = '\0';
+    context->row = (DLogRow *)0x0;
   }
-  param_1->position = param_1->position + 1;
+  context->position = context->position + 1;
   return true;
 }
 
 
 // 143777730  DLog_PeekEventName  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:433)
 
-bool __cdecl DLog_PeekEventName(DLogContext *param_1,char **param_2)
+bool __cdecl DLog_PeekEventName(DLogContext *context,char **eventName)
 
 {
-  if ((*param_1->buffer & 0xf) == 1) {
-    *param_2 = (char *)(param_1->buffer + 1);
+  if ((*context->buffer & 0xf) == 1) {
+    *eventName = (char *)(context->buffer + 1);
     return true;
   }
   return false;
@@ -569,59 +568,59 @@ bool __cdecl DLog_PeekEventName(DLogContext *param_1,char **param_2)
 
 // 143776E60  DLog_GetNextEvent  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:445)
 
-bool __cdecl DLog_GetNextEvent(DLogReadContext *param_1,DLogContext *param_2,bool *param_3)
+bool __cdecl DLog_GetNextEvent(DLogReadContext *context,DLogContext *eventContext,bool *sampled)
 
 {
   bool bVar1;
   DLogCmdType DVar2;
   DLogCmd local_38;
   
-  DLog_Assert(param_1 != (DLogReadContext *)0x0,"context",
+  DLog_Assert(context != (DLogReadContext *)0x0,"context",
               "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_context.cpp",
               "DLog_GetNextEvent",0x1be);
-  DLog_Assert(param_2 != (DLogContext *)0x0,"eventContext",
+  DLog_Assert(eventContext != (DLogContext *)0x0,"eventContext",
               "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_context.cpp",
               "DLog_GetNextEvent",0x1bf);
-  DLog_Assert(param_3 != (bool *)0x0,"sampled",
+  DLog_Assert(sampled != (bool *)0x0,"sampled",
               "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_context.cpp",
               "DLog_GetNextEvent",0x1c0);
-  memset(param_2,0,0x160);
-  param_2->userId = param_1->userId;
-  if (param_1->position < param_1->bufferSize) {
-    param_2->buffer = param_1->buffer + param_1->position;
-    DLog_GetNextCmd(param_1,&local_38);
+  memset(eventContext,0,0x160);
+  eventContext->userId = context->userId;
+  if (context->position < context->bufferSize) {
+    eventContext->buffer = context->buffer + context->position;
+    DLog_GetNextCmd(context,&local_38);
     DLog_Assert(local_38.type == DLOG_CMD_EVENT,"cmd.type == DLOG_CMD_EVENT",
                 "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_context.cpp",
                 "DLog_GetNextEvent",0x1ce);
     if (local_38.type == DLOG_CMD_EVENT) {
-      *param_3 = local_38.field1_0x8.event.sampled;
-      bVar1 = DLog_GetNextCmdType(param_1,DLOG_CMD_EVENT_END);
+      *sampled = local_38.field1_0x8.event.sampled;
+      bVar1 = DLog_GetNextCmdType(context,DLOG_CMD_EVENT_END);
       while (!bVar1) {
-        DLog_GetNextCmd(param_1,&local_38);
+        DLog_GetNextCmd(context,&local_38);
         if (local_38.type != DLOG_CMD_COLUMN) {
           if (local_38.type == DLOG_CMD_ROW) {
-            bVar1 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_END);
+            bVar1 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_END);
             while (!bVar1) {
-              DLog_GetNextCmd(param_1,&local_38);
-              bVar1 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_END);
+              DLog_GetNextCmd(context,&local_38);
+              bVar1 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_END);
             }
           }
           else if (local_38.type == DLOG_CMD_ROW_ARRAY) {
-            bVar1 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_ARRAY_END);
+            bVar1 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_ARRAY_END);
             while (!bVar1) {
-              DLog_GetNextCmd(param_1,&local_38);
+              DLog_GetNextCmd(context,&local_38);
               DLog_Assert(local_38.type == DLOG_CMD_ROW,"cmd.type == DLOG_CMD_ROW",
                           "c:\\workspace\\iw8\\code_source\\external\\dlog\\src\\dlog\\dlog_context.cpp"
                           ,"DLog_GetNextEvent",0x1e6);
               if (local_38.type != DLOG_CMD_ROW) {
                 return false;
               }
-              bVar1 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_END);
+              bVar1 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_END);
               while (!bVar1) {
-                DLog_GetNextCmd(param_1,&local_38);
-                bVar1 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_END);
+                DLog_GetNextCmd(context,&local_38);
+                bVar1 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_END);
               }
-              bVar1 = DLog_GetNextCmdType(param_1,DLOG_CMD_ROW_ARRAY_END);
+              bVar1 = DLog_GetNextCmdType(context,DLOG_CMD_ROW_ARRAY_END);
             }
           }
           else if (local_38.type != DLOG_CMD_BREAK) {
@@ -629,13 +628,14 @@ bool __cdecl DLog_GetNextEvent(DLogReadContext *param_1,DLogContext *param_2,boo
             return false;
           }
         }
-        bVar1 = DLog_GetNextCmdType(param_1,DLOG_CMD_EVENT_END);
+        bVar1 = DLog_GetNextCmdType(context,DLOG_CMD_EVENT_END);
       }
     }
-    DVar2 = DLog_PeekNextCmdType(param_1);
+    DVar2 = DLog_PeekNextCmdType(context);
     if ((DVar2 == DLOG_CMD_INVALID) ||
-       (DVar2 = DLog_PeekNextCmdType(param_1), DVar2 == DLOG_CMD_EVENT)) {
-      param_2->position = (param_1->position - *(int *)&param_2->buffer) + *(int *)&param_1->buffer;
+       (DVar2 = DLog_PeekNextCmdType(context), DVar2 == DLOG_CMD_EVENT)) {
+      eventContext->position =
+           (context->position - *(int *)&eventContext->buffer) + *(int *)&context->buffer;
       return true;
     }
   }
@@ -645,67 +645,67 @@ bool __cdecl DLog_GetNextEvent(DLogReadContext *param_1,DLogContext *param_2,boo
 
 // 143776800  DLog_GetContextSize  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:523)
 
-int __cdecl DLog_GetContextSize(DLogContext *param_1)
+int __cdecl DLog_GetContextSize(DLogContext *context)
 
 {
-  if (param_1->error != DLOG_ERROR_NONE) {
+  if (context->error != DLOG_ERROR_NONE) {
     return 0;
   }
-  return param_1->position;
+  return context->position;
 }
 
 
 // 143777160  DLog_GetReadContextRemainingSize  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:533)
 
-int __cdecl DLog_GetReadContextRemainingSize(DLogReadContext *param_1)
+int __cdecl DLog_GetReadContextRemainingSize(DLogReadContext *context)
 
 {
-  if (param_1->error != DLOG_ERROR_NONE) {
+  if (context->error != DLOG_ERROR_NONE) {
     return 0;
   }
-  return param_1->bufferSize - param_1->position;
+  return context->bufferSize - context->position;
 }
 
 
 // 1437767E0  DLog_GetContextRemainingSize  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:543)
 
-int __cdecl DLog_GetContextRemainingSize(DLogContext *param_1)
+int __cdecl DLog_GetContextRemainingSize(DLogContext *context)
 
 {
-  if (param_1->error != DLOG_ERROR_NONE) {
+  if (context->error != DLOG_ERROR_NONE) {
     return 0;
   }
-  return param_1->bufferSize - param_1->position;
+  return context->bufferSize - context->position;
 }
 
 
 // 143776700  DLog_GetContextPath  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:553)
 
-void __cdecl DLog_GetContextPath(DLogContext *param_1,char *param_2,char *param_3,int param_4)
+void __cdecl DLog_GetContextPath(DLogContext *context,char *member,char *path,int pathSize)
 
 {
   ulong64 uVar1;
   ulong64 uVar2;
-  char *pcVar3;
+  char *dest;
   
-  uVar2 = (ulong64)param_4;
-  pcVar3 = param_3;
-  if (param_1 != (DLogContext *)0x0) {
-    if (param_1->eventName[0] != '\0') {
-      uVar1 = DLog_sprintf(param_3,uVar2,"%s");
-      pcVar3 = param_3 + uVar1;
+  uVar2 = (ulong64)pathSize;
+  dest = path;
+  if (context != (DLogContext *)0x0) {
+    if (context->eventName[0] != '\0') {
+      uVar1 = DLog_sprintf(path,uVar2,"%s");
+      dest = path + uVar1;
     }
-    if (param_1->rowName[0] != '\0') {
-      uVar1 = DLog_sprintf(pcVar3,(ulong64)(param_3 + (uVar2 - (longlong)pcVar3)),".%s");
-      pcVar3 = pcVar3 + uVar1;
+    if (context->rowName[0] != '\0') {
+      uVar1 = DLog_sprintf(dest,(ulong64)(path + (uVar2 - (longlong)dest)),".%s");
+      dest = dest + uVar1;
     }
   }
-  if (param_2 == (char *)0x0) {
-    *pcVar3 = '\0';
+  if (member == (char *)0x0) {
+    *dest = '\0';
   }
   else {
-    uVar2 = DLog_sprintf(pcVar3,(ulong64)(param_3 + (uVar2 - (longlong)pcVar3)),".%s");
-    pcVar3[uVar2] = '\0';
+    uVar2 = DLog_sprintf(dest,(ulong64)(path + (uVar2 - (longlong)dest)),".%s");
+    dest[uVar2] = '\0';
   }
   return;
 }
@@ -713,24 +713,24 @@ void __cdecl DLog_GetContextPath(DLogContext *param_1,char *param_2,char *param_
 
 // 143776370  DLog_FinalizeContext  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:575)
 
-bool __cdecl DLog_FinalizeContext(DLogContext *param_1)
+bool __cdecl DLog_FinalizeContext(DLogContext *context)
 
 {
-  if (param_1->error == DLOG_ERROR_NONE) {
-    if (param_1->rowName[0] == '\0') {
-      if (param_1->autoEndEvent != false) {
-        DLog_EndEvent(param_1);
+  if (context->error == DLOG_ERROR_NONE) {
+    if (context->rowName[0] == '\0') {
+      if (context->autoEndEvent != false) {
+        DLog_EndEvent(context);
       }
-      if (param_1->eventName[0] != '\0') {
+      if (context->eventName[0] != '\0') {
         DLog_ErrorUnexpected
-                  (param_1,(char *)0x0,"Unexpected FinalizeContext while context is inside an event"
+                  (context,(char *)0x0,"Unexpected FinalizeContext while context is inside an event"
                   );
         return false;
       }
       return true;
     }
     DLog_ErrorUnexpected
-              (param_1,(char *)0x0,"Unexpected FinalizeContext while context is inside a row");
+              (context,(char *)0x0,"Unexpected FinalizeContext while context is inside a row");
   }
   return false;
 }
@@ -738,20 +738,20 @@ bool __cdecl DLog_FinalizeContext(DLogContext *param_1)
 
 // 143776040  DLog_CreateContext  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:603)
 
-bool __cdecl DLog_CreateContext(DLogContext *param_1,ulong64 param_2,void *param_3,int param_4)
+bool __cdecl DLog_CreateContext(DLogContext *context,ulong64 userId,void *buffer,int bufferSize)
 
 {
-  memset(param_1,0,0x160);
-  param_1->buffer = param_3;
-  param_1->bufferSize = param_4;
-  param_1->userId = param_2;
+  memset(context,0,0x160);
+  context->buffer = buffer;
+  context->bufferSize = bufferSize;
+  context->userId = userId;
   return true;
 }
 
 
 // 143775860  DLog_BeginEvent  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:613)
 
-bool __cdecl DLog_BeginEvent(DLogContext *param_1,char *param_2)
+bool __cdecl DLog_BeginEvent(DLogContext *context,char *name)
 
 {
   code *pcVar1;
@@ -768,53 +768,53 @@ bool __cdecl DLog_BeginEvent(DLogContext *param_1,char *param_2)
   uint uVar12;
   ulonglong uVar13;
   ulonglong uVar14;
-  char *pcVar15;
+  char *msg;
   
   bVar3 = DLog_IsActive();
   if (!bVar3) {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
     return false;
   }
-  if (param_1->error == DLOG_ERROR_NONE) {
-    if (param_1->autoEndEvent != false) {
-      DLog_EndEvent(param_1);
+  if (context->error == DLOG_ERROR_NONE) {
+    if (context->autoEndEvent != false) {
+      DLog_EndEvent(context);
     }
-    param_1->autoEndEvent = false;
-    if (param_1->rowName[0] == '\0') {
-      if (param_1->eventName[0] == '\0') {
+    context->autoEndEvent = false;
+    if (context->rowName[0] == '\0') {
+      if (context->eventName[0] == '\0') {
         uVar14 = 0;
-        param_1->event = (DLogEvent *)0x0;
+        context->event = (DLogEvent *)0x0;
         pDVar6 = DLog_GetSchema();
         if (pDVar6 == (DLogSchema *)0x0) {
-          param_1->error = DLOG_ERROR_SCHEMA_NOT_AVAILABLE;
+          context->error = DLOG_ERROR_SCHEMA_NOT_AVAILABLE;
           return false;
         }
-        pDVar7 = DLog_FindEvent(pDVar6,param_2);
-        param_1->event = pDVar7;
+        pDVar7 = DLog_FindEvent(pDVar6,name);
+        context->event = pDVar7;
         if (pDVar7 == (DLogEvent *)0x0) {
           pDVar6 = DLog_GetSchema();
-          pDVar7 = DLog_FindEvent(pDVar6,param_2);
+          pDVar7 = DLog_FindEvent(pDVar6,name);
           if ((pDVar7 != (DLogEvent *)0x0) && (pDVar7->requireSchema != false)) {
-            DLog_ErrorEventRequiresSchema(param_1,param_2);
+            DLog_ErrorEventRequiresSchema(context,name);
             return false;
           }
         }
         bVar3 = true;
-        if ((param_1->event != (DLogEvent *)0x0) &&
-           (bVar3 = DLog_IsEventSampled(param_1->userId,param_1->event), !bVar3)) {
+        if ((context->event != (DLogEvent *)0x0) &&
+           (bVar3 = DLog_IsEventSampled(context->userId,context->event), !bVar3)) {
           uVar11 = uVar14;
           uVar13 = uVar14;
-          if (param_1->event->channelRefCount < 1) {
+          if (context->event->channelRefCount < 1) {
             return false;
           }
           while( true ) {
             DVar4 = DLog_GetEnv();
-            if (param_1->event->channelRefs->sample[uVar11 + (longlong)(int)DVar4] ==
+            if (context->event->channelRefs->sample[uVar11 + (longlong)(int)DVar4] ==
                 DLOG_SAMPLE_ALL) break;
             uVar12 = (int)uVar13 + 1;
             uVar11 = uVar11 + 0x18;
             uVar13 = (ulonglong)uVar12;
-            if (param_1->event->channelRefCount <= (int)uVar12) {
+            if (context->event->channelRefCount <= (int)uVar12) {
               return false;
             }
           }
@@ -823,30 +823,30 @@ bool __cdecl DLog_BeginEvent(DLogContext *param_1,char *param_2)
         if (bVar3 != false) {
           uVar10 = 0x81;
         }
-        if (0 < param_1->bufferSize - param_1->position) {
-          param_1->buffer[param_1->position] = uVar10;
+        if (0 < context->bufferSize - context->position) {
+          context->buffer[context->position] = uVar10;
           lVar8 = -1;
-          param_1->position = param_1->position + 1;
+          context->position = context->position + 1;
           do {
             lVar2 = lVar8 + 1;
             lVar8 = lVar8 + 1;
-          } while (param_2[lVar2] != '\0');
-          iVar5 = DLog_Write(param_1,param_2,(int)lVar8 + 1);
+          } while (name[lVar2] != '\0');
+          iVar5 = DLog_Write(context,name,(int)lVar8 + 1);
           if (iVar5 == 0) {
             return false;
           }
           uVar9 = DLog_EpochTime();
-          if (7 < param_1->bufferSize - param_1->position) {
-            *(ulong64 *)(param_1->buffer + param_1->position) = uVar9;
-            param_1->position = param_1->position + 8;
-            DLog_strcpy(param_1->eventName,0x40,param_2);
-            pDVar7 = param_1->event;
+          if (7 < context->bufferSize - context->position) {
+            *(ulong64 *)(context->buffer + context->position) = uVar9;
+            context->position = context->position + 8;
+            DLog_strcpy(context->eventName,0x40,name);
+            pDVar7 = context->event;
             if ((pDVar7 != (DLogEvent *)0x0) && (uVar11 = uVar14, 0 < pDVar7->rowCount)) {
               do {
                 pcVar1 = *(code **)((longlong)&pDVar7->rows->autoFill + uVar14);
                 if (pcVar1 != (code *)0x0) {
-                  (*pcVar1)(param_1);
-                  pDVar7 = param_1->event;
+                  (*pcVar1)(context);
+                  pDVar7 = context->event;
                 }
                 uVar12 = (int)uVar11 + 1;
                 uVar14 = uVar14 + 0x38;
@@ -856,15 +856,15 @@ bool __cdecl DLog_BeginEvent(DLogContext *param_1,char *param_2)
             return true;
           }
         }
-        DLog_ErrorOutOfMemory(param_1);
+        DLog_ErrorOutOfMemory(context);
         return false;
       }
-      pcVar15 = "Unexpected BeginEvent while context is inside an event";
+      msg = "Unexpected BeginEvent while context is inside an event";
     }
     else {
-      pcVar15 = "Unexpected BeginEvent while context is inside a row";
+      msg = "Unexpected BeginEvent while context is inside a row";
     }
-    DLog_ErrorUnexpected(param_1,param_2,pcVar15);
+    DLog_ErrorUnexpected(context,name,msg);
     return false;
   }
   return false;
@@ -873,33 +873,33 @@ bool __cdecl DLog_BeginEvent(DLogContext *param_1,char *param_2)
 
 // 143776170  DLog_EndEvent  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:731)
 
-bool __cdecl DLog_EndEvent(DLogContext *param_1)
+bool __cdecl DLog_EndEvent(DLogContext *context)
 
 {
   bool bVar1;
   
-  if (param_1->error == DLOG_ERROR_NONE) {
-    if (param_1->rowName[0] == '\0') {
-      if (param_1->eventName[0] == '\0') {
+  if (context->error == DLOG_ERROR_NONE) {
+    if (context->rowName[0] == '\0') {
+      if (context->eventName[0] == '\0') {
         DLog_ErrorUnexpected
-                  (param_1,(char *)0x0,"Unexpected EndEvent while context is not inside an event");
+                  (context,(char *)0x0,"Unexpected EndEvent while context is not inside an event");
         return false;
       }
-      if ((param_1->rowArrayName[0] != '\0') && (bVar1 = DLog_EndRowArray(param_1), !bVar1)) {
+      if ((context->rowArrayName[0] != '\0') && (bVar1 = DLog_EndRowArray(context), !bVar1)) {
         return false;
       }
-      if (0 < param_1->bufferSize - param_1->position) {
-        param_1->buffer[param_1->position] = '\x05';
-        param_1->position = param_1->position + 1;
-        param_1->event = (DLogEvent *)0x0;
-        param_1->eventName[0] = '\0';
-        param_1->autoEndEvent = false;
+      if (0 < context->bufferSize - context->position) {
+        context->buffer[context->position] = '\x05';
+        context->position = context->position + 1;
+        context->event = (DLogEvent *)0x0;
+        context->eventName[0] = '\0';
+        context->autoEndEvent = false;
         return true;
       }
-      DLog_ErrorOutOfMemory(param_1);
+      DLog_ErrorOutOfMemory(context);
       return false;
     }
-    DLog_ErrorUnexpected(param_1,(char *)0x0,"Unexpected EndEvent while context is inside a row");
+    DLog_ErrorUnexpected(context,(char *)0x0,"Unexpected EndEvent while context is inside a row");
   }
   return false;
 }
@@ -907,139 +907,139 @@ bool __cdecl DLog_EndEvent(DLogContext *param_1)
 
 // 143775B20  DLog_BeginRow  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:773)
 
-bool __cdecl DLog_BeginRow(DLogContext *param_1,char *param_2)
+bool __cdecl DLog_BeginRow(DLogContext *context,char *name)
 
 {
   char cVar1;
   char cVar2;
-  DLogEvent *pDVar3;
-  bool bVar4;
-  DLogRow *pDVar5;
-  char *pcVar6;
-  int iVar7;
+  DLogEvent *event;
+  bool bVar3;
+  DLogRow *pDVar4;
+  char *pcVar5;
+  int iVar6;
+  longlong lVar7;
   longlong lVar8;
-  longlong lVar9;
-  char *pcVar10;
+  char *pcVar9;
   
-  if (param_1->error != DLOG_ERROR_NONE) {
+  if (context->error != DLOG_ERROR_NONE) {
     return false;
   }
-  if (param_1->rowName[0] != '\0') {
-    pcVar10 = "Unexpected BeginRow while context is inside a row";
+  if (context->rowName[0] != '\0') {
+    pcVar9 = "Unexpected BeginRow while context is inside a row";
 LAB_143775b58:
-    DLog_ErrorUnexpected(param_1,param_2,pcVar10);
+    DLog_ErrorUnexpected(context,name,pcVar9);
     return false;
   }
-  if (param_1->eventName[0] == '\0') {
-    pcVar10 = "Unexpected BeginRow while context is not inside an event";
+  if (context->eventName[0] == '\0') {
+    pcVar9 = "Unexpected BeginRow while context is not inside an event";
     goto LAB_143775b58;
   }
-  pDVar3 = param_1->event;
-  pDVar5 = (DLogRow *)0x0;
-  lVar9 = -1;
-  if ((pDVar3 != (DLogEvent *)0x0) && ((pDVar3->columnCount != 0 || (pDVar3->rowCount != 0)))) {
-    pDVar5 = DLog_FindRow(pDVar3,param_2);
-    if (pDVar5 == (DLogRow *)0x0) {
-      DLog_ErrorNotAMember(param_1,param_2);
+  event = context->event;
+  pDVar4 = (DLogRow *)0x0;
+  lVar8 = -1;
+  if ((event != (DLogEvent *)0x0) && ((event->columnCount != 0 || (event->rowCount != 0)))) {
+    pDVar4 = DLog_FindRow(event,name);
+    if (pDVar4 == (DLogRow *)0x0) {
+      DLog_ErrorNotAMember(context,name);
       return false;
     }
-    pcVar10 = param_1->rowArrayName;
-    if (param_1->rowArrayName[0] == '\0') {
+    pcVar9 = context->rowArrayName;
+    if (context->rowArrayName[0] == '\0') {
 LAB_143775c11:
-      if (0 < pDVar5->arrayCount) {
-        pcVar6 = pDVar5->name;
-        if (param_1->error != DLOG_ERROR_NONE) {
+      if (0 < pDVar4->arrayCount) {
+        pcVar5 = pDVar4->name;
+        if (context->error != DLOG_ERROR_NONE) {
           return false;
         }
-        if (param_1->bufferSize - param_1->position < 1) goto LAB_143775c5f;
-        param_1->buffer[param_1->position] = '\x02';
-        param_1->position = param_1->position + 1;
-        lVar8 = lVar9;
+        if (context->bufferSize - context->position < 1) goto LAB_143775c5f;
+        context->buffer[context->position] = '\x02';
+        context->position = context->position + 1;
+        lVar7 = lVar8;
         do {
-          lVar8 = lVar8 + 1;
-        } while (pcVar6[lVar8] != '\0');
-        iVar7 = (int)lVar8 + 1;
-        if (param_1->bufferSize - param_1->position < iVar7) goto LAB_143775c5f;
-        memcpy(param_1->buffer + param_1->position,pcVar6,(longlong)iVar7);
-        param_1->position = param_1->position + iVar7;
-        if (iVar7 == 0) {
+          lVar7 = lVar7 + 1;
+        } while (pcVar5[lVar7] != '\0');
+        iVar6 = (int)lVar7 + 1;
+        if (context->bufferSize - context->position < iVar6) goto LAB_143775c5f;
+        memcpy(context->buffer + context->position,pcVar5,(longlong)iVar6);
+        context->position = context->position + iVar6;
+        if (iVar6 == 0) {
           return false;
         }
-        DLog_strcpy(pcVar10,0x40,pcVar6);
-        param_1->rowArrayIndex = 0;
+        DLog_strcpy(pcVar9,0x40,pcVar5);
+        context->rowArrayIndex = 0;
       }
     }
     else {
-      pcVar6 = pcVar10;
+      pcVar5 = pcVar9;
       do {
-        cVar1 = *pcVar6;
-        cVar2 = pcVar6[(longlong)pDVar5->name - (longlong)pcVar10];
+        cVar1 = *pcVar5;
+        cVar2 = pcVar5[(longlong)pDVar4->name - (longlong)pcVar9];
         if (cVar1 != cVar2) break;
-        pcVar6 = pcVar6 + 1;
+        pcVar5 = pcVar5 + 1;
       } while (cVar2 != '\0');
-      if ((cVar1 != cVar2) && (bVar4 = DLog_EndRowArray(param_1), !bVar4)) {
+      if ((cVar1 != cVar2) && (bVar3 = DLog_EndRowArray(context), !bVar3)) {
         return false;
       }
-      if (*pcVar10 == '\0') goto LAB_143775c11;
+      if (*pcVar9 == '\0') goto LAB_143775c11;
     }
-    lVar8 = (longlong)param_2 - (longlong)pcVar10;
+    lVar7 = (longlong)name - (longlong)pcVar9;
     do {
-      cVar1 = *pcVar10;
-      cVar2 = pcVar10[lVar8];
+      cVar1 = *pcVar9;
+      cVar2 = pcVar9[lVar7];
       if (cVar1 != cVar2) break;
-      pcVar10 = pcVar10 + 1;
+      pcVar9 = pcVar9 + 1;
     } while (cVar2 != '\0');
     if (cVar1 == cVar2) {
-      param_1->rowArrayIndex = param_1->rowArrayIndex + 1;
+      context->rowArrayIndex = context->rowArrayIndex + 1;
     }
   }
-  if (0 < param_1->bufferSize - param_1->position) {
-    param_1->buffer[param_1->position] = '\x03';
-    param_1->position = param_1->position + 1;
-    if (param_1->rowArrayName[0] == '\0') {
+  if (0 < context->bufferSize - context->position) {
+    context->buffer[context->position] = '\x03';
+    context->position = context->position + 1;
+    if (context->rowArrayName[0] == '\0') {
       do {
-        lVar8 = lVar9 + 1;
-        lVar9 = lVar9 + 1;
-      } while (param_2[lVar8] != '\0');
-      iVar7 = DLog_Write(param_1,param_2,(int)lVar9 + 1);
-      if (iVar7 == 0) {
+        lVar7 = lVar8 + 1;
+        lVar8 = lVar8 + 1;
+      } while (name[lVar7] != '\0');
+      iVar6 = DLog_Write(context,name,(int)lVar8 + 1);
+      if (iVar6 == 0) {
         return false;
       }
     }
-    param_1->row = pDVar5;
-    DLog_strcpy(param_1->rowName,0x40,param_2);
+    context->row = pDVar4;
+    DLog_strcpy(context->rowName,0x40,name);
     return true;
   }
 LAB_143775c5f:
-  DLog_ErrorOutOfMemory(param_1);
+  DLog_ErrorOutOfMemory(context);
   return false;
 }
 
 
 // 143776240  DLog_EndRow  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:847)
 
-bool __cdecl DLog_EndRow(DLogContext *param_1)
+bool __cdecl DLog_EndRow(DLogContext *context)
 
 {
-  if (param_1->error == DLOG_ERROR_NONE) {
-    if (param_1->rowName[0] != '\0') {
-      if (param_1->eventName[0] == '\0') {
+  if (context->error == DLOG_ERROR_NONE) {
+    if (context->rowName[0] != '\0') {
+      if (context->eventName[0] == '\0') {
         DLog_ErrorUnexpected
-                  (param_1,(char *)0x0,"Unexpected EndRow while context is not inside an event");
+                  (context,(char *)0x0,"Unexpected EndRow while context is not inside an event");
         return false;
       }
-      if (param_1->bufferSize - param_1->position < 1) {
-        DLog_ErrorOutOfMemory(param_1);
+      if (context->bufferSize - context->position < 1) {
+        DLog_ErrorOutOfMemory(context);
         return false;
       }
-      param_1->buffer[param_1->position] = '\a';
-      param_1->position = param_1->position + 1;
-      param_1->row = (DLogRow *)0x0;
-      param_1->rowName[0] = '\0';
-      param_1->column = (DLogColumn *)0x0;
+      context->buffer[context->position] = '\a';
+      context->position = context->position + 1;
+      context->row = (DLogRow *)0x0;
+      context->rowName[0] = '\0';
+      context->column = (DLogColumn *)0x0;
       return true;
     }
-    DLog_ErrorUnexpected(param_1,(char *)0x0,"Unexpected EndRow while context is not inside a row");
+    DLog_ErrorUnexpected(context,(char *)0x0,"Unexpected EndRow while context is not inside a row");
   }
   return false;
 }
@@ -1047,33 +1047,33 @@ bool __cdecl DLog_EndRow(DLogContext *param_1)
 
 // 143775DB0  DLog_BeginRowArray  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:880)
 
-bool __cdecl DLog_BeginRowArray(DLogContext *param_1,char *param_2)
+bool __cdecl DLog_BeginRowArray(DLogContext *context,char *name)
 
 {
   int iVar1;
   longlong lVar2;
   
-  if (param_1->error == DLOG_ERROR_NONE) {
-    if (0 < param_1->bufferSize - param_1->position) {
+  if (context->error == DLOG_ERROR_NONE) {
+    if (0 < context->bufferSize - context->position) {
       lVar2 = -1;
-      param_1->buffer[param_1->position] = '\x02';
-      param_1->position = param_1->position + 1;
+      context->buffer[context->position] = '\x02';
+      context->position = context->position + 1;
       do {
         lVar2 = lVar2 + 1;
-      } while (param_2[lVar2] != '\0');
+      } while (name[lVar2] != '\0');
       iVar1 = (int)lVar2 + 1;
-      if (iVar1 <= param_1->bufferSize - param_1->position) {
-        memcpy(param_1->buffer + param_1->position,param_2,(longlong)iVar1);
-        param_1->position = param_1->position + iVar1;
+      if (iVar1 <= context->bufferSize - context->position) {
+        memcpy(context->buffer + context->position,name,(longlong)iVar1);
+        context->position = context->position + iVar1;
         if (iVar1 == 0) {
           return false;
         }
-        DLog_strcpy(param_1->rowArrayName,0x40,param_2);
-        param_1->rowArrayIndex = 0;
+        DLog_strcpy(context->rowArrayName,0x40,name);
+        context->rowArrayIndex = 0;
         return true;
       }
     }
-    DLog_ErrorOutOfMemory(param_1);
+    DLog_ErrorOutOfMemory(context);
   }
   return false;
 }
@@ -1081,80 +1081,80 @@ bool __cdecl DLog_BeginRowArray(DLogContext *param_1,char *param_2)
 
 // 1437762F0  DLog_EndRowArray  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:905)
 
-bool __cdecl DLog_EndRowArray(DLogContext *param_1)
+bool __cdecl DLog_EndRowArray(DLogContext *context)
 
 {
-  if (param_1->error == DLOG_ERROR_NONE) {
-    if (0 < param_1->bufferSize - param_1->position) {
-      param_1->buffer[param_1->position] = '\x06';
-      param_1->position = param_1->position + 1;
-      param_1->rowArrayName[0] = '\0';
-      param_1->rowArrayName[1] = '\0';
-      param_1->rowArrayName[2] = '\0';
-      param_1->rowArrayName[3] = '\0';
-      param_1->rowArrayName[4] = '\0';
-      param_1->rowArrayName[5] = '\0';
-      param_1->rowArrayName[6] = '\0';
-      param_1->rowArrayName[7] = '\0';
-      param_1->rowArrayName[8] = '\0';
-      param_1->rowArrayName[9] = '\0';
-      param_1->rowArrayName[10] = '\0';
-      param_1->rowArrayName[0xb] = '\0';
-      param_1->rowArrayName[0xc] = '\0';
-      param_1->rowArrayName[0xd] = '\0';
-      param_1->rowArrayName[0xe] = '\0';
-      param_1->rowArrayName[0xf] = '\0';
-      param_1->rowArrayName[0x10] = '\0';
-      param_1->rowArrayName[0x11] = '\0';
-      param_1->rowArrayName[0x12] = '\0';
-      param_1->rowArrayName[0x13] = '\0';
-      param_1->rowArrayName[0x14] = '\0';
-      param_1->rowArrayName[0x15] = '\0';
-      param_1->rowArrayName[0x16] = '\0';
-      param_1->rowArrayName[0x17] = '\0';
-      param_1->rowArrayName[0x18] = '\0';
-      param_1->rowArrayName[0x19] = '\0';
-      param_1->rowArrayName[0x1a] = '\0';
-      param_1->rowArrayName[0x1b] = '\0';
-      param_1->rowArrayName[0x1c] = '\0';
-      param_1->rowArrayName[0x1d] = '\0';
-      param_1->rowArrayName[0x1e] = '\0';
-      param_1->rowArrayName[0x1f] = '\0';
-      param_1->rowArrayName[0x20] = '\0';
-      param_1->rowArrayName[0x21] = '\0';
-      param_1->rowArrayName[0x22] = '\0';
-      param_1->rowArrayName[0x23] = '\0';
-      param_1->rowArrayName[0x24] = '\0';
-      param_1->rowArrayName[0x25] = '\0';
-      param_1->rowArrayName[0x26] = '\0';
-      param_1->rowArrayName[0x27] = '\0';
-      param_1->rowArrayName[0x28] = '\0';
-      param_1->rowArrayName[0x29] = '\0';
-      param_1->rowArrayName[0x2a] = '\0';
-      param_1->rowArrayName[0x2b] = '\0';
-      param_1->rowArrayName[0x2c] = '\0';
-      param_1->rowArrayName[0x2d] = '\0';
-      param_1->rowArrayName[0x2e] = '\0';
-      param_1->rowArrayName[0x2f] = '\0';
-      param_1->rowArrayName[0x30] = '\0';
-      param_1->rowArrayName[0x31] = '\0';
-      param_1->rowArrayName[0x32] = '\0';
-      param_1->rowArrayName[0x33] = '\0';
-      param_1->rowArrayName[0x34] = '\0';
-      param_1->rowArrayName[0x35] = '\0';
-      param_1->rowArrayName[0x36] = '\0';
-      param_1->rowArrayName[0x37] = '\0';
-      param_1->rowArrayName[0x38] = '\0';
-      param_1->rowArrayName[0x39] = '\0';
-      param_1->rowArrayName[0x3a] = '\0';
-      param_1->rowArrayName[0x3b] = '\0';
-      param_1->rowArrayName[0x3c] = '\0';
-      param_1->rowArrayName[0x3d] = '\0';
-      param_1->rowArrayName[0x3e] = '\0';
-      param_1->rowArrayName[0x3f] = '\0';
+  if (context->error == DLOG_ERROR_NONE) {
+    if (0 < context->bufferSize - context->position) {
+      context->buffer[context->position] = '\x06';
+      context->position = context->position + 1;
+      context->rowArrayName[0] = '\0';
+      context->rowArrayName[1] = '\0';
+      context->rowArrayName[2] = '\0';
+      context->rowArrayName[3] = '\0';
+      context->rowArrayName[4] = '\0';
+      context->rowArrayName[5] = '\0';
+      context->rowArrayName[6] = '\0';
+      context->rowArrayName[7] = '\0';
+      context->rowArrayName[8] = '\0';
+      context->rowArrayName[9] = '\0';
+      context->rowArrayName[10] = '\0';
+      context->rowArrayName[0xb] = '\0';
+      context->rowArrayName[0xc] = '\0';
+      context->rowArrayName[0xd] = '\0';
+      context->rowArrayName[0xe] = '\0';
+      context->rowArrayName[0xf] = '\0';
+      context->rowArrayName[0x10] = '\0';
+      context->rowArrayName[0x11] = '\0';
+      context->rowArrayName[0x12] = '\0';
+      context->rowArrayName[0x13] = '\0';
+      context->rowArrayName[0x14] = '\0';
+      context->rowArrayName[0x15] = '\0';
+      context->rowArrayName[0x16] = '\0';
+      context->rowArrayName[0x17] = '\0';
+      context->rowArrayName[0x18] = '\0';
+      context->rowArrayName[0x19] = '\0';
+      context->rowArrayName[0x1a] = '\0';
+      context->rowArrayName[0x1b] = '\0';
+      context->rowArrayName[0x1c] = '\0';
+      context->rowArrayName[0x1d] = '\0';
+      context->rowArrayName[0x1e] = '\0';
+      context->rowArrayName[0x1f] = '\0';
+      context->rowArrayName[0x20] = '\0';
+      context->rowArrayName[0x21] = '\0';
+      context->rowArrayName[0x22] = '\0';
+      context->rowArrayName[0x23] = '\0';
+      context->rowArrayName[0x24] = '\0';
+      context->rowArrayName[0x25] = '\0';
+      context->rowArrayName[0x26] = '\0';
+      context->rowArrayName[0x27] = '\0';
+      context->rowArrayName[0x28] = '\0';
+      context->rowArrayName[0x29] = '\0';
+      context->rowArrayName[0x2a] = '\0';
+      context->rowArrayName[0x2b] = '\0';
+      context->rowArrayName[0x2c] = '\0';
+      context->rowArrayName[0x2d] = '\0';
+      context->rowArrayName[0x2e] = '\0';
+      context->rowArrayName[0x2f] = '\0';
+      context->rowArrayName[0x30] = '\0';
+      context->rowArrayName[0x31] = '\0';
+      context->rowArrayName[0x32] = '\0';
+      context->rowArrayName[0x33] = '\0';
+      context->rowArrayName[0x34] = '\0';
+      context->rowArrayName[0x35] = '\0';
+      context->rowArrayName[0x36] = '\0';
+      context->rowArrayName[0x37] = '\0';
+      context->rowArrayName[0x38] = '\0';
+      context->rowArrayName[0x39] = '\0';
+      context->rowArrayName[0x3a] = '\0';
+      context->rowArrayName[0x3b] = '\0';
+      context->rowArrayName[0x3c] = '\0';
+      context->rowArrayName[0x3d] = '\0';
+      context->rowArrayName[0x3e] = '\0';
+      context->rowArrayName[0x3f] = '\0';
       return true;
     }
-    DLog_ErrorOutOfMemory(param_1);
+    DLog_ErrorOutOfMemory(context);
   }
   return false;
 }
@@ -1162,7 +1162,7 @@ bool __cdecl DLog_EndRowArray(DLogContext *param_1)
 
 // 143775760  DLog_BeginArray  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:924)
 
-bool __cdecl DLog_BeginArray(DLogContext *param_1,char *param_2)
+bool __cdecl DLog_BeginArray(DLogContext *context,char *name)
 
 {
   bool bVar1;
@@ -1170,31 +1170,31 @@ bool __cdecl DLog_BeginArray(DLogContext *param_1,char *param_2)
   int iVar3;
   uchar *puVar4;
   
-  if (param_1->error == DLOG_ERROR_NONE) {
-    param_1->arrayColumn = param_1->column;
-    if (param_1->column == (DLogColumn *)0x0) {
-      pDVar2 = DLog_FindColumn(param_1,param_2);
-      param_1->arrayColumn = pDVar2;
+  if (context->error == DLOG_ERROR_NONE) {
+    context->arrayColumn = context->column;
+    if (context->column == (DLogColumn *)0x0) {
+      pDVar2 = DLog_FindColumn(context,name);
+      context->arrayColumn = pDVar2;
     }
-    bVar1 = DLog_WriteColumn(param_1,param_2,DLOG_TYPE_ARRAY);
+    bVar1 = DLog_WriteColumn(context,name,DLOG_TYPE_ARRAY);
     if (bVar1) {
-      iVar3 = param_1->position;
-      puVar4 = param_1->buffer;
-      param_1->arrayType = puVar4 + (longlong)iVar3 + -1;
-      if (param_1->arrayColumn != (DLogColumn *)0x0) {
-        puVar4[(longlong)iVar3 + -1] = (DLogType)param_1->arrayColumn->type | 0x80;
-        iVar3 = param_1->position;
-        puVar4 = param_1->buffer;
+      iVar3 = context->position;
+      puVar4 = context->buffer;
+      context->arrayType = puVar4 + (longlong)iVar3 + -1;
+      if (context->arrayColumn != (DLogColumn *)0x0) {
+        puVar4[(longlong)iVar3 + -1] = (DLogType)context->arrayColumn->type | 0x80;
+        iVar3 = context->position;
+        puVar4 = context->buffer;
       }
-      param_1->arraySize = (int *)(puVar4 + iVar3);
-      if (3 < param_1->bufferSize - iVar3) {
+      context->arraySize = (int *)(puVar4 + iVar3);
+      if (3 < context->bufferSize - iVar3) {
         *(int *)(puVar4 + iVar3) = 0;
-        param_1->position = param_1->position + 4;
-        DLog_strcpy(param_1->arrayName,0x40,param_2);
-        param_1->arrayIndex = 0;
+        context->position = context->position + 4;
+        DLog_strcpy(context->arrayName,0x40,name);
+        context->arrayIndex = 0;
         return true;
       }
-      DLog_ErrorOutOfMemory(param_1);
+      DLog_ErrorOutOfMemory(context);
     }
   }
   return false;
@@ -1203,34 +1203,34 @@ bool __cdecl DLog_BeginArray(DLogContext *param_1,char *param_2)
 
 // 143776110  DLog_EndArray  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:967)
 
-bool __cdecl DLog_EndArray(DLogContext *param_1)
+bool __cdecl DLog_EndArray(DLogContext *context)
 
 {
-  if (param_1->error != DLOG_ERROR_NONE) {
+  if (context->error != DLOG_ERROR_NONE) {
     return false;
   }
-  param_1->arrayColumn = (DLogColumn *)0x0;
-  param_1->arrayName[0] = '\0';
-  param_1->arrayType = (DLogType *)0x0;
-  *param_1->arraySize = param_1->arrayIndex;
-  param_1->arraySize = (int *)0x0;
-  param_1->arrayIndex = 0;
+  context->arrayColumn = (DLogColumn *)0x0;
+  context->arrayName[0] = '\0';
+  context->arrayType = (DLogType *)0x0;
+  *context->arraySize = context->arrayIndex;
+  context->arraySize = (int *)0x0;
+  context->arrayIndex = 0;
   return true;
 }
 
 
 // 143775F40  DLog_Break  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:985)
 
-bool __cdecl DLog_Break(DLogContext *param_1)
+bool __cdecl DLog_Break(DLogContext *context)
 
 {
-  if (param_1->error == DLOG_ERROR_NONE) {
-    if (0 < param_1->bufferSize - param_1->position) {
-      param_1->buffer[param_1->position] = '\b';
-      param_1->position = param_1->position + 1;
+  if (context->error == DLOG_ERROR_NONE) {
+    if (0 < context->bufferSize - context->position) {
+      context->buffer[context->position] = '\b';
+      context->position = context->position + 1;
       return true;
     }
-    DLog_ErrorOutOfMemory(param_1);
+    DLog_ErrorOutOfMemory(context);
   }
   return false;
 }
@@ -1238,13 +1238,13 @@ bool __cdecl DLog_Break(DLogContext *param_1)
 
 // 143777700  DLog_Null  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1002)
 
-bool __cdecl DLog_Null(DLogContext *param_1,char *param_2)
+bool __cdecl DLog_Null(DLogContext *context,char *name)
 
 {
   bool bVar1;
   
-  if (param_1->error == DLOG_ERROR_NONE) {
-    bVar1 = DLog_WriteColumn(param_1,param_2,DLOG_TYPE_NULL);
+  if (context->error == DLOG_ERROR_NONE) {
+    bVar1 = DLog_WriteColumn(context,name,DLOG_TYPE_NULL);
     if (bVar1) {
       return true;
     }
@@ -1255,20 +1255,20 @@ bool __cdecl DLog_Null(DLogContext *param_1,char *param_2)
 
 // 143775E90  DLog_Bool  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1018)
 
-bool __cdecl DLog_Bool(DLogContext *param_1,char *param_2,bool param_3)
+bool __cdecl DLog_Bool(DLogContext *context,char *name,bool value)
 
 {
   bool bVar1;
   
-  if (param_1->error == DLOG_ERROR_NONE) {
-    bVar1 = DLog_WriteColumn(param_1,param_2,DLOG_TYPE_BOOL);
+  if (context->error == DLOG_ERROR_NONE) {
+    bVar1 = DLog_WriteColumn(context,name,DLOG_TYPE_BOOL);
     if (bVar1) {
-      if (0 < param_1->bufferSize - param_1->position) {
-        param_1->buffer[param_1->position] = param_3;
-        param_1->position = param_1->position + 1;
+      if (0 < context->bufferSize - context->position) {
+        context->buffer[context->position] = value;
+        context->position = context->position + 1;
         return true;
       }
-      DLog_ErrorOutOfMemory(param_1);
+      DLog_ErrorOutOfMemory(context);
     }
   }
   return false;
@@ -1277,20 +1277,20 @@ bool __cdecl DLog_Bool(DLogContext *param_1,char *param_2,bool param_3)
 
 // 143777380  DLog_Int8  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1039)
 
-bool __cdecl DLog_Int8(DLogContext *param_1,char *param_2,schar param_3)
+bool __cdecl DLog_Int8(DLogContext *context,char *name,schar value)
 
 {
   bool bVar1;
   
-  if (param_1->error == DLOG_ERROR_NONE) {
-    bVar1 = DLog_WriteColumn(param_1,param_2,DLOG_TYPE_INT8);
+  if (context->error == DLOG_ERROR_NONE) {
+    bVar1 = DLog_WriteColumn(context,name,DLOG_TYPE_INT8);
     if (bVar1) {
-      if (0 < param_1->bufferSize - param_1->position) {
-        param_1->buffer[param_1->position] = param_3;
-        param_1->position = param_1->position + 1;
+      if (0 < context->bufferSize - context->position) {
+        context->buffer[context->position] = value;
+        context->position = context->position + 1;
         return true;
       }
-      DLog_ErrorOutOfMemory(param_1);
+      DLog_ErrorOutOfMemory(context);
     }
   }
   return false;
@@ -1299,20 +1299,20 @@ bool __cdecl DLog_Int8(DLogContext *param_1,char *param_2,schar param_3)
 
 // 143777180  DLog_Int16  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1060)
 
-bool __cdecl DLog_Int16(DLogContext *param_1,char *param_2,short param_3)
+bool __cdecl DLog_Int16(DLogContext *context,char *name,short value)
 
 {
   bool bVar1;
   
-  if (param_1->error == DLOG_ERROR_NONE) {
-    bVar1 = DLog_WriteColumn(param_1,param_2,DLOG_TYPE_INT16);
+  if (context->error == DLOG_ERROR_NONE) {
+    bVar1 = DLog_WriteColumn(context,name,DLOG_TYPE_INT16);
     if (bVar1) {
-      if (1 < param_1->bufferSize - param_1->position) {
-        *(short *)(param_1->buffer + param_1->position) = param_3;
-        param_1->position = param_1->position + 2;
+      if (1 < context->bufferSize - context->position) {
+        *(short *)(context->buffer + context->position) = value;
+        context->position = context->position + 2;
         return true;
       }
-      DLog_ErrorOutOfMemory(param_1);
+      DLog_ErrorOutOfMemory(context);
     }
   }
   return false;
@@ -1321,20 +1321,20 @@ bool __cdecl DLog_Int16(DLogContext *param_1,char *param_2,short param_3)
 
 // 143777230  DLog_Int32  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1081)
 
-bool __cdecl DLog_Int32(DLogContext *param_1,char *param_2,int param_3)
+bool __cdecl DLog_Int32(DLogContext *context,char *name,int value)
 
 {
   bool bVar1;
   
-  if (param_1->error == DLOG_ERROR_NONE) {
-    bVar1 = DLog_WriteColumn(param_1,param_2,DLOG_TYPE_INT32);
+  if (context->error == DLOG_ERROR_NONE) {
+    bVar1 = DLog_WriteColumn(context,name,DLOG_TYPE_INT32);
     if (bVar1) {
-      if (3 < param_1->bufferSize - param_1->position) {
-        *(int *)(param_1->buffer + param_1->position) = param_3;
-        param_1->position = param_1->position + 4;
+      if (3 < context->bufferSize - context->position) {
+        *(int *)(context->buffer + context->position) = value;
+        context->position = context->position + 4;
         return true;
       }
-      DLog_ErrorOutOfMemory(param_1);
+      DLog_ErrorOutOfMemory(context);
     }
   }
   return false;
@@ -1343,20 +1343,20 @@ bool __cdecl DLog_Int32(DLogContext *param_1,char *param_2,int param_3)
 
 // 1437772E0  DLog_Int64  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1102)
 
-bool __cdecl DLog_Int64(DLogContext *param_1,char *param_2,long64 param_3)
+bool __cdecl DLog_Int64(DLogContext *context,char *name,long64 value)
 
 {
   bool bVar1;
   
-  if (param_1->error == DLOG_ERROR_NONE) {
-    bVar1 = DLog_WriteColumn(param_1,param_2,DLOG_TYPE_INT64);
+  if (context->error == DLOG_ERROR_NONE) {
+    bVar1 = DLog_WriteColumn(context,name,DLOG_TYPE_INT64);
     if (bVar1) {
-      if (7 < param_1->bufferSize - param_1->position) {
-        *(long64 *)(param_1->buffer + param_1->position) = param_3;
-        param_1->position = param_1->position + 8;
+      if (7 < context->bufferSize - context->position) {
+        *(long64 *)(context->buffer + context->position) = value;
+        context->position = context->position + 8;
         return true;
       }
-      DLog_ErrorOutOfMemory(param_1);
+      DLog_ErrorOutOfMemory(context);
     }
   }
   return false;
@@ -1365,132 +1365,132 @@ bool __cdecl DLog_Int64(DLogContext *param_1,char *param_2,long64 param_3)
 
 // 143777430  DLog_Int  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1123)
 
-bool __cdecl DLog_Int(DLogContext *param_1,char *param_2,long64 param_3)
+bool __cdecl DLog_Int(DLogContext *context,char *name,long64 value)
 
 {
-  DLogType DVar1;
-  int iVar2;
-  bool bVar3;
-  int iVar4;
-  DLogColumn *pDVar5;
-  char *pcVar6;
-  char *pcVar7;
+  DLogType type;
+  int iVar1;
+  bool bVar2;
+  int iVar3;
+  DLogColumn *pDVar4;
+  char *found;
+  char *expected;
   
-  if (param_1->error != DLOG_ERROR_NONE) {
+  if (context->error != DLOG_ERROR_NONE) {
     return false;
   }
-  pDVar5 = DLog_FindColumn(param_1,param_2);
-  if (pDVar5 == (DLogColumn *)0x0) {
-    DLog_ErrorNotAMember(param_1,param_2);
+  pDVar4 = DLog_FindColumn(context,name);
+  if (pDVar4 == (DLogColumn *)0x0) {
+    DLog_ErrorNotAMember(context,name);
     return false;
   }
-  DVar1 = (DLogType)pDVar5->type;
-  bVar3 = DLog_IsDLogTypeInt(DVar1);
-  if (!bVar3) {
-    pcVar6 = DLog_TypeToString(DLOG_TYPE_INT64);
-    pcVar7 = DLog_TypeToString(DVar1);
-    DLog_ErrorTypeMismatch(param_1,param_2,pcVar7,pcVar6);
+  type = (DLogType)pDVar4->type;
+  bVar2 = DLog_IsDLogTypeInt(type);
+  if (!bVar2) {
+    found = DLog_TypeToString(DLOG_TYPE_INT64);
+    expected = DLog_TypeToString(type);
+    DLog_ErrorTypeMismatch(context,name,expected,found);
     return false;
   }
-  bVar3 = DLog_WriteColumn(param_1,param_2,DVar1);
-  if (!bVar3) {
+  bVar2 = DLog_WriteColumn(context,name,type);
+  if (!bVar2) {
     return false;
   }
-  if (DVar1 == DLOG_TYPE_INT8) {
-    if (0xff < param_3 + 0x80U) {
-      DLog_ErrorIntRange(param_1,param_2,param_3,DLOG_TYPE_INT8);
+  if (type == DLOG_TYPE_INT8) {
+    if (0xff < value + 0x80U) {
+      DLog_ErrorIntRange(context,name,value,DLOG_TYPE_INT8);
       return false;
     }
 LAB_1437774d7:
-    if (0 < param_1->bufferSize - param_1->position) {
-      param_1->buffer[param_1->position] = (uchar)param_3;
-      param_1->position = param_1->position + 1;
+    if (0 < context->bufferSize - context->position) {
+      context->buffer[context->position] = (uchar)value;
+      context->position = context->position + 1;
       return true;
     }
   }
   else {
-    if (DVar1 == DLOG_TYPE_INT16) {
-      if (0xffff < param_3 + 0x8000U) {
-        DLog_ErrorIntRange(param_1,param_2,param_3,DLOG_TYPE_INT16);
+    if (type == DLOG_TYPE_INT16) {
+      if (0xffff < value + 0x8000U) {
+        DLog_ErrorIntRange(context,name,value,DLOG_TYPE_INT16);
         return false;
       }
 LAB_143777525:
-      if (1 < param_1->bufferSize - param_1->position) {
-        *(short *)(param_1->buffer + param_1->position) = (short)param_3;
-        param_1->position = param_1->position + 2;
+      if (1 < context->bufferSize - context->position) {
+        *(short *)(context->buffer + context->position) = (short)value;
+        context->position = context->position + 2;
         return true;
       }
       goto LAB_1437775ff;
     }
-    if (DVar1 == DLOG_TYPE_INT32) {
-      if (0xffffffff < param_3 + 0x80000000U) {
-        DLog_ErrorIntRange(param_1,param_2,param_3,DLOG_TYPE_INT32);
+    if (type == DLOG_TYPE_INT32) {
+      if (0xffffffff < value + 0x80000000U) {
+        DLog_ErrorIntRange(context,name,value,DLOG_TYPE_INT32);
         return false;
       }
-      iVar2 = param_1->position;
-      iVar4 = param_1->bufferSize - iVar2;
+      iVar1 = context->position;
+      iVar3 = context->bufferSize - iVar1;
 joined_r0x0001437775fd:
-      if (3 < iVar4) {
-        *(int *)(param_1->buffer + iVar2) = (int)param_3;
-        param_1->position = param_1->position + 4;
+      if (3 < iVar3) {
+        *(int *)(context->buffer + iVar1) = (int)value;
+        context->position = context->position + 4;
         return true;
       }
       goto LAB_1437775ff;
     }
-    if (DVar1 == DLOG_TYPE_INT64) {
-      iVar2 = param_1->position;
-      iVar4 = param_1->bufferSize - iVar2;
+    if (type == DLOG_TYPE_INT64) {
+      iVar1 = context->position;
+      iVar3 = context->bufferSize - iVar1;
     }
     else {
-      if (DVar1 == DLOG_TYPE_UINT8) goto LAB_1437774d7;
-      if (DVar1 == DLOG_TYPE_UINT16) goto LAB_143777525;
-      if (DVar1 == DLOG_TYPE_UINT32) {
-        iVar2 = param_1->position;
-        iVar4 = param_1->bufferSize - iVar2;
+      if (type == DLOG_TYPE_UINT8) goto LAB_1437774d7;
+      if (type == DLOG_TYPE_UINT16) goto LAB_143777525;
+      if (type == DLOG_TYPE_UINT32) {
+        iVar1 = context->position;
+        iVar3 = context->bufferSize - iVar1;
         goto joined_r0x0001437775fd;
       }
-      if (DVar1 != DLOG_TYPE_UINT64) {
-        if (DVar1 != DLOG_TYPE_BOOL) {
+      if (type != DLOG_TYPE_UINT64) {
+        if (type != DLOG_TYPE_BOOL) {
           return true;
         }
-        if (0 < param_1->bufferSize - param_1->position) {
-          param_1->buffer[param_1->position] = param_3 != 0;
-          param_1->position = param_1->position + 1;
+        if (0 < context->bufferSize - context->position) {
+          context->buffer[context->position] = value != 0;
+          context->position = context->position + 1;
           return true;
         }
         goto LAB_1437775ff;
       }
-      iVar2 = param_1->position;
-      iVar4 = param_1->bufferSize - iVar2;
+      iVar1 = context->position;
+      iVar3 = context->bufferSize - iVar1;
     }
-    if (7 < iVar4) {
-      *(long64 *)(param_1->buffer + iVar2) = param_3;
-      param_1->position = param_1->position + 8;
+    if (7 < iVar3) {
+      *(long64 *)(context->buffer + iVar1) = value;
+      context->position = context->position + 8;
       return true;
     }
   }
 LAB_1437775ff:
-  DLog_ErrorOutOfMemory(param_1);
+  DLog_ErrorOutOfMemory(context);
   return false;
 }
 
 
 // 143777D00  DLog_UInt8  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1261)
 
-bool __cdecl DLog_UInt8(DLogContext *param_1,char *param_2,uchar param_3)
+bool __cdecl DLog_UInt8(DLogContext *context,char *name,uchar value)
 
 {
   bool bVar1;
   
-  if (param_1->error == DLOG_ERROR_NONE) {
-    bVar1 = DLog_WriteColumn(param_1,param_2,DLOG_TYPE_UINT8);
+  if (context->error == DLOG_ERROR_NONE) {
+    bVar1 = DLog_WriteColumn(context,name,DLOG_TYPE_UINT8);
     if (bVar1) {
-      if (0 < param_1->bufferSize - param_1->position) {
-        param_1->buffer[param_1->position] = param_3;
-        param_1->position = param_1->position + 1;
+      if (0 < context->bufferSize - context->position) {
+        context->buffer[context->position] = value;
+        context->position = context->position + 1;
         return true;
       }
-      DLog_ErrorOutOfMemory(param_1);
+      DLog_ErrorOutOfMemory(context);
     }
   }
   return false;
@@ -1499,20 +1499,20 @@ bool __cdecl DLog_UInt8(DLogContext *param_1,char *param_2,uchar param_3)
 
 // 143777B00  DLog_UInt16  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1282)
 
-bool __cdecl DLog_UInt16(DLogContext *param_1,char *param_2,ushort param_3)
+bool __cdecl DLog_UInt16(DLogContext *context,char *name,ushort value)
 
 {
   bool bVar1;
   
-  if (param_1->error == DLOG_ERROR_NONE) {
-    bVar1 = DLog_WriteColumn(param_1,param_2,DLOG_TYPE_UINT16);
+  if (context->error == DLOG_ERROR_NONE) {
+    bVar1 = DLog_WriteColumn(context,name,DLOG_TYPE_UINT16);
     if (bVar1) {
-      if (1 < param_1->bufferSize - param_1->position) {
-        *(ushort *)(param_1->buffer + param_1->position) = param_3;
-        param_1->position = param_1->position + 2;
+      if (1 < context->bufferSize - context->position) {
+        *(ushort *)(context->buffer + context->position) = value;
+        context->position = context->position + 2;
         return true;
       }
-      DLog_ErrorOutOfMemory(param_1);
+      DLog_ErrorOutOfMemory(context);
     }
   }
   return false;
@@ -1521,20 +1521,20 @@ bool __cdecl DLog_UInt16(DLogContext *param_1,char *param_2,ushort param_3)
 
 // 143777BB0  DLog_UInt32  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1303)
 
-bool __cdecl DLog_UInt32(DLogContext *param_1,char *param_2,uint param_3)
+bool __cdecl DLog_UInt32(DLogContext *context,char *name,uint value)
 
 {
   bool bVar1;
   
-  if (param_1->error == DLOG_ERROR_NONE) {
-    bVar1 = DLog_WriteColumn(param_1,param_2,DLOG_TYPE_UINT32);
+  if (context->error == DLOG_ERROR_NONE) {
+    bVar1 = DLog_WriteColumn(context,name,DLOG_TYPE_UINT32);
     if (bVar1) {
-      if (3 < param_1->bufferSize - param_1->position) {
-        *(uint *)(param_1->buffer + param_1->position) = param_3;
-        param_1->position = param_1->position + 4;
+      if (3 < context->bufferSize - context->position) {
+        *(uint *)(context->buffer + context->position) = value;
+        context->position = context->position + 4;
         return true;
       }
-      DLog_ErrorOutOfMemory(param_1);
+      DLog_ErrorOutOfMemory(context);
     }
   }
   return false;
@@ -1543,20 +1543,20 @@ bool __cdecl DLog_UInt32(DLogContext *param_1,char *param_2,uint param_3)
 
 // 143777C60  DLog_UInt64  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1324)
 
-bool __cdecl DLog_UInt64(DLogContext *param_1,char *param_2,ulong64 param_3)
+bool __cdecl DLog_UInt64(DLogContext *context,char *name,ulong64 value)
 
 {
   bool bVar1;
   
-  if (param_1->error == DLOG_ERROR_NONE) {
-    bVar1 = DLog_WriteColumn(param_1,param_2,DLOG_TYPE_UINT64);
+  if (context->error == DLOG_ERROR_NONE) {
+    bVar1 = DLog_WriteColumn(context,name,DLOG_TYPE_UINT64);
     if (bVar1) {
-      if (7 < param_1->bufferSize - param_1->position) {
-        *(ulong64 *)(param_1->buffer + param_1->position) = param_3;
-        param_1->position = param_1->position + 8;
+      if (7 < context->bufferSize - context->position) {
+        *(ulong64 *)(context->buffer + context->position) = value;
+        context->position = context->position + 8;
         return true;
       }
-      DLog_ErrorOutOfMemory(param_1);
+      DLog_ErrorOutOfMemory(context);
     }
   }
   return false;
@@ -1565,20 +1565,20 @@ bool __cdecl DLog_UInt64(DLogContext *param_1,char *param_2,ulong64 param_3)
 
 // 1437763F0  DLog_Float32  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1345)
 
-bool __cdecl DLog_Float32(DLogContext *param_1,char *param_2,float param_3)
+bool __cdecl DLog_Float32(DLogContext *context,char *name,float value)
 
 {
   bool bVar1;
   
-  if (param_1->error == DLOG_ERROR_NONE) {
-    bVar1 = DLog_WriteColumn(param_1,param_2,DLOG_TYPE_FLOAT32);
+  if (context->error == DLOG_ERROR_NONE) {
+    bVar1 = DLog_WriteColumn(context,name,DLOG_TYPE_FLOAT32);
     if (bVar1) {
-      if (3 < param_1->bufferSize - param_1->position) {
-        *(float *)(param_1->buffer + param_1->position) = param_3;
-        param_1->position = param_1->position + 4;
+      if (3 < context->bufferSize - context->position) {
+        *(float *)(context->buffer + context->position) = value;
+        context->position = context->position + 4;
         return true;
       }
-      DLog_ErrorOutOfMemory(param_1);
+      DLog_ErrorOutOfMemory(context);
     }
   }
   return false;
@@ -1587,20 +1587,20 @@ bool __cdecl DLog_Float32(DLogContext *param_1,char *param_2,float param_3)
 
 // 143776490  DLog_Float64  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1366)
 
-bool __cdecl DLog_Float64(DLogContext *param_1,char *param_2,double param_3)
+bool __cdecl DLog_Float64(DLogContext *context,char *name,double value)
 
 {
   bool bVar1;
   
-  if (param_1->error == DLOG_ERROR_NONE) {
-    bVar1 = DLog_WriteColumn(param_1,param_2,DLOG_TYPE_FLOAT64);
+  if (context->error == DLOG_ERROR_NONE) {
+    bVar1 = DLog_WriteColumn(context,name,DLOG_TYPE_FLOAT64);
     if (bVar1) {
-      if (7 < param_1->bufferSize - param_1->position) {
-        *(double *)(param_1->buffer + param_1->position) = param_3;
-        param_1->position = param_1->position + 8;
+      if (7 < context->bufferSize - context->position) {
+        *(double *)(context->buffer + context->position) = value;
+        context->position = context->position + 8;
         return true;
       }
-      DLog_ErrorOutOfMemory(param_1);
+      DLog_ErrorOutOfMemory(context);
     }
   }
   return false;
@@ -1609,55 +1609,55 @@ bool __cdecl DLog_Float64(DLogContext *param_1,char *param_2,double param_3)
 
 // 143776530  DLog_Float  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1387)
 
-bool __cdecl DLog_Float(DLogContext *param_1,char *param_2,double param_3)
+bool __cdecl DLog_Float(DLogContext *context,char *name,double value)
 
 {
-  DLogType DVar1;
-  bool bVar2;
-  DLogColumn *pDVar3;
-  char *pcVar4;
-  char *pcVar5;
-  double dVar6;
-  double dVar7;
+  DLogType type;
+  bool bVar1;
+  DLogColumn *pDVar2;
+  char *found;
+  char *expected;
+  double dVar3;
+  double dVar4;
   
-  if (param_1->error == DLOG_ERROR_NONE) {
-    dVar7 = param_3;
-    pDVar3 = DLog_FindColumn(param_1,param_2);
-    if (pDVar3 == (DLogColumn *)0x0) {
-      DLog_ErrorNotAMember(param_1,param_2);
+  if (context->error == DLOG_ERROR_NONE) {
+    dVar4 = value;
+    pDVar2 = DLog_FindColumn(context,name);
+    if (pDVar2 == (DLogColumn *)0x0) {
+      DLog_ErrorNotAMember(context,name);
     }
     else {
-      DVar1 = (DLogType)pDVar3->type;
-      bVar2 = DLog_IsDLogTypeInt(DVar1);
-      if (bVar2) {
-        dVar6 = (double)rint(dVar7);
-        if (dVar6 == dVar7) {
-          bVar2 = DLog_Int(param_1,param_2,(longlong)dVar6);
-          return bVar2;
+      type = (DLogType)pDVar2->type;
+      bVar1 = DLog_IsDLogTypeInt(type);
+      if (bVar1) {
+        dVar3 = (double)rint(dVar4);
+        if (dVar3 == dVar4) {
+          bVar1 = DLog_Int(context,name,(longlong)dVar3);
+          return bVar1;
         }
       }
-      if (1 < (byte)(DVar1 - DLOG_TYPE_FLOAT32)) {
-        pcVar4 = DLog_TypeToString(DLOG_TYPE_FLOAT64);
-        pcVar5 = DLog_TypeToString(DVar1);
-        DLog_ErrorTypeMismatch(param_1,param_2,pcVar5,pcVar4);
+      if (1 < (byte)(type - DLOG_TYPE_FLOAT32)) {
+        found = DLog_TypeToString(DLOG_TYPE_FLOAT64);
+        expected = DLog_TypeToString(type);
+        DLog_ErrorTypeMismatch(context,name,expected,found);
         return false;
       }
-      bVar2 = DLog_WriteColumn(param_1,param_2,DVar1);
-      if (bVar2) {
-        if (DVar1 == DLOG_TYPE_FLOAT32) {
-          if (3 < param_1->bufferSize - param_1->position) {
-            *(float *)(param_1->buffer + param_1->position) = (float)dVar7;
-            param_1->position = param_1->position + 4;
+      bVar1 = DLog_WriteColumn(context,name,type);
+      if (bVar1) {
+        if (type == DLOG_TYPE_FLOAT32) {
+          if (3 < context->bufferSize - context->position) {
+            *(float *)(context->buffer + context->position) = (float)dVar4;
+            context->position = context->position + 4;
             return true;
           }
 LAB_14377665f:
-          DLog_ErrorOutOfMemory(param_1);
+          DLog_ErrorOutOfMemory(context);
           return false;
         }
-        if (DVar1 == DLOG_TYPE_FLOAT64) {
-          if (param_1->bufferSize - param_1->position < 8) goto LAB_14377665f;
-          *(double *)(param_1->buffer + param_1->position) = param_3;
-          param_1->position = param_1->position + 8;
+        if (type == DLOG_TYPE_FLOAT64) {
+          if (context->bufferSize - context->position < 8) goto LAB_14377665f;
+          *(double *)(context->buffer + context->position) = value;
+          context->position = context->position + 8;
         }
         return true;
       }
@@ -1669,7 +1669,7 @@ LAB_14377665f:
 
 // 1437777E0  DLog_String  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1444)
 
-bool __cdecl DLog_String(DLogContext *param_1,char *param_2,char *param_3,bool param_4)
+bool __cdecl DLog_String(DLogContext *context,char *name,char *value,bool coerce)
 
 {
   DLogEvent *pDVar1;
@@ -1677,45 +1677,45 @@ bool __cdecl DLog_String(DLogContext *param_1,char *param_2,char *param_3,bool p
   bool bVar3;
   int iVar4;
   DLogColumn *pDVar5;
-  long64 lVar6;
-  longlong lVar7;
+  long64 value_00;
+  longlong lVar6;
   int local_res8 [2];
   
-  if (param_1->error != DLOG_ERROR_NONE) {
+  if (context->error != DLOG_ERROR_NONE) {
     return false;
   }
-  pDVar1 = param_1->event;
+  pDVar1 = context->event;
   if (((pDVar1 != (DLogEvent *)0x0) && ((pDVar1->columnCount != 0 || (pDVar1->rowCount != 0)))) ||
-     (param_1->row != (DLogRow *)0x0)) {
-    pDVar5 = DLog_FindColumn(param_1,param_2);
+     (context->row != (DLogRow *)0x0)) {
+    pDVar5 = DLog_FindColumn(context,name);
     if (pDVar5 == (DLogColumn *)0x0) {
-      DLog_ErrorNotAMember(param_1,param_2);
+      DLog_ErrorNotAMember(context,name);
       return false;
     }
-    if ((param_4) && (pDVar5->type == 0xe)) {
-      lVar6 = strtoull(param_3,0,0x10);
-      bVar3 = DLog_Int(param_1,param_2,lVar6);
+    if ((coerce) && (pDVar5->type == 0xe)) {
+      value_00 = strtoull(value,0,0x10);
+      bVar3 = DLog_Int(context,name,value_00);
       return bVar3;
     }
     if (pDVar5->enumRef != (DLogEnum *)0x0) {
       local_res8[0] = 0;
-      bVar3 = DLog_HashTableFind(&pDVar5->enumRef->values,param_3,local_res8);
+      bVar3 = DLog_HashTableFind(&pDVar5->enumRef->values,value,local_res8);
       if (!bVar3) {
-        DLog_Error(param_1,param_2,"Invalid enum name","\'%s\' is not valid for enum \'%s\'\n");
+        DLog_Error(context,name,"Invalid enum name","\'%s\' is not valid for enum \'%s\'\n");
         return false;
       }
-      bVar3 = DLog_Int(param_1,param_2,(longlong)local_res8[0]);
+      bVar3 = DLog_Int(context,name,(longlong)local_res8[0]);
       return bVar3;
     }
   }
-  bVar3 = DLog_WriteColumn(param_1,param_2,DLOG_TYPE_STRING);
+  bVar3 = DLog_WriteColumn(context,name,DLOG_TYPE_STRING);
   if (bVar3) {
-    lVar7 = -1;
+    lVar6 = -1;
     do {
-      lVar2 = lVar7 + 1;
-      lVar7 = lVar7 + 1;
-    } while (param_3[lVar2] != '\0');
-    iVar4 = DLog_Write(param_1,param_3,(int)lVar7 + 1);
+      lVar2 = lVar6 + 1;
+      lVar6 = lVar6 + 1;
+    } while (value[lVar2] != '\0');
+    iVar4 = DLog_Write(context,value,(int)lVar6 + 1);
     if (iVar4 != 0) {
       return true;
     }
@@ -1726,22 +1726,22 @@ bool __cdecl DLog_String(DLogContext *param_1,char *param_2,char *param_3,bool p
 
 // 143775F90  DLog_Bytes  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1497)
 
-bool __cdecl DLog_Bytes(DLogContext *param_1,char *param_2,void *param_3,int param_4)
+bool __cdecl DLog_Bytes(DLogContext *context,char *name,void *value,int size)
 
 {
   bool bVar1;
   int iVar2;
   
-  if (param_1->error == DLOG_ERROR_NONE) {
-    bVar1 = DLog_WriteColumn(param_1,param_2,DLOG_TYPE_BYTES);
+  if (context->error == DLOG_ERROR_NONE) {
+    bVar1 = DLog_WriteColumn(context,name,DLOG_TYPE_BYTES);
     if (bVar1) {
-      if (param_1->bufferSize - param_1->position < 4) {
-        DLog_ErrorOutOfMemory(param_1);
+      if (context->bufferSize - context->position < 4) {
+        DLog_ErrorOutOfMemory(context);
       }
       else {
-        *(int *)(param_1->buffer + param_1->position) = param_4;
-        param_1->position = param_1->position + 4;
-        iVar2 = DLog_Write(param_1,param_3,param_4);
+        *(int *)(context->buffer + context->position) = size;
+        context->position = context->position + 4;
+        iVar2 = DLog_Write(context,value,size);
         if (iVar2 != 0) {
           return true;
         }
@@ -1758,65 +1758,64 @@ bool __cdecl DLog_Bytes(DLogContext *param_1,char *param_2,void *param_3,int par
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-DLog_Array(DLogContext *param_1,char *param_2,DLogType param_3,void *param_4,int param_5,int param_6
-          )
+DLog_Array(DLogContext *context,char *name,DLogType type,void *elements,int elementSize,
+          int elementCount)
 
 {
-  int iVar1;
-  DLogColumn *pDVar2;
-  bool bVar3;
-  char *pcVar4;
-  char *pcVar5;
-  int iVar6;
+  int expected;
+  DLogColumn *pDVar1;
+  bool bVar2;
+  char *found;
+  char *expected_00;
+  int iVar3;
   undefined1 auStack_78 [32];
   char local_58 [32];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStack_78;
-  if (param_1->error != DLOG_ERROR_NONE) {
+  if (context->error != DLOG_ERROR_NONE) {
     return false;
   }
-  bVar3 = DLog_BeginArray(param_1,param_2);
-  if (!bVar3) {
+  bVar2 = DLog_BeginArray(context,name);
+  if (!bVar2) {
     return false;
   }
-  if ((param_1->arrayColumn == (DLogColumn *)0x0) || (param_1->arrayColumn->type == (uint)param_3))
-  {
-    *param_1->arrayType = param_3 | 0x80;
-    iVar6 = param_5 * param_6;
-    if (param_1->bufferSize - param_1->position < iVar6) {
-      DLog_ErrorOutOfMemory(param_1);
+  if ((context->arrayColumn == (DLogColumn *)0x0) || (context->arrayColumn->type == (uint)type)) {
+    *context->arrayType = type | 0x80;
+    iVar3 = elementSize * elementCount;
+    if (context->bufferSize - context->position < iVar3) {
+      DLog_ErrorOutOfMemory(context);
       return false;
     }
-    pDVar2 = param_1->arrayColumn;
-    if (pDVar2 != (DLogColumn *)0x0) {
-      iVar1 = pDVar2->arrayCount;
-      if ((iVar1 < 1) && (-1 < param_6)) {
-        DLog_TypeToString((DLogType)pDVar2->type);
+    pDVar1 = context->arrayColumn;
+    if (pDVar1 != (DLogColumn *)0x0) {
+      expected = pDVar1->arrayCount;
+      if ((expected < 1) && (-1 < elementCount)) {
+        DLog_TypeToString((DLogType)pDVar1->type);
         DLog_sprintf<32>(&local_58,"%s[%d]");
-        pcVar5 = DLog_TypeToString((DLogType)pDVar2->type);
-        param_2 = pDVar2->name;
-        pcVar4 = local_58;
+        expected_00 = DLog_TypeToString((DLogType)pDVar1->type);
+        name = pDVar1->name;
+        found = local_58;
         goto LAB_143775618;
       }
-      if (iVar1 < param_6) {
-        DLog_ErrorTruncatedArray(param_1,pDVar2->name,iVar1,param_6);
+      if (expected < elementCount) {
+        DLog_ErrorTruncatedArray(context,pDVar1->name,expected,elementCount);
         return false;
       }
     }
-    memcpy(param_1->buffer + param_1->position,param_4,(longlong)iVar6);
-    param_1->position = param_1->position + iVar6;
-    param_1->arrayIndex = param_1->arrayIndex + param_6;
-    bVar3 = DLog_EndArray(param_1);
-    if (bVar3) {
+    memcpy(context->buffer + context->position,elements,(longlong)iVar3);
+    context->position = context->position + iVar3;
+    context->arrayIndex = context->arrayIndex + elementCount;
+    bVar2 = DLog_EndArray(context);
+    if (bVar2) {
       return true;
     }
   }
   else {
-    pcVar4 = DLog_TypeToString(param_3);
-    pcVar5 = DLog_TypeToString((DLogType)param_1->arrayColumn->type);
+    found = DLog_TypeToString(type);
+    expected_00 = DLog_TypeToString((DLogType)context->arrayColumn->type);
 LAB_143775618:
-    DLog_ErrorTypeMismatch(param_1,param_2,pcVar5,pcVar4);
+    DLog_ErrorTypeMismatch(context,name,expected_00,found);
   }
   return false;
 }
@@ -1824,157 +1823,157 @@ LAB_143775618:
 
 // 143777400  DLog_Int8Array  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1555)
 
-bool __cdecl DLog_Int8Array(DLogContext *param_1,char *param_2,schar *param_3,int param_4)
+bool __cdecl DLog_Int8Array(DLogContext *context,char *name,schar *values,int valueCount)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Array(param_1,param_2,DLOG_TYPE_INT8,param_3,1,param_4);
+  bVar1 = DLog_Array(context,name,DLOG_TYPE_INT8,values,1,valueCount);
   return bVar1;
 }
 
 
 // 143777200  DLog_Int16Array  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1561)
 
-bool __cdecl DLog_Int16Array(DLogContext *param_1,char *param_2,short *param_3,int param_4)
+bool __cdecl DLog_Int16Array(DLogContext *context,char *name,short *values,int valueCount)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Array(param_1,param_2,DLOG_TYPE_INT16,param_3,2,param_4);
+  bVar1 = DLog_Array(context,name,DLOG_TYPE_INT16,values,2,valueCount);
   return bVar1;
 }
 
 
 // 1437772B0  DLog_Int32Array  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1567)
 
-bool __cdecl DLog_Int32Array(DLogContext *param_1,char *param_2,int *param_3,int param_4)
+bool __cdecl DLog_Int32Array(DLogContext *context,char *name,int *values,int valueCount)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Array(param_1,param_2,DLOG_TYPE_INT32,param_3,4,param_4);
+  bVar1 = DLog_Array(context,name,DLOG_TYPE_INT32,values,4,valueCount);
   return bVar1;
 }
 
 
 // 143777350  DLog_Int64Array  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1573)
 
-bool __cdecl DLog_Int64Array(DLogContext *param_1,char *param_2,long64 *param_3,int param_4)
+bool __cdecl DLog_Int64Array(DLogContext *context,char *name,long64 *values,int valueCount)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Array(param_1,param_2,DLOG_TYPE_INT64,param_3,8,param_4);
+  bVar1 = DLog_Array(context,name,DLOG_TYPE_INT64,values,8,valueCount);
   return bVar1;
 }
 
 
 // 143777D80  DLog_UInt8Array  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1579)
 
-bool __cdecl DLog_UInt8Array(DLogContext *param_1,char *param_2,uchar *param_3,int param_4)
+bool __cdecl DLog_UInt8Array(DLogContext *context,char *name,uchar *values,int valueCount)
 
 {
   bool bVar1;
   int iVar2;
   DLogColumn *pDVar3;
   
-  pDVar3 = param_1->column;
+  pDVar3 = context->column;
   if (((pDVar3 != (DLogColumn *)0x0) ||
-      (pDVar3 = DLog_FindColumn(param_1,param_2), pDVar3 != (DLogColumn *)0x0)) &&
+      (pDVar3 = DLog_FindColumn(context,name), pDVar3 != (DLogColumn *)0x0)) &&
      (pDVar3->type == 0x10)) {
-    if ((param_1->error == DLOG_ERROR_NONE) &&
-       (bVar1 = DLog_WriteColumn(param_1,param_2,DLOG_TYPE_BYTES), bVar1)) {
-      if (3 < param_1->bufferSize - param_1->position) {
-        *(int *)(param_1->buffer + param_1->position) = param_4;
-        param_1->position = param_1->position + 4;
-        iVar2 = DLog_Write(param_1,param_3,param_4);
+    if ((context->error == DLOG_ERROR_NONE) &&
+       (bVar1 = DLog_WriteColumn(context,name,DLOG_TYPE_BYTES), bVar1)) {
+      if (3 < context->bufferSize - context->position) {
+        *(int *)(context->buffer + context->position) = valueCount;
+        context->position = context->position + 4;
+        iVar2 = DLog_Write(context,values,valueCount);
         return iVar2 != 0;
       }
-      DLog_ErrorOutOfMemory(param_1);
+      DLog_ErrorOutOfMemory(context);
     }
     return false;
   }
-  bVar1 = DLog_Array(param_1,param_2,DLOG_TYPE_UINT8,param_3,1,param_4);
+  bVar1 = DLog_Array(context,name,DLOG_TYPE_UINT8,values,1,valueCount);
   return bVar1;
 }
 
 
 // 143777B80  DLog_UInt16Array  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1599)
 
-bool __cdecl DLog_UInt16Array(DLogContext *param_1,char *param_2,ushort *param_3,int param_4)
+bool __cdecl DLog_UInt16Array(DLogContext *context,char *name,ushort *values,int valueCount)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Array(param_1,param_2,DLOG_TYPE_UINT16,param_3,2,param_4);
+  bVar1 = DLog_Array(context,name,DLOG_TYPE_UINT16,values,2,valueCount);
   return bVar1;
 }
 
 
 // 143777C30  DLog_UInt32Array  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1605)
 
-bool __cdecl DLog_UInt32Array(DLogContext *param_1,char *param_2,uint *param_3,int param_4)
+bool __cdecl DLog_UInt32Array(DLogContext *context,char *name,uint *values,int valueCount)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Array(param_1,param_2,DLOG_TYPE_UINT32,param_3,4,param_4);
+  bVar1 = DLog_Array(context,name,DLOG_TYPE_UINT32,values,4,valueCount);
   return bVar1;
 }
 
 
 // 143777CD0  DLog_UInt64Array  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1611)
 
-bool __cdecl DLog_UInt64Array(DLogContext *param_1,char *param_2,ulong64 *param_3,int param_4)
+bool __cdecl DLog_UInt64Array(DLogContext *context,char *name,ulong64 *values,int valueCount)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Array(param_1,param_2,DLOG_TYPE_UINT64,param_3,8,param_4);
+  bVar1 = DLog_Array(context,name,DLOG_TYPE_UINT64,values,8,valueCount);
   return bVar1;
 }
 
 
 // 143775F10  DLog_BoolArray  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1617)
 
-bool __cdecl DLog_BoolArray(DLogContext *param_1,char *param_2,bool *param_3,int param_4)
+bool __cdecl DLog_BoolArray(DLogContext *context,char *name,bool *values,int valueCount)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Array(param_1,param_2,DLOG_TYPE_BOOL,param_3,1,param_4);
+  bVar1 = DLog_Array(context,name,DLOG_TYPE_BOOL,values,1,valueCount);
   return bVar1;
 }
 
 
 // 143776460  DLog_Float32Array  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1623)
 
-bool __cdecl DLog_Float32Array(DLogContext *param_1,char *param_2,float *param_3,int param_4)
+bool __cdecl DLog_Float32Array(DLogContext *context,char *name,float *values,int valueCount)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Array(param_1,param_2,DLOG_TYPE_FLOAT32,param_3,4,param_4);
+  bVar1 = DLog_Array(context,name,DLOG_TYPE_FLOAT32,values,4,valueCount);
   return bVar1;
 }
 
 
 // 143776500  DLog_Float64Array  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1629)
 
-bool __cdecl DLog_Float64Array(DLogContext *param_1,char *param_2,double *param_3,int param_4)
+bool __cdecl DLog_Float64Array(DLogContext *context,char *name,double *values,int valueCount)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Array(param_1,param_2,DLOG_TYPE_FLOAT64,param_3,8,param_4);
+  bVar1 = DLog_Array(context,name,DLOG_TYPE_FLOAT64,values,8,valueCount);
   return bVar1;
 }
 
 
 // 143777980  DLog_StringArray  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.cpp:1635)
 
-bool __cdecl DLog_StringArray(DLogContext *param_1,char *param_2,char **param_3,int param_4)
+bool __cdecl DLog_StringArray(DLogContext *context,char *name,char **values,int valueCount)
 
 {
   DLogEvent *pDVar1;
@@ -1985,48 +1984,48 @@ bool __cdecl DLog_StringArray(DLogContext *param_1,char *param_2,char **param_3,
   longlong lVar6;
   int iVar7;
   
-  if ((param_1->error == DLOG_ERROR_NONE) && (bVar2 = DLog_BeginArray(param_1,param_2), bVar2)) {
-    *param_1->arrayType = 0x8f;
-    pDVar1 = param_1->event;
+  if ((context->error == DLOG_ERROR_NONE) && (bVar2 = DLog_BeginArray(context,name), bVar2)) {
+    *context->arrayType = 0x8f;
+    pDVar1 = context->event;
     if ((((pDVar1 == (DLogEvent *)0x0) || ((pDVar1->columnCount == 0 || (pDVar1->rowCount == 0))))
-        && (param_1->row == (DLogRow *)0x0)) ||
-       (pDVar3 = DLog_FindColumn(param_1,param_2), pDVar3 != (DLogColumn *)0x0)) {
+        && (context->row == (DLogRow *)0x0)) ||
+       (pDVar3 = DLog_FindColumn(context,name), pDVar3 != (DLogColumn *)0x0)) {
       iVar7 = 0;
-      if (0 < param_4) {
-        iVar4 = param_1->position;
+      if (0 < valueCount) {
+        iVar4 = context->position;
         do {
           lVar6 = -1;
           do {
             lVar6 = lVar6 + 1;
-          } while ((*param_3)[lVar6] != '\0');
+          } while ((*values)[lVar6] != '\0');
           iVar5 = (int)lVar6 + 1;
-          if (param_1->bufferSize - iVar4 < iVar5) {
-            DLog_ErrorOutOfMemory(param_1);
+          if (context->bufferSize - iVar4 < iVar5) {
+            DLog_ErrorOutOfMemory(context);
             return false;
           }
-          memcpy(param_1->buffer + iVar4,*param_3,(longlong)iVar5);
-          iVar4 = param_1->position + iVar5;
-          param_1->position = iVar4;
+          memcpy(context->buffer + iVar4,*values,(longlong)iVar5);
+          iVar4 = context->position + iVar5;
+          context->position = iVar4;
           if (iVar5 == 0) {
             return false;
           }
-          param_1->arrayIndex = param_1->arrayIndex + 1;
+          context->arrayIndex = context->arrayIndex + 1;
           iVar7 = iVar7 + 1;
-          param_3 = param_3 + 1;
-        } while (iVar7 < param_4);
+          values = values + 1;
+        } while (iVar7 < valueCount);
       }
-      if (param_1->error == DLOG_ERROR_NONE) {
-        param_1->arrayColumn = (DLogColumn *)0x0;
-        param_1->arrayName[0] = '\0';
-        param_1->arrayType = (DLogType *)0x0;
-        *param_1->arraySize = param_1->arrayIndex;
-        param_1->arraySize = (int *)0x0;
-        param_1->arrayIndex = 0;
+      if (context->error == DLOG_ERROR_NONE) {
+        context->arrayColumn = (DLogColumn *)0x0;
+        context->arrayName[0] = '\0';
+        context->arrayType = (DLogType *)0x0;
+        *context->arraySize = context->arrayIndex;
+        context->arraySize = (int *)0x0;
+        context->arrayIndex = 0;
         return true;
       }
     }
     else {
-      DLog_ErrorNotAMember(param_1,param_2);
+      DLog_ErrorNotAMember(context,name);
     }
   }
   return false;

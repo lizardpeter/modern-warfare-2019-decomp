@@ -2,14 +2,14 @@
 
 // 1437B4C90  der_length_utctime  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/utctime/der_length_utctime.c:25)
 
-int __cdecl der_length_utctime(ltc_utctime *param_1,ulong *param_2)
+int __cdecl der_length_utctime(ltc_utctime *utctime,ulong *outlen)
 
 {
-  if ((param_1->off_hh == 0) && (param_1->off_mm == 0)) {
-    *param_2 = 0xf;
+  if ((utctime->off_hh == 0) && (utctime->off_mm == 0)) {
+    *outlen = 0xf;
     return 0;
   }
-  *param_2 = 0x13;
+  *outlen = 0x13;
   return 0;
 }
 

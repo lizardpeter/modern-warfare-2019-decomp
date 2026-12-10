@@ -33,13 +33,13 @@ bdTencentClientDecidedRewardResponse::bdTencentClientDecidedRewardResponse
 
 bool __thiscall
 bdTencentClientDecidedRewardResponse::deserialize
-          (bdTencentClientDecidedRewardResponse *this,bdStructBufferDeserializer *param_1)
+          (bdTencentClientDecidedRewardResponse *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
   bVar1 = bdStructBufferDeserializer::readObjectArray<bdTencentClientDecidedReward>
-                    (param_1,1,&this->m_rewards);
+                    (deserializer,1,&this->m_rewards);
   return bVar1;
 }
 
@@ -98,16 +98,16 @@ void __thiscall bdTSSStructMessage::reset(bdTSSStructMessage *this)
 // 1436CB5A0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdtencent/bdtencentresponse.cpp:45)
 
 bool __thiscall
-bdTSSStructMessage::deserialize(bdTSSStructMessage *this,bdStructBufferDeserializer *param_1)
+bdTSSStructMessage::deserialize(bdTSSStructMessage *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
   this->m_queryInfoSize = 0;
-  bVar1 = bdStructBufferDeserializer::readUInt32(param_1,1,&this->m_creditRating);
+  bVar1 = bdStructBufferDeserializer::readUInt32(deserializer,1,&this->m_creditRating);
   if (bVar1) {
     bVar1 = bdStructBufferDeserializer::readBlob
-                      (param_1,2,this->m_queryInfo,0x400,&this->m_queryInfoSize);
+                      (deserializer,2,this->m_queryInfo,0x400,&this->m_queryInfoSize);
     if (bVar1) {
       return true;
     }
@@ -123,8 +123,8 @@ bdTSSStructMessage::deserialize(bdTSSStructMessage *this,bdStructBufferDeseriali
 
 bool __thiscall
 bdStructBufferDeserializer::readObjectArray<bdTencentClientDecidedReward>
-          (bdStructBufferDeserializer *this,uint param_1,
-          bdFastArray<bdTencentClientDecidedReward> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,
+          bdFastArray<bdTencentClientDecidedReward> *objects)
 
 {
   uint uVar1;
@@ -148,10 +148,10 @@ bdStructBufferDeserializer::readObjectArray<bdTencentClientDecidedReward>
   local_e8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_108;
   bVar3 = true;
-  bdMemory::deallocate(param_2->m_data);
-  param_2->m_data = (bdTencentClientDecidedReward *)0x0;
-  param_2->m_capacity = 0;
-  param_2->m_size = 0;
+  bdMemory::deallocate(objects->m_data);
+  objects->m_data = (bdTencentClientDecidedReward *)0x0;
+  objects->m_capacity = 0;
+  objects->m_size = 0;
   bVar2 = false;
   do {
     if (bVar2) {
@@ -159,16 +159,15 @@ bdStructBufferDeserializer::readObjectArray<bdTencentClientDecidedReward>
     }
     bdTencentClientDecidedReward::bdTencentClientDecidedReward
               ((bdTencentClientDecidedReward *)local_d8);
-    if ((bVar3) && (bVar3 = readObject(this,param_1,(bdStructBufferSerializable *)local_d8), bVar3))
-    {
+    if ((bVar3) && (bVar3 = readObject(this,tag,(bdStructBufferSerializable *)local_d8), bVar3)) {
       bVar3 = true;
       bVar4 = getLastReadResult(this);
       if (bVar4 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar2 = true;
       }
       else {
-        uVar1 = param_2->m_capacity;
-        if (param_2->m_size == uVar1) {
+        uVar1 = objects->m_capacity;
+        if (objects->m_size == uVar1) {
           uVar6 = uVar1;
           if (uVar1 == 0) {
             uVar6 = 1;
@@ -177,18 +176,18 @@ bdStructBufferDeserializer::readObjectArray<bdTencentClientDecidedReward>
           uVar6 = uVar6 + uVar1;
           if (uVar6 != 0) {
             pbVar5 = bdMemory::allocate((ulonglong)uVar6 * 0x90);
-            if (param_2->m_size != 0) {
-              memcpy(pbVar5,param_2->m_data,(ulonglong)param_2->m_size * 0x90);
+            if (objects->m_size != 0) {
+              memcpy(pbVar5,objects->m_data,(ulonglong)objects->m_size * 0x90);
             }
           }
-          bdMemory::deallocate(param_2->m_data);
-          param_2->m_data = pbVar5;
-          param_2->m_capacity = uVar6;
+          bdMemory::deallocate(objects->m_data);
+          objects->m_data = pbVar5;
+          objects->m_capacity = uVar6;
         }
         else {
-          pbVar5 = param_2->m_data;
+          pbVar5 = objects->m_data;
         }
-        pbVar5 = pbVar5 + param_2->m_size;
+        pbVar5 = pbVar5 + objects->m_size;
         *(undefined8 *)pbVar5 = local_d8._0_8_;
         *(undefined8 *)&pbVar5->field_0x8 = local_d8._8_8_;
         *(undefined8 *)&pbVar5->m_eventCode = auStack_c8._0_8_;
@@ -215,7 +214,7 @@ bdStructBufferDeserializer::readObjectArray<bdTencentClientDecidedReward>
         *(longlong *)&pbVar5->field_0x80 = local_58._padding_;
         *(atomic<int> *)&pbVar5->field_0x88 = local_58.m_refCount.m_value;
         *(undefined4 *)&pbVar5->field_0x8c = local_58._12_4_;
-        param_2->m_size = param_2->m_size + 1;
+        objects->m_size = objects->m_size + 1;
       }
     }
     else {

@@ -7,7 +7,8 @@
 
 void __cdecl
 ComputeFrameRotationDeltaQuat
-          (vec4_t *param_1,vec4_t *param_2,vec4_t *param_3,float param_4,vec4_t *param_5)
+          (vec4_t *startQuat,vec4_t *targetQuat,vec4_t *baseQuat,float f,
+          vec4_t *outRotationDeltaQuat)
 
 {
   float fVar1;
@@ -24,17 +25,17 @@ ComputeFrameRotationDeltaQuat
   ulonglong local_a0;
   
   local_a0 = __security_cookie ^ (ulonglong)auStackY_f8;
-  fVar8 = param_3->v[3];
-  fVar5 = -param_3->v[0];
-  fVar6 = -param_3->v[1];
-  fVar7 = -param_3->v[2];
-  QuatSlerp(param_1,param_2,param_4,&local_c0);
-  if (&local_c0 == param_5) {
+  fVar8 = baseQuat->v[3];
+  fVar5 = -baseQuat->v[0];
+  fVar6 = -baseQuat->v[1];
+  fVar7 = -baseQuat->v[2];
+  QuatSlerp(startQuat,targetQuat,f,&local_c0);
+  if (&local_c0 == outRotationDeltaQuat) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x2d2,
                        ASSERT_TYPE_SANITY,"( &in1 != &out )","%s");
   }
-  if (&local_b0 == param_5) {
+  if (&local_b0 == outRotationDeltaQuat) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x2d3,
                        ASSERT_TYPE_SANITY,"( &in2 != &out )","%s");
@@ -47,10 +48,10 @@ ComputeFrameRotationDeltaQuat
           local_c0.v[3] * fVar7;
   fVar8 = ((local_c0.v[3] * fVar8 - local_c0.v[0] * fVar5) - local_c0.v[1] * fVar6) -
           local_c0.v[2] * fVar7;
-  param_5->v[3] = fVar8;
-  param_5->v[0] = fVar3;
-  param_5->v[1] = fVar1;
-  param_5->v[2] = fVar2;
+  outRotationDeltaQuat->v[3] = fVar8;
+  outRotationDeltaQuat->v[0] = fVar3;
+  outRotationDeltaQuat->v[1] = fVar1;
+  outRotationDeltaQuat->v[2] = fVar2;
   if ((((uint)fVar3 & 0x7f800000) != 0x7f800000) && (((uint)fVar1 & 0x7f800000) != 0x7f800000)) {
     iVar4 = 0;
     if ((fVar2 != 0.0) && (((uint)fVar8 & 0x7f800000) != 0x7f800000)) {
@@ -75,7 +76,8 @@ ComputeFrameRotationDeltaQuat
 
 void __cdecl
 ComputeFrameRotationDeltaQuatFromAngles
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4,vec4_t *param_5)
+          (vec3_t *startAngles,vec3_t *targetAngles,vec3_t *baseAngles,float f,
+          vec4_t *outRotationDeltaQuat)
 
 {
   undefined1 auStackY_98 [32];
@@ -85,10 +87,10 @@ ComputeFrameRotationDeltaQuatFromAngles
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_98;
-  AnglesToQuat(param_1,&local_48);
-  AnglesToQuat(param_2,&local_58);
-  AnglesToQuat(param_3,&local_68);
-  ComputeFrameRotationDeltaQuat(&local_48,&local_58,&local_68,param_4,param_5);
+  AnglesToQuat(startAngles,&local_48);
+  AnglesToQuat(targetAngles,&local_58);
+  AnglesToQuat(baseAngles,&local_68);
+  ComputeFrameRotationDeltaQuat(&local_48,&local_58,&local_68,f,outRotationDeltaQuat);
   return;
 }
 
@@ -98,7 +100,7 @@ ComputeFrameRotationDeltaQuatFromAngles
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl OrientVectorToLocalSpace(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl OrientVectorToLocalSpace(vec3_t *worldVec,vec3_t *outLocalVec,vec3_t *angles)
 
 {
   float fVar1;
@@ -109,21 +111,21 @@ void __cdecl OrientVectorToLocalSpace(vec3_t *param_1,vec3_t *param_2,vec3_t *pa
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  AnglesToAxis(param_3,&local_50);
-  if (param_1 == param_2) {
+  AnglesToAxis(angles,&local_50);
+  if (worldVec == outLocalVec) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x6f1,
                        ASSERT_TYPE_SANITY,"( &in != &out )","%s");
   }
-  fVar1 = (float)local_50._0_4_ * param_1->v[0] + (float)local_50._4_4_ * param_1->v[1] +
-          (float)local_50._8_4_ * param_1->v[2];
-  param_2->v[0] = fVar1;
-  fVar2 = (float)local_50._12_4_ * param_1->v[0] + (float)local_50._16_4_ * param_1->v[1] +
-          (float)local_50._20_4_ * param_1->v[2];
-  param_2->v[1] = fVar2;
-  fVar3 = (float)local_50._24_4_ * param_1->v[0] + (float)local_50._28_4_ * param_1->v[1] +
-          (float)local_50._32_4_ * param_1->v[2];
-  param_2->v[2] = fVar3;
+  fVar1 = (float)local_50._0_4_ * worldVec->v[0] + (float)local_50._4_4_ * worldVec->v[1] +
+          (float)local_50._8_4_ * worldVec->v[2];
+  outLocalVec->v[0] = fVar1;
+  fVar2 = (float)local_50._12_4_ * worldVec->v[0] + (float)local_50._16_4_ * worldVec->v[1] +
+          (float)local_50._20_4_ * worldVec->v[2];
+  outLocalVec->v[1] = fVar2;
+  fVar3 = (float)local_50._24_4_ * worldVec->v[0] + (float)local_50._28_4_ * worldVec->v[1] +
+          (float)local_50._32_4_ * worldVec->v[2];
+  outLocalVec->v[2] = fVar3;
   if (((((uint)fVar1 & 0x7f800000) != 0x7f800000) && (((uint)fVar2 & 0x7f800000) != 0x7f800000)) &&
      (((uint)fVar3 & 0x7f800000) != 0x7f800000)) {
     return;
@@ -141,7 +143,7 @@ void __cdecl OrientVectorToLocalSpace(vec3_t *param_1,vec3_t *param_2,vec3_t *pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl OrientVectorToWorldSpace(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3)
+void __cdecl OrientVectorToWorldSpace(vec3_t *localVec,vec3_t *outWorldVec,vec3_t *angles)
 
 {
   float fVar1;
@@ -152,21 +154,21 @@ void __cdecl OrientVectorToWorldSpace(vec3_t *param_1,vec3_t *param_2,vec3_t *pa
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  AnglesToAxis(param_3,&local_50);
-  if (param_1 == param_2) {
+  AnglesToAxis(angles,&local_50);
+  if (localVec == outWorldVec) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x6f9,
                        ASSERT_TYPE_SANITY,"( &in != &out )","%s");
   }
-  fVar1 = (float)local_50._0_4_ * param_1->v[0] + (float)local_50._12_4_ * param_1->v[1] +
-          (float)local_50._24_4_ * param_1->v[2];
-  param_2->v[0] = fVar1;
-  fVar2 = (float)local_50._4_4_ * param_1->v[0] + (float)local_50._16_4_ * param_1->v[1] +
-          (float)local_50._28_4_ * param_1->v[2];
-  param_2->v[1] = fVar2;
-  fVar3 = (float)local_50._8_4_ * param_1->v[0] + (float)local_50._20_4_ * param_1->v[1] +
-          (float)local_50._32_4_ * param_1->v[2];
-  param_2->v[2] = fVar3;
+  fVar1 = (float)local_50._0_4_ * localVec->v[0] + (float)local_50._12_4_ * localVec->v[1] +
+          (float)local_50._24_4_ * localVec->v[2];
+  outWorldVec->v[0] = fVar1;
+  fVar2 = (float)local_50._4_4_ * localVec->v[0] + (float)local_50._16_4_ * localVec->v[1] +
+          (float)local_50._28_4_ * localVec->v[2];
+  outWorldVec->v[1] = fVar2;
+  fVar3 = (float)local_50._8_4_ * localVec->v[0] + (float)local_50._20_4_ * localVec->v[1] +
+          (float)local_50._32_4_ * localVec->v[2];
+  outWorldVec->v[2] = fVar3;
   if (((((uint)fVar1 & 0x7f800000) != 0x7f800000) && (((uint)fVar2 & 0x7f800000) != 0x7f800000)) &&
      (((uint)fVar3 & 0x7f800000) != 0x7f800000)) {
     return;

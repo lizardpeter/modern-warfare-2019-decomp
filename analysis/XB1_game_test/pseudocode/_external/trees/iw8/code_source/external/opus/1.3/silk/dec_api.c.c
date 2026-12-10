@@ -2,33 +2,33 @@
 
 // 143509750  silk_Get_Decoder_Size  (<external>/trees/iw8/code_source/external/opus/1.3/silk/dec_api.c:54)
 
-int __cdecl silk_Get_Decoder_Size(int *param_1)
+int __cdecl silk_Get_Decoder_Size(int *decSizeBytes)
 
 {
-  *param_1 = 0x2198;
+  *decSizeBytes = 0x2198;
   return 0;
 }
 
 
 // 143509760  silk_InitDecoder  (<external>/trees/iw8/code_source/external/opus/1.3/silk/dec_api.c:66)
 
-int __cdecl silk_InitDecoder(void *param_1)
+int __cdecl silk_InitDecoder(void *decState)
 
 {
   int iVar1;
-  silk_decoder_state *psVar2;
-  longlong lVar3;
+  silk_decoder_state *psDec;
+  longlong lVar2;
   
-  lVar3 = 2;
-  psVar2 = param_1;
+  lVar2 = 2;
+  psDec = decState;
   do {
-    iVar1 = silk_init_decoder(psVar2);
-    psVar2 = psVar2 + 1;
-    lVar3 = lVar3 + -1;
-  } while (lVar3 != 0);
-  *(undefined8 *)((longlong)param_1 + 0x2180) = 0;
-  *(undefined4 *)((longlong)param_1 + 0x2188) = 0;
-  *(undefined4 *)((longlong)param_1 + 0x2194) = 0;
+    iVar1 = silk_init_decoder(psDec);
+    psDec = psDec + 1;
+    lVar2 = lVar2 + -1;
+  } while (lVar2 != 0);
+  *(undefined8 *)((longlong)decState + 0x2180) = 0;
+  *(undefined4 *)((longlong)decState + 0x2188) = 0;
+  *(undefined4 *)((longlong)decState + 0x2194) = 0;
   return iVar1;
 }
 
@@ -40,8 +40,8 @@ int __cdecl silk_InitDecoder(void *param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-silk_Decode(void *param_1,silk_DecControlStruct *param_2,int param_3,int param_4,ec_ctx *param_5,
-           short *param_6,int *param_7,int param_8)
+silk_Decode(void *decState,silk_DecControlStruct *decControl,int lostFlag,int newPacketFlag,
+           ec_ctx *psRangeDec,short *samplesOut,int *nSamplesOut,int arch)
 
 {
   short sVar1;
@@ -53,36 +53,36 @@ silk_Decode(void *param_1,silk_DecControlStruct *param_2,int param_3,int param_4
   undefined8 uVar7;
   longlong lVar8;
   silk_DecControlStruct *psVar9;
-  ec_ctx *peVar10;
+  ec_ctx *psRangeDec_00;
+  undefined8 *puVar10;
   undefined8 *puVar11;
-  undefined8 *puVar12;
-  int iVar13;
-  undefined4 *puVar14;
-  undefined8 *puVar15;
-  undefined1 *puVar16;
-  byte bVar17;
-  uint uVar18;
-  int iVar19;
-  undefined8 *puVar20;
-  ulonglong uVar21;
-  short *psVar22;
+  int iVar12;
+  undefined4 *puVar13;
+  undefined8 *puVar14;
+  undefined1 *puVar15;
+  byte bVar16;
+  uint uVar17;
+  int iVar18;
+  undefined8 *puVar19;
+  ulonglong uVar20;
+  short *psVar21;
+  int iVar22;
   int iVar23;
-  int iVar24;
-  longlong lVar25;
-  ulonglong uVar26;
-  short *psVar27;
+  longlong lVar24;
+  ulonglong uVar25;
+  short *psVar26;
+  int *piVar27;
   int *piVar28;
-  int *piVar29;
-  short *psVar30;
-  undefined1 *puVar31;
-  char *pcVar32;
-  short **ppsVar33;
-  short *psVar34;
-  int iVar35;
-  uint *puVar36;
-  longlong lVar37;
+  short *psVar29;
+  undefined1 *puVar30;
+  char *pcVar31;
+  short **ppsVar32;
+  short *psVar33;
+  int iVar34;
+  uint *puVar35;
+  longlong lVar36;
+  ulonglong uVar37;
   ulonglong uVar38;
-  ulonglong uVar39;
   undefined8 uStackY_380;
   undefined1 auStackY_378 [32];
   uint auStack_350 [6];
@@ -105,536 +105,539 @@ silk_Decode(void *param_1,silk_DecControlStruct *param_2,int param_3,int param_4
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)&local_338;
-  uVar38 = 0;
-  local_310 = param_6;
-  local_2e0 = (uint *)param_7;
-  local_334 = param_3;
-  local_328 = param_2;
-  local_318 = param_5;
-  iVar19 = 0;
+  uVar37 = 0;
+  local_310 = samplesOut;
+  local_2e0 = (uint *)nSamplesOut;
+  local_334 = lostFlag;
+  local_328 = decControl;
+  local_318 = psRangeDec;
+  iVar18 = 0;
   local_32c = 0;
   local_338 = 0;
   local_300[0] = 0;
   local_300[1] = 0;
-  if ((param_4 != 0) && (0 < param_2->nChannelsInternal)) {
-    puVar14 = (undefined4 *)((longlong)param_1 + 0x960);
-    uVar26 = uVar38;
+  if ((newPacketFlag != 0) && (0 < decControl->nChannelsInternal)) {
+    puVar13 = (undefined4 *)((longlong)decState + 0x960);
+    uVar25 = uVar37;
     do {
-      *puVar14 = 0;
-      puVar14 = puVar14 + 0x430;
-      uVar18 = (int)uVar26 + 1;
-      uVar26 = (ulonglong)uVar18;
-    } while ((int)uVar18 < param_2->nChannelsInternal);
+      *puVar13 = 0;
+      puVar13 = puVar13 + 0x430;
+      uVar17 = (int)uVar25 + 1;
+      uVar25 = (ulonglong)uVar17;
+    } while ((int)uVar17 < decControl->nChannelsInternal);
   }
-  iVar23 = param_2->nChannelsInternal;
-  local_320 = param_1;
-  if (*(int *)((longlong)param_1 + 0x2190) < iVar23) {
+  iVar22 = decControl->nChannelsInternal;
+  local_320 = decState;
+  if (*(int *)((longlong)decState + 0x2190) < iVar22) {
     uStackY_380 = 0x143508b12;
-    local_338 = silk_init_decoder((silk_decoder_state *)((longlong)param_1 + 0x10c0));
-    iVar23 = param_2->nChannelsInternal;
+    local_338 = silk_init_decoder((silk_decoder_state *)((longlong)decState + 0x10c0));
+    iVar22 = decControl->nChannelsInternal;
   }
-  if (((iVar23 != 1) || (*(int *)((longlong)param_1 + 0x2190) != 2)) ||
-     (local_304 = iVar23, param_2->internalSampleRate != *(int *)((longlong)param_1 + 0x90c) * 1000)
-     ) {
+  if (((iVar22 != 1) || (*(int *)((longlong)decState + 0x2190) != 2)) ||
+     (local_304 = iVar22,
+     decControl->internalSampleRate != *(int *)((longlong)decState + 0x90c) * 1000)) {
     local_304 = 0;
   }
-  piVar29 = (int *)((longlong)param_1 + 0x960);
-  if ((*piVar29 == 0) && (0 < iVar23)) {
-    puVar14 = (undefined4 *)((longlong)param_1 + 0x914);
-    uVar26 = uVar38;
+  piVar28 = (int *)((longlong)decState + 0x960);
+  if ((*piVar28 == 0) && (0 < iVar22)) {
+    puVar13 = (undefined4 *)((longlong)decState + 0x914);
+    uVar25 = uVar37;
     do {
-      iVar23 = param_2->payloadSize_ms;
-      if ((iVar23 == 0) || (iVar23 == 10)) {
-        *puVar14 = 2;
+      iVar22 = decControl->payloadSize_ms;
+      if ((iVar22 == 0) || (iVar22 == 10)) {
+        *puVar13 = 2;
 LAB_143508bad:
-        puVar14[0x14] = 1;
+        puVar13[0x14] = 1;
       }
       else {
-        if (iVar23 == 0x14) {
-          *puVar14 = 4;
+        if (iVar22 == 0x14) {
+          *puVar13 = 4;
           goto LAB_143508bad;
         }
-        if (iVar23 == 0x28) {
-          puVar14[0x14] = 2;
-          *puVar14 = 4;
+        if (iVar22 == 0x28) {
+          puVar13[0x14] = 2;
+          *puVar13 = 4;
         }
         else {
-          if (iVar23 != 0x3c) {
-            puVar31 = auStackY_378;
-            iVar19 = -0xcb;
+          if (iVar22 != 0x3c) {
+            puVar30 = auStackY_378;
+            iVar18 = -0xcb;
             goto LAB_14350948f;
           }
-          puVar14[0x14] = 3;
-          *puVar14 = 4;
+          puVar13[0x14] = 3;
+          *puVar13 = 4;
         }
       }
-      iVar23 = param_2->internalSampleRate >> 10;
-      iVar24 = iVar23 + 1;
-      if (((iVar23 - 7U & 0xfffffff3) != 0) || (iVar24 == 0x14)) goto LAB_14350948a;
+      iVar22 = decControl->internalSampleRate >> 10;
+      iVar23 = iVar22 + 1;
+      if (((iVar22 - 7U & 0xfffffff3) != 0) || (iVar23 == 0x14)) goto LAB_14350948a;
       uStackY_380 = 0x143508be9;
-      iVar23 = silk_decoder_set_fs((silk_decoder_state *)
-                                   ((longlong)(int)uVar26 * 0x10c0 + (longlong)param_1),iVar24,
-                                   param_2->API_sampleRate);
-      local_338 = local_338 + iVar23;
-      uVar18 = (int)uVar26 + 1;
-      uVar26 = (ulonglong)uVar18;
-      iVar23 = param_2->nChannelsInternal;
-      puVar14 = puVar14 + 0x430;
-      param_3 = local_334;
-    } while ((int)uVar18 < iVar23);
+      iVar22 = silk_decoder_set_fs((silk_decoder_state *)
+                                   ((longlong)(int)uVar25 * 0x10c0 + (longlong)decState),iVar23,
+                                   decControl->API_sampleRate);
+      local_338 = local_338 + iVar22;
+      uVar17 = (int)uVar25 + 1;
+      uVar25 = (ulonglong)uVar17;
+      iVar22 = decControl->nChannelsInternal;
+      puVar13 = puVar13 + 0x430;
+      lostFlag = local_334;
+    } while ((int)uVar17 < iVar22);
   }
   psVar9 = local_328;
-  iVar24 = param_2->nChannelsAPI;
-  if (((iVar24 == 2) && (iVar23 == 2)) &&
-     ((*(int *)((longlong)param_1 + 0x218c) == 1 || (*(int *)((longlong)param_1 + 0x2190) == 1)))) {
-    *(undefined4 *)((longlong)param_1 + 0x2180) = 0;
-    lVar25 = 2;
-    *(undefined4 *)((longlong)param_1 + 0x2188) = 0;
-    puVar11 = (undefined8 *)((longlong)param_1 + 0x1a50);
-    puVar12 = (undefined8 *)((longlong)param_1 + 0x990);
+  iVar23 = decControl->nChannelsAPI;
+  if (((iVar23 == 2) && (iVar22 == 2)) &&
+     ((*(int *)((longlong)decState + 0x218c) == 1 || (*(int *)((longlong)decState + 0x2190) == 1))))
+  {
+    *(undefined4 *)((longlong)decState + 0x2180) = 0;
+    lVar24 = 2;
+    *(undefined4 *)((longlong)decState + 0x2188) = 0;
+    puVar10 = (undefined8 *)((longlong)decState + 0x1a50);
+    puVar11 = (undefined8 *)((longlong)decState + 0x990);
     do {
-      puVar20 = puVar12;
-      puVar15 = puVar11;
-      uVar5 = puVar20[1];
-      uVar6 = puVar20[2];
-      uVar7 = puVar20[3];
-      uVar3 = puVar20[0xe];
-      uVar4 = puVar20[0xf];
-      *puVar15 = *puVar20;
-      puVar15[1] = uVar5;
-      puVar15[2] = uVar6;
-      puVar15[3] = uVar7;
-      uVar5 = puVar20[5];
-      uVar6 = puVar20[6];
-      uVar7 = puVar20[7];
-      puVar15[4] = puVar20[4];
-      puVar15[5] = uVar5;
-      puVar15[6] = uVar6;
-      puVar15[7] = uVar7;
-      uVar5 = puVar20[9];
-      uVar6 = puVar20[10];
-      uVar7 = puVar20[0xb];
-      puVar15[8] = puVar20[8];
-      puVar15[9] = uVar5;
-      puVar15[10] = uVar6;
-      puVar15[0xb] = uVar7;
-      uVar5 = puVar20[0xd];
-      puVar15[0xc] = puVar20[0xc];
-      puVar15[0xd] = uVar5;
-      puVar15[0xe] = uVar3;
-      puVar15[0xf] = uVar4;
-      lVar25 = lVar25 + -1;
-      puVar11 = puVar15 + 0x10;
-      puVar12 = puVar20 + 0x10;
-    } while (lVar25 != 0);
-    uVar3 = puVar20[0x11];
-    uVar4 = puVar20[0x12];
-    uVar5 = puVar20[0x13];
-    puVar15[0x10] = puVar20[0x10];
-    puVar15[0x11] = uVar3;
-    puVar15[0x12] = uVar4;
-    puVar15[0x13] = uVar5;
-    uVar3 = puVar20[0x15];
-    puVar15[0x14] = puVar20[0x14];
-    puVar15[0x15] = uVar3;
-    iVar24 = param_2->nChannelsAPI;
+      puVar19 = puVar11;
+      puVar14 = puVar10;
+      uVar5 = puVar19[1];
+      uVar6 = puVar19[2];
+      uVar7 = puVar19[3];
+      uVar3 = puVar19[0xe];
+      uVar4 = puVar19[0xf];
+      *puVar14 = *puVar19;
+      puVar14[1] = uVar5;
+      puVar14[2] = uVar6;
+      puVar14[3] = uVar7;
+      uVar5 = puVar19[5];
+      uVar6 = puVar19[6];
+      uVar7 = puVar19[7];
+      puVar14[4] = puVar19[4];
+      puVar14[5] = uVar5;
+      puVar14[6] = uVar6;
+      puVar14[7] = uVar7;
+      uVar5 = puVar19[9];
+      uVar6 = puVar19[10];
+      uVar7 = puVar19[0xb];
+      puVar14[8] = puVar19[8];
+      puVar14[9] = uVar5;
+      puVar14[10] = uVar6;
+      puVar14[0xb] = uVar7;
+      uVar5 = puVar19[0xd];
+      puVar14[0xc] = puVar19[0xc];
+      puVar14[0xd] = uVar5;
+      puVar14[0xe] = uVar3;
+      puVar14[0xf] = uVar4;
+      lVar24 = lVar24 + -1;
+      puVar10 = puVar14 + 0x10;
+      puVar11 = puVar19 + 0x10;
+    } while (lVar24 != 0);
+    uVar3 = puVar19[0x11];
+    uVar4 = puVar19[0x12];
+    uVar5 = puVar19[0x13];
+    puVar14[0x10] = puVar19[0x10];
+    puVar14[0x11] = uVar3;
+    puVar14[0x12] = uVar4;
+    puVar14[0x13] = uVar5;
+    uVar3 = puVar19[0x15];
+    puVar14[0x14] = puVar19[0x14];
+    puVar14[0x15] = uVar3;
+    iVar23 = decControl->nChannelsAPI;
   }
-  *(int *)((longlong)param_1 + 0x218c) = iVar24;
-  *(int *)((longlong)param_1 + 0x2190) = param_2->nChannelsInternal;
-  if (40000 < param_2->API_sampleRate - 8000U) {
+  *(int *)((longlong)decState + 0x218c) = iVar23;
+  *(int *)((longlong)decState + 0x2190) = decControl->nChannelsInternal;
+  if (40000 < decControl->API_sampleRate - 8000U) {
 LAB_14350948a:
-    puVar31 = auStackY_378;
-    iVar19 = -200;
+    puVar30 = auStackY_378;
+    iVar18 = -200;
     goto LAB_14350948f;
   }
-  if ((param_3 != 1) && (*piVar29 == 0)) {
-    iVar23 = param_2->nChannelsInternal;
-    if (0 < iVar23) {
-      piVar29 = (int *)((longlong)param_1 + 0x964);
-      uVar26 = uVar38;
+  if ((lostFlag != 1) && (*piVar28 == 0)) {
+    iVar22 = decControl->nChannelsInternal;
+    if (0 < iVar22) {
+      piVar28 = (int *)((longlong)decState + 0x964);
+      uVar25 = uVar37;
       do {
-        if (0 < *piVar29) {
-          piVar28 = piVar29 + 3;
-          uVar21 = uVar38;
+        if (0 < *piVar28) {
+          piVar27 = piVar28 + 3;
+          uVar20 = uVar37;
           do {
             uStackY_380 = 0x143508d0a;
-            iVar23 = ec_dec_bit_logp(param_5,1);
-            *piVar28 = iVar23;
-            piVar28 = piVar28 + 1;
-            uVar18 = (int)uVar21 + 1;
-            uVar21 = (ulonglong)uVar18;
-          } while ((int)uVar18 < *piVar29);
+            iVar22 = ec_dec_bit_logp(psRangeDec,1);
+            *piVar27 = iVar22;
+            piVar27 = piVar27 + 1;
+            uVar17 = (int)uVar20 + 1;
+            uVar20 = (ulonglong)uVar17;
+          } while ((int)uVar17 < *piVar28);
         }
         uStackY_380 = 0x143508d23;
-        iVar23 = ec_dec_bit_logp(param_5,1);
-        piVar29[6] = iVar23;
-        uVar18 = (int)uVar26 + 1;
-        uVar26 = (ulonglong)uVar18;
-        iVar23 = psVar9->nChannelsInternal;
-        piVar29 = piVar29 + 0x430;
-        param_2 = local_328;
-        param_1 = local_320;
-        param_3 = local_334;
-      } while ((int)uVar18 < iVar23);
+        iVar22 = ec_dec_bit_logp(psRangeDec,1);
+        piVar28[6] = iVar22;
+        uVar17 = (int)uVar25 + 1;
+        uVar25 = (ulonglong)uVar17;
+        iVar22 = psVar9->nChannelsInternal;
+        piVar28 = piVar28 + 0x430;
+        decControl = local_328;
+        decState = local_320;
+        lostFlag = local_334;
+      } while ((int)uVar17 < iVar22);
     }
-    if (0 < iVar23) {
-      piVar29 = (int *)((longlong)param_1 + 0x964);
-      uVar26 = uVar38;
+    if (0 < iVar22) {
+      piVar28 = (int *)((longlong)decState + 0x964);
+      uVar25 = uVar37;
       do {
-        lVar25 = (longlong)(int)uVar26 * 0x10c0;
-        *(undefined8 *)(lVar25 + 0x980 + (longlong)param_1) = 0;
-        *(undefined4 *)(lVar25 + 0x988 + (longlong)param_1) = 0;
-        if (piVar29[6] != 0) {
-          if (*piVar29 == 1) {
-            piVar29[7] = 1;
+        lVar24 = (longlong)(int)uVar25 * 0x10c0;
+        *(undefined8 *)(lVar24 + 0x980 + (longlong)decState) = 0;
+        *(undefined4 *)(lVar24 + 0x988 + (longlong)decState) = 0;
+        if (piVar28[6] != 0) {
+          if (*piVar28 == 1) {
+            piVar28[7] = 1;
           }
           else {
             uStackY_380 = 0x143508da8;
-            iVar23 = ec_dec_icdf(param_5,*(uchar **)
-                                          (silk_stereo_pred_joint_iCDF +
-                                          (longlong)*piVar29 * 8 + 0x10),8);
-            if (0 < *piVar29) {
-              uVar21 = uVar38;
-              puVar36 = (uint *)(piVar29 + 7);
+            iVar22 = ec_dec_icdf(psRangeDec,
+                                 *(uchar **)
+                                  (silk_stereo_pred_joint_iCDF + (longlong)*piVar28 * 8 + 0x10),8);
+            if (0 < *piVar28) {
+              uVar20 = uVar37;
+              puVar35 = (uint *)(piVar28 + 7);
               do {
-                bVar17 = (byte)uVar21;
-                uVar18 = (int)uVar21 + 1;
-                uVar21 = (ulonglong)uVar18;
-                *puVar36 = iVar23 + 1 >> (bVar17 & 0x1f) & 1;
-                puVar36 = puVar36 + 1;
-              } while ((int)uVar18 < *piVar29);
+                bVar16 = (byte)uVar20;
+                uVar17 = (int)uVar20 + 1;
+                uVar20 = (ulonglong)uVar17;
+                *puVar35 = iVar22 + 1 >> (bVar16 & 0x1f) & 1;
+                puVar35 = puVar35 + 1;
+              } while ((int)uVar17 < *piVar28);
             }
           }
         }
-        iVar23 = param_2->nChannelsInternal;
-        uVar18 = (int)uVar26 + 1;
-        uVar26 = (ulonglong)uVar18;
-        piVar29 = piVar29 + 0x430;
-        param_3 = local_334;
-      } while ((int)uVar18 < iVar23);
+        iVar22 = decControl->nChannelsInternal;
+        uVar17 = (int)uVar25 + 1;
+        uVar25 = (ulonglong)uVar17;
+        piVar28 = piVar28 + 0x430;
+        lostFlag = local_334;
+      } while ((int)uVar17 < iVar22);
     }
-    if ((param_3 == 0) && (0 < *(int *)((longlong)param_1 + 0x964))) {
-      piVar29 = (int *)((longlong)param_1 + 0x1a40);
-      uVar26 = uVar38;
+    if ((lostFlag == 0) && (0 < *(int *)((longlong)decState + 0x964))) {
+      piVar28 = (int *)((longlong)decState + 0x1a40);
+      uVar25 = uVar37;
       do {
-        iVar24 = (int)uVar26;
-        if (iVar23 < 1) {
-          iVar23 = param_2->nChannelsInternal;
+        iVar23 = (int)uVar25;
+        if (iVar22 < 1) {
+          iVar22 = decControl->nChannelsInternal;
         }
         else {
-          pcVar32 = (char *)((longlong)param_1 + 0xae6);
-          piVar28 = piVar29 + -0x431;
-          uVar26 = uVar38;
+          pcVar31 = (char *)((longlong)decState + 0xae6);
+          piVar27 = piVar28 + -0x431;
+          uVar25 = uVar37;
           do {
-            iVar13 = (int)uVar26;
-            if (piVar28[1] != 0) {
-              if ((iVar23 == 2) && (iVar13 == 0)) {
+            iVar12 = (int)uVar25;
+            if (piVar27[1] != 0) {
+              if ((iVar22 == 2) && (iVar12 == 0)) {
                 uStackY_380 = 0x143508e49;
                 silk_stereo_decode_pred(local_318,local_300);
-                if (*piVar29 == 0) {
+                if (*piVar28 == 0) {
                   uStackY_380 = 0x143508e5c;
                   silk_stereo_decode_mid_only(local_318,(int *)&local_32c);
                 }
               }
-              if ((iVar24 < 1) || (iVar23 = 2, *piVar28 == 0)) {
-                iVar23 = iVar19;
+              if ((iVar23 < 1) || (iVar22 = 2, *piVar27 == 0)) {
+                iVar22 = iVar18;
               }
               uStackY_380 = 0x143508e91;
               silk_decode_indices((silk_decoder_state *)
-                                  ((longlong)iVar13 * 0x10c0 + (longlong)param_1),local_318,iVar24,1
-                                  ,iVar23);
+                                  ((longlong)iVar12 * 0x10c0 + (longlong)decState),local_318,iVar23,
+                                  1,iVar22);
               uStackY_380 = 0x143508eb1;
-              silk_decode_pulses(local_318,local_2c8,(int)pcVar32[-1],(int)*pcVar32,
-                                 *(int *)(pcVar32 + -0x1ce));
-              iVar23 = local_328->nChannelsInternal;
+              silk_decode_pulses(local_318,local_2c8,(int)pcVar31[-1],(int)*pcVar31,
+                                 *(int *)(pcVar31 + -0x1ce));
+              iVar22 = local_328->nChannelsInternal;
             }
-            uVar26 = (ulonglong)(iVar13 + 1U);
-            piVar28 = piVar28 + 0x430;
-            pcVar32 = pcVar32 + 0x10c0;
-            param_2 = local_328;
-          } while ((int)(iVar13 + 1U) < iVar23);
+            uVar25 = (ulonglong)(iVar12 + 1U);
+            piVar27 = piVar27 + 0x430;
+            pcVar31 = pcVar31 + 0x10c0;
+            decControl = local_328;
+          } while ((int)(iVar12 + 1U) < iVar22);
         }
-        uVar26 = (ulonglong)(iVar24 + 1U);
-        piVar29 = piVar29 + 1;
-        param_5 = local_318;
-        param_3 = local_334;
-      } while ((int)(iVar24 + 1U) < *(int *)((longlong)param_1 + 0x964));
+        uVar25 = (ulonglong)(iVar23 + 1U);
+        piVar28 = piVar28 + 1;
+        psRangeDec = local_318;
+        lostFlag = local_334;
+      } while ((int)(iVar23 + 1U) < *(int *)((longlong)decState + 0x964));
     }
-    piVar29 = (int *)((longlong)param_1 + 0x960);
+    piVar28 = (int *)((longlong)decState + 0x960);
   }
-  if (param_2->nChannelsInternal == 2) {
-    if ((param_3 == 0) ||
-       ((param_3 == 2 && (*(int *)((longlong)param_1 + (longlong)*piVar29 * 4 + 0x980) == 1)))) {
+  if (decControl->nChannelsInternal == 2) {
+    if ((lostFlag == 0) ||
+       ((lostFlag == 2 && (*(int *)((longlong)decState + (longlong)*piVar28 * 4 + 0x980) == 1)))) {
       uStackY_380 = 0x143508f3e;
-      silk_stereo_decode_pred(param_5,local_300);
-      if (param_3 == 0) {
-        iVar23 = *(int *)((longlong)param_1 + (longlong)*piVar29 * 4 + 0x1a30);
+      silk_stereo_decode_pred(psRangeDec,local_300);
+      if (lostFlag == 0) {
+        iVar22 = *(int *)((longlong)decState + (longlong)*piVar28 * 4 + 0x1a30);
 joined_r0x000143508fed:
-        if (iVar23 == 0) {
+        if (iVar22 == 0) {
           uStackY_380 = 0x143508fff;
-          silk_stereo_decode_mid_only(param_5,(int *)&local_32c);
+          silk_stereo_decode_mid_only(psRangeDec,(int *)&local_32c);
           goto LAB_143508f5b;
         }
       }
-      else if (param_3 == 2) {
-        iVar23 = *(int *)((longlong)param_1 + (longlong)*piVar29 * 4 + 0x1a40);
+      else if (lostFlag == 2) {
+        iVar22 = *(int *)((longlong)decState + (longlong)*piVar28 * 4 + 0x1a40);
         goto joined_r0x000143508fed;
       }
       local_32c = 0;
     }
     else {
-      local_300[1] = (int)*(short *)((longlong)param_1 + 0x2182);
-      local_300[0] = (int)*(short *)((longlong)param_1 + 0x2180);
+      local_300[1] = (int)*(short *)((longlong)decState + 0x2182);
+      local_300[0] = (int)*(short *)((longlong)decState + 0x2180);
     }
   }
 LAB_143508f5b:
-  iVar23 = param_2->nChannelsInternal;
-  if (((iVar23 == 2) && (local_32c == 0)) && (*(int *)((longlong)param_1 + 0x2194) == 1)) {
+  iVar22 = decControl->nChannelsInternal;
+  if (((iVar22 == 2) && (local_32c == 0)) && (*(int *)((longlong)decState + 0x2194) == 1)) {
     uStackY_380 = 0x143508f87;
-    memset((void *)((longlong)param_1 + 0x15c4),0,0x400);
-    *(undefined4 *)((longlong)param_1 + 0x19c4) = 100;
-    *(undefined1 *)((longlong)param_1 + 0x19c8) = 10;
-    *(undefined4 *)((longlong)param_1 + 0x211c) = 0;
-    *(undefined4 *)((longlong)param_1 + 0x1a08) = 1;
-    iVar23 = param_2->nChannelsInternal;
+    memset((void *)((longlong)decState + 0x15c4),0,0x400);
+    *(undefined4 *)((longlong)decState + 0x19c4) = 100;
+    *(undefined1 *)((longlong)decState + 0x19c8) = 10;
+    *(undefined4 *)((longlong)decState + 0x211c) = 0;
+    *(undefined4 *)((longlong)decState + 0x1a08) = 1;
+    iVar22 = decControl->nChannelsInternal;
   }
-  iVar24 = param_2->nChannelsAPI;
-  iVar13 = *(int *)((longlong)param_1 + 0x918);
-  local_2e8 = param_2->internalSampleRate * iVar23;
-  local_308 = param_2->API_sampleRate * iVar24;
-  iVar35 = iVar19;
+  iVar23 = decControl->nChannelsAPI;
+  iVar12 = *(int *)((longlong)decState + 0x918);
+  local_2e8 = decControl->internalSampleRate * iVar22;
+  local_308 = decControl->API_sampleRate * iVar23;
+  iVar34 = iVar18;
   if (local_308 <= local_2e8) {
-    iVar35 = (iVar13 + 2) * iVar23;
+    iVar34 = (iVar12 + 2) * iVar22;
   }
-  uVar26 = (longlong)iVar35 * 2 + 0xf;
-  if (uVar26 <= (ulonglong)((longlong)iVar35 * 2)) {
-    uVar26 = 0xffffffffffffff0;
+  uVar25 = (longlong)iVar34 * 2 + 0xf;
+  if (uVar25 <= (ulonglong)((longlong)iVar34 * 2)) {
+    uVar25 = 0xffffffffffffff0;
   }
   uStackY_380 = 0x143509032;
-  lVar25 = -(uVar26 & 0xfffffffffffffff0);
-  local_320 = (short *)((longlong)&local_338 + lVar25);
+  lVar24 = -(uVar25 & 0xfffffffffffffff0);
+  local_320 = (short *)((longlong)&local_338 + lVar24);
   if (local_2e8 < local_308) {
     local_320 = local_310;
-    local_2f8[1] = local_310 + (longlong)iVar13 + 2;
+    local_2f8[1] = local_310 + (longlong)iVar12 + 2;
   }
   else {
-    local_2f8[1] = local_320 + (longlong)iVar13 + 2;
+    local_2f8[1] = local_320 + (longlong)iVar12 + 2;
   }
   local_2f8[0] = local_320;
   if (local_334 == 0) {
-    uVar26 = (ulonglong)(local_32c == 0);
+    uVar25 = (ulonglong)(local_32c == 0);
   }
-  else if ((*(int *)((longlong)param_1 + 0x2194) == 0) ||
-          (((uVar26 = uVar38, iVar23 == 2 && (local_334 == 2)) &&
-           (*(int *)((longlong)param_1 + (longlong)*(int *)((longlong)param_1 + 0x1a20) * 4 + 0x1a40
-                    ) == 1)))) {
-    uVar26 = 1;
+  else if ((*(int *)((longlong)decState + 0x2194) == 0) ||
+          (((uVar25 = uVar37, iVar22 == 2 && (local_334 == 2)) &&
+           (*(int *)((longlong)decState +
+                    (longlong)*(int *)((longlong)decState + 0x1a20) * 4 + 0x1a40) == 1)))) {
+    uVar25 = 1;
   }
-  if (0 < iVar23) {
-    piVar29 = (int *)((longlong)param_1 + 0x960);
-    ppsVar33 = local_2f8;
-    uVar21 = uVar38;
-    uVar39 = uVar38;
+  if (0 < iVar22) {
+    piVar28 = (int *)((longlong)decState + 0x960);
+    ppsVar32 = local_2f8;
+    uVar20 = uVar37;
+    uVar38 = uVar37;
     do {
-      iVar23 = local_334;
-      iVar24 = (int)uVar21;
-      if ((iVar24 == 0) || (uVar26 != 0)) {
-        iVar13 = *(int *)((longlong)param_1 + 0x960) - iVar24;
-        uVar18 = 0;
-        if (0 < iVar13) {
+      iVar22 = local_334;
+      iVar23 = (int)uVar20;
+      if ((iVar23 == 0) || (uVar25 != 0)) {
+        iVar12 = *(int *)((longlong)decState + 0x960) - iVar23;
+        uVar17 = 0;
+        if (0 < iVar12) {
           if (local_334 == 2) {
-            uVar18 = -(uint)(*(int *)((longlong)param_1 + ((longlong)iVar13 + uVar39) * 4 + 0x97c)
+            uVar17 = -(uint)(*(int *)((longlong)decState + ((longlong)iVar12 + uVar38) * 4 + 0x97c)
                             != 0) & 2;
           }
-          else if ((iVar24 < 1) || (uVar18 = 1, *(int *)((longlong)param_1 + 0x2194) == 0)) {
-            uVar18 = 2;
+          else if ((iVar23 < 1) || (uVar17 = 1, *(int *)((longlong)decState + 0x2194) == 0)) {
+            uVar17 = 2;
           }
         }
-        psVar30 = *ppsVar33;
-        *(int *)((longlong)auStack_350 + lVar25 + 8) = param_8;
-        *(uint *)((longlong)auStack_350 + lVar25) = uVar18;
-        peVar10 = local_318;
-        *(int *)(&stack0xfffffffffffffca8 + lVar25) = iVar23;
-        *(undefined8 *)(auStackY_378 + lVar25 + -8) = 0x14350915e;
-        iVar23 = silk_decode_frame((silk_decoder_state *)
-                                   ((longlong)iVar24 * 0x10c0 + (longlong)param_1),peVar10,
-                                   psVar30 + 2,(int *)&local_330,
-                                   *(int *)(&stack0xfffffffffffffca8 + lVar25),
-                                   *(int *)((longlong)auStack_350 + lVar25),
-                                   *(int *)((longlong)auStack_350 + lVar25 + 8));
-        local_338 = local_338 + iVar23;
+        psVar29 = *ppsVar32;
+        *(int *)((longlong)auStack_350 + lVar24 + 8) = arch;
+        *(uint *)((longlong)auStack_350 + lVar24) = uVar17;
+        psRangeDec_00 = local_318;
+        *(int *)(&stack0xfffffffffffffca8 + lVar24) = iVar22;
+        *(undefined8 *)(auStackY_378 + lVar24 + -8) = 0x14350915e;
+        iVar22 = silk_decode_frame((silk_decoder_state *)
+                                   ((longlong)iVar23 * 0x10c0 + (longlong)decState),psRangeDec_00,
+                                   psVar29 + 2,(int *)&local_330,
+                                   *(int *)(&stack0xfffffffffffffca8 + lVar24),
+                                   *(int *)((longlong)auStack_350 + lVar24),
+                                   *(int *)((longlong)auStack_350 + lVar24 + 8));
+        local_338 = local_338 + iVar22;
       }
       else {
-        lVar37 = (longlong)(int)local_330;
-        psVar30 = *ppsVar33;
-        *(undefined8 *)(auStackY_378 + lVar25 + -8) = 0x1435090e8;
-        memset(psVar30 + 2,0,lVar37 * 2);
+        lVar36 = (longlong)(int)local_330;
+        psVar29 = *ppsVar32;
+        *(undefined8 *)(auStackY_378 + lVar24 + -8) = 0x1435090e8;
+        memset(psVar29 + 2,0,lVar36 * 2);
       }
-      *piVar29 = *piVar29 + 1;
-      uVar21 = (ulonglong)(iVar24 + 1U);
-      uVar39 = uVar39 + 0x430;
-      ppsVar33 = ppsVar33 + 1;
-      piVar29 = piVar29 + 0x430;
-      iVar23 = local_328->nChannelsInternal;
-    } while ((int)(iVar24 + 1U) < iVar23);
-    iVar24 = local_328->nChannelsAPI;
-    param_2 = local_328;
+      *piVar28 = *piVar28 + 1;
+      uVar20 = (ulonglong)(iVar23 + 1U);
+      uVar38 = uVar38 + 0x430;
+      ppsVar32 = ppsVar32 + 1;
+      piVar28 = piVar28 + 0x430;
+      iVar22 = local_328->nChannelsInternal;
+    } while ((int)(iVar23 + 1U) < iVar22);
+    iVar23 = local_328->nChannelsAPI;
+    decControl = local_328;
   }
-  iVar35 = local_2e8;
-  psVar34 = local_2f8[1];
-  iVar13 = local_308;
-  psVar30 = local_320;
-  if ((iVar24 == 2) && (iVar23 == 2)) {
-    *(uint *)((longlong)auStack_350 + lVar25) = local_330;
-    *(undefined4 *)(&stack0xfffffffffffffca8 + lVar25) = *(undefined4 *)((longlong)param_1 + 0x90c);
-    *(undefined8 *)(auStackY_378 + lVar25 + -8) = 0x1435091d4;
-    silk_stereo_MS_to_LR
-              ((stereo_dec_state *)((longlong)param_1 + 0x2180),psVar30,psVar34,local_300,
-               *(int *)(&stack0xfffffffffffffca8 + lVar25),*(int *)((longlong)auStack_350 + lVar25))
+  iVar34 = local_2e8;
+  psVar33 = local_2f8[1];
+  iVar12 = local_308;
+  psVar29 = local_320;
+  if ((iVar23 == 2) && (iVar22 == 2)) {
+    *(uint *)((longlong)auStack_350 + lVar24) = local_330;
+    *(undefined4 *)(&stack0xfffffffffffffca8 + lVar24) = *(undefined4 *)((longlong)decState + 0x90c)
     ;
-    uVar26 = (ulonglong)local_330;
+    *(undefined8 *)(auStackY_378 + lVar24 + -8) = 0x1435091d4;
+    silk_stereo_MS_to_LR
+              ((stereo_dec_state *)((longlong)decState + 0x2180),psVar29,psVar33,local_300,
+               *(int *)(&stack0xfffffffffffffca8 + lVar24),*(int *)((longlong)auStack_350 + lVar24))
+    ;
+    uVar25 = (ulonglong)local_330;
   }
   else {
-    *(undefined4 *)local_320 = *(undefined4 *)((longlong)param_1 + 0x2184);
-    uVar26 = (ulonglong)(int)local_330;
-    *(undefined4 *)((longlong)param_1 + 0x2184) = *(undefined4 *)(psVar30 + uVar26);
+    *(undefined4 *)local_320 = *(undefined4 *)((longlong)decState + 0x2184);
+    uVar25 = (ulonglong)(int)local_330;
+    *(undefined4 *)((longlong)decState + 0x2184) = *(undefined4 *)(psVar29 + uVar25);
   }
-  uVar18 = (param_2->API_sampleRate * (int)uVar26) / (*(short *)((longlong)param_1 + 0x90c) * 1000);
-  *local_2e0 = uVar18;
-  iVar23 = param_2->nChannelsAPI;
-  if (iVar23 != 2) {
-    uVar18 = 0;
+  uVar17 = (decControl->API_sampleRate * (int)uVar25) /
+           (*(short *)((longlong)decState + 0x90c) * 1000);
+  *local_2e0 = uVar17;
+  iVar22 = decControl->nChannelsAPI;
+  if (iVar22 != 2) {
+    uVar17 = 0;
   }
-  uVar21 = (longlong)(int)uVar18 * 2 + 0xf;
-  if (uVar21 <= (ulonglong)((longlong)(int)uVar18 * 2)) {
-    uVar21 = 0xffffffffffffff0;
+  uVar20 = (longlong)(int)uVar17 * 2 + 0xf;
+  if (uVar20 <= (ulonglong)((longlong)(int)uVar17 * 2)) {
+    uVar20 = 0xffffffffffffff0;
   }
-  *(undefined8 *)(auStackY_378 + lVar25 + -8) = 0x143509245;
-  psVar34 = local_310;
-  lVar37 = -(uVar21 & 0xfffffffffffffff0);
-  lVar8 = lVar37 + lVar25 + -0x378;
-  iVar24 = param_2->nChannelsInternal;
-  psVar30 = local_310;
-  if (iVar23 == 2) {
-    psVar30 = (short *)((longlong)&local_338 + lVar37 + lVar25);
+  *(undefined8 *)(auStackY_378 + lVar24 + -8) = 0x143509245;
+  psVar33 = local_310;
+  lVar36 = -(uVar20 & 0xfffffffffffffff0);
+  lVar8 = lVar36 + lVar24 + -0x378;
+  iVar23 = decControl->nChannelsInternal;
+  psVar29 = local_310;
+  if (iVar22 == 2) {
+    psVar29 = (short *)((longlong)&local_338 + lVar36 + lVar24);
   }
-  iVar23 = iVar19;
-  if (iVar35 < iVar13) {
-    iVar23 = (*(int *)((longlong)param_1 + 0x918) + 2) * iVar24;
+  iVar22 = iVar18;
+  if (iVar34 < iVar12) {
+    iVar22 = (*(int *)((longlong)decState + 0x918) + 2) * iVar23;
   }
-  uVar21 = (longlong)iVar23 * 2 + 0xf;
-  if (uVar21 <= (ulonglong)((longlong)iVar23 * 2)) {
-    uVar21 = 0xffffffffffffff0;
+  uVar20 = (longlong)iVar22 * 2 + 0xf;
+  if (uVar20 <= (ulonglong)((longlong)iVar22 * 2)) {
+    uVar20 = 0xffffffffffffff0;
   }
-  *(undefined8 *)(auStackY_378 + lVar37 + lVar25 + -8) = 0x143509292;
-  psVar27 = local_310;
-  lVar2 = -(uVar21 & 0xfffffffffffffff0);
-  puVar31 = auStackY_378 + lVar2 + lVar8 + 0x378;
-  psVar22 = (short *)((longlong)&local_338 + lVar2 + lVar37 + lVar25);
-  if (iVar35 < local_308) {
-    iVar23 = *(int *)((longlong)param_1 + 0x918);
-    *(undefined8 *)(auStackY_378 + lVar2 + lVar37 + lVar25 + -8) = 0x1435092bf;
-    memcpy(psVar22,psVar27,(longlong)((iVar23 + 2) * iVar24) * 2);
-    uVar26 = (ulonglong)local_330;
-    local_320 = psVar22;
-    local_2f8[0] = psVar22;
+  *(undefined8 *)(auStackY_378 + lVar36 + lVar24 + -8) = 0x143509292;
+  psVar26 = local_310;
+  lVar2 = -(uVar20 & 0xfffffffffffffff0);
+  puVar30 = auStackY_378 + lVar2 + lVar8 + 0x378;
+  psVar21 = (short *)((longlong)&local_338 + lVar2 + lVar36 + lVar24);
+  if (iVar34 < local_308) {
+    iVar22 = *(int *)((longlong)decState + 0x918);
+    *(undefined8 *)(auStackY_378 + lVar2 + lVar36 + lVar24 + -8) = 0x1435092bf;
+    memcpy(psVar21,psVar26,(longlong)((iVar22 + 2) * iVar23) * 2);
+    uVar25 = (ulonglong)local_330;
+    local_320 = psVar21;
+    local_2f8[0] = psVar21;
     local_2f8[1] = (short *)((longlong)&local_334 +
-                            (longlong)*(int *)((longlong)param_1 + 0x918) * 2 +
-                            lVar2 + lVar37 + lVar25);
-    psVar34 = local_310;
+                            (longlong)*(int *)((longlong)decState + 0x918) * 2 +
+                            lVar2 + lVar36 + lVar24);
+    psVar33 = local_310;
   }
   psVar9 = local_328;
-  ppsVar33 = local_2f8;
-  uVar21 = uVar38;
+  ppsVar32 = local_2f8;
+  uVar20 = uVar37;
   while( true ) {
-    iVar23 = psVar9->nChannelsInternal;
-    iVar24 = psVar9->nChannelsAPI;
-    iVar13 = iVar24;
-    if (iVar23 <= iVar24) {
-      iVar13 = iVar23;
+    iVar22 = psVar9->nChannelsInternal;
+    iVar23 = psVar9->nChannelsAPI;
+    iVar12 = iVar23;
+    if (iVar22 <= iVar23) {
+      iVar12 = iVar22;
     }
-    iVar35 = (int)uVar21;
-    if (iVar13 <= iVar35) break;
-    psVar22 = *ppsVar33;
-    *(undefined8 *)(auStackY_378 + lVar2 + lVar37 + lVar25 + -8) = 0x143509325;
-    iVar23 = silk_resampler((_silk_resampler_state_struct *)
-                            ((longlong)iVar35 * 0x10c0 + 0x990 + (longlong)param_1),psVar30,
-                            psVar22 + 1,(int)uVar26);
-    local_338 = local_338 + iVar23;
+    iVar34 = (int)uVar20;
+    if (iVar12 <= iVar34) break;
+    psVar21 = *ppsVar32;
+    *(undefined8 *)(auStackY_378 + lVar2 + lVar36 + lVar24 + -8) = 0x143509325;
+    iVar22 = silk_resampler((_silk_resampler_state_struct *)
+                            ((longlong)iVar34 * 0x10c0 + 0x990 + (longlong)decState),psVar29,
+                            psVar21 + 1,(int)uVar25);
+    local_338 = local_338 + iVar22;
     if ((psVar9->nChannelsAPI == 2) &&
-       (psVar22 = psVar30, psVar27 = psVar34, uVar26 = uVar38, 0 < (int)*local_2e0)) {
+       (psVar21 = psVar29, psVar26 = psVar33, uVar25 = uVar37, 0 < (int)*local_2e0)) {
       do {
-        uVar18 = (int)uVar26 + 1;
-        *psVar27 = *psVar22;
-        psVar22 = psVar22 + 1;
-        psVar27 = psVar27 + 2;
-        uVar26 = (ulonglong)uVar18;
-      } while ((int)uVar18 < (int)*local_2e0);
+        uVar17 = (int)uVar25 + 1;
+        *psVar26 = *psVar21;
+        psVar21 = psVar21 + 1;
+        psVar26 = psVar26 + 2;
+        uVar25 = (ulonglong)uVar17;
+      } while ((int)uVar17 < (int)*local_2e0);
     }
-    uVar26 = (ulonglong)local_330;
-    uVar21 = (ulonglong)(iVar35 + 1);
-    ppsVar33 = ppsVar33 + 1;
-    psVar34 = psVar34 + 1;
+    uVar25 = (ulonglong)local_330;
+    uVar20 = (ulonglong)(iVar34 + 1);
+    ppsVar32 = ppsVar32 + 1;
+    psVar33 = psVar33 + 1;
   }
-  if ((iVar24 == 2) && (iVar23 == 1)) {
+  if ((iVar23 == 2) && (iVar22 == 1)) {
     if (local_304 == 0) {
-      uVar26 = uVar38;
+      uVar25 = uVar37;
       if (0 < (int)*local_2e0) {
         do {
-          uVar18 = (int)uVar26 + 1;
+          uVar17 = (int)uVar25 + 1;
           local_310[1] = *local_310;
           local_310 = local_310 + 2;
-          uVar26 = (ulonglong)uVar18;
-        } while ((int)uVar18 < (int)*local_2e0);
+          uVar25 = (ulonglong)uVar17;
+        } while ((int)uVar17 < (int)*local_2e0);
       }
     }
     else {
-      psVar34 = local_320 + 1;
-      *(undefined8 *)(auStackY_378 + lVar2 + lVar37 + lVar25 + -8) = 0x14350939e;
-      iVar23 = silk_resampler((_silk_resampler_state_struct *)((longlong)param_1 + 0x1a50),psVar30,
-                              psVar34,(int)uVar26);
-      local_338 = local_338 + iVar23;
+      psVar33 = local_320 + 1;
+      *(undefined8 *)(auStackY_378 + lVar2 + lVar36 + lVar24 + -8) = 0x14350939e;
+      iVar22 = silk_resampler((_silk_resampler_state_struct *)((longlong)decState + 0x1a50),psVar29,
+                              psVar33,(int)uVar25);
+      local_338 = local_338 + iVar22;
       if (0 < (int)*local_2e0) {
         local_310 = local_310 + 1;
-        uVar26 = uVar38;
+        uVar25 = uVar37;
         do {
-          sVar1 = *psVar30;
-          psVar30 = psVar30 + 1;
+          sVar1 = *psVar29;
+          psVar29 = psVar29 + 1;
           *local_310 = sVar1;
           local_310 = local_310 + 2;
-          uVar18 = (int)uVar26 + 1;
-          uVar26 = (ulonglong)uVar18;
-        } while ((int)uVar18 < (int)*local_2e0);
+          uVar17 = (int)uVar25 + 1;
+          uVar25 = (ulonglong)uVar17;
+        } while ((int)uVar17 < (int)*local_2e0);
       }
     }
   }
-  if (*(int *)((longlong)param_1 + 0x105c) == 2) {
+  if (*(int *)((longlong)decState + 0x105c) == 2) {
     local_2e0 = (uint *)0x400000006;
     local_2d8 = 3;
-    iVar19 = *(int *)((longlong)&local_2e0 +
-                     ((longlong)*(int *)((longlong)param_1 + 0x90c) + -8 >> 2) * 4) *
-             *(int *)((longlong)param_1 + 0x904);
+    iVar18 = *(int *)((longlong)&local_2e0 +
+                     ((longlong)*(int *)((longlong)decState + 0x90c) + -8 >> 2) * 4) *
+             *(int *)((longlong)decState + 0x904);
   }
-  psVar9->prevPitchLag = iVar19;
-  iVar19 = local_338;
+  psVar9->prevPitchLag = iVar18;
+  iVar18 = local_338;
   if (local_334 == 1) {
-    puVar31 = auStackY_378 + lVar2 + lVar8 + 0x378;
-    if (0 < *(int *)((longlong)param_1 + 0x2190)) {
-      puVar16 = (undefined1 *)((longlong)param_1 + 0x908);
+    puVar30 = auStackY_378 + lVar2 + lVar8 + 0x378;
+    if (0 < *(int *)((longlong)decState + 0x2190)) {
+      puVar15 = (undefined1 *)((longlong)decState + 0x908);
       do {
-        *puVar16 = 10;
-        puVar16 = puVar16 + 0x10c0;
-        uVar18 = (int)uVar38 + 1;
-        uVar38 = (ulonglong)uVar18;
-        puVar31 = auStackY_378 + lVar2 + lVar37 + lVar25;
-      } while ((int)uVar18 < *(int *)((longlong)param_1 + 0x2190));
+        *puVar15 = 10;
+        puVar15 = puVar15 + 0x10c0;
+        uVar17 = (int)uVar37 + 1;
+        uVar37 = (ulonglong)uVar17;
+        puVar30 = auStackY_378 + lVar2 + lVar36 + lVar24;
+      } while ((int)uVar17 < *(int *)((longlong)decState + 0x2190));
     }
   }
   else {
-    *(uint *)((longlong)param_1 + 0x2194) = local_32c;
+    *(uint *)((longlong)decState + 0x2194) = local_32c;
   }
 LAB_14350948f:
-  *(undefined8 *)(puVar31 + -8) = 0x14350949e;
-  return iVar19;
+  *(undefined8 *)(puVar30 + -8) = 0x14350949e;
+  return iVar18;
 }
 

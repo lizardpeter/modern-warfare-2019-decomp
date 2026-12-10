@@ -5,7 +5,7 @@
 Entry * __thiscall
 hkHashBase<hkHashMapDetail::MapTuple<void_const_*,hkArray<hkReflect::Var,hkContainerHeapAllocator>_>_>
 ::_findEntry(hkHashBase<hkHashMapDetail::MapTuple<void_const_*,hkArray<hkReflect::Var,hkContainerHeapAllocator>_>_>
-             *this,void **param_1)
+             *this,void **item)
 
 {
   void *pvVar1;
@@ -15,7 +15,7 @@ hkHashBase<hkHashMapDetail::MapTuple<void_const_*,hkArray<hkReflect::Var,hkConta
   uint uVar5;
   uint uVar6;
   
-  pvVar1 = *param_1;
+  pvVar1 = *item;
   pEVar2 = (this->m_index).m_entries;
   iVar3 = (int)((ulonglong)pvVar1 >> 0x20);
   uVar5 = iVar3 * -0x61c8864f;
@@ -41,43 +41,42 @@ hkHashBase<hkHashMapDetail::MapTuple<void_const_*,hkArray<hkReflect::Var,hkConta
 
 // 142B11F80  set  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/resource/hkresource.h:24)
 
-void __thiscall hkResource::Import::set(Import *this,PointerVar *param_1,char *param_2)
+void __thiscall hkResource::Import::set(Import *this,PointerVar *loc,char *name)
 
 {
-  *(undefined8 *)&this->m_location = *(undefined8 *)param_1;
-  *(undefined8 *)&(this->m_location).field_0x8 = *(undefined8 *)&param_1->field_0x8;
-  if ((param_1->field_0x10 & 1) != 0) {
+  *(undefined8 *)&this->m_location = *(undefined8 *)loc;
+  *(undefined8 *)&(this->m_location).field_0x8 = *(undefined8 *)&loc->field_0x8;
+  if ((loc->field_0x10 & 1) != 0) {
     hkReflect::Detail::Impl::addReference
-              ((Impl *)(*(ulonglong *)&param_1->field_0x10 & 0xfffffffffffffffe));
+              ((Impl *)(*(ulonglong *)&loc->field_0x10 & 0xfffffffffffffffe));
   }
   if (((this->m_location).field_0x10 & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
               ((Impl *)(*(ulonglong *)&(this->m_location).field_0x10 & 0xfffffffffffffffe));
   }
-  *(undefined8 *)&(this->m_location).field_0x10 = *(undefined8 *)&param_1->field_0x10;
-  hkStringPtr::operator=(&this->m_name,param_2);
+  *(undefined8 *)&(this->m_location).field_0x10 = *(undefined8 *)&loc->field_0x10;
+  hkStringPtr::operator=(&this->m_name,name);
   return;
 }
 
 
 // 142B11EE0  set  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/resource/hkresource.h:32)
 
-void __thiscall hkResource::Export::set(Export *this,Var *param_1,char *param_2,int param_3)
+void __thiscall hkResource::Export::set(Export *this,Var *loc,char *name,int count)
 
 {
-  (this->m_location).m_addr = param_1->m_addr;
-  (this->m_location).m_type.m_type = (param_1->m_type).m_type;
-  if ((*(byte *)&param_1->m_impl & 1) != 0) {
-    hkReflect::Detail::Impl::addReference((Impl *)((ulonglong)param_1->m_impl & 0xfffffffffffffffe))
-    ;
+  (this->m_location).m_addr = loc->m_addr;
+  (this->m_location).m_type.m_type = (loc->m_type).m_type;
+  if ((*(byte *)&loc->m_impl & 1) != 0) {
+    hkReflect::Detail::Impl::addReference((Impl *)((ulonglong)loc->m_impl & 0xfffffffffffffffe));
   }
   if ((*(byte *)&(this->m_location).m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
               ((Impl *)((ulonglong)(this->m_location).m_impl & 0xfffffffffffffffe));
   }
-  (this->m_location).m_impl = param_1->m_impl;
-  hkStringPtr::operator=(&this->m_name,param_2);
-  this->m_count = param_3;
+  (this->m_location).m_impl = loc->m_impl;
+  hkStringPtr::operator=(&this->m_name,name);
+  this->m_count = count;
   return;
 }
 
@@ -97,7 +96,7 @@ void __thiscall hkResource::~hkResource(hkResource *this)
 // global s_createPatcher 1564acb28 HighGlobal _func___cdecl_hkRefPtr<hkReflect::Version::PatcherInterface>_PatchRegistry_ptr * (8)
 
 hkRefPtr<hkReflect::Version::PatcherInterface> __cdecl
-hkReflect::Version::PatcherInterface::create(PatchRegistry *param_1)
+hkReflect::Version::PatcherInterface::create(PatchRegistry *patchReg)
 
 {
   hkRefPtr<hkReflect::Version::PatcherInterface> hVar1;
@@ -122,7 +121,7 @@ hkReflect::Version::PatcherInterface::create(PatchRegistry *param_1)
     *(undefined8 *)hVar1.m_ptr = 0;
     pphVar2 = &local_res18;
   }
-  param_1->_padding_ = lVar3;
+  patchReg->_padding_ = lVar3;
   *pphVar2 = (hkReferencedObject *)0x0;
   if (bVar4) {
     if ((hkReferencedObject *)CONCAT44(uStackX_c,local_res8) != (hkReferencedObject *)0x0) {
@@ -137,7 +136,7 @@ hkReflect::Version::PatcherInterface::create(PatchRegistry *param_1)
   if ((!bVar4) && (local_res20 != (hkReferencedObject *)0x0)) {
     hkReferencedObject::removeReference(local_res20);
   }
-  return (hkRefPtr<hkReflect::Version::PatcherInterface>)(PatcherInterface *)param_1;
+  return (hkRefPtr<hkReflect::Version::PatcherInterface>)(PatcherInterface *)patchReg;
 }
 
 
@@ -156,116 +155,116 @@ void __cdecl _dynamic_initializer_for__s_debugLog__(void)
 
 void __thiscall
 _anon_A48EB239::SimpleImportHandler::addNotes
-          (SimpleImportHandler *this,hkArrayView<hkReflect::Var> *param_1,Var *param_2,Var *param_3)
+          (SimpleImportHandler *this,hkArrayView<hkReflect::Var> *notes,Var *dst,Var *src)
 
 {
   char *pcVar1;
   int iVar2;
-  uint uVar3;
-  Export *pEVar4;
-  hkMemoryAllocator *phVar5;
-  int iVar6;
-  longlong lVar7;
-  undefined8 *puVar8;
-  uint uVar9;
-  longlong lVar10;
+  uint numElem;
+  Export *pEVar3;
+  hkMemoryAllocator *phVar4;
+  int iVar5;
+  longlong lVar6;
+  undefined8 *puVar7;
+  uint uVar8;
+  longlong lVar9;
+  Var *pVVar10;
   Var *pVVar11;
-  Var *pVVar12;
-  ulonglong uVar13;
-  uint uVar14;
-  ulonglong uVar15;
+  ulonglong uVar12;
+  uint uVar13;
+  ulonglong uVar14;
   
-  pVVar12 = param_1->m_end;
-  pVVar11 = param_1->m_begin;
-  uVar13 = 0;
-  iVar2 = (int)((longlong)pVVar12 - (longlong)pVVar11 >> 0x3f);
-  iVar6 = (int)(((longlong)pVVar12 - (longlong)pVVar11) / 0x18) + iVar2;
-  uVar15 = uVar13;
-  if (iVar6 != iVar2 && -1 < iVar6 - iVar2) {
+  pVVar11 = notes->m_end;
+  pVVar10 = notes->m_begin;
+  uVar12 = 0;
+  iVar2 = (int)((longlong)pVVar11 - (longlong)pVVar10 >> 0x3f);
+  iVar5 = (int)(((longlong)pVVar11 - (longlong)pVVar10) / 0x18) + iVar2;
+  uVar14 = uVar12;
+  if (iVar5 != iVar2 && -1 < iVar5 - iVar2) {
     do {
-      pEVar4 = hkReflect::upCast<hkSerialize::Note::Export,void>
-                         (*(void **)((longlong)&pVVar11->m_addr + uVar13),
-                          *(Type **)((longlong)&(pVVar11->m_type).m_type + uVar13));
-      if (pEVar4 != (Export *)0x0) {
-        pcVar1 = (pEVar4->m_name).m_stringAndFlag;
-        phVar5 = hkMemHeapAllocator();
-        uVar14 = *(uint *)&(this->m_exports).field_0x8;
-        if (uVar14 == (*(uint *)&(this->m_exports).field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar5,&this->m_exports,0x28);
-          uVar14 = *(uint *)&(this->m_exports).field_0x8;
+      pEVar3 = hkReflect::upCast<hkSerialize::Note::Export,void>
+                         (*(void **)((longlong)&pVVar10->m_addr + uVar12),
+                          *(Type **)((longlong)&(pVVar10->m_type).m_type + uVar12));
+      if (pEVar3 != (Export *)0x0) {
+        pcVar1 = (pEVar3->m_name).m_stringAndFlag;
+        phVar4 = hkMemHeapAllocator();
+        uVar13 = *(uint *)&(this->m_exports).field_0x8;
+        if (uVar13 == (*(uint *)&(this->m_exports).field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(phVar4,&this->m_exports,0x28);
+          uVar13 = *(uint *)&(this->m_exports).field_0x8;
         }
-        lVar7 = *(longlong *)&this->m_exports;
-        puVar8 = (undefined8 *)(lVar7 + (longlong)(int)uVar14 * 0x28);
-        if (puVar8 != (undefined8 *)0x0) {
-          *puVar8 = 0;
-          puVar8[1] = 0;
-          puVar8[2] = 0;
-          puVar8[3] = 0;
-          uVar14 = *(uint *)&(this->m_exports).field_0x8;
-          lVar7 = *(longlong *)&this->m_exports;
+        lVar6 = *(longlong *)&this->m_exports;
+        puVar7 = (undefined8 *)(lVar6 + (longlong)(int)uVar13 * 0x28);
+        if (puVar7 != (undefined8 *)0x0) {
+          *puVar7 = 0;
+          puVar7[1] = 0;
+          puVar7[2] = 0;
+          puVar7[3] = 0;
+          uVar13 = *(uint *)&(this->m_exports).field_0x8;
+          lVar6 = *(longlong *)&this->m_exports;
         }
-        *(uint *)&(this->m_exports).field_0x8 = uVar14 + 1;
-        puVar8 = (undefined8 *)(lVar7 + (longlong)(int)uVar14 * 0x28);
-        *puVar8 = param_2->m_addr;
-        puVar8[1] = (param_2->m_type).m_type;
-        if ((*(byte *)&param_2->m_impl & 1) != 0) {
+        *(uint *)&(this->m_exports).field_0x8 = uVar13 + 1;
+        puVar7 = (undefined8 *)(lVar6 + (longlong)(int)uVar13 * 0x28);
+        *puVar7 = dst->m_addr;
+        puVar7[1] = (dst->m_type).m_type;
+        if ((*(byte *)&dst->m_impl & 1) != 0) {
           hkReflect::Detail::Impl::addReference
-                    ((Impl *)((ulonglong)param_2->m_impl & 0xfffffffffffffffe));
+                    ((Impl *)((ulonglong)dst->m_impl & 0xfffffffffffffffe));
         }
-        if ((*(byte *)(puVar8 + 2) & 1) != 0) {
-          hkReflect::Detail::Impl::removeReference((Impl *)(puVar8[2] & 0xfffffffffffffffe));
+        if ((*(byte *)(puVar7 + 2) & 1) != 0) {
+          hkReflect::Detail::Impl::removeReference((Impl *)(puVar7[2] & 0xfffffffffffffffe));
         }
-        *(ImplPtr *)(puVar8 + 2) = param_2->m_impl;
+        *(ImplPtr *)(puVar7 + 2) = dst->m_impl;
         hkStringPtr::operator=
-                  ((hkStringPtr *)(puVar8 + 3),(char *)((ulonglong)pcVar1 & 0xfffffffffffffffe));
-        *(undefined4 *)(puVar8 + 4) = 0;
+                  ((hkStringPtr *)(puVar7 + 3),(char *)((ulonglong)pcVar1 & 0xfffffffffffffffe));
+        *(undefined4 *)(puVar7 + 4) = 0;
       }
-      pVVar12 = param_1->m_end;
-      pVVar11 = param_1->m_begin;
-      uVar14 = (int)uVar15 + 1;
-      uVar13 = uVar13 + 0x18;
-      uVar15 = (ulonglong)uVar14;
-    } while ((int)uVar14 < (int)(((longlong)pVVar12 - (longlong)pVVar11) / 0x18));
+      pVVar11 = notes->m_end;
+      pVVar10 = notes->m_begin;
+      uVar13 = (int)uVar14 + 1;
+      uVar12 = uVar12 + 0x18;
+      uVar14 = (ulonglong)uVar13;
+    } while ((int)uVar13 < (int)(((longlong)pVVar11 - (longlong)pVVar10) / 0x18));
   }
-  lVar7 = ((longlong)pVVar12 - (longlong)pVVar11) / 6 +
-          ((longlong)pVVar12 - (longlong)pVVar11 >> 0x3f);
-  iVar2 = (int)(lVar7 >> 2) - (int)(lVar7 >> 0x3f);
-  phVar5 = hkMemHeapAllocator();
-  iVar6 = *(int *)&(this->m_allNotes).field_0x8;
-  uVar14 = *(uint *)&(this->m_allNotes).field_0xc & 0x3fffffff;
-  uVar9 = iVar6 + iVar2;
-  if ((int)uVar14 < (int)uVar9) {
-    uVar14 = uVar14 * 2;
-    if (0x3ffffffe < uVar14) {
-      uVar14 = 0x3ffffffe;
+  lVar6 = ((longlong)pVVar11 - (longlong)pVVar10) / 6 +
+          ((longlong)pVVar11 - (longlong)pVVar10 >> 0x3f);
+  iVar2 = (int)(lVar6 >> 2) - (int)(lVar6 >> 0x3f);
+  phVar4 = hkMemHeapAllocator();
+  iVar5 = *(int *)&(this->m_allNotes).field_0x8;
+  uVar13 = *(uint *)&(this->m_allNotes).field_0xc & 0x3fffffff;
+  uVar8 = iVar5 + iVar2;
+  if ((int)uVar13 < (int)uVar8) {
+    uVar13 = uVar13 * 2;
+    if (0x3ffffffe < uVar13) {
+      uVar13 = 0x3ffffffe;
     }
-    uVar3 = uVar9;
-    if ((int)uVar9 < (int)uVar14) {
-      uVar3 = uVar14;
+    numElem = uVar8;
+    if ((int)uVar8 < (int)uVar13) {
+      numElem = uVar13;
     }
-    hkArrayUtil::_reserve(phVar5,&this->m_allNotes,uVar3,0x18);
-    iVar6 = *(int *)&(this->m_allNotes).field_0x8;
+    hkArrayUtil::_reserve(phVar4,&this->m_allNotes,numElem,0x18);
+    iVar5 = *(int *)&(this->m_allNotes).field_0x8;
   }
-  lVar10 = (longlong)iVar2;
-  lVar7 = *(longlong *)&this->m_allNotes + (longlong)iVar6 * 0x18;
+  lVar9 = (longlong)iVar2;
+  lVar6 = *(longlong *)&this->m_allNotes + (longlong)iVar5 * 0x18;
   if (0 < iVar2) {
-    puVar8 = (undefined8 *)(lVar7 + 8);
-    lVar7 = (longlong)pVVar11 - lVar7;
+    puVar7 = (undefined8 *)(lVar6 + 8);
+    lVar6 = (longlong)pVVar10 - lVar6;
     do {
-      if (puVar8 + -1 != (undefined8 *)0x0) {
-        puVar8[-1] = *(undefined8 *)(lVar7 + -8 + (longlong)puVar8);
-        *puVar8 = *(undefined8 *)(lVar7 + (longlong)puVar8);
-        uVar15 = *(ulonglong *)(lVar7 + 8 + (longlong)puVar8);
-        puVar8[1] = uVar15;
-        if ((uVar15 & 1) != 0) {
-          hkReflect::Detail::Impl::addReference((Impl *)(uVar15 & 0xfffffffffffffffe));
+      if (puVar7 + -1 != (undefined8 *)0x0) {
+        puVar7[-1] = *(undefined8 *)(lVar6 + -8 + (longlong)puVar7);
+        *puVar7 = *(undefined8 *)(lVar6 + (longlong)puVar7);
+        uVar14 = *(ulonglong *)(lVar6 + 8 + (longlong)puVar7);
+        puVar7[1] = uVar14;
+        if ((uVar14 & 1) != 0) {
+          hkReflect::Detail::Impl::addReference((Impl *)(uVar14 & 0xfffffffffffffffe));
         }
       }
-      puVar8 = puVar8 + 3;
-      lVar10 = lVar10 + -1;
-    } while (lVar10 != 0);
+      puVar7 = puVar7 + 3;
+      lVar9 = lVar9 + -1;
+    } while (lVar9 != 0);
   }
-  *(uint *)&(this->m_allNotes).field_0x8 = uVar9;
+  *(uint *)&(this->m_allNotes).field_0x8 = uVar8;
   return;
 }
 
@@ -283,39 +282,38 @@ void __thiscall hkResource::callDestructors(hkResource *this)
 
 bool __thiscall
 _anon_A48EB239::SimpleImportHandler::atPointerNote
-          (SimpleImportHandler *this,Var *param_1,PointerVar *param_2,PointerVar *param_3)
+          (SimpleImportHandler *this,Var *note,PointerVar *dst,PointerVar *src)
 
 {
   char *pcVar1;
   Import *pIVar2;
-  hkMemoryAllocator *phVar3;
-  undefined8 *puVar4;
-  uint uVar5;
-  longlong lVar6;
+  hkMemoryAllocator *mem;
+  undefined8 *puVar3;
+  uint uVar4;
+  longlong lVar5;
   
-  pIVar2 = hkReflect::upCast<hkSerialize::Note::Import,void>
-                     (param_1->m_addr,(param_1->m_type).m_type);
+  pIVar2 = hkReflect::upCast<hkSerialize::Note::Import,void>(note->m_addr,(note->m_type).m_type);
   if (pIVar2 != (Import *)0x0) {
     pcVar1 = (pIVar2->m_name).m_stringAndFlag;
-    phVar3 = hkMemHeapAllocator();
-    uVar5 = *(uint *)&(this->m_imports).field_0x8;
-    if (uVar5 == (*(uint *)&(this->m_imports).field_0xc & 0x3fffffff)) {
-      hkArrayUtil::_reserveMore(phVar3,&this->m_imports,0x20);
-      uVar5 = *(uint *)&(this->m_imports).field_0x8;
+    mem = hkMemHeapAllocator();
+    uVar4 = *(uint *)&(this->m_imports).field_0x8;
+    if (uVar4 == (*(uint *)&(this->m_imports).field_0xc & 0x3fffffff)) {
+      hkArrayUtil::_reserveMore(mem,&this->m_imports,0x20);
+      uVar4 = *(uint *)&(this->m_imports).field_0x8;
     }
-    lVar6 = *(longlong *)&this->m_imports;
-    puVar4 = (undefined8 *)((longlong)(int)uVar5 * 0x20 + lVar6);
-    if (puVar4 != (undefined8 *)0x0) {
-      *puVar4 = 0;
-      puVar4[1] = 0;
-      puVar4[2] = 0;
-      puVar4[3] = 0;
-      uVar5 = *(uint *)&(this->m_imports).field_0x8;
-      lVar6 = *(longlong *)&this->m_imports;
+    lVar5 = *(longlong *)&this->m_imports;
+    puVar3 = (undefined8 *)((longlong)(int)uVar4 * 0x20 + lVar5);
+    if (puVar3 != (undefined8 *)0x0) {
+      *puVar3 = 0;
+      puVar3[1] = 0;
+      puVar3[2] = 0;
+      puVar3[3] = 0;
+      uVar4 = *(uint *)&(this->m_imports).field_0x8;
+      lVar5 = *(longlong *)&this->m_imports;
     }
-    *(uint *)&(this->m_imports).field_0x8 = uVar5 + 1;
+    *(uint *)&(this->m_imports).field_0x8 = uVar4 + 1;
     hkResource::Import::set
-              ((Import *)((longlong)(int)uVar5 * 0x20 + lVar6),param_2,
+              ((Import *)((longlong)(int)uVar4 * 0x20 + lVar5),dst,
                (char *)((ulonglong)pcVar1 & 0xfffffffffffffffe));
   }
   return true;
@@ -450,12 +448,12 @@ void __thiscall hkResource::cleanup(hkResource *this)
 
 Type * __thiscall
 _anon_A48EB239::CloneNoteToNativeCallback::typeFromType
-          (CloneNoteToNativeCallback *this,Type *param_1)
+          (CloneNoteToNativeCallback *this,Type *srcType)
 
 {
   Type *pTVar1;
   
-  pTVar1 = hkReflect::typeFromType(param_1);
+  pTVar1 = hkReflect::typeFromType(srcType);
   return pTVar1;
 }
 
@@ -512,36 +510,36 @@ typeRegNode__(void)
 
 // 142B0ECF0  upCast<hkSerialize::Note::Export,void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
-Export * __cdecl hkReflect::upCast<hkSerialize::Note::Export,void>(void *param_1,Type *param_2)
+Export * __cdecl hkReflect::upCast<hkSerialize::Note::Export,void>(void *object,Type *srcType)
 
 {
   Export *pEVar1;
   
-  pEVar1 = upCast<void>(param_1,param_2,(Type *)&hkSerialize::Note::Export::typeData);
+  pEVar1 = upCast<void>(object,srcType,(Type *)&hkSerialize::Note::Export::typeData);
   return pEVar1;
 }
 
 
 // 142B0ED10  upCast<hkSerialize::Note::Import,void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
-Import * __cdecl hkReflect::upCast<hkSerialize::Note::Import,void>(void *param_1,Type *param_2)
+Import * __cdecl hkReflect::upCast<hkSerialize::Note::Import,void>(void *object,Type *srcType)
 
 {
   Import *pIVar1;
   
-  pIVar1 = upCast<void>(param_1,param_2,(Type *)&hkSerialize::Note::Import::typeData);
+  pIVar1 = upCast<void>(object,srcType,(Type *)&hkSerialize::Note::Import::typeData);
   return pIVar1;
 }
 
 
 // 142B0ED30  upCast<hkReferencedObject,void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
-hkReferencedObject * __cdecl hkReflect::upCast<hkReferencedObject,void>(void *param_1,Type *param_2)
+hkReferencedObject * __cdecl hkReflect::upCast<hkReferencedObject,void>(void *object,Type *srcType)
 
 {
   hkReferencedObject *phVar1;
   
-  phVar1 = upCast<void>(param_1,param_2,(Type *)&hkReferencedObject::typeData);
+  phVar1 = upCast<void>(object,srcType,(Type *)&hkReferencedObject::typeData);
   return phVar1;
 }
 
@@ -550,8 +548,8 @@ hkReferencedObject * __cdecl hkReflect::upCast<hkReferencedObject,void>(void *pa
 
 CloneToNativeCallback * __thiscall
 _anon_A48EB239::CloneToNativeCallback::CloneToNativeCallback
-          (CloneToNativeCallback *this,Bundle *param_1,Callback *param_2,TypeReg *param_3,
-          Cloner *param_4,NoteHandler *param_5)
+          (CloneToNativeCallback *this,Bundle *bundle,Callback *parentCb,TypeReg *typeReg,
+          Cloner *cloner,NoteHandler *noteHandler)
 
 {
   undefined8 *puVar1;
@@ -579,10 +577,10 @@ _anon_A48EB239::CloneToNativeCallback::CloneToNativeCallback
   ImplPtr local_38;
   
   this->_padding_ = (longlong)vftable;
-  hkSerialize::Detail::CloneToRegistered::CloneToRegistered(&this->m_defaultCallback,param_3);
+  hkSerialize::Detail::CloneToRegistered::CloneToRegistered(&this->m_defaultCallback,typeReg);
   pCVar10 = (Callback *)&this->m_defaultCallback;
-  if (param_2 != (Callback *)0x0) {
-    pCVar10 = param_2;
+  if (parentCb != (Callback *)0x0) {
+    pCVar10 = parentCb;
   }
   IVar11 = (ImplPtr)0x0;
   this->m_parentCallback = pCVar10;
@@ -590,10 +588,10 @@ _anon_A48EB239::CloneToNativeCallback::CloneToNativeCallback
   *(undefined4 *)&(this->m_notes).field_0x8 = 0;
   *(undefined4 *)&(this->m_notes).field_0xc = 0x80000000;
   hkHashMapDetail::Index::setSentinel((Index *)&(this->m_notes).field_0x10);
-  this->m_cloner = param_4;
-  this->m_bundle = param_1;
-  pNVar4 = param_5;
-  if (param_5 == (NoteHandler *)0x0) {
+  this->m_cloner = cloner;
+  this->m_bundle = bundle;
+  pNVar4 = noteHandler;
+  if (noteHandler == (NoteHandler *)0x0) {
     pNVar4 = (NoteHandler *)&this->m_defaultNoteHandler;
   }
   this->m_noteHandler = pNVar4;
@@ -615,7 +613,7 @@ _anon_A48EB239::CloneToNativeCallback::CloneToNativeCallback
     local_98 = (void *)0x0;
     local_90 = 0;
     local_8c = 0x80000000;
-    (**(code **)(param_1->_padding_ + 0x10))(param_1,&local_98);
+    (**(code **)(bundle->_padding_ + 0x10))(bundle,&local_98);
     IVar12 = IVar11;
     IVar13 = IVar11;
     if (0 < local_90) {
@@ -657,9 +655,9 @@ _anon_A48EB239::CloneToNativeCallback::CloneToNativeCallback
             }
             local_88._0_8_ = 0;
             local_88._8_8_ = 0x8000000000000000;
-            param_4 = pCVar2;
+            cloner = pCVar2;
             phVar6 = hkHashMap<void_const_*,hkArray<hkReflect::Var,hkContainerHeapAllocator>_>::
-                     getOrInsertKey<void_*>(&this->m_notes,&param_4,&local_88);
+                     getOrInsertKey<void_*>(&this->m_notes,&cloner,&local_88);
             hkMemHeapAllocator();
             phVar8 = hkMemHeapAllocator();
             uVar9 = *(uint *)&phVar6->field_0x8;
@@ -695,10 +693,10 @@ _anon_A48EB239::CloneToNativeCallback::CloneToNativeCallback
     }
     local_88._0_8_ = 0;
     local_88._8_8_ = -0x8000000000000000;
-    param_4 = (Cloner *)0x0;
+    cloner = (Cloner *)0x0;
     pEVar7 = hkHashBase<hkHashMapDetail::MapTuple<void_const_*,hkArray<hkReflect::Var,hkContainerHeapAllocator>_>_>
              ::_findEntry((hkHashBase<hkHashMapDetail::MapTuple<void_const_*,hkArray<hkReflect::Var,hkContainerHeapAllocator>_>_>
-                           *)&this->m_notes,&param_4);
+                           *)&this->m_notes,&cloner);
     if (pEVar7 == (Entry *)0x0) {
       phVar6 = &local_88;
     }
@@ -772,142 +770,140 @@ hkReferencedObject * __thiscall hkReflect::Var::upCast<hkReferencedObject>(Var *
 Iterator __thiscall
 hkHashMap<void_const_*,hkArray<hkReflect::Var,hkContainerHeapAllocator>_>::findOrInsertKey<void_*>
           (hkHashMap<void_const_*,hkArray<hkReflect::Var,hkContainerHeapAllocator>_> *this,
-          void **param_1,hkArray<hkReflect::Var,hkContainerHeapAllocator> *param_2)
+          void **key,hkArray<hkReflect::Var,hkContainerHeapAllocator> *def)
 
 {
   undefined1 *this_00;
-  longlong *plVar1;
-  undefined8 *puVar2;
-  Var *pVVar3;
-  ImplPtr IVar4;
+  longlong *array;
+  undefined8 *puVar1;
+  Var *src;
+  ImplPtr IVar2;
+  int iVar3;
+  hkMemoryAllocator *phVar4;
   int iVar5;
-  hkMemoryAllocator *phVar6;
+  ulonglong uVar6;
   int iVar7;
-  ulonglong uVar8;
-  int iVar9;
-  uint uVar10;
-  ImplPtr *pIVar11;
-  longlong lVar12;
-  longlong lVar13;
-  uint *puVar14;
-  uint uVar15;
+  uint uVar8;
+  ImplPtr *pIVar9;
+  longlong lVar10;
+  longlong lVar11;
+  uint *puVar12;
+  uint uVar13;
   undefined8 *in_R9;
-  Var *pVVar16;
-  uint uVar17;
-  longlong lVar18;
+  Var *dst;
+  uint uVar14;
+  longlong lVar15;
   
-  uVar17 = *(uint *)&this->field_0x18;
+  uVar14 = *(uint *)&this->field_0x18;
   this_00 = &this->field_0x10;
-  iVar9 = *(int *)&this->field_0x8 + 1;
-  if ((int)(uVar17 * 2) < iVar9 * 3) {
-    hkHashMapDetail::Index::reserve2((Index *)this_00,iVar9);
-    uVar17 = *(uint *)&this->field_0x18;
+  iVar7 = *(int *)&this->field_0x8 + 1;
+  if ((int)(uVar14 * 2) < iVar7 * 3) {
+    hkHashMapDetail::Index::reserve2((Index *)this_00,iVar7);
+    uVar14 = *(uint *)&this->field_0x18;
   }
-  lVar12 = *(longlong *)param_2;
-  uVar15 = (int)lVar12 * -0x61c8864f;
-  iVar9 = (int)((ulonglong)lVar12 >> 0x20);
-  uVar10 = iVar9 * -0x61c8864f;
-  uVar15 = uVar15 >> 0x18 | (uVar15 & 0xff0000) >> 8 | (uVar15 & 0xff00) << 8 |
-           (int)lVar12 * -0x4f000000;
-  uVar10 = uVar10 >> 0x18 | (uVar10 & 0xff0000) >> 8 | (uVar10 & 0xff00) << 8 | iVar9 * -0x4f000000;
-  lVar18 = *(longlong *)this_00;
-  uVar10 = (uVar15 >> 2) + 0x9e3779b9 + uVar10 * 0x40 + uVar15 ^ uVar10;
-  uVar8 = (ulonglong)(uVar10 & uVar17);
-  iVar9 = *(int *)(lVar18 + 4 + uVar8 * 8);
-  puVar14 = (uint *)(lVar18 + uVar8 * 8);
-  if (-1 < iVar9) {
+  lVar10 = *(longlong *)def;
+  uVar13 = (int)lVar10 * -0x61c8864f;
+  iVar7 = (int)((ulonglong)lVar10 >> 0x20);
+  uVar8 = iVar7 * -0x61c8864f;
+  uVar13 = uVar13 >> 0x18 | (uVar13 & 0xff0000) >> 8 | (uVar13 & 0xff00) << 8 |
+           (int)lVar10 * -0x4f000000;
+  uVar8 = uVar8 >> 0x18 | (uVar8 & 0xff0000) >> 8 | (uVar8 & 0xff00) << 8 | iVar7 * -0x4f000000;
+  lVar15 = *(longlong *)this_00;
+  uVar8 = (uVar13 >> 2) + 0x9e3779b9 + uVar8 * 0x40 + uVar13 ^ uVar8;
+  uVar6 = (ulonglong)(uVar8 & uVar14);
+  iVar7 = *(int *)(lVar15 + 4 + uVar6 * 8);
+  puVar12 = (uint *)(lVar15 + uVar6 * 8);
+  if (-1 < iVar7) {
     do {
-      lVar13 = (longlong)puVar14 - lVar18 >> 3;
-      if (*(longlong *)(*(longlong *)this + (longlong)iVar9 * 0x18) == lVar12) {
-        *(int *)param_1 = iVar9;
+      lVar11 = (longlong)puVar12 - lVar15 >> 3;
+      if (*(longlong *)(*(longlong *)this + (longlong)iVar7 * 0x18) == lVar10) {
+        *(int *)key = iVar7;
         goto LAB_142b0ebac;
       }
-      uVar8 = (longlong)*(int *)&this->field_0x18 & lVar13 + 1U;
-      iVar9 = *(int *)(lVar18 + 4 + uVar8 * 8);
-      puVar14 = (uint *)(lVar18 + uVar8 * 8);
-    } while (-1 < iVar9);
+      uVar6 = (longlong)*(int *)&this->field_0x18 & lVar11 + 1U;
+      iVar7 = *(int *)(lVar15 + 4 + uVar6 * 8);
+      puVar12 = (uint *)(lVar15 + uVar6 * 8);
+    } while (-1 < iVar7);
   }
-  uVar17 = *(uint *)&this->field_0x8;
-  *puVar14 = uVar10;
-  puVar14[1] = uVar17;
-  phVar6 = hkMemHeapAllocator();
-  uVar10 = *(uint *)&this->field_0x8;
-  if (uVar10 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar6,this,0x18);
-    uVar10 = *(uint *)&this->field_0x8;
+  uVar14 = *(uint *)&this->field_0x8;
+  *puVar12 = uVar8;
+  puVar12[1] = uVar14;
+  phVar4 = hkMemHeapAllocator();
+  uVar8 = *(uint *)&this->field_0x8;
+  if (uVar8 == (*(uint *)&this->field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(phVar4,this,0x18);
+    uVar8 = *(uint *)&this->field_0x8;
   }
-  lVar18 = *(longlong *)this;
-  lVar12 = lVar18 + (longlong)(int)uVar10 * 0x18;
-  if (lVar12 != 0) {
-    *(undefined4 *)(lVar12 + 0x14) = 0x80000000;
-    *(undefined8 *)(lVar12 + 8) = 0;
-    *(undefined4 *)(lVar12 + 0x10) = 0;
-    uVar10 = *(uint *)&this->field_0x8;
-    lVar18 = *(longlong *)this;
+  lVar15 = *(longlong *)this;
+  lVar10 = lVar15 + (longlong)(int)uVar8 * 0x18;
+  if (lVar10 != 0) {
+    *(undefined4 *)(lVar10 + 0x14) = 0x80000000;
+    *(undefined8 *)(lVar10 + 8) = 0;
+    *(undefined4 *)(lVar10 + 0x10) = 0;
+    uVar8 = *(uint *)&this->field_0x8;
+    lVar15 = *(longlong *)this;
   }
-  *(uint *)&this->field_0x8 = uVar10 + 1;
-  plVar1 = (longlong *)(lVar18 + 8 + (longlong)(int)uVar10 * 0x18);
-  *(undefined8 *)(lVar18 + (longlong)(int)uVar10 * 0x18) = *(undefined8 *)param_2;
-  iVar9 = *(int *)(in_R9 + 1);
-  pVVar3 = (Var *)*in_R9;
-  phVar6 = hkMemHeapAllocator();
-  if ((int)(*(uint *)((longlong)plVar1 + 0xc) & 0x3fffffff) < iVar9) {
-    hkArrayUtil::_reserve(phVar6,plVar1,iVar9,0x18);
+  *(uint *)&this->field_0x8 = uVar8 + 1;
+  array = (longlong *)(lVar15 + 8 + (longlong)(int)uVar8 * 0x18);
+  *(undefined8 *)(lVar15 + (longlong)(int)uVar8 * 0x18) = *(undefined8 *)def;
+  iVar7 = *(int *)(in_R9 + 1);
+  src = (Var *)*in_R9;
+  phVar4 = hkMemHeapAllocator();
+  if ((int)(*(uint *)((longlong)array + 0xc) & 0x3fffffff) < iVar7) {
+    hkArrayUtil::_reserve(phVar4,array,iVar7,0x18);
   }
-  iVar7 = (int)plVar1[1];
-  pVVar16 = (Var *)*plVar1;
-  iVar5 = (iVar7 - iVar9) + -1;
-  lVar12 = (longlong)iVar5;
-  if (-1 < iVar5) {
-    pIVar11 = &pVVar16[iVar9 + lVar12].m_impl;
+  iVar5 = (int)array[1];
+  dst = (Var *)*array;
+  iVar3 = (iVar5 - iVar7) + -1;
+  lVar10 = (longlong)iVar3;
+  if (-1 < iVar3) {
+    pIVar9 = &dst[iVar7 + lVar10].m_impl;
     do {
-      if ((*(byte *)pIVar11 & 1) != 0) {
-        hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)*pIVar11 & 0xfffffffffffffffe))
-        ;
+      if ((*(byte *)pIVar9 & 1) != 0) {
+        hkReflect::Detail::Impl::removeReference((Impl *)((ulonglong)*pIVar9 & 0xfffffffffffffffe));
       }
-      pIVar11 = pIVar11 + -3;
-      lVar12 = lVar12 + -1;
-    } while (-1 < lVar12);
-    iVar7 = (int)plVar1[1];
-    pVVar16 = (Var *)*plVar1;
+      pIVar9 = pIVar9 + -3;
+      lVar10 = lVar10 + -1;
+    } while (-1 < lVar10);
+    iVar5 = (int)array[1];
+    dst = (Var *)*array;
   }
-  iVar5 = iVar9;
-  if (iVar7 < iVar9) {
-    iVar5 = iVar7;
+  iVar3 = iVar7;
+  if (iVar5 < iVar7) {
+    iVar3 = iVar5;
   }
-  hkArrayBase<hkReflect::Var>::copy<hkReflect::Var>(pVVar16,pVVar3,iVar5);
-  lVar12 = (longlong)(iVar9 - iVar5);
-  if (0 < iVar9 - iVar5) {
-    pIVar11 = &pVVar3[iVar5].m_impl;
-    lVar18 = *plVar1 - (longlong)pVVar3;
+  hkArrayBase<hkReflect::Var>::copy<hkReflect::Var>(dst,src,iVar3);
+  lVar10 = (longlong)(iVar7 - iVar3);
+  if (0 < iVar7 - iVar3) {
+    pIVar9 = &src[iVar3].m_impl;
+    lVar15 = *array - (longlong)src;
     do {
-      puVar2 = (undefined8 *)(lVar18 + -0x10 + (longlong)pIVar11);
-      if (puVar2 != (undefined8 *)0x0) {
-        *puVar2 = *(undefined8 *)&pIVar11[-2].field_0x0;
-        *(ImplPtr *)(lVar18 + -8 + (longlong)pIVar11) = pIVar11[-1];
-        IVar4 = *pIVar11;
-        *(ImplPtr *)(lVar18 + (longlong)pIVar11) = IVar4;
-        if (((ulonglong)IVar4 & 1) != 0) {
-          hkReflect::Detail::Impl::addReference((Impl *)((ulonglong)IVar4 & 0xfffffffffffffffe));
+      puVar1 = (undefined8 *)(lVar15 + -0x10 + (longlong)pIVar9);
+      if (puVar1 != (undefined8 *)0x0) {
+        *puVar1 = *(undefined8 *)&pIVar9[-2].field_0x0;
+        *(ImplPtr *)(lVar15 + -8 + (longlong)pIVar9) = pIVar9[-1];
+        IVar2 = *pIVar9;
+        *(ImplPtr *)(lVar15 + (longlong)pIVar9) = IVar2;
+        if (((ulonglong)IVar2 & 1) != 0) {
+          hkReflect::Detail::Impl::addReference((Impl *)((ulonglong)IVar2 & 0xfffffffffffffffe));
         }
       }
-      pIVar11 = pIVar11 + 3;
-      lVar12 = lVar12 + -1;
-    } while (lVar12 != 0);
+      pIVar9 = pIVar9 + 3;
+      lVar10 = lVar10 + -1;
+    } while (lVar10 != 0);
   }
-  *(int *)(plVar1 + 1) = iVar9;
-  *(uint *)param_1 = uVar17;
-  lVar13 = (longlong)puVar14 - *(longlong *)this_00 >> 3;
+  *(int *)(array + 1) = iVar7;
+  *(uint *)key = uVar14;
+  lVar11 = (longlong)puVar12 - *(longlong *)this_00 >> 3;
 LAB_142b0ebac:
-  *(int *)((longlong)param_1 + 4) = (int)lVar13;
-  return (Iterator)param_1;
+  *(int *)((longlong)key + 4) = (int)lVar11;
+  return (Iterator)key;
 }
 
 
 // 142B0E870  copy<hkReflect::Var>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/container/array/hkarray.inl:131)
 
-void __cdecl
-hkArrayBase<hkReflect::Var>::copy<hkReflect::Var>(Var *param_1,Var *param_2,int param_3)
+void __cdecl hkArrayBase<hkReflect::Var>::copy<hkReflect::Var>(Var *dst,Var *src,int n)
 
 {
   byte *pbVar1;
@@ -915,14 +911,14 @@ hkArrayBase<hkReflect::Var>::copy<hkReflect::Var>(Var *param_1,Var *param_2,int 
   longlong lVar3;
   longlong lVar4;
   
-  if (0 < param_3) {
-    pIVar2 = &param_2->m_impl;
-    lVar4 = (longlong)param_3;
-    lVar3 = (longlong)param_1 - (longlong)param_2;
+  if (0 < n) {
+    pIVar2 = &src->m_impl;
+    lVar4 = (longlong)n;
+    lVar3 = (longlong)dst - (longlong)src;
     do {
       pbVar1 = (byte *)(lVar3 + -8 + (longlong)pIVar2);
       *(ulonglong *)(lVar3 + -0x10 + (longlong)pIVar2) = *(ulonglong *)&pIVar2[-2].field_0x0;
-      *(undefined8 *)pbVar1 = *(undefined8 *)(pbVar1 + ((longlong)param_2 - (longlong)param_1));
+      *(undefined8 *)pbVar1 = *(undefined8 *)(pbVar1 + ((longlong)src - (longlong)dst));
       if ((*(byte *)pIVar2 & 1) != 0) {
         hkReflect::Detail::Impl::addReference((Impl *)((ulonglong)*pIVar2 & 0xfffffffffffffffe));
       }
@@ -944,13 +940,13 @@ hkArrayBase<hkReflect::Var>::copy<hkReflect::Var>(Var *param_1,Var *param_2,int 
 void __thiscall
 hkRefPtr<hkReflect::Version::PatcherInterface>::moveAssign<hkReflect::Version::PatcherInterface>
           (hkRefPtr<hkReflect::Version::PatcherInterface> *this,
-          hkRefPtr<hkReflect::Version::PatcherInterface> *param_1)
+          hkRefPtr<hkReflect::Version::PatcherInterface> *rp)
 
 {
   PatcherInterface *pPVar1;
   
-  pPVar1 = param_1->m_ptr;
-  param_1->m_ptr = (PatcherInterface *)0x0;
+  pPVar1 = rp->m_ptr;
+  rp->m_ptr = (PatcherInterface *)0x0;
   if ((hkReferencedObject *)this->m_ptr != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)this->m_ptr);
   }
@@ -962,8 +958,7 @@ hkRefPtr<hkReflect::Version::PatcherInterface>::moveAssign<hkReflect::Version::P
 // 142B10420  beginVar  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/hkserialize.cpp:139)
 
 hkResult __thiscall
-_anon_A48EB239::CloneToNativeCallback::beginVar
-          (CloneToNativeCallback *this,Var *param_1,Var *param_2)
+_anon_A48EB239::CloneToNativeCallback::beginVar(CloneToNativeCallback *this,Var *dst,Var *src)
 
 {
   void *pvVar1;
@@ -976,15 +971,15 @@ _anon_A48EB239::CloneToNativeCallback::beginVar
   void *local_28;
   void *pvStack_20;
   
-  pvVar1 = param_2->m_addr;
+  pvVar1 = src->m_addr;
   piVar3 = (int *)(**(code **)*this->m_parentCallback)(this->m_parentCallback,&local_res8);
   if (*piVar3 < 0) {
-    *(undefined4 *)&param_1->m_addr = 0x80040200;
+    *(undefined4 *)&dst->m_addr = 0x80040200;
   }
   else {
     pNVar2 = this->m_noteHandler;
-    if (((pNVar2 != (NoteHandler *)0x0) && (pvVar1 == (void *)0x0)) &&
-       (param_2->m_addr != (void *)0x0)) {
+    if (((pNVar2 != (NoteHandler *)0x0) && (pvVar1 == (void *)0x0)) && (src->m_addr != (void *)0x0))
+    {
       local_res8 = (void *)*in_R9;
       pvStack_20 = (void *)0x8000000000000000;
       local_28 = pvVar1;
@@ -1000,13 +995,13 @@ _anon_A48EB239::CloneToNativeCallback::beginVar
       if (*(int *)(ppvVar5 + 1) != 0) {
         local_28 = *ppvVar5;
         pvStack_20 = (void *)((longlong)local_28 + (longlong)*(int *)(ppvVar5 + 1) * 0x18);
-        (**(code **)*pNVar2)(pNVar2,&local_28,param_2);
+        (**(code **)*pNVar2)(pNVar2,&local_28,src);
       }
       hkMemHeapAllocator();
     }
-    *(undefined4 *)&param_1->m_addr = 0;
+    *(undefined4 *)&dst->m_addr = 0;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)dst;
 }
 
 
@@ -1014,11 +1009,11 @@ _anon_A48EB239::CloneToNativeCallback::beginVar
 
 hkResult __thiscall
 _anon_A48EB239::CloneToNativeCallback::beginArrayElements
-          (CloneToNativeCallback *this,ArrayVar *param_1,ArrayVar *param_2)
+          (CloneToNativeCallback *this,ArrayVar *dst,ArrayVar *src)
 
 {
   (**(code **)((longlong)*this->m_parentCallback + 8))();
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)dst;
 }
 
 
@@ -1027,13 +1022,13 @@ _anon_A48EB239::CloneToNativeCallback::beginArrayElements
 hkArray<hkReflect::Var,hkContainerHeapAllocator> * __thiscall
 hkHashMap<void_const_*,hkArray<hkReflect::Var,hkContainerHeapAllocator>_>::getOrInsertKey<void_*>
           (hkHashMap<void_const_*,hkArray<hkReflect::Var,hkContainerHeapAllocator>_> *this,
-          void **param_1,hkArray<hkReflect::Var,hkContainerHeapAllocator> *param_2)
+          void **key,hkArray<hkReflect::Var,hkContainerHeapAllocator> *def)
 
 {
   int local_res8 [8];
   
   findOrInsertKey<void_*>
-            (this,(void **)local_res8,(hkArray<hkReflect::Var,hkContainerHeapAllocator> *)param_1);
+            (this,(void **)local_res8,(hkArray<hkReflect::Var,hkContainerHeapAllocator> *)key);
   return (hkArray<hkReflect::Var,hkContainerHeapAllocator> *)
          (*(longlong *)this + 8 + (longlong)local_res8[0] * 0x18);
 }
@@ -1043,7 +1038,7 @@ hkHashMap<void_const_*,hkArray<hkReflect::Var,hkContainerHeapAllocator>_>::getOr
 
 hkResult __thiscall
 _anon_A48EB239::CloneToNativeCallback::atPointer
-          (CloneToNativeCallback *this,PointerVar *param_1,PointerVar *param_2,Enum *param_3)
+          (CloneToNativeCallback *this,PointerVar *dst,PointerVar *src,Enum *action)
 
 {
   uint *puVar1;
@@ -1061,25 +1056,25 @@ _anon_A48EB239::CloneToNativeCallback::atPointer
   piVar3 = (int *)(**(code **)((longlong)*this->m_parentCallback + 0x10))
                             (this->m_parentCallback,&stack0x00000028);
   if (*piVar3 < 0) {
-    *(undefined4 *)param_1 = 0x80040200;
+    *(undefined4 *)dst = 0x80040200;
     goto LAB_142b1024e;
   }
   local_68 = (undefined1  [16])0x0;
   local_58 = 0;
-  (**(code **)(*(longlong *)(*(undefined8 *)(param_3 + 4) & 0xfffffffffffffffe) + 0x50))
-            ((longlong *)(*(undefined8 *)(param_3 + 4) & 0xfffffffffffffffe),&stack0x00000028,
-             *(undefined8 *)param_3,*(undefined8 *)(param_3 + 2),local_68);
+  (**(code **)(*(longlong *)(*(undefined8 *)(action + 4) & 0xfffffffffffffffe) + 0x50))
+            ((longlong *)(*(undefined8 *)(action + 4) & 0xfffffffffffffffe),&stack0x00000028,
+             *(undefined8 *)action,*(undefined8 *)(action + 2),local_68);
   if (in_stack_00000028 < 0) {
-    *(undefined4 *)param_1 = 0x80040200;
+    *(undefined4 *)dst = 0x80040200;
   }
   else {
     if ((local_68._0_8_ == 0) && (this->m_noteHandler != (NoteHandler *)0x0)) {
-      (**(code **)(this->m_bundle->_padding_ + 0x18))(this->m_bundle,&local_50,param_3);
+      (**(code **)(this->m_bundle->_padding_ + 0x18))(this->m_bundle,&local_50,action);
       if (local_50.m_addr != (void *)0x0) {
         hkReflect::Cloner::getCachedClone(this->m_cloner,&local_38,&local_50);
         cVar2 = (**(code **)((longlong)*this->m_noteHandler + 8))
-                          (this->m_noteHandler,&local_38,param_2,param_3);
-        *(undefined4 *)param_1 = 0;
+                          (this->m_noteHandler,&local_38,src,action);
+        *(undefined4 *)dst = 0;
         *puVar1 = (uint)(cVar2 != '\0');
         if (((ulonglong)local_38.m_impl & 1) != 0) {
           hkReflect::Detail::Impl::removeReference
@@ -1097,21 +1092,21 @@ _anon_A48EB239::CloneToNativeCallback::atPointer
       }
     }
     *puVar1 = 1;
-    *(undefined4 *)param_1 = 0;
+    *(undefined4 *)dst = 0;
   }
 LAB_142b1023b:
   if ((local_58 & 1) != 0) {
     hkReflect::Detail::Impl::removeReference((Impl *)(local_58 & 0xfffffffffffffffe));
   }
 LAB_142b1024e:
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)dst;
 }
 
 
 // 142B13380  typeFromType  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/hkserialize.cpp:196)
 
 Type * __thiscall
-_anon_A48EB239::CloneToNativeCallback::typeFromType(CloneToNativeCallback *this,Type *param_1)
+_anon_A48EB239::CloneToNativeCallback::typeFromType(CloneToNativeCallback *this,Type *srcType)
 
 {
   Type *pTVar1;
@@ -1138,7 +1133,7 @@ void __thiscall _anon_A48EB239::CloneToNativeCallback::cloneStart(CloneToNativeC
 // 142B105D0  cloneEnd  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/hkserialize.cpp:206)
 
 void __thiscall
-_anon_A48EB239::CloneToNativeCallback::cloneEnd(CloneToNativeCallback *this,hkResult param_1)
+_anon_A48EB239::CloneToNativeCallback::cloneEnd(CloneToNativeCallback *this,hkResult r)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000142b105d7. Too many branches */
@@ -1152,8 +1147,8 @@ _anon_A48EB239::CloneToNativeCallback::cloneEnd(CloneToNativeCallback *this,hkRe
 
 void __thiscall
 _anon_A48EB239::ObjectResource::getImportsExports
-          (ObjectResource *this,hkArray<hkResource::Import,hkContainerHeapAllocator> *param_1,
-          hkArray<hkResource::Export,hkContainerHeapAllocator> *param_2)
+          (ObjectResource *this,hkArray<hkResource::Import,hkContainerHeapAllocator> *impOut,
+          hkArray<hkResource::Export,hkContainerHeapAllocator> *expOut)
 
 {
   int iVar1;
@@ -1172,8 +1167,8 @@ _anon_A48EB239::ObjectResource::getImportsExports
   lVar7 = (longlong)iVar1;
   lVar9 = *(longlong *)&this->m_imports;
   phVar4 = hkMemHeapAllocator();
-  iVar10 = *(int *)&param_1->field_0x8;
-  uVar6 = *(uint *)&param_1->field_0xc & 0x3fffffff;
+  iVar10 = *(int *)&impOut->field_0x8;
+  uVar6 = *(uint *)&impOut->field_0xc & 0x3fffffff;
   uVar11 = iVar10 + iVar1;
   if ((int)uVar6 < (int)uVar11) {
     uVar6 = uVar6 * 2;
@@ -1184,10 +1179,10 @@ _anon_A48EB239::ObjectResource::getImportsExports
     if ((int)uVar11 < (int)uVar6) {
       uVar3 = uVar6;
     }
-    hkArrayUtil::_reserve(phVar4,param_1,uVar3,0x20);
-    iVar10 = *(int *)&param_1->field_0x8;
+    hkArrayUtil::_reserve(phVar4,impOut,uVar3,0x20);
+    iVar10 = *(int *)&impOut->field_0x8;
   }
-  lVar5 = (longlong)iVar10 * 0x20 + *(longlong *)param_1;
+  lVar5 = (longlong)iVar10 * 0x20 + *(longlong *)impOut;
   if (0 < iVar1) {
     puVar8 = (undefined8 *)(lVar5 + 8);
     lVar9 = lVar9 - lVar5;
@@ -1207,13 +1202,13 @@ _anon_A48EB239::ObjectResource::getImportsExports
       lVar7 = lVar7 + -1;
     } while (lVar7 != 0);
   }
-  *(uint *)&param_1->field_0x8 = uVar11;
+  *(uint *)&impOut->field_0x8 = uVar11;
   iVar1 = *(int *)&(this->m_exports).field_0x8;
   lVar7 = (longlong)iVar1;
   lVar9 = *(longlong *)&this->m_exports;
   phVar4 = hkMemHeapAllocator();
-  iVar10 = *(int *)&param_2->field_0x8;
-  uVar6 = *(uint *)&param_2->field_0xc & 0x3fffffff;
+  iVar10 = *(int *)&expOut->field_0x8;
+  uVar6 = *(uint *)&expOut->field_0xc & 0x3fffffff;
   uVar11 = iVar10 + iVar1;
   if ((int)uVar6 < (int)uVar11) {
     uVar6 = uVar6 * 2;
@@ -1224,10 +1219,10 @@ _anon_A48EB239::ObjectResource::getImportsExports
     if ((int)uVar11 < (int)uVar6) {
       uVar3 = uVar6;
     }
-    hkArrayUtil::_reserve(phVar4,param_2,uVar3,0x28);
-    iVar10 = *(int *)&param_2->field_0x8;
+    hkArrayUtil::_reserve(phVar4,expOut,uVar3,0x28);
+    iVar10 = *(int *)&expOut->field_0x8;
   }
-  lVar5 = *(longlong *)param_2 + (longlong)iVar10 * 0x28;
+  lVar5 = *(longlong *)expOut + (longlong)iVar10 * 0x28;
   if (0 < iVar1) {
     puVar8 = (undefined8 *)(lVar5 + 8);
     lVar9 = lVar9 - lVar5;
@@ -1248,7 +1243,7 @@ _anon_A48EB239::ObjectResource::getImportsExports
       lVar7 = lVar7 + -1;
     } while (lVar7 != 0);
   }
-  *(uint *)&param_2->field_0x8 = uVar11;
+  *(uint *)&expOut->field_0x8 = uVar11;
   return;
 }
 
@@ -1257,8 +1252,8 @@ _anon_A48EB239::ObjectResource::getImportsExports
 
 void __thiscall
 _anon_A48EB239::InplaceOwnedResource::getImportsExports
-          (InplaceOwnedResource *this,hkArray<hkResource::Import,hkContainerHeapAllocator> *param_1,
-          hkArray<hkResource::Export,hkContainerHeapAllocator> *param_2)
+          (InplaceOwnedResource *this,hkArray<hkResource::Import,hkContainerHeapAllocator> *impOut,
+          hkArray<hkResource::Export,hkContainerHeapAllocator> *expOut)
 
 {
   return;
@@ -1310,15 +1305,15 @@ char * __thiscall _anon_A48EB239::InplaceOwnedResource::getName(InplaceOwnedReso
 // 142B11E80  s_ignoreInvalidVarCallback  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/hkserialize.cpp:293)
 
 void __cdecl
-`anonymous_namespace'::s_ignoreInvalidVarCallback(Var *param_1,BundleBuilder *param_2,void *param_3)
+`anonymous_namespace'::s_ignoreInvalidVarCallback(Var *var,BundleBuilder *bb,void *__formal)
 
 {
   hkFlags<hkReflect::Type::FlagBits,unsigned_int> hVar1;
   undefined4 extraout_var;
   
-  hVar1 = hkReflect::Type::getTypeFlags((param_1->m_type).m_type);
+  hVar1 = hkReflect::Type::getTypeFlags((var->m_type).m_type);
   if ((~*(byte *)CONCAT44(extraout_var,hVar1.m_storage) & 1) == 0) {
-    hkSerialize::BundleBuilder::addEmpty(param_2,param_1);
+    hkSerialize::BundleBuilder::addEmpty(bb,var);
   }
   return;
 }
@@ -1374,20 +1369,20 @@ void __thiscall hkSerialize::Load::~Load(Load *this)
 
 // 142B13770  withTypeReg  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/hkserialize.cpp:323)
 
-Load * __thiscall hkSerialize::Load::withTypeReg(Load *this,TypeReg *param_1)
+Load * __thiscall hkSerialize::Load::withTypeReg(Load *this,TypeReg *reg)
 
 {
-  this->m_typeReg = param_1;
+  this->m_typeReg = reg;
   return this;
 }
 
 
 // 142B133F0  withCloneCallback  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/hkserialize.cpp:330)
 
-Load * __thiscall hkSerialize::Load::withCloneCallback(Load *this,Callback *param_1)
+Load * __thiscall hkSerialize::Load::withCloneCallback(Load *this,Callback *cb)
 
 {
-  this->m_cloneCallback = param_1;
+  this->m_cloneCallback = cb;
   return this;
 }
 
@@ -1395,10 +1390,10 @@ Load * __thiscall hkSerialize::Load::withCloneCallback(Load *this,Callback *para
 // 142B133A0  withAfterReflectNewHandler  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/hkserialize.cpp:337)
 
 Load * __thiscall
-hkSerialize::Load::withAfterReflectNewHandler(Load *this,AfterReflectNewHandler *param_1)
+hkSerialize::Load::withAfterReflectNewHandler(Load *this,AfterReflectNewHandler *handler)
 
 {
-  hkReflect::Cloner::setAfterReflectNewHandler(&this->m_cloner,param_1);
+  hkReflect::Cloner::setAfterReflectNewHandler(&this->m_cloner,handler);
   return this;
 }
 
@@ -1407,49 +1402,49 @@ hkSerialize::Load::withAfterReflectNewHandler(Load *this,AfterReflectNewHandler 
 
 Load * __thiscall
 hkSerialize::Load::withDyingObjectsSalvageArray
-          (Load *this,hkArray<hkRefPtr<hkReferencedObject>,hkContainerHeapAllocator> *param_1)
+          (Load *this,hkArray<hkRefPtr<hkReferencedObject>,hkContainerHeapAllocator> *array)
 
 {
-  hkReflect::Cloner::setDyingObjectsSalvageArray(&this->m_cloner,param_1);
+  hkReflect::Cloner::setDyingObjectsSalvageArray(&this->m_cloner,array);
   return this;
 }
 
 
 // 142B13780  withValidation  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/hkserialize.cpp:350)
 
-Load * __thiscall hkSerialize::Load::withValidation(Load *this,bool param_1)
+Load * __thiscall hkSerialize::Load::withValidation(Load *this,bool val)
 
 {
-  hkReflect::Cloner::setPerformValidation(&this->m_cloner,param_1);
+  hkReflect::Cloner::setPerformValidation(&this->m_cloner,val);
   return this;
 }
 
 
 // 142B13630  withNoteHandler  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/hkserialize.cpp:356)
 
-Load * __thiscall hkSerialize::Load::withNoteHandler(Load *this,NoteHandler *param_1)
+Load * __thiscall hkSerialize::Load::withNoteHandler(Load *this,NoteHandler *nh)
 
 {
-  this->m_noteHandler = param_1;
+  this->m_noteHandler = nh;
   return this;
 }
 
 
 // 142B13510  withFormatState  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/hkserialize.cpp:362)
 
-Load * __thiscall hkSerialize::Load::withFormatState(Load *this,ReadFormat *param_1)
+Load * __thiscall hkSerialize::Load::withFormatState(Load *this,ReadFormat *rfm)
 
 {
   hkReferencedObject *this_00;
   
-  if (param_1 != (ReadFormat *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if (rfm != (ReadFormat *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)rfm);
   }
   this_00 = (hkReferencedObject *)(this->m_format).m_ptr;
   if (this_00 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(this_00);
   }
-  (this->m_format).m_ptr = param_1;
+  (this->m_format).m_ptr = rfm;
   return this;
 }
 
@@ -1457,26 +1452,26 @@ Load * __thiscall hkSerialize::Load::withFormatState(Load *this,ReadFormat *para
 // 142B137B0  withVersioning  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/hkserialize.cpp:369)
 
 Load * __thiscall
-hkSerialize::Load::withVersioning(Load *this,VersioningOptions param_1,PatcherInterface *param_2)
+hkSerialize::Load::withVersioning(Load *this,VersioningOptions options,PatcherInterface *patcher)
 
 {
   hkReferencedObject *phVar1;
   
-  (this->m_versionOptions).m_option.m_storage = (uint)param_1.m_option.m_storage;
-  if ((~(byte)param_1.m_option.m_storage & 1) == 0) {
+  (this->m_versionOptions).m_option.m_storage = (uint)options.m_option.m_storage;
+  if ((~(byte)options.m_option.m_storage & 1) == 0) {
     phVar1 = (hkReferencedObject *)(this->m_patcher).m_ptr;
     if (phVar1 != (hkReferencedObject *)0x0) {
       hkReferencedObject::removeReference(phVar1);
     }
     (this->m_patcher).m_ptr = (PatcherInterface *)0x0;
   }
-  else if (param_2 != (PatcherInterface *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_2);
+  else if (patcher != (PatcherInterface *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)patcher);
     phVar1 = (hkReferencedObject *)(this->m_patcher).m_ptr;
     if (phVar1 != (hkReferencedObject *)0x0) {
       hkReferencedObject::removeReference(phVar1);
     }
-    (this->m_patcher).m_ptr = param_2;
+    (this->m_patcher).m_ptr = patcher;
     return this;
   }
   return this;
@@ -1485,10 +1480,10 @@ hkSerialize::Load::withVersioning(Load *this,VersioningOptions param_1,PatcherIn
 
 // 142B135B0  withIgnoreInvalid  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/hkserialize.cpp:386)
 
-Load * __thiscall hkSerialize::Load::withIgnoreInvalid(Load *this,bool param_1)
+Load * __thiscall hkSerialize::Load::withIgnoreInvalid(Load *this,bool ignore)
 
 {
-  hkReflect::Cloner::setIgnoreInvalid(&this->m_cloner,param_1);
+  hkReflect::Cloner::setIgnoreInvalid(&this->m_cloner,ignore);
   return this;
 }
 
@@ -1496,7 +1491,7 @@ Load * __thiscall hkSerialize::Load::withIgnoreInvalid(Load *this,bool param_1)
 // 142B12350  toBundle  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/hkserialize.cpp:392)
 
 hkViewPtr<hkSerialize::Bundle> __thiscall
-hkSerialize::Load::toBundle(Load *this,ReadBufferAdapter *param_1)
+hkSerialize::Load::toBundle(Load *this,ReadBufferAdapter *rba)
 
 {
   ReadBufferAdapter *in_R8;
@@ -1512,16 +1507,16 @@ hkSerialize::Load::toBundle(Load *this,ReadBufferAdapter *param_1)
   local_48.m_attached.m_bool = '\0';
   local_48.m_impl.m_object = (ReadBufferImpl *)0x0;
   hkIo::ReadBuffer::attach(&local_48,in_R8);
-  toBundle(this,(ReadBuffer *)param_1);
+  toBundle(this,(ReadBuffer *)rba);
   hkIo::ReadBuffer::~ReadBuffer(&local_48);
-  return (hkViewPtr<hkSerialize::Bundle>)(Bundle *)param_1;
+  return (hkViewPtr<hkSerialize::Bundle>)(Bundle *)rba;
 }
 
 
 // 142B11730  createFormat  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/hkserialize.cpp:398)
 // global s_debugLog 1564acb38 HighGlobal byte (1)
 
-hkResult __thiscall hkSerialize::Load::createFormat(Load *this,void *param_1,ulong64 param_2)
+hkResult __thiscall hkSerialize::Load::createFormat(Load *this,void *buf,ulong64 bufLen)
 
 {
   hkReferencedObject *this_00;
@@ -1548,7 +1543,7 @@ hkResult __thiscall hkSerialize::Load::createFormat(Load *this,void *param_1,ulo
       }
     }
     else {
-      pFVar2 = Detail::detectFormat((void *)param_2,in_R9);
+      pFVar2 = Detail::detectFormat((void *)bufLen,in_R9);
       if (pFVar2 == (FileFormatRegNode *)0x0) {
         if (1 < (byte)::s_debugLog._padding_) {
           hkLog::Message::Message(&local_58,(Origin *)&::s_debugLog,Warning);
@@ -1593,13 +1588,13 @@ LAB_142b118ad:
         }
       }
     }
-    *(undefined4 *)param_1 = 0x80040200;
+    *(undefined4 *)buf = 0x80040200;
   }
   else {
 LAB_142b118ca:
-    *(undefined4 *)param_1 = 0;
+    *(undefined4 *)buf = 0;
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)buf;
 }
 
 
@@ -1608,7 +1603,7 @@ LAB_142b118ca:
 // global s_debugLog 1564acb38 HighGlobal byte (1)
 
 hkViewPtr<hkSerialize::Bundle> __thiscall
-hkSerialize::Load::toBundle(Load *this,ReadBuffer *param_1)
+hkSerialize::Load::toBundle(Load *this,ReadBuffer *readBuffer)
 
 {
   ReadFormat *pRVar1;
@@ -1660,11 +1655,11 @@ hkSerialize::Load::toBundle(Load *this,ReadBuffer *param_1)
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_58);
     }
 LAB_142b1213c:
-    (param_1->m_state).m_cur = (void *)0x0;
+    (readBuffer->m_state).m_cur = (void *)0x0;
     if (this_01 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerEndList(this_01,"lt");
     }
-    return (hkViewPtr<hkSerialize::Bundle>)(Bundle *)param_1;
+    return (hkViewPtr<hkSerialize::Bundle>)(Bundle *)readBuffer;
   }
   if (((this->m_versionOptions).m_option.m_storage & 1) == 0) {
     phVar3 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
@@ -1705,18 +1700,18 @@ LAB_142b1213c:
                     /* WARNING: Subroutine does not return */
         hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_58);
       }
-      (param_1->m_state).m_cur = (void *)0x0;
+      (readBuffer->m_state).m_cur = (void *)0x0;
       goto LAB_142b1226f;
     }
   }
 LAB_142b1226c:
-  (param_1->m_state).m_cur = pvVar7;
+  (readBuffer->m_state).m_cur = pvVar7;
 LAB_142b1226f:
   if (this_01 == (hkMonitorStream *)0x0) {
-    return (hkViewPtr<hkSerialize::Bundle>)(Bundle *)param_1;
+    return (hkViewPtr<hkSerialize::Bundle>)(Bundle *)readBuffer;
   }
   hkMonitorStream::timerEndList(this_01,"lt");
-  return (hkViewPtr<hkSerialize::Bundle>)(Bundle *)param_1;
+  return (hkViewPtr<hkSerialize::Bundle>)(Bundle *)readBuffer;
 }
 
 
@@ -1725,7 +1720,7 @@ LAB_142b1226f:
 // global s_debugLog 1564acb38 HighGlobal byte (1)
 
 hkViewPtr<hkSerialize::Bundle> __thiscall
-hkSerialize::Load::toBundle(Load *this,void *param_1,ulong64 param_2,ulong64 *param_3)
+hkSerialize::Load::toBundle(Load *this,void *buf,ulong64 bufLen,ulong64 *used)
 
 {
   ReadFormat *pRVar1;
@@ -1753,14 +1748,14 @@ hkSerialize::Load::toBundle(Load *this,void *param_1,ulong64 param_2,ulong64 *pa
     in_stack_00000028->_padding_ = 0;
     phVar7 = in_stack_00000028;
   }
-  hVar2 = createFormat(this,&stack0x00000028,param_2);
+  hVar2 = createFormat(this,&stack0x00000028,bufLen);
   if (-1 < *(int *)CONCAT44(extraout_var,hVar2.m_code)) {
     phVar3 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
     if (phVar3 != (hkMonitorStream *)0x0) {
       hkMonitorStream::timerSplitList(phVar3,"StRead bundle data");
     }
     pRVar1 = (this->m_format).m_ptr;
-    (**(code **)(*(longlong *)pRVar1 + 0x20))(pRVar1,&local_68,param_2,param_3,phVar7);
+    (**(code **)(*(longlong *)pRVar1 + 0x20))(pRVar1,&local_68,bufLen,used,phVar7);
     if (local_68 != 0) {
       if (((this->m_versionOptions).m_option.m_storage & 1) == 0) {
         phVar3 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
@@ -1806,7 +1801,7 @@ LAB_142b124f5:
         }
       }
 LAB_142b12611:
-      *(longlong *)param_1 = local_68;
+      *(longlong *)buf = local_68;
       goto LAB_142b12614;
     }
     if (1 < (byte)::s_debugLog._padding_) {
@@ -1820,12 +1815,12 @@ LAB_142b12611:
     }
   }
 LAB_142b1250a:
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)buf = 0;
 LAB_142b12614:
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEndList(this_00,"lt");
   }
-  return (hkViewPtr<hkSerialize::Bundle>)param_1;
+  return (hkViewPtr<hkSerialize::Bundle>)buf;
 }
 
 
@@ -1833,7 +1828,7 @@ LAB_142b12614:
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 
 hkRefNew<hkObjectResource> __thiscall
-hkSerialize::Load::toResource(Load *this,ReadBufferAdapter *param_1)
+hkSerialize::Load::toResource(Load *this,ReadBufferAdapter *rba)
 
 {
   hkMonitorStream *this_00;
@@ -1845,22 +1840,23 @@ hkSerialize::Load::toResource(Load *this,ReadBufferAdapter *param_1)
   }
   toBundle(this,(ReadBufferAdapter *)&local_res20);
   if (local_res20.m_object == (ReadBufferImpl *)0x0) {
-    (param_1->m_impl).m_object = (ReadBufferImpl *)0x0;
+    (rba->m_impl).m_object = (ReadBufferImpl *)0x0;
   }
   else {
-    cloneToNativeResource(this,(Bundle *)param_1);
+    cloneToNativeResource(this,(Bundle *)rba);
   }
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
   }
-  return (hkRefNew<hkObjectResource>)(hkObjectResource *)param_1;
+  return (hkRefNew<hkObjectResource>)(hkObjectResource *)rba;
 }
 
 
 // 142B12B40  toResource  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/hkserialize.cpp:561)
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 
-hkRefNew<hkObjectResource> __thiscall hkSerialize::Load::toResource(Load *this,ReadBuffer *param_1)
+hkRefNew<hkObjectResource> __thiscall
+hkSerialize::Load::toResource(Load *this,ReadBuffer *readBuffer)
 
 {
   hkMonitorStream *this_00;
@@ -1872,15 +1868,15 @@ hkRefNew<hkObjectResource> __thiscall hkSerialize::Load::toResource(Load *this,R
   }
   toBundle(this,(ReadBuffer *)&local_res20);
   if (local_res20 == (void *)0x0) {
-    (param_1->m_state).m_cur = (void *)0x0;
+    (readBuffer->m_state).m_cur = (void *)0x0;
   }
   else {
-    cloneToNativeResource(this,(Bundle *)param_1);
+    cloneToNativeResource(this,(Bundle *)readBuffer);
   }
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
   }
-  return (hkRefNew<hkObjectResource>)(hkObjectResource *)param_1;
+  return (hkRefNew<hkObjectResource>)(hkObjectResource *)readBuffer;
 }
 
 
@@ -1888,7 +1884,7 @@ hkRefNew<hkObjectResource> __thiscall hkSerialize::Load::toResource(Load *this,R
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 
 hkRefNew<hkObjectResource> __thiscall
-hkSerialize::Load::toResource(Load *this,void *param_1,ulong64 param_2,ulong64 *param_3)
+hkSerialize::Load::toResource(Load *this,void *buf,ulong64 bufLen,ulong64 *used)
 
 {
   hkMonitorStream *this_00;
@@ -1898,17 +1894,17 @@ hkSerialize::Load::toResource(Load *this,void *param_1,ulong64 param_2,ulong64 *
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TthkSerialize::Load");
   }
-  toBundle(this,local_18,param_2,param_3);
+  toBundle(this,local_18,bufLen,used);
   if (local_18[0] == 0) {
-    *(undefined8 *)param_1 = 0;
+    *(undefined8 *)buf = 0;
   }
   else {
-    cloneToNativeResource(this,param_1);
+    cloneToNativeResource(this,buf);
   }
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
   }
-  return (hkRefNew<hkObjectResource>)param_1;
+  return (hkRefNew<hkObjectResource>)buf;
 }
 
 
@@ -1919,7 +1915,7 @@ hkSerialize::Load::toResource(Load *this,void *param_1,ulong64 param_2,ulong64 *
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkRefNew<hkObjectResource> __thiscall
-hkSerialize::Load::cloneToNativeResource(Load *this,Bundle *param_1)
+hkSerialize::Load::cloneToNativeResource(Load *this,Bundle *bundle)
 
 {
   Cloner *this_00;
@@ -1938,7 +1934,7 @@ hkSerialize::Load::cloneToNativeResource(Load *this,Bundle *param_1)
   ulonglong uVar9;
   uint uVar10;
   ulonglong uVar11;
-  PointerVar *pPVar12;
+  PointerVar *loc;
   Var local_148;
   undefined1 local_128 [48];
   hkHashBase<hkHashMapDetail::MapTuple<void_const_*,hkArray<hkReflect::Var,hkContainerHeapAllocator>_>_>
@@ -1973,7 +1969,7 @@ hkSerialize::Load::cloneToNativeResource(Load *this,Bundle *param_1)
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_70);
     }
-    param_1->_padding_ = 0;
+    bundle->_padding_ = 0;
   }
   else {
     this_02 = hkReflect::upCast<hkReferencedObject,void>(local_148.m_addr,local_148.m_type.m_type);
@@ -2033,8 +2029,8 @@ hkSerialize::Load::cloneToNativeResource(Load *this,Bundle *param_1)
     uVar9 = uVar7;
     if (0 < (int)local_c0.m_imports._8_4_) {
       do {
-        pPVar12 = (PointerVar *)(local_c0.m_imports._0_8_ + uVar9);
-        uVar11 = *(ulonglong *)(pPVar12 + 1);
+        loc = (PointerVar *)(local_c0.m_imports._0_8_ + uVar9);
+        uVar11 = *(ulonglong *)(loc + 1);
         phVar4 = hkMemHeapAllocator();
         uVar10 = (uint)this_03[1]._padding_;
         if (uVar10 == (*(uint *)((longlong)&this_03[1]._padding_ + 4) & 0x3fffffff)) {
@@ -2053,14 +2049,14 @@ hkSerialize::Load::cloneToNativeResource(Load *this,Bundle *param_1)
         }
         *(uint *)&this_03[1]._padding_ = uVar10 + 1;
         hkResource::Import::set
-                  ((Import *)((longlong)(int)uVar10 * 0x20 + lVar8),pPVar12,
+                  ((Import *)((longlong)(int)uVar10 * 0x20 + lVar8),loc,
                    (char *)(uVar11 & 0xfffffffffffffffe));
         uVar10 = (int)uVar7 + 1;
         uVar7 = (ulonglong)uVar10;
         uVar9 = uVar9 + 0x20;
       } while ((int)uVar10 < (int)local_c0.m_imports._8_4_);
     }
-    param_1->_padding_ = (longlong)this_03;
+    bundle->_padding_ = (longlong)this_03;
   }
   if (((ulonglong)local_148.m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
@@ -2078,7 +2074,7 @@ hkSerialize::Load::cloneToNativeResource(Load *this,Bundle *param_1)
   if (this_01 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_01,"Et");
   }
-  return (hkRefNew<hkObjectResource>)(hkObjectResource *)param_1;
+  return (hkRefNew<hkObjectResource>)(hkObjectResource *)bundle;
 }
 
 
@@ -2086,7 +2082,7 @@ hkSerialize::Load::cloneToNativeResource(Load *this,Bundle *param_1)
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 
 hkRefNew<hkResource> __thiscall
-hkSerialize::Load::toOwnedResource(Load *this,ReadBufferAdapter *param_1)
+hkSerialize::Load::toOwnedResource(Load *this,ReadBufferAdapter *rba)
 
 {
   hkMonitorStream *this_00;
@@ -2098,22 +2094,23 @@ hkSerialize::Load::toOwnedResource(Load *this,ReadBufferAdapter *param_1)
   }
   toBundle(this,(ReadBufferAdapter *)&local_res20);
   if (local_res20.m_object == (ReadBufferImpl *)0x0) {
-    (param_1->m_impl).m_object = (ReadBufferImpl *)0x0;
+    (rba->m_impl).m_object = (ReadBufferImpl *)0x0;
   }
   else {
-    cloneToNativeOwnedResource(this,(Bundle *)param_1);
+    cloneToNativeOwnedResource(this,(Bundle *)rba);
   }
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
   }
-  return (hkRefNew<hkResource>)(hkResource *)param_1;
+  return (hkRefNew<hkResource>)(hkResource *)rba;
 }
 
 
 // 142B128D0  toOwnedResource  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/hkserialize.cpp:636)
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 
-hkRefNew<hkResource> __thiscall hkSerialize::Load::toOwnedResource(Load *this,ReadBuffer *param_1)
+hkRefNew<hkResource> __thiscall
+hkSerialize::Load::toOwnedResource(Load *this,ReadBuffer *readBuffer)
 
 {
   hkMonitorStream *this_00;
@@ -2125,15 +2122,15 @@ hkRefNew<hkResource> __thiscall hkSerialize::Load::toOwnedResource(Load *this,Re
   }
   toBundle(this,(ReadBuffer *)&local_res20);
   if (local_res20 == (void *)0x0) {
-    (param_1->m_state).m_cur = (void *)0x0;
+    (readBuffer->m_state).m_cur = (void *)0x0;
   }
   else {
-    cloneToNativeOwnedResource(this,(Bundle *)param_1);
+    cloneToNativeOwnedResource(this,(Bundle *)readBuffer);
   }
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
   }
-  return (hkRefNew<hkResource>)(hkResource *)param_1;
+  return (hkRefNew<hkResource>)(hkResource *)readBuffer;
 }
 
 
@@ -2141,7 +2138,7 @@ hkRefNew<hkResource> __thiscall hkSerialize::Load::toOwnedResource(Load *this,Re
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 
 hkRefNew<hkResource> __thiscall
-hkSerialize::Load::toOwnedResource(Load *this,void *param_1,ulong64 param_2,ulong64 *param_3)
+hkSerialize::Load::toOwnedResource(Load *this,void *buf,ulong64 bufLen,ulong64 *used)
 
 {
   hkMonitorStream *this_00;
@@ -2151,17 +2148,17 @@ hkSerialize::Load::toOwnedResource(Load *this,void *param_1,ulong64 param_2,ulon
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TthkSerialize::Load::toOwnedResource");
   }
-  toBundle(this,local_18,param_2,param_3);
+  toBundle(this,local_18,bufLen,used);
   if (local_18[0] == 0) {
-    *(undefined8 *)param_1 = 0;
+    *(undefined8 *)buf = 0;
   }
   else {
-    cloneToNativeOwnedResource(this,param_1);
+    cloneToNativeOwnedResource(this,buf);
   }
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
   }
-  return (hkRefNew<hkResource>)param_1;
+  return (hkRefNew<hkResource>)buf;
 }
 
 
@@ -2172,7 +2169,7 @@ hkSerialize::Load::toOwnedResource(Load *this,void *param_1,ulong64 param_2,ulon
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkRefNew<hkResource> __thiscall
-hkSerialize::Load::cloneToNativeOwnedResource(Load *this,Bundle *param_1)
+hkSerialize::Load::cloneToNativeOwnedResource(Load *this,Bundle *bundle)
 
 {
   Cloner *this_00;
@@ -2185,11 +2182,11 @@ hkSerialize::Load::cloneToNativeOwnedResource(Load *this,Bundle *param_1)
   OwnedResource *this_02;
   hkMemoryAllocator *this_03;
   Message *pMVar6;
-  PointerVar *pPVar7;
-  longlong lVar8;
-  OwnedResource *pOVar9;
-  uint uVar10;
-  OwnedResource *pOVar11;
+  PointerVar *pvar;
+  longlong lVar7;
+  OwnedResource *pOVar8;
+  uint uVar9;
+  OwnedResource *pOVar10;
   Bundle *in_R8;
   void *local_138;
   int local_130;
@@ -2209,7 +2206,7 @@ hkSerialize::Load::cloneToNativeOwnedResource(Load *this,Bundle *param_1)
   }
   this_00 = &this->m_cloner;
   hkReflect::Cloner::clearObjectCache(this_00);
-  pOVar9 = (OwnedResource *)0x0;
+  pOVar8 = (OwnedResource *)0x0;
   local_12c = 0x80000000;
   local_138 = (void *)0x0;
   local_130 = 0;
@@ -2236,7 +2233,7 @@ hkSerialize::Load::cloneToNativeOwnedResource(Load *this,Bundle *param_1)
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_58);
     }
-    param_1->_padding_ = 0;
+    bundle->_padding_ = 0;
     if (((ulonglong)local_110.m_impl & 1) != 0) {
       hkReflect::Detail::Impl::removeReference
                 ((Impl *)((ulonglong)local_110.m_impl & 0xfffffffffffffffe));
@@ -2252,15 +2249,15 @@ hkSerialize::Load::cloneToNativeOwnedResource(Load *this,Bundle *param_1)
     local_f8._0_8_ = hkReflect::Cloner::Callback::vftable;
     this_03 = hkMemHeapAllocator();
     pvVar1 = local_138;
-    lVar8 = (longlong)(local_130 + -1);
+    lVar7 = (longlong)(local_130 + -1);
     if (-1 < local_130 + -1) {
       do {
-        phVar3 = *(hkReferencedObject **)((longlong)pvVar1 + lVar8 * 8);
+        phVar3 = *(hkReferencedObject **)((longlong)pvVar1 + lVar7 * 8);
         if (phVar3 != (hkReferencedObject *)0x0) {
           hkReferencedObject::removeReference(phVar3);
         }
-        lVar8 = lVar8 + -1;
-      } while (-1 < lVar8);
+        lVar7 = lVar7 + -1;
+      } while (-1 < lVar7);
     }
   }
   else {
@@ -2273,12 +2270,12 @@ hkSerialize::Load::cloneToNativeOwnedResource(Load *this,Bundle *param_1)
       phVar4 = hkMemoryRouter::s_fallbackRouter;
     }
     pOVar5 = (OwnedResource *)(**(code **)((longlong)*phVar4->m_heap + 8))(phVar4->m_heap,0x60);
-    this_02 = pOVar9;
+    this_02 = pOVar8;
     if (pOVar5 != (OwnedResource *)0x0) {
       this_02 = Detail::OwnedResource::OwnedResource(pOVar5);
     }
-    pOVar5 = pOVar9;
-    pOVar11 = pOVar9;
+    pOVar5 = pOVar8;
+    pOVar10 = pOVar8;
     if (0 < local_e0) {
       do {
         local_128.m_addr = *(void **)((longlong)&pOVar5->_padding_ + local_f8._16_8_);
@@ -2289,35 +2286,35 @@ hkSerialize::Load::cloneToNativeOwnedResource(Load *this,Bundle *param_1)
                     ((Impl *)((ulonglong)local_128.m_impl & 0xfffffffffffffffe));
         }
         Detail::OwnedResource::addObject(this_02,&local_128);
-        uVar10 = (int)pOVar11 + 1;
+        uVar9 = (int)pOVar10 + 1;
         pOVar5 = (OwnedResource *)&pOVar5->m_imports;
-        pOVar11 = (OwnedResource *)(ulonglong)uVar10;
-      } while ((int)uVar10 < local_e0);
+        pOVar10 = (OwnedResource *)(ulonglong)uVar9;
+      } while ((int)uVar9 < local_e0);
     }
-    pOVar5 = pOVar9;
-    pOVar11 = pOVar9;
+    pOVar5 = pOVar8;
+    pOVar10 = pOVar8;
     if (0 < (int)local_90.m_exports._8_4_) {
       do {
         pVVar2 = (Var *)((longlong)&pOVar5->_padding_ + local_90.m_exports._0_8_);
         Detail::OwnedResource::addExport
                   (this_02,pVVar2,(char *)((ulonglong)pVVar2[1].m_addr & 0xfffffffffffffffe));
-        uVar10 = (int)pOVar11 + 1;
+        uVar9 = (int)pOVar10 + 1;
         pOVar5 = (OwnedResource *)&pOVar5->m_exports;
-        pOVar11 = (OwnedResource *)(ulonglong)uVar10;
-      } while ((int)uVar10 < (int)local_90.m_exports._8_4_);
+        pOVar10 = (OwnedResource *)(ulonglong)uVar9;
+      } while ((int)uVar9 < (int)local_90.m_exports._8_4_);
     }
-    pOVar5 = pOVar9;
+    pOVar5 = pOVar8;
     if (0 < (int)local_90.m_imports._8_4_) {
       do {
-        pPVar7 = (PointerVar *)((longlong)&pOVar9->_padding_ + local_90.m_imports._0_8_);
+        pvar = (PointerVar *)((longlong)&pOVar8->_padding_ + local_90.m_imports._0_8_);
         Detail::OwnedResource::addImport
-                  (this_02,pPVar7,(char *)(*(ulonglong *)(pPVar7 + 1) & 0xfffffffffffffffe));
-        uVar10 = (int)pOVar5 + 1;
-        pOVar9 = (OwnedResource *)&(pOVar9->m_imports).field_0x8;
-        pOVar5 = (OwnedResource *)(ulonglong)uVar10;
-      } while ((int)uVar10 < (int)local_90.m_imports._8_4_);
+                  (this_02,pvar,(char *)(*(ulonglong *)(pvar + 1) & 0xfffffffffffffffe));
+        uVar9 = (int)pOVar5 + 1;
+        pOVar8 = (OwnedResource *)&(pOVar8->m_imports).field_0x8;
+        pOVar5 = (OwnedResource *)(ulonglong)uVar9;
+      } while ((int)uVar9 < (int)local_90.m_imports._8_4_);
     }
-    param_1->_padding_ = (longlong)this_02;
+    bundle->_padding_ = (longlong)this_02;
     if (((ulonglong)local_110.m_impl & 1) != 0) {
       hkReflect::Detail::Impl::removeReference
                 ((Impl *)((ulonglong)local_110.m_impl & 0xfffffffffffffffe));
@@ -2333,15 +2330,15 @@ hkSerialize::Load::cloneToNativeOwnedResource(Load *this,Bundle *param_1)
     local_f8._0_8_ = hkReflect::Cloner::Callback::vftable;
     this_03 = hkMemHeapAllocator();
     pvVar1 = local_138;
-    lVar8 = (longlong)(local_130 + -1);
+    lVar7 = (longlong)(local_130 + -1);
     if (-1 < local_130 + -1) {
       do {
-        phVar3 = *(hkReferencedObject **)((longlong)pvVar1 + lVar8 * 8);
+        phVar3 = *(hkReferencedObject **)((longlong)pvVar1 + lVar7 * 8);
         if (phVar3 != (hkReferencedObject *)0x0) {
           hkReferencedObject::removeReference(phVar3);
         }
-        lVar8 = lVar8 + -1;
-      } while (-1 < lVar8);
+        lVar7 = lVar7 + -1;
+      } while (-1 < lVar7);
     }
   }
   local_130 = 0;
@@ -2353,7 +2350,7 @@ hkSerialize::Load::cloneToNativeOwnedResource(Load *this,Bundle *param_1)
   if (this_01 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_01,"Et");
   }
-  return (hkRefNew<hkResource>)(hkResource *)param_1;
+  return (hkRefNew<hkResource>)(hkResource *)bundle;
 }
 
 
@@ -2374,7 +2371,7 @@ void __cdecl
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 // global s_debugLog 1564acb38 HighGlobal byte (1)
 
-hkResult __thiscall hkSerialize::Load::loadCompendium(Load *this,ReadBufferAdapter *param_1)
+hkResult __thiscall hkSerialize::Load::loadCompendium(Load *this,ReadBufferAdapter *rba)
 
 {
   longlong lVar1;
@@ -2413,7 +2410,7 @@ LAB_142b11d61:
       hkReflect::Detail::Impl::removeReference((Impl *)(local_48 & 0xfffffffffffffffe));
     }
     if (lVar1 == 0) {
-      *(undefined4 *)&(param_1->m_impl).m_object = 0;
+      *(undefined4 *)&(rba->m_impl).m_object = 0;
       goto LAB_142b11df2;
     }
     if (3 < (byte)::s_debugLog._padding_) {
@@ -2426,12 +2423,12 @@ LAB_142b11d61:
       goto LAB_142b11d61;
     }
   }
-  *(undefined4 *)&(param_1->m_impl).m_object = 0x80040200;
+  *(undefined4 *)&(rba->m_impl).m_object = 0x80040200;
 LAB_142b11df2:
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)rba;
 }
 
 
@@ -2709,7 +2706,7 @@ void __thiscall hkSerialize::InplaceLoad::~InplaceLoad(InplaceLoad *this)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkRefNew<hkResource> __thiscall
-hkSerialize::InplaceLoad::toOwnedResource(InplaceLoad *this,void *param_1,ulong64 param_2)
+hkSerialize::InplaceLoad::toOwnedResource(InplaceLoad *this,void *buf,ulong64 bufLen)
 
 {
   Message *pMVar1;
@@ -2721,7 +2718,7 @@ hkSerialize::InplaceLoad::toOwnedResource(InplaceLoad *this,void *param_1,ulong6
   Message local_50;
   
   puVar4 = (undefined8 *)0x0;
-  toVar(this,&local_68,(void *)param_2,in_R9,(QualifiedType<hkReflect::Type>)0x0);
+  toVar(this,&local_68,(void *)bufLen,in_R9,(QualifiedType<hkReflect::Type>)0x0);
   if (local_68.m_addr == (void *)0x0) {
     if (1 < (byte)::s_debugLog._padding_) {
       hkLog::Message::Message(&local_50,(Origin *)&::s_debugLog,Warning);
@@ -2734,7 +2731,7 @@ hkSerialize::InplaceLoad::toOwnedResource(InplaceLoad *this,void *param_1,ulong6
                     /* WARNING: Subroutine does not return */
       hkLog::AutoMessage::~AutoMessage((AutoMessage *)&local_50);
     }
-    *(undefined8 *)param_1 = 0;
+    *(undefined8 *)buf = 0;
     if (((ulonglong)local_68.m_impl & 1) != 0) {
       hkReflect::Detail::Impl::removeReference
                 ((Impl *)((ulonglong)local_68.m_impl & 0xfffffffffffffffe));
@@ -2757,17 +2754,17 @@ hkSerialize::InplaceLoad::toOwnedResource(InplaceLoad *this,void *param_1,ulong6
         hkReflect::Detail::Impl::addReference
                   ((Impl *)((ulonglong)local_68.m_impl & 0xfffffffffffffffe));
       }
-      puVar3[6] = param_2;
+      puVar3[6] = bufLen;
       puVar3[7] = in_R9;
       puVar4 = puVar3;
     }
-    *(undefined8 **)param_1 = puVar4;
+    *(undefined8 **)buf = puVar4;
     if (((ulonglong)local_68.m_impl & 1) != 0) {
       hkReflect::Detail::Impl::removeReference
                 ((Impl *)((ulonglong)local_68.m_impl & 0xfffffffffffffffe));
     }
   }
-  return (hkRefNew<hkResource>)param_1;
+  return (hkRefNew<hkResource>)buf;
 }
 
 
@@ -2886,7 +2883,7 @@ LAB_142b12feb:
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 InplaceLoad * __thiscall
-hkSerialize::InplaceLoad::withCompendium(InplaceLoad *this,void *param_1,ulong64 param_2)
+hkSerialize::InplaceLoad::withCompendium(InplaceLoad *this,void *buf,ulong64 bufLen)
 
 {
   TagfileReadFormat *pTVar1;
@@ -2916,17 +2913,17 @@ hkSerialize::InplaceLoad::withCompendium(InplaceLoad *this,void *param_1,ulong64
   }
   local_res8 = 0;
   (**(code **)(pTVar3->_padding_ + 0x28))
-            (pTVar3,local_res20,param_1,param_2,&local_res8,(this->m_typeReg).m_ptr);
+            (pTVar3,local_res20,buf,bufLen,&local_res8,(this->m_typeReg).m_ptr);
   return this;
 }
 
 
 // 142B13760  withTypeReg  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/hkserialize.cpp:862)
 
-InplaceLoad * __thiscall hkSerialize::InplaceLoad::withTypeReg(InplaceLoad *this,TypeReg *param_1)
+InplaceLoad * __thiscall hkSerialize::InplaceLoad::withTypeReg(InplaceLoad *this,TypeReg *reg)
 
 {
-  (this->m_typeReg).m_ptr = param_1;
+  (this->m_typeReg).m_ptr = reg;
   return this;
 }
 
@@ -2937,7 +2934,7 @@ InplaceLoad * __thiscall hkSerialize::InplaceLoad::withTypeReg(InplaceLoad *this
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-hkResult __cdecl hkSerialize::InplaceLoad::unload(void *param_1,ulong64 param_2)
+hkResult __cdecl hkSerialize::InplaceLoad::unload(void *buf,ulong64 bufLen)
 
 {
   uint uVar1;
@@ -2962,17 +2959,17 @@ hkResult __cdecl hkSerialize::InplaceLoad::unload(void *param_1,ulong64 param_2)
   
   uStack_18 = __security_cookie ^ (ulonglong)auStack_248;
   HStack_1d0.m_scopes._padding_ = (longlong)&HStack_1d0.m_scopes.m_storage;
-  hStack_228.m_end = (HandlerEntry *)((longlong)param_1 + param_2);
+  hStack_228.m_end = (HandlerEntry *)((longlong)buf + bufLen);
   uStack_210 = 0;
   HStack_1d0.m_buf._24_8_ = (ulonglong)uStack_20f << 8;
   HStack_1d0.m_scopes._padding_._0_4_ = 0;
   HStack_1d0.m_scopes._padding_._4_4_ = 0x80000010;
-  hStack_228.m_begin = param_1;
-  pvStack_218 = param_1;
-  HStack_1d0.m_buf.m_cur = param_1;
+  hStack_228.m_begin = buf;
+  pvStack_218 = buf;
+  HStack_1d0.m_buf.m_cur = buf;
   HStack_1d0.m_buf.m_end = hStack_228.m_end;
-  HStack_1d0.m_buf.m_start = param_1;
-  HStack_1d0.m_scopeEnd = param_2;
+  HStack_1d0.m_buf.m_start = buf;
+  HStack_1d0.m_scopeEnd = bufLen;
   uVar1 = HffReaderBase<hkIo::ReadBufferView>::enter(&HStack_1d0,0x54414730);
   if (uVar1 == 0x54414730) {
     hStack_208.m_code = 0;
@@ -3122,19 +3119,19 @@ void __thiscall hkSerialize::Save::~Save(Save *this)
 
 // 142B13560  withFormatState  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/hkserialize.cpp:889)
 
-Save * __thiscall hkSerialize::Save::withFormatState(Save *this,WriteFormat *param_1)
+Save * __thiscall hkSerialize::Save::withFormatState(Save *this,WriteFormat *format)
 
 {
   hkReferencedObject *this_00;
   
-  if (param_1 != (WriteFormat *)0x0) {
-    hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if (format != (WriteFormat *)0x0) {
+    hkReferencedObject::addReference((hkReferencedObject *)format);
   }
   this_00 = (hkReferencedObject *)(this->m_formatPtr).m_ptr;
   if (this_00 != (hkReferencedObject *)0x0) {
     hkReferencedObject::removeReference(this_00);
   }
-  (this->m_formatPtr).m_ptr = param_1;
+  (this->m_formatPtr).m_ptr = format;
   return this;
 }
 
@@ -3144,7 +3141,7 @@ Save * __thiscall hkSerialize::Save::withFormatState(Save *this,WriteFormat *par
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 // global s_debugLog 1564acb38 HighGlobal byte (1)
 
-Save * __thiscall hkSerialize::Save::withTarget(Save *this,char *param_1)
+Save * __thiscall hkSerialize::Save::withTarget(Save *this,char *target)
 
 {
   TagfileWriteFormat *this_00;
@@ -3164,7 +3161,7 @@ Save * __thiscall hkSerialize::Save::withTarget(Save *this,char *param_1)
       pTVar3 = (TagfileWriteFormat *)0x0;
     }
     else {
-      pTVar3 = TagfileWriteFormat::TagfileWriteFormat(pTVar3,param_1);
+      pTVar3 = TagfileWriteFormat::TagfileWriteFormat(pTVar3,target);
     }
     this_00 = (TagfileWriteFormat *)(this->m_formatPtr).m_ptr;
     if (pTVar3 != this_00) {
@@ -3207,13 +3204,13 @@ Save * __thiscall hkSerialize::Save::withMultiBundle(Save *this)
 
 Save * __thiscall
 hkSerialize::Save::withCallbacks
-          (Save *this,void *param_1,_func___cdecl_void_Var_ptr_BundleBuilder_ptr_void_ptr *param_2,
-          _func___cdecl_Var_PointerVar_ptr_BundleBuilder_ptr_void_ptr *param_3)
+          (Save *this,void *callbackData,_func___cdecl_void_Var_ptr_BundleBuilder_ptr_void_ptr *vcb,
+          _func___cdecl_Var_PointerVar_ptr_BundleBuilder_ptr_void_ptr *pcb)
 
 {
-  this->m_varCallback = param_2;
-  this->m_ptrCallback = param_3;
-  this->m_callbackData = param_1;
+  this->m_varCallback = vcb;
+  this->m_ptrCallback = pcb;
+  this->m_callbackData = callbackData;
   return this;
 }
 
@@ -3230,8 +3227,7 @@ Save * __thiscall hkSerialize::Save::withIgnoreInvalid(Save *this)
 
 // 142B11510  contentsVar  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/hkserialize.cpp:926)
 
-hkResult __thiscall
-hkSerialize::Save::contentsVar(Save *this,Var *param_1,WriteBufferAdapter *param_2)
+hkResult __thiscall hkSerialize::Save::contentsVar(Save *this,Var *v,WriteBufferAdapter *wba)
 
 {
   WriteBufferAdapter *in_R9;
@@ -3240,16 +3236,17 @@ hkSerialize::Save::contentsVar(Save *this,Var *param_1,WriteBufferAdapter *param
   hkIo::Detail::WriteBufferState::WriteBufferState((WriteBufferState *)local_48);
   local_48._48_16_ = (undefined1  [16])0x0;
   hkIo::WriteBuffer::attach((WriteBuffer *)local_48,in_R9);
-  contentsVar(this,param_1,(WriteBuffer *)param_2);
+  contentsVar(this,v,(WriteBuffer *)wba);
   hkIo::WriteBuffer::~WriteBuffer((WriteBuffer *)local_48);
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)v;
 }
 
 
 // 142B115B0  contentsVar  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/hkserialize.cpp:932)
 
 hkResult __thiscall
-hkSerialize::Save::contentsVar(Save *this,Var *param_1,void *param_2,long64 param_3,long64 *param_4)
+hkSerialize::Save::contentsVar
+          (Save *this,Var *v,void *buffer,long64 bufferSize,long64 *usedBufferSizeOut)
 
 {
   long64 *in_stack_00000030;
@@ -3258,10 +3255,11 @@ hkSerialize::Save::contentsVar(Save *this,Var *param_1,void *param_2,long64 para
   hkIo::Detail::WriteBufferState::WriteBufferState((WriteBufferState *)local_48);
   local_48._48_16_ = (undefined1  [16])0x0;
   hkIo::WriteBuffer::attach
-            ((WriteBuffer *)local_48,(void *)param_3,(long64)param_4,in_stack_00000030);
-  contentsVar(this,param_1,param_2);
+            ((WriteBuffer *)local_48,(void *)bufferSize,(long64)usedBufferSizeOut,in_stack_00000030)
+  ;
+  contentsVar(this,v,buffer);
   hkIo::WriteBuffer::~WriteBuffer((WriteBuffer *)local_48);
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)v;
 }
 
 
@@ -3269,12 +3267,12 @@ hkSerialize::Save::contentsVar(Save *this,Var *param_1,void *param_2,long64 para
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 // global s_debugLog 1564acb38 HighGlobal byte (1)
 
-hkResult __thiscall hkSerialize::Save::contentsVar(Save *this,Var *param_1,WriteBuffer *param_2)
+hkResult __thiscall hkSerialize::Save::contentsVar(Save *this,Var *v,WriteBuffer *writeBuffer)
 
 {
   hkMonitorStream *this_00;
   Message *pMVar1;
-  WriteFormat *pWVar2;
+  WriteFormat *format;
   WriteBuffer *in_R9;
   Message local_f8;
   BundleBuilder local_b8;
@@ -3283,7 +3281,7 @@ hkResult __thiscall hkSerialize::Save::contentsVar(Save *this,Var *param_1,Write
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TthkSerialize::Save");
   }
-  if ((param_2->m_state).m_cur == (void *)0x0) {
+  if ((writeBuffer->m_state).m_cur == (void *)0x0) {
     if (1 < (byte)::s_debugLog._padding_) {
       hkLog::Message::Message(&local_f8,(Origin *)&::s_debugLog,Warning);
       pMVar1 = hkLog::Message::setText
@@ -3299,11 +3297,11 @@ LAB_142b113b6:
   }
   else {
     if ((in_R9->m_impl).m_ptr != (WriteBufferImpl *)0x0) {
-      pWVar2 = getOrCreateFormat(this);
-      BundleBuilder::BundleBuilder(&local_b8,pWVar2,in_R9);
+      format = getOrCreateFormat(this);
+      BundleBuilder::BundleBuilder(&local_b8,format,in_R9);
       BundleBuilder::setCallbacks
                 (&local_b8,this->m_callbackData,this->m_varCallback,this->m_ptrCallback);
-      BundleBuilder::add(&local_b8,(Var *)param_2);
+      BundleBuilder::add(&local_b8,(Var *)writeBuffer);
       BundleBuilder::recursiveAdd(&local_b8);
       BundleBuilder::~BundleBuilder(&local_b8);
       goto LAB_142b11474;
@@ -3318,18 +3316,18 @@ LAB_142b113b6:
       goto LAB_142b113b6;
     }
   }
-  *(undefined4 *)&param_1->m_addr = 0x80040200;
+  *(undefined4 *)&v->m_addr = 0x80040200;
 LAB_142b11474:
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
   }
-  return (hkResult)(int)param_1;
+  return (hkResult)(int)v;
 }
 
 
 // 142B103F0  beginTypeCompendium  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/serialize/hkserialize.cpp:953)
 
-void __thiscall hkSerialize::Save::beginTypeCompendium(Save *this,WriteBufferAdapter *param_1)
+void __thiscall hkSerialize::Save::beginTypeCompendium(Save *this,WriteBufferAdapter *sink)
 
 {
   WriteFormat *pWVar1;
@@ -3337,7 +3335,7 @@ void __thiscall hkSerialize::Save::beginTypeCompendium(Save *this,WriteBufferAda
   pWVar1 = getOrCreateFormat(this);
                     /* WARNING: Could not recover jumptable at 0x000142b1040c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(*(longlong *)pWVar1 + 0x38))(pWVar1,param_1);
+  (**(code **)(*(longlong *)pWVar1 + 0x38))(pWVar1,sink);
   return;
 }
 

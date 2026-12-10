@@ -18,36 +18,36 @@
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_VehicleSpawner_Create(gentity_s *param_1,char *param_2)
+void __cdecl G_VehicleSpawner_Create(gentity_s *ent,char *vehDefName)
 
 {
   uint uVar1;
   bool bVar2;
   uint uVar3;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_spawner.cpp",0xf,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (vehDefName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_spawner.cpp",0x10,
                        ASSERT_TYPE_ASSERT,"(vehDefName)","%s");
   }
-  (param_1->r).svFlags = '\x01';
-  param_1->clipmask = 0;
-  (param_1->s).eType = ET_VEHICLE_SPAWNER;
-  G_Utils_DestroyEntityPhysics(param_1);
+  (ent->r).svFlags = '\x01';
+  ent->clipmask = 0;
+  (ent->s).eType = ET_VEHICLE_SPAWNER;
+  G_Utils_DestroyEntityPhysics(ent);
   ScriptableCommon_AssertCountsInitialized();
   uVar1 = g_scriptableWorldCounts.runtimeInstanceCount;
-  uVar3 = ScriptableSv_GetScriptableIndexForEntity(param_1);
+  uVar3 = ScriptableSv_GetScriptableIndexForEntity(ent);
   if (uVar3 < uVar1) {
-    ScriptableSv_UnlinkReservedScriptableEntity(param_1);
+    ScriptableSv_UnlinkReservedScriptableEntity(ent);
   }
-  (param_1->c).item[0].ammoCount = 0;
-  (param_1->c).item[0].clipAmmoCount[0] = -1;
-  bVar2 = G_Vehicle_GetServerDefIndex(param_2,&(param_1->c).spawner.index);
+  (ent->c).item[0].ammoCount = 0;
+  (ent->c).item[0].clipAmmoCount[0] = -1;
+  bVar2 = G_Vehicle_GetServerDefIndex(vehDefName,&(ent->c).spawner.index);
   if (!bVar2) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e3cdf0);
   }
@@ -100,35 +100,35 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 gentity_s * __cdecl
-G_VehicleSpawner_DoSpawn(gentity_s *param_1,scr_string_t param_2,gentity_s *param_3)
+G_VehicleSpawner_DoSpawn(gentity_s *ent,scr_string_t targetName,gentity_s *player)
 
 {
-  int iVar1;
-  gentity_s *pgVar2;
-  VehicleDef *pVVar3;
+  int index;
+  gentity_s *dest;
+  VehicleDef *pVVar1;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_vehicle_spawner.cpp",0x2a,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  if (level.time <= (param_1->c).item[0].clipAmmoCount[0]) {
+  if (level.time <= (ent->c).item[0].clipAmmoCount[0]) {
     return (gentity_s *)0x0;
   }
-  (param_1->c).item[0].clipAmmoCount[0] = level.time;
-  pgVar2 = G_Utils_SpawnEntity();
-  pVVar3 = G_Vehicle_GetServerDef((param_1->c).spawner.index);
-  G_Spawn_DuplicateEntityFields(pgVar2,param_1);
-  G_Spawn_DuplicateScriptFields(pgVar2,param_1);
-  pgVar2->spawnflags = pgVar2->spawnflags & 0xfffffffd;
-  Scr_SetString(&pgVar2->targetname,param_2);
-  iVar1 = G_XCompositeModel_GetIndex(param_1);
-  if (0 < iVar1) {
-    G_XCompositeModel_SetIndex(iVar1,ET_VEHICLE,pgVar2);
+  (ent->c).item[0].clipAmmoCount[0] = level.time;
+  dest = G_Utils_SpawnEntity();
+  pVVar1 = G_Vehicle_GetServerDef((ent->c).spawner.index);
+  G_Spawn_DuplicateEntityFields(dest,ent);
+  G_Spawn_DuplicateScriptFields(dest,ent);
+  dest->spawnflags = dest->spawnflags & 0xfffffffd;
+  Scr_SetString(&dest->targetname,targetName);
+  index = G_XCompositeModel_GetIndex(ent);
+  if (0 < index) {
+    G_XCompositeModel_SetIndex(index,ET_VEHICLE,dest);
   }
-  G_Vehicle_Create(pgVar2,pVVar3->name,param_3,0);
-  GScr_AddEntity(pgVar2);
-  GScr_Notify(param_1,scr_const.spawned,1);
-  return pgVar2;
+  G_Vehicle_Create(dest,pVVar1->name,player,0);
+  GScr_AddEntity(dest);
+  GScr_Notify(ent,scr_const.spawned,1);
+  return dest;
 }
 

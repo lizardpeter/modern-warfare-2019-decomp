@@ -6,127 +6,127 @@
 
 void __thiscall
 GSaveSerialize<2>::SerializeType<PlayerWeaponCommonState>
-          (GSaveSerialize<2> *this,PlayerWeaponCommonState *param_1)
+          (GSaveSerialize<2> *this,PlayerWeaponCommonState *obj)
 
 {
-  WeaponAmmoType *pWVar1;
-  longlong lVar2;
-  GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *pGVar3;
-  int *piVar4;
-  WeaponAmmoType *pWVar5;
-  void *pvVar6;
-  longlong lVar7;
+  WeaponAmmoType *p;
+  longlong lVar1;
+  GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *p_00;
+  int *p_01;
+  WeaponAmmoType *p_02;
+  void *pvVar2;
+  longlong lVar3;
   
-  MemFile_WriteData(this->m_memFile,4,param_1);
-  MemFile_WriteData(this->m_memFile,4,&param_1->offhandPrimary);
-  MemFile_WriteData(this->m_memFile,4,&param_1->offhandSecondary);
-  MemFile_WriteData(this->m_memFile,4,&param_1->offhandSpecial);
-  MemFile_WriteData(this->m_memFile,4,&param_1->offhandScripted);
-  MemFile_WriteData(this->m_memFile,4,&param_1->offhandGestureFlags);
-  MemFile_WriteData(this->m_memFile,4,&param_1->offhandGestureFireTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->offhandUseTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->weaponHandle);
-  MemFile_WriteData(this->m_memFile,4,&param_1->weaponSpawnHandle);
-  MemFile_WriteData(this->m_memFile,4,&param_1->weaponAnimArrayHandle);
-  pGVar3 = &param_1->weapFlags;
-  lVar2 = 2;
+  MemFile_WriteData(this->m_memFile,4,obj);
+  MemFile_WriteData(this->m_memFile,4,&obj->offhandPrimary);
+  MemFile_WriteData(this->m_memFile,4,&obj->offhandSecondary);
+  MemFile_WriteData(this->m_memFile,4,&obj->offhandSpecial);
+  MemFile_WriteData(this->m_memFile,4,&obj->offhandScripted);
+  MemFile_WriteData(this->m_memFile,4,&obj->offhandGestureFlags);
+  MemFile_WriteData(this->m_memFile,4,&obj->offhandGestureFireTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->offhandUseTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->weaponHandle);
+  MemFile_WriteData(this->m_memFile,4,&obj->weaponSpawnHandle);
+  MemFile_WriteData(this->m_memFile,4,&obj->weaponAnimArrayHandle);
+  p_00 = &obj->weapFlags;
+  lVar1 = 2;
   do {
-    MemFile_WriteData(this->m_memFile,4,pGVar3);
-    pGVar3 = (GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *)
-             (pGVar3->m_flags + 1);
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fWeaponPosFrac);
-  MemFile_WriteData(this->m_memFile,1,&param_1->fWeaponPosFracMomentum);
-  MemFile_WriteData(this->m_memFile,1,&param_1->fWeaponPosFracIn);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fWeaponPosFracChangeTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fWeaponPosFracChangeFracVel);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fPreviousWeaponPosFrac);
-  MemFile_WriteData(this->m_memFile,4,&param_1->aimSpreadScale);
-  MemFile_WriteData(this->m_memFile,4,&param_1->aimSpreadStateLast);
-  MemFile_WriteData(this->m_memFile,4,&param_1->aimSpreadStateCurrent);
-  MemFile_WriteData(this->m_memFile,4,&param_1->aimSpreadStateChangeTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->adsStartTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->adsDelayTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->spreadOverride);
-  MemFile_WriteData(this->m_memFile,4,&param_1->spreadOverrideState);
-  MemFile_WriteData(this->m_memFile,4,&param_1->lastReloadFraction);
-  MemFile_WriteData(this->m_memFile,4,&param_1->lastReloadStateChangeTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->lastReloadStateChangeWasReloading);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fAimSpreadMovementScale);
-  MemFile_WriteData(this->m_memFile,4,&param_1->lastWeaponHand);
-  lVar7 = 0xf;
-  piVar4 = &param_1->ammoNotInClip[0].ammoCount;
-  lVar2 = 0xf;
+    MemFile_WriteData(this->m_memFile,4,p_00);
+    p_00 = (GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *)
+           (p_00->m_flags + 1);
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
+  MemFile_WriteData(this->m_memFile,4,&obj->fWeaponPosFrac);
+  MemFile_WriteData(this->m_memFile,1,&obj->fWeaponPosFracMomentum);
+  MemFile_WriteData(this->m_memFile,1,&obj->fWeaponPosFracIn);
+  MemFile_WriteData(this->m_memFile,4,&obj->fWeaponPosFracChangeTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->fWeaponPosFracChangeFracVel);
+  MemFile_WriteData(this->m_memFile,4,&obj->fPreviousWeaponPosFrac);
+  MemFile_WriteData(this->m_memFile,4,&obj->aimSpreadScale);
+  MemFile_WriteData(this->m_memFile,4,&obj->aimSpreadStateLast);
+  MemFile_WriteData(this->m_memFile,4,&obj->aimSpreadStateCurrent);
+  MemFile_WriteData(this->m_memFile,4,&obj->aimSpreadStateChangeTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->adsStartTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->adsDelayTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->spreadOverride);
+  MemFile_WriteData(this->m_memFile,4,&obj->spreadOverrideState);
+  MemFile_WriteData(this->m_memFile,4,&obj->lastReloadFraction);
+  MemFile_WriteData(this->m_memFile,4,&obj->lastReloadStateChangeTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->lastReloadStateChangeWasReloading);
+  MemFile_WriteData(this->m_memFile,4,&obj->fAimSpreadMovementScale);
+  MemFile_WriteData(this->m_memFile,4,&obj->lastWeaponHand);
+  lVar3 = 0xf;
+  p_01 = &obj->ammoNotInClip[0].ammoCount;
+  lVar1 = 0xf;
   do {
-    MemFile_WriteData(this->m_memFile,4,piVar4 + -1);
-    MemFile_WriteData(this->m_memFile,4,piVar4);
-    piVar4 = piVar4 + 0x11;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
-  pWVar1 = &param_1->ammoInClip[0].clipIndex.ammoType;
+    MemFile_WriteData(this->m_memFile,4,p_01 + -1);
+    MemFile_WriteData(this->m_memFile,4,p_01);
+    p_01 = p_01 + 0x11;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
+  p = &obj->ammoInClip[0].clipIndex.ammoType;
   do {
-    MemFile_WriteData(this->m_memFile,4,pWVar1);
-    lVar2 = 2;
-    pWVar5 = pWVar1;
+    MemFile_WriteData(this->m_memFile,4,p);
+    lVar1 = 2;
+    p_02 = p;
     do {
-      pWVar5 = pWVar5 + 1;
-      MemFile_WriteData(this->m_memFile,4,pWVar5);
-      lVar2 = lVar2 + -1;
-    } while (lVar2 != 0);
-    pvVar6 = pWVar1 + 3;
-    lVar2 = 2;
+      p_02 = p_02 + 1;
+      MemFile_WriteData(this->m_memFile,4,p_02);
+      lVar1 = lVar1 + -1;
+    } while (lVar1 != 0);
+    pvVar2 = p + 3;
+    lVar1 = 2;
     do {
-      MemFile_WriteData(this->m_memFile,4,pvVar6);
-      pvVar6 = (void *)((longlong)pvVar6 + 4);
-      lVar2 = lVar2 + -1;
-    } while (lVar2 != 0);
-    pvVar6 = pWVar1 + 5;
-    lVar2 = 2;
+      MemFile_WriteData(this->m_memFile,4,pvVar2);
+      pvVar2 = (void *)((longlong)pvVar2 + 4);
+      lVar1 = lVar1 + -1;
+    } while (lVar1 != 0);
+    pvVar2 = p + 5;
+    lVar1 = 2;
     do {
-      MemFile_WriteData(this->m_memFile,4,pvVar6);
-      pvVar6 = (void *)((longlong)pvVar6 + 4);
-      lVar2 = lVar2 + -1;
-    } while (lVar2 != 0);
-    pWVar1 = pWVar1 + 0x16;
-    lVar7 = lVar7 + -1;
-  } while (lVar7 != 0);
-  MemFile_WriteData(this->m_memFile,4,&param_1->weapLockFlags);
-  MemFile_WriteData(this->m_memFile,4,&param_1->weapLockedEntnum);
-  MemFile_WriteData(this->m_memFile,0xc,&param_1->weapLockedPos);
-  MemFile_WriteData(this->m_memFile,4,&param_1->weaponIdleTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->weaponIdleTime2);
-  MemFile_WriteData(this->m_memFile,4,&param_1->meleeVariation);
-  MemFile_WriteData(this->m_memFile,4,&param_1->meleeVariationPrev);
-  MemFile_WriteData(this->m_memFile,4,&param_1->altMeleeVariation);
-  MemFile_WriteData(this->m_memFile,4,&param_1->altMeleeVariationPrev);
-  MemFile_WriteData(this->m_memFile,4,&param_1->lastCombatTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fAdditivePosFrac);
-  MemFile_WriteData(this->m_memFile,4,&param_1->swimForwardState);
-  MemFile_WriteData(this->m_memFile,4,&param_1->forwardStateTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->forcedViewAnimWeaponHandle);
-  MemFile_WriteData(this->m_memFile,4,&param_1->forcedViewAnimWeaponState);
-  MemFile_WriteData(this->m_memFile,4,&param_1->forcedViewAnimOriginalWeaponHandle);
-  MemFile_WriteData(this->m_memFile,4,&param_1->lastWeaponHandle);
-  MemFile_WriteData(this->m_memFile,4,&param_1->lastStowedWeaponHandle);
-  MemFile_WriteData(this->m_memFile,4,&param_1->adsEnableTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->meleeComboSeqIdx);
-  MemFile_WriteData(this->m_memFile,4,&param_1->adsRecoilShotCountOffset);
-  MemFile_WriteData(this->m_memFile,4,&param_1->adsZoomLevelChangeTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->weaponStartFireTime_BlendedOut);
-  MemFile_WriteData(this->m_memFile,4,&param_1->weaponOffsetHoldFireSlowBlendTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->weaponOffsetHoldFireFastBlendTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->weaponOffsetAdsBlendTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->weaponOffsetPrevHoldFireBlendInDuration);
-  MemFile_WriteData(this->m_memFile,4,&param_1->weaponOffsetSustainedFireStartTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->weaponOffsetSustainedFireStopTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->weaponOffsetPatternFullAutoScale);
-  MemFile_WriteData(this->m_memFile,4,&param_1->weaponOffsetHoldBlendFractionSlow);
-  MemFile_WriteData(this->m_memFile,4,&param_1->weaponOffsetHoldBlendFractionFast);
-  MemFile_WriteData(this->m_memFile,4,&param_1->weaponOffsetAdsBlendFraction);
-  MemFile_WriteData(this->m_memFile,4,&param_1->crouchProneBlendMap);
-  MemFile_WriteData(this->m_memFile,4,&param_1->slideFractionOnStateChange);
-  MemFile_WriteData(this->m_memFile,4,&param_1->adsZoomLevelFractionOnStateChange);
+      MemFile_WriteData(this->m_memFile,4,pvVar2);
+      pvVar2 = (void *)((longlong)pvVar2 + 4);
+      lVar1 = lVar1 + -1;
+    } while (lVar1 != 0);
+    p = p + 0x16;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  MemFile_WriteData(this->m_memFile,4,&obj->weapLockFlags);
+  MemFile_WriteData(this->m_memFile,4,&obj->weapLockedEntnum);
+  MemFile_WriteData(this->m_memFile,0xc,&obj->weapLockedPos);
+  MemFile_WriteData(this->m_memFile,4,&obj->weaponIdleTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->weaponIdleTime2);
+  MemFile_WriteData(this->m_memFile,4,&obj->meleeVariation);
+  MemFile_WriteData(this->m_memFile,4,&obj->meleeVariationPrev);
+  MemFile_WriteData(this->m_memFile,4,&obj->altMeleeVariation);
+  MemFile_WriteData(this->m_memFile,4,&obj->altMeleeVariationPrev);
+  MemFile_WriteData(this->m_memFile,4,&obj->lastCombatTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->fAdditivePosFrac);
+  MemFile_WriteData(this->m_memFile,4,&obj->swimForwardState);
+  MemFile_WriteData(this->m_memFile,4,&obj->forwardStateTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->forcedViewAnimWeaponHandle);
+  MemFile_WriteData(this->m_memFile,4,&obj->forcedViewAnimWeaponState);
+  MemFile_WriteData(this->m_memFile,4,&obj->forcedViewAnimOriginalWeaponHandle);
+  MemFile_WriteData(this->m_memFile,4,&obj->lastWeaponHandle);
+  MemFile_WriteData(this->m_memFile,4,&obj->lastStowedWeaponHandle);
+  MemFile_WriteData(this->m_memFile,4,&obj->adsEnableTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->meleeComboSeqIdx);
+  MemFile_WriteData(this->m_memFile,4,&obj->adsRecoilShotCountOffset);
+  MemFile_WriteData(this->m_memFile,4,&obj->adsZoomLevelChangeTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->weaponStartFireTime_BlendedOut);
+  MemFile_WriteData(this->m_memFile,4,&obj->weaponOffsetHoldFireSlowBlendTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->weaponOffsetHoldFireFastBlendTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->weaponOffsetAdsBlendTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->weaponOffsetPrevHoldFireBlendInDuration);
+  MemFile_WriteData(this->m_memFile,4,&obj->weaponOffsetSustainedFireStartTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->weaponOffsetSustainedFireStopTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->weaponOffsetPatternFullAutoScale);
+  MemFile_WriteData(this->m_memFile,4,&obj->weaponOffsetHoldBlendFractionSlow);
+  MemFile_WriteData(this->m_memFile,4,&obj->weaponOffsetHoldBlendFractionFast);
+  MemFile_WriteData(this->m_memFile,4,&obj->weaponOffsetAdsBlendFraction);
+  MemFile_WriteData(this->m_memFile,4,&obj->crouchProneBlendMap);
+  MemFile_WriteData(this->m_memFile,4,&obj->slideFractionOnStateChange);
+  MemFile_WriteData(this->m_memFile,4,&obj->adsZoomLevelFractionOnStateChange);
   return;
 }
 
@@ -137,127 +137,127 @@ GSaveSerialize<2>::SerializeType<PlayerWeaponCommonState>
 
 void __thiscall
 GSaveSerialize<0>::SerializeType<PlayerWeaponCommonState>
-          (GSaveSerialize<0> *this,PlayerWeaponCommonState *param_1)
+          (GSaveSerialize<0> *this,PlayerWeaponCommonState *obj)
 
 {
-  WeaponAmmoType *pWVar1;
-  longlong lVar2;
-  GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *pGVar3;
-  int *piVar4;
-  WeaponAmmoType *pWVar5;
-  void *pvVar6;
-  longlong lVar7;
+  WeaponAmmoType *p;
+  longlong lVar1;
+  GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *p_00;
+  int *p_01;
+  WeaponAmmoType *p_02;
+  void *pvVar2;
+  longlong lVar3;
   
-  MemFile_ReadData(this->m_memFile,4,param_1);
-  MemFile_ReadData(this->m_memFile,4,&param_1->offhandPrimary);
-  MemFile_ReadData(this->m_memFile,4,&param_1->offhandSecondary);
-  MemFile_ReadData(this->m_memFile,4,&param_1->offhandSpecial);
-  MemFile_ReadData(this->m_memFile,4,&param_1->offhandScripted);
-  MemFile_ReadData(this->m_memFile,4,&param_1->offhandGestureFlags);
-  MemFile_ReadData(this->m_memFile,4,&param_1->offhandGestureFireTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->offhandUseTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->weaponHandle);
-  MemFile_ReadData(this->m_memFile,4,&param_1->weaponSpawnHandle);
-  MemFile_ReadData(this->m_memFile,4,&param_1->weaponAnimArrayHandle);
-  pGVar3 = &param_1->weapFlags;
-  lVar2 = 2;
+  MemFile_ReadData(this->m_memFile,4,obj);
+  MemFile_ReadData(this->m_memFile,4,&obj->offhandPrimary);
+  MemFile_ReadData(this->m_memFile,4,&obj->offhandSecondary);
+  MemFile_ReadData(this->m_memFile,4,&obj->offhandSpecial);
+  MemFile_ReadData(this->m_memFile,4,&obj->offhandScripted);
+  MemFile_ReadData(this->m_memFile,4,&obj->offhandGestureFlags);
+  MemFile_ReadData(this->m_memFile,4,&obj->offhandGestureFireTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->offhandUseTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->weaponHandle);
+  MemFile_ReadData(this->m_memFile,4,&obj->weaponSpawnHandle);
+  MemFile_ReadData(this->m_memFile,4,&obj->weaponAnimArrayHandle);
+  p_00 = &obj->weapFlags;
+  lVar1 = 2;
   do {
-    MemFile_ReadData(this->m_memFile,4,pGVar3);
-    pGVar3 = (GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *)
-             (pGVar3->m_flags + 1);
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fWeaponPosFrac);
-  MemFile_ReadData(this->m_memFile,1,&param_1->fWeaponPosFracMomentum);
-  MemFile_ReadData(this->m_memFile,1,&param_1->fWeaponPosFracIn);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fWeaponPosFracChangeTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fWeaponPosFracChangeFracVel);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fPreviousWeaponPosFrac);
-  MemFile_ReadData(this->m_memFile,4,&param_1->aimSpreadScale);
-  MemFile_ReadData(this->m_memFile,4,&param_1->aimSpreadStateLast);
-  MemFile_ReadData(this->m_memFile,4,&param_1->aimSpreadStateCurrent);
-  MemFile_ReadData(this->m_memFile,4,&param_1->aimSpreadStateChangeTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->adsStartTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->adsDelayTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->spreadOverride);
-  MemFile_ReadData(this->m_memFile,4,&param_1->spreadOverrideState);
-  MemFile_ReadData(this->m_memFile,4,&param_1->lastReloadFraction);
-  MemFile_ReadData(this->m_memFile,4,&param_1->lastReloadStateChangeTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->lastReloadStateChangeWasReloading);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fAimSpreadMovementScale);
-  MemFile_ReadData(this->m_memFile,4,&param_1->lastWeaponHand);
-  lVar7 = 0xf;
-  piVar4 = &param_1->ammoNotInClip[0].ammoCount;
-  lVar2 = 0xf;
+    MemFile_ReadData(this->m_memFile,4,p_00);
+    p_00 = (GameModeFlagContainer<PWeaponFlagsCommon,PWeaponFlagsSP,PWeaponFlagsMP,64> *)
+           (p_00->m_flags + 1);
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
+  MemFile_ReadData(this->m_memFile,4,&obj->fWeaponPosFrac);
+  MemFile_ReadData(this->m_memFile,1,&obj->fWeaponPosFracMomentum);
+  MemFile_ReadData(this->m_memFile,1,&obj->fWeaponPosFracIn);
+  MemFile_ReadData(this->m_memFile,4,&obj->fWeaponPosFracChangeTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->fWeaponPosFracChangeFracVel);
+  MemFile_ReadData(this->m_memFile,4,&obj->fPreviousWeaponPosFrac);
+  MemFile_ReadData(this->m_memFile,4,&obj->aimSpreadScale);
+  MemFile_ReadData(this->m_memFile,4,&obj->aimSpreadStateLast);
+  MemFile_ReadData(this->m_memFile,4,&obj->aimSpreadStateCurrent);
+  MemFile_ReadData(this->m_memFile,4,&obj->aimSpreadStateChangeTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->adsStartTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->adsDelayTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->spreadOverride);
+  MemFile_ReadData(this->m_memFile,4,&obj->spreadOverrideState);
+  MemFile_ReadData(this->m_memFile,4,&obj->lastReloadFraction);
+  MemFile_ReadData(this->m_memFile,4,&obj->lastReloadStateChangeTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->lastReloadStateChangeWasReloading);
+  MemFile_ReadData(this->m_memFile,4,&obj->fAimSpreadMovementScale);
+  MemFile_ReadData(this->m_memFile,4,&obj->lastWeaponHand);
+  lVar3 = 0xf;
+  p_01 = &obj->ammoNotInClip[0].ammoCount;
+  lVar1 = 0xf;
   do {
-    MemFile_ReadData(this->m_memFile,4,piVar4 + -1);
-    MemFile_ReadData(this->m_memFile,4,piVar4);
-    piVar4 = piVar4 + 0x11;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
-  pWVar1 = &param_1->ammoInClip[0].clipIndex.ammoType;
+    MemFile_ReadData(this->m_memFile,4,p_01 + -1);
+    MemFile_ReadData(this->m_memFile,4,p_01);
+    p_01 = p_01 + 0x11;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
+  p = &obj->ammoInClip[0].clipIndex.ammoType;
   do {
-    MemFile_ReadData(this->m_memFile,4,pWVar1);
-    lVar2 = 2;
-    pWVar5 = pWVar1;
+    MemFile_ReadData(this->m_memFile,4,p);
+    lVar1 = 2;
+    p_02 = p;
     do {
-      pWVar5 = pWVar5 + 1;
-      MemFile_ReadData(this->m_memFile,4,pWVar5);
-      lVar2 = lVar2 + -1;
-    } while (lVar2 != 0);
-    pvVar6 = pWVar1 + 3;
-    lVar2 = 2;
+      p_02 = p_02 + 1;
+      MemFile_ReadData(this->m_memFile,4,p_02);
+      lVar1 = lVar1 + -1;
+    } while (lVar1 != 0);
+    pvVar2 = p + 3;
+    lVar1 = 2;
     do {
-      MemFile_ReadData(this->m_memFile,4,pvVar6);
-      pvVar6 = (void *)((longlong)pvVar6 + 4);
-      lVar2 = lVar2 + -1;
-    } while (lVar2 != 0);
-    pvVar6 = pWVar1 + 5;
-    lVar2 = 2;
+      MemFile_ReadData(this->m_memFile,4,pvVar2);
+      pvVar2 = (void *)((longlong)pvVar2 + 4);
+      lVar1 = lVar1 + -1;
+    } while (lVar1 != 0);
+    pvVar2 = p + 5;
+    lVar1 = 2;
     do {
-      MemFile_ReadData(this->m_memFile,4,pvVar6);
-      pvVar6 = (void *)((longlong)pvVar6 + 4);
-      lVar2 = lVar2 + -1;
-    } while (lVar2 != 0);
-    pWVar1 = pWVar1 + 0x16;
-    lVar7 = lVar7 + -1;
-  } while (lVar7 != 0);
-  MemFile_ReadData(this->m_memFile,4,&param_1->weapLockFlags);
-  MemFile_ReadData(this->m_memFile,4,&param_1->weapLockedEntnum);
-  MemFile_ReadData(this->m_memFile,0xc,&param_1->weapLockedPos);
-  MemFile_ReadData(this->m_memFile,4,&param_1->weaponIdleTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->weaponIdleTime2);
-  MemFile_ReadData(this->m_memFile,4,&param_1->meleeVariation);
-  MemFile_ReadData(this->m_memFile,4,&param_1->meleeVariationPrev);
-  MemFile_ReadData(this->m_memFile,4,&param_1->altMeleeVariation);
-  MemFile_ReadData(this->m_memFile,4,&param_1->altMeleeVariationPrev);
-  MemFile_ReadData(this->m_memFile,4,&param_1->lastCombatTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fAdditivePosFrac);
-  MemFile_ReadData(this->m_memFile,4,&param_1->swimForwardState);
-  MemFile_ReadData(this->m_memFile,4,&param_1->forwardStateTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->forcedViewAnimWeaponHandle);
-  MemFile_ReadData(this->m_memFile,4,&param_1->forcedViewAnimWeaponState);
-  MemFile_ReadData(this->m_memFile,4,&param_1->forcedViewAnimOriginalWeaponHandle);
-  MemFile_ReadData(this->m_memFile,4,&param_1->lastWeaponHandle);
-  MemFile_ReadData(this->m_memFile,4,&param_1->lastStowedWeaponHandle);
-  MemFile_ReadData(this->m_memFile,4,&param_1->adsEnableTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->meleeComboSeqIdx);
-  MemFile_ReadData(this->m_memFile,4,&param_1->adsRecoilShotCountOffset);
-  MemFile_ReadData(this->m_memFile,4,&param_1->adsZoomLevelChangeTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->weaponStartFireTime_BlendedOut);
-  MemFile_ReadData(this->m_memFile,4,&param_1->weaponOffsetHoldFireSlowBlendTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->weaponOffsetHoldFireFastBlendTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->weaponOffsetAdsBlendTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->weaponOffsetPrevHoldFireBlendInDuration);
-  MemFile_ReadData(this->m_memFile,4,&param_1->weaponOffsetSustainedFireStartTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->weaponOffsetSustainedFireStopTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->weaponOffsetPatternFullAutoScale);
-  MemFile_ReadData(this->m_memFile,4,&param_1->weaponOffsetHoldBlendFractionSlow);
-  MemFile_ReadData(this->m_memFile,4,&param_1->weaponOffsetHoldBlendFractionFast);
-  MemFile_ReadData(this->m_memFile,4,&param_1->weaponOffsetAdsBlendFraction);
-  MemFile_ReadData(this->m_memFile,4,&param_1->crouchProneBlendMap);
-  MemFile_ReadData(this->m_memFile,4,&param_1->slideFractionOnStateChange);
-  MemFile_ReadData(this->m_memFile,4,&param_1->adsZoomLevelFractionOnStateChange);
+      MemFile_ReadData(this->m_memFile,4,pvVar2);
+      pvVar2 = (void *)((longlong)pvVar2 + 4);
+      lVar1 = lVar1 + -1;
+    } while (lVar1 != 0);
+    p = p + 0x16;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  MemFile_ReadData(this->m_memFile,4,&obj->weapLockFlags);
+  MemFile_ReadData(this->m_memFile,4,&obj->weapLockedEntnum);
+  MemFile_ReadData(this->m_memFile,0xc,&obj->weapLockedPos);
+  MemFile_ReadData(this->m_memFile,4,&obj->weaponIdleTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->weaponIdleTime2);
+  MemFile_ReadData(this->m_memFile,4,&obj->meleeVariation);
+  MemFile_ReadData(this->m_memFile,4,&obj->meleeVariationPrev);
+  MemFile_ReadData(this->m_memFile,4,&obj->altMeleeVariation);
+  MemFile_ReadData(this->m_memFile,4,&obj->altMeleeVariationPrev);
+  MemFile_ReadData(this->m_memFile,4,&obj->lastCombatTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->fAdditivePosFrac);
+  MemFile_ReadData(this->m_memFile,4,&obj->swimForwardState);
+  MemFile_ReadData(this->m_memFile,4,&obj->forwardStateTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->forcedViewAnimWeaponHandle);
+  MemFile_ReadData(this->m_memFile,4,&obj->forcedViewAnimWeaponState);
+  MemFile_ReadData(this->m_memFile,4,&obj->forcedViewAnimOriginalWeaponHandle);
+  MemFile_ReadData(this->m_memFile,4,&obj->lastWeaponHandle);
+  MemFile_ReadData(this->m_memFile,4,&obj->lastStowedWeaponHandle);
+  MemFile_ReadData(this->m_memFile,4,&obj->adsEnableTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->meleeComboSeqIdx);
+  MemFile_ReadData(this->m_memFile,4,&obj->adsRecoilShotCountOffset);
+  MemFile_ReadData(this->m_memFile,4,&obj->adsZoomLevelChangeTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->weaponStartFireTime_BlendedOut);
+  MemFile_ReadData(this->m_memFile,4,&obj->weaponOffsetHoldFireSlowBlendTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->weaponOffsetHoldFireFastBlendTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->weaponOffsetAdsBlendTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->weaponOffsetPrevHoldFireBlendInDuration);
+  MemFile_ReadData(this->m_memFile,4,&obj->weaponOffsetSustainedFireStartTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->weaponOffsetSustainedFireStopTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->weaponOffsetPatternFullAutoScale);
+  MemFile_ReadData(this->m_memFile,4,&obj->weaponOffsetHoldBlendFractionSlow);
+  MemFile_ReadData(this->m_memFile,4,&obj->weaponOffsetHoldBlendFractionFast);
+  MemFile_ReadData(this->m_memFile,4,&obj->weaponOffsetAdsBlendFraction);
+  MemFile_ReadData(this->m_memFile,4,&obj->crouchProneBlendMap);
+  MemFile_ReadData(this->m_memFile,4,&obj->slideFractionOnStateChange);
+  MemFile_ReadData(this->m_memFile,4,&obj->adsZoomLevelFractionOnStateChange);
   return;
 }
 
@@ -308,7 +308,7 @@ GAntiLagSP * __cdecl GAntiLagSP::GetAntiLagSP(void)
 
 void __thiscall
 GSaveSerialize<1>::SerializeType<trajectory_t_secure>
-          (GSaveSerialize<1> *this,trajectory_t_secure *param_1)
+          (GSaveSerialize<1> *this,trajectory_t_secure *traj)
 
 {
   undefined1 auStack_48 [32];
@@ -317,16 +317,16 @@ GSaveSerialize<1>::SerializeType<trajectory_t_secure>
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  SerializeInternal(this,param_1,4);
-  SerializeInternal(this,&param_1->trTime,4);
-  SerializeInternal(this,&param_1->trDuration,4);
-  SerializeInternal(this,&param_1->trDelta,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->trDelta + 4),4);
-  SerializeInternal(this,(void *)((longlong)&param_1->trDelta + 8),4);
+  SerializeInternal(this,traj,4);
+  SerializeInternal(this,&traj->trTime,4);
+  SerializeInternal(this,&traj->trDuration,4);
+  SerializeInternal(this,&traj->trDelta,4);
+  SerializeInternal(this,(void *)((longlong)&traj->trDelta + 4),4);
+  SerializeInternal(this,(void *)((longlong)&traj->trDelta + 8),4);
   SerializeInternal(this,(vec3_t *)local_28,4);
   SerializeInternal(this,((vec3_t *)local_28)->v + 1,4);
   SerializeInternal(this,((vec3_t *)local_28)->v + 2,4);
-  Trajectory_SetTrBase(param_1,(vec3_t *)local_28);
+  Trajectory_SetTrBase(traj,(vec3_t *)local_28);
   return;
 }
 
@@ -340,7 +340,7 @@ GSaveSerialize<1>::SerializeType<trajectory_t_secure>
 
 void __thiscall
 GSaveSerialize<3>::SerializeType<trajectory_t_secure>
-          (GSaveSerialize<3> *this,trajectory_t_secure *param_1)
+          (GSaveSerialize<3> *this,trajectory_t_secure *traj)
 
 {
   undefined1 auStack_48 [32];
@@ -349,13 +349,13 @@ GSaveSerialize<3>::SerializeType<trajectory_t_secure>
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  SerializeInternal(this,param_1,4);
-  SerializeInternal(this,&param_1->trTime,4);
-  SerializeInternal(this,&param_1->trDuration,4);
-  SerializeInternal(this,&param_1->trDelta,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->trDelta + 4),4);
-  SerializeInternal(this,(void *)((longlong)&param_1->trDelta + 8),4);
-  Trajectory_GetTrBase(param_1,(vec3_t *)local_28);
+  SerializeInternal(this,traj,4);
+  SerializeInternal(this,&traj->trTime,4);
+  SerializeInternal(this,&traj->trDuration,4);
+  SerializeInternal(this,&traj->trDelta,4);
+  SerializeInternal(this,(void *)((longlong)&traj->trDelta + 4),4);
+  SerializeInternal(this,(void *)((longlong)&traj->trDelta + 8),4);
+  Trajectory_GetTrBase(traj,(vec3_t *)local_28);
   SerializeInternal(this,(vec3_t *)local_28,4);
   SerializeInternal(this,((vec3_t *)local_28)->v + 1,4);
   SerializeInternal(this,((vec3_t *)local_28)->v + 2,4);
@@ -366,17 +366,17 @@ GSaveSerialize<3>::SerializeType<trajectory_t_secure>
 // 14207DB50  SerializeInternal  (game/serialize/g_save_serialize.h:218)
 
 void __thiscall
-GSaveSerialize<1>::SerializeInternal(GSaveSerialize<1> *this,void *param_1,uint param_2)
+GSaveSerialize<1>::SerializeInternal(GSaveSerialize<1> *this,void *data,uint dataSize)
 
 {
-  if (this->m_bufferSize < this->m_bufferUseCount + param_2) {
+  if (this->m_bufferSize < this->m_bufferUseCount + dataSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\serialize\\g_save_serialize.h",
                        0xfc,ASSERT_TYPE_ASSERT,"( m_bufferUseCount + dataSize ) <= ( m_bufferSize )"
                        ,"m_bufferUseCount + dataSize <= m_bufferSize\n\t%i, %i");
   }
-  memcpy(param_1,this->m_buffer + this->m_bufferUseCount,(ulonglong)param_2);
-  this->m_bufferUseCount = this->m_bufferUseCount + param_2;
+  memcpy(data,this->m_buffer + this->m_bufferUseCount,(ulonglong)dataSize);
+  this->m_bufferUseCount = this->m_bufferUseCount + dataSize;
   return;
 }
 
@@ -384,10 +384,10 @@ GSaveSerialize<1>::SerializeInternal(GSaveSerialize<1> *this,void *param_1,uint 
 // 14207DBF0  SerializeInternal  (game/serialize/g_save_serialize.h:218)
 
 void __thiscall
-GSaveSerialize<2>::SerializeInternal(GSaveSerialize<2> *this,void *param_1,uint param_2)
+GSaveSerialize<2>::SerializeInternal(GSaveSerialize<2> *this,void *data,uint dataSize)
 
 {
-  MemFile_WriteData(this->m_memFile,(ulonglong)param_2,param_1);
+  MemFile_WriteData(this->m_memFile,(ulonglong)dataSize,data);
   return;
 }
 
@@ -395,17 +395,17 @@ GSaveSerialize<2>::SerializeInternal(GSaveSerialize<2> *this,void *param_1,uint 
 // 14207DC10  SerializeInternal  (game/serialize/g_save_serialize.h:218)
 
 void __thiscall
-GSaveSerialize<3>::SerializeInternal(GSaveSerialize<3> *this,void *param_1,uint param_2)
+GSaveSerialize<3>::SerializeInternal(GSaveSerialize<3> *this,void *data,uint dataSize)
 
 {
-  if (this->m_bufferSize < this->m_bufferUseCount + param_2) {
+  if (this->m_bufferSize < this->m_bufferUseCount + dataSize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\serialize\\g_save_serialize.h",
                        0xf6,ASSERT_TYPE_ASSERT,"( m_bufferUseCount + dataSize ) <= ( m_bufferSize )"
                        ,"m_bufferUseCount + dataSize <= m_bufferSize\n\t%i, %i");
   }
-  memcpy(this->m_buffer + this->m_bufferUseCount,param_1,(ulonglong)param_2);
-  this->m_bufferUseCount = this->m_bufferUseCount + param_2;
+  memcpy(this->m_buffer + this->m_bufferUseCount,data,(ulonglong)dataSize);
+  this->m_bufferUseCount = this->m_bufferUseCount + dataSize;
   return;
 }
 
@@ -413,10 +413,10 @@ GSaveSerialize<3>::SerializeInternal(GSaveSerialize<3> *this,void *param_1,uint 
 // 14207DCB0  SerializeInternal  (game/serialize/g_save_serialize.h:218)
 
 void __thiscall
-GSaveSerialize<0>::SerializeInternal(GSaveSerialize<0> *this,void *param_1,uint param_2)
+GSaveSerialize<0>::SerializeInternal(GSaveSerialize<0> *this,void *data,uint dataSize)
 
 {
-  MemFile_ReadData(this->m_memFile,(ulonglong)param_2,param_1);
+  MemFile_ReadData(this->m_memFile,(ulonglong)dataSize,data);
   return;
 }
 
@@ -427,52 +427,52 @@ GSaveSerialize<0>::SerializeInternal(GSaveSerialize<0> *this,void *param_1,uint 
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __thiscall
-GSaveSerialize<1>::SerializeType<entityState_t>(GSaveSerialize<1> *this,entityState_t *param_1)
+GSaveSerialize<1>::SerializeType<entityState_t>(GSaveSerialize<1> *this,entityState_t *obj)
 
 {
   longlong lVar1;
   longlong lVar2;
-  uint *puVar3;
-  DObjPartBits *pDVar4;
+  uint *data;
+  DObjPartBits *data_00;
   
-  SerializeInternal(this,param_1,2);
-  SerializeInternal(this,&param_1->otherEntityNum,2);
-  SerializeInternal(this,&param_1->attackerEntityNum,2);
-  SerializeInternal(this,&param_1->groundEntityNum,2);
-  SerializeInternal(this,&param_1->eType,2);
-  SerializeInternal(this,&param_1->surfType,1);
-  SerializeInternal(this,&param_1->inAltWeaponMode,1);
-  SerializeInternal(this,&param_1->lerp,4);
-  SerializeType<trajectory_t_secure>(this,&(param_1->lerp).pos);
-  SerializeType<trajectory_t_secure>(this,(trajectory_t_secure *)&(param_1->lerp).apos);
-  SerializeInternal(this,&(param_1->lerp).u,0x24);
+  SerializeInternal(this,obj,2);
+  SerializeInternal(this,&obj->otherEntityNum,2);
+  SerializeInternal(this,&obj->attackerEntityNum,2);
+  SerializeInternal(this,&obj->groundEntityNum,2);
+  SerializeInternal(this,&obj->eType,2);
+  SerializeInternal(this,&obj->surfType,1);
+  SerializeInternal(this,&obj->inAltWeaponMode,1);
+  SerializeInternal(this,&obj->lerp,4);
+  SerializeType<trajectory_t_secure>(this,&(obj->lerp).pos);
+  SerializeType<trajectory_t_secure>(this,(trajectory_t_secure *)&(obj->lerp).apos);
+  SerializeInternal(this,&(obj->lerp).u,0x24);
   lVar2 = 8;
-  SerializeInternal(this,&param_1->staticState,8);
-  SerializeInternal(this,&param_1->weaponHandle,4);
-  SerializeInternal(this,&param_1->time2,4);
-  SerializeInternal(this,&param_1->loopSound,4);
-  SerializeInternal(this,&param_1->clientNum,4);
-  SerializeInternal(this,&param_1->hudData,4);
-  SerializeInternal(this,&param_1->eventSequence,4);
-  SerializeInternal(this,&param_1->eventParm,4);
-  puVar3 = &param_1->events[0].eventParm;
+  SerializeInternal(this,&obj->staticState,8);
+  SerializeInternal(this,&obj->weaponHandle,4);
+  SerializeInternal(this,&obj->time2,4);
+  SerializeInternal(this,&obj->loopSound,4);
+  SerializeInternal(this,&obj->clientNum,4);
+  SerializeInternal(this,&obj->hudData,4);
+  SerializeInternal(this,&obj->eventSequence,4);
+  SerializeInternal(this,&obj->eventParm,4);
+  data = &obj->events[0].eventParm;
   lVar1 = 4;
   do {
-    SerializeInternal(this,(EntityEvent *)(puVar3 + -1),4);
-    SerializeInternal(this,puVar3,4);
-    puVar3 = puVar3 + 2;
+    SerializeInternal(this,(EntityEvent *)(data + -1),4);
+    SerializeInternal(this,data,4);
+    data = data + 2;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,&param_1->index,4);
-  SerializeInternal(this,&param_1->eventParm2,4);
-  SerializeInternal(this,&param_1->un,4);
-  SerializeInternal(this,&param_1->animInfo,4);
-  SerializeInternal(this,&(param_1->animInfo).field1_0x4,4);
-  SerializeInternal(this,&param_1->clientLinkInfo,4);
-  pDVar4 = &param_1->partBits;
+  SerializeInternal(this,&obj->index,4);
+  SerializeInternal(this,&obj->eventParm2,4);
+  SerializeInternal(this,&obj->un,4);
+  SerializeInternal(this,&obj->animInfo,4);
+  SerializeInternal(this,&(obj->animInfo).field1_0x4,4);
+  SerializeInternal(this,&obj->clientLinkInfo,4);
+  data_00 = &obj->partBits;
   do {
-    SerializeInternal(this,pDVar4,4);
-    pDVar4 = (DObjPartBits *)&pDVar4->field_0x4;
+    SerializeInternal(this,data_00,4);
+    data_00 = (DObjPartBits *)&data_00->field_0x4;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
   return;
@@ -485,52 +485,52 @@ GSaveSerialize<1>::SerializeType<entityState_t>(GSaveSerialize<1> *this,entitySt
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __thiscall
-GSaveSerialize<3>::SerializeType<entityState_t>(GSaveSerialize<3> *this,entityState_t *param_1)
+GSaveSerialize<3>::SerializeType<entityState_t>(GSaveSerialize<3> *this,entityState_t *obj)
 
 {
   longlong lVar1;
   longlong lVar2;
-  uint *puVar3;
-  DObjPartBits *pDVar4;
+  uint *data;
+  DObjPartBits *data_00;
   
-  SerializeInternal(this,param_1,2);
-  SerializeInternal(this,&param_1->otherEntityNum,2);
-  SerializeInternal(this,&param_1->attackerEntityNum,2);
-  SerializeInternal(this,&param_1->groundEntityNum,2);
-  SerializeInternal(this,&param_1->eType,2);
-  SerializeInternal(this,&param_1->surfType,1);
-  SerializeInternal(this,&param_1->inAltWeaponMode,1);
-  SerializeInternal(this,&param_1->lerp,4);
-  SerializeType<trajectory_t_secure>(this,&(param_1->lerp).pos);
-  SerializeType<trajectory_t_secure>(this,(trajectory_t_secure *)&(param_1->lerp).apos);
-  SerializeInternal(this,&(param_1->lerp).u,0x24);
+  SerializeInternal(this,obj,2);
+  SerializeInternal(this,&obj->otherEntityNum,2);
+  SerializeInternal(this,&obj->attackerEntityNum,2);
+  SerializeInternal(this,&obj->groundEntityNum,2);
+  SerializeInternal(this,&obj->eType,2);
+  SerializeInternal(this,&obj->surfType,1);
+  SerializeInternal(this,&obj->inAltWeaponMode,1);
+  SerializeInternal(this,&obj->lerp,4);
+  SerializeType<trajectory_t_secure>(this,&(obj->lerp).pos);
+  SerializeType<trajectory_t_secure>(this,(trajectory_t_secure *)&(obj->lerp).apos);
+  SerializeInternal(this,&(obj->lerp).u,0x24);
   lVar2 = 8;
-  SerializeInternal(this,&param_1->staticState,8);
-  SerializeInternal(this,&param_1->weaponHandle,4);
-  SerializeInternal(this,&param_1->time2,4);
-  SerializeInternal(this,&param_1->loopSound,4);
-  SerializeInternal(this,&param_1->clientNum,4);
-  SerializeInternal(this,&param_1->hudData,4);
-  SerializeInternal(this,&param_1->eventSequence,4);
-  SerializeInternal(this,&param_1->eventParm,4);
-  puVar3 = &param_1->events[0].eventParm;
+  SerializeInternal(this,&obj->staticState,8);
+  SerializeInternal(this,&obj->weaponHandle,4);
+  SerializeInternal(this,&obj->time2,4);
+  SerializeInternal(this,&obj->loopSound,4);
+  SerializeInternal(this,&obj->clientNum,4);
+  SerializeInternal(this,&obj->hudData,4);
+  SerializeInternal(this,&obj->eventSequence,4);
+  SerializeInternal(this,&obj->eventParm,4);
+  data = &obj->events[0].eventParm;
   lVar1 = 4;
   do {
-    SerializeInternal(this,(EntityEvent *)(puVar3 + -1),4);
-    SerializeInternal(this,puVar3,4);
-    puVar3 = puVar3 + 2;
+    SerializeInternal(this,(EntityEvent *)(data + -1),4);
+    SerializeInternal(this,data,4);
+    data = data + 2;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,&param_1->index,4);
-  SerializeInternal(this,&param_1->eventParm2,4);
-  SerializeInternal(this,&param_1->un,4);
-  SerializeInternal(this,&param_1->animInfo,4);
-  SerializeInternal(this,&(param_1->animInfo).field1_0x4,4);
-  SerializeInternal(this,&param_1->clientLinkInfo,4);
-  pDVar4 = &param_1->partBits;
+  SerializeInternal(this,&obj->index,4);
+  SerializeInternal(this,&obj->eventParm2,4);
+  SerializeInternal(this,&obj->un,4);
+  SerializeInternal(this,&obj->animInfo,4);
+  SerializeInternal(this,&(obj->animInfo).field1_0x4,4);
+  SerializeInternal(this,&obj->clientLinkInfo,4);
+  data_00 = &obj->partBits;
   do {
-    SerializeInternal(this,pDVar4,4);
-    pDVar4 = (DObjPartBits *)&pDVar4->field_0x4;
+    SerializeInternal(this,data_00,4);
+    data_00 = (DObjPartBits *)&data_00->field_0x4;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
   return;
@@ -539,112 +539,110 @@ GSaveSerialize<3>::SerializeType<entityState_t>(GSaveSerialize<3> *this,entitySt
 
 // 14206BBE0  SerializeType<hudelem_t>  (game/serialize/g_save_generated_dev.h:434)
 
-void __thiscall
-GSaveSerialize<2>::SerializeType<hudelem_t>(GSaveSerialize<2> *this,hudelem_t *param_1)
+void __thiscall GSaveSerialize<2>::SerializeType<hudelem_t>(GSaveSerialize<2> *this,hudelem_t *obj)
 
 {
-  MemFile_WriteData(this->m_memFile,4,param_1);
-  MemFile_WriteData(this->m_memFile,4,&param_1->x);
-  MemFile_WriteData(this->m_memFile,4,&param_1->y);
-  MemFile_WriteData(this->m_memFile,4,&param_1->z);
-  MemFile_WriteData(this->m_memFile,4,&param_1->targetEntNum);
-  MemFile_WriteData(this->m_memFile,4,&param_1->rotation);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fromRotation);
-  MemFile_WriteData(this->m_memFile,4,&param_1->rotationStartTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->rotationTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fontScale);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fromFontScale);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fontScaleStartTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fontScaleTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->font);
-  MemFile_WriteData(this->m_memFile,4,&param_1->alignOrg);
-  MemFile_WriteData(this->m_memFile,4,&param_1->alignScreen);
-  MemFile_WriteData(this->m_memFile,4,&param_1->color);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fromColor);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fadeStartTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fadeTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->label);
-  MemFile_WriteData(this->m_memFile,4,&param_1->width);
-  MemFile_WriteData(this->m_memFile,4,&param_1->height);
-  MemFile_WriteData(this->m_memFile,4,&param_1->materialIndex);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fromWidth);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fromHeight);
-  MemFile_WriteData(this->m_memFile,4,&param_1->scaleStartTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->scaleTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fromX);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fromY);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fromAlignOrg);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fromAlignScreen);
-  MemFile_WriteData(this->m_memFile,4,&param_1->moveStartTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->moveTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->time);
-  MemFile_WriteData(this->m_memFile,4,&param_1->duration);
-  MemFile_WriteData(this->m_memFile,4,&param_1->value);
-  MemFile_WriteData(this->m_memFile,4,&param_1->field37_0x94);
-  MemFile_WriteData(this->m_memFile,4,&param_1->sort);
-  MemFile_WriteData(this->m_memFile,4,&param_1->glowColor);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fxBirthTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fxLetterTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fxDecayStartTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fxDecayDuration);
-  MemFile_WriteData(this->m_memFile,4,&param_1->soundID);
-  MemFile_WriteData(this->m_memFile,4,&param_1->flags);
+  MemFile_WriteData(this->m_memFile,4,obj);
+  MemFile_WriteData(this->m_memFile,4,&obj->x);
+  MemFile_WriteData(this->m_memFile,4,&obj->y);
+  MemFile_WriteData(this->m_memFile,4,&obj->z);
+  MemFile_WriteData(this->m_memFile,4,&obj->targetEntNum);
+  MemFile_WriteData(this->m_memFile,4,&obj->rotation);
+  MemFile_WriteData(this->m_memFile,4,&obj->fromRotation);
+  MemFile_WriteData(this->m_memFile,4,&obj->rotationStartTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->rotationTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->fontScale);
+  MemFile_WriteData(this->m_memFile,4,&obj->fromFontScale);
+  MemFile_WriteData(this->m_memFile,4,&obj->fontScaleStartTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->fontScaleTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->font);
+  MemFile_WriteData(this->m_memFile,4,&obj->alignOrg);
+  MemFile_WriteData(this->m_memFile,4,&obj->alignScreen);
+  MemFile_WriteData(this->m_memFile,4,&obj->color);
+  MemFile_WriteData(this->m_memFile,4,&obj->fromColor);
+  MemFile_WriteData(this->m_memFile,4,&obj->fadeStartTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->fadeTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->label);
+  MemFile_WriteData(this->m_memFile,4,&obj->width);
+  MemFile_WriteData(this->m_memFile,4,&obj->height);
+  MemFile_WriteData(this->m_memFile,4,&obj->materialIndex);
+  MemFile_WriteData(this->m_memFile,4,&obj->fromWidth);
+  MemFile_WriteData(this->m_memFile,4,&obj->fromHeight);
+  MemFile_WriteData(this->m_memFile,4,&obj->scaleStartTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->scaleTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->fromX);
+  MemFile_WriteData(this->m_memFile,4,&obj->fromY);
+  MemFile_WriteData(this->m_memFile,4,&obj->fromAlignOrg);
+  MemFile_WriteData(this->m_memFile,4,&obj->fromAlignScreen);
+  MemFile_WriteData(this->m_memFile,4,&obj->moveStartTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->moveTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->time);
+  MemFile_WriteData(this->m_memFile,4,&obj->duration);
+  MemFile_WriteData(this->m_memFile,4,&obj->value);
+  MemFile_WriteData(this->m_memFile,4,&obj->field37_0x94);
+  MemFile_WriteData(this->m_memFile,4,&obj->sort);
+  MemFile_WriteData(this->m_memFile,4,&obj->glowColor);
+  MemFile_WriteData(this->m_memFile,4,&obj->fxBirthTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->fxLetterTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->fxDecayStartTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->fxDecayDuration);
+  MemFile_WriteData(this->m_memFile,4,&obj->soundID);
+  MemFile_WriteData(this->m_memFile,4,&obj->flags);
   return;
 }
 
 
 // 14206C010  SerializeType<hudelem_t>  (game/serialize/g_save_generated_dev.h:434)
 
-void __thiscall
-GSaveSerialize<0>::SerializeType<hudelem_t>(GSaveSerialize<0> *this,hudelem_t *param_1)
+void __thiscall GSaveSerialize<0>::SerializeType<hudelem_t>(GSaveSerialize<0> *this,hudelem_t *obj)
 
 {
-  MemFile_ReadData(this->m_memFile,4,param_1);
-  MemFile_ReadData(this->m_memFile,4,&param_1->x);
-  MemFile_ReadData(this->m_memFile,4,&param_1->y);
-  MemFile_ReadData(this->m_memFile,4,&param_1->z);
-  MemFile_ReadData(this->m_memFile,4,&param_1->targetEntNum);
-  MemFile_ReadData(this->m_memFile,4,&param_1->rotation);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fromRotation);
-  MemFile_ReadData(this->m_memFile,4,&param_1->rotationStartTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->rotationTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fontScale);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fromFontScale);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fontScaleStartTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fontScaleTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->font);
-  MemFile_ReadData(this->m_memFile,4,&param_1->alignOrg);
-  MemFile_ReadData(this->m_memFile,4,&param_1->alignScreen);
-  MemFile_ReadData(this->m_memFile,4,&param_1->color);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fromColor);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fadeStartTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fadeTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->label);
-  MemFile_ReadData(this->m_memFile,4,&param_1->width);
-  MemFile_ReadData(this->m_memFile,4,&param_1->height);
-  MemFile_ReadData(this->m_memFile,4,&param_1->materialIndex);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fromWidth);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fromHeight);
-  MemFile_ReadData(this->m_memFile,4,&param_1->scaleStartTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->scaleTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fromX);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fromY);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fromAlignOrg);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fromAlignScreen);
-  MemFile_ReadData(this->m_memFile,4,&param_1->moveStartTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->moveTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->time);
-  MemFile_ReadData(this->m_memFile,4,&param_1->duration);
-  MemFile_ReadData(this->m_memFile,4,&param_1->value);
-  MemFile_ReadData(this->m_memFile,4,&param_1->field37_0x94);
-  MemFile_ReadData(this->m_memFile,4,&param_1->sort);
-  MemFile_ReadData(this->m_memFile,4,&param_1->glowColor);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fxBirthTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fxLetterTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fxDecayStartTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fxDecayDuration);
-  MemFile_ReadData(this->m_memFile,4,&param_1->soundID);
-  MemFile_ReadData(this->m_memFile,4,&param_1->flags);
+  MemFile_ReadData(this->m_memFile,4,obj);
+  MemFile_ReadData(this->m_memFile,4,&obj->x);
+  MemFile_ReadData(this->m_memFile,4,&obj->y);
+  MemFile_ReadData(this->m_memFile,4,&obj->z);
+  MemFile_ReadData(this->m_memFile,4,&obj->targetEntNum);
+  MemFile_ReadData(this->m_memFile,4,&obj->rotation);
+  MemFile_ReadData(this->m_memFile,4,&obj->fromRotation);
+  MemFile_ReadData(this->m_memFile,4,&obj->rotationStartTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->rotationTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->fontScale);
+  MemFile_ReadData(this->m_memFile,4,&obj->fromFontScale);
+  MemFile_ReadData(this->m_memFile,4,&obj->fontScaleStartTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->fontScaleTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->font);
+  MemFile_ReadData(this->m_memFile,4,&obj->alignOrg);
+  MemFile_ReadData(this->m_memFile,4,&obj->alignScreen);
+  MemFile_ReadData(this->m_memFile,4,&obj->color);
+  MemFile_ReadData(this->m_memFile,4,&obj->fromColor);
+  MemFile_ReadData(this->m_memFile,4,&obj->fadeStartTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->fadeTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->label);
+  MemFile_ReadData(this->m_memFile,4,&obj->width);
+  MemFile_ReadData(this->m_memFile,4,&obj->height);
+  MemFile_ReadData(this->m_memFile,4,&obj->materialIndex);
+  MemFile_ReadData(this->m_memFile,4,&obj->fromWidth);
+  MemFile_ReadData(this->m_memFile,4,&obj->fromHeight);
+  MemFile_ReadData(this->m_memFile,4,&obj->scaleStartTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->scaleTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->fromX);
+  MemFile_ReadData(this->m_memFile,4,&obj->fromY);
+  MemFile_ReadData(this->m_memFile,4,&obj->fromAlignOrg);
+  MemFile_ReadData(this->m_memFile,4,&obj->fromAlignScreen);
+  MemFile_ReadData(this->m_memFile,4,&obj->moveStartTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->moveTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->time);
+  MemFile_ReadData(this->m_memFile,4,&obj->duration);
+  MemFile_ReadData(this->m_memFile,4,&obj->value);
+  MemFile_ReadData(this->m_memFile,4,&obj->field37_0x94);
+  MemFile_ReadData(this->m_memFile,4,&obj->sort);
+  MemFile_ReadData(this->m_memFile,4,&obj->glowColor);
+  MemFile_ReadData(this->m_memFile,4,&obj->fxBirthTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->fxLetterTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->fxDecayStartTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->fxDecayDuration);
+  MemFile_ReadData(this->m_memFile,4,&obj->soundID);
+  MemFile_ReadData(this->m_memFile,4,&obj->flags);
   return;
 }
 
@@ -655,141 +653,141 @@ GSaveSerialize<0>::SerializeType<hudelem_t>(GSaveSerialize<0> *this,hudelem_t *p
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 void __thiscall
-GSaveSerialize<2>::SerializeType<clientState_t>(GSaveSerialize<2> *this,clientState_t *param_1)
+GSaveSerialize<2>::SerializeType<clientState_t>(GSaveSerialize<2> *this,clientState_t *obj)
 
 {
   longlong lVar1;
-  bool *pbVar2;
-  int *piVar3;
-  char *pcVar4;
-  bitarray<64> *pbVar5;
-  ClientCustomizationInfo *pCVar6;
-  float *pfVar7;
-  CharacterChargedWeaponInfo *pCVar8;
-  longlong lVar9;
-  longlong lVar10;
+  bool *p;
+  int *piVar2;
+  char *p_00;
+  bitarray<64> *p_01;
+  ClientCustomizationInfo *p_02;
+  float *p_03;
+  CharacterChargedWeaponInfo *p_04;
+  longlong lVar3;
+  longlong lVar4;
   
-  MemFile_WriteData(this->m_memFile,4,param_1);
-  MemFile_WriteData(this->m_memFile,4,&param_1->team);
-  MemFile_WriteData(this->m_memFile,4,&param_1->modelindex);
-  MemFile_WriteData(this->m_memFile,1,&param_1->dualWielding);
-  MemFile_WriteData(this->m_memFile,1,&param_1->offhandShieldDeployed);
-  MemFile_WriteData(this->m_memFile,1,&param_1->riotShieldEquipped);
-  MemFile_WriteData(this->m_memFile,1,&param_1->hybridScopeState);
-  MemFile_WriteData(this->m_memFile,1,&param_1->doNotSimulateTracers);
-  MemFile_WriteData(this->m_memFile,1,&param_1->usingNVG);
-  MemFile_WriteData(this->m_memFile,1,&param_1->isOnWall);
-  MemFile_WriteData(this->m_memFile,1,&param_1->isScriptedSceneAnim);
-  MemFile_WriteData(this->m_memFile,1,&param_1->isBot);
-  MemFile_WriteData(this->m_memFile,1,&param_1->enableVehicleOccupancyAnimations);
+  MemFile_WriteData(this->m_memFile,4,obj);
+  MemFile_WriteData(this->m_memFile,4,&obj->team);
+  MemFile_WriteData(this->m_memFile,4,&obj->modelindex);
+  MemFile_WriteData(this->m_memFile,1,&obj->dualWielding);
+  MemFile_WriteData(this->m_memFile,1,&obj->offhandShieldDeployed);
+  MemFile_WriteData(this->m_memFile,1,&obj->riotShieldEquipped);
+  MemFile_WriteData(this->m_memFile,1,&obj->hybridScopeState);
+  MemFile_WriteData(this->m_memFile,1,&obj->doNotSimulateTracers);
+  MemFile_WriteData(this->m_memFile,1,&obj->usingNVG);
+  MemFile_WriteData(this->m_memFile,1,&obj->isOnWall);
+  MemFile_WriteData(this->m_memFile,1,&obj->isScriptedSceneAnim);
+  MemFile_WriteData(this->m_memFile,1,&obj->isBot);
+  MemFile_WriteData(this->m_memFile,1,&obj->enableVehicleOccupancyAnimations);
   lVar1 = 2;
-  piVar3 = param_1->weaponShotCount;
-  lVar9 = 2;
+  piVar2 = obj->weaponShotCount;
+  lVar3 = 2;
   do {
-    MemFile_WriteData(this->m_memFile,4,piVar3);
-    piVar3 = piVar3 + 1;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
-  pbVar2 = param_1->isWeaponSmoking;
-  lVar9 = 2;
+    MemFile_WriteData(this->m_memFile,4,piVar2);
+    piVar2 = piVar2 + 1;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  p = obj->isWeaponSmoking;
+  lVar3 = 2;
   do {
-    MemFile_WriteData(this->m_memFile,1,pbVar2);
-    pbVar2 = pbVar2 + 1;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
-  MemFile_WriteData(this->m_memFile,2,&param_1->meleeChargeEnt);
-  MemFile_WriteData(this->m_memFile,4,&param_1->meleeAnimDataPacked);
-  MemFile_WriteData(this->m_memFile,4,&param_1->animLinkedToType);
-  lVar9 = 9;
-  piVar3 = param_1->attachModelIndex;
-  lVar10 = 9;
+    MemFile_WriteData(this->m_memFile,1,p);
+    p = p + 1;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  MemFile_WriteData(this->m_memFile,2,&obj->meleeChargeEnt);
+  MemFile_WriteData(this->m_memFile,4,&obj->meleeAnimDataPacked);
+  MemFile_WriteData(this->m_memFile,4,&obj->animLinkedToType);
+  lVar3 = 9;
+  piVar2 = obj->attachModelIndex;
+  lVar4 = 9;
   do {
-    MemFile_WriteData(this->m_memFile,4,piVar3);
-    piVar3 = piVar3 + 1;
-    lVar10 = lVar10 + -1;
-  } while (lVar10 != 0);
-  piVar3 = param_1->attachTagIndex;
+    MemFile_WriteData(this->m_memFile,4,piVar2);
+    piVar2 = piVar2 + 1;
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
+  piVar2 = obj->attachTagIndex;
   do {
-    MemFile_WriteData(this->m_memFile,4,piVar3);
-    piVar3 = piVar3 + 1;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
-  pcVar4 = param_1->name;
-  lVar9 = 0x24;
+    MemFile_WriteData(this->m_memFile,4,piVar2);
+    piVar2 = piVar2 + 1;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  p_00 = obj->name;
+  lVar3 = 0x24;
   do {
-    MemFile_WriteData(this->m_memFile,1,pcVar4);
-    pcVar4 = pcVar4 + 1;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
-  MemFile_WriteData(this->m_memFile,4,&param_1->healthRatio);
-  MemFile_WriteData(this->m_memFile,2,&param_1->rank);
-  MemFile_WriteData(this->m_memFile,2,&param_1->prestige);
-  pbVar5 = &param_1->perks;
-  lVar9 = 2;
+    MemFile_WriteData(this->m_memFile,1,p_00);
+    p_00 = p_00 + 1;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  MemFile_WriteData(this->m_memFile,4,&obj->healthRatio);
+  MemFile_WriteData(this->m_memFile,2,&obj->rank);
+  MemFile_WriteData(this->m_memFile,2,&obj->prestige);
+  p_01 = &obj->perks;
+  lVar3 = 2;
   do {
-    MemFile_WriteData(this->m_memFile,4,pbVar5);
-    pbVar5 = (bitarray<64> *)(pbVar5->array + 1);
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
-  MemFile_WriteData(this->m_memFile,4,&param_1->compressedAnimData);
-  MemFile_WriteData(this->m_memFile,4,&(param_1->compressedAnimData).distance2D);
-  MemFile_WriteData(this->m_memFile,4,&(param_1->compressedAnimData).distanceZ);
-  MemFile_WriteData(this->m_memFile,4,&(param_1->compressedAnimData).angle);
-  MemFile_WriteData(this->m_memFile,4,&(param_1->compressedAnimData).endScriptAnimTableIndex);
-  MemFile_WriteData(this->m_memFile,4,&param_1->mantleSpeedAnimCond);
-  MemFile_WriteData(this->m_memFile,1,&param_1->isUsingWeaponAltMode);
-  MemFile_WriteData(this->m_memFile,4,&param_1->voiceConnectivityBits);
-  MemFile_WriteData(this->m_memFile,1,&param_1->bountyCount);
-  pCVar6 = &param_1->customization;
-  lVar9 = 3;
+    MemFile_WriteData(this->m_memFile,4,p_01);
+    p_01 = (bitarray<64> *)(p_01->array + 1);
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  MemFile_WriteData(this->m_memFile,4,&obj->compressedAnimData);
+  MemFile_WriteData(this->m_memFile,4,&(obj->compressedAnimData).distance2D);
+  MemFile_WriteData(this->m_memFile,4,&(obj->compressedAnimData).distanceZ);
+  MemFile_WriteData(this->m_memFile,4,&(obj->compressedAnimData).angle);
+  MemFile_WriteData(this->m_memFile,4,&(obj->compressedAnimData).endScriptAnimTableIndex);
+  MemFile_WriteData(this->m_memFile,4,&obj->mantleSpeedAnimCond);
+  MemFile_WriteData(this->m_memFile,1,&obj->isUsingWeaponAltMode);
+  MemFile_WriteData(this->m_memFile,4,&obj->voiceConnectivityBits);
+  MemFile_WriteData(this->m_memFile,1,&obj->bountyCount);
+  p_02 = &obj->customization;
+  lVar3 = 3;
   do {
-    MemFile_WriteData(this->m_memFile,4,pCVar6);
-    pCVar6 = (ClientCustomizationInfo *)(pCVar6->modelIndex + 1);
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
-  MemFile_WriteData(this->m_memFile,4,&param_1->mount);
-  MemFile_WriteData(this->m_memFile,4,&(param_1->mount).startTime);
-  MemFile_WriteData(this->m_memFile,4,&(param_1->mount).endTime);
-  MemFile_WriteData(this->m_memFile,4,&(param_1->mount).sideLow);
-  MemFile_WriteData(this->m_memFile,4,&(param_1->mount).edge);
-  MemFile_WriteData(this->m_memFile,4,&(param_1->mount).edge.m_entityIndex);
-  MemFile_WriteData(this->m_memFile,4,&(param_1->mount).edgeFraction);
-  MemFile_WriteData(this->m_memFile,1,&(param_1->mount).normalIndex);
-  MemFile_WriteData(this->m_memFile,4,&(param_1->mount).pivotHeight);
-  MemFile_WriteData(this->m_memFile,4,&param_1->heightOffset);
-  MemFile_WriteData(this->m_memFile,1,&param_1->isOnStairs);
-  MemFile_WriteData(this->m_memFile,4,&param_1->perkIconName);
-  MemFile_WriteData(this->m_memFile,4,&param_1->squadIndex);
-  MemFile_WriteData(this->m_memFile,4,&param_1->suitIndex);
-  pfVar7 = &param_1->doorState[0].angle;
-  lVar9 = 2;
+    MemFile_WriteData(this->m_memFile,4,p_02);
+    p_02 = (ClientCustomizationInfo *)(p_02->modelIndex + 1);
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  MemFile_WriteData(this->m_memFile,4,&obj->mount);
+  MemFile_WriteData(this->m_memFile,4,&(obj->mount).startTime);
+  MemFile_WriteData(this->m_memFile,4,&(obj->mount).endTime);
+  MemFile_WriteData(this->m_memFile,4,&(obj->mount).sideLow);
+  MemFile_WriteData(this->m_memFile,4,&(obj->mount).edge);
+  MemFile_WriteData(this->m_memFile,4,&(obj->mount).edge.m_entityIndex);
+  MemFile_WriteData(this->m_memFile,4,&(obj->mount).edgeFraction);
+  MemFile_WriteData(this->m_memFile,1,&(obj->mount).normalIndex);
+  MemFile_WriteData(this->m_memFile,4,&(obj->mount).pivotHeight);
+  MemFile_WriteData(this->m_memFile,4,&obj->heightOffset);
+  MemFile_WriteData(this->m_memFile,1,&obj->isOnStairs);
+  MemFile_WriteData(this->m_memFile,4,&obj->perkIconName);
+  MemFile_WriteData(this->m_memFile,4,&obj->squadIndex);
+  MemFile_WriteData(this->m_memFile,4,&obj->suitIndex);
+  p_03 = &obj->doorState[0].angle;
+  lVar3 = 2;
   do {
-    MemFile_WriteData(this->m_memFile,4,(DoorClientState *)(pfVar7 + -1));
-    MemFile_WriteData(this->m_memFile,4,pfVar7);
-    MemFile_WriteData(this->m_memFile,1,pfVar7 + 1);
-    pfVar7 = pfVar7 + 3;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
-  MemFile_WriteData(this->m_memFile,4,&param_1->game_extrainfo);
-  pCVar8 = &param_1->chargedWeaponInfo;
+    MemFile_WriteData(this->m_memFile,4,(DoorClientState *)(p_03 + -1));
+    MemFile_WriteData(this->m_memFile,4,p_03);
+    MemFile_WriteData(this->m_memFile,1,p_03 + 1);
+    p_03 = p_03 + 3;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  MemFile_WriteData(this->m_memFile,4,&obj->game_extrainfo);
+  p_04 = &obj->chargedWeaponInfo;
   do {
-    MemFile_WriteData(this->m_memFile,4,pCVar8);
-    pCVar8 = (CharacterChargedWeaponInfo *)(pCVar8->weaponChargeAmount + 1);
+    MemFile_WriteData(this->m_memFile,4,p_04);
+    p_04 = (CharacterChargedWeaponInfo *)(p_04->weaponChargeAmount + 1);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  MemFile_WriteData(this->m_memFile,4,&param_1->footstepActionType);
-  MemFile_WriteData(this->m_memFile,4,&param_1->footstepMoveType);
-  MemFile_WriteData(this->m_memFile,1,&param_1->canEmitFootsteps);
-  MemFile_WriteData(this->m_memFile,4,&param_1->clothType);
-  MemFile_WriteData(this->m_memFile,4,&param_1->playerASM_scripted_anim_start_time);
-  MemFile_WriteData(this->m_memFile,4,&param_1->execution);
-  MemFile_WriteData(this->m_memFile,4,&param_1->executionStance);
-  MemFile_WriteData(this->m_memFile,4,&param_1->executionStartTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->vehicleAnimStateSeat);
-  MemFile_WriteData(this->m_memFile,4,&param_1->carryObjectIndex);
-  MemFile_WriteData(this->m_memFile,4,&param_1->carryObjectFlags);
-  MemFile_WriteData(this->m_memFile,1,&param_1->skydiveAnimState);
-  MemFile_WriteData(this->m_memFile,4,&param_1->movingPlatform);
+  MemFile_WriteData(this->m_memFile,4,&obj->footstepActionType);
+  MemFile_WriteData(this->m_memFile,4,&obj->footstepMoveType);
+  MemFile_WriteData(this->m_memFile,1,&obj->canEmitFootsteps);
+  MemFile_WriteData(this->m_memFile,4,&obj->clothType);
+  MemFile_WriteData(this->m_memFile,4,&obj->playerASM_scripted_anim_start_time);
+  MemFile_WriteData(this->m_memFile,4,&obj->execution);
+  MemFile_WriteData(this->m_memFile,4,&obj->executionStance);
+  MemFile_WriteData(this->m_memFile,4,&obj->executionStartTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->vehicleAnimStateSeat);
+  MemFile_WriteData(this->m_memFile,4,&obj->carryObjectIndex);
+  MemFile_WriteData(this->m_memFile,4,&obj->carryObjectFlags);
+  MemFile_WriteData(this->m_memFile,1,&obj->skydiveAnimState);
+  MemFile_WriteData(this->m_memFile,4,&obj->movingPlatform);
   return;
 }
 
@@ -800,151 +798,151 @@ GSaveSerialize<2>::SerializeType<clientState_t>(GSaveSerialize<2> *this,clientSt
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
 void __thiscall
-GSaveSerialize<0>::SerializeType<clientState_t>(GSaveSerialize<0> *this,clientState_t *param_1)
+GSaveSerialize<0>::SerializeType<clientState_t>(GSaveSerialize<0> *this,clientState_t *obj)
 
 {
   longlong lVar1;
-  bool *pbVar2;
-  int *piVar3;
-  char *pcVar4;
-  bitarray<64> *pbVar5;
-  ClientCustomizationInfo *pCVar6;
-  float *pfVar7;
-  CharacterChargedWeaponInfo *pCVar8;
-  longlong lVar9;
-  longlong lVar10;
+  bool *p;
+  int *piVar2;
+  char *p_00;
+  bitarray<64> *p_01;
+  ClientCustomizationInfo *p_02;
+  float *p_03;
+  CharacterChargedWeaponInfo *p_04;
+  longlong lVar3;
+  longlong lVar4;
   
-  MemFile_ReadData(this->m_memFile,4,param_1);
-  MemFile_ReadData(this->m_memFile,4,&param_1->team);
-  MemFile_ReadData(this->m_memFile,4,&param_1->modelindex);
-  MemFile_ReadData(this->m_memFile,1,&param_1->dualWielding);
-  MemFile_ReadData(this->m_memFile,1,&param_1->offhandShieldDeployed);
-  MemFile_ReadData(this->m_memFile,1,&param_1->riotShieldEquipped);
-  MemFile_ReadData(this->m_memFile,1,&param_1->hybridScopeState);
-  MemFile_ReadData(this->m_memFile,1,&param_1->doNotSimulateTracers);
-  MemFile_ReadData(this->m_memFile,1,&param_1->usingNVG);
-  MemFile_ReadData(this->m_memFile,1,&param_1->isOnWall);
-  MemFile_ReadData(this->m_memFile,1,&param_1->isScriptedSceneAnim);
-  MemFile_ReadData(this->m_memFile,1,&param_1->isBot);
-  MemFile_ReadData(this->m_memFile,1,&param_1->enableVehicleOccupancyAnimations);
+  MemFile_ReadData(this->m_memFile,4,obj);
+  MemFile_ReadData(this->m_memFile,4,&obj->team);
+  MemFile_ReadData(this->m_memFile,4,&obj->modelindex);
+  MemFile_ReadData(this->m_memFile,1,&obj->dualWielding);
+  MemFile_ReadData(this->m_memFile,1,&obj->offhandShieldDeployed);
+  MemFile_ReadData(this->m_memFile,1,&obj->riotShieldEquipped);
+  MemFile_ReadData(this->m_memFile,1,&obj->hybridScopeState);
+  MemFile_ReadData(this->m_memFile,1,&obj->doNotSimulateTracers);
+  MemFile_ReadData(this->m_memFile,1,&obj->usingNVG);
+  MemFile_ReadData(this->m_memFile,1,&obj->isOnWall);
+  MemFile_ReadData(this->m_memFile,1,&obj->isScriptedSceneAnim);
+  MemFile_ReadData(this->m_memFile,1,&obj->isBot);
+  MemFile_ReadData(this->m_memFile,1,&obj->enableVehicleOccupancyAnimations);
   lVar1 = 2;
-  piVar3 = param_1->weaponShotCount;
-  lVar9 = 2;
+  piVar2 = obj->weaponShotCount;
+  lVar3 = 2;
   do {
-    MemFile_ReadData(this->m_memFile,4,piVar3);
-    piVar3 = piVar3 + 1;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
-  pbVar2 = param_1->isWeaponSmoking;
-  lVar9 = 2;
+    MemFile_ReadData(this->m_memFile,4,piVar2);
+    piVar2 = piVar2 + 1;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  p = obj->isWeaponSmoking;
+  lVar3 = 2;
   do {
-    MemFile_ReadData(this->m_memFile,1,pbVar2);
-    pbVar2 = pbVar2 + 1;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
-  MemFile_ReadData(this->m_memFile,2,&param_1->meleeChargeEnt);
-  MemFile_ReadData(this->m_memFile,4,&param_1->meleeAnimDataPacked);
-  MemFile_ReadData(this->m_memFile,4,&param_1->animLinkedToType);
-  lVar9 = 9;
-  piVar3 = param_1->attachModelIndex;
-  lVar10 = 9;
+    MemFile_ReadData(this->m_memFile,1,p);
+    p = p + 1;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  MemFile_ReadData(this->m_memFile,2,&obj->meleeChargeEnt);
+  MemFile_ReadData(this->m_memFile,4,&obj->meleeAnimDataPacked);
+  MemFile_ReadData(this->m_memFile,4,&obj->animLinkedToType);
+  lVar3 = 9;
+  piVar2 = obj->attachModelIndex;
+  lVar4 = 9;
   do {
-    MemFile_ReadData(this->m_memFile,4,piVar3);
-    piVar3 = piVar3 + 1;
-    lVar10 = lVar10 + -1;
-  } while (lVar10 != 0);
-  piVar3 = param_1->attachTagIndex;
+    MemFile_ReadData(this->m_memFile,4,piVar2);
+    piVar2 = piVar2 + 1;
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
+  piVar2 = obj->attachTagIndex;
   do {
-    MemFile_ReadData(this->m_memFile,4,piVar3);
-    piVar3 = piVar3 + 1;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
-  pcVar4 = param_1->name;
-  lVar9 = 0x24;
+    MemFile_ReadData(this->m_memFile,4,piVar2);
+    piVar2 = piVar2 + 1;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  p_00 = obj->name;
+  lVar3 = 0x24;
   do {
-    MemFile_ReadData(this->m_memFile,1,pcVar4);
-    pcVar4 = pcVar4 + 1;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
-  MemFile_ReadData(this->m_memFile,4,&param_1->healthRatio);
-  MemFile_ReadData(this->m_memFile,2,&param_1->rank);
-  MemFile_ReadData(this->m_memFile,2,&param_1->prestige);
-  pbVar5 = &param_1->perks;
-  lVar9 = 2;
+    MemFile_ReadData(this->m_memFile,1,p_00);
+    p_00 = p_00 + 1;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  MemFile_ReadData(this->m_memFile,4,&obj->healthRatio);
+  MemFile_ReadData(this->m_memFile,2,&obj->rank);
+  MemFile_ReadData(this->m_memFile,2,&obj->prestige);
+  p_01 = &obj->perks;
+  lVar3 = 2;
   do {
-    MemFile_ReadData(this->m_memFile,4,pbVar5);
-    pbVar5 = (bitarray<64> *)(pbVar5->array + 1);
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
-  MemFile_ReadData(this->m_memFile,4,&param_1->compressedAnimData);
-  MemFile_ReadData(this->m_memFile,4,&(param_1->compressedAnimData).distance2D);
-  MemFile_ReadData(this->m_memFile,4,&(param_1->compressedAnimData).distanceZ);
-  MemFile_ReadData(this->m_memFile,4,&(param_1->compressedAnimData).angle);
-  MemFile_ReadData(this->m_memFile,4,&(param_1->compressedAnimData).endScriptAnimTableIndex);
-  MemFile_ReadData(this->m_memFile,4,&param_1->mantleSpeedAnimCond);
-  MemFile_ReadData(this->m_memFile,1,&param_1->isUsingWeaponAltMode);
-  MemFile_ReadData(this->m_memFile,4,&param_1->voiceConnectivityBits);
-  MemFile_ReadData(this->m_memFile,1,&param_1->bountyCount);
-  pCVar6 = &param_1->customization;
-  lVar9 = 3;
+    MemFile_ReadData(this->m_memFile,4,p_01);
+    p_01 = (bitarray<64> *)(p_01->array + 1);
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  MemFile_ReadData(this->m_memFile,4,&obj->compressedAnimData);
+  MemFile_ReadData(this->m_memFile,4,&(obj->compressedAnimData).distance2D);
+  MemFile_ReadData(this->m_memFile,4,&(obj->compressedAnimData).distanceZ);
+  MemFile_ReadData(this->m_memFile,4,&(obj->compressedAnimData).angle);
+  MemFile_ReadData(this->m_memFile,4,&(obj->compressedAnimData).endScriptAnimTableIndex);
+  MemFile_ReadData(this->m_memFile,4,&obj->mantleSpeedAnimCond);
+  MemFile_ReadData(this->m_memFile,1,&obj->isUsingWeaponAltMode);
+  MemFile_ReadData(this->m_memFile,4,&obj->voiceConnectivityBits);
+  MemFile_ReadData(this->m_memFile,1,&obj->bountyCount);
+  p_02 = &obj->customization;
+  lVar3 = 3;
   do {
-    MemFile_ReadData(this->m_memFile,4,pCVar6);
-    pCVar6 = (ClientCustomizationInfo *)(pCVar6->modelIndex + 1);
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
-  MemFile_ReadData(this->m_memFile,4,&param_1->mount);
-  MemFile_ReadData(this->m_memFile,4,&(param_1->mount).startTime);
-  MemFile_ReadData(this->m_memFile,4,&(param_1->mount).endTime);
-  MemFile_ReadData(this->m_memFile,4,&(param_1->mount).sideLow);
-  MemFile_ReadData(this->m_memFile,4,&(param_1->mount).edge);
-  MemFile_ReadData(this->m_memFile,4,&(param_1->mount).edge.m_entityIndex);
-  MemFile_ReadData(this->m_memFile,4,&(param_1->mount).edgeFraction);
-  MemFile_ReadData(this->m_memFile,1,&(param_1->mount).normalIndex);
-  MemFile_ReadData(this->m_memFile,4,&(param_1->mount).pivotHeight);
-  MemFile_ReadData(this->m_memFile,4,&param_1->heightOffset);
-  MemFile_ReadData(this->m_memFile,1,&param_1->isOnStairs);
-  MemFile_ReadData(this->m_memFile,4,&param_1->perkIconName);
-  MemFile_ReadData(this->m_memFile,4,&param_1->squadIndex);
-  MemFile_ReadData(this->m_memFile,4,&param_1->suitIndex);
-  pfVar7 = &param_1->doorState[0].angle;
-  lVar9 = 2;
+    MemFile_ReadData(this->m_memFile,4,p_02);
+    p_02 = (ClientCustomizationInfo *)(p_02->modelIndex + 1);
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  MemFile_ReadData(this->m_memFile,4,&obj->mount);
+  MemFile_ReadData(this->m_memFile,4,&(obj->mount).startTime);
+  MemFile_ReadData(this->m_memFile,4,&(obj->mount).endTime);
+  MemFile_ReadData(this->m_memFile,4,&(obj->mount).sideLow);
+  MemFile_ReadData(this->m_memFile,4,&(obj->mount).edge);
+  MemFile_ReadData(this->m_memFile,4,&(obj->mount).edge.m_entityIndex);
+  MemFile_ReadData(this->m_memFile,4,&(obj->mount).edgeFraction);
+  MemFile_ReadData(this->m_memFile,1,&(obj->mount).normalIndex);
+  MemFile_ReadData(this->m_memFile,4,&(obj->mount).pivotHeight);
+  MemFile_ReadData(this->m_memFile,4,&obj->heightOffset);
+  MemFile_ReadData(this->m_memFile,1,&obj->isOnStairs);
+  MemFile_ReadData(this->m_memFile,4,&obj->perkIconName);
+  MemFile_ReadData(this->m_memFile,4,&obj->squadIndex);
+  MemFile_ReadData(this->m_memFile,4,&obj->suitIndex);
+  p_03 = &obj->doorState[0].angle;
+  lVar3 = 2;
   do {
-    MemFile_ReadData(this->m_memFile,4,(DoorClientState *)(pfVar7 + -1));
-    MemFile_ReadData(this->m_memFile,4,pfVar7);
-    MemFile_ReadData(this->m_memFile,1,pfVar7 + 1);
-    pfVar7 = pfVar7 + 3;
-    lVar9 = lVar9 + -1;
-  } while (lVar9 != 0);
-  MemFile_ReadData(this->m_memFile,4,&param_1->game_extrainfo);
-  pCVar8 = &param_1->chargedWeaponInfo;
+    MemFile_ReadData(this->m_memFile,4,(DoorClientState *)(p_03 + -1));
+    MemFile_ReadData(this->m_memFile,4,p_03);
+    MemFile_ReadData(this->m_memFile,1,p_03 + 1);
+    p_03 = p_03 + 3;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  MemFile_ReadData(this->m_memFile,4,&obj->game_extrainfo);
+  p_04 = &obj->chargedWeaponInfo;
   do {
-    MemFile_ReadData(this->m_memFile,4,pCVar8);
-    pCVar8 = (CharacterChargedWeaponInfo *)(pCVar8->weaponChargeAmount + 1);
+    MemFile_ReadData(this->m_memFile,4,p_04);
+    p_04 = (CharacterChargedWeaponInfo *)(p_04->weaponChargeAmount + 1);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  MemFile_ReadData(this->m_memFile,4,&param_1->footstepActionType);
-  MemFile_ReadData(this->m_memFile,4,&param_1->footstepMoveType);
-  MemFile_ReadData(this->m_memFile,1,&param_1->canEmitFootsteps);
-  MemFile_ReadData(this->m_memFile,4,&param_1->clothType);
-  MemFile_ReadData(this->m_memFile,4,&param_1->playerASM_scripted_anim_start_time);
-  MemFile_ReadData(this->m_memFile,4,&param_1->execution);
-  MemFile_ReadData(this->m_memFile,4,&param_1->executionStance);
-  MemFile_ReadData(this->m_memFile,4,&param_1->executionStartTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->vehicleAnimStateSeat);
-  MemFile_ReadData(this->m_memFile,4,&param_1->carryObjectIndex);
-  MemFile_ReadData(this->m_memFile,4,&param_1->carryObjectFlags);
-  MemFile_ReadData(this->m_memFile,1,&param_1->skydiveAnimState);
-  MemFile_ReadData(this->m_memFile,4,&param_1->movingPlatform);
+  MemFile_ReadData(this->m_memFile,4,&obj->footstepActionType);
+  MemFile_ReadData(this->m_memFile,4,&obj->footstepMoveType);
+  MemFile_ReadData(this->m_memFile,1,&obj->canEmitFootsteps);
+  MemFile_ReadData(this->m_memFile,4,&obj->clothType);
+  MemFile_ReadData(this->m_memFile,4,&obj->playerASM_scripted_anim_start_time);
+  MemFile_ReadData(this->m_memFile,4,&obj->execution);
+  MemFile_ReadData(this->m_memFile,4,&obj->executionStance);
+  MemFile_ReadData(this->m_memFile,4,&obj->executionStartTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->vehicleAnimStateSeat);
+  MemFile_ReadData(this->m_memFile,4,&obj->carryObjectIndex);
+  MemFile_ReadData(this->m_memFile,4,&obj->carryObjectFlags);
+  MemFile_ReadData(this->m_memFile,1,&obj->skydiveAnimState);
+  MemFile_ReadData(this->m_memFile,4,&obj->movingPlatform);
   return;
 }
 
 
 // 142078100  G_SaveSP_GetSaveGameGetEntityFields  (game_sp/g_save_sp.cpp:839)
 
-saveField_t * __cdecl G_SaveSP_GetSaveGameGetEntityFields(int param_1)
+saveField_t * __cdecl G_SaveSP_GetSaveGameGetEntityFields(int eType)
 
 {
-  switch(param_1) {
+  switch(eType) {
   case 6:
     return s_saveSP_gentityScriptMoverFields;
   case 7:
@@ -969,14 +967,14 @@ saveField_t * __cdecl G_SaveSP_GetSaveGameGetEntityFields(int param_1)
 // 14205DF20  SerializeType<ViewLinkedData>  (game/serialize/g_save_generated_dev.h:885)
 
 void __thiscall
-GSaveSerialize<2>::SerializeType<ViewLinkedData>(GSaveSerialize<2> *this,ViewLinkedData *param_1)
+GSaveSerialize<2>::SerializeType<ViewLinkedData>(GSaveSerialize<2> *this,ViewLinkedData *obj)
 
 {
-  MemFile_WriteData(this->m_memFile,0xc,param_1);
-  MemFile_WriteData(this->m_memFile,0xc,&param_1->angleOffset);
-  MemFile_WriteData(this->m_memFile,4,&param_1->linkedTag);
-  MemFile_WriteData(this->m_memFile,2,&param_1->linkedEnt);
-  MemFile_WriteData(this->m_memFile,1,&param_1->flags);
+  MemFile_WriteData(this->m_memFile,0xc,obj);
+  MemFile_WriteData(this->m_memFile,0xc,&obj->angleOffset);
+  MemFile_WriteData(this->m_memFile,4,&obj->linkedTag);
+  MemFile_WriteData(this->m_memFile,2,&obj->linkedEnt);
+  MemFile_WriteData(this->m_memFile,1,&obj->flags);
   return;
 }
 
@@ -984,14 +982,14 @@ GSaveSerialize<2>::SerializeType<ViewLinkedData>(GSaveSerialize<2> *this,ViewLin
 // 14205DFB0  SerializeType<ViewLinkedData>  (game/serialize/g_save_generated_dev.h:885)
 
 void __thiscall
-GSaveSerialize<0>::SerializeType<ViewLinkedData>(GSaveSerialize<0> *this,ViewLinkedData *param_1)
+GSaveSerialize<0>::SerializeType<ViewLinkedData>(GSaveSerialize<0> *this,ViewLinkedData *obj)
 
 {
-  MemFile_ReadData(this->m_memFile,0xc,param_1);
-  MemFile_ReadData(this->m_memFile,0xc,&param_1->angleOffset);
-  MemFile_ReadData(this->m_memFile,4,&param_1->linkedTag);
-  MemFile_ReadData(this->m_memFile,2,&param_1->linkedEnt);
-  MemFile_ReadData(this->m_memFile,1,&param_1->flags);
+  MemFile_ReadData(this->m_memFile,0xc,obj);
+  MemFile_ReadData(this->m_memFile,0xc,&obj->angleOffset);
+  MemFile_ReadData(this->m_memFile,4,&obj->linkedTag);
+  MemFile_ReadData(this->m_memFile,2,&obj->linkedEnt);
+  MemFile_ReadData(this->m_memFile,1,&obj->flags);
   return;
 }
 
@@ -1003,7 +1001,7 @@ GSaveSerialize<0>::SerializeType<ViewLinkedData>(GSaveSerialize<0> *this,ViewLin
 
 /* WARNING: Removing unreachable block (ram,0x00014207d89f) */
 
-void __cdecl SaveGameTrackingInitialize(MemoryFile *param_1)
+void __cdecl SaveGameTrackingInitialize(MemoryFile *memoryFile)
 
 {
   undefined8 *puVar1;
@@ -1031,7 +1029,7 @@ void __cdecl SaveGameTrackingInitialize(MemoryFile *param_1)
   **(ulong64 **)(*(longlong *)((longlong)ThreadLocalStoragePointer + lVar4) + 0x698) = uVar2;
   puVar1 = *(undefined8 **)(*(longlong *)((longlong)ThreadLocalStoragePointer + lVar4) + 0x698);
   puVar1[2] = *puVar1;
-  uVar2 = MemFile_GetUsedSize(param_1);
+  uVar2 = MemFile_GetUsedSize(memoryFile);
   *(ulong64 *)
    (*(longlong *)(*(longlong *)((longlong)ThreadLocalStoragePointer + lVar4) + 0x698) + 8) = uVar2;
   lVar4 = *(longlong *)(*(longlong *)((longlong)ThreadLocalStoragePointer + lVar4) + 0x698);
@@ -1053,31 +1051,31 @@ GSaveSerialize<2>::SerializeType<playerState_s>(GSaveSerialize<2> *this,playerSt
 {
   longlong lVar1;
   vec3_t *pvVar2;
-  GameModeFlagContainer<PMoveFlagsCommon,PMoveFlagsSP,PMoveFlagsMP,64> *pGVar3;
-  GameModeFlagContainer<POtherFlagsCommon,POtherFlagsSP,POtherFlagsMP,64> *pGVar4;
-  HintParamValue *pHVar5;
-  schar *psVar6;
-  ClientBits *pCVar7;
-  float *pfVar8;
-  BgWeaponHandle *pBVar9;
-  bool *pbVar10;
-  bitarray<64> *pbVar11;
-  ActionSlotType *pAVar12;
-  ActionSlotParam *pAVar13;
-  VehicleBits *pVVar14;
-  ObjectiveView *pOVar15;
-  vec3_t *pvVar16;
-  uint *puVar17;
-  TargetMarkerGroupView *pTVar18;
-  bool *pbVar19;
-  hudelem_t *phVar20;
-  OmnvarValue *pOVar21;
-  DObjPartBits *pDVar22;
-  ClientOutlineData *pCVar23;
-  int *piVar24;
-  ViewLinkedData *pVVar25;
-  longlong lVar26;
-  longlong lVar27;
+  GameModeFlagContainer<PMoveFlagsCommon,PMoveFlagsSP,PMoveFlagsMP,64> *p;
+  GameModeFlagContainer<POtherFlagsCommon,POtherFlagsSP,POtherFlagsMP,64> *p_00;
+  HintParamValue *p_01;
+  schar *p_02;
+  ClientBits *data;
+  float *data_00;
+  BgWeaponHandle *data_01;
+  bool *pbVar3;
+  bitarray<64> *data_02;
+  ActionSlotType *data_03;
+  ActionSlotParam *data_04;
+  VehicleBits *data_05;
+  ObjectiveView *data_06;
+  vec3_t *data_07;
+  uint *puVar4;
+  TargetMarkerGroupView *data_08;
+  bool *pbVar5;
+  hudelem_t *phVar6;
+  OmnvarValue *data_09;
+  DObjPartBits *data_10;
+  ClientOutlineData *data_11;
+  int *piVar7;
+  ViewLinkedData *obj;
+  longlong lVar8;
+  longlong lVar9;
   longlong local_res8;
   
   MemFile_WriteData(this->m_memFile,4,param_1);
@@ -1085,28 +1083,27 @@ GSaveSerialize<2>::SerializeType<playerState_s>(GSaveSerialize<2> *this,playerSt
   MemFile_WriteData(this->m_memFile,4,&param_1->inputTime);
   MemFile_WriteData(this->m_memFile,4,&param_1->pm_type);
   MemFile_WriteData(this->m_memFile,4,&param_1->pm_time);
-  pGVar3 = &param_1->pm_flags;
+  p = &param_1->pm_flags;
   lVar1 = 2;
   do {
-    MemFile_WriteData(this->m_memFile,4,pGVar3);
-    pGVar3 = (GameModeFlagContainer<PMoveFlagsCommon,PMoveFlagsSP,PMoveFlagsMP,64> *)
-             (pGVar3->m_flags + 1);
+    MemFile_WriteData(this->m_memFile,4,p);
+    p = (GameModeFlagContainer<PMoveFlagsCommon,PMoveFlagsSP,PMoveFlagsMP,64> *)(p->m_flags + 1);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  pGVar4 = &param_1->otherFlags;
+  p_00 = &param_1->otherFlags;
   lVar1 = 2;
   do {
-    MemFile_WriteData(this->m_memFile,4,pGVar4);
-    pGVar4 = (GameModeFlagContainer<POtherFlagsCommon,POtherFlagsSP,POtherFlagsMP,64> *)
-             (pGVar4->m_flags + 1);
+    MemFile_WriteData(this->m_memFile,4,p_00);
+    p_00 = (GameModeFlagContainer<POtherFlagsCommon,POtherFlagsSP,POtherFlagsMP,64> *)
+           (p_00->m_flags + 1);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_WriteData(this->m_memFile,4,&param_1->linkFlags);
-  piVar24 = param_1->packedBobCycle;
+  piVar7 = param_1->packedBobCycle;
   lVar1 = 2;
   do {
-    MemFile_WriteData(this->m_memFile,4,piVar24);
-    piVar24 = piVar24 + 1;
+    MemFile_WriteData(this->m_memFile,4,piVar7);
+    piVar7 = piVar7 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_WriteData(this->m_memFile,0xc,&param_1->origin);
@@ -1145,12 +1142,12 @@ GSaveSerialize<2>::SerializeType<playerState_s>(GSaveSerialize<2> *this,playerSt
   MemFile_WriteData(this->m_memFile,4,&param_1->torsoTimer);
   MemFile_WriteData(this->m_memFile,4,&param_1->torsoAnim);
   MemFile_WriteData(this->m_memFile,4,&param_1->animState);
-  puVar17 = &(param_1->animState).slot[0].packedAnim;
+  puVar4 = &(param_1->animState).slot[0].packedAnim;
   lVar1 = 2;
   do {
-    MemFile_WriteData(this->m_memFile,4,(PlayerASM_InstanceState *)(puVar17 + -1));
-    MemFile_WriteData(this->m_memFile,4,puVar17);
-    puVar17 = puVar17 + 2;
+    MemFile_WriteData(this->m_memFile,4,(PlayerASM_InstanceState *)(puVar4 + -1));
+    MemFile_WriteData(this->m_memFile,4,puVar4);
+    puVar4 = puVar4 + 2;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_WriteData(this->m_memFile,4,&param_1->damageTimer);
@@ -1171,30 +1168,30 @@ GSaveSerialize<2>::SerializeType<playerState_s>(GSaveSerialize<2> *this,playerSt
   MemFile_WriteData(this->m_memFile,0xc,&(param_1->vehicleState).angles);
   MemFile_WriteData(this->m_memFile,0xc,&(param_1->vehicleState).velocity);
   MemFile_WriteData(this->m_memFile,0xc,&(param_1->vehicleState).angVelocity);
-  lVar26 = 8;
+  lVar8 = 8;
   MemFile_WriteData(this->m_memFile,8,&(param_1->vehicleState).tilt);
   MemFile_WriteData(this->m_memFile,8,&(param_1->vehicleState).tiltVelocity);
   MemFile_WriteData(this->m_memFile,8,&(param_1->vehicleState).gunAngles);
   MemFile_WriteData(this->m_memFile,4,&param_1->vehicleAnimState);
   MemFile_WriteData(this->m_memFile,4,&param_1->eFlags);
   MemFile_WriteData(this->m_memFile,4,&param_1->pe);
-  puVar17 = &(param_1->pe).events[0].eventParm;
+  puVar4 = &(param_1->pe).events[0].eventParm;
   lVar1 = 4;
   do {
-    MemFile_WriteData(this->m_memFile,4,(EntityEvent *)(puVar17 + -1));
-    MemFile_WriteData(this->m_memFile,4,puVar17);
-    puVar17 = puVar17 + 2;
+    MemFile_WriteData(this->m_memFile,4,(EntityEvent *)(puVar4 + -1));
+    MemFile_WriteData(this->m_memFile,4,puVar4);
+    puVar4 = puVar4 + 2;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_WriteData(this->m_memFile,4,&(param_1->pe).oldEventSequence);
   MemFile_WriteData(this->m_memFile,4,&param_1->unpredictableEventSequence);
   MemFile_WriteData(this->m_memFile,4,&param_1->unpredictableEventSequenceOld);
-  puVar17 = &param_1->unpredictableEvents[0].eventParm;
+  puVar4 = &param_1->unpredictableEvents[0].eventParm;
   lVar1 = 4;
   do {
-    MemFile_WriteData(this->m_memFile,4,(EntityEvent *)(puVar17 + -1));
-    MemFile_WriteData(this->m_memFile,4,puVar17);
-    puVar17 = puVar17 + 2;
+    MemFile_WriteData(this->m_memFile,4,(EntityEvent *)(puVar4 + -1));
+    MemFile_WriteData(this->m_memFile,4,puVar4);
+    puVar4 = puVar4 + 2;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_WriteData(this->m_memFile,4,&param_1->clientNum);
@@ -1227,11 +1224,11 @@ GSaveSerialize<2>::SerializeType<playerState_s>(GSaveSerialize<2> *this,playerSt
   MemFile_WriteData(this->m_memFile,1,&param_1->damagePitch);
   MemFile_WriteData(this->m_memFile,1,&param_1->damageCount);
   MemFile_WriteData(this->m_memFile,4,&param_1->damageType);
-  piVar24 = param_1->stats;
+  piVar7 = param_1->stats;
   lVar1 = 5;
   do {
-    MemFile_WriteData(this->m_memFile,4,piVar24);
-    piVar24 = piVar24 + 1;
+    MemFile_WriteData(this->m_memFile,4,piVar7);
+    piVar7 = piVar7 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_WriteData(this->m_memFile,4,&param_1->proneDirection);
@@ -1265,18 +1262,18 @@ GSaveSerialize<2>::SerializeType<playerState_s>(GSaveSerialize<2> *this,playerSt
   MemFile_WriteData(this->m_memFile,1,&param_1->cursorHintProgressClass);
   MemFile_WriteData(this->m_memFile,4,&param_1->cursorHintProgressStartTime);
   MemFile_WriteData(this->m_memFile,4,&param_1->cursorHintProgressDuration);
-  pHVar5 = (param_1->cursorHintParams).values;
+  p_01 = (param_1->cursorHintParams).values;
   lVar1 = 2;
   do {
-    MemFile_WriteData(this->m_memFile,4,pHVar5);
-    pHVar5 = pHVar5 + 1;
+    MemFile_WriteData(this->m_memFile,4,p_01);
+    p_01 = p_01 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  psVar6 = (param_1->cursorHintParams).types;
+  p_02 = (param_1->cursorHintParams).types;
   lVar1 = 2;
   do {
-    MemFile_WriteData(this->m_memFile,1,psVar6);
-    psVar6 = psVar6 + 1;
+    MemFile_WriteData(this->m_memFile,1,p_02);
+    p_02 = p_02 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_WriteData(this->m_memFile,4,&param_1->tutorialString);
@@ -1289,13 +1286,13 @@ GSaveSerialize<2>::SerializeType<playerState_s>(GSaveSerialize<2> *this,playerSt
   SerializeInternal(this,&param_1->locationSelectionInfo,1);
   SerializeInternal(this,&param_1->airburstMarkDistance,2);
   lVar1 = 7;
-  pCVar7 = &param_1->sightedEnemyPlayersMask;
-  lVar27 = 7;
+  data = &param_1->sightedEnemyPlayersMask;
+  lVar9 = 7;
   do {
-    SerializeInternal(this,pCVar7,4);
-    pCVar7 = (ClientBits *)&pCVar7->field_0x4;
-    lVar27 = lVar27 + -1;
-  } while (lVar27 != 0);
+    SerializeInternal(this,data,4);
+    data = (ClientBits *)&data->field_0x4;
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
   SerializeInternal(this,&param_1->sprintState,4);
   SerializeInternal(this,&(param_1->sprintState).sprintRestore,4);
   SerializeInternal(this,&(param_1->sprintState).sprintRestoreDelayStart,4);
@@ -1339,30 +1336,30 @@ GSaveSerialize<2>::SerializeType<playerState_s>(GSaveSerialize<2> *this,playerSt
   SerializeInternal(this,&(param_1->ladderState).startViewAngles,8);
   SerializeInternal(this,&param_1->carryState,4);
   SerializeInternal(this,&(param_1->carryState).flags,4);
-  pfVar8 = &param_1->doorState[0].angle;
-  lVar27 = 2;
+  data_00 = &param_1->doorState[0].angle;
+  lVar9 = 2;
   do {
-    SerializeInternal(this,(DoorState *)(pfVar8 + -1),4);
-    SerializeInternal(this,pfVar8,4);
-    SerializeInternal(this,pfVar8 + 1,4);
-    SerializeInternal(this,pfVar8 + 2,4);
-    pfVar8 = pfVar8 + 4;
-    lVar27 = lVar27 + -1;
-  } while (lVar27 != 0);
-  puVar17 = &(param_1->gestureState).gestures[0].index;
-  lVar27 = 2;
+    SerializeInternal(this,(DoorState *)(data_00 + -1),4);
+    SerializeInternal(this,data_00,4);
+    SerializeInternal(this,data_00 + 1,4);
+    SerializeInternal(this,data_00 + 2,4);
+    data_00 = data_00 + 4;
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
+  puVar4 = &(param_1->gestureState).gestures[0].index;
+  lVar9 = 2;
   do {
-    SerializeInternal(this,(GestureSlotState *)(puVar17 + -1),4);
-    SerializeInternal(this,puVar17,4);
-    SerializeInternal(this,puVar17 + 1,4);
-    SerializeInternal(this,puVar17 + 2,4);
-    SerializeInternal(this,puVar17 + 3,4);
-    SerializeInternal(this,puVar17 + 4,4);
-    SerializeInternal(this,puVar17 + 5,4);
-    SerializeInternal(this,puVar17 + 6,4);
-    puVar17 = puVar17 + 8;
-    lVar27 = lVar27 + -1;
-  } while (lVar27 != 0);
+    SerializeInternal(this,(GestureSlotState *)(puVar4 + -1),4);
+    SerializeInternal(this,puVar4,4);
+    SerializeInternal(this,puVar4 + 1,4);
+    SerializeInternal(this,puVar4 + 2,4);
+    SerializeInternal(this,puVar4 + 3,4);
+    SerializeInternal(this,puVar4 + 4,4);
+    SerializeInternal(this,puVar4 + 5,4);
+    SerializeInternal(this,puVar4 + 6,4);
+    puVar4 = puVar4 + 8;
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
   SerializeInternal(this,&(param_1->gestureState).slotBlend,4);
   SerializeInternal(this,&(param_1->gestureState).slotBlendDuration,4);
   SerializeInternal(this,&param_1->demeanorState,4);
@@ -1382,13 +1379,13 @@ GSaveSerialize<2>::SerializeType<playerState_s>(GSaveSerialize<2> *this,playerSt
   SerializeInternal(this,&(param_1->mountState).surface.adjId.m_entityIndex,4);
   SerializeInternal(this,&(param_1->mountState).surface.transitionFraction,4);
   SerializeInternal(this,&(param_1->mountState).surface.transitionType,4);
-  piVar24 = (param_1->mountState).surface.packedRelYawClamp;
-  lVar27 = 2;
+  piVar7 = (param_1->mountState).surface.packedRelYawClamp;
+  lVar9 = 2;
   do {
-    SerializeInternal(this,piVar24,4);
-    piVar24 = piVar24 + 1;
-    lVar27 = lVar27 + -1;
-  } while (lVar27 != 0);
+    SerializeInternal(this,piVar7,4);
+    piVar7 = piVar7 + 1;
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
   SerializeInternal(this,&(param_1->mountState).surface.flags,1);
   SerializeInternal(this,&(param_1->mountState).flags,4);
   SerializeInternal(this,&(param_1->mountState).startTime,4);
@@ -1412,51 +1409,51 @@ GSaveSerialize<2>::SerializeType<playerState_s>(GSaveSerialize<2> *this,playerSt
   SerializeInternal(this,&param_1->fovLerpState,4);
   SerializeInternal(this,&param_1->highPriorityWeapInfo,4);
   SerializeInternal(this,&(param_1->highPriorityWeapInfo).flags,4);
-  piVar24 = &param_1->weapState[0].weapAnim;
-  lVar27 = 2;
+  piVar7 = &param_1->weapState[0].weapAnim;
+  lVar9 = 2;
   do {
-    SerializeInternal(this,(PlayerActiveWeaponState *)(piVar24 + -1),4);
-    SerializeInternal(this,piVar24,4);
-    SerializeInternal(this,piVar24 + 1,4);
-    SerializeInternal(this,piVar24 + 2,4);
-    SerializeInternal(this,piVar24 + 4,4);
-    SerializeInternal(this,piVar24 + 5,4);
-    SerializeInternal(this,piVar24 + 6,4);
-    SerializeInternal(this,piVar24 + 7,4);
-    SerializeInternal(this,piVar24 + 8,4);
-    SerializeInternal(this,piVar24 + 9,4);
-    SerializeInternal(this,piVar24 + 10,4);
-    SerializeInternal(this,piVar24 + 0xc,4);
-    SerializeInternal(this,piVar24 + 0xd,4);
-    SerializeInternal(this,piVar24 + 0xe,4);
-    SerializeInternal(this,piVar24 + 0xf,4);
-    SerializeInternal(this,piVar24 + 0x10,4);
-    SerializeInternal(this,piVar24 + 0x11,4);
-    SerializeInternal(this,piVar24 + 0x12,4);
-    piVar24 = piVar24 + 0x14;
-    lVar27 = lVar27 + -1;
-  } while (lVar27 != 0);
-  pBVar9 = param_1->weaponsEquipped;
-  lVar27 = 0xf;
+    SerializeInternal(this,(PlayerActiveWeaponState *)(piVar7 + -1),4);
+    SerializeInternal(this,piVar7,4);
+    SerializeInternal(this,piVar7 + 1,4);
+    SerializeInternal(this,piVar7 + 2,4);
+    SerializeInternal(this,piVar7 + 4,4);
+    SerializeInternal(this,piVar7 + 5,4);
+    SerializeInternal(this,piVar7 + 6,4);
+    SerializeInternal(this,piVar7 + 7,4);
+    SerializeInternal(this,piVar7 + 8,4);
+    SerializeInternal(this,piVar7 + 9,4);
+    SerializeInternal(this,piVar7 + 10,4);
+    SerializeInternal(this,piVar7 + 0xc,4);
+    SerializeInternal(this,piVar7 + 0xd,4);
+    SerializeInternal(this,piVar7 + 0xe,4);
+    SerializeInternal(this,piVar7 + 0xf,4);
+    SerializeInternal(this,piVar7 + 0x10,4);
+    SerializeInternal(this,piVar7 + 0x11,4);
+    SerializeInternal(this,piVar7 + 0x12,4);
+    piVar7 = piVar7 + 0x14;
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
+  data_01 = param_1->weaponsEquipped;
+  lVar9 = 0xf;
   do {
-    SerializeInternal(this,pBVar9,4);
-    pBVar9 = pBVar9 + 1;
-    lVar27 = lVar27 + -1;
-  } while (lVar27 != 0);
-  pbVar10 = &param_1->weapEquippedData[0].dualWielding;
-  lVar27 = 0xf;
+    SerializeInternal(this,data_01,4);
+    data_01 = data_01 + 1;
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
+  pbVar3 = &param_1->weapEquippedData[0].dualWielding;
+  lVar9 = 0xf;
   do {
-    SerializeInternal(this,(PlayerEquippedWeaponState *)(pbVar10 + -1),1);
-    SerializeInternal(this,pbVar10,1);
-    SerializeInternal(this,pbVar10 + 1,1);
-    SerializeInternal(this,pbVar10 + 3,4);
-    SerializeInternal(this,pbVar10 + 7,1);
-    SerializeInternal(this,pbVar10 + 8,1);
-    SerializeInternal(this,pbVar10 + 9,1);
-    SerializeInternal(this,pbVar10 + 0xb,4);
-    pbVar10 = pbVar10 + 0x10;
-    lVar27 = lVar27 + -1;
-  } while (lVar27 != 0);
+    SerializeInternal(this,(PlayerEquippedWeaponState *)(pbVar3 + -1),1);
+    SerializeInternal(this,pbVar3,1);
+    SerializeInternal(this,pbVar3 + 1,1);
+    SerializeInternal(this,pbVar3 + 3,4);
+    SerializeInternal(this,pbVar3 + 7,1);
+    SerializeInternal(this,pbVar3 + 8,1);
+    SerializeInternal(this,pbVar3 + 9,1);
+    SerializeInternal(this,pbVar3 + 0xb,4);
+    pbVar3 = pbVar3 + 0x10;
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
   SerializeType<PlayerWeaponCommonState>(this,&param_1->weapCommon);
   SerializeInternal(this,&param_1->shellshockIndex,4);
   SerializeInternal(this,&param_1->shellshockTime,4);
@@ -1477,40 +1474,40 @@ GSaveSerialize<2>::SerializeType<playerState_s>(GSaveSerialize<2> *this,playerSt
   SerializeInternal(this,&param_1->holdExecutionTime,4);
   SerializeInternal(this,&param_1->activeExecutionPartnerEntNum,2);
   SerializeInternal(this,&param_1->moveSpeedForAnimBlend,2);
-  pbVar11 = &param_1->perks;
-  lVar27 = 2;
+  data_02 = &param_1->perks;
+  lVar9 = 2;
   do {
-    SerializeInternal(this,pbVar11,4);
-    pbVar11 = (bitarray<64> *)(pbVar11->array + 1);
-    lVar27 = lVar27 + -1;
-  } while (lVar27 != 0);
-  pAVar12 = param_1->actionSlotType;
-  lVar27 = 7;
+    SerializeInternal(this,data_02,4);
+    data_02 = (bitarray<64> *)(data_02->array + 1);
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
+  data_03 = param_1->actionSlotType;
+  lVar9 = 7;
   do {
-    SerializeInternal(this,pAVar12,4);
-    pAVar12 = pAVar12 + 1;
-    lVar27 = lVar27 + -1;
-  } while (lVar27 != 0);
-  pAVar13 = param_1->actionSlotParam;
+    SerializeInternal(this,data_03,4);
+    data_03 = data_03 + 1;
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
+  data_04 = param_1->actionSlotParam;
   do {
-    SerializeInternal(this,pAVar13,4);
-    pAVar13 = pAVar13 + 1;
+    SerializeInternal(this,data_04,4);
+    data_04 = data_04 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  piVar24 = param_1->weaponHudIconOverrides;
+  piVar7 = param_1->weaponHudIconOverrides;
   lVar1 = 10;
   do {
-    SerializeInternal(this,piVar24,4);
-    piVar24 = piVar24 + 1;
+    SerializeInternal(this,piVar7,4);
+    piVar7 = piVar7 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   SerializeInternal(this,&param_1->cameraTypeIndex,4);
   SerializeInternal(this,&param_1->viewKickScale,4);
-  pVVar14 = &param_1->visibleMinimapVehiclesMask;
+  data_05 = &param_1->visibleMinimapVehiclesMask;
   lVar1 = 4;
   do {
-    SerializeInternal(this,pVVar14,4);
-    pVVar14 = (VehicleBits *)&pVVar14->field_0x4;
+    SerializeInternal(this,data_05,4);
+    data_05 = (VehicleBits *)&data_05->field_0x4;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   SerializeInternal(this,&param_1->commandTimeInterpolated,4);
@@ -1543,20 +1540,20 @@ GSaveSerialize<2>::SerializeType<playerState_s>(GSaveSerialize<2> *this,playerSt
   pvVar2 = param_1->objectives[0].origin;
   local_res8 = 0x20;
   do {
-    pOVar15 = (ObjectiveView *)((longlong)pvVar2 + -0x20);
-    lVar27 = 8;
+    data_06 = (ObjectiveView *)((longlong)pvVar2 + -0x20);
+    lVar9 = 8;
     do {
-      SerializeInternal(this,pOVar15,4);
-      pOVar15 = (ObjectiveView *)(pOVar15->entNum + 1);
-      lVar27 = lVar27 + -1;
-    } while (lVar27 != 0);
-    lVar27 = 8;
-    pvVar16 = pvVar2;
+      SerializeInternal(this,data_06,4);
+      data_06 = (ObjectiveView *)(data_06->entNum + 1);
+      lVar9 = lVar9 + -1;
+    } while (lVar9 != 0);
+    lVar9 = 8;
+    data_07 = pvVar2;
     do {
-      SerializeInternal(this,pvVar16,0xc);
-      pvVar16 = pvVar16 + 1;
-      lVar27 = lVar27 + -1;
-    } while (lVar27 != 0);
+      SerializeInternal(this,data_07,0xc);
+      data_07 = data_07 + 1;
+      lVar9 = lVar9 + -1;
+    } while (lVar9 != 0);
     SerializeInternal(this,pvVar2 + 8,4);
     SerializeInternal(this,(int *)((longlong)pvVar2 + 100),4);
     SerializeInternal(this,(uint *)((longlong)pvVar2 + 0x68),4);
@@ -1572,46 +1569,46 @@ GSaveSerialize<2>::SerializeType<playerState_s>(GSaveSerialize<2> *this,playerSt
     pvVar2 = (vec3_t *)((longlong)pvVar2 + 0xac);
     local_res8 = local_res8 + -1;
   } while (local_res8 != 0);
-  puVar17 = &param_1->headIcons[0].icon;
+  puVar4 = &param_1->headIcons[0].icon;
   do {
-    SerializeInternal(this,(HeadIconView *)(puVar17 + -1),4);
-    SerializeInternal(this,puVar17,4);
-    SerializeInternal(this,puVar17 + 1,4);
-    SerializeInternal(this,puVar17 + 2,4);
-    SerializeInternal(this,puVar17 + 3,4);
-    SerializeInternal(this,puVar17 + 4,4);
-    puVar17 = puVar17 + 6;
+    SerializeInternal(this,(HeadIconView *)(puVar4 + -1),4);
+    SerializeInternal(this,puVar4,4);
+    SerializeInternal(this,puVar4 + 1,4);
+    SerializeInternal(this,puVar4 + 2,4);
+    SerializeInternal(this,puVar4 + 3,4);
+    SerializeInternal(this,puVar4 + 4,4);
+    puVar4 = puVar4 + 6;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  pbVar10 = param_1->targetMarkerGroups[0].entityStates;
+  pbVar3 = param_1->targetMarkerGroups[0].entityStates;
   local_res8 = 2;
   lVar1 = 0;
   do {
-    pTVar18 = (TargetMarkerGroupView *)(pbVar10 + -0x28);
-    lVar27 = 0x14;
+    data_08 = (TargetMarkerGroupView *)(pbVar3 + -0x28);
+    lVar9 = 0x14;
     do {
-      SerializeInternal(this,pTVar18,2);
-      pTVar18 = (TargetMarkerGroupView *)(pTVar18->entityNumbers + 1);
-      lVar27 = lVar27 + -1;
-    } while (lVar27 != 0);
-    lVar27 = 0x14;
-    pbVar19 = pbVar10;
+      SerializeInternal(this,data_08,2);
+      data_08 = (TargetMarkerGroupView *)(data_08->entityNumbers + 1);
+      lVar9 = lVar9 + -1;
+    } while (lVar9 != 0);
+    lVar9 = 0x14;
+    pbVar5 = pbVar3;
     do {
-      SerializeInternal(this,pbVar19,1);
-      pbVar19 = pbVar19 + 1;
-      lVar27 = lVar27 + -1;
-    } while (lVar27 != 0);
-    lVar27 = 0x14;
-    pbVar19 = param_1->targetMarkerGroups[lVar1].extraStates;
+      SerializeInternal(this,pbVar5,1);
+      pbVar5 = pbVar5 + 1;
+      lVar9 = lVar9 + -1;
+    } while (lVar9 != 0);
+    lVar9 = 0x14;
+    pbVar5 = param_1->targetMarkerGroups[lVar1].extraStates;
     do {
-      SerializeInternal(this,pbVar19,1);
-      pbVar19 = pbVar19 + 1;
-      lVar27 = lVar27 + -1;
-    } while (lVar27 != 0);
-    SerializeInternal(this,pbVar10 + 0x28,4);
-    SerializeInternal(this,pbVar10 + 0x2c,4);
+      SerializeInternal(this,pbVar5,1);
+      pbVar5 = pbVar5 + 1;
+      lVar9 = lVar9 + -1;
+    } while (lVar9 != 0);
+    SerializeInternal(this,pbVar3 + 0x28,4);
+    SerializeInternal(this,pbVar3 + 0x2c,4);
     lVar1 = lVar1 + 1;
-    pbVar10 = pbVar10 + 0x58;
+    pbVar3 = pbVar3 + 0x58;
     local_res8 = local_res8 + -1;
   } while (local_res8 != 0);
   SerializeInternal(this,&param_1->deltaTime,4);
@@ -1633,43 +1630,43 @@ GSaveSerialize<2>::SerializeType<playerState_s>(GSaveSerialize<2> *this,playerSt
   SerializeInternal(this,&(param_1->skydivePlayerState).controllerBuffer,4);
   SerializeInternal(this,&(param_1->skydivePlayerState).controllerBufferWriteIndex,1);
   SerializeInternal(this,&(param_1->skydivePlayerState).animState,1);
-  phVar20 = (param_1->hud).current;
+  phVar6 = (param_1->hud).current;
   lVar1 = 0x1e;
   do {
-    SerializeType<hudelem_t>(this,phVar20);
-    phVar20 = phVar20 + 1;
+    SerializeType<hudelem_t>(this,phVar6);
+    phVar6 = phVar6 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  phVar20 = (param_1->hud).archival;
+  phVar6 = (param_1->hud).archival;
   lVar1 = 0xf;
   do {
-    SerializeType<hudelem_t>(this,phVar20);
-    phVar20 = phVar20 + 1;
+    SerializeType<hudelem_t>(this,phVar6);
+    phVar6 = phVar6 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   lVar1 = 0x50;
-  lVar27 = 0xc;
-  pOVar21 = &param_1->rxvOmnvars[0].current;
+  lVar9 = 0xc;
+  data_09 = &param_1->rxvOmnvars[0].current;
   do {
-    SerializeInternal(this,(OmnvarData *)(pOVar21 + -1),4);
-    SerializeInternal(this,pOVar21,4);
-    pOVar21 = pOVar21 + 2;
+    SerializeInternal(this,(OmnvarData *)(data_09 + -1),4);
+    SerializeInternal(this,data_09,4);
+    data_09 = data_09 + 2;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  pDVar22 = &param_1->partBits;
+  data_10 = &param_1->partBits;
   do {
-    SerializeInternal(this,pDVar22,4);
-    pDVar22 = (DObjPartBits *)&pDVar22->field_0x4;
-    lVar26 = lVar26 + -1;
-  } while (lVar26 != 0);
+    SerializeInternal(this,data_10,4);
+    data_10 = (DObjPartBits *)&data_10->field_0x4;
+    lVar8 = lVar8 + -1;
+  } while (lVar8 != 0);
   SerializeInternal(this,&param_1->stunTime,4);
   SerializeInternal(this,&param_1->pushVector,0xc);
-  pCVar23 = &param_1->outlineData;
+  data_11 = &param_1->outlineData;
   do {
-    SerializeInternal(this,pCVar23,4);
-    pCVar23 = (ClientOutlineData *)(pCVar23->bits + 1);
-    lVar27 = lVar27 + -1;
-  } while (lVar27 != 0);
+    SerializeInternal(this,data_11,4);
+    data_11 = (ClientOutlineData *)(data_11->bits + 1);
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
   SerializeInternal(this,&(param_1->outlineData).viewmodel,4);
   SerializeInternal(this,&param_1->hudData,4);
   SerializeInternal(this,&param_1->autoLevelTime,4);
@@ -1682,18 +1679,18 @@ GSaveSerialize<2>::SerializeType<playerState_s>(GSaveSerialize<2> *this,playerSt
   SerializeInternal(this,&(param_1->netPerf).maxUserCmdDroppedCount,4);
   SerializeInternal(this,&param_1->bobScale,4);
   SerializeInternal(this,&param_1->legsModelIndex,4);
-  piVar24 = param_1->weaponHudIconOverridesAmmo;
+  piVar7 = param_1->weaponHudIconOverridesAmmo;
   lVar1 = 10;
   do {
-    SerializeInternal(this,piVar24,4);
-    piVar24 = piVar24 + 1;
+    SerializeInternal(this,piVar7,4);
+    piVar7 = piVar7 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   lVar1 = 4;
-  pVVar25 = param_1->viewLinkedEntityData;
+  obj = param_1->viewLinkedEntityData;
   do {
-    SerializeType<ViewLinkedData>(this,pVVar25);
-    pVVar25 = pVVar25 + 1;
+    SerializeType<ViewLinkedData>(this,obj);
+    obj = obj + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   SerializeInternal(this,&param_1->numViewLinkedEnts,4);
@@ -1718,31 +1715,31 @@ GSaveSerialize<0>::SerializeType<playerState_s>(GSaveSerialize<0> *this,playerSt
 {
   longlong lVar1;
   vec3_t *pvVar2;
-  GameModeFlagContainer<PMoveFlagsCommon,PMoveFlagsSP,PMoveFlagsMP,64> *pGVar3;
-  GameModeFlagContainer<POtherFlagsCommon,POtherFlagsSP,POtherFlagsMP,64> *pGVar4;
-  HintParamValue *pHVar5;
-  schar *psVar6;
-  ClientBits *pCVar7;
-  float *pfVar8;
-  BgWeaponHandle *pBVar9;
-  bool *pbVar10;
-  bitarray<64> *pbVar11;
-  ActionSlotType *pAVar12;
-  ActionSlotParam *pAVar13;
-  VehicleBits *pVVar14;
-  ObjectiveView *pOVar15;
-  vec3_t *pvVar16;
-  uint *puVar17;
-  TargetMarkerGroupView *pTVar18;
-  bool *pbVar19;
-  hudelem_t *phVar20;
-  OmnvarValue *pOVar21;
-  DObjPartBits *pDVar22;
-  ClientOutlineData *pCVar23;
-  int *piVar24;
-  ViewLinkedData *pVVar25;
-  longlong lVar26;
-  longlong lVar27;
+  GameModeFlagContainer<PMoveFlagsCommon,PMoveFlagsSP,PMoveFlagsMP,64> *p;
+  GameModeFlagContainer<POtherFlagsCommon,POtherFlagsSP,POtherFlagsMP,64> *p_00;
+  HintParamValue *p_01;
+  schar *p_02;
+  ClientBits *data;
+  float *data_00;
+  BgWeaponHandle *data_01;
+  bool *pbVar3;
+  bitarray<64> *data_02;
+  ActionSlotType *data_03;
+  ActionSlotParam *data_04;
+  VehicleBits *data_05;
+  ObjectiveView *data_06;
+  vec3_t *data_07;
+  uint *puVar4;
+  TargetMarkerGroupView *data_08;
+  bool *pbVar5;
+  hudelem_t *phVar6;
+  OmnvarValue *data_09;
+  DObjPartBits *data_10;
+  ClientOutlineData *data_11;
+  int *piVar7;
+  ViewLinkedData *obj;
+  longlong lVar8;
+  longlong lVar9;
   longlong local_res8;
   
   MemFile_ReadData(this->m_memFile,4,param_1);
@@ -1750,28 +1747,27 @@ GSaveSerialize<0>::SerializeType<playerState_s>(GSaveSerialize<0> *this,playerSt
   MemFile_ReadData(this->m_memFile,4,&param_1->inputTime);
   MemFile_ReadData(this->m_memFile,4,&param_1->pm_type);
   MemFile_ReadData(this->m_memFile,4,&param_1->pm_time);
-  pGVar3 = &param_1->pm_flags;
+  p = &param_1->pm_flags;
   lVar1 = 2;
   do {
-    MemFile_ReadData(this->m_memFile,4,pGVar3);
-    pGVar3 = (GameModeFlagContainer<PMoveFlagsCommon,PMoveFlagsSP,PMoveFlagsMP,64> *)
-             (pGVar3->m_flags + 1);
+    MemFile_ReadData(this->m_memFile,4,p);
+    p = (GameModeFlagContainer<PMoveFlagsCommon,PMoveFlagsSP,PMoveFlagsMP,64> *)(p->m_flags + 1);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  pGVar4 = &param_1->otherFlags;
+  p_00 = &param_1->otherFlags;
   lVar1 = 2;
   do {
-    MemFile_ReadData(this->m_memFile,4,pGVar4);
-    pGVar4 = (GameModeFlagContainer<POtherFlagsCommon,POtherFlagsSP,POtherFlagsMP,64> *)
-             (pGVar4->m_flags + 1);
+    MemFile_ReadData(this->m_memFile,4,p_00);
+    p_00 = (GameModeFlagContainer<POtherFlagsCommon,POtherFlagsSP,POtherFlagsMP,64> *)
+           (p_00->m_flags + 1);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_ReadData(this->m_memFile,4,&param_1->linkFlags);
-  piVar24 = param_1->packedBobCycle;
+  piVar7 = param_1->packedBobCycle;
   lVar1 = 2;
   do {
-    MemFile_ReadData(this->m_memFile,4,piVar24);
-    piVar24 = piVar24 + 1;
+    MemFile_ReadData(this->m_memFile,4,piVar7);
+    piVar7 = piVar7 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_ReadData(this->m_memFile,0xc,&param_1->origin);
@@ -1810,12 +1806,12 @@ GSaveSerialize<0>::SerializeType<playerState_s>(GSaveSerialize<0> *this,playerSt
   MemFile_ReadData(this->m_memFile,4,&param_1->torsoTimer);
   MemFile_ReadData(this->m_memFile,4,&param_1->torsoAnim);
   MemFile_ReadData(this->m_memFile,4,&param_1->animState);
-  puVar17 = &(param_1->animState).slot[0].packedAnim;
+  puVar4 = &(param_1->animState).slot[0].packedAnim;
   lVar1 = 2;
   do {
-    MemFile_ReadData(this->m_memFile,4,(PlayerASM_InstanceState *)(puVar17 + -1));
-    MemFile_ReadData(this->m_memFile,4,puVar17);
-    puVar17 = puVar17 + 2;
+    MemFile_ReadData(this->m_memFile,4,(PlayerASM_InstanceState *)(puVar4 + -1));
+    MemFile_ReadData(this->m_memFile,4,puVar4);
+    puVar4 = puVar4 + 2;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_ReadData(this->m_memFile,4,&param_1->damageTimer);
@@ -1836,30 +1832,30 @@ GSaveSerialize<0>::SerializeType<playerState_s>(GSaveSerialize<0> *this,playerSt
   MemFile_ReadData(this->m_memFile,0xc,&(param_1->vehicleState).angles);
   MemFile_ReadData(this->m_memFile,0xc,&(param_1->vehicleState).velocity);
   MemFile_ReadData(this->m_memFile,0xc,&(param_1->vehicleState).angVelocity);
-  lVar26 = 8;
+  lVar8 = 8;
   MemFile_ReadData(this->m_memFile,8,&(param_1->vehicleState).tilt);
   MemFile_ReadData(this->m_memFile,8,&(param_1->vehicleState).tiltVelocity);
   MemFile_ReadData(this->m_memFile,8,&(param_1->vehicleState).gunAngles);
   MemFile_ReadData(this->m_memFile,4,&param_1->vehicleAnimState);
   MemFile_ReadData(this->m_memFile,4,&param_1->eFlags);
   MemFile_ReadData(this->m_memFile,4,&param_1->pe);
-  puVar17 = &(param_1->pe).events[0].eventParm;
+  puVar4 = &(param_1->pe).events[0].eventParm;
   lVar1 = 4;
   do {
-    MemFile_ReadData(this->m_memFile,4,(EntityEvent *)(puVar17 + -1));
-    MemFile_ReadData(this->m_memFile,4,puVar17);
-    puVar17 = puVar17 + 2;
+    MemFile_ReadData(this->m_memFile,4,(EntityEvent *)(puVar4 + -1));
+    MemFile_ReadData(this->m_memFile,4,puVar4);
+    puVar4 = puVar4 + 2;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_ReadData(this->m_memFile,4,&(param_1->pe).oldEventSequence);
   MemFile_ReadData(this->m_memFile,4,&param_1->unpredictableEventSequence);
   MemFile_ReadData(this->m_memFile,4,&param_1->unpredictableEventSequenceOld);
-  puVar17 = &param_1->unpredictableEvents[0].eventParm;
+  puVar4 = &param_1->unpredictableEvents[0].eventParm;
   lVar1 = 4;
   do {
-    MemFile_ReadData(this->m_memFile,4,(EntityEvent *)(puVar17 + -1));
-    MemFile_ReadData(this->m_memFile,4,puVar17);
-    puVar17 = puVar17 + 2;
+    MemFile_ReadData(this->m_memFile,4,(EntityEvent *)(puVar4 + -1));
+    MemFile_ReadData(this->m_memFile,4,puVar4);
+    puVar4 = puVar4 + 2;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_ReadData(this->m_memFile,4,&param_1->clientNum);
@@ -1892,11 +1888,11 @@ GSaveSerialize<0>::SerializeType<playerState_s>(GSaveSerialize<0> *this,playerSt
   MemFile_ReadData(this->m_memFile,1,&param_1->damagePitch);
   MemFile_ReadData(this->m_memFile,1,&param_1->damageCount);
   MemFile_ReadData(this->m_memFile,4,&param_1->damageType);
-  piVar24 = param_1->stats;
+  piVar7 = param_1->stats;
   lVar1 = 5;
   do {
-    MemFile_ReadData(this->m_memFile,4,piVar24);
-    piVar24 = piVar24 + 1;
+    MemFile_ReadData(this->m_memFile,4,piVar7);
+    piVar7 = piVar7 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_ReadData(this->m_memFile,4,&param_1->proneDirection);
@@ -1930,18 +1926,18 @@ GSaveSerialize<0>::SerializeType<playerState_s>(GSaveSerialize<0> *this,playerSt
   MemFile_ReadData(this->m_memFile,1,&param_1->cursorHintProgressClass);
   MemFile_ReadData(this->m_memFile,4,&param_1->cursorHintProgressStartTime);
   MemFile_ReadData(this->m_memFile,4,&param_1->cursorHintProgressDuration);
-  pHVar5 = (param_1->cursorHintParams).values;
+  p_01 = (param_1->cursorHintParams).values;
   lVar1 = 2;
   do {
-    MemFile_ReadData(this->m_memFile,4,pHVar5);
-    pHVar5 = pHVar5 + 1;
+    MemFile_ReadData(this->m_memFile,4,p_01);
+    p_01 = p_01 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  psVar6 = (param_1->cursorHintParams).types;
+  p_02 = (param_1->cursorHintParams).types;
   lVar1 = 2;
   do {
-    MemFile_ReadData(this->m_memFile,1,psVar6);
-    psVar6 = psVar6 + 1;
+    MemFile_ReadData(this->m_memFile,1,p_02);
+    p_02 = p_02 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_ReadData(this->m_memFile,4,&param_1->tutorialString);
@@ -1954,13 +1950,13 @@ GSaveSerialize<0>::SerializeType<playerState_s>(GSaveSerialize<0> *this,playerSt
   SerializeInternal(this,&param_1->locationSelectionInfo,1);
   SerializeInternal(this,&param_1->airburstMarkDistance,2);
   lVar1 = 7;
-  pCVar7 = &param_1->sightedEnemyPlayersMask;
-  lVar27 = 7;
+  data = &param_1->sightedEnemyPlayersMask;
+  lVar9 = 7;
   do {
-    SerializeInternal(this,pCVar7,4);
-    pCVar7 = (ClientBits *)&pCVar7->field_0x4;
-    lVar27 = lVar27 + -1;
-  } while (lVar27 != 0);
+    SerializeInternal(this,data,4);
+    data = (ClientBits *)&data->field_0x4;
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
   SerializeInternal(this,&param_1->sprintState,4);
   SerializeInternal(this,&(param_1->sprintState).sprintRestore,4);
   SerializeInternal(this,&(param_1->sprintState).sprintRestoreDelayStart,4);
@@ -2004,30 +2000,30 @@ GSaveSerialize<0>::SerializeType<playerState_s>(GSaveSerialize<0> *this,playerSt
   SerializeInternal(this,&(param_1->ladderState).startViewAngles,8);
   SerializeInternal(this,&param_1->carryState,4);
   SerializeInternal(this,&(param_1->carryState).flags,4);
-  pfVar8 = &param_1->doorState[0].angle;
-  lVar27 = 2;
+  data_00 = &param_1->doorState[0].angle;
+  lVar9 = 2;
   do {
-    SerializeInternal(this,(DoorState *)(pfVar8 + -1),4);
-    SerializeInternal(this,pfVar8,4);
-    SerializeInternal(this,pfVar8 + 1,4);
-    SerializeInternal(this,pfVar8 + 2,4);
-    pfVar8 = pfVar8 + 4;
-    lVar27 = lVar27 + -1;
-  } while (lVar27 != 0);
-  puVar17 = &(param_1->gestureState).gestures[0].index;
-  lVar27 = 2;
+    SerializeInternal(this,(DoorState *)(data_00 + -1),4);
+    SerializeInternal(this,data_00,4);
+    SerializeInternal(this,data_00 + 1,4);
+    SerializeInternal(this,data_00 + 2,4);
+    data_00 = data_00 + 4;
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
+  puVar4 = &(param_1->gestureState).gestures[0].index;
+  lVar9 = 2;
   do {
-    SerializeInternal(this,(GestureSlotState *)(puVar17 + -1),4);
-    SerializeInternal(this,puVar17,4);
-    SerializeInternal(this,puVar17 + 1,4);
-    SerializeInternal(this,puVar17 + 2,4);
-    SerializeInternal(this,puVar17 + 3,4);
-    SerializeInternal(this,puVar17 + 4,4);
-    SerializeInternal(this,puVar17 + 5,4);
-    SerializeInternal(this,puVar17 + 6,4);
-    puVar17 = puVar17 + 8;
-    lVar27 = lVar27 + -1;
-  } while (lVar27 != 0);
+    SerializeInternal(this,(GestureSlotState *)(puVar4 + -1),4);
+    SerializeInternal(this,puVar4,4);
+    SerializeInternal(this,puVar4 + 1,4);
+    SerializeInternal(this,puVar4 + 2,4);
+    SerializeInternal(this,puVar4 + 3,4);
+    SerializeInternal(this,puVar4 + 4,4);
+    SerializeInternal(this,puVar4 + 5,4);
+    SerializeInternal(this,puVar4 + 6,4);
+    puVar4 = puVar4 + 8;
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
   SerializeInternal(this,&(param_1->gestureState).slotBlend,4);
   SerializeInternal(this,&(param_1->gestureState).slotBlendDuration,4);
   SerializeInternal(this,&param_1->demeanorState,4);
@@ -2047,13 +2043,13 @@ GSaveSerialize<0>::SerializeType<playerState_s>(GSaveSerialize<0> *this,playerSt
   SerializeInternal(this,&(param_1->mountState).surface.adjId.m_entityIndex,4);
   SerializeInternal(this,&(param_1->mountState).surface.transitionFraction,4);
   SerializeInternal(this,&(param_1->mountState).surface.transitionType,4);
-  piVar24 = (param_1->mountState).surface.packedRelYawClamp;
-  lVar27 = 2;
+  piVar7 = (param_1->mountState).surface.packedRelYawClamp;
+  lVar9 = 2;
   do {
-    SerializeInternal(this,piVar24,4);
-    piVar24 = piVar24 + 1;
-    lVar27 = lVar27 + -1;
-  } while (lVar27 != 0);
+    SerializeInternal(this,piVar7,4);
+    piVar7 = piVar7 + 1;
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
   SerializeInternal(this,&(param_1->mountState).surface.flags,1);
   SerializeInternal(this,&(param_1->mountState).flags,4);
   SerializeInternal(this,&(param_1->mountState).startTime,4);
@@ -2077,51 +2073,51 @@ GSaveSerialize<0>::SerializeType<playerState_s>(GSaveSerialize<0> *this,playerSt
   SerializeInternal(this,&param_1->fovLerpState,4);
   SerializeInternal(this,&param_1->highPriorityWeapInfo,4);
   SerializeInternal(this,&(param_1->highPriorityWeapInfo).flags,4);
-  piVar24 = &param_1->weapState[0].weapAnim;
-  lVar27 = 2;
+  piVar7 = &param_1->weapState[0].weapAnim;
+  lVar9 = 2;
   do {
-    SerializeInternal(this,(PlayerActiveWeaponState *)(piVar24 + -1),4);
-    SerializeInternal(this,piVar24,4);
-    SerializeInternal(this,piVar24 + 1,4);
-    SerializeInternal(this,piVar24 + 2,4);
-    SerializeInternal(this,piVar24 + 4,4);
-    SerializeInternal(this,piVar24 + 5,4);
-    SerializeInternal(this,piVar24 + 6,4);
-    SerializeInternal(this,piVar24 + 7,4);
-    SerializeInternal(this,piVar24 + 8,4);
-    SerializeInternal(this,piVar24 + 9,4);
-    SerializeInternal(this,piVar24 + 10,4);
-    SerializeInternal(this,piVar24 + 0xc,4);
-    SerializeInternal(this,piVar24 + 0xd,4);
-    SerializeInternal(this,piVar24 + 0xe,4);
-    SerializeInternal(this,piVar24 + 0xf,4);
-    SerializeInternal(this,piVar24 + 0x10,4);
-    SerializeInternal(this,piVar24 + 0x11,4);
-    SerializeInternal(this,piVar24 + 0x12,4);
-    piVar24 = piVar24 + 0x14;
-    lVar27 = lVar27 + -1;
-  } while (lVar27 != 0);
-  pBVar9 = param_1->weaponsEquipped;
-  lVar27 = 0xf;
+    SerializeInternal(this,(PlayerActiveWeaponState *)(piVar7 + -1),4);
+    SerializeInternal(this,piVar7,4);
+    SerializeInternal(this,piVar7 + 1,4);
+    SerializeInternal(this,piVar7 + 2,4);
+    SerializeInternal(this,piVar7 + 4,4);
+    SerializeInternal(this,piVar7 + 5,4);
+    SerializeInternal(this,piVar7 + 6,4);
+    SerializeInternal(this,piVar7 + 7,4);
+    SerializeInternal(this,piVar7 + 8,4);
+    SerializeInternal(this,piVar7 + 9,4);
+    SerializeInternal(this,piVar7 + 10,4);
+    SerializeInternal(this,piVar7 + 0xc,4);
+    SerializeInternal(this,piVar7 + 0xd,4);
+    SerializeInternal(this,piVar7 + 0xe,4);
+    SerializeInternal(this,piVar7 + 0xf,4);
+    SerializeInternal(this,piVar7 + 0x10,4);
+    SerializeInternal(this,piVar7 + 0x11,4);
+    SerializeInternal(this,piVar7 + 0x12,4);
+    piVar7 = piVar7 + 0x14;
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
+  data_01 = param_1->weaponsEquipped;
+  lVar9 = 0xf;
   do {
-    SerializeInternal(this,pBVar9,4);
-    pBVar9 = pBVar9 + 1;
-    lVar27 = lVar27 + -1;
-  } while (lVar27 != 0);
-  pbVar10 = &param_1->weapEquippedData[0].dualWielding;
-  lVar27 = 0xf;
+    SerializeInternal(this,data_01,4);
+    data_01 = data_01 + 1;
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
+  pbVar3 = &param_1->weapEquippedData[0].dualWielding;
+  lVar9 = 0xf;
   do {
-    SerializeInternal(this,(PlayerEquippedWeaponState *)(pbVar10 + -1),1);
-    SerializeInternal(this,pbVar10,1);
-    SerializeInternal(this,pbVar10 + 1,1);
-    SerializeInternal(this,pbVar10 + 3,4);
-    SerializeInternal(this,pbVar10 + 7,1);
-    SerializeInternal(this,pbVar10 + 8,1);
-    SerializeInternal(this,pbVar10 + 9,1);
-    SerializeInternal(this,pbVar10 + 0xb,4);
-    pbVar10 = pbVar10 + 0x10;
-    lVar27 = lVar27 + -1;
-  } while (lVar27 != 0);
+    SerializeInternal(this,(PlayerEquippedWeaponState *)(pbVar3 + -1),1);
+    SerializeInternal(this,pbVar3,1);
+    SerializeInternal(this,pbVar3 + 1,1);
+    SerializeInternal(this,pbVar3 + 3,4);
+    SerializeInternal(this,pbVar3 + 7,1);
+    SerializeInternal(this,pbVar3 + 8,1);
+    SerializeInternal(this,pbVar3 + 9,1);
+    SerializeInternal(this,pbVar3 + 0xb,4);
+    pbVar3 = pbVar3 + 0x10;
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
   SerializeType<PlayerWeaponCommonState>(this,&param_1->weapCommon);
   SerializeInternal(this,&param_1->shellshockIndex,4);
   SerializeInternal(this,&param_1->shellshockTime,4);
@@ -2142,40 +2138,40 @@ GSaveSerialize<0>::SerializeType<playerState_s>(GSaveSerialize<0> *this,playerSt
   SerializeInternal(this,&param_1->holdExecutionTime,4);
   SerializeInternal(this,&param_1->activeExecutionPartnerEntNum,2);
   SerializeInternal(this,&param_1->moveSpeedForAnimBlend,2);
-  pbVar11 = &param_1->perks;
-  lVar27 = 2;
+  data_02 = &param_1->perks;
+  lVar9 = 2;
   do {
-    SerializeInternal(this,pbVar11,4);
-    pbVar11 = (bitarray<64> *)(pbVar11->array + 1);
-    lVar27 = lVar27 + -1;
-  } while (lVar27 != 0);
-  pAVar12 = param_1->actionSlotType;
-  lVar27 = 7;
+    SerializeInternal(this,data_02,4);
+    data_02 = (bitarray<64> *)(data_02->array + 1);
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
+  data_03 = param_1->actionSlotType;
+  lVar9 = 7;
   do {
-    SerializeInternal(this,pAVar12,4);
-    pAVar12 = pAVar12 + 1;
-    lVar27 = lVar27 + -1;
-  } while (lVar27 != 0);
-  pAVar13 = param_1->actionSlotParam;
+    SerializeInternal(this,data_03,4);
+    data_03 = data_03 + 1;
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
+  data_04 = param_1->actionSlotParam;
   do {
-    SerializeInternal(this,pAVar13,4);
-    pAVar13 = pAVar13 + 1;
+    SerializeInternal(this,data_04,4);
+    data_04 = data_04 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  piVar24 = param_1->weaponHudIconOverrides;
+  piVar7 = param_1->weaponHudIconOverrides;
   lVar1 = 10;
   do {
-    SerializeInternal(this,piVar24,4);
-    piVar24 = piVar24 + 1;
+    SerializeInternal(this,piVar7,4);
+    piVar7 = piVar7 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   SerializeInternal(this,&param_1->cameraTypeIndex,4);
   SerializeInternal(this,&param_1->viewKickScale,4);
-  pVVar14 = &param_1->visibleMinimapVehiclesMask;
+  data_05 = &param_1->visibleMinimapVehiclesMask;
   lVar1 = 4;
   do {
-    SerializeInternal(this,pVVar14,4);
-    pVVar14 = (VehicleBits *)&pVVar14->field_0x4;
+    SerializeInternal(this,data_05,4);
+    data_05 = (VehicleBits *)&data_05->field_0x4;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   SerializeInternal(this,&param_1->commandTimeInterpolated,4);
@@ -2208,20 +2204,20 @@ GSaveSerialize<0>::SerializeType<playerState_s>(GSaveSerialize<0> *this,playerSt
   pvVar2 = param_1->objectives[0].origin;
   local_res8 = 0x20;
   do {
-    pOVar15 = (ObjectiveView *)((longlong)pvVar2 + -0x20);
-    lVar27 = 8;
+    data_06 = (ObjectiveView *)((longlong)pvVar2 + -0x20);
+    lVar9 = 8;
     do {
-      SerializeInternal(this,pOVar15,4);
-      pOVar15 = (ObjectiveView *)(pOVar15->entNum + 1);
-      lVar27 = lVar27 + -1;
-    } while (lVar27 != 0);
-    lVar27 = 8;
-    pvVar16 = pvVar2;
+      SerializeInternal(this,data_06,4);
+      data_06 = (ObjectiveView *)(data_06->entNum + 1);
+      lVar9 = lVar9 + -1;
+    } while (lVar9 != 0);
+    lVar9 = 8;
+    data_07 = pvVar2;
     do {
-      SerializeInternal(this,pvVar16,0xc);
-      pvVar16 = pvVar16 + 1;
-      lVar27 = lVar27 + -1;
-    } while (lVar27 != 0);
+      SerializeInternal(this,data_07,0xc);
+      data_07 = data_07 + 1;
+      lVar9 = lVar9 + -1;
+    } while (lVar9 != 0);
     SerializeInternal(this,pvVar2 + 8,4);
     SerializeInternal(this,(int *)((longlong)pvVar2 + 100),4);
     SerializeInternal(this,(uint *)((longlong)pvVar2 + 0x68),4);
@@ -2237,46 +2233,46 @@ GSaveSerialize<0>::SerializeType<playerState_s>(GSaveSerialize<0> *this,playerSt
     pvVar2 = (vec3_t *)((longlong)pvVar2 + 0xac);
     local_res8 = local_res8 + -1;
   } while (local_res8 != 0);
-  puVar17 = &param_1->headIcons[0].icon;
+  puVar4 = &param_1->headIcons[0].icon;
   do {
-    SerializeInternal(this,(HeadIconView *)(puVar17 + -1),4);
-    SerializeInternal(this,puVar17,4);
-    SerializeInternal(this,puVar17 + 1,4);
-    SerializeInternal(this,puVar17 + 2,4);
-    SerializeInternal(this,puVar17 + 3,4);
-    SerializeInternal(this,puVar17 + 4,4);
-    puVar17 = puVar17 + 6;
+    SerializeInternal(this,(HeadIconView *)(puVar4 + -1),4);
+    SerializeInternal(this,puVar4,4);
+    SerializeInternal(this,puVar4 + 1,4);
+    SerializeInternal(this,puVar4 + 2,4);
+    SerializeInternal(this,puVar4 + 3,4);
+    SerializeInternal(this,puVar4 + 4,4);
+    puVar4 = puVar4 + 6;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  pbVar10 = param_1->targetMarkerGroups[0].entityStates;
+  pbVar3 = param_1->targetMarkerGroups[0].entityStates;
   local_res8 = 2;
   lVar1 = 0;
   do {
-    pTVar18 = (TargetMarkerGroupView *)(pbVar10 + -0x28);
-    lVar27 = 0x14;
+    data_08 = (TargetMarkerGroupView *)(pbVar3 + -0x28);
+    lVar9 = 0x14;
     do {
-      SerializeInternal(this,pTVar18,2);
-      pTVar18 = (TargetMarkerGroupView *)(pTVar18->entityNumbers + 1);
-      lVar27 = lVar27 + -1;
-    } while (lVar27 != 0);
-    lVar27 = 0x14;
-    pbVar19 = pbVar10;
+      SerializeInternal(this,data_08,2);
+      data_08 = (TargetMarkerGroupView *)(data_08->entityNumbers + 1);
+      lVar9 = lVar9 + -1;
+    } while (lVar9 != 0);
+    lVar9 = 0x14;
+    pbVar5 = pbVar3;
     do {
-      SerializeInternal(this,pbVar19,1);
-      pbVar19 = pbVar19 + 1;
-      lVar27 = lVar27 + -1;
-    } while (lVar27 != 0);
-    lVar27 = 0x14;
-    pbVar19 = param_1->targetMarkerGroups[lVar1].extraStates;
+      SerializeInternal(this,pbVar5,1);
+      pbVar5 = pbVar5 + 1;
+      lVar9 = lVar9 + -1;
+    } while (lVar9 != 0);
+    lVar9 = 0x14;
+    pbVar5 = param_1->targetMarkerGroups[lVar1].extraStates;
     do {
-      SerializeInternal(this,pbVar19,1);
-      pbVar19 = pbVar19 + 1;
-      lVar27 = lVar27 + -1;
-    } while (lVar27 != 0);
-    SerializeInternal(this,pbVar10 + 0x28,4);
-    SerializeInternal(this,pbVar10 + 0x2c,4);
+      SerializeInternal(this,pbVar5,1);
+      pbVar5 = pbVar5 + 1;
+      lVar9 = lVar9 + -1;
+    } while (lVar9 != 0);
+    SerializeInternal(this,pbVar3 + 0x28,4);
+    SerializeInternal(this,pbVar3 + 0x2c,4);
     lVar1 = lVar1 + 1;
-    pbVar10 = pbVar10 + 0x58;
+    pbVar3 = pbVar3 + 0x58;
     local_res8 = local_res8 + -1;
   } while (local_res8 != 0);
   SerializeInternal(this,&param_1->deltaTime,4);
@@ -2298,43 +2294,43 @@ GSaveSerialize<0>::SerializeType<playerState_s>(GSaveSerialize<0> *this,playerSt
   SerializeInternal(this,&(param_1->skydivePlayerState).controllerBuffer,4);
   SerializeInternal(this,&(param_1->skydivePlayerState).controllerBufferWriteIndex,1);
   SerializeInternal(this,&(param_1->skydivePlayerState).animState,1);
-  phVar20 = (param_1->hud).current;
+  phVar6 = (param_1->hud).current;
   lVar1 = 0x1e;
   do {
-    SerializeType<hudelem_t>(this,phVar20);
-    phVar20 = phVar20 + 1;
+    SerializeType<hudelem_t>(this,phVar6);
+    phVar6 = phVar6 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  phVar20 = (param_1->hud).archival;
+  phVar6 = (param_1->hud).archival;
   lVar1 = 0xf;
   do {
-    SerializeType<hudelem_t>(this,phVar20);
-    phVar20 = phVar20 + 1;
+    SerializeType<hudelem_t>(this,phVar6);
+    phVar6 = phVar6 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   lVar1 = 0x50;
-  lVar27 = 0xc;
-  pOVar21 = &param_1->rxvOmnvars[0].current;
+  lVar9 = 0xc;
+  data_09 = &param_1->rxvOmnvars[0].current;
   do {
-    SerializeInternal(this,(OmnvarData *)(pOVar21 + -1),4);
-    SerializeInternal(this,pOVar21,4);
-    pOVar21 = pOVar21 + 2;
+    SerializeInternal(this,(OmnvarData *)(data_09 + -1),4);
+    SerializeInternal(this,data_09,4);
+    data_09 = data_09 + 2;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  pDVar22 = &param_1->partBits;
+  data_10 = &param_1->partBits;
   do {
-    SerializeInternal(this,pDVar22,4);
-    pDVar22 = (DObjPartBits *)&pDVar22->field_0x4;
-    lVar26 = lVar26 + -1;
-  } while (lVar26 != 0);
+    SerializeInternal(this,data_10,4);
+    data_10 = (DObjPartBits *)&data_10->field_0x4;
+    lVar8 = lVar8 + -1;
+  } while (lVar8 != 0);
   SerializeInternal(this,&param_1->stunTime,4);
   SerializeInternal(this,&param_1->pushVector,0xc);
-  pCVar23 = &param_1->outlineData;
+  data_11 = &param_1->outlineData;
   do {
-    SerializeInternal(this,pCVar23,4);
-    pCVar23 = (ClientOutlineData *)(pCVar23->bits + 1);
-    lVar27 = lVar27 + -1;
-  } while (lVar27 != 0);
+    SerializeInternal(this,data_11,4);
+    data_11 = (ClientOutlineData *)(data_11->bits + 1);
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
   SerializeInternal(this,&(param_1->outlineData).viewmodel,4);
   SerializeInternal(this,&param_1->hudData,4);
   SerializeInternal(this,&param_1->autoLevelTime,4);
@@ -2347,18 +2343,18 @@ GSaveSerialize<0>::SerializeType<playerState_s>(GSaveSerialize<0> *this,playerSt
   SerializeInternal(this,&(param_1->netPerf).maxUserCmdDroppedCount,4);
   SerializeInternal(this,&param_1->bobScale,4);
   SerializeInternal(this,&param_1->legsModelIndex,4);
-  piVar24 = param_1->weaponHudIconOverridesAmmo;
+  piVar7 = param_1->weaponHudIconOverridesAmmo;
   lVar1 = 10;
   do {
-    SerializeInternal(this,piVar24,4);
-    piVar24 = piVar24 + 1;
+    SerializeInternal(this,piVar7,4);
+    piVar7 = piVar7 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   lVar1 = 4;
-  pVVar25 = param_1->viewLinkedEntityData;
+  obj = param_1->viewLinkedEntityData;
   do {
-    SerializeType<ViewLinkedData>(this,pVVar25);
-    pVVar25 = pVVar25 + 1;
+    SerializeType<ViewLinkedData>(this,obj);
+    obj = obj + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   SerializeInternal(this,&param_1->numViewLinkedEnts,4);
@@ -2374,7 +2370,7 @@ GSaveSerialize<0>::SerializeType<playerState_s>(GSaveSerialize<0> *this,playerSt
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 
-void __cdecl SaveGameTrackingMarker(MemoryFile *param_1,char *param_2)
+void __cdecl SaveGameTrackingMarker(MemoryFile *memoryFile,char *identifier)
 
 {
   ulong64 uVar1;
@@ -2385,7 +2381,7 @@ void __cdecl SaveGameTrackingMarker(MemoryFile *param_1,char *param_2)
   *(ulong64 *)
    (*(longlong *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar2 * 8) + 0x698) + 0x10) =
        uVar1;
-  uVar1 = MemFile_GetUsedSize(param_1);
+  uVar1 = MemFile_GetUsedSize(memoryFile);
   *(ulong64 *)
    (*(longlong *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar2 * 8) + 0x698) + 0x18) =
        uVar1;
@@ -2402,11 +2398,11 @@ void __cdecl SaveGameTrackingMarker(MemoryFile *param_1,char *param_2)
 
 void __cdecl
 G_SaveSP_WriteTypeFields<GTurretData,2>
-          (MemoryFile *param_1,saveField_t *param_2,GTurretData *param_3)
+          (MemoryFile *memFile,saveField_t *saveFields,GTurretData *writeData)
 
 {
   uint uVar1;
-  saveField_t *psVar2;
+  saveField_t *field;
   undefined1 auStackY_178 [32];
   GSaveSerialize<2> local_148;
   undefined8 local_130;
@@ -2416,94 +2412,95 @@ G_SaveSP_WriteTypeFields<GTurretData,2>
   local_130 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_178;
   Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteTypeFields");
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c6,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  if (param_2 == (saveField_t *)0x0) {
+  if (saveFields == (saveField_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c7,
                        ASSERT_TYPE_ASSERT,"( saveFields )","%s");
   }
-  if (param_3 == (GTurretData *)0x0) {
+  if (writeData == (GTurretData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c8,
                        ASSERT_TYPE_ASSERT,"( writeData )","%s");
   }
-  local_128.state = param_3->state;
-  local_128.flags = param_3->flags;
-  local_128.triggerDown = param_3->triggerDown;
-  local_128._9_3_ = *(undefined3 *)&param_3->field_0x9;
-  local_128.fireTimestamp = param_3->fireTimestamp;
-  local_128.arcmin = param_3->arcmin;
-  local_128.arcmax = param_3->arcmax;
-  local_128.dropPitch = param_3->dropPitch;
-  local_128.stance = param_3->stance;
-  local_128.prevStance = param_3->prevStance;
-  local_128.fireSndDelay = param_3->fireSndDelay;
-  local_128.userOrigin._0_8_ = *(undefined8 *)&param_3->userOrigin;
-  local_128._56_8_ = *(undefined8 *)((longlong)&param_3->userOrigin + 8);
-  local_128._64_8_ = *(undefined8 *)&param_3->target;
-  local_128.targetOffset._4_8_ = *(undefined8 *)((longlong)&param_3->targetOffset + 4);
-  local_128._80_8_ = *(undefined8 *)&param_3->manualTarget;
-  local_128.manualTargetOffset._4_8_ = *(undefined8 *)((longlong)&param_3->manualTargetOffset + 4);
-  local_128.targetTime = param_3->targetTime;
-  local_128.stateChangeTime = param_3->stateChangeTime;
-  local_128.modeChangeTime = param_3->modeChangeTime;
-  local_128.maxRangeSquared = param_3->maxRangeSquared;
-  local_128.prevTargetIndex = param_3->prevTargetIndex;
-  local_128.eTeam = param_3->eTeam;
-  local_128._117_3_ = *(undefined3 *)&param_3->field_0x75;
-  local_128.convergenceTime = *&param_3->convergenceTime;
-  local_128._128_8_ = *(undefined8 *)&param_3->convergenceHeightPercent;
-  local_128.targetPos._4_8_ = *(undefined8 *)((longlong)&param_3->targetPos + 4);
-  local_128.missOffsetNormalized._0_8_ = *(undefined8 *)&param_3->missOffsetNormalized;
-  local_128._152_8_ = *(undefined8 *)((longlong)&param_3->missOffsetNormalized + 8);
-  local_128.scanDecelYaw = param_3->scanDecelYaw;
-  local_128.scanPauseTime = param_3->scanPauseTime;
-  local_128.pitchCap = param_3->pitchCap;
-  local_128.heatLevel = param_3->heatLevel;
-  local_128.heatPenaltyEndTime = param_3->heatPenaltyEndTime;
-  local_128.barrelRollRate = param_3->barrelRollRate;
-  local_128.autoRotationStopDelay = param_3->autoRotationStopDelay;
-  local_128.lastAutoRotationRequestTime = param_3->lastAutoRotationRequestTime;
-  local_128.forwardAngleDot = param_3->forwardAngleDot;
-  local_128.initialYawmin = param_3->initialYawmin;
-  local_128.initialYawmax = param_3->initialYawmax;
-  local_128.playerYaw = param_3->playerYaw;
-  local_128.playerYawSpeedSmooth = param_3->playerYawSpeedSmooth;
-  local_128.playerPitch = param_3->playerPitch;
-  local_128.playerPitchSpeedSmooth = param_3->playerPitchSpeedSmooth;
-  local_128.playerCmdTime = param_3->playerCmdTime;
-  local_128.startUseTime = param_3->startUseTime;
-  local_128.fireLoopSnd = param_3->fireLoopSnd;
-  local_128.fireLoopSndPlayer = param_3->fireLoopSndPlayer;
-  local_128.scanLoopSnd = param_3->scanLoopSnd;
-  local_128.stopSnd = param_3->stopSnd;
-  local_128.stopSndPlayer = param_3->stopSndPlayer;
-  local_128._238_2_ = *(undefined2 *)&param_3->field_0xee;
+  local_128.state = writeData->state;
+  local_128.flags = writeData->flags;
+  local_128.triggerDown = writeData->triggerDown;
+  local_128._9_3_ = *(undefined3 *)&writeData->field_0x9;
+  local_128.fireTimestamp = writeData->fireTimestamp;
+  local_128.arcmin = writeData->arcmin;
+  local_128.arcmax = writeData->arcmax;
+  local_128.dropPitch = writeData->dropPitch;
+  local_128.stance = writeData->stance;
+  local_128.prevStance = writeData->prevStance;
+  local_128.fireSndDelay = writeData->fireSndDelay;
+  local_128.userOrigin._0_8_ = *(undefined8 *)&writeData->userOrigin;
+  local_128._56_8_ = *(undefined8 *)((longlong)&writeData->userOrigin + 8);
+  local_128._64_8_ = *(undefined8 *)&writeData->target;
+  local_128.targetOffset._4_8_ = *(undefined8 *)((longlong)&writeData->targetOffset + 4);
+  local_128._80_8_ = *(undefined8 *)&writeData->manualTarget;
+  local_128.manualTargetOffset._4_8_ = *(undefined8 *)((longlong)&writeData->manualTargetOffset + 4)
+  ;
+  local_128.targetTime = writeData->targetTime;
+  local_128.stateChangeTime = writeData->stateChangeTime;
+  local_128.modeChangeTime = writeData->modeChangeTime;
+  local_128.maxRangeSquared = writeData->maxRangeSquared;
+  local_128.prevTargetIndex = writeData->prevTargetIndex;
+  local_128.eTeam = writeData->eTeam;
+  local_128._117_3_ = *(undefined3 *)&writeData->field_0x75;
+  local_128.convergenceTime = *&writeData->convergenceTime;
+  local_128._128_8_ = *(undefined8 *)&writeData->convergenceHeightPercent;
+  local_128.targetPos._4_8_ = *(undefined8 *)((longlong)&writeData->targetPos + 4);
+  local_128.missOffsetNormalized._0_8_ = *(undefined8 *)&writeData->missOffsetNormalized;
+  local_128._152_8_ = *(undefined8 *)((longlong)&writeData->missOffsetNormalized + 8);
+  local_128.scanDecelYaw = writeData->scanDecelYaw;
+  local_128.scanPauseTime = writeData->scanPauseTime;
+  local_128.pitchCap = writeData->pitchCap;
+  local_128.heatLevel = writeData->heatLevel;
+  local_128.heatPenaltyEndTime = writeData->heatPenaltyEndTime;
+  local_128.barrelRollRate = writeData->barrelRollRate;
+  local_128.autoRotationStopDelay = writeData->autoRotationStopDelay;
+  local_128.lastAutoRotationRequestTime = writeData->lastAutoRotationRequestTime;
+  local_128.forwardAngleDot = writeData->forwardAngleDot;
+  local_128.initialYawmin = writeData->initialYawmin;
+  local_128.initialYawmax = writeData->initialYawmax;
+  local_128.playerYaw = writeData->playerYaw;
+  local_128.playerYawSpeedSmooth = writeData->playerYawSpeedSmooth;
+  local_128.playerPitch = writeData->playerPitch;
+  local_128.playerPitchSpeedSmooth = writeData->playerPitchSpeedSmooth;
+  local_128.playerCmdTime = writeData->playerCmdTime;
+  local_128.startUseTime = writeData->startUseTime;
+  local_128.fireLoopSnd = writeData->fireLoopSnd;
+  local_128.fireLoopSndPlayer = writeData->fireLoopSndPlayer;
+  local_128.scanLoopSnd = writeData->scanLoopSnd;
+  local_128.stopSnd = writeData->stopSnd;
+  local_128.stopSndPlayer = writeData->stopSndPlayer;
+  local_128._238_2_ = *(undefined2 *)&writeData->field_0xee;
   Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteSerialize Fixup");
-  uVar1 = param_2->type;
-  psVar2 = param_2;
+  uVar1 = saveFields->type;
+  field = saveFields;
   while (uVar1 != 0) {
-    G_SaveFieldSP_WriteFixupField(psVar2,(uchar *)&local_128,(uchar *)param_3);
-    uVar1 = psVar2[1].type;
-    psVar2 = psVar2 + 1;
+    G_SaveFieldSP_WriteFixupField(field,(uchar *)&local_128,(uchar *)writeData);
+    uVar1 = field[1].type;
+    field = field + 1;
   }
   Sys_ProfEndNamedEvent();
   local_148.m_buffer = (char *)0x0;
   local_148.m_bufferSize = 0;
   local_148.m_bufferUseCount = 0;
-  if (param_1 != (MemoryFile *)0x0) {
-    local_148.m_memFile = param_1;
+  if (memFile != (MemoryFile *)0x0) {
+    local_148.m_memFile = memFile;
     GSaveSerialize<2>::SerializeType<GTurretData>(&local_148,&local_128);
     Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteSerialize Fields");
-    uVar1 = param_2->type;
+    uVar1 = saveFields->type;
     while (uVar1 != 0) {
-      G_SaveFieldSP_WriteField(param_2,(uchar *)param_3,param_1);
-      uVar1 = param_2[1].type;
-      param_2 = param_2 + 1;
+      G_SaveFieldSP_WriteField(saveFields,(uchar *)writeData,memFile);
+      uVar1 = saveFields[1].type;
+      saveFields = saveFields + 1;
     }
     Sys_ProfEndNamedEvent();
     Sys_ProfEndNamedEvent();
@@ -2522,11 +2519,11 @@ G_SaveSP_WriteTypeFields<GTurretData,2>
 
 void __cdecl
 G_SaveSP_WriteTypeFields<GTurretDataSP,2>
-          (MemoryFile *param_1,saveField_t *param_2,GTurretDataSP *param_3)
+          (MemoryFile *memFile,saveField_t *saveFields,GTurretDataSP *writeData)
 
 {
   uint uVar1;
-  saveField_t *psVar2;
+  saveField_t *field;
   undefined1 auStackY_b8 [32];
   undefined8 local_80;
   undefined8 uStack_78;
@@ -2540,56 +2537,56 @@ G_SaveSP_WriteTypeFields<GTurretDataSP,2>
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_b8;
   Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteTypeFields");
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c6,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  if (param_2 == (saveField_t *)0x0) {
+  if (saveFields == (saveField_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c7,
                        ASSERT_TYPE_ASSERT,"( saveFields )","%s");
   }
-  if (param_3 == (GTurretDataSP *)0x0) {
+  if (writeData == (GTurretDataSP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c8,
                        ASSERT_TYPE_ASSERT,"( writeData )","%s");
   }
-  local_80._0_4_ = param_3->suppressTime;
-  local_80._4_2_ = (param_3->detachSentient).number;
-  local_80._6_2_ = (param_3->detachSentient).infoIndex;
-  uStack_78 = *(undefined8 *)&param_3->aiSpread;
-  uStack_70 = *(undefined8 *)((longlong)&param_3->originError + 4);
-  uStack_68 = *(undefined8 *)&param_3->anglesError;
-  local_60 = *(undefined8 *)((longlong)&param_3->anglesError + 8);
-  uStack_58 = *(undefined8 *)&param_3->lastCanShootTime;
-  local_50 = *(undefined8 *)((longlong)&param_3->lastCanShootLocalPos + 4);
-  local_48[0] = *(undefined4 *)&param_3->lastCanShootGroundEntNum;
+  local_80._0_4_ = writeData->suppressTime;
+  local_80._4_2_ = (writeData->detachSentient).number;
+  local_80._6_2_ = (writeData->detachSentient).infoIndex;
+  uStack_78 = *(undefined8 *)&writeData->aiSpread;
+  uStack_70 = *(undefined8 *)((longlong)&writeData->originError + 4);
+  uStack_68 = *(undefined8 *)&writeData->anglesError;
+  local_60 = *(undefined8 *)((longlong)&writeData->anglesError + 8);
+  uStack_58 = *(undefined8 *)&writeData->lastCanShootTime;
+  local_50 = *(undefined8 *)((longlong)&writeData->lastCanShootLocalPos + 4);
+  local_48[0] = *(undefined4 *)&writeData->lastCanShootGroundEntNum;
   Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteSerialize Fixup");
-  uVar1 = param_2->type;
-  psVar2 = param_2;
+  uVar1 = saveFields->type;
+  field = saveFields;
   while (uVar1 != 0) {
-    G_SaveFieldSP_WriteFixupField(psVar2,(uchar *)&local_80,(uchar *)param_3);
-    uVar1 = psVar2[1].type;
-    psVar2 = psVar2 + 1;
+    G_SaveFieldSP_WriteFixupField(field,(uchar *)&local_80,(uchar *)writeData);
+    uVar1 = field[1].type;
+    field = field + 1;
   }
   Sys_ProfEndNamedEvent();
-  if (param_1 != (MemoryFile *)0x0) {
-    MemFile_WriteData(param_1,4,&local_80);
-    MemFile_WriteData(param_1,4,(void *)((longlong)&local_80 + 4));
-    MemFile_WriteData(param_1,4,&uStack_78);
-    MemFile_WriteData(param_1,0xc,(void *)((longlong)&uStack_78 + 4));
-    MemFile_WriteData(param_1,0xc,&uStack_68);
-    MemFile_WriteData(param_1,4,(void *)((longlong)&local_60 + 4));
-    MemFile_WriteData(param_1,4,&uStack_58);
-    MemFile_WriteData(param_1,0xc,(void *)((longlong)&uStack_58 + 4));
-    MemFile_WriteData(param_1,2,local_48);
+  if (memFile != (MemoryFile *)0x0) {
+    MemFile_WriteData(memFile,4,&local_80);
+    MemFile_WriteData(memFile,4,(void *)((longlong)&local_80 + 4));
+    MemFile_WriteData(memFile,4,&uStack_78);
+    MemFile_WriteData(memFile,0xc,(void *)((longlong)&uStack_78 + 4));
+    MemFile_WriteData(memFile,0xc,&uStack_68);
+    MemFile_WriteData(memFile,4,(void *)((longlong)&local_60 + 4));
+    MemFile_WriteData(memFile,4,&uStack_58);
+    MemFile_WriteData(memFile,0xc,(void *)((longlong)&uStack_58 + 4));
+    MemFile_WriteData(memFile,2,local_48);
     Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteSerialize Fields");
-    uVar1 = param_2->type;
+    uVar1 = saveFields->type;
     while (uVar1 != 0) {
-      G_SaveFieldSP_WriteField(param_2,(uchar *)param_3,param_1);
-      uVar1 = param_2[1].type;
-      param_2 = param_2 + 1;
+      G_SaveFieldSP_WriteField(saveFields,(uchar *)writeData,memFile);
+      uVar1 = saveFields[1].type;
+      saveFields = saveFields + 1;
     }
     Sys_ProfEndNamedEvent();
     Sys_ProfEndNamedEvent();
@@ -2621,11 +2618,11 @@ G_SaveSP_WriteTypeFields<GTurretDataSP,2>
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-G_SaveSP_WriteTypeFields<Vehicle,2>(MemoryFile *param_1,saveField_t *param_2,Vehicle *param_3)
+G_SaveSP_WriteTypeFields<Vehicle,2>(MemoryFile *memFile,saveField_t *saveFields,Vehicle *writeData)
 
 {
   uint uVar1;
-  saveField_t *psVar2;
+  saveField_t *field;
   undefined1 auStackY_958 [32];
   GSaveSerialize<2> local_928;
   undefined8 local_910;
@@ -2636,43 +2633,43 @@ G_SaveSP_WriteTypeFields<Vehicle,2>(MemoryFile *param_1,saveField_t *param_2,Veh
   local_30 = __security_cookie ^ (ulonglong)auStackY_958;
   VehicleTurret::VehicleTurret(&local_908.turret);
   Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteTypeFields");
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c6,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  if (param_2 == (saveField_t *)0x0) {
+  if (saveFields == (saveField_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c7,
                        ASSERT_TYPE_ASSERT,"( saveFields )","%s");
   }
-  if (param_3 == (Vehicle *)0x0) {
+  if (writeData == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c8,
                        ASSERT_TYPE_ASSERT,"( writeData )","%s");
   }
-  memcpy(&local_908,param_3,0x8c8);
+  memcpy(&local_908,writeData,0x8c8);
   Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteSerialize Fixup");
-  uVar1 = param_2->type;
-  psVar2 = param_2;
+  uVar1 = saveFields->type;
+  field = saveFields;
   while (uVar1 != 0) {
-    G_SaveFieldSP_WriteFixupField(psVar2,(uchar *)&local_908,(uchar *)param_3);
-    uVar1 = psVar2[1].type;
-    psVar2 = psVar2 + 1;
+    G_SaveFieldSP_WriteFixupField(field,(uchar *)&local_908,(uchar *)writeData);
+    uVar1 = field[1].type;
+    field = field + 1;
   }
   Sys_ProfEndNamedEvent();
   local_928.m_buffer = (char *)0x0;
   local_928.m_bufferSize = 0;
   local_928.m_bufferUseCount = 0;
-  if (param_1 != (MemoryFile *)0x0) {
-    local_928.m_memFile = param_1;
+  if (memFile != (MemoryFile *)0x0) {
+    local_928.m_memFile = memFile;
     GSaveSerialize<2>::SerializeType<Vehicle>(&local_928,&local_908);
     Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteSerialize Fields");
-    uVar1 = param_2->type;
+    uVar1 = saveFields->type;
     while (uVar1 != 0) {
-      G_SaveFieldSP_WriteField(param_2,(uchar *)param_3,param_1);
-      uVar1 = param_2[1].type;
-      param_2 = param_2 + 1;
+      G_SaveFieldSP_WriteField(saveFields,(uchar *)writeData,memFile);
+      uVar1 = saveFields[1].type;
+      saveFields = saveFields + 1;
     }
     Sys_ProfEndNamedEvent();
     Sys_ProfEndNamedEvent();
@@ -2704,12 +2701,12 @@ G_SaveSP_WriteTypeFields<Vehicle,2>(MemoryFile *param_1,saveField_t *param_2,Veh
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-G_SaveSP_WriteTypeFields<actor_s,3>(MemoryFile *param_1,saveField_t *param_2,actor_s *param_3)
+G_SaveSP_WriteTypeFields<actor_s,3>(MemoryFile *memFile,saveField_t *saveFields,actor_s *writeData)
 
 {
   uint uVar1;
-  saveField_t *psVar2;
-  ulonglong uVar3;
+  saveField_t *field;
+  ulonglong byteCount;
   undefined1 auStackY_f88 [32];
   uint local_f48 [2];
   GSaveSerialize<3> local_f40;
@@ -2720,29 +2717,29 @@ G_SaveSP_WriteTypeFields<actor_s,3>(MemoryFile *param_1,saveField_t *param_2,act
   local_f28 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_f88;
   Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteTypeFields");
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c6,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  if (param_2 == (saveField_t *)0x0) {
+  if (saveFields == (saveField_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c7,
                        ASSERT_TYPE_ASSERT,"( saveFields )","%s");
   }
-  if (param_3 == (actor_s *)0x0) {
+  if (writeData == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c8,
                        ASSERT_TYPE_ASSERT,"( writeData )","%s");
   }
-  memcpy(&local_f18,param_3,0xee0);
+  memcpy(&local_f18,writeData,0xee0);
   Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteSerialize Fixup");
-  uVar1 = param_2->type;
-  psVar2 = param_2;
+  uVar1 = saveFields->type;
+  field = saveFields;
   while (uVar1 != 0) {
-    G_SaveFieldSP_WriteFixupField(psVar2,(uchar *)&local_f18,(uchar *)param_3);
-    uVar1 = psVar2[1].type;
-    psVar2 = psVar2 + 1;
+    G_SaveFieldSP_WriteFixupField(field,(uchar *)&local_f18,(uchar *)writeData);
+    uVar1 = field[1].type;
+    field = field + 1;
   }
   Sys_ProfEndNamedEvent();
   local_f40.m_memFile = (MemoryFile *)0x0;
@@ -2750,17 +2747,17 @@ G_SaveSP_WriteTypeFields<actor_s,3>(MemoryFile *param_1,saveField_t *param_2,act
   local_f40.m_bufferUseCount = 0;
   local_f40.m_buffer = s_saveTypeFields_scratchBuffer;
   GSaveSerialize<3>::SerializeType<actor_s>(&local_f40,&local_f18);
-  uVar3 = (ulonglong)local_f40.m_bufferUseCount;
+  byteCount = (ulonglong)local_f40.m_bufferUseCount;
   if (local_f40.m_bufferUseCount - 1 < 0x2800) {
     local_f48[0] = local_f40.m_bufferUseCount;
-    MemFile_WriteData(param_1,4,local_f48);
-    MemFile_WriteData(param_1,uVar3,s_saveTypeFields_scratchBuffer);
+    MemFile_WriteData(memFile,4,local_f48);
+    MemFile_WriteData(memFile,byteCount,s_saveTypeFields_scratchBuffer);
     Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteSerialize Fields");
-    uVar1 = param_2->type;
+    uVar1 = saveFields->type;
     while (uVar1 != 0) {
-      G_SaveFieldSP_WriteField(param_2,(uchar *)param_3,param_1);
-      uVar1 = param_2[1].type;
-      param_2 = param_2 + 1;
+      G_SaveFieldSP_WriteField(saveFields,(uchar *)writeData,memFile);
+      uVar1 = saveFields[1].type;
+      saveFields = saveFields + 1;
     }
     Sys_ProfEndNamedEvent();
     Sys_ProfEndNamedEvent();
@@ -2796,12 +2793,13 @@ G_SaveSP_WriteTypeFields<actor_s,3>(MemoryFile *param_1,saveField_t *param_2,act
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-G_SaveSP_WriteTypeFields<gentity_s,3>(MemoryFile *param_1,saveField_t *param_2,gentity_s *param_3)
+G_SaveSP_WriteTypeFields<gentity_s,3>
+          (MemoryFile *memFile,saveField_t *saveFields,gentity_s *writeData)
 
 {
   uint uVar1;
-  saveField_t *psVar2;
-  ulonglong uVar3;
+  saveField_t *field;
+  ulonglong byteCount;
   undefined1 auStackY_658 [32];
   uint local_618 [2];
   GSaveSerialize<3> local_610;
@@ -2813,29 +2811,29 @@ G_SaveSP_WriteTypeFields<gentity_s,3>(MemoryFile *param_1,saveField_t *param_2,g
   local_30 = __security_cookie ^ (ulonglong)auStackY_658;
   local_5e8.turretHandle.m_objIndex = 0;
   Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteTypeFields");
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c6,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  if (param_2 == (saveField_t *)0x0) {
+  if (saveFields == (saveField_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c7,
                        ASSERT_TYPE_ASSERT,"( saveFields )","%s");
   }
-  if (param_3 == (gentity_s *)0x0) {
+  if (writeData == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c8,
                        ASSERT_TYPE_ASSERT,"( writeData )","%s");
   }
-  memcpy(&local_5e8,param_3,0x5b0);
+  memcpy(&local_5e8,writeData,0x5b0);
   Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteSerialize Fixup");
-  uVar1 = param_2->type;
-  psVar2 = param_2;
+  uVar1 = saveFields->type;
+  field = saveFields;
   while (uVar1 != 0) {
-    G_SaveFieldSP_WriteFixupField(psVar2,(uchar *)&local_5e8,(uchar *)param_3);
-    uVar1 = psVar2[1].type;
-    psVar2 = psVar2 + 1;
+    G_SaveFieldSP_WriteFixupField(field,(uchar *)&local_5e8,(uchar *)writeData);
+    uVar1 = field[1].type;
+    field = field + 1;
   }
   Sys_ProfEndNamedEvent();
   local_610.m_memFile = (MemoryFile *)0x0;
@@ -2843,17 +2841,17 @@ G_SaveSP_WriteTypeFields<gentity_s,3>(MemoryFile *param_1,saveField_t *param_2,g
   local_610.m_bufferUseCount = 0;
   local_610.m_buffer = s_saveTypeFields_scratchBuffer;
   GSaveSerialize<3>::SerializeType<gentity_s>(&local_610,&local_5e8);
-  uVar3 = (ulonglong)local_610.m_bufferUseCount;
+  byteCount = (ulonglong)local_610.m_bufferUseCount;
   if (local_610.m_bufferUseCount - 1 < 0x2800) {
     local_618[0] = local_610.m_bufferUseCount;
-    MemFile_WriteData(param_1,4,local_618);
-    MemFile_WriteData(param_1,uVar3,s_saveTypeFields_scratchBuffer);
+    MemFile_WriteData(memFile,4,local_618);
+    MemFile_WriteData(memFile,byteCount,s_saveTypeFields_scratchBuffer);
     Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteSerialize Fields");
-    uVar1 = param_2->type;
+    uVar1 = saveFields->type;
     while (uVar1 != 0) {
-      G_SaveFieldSP_WriteField(param_2,(uchar *)param_3,param_1);
-      uVar1 = param_2[1].type;
-      param_2 = param_2 + 1;
+      G_SaveFieldSP_WriteField(saveFields,(uchar *)writeData,memFile);
+      uVar1 = saveFields[1].type;
+      saveFields = saveFields + 1;
     }
     Sys_ProfEndNamedEvent();
     Sys_ProfEndNamedEvent();
@@ -2889,11 +2887,12 @@ G_SaveSP_WriteTypeFields<gentity_s,3>(MemoryFile *param_1,saveField_t *param_2,g
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __cdecl
-G_SaveSP_WriteTypeFields<sentient_s,2>(MemoryFile *param_1,saveField_t *param_2,sentient_s *param_3)
+G_SaveSP_WriteTypeFields<sentient_s,2>
+          (MemoryFile *memFile,saveField_t *saveFields,sentient_s *writeData)
 
 {
   uint uVar1;
-  saveField_t *psVar2;
+  saveField_t *field;
   undefined1 auStackY_148 [32];
   GSaveSerialize<2> local_118;
   undefined8 local_100;
@@ -2903,93 +2902,93 @@ G_SaveSP_WriteTypeFields<sentient_s,2>(MemoryFile *param_1,saveField_t *param_2,
   local_100 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_148;
   Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteTypeFields");
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c6,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  if (param_2 == (saveField_t *)0x0) {
+  if (saveFields == (saveField_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c7,
                        ASSERT_TYPE_ASSERT,"( saveFields )","%s");
   }
-  if (param_3 == (sentient_s *)0x0) {
+  if (writeData == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c8,
                        ASSERT_TYPE_ASSERT,"( writeData )","%s");
   }
-  local_f8.ent = param_3->ent;
-  local_f8.ai = param_3->ai;
-  local_f8.eTeam = param_3->eTeam;
-  local_f8._17_3_ = *(undefined3 *)&param_3->field_0x11;
-  local_f8.iThreatBias = param_3->iThreatBias;
-  local_f8.iThreatBiasGroupIndex = param_3->iThreatBiasGroupIndex;
-  local_f8.enemySelector = param_3->enemySelector;
-  local_f8._32_8_ = *(undefined8 *)&param_3->bIgnoreMe;
-  local_f8.oldOrigin._4_8_ = *(undefined8 *)((longlong)&param_3->oldOrigin + 4);
-  local_f8.maxVisibleDist = param_3->maxVisibleDist;
-  local_f8.surprisedByMeDistSq = param_3->surprisedByMeDistSq;
-  local_f8.iEnemyNotifyTime = param_3->iEnemyNotifyTime;
-  local_f8.attackerCount = param_3->attackerCount;
-  local_f8.lastAttacker = param_3->lastAttacker;
-  local_f8.syncedMeleeEnt = param_3->syncedMeleeEnt;
-  local_f8.targetEnt = param_3->targetEnt;
-  local_f8.scriptTargetEnt = param_3->scriptTargetEnt;
-  local_f8.entityTargetThreat = param_3->entityTargetThreat;
-  local_f8.meleeAttackerSpot[0] = param_3->meleeAttackerSpot[0];
-  local_f8.meleeAttackerSpot._4_8_ = *(undefined8 *)(param_3->meleeAttackerSpot + 1);
-  local_f8._96_8_ = *(undefined8 *)(param_3->meleeAttackerSpot + 3);
-  local_f8.ignoreRandomBulletDamage = param_3->ignoreRandomBulletDamage;
-  local_f8.doDamageToAll = param_3->doDamageToAll;
-  local_f8.turretInvulnerability = param_3->turretInvulnerability;
-  local_f8.scriptTargetHasTagEye = param_3->scriptTargetHasTagEye;
-  local_f8.bOnlyTakeDamageFromPlayer = param_3->bOnlyTakeDamageFromPlayer;
-  local_f8._109_3_ = *(undefined3 *)&param_3->field_0x6d;
-  local_f8.pClaimedNode = param_3->pClaimedNode;
-  local_f8.pPrevClaimedNode = param_3->pPrevClaimedNode;
-  local_f8.timeOfNodeClaim = param_3->timeOfNodeClaim;
-  local_f8._132_4_ = *(undefined4 *)&param_3->field_0x84;
-  local_f8.pNearestNode = param_3->pNearestNode;
-  local_f8.bNearestNodeValid = param_3->bNearestNodeValid;
-  local_f8.bNearestNodeBad = param_3->bNearestNodeBad;
-  local_f8.bOnlyGoodNearestNodes = param_3->bOnlyGoodNearestNodes;
-  local_f8._147_1_ = param_3->field_0x93;
-  local_f8.nearestTacPoint = param_3->nearestTacPoint;
-  local_f8.bNearestTacPointValid = param_3->bNearestTacPointValid;
-  local_f8.bNearestTacPointBad = param_3->bNearestTacPointBad;
-  local_f8.inuse = param_3->inuse;
-  local_f8.expendable = param_3->expendable;
-  local_f8.neutralSenses = param_3->neutralSenses;
-  local_f8._157_3_ = *(undefined3 *)&param_3->field_0x9d;
-  local_f8.banNodeTime = param_3->banNodeTime;
-  local_f8.iDamageParts = param_3->iDamageParts;
-  local_f8.locDamageTableIndex = param_3->locDamageTableIndex;
-  local_f8.lastSpawnTime = param_3->lastSpawnTime;
-  local_f8.lastNavObstacleTime = param_3->lastNavObstacleTime;
-  local_f8.navObstacleActive = param_3->navObstacleActive;
-  local_f8._181_1_ = param_3->field_0xb5;
-  local_f8.sentientFlags = param_3->sentientFlags;
+  local_f8.ent = writeData->ent;
+  local_f8.ai = writeData->ai;
+  local_f8.eTeam = writeData->eTeam;
+  local_f8._17_3_ = *(undefined3 *)&writeData->field_0x11;
+  local_f8.iThreatBias = writeData->iThreatBias;
+  local_f8.iThreatBiasGroupIndex = writeData->iThreatBiasGroupIndex;
+  local_f8.enemySelector = writeData->enemySelector;
+  local_f8._32_8_ = *(undefined8 *)&writeData->bIgnoreMe;
+  local_f8.oldOrigin._4_8_ = *(undefined8 *)((longlong)&writeData->oldOrigin + 4);
+  local_f8.maxVisibleDist = writeData->maxVisibleDist;
+  local_f8.surprisedByMeDistSq = writeData->surprisedByMeDistSq;
+  local_f8.iEnemyNotifyTime = writeData->iEnemyNotifyTime;
+  local_f8.attackerCount = writeData->attackerCount;
+  local_f8.lastAttacker = writeData->lastAttacker;
+  local_f8.syncedMeleeEnt = writeData->syncedMeleeEnt;
+  local_f8.targetEnt = writeData->targetEnt;
+  local_f8.scriptTargetEnt = writeData->scriptTargetEnt;
+  local_f8.entityTargetThreat = writeData->entityTargetThreat;
+  local_f8.meleeAttackerSpot[0] = writeData->meleeAttackerSpot[0];
+  local_f8.meleeAttackerSpot._4_8_ = *(undefined8 *)(writeData->meleeAttackerSpot + 1);
+  local_f8._96_8_ = *(undefined8 *)(writeData->meleeAttackerSpot + 3);
+  local_f8.ignoreRandomBulletDamage = writeData->ignoreRandomBulletDamage;
+  local_f8.doDamageToAll = writeData->doDamageToAll;
+  local_f8.turretInvulnerability = writeData->turretInvulnerability;
+  local_f8.scriptTargetHasTagEye = writeData->scriptTargetHasTagEye;
+  local_f8.bOnlyTakeDamageFromPlayer = writeData->bOnlyTakeDamageFromPlayer;
+  local_f8._109_3_ = *(undefined3 *)&writeData->field_0x6d;
+  local_f8.pClaimedNode = writeData->pClaimedNode;
+  local_f8.pPrevClaimedNode = writeData->pPrevClaimedNode;
+  local_f8.timeOfNodeClaim = writeData->timeOfNodeClaim;
+  local_f8._132_4_ = *(undefined4 *)&writeData->field_0x84;
+  local_f8.pNearestNode = writeData->pNearestNode;
+  local_f8.bNearestNodeValid = writeData->bNearestNodeValid;
+  local_f8.bNearestNodeBad = writeData->bNearestNodeBad;
+  local_f8.bOnlyGoodNearestNodes = writeData->bOnlyGoodNearestNodes;
+  local_f8._147_1_ = writeData->field_0x93;
+  local_f8.nearestTacPoint = writeData->nearestTacPoint;
+  local_f8.bNearestTacPointValid = writeData->bNearestTacPointValid;
+  local_f8.bNearestTacPointBad = writeData->bNearestTacPointBad;
+  local_f8.inuse = writeData->inuse;
+  local_f8.expendable = writeData->expendable;
+  local_f8.neutralSenses = writeData->neutralSenses;
+  local_f8._157_3_ = *(undefined3 *)&writeData->field_0x9d;
+  local_f8.banNodeTime = writeData->banNodeTime;
+  local_f8.iDamageParts = writeData->iDamageParts;
+  local_f8.locDamageTableIndex = writeData->locDamageTableIndex;
+  local_f8.lastSpawnTime = writeData->lastSpawnTime;
+  local_f8.lastNavObstacleTime = writeData->lastNavObstacleTime;
+  local_f8.navObstacleActive = writeData->navObstacleActive;
+  local_f8._181_1_ = writeData->field_0xb5;
+  local_f8.sentientFlags = writeData->sentientFlags;
   Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteSerialize Fixup");
-  uVar1 = param_2->type;
-  psVar2 = param_2;
+  uVar1 = saveFields->type;
+  field = saveFields;
   while (uVar1 != 0) {
-    G_SaveFieldSP_WriteFixupField(psVar2,(uchar *)&local_f8,(uchar *)param_3);
-    uVar1 = psVar2[1].type;
-    psVar2 = psVar2 + 1;
+    G_SaveFieldSP_WriteFixupField(field,(uchar *)&local_f8,(uchar *)writeData);
+    uVar1 = field[1].type;
+    field = field + 1;
   }
   Sys_ProfEndNamedEvent();
   local_118.m_buffer = (char *)0x0;
   local_118.m_bufferSize = 0;
   local_118.m_bufferUseCount = 0;
-  if (param_1 != (MemoryFile *)0x0) {
-    local_118.m_memFile = param_1;
+  if (memFile != (MemoryFile *)0x0) {
+    local_118.m_memFile = memFile;
     GSaveSerialize<2>::SerializeType<sentient_s>(&local_118,&local_f8);
     Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteSerialize Fields");
-    uVar1 = param_2->type;
+    uVar1 = saveFields->type;
     while (uVar1 != 0) {
-      G_SaveFieldSP_WriteField(param_2,(uchar *)param_3,param_1);
-      uVar1 = param_2[1].type;
-      param_2 = param_2 + 1;
+      G_SaveFieldSP_WriteField(saveFields,(uchar *)writeData,memFile);
+      uVar1 = saveFields[1].type;
+      saveFields = saveFields + 1;
     }
     Sys_ProfEndNamedEvent();
     Sys_ProfEndNamedEvent();
@@ -3008,15 +3007,15 @@ G_SaveSP_WriteTypeFields<sentient_s,2>(MemoryFile *param_1,saveField_t *param_2,
 
 void __cdecl
 G_SaveSP_WriteTypeFields<threat_bias_t,2>
-          (MemoryFile *param_1,saveField_t *param_2,threat_bias_t *param_3)
+          (MemoryFile *memFile,saveField_t *saveFields,threat_bias_t *writeData)
 
 {
   uint uVar1;
-  saveField_t *psVar2;
-  uchar *puVar3;
-  undefined1 *puVar4;
-  longlong lVar5;
-  longlong lVar6;
+  saveField_t *field;
+  uchar *p;
+  undefined1 *p_00;
+  longlong lVar2;
+  longlong lVar3;
   undefined1 auStackY_9e8 [32];
   uchar local_9a8 [96];
   undefined1 local_948 [2304];
@@ -3025,57 +3024,57 @@ G_SaveSP_WriteTypeFields<threat_bias_t,2>
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_9e8;
   Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteTypeFields");
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c6,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  if (param_2 == (saveField_t *)0x0) {
+  if (saveFields == (saveField_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c7,
                        ASSERT_TYPE_ASSERT,"( saveFields )","%s");
   }
-  if (param_3 == (threat_bias_t *)0x0) {
+  if (writeData == (threat_bias_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c8,
                        ASSERT_TYPE_ASSERT,"( writeData )","%s");
   }
-  memcpy(local_9a8,param_3,0x964);
+  memcpy(local_9a8,writeData,0x964);
   Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteSerialize Fixup");
-  uVar1 = param_2->type;
-  psVar2 = param_2;
+  uVar1 = saveFields->type;
+  field = saveFields;
   while (uVar1 != 0) {
-    G_SaveFieldSP_WriteFixupField(psVar2,local_9a8,(uchar *)param_3);
-    uVar1 = psVar2[1].type;
-    psVar2 = psVar2 + 1;
+    G_SaveFieldSP_WriteFixupField(field,local_9a8,(uchar *)writeData);
+    uVar1 = field[1].type;
+    field = field + 1;
   }
   Sys_ProfEndNamedEvent();
-  if (param_1 != (MemoryFile *)0x0) {
-    puVar3 = local_9a8;
-    lVar5 = 0x18;
+  if (memFile != (MemoryFile *)0x0) {
+    p = local_9a8;
+    lVar2 = 0x18;
     do {
-      MemFile_WriteData(param_1,4,puVar3);
-      puVar3 = puVar3 + 4;
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
-    puVar4 = local_948;
-    lVar5 = 0x18;
+      MemFile_WriteData(memFile,4,p);
+      p = p + 4;
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
+    p_00 = local_948;
+    lVar2 = 0x18;
     do {
-      lVar6 = 0x18;
+      lVar3 = 0x18;
       do {
-        MemFile_WriteData(param_1,4,puVar4);
-        puVar4 = puVar4 + 4;
-        lVar6 = lVar6 + -1;
-      } while (lVar6 != 0);
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
-    MemFile_WriteData(param_1,4,local_48);
+        MemFile_WriteData(memFile,4,p_00);
+        p_00 = p_00 + 4;
+        lVar3 = lVar3 + -1;
+      } while (lVar3 != 0);
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
+    MemFile_WriteData(memFile,4,local_48);
     Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteSerialize Fields");
-    uVar1 = param_2->type;
+    uVar1 = saveFields->type;
     while (uVar1 != 0) {
-      G_SaveFieldSP_WriteField(param_2,(uchar *)param_3,param_1);
-      uVar1 = param_2[1].type;
-      param_2 = param_2 + 1;
+      G_SaveFieldSP_WriteField(saveFields,(uchar *)writeData,memFile);
+      uVar1 = saveFields[1].type;
+      saveFields = saveFields + 1;
     }
     Sys_ProfEndNamedEvent();
     Sys_ProfEndNamedEvent();
@@ -3096,11 +3095,11 @@ G_SaveSP_WriteTypeFields<threat_bias_t,2>
 
 void __cdecl
 G_SaveSP_WriteTypeFields<DamageParts,2>
-          (MemoryFile *param_1,saveField_t *param_2,DamageParts *param_3)
+          (MemoryFile *memFile,saveField_t *saveFields,DamageParts *writeData)
 
 {
   uint uVar1;
-  saveField_t *psVar2;
+  saveField_t *field;
   undefined1 auStackY_1768 [32];
   GSaveSerialize<2> local_1738;
   undefined8 local_1720;
@@ -3111,43 +3110,43 @@ G_SaveSP_WriteTypeFields<DamageParts,2>
   local_30 = __security_cookie ^ (ulonglong)auStackY_1768;
   DamageParts::DamageParts(&local_1718);
   Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteTypeFields");
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c6,
                        ASSERT_TYPE_ASSERT,"( memFile )","%s");
   }
-  if (param_2 == (saveField_t *)0x0) {
+  if (saveFields == (saveField_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c7,
                        ASSERT_TYPE_ASSERT,"( saveFields )","%s");
   }
-  if (param_3 == (DamageParts *)0x0) {
+  if (writeData == (DamageParts *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c8,
                        ASSERT_TYPE_ASSERT,"( writeData )","%s");
   }
-  memcpy(&local_1718,param_3,0x16dc);
+  memcpy(&local_1718,writeData,0x16dc);
   Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteSerialize Fixup");
-  uVar1 = param_2->type;
-  psVar2 = param_2;
+  uVar1 = saveFields->type;
+  field = saveFields;
   while (uVar1 != 0) {
-    G_SaveFieldSP_WriteFixupField(psVar2,(uchar *)&local_1718,(uchar *)param_3);
-    uVar1 = psVar2[1].type;
-    psVar2 = psVar2 + 1;
+    G_SaveFieldSP_WriteFixupField(field,(uchar *)&local_1718,(uchar *)writeData);
+    uVar1 = field[1].type;
+    field = field + 1;
   }
   Sys_ProfEndNamedEvent();
   local_1738.m_buffer = (char *)0x0;
   local_1738.m_bufferSize = 0;
   local_1738.m_bufferUseCount = 0;
-  if (param_1 != (MemoryFile *)0x0) {
-    local_1738.m_memFile = param_1;
+  if (memFile != (MemoryFile *)0x0) {
+    local_1738.m_memFile = memFile;
     GSaveSerialize<2>::SerializeType<DamageParts>(&local_1738,&local_1718);
     Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteSerialize Fields");
-    uVar1 = param_2->type;
+    uVar1 = saveFields->type;
     while (uVar1 != 0) {
-      G_SaveFieldSP_WriteField(param_2,(uchar *)param_3,param_1);
-      uVar1 = param_2[1].type;
-      param_2 = param_2 + 1;
+      G_SaveFieldSP_WriteField(saveFields,(uchar *)writeData,memFile);
+      uVar1 = saveFields[1].type;
+      saveFields = saveFields + 1;
     }
     Sys_ProfEndNamedEvent();
     Sys_ProfEndNamedEvent();
@@ -3163,63 +3162,63 @@ G_SaveSP_WriteTypeFields<DamageParts,2>
 
 void __cdecl
 G_SaveSP_ReadTypeFields<GTurretDataSP,0>
-          (SaveGame *param_1,saveField_t *param_2,GTurretDataSP *param_3)
+          (SaveGame *save,saveField_t *saveFields,GTurretDataSP *readData)
 
 {
   uint uVar1;
-  MemoryFile *pMVar2;
-  char *pcVar3;
+  MemoryFile *memFile;
+  char *pcVar2;
   
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41b,
                        ASSERT_TYPE_ASSERT,"( save )","%s");
   }
-  if (param_2 == (saveField_t *)0x0) {
+  if (saveFields == (saveField_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41c,
                        ASSERT_TYPE_ASSERT,"( saveFields )","%s");
   }
-  if (param_3 == (GTurretDataSP *)0x0) {
+  if (readData == (GTurretDataSP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41d,
                        ASSERT_TYPE_ASSERT,"( readData )","%s");
   }
-  param_3->suppressTime = 0;
-  (param_3->detachSentient).number = 0;
-  (param_3->detachSentient).infoIndex = 0;
-  *(undefined8 *)&param_3->aiSpread = 0;
-  *(undefined8 *)((longlong)&param_3->originError + 4) = 0;
-  *(undefined8 *)&param_3->anglesError = 0;
-  *(undefined8 *)((longlong)&param_3->anglesError + 8) = 0;
-  *(undefined8 *)&param_3->lastCanShootTime = 0;
-  *(undefined8 *)((longlong)&param_3->lastCanShootLocalPos + 4) = 0;
-  *(undefined4 *)&param_3->lastCanShootGroundEntNum = 0;
-  pMVar2 = SaveMemory_GetMemoryFile(param_1);
-  if (pMVar2 != (MemoryFile *)0x0) {
-    MemFile_ReadData(pMVar2,4,param_3);
-    MemFile_ReadData(pMVar2,4,&param_3->detachSentient);
-    MemFile_ReadData(pMVar2,4,&param_3->aiSpread);
-    MemFile_ReadData(pMVar2,0xc,&param_3->originError);
-    MemFile_ReadData(pMVar2,0xc,&param_3->anglesError);
-    MemFile_ReadData(pMVar2,4,&param_3->lastCanShootTarget);
-    MemFile_ReadData(pMVar2,4,&param_3->lastCanShootTime);
-    MemFile_ReadData(pMVar2,0xc,&param_3->lastCanShootLocalPos);
-    MemFile_ReadData(pMVar2,2,&param_3->lastCanShootGroundEntNum);
-    uVar1 = param_2->type;
+  readData->suppressTime = 0;
+  (readData->detachSentient).number = 0;
+  (readData->detachSentient).infoIndex = 0;
+  *(undefined8 *)&readData->aiSpread = 0;
+  *(undefined8 *)((longlong)&readData->originError + 4) = 0;
+  *(undefined8 *)&readData->anglesError = 0;
+  *(undefined8 *)((longlong)&readData->anglesError + 8) = 0;
+  *(undefined8 *)&readData->lastCanShootTime = 0;
+  *(undefined8 *)((longlong)&readData->lastCanShootLocalPos + 4) = 0;
+  *(undefined4 *)&readData->lastCanShootGroundEntNum = 0;
+  memFile = SaveMemory_GetMemoryFile(save);
+  if (memFile != (MemoryFile *)0x0) {
+    MemFile_ReadData(memFile,4,readData);
+    MemFile_ReadData(memFile,4,&readData->detachSentient);
+    MemFile_ReadData(memFile,4,&readData->aiSpread);
+    MemFile_ReadData(memFile,0xc,&readData->originError);
+    MemFile_ReadData(memFile,0xc,&readData->anglesError);
+    MemFile_ReadData(memFile,4,&readData->lastCanShootTarget);
+    MemFile_ReadData(memFile,4,&readData->lastCanShootTime);
+    MemFile_ReadData(memFile,0xc,&readData->lastCanShootLocalPos);
+    MemFile_ReadData(memFile,2,&readData->lastCanShootGroundEntNum);
+    uVar1 = saveFields->type;
     while (uVar1 != 0) {
-      pcVar3 = G_SaveFieldSP_ReadField(param_2,(uchar *)param_3,param_1);
-      if (pcVar3 != (char *)0x0) {
-        uVar1 = param_2->type;
+      pcVar2 = G_SaveFieldSP_ReadField(saveFields,(uchar *)readData,save);
+      if (pcVar2 != (char *)0x0) {
+        uVar1 = saveFields->type;
         while (uVar1 != 0) {
-          G_SaveFieldSP_ClearField(param_2,(uchar *)param_3);
-          uVar1 = param_2[1].type;
-          param_2 = param_2 + 1;
+          G_SaveFieldSP_ClearField(saveFields,(uchar *)readData);
+          uVar1 = saveFields[1].type;
+          saveFields = saveFields + 1;
         }
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14435c350);
       }
-      uVar1 = param_2[1].type;
-      param_2 = param_2 + 1;
+      uVar1 = saveFields[1].type;
+      saveFields = saveFields + 1;
     }
     return;
   }
@@ -3247,55 +3246,55 @@ G_SaveSP_ReadTypeFields<GTurretDataSP,0>
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-G_SaveSP_ReadTypeFields<actor_s,1>(SaveGame *param_1,saveField_t *param_2,actor_s *param_3)
+G_SaveSP_ReadTypeFields<actor_s,1>(SaveGame *save,saveField_t *saveFields,actor_s *readData)
 
 {
   uint uVar1;
-  MemoryFile *pMVar2;
-  char *pcVar3;
+  MemoryFile *memFile;
+  char *pcVar2;
   uint local_res8 [2];
   GSaveSerialize<1> local_38;
   
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41b,
                        ASSERT_TYPE_ASSERT,"( save )","%s");
   }
-  if (param_2 == (saveField_t *)0x0) {
+  if (saveFields == (saveField_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41c,
                        ASSERT_TYPE_ASSERT,"( saveFields )","%s");
   }
-  if (param_3 == (actor_s *)0x0) {
+  if (readData == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41d,
                        ASSERT_TYPE_ASSERT,"( readData )","%s");
   }
-  memset(param_3,0,0xee0);
-  pMVar2 = SaveMemory_GetMemoryFile(param_1);
-  MemFile_ReadData(pMVar2,4,local_res8);
+  memset(readData,0,0xee0);
+  memFile = SaveMemory_GetMemoryFile(save);
+  MemFile_ReadData(memFile,4,local_res8);
   if (local_res8[0] - 1 < 0x2800) {
-    MemFile_ReadData(pMVar2,(ulonglong)local_res8[0],s_saveTypeFields_scratchBuffer);
+    MemFile_ReadData(memFile,(ulonglong)local_res8[0],s_saveTypeFields_scratchBuffer);
     local_38.m_memFile = (MemoryFile *)0x0;
     local_38.m_bufferUseCount = 0;
     if (8 < local_res8[0]) {
       local_38.m_buffer = s_saveTypeFields_scratchBuffer;
       local_38.m_bufferSize = local_res8[0];
-      GSaveSerialize<1>::SerializeType<actor_s>(&local_38,param_3);
-      uVar1 = param_2->type;
+      GSaveSerialize<1>::SerializeType<actor_s>(&local_38,readData);
+      uVar1 = saveFields->type;
       while (uVar1 != 0) {
-        pcVar3 = G_SaveFieldSP_ReadField(param_2,(uchar *)param_3,param_1);
-        if (pcVar3 != (char *)0x0) {
-          uVar1 = param_2->type;
+        pcVar2 = G_SaveFieldSP_ReadField(saveFields,(uchar *)readData,save);
+        if (pcVar2 != (char *)0x0) {
+          uVar1 = saveFields->type;
           while (uVar1 != 0) {
-            G_SaveFieldSP_ClearField(param_2,(uchar *)param_3);
-            uVar1 = param_2[1].type;
-            param_2 = param_2 + 1;
+            G_SaveFieldSP_ClearField(saveFields,(uchar *)readData);
+            uVar1 = saveFields[1].type;
+            saveFields = saveFields + 1;
           }
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14435c350);
         }
-        uVar1 = param_2[1].type;
-        param_2 = param_2 + 1;
+        uVar1 = saveFields[1].type;
+        saveFields = saveFields + 1;
       }
       return;
     }
@@ -3332,55 +3331,55 @@ G_SaveSP_ReadTypeFields<actor_s,1>(SaveGame *param_1,saveField_t *param_2,actor_
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-G_SaveSP_ReadTypeFields<gentity_s,1>(SaveGame *param_1,saveField_t *param_2,gentity_s *param_3)
+G_SaveSP_ReadTypeFields<gentity_s,1>(SaveGame *save,saveField_t *saveFields,gentity_s *readData)
 
 {
   uint uVar1;
-  MemoryFile *pMVar2;
-  char *pcVar3;
+  MemoryFile *memFile;
+  char *pcVar2;
   uint local_res8 [2];
   GSaveSerialize<1> local_38;
   
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41b,
                        ASSERT_TYPE_ASSERT,"( save )","%s");
   }
-  if (param_2 == (saveField_t *)0x0) {
+  if (saveFields == (saveField_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41c,
                        ASSERT_TYPE_ASSERT,"( saveFields )","%s");
   }
-  if (param_3 == (gentity_s *)0x0) {
+  if (readData == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41d,
                        ASSERT_TYPE_ASSERT,"( readData )","%s");
   }
-  memset(param_3,0,0x5b0);
-  pMVar2 = SaveMemory_GetMemoryFile(param_1);
-  MemFile_ReadData(pMVar2,4,local_res8);
+  memset(readData,0,0x5b0);
+  memFile = SaveMemory_GetMemoryFile(save);
+  MemFile_ReadData(memFile,4,local_res8);
   if (local_res8[0] - 1 < 0x2800) {
-    MemFile_ReadData(pMVar2,(ulonglong)local_res8[0],s_saveTypeFields_scratchBuffer);
+    MemFile_ReadData(memFile,(ulonglong)local_res8[0],s_saveTypeFields_scratchBuffer);
     local_38.m_memFile = (MemoryFile *)0x0;
     local_38.m_bufferUseCount = 0;
     if (8 < local_res8[0]) {
       local_38.m_buffer = s_saveTypeFields_scratchBuffer;
       local_38.m_bufferSize = local_res8[0];
-      GSaveSerialize<1>::SerializeType<gentity_s>(&local_38,param_3);
-      uVar1 = param_2->type;
+      GSaveSerialize<1>::SerializeType<gentity_s>(&local_38,readData);
+      uVar1 = saveFields->type;
       while (uVar1 != 0) {
-        pcVar3 = G_SaveFieldSP_ReadField(param_2,(uchar *)param_3,param_1);
-        if (pcVar3 != (char *)0x0) {
-          uVar1 = param_2->type;
+        pcVar2 = G_SaveFieldSP_ReadField(saveFields,(uchar *)readData,save);
+        if (pcVar2 != (char *)0x0) {
+          uVar1 = saveFields->type;
           while (uVar1 != 0) {
-            G_SaveFieldSP_ClearField(param_2,(uchar *)param_3);
-            uVar1 = param_2[1].type;
-            param_2 = param_2 + 1;
+            G_SaveFieldSP_ClearField(saveFields,(uchar *)readData);
+            uVar1 = saveFields[1].type;
+            saveFields = saveFields + 1;
           }
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14435c350);
         }
-        uVar1 = param_2[1].type;
-        param_2 = param_2 + 1;
+        uVar1 = saveFields[1].type;
+        saveFields = saveFields + 1;
       }
       return;
     }
@@ -3403,93 +3402,93 @@ G_SaveSP_ReadTypeFields<gentity_s,1>(SaveGame *param_1,saveField_t *param_2,gent
 
 void __cdecl
 G_SaveSP_ReadTypeFields<pathnode_dynamic_t,0>
-          (SaveGame *param_1,saveField_t *param_2,pathnode_dynamic_t *param_3)
+          (SaveGame *save,saveField_t *saveFields,pathnode_dynamic_t *readData)
 
 {
   uint uVar1;
-  MemoryFile *pMVar2;
-  char *pcVar3;
-  pathnode_dynamic_t *ppVar4;
-  int *piVar5;
-  uchar *puVar6;
-  longlong lVar7;
-  longlong lVar8;
+  MemoryFile *memFile;
+  char *pcVar2;
+  pathnode_dynamic_t *p;
+  int *piVar3;
+  uchar *p_00;
+  longlong lVar4;
+  longlong lVar5;
   
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41b,
                        ASSERT_TYPE_ASSERT,"( save )","%s");
   }
-  if (param_2 == (saveField_t *)0x0) {
+  if (saveFields == (saveField_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41c,
                        ASSERT_TYPE_ASSERT,"( saveFields )","%s");
   }
-  if (param_3 == (pathnode_dynamic_t *)0x0) {
+  if (readData == (pathnode_dynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41d,
                        ASSERT_TYPE_ASSERT,"( readData )","%s");
   }
-  param_3->pOwners[0].number = 0;
-  param_3->pOwners[0].infoIndex = 0;
-  param_3->pOwners[1].number = 0;
-  param_3->pOwners[1].infoIndex = 0;
-  param_3->iFreeTime[0] = 0;
-  param_3->iFreeTime[1] = 0;
-  param_3->iValidTime[0] = 0;
-  param_3->iValidTime[1] = 0;
-  *(undefined8 *)(param_3->iValidTime + 2) = 0;
-  *(undefined8 *)&param_3->bInactive = 0;
-  *(undefined8 *)((longlong)&param_3->field7_0x24 + 4) = 0;
-  (param_3->field7_0x24).actors.inPlayerLOSTime = 0;
-  pMVar2 = SaveMemory_GetMemoryFile(param_1);
-  if (pMVar2 != (MemoryFile *)0x0) {
-    lVar7 = 2;
-    lVar8 = 2;
-    ppVar4 = param_3;
+  readData->pOwners[0].number = 0;
+  readData->pOwners[0].infoIndex = 0;
+  readData->pOwners[1].number = 0;
+  readData->pOwners[1].infoIndex = 0;
+  readData->iFreeTime[0] = 0;
+  readData->iFreeTime[1] = 0;
+  readData->iValidTime[0] = 0;
+  readData->iValidTime[1] = 0;
+  *(undefined8 *)(readData->iValidTime + 2) = 0;
+  *(undefined8 *)&readData->bInactive = 0;
+  *(undefined8 *)((longlong)&readData->field7_0x24 + 4) = 0;
+  (readData->field7_0x24).actors.inPlayerLOSTime = 0;
+  memFile = SaveMemory_GetMemoryFile(save);
+  if (memFile != (MemoryFile *)0x0) {
+    lVar4 = 2;
+    lVar5 = 2;
+    p = readData;
     do {
-      MemFile_ReadData(pMVar2,4,ppVar4);
-      ppVar4 = (pathnode_dynamic_t *)(ppVar4->pOwners + 1);
-      lVar8 = lVar8 + -1;
-    } while (lVar8 != 0);
-    piVar5 = param_3->iFreeTime;
-    lVar8 = 2;
+      MemFile_ReadData(memFile,4,p);
+      p = (pathnode_dynamic_t *)(p->pOwners + 1);
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
+    piVar3 = readData->iFreeTime;
+    lVar5 = 2;
     do {
-      MemFile_ReadData(pMVar2,4,piVar5);
-      piVar5 = piVar5 + 1;
-      lVar8 = lVar8 + -1;
-    } while (lVar8 != 0);
-    piVar5 = param_3->iValidTime;
-    lVar8 = 3;
+      MemFile_ReadData(memFile,4,piVar3);
+      piVar3 = piVar3 + 1;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
+    piVar3 = readData->iValidTime;
+    lVar5 = 3;
     do {
-      MemFile_ReadData(pMVar2,4,piVar5);
-      piVar5 = piVar5 + 1;
-      lVar8 = lVar8 + -1;
-    } while (lVar8 != 0);
-    MemFile_ReadData(pMVar2,2,&param_3->wLinkCount);
-    MemFile_ReadData(pMVar2,2,&param_3->field4_0x1e);
-    MemFile_ReadData(pMVar2,1,&param_3->bInactive);
-    puVar6 = param_3->wOverlapCount;
+      MemFile_ReadData(memFile,4,piVar3);
+      piVar3 = piVar3 + 1;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
+    MemFile_ReadData(memFile,2,&readData->wLinkCount);
+    MemFile_ReadData(memFile,2,&readData->field4_0x1e);
+    MemFile_ReadData(memFile,1,&readData->bInactive);
+    p_00 = readData->wOverlapCount;
     do {
-      MemFile_ReadData(pMVar2,1,puVar6);
-      puVar6 = puVar6 + 1;
-      lVar7 = lVar7 + -1;
-    } while (lVar7 != 0);
-    MemFile_ReadData(pMVar2,0x10,&param_3->field7_0x24);
-    uVar1 = param_2->type;
+      MemFile_ReadData(memFile,1,p_00);
+      p_00 = p_00 + 1;
+      lVar4 = lVar4 + -1;
+    } while (lVar4 != 0);
+    MemFile_ReadData(memFile,0x10,&readData->field7_0x24);
+    uVar1 = saveFields->type;
     while (uVar1 != 0) {
-      pcVar3 = G_SaveFieldSP_ReadField(param_2,(uchar *)param_3,param_1);
-      if (pcVar3 != (char *)0x0) {
-        uVar1 = param_2->type;
+      pcVar2 = G_SaveFieldSP_ReadField(saveFields,(uchar *)readData,save);
+      if (pcVar2 != (char *)0x0) {
+        uVar1 = saveFields->type;
         while (uVar1 != 0) {
-          G_SaveFieldSP_ClearField(param_2,(uchar *)param_3);
-          uVar1 = param_2[1].type;
-          param_2 = param_2 + 1;
+          G_SaveFieldSP_ClearField(saveFields,(uchar *)readData);
+          uVar1 = saveFields[1].type;
+          saveFields = saveFields + 1;
         }
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14435c350);
       }
-      uVar1 = param_2[1].type;
-      param_2 = param_2 + 1;
+      uVar1 = saveFields[1].type;
+      saveFields = saveFields + 1;
     }
     return;
   }
@@ -3511,10 +3510,10 @@ G_SaveSP_ReadTypeFields<pathnode_dynamic_t,0>
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __thiscall GSaveSP::ScrFreeClientFields(GSaveSP *this,gclient_s *param_1)
+void __thiscall GSaveSP::ScrFreeClientFields(GSaveSP *this,gclient_s *client)
 
 {
-  G_SaveField_FreeFields(s_saveSP_gclientFields,(uchar *)param_1);
+  G_SaveField_FreeFields(s_saveSP_gclientFields,(uchar *)client);
   return;
 }
 
@@ -3536,10 +3535,10 @@ void __thiscall GSaveSP::ScrFreeClientFields(GSaveSP *this,gclient_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GSaveSP::ScrFreeEntityFields(GSaveSP *this,gentity_s *param_1)
+void __thiscall GSaveSP::ScrFreeEntityFields(GSaveSP *this,gentity_s *ent)
 
 {
-  G_SaveField_FreeFields(s_saveSP_gentityGeneralFields,(uchar *)param_1);
+  G_SaveField_FreeFields(s_saveSP_gentityGeneralFields,(uchar *)ent);
   return;
 }
 
@@ -3573,17 +3572,17 @@ void __thiscall GSaveSP::ScrFreeEntityFields(GSaveSP *this,gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_SaveSP_ScrFreeActorFields(actor_s *param_1)
+void __cdecl G_SaveSP_ScrFreeActorFields(actor_s *pActor)
 
 {
   uint uVar1;
   
-  G_SaveField_FreeFields(s_saveSP_actorFields,(uchar *)param_1);
-  if ((param_1->_padding_ != 0) && (uVar1 = 0, level.maxSentients != 0)) {
+  G_SaveField_FreeFields(s_saveSP_actorFields,(uchar *)pActor);
+  if ((pActor->_padding_ != 0) && (uVar1 = 0, level.maxSentients != 0)) {
     do {
       G_SaveField_FreeFields
-                (s_saveSP_sentientInfoFields,(uchar *)((ulonglong)uVar1 * 0x40 + param_1->_padding_)
-                );
+                (s_saveSP_sentientInfoFields,(uchar *)((ulonglong)uVar1 * 0x40 + pActor->_padding_))
+      ;
       uVar1 = uVar1 + 1;
     } while (uVar1 < level.maxSentients);
   }
@@ -3608,10 +3607,10 @@ void __cdecl G_SaveSP_ScrFreeActorFields(actor_s *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall GSaveSP::ScrFreeSentientFields(GSaveSP *this,sentient_s *param_1)
+void __thiscall GSaveSP::ScrFreeSentientFields(GSaveSP *this,sentient_s *sentient)
 
 {
-  G_SaveField_FreeFields(s_saveSP_sentientFields,(uchar *)param_1);
+  G_SaveField_FreeFields(s_saveSP_sentientFields,(uchar *)sentient);
   return;
 }
 
@@ -3622,29 +3621,29 @@ void __thiscall GSaveSP::ScrFreeSentientFields(GSaveSP *this,sentient_s *param_1
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl G_SaveSP_WriteWeapon(Weapon *param_1,MemoryFile *param_2)
+void __cdecl G_SaveSP_WriteWeapon(Weapon *weapon,MemoryFile *memFile)
 
 {
-  uint uVar1;
-  char *pcVar2;
+  uint maxlen;
+  char *psz;
   undefined1 auStackY_248 [32];
   char local_218 [512];
   ulonglong local_18;
   
-  uVar1 = GSave::ms_weaponNameSize;
+  maxlen = GSave::ms_weaponNameSize;
   local_18 = __security_cookie ^ (ulonglong)auStackY_248;
-  if (param_2 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x483,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  if (param_1->weaponIdx == 0) {
+  if (weapon->weaponIdx == 0) {
     if (GSave::ms_weaponNameSize == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_save.h",0x4f,
                          ASSERT_TYPE_ASSERT,"(ms_weaponNameSize != 0)","%s");
     }
-    pcVar2 = "";
+    psz = "";
   }
   else {
     if (GSave::ms_weaponNameSize == 0) {
@@ -3652,9 +3651,9 @@ void __cdecl G_SaveSP_WriteWeapon(Weapon *param_1,MemoryFile *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_save.h",0x4f,
                          ASSERT_TYPE_ASSERT,"(ms_weaponNameSize != 0)","%s");
     }
-    pcVar2 = BG_GetWeaponName(param_1,local_218,0x200);
+    psz = BG_GetWeaponName(weapon,local_218,0x200);
   }
-  G_SaveField_WriteCStyleString(pcVar2,uVar1,param_2);
+  G_SaveField_WriteCStyleString(psz,maxlen,memFile);
   return;
 }
 
@@ -3674,11 +3673,11 @@ Weapon * __cdecl G_SaveSP_ReadWeapon(Weapon *__return_storage_ptr__,SaveGame *pa
   ushort uVar4;
   ushort uVar5;
   undefined4 uVar6;
-  MemoryFile *pMVar7;
-  Weapon *pWVar8;
+  MemoryFile *memFile;
+  Weapon *pWVar7;
+  undefined8 uVar8;
   undefined8 uVar9;
   undefined8 uVar10;
-  undefined8 uVar11;
   undefined1 auStackY_288 [32];
   Weapon local_258;
   char local_218 [512];
@@ -3690,14 +3689,22 @@ Weapon * __cdecl G_SaveSP_ReadWeapon(Weapon *__return_storage_ptr__,SaveGame *pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x496,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  pMVar7 = SaveMemory_GetMemoryFile(param_1);
+  memFile = SaveMemory_GetMemoryFile(param_1);
   if (GSave::ms_weaponNameSize == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_save.h",0x4f,
                        ASSERT_TYPE_ASSERT,"(ms_weaponNameSize != 0)","%s");
   }
-  G_SaveField_ReadCStyleString(local_218,GSave::ms_weaponNameSize,pMVar7);
+  G_SaveField_ReadCStyleString(local_218,GSave::ms_weaponNameSize,memFile);
   if (local_218[0] == '\0') {
+    uVar9._0_1_ = '\0';
+    uVar9._1_1_ = '\0';
+    uVar9._2_1_ = '\0';
+    uVar9._3_1_ = '\0';
+    uVar9._4_1_ = '\0';
+    uVar9._5_1_ = '\0';
+    uVar9._6_1_ = '\0';
+    uVar9._7_1_ = '\0';
     uVar10._0_1_ = '\0';
     uVar10._1_1_ = '\0';
     uVar10._2_1_ = '\0';
@@ -3706,14 +3713,6 @@ Weapon * __cdecl G_SaveSP_ReadWeapon(Weapon *__return_storage_ptr__,SaveGame *pa
     uVar10._5_1_ = '\0';
     uVar10._6_1_ = '\0';
     uVar10._7_1_ = '\0';
-    uVar11._0_1_ = '\0';
-    uVar11._1_1_ = '\0';
-    uVar11._2_1_ = '\0';
-    uVar11._3_1_ = '\0';
-    uVar11._4_1_ = '\0';
-    uVar11._5_1_ = '\0';
-    uVar11._6_1_ = '\0';
-    uVar11._7_1_ = '\0';
     uVar6 = 0;
     __return_storage_ptr__->weaponIdx = 0;
     __return_storage_ptr__->stickerIndices[0] = 0;
@@ -3729,34 +3728,34 @@ Weapon * __cdecl G_SaveSP_ReadWeapon(Weapon *__return_storage_ptr__,SaveGame *pa
     __return_storage_ptr__->weaponAttachments[8] = '\0';
     __return_storage_ptr__->weaponAttachments[9] = '\0';
     *(undefined8 *)(__return_storage_ptr__->weaponAttachments + 10) = 0;
-    uVar9 = 0;
+    uVar8 = 0;
   }
   else {
-    pWVar8 = G_Weapon_GetWeaponForName(&local_258,local_218);
-    uVar3 = pWVar8->stickerIndices[0];
-    uVar4 = pWVar8->stickerIndices[1];
-    uVar5 = pWVar8->stickerIndices[2];
-    uVar9 = *(undefined8 *)(pWVar8->stickerIndices + 3);
-    uVar1 = *(undefined8 *)(pWVar8->weaponAttachments + 2);
-    uVar2 = *(undefined8 *)(pWVar8->weaponAttachments + 10);
-    uVar10 = *(undefined8 *)(pWVar8->attachmentVariationIndices + 5);
-    uVar11 = *(undefined8 *)(pWVar8->attachmentVariationIndices + 0xd);
-    __return_storage_ptr__->weaponIdx = pWVar8->weaponIdx;
+    pWVar7 = G_Weapon_GetWeaponForName(&local_258,local_218);
+    uVar3 = pWVar7->stickerIndices[0];
+    uVar4 = pWVar7->stickerIndices[1];
+    uVar5 = pWVar7->stickerIndices[2];
+    uVar8 = *(undefined8 *)(pWVar7->stickerIndices + 3);
+    uVar1 = *(undefined8 *)(pWVar7->weaponAttachments + 2);
+    uVar2 = *(undefined8 *)(pWVar7->weaponAttachments + 10);
+    uVar9 = *(undefined8 *)(pWVar7->attachmentVariationIndices + 5);
+    uVar10 = *(undefined8 *)(pWVar7->attachmentVariationIndices + 0xd);
+    __return_storage_ptr__->weaponIdx = pWVar7->weaponIdx;
     __return_storage_ptr__->stickerIndices[0] = uVar3;
     __return_storage_ptr__->stickerIndices[1] = uVar4;
     __return_storage_ptr__->stickerIndices[2] = uVar5;
-    *(undefined8 *)(__return_storage_ptr__->stickerIndices + 3) = uVar9;
+    *(undefined8 *)(__return_storage_ptr__->stickerIndices + 3) = uVar8;
     *(undefined8 *)(__return_storage_ptr__->weaponAttachments + 2) = uVar1;
     *(undefined8 *)(__return_storage_ptr__->weaponAttachments + 10) = uVar2;
-    uVar9 = *(undefined8 *)(pWVar8->attachmentVariationIndices + 0x15);
-    uVar6._0_1_ = pWVar8->weaponCamo;
-    uVar6._1_1_ = pWVar8->weaponLootId;
-    uVar6._2_1_ = pWVar8->scopeVariation;
-    uVar6._3_1_ = pWVar8->visualAttachmentHighAddr;
+    uVar8 = *(undefined8 *)(pWVar7->attachmentVariationIndices + 0x15);
+    uVar6._0_1_ = pWVar7->weaponCamo;
+    uVar6._1_1_ = pWVar7->weaponLootId;
+    uVar6._2_1_ = pWVar7->scopeVariation;
+    uVar6._3_1_ = pWVar7->visualAttachmentHighAddr;
   }
-  *(undefined8 *)(__return_storage_ptr__->attachmentVariationIndices + 5) = uVar10;
-  *(undefined8 *)(__return_storage_ptr__->attachmentVariationIndices + 0xd) = uVar11;
-  *(undefined8 *)(__return_storage_ptr__->attachmentVariationIndices + 0x15) = uVar9;
+  *(undefined8 *)(__return_storage_ptr__->attachmentVariationIndices + 5) = uVar9;
+  *(undefined8 *)(__return_storage_ptr__->attachmentVariationIndices + 0xd) = uVar10;
+  *(undefined8 *)(__return_storage_ptr__->attachmentVariationIndices + 0x15) = uVar8;
   __return_storage_ptr__->weaponCamo = (char)uVar6;
   __return_storage_ptr__->weaponLootId = (char)((uint)uVar6 >> 8);
   __return_storage_ptr__->scopeVariation = (char)((uint)uVar6 >> 0x10);
@@ -3777,7 +3776,7 @@ Weapon * __cdecl G_SaveSP_ReadWeapon(Weapon *__return_storage_ptr__,SaveGame *pa
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl G_SaveSP_WriteClient(gclient_s *param_1,MemoryFile *param_2)
+void __cdecl G_SaveSP_WriteClient(gclient_s *cl,MemoryFile *memFile)
 
 {
   saveField_t *psVar1;
@@ -3788,12 +3787,12 @@ void __cdecl G_SaveSP_WriteClient(gclient_s *param_1,MemoryFile *param_2)
   
   Mem_LargeLocal::Mem_LargeLocal(&local_48,0xfc50,"gclient_t saveClient");
   Sys_ProfBeginNamedEvent(0xffffa500,"G_SaveSP_WriteClient");
-  if (param_2 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x4a5,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  memcpy(local_48.m_ptr,param_1,0xfc50);
+  memcpy(local_48.m_ptr,cl,0xfc50);
   ((local_48.m_ptr)->pe).eventSequence = 0;
   ((local_48.m_ptr)->pe).events[0].eventType = 0;
   *(undefined8 *)&((local_48.m_ptr)->pe).events[0].eventParm = 0;
@@ -3814,7 +3813,7 @@ void __cdecl G_SaveSP_WriteClient(gclient_s *param_1,MemoryFile *param_2)
   Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteClient_Fixup");
   psVar2 = s_saveSP_gclientFields;
   do {
-    G_SaveFieldSP_WriteFixupField(psVar2,local_48.m_ptr,(uchar *)param_1);
+    G_SaveFieldSP_WriteFixupField(psVar2,local_48.m_ptr,(uchar *)cl);
     psVar1 = psVar2 + 1;
     psVar2 = psVar2 + 1;
   } while (psVar1->type != 0);
@@ -3822,29 +3821,29 @@ void __cdecl G_SaveSP_WriteClient(gclient_s *param_1,MemoryFile *param_2)
   local_60.m_buffer = (char *)0x0;
   local_60.m_bufferSize = 0;
   local_60.m_bufferUseCount = 0;
-  if (param_2 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\serialize\\g_save_serialize.h",
                        0x3a,ASSERT_TYPE_ASSERT,"( memFile != nullptr )","%s");
   }
-  local_60.m_memFile = param_2;
+  local_60.m_memFile = memFile;
   GSaveSerialize<2>::SerializeType<gclient_s>(&local_60,local_48.m_ptr);
   Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteClient_Fields");
   psVar2 = s_saveSP_gclientFields;
   do {
-    G_SaveFieldSP_WriteField(psVar2,(uchar *)param_1,param_2);
+    G_SaveFieldSP_WriteField(psVar2,(uchar *)cl,memFile);
     psVar1 = psVar2 + 1;
     psVar2 = psVar2 + 1;
   } while (psVar1->type != 0);
   Sys_ProfEndNamedEvent();
-  MemFile_WriteData(param_2,8,&(param_1->sess).cmd);
-  G_SaveSP_WriteWeapon(&(param_1->sess).cmd.weapon,param_2);
-  G_SaveSP_WriteWeapon(&(param_1->sess).cmd.offHand,param_2);
-  local_res8[0] = CONCAT31(local_res8[0]._1_3_,(param_1->sess).cmd.isAlternate);
-  MemFile_WriteData(param_2,1,local_res8);
-  local_res8[0] = (param_1->sess).maxHealth;
-  MemFile_WriteData(param_2,4,local_res8);
-  MemFile_WriteFloat(param_2,(param_1->sess).moveSpeedScaleMultiplier);
+  MemFile_WriteData(memFile,8,&(cl->sess).cmd);
+  G_SaveSP_WriteWeapon(&(cl->sess).cmd.weapon,memFile);
+  G_SaveSP_WriteWeapon(&(cl->sess).cmd.offHand,memFile);
+  local_res8[0] = CONCAT31(local_res8[0]._1_3_,(cl->sess).cmd.isAlternate);
+  MemFile_WriteData(memFile,1,local_res8);
+  local_res8[0] = (cl->sess).maxHealth;
+  MemFile_WriteData(memFile,4,local_res8);
+  MemFile_WriteFloat(memFile,(cl->sess).moveSpeedScaleMultiplier);
   Sys_ProfEndNamedEvent();
   Mem_LargeLocal::~Mem_LargeLocal(&local_48);
   return;
@@ -3863,7 +3862,7 @@ void __cdecl G_SaveSP_WriteClient(gclient_s *param_1,MemoryFile *param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 
-void __cdecl G_SaveSP_ReadClient(gclient_s *param_1,SaveGame *param_2)
+void __cdecl G_SaveSP_ReadClient(gclient_s *client,SaveGame *save)
 
 {
   undefined8 uVar1;
@@ -3884,44 +3883,44 @@ void __cdecl G_SaveSP_ReadClient(gclient_s *param_1,SaveGame *param_2)
   uchar uVar16;
   char *pcVar17;
   Weapon *pWVar18;
-  saveField_t *psVar19;
-  float fVar20;
+  saveField_t *field;
+  float fVar19;
   int local_res8 [2];
   GSaveSerialize<0> local_78;
   Weapon local_60;
   
-  if (param_1 == (gclient_s *)0x0) {
+  if (client == (gclient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x4fc,
                        ASSERT_TYPE_ASSERT,"( client )","%s");
   }
-  if (param_2 != (SaveGame *)0x0) {
-    memset(param_1,0,0xfc50);
-    local_78.m_memFile = SaveMemory_GetMemoryFile(param_2);
+  if (save != (SaveGame *)0x0) {
+    memset(client,0,0xfc50);
+    local_78.m_memFile = SaveMemory_GetMemoryFile(save);
     local_78.m_buffer = (char *)0x0;
     local_78.m_bufferSize = 0;
     local_78.m_bufferUseCount = 0;
     if (local_78.m_memFile != (MemoryFile *)0x0) {
-      GSaveSerialize<0>::SerializeType<gclient_s>(&local_78,param_1);
+      GSaveSerialize<0>::SerializeType<gclient_s>(&local_78,client);
       psVar8 = s_saveSP_gclientFields;
-      psVar19 = s_saveSP_gclientFields;
+      field = s_saveSP_gclientFields;
       do {
-        pcVar17 = G_SaveFieldSP_ReadField(psVar19,(uchar *)param_1,param_2);
+        pcVar17 = G_SaveFieldSP_ReadField(field,(uchar *)client,save);
         if (pcVar17 != (char *)0x0) {
           uVar2 = psVar8->type;
           while (uVar2 != 0) {
-            G_SaveFieldSP_ClearField(psVar19,(uchar *)param_1);
-            uVar2 = psVar19[1].type;
-            psVar19 = psVar19 + 1;
+            G_SaveFieldSP_ClearField(field,(uchar *)client);
+            uVar2 = field[1].type;
+            field = field + 1;
           }
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14435add0);
         }
-        psVar9 = psVar19 + 1;
-        psVar8 = psVar19 + 1;
-        psVar19 = psVar19 + 1;
+        psVar9 = field + 1;
+        psVar8 = field + 1;
+        field = field + 1;
       } while (psVar9->type != 0);
-      SaveMemory_LoadRead(&(param_1->sess).cmd,8,param_2);
-      pWVar18 = G_SaveSP_ReadWeapon(&local_60,param_2);
+      SaveMemory_LoadRead(&(client->sess).cmd,8,save);
+      pWVar18 = G_SaveSP_ReadWeapon(&local_60,save);
       uVar13 = pWVar18->weaponCamo;
       uVar14 = pWVar18->weaponLootId;
       uVar15 = pWVar18->scopeVariation;
@@ -3935,21 +3934,21 @@ void __cdecl G_SaveSP_ReadClient(gclient_s *param_1,SaveGame *param_2)
       uVar3 = *(undefined8 *)(pWVar18->attachmentVariationIndices + 5);
       uVar4 = *(undefined8 *)(pWVar18->attachmentVariationIndices + 0xd);
       uVar1 = *(undefined8 *)(pWVar18->attachmentVariationIndices + 0x15);
-      (param_1->sess).cmd.weapon.weaponIdx = pWVar18->weaponIdx;
-      (param_1->sess).cmd.weapon.stickerIndices[0] = uVar10;
-      (param_1->sess).cmd.weapon.stickerIndices[1] = uVar11;
-      (param_1->sess).cmd.weapon.stickerIndices[2] = uVar12;
-      *(undefined8 *)((param_1->sess).cmd.weapon.stickerIndices + 3) = uVar5;
-      *(undefined8 *)((param_1->sess).cmd.weapon.weaponAttachments + 2) = uVar6;
-      *(undefined8 *)((param_1->sess).cmd.weapon.weaponAttachments + 10) = uVar7;
-      *(undefined8 *)((param_1->sess).cmd.weapon.attachmentVariationIndices + 5) = uVar3;
-      *(undefined8 *)((param_1->sess).cmd.weapon.attachmentVariationIndices + 0xd) = uVar4;
-      *(undefined8 *)((param_1->sess).cmd.weapon.attachmentVariationIndices + 0x15) = uVar1;
-      (param_1->sess).cmd.weapon.weaponCamo = uVar13;
-      (param_1->sess).cmd.weapon.weaponLootId = uVar14;
-      (param_1->sess).cmd.weapon.scopeVariation = uVar15;
-      (param_1->sess).cmd.weapon.visualAttachmentHighAddr = uVar16;
-      pWVar18 = G_SaveSP_ReadWeapon(&local_60,param_2);
+      (client->sess).cmd.weapon.weaponIdx = pWVar18->weaponIdx;
+      (client->sess).cmd.weapon.stickerIndices[0] = uVar10;
+      (client->sess).cmd.weapon.stickerIndices[1] = uVar11;
+      (client->sess).cmd.weapon.stickerIndices[2] = uVar12;
+      *(undefined8 *)((client->sess).cmd.weapon.stickerIndices + 3) = uVar5;
+      *(undefined8 *)((client->sess).cmd.weapon.weaponAttachments + 2) = uVar6;
+      *(undefined8 *)((client->sess).cmd.weapon.weaponAttachments + 10) = uVar7;
+      *(undefined8 *)((client->sess).cmd.weapon.attachmentVariationIndices + 5) = uVar3;
+      *(undefined8 *)((client->sess).cmd.weapon.attachmentVariationIndices + 0xd) = uVar4;
+      *(undefined8 *)((client->sess).cmd.weapon.attachmentVariationIndices + 0x15) = uVar1;
+      (client->sess).cmd.weapon.weaponCamo = uVar13;
+      (client->sess).cmd.weapon.weaponLootId = uVar14;
+      (client->sess).cmd.weapon.scopeVariation = uVar15;
+      (client->sess).cmd.weapon.visualAttachmentHighAddr = uVar16;
+      pWVar18 = G_SaveSP_ReadWeapon(&local_60,save);
       uVar13 = pWVar18->weaponCamo;
       uVar14 = pWVar18->weaponLootId;
       uVar15 = pWVar18->scopeVariation;
@@ -3963,26 +3962,26 @@ void __cdecl G_SaveSP_ReadClient(gclient_s *param_1,SaveGame *param_2)
       uVar3 = *(undefined8 *)(pWVar18->attachmentVariationIndices + 5);
       uVar4 = *(undefined8 *)(pWVar18->attachmentVariationIndices + 0xd);
       uVar1 = *(undefined8 *)(pWVar18->attachmentVariationIndices + 0x15);
-      (param_1->sess).cmd.offHand.weaponIdx = pWVar18->weaponIdx;
-      (param_1->sess).cmd.offHand.stickerIndices[0] = uVar10;
-      (param_1->sess).cmd.offHand.stickerIndices[1] = uVar11;
-      (param_1->sess).cmd.offHand.stickerIndices[2] = uVar12;
-      *(undefined8 *)((param_1->sess).cmd.offHand.stickerIndices + 3) = uVar5;
-      *(undefined8 *)((param_1->sess).cmd.offHand.weaponAttachments + 2) = uVar6;
-      *(undefined8 *)((param_1->sess).cmd.offHand.weaponAttachments + 10) = uVar7;
-      *(undefined8 *)((param_1->sess).cmd.offHand.attachmentVariationIndices + 5) = uVar3;
-      *(undefined8 *)((param_1->sess).cmd.offHand.attachmentVariationIndices + 0xd) = uVar4;
-      *(undefined8 *)((param_1->sess).cmd.offHand.attachmentVariationIndices + 0x15) = uVar1;
-      (param_1->sess).cmd.offHand.weaponCamo = uVar13;
-      (param_1->sess).cmd.offHand.weaponLootId = uVar14;
-      (param_1->sess).cmd.offHand.scopeVariation = uVar15;
-      (param_1->sess).cmd.offHand.visualAttachmentHighAddr = uVar16;
-      MemFile_ReadData(&param_2->memFile,1,local_res8);
-      (param_1->sess).cmd.isAlternate = local_res8[0]._0_1_;
-      MemFile_ReadData(&param_2->memFile,4,local_res8);
-      (param_1->sess).maxHealth = local_res8[0];
-      fVar20 = MemFile_ReadFloat(&param_2->memFile);
-      (param_1->sess).moveSpeedScaleMultiplier = fVar20;
+      (client->sess).cmd.offHand.weaponIdx = pWVar18->weaponIdx;
+      (client->sess).cmd.offHand.stickerIndices[0] = uVar10;
+      (client->sess).cmd.offHand.stickerIndices[1] = uVar11;
+      (client->sess).cmd.offHand.stickerIndices[2] = uVar12;
+      *(undefined8 *)((client->sess).cmd.offHand.stickerIndices + 3) = uVar5;
+      *(undefined8 *)((client->sess).cmd.offHand.weaponAttachments + 2) = uVar6;
+      *(undefined8 *)((client->sess).cmd.offHand.weaponAttachments + 10) = uVar7;
+      *(undefined8 *)((client->sess).cmd.offHand.attachmentVariationIndices + 5) = uVar3;
+      *(undefined8 *)((client->sess).cmd.offHand.attachmentVariationIndices + 0xd) = uVar4;
+      *(undefined8 *)((client->sess).cmd.offHand.attachmentVariationIndices + 0x15) = uVar1;
+      (client->sess).cmd.offHand.weaponCamo = uVar13;
+      (client->sess).cmd.offHand.weaponLootId = uVar14;
+      (client->sess).cmd.offHand.scopeVariation = uVar15;
+      (client->sess).cmd.offHand.visualAttachmentHighAddr = uVar16;
+      MemFile_ReadData(&save->memFile,1,local_res8);
+      (client->sess).cmd.isAlternate = local_res8[0]._0_1_;
+      MemFile_ReadData(&save->memFile,4,local_res8);
+      (client->sess).maxHealth = local_res8[0];
+      fVar19 = MemFile_ReadFloat(&save->memFile);
+      (client->sess).moveSpeedScaleMultiplier = fVar19;
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -4012,11 +4011,11 @@ void __cdecl G_SaveSP_ReadClient(gclient_s *param_1,SaveGame *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_SaveSP_WriteVehicleStruct(MemoryFile *param_1,saveField_t *param_2,Vehicle *param_3)
+void __cdecl G_SaveSP_WriteVehicleStruct(MemoryFile *memFile,saveField_t *saveFields,Vehicle *veh)
 
 {
   Sys_ProfBeginNamedEvent(0xffffa500,"G_SaveSP_WriteVehicleStruct");
-  G_SaveSP_WriteTypeFields<Vehicle,2>(param_1,param_2,param_3);
+  G_SaveSP_WriteTypeFields<Vehicle,2>(memFile,saveFields,veh);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -4039,49 +4038,49 @@ void __cdecl G_SaveSP_WriteVehicleStruct(MemoryFile *param_1,saveField_t *param_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_SaveSP_ReadVehicleStruct(SaveGame *param_1,saveField_t *param_2,Vehicle *param_3)
+void __cdecl G_SaveSP_ReadVehicleStruct(SaveGame *save,saveField_t *saveFields,Vehicle *veh)
 
 {
   uint uVar1;
   char *pcVar2;
   GSaveSerialize<0> local_28;
   
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41b,
                        ASSERT_TYPE_ASSERT,"( save )","%s");
   }
-  if (param_2 == (saveField_t *)0x0) {
+  if (saveFields == (saveField_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41c,
                        ASSERT_TYPE_ASSERT,"( saveFields )","%s");
   }
-  if (param_3 == (Vehicle *)0x0) {
+  if (veh == (Vehicle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41d,
                        ASSERT_TYPE_ASSERT,"( readData )","%s");
   }
-  memset(param_3,0,0x8c8);
-  local_28.m_memFile = SaveMemory_GetMemoryFile(param_1);
+  memset(veh,0,0x8c8);
+  local_28.m_memFile = SaveMemory_GetMemoryFile(save);
   local_28.m_buffer = (char *)0x0;
   local_28.m_bufferSize = 0;
   local_28.m_bufferUseCount = 0;
   if (local_28.m_memFile != (MemoryFile *)0x0) {
-    GSaveSerialize<0>::SerializeType<Vehicle>(&local_28,param_3);
-    uVar1 = param_2->type;
+    GSaveSerialize<0>::SerializeType<Vehicle>(&local_28,veh);
+    uVar1 = saveFields->type;
     while (uVar1 != 0) {
-      pcVar2 = G_SaveFieldSP_ReadField(param_2,(uchar *)param_3,param_1);
+      pcVar2 = G_SaveFieldSP_ReadField(saveFields,(uchar *)veh,save);
       if (pcVar2 != (char *)0x0) {
-        uVar1 = param_2->type;
+        uVar1 = saveFields->type;
         while (uVar1 != 0) {
-          G_SaveFieldSP_ClearField(param_2,(uchar *)param_3);
-          uVar1 = param_2[1].type;
-          param_2 = param_2 + 1;
+          G_SaveFieldSP_ClearField(saveFields,(uchar *)veh);
+          uVar1 = saveFields[1].type;
+          saveFields = saveFields + 1;
         }
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14435c350);
       }
-      uVar1 = param_2[1].type;
-      param_2 = param_2 + 1;
+      uVar1 = saveFields[1].type;
+      saveFields = saveFields + 1;
     }
     return;
   }
@@ -4097,13 +4096,13 @@ void __cdecl G_SaveSP_ReadVehicleStruct(SaveGame *param_1,saveField_t *param_2,V
 
 void __cdecl
 G_SaveSP_WriteTurretStructs
-          (MemoryFile *param_1,saveField_t *param_2,GTurretData *param_3,saveField_t *param_4,
-          GTurretDataSP *param_5)
+          (MemoryFile *memFile,saveField_t *turretFields,GTurretData *turret,
+          saveField_t *turretSpFields,GTurretDataSP *turretSp)
 
 {
   Sys_ProfBeginNamedEvent(0xffffa500,"G_SaveSP_WriteTurretStructs");
-  G_SaveSP_WriteTypeFields<GTurretData,2>(param_1,param_2,param_3);
-  G_SaveSP_WriteTypeFields<GTurretDataSP,2>(param_1,param_4,param_5);
+  G_SaveSP_WriteTypeFields<GTurretData,2>(memFile,turretFields,turret);
+  G_SaveSP_WriteTypeFields<GTurretDataSP,2>(memFile,turretSpFields,turretSp);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -4115,52 +4114,52 @@ G_SaveSP_WriteTurretStructs
 
 void __cdecl
 G_SaveSP_ReadTurretStructs
-          (SaveGame *param_1,saveField_t *param_2,GTurretData *param_3,saveField_t *param_4,
-          GTurretDataSP *param_5)
+          (SaveGame *save,saveField_t *turretFields,GTurretData *turret,saveField_t *turretSpFields,
+          GTurretDataSP *turretSp)
 
 {
   uint uVar1;
   char *pcVar2;
   GSaveSerialize<0> local_38;
   
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41b,
                        ASSERT_TYPE_ASSERT,"( save )","%s");
   }
-  if (param_2 == (saveField_t *)0x0) {
+  if (turretFields == (saveField_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41c,
                        ASSERT_TYPE_ASSERT,"( saveFields )","%s");
   }
-  if (param_3 == (GTurretData *)0x0) {
+  if (turret == (GTurretData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41d,
                        ASSERT_TYPE_ASSERT,"( readData )","%s");
   }
-  memset(param_3,0,0xf0);
-  local_38.m_memFile = SaveMemory_GetMemoryFile(param_1);
+  memset(turret,0,0xf0);
+  local_38.m_memFile = SaveMemory_GetMemoryFile(save);
   local_38.m_buffer = (char *)0x0;
   local_38.m_bufferSize = 0;
   local_38.m_bufferUseCount = 0;
   if (local_38.m_memFile != (MemoryFile *)0x0) {
-    GSaveSerialize<0>::SerializeType<GTurretData>(&local_38,param_3);
-    uVar1 = param_2->type;
+    GSaveSerialize<0>::SerializeType<GTurretData>(&local_38,turret);
+    uVar1 = turretFields->type;
     while (uVar1 != 0) {
-      pcVar2 = G_SaveFieldSP_ReadField(param_2,(uchar *)param_3,param_1);
+      pcVar2 = G_SaveFieldSP_ReadField(turretFields,(uchar *)turret,save);
       if (pcVar2 != (char *)0x0) {
-        uVar1 = param_2->type;
+        uVar1 = turretFields->type;
         while (uVar1 != 0) {
-          G_SaveFieldSP_ClearField(param_2,(uchar *)param_3);
-          uVar1 = param_2[1].type;
-          param_2 = param_2 + 1;
+          G_SaveFieldSP_ClearField(turretFields,(uchar *)turret);
+          uVar1 = turretFields[1].type;
+          turretFields = turretFields + 1;
         }
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14435c350);
       }
-      uVar1 = param_2[1].type;
-      param_2 = param_2 + 1;
+      uVar1 = turretFields[1].type;
+      turretFields = turretFields + 1;
     }
-    G_SaveSP_ReadTypeFields<GTurretDataSP,0>(param_1,param_4,param_5);
+    G_SaveSP_ReadTypeFields<GTurretDataSP,0>(save,turretSpFields,turretSp);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -4175,7 +4174,8 @@ G_SaveSP_ReadTurretStructs
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-G_SaveSP_WriteSentientInfoArray(MemoryFile *param_1,sentient_info_t *param_2,uint param_3)
+G_SaveSP_WriteSentientInfoArray
+          (MemoryFile *memFile,sentient_info_t *sentientInfoArray,uint sentientInfoCount)
 
 {
   saveField_t *psVar1;
@@ -4196,88 +4196,88 @@ G_SaveSP_WriteSentientInfoArray(MemoryFile *param_1,sentient_info_t *param_2,uin
   
   local_98 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_e8;
-  uVar3 = (ulonglong)param_3;
-  if (param_2 == (sentient_info_t *)0x0) {
+  uVar3 = (ulonglong)sentientInfoCount;
+  if (sentientInfoArray == (sentient_info_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x578,
                        ASSERT_TYPE_ASSERT,"( sentientInfoArray )","%s");
   }
   Sys_ProfBeginNamedEvent(0xffffa500,"G_SaveSP_WriteSentientInfoArray");
-  local_b8[0] = param_3;
-  MemFile_WriteData(param_1,4,local_b8);
-  if (param_3 != 0) {
+  local_b8[0] = sentientInfoCount;
+  MemFile_WriteData(memFile,4,local_b8);
+  if (sentientInfoCount != 0) {
     do {
       Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteTypeFields");
-      if (param_1 == (MemoryFile *)0x0) {
+      if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c6,
                            ASSERT_TYPE_ASSERT,"( memFile )","%s");
       }
-      if (param_2 == (sentient_info_t *)0x0) {
+      if (sentientInfoArray == (sentient_info_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c8,
                            ASSERT_TYPE_ASSERT,"( writeData )","%s");
       }
-      local_88._0_1_ = (param_2->VisCache).bVisible;
-      local_88._1_1_ = (param_2->VisCache).bObscured;
-      local_88._2_1_ = (param_2->VisCache).bPeripherallyVisible;
-      local_88._3_1_ = (param_2->VisCache).field_0x3;
-      local_88._4_4_ = (param_2->VisCache).iLastUpdateTime;
-      uStack_80._0_4_ = (param_2->VisCache).iLastVisTime;
-      uStack_80._4_4_ = (param_2->VisCache).iFirstVisTime;
-      uStack_78._0_4_ = param_2->iLastAttackMeTime;
-      uStack_78._4_4_ = param_2->lastKnownPosTime;
-      uStack_70._0_4_ = param_2->attackTime;
-      uStack_70._4_4_ = param_2->threatSight;
-      local_68 = *(undefined8 *)&param_2->vLastKnownLocalPos;
-      uStack_60 = *(undefined8 *)((longlong)&param_2->vLastKnownLocalPos + 8);
-      ppStack_58 = param_2->pLastKnownNode;
-      uStack_50._0_2_ = (param_2->lastKnownTacPoint).m_PointID;
-      uStack_50._2_1_ = (param_2->lastKnownTacPoint).m_GraphIDPlusOne;
-      uStack_50._3_1_ = (param_2->lastKnownTacPoint).field_0x3;
-      uStack_50._4_1_ = param_2->surprised;
-      uStack_50._5_1_ = param_2->lastKnownReason;
-      uStack_50._6_2_ = param_2->lastKnownGroundEntNum;
+      local_88._0_1_ = (sentientInfoArray->VisCache).bVisible;
+      local_88._1_1_ = (sentientInfoArray->VisCache).bObscured;
+      local_88._2_1_ = (sentientInfoArray->VisCache).bPeripherallyVisible;
+      local_88._3_1_ = (sentientInfoArray->VisCache).field_0x3;
+      local_88._4_4_ = (sentientInfoArray->VisCache).iLastUpdateTime;
+      uStack_80._0_4_ = (sentientInfoArray->VisCache).iLastVisTime;
+      uStack_80._4_4_ = (sentientInfoArray->VisCache).iFirstVisTime;
+      uStack_78._0_4_ = sentientInfoArray->iLastAttackMeTime;
+      uStack_78._4_4_ = sentientInfoArray->lastKnownPosTime;
+      uStack_70._0_4_ = sentientInfoArray->attackTime;
+      uStack_70._4_4_ = sentientInfoArray->threatSight;
+      local_68 = *(undefined8 *)&sentientInfoArray->vLastKnownLocalPos;
+      uStack_60 = *(undefined8 *)((longlong)&sentientInfoArray->vLastKnownLocalPos + 8);
+      ppStack_58 = sentientInfoArray->pLastKnownNode;
+      uStack_50._0_2_ = (sentientInfoArray->lastKnownTacPoint).m_PointID;
+      uStack_50._2_1_ = (sentientInfoArray->lastKnownTacPoint).m_GraphIDPlusOne;
+      uStack_50._3_1_ = (sentientInfoArray->lastKnownTacPoint).field_0x3;
+      uStack_50._4_1_ = sentientInfoArray->surprised;
+      uStack_50._5_1_ = sentientInfoArray->lastKnownReason;
+      uStack_50._6_2_ = sentientInfoArray->lastKnownGroundEntNum;
       Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteSerialize Fixup");
       psVar2 = s_saveSP_sentientInfoFields;
       do {
-        G_SaveFieldSP_WriteFixupField(psVar2,(uchar *)&local_88,(uchar *)param_2);
+        G_SaveFieldSP_WriteFixupField(psVar2,(uchar *)&local_88,(uchar *)sentientInfoArray);
         psVar1 = psVar2 + 1;
         psVar2 = psVar2 + 1;
       } while (psVar1->type != 0);
       Sys_ProfEndNamedEvent();
-      if (param_1 == (MemoryFile *)0x0) {
+      if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\serialize\\g_save_serialize.h"
                            ,0x3a,ASSERT_TYPE_ASSERT,"( memFile != nullptr )","%s");
       }
-      MemFile_WriteData(param_1,1,&local_88);
-      MemFile_WriteData(param_1,1,(void *)((longlong)&local_88 + 1));
-      MemFile_WriteData(param_1,1,(void *)((longlong)&local_88 + 2));
-      MemFile_WriteData(param_1,4,(void *)((longlong)&local_88 + 4));
-      MemFile_WriteData(param_1,4,&uStack_80);
-      MemFile_WriteData(param_1,4,(void *)((longlong)&uStack_80 + 4));
-      MemFile_WriteData(param_1,4,&uStack_78);
-      MemFile_WriteData(param_1,4,(void *)((longlong)&uStack_78 + 4));
-      MemFile_WriteData(param_1,4,&uStack_70);
-      MemFile_WriteData(param_1,4,(void *)((longlong)&uStack_70 + 4));
-      MemFile_WriteData(param_1,0xc,&local_68);
-      MemFile_WriteData(param_1,4,&ppStack_58);
-      MemFile_WriteData(param_1,2,&uStack_50);
-      MemFile_WriteData(param_1,1,(void *)((longlong)&uStack_50 + 2));
-      MemFile_WriteData(param_1,1,(void *)((longlong)&uStack_50 + 4));
-      MemFile_WriteData(param_1,1,(void *)((longlong)&uStack_50 + 5));
-      MemFile_WriteData(param_1,2,(void *)((longlong)&uStack_50 + 6));
+      MemFile_WriteData(memFile,1,&local_88);
+      MemFile_WriteData(memFile,1,(void *)((longlong)&local_88 + 1));
+      MemFile_WriteData(memFile,1,(void *)((longlong)&local_88 + 2));
+      MemFile_WriteData(memFile,4,(void *)((longlong)&local_88 + 4));
+      MemFile_WriteData(memFile,4,&uStack_80);
+      MemFile_WriteData(memFile,4,(void *)((longlong)&uStack_80 + 4));
+      MemFile_WriteData(memFile,4,&uStack_78);
+      MemFile_WriteData(memFile,4,(void *)((longlong)&uStack_78 + 4));
+      MemFile_WriteData(memFile,4,&uStack_70);
+      MemFile_WriteData(memFile,4,(void *)((longlong)&uStack_70 + 4));
+      MemFile_WriteData(memFile,0xc,&local_68);
+      MemFile_WriteData(memFile,4,&ppStack_58);
+      MemFile_WriteData(memFile,2,&uStack_50);
+      MemFile_WriteData(memFile,1,(void *)((longlong)&uStack_50 + 2));
+      MemFile_WriteData(memFile,1,(void *)((longlong)&uStack_50 + 4));
+      MemFile_WriteData(memFile,1,(void *)((longlong)&uStack_50 + 5));
+      MemFile_WriteData(memFile,2,(void *)((longlong)&uStack_50 + 6));
       Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteSerialize Fields");
       psVar2 = s_saveSP_sentientInfoFields;
       do {
-        G_SaveFieldSP_WriteField(psVar2,(uchar *)param_2,param_1);
+        G_SaveFieldSP_WriteField(psVar2,(uchar *)sentientInfoArray,memFile);
         psVar1 = psVar2 + 1;
         psVar2 = psVar2 + 1;
       } while (psVar1->type != 0);
       Sys_ProfEndNamedEvent();
       Sys_ProfEndNamedEvent();
-      param_2 = param_2 + 1;
+      sentientInfoArray = sentientInfoArray + 1;
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
@@ -4316,99 +4316,100 @@ G_SaveSP_WriteSentientInfoArray(MemoryFile *param_1,sentient_info_t *param_2,uin
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 void __cdecl
-G_SaveSP_ReadSentientInfoArray(SaveGame *param_1,MemoryFile *param_2,sentient_info_t *param_3)
+G_SaveSP_ReadSentientInfoArray
+          (SaveGame *save,MemoryFile *memFile,sentient_info_t *sentientInfoArray)
 
 {
-  vis_cache_t *pvVar1;
-  uint uVar2;
+  vis_cache_t *base;
+  uint uVar1;
+  saveField_t *psVar2;
   saveField_t *psVar3;
-  saveField_t *psVar4;
-  MemoryFile *pMVar5;
-  char *pcVar6;
-  saveField_t *psVar7;
-  ulonglong uVar8;
-  bool *pbVar9;
+  MemoryFile *memFile_00;
+  char *pcVar4;
+  saveField_t *field;
+  ulonglong uVar5;
+  bool *p;
   uint local_res18 [2];
   
-  if (param_3 == (sentient_info_t *)0x0) {
+  if (sentientInfoArray == (sentient_info_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x589,
                        ASSERT_TYPE_ASSERT,"( sentientInfoArray )","%s");
   }
-  MemFile_ReadData(param_2,4,local_res18);
-  uVar8 = (ulonglong)local_res18[0];
+  MemFile_ReadData(memFile,4,local_res18);
+  uVar5 = (ulonglong)local_res18[0];
   if (local_res18[0] != level.maxSentients) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14435aea0);
   }
   if (local_res18[0] != 0) {
-    pbVar9 = &(param_3->VisCache).bPeripherallyVisible;
+    p = &(sentientInfoArray->VisCache).bPeripherallyVisible;
     do {
-      if (param_1 == (SaveGame *)0x0) {
+      if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41b,
                            ASSERT_TYPE_ASSERT,"( save )","%s");
       }
-      pvVar1 = (vis_cache_t *)(pbVar9 + -2);
-      if (pvVar1 == (vis_cache_t *)0x0) {
+      base = (vis_cache_t *)(p + -2);
+      if (base == (vis_cache_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41d,
                            ASSERT_TYPE_ASSERT,"( readData )","%s");
       }
-      pvVar1->bVisible = false;
-      pvVar1->bObscured = false;
-      pvVar1->bPeripherallyVisible = false;
-      pvVar1->field_0x3 = 0;
-      pvVar1->iLastUpdateTime = 0;
-      *(undefined8 *)(pbVar9 + 6) = 0;
-      *(undefined8 *)(pbVar9 + 0xe) = 0;
-      *(undefined8 *)(pbVar9 + 0x16) = 0;
-      *(undefined8 *)(pbVar9 + 0x1e) = 0;
-      *(undefined8 *)(pbVar9 + 0x26) = 0;
-      *(undefined8 *)(pbVar9 + 0x2e) = 0;
-      *(undefined8 *)(pbVar9 + 0x36) = 0;
-      pMVar5 = SaveMemory_GetMemoryFile(param_1);
-      if (pMVar5 == (MemoryFile *)0x0) {
+      base->bVisible = false;
+      base->bObscured = false;
+      base->bPeripherallyVisible = false;
+      base->field_0x3 = 0;
+      base->iLastUpdateTime = 0;
+      *(undefined8 *)(p + 6) = 0;
+      *(undefined8 *)(p + 0xe) = 0;
+      *(undefined8 *)(p + 0x16) = 0;
+      *(undefined8 *)(p + 0x1e) = 0;
+      *(undefined8 *)(p + 0x26) = 0;
+      *(undefined8 *)(p + 0x2e) = 0;
+      *(undefined8 *)(p + 0x36) = 0;
+      memFile_00 = SaveMemory_GetMemoryFile(save);
+      if (memFile_00 == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\serialize\\g_save_serialize.h"
                            ,0x3a,ASSERT_TYPE_ASSERT,"( memFile != nullptr )","%s");
       }
-      MemFile_ReadData(pMVar5,1,pvVar1);
-      MemFile_ReadData(pMVar5,1,pbVar9 + -1);
-      MemFile_ReadData(pMVar5,1,pbVar9);
-      MemFile_ReadData(pMVar5,4,pbVar9 + 2);
-      MemFile_ReadData(pMVar5,4,pbVar9 + 6);
-      MemFile_ReadData(pMVar5,4,pbVar9 + 10);
-      MemFile_ReadData(pMVar5,4,pbVar9 + 0xe);
-      MemFile_ReadData(pMVar5,4,pbVar9 + 0x12);
-      MemFile_ReadData(pMVar5,4,pbVar9 + 0x16);
-      MemFile_ReadData(pMVar5,4,pbVar9 + 0x1a);
-      MemFile_ReadData(pMVar5,0xc,pbVar9 + 0x1e);
-      MemFile_ReadData(pMVar5,4,pbVar9 + 0x2e);
-      MemFile_ReadData(pMVar5,2,pbVar9 + 0x36);
-      MemFile_ReadData(pMVar5,1,pbVar9 + 0x38);
-      MemFile_ReadData(pMVar5,1,pbVar9 + 0x3a);
-      MemFile_ReadData(pMVar5,1,pbVar9 + 0x3b);
-      MemFile_ReadData(pMVar5,2,pbVar9 + 0x3c);
-      psVar3 = s_saveSP_sentientInfoFields;
-      psVar7 = s_saveSP_sentientInfoFields;
+      MemFile_ReadData(memFile_00,1,base);
+      MemFile_ReadData(memFile_00,1,p + -1);
+      MemFile_ReadData(memFile_00,1,p);
+      MemFile_ReadData(memFile_00,4,p + 2);
+      MemFile_ReadData(memFile_00,4,p + 6);
+      MemFile_ReadData(memFile_00,4,p + 10);
+      MemFile_ReadData(memFile_00,4,p + 0xe);
+      MemFile_ReadData(memFile_00,4,p + 0x12);
+      MemFile_ReadData(memFile_00,4,p + 0x16);
+      MemFile_ReadData(memFile_00,4,p + 0x1a);
+      MemFile_ReadData(memFile_00,0xc,p + 0x1e);
+      MemFile_ReadData(memFile_00,4,p + 0x2e);
+      MemFile_ReadData(memFile_00,2,p + 0x36);
+      MemFile_ReadData(memFile_00,1,p + 0x38);
+      MemFile_ReadData(memFile_00,1,p + 0x3a);
+      MemFile_ReadData(memFile_00,1,p + 0x3b);
+      MemFile_ReadData(memFile_00,2,p + 0x3c);
+      psVar2 = s_saveSP_sentientInfoFields;
+      field = s_saveSP_sentientInfoFields;
       do {
-        pcVar6 = G_SaveFieldSP_ReadField(psVar7,(uchar *)pvVar1,param_1);
-        if (pcVar6 != (char *)0x0) {
-          uVar2 = psVar3->type;
-          while (uVar2 != 0) {
-            G_SaveFieldSP_ClearField(psVar7,(uchar *)pvVar1);
-            uVar2 = psVar7[1].type;
-            psVar7 = psVar7 + 1;
+        pcVar4 = G_SaveFieldSP_ReadField(field,(uchar *)base,save);
+        if (pcVar4 != (char *)0x0) {
+          uVar1 = psVar2->type;
+          while (uVar1 != 0) {
+            G_SaveFieldSP_ClearField(field,(uchar *)base);
+            uVar1 = field[1].type;
+            field = field + 1;
           }
           Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14435c350);
         }
-        psVar4 = psVar7 + 1;
-        psVar3 = psVar7 + 1;
-        psVar7 = psVar7 + 1;
-      } while (psVar4->type != 0);
-      pbVar9 = pbVar9 + 0x40;
-      uVar8 = uVar8 - 1;
-    } while (uVar8 != 0);
+        psVar3 = field + 1;
+        psVar2 = field + 1;
+        field = field + 1;
+      } while (psVar3->type != 0);
+      p = p + 0x40;
+      uVar5 = uVar5 - 1;
+    } while (uVar5 != 0);
   }
   return;
 }
@@ -4432,37 +4433,37 @@ G_SaveSP_ReadSentientInfoArray(SaveGame *param_1,MemoryFile *param_2,sentient_in
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl G_SaveSP_ReadSentient(sentient_s *param_1,SaveGame *param_2)
+void __cdecl G_SaveSP_ReadSentient(sentient_s *sentient,SaveGame *save)
 
 {
   uint uVar1;
   saveField_t *psVar2;
   saveField_t *psVar3;
   char *pcVar4;
-  DamageParts *_Dst;
+  DamageParts *obj;
   MemoryFile *pMVar5;
   saveField_t *psVar6;
   GSaveSerialize<0> local_48;
   
-  if (param_1 == (sentient_s *)0x0) {
+  if (sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x5f6,
                        ASSERT_TYPE_ASSERT,"( sentient )","%s");
   }
-  if (param_2 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x5f7,
                        ASSERT_TYPE_ASSERT,"( save )","%s");
   }
-  SaveMemory_LoadRead(&param_1->inuse,1,param_2);
-  if (param_1->inuse != false) {
-    if (param_2 == (SaveGame *)0x0) {
+  SaveMemory_LoadRead(&sentient->inuse,1,save);
+  if (sentient->inuse != false) {
+    if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41b,
                          ASSERT_TYPE_ASSERT,"( save )","%s");
     }
-    memset(param_1,0,0xb8);
-    local_48.m_memFile = SaveMemory_GetMemoryFile(param_2);
+    memset(sentient,0,0xb8);
+    local_48.m_memFile = SaveMemory_GetMemoryFile(save);
     local_48.m_buffer = (char *)0x0;
     local_48.m_bufferSize = 0;
     local_48.m_bufferUseCount = 0;
@@ -4471,15 +4472,15 @@ void __cdecl G_SaveSP_ReadSentient(sentient_s *param_1,SaveGame *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\serialize\\g_save_serialize.h"
                          ,0x3a,ASSERT_TYPE_ASSERT,"( memFile != nullptr )","%s");
     }
-    GSaveSerialize<0>::SerializeType<sentient_s>(&local_48,param_1);
+    GSaveSerialize<0>::SerializeType<sentient_s>(&local_48,sentient);
     psVar2 = s_saveSP_sentientFields;
     psVar6 = s_saveSP_sentientFields;
     do {
-      pcVar4 = G_SaveFieldSP_ReadField(psVar6,(uchar *)param_1,param_2);
+      pcVar4 = G_SaveFieldSP_ReadField(psVar6,(uchar *)sentient,save);
       if (pcVar4 != (char *)0x0) {
         uVar1 = psVar2->type;
         while (uVar1 != 0) {
-          G_SaveFieldSP_ClearField(psVar6,(uchar *)param_1);
+          G_SaveFieldSP_ClearField(psVar6,(uchar *)sentient);
           uVar1 = psVar6[1].type;
           psVar6 = psVar6 + 1;
         }
@@ -4489,25 +4490,25 @@ void __cdecl G_SaveSP_ReadSentient(sentient_s *param_1,SaveGame *param_2)
       psVar2 = psVar6 + 1;
       psVar6 = psVar6 + 1;
     } while (psVar3->type != 0);
-    if (param_1->inuse == false) {
+    if (sentient->inuse == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x601,
                          ASSERT_TYPE_ASSERT,"(sentient->inuse)","%s");
     }
-    if (param_1->iDamageParts != -1) {
-      _Dst = DamageParts_Get(param_1->iDamageParts);
-      if (param_2 == (SaveGame *)0x0) {
+    if (sentient->iDamageParts != -1) {
+      obj = DamageParts_Get(sentient->iDamageParts);
+      if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41b,
                            ASSERT_TYPE_ASSERT,"( save )","%s");
       }
-      if (_Dst == (DamageParts *)0x0) {
+      if (obj == (DamageParts *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41d,
                            ASSERT_TYPE_ASSERT,"( readData )","%s");
       }
-      memset(_Dst,0,0x16dc);
-      pMVar5 = SaveMemory_GetMemoryFile(param_2);
+      memset(obj,0,0x16dc);
+      pMVar5 = SaveMemory_GetMemoryFile(save);
       local_48.m_buffer = (char *)0x0;
       local_48.m_bufferSize = 0;
       local_48.m_bufferUseCount = 0;
@@ -4517,15 +4518,15 @@ void __cdecl G_SaveSP_ReadSentient(sentient_s *param_1,SaveGame *param_2)
                            ,0x3a,ASSERT_TYPE_ASSERT,"( memFile != nullptr )","%s");
       }
       local_48.m_memFile = pMVar5;
-      GSaveSerialize<0>::SerializeType<DamageParts>(&local_48,_Dst);
+      GSaveSerialize<0>::SerializeType<DamageParts>(&local_48,obj);
       psVar2 = g_saveSP_damagePartsField;
       psVar6 = g_saveSP_damagePartsField;
       do {
-        pcVar4 = G_SaveFieldSP_ReadField(psVar6,(uchar *)_Dst,param_2);
+        pcVar4 = G_SaveFieldSP_ReadField(psVar6,(uchar *)obj,save);
         if (pcVar4 != (char *)0x0) {
           uVar1 = psVar2->type;
           while (uVar1 != 0) {
-            G_SaveFieldSP_ClearField(psVar6,(uchar *)_Dst);
+            G_SaveFieldSP_ClearField(psVar6,(uchar *)obj);
             uVar1 = psVar6[1].type;
             psVar6 = psVar6 + 1;
           }
@@ -4546,17 +4547,17 @@ void __cdecl G_SaveSP_ReadSentient(sentient_s *param_1,SaveGame *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl G_SaveSP_WritePathNodes(MemoryFile *param_1)
+void __cdecl G_SaveSP_WritePathNodes(MemoryFile *memFile)
 
 {
-  pathnode_dynamic_t *ppVar1;
-  ushort uVar2;
-  saveField_t *psVar3;
-  pathnode_t *ppVar4;
-  longlong lVar5;
-  int iVar6;
-  undefined8 *puVar7;
-  saveField_t *psVar8;
+  pathnode_dynamic_t *original;
+  ushort uVar1;
+  saveField_t *psVar2;
+  pathnode_t *prevNode;
+  longlong lVar3;
+  int iVar4;
+  undefined8 *puVar5;
+  saveField_t *psVar6;
   undefined1 auStackY_c8 [32];
   uint local_98 [8];
   undefined8 local_78;
@@ -4571,98 +4572,98 @@ void __cdecl G_SaveSP_WritePathNodes(MemoryFile *param_1)
   
   local_78 = 0xfffffffffffffffe;
   local_30 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x643,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  ppVar4 = Path_FirstNode(-1);
+  prevNode = Path_FirstNode(-1);
   while( true ) {
-    if (ppVar4 == (pathnode_t *)0x0) {
+    if (prevNode == (pathnode_t *)0x0) {
       return;
     }
-    ppVar1 = &ppVar4->dynamic;
+    original = &prevNode->dynamic;
     Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteTypeFields");
-    if (param_1 == (MemoryFile *)0x0) {
+    if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c6,
                          ASSERT_TYPE_ASSERT,"( memFile )","%s");
     }
-    if (ppVar1 == (pathnode_dynamic_t *)0x0) {
+    if (original == (pathnode_dynamic_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c8,
                          ASSERT_TYPE_ASSERT,"( writeData )","%s");
     }
-    local_70 = *(undefined8 *)ppVar1->pOwners;
-    uStack_68 = *(undefined8 *)(ppVar4->dynamic).iFreeTime;
-    uStack_60 = *(undefined8 *)(ppVar4->dynamic).iValidTime;
-    uStack_58 = *(undefined8 *)((ppVar4->dynamic).iValidTime + 2);
-    local_50 = *(undefined8 *)&(ppVar4->dynamic).bInactive;
-    uStack_48 = *(undefined8 *)((longlong)&(ppVar4->dynamic).field7_0x24 + 4);
-    local_40 = (ppVar4->dynamic).field7_0x24.actors.inPlayerLOSTime;
+    local_70 = *(undefined8 *)original->pOwners;
+    uStack_68 = *(undefined8 *)(prevNode->dynamic).iFreeTime;
+    uStack_60 = *(undefined8 *)(prevNode->dynamic).iValidTime;
+    uStack_58 = *(undefined8 *)((prevNode->dynamic).iValidTime + 2);
+    local_50 = *(undefined8 *)&(prevNode->dynamic).bInactive;
+    uStack_48 = *(undefined8 *)((longlong)&(prevNode->dynamic).field7_0x24 + 4);
+    local_40 = (prevNode->dynamic).field7_0x24.actors.inPlayerLOSTime;
     Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteSerialize Fixup");
-    psVar8 = s_saveSP_pathnodeDynamicFields;
+    psVar6 = s_saveSP_pathnodeDynamicFields;
     do {
-      G_SaveFieldSP_WriteFixupField(psVar8,(uchar *)&local_70,(uchar *)ppVar1);
-      psVar3 = psVar8 + 1;
-      psVar8 = psVar8 + 1;
-    } while (psVar3->type != 0);
+      G_SaveFieldSP_WriteFixupField(psVar6,(uchar *)&local_70,(uchar *)original);
+      psVar2 = psVar6 + 1;
+      psVar6 = psVar6 + 1;
+    } while (psVar2->type != 0);
     Sys_ProfEndNamedEvent();
-    if (param_1 == (MemoryFile *)0x0) break;
-    puVar7 = &local_70;
-    lVar5 = 2;
+    if (memFile == (MemoryFile *)0x0) break;
+    puVar5 = &local_70;
+    lVar3 = 2;
     do {
-      MemFile_WriteData(param_1,4,puVar7);
-      puVar7 = (undefined8 *)((longlong)puVar7 + 4);
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
-    puVar7 = &uStack_68;
-    lVar5 = 2;
+      MemFile_WriteData(memFile,4,puVar5);
+      puVar5 = (undefined8 *)((longlong)puVar5 + 4);
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
+    puVar5 = &uStack_68;
+    lVar3 = 2;
     do {
-      MemFile_WriteData(param_1,4,puVar7);
-      puVar7 = (undefined8 *)((longlong)puVar7 + 4);
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
-    puVar7 = &uStack_60;
-    lVar5 = 3;
+      MemFile_WriteData(memFile,4,puVar5);
+      puVar5 = (undefined8 *)((longlong)puVar5 + 4);
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
+    puVar5 = &uStack_60;
+    lVar3 = 3;
     do {
-      MemFile_WriteData(param_1,4,puVar7);
-      puVar7 = (undefined8 *)((longlong)puVar7 + 4);
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
-    MemFile_WriteData(param_1,2,(void *)((longlong)&uStack_58 + 4));
-    MemFile_WriteData(param_1,2,(void *)((longlong)&uStack_58 + 6));
-    MemFile_WriteData(param_1,1,&local_50);
-    puVar7 = &local_50;
-    lVar5 = 2;
+      MemFile_WriteData(memFile,4,puVar5);
+      puVar5 = (undefined8 *)((longlong)puVar5 + 4);
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
+    MemFile_WriteData(memFile,2,(void *)((longlong)&uStack_58 + 4));
+    MemFile_WriteData(memFile,2,(void *)((longlong)&uStack_58 + 6));
+    MemFile_WriteData(memFile,1,&local_50);
+    puVar5 = &local_50;
+    lVar3 = 2;
     do {
-      puVar7 = (undefined8 *)((longlong)puVar7 + 1);
-      MemFile_WriteData(param_1,1,puVar7);
-      lVar5 = lVar5 + -1;
-    } while (lVar5 != 0);
-    MemFile_WriteData(param_1,0x10,(void *)((longlong)&local_50 + 4));
+      puVar5 = (undefined8 *)((longlong)puVar5 + 1);
+      MemFile_WriteData(memFile,1,puVar5);
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
+    MemFile_WriteData(memFile,0x10,(void *)((longlong)&local_50 + 4));
     Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteSerialize Fields");
-    psVar8 = s_saveSP_pathnodeDynamicFields;
+    psVar6 = s_saveSP_pathnodeDynamicFields;
     do {
-      G_SaveFieldSP_WriteField(psVar8,(uchar *)ppVar1,param_1);
-      psVar3 = psVar8 + 1;
-      psVar8 = psVar8 + 1;
-    } while (psVar3->type != 0);
+      G_SaveFieldSP_WriteField(psVar6,(uchar *)original,memFile);
+      psVar2 = psVar6 + 1;
+      psVar6 = psVar6 + 1;
+    } while (psVar2->type != 0);
     Sys_ProfEndNamedEvent();
     Sys_ProfEndNamedEvent();
-    uVar2 = (ppVar4->constant).totalLinkCount;
-    iVar6 = uVar2 - 1;
-    if ((ppVar4->dynamic).wLinkCount <= iVar6) {
-      lVar5 = (ulonglong)uVar2 * 0xc;
+    uVar1 = (prevNode->constant).totalLinkCount;
+    iVar4 = uVar1 - 1;
+    if ((prevNode->dynamic).wLinkCount <= iVar4) {
+      lVar3 = (ulonglong)uVar1 * 0xc;
       do {
-        local_98[0] = (uint)*(ushort *)(((ppVar4->constant).Links)->ubBadPlaceCount + lVar5 + -0x11)
-        ;
-        MemFile_WriteData(param_1,4,local_98);
-        iVar6 = iVar6 + -1;
-        lVar5 = lVar5 + -0xc;
-      } while ((ppVar4->dynamic).wLinkCount <= iVar6);
+        local_98[0] = (uint)*(ushort *)
+                             (((prevNode->constant).Links)->ubBadPlaceCount + lVar3 + -0x11);
+        MemFile_WriteData(memFile,4,local_98);
+        iVar4 = iVar4 + -1;
+        lVar3 = lVar3 + -0xc;
+      } while ((prevNode->dynamic).wLinkCount <= iVar4);
     }
-    ppVar4 = Path_NextNode(ppVar4,-1);
+    prevNode = Path_NextNode(prevNode,-1);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\serialize\\g_save_serialize.h",
@@ -4706,7 +4707,7 @@ void __cdecl G_SaveSP_WritePathNodes(MemoryFile *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_SaveSP_ReadPathNodes(SaveGame *param_1)
+void __cdecl G_SaveSP_ReadPathNodes(SaveGame *save)
 
 {
   undefined4 uVar1;
@@ -4724,36 +4725,36 @@ void __cdecl G_SaveSP_ReadPathNodes(SaveGame *param_1)
   uchar uVar13;
   uchar uVar14;
   int iVar15;
-  pathnode_t *ppVar16;
-  byte *pbVar17;
-  longlong lVar18;
+  pathnode_t *prevNode;
+  byte *pbVar16;
+  longlong lVar17;
+  uint uVar18;
   uint uVar19;
-  uint uVar20;
-  ulonglong uVar21;
-  uint uVar22;
-  ulonglong uVar23;
-  pathlink_s *ppVar24;
-  ushort uVar25;
+  ulonglong uVar20;
+  uint uVar21;
+  ulonglong uVar22;
+  pathlink_s *ppVar23;
+  ushort uVar24;
+  pathlink_s *ppVar25;
   pathlink_s *ppVar26;
-  pathlink_s *ppVar27;
-  ulonglong uVar28;
-  bool bVar29;
+  ulonglong uVar27;
+  bool bVar28;
   uint local_res10 [2];
   ushort uStack_44;
   
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x65d,
                        ASSERT_TYPE_ASSERT,"( save )","%s");
   }
-  ppVar16 = Path_FirstNode(-1);
-  if (ppVar16 != (pathnode_t *)0x0) {
-    uVar28 = 0;
+  prevNode = Path_FirstNode(-1);
+  if (prevNode != (pathnode_t *)0x0) {
+    uVar27 = 0;
     do {
-      uVar21 = uVar28;
-      uVar23 = uVar28;
+      uVar20 = uVar27;
+      uVar22 = uVar27;
       while( true ) {
-        if (ppVar16 == (pathnode_t *)0x0) {
+        if (prevNode == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                              ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -4763,52 +4764,52 @@ void __cdecl G_SaveSP_ReadPathNodes(SaveGame *param_1)
           iVar15 = 1;
         }
         else {
-          pbVar17 = (byte *)SV_GameMP_GetGameType();
-          uVar22 = *pbVar17 - 0x62;
-          if ((uVar22 == 0) && (uVar22 = pbVar17[1] - 0x72, uVar22 == 0)) {
-            uVar22 = (uint)pbVar17[2];
+          pbVar16 = (byte *)SV_GameMP_GetGameType();
+          uVar21 = *pbVar16 - 0x62;
+          if ((uVar21 == 0) && (uVar21 = pbVar16[1] - 0x72, uVar21 == 0)) {
+            uVar21 = (uint)pbVar16[2];
           }
-          iVar15 = (uVar22 != 0) + 1;
+          iVar15 = (uVar21 != 0) + 1;
         }
-        uVar22 = (uint)uVar21;
-        if (iVar15 <= (int)uVar22) break;
+        uVar21 = (uint)uVar20;
+        if (iVar15 <= (int)uVar21) break;
         iVar15 = BG_BotSystemEnabled();
         if (iVar15 == 0) {
-          bVar29 = true;
+          bVar28 = true;
         }
         else {
-          pbVar17 = (byte *)SV_GameMP_GetGameType();
-          uVar19 = *pbVar17 - 0x62;
-          if ((uVar19 == 0) && (uVar19 = pbVar17[1] - 0x72, uVar19 == 0)) {
-            uVar19 = (uint)pbVar17[2];
+          pbVar16 = (byte *)SV_GameMP_GetGameType();
+          uVar18 = *pbVar16 - 0x62;
+          if ((uVar18 == 0) && (uVar18 = pbVar16[1] - 0x72, uVar18 == 0)) {
+            uVar18 = (uint)pbVar16[2];
           }
-          bVar29 = uVar19 == 0;
+          bVar28 = uVar18 == 0;
         }
-        uVar19 = uVar22;
-        uVar21 = uVar23;
-        if (bVar29) {
-          uVar19 = 0;
-          uVar21 = uVar28;
+        uVar18 = uVar21;
+        uVar20 = uVar22;
+        if (bVar28) {
+          uVar18 = 0;
+          uVar20 = uVar27;
         }
-        if (ppVar16 == (pathnode_t *)0x0) {
+        if (prevNode == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x179,
                              ASSERT_TYPE_ASSERT,"(node)","%s");
         }
         iVar15 = BG_BotSystemEnabled();
         if (iVar15 == 0) {
-          uVar20 = 1;
+          uVar19 = 1;
         }
         else {
-          pbVar17 = (byte *)SV_GameMP_GetGameType();
-          uVar20 = *pbVar17 - 0x62;
-          if ((uVar20 == 0) && (uVar20 = pbVar17[1] - 0x72, uVar20 == 0)) {
-            uVar20 = (uint)pbVar17[2];
+          pbVar16 = (byte *)SV_GameMP_GetGameType();
+          uVar19 = *pbVar16 - 0x62;
+          if ((uVar19 == 0) && (uVar19 = pbVar16[1] - 0x72, uVar19 == 0)) {
+            uVar19 = (uint)pbVar16[2];
           }
-          uVar20 = (uVar20 != 0) + 1;
+          uVar19 = (uVar19 != 0) + 1;
         }
-        if (uVar20 <= uVar19) {
-          if (ppVar16 != (pathnode_t *)0x0) {
+        if (uVar19 <= uVar18) {
+          if (prevNode != (pathnode_t *)0x0) {
             iVar15 = BG_BotSystemEnabled();
             if (iVar15 != 0) {
               SV_GameMP_GetGameType();
@@ -4825,32 +4826,32 @@ void __cdecl G_SaveSP_ReadPathNodes(SaveGame *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\pathnode.h",0x15d,
                              ASSERT_TYPE_ASSERT,"(node)","%s");
         }
-        uVar25 = (ppVar16->dynamic).pOwners[uVar21].number;
-        if (uVar25 != 0) {
-          if (level.sentients[(ulonglong)uVar25 - 1].ent == (gentity_s *)0x0) {
+        uVar24 = (prevNode->dynamic).pOwners[uVar20].number;
+        if (uVar24 != 0) {
+          if (level.sentients[(ulonglong)uVar24 - 1].ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.h",0x88,
                                ASSERT_TYPE_ASSERT,
                                "( ( !number || level.sentients[number - 1].ent ) )",
                                "%s\n\t( number - 1 ) = %i");
           }
-          uVar25 = (ppVar16->dynamic).pOwners[uVar21].number;
-          if (uVar25 != 0) {
+          uVar24 = (prevNode->dynamic).pOwners[uVar20].number;
+          if (uVar24 != 0) {
             if (g_entities == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                                  ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
             }
-            lVar18 = ((longlong)level.sentients[(ulonglong)uVar25 - 1].ent - (longlong)g_entities) /
+            lVar17 = ((longlong)level.sentients[(ulonglong)uVar24 - 1].ent - (longlong)g_entities) /
                      0x5b0;
-            if (0x7ff < (uint)lVar18) {
+            if (0x7ff < (uint)lVar17) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
                                  ASSERT_TYPE_ASSERT,"(unsigned)( index ) < (unsigned)( ( 2048 ) )",
                                  "index doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
             }
-            uVar25 = (ushort)lVar18;
-            if (0x7ff < uVar25) {
+            uVar24 = (ushort)lVar17;
+            if (0x7ff < uVar24) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                                  ASSERT_TYPE_ASSERT,
@@ -4862,21 +4863,21 @@ void __cdecl G_SaveSP_ReadPathNodes(SaveGame *param_1)
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                                  ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
             }
-            if (g_entities[(short)uVar25].r.isInUse != g_entityIsInUse[(short)uVar25]) {
+            if (g_entities[(short)uVar24].r.isInUse != g_entityIsInUse[(short)uVar24]) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                                  ASSERT_TYPE_ASSERT,
                                  "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                                  ,"%s");
             }
-            if (g_entityIsInUse[(short)uVar25] == '\0') {
+            if (g_entityIsInUse[(short)uVar24] == '\0') {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\sentient.h",0x89,
                                  ASSERT_TYPE_ASSERT,
                                  "( ( !number || G_IsEntityInUse( G_GetEntityIndex( level.sentients[number - 1].ent ) ) ) )"
                                  ,"%s\n\t( number - 1 ) = %i");
             }
-            if ((ppVar16->dynamic).pOwners[uVar21].number != 0) {
+            if ((prevNode->dynamic).pOwners[uVar20].number != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",
                                  0x666,ASSERT_TYPE_ASSERT,
@@ -4885,88 +4886,88 @@ void __cdecl G_SaveSP_ReadPathNodes(SaveGame *param_1)
             }
           }
         }
-        uVar21 = (ulonglong)(uVar22 + 1);
-        uVar23 = uVar23 + 1;
+        uVar20 = (ulonglong)(uVar21 + 1);
+        uVar22 = uVar22 + 1;
       }
       G_SaveSP_ReadTypeFields<pathnode_dynamic_t,0>
-                (param_1,s_saveSP_pathnodeDynamicFields,&ppVar16->dynamic);
-      uVar22 = (ppVar16->constant).totalLinkCount - 1;
-      if ((int)(ppVar16->dynamic).wLinkCount <= (int)uVar22) {
+                (save,s_saveSP_pathnodeDynamicFields,&prevNode->dynamic);
+      uVar21 = (prevNode->constant).totalLinkCount - 1;
+      if ((int)(prevNode->dynamic).wLinkCount <= (int)uVar21) {
         do {
-          SaveMemory_LoadRead(local_res10,4,param_1);
-          uVar21 = uVar28;
+          SaveMemory_LoadRead(local_res10,4,save);
+          uVar20 = uVar27;
           while( true ) {
-            uVar19 = (uint)uVar21;
-            if (uVar22 < uVar19) {
+            uVar18 = (uint)uVar20;
+            if (uVar21 < uVar18) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",
                                  0x672,ASSERT_TYPE_ASSERT,"(linkIndex <= (uint)i)","%s");
             }
-            ppVar24 = (ppVar16->constant).Links;
-            ppVar27 = ppVar24 + uVar21;
-            if (ppVar24[uVar21].nodeNum == local_res10[0]) break;
-            uVar21 = (ulonglong)(uVar19 + 1);
+            ppVar23 = (prevNode->constant).Links;
+            ppVar26 = ppVar23 + uVar20;
+            if (ppVar23[uVar20].nodeNum == local_res10[0]) break;
+            uVar20 = (ulonglong)(uVar18 + 1);
           }
-          uVar11 = ppVar27->flags;
-          uVar12 = ppVar27->ubBadPlaceCount[0];
-          uVar13 = ppVar27->ubBadPlaceCount[1];
-          uVar14 = ppVar27->ubBadPlaceCount[2];
-          uVar1 = ppVar27->fDist;
-          uVar2 = ppVar27->nodeNum;
-          uVar3 = ppVar27->disconnectCount;
-          uVar4 = ppVar27->negotiationLink;
-          if (uVar19 < uVar22) {
-            uVar20 = uVar22 - uVar19;
-            uVar21 = (ulonglong)(uVar19 + uVar20);
-            ppVar24 = ppVar27 + 1;
-            ppVar26 = ppVar27;
-            for (lVar18 = (ulonglong)uVar20 * 3; lVar18 != 0; lVar18 = lVar18 + -1) {
-              ppVar26->fDist = ppVar24->fDist;
-              ppVar24 = (pathlink_s *)&ppVar24->nodeNum;
-              ppVar26 = (pathlink_s *)&ppVar26->nodeNum;
+          uVar11 = ppVar26->flags;
+          uVar12 = ppVar26->ubBadPlaceCount[0];
+          uVar13 = ppVar26->ubBadPlaceCount[1];
+          uVar14 = ppVar26->ubBadPlaceCount[2];
+          uVar1 = ppVar26->fDist;
+          uVar2 = ppVar26->nodeNum;
+          uVar3 = ppVar26->disconnectCount;
+          uVar4 = ppVar26->negotiationLink;
+          if (uVar18 < uVar21) {
+            uVar19 = uVar21 - uVar18;
+            uVar20 = (ulonglong)(uVar18 + uVar19);
+            ppVar23 = ppVar26 + 1;
+            ppVar25 = ppVar26;
+            for (lVar17 = (ulonglong)uVar19 * 3; lVar17 != 0; lVar17 = lVar17 + -1) {
+              ppVar25->fDist = ppVar23->fDist;
+              ppVar23 = (pathlink_s *)&ppVar23->nodeNum;
+              ppVar25 = (pathlink_s *)&ppVar25->nodeNum;
             }
-            ppVar27 = ppVar27 + uVar20;
+            ppVar26 = ppVar26 + uVar19;
           }
-          uVar19 = (ppVar16->constant).totalLinkCount - 1;
-          if ((uint)uVar21 < uVar19) {
-            ppVar24 = ppVar27;
+          uVar18 = (prevNode->constant).totalLinkCount - 1;
+          if ((uint)uVar20 < uVar18) {
+            ppVar23 = ppVar26;
             do {
-              ppVar26 = ppVar24 + 1;
-              if ((ushort)uVar2 < ppVar24[1].nodeNum) break;
-              uVar25 = ppVar26->nodeNum;
-              uVar5 = ppVar26->disconnectCount;
-              uVar6 = ppVar26->negotiationLink;
-              uVar7 = ppVar24[1].flags;
-              uVar8 = ppVar24[1].ubBadPlaceCount[0];
-              uVar9 = ppVar24[1].ubBadPlaceCount[1];
-              uVar10 = ppVar24[1].ubBadPlaceCount[2];
-              uVar20 = (int)uVar21 + 1;
-              uVar21 = (ulonglong)uVar20;
-              ppVar27->fDist = ppVar26->fDist;
-              ppVar27->nodeNum = uVar25;
-              ppVar27->disconnectCount = uVar5;
-              ppVar27->negotiationLink = uVar6;
-              ppVar27->flags = uVar7;
-              ppVar27->ubBadPlaceCount[0] = uVar8;
-              ppVar27->ubBadPlaceCount[1] = uVar9;
-              ppVar27->ubBadPlaceCount[2] = uVar10;
-              ppVar27 = ppVar27 + 1;
-              ppVar24 = ppVar26;
-            } while (uVar20 < uVar19);
+              ppVar25 = ppVar23 + 1;
+              if ((ushort)uVar2 < ppVar23[1].nodeNum) break;
+              uVar24 = ppVar25->nodeNum;
+              uVar5 = ppVar25->disconnectCount;
+              uVar6 = ppVar25->negotiationLink;
+              uVar7 = ppVar23[1].flags;
+              uVar8 = ppVar23[1].ubBadPlaceCount[0];
+              uVar9 = ppVar23[1].ubBadPlaceCount[1];
+              uVar10 = ppVar23[1].ubBadPlaceCount[2];
+              uVar19 = (int)uVar20 + 1;
+              uVar20 = (ulonglong)uVar19;
+              ppVar26->fDist = ppVar25->fDist;
+              ppVar26->nodeNum = uVar24;
+              ppVar26->disconnectCount = uVar5;
+              ppVar26->negotiationLink = uVar6;
+              ppVar26->flags = uVar7;
+              ppVar26->ubBadPlaceCount[0] = uVar8;
+              ppVar26->ubBadPlaceCount[1] = uVar9;
+              ppVar26->ubBadPlaceCount[2] = uVar10;
+              ppVar26 = ppVar26 + 1;
+              ppVar23 = ppVar25;
+            } while (uVar19 < uVar18);
           }
-          ppVar27->fDist = (float)uVar1;
-          ppVar27->nodeNum = uVar2;
-          ppVar27->disconnectCount = uVar3;
-          ppVar27->negotiationLink = uVar4;
-          ppVar27->flags = uVar11;
-          ppVar27->ubBadPlaceCount[0] = uVar12;
-          ppVar27->ubBadPlaceCount[1] = uVar13;
-          ppVar27->ubBadPlaceCount[2] = uVar14;
-          uVar22 = uVar22 - 1;
-        } while ((int)(ppVar16->dynamic).wLinkCount <= (int)uVar22);
+          ppVar26->fDist = (float)uVar1;
+          ppVar26->nodeNum = uVar2;
+          ppVar26->disconnectCount = uVar3;
+          ppVar26->negotiationLink = uVar4;
+          ppVar26->flags = uVar11;
+          ppVar26->ubBadPlaceCount[0] = uVar12;
+          ppVar26->ubBadPlaceCount[1] = uVar13;
+          ppVar26->ubBadPlaceCount[2] = uVar14;
+          uVar21 = uVar21 - 1;
+        } while ((int)(prevNode->dynamic).wLinkCount <= (int)uVar21);
       }
-      ppVar16 = Path_NextNode(ppVar16,-1);
-    } while (ppVar16 != (pathnode_t *)0x0);
+      prevNode = Path_NextNode(prevNode,-1);
+    } while (prevNode != (pathnode_t *)0x0);
   }
   return;
 }
@@ -4977,15 +4978,15 @@ void __cdecl G_SaveSP_ReadPathNodes(SaveGame *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl G_SaveSP_WriteBadPlaces(MemoryFile *param_1)
+void __cdecl G_SaveSP_WriteBadPlaces(MemoryFile *memFile)
 
 {
   saveField_t *psVar1;
-  undefined8 *puVar2;
-  saveField_t *psVar3;
+  undefined8 *p;
+  saveField_t *psVar2;
+  longlong lVar3;
+  badplace_t *original;
   longlong lVar4;
-  badplace_t *pbVar5;
-  longlong lVar6;
   undefined1 auStackY_b8 [32];
   undefined8 local_68;
   undefined8 uStack_60;
@@ -4996,157 +4997,157 @@ void __cdecl G_SaveSP_WriteBadPlaces(MemoryFile *param_1)
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_b8;
-  pbVar5 = g_badplaces;
-  lVar6 = 0x10;
+  original = g_badplaces;
+  lVar4 = 0x10;
   do {
     Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteTypeFields");
-    if (param_1 == (MemoryFile *)0x0) {
+    if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c6,
                          ASSERT_TYPE_ASSERT,"( memFile )","%s");
     }
-    if (pbVar5 == (badplace_t *)0x0) {
+    if (original == (badplace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x3c8,
                          ASSERT_TYPE_ASSERT,"( writeData )","%s");
     }
-    local_68._0_4_ = pbVar5->endtime;
-    local_68._4_4_ = pbVar5->pingTime;
-    uStack_60._0_4_ = pbVar5->name;
-    uStack_60._4_1_ = pbVar5->type;
-    uStack_60._5_3_ = *(undefined3 *)&pbVar5->field_0xd;
-    uStack_58 = *(undefined8 *)(pbVar5->teamflags).array;
-    uStack_50 = *(undefined8 *)((pbVar5->teamflags).array + 2);
-    local_48 = *(undefined8 *)((pbVar5->teamflags).array + 4);
-    uStack_40 = *(undefined8 *)((pbVar5->teamflags).array + 6);
+    local_68._0_4_ = original->endtime;
+    local_68._4_4_ = original->pingTime;
+    uStack_60._0_4_ = original->name;
+    uStack_60._4_1_ = original->type;
+    uStack_60._5_3_ = *(undefined3 *)&original->field_0xd;
+    uStack_58 = *(undefined8 *)(original->teamflags).array;
+    uStack_50 = *(undefined8 *)((original->teamflags).array + 2);
+    local_48 = *(undefined8 *)((original->teamflags).array + 4);
+    uStack_40 = *(undefined8 *)((original->teamflags).array + 6);
     Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteSerialize Fixup");
-    psVar3 = s_saveSP_badplaceFields;
+    psVar2 = s_saveSP_badplaceFields;
     do {
-      G_SaveFieldSP_WriteFixupField(psVar3,(uchar *)&local_68,(uchar *)pbVar5);
-      psVar1 = psVar3 + 1;
-      psVar3 = psVar3 + 1;
+      G_SaveFieldSP_WriteFixupField(psVar2,(uchar *)&local_68,(uchar *)original);
+      psVar1 = psVar2 + 1;
+      psVar2 = psVar2 + 1;
     } while (psVar1->type != 0);
     Sys_ProfEndNamedEvent();
-    if (param_1 == (MemoryFile *)0x0) {
+    if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\serialize\\g_save_serialize.h"
                          ,0x3a,ASSERT_TYPE_ASSERT,"( memFile != nullptr )","%s");
     }
-    MemFile_WriteData(param_1,4,&local_68);
-    MemFile_WriteData(param_1,4,(void *)((longlong)&local_68 + 4));
-    MemFile_WriteData(param_1,4,&uStack_60);
-    MemFile_WriteData(param_1,1,(void *)((longlong)&uStack_60 + 4));
-    puVar2 = &uStack_58;
-    lVar4 = 2;
+    MemFile_WriteData(memFile,4,&local_68);
+    MemFile_WriteData(memFile,4,(void *)((longlong)&local_68 + 4));
+    MemFile_WriteData(memFile,4,&uStack_60);
+    MemFile_WriteData(memFile,1,(void *)((longlong)&uStack_60 + 4));
+    p = &uStack_58;
+    lVar3 = 2;
     do {
-      MemFile_WriteData(param_1,4,puVar2);
-      puVar2 = (undefined8 *)((longlong)puVar2 + 4);
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
-    MemFile_WriteData(param_1,1,(void *)((longlong)&uStack_40 + 4));
+      MemFile_WriteData(memFile,4,p);
+      p = (undefined8 *)((longlong)p + 4);
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
+    MemFile_WriteData(memFile,1,(void *)((longlong)&uStack_40 + 4));
     Sys_ProfBeginNamedEvent(0xffff0000,"G_SaveSP_WriteSerialize Fields");
-    psVar3 = s_saveSP_badplaceFields;
+    psVar2 = s_saveSP_badplaceFields;
     do {
-      G_SaveFieldSP_WriteField(psVar3,(uchar *)pbVar5,param_1);
-      psVar1 = psVar3 + 1;
-      psVar3 = psVar3 + 1;
+      G_SaveFieldSP_WriteField(psVar2,(uchar *)original,memFile);
+      psVar1 = psVar2 + 1;
+      psVar2 = psVar2 + 1;
     } while (psVar1->type != 0);
     Sys_ProfEndNamedEvent();
     Sys_ProfEndNamedEvent();
-    pbVar5 = pbVar5 + 1;
-    lVar6 = lVar6 + -1;
-  } while (lVar6 != 0);
+    original = original + 1;
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
   return;
 }
 
 
 // 142078800  G_SaveSP_ReadBadPlaces  (game_sp/g_save_sp.cpp:1698)
 
-void __cdecl G_SaveSP_ReadBadPlaces(SaveGame *param_1)
+void __cdecl G_SaveSP_ReadBadPlaces(SaveGame *save)
 
 {
   uint uVar1;
   saveField_t *psVar2;
   saveField_t *psVar3;
-  MemoryFile *pMVar4;
-  char *pcVar5;
-  void *pvVar6;
-  saveField_t *psVar7;
-  longlong lVar8;
-  uchar *puVar9;
-  longlong lVar10;
-  uchar *puVar11;
+  MemoryFile *memFile;
+  char *pcVar4;
+  void *p;
+  saveField_t *field;
+  longlong lVar5;
+  uchar *base;
+  longlong lVar6;
+  uchar *puVar7;
   longlong local_res10;
   
   local_res10 = 0x10;
-  puVar11 = &g_badplaces[0].type;
-  lVar10 = 0;
+  puVar7 = &g_badplaces[0].type;
+  lVar6 = 0;
   do {
-    if (param_1 == (SaveGame *)0x0) {
+    if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41b,
                          ASSERT_TYPE_ASSERT,"( save )","%s");
     }
-    puVar9 = (uchar *)((longlong)g_badplaces[0].teamflags.array + lVar10 + -0x10);
-    if (puVar9 == (uchar *)0x0) {
+    base = (uchar *)((longlong)g_badplaces[0].teamflags.array + lVar6 + -0x10);
+    if (base == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x41d,
                          ASSERT_TYPE_ASSERT,"( readData )","%s");
     }
-    puVar9[0] = '\0';
-    puVar9[1] = '\0';
-    puVar9[2] = '\0';
-    puVar9[3] = '\0';
-    puVar9[4] = '\0';
-    puVar9[5] = '\0';
-    puVar9[6] = '\0';
-    puVar9[7] = '\0';
-    *(undefined8 *)((longlong)g_badplaces[0].teamflags.array + lVar10 + -8) = 0;
-    *(undefined8 *)((longlong)g_badplaces[0].teamflags.array + lVar10) = 0;
-    *(undefined8 *)((longlong)g_badplaces[0].teamflags.array + lVar10 + 8) = 0;
-    *(undefined8 *)((longlong)g_badplaces[0].teamflags.array + lVar10 + 0x10) = 0;
-    *(undefined8 *)((longlong)g_badplaces[0].teamflags.array + lVar10 + 0x18) = 0;
-    pMVar4 = SaveMemory_GetMemoryFile(param_1);
-    if (pMVar4 == (MemoryFile *)0x0) {
+    base[0] = '\0';
+    base[1] = '\0';
+    base[2] = '\0';
+    base[3] = '\0';
+    base[4] = '\0';
+    base[5] = '\0';
+    base[6] = '\0';
+    base[7] = '\0';
+    *(undefined8 *)((longlong)g_badplaces[0].teamflags.array + lVar6 + -8) = 0;
+    *(undefined8 *)((longlong)g_badplaces[0].teamflags.array + lVar6) = 0;
+    *(undefined8 *)((longlong)g_badplaces[0].teamflags.array + lVar6 + 8) = 0;
+    *(undefined8 *)((longlong)g_badplaces[0].teamflags.array + lVar6 + 0x10) = 0;
+    *(undefined8 *)((longlong)g_badplaces[0].teamflags.array + lVar6 + 0x18) = 0;
+    memFile = SaveMemory_GetMemoryFile(save);
+    if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\serialize\\g_save_serialize.h"
                          ,0x3a,ASSERT_TYPE_ASSERT,"( memFile != nullptr )","%s");
     }
-    MemFile_ReadData(pMVar4,4,puVar9);
-    MemFile_ReadData(pMVar4,4,(void *)((longlong)g_badplaces[0].teamflags.array + lVar10 + -0xc));
-    MemFile_ReadData(pMVar4,4,(void *)((longlong)g_badplaces[0].teamflags.array + lVar10 + -8));
-    MemFile_ReadData(pMVar4,1,(void *)((longlong)g_badplaces[0].teamflags.array + lVar10 + -4));
-    pvVar6 = (void *)((longlong)g_badplaces[0].teamflags.array + lVar10);
-    lVar8 = 2;
+    MemFile_ReadData(memFile,4,base);
+    MemFile_ReadData(memFile,4,(void *)((longlong)g_badplaces[0].teamflags.array + lVar6 + -0xc));
+    MemFile_ReadData(memFile,4,(void *)((longlong)g_badplaces[0].teamflags.array + lVar6 + -8));
+    MemFile_ReadData(memFile,1,(void *)((longlong)g_badplaces[0].teamflags.array + lVar6 + -4));
+    p = (void *)((longlong)g_badplaces[0].teamflags.array + lVar6);
+    lVar5 = 2;
     do {
-      MemFile_ReadData(pMVar4,4,pvVar6);
-      pvVar6 = (void *)((longlong)pvVar6 + 4);
-      lVar8 = lVar8 + -1;
-    } while (lVar8 != 0);
-    MemFile_ReadData(pMVar4,1,(uchar *)((longlong)(&g_badplaces[0].teamflags + 1) + lVar10));
+      MemFile_ReadData(memFile,4,p);
+      p = (void *)((longlong)p + 4);
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
+    MemFile_ReadData(memFile,1,(uchar *)((longlong)(&g_badplaces[0].teamflags + 1) + lVar6));
     psVar2 = s_saveSP_badplaceFields;
-    psVar7 = s_saveSP_badplaceFields;
+    field = s_saveSP_badplaceFields;
     do {
-      pcVar5 = G_SaveFieldSP_ReadField(psVar7,puVar9,param_1);
-      if (pcVar5 != (char *)0x0) {
+      pcVar4 = G_SaveFieldSP_ReadField(field,base,save);
+      if (pcVar4 != (char *)0x0) {
         uVar1 = psVar2->type;
         while (uVar1 != 0) {
-          G_SaveFieldSP_ClearField(psVar7,puVar9);
-          uVar1 = psVar7[1].type;
-          psVar7 = psVar7 + 1;
+          G_SaveFieldSP_ClearField(field,base);
+          uVar1 = field[1].type;
+          field = field + 1;
         }
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14435c350);
       }
-      psVar3 = psVar7 + 1;
-      psVar2 = psVar7 + 1;
-      psVar7 = psVar7 + 1;
+      psVar3 = field + 1;
+      psVar2 = field + 1;
+      field = field + 1;
     } while (psVar3->type != 0);
-    if (*puVar11 != '\0') {
+    if (*puVar7 != '\0') {
       Path_UpdateBadPlaceCount
-                ((badplace_t *)((longlong)g_badplaces[0].teamflags.array + lVar10 + -0x10),1);
+                ((badplace_t *)((longlong)g_badplaces[0].teamflags.array + lVar6 + -0x10),1);
     }
-    lVar10 = lVar10 + 0x30;
-    puVar11 = puVar11 + 0x30;
+    lVar6 = lVar6 + 0x30;
+    puVar7 = puVar7 + 0x30;
     local_res10 = local_res10 + -1;
   } while (local_res10 != 0);
   return;
@@ -5176,23 +5177,23 @@ char * __cdecl G_Save_DateStr(void)
 // 142075380  G_SaveConfigstrings  (game_sp/g_save_sp.cpp:1780)
 // global ms_data 148a88700 HighGlobal uint (4)
 
-void __cdecl G_SaveConfigstrings(uint param_1,int param_2,MemoryFile *param_3)
+void __cdecl G_SaveConfigstrings(uint iFirst,int iCount,MemoryFile *memFile)
 
 {
   bool bVar1;
-  scr_string_t sVar2;
-  char *pcVar3;
-  ulonglong uVar4;
-  uint uVar5;
+  scr_string_t stringValue;
+  char *psz;
+  ulonglong uVar2;
+  uint index;
   
-  uVar4 = (ulonglong)(uint)param_2;
-  if (param_3 == (MemoryFile *)0x0) {
+  uVar2 = (ulonglong)(uint)iCount;
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x6f8,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  uVar5 = param_1;
-  if (0 < param_2) {
+  index = iFirst;
+  if (0 < iCount) {
     do {
       bVar1 = BgDynamicLimits::IsValidGameMode();
       if (!bVar1) {
@@ -5201,7 +5202,7 @@ void __cdecl G_SaveConfigstrings(uint param_1,int param_2,MemoryFile *param_3)
                            ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                            "%s\n\tAccessing BgDynamicLimits during invalid game mode");
       }
-      if (BgDynamicLimits::ms_data.m_maxConfigStrings <= param_1) {
+      if (BgDynamicLimits::ms_data.m_maxConfigStrings <= iFirst) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_configstrings.h",0x44,
                            ASSERT_TYPE_ASSERT,
@@ -5215,19 +5216,19 @@ void __cdecl G_SaveConfigstrings(uint param_1,int param_2,MemoryFile *param_3)
                            ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                            "%s\n\tAccessing BgDynamicLimits during invalid game mode");
       }
-      if (BgDynamicLimits::ms_data.m_maxConfigStrings <= uVar5) {
+      if (BgDynamicLimits::ms_data.m_maxConfigStrings <= index) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_configstrings.h",0x48,
                            ASSERT_TYPE_ASSERT,
                            "(BG_ConfigStrings_IsConfigStringInCount( newIndex, CS_FIRST, BgDynamicLimits::GetMaxConfigStrings() ))"
                            ,"%s\n\tConfigStringOffset gets invalid ConfigString %u");
       }
-      sVar2 = SV_GetConfigstringConst(uVar5);
-      pcVar3 = SL_ConvertToString(sVar2);
-      G_SaveField_WriteCStyleString(pcVar3,0x400,param_3);
-      uVar4 = uVar4 - 1;
-      uVar5 = uVar5 + 1;
-    } while (uVar4 != 0);
+      stringValue = SV_GetConfigstringConst(index);
+      psz = SL_ConvertToString(stringValue);
+      G_SaveField_WriteCStyleString(psz,0x400,memFile);
+      uVar2 = uVar2 - 1;
+      index = index + 1;
+    } while (uVar2 != 0);
   }
   return;
 }
@@ -5253,21 +5254,21 @@ void __cdecl G_SaveConfigstrings(uint param_1,int param_2,MemoryFile *param_3)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_LoadConfigstrings(uint param_1,int param_2,SaveGame *param_3)
+void __cdecl G_LoadConfigstrings(uint iFirst,int iCount,SaveGame *save)
 
 {
   bool bVar1;
   SvGameGlobals *pSVar2;
-  MemoryFile *pMVar3;
-  uint uVar4;
-  ulonglong uVar5;
+  MemoryFile *memFile;
+  uint index;
+  ulonglong uVar3;
   undefined1 auStackY_488 [32];
   char local_448 [1024];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_488;
-  uVar5 = (ulonglong)(uint)param_2;
-  if (param_3 == (SaveGame *)0x0) {
+  uVar3 = (ulonglong)(uint)iCount;
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x708,
                        ASSERT_TYPE_ASSERT,"( save )","%s");
@@ -5278,11 +5279,11 @@ void __cdecl G_LoadConfigstrings(uint param_1,int param_2,SaveGame *param_3)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x70e,
                        ASSERT_TYPE_ASSERT,"( !sv->restarting )","%s");
   }
-  uVar4 = param_1;
-  if (0 < param_2) {
+  index = iFirst;
+  if (0 < iCount) {
     do {
-      pMVar3 = SaveMemory_GetMemoryFile(param_3);
-      G_SaveField_ReadCStyleString(local_448,0x400,pMVar3);
+      memFile = SaveMemory_GetMemoryFile(save);
+      G_SaveField_ReadCStyleString(local_448,0x400,memFile);
       bVar1 = BgDynamicLimits::IsValidGameMode();
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -5290,7 +5291,7 @@ void __cdecl G_LoadConfigstrings(uint param_1,int param_2,SaveGame *param_3)
                            ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                            "%s\n\tAccessing BgDynamicLimits during invalid game mode");
       }
-      if (BgDynamicLimits::ms_data.m_maxConfigStrings <= param_1) {
+      if (BgDynamicLimits::ms_data.m_maxConfigStrings <= iFirst) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_configstrings.h",0x44,
                            ASSERT_TYPE_ASSERT,
@@ -5304,17 +5305,17 @@ void __cdecl G_LoadConfigstrings(uint param_1,int param_2,SaveGame *param_3)
                            ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                            "%s\n\tAccessing BgDynamicLimits during invalid game mode");
       }
-      if (BgDynamicLimits::ms_data.m_maxConfigStrings <= uVar4) {
+      if (BgDynamicLimits::ms_data.m_maxConfigStrings <= index) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_configstrings.h",0x48,
                            ASSERT_TYPE_ASSERT,
                            "(BG_ConfigStrings_IsConfigStringInCount( newIndex, CS_FIRST, BgDynamicLimits::GetMaxConfigStrings() ))"
                            ,"%s\n\tConfigStringOffset gets invalid ConfigString %u");
       }
-      SV_SetConfigstring(uVar4,local_448);
-      uVar5 = uVar5 - 1;
-      uVar4 = uVar4 + 1;
-    } while (uVar5 != 0);
+      SV_SetConfigstring(index,local_448);
+      uVar3 = uVar3 - 1;
+      index = index + 1;
+    } while (uVar3 != 0);
   }
   return;
 }
@@ -5323,16 +5324,16 @@ void __cdecl G_LoadConfigstrings(uint param_1,int param_2,SaveGame *param_3)
 // 1420729E0  G_ClearConfigstrings  (game_sp/g_save_sp.cpp:1855)
 // global ms_data 148a88700 HighGlobal uint (4)
 
-void __cdecl G_ClearConfigstrings(uint param_1,int param_2)
+void __cdecl G_ClearConfigstrings(uint iFirst,int iCount)
 
 {
   bool bVar1;
-  uint uVar2;
-  ulonglong uVar3;
+  uint index;
+  ulonglong uVar2;
   
-  if (0 < param_2) {
-    uVar3 = (ulonglong)(uint)param_2;
-    uVar2 = param_1;
+  if (0 < iCount) {
+    uVar2 = (ulonglong)(uint)iCount;
+    index = iFirst;
     do {
       bVar1 = BgDynamicLimits::IsValidGameMode();
       if (!bVar1) {
@@ -5341,7 +5342,7 @@ void __cdecl G_ClearConfigstrings(uint param_1,int param_2)
                            ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                            "%s\n\tAccessing BgDynamicLimits during invalid game mode");
       }
-      if (BgDynamicLimits::ms_data.m_maxConfigStrings <= param_1) {
+      if (BgDynamicLimits::ms_data.m_maxConfigStrings <= iFirst) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_configstrings.h",0x44,
                            ASSERT_TYPE_ASSERT,
@@ -5355,17 +5356,17 @@ void __cdecl G_ClearConfigstrings(uint param_1,int param_2)
                            ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                            "%s\n\tAccessing BgDynamicLimits during invalid game mode");
       }
-      if (BgDynamicLimits::ms_data.m_maxConfigStrings <= uVar2) {
+      if (BgDynamicLimits::ms_data.m_maxConfigStrings <= index) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_configstrings.h",0x48,
                            ASSERT_TYPE_ASSERT,
                            "(BG_ConfigStrings_IsConfigStringInCount( newIndex, CS_FIRST, BgDynamicLimits::GetMaxConfigStrings() ))"
                            ,"%s\n\tConfigStringOffset gets invalid ConfigString %u");
       }
-      SV_SetConfigstring(uVar2,"");
-      uVar2 = uVar2 + 1;
-      uVar3 = uVar3 - 1;
-    } while (uVar3 != 0);
+      SV_SetConfigstring(index,"");
+      index = index + 1;
+      uVar2 = uVar2 - 1;
+    } while (uVar2 != 0);
   }
   return;
 }
@@ -5429,28 +5430,28 @@ void __cdecl G_SaveSP_ClearAllConfigstrings(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_LoadInitConfigstrings(SaveGame *param_1)
+void __cdecl G_LoadInitConfigstrings(SaveGame *save)
 
 {
   bool bVar1;
   ushort uVar2;
-  MemoryFile *pMVar4;
-  ushort *puVar5;
+  MemoryFile *memFile;
+  ushort *puVar4;
   undefined1 auStackY_458 [32];
   char local_428 [1024];
   ulonglong local_28;
   uint uVar3;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_458;
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x787,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  puVar5 = level.modelMap;
+  puVar4 = level.modelMap;
   do {
-    pMVar4 = SaveMemory_GetMemoryFile(param_1);
-    G_SaveField_ReadCStyleString(local_428,0x400,pMVar4);
+    memFile = SaveMemory_GetMemoryFile(save);
+    G_SaveField_ReadCStyleString(local_428,0x400,memFile);
     if (local_428[0] == '\0') {
 LAB_142073227:
       uVar2 = 0;
@@ -5478,25 +5479,25 @@ LAB_142073227:
         uVar2 = (ushort)uVar3;
       }
     }
-    *puVar5 = uVar2;
-    puVar5 = puVar5 + 1;
-    if (0x14a63c677 < (longlong)puVar5) {
-      G_LoadConfigstrings(0xb6e,0x400,param_1);
-      G_LoadConfigstrings(0x96e,0x200,param_1);
-      G_LoadConfigstrings(0x810,0x15e,param_1);
-      G_LoadConfigstrings(0xff3,0x800,param_1);
-      G_LoadConfigstrings(0xfee,1,param_1);
-      G_LoadConfigstrings(0,1,param_1);
-      G_LoadConfigstrings(0xff0,1,param_1);
-      G_LoadConfigstrings(0xff1,1,param_1);
-      G_LoadConfigstrings(0xff2,1,param_1);
-      G_LoadConfigstrings(9,1,param_1);
-      G_LoadConfigstrings(10,1,param_1);
-      G_LoadConfigstrings(0xb,1,param_1);
-      G_LoadConfigstrings(0xf,1,param_1);
-      G_LoadConfigstrings(0xe,1,param_1);
-      G_LoadConfigstrings(0xc,1,param_1);
-      G_LoadConfigstrings(0xfef,1,param_1);
+    *puVar4 = uVar2;
+    puVar4 = puVar4 + 1;
+    if (0x14a63c677 < (longlong)puVar4) {
+      G_LoadConfigstrings(0xb6e,0x400,save);
+      G_LoadConfigstrings(0x96e,0x200,save);
+      G_LoadConfigstrings(0x810,0x15e,save);
+      G_LoadConfigstrings(0xff3,0x800,save);
+      G_LoadConfigstrings(0xfee,1,save);
+      G_LoadConfigstrings(0,1,save);
+      G_LoadConfigstrings(0xff0,1,save);
+      G_LoadConfigstrings(0xff1,1,save);
+      G_LoadConfigstrings(0xff2,1,save);
+      G_LoadConfigstrings(9,1,save);
+      G_LoadConfigstrings(10,1,save);
+      G_LoadConfigstrings(0xb,1,save);
+      G_LoadConfigstrings(0xf,1,save);
+      G_LoadConfigstrings(0xe,1,save);
+      G_LoadConfigstrings(0xc,1,save);
+      G_LoadConfigstrings(0xfef,1,save);
       return;
     }
   } while( true );
@@ -5541,17 +5542,17 @@ LAB_142073227:
 void __cdecl G_SaveSP_UpdateAllEntities(void)
 
 {
-  gentity_s *pgVar1;
-  uint uVar2;
+  gentity_s *gEnt;
+  uint uVar1;
+  longlong lVar2;
   longlong lVar3;
-  longlong lVar4;
   
-  uVar2 = 0;
+  uVar1 = 0;
   if (0 < level.num_entities) {
+    lVar2 = 0;
     lVar3 = 0;
-    lVar4 = 0;
     do {
-      if (0x7ff < uVar2) {
+      if (0x7ff < uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                            ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -5562,22 +5563,22 @@ void __cdecl G_SaveSP_UpdateAllEntities(void)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar3] != g_entityIsInUse[lVar4]) {
+      if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar2] != g_entityIsInUse[lVar3]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if ((g_entityIsInUse[lVar4] != '\0') &&
-         (pgVar1 = (gentity_s *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + lVar3),
-         (pgVar1->r).isLinked != '\0')) {
-        SV_LinkEntity(pgVar1);
+      if ((g_entityIsInUse[lVar3] != '\0') &&
+         (gEnt = (gentity_s *)((longlong)(&(g_entities->s).lerp.eFlags + -3) + lVar2),
+         (gEnt->r).isLinked != '\0')) {
+        SV_LinkEntity(gEnt);
       }
-      uVar2 = uVar2 + 1;
-      lVar4 = lVar4 + 1;
-      lVar3 = lVar3 + 0x5b0;
-    } while ((int)uVar2 < level.num_entities);
+      uVar1 = uVar1 + 1;
+      lVar3 = lVar3 + 1;
+      lVar2 = lVar2 + 0x5b0;
+    } while ((int)uVar1 < level.num_entities);
   }
   return;
 }
@@ -5591,7 +5592,8 @@ void __cdecl G_SaveSP_UpdateAllEntities(void)
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __cdecl
-G_SaveSP_ClearPlayerEventWeapons(playerState_s *param_1,Weapon *param_2,Weapon *param_3)
+G_SaveSP_ClearPlayerEventWeapons
+          (playerState_s *ps,Weapon *predictableEventWeapons,Weapon *unpredictableEventWeapons)
 
 {
   undefined8 uVar1;
@@ -5611,23 +5613,23 @@ G_SaveSP_ClearPlayerEventWeapons(playerState_s *param_1,Weapon *param_2,Weapon *
   longlong lVar14;
   longlong local_res8;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x7ff,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2 == (Weapon *)0x0) {
+  if (predictableEventWeapons == (Weapon *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x800,
                        ASSERT_TYPE_ASSERT,"( predictableEventWeapons )","%s");
   }
-  if (param_3 == (Weapon *)0x0) {
+  if (unpredictableEventWeapons == (Weapon *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x801,
                        ASSERT_TYPE_ASSERT,"( unpredictableEventWeapons )","%s");
   }
   this = GWeaponMap::GetInstance();
-  pEVar12 = (param_1->pe).events;
+  pEVar12 = (ps->pe).events;
   local_res8 = 4;
   lVar14 = 4;
   pEVar13 = pEVar12;
@@ -5646,34 +5648,34 @@ G_SaveSP_ClearPlayerEventWeapons(playerState_s *param_1,Weapon *param_2,Weapon *
       uVar1 = *(undefined8 *)(pWVar11->stickerIndices + 3);
       uVar2 = *(undefined8 *)(pWVar11->weaponAttachments + 2);
       uVar3 = *(undefined8 *)(pWVar11->weaponAttachments + 10);
-      param_2->weaponIdx = pWVar11->weaponIdx;
-      param_2->stickerIndices[0] = uVar4;
-      param_2->stickerIndices[1] = uVar5;
-      param_2->stickerIndices[2] = uVar6;
-      *(undefined8 *)(param_2->stickerIndices + 3) = uVar1;
-      *(undefined8 *)(param_2->weaponAttachments + 2) = uVar2;
-      *(undefined8 *)(param_2->weaponAttachments + 10) = uVar3;
+      predictableEventWeapons->weaponIdx = pWVar11->weaponIdx;
+      predictableEventWeapons->stickerIndices[0] = uVar4;
+      predictableEventWeapons->stickerIndices[1] = uVar5;
+      predictableEventWeapons->stickerIndices[2] = uVar6;
+      *(undefined8 *)(predictableEventWeapons->stickerIndices + 3) = uVar1;
+      *(undefined8 *)(predictableEventWeapons->weaponAttachments + 2) = uVar2;
+      *(undefined8 *)(predictableEventWeapons->weaponAttachments + 10) = uVar3;
       uVar1 = *(undefined8 *)(pWVar11->attachmentVariationIndices + 0xd);
-      *(undefined8 *)(param_2->attachmentVariationIndices + 5) =
+      *(undefined8 *)(predictableEventWeapons->attachmentVariationIndices + 5) =
            *(undefined8 *)(pWVar11->attachmentVariationIndices + 5);
-      *(undefined8 *)(param_2->attachmentVariationIndices + 0xd) = uVar1;
-      *(undefined8 *)(param_2->attachmentVariationIndices + 0x15) =
+      *(undefined8 *)(predictableEventWeapons->attachmentVariationIndices + 0xd) = uVar1;
+      *(undefined8 *)(predictableEventWeapons->attachmentVariationIndices + 0x15) =
            *(undefined8 *)(pWVar11->attachmentVariationIndices + 0x15);
       uVar7 = pWVar11->weaponLootId;
       uVar8 = pWVar11->scopeVariation;
       uVar9 = pWVar11->visualAttachmentHighAddr;
-      param_2->weaponCamo = pWVar11->weaponCamo;
-      param_2->weaponLootId = uVar7;
-      param_2->scopeVariation = uVar8;
-      param_2->visualAttachmentHighAddr = uVar9;
+      predictableEventWeapons->weaponCamo = pWVar11->weaponCamo;
+      predictableEventWeapons->weaponLootId = uVar7;
+      predictableEventWeapons->scopeVariation = uVar8;
+      predictableEventWeapons->visualAttachmentHighAddr = uVar9;
       BG_ClearEventParameter((BgWeaponMap *)this,pEVar13);
     }
     pEVar13 = pEVar13 + 1;
     pEVar12 = pEVar12 + 1;
-    param_2 = param_2 + 1;
+    predictableEventWeapons = predictableEventWeapons + 1;
     lVar14 = lVar14 + -1;
   } while (lVar14 != 0);
-  pEVar12 = param_1->unpredictableEvents;
+  pEVar12 = ps->unpredictableEvents;
   pEVar13 = pEVar12;
   do {
     bVar10 = BG_IsWeaponEvent(pEVar13->eventType);
@@ -5690,31 +5692,31 @@ G_SaveSP_ClearPlayerEventWeapons(playerState_s *param_1,Weapon *param_2,Weapon *
       uVar1 = *(undefined8 *)(pWVar11->stickerIndices + 3);
       uVar2 = *(undefined8 *)(pWVar11->weaponAttachments + 2);
       uVar3 = *(undefined8 *)(pWVar11->weaponAttachments + 10);
-      param_3->weaponIdx = pWVar11->weaponIdx;
-      param_3->stickerIndices[0] = uVar4;
-      param_3->stickerIndices[1] = uVar5;
-      param_3->stickerIndices[2] = uVar6;
-      *(undefined8 *)(param_3->stickerIndices + 3) = uVar1;
-      *(undefined8 *)(param_3->weaponAttachments + 2) = uVar2;
-      *(undefined8 *)(param_3->weaponAttachments + 10) = uVar3;
+      unpredictableEventWeapons->weaponIdx = pWVar11->weaponIdx;
+      unpredictableEventWeapons->stickerIndices[0] = uVar4;
+      unpredictableEventWeapons->stickerIndices[1] = uVar5;
+      unpredictableEventWeapons->stickerIndices[2] = uVar6;
+      *(undefined8 *)(unpredictableEventWeapons->stickerIndices + 3) = uVar1;
+      *(undefined8 *)(unpredictableEventWeapons->weaponAttachments + 2) = uVar2;
+      *(undefined8 *)(unpredictableEventWeapons->weaponAttachments + 10) = uVar3;
       uVar1 = *(undefined8 *)(pWVar11->attachmentVariationIndices + 0xd);
-      *(undefined8 *)(param_3->attachmentVariationIndices + 5) =
+      *(undefined8 *)(unpredictableEventWeapons->attachmentVariationIndices + 5) =
            *(undefined8 *)(pWVar11->attachmentVariationIndices + 5);
-      *(undefined8 *)(param_3->attachmentVariationIndices + 0xd) = uVar1;
-      *(undefined8 *)(param_3->attachmentVariationIndices + 0x15) =
+      *(undefined8 *)(unpredictableEventWeapons->attachmentVariationIndices + 0xd) = uVar1;
+      *(undefined8 *)(unpredictableEventWeapons->attachmentVariationIndices + 0x15) =
            *(undefined8 *)(pWVar11->attachmentVariationIndices + 0x15);
       uVar7 = pWVar11->weaponLootId;
       uVar8 = pWVar11->scopeVariation;
       uVar9 = pWVar11->visualAttachmentHighAddr;
-      param_3->weaponCamo = pWVar11->weaponCamo;
-      param_3->weaponLootId = uVar7;
-      param_3->scopeVariation = uVar8;
-      param_3->visualAttachmentHighAddr = uVar9;
+      unpredictableEventWeapons->weaponCamo = pWVar11->weaponCamo;
+      unpredictableEventWeapons->weaponLootId = uVar7;
+      unpredictableEventWeapons->scopeVariation = uVar8;
+      unpredictableEventWeapons->visualAttachmentHighAddr = uVar9;
       BG_ClearEventParameter((BgWeaponMap *)this,pEVar12);
     }
     pEVar12 = pEVar12 + 1;
     pEVar13 = pEVar13 + 1;
-    param_3 = param_3 + 1;
+    unpredictableEventWeapons = unpredictableEventWeapons + 1;
     local_res8 = local_res8 + -1;
   } while (local_res8 != 0);
   return;
@@ -5729,7 +5731,8 @@ G_SaveSP_ClearPlayerEventWeapons(playerState_s *param_1,Weapon *param_2,Weapon *
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
 void __cdecl
-G_SaveSP_RestorePlayerEventWeapons(playerState_s *param_1,Weapon *param_2,Weapon *param_3)
+G_SaveSP_RestorePlayerEventWeapons
+          (playerState_s *ps,Weapon *predictableEventWeapons,Weapon *unpredictableEventWeapons)
 
 {
   bool bVar1;
@@ -5740,25 +5743,25 @@ G_SaveSP_RestorePlayerEventWeapons(playerState_s *param_1,Weapon *param_2,Weapon
   longlong lVar6;
   longlong local_res10;
   
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x81d,
                        ASSERT_TYPE_ASSERT,"( ps )","%s");
   }
-  if (param_2 == (Weapon *)0x0) {
+  if (predictableEventWeapons == (Weapon *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x81e,
                        ASSERT_TYPE_ASSERT,"( predictableEventWeapons )","%s");
   }
-  if (param_3 == (Weapon *)0x0) {
+  if (unpredictableEventWeapons == (Weapon *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x81f,
                        ASSERT_TYPE_ASSERT,"( unpredictableEventWeapons )","%s");
   }
   pGVar3 = GWeaponMap::GetInstance();
-  pEVar5 = (param_1->pe).events;
+  pEVar5 = (ps->pe).events;
   local_res10 = 4;
-  puVar4 = &(param_1->pe).events[0].eventParm;
+  puVar4 = &(ps->pe).events[0].eventParm;
   lVar6 = 4;
   do {
     bVar1 = BG_IsWeaponEvent(pEVar5->eventType);
@@ -5774,7 +5777,7 @@ G_SaveSP_RestorePlayerEventWeapons(playerState_s *param_1,Weapon *param_2,Weapon
                            ASSERT_TYPE_ASSERT,"(eventParm)","%s");
       }
       uVar2 = BG_GetNumWeapons();
-      if (uVar2 <= param_2->weaponIdx) {
+      if (uVar2 <= predictableEventWeapons->weaponIdx) {
         BG_GetNumWeapons();
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1eb,
@@ -5787,11 +5790,11 @@ G_SaveSP_RestorePlayerEventWeapons(playerState_s *param_1,Weapon *param_2,Weapon
     }
     puVar4 = puVar4 + 2;
     pEVar5 = pEVar5 + 1;
-    param_2 = param_2 + 1;
+    predictableEventWeapons = predictableEventWeapons + 1;
     lVar6 = lVar6 + -1;
   } while (lVar6 != 0);
-  pEVar5 = param_1->unpredictableEvents;
-  puVar4 = &param_1->unpredictableEvents[0].eventParm;
+  pEVar5 = ps->unpredictableEvents;
+  puVar4 = &ps->unpredictableEvents[0].eventParm;
   do {
     bVar1 = BG_IsWeaponEvent(pEVar5->eventType);
     if (bVar1) {
@@ -5806,7 +5809,7 @@ G_SaveSP_RestorePlayerEventWeapons(playerState_s *param_1,Weapon *param_2,Weapon
                            ASSERT_TYPE_ASSERT,"(eventParm)","%s");
       }
       uVar2 = BG_GetNumWeapons();
-      if (uVar2 <= param_3->weaponIdx) {
+      if (uVar2 <= unpredictableEventWeapons->weaponIdx) {
         BG_GetNumWeapons();
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1eb,
@@ -5819,7 +5822,7 @@ G_SaveSP_RestorePlayerEventWeapons(playerState_s *param_1,Weapon *param_2,Weapon
     }
     puVar4 = puVar4 + 2;
     pEVar5 = pEVar5 + 1;
-    param_3 = param_3 + 1;
+    unpredictableEventWeapons = unpredictableEventWeapons + 1;
     local_res10 = local_res10 + -1;
     if (local_res10 == 0) {
       return;
@@ -5834,7 +5837,7 @@ void __cdecl G_SavePS_ClientSaveHelper(void)
 
 {
   bool bVar1;
-  MemoryFile *pMVar2;
+  MemoryFile *memoryFile;
   
   bVar1 = Sys_IsMainThread();
   if (!bVar1) {
@@ -5842,10 +5845,10 @@ void __cdecl G_SavePS_ClientSaveHelper(void)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x83d,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  pMVar2 = G_SaveMemorySP_GetClientMemoryFile();
-  G_SaveMemorySP_InitializeClientMemoryFile(pMVar2);
-  SaveGameTrackingInitialize(pMVar2);
-  G_SaveSP_SaveStateClient(pMVar2,true);
+  memoryFile = G_SaveMemorySP_GetClientMemoryFile();
+  G_SaveMemorySP_InitializeClientMemoryFile(memoryFile);
+  SaveGameTrackingInitialize(memoryFile);
+  G_SaveSP_SaveStateClient(memoryFile,true);
   return;
 }
 
@@ -5867,7 +5870,7 @@ void __cdecl G_SavePS_ClientSaveHelper(void)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl WriteLerpFrame(characterInfo_t *param_1,MemoryFile *param_2,lerpFrame_t *param_3)
+void __cdecl WriteLerpFrame(characterInfo_t *ci,MemoryFile *memFile,lerpFrame_t *lerpFrame)
 
 {
   bool bVar1;
@@ -5888,40 +5891,40 @@ void __cdecl WriteLerpFrame(characterInfo_t *param_1,MemoryFile *param_2,lerpFra
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x84e,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_2 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x84f,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  local_88._0_4_ = param_3->yawAngle;
-  local_88._4_4_ = param_3->yawing;
-  uStack_80._0_4_ = param_3->pitchAngle;
-  uStack_80._4_4_ = param_3->pitching;
-  uStack_78._0_4_ = param_3->suitAnimIndex;
-  uStack_78._4_4_ = param_3->animationNumber;
-  pPStack_70 = param_3->animation;
-  local_68._0_4_ = param_3->animationTime;
-  local_68._4_4_ = param_3->animsetIndex;
-  uStack_60._0_4_ = param_3->lerpStrengthMin;
-  uStack_60._4_4_ = param_3->lerpStrengthMax;
-  uStack_58._0_4_ = param_3->animSpeedScale;
-  uStack_58._4_4_ = param_3->oldFrameSnapshotTime;
-  uStack_50 = *(undefined8 *)&(param_3->movingPlatformPlayerAnim).m_prevPlatformOrigin;
+  local_88._0_4_ = lerpFrame->yawAngle;
+  local_88._4_4_ = lerpFrame->yawing;
+  uStack_80._0_4_ = lerpFrame->pitchAngle;
+  uStack_80._4_4_ = lerpFrame->pitching;
+  uStack_78._0_4_ = lerpFrame->suitAnimIndex;
+  uStack_78._4_4_ = lerpFrame->animationNumber;
+  pPStack_70 = lerpFrame->animation;
+  local_68._0_4_ = lerpFrame->animationTime;
+  local_68._4_4_ = lerpFrame->animsetIndex;
+  uStack_60._0_4_ = lerpFrame->lerpStrengthMin;
+  uStack_60._4_4_ = lerpFrame->lerpStrengthMax;
+  uStack_58._0_4_ = lerpFrame->animSpeedScale;
+  uStack_58._4_4_ = lerpFrame->oldFrameSnapshotTime;
+  uStack_50 = *(undefined8 *)&(lerpFrame->movingPlatformPlayerAnim).m_prevPlatformOrigin;
   local_48 = *(undefined8 *)
-              ((longlong)&(param_3->movingPlatformPlayerAnim).m_prevPlatformOrigin + 8);
+              ((longlong)&(lerpFrame->movingPlatformPlayerAnim).m_prevPlatformOrigin + 8);
   uStack_40 = *(undefined8 *)
-               ((longlong)&(param_3->movingPlatformPlayerAnim).m_prevPlatformAngles + 4);
-  local_38 = *(undefined8 *)&(param_3->movingPlatformPlayerAnim).m_originValid;
+               ((longlong)&(lerpFrame->movingPlatformPlayerAnim).m_prevPlatformAngles + 4);
+  local_38 = *(undefined8 *)&(lerpFrame->movingPlatformPlayerAnim).m_originValid;
   bVar1 = PlayerASM_IsEnabled();
   if (bVar1) {
     pPStack_70 = (PlayerAnimEntry *)0x0;
   }
-  else if (param_3->animation != (PlayerAnimEntry *)0x0) {
+  else if (lerpFrame->animation != (PlayerAnimEntry *)0x0) {
     pGVar2 = GStatic::GetGameStatics();
     lVar3 = (**(code **)((longlong)*pGVar2 + 8))(pGVar2);
     if (lVar3 == 0) {
@@ -5929,20 +5932,20 @@ void __cdecl WriteLerpFrame(characterInfo_t *param_1,MemoryFile *param_2,lerpFra
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x85c,
                          ASSERT_TYPE_ASSERT,"(bgameAnim)","%s");
     }
-    if (ANIM_SUIT_REAPER < param_3->suitAnimIndex) {
+    if (ANIM_SUIT_REAPER < lerpFrame->suitAnimIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x85f,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( suitAnimIndex ) < (unsigned)( NUM_ANIM_SUIT_STATE )",
                          "suitAnimIndex doesn\'t index NUM_ANIM_SUIT_STATE\n\t%i not in [0, %i)");
     }
-    lVar3 = *(longlong *)(lVar3 + (longlong)(int)param_3->suitAnimIndex * 8);
+    lVar3 = *(longlong *)(lVar3 + (longlong)(int)lerpFrame->suitAnimIndex * 8);
     if (lVar3 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x862,
                          ASSERT_TYPE_ASSERT,"(playerAnim)","%s");
     }
-    if (0xfff < (uint)(((longlong)param_3->animation - *(longlong *)(lVar3 + 0x30)) / 0x68)) {
+    if (0xfff < (uint)(((longlong)lerpFrame->animation - *(longlong *)(lVar3 + 0x30)) / 0x68)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x864,
                          ASSERT_TYPE_ASSERT,
@@ -5952,9 +5955,9 @@ void __cdecl WriteLerpFrame(characterInfo_t *param_1,MemoryFile *param_2,lerpFra
                         );
     }
     pPStack_70 = (PlayerAnimEntry *)
-                 (((longlong)param_3->animation - *(longlong *)(lVar3 + 0x30)) / 0x68 + 1);
+                 (((longlong)lerpFrame->animation - *(longlong *)(lVar3 + 0x30)) / 0x68 + 1);
   }
-  MemFile_WriteData(param_2,0x58,&local_88);
+  MemFile_WriteData(memFile,0x58,&local_88);
   return;
 }
 
@@ -5974,29 +5977,29 @@ void __cdecl WriteLerpFrame(characterInfo_t *param_1,MemoryFile *param_2,lerpFra
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl ReadLerpFrame(characterInfo_t *param_1,MemoryFile *param_2,lerpFrame_t *param_3)
+void __cdecl ReadLerpFrame(characterInfo_t *ci,MemoryFile *memFile,lerpFrame_t *lerpFrame)
 
 {
   bool bVar1;
   GStatic *pGVar2;
   longlong lVar3;
   
-  MemFile_ReadData(param_2,0x58,param_3);
-  if (param_1 == (characterInfo_t *)0x0) {
+  MemFile_ReadData(memFile,0x58,lerpFrame);
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x870,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_2 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x871,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
   bVar1 = PlayerASM_IsEnabled();
   if (bVar1) {
-    param_3->animation = (PlayerAnimEntry *)0x0;
+    lerpFrame->animation = (PlayerAnimEntry *)0x0;
   }
-  else if (param_3->animation != (PlayerAnimEntry *)0x0) {
+  else if (lerpFrame->animation != (PlayerAnimEntry *)0x0) {
     pGVar2 = GStatic::GetGameStatics();
     lVar3 = (**(code **)((longlong)*pGVar2 + 0x10))(pGVar2);
     if (lVar3 == 0) {
@@ -6004,20 +6007,20 @@ void __cdecl ReadLerpFrame(characterInfo_t *param_1,MemoryFile *param_2,lerpFram
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x87c,
                          ASSERT_TYPE_ASSERT,"(bgameAnim)","%s");
     }
-    if (ANIM_SUIT_REAPER < param_3->suitAnimIndex) {
+    if (ANIM_SUIT_REAPER < lerpFrame->suitAnimIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x87f,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( suitAnimIndex ) < (unsigned)( NUM_ANIM_SUIT_STATE )",
                          "suitAnimIndex doesn\'t index NUM_ANIM_SUIT_STATE\n\t%i not in [0, %i)");
     }
-    lVar3 = *(longlong *)(lVar3 + (longlong)(int)param_3->suitAnimIndex * 8);
+    lVar3 = *(longlong *)(lVar3 + (longlong)(int)lerpFrame->suitAnimIndex * 8);
     if (lVar3 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x882,
                          ASSERT_TYPE_ASSERT,"(playerAnim)","%s");
     }
-    if (0xfff < *(int *)&param_3->animation - 1U) {
+    if (0xfff < *(int *)&lerpFrame->animation - 1U) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x884,
                          ASSERT_TYPE_ASSERT,
@@ -6026,9 +6029,9 @@ void __cdecl ReadLerpFrame(characterInfo_t *param_1,MemoryFile *param_2,lerpFram
                          "reinterpret_cast<intptr_t> (lerpFrame->animation) - 1 doesn\'t index MAX_MODEL_ANIMATIONS\n\t%i not in [0, %i)"
                         );
     }
-    param_3->animation =
+    lerpFrame->animation =
          (PlayerAnimEntry *)
-         (*(longlong *)(lVar3 + 0x30) + -0x68 + (longlong)param_3->animation * 0x68);
+         (*(longlong *)(lVar3 + 0x30) + -0x68 + (longlong)lerpFrame->animation * 0x68);
   }
   return;
 }
@@ -6049,46 +6052,46 @@ void __cdecl ReadLerpFrame(characterInfo_t *param_1,MemoryFile *param_2,lerpFram
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl WriteCharacterInfo(MemoryFile *param_1,characterInfo_t *param_2)
+void __cdecl WriteCharacterInfo(MemoryFile *memFile,characterInfo_t *ci)
 
 {
-  uint (*pauVar1) [8];
-  longlong lVar2;
+  uint (*p) [8];
+  longlong lVar1;
   undefined1 local_res8 [8];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x88d,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  if (param_2 == (characterInfo_t *)0x0) {
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x88e,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  MemFile_WriteData(param_1,4,&param_2->suitIndex);
-  WriteLerpFrame(param_2,param_1,&param_2->legs);
-  WriteLerpFrame(param_2,param_1,&param_2->torso);
-  MemFile_WriteData(param_1,4,&param_2->stanceTransitionTime);
-  MemFile_WriteData(param_1,4,&param_2->legsYawTurnTimer);
-  MemFile_WriteData(param_1,4,&param_2->legsYawTurnDirection);
+  MemFile_WriteData(memFile,4,&ci->suitIndex);
+  WriteLerpFrame(ci,memFile,&ci->legs);
+  WriteLerpFrame(ci,memFile,&ci->torso);
+  MemFile_WriteData(memFile,4,&ci->stanceTransitionTime);
+  MemFile_WriteData(memFile,4,&ci->legsYawTurnTimer);
+  MemFile_WriteData(memFile,4,&ci->legsYawTurnDirection);
   local_res8[0] = 0x3f;
-  MemFile_WriteData(param_1,1,local_res8);
-  pauVar1 = param_2->clientConditions;
-  lVar2 = 0x3f;
+  MemFile_WriteData(memFile,1,local_res8);
+  p = ci->clientConditions;
+  lVar1 = 0x3f;
   do {
-    MemFile_WriteData(param_1,0x10,pauVar1);
-    pauVar1 = pauVar1 + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
-  MemFile_WriteData(param_1,4,&param_2->fTorsoPitch);
-  MemFile_WriteData(param_1,4,&param_2->fWaistPitch);
-  MemFile_WriteData(param_1,4,&param_2->offhandShieldDeployed);
-  MemFile_WriteData(param_1,4,&param_2->hybridScopeState);
-  MemFile_WriteData(param_1,4,&param_2->usingNVG);
-  MemFile_WriteData(param_1,4,&param_2->edgeQueryLadderHintNodeCharInfo);
-  MemFile_WriteData(param_1,4,&param_2->edgeQueryLadderWidthHintNodeCharInfo);
-  G_GameInterface_WriteCharacterInfoSP(param_1,param_2);
+    MemFile_WriteData(memFile,0x10,p);
+    p = p + 1;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
+  MemFile_WriteData(memFile,4,&ci->fTorsoPitch);
+  MemFile_WriteData(memFile,4,&ci->fWaistPitch);
+  MemFile_WriteData(memFile,4,&ci->offhandShieldDeployed);
+  MemFile_WriteData(memFile,4,&ci->hybridScopeState);
+  MemFile_WriteData(memFile,4,&ci->usingNVG);
+  MemFile_WriteData(memFile,4,&ci->edgeQueryLadderHintNodeCharInfo);
+  MemFile_WriteData(memFile,4,&ci->edgeQueryLadderWidthHintNodeCharInfo);
+  G_GameInterface_WriteCharacterInfoSP(memFile,ci);
   return;
 }
 
@@ -6118,19 +6121,19 @@ void __cdecl WriteCharacterInfo(MemoryFile *param_1,characterInfo_t *param_2)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __cdecl ReadCharacterInfo(MemoryFile *param_1,int param_2)
+void __cdecl ReadCharacterInfo(MemoryFile *memFile,int clientNum)
 
 {
   bool bVar1;
-  uint uVar2;
-  characterInfo_t *_Dst;
-  longlong lVar3;
-  SvGameGlobals *pSVar4;
-  XAnim_s *pXVar5;
-  XAnim_s *pXVar6;
-  XAnimTree *pXVar7;
-  uint (*pauVar8) [8];
-  ulonglong uVar9;
+  uint animsetIndex;
+  characterInfo_t *ci;
+  longlong lVar2;
+  SvGameGlobals *pSVar3;
+  XAnim_s *anims;
+  XAnim_s *pXVar4;
+  XAnimTree *pXVar5;
+  uint (*p) [8];
+  ulonglong uVar6;
   byte local_res10 [8];
   
   if (GStatic::ms_gameStatics == (GStatic *)0x0) {
@@ -6138,99 +6141,99 @@ void __cdecl ReadCharacterInfo(MemoryFile *param_1,int param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_static.h",0x40,
                        ASSERT_TYPE_ASSERT,"( ms_gameStatics )","%s");
   }
-  _Dst = (characterInfo_t *)(**(code **)((longlong)*GStatic::ms_gameStatics + 0xe0))();
-  if (_Dst == (characterInfo_t *)0x0) {
+  ci = (characterInfo_t *)(**(code **)((longlong)*GStatic::ms_gameStatics + 0xe0))();
+  if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x8b9,
                        ASSERT_TYPE_ASSERT,"(ci)","%s");
   }
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x8ba,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  pXVar7 = _Dst->pXAnimTree;
-  memset(_Dst,0,0x39c8);
-  MemFile_ReadData(param_1,4,&_Dst->suitIndex);
-  ReadLerpFrame(_Dst,param_1,&_Dst->legs);
-  ReadLerpFrame(_Dst,param_1,&_Dst->torso);
-  MemFile_ReadData(param_1,4,&_Dst->stanceTransitionTime);
-  MemFile_ReadData(param_1,4,&_Dst->legsYawTurnTimer);
-  MemFile_ReadData(param_1,4,&_Dst->legsYawTurnDirection);
-  MemFile_ReadData(param_1,1,local_res10);
+  pXVar5 = ci->pXAnimTree;
+  memset(ci,0,0x39c8);
+  MemFile_ReadData(memFile,4,&ci->suitIndex);
+  ReadLerpFrame(ci,memFile,&ci->legs);
+  ReadLerpFrame(ci,memFile,&ci->torso);
+  MemFile_ReadData(memFile,4,&ci->stanceTransitionTime);
+  MemFile_ReadData(memFile,4,&ci->legsYawTurnTimer);
+  MemFile_ReadData(memFile,4,&ci->legsYawTurnDirection);
+  MemFile_ReadData(memFile,1,local_res10);
   if (local_res10[0] < 0x40) {
     if (local_res10[0] != 0) {
-      pauVar8 = _Dst->clientConditions;
-      uVar9 = (ulonglong)local_res10[0];
+      p = ci->clientConditions;
+      uVar6 = (ulonglong)local_res10[0];
       do {
-        *(uint *)((longlong)pauVar8 + 0) = 0;
-        *(uint *)((longlong)pauVar8 + 4) = 0;
-        *(uint *)((longlong)pauVar8 + 8) = 0;
-        *(uint *)((longlong)pauVar8 + 0xc) = 0;
-        *(uint *)((longlong)pauVar8 + 0x10) = 0;
-        *(uint *)((longlong)pauVar8 + 0x14) = 0;
-        *(uint *)((longlong)pauVar8 + 0x18) = 0;
-        *(uint *)((longlong)pauVar8 + 0x1c) = 0;
-        MemFile_ReadData(param_1,0x10,pauVar8);
-        pauVar8 = pauVar8 + 1;
-        uVar9 = uVar9 - 1;
-      } while (uVar9 != 0);
+        *(uint *)((longlong)p + 0) = 0;
+        *(uint *)((longlong)p + 4) = 0;
+        *(uint *)((longlong)p + 8) = 0;
+        *(uint *)((longlong)p + 0xc) = 0;
+        *(uint *)((longlong)p + 0x10) = 0;
+        *(uint *)((longlong)p + 0x14) = 0;
+        *(uint *)((longlong)p + 0x18) = 0;
+        *(uint *)((longlong)p + 0x1c) = 0;
+        MemFile_ReadData(memFile,0x10,p);
+        p = p + 1;
+        uVar6 = uVar6 - 1;
+      } while (uVar6 != 0);
     }
-    MemFile_ReadData(param_1,4,&_Dst->fTorsoPitch);
-    MemFile_ReadData(param_1,4,&_Dst->fWaistPitch);
-    MemFile_ReadData(param_1,4,&_Dst->offhandShieldDeployed);
-    MemFile_ReadData(param_1,4,&_Dst->hybridScopeState);
-    MemFile_ReadData(param_1,4,&_Dst->usingNVG);
-    MemFile_ReadData(param_1,4,&_Dst->edgeQueryLadderHintNodeCharInfo);
-    MemFile_ReadData(param_1,4,&_Dst->edgeQueryLadderWidthHintNodeCharInfo);
-    G_GameInterface_ReadCharacterInfoSP(param_1,_Dst);
-    _Dst->pXAnimTree = pXVar7;
-    _Dst->entityNum = param_2;
-    _Dst->infoValid = 1;
-    _Dst->nextValid = 1;
-    _Dst->usingAnimState = 0;
-    _Dst->animTreeDirty = 1;
-    if (0 < param_2) {
+    MemFile_ReadData(memFile,4,&ci->fTorsoPitch);
+    MemFile_ReadData(memFile,4,&ci->fWaistPitch);
+    MemFile_ReadData(memFile,4,&ci->offhandShieldDeployed);
+    MemFile_ReadData(memFile,4,&ci->hybridScopeState);
+    MemFile_ReadData(memFile,4,&ci->usingNVG);
+    MemFile_ReadData(memFile,4,&ci->edgeQueryLadderHintNodeCharInfo);
+    MemFile_ReadData(memFile,4,&ci->edgeQueryLadderWidthHintNodeCharInfo);
+    G_GameInterface_ReadCharacterInfoSP(memFile,ci);
+    ci->pXAnimTree = pXVar5;
+    ci->entityNum = clientNum;
+    ci->infoValid = 1;
+    ci->nextValid = 1;
+    ci->usingAnimState = 0;
+    ci->animTreeDirty = 1;
+    if (0 < clientNum) {
       if (GStatic::ms_gameStatics == (GStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_static.h",0x40,
                            ASSERT_TYPE_ASSERT,"( ms_gameStatics )","%s");
       }
-      lVar3 = (**(code **)((longlong)*GStatic::ms_gameStatics + 0x10))();
-      if (lVar3 == 0) {
+      lVar2 = (**(code **)((longlong)*GStatic::ms_gameStatics + 0x10))();
+      if (lVar2 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x8ed,
                            ASSERT_TYPE_ASSERT,"(bgameAnim)","%s");
       }
-      pSVar4 = SvGameGlobals::GetSvGameGlobalsCommon();
-      if (pSVar4->gentities[param_2].s.eType == ET_AGENT) {
-        if (_Dst->usingAnimState == 0) {
+      pSVar3 = SvGameGlobals::GetSvGameGlobalsCommon();
+      if (pSVar3->gentities[clientNum].s.eType == ET_AGENT) {
+        if (ci->usingAnimState == 0) {
           bVar1 = PlayerASM_IsEnabled();
           if (bVar1) {
-            uVar2 = BG_PlayerASM_GetAnimset(_Dst);
-            pXVar5 = BG_PlayerASM_GetAnims(uVar2);
+            animsetIndex = BG_PlayerASM_GetAnimset(ci);
+            anims = BG_PlayerASM_GetAnims(animsetIndex);
           }
           else {
-            pXVar5 = *(XAnim_s **)(lVar3 + 0x4530);
+            anims = *(XAnim_s **)(lVar2 + 0x4530);
           }
         }
         else {
-          pXVar5 = BG_AnimationState_GetAnims(&pSVar4->gentities[param_2].s);
+          anims = BG_AnimationState_GetAnims(&pSVar3->gentities[clientNum].s);
         }
-        if ((_Dst->pXAnimTree != (XAnimTree *)0x0) &&
-           (pXVar6 = XAnimGetAnims(_Dst->pXAnimTree), pXVar6 == pXVar5)) {
+        if ((ci->pXAnimTree != (XAnimTree *)0x0) &&
+           (pXVar4 = XAnimGetAnims(ci->pXAnimTree), pXVar4 == anims)) {
           return;
         }
-        if (_Dst->pXAnimTree != (XAnimTree *)0x0) {
-          Com_XAnimFreeSmallTree(_Dst->pXAnimTree);
+        if (ci->pXAnimTree != (XAnimTree *)0x0) {
+          Com_XAnimFreeSmallTree(ci->pXAnimTree);
         }
-        pXVar7 = Com_XAnimCreateSmallTree(pXVar5,SERVER);
-        _Dst->pXAnimTree = pXVar7;
+        pXVar5 = Com_XAnimCreateSmallTree(anims,SERVER);
+        ci->pXAnimTree = pXVar5;
         return;
       }
-      if (_Dst->pXAnimTree != (XAnimTree *)0x0) {
-        Com_XAnimFreeSmallTree(_Dst->pXAnimTree);
-        _Dst->pXAnimTree = (XAnimTree *)0x0;
+      if (ci->pXAnimTree != (XAnimTree *)0x0) {
+        Com_XAnimFreeSmallTree(ci->pXAnimTree);
+        ci->pXAnimTree = (XAnimTree *)0x0;
       }
     }
     return;
@@ -6243,16 +6246,16 @@ void __cdecl ReadCharacterInfo(MemoryFile *param_1,int param_2)
 
 // 14207B490  G_SaveSP_SecondarySaveGameThread  (game_sp/g_save_sp.cpp:2348)
 
-void __cdecl G_SaveSP_SecondarySaveGameThread(uint param_1)
+void __cdecl G_SaveSP_SecondarySaveGameThread(uint threadContext)
 
 {
   bool bVar1;
-  uint uVar2;
-  MemoryFile *pMVar3;
-  ulong64 uVar4;
+  uint threadId;
+  MemoryFile *memoryFile;
+  ulong64 uVar2;
   
-  uVar2 = Physics_GetSaveGameSecondarySaveStateThreadId();
-  Physics_OnThreadInit(uVar2);
+  threadId = Physics_GetSaveGameSecondarySaveStateThreadId();
+  Physics_OnThreadInit(threadId);
   while( true ) {
     do {
       Sys_WaitSaveGameSecondaryEvent();
@@ -6260,20 +6263,20 @@ void __cdecl G_SaveSP_SecondarySaveGameThread(uint param_1)
     } while (!bVar1);
     bVar1 = G_SaveMemorySP_IsSecondarySaveThreadInProgress();
     if (!bVar1) break;
-    pMVar3 = G_SaveMemorySP_GetSecondarySaveThreadMemoryFile();
-    G_SaveMemorySP_InitializeSecondarySaveThreadMemoryFile(pMVar3);
-    SaveGameTrackingInitialize(pMVar3);
-    uVar4 = MemFile_GetUsedSize(pMVar3);
-    ProfMem_Begin("Physics",uVar4);
+    memoryFile = G_SaveMemorySP_GetSecondarySaveThreadMemoryFile();
+    G_SaveMemorySP_InitializeSecondarySaveThreadMemoryFile(memoryFile);
+    SaveGameTrackingInitialize(memoryFile);
+    uVar2 = MemFile_GetUsedSize(memoryFile);
+    ProfMem_Begin("Physics",uVar2);
     Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveSP - Physics");
-    MemFile_StartSegment(pMVar3,5,StreamModeSource_SPSaveMainState);
-    WorldCollision_Write(pMVar3);
-    StaticModels_Write(pMVar3);
-    Physics_Write(pMVar3);
+    MemFile_StartSegment(memoryFile,5,StreamModeSource_SPSaveMainState);
+    WorldCollision_Write(memoryFile);
+    StaticModels_Write(memoryFile);
+    Physics_Write(memoryFile);
     Sys_ProfEndNamedEvent();
-    uVar4 = MemFile_GetUsedSize(pMVar3);
-    ProfMem_End(uVar4);
-    SaveGameTrackingMarker(pMVar3,"Secondary - Physics");
+    uVar2 = MemFile_GetUsedSize(memoryFile);
+    ProfMem_End(uVar2);
+    SaveGameTrackingMarker(memoryFile,"Secondary - Physics");
     G_SaveMemorySP_SetSecondarySaveInProgress(false);
   }
                     /* WARNING: Subroutine does not return */
@@ -6349,45 +6352,45 @@ void __cdecl G_SaveSP_SecondarySaveGameThread(uint param_1)
 /* WARNING: Enum "CharacterModelType": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl G_SaveMainState(bool param_1,MemoryFile *param_2)
+void __cdecl G_SaveMainState(bool savegame,MemoryFile *memFile)
 
 {
   entityType_s eVar1;
-  XAnim_s *pXVar2;
-  OmnvarGameData *pOVar3;
-  GStatic *pGVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  bool bVar7;
-  LocalClientNum_t LVar8;
-  uint uVar9;
-  int iVar10;
-  ulong64 uVar11;
+  XAnim_s *anims;
+  OmnvarGameData *p;
+  GStatic *pGVar2;
+  dvar_t *pdVar3;
+  bool bVar4;
+  bool bVar5;
+  LocalClientNum_t localClientNum;
+  uint uVar6;
+  int iVar7;
+  ulong64 uVar8;
   GAntiLagSP *this;
-  vec3_t *pvVar12;
-  scrContext_t *psVar13;
-  characterInfo_t *pcVar14;
+  vec3_t *pvVar9;
+  scrContext_t *psVar10;
+  characterInfo_t *ci;
   GWeaponMap *this_00;
-  Weapon *pWVar15;
-  XModel *pXVar16;
-  DamageParts *pDVar17;
-  ClientBits *pCVar18;
-  GameScriptDataSP *pGVar19;
+  Weapon *weapon;
+  XModel *handModel;
+  DamageParts *writeData;
+  ClientBits *pCVar11;
+  GameScriptDataSP *pGVar12;
   Ai_Asm *this_01;
-  DObj *pDVar20;
-  MemoryFile *pMVar21;
-  longlong lVar22;
-  char *pcVar23;
-  saveField_t *psVar24;
-  gclient_s *pgVar25;
-  DObjPartBits *pDVar26;
-  char cVar27;
-  gentity_s *pgVar28;
-  actor_s *paVar29;
-  sentient_s *psVar30;
-  longlong lVar31;
-  float fVar32;
-  float fVar33;
+  DObj *obj;
+  MemoryFile *pMVar13;
+  longlong lVar14;
+  char *identifier;
+  saveField_t *saveFields;
+  gclient_s *cl;
+  DObjPartBits *pDVar15;
+  char cVar16;
+  gentity_s *writeData_00;
+  actor_s *writeData_01;
+  sentient_s *writeData_02;
+  longlong lVar17;
+  float cosFovLimit;
+  float zoomFactor;
   undefined1 auStackY_318 [32];
   uint local_2c8;
   bool local_2c4;
@@ -6410,9 +6413,9 @@ void __cdecl G_SaveMainState(bool param_1,MemoryFile *param_2)
   
   local_280 = 0xfffffffffffffffe;
   local_60 = __security_cookie ^ (ulonglong)auStackY_318;
-  local_2c4 = param_1;
-  local_298 = param_2;
-  if ((param_1) && (bVar6 = Sys_IsServerThread(), bVar6)) {
+  local_2c4 = savegame;
+  local_298 = memFile;
+  if ((savegame) && (bVar4 = Sys_IsServerThread(), bVar4)) {
     local_2b7 = '\x01';
     G_SaveMemorySP_SetClientMemoryFileValid(false);
     SV_MainSP_SetClientSaveGameFunction(G_SavePS_ClientSaveHelper);
@@ -6421,7 +6424,7 @@ void __cdecl G_SaveMainState(bool param_1,MemoryFile *param_2)
   else {
     local_2b7 = '\0';
   }
-  if ((param_1) && (bVar6 = Sys_IsServerThread(), bVar6)) {
+  if ((savegame) && (bVar4 = Sys_IsServerThread(), bVar4)) {
     local_2b8 = '\x01';
     G_SaveMemorySP_SetSecondarySaveInProgress(true);
     Sys_SetSaveGameSecondaryEvent();
@@ -6429,186 +6432,186 @@ void __cdecl G_SaveMainState(bool param_1,MemoryFile *param_2)
   else {
     local_2b8 = '\0';
   }
-  if (param_2 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x96f,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  SaveGameTrackingInitialize(param_2);
-  lVar22 = *(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8);
-  local_290 = *(undefined8 *)(lVar22 + 0x110);
-  *(undefined8 *)(lVar22 + 0x110) = 0;
+  SaveGameTrackingInitialize(memFile);
+  lVar14 = *(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8);
+  local_290 = *(undefined8 *)(lVar14 + 0x110);
+  *(undefined8 *)(lVar14 + 0x110) = 0;
   local_2c8 = 0;
   do {
-    lVar22 = (longlong)(int)local_2c8;
-    if (level.clients[lVar22].sess.connected == CON_CONNECTED) {
+    lVar14 = (longlong)(int)local_2c8;
+    if (level.clients[lVar14].sess.connected == CON_CONNECTED) {
       G_SaveSP_ClearPlayerEventWeapons
-                (&level.clients[lVar22].ps,aWStack_158 + lVar22 * 4,aWStack_248 + lVar22 * 4);
+                (&level.clients[lVar14].ps,aWStack_158 + lVar14 * 4,aWStack_248 + lVar14 * 4);
     }
     local_2c8 = local_2c8 + 1;
   } while ((int)local_2c8 < 1);
-  uVar11 = MemFile_GetUsedSize(param_2);
-  ProfMem_Begin("SaveMainState",uVar11);
-  uVar11 = MemFile_GetUsedSize(param_2);
-  ProfMem_Begin("level state, dvars, hudelems",uVar11);
-  MemFile_StartSegment(param_2,1,StreamModeSource_SPSaveMainState);
-  MemFile_WriteData(param_2,4,&level.time);
-  MemFile_WriteData(param_2,4,&level.frameDuration);
+  uVar8 = MemFile_GetUsedSize(memFile);
+  ProfMem_Begin("SaveMainState",uVar8);
+  uVar8 = MemFile_GetUsedSize(memFile);
+  ProfMem_Begin("level state, dvars, hudelems",uVar8);
+  MemFile_StartSegment(memFile,1,StreamModeSource_SPSaveMainState);
+  MemFile_WriteData(memFile,4,&level.time);
+  MemFile_WriteData(memFile,4,&level.frameDuration);
   if (level.previousTime != level.time - level.frameDuration) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x98b,
                        ASSERT_TYPE_ASSERT,"(level.previousTime == level.time - level.frameDuration)"
                        ,"%s");
   }
-  MemFile_WriteData(param_2,4,&level.framenum);
-  MemFile_WriteData(param_2,4,&level.framePos);
-  MemFile_WriteData(param_2,4,&level.demoSaveGame);
+  MemFile_WriteData(memFile,4,&level.framenum);
+  MemFile_WriteData(memFile,4,&level.framePos);
+  MemFile_WriteData(memFile,4,&level.demoSaveGame);
   this = GAntiLagSP::GetAntiLagSP();
-  GAntiLagSP::ArchiveSaveGame(this,param_2);
-  MemFile_WriteData(param_2,0x34,&g_slowmoCommon);
-  MemFile_WriteData(param_2,2,&level.soundAliasFirst);
-  MemFile_WriteData(param_2,2,&level.soundAliasLast);
-  MemFile_WriteData(param_2,4,&level.changelevel);
-  MemFile_WriteData(param_2,4,&level.exitTime);
-  MemFile_WriteData(param_2,4,&level.savepersist);
-  MemFile_WriteData(param_2,4,&level.bMissionSuccess);
-  MemFile_WriteData(param_2,4,&level.bMissionFailed);
-  MemFile_WriteData(param_2,4,&level.scriptPrintChannel);
-  MemFile_WriteData(param_2,0x40,&g_nextMap);
-  MemFile_WriteData(param_2,8,&level.compassMapUpperLeft);
-  MemFile_WriteData(param_2,8,&level.compassMapWorldSize);
-  MemFile_WriteData(param_2,8,&level.compassNorth);
-  MemFile_WriteData(param_2,4,&level.hudElemLastAssignedSoundID);
+  GAntiLagSP::ArchiveSaveGame(this,memFile);
+  MemFile_WriteData(memFile,0x34,&g_slowmoCommon);
+  MemFile_WriteData(memFile,2,&level.soundAliasFirst);
+  MemFile_WriteData(memFile,2,&level.soundAliasLast);
+  MemFile_WriteData(memFile,4,&level.changelevel);
+  MemFile_WriteData(memFile,4,&level.exitTime);
+  MemFile_WriteData(memFile,4,&level.savepersist);
+  MemFile_WriteData(memFile,4,&level.bMissionSuccess);
+  MemFile_WriteData(memFile,4,&level.bMissionFailed);
+  MemFile_WriteData(memFile,4,&level.scriptPrintChannel);
+  MemFile_WriteData(memFile,0x40,&g_nextMap);
+  MemFile_WriteData(memFile,8,&level.compassMapUpperLeft);
+  MemFile_WriteData(memFile,8,&level.compassMapWorldSize);
+  MemFile_WriteData(memFile,8,&level.compassNorth);
+  MemFile_WriteData(memFile,4,&level.hudElemLastAssignedSoundID);
   if (level.bPlayerIgnoreRadiusDamage != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x9af,
                        ASSERT_TYPE_ASSERT,"(!level.bPlayerIgnoreRadiusDamage)","%s");
   }
-  MemFile_WriteData(param_2,4,&level.bPlayerIgnoreRadiusDamageLatched);
-  LVar8 = CL_GetOnlyLocalClientNum();
-  local_2a8[0] = CL_StreamViews_IsManualViewSet(SCRIPT0,LVar8);
+  MemFile_WriteData(memFile,4,&level.bPlayerIgnoreRadiusDamageLatched);
+  localClientNum = CL_GetOnlyLocalClientNum();
+  local_2a8[0] = CL_StreamViews_IsManualViewSet(SCRIPT0,localClientNum);
   if ((bool)local_2a8[0]) {
-    pvVar12 = CL_StreamViews_GetManualViewOrigin(SCRIPT0,LVar8);
-    local_278 = *(undefined8 *)pvVar12;
-    local_270 = pvVar12->v[2];
+    pvVar9 = CL_StreamViews_GetManualViewOrigin(SCRIPT0,localClientNum);
+    local_278 = *(undefined8 *)pvVar9;
+    local_270 = pvVar9->v[2];
   }
-  MemFile_WriteData(param_2,1,local_2a8);
-  MemFile_WriteData(param_2,0xc,&local_278);
-  SaveGameTrackingMarker(param_2,"Level State");
-  if (param_2 == (MemoryFile *)0x0) {
+  MemFile_WriteData(memFile,1,local_2a8);
+  MemFile_WriteData(memFile,0xc,&local_278);
+  SaveGameTrackingMarker(memFile,"Level State");
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x768,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  G_SaveConfigstrings(0x10,0x800,param_2);
-  G_SaveConfigstrings(0xb6e,0x400,param_2);
-  G_SaveConfigstrings(0x96e,0x200,param_2);
-  G_SaveConfigstrings(0x810,0x15e,param_2);
-  G_SaveConfigstrings(0xff3,0x800,param_2);
-  G_SaveConfigstrings(0xfee,1,param_2);
-  G_SaveConfigstrings(0,1,param_2);
-  G_SaveConfigstrings(0xff0,1,param_2);
-  G_SaveConfigstrings(0xff1,1,param_2);
-  G_SaveConfigstrings(0xff2,1,param_2);
-  G_SaveConfigstrings(9,1,param_2);
-  G_SaveConfigstrings(10,1,param_2);
-  G_SaveConfigstrings(0xb,1,param_2);
-  G_SaveConfigstrings(0xf,1,param_2);
-  G_SaveConfigstrings(0xe,1,param_2);
-  G_SaveConfigstrings(0xc,1,param_2);
-  G_SaveConfigstrings(0xfef,1,param_2);
-  SaveGameTrackingMarker(param_2,"Config Strings");
+  G_SaveConfigstrings(0x10,0x800,memFile);
+  G_SaveConfigstrings(0xb6e,0x400,memFile);
+  G_SaveConfigstrings(0x96e,0x200,memFile);
+  G_SaveConfigstrings(0x810,0x15e,memFile);
+  G_SaveConfigstrings(0xff3,0x800,memFile);
+  G_SaveConfigstrings(0xfee,1,memFile);
+  G_SaveConfigstrings(0,1,memFile);
+  G_SaveConfigstrings(0xff0,1,memFile);
+  G_SaveConfigstrings(0xff1,1,memFile);
+  G_SaveConfigstrings(0xff2,1,memFile);
+  G_SaveConfigstrings(9,1,memFile);
+  G_SaveConfigstrings(10,1,memFile);
+  G_SaveConfigstrings(0xb,1,memFile);
+  G_SaveConfigstrings(0xf,1,memFile);
+  G_SaveConfigstrings(0xe,1,memFile);
+  G_SaveConfigstrings(0xc,1,memFile);
+  G_SaveConfigstrings(0xfef,1,memFile);
+  SaveGameTrackingMarker(memFile,"Config Strings");
   Sys_ProfBeginNamedEvent(0xffffa500,"G_SaveDvars");
-  if (param_2 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x7a8,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  Dvar_SaveDvars(param_2,0x40);
+  Dvar_SaveDvars(memFile,0x40);
   Sys_ProfEndNamedEvent();
-  SaveGameTrackingMarker(param_2,"DVars");
-  G_HudElem_Save(param_2);
-  G_HeadIcons_Save(param_2);
-  MemFile_WriteData(param_2,88000,level.targetMarkerGroups);
+  SaveGameTrackingMarker(memFile,"DVars");
+  G_HudElem_Save(memFile);
+  G_HeadIcons_Save(memFile);
+  MemFile_WriteData(memFile,88000,level.targetMarkerGroups);
   local_2b0[0] = BG_Omnvar_PerGameCount();
-  MemFile_WriteData(param_2,4,local_2b0);
-  pOVar3 = level.gameOmnvars;
-  uVar9 = BG_Omnvar_PerGameCount();
-  MemFile_WriteData(param_2,(ulonglong)uVar9 << 3,pOVar3);
-  SaveGameTrackingMarker(param_2,"Hud and omnvars");
-  uVar11 = MemFile_GetUsedSize(param_2);
-  ProfMem_End(uVar11);
-  uVar11 = MemFile_GetUsedSize(param_2);
-  ProfMem_Begin("misc",uVar11);
-  MemFile_WriteData(param_2,4,&level.fFogOpaqueDist);
-  MemFile_WriteData(param_2,4,&level.fFogOpaqueDistSqrd);
-  MemFile_WriteData(param_2,4,&level.timeAtLastPause);
-  MemFile_WriteData(param_2,4,&level.bDrawCompassFriendlies);
-  pdVar5 = DVARINT_g_player_maxhealth;
+  MemFile_WriteData(memFile,4,local_2b0);
+  p = level.gameOmnvars;
+  uVar6 = BG_Omnvar_PerGameCount();
+  MemFile_WriteData(memFile,(ulonglong)uVar6 << 3,p);
+  SaveGameTrackingMarker(memFile,"Hud and omnvars");
+  uVar8 = MemFile_GetUsedSize(memFile);
+  ProfMem_End(uVar8);
+  uVar8 = MemFile_GetUsedSize(memFile);
+  ProfMem_Begin("misc",uVar8);
+  MemFile_WriteData(memFile,4,&level.fFogOpaqueDist);
+  MemFile_WriteData(memFile,4,&level.fFogOpaqueDistSqrd);
+  MemFile_WriteData(memFile,4,&level.timeAtLastPause);
+  MemFile_WriteData(memFile,4,&level.bDrawCompassFriendlies);
+  pdVar3 = DVARINT_g_player_maxhealth;
   if (DVARINT_g_player_maxhealth == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_g_player_maxhealth);
-  local_2b0[0] = (pdVar5->current).integer;
-  MemFile_WriteData(param_2,4,local_2b0);
-  AimTargetSP_WriteSaveGame(param_2);
-  MemFile_WriteData(param_2,0x800,level.localizedStringRefCount);
-  bVar6 = Com_GameMode_SupportsFeature(TRANSIENT_LEVELZONES);
-  if (!bVar6) {
+  local_2b0[0] = (pdVar3->current).integer;
+  MemFile_WriteData(memFile,4,local_2b0);
+  AimTargetSP_WriteSaveGame(memFile);
+  MemFile_WriteData(memFile,0x800,level.localizedStringRefCount);
+  bVar4 = Com_GameMode_SupportsFeature(TRANSIENT_LEVELZONES);
+  if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x9f0,
                        ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::TRANSIENT_LEVELZONES ))"
                        ,"%s");
   }
-  bVar6 = Com_GameMode_SupportsFeature(TRANSIENT_SERVERCLIENTSYNC);
-  if (!bVar6) {
+  bVar4 = Com_GameMode_SupportsFeature(TRANSIENT_SERVERCLIENTSYNC);
+  if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x9f1,
                        ASSERT_TYPE_ASSERT,
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::TRANSIENT_SERVERCLIENTSYNC ))"
                        ,"%s");
   }
-  bVar6 = SV_TransientsSP_IsSafeToSave();
-  if (!bVar6) {
+  bVar4 = SV_TransientsSP_IsSafeToSave();
+  if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x9f2,
                        ASSERT_TYPE_ASSERT,"(SV_TransientsSP_IsSafeToSave())","%s");
   }
-  MemFile_WriteData(param_2,0x20,level.transientLoaded);
-  MemFile_WriteData(param_2,0x20,level.transientVisibility);
-  MemFile_WriteData(param_2,0x200,level.preloadedFiles);
-  MemFile_WriteData(param_2,1,&level.forceStreamSyncSP);
-  MemFile_WriteData(param_2,0x30,&level.umbraGateStates);
-  SaveGameTrackingMarker(param_2,"Misc");
+  MemFile_WriteData(memFile,0x20,level.transientLoaded);
+  MemFile_WriteData(memFile,0x20,level.transientVisibility);
+  MemFile_WriteData(memFile,0x200,level.preloadedFiles);
+  MemFile_WriteData(memFile,1,&level.forceStreamSyncSP);
+  MemFile_WriteData(memFile,0x30,&level.umbraGateStates);
+  SaveGameTrackingMarker(memFile,"Misc");
   Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveSP - Scripts");
-  psVar13 = ScriptContext_Server();
-  local_2a0 = psVar13;
-  Scr_SavePre(psVar13,1);
-  SaveGameTrackingMarker(param_2,"Script Pre Save");
-  Scr_SavePre2(psVar13,1);
-  SaveGameTrackingMarker(param_2,"Script Pre Save 2");
+  psVar10 = ScriptContext_Server();
+  local_2a0 = psVar10;
+  Scr_SavePre(psVar10,1);
+  SaveGameTrackingMarker(memFile,"Script Pre Save");
+  Scr_SavePre2(psVar10,1);
+  SaveGameTrackingMarker(memFile,"Script Pre Save 2");
   Sys_ProfEndNamedEvent();
-  uVar11 = MemFile_GetUsedSize(param_2);
-  ProfMem_End(uVar11);
+  uVar8 = MemFile_GetUsedSize(memFile);
+  ProfMem_End(uVar8);
   GStatic::SetActiveStatics();
-  uVar11 = MemFile_GetUsedSize(param_2);
-  ProfMem_Begin("path nodes",uVar11);
-  MemFile_StartSegment(param_2,2,StreamModeSource_SPSaveMainState);
+  uVar8 = MemFile_GetUsedSize(memFile);
+  ProfMem_Begin("path nodes",uVar8);
+  MemFile_StartSegment(memFile,2,StreamModeSource_SPSaveMainState);
   local_288 = GWeaponMap::GetInstance();
-  GWeaponMap::SaveWeapons(local_288,param_2);
-  G_GameInterface_OnSave(param_1,param_2);
-  WriteSpawnedPathNodes(param_2);
-  G_SaveSP_WritePathNodes(param_2);
-  SaveGameTrackingMarker(param_2,"Path Nodes");
-  uVar11 = MemFile_GetUsedSize(param_2);
-  ProfMem_End(uVar11);
-  uVar11 = MemFile_GetUsedSize(param_2);
-  ProfMem_Begin("entities",uVar11);
+  GWeaponMap::SaveWeapons(local_288,memFile);
+  G_GameInterface_OnSave(savegame,memFile);
+  WriteSpawnedPathNodes(memFile);
+  G_SaveSP_WritePathNodes(memFile);
+  SaveGameTrackingMarker(memFile,"Path Nodes");
+  uVar8 = MemFile_GetUsedSize(memFile);
+  ProfMem_End(uVar8);
+  uVar8 = MemFile_GetUsedSize(memFile);
+  ProfMem_Begin("entities",uVar8);
   Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveSP - Entities");
-  MemFile_WriteData(param_2,4,&level.num_entities);
+  MemFile_WriteData(memFile,4,&level.num_entities);
   local_2c8 = 0;
   do {
     if (0x7ff < local_2c8) {
@@ -6622,39 +6625,39 @@ void __cdecl G_SaveMainState(bool param_1,MemoryFile *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                          ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
     }
-    lVar22 = (longlong)(int)local_2c8;
-    if (g_entities[lVar22].r.isInUse != g_entityIsInUse[lVar22]) {
+    lVar14 = (longlong)(int)local_2c8;
+    if (g_entities[lVar14].r.isInUse != g_entityIsInUse[lVar14]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                          ASSERT_TYPE_ASSERT,
                          "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                          "%s");
     }
-    if (g_entityIsInUse[lVar22] != '\0') {
-      pgVar28 = g_entities + (int)local_2c8;
-      MemFile_WriteData(param_2,4,&local_2c8);
+    if (g_entityIsInUse[lVar14] != '\0') {
+      writeData_00 = g_entities + (int)local_2c8;
+      MemFile_WriteData(memFile,4,&local_2c8);
       Sys_ProfBeginNamedEvent(0xffffa500,"G_SaveSP_WriteEntity");
-      if (pgVar28 == (gentity_s *)0x0) {
+      if (writeData_00 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x531,
                            ASSERT_TYPE_ASSERT,"( ent )","%s");
       }
-      if (param_2 == (MemoryFile *)0x0) {
+      if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x532,
                            ASSERT_TYPE_ASSERT,"( memFile )","%s");
       }
-      eVar1 = (pgVar28->s).eType;
+      eVar1 = (writeData_00->s).eType;
       if (((short)eVar1 < 0) || (0xff < eVar1)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                            ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
       }
       local_2c0[0] = (char)eVar1;
-      MemFile_WriteData(param_2,1,local_2c0);
-      switch((pgVar28->s).eType) {
+      MemFile_WriteData(memFile,1,local_2c0);
+      switch((writeData_00->s).eType) {
       case ET_SCRIPTMOVER:
-        psVar24 = s_saveSP_gentityScriptMoverFields;
+        saveFields = s_saveSP_gentityScriptMoverFields;
         break;
       case ET_SOUND:
       case ET_PRIMARY_LIGHT:
@@ -6663,70 +6666,70 @@ void __cdecl G_SaveMainState(bool param_1,MemoryFile *param_2)
       case ET_RAGDOLL_CONSTRAINT:
       case ET_PHYSICS_VOLUME:
       case ET_INFO_VOLUME_GRAPPLE:
-        psVar24 = s_saveSP_gentityMinimalFields;
+        saveFields = s_saveSP_gentityMinimalFields;
         break;
       default:
-        psVar24 = s_saveSP_gentityGeneralFields;
+        saveFields = s_saveSP_gentityGeneralFields;
         break;
       case ET_HELICOPTER:
       case ET_VEHICLE:
       case ET_VEHICLE_CORPSE:
       case ET_VEHICLE_SPAWNER:
-        psVar24 = s_saveSP_gentityVehicleFields;
+        saveFields = s_saveSP_gentityVehicleFields;
       }
-      uVar11 = MemFile_GetUsedSize(param_2);
-      ProfMem_Begin("WriteEntity",uVar11);
-      G_SaveSP_WriteTypeFields<gentity_s,3>(param_2,psVar24,pgVar28);
-      uVar11 = MemFile_GetUsedSize(param_2);
-      ProfMem_End(uVar11);
+      uVar8 = MemFile_GetUsedSize(memFile);
+      ProfMem_Begin("WriteEntity",uVar8);
+      G_SaveSP_WriteTypeFields<gentity_s,3>(memFile,saveFields,writeData_00);
+      uVar8 = MemFile_GetUsedSize(memFile);
+      ProfMem_End(uVar8);
       Sys_ProfEndNamedEvent();
     }
     local_2c8 = local_2c8 + 1;
   } while ((int)local_2c8 < 0x800);
   local_2c8 = 0xffffffff;
-  MemFile_WriteData(param_2,4,&local_2c8);
+  MemFile_WriteData(memFile,4,&local_2c8);
   Sys_ProfEndNamedEvent();
-  uVar11 = MemFile_GetUsedSize(param_2);
-  ProfMem_End(uVar11);
-  SaveGameTrackingMarker(param_2,"Entity State");
-  G_PIP_Write(param_2);
+  uVar8 = MemFile_GetUsedSize(memFile);
+  ProfMem_End(uVar8);
+  SaveGameTrackingMarker(memFile,"Entity State");
+  G_PIP_Write(memFile);
   Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveSP - Spawner");
-  G_Spawner_Write(param_2);
+  G_Spawner_Write(memFile);
   Sys_ProfEndNamedEvent();
-  SaveGameTrackingMarker(param_2,"PIP and spawners");
-  uVar11 = MemFile_GetUsedSize(param_2);
-  ProfMem_Begin("fxEntities",uVar11);
+  SaveGameTrackingMarker(memFile,"PIP and spawners");
+  uVar8 = MemFile_GetUsedSize(memFile);
+  ProfMem_Begin("fxEntities",uVar8);
   Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveSP - FxEntities");
-  G_SaveFXEntities(param_2);
+  G_SaveFXEntities(memFile);
   Sys_ProfEndNamedEvent();
-  uVar11 = MemFile_GetUsedSize(param_2);
-  ProfMem_End(uVar11);
-  uVar11 = MemFile_GetUsedSize(param_2);
-  ProfMem_Begin("soundEntities",uVar11);
+  uVar8 = MemFile_GetUsedSize(memFile);
+  ProfMem_End(uVar8);
+  uVar8 = MemFile_GetUsedSize(memFile);
+  ProfMem_Begin("soundEntities",uVar8);
   Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveSP - SoundEntities");
-  G_SaveSoundEntities(param_2);
+  G_SaveSoundEntities(memFile);
   Sys_ProfEndNamedEvent();
-  uVar11 = MemFile_GetUsedSize(param_2);
-  ProfMem_End(uVar11);
-  uVar11 = MemFile_GetUsedSize(param_2);
-  ProfMem_Begin("misc: clients, actors, vehicles, scriptables",uVar11);
+  uVar8 = MemFile_GetUsedSize(memFile);
+  ProfMem_End(uVar8);
+  uVar8 = MemFile_GetUsedSize(memFile);
+  ProfMem_Begin("misc: clients, actors, vehicles, scriptables",uVar8);
   Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveSP - BadPlaces");
-  G_SaveSP_WriteBadPlaces(param_2);
+  G_SaveSP_WriteBadPlaces(memFile);
   Sys_ProfEndNamedEvent();
   Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveSP - MotionWarp");
-  G_MotionWarp_Save(param_2);
+  G_MotionWarp_Save(memFile);
   Sys_ProfEndNamedEvent();
   Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveSP - SpeedThresholdSave");
-  SpeedThresholdSave(param_2);
+  SpeedThresholdSave(memFile);
   Sys_ProfEndNamedEvent();
   Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveSP - NavData_Write");
-  NavData_Write(param_2);
+  NavData_Write(memFile);
   Sys_ProfEndNamedEvent();
   Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveSP - Scriptables");
-  ScriptableSv_ArchiveState(param_2);
+  ScriptableSv_ArchiveState(memFile);
   Sys_ProfEndNamedEvent();
-  SaveGameTrackingMarker(param_2,"Nav, scriptables, misc");
-  pGVar4 = GStatic::ms_gameStatics;
+  SaveGameTrackingMarker(memFile,"Nav, scriptables, misc");
+  pGVar2 = GStatic::ms_gameStatics;
   if (GStatic::ms_gameStatics == (GStatic *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_static.h",0x40,
@@ -6734,71 +6737,72 @@ void __cdecl G_SaveMainState(bool param_1,MemoryFile *param_2)
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveSP - Clients");
   local_2c8 = 0;
-  fVar32 = 0.0;
-  fVar33 = 1.0;
+  cosFovLimit = 0.0;
+  zoomFactor = 1.0;
   do {
-    pgVar25 = level.clients + (int)local_2c8;
-    if ((pgVar25->sess).connected == CON_CONNECTED) {
-      MemFile_WriteData(param_2,4,&local_2c8);
-      G_SaveSP_WriteClient(pgVar25,param_2);
-      pcVar14 = (characterInfo_t *)(**(code **)((longlong)*pGVar4 + 0xe0))(pGVar4,local_2c8);
-      if (pcVar14 == (characterInfo_t *)0x0) {
+    cl = level.clients + (int)local_2c8;
+    if ((cl->sess).connected == CON_CONNECTED) {
+      MemFile_WriteData(memFile,4,&local_2c8);
+      G_SaveSP_WriteClient(cl,memFile);
+      ci = (characterInfo_t *)(**(code **)((longlong)*pGVar2 + 0xe0))(pGVar2,local_2c8);
+      if (ci == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xa7d,
                            ASSERT_TYPE_ASSERT,"(ci)","%s");
       }
-      WriteCharacterInfo(param_2,pcVar14);
+      WriteCharacterInfo(memFile,ci);
       this_00 = GWeaponMap::GetInstance();
       if (this_00 == (GWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x375,
                            ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
       }
-      pWVar15 = BgWeaponMap::GetWeapon
-                          ((BgWeaponMap *)this_00,
-                           (BgWeaponHandle)(pgVar25->ps).weapCommon.weaponHandle.m_mapEntryId);
-      iVar10 = (pgVar25->ps).viewmodelIndex;
-      if (iVar10 == 0) {
-        pXVar16 = (XModel *)0x0;
+      weapon = BgWeaponMap::GetWeapon
+                         ((BgWeaponMap *)this_00,
+                          (BgWeaponHandle)(cl->ps).weapCommon.weaponHandle.m_mapEntryId);
+      iVar7 = (cl->ps).viewmodelIndex;
+      if (iVar7 == 0) {
+        handModel = (XModel *)0x0;
       }
       else {
-        pXVar16 = G_Utils_GetModel(iVar10);
+        handModel = G_Utils_GetModel(iVar7);
       }
       CL_StreamViewsSP_SetAutoView
                 (SAVED_TEMP,local_2c8,&g_entities[(int)local_2c8].r.currentOrigin,
-                 &g_entities[(int)local_2c8].r.currentAngles,fVar33,fVar32,pWVar15,pXVar16);
+                 &g_entities[(int)local_2c8].r.currentAngles,zoomFactor,cosFovLimit,weapon,handModel
+                );
     }
     local_2c8 = local_2c8 + 1;
   } while ((int)local_2c8 < 1);
   local_2c8 = 0xffffffff;
-  MemFile_WriteData(param_2,4,&local_2c8);
+  MemFile_WriteData(memFile,4,&local_2c8);
   Sys_ProfEndNamedEvent();
   Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveSP - Actors");
   local_2c8 = 0;
   do {
-    paVar29 = level.actors + (int)local_2c8;
-    if (paVar29 == (actor_s *)0x0) {
+    writeData_01 = level.actors + (int)local_2c8;
+    if (writeData_01 == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x59b,
                          ASSERT_TYPE_ASSERT,"( pActor )","%s");
     }
-    if (param_2 == (MemoryFile *)0x0) {
+    if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x59c,
                          ASSERT_TYPE_ASSERT,"( memFile )","%s");
     }
-    MemFile_WriteData(param_2,1,&paVar29->inuse);
-    if (paVar29->inuse != false) {
+    MemFile_WriteData(memFile,1,&writeData_01->inuse);
+    if (writeData_01->inuse != false) {
       Sys_ProfBeginNamedEvent(0xffffa500,"G_SaveSP_WriteActor");
-      G_SaveSP_WriteTypeFields<actor_s,3>(param_2,s_saveSP_actorFields,paVar29);
-      Nav_WriteNavigator(param_2,(AINavigator *)paVar29->_padding_);
+      G_SaveSP_WriteTypeFields<actor_s,3>(memFile,s_saveSP_actorFields,writeData_01);
+      Nav_WriteNavigator(memFile,(AINavigator *)writeData_01->_padding_);
       G_SaveSP_WriteSentientInfoArray
-                (param_2,(sentient_info_t *)paVar29->_padding_,level.maxSentients);
+                (memFile,(sentient_info_t *)writeData_01->_padding_,level.maxSentients);
       Sys_ProfEndNamedEvent();
     }
     local_2c8 = local_2c8 + 1;
   } while ((int)local_2c8 < 0x26);
-  MemFile_WriteData(param_2,4,&level.actorCount);
+  MemFile_WriteData(memFile,4,&level.actorCount);
   Sys_ProfEndNamedEvent();
   Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveSP - Sentients");
   if (level.maxSentients != 0x47) {
@@ -6809,136 +6813,136 @@ void __cdecl G_SaveMainState(bool param_1,MemoryFile *param_2)
   }
   local_2c8 = 0;
   do {
-    psVar30 = level.sentients + (int)local_2c8;
-    if (psVar30 == (sentient_s *)0x0) {
+    writeData_02 = level.sentients + (int)local_2c8;
+    if (writeData_02 == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x5dc,
                          ASSERT_TYPE_ASSERT,"( sentient )","%s");
     }
-    if (param_2 == (MemoryFile *)0x0) {
+    if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x5dd,
                          ASSERT_TYPE_ASSERT,"( memFile )","%s");
     }
-    MemFile_WriteData(param_2,1,&psVar30->inuse);
-    if (psVar30->inuse != false) {
+    MemFile_WriteData(memFile,1,&writeData_02->inuse);
+    if (writeData_02->inuse != false) {
       Sys_ProfBeginNamedEvent(0xffffa500,"G_SaveSP_WriteSentientInfoArray");
-      G_SaveSP_WriteTypeFields<sentient_s,2>(param_2,s_saveSP_sentientFields,psVar30);
-      if (psVar30->iDamageParts != -1) {
-        pDVar17 = DamageParts_Get(psVar30->iDamageParts);
-        G_SaveSP_WriteTypeFields<DamageParts,2>(param_2,g_saveSP_damagePartsField,pDVar17);
+      G_SaveSP_WriteTypeFields<sentient_s,2>(memFile,s_saveSP_sentientFields,writeData_02);
+      if (writeData_02->iDamageParts != -1) {
+        writeData = DamageParts_Get(writeData_02->iDamageParts);
+        G_SaveSP_WriteTypeFields<DamageParts,2>(memFile,g_saveSP_damagePartsField,writeData);
       }
       Sys_ProfEndNamedEvent();
     }
     local_2c8 = local_2c8 + 1;
   } while ((int)local_2c8 < 0x47);
   Sys_ProfEndNamedEvent();
-  TacGraph_Write(param_2);
-  AIScheduler::Write(param_2);
-  VelocityObstacle3Manager::Save(param_2);
-  G_VehicleSP_WriteSaveGame(param_2);
-  G_CoverWall_WriteSaveGame(param_2);
-  G_PlayerUse_Write(param_2);
-  G_Trigger_Write(param_2);
-  GTurretSP::SaveSP_WriteTurrets(param_2);
-  GMovingPlatformsSP::SaveSP_Write(param_2);
-  G_LightSampler_Write(param_2);
-  SaveGameTrackingMarker(param_2,"Vehicles");
+  TacGraph_Write(memFile);
+  AIScheduler::Write(memFile);
+  VelocityObstacle3Manager::Save(memFile);
+  G_VehicleSP_WriteSaveGame(memFile);
+  G_CoverWall_WriteSaveGame(memFile);
+  G_PlayerUse_Write(memFile);
+  G_Trigger_Write(memFile);
+  GTurretSP::SaveSP_WriteTurrets(memFile);
+  GMovingPlatformsSP::SaveSP_Write(memFile);
+  G_LightSampler_Write(memFile);
+  SaveGameTrackingMarker(memFile,"Vehicles");
   local_2c8 = 0;
   do {
-    lVar22 = (longlong)(int)local_2c8;
-    if (level.outlineData + lVar22 == (outline_data_t *)0x0) {
+    lVar14 = (longlong)(int)local_2c8;
+    if (level.outlineData + lVar14 == (outline_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x612,
                          ASSERT_TYPE_ASSERT,"(outlineData)","%s");
     }
-    if (param_2 == (MemoryFile *)0x0) {
+    if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x613,
                          ASSERT_TYPE_ASSERT,"(memFile)","%s");
     }
-    uVar9 = 0;
-    pCVar18 = &level.outlineData[lVar22].enabledForClientMask;
+    uVar6 = 0;
+    pCVar11 = &level.outlineData[lVar14].enabledForClientMask;
     do {
-      if (*(int *)pCVar18 != 0) {
-        if (0 < level.outlineData[lVar22].refCount) {
-          cVar27 = '\x01';
+      if (*(int *)pCVar11 != 0) {
+        if (0 < level.outlineData[lVar14].refCount) {
+          cVar16 = '\x01';
           goto LAB_142076977;
         }
         break;
       }
-      uVar9 = uVar9 + 1;
-      pCVar18 = (ClientBits *)&pCVar18->field_0x4;
-    } while (uVar9 < 7);
-    cVar27 = '\0';
+      uVar6 = uVar6 + 1;
+      pCVar11 = (ClientBits *)&pCVar11->field_0x4;
+    } while (uVar6 < 7);
+    cVar16 = '\0';
 LAB_142076977:
-    local_2c0[0] = cVar27;
-    MemFile_WriteData(param_2,1,local_2c0);
-    if (cVar27 != '\0') {
-      local_2b0[0] = level.outlineData[lVar22].refCount;
-      MemFile_WriteData(param_2,4,local_2b0);
-      MemFile_WriteData(param_2,0x1c,&level.outlineData[lVar22].enabledForClientMask);
-      MemFile_WriteData(param_2,800,level.outlineData + lVar22);
+    local_2c0[0] = cVar16;
+    MemFile_WriteData(memFile,1,local_2c0);
+    if (cVar16 != '\0') {
+      local_2b0[0] = level.outlineData[lVar14].refCount;
+      MemFile_WriteData(memFile,4,local_2b0);
+      MemFile_WriteData(memFile,0x1c,&level.outlineData[lVar14].enabledForClientMask);
+      MemFile_WriteData(memFile,800,level.outlineData + lVar14);
     }
-    psVar13 = local_2a0;
+    psVar10 = local_2a0;
     local_2c8 = local_2c8 + 1;
     if (0x3e < (int)local_2c8) {
       local_2c8 = 0;
       do {
-        MemFile_WriteData(param_2,4,level.mayhemEnts + (int)local_2c8);
+        MemFile_WriteData(memFile,4,level.mayhemEnts + (int)local_2c8);
         local_2c8 = local_2c8 + 1;
       } while ((int)local_2c8 < 0x40);
-      pGVar19 = GameScriptDataSP::GetGameScriptDataSP();
+      pGVar12 = GameScriptDataSP::GetGameScriptDataSP();
       local_2c8 = 0;
       do {
-        MemFile_WriteData(param_2,4,&pGVar19->actorCorpseInfo[(int)local_2c8].entnum);
-        if (pGVar19->actorCorpseInfo[(int)local_2c8].entnum != -1) {
-          MemFile_WriteData(param_2,0x18,&pGVar19->actorCorpseInfo[(int)local_2c8].proneInfo);
-          MemFile_WriteData(param_2,0xc,&pGVar19->actorCorpseInfo[(int)local_2c8].physicsOrigin);
+        MemFile_WriteData(memFile,4,&pGVar12->actorCorpseInfo[(int)local_2c8].entnum);
+        if (pGVar12->actorCorpseInfo[(int)local_2c8].entnum != -1) {
+          MemFile_WriteData(memFile,0x18,&pGVar12->actorCorpseInfo[(int)local_2c8].proneInfo);
+          MemFile_WriteData(memFile,0xc,&pGVar12->actorCorpseInfo[(int)local_2c8].physicsOrigin);
         }
         local_2c8 = local_2c8 + 1;
       } while ((int)local_2c8 < 0x1c);
-      G_SaveSP_WriteTypeFields<threat_bias_t,2>(param_2,s_saveSP_threatGroupFields,&g_threatBias);
+      G_SaveSP_WriteTypeFields<threat_bias_t,2>(memFile,s_saveSP_threatGroupFields,&g_threatBias);
       local_2b0[0] = Actor_EventListener_GetCount();
-      MemFile_WriteData(param_2,4,local_2b0);
+      MemFile_WriteData(memFile,4,local_2b0);
       if (local_2b0[0] != 0) {
-        MemFile_WriteData(param_2,(longlong)(int)local_2b0[0] << 3,g_AIEVlisteners);
+        MemFile_WriteData(memFile,(longlong)(int)local_2b0[0] << 3,g_AIEVlisteners);
       }
       if (level.currentTriggerListSize != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xadd,
                            ASSERT_TYPE_ASSERT,"(level.currentTriggerListSize == 0)","%s");
       }
-      MemFile_WriteData(param_2,4,&level.pendingTriggerListSize);
-      MemFile_WriteData(param_2,(longlong)level.pendingTriggerListSize * 0xc,
+      MemFile_WriteData(memFile,4,&level.pendingTriggerListSize);
+      MemFile_WriteData(memFile,(longlong)level.pendingTriggerListSize * 0xc,
                         level.pendingTriggerList);
-      G_SaveWeaponCue(param_2);
-      G_Objectives_Save(param_2);
-      G_SaveConfigstrings(0xfae,0x40,param_2);
-      G_SaveConfigstrings(0x17f3,0x20,param_2);
-      G_Missile_SaveAttractors(param_2);
-      Cmd_SaveNotifications(param_2);
-      G_SaveGlass(param_2);
-      R_Cinematic_Save(param_2,level.time);
-      AI_BT_Save(param_2);
+      G_SaveWeaponCue(memFile);
+      G_Objectives_Save(memFile);
+      G_SaveConfigstrings(0xfae,0x40,memFile);
+      G_SaveConfigstrings(0x17f3,0x20,memFile);
+      G_Missile_SaveAttractors(memFile);
+      Cmd_SaveNotifications(memFile);
+      G_SaveGlass(memFile);
+      R_Cinematic_Save(memFile,level.time);
+      AI_BT_Save(memFile);
       this_01 = Ai_Asm::Singleton();
-      Ai_Asm::WriteInstances(this_01,param_2);
+      Ai_Asm::WriteInstances(this_01,memFile);
       GStatic::ClearActiveStatics();
-      SaveGameTrackingMarker(param_2,"Misc");
-      uVar11 = MemFile_GetUsedSize(param_2);
-      ProfMem_End(uVar11);
-      uVar11 = MemFile_GetUsedSize(param_2);
-      ProfMem_Begin("Script",uVar11);
+      SaveGameTrackingMarker(memFile,"Misc");
+      uVar8 = MemFile_GetUsedSize(memFile);
+      ProfMem_End(uVar8);
+      uVar8 = MemFile_GetUsedSize(memFile);
+      ProfMem_Begin("Script",uVar8);
       Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveSP - Scr_SavePost");
-      MemFile_StartSegment(param_2,3,StreamModeSource_SPSaveMainState);
-      Scr_SavePost(psVar13,param_2,1);
+      MemFile_StartSegment(memFile,3,StreamModeSource_SPSaveMainState);
+      Scr_SavePost(psVar10,memFile,1);
       Sys_ProfEndNamedEvent();
-      uVar11 = MemFile_GetUsedSize(param_2);
-      ProfMem_End(uVar11);
-      SaveGameTrackingMarker(param_2,"Script Save");
-      uVar11 = MemFile_GetUsedSize(param_2);
-      ProfMem_Begin("Animtree",uVar11);
-      MemFile_StartSegment(param_2,4,StreamModeSource_SPSaveMainState);
+      uVar8 = MemFile_GetUsedSize(memFile);
+      ProfMem_End(uVar8);
+      SaveGameTrackingMarker(memFile,"Script Save");
+      uVar8 = MemFile_GetUsedSize(memFile);
+      ProfMem_Begin("Animtree",uVar8);
+      MemFile_StartSegment(memFile,4,StreamModeSource_SPSaveMainState);
       local_2c8 = 0;
       do {
         if (0x7ff < local_2c8) {
@@ -6952,44 +6956,44 @@ LAB_142076977:
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        lVar22 = (longlong)(int)local_2c8;
-        if (g_entities[lVar22].r.isInUse != g_entityIsInUse[lVar22]) {
+        lVar14 = (longlong)(int)local_2c8;
+        if (g_entities[lVar14].r.isInUse != g_entityIsInUse[lVar14]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                              ASSERT_TYPE_ASSERT,
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if ((g_entityIsInUse[lVar22] != '\0') &&
-           (pDVar20 = Com_GetServerDObjForEntnum(local_2c8), pDVar20 != (DObj *)0x0)) {
-          if ((pDVar20->tree != (XAnimTree *)0x0) &&
-             ((pXVar2 = pDVar20->tree->anims, pXVar2 == (XAnim_s *)0x0 ||
-              (iVar10 = Scr_GetAnimsIndex(pXVar2,1), iVar10 != 0)))) {
-            XAnimSaveAnimTree(pDVar20,param_2);
+        if ((g_entityIsInUse[lVar14] != '\0') &&
+           (obj = Com_GetServerDObjForEntnum(local_2c8), obj != (DObj *)0x0)) {
+          if ((obj->tree != (XAnimTree *)0x0) &&
+             ((anims = obj->tree->anims, anims == (XAnim_s *)0x0 ||
+              (iVar7 = Scr_GetAnimsIndex(anims,1), iVar7 != 0)))) {
+            XAnimSaveAnimTree(obj,memFile);
           }
-          DObjGetHidePartBits(pDVar20,&local_268);
-          pDVar26 = &local_268;
-          lVar22 = 8;
+          DObjGetHidePartBits(obj,&local_268);
+          pDVar15 = &local_268;
+          lVar14 = 8;
           do {
-            local_2b0[0] = *(uint *)pDVar26;
-            MemFile_WriteData(param_2,4,local_2b0);
-            pDVar26 = (DObjPartBits *)&pDVar26->field_0x4;
-            lVar22 = lVar22 + -1;
-          } while (lVar22 != 0);
+            local_2b0[0] = *(uint *)pDVar15;
+            MemFile_WriteData(memFile,4,local_2b0);
+            pDVar15 = (DObjPartBits *)&pDVar15->field_0x4;
+            lVar14 = lVar14 + -1;
+          } while (lVar14 != 0);
         }
         local_2c8 = local_2c8 + 1;
       } while ((int)local_2c8 < 0x800);
-      uVar11 = MemFile_GetUsedSize(param_2);
-      ProfMem_End(uVar11);
-      SaveGameTrackingMarker(param_2,"Animation");
-      bVar6 = local_2c4;
+      uVar8 = MemFile_GetUsedSize(memFile);
+      ProfMem_End(uVar8);
+      SaveGameTrackingMarker(memFile,"Animation");
+      bVar4 = local_2c4;
       Scr_SaveShutdown(local_2a0,local_2c4,1);
-      uVar9 = 0;
+      uVar6 = 0;
       if (0 < level.num_entities) {
-        lVar22 = 0;
-        lVar31 = 0;
+        lVar14 = 0;
+        lVar17 = 0;
         do {
-          if (0x7ff < uVar9) {
+          if (0x7ff < uVar6) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                                ASSERT_TYPE_ASSERT,
@@ -7001,78 +7005,78 @@ LAB_142076977:
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                                ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
           }
-          if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar31] !=
-              g_entityIsInUse[lVar22]) {
+          if ((&((entityShared_t *)(&g_entities->s + 1))->isInUse)[lVar17] !=
+              g_entityIsInUse[lVar14]) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                                ASSERT_TYPE_ASSERT,
                                "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                                ,"%s");
           }
-          if (g_entityIsInUse[lVar22] != '\0') {
-            G_UtilsSP_DObjDevCheckUpdate(g_entities + (int)uVar9);
+          if (g_entityIsInUse[lVar14] != '\0') {
+            G_UtilsSP_DObjDevCheckUpdate(g_entities + (int)uVar6);
           }
-          uVar9 = uVar9 + 1;
-          lVar22 = lVar22 + 1;
-          lVar31 = lVar31 + 0x5b0;
-          param_2 = local_298;
-          bVar6 = local_2c4;
-        } while ((int)uVar9 < level.num_entities);
+          uVar6 = uVar6 + 1;
+          lVar14 = lVar14 + 1;
+          lVar17 = lVar17 + 0x5b0;
+          memFile = local_298;
+          bVar4 = local_2c4;
+        } while ((int)uVar6 < level.num_entities);
       }
       if (local_2b8 == '\0') {
-        uVar11 = MemFile_GetUsedSize(param_2);
-        ProfMem_Begin("Physics",uVar11);
+        uVar8 = MemFile_GetUsedSize(memFile);
+        ProfMem_Begin("Physics",uVar8);
         Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveSP - Physics");
-        MemFile_StartSegment(param_2,5,StreamModeSource_SPSaveMainState);
-        WorldCollision_Write(param_2);
-        StaticModels_Write(param_2);
-        Physics_Write(param_2);
+        MemFile_StartSegment(memFile,5,StreamModeSource_SPSaveMainState);
+        WorldCollision_Write(memFile);
+        StaticModels_Write(memFile);
+        Physics_Write(memFile);
         Sys_ProfEndNamedEvent();
-        uVar11 = MemFile_GetUsedSize(param_2);
-        ProfMem_End(uVar11);
-        pcVar23 = "Secondary - Physics";
+        uVar8 = MemFile_GetUsedSize(memFile);
+        ProfMem_End(uVar8);
+        identifier = "Secondary - Physics";
       }
       else {
-        bVar7 = G_SaveMemorySP_IsSecondarySaveThreadInProgress();
-        if (bVar7) {
+        bVar5 = G_SaveMemorySP_IsSecondarySaveThreadInProgress();
+        if (bVar5) {
           do {
             Sys_Sleep(0);
-            bVar7 = G_SaveMemorySP_IsSecondarySaveThreadInProgress();
-          } while (bVar7);
+            bVar5 = G_SaveMemorySP_IsSecondarySaveThreadInProgress();
+          } while (bVar5);
         }
-        SaveGameTrackingMarker(param_2,"Wait for 2nd thread");
-        pMVar21 = G_SaveMemorySP_GetSecondarySaveThreadMemoryFile();
-        MemFile_Append(param_2,pMVar21);
-        pcVar23 = "Append 2nd thread data";
+        SaveGameTrackingMarker(memFile,"Wait for 2nd thread");
+        pMVar13 = G_SaveMemorySP_GetSecondarySaveThreadMemoryFile();
+        MemFile_Append(memFile,pMVar13);
+        identifier = "Append 2nd thread data";
       }
-      SaveGameTrackingMarker(param_2,pcVar23);
-      cVar27 = local_2b7;
+      SaveGameTrackingMarker(memFile,identifier);
+      cVar16 = local_2b7;
       if (local_2b7 == '\0') {
         SV_MainSP_BeginSaveGame();
-        G_SaveSP_SaveStateClient(param_2,bVar6);
+        G_SaveSP_SaveStateClient(memFile,bVar4);
       }
       else {
         Sys_ProfBeginNamedEvent(0xffffa500,"SV_MainSP_WaitForClientToSaveGame");
         SV_MainSP_WaitForClientToSaveGame();
         Sys_ProfEndNamedEvent();
-        SaveGameTrackingMarker(param_2,"Wait for client");
-        bVar6 = G_SaveMemorySP_GetClientMemoryFileValid();
-        if (bVar6) {
-          pMVar21 = G_SaveMemorySP_GetClientMemoryFile();
-          MemFile_Append(param_2,pMVar21);
+        SaveGameTrackingMarker(memFile,"Wait for client");
+        bVar4 = G_SaveMemorySP_GetClientMemoryFileValid();
+        if (bVar4) {
+          pMVar13 = G_SaveMemorySP_GetClientMemoryFile();
+          MemFile_Append(memFile,pMVar13);
         }
         else {
-          param_2->memoryOverflow = true;
+          memFile->memoryOverflow = true;
         }
-        SaveGameTrackingMarker(param_2,"Append Client");
+        SaveGameTrackingMarker(memFile,"Append Client");
       }
-      MemFile_StartSegment(param_2,9,StreamModeSource_SPSaveMainState);
+      MemFile_StartSegment(memFile,9,StreamModeSource_SPSaveMainState);
       local_2c8 = 0;
       do {
-        lVar22 = (longlong)(int)local_2c8;
-        if (level.clients[lVar22].sess.connected == CON_CONNECTED) {
+        lVar14 = (longlong)(int)local_2c8;
+        if (level.clients[lVar14].sess.connected == CON_CONNECTED) {
           G_SaveSP_RestorePlayerEventWeapons
-                    (&level.clients[lVar22].ps,aWStack_158 + lVar22 * 4,aWStack_248 + lVar22 * 4);
+                    (&level.clients[lVar14].ps,aWStack_158 + lVar14 * 4,aWStack_248 + lVar14 * 4);
         }
         local_2c8 = local_2c8 + 1;
       } while ((int)local_2c8 < 1);
@@ -7088,14 +7092,14 @@ LAB_142076977:
        (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x110) =
            local_290;
       GWeaponMap::ValidateReferences(local_288);
-      if (cVar27 == '\0') {
+      if (cVar16 == '\0') {
         SV_MainSP_EndSaveGame();
       }
-      SaveGameTrackingMarker(param_2,"Final");
-      uVar11 = MemFile_GetUsedSize(param_2);
-      ProfMem_End(uVar11);
-      uVar11 = MemFile_GetUsedSize(param_2);
-      ProfMem_End(uVar11);
+      SaveGameTrackingMarker(memFile,"Final");
+      uVar8 = MemFile_GetUsedSize(memFile);
+      ProfMem_End(uVar8);
+      uVar8 = MemFile_GetUsedSize(memFile);
+      ProfMem_End(uVar8);
       return;
     }
   } while( true );
@@ -7119,179 +7123,178 @@ LAB_142076977:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall
-GSaveSerialize<1>::SerializeType<gentity_s>(GSaveSerialize<1> *this,gentity_s *param_1)
+void __thiscall GSaveSerialize<1>::SerializeType<gentity_s>(GSaveSerialize<1> *this,gentity_s *obj)
 
 {
   longlong lVar1;
   scr_string_t *psVar2;
-  GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *pGVar3;
-  HintParamValue *pHVar4;
-  HintParamType *pHVar5;
-  ushort *puVar6;
-  uchar *puVar7;
-  uint *puVar8;
-  ClientBits *pCVar9;
-  longlong lVar10;
+  GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *data;
+  HintParamValue *data_00;
+  HintParamType *data_01;
+  ushort *data_02;
+  uchar *data_03;
+  uint *puVar3;
+  ClientBits *data_04;
+  longlong lVar4;
   
-  SerializeType<entityState_t>(this,&param_1->s);
-  SerializeInternal(this,&param_1->r,1);
-  SerializeInternal(this,&(param_1->r).modelType,1);
-  SerializeInternal(this,&(param_1->r).svFlags,1);
-  SerializeInternal(this,&(param_1->r).eventTypeFlags,1);
-  SerializeInternal(this,&(param_1->r).isInUse,1);
-  SerializeInternal(this,&(param_1->r).box,0xc);
-  SerializeInternal(this,&(param_1->r).box.halfSize,0xc);
-  SerializeInternal(this,&(param_1->r).absBox,0xc);
-  SerializeInternal(this,&(param_1->r).absBox.halfSize,0xc);
-  SerializeInternal(this,&(param_1->r).currentOrigin,0xc);
-  SerializeInternal(this,&(param_1->r).currentAngles,0xc);
-  SerializeInternal(this,&(param_1->r).ownerNum,4);
-  SerializeInternal(this,&(param_1->r).eventTime,4);
-  SerializeInternal(this,&param_1->client,4);
-  SerializeInternal(this,&param_1->sentient,4);
-  SerializeInternal(this,&param_1->vehicle,4);
-  SerializeInternal(this,&param_1->agent,4);
-  SerializeInternal(this,&param_1->actor,4);
-  SerializeInternal(this,&param_1->turretHandle,4);
-  SerializeInternal(this,&param_1->classname,4);
-  SerializeInternal(this,&param_1->script_classname,4);
-  SerializeInternal(this,&param_1->script_linkName,4);
-  SerializeInternal(this,&param_1->script_linkto,4);
-  SerializeInternal(this,&param_1->script_noteworthy,4);
-  SerializeInternal(this,&param_1->target,4);
-  SerializeInternal(this,&param_1->targetname,4);
-  SerializeInternal(this,&param_1->attachIgnoreCollision,4);
-  SerializeInternal(this,&param_1->spawnflags,4);
-  pGVar3 = &param_1->flags;
+  SerializeType<entityState_t>(this,&obj->s);
+  SerializeInternal(this,&obj->r,1);
+  SerializeInternal(this,&(obj->r).modelType,1);
+  SerializeInternal(this,&(obj->r).svFlags,1);
+  SerializeInternal(this,&(obj->r).eventTypeFlags,1);
+  SerializeInternal(this,&(obj->r).isInUse,1);
+  SerializeInternal(this,&(obj->r).box,0xc);
+  SerializeInternal(this,&(obj->r).box.halfSize,0xc);
+  SerializeInternal(this,&(obj->r).absBox,0xc);
+  SerializeInternal(this,&(obj->r).absBox.halfSize,0xc);
+  SerializeInternal(this,&(obj->r).currentOrigin,0xc);
+  SerializeInternal(this,&(obj->r).currentAngles,0xc);
+  SerializeInternal(this,&(obj->r).ownerNum,4);
+  SerializeInternal(this,&(obj->r).eventTime,4);
+  SerializeInternal(this,&obj->client,4);
+  SerializeInternal(this,&obj->sentient,4);
+  SerializeInternal(this,&obj->vehicle,4);
+  SerializeInternal(this,&obj->agent,4);
+  SerializeInternal(this,&obj->actor,4);
+  SerializeInternal(this,&obj->turretHandle,4);
+  SerializeInternal(this,&obj->classname,4);
+  SerializeInternal(this,&obj->script_classname,4);
+  SerializeInternal(this,&obj->script_linkName,4);
+  SerializeInternal(this,&obj->script_linkto,4);
+  SerializeInternal(this,&obj->script_noteworthy,4);
+  SerializeInternal(this,&obj->target,4);
+  SerializeInternal(this,&obj->targetname,4);
+  SerializeInternal(this,&obj->attachIgnoreCollision,4);
+  SerializeInternal(this,&obj->spawnflags,4);
+  data = &obj->flags;
   lVar1 = 2;
   do {
-    SerializeInternal(this,pGVar3,4);
-    pGVar3 = (GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *)
-             (pGVar3->m_flags + 1);
+    SerializeInternal(this,data,4);
+    data = (GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *)
+           (data->m_flags + 1);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,&param_1->clipmask,4);
-  SerializeInternal(this,&param_1->processedFrame,4);
-  SerializeInternal(this,&param_1->parent,4);
-  SerializeInternal(this,&param_1->nextthink,4);
-  SerializeInternal(this,&param_1->health,4);
-  SerializeInternal(this,&param_1->maxHealth,4);
-  SerializeInternal(this,&param_1->c,0xa0);
-  SerializeInternal(this,&param_1->hint,4);
-  SerializeInternal(this,&(param_1->hint).displayRadius,4);
-  SerializeInternal(this,&(param_1->hint).displayFOV,4);
-  SerializeInternal(this,&(param_1->hint).useRadius,4);
-  SerializeInternal(this,&(param_1->hint).useFOV,4);
-  SerializeInternal(this,&(param_1->hint).useBinding,4);
-  SerializeInternal(this,&(param_1->hint).useHoldDuration,4);
-  SerializeInternal(this,&(param_1->hint).tag,4);
-  pHVar4 = (param_1->hint).paramValues;
+  SerializeInternal(this,&obj->clipmask,4);
+  SerializeInternal(this,&obj->processedFrame,4);
+  SerializeInternal(this,&obj->parent,4);
+  SerializeInternal(this,&obj->nextthink,4);
+  SerializeInternal(this,&obj->health,4);
+  SerializeInternal(this,&obj->maxHealth,4);
+  SerializeInternal(this,&obj->c,0xa0);
+  SerializeInternal(this,&obj->hint,4);
+  SerializeInternal(this,&(obj->hint).displayRadius,4);
+  SerializeInternal(this,&(obj->hint).displayFOV,4);
+  SerializeInternal(this,&(obj->hint).useRadius,4);
+  SerializeInternal(this,&(obj->hint).useFOV,4);
+  SerializeInternal(this,&(obj->hint).useBinding,4);
+  SerializeInternal(this,&(obj->hint).useHoldDuration,4);
+  SerializeInternal(this,&(obj->hint).tag,4);
+  data_00 = (obj->hint).paramValues;
   lVar1 = 2;
   do {
-    SerializeInternal(this,pHVar4,4);
-    pHVar4 = pHVar4 + 1;
+    SerializeInternal(this,data_00,4);
+    data_00 = data_00 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  pHVar5 = (param_1->hint).paramsTypes;
+  data_01 = (obj->hint).paramsTypes;
   lVar1 = 2;
   do {
-    SerializeInternal(this,pHVar5,1);
-    pHVar5 = pHVar5 + 1;
+    SerializeInternal(this,data_01,1);
+    data_01 = data_01 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,&(param_1->hint).hintType,2);
-  SerializeInternal(this,&(param_1->hint).hintString,4);
-  SerializeInternal(this,&(param_1->hint).ownerHintString,4);
-  SerializeInternal(this,&(param_1->hint).onObstruction,1);
-  SerializeInternal(this,&(param_1->hint).flags,1);
-  SerializeInternal(this,&param_1->missileTargetEnt,4);
-  SerializeInternal(this,&param_1->remoteControlledOwner,4);
-  SerializeInternal(this,&param_1->linkedBeamEnt,4);
-  SerializeInternal(this,&param_1->movingPlatformTrack,4);
-  SerializeInternal(this,&param_1->moverInfo,0xc);
-  SerializeInternal(this,&(param_1->moverInfo).m_deltaAngles,0xc);
-  SerializeInternal(this,&param_1->tagInfo,4);
-  SerializeInternal(this,&param_1->tagChildren,4);
-  SerializeInternal(this,&param_1->pAnimTree,4);
+  SerializeInternal(this,&(obj->hint).hintType,2);
+  SerializeInternal(this,&(obj->hint).hintString,4);
+  SerializeInternal(this,&(obj->hint).ownerHintString,4);
+  SerializeInternal(this,&(obj->hint).onObstruction,1);
+  SerializeInternal(this,&(obj->hint).flags,1);
+  SerializeInternal(this,&obj->missileTargetEnt,4);
+  SerializeInternal(this,&obj->remoteControlledOwner,4);
+  SerializeInternal(this,&obj->linkedBeamEnt,4);
+  SerializeInternal(this,&obj->movingPlatformTrack,4);
+  SerializeInternal(this,&obj->moverInfo,0xc);
+  SerializeInternal(this,&(obj->moverInfo).m_deltaAngles,0xc);
+  SerializeInternal(this,&obj->tagInfo,4);
+  SerializeInternal(this,&obj->tagChildren,4);
+  SerializeInternal(this,&obj->pAnimTree,4);
   lVar1 = 0x1c;
-  puVar6 = param_1->attachModelNames;
-  lVar10 = 0x1c;
+  data_02 = obj->attachModelNames;
+  lVar4 = 0x1c;
   do {
-    SerializeInternal(this,puVar6,2);
-    puVar6 = puVar6 + 1;
-    lVar10 = lVar10 + -1;
-  } while (lVar10 != 0);
-  psVar2 = param_1->attachTagNames;
+    SerializeInternal(this,data_02,2);
+    data_02 = data_02 + 1;
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
+  psVar2 = obj->attachTagNames;
   do {
     SerializeInternal(this,psVar2,4);
     psVar2 = psVar2 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,&param_1->damageNotify,4);
-  SerializeInternal(this,&(param_1->damageNotify).inflictorEntNum,4);
-  SerializeInternal(this,&(param_1->damageNotify).damage,4);
-  SerializeInternal(this,&(param_1->damageNotify).dir,0xc);
-  SerializeInternal(this,&(param_1->damageNotify).point,0xc);
-  SerializeInternal(this,&(param_1->damageNotify).modTypeName,4);
-  SerializeInternal(this,&(param_1->damageNotify).modelName,4);
-  SerializeInternal(this,&(param_1->damageNotify).attachTagName,4);
-  SerializeInternal(this,&(param_1->damageNotify).partName,4);
-  SerializeInternal(this,&(param_1->damageNotify).flags,4);
-  SerializeInternal(this,&(param_1->damageNotify).isAlternate,1);
-  SerializeInternal(this,&(param_1->damageNotify).surfaceNormal,0xc);
-  SerializeInternal(this,&(param_1->damageNotify).damageId,4);
-  SerializeInternal(this,&(param_1->damageNotify).padding,4);
-  SerializeInternal(this,&param_1->model,2);
-  SerializeInternal(this,&param_1->physicsObject,1);
-  SerializeInternal(this,&param_1->active,1);
-  SerializeInternal(this,&param_1->handler,1);
-  puVar7 = param_1->padding;
+  SerializeInternal(this,&obj->damageNotify,4);
+  SerializeInternal(this,&(obj->damageNotify).inflictorEntNum,4);
+  SerializeInternal(this,&(obj->damageNotify).damage,4);
+  SerializeInternal(this,&(obj->damageNotify).dir,0xc);
+  SerializeInternal(this,&(obj->damageNotify).point,0xc);
+  SerializeInternal(this,&(obj->damageNotify).modTypeName,4);
+  SerializeInternal(this,&(obj->damageNotify).modelName,4);
+  SerializeInternal(this,&(obj->damageNotify).attachTagName,4);
+  SerializeInternal(this,&(obj->damageNotify).partName,4);
+  SerializeInternal(this,&(obj->damageNotify).flags,4);
+  SerializeInternal(this,&(obj->damageNotify).isAlternate,1);
+  SerializeInternal(this,&(obj->damageNotify).surfaceNormal,0xc);
+  SerializeInternal(this,&(obj->damageNotify).damageId,4);
+  SerializeInternal(this,&(obj->damageNotify).padding,4);
+  SerializeInternal(this,&obj->model,2);
+  SerializeInternal(this,&obj->physicsObject,1);
+  SerializeInternal(this,&obj->active,1);
+  SerializeInternal(this,&obj->handler,1);
+  data_03 = obj->padding;
   lVar1 = 3;
   do {
-    SerializeInternal(this,puVar7,1);
-    puVar7 = puVar7 + 1;
+    SerializeInternal(this,data_03,1);
+    data_03 = data_03 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,&param_1->birthTime,4);
-  SerializeInternal(this,&param_1->influencePointIndex,2);
-  SerializeInternal(this,&param_1->hasSpawnInfluencePoint,1);
-  SerializeInternal(this,&param_1->markFlags,1);
-  puVar8 = param_1->markFilterIn;
+  SerializeInternal(this,&obj->birthTime,4);
+  SerializeInternal(this,&obj->influencePointIndex,2);
+  SerializeInternal(this,&obj->hasSpawnInfluencePoint,1);
+  SerializeInternal(this,&obj->markFlags,1);
+  puVar3 = obj->markFilterIn;
   lVar1 = 2;
   do {
-    SerializeInternal(this,puVar8,4);
-    puVar8 = puVar8 + 1;
+    SerializeInternal(this,puVar3,4);
+    puVar3 = puVar3 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  puVar8 = param_1->markFilterOut;
+  puVar3 = obj->markFilterOut;
   lVar1 = 2;
   do {
-    SerializeInternal(this,puVar8,4);
-    puVar8 = puVar8 + 1;
+    SerializeInternal(this,puVar3,4);
+    puVar3 = puVar3 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  pCVar9 = &param_1->clientMask;
+  data_04 = &obj->clientMask;
   lVar1 = 7;
   do {
-    SerializeInternal(this,pCVar9,4);
-    pCVar9 = (ClientBits *)&pCVar9->field_0x4;
+    SerializeInternal(this,data_04,4);
+    data_04 = (ClientBits *)&data_04->field_0x4;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,&param_1->iDisconnectTime,4);
-  SerializeInternal(this,&param_1->grenadeActivator,4);
-  SerializeInternal(this,&param_1->lookAtText0,4);
-  SerializeInternal(this,&param_1->lookAtText1,4);
-  SerializeInternal(this,&param_1->snd_wait,4);
-  SerializeInternal(this,&(param_1->snd_wait).index,2);
-  SerializeInternal(this,&(param_1->snd_wait).stoppable,1);
-  SerializeInternal(this,(param_1->snd_wait).padding2,1);
-  SerializeInternal(this,&param_1->angleLerpRate,4);
-  SerializeInternal(this,&param_1->previousEventSequence,4);
-  SerializeInternal(this,&param_1->padding3,4);
-  SerializeInternal(this,&param_1->useCount,4);
-  SerializeInternal(this,&param_1->scripted,4);
-  psVar2 = param_1->attachWeaponTagNames;
+  SerializeInternal(this,&obj->iDisconnectTime,4);
+  SerializeInternal(this,&obj->grenadeActivator,4);
+  SerializeInternal(this,&obj->lookAtText0,4);
+  SerializeInternal(this,&obj->lookAtText1,4);
+  SerializeInternal(this,&obj->snd_wait,4);
+  SerializeInternal(this,&(obj->snd_wait).index,2);
+  SerializeInternal(this,&(obj->snd_wait).stoppable,1);
+  SerializeInternal(this,(obj->snd_wait).padding2,1);
+  SerializeInternal(this,&obj->angleLerpRate,4);
+  SerializeInternal(this,&obj->previousEventSequence,4);
+  SerializeInternal(this,&obj->padding3,4);
+  SerializeInternal(this,&obj->useCount,4);
+  SerializeInternal(this,&obj->scripted,4);
+  psVar2 = obj->attachWeaponTagNames;
   lVar1 = 4;
   do {
     SerializeInternal(this,psVar2,4);
@@ -7319,179 +7322,178 @@ GSaveSerialize<1>::SerializeType<gentity_s>(GSaveSerialize<1> *this,gentity_s *p
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall
-GSaveSerialize<3>::SerializeType<gentity_s>(GSaveSerialize<3> *this,gentity_s *param_1)
+void __thiscall GSaveSerialize<3>::SerializeType<gentity_s>(GSaveSerialize<3> *this,gentity_s *obj)
 
 {
   longlong lVar1;
   scr_string_t *psVar2;
-  GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *pGVar3;
-  HintParamValue *pHVar4;
-  HintParamType *pHVar5;
-  ushort *puVar6;
-  uchar *puVar7;
-  uint *puVar8;
-  ClientBits *pCVar9;
-  longlong lVar10;
+  GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *data;
+  HintParamValue *data_00;
+  HintParamType *data_01;
+  ushort *data_02;
+  uchar *data_03;
+  uint *puVar3;
+  ClientBits *data_04;
+  longlong lVar4;
   
-  SerializeType<entityState_t>(this,&param_1->s);
-  SerializeInternal(this,&param_1->r,1);
-  SerializeInternal(this,&(param_1->r).modelType,1);
-  SerializeInternal(this,&(param_1->r).svFlags,1);
-  SerializeInternal(this,&(param_1->r).eventTypeFlags,1);
-  SerializeInternal(this,&(param_1->r).isInUse,1);
-  SerializeInternal(this,&(param_1->r).box,0xc);
-  SerializeInternal(this,&(param_1->r).box.halfSize,0xc);
-  SerializeInternal(this,&(param_1->r).absBox,0xc);
-  SerializeInternal(this,&(param_1->r).absBox.halfSize,0xc);
-  SerializeInternal(this,&(param_1->r).currentOrigin,0xc);
-  SerializeInternal(this,&(param_1->r).currentAngles,0xc);
-  SerializeInternal(this,&(param_1->r).ownerNum,4);
-  SerializeInternal(this,&(param_1->r).eventTime,4);
-  SerializeInternal(this,&param_1->client,4);
-  SerializeInternal(this,&param_1->sentient,4);
-  SerializeInternal(this,&param_1->vehicle,4);
-  SerializeInternal(this,&param_1->agent,4);
-  SerializeInternal(this,&param_1->actor,4);
-  SerializeInternal(this,&param_1->turretHandle,4);
-  SerializeInternal(this,&param_1->classname,4);
-  SerializeInternal(this,&param_1->script_classname,4);
-  SerializeInternal(this,&param_1->script_linkName,4);
-  SerializeInternal(this,&param_1->script_linkto,4);
-  SerializeInternal(this,&param_1->script_noteworthy,4);
-  SerializeInternal(this,&param_1->target,4);
-  SerializeInternal(this,&param_1->targetname,4);
-  SerializeInternal(this,&param_1->attachIgnoreCollision,4);
-  SerializeInternal(this,&param_1->spawnflags,4);
-  pGVar3 = &param_1->flags;
+  SerializeType<entityState_t>(this,&obj->s);
+  SerializeInternal(this,&obj->r,1);
+  SerializeInternal(this,&(obj->r).modelType,1);
+  SerializeInternal(this,&(obj->r).svFlags,1);
+  SerializeInternal(this,&(obj->r).eventTypeFlags,1);
+  SerializeInternal(this,&(obj->r).isInUse,1);
+  SerializeInternal(this,&(obj->r).box,0xc);
+  SerializeInternal(this,&(obj->r).box.halfSize,0xc);
+  SerializeInternal(this,&(obj->r).absBox,0xc);
+  SerializeInternal(this,&(obj->r).absBox.halfSize,0xc);
+  SerializeInternal(this,&(obj->r).currentOrigin,0xc);
+  SerializeInternal(this,&(obj->r).currentAngles,0xc);
+  SerializeInternal(this,&(obj->r).ownerNum,4);
+  SerializeInternal(this,&(obj->r).eventTime,4);
+  SerializeInternal(this,&obj->client,4);
+  SerializeInternal(this,&obj->sentient,4);
+  SerializeInternal(this,&obj->vehicle,4);
+  SerializeInternal(this,&obj->agent,4);
+  SerializeInternal(this,&obj->actor,4);
+  SerializeInternal(this,&obj->turretHandle,4);
+  SerializeInternal(this,&obj->classname,4);
+  SerializeInternal(this,&obj->script_classname,4);
+  SerializeInternal(this,&obj->script_linkName,4);
+  SerializeInternal(this,&obj->script_linkto,4);
+  SerializeInternal(this,&obj->script_noteworthy,4);
+  SerializeInternal(this,&obj->target,4);
+  SerializeInternal(this,&obj->targetname,4);
+  SerializeInternal(this,&obj->attachIgnoreCollision,4);
+  SerializeInternal(this,&obj->spawnflags,4);
+  data = &obj->flags;
   lVar1 = 2;
   do {
-    SerializeInternal(this,pGVar3,4);
-    pGVar3 = (GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *)
-             (pGVar3->m_flags + 1);
+    SerializeInternal(this,data,4);
+    data = (GameModeFlagContainer<BgEntityFlagsCommon,BgEntityFlagsSP,BgEntityFlagsMP,64> *)
+           (data->m_flags + 1);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,&param_1->clipmask,4);
-  SerializeInternal(this,&param_1->processedFrame,4);
-  SerializeInternal(this,&param_1->parent,4);
-  SerializeInternal(this,&param_1->nextthink,4);
-  SerializeInternal(this,&param_1->health,4);
-  SerializeInternal(this,&param_1->maxHealth,4);
-  SerializeInternal(this,&param_1->c,0xa0);
-  SerializeInternal(this,&param_1->hint,4);
-  SerializeInternal(this,&(param_1->hint).displayRadius,4);
-  SerializeInternal(this,&(param_1->hint).displayFOV,4);
-  SerializeInternal(this,&(param_1->hint).useRadius,4);
-  SerializeInternal(this,&(param_1->hint).useFOV,4);
-  SerializeInternal(this,&(param_1->hint).useBinding,4);
-  SerializeInternal(this,&(param_1->hint).useHoldDuration,4);
-  SerializeInternal(this,&(param_1->hint).tag,4);
-  pHVar4 = (param_1->hint).paramValues;
+  SerializeInternal(this,&obj->clipmask,4);
+  SerializeInternal(this,&obj->processedFrame,4);
+  SerializeInternal(this,&obj->parent,4);
+  SerializeInternal(this,&obj->nextthink,4);
+  SerializeInternal(this,&obj->health,4);
+  SerializeInternal(this,&obj->maxHealth,4);
+  SerializeInternal(this,&obj->c,0xa0);
+  SerializeInternal(this,&obj->hint,4);
+  SerializeInternal(this,&(obj->hint).displayRadius,4);
+  SerializeInternal(this,&(obj->hint).displayFOV,4);
+  SerializeInternal(this,&(obj->hint).useRadius,4);
+  SerializeInternal(this,&(obj->hint).useFOV,4);
+  SerializeInternal(this,&(obj->hint).useBinding,4);
+  SerializeInternal(this,&(obj->hint).useHoldDuration,4);
+  SerializeInternal(this,&(obj->hint).tag,4);
+  data_00 = (obj->hint).paramValues;
   lVar1 = 2;
   do {
-    SerializeInternal(this,pHVar4,4);
-    pHVar4 = pHVar4 + 1;
+    SerializeInternal(this,data_00,4);
+    data_00 = data_00 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  pHVar5 = (param_1->hint).paramsTypes;
+  data_01 = (obj->hint).paramsTypes;
   lVar1 = 2;
   do {
-    SerializeInternal(this,pHVar5,1);
-    pHVar5 = pHVar5 + 1;
+    SerializeInternal(this,data_01,1);
+    data_01 = data_01 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,&(param_1->hint).hintType,2);
-  SerializeInternal(this,&(param_1->hint).hintString,4);
-  SerializeInternal(this,&(param_1->hint).ownerHintString,4);
-  SerializeInternal(this,&(param_1->hint).onObstruction,1);
-  SerializeInternal(this,&(param_1->hint).flags,1);
-  SerializeInternal(this,&param_1->missileTargetEnt,4);
-  SerializeInternal(this,&param_1->remoteControlledOwner,4);
-  SerializeInternal(this,&param_1->linkedBeamEnt,4);
-  SerializeInternal(this,&param_1->movingPlatformTrack,4);
-  SerializeInternal(this,&param_1->moverInfo,0xc);
-  SerializeInternal(this,&(param_1->moverInfo).m_deltaAngles,0xc);
-  SerializeInternal(this,&param_1->tagInfo,4);
-  SerializeInternal(this,&param_1->tagChildren,4);
-  SerializeInternal(this,&param_1->pAnimTree,4);
+  SerializeInternal(this,&(obj->hint).hintType,2);
+  SerializeInternal(this,&(obj->hint).hintString,4);
+  SerializeInternal(this,&(obj->hint).ownerHintString,4);
+  SerializeInternal(this,&(obj->hint).onObstruction,1);
+  SerializeInternal(this,&(obj->hint).flags,1);
+  SerializeInternal(this,&obj->missileTargetEnt,4);
+  SerializeInternal(this,&obj->remoteControlledOwner,4);
+  SerializeInternal(this,&obj->linkedBeamEnt,4);
+  SerializeInternal(this,&obj->movingPlatformTrack,4);
+  SerializeInternal(this,&obj->moverInfo,0xc);
+  SerializeInternal(this,&(obj->moverInfo).m_deltaAngles,0xc);
+  SerializeInternal(this,&obj->tagInfo,4);
+  SerializeInternal(this,&obj->tagChildren,4);
+  SerializeInternal(this,&obj->pAnimTree,4);
   lVar1 = 0x1c;
-  puVar6 = param_1->attachModelNames;
-  lVar10 = 0x1c;
+  data_02 = obj->attachModelNames;
+  lVar4 = 0x1c;
   do {
-    SerializeInternal(this,puVar6,2);
-    puVar6 = puVar6 + 1;
-    lVar10 = lVar10 + -1;
-  } while (lVar10 != 0);
-  psVar2 = param_1->attachTagNames;
+    SerializeInternal(this,data_02,2);
+    data_02 = data_02 + 1;
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
+  psVar2 = obj->attachTagNames;
   do {
     SerializeInternal(this,psVar2,4);
     psVar2 = psVar2 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,&param_1->damageNotify,4);
-  SerializeInternal(this,&(param_1->damageNotify).inflictorEntNum,4);
-  SerializeInternal(this,&(param_1->damageNotify).damage,4);
-  SerializeInternal(this,&(param_1->damageNotify).dir,0xc);
-  SerializeInternal(this,&(param_1->damageNotify).point,0xc);
-  SerializeInternal(this,&(param_1->damageNotify).modTypeName,4);
-  SerializeInternal(this,&(param_1->damageNotify).modelName,4);
-  SerializeInternal(this,&(param_1->damageNotify).attachTagName,4);
-  SerializeInternal(this,&(param_1->damageNotify).partName,4);
-  SerializeInternal(this,&(param_1->damageNotify).flags,4);
-  SerializeInternal(this,&(param_1->damageNotify).isAlternate,1);
-  SerializeInternal(this,&(param_1->damageNotify).surfaceNormal,0xc);
-  SerializeInternal(this,&(param_1->damageNotify).damageId,4);
-  SerializeInternal(this,&(param_1->damageNotify).padding,4);
-  SerializeInternal(this,&param_1->model,2);
-  SerializeInternal(this,&param_1->physicsObject,1);
-  SerializeInternal(this,&param_1->active,1);
-  SerializeInternal(this,&param_1->handler,1);
-  puVar7 = param_1->padding;
+  SerializeInternal(this,&obj->damageNotify,4);
+  SerializeInternal(this,&(obj->damageNotify).inflictorEntNum,4);
+  SerializeInternal(this,&(obj->damageNotify).damage,4);
+  SerializeInternal(this,&(obj->damageNotify).dir,0xc);
+  SerializeInternal(this,&(obj->damageNotify).point,0xc);
+  SerializeInternal(this,&(obj->damageNotify).modTypeName,4);
+  SerializeInternal(this,&(obj->damageNotify).modelName,4);
+  SerializeInternal(this,&(obj->damageNotify).attachTagName,4);
+  SerializeInternal(this,&(obj->damageNotify).partName,4);
+  SerializeInternal(this,&(obj->damageNotify).flags,4);
+  SerializeInternal(this,&(obj->damageNotify).isAlternate,1);
+  SerializeInternal(this,&(obj->damageNotify).surfaceNormal,0xc);
+  SerializeInternal(this,&(obj->damageNotify).damageId,4);
+  SerializeInternal(this,&(obj->damageNotify).padding,4);
+  SerializeInternal(this,&obj->model,2);
+  SerializeInternal(this,&obj->physicsObject,1);
+  SerializeInternal(this,&obj->active,1);
+  SerializeInternal(this,&obj->handler,1);
+  data_03 = obj->padding;
   lVar1 = 3;
   do {
-    SerializeInternal(this,puVar7,1);
-    puVar7 = puVar7 + 1;
+    SerializeInternal(this,data_03,1);
+    data_03 = data_03 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,&param_1->birthTime,4);
-  SerializeInternal(this,&param_1->influencePointIndex,2);
-  SerializeInternal(this,&param_1->hasSpawnInfluencePoint,1);
-  SerializeInternal(this,&param_1->markFlags,1);
-  puVar8 = param_1->markFilterIn;
+  SerializeInternal(this,&obj->birthTime,4);
+  SerializeInternal(this,&obj->influencePointIndex,2);
+  SerializeInternal(this,&obj->hasSpawnInfluencePoint,1);
+  SerializeInternal(this,&obj->markFlags,1);
+  puVar3 = obj->markFilterIn;
   lVar1 = 2;
   do {
-    SerializeInternal(this,puVar8,4);
-    puVar8 = puVar8 + 1;
+    SerializeInternal(this,puVar3,4);
+    puVar3 = puVar3 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  puVar8 = param_1->markFilterOut;
+  puVar3 = obj->markFilterOut;
   lVar1 = 2;
   do {
-    SerializeInternal(this,puVar8,4);
-    puVar8 = puVar8 + 1;
+    SerializeInternal(this,puVar3,4);
+    puVar3 = puVar3 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  pCVar9 = &param_1->clientMask;
+  data_04 = &obj->clientMask;
   lVar1 = 7;
   do {
-    SerializeInternal(this,pCVar9,4);
-    pCVar9 = (ClientBits *)&pCVar9->field_0x4;
+    SerializeInternal(this,data_04,4);
+    data_04 = (ClientBits *)&data_04->field_0x4;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,&param_1->iDisconnectTime,4);
-  SerializeInternal(this,&param_1->grenadeActivator,4);
-  SerializeInternal(this,&param_1->lookAtText0,4);
-  SerializeInternal(this,&param_1->lookAtText1,4);
-  SerializeInternal(this,&param_1->snd_wait,4);
-  SerializeInternal(this,&(param_1->snd_wait).index,2);
-  SerializeInternal(this,&(param_1->snd_wait).stoppable,1);
-  SerializeInternal(this,(param_1->snd_wait).padding2,1);
-  SerializeInternal(this,&param_1->angleLerpRate,4);
-  SerializeInternal(this,&param_1->previousEventSequence,4);
-  SerializeInternal(this,&param_1->padding3,4);
-  SerializeInternal(this,&param_1->useCount,4);
-  SerializeInternal(this,&param_1->scripted,4);
-  psVar2 = param_1->attachWeaponTagNames;
+  SerializeInternal(this,&obj->iDisconnectTime,4);
+  SerializeInternal(this,&obj->grenadeActivator,4);
+  SerializeInternal(this,&obj->lookAtText0,4);
+  SerializeInternal(this,&obj->lookAtText1,4);
+  SerializeInternal(this,&obj->snd_wait,4);
+  SerializeInternal(this,&(obj->snd_wait).index,2);
+  SerializeInternal(this,&(obj->snd_wait).stoppable,1);
+  SerializeInternal(this,(obj->snd_wait).padding2,1);
+  SerializeInternal(this,&obj->angleLerpRate,4);
+  SerializeInternal(this,&obj->previousEventSequence,4);
+  SerializeInternal(this,&obj->padding3,4);
+  SerializeInternal(this,&obj->useCount,4);
+  SerializeInternal(this,&obj->scripted,4);
+  psVar2 = obj->attachWeaponTagNames;
   lVar1 = 4;
   do {
     SerializeInternal(this,psVar2,4);
@@ -7535,93 +7537,93 @@ GSaveSerialize<3>::SerializeType<gentity_s>(GSaveSerialize<3> *this,gentity_s *p
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_SaveSP_SaveStateClient(MemoryFile *param_1,bool param_2)
+void __cdecl G_SaveSP_SaveStateClient(MemoryFile *memFile,bool savegame)
 
 {
   longlong lVar1;
-  gclient_s *pgVar2;
-  LocalClientNum_t LVar3;
-  int iVar4;
-  ulong64 uVar5;
-  GWeaponMap *pGVar6;
+  gclient_s *ps;
+  LocalClientNum_t clientNum;
+  int controllerIndex;
+  ulong64 uVar2;
+  GWeaponMap *src;
   
   Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveSP_SaveStateClient");
-  LVar3 = CL_GetOnlyLocalClientNum();
-  uVar5 = MemFile_GetUsedSize(param_1);
-  ProfMem_Begin("client",uVar5);
-  uVar5 = MemFile_GetUsedSize(param_1);
-  ProfMem_Begin("clientState",uVar5);
-  if (param_2) {
+  clientNum = CL_GetOnlyLocalClientNum();
+  uVar2 = MemFile_GetUsedSize(memFile);
+  ProfMem_Begin("client",uVar2);
+  uVar2 = MemFile_GetUsedSize(memFile);
+  ProfMem_Begin("clientState",uVar2);
+  if (savegame) {
     Sys_ProfBeginNamedEvent(0xffffffff,"GamerProfile_UpdateProfileAndSaveIfNeeded");
-    iVar4 = CL_Mgr_GetControllerFromClient(LVar3);
-    GamerProfile_UpdateProfileAndSaveIfNeeded(iVar4);
+    controllerIndex = CL_Mgr_GetControllerFromClient(clientNum);
+    GamerProfile_UpdateProfileAndSaveIfNeeded(controllerIndex);
     Sys_ProfEndNamedEvent();
   }
-  MemFile_StartSegment(param_1,6,StreamModeSource_SPSaveMainState);
+  MemFile_StartSegment(memFile,6,StreamModeSource_SPSaveMainState);
   lVar1 = *(longlong *)
            (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x110);
   if (lVar1 == 0) {
-    CgStatic::SetActiveStatics(LVar3);
+    CgStatic::SetActiveStatics(clientNum);
   }
-  AimTarget_Save(param_1);
-  SaveGameTrackingMarker(param_1,"Client - Aim Target");
+  AimTarget_Save(memFile);
+  SaveGameTrackingMarker(memFile,"Client - Aim Target");
   Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveSP - Client Scriptable");
-  ScriptableClSP_ArchiveState(param_1);
+  ScriptableClSP_ArchiveState(memFile);
   Sys_ProfEndNamedEvent();
-  SaveGameTrackingMarker(param_1,"Client - Scriptable");
+  SaveGameTrackingMarker(memFile,"Client - Scriptable");
   Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveSP - Client DynEnt");
-  DynEnt_WriteSaveGame(param_1);
+  DynEnt_WriteSaveGame(memFile);
   Sys_ProfEndNamedEvent();
-  SaveGameTrackingMarker(param_1,"Client - DynEnt");
-  Mayhem_WriteSaveGame(param_1);
-  SaveGameTrackingMarker(param_1,"Client - Mayhem");
-  CG_SaveGlass(param_1);
-  SaveGameTrackingMarker(param_1,"Client - Glass");
+  SaveGameTrackingMarker(memFile,"Client - DynEnt");
+  Mayhem_WriteSaveGame(memFile);
+  SaveGameTrackingMarker(memFile,"Client - Mayhem");
+  CG_SaveGlass(memFile);
+  SaveGameTrackingMarker(memFile,"Client - Glass");
   Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveSP - Client Entities");
-  CG_EntitySP_SaveEntities(param_1);
+  CG_EntitySP_SaveEntities(memFile);
   Sys_ProfEndNamedEvent();
-  SaveGameTrackingMarker(param_1,"Client - Entities");
+  SaveGameTrackingMarker(memFile,"Client - Entities");
   Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveSP - Client Archive");
-  CL_CGameSP_ArchiveClientState(param_1);
+  CL_CGameSP_ArchiveClientState(memFile);
   Sys_ProfEndNamedEvent();
-  SaveGameTrackingMarker(param_1,"Client - Archive");
+  SaveGameTrackingMarker(memFile,"Client - Archive");
   Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveSP Client - FX Entities");
-  CG_SaveFXEntities(param_1);
+  CG_SaveFXEntities(memFile);
   Sys_ProfEndNamedEvent();
   Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveSP Client - Sound Entities");
-  CG_SaveSoundEntities(param_1);
+  CG_SaveSoundEntities(memFile);
   Sys_ProfEndNamedEvent();
-  SaveGameTrackingMarker(param_1,"Client - Fx Entities");
-  uVar5 = MemFile_GetUsedSize(param_1);
-  ProfMem_End(uVar5);
+  SaveGameTrackingMarker(memFile,"Client - Fx Entities");
+  uVar2 = MemFile_GetUsedSize(memFile);
+  ProfMem_End(uVar2);
   Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveSP Client - Server Cmds");
-  SV_SaveSP_SaveServerCommands(param_1);
+  SV_SaveSP_SaveServerCommands(memFile);
   Sys_ProfEndNamedEvent();
-  pgVar2 = level.clients;
+  ps = level.clients;
   if (level.maxclients != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xbee,
                        ASSERT_TYPE_ASSERT,"(level.maxclients == 1)",
                        "%s\n\tOnly one client is supported in SP");
   }
-  pGVar6 = GWeaponMap::GetInstance();
-  if (CgWeaponMap::ms_instance[(int)LVar3] == (CgWeaponMap *)0x0) {
+  src = GWeaponMap::GetInstance();
+  if (CgWeaponMap::ms_instance[(int)clientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  CgWeaponMap::CopyMap(CgWeaponMap::ms_instance[(int)LVar3],(BgWeaponMap *)pGVar6);
-  CG_SaveViewModelAnimTrees(param_1,&pgVar2->ps,LVar3);
-  CG_SaveFOVLerp(param_1,LVar3);
-  CG_SaveSlide(param_1,LVar3);
-  CG_SaveViewLinkedEntities(param_1,LVar3);
-  CG_Shake_Save(param_1,LVar3);
-  CG_SaveCinematicLetterBoxInfo(param_1,LVar3);
+  CgWeaponMap::CopyMap(CgWeaponMap::ms_instance[(int)clientNum],(BgWeaponMap *)src);
+  CG_SaveViewModelAnimTrees(memFile,&ps->ps,clientNum);
+  CG_SaveFOVLerp(memFile,clientNum);
+  CG_SaveSlide(memFile,clientNum);
+  CG_SaveViewLinkedEntities(memFile,clientNum);
+  CG_Shake_Save(memFile,clientNum);
+  CG_SaveCinematicLetterBoxInfo(memFile,clientNum);
   if (lVar1 == 0) {
-    CgStatic::ClearActiveStatics(LVar3);
+    CgStatic::ClearActiveStatics(clientNum);
   }
   G_SaveMemorySP_SetClientMemoryFileValid(true);
-  SaveGameTrackingMarker(param_1,"Client - Misc");
+  SaveGameTrackingMarker(memFile,"Client - Misc");
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -7640,15 +7642,15 @@ GSaveSerialize<2>::SerializeType<clientSession_t>(GSaveSerialize<2> *this,client
   schar *psVar2;
   short *psVar3;
   UserCmdClientBits *pUVar4;
-  char *pcVar5;
-  bitarray<224> *pbVar6;
-  ClientBits *pCVar7;
-  uint *puVar8;
-  vec3_t *pvVar9;
-  int *piVar10;
-  OmnvarValue *pOVar11;
-  longlong lVar12;
-  longlong lVar13;
+  char *p;
+  bitarray<224> *p_00;
+  ClientBits *p_01;
+  uint *p_02;
+  vec3_t *pvVar5;
+  int *piVar6;
+  OmnvarValue *p_03;
+  longlong lVar7;
+  longlong lVar8;
   
   MemFile_WriteData(this->m_memFile,4,param_1);
   MemFile_WriteData(this->m_memFile,4,&param_1->sessionState);
@@ -7680,19 +7682,19 @@ GSaveSerialize<2>::SerializeType<clientSession_t>(GSaveSerialize<2> *this,client
   } while (lVar1 != 0);
   lVar1 = 3;
   psVar2 = (param_1->cmd).remoteControlMove;
-  lVar12 = 3;
+  lVar7 = 3;
   do {
     MemFile_WriteData(this->m_memFile,1,psVar2);
     psVar2 = psVar2 + 1;
-    lVar12 = lVar12 + -1;
-  } while (lVar12 != 0);
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
   psVar2 = (param_1->cmd).mlgSelectedLoc;
-  lVar12 = 2;
+  lVar7 = 2;
   do {
     MemFile_WriteData(this->m_memFile,1,psVar2);
     psVar2 = psVar2 + 1;
-    lVar12 = lVar12 + -1;
-  } while (lVar12 != 0);
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
   MemFile_WriteData(this->m_memFile,1,&(param_1->cmd).mlgSelectedAngle);
   MemFile_WriteData(this->m_memFile,1,&(param_1->cmd).lightSample);
   MemFile_WriteData(this->m_memFile,1,&(param_1->cmd).lightSample.value);
@@ -7703,12 +7705,12 @@ GSaveSerialize<2>::SerializeType<clientSession_t>(GSaveSerialize<2> *this,client
   MemFile_WriteData(this->m_memFile,1,&(param_1->cmd).inputFromGamepad);
   MemFile_WriteData(this->m_memFile,1,&(param_1->cmd).isAlternate);
   psVar3 = (param_1->cmd).vehAngles;
-  lVar12 = 3;
+  lVar7 = 3;
   do {
     MemFile_WriteData(this->m_memFile,2,psVar3);
     psVar3 = psVar3 + 1;
-    lVar12 = lVar12 + -1;
-  } while (lVar12 != 0);
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
   MemFile_WriteData(this->m_memFile,4,&(param_1->cmd).vehOrgX);
   MemFile_WriteData(this->m_memFile,4,&(param_1->cmd).vehOrgY);
   MemFile_WriteData(this->m_memFile,4,&(param_1->cmd).vehOrgZ);
@@ -7720,14 +7722,14 @@ GSaveSerialize<2>::SerializeType<clientSession_t>(GSaveSerialize<2> *this,client
   MemFile_WriteData(this->m_memFile,4,&(param_1->cmd).rollSensitivity);
   MemFile_WriteData(this->m_memFile,2,&(param_1->cmd).scriptedMeleeTarget);
   MemFile_WriteData(this->m_memFile,2,&(param_1->cmd).airburstMarkDistance);
-  lVar13 = 7;
+  lVar8 = 7;
   pUVar4 = &(param_1->cmd).sightedClientsMask;
-  lVar12 = 7;
+  lVar7 = 7;
   do {
     MemFile_WriteData(this->m_memFile,4,pUVar4);
     pUVar4 = (UserCmdClientBits *)(pUVar4->data + 1);
-    lVar12 = lVar12 + -1;
-  } while (lVar12 != 0);
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
   MemFile_WriteData(this->m_memFile,2,&(param_1->cmd).extrapolationMax);
   MemFile_WriteData(this->m_memFile,2,&(param_1->cmd).interpolationMax);
   MemFile_WriteData(this->m_memFile,8,&param_1->oldcmd);
@@ -7742,34 +7744,34 @@ GSaveSerialize<2>::SerializeType<clientSession_t>(GSaveSerialize<2> *this,client
   MemFile_WriteData(this->m_memFile,2,&(param_1->oldcmd).meleeChargeEnt);
   MemFile_WriteData(this->m_memFile,1,&(param_1->oldcmd).packedControllerAim);
   psVar2 = (param_1->oldcmd).selectedLoc;
-  lVar12 = 2;
+  lVar7 = 2;
   do {
     MemFile_WriteData(this->m_memFile,1,psVar2);
     psVar2 = psVar2 + 1;
-    lVar12 = lVar12 + -1;
-  } while (lVar12 != 0);
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
   MemFile_WriteData(this->m_memFile,1,&(param_1->oldcmd).selectedAngle);
   psVar2 = (param_1->oldcmd).remoteControlAngles;
-  lVar12 = 2;
+  lVar7 = 2;
   do {
     MemFile_WriteData(this->m_memFile,1,psVar2);
     psVar2 = psVar2 + 1;
-    lVar12 = lVar12 + -1;
-  } while (lVar12 != 0);
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
   psVar2 = (param_1->oldcmd).remoteControlMove;
-  lVar12 = 3;
+  lVar7 = 3;
   do {
     MemFile_WriteData(this->m_memFile,1,psVar2);
     psVar2 = psVar2 + 1;
-    lVar12 = lVar12 + -1;
-  } while (lVar12 != 0);
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
   psVar2 = (param_1->oldcmd).mlgSelectedLoc;
-  lVar12 = 2;
+  lVar7 = 2;
   do {
     MemFile_WriteData(this->m_memFile,1,psVar2);
     psVar2 = psVar2 + 1;
-    lVar12 = lVar12 + -1;
-  } while (lVar12 != 0);
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
   MemFile_WriteData(this->m_memFile,1,&(param_1->oldcmd).mlgSelectedAngle);
   MemFile_WriteData(this->m_memFile,1,&(param_1->oldcmd).lightSample);
   MemFile_WriteData(this->m_memFile,1,&(param_1->oldcmd).lightSample.value);
@@ -7816,20 +7818,20 @@ GSaveSerialize<2>::SerializeType<clientSession_t>(GSaveSerialize<2> *this,client
   MemFile_WriteData(this->m_memFile,1,&param_1->archiveUsePOTG);
   MemFile_WriteData(this->m_memFile,4,&param_1->scriptPersId);
   MemFile_WriteData(this->m_memFile,4,&param_1->localClient);
-  pcVar5 = param_1->newnetname;
+  p = param_1->newnetname;
   lVar1 = 0x24;
   do {
-    MemFile_WriteData(this->m_memFile,1,pcVar5);
-    pcVar5 = pcVar5 + 1;
+    MemFile_WriteData(this->m_memFile,1,p);
+    p = p + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_WriteData(this->m_memFile,4,&param_1->voteCount);
   MemFile_WriteData(this->m_memFile,4,&param_1->viewmodelIndex);
-  pbVar6 = &param_1->noSpectate;
+  p_00 = &param_1->noSpectate;
   lVar1 = 2;
   do {
-    MemFile_WriteData(this->m_memFile,4,pbVar6);
-    pbVar6 = (bitarray<224> *)(pbVar6->array + 1);
+    MemFile_WriteData(this->m_memFile,4,p_00);
+    p_00 = (bitarray<224> *)(p_00->array + 1);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   SerializeType<clientState_t>(this,&param_1->cs);
@@ -7852,59 +7854,59 @@ GSaveSerialize<2>::SerializeType<clientSession_t>(GSaveSerialize<2> *this,client
   MemFile_WriteData(this->m_memFile,4,&param_1->radarStrength);
   MemFile_WriteData(this->m_memFile,4,&param_1->radarShowEnemyDirection);
   MemFile_WriteData(this->m_memFile,4,&param_1->radarMode);
-  pCVar7 = &param_1->sightedPlayers;
+  p_01 = &param_1->sightedPlayers;
   do {
-    MemFile_WriteData(this->m_memFile,4,pCVar7);
-    pCVar7 = (ClientBits *)&pCVar7->field_0x4;
-    lVar13 = lVar13 + -1;
-  } while (lVar13 != 0);
+    MemFile_WriteData(this->m_memFile,4,p_01);
+    p_01 = (ClientBits *)&p_01->field_0x4;
+    lVar8 = lVar8 + -1;
+  } while (lVar8 != 0);
   MemFile_WriteData(this->m_memFile,4,&param_1->lastDeathTime);
-  piVar10 = param_1->weaponHudIconOverrides;
+  piVar6 = param_1->weaponHudIconOverrides;
   lVar1 = 10;
   do {
-    MemFile_WriteData(this->m_memFile,4,piVar10);
-    piVar10 = piVar10 + 1;
+    MemFile_WriteData(this->m_memFile,4,piVar6);
+    piVar6 = piVar6 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  puVar8 = param_1->unusableEntFlags;
+  p_02 = param_1->unusableEntFlags;
   lVar1 = 0x40;
   do {
-    MemFile_WriteData(this->m_memFile,4,puVar8);
-    puVar8 = puVar8 + 1;
+    MemFile_WriteData(this->m_memFile,4,p_02);
+    p_02 = p_02 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_WriteData(this->m_memFile,4,&param_1->unusableVehicles);
   MemFile_WriteData(this->m_memFile,0xc,&param_1->spectateDefaultPos);
   MemFile_WriteData(this->m_memFile,0xc,&param_1->spectateDefaultAngles);
-  pvVar9 = param_1->mlgCameraPos;
+  pvVar5 = param_1->mlgCameraPos;
   lVar1 = 8;
   do {
-    MemFile_WriteData(this->m_memFile,0xc,pvVar9);
-    pvVar9 = pvVar9 + 1;
+    MemFile_WriteData(this->m_memFile,0xc,pvVar5);
+    pvVar5 = pvVar5 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  pvVar9 = param_1->mlgCameraAngles;
+  pvVar5 = param_1->mlgCameraAngles;
   lVar1 = 8;
   do {
-    MemFile_WriteData(this->m_memFile,0xc,pvVar9);
-    pvVar9 = pvVar9 + 1;
+    MemFile_WriteData(this->m_memFile,0xc,pvVar5);
+    pvVar5 = pvVar5 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  piVar10 = param_1->mlgCameraIconIndex;
+  piVar6 = param_1->mlgCameraIconIndex;
   lVar1 = 8;
   do {
-    MemFile_WriteData(this->m_memFile,4,piVar10);
-    piVar10 = piVar10 + 1;
+    MemFile_WriteData(this->m_memFile,4,piVar6);
+    piVar6 = piVar6 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_WriteData(this->m_memFile,4,&param_1->mlgCameraSelectedIconIndex);
   MemFile_WriteData(this->m_memFile,4,&param_1->mlgSpectatingTeam);
-  pOVar11 = &param_1->rxvOmnvars[0].current;
+  p_03 = &param_1->rxvOmnvars[0].current;
   lVar1 = 0x50;
   do {
-    MemFile_WriteData(this->m_memFile,4,(OmnvarData *)(pOVar11 + -1));
-    MemFile_WriteData(this->m_memFile,4,pOVar11);
-    pOVar11 = pOVar11 + 2;
+    MemFile_WriteData(this->m_memFile,4,(OmnvarData *)(p_03 + -1));
+    MemFile_WriteData(this->m_memFile,4,p_03);
+    p_03 = p_03 + 2;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_WriteData(this->m_memFile,4,&param_1->eFlags);
@@ -7935,15 +7937,15 @@ GSaveSerialize<0>::SerializeType<clientSession_t>(GSaveSerialize<0> *this,client
   schar *psVar2;
   short *psVar3;
   UserCmdClientBits *pUVar4;
-  char *pcVar5;
-  bitarray<224> *pbVar6;
-  ClientBits *pCVar7;
-  uint *puVar8;
-  vec3_t *pvVar9;
-  int *piVar10;
-  OmnvarValue *pOVar11;
-  longlong lVar12;
-  longlong lVar13;
+  char *p;
+  bitarray<224> *p_00;
+  ClientBits *p_01;
+  uint *p_02;
+  vec3_t *pvVar5;
+  int *piVar6;
+  OmnvarValue *p_03;
+  longlong lVar7;
+  longlong lVar8;
   
   MemFile_ReadData(this->m_memFile,4,param_1);
   MemFile_ReadData(this->m_memFile,4,&param_1->sessionState);
@@ -7975,19 +7977,19 @@ GSaveSerialize<0>::SerializeType<clientSession_t>(GSaveSerialize<0> *this,client
   } while (lVar1 != 0);
   lVar1 = 3;
   psVar2 = (param_1->cmd).remoteControlMove;
-  lVar12 = 3;
+  lVar7 = 3;
   do {
     MemFile_ReadData(this->m_memFile,1,psVar2);
     psVar2 = psVar2 + 1;
-    lVar12 = lVar12 + -1;
-  } while (lVar12 != 0);
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
   psVar2 = (param_1->cmd).mlgSelectedLoc;
-  lVar12 = 2;
+  lVar7 = 2;
   do {
     MemFile_ReadData(this->m_memFile,1,psVar2);
     psVar2 = psVar2 + 1;
-    lVar12 = lVar12 + -1;
-  } while (lVar12 != 0);
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
   MemFile_ReadData(this->m_memFile,1,&(param_1->cmd).mlgSelectedAngle);
   MemFile_ReadData(this->m_memFile,1,&(param_1->cmd).lightSample);
   MemFile_ReadData(this->m_memFile,1,&(param_1->cmd).lightSample.value);
@@ -7998,12 +8000,12 @@ GSaveSerialize<0>::SerializeType<clientSession_t>(GSaveSerialize<0> *this,client
   MemFile_ReadData(this->m_memFile,1,&(param_1->cmd).inputFromGamepad);
   MemFile_ReadData(this->m_memFile,1,&(param_1->cmd).isAlternate);
   psVar3 = (param_1->cmd).vehAngles;
-  lVar12 = 3;
+  lVar7 = 3;
   do {
     MemFile_ReadData(this->m_memFile,2,psVar3);
     psVar3 = psVar3 + 1;
-    lVar12 = lVar12 + -1;
-  } while (lVar12 != 0);
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
   MemFile_ReadData(this->m_memFile,4,&(param_1->cmd).vehOrgX);
   MemFile_ReadData(this->m_memFile,4,&(param_1->cmd).vehOrgY);
   MemFile_ReadData(this->m_memFile,4,&(param_1->cmd).vehOrgZ);
@@ -8015,14 +8017,14 @@ GSaveSerialize<0>::SerializeType<clientSession_t>(GSaveSerialize<0> *this,client
   MemFile_ReadData(this->m_memFile,4,&(param_1->cmd).rollSensitivity);
   MemFile_ReadData(this->m_memFile,2,&(param_1->cmd).scriptedMeleeTarget);
   MemFile_ReadData(this->m_memFile,2,&(param_1->cmd).airburstMarkDistance);
-  lVar13 = 7;
+  lVar8 = 7;
   pUVar4 = &(param_1->cmd).sightedClientsMask;
-  lVar12 = 7;
+  lVar7 = 7;
   do {
     MemFile_ReadData(this->m_memFile,4,pUVar4);
     pUVar4 = (UserCmdClientBits *)(pUVar4->data + 1);
-    lVar12 = lVar12 + -1;
-  } while (lVar12 != 0);
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
   MemFile_ReadData(this->m_memFile,2,&(param_1->cmd).extrapolationMax);
   MemFile_ReadData(this->m_memFile,2,&(param_1->cmd).interpolationMax);
   MemFile_ReadData(this->m_memFile,8,&param_1->oldcmd);
@@ -8037,34 +8039,34 @@ GSaveSerialize<0>::SerializeType<clientSession_t>(GSaveSerialize<0> *this,client
   MemFile_ReadData(this->m_memFile,2,&(param_1->oldcmd).meleeChargeEnt);
   MemFile_ReadData(this->m_memFile,1,&(param_1->oldcmd).packedControllerAim);
   psVar2 = (param_1->oldcmd).selectedLoc;
-  lVar12 = 2;
+  lVar7 = 2;
   do {
     MemFile_ReadData(this->m_memFile,1,psVar2);
     psVar2 = psVar2 + 1;
-    lVar12 = lVar12 + -1;
-  } while (lVar12 != 0);
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
   MemFile_ReadData(this->m_memFile,1,&(param_1->oldcmd).selectedAngle);
   psVar2 = (param_1->oldcmd).remoteControlAngles;
-  lVar12 = 2;
+  lVar7 = 2;
   do {
     MemFile_ReadData(this->m_memFile,1,psVar2);
     psVar2 = psVar2 + 1;
-    lVar12 = lVar12 + -1;
-  } while (lVar12 != 0);
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
   psVar2 = (param_1->oldcmd).remoteControlMove;
-  lVar12 = 3;
+  lVar7 = 3;
   do {
     MemFile_ReadData(this->m_memFile,1,psVar2);
     psVar2 = psVar2 + 1;
-    lVar12 = lVar12 + -1;
-  } while (lVar12 != 0);
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
   psVar2 = (param_1->oldcmd).mlgSelectedLoc;
-  lVar12 = 2;
+  lVar7 = 2;
   do {
     MemFile_ReadData(this->m_memFile,1,psVar2);
     psVar2 = psVar2 + 1;
-    lVar12 = lVar12 + -1;
-  } while (lVar12 != 0);
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
   MemFile_ReadData(this->m_memFile,1,&(param_1->oldcmd).mlgSelectedAngle);
   MemFile_ReadData(this->m_memFile,1,&(param_1->oldcmd).lightSample);
   MemFile_ReadData(this->m_memFile,1,&(param_1->oldcmd).lightSample.value);
@@ -8111,20 +8113,20 @@ GSaveSerialize<0>::SerializeType<clientSession_t>(GSaveSerialize<0> *this,client
   MemFile_ReadData(this->m_memFile,1,&param_1->archiveUsePOTG);
   MemFile_ReadData(this->m_memFile,4,&param_1->scriptPersId);
   MemFile_ReadData(this->m_memFile,4,&param_1->localClient);
-  pcVar5 = param_1->newnetname;
+  p = param_1->newnetname;
   lVar1 = 0x24;
   do {
-    MemFile_ReadData(this->m_memFile,1,pcVar5);
-    pcVar5 = pcVar5 + 1;
+    MemFile_ReadData(this->m_memFile,1,p);
+    p = p + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_ReadData(this->m_memFile,4,&param_1->voteCount);
   MemFile_ReadData(this->m_memFile,4,&param_1->viewmodelIndex);
-  pbVar6 = &param_1->noSpectate;
+  p_00 = &param_1->noSpectate;
   lVar1 = 2;
   do {
-    MemFile_ReadData(this->m_memFile,4,pbVar6);
-    pbVar6 = (bitarray<224> *)(pbVar6->array + 1);
+    MemFile_ReadData(this->m_memFile,4,p_00);
+    p_00 = (bitarray<224> *)(p_00->array + 1);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   SerializeType<clientState_t>(this,&param_1->cs);
@@ -8147,59 +8149,59 @@ GSaveSerialize<0>::SerializeType<clientSession_t>(GSaveSerialize<0> *this,client
   MemFile_ReadData(this->m_memFile,4,&param_1->radarStrength);
   MemFile_ReadData(this->m_memFile,4,&param_1->radarShowEnemyDirection);
   MemFile_ReadData(this->m_memFile,4,&param_1->radarMode);
-  pCVar7 = &param_1->sightedPlayers;
+  p_01 = &param_1->sightedPlayers;
   do {
-    MemFile_ReadData(this->m_memFile,4,pCVar7);
-    pCVar7 = (ClientBits *)&pCVar7->field_0x4;
-    lVar13 = lVar13 + -1;
-  } while (lVar13 != 0);
+    MemFile_ReadData(this->m_memFile,4,p_01);
+    p_01 = (ClientBits *)&p_01->field_0x4;
+    lVar8 = lVar8 + -1;
+  } while (lVar8 != 0);
   MemFile_ReadData(this->m_memFile,4,&param_1->lastDeathTime);
-  piVar10 = param_1->weaponHudIconOverrides;
+  piVar6 = param_1->weaponHudIconOverrides;
   lVar1 = 10;
   do {
-    MemFile_ReadData(this->m_memFile,4,piVar10);
-    piVar10 = piVar10 + 1;
+    MemFile_ReadData(this->m_memFile,4,piVar6);
+    piVar6 = piVar6 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  puVar8 = param_1->unusableEntFlags;
+  p_02 = param_1->unusableEntFlags;
   lVar1 = 0x40;
   do {
-    MemFile_ReadData(this->m_memFile,4,puVar8);
-    puVar8 = puVar8 + 1;
+    MemFile_ReadData(this->m_memFile,4,p_02);
+    p_02 = p_02 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_ReadData(this->m_memFile,4,&param_1->unusableVehicles);
   MemFile_ReadData(this->m_memFile,0xc,&param_1->spectateDefaultPos);
   MemFile_ReadData(this->m_memFile,0xc,&param_1->spectateDefaultAngles);
-  pvVar9 = param_1->mlgCameraPos;
+  pvVar5 = param_1->mlgCameraPos;
   lVar1 = 8;
   do {
-    MemFile_ReadData(this->m_memFile,0xc,pvVar9);
-    pvVar9 = pvVar9 + 1;
+    MemFile_ReadData(this->m_memFile,0xc,pvVar5);
+    pvVar5 = pvVar5 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  pvVar9 = param_1->mlgCameraAngles;
+  pvVar5 = param_1->mlgCameraAngles;
   lVar1 = 8;
   do {
-    MemFile_ReadData(this->m_memFile,0xc,pvVar9);
-    pvVar9 = pvVar9 + 1;
+    MemFile_ReadData(this->m_memFile,0xc,pvVar5);
+    pvVar5 = pvVar5 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  piVar10 = param_1->mlgCameraIconIndex;
+  piVar6 = param_1->mlgCameraIconIndex;
   lVar1 = 8;
   do {
-    MemFile_ReadData(this->m_memFile,4,piVar10);
-    piVar10 = piVar10 + 1;
+    MemFile_ReadData(this->m_memFile,4,piVar6);
+    piVar6 = piVar6 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_ReadData(this->m_memFile,4,&param_1->mlgCameraSelectedIconIndex);
   MemFile_ReadData(this->m_memFile,4,&param_1->mlgSpectatingTeam);
-  pOVar11 = &param_1->rxvOmnvars[0].current;
+  p_03 = &param_1->rxvOmnvars[0].current;
   lVar1 = 0x50;
   do {
-    MemFile_ReadData(this->m_memFile,4,(OmnvarData *)(pOVar11 + -1));
-    MemFile_ReadData(this->m_memFile,4,pOVar11);
-    pOVar11 = pOVar11 + 2;
+    MemFile_ReadData(this->m_memFile,4,(OmnvarData *)(p_03 + -1));
+    MemFile_ReadData(this->m_memFile,4,p_03);
+    p_03 = p_03 + 2;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_ReadData(this->m_memFile,4,&param_1->eFlags);
@@ -8219,23 +8221,23 @@ GSaveSerialize<0>::SerializeType<clientSession_t>(GSaveSerialize<0> *this,client
 
 // 14207AED0  G_SaveSP_SaveState  (game_sp/g_save_sp.cpp:3103)
 
-void __cdecl G_SaveSP_SaveState(bool param_1,MemoryFile *param_2)
+void __cdecl G_SaveSP_SaveState(bool savegame,MemoryFile *memFile)
 
 {
-  if (param_2 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xc20,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
   Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveInitState");
-  if (param_2 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x7f7,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
   Sys_ProfEndNamedEvent();
   Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveMainState");
-  G_SaveMainState(param_1,param_2);
+  G_SaveMainState(savegame,memFile);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -8253,16 +8255,16 @@ void __cdecl G_SaveSP_SaveState(bool param_1,MemoryFile *param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl G_WriteGame(PendingSave *param_1,int param_2,SaveGame *param_3)
+bool __cdecl G_WriteGame(PendingSave *pendingSave,int checksum,SaveGame *save)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   MemoryFile *pMVar3;
   ulong64 uVar4;
-  scrContext_t *psVar5;
+  scrContext_t *scrContext;
+  float fVar5;
   float fVar6;
-  float fVar7;
   undefined1 auStackY_e8 [32];
   char local_98 [64];
   ulonglong local_58;
@@ -8278,38 +8280,38 @@ bool __cdecl G_WriteGame(PendingSave *param_1,int param_2,SaveGame *param_3)
   if ((pdVar1->current).enabled == false) {
     Sys_Microseconds();
     Profile_Begin(299);
-    if (param_1->description == (char *)0x0) {
+    if (pendingSave->description == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xcb3,
                          ASSERT_TYPE_ASSERT,"(pendingSave->description)","%s");
     }
-    if (param_1 == (PendingSave *)0x0) {
+    if (pendingSave == (PendingSave *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xcb4,
                          ASSERT_TYPE_ASSERT,"(pendingSave->filename)","%s");
     }
-    if (param_1->screenShotName == (char *)0x0) {
+    if (pendingSave->screenShotName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xcb5,
                          ASSERT_TYPE_ASSERT,"(pendingSave->screenShotName)","%s");
     }
     Com_Printf(10,"G_WriteGame \'%s\' \'%s\'\n");
-    if (param_3 == (SaveGame *)0x0) {
+    if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xcb9,
                          ASSERT_TYPE_ASSERT,"(save)","%s");
     }
     Sys_ProfBeginNamedEvent(0xffffffff,"SaveMemory_InitializeGameSave");
-    G_SaveMemorySP_InitializeGameSave(param_3);
+    G_SaveMemorySP_InitializeGameSave(save);
     Sys_ProfEndNamedEvent();
-    pMVar3 = SaveMemory_GetMemoryFile(param_3);
+    pMVar3 = SaveMemory_GetMemoryFile(save);
     uVar4 = MemFile_GetUsedSize(pMVar3);
     ProfMem_Begin("Game Save",uVar4);
-    pMVar3 = SaveMemory_GetMemoryFile(param_3);
+    pMVar3 = SaveMemory_GetMemoryFile(save);
     Sys_ProfBeginNamedEvent(0xffffffff,"SaveMemory_SaveSource");
-    for (psVar5 = ScriptContext_GetFirst(); psVar5 != (scrContext_t *)0x0;
-        psVar5 = ScriptContext_GetNext(psVar5)) {
-      Scr_SaveSource(psVar5,pMVar3);
+    for (scrContext = ScriptContext_GetFirst(); scrContext != (scrContext_t *)0x0;
+        scrContext = ScriptContext_GetNext(scrContext)) {
+      Scr_SaveSource(scrContext,pMVar3);
     }
     Sys_ProfEndNamedEvent();
     Sys_ProfBeginNamedEvent(0xffffffff,"G_SaveState");
@@ -8331,44 +8333,45 @@ bool __cdecl G_WriteGame(PendingSave *param_1,int param_2,SaveGame *param_3)
     Sys_ProfEndNamedEvent();
     MemFile_StartSegment(pMVar3,-1,StreamModeSource_SPWriteGame);
     if ((pMVar3->memoryOverflow == false) &&
-       (bVar2 = BuildCleanSavePath(local_98,0x40,param_1->filename,param_1->saveType), bVar2)) {
+       (bVar2 = BuildCleanSavePath(local_98,0x40,pendingSave->filename,pendingSave->saveType), bVar2
+       )) {
       Sys_ProfBeginNamedEvent(0xffffffff,"SaveMemory_CreateHeader");
       G_SaveMemorySP_CreateHeader
-                (local_98,param_1->description,param_1->screenShotName,param_2,false,
-                 param_1->suppressPlayerNotify,param_1->saveType,param_1->saveId,param_3);
+                (local_98,pendingSave->description,pendingSave->screenShotName,checksum,false,
+                 pendingSave->suppressPlayerNotify,pendingSave->saveType,pendingSave->saveId,save);
       Sys_ProfEndNamedEvent();
       Sys_ProfBeginNamedEvent(0xffffffff,"SaveMemory_FinalizeSave");
-      G_SaveMemorySP_FinalizeSave(param_3);
+      G_SaveMemorySP_FinalizeSave(save);
       Sys_ProfEndNamedEvent();
       Profile_EndInternal((double *)0x0);
-      pMVar3 = SaveMemory_GetMemoryFile(param_3);
+      pMVar3 = SaveMemory_GetMemoryFile(save);
       uVar4 = MemFile_GetUsedSize(pMVar3);
       ProfMem_End(uVar4);
       ProfMem_PrintTree(false);
-      if (param_3 == (SaveGame *)0x0) {
+      if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xc5c,
                            ASSERT_TYPE_ASSERT,"(save)","%s");
       }
-      uVar4 = (param_3->memFile).bufferSize;
-      fVar7 = (float)(longlong)uVar4;
-      if ((longlong)uVar4 < 0) {
-        fVar7 = fVar7 + 1.8446744e+19;
-      }
-      uVar4 = (param_3->memFile).bufferSizeOriginal;
+      uVar4 = (save->memFile).bufferSize;
       fVar6 = (float)(longlong)uVar4;
       if ((longlong)uVar4 < 0) {
         fVar6 = fVar6 + 1.8446744e+19;
       }
-      fVar7 = fVar7 / fVar6;
-      if ((fVar7 < 0.0) || (1.0 < fVar7)) {
+      uVar4 = (save->memFile).bufferSizeOriginal;
+      fVar5 = (float)(longlong)uVar4;
+      if ((longlong)uVar4 < 0) {
+        fVar5 = fVar5 + 1.8446744e+19;
+      }
+      fVar6 = fVar6 / fVar5;
+      if ((fVar6 < 0.0) || (1.0 < fVar6)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xc5f,
                            ASSERT_TYPE_ASSERT,"( 0.f ) <= ( ratio ) && ( ratio ) <= ( 1.f )",
                            "ratio not in [0.f, 1.f]\n\t%g not in [%g, %g]");
       }
-      if (fVar7 < 0.95) {
-        if (fVar7 < 0.83) {
+      if (fVar6 < 0.95) {
+        if (fVar6 < 0.83) {
           Com_Printf(10,"Savegame used %i%% of its buffer (%zu of %zu KB).\n\n");
         }
         else {
@@ -8383,9 +8386,9 @@ bool __cdecl G_WriteGame(PendingSave *param_1,int param_2,SaveGame *param_3)
       bVar2 = true;
     }
     else {
-      G_SaveMemorySP_RollbackSave(param_3);
+      G_SaveMemorySP_RollbackSave(save);
       Profile_EndInternal((double *)0x0);
-      pMVar3 = SaveMemory_GetMemoryFile(param_3);
+      pMVar3 = SaveMemory_GetMemoryFile(save);
       uVar4 = MemFile_GetUsedSize(pMVar3);
       ProfMem_End(uVar4);
       ProfMem_PrintTree(true);
@@ -8422,7 +8425,7 @@ bool __cdecl G_WriteGame(PendingSave *param_1,int param_2,SaveGame *param_3)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl G_SaveSP_SaveGame(PendingSave *param_1,int param_2)
+int __cdecl G_SaveSP_SaveGame(PendingSave *pendingSave,int checksum)
 
 {
   SaveType SVar1;
@@ -8432,12 +8435,12 @@ int __cdecl G_SaveSP_SaveGame(PendingSave *param_1,int param_2)
   SaveGame *pSVar5;
   
   ProfLoad_Begin("G_SaveGame");
-  if (param_1 == (PendingSave *)0x0) {
+  if (pendingSave == (PendingSave *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xd4b,
                        ASSERT_TYPE_ASSERT,"(pendingSave)","%s");
   }
-  SVar1 = param_1->saveType;
+  SVar1 = pendingSave->saveType;
   bVar3 = Com_GameMode_SupportsFeature(TRANSIENT_LEVELZONES);
   if (!bVar3) {
                     /* WARNING: Subroutine does not return */
@@ -8487,7 +8490,7 @@ int __cdecl G_SaveSP_SaveGame(PendingSave *param_1,int param_2)
         }
         ProfLoad_End();
         ProfLoad_Begin("G_PrepareSaveMemoryForWrite");
-        uVar2 = param_1->commitLevel;
+        uVar2 = pendingSave->commitLevel;
         pSVar5 = G_SaveMemorySP_GetSaveHandle(SAVE_GAME_HANDLE);
         if (pSVar5 == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -8528,7 +8531,7 @@ int __cdecl G_SaveSP_SaveGame(PendingSave *param_1,int param_2)
         ProfLoad_End();
         ProfLoad_Begin("G_WriteGame");
         Sys_ProfBeginNamedEvent(0xffffffff,"G_WriteGame");
-        bVar3 = G_WriteGame(param_1,param_2,pSVar5);
+        bVar3 = G_WriteGame(pendingSave,checksum,pSVar5);
         Sys_ProfEndNamedEvent();
         ProfLoad_End();
         if (bVar3) {
@@ -8540,18 +8543,18 @@ int __cdecl G_SaveSP_SaveGame(PendingSave *param_1,int param_2)
           }
           iVar4 = 0;
           ProfLoad_Begin("SaveMemory_ForceCommitSave");
-          if ((param_1->commitLevel & 2) != 0) {
+          if ((pendingSave->commitLevel & 2) != 0) {
             G_SaveMemorySP_ForceCommitSave(pSVar5);
           }
           ProfLoad_End();
-          if ((param_1->commitLevel & 4) != 0) {
-            if (param_1->saveType != SAVE_TYPE_AUTOSAVE) {
+          if ((pendingSave->commitLevel & 4) != 0) {
+            if (pendingSave->saveType != SAVE_TYPE_AUTOSAVE) {
               MemCard_PushUseDevDrive(true);
             }
             ProfLoad_Begin("SaveMemory_WriteSaveToDevice");
             iVar4 = G_SaveMemorySP_WriteSaveToDevice(pSVar5);
             ProfLoad_End();
-            if (param_1->saveType != SAVE_TYPE_AUTOSAVE) {
+            if (pendingSave->saveType != SAVE_TYPE_AUTOSAVE) {
               MemCard_PopUseDevDrive();
             }
           }
@@ -8571,29 +8574,29 @@ LAB_14207aaee:
 
 // 142077E20  G_SaveSP_CommitSavedGame  (game_sp/g_save_sp.cpp:3449)
 
-bool __cdecl G_SaveSP_CommitSavedGame(int param_1)
+bool __cdecl G_SaveSP_CommitSavedGame(int saveId)
 
 {
   bool bVar1;
-  SaveGame *pSVar2;
-  char *pcVar3;
+  SaveGame *save;
+  char *cmd;
   
-  pSVar2 = G_SaveMemorySP_GetSaveHandle(SAVE_GAME_HANDLE);
-  if (pSVar2 == (SaveGame *)0x0) {
+  save = G_SaveMemorySP_GetSaveHandle(SAVE_GAME_HANDLE);
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xd7b,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  if (pSVar2->suppressPlayerNotify == false) {
+  if (save->suppressPlayerNotify == false) {
     SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,"gamesavestart");
   }
-  bVar1 = G_SaveMemorySP_CommitSave(pSVar2);
-  if (pSVar2->suppressPlayerNotify == false) {
-    pcVar3 = "gamesaved";
+  bVar1 = G_SaveMemorySP_CommitSave(save);
+  if (save->suppressPlayerNotify == false) {
+    cmd = "gamesaved";
     if (!bVar1) {
-      pcVar3 = "gamesavefailed";
+      cmd = "gamesavefailed";
     }
-    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,pcVar3);
+    SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,cmd);
   }
   return bVar1;
 }
@@ -8601,10 +8604,10 @@ bool __cdecl G_SaveSP_CommitSavedGame(int param_1)
 
 // 14207B5E0  G_SaveSP_SetPendingLoadName  (game_sp/g_save_sp.cpp:3478)
 
-void __cdecl G_SaveSP_SetPendingLoadName(char *param_1)
+void __cdecl G_SaveSP_SetPendingLoadName(char *filename)
 
 {
-  Core_strcpy(g_pendingLoadName,0x40,param_1);
+  Core_strcpy(g_pendingLoadName,0x40,filename);
   return;
 }
 
@@ -8620,16 +8623,17 @@ void __cdecl G_SaveSP_SetPendingLoadName(char *param_1)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-int __cdecl G_SaveSP_PreLoadGame(int param_1,int *param_2,int param_3,SaveGame **param_4)
+int __cdecl
+G_SaveSP_PreLoadGame(int checksum,int *useLoadedScripts,int useSavedScripts,SaveGame **save)
 
 {
   bool bVar1;
   SaveGame *pSVar2;
-  MemCardFileHandle MVar3;
-  SaveHeader *pSVar4;
-  MemoryFile *pMVar5;
-  scrContext_t *psVar6;
-  int iVar7;
+  MemCardFileHandle fileHandle;
+  SaveHeader *pSVar3;
+  MemoryFile *pMVar4;
+  scrContext_t *psVar5;
+  int line;
   undefined1 auStackY_88 [32];
   int local_58;
   int local_54;
@@ -8637,7 +8641,7 @@ int __cdecl G_SaveSP_PreLoadGame(int param_1,int *param_2,int param_3,SaveGame *
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_4 == (SaveGame **)0x0) {
+  if (save == (SaveGame **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xda3,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
@@ -8645,107 +8649,107 @@ int __cdecl G_SaveSP_PreLoadGame(int param_1,int *param_2,int param_3,SaveGame *
   Profile_Begin(0x12d);
   bVar1 = MemCard_GetUseDevSaveArea();
   MemCard_PushUseDevDrive(bVar1);
-  bVar1 = G_SaveMemorySP_IsCommittedSaveAvailable(g_pendingLoadName,param_1);
+  bVar1 = G_SaveMemorySP_IsCommittedSaveAvailable(g_pendingLoadName,checksum);
   if (bVar1) {
     Com_Printf(10,"Using last committed save.\n");
-    MVar3.handle = 0;
+    fileHandle.handle = 0;
     pSVar2 = G_SaveMemorySP_GetLastCommittedSave();
-    *param_4 = pSVar2;
+    *save = pSVar2;
     if (pSVar2 != (SaveGame *)0x0) {
 LAB_1420784a2:
-      pSVar4 = G_SaveMemorySP_GetHeader(*param_4);
-      if (pSVar4->demoPlayback == false) {
+      pSVar3 = G_SaveMemorySP_GetHeader(*save);
+      if (pSVar3->demoPlayback == false) {
         SV_SaveSP_SetLastSaveName(g_pendingLoadName);
       }
-      pMVar5 = SaveMemory_GetMemoryFile(*param_4);
+      pMVar4 = SaveMemory_GetMemoryFile(*save);
       MemFile_InitForReading
-                (pMVar5,(longlong)pSVar4->bodySize,pMVar5->buffer,false,
+                (pMVar4,(longlong)pSVar3->bodySize,pMVar4->buffer,false,
                  StreamModeSource_SaveSPPreLoadGame);
-      G_SaveMemory_InitializeLoad(*param_4);
-      if (pSVar4->demoPlayback != false) {
-        if (MVar3.handle == 0) {
+      G_SaveMemory_InitializeLoad(*save);
+      if (pSVar3->demoPlayback != false) {
+        if (fileHandle.handle == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xdc6,
                              ASSERT_TYPE_ASSERT,"(fileHandle)","%s");
         }
-        Dvar_LoadDvars(pMVar5);
-        SV_DemoSP_GetLoadIntelligence(pMVar5);
+        Dvar_LoadDvars(pMVar4);
+        SV_DemoSP_GetLoadIntelligence(pMVar4);
       }
-      if (((param_3 == 0) && (*param_2 != 0)) && (MVar3.handle != 0)) {
-        psVar6 = ScriptContext_Server();
-        Scr_GetChecksum(psVar6,&local_58);
-        if (((local_58 != pSVar4->scrCheckSum[0]) || (local_54 != pSVar4->scrCheckSum[1])) ||
-           (local_50 != pSVar4->scrCheckSum[2])) {
-          param_3 = 1;
+      if (((useSavedScripts == 0) && (*useLoadedScripts != 0)) && (fileHandle.handle != 0)) {
+        psVar5 = ScriptContext_Server();
+        Scr_GetChecksum(psVar5,&local_58);
+        if (((local_58 != pSVar3->scrCheckSum[0]) || (local_54 != pSVar3->scrCheckSum[1])) ||
+           (local_50 != pSVar3->scrCheckSum[2])) {
+          useSavedScripts = 1;
         }
       }
-      bVar1 = pSVar4->hasScriptSource;
-      if (param_3 == 0) {
-        for (psVar6 = ScriptContext_GetFirst(); psVar6 != (scrContext_t *)0x0;
-            psVar6 = ScriptContext_GetNext(psVar6)) {
-          Scr_SkipSource(psVar6,pMVar5,MVar3,bVar1);
+      bVar1 = pSVar3->hasScriptSource;
+      if (useSavedScripts == 0) {
+        for (psVar5 = ScriptContext_GetFirst(); psVar5 != (scrContext_t *)0x0;
+            psVar5 = ScriptContext_GetNext(psVar5)) {
+          Scr_SkipSource(psVar5,pMVar4,fileHandle,bVar1);
         }
       }
       else {
-        if (MVar3.handle == 0) {
+        if (fileHandle.handle == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xdd9,
                              ASSERT_TYPE_ASSERT,"(fileHandle)","%s");
         }
-        if (*param_2 != 0) {
-          *param_2 = 0;
+        if (*useLoadedScripts != 0) {
+          *useLoadedScripts = 0;
           G_MainSP_ClearLowHunk();
         }
-        for (psVar6 = ScriptContext_GetFirst(); psVar6 != (scrContext_t *)0x0;
-            psVar6 = ScriptContext_GetNext(psVar6)) {
-          Scr_LoadSource(psVar6,pMVar5,MVar3,bVar1);
+        for (psVar5 = ScriptContext_GetFirst(); psVar5 != (scrContext_t *)0x0;
+            psVar5 = ScriptContext_GetNext(psVar5)) {
+          Scr_LoadSource(psVar5,pMVar4,fileHandle,bVar1);
         }
       }
-      MemFile_MoveToSegment(pMVar5,-1,StreamModeSource_SPPreLoadGame);
-      if (pMVar5->memoryOverflow != false) {
-        if (MVar3.handle != 0) {
-          CloseDevice(MVar3);
+      MemFile_MoveToSegment(pMVar4,-1,StreamModeSource_SPPreLoadGame);
+      if (pMVar4->memoryOverflow != false) {
+        if (fileHandle.handle != 0) {
+          CloseDevice(fileHandle);
         }
         MemCard_PopUseDevDrive();
         G_SaveError(SAVE_ERROR_CANNOT_LOAD,"\x1fThe save file has become corrupted.\n");
       }
-      if (pSVar4->demoPlayback != false) {
-        if (MVar3.handle == 0) {
+      if (pSVar3->demoPlayback != false) {
+        if (fileHandle.handle == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xdfd,
                              ASSERT_TYPE_ASSERT,"(fileHandle)","%s");
         }
-        pMVar5 = SaveMemory_GetMemoryFile(*param_4);
-        pSVar4 = G_SaveMemorySP_GetHeader(*param_4);
-        SV_DemoSP_LoadDemo(pSVar4,pMVar5,MVar3);
+        pMVar4 = SaveMemory_GetMemoryFile(*save);
+        pSVar3 = G_SaveMemorySP_GetHeader(*save);
+        SV_DemoSP_LoadDemo(pSVar3,pMVar4,fileHandle);
       }
-      if (MVar3.handle != 0) {
-        CloseDevice(MVar3);
+      if (fileHandle.handle != 0) {
+        CloseDevice(fileHandle);
       }
       MemCard_PopUseDevDrive();
       Profile_EndInternal((double *)0x0);
       return 1;
     }
-    iVar7 = 0xdaf;
+    line = 0xdaf;
   }
   else {
     Com_Printf(10,"Loading save from device.\n");
-    MVar3 = G_SaveMemorySP_ReadLoadFromDevice(g_pendingLoadName,param_1,param_4);
-    if (*param_4 != (SaveGame *)0x0) goto LAB_1420784a2;
-    iVar7 = 0xdb5;
+    fileHandle = G_SaveMemorySP_ReadLoadFromDevice(g_pendingLoadName,checksum,save);
+    if (*save != (SaveGame *)0x0) goto LAB_1420784a2;
+    line = 0xdb5;
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",iVar7,
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",line,
                      ASSERT_TYPE_ASSERT,"(*save)","%s");
 }
 
 
 // 14207DCD0  SetLastSaveName  (game_sp/g_save_sp.cpp:3598)
 
-void __thiscall GSaveSP::SetLastSaveName(GSaveSP *this,char *param_1)
+void __thiscall GSaveSP::SetLastSaveName(GSaveSP *this,char *fileName)
 
 {
-  SV_SaveSP_SetLastSaveName(param_1);
+  SV_SaveSP_SetLastSaveName(fileName);
   return;
 }
 
@@ -8768,16 +8772,16 @@ GSaveSerialize<2>::SerializeType<gclient_s>(GSaveSerialize<2> *this,gclient_s *p
 {
   longlong lVar1;
   longlong lVar2;
-  vec2_t *pvVar3;
-  BgWeaponHandle *pBVar4;
-  OmnvarValue *pOVar5;
-  EntityMarkState *pEVar6;
-  EntityMarkFlags *pEVar7;
-  bitarray<2048> *pbVar8;
-  vec3_t *pvVar9;
-  float *pfVar10;
-  int *piVar11;
-  longlong lVar12;
+  vec2_t *p;
+  BgWeaponHandle *p_00;
+  OmnvarValue *p_01;
+  EntityMarkState *p_02;
+  EntityMarkFlags *p_03;
+  bitarray<2048> *pbVar3;
+  vec3_t *p_04;
+  float *pfVar4;
+  int *piVar5;
+  longlong lVar6;
   
   SerializeType<playerState_s>(this,&param_1->ps);
   SerializeType<clientSession_t>(this,&param_1->sess);
@@ -8789,25 +8793,25 @@ GSaveSerialize<2>::SerializeType<gclient_s>(GSaveSerialize<2> *this,gclient_s *p
   MemFile_WriteData(this->m_memFile,4,
                     &(param_1->mlgSpectatorClientInfo).isNoteworthyKillstreakActive);
   MemFile_WriteData(this->m_memFile,4,&(param_1->mlgSpectatorClientInfo).isSpecialActive);
-  pBVar4 = (param_1->mlgSpectatorClientInfo).weaponHandles;
+  p_00 = (param_1->mlgSpectatorClientInfo).weaponHandles;
   lVar1 = 2;
   do {
-    MemFile_WriteData(this->m_memFile,4,pBVar4);
-    pBVar4 = pBVar4 + 1;
+    MemFile_WriteData(this->m_memFile,4,p_00);
+    p_00 = p_00 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  piVar11 = (param_1->mlgSpectatorClientInfo).loadoutIndicies;
+  piVar5 = (param_1->mlgSpectatorClientInfo).loadoutIndicies;
   lVar1 = 0xb;
   do {
-    MemFile_WriteData(this->m_memFile,4,piVar11);
-    piVar11 = piVar11 + 1;
+    MemFile_WriteData(this->m_memFile,4,piVar5);
+    piVar5 = piVar5 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  piVar11 = (param_1->mlgSpectatorClientInfo).extraPower;
+  piVar5 = (param_1->mlgSpectatorClientInfo).extraPower;
   lVar1 = 2;
   do {
-    MemFile_WriteData(this->m_memFile,4,piVar11);
-    piVar11 = piVar11 + 1;
+    MemFile_WriteData(this->m_memFile,4,piVar5);
+    piVar5 = piVar5 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_WriteData(this->m_memFile,4,&(param_1->mlgSpectatorClientInfo).followDroneActive);
@@ -8823,11 +8827,11 @@ GSaveSerialize<2>::SerializeType<gclient_s>(GSaveSerialize<2> *this,gclient_s *p
   MemFile_WriteData(this->m_memFile,4,&param_1->fGunYaw);
   MemFile_WriteData(this->m_memFile,0xc,&param_1->extrapolatedData);
   MemFile_WriteData(this->m_memFile,4,&(param_1->extrapolatedData).time);
-  piVar11 = (param_1->extrapolatedData).packedBobCycle;
+  piVar5 = (param_1->extrapolatedData).packedBobCycle;
   lVar1 = 2;
   do {
-    MemFile_WriteData(this->m_memFile,4,piVar11);
-    piVar11 = piVar11 + 1;
+    MemFile_WriteData(this->m_memFile,4,piVar5);
+    piVar5 = piVar5 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_WriteData(this->m_memFile,4,&param_1->damage_mod_flags);
@@ -8870,18 +8874,18 @@ GSaveSerialize<2>::SerializeType<gclient_s>(GSaveSerialize<2> *this,gclient_s *p
   MemFile_WriteData(this->m_memFile,4,&param_1->lastHoldEntity);
   MemFile_WriteData(this->m_memFile,4,&param_1->useButtonDone);
   MemFile_WriteData(this->m_memFile,4,&(param_1->ns).lastStateFlags);
-  piVar11 = (param_1->ns).previouslyEnergyDepleted;
+  piVar5 = (param_1->ns).previouslyEnergyDepleted;
   lVar1 = 2;
   do {
-    MemFile_WriteData(this->m_memFile,4,piVar11);
-    piVar11 = piVar11 + 1;
+    MemFile_WriteData(this->m_memFile,4,piVar5);
+    piVar5 = piVar5 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  piVar11 = (param_1->ns).previouslyEnergyFilled;
+  piVar5 = (param_1->ns).previouslyEnergyFilled;
   lVar1 = 2;
   do {
-    MemFile_WriteData(this->m_memFile,4,piVar11);
-    piVar11 = piVar11 + 1;
+    MemFile_WriteData(this->m_memFile,4,piVar5);
+    piVar5 = piVar5 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_WriteData(this->m_memFile,4,&param_1->lastStand);
@@ -8894,14 +8898,14 @@ GSaveSerialize<2>::SerializeType<gclient_s>(GSaveSerialize<2> *this,gclient_s *p
   MemFile_WriteData(this->m_memFile,4,&param_1->grenadeThrowSpeedScale);
   MemFile_WriteData(this->m_memFile,4,&param_1->grenadeThrowSpeedUpScale);
   MemFile_WriteData(this->m_memFile,4,&param_1->movingPlatformHandle);
-  pOVar5 = &(param_1->omnvarPmoveData).omnvars[0][0].current;
+  p_01 = &(param_1->omnvarPmoveData).omnvars[0][0].current;
   lVar1 = 0x1e;
   do {
     lVar2 = 10;
     do {
-      MemFile_WriteData(this->m_memFile,4,(OmnvarData *)(pOVar5 + -1));
-      MemFile_WriteData(this->m_memFile,4,pOVar5);
-      pOVar5 = pOVar5 + 2;
+      MemFile_WriteData(this->m_memFile,4,(OmnvarData *)(p_01 + -1));
+      MemFile_WriteData(this->m_memFile,4,p_01);
+      p_01 = p_01 + 2;
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
     lVar1 = lVar1 + -1;
@@ -8916,38 +8920,38 @@ GSaveSerialize<2>::SerializeType<gclient_s>(GSaveSerialize<2> *this,gclient_s *p
   MemFile_WriteData(this->m_memFile,4,&(param_1->executionState).buttonEnt);
   MemFile_WriteData(this->m_memFile,1,&(param_1->executionState).phase);
   lVar1 = 3;
-  pEVar6 = &param_1->markState;
+  p_02 = &param_1->markState;
   lVar2 = 3;
   do {
-    MemFile_WriteData(this->m_memFile,4,pEVar6);
-    pEVar6 = (EntityMarkState *)(pEVar6->entityMinRadius + 1);
+    MemFile_WriteData(this->m_memFile,4,p_02);
+    p_02 = (EntityMarkState *)(p_02->entityMinRadius + 1);
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  pfVar10 = (param_1->markState).entityMaxRadius;
+  pfVar4 = (param_1->markState).entityMaxRadius;
   lVar2 = 3;
   do {
-    MemFile_WriteData(this->m_memFile,4,pfVar10);
-    pfVar10 = pfVar10 + 1;
+    MemFile_WriteData(this->m_memFile,4,pfVar4);
+    pfVar4 = pfVar4 + 1;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  pfVar10 = (param_1->markState).entityMarkDistanceSq;
+  pfVar4 = (param_1->markState).entityMarkDistanceSq;
   lVar2 = 3;
   do {
-    MemFile_WriteData(this->m_memFile,4,pfVar10);
-    pfVar10 = pfVar10 + 1;
+    MemFile_WriteData(this->m_memFile,4,pfVar4);
+    pfVar4 = pfVar4 + 1;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  pfVar10 = (param_1->markState).entityFilterInDistanceSq;
+  pfVar4 = (param_1->markState).entityFilterInDistanceSq;
   do {
-    MemFile_WriteData(this->m_memFile,4,pfVar10);
-    pfVar10 = pfVar10 + 1;
+    MemFile_WriteData(this->m_memFile,4,pfVar4);
+    pfVar4 = pfVar4 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  pEVar7 = (param_1->markState).entityMarkFlags;
+  p_03 = (param_1->markState).entityMarkFlags;
   lVar1 = 0x800;
   do {
-    MemFile_WriteData(this->m_memFile,1,pEVar7);
-    pEVar7 = pEVar7 + 1;
+    MemFile_WriteData(this->m_memFile,1,p_03);
+    p_03 = p_03 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_WriteData(this->m_memFile,2,&(param_1->markState).entityMarkTarget);
@@ -8955,24 +8959,24 @@ GSaveSerialize<2>::SerializeType<gclient_s>(GSaveSerialize<2> *this,gclient_s *p
   MemFile_WriteData(this->m_memFile,1,&(param_1->markState).entityMarkRemoved);
   MemFile_WriteData(this->m_memFile,1,&(param_1->markState).entityMarkChanged);
   lVar1 = 0x40;
-  pbVar8 = &(param_1->markState).entityMarkAddedBits;
+  pbVar3 = &(param_1->markState).entityMarkAddedBits;
   lVar2 = 0x40;
   do {
-    MemFile_WriteData(this->m_memFile,4,pbVar8);
-    pbVar8 = (bitarray<2048> *)(pbVar8->array + 1);
+    MemFile_WriteData(this->m_memFile,4,pbVar3);
+    pbVar3 = (bitarray<2048> *)(pbVar3->array + 1);
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  pbVar8 = &(param_1->markState).entityMarkRemovedBits;
+  pbVar3 = &(param_1->markState).entityMarkRemovedBits;
   lVar2 = 0x40;
   do {
-    MemFile_WriteData(this->m_memFile,4,pbVar8);
-    pbVar8 = (bitarray<2048> *)(pbVar8->array + 1);
+    MemFile_WriteData(this->m_memFile,4,pbVar3);
+    pbVar3 = (bitarray<2048> *)(pbVar3->array + 1);
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  pbVar8 = &(param_1->markState).entityMarkChangedBits;
+  pbVar3 = &(param_1->markState).entityMarkChangedBits;
   do {
-    MemFile_WriteData(this->m_memFile,4,pbVar8);
-    pbVar8 = (bitarray<2048> *)(pbVar8->array + 1);
+    MemFile_WriteData(this->m_memFile,4,pbVar3);
+    pbVar3 = (bitarray<2048> *)(pbVar3->array + 1);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_WriteData(this->m_memFile,1,&(param_1->markState).entityMarkEnable);
@@ -9013,48 +9017,48 @@ GSaveSerialize<2>::SerializeType<gclient_s>(GSaveSerialize<2> *this,gclient_s *p
   MemFile_WriteData(this->m_memFile,4,&param_1->v_dmg_roll);
   MemFile_WriteData(this->m_memFile,4,&param_1->v_dmg_pitch);
   lVar1 = 0xc;
-  pvVar3 = &param_1->patternCacheList[0].randomPatternSpline.lastEvT;
+  p = &param_1->patternCacheList[0].randomPatternSpline.lastEvT;
   lVar2 = 0xf;
   do {
-    MemFile_WriteData(this->m_memFile,4,pvVar3 + -99);
-    MemFile_WriteData(this->m_memFile,4,(BSplineRelaxedCBezier *)((longlong)pvVar3 + -0x314));
-    pvVar9 = (vec3_t *)((longlong)pvVar3 + -0x304);
-    lVar12 = lVar2;
+    MemFile_WriteData(this->m_memFile,4,p + -99);
+    MemFile_WriteData(this->m_memFile,4,(BSplineRelaxedCBezier *)((longlong)p + -0x314));
+    p_04 = (vec3_t *)((longlong)p + -0x304);
+    lVar6 = lVar2;
     do {
-      MemFile_WriteData(this->m_memFile,0xc,(BezierCurve *)(pvVar9 + -1));
-      MemFile_WriteData(this->m_memFile,0xc,pvVar9);
-      MemFile_WriteData(this->m_memFile,0xc,pvVar9 + 1);
-      MemFile_WriteData(this->m_memFile,0xc,pvVar9 + 2);
-      pvVar9 = pvVar9 + 4;
-      lVar12 = lVar12 + -1;
-    } while (lVar12 != 0);
-    pfVar10 = (float *)(pvVar3 + -8);
-    lVar12 = lVar2;
+      MemFile_WriteData(this->m_memFile,0xc,(BezierCurve *)(p_04 + -1));
+      MemFile_WriteData(this->m_memFile,0xc,p_04);
+      MemFile_WriteData(this->m_memFile,0xc,p_04 + 1);
+      MemFile_WriteData(this->m_memFile,0xc,p_04 + 2);
+      p_04 = p_04 + 4;
+      lVar6 = lVar6 + -1;
+    } while (lVar6 != 0);
+    pfVar4 = (float *)(p + -8);
+    lVar6 = lVar2;
     do {
-      MemFile_WriteData(this->m_memFile,4,pfVar10);
-      pfVar10 = pfVar10 + 1;
-      lVar12 = lVar12 + -1;
-    } while (lVar12 != 0);
-    MemFile_WriteData(this->m_memFile,4,(float *)((longlong)pvVar3 + -4));
-    MemFile_WriteData(this->m_memFile,8,pvVar3);
-    MemFile_WriteData(this->m_memFile,4,pvVar3 + 1);
-    MemFile_WriteData(this->m_memFile,0xc,pvVar3 + 9);
-    MemFile_WriteData(this->m_memFile,0xc,(void *)((longlong)pvVar3 + 0x54));
-    MemFile_WriteData(this->m_memFile,0xc,pvVar3 + 0xc);
-    MemFile_WriteData(this->m_memFile,0xc,(void *)((longlong)pvVar3 + 0x6c));
-    MemFile_WriteData(this->m_memFile,1,pvVar3 + 0xf);
-    MemFile_WriteData(this->m_memFile,1,(void *)((longlong)pvVar3 + 0x79));
-    pvVar3 = (vec2_t *)((longlong)pvVar3 + 0x394);
+      MemFile_WriteData(this->m_memFile,4,pfVar4);
+      pfVar4 = pfVar4 + 1;
+      lVar6 = lVar6 + -1;
+    } while (lVar6 != 0);
+    MemFile_WriteData(this->m_memFile,4,(float *)((longlong)p + -4));
+    MemFile_WriteData(this->m_memFile,8,p);
+    MemFile_WriteData(this->m_memFile,4,p + 1);
+    MemFile_WriteData(this->m_memFile,0xc,p + 9);
+    MemFile_WriteData(this->m_memFile,0xc,(void *)((longlong)p + 0x54));
+    MemFile_WriteData(this->m_memFile,0xc,p + 0xc);
+    MemFile_WriteData(this->m_memFile,0xc,(void *)((longlong)p + 0x6c));
+    MemFile_WriteData(this->m_memFile,1,p + 0xf);
+    MemFile_WriteData(this->m_memFile,1,(void *)((longlong)p + 0x79));
+    p = (vec2_t *)((longlong)p + 0x394);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  piVar11 = &param_1->weaponHeat[0][0].lastIncreaseTime;
+  piVar5 = &param_1->weaponHeat[0][0].lastIncreaseTime;
   do {
     lVar1 = 2;
     do {
-      SerializeInternal(this,(WeaponHeat *)(piVar11 + -1),4);
-      SerializeInternal(this,piVar11,4);
-      SerializeInternal(this,piVar11 + 1,1);
-      piVar11 = piVar11 + 0x12;
+      SerializeInternal(this,(WeaponHeat *)(piVar5 + -1),4);
+      SerializeInternal(this,piVar5,4);
+      SerializeInternal(this,piVar5 + 1,1);
+      piVar5 = piVar5 + 0x12;
       lVar1 = lVar1 + -1;
     } while (lVar1 != 0);
     lVar2 = lVar2 + -1;
@@ -9091,16 +9095,16 @@ GSaveSerialize<0>::SerializeType<gclient_s>(GSaveSerialize<0> *this,gclient_s *p
 {
   longlong lVar1;
   longlong lVar2;
-  vec2_t *pvVar3;
-  BgWeaponHandle *pBVar4;
-  OmnvarValue *pOVar5;
-  EntityMarkState *pEVar6;
-  EntityMarkFlags *pEVar7;
-  bitarray<2048> *pbVar8;
-  vec3_t *pvVar9;
-  float *pfVar10;
-  int *piVar11;
-  longlong lVar12;
+  vec2_t *p;
+  BgWeaponHandle *p_00;
+  OmnvarValue *p_01;
+  EntityMarkState *p_02;
+  EntityMarkFlags *p_03;
+  bitarray<2048> *pbVar3;
+  vec3_t *p_04;
+  float *pfVar4;
+  int *piVar5;
+  longlong lVar6;
   
   SerializeType<playerState_s>(this,&param_1->ps);
   SerializeType<clientSession_t>(this,&param_1->sess);
@@ -9112,25 +9116,25 @@ GSaveSerialize<0>::SerializeType<gclient_s>(GSaveSerialize<0> *this,gclient_s *p
   MemFile_ReadData(this->m_memFile,4,&(param_1->mlgSpectatorClientInfo).isNoteworthyKillstreakActive
                   );
   MemFile_ReadData(this->m_memFile,4,&(param_1->mlgSpectatorClientInfo).isSpecialActive);
-  pBVar4 = (param_1->mlgSpectatorClientInfo).weaponHandles;
+  p_00 = (param_1->mlgSpectatorClientInfo).weaponHandles;
   lVar1 = 2;
   do {
-    MemFile_ReadData(this->m_memFile,4,pBVar4);
-    pBVar4 = pBVar4 + 1;
+    MemFile_ReadData(this->m_memFile,4,p_00);
+    p_00 = p_00 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  piVar11 = (param_1->mlgSpectatorClientInfo).loadoutIndicies;
+  piVar5 = (param_1->mlgSpectatorClientInfo).loadoutIndicies;
   lVar1 = 0xb;
   do {
-    MemFile_ReadData(this->m_memFile,4,piVar11);
-    piVar11 = piVar11 + 1;
+    MemFile_ReadData(this->m_memFile,4,piVar5);
+    piVar5 = piVar5 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  piVar11 = (param_1->mlgSpectatorClientInfo).extraPower;
+  piVar5 = (param_1->mlgSpectatorClientInfo).extraPower;
   lVar1 = 2;
   do {
-    MemFile_ReadData(this->m_memFile,4,piVar11);
-    piVar11 = piVar11 + 1;
+    MemFile_ReadData(this->m_memFile,4,piVar5);
+    piVar5 = piVar5 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_ReadData(this->m_memFile,4,&(param_1->mlgSpectatorClientInfo).followDroneActive);
@@ -9146,11 +9150,11 @@ GSaveSerialize<0>::SerializeType<gclient_s>(GSaveSerialize<0> *this,gclient_s *p
   MemFile_ReadData(this->m_memFile,4,&param_1->fGunYaw);
   MemFile_ReadData(this->m_memFile,0xc,&param_1->extrapolatedData);
   MemFile_ReadData(this->m_memFile,4,&(param_1->extrapolatedData).time);
-  piVar11 = (param_1->extrapolatedData).packedBobCycle;
+  piVar5 = (param_1->extrapolatedData).packedBobCycle;
   lVar1 = 2;
   do {
-    MemFile_ReadData(this->m_memFile,4,piVar11);
-    piVar11 = piVar11 + 1;
+    MemFile_ReadData(this->m_memFile,4,piVar5);
+    piVar5 = piVar5 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_ReadData(this->m_memFile,4,&param_1->damage_mod_flags);
@@ -9193,18 +9197,18 @@ GSaveSerialize<0>::SerializeType<gclient_s>(GSaveSerialize<0> *this,gclient_s *p
   MemFile_ReadData(this->m_memFile,4,&param_1->lastHoldEntity);
   MemFile_ReadData(this->m_memFile,4,&param_1->useButtonDone);
   MemFile_ReadData(this->m_memFile,4,&(param_1->ns).lastStateFlags);
-  piVar11 = (param_1->ns).previouslyEnergyDepleted;
+  piVar5 = (param_1->ns).previouslyEnergyDepleted;
   lVar1 = 2;
   do {
-    MemFile_ReadData(this->m_memFile,4,piVar11);
-    piVar11 = piVar11 + 1;
+    MemFile_ReadData(this->m_memFile,4,piVar5);
+    piVar5 = piVar5 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  piVar11 = (param_1->ns).previouslyEnergyFilled;
+  piVar5 = (param_1->ns).previouslyEnergyFilled;
   lVar1 = 2;
   do {
-    MemFile_ReadData(this->m_memFile,4,piVar11);
-    piVar11 = piVar11 + 1;
+    MemFile_ReadData(this->m_memFile,4,piVar5);
+    piVar5 = piVar5 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_ReadData(this->m_memFile,4,&param_1->lastStand);
@@ -9217,14 +9221,14 @@ GSaveSerialize<0>::SerializeType<gclient_s>(GSaveSerialize<0> *this,gclient_s *p
   MemFile_ReadData(this->m_memFile,4,&param_1->grenadeThrowSpeedScale);
   MemFile_ReadData(this->m_memFile,4,&param_1->grenadeThrowSpeedUpScale);
   MemFile_ReadData(this->m_memFile,4,&param_1->movingPlatformHandle);
-  pOVar5 = &(param_1->omnvarPmoveData).omnvars[0][0].current;
+  p_01 = &(param_1->omnvarPmoveData).omnvars[0][0].current;
   lVar1 = 0x1e;
   do {
     lVar2 = 10;
     do {
-      MemFile_ReadData(this->m_memFile,4,(OmnvarData *)(pOVar5 + -1));
-      MemFile_ReadData(this->m_memFile,4,pOVar5);
-      pOVar5 = pOVar5 + 2;
+      MemFile_ReadData(this->m_memFile,4,(OmnvarData *)(p_01 + -1));
+      MemFile_ReadData(this->m_memFile,4,p_01);
+      p_01 = p_01 + 2;
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
     lVar1 = lVar1 + -1;
@@ -9239,38 +9243,38 @@ GSaveSerialize<0>::SerializeType<gclient_s>(GSaveSerialize<0> *this,gclient_s *p
   MemFile_ReadData(this->m_memFile,4,&(param_1->executionState).buttonEnt);
   MemFile_ReadData(this->m_memFile,1,&(param_1->executionState).phase);
   lVar1 = 3;
-  pEVar6 = &param_1->markState;
+  p_02 = &param_1->markState;
   lVar2 = 3;
   do {
-    MemFile_ReadData(this->m_memFile,4,pEVar6);
-    pEVar6 = (EntityMarkState *)(pEVar6->entityMinRadius + 1);
+    MemFile_ReadData(this->m_memFile,4,p_02);
+    p_02 = (EntityMarkState *)(p_02->entityMinRadius + 1);
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  pfVar10 = (param_1->markState).entityMaxRadius;
+  pfVar4 = (param_1->markState).entityMaxRadius;
   lVar2 = 3;
   do {
-    MemFile_ReadData(this->m_memFile,4,pfVar10);
-    pfVar10 = pfVar10 + 1;
+    MemFile_ReadData(this->m_memFile,4,pfVar4);
+    pfVar4 = pfVar4 + 1;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  pfVar10 = (param_1->markState).entityMarkDistanceSq;
+  pfVar4 = (param_1->markState).entityMarkDistanceSq;
   lVar2 = 3;
   do {
-    MemFile_ReadData(this->m_memFile,4,pfVar10);
-    pfVar10 = pfVar10 + 1;
+    MemFile_ReadData(this->m_memFile,4,pfVar4);
+    pfVar4 = pfVar4 + 1;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  pfVar10 = (param_1->markState).entityFilterInDistanceSq;
+  pfVar4 = (param_1->markState).entityFilterInDistanceSq;
   do {
-    MemFile_ReadData(this->m_memFile,4,pfVar10);
-    pfVar10 = pfVar10 + 1;
+    MemFile_ReadData(this->m_memFile,4,pfVar4);
+    pfVar4 = pfVar4 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  pEVar7 = (param_1->markState).entityMarkFlags;
+  p_03 = (param_1->markState).entityMarkFlags;
   lVar1 = 0x800;
   do {
-    MemFile_ReadData(this->m_memFile,1,pEVar7);
-    pEVar7 = pEVar7 + 1;
+    MemFile_ReadData(this->m_memFile,1,p_03);
+    p_03 = p_03 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_ReadData(this->m_memFile,2,&(param_1->markState).entityMarkTarget);
@@ -9278,24 +9282,24 @@ GSaveSerialize<0>::SerializeType<gclient_s>(GSaveSerialize<0> *this,gclient_s *p
   MemFile_ReadData(this->m_memFile,1,&(param_1->markState).entityMarkRemoved);
   MemFile_ReadData(this->m_memFile,1,&(param_1->markState).entityMarkChanged);
   lVar1 = 0x40;
-  pbVar8 = &(param_1->markState).entityMarkAddedBits;
+  pbVar3 = &(param_1->markState).entityMarkAddedBits;
   lVar2 = 0x40;
   do {
-    MemFile_ReadData(this->m_memFile,4,pbVar8);
-    pbVar8 = (bitarray<2048> *)(pbVar8->array + 1);
+    MemFile_ReadData(this->m_memFile,4,pbVar3);
+    pbVar3 = (bitarray<2048> *)(pbVar3->array + 1);
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  pbVar8 = &(param_1->markState).entityMarkRemovedBits;
+  pbVar3 = &(param_1->markState).entityMarkRemovedBits;
   lVar2 = 0x40;
   do {
-    MemFile_ReadData(this->m_memFile,4,pbVar8);
-    pbVar8 = (bitarray<2048> *)(pbVar8->array + 1);
+    MemFile_ReadData(this->m_memFile,4,pbVar3);
+    pbVar3 = (bitarray<2048> *)(pbVar3->array + 1);
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  pbVar8 = &(param_1->markState).entityMarkChangedBits;
+  pbVar3 = &(param_1->markState).entityMarkChangedBits;
   do {
-    MemFile_ReadData(this->m_memFile,4,pbVar8);
-    pbVar8 = (bitarray<2048> *)(pbVar8->array + 1);
+    MemFile_ReadData(this->m_memFile,4,pbVar3);
+    pbVar3 = (bitarray<2048> *)(pbVar3->array + 1);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_ReadData(this->m_memFile,1,&(param_1->markState).entityMarkEnable);
@@ -9336,48 +9340,48 @@ GSaveSerialize<0>::SerializeType<gclient_s>(GSaveSerialize<0> *this,gclient_s *p
   MemFile_ReadData(this->m_memFile,4,&param_1->v_dmg_roll);
   MemFile_ReadData(this->m_memFile,4,&param_1->v_dmg_pitch);
   lVar1 = 0xc;
-  pvVar3 = &param_1->patternCacheList[0].randomPatternSpline.lastEvT;
+  p = &param_1->patternCacheList[0].randomPatternSpline.lastEvT;
   lVar2 = 0xf;
   do {
-    MemFile_ReadData(this->m_memFile,4,pvVar3 + -99);
-    MemFile_ReadData(this->m_memFile,4,(BSplineRelaxedCBezier *)((longlong)pvVar3 + -0x314));
-    pvVar9 = (vec3_t *)((longlong)pvVar3 + -0x304);
-    lVar12 = lVar2;
+    MemFile_ReadData(this->m_memFile,4,p + -99);
+    MemFile_ReadData(this->m_memFile,4,(BSplineRelaxedCBezier *)((longlong)p + -0x314));
+    p_04 = (vec3_t *)((longlong)p + -0x304);
+    lVar6 = lVar2;
     do {
-      MemFile_ReadData(this->m_memFile,0xc,(BezierCurve *)(pvVar9 + -1));
-      MemFile_ReadData(this->m_memFile,0xc,pvVar9);
-      MemFile_ReadData(this->m_memFile,0xc,pvVar9 + 1);
-      MemFile_ReadData(this->m_memFile,0xc,pvVar9 + 2);
-      pvVar9 = pvVar9 + 4;
-      lVar12 = lVar12 + -1;
-    } while (lVar12 != 0);
-    pfVar10 = (float *)(pvVar3 + -8);
-    lVar12 = lVar2;
+      MemFile_ReadData(this->m_memFile,0xc,(BezierCurve *)(p_04 + -1));
+      MemFile_ReadData(this->m_memFile,0xc,p_04);
+      MemFile_ReadData(this->m_memFile,0xc,p_04 + 1);
+      MemFile_ReadData(this->m_memFile,0xc,p_04 + 2);
+      p_04 = p_04 + 4;
+      lVar6 = lVar6 + -1;
+    } while (lVar6 != 0);
+    pfVar4 = (float *)(p + -8);
+    lVar6 = lVar2;
     do {
-      MemFile_ReadData(this->m_memFile,4,pfVar10);
-      pfVar10 = pfVar10 + 1;
-      lVar12 = lVar12 + -1;
-    } while (lVar12 != 0);
-    MemFile_ReadData(this->m_memFile,4,(float *)((longlong)pvVar3 + -4));
-    MemFile_ReadData(this->m_memFile,8,pvVar3);
-    MemFile_ReadData(this->m_memFile,4,pvVar3 + 1);
-    MemFile_ReadData(this->m_memFile,0xc,pvVar3 + 9);
-    MemFile_ReadData(this->m_memFile,0xc,(void *)((longlong)pvVar3 + 0x54));
-    MemFile_ReadData(this->m_memFile,0xc,pvVar3 + 0xc);
-    MemFile_ReadData(this->m_memFile,0xc,(void *)((longlong)pvVar3 + 0x6c));
-    MemFile_ReadData(this->m_memFile,1,pvVar3 + 0xf);
-    MemFile_ReadData(this->m_memFile,1,(void *)((longlong)pvVar3 + 0x79));
-    pvVar3 = (vec2_t *)((longlong)pvVar3 + 0x394);
+      MemFile_ReadData(this->m_memFile,4,pfVar4);
+      pfVar4 = pfVar4 + 1;
+      lVar6 = lVar6 + -1;
+    } while (lVar6 != 0);
+    MemFile_ReadData(this->m_memFile,4,(float *)((longlong)p + -4));
+    MemFile_ReadData(this->m_memFile,8,p);
+    MemFile_ReadData(this->m_memFile,4,p + 1);
+    MemFile_ReadData(this->m_memFile,0xc,p + 9);
+    MemFile_ReadData(this->m_memFile,0xc,(void *)((longlong)p + 0x54));
+    MemFile_ReadData(this->m_memFile,0xc,p + 0xc);
+    MemFile_ReadData(this->m_memFile,0xc,(void *)((longlong)p + 0x6c));
+    MemFile_ReadData(this->m_memFile,1,p + 0xf);
+    MemFile_ReadData(this->m_memFile,1,(void *)((longlong)p + 0x79));
+    p = (vec2_t *)((longlong)p + 0x394);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  piVar11 = &param_1->weaponHeat[0][0].lastIncreaseTime;
+  piVar5 = &param_1->weaponHeat[0][0].lastIncreaseTime;
   do {
     lVar1 = 2;
     do {
-      SerializeInternal(this,(WeaponHeat *)(piVar11 + -1),4);
-      SerializeInternal(this,piVar11,4);
-      SerializeInternal(this,piVar11 + 1,1);
-      piVar11 = piVar11 + 0x12;
+      SerializeInternal(this,(WeaponHeat *)(piVar5 + -1),4);
+      SerializeInternal(this,piVar5,4);
+      SerializeInternal(this,piVar5 + 1,1);
+      piVar5 = piVar5 + 0x12;
       lVar1 = lVar1 + -1;
     } while (lVar1 != 0);
     lVar2 = lVar2 + -1;
@@ -9401,13 +9405,13 @@ GSaveSerialize<0>::SerializeType<gclient_s>(GSaveSerialize<0> *this,gclient_s *p
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl G_SaveSP_DevOpenDeviceForScriptRead(MemCardFileHandle *param_1)
+int __cdecl G_SaveSP_DevOpenDeviceForScriptRead(MemCardFileHandle *fileHandle)
 
 {
-  bool bVar1;
-  long64 lVar2;
-  ulonglong uVar3;
-  int iVar4;
+  bool useDevDrive;
+  long64 lVar1;
+  ulonglong uVar2;
+  int iVar3;
   undefined1 auStack_438 [56];
   undefined1 local_400 [68];
   int local_3bc;
@@ -9416,42 +9420,43 @@ int __cdecl G_SaveSP_DevOpenDeviceForScriptRead(MemCardFileHandle *param_1)
   ulonglong local_80;
   
   local_80 = __security_cookie ^ (ulonglong)auStack_438;
-  bVar1 = MemCard_GetUseDevSaveArea();
-  MemCard_PushUseDevDrive(bVar1);
-  lVar2 = OpenDevice(g_pendingLoadName,param_1);
-  if (lVar2 < 0) {
+  useDevDrive = MemCard_GetUseDevSaveArea();
+  MemCard_PushUseDevDrive(useDevDrive);
+  lVar1 = OpenDevice(g_pendingLoadName,fileHandle);
+  if (lVar1 < 0) {
     Com_PrintError(10,"Savegame \'%s\' not found\n");
-    iVar4 = 0;
+    iVar3 = 0;
     goto LAB_142078016;
   }
-  lVar2 = ReadFromDevice(local_400,0x380,(MemCardFileHandle)param_1->handle);
-  if (lVar2 == 0x380) {
+  lVar1 = ReadFromDevice(local_400,0x380,(MemCardFileHandle)fileHandle->handle);
+  if (lVar1 == 0x380) {
     if (local_cb == '\0') {
-      CloseDevice((MemCardFileHandle)param_1->handle);
-      iVar4 = 0;
+      CloseDevice((MemCardFileHandle)fileHandle->handle);
+      iVar3 = 0;
       goto LAB_142078016;
     }
     if (local_178 != 0) {
-      uVar3 = ReadFromDevice((void *)0x0,(ulonglong)local_178,(MemCardFileHandle)param_1->handle);
-      if (uVar3 != local_178) {
-        CloseDevice((MemCardFileHandle)param_1->handle);
+      uVar2 = ReadFromDevice((void *)0x0,(ulonglong)local_178,(MemCardFileHandle)fileHandle->handle)
+      ;
+      if (uVar2 != local_178) {
+        CloseDevice((MemCardFileHandle)fileHandle->handle);
         Com_PrintError(10,"Bad skipt of scene shot\n");
-        iVar4 = 0;
+        iVar3 = 0;
         goto LAB_142078016;
       }
     }
-    lVar2 = ReadFromDevice((void *)0x0,(longlong)local_3bc,(MemCardFileHandle)param_1->handle);
-    if (lVar2 == local_3bc) {
-      iVar4 = 1;
+    lVar1 = ReadFromDevice((void *)0x0,(longlong)local_3bc,(MemCardFileHandle)fileHandle->handle);
+    if (lVar1 == local_3bc) {
+      iVar3 = 1;
       goto LAB_142078016;
     }
   }
-  CloseDevice((MemCardFileHandle)param_1->handle);
+  CloseDevice((MemCardFileHandle)fileHandle->handle);
   Com_PrintError(10,"Bad read\n");
-  iVar4 = 0;
+  iVar3 = 0;
 LAB_142078016:
   MemCard_PopUseDevDrive();
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -9467,20 +9472,20 @@ LAB_142078016:
 int __cdecl G_SaveSP_GenerateCodePosMap(void)
 
 {
-  bool bVar1;
-  int iVar2;
-  scrContext_t *psVar3;
+  bool useDevDrive;
+  int iVar1;
+  scrContext_t *scrContext;
   MemCardFileHandle local_res8 [4];
   
-  iVar2 = G_SaveSP_DevOpenDeviceForScriptRead(local_res8);
-  if (iVar2 != 0) {
-    bVar1 = MemCard_GetUseDevSaveArea();
-    MemCard_PushUseDevDrive(bVar1);
-    psVar3 = ScriptContext_Server();
-    iVar2 = Scr_GenerateCodePosMap(psVar3,local_res8[0]);
+  iVar1 = G_SaveSP_DevOpenDeviceForScriptRead(local_res8);
+  if (iVar1 != 0) {
+    useDevDrive = MemCard_GetUseDevSaveArea();
+    MemCard_PushUseDevDrive(useDevDrive);
+    scrContext = ScriptContext_Server();
+    iVar1 = Scr_GenerateCodePosMap(scrContext,local_res8[0]);
     CloseDevice(local_res8[0]);
     MemCard_PopUseDevDrive();
-    return iVar2;
+    return iVar1;
   }
   return 0;
 }
@@ -9498,17 +9503,17 @@ int __cdecl G_SaveSP_GenerateCodePosMap(void)
 void __cdecl G_SaveSP_LoadCanonicalStrings(void)
 
 {
-  bool bVar1;
-  int iVar2;
-  scrContext_t *psVar3;
+  bool useDevDrive;
+  int iVar1;
+  scrContext_t *scrContext;
   MemCardFileHandle local_res8 [4];
   
-  iVar2 = G_SaveSP_DevOpenDeviceForScriptRead(local_res8);
-  if (iVar2 != 0) {
-    bVar1 = MemCard_GetUseDevSaveArea();
-    MemCard_PushUseDevDrive(bVar1);
-    psVar3 = ScriptContext_Server();
-    Scr_LoadCanonicalStrings(psVar3,local_res8[0]);
+  iVar1 = G_SaveSP_DevOpenDeviceForScriptRead(local_res8);
+  if (iVar1 != 0) {
+    useDevDrive = MemCard_GetUseDevSaveArea();
+    MemCard_PushUseDevDrive(useDevDrive);
+    scrContext = ScriptContext_Server();
+    Scr_LoadCanonicalStrings(scrContext,local_res8[0]);
     CloseDevice(local_res8[0]);
     MemCard_PopUseDevDrive();
   }
@@ -9545,30 +9550,30 @@ void __cdecl G_SaveSP_LoadCanonicalStrings(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_LoadGameOmnvars(SaveGame *param_1)
+void __cdecl G_LoadGameOmnvars(SaveGame *save)
 
 {
   uint uVar1;
   uint local_res8 [2];
   
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xe84,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  if (param_1->saveState != LOADING) {
+  if (save->saveState != LOADING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xe85,
                        ASSERT_TYPE_ASSERT,"(save->saveState == LOADING)","%s");
   }
-  MemFile_ReadData(&param_1->memFile,4,local_res8);
+  MemFile_ReadData(&save->memFile,4,local_res8);
   uVar1 = BG_Omnvar_PerGameCount();
   if (local_res8[0] != uVar1) {
     BG_Omnvar_PerGameCount();
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14435bd60);
   }
   uVar1 = BG_Omnvar_PerGameCount();
-  SaveMemory_LoadRead(level.gameOmnvars,uVar1 << 3,param_1);
+  SaveMemory_LoadRead(level.gameOmnvars,uVar1 << 3,save);
   return;
 }
 
@@ -9645,45 +9650,45 @@ void __cdecl G_LoadGameOmnvars(SaveGame *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_LoadMainState(SaveGame *param_1)
+void __cdecl G_LoadMainState(SaveGame *save)
 
 {
-  entityType_s eVar1;
-  sentient_info_t *psVar2;
-  saveField_t *psVar3;
-  saveField_t *psVar4;
-  SaveGame *pSVar5;
-  bool bVar6;
-  LocalClientNum_t LVar7;
-  uint uVar8;
-  int iVar9;
-  scrContext_t *psVar10;
-  MemoryFile *pMVar11;
+  entityType_s eventType;
+  sentient_info_t *sentientInfoArray;
+  saveField_t *psVar1;
+  saveField_t *psVar2;
+  SaveGame *pSVar3;
+  bool bVar4;
+  LocalClientNum_t LVar5;
+  uint uVar6;
+  int iVar7;
+  scrContext_t *scrContext;
+  MemoryFile *pMVar8;
   GAntiLagSP *this;
-  MemoryFile *pMVar12;
-  GWeaponMap *pGVar13;
-  GHandler *pGVar14;
-  playerState_s *ppVar15;
+  MemoryFile *pMVar9;
+  GWeaponMap *pGVar10;
+  GHandler *pmoveHandler;
+  playerState_s *ps;
   GWeaponMap *this_00;
-  Weapon *pWVar16;
-  XModel *pXVar17;
-  AINavigator *pAVar18;
-  GameScriptDataSP *pGVar19;
-  char *pcVar20;
+  Weapon *weapon;
+  XModel *handModel;
+  AINavigator *pAVar11;
+  GameScriptDataSP *pGVar12;
+  char *pcVar13;
   Ai_Asm *this_01;
-  DObj *pDVar21;
-  saveField_t *psVar22;
-  gentity_s *pgVar23;
-  longlong lVar24;
-  threat_bias_t *ptVar25;
-  int (*paiVar26) [24];
-  DObjPartBits *pDVar27;
-  gclient_s *pgVar28;
-  actor_s *paVar29;
-  longlong lVar30;
-  bool *pbVar31;
-  float fVar32;
-  float fVar33;
+  DObj *obj;
+  saveField_t *psVar14;
+  gentity_s *pgVar15;
+  longlong lVar16;
+  threat_bias_t *p;
+  int (*p_00) [24];
+  DObjPartBits *pDVar17;
+  gclient_s *pgVar18;
+  actor_s *readData;
+  longlong lVar19;
+  bool *pbVar20;
+  float fVar21;
+  float cosFovLimit;
   undefined1 auStackY_118 [32];
   uint local_d8;
   char local_d4 [4];
@@ -9702,145 +9707,145 @@ void __cdecl G_LoadMainState(SaveGame *param_1)
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_118;
-  local_b0 = param_1;
+  local_b0 = save;
   local_bc = SvClientSP::GetSpClientNum();
-  LVar7 = CL_GetOnlyLocalClientNum();
-  local_c0 = LVar7;
-  psVar10 = ScriptContext_Server();
-  local_a8 = psVar10;
+  LVar5 = CL_GetOnlyLocalClientNum();
+  local_c0 = LVar5;
+  scrContext = ScriptContext_Server();
+  local_a8 = scrContext;
   GStatic::SetActiveStatics();
-  if (param_1 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xe9e,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
   G_MainSP_FreeEntities();
   G_FXEntitiesFreeAll();
-  GScr_SoundEntity_FreeAll(psVar10);
+  GScr_SoundEntity_FreeAll(scrContext);
   G_HudElem_DestroyAll();
   PIP_DestroyAll();
   G_Spawner_Free();
   G_FreePathnodesScriptInfo();
   G_VehiclePathScr_FreeScriptInfo();
   ScriptableSv_Shutdown();
-  GScr_Weapon_Shutdown(psVar10,true);
+  GScr_Weapon_Shutdown(scrContext,true);
   AICommonInterface::ClearThreatBiasGroups();
   Cmd_UnregisterAllNotifications();
   memset(level.outlineData,0,0xcdbc);
-  Scr_ShutdownSystem(psVar10,'\x01',true,true);
+  Scr_ShutdownSystem(scrContext,'\x01',true,true);
   GStatic::ClearActiveStatics();
-  pMVar11 = SaveMemory_GetMemoryFile(param_1);
+  pMVar8 = SaveMemory_GetMemoryFile(save);
   level.initializing = 1;
-  local_c8 = pMVar11;
-  G_SaveMemorySP_MoveToSegment(param_1,1);
-  SaveMemory_LoadRead(&level.time,4,param_1);
-  SaveMemory_LoadRead(&level.frameDuration,4,param_1);
+  local_c8 = pMVar8;
+  G_SaveMemorySP_MoveToSegment(save,1);
+  SaveMemory_LoadRead(&level.time,4,save);
+  SaveMemory_LoadRead(&level.frameDuration,4,save);
   level.previousTime = level.time - level.frameDuration;
-  SaveMemory_LoadRead(&level.framenum,4,param_1);
-  SaveMemory_LoadRead(&level.framePos,4,param_1);
-  SaveMemory_LoadRead(&level.demoSaveGame,4,param_1);
+  SaveMemory_LoadRead(&level.framenum,4,save);
+  SaveMemory_LoadRead(&level.framePos,4,save);
+  SaveMemory_LoadRead(&level.demoSaveGame,4,save);
   this = GAntiLagSP::GetAntiLagSP();
-  GAntiLagSP::ArchiveSaveGame(this,pMVar11);
-  SaveMemory_LoadRead(&g_slowmoCommon,0x34,param_1);
-  SaveMemory_LoadRead(&level.soundAliasFirst,2,param_1);
-  SaveMemory_LoadRead(&level.soundAliasLast,2,param_1);
-  SaveMemory_LoadRead(&level.changelevel,4,param_1);
-  SaveMemory_LoadRead(&level.exitTime,4,param_1);
-  SaveMemory_LoadRead(&level.savepersist,4,param_1);
-  SaveMemory_LoadRead(&level.bMissionSuccess,4,param_1);
-  SaveMemory_LoadRead(&level.bMissionFailed,4,param_1);
-  SaveMemory_LoadRead(&level.scriptPrintChannel,4,param_1);
-  SaveMemory_LoadRead(&g_nextMap,0x40,param_1);
-  SaveMemory_LoadRead(&level.compassMapUpperLeft,8,param_1);
-  SaveMemory_LoadRead(&level.compassMapWorldSize,8,param_1);
-  SaveMemory_LoadRead(&level.compassNorth,8,param_1);
-  SaveMemory_LoadRead(&level.hudElemLastAssignedSoundID,4,param_1);
+  GAntiLagSP::ArchiveSaveGame(this,pMVar8);
+  SaveMemory_LoadRead(&g_slowmoCommon,0x34,save);
+  SaveMemory_LoadRead(&level.soundAliasFirst,2,save);
+  SaveMemory_LoadRead(&level.soundAliasLast,2,save);
+  SaveMemory_LoadRead(&level.changelevel,4,save);
+  SaveMemory_LoadRead(&level.exitTime,4,save);
+  SaveMemory_LoadRead(&level.savepersist,4,save);
+  SaveMemory_LoadRead(&level.bMissionSuccess,4,save);
+  SaveMemory_LoadRead(&level.bMissionFailed,4,save);
+  SaveMemory_LoadRead(&level.scriptPrintChannel,4,save);
+  SaveMemory_LoadRead(&g_nextMap,0x40,save);
+  SaveMemory_LoadRead(&level.compassMapUpperLeft,8,save);
+  SaveMemory_LoadRead(&level.compassMapWorldSize,8,save);
+  SaveMemory_LoadRead(&level.compassNorth,8,save);
+  SaveMemory_LoadRead(&level.hudElemLastAssignedSoundID,4,save);
   if (level.bPlayerIgnoreRadiusDamage != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xede,
                        ASSERT_TYPE_ASSERT,"(!level.bPlayerIgnoreRadiusDamage)","%s");
   }
-  SaveMemory_LoadRead(&level.bPlayerIgnoreRadiusDamageLatched,4,param_1);
-  SaveMemory_LoadRead(local_cc,1,param_1);
-  SaveMemory_LoadRead(&local_80,0xc,param_1);
-  fVar32 = 1.0;
-  fVar33 = 0.0;
+  SaveMemory_LoadRead(&level.bPlayerIgnoreRadiusDamageLatched,4,save);
+  SaveMemory_LoadRead(local_cc,1,save);
+  SaveMemory_LoadRead(&local_80,0xc,save);
+  fVar21 = 1.0;
+  cosFovLimit = 0.0;
   if (local_cc[0] != '\0') {
-    CL_StreamViews_SetManualView(SCRIPT0,LVar7,&local_80,&vec3_origin,&vec3_origin,1.0,0.0,false);
+    CL_StreamViews_SetManualView(SCRIPT0,LVar5,&local_80,&vec3_origin,&vec3_origin,1.0,0.0,false);
   }
-  G_LoadInitConfigstrings(param_1);
-  if (param_1 == (SaveGame *)0x0) {
+  G_LoadInitConfigstrings(save);
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x7b4,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  pMVar12 = SaveMemory_GetMemoryFile(param_1);
-  Dvar_LoadDvars(pMVar12);
-  G_HudElem_Load(pMVar11);
-  G_HeadIcons_Load(pMVar11);
-  SaveMemory_LoadRead(level.targetMarkerGroups,88000,param_1);
-  if (param_1 == (SaveGame *)0x0) {
+  pMVar9 = SaveMemory_GetMemoryFile(save);
+  Dvar_LoadDvars(pMVar9);
+  G_HudElem_Load(pMVar8);
+  G_HeadIcons_Load(pMVar8);
+  SaveMemory_LoadRead(level.targetMarkerGroups,88000,save);
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xe84,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  if (param_1->saveState != LOADING) {
+  if (save->saveState != LOADING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xe85,
                        ASSERT_TYPE_ASSERT,"(save->saveState == LOADING)","%s");
   }
-  MemFile_ReadData(&param_1->memFile,4,&local_d0);
-  uVar8 = BG_Omnvar_PerGameCount();
-  if (local_d0 != uVar8) {
+  MemFile_ReadData(&save->memFile,4,&local_d0);
+  uVar6 = BG_Omnvar_PerGameCount();
+  if (local_d0 != uVar6) {
     BG_Omnvar_PerGameCount();
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14435bd60);
   }
-  uVar8 = BG_Omnvar_PerGameCount();
-  SaveMemory_LoadRead(level.gameOmnvars,uVar8 << 3,param_1);
-  SaveMemory_LoadRead(&level.fFogOpaqueDist,4,param_1);
-  SaveMemory_LoadRead(&level.fFogOpaqueDistSqrd,4,param_1);
-  SaveMemory_LoadRead(&level.timeAtLastPause,4,param_1);
-  SaveMemory_LoadRead(&level.bDrawCompassFriendlies,4,param_1);
-  SaveMemory_LoadRead(&local_d8,4,param_1);
+  uVar6 = BG_Omnvar_PerGameCount();
+  SaveMemory_LoadRead(level.gameOmnvars,uVar6 << 3,save);
+  SaveMemory_LoadRead(&level.fFogOpaqueDist,4,save);
+  SaveMemory_LoadRead(&level.fFogOpaqueDistSqrd,4,save);
+  SaveMemory_LoadRead(&level.timeAtLastPause,4,save);
+  SaveMemory_LoadRead(&level.bDrawCompassFriendlies,4,save);
+  SaveMemory_LoadRead(&local_d8,4,save);
   Dvar_SetInt_Internal(DVARINT_g_player_maxhealth,local_d8);
-  AimTargetSP_ReadSaveGame(param_1);
-  SaveMemory_LoadRead(level.localizedStringRefCount,0x800,param_1);
-  SaveMemory_LoadRead(level.transientLoaded,0x20,param_1);
-  SaveMemory_LoadRead(level.transientVisibility,0x20,param_1);
-  SaveMemory_LoadRead(level.preloadedFiles,0x200,param_1);
-  SaveMemory_LoadRead(&level.forceStreamSyncSP,1,param_1);
-  SaveMemory_LoadRead(&level.umbraGateStates,0x30,param_1);
-  G_SaveMemorySP_MoveToSegment(param_1,3);
-  Scr_LoadPre(psVar10,pMVar11,1);
-  G_SaveMemorySP_MoveToSegment(param_1,2);
-  pGVar13 = GWeaponMap::GetInstance();
-  local_b8 = pGVar13;
-  GWeaponMap::LoadWeapons(pGVar13,pMVar11);
-  G_GameInterface_OnLoad(pMVar11);
-  ReadSpawnedPathNodes(param_1);
-  G_SaveSP_ReadPathNodes(param_1);
+  AimTargetSP_ReadSaveGame(save);
+  SaveMemory_LoadRead(level.localizedStringRefCount,0x800,save);
+  SaveMemory_LoadRead(level.transientLoaded,0x20,save);
+  SaveMemory_LoadRead(level.transientVisibility,0x20,save);
+  SaveMemory_LoadRead(level.preloadedFiles,0x200,save);
+  SaveMemory_LoadRead(&level.forceStreamSyncSP,1,save);
+  SaveMemory_LoadRead(&level.umbraGateStates,0x30,save);
+  G_SaveMemorySP_MoveToSegment(save,3);
+  Scr_LoadPre(scrContext,pMVar8,1);
+  G_SaveMemorySP_MoveToSegment(save,2);
+  pGVar10 = GWeaponMap::GetInstance();
+  local_b8 = pGVar10;
+  GWeaponMap::LoadWeapons(pGVar10,pMVar8);
+  G_GameInterface_OnLoad(pMVar8);
+  ReadSpawnedPathNodes(save);
+  G_SaveSP_ReadPathNodes(save);
   if (level.num_entities != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xf36,
                        ASSERT_TYPE_ASSERT,"(!level.num_entities)","%s");
   }
-  SaveMemory_LoadRead(&level.num_entities,4,param_1);
-  SaveMemory_LoadRead(&local_d8,4,param_1);
+  SaveMemory_LoadRead(&level.num_entities,4,save);
+  SaveMemory_LoadRead(&local_d8,4,save);
   while (-1 < (int)local_d8) {
     if (0x7ff < (int)local_d8) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1443137e0);
     }
-    pgVar23 = g_entities + (int)local_d8;
-    if (pgVar23 == (gentity_s *)0x0) {
+    pgVar15 = g_entities + (int)local_d8;
+    if (pgVar15 == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x543,
                          ASSERT_TYPE_ASSERT,"( ent )","%s");
     }
-    pMVar11 = SaveMemory_GetMemoryFile(param_1);
-    MemFile_ReadData(pMVar11,1,local_d4);
+    pMVar8 = SaveMemory_GetMemoryFile(save);
+    MemFile_ReadData(pMVar8,1,local_d4);
     switch(local_d4[0]) {
     case '\x06':
-      psVar22 = s_saveSP_gentityScriptMoverFields;
+      psVar14 = s_saveSP_gentityScriptMoverFields;
       break;
     case '\a':
     case '\n':
@@ -9849,39 +9854,39 @@ void __cdecl G_LoadMainState(SaveGame *param_1)
     case '\x19':
     case '\x1a':
     case '\x1c':
-      psVar22 = s_saveSP_gentityMinimalFields;
+      psVar14 = s_saveSP_gentityMinimalFields;
       break;
     default:
-      psVar22 = s_saveSP_gentityGeneralFields;
+      psVar14 = s_saveSP_gentityGeneralFields;
       break;
     case '\f':
     case '\x0e':
     case '\x0f':
     case '\x10':
-      psVar22 = s_saveSP_gentityVehicleFields;
+      psVar14 = s_saveSP_gentityVehicleFields;
     }
-    G_SaveSP_ReadTypeFields<gentity_s,1>(param_1,psVar22,pgVar23);
-    if ((pgVar23->r).isInUse == '\0') {
+    G_SaveSP_ReadTypeFields<gentity_s,1>(save,psVar14,pgVar15);
+    if ((pgVar15->r).isInUse == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xf45,
                          ASSERT_TYPE_ASSERT,"(ent->r.isInUse)","%s");
     }
     g_entityIsInUse[(int)local_d8] = '\x01';
-    SaveMemory_LoadRead(&local_d8,4,param_1);
-    pMVar11 = local_c8;
-    pGVar13 = local_b8;
+    SaveMemory_LoadRead(&local_d8,4,save);
+    pMVar8 = local_c8;
+    pGVar10 = local_b8;
   }
-  G_PIP_Read(param_1);
-  G_Spawner_Read(param_1);
-  G_LoadFXEntities(param_1);
-  G_LoadSoundEntities(param_1);
-  G_SaveSP_ReadBadPlaces(param_1);
-  G_MotionWarp_Load(param_1);
-  SpeedThresholdLoad(param_1);
-  pMVar12 = SaveMemory_GetMemoryFile(param_1);
-  NavData_Read(pMVar12);
+  G_PIP_Read(save);
+  G_Spawner_Read(save);
+  G_LoadFXEntities(save);
+  G_LoadSoundEntities(save);
+  G_SaveSP_ReadBadPlaces(save);
+  G_MotionWarp_Load(save);
+  SpeedThresholdLoad(save);
+  pMVar9 = SaveMemory_GetMemoryFile(save);
+  NavData_Read(pMVar9);
   ScriptableSv_Init(false);
-  ScriptableSv_ArchiveState(pMVar11);
+  ScriptableSv_ArchiveState(pMVar8);
   level.firstFreeEnt = (gentity_s *)0x0;
   level.lastFreeEnt = (gentity_s *)0x0;
   local_d8 = 1;
@@ -9898,65 +9903,65 @@ void __cdecl G_LoadMainState(SaveGame *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                            ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
       }
-      lVar24 = (longlong)(int)local_d8;
-      if (g_entities[lVar24].r.isInUse != g_entityIsInUse[lVar24]) {
+      lVar16 = (longlong)(int)local_d8;
+      if (g_entities[lVar16].r.isInUse != g_entityIsInUse[lVar16]) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                            ASSERT_TYPE_ASSERT,
                            "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )",
                            "%s");
       }
-      if (g_entityIsInUse[lVar24] == '\0') {
-        pgVar23 = g_entities + (int)local_d8;
+      if (g_entityIsInUse[lVar16] == '\0') {
+        pgVar15 = g_entities + (int)local_d8;
         if (level.lastFreeEnt != (gentity_s *)0x0) {
           (level.lastFreeEnt)->nextFree = g_entities + (int)local_d8;
-          pgVar23 = level.firstFreeEnt;
+          pgVar15 = level.firstFreeEnt;
         }
-        level.firstFreeEnt = pgVar23;
+        level.firstFreeEnt = pgVar15;
         level.lastFreeEnt = g_entities + (int)local_d8;
         g_entities[(int)local_d8].nextFree = (gentity_s *)0x0;
       }
       local_d8 = local_d8 + 1;
-      pGVar13 = local_b8;
-      pMVar11 = local_c8;
+      pGVar10 = local_b8;
+      pMVar8 = local_c8;
     } while ((int)local_d8 < level.num_entities);
   }
-  SaveMemory_LoadRead(&local_d8,4,param_1);
+  SaveMemory_LoadRead(&local_d8,4,save);
   while (-1 < (int)local_d8) {
     if (1 < (int)local_d8) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14435bdf0);
     }
-    pgVar28 = level.clients + (int)local_d8;
-    if ((pgVar28->sess).connected == CON_DISCONNECTED) {
+    pgVar18 = level.clients + (int)local_d8;
+    if ((pgVar18->sess).connected == CON_DISCONNECTED) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14435be30);
     }
-    G_SaveSP_ReadClient(pgVar28,param_1);
-    pGVar14 = GHandler::getHandler();
-    PM_BuildWeaponAnimArrays((BgWeaponMap *)pGVar13,&pgVar28->ps,(BgHandler *)pGVar14);
-    ReadCharacterInfo(pMVar11,local_d8);
-    ppVar15 = G_GetEntityPlayerState(g_entities + (int)local_d8);
-    if (ppVar15 == (playerState_s *)0x0) {
+    G_SaveSP_ReadClient(pgVar18,save);
+    pmoveHandler = GHandler::getHandler();
+    PM_BuildWeaponAnimArrays((BgWeaponMap *)pGVar10,&pgVar18->ps,(BgHandler *)pmoveHandler);
+    ReadCharacterInfo(pMVar8,local_d8);
+    ps = G_GetEntityPlayerState(g_entities + (int)local_d8);
+    if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xf87,
                          ASSERT_TYPE_ASSERT,"(ps)","%s");
     }
-    iVar9 = BGVehicles::IsRemoteDrivingVehicle(ppVar15);
-    if (iVar9 == 0) {
-      lVar24 = (longlong)(int)local_d8;
-      local_90.v[0] = g_entities[lVar24].r.currentOrigin.v[0];
-      local_90.v[1] = g_entities[lVar24].r.currentOrigin.v[1];
-      local_90.v[2] = g_entities[lVar24].r.currentOrigin.v[2];
-      local_a0.v[0] = g_entities[lVar24].r.currentAngles.v[0];
-      local_a0.v[1] = g_entities[lVar24].r.currentAngles.v[1];
-      local_a0.v[2] = g_entities[lVar24].r.currentAngles.v[2];
+    iVar7 = BGVehicles::IsRemoteDrivingVehicle(ps);
+    if (iVar7 == 0) {
+      lVar16 = (longlong)(int)local_d8;
+      local_90.v[0] = g_entities[lVar16].r.currentOrigin.v[0];
+      local_90.v[1] = g_entities[lVar16].r.currentOrigin.v[1];
+      local_90.v[2] = g_entities[lVar16].r.currentOrigin.v[2];
+      local_a0.v[0] = g_entities[lVar16].r.currentAngles.v[0];
+      local_a0.v[1] = g_entities[lVar16].r.currentAngles.v[1];
+      local_a0.v[2] = g_entities[lVar16].r.currentAngles.v[2];
     }
     else {
-      local_90.v[0] = (ppVar15->vehicleState).origin.v[0];
-      local_90.v[1] = (ppVar15->vehicleState).origin.v[1];
-      local_90.v[2] = (ppVar15->vehicleState).origin.v[2];
-      local_a0.v[0] = (ppVar15->vehicleState).angles.v[0];
-      local_a0.v[1] = (ppVar15->vehicleState).angles.v[1];
-      local_a0.v[2] = (ppVar15->vehicleState).angles.v[2];
+      local_90.v[0] = (ps->vehicleState).origin.v[0];
+      local_90.v[1] = (ps->vehicleState).origin.v[1];
+      local_90.v[2] = (ps->vehicleState).origin.v[2];
+      local_a0.v[0] = (ps->vehicleState).angles.v[0];
+      local_a0.v[1] = (ps->vehicleState).angles.v[1];
+      local_a0.v[2] = (ps->vehicleState).angles.v[2];
     }
     this_00 = GWeaponMap::GetInstance();
     if (this_00 == (GWeaponMap *)0x0) {
@@ -9964,20 +9969,21 @@ void __cdecl G_LoadMainState(SaveGame *param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x375,
                          ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
     }
-    pWVar16 = BgWeaponMap::GetWeapon
-                        ((BgWeaponMap *)this_00,
-                         (BgWeaponHandle)(pgVar28->ps).weapCommon.weaponHandle.m_mapEntryId);
-    iVar9 = (pgVar28->ps).viewmodelIndex;
-    if (iVar9 == 0) {
-      pXVar17 = (XModel *)0x0;
+    weapon = BgWeaponMap::GetWeapon
+                       ((BgWeaponMap *)this_00,
+                        (BgWeaponHandle)(pgVar18->ps).weapCommon.weaponHandle.m_mapEntryId);
+    iVar7 = (pgVar18->ps).viewmodelIndex;
+    if (iVar7 == 0) {
+      handModel = (XModel *)0x0;
     }
     else {
-      pXVar17 = G_Utils_GetModel(iVar9);
+      handModel = G_Utils_GetModel(iVar7);
     }
-    CL_StreamViewsSP_SetAutoView(SAVED,local_d8,&local_90,&local_a0,fVar32,fVar33,pWVar16,pXVar17);
+    CL_StreamViewsSP_SetAutoView
+              (SAVED,local_d8,&local_90,&local_a0,fVar21,cosFovLimit,weapon,handModel);
     CL_StreamViewsSP_CopyAutoView(SAVED,DEFAULT,local_d8);
     G_HudElemSP_UpdateClient(local_d8);
-    SaveMemory_LoadRead(&local_d8,4,param_1);
+    SaveMemory_LoadRead(&local_d8,4,save);
   }
   if (level.maxSentients != 0x47) {
                     /* WARNING: Subroutine does not return */
@@ -9988,182 +9994,182 @@ void __cdecl G_LoadMainState(SaveGame *param_1)
   local_d8 = 0;
   level.maxSentients = 0x47;
   do {
-    paVar29 = level.actors + (int)local_d8;
-    if (paVar29 == (actor_s *)0x0) {
+    readData = level.actors + (int)local_d8;
+    if (readData == (actor_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x5b3,
                          ASSERT_TYPE_ASSERT,"( pActor )","%s");
     }
-    if (paVar29->_padding_ == 0) {
+    if (readData->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x5b4,
                          ASSERT_TYPE_ASSERT,"( pActor->sentientInfo )","%s");
     }
-    SaveMemory_LoadRead(&paVar29->inuse,1,param_1);
-    if (paVar29->inuse != false) {
-      psVar2 = (sentient_info_t *)paVar29->_padding_;
-      G_SaveSP_ReadTypeFields<actor_s,1>(param_1,s_saveSP_actorFields,paVar29);
-      if (paVar29->inuse == false) {
+    SaveMemory_LoadRead(&readData->inuse,1,save);
+    if (readData->inuse != false) {
+      sentientInfoArray = (sentient_info_t *)readData->_padding_;
+      G_SaveSP_ReadTypeFields<actor_s,1>(save,s_saveSP_actorFields,readData);
+      if (readData->inuse == false) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x5c0,
                            ASSERT_TYPE_ASSERT,"(pActor->inuse)","%s");
       }
-      paVar29->pszDebugInfo = "";
-      *(undefined4 *)&paVar29->_padding_ = 0;
-      *(undefined4 *)&paVar29->_padding_ = 0;
-      pMVar11 = SaveMemory_GetMemoryFile(param_1);
-      pAVar18 = Nav_ReadNavigator(pMVar11,(AINavigator *)0x0);
-      paVar29->_padding_ = (longlong)pAVar18;
-      paVar29->_padding_ = (longlong)psVar2;
-      G_SaveSP_ReadSentientInfoArray(param_1,pMVar11,psVar2);
+      readData->pszDebugInfo = "";
+      *(undefined4 *)&readData->_padding_ = 0;
+      *(undefined4 *)&readData->_padding_ = 0;
+      pMVar8 = SaveMemory_GetMemoryFile(save);
+      pAVar11 = Nav_ReadNavigator(pMVar8,(AINavigator *)0x0);
+      readData->_padding_ = (longlong)pAVar11;
+      readData->_padding_ = (longlong)sentientInfoArray;
+      G_SaveSP_ReadSentientInfoArray(save,pMVar8,sentientInfoArray);
     }
     local_d8 = local_d8 + 1;
   } while ((int)local_d8 < 0x26);
-  SaveMemory_LoadRead(&level.actorCount,4,param_1);
-  pMVar11 = local_c8;
-  pbVar31 = level.transientLoaded;
+  SaveMemory_LoadRead(&level.actorCount,4,save);
+  pMVar8 = local_c8;
+  pbVar20 = level.transientLoaded;
   local_d8 = 0;
   do {
-    G_SaveSP_ReadSentient(level.sentients + (int)local_d8,param_1);
+    G_SaveSP_ReadSentient(level.sentients + (int)local_d8,save);
     local_d8 = local_d8 + 1;
   } while ((int)local_d8 < 0x47);
   NavData_NavigatorLoadComplete();
-  TacGraph_Read(pMVar11);
-  AIScheduler::Read(pMVar11);
-  VelocityObstacle3Manager::Load(pMVar11);
-  G_VehicleSP_ReadSaveGame(param_1);
-  G_CoverWall_ReadSaveGame(param_1);
-  G_PlayerUse_Read(param_1);
-  G_Trigger_Read(param_1);
-  GTurretSP::SaveSP_ReadTurrets(pMVar11,param_1);
-  GMovingPlatformsSP::SaveSP_Read(pMVar11,param_1);
-  G_LightSampler_Read(pMVar11);
+  TacGraph_Read(pMVar8);
+  AIScheduler::Read(pMVar8);
+  VelocityObstacle3Manager::Load(pMVar8);
+  G_VehicleSP_ReadSaveGame(save);
+  G_CoverWall_ReadSaveGame(save);
+  G_PlayerUse_Read(save);
+  G_Trigger_Read(save);
+  GTurretSP::SaveSP_ReadTurrets(pMVar8,save);
+  GMovingPlatformsSP::SaveSP_Read(pMVar8,save);
+  G_LightSampler_Read(pMVar8);
   local_d8 = 0;
   do {
-    lVar24 = (longlong)(int)local_d8;
-    if (level.outlineData + lVar24 == (outline_data_t *)0x0) {
+    lVar16 = (longlong)(int)local_d8;
+    if (level.outlineData + lVar16 == (outline_data_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x624,
                          ASSERT_TYPE_ASSERT,"(outlineData)","%s");
     }
-    if (pMVar11 == (MemoryFile *)0x0) {
+    if (pMVar8 == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x625,
                          ASSERT_TYPE_ASSERT,"(memFile)","%s");
     }
-    MemFile_ReadData(pMVar11,1,local_d4);
+    MemFile_ReadData(pMVar8,1,local_d4);
     if (local_d4[0] != '\0') {
-      MemFile_ReadData(pMVar11,4,&local_d0);
-      level.outlineData[lVar24].refCount = local_d0;
-      MemFile_ReadData(pMVar11,0x1c,&level.outlineData[lVar24].enabledForClientMask);
-      level.outlineData[lVar24].lastUsed = 0;
-      MemFile_ReadData(pMVar11,800,level.outlineData + lVar24);
+      MemFile_ReadData(pMVar8,4,&local_d0);
+      level.outlineData[lVar16].refCount = local_d0;
+      MemFile_ReadData(pMVar8,0x1c,&level.outlineData[lVar16].enabledForClientMask);
+      level.outlineData[lVar16].lastUsed = 0;
+      MemFile_ReadData(pMVar8,800,level.outlineData + lVar16);
     }
-    pSVar5 = local_b0;
+    pSVar3 = local_b0;
     local_d8 = local_d8 + 1;
   } while ((int)local_d8 < 0x3f);
   local_d8 = 0;
   do {
-    MemFile_ReadData(pMVar11,4,level.mayhemEnts + (int)local_d8);
+    MemFile_ReadData(pMVar8,4,level.mayhemEnts + (int)local_d8);
     local_d8 = local_d8 + 1;
   } while ((int)local_d8 < 0x40);
-  pGVar19 = GameScriptDataSP::GetGameScriptDataSP();
+  pGVar12 = GameScriptDataSP::GetGameScriptDataSP();
   local_d8 = 0;
   do {
-    SaveMemory_LoadRead(&pGVar19->actorCorpseInfo[(int)local_d8].entnum,4,pSVar5);
-    if (pGVar19->actorCorpseInfo[(int)local_d8].entnum != -1) {
-      SaveMemory_LoadRead(&pGVar19->actorCorpseInfo[(int)local_d8].proneInfo,0x18,pSVar5);
-      lVar24 = (longlong)(int)local_d8;
-      fVar32 = MemFile_ReadFloat(pMVar11);
-      pGVar19->actorCorpseInfo[lVar24].physicsOrigin.v[0] = fVar32;
-      fVar32 = MemFile_ReadFloat(pMVar11);
-      pGVar19->actorCorpseInfo[lVar24].physicsOrigin.v[1] = fVar32;
-      fVar32 = MemFile_ReadFloat(pMVar11);
-      pGVar19->actorCorpseInfo[lVar24].physicsOrigin.v[2] = fVar32;
+    SaveMemory_LoadRead(&pGVar12->actorCorpseInfo[(int)local_d8].entnum,4,pSVar3);
+    if (pGVar12->actorCorpseInfo[(int)local_d8].entnum != -1) {
+      SaveMemory_LoadRead(&pGVar12->actorCorpseInfo[(int)local_d8].proneInfo,0x18,pSVar3);
+      lVar16 = (longlong)(int)local_d8;
+      fVar21 = MemFile_ReadFloat(pMVar8);
+      pGVar12->actorCorpseInfo[lVar16].physicsOrigin.v[0] = fVar21;
+      fVar21 = MemFile_ReadFloat(pMVar8);
+      pGVar12->actorCorpseInfo[lVar16].physicsOrigin.v[1] = fVar21;
+      fVar21 = MemFile_ReadFloat(pMVar8);
+      pGVar12->actorCorpseInfo[lVar16].physicsOrigin.v[2] = fVar21;
     }
     local_d8 = local_d8 + 1;
   } while ((int)local_d8 < 0x1c);
   level.actorCorpseCount = 0x1c;
   memset(&g_threatBias,0,0x964);
-  pMVar12 = SaveMemory_GetMemoryFile(pSVar5);
-  if (pMVar12 == (MemoryFile *)0x0) {
+  pMVar9 = SaveMemory_GetMemoryFile(pSVar3);
+  if (pMVar9 == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\serialize\\g_save_serialize.h",
                        0x3a,ASSERT_TYPE_ASSERT,"( memFile != nullptr )","%s");
   }
-  ptVar25 = &g_threatBias;
-  lVar24 = 0x18;
+  p = &g_threatBias;
+  lVar16 = 0x18;
   do {
-    MemFile_ReadData(pMVar12,4,ptVar25);
-    ptVar25 = (threat_bias_t *)(ptVar25->groupName + 1);
-    lVar24 = lVar24 + -1;
-  } while (lVar24 != 0);
-  paiVar26 = g_threatBias.threatTable;
-  lVar24 = 0x18;
+    MemFile_ReadData(pMVar9,4,p);
+    p = (threat_bias_t *)(p->groupName + 1);
+    lVar16 = lVar16 + -1;
+  } while (lVar16 != 0);
+  p_00 = g_threatBias.threatTable;
+  lVar16 = 0x18;
   do {
-    lVar30 = 0x18;
+    lVar19 = 0x18;
     do {
-      MemFile_ReadData(pMVar12,4,paiVar26);
-      paiVar26 = (int (*) [24])(*paiVar26 + 1);
-      lVar30 = lVar30 + -1;
-    } while (lVar30 != 0);
-    lVar24 = lVar24 + -1;
-  } while (lVar24 != 0);
-  MemFile_ReadData(pMVar12,4,&g_threatBias.threatGroupCount);
-  psVar3 = s_saveSP_threatGroupFields;
-  psVar22 = s_saveSP_threatGroupFields;
+      MemFile_ReadData(pMVar9,4,p_00);
+      p_00 = (int (*) [24])(*p_00 + 1);
+      lVar19 = lVar19 + -1;
+    } while (lVar19 != 0);
+    lVar16 = lVar16 + -1;
+  } while (lVar16 != 0);
+  MemFile_ReadData(pMVar9,4,&g_threatBias.threatGroupCount);
+  psVar1 = s_saveSP_threatGroupFields;
+  psVar14 = s_saveSP_threatGroupFields;
   do {
-    pcVar20 = G_SaveFieldSP_ReadField(psVar22,(uchar *)&g_threatBias,pSVar5);
-    if (pcVar20 != (char *)0x0) {
-      uVar8 = psVar3->type;
-      while (uVar8 != 0) {
-        G_SaveFieldSP_ClearField(psVar22,(uchar *)&g_threatBias);
-        uVar8 = psVar22[1].type;
-        psVar22 = psVar22 + 1;
+    pcVar13 = G_SaveFieldSP_ReadField(psVar14,(uchar *)&g_threatBias,pSVar3);
+    if (pcVar13 != (char *)0x0) {
+      uVar6 = psVar1->type;
+      while (uVar6 != 0) {
+        G_SaveFieldSP_ClearField(psVar14,(uchar *)&g_threatBias);
+        uVar6 = psVar14[1].type;
+        psVar14 = psVar14 + 1;
       }
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14435c350);
     }
-    psVar4 = psVar22 + 1;
-    psVar3 = psVar22 + 1;
-    psVar22 = psVar22 + 1;
-  } while (psVar4->type != 0);
-  iVar9 = Actor_EventListener_GetCount();
-  if (iVar9 == 0) {
+    psVar2 = psVar14 + 1;
+    psVar1 = psVar14 + 1;
+    psVar14 = psVar14 + 1;
+  } while (psVar2->type != 0);
+  iVar7 = Actor_EventListener_GetCount();
+  if (iVar7 == 0) {
     Actor_EventListener_Init();
-    SaveMemory_LoadRead(&local_d0,4,pSVar5);
+    SaveMemory_LoadRead(&local_d0,4,pSVar3);
     Actor_EventListener_SetCount(local_d0);
     if (local_d0 != 0) {
-      SaveMemory_LoadRead(g_AIEVlisteners,local_d0 * 8,pSVar5);
+      SaveMemory_LoadRead(g_AIEVlisteners,local_d0 * 8,pSVar3);
     }
     if (level.currentTriggerListSize != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0xff4,
                          ASSERT_TYPE_ASSERT,"(level.currentTriggerListSize == 0)","%s");
     }
-    SaveMemory_LoadRead(&level.pendingTriggerListSize,4,pSVar5);
-    SaveMemory_LoadRead(level.pendingTriggerList,level.pendingTriggerListSize * 0xc,pSVar5);
-    G_LoadWeaponCue(pSVar5);
-    G_Objectives_Load(pMVar11);
-    G_LoadConfigstrings(0xfae,0x40,pSVar5);
-    G_LoadConfigstrings(0x17f3,0x20,pSVar5);
+    SaveMemory_LoadRead(&level.pendingTriggerListSize,4,pSVar3);
+    SaveMemory_LoadRead(level.pendingTriggerList,level.pendingTriggerListSize * 0xc,pSVar3);
+    G_LoadWeaponCue(pSVar3);
+    G_Objectives_Load(pMVar8);
+    G_LoadConfigstrings(0xfae,0x40,pSVar3);
+    G_LoadConfigstrings(0x17f3,0x20,pSVar3);
     G_Targets_Load();
-    G_Missile_LoadAttractors(pMVar11);
-    Cmd_LoadNotifications(pMVar11);
-    G_LoadGlass(pMVar11);
-    R_Cinematic_Load(pSVar5,level.time);
-    AI_BT_Load(pMVar11);
+    G_Missile_LoadAttractors(pMVar8);
+    Cmd_LoadNotifications(pMVar8);
+    G_LoadGlass(pMVar8);
+    R_Cinematic_Load(pSVar3,level.time);
+    AI_BT_Load(pMVar8);
     this_01 = Ai_Asm::Singleton();
-    Ai_Asm::ReadInstances(this_01,pMVar11);
-    bVar6 = Com_GameMode_SupportsFeature(TRANSIENT_LEVELZONES);
-    if (!bVar6) {
+    Ai_Asm::ReadInstances(this_01,pMVar8);
+    bVar4 = Com_GameMode_SupportsFeature(TRANSIENT_LEVELZONES);
+    if (!bVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x100f,
                          ASSERT_TYPE_ASSERT,
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::TRANSIENT_LEVELZONES ))"
                          ,"%s");
     }
-    bVar6 = Com_GameMode_SupportsFeature(TRANSIENT_SERVERCLIENTSYNC);
-    if (!bVar6) {
+    bVar4 = Com_GameMode_SupportsFeature(TRANSIENT_SERVERCLIENTSYNC);
+    if (!bVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x1010,
                          ASSERT_TYPE_ASSERT,
@@ -10171,32 +10177,32 @@ void __cdecl G_LoadMainState(SaveGame *param_1)
                          ,"%s");
     }
     CL_TransientsSP_QueueUnloadAll();
-    uVar8 = 0;
+    uVar6 = 0;
     do {
-      if (*pbVar31 != false) {
-        CL_TransientsSP_QueueLoad(uVar8);
+      if (*pbVar20 != false) {
+        CL_TransientsSP_QueueLoad(uVar6);
       }
-      uVar8 = uVar8 + 1;
-      pbVar31 = pbVar31 + 1;
-    } while (uVar8 < 0x20);
-    uVar8 = 0;
-    lVar24 = 0x14a63cef4;
+      uVar6 = uVar6 + 1;
+      pbVar20 = pbVar20 + 1;
+    } while (uVar6 < 0x20);
+    uVar6 = 0;
+    lVar16 = 0x14a63cef4;
     do {
-      CL_TransientsWorld_SetVisibility(LOCAL_CLIENT_0,uVar8,*(bool *)lVar24);
-      uVar8 = uVar8 + 1;
-      lVar24 = lVar24 + 1;
-    } while (uVar8 < 0x20);
+      CL_TransientsWorld_SetVisibility(LOCAL_CLIENT_0,uVar6,*(bool *)lVar16);
+      uVar6 = uVar6 + 1;
+      lVar16 = lVar16 + 1;
+    } while (uVar6 < 0x20);
     CL_PreloadSP_SavegameLoad(&level.preloadedFiles);
-    bVar6 = Com_GameMode_SupportsFeature(TRANSIENT_LEVELZONES);
-    if (!bVar6) {
+    bVar4 = Com_GameMode_SupportsFeature(TRANSIENT_LEVELZONES);
+    if (!bVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x1027,
                          ASSERT_TYPE_ASSERT,
                          "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::TRANSIENT_LEVELZONES ))"
                          ,"%s");
     }
-    bVar6 = Com_GameMode_SupportsFeature(TRANSIENT_SERVERCLIENTSYNC);
-    if (!bVar6) {
+    bVar4 = Com_GameMode_SupportsFeature(TRANSIENT_SERVERCLIENTSYNC);
+    if (!bVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x1028,
                          ASSERT_TYPE_ASSERT,
@@ -10204,7 +10210,7 @@ void __cdecl G_LoadMainState(SaveGame *param_1)
                          ,"%s");
     }
     SV_TransientsSP_SyncForLoadSavegame();
-    G_SaveMemorySP_MoveToSegment(pSVar5,4);
+    G_SaveMemorySP_MoveToSegment(pSVar3,4);
     if (GUtils::ms_gUtils != (GUtils *)0x0) {
       local_c8 = (MemoryFile *)GUtils::ms_gUtils;
       GUtils::DisableCreateEntityPhysicsOnInit(GUtils::ms_gUtils,true);
@@ -10213,8 +10219,8 @@ void __cdecl G_LoadMainState(SaveGame *param_1)
       ScriptableSv_DisableLinking(true);
       local_d8 = 0;
       do {
-        lVar24 = (longlong)(int)local_d8;
-        pgVar23 = g_entities + lVar24;
+        lVar16 = (longlong)(int)local_d8;
+        pgVar15 = g_entities + lVar16;
         if (0x7ff < local_d8) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
@@ -10226,102 +10232,102 @@ void __cdecl G_LoadMainState(SaveGame *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                              ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
         }
-        if (g_entities[lVar24].r.isInUse != g_entityIsInUse[lVar24]) {
+        if (g_entities[lVar16].r.isInUse != g_entityIsInUse[lVar16]) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                              ASSERT_TYPE_ASSERT,
                              "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )"
                              ,"%s");
         }
-        if (g_entityIsInUse[lVar24] != '\0') {
-          if (((pgVar23->model != 0) &&
-              (iVar9 = G_Utils_IsModelBad((uint)pgVar23->model), iVar9 != 0)) &&
-             (((pgVar23->s).eType - ET_ACTOR & 0xfffd) == 0)) {
+        if (g_entityIsInUse[lVar16] != '\0') {
+          if (((pgVar15->model != 0) &&
+              (iVar7 = G_Utils_IsModelBad((uint)pgVar15->model), iVar7 != 0)) &&
+             (((pgVar15->s).eType - ET_ACTOR & 0xfffd) == 0)) {
             if (GConfigStrings::ms_gConfigStrings == (GConfigStrings *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_configstrings.h",
                                  0x47,ASSERT_TYPE_ASSERT,"( ms_gConfigStrings )","%s");
             }
             (**(code **)((longlong)*GConfigStrings::ms_gConfigStrings + 0x70))
-                      (GConfigStrings::ms_gConfigStrings,pgVar23->model);
+                      (GConfigStrings::ms_gConfigStrings,pgVar15->model);
             Com_PrintWarning(10,
                              "WARNING: actor model \'%s\' couldn\'t be found! switching to default actor model.\n"
                             );
-            G_Utils_OverrideModel((uint)pgVar23->model,"defaultactor");
+            G_Utils_OverrideModel((uint)pgVar15->model,"defaultactor");
           }
           if (GUtils::ms_gUtils == (GUtils *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x70,
                                ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
           }
-          (**(code **)(GUtils::ms_gUtils->_padding_ + 0xa8))(GUtils::ms_gUtils,pgVar23);
-          pDVar21 = Com_GetServerDObjForEntnum(local_d8);
-          if (pDVar21 != (DObj *)0x0) {
-            XAnimLoadAnimTree(pDVar21,pMVar11);
-            pDVar27 = &local_70;
-            lVar24 = 8;
+          (**(code **)(GUtils::ms_gUtils->_padding_ + 0xa8))(GUtils::ms_gUtils,pgVar15);
+          obj = Com_GetServerDObjForEntnum(local_d8);
+          if (obj != (DObj *)0x0) {
+            XAnimLoadAnimTree(obj,pMVar8);
+            pDVar17 = &local_70;
+            lVar16 = 8;
             do {
-              MemFile_ReadData(pMVar11,4,&local_d0);
-              *(uint *)pDVar27 = local_d0;
-              pDVar27 = (DObjPartBits *)&pDVar27->field_0x4;
-              lVar24 = lVar24 + -1;
-            } while (lVar24 != 0);
-            DObjSetHidePartBits(pDVar21,&local_70);
+              MemFile_ReadData(pMVar8,4,&local_d0);
+              *(uint *)pDVar17 = local_d0;
+              pDVar17 = (DObjPartBits *)&pDVar17->field_0x4;
+              lVar16 = lVar16 + -1;
+            } while (lVar16 != 0);
+            DObjSetHidePartBits(obj,&local_70);
           }
-          eVar1 = (pgVar23->s).eType;
-          if (eVar1 == ET_MISSILE) {
-            GMissile::RegisterMissileEntity((pgVar23->s).number);
+          eventType = (pgVar15->s).eType;
+          if (eventType == ET_MISSILE) {
+            GMissile::RegisterMissileEntity((pgVar15->s).number);
           }
           else {
-            bVar6 = GMissile::IsMissileEventType(eVar1);
-            if (bVar6) {
-              GMissile::RegisterMissileEventEntity((pgVar23->s).number);
+            bVar4 = GMissile::IsMissileEventType(eventType);
+            if (bVar4) {
+              GMissile::RegisterMissileEventEntity((pgVar15->s).number);
             }
           }
         }
-        pSVar5 = local_b0;
+        pSVar3 = local_b0;
         local_d8 = local_d8 + 1;
         if (0x7ff < (int)local_d8) {
           G_SaveMemorySP_MoveToSegment(local_b0,5);
           ScriptableSv_DisableLinking(false);
           GUtils::DisableCreateEntityPhysicsOnInit((GUtils *)local_c8,false);
-          WorldCollision_Load(pSVar5);
-          StaticModels_Load(pSVar5);
-          Physics_Load(pSVar5);
-          G_SaveMemorySP_MoveToSegment(pSVar5,6);
-          LVar7 = local_c0;
-          lVar24 = (longlong)(int)local_c0;
+          WorldCollision_Load(pSVar3);
+          StaticModels_Load(pSVar3);
+          Physics_Load(pSVar3);
+          G_SaveMemorySP_MoveToSegment(pSVar3,6);
+          LVar5 = local_c0;
+          lVar16 = (longlong)(int)local_c0;
           CgStatic::SetActiveStatics(local_c0);
           G_ClearConfigstrings(1,8);
           SV_ClientSP_SendGameState();
-          AimTarget_Load(pMVar11);
-          ScriptableClSP_ArchiveState(pMVar11);
-          DynEnt_ReadSaveGame(pMVar11);
-          Mayhem_ReadSaveGame(pMVar11);
-          CG_LoadGlass(pMVar11);
-          CG_EntitySP_LoadEntities(pSVar5);
-          CL_CGameSP_ArchiveClientState(pMVar11);
-          CG_LoadFXEntities(pSVar5);
-          CG_LoadSoundEntities(pSVar5);
-          Ragdoll_UpdateAll(LVar7,fVar33);
+          AimTarget_Load(pMVar8);
+          ScriptableClSP_ArchiveState(pMVar8);
+          DynEnt_ReadSaveGame(pMVar8);
+          Mayhem_ReadSaveGame(pMVar8);
+          CG_LoadGlass(pMVar8);
+          CG_EntitySP_LoadEntities(pSVar3);
+          CL_CGameSP_ArchiveClientState(pMVar8);
+          CG_LoadFXEntities(pSVar3);
+          CG_LoadSoundEntities(pSVar3);
+          Ragdoll_UpdateAll(LVar5,cosFovLimit);
           CL_CGameSP_CheckServerCommands();
-          SV_SaveSP_LoadServerCommands(pSVar5);
-          pgVar28 = level.clients + local_bc;
-          if (CgWeaponMap::ms_instance[lVar24] != (CgWeaponMap *)0x0) {
-            CgWeaponMap::CopyMap(CgWeaponMap::ms_instance[lVar24],(BgWeaponMap *)local_b8);
-            CG_LoadViewModelAnimTrees(pSVar5,&pgVar28->ps,LVar7);
-            CG_LoadFOVLerp(pMVar11,LVar7);
-            CG_LoadSlide(pMVar11,LVar7);
-            CG_LoadViewLinkedEntities(pMVar11,LVar7);
-            CG_Shake_Load(pMVar11,LVar7);
-            CG_LoadCinematicLetterBoxInfo(pMVar11,LVar7);
-            CgStatic::ClearActiveStatics(LVar7);
-            G_SaveMemorySP_MoveToSegment(pSVar5,-1);
+          SV_SaveSP_LoadServerCommands(pSVar3);
+          pgVar18 = level.clients + local_bc;
+          if (CgWeaponMap::ms_instance[lVar16] != (CgWeaponMap *)0x0) {
+            CgWeaponMap::CopyMap(CgWeaponMap::ms_instance[lVar16],(BgWeaponMap *)local_b8);
+            CG_LoadViewModelAnimTrees(pSVar3,&pgVar18->ps,LVar5);
+            CG_LoadFOVLerp(pMVar8,LVar5);
+            CG_LoadSlide(pMVar8,LVar5);
+            CG_LoadViewLinkedEntities(pMVar8,LVar5);
+            CG_Shake_Load(pMVar8,LVar5);
+            CG_LoadCinematicLetterBoxInfo(pMVar8,LVar5);
+            CgStatic::ClearActiveStatics(LVar5);
+            G_SaveMemorySP_MoveToSegment(pSVar3,-1);
             GScr_Weapon_LoadPost(local_a8);
             Scr_LoadShutdown(local_a8,1,MAIN);
             SV_Game_LocateGameData(level.gentities,level.num_entities,&(level.clients)->ps,0xfc50);
-            pGVar13 = GWeaponMap::GetInstance();
-            GWeaponMap::ValidateReferences(pGVar13);
+            pGVar10 = GWeaponMap::GetInstance();
+            GWeaponMap::ValidateReferences(pGVar10);
             level.initializing = 0;
             return;
           }
@@ -10372,37 +10378,37 @@ void __cdecl G_LoadMainState(SaveGame *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_SaveSP_LoadGame(int param_1,SaveGame *param_2)
+void __cdecl G_SaveSP_LoadGame(int checksum,SaveGame *save)
 
 {
   bool bVar1;
   int iVar2;
   SaveHeader *pSVar3;
-  uint *puVar4;
+  uint *randomSeed;
   
   Com_Printf(10,"=== G_LoadGame ===\n");
   Profile_Begin(0x12d);
   R_Cinematic_UnsetNextPlayback();
-  if (param_2 == (SaveGame *)0x0) {
+  if (save == (SaveGame *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x10dd,
                        ASSERT_TYPE_ASSERT,"(save)","%s");
   }
-  pSVar3 = G_SaveMemorySP_GetHeader(param_2);
+  pSVar3 = G_SaveMemorySP_GetHeader(save);
   if (pSVar3 == (SaveHeader *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game_sp\\g_save_sp.cpp",0x10df,
                        ASSERT_TYPE_ASSERT,"(header)","%s");
   }
-  iVar2 = SaveMemory_CalculateChecksum(param_2);
+  iVar2 = SaveMemory_CalculateChecksum(save);
   if (pSVar3->saveCheckSum != iVar2) {
     Sys_Error((ObfuscateErrorText)0x14435be90);
   }
-  G_LoadMainState(param_2);
-  G_SaveMemorySP_FinalizeLoad(param_2);
+  G_LoadMainState(save);
+  G_SaveMemorySP_FinalizeLoad(save);
   R_LightTweak_Init();
-  puVar4 = G_GetRandomSeed();
-  SV_DemoSP_Init(puVar4);
+  randomSeed = G_GetRandomSeed();
+  SV_DemoSP_Init(randomSeed);
   bVar1 = SV_DemoSP_UsingDemoSave();
   if (!bVar1) {
     iVar2 = SvClientSP::GetSpClientNum();
@@ -10469,66 +10475,66 @@ int __cdecl G_LoadErrorCleanup(void)
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __thiscall
-GSaveSerialize<2>::SerializeType<sentient_s>(GSaveSerialize<2> *this,sentient_s *param_1)
+GSaveSerialize<2>::SerializeType<sentient_s>(GSaveSerialize<2> *this,sentient_s *obj)
 
 {
-  int *piVar1;
-  longlong lVar2;
+  int *p;
+  longlong lVar1;
   
-  MemFile_WriteData(this->m_memFile,4,param_1);
-  MemFile_WriteData(this->m_memFile,4,&param_1->ai);
-  MemFile_WriteData(this->m_memFile,4,&param_1->eTeam);
-  MemFile_WriteData(this->m_memFile,4,&param_1->iThreatBias);
-  MemFile_WriteData(this->m_memFile,4,&param_1->iThreatBiasGroupIndex);
-  MemFile_WriteData(this->m_memFile,4,&param_1->enemySelector);
-  MemFile_WriteData(this->m_memFile,1,&param_1->bIgnoreMe);
-  MemFile_WriteData(this->m_memFile,1,&param_1->bIgnoreAll);
-  MemFile_WriteData(this->m_memFile,1,&param_1->civilianNameplate);
-  MemFile_WriteData(this->m_memFile,1,&param_1->originChanged);
-  MemFile_WriteData(this->m_memFile,0xc,&param_1->oldOrigin);
-  MemFile_WriteData(this->m_memFile,4,&param_1->maxVisibleDist);
-  MemFile_WriteData(this->m_memFile,4,&param_1->surprisedByMeDistSq);
-  MemFile_WriteData(this->m_memFile,4,&param_1->iEnemyNotifyTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->attackerCount);
-  MemFile_WriteData(this->m_memFile,4,&param_1->lastAttacker);
-  MemFile_WriteData(this->m_memFile,4,&param_1->syncedMeleeEnt);
-  MemFile_WriteData(this->m_memFile,4,&param_1->targetEnt);
-  MemFile_WriteData(this->m_memFile,4,&param_1->scriptTargetEnt);
-  MemFile_WriteData(this->m_memFile,4,&param_1->entityTargetThreat);
-  piVar1 = param_1->meleeAttackerSpot;
-  lVar2 = 4;
+  MemFile_WriteData(this->m_memFile,4,obj);
+  MemFile_WriteData(this->m_memFile,4,&obj->ai);
+  MemFile_WriteData(this->m_memFile,4,&obj->eTeam);
+  MemFile_WriteData(this->m_memFile,4,&obj->iThreatBias);
+  MemFile_WriteData(this->m_memFile,4,&obj->iThreatBiasGroupIndex);
+  MemFile_WriteData(this->m_memFile,4,&obj->enemySelector);
+  MemFile_WriteData(this->m_memFile,1,&obj->bIgnoreMe);
+  MemFile_WriteData(this->m_memFile,1,&obj->bIgnoreAll);
+  MemFile_WriteData(this->m_memFile,1,&obj->civilianNameplate);
+  MemFile_WriteData(this->m_memFile,1,&obj->originChanged);
+  MemFile_WriteData(this->m_memFile,0xc,&obj->oldOrigin);
+  MemFile_WriteData(this->m_memFile,4,&obj->maxVisibleDist);
+  MemFile_WriteData(this->m_memFile,4,&obj->surprisedByMeDistSq);
+  MemFile_WriteData(this->m_memFile,4,&obj->iEnemyNotifyTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->attackerCount);
+  MemFile_WriteData(this->m_memFile,4,&obj->lastAttacker);
+  MemFile_WriteData(this->m_memFile,4,&obj->syncedMeleeEnt);
+  MemFile_WriteData(this->m_memFile,4,&obj->targetEnt);
+  MemFile_WriteData(this->m_memFile,4,&obj->scriptTargetEnt);
+  MemFile_WriteData(this->m_memFile,4,&obj->entityTargetThreat);
+  p = obj->meleeAttackerSpot;
+  lVar1 = 4;
   do {
-    MemFile_WriteData(this->m_memFile,4,piVar1);
-    piVar1 = piVar1 + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
-  MemFile_WriteData(this->m_memFile,4,&param_1->attackerAccuracy);
-  MemFile_WriteData(this->m_memFile,1,&param_1->ignoreRandomBulletDamage);
-  MemFile_WriteData(this->m_memFile,1,&param_1->doDamageToAll);
-  MemFile_WriteData(this->m_memFile,1,&param_1->turretInvulnerability);
-  MemFile_WriteData(this->m_memFile,1,&param_1->scriptTargetHasTagEye);
-  MemFile_WriteData(this->m_memFile,1,&param_1->bOnlyTakeDamageFromPlayer);
-  MemFile_WriteData(this->m_memFile,4,&param_1->pClaimedNode);
-  MemFile_WriteData(this->m_memFile,4,&param_1->pPrevClaimedNode);
-  MemFile_WriteData(this->m_memFile,4,&param_1->timeOfNodeClaim);
-  MemFile_WriteData(this->m_memFile,4,&param_1->pNearestNode);
-  MemFile_WriteData(this->m_memFile,1,&param_1->bNearestNodeValid);
-  MemFile_WriteData(this->m_memFile,1,&param_1->bNearestNodeBad);
-  MemFile_WriteData(this->m_memFile,1,&param_1->bOnlyGoodNearestNodes);
-  MemFile_WriteData(this->m_memFile,2,&param_1->nearestTacPoint);
-  MemFile_WriteData(this->m_memFile,1,&(param_1->nearestTacPoint).m_GraphIDPlusOne);
-  MemFile_WriteData(this->m_memFile,1,&param_1->bNearestTacPointValid);
-  MemFile_WriteData(this->m_memFile,1,&param_1->bNearestTacPointBad);
-  MemFile_WriteData(this->m_memFile,1,&param_1->inuse);
-  MemFile_WriteData(this->m_memFile,1,&param_1->expendable);
-  MemFile_WriteData(this->m_memFile,1,&param_1->neutralSenses);
-  MemFile_WriteData(this->m_memFile,4,&param_1->banNodeTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->iDamageParts);
-  MemFile_WriteData(this->m_memFile,4,&param_1->locDamageTableIndex);
-  MemFile_WriteData(this->m_memFile,4,&param_1->lastSpawnTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->lastNavObstacleTime);
-  MemFile_WriteData(this->m_memFile,1,&param_1->navObstacleActive);
-  MemFile_WriteData(this->m_memFile,2,&param_1->sentientFlags);
+    MemFile_WriteData(this->m_memFile,4,p);
+    p = p + 1;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
+  MemFile_WriteData(this->m_memFile,4,&obj->attackerAccuracy);
+  MemFile_WriteData(this->m_memFile,1,&obj->ignoreRandomBulletDamage);
+  MemFile_WriteData(this->m_memFile,1,&obj->doDamageToAll);
+  MemFile_WriteData(this->m_memFile,1,&obj->turretInvulnerability);
+  MemFile_WriteData(this->m_memFile,1,&obj->scriptTargetHasTagEye);
+  MemFile_WriteData(this->m_memFile,1,&obj->bOnlyTakeDamageFromPlayer);
+  MemFile_WriteData(this->m_memFile,4,&obj->pClaimedNode);
+  MemFile_WriteData(this->m_memFile,4,&obj->pPrevClaimedNode);
+  MemFile_WriteData(this->m_memFile,4,&obj->timeOfNodeClaim);
+  MemFile_WriteData(this->m_memFile,4,&obj->pNearestNode);
+  MemFile_WriteData(this->m_memFile,1,&obj->bNearestNodeValid);
+  MemFile_WriteData(this->m_memFile,1,&obj->bNearestNodeBad);
+  MemFile_WriteData(this->m_memFile,1,&obj->bOnlyGoodNearestNodes);
+  MemFile_WriteData(this->m_memFile,2,&obj->nearestTacPoint);
+  MemFile_WriteData(this->m_memFile,1,&(obj->nearestTacPoint).m_GraphIDPlusOne);
+  MemFile_WriteData(this->m_memFile,1,&obj->bNearestTacPointValid);
+  MemFile_WriteData(this->m_memFile,1,&obj->bNearestTacPointBad);
+  MemFile_WriteData(this->m_memFile,1,&obj->inuse);
+  MemFile_WriteData(this->m_memFile,1,&obj->expendable);
+  MemFile_WriteData(this->m_memFile,1,&obj->neutralSenses);
+  MemFile_WriteData(this->m_memFile,4,&obj->banNodeTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->iDamageParts);
+  MemFile_WriteData(this->m_memFile,4,&obj->locDamageTableIndex);
+  MemFile_WriteData(this->m_memFile,4,&obj->lastSpawnTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->lastNavObstacleTime);
+  MemFile_WriteData(this->m_memFile,1,&obj->navObstacleActive);
+  MemFile_WriteData(this->m_memFile,2,&obj->sentientFlags);
   return;
 }
 
@@ -10551,66 +10557,66 @@ GSaveSerialize<2>::SerializeType<sentient_s>(GSaveSerialize<2> *this,sentient_s 
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 void __thiscall
-GSaveSerialize<0>::SerializeType<sentient_s>(GSaveSerialize<0> *this,sentient_s *param_1)
+GSaveSerialize<0>::SerializeType<sentient_s>(GSaveSerialize<0> *this,sentient_s *obj)
 
 {
-  int *piVar1;
-  longlong lVar2;
+  int *p;
+  longlong lVar1;
   
-  MemFile_ReadData(this->m_memFile,4,param_1);
-  MemFile_ReadData(this->m_memFile,4,&param_1->ai);
-  MemFile_ReadData(this->m_memFile,4,&param_1->eTeam);
-  MemFile_ReadData(this->m_memFile,4,&param_1->iThreatBias);
-  MemFile_ReadData(this->m_memFile,4,&param_1->iThreatBiasGroupIndex);
-  MemFile_ReadData(this->m_memFile,4,&param_1->enemySelector);
-  MemFile_ReadData(this->m_memFile,1,&param_1->bIgnoreMe);
-  MemFile_ReadData(this->m_memFile,1,&param_1->bIgnoreAll);
-  MemFile_ReadData(this->m_memFile,1,&param_1->civilianNameplate);
-  MemFile_ReadData(this->m_memFile,1,&param_1->originChanged);
-  MemFile_ReadData(this->m_memFile,0xc,&param_1->oldOrigin);
-  MemFile_ReadData(this->m_memFile,4,&param_1->maxVisibleDist);
-  MemFile_ReadData(this->m_memFile,4,&param_1->surprisedByMeDistSq);
-  MemFile_ReadData(this->m_memFile,4,&param_1->iEnemyNotifyTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->attackerCount);
-  MemFile_ReadData(this->m_memFile,4,&param_1->lastAttacker);
-  MemFile_ReadData(this->m_memFile,4,&param_1->syncedMeleeEnt);
-  MemFile_ReadData(this->m_memFile,4,&param_1->targetEnt);
-  MemFile_ReadData(this->m_memFile,4,&param_1->scriptTargetEnt);
-  MemFile_ReadData(this->m_memFile,4,&param_1->entityTargetThreat);
-  piVar1 = param_1->meleeAttackerSpot;
-  lVar2 = 4;
+  MemFile_ReadData(this->m_memFile,4,obj);
+  MemFile_ReadData(this->m_memFile,4,&obj->ai);
+  MemFile_ReadData(this->m_memFile,4,&obj->eTeam);
+  MemFile_ReadData(this->m_memFile,4,&obj->iThreatBias);
+  MemFile_ReadData(this->m_memFile,4,&obj->iThreatBiasGroupIndex);
+  MemFile_ReadData(this->m_memFile,4,&obj->enemySelector);
+  MemFile_ReadData(this->m_memFile,1,&obj->bIgnoreMe);
+  MemFile_ReadData(this->m_memFile,1,&obj->bIgnoreAll);
+  MemFile_ReadData(this->m_memFile,1,&obj->civilianNameplate);
+  MemFile_ReadData(this->m_memFile,1,&obj->originChanged);
+  MemFile_ReadData(this->m_memFile,0xc,&obj->oldOrigin);
+  MemFile_ReadData(this->m_memFile,4,&obj->maxVisibleDist);
+  MemFile_ReadData(this->m_memFile,4,&obj->surprisedByMeDistSq);
+  MemFile_ReadData(this->m_memFile,4,&obj->iEnemyNotifyTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->attackerCount);
+  MemFile_ReadData(this->m_memFile,4,&obj->lastAttacker);
+  MemFile_ReadData(this->m_memFile,4,&obj->syncedMeleeEnt);
+  MemFile_ReadData(this->m_memFile,4,&obj->targetEnt);
+  MemFile_ReadData(this->m_memFile,4,&obj->scriptTargetEnt);
+  MemFile_ReadData(this->m_memFile,4,&obj->entityTargetThreat);
+  p = obj->meleeAttackerSpot;
+  lVar1 = 4;
   do {
-    MemFile_ReadData(this->m_memFile,4,piVar1);
-    piVar1 = piVar1 + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
-  MemFile_ReadData(this->m_memFile,4,&param_1->attackerAccuracy);
-  MemFile_ReadData(this->m_memFile,1,&param_1->ignoreRandomBulletDamage);
-  MemFile_ReadData(this->m_memFile,1,&param_1->doDamageToAll);
-  MemFile_ReadData(this->m_memFile,1,&param_1->turretInvulnerability);
-  MemFile_ReadData(this->m_memFile,1,&param_1->scriptTargetHasTagEye);
-  MemFile_ReadData(this->m_memFile,1,&param_1->bOnlyTakeDamageFromPlayer);
-  MemFile_ReadData(this->m_memFile,4,&param_1->pClaimedNode);
-  MemFile_ReadData(this->m_memFile,4,&param_1->pPrevClaimedNode);
-  MemFile_ReadData(this->m_memFile,4,&param_1->timeOfNodeClaim);
-  MemFile_ReadData(this->m_memFile,4,&param_1->pNearestNode);
-  MemFile_ReadData(this->m_memFile,1,&param_1->bNearestNodeValid);
-  MemFile_ReadData(this->m_memFile,1,&param_1->bNearestNodeBad);
-  MemFile_ReadData(this->m_memFile,1,&param_1->bOnlyGoodNearestNodes);
-  MemFile_ReadData(this->m_memFile,2,&param_1->nearestTacPoint);
-  MemFile_ReadData(this->m_memFile,1,&(param_1->nearestTacPoint).m_GraphIDPlusOne);
-  MemFile_ReadData(this->m_memFile,1,&param_1->bNearestTacPointValid);
-  MemFile_ReadData(this->m_memFile,1,&param_1->bNearestTacPointBad);
-  MemFile_ReadData(this->m_memFile,1,&param_1->inuse);
-  MemFile_ReadData(this->m_memFile,1,&param_1->expendable);
-  MemFile_ReadData(this->m_memFile,1,&param_1->neutralSenses);
-  MemFile_ReadData(this->m_memFile,4,&param_1->banNodeTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->iDamageParts);
-  MemFile_ReadData(this->m_memFile,4,&param_1->locDamageTableIndex);
-  MemFile_ReadData(this->m_memFile,4,&param_1->lastSpawnTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->lastNavObstacleTime);
-  MemFile_ReadData(this->m_memFile,1,&param_1->navObstacleActive);
-  MemFile_ReadData(this->m_memFile,2,&param_1->sentientFlags);
+    MemFile_ReadData(this->m_memFile,4,p);
+    p = p + 1;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
+  MemFile_ReadData(this->m_memFile,4,&obj->attackerAccuracy);
+  MemFile_ReadData(this->m_memFile,1,&obj->ignoreRandomBulletDamage);
+  MemFile_ReadData(this->m_memFile,1,&obj->doDamageToAll);
+  MemFile_ReadData(this->m_memFile,1,&obj->turretInvulnerability);
+  MemFile_ReadData(this->m_memFile,1,&obj->scriptTargetHasTagEye);
+  MemFile_ReadData(this->m_memFile,1,&obj->bOnlyTakeDamageFromPlayer);
+  MemFile_ReadData(this->m_memFile,4,&obj->pClaimedNode);
+  MemFile_ReadData(this->m_memFile,4,&obj->pPrevClaimedNode);
+  MemFile_ReadData(this->m_memFile,4,&obj->timeOfNodeClaim);
+  MemFile_ReadData(this->m_memFile,4,&obj->pNearestNode);
+  MemFile_ReadData(this->m_memFile,1,&obj->bNearestNodeValid);
+  MemFile_ReadData(this->m_memFile,1,&obj->bNearestNodeBad);
+  MemFile_ReadData(this->m_memFile,1,&obj->bOnlyGoodNearestNodes);
+  MemFile_ReadData(this->m_memFile,2,&obj->nearestTacPoint);
+  MemFile_ReadData(this->m_memFile,1,&(obj->nearestTacPoint).m_GraphIDPlusOne);
+  MemFile_ReadData(this->m_memFile,1,&obj->bNearestTacPointValid);
+  MemFile_ReadData(this->m_memFile,1,&obj->bNearestTacPointBad);
+  MemFile_ReadData(this->m_memFile,1,&obj->inuse);
+  MemFile_ReadData(this->m_memFile,1,&obj->expendable);
+  MemFile_ReadData(this->m_memFile,1,&obj->neutralSenses);
+  MemFile_ReadData(this->m_memFile,4,&obj->banNodeTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->iDamageParts);
+  MemFile_ReadData(this->m_memFile,4,&obj->locDamageTableIndex);
+  MemFile_ReadData(this->m_memFile,4,&obj->lastSpawnTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->lastNavObstacleTime);
+  MemFile_ReadData(this->m_memFile,1,&obj->navObstacleActive);
+  MemFile_ReadData(this->m_memFile,2,&obj->sentientFlags);
   return;
 }
 
@@ -10632,7 +10638,7 @@ GSaveSerialize<0>::SerializeType<sentient_s>(GSaveSerialize<0> *this,sentient_s 
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GSaveSerialize<1>::SerializeType<actor_s>(GSaveSerialize<1> *this,actor_s *param_1)
+void __thiscall GSaveSerialize<1>::SerializeType<actor_s>(GSaveSerialize<1> *this,actor_s *obj)
 
 {
   longlong lVar1;
@@ -10642,32 +10648,32 @@ void __thiscall GSaveSerialize<1>::SerializeType<actor_s>(GSaveSerialize<1> *thi
   longlong lVar5;
   longlong lVar6;
   
-  SerializeInternal(this,param_1,4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),8);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  pvVar2 = (void *)((longlong)&param_1->_padding_ + 4);
+  SerializeInternal(this,obj,4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),8);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  pvVar2 = (void *)((longlong)&obj->_padding_ + 4);
   lVar1 = 2;
   do {
     SerializeInternal(this,(void *)((longlong)pvVar2 + -4),4);
@@ -10678,124 +10684,124 @@ void __thiscall GSaveSerialize<1>::SerializeType<actor_s>(GSaveSerialize<1> *thi
     pvVar2 = (void *)((longlong)pvVar2 + 0x18);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  pvVar2 = (void *)((longlong)&param_1->_padding_ + 4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,1);
+  pvVar2 = (void *)((longlong)&obj->_padding_ + 4);
   lVar1 = 3;
   do {
     SerializeInternal(this,(void *)((longlong)pvVar2 + -0xc),0xc);
@@ -10810,85 +10816,85 @@ void __thiscall GSaveSerialize<1>::SerializeType<actor_s>(GSaveSerialize<1> *thi
     pvVar2 = (void *)((longlong)pvVar2 + 0x38);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  plVar3 = &param_1->_padding_;
+  plVar3 = &obj->_padding_;
   lVar1 = 0x10;
   do {
     SerializeInternal(this,plVar3,0xc);
     plVar3 = (longlong *)((longlong)plVar3 + 0xc);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  plVar3 = &param_1->_padding_;
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  plVar3 = &obj->_padding_;
   lVar1 = 4;
   do {
     SerializeInternal(this,plVar3 + -1,4);
@@ -10899,119 +10905,119 @@ void __thiscall GSaveSerialize<1>::SerializeType<actor_s>(GSaveSerialize<1> *thi
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   lVar5 = 10;
-  plVar3 = &param_1->_padding_;
+  plVar3 = &obj->_padding_;
   lVar1 = 10;
   do {
     SerializeInternal(this,plVar3,2);
     plVar3 = (longlong *)((longlong)plVar3 + 2);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),2);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),2);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),2);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),2);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),2);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),2);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
   lVar4 = 0x20;
-  plVar3 = &param_1->_padding_;
+  plVar3 = &obj->_padding_;
   lVar1 = 0x20;
   do {
     SerializeInternal(this,plVar3,2);
     plVar3 = (longlong *)((longlong)plVar3 + 2);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  plVar3 = &param_1->_padding_;
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  plVar3 = &obj->_padding_;
   lVar1 = 6;
   lVar6 = 6;
   do {
@@ -11019,17 +11025,17 @@ void __thiscall GSaveSerialize<1>::SerializeType<actor_s>(GSaveSerialize<1> *thi
     plVar3 = (longlong *)((longlong)plVar3 + 4);
     lVar6 = lVar6 + -1;
   } while (lVar6 != 0);
-  plVar3 = &param_1->_padding_;
+  plVar3 = &obj->_padding_;
   lVar6 = 6;
   do {
     SerializeInternal(this,plVar3,4);
     plVar3 = (longlong *)((longlong)plVar3 + 4);
     lVar6 = lVar6 + -1;
   } while (lVar6 != 0);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  plVar3 = &param_1->_padding_;
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  plVar3 = &obj->_padding_;
   lVar6 = 0xd;
   do {
     SerializeInternal(this,(void *)((longlong)plVar3 + -4),4);
@@ -11037,96 +11043,96 @@ void __thiscall GSaveSerialize<1>::SerializeType<actor_s>(GSaveSerialize<1> *thi
     plVar3 = plVar3 + 1;
     lVar6 = lVar6 + -1;
   } while (lVar6 != 0);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  plVar3 = &param_1->_padding_;
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  plVar3 = &obj->_padding_;
   do {
     SerializeInternal(this,plVar3,4);
     plVar3 = (longlong *)((longlong)plVar3 + 4);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),2);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  plVar3 = &param_1->_padding_;
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),2);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  plVar3 = &obj->_padding_;
   do {
     SerializeInternal(this,plVar3,2);
     plVar3 = (longlong *)((longlong)plVar3 + 2);
     lVar4 = lVar4 + -1;
   } while (lVar4 != 0);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  pvVar2 = (void *)((longlong)&param_1->_padding_ + 4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  pvVar2 = (void *)((longlong)&obj->_padding_ + 4);
   do {
     SerializeInternal(this,pvVar2,0xc);
     pvVar2 = (void *)((longlong)pvVar2 + 0xc);
     lVar5 = lVar5 + -1;
   } while (lVar5 != 0);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),8);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  plVar3 = &param_1->_padding_;
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),8);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  plVar3 = &obj->_padding_;
   lVar1 = 2;
   do {
     SerializeInternal(this,plVar3 + -6,0x30);
@@ -11136,194 +11142,194 @@ void __thiscall GSaveSerialize<1>::SerializeType<actor_s>(GSaveSerialize<1> *thi
     plVar3 = plVar3 + 0xf;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,8);
-  SerializeInternal(this,&param_1->_padding_,8);
-  SerializeInternal(this,&param_1->_padding_,8);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,8);
-  plVar3 = &param_1->_padding_;
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,8);
+  SerializeInternal(this,&obj->_padding_,8);
+  SerializeInternal(this,&obj->_padding_,8);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,8);
+  plVar3 = &obj->_padding_;
   lVar1 = 0x32;
   do {
     SerializeInternal(this,plVar3,1);
     plVar3 = (longlong *)((longlong)plVar3 + 1);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->pSpeciesData,4);
-  SerializeInternal(this,&param_1->pPileUpActor,4);
-  SerializeInternal(this,&param_1->pPileUpEnt,4);
-  SerializeInternal(this,&param_1->pCloseEnt,4);
-  SerializeInternal(this,&param_1->talkToSpecies,4);
-  SerializeInternal(this,&param_1->properName,4);
-  SerializeInternal(this,&param_1->callsign,4);
-  SerializeInternal(this,&param_1->movePlaybackRate,4);
-  SerializeInternal(this,&param_1->moveAnimKnob,2);
-  SerializeInternal(this,&param_1->bDisablePlayerADSLOSCheck,1);
-  SerializeInternal(this,&param_1->clothType,1);
-  SerializeInternal(this,&param_1->bDrawOnCompass,1);
-  SerializeInternal(this,&param_1->inuse,1);
-  SerializeInternal(this,&param_1->pad,2);
-  SerializeInternal(this,&param_1->shieldHealth,4);
-  SerializeInternal(this,&param_1->timeLastCheckedPlayerVisibility,4);
-  SerializeInternal(this,&param_1->timeLastSeenByPlayer,4);
-  SerializeInternal(this,&param_1->charAnimState,2);
-  SerializeInternal(this,&(param_1->charAnimState).animState,2);
-  SerializeInternal(this,&(param_1->charAnimState).animEntry,2);
-  SerializeInternal(this,&(param_1->charAnimState).animAimRoot,2);
-  SerializeInternal(this,&(param_1->charAnimState).animTime,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->pSpeciesData,4);
+  SerializeInternal(this,&obj->pPileUpActor,4);
+  SerializeInternal(this,&obj->pPileUpEnt,4);
+  SerializeInternal(this,&obj->pCloseEnt,4);
+  SerializeInternal(this,&obj->talkToSpecies,4);
+  SerializeInternal(this,&obj->properName,4);
+  SerializeInternal(this,&obj->callsign,4);
+  SerializeInternal(this,&obj->movePlaybackRate,4);
+  SerializeInternal(this,&obj->moveAnimKnob,2);
+  SerializeInternal(this,&obj->bDisablePlayerADSLOSCheck,1);
+  SerializeInternal(this,&obj->clothType,1);
+  SerializeInternal(this,&obj->bDrawOnCompass,1);
+  SerializeInternal(this,&obj->inuse,1);
+  SerializeInternal(this,&obj->pad,2);
+  SerializeInternal(this,&obj->shieldHealth,4);
+  SerializeInternal(this,&obj->timeLastCheckedPlayerVisibility,4);
+  SerializeInternal(this,&obj->timeLastSeenByPlayer,4);
+  SerializeInternal(this,&obj->charAnimState,2);
+  SerializeInternal(this,&(obj->charAnimState).animState,2);
+  SerializeInternal(this,&(obj->charAnimState).animEntry,2);
+  SerializeInternal(this,&(obj->charAnimState).animAimRoot,2);
+  SerializeInternal(this,&(obj->charAnimState).animTime,4);
   return;
 }
 
@@ -11345,7 +11351,7 @@ void __thiscall GSaveSerialize<1>::SerializeType<actor_s>(GSaveSerialize<1> *thi
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall GSaveSerialize<3>::SerializeType<actor_s>(GSaveSerialize<3> *this,actor_s *param_1)
+void __thiscall GSaveSerialize<3>::SerializeType<actor_s>(GSaveSerialize<3> *this,actor_s *obj)
 
 {
   longlong lVar1;
@@ -11355,32 +11361,32 @@ void __thiscall GSaveSerialize<3>::SerializeType<actor_s>(GSaveSerialize<3> *thi
   longlong lVar5;
   longlong lVar6;
   
-  SerializeInternal(this,param_1,4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),8);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  pvVar2 = (void *)((longlong)&param_1->_padding_ + 4);
+  SerializeInternal(this,obj,4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),8);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  pvVar2 = (void *)((longlong)&obj->_padding_ + 4);
   lVar1 = 2;
   do {
     SerializeInternal(this,(void *)((longlong)pvVar2 + -4),4);
@@ -11391,124 +11397,124 @@ void __thiscall GSaveSerialize<3>::SerializeType<actor_s>(GSaveSerialize<3> *thi
     pvVar2 = (void *)((longlong)pvVar2 + 0x18);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  pvVar2 = (void *)((longlong)&param_1->_padding_ + 4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,1);
+  pvVar2 = (void *)((longlong)&obj->_padding_ + 4);
   lVar1 = 3;
   do {
     SerializeInternal(this,(void *)((longlong)pvVar2 + -0xc),0xc);
@@ -11523,85 +11529,85 @@ void __thiscall GSaveSerialize<3>::SerializeType<actor_s>(GSaveSerialize<3> *thi
     pvVar2 = (void *)((longlong)pvVar2 + 0x38);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  plVar3 = &param_1->_padding_;
+  plVar3 = &obj->_padding_;
   lVar1 = 0x10;
   do {
     SerializeInternal(this,plVar3,0xc);
     plVar3 = (longlong *)((longlong)plVar3 + 0xc);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  plVar3 = &param_1->_padding_;
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  plVar3 = &obj->_padding_;
   lVar1 = 4;
   do {
     SerializeInternal(this,plVar3 + -1,4);
@@ -11612,119 +11618,119 @@ void __thiscall GSaveSerialize<3>::SerializeType<actor_s>(GSaveSerialize<3> *thi
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   lVar5 = 10;
-  plVar3 = &param_1->_padding_;
+  plVar3 = &obj->_padding_;
   lVar1 = 10;
   do {
     SerializeInternal(this,plVar3,2);
     plVar3 = (longlong *)((longlong)plVar3 + 2);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),2);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),2);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),2);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),2);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),2);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),2);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
   lVar4 = 0x20;
-  plVar3 = &param_1->_padding_;
+  plVar3 = &obj->_padding_;
   lVar1 = 0x20;
   do {
     SerializeInternal(this,plVar3,2);
     plVar3 = (longlong *)((longlong)plVar3 + 2);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  plVar3 = &param_1->_padding_;
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  plVar3 = &obj->_padding_;
   lVar1 = 6;
   lVar6 = 6;
   do {
@@ -11732,17 +11738,17 @@ void __thiscall GSaveSerialize<3>::SerializeType<actor_s>(GSaveSerialize<3> *thi
     plVar3 = (longlong *)((longlong)plVar3 + 4);
     lVar6 = lVar6 + -1;
   } while (lVar6 != 0);
-  plVar3 = &param_1->_padding_;
+  plVar3 = &obj->_padding_;
   lVar6 = 6;
   do {
     SerializeInternal(this,plVar3,4);
     plVar3 = (longlong *)((longlong)plVar3 + 4);
     lVar6 = lVar6 + -1;
   } while (lVar6 != 0);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  plVar3 = &param_1->_padding_;
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  plVar3 = &obj->_padding_;
   lVar6 = 0xd;
   do {
     SerializeInternal(this,(void *)((longlong)plVar3 + -4),4);
@@ -11750,96 +11756,96 @@ void __thiscall GSaveSerialize<3>::SerializeType<actor_s>(GSaveSerialize<3> *thi
     plVar3 = plVar3 + 1;
     lVar6 = lVar6 + -1;
   } while (lVar6 != 0);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  plVar3 = &param_1->_padding_;
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  plVar3 = &obj->_padding_;
   do {
     SerializeInternal(this,plVar3,4);
     plVar3 = (longlong *)((longlong)plVar3 + 4);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),2);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  plVar3 = &param_1->_padding_;
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),2);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  plVar3 = &obj->_padding_;
   do {
     SerializeInternal(this,plVar3,2);
     plVar3 = (longlong *)((longlong)plVar3 + 2);
     lVar4 = lVar4 + -1;
   } while (lVar4 != 0);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  pvVar2 = (void *)((longlong)&param_1->_padding_ + 4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  pvVar2 = (void *)((longlong)&obj->_padding_ + 4);
   do {
     SerializeInternal(this,pvVar2,0xc);
     pvVar2 = (void *)((longlong)pvVar2 + 0xc);
     lVar5 = lVar5 + -1;
   } while (lVar5 != 0);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),8);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  plVar3 = &param_1->_padding_;
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),8);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  plVar3 = &obj->_padding_;
   lVar1 = 2;
   do {
     SerializeInternal(this,plVar3 + -6,0x30);
@@ -11849,194 +11855,194 @@ void __thiscall GSaveSerialize<3>::SerializeType<actor_s>(GSaveSerialize<3> *thi
     plVar3 = plVar3 + 0xf;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),0xc);
-  SerializeInternal(this,&param_1->_padding_,8);
-  SerializeInternal(this,&param_1->_padding_,8);
-  SerializeInternal(this,&param_1->_padding_,8);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,2);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,0xc);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 1),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 2),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 3),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 5),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 6),1);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 7),1);
-  SerializeInternal(this,&param_1->_padding_,4);
-  SerializeInternal(this,&param_1->_padding_,8);
-  plVar3 = &param_1->_padding_;
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),0xc);
+  SerializeInternal(this,&obj->_padding_,8);
+  SerializeInternal(this,&obj->_padding_,8);
+  SerializeInternal(this,&obj->_padding_,8);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,2);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,0xc);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 1),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 2),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 3),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 5),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 6),1);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 7),1);
+  SerializeInternal(this,&obj->_padding_,4);
+  SerializeInternal(this,&obj->_padding_,8);
+  plVar3 = &obj->_padding_;
   lVar1 = 0x32;
   do {
     SerializeInternal(this,plVar3,1);
     plVar3 = (longlong *)((longlong)plVar3 + 1);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  SerializeInternal(this,(void *)((longlong)&param_1->_padding_ + 4),4);
-  SerializeInternal(this,&param_1->pSpeciesData,4);
-  SerializeInternal(this,&param_1->pPileUpActor,4);
-  SerializeInternal(this,&param_1->pPileUpEnt,4);
-  SerializeInternal(this,&param_1->pCloseEnt,4);
-  SerializeInternal(this,&param_1->talkToSpecies,4);
-  SerializeInternal(this,&param_1->properName,4);
-  SerializeInternal(this,&param_1->callsign,4);
-  SerializeInternal(this,&param_1->movePlaybackRate,4);
-  SerializeInternal(this,&param_1->moveAnimKnob,2);
-  SerializeInternal(this,&param_1->bDisablePlayerADSLOSCheck,1);
-  SerializeInternal(this,&param_1->clothType,1);
-  SerializeInternal(this,&param_1->bDrawOnCompass,1);
-  SerializeInternal(this,&param_1->inuse,1);
-  SerializeInternal(this,&param_1->pad,2);
-  SerializeInternal(this,&param_1->shieldHealth,4);
-  SerializeInternal(this,&param_1->timeLastCheckedPlayerVisibility,4);
-  SerializeInternal(this,&param_1->timeLastSeenByPlayer,4);
-  SerializeInternal(this,&param_1->charAnimState,2);
-  SerializeInternal(this,&(param_1->charAnimState).animState,2);
-  SerializeInternal(this,&(param_1->charAnimState).animEntry,2);
-  SerializeInternal(this,&(param_1->charAnimState).animAimRoot,2);
-  SerializeInternal(this,&(param_1->charAnimState).animTime,4);
+  SerializeInternal(this,(void *)((longlong)&obj->_padding_ + 4),4);
+  SerializeInternal(this,&obj->pSpeciesData,4);
+  SerializeInternal(this,&obj->pPileUpActor,4);
+  SerializeInternal(this,&obj->pPileUpEnt,4);
+  SerializeInternal(this,&obj->pCloseEnt,4);
+  SerializeInternal(this,&obj->talkToSpecies,4);
+  SerializeInternal(this,&obj->properName,4);
+  SerializeInternal(this,&obj->callsign,4);
+  SerializeInternal(this,&obj->movePlaybackRate,4);
+  SerializeInternal(this,&obj->moveAnimKnob,2);
+  SerializeInternal(this,&obj->bDisablePlayerADSLOSCheck,1);
+  SerializeInternal(this,&obj->clothType,1);
+  SerializeInternal(this,&obj->bDrawOnCompass,1);
+  SerializeInternal(this,&obj->inuse,1);
+  SerializeInternal(this,&obj->pad,2);
+  SerializeInternal(this,&obj->shieldHealth,4);
+  SerializeInternal(this,&obj->timeLastCheckedPlayerVisibility,4);
+  SerializeInternal(this,&obj->timeLastSeenByPlayer,4);
+  SerializeInternal(this,&obj->charAnimState,2);
+  SerializeInternal(this,&(obj->charAnimState).animState,2);
+  SerializeInternal(this,&(obj->charAnimState).animEntry,2);
+  SerializeInternal(this,&(obj->charAnimState).animAimRoot,2);
+  SerializeInternal(this,&(obj->charAnimState).animTime,4);
   return;
 }
 
@@ -12046,82 +12052,41 @@ void __thiscall GSaveSerialize<3>::SerializeType<actor_s>(GSaveSerialize<3> *thi
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
 void __thiscall
-GSaveSerialize<2>::SerializeType<DamageParts>(GSaveSerialize<2> *this,DamageParts *param_1)
+GSaveSerialize<2>::SerializeType<DamageParts>(GSaveSerialize<2> *this,DamageParts *obj)
 
 {
   int *piVar1;
   longlong lVar2;
-  int *piVar3;
+  int *p;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
   
-  MemFile_WriteData(this->m_memFile,4,param_1);
+  MemFile_WriteData(this->m_memFile,4,obj);
+  lVar3 = 10;
+  piVar1 = &obj->m_damageParts[0].m_maxPartHealth;
   lVar4 = 10;
-  piVar1 = &param_1->m_damageParts[0].m_maxPartHealth;
-  lVar5 = 10;
   do {
     MemFile_WriteData(this->m_memFile,4,(DamagePart *)(piVar1 + -0xc));
-    piVar3 = piVar1 + -10;
+    p = piVar1 + -10;
     lVar2 = 2;
     do {
-      MemFile_WriteData(this->m_memFile,4,(SubPart *)(piVar3 + -1));
-      MemFile_WriteData(this->m_memFile,4,piVar3);
-      MemFile_WriteData(this->m_memFile,4,piVar3 + 1);
-      MemFile_WriteData(this->m_memFile,4,piVar3 + 2);
-      MemFile_WriteData(this->m_memFile,4,piVar3 + 3);
-      piVar3 = piVar3 + 5;
+      MemFile_WriteData(this->m_memFile,4,(SubPart *)(p + -1));
+      MemFile_WriteData(this->m_memFile,4,p);
+      MemFile_WriteData(this->m_memFile,4,p + 1);
+      MemFile_WriteData(this->m_memFile,4,p + 2);
+      MemFile_WriteData(this->m_memFile,4,p + 3);
+      p = p + 5;
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
     MemFile_WriteData(this->m_memFile,4,piVar1 + -1);
     MemFile_WriteData(this->m_memFile,4,piVar1);
     MemFile_WriteData(this->m_memFile,4,piVar1 + 1);
     piVar1 = piVar1 + 0xe;
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
-  MemFile_WriteData(this->m_memFile,4,&param_1->m_damagePartsCount);
-  piVar1 = &param_1->m_damagePartNotifies[0].m_attackerEntNum;
-  lVar5 = 10;
-  do {
-    MemFile_WriteData(this->m_memFile,4,(DamageParams *)(piVar1 + -1));
-    MemFile_WriteData(this->m_memFile,4,piVar1);
-    MemFile_WriteData(this->m_memFile,4,piVar1 + 1);
-    MemFile_WriteData(this->m_memFile,4,piVar1 + 2);
-    MemFile_WriteData(this->m_memFile,4,piVar1 + 3);
-    MemFile_WriteData(this->m_memFile,0xc,(vec3_t *)(piVar1 + 4));
-    MemFile_WriteData(this->m_memFile,0xc,(vec3_t *)(piVar1 + 7));
-    MemFile_WriteData(this->m_memFile,4,piVar1 + 10);
-    MemFile_WriteData(this->m_memFile,4,piVar1 + 0xb);
-    MemFile_WriteData(this->m_memFile,4,piVar1 + 0xc);
-    MemFile_WriteData(this->m_memFile,4,piVar1 + 0xd);
-    MemFile_WriteData(this->m_memFile,1,piVar1 + 0x1d);
-    MemFile_WriteData(this->m_memFile,1,(bool *)((longlong)piVar1 + 0x75));
-    MemFile_WriteData(this->m_memFile,4,piVar1 + 0x1e);
-    MemFile_WriteData(this->m_memFile,4,piVar1 + 0x1f);
-    piVar1 = piVar1 + 0x21;
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
-  piVar1 = &param_1->m_damageSubPartNotifies[0].m_attackerEntNum;
-  lVar5 = 0x14;
-  do {
-    MemFile_WriteData(this->m_memFile,4,(DamageParams *)(piVar1 + -1));
-    MemFile_WriteData(this->m_memFile,4,piVar1);
-    MemFile_WriteData(this->m_memFile,4,piVar1 + 1);
-    MemFile_WriteData(this->m_memFile,4,piVar1 + 2);
-    MemFile_WriteData(this->m_memFile,4,piVar1 + 3);
-    MemFile_WriteData(this->m_memFile,0xc,(vec3_t *)(piVar1 + 4));
-    MemFile_WriteData(this->m_memFile,0xc,(vec3_t *)(piVar1 + 7));
-    MemFile_WriteData(this->m_memFile,4,piVar1 + 10);
-    MemFile_WriteData(this->m_memFile,4,piVar1 + 0xb);
-    MemFile_WriteData(this->m_memFile,4,piVar1 + 0xc);
-    MemFile_WriteData(this->m_memFile,4,piVar1 + 0xd);
-    MemFile_WriteData(this->m_memFile,1,piVar1 + 0x1d);
-    MemFile_WriteData(this->m_memFile,1,(bool *)((longlong)piVar1 + 0x75));
-    MemFile_WriteData(this->m_memFile,4,piVar1 + 0x1e);
-    MemFile_WriteData(this->m_memFile,4,piVar1 + 0x1f);
-    piVar1 = piVar1 + 0x21;
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
-  piVar1 = &param_1->m_damageSubPartDamageNotifies[0].m_attackerEntNum;
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
+  MemFile_WriteData(this->m_memFile,4,&obj->m_damagePartsCount);
+  piVar1 = &obj->m_damagePartNotifies[0].m_attackerEntNum;
+  lVar4 = 10;
   do {
     MemFile_WriteData(this->m_memFile,4,(DamageParams *)(piVar1 + -1));
     MemFile_WriteData(this->m_memFile,4,piVar1);
@@ -12141,7 +12106,48 @@ GSaveSerialize<2>::SerializeType<DamageParts>(GSaveSerialize<2> *this,DamagePart
     piVar1 = piVar1 + 0x21;
     lVar4 = lVar4 + -1;
   } while (lVar4 != 0);
-  MemFile_WriteData(this->m_memFile,4,&param_1->m_nextSubPartDamageNotify);
+  piVar1 = &obj->m_damageSubPartNotifies[0].m_attackerEntNum;
+  lVar4 = 0x14;
+  do {
+    MemFile_WriteData(this->m_memFile,4,(DamageParams *)(piVar1 + -1));
+    MemFile_WriteData(this->m_memFile,4,piVar1);
+    MemFile_WriteData(this->m_memFile,4,piVar1 + 1);
+    MemFile_WriteData(this->m_memFile,4,piVar1 + 2);
+    MemFile_WriteData(this->m_memFile,4,piVar1 + 3);
+    MemFile_WriteData(this->m_memFile,0xc,(vec3_t *)(piVar1 + 4));
+    MemFile_WriteData(this->m_memFile,0xc,(vec3_t *)(piVar1 + 7));
+    MemFile_WriteData(this->m_memFile,4,piVar1 + 10);
+    MemFile_WriteData(this->m_memFile,4,piVar1 + 0xb);
+    MemFile_WriteData(this->m_memFile,4,piVar1 + 0xc);
+    MemFile_WriteData(this->m_memFile,4,piVar1 + 0xd);
+    MemFile_WriteData(this->m_memFile,1,piVar1 + 0x1d);
+    MemFile_WriteData(this->m_memFile,1,(bool *)((longlong)piVar1 + 0x75));
+    MemFile_WriteData(this->m_memFile,4,piVar1 + 0x1e);
+    MemFile_WriteData(this->m_memFile,4,piVar1 + 0x1f);
+    piVar1 = piVar1 + 0x21;
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
+  piVar1 = &obj->m_damageSubPartDamageNotifies[0].m_attackerEntNum;
+  do {
+    MemFile_WriteData(this->m_memFile,4,(DamageParams *)(piVar1 + -1));
+    MemFile_WriteData(this->m_memFile,4,piVar1);
+    MemFile_WriteData(this->m_memFile,4,piVar1 + 1);
+    MemFile_WriteData(this->m_memFile,4,piVar1 + 2);
+    MemFile_WriteData(this->m_memFile,4,piVar1 + 3);
+    MemFile_WriteData(this->m_memFile,0xc,(vec3_t *)(piVar1 + 4));
+    MemFile_WriteData(this->m_memFile,0xc,(vec3_t *)(piVar1 + 7));
+    MemFile_WriteData(this->m_memFile,4,piVar1 + 10);
+    MemFile_WriteData(this->m_memFile,4,piVar1 + 0xb);
+    MemFile_WriteData(this->m_memFile,4,piVar1 + 0xc);
+    MemFile_WriteData(this->m_memFile,4,piVar1 + 0xd);
+    MemFile_WriteData(this->m_memFile,1,piVar1 + 0x1d);
+    MemFile_WriteData(this->m_memFile,1,(bool *)((longlong)piVar1 + 0x75));
+    MemFile_WriteData(this->m_memFile,4,piVar1 + 0x1e);
+    MemFile_WriteData(this->m_memFile,4,piVar1 + 0x1f);
+    piVar1 = piVar1 + 0x21;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  MemFile_WriteData(this->m_memFile,4,&obj->m_nextSubPartDamageNotify);
   return;
 }
 
@@ -12151,82 +12157,41 @@ GSaveSerialize<2>::SerializeType<DamageParts>(GSaveSerialize<2> *this,DamagePart
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
 void __thiscall
-GSaveSerialize<0>::SerializeType<DamageParts>(GSaveSerialize<0> *this,DamageParts *param_1)
+GSaveSerialize<0>::SerializeType<DamageParts>(GSaveSerialize<0> *this,DamageParts *obj)
 
 {
   int *piVar1;
   longlong lVar2;
-  int *piVar3;
+  int *p;
+  longlong lVar3;
   longlong lVar4;
-  longlong lVar5;
   
-  MemFile_ReadData(this->m_memFile,4,param_1);
+  MemFile_ReadData(this->m_memFile,4,obj);
+  lVar3 = 10;
+  piVar1 = &obj->m_damageParts[0].m_maxPartHealth;
   lVar4 = 10;
-  piVar1 = &param_1->m_damageParts[0].m_maxPartHealth;
-  lVar5 = 10;
   do {
     MemFile_ReadData(this->m_memFile,4,(DamagePart *)(piVar1 + -0xc));
-    piVar3 = piVar1 + -10;
+    p = piVar1 + -10;
     lVar2 = 2;
     do {
-      MemFile_ReadData(this->m_memFile,4,(SubPart *)(piVar3 + -1));
-      MemFile_ReadData(this->m_memFile,4,piVar3);
-      MemFile_ReadData(this->m_memFile,4,piVar3 + 1);
-      MemFile_ReadData(this->m_memFile,4,piVar3 + 2);
-      MemFile_ReadData(this->m_memFile,4,piVar3 + 3);
-      piVar3 = piVar3 + 5;
+      MemFile_ReadData(this->m_memFile,4,(SubPart *)(p + -1));
+      MemFile_ReadData(this->m_memFile,4,p);
+      MemFile_ReadData(this->m_memFile,4,p + 1);
+      MemFile_ReadData(this->m_memFile,4,p + 2);
+      MemFile_ReadData(this->m_memFile,4,p + 3);
+      p = p + 5;
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
     MemFile_ReadData(this->m_memFile,4,piVar1 + -1);
     MemFile_ReadData(this->m_memFile,4,piVar1);
     MemFile_ReadData(this->m_memFile,4,piVar1 + 1);
     piVar1 = piVar1 + 0xe;
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
-  MemFile_ReadData(this->m_memFile,4,&param_1->m_damagePartsCount);
-  piVar1 = &param_1->m_damagePartNotifies[0].m_attackerEntNum;
-  lVar5 = 10;
-  do {
-    MemFile_ReadData(this->m_memFile,4,(DamageParams *)(piVar1 + -1));
-    MemFile_ReadData(this->m_memFile,4,piVar1);
-    MemFile_ReadData(this->m_memFile,4,piVar1 + 1);
-    MemFile_ReadData(this->m_memFile,4,piVar1 + 2);
-    MemFile_ReadData(this->m_memFile,4,piVar1 + 3);
-    MemFile_ReadData(this->m_memFile,0xc,(vec3_t *)(piVar1 + 4));
-    MemFile_ReadData(this->m_memFile,0xc,(vec3_t *)(piVar1 + 7));
-    MemFile_ReadData(this->m_memFile,4,piVar1 + 10);
-    MemFile_ReadData(this->m_memFile,4,piVar1 + 0xb);
-    MemFile_ReadData(this->m_memFile,4,piVar1 + 0xc);
-    MemFile_ReadData(this->m_memFile,4,piVar1 + 0xd);
-    MemFile_ReadData(this->m_memFile,1,piVar1 + 0x1d);
-    MemFile_ReadData(this->m_memFile,1,(bool *)((longlong)piVar1 + 0x75));
-    MemFile_ReadData(this->m_memFile,4,piVar1 + 0x1e);
-    MemFile_ReadData(this->m_memFile,4,piVar1 + 0x1f);
-    piVar1 = piVar1 + 0x21;
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
-  piVar1 = &param_1->m_damageSubPartNotifies[0].m_attackerEntNum;
-  lVar5 = 0x14;
-  do {
-    MemFile_ReadData(this->m_memFile,4,(DamageParams *)(piVar1 + -1));
-    MemFile_ReadData(this->m_memFile,4,piVar1);
-    MemFile_ReadData(this->m_memFile,4,piVar1 + 1);
-    MemFile_ReadData(this->m_memFile,4,piVar1 + 2);
-    MemFile_ReadData(this->m_memFile,4,piVar1 + 3);
-    MemFile_ReadData(this->m_memFile,0xc,(vec3_t *)(piVar1 + 4));
-    MemFile_ReadData(this->m_memFile,0xc,(vec3_t *)(piVar1 + 7));
-    MemFile_ReadData(this->m_memFile,4,piVar1 + 10);
-    MemFile_ReadData(this->m_memFile,4,piVar1 + 0xb);
-    MemFile_ReadData(this->m_memFile,4,piVar1 + 0xc);
-    MemFile_ReadData(this->m_memFile,4,piVar1 + 0xd);
-    MemFile_ReadData(this->m_memFile,1,piVar1 + 0x1d);
-    MemFile_ReadData(this->m_memFile,1,(bool *)((longlong)piVar1 + 0x75));
-    MemFile_ReadData(this->m_memFile,4,piVar1 + 0x1e);
-    MemFile_ReadData(this->m_memFile,4,piVar1 + 0x1f);
-    piVar1 = piVar1 + 0x21;
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
-  piVar1 = &param_1->m_damageSubPartDamageNotifies[0].m_attackerEntNum;
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
+  MemFile_ReadData(this->m_memFile,4,&obj->m_damagePartsCount);
+  piVar1 = &obj->m_damagePartNotifies[0].m_attackerEntNum;
+  lVar4 = 10;
   do {
     MemFile_ReadData(this->m_memFile,4,(DamageParams *)(piVar1 + -1));
     MemFile_ReadData(this->m_memFile,4,piVar1);
@@ -12246,7 +12211,48 @@ GSaveSerialize<0>::SerializeType<DamageParts>(GSaveSerialize<0> *this,DamagePart
     piVar1 = piVar1 + 0x21;
     lVar4 = lVar4 + -1;
   } while (lVar4 != 0);
-  MemFile_ReadData(this->m_memFile,4,&param_1->m_nextSubPartDamageNotify);
+  piVar1 = &obj->m_damageSubPartNotifies[0].m_attackerEntNum;
+  lVar4 = 0x14;
+  do {
+    MemFile_ReadData(this->m_memFile,4,(DamageParams *)(piVar1 + -1));
+    MemFile_ReadData(this->m_memFile,4,piVar1);
+    MemFile_ReadData(this->m_memFile,4,piVar1 + 1);
+    MemFile_ReadData(this->m_memFile,4,piVar1 + 2);
+    MemFile_ReadData(this->m_memFile,4,piVar1 + 3);
+    MemFile_ReadData(this->m_memFile,0xc,(vec3_t *)(piVar1 + 4));
+    MemFile_ReadData(this->m_memFile,0xc,(vec3_t *)(piVar1 + 7));
+    MemFile_ReadData(this->m_memFile,4,piVar1 + 10);
+    MemFile_ReadData(this->m_memFile,4,piVar1 + 0xb);
+    MemFile_ReadData(this->m_memFile,4,piVar1 + 0xc);
+    MemFile_ReadData(this->m_memFile,4,piVar1 + 0xd);
+    MemFile_ReadData(this->m_memFile,1,piVar1 + 0x1d);
+    MemFile_ReadData(this->m_memFile,1,(bool *)((longlong)piVar1 + 0x75));
+    MemFile_ReadData(this->m_memFile,4,piVar1 + 0x1e);
+    MemFile_ReadData(this->m_memFile,4,piVar1 + 0x1f);
+    piVar1 = piVar1 + 0x21;
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
+  piVar1 = &obj->m_damageSubPartDamageNotifies[0].m_attackerEntNum;
+  do {
+    MemFile_ReadData(this->m_memFile,4,(DamageParams *)(piVar1 + -1));
+    MemFile_ReadData(this->m_memFile,4,piVar1);
+    MemFile_ReadData(this->m_memFile,4,piVar1 + 1);
+    MemFile_ReadData(this->m_memFile,4,piVar1 + 2);
+    MemFile_ReadData(this->m_memFile,4,piVar1 + 3);
+    MemFile_ReadData(this->m_memFile,0xc,(vec3_t *)(piVar1 + 4));
+    MemFile_ReadData(this->m_memFile,0xc,(vec3_t *)(piVar1 + 7));
+    MemFile_ReadData(this->m_memFile,4,piVar1 + 10);
+    MemFile_ReadData(this->m_memFile,4,piVar1 + 0xb);
+    MemFile_ReadData(this->m_memFile,4,piVar1 + 0xc);
+    MemFile_ReadData(this->m_memFile,4,piVar1 + 0xd);
+    MemFile_ReadData(this->m_memFile,1,piVar1 + 0x1d);
+    MemFile_ReadData(this->m_memFile,1,(bool *)((longlong)piVar1 + 0x75));
+    MemFile_ReadData(this->m_memFile,4,piVar1 + 0x1e);
+    MemFile_ReadData(this->m_memFile,4,piVar1 + 0x1f);
+    piVar1 = piVar1 + 0x21;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
+  MemFile_ReadData(this->m_memFile,4,&obj->m_nextSubPartDamageNotify);
   return;
 }
 
@@ -12274,16 +12280,16 @@ void __thiscall GSaveSerialize<2>::SerializeType<Vehicle>(GSaveSerialize<2> *thi
   longlong lVar1;
   longlong lVar2;
   float *pfVar3;
-  vec3_t *pvVar4;
-  int *piVar5;
-  char (*pacVar6) [64];
-  scr_string_t *psVar7;
-  longlong lVar8;
+  vec3_t *p;
+  int *piVar4;
+  char (*data) [64];
+  scr_string_t *psVar5;
+  longlong lVar6;
   
   MemFile_WriteData(this->m_memFile,4,param_1);
   MemFile_WriteData(this->m_memFile,4,&param_1->drivingState);
   MemFile_WriteData(this->m_memFile,4,&param_1->transMode);
-  lVar8 = 2;
+  lVar6 = 2;
   MemFile_WriteData(this->m_memFile,2,&param_1->pathPos);
   MemFile_WriteData(this->m_memFile,2,&(param_1->pathPos).flags);
   MemFile_WriteData(this->m_memFile,4,&(param_1->pathPos).frac);
@@ -12294,25 +12300,25 @@ void __thiscall GSaveSerialize<2>::SerializeType<Vehicle>(GSaveSerialize<2> *thi
   MemFile_WriteData(this->m_memFile,0xc,&(param_1->pathPos).angles);
   MemFile_WriteData(this->m_memFile,0xc,&(param_1->pathPos).lookPos);
   MemFile_WriteData(this->m_memFile,0xc,&(param_1->pathPos).driftOffset);
-  psVar7 = &(param_1->pathPos).switchNode[0].target;
+  psVar5 = &(param_1->pathPos).switchNode[0].target;
   lVar1 = 2;
   do {
-    MemFile_WriteData(this->m_memFile,4,(VehiclePathNode *)(psVar7 + -1));
-    MemFile_WriteData(this->m_memFile,4,psVar7);
-    MemFile_WriteData(this->m_memFile,4,psVar7 + 1);
-    MemFile_WriteData(this->m_memFile,4,psVar7 + 2);
-    MemFile_WriteData(this->m_memFile,2,psVar7 + 3);
-    MemFile_WriteData(this->m_memFile,2,(short *)((longlong)psVar7 + 0xe));
-    MemFile_WriteData(this->m_memFile,4,psVar7 + 4);
-    MemFile_WriteData(this->m_memFile,4,psVar7 + 5);
-    MemFile_WriteData(this->m_memFile,0xc,(vec3_t *)(psVar7 + 6));
-    MemFile_WriteData(this->m_memFile,0xc,(vec3_t *)(psVar7 + 9));
-    MemFile_WriteData(this->m_memFile,0xc,(vec3_t *)(psVar7 + 0xc));
-    MemFile_WriteData(this->m_memFile,4,psVar7 + 0xf);
-    MemFile_WriteData(this->m_memFile,2,psVar7 + 0x10);
-    MemFile_WriteData(this->m_memFile,2,(short *)((longlong)psVar7 + 0x42));
-    MemFile_WriteData(this->m_memFile,2,psVar7 + 0x11);
-    psVar7 = psVar7 + 0x13;
+    MemFile_WriteData(this->m_memFile,4,(VehiclePathNode *)(psVar5 + -1));
+    MemFile_WriteData(this->m_memFile,4,psVar5);
+    MemFile_WriteData(this->m_memFile,4,psVar5 + 1);
+    MemFile_WriteData(this->m_memFile,4,psVar5 + 2);
+    MemFile_WriteData(this->m_memFile,2,psVar5 + 3);
+    MemFile_WriteData(this->m_memFile,2,(short *)((longlong)psVar5 + 0xe));
+    MemFile_WriteData(this->m_memFile,4,psVar5 + 4);
+    MemFile_WriteData(this->m_memFile,4,psVar5 + 5);
+    MemFile_WriteData(this->m_memFile,0xc,(vec3_t *)(psVar5 + 6));
+    MemFile_WriteData(this->m_memFile,0xc,(vec3_t *)(psVar5 + 9));
+    MemFile_WriteData(this->m_memFile,0xc,(vec3_t *)(psVar5 + 0xc));
+    MemFile_WriteData(this->m_memFile,4,psVar5 + 0xf);
+    MemFile_WriteData(this->m_memFile,2,psVar5 + 0x10);
+    MemFile_WriteData(this->m_memFile,2,(short *)((longlong)psVar5 + 0x42));
+    MemFile_WriteData(this->m_memFile,2,psVar5 + 0x11);
+    psVar5 = psVar5 + 0x13;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_WriteData(this->m_memFile,4,&param_1->pathDir);
@@ -12343,11 +12349,11 @@ void __thiscall GSaveSerialize<2>::SerializeType<Vehicle>(GSaveSerialize<2> *thi
     pfVar3 = pfVar3 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  piVar5 = (param_1->phys).wheelSurfType;
+  piVar4 = (param_1->phys).wheelSurfType;
   lVar1 = 0xc;
   do {
-    MemFile_WriteData(this->m_memFile,4,piVar5);
-    piVar5 = piVar5 + 1;
+    MemFile_WriteData(this->m_memFile,4,piVar4);
+    piVar4 = piVar4 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   pfVar3 = (param_1->phys).wheelCompression;
@@ -12405,11 +12411,11 @@ void __thiscall GSaveSerialize<2>::SerializeType<Vehicle>(GSaveSerialize<2> *thi
   MemFile_WriteData(this->m_memFile,4,&(param_1->heliPathPos).droneMoveState);
   MemFile_WriteData(this->m_memFile,0xc,&(param_1->heliPathPos).droneOffset);
   MemFile_WriteData(this->m_memFile,0xc,&(param_1->heliPathPos).droneMovePos);
-  pvVar4 = (param_1->heliPathPos).droneNavPath;
+  p = (param_1->heliPathPos).droneNavPath;
   lVar1 = 0x20;
   do {
-    MemFile_WriteData(this->m_memFile,0xc,pvVar4);
-    pvVar4 = pvVar4 + 1;
+    MemFile_WriteData(this->m_memFile,0xc,p);
+    p = p + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_WriteData(this->m_memFile,4,&(param_1->heliPathPos).numDroneNavPathNodes);
@@ -12506,18 +12512,18 @@ void __thiscall GSaveSerialize<2>::SerializeType<Vehicle>(GSaveSerialize<2> *thi
   SerializeInternal(this,&(param_1->boneIndex).camera,4);
   SerializeInternal(this,&(param_1->boneIndex).turretBaseLeft,4);
   SerializeInternal(this,&(param_1->boneIndex).turretBaseRight,4);
-  piVar5 = (param_1->boneIndex).flash;
+  piVar4 = (param_1->boneIndex).flash;
   lVar1 = 2;
   do {
-    SerializeInternal(this,piVar5,4);
-    piVar5 = piVar5 + 1;
+    SerializeInternal(this,piVar4,4);
+    piVar4 = piVar4 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  piVar5 = (param_1->boneIndex).wheel;
+  piVar4 = (param_1->boneIndex).wheel;
   lVar1 = 0xc;
   do {
-    SerializeInternal(this,piVar5,4);
-    piVar5 = piVar5 + 1;
+    SerializeInternal(this,piVar4,4);
+    piVar4 = piVar4 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   SerializeInternal(this,&param_1->trophyAmmo,4);
@@ -12528,34 +12534,34 @@ void __thiscall GSaveSerialize<2>::SerializeType<Vehicle>(GSaveSerialize<2> *thi
   SerializeInternal(this,&param_1->droneTarget,4);
   SerializeInternal(this,&param_1->isMultiStage,4);
   SerializeInternal(this,&param_1->isDeathStage,4);
-  psVar7 = &param_1->usableScriptableParts[0].partName;
+  psVar5 = &param_1->usableScriptableParts[0].partName;
   lVar1 = 10;
   do {
-    SerializeInternal(this,(VehicleUsableParts *)(psVar7 + -1),2);
-    SerializeInternal(this,psVar7,4);
-    psVar7 = psVar7 + 2;
+    SerializeInternal(this,(VehicleUsableParts *)(psVar5 + -1),2);
+    SerializeInternal(this,psVar5,4);
+    psVar5 = psVar5 + 2;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   SerializeInternal(this,&param_1->usableScriptablePartCount,1);
   SerializeInternal(this,&param_1->vehicleAnimInfo,4);
   SerializeInternal(this,&(param_1->vehicleAnimInfo).m_animInfo.field1_0x4,4);
-  pacVar6 = (param_1->vehicleAnimInfo).m_attachModels;
+  data = (param_1->vehicleAnimInfo).m_attachModels;
   lVar1 = 2;
   do {
     lVar2 = 0x40;
     do {
-      SerializeInternal(this,pacVar6,1);
-      pacVar6 = (char (*) [64])(*pacVar6 + 1);
+      SerializeInternal(this,data,1);
+      data = (char (*) [64])(*data + 1);
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  psVar7 = (param_1->vehicleAnimInfo).m_attachTags;
+  psVar5 = (param_1->vehicleAnimInfo).m_attachTags;
   do {
-    SerializeInternal(this,psVar7,4);
-    psVar7 = psVar7 + 1;
-    lVar8 = lVar8 + -1;
-  } while (lVar8 != 0);
+    SerializeInternal(this,psVar5,4);
+    psVar5 = psVar5 + 1;
+    lVar6 = lVar6 + -1;
+  } while (lVar6 != 0);
   SerializeInternal(this,&(param_1->vehicleAnimInfo).m_dobjDirty,1);
   SerializeInternal(this,&(param_1->vehicleAnimInfo).m_deltaTime,4);
   SerializeInternal(this,&(param_1->vehicleAnimInfo).m_hasPlayerState,1);
@@ -12609,16 +12615,16 @@ void __thiscall GSaveSerialize<0>::SerializeType<Vehicle>(GSaveSerialize<0> *thi
   longlong lVar1;
   longlong lVar2;
   float *pfVar3;
-  vec3_t *pvVar4;
-  int *piVar5;
-  char (*pacVar6) [64];
-  scr_string_t *psVar7;
-  longlong lVar8;
+  vec3_t *p;
+  int *piVar4;
+  char (*data) [64];
+  scr_string_t *psVar5;
+  longlong lVar6;
   
   MemFile_ReadData(this->m_memFile,4,param_1);
   MemFile_ReadData(this->m_memFile,4,&param_1->drivingState);
   MemFile_ReadData(this->m_memFile,4,&param_1->transMode);
-  lVar8 = 2;
+  lVar6 = 2;
   MemFile_ReadData(this->m_memFile,2,&param_1->pathPos);
   MemFile_ReadData(this->m_memFile,2,&(param_1->pathPos).flags);
   MemFile_ReadData(this->m_memFile,4,&(param_1->pathPos).frac);
@@ -12629,25 +12635,25 @@ void __thiscall GSaveSerialize<0>::SerializeType<Vehicle>(GSaveSerialize<0> *thi
   MemFile_ReadData(this->m_memFile,0xc,&(param_1->pathPos).angles);
   MemFile_ReadData(this->m_memFile,0xc,&(param_1->pathPos).lookPos);
   MemFile_ReadData(this->m_memFile,0xc,&(param_1->pathPos).driftOffset);
-  psVar7 = &(param_1->pathPos).switchNode[0].target;
+  psVar5 = &(param_1->pathPos).switchNode[0].target;
   lVar1 = 2;
   do {
-    MemFile_ReadData(this->m_memFile,4,(VehiclePathNode *)(psVar7 + -1));
-    MemFile_ReadData(this->m_memFile,4,psVar7);
-    MemFile_ReadData(this->m_memFile,4,psVar7 + 1);
-    MemFile_ReadData(this->m_memFile,4,psVar7 + 2);
-    MemFile_ReadData(this->m_memFile,2,psVar7 + 3);
-    MemFile_ReadData(this->m_memFile,2,(short *)((longlong)psVar7 + 0xe));
-    MemFile_ReadData(this->m_memFile,4,psVar7 + 4);
-    MemFile_ReadData(this->m_memFile,4,psVar7 + 5);
-    MemFile_ReadData(this->m_memFile,0xc,(vec3_t *)(psVar7 + 6));
-    MemFile_ReadData(this->m_memFile,0xc,(vec3_t *)(psVar7 + 9));
-    MemFile_ReadData(this->m_memFile,0xc,(vec3_t *)(psVar7 + 0xc));
-    MemFile_ReadData(this->m_memFile,4,psVar7 + 0xf);
-    MemFile_ReadData(this->m_memFile,2,psVar7 + 0x10);
-    MemFile_ReadData(this->m_memFile,2,(short *)((longlong)psVar7 + 0x42));
-    MemFile_ReadData(this->m_memFile,2,psVar7 + 0x11);
-    psVar7 = psVar7 + 0x13;
+    MemFile_ReadData(this->m_memFile,4,(VehiclePathNode *)(psVar5 + -1));
+    MemFile_ReadData(this->m_memFile,4,psVar5);
+    MemFile_ReadData(this->m_memFile,4,psVar5 + 1);
+    MemFile_ReadData(this->m_memFile,4,psVar5 + 2);
+    MemFile_ReadData(this->m_memFile,2,psVar5 + 3);
+    MemFile_ReadData(this->m_memFile,2,(short *)((longlong)psVar5 + 0xe));
+    MemFile_ReadData(this->m_memFile,4,psVar5 + 4);
+    MemFile_ReadData(this->m_memFile,4,psVar5 + 5);
+    MemFile_ReadData(this->m_memFile,0xc,(vec3_t *)(psVar5 + 6));
+    MemFile_ReadData(this->m_memFile,0xc,(vec3_t *)(psVar5 + 9));
+    MemFile_ReadData(this->m_memFile,0xc,(vec3_t *)(psVar5 + 0xc));
+    MemFile_ReadData(this->m_memFile,4,psVar5 + 0xf);
+    MemFile_ReadData(this->m_memFile,2,psVar5 + 0x10);
+    MemFile_ReadData(this->m_memFile,2,(short *)((longlong)psVar5 + 0x42));
+    MemFile_ReadData(this->m_memFile,2,psVar5 + 0x11);
+    psVar5 = psVar5 + 0x13;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_ReadData(this->m_memFile,4,&param_1->pathDir);
@@ -12678,11 +12684,11 @@ void __thiscall GSaveSerialize<0>::SerializeType<Vehicle>(GSaveSerialize<0> *thi
     pfVar3 = pfVar3 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  piVar5 = (param_1->phys).wheelSurfType;
+  piVar4 = (param_1->phys).wheelSurfType;
   lVar1 = 0xc;
   do {
-    MemFile_ReadData(this->m_memFile,4,piVar5);
-    piVar5 = piVar5 + 1;
+    MemFile_ReadData(this->m_memFile,4,piVar4);
+    piVar4 = piVar4 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   pfVar3 = (param_1->phys).wheelCompression;
@@ -12740,11 +12746,11 @@ void __thiscall GSaveSerialize<0>::SerializeType<Vehicle>(GSaveSerialize<0> *thi
   MemFile_ReadData(this->m_memFile,4,&(param_1->heliPathPos).droneMoveState);
   MemFile_ReadData(this->m_memFile,0xc,&(param_1->heliPathPos).droneOffset);
   MemFile_ReadData(this->m_memFile,0xc,&(param_1->heliPathPos).droneMovePos);
-  pvVar4 = (param_1->heliPathPos).droneNavPath;
+  p = (param_1->heliPathPos).droneNavPath;
   lVar1 = 0x20;
   do {
-    MemFile_ReadData(this->m_memFile,0xc,pvVar4);
-    pvVar4 = pvVar4 + 1;
+    MemFile_ReadData(this->m_memFile,0xc,p);
+    p = p + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   MemFile_ReadData(this->m_memFile,4,&(param_1->heliPathPos).numDroneNavPathNodes);
@@ -12841,18 +12847,18 @@ void __thiscall GSaveSerialize<0>::SerializeType<Vehicle>(GSaveSerialize<0> *thi
   SerializeInternal(this,&(param_1->boneIndex).camera,4);
   SerializeInternal(this,&(param_1->boneIndex).turretBaseLeft,4);
   SerializeInternal(this,&(param_1->boneIndex).turretBaseRight,4);
-  piVar5 = (param_1->boneIndex).flash;
+  piVar4 = (param_1->boneIndex).flash;
   lVar1 = 2;
   do {
-    SerializeInternal(this,piVar5,4);
-    piVar5 = piVar5 + 1;
+    SerializeInternal(this,piVar4,4);
+    piVar4 = piVar4 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  piVar5 = (param_1->boneIndex).wheel;
+  piVar4 = (param_1->boneIndex).wheel;
   lVar1 = 0xc;
   do {
-    SerializeInternal(this,piVar5,4);
-    piVar5 = piVar5 + 1;
+    SerializeInternal(this,piVar4,4);
+    piVar4 = piVar4 + 1;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   SerializeInternal(this,&param_1->trophyAmmo,4);
@@ -12863,34 +12869,34 @@ void __thiscall GSaveSerialize<0>::SerializeType<Vehicle>(GSaveSerialize<0> *thi
   SerializeInternal(this,&param_1->droneTarget,4);
   SerializeInternal(this,&param_1->isMultiStage,4);
   SerializeInternal(this,&param_1->isDeathStage,4);
-  psVar7 = &param_1->usableScriptableParts[0].partName;
+  psVar5 = &param_1->usableScriptableParts[0].partName;
   lVar1 = 10;
   do {
-    SerializeInternal(this,(VehicleUsableParts *)(psVar7 + -1),2);
-    SerializeInternal(this,psVar7,4);
-    psVar7 = psVar7 + 2;
+    SerializeInternal(this,(VehicleUsableParts *)(psVar5 + -1),2);
+    SerializeInternal(this,psVar5,4);
+    psVar5 = psVar5 + 2;
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
   SerializeInternal(this,&param_1->usableScriptablePartCount,1);
   SerializeInternal(this,&param_1->vehicleAnimInfo,4);
   SerializeInternal(this,&(param_1->vehicleAnimInfo).m_animInfo.field1_0x4,4);
-  pacVar6 = (param_1->vehicleAnimInfo).m_attachModels;
+  data = (param_1->vehicleAnimInfo).m_attachModels;
   lVar1 = 2;
   do {
     lVar2 = 0x40;
     do {
-      SerializeInternal(this,pacVar6,1);
-      pacVar6 = (char (*) [64])(*pacVar6 + 1);
+      SerializeInternal(this,data,1);
+      data = (char (*) [64])(*data + 1);
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
     lVar1 = lVar1 + -1;
   } while (lVar1 != 0);
-  psVar7 = (param_1->vehicleAnimInfo).m_attachTags;
+  psVar5 = (param_1->vehicleAnimInfo).m_attachTags;
   do {
-    SerializeInternal(this,psVar7,4);
-    psVar7 = psVar7 + 1;
-    lVar8 = lVar8 + -1;
-  } while (lVar8 != 0);
+    SerializeInternal(this,psVar5,4);
+    psVar5 = psVar5 + 1;
+    lVar6 = lVar6 + -1;
+  } while (lVar6 != 0);
   SerializeInternal(this,&(param_1->vehicleAnimInfo).m_dobjDirty,1);
   SerializeInternal(this,&(param_1->vehicleAnimInfo).m_deltaTime,4);
   SerializeInternal(this,&(param_1->vehicleAnimInfo).m_hasPlayerState,1);
@@ -12926,67 +12932,67 @@ void __thiscall GSaveSerialize<0>::SerializeType<Vehicle>(GSaveSerialize<0> *thi
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-GSaveSerialize<2>::SerializeType<GTurretData>(GSaveSerialize<2> *this,GTurretData *param_1)
+GSaveSerialize<2>::SerializeType<GTurretData>(GSaveSerialize<2> *this,GTurretData *obj)
 
 {
-  int *piVar1;
-  longlong lVar2;
+  int *p;
+  longlong lVar1;
   
-  MemFile_WriteData(this->m_memFile,4,param_1);
-  MemFile_WriteData(this->m_memFile,4,&param_1->flags);
-  MemFile_WriteData(this->m_memFile,1,&param_1->triggerDown);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fireTimestamp);
-  MemFile_WriteData(this->m_memFile,8,&param_1->arcmin);
-  MemFile_WriteData(this->m_memFile,8,&param_1->arcmax);
-  MemFile_WriteData(this->m_memFile,4,&param_1->dropPitch);
-  MemFile_WriteData(this->m_memFile,4,&param_1->stance);
-  MemFile_WriteData(this->m_memFile,4,&param_1->prevStance);
-  MemFile_WriteData(this->m_memFile,4,&param_1->fireSndDelay);
-  MemFile_WriteData(this->m_memFile,0xc,&param_1->userOrigin);
-  MemFile_WriteData(this->m_memFile,4,&param_1->playerSpread);
-  MemFile_WriteData(this->m_memFile,4,&param_1->target);
-  MemFile_WriteData(this->m_memFile,0xc,&param_1->targetOffset);
-  MemFile_WriteData(this->m_memFile,4,&param_1->manualTarget);
-  MemFile_WriteData(this->m_memFile,0xc,&param_1->manualTargetOffset);
-  MemFile_WriteData(this->m_memFile,4,&param_1->targetTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->stateChangeTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->modeChangeTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->maxRangeSquared);
-  MemFile_WriteData(this->m_memFile,4,&param_1->prevTargetIndex);
-  MemFile_WriteData(this->m_memFile,4,&param_1->eTeam);
-  piVar1 = param_1->convergenceTime;
-  lVar2 = 2;
+  MemFile_WriteData(this->m_memFile,4,obj);
+  MemFile_WriteData(this->m_memFile,4,&obj->flags);
+  MemFile_WriteData(this->m_memFile,1,&obj->triggerDown);
+  MemFile_WriteData(this->m_memFile,4,&obj->fireTimestamp);
+  MemFile_WriteData(this->m_memFile,8,&obj->arcmin);
+  MemFile_WriteData(this->m_memFile,8,&obj->arcmax);
+  MemFile_WriteData(this->m_memFile,4,&obj->dropPitch);
+  MemFile_WriteData(this->m_memFile,4,&obj->stance);
+  MemFile_WriteData(this->m_memFile,4,&obj->prevStance);
+  MemFile_WriteData(this->m_memFile,4,&obj->fireSndDelay);
+  MemFile_WriteData(this->m_memFile,0xc,&obj->userOrigin);
+  MemFile_WriteData(this->m_memFile,4,&obj->playerSpread);
+  MemFile_WriteData(this->m_memFile,4,&obj->target);
+  MemFile_WriteData(this->m_memFile,0xc,&obj->targetOffset);
+  MemFile_WriteData(this->m_memFile,4,&obj->manualTarget);
+  MemFile_WriteData(this->m_memFile,0xc,&obj->manualTargetOffset);
+  MemFile_WriteData(this->m_memFile,4,&obj->targetTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->stateChangeTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->modeChangeTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->maxRangeSquared);
+  MemFile_WriteData(this->m_memFile,4,&obj->prevTargetIndex);
+  MemFile_WriteData(this->m_memFile,4,&obj->eTeam);
+  p = obj->convergenceTime;
+  lVar1 = 2;
   do {
-    MemFile_WriteData(this->m_memFile,4,piVar1);
-    piVar1 = piVar1 + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
-  MemFile_WriteData(this->m_memFile,4,&param_1->convergenceHeightPercent);
-  MemFile_WriteData(this->m_memFile,0xc,&param_1->targetPos);
-  MemFile_WriteData(this->m_memFile,0xc,&param_1->missOffsetNormalized);
-  MemFile_WriteData(this->m_memFile,4,&param_1->scanSpeed);
-  MemFile_WriteData(this->m_memFile,4,&param_1->scanDecelYaw);
-  MemFile_WriteData(this->m_memFile,4,&param_1->scanPauseTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->pitchCap);
-  MemFile_WriteData(this->m_memFile,4,&param_1->heatLevel);
-  MemFile_WriteData(this->m_memFile,4,&param_1->heatPenaltyEndTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->barrelRollRate);
-  MemFile_WriteData(this->m_memFile,4,&param_1->autoRotationStopDelay);
-  MemFile_WriteData(this->m_memFile,4,&param_1->lastAutoRotationRequestTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->forwardAngleDot);
-  MemFile_WriteData(this->m_memFile,4,&param_1->initialYawmin);
-  MemFile_WriteData(this->m_memFile,4,&param_1->initialYawmax);
-  MemFile_WriteData(this->m_memFile,4,&param_1->playerYaw);
-  MemFile_WriteData(this->m_memFile,4,&param_1->playerYawSpeedSmooth);
-  MemFile_WriteData(this->m_memFile,4,&param_1->playerPitch);
-  MemFile_WriteData(this->m_memFile,4,&param_1->playerPitchSpeedSmooth);
-  MemFile_WriteData(this->m_memFile,4,&param_1->playerCmdTime);
-  MemFile_WriteData(this->m_memFile,4,&param_1->startUseTime);
-  MemFile_WriteData(this->m_memFile,2,&param_1->fireLoopSnd);
-  MemFile_WriteData(this->m_memFile,2,&param_1->fireLoopSndPlayer);
-  MemFile_WriteData(this->m_memFile,2,&param_1->scanLoopSnd);
-  MemFile_WriteData(this->m_memFile,2,&param_1->stopSnd);
-  MemFile_WriteData(this->m_memFile,2,&param_1->stopSndPlayer);
+    MemFile_WriteData(this->m_memFile,4,p);
+    p = p + 1;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
+  MemFile_WriteData(this->m_memFile,4,&obj->convergenceHeightPercent);
+  MemFile_WriteData(this->m_memFile,0xc,&obj->targetPos);
+  MemFile_WriteData(this->m_memFile,0xc,&obj->missOffsetNormalized);
+  MemFile_WriteData(this->m_memFile,4,&obj->scanSpeed);
+  MemFile_WriteData(this->m_memFile,4,&obj->scanDecelYaw);
+  MemFile_WriteData(this->m_memFile,4,&obj->scanPauseTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->pitchCap);
+  MemFile_WriteData(this->m_memFile,4,&obj->heatLevel);
+  MemFile_WriteData(this->m_memFile,4,&obj->heatPenaltyEndTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->barrelRollRate);
+  MemFile_WriteData(this->m_memFile,4,&obj->autoRotationStopDelay);
+  MemFile_WriteData(this->m_memFile,4,&obj->lastAutoRotationRequestTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->forwardAngleDot);
+  MemFile_WriteData(this->m_memFile,4,&obj->initialYawmin);
+  MemFile_WriteData(this->m_memFile,4,&obj->initialYawmax);
+  MemFile_WriteData(this->m_memFile,4,&obj->playerYaw);
+  MemFile_WriteData(this->m_memFile,4,&obj->playerYawSpeedSmooth);
+  MemFile_WriteData(this->m_memFile,4,&obj->playerPitch);
+  MemFile_WriteData(this->m_memFile,4,&obj->playerPitchSpeedSmooth);
+  MemFile_WriteData(this->m_memFile,4,&obj->playerCmdTime);
+  MemFile_WriteData(this->m_memFile,4,&obj->startUseTime);
+  MemFile_WriteData(this->m_memFile,2,&obj->fireLoopSnd);
+  MemFile_WriteData(this->m_memFile,2,&obj->fireLoopSndPlayer);
+  MemFile_WriteData(this->m_memFile,2,&obj->scanLoopSnd);
+  MemFile_WriteData(this->m_memFile,2,&obj->stopSnd);
+  MemFile_WriteData(this->m_memFile,2,&obj->stopSndPlayer);
   return;
 }
 
@@ -12996,67 +13002,67 @@ GSaveSerialize<2>::SerializeType<GTurretData>(GSaveSerialize<2> *this,GTurretDat
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 void __thiscall
-GSaveSerialize<0>::SerializeType<GTurretData>(GSaveSerialize<0> *this,GTurretData *param_1)
+GSaveSerialize<0>::SerializeType<GTurretData>(GSaveSerialize<0> *this,GTurretData *obj)
 
 {
-  int *piVar1;
-  longlong lVar2;
+  int *p;
+  longlong lVar1;
   
-  MemFile_ReadData(this->m_memFile,4,param_1);
-  MemFile_ReadData(this->m_memFile,4,&param_1->flags);
-  MemFile_ReadData(this->m_memFile,1,&param_1->triggerDown);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fireTimestamp);
-  MemFile_ReadData(this->m_memFile,8,&param_1->arcmin);
-  MemFile_ReadData(this->m_memFile,8,&param_1->arcmax);
-  MemFile_ReadData(this->m_memFile,4,&param_1->dropPitch);
-  MemFile_ReadData(this->m_memFile,4,&param_1->stance);
-  MemFile_ReadData(this->m_memFile,4,&param_1->prevStance);
-  MemFile_ReadData(this->m_memFile,4,&param_1->fireSndDelay);
-  MemFile_ReadData(this->m_memFile,0xc,&param_1->userOrigin);
-  MemFile_ReadData(this->m_memFile,4,&param_1->playerSpread);
-  MemFile_ReadData(this->m_memFile,4,&param_1->target);
-  MemFile_ReadData(this->m_memFile,0xc,&param_1->targetOffset);
-  MemFile_ReadData(this->m_memFile,4,&param_1->manualTarget);
-  MemFile_ReadData(this->m_memFile,0xc,&param_1->manualTargetOffset);
-  MemFile_ReadData(this->m_memFile,4,&param_1->targetTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->stateChangeTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->modeChangeTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->maxRangeSquared);
-  MemFile_ReadData(this->m_memFile,4,&param_1->prevTargetIndex);
-  MemFile_ReadData(this->m_memFile,4,&param_1->eTeam);
-  piVar1 = param_1->convergenceTime;
-  lVar2 = 2;
+  MemFile_ReadData(this->m_memFile,4,obj);
+  MemFile_ReadData(this->m_memFile,4,&obj->flags);
+  MemFile_ReadData(this->m_memFile,1,&obj->triggerDown);
+  MemFile_ReadData(this->m_memFile,4,&obj->fireTimestamp);
+  MemFile_ReadData(this->m_memFile,8,&obj->arcmin);
+  MemFile_ReadData(this->m_memFile,8,&obj->arcmax);
+  MemFile_ReadData(this->m_memFile,4,&obj->dropPitch);
+  MemFile_ReadData(this->m_memFile,4,&obj->stance);
+  MemFile_ReadData(this->m_memFile,4,&obj->prevStance);
+  MemFile_ReadData(this->m_memFile,4,&obj->fireSndDelay);
+  MemFile_ReadData(this->m_memFile,0xc,&obj->userOrigin);
+  MemFile_ReadData(this->m_memFile,4,&obj->playerSpread);
+  MemFile_ReadData(this->m_memFile,4,&obj->target);
+  MemFile_ReadData(this->m_memFile,0xc,&obj->targetOffset);
+  MemFile_ReadData(this->m_memFile,4,&obj->manualTarget);
+  MemFile_ReadData(this->m_memFile,0xc,&obj->manualTargetOffset);
+  MemFile_ReadData(this->m_memFile,4,&obj->targetTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->stateChangeTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->modeChangeTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->maxRangeSquared);
+  MemFile_ReadData(this->m_memFile,4,&obj->prevTargetIndex);
+  MemFile_ReadData(this->m_memFile,4,&obj->eTeam);
+  p = obj->convergenceTime;
+  lVar1 = 2;
   do {
-    MemFile_ReadData(this->m_memFile,4,piVar1);
-    piVar1 = piVar1 + 1;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
-  MemFile_ReadData(this->m_memFile,4,&param_1->convergenceHeightPercent);
-  MemFile_ReadData(this->m_memFile,0xc,&param_1->targetPos);
-  MemFile_ReadData(this->m_memFile,0xc,&param_1->missOffsetNormalized);
-  MemFile_ReadData(this->m_memFile,4,&param_1->scanSpeed);
-  MemFile_ReadData(this->m_memFile,4,&param_1->scanDecelYaw);
-  MemFile_ReadData(this->m_memFile,4,&param_1->scanPauseTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->pitchCap);
-  MemFile_ReadData(this->m_memFile,4,&param_1->heatLevel);
-  MemFile_ReadData(this->m_memFile,4,&param_1->heatPenaltyEndTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->barrelRollRate);
-  MemFile_ReadData(this->m_memFile,4,&param_1->autoRotationStopDelay);
-  MemFile_ReadData(this->m_memFile,4,&param_1->lastAutoRotationRequestTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->forwardAngleDot);
-  MemFile_ReadData(this->m_memFile,4,&param_1->initialYawmin);
-  MemFile_ReadData(this->m_memFile,4,&param_1->initialYawmax);
-  MemFile_ReadData(this->m_memFile,4,&param_1->playerYaw);
-  MemFile_ReadData(this->m_memFile,4,&param_1->playerYawSpeedSmooth);
-  MemFile_ReadData(this->m_memFile,4,&param_1->playerPitch);
-  MemFile_ReadData(this->m_memFile,4,&param_1->playerPitchSpeedSmooth);
-  MemFile_ReadData(this->m_memFile,4,&param_1->playerCmdTime);
-  MemFile_ReadData(this->m_memFile,4,&param_1->startUseTime);
-  MemFile_ReadData(this->m_memFile,2,&param_1->fireLoopSnd);
-  MemFile_ReadData(this->m_memFile,2,&param_1->fireLoopSndPlayer);
-  MemFile_ReadData(this->m_memFile,2,&param_1->scanLoopSnd);
-  MemFile_ReadData(this->m_memFile,2,&param_1->stopSnd);
-  MemFile_ReadData(this->m_memFile,2,&param_1->stopSndPlayer);
+    MemFile_ReadData(this->m_memFile,4,p);
+    p = p + 1;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
+  MemFile_ReadData(this->m_memFile,4,&obj->convergenceHeightPercent);
+  MemFile_ReadData(this->m_memFile,0xc,&obj->targetPos);
+  MemFile_ReadData(this->m_memFile,0xc,&obj->missOffsetNormalized);
+  MemFile_ReadData(this->m_memFile,4,&obj->scanSpeed);
+  MemFile_ReadData(this->m_memFile,4,&obj->scanDecelYaw);
+  MemFile_ReadData(this->m_memFile,4,&obj->scanPauseTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->pitchCap);
+  MemFile_ReadData(this->m_memFile,4,&obj->heatLevel);
+  MemFile_ReadData(this->m_memFile,4,&obj->heatPenaltyEndTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->barrelRollRate);
+  MemFile_ReadData(this->m_memFile,4,&obj->autoRotationStopDelay);
+  MemFile_ReadData(this->m_memFile,4,&obj->lastAutoRotationRequestTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->forwardAngleDot);
+  MemFile_ReadData(this->m_memFile,4,&obj->initialYawmin);
+  MemFile_ReadData(this->m_memFile,4,&obj->initialYawmax);
+  MemFile_ReadData(this->m_memFile,4,&obj->playerYaw);
+  MemFile_ReadData(this->m_memFile,4,&obj->playerYawSpeedSmooth);
+  MemFile_ReadData(this->m_memFile,4,&obj->playerPitch);
+  MemFile_ReadData(this->m_memFile,4,&obj->playerPitchSpeedSmooth);
+  MemFile_ReadData(this->m_memFile,4,&obj->playerCmdTime);
+  MemFile_ReadData(this->m_memFile,4,&obj->startUseTime);
+  MemFile_ReadData(this->m_memFile,2,&obj->fireLoopSnd);
+  MemFile_ReadData(this->m_memFile,2,&obj->fireLoopSndPlayer);
+  MemFile_ReadData(this->m_memFile,2,&obj->scanLoopSnd);
+  MemFile_ReadData(this->m_memFile,2,&obj->stopSnd);
+  MemFile_ReadData(this->m_memFile,2,&obj->stopSndPlayer);
   return;
 }
 

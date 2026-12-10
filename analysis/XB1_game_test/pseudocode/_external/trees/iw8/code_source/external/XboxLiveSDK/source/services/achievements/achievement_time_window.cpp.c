@@ -17,11 +17,11 @@ xbox::services::achievements::achievement_time_window::achievement_time_window
 
 achievement_time_window * __thiscall
 xbox::services::achievements::achievement_time_window::achievement_time_window
-          (achievement_time_window *this,datetime param_1,datetime param_2)
+          (achievement_time_window *this,datetime startDate,datetime endDate)
 
 {
-  (this->m_startDate).m_interval = param_1.m_interval;
-  (this->m_endDate).m_interval = param_2.m_interval;
+  (this->m_startDate).m_interval = startDate.m_interval;
+  (this->m_endDate).m_interval = endDate.m_interval;
   return this;
 }
 
@@ -206,8 +206,8 @@ xbox_live_result<xbox::services::achievements::achievement_time_window> * __this
 xbox::services::xbox_live_result<xbox::services::achievements::achievement_time_window>::
 xbox_live_result<xbox::services::achievements::achievement_time_window>
           (xbox_live_result<xbox::services::achievements::achievement_time_window> *this,
-          achievement_time_window *param_1,error_code *param_2,
-          basic_string<char,std::char_traits<char>,std::allocator<char>_> *param_3)
+          achievement_time_window *payload,error_code *errorCode,
+          basic_string<char,std::char_traits<char>,std::allocator<char>_> *errorMessage)
 
 {
   ulonglong uVar1;
@@ -217,47 +217,47 @@ xbox_live_result<xbox::services::achievements::achievement_time_window>
   undefined8 uVar5;
   undefined8 uVar6;
   undefined4 uVar7;
-  void *pvVar8;
-  ulong64 uVar9;
+  void *ptr;
+  ulong64 uVar8;
   
-  uVar9 = (param_1->m_endDate).m_interval;
-  (this->m_payload).m_startDate.m_interval = (param_1->m_startDate).m_interval;
-  (this->m_payload).m_endDate.m_interval = uVar9;
-  uVar7 = *(undefined4 *)&param_2->field_0x4;
-  peVar3 = param_2->_Mycat;
-  (this->m_errorCode)._Myval = param_2->_Myval;
+  uVar8 = (payload->m_endDate).m_interval;
+  (this->m_payload).m_startDate.m_interval = (payload->m_startDate).m_interval;
+  (this->m_payload).m_endDate.m_interval = uVar8;
+  uVar7 = *(undefined4 *)&errorCode->field_0x4;
+  peVar3 = errorCode->_Mycat;
+  (this->m_errorCode)._Myval = errorCode->_Myval;
   *(undefined4 *)&(this->m_errorCode).field_0x4 = uVar7;
   (this->m_errorCode)._Mycat = peVar3;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = 0;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = 0;
-  uVar4 = *(undefined8 *)&param_3->field_0x8;
-  uVar5 = *(undefined8 *)&param_3->field_0x10;
-  uVar6 = *(undefined8 *)&param_3->field_0x18;
-  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)param_3;
+  uVar4 = *(undefined8 *)&errorMessage->field_0x8;
+  uVar5 = *(undefined8 *)&errorMessage->field_0x10;
+  uVar6 = *(undefined8 *)&errorMessage->field_0x18;
+  *(undefined8 *)&this->m_errorMessage = *(undefined8 *)errorMessage;
   *(undefined8 *)&(this->m_errorMessage).field_0x8 = uVar4;
   *(undefined8 *)&(this->m_errorMessage).field_0x10 = uVar5;
   *(undefined8 *)&(this->m_errorMessage).field_0x18 = uVar6;
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
-  uVar1 = *(ulonglong *)&param_3->field_0x18;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
+  uVar1 = *(ulonglong *)&errorMessage->field_0x18;
   if (0xf < uVar1) {
-    pvVar2 = *(void **)param_3;
-    uVar9 = uVar1 + 1;
-    pvVar8 = pvVar2;
-    if (0xfff < uVar9) {
-      pvVar8 = *(void **)((longlong)pvVar2 + -8);
-      uVar9 = uVar1 + 0x28;
-      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)pvVar8))) {
+    pvVar2 = *(void **)errorMessage;
+    uVar8 = uVar1 + 1;
+    ptr = pvVar2;
+    if (0xfff < uVar8) {
+      ptr = *(void **)((longlong)pvVar2 + -8);
+      uVar8 = uVar1 + 0x28;
+      if (0x1f < (ulonglong)((longlong)pvVar2 + (-8 - (longlong)ptr))) {
                     /* WARNING: Subroutine does not return */
         _invalid_parameter_noinfo_noreturn();
       }
     }
-    ::operator_delete(pvVar8,uVar9);
+    ::operator_delete(ptr,uVar8);
   }
-  *(undefined8 *)&param_3->field_0x10 = 0;
-  *(undefined8 *)&param_3->field_0x18 = 0xf;
-  *(undefined1 *)param_3 = 0;
+  *(undefined8 *)&errorMessage->field_0x10 = 0;
+  *(undefined8 *)&errorMessage->field_0x18 = 0xf;
+  *(undefined1 *)errorMessage = 0;
   return this;
 }
 

@@ -4,8 +4,8 @@
 
 bdGetAchievementDefinitionsRequest * __thiscall
 bdGetAchievementDefinitionsRequest::bdGetAchievementDefinitionsRequest
-          (bdGetAchievementDefinitionsRequest *this,char *param_1,ushort param_2,ushort param_3,
-          char *param_4)
+          (bdGetAchievementDefinitionsRequest *this,char *context,ushort kind,ushort limit,
+          char *pageToken)
 
 {
   uint *puVar1;
@@ -22,18 +22,18 @@ bdGetAchievementDefinitionsRequest::bdGetAchievementDefinitionsRequest
   *(undefined ***)
    ((this->m_context).m_buffer + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  bdStructFixedSizeString<20>::bdStructFixedSizeString<20>(&this->m_context,param_1);
+  bdStructFixedSizeString<20>::bdStructFixedSizeString<20>(&this->m_context,context);
   (this->m_kinds).m_size = 0;
   (this->m_achievementIds).m_size = 0;
-  this->m_limit = param_3;
-  bdStructFixedSizeString<1024>::bdStructFixedSizeString<1024>(&this->m_pageToken,param_4);
+  this->m_limit = limit;
+  bdStructFixedSizeString<1024>::bdStructFixedSizeString<1024>(&this->m_pageToken,pageToken);
   bdHandleAssert((this->m_kinds).m_size < 0x14,"canPushBack()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<unsigned short,20>::pushBack",0x40,
                  "No more capacity for pushBack");
   uVar2 = (this->m_kinds).m_size;
   if (uVar2 < 0x14) {
-    (this->m_kinds).m_elements[uVar2] = param_2;
+    (this->m_kinds).m_elements[uVar2] = kind;
     puVar1 = &(this->m_kinds).m_size;
     *puVar1 = *puVar1 + 1;
   }
@@ -45,7 +45,7 @@ bdGetAchievementDefinitionsRequest::bdGetAchievementDefinitionsRequest
 
 bdGetAchievementDefinitionsRequest * __thiscall
 bdGetAchievementDefinitionsRequest::bdGetAchievementDefinitionsRequest
-          (bdGetAchievementDefinitionsRequest *this,char *param_1,ushort param_2,char *param_3)
+          (bdGetAchievementDefinitionsRequest *this,char *context,ushort limit,char *pageToken)
 
 {
   int in_stack_00000028;
@@ -60,11 +60,11 @@ bdGetAchievementDefinitionsRequest::bdGetAchievementDefinitionsRequest
   *(undefined ***)
    ((this->m_context).m_buffer + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  bdStructFixedSizeString<20>::bdStructFixedSizeString<20>(&this->m_context,param_1);
+  bdStructFixedSizeString<20>::bdStructFixedSizeString<20>(&this->m_context,context);
   (this->m_kinds).m_size = 0;
   (this->m_achievementIds).m_size = 0;
-  this->m_limit = param_2;
-  bdStructFixedSizeString<1024>::bdStructFixedSizeString<1024>(&this->m_pageToken,param_3);
+  this->m_limit = limit;
+  bdStructFixedSizeString<1024>::bdStructFixedSizeString<1024>(&this->m_pageToken,pageToken);
   return this;
 }
 
@@ -72,7 +72,7 @@ bdGetAchievementDefinitionsRequest::bdGetAchievementDefinitionsRequest
 // 1436C93F0  addKind  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdgetachievementdefinitionsrequest.cpp:33)
 
 bdGetAchievementDefinitionsRequest * __thiscall
-bdGetAchievementDefinitionsRequest::addKind(bdGetAchievementDefinitionsRequest *this,ushort param_1)
+bdGetAchievementDefinitionsRequest::addKind(bdGetAchievementDefinitionsRequest *this,ushort kind)
 
 {
   uint *puVar1;
@@ -84,7 +84,7 @@ bdGetAchievementDefinitionsRequest::addKind(bdGetAchievementDefinitionsRequest *
                  "No more capacity for pushBack");
   uVar2 = (this->m_kinds).m_size;
   if (uVar2 < 0x14) {
-    (this->m_kinds).m_elements[uVar2] = param_1;
+    (this->m_kinds).m_elements[uVar2] = kind;
     puVar1 = &(this->m_kinds).m_size;
     *puVar1 = *puVar1 + 1;
   }
@@ -96,7 +96,7 @@ bdGetAchievementDefinitionsRequest::addKind(bdGetAchievementDefinitionsRequest *
 
 bdGetAchievementDefinitionsRequest * __thiscall
 bdGetAchievementDefinitionsRequest::addAchievementId
-          (bdGetAchievementDefinitionsRequest *this,ulong64 param_1)
+          (bdGetAchievementDefinitionsRequest *this,ulong64 achievementId)
 
 {
   uint *puVar1;
@@ -108,7 +108,7 @@ bdGetAchievementDefinitionsRequest::addAchievementId
                  "No more capacity for pushBack");
   uVar2 = (this->m_achievementIds).m_size;
   if (uVar2 < 100) {
-    (this->m_achievementIds).m_elements[uVar2] = param_1;
+    (this->m_achievementIds).m_elements[uVar2] = achievementId;
     puVar1 = &(this->m_achievementIds).m_size;
     *puVar1 = *puVar1 + 1;
   }
@@ -120,11 +120,11 @@ bdGetAchievementDefinitionsRequest::addAchievementId
 
 bool __thiscall
 bdGetAchievementDefinitionsRequest::serialize
-          (bdGetAchievementDefinitionsRequest *this,bdStructBufferSerializer *param_1)
+          (bdGetAchievementDefinitionsRequest *this,bdStructBufferSerializer *serializer)
 
 {
-  bdStructFixedSizeString<20> *_Buf;
-  bdStructFixedSizeString<1024> *_Buf_00;
+  bdStructFixedSizeString<20> *value;
+  bdStructFixedSizeString<1024> *value_00;
   bool bVar1;
   void *pvVar2;
   uint uVar3;
@@ -132,13 +132,13 @@ bdGetAchievementDefinitionsRequest::serialize
   ulonglong uVar6;
   ulonglong uVar5;
   
-  _Buf = &this->m_context;
-  pvVar2 = memchr(_Buf,0,0x14);
+  value = &this->m_context;
+  pvVar2 = memchr(value,0,0x14);
   uVar3 = 0x14;
   if (pvVar2 != (void *)0x0) {
-    uVar3 = (int)pvVar2 - (int)_Buf;
+    uVar3 = (int)pvVar2 - (int)value;
   }
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,_Buf->m_buffer,uVar3);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,value->m_buffer,uVar3);
   if (bVar1) {
     uVar3 = (this->m_kinds).m_size;
     uVar6 = 0;
@@ -151,8 +151,8 @@ bdGetAchievementDefinitionsRequest::serialize
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                          ,"bdStructFixedSizeArray<unsigned short,20>::operator []",0x54,
                          "i is out of range");
-          bVar1 = bdStructBufferSerializer::writeUInt16(param_1,2,(this->m_kinds).m_elements[uVar5])
-          ;
+          bVar1 = bdStructBufferSerializer::writeUInt16
+                            (serializer,2,(this->m_kinds).m_elements[uVar5]);
           if (!bVar1) goto LAB_1436c9580;
           bVar1 = true;
         }
@@ -168,15 +168,15 @@ LAB_1436c9580:
         return false;
       }
     }
-    bVar1 = bdStructBufferSerializer::writeUInt16(param_1,3,this->m_limit);
+    bVar1 = bdStructBufferSerializer::writeUInt16(serializer,3,this->m_limit);
     if (bVar1) {
-      _Buf_00 = &this->m_pageToken;
-      pvVar2 = memchr(_Buf_00,0,0x400);
+      value_00 = &this->m_pageToken;
+      pvVar2 = memchr(value_00,0,0x400);
       uVar3 = 0x400;
       if (pvVar2 != (void *)0x0) {
-        uVar3 = (int)pvVar2 - (int)_Buf_00;
+        uVar3 = (int)pvVar2 - (int)value_00;
       }
-      bVar1 = bdStructBufferSerializer::writeString(param_1,4,_Buf_00->m_buffer,uVar3);
+      bVar1 = bdStructBufferSerializer::writeString(serializer,4,value_00->m_buffer,uVar3);
       if (bVar1) {
         uVar3 = (this->m_achievementIds).m_size;
         bVar1 = true;
@@ -188,7 +188,7 @@ LAB_1436c9580:
                              ,"bdStructFixedSizeArray<unsigned __int64,100>::operator []",0x54,
                              "i is out of range");
               bVar1 = bdStructBufferSerializer::writeUInt64
-                                (param_1,5,(this->m_achievementIds).m_elements[uVar6]);
+                                (serializer,5,(this->m_achievementIds).m_elements[uVar6]);
               if (!bVar1) goto LAB_1436c9646;
               bVar1 = true;
             }
@@ -216,7 +216,7 @@ LAB_1436c9646:
 
 bool __thiscall
 bdGetAchievementDefinitionsRequest::deserialize
-          (bdGetAchievementDefinitionsRequest *this,bdStructBufferDeserializer *param_1)
+          (bdGetAchievementDefinitionsRequest *this,bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -230,8 +230,8 @@ bdGetAchievementDefinitionsRequest::deserialize
 
 bool __thiscall
 bdStructBufferSerializer::writeUInt64Array<100>
-          (bdStructBufferSerializer *this,uint param_1,
-          bdStructFixedSizeArray<unsigned___int64,100> *param_2)
+          (bdStructBufferSerializer *this,uint tag,
+          bdStructFixedSizeArray<unsigned___int64,100> *values)
 
 {
   bool bVar1;
@@ -239,7 +239,7 @@ bdStructBufferSerializer::writeUInt64Array<100>
   ulonglong uVar3;
   uint uVar4;
   
-  uVar4 = param_2->m_size;
+  uVar4 = values->m_size;
   uVar3 = 0;
   bVar1 = true;
   if (uVar4 != 0) {
@@ -253,11 +253,11 @@ LAB_1436c8fb2:
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                        ,"bdStructFixedSizeArray<unsigned __int64,100>::operator []",0x54,
                        "i is out of range");
-        bVar1 = writeUInt64(this,param_1,param_2->m_elements[uVar3]);
+        bVar1 = writeUInt64(this,tag,values->m_elements[uVar3]);
         if (!bVar1) goto LAB_1436c8fb2;
         bVar1 = true;
       }
-      uVar4 = param_2->m_size;
+      uVar4 = values->m_size;
       uVar2 = (uint)uVar3 + 1;
       uVar3 = (ulonglong)uVar2;
     } while (uVar2 < uVar4);

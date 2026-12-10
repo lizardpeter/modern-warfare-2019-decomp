@@ -27,10 +27,10 @@ bdDTLSAssociationTelemetry::bdDTLSAssociationTelemetry(bdDTLSAssociationTelemetr
 
 // 14357FCA0  getStateString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/components/bddtlsassociationtelemetry.cpp:99)
 
-char * __cdecl getStateString(bdDTLSAssociationState param_1)
+char * __cdecl getStateString(bdDTLSAssociationState state)
 
 {
-  switch(param_1) {
+  switch(state) {
   case BD_UNSET:
     return "BD_UNSET";
   case BD_DTLS_CLOSED:
@@ -153,8 +153,7 @@ char * __cdecl getStateString(bdDTLSAssociationState param_1)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-bdDTLSAssociationTelemetry::setState
-          (bdDTLSAssociationTelemetry *this,bdDTLSAssociationState param_1)
+bdDTLSAssociationTelemetry::setState(bdDTLSAssociationTelemetry *this,bdDTLSAssociationState state)
 
 {
   long64 lVar1;
@@ -169,7 +168,7 @@ bdDTLSAssociationTelemetry::setState
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_f8;
-  switch(param_1) {
+  switch(state) {
   case BD_UNSET:
   case BD_DTLS_CLOSED:
   case BD_ESTABLISHED:
@@ -186,13 +185,13 @@ bdDTLSAssociationTelemetry::setState
   case BD_PREPARE_DATA_OK:
     break;
   default:
-    getStateString(param_1);
+    getStateString(state);
     bdLogMessage(BD_LOG_WARNING,"warn/","bdSocket/dtls",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdtelemetry\\components\\bddtlsassociationtelemetry.cpp"
                  ,"bdDTLSAssociationTelemetry::setState",0xe0,"DTLS telemetry event: %s\n");
   }
-  this->m_lastState = param_1;
-  if (param_1 == BD_UNSET) {
+  this->m_lastState = state;
+  if (state == BD_UNSET) {
     this->m_lifetimeMs = 0;
     this->m_stageInitMsSinceStart = 0;
     this->m_stageInitAckMsSinceStart = 0;
@@ -331,7 +330,7 @@ void __thiscall bdDTLSAssociationTelemetry::setEstablishedTime(bdDTLSAssociation
 // 1435801B0  setPeerAddr  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/components/bddtlsassociationtelemetry.cpp:278)
 
 void __thiscall
-bdDTLSAssociationTelemetry::setPeerAddr(bdDTLSAssociationTelemetry *this,bdAddr *param_1)
+bdDTLSAssociationTelemetry::setPeerAddr(bdDTLSAssociationTelemetry *this,bdAddr *peerAddr)
 
 {
   long64 lVar1;
@@ -341,44 +340,44 @@ bdDTLSAssociationTelemetry::setPeerAddr(bdDTLSAssociationTelemetry *this,bdAddr 
   uint uVar5;
   undefined4 uVar6;
   
-  lVar1 = (param_1->m_address).inUn.m_sockaddrStorage.__ss_align;
-  uVar2 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x10);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x18);
-  *(undefined8 *)&(this->m_peerAddr).m_address.inUn = *(undefined8 *)&(param_1->m_address).inUn;
+  lVar1 = (peerAddr->m_address).inUn.m_sockaddrStorage.__ss_align;
+  uVar2 = *(undefined8 *)((longlong)&(peerAddr->m_address).inUn + 0x10);
+  uVar3 = *(undefined8 *)((longlong)&(peerAddr->m_address).inUn + 0x18);
+  *(undefined8 *)&(this->m_peerAddr).m_address.inUn = *(undefined8 *)&(peerAddr->m_address).inUn;
   (this->m_peerAddr).m_address.inUn.m_sockaddrStorage.__ss_align = lVar1;
   *(undefined8 *)((longlong)&(this->m_peerAddr).m_address.inUn + 0x10) = uVar2;
   *(undefined8 *)((longlong)&(this->m_peerAddr).m_address.inUn + 0x18) = uVar3;
-  uVar2 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x28);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x30);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x38);
+  uVar2 = *(undefined8 *)((longlong)&(peerAddr->m_address).inUn + 0x28);
+  uVar3 = *(undefined8 *)((longlong)&(peerAddr->m_address).inUn + 0x30);
+  uVar4 = *(undefined8 *)((longlong)&(peerAddr->m_address).inUn + 0x38);
   *(undefined8 *)((longlong)&(this->m_peerAddr).m_address.inUn + 0x20) =
-       *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x20);
+       *(undefined8 *)((longlong)&(peerAddr->m_address).inUn + 0x20);
   *(undefined8 *)((longlong)&(this->m_peerAddr).m_address.inUn + 0x28) = uVar2;
   *(undefined8 *)((longlong)&(this->m_peerAddr).m_address.inUn + 0x30) = uVar3;
   *(undefined8 *)((longlong)&(this->m_peerAddr).m_address.inUn + 0x38) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x48);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x50);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x58);
+  uVar2 = *(undefined8 *)((longlong)&(peerAddr->m_address).inUn + 0x48);
+  uVar3 = *(undefined8 *)((longlong)&(peerAddr->m_address).inUn + 0x50);
+  uVar4 = *(undefined8 *)((longlong)&(peerAddr->m_address).inUn + 0x58);
   *(undefined8 *)((longlong)&(this->m_peerAddr).m_address.inUn + 0x40) =
-       *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x40);
+       *(undefined8 *)((longlong)&(peerAddr->m_address).inUn + 0x40);
   *(undefined8 *)((longlong)&(this->m_peerAddr).m_address.inUn + 0x48) = uVar2;
   *(undefined8 *)((longlong)&(this->m_peerAddr).m_address.inUn + 0x50) = uVar3;
   *(undefined8 *)((longlong)&(this->m_peerAddr).m_address.inUn + 0x58) = uVar4;
-  uVar2 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x68);
-  uVar3 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x70);
-  uVar4 = *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x78);
+  uVar2 = *(undefined8 *)((longlong)&(peerAddr->m_address).inUn + 0x68);
+  uVar3 = *(undefined8 *)((longlong)&(peerAddr->m_address).inUn + 0x70);
+  uVar4 = *(undefined8 *)((longlong)&(peerAddr->m_address).inUn + 0x78);
   *(undefined8 *)((longlong)&(this->m_peerAddr).m_address.inUn + 0x60) =
-       *(undefined8 *)((longlong)&(param_1->m_address).inUn + 0x60);
+       *(undefined8 *)((longlong)&(peerAddr->m_address).inUn + 0x60);
   *(undefined8 *)((longlong)&(this->m_peerAddr).m_address.inUn + 0x68) = uVar2;
   *(undefined8 *)((longlong)&(this->m_peerAddr).m_address.inUn + 0x70) = uVar3;
   *(undefined8 *)((longlong)&(this->m_peerAddr).m_address.inUn + 0x78) = uVar4;
-  uVar5 = (param_1->m_relayRoute).m_relayRoutingID;
-  uVar6 = *(undefined4 *)&(param_1->m_relayRoute).field_0xc;
-  (this->m_peerAddr).m_relayRoute.m_relayID = (param_1->m_relayRoute).m_relayID;
+  uVar5 = (peerAddr->m_relayRoute).m_relayRoutingID;
+  uVar6 = *(undefined4 *)&(peerAddr->m_relayRoute).field_0xc;
+  (this->m_peerAddr).m_relayRoute.m_relayID = (peerAddr->m_relayRoute).m_relayID;
   (this->m_peerAddr).m_relayRoute.m_relayRoutingID = uVar5;
   *(undefined4 *)&(this->m_peerAddr).m_relayRoute.field_0xc = uVar6;
-  uVar6 = *(undefined4 *)&param_1->field_0x94;
-  (this->m_peerAddr).m_type = param_1->m_type;
+  uVar6 = *(undefined4 *)&peerAddr->field_0x94;
+  (this->m_peerAddr).m_type = peerAddr->m_type;
   *(undefined4 *)&(this->m_peerAddr).field_0x94 = uVar6;
   return;
 }
@@ -387,10 +386,10 @@ bdDTLSAssociationTelemetry::setPeerAddr(bdDTLSAssociationTelemetry *this,bdAddr 
 // 143580120  setInitResends  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/components/bddtlsassociationtelemetry.cpp:283)
 
 void __thiscall
-bdDTLSAssociationTelemetry::setInitResends(bdDTLSAssociationTelemetry *this,uchar param_1)
+bdDTLSAssociationTelemetry::setInitResends(bdDTLSAssociationTelemetry *this,uchar initResends)
 
 {
-  this->m_initResends = param_1;
+  this->m_initResends = initResends;
   return;
 }
 
@@ -398,10 +397,10 @@ bdDTLSAssociationTelemetry::setInitResends(bdDTLSAssociationTelemetry *this,ucha
 // 143580090  setCookieResends  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/components/bddtlsassociationtelemetry.cpp:288)
 
 void __thiscall
-bdDTLSAssociationTelemetry::setCookieResends(bdDTLSAssociationTelemetry *this,uchar param_1)
+bdDTLSAssociationTelemetry::setCookieResends(bdDTLSAssociationTelemetry *this,uchar cookieResends)
 
 {
-  this->m_cookieResends = param_1;
+  this->m_cookieResends = cookieResends;
   return;
 }
 
@@ -409,11 +408,12 @@ bdDTLSAssociationTelemetry::setCookieResends(bdDTLSAssociationTelemetry *this,uc
 // 143580210  setSeqNums  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdtelemetry/components/bddtlsassociationtelemetry.cpp:293)
 
 void __thiscall
-bdDTLSAssociationTelemetry::setSeqNums(bdDTLSAssociationTelemetry *this,int param_1,int param_2)
+bdDTLSAssociationTelemetry::setSeqNums
+          (bdDTLSAssociationTelemetry *this,int sendSeqNum,int recvSeqNum)
 
 {
-  this->m_sendSeqNum = param_1;
-  this->m_recvSeqNum = param_2;
+  this->m_sendSeqNum = sendSeqNum;
+  this->m_recvSeqNum = recvSeqNum;
   return;
 }
 

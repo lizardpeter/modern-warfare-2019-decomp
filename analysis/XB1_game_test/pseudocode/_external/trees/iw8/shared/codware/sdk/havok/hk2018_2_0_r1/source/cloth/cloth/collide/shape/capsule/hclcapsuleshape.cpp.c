@@ -4,14 +4,14 @@
 
 hclCapsuleShape * __thiscall
 hclCapsuleShape::hclCapsuleShape
-          (hclCapsuleShape *this,hkVector4f *param_1,hkVector4f *param_2,float param_3)
+          (hclCapsuleShape *this,hkVector4f *start,hkVector4f *end,float radius)
 
 {
   *(undefined8 *)&this->field_0x8 = 0;
   *(undefined4 *)&this->field_0x10 = 0x1ffff;
   *(undefined4 *)&this->field_0x18 = 2;
   *(undefined ***)this = vftable;
-  init(this,param_1,param_2,param_3);
+  init(this,start,end,radius);
   return this;
 }
 
@@ -20,7 +20,7 @@ hclCapsuleShape::hclCapsuleShape
 // global hkSse_floatThree 144575c60 HighGlobal uint[4] (16)
 
 void __thiscall
-hclCapsuleShape::init(hclCapsuleShape *this,hkVector4f *param_1,hkVector4f *param_2,float param_3)
+hclCapsuleShape::init(hclCapsuleShape *this,hkVector4f *start,hkVector4f *end,float radius)
 
 {
   __m128 _Var1;
@@ -36,9 +36,9 @@ hclCapsuleShape::init(hclCapsuleShape *this,hkVector4f *param_1,hkVector4f *para
   float fVar11;
   
   *(undefined4 *)&this->field_0x18 = 2;
-  _Var1 = param_1->m_quad;
+  _Var1 = start->m_quad;
   (this->m_start).m_quad = _Var1;
-  _Var2 = param_2->m_quad;
+  _Var2 = end->m_quad;
   (this->m_end).m_quad = _Var2;
   auVar5 = vsubps_avx((undefined1  [16])_Var2,(undefined1  [16])_Var1);
   auVar4 = vdpps_avx(auVar5,auVar5,0x7f);
@@ -53,7 +53,7 @@ hclCapsuleShape::init(hclCapsuleShape *this,hkVector4f *param_1,hkVector4f *para
   auVar7._4_4_ = fVar9 * auVar4._4_4_ * fVar9;
   auVar7._8_4_ = fVar10 * auVar4._8_4_ * fVar10;
   auVar7._12_4_ = fVar11 * auVar4._12_4_ * fVar11;
-  this->m_radius = param_3;
+  this->m_radius = radius;
   auVar7 = vsubps_avx((undefined1  [16])hkMath::hkSse_floatThree,auVar7);
   fVar8 = (float)(~auVar3._0_4_ & (uint)(auVar7._0_4_ * fVar6 * (float)0x3f000000));
   fVar6 = fVar8 * auVar4._0_4_;

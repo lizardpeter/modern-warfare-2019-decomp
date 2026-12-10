@@ -6,15 +6,14 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 XSESSION_INFO * __thiscall
-XSESSION_INFO::XSESSION_INFO
-          (XSESSION_INFO *this,bdSecurityID *param_1,bdSecurityKey *param_2,XNADDR *param_3)
+XSESSION_INFO::XSESSION_INFO(XSESSION_INFO *this,bdSecurityID *id,bdSecurityKey *key,XNADDR *addr)
 
 {
   XSECURITY_INFO *this_00;
   undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
-  XSECURITY_INFO *pXVar4;
+  XSECURITY_INFO *other;
   undefined1 auStack_88 [32];
   undefined8 local_68;
   XSESSION_INFO *local_60;
@@ -29,26 +28,26 @@ XSESSION_INFO::XSESSION_INFO
   local_58 = this_00;
   bdSecurityID::bdSecurityID(&this_00->m_id);
   bdSecurityKey::bdSecurityKey(&(this->m_security).m_key);
-  pXVar4 = XSECURITY_INFO::XSECURITY_INFO(&local_50,param_1,param_2);
-  XSECURITY_INFO::operator=(this_00,pXVar4);
-  uVar1 = *(undefined8 *)(param_3->addrBuff + 8);
-  uVar2 = *(undefined8 *)(param_3->addrBuff + 0x10);
-  uVar3 = *(undefined8 *)(param_3->addrBuff + 0x18);
-  *(undefined8 *)(this->m_address).addrBuff = *(undefined8 *)param_3->addrBuff;
+  other = XSECURITY_INFO::XSECURITY_INFO(&local_50,id,key);
+  XSECURITY_INFO::operator=(this_00,other);
+  uVar1 = *(undefined8 *)(addr->addrBuff + 8);
+  uVar2 = *(undefined8 *)(addr->addrBuff + 0x10);
+  uVar3 = *(undefined8 *)(addr->addrBuff + 0x18);
+  *(undefined8 *)(this->m_address).addrBuff = *(undefined8 *)addr->addrBuff;
   *(undefined8 *)((this->m_address).addrBuff + 8) = uVar1;
   *(undefined8 *)((this->m_address).addrBuff + 0x10) = uVar2;
   *(undefined8 *)((this->m_address).addrBuff + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)(param_3->addrBuff + 0x28);
-  uVar2 = *(undefined8 *)(param_3->addrBuff + 0x30);
-  uVar3 = *(undefined8 *)(param_3->addrBuff + 0x38);
-  *(undefined8 *)((this->m_address).addrBuff + 0x20) = *(undefined8 *)(param_3->addrBuff + 0x20);
+  uVar1 = *(undefined8 *)(addr->addrBuff + 0x28);
+  uVar2 = *(undefined8 *)(addr->addrBuff + 0x30);
+  uVar3 = *(undefined8 *)(addr->addrBuff + 0x38);
+  *(undefined8 *)((this->m_address).addrBuff + 0x20) = *(undefined8 *)(addr->addrBuff + 0x20);
   *(undefined8 *)((this->m_address).addrBuff + 0x28) = uVar1;
   *(undefined8 *)((this->m_address).addrBuff + 0x30) = uVar2;
   *(undefined8 *)((this->m_address).addrBuff + 0x38) = uVar3;
-  uVar1 = *(undefined8 *)(param_3->addrBuff + 0x48);
-  *(undefined8 *)((this->m_address).addrBuff + 0x40) = *(undefined8 *)(param_3->addrBuff + 0x40);
+  uVar1 = *(undefined8 *)(addr->addrBuff + 0x48);
+  *(undefined8 *)((this->m_address).addrBuff + 0x40) = *(undefined8 *)(addr->addrBuff + 0x40);
   *(undefined8 *)((this->m_address).addrBuff + 0x48) = uVar1;
-  *(undefined4 *)((this->m_address).addrBuff + 0x50) = *(undefined4 *)(param_3->addrBuff + 0x50);
+  *(undefined4 *)((this->m_address).addrBuff + 0x50) = *(undefined4 *)(addr->addrBuff + 0x50);
   bdSecurityKey::~bdSecurityKey(&local_50.m_key);
   bdSecurityID::~bdSecurityID(&local_50.m_id);
   return this;
@@ -58,7 +57,7 @@ XSESSION_INFO::XSESSION_INFO
 // 140E49730  XSESSION_INFO  (online/online_system.cpp:29)
 
 XSESSION_INFO * __thiscall
-XSESSION_INFO::XSESSION_INFO(XSESSION_INFO *this,XSECURITY_INFO *param_1,XNADDR *param_2)
+XSESSION_INFO::XSESSION_INFO(XSESSION_INFO *this,XSECURITY_INFO *security,XNADDR *addr)
 
 {
   undefined8 uVar1;
@@ -67,25 +66,25 @@ XSESSION_INFO::XSESSION_INFO(XSESSION_INFO *this,XSECURITY_INFO *param_1,XNADDR 
   
   bdSecurityID::bdSecurityID(&(this->m_security).m_id);
   bdSecurityKey::bdSecurityKey(&(this->m_security).m_key);
-  XSECURITY_INFO::operator=(&this->m_security,param_1);
-  uVar1 = *(undefined8 *)(param_2->addrBuff + 8);
-  uVar2 = *(undefined8 *)(param_2->addrBuff + 0x10);
-  uVar3 = *(undefined8 *)(param_2->addrBuff + 0x18);
-  *(undefined8 *)(this->m_address).addrBuff = *(undefined8 *)param_2->addrBuff;
+  XSECURITY_INFO::operator=(&this->m_security,security);
+  uVar1 = *(undefined8 *)(addr->addrBuff + 8);
+  uVar2 = *(undefined8 *)(addr->addrBuff + 0x10);
+  uVar3 = *(undefined8 *)(addr->addrBuff + 0x18);
+  *(undefined8 *)(this->m_address).addrBuff = *(undefined8 *)addr->addrBuff;
   *(undefined8 *)((this->m_address).addrBuff + 8) = uVar1;
   *(undefined8 *)((this->m_address).addrBuff + 0x10) = uVar2;
   *(undefined8 *)((this->m_address).addrBuff + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)(param_2->addrBuff + 0x28);
-  uVar2 = *(undefined8 *)(param_2->addrBuff + 0x30);
-  uVar3 = *(undefined8 *)(param_2->addrBuff + 0x38);
-  *(undefined8 *)((this->m_address).addrBuff + 0x20) = *(undefined8 *)(param_2->addrBuff + 0x20);
+  uVar1 = *(undefined8 *)(addr->addrBuff + 0x28);
+  uVar2 = *(undefined8 *)(addr->addrBuff + 0x30);
+  uVar3 = *(undefined8 *)(addr->addrBuff + 0x38);
+  *(undefined8 *)((this->m_address).addrBuff + 0x20) = *(undefined8 *)(addr->addrBuff + 0x20);
   *(undefined8 *)((this->m_address).addrBuff + 0x28) = uVar1;
   *(undefined8 *)((this->m_address).addrBuff + 0x30) = uVar2;
   *(undefined8 *)((this->m_address).addrBuff + 0x38) = uVar3;
-  uVar1 = *(undefined8 *)(param_2->addrBuff + 0x48);
-  *(undefined8 *)((this->m_address).addrBuff + 0x40) = *(undefined8 *)(param_2->addrBuff + 0x40);
+  uVar1 = *(undefined8 *)(addr->addrBuff + 0x48);
+  *(undefined8 *)((this->m_address).addrBuff + 0x40) = *(undefined8 *)(addr->addrBuff + 0x40);
   *(undefined8 *)((this->m_address).addrBuff + 0x48) = uVar1;
-  *(undefined4 *)((this->m_address).addrBuff + 0x50) = *(undefined4 *)(param_2->addrBuff + 0x50);
+  *(undefined4 *)((this->m_address).addrBuff + 0x50) = *(undefined4 *)(addr->addrBuff + 0x50);
   return this;
 }
 
@@ -156,19 +155,19 @@ bool __thiscall XSESSION_INFO::IsLocalhost(XSESSION_INFO *this)
 
 // 140E49930  operator==  (online/online_system.cpp:47)
 
-bool __thiscall XSESSION_INFO::operator==(XSESSION_INFO *this,XSESSION_INFO *param_1)
+bool __thiscall XSESSION_INFO::operator==(XSESSION_INFO *this,XSESSION_INFO *other)
 
 {
   bool bVar1;
   int iVar2;
   bdSecurityID *this_00;
-  bdSecurityID *pbVar3;
+  bdSecurityID *other_00;
   
   this_00 = XSECURITY_INFO::GetId(&this->m_security);
-  pbVar3 = XSECURITY_INFO::GetId(&param_1->m_security);
-  bVar1 = bdSecurityID::operator==(this_00,pbVar3);
+  other_00 = XSECURITY_INFO::GetId(&other->m_security);
+  bVar1 = bdSecurityID::operator==(this_00,other_00);
   if (bVar1) {
-    iVar2 = memcmp(this,param_1,0x54);
+    iVar2 = memcmp(this,other,0x54);
     if (iVar2 == 0) {
       return true;
     }
@@ -179,31 +178,31 @@ bool __thiscall XSESSION_INFO::operator==(XSESSION_INFO *this,XSESSION_INFO *par
 
 // 140E49940  operator!=  (online/online_system.cpp:53)
 
-bool __thiscall XSESSION_INFO::operator!=(XSESSION_INFO *this,XSESSION_INFO *param_1)
+bool __thiscall XSESSION_INFO::operator!=(XSESSION_INFO *this,XSESSION_INFO *other)
 
 {
   bool bVar1;
   
-  bVar1 = Compare(this,param_1);
+  bVar1 = Compare(this,other);
   return !bVar1;
 }
 
 
 // 140E49990  Compare  (online/online_system.cpp:59)
 
-bool __thiscall XSESSION_INFO::Compare(XSESSION_INFO *this,XSESSION_INFO *param_1)
+bool __thiscall XSESSION_INFO::Compare(XSESSION_INFO *this,XSESSION_INFO *other)
 
 {
   bool bVar1;
   int iVar2;
   bdSecurityID *this_00;
-  bdSecurityID *pbVar3;
+  bdSecurityID *other_00;
   
   this_00 = XSECURITY_INFO::GetId(&this->m_security);
-  pbVar3 = XSECURITY_INFO::GetId(&param_1->m_security);
-  bVar1 = bdSecurityID::operator==(this_00,pbVar3);
+  other_00 = XSECURITY_INFO::GetId(&other->m_security);
+  bVar1 = bdSecurityID::operator==(this_00,other_00);
   if (bVar1) {
-    iVar2 = memcmp(this,param_1,0x54);
+    iVar2 = memcmp(this,other,0x54);
     if (iVar2 == 0) {
       return true;
     }
@@ -214,67 +213,67 @@ bool __thiscall XSESSION_INFO::Compare(XSESSION_INFO *this,XSESSION_INFO *param_
 
 // 140E498D0  operator=  (online/online_system.cpp:65)
 
-XSESSION_INFO * __thiscall XSESSION_INFO::operator=(XSESSION_INFO *this,XSESSION_INFO *param_1)
+XSESSION_INFO * __thiscall XSESSION_INFO::operator=(XSESSION_INFO *this,XSESSION_INFO *other)
 
 {
   undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
   
-  XSECURITY_INFO::operator=(&this->m_security,&param_1->m_security);
-  uVar1 = *(undefined8 *)((param_1->m_address).addrBuff + 8);
-  uVar2 = *(undefined8 *)((param_1->m_address).addrBuff + 0x10);
-  uVar3 = *(undefined8 *)((param_1->m_address).addrBuff + 0x18);
-  *(undefined8 *)(this->m_address).addrBuff = *(undefined8 *)(param_1->m_address).addrBuff;
+  XSECURITY_INFO::operator=(&this->m_security,&other->m_security);
+  uVar1 = *(undefined8 *)((other->m_address).addrBuff + 8);
+  uVar2 = *(undefined8 *)((other->m_address).addrBuff + 0x10);
+  uVar3 = *(undefined8 *)((other->m_address).addrBuff + 0x18);
+  *(undefined8 *)(this->m_address).addrBuff = *(undefined8 *)(other->m_address).addrBuff;
   *(undefined8 *)((this->m_address).addrBuff + 8) = uVar1;
   *(undefined8 *)((this->m_address).addrBuff + 0x10) = uVar2;
   *(undefined8 *)((this->m_address).addrBuff + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)((param_1->m_address).addrBuff + 0x28);
-  uVar2 = *(undefined8 *)((param_1->m_address).addrBuff + 0x30);
-  uVar3 = *(undefined8 *)((param_1->m_address).addrBuff + 0x38);
+  uVar1 = *(undefined8 *)((other->m_address).addrBuff + 0x28);
+  uVar2 = *(undefined8 *)((other->m_address).addrBuff + 0x30);
+  uVar3 = *(undefined8 *)((other->m_address).addrBuff + 0x38);
   *(undefined8 *)((this->m_address).addrBuff + 0x20) =
-       *(undefined8 *)((param_1->m_address).addrBuff + 0x20);
+       *(undefined8 *)((other->m_address).addrBuff + 0x20);
   *(undefined8 *)((this->m_address).addrBuff + 0x28) = uVar1;
   *(undefined8 *)((this->m_address).addrBuff + 0x30) = uVar2;
   *(undefined8 *)((this->m_address).addrBuff + 0x38) = uVar3;
-  uVar1 = *(undefined8 *)((param_1->m_address).addrBuff + 0x48);
+  uVar1 = *(undefined8 *)((other->m_address).addrBuff + 0x48);
   *(undefined8 *)((this->m_address).addrBuff + 0x40) =
-       *(undefined8 *)((param_1->m_address).addrBuff + 0x40);
+       *(undefined8 *)((other->m_address).addrBuff + 0x40);
   *(undefined8 *)((this->m_address).addrBuff + 0x48) = uVar1;
   *(undefined4 *)((this->m_address).addrBuff + 0x50) =
-       *(undefined4 *)((param_1->m_address).addrBuff + 0x50);
+       *(undefined4 *)((other->m_address).addrBuff + 0x50);
   return this;
 }
 
 
 // 140E4A390  Set  (online/online_system.cpp:72)
 
-void __thiscall XSESSION_INFO::Set(XSESSION_INFO *this,XSECURITY_INFO *param_1,XNADDR *param_2)
+void __thiscall XSESSION_INFO::Set(XSESSION_INFO *this,XSECURITY_INFO *security,XNADDR *addr)
 
 {
   undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
   
-  XSECURITY_INFO::operator=(&this->m_security,param_1);
-  uVar1 = *(undefined8 *)(param_2->addrBuff + 8);
-  uVar2 = *(undefined8 *)(param_2->addrBuff + 0x10);
-  uVar3 = *(undefined8 *)(param_2->addrBuff + 0x18);
-  *(undefined8 *)(this->m_address).addrBuff = *(undefined8 *)param_2->addrBuff;
+  XSECURITY_INFO::operator=(&this->m_security,security);
+  uVar1 = *(undefined8 *)(addr->addrBuff + 8);
+  uVar2 = *(undefined8 *)(addr->addrBuff + 0x10);
+  uVar3 = *(undefined8 *)(addr->addrBuff + 0x18);
+  *(undefined8 *)(this->m_address).addrBuff = *(undefined8 *)addr->addrBuff;
   *(undefined8 *)((this->m_address).addrBuff + 8) = uVar1;
   *(undefined8 *)((this->m_address).addrBuff + 0x10) = uVar2;
   *(undefined8 *)((this->m_address).addrBuff + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)(param_2->addrBuff + 0x28);
-  uVar2 = *(undefined8 *)(param_2->addrBuff + 0x30);
-  uVar3 = *(undefined8 *)(param_2->addrBuff + 0x38);
-  *(undefined8 *)((this->m_address).addrBuff + 0x20) = *(undefined8 *)(param_2->addrBuff + 0x20);
+  uVar1 = *(undefined8 *)(addr->addrBuff + 0x28);
+  uVar2 = *(undefined8 *)(addr->addrBuff + 0x30);
+  uVar3 = *(undefined8 *)(addr->addrBuff + 0x38);
+  *(undefined8 *)((this->m_address).addrBuff + 0x20) = *(undefined8 *)(addr->addrBuff + 0x20);
   *(undefined8 *)((this->m_address).addrBuff + 0x28) = uVar1;
   *(undefined8 *)((this->m_address).addrBuff + 0x30) = uVar2;
   *(undefined8 *)((this->m_address).addrBuff + 0x38) = uVar3;
-  uVar1 = *(undefined8 *)(param_2->addrBuff + 0x48);
-  *(undefined8 *)((this->m_address).addrBuff + 0x40) = *(undefined8 *)(param_2->addrBuff + 0x40);
+  uVar1 = *(undefined8 *)(addr->addrBuff + 0x48);
+  *(undefined8 *)((this->m_address).addrBuff + 0x40) = *(undefined8 *)(addr->addrBuff + 0x40);
   *(undefined8 *)((this->m_address).addrBuff + 0x48) = uVar1;
-  *(undefined4 *)((this->m_address).addrBuff + 0x50) = *(undefined4 *)(param_2->addrBuff + 0x50);
+  *(undefined4 *)((this->m_address).addrBuff + 0x50) = *(undefined4 *)(addr->addrBuff + 0x50);
   return;
 }
 
@@ -378,18 +377,18 @@ XSECURITY_INFO * __thiscall XSESSION_INFO::GetSecurityInfo(XSESSION_INFO *this)
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall XSESSION_INFO::Serialize(XSESSION_INFO *this,msg_t *param_1)
+void __thiscall XSESSION_INFO::Serialize(XSESSION_INFO *this,msg_t *msg)
 
 {
-  MSG_WriteData(param_1,this,0x54);
-  XSECURITY_INFO::Serialize(&this->m_security,param_1);
+  MSG_WriteData(msg,this,0x54);
+  XSECURITY_INFO::Serialize(&this->m_security,msg);
   return;
 }
 
 
 // 140E4A270  Serialize  (online/online_system.cpp:141)
 
-int __thiscall XSESSION_INFO::Serialize(XSESSION_INFO *this,uchar *param_1,int param_2)
+int __thiscall XSESSION_INFO::Serialize(XSESSION_INFO *this,uchar *buffer,int size)
 
 {
   undefined8 uVar1;
@@ -397,7 +396,7 @@ int __thiscall XSESSION_INFO::Serialize(XSESSION_INFO *this,uchar *param_1,int p
   undefined8 uVar3;
   int iVar4;
   
-  if (param_2 < 0x6c) {
+  if (size < 0x6c) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_system.cpp",0x90,
                        ASSERT_TYPE_ASSERT,"(size >= Size())","%s");
@@ -405,22 +404,22 @@ int __thiscall XSESSION_INFO::Serialize(XSESSION_INFO *this,uchar *param_1,int p
   uVar1 = *(undefined8 *)((this->m_address).addrBuff + 8);
   uVar2 = *(undefined8 *)((this->m_address).addrBuff + 0x10);
   uVar3 = *(undefined8 *)((this->m_address).addrBuff + 0x18);
-  *(undefined8 *)param_1 = *(undefined8 *)(this->m_address).addrBuff;
-  *(undefined8 *)(param_1 + 8) = uVar1;
-  *(undefined8 *)(param_1 + 0x10) = uVar2;
-  *(undefined8 *)(param_1 + 0x18) = uVar3;
+  *(undefined8 *)buffer = *(undefined8 *)(this->m_address).addrBuff;
+  *(undefined8 *)(buffer + 8) = uVar1;
+  *(undefined8 *)(buffer + 0x10) = uVar2;
+  *(undefined8 *)(buffer + 0x18) = uVar3;
   uVar1 = *(undefined8 *)((this->m_address).addrBuff + 0x28);
   uVar2 = *(undefined8 *)((this->m_address).addrBuff + 0x30);
   uVar3 = *(undefined8 *)((this->m_address).addrBuff + 0x38);
-  *(undefined8 *)(param_1 + 0x20) = *(undefined8 *)((this->m_address).addrBuff + 0x20);
-  *(undefined8 *)(param_1 + 0x28) = uVar1;
-  *(undefined8 *)(param_1 + 0x30) = uVar2;
-  *(undefined8 *)(param_1 + 0x38) = uVar3;
+  *(undefined8 *)(buffer + 0x20) = *(undefined8 *)((this->m_address).addrBuff + 0x20);
+  *(undefined8 *)(buffer + 0x28) = uVar1;
+  *(undefined8 *)(buffer + 0x30) = uVar2;
+  *(undefined8 *)(buffer + 0x38) = uVar3;
   uVar1 = *(undefined8 *)((this->m_address).addrBuff + 0x48);
-  *(undefined8 *)(param_1 + 0x40) = *(undefined8 *)((this->m_address).addrBuff + 0x40);
-  *(undefined8 *)(param_1 + 0x48) = uVar1;
-  *(undefined4 *)(param_1 + 0x50) = *(undefined4 *)((this->m_address).addrBuff + 0x50);
-  iVar4 = XSECURITY_INFO::Serialize(&this->m_security,param_1 + 0x54,param_2 + -0x54);
+  *(undefined8 *)(buffer + 0x40) = *(undefined8 *)((this->m_address).addrBuff + 0x40);
+  *(undefined8 *)(buffer + 0x48) = uVar1;
+  *(undefined4 *)(buffer + 0x50) = *(undefined4 *)((this->m_address).addrBuff + 0x50);
+  iVar4 = XSECURITY_INFO::Serialize(&this->m_security,buffer + 0x54,size + -0x54);
   return iVar4 + 0x54;
 }
 
@@ -429,18 +428,18 @@ int __thiscall XSESSION_INFO::Serialize(XSESSION_INFO *this,uchar *param_1,int p
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __thiscall XSESSION_INFO::Deserialize(XSESSION_INFO *this,msg_t *param_1)
+void __thiscall XSESSION_INFO::Deserialize(XSESSION_INFO *this,msg_t *msg)
 
 {
-  MSG_ReadData(param_1,0x54,this,0x54);
-  XSECURITY_INFO::Deserialize(&this->m_security,param_1);
+  MSG_ReadData(msg,0x54,this,0x54);
+  XSECURITY_INFO::Deserialize(&this->m_security,msg);
   return;
 }
 
 
 // 140E49B80  Deserialize  (online/online_system.cpp:163)
 
-int __thiscall XSESSION_INFO::Deserialize(XSESSION_INFO *this,uchar *param_1,int param_2)
+int __thiscall XSESSION_INFO::Deserialize(XSESSION_INFO *this,uchar *data,int length)
 
 {
   undefined8 uVar1;
@@ -448,30 +447,30 @@ int __thiscall XSESSION_INFO::Deserialize(XSESSION_INFO *this,uchar *param_1,int
   undefined8 uVar3;
   int iVar4;
   
-  if (param_2 < 0x6c) {
+  if (length < 0x6c) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_system.cpp",0xa6,
                        ASSERT_TYPE_ASSERT,"(length >= Size())","%s");
   }
-  uVar1 = *(undefined8 *)(param_1 + 8);
-  uVar2 = *(undefined8 *)(param_1 + 0x10);
-  uVar3 = *(undefined8 *)(param_1 + 0x18);
-  *(undefined8 *)(this->m_address).addrBuff = *(undefined8 *)param_1;
+  uVar1 = *(undefined8 *)(data + 8);
+  uVar2 = *(undefined8 *)(data + 0x10);
+  uVar3 = *(undefined8 *)(data + 0x18);
+  *(undefined8 *)(this->m_address).addrBuff = *(undefined8 *)data;
   *(undefined8 *)((this->m_address).addrBuff + 8) = uVar1;
   *(undefined8 *)((this->m_address).addrBuff + 0x10) = uVar2;
   *(undefined8 *)((this->m_address).addrBuff + 0x18) = uVar3;
-  uVar1 = *(undefined8 *)(param_1 + 0x28);
-  uVar2 = *(undefined8 *)(param_1 + 0x30);
-  uVar3 = *(undefined8 *)(param_1 + 0x38);
-  *(undefined8 *)((this->m_address).addrBuff + 0x20) = *(undefined8 *)(param_1 + 0x20);
+  uVar1 = *(undefined8 *)(data + 0x28);
+  uVar2 = *(undefined8 *)(data + 0x30);
+  uVar3 = *(undefined8 *)(data + 0x38);
+  *(undefined8 *)((this->m_address).addrBuff + 0x20) = *(undefined8 *)(data + 0x20);
   *(undefined8 *)((this->m_address).addrBuff + 0x28) = uVar1;
   *(undefined8 *)((this->m_address).addrBuff + 0x30) = uVar2;
   *(undefined8 *)((this->m_address).addrBuff + 0x38) = uVar3;
-  uVar1 = *(undefined8 *)(param_1 + 0x48);
-  *(undefined8 *)((this->m_address).addrBuff + 0x40) = *(undefined8 *)(param_1 + 0x40);
+  uVar1 = *(undefined8 *)(data + 0x48);
+  *(undefined8 *)((this->m_address).addrBuff + 0x40) = *(undefined8 *)(data + 0x40);
   *(undefined8 *)((this->m_address).addrBuff + 0x48) = uVar1;
-  *(undefined4 *)((this->m_address).addrBuff + 0x50) = *(undefined4 *)(param_1 + 0x50);
-  iVar4 = XSECURITY_INFO::Deserialize(&this->m_security,param_1 + 0x54,param_2);
+  *(undefined4 *)((this->m_address).addrBuff + 0x50) = *(undefined4 *)(data + 0x50);
+  iVar4 = XSECURITY_INFO::Deserialize(&this->m_security,data + 0x54,length);
   return iVar4 + 0x54;
 }
 
@@ -527,7 +526,7 @@ char * __thiscall XSESSION_INFO::GetString(XSESSION_INFO *this)
   bdAddr::toString(pbVar5,local_148,0x16);
   pbVar5 = bdCommonAddr::getLocalAddrByIndex(&local_628,0);
   bdAddr::toString(pbVar5,local_130,0x16);
-  pcVar3 = va("%s / %s");
+  pcVar3 = ::va("%s / %s");
   bdCommonAddr::~bdCommonAddr(&local_628);
   if (pbVar6 != (bdCommonAddr *)0x0) {
     LOCK();
@@ -539,7 +538,7 @@ char * __thiscall XSESSION_INFO::GetString(XSESSION_INFO *this)
     }
   }
   Core_strcpy(local_118,0x80,pcVar3);
-  pcVar3 = va("%s, %s");
+  pcVar3 = ::va("%s, %s");
   return pcVar3;
 }
 
@@ -591,7 +590,7 @@ char * __thiscall XSESSION_INFO::GetAddressString(XSESSION_INFO *this)
   bdAddr::toString(pbVar4,local_48,0x16);
   pbVar4 = bdCommonAddr::getLocalAddrByIndex(&local_528,0);
   bdAddr::toString(pbVar4,local_30,0x16);
-  pcVar5 = va("%s / %s");
+  pcVar5 = ::va("%s / %s");
   bdCommonAddr::~bdCommonAddr(&local_528);
   if (pbVar6 != (bdCommonAddr *)0x0) {
     LOCK();
@@ -610,7 +609,7 @@ char * __thiscall XSESSION_INFO::GetAddressString(XSESSION_INFO *this)
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-uint __thiscall OnlineJoinInfo::Serialize(OnlineJoinInfo *this,uchar *param_1,uint param_2)
+uint __thiscall OnlineJoinInfo::Serialize(OnlineJoinInfo *this,uchar *buffer,uint sizeOfBuffer)
 
 {
   undefined8 uVar1;
@@ -621,22 +620,22 @@ uint __thiscall OnlineJoinInfo::Serialize(OnlineJoinInfo *this,uchar *param_1,ui
   uint uVar6;
   bdSecurityID *this_00;
   
-  if (param_1 == (uchar *)0x0) {
+  if (buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_system.cpp",0xd0,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  *param_1 = this->gameMode;
-  param_1[1] = this->isInMatchmakingArea;
-  param_1[2] = this->clientPlatform;
-  *(ulong64 *)(param_1 + 3) = this->matchmakingLobbyId;
-  *(ulong64 *)(param_1 + 0xb) = this->tournamentId;
-  param_1[0x13] = this->isJoinerInInvitersBlocklist;
+  *buffer = this->gameMode;
+  buffer[1] = this->isInMatchmakingArea;
+  buffer[2] = this->clientPlatform;
+  *(ulong64 *)(buffer + 3) = this->matchmakingLobbyId;
+  *(ulong64 *)(buffer + 0xb) = this->tournamentId;
+  buffer[0x13] = this->isJoinerInInvitersBlocklist;
   this_00 = XSECURITY_INFO::GetId(&(this->communicationInfo).session.m_security);
   bVar4 = bdSecurityID::IsValid(this_00);
   if (bVar4) {
-    param_1[0x14] = '\x01';
-    if ((int)(param_2 - 0x15) < 0x6c) {
+    buffer[0x14] = '\x01';
+    if ((int)(sizeOfBuffer - 0x15) < 0x6c) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_system.cpp",0x90,
                          ASSERT_TYPE_ASSERT,"(size >= Size())","%s");
@@ -644,31 +643,32 @@ uint __thiscall OnlineJoinInfo::Serialize(OnlineJoinInfo *this,uchar *param_1,ui
     uVar1 = *(undefined8 *)((this->communicationInfo).session.m_address.addrBuff + 8);
     uVar2 = *(undefined8 *)((this->communicationInfo).session.m_address.addrBuff + 0x10);
     uVar3 = *(undefined8 *)((this->communicationInfo).session.m_address.addrBuff + 0x18);
-    *(undefined8 *)(param_1 + 0x15) =
+    *(undefined8 *)(buffer + 0x15) =
          *(undefined8 *)(this->communicationInfo).session.m_address.addrBuff;
-    *(undefined8 *)(param_1 + 0x1d) = uVar1;
-    *(undefined8 *)(param_1 + 0x25) = uVar2;
-    *(undefined8 *)(param_1 + 0x2d) = uVar3;
+    *(undefined8 *)(buffer + 0x1d) = uVar1;
+    *(undefined8 *)(buffer + 0x25) = uVar2;
+    *(undefined8 *)(buffer + 0x2d) = uVar3;
     uVar1 = *(undefined8 *)((this->communicationInfo).session.m_address.addrBuff + 0x28);
     uVar2 = *(undefined8 *)((this->communicationInfo).session.m_address.addrBuff + 0x30);
     uVar3 = *(undefined8 *)((this->communicationInfo).session.m_address.addrBuff + 0x38);
-    *(undefined8 *)(param_1 + 0x35) =
+    *(undefined8 *)(buffer + 0x35) =
          *(undefined8 *)((this->communicationInfo).session.m_address.addrBuff + 0x20);
-    *(undefined8 *)(param_1 + 0x3d) = uVar1;
-    *(undefined8 *)(param_1 + 0x45) = uVar2;
-    *(undefined8 *)(param_1 + 0x4d) = uVar3;
+    *(undefined8 *)(buffer + 0x3d) = uVar1;
+    *(undefined8 *)(buffer + 0x45) = uVar2;
+    *(undefined8 *)(buffer + 0x4d) = uVar3;
     uVar1 = *(undefined8 *)((this->communicationInfo).session.m_address.addrBuff + 0x48);
-    *(undefined8 *)(param_1 + 0x55) =
+    *(undefined8 *)(buffer + 0x55) =
          *(undefined8 *)((this->communicationInfo).session.m_address.addrBuff + 0x40);
-    *(undefined8 *)(param_1 + 0x5d) = uVar1;
-    *(undefined4 *)(param_1 + 0x65) =
+    *(undefined8 *)(buffer + 0x5d) = uVar1;
+    *(undefined4 *)(buffer + 0x65) =
          *(undefined4 *)((this->communicationInfo).session.m_address.addrBuff + 0x50);
     iVar5 = XSECURITY_INFO::Serialize
-                      (&(this->communicationInfo).session.m_security,param_1 + 0x69,param_2 - 0x69);
+                      (&(this->communicationInfo).session.m_security,buffer + 0x69,
+                       sizeOfBuffer - 0x69);
     uVar6 = iVar5 + 0x69;
   }
   else {
-    param_1[0x14] = '\0';
+    buffer[0x14] = '\0';
     uVar6 = 0x15;
   }
   return uVar6;
@@ -679,54 +679,54 @@ uint __thiscall OnlineJoinInfo::Serialize(OnlineJoinInfo *this,uchar *param_1,ui
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __thiscall OnlineJoinInfo::Deserialize(OnlineJoinInfo *this,uchar *param_1,uint param_2)
+void __thiscall OnlineJoinInfo::Deserialize(OnlineJoinInfo *this,uchar *buffer,uint sizeOfBuffer)
 
 {
   undefined8 uVar1;
   undefined8 uVar2;
   undefined8 uVar3;
   
-  if (param_1 == (uchar *)0x0) {
+  if (buffer == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_system.cpp",0xfa,
                        ASSERT_TYPE_ASSERT,"(buffer)","%s");
   }
-  this->gameMode = *param_1;
-  this->isInMatchmakingArea = param_1[1] != '\0';
-  this->clientPlatform = param_1[2];
-  this->matchmakingLobbyId = *(ulong64 *)(param_1 + 3);
-  this->tournamentId = *(ulong64 *)(param_1 + 0xb);
-  this->isJoinerInInvitersBlocklist = param_1[0x13] != '\0';
-  if (param_1[0x14] != '\0') {
-    if ((int)(param_2 - 0x15) < 0x6c) {
+  this->gameMode = *buffer;
+  this->isInMatchmakingArea = buffer[1] != '\0';
+  this->clientPlatform = buffer[2];
+  this->matchmakingLobbyId = *(ulong64 *)(buffer + 3);
+  this->tournamentId = *(ulong64 *)(buffer + 0xb);
+  this->isJoinerInInvitersBlocklist = buffer[0x13] != '\0';
+  if (buffer[0x14] != '\0') {
+    if ((int)(sizeOfBuffer - 0x15) < 0x6c) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_system.cpp",0xa6,
                          ASSERT_TYPE_ASSERT,"(length >= Size())","%s");
     }
-    uVar1 = *(undefined8 *)(param_1 + 0x1d);
-    uVar2 = *(undefined8 *)(param_1 + 0x25);
-    uVar3 = *(undefined8 *)(param_1 + 0x2d);
+    uVar1 = *(undefined8 *)(buffer + 0x1d);
+    uVar2 = *(undefined8 *)(buffer + 0x25);
+    uVar3 = *(undefined8 *)(buffer + 0x2d);
     *(undefined8 *)(this->communicationInfo).session.m_address.addrBuff =
-         *(undefined8 *)(param_1 + 0x15);
+         *(undefined8 *)(buffer + 0x15);
     *(undefined8 *)((this->communicationInfo).session.m_address.addrBuff + 8) = uVar1;
     *(undefined8 *)((this->communicationInfo).session.m_address.addrBuff + 0x10) = uVar2;
     *(undefined8 *)((this->communicationInfo).session.m_address.addrBuff + 0x18) = uVar3;
-    uVar1 = *(undefined8 *)(param_1 + 0x3d);
-    uVar2 = *(undefined8 *)(param_1 + 0x45);
-    uVar3 = *(undefined8 *)(param_1 + 0x4d);
+    uVar1 = *(undefined8 *)(buffer + 0x3d);
+    uVar2 = *(undefined8 *)(buffer + 0x45);
+    uVar3 = *(undefined8 *)(buffer + 0x4d);
     *(undefined8 *)((this->communicationInfo).session.m_address.addrBuff + 0x20) =
-         *(undefined8 *)(param_1 + 0x35);
+         *(undefined8 *)(buffer + 0x35);
     *(undefined8 *)((this->communicationInfo).session.m_address.addrBuff + 0x28) = uVar1;
     *(undefined8 *)((this->communicationInfo).session.m_address.addrBuff + 0x30) = uVar2;
     *(undefined8 *)((this->communicationInfo).session.m_address.addrBuff + 0x38) = uVar3;
-    uVar1 = *(undefined8 *)(param_1 + 0x5d);
+    uVar1 = *(undefined8 *)(buffer + 0x5d);
     *(undefined8 *)((this->communicationInfo).session.m_address.addrBuff + 0x40) =
-         *(undefined8 *)(param_1 + 0x55);
+         *(undefined8 *)(buffer + 0x55);
     *(undefined8 *)((this->communicationInfo).session.m_address.addrBuff + 0x48) = uVar1;
     *(undefined4 *)((this->communicationInfo).session.m_address.addrBuff + 0x50) =
-         *(undefined4 *)(param_1 + 0x65);
+         *(undefined4 *)(buffer + 0x65);
     XSECURITY_INFO::Deserialize
-              (&(this->communicationInfo).session.m_security,param_1 + 0x69,param_2 - 0x15);
+              (&(this->communicationInfo).session.m_security,buffer + 0x69,sizeOfBuffer - 0x15);
   }
   return;
 }

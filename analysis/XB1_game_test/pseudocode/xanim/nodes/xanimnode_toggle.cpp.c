@@ -49,64 +49,67 @@ void __cdecl XAnimToggle_Register(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
-void __cdecl XAnimToggle_Init(void *param_1,XAnim_s *param_2,uint param_3)
+void __cdecl XAnimToggle_Init(void *nodeData,XAnim_s *anims,uint animIndex)
 
 {
-  XAnimTypeFields *pXVar1;
-  XAnimParameterBinding *pXVar2;
+  XAnimTypeFields *typeFields;
+  XAnimParameterBinding *pXVar1;
   
-  pXVar1 = XAnimGetTypeFieldsForNodeType(param_2->entries[param_3].nodeType);
-  if (pXVar1 == (XAnimTypeFields *)0x0) {
+  typeFields = XAnimGetTypeFieldsForNodeType(anims->entries[animIndex].nodeType);
+  if (typeFields == (XAnimTypeFields *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_toggle.cpp",
                        0x38,ASSERT_TYPE_ASSERT,"(typeFields)","%s");
   }
-  pXVar2 = XAnimFindConstantBindParameterByFieldName(param_2,param_3,scr_const.blendtime,pXVar1);
-  if (pXVar2 == (XAnimParameterBinding *)0x0) {
-    *(undefined4 *)param_1 = 0x3e4ccccd;
-  }
-  pXVar2 = XAnimFindConstantBindParameterByFieldName(param_2,param_3,scr_const.restart,pXVar1);
-  if (pXVar2 == (XAnimParameterBinding *)0x0) {
-    *(undefined1 *)((longlong)param_1 + 4) = 1;
-  }
-  pXVar2 = XAnimFindConstantBindParameterByFieldName(param_2,param_3,scr_const.blendcurve,pXVar1);
-  if (pXVar2 == (XAnimParameterBinding *)0x0) {
-    *(scr_string_t *)((longlong)param_1 + 0x10) = scr_const.xanimcurve_linear;
-  }
-  pXVar2 = XAnimFindConstantBindParameterByFieldName(param_2,param_3,scr_const.notifyname,pXVar1);
-  if (pXVar2 == (XAnimParameterBinding *)0x0) {
-    *(undefined4 *)((longlong)param_1 + 0x14) = 0;
-  }
-  pXVar2 = XAnimFindConstantBindParameterByFieldName(param_2,param_3,scr_const.clearwhendone,pXVar1)
+  pXVar1 = XAnimFindConstantBindParameterByFieldName(anims,animIndex,scr_const.blendtime,typeFields)
   ;
-  if (pXVar2 == (XAnimParameterBinding *)0x0) {
-    *(undefined1 *)((longlong)param_1 + 5) = 0;
+  if (pXVar1 == (XAnimParameterBinding *)0x0) {
+    *(undefined4 *)nodeData = 0x3e4ccccd;
   }
-  pXVar2 = XAnimFindConstantBindParameterByFieldName
-                     (param_2,param_3,scr_const.clearonnotetrack,pXVar1);
-  if (pXVar2 == (XAnimParameterBinding *)0x0) {
-    *(undefined4 *)((longlong)param_1 + 8) = 0;
+  pXVar1 = XAnimFindConstantBindParameterByFieldName(anims,animIndex,scr_const.restart,typeFields);
+  if (pXVar1 == (XAnimParameterBinding *)0x0) {
+    *(undefined1 *)((longlong)nodeData + 4) = 1;
   }
-  pXVar2 = XAnimFindConstantBindParameterByFieldName
-                     (param_2,param_3,scr_const.clearifnochild,pXVar1);
-  if (pXVar2 == (XAnimParameterBinding *)0x0) {
-    *(undefined1 *)((longlong)param_1 + 6) = 0;
+  pXVar1 = XAnimFindConstantBindParameterByFieldName
+                     (anims,animIndex,scr_const.blendcurve,typeFields);
+  if (pXVar1 == (XAnimParameterBinding *)0x0) {
+    *(scr_string_t *)((longlong)nodeData + 0x10) = scr_const.xanimcurve_linear;
   }
-  pXVar2 = XAnimFindConstantBindParameterByFieldName
-                     (param_2,param_3,scr_const.errorifnochild,pXVar1);
-  if (pXVar2 == (XAnimParameterBinding *)0x0) {
-    *(undefined1 *)((longlong)param_1 + 7) = 1;
+  pXVar1 = XAnimFindConstantBindParameterByFieldName
+                     (anims,animIndex,scr_const.notifyname,typeFields);
+  if (pXVar1 == (XAnimParameterBinding *)0x0) {
+    *(undefined4 *)((longlong)nodeData + 0x14) = 0;
   }
-  *(undefined2 *)((longlong)param_1 + 0x18) = 0;
-  *(undefined4 *)((longlong)param_1 + 0xc) = 0xbf800000;
-  *(undefined1 *)((longlong)param_1 + 0x1a) = 0;
+  pXVar1 = XAnimFindConstantBindParameterByFieldName
+                     (anims,animIndex,scr_const.clearwhendone,typeFields);
+  if (pXVar1 == (XAnimParameterBinding *)0x0) {
+    *(undefined1 *)((longlong)nodeData + 5) = 0;
+  }
+  pXVar1 = XAnimFindConstantBindParameterByFieldName
+                     (anims,animIndex,scr_const.clearonnotetrack,typeFields);
+  if (pXVar1 == (XAnimParameterBinding *)0x0) {
+    *(undefined4 *)((longlong)nodeData + 8) = 0;
+  }
+  pXVar1 = XAnimFindConstantBindParameterByFieldName
+                     (anims,animIndex,scr_const.clearifnochild,typeFields);
+  if (pXVar1 == (XAnimParameterBinding *)0x0) {
+    *(undefined1 *)((longlong)nodeData + 6) = 0;
+  }
+  pXVar1 = XAnimFindConstantBindParameterByFieldName
+                     (anims,animIndex,scr_const.errorifnochild,typeFields);
+  if (pXVar1 == (XAnimParameterBinding *)0x0) {
+    *(undefined1 *)((longlong)nodeData + 7) = 1;
+  }
+  *(undefined2 *)((longlong)nodeData + 0x18) = 0;
+  *(undefined4 *)((longlong)nodeData + 0xc) = 0xbf800000;
+  *(undefined1 *)((longlong)nodeData + 0x1a) = 0;
   return;
 }
 
 
 // 1418FC0F0  XAnimToggle_Destroy  (xanim/nodes/xanimnode_toggle.cpp:98)
 
-void __cdecl XAnimToggle_Destroy(void *param_1)
+void __cdecl XAnimToggle_Destroy(void *nodeData)
 
 {
   return;
@@ -119,15 +122,15 @@ void __cdecl XAnimToggle_Destroy(void *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __cdecl
-XAnimToggle_ShouldSetChildIndexWeight(XAnimTree *param_1,XAnimSubTreeID param_2,int param_3)
+XAnimToggle_ShouldSetChildIndexWeight(XAnimTree *pTree,XAnimSubTreeID subTreeID,int childIndex)
 
 {
   XAnim_s *pXVar1;
   
-  if (param_1->owner == SERVER) {
-    pXVar1 = XAnimGetSubTreeAnims(param_1,param_2);
-    if ((pXVar1->entries[param_3].numAnims != 0) &&
-       ((pXVar1->entries[param_3].field5_0x8.animParent.flags & 0x800) != 0)) {
+  if (pTree->owner == SERVER) {
+    pXVar1 = XAnimGetSubTreeAnims(pTree,subTreeID);
+    if ((pXVar1->entries[childIndex].numAnims != 0) &&
+       ((pXVar1->entries[childIndex].field5_0x8.animParent.flags & 0x800) != 0)) {
       return false;
     }
   }
@@ -154,167 +157,168 @@ XAnimToggle_ShouldSetChildIndexWeight(XAnimTree *param_1,XAnimSubTreeID param_2,
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __cdecl
-XAnimToggle_Update(void *param_1,DObj *param_2,XAnimInfo *param_3,ushort param_4,float param_5,
-                  bool param_6,XModelNameMap *param_7)
+XAnimToggle_Update(void *nodeData,DObj *obj,XAnimInfo *animInfo,ushort animInfoIndex,float dtime,
+                  bool isInstantInit,XModelNameMap *modelNameMap)
 
 {
   byte bVar1;
   undefined1 auVar2 [16];
-  XAnimCurveID XVar3;
-  bool bVar4;
+  XAnimCurveID curveID;
+  bool bVar3;
+  uint graftAnimIndex;
+  int iVar4;
   uint uVar5;
-  int iVar6;
-  uint uVar7;
-  XAnim_s *pXVar8;
-  XAnim_s *pXVar9;
-  scr_string_t sVar10;
-  float fVar11;
-  float fVar12;
-  undefined1 auVar13 [64];
-  float fVar14;
-  float fVar15;
+  XAnim_s *anims;
+  XAnim_s *pXVar6;
+  scr_string_t notifyName;
+  float fVar7;
+  float fVar8;
+  undefined1 auVar9 [64];
+  float rate;
+  float fVar10;
   
-  if (param_1 == (void *)0x0) {
+  if (nodeData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_toggle.cpp",
                        0x76,ASSERT_TYPE_ASSERT,"(nodeData)","%s");
   }
-  if (param_2 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_toggle.cpp",
                        0x77,ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (XAnimInfo *)0x0) {
+  if (animInfo == (XAnimInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_toggle.cpp",
                        0x78,ASSERT_TYPE_ASSERT,"(animInfo)","%s");
   }
-  uVar5 = XAnimGetGraftAnimIndex(param_4);
-  XVar3 = XAnimCurve_GetID(*(scr_string_t *)((longlong)param_1 + 0x10));
-  auVar13 = ZEXT464(*(uint *)param_1);
-  if (*(char *)((longlong)param_1 + 0x1a) == '\0') {
-    *(undefined1 *)((longlong)param_1 + 0x1a) = 1;
+  graftAnimIndex = XAnimGetGraftAnimIndex(animInfoIndex);
+  curveID = XAnimCurve_GetID(*(scr_string_t *)((longlong)nodeData + 0x10));
+  auVar9 = ZEXT464(*(uint *)nodeData);
+  if (*(char *)((longlong)nodeData + 0x1a) == '\0') {
+    *(undefined1 *)((longlong)nodeData + 0x1a) = 1;
   }
-  fVar11 = (param_3->state).goalWeight;
-  fVar15 = 0.0;
-  fVar14 = 1.0;
-  fVar12 = 0.001;
-  if ((fVar11 != 1.0) || ((param_3->state).goalTime <= 0.001)) {
-    bVar4 = false;
+  fVar7 = (animInfo->state).goalWeight;
+  fVar10 = 0.0;
+  rate = 1.0;
+  fVar8 = 0.001;
+  if ((fVar7 != 1.0) || ((animInfo->state).goalTime <= 0.001)) {
+    bVar3 = false;
   }
   else {
-    bVar4 = true;
+    bVar3 = true;
   }
-  if (fVar11 == 0.0) {
+  if (fVar7 == 0.0) {
     XAnimClearTreeGoalWeightsNode
-              (param_2->tree,param_4,(param_3->state).goalTime,0,(param_3->state).curveID);
-    *(undefined4 *)((longlong)param_1 + 0xc) = 0xbf800000;
-    *(undefined1 *)((longlong)param_1 + 0x19) = 0;
+              (obj->tree,animInfoIndex,(animInfo->state).goalTime,0,(animInfo->state).curveID);
+    *(undefined4 *)((longlong)nodeData + 0xc) = 0xbf800000;
+    *(undefined1 *)((longlong)nodeData + 0x19) = 0;
     return;
   }
-  if (bVar4) {
-    XVar3 = (param_3->state).curveID;
-    auVar2 = vminss_avx(ZEXT416((uint)(param_3->state).goalDuration),ZEXT416(*(uint *)param_1));
-    auVar13 = ZEXT1664(auVar2);
-    if ((*(char *)((longlong)param_1 + 6) != '\0') && (*(char *)((longlong)param_1 + 0x18) == '\0'))
-    {
-      XAnimSetGoalWeight(param_2,uVar5,param_3->subTreeID,(uint)param_3->animIndex,0.001,
-                         auVar2._0_4_,1.0,param_3->notifyName,(uint)param_3->notifyType,0,XVar3,
-                         param_7);
+  if (bVar3) {
+    curveID = (animInfo->state).curveID;
+    auVar2 = vminss_avx(ZEXT416((uint)(animInfo->state).goalDuration),ZEXT416(*(uint *)nodeData));
+    auVar9 = ZEXT1664(auVar2);
+    if ((*(char *)((longlong)nodeData + 6) != '\0') &&
+       (*(char *)((longlong)nodeData + 0x18) == '\0')) {
+      XAnimSetGoalWeight(obj,graftAnimIndex,animInfo->subTreeID,(uint)animInfo->animIndex,0.001,
+                         auVar2._0_4_,1.0,animInfo->notifyName,(uint)animInfo->notifyType,0,curveID,
+                         modelNameMap);
     }
   }
-  pXVar8 = XAnimGetSubTreeAnims(param_2->tree,param_3->subTreeID);
-  iVar6 = XAnimGetNumChildren(pXVar8,(uint)param_3->animIndex);
-  if (iVar6 <= (int)(*(byte *)((longlong)param_1 + 0x19) - 1)) {
+  anims = XAnimGetSubTreeAnims(obj->tree,animInfo->subTreeID);
+  iVar4 = XAnimGetNumChildren(anims,(uint)animInfo->animIndex);
+  if (iVar4 <= (int)(*(byte *)((longlong)nodeData + 0x19) - 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_toggle.cpp",
                        0x9c,ASSERT_TYPE_ASSERT,
                        "(pNode->m_PrevChildIndex - 1 < XAnimGetNumChildren( anims, animInfo->animIndex ))"
                        ,"%s");
   }
-  bVar1 = *(byte *)((longlong)param_1 + 0x19);
-  if ((bVar1 != 0) && (bVar1 != *(byte *)((longlong)param_1 + 0x18))) {
-    uVar7 = XAnimGetChildAt(pXVar8,(uint)param_3->animIndex,bVar1 - 1);
-    if ((param_2->tree->owner != SERVER) ||
-       ((pXVar9 = XAnimGetSubTreeAnims(param_2->tree,param_3->subTreeID),
-        pXVar9->entries[(int)uVar7].numAnims == 0 ||
-        ((pXVar9->entries[(int)uVar7].field5_0x8.animParent.flags & 0x800) == 0)))) {
-      XAnimClearGoalWeight(param_2->tree,uVar5,param_3->subTreeID,uVar7,auVar13._0_4_,XVar3);
+  bVar1 = *(byte *)((longlong)nodeData + 0x19);
+  if ((bVar1 != 0) && (bVar1 != *(byte *)((longlong)nodeData + 0x18))) {
+    uVar5 = XAnimGetChildAt(anims,(uint)animInfo->animIndex,bVar1 - 1);
+    if ((obj->tree->owner != SERVER) ||
+       ((pXVar6 = XAnimGetSubTreeAnims(obj->tree,animInfo->subTreeID),
+        pXVar6->entries[(int)uVar5].numAnims == 0 ||
+        ((pXVar6->entries[(int)uVar5].field5_0x8.animParent.flags & 0x800) == 0)))) {
+      XAnimClearGoalWeight(obj->tree,graftAnimIndex,animInfo->subTreeID,uVar5,auVar9._0_4_,curveID);
     }
-    if ((*(char *)((longlong)param_1 + 6) != '\0') && (*(char *)((longlong)param_1 + 0x18) == '\0'))
-    {
-      XAnimSetGoalWeight(param_2,uVar5,param_3->subTreeID,(uint)param_3->animIndex,fVar12,
-                         auVar13._0_4_,fVar14,param_3->notifyName,(uint)param_3->notifyType,0,XVar3,
-                         param_7);
+    if ((*(char *)((longlong)nodeData + 6) != '\0') &&
+       (*(char *)((longlong)nodeData + 0x18) == '\0')) {
+      XAnimSetGoalWeight(obj,graftAnimIndex,animInfo->subTreeID,(uint)animInfo->animIndex,fVar8,
+                         auVar9._0_4_,rate,animInfo->notifyName,(uint)animInfo->notifyType,0,curveID
+                         ,modelNameMap);
     }
-    *(undefined4 *)((longlong)param_1 + 0xc) = 0xbf800000;
+    *(undefined4 *)((longlong)nodeData + 0xc) = 0xbf800000;
   }
-  iVar6 = XAnimGetNumChildren(pXVar8,(uint)param_3->animIndex);
-  bVar1 = *(byte *)((longlong)param_1 + 0x18);
-  uVar7 = (uint)bVar1;
-  if ((int)(bVar1 - 1) < iVar6) {
+  iVar4 = XAnimGetNumChildren(anims,(uint)animInfo->animIndex);
+  bVar1 = *(byte *)((longlong)nodeData + 0x18);
+  uVar5 = (uint)bVar1;
+  if ((int)(bVar1 - 1) < iVar4) {
     if (bVar1 == 0) goto LAB_1418fc6b5;
   }
   else {
-    if ((*(char *)((longlong)param_1 + 7) != '\0') || (iVar6 < 1)) {
-      XAnimGetAnimDebugName(pXVar8,(uint)param_3->animIndex);
+    if ((*(char *)((longlong)nodeData + 7) != '\0') || (iVar4 < 1)) {
+      XAnimGetAnimDebugName(anims,(uint)animInfo->animIndex);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_toggle.cpp",
                          0xb6,ASSERT_TYPE_ASSERT,"",
                          "XAnimToggle_Update: Invalid child index (%d) for anim node \'%s\'\n");
     }
-    *(undefined1 *)((longlong)param_1 + 0x18) = 1;
-    uVar7 = 1;
+    *(undefined1 *)((longlong)nodeData + 0x18) = 1;
+    uVar5 = 1;
   }
-  uVar7 = XAnimGetChildAt(pXVar8,(uint)param_3->animIndex,uVar7 - 1);
-  fVar11 = XAnimGetTime(param_2->tree,uVar5,param_3->subTreeID,uVar7);
-  if (((*(char *)((longlong)param_1 + 5) != '\0') && (fVar14 <= fVar11)) ||
-     ((fVar15 < *(float *)((longlong)param_1 + 0xc) &&
-      (*(float *)((longlong)param_1 + 0xc) <= fVar11)))) {
-    XAnimClearGoalWeight(param_2->tree,uVar5,param_3->subTreeID,uVar7,auVar13._0_4_,XVar3);
-    if (*(char *)((longlong)param_1 + 6) != '\0') {
-      XAnimSetGoalWeight(param_2,uVar5,param_3->subTreeID,(uint)param_3->animIndex,fVar12,
-                         auVar13._0_4_,fVar14,param_3->notifyName,(uint)param_3->notifyType,0,XVar3,
-                         param_7);
+  uVar5 = XAnimGetChildAt(anims,(uint)animInfo->animIndex,uVar5 - 1);
+  fVar7 = XAnimGetTime(obj->tree,graftAnimIndex,animInfo->subTreeID,uVar5);
+  if (((*(char *)((longlong)nodeData + 5) != '\0') && (rate <= fVar7)) ||
+     ((fVar10 < *(float *)((longlong)nodeData + 0xc) &&
+      (*(float *)((longlong)nodeData + 0xc) <= fVar7)))) {
+    XAnimClearGoalWeight(obj->tree,graftAnimIndex,animInfo->subTreeID,uVar5,auVar9._0_4_,curveID);
+    if (*(char *)((longlong)nodeData + 6) != '\0') {
+      XAnimSetGoalWeight(obj,graftAnimIndex,animInfo->subTreeID,(uint)animInfo->animIndex,fVar8,
+                         auVar9._0_4_,rate,animInfo->notifyName,(uint)animInfo->notifyType,0,curveID
+                         ,modelNameMap);
     }
-    *(undefined4 *)((longlong)param_1 + 0xc) = 0xbf800000;
+    *(undefined4 *)((longlong)nodeData + 0xc) = 0xbf800000;
   }
   else {
-    fVar11 = XAnimGetGoalWeight(param_2->tree,uVar5,param_3->subTreeID,uVar7);
-    fVar12 = XAnimGetWeight(param_2->tree,uVar5,param_3->subTreeID,uVar7);
-    if ((*(char *)((longlong)param_1 + 0x19) != *(char *)((longlong)param_1 + 0x18)) ||
-       (((*(char *)((longlong)param_1 + 5) == '\0' && (fVar11 <= fVar15)) && (fVar15 < fVar12)))) {
-      if ((*(char *)((longlong)param_1 + 4) == '\0') ||
-         ((*(char *)((longlong)param_1 + 0x19) == *(char *)((longlong)param_1 + 0x18) &&
-          (param_3->children != 0)))) {
-        iVar6 = 0;
+    fVar7 = XAnimGetGoalWeight(obj->tree,graftAnimIndex,animInfo->subTreeID,uVar5);
+    fVar8 = XAnimGetWeight(obj->tree,graftAnimIndex,animInfo->subTreeID,uVar5);
+    if ((*(char *)((longlong)nodeData + 0x19) != *(char *)((longlong)nodeData + 0x18)) ||
+       (((*(char *)((longlong)nodeData + 5) == '\0' && (fVar7 <= fVar10)) && (fVar10 < fVar8)))) {
+      if ((*(char *)((longlong)nodeData + 4) == '\0') ||
+         ((*(char *)((longlong)nodeData + 0x19) == *(char *)((longlong)nodeData + 0x18) &&
+          (animInfo->children != 0)))) {
+        iVar4 = 0;
       }
       else {
-        iVar6 = 1;
+        iVar4 = 1;
       }
-      sVar10 = *(scr_string_t *)((longlong)param_1 + 0x14);
-      if (sVar10 == 0) {
-        sVar10 = param_3->notifyName;
+      notifyName = *(scr_string_t *)((longlong)nodeData + 0x14);
+      if (notifyName == 0) {
+        notifyName = animInfo->notifyName;
       }
-      bVar4 = XAnimToggle_ShouldSetChildIndexWeight(param_2->tree,param_3->subTreeID,uVar7);
-      if (bVar4) {
-        XAnimSetGoalWeight(param_2,uVar5,param_3->subTreeID,uVar7,fVar14,auVar13._0_4_,fVar14,sVar10
-                           ,(uint)param_3->notifyType,iVar6,XVar3,param_7);
+      bVar3 = XAnimToggle_ShouldSetChildIndexWeight(obj->tree,animInfo->subTreeID,uVar5);
+      if (bVar3) {
+        XAnimSetGoalWeight(obj,graftAnimIndex,animInfo->subTreeID,uVar5,rate,auVar9._0_4_,rate,
+                           notifyName,(uint)animInfo->notifyType,iVar4,curveID,modelNameMap);
       }
-      fVar11 = auVar13._0_4_;
-      if (*(scr_string_t *)((longlong)param_1 + 8) != 0) {
-        fVar12 = XAnimGetNotetrackTime(pXVar8,uVar7,*(scr_string_t *)((longlong)param_1 + 8));
-        fVar11 = auVar13._0_4_;
-        *(float *)((longlong)param_1 + 0xc) = fVar12;
+      fVar7 = auVar9._0_4_;
+      if (*(scr_string_t *)((longlong)nodeData + 8) != 0) {
+        fVar8 = XAnimGetNotetrackTime(anims,uVar5,*(scr_string_t *)((longlong)nodeData + 8));
+        fVar7 = auVar9._0_4_;
+        *(float *)((longlong)nodeData + 0xc) = fVar8;
       }
-      if (*(char *)((longlong)param_1 + 6) != '\0') {
-        XAnimSetGoalWeight(param_2,uVar5,param_3->subTreeID,(uint)param_3->animIndex,fVar14,fVar11,
-                           fVar14,param_3->notifyName,(uint)param_3->notifyType,0,XVar3,param_7);
+      if (*(char *)((longlong)nodeData + 6) != '\0') {
+        XAnimSetGoalWeight(obj,graftAnimIndex,animInfo->subTreeID,(uint)animInfo->animIndex,rate,
+                           fVar7,rate,animInfo->notifyName,(uint)animInfo->notifyType,0,curveID,
+                           modelNameMap);
       }
     }
   }
 LAB_1418fc6b5:
-  *(undefined1 *)((longlong)param_1 + 0x19) = *(undefined1 *)((longlong)param_1 + 0x18);
+  *(undefined1 *)((longlong)nodeData + 0x19) = *(undefined1 *)((longlong)nodeData + 0x18);
   return;
 }
 
@@ -381,34 +385,34 @@ XAnimNodeTypeID __cdecl XAnimRegisterNodeType<XAnimToggleAll>(void)
 
 // 1418FC880  XAnimToggle_Read  (xanim/nodes/xanimnode_toggle.cpp:230)
 
-void __cdecl XAnimToggle_Read(void *param_1,MemoryFile *param_2)
+void __cdecl XAnimToggle_Read(void *nodeData,MemoryFile *memFile)
 
 {
   undefined1 local_res8 [8];
   
-  MemFile_ReadData(param_2,1,local_res8);
-  *(undefined1 *)((longlong)param_1 + 0x1a) = local_res8[0];
-  MemFile_ReadData(param_2,1,local_res8);
-  *(undefined1 *)((longlong)param_1 + 0x18) = local_res8[0];
-  MemFile_ReadData(param_2,1,local_res8);
-  *(undefined1 *)((longlong)param_1 + 0x19) = local_res8[0];
+  MemFile_ReadData(memFile,1,local_res8);
+  *(undefined1 *)((longlong)nodeData + 0x1a) = local_res8[0];
+  MemFile_ReadData(memFile,1,local_res8);
+  *(undefined1 *)((longlong)nodeData + 0x18) = local_res8[0];
+  MemFile_ReadData(memFile,1,local_res8);
+  *(undefined1 *)((longlong)nodeData + 0x19) = local_res8[0];
   return;
 }
 
 
 // 1418FC910  XAnimToggle_Write  (xanim/nodes/xanimnode_toggle.cpp:239)
 
-void __cdecl XAnimToggle_Write(void *param_1,MemoryFile *param_2)
+void __cdecl XAnimToggle_Write(void *nodeData,MemoryFile *memFile)
 
 {
   undefined1 local_res8 [8];
   
-  local_res8[0] = *(undefined1 *)((longlong)param_1 + 0x1a);
-  MemFile_WriteData(param_2,1,local_res8);
-  local_res8[0] = *(undefined1 *)((longlong)param_1 + 0x18);
-  MemFile_WriteData(param_2,1,local_res8);
-  local_res8[0] = *(undefined1 *)((longlong)param_1 + 0x19);
-  MemFile_WriteData(param_2,1,local_res8);
+  local_res8[0] = *(undefined1 *)((longlong)nodeData + 0x1a);
+  MemFile_WriteData(memFile,1,local_res8);
+  local_res8[0] = *(undefined1 *)((longlong)nodeData + 0x18);
+  MemFile_WriteData(memFile,1,local_res8);
+  local_res8[0] = *(undefined1 *)((longlong)nodeData + 0x19);
+  MemFile_WriteData(memFile,1,local_res8);
   return;
 }
 
@@ -420,56 +424,56 @@ void __cdecl XAnimToggle_Write(void *param_1,MemoryFile *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
-bool __cdecl XAnimToggle_PostParse(XAnim_s *param_1,uint param_2)
+bool __cdecl XAnimToggle_PostParse(XAnim_s *anims,uint animIndex)
 
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  XAnimTypeFields *pXVar4;
-  XAnimParameterBinding *pXVar5;
-  char *pcVar6;
-  uint uVar7;
+  uint animIndex_00;
+  XAnimTypeFields *typeFields;
+  XAnimParameterBinding *pXVar3;
+  char *fmt;
+  uint childIndex;
   
-  pXVar4 = XAnimGetTypeFieldsForNodeType(param_1->entries[param_2].nodeType);
-  if (pXVar4 == (XAnimTypeFields *)0x0) {
+  typeFields = XAnimGetTypeFieldsForNodeType(anims->entries[animIndex].nodeType);
+  if (typeFields == (XAnimTypeFields *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_toggle.cpp",
                        0xfa,ASSERT_TYPE_ASSERT,"(typeFields)","%s");
   }
-  pXVar5 = XAnimFindConstantBindParameterByFieldNameAllBindings
-                     (param_1,param_2,scr_const.blendtime,pXVar4);
-  if ((pXVar5 != (XAnimParameterBinding *)0x0) && (*(float *)&pXVar5->field4_0x8 < 0.0)) {
-    XAnimGetAnimDebugName(param_1,param_2);
+  pXVar3 = XAnimFindConstantBindParameterByFieldNameAllBindings
+                     (anims,animIndex,scr_const.blendtime,typeFields);
+  if ((pXVar3 != (XAnimParameterBinding *)0x0) && (*(float *)&pXVar3->field4_0x8 < 0.0)) {
+    XAnimGetAnimDebugName(anims,animIndex);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_toggle.cpp",
                        0xff,ASSERT_TYPE_ASSERT,"","invalid blendtime value %.f specified in %s");
   }
-  iVar2 = XAnimGetNumChildren(param_1,param_2);
+  iVar2 = XAnimGetNumChildren(anims,animIndex);
   if (0xfe < iVar2) {
-    XAnimGetAnimDebugName(param_1,param_2);
+    XAnimGetAnimDebugName(anims,animIndex);
     iVar2 = 0x106;
-    pcVar6 = "exceeded max number of child anims (254) in %s";
+    fmt = "exceeded max number of child anims (254) in %s";
 LAB_1418fcb2f:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_toggle.cpp",
-                       iVar2,ASSERT_TYPE_ASSERT,"",pcVar6);
+                       iVar2,ASSERT_TYPE_ASSERT,"",fmt);
   }
-  pXVar5 = XAnimFindConstantBindParameterByFieldNameAllBindings
-                     (param_1,param_2,scr_const.clearwhendone,pXVar4);
-  if (((pXVar5 != (XAnimParameterBinding *)0x0) && (*(char *)&pXVar5->field4_0x8 != '\0')) &&
-     (uVar7 = 0, 0 < iVar2)) {
+  pXVar3 = XAnimFindConstantBindParameterByFieldNameAllBindings
+                     (anims,animIndex,scr_const.clearwhendone,typeFields);
+  if (((pXVar3 != (XAnimParameterBinding *)0x0) && (*(char *)&pXVar3->field4_0x8 != '\0')) &&
+     (childIndex = 0, 0 < iVar2)) {
     do {
-      uVar3 = XAnimGetChildAt(param_1,param_2,uVar7);
-      bVar1 = XAnimIsLooped(param_1,uVar3);
+      animIndex_00 = XAnimGetChildAt(anims,animIndex,childIndex);
+      bVar1 = XAnimIsLooped(anims,animIndex_00);
       if (bVar1) {
-        XAnimGetAnimDebugName(param_1,uVar3);
+        XAnimGetAnimDebugName(anims,animIndex_00);
         iVar2 = 0x112;
-        pcVar6 = "clearWhenDone toggle node cannot work with looped anim %s";
+        fmt = "clearWhenDone toggle node cannot work with looped anim %s";
         goto LAB_1418fcb2f;
       }
-      uVar7 = uVar7 + 1;
-    } while ((int)uVar7 < iVar2);
+      childIndex = childIndex + 1;
+    } while ((int)childIndex < iVar2);
   }
   return true;
 }
@@ -510,34 +514,37 @@ void __cdecl XAnimToggleAll_Register(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
-void __cdecl XAnimToggleAll_Init(void *param_1,XAnim_s *param_2,uint param_3)
+void __cdecl XAnimToggleAll_Init(void *nodeData,XAnim_s *anims,uint animIndex)
 
 {
-  XAnimTypeFields *pXVar1;
-  XAnimParameterBinding *pXVar2;
+  XAnimTypeFields *typeFields;
+  XAnimParameterBinding *pXVar1;
   
-  pXVar1 = XAnimGetTypeFieldsForNodeType(param_2->entries[param_3].nodeType);
-  if (pXVar1 == (XAnimTypeFields *)0x0) {
+  typeFields = XAnimGetTypeFieldsForNodeType(anims->entries[animIndex].nodeType);
+  if (typeFields == (XAnimTypeFields *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_toggle.cpp",
                        0x129,ASSERT_TYPE_ASSERT,"(typeFields)","%s");
   }
-  pXVar2 = XAnimFindConstantBindParameterByFieldName(param_2,param_3,scr_const.blendtime,pXVar1);
-  if (pXVar2 == (XAnimParameterBinding *)0x0) {
-    *(undefined4 *)param_1 = 0x3e4ccccd;
+  pXVar1 = XAnimFindConstantBindParameterByFieldName(anims,animIndex,scr_const.blendtime,typeFields)
+  ;
+  if (pXVar1 == (XAnimParameterBinding *)0x0) {
+    *(undefined4 *)nodeData = 0x3e4ccccd;
   }
-  pXVar2 = XAnimFindConstantBindParameterByFieldName(param_2,param_3,scr_const.restart,pXVar1);
-  if (pXVar2 == (XAnimParameterBinding *)0x0) {
-    *(undefined1 *)((longlong)param_1 + 4) = 1;
+  pXVar1 = XAnimFindConstantBindParameterByFieldName(anims,animIndex,scr_const.restart,typeFields);
+  if (pXVar1 == (XAnimParameterBinding *)0x0) {
+    *(undefined1 *)((longlong)nodeData + 4) = 1;
   }
-  pXVar2 = XAnimFindConstantBindParameterByFieldName(param_2,param_3,scr_const.blendcurve,pXVar1);
-  if (pXVar2 == (XAnimParameterBinding *)0x0) {
-    *(scr_string_t *)((longlong)param_1 + 8) = scr_const.xanimcurve_linear;
+  pXVar1 = XAnimFindConstantBindParameterByFieldName
+                     (anims,animIndex,scr_const.blendcurve,typeFields);
+  if (pXVar1 == (XAnimParameterBinding *)0x0) {
+    *(scr_string_t *)((longlong)nodeData + 8) = scr_const.xanimcurve_linear;
   }
-  pXVar2 = XAnimFindConstantBindParameterByFieldName(param_2,param_3,scr_const.notifyname,pXVar1);
-  *(undefined1 *)((longlong)param_1 + 0x10) = 0;
-  if (pXVar2 == (XAnimParameterBinding *)0x0) {
-    *(undefined4 *)((longlong)param_1 + 0xc) = 0;
+  pXVar1 = XAnimFindConstantBindParameterByFieldName
+                     (anims,animIndex,scr_const.notifyname,typeFields);
+  *(undefined1 *)((longlong)nodeData + 0x10) = 0;
+  if (pXVar1 == (XAnimParameterBinding *)0x0) {
+    *(undefined4 *)((longlong)nodeData + 0xc) = 0;
   }
   return;
 }
@@ -545,7 +552,7 @@ void __cdecl XAnimToggleAll_Init(void *param_1,XAnim_s *param_2,uint param_3)
 
 // 1418FCD10  XAnimToggleAll_Destroy  (xanim/nodes/xanimnode_toggle.cpp:319)
 
-void __cdecl XAnimToggleAll_Destroy(void *param_1)
+void __cdecl XAnimToggleAll_Destroy(void *nodeData)
 
 {
   return;
@@ -572,51 +579,52 @@ void __cdecl XAnimToggleAll_Destroy(void *param_1)
 
 void __cdecl
 XAnimToggleAll_Update
-          (void *param_1,DObj *param_2,XAnimInfo *param_3,ushort param_4,float param_5,bool param_6,
-          XModelNameMap *param_7)
+          (void *nodeData,DObj *obj,XAnimInfo *animInfo,ushort animInfoIndex,float dtime,
+          bool isInstantInit,XModelNameMap *modelNameMap)
 
 {
-  XAnimCurveID XVar1;
-  uint uVar2;
-  int iVar3;
-  uint uVar4;
-  XAnim_s *pXVar5;
-  uint uVar6;
-  float fVar7;
+  XAnimCurveID curveID;
+  uint graftAnimIndex;
+  int iVar1;
+  uint animIndex;
+  XAnim_s *anims;
+  uint childIndex;
+  float goalWeight;
   
-  if (param_1 == (void *)0x0) {
+  if (nodeData == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_toggle.cpp",
                        0x144,ASSERT_TYPE_ASSERT,"(nodeData)","%s");
   }
-  if (param_2 != (DObj *)0x0) {
-    if (param_3 != (XAnimInfo *)0x0) {
-      uVar2 = XAnimGetGraftAnimIndex(param_4);
-      XVar1 = XAnimCurve_GetID(*(scr_string_t *)((longlong)param_1 + 8));
-      if ((param_3->state).goalWeight == 0.0) {
-        XAnimClearTreeGoalWeightsNode(param_2->tree,param_4,(param_3->state).goalTime,0,XVar1);
+  if (obj != (DObj *)0x0) {
+    if (animInfo != (XAnimInfo *)0x0) {
+      graftAnimIndex = XAnimGetGraftAnimIndex(animInfoIndex);
+      curveID = XAnimCurve_GetID(*(scr_string_t *)((longlong)nodeData + 8));
+      if ((animInfo->state).goalWeight == 0.0) {
+        XAnimClearTreeGoalWeightsNode(obj->tree,animInfoIndex,(animInfo->state).goalTime,0,curveID);
       }
-      else if (*(char *)((longlong)param_1 + 0x10) == '\0') {
-        pXVar5 = XAnimGetSubTreeAnims(param_2->tree,param_3->subTreeID);
-        iVar3 = XAnimGetNumChildren(pXVar5,(uint)param_3->animIndex);
-        uVar6 = 0;
-        if (0 < iVar3) {
-          fVar7 = 1.0;
+      else if (*(char *)((longlong)nodeData + 0x10) == '\0') {
+        anims = XAnimGetSubTreeAnims(obj->tree,animInfo->subTreeID);
+        iVar1 = XAnimGetNumChildren(anims,(uint)animInfo->animIndex);
+        childIndex = 0;
+        if (0 < iVar1) {
+          goalWeight = 1.0;
           do {
-            uVar4 = XAnimGetChildAt(pXVar5,(uint)param_3->animIndex,uVar6);
+            animIndex = XAnimGetChildAt(anims,(uint)animInfo->animIndex,childIndex);
             XAnimSetCompleteGoalWeight
-                      (param_2,uVar2,param_3->subTreeID,uVar4,fVar7,*(float *)param_1,fVar7,
-                       *(scr_string_t *)((longlong)param_1 + 0xc),(uint)param_3->notifyType,
-                       (uint)*(byte *)((longlong)param_1 + 4),XVar1,param_7);
-            if (*(char *)((longlong)param_1 + 4) != '\0') {
+                      (obj,graftAnimIndex,animInfo->subTreeID,animIndex,goalWeight,
+                       *(float *)nodeData,goalWeight,*(scr_string_t *)((longlong)nodeData + 0xc),
+                       (uint)animInfo->notifyType,(uint)*(byte *)((longlong)nodeData + 4),curveID,
+                       modelNameMap);
+            if (*(char *)((longlong)nodeData + 4) != '\0') {
               XAnimClearTreeGoalWeightsStrict
-                        (param_2->tree,uVar2,param_3->subTreeID,uVar4,*(float *)param_1,(void *)0x0,
-                         XVar1);
+                        (obj->tree,graftAnimIndex,animInfo->subTreeID,animIndex,*(float *)nodeData,
+                         (void *)0x0,curveID);
             }
-            uVar6 = uVar6 + 1;
-          } while ((int)uVar6 < iVar3);
+            childIndex = childIndex + 1;
+          } while ((int)childIndex < iVar1);
         }
-        *(undefined1 *)((longlong)param_1 + 0x10) = 1;
+        *(undefined1 *)((longlong)nodeData + 0x10) = 1;
       }
       return;
     }
@@ -632,26 +640,26 @@ XAnimToggleAll_Update
 
 // 1418FCFE0  XAnimToggleAll_Read  (xanim/nodes/xanimnode_toggle.cpp:358)
 
-void __cdecl XAnimToggleAll_Read(void *param_1,MemoryFile *param_2)
+void __cdecl XAnimToggleAll_Read(void *nodeData,MemoryFile *memFile)
 
 {
   undefined1 local_res8 [32];
   
-  MemFile_ReadData(param_2,1,local_res8);
-  *(undefined1 *)((longlong)param_1 + 0x10) = local_res8[0];
+  MemFile_ReadData(memFile,1,local_res8);
+  *(undefined1 *)((longlong)nodeData + 0x10) = local_res8[0];
   return;
 }
 
 
 // 1418FD020  XAnimToggleAll_Write  (xanim/nodes/xanimnode_toggle.cpp:364)
 
-void __cdecl XAnimToggleAll_Write(void *param_1,MemoryFile *param_2)
+void __cdecl XAnimToggleAll_Write(void *nodeData,MemoryFile *memFile)
 
 {
   undefined1 local_res8 [32];
   
-  local_res8[0] = *(undefined1 *)((longlong)param_1 + 0x10);
-  MemFile_WriteData(param_2,1,local_res8);
+  local_res8[0] = *(undefined1 *)((longlong)nodeData + 0x10);
+  MemFile_WriteData(memFile,1,local_res8);
   return;
 }
 
@@ -663,42 +671,42 @@ void __cdecl XAnimToggleAll_Write(void *param_1,MemoryFile *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "XAnimFieldType": Some values do not have unique names */
 
-bool __cdecl XAnimToggleAll_PostParse(XAnim_s *param_1,uint param_2)
+bool __cdecl XAnimToggleAll_PostParse(XAnim_s *anims,uint animIndex)
 
 {
-  XAnimTypeFields *pXVar1;
-  XAnimParameterBinding *pXVar2;
-  char *pcVar3;
-  int iVar4;
+  XAnimTypeFields *typeFields;
+  XAnimParameterBinding *pXVar1;
+  char *fmt;
+  int line;
   
-  pXVar1 = XAnimGetTypeFieldsForNodeType(param_1->entries[param_2].nodeType);
-  if (pXVar1 == (XAnimTypeFields *)0x0) {
+  typeFields = XAnimGetTypeFieldsForNodeType(anims->entries[animIndex].nodeType);
+  if (typeFields == (XAnimTypeFields *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_toggle.cpp",
                        0x174,ASSERT_TYPE_ASSERT,"(typeFields)","%s");
   }
-  pXVar2 = XAnimFindConstantBindParameterByFieldNameAllBindings
-                     (param_1,param_2,scr_const.blendtime,pXVar1);
-  if (pXVar2 == (XAnimParameterBinding *)0x0) {
+  pXVar1 = XAnimFindConstantBindParameterByFieldNameAllBindings
+                     (anims,animIndex,scr_const.blendtime,typeFields);
+  if (pXVar1 == (XAnimParameterBinding *)0x0) {
     return true;
   }
-  if (0.0 <= *(float *)&pXVar2->field4_0x8) {
-    if (*(float *)&pXVar2->field4_0x8 <= 50.0) {
+  if (0.0 <= *(float *)&pXVar1->field4_0x8) {
+    if (*(float *)&pXVar1->field4_0x8 <= 50.0) {
       return true;
     }
-    XAnimGetAnimDebugName(param_1,param_2);
-    iVar4 = 0x17e;
-    pcVar3 = 
+    XAnimGetAnimDebugName(anims,animIndex);
+    line = 0x17e;
+    fmt = 
     "blendtime is in seconds, not milliseconds.  are you sure you want a blendtime of %.4f seconds for %s?"
     ;
   }
   else {
-    XAnimGetAnimDebugName(param_1,param_2);
-    iVar4 = 0x179;
-    pcVar3 = "invalid blendtime value %.f specified in %s";
+    XAnimGetAnimDebugName(anims,animIndex);
+    line = 0x179;
+    fmt = "invalid blendtime value %.f specified in %s";
   }
                     /* WARNING: Subroutine does not return */
-  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_toggle.cpp",
-                     iVar4,ASSERT_TYPE_ASSERT,"",pcVar3);
+  CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\nodes\\xanimnode_toggle.cpp",line
+                     ,ASSERT_TYPE_ASSERT,"",fmt);
 }
 

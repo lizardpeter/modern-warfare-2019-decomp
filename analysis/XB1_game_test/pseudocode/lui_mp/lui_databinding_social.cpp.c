@@ -2,32 +2,32 @@
 
 // 1426445B0  LUI_DataBindingLive_UpdateFriends  (lui_mp/lui_databinding_social.cpp:13)
 
-void __cdecl LUI_DataBindingLive_UpdateFriends(int param_1)
+void __cdecl LUI_DataBindingLive_UpdateFriends(int controllerIndex)
 
 {
   ushort uVar1;
   uint uVar2;
   Online_Friends *this;
-  int iVar3;
-  int iVar4;
+  int localControllerIndex;
+  int newValue;
   
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\lui_mp\\lui_databinding_social.cpp",
                        0xe,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                        "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  uVar1 = LUI_Model_GetModelForController(param_1);
+  uVar1 = LUI_Model_GetModelForController(controllerIndex);
   uVar1 = LUI_Model_CreateModelFromPath(uVar1,"alwaysLoaded.friendsList.numOnlineFriends");
-  iVar4 = 0;
-  iVar3 = 0;
+  newValue = 0;
+  localControllerIndex = 0;
   do {
     this = Online_Friends::GetInstance();
-    uVar2 = Online_Friends::GetNumOnlineFriends(this,iVar3);
-    iVar4 = iVar4 + uVar2;
-    iVar3 = iVar3 + 1;
-  } while (iVar3 < 8);
-  LUI_Model_SetInt(uVar1,iVar4);
+    uVar2 = Online_Friends::GetNumOnlineFriends(this,localControllerIndex);
+    newValue = newValue + uVar2;
+    localControllerIndex = localControllerIndex + 1;
+  } while (localControllerIndex < 8);
+  LUI_Model_SetInt(uVar1,newValue);
   return;
 }
 

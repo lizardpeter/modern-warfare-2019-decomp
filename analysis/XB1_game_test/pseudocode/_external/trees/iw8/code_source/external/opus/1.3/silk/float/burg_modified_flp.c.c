@@ -7,8 +7,7 @@
 /* WARNING: Type propagation algorithm not settling */
 
 float __cdecl
-silk_burg_modified_FLP
-          (float *param_1,float *param_2,float param_3,int param_4,int param_5,int param_6)
+silk_burg_modified_FLP(float *A,float *x,float minInvGain,int subfr_length,int nb_subfr,int D)
 
 {
   uint uVar1;
@@ -157,29 +156,29 @@ silk_burg_modified_FLP
   undefined1 local_68 [16];
   
   auVar75._4_60_ = in_register_00001284;
-  auVar75._0_4_ = param_3;
+  auVar75._0_4_ = minInvGain;
   local_e8 = __security_cookie ^ (ulonglong)auStack_528;
-  uVar44 = (ulonglong)(uint)param_5;
-  uVar37 = (ulonglong)param_4;
+  uVar44 = (ulonglong)(uint)nb_subfr;
+  uVar37 = (ulonglong)subfr_length;
   auVar75 = ZEXT1664(auVar75._0_16_);
-  local_500 = (double *)param_1;
-  local_4f0 = param_4;
-  local_4d8 = param_2;
-  dVar46 = silk_energy_FLP(param_2,param_4 * param_5);
+  local_500 = (double *)A;
+  local_4f0 = subfr_length;
+  local_4d8 = x;
+  dVar46 = silk_energy_FLP(x,subfr_length * nb_subfr);
   local_4e0 = dVar46;
   memset(adStack_280 + 3,0,0xc0);
   auVar51 = in_ZMM9._0_16_;
   auVar87 = in_ZMM8._0_16_;
   auVar50 = auVar75._0_16_;
-  if (0 < param_5) {
+  if (0 < nb_subfr) {
     lVar38 = uVar37 * 4;
-    pfVar45 = param_2;
+    pfVar45 = x;
     local_4f8 = lVar38;
     do {
-      if (1 < param_6 + 1) {
+      if (1 < D + 1) {
         iVar36 = (int)uVar37;
         pdVar29 = adStack_280 + 3;
-        uVar37 = (ulonglong)(uint)param_6;
+        uVar37 = (ulonglong)(uint)D;
         pfVar34 = pfVar45;
         do {
           iVar36 = iVar36 + -1;
@@ -195,10 +194,10 @@ silk_burg_modified_FLP
       auVar51 = in_ZMM9._0_16_;
       auVar87 = in_ZMM8._0_16_;
       auVar50 = auVar75._0_16_;
-      param_4 = (int)uVar37;
+      subfr_length = (int)uVar37;
       pfVar45 = (float *)((longlong)pfVar45 + lVar38);
       uVar44 = uVar44 - 1;
-      param_2 = local_4d8;
+      x = local_4d8;
     } while (uVar44 != 0);
   }
   auVar75 = ZEXT1664(ZEXT816(0x3ff0000000000000));
@@ -229,7 +228,7 @@ silk_burg_modified_FLP
   local_348[2] = local_408[0];
   auVar86 = ZEXT1664(ZEXT816(0x3ff0000000000000));
   uVar39 = 0;
-  if (0 < param_6) {
+  if (0 < D) {
     local_68 = auVar87;
     iVar36 = 1;
     local_78 = auVar51;
@@ -237,7 +236,7 @@ silk_burg_modified_FLP
     uStack_80 = unaff_XMM10_Qb;
     local_98 = unaff_XMM11_Qa;
     uStack_90 = unaff_XMM11_Qb;
-    local_4f8 = (longlong)param_4;
+    local_4f8 = (longlong)subfr_length;
     local_d8 = unaff_XMM15_Qa;
     uStack_d0 = unaff_XMM15_Qb;
     auVar87._0_8_ = (double)auVar50._0_4_;
@@ -245,19 +244,19 @@ silk_burg_modified_FLP
     local_4e8 = (double)CONCAT44(local_4e8._4_4_,1);
     uVar44 = uVar37;
     do {
-      if (0 < param_5) {
-        uVar43 = (ulonglong)(uint)param_5;
+      if (0 < nb_subfr) {
+        uVar43 = (ulonglong)(uint)nb_subfr;
         lVar38 = local_4f8 - uVar44;
         do {
-          pfVar45 = param_2 + uVar44;
+          pfVar45 = x + uVar44;
           fVar2 = *pfVar45;
           dVar47 = (double)fVar2;
           dVar46 = (double)pfVar45[(lVar38 + -1) - uVar44];
           uVar32 = uVar37;
           if (3 < (longlong)uVar44) {
             fVar3 = pfVar45[(lVar38 + -1) - uVar44];
-            pfVar45 = param_2 + lVar38 + 2;
-            pfVar34 = param_2 + (uVar44 - 2);
+            pfVar45 = x + lVar38 + 2;
+            pfVar34 = x + (uVar44 - 2);
             do {
               fVar4 = pfVar34[1];
               fVar5 = pfVar45[-2];
@@ -289,9 +288,9 @@ silk_burg_modified_FLP
             } while ((longlong)uVar32 < (longlong)(uVar44 - 3));
           }
           if ((longlong)uVar32 < (longlong)uVar44) {
-            fVar3 = param_2[lVar38 + -1];
-            pfVar45 = param_2 + (uVar32 - uVar44) + local_4f8;
-            pfVar34 = param_2 + (uVar44 - uVar32) + -1;
+            fVar3 = x[lVar38 + -1];
+            pfVar45 = x + (uVar32 - uVar44) + local_4f8;
+            pfVar34 = x + (uVar44 - uVar32) + -1;
             do {
               fVar4 = *pfVar34;
               fVar5 = *pfVar45;
@@ -308,8 +307,8 @@ silk_burg_modified_FLP
           if (-1 < (longlong)uVar44) {
             uVar32 = uVar37;
             if (3 < (longlong)(uVar44 + 1)) {
-              pfVar45 = param_2 + lVar38 + 1;
-              pfVar34 = param_2 + (uVar44 - 2);
+              pfVar45 = x + lVar38 + 1;
+              pfVar34 = x + (uVar44 - 2);
               do {
                 fVar2 = pfVar45[-2];
                 dVar73 = local_348[uVar32 + 2];
@@ -339,8 +338,8 @@ silk_burg_modified_FLP
               } while ((longlong)uVar32 <= (longlong)(uVar44 - 3));
             }
             if ((longlong)uVar32 <= (longlong)uVar44) {
-              pfVar34 = param_2 + (uVar44 - uVar32);
-              pfVar45 = param_2 + (uVar32 - uVar44) + local_4f8 + -1;
+              pfVar34 = x + (uVar44 - uVar32);
+              pfVar45 = x + (uVar32 - uVar44) + local_4f8 + -1;
               do {
                 fVar2 = *pfVar45;
                 dVar73 = local_348[uVar32 + 2];
@@ -352,7 +351,7 @@ silk_burg_modified_FLP
               } while ((longlong)uVar32 <= (longlong)uVar44);
             }
           }
-          param_2 = param_2 + local_4f8;
+          x = x + local_4f8;
           uVar43 = uVar43 - 1;
         } while (uVar43 != 0);
         iVar36 = local_4e8._0_4_;
@@ -626,9 +625,9 @@ silk_burg_modified_FLP
       local_4d0[uVar44 + 1] = dVar47;
       dVar46 = local_4e0;
       if (local_508 != 0) {
-        if (iVar36 < param_6) {
+        if (iVar36 < D) {
           puVar40 = local_4d0 + (longlong)iVar36 + 1;
-          for (lVar38 = (longlong)(param_6 - iVar36); lVar38 != 0; lVar38 = lVar38 + -1) {
+          for (lVar38 = (longlong)(D - iVar36); lVar38 != 0; lVar38 = lVar38 + -1) {
             *puVar40 = 0;
             puVar40 = puVar40 + 1;
           }
@@ -707,23 +706,23 @@ silk_burg_modified_FLP
       iVar36 = iVar36 + 1;
       uVar44 = uVar44 + 1;
       local_4e8 = (double)CONCAT44(local_4e8._4_4_,iVar36);
-      param_2 = local_4d8;
-    } while (iVar36 <= param_6);
+      x = local_4d8;
+    } while (iVar36 <= D);
   }
   dVar47 = auVar86._0_8_;
-  lVar38 = (longlong)param_6;
+  lVar38 = (longlong)D;
   if (local_508 == 0) {
-    if ((0 < param_6) && (3 < (uint)param_6)) {
-      pdVar29 = (double *)((longlong)local_500 + (longlong)(param_6 + -1) * 4);
+    if ((0 < D) && (3 < (uint)D)) {
+      pdVar29 = (double *)((longlong)local_500 + (longlong)(D + -1) * 4);
       if (((local_408 + lVar38 < local_500) || (pdVar29 < local_408 + 1)) &&
-         ((local_4d0 + (longlong)(param_6 + -1) + 1 < local_500 || (pdVar29 < local_4d0 + 1)))) {
+         ((local_4d0 + (longlong)(D + -1) + 1 < local_500 || (pdVar29 < local_4d0 + 1)))) {
         dVar47 = 0.0;
         dVar73 = 0.0;
         dVar80 = 0.0;
         dVar82 = 0.0;
         dVar84 = 0.0;
         dVar85 = 0.0;
-        uVar42 = param_6 & 0x80000003;
+        uVar42 = D & 0x80000003;
         if ((int)uVar42 < 0) {
           uVar42 = (uVar42 - 1 | 0xfffffffc) + 1;
         }
@@ -756,7 +755,7 @@ silk_burg_modified_FLP
           uVar44 = uVar44 + 4;
           uVar39 = (int)uVar37 + 4;
           uVar37 = (ulonglong)uVar39;
-        } while ((longlong)uVar44 < (longlong)(int)(param_6 - uVar42));
+        } while ((longlong)uVar44 < (longlong)(int)(D - uVar42));
         auVar66._0_8_ = dVar77 + dVar84;
         auVar66._8_8_ = dVar78 + dVar85;
         auVar50 = vunpckhpd_avx(auVar66,auVar66);
@@ -806,10 +805,10 @@ silk_burg_modified_FLP
     dVar47 = local_408[0] + dVar46 * -9.999999747378752e-06 * dVar47;
   }
   else {
-    if (((0 < param_6) && (7 < (uint)param_6)) &&
-       ((local_4d0 + (longlong)(param_6 + -1) + 1 < local_500 ||
-        ((double *)((longlong)local_500 + (longlong)(param_6 + -1) * 4) < local_4d0 + 1)))) {
-      uVar42 = param_6 & 0x80000007;
+    if (((0 < D) && (7 < (uint)D)) &&
+       ((local_4d0 + (longlong)(D + -1) + 1 < local_500 ||
+        ((double *)((longlong)local_500 + (longlong)(D + -1) * 4) < local_4d0 + 1)))) {
+      uVar42 = D & 0x80000007;
       if ((int)uVar42 < 0) {
         uVar42 = (uVar42 - 1 | 0xfffffff8) + 1;
       }
@@ -836,7 +835,7 @@ silk_burg_modified_FLP
         uVar44 = uVar44 + 8;
         pdVar29[1] = auVar50._0_8_;
         pdVar29 = pdVar29 + 4;
-      } while ((longlong)uVar44 < (longlong)(int)(param_6 - uVar42));
+      } while ((longlong)uVar44 < (longlong)(int)(D - uVar42));
     }
     lVar33 = (longlong)(int)uVar39;
     if (lVar33 < lVar38) {
@@ -858,12 +857,12 @@ silk_burg_modified_FLP
         *(float *)((longlong)local_500 + lVar33 * 4) = (float)-local_4d0[lVar33 + 1];
       }
     }
-    if (0 < param_5) {
+    if (0 < nb_subfr) {
       lVar38 = (longlong)(int)local_4f0;
-      uVar37 = (ulonglong)(uint)param_5;
+      uVar37 = (ulonglong)(uint)nb_subfr;
       pfVar45 = local_4d8;
       do {
-        dVar73 = silk_energy_FLP(pfVar45,param_6);
+        dVar73 = silk_energy_FLP(pfVar45,D);
         dVar47 = auVar86._0_8_;
         pfVar45 = pfVar45 + lVar38;
         dVar46 = dVar46 - dVar73;

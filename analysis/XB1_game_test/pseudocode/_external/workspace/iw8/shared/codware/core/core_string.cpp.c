@@ -2,32 +2,31 @@
 
 // 14353BC60  Com_sprintf  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:7)
 
-int __cdecl Com_sprintf(char *param_1,ulong64 param_2,char *param_3)
+int __cdecl Com_sprintf(char *dest,ulong64 size,char *fmt)
 
 {
   int iVar1;
   ulong64 *puVar2;
   undefined1 local_res20 [8];
   
-  if (param_1 == (char *)0x0) {
+  if (dest == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x1e,
                        ASSERT_TYPE_SANITY,"( dest )","%s");
   }
-  if (param_2 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x1f,
                        ASSERT_TYPE_SANITY,"( size > 0 )","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (fmt == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x20,
                        ASSERT_TYPE_SANITY,"( fmt )","%s");
   }
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vsnprintf_s
-                    (*puVar2,param_1,param_2,0xffffffffffffffff,param_3,0,local_res20);
-  param_1[param_2 - 1] = '\0';
+  iVar1 = __stdio_common_vsnprintf_s(*puVar2,dest,size,0xffffffffffffffff,fmt,0,local_res20);
+  dest[size - 1] = '\0';
   if (iVar1 < 0) {
     iVar1 = -1;
   }
@@ -44,34 +43,33 @@ int __cdecl Com_sprintf(char *param_1,ulong64 param_2,char *param_3)
 
 // 14353BDE0  Com_sprintf_truncate  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:18)
 
-int __cdecl Com_sprintf_truncate(char *param_1,ulong64 param_2,ulong64 param_3,char *param_4)
+int __cdecl Com_sprintf_truncate(char *dest,ulong64 size,ulong64 length,char *fmt)
 
 {
   int iVar1;
   ulong64 *puVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (dest == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x3a,
                        ASSERT_TYPE_SANITY,"( dest )","%s");
   }
-  if (param_2 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x3b,
                        ASSERT_TYPE_SANITY,"( size > 0 )","%s");
   }
-  if (param_4 == (char *)0x0) {
+  if (fmt == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x3c,
                        ASSERT_TYPE_SANITY,"( fmt )","%s");
   }
-  if (param_2 < param_3) {
-    param_3 = param_2;
+  if (size < length) {
+    length = size;
   }
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vsnprintf_s
-                    (*puVar2,param_1,param_3,0xffffffffffffffff,param_4,0,&stack0x00000028);
-  param_1[param_2 - 1] = '\0';
+  iVar1 = __stdio_common_vsnprintf_s(*puVar2,dest,length,0xffffffffffffffff,fmt,0,&stack0x00000028);
+  dest[size - 1] = '\0';
   if (iVar1 < 0) {
     iVar1 = -1;
   }
@@ -81,30 +79,30 @@ int __cdecl Com_sprintf_truncate(char *param_1,ulong64 param_2,ulong64 param_3,c
 
 // 14353BF20  Com_vsprintf  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:29)
 
-int __cdecl Com_vsprintf(char *param_1,ulong64 param_2,char *param_3,char *param_4)
+int __cdecl Com_vsprintf(char *dest,ulong64 size,char *fmt,char *ap)
 
 {
   int iVar1;
   ulong64 *puVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (dest == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x1e,
                        ASSERT_TYPE_SANITY,"( dest )","%s");
   }
-  if (param_2 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x1f,
                        ASSERT_TYPE_SANITY,"( size > 0 )","%s");
   }
-  if (param_3 == (char *)0x0) {
+  if (fmt == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x20,
                        ASSERT_TYPE_SANITY,"( fmt )","%s");
   }
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vsnprintf_s(*puVar2,param_1,param_2,0xffffffffffffffff,param_3,0,param_4);
-  param_1[param_2 - 1] = '\0';
+  iVar1 = __stdio_common_vsnprintf_s(*puVar2,dest,size,0xffffffffffffffff,fmt,0,ap);
+  dest[size - 1] = '\0';
   if (iVar1 < 0) {
     iVar1 = -1;
   }
@@ -121,34 +119,33 @@ int __cdecl Com_vsprintf(char *param_1,ulong64 param_2,char *param_3,char *param
 
 // 14353C0A0  Com_vsprintf_truncate  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:57)
 
-int __cdecl
-Com_vsprintf_truncate(char *param_1,ulong64 param_2,ulong64 param_3,char *param_4,char *param_5)
+int __cdecl Com_vsprintf_truncate(char *dest,ulong64 size,ulong64 length,char *fmt,char *ap)
 
 {
   int iVar1;
   ulong64 *puVar2;
   
-  if (param_1 == (char *)0x0) {
+  if (dest == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x3a,
                        ASSERT_TYPE_SANITY,"( dest )","%s");
   }
-  if (param_2 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x3b,
                        ASSERT_TYPE_SANITY,"( size > 0 )","%s");
   }
-  if (param_4 == (char *)0x0) {
+  if (fmt == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x3c,
                        ASSERT_TYPE_SANITY,"( fmt )","%s");
   }
-  if (param_2 < param_3) {
-    param_3 = param_2;
+  if (size < length) {
+    length = size;
   }
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vsnprintf_s(*puVar2,param_1,param_3,0xffffffffffffffff,param_4,0,param_5);
-  param_1[param_2 - 1] = '\0';
+  iVar1 = __stdio_common_vsnprintf_s(*puVar2,dest,length,0xffffffffffffffff,fmt,0,ap);
+  dest[size - 1] = '\0';
   if (iVar1 < 0) {
     iVar1 = -1;
   }
@@ -158,7 +155,7 @@ Com_vsprintf_truncate(char *param_1,ulong64 param_2,ulong64 param_3,char *param_
 
 // 14353C1E0  I_atoui  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:78)
 
-uint __cdecl I_atoui(char *param_1)
+uint __cdecl I_atoui(char *str)
 
 {
   ulonglong uVar1;
@@ -166,22 +163,22 @@ uint __cdecl I_atoui(char *param_1)
   uint uVar3;
   ulonglong uVar4;
   
-  if ((param_1 == (char *)0x0) || (*param_1 == '\0')) {
+  if ((str == (char *)0x0) || (*str == '\0')) {
     return 0;
   }
   uVar1 = 0xffffffffffffffff;
   do {
     uVar1 = uVar1 + 1;
-  } while (param_1[uVar1] != '\0');
+  } while (str[uVar1] != '\0');
   uVar2 = 0;
   uVar4 = 0;
   uVar3 = uVar2;
   if (uVar1 != 0) {
     do {
-      if (9 < (byte)(param_1[uVar4] - 0x30U)) {
+      if (9 < (byte)(str[uVar4] - 0x30U)) {
         return 0;
       }
-      uVar2 = param_1[uVar4] + -0x30 + uVar3 * 10;
+      uVar2 = str[uVar4] + -0x30 + uVar3 * 10;
       if (uVar2 < uVar3) {
         return 0xffffffff;
       }
@@ -228,13 +225,13 @@ Core_strcpy_internal
 
 // 14353CC80  Core_strcpy  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:137)
 
-void __cdecl Core_strcpy(char *param_1,ulong64 param_2,char *param_3)
+void __cdecl Core_strcpy(char *dest,ulong64 destsize,char *src)
 
 {
   Core_strcpy_result *pCVar1;
   Core_strcpy_result local_18;
   
-  pCVar1 = Core_strcpy_internal(&local_18,param_1,param_2,param_3);
+  pCVar1 = Core_strcpy_internal(&local_18,dest,destsize,src);
   if (pCVar1->wasTruncated != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x8c,
@@ -248,27 +245,27 @@ void __cdecl Core_strcpy(char *param_1,ulong64 param_2,char *param_3)
 
 // 14353CD00  Core_strcpy_truncate  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:147)
 
-bool __cdecl Core_strcpy_truncate(char *param_1,ulong64 param_2,char *param_3)
+bool __cdecl Core_strcpy_truncate(char *dest,ulong64 destsize,char *src)
 
 {
   Core_strcpy_result *pCVar1;
   Core_strcpy_result local_18;
   
-  pCVar1 = Core_strcpy_internal(&local_18,param_1,param_2,param_3);
+  pCVar1 = Core_strcpy_internal(&local_18,dest,destsize,src);
   return pCVar1->wasTruncated == false;
 }
 
 
 // 14353CD40  Core_strcpy_and_fill_zero  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:153)
 
-void __cdecl Core_strcpy_and_fill_zero(char *param_1,ulong64 param_2,char *param_3)
+void __cdecl Core_strcpy_and_fill_zero(char *dest,ulong64 destsize,char *src)
 
 {
   size_t _Size;
   Core_strcpy_result *pCVar1;
   Core_strcpy_result local_18;
   
-  pCVar1 = Core_strcpy_internal(&local_18,param_1,param_2,param_3);
+  pCVar1 = Core_strcpy_internal(&local_18,dest,destsize,src);
   local_18.remainingDestSize._0_1_ = (undefined1)pCVar1->remainingDestSize;
   local_18.remainingDestSize._1_1_ = *(undefined1 *)((longlong)&pCVar1->remainingDestSize + 1);
   local_18.remainingDestSize._2_1_ = *(undefined1 *)((longlong)&pCVar1->remainingDestSize + 2);
@@ -294,7 +291,7 @@ void __cdecl Core_strcpy_and_fill_zero(char *param_1,ulong64 param_2,char *param
                       );
   }
   if (_Size != 0) {
-    memset(param_1 + (param_2 - _Size),0,_Size);
+    memset(dest + (destsize - _Size),0,_Size);
   }
   return;
 }
@@ -302,7 +299,7 @@ void __cdecl Core_strcpy_and_fill_zero(char *param_1,ulong64 param_2,char *param
 
 // 14353CE00  Core_strcpy_truncate_or_fill_zero  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:164)
 
-bool __cdecl Core_strcpy_truncate_or_fill_zero(char *param_1,ulong64 param_2,char *param_3)
+bool __cdecl Core_strcpy_truncate_or_fill_zero(char *dest,ulong64 destsize,char *src)
 
 {
   size_t _Size;
@@ -311,11 +308,11 @@ bool __cdecl Core_strcpy_truncate_or_fill_zero(char *param_1,ulong64 param_2,cha
   char cStack_20;
   Core_strcpy_result local_18;
   
-  pCVar2 = Core_strcpy_internal(&local_18,param_1,param_2,param_3);
+  pCVar2 = Core_strcpy_internal(&local_18,dest,destsize,src);
   _Size = pCVar2->remainingDestSize;
   uVar1 = *(undefined8 *)&pCVar2->wasTruncated;
   if (_Size != 0) {
-    memset(param_1 + (param_2 - _Size),0,_Size);
+    memset(dest + (destsize - _Size),0,_Size);
   }
   cStack_20 = (char)uVar1;
   return cStack_20 == '\0';
@@ -376,13 +373,13 @@ Core_strncpy_internal
 
 // 14353CE60  Core_strncpy  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:197)
 
-void __cdecl Core_strncpy(char *param_1,ulong64 param_2,char *param_3,ulong64 param_4)
+void __cdecl Core_strncpy(char *dest,ulong64 destsize,char *src,ulong64 count)
 
 {
   Core_strcpy_result *pCVar1;
   Core_strcpy_result local_18;
   
-  pCVar1 = Core_strncpy_internal(&local_18,param_1,param_2,param_3,param_4);
+  pCVar1 = Core_strncpy_internal(&local_18,dest,destsize,src,count);
   if (pCVar1->wasTruncated != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",200,
@@ -396,27 +393,27 @@ void __cdecl Core_strncpy(char *param_1,ulong64 param_2,char *param_3,ulong64 pa
 
 // 14353CEE0  Core_strncpy_truncate  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:207)
 
-bool __cdecl Core_strncpy_truncate(char *param_1,ulong64 param_2,char *param_3,ulong64 param_4)
+bool __cdecl Core_strncpy_truncate(char *dest,ulong64 destsize,char *src,ulong64 count)
 
 {
   Core_strcpy_result *pCVar1;
   Core_strcpy_result local_18;
   
-  pCVar1 = Core_strncpy_internal(&local_18,param_1,param_2,param_3,param_4);
+  pCVar1 = Core_strncpy_internal(&local_18,dest,destsize,src,count);
   return pCVar1->wasTruncated == false;
 }
 
 
 // 14353CF20  Core_strncpy_and_fill_zero  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:213)
 
-void __cdecl Core_strncpy_and_fill_zero(char *param_1,ulong64 param_2,char *param_3,ulong64 param_4)
+void __cdecl Core_strncpy_and_fill_zero(char *dest,ulong64 destsize,char *src,ulong64 count)
 
 {
   size_t _Size;
   Core_strcpy_result *pCVar1;
   Core_strcpy_result local_18;
   
-  pCVar1 = Core_strncpy_internal(&local_18,param_1,param_2,param_3,param_4);
+  pCVar1 = Core_strncpy_internal(&local_18,dest,destsize,src,count);
   local_18.remainingDestSize._0_1_ = (undefined1)pCVar1->remainingDestSize;
   local_18.remainingDestSize._1_1_ = *(undefined1 *)((longlong)&pCVar1->remainingDestSize + 1);
   local_18.remainingDestSize._2_1_ = *(undefined1 *)((longlong)&pCVar1->remainingDestSize + 2);
@@ -442,7 +439,7 @@ void __cdecl Core_strncpy_and_fill_zero(char *param_1,ulong64 param_2,char *para
                       );
   }
   if (_Size != 0) {
-    memset(param_1 + (param_2 - _Size),0,_Size);
+    memset(dest + (destsize - _Size),0,_Size);
   }
   return;
 }
@@ -450,8 +447,7 @@ void __cdecl Core_strncpy_and_fill_zero(char *param_1,ulong64 param_2,char *para
 
 // 14353CFE0  Core_strncpy_truncate_or_fill_zero  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:224)
 
-bool __cdecl
-Core_strncpy_truncate_or_fill_zero(char *param_1,ulong64 param_2,char *param_3,ulong64 param_4)
+bool __cdecl Core_strncpy_truncate_or_fill_zero(char *dest,ulong64 destsize,char *src,ulong64 count)
 
 {
   size_t _Size;
@@ -460,11 +456,11 @@ Core_strncpy_truncate_or_fill_zero(char *param_1,ulong64 param_2,char *param_3,u
   char cStack_20;
   Core_strcpy_result local_18;
   
-  pCVar2 = Core_strncpy_internal(&local_18,param_1,param_2,param_3,param_4);
+  pCVar2 = Core_strncpy_internal(&local_18,dest,destsize,src,count);
   _Size = pCVar2->remainingDestSize;
   uVar1 = *(undefined8 *)&pCVar2->wasTruncated;
   if (_Size != 0) {
-    memset(param_1 + (param_2 - _Size),0,_Size);
+    memset(dest + (destsize - _Size),0,_Size);
   }
   cStack_20 = (char)uVar1;
   return cStack_20 == '\0';
@@ -473,18 +469,18 @@ Core_strncpy_truncate_or_fill_zero(char *param_1,ulong64 param_2,char *param_3,u
 
 // 14353C380  I_strviewcmp  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:236)
 
-int __cdecl I_strviewcmp(char *param_1,ulong64 param_2,char *param_3,ulong64 param_4)
+int __cdecl I_strviewcmp(char *sv0,ulong64 sv0len,char *sv1,ulong64 sv1len)
 
 {
   int iVar1;
   int iVar2;
   ulong64 _Size;
   
-  _Size = param_4;
-  if (param_2 < param_4) {
-    _Size = param_2;
+  _Size = sv1len;
+  if (sv0len < sv1len) {
+    _Size = sv0len;
   }
-  iVar1 = memcmp(param_1,param_3,_Size);
+  iVar1 = memcmp(sv0,sv1,_Size);
   if (iVar1 != 0) {
     iVar2 = 1;
     if (iVar1 < 0) {
@@ -492,11 +488,11 @@ int __cdecl I_strviewcmp(char *param_1,ulong64 param_2,char *param_3,ulong64 par
     }
     return iVar2;
   }
-  if (param_2 == param_4) {
+  if (sv0len == sv1len) {
     return 0;
   }
   iVar1 = 1;
-  if (param_2 < param_4) {
+  if (sv0len < sv1len) {
     iVar1 = -1;
   }
   return iVar1;
@@ -505,7 +501,7 @@ int __cdecl I_strviewcmp(char *param_1,ulong64 param_2,char *param_3,ulong64 par
 
 // 14353C400  I_strviewicmp  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:253)
 
-int __cdecl I_strviewicmp(char *param_1,ulong64 param_2,char *param_3,ulong64 param_4)
+int __cdecl I_strviewicmp(char *sv0,ulong64 sv0len,char *sv1,ulong64 sv1len)
 
 {
   byte bVar1;
@@ -515,19 +511,19 @@ int __cdecl I_strviewicmp(char *param_1,ulong64 param_2,char *param_3,ulong64 pa
   int iVar5;
   byte bVar6;
   
-  uVar2 = param_4;
-  if (param_2 < param_4) {
-    uVar2 = param_2;
+  uVar2 = sv1len;
+  if (sv0len < sv1len) {
+    uVar2 = sv0len;
   }
-  lVar3 = (longlong)param_1 - (longlong)param_3;
+  lVar3 = (longlong)sv0 - (longlong)sv1;
   while (uVar2 != 0) {
-    bVar1 = param_3[lVar3];
+    bVar1 = sv1[lVar3];
     bVar4 = bVar1 | 0x20;
     if (0x19 < (int)(char)bVar1 - 0x41U) {
       bVar4 = bVar1;
     }
-    bVar1 = *param_3;
-    param_3 = param_3 + 1;
+    bVar1 = *sv1;
+    sv1 = sv1 + 1;
     bVar6 = bVar1 | 0x20;
     if (0x19 < (int)(char)bVar1 - 0x41U) {
       bVar6 = bVar1;
@@ -541,10 +537,10 @@ int __cdecl I_strviewicmp(char *param_1,ulong64 param_2,char *param_3,ulong64 pa
       return iVar5;
     }
   }
-  if (param_2 == param_4) {
+  if (sv0len == sv1len) {
     return 0;
   }
-  if (param_4 <= param_2) {
+  if (sv1len <= sv0len) {
     return 1;
   }
   return -1;
@@ -553,42 +549,42 @@ int __cdecl I_strviewicmp(char *param_1,ulong64 param_2,char *param_3,ulong64 pa
 
 // 14353C260  I_stricmpwild  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:284)
 
-int __cdecl I_stricmpwild(char *param_1,char *param_2)
+int __cdecl I_stricmpwild(char *wild,char *s)
 
 {
   char cVar1;
   char cVar2;
   int iVar3;
   int iVar4;
-  char *pcVar5;
-  bool bVar6;
+  char *wild_00;
+  bool bVar5;
   
-  if (param_1 == (char *)0x0) {
+  if (wild == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x121,
                        ASSERT_TYPE_SANITY,"( wild )","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (s == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x122,
                        ASSERT_TYPE_SANITY,"( s )","%s");
   }
 LAB_14353c300:
   do {
-    pcVar5 = param_1;
-    cVar1 = *pcVar5;
-    param_1 = pcVar5 + 1;
+    wild_00 = wild;
+    cVar1 = *wild_00;
+    wild = wild_00 + 1;
     if (cVar1 == '*') {
-      if (*param_1 == '\0') {
+      if (*wild == '\0') {
         return 0;
       }
-      if (*param_2 == '\0') goto LAB_14353c300;
-      iVar3 = I_stricmpwild(pcVar5,param_2 + 1);
-      bVar6 = iVar3 == 0;
+      if (*s == '\0') goto LAB_14353c300;
+      iVar3 = I_stricmpwild(wild_00,s + 1);
+      bVar5 = iVar3 == 0;
     }
     else {
-      cVar2 = *param_2;
-      param_2 = param_2 + 1;
+      cVar2 = *s;
+      s = s + 1;
       if ((cVar1 != cVar2) && (cVar1 != '?')) {
         iVar3 = tolower((int)cVar2);
         iVar4 = tolower((int)cVar1);
@@ -596,9 +592,9 @@ LAB_14353c300:
           return (iVar4 - iVar3 >> 0x1f & 0xfffffffeU) + 1;
         }
       }
-      bVar6 = cVar1 == '\0';
+      bVar5 = cVar1 == '\0';
     }
-    if (bVar6) {
+    if (bVar5) {
       return 0;
     }
   } while( true );
@@ -607,7 +603,7 @@ LAB_14353c300:
 
 // 14353C4C0  I_stristr  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:322)
 
-char * __cdecl I_stristr(char *param_1,char *param_2)
+char * __cdecl I_stristr(char *s0,char *substr)
 
 {
   char *pcVar1;
@@ -618,27 +614,27 @@ char * __cdecl I_stristr(char *param_1,char *param_2)
   char *pcVar6;
   longlong lVar7;
   
-  if (param_1 == (char *)0x0) {
+  if (s0 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x143,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_2 != (char *)0x0) {
+  if (substr != (char *)0x0) {
     lVar7 = 0;
-    cVar2 = *param_1;
-    pcVar6 = param_1;
+    cVar2 = *s0;
+    pcVar6 = s0;
     do {
       if (cVar2 == '\0') {
         return (char *)0x0;
       }
-      pcVar5 = param_2 + -1;
+      pcVar5 = substr + -1;
       do {
         pcVar1 = pcVar5 + 1;
         pcVar5 = pcVar5 + 1;
         if (*pcVar1 == '\0') {
-          return param_1 + lVar7;
+          return s0 + lVar7;
         }
-        iVar3 = tolower((int)pcVar5[(longlong)pcVar6 - (longlong)param_2]);
+        iVar3 = tolower((int)pcVar5[(longlong)pcVar6 - (longlong)substr]);
         iVar4 = tolower((int)*pcVar5);
       } while (iVar3 == iVar4);
       pcVar6 = pcVar6 + 1;
@@ -654,7 +650,7 @@ char * __cdecl I_stristr(char *param_1,char *param_2)
 
 // 14353C5E0  I_strstr  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:343)
 
-char * __cdecl I_strstr(char *param_1,char *param_2)
+char * __cdecl I_strstr(char *s0,char *substr)
 
 {
   longlong lVar1;
@@ -663,19 +659,19 @@ char * __cdecl I_strstr(char *param_1,char *param_2)
   char *pcVar4;
   longlong lVar5;
   
-  if (param_1 == (char *)0x0) {
+  if (s0 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x158,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (substr == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x159,
                        ASSERT_TYPE_SANITY,"( substr )","%s");
   }
   lVar5 = 0;
-  cVar2 = *param_1;
-  pcVar4 = param_1;
+  cVar2 = *s0;
+  pcVar4 = s0;
   do {
     if (cVar2 == '\0') {
       return (char *)0x0;
@@ -684,10 +680,10 @@ char * __cdecl I_strstr(char *param_1,char *param_2)
     do {
       lVar1 = lVar3 + 1;
       lVar3 = lVar3 + 1;
-      if (param_2[lVar1] == '\0') {
-        return param_1 + lVar5;
+      if (substr[lVar1] == '\0') {
+        return s0 + lVar5;
       }
-    } while (pcVar4[lVar3] == param_2[lVar1]);
+    } while (pcVar4[lVar3] == substr[lVar1]);
     pcVar4 = pcVar4 + 1;
     lVar5 = lVar5 + 1;
     cVar2 = *pcVar4;
@@ -697,36 +693,36 @@ char * __cdecl I_strstr(char *param_1,char *param_2)
 
 // 14353C6C0  I_strnstr  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:364)
 
-char * __cdecl I_strnstr(char *param_1,char *param_2,ulong64 param_3)
+char * __cdecl I_strnstr(char *s0,char *substr,ulong64 n)
 
 {
   longlong lVar1;
   longlong lVar2;
   ulonglong uVar3;
   
-  if (param_1 == (char *)0x0) {
+  if (s0 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x16d,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (substr == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x16e,
                        ASSERT_TYPE_SANITY,"( substr )","%s");
   }
   uVar3 = 0;
-  if (param_3 != 0) {
+  if (n != 0) {
     do {
       lVar2 = -1;
       do {
         lVar1 = lVar2 + 1;
         lVar2 = lVar2 + 1;
-        if (param_2[lVar1] == '\0') {
-          return param_1 + uVar3;
+        if (substr[lVar1] == '\0') {
+          return s0 + uVar3;
         }
-      } while ((param_1 + uVar3)[lVar2] == param_2[lVar1]);
+      } while ((s0 + uVar3)[lVar2] == substr[lVar1]);
       uVar3 = uVar3 + 1;
-    } while (uVar3 < param_3);
+    } while (uVar3 < n);
   }
   return (char *)0x0;
 }
@@ -734,7 +730,7 @@ char * __cdecl I_strnstr(char *param_1,char *param_2,ulong64 param_3)
 
 // 14353C7C0  I_rstrstr  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:385)
 
-char * __cdecl I_rstrstr(char *param_1,char *param_2)
+char * __cdecl I_rstrstr(char *s0,char *substr)
 
 {
   char *pcVar1;
@@ -742,12 +738,12 @@ char * __cdecl I_rstrstr(char *param_1,char *param_2)
   longlong lVar3;
   char *pcVar4;
   
-  if (param_1 == (char *)0x0) {
+  if (s0 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x182,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (substr == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x183,
                        ASSERT_TYPE_SANITY,"( substr )","%s");
@@ -756,24 +752,24 @@ char * __cdecl I_rstrstr(char *param_1,char *param_2)
   lVar2 = -1;
   do {
     lVar2 = lVar2 + 1;
-  } while (param_2[lVar2] != '\0');
+  } while (substr[lVar2] != '\0');
   do {
     lVar3 = lVar3 + 1;
-  } while (param_1[lVar3] != '\0');
-  pcVar4 = param_1 + (lVar3 - lVar2);
-  if (param_1 <= pcVar4) {
-    lVar3 = (longlong)pcVar4 - (longlong)param_2;
-    pcVar1 = param_2;
+  } while (s0[lVar3] != '\0');
+  pcVar4 = s0 + (lVar3 - lVar2);
+  if (s0 <= pcVar4) {
+    lVar3 = (longlong)pcVar4 - (longlong)substr;
+    pcVar1 = substr;
     do {
-      for (; (pcVar1 < param_2 + lVar2 && (pcVar1[lVar3] == *pcVar1)); pcVar1 = pcVar1 + 1) {
+      for (; (pcVar1 < substr + lVar2 && (pcVar1[lVar3] == *pcVar1)); pcVar1 = pcVar1 + 1) {
       }
-      if (pcVar1 == param_2 + lVar2) {
+      if (pcVar1 == substr + lVar2) {
         return pcVar4;
       }
       pcVar4 = pcVar4 + -1;
       lVar3 = lVar3 + -1;
-      pcVar1 = param_2;
-    } while (param_1 <= pcVar4);
+      pcVar1 = substr;
+    } while (s0 <= pcVar4);
   }
   return (char *)0x0;
 }
@@ -781,7 +777,7 @@ char * __cdecl I_rstrstr(char *param_1,char *param_2)
 
 // 14353C8E0  I_strcat  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:413)
 
-void __cdecl I_strcat(char *param_1,ulong64 param_2,char *param_3)
+void __cdecl I_strcat(char *dest,ulong64 destsize,char *src)
 
 {
   Core_strcpy_result *pCVar1;
@@ -791,13 +787,13 @@ void __cdecl I_strcat(char *param_1,ulong64 param_2,char *param_3)
   uVar2 = 0xffffffffffffffff;
   do {
     uVar2 = uVar2 + 1;
-  } while (param_1[uVar2] != '\0');
-  if (param_2 <= uVar2) {
+  } while (dest[uVar2] != '\0');
+  if (destsize <= uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x19f,
                        ASSERT_TYPE_SANITY,"( destLen < destsize )","%s");
   }
-  pCVar1 = Core_strcpy_internal(&local_18,param_1 + uVar2,param_2 - uVar2,param_3);
+  pCVar1 = Core_strcpy_internal(&local_18,dest + uVar2,destsize - uVar2,src);
   if (pCVar1->wasTruncated != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x8c,
@@ -811,7 +807,7 @@ void __cdecl I_strcat(char *param_1,ulong64 param_2,char *param_3)
 
 // 14353C9E0  I_strcat_truncate  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:421)
 
-bool __cdecl I_strcat_truncate(char *param_1,ulong64 param_2,char *param_3)
+bool __cdecl I_strcat_truncate(char *dest,ulong64 destsize,char *src)
 
 {
   Core_strcpy_result *pCVar1;
@@ -821,20 +817,20 @@ bool __cdecl I_strcat_truncate(char *param_1,ulong64 param_2,char *param_3)
   uVar2 = 0xffffffffffffffff;
   do {
     uVar2 = uVar2 + 1;
-  } while (param_1[uVar2] != '\0');
-  if (param_2 <= uVar2) {
+  } while (dest[uVar2] != '\0');
+  if (destsize <= uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x1a7,
                        ASSERT_TYPE_SANITY,"( destLen < destsize )","%s");
   }
-  pCVar1 = Core_strcpy_internal(&local_18,param_1 + uVar2,param_2 - uVar2,param_3);
+  pCVar1 = Core_strcpy_internal(&local_18,dest + uVar2,destsize - uVar2,src);
   return pCVar1->wasTruncated == false;
 }
 
 
 // 14353CAA0  I_strncat  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:429)
 
-void __cdecl I_strncat(char *param_1,ulong64 param_2,char *param_3,ulong64 param_4)
+void __cdecl I_strncat(char *dest,ulong64 destsize,char *src,ulong64 count)
 
 {
   Core_strcpy_result *pCVar1;
@@ -844,13 +840,13 @@ void __cdecl I_strncat(char *param_1,ulong64 param_2,char *param_3,ulong64 param
   uVar2 = 0xffffffffffffffff;
   do {
     uVar2 = uVar2 + 1;
-  } while (param_1[uVar2] != '\0');
-  if (param_2 <= uVar2) {
+  } while (dest[uVar2] != '\0');
+  if (destsize <= uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x1af,
                        ASSERT_TYPE_SANITY,"( destLen < destsize )","%s");
   }
-  pCVar1 = Core_strncpy_internal(&local_18,param_1 + uVar2,param_2 - uVar2,param_3,param_4);
+  pCVar1 = Core_strncpy_internal(&local_18,dest + uVar2,destsize - uVar2,src,count);
   if (pCVar1->wasTruncated != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",200,
@@ -864,7 +860,7 @@ void __cdecl I_strncat(char *param_1,ulong64 param_2,char *param_3,ulong64 param
 
 // 14353CBA0  I_strncat_truncate  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:437)
 
-bool __cdecl I_strncat_truncate(char *param_1,ulong64 param_2,char *param_3,ulong64 param_4)
+bool __cdecl I_strncat_truncate(char *dest,ulong64 destsize,char *src,ulong64 count)
 
 {
   Core_strcpy_result *pCVar1;
@@ -874,33 +870,33 @@ bool __cdecl I_strncat_truncate(char *param_1,ulong64 param_2,char *param_3,ulon
   uVar2 = 0xffffffffffffffff;
   do {
     uVar2 = uVar2 + 1;
-  } while (param_1[uVar2] != '\0');
-  if (param_2 <= uVar2) {
+  } while (dest[uVar2] != '\0');
+  if (destsize <= uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x1b7,
                        ASSERT_TYPE_SANITY,"( destLen < destsize )","%s");
   }
-  pCVar1 = Core_strncpy_internal(&local_18,param_1 + uVar2,param_2 - uVar2,param_3,param_4);
+  pCVar1 = Core_strncpy_internal(&local_18,dest + uVar2,destsize - uVar2,src,count);
   return pCVar1->wasTruncated == false;
 }
 
 
 // 14353D060  I_strlwr  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:445)
 
-char * __cdecl I_strlwr(char *param_1)
+char * __cdecl I_strlwr(char *s)
 
 {
   char *pcVar1;
   char cVar2;
   char *pcVar3;
   
-  if (param_1 == (char *)0x0) {
+  if (s == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x1be,
                        ASSERT_TYPE_SANITY,"( s )","%s");
   }
-  cVar2 = *param_1;
-  pcVar3 = param_1;
+  cVar2 = *s;
+  pcVar3 = s;
   while (cVar2 != '\0') {
     if ((byte)(cVar2 + 0xbfU) < 0x1a) {
       *pcVar3 = cVar2 + ' ';
@@ -909,26 +905,26 @@ char * __cdecl I_strlwr(char *param_1)
     pcVar3 = pcVar3 + 1;
     cVar2 = *pcVar1;
   }
-  return param_1;
+  return s;
 }
 
 
 // 14353D100  I_strupr  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:458)
 
-char * __cdecl I_strupr(char *param_1)
+char * __cdecl I_strupr(char *s)
 
 {
   char *pcVar1;
   char cVar2;
   char *pcVar3;
   
-  if (param_1 == (char *)0x0) {
+  if (s == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x1cb,
                        ASSERT_TYPE_SANITY,"( s )","%s");
   }
-  cVar2 = *param_1;
-  pcVar3 = param_1;
+  cVar2 = *s;
+  pcVar3 = s;
   while (cVar2 != '\0') {
     if ((byte)(cVar2 + 0x9fU) < 0x1a) {
       *pcVar3 = cVar2 + -0x20;
@@ -937,30 +933,30 @@ char * __cdecl I_strupr(char *param_1)
     pcVar3 = pcVar3 + 1;
     cVar2 = *pcVar1;
   }
-  return param_1;
+  return s;
 }
 
 
 // 14353D1A0  I_strtok_r  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:471)
 
-char * __cdecl I_strtok_r(char *param_1,char *param_2,char **param_3)
+char * __cdecl I_strtok_r(char *dest,char *delim,char **saveptrctx)
 
 {
   char cVar1;
   char *pcVar2;
   char *pcVar3;
   
-  if ((param_1 != (char *)0x0) || (param_1 = *param_3, param_1 != (char *)0x0)) {
-    for (pcVar2 = strchr(param_2,(int)*param_1); pcVar2 != (char *)0x0;
-        pcVar2 = strchr(param_2,(int)*pcVar2)) {
-      pcVar2 = param_1 + 1;
-      param_1 = param_1 + 1;
+  if ((dest != (char *)0x0) || (dest = *saveptrctx, dest != (char *)0x0)) {
+    for (pcVar2 = strchr(delim,(int)*dest); pcVar2 != (char *)0x0;
+        pcVar2 = strchr(delim,(int)*pcVar2)) {
+      pcVar2 = dest + 1;
+      dest = dest + 1;
     }
-    cVar1 = *param_1;
-    pcVar2 = param_1;
+    cVar1 = *dest;
+    pcVar2 = dest;
     if (cVar1 != '\0') {
       do {
-        pcVar3 = strchr(param_2,(int)cVar1);
+        pcVar3 = strchr(delim,(int)cVar1);
         if (pcVar3 != (char *)0x0) break;
         cVar1 = pcVar2[1];
         pcVar2 = pcVar2 + 1;
@@ -972,10 +968,10 @@ char * __cdecl I_strtok_r(char *param_1,char *param_2,char **param_3)
         *pcVar2 = '\0';
         pcVar2 = pcVar2 + 1;
       }
-      *param_3 = pcVar2;
-      return param_1;
+      *saveptrctx = pcVar2;
+      return dest;
     }
-    *param_3 = (char *)0x0;
+    *saveptrctx = (char *)0x0;
   }
   return (char *)0x0;
 }
@@ -983,7 +979,7 @@ char * __cdecl I_strtok_r(char *param_1,char *param_2,char **param_3)
 
 // 14353D260  I_rstrip  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:510)
 
-void __cdecl I_rstrip(char *param_1)
+void __cdecl I_rstrip(char *s)
 
 {
   longlong lVar1;
@@ -991,14 +987,14 @@ void __cdecl I_rstrip(char *param_1)
   longlong lVar3;
   char *pcVar4;
   
-  if (param_1 != (char *)0x0) {
+  if (s != (char *)0x0) {
     lVar1 = -1;
     do {
       lVar3 = lVar1;
       lVar1 = lVar3 + 1;
-    } while (param_1[lVar3 + 1] != '\0');
-    pcVar4 = param_1 + lVar3;
-    while ((param_1 <= pcVar4 && (iVar2 = isspace((int)*pcVar4), iVar2 != 0))) {
+    } while (s[lVar3 + 1] != '\0');
+    pcVar4 = s + lVar3;
+    while ((s <= pcVar4 && (iVar2 = isspace((int)*pcVar4), iVar2 != 0))) {
       *pcVar4 = '\0';
       pcVar4 = pcVar4 + -1;
     }
@@ -1012,7 +1008,7 @@ void __cdecl I_rstrip(char *param_1)
 
 // 14353D300  Core_EndsWith  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:517)
 
-bool __cdecl Core_EndsWith(char *param_1,char *param_2)
+bool __cdecl Core_EndsWith(char *str,char *suffix)
 
 {
   char cVar1;
@@ -1023,27 +1019,27 @@ bool __cdecl Core_EndsWith(char *param_1,char *param_2)
   longlong lVar6;
   int iVar7;
   
-  if ((param_1 != (char *)0x0) && (param_2 != (char *)0x0)) {
+  if ((str != (char *)0x0) && (suffix != (char *)0x0)) {
     uVar4 = 0xffffffffffffffff;
     do {
       uVar4 = uVar4 + 1;
-    } while (param_1[uVar4] != '\0');
+    } while (str[uVar4] != '\0');
     uVar3 = 0xffffffffffffffff;
     do {
       uVar3 = uVar3 + 1;
-    } while (param_2[uVar3] != '\0');
+    } while (suffix[uVar3] != '\0');
     if (uVar3 <= uVar4) {
-      if (param_1 + (uVar4 - uVar3) == (char *)0x0) {
+      if (str + (uVar4 - uVar3) == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      lVar5 = (uVar4 - uVar3) - (longlong)param_2;
+      lVar5 = (uVar4 - uVar3) - (longlong)suffix;
       lVar6 = 0x7fffffff;
       while( true ) {
-        cVar1 = (param_1 + lVar5)[(longlong)param_2];
-        cVar2 = *param_2;
-        param_2 = param_2 + 1;
+        cVar1 = (str + lVar5)[(longlong)suffix];
+        cVar2 = *suffix;
+        suffix = suffix + 1;
         if (lVar6 == 0) break;
         if (cVar1 != cVar2) {
           iVar7 = 1;
@@ -1066,8 +1062,7 @@ LAB_14353d3e1:
 
 // 14353D420  Core_ReplaceAll_Copy  (<external>/workspace/iw8/shared/codware/core/core_string.cpp:568)
 
-void __cdecl
-Core_ReplaceAll_Copy(char *param_1,ulong64 param_2,char *param_3,char *param_4,char *param_5)
+void __cdecl Core_ReplaceAll_Copy(char *dest,ulong64 destSize,char *src,char *search,char *format)
 
 {
   longlong lVar1;
@@ -1083,57 +1078,57 @@ Core_ReplaceAll_Copy(char *param_1,ulong64 param_2,char *param_3,char *param_4,c
   Core_strcpy_result local_58;
   Core_strcpy_result local_48;
   
-  if (*param_4 != '\0') {
+  if (*search != '\0') {
     lVar7 = -1;
     do {
       lVar3 = lVar7 + 1;
       lVar7 = lVar7 + 1;
-    } while (param_4[lVar3] != '\0');
+    } while (search[lVar3] != '\0');
     _Size = 0xffffffffffffffff;
     do {
       _Size = _Size + 1;
-    } while (param_5[_Size] != '\0');
+    } while (format[_Size] != '\0');
 LAB_14353d48f:
-    if (param_3 == (char *)0x0) {
+    if (src == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.cpp",0x158,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
     _Size_00 = 0;
-    cVar2 = *param_3;
-    pcVar5 = param_3;
+    cVar2 = *src;
+    pcVar5 = src;
     while (cVar2 != '\0') {
       lVar3 = -1;
       do {
         lVar1 = lVar3 + 1;
         lVar3 = lVar3 + 1;
-        if (param_4[lVar1] == '\0') {
-          if (param_3 + _Size_00 == (char *)0x0) goto LAB_14353d501;
-          if (param_2 <= _Size_00) {
-            pCVar4 = Core_strncpy_internal(&local_58,param_1,param_2,param_3,_Size_00);
+        if (search[lVar1] == '\0') {
+          if (src + _Size_00 == (char *)0x0) goto LAB_14353d501;
+          if (destSize <= _Size_00) {
+            pCVar4 = Core_strncpy_internal(&local_58,dest,destSize,src,_Size_00);
             goto LAB_14353d514;
           }
-          memcpy(param_1,param_3,_Size_00);
-          uVar6 = param_2 - _Size_00;
-          pcVar5 = param_1 + _Size_00;
+          memcpy(dest,src,_Size_00);
+          uVar6 = destSize - _Size_00;
+          pcVar5 = dest + _Size_00;
           if (_Size < uVar6) {
-            memcpy(pcVar5,param_5,_Size);
-            param_2 = uVar6 - _Size;
-            param_1 = pcVar5 + _Size;
-            param_3 = param_3 + _Size_00 + lVar7;
+            memcpy(pcVar5,format,_Size);
+            destSize = uVar6 - _Size;
+            dest = pcVar5 + _Size;
+            src = src + _Size_00 + lVar7;
             goto LAB_14353d48f;
           }
-          pCVar4 = Core_strncpy_internal(&local_68,pcVar5,uVar6,param_5,_Size);
+          pCVar4 = Core_strncpy_internal(&local_68,pcVar5,uVar6,format,_Size);
           goto LAB_14353d514;
         }
-      } while (pcVar5[lVar3] == param_4[lVar1]);
+      } while (pcVar5[lVar3] == search[lVar1]);
       pcVar5 = pcVar5 + 1;
       _Size_00 = _Size_00 + 1;
       cVar2 = *pcVar5;
     }
   }
 LAB_14353d501:
-  pCVar4 = Core_strcpy_internal(&local_48,param_1,param_2,param_3);
+  pCVar4 = Core_strcpy_internal(&local_48,dest,destSize,src);
 LAB_14353d514:
   local_68.remainingDestSize = pCVar4->remainingDestSize;
   local_68.wasTruncated = pCVar4->wasTruncated;

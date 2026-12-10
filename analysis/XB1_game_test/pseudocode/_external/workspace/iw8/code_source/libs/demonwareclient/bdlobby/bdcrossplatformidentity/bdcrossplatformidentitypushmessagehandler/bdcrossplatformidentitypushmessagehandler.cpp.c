@@ -7,7 +7,7 @@
 
 void __thiscall
 bdCrossPlatformIdentityPushMessageHandler::handlePushMessage
-          (bdCrossPlatformIdentityPushMessageHandler *this,bdDemonataPushMessage *param_1)
+          (bdCrossPlatformIdentityPushMessageHandler *this,bdDemonataPushMessage *message)
 
 {
   bool bVar1;
@@ -24,19 +24,19 @@ bdCrossPlatformIdentityPushMessageHandler::handlePushMessage
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_118;
-  pcVar2 = bdDemonataPushMessage::getSchema(param_1);
+  pcVar2 = bdDemonataPushMessage::getSchema(message);
   pcVar2 = strstr(pcVar2,"CrossPlatformIdentityUsernameChangedPushMessage");
   if (pcVar2 == (char *)0x0) {
-    pcVar2 = bdDemonataPushMessage::getSchema(param_1);
+    pcVar2 = bdDemonataPushMessage::getSchema(message);
     pcVar2 = strstr(pcVar2,"CrossPlatformIdentityIDChangedPushMessage");
     if (pcVar2 == (char *)0x0) {
-      pcVar2 = bdDemonataPushMessage::getSchema(param_1);
+      pcVar2 = bdDemonataPushMessage::getSchema(message);
       pcVar2 = strstr(pcVar2,"CrossPlatformIdentityAccountBannedPushMessage");
       if (pcVar2 == (char *)0x0) {
-        pcVar2 = bdDemonataPushMessage::getSchema(param_1);
+        pcVar2 = bdDemonataPushMessage::getSchema(message);
         pcVar2 = strstr(pcVar2,"CrossPlatformIdentityAccountUnlinkedPushMessage");
         if (pcVar2 == (char *)0x0) {
-          bdDemonataPushMessage::getSchema(param_1);
+          bdDemonataPushMessage::getSchema(message);
           bdLogMessage(BD_LOG_WARNING,"warn/","bdCrossPlatformIdentityPushMessageHandler",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformidentity\\bdcrossplatformidentitypushmessagehandler\\bdcrossplatformidentitypushmessagehandler.cpp"
                        ,"bdCrossPlatformIdentityPushMessageHandler::handlePushMessage",100,
@@ -60,12 +60,12 @@ bdCrossPlatformIdentityPushMessageHandler::handlePushMessage
           *(undefined ***)((longlong)local_b0 + (longlong)*(int *)((longlong)local_b0[0] + 4)) =
                &bdCrossPlatformIdentityMappedUser::_vftable__for__bdReferencable__;
           bVar1 = bdCrossPlatformIdentityAccountUnlinkedPushMessage::initFromMessage
-                            ((bdCrossPlatformIdentityAccountUnlinkedPushMessage *)local_b8,param_1);
+                            ((bdCrossPlatformIdentityAccountUnlinkedPushMessage *)local_b8,message);
           if (bVar1) {
             (**(code **)((longlong)*this + 0x28))(this,local_b8);
           }
           else {
-            bdDemonataPushMessage::getSchema(param_1);
+            bdDemonataPushMessage::getSchema(message);
             bdLogMessage(BD_LOG_WARNING,"warn/","bdCrossPlatformIdentityPushMessageHandler",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformidentity\\bdcrossplatformidentitypushmessagehandler\\bdcrossplatformidentitypushmessagehandler.cpp"
                          ,"bdCrossPlatformIdentityPushMessageHandler::handlePushMessage",0x5d,
@@ -82,7 +82,7 @@ bdCrossPlatformIdentityPushMessageHandler::handlePushMessage
         bdCrossPlatformIdentityAccountBannedPushMessage
                   ((bdCrossPlatformIdentityAccountBannedPushMessage *)local_c8);
         bVar1 = bdCrossPlatformIdentityAccountBannedPushMessage::initFromMessage
-                          ((bdCrossPlatformIdentityAccountBannedPushMessage *)local_c8,param_1);
+                          ((bdCrossPlatformIdentityAccountBannedPushMessage *)local_c8,message);
         if (bVar1) {
           pcVar2 = bdCrossPlatformIdentityAccountBannedPushMessage::getPlatform
                              ((bdCrossPlatformIdentityAccountBannedPushMessage *)local_c8);
@@ -114,12 +114,12 @@ bdCrossPlatformIdentityPushMessageHandler::handlePushMessage
     bdCrossPlatformIdentityUsernameChangedPushMessage
               ((bdCrossPlatformIdentityUsernameChangedPushMessage *)local_b8);
     bVar1 = bdCrossPlatformIdentityUsernameChangedPushMessage::initFromMessage
-                      ((bdCrossPlatformIdentityUsernameChangedPushMessage *)local_b8,param_1);
+                      ((bdCrossPlatformIdentityUsernameChangedPushMessage *)local_b8,message);
     if (bVar1) {
       (**(code **)((longlong)*this + 0x10))(this,local_b8);
     }
     else {
-      bdDemonataPushMessage::getSchema(param_1);
+      bdDemonataPushMessage::getSchema(message);
       bdLogMessage(BD_LOG_WARNING,"warn/","bdCrossPlatformIdentityPushMessageHandler",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformidentity\\bdcrossplatformidentitypushmessagehandler\\bdcrossplatformidentitypushmessagehandler.cpp"
                    ,"bdCrossPlatformIdentityPushMessageHandler::handlePushMessage",0x1e,

@@ -51,10 +51,10 @@ SvClientMP * __cdecl SV_GetPlayerByName(void)
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
-  SvClient *pSVar4;
-  SvClientMP *pSVar5;
-  uint uVar6;
+  char *s1;
+  SvClient *pSVar3;
+  SvClientMP *pSVar4;
+  uint clientNum;
   undefined1 auStackY_98 [32];
   char local_68 [64];
   ulonglong local_28;
@@ -70,31 +70,31 @@ SvClientMP * __cdecl SV_GetPlayerByName(void)
     Com_Printf(0xf,"No player specified.\n");
     return (SvClientMP *)0x0;
   }
-  pcVar3 = SV_Cmd_Argv(1);
-  uVar6 = 0;
+  s1 = SV_Cmd_Argv(1);
+  clientNum = 0;
   if (0 < (int)SvClient::ms_clientCount) {
     do {
-      pSVar4 = SvClient::GetCommonClient(uVar6);
-      if (pSVar4->state != CS_FREE) {
+      pSVar3 = SvClient::GetCommonClient(clientNum);
+      if (pSVar3->state != CS_FREE) {
         if (SvClient::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd
                              ,ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
         }
-        pSVar5 = (SvClientMP *)SvClient::GetCommonClient(uVar6);
-        iVar2 = I_stricmp(pSVar5->name,pcVar3);
+        pSVar4 = (SvClientMP *)SvClient::GetCommonClient(clientNum);
+        iVar2 = I_stricmp(pSVar4->name,s1);
         if (iVar2 == 0) {
-          return pSVar5;
+          return pSVar4;
         }
-        Core_strcpy(local_68,0x40,pSVar5->name);
+        Core_strcpy(local_68,0x40,pSVar4->name);
         I_CleanStr(local_68);
-        iVar2 = I_stricmp(local_68,pcVar3);
+        iVar2 = I_stricmp(local_68,s1);
         if (iVar2 == 0) {
-          return pSVar5;
+          return pSVar4;
         }
       }
-      uVar6 = uVar6 + 1;
-    } while ((int)uVar6 < (int)SvClient::ms_clientCount);
+      clientNum = clientNum + 1;
+    } while ((int)clientNum < (int)SvClient::ms_clientCount);
   }
   Com_Printf(0xf,"Player \"%s\" is not on the server.\n");
   return (SvClientMP *)0x0;
@@ -144,11 +144,11 @@ SvClientMP * __cdecl SV_GetPlayerByNum(void)
   char cVar2;
   bool bVar3;
   int iVar4;
-  uint uVar5;
+  uint clientNum;
   char *_Str;
-  SvClient *pSVar6;
-  SvClientMP *pSVar7;
-  char *pcVar8;
+  SvClient *pSVar5;
+  SvClientMP *pSVar6;
+  char *pcVar7;
   
   bVar3 = Com_IsAnyLocalServerRunning();
   if (bVar3) {
@@ -156,29 +156,29 @@ SvClientMP * __cdecl SV_GetPlayerByNum(void)
     if (1 < iVar4) {
       _Str = SV_Cmd_Argv(1);
       cVar2 = *_Str;
-      pcVar8 = _Str;
+      pcVar7 = _Str;
       while (cVar2 != '\0') {
         if (9 < (byte)(cVar2 - 0x30U)) {
           Com_Printf(0xf,"Bad slot number: %s\n");
           return (SvClientMP *)0x0;
         }
-        pcVar1 = pcVar8 + 1;
-        pcVar8 = pcVar8 + 1;
+        pcVar1 = pcVar7 + 1;
+        pcVar7 = pcVar7 + 1;
         cVar2 = *pcVar1;
       }
-      uVar5 = atoi(_Str);
-      if (((int)uVar5 < 0) || ((int)SvClient::ms_clientCount <= (int)uVar5)) {
-        pcVar8 = "Bad client slot: %i\n";
+      clientNum = atoi(_Str);
+      if (((int)clientNum < 0) || ((int)SvClient::ms_clientCount <= (int)clientNum)) {
+        pcVar7 = "Bad client slot: %i\n";
       }
       else {
-        pSVar6 = SvClient::GetCommonClient(uVar5);
-        if (pSVar6->state != CS_FREE) {
-          pSVar7 = SV_Client_GetMpClient(uVar5);
-          return pSVar7;
+        pSVar5 = SvClient::GetCommonClient(clientNum);
+        if (pSVar5->state != CS_FREE) {
+          pSVar6 = SV_Client_GetMpClient(clientNum);
+          return pSVar6;
         }
-        pcVar8 = "Client %i is not active\n";
+        pcVar7 = "Client %i is not active\n";
       }
-      Com_Printf(0xf,pcVar8);
+      Com_Printf(0xf,pcVar7);
       return (SvClientMP *)0x0;
     }
     Com_Printf(0xf,"No player specified.\n");
@@ -234,8 +234,9 @@ bool __cdecl SV_CmdsMP_IsDevToolsMode(void)
 
 void __cdecl
 SV_CmdsMP_StartMapCmd
-          (char *param_1,char *param_2,uint param_3,uint param_4,uint param_5,ushort param_6,
-          bool param_7,bool param_8,bool param_9,bool param_10)
+          (char *map,char *gameType,uint clientCount,uint agentCount,uint frameDuration,
+          ushort weaponMapLargeRuntimeSize,bool hardcoreMode,bool mapIsPreloaded,
+          bool asyncServerStart,bool isSaveGame)
 
 {
   dvar_t *pdVar1;
@@ -262,14 +263,14 @@ SV_CmdsMP_StartMapCmd
   }
   memset(&local_118,0,0xe0);
   Com_MapLoadErrors_Reset(false);
-  Com_Files_GetMapBaseName(param_1,local_118.mapName,0x40);
+  Com_Files_GetMapBaseName(map,local_118.mapName,0x40);
   I_strlwr(local_118.mapName);
-  Core_strcpy(local_118.gameType,0x40,param_2);
+  Core_strcpy(local_118.gameType,0x40,gameType);
   I_strlwr(local_118.gameType);
-  local_118.hardcoreMode = param_7;
-  local_118.weaponMapLargeRuntimeSize = param_6;
-  local_118.maxClientCount = param_3;
-  local_118.maxAgentCount = param_4;
+  local_118.hardcoreMode = hardcoreMode;
+  local_118.weaponMapLargeRuntimeSize = weaponMapLargeRuntimeSize;
+  local_118.maxClientCount = clientCount;
+  local_118.maxAgentCount = agentCount;
   bVar2 = SV_CmdsMP_IsDevToolsMode();
   if (bVar2) {
     if (DCONST_DVARINT_com_toolsServerFrameDuration == (dvar_t *)0x0) {
@@ -287,12 +288,12 @@ SV_CmdsMP_StartMapCmd
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARINT_com_toolsServerFrameDuration);
-    param_5 = (pdVar1->current).integer;
+    frameDuration = (pdVar1->current).integer;
   }
   local_118.isDevMigration = false;
-  local_118.frameDuration = param_5;
+  local_118.frameDuration = frameDuration;
   local_118.devMoreSnapshotEntities = SV_CmdsMP_EnableMoreSnapshotEntities();
-  if ((param_10) || (local_118.isSaveGame = false, s_svCmdsMP_migrate != false)) {
+  if ((isSaveGame) || (local_118.isSaveGame = false, s_svCmdsMP_migrate != false)) {
     local_118.isSaveGame = true;
   }
   local_118.savePersist = false;
@@ -305,13 +306,13 @@ SV_CmdsMP_StartMapCmd
   local_118.useCheats = true;
   FS_ConvertPath(local_118.mapName);
   local_118.isRestart = s_svCmdsMP_migrate;
-  local_118.isMapPreloaded = param_8;
+  local_118.isMapPreloaded = mapIsPreloaded;
   local_118.isFrontEnd = false;
   local_118.registerDvars = true;
   local_118.loadScripts = true;
   SV_InitMP_GenerateServerHostName(false,local_118.serverHostName,0x40);
   Com_MapLoadErrors_Reset(true);
-  local_118.serverThreadStartup = param_9;
+  local_118.serverThreadStartup = asyncServerStart;
   bVar2 = Com_IsAnyLocalServerRunning();
   if (bVar2) {
     CL_MainMP_PrepareClientsForServerRestart(local_118.mapName,local_118.gameType);
@@ -327,8 +328,8 @@ SV_CmdsMP_StartMapCmd
 
 void __cdecl
 SV_CmdsMP_StartMapForParty
-          (char *param_1,char *param_2,uint param_3,uint param_4,uint param_5,ushort param_6,
-          bool param_7,bool param_8,bool param_9)
+          (char *map,char *gameType,uint clientCount,uint agentCount,uint frameDuration,
+          ushort weaponMapLargeRuntimeSize,bool hardcoreMode,bool mapIsPreloaded,bool migrate)
 
 {
   bool bVar1;
@@ -340,28 +341,30 @@ SV_CmdsMP_StartMapForParty
                        ASSERT_TYPE_ASSERT,"(!Com_FrontEndScene_IsActive())",
                        "%s\n\tFrontEnd Scene should be shutdown before starting the game server");
   }
-  if (param_1 == (char *)0x0) {
+  if (map == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_ccmds_mp.cpp",0x1ae,
                        ASSERT_TYPE_ASSERT,"( map )","%s");
   }
-  if (*param_1 == '\0') {
+  if (*map == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_ccmds_mp.cpp",0x1af,
                        ASSERT_TYPE_ASSERT,"( map[0] )","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (gameType == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_ccmds_mp.cpp",0x1b0,
                        ASSERT_TYPE_ASSERT,"( gameType )","%s");
   }
-  if (*param_2 == '\0') {
+  if (*gameType == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_ccmds_mp.cpp",0x1b1,
                        ASSERT_TYPE_ASSERT,"( gameType[0] )","%s");
   }
-  s_svCmdsMP_migrate = param_9;
-  SV_CmdsMP_StartMapCmd(param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,true,false);
+  s_svCmdsMP_migrate = migrate;
+  SV_CmdsMP_StartMapCmd
+            (map,gameType,clientCount,agentCount,frameDuration,weaponMapLargeRuntimeSize,
+             hardcoreMode,mapIsPreloaded,true,false);
   return;
 }
 
@@ -371,7 +374,7 @@ SV_CmdsMP_StartMapForParty
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SV_CmdsMP_StartMapForFrontEnd(char *param_1,char *param_2)
+void __cdecl SV_CmdsMP_StartMapForFrontEnd(char *map,char *gameType)
 
 {
   bool bVar1;
@@ -400,8 +403,8 @@ void __cdecl SV_CmdsMP_StartMapForFrontEnd(char *param_1,char *param_2)
   local_f8.isRestart = false;
   local_f8.devMoreSnapshotEntities = false;
   local_f8.loadScripts = true;
-  Core_strcpy(local_f8.mapName,0x40,param_1);
-  Core_strcpy(local_f8.gameType,0x40,param_2);
+  Core_strcpy(local_f8.mapName,0x40,map);
+  Core_strcpy(local_f8.gameType,0x40,gameType);
   local_f8.hardcoreMode = false;
   local_f8.weaponMapLargeRuntimeSize = 0xff;
   local_f8.maxClientCount = 1;
@@ -434,12 +437,12 @@ void __cdecl SV_CmdMP_Map_f(void)
   bool bVar3;
   bool bVar4;
   byte bVar5;
-  ushort uVar6;
-  uint uVar7;
-  uint uVar8;
-  char *pcVar9;
+  ushort weaponMapLargeRuntimeSize;
+  uint agentCount;
+  uint frameDuration;
+  char *gameType;
   SvGameModeApplication *this;
-  uint uVar10;
+  uint clientCount;
   undefined1 auStackY_c8 [32];
   char local_78 [64];
   ulonglong local_38;
@@ -455,7 +458,7 @@ void __cdecl SV_CmdMP_Map_f(void)
   }
   Com_FrontEndScene_ShutdownAndDisable();
   s_svCmdsMP_migrate = false;
-  pcVar9 = Party_GetGametype();
+  gameType = Party_GetGametype();
   pdVar1 = DVARBOOL_ui_hardcore;
   if (DVARBOOL_ui_hardcore == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -468,10 +471,10 @@ void __cdecl SV_CmdMP_Map_f(void)
   pdVar1 = DVARINT_ui_maxclients;
   if (bVar4) {
     this = SvGameModeApplication::GetActiveServerApplication();
-    uVar10 = SvClient::ms_clientCount;
-    uVar7 = SV_GameMP_GetAgentCount();
-    uVar8 = SvGameModeApplication::GetFrameDuration(this);
-    uVar6 = BgWeaponMap::GetRuntimeSize();
+    clientCount = SvClient::ms_clientCount;
+    agentCount = SV_GameMP_GetAgentCount();
+    frameDuration = SvGameModeApplication::GetFrameDuration(this);
+    weaponMapLargeRuntimeSize = BgWeaponMap::GetRuntimeSize();
   }
   else {
     if (DVARINT_ui_maxclients == (dvar_t *)0x0) {
@@ -480,10 +483,10 @@ void __cdecl SV_CmdMP_Map_f(void)
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_ui_maxclients);
-    uVar10 = (pdVar1->current).unsignedInt;
-    bVar5 = SV_AgentSetupAgentCount(pcVar9);
+    clientCount = (pdVar1->current).unsignedInt;
+    bVar5 = SV_AgentSetupAgentCount(gameType);
     pdVar1 = DVARINT_ui_serverFrameDuration;
-    uVar7 = (uint)bVar5;
+    agentCount = (uint)bVar5;
     if (DVARINT_ui_serverFrameDuration == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -491,16 +494,18 @@ void __cdecl SV_CmdMP_Map_f(void)
     }
     Dvar_CheckFrontendServerThread(DVARINT_ui_serverFrameDuration);
     pdVar2 = DVARINT_ui_weaponMapLargeRuntimeSize;
-    uVar8 = (pdVar1->current).unsignedInt;
+    frameDuration = (pdVar1->current).unsignedInt;
     if (DVARINT_ui_weaponMapLargeRuntimeSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_ui_weaponMapLargeRuntimeSize);
-    uVar6 = truncate_cast<unsigned_short,int>((pdVar2->current).integer);
+    weaponMapLargeRuntimeSize = truncate_cast<unsigned_short,int>((pdVar2->current).integer);
   }
-  SV_CmdsMP_StartMapCmd(local_78,pcVar9,uVar10,uVar7,uVar8,uVar6,bVar3,false,true,false);
+  SV_CmdsMP_StartMapCmd
+            (local_78,gameType,clientCount,agentCount,frameDuration,weaponMapLargeRuntimeSize,bVar3,
+             false,true,false);
   SV_WaitServer();
   Com_CheckError();
   return;
@@ -517,7 +522,7 @@ void __cdecl SV_CmdMP_Map_f(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl SV_CmdsMP_StartSavedMap(LocalClientNum_t param_1)
+void __cdecl SV_CmdsMP_StartSavedMap(LocalClientNum_t localClientNum)
 
 {
   if (s_svCmdsMP_mapLoadParams.mapName[0] == '\0') {
@@ -559,15 +564,14 @@ void __cdecl SV_CmdsMP_StartSavedMap(LocalClientNum_t param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall
-SvCmdsNetListener::NetworkStarted(SvCmdsNetListener *this,bool param_1,NetMode param_2)
+void __thiscall SvCmdsNetListener::NetworkStarted(SvCmdsNetListener *this,bool success,NetMode mode)
 
 {
-  int iVar1;
+  int localControllerIndex;
   
-  if ((param_1) && (g_partyData.inParty != 0)) {
-    iVar1 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-    PartyHost_StartPartyComplete(&g_partyData,iVar1);
+  if ((success) && (g_partyData.inParty != 0)) {
+    localControllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+    PartyHost_StartPartyComplete(&g_partyData,localControllerIndex);
     return;
   }
   return;
@@ -584,14 +588,14 @@ SvCmdsNetListener::NetworkStarted(SvCmdsNetListener *this,bool param_1,NetMode p
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __thiscall
-SvCmdsNetListener::LocalAddressUpdated(SvCmdsNetListener *this,XNADDR *param_1,XNADDR *param_2)
+SvCmdsNetListener::LocalAddressUpdated(SvCmdsNetListener *this,XNADDR *oldXnaddr,XNADDR *newXnaddr)
 
 {
   XNADDR *this_00;
   
   if (g_partyData.inParty != 0) {
     this_00 = XSESSION_INFO::GetAddress(&((g_partyData.session)->dyn).sessionInfo);
-    XNADDR::operator=(this_00,param_2);
+    XNADDR::operator=(this_00,newXnaddr);
   }
   return false;
 }
@@ -624,7 +628,7 @@ void __cdecl SV_DevCmdFrame(void)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __thiscall SvGameModeAppMP::DevCmdSetup(SvGameModeAppMP *this,bool param_1)
+void __thiscall SvGameModeAppMP::DevCmdSetup(SvGameModeAppMP *this,bool forceSignIn)
 
 {
   undefined4 uVar1;
@@ -639,10 +643,10 @@ void __thiscall SvGameModeAppMP::DevCmdSetup(SvGameModeAppMP *this,bool param_1)
   PartyData *pPVar10;
   ulonglong uVar11;
   XUID XVar12;
+  LocalClientNum_t localClientNum;
+  LocalClientNum_t controllerIndex;
   LocalClientNum_t LVar13;
-  LocalClientNum_t LVar14;
-  LocalClientNum_t LVar15;
-  char *pcVar16;
+  char *pcVar14;
   NetConfig local_res18;
   
   Com_FrontEndScene_ShutdownAndDisable();
@@ -672,18 +676,18 @@ void __thiscall SvGameModeAppMP::DevCmdSetup(SvGameModeAppMP *this,bool param_1)
     CVar7 = CL_Mgr_GetMode();
     if (CVar7 != CLIENT_MANAGER_MODE_ONE_CLIENT) {
       iVar8 = 0x2a4;
-      pcVar16 = "(CL_Mgr_GetMode() == CLIENT_MANAGER_MODE_ONE_CLIENT)";
+      pcVar14 = "(CL_Mgr_GetMode() == CLIENT_MANAGER_MODE_ONE_CLIENT)";
 LAB_14165b332:
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_ccmds_mp.cpp",iVar8,
-                         ASSERT_TYPE_ASSERT,pcVar16,"%s");
+                         ASSERT_TYPE_ASSERT,pcVar14,"%s");
     }
   }
   else if (bVar6) {
     CVar7 = CL_Mgr_GetMode();
     if (CVar7 != CLIENT_MANAGER_MODE_MULTIPLE_CLIENTS) {
       iVar8 = 0x298;
-      pcVar16 = "(CL_Mgr_GetMode() == CLIENT_MANAGER_MODE_MULTIPLE_CLIENTS)";
+      pcVar14 = "(CL_Mgr_GetMode() == CLIENT_MANAGER_MODE_MULTIPLE_CLIENTS)";
       goto LAB_14165b332;
     }
   }
@@ -719,35 +723,35 @@ LAB_14165b332:
   Dvar_SetBool_Internal(DVARBOOL_systemlink,true);
   Dvar_SetBool_Internal(DVARBOOL_online_is_devmapping,true);
   bVar5 = NET_IsStarted();
-  LVar13 = LOCAL_CLIENT_0;
+  localClientNum = LOCAL_CLIENT_0;
   if (!bVar5) {
     iVar8 = Live_IsOfflineTool();
     local_res18.relayDisabled = true;
     local_res18.flow = LOCAL_CLIENT_COUNT|LOCAL_CLIENT_1;
     if (iVar8 != 0) {
-      local_res18.flow = LVar13;
+      local_res18.flow = localClientNum;
     }
     NET_Start(&local_res18,(NetEventListener *)&s_svCmdsMP_netListener);
   }
   LVar9 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-  LVar15 = LVar13;
+  LVar13 = localClientNum;
   do {
-    bVar5 = GPad_IsActive(LVar15);
-    if ((bVar5) && (bVar5 = Live_IsSignedIn(LVar15), LVar14 = LVar15, bVar5)) break;
-    LVar15 = LVar15 + LOCAL_CLIENT_1;
-    LVar14 = LVar9;
-  } while ((int)LVar15 < 8);
-  if ((!param_1) || (bVar5 = Live_IsSignedIn(LVar14), bVar5)) {
-    bVar5 = Live_IsUserSignedInToDemonware(LVar14);
+    bVar5 = GPad_IsActive(LVar13);
+    if ((bVar5) && (bVar5 = Live_IsSignedIn(LVar13), controllerIndex = LVar13, bVar5)) break;
+    LVar13 = LVar13 + LOCAL_CLIENT_1;
+    controllerIndex = LVar9;
+  } while ((int)LVar13 < 8);
+  if ((!forceSignIn) || (bVar5 = Live_IsSignedIn(controllerIndex), bVar5)) {
+    bVar5 = Live_IsUserSignedInToDemonware(controllerIndex);
     if (!bVar5) {
       XVar12 = XUID::RandomXUID();
                     /* WARNING: Load size is inaccurate */
-      Live_SetUniversalId(LVar14,(XUID)*XVar12.m_id);
+      Live_SetUniversalId(controllerIndex,(XUID)*XVar12.m_id);
     }
   }
   else {
-    pcVar16 = va("User%d");
-    Live_FakeUserSignIn(LVar14,pcVar16);
+    pcVar14 = ::va("User%d");
+    Live_FakeUserSignIn(controllerIndex,pcVar14);
   }
   bVar5 = CL_IsLocalClientActive(LOCAL_CLIENT_1);
   if (((bVar5) && (iVar8 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_1), iVar8 != -1)) &&
@@ -757,9 +761,9 @@ LAB_14165b332:
     Live_SetUniversalId(iVar8,(XUID)*XVar12.m_id);
   }
   Com_Printf(0x10,"DEVCMD: Autostarting party with first active controllerIndex %d!\n");
-  Party_Awake(&g_partyData,LVar14,1);
-  LVar15 = CL_Mgr_GetClientFromController(LVar14);
-  PartyHost_StartPrivateParty(LVar15,LVar14,false,PARTY_HOST_CLIENT);
+  Party_Awake(&g_partyData,controllerIndex,1);
+  LVar13 = CL_Mgr_GetClientFromController(controllerIndex);
+  PartyHost_StartPrivateParty(LVar13,controllerIndex,false,PARTY_HOST_CLIENT);
   BG_GameStateInfo_SetUsingRecipe(false);
   Com_Printf(0x10,"DEVMAP: setting UI Root to PartyUIRoot::SYSTEM_LINK_LOBBY.\n");
   GVar4 = Com_GameMode_GetActiveGameMode();
@@ -780,12 +784,12 @@ LAB_14165b332:
   Dvar_SetInt_Internal(DVARINT_ui_maxclients,iVar8);
   if (0 < cl_maxLocalClients) {
     do {
-      bVar5 = CL_IsLocalClientActive(LVar13);
+      bVar5 = CL_IsLocalClientActive(localClientNum);
       if (bVar5) {
-        LiveStorage_EndGame(LVar13);
+        LiveStorage_EndGame(localClientNum);
       }
-      LVar13 = LVar13 + LOCAL_CLIENT_1;
-    } while ((int)LVar13 < cl_maxLocalClients);
+      localClientNum = localClientNum + LOCAL_CLIENT_1;
+    } while ((int)localClientNum < cl_maxLocalClients);
   }
   return;
 }
@@ -807,15 +811,15 @@ LAB_14165b332:
 void __thiscall SvGameModeAppMP::DevmapCmd(SvGameModeAppMP *this)
 
 {
-  uint uVar1;
-  uint uVar2;
-  dvar_t *pdVar3;
-  dvar_t *pdVar4;
-  bool bVar5;
-  byte bVar6;
-  ushort uVar7;
-  int iVar8;
-  char *pcVar9;
+  uint clientCount;
+  uint frameDuration;
+  dvar_t *pdVar1;
+  dvar_t *pdVar2;
+  bool bVar3;
+  byte bVar4;
+  ushort weaponMapLargeRuntimeSize;
+  int iVar5;
+  char *gameType;
   undefined1 auStackY_c8 [32];
   char local_78 [64];
   ulonglong local_38;
@@ -823,67 +827,69 @@ void __thiscall SvGameModeAppMP::DevmapCmd(SvGameModeAppMP *this)
   local_38 = __security_cookie ^ (ulonglong)auStackY_c8;
   SV_Cmd_ArgvBuffer(1,local_78,0x40);
   I_strlwr(local_78);
-  bVar5 = SV_Cmds_CheckMapCmdValid(local_78);
-  if (bVar5) {
+  bVar3 = SV_Cmds_CheckMapCmdValid(local_78);
+  if (bVar3) {
     if ((com_unattendedMode == (dvar_t *)0x0) || ((com_unattendedMode->current).enabled == false)) {
-      bVar5 = false;
+      bVar3 = false;
     }
     else {
-      bVar5 = true;
+      bVar3 = true;
     }
-    DevCmdSetup(this,bVar5);
+    DevCmdSetup(this,bVar3);
     Dvar_SetBool_Internal(DVARBOOL_systemlink_host,true);
     Com_GameMode_SetDefaultGameTypeIfNeeded(local_78);
-    pcVar9 = Party_GetGametype();
-    pdVar3 = DVARBOOL_ui_hardcore;
+    gameType = Party_GetGametype();
+    pdVar1 = DVARBOOL_ui_hardcore;
     if (DVARBOOL_ui_hardcore == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARBOOL_ui_hardcore);
-    pdVar4 = DVARINT_ui_maxclients;
-    bVar5 = (pdVar3->current).enabled;
+    pdVar2 = DVARINT_ui_maxclients;
+    bVar3 = (pdVar1->current).enabled;
     if (DVARINT_ui_maxclients == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_ui_maxclients);
-    uVar1 = (pdVar4->current).unsignedInt;
-    bVar6 = SV_AgentSetupAgentCount(pcVar9);
-    pdVar3 = DVARINT_ui_serverDevmapFrameDuration;
+    clientCount = (pdVar2->current).unsignedInt;
+    bVar4 = SV_AgentSetupAgentCount(gameType);
+    pdVar1 = DVARINT_ui_serverDevmapFrameDuration;
     if (DVARINT_ui_serverDevmapFrameDuration == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_ui_serverDevmapFrameDuration);
-    pdVar4 = DVARINT_ui_weaponMapLargeRuntimeSize;
-    uVar2 = (pdVar3->current).unsignedInt;
+    pdVar2 = DVARINT_ui_weaponMapLargeRuntimeSize;
+    frameDuration = (pdVar1->current).unsignedInt;
     if (DVARINT_ui_weaponMapLargeRuntimeSize == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DVARINT_ui_weaponMapLargeRuntimeSize);
-    uVar7 = truncate_cast<unsigned_short,int>((pdVar4->current).integer);
-    Com_GameStart_BeginDevmap(local_78,pcVar9);
+    weaponMapLargeRuntimeSize = truncate_cast<unsigned_short,int>((pdVar2->current).integer);
+    Com_GameStart_BeginDevmap(local_78,gameType);
     OnlineMatchId::ResetMatchId();
     Com_FastFile_PushDevmap();
-    SV_CmdsMP_StartMapCmd(local_78,pcVar9,uVar1,(uint)bVar6,uVar2,uVar7,bVar5,false,true,false);
+    SV_CmdsMP_StartMapCmd
+              (local_78,gameType,clientCount,(uint)bVar4,frameDuration,weaponMapLargeRuntimeSize,
+               bVar3,false,true,false);
     Com_FastFile_PopDevmap();
     WaitServer(this,SV_DevCmdFrame);
-    iVar8 = Live_IsOfflineTool();
-    if (iVar8 == 0) {
+    iVar5 = Live_IsOfflineTool();
+    if (iVar5 == 0) {
       Sys_Milliseconds();
-      iVar8 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-      bVar5 = FenceManager_IsFenceComplete(iVar8,FENCE_NETWORKING);
-      while (!bVar5) {
+      iVar5 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+      bVar3 = FenceManager_IsFenceComplete(iVar5,FENCE_NETWORKING);
+      while (!bVar3) {
         NET_Frame();
         Live_Frame(0);
         FenceManager_Frame();
-        bVar5 = FenceManager_IsFenceComplete(iVar8,FENCE_NETWORKING);
+        bVar3 = FenceManager_IsFenceComplete(iVar5,FENCE_NETWORKING);
       }
       Sys_Milliseconds();
       Com_Printf(0x19,"Waited %dms for networking fence\n");
@@ -913,22 +919,22 @@ void __thiscall SvGameModeAppMP::DevmapDediCmd(SvGameModeAppMP *this)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __thiscall SvGameModeAppMP::DevJoinCmd(SvGameModeAppMP *this,char *param_1)
+void __thiscall SvGameModeAppMP::DevJoinCmd(SvGameModeAppMP *this,char *hostname)
 
 {
   bool bVar1;
-  int iVar2;
+  int controllerIndex;
   
   DevCmdSetup(this,true);
   WaitServer(this,SV_DevCmdFrame);
   Sys_Milliseconds();
-  iVar2 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
-  bVar1 = FenceManager_IsFenceComplete(iVar2,FENCE_NETWORKING);
+  controllerIndex = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
+  bVar1 = FenceManager_IsFenceComplete(controllerIndex,FENCE_NETWORKING);
   while (!bVar1) {
     NET_Frame();
     Live_Frame(0);
     FenceManager_Frame();
-    bVar1 = FenceManager_IsFenceComplete(iVar2,FENCE_NETWORKING);
+    bVar1 = FenceManager_IsFenceComplete(controllerIndex,FENCE_NETWORKING);
   }
   Sys_Milliseconds();
   Com_Printf(0x19,"Waited %dms for networking fence\n");
@@ -982,7 +988,7 @@ void __cdecl SV_CmdsMP_ClearLoadGame(void)
 /* WARNING: Removing unreachable block (ram,0x00014165d5a6) */
 /* WARNING: Removing unreachable block (ram,0x00014165d4df) */
 
-void __cdecl SV_InitMP_MapRestart(bool param_1,bool param_2)
+void __cdecl SV_InitMP_MapRestart(bool savegame,bool loadScripts)
 
 {
   dvar_t *pdVar1;
@@ -1056,10 +1062,10 @@ void __cdecl SV_InitMP_MapRestart(bool param_1,bool param_2)
       Dvar_CheckFrontendServerThread(DCONST_DVARINT_com_toolsServerFrameDuration);
       local_128.frameDuration = (pdVar1->current).integer;
     }
-    local_128.isSaveGame = param_1;
+    local_128.isSaveGame = savegame;
     iVar3 = G_MainMP_GetSavePersist();
     local_128.savePersist = iVar3 != 0;
-    if ((iVar3 == 0) || (local_128.registerDvars = false, param_1)) {
+    if ((iVar3 == 0) || (local_128.registerDvars = false, savegame)) {
       local_128.registerDvars = true;
     }
     local_128.useCheats = (com_cheats->current).enabled;
@@ -1067,10 +1073,10 @@ void __cdecl SV_InitMP_MapRestart(bool param_1,bool param_2)
     local_128.isRestart = true;
     local_128.isFrontEnd = false;
     local_128.isMapPreloaded = false;
-    local_128.loadScripts = param_2;
+    local_128.loadScripts = loadScripts;
     local_128.devMoreSnapshotEntities = SV_CmdsMP_EnableMoreSnapshotEntities();
     SV_InitMP_GenerateServerHostName(false,local_128.serverHostName,0x40);
-    if (param_2) {
+    if (loadScripts) {
       G_MainMP_SetSavePersist(0);
       LOCK();
       UNLOCK();
@@ -1238,7 +1244,7 @@ int __cdecl SV_CmdsMP_CheckLoadGame(void)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_CmdsMP_RequestMapRestart(bool param_1,bool param_2)
+void __cdecl SV_CmdsMP_RequestMapRestart(bool loadScripts,bool migrate)
 
 {
   bool bVar1;
@@ -1270,8 +1276,8 @@ void __cdecl SV_CmdsMP_RequestMapRestart(bool param_1,bool param_2)
   SND_StopSounds(SND_KEEP_MUSIC);
   SND_SetMusicState("");
   s_svCmdsMP_mapRestart = true;
-  s_svCmdsMP_loadScripts = param_1;
-  s_svCmdsMP_migrate = param_2;
+  s_svCmdsMP_loadScripts = loadScripts;
+  s_svCmdsMP_migrate = migrate;
   bVar1 = Com_IsAnyLocalServerRunning();
   if (!bVar1) {
     if (s_svCmdsMP_mapRestart != false) {
@@ -1288,7 +1294,7 @@ void __cdecl SV_CmdsMP_RequestMapRestart(bool param_1,bool param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl SV_CmdsMP_FastRestart(LocalClientNum_t param_1)
+void __cdecl SV_CmdsMP_FastRestart(LocalClientNum_t localClientNum)
 
 {
   SV_CmdsMP_RequestMapRestart(false,false);
@@ -1320,11 +1326,11 @@ void __cdecl SV_CmdsMP_MapRestart_f(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl SV_MigrationStartCall(LocalClientNum_t param_1)
+void __cdecl SV_MigrationStartCall(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
-  int iVar2;
+  int flags;
   
   bVar1 = Com_IsGameLocalServerRunning();
   if (!bVar1) {
@@ -1333,8 +1339,8 @@ void __cdecl SV_MigrationStartCall(LocalClientNum_t param_1)
   }
   bVar1 = SV_IsMigrating();
   if (!bVar1) {
-    iVar2 = SV_GetMigrationDefaultFlags();
-    SV_MigrationStart(g_migrationReason,iVar2);
+    flags = SV_GetMigrationDefaultFlags();
+    SV_MigrationStart(g_migrationReason,flags);
     return;
   }
   Com_Printf(0xf,"Host migration already in progress.\n");
@@ -1368,7 +1374,8 @@ void __cdecl SV_MigrationStartCall(LocalClientNum_t param_1)
 
 bool __cdecl
 SV_CmdsMP_KickClient
-          (SvClientMP *param_1,char *param_2,int param_3,char *param_4,char *param_5,bool param_6)
+          (SvClientMP *cl,char *playerNameOut,int maxPlayerNameLen,char *playerGuidOut,char *reason,
+          bool kickedForInactivity)
 
 {
   undefined8 uVar1;
@@ -1379,39 +1386,39 @@ SV_CmdsMP_KickClient
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (SvClientMP *)0x0) {
+  if (cl == (SvClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_ccmds_mp.cpp",0x5ab,
                        ASSERT_TYPE_ASSERT,"( cl )","%s");
   }
   pSVar3 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
   if (pSVar3->frontEndState == INACTIVE) {
-    bVar2 = NetConnection::IsLoopback(&param_1->clientConnection);
-    if ((!bVar2) || (bVar2 = NetConnection::IsBot(&param_1->clientConnection), bVar2)) {
-      if (param_2 == (char *)0x0) {
-        if (param_4 != (char *)0x0) {
+    bVar2 = NetConnection::IsLoopback(&cl->clientConnection);
+    if ((!bVar2) || (bVar2 = NetConnection::IsBot(&cl->clientConnection), bVar2)) {
+      if (playerNameOut == (char *)0x0) {
+        if (playerGuidOut != (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_ccmds_mp.cpp",
                              0x5d8,ASSERT_TYPE_ASSERT,"(playerGuidOut == 0)","%s");
         }
       }
       else {
-        Core_strcpy(param_2,(longlong)param_3,param_1->name);
-        I_CleanStr(param_2);
-        if (param_4 == (char *)0x0) {
+        Core_strcpy(playerNameOut,(longlong)maxPlayerNameLen,cl->name);
+        I_CleanStr(playerNameOut);
+        if (playerGuidOut == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_ccmds_mp.cpp",
                              0x5d3,ASSERT_TYPE_ASSERT,"(playerGuidOut)","%s");
         }
-        uVar1 = *(undefined8 *)(param_1->playerGuid + 8);
-        *(undefined8 *)param_4 = *(undefined8 *)param_1->playerGuid;
-        *(undefined8 *)(param_4 + 8) = uVar1;
-        *(undefined4 *)(param_4 + 0x10) = *(undefined4 *)(param_1->playerGuid + 0x10);
-        param_4[0x14] = param_1->playerGuid[0x14];
+        uVar1 = *(undefined8 *)(cl->playerGuid + 8);
+        *(undefined8 *)playerGuidOut = *(undefined8 *)cl->playerGuid;
+        *(undefined8 *)(playerGuidOut + 8) = uVar1;
+        *(undefined4 *)(playerGuidOut + 0x10) = *(undefined4 *)(cl->playerGuid + 0x10);
+        playerGuidOut[0x14] = cl->playerGuid[0x14];
       }
-      SV_ClientMP_DropClient(param_1,param_5,true);
+      SV_ClientMP_DropClient(cl,reason,true);
       pSVar3 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-      param_1->lastPacketTime = pSVar3->time;
+      cl->lastPacketTime = pSVar3->time;
     }
     else {
       bVar2 = SV_Game_IsPrivateMatch();
@@ -1422,13 +1429,13 @@ SV_CmdsMP_KickClient
       }
       bVar2 = SV_IsMigrating();
       if (!bVar2) {
-        g_sv_kickedForInactivity = param_6;
-        if (param_5 == (char *)0x0) {
+        g_sv_kickedForInactivity = kickedForInactivity;
+        if (reason == (char *)0x0) {
           g_migrationReason[0] = '\0';
           Cbuf_AddCall(LOCAL_CLIENT_0,SV_MigrationStartCall);
         }
         else {
-          Core_strcpy(g_migrationReason,0x40,param_5);
+          Core_strcpy(g_migrationReason,0x40,reason);
           Cbuf_AddCall(LOCAL_CLIENT_0,SV_MigrationStartCall);
         }
       }
@@ -1460,25 +1467,25 @@ SV_CmdsMP_KickClient
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl SV_CmdsMP_KickClientNum(int param_1,char *param_2,bool param_3)
+void __cdecl SV_CmdsMP_KickClientNum(int clientNum,char *reason,bool kickedForInactivity)
 
 {
   bool bVar1;
   SvClient *pSVar2;
-  SvClientMP *pSVar3;
+  SvClientMP *cl;
   
   bVar1 = Com_IsGameLocalServerRunning();
   if (!bVar1) {
     Com_Printf(0,"Server is not running.\n");
     return;
   }
-  pSVar2 = SvClient::GetCommonClient(param_1);
+  pSVar2 = SvClient::GetCommonClient(clientNum);
   if (pSVar2->state == CS_FREE) {
     Com_Printf(0,"Can\'t kick an inactive client in slot %i.\n");
     return;
   }
-  pSVar3 = SV_Client_GetMpClient(param_1);
-  SV_CmdsMP_KickClient(pSVar3,(char *)0x0,0,(char *)0x0,param_2,param_3);
+  cl = SV_Client_GetMpClient(clientNum);
+  SV_CmdsMP_KickClient(cl,(char *)0x0,0,(char *)0x0,reason,kickedForInactivity);
   return;
 }
 
@@ -1508,11 +1515,11 @@ void __cdecl SV_Drop_f(void)
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
-  SvClientMP *pSVar4;
-  char *pcVar5;
-  SvClient *pSVar6;
-  uint uVar7;
+  char *reason;
+  SvClientMP *pSVar3;
+  char *s0;
+  SvClient *pSVar4;
+  uint clientNum;
   
   bVar1 = Com_IsGameLocalServerRunning();
   if (!bVar1) {
@@ -1522,27 +1529,27 @@ void __cdecl SV_Drop_f(void)
   iVar2 = SV_Cmd_Argc();
   if (1 < iVar2) {
     if (iVar2 == 3) {
-      pcVar3 = SV_Cmd_Argv(2);
+      reason = SV_Cmd_Argv(2);
     }
     else {
-      pcVar3 = "EXE/PLAYERKICKED";
+      reason = "EXE/PLAYERKICKED";
     }
-    pSVar4 = SV_GetPlayerByName();
-    if (pSVar4 != (SvClientMP *)0x0) {
-      SV_CmdsMP_KickClient(pSVar4,(char *)0x0,0,(char *)0x0,pcVar3,false);
+    pSVar3 = SV_GetPlayerByName();
+    if (pSVar3 != (SvClientMP *)0x0) {
+      SV_CmdsMP_KickClient(pSVar3,(char *)0x0,0,(char *)0x0,reason,false);
       return;
     }
-    pcVar5 = SV_Cmd_Argv(1);
-    iVar2 = I_stricmp(pcVar5,"all");
-    if ((iVar2 == 0) && (uVar7 = 0, 0 < (int)SvClient::ms_clientCount)) {
+    s0 = SV_Cmd_Argv(1);
+    iVar2 = I_stricmp(s0,"all");
+    if ((iVar2 == 0) && (clientNum = 0, 0 < (int)SvClient::ms_clientCount)) {
       do {
-        pSVar6 = SvClient::GetCommonClient(uVar7);
-        if (pSVar6->state != CS_FREE) {
-          pSVar4 = SV_Client_GetMpClient(uVar7);
-          SV_CmdsMP_KickClient(pSVar4,(char *)0x0,0,(char *)0x0,pcVar3,false);
+        pSVar4 = SvClient::GetCommonClient(clientNum);
+        if (pSVar4->state != CS_FREE) {
+          pSVar3 = SV_Client_GetMpClient(clientNum);
+          SV_CmdsMP_KickClient(pSVar3,(char *)0x0,0,(char *)0x0,reason,false);
         }
-        uVar7 = uVar7 + 1;
-      } while ((int)uVar7 < (int)SvClient::ms_clientCount);
+        clientNum = clientNum + 1;
+      } while ((int)clientNum < (int)SvClient::ms_clientCount);
     }
     return;
   }
@@ -1566,8 +1573,8 @@ void __cdecl SV_DropNum_f(void)
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
-  SvClientMP *pSVar4;
+  char *reason;
+  SvClientMP *cl;
   
   bVar1 = Com_IsGameLocalServerRunning();
   if (!bVar1) {
@@ -1581,14 +1588,14 @@ void __cdecl SV_DropNum_f(void)
     return;
   }
   if (iVar2 == 3) {
-    pcVar3 = SV_Cmd_Argv(2);
+    reason = SV_Cmd_Argv(2);
   }
   else {
-    pcVar3 = "EXE/PLAYERKICKED";
+    reason = "EXE/PLAYERKICKED";
   }
-  pSVar4 = SV_GetPlayerByNum();
-  if (pSVar4 != (SvClientMP *)0x0) {
-    SV_CmdsMP_KickClient(pSVar4,(char *)0x0,0,(char *)0x0,pcVar3,false);
+  cl = SV_GetPlayerByNum();
+  if (cl != (SvClientMP *)0x0) {
+    SV_CmdsMP_KickClient(cl,(char *)0x0,0,(char *)0x0,reason,false);
   }
   return;
 }
@@ -1608,8 +1615,8 @@ void __cdecl SV_DevDropClient_f(void)
 {
   bool bVar1;
   int iVar2;
-  char *pcVar3;
-  SvClientMP *pSVar4;
+  char *reason;
+  SvClientMP *drop;
   
   bVar1 = Com_IsGameLocalServerRunning();
   if (!bVar1) {
@@ -1623,14 +1630,14 @@ void __cdecl SV_DevDropClient_f(void)
     return;
   }
   if (iVar2 == 3) {
-    pcVar3 = SV_Cmd_Argv(2);
+    reason = SV_Cmd_Argv(2);
   }
   else {
-    pcVar3 = "EXE/TRANSMITERROR_DEV_DROP";
+    reason = "EXE/TRANSMITERROR_DEV_DROP";
   }
-  pSVar4 = SV_GetPlayerByNum();
-  if (pSVar4 != (SvClientMP *)0x0) {
-    SV_ClientMP_DropClient(pSVar4,pcVar3,true);
+  drop = SV_GetPlayerByNum();
+  if (drop != (SvClientMP *)0x0) {
+    SV_ClientMP_DropClient(drop,reason,true);
     return;
   }
   return;
@@ -1668,7 +1675,7 @@ void __cdecl SV_Status_f(void)
   char *pcVar6;
   longlong lVar7;
   ulonglong uVar8;
-  uint uVar9;
+  uint clientNum;
   
   bVar1 = Com_IsGameLocalServerRunning();
   if (!bVar1) {
@@ -1683,26 +1690,26 @@ void __cdecl SV_Status_f(void)
   Com_Printf(0xf,
              "--- ----- ---- -------------------------------- --------------- ------- --------------------- -----\n"
             );
-  uVar9 = 0;
+  clientNum = 0;
   if (0 < (int)SvClient::ms_clientCount) {
     do {
-      pSVar4 = SvClient::GetCommonClient(uVar9);
+      pSVar4 = SvClient::GetCommonClient(clientNum);
       if (pSVar4->state != CS_FREE) {
         if (SvClient::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd
                              ,ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
         }
-        pSVar4 = SvClient::GetCommonClient(uVar9);
+        pSVar4 = SvClient::GetCommonClient(clientNum);
         Com_Printf(0xf,"%3i ");
-        G_MainMP_GetClientScore(uVar9);
+        G_MainMP_GetClientScore(clientNum);
         Com_Printf(0xf,"%5i ");
-        pSVar5 = SvClient::GetCommonClient(uVar9);
+        pSVar5 = SvClient::GetCommonClient(clientNum);
         if (pSVar5->state == CS_CONNECTED) {
           Com_Printf(0xf,"CNCT ");
         }
         else {
-          pSVar5 = SvClient::GetCommonClient(uVar9);
+          pSVar5 = SvClient::GetCommonClient(clientNum);
           if (pSVar5->state == CS_ZOMBIE) {
             Com_Printf(0xf,"ZMBI ");
           }
@@ -1741,8 +1748,8 @@ void __cdecl SV_Status_f(void)
         Com_Printf(0xf," %5i");
         Com_Printf(0xf,"\n");
       }
-      uVar9 = uVar9 + 1;
-    } while ((int)uVar9 < (int)SvClient::ms_clientCount);
+      clientNum = clientNum + 1;
+    } while ((int)clientNum < (int)SvClient::ms_clientCount);
   }
   Com_Printf(0xf,"\n");
   return;
@@ -1754,11 +1761,11 @@ void __cdecl SV_Status_f(void)
 void __cdecl SV_Serverinfo_f(void)
 
 {
-  char *pcVar1;
+  char *s;
   
   Com_Printf(0xf,"Server info settings:\n");
-  pcVar1 = SV_MainMP_GetDvarInfoString(0x400);
-  Dvar_InfoPrint(pcVar1);
+  s = SV_MainMP_GetDvarInfoString(0x400);
+  Dvar_InfoPrint(s);
   return;
 }
 
@@ -1934,12 +1941,12 @@ LAB_14165a02f:
 void __cdecl SV_ScriptProfile_f(void)
 
 {
-  scrContext_t *psVar1;
-  float fVar2;
+  scrContext_t *scrContext;
+  float minTime;
   
-  psVar1 = ScriptContext_Server();
-  fVar2 = SV_Cmd_ArgFloat(1);
-  Scr_DoProfile(psVar1,fVar2);
+  scrContext = ScriptContext_Server();
+  minTime = SV_Cmd_ArgFloat(1);
+  Scr_DoProfile(scrContext,minTime);
   return;
 }
 
@@ -1956,12 +1963,12 @@ void __cdecl SV_ScriptProfile_f(void)
 void __cdecl SV_ScriptBuiltin_f(void)
 
 {
-  scrContext_t *psVar1;
-  float fVar2;
+  scrContext_t *scrContext;
+  float minTime;
   
-  psVar1 = ScriptContext_Server();
-  fVar2 = SV_Cmd_ArgFloat(1);
-  Scr_DoProfileBuiltin(psVar1,fVar2);
+  scrContext = ScriptContext_Server();
+  minTime = SV_Cmd_ArgFloat(1);
+  Scr_DoProfileBuiltin(scrContext,minTime);
   return;
 }
 
@@ -1989,10 +1996,10 @@ void __cdecl SV_ScriptProfilePrintUsageReport_f(void)
 void __cdecl SV_ScriptProfilePrintUsageReportToBlackbox_f(void)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  psVar1 = ScriptContext_Server();
-  Scr_ScriptProfilePrintUsageReportToBlackBox(psVar1);
+  scrContext = ScriptContext_Server();
+  Scr_ScriptProfilePrintUsageReportToBlackBox(scrContext);
   return;
 }
 
@@ -2009,10 +2016,10 @@ void __cdecl SV_ScriptProfilePrintUsageReportToBlackbox_f(void)
 void __cdecl SV_ScriptProfileResetUsageReport_f(void)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  psVar1 = ScriptContext_Server();
-  Scr_ScriptProfileResetUsageReport(psVar1);
+  scrContext = ScriptContext_Server();
+  Scr_ScriptProfileResetUsageReport(scrContext);
   return;
 }
 
@@ -2030,8 +2037,8 @@ void __cdecl Scr_PrintScriptFunctionNames_f(void)
 
 {
   int iVar1;
-  scrContext_t *psVar2;
-  char *pcVar3;
+  scrContext_t *scrContext;
+  char *scriptFileName;
   
   iVar1 = SV_Cmd_Argc();
   if (iVar1 < 2) {
@@ -2040,9 +2047,9 @@ void __cdecl Scr_PrintScriptFunctionNames_f(void)
               );
     return;
   }
-  psVar2 = ScriptContext_Server();
-  pcVar3 = SV_Cmd_Argv(1);
-  Scr_PrintScriptFunctionNames(psVar2,pcVar3);
+  scrContext = ScriptContext_Server();
+  scriptFileName = SV_Cmd_Argv(1);
+  Scr_PrintScriptFunctionNames(scrContext,scriptFileName);
   return;
 }
 
@@ -2062,35 +2069,35 @@ void __cdecl Scr_PrintScriptStrings_f(void)
 
 {
   bool bVar1;
-  scrContext_t *psVar2;
-  uint uVar3;
-  <unnamed_type_u> *p<Var4;
-  uint uVar5;
+  scrContext_t *scrContext;
+  uint uVar2;
+  <unnamed_type_u> *p<Var3;
+  uint uVar4;
   
-  p<Var4 = &scrStringGlob.hashTable[1].u;
-  uVar5 = 1;
+  p<Var3 = &scrStringGlob.hashTable[1].u;
+  uVar4 = 1;
   do {
-    if (p<Var4->prev != 0) {
-      uVar3 = p<Var4->prev << 4;
-      if (0x7fffff < uVar3) {
+    if (p<Var3->prev != 0) {
+      uVar2 = p<Var3->prev << 4;
+      if (0x7fffff < uVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\script\\scr_stringlist.h",0x9f,
                            ASSERT_TYPE_ASSERT,"( stringValue * MT_NODE_SIZE < MT_SIZE )","%s");
       }
-      if (scrMemTreePub.mt_buffer[(ulonglong)uVar3 + 8] != '\0') {
+      if (scrMemTreePub.mt_buffer[(ulonglong)uVar2 + 8] != '\0') {
         Com_Printf(0x18,"%6d: %s\n");
       }
     }
-    uVar5 = uVar5 + 1;
-    p<Var4 = p<Var4 + 2;
-  } while (uVar5 < 0x40000);
+    uVar4 = uVar4 + 1;
+    p<Var3 = p<Var3 + 2;
+  } while (uVar4 < 0x40000);
   Com_Printf(0x18,"  %d strings dumped\n");
   bVar1 = Com_IsAnyLocalServerRunning();
   if (bVar1) {
-    for (psVar2 = ScriptContext_GetFirst(); psVar2 != (scrContext_t *)0x0;
-        psVar2 = ScriptContext_GetNext(psVar2)) {
-      Scr_DumpScriptThreads(psVar2,true);
-      Scr_DumpScriptVariablesDefault(psVar2);
+    for (scrContext = ScriptContext_GetFirst(); scrContext != (scrContext_t *)0x0;
+        scrContext = ScriptContext_GetNext(scrContext)) {
+      Scr_DumpScriptThreads(scrContext,true);
+      Scr_DumpScriptVariablesDefault(scrContext);
     }
   }
   return;
@@ -2121,20 +2128,20 @@ void __cdecl Scr_PrintScriptStrings_f(void)
 void __cdecl SV_SetPerk_f(void)
 
 {
-  uint uVar1;
+  uint perkIndex;
+  SvClientMP *pSVar1;
+  char *perkName;
   SvClientMP *pSVar2;
-  char *pcVar3;
-  SvClientMP *pSVar4;
-  playerState_s *ppVar5;
-  clientState_t *pcVar6;
-  uint uVar7;
+  playerState_s *ppVar3;
+  clientState_t *pcVar4;
+  uint clientNum;
   
-  pSVar2 = SV_GetPlayerByName();
-  if (pSVar2 != (SvClientMP *)0x0) {
-    pcVar3 = SV_Cmd_Argv(2);
-    uVar1 = BG_GetPerkCodeIndexForName(pcVar3);
-    if (uVar1 < 0x44) {
-      uVar7 = 0;
+  pSVar1 = SV_GetPlayerByName();
+  if (pSVar1 != (SvClientMP *)0x0) {
+    perkName = SV_Cmd_Argv(2);
+    perkIndex = BG_GetPerkCodeIndexForName(perkName);
+    if (perkIndex < 0x44) {
+      clientNum = 0;
       if (0 < (int)SvClient::ms_clientCount) {
         do {
           if (SvClient::ms_allocatedType != MP) {
@@ -2143,15 +2150,15 @@ void __cdecl SV_SetPerk_f(void)
                                0x3bd,ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )",
                                "%s");
           }
-          pSVar4 = (SvClientMP *)SvClient::GetCommonClient(uVar7);
-        } while ((pSVar4 != pSVar2) &&
-                (uVar7 = uVar7 + 1, (int)uVar7 < (int)SvClient::ms_clientCount));
+          pSVar2 = (SvClientMP *)SvClient::GetCommonClient(clientNum);
+        } while ((pSVar2 != pSVar1) &&
+                (clientNum = clientNum + 1, (int)clientNum < (int)SvClient::ms_clientCount));
       }
-      if (uVar7 < SvClient::ms_clientCount) {
-        ppVar5 = SV_Game_GetPlayerstateForClientNum(uVar7);
-        BG_SetPerk(&ppVar5->perks,uVar1);
-        pcVar6 = G_MainMP_GetClientState(uVar7);
-        BG_SetPerk(&pcVar6->perks,uVar1);
+      if (clientNum < SvClient::ms_clientCount) {
+        ppVar3 = SV_Game_GetPlayerstateForClientNum(clientNum);
+        BG_SetPerk(&ppVar3->perks,perkIndex);
+        pcVar4 = G_MainMP_GetClientState(clientNum);
+        BG_SetPerk(&pcVar4->perks,perkIndex);
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -2173,14 +2180,14 @@ void __cdecl SV_HostMigrationSave_f(void)
 
 {
   bool bVar1;
-  uchar *puVar2;
+  uchar *migrationBuffer;
   uint local_res8 [8];
   
   bVar1 = Com_IsGameLocalServerRunningOrLoading();
   if (bVar1) {
     SV_SnapWorkersMP_WaitSnapshotArchiveAddWorkers();
-    puVar2 = SV_SnapshotMP_GetArchiveBuffer(local_res8);
-    Migration_Init(puVar2,local_res8[0]);
+    migrationBuffer = SV_SnapshotMP_GetArchiveBuffer(local_res8);
+    Migration_Init(migrationBuffer,local_res8[0]);
     G_ActiveMP_PrepareMigration();
     SV_MigrationSave();
     s_svCmdsMP_devMigrateSave = true;
@@ -2237,7 +2244,7 @@ void __cdecl SV_HostMigrationDevDrop_f(void)
 
 // 14165D410  SV_HostMigrationStart_Internal  (server_mp/sv_ccmds_mp.cpp:2268)
 
-void __cdecl SV_HostMigrationStart_Internal(int param_1)
+void __cdecl SV_HostMigrationStart_Internal(int flags)
 
 {
   bool bVar1;
@@ -2249,7 +2256,7 @@ void __cdecl SV_HostMigrationStart_Internal(int param_1)
   }
   bVar1 = SV_IsMigrating();
   if (!bVar1) {
-    SV_MigrationStart((char *)0x0,param_1);
+    SV_MigrationStart((char *)0x0,flags);
     return;
   }
   Com_Printf(0xf,"Host migration already in progress.\n");
@@ -2318,7 +2325,7 @@ void __cdecl SV_GetMatchData_f(void)
 {
   bool bVar1;
   SvGameGlobalsMP *pSVar2;
-  DDLDef *pDVar3;
+  DDLDef *def;
   undefined1 local_58 [32];
   DDLContext local_38;
   
@@ -2336,11 +2343,11 @@ void __cdecl SV_GetMatchData_f(void)
     Com_Printf(0xf,"No match data definition.\n");
     return;
   }
-  pDVar3 = Com_DDL_LoadAsset(pSVar2->matchDataDef);
-  bVar1 = Com_DDL_NavigateFromCmd(pDVar3,SV_Cmd_Argc,SV_Cmd_Argv,(DDLState *)local_58,0);
+  def = Com_DDL_LoadAsset(pSVar2->matchDataDef);
+  bVar1 = Com_DDL_NavigateFromCmd(def,SV_Cmd_Argc,SV_Cmd_Argv,(DDLState *)local_58,0);
   if (bVar1) {
     Com_DDL_CreateContext
-              (pSVar2->matchData,0x800,pDVar3,&local_38,
+              (pSVar2->matchData,0x800,def,&local_38,
                (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
     Com_Printf(0x19,"TODO: need to add DDL_PrintLookup\n");
   }
@@ -2355,7 +2362,7 @@ void __cdecl SV_DumpMatchData_f(void)
 {
   bool bVar1;
   SvGameGlobalsMP *pSVar2;
-  DDLDef *pDVar3;
+  DDLDef *ddlDef;
   DDLContext local_38;
   
   bVar1 = Com_IsGameLocalServerRunning();
@@ -2368,8 +2375,8 @@ void __cdecl SV_DumpMatchData_f(void)
     Com_Printf(0xf,"No match data definition.\n");
     return;
   }
-  pDVar3 = Com_DDL_LoadAsset(pSVar2->matchDataDef);
-  DDL_CreateContext(pSVar2->matchData,0x800,pDVar3,&local_38,
+  ddlDef = Com_DDL_LoadAsset(pSVar2->matchDataDef);
+  DDL_CreateContext(pSVar2->matchData,0x800,ddlDef,&local_38,
                     (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
   Com_DDL_WriteAsText(&local_38,"DDL_MatchData.txt","");
   return;
@@ -2383,7 +2390,7 @@ void __cdecl SV_GetClientMatchData_f(void)
 {
   bool bVar1;
   SvGameGlobalsMP *pSVar2;
-  DDLDef *pDVar3;
+  DDLDef *def;
   undefined1 local_58 [32];
   DDLContext local_38;
   
@@ -2396,13 +2403,13 @@ void __cdecl SV_GetClientMatchData_f(void)
     Com_Printf(0xf,"No match data definition.\n");
     return;
   }
-  pDVar3 = Com_DDL_LoadAsset((pSVar2->clientMatchData).def);
-  bVar1 = Com_DDL_NavigateFromCmd(pDVar3,SV_Cmd_Argc,SV_Cmd_Argv,(DDLState *)local_58,0);
+  def = Com_DDL_LoadAsset((pSVar2->clientMatchData).def);
+  bVar1 = Com_DDL_NavigateFromCmd(def,SV_Cmd_Argc,SV_Cmd_Argv,(DDLState *)local_58,0);
   if (bVar1) {
     bVar1 = DDL_StateIsLeaf((DDLState *)local_58);
     if (bVar1) {
       Com_DDL_CreateContext
-                ((pSVar2->clientMatchData).data,24000,pDVar3,&local_38,
+                ((pSVar2->clientMatchData).data,24000,def,&local_38,
                  (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
       Com_DDL_PrintState((DDLState *)local_58,&local_38);
     }
@@ -2420,7 +2427,7 @@ void __cdecl SV_DumpClientMatchData_f(void)
 
 {
   SvGameGlobalsMP *pSVar1;
-  DDLDef *pDVar2;
+  DDLDef *def;
   DDLContext local_38;
   
   pSVar1 = SvGameGlobalsMP::GetSvGameGlobalsMP();
@@ -2428,9 +2435,9 @@ void __cdecl SV_DumpClientMatchData_f(void)
     Com_Printf(0xf,"No match data definition.\n");
     return;
   }
-  pDVar2 = Com_DDL_LoadAsset((pSVar1->clientMatchData).def);
+  def = Com_DDL_LoadAsset((pSVar1->clientMatchData).def);
   Com_DDL_CreateContext
-            ((pSVar1->clientMatchData).data,24000,pDVar2,&local_38,
+            ((pSVar1->clientMatchData).data,24000,def,&local_38,
              (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
   Com_DDL_WriteAsText(&local_38,"DDL_DumpClientMatchData_SV.txt","");
   return;
@@ -2444,7 +2451,7 @@ void __cdecl SV_GetCodcasterClientMatchData_f(void)
 {
   bool bVar1;
   SvGameGlobalsMP *pSVar2;
-  DDLDef *pDVar3;
+  DDLDef *def;
   undefined1 local_58 [32];
   DDLContext local_38;
   
@@ -2457,13 +2464,13 @@ void __cdecl SV_GetCodcasterClientMatchData_f(void)
     Com_Printf(0xf,"No match data definition.\n");
     return;
   }
-  pDVar3 = Com_DDL_LoadAsset((pSVar2->codcasterClientMatchData).def);
-  bVar1 = Com_DDL_NavigateFromCmd(pDVar3,SV_Cmd_Argc,SV_Cmd_Argv,(DDLState *)local_58,0);
+  def = Com_DDL_LoadAsset((pSVar2->codcasterClientMatchData).def);
+  bVar1 = Com_DDL_NavigateFromCmd(def,SV_Cmd_Argc,SV_Cmd_Argv,(DDLState *)local_58,0);
   if (bVar1) {
     bVar1 = DDL_StateIsLeaf((DDLState *)local_58);
     if (bVar1) {
       Com_DDL_CreateContext
-                ((pSVar2->codcasterClientMatchData).data,0x64e,pDVar3,&local_38,
+                ((pSVar2->codcasterClientMatchData).data,0x64e,def,&local_38,
                  (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
       Com_DDL_PrintState((DDLState *)local_58,&local_38);
     }
@@ -2481,7 +2488,7 @@ void __cdecl SV_DumpCodcasterClientMatchData_f(void)
 
 {
   SvGameGlobalsMP *pSVar1;
-  DDLDef *pDVar2;
+  DDLDef *def;
   DDLContext local_38;
   
   pSVar1 = SvGameGlobalsMP::GetSvGameGlobalsMP();
@@ -2489,9 +2496,9 @@ void __cdecl SV_DumpCodcasterClientMatchData_f(void)
     Com_Printf(0xf,"No match data definition.\n");
     return;
   }
-  pDVar2 = Com_DDL_LoadAsset((pSVar1->codcasterClientMatchData).def);
+  def = Com_DDL_LoadAsset((pSVar1->codcasterClientMatchData).def);
   Com_DDL_CreateContext
-            ((pSVar1->codcasterClientMatchData).data,0x64e,pDVar2,&local_38,
+            ((pSVar1->codcasterClientMatchData).data,0x64e,def,&local_38,
              (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
   Com_DDL_WriteAsText(&local_38,"DDL_DumpCodcasterClientMatchData_SV.txt","");
   return;
@@ -2524,22 +2531,22 @@ void __cdecl SV_SendMatchData_UpdateMatchData(void)
 
 {
   bool bVar1;
-  ushort uVar2;
+  ushort val;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  uint uVar5;
-  int iVar6;
-  SvPersistentGlobalsMP *pSVar7;
-  SvGameGlobalsMP *pSVar8;
-  DDLDef *pDVar9;
-  DDLState *pDVar10;
-  ulong64 uVar11;
+  uint nameHash;
+  int iVar4;
+  SvPersistentGlobalsMP *pSVar5;
+  SvGameGlobalsMP *pSVar6;
+  DDLDef *def;
+  DDLState *pDVar7;
+  ulong64 uVar8;
   DWServicesAccess *this;
-  ServerTiming *pSVar12;
-  char *pcVar13;
-  undefined1 auVar14 [16];
-  undefined1 auVar15 [16];
-  undefined1 auVar16 [16];
+  ServerTiming *pSVar9;
+  char *pcVar10;
+  undefined1 auVar11 [16];
+  undefined1 auVar12 [16];
+  undefined1 auVar13 [16];
   undefined1 auStackY_f8 [32];
   undefined1 local_c8 [16];
   undefined1 auStack_b8 [16];
@@ -2560,38 +2567,38 @@ void __cdecl SV_SendMatchData_UpdateMatchData(void)
   local_a8._16_16_ = (undefined1  [16])0x0;
   local_c8._8_4_ = -1;
   local_a8._8_4_ = -1;
-  pSVar7 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
-  if (pSVar7->frontEndState != INACTIVE) {
+  pSVar5 = SvPersistentGlobalsMP::GetPersistentGlobalsMP();
+  if (pSVar5->frontEndState != INACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_ccmds_mp.cpp",0x9a9,
                        ASSERT_TYPE_ASSERT,"( !SvPersistentGlobalsMP::IsFrontEndServer() )","%s");
   }
-  pSVar8 = SvGameGlobalsMP::GetSvGameGlobalsMP();
-  pDVar9 = Com_DDL_LoadAsset(pSVar8->matchDataDef);
+  pSVar6 = SvGameGlobalsMP::GetSvGameGlobalsMP();
+  def = Com_DDL_LoadAsset(pSVar6->matchDataDef);
   Com_DDL_CreateContext
-            (pSVar8->matchData,0x800,pDVar9,&local_78,
+            (pSVar6->matchData,0x800,def,&local_78,
              (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
-  pDVar10 = DDL_GetRootState((DDLState *)local_48,pDVar9);
-  local_c8[0] = pDVar10->isValid;
-  local_c8._1_3_ = *(undefined3 *)&pDVar10->field_0x1;
-  local_c8._4_4_ = pDVar10->offset;
-  local_c8._8_4_ = pDVar10->arrayIndex;
-  local_c8._12_4_ = *(undefined4 *)&pDVar10->field_0xc;
-  auStack_b8._0_8_ = pDVar10->member;
-  auStack_b8._8_8_ = pDVar10->ddlDef;
+  pDVar7 = DDL_GetRootState((DDLState *)local_48,def);
+  local_c8[0] = pDVar7->isValid;
+  local_c8._1_3_ = *(undefined3 *)&pDVar7->field_0x1;
+  local_c8._4_4_ = pDVar7->offset;
+  local_c8._8_4_ = pDVar7->arrayIndex;
+  local_c8._12_4_ = *(undefined4 *)&pDVar7->field_0xc;
+  auStack_b8._0_8_ = pDVar7->member;
+  auStack_b8._8_8_ = pDVar7->ddlDef;
   bVar1 = GameBattles_IsGameBattleActive();
   if (bVar1) {
     local_48._16_16_ = (undefined1  [16])0x0;
     local_48[0] = false;
     local_48._4_4_ = 0;
     local_48._8_4_ = -1;
-    uVar3 = SL_GetRawHash(scr_const.isMLGGameBattleActive);
-    DDL_MoveToNameByHash((DDLState *)local_c8,(DDLState *)local_48,uVar3,(char *)0x0);
+    uVar2 = SL_GetRawHash(scr_const.isMLGGameBattleActive);
+    DDL_MoveToNameByHash((DDLState *)local_c8,(DDLState *)local_48,uVar2,(char *)0x0);
     DDL_SetBool((DDLState *)local_48,&local_78,true);
-    uVar3 = GameBattles_GetCurrentMatchId();
-    uVar4 = SL_GetRawHash(scr_const.mlgGameBattleMatchId);
-    DDL_MoveToNameByHash((DDLState *)local_c8,(DDLState *)local_48,uVar4,(char *)0x0);
-    DDL_SetUInt((DDLState *)local_48,&local_78,uVar3);
+    uVar2 = GameBattles_GetCurrentMatchId();
+    uVar3 = SL_GetRawHash(scr_const.mlgGameBattleMatchId);
+    DDL_MoveToNameByHash((DDLState *)local_c8,(DDLState *)local_48,uVar3,(char *)0x0);
+    DDL_SetUInt((DDLState *)local_48,&local_78,uVar2);
   }
   bVar1 = SV_OnlineTournament_IsInTournament();
   if (bVar1) {
@@ -2599,8 +2606,8 @@ void __cdecl SV_SendMatchData_UpdateMatchData(void)
     local_48[0] = false;
     local_48._4_4_ = 0;
     local_48._8_4_ = -1;
-    uVar3 = SL_GetRawHash(scr_const.tournamentId);
-    bVar1 = DDL_MoveToNameByHash((DDLState *)local_c8,(DDLState *)local_48,uVar3,(char *)0x0);
+    uVar2 = SL_GetRawHash(scr_const.tournamentId);
+    bVar1 = DDL_MoveToNameByHash((DDLState *)local_c8,(DDLState *)local_48,uVar2,(char *)0x0);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_ccmds_mp.cpp",0x9c2,
@@ -2608,8 +2615,8 @@ void __cdecl SV_SendMatchData_UpdateMatchData(void)
                          "(DDL_MoveToNameByHash( &currentState, &tempState, SL_GetRawHash( scr_const.tournamentId ) ))"
                          ,"%s");
     }
-    uVar11 = SV_OnlineTournament_GetTournamentID();
-    bVar1 = DDL_SetUInt64((DDLState *)local_48,&local_78,uVar11);
+    uVar8 = SV_OnlineTournament_GetTournamentID();
+    bVar1 = DDL_SetUInt64((DDLState *)local_48,&local_78,uVar8);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_ccmds_mp.cpp",0x9c3,
@@ -2618,107 +2625,107 @@ void __cdecl SV_SendMatchData_UpdateMatchData(void)
                          ,"%s");
     }
   }
-  uVar3 = SL_GetRawHash(scr_const.commonMatchData);
-  DDL_MoveToNameByHash((DDLState *)local_c8,(DDLState *)local_a8,uVar3,(char *)0x0);
-  uVar3 = SL_GetRawHash(scr_const.match_id);
-  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar3,(char *)0x0);
-  uVar11 = OnlineMatchId::GetMatchId();
-  DDL_SetUInt64((DDLState *)local_c8,&local_78,uVar11);
+  uVar2 = SL_GetRawHash(scr_const.commonMatchData);
+  DDL_MoveToNameByHash((DDLState *)local_c8,(DDLState *)local_a8,uVar2,(char *)0x0);
+  uVar2 = SL_GetRawHash(scr_const.match_id);
+  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar2,(char *)0x0);
+  uVar8 = OnlineMatchId::GetMatchId();
+  DDL_SetUInt64((DDLState *)local_c8,&local_78,uVar8);
   OnlineMatchmakerOmniscient::GetCurrentLobbyId(&OnlineMatchmakerOmniscient::ms_instance);
   Com_sprintf(local_28,0x11,"%zx");
-  uVar3 = SL_GetRawHash(scr_const.dw_lobby_id);
-  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar3,(char *)0x0);
+  uVar2 = SL_GetRawHash(scr_const.dw_lobby_id);
+  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar2,(char *)0x0);
   DDL_SetString((DDLState *)local_c8,&local_78,local_28);
-  uVar3 = SL_GetRawHash(scr_const.boot_guid);
-  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar3,(char *)0x0);
-  uVar11 = OnlineBootId::GetBootId();
-  DDL_SetUInt64((DDLState *)local_c8,&local_78,uVar11);
-  uVar3 = GetAdvertisedPatchVersion();
-  uVar4 = GetProtocolVersion();
-  uVar5 = SL_GetRawHash(scr_const.patchManifestVersion);
-  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar5,(char *)0x0);
+  uVar2 = SL_GetRawHash(scr_const.boot_guid);
+  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar2,(char *)0x0);
+  uVar8 = OnlineBootId::GetBootId();
+  DDL_SetUInt64((DDLState *)local_c8,&local_78,uVar8);
+  uVar2 = GetAdvertisedPatchVersion();
+  uVar3 = GetProtocolVersion();
+  nameHash = SL_GetRawHash(scr_const.patchManifestVersion);
+  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,nameHash,(char *)0x0);
+  DDL_SetUInt((DDLState *)local_c8,&local_78,uVar2);
+  uVar2 = SL_GetRawHash(scr_const.protocolVersion);
+  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar2,(char *)0x0);
   DDL_SetUInt((DDLState *)local_c8,&local_78,uVar3);
-  uVar3 = SL_GetRawHash(scr_const.protocolVersion);
-  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar3,(char *)0x0);
-  DDL_SetUInt((DDLState *)local_c8,&local_78,uVar4);
-  uVar3 = SL_GetRawHash(scr_const.srcDDLVersion);
-  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar3,(char *)0x0);
-  DDL_SetShort((DDLState *)local_c8,&local_78,pDVar9->version);
-  uVar3 = SL_GetRawHash(scr_const.titleID);
-  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar3,(char *)0x0);
+  uVar2 = SL_GetRawHash(scr_const.srcDDLVersion);
+  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar2,(char *)0x0);
+  DDL_SetShort((DDLState *)local_c8,&local_78,def->version);
+  uVar2 = SL_GetRawHash(scr_const.titleID);
+  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar2,(char *)0x0);
   this = DWServicesAccess::GetInstance();
-  uVar3 = DWServicesAccess::GetTitleID(this);
-  DDL_SetUInt((DDLState *)local_c8,&local_78,uVar3);
-  pSVar12 = SV_Timing_GetCurrent();
-  uVar3 = SL_GetRawHash(scr_const.serverTimeTotal);
-  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar3,(char *)0x0);
-  auVar14._0_12_ = ZEXT812(0);
-  auVar14._12_4_ = 0;
-  auVar14 = vroundss_avx(auVar14,ZEXT416((uint)pSVar12->serverTimeTotal),2);
-  DDL_SetInt((DDLState *)local_c8,&local_78,(int)auVar14._0_4_);
-  uVar3 = SL_GetRawHash(scr_const.serverTimeTotalExceed);
-  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar3,(char *)0x0);
-  auVar15._0_12_ = ZEXT812(0);
-  auVar15._12_4_ = 0;
-  auVar14 = vroundss_avx(auVar15,ZEXT416((uint)pSVar12->serverTimeTotalExceed),2);
-  DDL_SetInt((DDLState *)local_c8,&local_78,(int)auVar14._0_4_);
-  uVar3 = SL_GetRawHash(scr_const.serverTimeMax);
-  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar3,(char *)0x0);
-  auVar16._0_12_ = ZEXT812(0);
-  auVar16._12_4_ = 0;
-  auVar14 = vroundss_avx(auVar16,ZEXT416((uint)pSVar12->serverTimeMax),2);
-  DDL_SetInt((DDLState *)local_c8,&local_78,(int)auVar14._0_4_);
-  uVar3 = SL_GetRawHash(scr_const.serverTimeCount);
-  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar3,(char *)0x0);
-  DDL_SetInt((DDLState *)local_c8,&local_78,pSVar12->serverTimeCount);
-  uVar3 = SL_GetRawHash(scr_const.serverTimeExceedCount);
-  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar3,(char *)0x0);
-  DDL_SetInt((DDLState *)local_c8,&local_78,pSVar12->serverTimeExceedCount);
-  pcVar13 = LiveRegionInfo_GetCountryCodeString();
-  uVar3 = SL_GetRawHash(scr_const.dmlCountryCode);
-  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar3,(char *)0x0);
-  DDL_SetString((DDLState *)local_c8,&local_78,pcVar13);
-  pcVar13 = LiveRegionInfo_GetRegionString();
-  uVar3 = SL_GetRawHash(scr_const.dmlRegion);
-  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar3,(char *)0x0);
-  DDL_SetString((DDLState *)local_c8,&local_78,pcVar13);
-  pcVar13 = LiveRegionInfo_GetCityString();
-  uVar3 = SL_GetRawHash(scr_const.dmlCity);
-  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar3,(char *)0x0);
-  DDL_SetString((DDLState *)local_c8,&local_78,pcVar13);
-  iVar6 = LiveRegionInfo_GetLatLong(&local_88,&local_84);
-  if (iVar6 != 0) {
-    uVar3 = SL_GetRawHash(scr_const.dmlLatitude);
-    DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar3,(char *)0x0);
+  uVar2 = DWServicesAccess::GetTitleID(this);
+  DDL_SetUInt((DDLState *)local_c8,&local_78,uVar2);
+  pSVar9 = SV_Timing_GetCurrent();
+  uVar2 = SL_GetRawHash(scr_const.serverTimeTotal);
+  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar2,(char *)0x0);
+  auVar11._0_12_ = ZEXT812(0);
+  auVar11._12_4_ = 0;
+  auVar11 = vroundss_avx(auVar11,ZEXT416((uint)pSVar9->serverTimeTotal),2);
+  DDL_SetInt((DDLState *)local_c8,&local_78,(int)auVar11._0_4_);
+  uVar2 = SL_GetRawHash(scr_const.serverTimeTotalExceed);
+  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar2,(char *)0x0);
+  auVar12._0_12_ = ZEXT812(0);
+  auVar12._12_4_ = 0;
+  auVar11 = vroundss_avx(auVar12,ZEXT416((uint)pSVar9->serverTimeTotalExceed),2);
+  DDL_SetInt((DDLState *)local_c8,&local_78,(int)auVar11._0_4_);
+  uVar2 = SL_GetRawHash(scr_const.serverTimeMax);
+  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar2,(char *)0x0);
+  auVar13._0_12_ = ZEXT812(0);
+  auVar13._12_4_ = 0;
+  auVar11 = vroundss_avx(auVar13,ZEXT416((uint)pSVar9->serverTimeMax),2);
+  DDL_SetInt((DDLState *)local_c8,&local_78,(int)auVar11._0_4_);
+  uVar2 = SL_GetRawHash(scr_const.serverTimeCount);
+  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar2,(char *)0x0);
+  DDL_SetInt((DDLState *)local_c8,&local_78,pSVar9->serverTimeCount);
+  uVar2 = SL_GetRawHash(scr_const.serverTimeExceedCount);
+  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar2,(char *)0x0);
+  DDL_SetInt((DDLState *)local_c8,&local_78,pSVar9->serverTimeExceedCount);
+  pcVar10 = LiveRegionInfo_GetCountryCodeString();
+  uVar2 = SL_GetRawHash(scr_const.dmlCountryCode);
+  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar2,(char *)0x0);
+  DDL_SetString((DDLState *)local_c8,&local_78,pcVar10);
+  pcVar10 = LiveRegionInfo_GetRegionString();
+  uVar2 = SL_GetRawHash(scr_const.dmlRegion);
+  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar2,(char *)0x0);
+  DDL_SetString((DDLState *)local_c8,&local_78,pcVar10);
+  pcVar10 = LiveRegionInfo_GetCityString();
+  uVar2 = SL_GetRawHash(scr_const.dmlCity);
+  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar2,(char *)0x0);
+  DDL_SetString((DDLState *)local_c8,&local_78,pcVar10);
+  iVar4 = LiveRegionInfo_GetLatLong(&local_88,&local_84);
+  if (iVar4 != 0) {
+    uVar2 = SL_GetRawHash(scr_const.dmlLatitude);
+    DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar2,(char *)0x0);
     DDL_SetFloat((DDLState *)local_c8,&local_78,local_88);
-    uVar3 = SL_GetRawHash(scr_const.dmlLongitude);
-    DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar3,(char *)0x0);
+    uVar2 = SL_GetRawHash(scr_const.dmlLongitude);
+    DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar2,(char *)0x0);
     DDL_SetFloat((DDLState *)local_c8,&local_78,local_84);
   }
-  iVar6 = LiveRegionInfo_GetASN(local_80);
-  if (iVar6 != 0) {
-    uVar3 = SL_GetRawHash(scr_const.dmlASN);
-    DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar3,(char *)0x0);
+  iVar4 = LiveRegionInfo_GetASN(local_80);
+  if (iVar4 != 0) {
+    uVar2 = SL_GetRawHash(scr_const.dmlASN);
+    DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar2,(char *)0x0);
     DDL_SetUInt((DDLState *)local_c8,&local_78,local_80[0]);
   }
-  pcVar13 = LiveRegionInfo_GetTimezoneString();
-  uVar3 = SL_GetRawHash(scr_const.dmlTimezone);
-  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar3,(char *)0x0);
-  DDL_SetString((DDLState *)local_c8,&local_78,pcVar13);
-  uVar2 = SV_Game_GetWeaponMapHighWatermark();
-  uVar3 = SL_GetRawHash(scr_const.weapon_map_watermark);
-  bVar1 = DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar3,(char *)0x0);
+  pcVar10 = LiveRegionInfo_GetTimezoneString();
+  uVar2 = SL_GetRawHash(scr_const.dmlTimezone);
+  DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar2,(char *)0x0);
+  DDL_SetString((DDLState *)local_c8,&local_78,pcVar10);
+  val = SV_Game_GetWeaponMapHighWatermark();
+  uVar2 = SL_GetRawHash(scr_const.weapon_map_watermark);
+  bVar1 = DDL_MoveToNameByHash((DDLState *)local_a8,(DDLState *)local_c8,uVar2,(char *)0x0);
   if (bVar1) {
-    bVar1 = DDL_SetShort((DDLState *)local_c8,&local_78,uVar2);
+    bVar1 = DDL_SetShort((DDLState *)local_c8,&local_78,val);
     if (bVar1) {
       return;
     }
-    pcVar13 = "SV_SendMatchData_UpdateMatchData: \'weapon_map_watermark\' failed to be set\n";
+    pcVar10 = "SV_SendMatchData_UpdateMatchData: \'weapon_map_watermark\' failed to be set\n";
   }
   else {
-    pcVar13 = "SV_SendMatchData_UpdateMatchData: \'weapon_map_watermark\' does not exist\n";
+    pcVar10 = "SV_SendMatchData_UpdateMatchData: \'weapon_map_watermark\' does not exist\n";
   }
-  Com_PrintWarning(0xf,pcVar13);
+  Com_PrintWarning(0xf,pcVar10);
   return;
 }
 
@@ -2738,10 +2745,10 @@ void __cdecl SV_SendMatchData_f(void)
   int iVar2;
   int iVar3;
   SvGameGlobalsMP *pSVar4;
-  PartyData *pPVar5;
-  bdSecurityID *pbVar6;
-  DDLDef *pDVar7;
-  ulong64 uVar8;
+  PartyData *party;
+  bdSecurityID *other;
+  DDLDef *def;
+  ulong64 id;
   undefined1 auStackY_88 [32];
   DDLContext local_50;
   bdSecurityID local_20;
@@ -2754,35 +2761,35 @@ void __cdecl SV_SendMatchData_f(void)
     if (bVar1) {
       pSVar4 = SvGameGlobalsMP::GetSvGameGlobalsMP();
       if (pSVar4->matchDataDef[0] != '\0') {
-        pPVar5 = SV_MainMP_GetServerLobby();
-        bVar1 = Session_IsValid(pPVar5->session);
+        party = SV_MainMP_GetServerLobby();
+        bVar1 = Session_IsValid(party->session);
         if (bVar1) {
-          pbVar6 = XSESSION_INFO::GetSecurityId(&(pPVar5->session->dyn).sessionInfo);
-          bdSecurityID::bdSecurityID(&local_20,pbVar6);
+          other = XSESSION_INFO::GetSecurityId(&(party->session->dyn).sessionInfo);
+          bdSecurityID::bdSecurityID(&local_20,other);
           iVar2 = Sys_MillisecondsRaw();
-          uVar8 = (longlong)iVar2 | (longlong)local_20.ab << 0x20;
-          iVar2 = Party_GetStartingControllerIndex(pPVar5);
+          id = (longlong)iVar2 | (longlong)local_20.ab << 0x20;
+          iVar2 = Party_GetStartingControllerIndex(party);
           bdSecurityID::~bdSecurityID(&local_20);
         }
         else {
           iVar2 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
           iVar3 = Sys_MillisecondsRaw();
-          uVar8 = (ulong64)iVar3;
+          id = (ulong64)iVar3;
         }
         SV_SendMatchData_UpdateMatchData();
-        pDVar7 = Com_DDL_LoadAsset(pSVar4->matchDataDef);
+        def = Com_DDL_LoadAsset(pSVar4->matchDataDef);
         Com_Printf(0x19,"uploading matchdata with ddl def guid: 0x%llx\n");
-        if (0x800 < (uint)pDVar7->byteSize) {
+        if (0x800 < (uint)def->byteSize) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_ccmds_mp.cpp",
                              0xa5c,ASSERT_TYPE_ASSERT,"(def->byteSize <= sizeof( sv->matchData ))",
                              "%s\n\tMatchdata def is larger than match data buffer.");
         }
         Com_DDL_CreateContext
-                  (pSVar4->matchData,pDVar7->byteSize,pDVar7,&local_50,
+                  (pSVar4->matchData,def->byteSize,def,&local_50,
                    (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
         LiveAntiCheat_ReportMatchDataInfractions(iVar2,&local_50);
-        Online_MatchData_Send(iVar2,uVar8,&local_50);
+        Online_MatchData_Send(iVar2,id,&local_50);
       }
     }
   }
@@ -2798,17 +2805,17 @@ void __cdecl SV_SendMatchData_f(void)
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl SV_CmdsMP_SendMatchData(LocalClientNum_t param_1)
+void __cdecl SV_CmdsMP_SendMatchData(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
   SvGameGlobalsMP *pSVar4;
-  PartyData *pPVar5;
-  bdSecurityID *pbVar6;
-  DDLDef *pDVar7;
-  ulong64 uVar8;
+  PartyData *party;
+  bdSecurityID *other;
+  DDLDef *def;
+  ulong64 id;
   undefined1 auStackY_88 [32];
   DDLContext local_50;
   bdSecurityID local_20;
@@ -2821,35 +2828,35 @@ void __cdecl SV_CmdsMP_SendMatchData(LocalClientNum_t param_1)
     if (bVar1) {
       pSVar4 = SvGameGlobalsMP::GetSvGameGlobalsMP();
       if (pSVar4->matchDataDef[0] != '\0') {
-        pPVar5 = SV_MainMP_GetServerLobby();
-        bVar1 = Session_IsValid(pPVar5->session);
+        party = SV_MainMP_GetServerLobby();
+        bVar1 = Session_IsValid(party->session);
         if (bVar1) {
-          pbVar6 = XSESSION_INFO::GetSecurityId(&(pPVar5->session->dyn).sessionInfo);
-          bdSecurityID::bdSecurityID(&local_20,pbVar6);
+          other = XSESSION_INFO::GetSecurityId(&(party->session->dyn).sessionInfo);
+          bdSecurityID::bdSecurityID(&local_20,other);
           iVar2 = Sys_MillisecondsRaw();
-          uVar8 = (longlong)iVar2 | (longlong)local_20.ab << 0x20;
-          iVar2 = Party_GetStartingControllerIndex(pPVar5);
+          id = (longlong)iVar2 | (longlong)local_20.ab << 0x20;
+          iVar2 = Party_GetStartingControllerIndex(party);
           bdSecurityID::~bdSecurityID(&local_20);
         }
         else {
           iVar2 = CL_Mgr_GetControllerFromClient(LOCAL_CLIENT_0);
           iVar3 = Sys_MillisecondsRaw();
-          uVar8 = (ulong64)iVar3;
+          id = (ulong64)iVar3;
         }
         SV_SendMatchData_UpdateMatchData();
-        pDVar7 = Com_DDL_LoadAsset(pSVar4->matchDataDef);
+        def = Com_DDL_LoadAsset(pSVar4->matchDataDef);
         Com_Printf(0x19,"uploading matchdata with ddl def guid: 0x%llx\n");
-        if (0x800 < (uint)pDVar7->byteSize) {
+        if (0x800 < (uint)def->byteSize) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_ccmds_mp.cpp",
                              0xa5c,ASSERT_TYPE_ASSERT,"(def->byteSize <= sizeof( sv->matchData ))",
                              "%s\n\tMatchdata def is larger than match data buffer.");
         }
         Com_DDL_CreateContext
-                  (pSVar4->matchData,pDVar7->byteSize,pDVar7,&local_50,
+                  (pSVar4->matchData,def->byteSize,def,&local_50,
                    (_func___cdecl_void_DDLContext_ptr_uint_uint_DDLAccessOp *)0x0,(void *)0x0);
         LiveAntiCheat_ReportMatchDataInfractions(iVar2,&local_50);
-        Online_MatchData_Send(iVar2,uVar8,&local_50);
+        Online_MatchData_Send(iVar2,id,&local_50);
       }
     }
   }
@@ -2863,12 +2870,12 @@ void __cdecl SV_ScriptablesDestroyEverything_f(void)
 
 {
   int iVar1;
-  uint uVar2;
+  uint maxDamage;
   
   iVar1 = SV_Cmd_Argc();
   if (1 < iVar1) {
-    uVar2 = Cmd_ArgInt(1);
-    ScriptableSv_DevDestroyEverything(uVar2);
+    maxDamage = Cmd_ArgInt(1);
+    ScriptableSv_DevDestroyEverything(maxDamage);
     return;
   }
   ScriptableSv_DevDestroyEverything(0);
@@ -2890,9 +2897,9 @@ void __cdecl SV_SendCommand_f(void)
 {
   bool bVar1;
   int iVar2;
-  uint uVar3;
-  char *pcVar4;
-  SvClientMP *pSVar5;
+  uint clientIndex;
+  char *pcVar3;
+  SvClientMP *pSVar4;
   
   iVar2 = SV_Cmd_Argc();
   if (3 < iVar2) {
@@ -2901,11 +2908,11 @@ void __cdecl SV_SendCommand_f(void)
       Com_Printf(0xf,"Server is not running.\n");
       return;
     }
-    uVar3 = Cmd_ArgInt(1);
+    clientIndex = Cmd_ArgInt(1);
     iVar2 = Cmd_ArgInt(2);
-    pcVar4 = Cmd_Argv(3);
-    pSVar5 = SV_Client_GetMpClient(uVar3);
-    (**(code **)(pSVar5->_padding_ + 8))(pSVar5,2 - (uint)(iVar2 != 0),pcVar4);
+    pcVar3 = Cmd_Argv(3);
+    pSVar4 = SV_Client_GetMpClient(clientIndex);
+    (**(code **)(pSVar4->_padding_ + 8))(pSVar4,2 - (uint)(iVar2 != 0),pcVar3);
   }
   return;
 }
@@ -2937,28 +2944,28 @@ void __cdecl SV_SendNoDelta_f(void)
 {
   SvClient *pSVar1;
   SvClientMP *this;
-  uint uVar2;
+  uint clientNum;
   
   memset(g_svSnapshotData.fullBuffers.m_nextBufferIndex,0,0x50);
   memset(g_svSnapshotData.transientBuffers.m_nextBufferIndex,0,0x50);
   memset(g_svSnapshotData.serverSnapshotTimes,0,0x100);
   DebugWipe(&g_svSnapshotData,0x2000);
-  uVar2 = 0;
+  clientNum = 0;
   if (0 < (int)SvClient::ms_clientCount) {
     do {
-      pSVar1 = SvClient::GetCommonClient(uVar2);
+      pSVar1 = SvClient::GetCommonClient(clientNum);
       if (pSVar1->state != CS_FREE) {
         if (SvClient::ms_allocatedType != MP) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_mp\\sv_client_mp.h",0x3bd
                              ,ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
         }
-        this = (SvClientMP *)SvClient::GetCommonClient(uVar2);
+        this = (SvClientMP *)SvClient::GetCommonClient(clientNum);
         SvClientMP::ResetSnapshotFrames(this);
-        ScriptableMsgWrite_ResetClientBuffers(uVar2,false);
+        ScriptableMsgWrite_ResetClientBuffers(clientNum,false);
       }
-      uVar2 = uVar2 + 1;
-    } while ((int)uVar2 < (int)SvClient::ms_clientCount);
+      clientNum = clientNum + 1;
+    } while ((int)clientNum < (int)SvClient::ms_clientCount);
   }
   return;
 }
@@ -2995,18 +3002,18 @@ void __cdecl SV_RecordEventFF_f(void)
 
 {
   int iVar1;
-  DWRecordStringEventType DVar2;
-  char *pcVar3;
+  DWRecordStringEventType category;
+  char *str;
   
   iVar1 = SV_Cmd_Argc();
   if (iVar1 < 3) {
     Com_PrintError(0xf,"Not enough arguments for sv_RecordEventFF\n");
     return;
   }
-  DVar2 = Cmd_ArgInt(1);
-  if (DVar2 < DW_STRING_EVENT_NUM_EVENTS) {
-    pcVar3 = SV_Cmd_Argv(2);
-    dwRecordStringEventFF(pcVar3,DVar2);
+  category = Cmd_ArgInt(1);
+  if (category < DW_STRING_EVENT_NUM_EVENTS) {
+    str = SV_Cmd_Argv(2);
+    dwRecordStringEventFF(str,category);
     return;
   }
   Com_PrintError(0xf,"Invalid category argument for sv_RecordEventFF\n");

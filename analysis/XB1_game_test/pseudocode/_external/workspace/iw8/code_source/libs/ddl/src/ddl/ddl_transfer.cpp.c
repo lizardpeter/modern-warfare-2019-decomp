@@ -2,22 +2,22 @@
 
 // 14379DB30  IsInitialized  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_transfer.cpp:25)
 
-bool __cdecl DDL::IsInitialized(DDLTransferQueue *param_1)
+bool __cdecl DDL::IsInitialized(DDLTransferQueue *queue)
 
 {
-  return param_1->initialized != false;
+  return queue->initialized != false;
 }
 
 
 // 14379DB10  GetHeader  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_transfer.cpp:45)
 
-DDLTransferHeader * __cdecl DDL::GetHeader(DDLTransferQueue *param_1)
+DDLTransferHeader * __cdecl DDL::GetHeader(DDLTransferQueue *queue)
 
 {
   DDLTransferHeader *pDVar1;
   
-  if (((param_1 == (DDLTransferQueue *)0x0) || (param_1->initialized == false)) ||
-     (pDVar1 = (DDLTransferHeader *)param_1->buffer, pDVar1 == (DDLTransferHeader *)0x0)) {
+  if (((queue == (DDLTransferQueue *)0x0) || (queue->initialized == false)) ||
+     (pDVar1 = (DDLTransferHeader *)queue->buffer, pDVar1 == (DDLTransferHeader *)0x0)) {
     pDVar1 = (DDLTransferHeader *)0x0;
   }
   return pDVar1;
@@ -27,26 +27,26 @@ DDLTransferHeader * __cdecl DDL::GetHeader(DDLTransferQueue *param_1)
 // 14379D9C0  DDL_Transfer_InitQueue  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_transfer.cpp:71)
 
 bool __cdecl
-DDL::DDL_Transfer_InitQueue(DDLTransferQueue *param_1,uchar *param_2,uint param_3,uint param_4)
+DDL::DDL_Transfer_InitQueue(DDLTransferQueue *queue,uchar *buffer,uint bufferSize,uint userDataSize)
 
 {
-  if (((param_1 != (DDLTransferQueue *)0x0) && (param_2 != (uchar *)0x0)) &&
-     (param_4 + 0x10 <= param_3)) {
-    param_1->buffer = param_2;
-    param_1->bufferSize = param_3;
-    param_2[8] = '\0';
-    param_2[9] = '\0';
-    param_2[10] = '\0';
-    param_2[0xb] = '\0';
-    param_2[0xc] = '\0';
-    param_2[0xd] = '\0';
-    param_2[0xe] = '\0';
-    param_2[0xf] = '\0';
-    *(short *)(param_2 + 4) = (short)param_4;
-    param_1->commandCount = 0;
-    param_1->initialized = true;
-    param_1->head = param_1->buffer + (ulonglong)param_4 + 0x10;
-    param_1->cursor = param_1->buffer + (ulonglong)param_4 + 0x10;
+  if (((queue != (DDLTransferQueue *)0x0) && (buffer != (uchar *)0x0)) &&
+     (userDataSize + 0x10 <= bufferSize)) {
+    queue->buffer = buffer;
+    queue->bufferSize = bufferSize;
+    buffer[8] = '\0';
+    buffer[9] = '\0';
+    buffer[10] = '\0';
+    buffer[0xb] = '\0';
+    buffer[0xc] = '\0';
+    buffer[0xd] = '\0';
+    buffer[0xe] = '\0';
+    buffer[0xf] = '\0';
+    *(short *)(buffer + 4) = (short)userDataSize;
+    queue->commandCount = 0;
+    queue->initialized = true;
+    queue->head = queue->buffer + (ulonglong)userDataSize + 0x10;
+    queue->cursor = queue->buffer + (ulonglong)userDataSize + 0x10;
     return true;
   }
   return false;
@@ -55,39 +55,39 @@ DDL::DDL_Transfer_InitQueue(DDLTransferQueue *param_1,uchar *param_2,uint param_
 
 // 14379D6D0  AssignToSmallerType<unsigned_char,unsigned_int>  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.h:80)
 
-void __cdecl DDL::AssignToSmallerType<unsigned_char,unsigned_int>(uchar *param_1,uint param_2)
+void __cdecl DDL::AssignToSmallerType<unsigned_char,unsigned_int>(uchar *dest,uint src)
 
 {
-  *param_1 = (uchar)param_2;
+  *dest = (uchar)src;
   return;
 }
 
 
 // 14379D6E0  AssignToSmallerType<unsigned_short,unsigned_int>  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_utils.h:80)
 
-void __cdecl DDL::AssignToSmallerType<unsigned_short,unsigned_int>(ushort *param_1,uint param_2)
+void __cdecl DDL::AssignToSmallerType<unsigned_short,unsigned_int>(ushort *dest,uint src)
 
 {
-  *param_1 = (ushort)param_2;
+  *dest = (ushort)src;
   return;
 }
 
 
 // 14379DAE0  DDL_Transfer_Shutdown  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_transfer.cpp:111)
 
-bool __cdecl DDL::DDL_Transfer_Shutdown(DDLTransferQueue *param_1)
+bool __cdecl DDL::DDL_Transfer_Shutdown(DDLTransferQueue *queue)
 
 {
-  if (param_1 == (DDLTransferQueue *)0x0) {
+  if (queue == (DDLTransferQueue *)0x0) {
     return false;
   }
-  param_1->buffer = (uchar *)0x0;
-  param_1->cursor = (uchar *)0x0;
-  param_1->head = (uchar *)0x0;
-  param_1->bufferSize = 0;
-  param_1->initialized = false;
-  *(undefined3 *)&param_1->field_0x1d = 0;
-  *(undefined8 *)&param_1->commandCount = 0;
+  queue->buffer = (uchar *)0x0;
+  queue->cursor = (uchar *)0x0;
+  queue->head = (uchar *)0x0;
+  queue->bufferSize = 0;
+  queue->initialized = false;
+  *(undefined3 *)&queue->field_0x1d = 0;
+  *(undefined8 *)&queue->commandCount = 0;
   return true;
 }
 
@@ -96,8 +96,7 @@ bool __cdecl DDL::DDL_Transfer_Shutdown(DDLTransferQueue *param_1)
 
 /* WARNING: Removing unreachable block (ram,0x00014379d8c3) */
 
-bool __cdecl
-DDL::DDL_Transfer_Enqueue(DDLTransferQueue *param_1,DDLState *param_2,DDLContext *param_3)
+bool __cdecl DDL::DDL_Transfer_Enqueue(DDLTransferQueue *queue,DDLState *state,DDLContext *context)
 
 {
   ushort uVar1;
@@ -108,33 +107,33 @@ DDL::DDL_Transfer_Enqueue(DDLTransferQueue *param_1,DDLState *param_2,DDLContext
   int iVar6;
   uint uVar7;
   ulonglong uVar8;
-  int iVar9;
-  uint uVar10;
-  int iVar11;
-  uchar *puVar13;
-  uchar *puVar12;
+  int bitOffset;
+  uint uVar9;
+  int bitSize;
+  uchar *puVar11;
+  uchar *puVar10;
   
-  if (((param_1->initialized == false) || (param_2 == (DDLState *)0x0)) ||
-     (param_3 == (DDLContext *)0x0)) {
+  if (((queue->initialized == false) || (state == (DDLState *)0x0)) ||
+     (context == (DDLContext *)0x0)) {
 LAB_14379d959:
     bVar2 = false;
   }
   else {
-    iVar9 = param_2->offset;
-    uVar4 = (longlong)param_2->member->bitSize / (longlong)param_2->member->arraySize;
-    piVar5 = (int *)param_1->head;
+    bitOffset = state->offset;
+    uVar4 = (longlong)state->member->bitSize / (longlong)state->member->arraySize;
+    piVar5 = (int *)queue->head;
     uVar8 = uVar4 & 0xffffffff;
     uVar3 = (uint)(uVar4 >> 3) & 0x1fffffff;
     if ((uVar4 & 7) != 0) {
       uVar3 = uVar3 + 1;
     }
-    puVar13 = (uchar *)0x0;
+    puVar11 = (uchar *)0x0;
     uVar7 = (uint)uVar4;
-    puVar12 = puVar13;
-    if (param_1->commandCount != 0) {
+    puVar10 = puVar11;
+    if (queue->commandCount != 0) {
       do {
         uVar1 = *(ushort *)(piVar5 + 1);
-        if (*piVar5 == iVar9) {
+        if (*piVar5 == bitOffset) {
           if (uVar1 != uVar7) goto LAB_14379d959;
           break;
         }
@@ -142,38 +141,38 @@ LAB_14379d959:
         if ((uVar1 & 7) != 0) {
           uVar4 = (ulonglong)((uVar1 >> 3) + 1);
         }
-        uVar10 = (int)puVar12 + 1;
-        puVar12 = (uchar *)(ulonglong)uVar10;
+        uVar9 = (int)puVar10 + 1;
+        puVar10 = (uchar *)(ulonglong)uVar9;
         piVar5 = (int *)((longlong)piVar5 + uVar4 + 8);
-      } while (uVar10 < param_1->commandCount);
+      } while (uVar9 < queue->commandCount);
     }
-    if (piVar5 == (int *)param_1->cursor) {
-      if ((ulonglong)(longlong)param_1->bufferSize <=
-          ((ulonglong)(uVar3 + 8) - (longlong)param_1->buffer) + (longlong)param_1->cursor)
+    if (piVar5 == (int *)queue->cursor) {
+      if ((ulonglong)(longlong)queue->bufferSize <=
+          ((ulonglong)(uVar3 + 8) - (longlong)queue->buffer) + (longlong)queue->cursor)
       goto LAB_14379d959;
-      *piVar5 = iVar9;
+      *piVar5 = bitOffset;
       *(short *)(piVar5 + 1) = (short)uVar8;
-      param_1->cursor = param_1->cursor + (uVar3 + 8);
-      param_1->commandCount = param_1->commandCount + 1;
+      queue->cursor = queue->cursor + (uVar3 + 8);
+      queue->commandCount = queue->commandCount + 1;
     }
     piVar5 = piVar5 + 2;
     while (0 < (int)uVar7) {
       iVar6 = (int)uVar8;
-      iVar11 = 8;
+      bitSize = 8;
       if (iVar6 < 9) {
-        iVar11 = iVar6;
+        bitSize = iVar6;
       }
-      uVar3 = DDL_GetBits(param_3,iVar9,iVar11);
+      uVar3 = DDL_GetBits(context,bitOffset,bitSize);
       uVar7 = iVar6 - 8;
       uVar8 = (ulonglong)uVar7;
       *(char *)piVar5 = (char)uVar3;
-      iVar9 = iVar9 + 8;
+      bitOffset = bitOffset + 8;
       piVar5 = (int *)((longlong)piVar5 + 1);
     }
-    if (param_1->initialized != false) {
-      puVar13 = param_1->buffer;
+    if (queue->initialized != false) {
+      puVar11 = queue->buffer;
     }
-    *(int *)(puVar13 + 0xc) = *(int *)(puVar13 + 0xc) + 1;
+    *(int *)(puVar11 + 0xc) = *(int *)(puVar11 + 0xc) + 1;
     bVar2 = true;
   }
   return bVar2;
@@ -183,26 +182,27 @@ LAB_14379d959:
 // 14379DA20  DDL_Transfer_Serialize  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_transfer.cpp:207)
 
 uchar * __cdecl
-DDL::DDL_Transfer_Serialize(DDLTransferQueue *param_1,void *param_2,uint param_3,ulong64 *param_4)
+DDL::DDL_Transfer_Serialize
+          (DDLTransferQueue *queue,void *userData,uint userDataSize,ulong64 *outSize)
 
 {
   uchar *puVar1;
   uint uVar2;
   ulong64 uVar3;
   
-  if ((param_1->initialized != false) && (param_1->commandCount != 0)) {
-    puVar1 = param_1->buffer;
-    if (*(ushort *)(puVar1 + 4) != param_3) {
+  if ((queue->initialized != false) && (queue->commandCount != 0)) {
+    puVar1 = queue->buffer;
+    if (*(ushort *)(puVar1 + 4) != userDataSize) {
       return (uchar *)0x0;
     }
-    memcpy(puVar1 + 0x10,param_2,(ulonglong)param_3);
-    uVar3 = (longlong)param_1->cursor - (longlong)param_1->buffer;
-    *param_4 = uVar3;
-    uVar2 = DDL_BlockChecksum32(param_1->buffer + 0x10,(int)uVar3 + -0x10,0);
+    memcpy(puVar1 + 0x10,userData,(ulonglong)userDataSize);
+    uVar3 = (longlong)queue->cursor - (longlong)queue->buffer;
+    *outSize = uVar3;
+    uVar2 = DDL_BlockChecksum32(queue->buffer + 0x10,(int)uVar3 + -0x10,0);
     *(uint *)(puVar1 + 8) = uVar2;
-    return param_1->buffer;
+    return queue->buffer;
   }
-  *param_4 = 0;
+  *outSize = 0;
   return (uchar *)0x0;
 }
 
@@ -210,7 +210,7 @@ DDL::DDL_Transfer_Serialize(DDLTransferQueue *param_1,void *param_2,uint param_3
 // 14379D720  DDL_Transfer_Deserialize  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_transfer.cpp:232)
 
 bool __cdecl
-DDL::DDL_Transfer_Deserialize(uchar *param_1,ulong64 param_2,DDLContext *param_3,void *param_4)
+DDL::DDL_Transfer_Deserialize(uchar *buffer,ulong64 len,DDLContext *ddlContext,void *outHeader)
 
 {
   ushort *puVar1;
@@ -218,50 +218,50 @@ DDL::DDL_Transfer_Deserialize(uchar *param_1,ulong64 param_2,DDLContext *param_3
   bool bVar3;
   ulonglong uVar4;
   uint uVar5;
-  int iVar6;
-  longlong lVar7;
-  int *piVar8;
-  uint uVar9;
+  int bitOffset;
+  longlong lVar6;
+  int *piVar7;
+  uint bitSize;
   int *_Src;
-  uint uVar10;
+  uint uVar8;
   
-  if (param_1 == (uchar *)0x0) {
+  if (buffer == (uchar *)0x0) {
 LAB_14379d7dd:
     bVar3 = false;
   }
   else {
-    uVar2 = *(ushort *)(param_1 + 4);
+    uVar2 = *(ushort *)(buffer + 4);
     uVar4 = (ulonglong)uVar2;
-    _Src = (int *)(param_1 + 0x10);
+    _Src = (int *)(buffer + 0x10);
     if (uVar2 != 0) {
-      memcpy(param_4,_Src,(ulonglong)uVar2);
-      uVar4 = (ulonglong)*(ushort *)(param_1 + 4);
+      memcpy(outHeader,_Src,(ulonglong)uVar2);
+      uVar4 = (ulonglong)*(ushort *)(buffer + 4);
       _Src = (int *)((longlong)_Src + uVar4);
     }
-    uVar10 = 0;
-    lVar7 = (param_2 - uVar4) + -0x10;
-    while (lVar7 != 0) {
-      uVar10 = uVar10 + 1;
-      if (*(uint *)(param_1 + 0xc) < uVar10) goto LAB_14379d7dd;
+    uVar8 = 0;
+    lVar6 = (len - uVar4) + -0x10;
+    while (lVar6 != 0) {
+      uVar8 = uVar8 + 1;
+      if (*(uint *)(buffer + 0xc) < uVar8) goto LAB_14379d7dd;
       puVar1 = (ushort *)(_Src + 1);
       uVar5 = (uint)*puVar1;
-      piVar8 = _Src + 2;
-      iVar6 = *_Src;
-      lVar7 = lVar7 + -8;
-      _Src = piVar8;
+      piVar7 = _Src + 2;
+      bitOffset = *_Src;
+      lVar6 = lVar6 + -8;
+      _Src = piVar7;
       if (*puVar1 != 0) {
         do {
-          uVar9 = 8;
+          bitSize = 8;
           if ((int)uVar5 < 9) {
-            uVar9 = uVar5;
+            bitSize = uVar5;
           }
-          bVar3 = DDL_SetBits(param_3,iVar6,uVar9,(int)(char)(uchar)*piVar8);
+          bVar3 = DDL_SetBits(ddlContext,bitOffset,bitSize,(int)(char)(uchar)*piVar7);
           if (!bVar3) goto LAB_14379d7dd;
-          piVar8 = (int *)((longlong)piVar8 + 1);
+          piVar7 = (int *)((longlong)piVar7 + 1);
           uVar5 = uVar5 - 8;
-          iVar6 = iVar6 + 8;
-          lVar7 = lVar7 + -1;
-          _Src = piVar8;
+          bitOffset = bitOffset + 8;
+          lVar6 = lVar6 + -1;
+          _Src = piVar7;
         } while (0 < (int)uVar5);
       }
     }
@@ -273,13 +273,13 @@ LAB_14379d7dd:
 
 // 14379D6F0  DDL_Transfer_Clear  (<external>/workspace/iw8/code_source/libs/ddl/src/ddl/ddl_transfer.cpp:298)
 
-void __cdecl DDL::DDL_Transfer_Clear(DDLTransferQueue *param_1)
+void __cdecl DDL::DDL_Transfer_Clear(DDLTransferQueue *queue)
 
 {
   uchar *puVar1;
   
-  if (param_1->initialized != false) {
-    puVar1 = param_1->buffer;
+  if (queue->initialized != false) {
+    puVar1 = queue->buffer;
     puVar1[8] = '\0';
     puVar1[9] = '\0';
     puVar1[10] = '\0';
@@ -288,8 +288,8 @@ void __cdecl DDL::DDL_Transfer_Clear(DDLTransferQueue *param_1)
     puVar1[0xd] = '\0';
     puVar1[0xe] = '\0';
     puVar1[0xf] = '\0';
-    param_1->cursor = param_1->head;
-    param_1->commandCount = 0;
+    queue->cursor = queue->head;
+    queue->commandCount = 0;
   }
   return;
 }

@@ -2,12 +2,12 @@
 
 // 142E69150  setBodyToMotionTranslation  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/body/hknpbody.cpp:28)
 
-void __thiscall hknpBody::setBodyToMotionTranslation(hknpBody *this,hkVector4f *param_1)
+void __thiscall hknpBody::setBodyToMotionTranslation(hknpBody *this,hkVector4f *offset)
 
 {
-  *(float *)&(this->m_transform).m_rotation.field_0xc = (param_1->m_quad).m128_f32[0];
-  *(float *)&(this->m_transform).m_rotation.field_0x1c = (param_1->m_quad).m128_f32[1];
-  *(float *)&(this->m_transform).m_rotation.field_0x2c = (param_1->m_quad).m128_f32[2];
+  *(float *)&(this->m_transform).m_rotation.field_0xc = (offset->m_quad).m128_f32[0];
+  *(float *)&(this->m_transform).m_rotation.field_0x1c = (offset->m_quad).m128_f32[1];
+  *(float *)&(this->m_transform).m_rotation.field_0x2c = (offset->m_quad).m128_f32[2];
   return;
 }
 
@@ -20,7 +20,8 @@ void __thiscall hknpBody::setBodyToMotionTranslation(hknpBody *this,hkVector4f *
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-hknpBody::updateMotionToBodyTransform(hknpBody *this,hknpMotion *param_1,hkQuaternionf *param_2)
+hknpBody::updateMotionToBodyTransform
+          (hknpBody *this,hknpMotion *motion,hkQuaternionf *cachedBodyOrientation)
 
 {
   float fVar1;
@@ -42,16 +43,16 @@ hknpBody::updateMotionToBodyTransform(hknpBody *this,hknpMotion *param_1,hkQuate
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStack_88;
-  auVar7 = vsubps_avx((undefined1  [16])(param_1->m_centerOfMass).m_quad,
+  auVar7 = vsubps_avx((undefined1  [16])(motion->m_centerOfMass).m_quad,
                       (undefined1  [16])(this->m_transform).m_translation.m_quad);
   auVar14 = vdpps_avx(*(undefined1 (*) [16])&(this->m_transform).m_rotation,auVar7,0x71);
   auVar8 = vdpps_avx(*(undefined1 (*) [16])&(this->m_transform).m_rotation.field_0x10,auVar7,0x72);
   auVar7 = vdpps_avx(*(undefined1 (*) [16])&(this->m_transform).m_rotation.field_0x20,auVar7,0x74);
   local_68 = (__m128)(auVar8 | auVar14 | auVar7);
   setBodyToMotionTranslation(this,(hkVector4f *)&local_68);
-  if (param_2 == (hkQuaternionf *)0x0) {
+  if (cachedBodyOrientation == (hkQuaternionf *)0x0) {
     hkQuaternionf::set((hkQuaternionf *)&local_68,(hkRotationImpl<float> *)this);
-    auVar14 = *(undefined1 (*) [16])(param_1->m_orientation).m_vec.m_quad.m128_f32;
+    auVar14 = *(undefined1 (*) [16])(motion->m_orientation).m_vec.m_quad.m128_f32;
     auVar8 = vshufps_avx((undefined1  [16])local_68,(undefined1  [16])local_68,0xc9);
     auVar12._0_4_ = auVar8._0_4_ * auVar14._0_4_;
     auVar12._4_4_ = auVar8._4_4_ * auVar14._4_4_;
@@ -64,7 +65,7 @@ hknpBody::updateMotionToBodyTransform(hknpBody *this,hknpMotion *param_1,hkQuate
     auVar7._12_4_ = auVar8._12_4_ * local_68.m128_f32[3];
     auVar7 = vsubps_avx(auVar12,auVar7);
     auVar8 = vshufps_avx((undefined1  [16])local_68,(undefined1  [16])local_68,0xff);
-    fVar1 = (param_1->m_orientation).m_vec.m_quad.m128_f32[3];
+    fVar1 = (motion->m_orientation).m_vec.m_quad.m128_f32[3];
     auVar7 = vshufps_avx(auVar7,auVar7,0xc9);
     auVar13._0_4_ = auVar8._0_4_ * auVar14._0_4_ + auVar7._0_4_;
     auVar13._4_4_ = auVar8._4_4_ * auVar14._4_4_ + auVar7._4_4_;
@@ -79,8 +80,8 @@ hknpBody::updateMotionToBodyTransform(hknpBody *this,hknpMotion *param_1,hkQuate
     auVar14 = vblendps_avx(auVar8,auVar14,8);
   }
   else {
-    auVar14 = *(undefined1 (*) [16])(param_1->m_orientation).m_vec.m_quad.m128_f32;
-    auVar8 = *(undefined1 (*) [16])(param_2->m_vec).m_quad.m128_f32;
+    auVar14 = *(undefined1 (*) [16])(motion->m_orientation).m_vec.m_quad.m128_f32;
+    auVar8 = *(undefined1 (*) [16])(cachedBodyOrientation->m_vec).m_quad.m128_f32;
     auVar7 = vcmpps_avx(auVar14,auVar8,0);
     auVar12 = vpcmpeqd_avx(auVar7,auVar7);
     if ((auVar12 & ~auVar7) == (undefined1  [16])0x0) {
@@ -143,7 +144,7 @@ hknpBody::updateMotionToBodyTransform(hknpBody *this,hknpMotion *param_1,hkQuate
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hknpBody::updateComCenteredBoundingRadius(hknpBody *this,hknpMotion *param_1)
+void __thiscall hknpBody::updateComCenteredBoundingRadius(hknpBody *this,hknpMotion *motion)
 
 {
   undefined4 uVar1;
@@ -262,7 +263,7 @@ void __thiscall hknpBody::syncStaticMotionToBodyTransform(hknpBody *this)
 // 142E68F70  getBodyToMotionTransform  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/body/hknpbody.cpp:89)
 // global g_vectorfConstants 1486ecfd0 HighGlobal __m128 (16)
 
-void __thiscall hknpBody::getBodyToMotionTransform(hknpBody *this,hkQTransform *param_1)
+void __thiscall hknpBody::getBodyToMotionTransform(hknpBody *this,hkQTransform *transform)
 
 {
   undefined1 auVar1 [16];
@@ -312,7 +313,7 @@ void __thiscall hknpBody::getBodyToMotionTransform(hknpBody *this,hkQTransform *
   auVar5._8_4_ = fVar7 * fVar7;
   fVar8 = auVar3._12_4_;
   auVar5._12_4_ = fVar8 * fVar8;
-  *(undefined1 (*) [16])param_1 = auVar11;
+  *(undefined1 (*) [16])transform = auVar11;
   auVar5 = vsubps_avx(auVar5,(undefined1  [16])g_vectorfConstants[0x15]);
   auVar3 = vshufps_avx(auVar9,auVar9,0xc9);
   auVar2 = vpshufd_avx(auVar2,0);
@@ -320,17 +321,17 @@ void __thiscall hknpBody::getBodyToMotionTransform(hknpBody *this,hkQTransform *
   fVar6 = auVar5._4_4_ * auVar1._4_4_ + auVar12._4_4_ * auVar11._4_4_ + auVar3._4_4_ * fVar6;
   fVar7 = auVar5._8_4_ * auVar1._8_4_ + auVar12._8_4_ * auVar11._8_4_ + auVar3._8_4_ * fVar7;
   fVar8 = auVar5._12_4_ * auVar1._12_4_ + auVar12._12_4_ * auVar11._12_4_ + auVar3._12_4_ * fVar8;
-  *(uint *)&param_1->field_0x10 = (uint)(fVar4 + fVar4) ^ auVar2._0_4_;
-  *(uint *)&param_1->field_0x14 = (uint)(fVar6 + fVar6) ^ auVar2._4_4_;
-  *(uint *)&param_1->field_0x18 = (uint)(fVar7 + fVar7) ^ auVar2._8_4_;
-  *(uint *)&param_1->field_0x1c = (uint)(fVar8 + fVar8) ^ auVar2._12_4_;
+  *(uint *)&transform->field_0x10 = (uint)(fVar4 + fVar4) ^ auVar2._0_4_;
+  *(uint *)&transform->field_0x14 = (uint)(fVar6 + fVar6) ^ auVar2._4_4_;
+  *(uint *)&transform->field_0x18 = (uint)(fVar7 + fVar7) ^ auVar2._8_4_;
+  *(uint *)&transform->field_0x1c = (uint)(fVar8 + fVar8) ^ auVar2._12_4_;
   return;
 }
 
 
 // 142E69060  getOrientation  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/body/hknpbody.cpp:98)
 
-void __thiscall hknpBody::getOrientation(hknpBody *this,hknpMotion *param_1,hkQuaternionf *param_2)
+void __thiscall hknpBody::getOrientation(hknpBody *this,hknpMotion *motion,hkQuaternionf *qOut)
 
 {
   float fVar1;
@@ -346,16 +347,16 @@ void __thiscall hknpBody::getOrientation(hknpBody *this,hknpMotion *param_1,hkQu
   undefined1 auVar11 [16];
   undefined1 auVar12 [16];
   
-  if (param_1 != (hknpMotion *)0x0) {
+  if (motion != (hknpMotion *)0x0) {
     auVar2 = *(undefined1 (*) [16])(this->m_motionToBodyRotation).m_vec.m_quad.m128_f32;
-    auVar3 = *(undefined1 (*) [16])(param_1->m_orientation).m_vec.m_quad.m128_f32;
+    auVar3 = *(undefined1 (*) [16])(motion->m_orientation).m_vec.m_quad.m128_f32;
     auVar5 = vdpps_avx(auVar3,auVar2,0xff);
     auVar9 = vshufps_avx(auVar3,auVar3,0xc9);
     auVar12._0_4_ = auVar9._0_4_ * auVar2._0_4_;
     auVar12._4_4_ = auVar9._4_4_ * auVar2._4_4_;
     auVar12._8_4_ = auVar9._8_4_ * auVar2._8_4_;
     auVar12._12_4_ = auVar9._12_4_ * auVar2._12_4_;
-    fVar1 = (param_1->m_orientation).m_vec.m_quad.m128_f32[3];
+    fVar1 = (motion->m_orientation).m_vec.m_quad.m128_f32[3];
     auVar9 = vshufps_avx(auVar2,auVar2,0xc9);
     auVar10._0_4_ = auVar9._0_4_ * auVar3._0_4_;
     auVar10._4_4_ = auVar9._4_4_ * auVar3._4_4_;
@@ -374,7 +375,7 @@ void __thiscall hknpBody::getOrientation(hknpBody *this,hknpMotion *param_1,hkQu
     auVar9._8_4_ = auVar2._8_4_ + fVar1 * auVar3._8_4_;
     auVar9._12_4_ = auVar2._12_4_ + fVar1 * auVar3._12_4_;
     _Var4 = (__m128)vblendps_avx(auVar9,auVar5,8);
-    (param_2->m_vec).m_quad = _Var4;
+    (qOut->m_vec).m_quad = _Var4;
     return;
   }
   auVar2 = vpinsrw_avx((undefined1  [16])0x0,0x8000,1);
@@ -382,18 +383,18 @@ void __thiscall hknpBody::getOrientation(hknpBody *this,hknpMotion *param_1,hkQu
   uVar6 = (this->m_motionToBodyRotation).m_vec.m_quad.m128_u32[1];
   uVar7 = (this->m_motionToBodyRotation).m_vec.m_quad.m128_u32[2];
   uVar8 = (this->m_motionToBodyRotation).m_vec.m_quad.m128_u32[3];
-  (param_2->m_vec).m_quad.m128_u32[0] =
+  (qOut->m_vec).m_quad.m128_u32[0] =
        auVar2._0_4_ ^ (this->m_motionToBodyRotation).m_vec.m_quad.m128_u32[0];
-  (param_2->m_vec).m_quad.m128_u32[1] = auVar2._4_4_ ^ uVar6;
-  (param_2->m_vec).m_quad.m128_u32[2] = auVar2._8_4_ ^ uVar7;
-  (param_2->m_vec).m_quad.m128_u32[3] = auVar2._12_4_ ^ uVar8;
+  (qOut->m_vec).m_quad.m128_u32[1] = auVar2._4_4_ ^ uVar6;
+  (qOut->m_vec).m_quad.m128_u32[2] = auVar2._8_4_ ^ uVar7;
+  (qOut->m_vec).m_quad.m128_u32[3] = auVar2._12_4_ ^ uVar8;
   return;
 }
 
 
 // 142E692C0  setTransform  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/body/hknpbody.cpp:110)
 
-void __thiscall hknpBody::setTransform(hknpBody *this,hkTransformf *param_1)
+void __thiscall hknpBody::setTransform(hknpBody *this,hkTransformf *transform)
 
 {
   undefined1 auVar1 [16];
@@ -401,14 +402,14 @@ void __thiscall hknpBody::setTransform(hknpBody *this,hkTransformf *param_1)
   __m128 _Var3;
   undefined1 auVar4 [16];
   
-  auVar1 = vblendps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x10,
+  auVar1 = vblendps_avx(*(undefined1 (*) [16])&(transform->m_rotation).field_0x10,
                         *(undefined1 (*) [16])&(this->m_transform).m_rotation.field_0x10,8);
-  auVar2 = vblendps_avx(*(undefined1 (*) [16])&(param_1->m_rotation).field_0x20,
+  auVar2 = vblendps_avx(*(undefined1 (*) [16])&(transform->m_rotation).field_0x20,
                         *(undefined1 (*) [16])&(this->m_transform).m_rotation.field_0x20,8);
   _Var3.m128_f32 =
        (float  [4])
-       vblendps_avx((param_1->m_translation).m_quad,(this->m_transform).m_translation.m_quad,8);
-  auVar4 = vblendps_avx(*(undefined1 (*) [16])&param_1->m_rotation,
+       vblendps_avx((transform->m_translation).m_quad,(this->m_transform).m_translation.m_quad,8);
+  auVar4 = vblendps_avx(*(undefined1 (*) [16])&transform->m_rotation,
                         *(undefined1 (*) [16])&(this->m_transform).m_rotation,8);
   *(undefined1 (*) [16])&(this->m_transform).m_rotation = auVar4;
   *(undefined1 (*) [16])&(this->m_transform).m_rotation.field_0x10 = auVar1;
@@ -421,24 +422,24 @@ void __thiscall hknpBody::setTransform(hknpBody *this,hkTransformf *param_1)
 // 142E69180  setShape  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/body/hknpbody.cpp:133)
 // global s_isShapeReferenceCountingEnabled 14870dbd3 HighGlobal bool (1)
 
-void __thiscall hknpBody::setShape(hknpBody *this,hknpShape *param_1)
+void __thiscall hknpBody::setShape(hknpBody *this,hknpShape *shape)
 
 {
   uchar uVar1;
   hknpCollisionFlags hVar2;
   hknpShape *this_00;
   
-  if ((s_isShapeReferenceCountingEnabled) && (this_00 = this->m_shape, param_1 != this_00)) {
-    if (param_1 != (hknpShape *)0x0) {
-      hkReferencedObject::addReference((hkReferencedObject *)param_1);
+  if ((s_isShapeReferenceCountingEnabled) && (this_00 = this->m_shape, shape != this_00)) {
+    if (shape != (hknpShape *)0x0) {
+      hkReferencedObject::addReference((hkReferencedObject *)shape);
       this_00 = this->m_shape;
     }
     if (this_00 != (hknpShape *)0x0) {
       hkReferencedObject::removeReference((hkReferencedObject *)this_00);
     }
   }
-  this->m_shape = param_1;
-  if ((param_1 == (hknpShape *)0x0) || ((param_1->m_type).m_storage != '\x14')) {
+  this->m_shape = shape;
+  if ((shape == (hknpShape *)0x0) || ((shape->m_type).m_storage != '\x14')) {
     this->m_lodVariantTable = &this->m_shape;
     uVar1 = 0x80;
     this->m_lodTypeToVariant[0] = 0x80;
@@ -450,19 +451,19 @@ void __thiscall hknpBody::setShape(hknpBody *this,hknpShape *param_1)
     this->m_lodTypeToVariant[6].m_data = 0x80;
   }
   else {
-    this->m_lodVariantTable = (hknpShape **)(param_1 + 1);
-    this->m_lodTypeToVariant[0].m_data = (uchar)param_1[2]._padding_;
-    this->m_lodTypeToVariant[1].m_data = *(uchar *)((longlong)&param_1[2]._padding_ + 1);
-    this->m_lodTypeToVariant[2].m_data = *(uchar *)((longlong)&param_1[2]._padding_ + 2);
-    this->m_lodTypeToVariant[3].m_data = *(uchar *)((longlong)&param_1[2]._padding_ + 3);
-    this->m_lodTypeToVariant[4].m_data = *(uchar *)((longlong)&param_1[2]._padding_ + 4);
-    this->m_lodTypeToVariant[5].m_data = *(uchar *)((longlong)&param_1[2]._padding_ + 5);
-    this->m_lodTypeToVariant[6].m_data = *(uchar *)((longlong)&param_1[2]._padding_ + 6);
-    uVar1 = *(uchar *)((longlong)&param_1[2]._padding_ + 7);
+    this->m_lodVariantTable = (hknpShape **)(shape + 1);
+    this->m_lodTypeToVariant[0].m_data = (uchar)shape[2]._padding_;
+    this->m_lodTypeToVariant[1].m_data = *(uchar *)((longlong)&shape[2]._padding_ + 1);
+    this->m_lodTypeToVariant[2].m_data = *(uchar *)((longlong)&shape[2]._padding_ + 2);
+    this->m_lodTypeToVariant[3].m_data = *(uchar *)((longlong)&shape[2]._padding_ + 3);
+    this->m_lodTypeToVariant[4].m_data = *(uchar *)((longlong)&shape[2]._padding_ + 4);
+    this->m_lodTypeToVariant[5].m_data = *(uchar *)((longlong)&shape[2]._padding_ + 5);
+    this->m_lodTypeToVariant[6].m_data = *(uchar *)((longlong)&shape[2]._padding_ + 6);
+    uVar1 = *(uchar *)((longlong)&shape[2]._padding_ + 7);
   }
   this->m_lodTypeToVariant[7].m_data = uVar1;
   hVar2 = (hknpCollisionFlags)((uint)this->m_flags & 0xf7ffffff);
-  if ((param_1 != (hknpShape *)0x0) && ((short)(param_1->m_flags).m_storage < 0)) {
+  if ((shape != (hknpShape *)0x0) && ((short)(shape->m_flags).m_storage < 0)) {
     hVar2 = (hknpCollisionFlags)((uint)hVar2 | 0x8000000);
   }
   this->m_flags = hVar2;
@@ -473,7 +474,7 @@ void __thiscall hknpBody::setShape(hknpBody *this,hknpShape *param_1)
 // 142E68E70  operator=  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/body/hknpbody.cpp:180)
 // global s_isShapeReferenceCountingEnabled 14870dbd3 HighGlobal bool (1)
 
-hknpBody * __thiscall hknpBody::operator=(hknpBody *this,hknpBody *param_1)
+hknpBody * __thiscall hknpBody::operator=(hknpBody *this,hknpBody *other)
 
 {
   hknpShape *this_00;
@@ -500,80 +501,79 @@ hknpBody * __thiscall hknpBody::operator=(hknpBody *this,hknpBody *param_1)
   hknpShape *this_01;
   
   if (s_isShapeReferenceCountingEnabled) {
-    this_01 = param_1->m_shape;
+    this_01 = other->m_shape;
     this_00 = this->m_shape;
     if (this_01 != this_00) {
       if (this_00 != (hknpShape *)0x0) {
         hkReferencedObject::removeReference((hkReferencedObject *)this_00);
-        this_01 = param_1->m_shape;
+        this_01 = other->m_shape;
       }
       if (this_01 != (hknpShape *)0x0) {
         hkReferencedObject::addReference((hkReferencedObject *)this_01);
       }
     }
   }
-  uVar1 = *(undefined8 *)&(param_1->m_transform).m_rotation.field_0x8;
-  *(undefined8 *)&(this->m_transform).m_rotation = *(undefined8 *)&(param_1->m_transform).m_rotation
-  ;
+  uVar1 = *(undefined8 *)&(other->m_transform).m_rotation.field_0x8;
+  *(undefined8 *)&(this->m_transform).m_rotation = *(undefined8 *)&(other->m_transform).m_rotation;
   *(undefined8 *)&(this->m_transform).m_rotation.field_0x8 = uVar1;
-  uVar1 = *(undefined8 *)&(param_1->m_transform).m_rotation.field_0x18;
+  uVar1 = *(undefined8 *)&(other->m_transform).m_rotation.field_0x18;
   *(undefined8 *)&(this->m_transform).m_rotation.field_0x10 =
-       *(undefined8 *)&(param_1->m_transform).m_rotation.field_0x10;
+       *(undefined8 *)&(other->m_transform).m_rotation.field_0x10;
   *(undefined8 *)&(this->m_transform).m_rotation.field_0x18 = uVar1;
-  uVar1 = *(undefined8 *)&(param_1->m_transform).m_rotation.field_0x28;
+  uVar1 = *(undefined8 *)&(other->m_transform).m_rotation.field_0x28;
   *(undefined8 *)&(this->m_transform).m_rotation.field_0x20 =
-       *(undefined8 *)&(param_1->m_transform).m_rotation.field_0x20;
+       *(undefined8 *)&(other->m_transform).m_rotation.field_0x20;
   *(undefined8 *)&(this->m_transform).m_rotation.field_0x28 = uVar1;
-  uVar2 = (param_1->m_transform).m_translation.m_quad.m128_u64[1];
+  uVar2 = (other->m_transform).m_translation.m_quad.m128_u64[1];
   (this->m_transform).m_translation.m_quad.m128_u64[0] =
-       (param_1->m_transform).m_translation.m_quad.m128_u64[0];
+       (other->m_transform).m_translation.m_quad.m128_u64[0];
   (this->m_transform).m_translation.m_quad.m128_u64[1] = uVar2;
-  hVar5 = param_1->m_flags;
-  hVar6 = param_1->m_collisionControl;
-  hVar7.m_value = (param_1->m_timAngle).m_value;
-  uVar8 = param_1->m_maxTimDistance;
-  uVar9 = param_1->m_maxTimDistanceFromRotation;
-  this->m_motionId = param_1->m_motionId;
+  hVar5 = other->m_flags;
+  hVar6 = other->m_collisionControl;
+  hVar7.m_value = (other->m_timAngle).m_value;
+  uVar8 = other->m_maxTimDistance;
+  uVar9 = other->m_maxTimDistanceFromRotation;
+  this->m_motionId = other->m_motionId;
   this->m_flags = hVar5;
   this->m_collisionControl = hVar6;
   this->m_timAngle = (hknpAngularTimType)hVar7.m_value;
   this->m_maxTimDistance = uVar8;
   this->m_maxTimDistanceFromRotation = uVar9;
-  CVar3 = (param_1->m_aabb).m_max;
-  (this->m_aabb).m_min = (param_1->m_aabb).m_min;
+  CVar3 = (other->m_aabb).m_max;
+  (this->m_aabb).m_min = (other->m_aabb).m_min;
   (this->m_aabb).m_max = CVar3;
-  hVar10.m_storage = (param_1->m_lodFlags).m_storage;
-  hVar11 = param_1->m_qualityId;
-  hVar12 = param_1->m_materialId;
-  uVar13 = param_1->m_collisionFilterInfo;
-  this->m_shape = param_1->m_shape;
+  hVar10.m_storage = (other->m_lodFlags).m_storage;
+  hVar11 = other->m_qualityId;
+  hVar12 = other->m_materialId;
+  uVar13 = other->m_collisionFilterInfo;
+  this->m_shape = other->m_shape;
   this->m_lodFlags = (hkFlags<hknpLodBodyFlags::Enum,unsigned_char>)hVar10.m_storage;
   this->m_qualityId = hVar11;
   this->m_materialId = hVar12;
   this->m_collisionFilterInfo = uVar13;
-  uVar13 = param_1->m_broadPhaseId;
-  hVar14.m_serialAndIndex = (param_1->m_nextAttachedBodyId).m_serialAndIndex;
-  uVar8 = param_1->m_maxContactDistance;
-  uVar9 = param_1->m_maxContactDistanceFromRotation;
-  this->m_id = (hknpBodyId)(param_1->m_id).m_serialAndIndex;
+  uVar13 = other->m_broadPhaseId;
+  hVar14.m_serialAndIndex = (other->m_nextAttachedBodyId).m_serialAndIndex;
+  uVar8 = other->m_maxContactDistance;
+  uVar9 = other->m_maxContactDistanceFromRotation;
+  this->m_id = (hknpBodyId)(other->m_id).m_serialAndIndex;
   this->m_broadPhaseId = uVar13;
   this->m_nextAttachedBodyId = (hknpBodyId)hVar14.m_serialAndIndex;
   this->m_maxContactDistance = uVar8;
   this->m_maxContactDistanceFromRotation = uVar9;
-  uVar2 = (param_1->m_motionToBodyRotation).m_vec.m_quad.m128_u64[1];
+  uVar2 = (other->m_motionToBodyRotation).m_vec.m_quad.m128_u64[1];
   (this->m_motionToBodyRotation).m_vec.m_quad.m128_u64[0] =
-       (param_1->m_motionToBodyRotation).m_vec.m_quad.m128_u64[0];
+       (other->m_motionToBodyRotation).m_vec.m_quad.m128_u64[0];
   (this->m_motionToBodyRotation).m_vec.m_quad.m128_u64[1] = uVar2;
-  pphVar4 = param_1->m_lodVariantTable;
-  *(undefined8 *)this->m_lodTypeToVariant = *(undefined8 *)param_1->m_lodTypeToVariant;
+  pphVar4 = other->m_lodVariantTable;
+  *(undefined8 *)this->m_lodTypeToVariant = *(undefined8 *)other->m_lodTypeToVariant;
   this->m_lodVariantTable = pphVar4;
-  sVar15 = param_1->m_activationPriority;
-  uVar16 = param_1->m_padding0[0];
-  uVar17 = param_1->m_padding0[1];
-  uVar18 = param_1->m_padding0[2];
-  hVar19.m_value = (param_1->m_radiusOfComCenteredBoundingSphere).m_value;
-  hVar20.m_value = (param_1->m_avgSurfaceVelocity).m_value;
-  this->m_userData = param_1->m_userData;
+  sVar15 = other->m_activationPriority;
+  uVar16 = other->m_padding0[0];
+  uVar17 = other->m_padding0[1];
+  uVar18 = other->m_padding0[2];
+  hVar19.m_value = (other->m_radiusOfComCenteredBoundingSphere).m_value;
+  hVar20.m_value = (other->m_avgSurfaceVelocity).m_value;
+  this->m_userData = other->m_userData;
   this->m_activationPriority = sVar15;
   this->m_padding0[0] = uVar16;
   this->m_padding0[1] = uVar17;

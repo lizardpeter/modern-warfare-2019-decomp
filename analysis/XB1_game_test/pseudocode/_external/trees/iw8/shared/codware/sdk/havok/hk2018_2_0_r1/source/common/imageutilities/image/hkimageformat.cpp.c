@@ -3,7 +3,7 @@
 // 142E0C6C0  Var<enum_hkImageFormat::Enum>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
 Var * __thiscall
-hkReflect::Var::Var<enum_hkImageFormat::Enum>(Var *this,Enum *param_1,UnusedType param_2)
+hkReflect::Var::Var<enum_hkImageFormat::Enum>(Var *this,Enum *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -15,13 +15,13 @@ hkReflect::Var::Var<enum_hkImageFormat::Enum>(Var *this,Enum *param_1,UnusedType
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (Enum *)0x0) {
+  if (addr == (Enum *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&ReflectionOf<enum_hkImageFormat::Enum>::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&ReflectionOf<enum_hkImageFormat::Enum>::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -889,16 +889,16 @@ void __cdecl `anonymous_namespace'::_dynamic_initializer_for__init__(void)
 
 // 142E0E5C0  getMetaData  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimageformat.cpp:420)
 
-hkImageFormatMetaData * __cdecl `anonymous_namespace'::getMetaData(Enum param_1)
+hkImageFormatMetaData * __cdecl `anonymous_namespace'::getMetaData(Enum format)
 
 {
-  return s_metaData + (int)param_1;
+  return s_metaData + (int)format;
 }
 
 
 // 142E0E5E0  getName  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimageformat.cpp:428)
 
-char * __cdecl hkImageFormat::getName(Enum param_1)
+char * __cdecl hkImageFormat::getName(Enum format)
 
 {
   char *pcVar1;
@@ -906,7 +906,7 @@ char * __cdecl hkImageFormat::getName(Enum param_1)
   UnusedType local_res10;
   Var local_28;
   
-  local_res8[0] = param_1;
+  local_res8[0] = format;
   hkReflect::Var::Var<enum_hkImageFormat::Enum>(&local_28,local_res8,local_res10);
   pcVar1 = hk::Presets::getNameByPreset
                      (&hkReflect::Detail::PresetsOf<enum_hkImageFormat::Enum>::presets,&local_28);
@@ -920,24 +920,24 @@ char * __cdecl hkImageFormat::getName(Enum param_1)
 
 // 142E0E470  getBitsPerPixel  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimageformat.cpp:433)
 
-uint __cdecl hkImageFormat::getBitsPerPixel(Enum param_1)
+uint __cdecl hkImageFormat::getBitsPerPixel(Enum format)
 
 {
   hkImageFormatMetaData *phVar1;
   
-  phVar1 = `anonymous_namespace'::getMetaData(param_1);
+  phVar1 = `anonymous_namespace'::getMetaData(format);
   return (uint)phVar1->m_bitsPerPixel;
 }
 
 
 // 142E0E420  getBitsPerBlock  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimageformat.cpp:439)
 
-uint __cdecl hkImageFormat::getBitsPerBlock(Enum param_1)
+uint __cdecl hkImageFormat::getBitsPerBlock(Enum format)
 
 {
   hkImageFormatMetaData *phVar1;
   
-  phVar1 = `anonymous_namespace'::getMetaData(param_1);
+  phVar1 = `anonymous_namespace'::getMetaData(format);
   return (uint)phVar1->m_bitsPerPixel *
          (uint)phVar1->m_blockDepth * (uint)phVar1->m_blockHeight * (uint)phVar1->m_blockWidth;
 }
@@ -945,286 +945,286 @@ uint __cdecl hkImageFormat::getBitsPerBlock(Enum param_1)
 
 // 142E0E650  getNumChannels  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimageformat.cpp:446)
 
-uint __cdecl hkImageFormat::getNumChannels(Enum param_1)
+uint __cdecl hkImageFormat::getNumChannels(Enum format)
 
 {
   hkImageFormatMetaData *phVar1;
   
-  phVar1 = `anonymous_namespace'::getMetaData(param_1);
+  phVar1 = `anonymous_namespace'::getMetaData(format);
   return (uint)phVar1->m_numChannels;
 }
 
 
 // 142E0E450  getBitsPerChannel  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimageformat.cpp:452)
 
-uint __cdecl hkImageFormat::getBitsPerChannel(Enum param_1,Channel param_2)
+uint __cdecl hkImageFormat::getBitsPerChannel(Enum format,Channel c)
 
 {
   hkImageFormatMetaData *phVar1;
   
-  phVar1 = `anonymous_namespace'::getMetaData(param_1);
-  return (uint)phVar1->m_bitsPerChannel[(int)param_2];
+  phVar1 = `anonymous_namespace'::getMetaData(format);
+  return (uint)phVar1->m_bitsPerChannel[(int)c];
 }
 
 
 // 142E0E4F0  getChannelMask  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimageformat.cpp:458)
 
-uint __cdecl hkImageFormat::getChannelMask(Enum param_1,Channel param_2)
+uint __cdecl hkImageFormat::getChannelMask(Enum format,Channel c)
 
 {
   hkImageFormatMetaData *phVar1;
   
-  phVar1 = `anonymous_namespace'::getMetaData(param_1);
-  return phVar1->m_channelMasks[(int)param_2];
+  phVar1 = `anonymous_namespace'::getMetaData(format);
+  return phVar1->m_channelMasks[(int)c];
 }
 
 
 // 142E0E4D0  getBlockWidth  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimageformat.cpp:464)
 
-uint __cdecl hkImageFormat::getBlockWidth(Enum param_1)
+uint __cdecl hkImageFormat::getBlockWidth(Enum format)
 
 {
   hkImageFormatMetaData *phVar1;
   
-  phVar1 = `anonymous_namespace'::getMetaData(param_1);
+  phVar1 = `anonymous_namespace'::getMetaData(format);
   return (uint)phVar1->m_blockWidth;
 }
 
 
 // 142E0E4B0  getBlockHeight  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimageformat.cpp:470)
 
-uint __cdecl hkImageFormat::getBlockHeight(Enum param_1)
+uint __cdecl hkImageFormat::getBlockHeight(Enum format)
 
 {
   hkImageFormatMetaData *phVar1;
   
-  phVar1 = `anonymous_namespace'::getMetaData(param_1);
+  phVar1 = `anonymous_namespace'::getMetaData(format);
   return (uint)phVar1->m_blockHeight;
 }
 
 
 // 142E0E490  getBlockDepth  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimageformat.cpp:476)
 
-uint __cdecl hkImageFormat::getBlockDepth(Enum param_1)
+uint __cdecl hkImageFormat::getBlockDepth(Enum format)
 
 {
   hkImageFormatMetaData *phVar1;
   
-  phVar1 = `anonymous_namespace'::getMetaData(param_1);
+  phVar1 = `anonymous_namespace'::getMetaData(format);
   return (uint)phVar1->m_blockDepth;
 }
 
 
 // 142E0E510  getDataType  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimageformat.cpp:482)
 
-DataType __cdecl hkImageFormat::getDataType(Enum param_1)
+DataType __cdecl hkImageFormat::getDataType(Enum format)
 
 {
   hkImageFormatMetaData *phVar1;
   
-  phVar1 = `anonymous_namespace'::getMetaData(param_1);
+  phVar1 = `anonymous_namespace'::getMetaData(format);
   return phVar1->m_dataType;
 }
 
 
 // 142E0E730  isGeneric  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimageformat.cpp:488)
 
-bool __cdecl hkImageFormat::isGeneric(Enum param_1)
+bool __cdecl hkImageFormat::isGeneric(Enum format)
 
 {
-  return param_1 - RGBA < 6;
+  return format - RGBA < 6;
 }
 
 
 // 142E0EA00  isSrgbFormat  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimageformat.cpp:493)
 
-bool __cdecl hkImageFormat::isSrgbFormat(Enum param_1)
+bool __cdecl hkImageFormat::isSrgbFormat(Enum format)
 
 {
   hkImageFormatMetaData *phVar1;
   
-  phVar1 = `anonymous_namespace'::getMetaData(param_1);
-  return phVar1->m_asLinear != param_1;
+  phVar1 = `anonymous_namespace'::getMetaData(format);
+  return phVar1->m_asLinear != format;
 }
 
 
 // 142E0E6D0  getSrgbFormat  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimageformat.cpp:499)
 
-Enum __cdecl hkImageFormat::getSrgbFormat(Enum param_1)
+Enum __cdecl hkImageFormat::getSrgbFormat(Enum format)
 
 {
   hkImageFormatMetaData *phVar1;
   
-  phVar1 = `anonymous_namespace'::getMetaData(param_1);
+  phVar1 = `anonymous_namespace'::getMetaData(format);
   return phVar1->m_asSrgb;
 }
 
 
 // 142E0E5A0  getLinearFormat  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimageformat.cpp:505)
 
-Enum __cdecl hkImageFormat::getLinearFormat(Enum param_1)
+Enum __cdecl hkImageFormat::getLinearFormat(Enum format)
 
 {
   hkImageFormatMetaData *phVar1;
   
-  phVar1 = `anonymous_namespace'::getMetaData(param_1);
+  phVar1 = `anonymous_namespace'::getMetaData(format);
   return phVar1->m_asLinear;
 }
 
 
 // 142E0E710  isDepthFormat  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimageformat.cpp:511)
 
-bool __cdecl hkImageFormat::isDepthFormat(Enum param_1)
+bool __cdecl hkImageFormat::isDepthFormat(Enum format)
 
 {
   hkImageFormatMetaData *phVar1;
   
-  phVar1 = `anonymous_namespace'::getMetaData(param_1);
+  phVar1 = `anonymous_namespace'::getMetaData(format);
   return phVar1->m_isDepth;
 }
 
 
 // 142E0EA20  isStencilFormat  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimageformat.cpp:517)
 
-bool __cdecl hkImageFormat::isStencilFormat(Enum param_1)
+bool __cdecl hkImageFormat::isStencilFormat(Enum format)
 
 {
   hkImageFormatMetaData *phVar1;
   
-  phVar1 = `anonymous_namespace'::getMetaData(param_1);
+  phVar1 = `anonymous_namespace'::getMetaData(format);
   return phVar1->m_isStencil;
 }
 
 
 // 142E0E740  isSameTypeGroup  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimageformat.cpp:523)
 
-bool __cdecl hkImageFormat::isSameTypeGroup(Enum param_1,Enum param_2)
+bool __cdecl hkImageFormat::isSameTypeGroup(Enum f1,Enum f2)
 
 {
-  if (param_1 == param_2) {
+  if (f1 == f2) {
     return true;
   }
-  switch(param_1) {
+  switch(f1) {
   case R32_G32_B32_A32_FLOAT:
   case R32_G32_B32_A32_UNSIGNED:
   case R32_G32_B32_A32_SIGNED:
-    return param_2 - R32_G32_B32_A32_FLOAT < 3;
+    return f2 - R32_G32_B32_A32_FLOAT < 3;
   default:
     return false;
   case R32_G32_B32_FLOAT:
   case R32_G32_B32_UNSIGNED:
   case R32_G32_B32_SIGNED:
-    return param_2 - R32_G32_B32_FLOAT < 3;
+    return f2 - R32_G32_B32_FLOAT < 3;
   case R32_G32_FLOAT:
   case R32_G32_UNSIGNED:
   case R32_G32_SIGNED:
-    return param_2 - R32_G32_FLOAT < 3;
+    return f2 - R32_G32_FLOAT < 3;
   case R32_FLOAT:
   case R32_UNSIGNED:
   case R32_SIGNED:
-    return param_2 - R32_FLOAT < 3;
+    return f2 - R32_FLOAT < 3;
   case R16_G16_B16_A16_FLOAT:
   case R16_G16_B16_A16_UNSIGNED:
   case R16_G16_B16_A16_SIGNED:
   case R16_G16_B16_A16_UNSIGNED_NORMALIZED:
   case R16_G16_B16_A16_SIGNED_NORMALIZED:
-    return param_2 - R16_G16_B16_A16_FLOAT < 5;
+    return f2 - R16_G16_B16_A16_FLOAT < 5;
   case R16_G16_FLOAT:
   case R16_G16_UNSIGNED:
   case R16_G16_SIGNED:
   case R16_G16_UNSIGNED_NORMALIZED:
   case R16_G16_SIGNED_NORMALIZED:
-    return param_2 - R16_G16_FLOAT < 5;
+    return f2 - R16_G16_FLOAT < 5;
   case R8_G8_B8_A8_UNSIGNED:
   case R8_G8_B8_A8_SIGNED:
   case R8_G8_B8_A8_UNSIGNED_NORMALIZED:
   case R8_G8_B8_A8_SIGNED_NORMALIZED:
   case R8_G8_B8_A8_UNSIGNED_NORMALIZED_SRGB:
-    return param_2 - R8_G8_B8_A8_UNSIGNED < 5;
+    return f2 - R8_G8_B8_A8_UNSIGNED < 5;
   case B8_G8_R8_A8_UNSIGNED_NORMALIZED:
   case B8_G8_R8_A8_UNSIGNED_NORMALIZED_SRGB:
-    return param_2 - B8_G8_R8_A8_UNSIGNED_NORMALIZED < 2;
+    return f2 - B8_G8_R8_A8_UNSIGNED_NORMALIZED < 2;
   case B8_G8_R8_X8_UNSIGNED_NORMALIZED:
   case B8_G8_R8_X8_UNSIGNED_NORMALIZED_SRGB:
-    return param_2 - B8_G8_R8_X8_UNSIGNED_NORMALIZED < 2;
+    return f2 - B8_G8_R8_X8_UNSIGNED_NORMALIZED < 2;
   case B8_G8_R8_UNSIGNED_NORMALIZED:
   case B8_G8_R8_UNSIGNED_NORMALIZED_SRGB:
-    return param_2 - B8_G8_R8_UNSIGNED_NORMALIZED < 2;
+    return f2 - B8_G8_R8_UNSIGNED_NORMALIZED < 2;
   case R8_G8_UNSIGNED:
   case R8_G8_SIGNED:
   case R8_G8_UNSIGNED_NORMALIZED:
   case R8_G8_SIGNED_NORMALIZED:
-    return param_2 - R8_G8_UNSIGNED < 4;
+    return f2 - R8_G8_UNSIGNED < 4;
   case R8_UNSIGNED:
   case R8_SIGNED:
   case R8_UNSIGNED_NORMALIZED:
   case R8_SIGNED_NORMALIZED:
-    return param_2 - R8_UNSIGNED < 4;
+    return f2 - R8_UNSIGNED < 4;
   case BC1_UNSIGNED_NORMALIZED:
   case BC1_UNSIGNED_NORMALIZED_SRGB:
-    return param_2 - BC1_UNSIGNED_NORMALIZED < 2;
+    return f2 - BC1_UNSIGNED_NORMALIZED < 2;
   case BC2_UNSIGNED_NORMALIZED:
   case BC2_UNSIGNED_NORMALIZED_SRGB:
-    return param_2 - BC2_UNSIGNED_NORMALIZED < 2;
+    return f2 - BC2_UNSIGNED_NORMALIZED < 2;
   case BC3_UNSIGNED_NORMALIZED:
   case BC3_UNSIGNED_NORMALIZED_SRGB:
-    return param_2 - BC3_UNSIGNED_NORMALIZED < 2;
+    return f2 - BC3_UNSIGNED_NORMALIZED < 2;
   case BC4_UNSIGNED_NORMALIZED:
   case BC4_SIGNED_NORMALIZED:
-    return param_2 - BC4_UNSIGNED_NORMALIZED < 2;
+    return f2 - BC4_UNSIGNED_NORMALIZED < 2;
   case BC5_UNSIGNED_NORMALIZED:
   case BC5_SIGNED_NORMALIZED:
-    return param_2 - BC5_UNSIGNED_NORMALIZED < 2;
+    return f2 - BC5_UNSIGNED_NORMALIZED < 2;
   case BC6_F16_UNSIGNED:
   case BC6_F16_SIGNED:
-    return param_2 - BC6_F16_UNSIGNED < 2;
+    return f2 - BC6_F16_UNSIGNED < 2;
   case BC7_UNSIGNED_NORMALIZED:
   case BC7_UNSIGNED_NORMALIZED_SRGB:
-    return param_2 - BC7_UNSIGNED_NORMALIZED < 2;
+    return f2 - BC7_UNSIGNED_NORMALIZED < 2;
   case R10_G10_B10_A2_UNSIGNED:
   case R10_G10_B10_A2_UNSIGNED_NORMALIZED:
-    return param_2 - R10_G10_B10_A2_UNSIGNED < 2;
+    return f2 - R10_G10_B10_A2_UNSIGNED < 2;
   }
 }
 
 
 // 142E0E6F0  isCompressed  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimageformat.cpp:613)
 
-bool __cdecl hkImageFormat::isCompressed(Enum param_1)
+bool __cdecl hkImageFormat::isCompressed(Enum format)
 
 {
   hkImageFormatMetaData *phVar1;
   
-  phVar1 = `anonymous_namespace'::getMetaData(param_1);
+  phVar1 = `anonymous_namespace'::getMetaData(format);
   return phVar1->m_isCompressed;
 }
 
 
 // 142E0E670  getRowPitch  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimageformat.cpp:619)
 
-uint __cdecl hkImageFormat::getRowPitch(Enum param_1,uint param_2)
+uint __cdecl hkImageFormat::getRowPitch(Enum format,uint width)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar1 = getBlockWidth(param_1);
-  uVar2 = getBitsPerPixel(param_1);
-  return (uVar1 + ((param_2 - 1) - (param_2 - 1) % uVar1)) * uVar2 >> 3;
+  uVar1 = getBlockWidth(format);
+  uVar2 = getBitsPerPixel(format);
+  return (uVar1 + ((width - 1) - (width - 1) % uVar1)) * uVar2 >> 3;
 }
 
 
 // 142E0E530  getDepthPitch  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimageformat.cpp:628)
 
-uint __cdecl hkImageFormat::getDepthPitch(Enum param_1,uint param_2,uint param_3)
+uint __cdecl hkImageFormat::getDepthPitch(Enum format,uint width,uint height)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar1 = getBlockHeight(param_1);
-  uVar2 = getRowPitch(param_1,param_2);
-  return (uVar1 + ((param_3 - 1) - (param_3 - 1) % uVar1)) * uVar2;
+  uVar1 = getBlockHeight(format);
+  uVar2 = getRowPitch(format,width);
+  return (uVar1 + ((height - 1) - (height - 1) % uVar1)) * uVar2;
 }
 
 
@@ -1232,71 +1232,71 @@ uint __cdecl hkImageFormat::getDepthPitch(Enum param_1,uint param_2,uint param_3
 
 Enum __cdecl
 hkImageFormat::fromPixelMaskAndCount
-          (uint param_1,uint param_2,uint param_3,uint param_4,uint param_5)
+          (uint redMask,uint greenMask,uint blueMask,uint alphaMask,uint bitsPerPixel)
 
 {
   bool bVar1;
   uint uVar2;
   DataType DVar3;
-  Enum EVar4;
+  Enum format;
   
-  if (param_5 == 8) {
-    if (param_1 == 0xff) {
-      uVar2 = param_3;
-      if (param_2 != 0xff) goto LAB_142e0e355;
+  if (bitsPerPixel == 8) {
+    if (redMask == 0xff) {
+      uVar2 = blueMask;
+      if (greenMask != 0xff) goto LAB_142e0e355;
     }
-    else if (((param_1 != 0) || (param_2 != 0)) || (uVar2 = param_4, param_3 != 0))
+    else if (((redMask != 0) || (greenMask != 0)) || (uVar2 = alphaMask, blueMask != 0))
     goto LAB_142e0e355;
     if (uVar2 == 0xff) {
       return R8_UNSIGNED_NORMALIZED;
     }
   }
 LAB_142e0e355:
-  EVar4 = INVALID;
-  while (((((uVar2 = getChannelMask(EVar4,R), uVar2 != param_1 ||
-            (uVar2 = getChannelMask(EVar4,G), uVar2 != param_2)) ||
-           ((uVar2 = getChannelMask(EVar4,B), uVar2 != param_3 ||
-            ((uVar2 = getChannelMask(EVar4,A), uVar2 != param_4 ||
-             (uVar2 = getBitsPerPixel(EVar4), uVar2 != param_5)))))) ||
-          (DVar3 = getDataType(EVar4), DVar3 != DATA_TYPE_UNSIGNED_NORMALIZED)) ||
-         (bVar1 = isCompressed(EVar4), bVar1))) {
-    EVar4 = EVar4 + RGBA;
-    if (NV12 < EVar4) {
+  format = INVALID;
+  while (((((uVar2 = getChannelMask(format,R), uVar2 != redMask ||
+            (uVar2 = getChannelMask(format,G), uVar2 != greenMask)) ||
+           ((uVar2 = getChannelMask(format,B), uVar2 != blueMask ||
+            ((uVar2 = getChannelMask(format,A), uVar2 != alphaMask ||
+             (uVar2 = getBitsPerPixel(format), uVar2 != bitsPerPixel)))))) ||
+          (DVar3 = getDataType(format), DVar3 != DATA_TYPE_UNSIGNED_NORMALIZED)) ||
+         (bVar1 = isCompressed(format), bVar1))) {
+    format = format + RGBA;
+    if (NV12 < format) {
       return INVALID;
     }
   }
-  return EVar4;
+  return format;
 }
 
 
 // 142E0E2B0  fromDxgiFormat  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimageformat.cpp:669)
 
-Enum __cdecl hkImageFormat::fromDxgiFormat(uint param_1)
+Enum __cdecl hkImageFormat::fromDxgiFormat(uint dxgiFormat)
 
 {
   uint uVar1;
-  Enum EVar2;
+  Enum format;
   
-  EVar2 = INVALID;
+  format = INVALID;
   do {
-    uVar1 = toDxgiFormat(EVar2);
-    if (uVar1 == param_1) {
-      return EVar2;
+    uVar1 = toDxgiFormat(format);
+    if (uVar1 == dxgiFormat) {
+      return format;
     }
-    EVar2 = EVar2 + RGBA;
-  } while (EVar2 < COUNT);
+    format = format + RGBA;
+  } while (format < COUNT);
   return INVALID;
 }
 
 
 // 142E0EA40  toDxgiFormat  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/imageutilities/image/hkimageformat.cpp:683)
 
-uint __cdecl hkImageFormat::toDxgiFormat(Enum param_1)
+uint __cdecl hkImageFormat::toDxgiFormat(Enum format)
 
 {
   hkImageFormatMetaData *phVar1;
   
-  phVar1 = `anonymous_namespace'::getMetaData(param_1);
+  phVar1 = `anonymous_namespace'::getMetaData(format);
   return phVar1->m_dxgiFormat;
 }
 

@@ -26,7 +26,7 @@ void __cdecl SND_InitLog(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_LogRegisterString(char *param_1,uint param_2)
+void __cdecl SND_LogRegisterString(char *name,uint hash)
 
 {
   uint uVar1;
@@ -36,14 +36,14 @@ void __cdecl SND_LogRegisterString(char *param_1,uint param_2)
   uint uVar5;
   uint uVar6;
   
-  SND_DevhostString(param_1);
+  SND_DevhostString(name);
   Sys_EnterCriticalSection(CRITSECT_SOUND_LOOKUP_CACHE);
   puVar2 = &g_snd.logReverseHash[0].timestamp;
   uVar5 = 0;
   uVar3 = 0;
   uVar4 = g_snd.logReverseHash[0].timestamp;
   do {
-    if (puVar2[-1] == param_2) {
+    if (puVar2[-1] == hash) {
       uVar3 = g_snd.logTimestamp + 1;
       g_snd.logReverseHash[uVar5].timestamp = g_snd.logTimestamp;
       g_snd.logTimestamp = uVar3;
@@ -63,11 +63,11 @@ void __cdecl SND_LogRegisterString(char *param_1,uint param_2)
     puVar2 = puVar2 + 0x22;
     uVar6 = uVar5;
   } while (uVar3 < 0x80);
-  g_snd.logReverseHash[uVar6].hash = param_2;
+  g_snd.logReverseHash[uVar6].hash = hash;
   uVar3 = g_snd.logTimestamp + 1;
   g_snd.logReverseHash[uVar6].timestamp = g_snd.logTimestamp;
   g_snd.logTimestamp = uVar3;
-  Core_strcpy(g_snd.logReverseHash[uVar6].name,0x80,param_1);
+  Core_strcpy(g_snd.logReverseHash[uVar6].name,0x80,name);
 LAB_14275d931:
   Sys_LeaveCriticalSection(CRITSECT_SOUND_LOOKUP_CACHE);
   return;
@@ -81,7 +81,7 @@ LAB_14275d931:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SND_LogSkip(uint param_1,uint param_2,uint *param_3,uint *param_4)
+bool __cdecl SND_LogSkip(uint hash,uint skipCount,uint *skipHash,uint *skipTime)
 
 {
   uint uVar1;
@@ -90,16 +90,16 @@ bool __cdecl SND_LogSkip(uint param_1,uint param_2,uint *param_3,uint *param_4)
   uint *puVar4;
   uint uVar5;
   
-  uVar5 = *param_4;
+  uVar5 = *skipTime;
   uVar3 = 0;
   uVar2 = 0;
-  if (param_2 != 0) {
-    puVar4 = param_4;
+  if (skipCount != 0) {
+    puVar4 = skipTime;
     do {
-      uVar1 = *(uint *)(((longlong)param_3 - (longlong)param_4) + (longlong)puVar4);
-      if (uVar1 == param_1) {
+      uVar1 = *(uint *)(((longlong)skipHash - (longlong)skipTime) + (longlong)puVar4);
+      if (uVar1 == hash) {
         uVar5 = g_snd.logTimestamp + 1;
-        param_4[uVar3] = g_snd.logTimestamp;
+        skipTime[uVar3] = g_snd.logTimestamp;
         g_snd.logTimestamp = uVar5;
         return true;
       }
@@ -115,11 +115,11 @@ LAB_14275d9d1:
       }
       uVar2 = uVar2 + 1;
       puVar4 = puVar4 + 1;
-    } while (uVar2 < param_2);
+    } while (uVar2 < skipCount);
   }
-  param_3[uVar3] = param_1;
+  skipHash[uVar3] = hash;
   uVar5 = g_snd.logTimestamp + 1;
-  param_4[uVar3] = g_snd.logTimestamp;
+  skipTime[uVar3] = g_snd.logTimestamp;
   g_snd.logTimestamp = uVar5;
   return false;
 }
@@ -136,7 +136,7 @@ LAB_14275d9d1:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_LogMissingAliasId(uint param_1)
+void __cdecl SND_LogMissingAliasId(uint hash)
 
 {
   uint uVar1;
@@ -155,12 +155,12 @@ void __cdecl SND_LogMissingAliasId(uint param_1)
   
   uStack_10 = 0x14275d590;
   local_18 = __security_cookie ^ (ulonglong)auStackY_1228;
-  if (param_1 == 0) {
+  if (hash == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_log.cpp",0x79,
                        ASSERT_TYPE_ASSERT,"(hash != static_cast< SndStringHash >( 0 ))","%s");
   }
-  SND_DevhostMissingAlias(param_1);
+  SND_DevhostMissingAlias(hash);
   Sys_EnterCriticalSection(CRITSECT_SOUND_LOOKUP_CACHE);
   puVar4 = g_snd.logSkipMissingTimestamp;
   uVar6 = 0;
@@ -168,7 +168,7 @@ void __cdecl SND_LogMissingAliasId(uint param_1)
   uVar3 = 0;
   uVar5 = g_snd.logSkipMissingTimestamp[0];
   do {
-    if (puVar4[-0x80] == param_1) {
+    if (puVar4[-0x80] == hash) {
       uVar5 = g_snd.logTimestamp + 1;
       g_snd.logSkipMissingTimestamp[uVar7] = g_snd.logTimestamp;
       g_snd.logTimestamp = uVar5;
@@ -183,14 +183,14 @@ void __cdecl SND_LogMissingAliasId(uint param_1)
     puVar4 = puVar4 + 1;
   } while (uVar3 < 0x80);
   local_1098[0] = '\0';
-  g_snd.logSkipMissingHash[uVar7] = param_1;
+  g_snd.logSkipMissingHash[uVar7] = hash;
   uVar5 = g_snd.logTimestamp + 1;
   g_snd.logSkipMissingTimestamp[uVar7] = g_snd.logTimestamp;
   g_snd.logTimestamp = uVar5;
   Sys_EnterCriticalSection(CRITSECT_SOUND_LOOKUP_CACHE);
   puVar4 = &g_snd.logReverseHash[0].hash;
   do {
-    if (*puVar4 == param_1) {
+    if (*puVar4 == hash) {
       uVar5 = g_snd.logTimestamp + 1;
       g_snd.logReverseHash[uVar6].timestamp = g_snd.logTimestamp;
       g_snd.logTimestamp = uVar5;
@@ -223,8 +223,7 @@ LAB_14275d78d:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-DLog_RecordEvent<4096,char_const_*,char_*>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4)
+DLog_RecordEvent<4096,char_const_*,char_*>(ulong64 userId,char *name,char *<args_0>,char *<args_1>)
 
 {
   bool bVar1;
@@ -237,11 +236,11 @@ DLog_RecordEvent<4096,char_const_*,char_*>
   uStack_28 = 0x14275d32f;
   local_38 = __security_cookie ^ (ulonglong)auStack_11b8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_1198,param_1,local_1038,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_1198,userId,local_1038,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_1198,param_2);
+    bVar1 = DLog_BeginEvent(&local_1198,name);
     local_1198.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(&local_1198,param_3,param_4,false), bVar1)) &&
+    if (((bVar1) && (bVar1 = DLog_String(&local_1198,<args_0>,<args_1>,false), bVar1)) &&
        (bVar1 = DLog_RecordContext(&local_1198), bVar1)) {
       return true;
     }
@@ -257,7 +256,7 @@ DLog_RecordEvent<4096,char_const_*,char_*>
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-DLog_RecordEvent<char_const_*,char_*>(ulong64 param_1,char *param_2,char *param_3,char *param_4)
+DLog_RecordEvent<char_const_*,char_*>(ulong64 userId,char *name,char *<args_0>,char *<args_1>)
 
 {
   bool bVar1;
@@ -270,11 +269,11 @@ DLog_RecordEvent<char_const_*,char_*>(ulong64 param_1,char *param_2,char *param_
   uStack_28 = 0x14275d41f;
   local_38 = __security_cookie ^ (ulonglong)auStack_11b8;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_1198,param_1,local_1038,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_1198,userId,local_1038,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_1198,param_2);
+    bVar1 = DLog_BeginEvent(&local_1198,name);
     local_1198.autoEndEvent = true;
-    if (((bVar1) && (bVar1 = DLog_String(&local_1198,param_3,param_4,false), bVar1)) &&
+    if (((bVar1) && (bVar1 = DLog_String(&local_1198,<args_0>,<args_1>,false), bVar1)) &&
        (bVar1 = DLog_RecordContext(&local_1198), bVar1)) {
       return true;
     }
@@ -286,21 +285,21 @@ DLog_RecordEvent<char_const_*,char_*>(ulong64 param_1,char *param_2,char *param_
 // 14275D290  DLog_Event<char_const_*,char_*>  (<external>/workspace/iw8/code_source/external/dlog/src/dlog/dlog_context.h:553)
 
 bool __cdecl
-DLog_Event<char_const_*,char_*>(DLogContext *param_1,char *param_2,char *param_3,char *param_4)
+DLog_Event<char_const_*,char_*>(DLogContext *context,char *name,char *<args_0>,char *<args_1>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((bVar1) && (bVar1 = DLog_String(param_1,param_3,param_4,false), bVar1)) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((bVar1) && (bVar1 = DLog_String(context,<args_0>,<args_1>,false), bVar1)) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }

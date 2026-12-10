@@ -2,97 +2,97 @@
 
 // 1437CDD90  _tr_init  (zlib/trees.c:391)
 
-void __cdecl _tr_init(internal_state *param_1)
+void __cdecl _tr_init(internal_state *s)
 
 {
-  *(internal_state **)(param_1 + 0x2d0) = param_1 + 0x2f;
-  *(static_tree_desc_s_conflict **)(param_1 + 0x2d4) = &static_l_desc;
-  *(internal_state **)(param_1 + 0x2d6) = param_1 + 0x26c;
-  *(static_tree_desc_s_conflict **)(param_1 + 0x2da) = &static_d_desc;
-  *(internal_state **)(param_1 + 0x2dc) = param_1 + 0x2a9;
-  *(static_tree_desc_s_conflict **)(param_1 + 0x2e0) = &static_bl_desc;
-  *(undefined2 *)&param_1[0x5c4].dummy = 0;
-  param_1[0x5c5].dummy = 0;
-  init_block(param_1);
+  *(internal_state **)(s + 0x2d0) = s + 0x2f;
+  *(static_tree_desc_s_conflict **)(s + 0x2d4) = &static_l_desc;
+  *(internal_state **)(s + 0x2d6) = s + 0x26c;
+  *(static_tree_desc_s_conflict **)(s + 0x2da) = &static_d_desc;
+  *(internal_state **)(s + 0x2dc) = s + 0x2a9;
+  *(static_tree_desc_s_conflict **)(s + 0x2e0) = &static_bl_desc;
+  *(undefined2 *)&s[0x5c4].dummy = 0;
+  s[0x5c5].dummy = 0;
+  init_block(s);
   return;
 }
 
 
 // 1437CEE60  init_block  (zlib/trees.c:418)
 
-void __cdecl init_block(internal_state *param_1)
+void __cdecl init_block(internal_state *s)
 
 {
   internal_state *piVar1;
   longlong lVar2;
   
-  piVar1 = param_1 + 0x2f;
+  piVar1 = s + 0x2f;
   lVar2 = 0x11e;
   do {
     *(undefined2 *)&piVar1->dummy = 0;
     piVar1 = piVar1 + 1;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  *(undefined2 *)&param_1[0x26c].dummy = 0;
-  *(undefined2 *)&param_1[0x26d].dummy = 0;
-  *(undefined2 *)&param_1[0x26e].dummy = 0;
-  *(undefined2 *)&param_1[0x26f].dummy = 0;
-  *(undefined2 *)&param_1[0x270].dummy = 0;
-  *(undefined2 *)&param_1[0x271].dummy = 0;
-  *(undefined2 *)&param_1[0x272].dummy = 0;
-  *(undefined2 *)&param_1[0x273].dummy = 0;
-  *(undefined2 *)&param_1[0x274].dummy = 0;
-  *(undefined2 *)&param_1[0x275].dummy = 0;
-  *(undefined2 *)&param_1[0x276].dummy = 0;
-  *(undefined2 *)&param_1[0x277].dummy = 0;
-  *(undefined2 *)&param_1[0x278].dummy = 0;
-  *(undefined2 *)&param_1[0x279].dummy = 0;
-  *(undefined2 *)&param_1[0x27a].dummy = 0;
-  *(undefined2 *)&param_1[0x27b].dummy = 0;
-  *(undefined2 *)&param_1[0x27c].dummy = 0;
-  *(undefined2 *)&param_1[0x27d].dummy = 0;
-  *(undefined2 *)&param_1[0x27e].dummy = 0;
-  *(undefined2 *)&param_1[0x27f].dummy = 0;
-  *(undefined2 *)&param_1[0x280].dummy = 0;
-  *(undefined2 *)&param_1[0x281].dummy = 0;
-  *(undefined2 *)&param_1[0x282].dummy = 0;
-  *(undefined2 *)&param_1[0x283].dummy = 0;
-  *(undefined2 *)&param_1[0x284].dummy = 0;
-  *(undefined2 *)&param_1[0x285].dummy = 0;
-  *(undefined2 *)&param_1[0x286].dummy = 0;
-  *(undefined2 *)&param_1[0x287].dummy = 0;
-  *(undefined2 *)&param_1[0x288].dummy = 0;
-  *(undefined2 *)&param_1[0x289].dummy = 0;
-  *(undefined2 *)&param_1[0x2a9].dummy = 0;
-  *(undefined2 *)&param_1[0x2aa].dummy = 0;
-  *(undefined2 *)&param_1[0x2ab].dummy = 0;
-  *(undefined2 *)&param_1[0x2ac].dummy = 0;
-  *(undefined2 *)&param_1[0x2ad].dummy = 0;
-  *(undefined2 *)&param_1[0x2ae].dummy = 0;
-  *(undefined2 *)&param_1[0x2af].dummy = 0;
-  *(undefined2 *)&param_1[0x2b0].dummy = 0;
-  *(undefined2 *)&param_1[0x2b1].dummy = 0;
-  *(undefined2 *)&param_1[0x2b2].dummy = 0;
-  *(undefined2 *)&param_1[0x2b3].dummy = 0;
-  *(undefined2 *)&param_1[0x2b4].dummy = 0;
-  *(undefined2 *)&param_1[0x2b5].dummy = 0;
-  *(undefined2 *)&param_1[0x2b6].dummy = 0;
-  *(undefined2 *)&param_1[0x2b7].dummy = 0;
-  *(undefined2 *)&param_1[0x2b8].dummy = 0;
-  *(undefined2 *)&param_1[0x2b9].dummy = 0;
-  *(undefined2 *)&param_1[0x2ba].dummy = 0;
-  *(undefined2 *)&param_1[699].dummy = 0;
-  *(undefined2 *)&param_1[0x12f].dummy = 1;
-  *(undefined8 *)(param_1 + 0x5c0) = 0;
-  param_1[0x5c2].dummy = 0;
-  param_1[0x5bd].dummy = 0;
+  *(undefined2 *)&s[0x26c].dummy = 0;
+  *(undefined2 *)&s[0x26d].dummy = 0;
+  *(undefined2 *)&s[0x26e].dummy = 0;
+  *(undefined2 *)&s[0x26f].dummy = 0;
+  *(undefined2 *)&s[0x270].dummy = 0;
+  *(undefined2 *)&s[0x271].dummy = 0;
+  *(undefined2 *)&s[0x272].dummy = 0;
+  *(undefined2 *)&s[0x273].dummy = 0;
+  *(undefined2 *)&s[0x274].dummy = 0;
+  *(undefined2 *)&s[0x275].dummy = 0;
+  *(undefined2 *)&s[0x276].dummy = 0;
+  *(undefined2 *)&s[0x277].dummy = 0;
+  *(undefined2 *)&s[0x278].dummy = 0;
+  *(undefined2 *)&s[0x279].dummy = 0;
+  *(undefined2 *)&s[0x27a].dummy = 0;
+  *(undefined2 *)&s[0x27b].dummy = 0;
+  *(undefined2 *)&s[0x27c].dummy = 0;
+  *(undefined2 *)&s[0x27d].dummy = 0;
+  *(undefined2 *)&s[0x27e].dummy = 0;
+  *(undefined2 *)&s[0x27f].dummy = 0;
+  *(undefined2 *)&s[0x280].dummy = 0;
+  *(undefined2 *)&s[0x281].dummy = 0;
+  *(undefined2 *)&s[0x282].dummy = 0;
+  *(undefined2 *)&s[0x283].dummy = 0;
+  *(undefined2 *)&s[0x284].dummy = 0;
+  *(undefined2 *)&s[0x285].dummy = 0;
+  *(undefined2 *)&s[0x286].dummy = 0;
+  *(undefined2 *)&s[0x287].dummy = 0;
+  *(undefined2 *)&s[0x288].dummy = 0;
+  *(undefined2 *)&s[0x289].dummy = 0;
+  *(undefined2 *)&s[0x2a9].dummy = 0;
+  *(undefined2 *)&s[0x2aa].dummy = 0;
+  *(undefined2 *)&s[0x2ab].dummy = 0;
+  *(undefined2 *)&s[0x2ac].dummy = 0;
+  *(undefined2 *)&s[0x2ad].dummy = 0;
+  *(undefined2 *)&s[0x2ae].dummy = 0;
+  *(undefined2 *)&s[0x2af].dummy = 0;
+  *(undefined2 *)&s[0x2b0].dummy = 0;
+  *(undefined2 *)&s[0x2b1].dummy = 0;
+  *(undefined2 *)&s[0x2b2].dummy = 0;
+  *(undefined2 *)&s[0x2b3].dummy = 0;
+  *(undefined2 *)&s[0x2b4].dummy = 0;
+  *(undefined2 *)&s[0x2b5].dummy = 0;
+  *(undefined2 *)&s[0x2b6].dummy = 0;
+  *(undefined2 *)&s[0x2b7].dummy = 0;
+  *(undefined2 *)&s[0x2b8].dummy = 0;
+  *(undefined2 *)&s[0x2b9].dummy = 0;
+  *(undefined2 *)&s[0x2ba].dummy = 0;
+  *(undefined2 *)&s[699].dummy = 0;
+  *(undefined2 *)&s[0x12f].dummy = 1;
+  *(undefined8 *)(s + 0x5c0) = 0;
+  s[0x5c2].dummy = 0;
+  s[0x5bd].dummy = 0;
   return;
 }
 
 
 // 1437CF0A0  pqdownheap  (zlib/trees.c:464)
 
-void __cdecl pqdownheap(internal_state *param_1,ct_data_s *param_2,int param_3)
+void __cdecl pqdownheap(internal_state *s,ct_data_s *tree,int k)
 
 {
   int iVar1;
@@ -102,54 +102,52 @@ void __cdecl pqdownheap(internal_state *param_1,ct_data_s *param_2,int param_3)
   longlong lVar5;
   bool bVar6;
   
-  iVar1 = param_1[0x527].dummy;
-  lVar5 = (longlong)param_3;
-  iVar2 = param_1[lVar5 + 0x2ea].dummy;
-  iVar3 = param_3 * 2;
+  iVar1 = s[0x527].dummy;
+  lVar5 = (longlong)k;
+  iVar2 = s[lVar5 + 0x2ea].dummy;
+  iVar3 = k * 2;
   bVar6 = SBORROW4(iVar3,iVar1);
   iVar4 = iVar3 - iVar1;
   if (iVar1 < iVar3) {
-    param_1[lVar5 + 0x2ea].dummy = iVar2;
+    s[lVar5 + 0x2ea].dummy = iVar2;
     return;
   }
   while( true ) {
     if (bVar6 != iVar4 < 0) {
-      if ((param_2[param_1[(longlong)iVar3 + 0x2eb].dummy].fc.freq <
-           param_2[param_1[(longlong)iVar3 + 0x2ea].dummy].fc.freq) ||
-         ((param_2[param_1[(longlong)iVar3 + 0x2eb].dummy].fc.freq ==
-           param_2[param_1[(longlong)iVar3 + 0x2ea].dummy].fc.freq &&
-          (*(byte *)((longlong)&param_1[0x529].dummy +
-                    (longlong)param_1[(longlong)iVar3 + 0x2eb].dummy) <=
-           *(byte *)((longlong)&param_1[0x529].dummy +
-                    (longlong)param_1[(longlong)iVar3 + 0x2ea].dummy))))) {
+      if ((tree[s[(longlong)iVar3 + 0x2eb].dummy].fc.freq <
+           tree[s[(longlong)iVar3 + 0x2ea].dummy].fc.freq) ||
+         ((tree[s[(longlong)iVar3 + 0x2eb].dummy].fc.freq ==
+           tree[s[(longlong)iVar3 + 0x2ea].dummy].fc.freq &&
+          (*(byte *)((longlong)&s[0x529].dummy + (longlong)s[(longlong)iVar3 + 0x2eb].dummy) <=
+           *(byte *)((longlong)&s[0x529].dummy + (longlong)s[(longlong)iVar3 + 0x2ea].dummy))))) {
         iVar3 = iVar3 + 1;
       }
     }
-    iVar1 = param_1[(longlong)iVar3 + 0x2ea].dummy;
+    iVar1 = s[(longlong)iVar3 + 0x2ea].dummy;
     iVar4 = (int)lVar5;
-    if ((param_2[iVar2].fc.freq < param_2[iVar1].fc.freq) ||
-       ((param_2[iVar2].fc.freq == param_2[iVar1].fc.freq &&
-        (*(byte *)((longlong)&param_1[0x529].dummy + (longlong)iVar2) <=
-         *(byte *)((longlong)&param_1[0x529].dummy + (longlong)iVar1))))) break;
+    if ((tree[iVar2].fc.freq < tree[iVar1].fc.freq) ||
+       ((tree[iVar2].fc.freq == tree[iVar1].fc.freq &&
+        (*(byte *)((longlong)&s[0x529].dummy + (longlong)iVar2) <=
+         *(byte *)((longlong)&s[0x529].dummy + (longlong)iVar1))))) break;
     lVar5 = (longlong)iVar3;
     iVar3 = iVar3 * 2;
-    param_1[(longlong)iVar4 + 0x2ea].dummy = iVar1;
-    iVar1 = param_1[0x527].dummy;
+    s[(longlong)iVar4 + 0x2ea].dummy = iVar1;
+    iVar1 = s[0x527].dummy;
     bVar6 = SBORROW4(iVar3,iVar1);
     iVar4 = iVar3 - iVar1;
     if (iVar1 < iVar3) {
-      param_1[lVar5 + 0x2ea].dummy = iVar2;
+      s[lVar5 + 0x2ea].dummy = iVar2;
       return;
     }
   }
-  param_1[(longlong)iVar4 + 0x2ea].dummy = iVar2;
+  s[(longlong)iVar4 + 0x2ea].dummy = iVar2;
   return;
 }
 
 
 // 1437CEA20  gen_bitlen  (zlib/trees.c:498)
 
-void __cdecl gen_bitlen(internal_state *param_1,tree_desc_s *param_2)
+void __cdecl gen_bitlen(internal_state *s,tree_desc_s *desc)
 
 {
   short *psVar1;
@@ -177,27 +175,27 @@ void __cdecl gen_bitlen(internal_state *param_1,tree_desc_s *param_2)
   int iVar23;
   longlong lVar24;
   
-  psVar8 = param_2->stat_desc;
-  pcVar9 = param_2->dyn_tree;
-  iVar4 = param_2->max_code;
+  psVar8 = desc->stat_desc;
+  pcVar9 = desc->dyn_tree;
+  iVar4 = desc->max_code;
   lVar24 = *(longlong *)psVar8;
   iVar23 = 0;
   lVar10 = *(longlong *)(psVar8 + 2);
   iVar5 = psVar8[4].dummy;
   iVar6 = psVar8[6].dummy;
   uVar22 = (ulonglong)iVar6;
-  piVar19 = param_1 + 0x2e2;
+  piVar19 = s + 0x2e2;
   for (lVar16 = 0x10; lVar16 != 0; lVar16 = lVar16 + -1) {
     *(undefined2 *)&piVar19->dummy = 0;
     piVar19 = (internal_state *)((longlong)&piVar19->dummy + 2);
   }
-  pcVar9[param_1[(longlong)param_1[0x528].dummy + 0x2ea].dummy].dl.dad = 0;
-  iVar12 = param_1[0x528].dummy + 1;
+  pcVar9[s[(longlong)s[0x528].dummy + 0x2ea].dummy].dl.dad = 0;
+  iVar12 = s[0x528].dummy + 1;
   lVar16 = (longlong)iVar12;
   if (lVar16 < 0x23d) {
     lVar20 = 0x23d - lVar16;
     iVar18 = (int)lVar20;
-    piVar19 = param_1 + lVar16 + 0x2ea;
+    piVar19 = s + lVar16 + 0x2ea;
     do {
       iVar7 = piVar19->dummy;
       lVar16 = (longlong)iVar7;
@@ -212,17 +210,16 @@ void __cdecl gen_bitlen(internal_state *param_1,tree_desc_s *param_2)
       pcVar9[lVar16].dl.dad = (ushort)iVar11;
       if (iVar7 <= iVar4) {
         iVar14 = 0;
-        psVar1 = (short *)((longlong)&param_1[0x2e2].dummy + (longlong)iVar11 * 2);
+        psVar1 = (short *)((longlong)&s[0x2e2].dummy + (longlong)iVar11 * 2);
         *psVar1 = *psVar1 + 1;
         if (iVar5 <= iVar7) {
           iVar14 = *(int *)(lVar10 + (longlong)(iVar7 - iVar5) * 4);
         }
         uVar2 = pcVar9[lVar16].fc.freq;
-        param_1[0x5c0].dummy = param_1[0x5c0].dummy + (iVar11 + iVar14) * (uint)uVar2;
+        s[0x5c0].dummy = s[0x5c0].dummy + (iVar11 + iVar14) * (uint)uVar2;
         if (lVar24 != 0) {
-          param_1[0x5c1].dummy =
-               param_1[0x5c1].dummy +
-               ((uint)*(ushort *)(lVar16 * 4 + 2 + lVar24) + iVar14) * (uint)uVar2;
+          s[0x5c1].dummy =
+               s[0x5c1].dummy + ((uint)*(ushort *)(lVar16 * 4 + 2 + lVar24) + iVar14) * (uint)uVar2;
         }
       }
       piVar19 = piVar19 + 1;
@@ -231,37 +228,37 @@ void __cdecl gen_bitlen(internal_state *param_1,tree_desc_s *param_2)
     if (iVar23 != 0) {
       do {
         uVar17 = (ulonglong)(int)(iVar6 - 1U);
-        sVar3 = *(short *)((longlong)&param_1[0x2e2].dummy + uVar17 * 2);
+        sVar3 = *(short *)((longlong)&s[0x2e2].dummy + uVar17 * 2);
         uVar15 = iVar6 - 1U;
         while (sVar3 == 0) {
           uVar15 = (int)uVar17 - 1;
           uVar17 = (ulonglong)uVar15;
-          sVar3 = *(short *)((longlong)&param_1[0x2e2].dummy + (longlong)(int)uVar15 * 2);
+          sVar3 = *(short *)((longlong)&s[0x2e2].dummy + (longlong)(int)uVar15 * 2);
         }
         iVar23 = iVar23 + -2;
-        psVar1 = (short *)((longlong)&param_1[0x2e2].dummy + (longlong)(int)uVar15 * 2);
+        psVar1 = (short *)((longlong)&s[0x2e2].dummy + (longlong)(int)uVar15 * 2);
         *psVar1 = *psVar1 + -1;
-        psVar1 = (short *)((longlong)&param_1[0x2e2].dummy + (longlong)(int)uVar15 * 2 + 2);
+        psVar1 = (short *)((longlong)&s[0x2e2].dummy + (longlong)(int)uVar15 * 2 + 2);
         *psVar1 = *psVar1 + 2;
-        psVar1 = (short *)((longlong)&param_1[0x2e2].dummy + uVar22 * 2);
+        psVar1 = (short *)((longlong)&s[0x2e2].dummy + uVar22 * 2);
         *psVar1 = *psVar1 + -1;
       } while (0 < iVar23);
       if (iVar6 != 0) {
         lVar24 = (longlong)(iVar12 + iVar18);
         do {
           uVar21 = (uint)uVar22;
-          uVar2 = *(ushort *)((longlong)&param_1[0x2e2].dummy + (longlong)(int)uVar21 * 2);
+          uVar2 = *(ushort *)((longlong)&s[0x2e2].dummy + (longlong)(int)uVar21 * 2);
           uVar15 = (uint)uVar2;
           if (uVar2 != 0) {
-            piVar19 = param_1 + lVar24 + 0x2ea;
+            piVar19 = s + lVar24 + 0x2ea;
             do {
               iVar5 = piVar19[-1].dummy;
               piVar19 = piVar19 + -1;
               lVar24 = lVar24 + -1;
               if (iVar5 <= iVar4) {
                 if (pcVar9[iVar5].dl.dad != uVar21) {
-                  param_1[0x5c0].dummy =
-                       param_1[0x5c0].dummy +
+                  s[0x5c0].dummy =
+                       s[0x5c0].dummy +
                        (uVar21 - pcVar9[iVar5].dl.dad) * (uint)pcVar9[iVar5].fc.freq;
                   pcVar9[iVar5].dl.dad = (ushort)uVar22;
                 }
@@ -283,7 +280,7 @@ void __cdecl gen_bitlen(internal_state *param_1,tree_desc_s *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl gen_codes(ct_data_s *param_1,int param_2,ushort *param_3)
+void __cdecl gen_codes(ct_data_s *tree,int max_code,ushort *bl_count)
 
 {
   uint uVar1;
@@ -309,26 +306,26 @@ void __cdecl gen_codes(ct_data_s *param_1,int param_2,ushort *param_3)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_38;
-  auStack_38[1] = *param_3 * 2;
-  auStack_38[2] = (param_3[1] + *param_3 * 2) * 2;
-  auStack_38[3] = (param_3[2] + auStack_38[2]) * 2;
-  local_30 = (param_3[3] + auStack_38[3]) * 2;
-  local_2e = (param_3[4] + local_30) * 2;
-  local_2c = (param_3[5] + local_2e) * 2;
-  local_2a = (param_3[6] + local_2c) * 2;
-  local_28 = (param_3[7] + local_2a) * 2;
-  local_26 = (param_3[8] + local_28) * 2;
-  local_24 = (param_3[9] + local_26) * 2;
-  local_22 = (param_3[10] + local_24) * 2;
-  local_20 = (param_3[0xb] + local_22) * 2;
-  local_1e = (param_3[0xc] + local_20) * 2;
-  local_1c = (param_3[0xd] + local_1e) * 2;
-  local_1a = (param_3[0xe] + local_1c) * 2;
-  if (-1 < param_2) {
+  auStack_38[1] = *bl_count * 2;
+  auStack_38[2] = (bl_count[1] + *bl_count * 2) * 2;
+  auStack_38[3] = (bl_count[2] + auStack_38[2]) * 2;
+  local_30 = (bl_count[3] + auStack_38[3]) * 2;
+  local_2e = (bl_count[4] + local_30) * 2;
+  local_2c = (bl_count[5] + local_2e) * 2;
+  local_2a = (bl_count[6] + local_2c) * 2;
+  local_28 = (bl_count[7] + local_2a) * 2;
+  local_26 = (bl_count[8] + local_28) * 2;
+  local_24 = (bl_count[9] + local_26) * 2;
+  local_22 = (bl_count[10] + local_24) * 2;
+  local_20 = (bl_count[0xb] + local_22) * 2;
+  local_1e = (bl_count[0xc] + local_20) * 2;
+  local_1c = (bl_count[0xd] + local_1e) * 2;
+  local_1a = (bl_count[0xe] + local_1c) * 2;
+  if (-1 < max_code) {
     lVar7 = 0;
     do {
-      uVar5 = (ulonglong)param_1[lVar7].dl.dad;
-      if (param_1[lVar7].dl.dad != 0) {
+      uVar5 = (ulonglong)tree[lVar7].dl.dad;
+      if (tree[lVar7].dl.dad != 0) {
         uVar6 = (uint)auStack_38[uVar5];
         auStack_38[uVar5] = auStack_38[uVar5] + 1;
         uVar1 = 0;
@@ -340,10 +337,10 @@ void __cdecl gen_codes(ct_data_s *param_1,int param_2,ushort *param_3)
           uVar6 = uVar6 >> 1;
           uVar1 = (uVar2 | uVar3) * 2;
         } while (0 < (int)uVar4);
-        param_1[lVar7].fc.freq = (ushort)uVar2 | (ushort)uVar3;
+        tree[lVar7].fc.freq = (ushort)uVar2 | (ushort)uVar3;
       }
       lVar7 = lVar7 + 1;
-    } while (lVar7 <= param_2);
+    } while (lVar7 <= max_code);
   }
   return;
 }
@@ -351,125 +348,125 @@ void __cdecl gen_codes(ct_data_s *param_1,int param_2,ushort *param_3)
 
 // 1437CE1B0  build_tree  (zlib/trees.c:627)
 
-void __cdecl build_tree(internal_state *param_1,tree_desc_s *param_2)
+void __cdecl build_tree(internal_state *s,tree_desc_s *desc)
 
 {
   byte bVar1;
-  ct_data_s *pcVar2;
-  int iVar3;
-  longlong lVar4;
-  int iVar5;
-  internal_state *piVar6;
-  byte bVar7;
-  ulonglong uVar8;
-  longlong lVar9;
+  ct_data_s *tree;
+  int iVar2;
+  longlong lVar3;
+  int iVar4;
+  internal_state *s_00;
+  byte bVar5;
+  ulonglong uVar6;
+  longlong lVar7;
+  int iVar8;
+  ulonglong uVar9;
+  int max_code;
   int iVar10;
-  ulonglong uVar11;
-  int iVar12;
-  int iVar13;
   
-  pcVar2 = param_2->dyn_tree;
-  iVar12 = -1;
-  iVar13 = 0;
-  uVar8 = 0;
-  iVar5 = param_2->stat_desc[5].dummy;
-  uVar11 = (ulonglong)iVar5;
-  lVar9 = *(longlong *)param_2->stat_desc;
-  param_1[0x527].dummy = 0;
-  param_1[0x528].dummy = 0x23d;
-  iVar3 = iVar12;
-  if (0 < iVar5) {
+  tree = desc->dyn_tree;
+  max_code = -1;
+  iVar10 = 0;
+  uVar6 = 0;
+  iVar4 = desc->stat_desc[5].dummy;
+  uVar9 = (ulonglong)iVar4;
+  lVar7 = *(longlong *)desc->stat_desc;
+  s[0x527].dummy = 0;
+  s[0x528].dummy = 0x23d;
+  iVar2 = max_code;
+  if (0 < iVar4) {
     do {
-      if (pcVar2[uVar8].fc.freq == 0) {
-        pcVar2[uVar8].dl.dad = 0;
+      if (tree[uVar6].fc.freq == 0) {
+        tree[uVar6].dl.dad = 0;
       }
       else {
-        iVar5 = param_1[0x527].dummy;
-        param_1[0x527].dummy = iVar5 + 1;
-        param_1[(longlong)iVar5 + 0x2eb].dummy = iVar13;
-        *(undefined1 *)((longlong)&param_1[0x529].dummy + uVar8) = 0;
-        iVar12 = iVar13;
+        iVar4 = s[0x527].dummy;
+        s[0x527].dummy = iVar4 + 1;
+        s[(longlong)iVar4 + 0x2eb].dummy = iVar10;
+        *(undefined1 *)((longlong)&s[0x529].dummy + uVar6) = 0;
+        max_code = iVar10;
       }
-      iVar13 = iVar13 + 1;
-      uVar8 = uVar8 + 1;
-    } while ((longlong)uVar8 < (longlong)uVar11);
-    uVar8 = (ulonglong)(uint)param_1[0x527].dummy;
-    iVar3 = iVar12;
-    if (1 < param_1[0x527].dummy) goto LAB_1437ce2a8;
+      iVar10 = iVar10 + 1;
+      uVar6 = uVar6 + 1;
+    } while ((longlong)uVar6 < (longlong)uVar9);
+    uVar6 = (ulonglong)(uint)s[0x527].dummy;
+    iVar2 = max_code;
+    if (1 < s[0x527].dummy) goto LAB_1437ce2a8;
   }
   do {
-    iVar5 = iVar3 + 1;
-    iVar12 = iVar3 + 1;
-    if (1 < iVar3) {
-      iVar5 = 0;
-      iVar12 = iVar3;
+    iVar4 = iVar2 + 1;
+    max_code = iVar2 + 1;
+    if (1 < iVar2) {
+      iVar4 = 0;
+      max_code = iVar2;
     }
-    param_1[0x527].dummy = (int)uVar8 + 1;
-    param_1[(longlong)(int)uVar8 + 0x2eb].dummy = iVar5;
-    lVar4 = (longlong)iVar5;
-    pcVar2[lVar4].fc.freq = 1;
-    *(undefined1 *)((longlong)&param_1[0x529].dummy + lVar4) = 0;
-    param_1[0x5c0].dummy = param_1[0x5c0].dummy + -1;
-    if (lVar9 != 0) {
-      param_1[0x5c1].dummy = param_1[0x5c1].dummy - (uint)*(ushort *)(lVar9 + 2 + lVar4 * 4);
+    s[0x527].dummy = (int)uVar6 + 1;
+    s[(longlong)(int)uVar6 + 0x2eb].dummy = iVar4;
+    lVar3 = (longlong)iVar4;
+    tree[lVar3].fc.freq = 1;
+    *(undefined1 *)((longlong)&s[0x529].dummy + lVar3) = 0;
+    s[0x5c0].dummy = s[0x5c0].dummy + -1;
+    if (lVar7 != 0) {
+      s[0x5c1].dummy = s[0x5c1].dummy - (uint)*(ushort *)(lVar7 + 2 + lVar3 * 4);
     }
-    uVar8 = (ulonglong)(uint)param_1[0x527].dummy;
-    iVar3 = iVar12;
-  } while (param_1[0x527].dummy < 2);
+    uVar6 = (ulonglong)(uint)s[0x527].dummy;
+    iVar2 = max_code;
+  } while (s[0x527].dummy < 2);
 LAB_1437ce2a8:
-  param_2->max_code = iVar12;
-  iVar5 = param_1[0x527].dummy;
-  iVar3 = iVar5 / 2;
-  if (0 < iVar3) {
+  desc->max_code = max_code;
+  iVar4 = s[0x527].dummy;
+  iVar2 = iVar4 / 2;
+  if (0 < iVar2) {
     do {
-      pqdownheap(param_1,pcVar2,iVar3);
-      iVar3 = iVar3 + -1;
-    } while (0 < iVar3);
-    iVar5 = param_1[0x527].dummy;
+      pqdownheap(s,tree,iVar2);
+      iVar2 = iVar2 + -1;
+    } while (0 < iVar2);
+    iVar4 = s[0x527].dummy;
   }
   do {
-    iVar3 = param_1[0x2eb].dummy;
-    lVar4 = (longlong)iVar3;
-    iVar13 = param_1[(longlong)iVar5 + 0x2ea].dummy;
-    param_1[0x527].dummy = iVar5 + -1;
-    param_1[0x2eb].dummy = iVar13;
-    pqdownheap(param_1,pcVar2,1);
-    iVar5 = param_1[0x2eb].dummy;
-    lVar9 = (longlong)iVar5;
-    iVar13 = param_1[0x528].dummy;
-    iVar10 = (int)uVar11;
-    param_1[0x528].dummy = iVar13 + -1;
-    param_1[(longlong)iVar13 + 0x2e9].dummy = iVar3;
-    iVar3 = param_1[0x528].dummy;
-    param_1[0x528].dummy = iVar3 + -1;
-    param_1[(longlong)iVar3 + 0x2e9].dummy = iVar5;
-    pcVar2[iVar10].fc.freq = pcVar2[lVar9].fc.freq + pcVar2[lVar4].fc.freq;
-    bVar1 = *(byte *)((longlong)&param_1[0x529].dummy + lVar9);
-    bVar7 = *(byte *)((longlong)&param_1[0x529].dummy + lVar4);
-    if (bVar7 < bVar1) {
-      bVar7 = bVar1;
+    iVar2 = s[0x2eb].dummy;
+    lVar3 = (longlong)iVar2;
+    iVar10 = s[(longlong)iVar4 + 0x2ea].dummy;
+    s[0x527].dummy = iVar4 + -1;
+    s[0x2eb].dummy = iVar10;
+    pqdownheap(s,tree,1);
+    iVar4 = s[0x2eb].dummy;
+    lVar7 = (longlong)iVar4;
+    iVar10 = s[0x528].dummy;
+    iVar8 = (int)uVar9;
+    s[0x528].dummy = iVar10 + -1;
+    s[(longlong)iVar10 + 0x2e9].dummy = iVar2;
+    iVar2 = s[0x528].dummy;
+    s[0x528].dummy = iVar2 + -1;
+    s[(longlong)iVar2 + 0x2e9].dummy = iVar4;
+    tree[iVar8].fc.freq = tree[lVar7].fc.freq + tree[lVar3].fc.freq;
+    bVar1 = *(byte *)((longlong)&s[0x529].dummy + lVar7);
+    bVar5 = *(byte *)((longlong)&s[0x529].dummy + lVar3);
+    if (bVar5 < bVar1) {
+      bVar5 = bVar1;
     }
-    *(byte *)((longlong)&param_1[0x529].dummy + (longlong)iVar10) = bVar7 + 1;
-    pcVar2[lVar9].dl.dad = (ushort)uVar11;
-    pcVar2[lVar4].dl.dad = (ushort)uVar11;
-    uVar11 = (ulonglong)(iVar10 + 1);
-    param_1[0x2eb].dummy = iVar10;
-    piVar6 = param_1;
-    pqdownheap(param_1,pcVar2,1);
-    iVar5 = param_1[0x527].dummy;
-  } while (1 < iVar5);
-  iVar5 = param_1[0x528].dummy;
-  param_1[0x528].dummy = iVar5 + -1;
-  param_1[(longlong)iVar5 + 0x2e9].dummy = param_1[0x2eb].dummy;
-  gen_bitlen(piVar6,param_2);
-  gen_codes(pcVar2,iVar12,(ushort *)(param_1 + 0x2e2));
+    *(byte *)((longlong)&s[0x529].dummy + (longlong)iVar8) = bVar5 + 1;
+    tree[lVar7].dl.dad = (ushort)uVar9;
+    tree[lVar3].dl.dad = (ushort)uVar9;
+    uVar9 = (ulonglong)(iVar8 + 1);
+    s[0x2eb].dummy = iVar8;
+    s_00 = s;
+    pqdownheap(s,tree,1);
+    iVar4 = s[0x527].dummy;
+  } while (1 < iVar4);
+  iVar4 = s[0x528].dummy;
+  s[0x528].dummy = iVar4 + -1;
+  s[(longlong)iVar4 + 0x2e9].dummy = s[0x2eb].dummy;
+  gen_bitlen(s_00,desc);
+  gen_codes(tree,max_code,(ushort *)(s + 0x2e2));
   return;
 }
 
 
 // 1437CF1D0  scan_tree  (zlib/trees.c:716)
 
-void __cdecl scan_tree(internal_state *param_1,ct_data_s *param_2,int param_3)
+void __cdecl scan_tree(internal_state *s,ct_data_s *tree,int max_code)
 
 {
   ushort uVar1;
@@ -483,17 +480,17 @@ void __cdecl scan_tree(internal_state *param_1,ct_data_s *param_2,int param_3)
   int iVar9;
   uint uVar10;
   
-  uVar1 = (param_2->dl).dad;
+  uVar1 = (tree->dl).dad;
   iVar9 = 0;
   uVar5 = 0xffffffff;
-  param_2[(longlong)param_3 + 1].dl.dad = 0xffff;
-  if (-1 < param_3) {
+  tree[(longlong)max_code + 1].dl.dad = 0xffff;
+  if (-1 < max_code) {
     iVar8 = 0x8a;
     if (uVar1 != 0) {
       iVar8 = 7;
     }
-    p<Var7 = &param_2[1].dl;
-    lVar6 = (longlong)param_3 + 1;
+    p<Var7 = &tree[1].dl;
+    lVar6 = (longlong)max_code + 1;
     iVar3 = (uVar1 != 0) + 3;
     do {
       iVar9 = iVar9 + 1;
@@ -502,23 +499,23 @@ void __cdecl scan_tree(internal_state *param_1,ct_data_s *param_2,int param_3)
       uVar10 = (uint)uVar2;
       if ((iVar8 <= iVar9) || (uVar4 != uVar10)) {
         if (iVar9 < iVar3) {
-          *(short *)&param_1[(ulonglong)uVar1 + 0x2a9].dummy =
-               (short)param_1[(ulonglong)uVar1 + 0x2a9].dummy + (short)iVar9;
+          *(short *)&s[(ulonglong)uVar1 + 0x2a9].dummy =
+               (short)s[(ulonglong)uVar1 + 0x2a9].dummy + (short)iVar9;
         }
         else if (uVar4 == 0) {
           if (iVar9 < 0xb) {
-            *(short *)&param_1[0x2ba].dummy = (short)param_1[0x2ba].dummy + 1;
+            *(short *)&s[0x2ba].dummy = (short)s[0x2ba].dummy + 1;
           }
           else {
-            *(short *)&param_1[699].dummy = (short)param_1[699].dummy + 1;
+            *(short *)&s[699].dummy = (short)s[699].dummy + 1;
           }
         }
         else {
           if (uVar4 != uVar5) {
-            *(short *)&param_1[(ulonglong)uVar1 + 0x2a9].dummy =
-                 (short)param_1[(ulonglong)uVar1 + 0x2a9].dummy + 1;
+            *(short *)&s[(ulonglong)uVar1 + 0x2a9].dummy =
+                 (short)s[(ulonglong)uVar1 + 0x2a9].dummy + 1;
           }
-          *(short *)&param_1[0x2b9].dummy = (short)param_1[0x2b9].dummy + 1;
+          *(short *)&s[0x2b9].dummy = (short)s[0x2b9].dummy + 1;
         }
         iVar9 = 0;
         uVar5 = uVar4;
@@ -548,7 +545,7 @@ void __cdecl scan_tree(internal_state *param_1,ct_data_s *param_2,int param_3)
 
 // 1437CF650  send_tree  (zlib/trees.c:761)
 
-void __cdecl send_tree(internal_state *param_1,ct_data_s *param_2,int param_3)
+void __cdecl send_tree(internal_state *s,ct_data_s *tree,int max_code)
 
 {
   ushort uVar1;
@@ -567,16 +564,16 @@ void __cdecl send_tree(internal_state *param_1,ct_data_s *param_2,int param_3)
   longlong lVar14;
   <unnamed_type_dl> *p<Var15;
   
-  if (-1 < param_3) {
-    uVar11 = (param_2->dl).dad;
+  if (-1 < max_code) {
+    uVar11 = (tree->dl).dad;
     iVar5 = 0;
     uVar13 = 0xffffffff;
     iVar6 = 0x8a;
     if (uVar11 != 0) {
       iVar6 = 7;
     }
-    p<Var15 = &param_2[1].dl;
-    lVar14 = (longlong)param_3 + 1;
+    p<Var15 = &tree[1].dl;
+    lVar14 = (longlong)max_code + 1;
     iVar4 = (uVar11 != 0) + 3;
     do {
       iVar12 = iVar5 + 1;
@@ -586,177 +583,177 @@ void __cdecl send_tree(internal_state *param_1,ct_data_s *param_2,int param_3)
       if ((iVar6 <= iVar12) || (uVar7 != uVar8)) {
         if (iVar12 < iVar4) {
           do {
-            iVar6 = param_1[0x5c5].dummy;
-            uVar2 = (ushort)param_1[(ulonglong)uVar11 + 0x2a9].dummy;
-            uVar10 = *(ushort *)((longlong)&param_1[(ulonglong)uVar11 + 0x2a9].dummy + 2);
-            uVar9 = uVar2 << ((byte)iVar6 & 0x1f) | (ushort)param_1[0x5c4].dummy;
+            iVar6 = s[0x5c5].dummy;
+            uVar2 = (ushort)s[(ulonglong)uVar11 + 0x2a9].dummy;
+            uVar10 = *(ushort *)((longlong)&s[(ulonglong)uVar11 + 0x2a9].dummy + 2);
+            uVar9 = uVar2 << ((byte)iVar6 & 0x1f) | (ushort)s[0x5c4].dummy;
             if ((int)(0x10 - (uint)uVar10) < iVar6) {
-              lVar3 = *(longlong *)(param_1 + 4);
-              *(ushort *)&param_1[0x5c4].dummy = uVar9;
-              *(char *)((ulonglong)(uint)param_1[10].dummy + lVar3) = (char)uVar9;
-              param_1[10].dummy = param_1[10].dummy + 1;
-              *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-                   *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-              param_1[10].dummy = param_1[10].dummy + 1;
-              uVar9 = uVar2 >> (0x10U - (char)param_1[0x5c5].dummy & 0x1f);
-              iVar6 = param_1[0x5c5].dummy + -0x10 + (uint)uVar10;
+              lVar3 = *(longlong *)(s + 4);
+              *(ushort *)&s[0x5c4].dummy = uVar9;
+              *(char *)((ulonglong)(uint)s[10].dummy + lVar3) = (char)uVar9;
+              s[10].dummy = s[10].dummy + 1;
+              *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+                   *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+              s[10].dummy = s[10].dummy + 1;
+              uVar9 = uVar2 >> (0x10U - (char)s[0x5c5].dummy & 0x1f);
+              iVar6 = s[0x5c5].dummy + -0x10 + (uint)uVar10;
             }
             else {
               iVar6 = iVar6 + (uint)uVar10;
             }
-            param_1[0x5c5].dummy = iVar6;
-            *(ushort *)&param_1[0x5c4].dummy = uVar9;
+            s[0x5c5].dummy = iVar6;
+            *(ushort *)&s[0x5c4].dummy = uVar9;
             iVar12 = iVar12 + -1;
           } while (iVar12 != 0);
         }
         else {
           if (uVar7 == 0) {
-            iVar6 = param_1[0x5c5].dummy;
+            iVar6 = s[0x5c5].dummy;
             if (iVar12 < 0xb) {
-              uVar11 = (ushort)param_1[0x2ba].dummy;
-              uVar2 = *(ushort *)((longlong)&param_1[0x2ba].dummy + 2);
-              uVar10 = uVar11 << ((byte)iVar6 & 0x1f) | (ushort)param_1[0x5c4].dummy;
+              uVar11 = (ushort)s[0x2ba].dummy;
+              uVar2 = *(ushort *)((longlong)&s[0x2ba].dummy + 2);
+              uVar10 = uVar11 << ((byte)iVar6 & 0x1f) | (ushort)s[0x5c4].dummy;
               if ((int)(0x10 - (uint)uVar2) < iVar6) {
-                lVar3 = *(longlong *)(param_1 + 4);
-                *(ushort *)&param_1[0x5c4].dummy = uVar10;
-                *(char *)((ulonglong)(uint)param_1[10].dummy + lVar3) = (char)uVar10;
-                param_1[10].dummy = param_1[10].dummy + 1;
-                *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-                     *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-                param_1[10].dummy = param_1[10].dummy + 1;
-                uVar10 = uVar11 >> (0x10U - (char)param_1[0x5c5].dummy & 0x1f);
-                iVar6 = param_1[0x5c5].dummy + -0x10 + (uint)uVar2;
+                lVar3 = *(longlong *)(s + 4);
+                *(ushort *)&s[0x5c4].dummy = uVar10;
+                *(char *)((ulonglong)(uint)s[10].dummy + lVar3) = (char)uVar10;
+                s[10].dummy = s[10].dummy + 1;
+                *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+                     *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+                s[10].dummy = s[10].dummy + 1;
+                uVar10 = uVar11 >> (0x10U - (char)s[0x5c5].dummy & 0x1f);
+                iVar6 = s[0x5c5].dummy + -0x10 + (uint)uVar2;
               }
               else {
                 iVar6 = iVar6 + (uint)uVar2;
               }
-              param_1[0x5c5].dummy = iVar6;
+              s[0x5c5].dummy = iVar6;
               uVar11 = (short)iVar12 - 3;
-              *(ushort *)&param_1[0x5c4].dummy = uVar10;
-              iVar6 = param_1[0x5c5].dummy;
+              *(ushort *)&s[0x5c4].dummy = uVar10;
+              iVar6 = s[0x5c5].dummy;
               if (iVar6 < 0xe) {
                 iVar5 = iVar6 + 3;
                 goto LAB_1437cf91e;
               }
-              lVar3 = *(longlong *)(param_1 + 4);
+              lVar3 = *(longlong *)(s + 4);
               uVar10 = uVar11 << ((byte)iVar6 & 0x1f) | uVar10;
-              *(ushort *)&param_1[0x5c4].dummy = uVar10;
-              *(char *)((ulonglong)(uint)param_1[10].dummy + lVar3) = (char)uVar10;
-              param_1[10].dummy = param_1[10].dummy + 1;
-              *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-                   *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-              iVar6 = param_1[0x5c5].dummy;
-              param_1[10].dummy = param_1[10].dummy + 1;
-              param_1[0x5c5].dummy = param_1[0x5c5].dummy + -0xd;
+              *(ushort *)&s[0x5c4].dummy = uVar10;
+              *(char *)((ulonglong)(uint)s[10].dummy + lVar3) = (char)uVar10;
+              s[10].dummy = s[10].dummy + 1;
+              *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+                   *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+              iVar6 = s[0x5c5].dummy;
+              s[10].dummy = s[10].dummy + 1;
+              s[0x5c5].dummy = s[0x5c5].dummy + -0xd;
               uVar11 = uVar11 >> (0x10U - (char)(short)iVar6 & 0x1f);
             }
             else {
-              uVar11 = (ushort)param_1[699].dummy;
-              uVar2 = *(ushort *)((longlong)&param_1[699].dummy + 2);
-              uVar10 = uVar11 << ((byte)iVar6 & 0x1f) | (ushort)param_1[0x5c4].dummy;
+              uVar11 = (ushort)s[699].dummy;
+              uVar2 = *(ushort *)((longlong)&s[699].dummy + 2);
+              uVar10 = uVar11 << ((byte)iVar6 & 0x1f) | (ushort)s[0x5c4].dummy;
               if ((int)(0x10 - (uint)uVar2) < iVar6) {
-                lVar3 = *(longlong *)(param_1 + 4);
-                *(ushort *)&param_1[0x5c4].dummy = uVar10;
-                *(char *)((ulonglong)(uint)param_1[10].dummy + lVar3) = (char)uVar10;
-                param_1[10].dummy = param_1[10].dummy + 1;
-                *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-                     *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-                param_1[10].dummy = param_1[10].dummy + 1;
-                uVar10 = uVar11 >> (0x10U - (char)param_1[0x5c5].dummy & 0x1f);
-                iVar6 = param_1[0x5c5].dummy + -0x10 + (uint)uVar2;
+                lVar3 = *(longlong *)(s + 4);
+                *(ushort *)&s[0x5c4].dummy = uVar10;
+                *(char *)((ulonglong)(uint)s[10].dummy + lVar3) = (char)uVar10;
+                s[10].dummy = s[10].dummy + 1;
+                *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+                     *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+                s[10].dummy = s[10].dummy + 1;
+                uVar10 = uVar11 >> (0x10U - (char)s[0x5c5].dummy & 0x1f);
+                iVar6 = s[0x5c5].dummy + -0x10 + (uint)uVar2;
               }
               else {
                 iVar6 = iVar6 + (uint)uVar2;
               }
-              param_1[0x5c5].dummy = iVar6;
+              s[0x5c5].dummy = iVar6;
               uVar11 = (short)iVar12 - 0xb;
-              *(ushort *)&param_1[0x5c4].dummy = uVar10;
-              iVar6 = param_1[0x5c5].dummy;
+              *(ushort *)&s[0x5c4].dummy = uVar10;
+              iVar6 = s[0x5c5].dummy;
               if (iVar6 < 10) {
                 uVar11 = uVar11 << ((byte)iVar6 & 0x1f) | uVar10;
-                param_1[0x5c5].dummy = iVar6 + 7;
+                s[0x5c5].dummy = iVar6 + 7;
               }
               else {
-                lVar3 = *(longlong *)(param_1 + 4);
+                lVar3 = *(longlong *)(s + 4);
                 uVar10 = uVar11 << ((byte)iVar6 & 0x1f) | uVar10;
-                *(ushort *)&param_1[0x5c4].dummy = uVar10;
-                *(char *)((ulonglong)(uint)param_1[10].dummy + lVar3) = (char)uVar10;
-                param_1[10].dummy = param_1[10].dummy + 1;
-                *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-                     *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-                param_1[10].dummy = param_1[10].dummy + 1;
-                uVar11 = uVar11 >> (0x10U - (char)param_1[0x5c5].dummy & 0x1f);
-                param_1[0x5c5].dummy = param_1[0x5c5].dummy + -9;
+                *(ushort *)&s[0x5c4].dummy = uVar10;
+                *(char *)((ulonglong)(uint)s[10].dummy + lVar3) = (char)uVar10;
+                s[10].dummy = s[10].dummy + 1;
+                *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+                     *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+                s[10].dummy = s[10].dummy + 1;
+                uVar11 = uVar11 >> (0x10U - (char)s[0x5c5].dummy & 0x1f);
+                s[0x5c5].dummy = s[0x5c5].dummy + -9;
               }
             }
           }
           else {
             if (uVar7 != uVar13) {
-              iVar6 = param_1[0x5c5].dummy;
-              uVar2 = (ushort)param_1[(ulonglong)uVar11 + 0x2a9].dummy;
-              uVar11 = *(ushort *)((longlong)&param_1[(ulonglong)uVar11 + 0x2a9].dummy + 2);
-              uVar10 = uVar2 << ((byte)iVar6 & 0x1f) | (ushort)param_1[0x5c4].dummy;
+              iVar6 = s[0x5c5].dummy;
+              uVar2 = (ushort)s[(ulonglong)uVar11 + 0x2a9].dummy;
+              uVar11 = *(ushort *)((longlong)&s[(ulonglong)uVar11 + 0x2a9].dummy + 2);
+              uVar10 = uVar2 << ((byte)iVar6 & 0x1f) | (ushort)s[0x5c4].dummy;
               if ((int)(0x10 - (uint)uVar11) < iVar6) {
-                lVar3 = *(longlong *)(param_1 + 4);
-                *(ushort *)&param_1[0x5c4].dummy = uVar10;
-                *(char *)((ulonglong)(uint)param_1[10].dummy + lVar3) = (char)uVar10;
-                param_1[10].dummy = param_1[10].dummy + 1;
-                *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-                     *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-                param_1[10].dummy = param_1[10].dummy + 1;
-                uVar10 = uVar2 >> (0x10U - (char)param_1[0x5c5].dummy & 0x1f);
-                iVar6 = param_1[0x5c5].dummy + -0x10 + (uint)uVar11;
+                lVar3 = *(longlong *)(s + 4);
+                *(ushort *)&s[0x5c4].dummy = uVar10;
+                *(char *)((ulonglong)(uint)s[10].dummy + lVar3) = (char)uVar10;
+                s[10].dummy = s[10].dummy + 1;
+                *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+                     *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+                s[10].dummy = s[10].dummy + 1;
+                uVar10 = uVar2 >> (0x10U - (char)s[0x5c5].dummy & 0x1f);
+                iVar6 = s[0x5c5].dummy + -0x10 + (uint)uVar11;
               }
               else {
                 iVar6 = iVar6 + (uint)uVar11;
               }
-              param_1[0x5c5].dummy = iVar6;
-              *(ushort *)&param_1[0x5c4].dummy = uVar10;
+              s[0x5c5].dummy = iVar6;
+              *(ushort *)&s[0x5c4].dummy = uVar10;
               iVar12 = iVar5;
             }
-            iVar6 = param_1[0x5c5].dummy;
-            uVar11 = (ushort)param_1[0x2b9].dummy;
-            uVar2 = *(ushort *)((longlong)&param_1[0x2b9].dummy + 2);
-            uVar10 = uVar11 << ((byte)iVar6 & 0x1f) | (ushort)param_1[0x5c4].dummy;
+            iVar6 = s[0x5c5].dummy;
+            uVar11 = (ushort)s[0x2b9].dummy;
+            uVar2 = *(ushort *)((longlong)&s[0x2b9].dummy + 2);
+            uVar10 = uVar11 << ((byte)iVar6 & 0x1f) | (ushort)s[0x5c4].dummy;
             if ((int)(0x10 - (uint)uVar2) < iVar6) {
-              lVar3 = *(longlong *)(param_1 + 4);
-              *(ushort *)&param_1[0x5c4].dummy = uVar10;
-              *(char *)((ulonglong)(uint)param_1[10].dummy + lVar3) = (char)uVar10;
-              param_1[10].dummy = param_1[10].dummy + 1;
-              *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-                   *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-              param_1[10].dummy = param_1[10].dummy + 1;
-              uVar10 = uVar11 >> (0x10U - (char)param_1[0x5c5].dummy & 0x1f);
-              iVar6 = param_1[0x5c5].dummy + -0x10 + (uint)uVar2;
+              lVar3 = *(longlong *)(s + 4);
+              *(ushort *)&s[0x5c4].dummy = uVar10;
+              *(char *)((ulonglong)(uint)s[10].dummy + lVar3) = (char)uVar10;
+              s[10].dummy = s[10].dummy + 1;
+              *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+                   *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+              s[10].dummy = s[10].dummy + 1;
+              uVar10 = uVar11 >> (0x10U - (char)s[0x5c5].dummy & 0x1f);
+              iVar6 = s[0x5c5].dummy + -0x10 + (uint)uVar2;
             }
             else {
               iVar6 = iVar6 + (uint)uVar2;
             }
-            param_1[0x5c5].dummy = iVar6;
+            s[0x5c5].dummy = iVar6;
             uVar11 = (short)iVar12 - 3;
-            *(ushort *)&param_1[0x5c4].dummy = uVar10;
-            iVar6 = param_1[0x5c5].dummy;
+            *(ushort *)&s[0x5c4].dummy = uVar10;
+            iVar6 = s[0x5c5].dummy;
             if (iVar6 < 0xf) {
               iVar5 = iVar6 + 2;
 LAB_1437cf91e:
-              param_1[0x5c5].dummy = iVar5;
+              s[0x5c5].dummy = iVar5;
               uVar11 = uVar11 << ((byte)iVar6 & 0x1f) | uVar10;
             }
             else {
-              lVar3 = *(longlong *)(param_1 + 4);
+              lVar3 = *(longlong *)(s + 4);
               uVar10 = uVar11 << ((byte)iVar6 & 0x1f) | uVar10;
-              *(ushort *)&param_1[0x5c4].dummy = uVar10;
-              *(char *)((ulonglong)(uint)param_1[10].dummy + lVar3) = (char)uVar10;
-              param_1[10].dummy = param_1[10].dummy + 1;
-              *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-                   *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-              iVar6 = param_1[0x5c5].dummy;
-              param_1[10].dummy = param_1[10].dummy + 1;
-              param_1[0x5c5].dummy = param_1[0x5c5].dummy + -0xe;
+              *(ushort *)&s[0x5c4].dummy = uVar10;
+              *(char *)((ulonglong)(uint)s[10].dummy + lVar3) = (char)uVar10;
+              s[10].dummy = s[10].dummy + 1;
+              *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+                   *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+              iVar6 = s[0x5c5].dummy;
+              s[10].dummy = s[10].dummy + 1;
+              s[0x5c5].dummy = s[0x5c5].dummy + -0xe;
               uVar11 = uVar11 >> (0x10U - (char)(short)iVar6 & 0x1f);
             }
           }
-          *(ushort *)&param_1[0x5c4].dummy = uVar11;
+          *(ushort *)&s[0x5c4].dummy = uVar11;
         }
         uVar13 = uVar7;
         iVar12 = 0;
@@ -786,7 +783,7 @@ LAB_1437cf91e:
 
 // 1437CF320  send_all_trees  (zlib/trees.c:847)
 
-void __cdecl send_all_trees(internal_state *param_1,int param_2,int param_3,int param_4)
+void __cdecl send_all_trees(internal_state *s,int lcodes,int dcodes,int blcodes)
 
 {
   longlong lVar1;
@@ -798,108 +795,108 @@ void __cdecl send_all_trees(internal_state *param_1,int param_2,int param_3,int 
   uchar *puVar7;
   ulonglong uVar8;
   
-  uVar8 = (ulonglong)(uint)param_4;
-  iVar4 = param_1[0x5c5].dummy;
-  uVar5 = (ushort)param_1[0x5c4].dummy;
+  uVar8 = (ulonglong)(uint)blcodes;
+  iVar4 = s[0x5c5].dummy;
+  uVar5 = (ushort)s[0x5c4].dummy;
   if (iVar4 < 0xc) {
-    param_1[0x5c5].dummy = iVar4 + 5;
-    uVar6 = (short)param_2 + -0x101 << ((byte)iVar4 & 0x1f) | uVar5;
+    s[0x5c5].dummy = iVar4 + 5;
+    uVar6 = (short)lcodes + -0x101 << ((byte)iVar4 & 0x1f) | uVar5;
   }
   else {
-    uVar6 = (short)param_2 - 0x101;
-    lVar1 = *(longlong *)(param_1 + 4);
+    uVar6 = (short)lcodes - 0x101;
+    lVar1 = *(longlong *)(s + 4);
     uVar5 = uVar6 << ((byte)iVar4 & 0x1f) | uVar5;
-    *(ushort *)&param_1[0x5c4].dummy = uVar5;
-    *(char *)((ulonglong)(uint)param_1[10].dummy + lVar1) = (char)uVar5;
-    param_1[10].dummy = param_1[10].dummy + 1;
-    *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-         *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-    iVar4 = param_1[0x5c5].dummy;
-    param_1[10].dummy = param_1[10].dummy + 1;
-    param_1[0x5c5].dummy = param_1[0x5c5].dummy + -0xb;
+    *(ushort *)&s[0x5c4].dummy = uVar5;
+    *(char *)((ulonglong)(uint)s[10].dummy + lVar1) = (char)uVar5;
+    s[10].dummy = s[10].dummy + 1;
+    *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+         *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+    iVar4 = s[0x5c5].dummy;
+    s[10].dummy = s[10].dummy + 1;
+    s[0x5c5].dummy = s[0x5c5].dummy + -0xb;
     uVar6 = uVar6 >> (0x10U - (char)(short)iVar4 & 0x1f);
   }
-  *(ushort *)&param_1[0x5c4].dummy = uVar6;
-  iVar4 = param_1[0x5c5].dummy;
-  uVar5 = (short)param_3 - 1;
+  *(ushort *)&s[0x5c4].dummy = uVar6;
+  iVar4 = s[0x5c5].dummy;
+  uVar5 = (short)dcodes - 1;
   if (iVar4 < 0xc) {
-    param_1[0x5c5].dummy = iVar4 + 5;
+    s[0x5c5].dummy = iVar4 + 5;
     uVar5 = uVar5 << ((byte)iVar4 & 0x1f) | uVar6;
   }
   else {
-    lVar1 = *(longlong *)(param_1 + 4);
+    lVar1 = *(longlong *)(s + 4);
     uVar6 = uVar5 << ((byte)iVar4 & 0x1f) | uVar6;
-    *(ushort *)&param_1[0x5c4].dummy = uVar6;
-    *(char *)((ulonglong)(uint)param_1[10].dummy + lVar1) = (char)uVar6;
-    param_1[10].dummy = param_1[10].dummy + 1;
-    *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-         *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-    iVar4 = param_1[0x5c5].dummy;
-    param_1[10].dummy = param_1[10].dummy + 1;
-    param_1[0x5c5].dummy = param_1[0x5c5].dummy + -0xb;
+    *(ushort *)&s[0x5c4].dummy = uVar6;
+    *(char *)((ulonglong)(uint)s[10].dummy + lVar1) = (char)uVar6;
+    s[10].dummy = s[10].dummy + 1;
+    *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+         *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+    iVar4 = s[0x5c5].dummy;
+    s[10].dummy = s[10].dummy + 1;
+    s[0x5c5].dummy = s[0x5c5].dummy + -0xb;
     uVar5 = uVar5 >> (0x10U - (char)(short)iVar4 & 0x1f);
   }
-  *(ushort *)&param_1[0x5c4].dummy = uVar5;
-  iVar4 = param_1[0x5c5].dummy;
-  uVar6 = (short)param_4 - 4;
+  *(ushort *)&s[0x5c4].dummy = uVar5;
+  iVar4 = s[0x5c5].dummy;
+  uVar6 = (short)blcodes - 4;
   if (iVar4 < 0xd) {
-    param_1[0x5c5].dummy = iVar4 + 4;
+    s[0x5c5].dummy = iVar4 + 4;
     uVar6 = uVar6 << ((byte)iVar4 & 0x1f) | uVar5;
   }
   else {
-    lVar1 = *(longlong *)(param_1 + 4);
+    lVar1 = *(longlong *)(s + 4);
     uVar5 = uVar6 << ((byte)iVar4 & 0x1f) | uVar5;
-    *(ushort *)&param_1[0x5c4].dummy = uVar5;
-    *(char *)((ulonglong)(uint)param_1[10].dummy + lVar1) = (char)uVar5;
-    param_1[10].dummy = param_1[10].dummy + 1;
-    *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-         *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-    iVar4 = param_1[0x5c5].dummy;
-    param_1[10].dummy = param_1[10].dummy + 1;
-    param_1[0x5c5].dummy = param_1[0x5c5].dummy + -0xc;
+    *(ushort *)&s[0x5c4].dummy = uVar5;
+    *(char *)((ulonglong)(uint)s[10].dummy + lVar1) = (char)uVar5;
+    s[10].dummy = s[10].dummy + 1;
+    *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+         *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+    iVar4 = s[0x5c5].dummy;
+    s[10].dummy = s[10].dummy + 1;
+    s[0x5c5].dummy = s[0x5c5].dummy + -0xc;
     uVar6 = uVar6 >> (0x10U - (char)(short)iVar4 & 0x1f);
   }
-  *(ushort *)&param_1[0x5c4].dummy = uVar6;
-  if (0 < param_4) {
-    iVar4 = param_1[0x5c5].dummy;
+  *(ushort *)&s[0x5c4].dummy = uVar6;
+  if (0 < blcodes) {
+    iVar4 = s[0x5c5].dummy;
     puVar7 = "\x10\x11\x12";
     do {
-      uVar5 = *(ushort *)((longlong)&param_1[(ulonglong)*puVar7 + 0x2a9].dummy + 2);
-      uVar6 = (ushort)param_1[0x5c4].dummy;
+      uVar5 = *(ushort *)((longlong)&s[(ulonglong)*puVar7 + 0x2a9].dummy + 2);
+      uVar6 = (ushort)s[0x5c4].dummy;
       bVar3 = (byte)iVar4;
       if (iVar4 < 0xe) {
         iVar4 = iVar4 + 3;
-        param_1[0x5c5].dummy = iVar4;
+        s[0x5c5].dummy = iVar4;
         uVar5 = uVar5 << (bVar3 & 0x1f) | uVar6;
       }
       else {
         uVar6 = uVar5 << (bVar3 & 0x1f) | uVar6;
-        lVar1 = *(longlong *)(param_1 + 4);
-        *(ushort *)&param_1[0x5c4].dummy = uVar6;
-        *(char *)((ulonglong)(uint)param_1[10].dummy + lVar1) = (char)uVar6;
-        param_1[10].dummy = param_1[10].dummy + 1;
-        *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-             *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-        iVar2 = param_1[0x5c5].dummy;
-        param_1[0x5c5].dummy = param_1[0x5c5].dummy + -0xd;
-        param_1[10].dummy = param_1[10].dummy + 1;
-        iVar4 = param_1[0x5c5].dummy;
+        lVar1 = *(longlong *)(s + 4);
+        *(ushort *)&s[0x5c4].dummy = uVar6;
+        *(char *)((ulonglong)(uint)s[10].dummy + lVar1) = (char)uVar6;
+        s[10].dummy = s[10].dummy + 1;
+        *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+             *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+        iVar2 = s[0x5c5].dummy;
+        s[0x5c5].dummy = s[0x5c5].dummy + -0xd;
+        s[10].dummy = s[10].dummy + 1;
+        iVar4 = s[0x5c5].dummy;
         uVar5 = uVar5 >> (0x10U - (char)(short)iVar2 & 0x1f);
       }
       puVar7 = puVar7 + 1;
-      *(ushort *)&param_1[0x5c4].dummy = uVar5;
+      *(ushort *)&s[0x5c4].dummy = uVar5;
       uVar8 = uVar8 - 1;
     } while (uVar8 != 0);
   }
-  send_tree(param_1,(ct_data_s *)(param_1 + 0x2f),param_2 + -1);
-  send_tree(param_1,(ct_data_s *)(param_1 + 0x26c),param_3 + -1);
+  send_tree(s,(ct_data_s *)(s + 0x2f),lcodes + -1);
+  send_tree(s,(ct_data_s *)(s + 0x26c),dcodes + -1);
   return;
 }
 
 
 // 1437CDE20  _tr_stored_block  (zlib/trees.c:878)
 
-void __cdecl _tr_stored_block(internal_state *param_1,char *param_2,ulong param_3,int param_4)
+void __cdecl _tr_stored_block(internal_state *s,char *buf,ulong stored_len,int last)
 
 {
   undefined1 uVar1;
@@ -911,57 +908,57 @@ void __cdecl _tr_stored_block(internal_state *param_1,char *param_2,ulong param_
   ushort uVar7;
   ushort uVar8;
   
-  iVar3 = param_1[0x5c5].dummy;
-  uVar8 = (ushort)param_1[0x5c4].dummy;
-  uVar7 = (ushort)param_4;
+  iVar3 = s[0x5c5].dummy;
+  uVar8 = (ushort)s[0x5c4].dummy;
+  uVar7 = (ushort)last;
   if (iVar3 < 0xe) {
-    param_1[0x5c5].dummy = iVar3 + 3;
+    s[0x5c5].dummy = iVar3 + 3;
     uVar7 = uVar7 << ((byte)iVar3 & 0x1f) | uVar8;
   }
   else {
-    lVar5 = *(longlong *)(param_1 + 4);
+    lVar5 = *(longlong *)(s + 4);
     uVar8 = uVar7 << ((byte)iVar3 & 0x1f) | uVar8;
-    *(ushort *)&param_1[0x5c4].dummy = uVar8;
-    *(char *)((ulonglong)(uint)param_1[10].dummy + lVar5) = (char)uVar8;
-    param_1[10].dummy = param_1[10].dummy + 1;
-    *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-         *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-    iVar3 = param_1[0x5c5].dummy;
-    param_1[10].dummy = param_1[10].dummy + 1;
-    param_1[0x5c5].dummy = param_1[0x5c5].dummy + -0xd;
+    *(ushort *)&s[0x5c4].dummy = uVar8;
+    *(char *)((ulonglong)(uint)s[10].dummy + lVar5) = (char)uVar8;
+    s[10].dummy = s[10].dummy + 1;
+    *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+         *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+    iVar3 = s[0x5c5].dummy;
+    s[10].dummy = s[10].dummy + 1;
+    s[0x5c5].dummy = s[0x5c5].dummy + -0xd;
     uVar7 = uVar7 >> (0x10U - (char)(short)iVar3 & 0x1f);
   }
-  *(ushort *)&param_1[0x5c4].dummy = uVar7;
-  if (param_1[0x5c5].dummy < 9) {
-    if (param_1[0x5c5].dummy < 1) goto LAB_1437cdef2;
-    uVar1 = (undefined1)param_1[0x5c4].dummy;
+  *(ushort *)&s[0x5c4].dummy = uVar7;
+  if (s[0x5c5].dummy < 9) {
+    if (s[0x5c5].dummy < 1) goto LAB_1437cdef2;
+    uVar1 = (undefined1)s[0x5c4].dummy;
   }
   else {
-    *(char *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) = (char)uVar7;
-    param_1[10].dummy = param_1[10].dummy + 1;
-    uVar1 = *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
+    *(char *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = (char)uVar7;
+    s[10].dummy = s[10].dummy + 1;
+    uVar1 = *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
   }
-  *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) = uVar1;
-  param_1[10].dummy = param_1[10].dummy + 1;
+  *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = uVar1;
+  s[10].dummy = s[10].dummy + 1;
 LAB_1437cdef2:
-  *(undefined2 *)&param_1[0x5c4].dummy = 0;
-  param_1[0x5c5].dummy = 0;
-  *(byte *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) = (byte)param_3;
-  param_1[10].dummy = param_1[10].dummy + 1;
-  bVar6 = (byte)(param_3 >> 8);
-  *(byte *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) = bVar6;
-  param_1[10].dummy = param_1[10].dummy + 1;
-  *(byte *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) = ~(byte)param_3;
-  param_1[10].dummy = param_1[10].dummy + 1;
-  *(byte *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) = ~bVar6;
-  param_1[10].dummy = param_1[10].dummy + 1;
-  uVar4 = param_1[10].dummy;
-  for (; param_3 != 0; param_3 = param_3 - 1) {
-    cVar2 = *param_2;
-    param_2 = param_2 + 1;
-    *(char *)((ulonglong)uVar4 + *(longlong *)(param_1 + 4)) = cVar2;
-    param_1[10].dummy = param_1[10].dummy + 1;
-    uVar4 = param_1[10].dummy;
+  *(undefined2 *)&s[0x5c4].dummy = 0;
+  s[0x5c5].dummy = 0;
+  *(byte *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = (byte)stored_len;
+  s[10].dummy = s[10].dummy + 1;
+  bVar6 = (byte)(stored_len >> 8);
+  *(byte *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = bVar6;
+  s[10].dummy = s[10].dummy + 1;
+  *(byte *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = ~(byte)stored_len;
+  s[10].dummy = s[10].dummy + 1;
+  *(byte *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = ~bVar6;
+  s[10].dummy = s[10].dummy + 1;
+  uVar4 = s[10].dummy;
+  for (; stored_len != 0; stored_len = stored_len - 1) {
+    cVar2 = *buf;
+    buf = buf + 1;
+    *(char *)((ulonglong)uVar4 + *(longlong *)(s + 4)) = cVar2;
+    s[10].dummy = s[10].dummy + 1;
+    uVar4 = s[10].dummy;
   }
   return;
 }
@@ -969,29 +966,27 @@ LAB_1437cdef2:
 
 // 1437CD950  _tr_flush_bits  (zlib/trees.c:891)
 
-void __cdecl _tr_flush_bits(internal_state *param_1)
+void __cdecl _tr_flush_bits(internal_state *s)
 
 {
   byte bVar1;
   
-  if (param_1[0x5c5].dummy == 0x10) {
-    *(char *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-         (char)param_1[0x5c4].dummy;
-    param_1[10].dummy = param_1[10].dummy + 1;
-    *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-         *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-    param_1[10].dummy = param_1[10].dummy + 1;
-    param_1[0x5c5].dummy = 0;
-    *(undefined2 *)&param_1[0x5c4].dummy = 0;
+  if (s[0x5c5].dummy == 0x10) {
+    *(char *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = (char)s[0x5c4].dummy;
+    s[10].dummy = s[10].dummy + 1;
+    *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+         *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+    s[10].dummy = s[10].dummy + 1;
+    s[0x5c5].dummy = 0;
+    *(undefined2 *)&s[0x5c4].dummy = 0;
     return;
   }
-  if (7 < param_1[0x5c5].dummy) {
-    *(char *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-         (char)param_1[0x5c4].dummy;
-    param_1[10].dummy = param_1[10].dummy + 1;
-    bVar1 = *(byte *)((longlong)&param_1[0x5c4].dummy + 1);
-    param_1[0x5c5].dummy = param_1[0x5c5].dummy + -8;
-    *(ushort *)&param_1[0x5c4].dummy = (ushort)bVar1;
+  if (7 < s[0x5c5].dummy) {
+    *(char *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = (char)s[0x5c4].dummy;
+    s[10].dummy = s[10].dummy + 1;
+    bVar1 = *(byte *)((longlong)&s[0x5c4].dummy + 1);
+    s[0x5c5].dummy = s[0x5c5].dummy + -8;
+    *(ushort *)&s[0x5c4].dummy = (ushort)bVar1;
   }
   return;
 }
@@ -999,52 +994,52 @@ void __cdecl _tr_flush_bits(internal_state *param_1)
 
 // 1437CD830  _tr_align  (zlib/trees.c:900)
 
-void __cdecl _tr_align(internal_state *param_1)
+void __cdecl _tr_align(internal_state *s)
 
 {
   int iVar1;
   longlong lVar2;
   ushort uVar3;
   
-  iVar1 = param_1[0x5c5].dummy;
-  uVar3 = 2 << ((byte)iVar1 & 0x1f) | (ushort)param_1[0x5c4].dummy;
+  iVar1 = s[0x5c5].dummy;
+  uVar3 = 2 << ((byte)iVar1 & 0x1f) | (ushort)s[0x5c4].dummy;
   if (iVar1 < 0xe) {
-    param_1[0x5c5].dummy = iVar1 + 3;
+    s[0x5c5].dummy = iVar1 + 3;
   }
   else {
-    lVar2 = *(longlong *)(param_1 + 4);
-    *(ushort *)&param_1[0x5c4].dummy = uVar3;
-    *(char *)((ulonglong)(uint)param_1[10].dummy + lVar2) = (char)uVar3;
-    param_1[10].dummy = param_1[10].dummy + 1;
-    *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-         *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-    iVar1 = param_1[0x5c5].dummy;
-    param_1[10].dummy = param_1[10].dummy + 1;
-    param_1[0x5c5].dummy = param_1[0x5c5].dummy + -0xd;
+    lVar2 = *(longlong *)(s + 4);
+    *(ushort *)&s[0x5c4].dummy = uVar3;
+    *(char *)((ulonglong)(uint)s[10].dummy + lVar2) = (char)uVar3;
+    s[10].dummy = s[10].dummy + 1;
+    *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+         *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+    iVar1 = s[0x5c5].dummy;
+    s[10].dummy = s[10].dummy + 1;
+    s[0x5c5].dummy = s[0x5c5].dummy + -0xd;
     uVar3 = 2 >> (0x10U - (char)(short)iVar1 & 0x1f);
   }
-  *(ushort *)&param_1[0x5c4].dummy = uVar3;
-  if (param_1[0x5c5].dummy < 10) {
-    param_1[0x5c5].dummy = param_1[0x5c5].dummy + 7;
+  *(ushort *)&s[0x5c4].dummy = uVar3;
+  if (s[0x5c5].dummy < 10) {
+    s[0x5c5].dummy = s[0x5c5].dummy + 7;
   }
   else {
-    *(char *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) = (char)uVar3;
-    param_1[10].dummy = param_1[10].dummy + 1;
-    *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-         *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-    param_1[10].dummy = param_1[10].dummy + 1;
-    param_1[0x5c5].dummy = param_1[0x5c5].dummy + -9;
+    *(char *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = (char)uVar3;
+    s[10].dummy = s[10].dummy + 1;
+    *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+         *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+    s[10].dummy = s[10].dummy + 1;
+    s[0x5c5].dummy = s[0x5c5].dummy + -9;
     uVar3 = 0;
   }
-  *(ushort *)&param_1[0x5c4].dummy = uVar3;
-  bi_flush(param_1);
+  *(ushort *)&s[0x5c4].dummy = uVar3;
+  bi_flush(s);
   return;
 }
 
 
 // 1437CD960  _tr_flush_block  (zlib/trees.c:918)
 
-void __cdecl _tr_flush_block(internal_state *param_1,char *param_2,ulong param_3,int param_4)
+void __cdecl _tr_flush_block(internal_state *s,char *buf,ulong stored_len,int last)
 
 {
   uint uVar1;
@@ -1054,146 +1049,145 @@ void __cdecl _tr_flush_block(internal_state *param_1,char *param_2,ulong param_3
   ushort uVar5;
   int iVar6;
   uint uVar7;
-  ct_data_s *pcVar8;
-  ushort uVar9;
-  longlong lVar10;
-  ct_data_s *pcVar11;
-  int iVar12;
+  ct_data_s *ltree;
+  ushort uVar8;
+  longlong lVar9;
+  ct_data_s *dtree;
+  int iVar10;
   
   iVar6 = 0;
-  if (param_1[0x2b].dummy < 1) {
-    uVar3 = param_3 + 5;
+  if (s[0x2b].dummy < 1) {
+    uVar3 = stored_len + 5;
     uVar7 = uVar3;
   }
   else {
-    if (*(int *)(*(longlong *)param_1 + 0x48) == 2) {
+    if (*(int *)(*(longlong *)s + 0x48) == 2) {
       uVar4 = 0xf3ffc07f;
-      piVar2 = param_1 + 0x2f;
-      lVar10 = 0;
+      piVar2 = s + 0x2f;
+      lVar9 = 0;
       do {
-        if (((uVar4 & 1) != 0) && (iVar12 = 0, (short)piVar2->dummy != 0)) goto LAB_1437cda22;
-        lVar10 = lVar10 + 1;
+        if (((uVar4 & 1) != 0) && (iVar10 = 0, (short)piVar2->dummy != 0)) goto LAB_1437cda22;
+        lVar9 = lVar9 + 1;
         uVar4 = uVar4 >> 1;
         piVar2 = piVar2 + 1;
-      } while (lVar10 < 0x20);
-      if ((((short)param_1[0x38].dummy == 0) && ((short)param_1[0x39].dummy == 0)) &&
-         ((short)param_1[0x3c].dummy == 0)) {
-        lVar10 = 0x20;
-        piVar2 = param_1 + 0x4f;
+      } while (lVar9 < 0x20);
+      if ((((short)s[0x38].dummy == 0) && ((short)s[0x39].dummy == 0)) &&
+         ((short)s[0x3c].dummy == 0)) {
+        lVar9 = 0x20;
+        piVar2 = s + 0x4f;
         do {
           if ((short)piVar2->dummy != 0) goto LAB_1437cda1c;
-          lVar10 = lVar10 + 1;
+          lVar9 = lVar9 + 1;
           piVar2 = piVar2 + 1;
-          iVar12 = iVar6;
-        } while (lVar10 < 0x100);
+          iVar10 = iVar6;
+        } while (lVar9 < 0x100);
       }
       else {
 LAB_1437cda1c:
-        iVar12 = 1;
+        iVar10 = 1;
       }
 LAB_1437cda22:
-      *(int *)(*(longlong *)param_1 + 0x48) = iVar12;
+      *(int *)(*(longlong *)s + 0x48) = iVar10;
     }
-    build_tree(param_1,(tree_desc_s *)(param_1 + 0x2d0));
-    build_tree(param_1,(tree_desc_s *)(param_1 + 0x2d6));
-    piVar2 = param_1;
-    scan_tree(param_1,(ct_data_s *)(param_1 + 0x2f),param_1[0x2d2].dummy);
-    scan_tree(piVar2,(ct_data_s *)(param_1 + 0x26c),param_1[0x2d8].dummy);
-    build_tree(piVar2,(tree_desc_s *)(param_1 + 0x2dc));
+    build_tree(s,(tree_desc_s *)(s + 0x2d0));
+    build_tree(s,(tree_desc_s *)(s + 0x2d6));
+    piVar2 = s;
+    scan_tree(s,(ct_data_s *)(s + 0x2f),s[0x2d2].dummy);
+    scan_tree(piVar2,(ct_data_s *)(s + 0x26c),s[0x2d8].dummy);
+    build_tree(piVar2,(tree_desc_s *)(s + 0x2dc));
     iVar6 = 0x12;
-    lVar10 = 0x12;
+    lVar9 = 0x12;
     do {
-      if (*(short *)((longlong)&param_1[(ulonglong)"\x10\x11\x12"[lVar10] + 0x2a9].dummy + 2) != 0)
-      break;
+      if (*(short *)((longlong)&s[(ulonglong)"\x10\x11\x12"[lVar9] + 0x2a9].dummy + 2) != 0) break;
       if (*(short *)((longlong)
-                     &param_1[(ulonglong)*(byte *)((longlong)&static_dtree[0x1d].dl + lVar10 + 1) +
-                              0x2a9].dummy + 2) != 0) {
+                     &s[(ulonglong)*(byte *)((longlong)&static_dtree[0x1d].dl + lVar9 + 1) + 0x2a9].
+                      dummy + 2) != 0) {
         iVar6 = iVar6 + -1;
         break;
       }
       if (*(short *)((longlong)
-                     &param_1[(ulonglong)*(byte *)((longlong)&static_dtree[0x1d].dl + lVar10) +
-                              0x2a9].dummy + 2) != 0) {
+                     &s[(ulonglong)*(byte *)((longlong)&static_dtree[0x1d].dl + lVar9) + 0x2a9].
+                      dummy + 2) != 0) {
         iVar6 = iVar6 + -2;
         break;
       }
       if (*(short *)((longlong)
-                     &param_1[(ulonglong)*(byte *)((longlong)&static_dtree[0x1d].fc + lVar10 + 1) +
-                              0x2a9].dummy + 2) != 0) {
+                     &s[(ulonglong)*(byte *)((longlong)&static_dtree[0x1d].fc + lVar9 + 1) + 0x2a9].
+                      dummy + 2) != 0) {
         iVar6 = iVar6 + -3;
         break;
       }
-      lVar10 = lVar10 + -4;
+      lVar9 = lVar9 + -4;
       iVar6 = iVar6 + -4;
-    } while (2 < lVar10);
-    param_1[0x5c0].dummy = param_1[0x5c0].dummy + iVar6 * 3 + 0x11;
-    uVar3 = param_1[0x5c1].dummy + 10U >> 3;
-    uVar1 = param_1[0x5c0].dummy + 10U >> 3;
+    } while (2 < lVar9);
+    s[0x5c0].dummy = s[0x5c0].dummy + iVar6 * 3 + 0x11;
+    uVar3 = s[0x5c1].dummy + 10U >> 3;
+    uVar1 = s[0x5c0].dummy + 10U >> 3;
     uVar7 = uVar3;
     if (uVar1 < uVar3) {
       uVar7 = uVar1;
     }
   }
-  if ((uVar7 < param_3 + 4) || (param_2 == (char *)0x0)) {
-    if ((param_1[0x2c].dummy == 4) || (uVar3 == uVar7)) {
-      iVar6 = param_1[0x5c5].dummy;
-      uVar9 = (short)param_4 + 2;
-      uVar5 = (ushort)param_1[0x5c4].dummy;
+  if ((uVar7 < stored_len + 4) || (buf == (char *)0x0)) {
+    if ((s[0x2c].dummy == 4) || (uVar3 == uVar7)) {
+      iVar6 = s[0x5c5].dummy;
+      uVar8 = (short)last + 2;
+      uVar5 = (ushort)s[0x5c4].dummy;
       if (iVar6 < 0xe) {
-        param_1[0x5c5].dummy = iVar6 + 3;
-        uVar9 = uVar9 << ((byte)iVar6 & 0x1f) | uVar5;
+        s[0x5c5].dummy = iVar6 + 3;
+        uVar8 = uVar8 << ((byte)iVar6 & 0x1f) | uVar5;
       }
       else {
-        lVar10 = *(longlong *)(param_1 + 4);
-        uVar5 = uVar9 << ((byte)iVar6 & 0x1f) | uVar5;
-        *(ushort *)&param_1[0x5c4].dummy = uVar5;
-        *(char *)((ulonglong)(uint)param_1[10].dummy + lVar10) = (char)uVar5;
-        param_1[10].dummy = param_1[10].dummy + 1;
-        *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-             *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-        iVar6 = param_1[0x5c5].dummy;
-        param_1[10].dummy = param_1[10].dummy + 1;
-        param_1[0x5c5].dummy = param_1[0x5c5].dummy + -0xd;
-        uVar9 = uVar9 >> (0x10U - (char)(short)iVar6 & 0x1f);
+        lVar9 = *(longlong *)(s + 4);
+        uVar5 = uVar8 << ((byte)iVar6 & 0x1f) | uVar5;
+        *(ushort *)&s[0x5c4].dummy = uVar5;
+        *(char *)((ulonglong)(uint)s[10].dummy + lVar9) = (char)uVar5;
+        s[10].dummy = s[10].dummy + 1;
+        *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+             *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+        iVar6 = s[0x5c5].dummy;
+        s[10].dummy = s[10].dummy + 1;
+        s[0x5c5].dummy = s[0x5c5].dummy + -0xd;
+        uVar8 = uVar8 >> (0x10U - (char)(short)iVar6 & 0x1f);
       }
-      *(ushort *)&param_1[0x5c4].dummy = uVar9;
-      pcVar8 = static_ltree;
-      pcVar11 = static_dtree;
+      *(ushort *)&s[0x5c4].dummy = uVar8;
+      ltree = static_ltree;
+      dtree = static_dtree;
     }
     else {
-      iVar12 = param_1[0x5c5].dummy;
-      uVar9 = (short)param_4 + 4;
-      uVar5 = (ushort)param_1[0x5c4].dummy;
-      if (iVar12 < 0xe) {
-        param_1[0x5c5].dummy = iVar12 + 3;
-        uVar9 = uVar9 << ((byte)iVar12 & 0x1f) | uVar5;
+      iVar10 = s[0x5c5].dummy;
+      uVar8 = (short)last + 4;
+      uVar5 = (ushort)s[0x5c4].dummy;
+      if (iVar10 < 0xe) {
+        s[0x5c5].dummy = iVar10 + 3;
+        uVar8 = uVar8 << ((byte)iVar10 & 0x1f) | uVar5;
       }
       else {
-        lVar10 = *(longlong *)(param_1 + 4);
-        uVar5 = uVar9 << ((byte)iVar12 & 0x1f) | uVar5;
-        *(ushort *)&param_1[0x5c4].dummy = uVar5;
-        *(char *)((ulonglong)(uint)param_1[10].dummy + lVar10) = (char)uVar5;
-        param_1[10].dummy = param_1[10].dummy + 1;
-        *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-             *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-        iVar12 = param_1[0x5c5].dummy;
-        param_1[10].dummy = param_1[10].dummy + 1;
-        param_1[0x5c5].dummy = param_1[0x5c5].dummy + -0xd;
-        uVar9 = uVar9 >> (0x10U - (char)(short)iVar12 & 0x1f);
+        lVar9 = *(longlong *)(s + 4);
+        uVar5 = uVar8 << ((byte)iVar10 & 0x1f) | uVar5;
+        *(ushort *)&s[0x5c4].dummy = uVar5;
+        *(char *)((ulonglong)(uint)s[10].dummy + lVar9) = (char)uVar5;
+        s[10].dummy = s[10].dummy + 1;
+        *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+             *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+        iVar10 = s[0x5c5].dummy;
+        s[10].dummy = s[10].dummy + 1;
+        s[0x5c5].dummy = s[0x5c5].dummy + -0xd;
+        uVar8 = uVar8 >> (0x10U - (char)(short)iVar10 & 0x1f);
       }
-      *(ushort *)&param_1[0x5c4].dummy = uVar9;
-      send_all_trees(param_1,param_1[0x2d2].dummy + 1,param_1[0x2d8].dummy + 1,iVar6 + 1);
-      pcVar11 = (ct_data_s *)(param_1 + 0x26c);
-      pcVar8 = (ct_data_s *)(param_1 + 0x2f);
+      *(ushort *)&s[0x5c4].dummy = uVar8;
+      send_all_trees(s,s[0x2d2].dummy + 1,s[0x2d8].dummy + 1,iVar6 + 1);
+      dtree = (ct_data_s *)(s + 0x26c);
+      ltree = (ct_data_s *)(s + 0x2f);
     }
-    compress_block(param_1,pcVar8,pcVar11);
+    compress_block(s,ltree,dtree);
   }
   else {
-    _tr_stored_block(param_1,param_2,param_3,param_4);
+    _tr_stored_block(s,buf,stored_len,last);
   }
-  init_block(param_1);
-  if (param_4 != 0) {
-    bi_windup(param_1);
+  init_block(s);
+  if (last != 0) {
+    bi_windup(s);
   }
   return;
 }
@@ -1201,37 +1195,35 @@ LAB_1437cda22:
 
 // 1437CDFE0  _tr_tally  (zlib/trees.c:1020)
 
-int __cdecl _tr_tally(internal_state *param_1,uint param_2,uint param_3)
+int __cdecl _tr_tally(internal_state *s,uint dist,uint lc)
 
 {
   uint uVar1;
   
-  *(short *)(*(longlong *)(param_1 + 0x5be) + (ulonglong)(uint)param_1[0x5bd].dummy * 2) =
-       (short)param_2;
-  *(char *)((ulonglong)(uint)param_1[0x5bd].dummy + *(longlong *)(param_1 + 0x5ba)) = (char)param_3;
-  param_1[0x5bd].dummy = param_1[0x5bd].dummy + 1;
-  if (param_2 == 0) {
-    *(short *)&param_1[(ulonglong)param_3 + 0x2f].dummy =
-         (short)param_1[(ulonglong)param_3 + 0x2f].dummy + 1;
+  *(short *)(*(longlong *)(s + 0x5be) + (ulonglong)(uint)s[0x5bd].dummy * 2) = (short)dist;
+  *(char *)((ulonglong)(uint)s[0x5bd].dummy + *(longlong *)(s + 0x5ba)) = (char)lc;
+  s[0x5bd].dummy = s[0x5bd].dummy + 1;
+  if (dist == 0) {
+    *(short *)&s[(ulonglong)lc + 0x2f].dummy = (short)s[(ulonglong)lc + 0x2f].dummy + 1;
   }
   else {
-    param_1[0x5c2].dummy = param_1[0x5c2].dummy + 1;
-    uVar1 = param_2 - 1;
-    *(short *)&param_1[(ulonglong)(byte)(&_length_code)[param_3] + 0x130].dummy =
-         (short)param_1[(ulonglong)(byte)(&_length_code)[param_3] + 0x130].dummy + 1;
+    s[0x5c2].dummy = s[0x5c2].dummy + 1;
+    uVar1 = dist - 1;
+    *(short *)&s[(ulonglong)(byte)(&_length_code)[lc] + 0x130].dummy =
+         (short)s[(ulonglong)(byte)(&_length_code)[lc] + 0x130].dummy + 1;
     if (0xff < uVar1) {
       uVar1 = (uVar1 >> 7) + 0x100;
     }
-    *(short *)&param_1[(ulonglong)(byte)(&_dist_code)[uVar1] + 0x26c].dummy =
-         (short)param_1[(ulonglong)(byte)(&_dist_code)[uVar1] + 0x26c].dummy + 1;
+    *(short *)&s[(ulonglong)(byte)(&_dist_code)[uVar1] + 0x26c].dummy =
+         (short)s[(ulonglong)(byte)(&_dist_code)[uVar1] + 0x26c].dummy + 1;
   }
-  return (int)(param_1[0x5bd].dummy == param_1[0x5bc].dummy + -1);
+  return (int)(s[0x5bd].dummy == s[0x5bc].dummy + -1);
 }
 
 
 // 1437CE4A0  compress_block  (zlib/trees.c:1070)
 
-void __cdecl compress_block(internal_state *param_1,ct_data_s *param_2,ct_data_s *param_3)
+void __cdecl compress_block(internal_state *s,ct_data_s *ltree,ct_data_s *dtree)
 
 {
   byte bVar1;
@@ -1247,77 +1239,77 @@ void __cdecl compress_block(internal_state *param_1,ct_data_s *param_2,ct_data_s
   ulonglong uVar11;
   
   uVar11 = 0;
-  if (param_1[0x5bd].dummy != 0) {
+  if (s[0x5bd].dummy != 0) {
     do {
-      uVar9 = *(ushort *)(*(longlong *)(param_1 + 0x5be) + uVar11 * 2);
-      bVar4 = *(byte *)(uVar11 + *(longlong *)(param_1 + 0x5ba));
+      uVar9 = *(ushort *)(*(longlong *)(s + 0x5be) + uVar11 * 2);
+      bVar4 = *(byte *)(uVar11 + *(longlong *)(s + 0x5ba));
       uVar10 = (int)uVar11 + 1;
       uVar11 = (ulonglong)uVar10;
       if (uVar9 == 0) {
-        uVar6 = (uint)param_2[bVar4].dl.dad;
-        iVar5 = param_1[0x5c5].dummy;
-        uVar9 = param_2[bVar4].fc.freq;
-        uVar7 = (ushort)param_1[0x5c4].dummy;
+        uVar6 = (uint)ltree[bVar4].dl.dad;
+        iVar5 = s[0x5c5].dummy;
+        uVar9 = ltree[bVar4].fc.freq;
+        uVar7 = (ushort)s[0x5c4].dummy;
         if ((int)(0x10 - uVar6) < iVar5) {
-          lVar3 = *(longlong *)(param_1 + 4);
+          lVar3 = *(longlong *)(s + 4);
           uVar7 = uVar9 << ((byte)iVar5 & 0x1f) | uVar7;
-          *(ushort *)&param_1[0x5c4].dummy = uVar7;
-          *(char *)((ulonglong)(uint)param_1[10].dummy + lVar3) = (char)uVar7;
-          param_1[10].dummy = param_1[10].dummy + 1;
-          *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-               *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-          param_1[10].dummy = param_1[10].dummy + 1;
-          *(ushort *)&param_1[0x5c4].dummy = uVar9 >> (0x10U - (char)param_1[0x5c5].dummy & 0x1f);
-          param_1[0x5c5].dummy = (uVar6 - 0x10) + param_1[0x5c5].dummy;
+          *(ushort *)&s[0x5c4].dummy = uVar7;
+          *(char *)((ulonglong)(uint)s[10].dummy + lVar3) = (char)uVar7;
+          s[10].dummy = s[10].dummy + 1;
+          *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+               *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+          s[10].dummy = s[10].dummy + 1;
+          *(ushort *)&s[0x5c4].dummy = uVar9 >> (0x10U - (char)s[0x5c5].dummy & 0x1f);
+          s[0x5c5].dummy = (uVar6 - 0x10) + s[0x5c5].dummy;
         }
         else {
-          *(ushort *)&param_1[0x5c4].dummy = uVar9 << ((byte)iVar5 & 0x1f) | uVar7;
-          param_1[0x5c5].dummy = iVar5 + uVar6;
+          *(ushort *)&s[0x5c4].dummy = uVar9 << ((byte)iVar5 & 0x1f) | uVar7;
+          s[0x5c5].dummy = iVar5 + uVar6;
         }
       }
       else {
-        iVar5 = param_1[0x5c5].dummy;
+        iVar5 = s[0x5c5].dummy;
         bVar1 = (&_length_code)[bVar4];
-        uVar7 = param_2[bVar1 + 0x101].fc.freq;
-        uVar6 = (uint)param_2[bVar1 + 0x101].dl.dad;
-        uVar8 = uVar7 << ((byte)iVar5 & 0x1f) | (ushort)param_1[0x5c4].dummy;
+        uVar7 = ltree[bVar1 + 0x101].fc.freq;
+        uVar6 = (uint)ltree[bVar1 + 0x101].dl.dad;
+        uVar8 = uVar7 << ((byte)iVar5 & 0x1f) | (ushort)s[0x5c4].dummy;
         if ((int)(0x10 - uVar6) < iVar5) {
-          lVar3 = *(longlong *)(param_1 + 4);
-          *(ushort *)&param_1[0x5c4].dummy = uVar8;
-          *(char *)((ulonglong)(uint)param_1[10].dummy + lVar3) = (char)uVar8;
-          param_1[10].dummy = param_1[10].dummy + 1;
-          *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-               *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-          param_1[10].dummy = param_1[10].dummy + 1;
-          uVar8 = uVar7 >> (0x10U - (char)param_1[0x5c5].dummy & 0x1f);
-          iVar5 = (uVar6 - 0x10) + param_1[0x5c5].dummy;
+          lVar3 = *(longlong *)(s + 4);
+          *(ushort *)&s[0x5c4].dummy = uVar8;
+          *(char *)((ulonglong)(uint)s[10].dummy + lVar3) = (char)uVar8;
+          s[10].dummy = s[10].dummy + 1;
+          *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+               *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+          s[10].dummy = s[10].dummy + 1;
+          uVar8 = uVar7 >> (0x10U - (char)s[0x5c5].dummy & 0x1f);
+          iVar5 = (uVar6 - 0x10) + s[0x5c5].dummy;
         }
         else {
           iVar5 = iVar5 + uVar6;
         }
-        param_1[0x5c5].dummy = iVar5;
-        *(ushort *)&param_1[0x5c4].dummy = uVar8;
+        s[0x5c5].dummy = iVar5;
+        *(ushort *)&s[0x5c4].dummy = uVar8;
         iVar2 = extra_lbits[bVar1];
         if (iVar2 != 0) {
           uVar8 = (ushort)bVar4 - (short)base_length[bVar1];
-          uVar7 = (ushort)param_1[0x5c4].dummy;
+          uVar7 = (ushort)s[0x5c4].dummy;
           if (0x10 - iVar2 < iVar5) {
-            lVar3 = *(longlong *)(param_1 + 4);
+            lVar3 = *(longlong *)(s + 4);
             uVar7 = uVar8 << ((byte)iVar5 & 0x1f) | uVar7;
-            *(ushort *)&param_1[0x5c4].dummy = uVar7;
-            *(char *)((ulonglong)(uint)param_1[10].dummy + lVar3) = (char)uVar7;
-            param_1[10].dummy = param_1[10].dummy + 1;
-            *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-                 *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-            param_1[10].dummy = param_1[10].dummy + 1;
-            uVar8 = uVar8 >> (0x10U - (char)param_1[0x5c5].dummy & 0x1f);
-            param_1[0x5c5].dummy = param_1[0x5c5].dummy + iVar2 + -0x10;
+            *(ushort *)&s[0x5c4].dummy = uVar7;
+            *(char *)((ulonglong)(uint)s[10].dummy + lVar3) = (char)uVar7;
+            s[10].dummy = s[10].dummy + 1;
+            *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+                 *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+            s[10].dummy = s[10].dummy + 1;
+            uVar8 = uVar8 >> (0x10U - (char)s[0x5c5].dummy & 0x1f);
+            s[0x5c5].dummy = s[0x5c5].dummy + iVar2 + -0x10;
           }
           else {
             uVar8 = uVar8 << ((byte)iVar5 & 0x1f) | uVar7;
-            param_1[0x5c5].dummy = iVar5 + iVar2;
+            s[0x5c5].dummy = iVar5 + iVar2;
           }
-          *(ushort *)&param_1[0x5c4].dummy = uVar8;
+          *(ushort *)&s[0x5c4].dummy = uVar8;
         }
         uVar6 = uVar9 - 1;
         if (uVar6 < 0x100) {
@@ -1326,99 +1318,97 @@ void __cdecl compress_block(internal_state *param_1,ct_data_s *param_2,ct_data_s
         else {
           bVar4 = (&_dist_code)[(uVar6 >> 7) + 0x100];
         }
-        iVar5 = param_1[0x5c5].dummy;
-        uVar9 = param_3[bVar4].fc.freq;
-        uVar7 = param_3[bVar4].dl.dad;
-        uVar8 = uVar9 << ((byte)iVar5 & 0x1f) | (ushort)param_1[0x5c4].dummy;
+        iVar5 = s[0x5c5].dummy;
+        uVar9 = dtree[bVar4].fc.freq;
+        uVar7 = dtree[bVar4].dl.dad;
+        uVar8 = uVar9 << ((byte)iVar5 & 0x1f) | (ushort)s[0x5c4].dummy;
         if ((int)(0x10 - (uint)uVar7) < iVar5) {
-          lVar3 = *(longlong *)(param_1 + 4);
-          *(ushort *)&param_1[0x5c4].dummy = uVar8;
-          *(char *)((ulonglong)(uint)param_1[10].dummy + lVar3) = (char)uVar8;
-          param_1[10].dummy = param_1[10].dummy + 1;
-          *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-               *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-          param_1[10].dummy = param_1[10].dummy + 1;
-          uVar8 = uVar9 >> (0x10U - (char)param_1[0x5c5].dummy & 0x1f);
-          iVar5 = (uVar7 - 0x10) + param_1[0x5c5].dummy;
+          lVar3 = *(longlong *)(s + 4);
+          *(ushort *)&s[0x5c4].dummy = uVar8;
+          *(char *)((ulonglong)(uint)s[10].dummy + lVar3) = (char)uVar8;
+          s[10].dummy = s[10].dummy + 1;
+          *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+               *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+          s[10].dummy = s[10].dummy + 1;
+          uVar8 = uVar9 >> (0x10U - (char)s[0x5c5].dummy & 0x1f);
+          iVar5 = (uVar7 - 0x10) + s[0x5c5].dummy;
         }
         else {
           iVar5 = iVar5 + (uint)uVar7;
         }
-        param_1[0x5c5].dummy = iVar5;
-        *(ushort *)&param_1[0x5c4].dummy = uVar8;
+        s[0x5c5].dummy = iVar5;
+        *(ushort *)&s[0x5c4].dummy = uVar8;
         iVar2 = extra_dbits[bVar4];
         if (iVar2 != 0) {
           uVar7 = (short)uVar6 - (short)base_dist[bVar4];
-          uVar9 = (ushort)param_1[0x5c4].dummy;
+          uVar9 = (ushort)s[0x5c4].dummy;
           if (0x10 - iVar2 < iVar5) {
-            lVar3 = *(longlong *)(param_1 + 4);
+            lVar3 = *(longlong *)(s + 4);
             uVar9 = uVar7 << ((byte)iVar5 & 0x1f) | uVar9;
-            *(ushort *)&param_1[0x5c4].dummy = uVar9;
-            *(char *)((ulonglong)(uint)param_1[10].dummy + lVar3) = (char)uVar9;
-            param_1[10].dummy = param_1[10].dummy + 1;
-            *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-                 *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-            param_1[10].dummy = param_1[10].dummy + 1;
-            uVar7 = uVar7 >> (0x10U - (char)param_1[0x5c5].dummy & 0x1f);
-            param_1[0x5c5].dummy = param_1[0x5c5].dummy + iVar2 + -0x10;
+            *(ushort *)&s[0x5c4].dummy = uVar9;
+            *(char *)((ulonglong)(uint)s[10].dummy + lVar3) = (char)uVar9;
+            s[10].dummy = s[10].dummy + 1;
+            *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+                 *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+            s[10].dummy = s[10].dummy + 1;
+            uVar7 = uVar7 >> (0x10U - (char)s[0x5c5].dummy & 0x1f);
+            s[0x5c5].dummy = s[0x5c5].dummy + iVar2 + -0x10;
           }
           else {
             uVar7 = uVar7 << ((byte)iVar5 & 0x1f) | uVar9;
-            param_1[0x5c5].dummy = iVar5 + iVar2;
+            s[0x5c5].dummy = iVar5 + iVar2;
           }
-          *(ushort *)&param_1[0x5c4].dummy = uVar7;
+          *(ushort *)&s[0x5c4].dummy = uVar7;
         }
       }
-    } while (uVar10 < (uint)param_1[0x5bd].dummy);
+    } while (uVar10 < (uint)s[0x5bd].dummy);
   }
-  uVar9 = param_2[0x100].fc.freq;
-  iVar5 = param_1[0x5c5].dummy;
-  uVar10 = (uint)param_2[0x100].dl.dad;
-  uVar7 = uVar9 << ((byte)iVar5 & 0x1f) | (ushort)param_1[0x5c4].dummy;
+  uVar9 = ltree[0x100].fc.freq;
+  iVar5 = s[0x5c5].dummy;
+  uVar10 = (uint)ltree[0x100].dl.dad;
+  uVar7 = uVar9 << ((byte)iVar5 & 0x1f) | (ushort)s[0x5c4].dummy;
   if (iVar5 <= (int)(0x10 - uVar10)) {
-    param_1[0x5c5].dummy = iVar5 + uVar10;
-    *(ushort *)&param_1[0x5c4].dummy = uVar7;
+    s[0x5c5].dummy = iVar5 + uVar10;
+    *(ushort *)&s[0x5c4].dummy = uVar7;
     return;
   }
-  lVar3 = *(longlong *)(param_1 + 4);
-  *(ushort *)&param_1[0x5c4].dummy = uVar7;
-  *(char *)((ulonglong)(uint)param_1[10].dummy + lVar3) = (char)uVar7;
-  param_1[10].dummy = param_1[10].dummy + 1;
-  *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-       *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-  iVar5 = param_1[0x5c5].dummy;
-  param_1[10].dummy = param_1[10].dummy + 1;
-  param_1[0x5c5].dummy = (uVar10 - 0x10) + param_1[0x5c5].dummy;
-  *(ushort *)&param_1[0x5c4].dummy = uVar9 >> (0x10U - (char)iVar5 & 0x1f);
+  lVar3 = *(longlong *)(s + 4);
+  *(ushort *)&s[0x5c4].dummy = uVar7;
+  *(char *)((ulonglong)(uint)s[10].dummy + lVar3) = (char)uVar7;
+  s[10].dummy = s[10].dummy + 1;
+  *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+       *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+  iVar5 = s[0x5c5].dummy;
+  s[10].dummy = s[10].dummy + 1;
+  s[0x5c5].dummy = (uVar10 - 0x10) + s[0x5c5].dummy;
+  *(ushort *)&s[0x5c4].dummy = uVar9 >> (0x10U - (char)iVar5 & 0x1f);
   return;
 }
 
 
 // 1437CE0A0  bi_flush  (zlib/trees.c:1175)
 
-void __cdecl bi_flush(internal_state *param_1)
+void __cdecl bi_flush(internal_state *s)
 
 {
   byte bVar1;
   
-  if (param_1[0x5c5].dummy == 0x10) {
-    *(char *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-         (char)param_1[0x5c4].dummy;
-    param_1[10].dummy = param_1[10].dummy + 1;
-    *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-         *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
-    param_1[10].dummy = param_1[10].dummy + 1;
-    param_1[0x5c5].dummy = 0;
-    *(undefined2 *)&param_1[0x5c4].dummy = 0;
+  if (s[0x5c5].dummy == 0x10) {
+    *(char *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = (char)s[0x5c4].dummy;
+    s[10].dummy = s[10].dummy + 1;
+    *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) =
+         *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
+    s[10].dummy = s[10].dummy + 1;
+    s[0x5c5].dummy = 0;
+    *(undefined2 *)&s[0x5c4].dummy = 0;
     return;
   }
-  if (7 < param_1[0x5c5].dummy) {
-    *(char *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-         (char)param_1[0x5c4].dummy;
-    param_1[10].dummy = param_1[10].dummy + 1;
-    bVar1 = *(byte *)((longlong)&param_1[0x5c4].dummy + 1);
-    param_1[0x5c5].dummy = param_1[0x5c5].dummy + -8;
-    *(ushort *)&param_1[0x5c4].dummy = (ushort)bVar1;
+  if (7 < s[0x5c5].dummy) {
+    *(char *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = (char)s[0x5c4].dummy;
+    s[10].dummy = s[10].dummy + 1;
+    bVar1 = *(byte *)((longlong)&s[0x5c4].dummy + 1);
+    s[0x5c5].dummy = s[0x5c5].dummy + -8;
+    *(ushort *)&s[0x5c4].dummy = (ushort)bVar1;
   }
   return;
 }
@@ -1426,26 +1416,25 @@ void __cdecl bi_flush(internal_state *param_1)
 
 // 1437CE140  bi_windup  (zlib/trees.c:1191)
 
-void __cdecl bi_windup(internal_state *param_1)
+void __cdecl bi_windup(internal_state *s)
 
 {
   undefined1 uVar1;
   
-  if (param_1[0x5c5].dummy < 9) {
-    if (param_1[0x5c5].dummy < 1) goto LAB_1437ce187;
-    uVar1 = (undefined1)param_1[0x5c4].dummy;
+  if (s[0x5c5].dummy < 9) {
+    if (s[0x5c5].dummy < 1) goto LAB_1437ce187;
+    uVar1 = (undefined1)s[0x5c4].dummy;
   }
   else {
-    *(char *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) =
-         (char)param_1[0x5c4].dummy;
-    param_1[10].dummy = param_1[10].dummy + 1;
-    uVar1 = *(undefined1 *)((longlong)&param_1[0x5c4].dummy + 1);
+    *(char *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = (char)s[0x5c4].dummy;
+    s[10].dummy = s[10].dummy + 1;
+    uVar1 = *(undefined1 *)((longlong)&s[0x5c4].dummy + 1);
   }
-  *(undefined1 *)((ulonglong)(uint)param_1[10].dummy + *(longlong *)(param_1 + 4)) = uVar1;
-  param_1[10].dummy = param_1[10].dummy + 1;
+  *(undefined1 *)((ulonglong)(uint)s[10].dummy + *(longlong *)(s + 4)) = uVar1;
+  s[10].dummy = s[10].dummy + 1;
 LAB_1437ce187:
-  *(undefined2 *)&param_1[0x5c4].dummy = 0;
-  param_1[0x5c5].dummy = 0;
+  *(undefined2 *)&s[0x5c4].dummy = 0;
+  s[0x5c5].dummy = 0;
   return;
 }
 

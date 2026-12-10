@@ -16,7 +16,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 140387290  GetInputCharValueWithThreshold  (bgame/bg_vehicle_physics_water.cpp:65)
 
-float __cdecl Helpers::GetInputCharValueWithThreshold(char param_1,char param_2)
+float __cdecl Helpers::GetInputCharValueWithThreshold(char value,char threshold)
 
 {
   undefined1 auVar1 [16];
@@ -26,10 +26,10 @@ float __cdecl Helpers::GetInputCharValueWithThreshold(char param_1,char param_2)
   float fVar5;
   undefined1 auVar6 [64];
   
-  auVar6 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)(int)param_1));
-  fVar5 = ABS((float)(int)param_1);
+  auVar6 = ZEXT1264(CONCAT84(SUB128(ZEXT812(0),4),(float)(int)value));
+  fVar5 = ABS((float)(int)value);
   auVar4 = ZEXT1264(ZEXT812(0));
-  fVar2 = I_fclamp((float)(int)param_2,0.0,126.0);
+  fVar2 = I_fclamp((float)(int)threshold,0.0,126.0);
   if (fVar2 <= fVar5) {
     auVar3._0_4_ = -(fVar5 - fVar2);
     auVar3._4_4_ = 0x80000000;
@@ -63,10 +63,10 @@ float __cdecl Helpers::GetInputCharValueWithThreshold(char param_1,char param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __thiscall BgVehiclePhysicsZodiac::Steering::Setup(Steering *this,VehicleDef *param_1)
+void __thiscall BgVehiclePhysicsZodiac::Steering::Setup(Steering *this,VehicleDef *vehDef)
 
 {
-  this->m_steerSpeed = (param_1->vehiclePhysicsDef).physics_steeringSpeed;
+  this->m_steerSpeed = (vehDef->vehiclePhysicsDef).physics_steeringSpeed;
   return;
 }
 
@@ -98,7 +98,7 @@ void __thiscall BgVehiclePhysicsZodiac::Steering::Reset(Steering *this)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __thiscall BgVehiclePhysicsZodiac::Engine::Setup(Engine *this,VehicleDef *param_1)
+void __thiscall BgVehiclePhysicsZodiac::Engine::Setup(Engine *this,VehicleDef *vehDef)
 
 {
   *(undefined8 *)this = 0x43820000;
@@ -158,23 +158,23 @@ void __thiscall BgVehiclePhysicsWaterBuoyancy::SoundData::Reset(SoundData *this)
 
 // 140387210  FetchSound  (bgame/bg_vehicle_physics_water.cpp:169)
 
-uint __thiscall BgVehiclePhysicsWaterBuoyancy::SoundData::FetchSound(SoundData *this,char *param_1)
+uint __thiscall BgVehiclePhysicsWaterBuoyancy::SoundData::FetchSound(SoundData *this,char *name)
 
 {
   byte bVar1;
   byte bVar2;
   uint uVar3;
   
-  if ((param_1 != (char *)0x0) && (bVar1 = *param_1, bVar1 != 0)) {
+  if ((name != (char *)0x0) && (bVar1 = *name, bVar1 != 0)) {
     uVar3 = 0x1505;
     do {
-      param_1 = param_1 + 1;
+      name = name + 1;
       bVar2 = bVar1 | 0x20;
       if (0x19 < (int)(char)bVar1 - 0x41U) {
         bVar2 = bVar1;
       }
       uVar3 = uVar3 * 0x1003f + (int)(char)bVar2;
-      bVar1 = *param_1;
+      bVar1 = *name;
     } while (bVar1 != 0);
     if (uVar3 == 0) {
       uVar3 = 1;
@@ -202,7 +202,7 @@ uint __thiscall BgVehiclePhysicsWaterBuoyancy::SoundData::FetchSound(SoundData *
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __thiscall BgVehiclePhysicsWaterBuoyancy::SoundData::Setup(SoundData *this,VehicleDef *param_1)
+void __thiscall BgVehiclePhysicsWaterBuoyancy::SoundData::Setup(SoundData *this,VehicleDef *vehDef)
 
 {
   byte bVar1;
@@ -211,12 +211,12 @@ void __thiscall BgVehiclePhysicsWaterBuoyancy::SoundData::Setup(SoundData *this,
   byte *pbVar4;
   uint uVar5;
   
-  if (param_1 == (VehicleDef *)0x0) {
+  if (vehDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_water.cpp",
                        0xb5,ASSERT_TYPE_ASSERT,"(vehDef)","%s");
   }
-  pbVar4 = (byte *)(param_1->vehiclePhysicsDef).sndImpactHard.alias.name;
+  pbVar4 = (byte *)(vehDef->vehiclePhysicsDef).sndImpactHard.alias.name;
   uVar5 = 0x1505;
   if ((pbVar4 == (byte *)0x0) || (bVar1 = *pbVar4, bVar1 == 0)) {
     uVar3 = 0;
@@ -237,7 +237,7 @@ void __thiscall BgVehiclePhysicsWaterBuoyancy::SoundData::Setup(SoundData *this,
     }
   }
   this->ImpactHard = uVar3;
-  pbVar4 = (byte *)(param_1->vehiclePhysicsDef).sndImpactLight.alias.name;
+  pbVar4 = (byte *)(vehDef->vehiclePhysicsDef).sndImpactLight.alias.name;
   if ((pbVar4 == (byte *)0x0) || (bVar1 = *pbVar4, bVar1 == 0)) {
     uVar3 = 0;
   }
@@ -257,7 +257,7 @@ void __thiscall BgVehiclePhysicsWaterBuoyancy::SoundData::Setup(SoundData *this,
     }
   }
   this->ImpactLight = uVar3;
-  pbVar4 = (byte *)(param_1->vehiclePhysicsDef).sndDrivingFast.alias.name;
+  pbVar4 = (byte *)(vehDef->vehiclePhysicsDef).sndDrivingFast.alias.name;
   if ((pbVar4 == (byte *)0x0) || (bVar1 = *pbVar4, bVar1 == 0)) {
     uVar3 = 0;
   }
@@ -277,7 +277,7 @@ void __thiscall BgVehiclePhysicsWaterBuoyancy::SoundData::Setup(SoundData *this,
     }
   }
   this->DrivingFast = uVar3;
-  pbVar4 = (byte *)(param_1->vehiclePhysicsDef).sndDrivingSlow.alias.name;
+  pbVar4 = (byte *)(vehDef->vehiclePhysicsDef).sndDrivingSlow.alias.name;
   if ((pbVar4 != (byte *)0x0) && (bVar1 = *pbVar4, bVar1 != 0)) {
     do {
       pbVar4 = pbVar4 + 1;
@@ -319,14 +319,15 @@ void __thiscall BgVehiclePhysicsWaterBuoyancy::SoundData::Setup(SoundData *this,
 
 bool __thiscall
 BgVehiclePhysicsWaterBuoyancy::Setup
-          (BgVehiclePhysicsWaterBuoyancy *this,BGVehicles *param_1,Physics_WorldId param_2,
-          uint param_3,int param_4,uint param_5,VehicleDef *param_6)
+          (BgVehiclePhysicsWaterBuoyancy *this,BGVehicles *vehSystem,Physics_WorldId worldId,
+          uint vehicleId,int entityNumber,uint vehDefIndex,VehicleDef *vehDef)
 
 {
   bool bVar1;
   
   bVar1 = BgVehiclePhysics::Setup
-                    ((BgVehiclePhysics *)this,param_1,param_2,param_3,param_4,param_5,param_6);
+                    ((BgVehiclePhysics *)this,vehSystem,worldId,vehicleId,entityNumber,vehDefIndex,
+                     vehDef);
   if (!bVar1) {
     return false;
   }
@@ -335,7 +336,7 @@ BgVehiclePhysicsWaterBuoyancy::Setup
   *(undefined4 *)((longlong)&this->_padding_ + 4) = 0x401c61aa;
   bVar1 = Physics_IsPredictiveWorld((Physics_WorldId)this->_padding_);
   if (bVar1) {
-    SoundData::Setup(&this->m_sound,param_6);
+    SoundData::Setup(&this->m_sound,vehDef);
   }
   return true;
 }
@@ -371,7 +372,7 @@ void __thiscall BgVehiclePhysicsWaterBuoyancy::Reset(BgVehiclePhysicsWaterBuoyan
 
 void __thiscall
 BgVehiclePhysicsWaterBuoyancy::UpdatePlayerInputControls
-          (BgVehiclePhysicsWaterBuoyancy *this,usercmd_s *param_1,playerState_s *param_2)
+          (BgVehiclePhysicsWaterBuoyancy *this,usercmd_s *cmd,playerState_s *ps)
 
 {
   float fVar1;
@@ -390,9 +391,9 @@ BgVehiclePhysicsWaterBuoyancy::UpdatePlayerInputControls
   float fVar14;
   undefined1 auVar12 [64];
   
-  BgVehiclePhysics::UpdatePlayerInputControls((BgVehiclePhysics *)this,param_1,param_2);
-  fVar6 = Helpers::GetInputCharValueWithThreshold(-param_1->remoteControlMove[1],'\b');
-  auVar9._0_4_ = Helpers::GetInputCharValueWithThreshold(param_1->remoteControlMove[0],'\0');
+  BgVehiclePhysics::UpdatePlayerInputControls((BgVehiclePhysics *)this,cmd,ps);
+  fVar6 = Helpers::GetInputCharValueWithThreshold(-cmd->remoteControlMove[1],'\b');
+  auVar9._0_4_ = Helpers::GetInputCharValueWithThreshold(cmd->remoteControlMove[0],'\0');
   auVar9._4_60_ = extraout_var;
   *(float *)&this->_padding_ = fVar6;
   auVar11._0_12_ = ZEXT812(0);
@@ -480,12 +481,12 @@ LAB_140388038:
     }
   }
   *(float *)&this->_padding_ = fVar10 - auVar9._0_4_;
-  uVar2 = param_1->buttons;
+  uVar2 = cmd->buttons;
   if ((uVar2 & 0x8000000000000) == 0) {
     fVar6 = (float)((uint)(uVar2 >> 0x2d) & 1) - (float)((uint)(uVar2 >> 0x1d) & 1);
   }
   else {
-    fVar6 = (float)(int)param_1->remoteControlMove[2] * 0.007874016;
+    fVar6 = (float)(int)cmd->remoteControlMove[2] * 0.007874016;
   }
   *(float *)((longlong)&this->_padding_ + 4) = fVar6;
   return;
@@ -512,10 +513,10 @@ LAB_140388038:
 
 bool __thiscall
 BgVehiclePhysicsWaterBuoyancy::CreatePhysics
-          (BgVehiclePhysicsWaterBuoyancy *this,VehiclePhysicsDef *param_1)
+          (BgVehiclePhysicsWaterBuoyancy *this,VehiclePhysicsDef *vehPhysicsDef)
 
 {
-  BgVehiclePhysics::CreatePhysics((BgVehiclePhysics *)this,param_1);
+  BgVehiclePhysics::CreatePhysics((BgVehiclePhysics *)this,vehPhysicsDef);
   return true;
 }
 
@@ -528,7 +529,7 @@ BgVehiclePhysicsWaterBuoyancy::CreatePhysics
 
 void __thiscall
 BgVehiclePhysicsWaterBuoyancy::CollisionImpulseCallback
-          (BgVehiclePhysicsWaterBuoyancy *this,Physics_SimpleCollisionCallback_Data *param_1)
+          (BgVehiclePhysicsWaterBuoyancy *this,Physics_SimpleCollisionCallback_Data *cbData)
 
 {
   code *pcVar1;
@@ -545,13 +546,13 @@ BgVehiclePhysicsWaterBuoyancy::CollisionImpulseCallback
   
   uStack_38 = __security_cookie ^ (ulonglong)auStack_88;
   if ((char)this->_padding_ != '\0') {
-    PStack_68.worldId = param_1->worldId;
-    PStack_68.bodyIds[0] = param_1->bodyIds[0];
-    PStack_68._8_8_ = *(undefined8 *)(param_1->bodyIds + 1);
-    PStack_68._16_8_ = *(undefined8 *)(param_1->surfaceFlagData + 1);
-    PStack_68.position._4_8_ = *(undefined8 *)((longlong)&param_1->position + 4);
-    PStack_68.normal._0_8_ = *(undefined8 *)&param_1->normal;
-    PStack_68._40_8_ = *(undefined8 *)((longlong)&param_1->normal + 8);
+    PStack_68.worldId = cbData->worldId;
+    PStack_68.bodyIds[0] = cbData->bodyIds[0];
+    PStack_68._8_8_ = *(undefined8 *)(cbData->bodyIds + 1);
+    PStack_68._16_8_ = *(undefined8 *)(cbData->surfaceFlagData + 1);
+    PStack_68.position._4_8_ = *(undefined8 *)((longlong)&cbData->position + 4);
+    PStack_68.normal._0_8_ = *(undefined8 *)&cbData->normal;
+    PStack_68._40_8_ = *(undefined8 *)((longlong)&cbData->normal + 8);
     fVar4 = *(float *)((longlong)&this->_padding_ + 4);
     fVar7 = *(float *)((longlong)&this->_padding_ + 4);
     fVar7 = SQRT(fVar7 * fVar7 + *(float *)&this->_padding_ * *(float *)&this->_padding_ +
@@ -580,11 +581,11 @@ BgVehiclePhysicsWaterBuoyancy::CollisionImpulseCallback
   }
   pcVar1 = *(code **)(this->_padding_ + 0xd8);
   uVar3 = PhysicsVehicle_GetBodyId((Physics_WorldId)this->_padding_,(int)this->_padding_);
-  uVar2 = param_1->bodyIds[0];
+  uVar2 = cbData->bodyIds[0];
   if (uVar2 == uVar3) {
-    uVar2 = param_1->bodyIds[1];
+    uVar2 = cbData->bodyIds[1];
   }
-  (*pcVar1)(this,uVar2,&param_1->position);
+  (*pcVar1)(this,uVar2,&cbData->position);
   *(undefined4 *)&this->_padding_ = 0;
   return;
 }
@@ -598,7 +599,7 @@ BgVehiclePhysicsWaterBuoyancy::CollisionImpulseCallback
 
 void __thiscall
 BgVehiclePhysicsWaterBuoyancy::ReactToServerEvent
-          (BgVehiclePhysicsWaterBuoyancy *this,uint param_1,uint param_2)
+          (BgVehiclePhysicsWaterBuoyancy *this,uint eventType,uint eventParam)
 
 {
   bool bVar1;
@@ -609,13 +610,13 @@ BgVehiclePhysicsWaterBuoyancy::ReactToServerEvent
   ulonglong local_10;
   
   local_10 = __security_cookie ^ (ulonglong)auStackY_58;
-  if (param_1 == 0xa6) {
+  if (eventType == 0xa6) {
     if (*(char *)((longlong)&this->_padding_ + 4) == '\0') {
       bVar1 = BgVehiclePhysics::IsKeyframed((BgVehiclePhysics *)this);
       if ((bVar1) && (*(char *)((longlong)&this->_padding_ + 4) == '\0')) {
         uVar2 = BgVehiclePhysics::GetPhysicsBodyId((BgVehiclePhysics *)this);
         Physics_GetRigidBodyAABB((Physics_WorldId)this->_padding_,uVar2,&local_28,&local_1c);
-        uVar2 = param_2 >> 6 & 3;
+        uVar2 = eventParam >> 6 & 3;
         if ((uVar2 != 0) && (((uVar2 != 1 && (uVar2 != 2)) && (uVar2 != 3)))) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_water.cpp"
@@ -624,7 +625,7 @@ BgVehiclePhysicsWaterBuoyancy::ReactToServerEvent
       }
     }
   }
-  else if ((param_1 == 0xa9) && (*(char *)((longlong)&this->_padding_ + 4) == '\0')) {
+  else if ((eventType == 0xa9) && (*(char *)((longlong)&this->_padding_ + 4) == '\0')) {
     BgVehiclePhysics::IsKeyframed((BgVehiclePhysics *)this);
   }
   return;
@@ -635,15 +636,16 @@ BgVehiclePhysicsWaterBuoyancy::ReactToServerEvent
 
 int __thiscall
 BgVehiclePhysicsWaterBuoyancy::CalcDamage
-          (BgVehiclePhysicsWaterBuoyancy *this,BgVehiclePhysicsDamageSetup *param_1,vec3_t *param_2)
+          (BgVehiclePhysicsWaterBuoyancy *this,BgVehiclePhysicsDamageSetup *dmgInfo,
+          vec3_t *outDamageDir)
 
 {
   int iVar1;
   
-  *(undefined8 *)param_2 = 0;
+  *(undefined8 *)outDamageDir = 0;
   iVar1 = 0;
-  param_2->v[2] = 0.0;
-  if ((param_1->m_targetType == DAMAGE_SCRIPTABLE) || (param_1->m_targetType == DAMAGE_PLAYER)) {
+  outDamageDir->v[2] = 0.0;
+  if ((dmgInfo->m_targetType == DAMAGE_SCRIPTABLE) || (dmgInfo->m_targetType == DAMAGE_PLAYER)) {
     iVar1 = 500;
   }
   return iVar1;
@@ -657,14 +659,14 @@ BgVehiclePhysicsWaterBuoyancy::CalcDamage
 
 bool __thiscall
 BgVehiclePhysicsWaterBuoyancy::ModifyMassFactorsOnContact
-          (BgVehiclePhysicsWaterBuoyancy *this,BgVehicleCollisionCallbackInfo *param_1,int param_2,
-          vec4_t *param_3)
+          (BgVehiclePhysicsWaterBuoyancy *this,BgVehicleCollisionCallbackInfo *collInfo,
+          int indexCollInfo,vec4_t *outMassFactors)
 
 {
-  param_3->v[0] = 0.3;
-  param_3->v[1] = 0.1;
-  param_3->v[2] = 0.8;
-  param_3->v[3] = 0.8;
+  outMassFactors->v[0] = 0.3;
+  outMassFactors->v[1] = 0.1;
+  outMassFactors->v[2] = 0.8;
+  outMassFactors->v[3] = 0.8;
   return true;
 }
 
@@ -672,7 +674,8 @@ BgVehiclePhysicsWaterBuoyancy::ModifyMassFactorsOnContact
 // 140387E50  StepClientKeyframe  (bgame/bg_vehicle_physics_water.cpp:345)
 
 void __thiscall
-BgVehiclePhysicsWaterBuoyancy::StepClientKeyframe(BgVehiclePhysicsWaterBuoyancy *this,float param_1)
+BgVehiclePhysicsWaterBuoyancy::StepClientKeyframe
+          (BgVehiclePhysicsWaterBuoyancy *this,float deltaTime)
 
 {
   return;
@@ -682,7 +685,7 @@ BgVehiclePhysicsWaterBuoyancy::StepClientKeyframe(BgVehiclePhysicsWaterBuoyancy 
 // 140388DA0  UpdateTimeInAir  (bgame/bg_vehicle_physics_water.cpp:353)
 
 void __thiscall
-BgVehiclePhysicsWaterBuoyancy::UpdateTimeInAir(BgVehiclePhysicsWaterBuoyancy *this,float param_1)
+BgVehiclePhysicsWaterBuoyancy::UpdateTimeInAir(BgVehiclePhysicsWaterBuoyancy *this,float deltaTime)
 
 {
   char cVar1;
@@ -692,7 +695,7 @@ BgVehiclePhysicsWaterBuoyancy::UpdateTimeInAir(BgVehiclePhysicsWaterBuoyancy *th
   undefined1 auVar4 [64];
   
   auVar4._4_60_ = in_register_00001244;
-  auVar4._0_4_ = param_1;
+  auVar4._0_4_ = deltaTime;
   auVar4 = ZEXT1664(auVar4._0_16_);
   cVar1 = (**(code **)(this->_padding_ + 0x40))();
   if (cVar1 != '\0') {
@@ -715,26 +718,26 @@ BgVehiclePhysicsWaterBuoyancy::UpdateTimeInAir(BgVehiclePhysicsWaterBuoyancy *th
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 bool __thiscall
-BgVehiclePhysicsWaterBuoyancy::Step(BgVehiclePhysicsWaterBuoyancy *this,float param_1)
+BgVehiclePhysicsWaterBuoyancy::Step(BgVehiclePhysicsWaterBuoyancy *this,float deltaTime)
 
 {
   char cVar1;
   undefined1 auVar2 [16];
   undefined1 auVar3 [16];
   
-  BgVehiclePhysics::Step((BgVehiclePhysics *)this,param_1);
+  BgVehiclePhysics::Step((BgVehiclePhysics *)this,deltaTime);
   Physics_IsPredictiveWorld((Physics_WorldId)this->_padding_);
   cVar1 = (**(code **)(this->_padding_ + 0x40))(this);
   if (cVar1 != '\0') {
     auVar2._0_12_ = ZEXT812(0);
     auVar2._12_4_ = 0;
-    auVar3 = vmaxss_avx(ZEXT416((uint)(this->m_timeInAir + param_1)),auVar2);
+    auVar3 = vmaxss_avx(ZEXT416((uint)(this->m_timeInAir + deltaTime)),auVar2);
     this->m_timeInAir = auVar3._0_4_;
     return true;
   }
   auVar3._0_12_ = ZEXT812(0);
   auVar3._12_4_ = 0;
-  auVar3 = vminss_avx(ZEXT416((uint)(this->m_timeInAir - param_1)),auVar3);
+  auVar3 = vminss_avx(ZEXT416((uint)(this->m_timeInAir - deltaTime)),auVar3);
   this->m_timeInAir = auVar3._0_4_;
   return true;
 }
@@ -810,14 +813,14 @@ BgVehiclePhysicsWaterBuoyancy::StartPlayerControlling(BgVehiclePhysicsWaterBuoya
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-BgVehiclePhysicsWaterBuoyancy::PostStep(BgVehiclePhysicsWaterBuoyancy *this,float param_1)
+BgVehiclePhysicsWaterBuoyancy::PostStep(BgVehiclePhysicsWaterBuoyancy *this,float deltaTime)
 
 {
   bool bVar1;
   undefined1 in_register_00001244 [12];
   undefined1 auVar2 [64];
   
-  auVar2 = ZEXT1664(CONCAT124(in_register_00001244,param_1));
+  auVar2 = ZEXT1664(CONCAT124(in_register_00001244,deltaTime));
   (**(code **)(this->_padding_ + 0x120))(this,(undefined1 *)((longlong)&this->_padding_ + 4));
   BgVehiclePhysics::ProcessComponents
             ((BgVehiclePhysics *)this,BgVehiclePhysicsComponent::_vcall__48__flat______,auVar2._0_8_
@@ -840,35 +843,35 @@ BgVehiclePhysicsWaterBuoyancy::PostStep(BgVehiclePhysicsWaterBuoyancy *this,floa
 
 void __thiscall
 BgVehiclePhysicsWaterBuoyancy::ComputeVolumeSphereCap
-          (BgVehiclePhysicsWaterBuoyancy *this,BuoyancySphere *param_1,vec4_t *param_2)
+          (BgVehiclePhysicsWaterBuoyancy *this,BuoyancySphere *bsph,vec4_t *plane)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar1 = param_1->m_radius;
-  fVar2 = ((this->m_waterPlane).v[1] * (param_1->m_pointWs).v[1] +
-           (this->m_waterPlane).v[0] * (param_1->m_pointWs).v[0] +
-          (this->m_waterPlane).v[2] * (param_1->m_pointWs).v[2]) - (this->m_waterPlane).v[3];
-  param_1->m_distUnderwater = 0.0;
-  param_1->m_fullySubmerged = false;
+  fVar1 = bsph->m_radius;
+  fVar2 = ((this->m_waterPlane).v[1] * (bsph->m_pointWs).v[1] +
+           (this->m_waterPlane).v[0] * (bsph->m_pointWs).v[0] +
+          (this->m_waterPlane).v[2] * (bsph->m_pointWs).v[2]) - (this->m_waterPlane).v[3];
+  bsph->m_distUnderwater = 0.0;
+  bsph->m_fullySubmerged = false;
   if (fVar1 < fVar2) {
-    param_1->m_volumeCap = 0.0;
+    bsph->m_volumeCap = 0.0;
     return;
   }
   if (fVar2 < -fVar1) {
-    param_1->m_volumeCap = fVar1 * fVar1 * fVar1 * 4.1887903;
-    param_1->m_distUnderwater = ABS(fVar2) - fVar1;
-    param_1->m_fullySubmerged = true;
+    bsph->m_volumeCap = fVar1 * fVar1 * fVar1 * 4.1887903;
+    bsph->m_distUnderwater = ABS(fVar2) - fVar1;
+    bsph->m_fullySubmerged = true;
     return;
   }
   fVar3 = fVar1 - ABS(fVar2);
   fVar3 = (fVar1 * 3.0 - fVar3) * fVar3 * fVar3 * 1.0471976;
-  param_1->m_volumeCap = fVar3;
+  bsph->m_volumeCap = fVar3;
   if (fVar2 < 0.0) {
     fVar3 = fVar1 * fVar1 * fVar1 * 4.1887903 - fVar3;
-    param_1->m_volumeCap = fVar3;
+    bsph->m_volumeCap = fVar3;
   }
   if (fVar3 < 0.0) {
                     /* WARNING: Subroutine does not return */
@@ -894,7 +897,7 @@ BgVehiclePhysicsWaterBuoyancy::ComputeVolumeSphereCap
 
 void __thiscall
 BgVehiclePhysicsWaterBuoyancy::ComputeBuoyancySphereSingle
-          (BgVehiclePhysicsWaterBuoyancy *this,float param_1,BuoyancySphere *param_2)
+          (BgVehiclePhysicsWaterBuoyancy *this,float deltaTime,BuoyancySphere *bsph)
 
 {
   dvar_t *pdVar1;
@@ -908,41 +911,41 @@ BgVehiclePhysicsWaterBuoyancy::ComputeBuoyancySphereSingle
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_b8;
   if (this->m_waterPlaneFound == false) {
-    param_2->m_volumeCap = 0.0;
-    param_2->m_distUnderwater = 0.0;
+    bsph->m_volumeCap = 0.0;
+    bsph->m_distUnderwater = 0.0;
   }
   else {
-    fVar3 = param_2->m_radius;
-    fVar4 = ((this->m_waterPlane).v[1] * (param_2->m_pointWs).v[1] +
-             (param_2->m_pointWs).v[0] * (this->m_waterPlane).v[0] +
-            (this->m_waterPlane).v[2] * (param_2->m_pointWs).v[2]) - (this->m_waterPlane).v[3];
-    param_2->m_distUnderwater = 0.0;
-    param_2->m_fullySubmerged = false;
+    fVar3 = bsph->m_radius;
+    fVar4 = ((this->m_waterPlane).v[1] * (bsph->m_pointWs).v[1] +
+             (bsph->m_pointWs).v[0] * (this->m_waterPlane).v[0] +
+            (this->m_waterPlane).v[2] * (bsph->m_pointWs).v[2]) - (this->m_waterPlane).v[3];
+    bsph->m_distUnderwater = 0.0;
+    bsph->m_fullySubmerged = false;
     if (fVar4 <= fVar3) {
       fVar5 = ABS(fVar4);
       if (-fVar3 <= fVar4) {
         if (fVar5 < 0.001) {
-          param_2->m_volumeCap = fVar3 * fVar3 * fVar3 * 2.0943952;
+          bsph->m_volumeCap = fVar3 * fVar3 * fVar3 * 2.0943952;
         }
         fVar5 = fVar3 - fVar5;
         fVar5 = (fVar3 * 3.0 - fVar5) * fVar5 * fVar5 * 1.0471976;
-        param_2->m_volumeCap = fVar5;
+        bsph->m_volumeCap = fVar5;
         if (fVar4 < 0.0) {
           fVar5 = fVar3 * fVar3 * fVar3 * 4.1887903 - fVar5;
-          param_2->m_volumeCap = fVar5;
+          bsph->m_volumeCap = fVar5;
         }
         if (fVar5 < 0.0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_vehicle_physics_water.cpp"
                              ,0x1ce,ASSERT_TYPE_ASSERT,"(bsph.m_volumeCap >= 0.0f)","%s");
         }
-        fVar4 = param_2->m_volumeCap;
+        fVar4 = bsph->m_volumeCap;
       }
       else {
         fVar4 = fVar3 * fVar3 * fVar3 * 4.1887903;
-        param_2->m_volumeCap = fVar4;
-        param_2->m_distUnderwater = fVar5 - fVar3;
-        param_2->m_fullySubmerged = true;
+        bsph->m_volumeCap = fVar4;
+        bsph->m_distUnderwater = fVar5 - fVar3;
+        bsph->m_fullySubmerged = true;
       }
       pdVar2 = DCONST_DVARFLT_bg_vehZoscarFluidGrav;
       if (0.0 < fVar4) {
@@ -955,7 +958,7 @@ BgVehiclePhysicsWaterBuoyancy::ComputeBuoyancySphereSingle
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehZoscarFluidGrav);
         pdVar1 = DCONST_DVARFLT_bg_vehZoscarFluidDensity;
         fVar3 = (pdVar2->current).value;
-        fVar4 = param_2->m_volumeCap;
+        fVar4 = bsph->m_volumeCap;
         if (DCONST_DVARFLT_bg_vehZoscarFluidDensity == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -966,8 +969,7 @@ BgVehiclePhysicsWaterBuoyancy::ComputeBuoyancySphereSingle
         fVar4 = fVar3 * (pdVar1->current).value * 0.0014225717 * fVar4;
         fVar3 = PhysicsVehicle_ComputeProjectedPointVelocity
                           ((vec3_t *)((longlong)&this->_padding_ + 4),(vec3_t *)&this->_padding_,
-                           (vec3_t *)((longlong)&this->_padding_ + 4),&param_2->m_pointWs,GLOBAL_UP)
-        ;
+                           (vec3_t *)((longlong)&this->_padding_ + 4),&bsph->m_pointWs,GLOBAL_UP);
         pdVar2 = DCONST_DVARFLT_bg_vehZoscarFluidDamp;
         if (DCONST_DVARFLT_bg_vehZoscarFluidDamp == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -976,15 +978,15 @@ BgVehiclePhysicsWaterBuoyancy::ComputeBuoyancySphereSingle
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehZoscarFluidDamp);
-        fVar3 = (fVar4 - fVar3 * (pdVar2->current).value * param_2->m_dampK) * param_1;
+        fVar3 = (fVar4 - fVar3 * (pdVar2->current).value * bsph->m_dampK) * deltaTime;
         local_78.v[0] = fVar3 * GLOBAL_UP->v[0];
         local_78.v[1] = fVar3 * GLOBAL_UP->v[1];
         local_78.v[2] = fVar3 * GLOBAL_UP->v[2];
-        BgVehiclePhysics::AccumulateImpulse((BgVehiclePhysics *)this,&local_78,&param_2->m_pointWs);
+        BgVehiclePhysics::AccumulateImpulse((BgVehiclePhysics *)this,&local_78,&bsph->m_pointWs);
       }
     }
     else {
-      param_2->m_volumeCap = 0.0;
+      bsph->m_volumeCap = 0.0;
     }
   }
   return;
@@ -1006,7 +1008,7 @@ BgVehiclePhysicsWaterBuoyancy::ComputeBuoyancySphereSingle
 
 void __thiscall
 BgVehiclePhysicsWaterBuoyancy::ComputeBuoyancySpheres
-          (BgVehiclePhysicsWaterBuoyancy *this,float param_1)
+          (BgVehiclePhysicsWaterBuoyancy *this,float deltaTime)
 
 {
   dvar_t *pdVar1;
@@ -1104,7 +1106,7 @@ BgVehiclePhysicsWaterBuoyancy::ComputeBuoyancySpheres
                                  "%s\n\tDvar %s accessed after deregistration");
             }
             Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehZoscarFluidDamp);
-            fVar5 = (fVar7 - fVar5 * (pdVar2->current).value * pfVar3[1]) * param_1;
+            fVar5 = (fVar7 - fVar5 * (pdVar2->current).value * pfVar3[1]) * deltaTime;
             local_e8.v[0] = fVar5 * GLOBAL_UP->v[0];
             local_e8.v[1] = fVar5 * GLOBAL_UP->v[1];
             local_e8.v[2] = fVar5 * GLOBAL_UP->v[2];
@@ -1132,7 +1134,8 @@ BgVehiclePhysicsWaterBuoyancy::ComputeBuoyancySpheres
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-BgVehiclePhysicsWaterBuoyancy::ComputeWaterPlane(BgVehiclePhysicsWaterBuoyancy *this,float param_1)
+BgVehiclePhysicsWaterBuoyancy::ComputeWaterPlane
+          (BgVehiclePhysicsWaterBuoyancy *this,float deltaTime)
 
 {
   float fVar1;
@@ -1149,7 +1152,7 @@ BgVehiclePhysicsWaterBuoyancy::ComputeWaterPlane(BgVehiclePhysicsWaterBuoyancy *
   float fVar12;
   uint uVar13;
   float fVar14;
-  float fVar15;
+  float noiseAmp;
   undefined1 auStackY_118 [32];
   uint local_c8;
   float local_c4;
@@ -1172,7 +1175,7 @@ BgVehiclePhysicsWaterBuoyancy::ComputeWaterPlane(BgVehiclePhysicsWaterBuoyancy *
   cVar5 = '\0';
   fStack_bc = (float)((ulonglong)uVar2 >> 0x20);
   local_c0 = (float)uVar2;
-  fVar15 = 0.0;
+  noiseAmp = 0.0;
   fVar11 = fStack_bc;
   fVar12 = local_c0;
   _local_c0 = uVar2;
@@ -1200,7 +1203,7 @@ BgVehiclePhysicsWaterBuoyancy::ComputeWaterPlane(BgVehiclePhysicsWaterBuoyancy *
         local_c0 = fVar3;
         iVar6 = PhysicsVehicle_BuoyancyCast
                           ((Physics_WorldId)this->_padding_,(int)this->_padding_,(vec3_t *)&local_c0
-                           ,&local_b0,fVar15,&local_c4,&local_90,&local_a0,&local_c8);
+                           ,&local_b0,noiseAmp,&local_c4,&local_90,&local_a0,&local_c8);
         if (iVar6 == 0) {
           cVar5 = this->m_waterPlaneFound;
         }
@@ -1235,10 +1238,10 @@ BgVehiclePhysicsWaterBuoyancy::ComputeWaterPlane(BgVehiclePhysicsWaterBuoyancy *
 
 bool __thiscall
 BgVehiclePhysicsWaterBuoyancy::SupportsFeature
-          (BgVehiclePhysicsWaterBuoyancy *this,BgVehiclePhysicsFeature param_1)
+          (BgVehiclePhysicsWaterBuoyancy *this,BgVehiclePhysicsFeature feat)
 
 {
-  if ((param_1 != VPFEAT_WATER_BUOYANCY) && (param_1 != VPFEAT_SCRIPTABLE_FILTERING)) {
+  if ((feat != VPFEAT_WATER_BUOYANCY) && (feat != VPFEAT_SCRIPTABLE_FILTERING)) {
     return false;
   }
   return true;
@@ -1251,8 +1254,8 @@ BgVehiclePhysicsWaterBuoyancy::SupportsFeature
 
 void __thiscall
 BgVehiclePhysicsWaterBuoyancy::GetSoundValues
-          (BgVehiclePhysicsWaterBuoyancy *this,int param_1,int param_2,float *param_3,float *param_4
-          ,float *param_5,int *param_6,float *param_7)
+          (BgVehiclePhysicsWaterBuoyancy *this,int clientNum,int time,float *outThrottle,
+          float *outBrake,float *outRpmNormal,int *outGear,float *outMph)
 
 {
   uint uVar1;
@@ -1268,25 +1271,25 @@ BgVehiclePhysicsWaterBuoyancy::GetSoundValues
     if (bVar3) {
       auVar7 = ZEXT1264(ZEXT812(0));
       fVar6 = I_fclamp((this->m_revSound).m_throttle,0.0,1.0);
-      *param_3 = fVar6;
+      *outThrottle = fVar6;
       fVar6 = I_fclamp((this->m_revSound).m_brake,0.0,1.0);
-      *param_4 = fVar6;
+      *outBrake = fVar6;
       auVar2 = vmaxss_avx(ZEXT416((uint)(this->m_revSound).m_mph),auVar7._0_16_);
-      *param_7 = auVar2._0_4_;
+      *outMph = auVar2._0_4_;
       uVar1 = (this->m_revSound).m_gear;
       uVar5 = (int)uVar1 >> 0x1f;
       iVar4 = I_clamp((uVar1 ^ uVar5) - uVar5,1,6);
-      *param_6 = iVar4;
+      *outGear = iVar4;
       fVar6 = I_fclamp((this->m_revSound).m_rpm,0.0,1.0);
-      *param_5 = fVar6;
+      *outRpmNormal = fVar6;
       return;
     }
   }
-  *param_3 = 0.0;
-  *param_4 = 0.0;
-  *param_6 = 1;
-  *param_7 = 0.0;
-  *param_5 = 0.0;
+  *outThrottle = 0.0;
+  *outBrake = 0.0;
+  *outGear = 1;
+  *outMph = 0.0;
+  *outRpmNormal = 0.0;
   return;
 }
 
@@ -1299,7 +1302,7 @@ BgVehiclePhysicsWaterBuoyancy::GetSoundValues
 
 void __thiscall
 BgVehiclePhysicsWaterBuoyancy::AfterPhysicsWorldStep
-          (BgVehiclePhysicsWaterBuoyancy *this,float param_1)
+          (BgVehiclePhysicsWaterBuoyancy *this,float lastPhysicsStepTime)
 
 {
   bool bVar1;
@@ -1330,7 +1333,7 @@ BgVehiclePhysicsWaterBuoyancy::AfterPhysicsWorldStep
     AxisToQuat((tmat33_t<vec3_t> *)((longlong)&this->_padding_ + 4),&vStack_78);
     BgVehiclePhysicsHistory::AddTransform
               ((BgVehiclePhysicsHistory *)&this->_padding_,(BgVehiclePhysics *)this,
-               (vec3_t *)&this->_padding_,&vStack_78,param_1);
+               (vec3_t *)&this->_padding_,&vStack_78,lastPhysicsStepTime);
     if (bVar1 != false) {
       *(int *)((longlong)&this->_padding_ + 4) = (int)this->_padding_;
       *(undefined4 *)&this->_padding_ = *(undefined4 *)((longlong)&this->_padding_ + 4);
@@ -1354,34 +1357,34 @@ BgVehiclePhysicsWaterBuoyancy::AfterPhysicsWorldStep
 
 void __thiscall
 BgVehiclePhysicsWaterBuoyancy::DebugDraw
-          (BgVehiclePhysicsWaterBuoyancy *this,ScreenPlacement *param_1,float *param_2,
-          float *param_3,float param_4,float param_5)
+          (BgVehiclePhysicsWaterBuoyancy *this,ScreenPlacement *scrPlace,float *x,float *y,
+          float tabWidth,float charHeight)
 
 {
   bool bVar1;
   uint uVar2;
   int iVar3;
-  vec3_t *pvVar4;
-  float fVar5;
+  vec3_t *pointLs;
+  float radius;
   undefined1 auStackY_88 [32];
   vec3_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_88;
-  BgVehiclePhysics::DebugDraw((BgVehiclePhysics *)this,param_1,param_2,param_3,param_4,param_5);
+  BgVehiclePhysics::DebugDraw((BgVehiclePhysics *)this,scrPlace,x,y,tabWidth,charHeight);
   uVar2 = BgVehiclePhysics::GetPhysicsBodyId((BgVehiclePhysics *)this);
   if ((uVar2 & 0xffffff) != 0xffffff) {
     if (((*(char *)((longlong)&this->_padding_ + 4) == '\0') &&
         (bVar1 = BgVehiclePhysics::IsDynamic((BgVehiclePhysics *)this), bVar1)) &&
        (iVar3 = 0, 0 < this->m_buoyancySphereCount)) {
-      pvVar4 = &this->m_buoyancySpheres[0].m_pointLs;
-      fVar5 = 1.0;
+      pointLs = &this->m_buoyancySpheres[0].m_pointLs;
+      radius = 1.0;
       do {
-        BgVehiclePhysics::ComputePointWorldSpace((BgVehiclePhysics *)this,pvVar4,&local_58);
-        CG_DebugSphere(&local_58,fVar5,&colorRed,0,0);
-        CG_DebugSphere(&local_58,pvVar4[2].v[0],&colorCyan,0,0);
+        BgVehiclePhysics::ComputePointWorldSpace((BgVehiclePhysics *)this,pointLs,&local_58);
+        CG_DebugSphere(&local_58,radius,&colorRed,0,0);
+        CG_DebugSphere(&local_58,pointLs[2].v[0],&colorCyan,0,0);
         iVar3 = iVar3 + 1;
-        pvVar4 = (vec3_t *)((longlong)pvVar4 + 0x2c);
+        pointLs = (vec3_t *)((longlong)pointLs + 0x2c);
       } while (iVar3 < this->m_buoyancySphereCount);
     }
     return;
@@ -1412,14 +1415,15 @@ BgVehiclePhysicsWaterBuoyancy::DebugDraw
 
 bool __thiscall
 BgVehiclePhysicsZodiac::Setup
-          (BgVehiclePhysicsZodiac *this,BGVehicles *param_1,Physics_WorldId param_2,uint param_3,
-          int param_4,uint param_5,VehicleDef *param_6)
+          (BgVehiclePhysicsZodiac *this,BGVehicles *vehicleSystem,Physics_WorldId worldId,
+          uint vehicleId,int entityNumber,uint vehDefIndex,VehicleDef *vehDef)
 
 {
   bool bVar1;
   
   bVar1 = BgVehiclePhysics::Setup
-                    ((BgVehiclePhysics *)this,param_1,param_2,param_3,param_4,param_5,param_6);
+                    ((BgVehiclePhysics *)this,vehicleSystem,worldId,vehicleId,entityNumber,
+                     vehDefIndex,vehDef);
   if (bVar1) {
     *(undefined4 *)((longlong)&this->_padding_ + 4) = 0x40060a92;
     *(undefined4 *)&this->_padding_ = 0x40060a92;
@@ -1427,12 +1431,12 @@ BgVehiclePhysicsZodiac::Setup
     bVar1 = Physics_IsPredictiveWorld((Physics_WorldId)this->_padding_);
     if (bVar1) {
       BgVehiclePhysicsWaterBuoyancy::SoundData::Setup
-                ((SoundData *)((longlong)&this->_padding_ + 4),param_6);
+                ((SoundData *)((longlong)&this->_padding_ + 4),vehDef);
     }
   }
   *(undefined8 *)&this->m_engine = 0x43820000;
   *(undefined8 *)((longlong)&(this->m_engine).m_offsetPointLs + 4) = 0;
-  (this->m_steering).m_steerSpeed = (param_6->vehiclePhysicsDef).physics_steeringSpeed;
+  (this->m_steering).m_steerSpeed = (vehDef->vehiclePhysicsDef).physics_steeringSpeed;
   UpdateSetup(this);
   return true;
 }
@@ -1480,10 +1484,10 @@ void __thiscall BgVehiclePhysicsZodiac::Reset(BgVehiclePhysicsZodiac *this)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 bool __thiscall
-BgVehiclePhysicsZodiac::CreatePhysics(BgVehiclePhysicsZodiac *this,VehiclePhysicsDef *param_1)
+BgVehiclePhysicsZodiac::CreatePhysics(BgVehiclePhysicsZodiac *this,VehiclePhysicsDef *vehPhysicsDef)
 
 {
-  BgVehiclePhysics::CreatePhysics((BgVehiclePhysics *)this,param_1);
+  BgVehiclePhysics::CreatePhysics((BgVehiclePhysics *)this,vehPhysicsDef);
   return true;
 }
 
@@ -1495,7 +1499,7 @@ BgVehiclePhysicsZodiac::CreatePhysics(BgVehiclePhysicsZodiac *this,VehiclePhysic
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-bool __thiscall BgVehiclePhysicsZodiac::Step(BgVehiclePhysicsZodiac *this,float param_1)
+bool __thiscall BgVehiclePhysicsZodiac::Step(BgVehiclePhysicsZodiac *this,float deltaTime)
 
 {
   float fVar1;
@@ -1509,7 +1513,7 @@ bool __thiscall BgVehiclePhysicsZodiac::Step(BgVehiclePhysicsZodiac *this,float 
   undefined1 auVar6 [64];
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_88;
-  BgVehiclePhysics::Step((BgVehiclePhysics *)this,param_1);
+  BgVehiclePhysics::Step((BgVehiclePhysics *)this,deltaTime);
   Physics_IsPredictiveWorld((Physics_WorldId)this->_padding_);
   cVar4 = (**(code **)(this->_padding_ + 0x40))(this);
   fVar1 = *(float *)((longlong)&this->_padding_ + 4);
@@ -1517,20 +1521,20 @@ bool __thiscall BgVehiclePhysicsZodiac::Step(BgVehiclePhysicsZodiac *this,float 
   auVar5._12_4_ = 0;
   auVar6 = ZEXT1664(auVar5);
   if (cVar4 == '\0') {
-    auVar5 = vminss_avx(ZEXT416((uint)(fVar1 - param_1)),auVar5);
+    auVar5 = vminss_avx(ZEXT416((uint)(fVar1 - deltaTime)),auVar5);
     uVar2 = auVar5._0_4_;
   }
   else {
-    auVar5 = vmaxss_avx(ZEXT416((uint)(fVar1 + param_1)),auVar5);
+    auVar5 = vmaxss_avx(ZEXT416((uint)(fVar1 + deltaTime)),auVar5);
     uVar2 = auVar5._0_4_;
   }
   *(undefined4 *)((longlong)&this->_padding_ + 4) = uVar2;
-  BgVehiclePhysicsWaterBuoyancy::ComputeWaterPlane((BgVehiclePhysicsWaterBuoyancy *)this,param_1);
+  BgVehiclePhysicsWaterBuoyancy::ComputeWaterPlane((BgVehiclePhysicsWaterBuoyancy *)this,deltaTime);
   BgVehiclePhysicsWaterBuoyancy::ComputeBuoyancySpheres
-            ((BgVehiclePhysicsWaterBuoyancy *)this,param_1);
-  ApplyEngine(this,param_1);
-  ApplySteering(this,param_1);
-  DampVelocities(this,param_1);
+            ((BgVehiclePhysicsWaterBuoyancy *)this,deltaTime);
+  ApplyEngine(this,deltaTime);
+  ApplySteering(this,deltaTime);
+  DampVelocities(this,deltaTime);
   pdVar3 = DCONST_DVARFLT_bg_vehZoscarExtraGrav;
   if (*(char *)((longlong)&this->_padding_ + 4) != '\0') {
     if (DCONST_DVARFLT_bg_vehZoscarExtraGrav == (dvar_t *)0x0) {
@@ -1539,7 +1543,7 @@ bool __thiscall BgVehiclePhysicsZodiac::Step(BgVehiclePhysicsZodiac *this,float 
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehZoscarExtraGrav);
-    local_48.v[2] = (pdVar3->current).value * 1000.0 * param_1;
+    local_48.v[2] = (pdVar3->current).value * 1000.0 * deltaTime;
     local_48.v[0] = (float)auVar6._0_4_;
     local_48.v[1] = local_48.v[0];
     BgVehiclePhysics::AccumulateOnlyLinearImpulse((BgVehiclePhysics *)this,&local_48);
@@ -1559,7 +1563,7 @@ bool __thiscall BgVehiclePhysicsZodiac::Step(BgVehiclePhysicsZodiac *this,float 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __thiscall BgVehiclePhysicsZodiac::DampVelocities(BgVehiclePhysicsZodiac *this,float param_1)
+void __thiscall BgVehiclePhysicsZodiac::DampVelocities(BgVehiclePhysicsZodiac *this,float deltaTime)
 
 {
   dvar_t *pdVar1;
@@ -1586,7 +1590,7 @@ void __thiscall BgVehiclePhysicsZodiac::DampVelocities(BgVehiclePhysicsZodiac *t
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehZoscarLateralDamp);
   fVar7 = 0.0;
-  BgVehiclePhysics::DampLerp((float *)(local_98 + 4),0.0,param_1,(pdVar1->current).value);
+  BgVehiclePhysics::DampLerp((float *)(local_98 + 4),0.0,deltaTime,(pdVar1->current).value);
   BgVehiclePhysics::ComputeVelocityWorldSpace
             ((BgVehiclePhysics *)this,(vec3_t *)local_98,(vec3_t *)((longlong)&this->_padding_ + 4))
   ;
@@ -1621,15 +1625,15 @@ void __thiscall BgVehiclePhysicsZodiac::DampVelocities(BgVehiclePhysicsZodiac *t
     BgVehiclePhysics::ComputeVelocityLocalSpace
               ((BgVehiclePhysics *)this,(vec3_t *)&this->_padding_,(vec3_t *)local_98);
     if (fVar5 < fVar4) {
-      BgVehiclePhysics::DampLerp(local_90,0.0,param_1,fVar4);
+      BgVehiclePhysics::DampLerp(local_90,0.0,deltaTime,fVar4);
     }
     fVar4 = auVar6._0_4_;
     if ((fVar5 < fVar3) && ((float)local_98._4_4_ < fVar7)) {
-      BgVehiclePhysics::DampLerp((float *)(local_98 + 4),0.0,param_1,fVar3);
+      BgVehiclePhysics::DampLerp((float *)(local_98 + 4),0.0,deltaTime,fVar3);
       fVar4 = auVar6._0_4_;
     }
     if (fVar5 < fVar4) {
-      BgVehiclePhysics::DampLerp((float *)local_98,0.0,param_1,fVar4);
+      BgVehiclePhysics::DampLerp((float *)local_98,0.0,deltaTime,fVar4);
     }
     BgVehiclePhysics::ComputeVelocityWorldSpace
               ((BgVehiclePhysics *)this,(vec3_t *)local_98,(vec3_t *)&this->_padding_);
@@ -1647,7 +1651,7 @@ void __thiscall BgVehiclePhysicsZodiac::DampVelocities(BgVehiclePhysicsZodiac *t
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __thiscall BgVehiclePhysicsZodiac::ApplySteering(BgVehiclePhysicsZodiac *this,float param_1)
+void __thiscall BgVehiclePhysicsZodiac::ApplySteering(BgVehiclePhysicsZodiac *this,float deltaTime)
 
 {
   undefined1 auVar1 [16];
@@ -1661,7 +1665,7 @@ void __thiscall BgVehiclePhysicsZodiac::ApplySteering(BgVehiclePhysicsZodiac *th
   float fVar9;
   undefined1 auVar10 [64];
   uint uVar11;
-  float fVar12;
+  float max;
   undefined1 auStackY_c8 [32];
   vec3_t local_80;
   ulonglong local_70;
@@ -1676,7 +1680,7 @@ void __thiscall BgVehiclePhysicsZodiac::ApplySteering(BgVehiclePhysicsZodiac *th
   fVar7 = *(float *)&this->_padding_;
   auVar10 = ZEXT464((uint)fVar7);
   uVar11 = 0x7fffffff;
-  fVar12 = 1.0;
+  max = 1.0;
   cVar6 = bVar5 * '\x03' + bVar4;
   auVar8 = ZEXT416((uint)fVar9);
   if (cVar6 == '\x01') {
@@ -1723,9 +1727,9 @@ LAB_140385b7b:
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehZoscarSteering);
   fVar9 = (pdVar2->current).value;
   fVar7 = BgVehiclePhysics::GetNormalSpeedPlane((BgVehiclePhysics *)this);
-  fVar7 = I_fclamp(fVar7 * 1.25,0.0,fVar12);
+  fVar7 = I_fclamp(fVar7 * 1.25,0.0,max);
   pdVar2 = DCONST_DVARFLT_bg_vehZoscarYawMaxSpeed;
-  fVar7 = fVar7 * auVar10._0_4_ * fVar9 * param_1;
+  fVar7 = fVar7 * auVar10._0_4_ * fVar9 * deltaTime;
   if (DCONST_DVARFLT_bg_vehZoscarYawMaxSpeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -1761,7 +1765,7 @@ LAB_140385b7b:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __thiscall BgVehiclePhysicsZodiac::ApplyEngine(BgVehiclePhysicsZodiac *this,float param_1)
+void __thiscall BgVehiclePhysicsZodiac::ApplyEngine(BgVehiclePhysicsZodiac *this,float deltaTime)
 
 {
   float fVar1;
@@ -1770,8 +1774,8 @@ void __thiscall BgVehiclePhysicsZodiac::ApplyEngine(BgVehiclePhysicsZodiac *this
   bool bVar4;
   char cVar5;
   float fVar6;
+  float val;
   float fVar7;
-  float fVar8;
   undefined1 auStack_88 [40];
   vec3_t local_60;
   vec3_t local_50;
@@ -1782,47 +1786,47 @@ void __thiscall BgVehiclePhysicsZodiac::ApplyEngine(BgVehiclePhysicsZodiac *this
   bVar4 = Com_BitCheckAssert((uint *)((longlong)&this->_padding_ + 4),4,4);
   fVar6 = *(float *)&this->_padding_;
   fVar1 = *(float *)&this->_padding_;
-  fVar8 = 0.0;
+  fVar7 = 0.0;
   cVar5 = bVar4 * '\x03' + bVar3;
-  fVar7 = fVar6;
-  if ((cVar5 == '\x01') || (fVar7 = fVar1, cVar5 == '\x03')) goto LAB_140385740;
+  val = fVar6;
+  if ((cVar5 == '\x01') || (val = fVar1, cVar5 == '\x03')) goto LAB_140385740;
   if (cVar5 == '\x04') {
     cVar5 = *(char *)((longlong)&this->_padding_ + 4);
     if (cVar5 == '\0') {
       auVar2 = vcmpss_avx(ZEXT416((uint)ABS(fVar1)),ZEXT416((uint)ABS(fVar6)),1);
       auVar2 = vblendvps_avx(ZEXT416((uint)fVar1),ZEXT416((uint)fVar6),auVar2);
-      fVar7 = auVar2._0_4_;
+      val = auVar2._0_4_;
       goto LAB_140385740;
     }
     if (cVar5 == '\x01') {
       auVar2 = vcmpss_avx(ZEXT416((uint)ABS(fVar6)),ZEXT416((uint)ABS(fVar1)),1);
       auVar2 = vblendvps_avx(ZEXT416((uint)fVar1),ZEXT416((uint)fVar6),auVar2);
-      fVar7 = auVar2._0_4_;
+      val = auVar2._0_4_;
       goto LAB_140385740;
     }
     if (cVar5 == '\x02') {
-      fVar7 = (fVar1 + fVar6) * 0.5;
+      val = (fVar1 + fVar6) * 0.5;
       goto LAB_140385740;
     }
     if (cVar5 == '\x03') {
-      fVar7 = (1.0 - *(float *)&this->_padding_) * fVar1 + *(float *)&this->_padding_ * fVar6;
+      val = (1.0 - *(float *)&this->_padding_) * fVar1 + *(float *)&this->_padding_ * fVar6;
       goto LAB_140385740;
     }
     if (cVar5 == '\x04') {
-      fVar7 = (1.0 - *(float *)&this->_padding_) * fVar6 + *(float *)&this->_padding_ * fVar1;
+      val = (1.0 - *(float *)&this->_padding_) * fVar6 + *(float *)&this->_padding_ * fVar1;
       goto LAB_140385740;
     }
   }
-  fVar7 = 0.0;
+  val = 0.0;
 LAB_140385740:
-  fVar6 = I_fclamp(fVar7,-0.5,1.0);
-  if ((fVar8 < fVar6) ||
+  fVar6 = I_fclamp(val,-0.5,1.0);
+  if ((fVar7 < fVar6) ||
      (-0.001 <= *(float *)&this->_padding_ * *(float *)&this->_padding_ +
                 *(float *)((longlong)&this->_padding_ + 4) *
                 *(float *)((longlong)&this->_padding_ + 4) +
                 *(float *)((longlong)&this->_padding_ + 4) *
                 *(float *)((longlong)&this->_padding_ + 4))) {
-    fVar6 = (this->m_engine).m_accelForce * 1550.0032 * param_1 * fVar6;
+    fVar6 = (this->m_engine).m_accelForce * 1550.0032 * deltaTime * fVar6;
     local_60.v[1] = fVar6 * *(float *)&this->_padding_;
     local_60.v[0] = fVar6 * *(float *)((longlong)&this->_padding_ + 4);
     local_60.v[2] = fVar6 * *(float *)((longlong)&this->_padding_ + 4);
@@ -1847,7 +1851,7 @@ LAB_140385740:
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __thiscall
-BgVehiclePhysicsZodiac::ApplyExtraGravity(BgVehiclePhysicsZodiac *this,float param_1)
+BgVehiclePhysicsZodiac::ApplyExtraGravity(BgVehiclePhysicsZodiac *this,float deltaTime)
 
 {
   dvar_t *pdVar1;
@@ -1866,7 +1870,7 @@ BgVehiclePhysicsZodiac::ApplyExtraGravity(BgVehiclePhysicsZodiac *this,float par
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_bg_vehZoscarExtraGrav);
     local_38.v[0] = 0.0;
     local_38.v[1] = 0.0;
-    local_38.v[2] = (pdVar1->current).value * 1000.0 * param_1;
+    local_38.v[2] = (pdVar1->current).value * 1000.0 * deltaTime;
     BgVehiclePhysics::AccumulateOnlyLinearImpulse((BgVehiclePhysics *)this,&local_38);
   }
   return;
@@ -1918,16 +1922,16 @@ void __thiscall BgVehiclePhysicsZodiac::UpdateSetup(BgVehiclePhysicsZodiac *this
   uint uVar11;
   uint uVar12;
   float fVar13;
+  float min;
   float fVar14;
+  float max;
   float fVar15;
   float fVar16;
-  float fVar17;
+  uint uVar17;
+  float max_00;
   float fVar18;
   uint uVar19;
   float fVar20;
-  float fVar21;
-  uint uVar22;
-  float fVar23;
   int local_d8;
   
   pdVar3 = DCONST_DVARFLT_bg_vehZoscarEngineForce;
@@ -1956,9 +1960,9 @@ void __thiscall BgVehiclePhysicsZodiac::UpdateSetup(BgVehiclePhysicsZodiac *this
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARVEC3_bg_vehZoscarHalfsize);
   pdVar4 = DCONST_DVARINT_bg_vehZoscarBuoyancySpheres;
-  fVar15 = (pdVar3->current).value;
-  fVar18 = *(float *)((longlong)&pdVar3->current + 4);
-  fVar17 = *(float *)((longlong)&pdVar3->current + 8);
+  fVar14 = (pdVar3->current).value;
+  fVar16 = *(float *)((longlong)&pdVar3->current + 4);
+  fVar15 = *(float *)((longlong)&pdVar3->current + 8);
   if (DCONST_DVARINT_bg_vehZoscarBuoyancySpheres == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
@@ -1980,7 +1984,7 @@ void __thiscall BgVehiclePhysicsZodiac::UpdateSetup(BgVehiclePhysicsZodiac *this
       *(uint *)&this->_padding_ = uVar5;
     }
     pdVar3 = DCONST_DVARVEC3_bg_vehZoscarNoiseParms;
-    fVar2 = fVar15 * 2.0;
+    fVar2 = fVar14 * 2.0;
     if (DCONST_DVARVEC3_bg_vehZoscarNoiseParms == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2de,
@@ -1991,19 +1995,19 @@ void __thiscall BgVehiclePhysicsZodiac::UpdateSetup(BgVehiclePhysicsZodiac *this
     if (0 < (int)this->_padding_ / 2) {
       local_d8 = uVar12 + 0x18;
       pfVar10 = (float *)((longlong)&this->_padding_ + 4);
-      uVar19 = 0x7fffffff;
-      uVar22 = 0x80000000;
-      fVar23 = 1.0;
-      fVar21 = -fVar18;
-      fVar20 = ABS(*(float *)((longlong)&pdVar3->current + 4));
-      fVar16 = ABS(*(float *)((longlong)&pdVar3->current + 8));
+      uVar17 = 0x7fffffff;
+      uVar19 = 0x80000000;
+      fVar20 = 1.0;
+      fVar18 = -fVar16;
+      max_00 = ABS(*(float *)((longlong)&pdVar3->current + 4));
+      max = ABS(*(float *)((longlong)&pdVar3->current + 8));
       do {
-        pfVar10[-9] = fVar15;
-        pfVar10[-8] = fVar18;
-        pfVar10[-7] = fVar17;
-        pfVar10[2] = fVar15;
-        pfVar10[3] = fVar21;
-        pfVar10[4] = fVar17;
+        pfVar10[-9] = fVar14;
+        pfVar10[-8] = fVar16;
+        pfVar10[-7] = fVar15;
+        pfVar10[2] = fVar14;
+        pfVar10[3] = fVar18;
+        pfVar10[4] = fVar15;
         pdVar3 = DCONST_DVARFLT_bg_vehZoscarBuoyancySphereRadius;
         if (DCONST_DVARFLT_bg_vehZoscarBuoyancySphereRadius == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -2052,7 +2056,7 @@ void __thiscall BgVehiclePhysicsZodiac::UpdateSetup(BgVehiclePhysicsZodiac *this
                             );
         }
         fVar13 = HavokPhysics_GetPerlinNoise2dValue(7,iVar7,iVar9,iVar8);
-        fVar13 = I_fclamp(fVar13 * fVar20,(float)((uint)fVar20 ^ uVar22),fVar20);
+        fVar13 = I_fclamp(fVar13 * max_00,(float)((uint)max_00 ^ uVar19),max_00);
         lVar6 = 0x20;
         if ((uVar12 & 1) == 0) {
           lVar6 = -0xc;
@@ -2093,9 +2097,9 @@ void __thiscall BgVehiclePhysicsZodiac::UpdateSetup(BgVehiclePhysicsZodiac *this
                             );
         }
         fVar13 = HavokPhysics_GetPerlinNoise2dValue(7,iVar7,iVar9,iVar8);
-        fVar14 = (float)((uint)fVar16 ^ uVar22);
-        fVar13 = I_fclamp(fVar13 * fVar16,fVar14,fVar16);
-        *pfVar10 = (fVar23 - (float)((uint)fVar13 & uVar19)) * *pfVar10;
+        min = (float)((uint)max ^ uVar19);
+        fVar13 = I_fclamp(fVar13 * max,min,max);
+        *pfVar10 = (fVar20 - (float)((uint)fVar13 & uVar17)) * *pfVar10;
         auVar1 = vmaxss_avx(ZEXT416((uint)(cm.broadphaseMax.v[1] - cm.broadphaseMin.v[1])),
                             ZEXT416((uint)(cm.broadphaseMax.v[0] - cm.broadphaseMin.v[0])));
         iVar7 = (int)auVar1._0_4_;
@@ -2131,10 +2135,10 @@ void __thiscall BgVehiclePhysicsZodiac::UpdateSetup(BgVehiclePhysicsZodiac *this
                             );
         }
         fVar13 = HavokPhysics_GetPerlinNoise2dValue(7,iVar7,iVar9,iVar8);
-        fVar13 = I_fclamp(fVar13 * fVar16,fVar14,fVar16);
-        fVar15 = fVar15 - fVar2 / (float)((int)uVar5 / 2 + -1);
+        fVar13 = I_fclamp(fVar13 * max,min,max);
+        fVar14 = fVar14 - fVar2 / (float)((int)uVar5 / 2 + -1);
         local_d8 = local_d8 + 1;
-        pfVar10[0xb] = (fVar23 - (float)((uint)fVar13 & uVar19)) * pfVar10[0xb];
+        pfVar10[0xb] = (fVar20 - (float)((uint)fVar13 & uVar17)) * pfVar10[0xb];
         uVar12 = uVar12 + 1;
         uVar11 = uVar11 + 1;
         pfVar10 = pfVar10 + 0x16;

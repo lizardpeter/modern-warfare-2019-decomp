@@ -18,35 +18,35 @@ bdAntiCheatChallenges::bdAntiCheatChallenges(bdAntiCheatChallenges *this)
 void __thiscall bdAntiCheatChallenges::~bdAntiCheatChallenges(bdAntiCheatChallenges *this)
 
 {
-  bdArray<bdAntiCheatChallenge> *pbVar1;
+  bdArray<bdAntiCheatChallenge> *p;
+  bdAntiCheatChallenge *p_00;
+  ulonglong uVar1;
   bdAntiCheatChallenge *pbVar2;
-  ulonglong uVar3;
-  bdAntiCheatChallenge *pbVar4;
   undefined8 in_R8;
   undefined8 in_R9;
-  undefined8 uVar5;
+  undefined8 uVar3;
   
-  uVar5 = 0xfffffffffffffffe;
+  uVar3 = 0xfffffffffffffffe;
   this->_padding_ = (longlong)&_vftable_;
-  pbVar1 = this->m_challenges;
-  if (pbVar1 != (bdArray<bdAntiCheatChallenge> *)0x0) {
-    pbVar2 = pbVar1->m_data;
-    if (pbVar1->m_size != 0) {
-      uVar3 = (ulonglong)pbVar1->m_size;
-      pbVar4 = pbVar2;
+  p = this->m_challenges;
+  if (p != (bdArray<bdAntiCheatChallenge> *)0x0) {
+    p_00 = p->m_data;
+    if (p->m_size != 0) {
+      uVar1 = (ulonglong)p->m_size;
+      pbVar2 = p_00;
       do {
-        (**(code **)pbVar2->_padding_)(pbVar4,0,in_R8,in_R9,uVar5);
-        pbVar4 = pbVar4 + 1;
+        (**(code **)p_00->_padding_)(pbVar2,0,in_R8,in_R9,uVar3);
         pbVar2 = pbVar2 + 1;
-        uVar3 = uVar3 - 1;
-      } while (uVar3 != 0);
-      pbVar2 = pbVar1->m_data;
+        p_00 = p_00 + 1;
+        uVar1 = uVar1 - 1;
+      } while (uVar1 != 0);
+      p_00 = p->m_data;
     }
-    bdMemory::deallocate(pbVar2);
-    pbVar1->m_data = (bdAntiCheatChallenge *)0x0;
-    pbVar1->m_capacity = 0;
-    pbVar1->m_size = 0;
-    bdMemory::deallocate(pbVar1);
+    bdMemory::deallocate(p_00);
+    p->m_data = (bdAntiCheatChallenge *)0x0;
+    p->m_capacity = 0;
+    p->m_size = 0;
+    bdMemory::deallocate(p);
   }
   bdReferencable::~bdReferencable((bdReferencable *)this);
   return;
@@ -55,7 +55,7 @@ void __thiscall bdAntiCheatChallenges::~bdAntiCheatChallenges(bdAntiCheatChallen
 
 // 1436A0C50  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdanticheat/bdanticheatchallenge.h:20)
 
-void __cdecl bdAntiCheatChallenge::operator_delete(void *param_1,void *param_2)
+void __cdecl bdAntiCheatChallenge::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -65,7 +65,7 @@ void __cdecl bdAntiCheatChallenge::operator_delete(void *param_1,void *param_2)
 // 1436A0D60  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdanticheat/bdanticheatchallenges.cpp:27)
 
 bool __thiscall
-bdAntiCheatChallenges::deserialize(bdAntiCheatChallenges *this,bdReference<bdByteBuffer> param_1)
+bdAntiCheatChallenges::deserialize(bdAntiCheatChallenges *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -91,11 +91,11 @@ bdAntiCheatChallenges::deserialize(bdAntiCheatChallenges *this,bdReference<bdByt
   uVar11 = 0;
   uVar12 = 0;
   local_res8[0] = 0;
-  local_res10 = param_1.m_ptr;
+  local_res10 = buffer.m_ptr;
   bdAntiCheatChallenge::bdAntiCheatChallenge(&local_70);
   if ((pbVar8 == (bdArray<bdAntiCheatChallenge> *)0x0) &&
-     (bVar6 = bdByteBuffer::readUInt16((bdByteBuffer *)(param_1.m_ptr)->_padding_,local_res8), bVar6
-     )) {
+     (bVar6 = bdByteBuffer::readUInt16((bdByteBuffer *)(buffer.m_ptr)->_padding_,local_res8), bVar6)
+     ) {
     bVar6 = true;
     pbVar8 = bdMemory::allocate(0x10);
     local_res20 = pbVar8;
@@ -140,7 +140,7 @@ bdAntiCheatChallenges::deserialize(bdAntiCheatChallenges *this,bdReference<bdByt
                      "bdArray<T>::operator[], rangecheck failed");
       pbVar9 = pbVar8->m_data + uVar12;
       pcVar4 = *(code **)(pbVar9->_padding_ + 8);
-      local_res18 = (param_1.m_ptr)->_padding_;
+      local_res18 = (buffer.m_ptr)->_padding_;
       if (local_res18 != 0) {
         LOCK();
         *(int *)(local_res18 + 8) = *(int *)(local_res18 + 8) + 1;
@@ -152,18 +152,18 @@ bdAntiCheatChallenges::deserialize(bdAntiCheatChallenges *this,bdReference<bdByt
     } while (uVar12 < local_res8[0]);
   }
   bdAntiCheatChallenge::~bdAntiCheatChallenge(&local_70);
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar5 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar5 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar5 != (undefined8 *)0x0) {
         (**(code **)*puVar5)(puVar5,1);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar6;
@@ -172,10 +172,10 @@ bdAntiCheatChallenges::deserialize(bdAntiCheatChallenges *this,bdReference<bdByt
 
 // 1436A0C30  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdcore/bdcontainers/bdarray.h:29)
 
-void __cdecl bdArray<bdAntiCheatChallenge>::operator_delete(void *param_1)
+void __cdecl bdArray<bdAntiCheatChallenge>::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -192,17 +192,17 @@ uint __thiscall bdAntiCheatChallenges::getNumChallenges(bdAntiCheatChallenges *t
 // 1436A0FD0  getChallengeByIndex  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdanticheat/bdanticheatchallenges.cpp:54)
 
 bdAntiCheatChallenge * __thiscall
-bdAntiCheatChallenges::getChallengeByIndex(bdAntiCheatChallenges *this,uint param_1)
+bdAntiCheatChallenges::getChallengeByIndex(bdAntiCheatChallenges *this,uint index)
 
 {
   bdArray<bdAntiCheatChallenge> *pbVar1;
   
   pbVar1 = this->m_challenges;
-  bdHandleAssert(param_1 < pbVar1->m_size,"rangeCheck(i)",
+  bdHandleAssert(index < pbVar1->m_size,"rangeCheck(i)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                  ,"bdArray<class bdAntiCheatChallenge>::operator []",0x68,
                  "bdArray<T>::operator[], rangecheck failed");
-  return pbVar1->m_data + param_1;
+  return pbVar1->m_data + index;
 }
 
 
@@ -212,35 +212,35 @@ void * __thiscall
 bdAntiCheatChallenges::_scalar_deleting_destructor_(bdAntiCheatChallenges *this,uint param_1)
 
 {
-  bdArray<bdAntiCheatChallenge> *pbVar1;
-  bdAntiCheatChallenge *pbVar2;
-  bdAntiCheatChallenge *pbVar3;
+  bdArray<bdAntiCheatChallenge> *p;
+  bdAntiCheatChallenge *p_00;
+  bdAntiCheatChallenge *pbVar1;
   undefined8 in_R8;
   undefined8 in_R9;
-  ulonglong uVar4;
-  undefined8 uVar5;
+  ulonglong uVar2;
+  undefined8 uVar3;
   
-  uVar5 = 0xfffffffffffffffe;
+  uVar3 = 0xfffffffffffffffe;
   this->_padding_ = (longlong)&_vftable_;
-  pbVar1 = this->m_challenges;
-  if (pbVar1 != (bdArray<bdAntiCheatChallenge> *)0x0) {
-    pbVar2 = pbVar1->m_data;
-    if (pbVar1->m_size != 0) {
-      uVar4 = (ulonglong)pbVar1->m_size;
-      pbVar3 = pbVar2;
+  p = this->m_challenges;
+  if (p != (bdArray<bdAntiCheatChallenge> *)0x0) {
+    p_00 = p->m_data;
+    if (p->m_size != 0) {
+      uVar2 = (ulonglong)p->m_size;
+      pbVar1 = p_00;
       do {
-        (**(code **)pbVar3->_padding_)(pbVar2,0,in_R8,in_R9,uVar5);
-        pbVar2 = pbVar2 + 1;
-        pbVar3 = pbVar3 + 1;
-        uVar4 = uVar4 - 1;
-      } while (uVar4 != 0);
-      pbVar2 = pbVar1->m_data;
+        (**(code **)pbVar1->_padding_)(p_00,0,in_R8,in_R9,uVar3);
+        p_00 = p_00 + 1;
+        pbVar1 = pbVar1 + 1;
+        uVar2 = uVar2 - 1;
+      } while (uVar2 != 0);
+      p_00 = p->m_data;
     }
-    bdMemory::deallocate(pbVar2);
-    pbVar1->m_data = (bdAntiCheatChallenge *)0x0;
-    pbVar1->m_capacity = 0;
-    pbVar1->m_size = 0;
-    bdMemory::deallocate(pbVar1);
+    bdMemory::deallocate(p_00);
+    p->m_data = (bdAntiCheatChallenge *)0x0;
+    p->m_capacity = 0;
+    p->m_size = 0;
+    bdMemory::deallocate(p);
   }
   bdReferencable::~bdReferencable((bdReferencable *)this);
   if ((param_1 & 1) != 0) {

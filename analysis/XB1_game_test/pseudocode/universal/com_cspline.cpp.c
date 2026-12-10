@@ -52,15 +52,15 @@ ushort __cdecl Com_GetCSplineCount(void)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-ushort __cdecl Com_GetCSplinePointCount(ushort param_1)
+ushort __cdecl Com_GetCSplinePointCount(ushort splineId)
 
 {
-  if (((cm.mapEnts)->splineList).splineCount <= (ushort)(param_1 - 1)) {
+  if (((cm.mapEnts)->splineList).splineCount <= (ushort)(splineId - 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
   }
-  return ((cm.mapEnts)->splineList).splines[(ushort)(param_1 - 1)].splinePointCount;
+  return ((cm.mapEnts)->splineList).splines[(ushort)(splineId - 1)].splinePointCount;
 }
 
 
@@ -87,15 +87,15 @@ ushort __cdecl Com_GetCSplinePointCount(ushort param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-float __cdecl Com_GetCSplineLength(ushort param_1)
+float __cdecl Com_GetCSplineLength(ushort splineId)
 
 {
-  if (((cm.mapEnts)->splineList).splineCount <= (ushort)(param_1 - 1)) {
+  if (((cm.mapEnts)->splineList).splineCount <= (ushort)(splineId - 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x19,
                        ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
   }
-  return ((cm.mapEnts)->splineList).splines[(ushort)(param_1 - 1)].splineLength;
+  return ((cm.mapEnts)->splineList).splines[(ushort)(splineId - 1)].splineLength;
 }
 
 
@@ -122,7 +122,7 @@ float __cdecl Com_GetCSplineLength(ushort param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-scr_string_t __cdecl Com_GetCSplineTargetname(ushort param_1)
+scr_string_t __cdecl Com_GetCSplineTargetname(ushort splineId)
 
 {
   ushort uVar1;
@@ -130,13 +130,13 @@ scr_string_t __cdecl Com_GetCSplineTargetname(ushort param_1)
   ushort uVar3;
   SplinePointRecordList *pSVar4;
   
-  if (((cm.mapEnts)->splineList).splineCount <= (ushort)(param_1 - 1)) {
+  if (((cm.mapEnts)->splineList).splineCount <= (ushort)(splineId - 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x22,
                        ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
   }
   uVar3 = 0;
-  pSVar4 = ((cm.mapEnts)->splineList).splines + (ushort)(param_1 - 1);
+  pSVar4 = ((cm.mapEnts)->splineList).splines + (ushort)(splineId - 1);
   uVar1 = pSVar4->splinePointCount;
   if (uVar1 != 0) {
     do {
@@ -187,7 +187,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-int __cdecl Com_GetCSplineIdByTargetName(scr_string_t param_1)
+int __cdecl Com_GetCSplineIdByTargetName(scr_string_t targetname)
 
 {
   ushort uVar1;
@@ -207,12 +207,12 @@ int __cdecl Com_GetCSplineIdByTargetName(scr_string_t param_1)
       if (uVar1 != 0) {
         uVar3 = 0;
         do {
-          if (pSVar2[uVar4].splinePoints[uVar3].targetname == param_1) {
+          if (pSVar2[uVar4].splinePoints[uVar3].targetname == targetname) {
             if (iVar5 < 0) {
               iVar5 = uVar4 + 1;
             }
             else {
-              SL_ConvertToString(param_1);
+              SL_ConvertToString(targetname);
               Com_PrintWarning(1,
                                "Multiple splines found with the same targetname %s, unable to resolve."
                               );
@@ -254,15 +254,15 @@ int __cdecl Com_GetCSplineIdByTargetName(scr_string_t param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-scr_string_t __cdecl Com_GetTargetNameByCSplineId(ushort param_1)
+scr_string_t __cdecl Com_GetTargetNameByCSplineId(ushort splineId)
 
 {
-  if (((cm.mapEnts)->splineList).splineCount <= (ushort)(param_1 - 1)) {
+  if (((cm.mapEnts)->splineList).splineCount <= (ushort)(splineId - 1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x4c,
                        ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
   }
-  return (((cm.mapEnts)->splineList).splines[(ushort)(param_1 - 1)].splinePoints)->targetname;
+  return (((cm.mapEnts)->splineList).splines[(ushort)(splineId - 1)].splinePoints)->targetname;
 }
 
 
@@ -288,7 +288,7 @@ scr_string_t __cdecl Com_GetTargetNameByCSplineId(ushort param_1)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-int __cdecl Com_GetCSplinePointIndexByTargetName(ushort param_1,scr_string_t param_2)
+int __cdecl Com_GetCSplinePointIndexByTargetName(ushort splineId,scr_string_t targetname)
 
 {
   SplinePointRecordList *pSVar1;
@@ -298,13 +298,13 @@ int __cdecl Com_GetCSplinePointIndexByTargetName(ushort param_1,scr_string_t par
   ulonglong uVar5;
   
   uVar3 = 0;
-  pSVar1 = ((cm.mapEnts)->splineList).splines + (ushort)(param_1 - 1);
+  pSVar1 = ((cm.mapEnts)->splineList).splines + (ushort)(splineId - 1);
   uVar4 = (ulonglong)pSVar1->splinePointCount;
   if (uVar4 != 0) {
     psVar2 = &pSVar1->splinePoints->targetname;
     uVar5 = uVar3;
     do {
-      if (*psVar2 == param_2) {
+      if (*psVar2 == targetname) {
         return (int)uVar5;
       }
       uVar5 = (ulonglong)((int)uVar5 + 1);
@@ -341,12 +341,12 @@ int __cdecl Com_GetCSplinePointIndexByTargetName(ushort param_1,scr_string_t par
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-int __cdecl Com_GetCSplinePointId(ushort param_1,ushort param_2)
+int __cdecl Com_GetCSplinePointId(ushort splineId,ushort splinePointIndex)
 
 {
   ushort uVar1;
   
-  uVar1 = param_1 - 1;
+  uVar1 = splineId - 1;
   if (((cm.mapEnts)->splineList).splineCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x62,
@@ -357,13 +357,13 @@ int __cdecl Com_GetCSplinePointId(ushort param_1,ushort param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
   }
-  if (((cm.mapEnts)->splineList).splines[uVar1].splinePointCount <= param_2) {
+  if (((cm.mapEnts)->splineList).splines[uVar1].splinePointCount <= splinePointIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",99,
                        ASSERT_TYPE_ASSERT,
                        "(splinePointIndex < Com_GetCSplinePointCount( splineId ))","%s");
   }
-  return ((cm.mapEnts)->splineList).splines[uVar1].splinePoints[param_2].splineNodeId;
+  return ((cm.mapEnts)->splineList).splines[uVar1].splinePoints[splinePointIndex].splineNodeId;
 }
 
 
@@ -392,12 +392,12 @@ int __cdecl Com_GetCSplinePointId(ushort param_1,ushort param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-scr_string_t __cdecl Com_GetCSplinePointLabel(ushort param_1,ushort param_2)
+scr_string_t __cdecl Com_GetCSplinePointLabel(ushort splineId,ushort splinePointIndex)
 
 {
   ushort uVar1;
   
-  uVar1 = param_1 - 1;
+  uVar1 = splineId - 1;
   if (((cm.mapEnts)->splineList).splineCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x6b,
@@ -408,13 +408,13 @@ scr_string_t __cdecl Com_GetCSplinePointLabel(ushort param_1,ushort param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
   }
-  if (((cm.mapEnts)->splineList).splines[uVar1].splinePointCount <= param_2) {
+  if (((cm.mapEnts)->splineList).splines[uVar1].splinePointCount <= splinePointIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x6c,
                        ASSERT_TYPE_ASSERT,
                        "(splinePointIndex < Com_GetCSplinePointCount( splineId ))","%s");
   }
-  return ((cm.mapEnts)->splineList).splines[uVar1].splinePoints[param_2].splineNodeLabel;
+  return ((cm.mapEnts)->splineList).splines[uVar1].splinePoints[splinePointIndex].splineNodeLabel;
 }
 
 
@@ -443,12 +443,12 @@ scr_string_t __cdecl Com_GetCSplinePointLabel(ushort param_1,ushort param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-scr_string_t __cdecl Com_GetCSplinePointString(ushort param_1,ushort param_2)
+scr_string_t __cdecl Com_GetCSplinePointString(ushort splineId,ushort splinePointIndex)
 
 {
   ushort uVar1;
   
-  uVar1 = param_1 - 1;
+  uVar1 = splineId - 1;
   if (((cm.mapEnts)->splineList).splineCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x74,
@@ -459,13 +459,13 @@ scr_string_t __cdecl Com_GetCSplinePointString(ushort param_1,ushort param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
   }
-  if (((cm.mapEnts)->splineList).splines[uVar1].splinePointCount <= param_2) {
+  if (((cm.mapEnts)->splineList).splines[uVar1].splinePointCount <= splinePointIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x75,
                        ASSERT_TYPE_ASSERT,
                        "(splinePointIndex < Com_GetCSplinePointCount( splineId ))","%s");
   }
-  return ((cm.mapEnts)->splineList).splines[uVar1].splinePoints[param_2].string;
+  return ((cm.mapEnts)->splineList).splines[uVar1].splinePoints[splinePointIndex].string;
 }
 
 
@@ -494,12 +494,12 @@ scr_string_t __cdecl Com_GetCSplinePointString(ushort param_1,ushort param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-scr_string_t __cdecl Com_GetCSplinePointTargetName(ushort param_1,ushort param_2)
+scr_string_t __cdecl Com_GetCSplinePointTargetName(ushort splineId,ushort splinePointIndex)
 
 {
   ushort uVar1;
   
-  uVar1 = param_1 - 1;
+  uVar1 = splineId - 1;
   if (((cm.mapEnts)->splineList).splineCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x7d,
@@ -510,13 +510,13 @@ scr_string_t __cdecl Com_GetCSplinePointTargetName(ushort param_1,ushort param_2
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
   }
-  if (((cm.mapEnts)->splineList).splines[uVar1].splinePointCount <= param_2) {
+  if (((cm.mapEnts)->splineList).splines[uVar1].splinePointCount <= splinePointIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x7e,
                        ASSERT_TYPE_ASSERT,
                        "(splinePointIndex < Com_GetCSplinePointCount( splineId ))","%s");
   }
-  return ((cm.mapEnts)->splineList).splines[uVar1].splinePoints[param_2].targetname;
+  return ((cm.mapEnts)->splineList).splines[uVar1].splinePoints[splinePointIndex].targetname;
 }
 
 
@@ -545,12 +545,12 @@ scr_string_t __cdecl Com_GetCSplinePointTargetName(ushort param_1,ushort param_2
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-scr_string_t __cdecl Com_GetCSplinePointTarget(ushort param_1,ushort param_2)
+scr_string_t __cdecl Com_GetCSplinePointTarget(ushort splineId,ushort splinePointIndex)
 
 {
   ushort uVar1;
   
-  uVar1 = param_1 - 1;
+  uVar1 = splineId - 1;
   if (((cm.mapEnts)->splineList).splineCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x86,
@@ -561,13 +561,13 @@ scr_string_t __cdecl Com_GetCSplinePointTarget(ushort param_1,ushort param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
   }
-  if (((cm.mapEnts)->splineList).splines[uVar1].splinePointCount <= param_2) {
+  if (((cm.mapEnts)->splineList).splines[uVar1].splinePointCount <= splinePointIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x87,
                        ASSERT_TYPE_ASSERT,
                        "(splinePointIndex < Com_GetCSplinePointCount( splineId ))","%s");
   }
-  return ((cm.mapEnts)->splineList).splines[uVar1].splinePoints[param_2].target;
+  return ((cm.mapEnts)->splineList).splines[uVar1].splinePoints[splinePointIndex].target;
 }
 
 
@@ -596,12 +596,12 @@ scr_string_t __cdecl Com_GetCSplinePointTarget(ushort param_1,ushort param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-float __cdecl Com_GetCSplinePointTension(ushort param_1,ushort param_2)
+float __cdecl Com_GetCSplinePointTension(ushort splineId,ushort splinePointIndex)
 
 {
   ushort uVar1;
   
-  uVar1 = param_1 - 1;
+  uVar1 = splineId - 1;
   if (((cm.mapEnts)->splineList).splineCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x8f,
@@ -612,13 +612,13 @@ float __cdecl Com_GetCSplinePointTension(ushort param_1,ushort param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
   }
-  if (((cm.mapEnts)->splineList).splines[uVar1].splinePointCount <= param_2) {
+  if (((cm.mapEnts)->splineList).splines[uVar1].splinePointCount <= splinePointIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x90,
                        ASSERT_TYPE_ASSERT,
                        "(splinePointIndex < Com_GetCSplinePointCount( splineId ))","%s");
   }
-  return ((cm.mapEnts)->splineList).splines[uVar1].splinePoints[param_2].splineNodeTension;
+  return ((cm.mapEnts)->splineList).splines[uVar1].splinePoints[splinePointIndex].splineNodeTension;
 }
 
 
@@ -647,13 +647,14 @@ float __cdecl Com_GetCSplinePointTension(ushort param_1,ushort param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl Com_GetCSplinePointPosition(ushort param_1,ushort param_2,vec3_t *param_3)
+void __cdecl
+Com_GetCSplinePointPosition(ushort splineId,ushort splinePointIndex,vec3_t *out_position)
 
 {
   SplinePointEntityRecord *pSVar1;
   ushort uVar2;
   
-  uVar2 = param_1 - 1;
+  uVar2 = splineId - 1;
   if (((cm.mapEnts)->splineList).splineCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x98,
@@ -664,16 +665,16 @@ void __cdecl Com_GetCSplinePointPosition(ushort param_1,ushort param_2,vec3_t *p
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
   }
-  if (((cm.mapEnts)->splineList).splines[uVar2].splinePointCount <= param_2) {
+  if (((cm.mapEnts)->splineList).splines[uVar2].splinePointCount <= splinePointIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x99,
                        ASSERT_TYPE_ASSERT,
                        "(splinePointIndex < Com_GetCSplinePointCount( splineId ))","%s");
   }
   pSVar1 = ((cm.mapEnts)->splineList).splines[uVar2].splinePoints;
-  param_3->v[0] = pSVar1[param_2].origin.v[0];
-  param_3->v[1] = pSVar1[param_2].origin.v[1];
-  param_3->v[2] = pSVar1[param_2].origin.v[2];
+  out_position->v[0] = pSVar1[splinePointIndex].origin.v[0];
+  out_position->v[1] = pSVar1[splinePointIndex].origin.v[1];
+  out_position->v[2] = pSVar1[splinePointIndex].origin.v[2];
   return;
 }
 
@@ -703,13 +704,13 @@ void __cdecl Com_GetCSplinePointPosition(ushort param_1,ushort param_2,vec3_t *p
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl Com_GetCSplinePointAngles(ushort param_1,ushort param_2,vec3_t *param_3)
+void __cdecl Com_GetCSplinePointAngles(ushort splineId,ushort splinePointIndex,vec3_t *out_angles)
 
 {
   SplinePointEntityRecord *pSVar1;
   ushort uVar2;
   
-  uVar2 = param_1 - 1;
+  uVar2 = splineId - 1;
   if (((cm.mapEnts)->splineList).splineCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0xa1,
@@ -720,16 +721,16 @@ void __cdecl Com_GetCSplinePointAngles(ushort param_1,ushort param_2,vec3_t *par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
   }
-  if (((cm.mapEnts)->splineList).splines[uVar2].splinePointCount <= param_2) {
+  if (((cm.mapEnts)->splineList).splines[uVar2].splinePointCount <= splinePointIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0xa2,
                        ASSERT_TYPE_ASSERT,
                        "(splinePointIndex < Com_GetCSplinePointCount( splineId ))","%s");
   }
   pSVar1 = ((cm.mapEnts)->splineList).splines[uVar2].splinePoints;
-  param_3->v[0] = pSVar1[param_2].angles.v[0];
-  param_3->v[1] = pSVar1[param_2].angles.v[1];
-  param_3->v[2] = pSVar1[param_2].angles.v[2];
+  out_angles->v[0] = pSVar1[splinePointIndex].angles.v[0];
+  out_angles->v[1] = pSVar1[splinePointIndex].angles.v[1];
+  out_angles->v[2] = pSVar1[splinePointIndex].angles.v[2];
   return;
 }
 
@@ -759,13 +760,14 @@ void __cdecl Com_GetCSplinePointAngles(ushort param_1,ushort param_2,vec3_t *par
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl Com_GetCSplinePointCorridorDims(ushort param_1,ushort param_2,vec2_t *param_3)
+void __cdecl
+Com_GetCSplinePointCorridorDims(ushort splineId,ushort splinePointIndex,vec2_t *out_dims)
 
 {
   SplinePointEntityRecord *pSVar1;
   ushort uVar2;
   
-  uVar2 = param_1 - 1;
+  uVar2 = splineId - 1;
   if (((cm.mapEnts)->splineList).splineCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0xaa,
@@ -776,15 +778,15 @@ void __cdecl Com_GetCSplinePointCorridorDims(ushort param_1,ushort param_2,vec2_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
   }
-  if (((cm.mapEnts)->splineList).splines[uVar2].splinePointCount <= param_2) {
+  if (((cm.mapEnts)->splineList).splines[uVar2].splinePointCount <= splinePointIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0xab,
                        ASSERT_TYPE_ASSERT,
                        "(splinePointIndex < Com_GetCSplinePointCount( splineId ))","%s");
   }
   pSVar1 = ((cm.mapEnts)->splineList).splines[uVar2].splinePoints;
-  param_3->v[0] = pSVar1[param_2].corridorDims.v[0];
-  param_3->v[1] = pSVar1[param_2].corridorDims.v[1];
+  out_dims->v[0] = pSVar1[splinePointIndex].corridorDims.v[0];
+  out_dims->v[1] = pSVar1[splinePointIndex].corridorDims.v[1];
   return;
 }
 
@@ -814,13 +816,13 @@ void __cdecl Com_GetCSplinePointCorridorDims(ushort param_1,ushort param_2,vec2_
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl Com_GetCSplinePointTangent(ushort param_1,ushort param_2,vec3_t *param_3)
+void __cdecl Com_GetCSplinePointTangent(ushort splineId,ushort splinePointIndex,vec3_t *out_tangent)
 
 {
   SplinePointEntityRecord *pSVar1;
   ushort uVar2;
   
-  uVar2 = param_1 - 1;
+  uVar2 = splineId - 1;
   if (((cm.mapEnts)->splineList).splineCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0xb3,
@@ -831,16 +833,16 @@ void __cdecl Com_GetCSplinePointTangent(ushort param_1,ushort param_2,vec3_t *pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
   }
-  if (((cm.mapEnts)->splineList).splines[uVar2].splinePointCount <= param_2) {
+  if (((cm.mapEnts)->splineList).splines[uVar2].splinePointCount <= splinePointIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0xb4,
                        ASSERT_TYPE_ASSERT,
                        "(splinePointIndex < Com_GetCSplinePointCount( splineId ))","%s");
   }
   pSVar1 = ((cm.mapEnts)->splineList).splines[uVar2].splinePoints;
-  param_3->v[0] = pSVar1[param_2].tangent.v[0];
-  param_3->v[1] = pSVar1[param_2].tangent.v[1];
-  param_3->v[2] = pSVar1[param_2].tangent.v[2];
+  out_tangent->v[0] = pSVar1[splinePointIndex].tangent.v[0];
+  out_tangent->v[1] = pSVar1[splinePointIndex].tangent.v[1];
+  out_tangent->v[2] = pSVar1[splinePointIndex].tangent.v[2];
   return;
 }
 
@@ -870,12 +872,12 @@ void __cdecl Com_GetCSplinePointTangent(ushort param_1,ushort param_2,vec3_t *pa
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-float __cdecl Com_GetCSplineThrottle(ushort param_1,ushort param_2)
+float __cdecl Com_GetCSplineThrottle(ushort splineId,ushort splinePointIndex)
 
 {
   ushort uVar1;
   
-  uVar1 = param_1 - 1;
+  uVar1 = splineId - 1;
   if (((cm.mapEnts)->splineList).splineCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0xbc,
@@ -886,13 +888,13 @@ float __cdecl Com_GetCSplineThrottle(ushort param_1,ushort param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
   }
-  if (((cm.mapEnts)->splineList).splines[uVar1].splinePointCount <= param_2) {
+  if (((cm.mapEnts)->splineList).splines[uVar1].splinePointCount <= splinePointIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0xbd,
                        ASSERT_TYPE_ASSERT,
                        "(splinePointIndex < Com_GetCSplinePointCount( splineId ))","%s");
   }
-  return ((cm.mapEnts)->splineList).splines[uVar1].splinePoints[param_2].throttle;
+  return ((cm.mapEnts)->splineList).splines[uVar1].splinePoints[splinePointIndex].throttle;
 }
 
 
@@ -921,12 +923,12 @@ float __cdecl Com_GetCSplineThrottle(ushort param_1,ushort param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-float __cdecl Com_GetCSplineSpeed(ushort param_1,ushort param_2)
+float __cdecl Com_GetCSplineSpeed(ushort splineId,ushort splinePointIndex)
 
 {
   ushort uVar1;
   
-  uVar1 = param_1 - 1;
+  uVar1 = splineId - 1;
   if (((cm.mapEnts)->splineList).splineCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0xc5,
@@ -937,13 +939,13 @@ float __cdecl Com_GetCSplineSpeed(ushort param_1,ushort param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
   }
-  if (((cm.mapEnts)->splineList).splines[uVar1].splinePointCount <= param_2) {
+  if (((cm.mapEnts)->splineList).splines[uVar1].splinePointCount <= splinePointIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0xc6,
                        ASSERT_TYPE_ASSERT,
                        "(splinePointIndex < Com_GetCSplinePointCount( splineId ))","%s");
   }
-  return ((cm.mapEnts)->splineList).splines[uVar1].splinePoints[param_2].speed;
+  return ((cm.mapEnts)->splineList).splines[uVar1].splinePoints[splinePointIndex].speed;
 }
 
 
@@ -972,12 +974,12 @@ float __cdecl Com_GetCSplineSpeed(ushort param_1,ushort param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-float __cdecl Com_GetCSplinePointDistToNextPoint(ushort param_1,ushort param_2)
+float __cdecl Com_GetCSplinePointDistToNextPoint(ushort splineId,ushort splinePointIndex)
 
 {
   ushort uVar1;
   
-  uVar1 = param_1 - 1;
+  uVar1 = splineId - 1;
   if (((cm.mapEnts)->splineList).splineCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0xce,
@@ -988,13 +990,13 @@ float __cdecl Com_GetCSplinePointDistToNextPoint(ushort param_1,ushort param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
   }
-  if (((cm.mapEnts)->splineList).splines[uVar1].splinePointCount <= param_2) {
+  if (((cm.mapEnts)->splineList).splines[uVar1].splinePointCount <= splinePointIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0xcf,
                        ASSERT_TYPE_ASSERT,
                        "(splinePointIndex < Com_GetCSplinePointCount( splineId ))","%s");
   }
-  return ((cm.mapEnts)->splineList).splines[uVar1].splinePoints[param_2].distToNextNode;
+  return ((cm.mapEnts)->splineList).splines[uVar1].splinePoints[splinePointIndex].distToNextNode;
 }
 
 
@@ -1026,7 +1028,8 @@ float __cdecl Com_GetCSplinePointDistToNextPoint(ushort param_1,ushort param_2)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl Com_CalcCSplinePosition(ushort param_1,ushort param_2,float param_3,vec3_t *param_4)
+void __cdecl
+Com_CalcCSplinePosition(ushort splineId,ushort splinePointIndex,float lambda,vec3_t *out_position)
 
 {
   float fVar1;
@@ -1036,7 +1039,7 @@ void __cdecl Com_CalcCSplinePosition(ushort param_1,ushort param_2,float param_3
   float fVar5;
   ushort uVar6;
   
-  uVar6 = param_1 - 1;
+  uVar6 = splineId - 1;
   if (((cm.mapEnts)->splineList).splineCount <= uVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0xda,
@@ -1047,40 +1050,41 @@ void __cdecl Com_CalcCSplinePosition(ushort param_1,ushort param_2,float param_3
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
   }
-  if ((int)(((cm.mapEnts)->splineList).splines[uVar6].splinePointCount - 1) <= (int)(uint)param_2) {
+  if ((int)(((cm.mapEnts)->splineList).splines[uVar6].splinePointCount - 1) <=
+      (int)(uint)splinePointIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0xdb,
                        ASSERT_TYPE_ASSERT,
                        "(splinePointIndex < Com_GetCSplinePointCount( splineId )-1)","%s");
   }
-  if ((0.0 <= param_3) && (param_3 <= 1.0)) {
-    fVar5 = param_3 * param_3;
+  if ((0.0 <= lambda) && (lambda <= 1.0)) {
+    fVar5 = lambda * lambda;
     pSVar4 = ((cm.mapEnts)->splineList).splines[uVar6].splinePoints;
-    fVar1 = pSVar4[param_2].positionCubic[3].v[0];
-    param_4->v[0] = fVar1;
-    fVar2 = *(float *)((longlong)pSVar4[param_2].positionCubic + 0x28);
-    param_4->v[1] = fVar2;
-    fVar3 = *(float *)((longlong)pSVar4[param_2].positionCubic + 0x2c);
-    param_4->v[2] = fVar3;
+    fVar1 = pSVar4[splinePointIndex].positionCubic[3].v[0];
+    out_position->v[0] = fVar1;
+    fVar2 = *(float *)((longlong)pSVar4[splinePointIndex].positionCubic + 0x28);
+    out_position->v[1] = fVar2;
+    fVar3 = *(float *)((longlong)pSVar4[splinePointIndex].positionCubic + 0x2c);
+    out_position->v[2] = fVar3;
     pSVar4 = ((cm.mapEnts)->splineList).splines[uVar6].splinePoints;
-    fVar1 = param_3 * pSVar4[param_2].positionCubic[2].v[0] + fVar1;
-    param_4->v[0] = fVar1;
-    fVar2 = param_3 * *(float *)((longlong)pSVar4[param_2].positionCubic + 0x1c) + fVar2;
-    param_4->v[1] = fVar2;
-    fVar3 = param_3 * *(float *)((longlong)pSVar4[param_2].positionCubic + 0x20) + fVar3;
-    param_4->v[2] = fVar3;
+    fVar1 = lambda * pSVar4[splinePointIndex].positionCubic[2].v[0] + fVar1;
+    out_position->v[0] = fVar1;
+    fVar2 = lambda * *(float *)((longlong)pSVar4[splinePointIndex].positionCubic + 0x1c) + fVar2;
+    out_position->v[1] = fVar2;
+    fVar3 = lambda * *(float *)((longlong)pSVar4[splinePointIndex].positionCubic + 0x20) + fVar3;
+    out_position->v[2] = fVar3;
     pSVar4 = ((cm.mapEnts)->splineList).splines[uVar6].splinePoints;
-    fVar1 = fVar5 * pSVar4[param_2].positionCubic[1].v[0] + fVar1;
-    param_4->v[0] = fVar1;
-    fVar2 = fVar5 * *(float *)((longlong)pSVar4[param_2].positionCubic + 0x10) + fVar2;
-    param_4->v[1] = fVar2;
-    fVar3 = fVar5 * *(float *)((longlong)pSVar4[param_2].positionCubic + 0x14) + fVar3;
-    param_4->v[2] = fVar3;
-    fVar5 = fVar5 * param_3;
+    fVar1 = fVar5 * pSVar4[splinePointIndex].positionCubic[1].v[0] + fVar1;
+    out_position->v[0] = fVar1;
+    fVar2 = fVar5 * *(float *)((longlong)pSVar4[splinePointIndex].positionCubic + 0x10) + fVar2;
+    out_position->v[1] = fVar2;
+    fVar3 = fVar5 * *(float *)((longlong)pSVar4[splinePointIndex].positionCubic + 0x14) + fVar3;
+    out_position->v[2] = fVar3;
+    fVar5 = fVar5 * lambda;
     pSVar4 = ((cm.mapEnts)->splineList).splines[uVar6].splinePoints;
-    param_4->v[0] = fVar5 * pSVar4[param_2].positionCubic[0].v[0] + fVar1;
-    param_4->v[1] = fVar5 * pSVar4[param_2].positionCubic[0].v[1] + fVar2;
-    param_4->v[2] = fVar5 * pSVar4[param_2].positionCubic[0].v[2] + fVar3;
+    out_position->v[0] = fVar5 * pSVar4[splinePointIndex].positionCubic[0].v[0] + fVar1;
+    out_position->v[1] = fVar5 * pSVar4[splinePointIndex].positionCubic[0].v[1] + fVar2;
+    out_position->v[2] = fVar5 * pSVar4[splinePointIndex].positionCubic[0].v[2] + fVar3;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1116,7 +1120,8 @@ void __cdecl Com_CalcCSplinePosition(ushort param_1,ushort param_2,float param_3
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl Com_CalcCSplineTangent(ushort param_1,ushort param_2,float param_3,vec3_t *param_4)
+void __cdecl
+Com_CalcCSplineTangent(ushort splineId,ushort splinePointIndex,float lambda,vec3_t *out_tangent)
 
 {
   float fVar1;
@@ -1126,7 +1131,7 @@ void __cdecl Com_CalcCSplineTangent(ushort param_1,ushort param_2,float param_3,
   float fVar5;
   ushort uVar6;
   
-  uVar6 = param_1 - 1;
+  uVar6 = splineId - 1;
   if (((cm.mapEnts)->splineList).splineCount <= uVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0xf2,
@@ -1137,32 +1142,33 @@ void __cdecl Com_CalcCSplineTangent(ushort param_1,ushort param_2,float param_3,
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
   }
-  if ((int)(((cm.mapEnts)->splineList).splines[uVar6].splinePointCount - 1) <= (int)(uint)param_2) {
+  if ((int)(((cm.mapEnts)->splineList).splines[uVar6].splinePointCount - 1) <=
+      (int)(uint)splinePointIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0xf3,
                        ASSERT_TYPE_ASSERT,
                        "(splinePointIndex < Com_GetCSplinePointCount( splineId )-1)","%s");
   }
-  if ((0.0 <= param_3) && (param_3 <= 1.0)) {
+  if ((0.0 <= lambda) && (lambda <= 1.0)) {
     pSVar4 = ((cm.mapEnts)->splineList).splines[uVar6].splinePoints;
-    fVar1 = pSVar4[param_2].tangentQuadratic[2].v[0];
-    param_4->v[0] = fVar1;
-    fVar2 = *(float *)((longlong)pSVar4[param_2].tangentQuadratic + 0x1c);
-    param_4->v[1] = fVar2;
-    fVar3 = *(float *)((longlong)pSVar4[param_2].tangentQuadratic + 0x20);
-    param_4->v[2] = fVar3;
+    fVar1 = pSVar4[splinePointIndex].tangentQuadratic[2].v[0];
+    out_tangent->v[0] = fVar1;
+    fVar2 = *(float *)((longlong)pSVar4[splinePointIndex].tangentQuadratic + 0x1c);
+    out_tangent->v[1] = fVar2;
+    fVar3 = *(float *)((longlong)pSVar4[splinePointIndex].tangentQuadratic + 0x20);
+    out_tangent->v[2] = fVar3;
     pSVar4 = ((cm.mapEnts)->splineList).splines[uVar6].splinePoints;
-    fVar1 = param_3 * pSVar4[param_2].tangentQuadratic[1].v[0] + fVar1;
-    param_4->v[0] = fVar1;
-    fVar2 = param_3 * *(float *)((longlong)pSVar4[param_2].tangentQuadratic + 0x10) + fVar2;
-    param_4->v[1] = fVar2;
-    fVar3 = param_3 * *(float *)((longlong)pSVar4[param_2].tangentQuadratic + 0x14) + fVar3;
-    param_4->v[2] = fVar3;
-    fVar5 = param_3 * param_3;
+    fVar1 = lambda * pSVar4[splinePointIndex].tangentQuadratic[1].v[0] + fVar1;
+    out_tangent->v[0] = fVar1;
+    fVar2 = lambda * *(float *)((longlong)pSVar4[splinePointIndex].tangentQuadratic + 0x10) + fVar2;
+    out_tangent->v[1] = fVar2;
+    fVar3 = lambda * *(float *)((longlong)pSVar4[splinePointIndex].tangentQuadratic + 0x14) + fVar3;
+    out_tangent->v[2] = fVar3;
+    fVar5 = lambda * lambda;
     pSVar4 = ((cm.mapEnts)->splineList).splines[uVar6].splinePoints;
-    param_4->v[0] = fVar5 * pSVar4[param_2].tangentQuadratic[0].v[0] + fVar1;
-    param_4->v[1] = fVar5 * pSVar4[param_2].tangentQuadratic[0].v[1] + fVar2;
-    param_4->v[2] = fVar5 * pSVar4[param_2].tangentQuadratic[0].v[2] + fVar3;
+    out_tangent->v[0] = fVar5 * pSVar4[splinePointIndex].tangentQuadratic[0].v[0] + fVar1;
+    out_tangent->v[1] = fVar5 * pSVar4[splinePointIndex].tangentQuadratic[0].v[1] + fVar2;
+    out_tangent->v[2] = fVar5 * pSVar4[splinePointIndex].tangentQuadratic[0].v[2] + fVar3;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1196,13 +1202,14 @@ void __cdecl Com_CalcCSplineTangent(ushort param_1,ushort param_2,float param_3,
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl Com_CalcCSplineCorridor(ushort param_1,ushort param_2,float param_3,vec2_t *param_4)
+void __cdecl
+Com_CalcCSplineCorridor(ushort splineId,ushort splinePointIndex,float lambda,vec2_t *out_dims)
 
 {
   SplinePointEntityRecord *pSVar1;
   ushort uVar2;
   
-  uVar2 = param_1 - 1;
+  uVar2 = splineId - 1;
   if (((cm.mapEnts)->splineList).splineCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x105,
@@ -1213,20 +1220,23 @@ void __cdecl Com_CalcCSplineCorridor(ushort param_1,ushort param_2,float param_3
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
   }
-  if ((int)(((cm.mapEnts)->splineList).splines[uVar2].splinePointCount - 1) <= (int)(uint)param_2) {
+  if ((int)(((cm.mapEnts)->splineList).splines[uVar2].splinePointCount - 1) <=
+      (int)(uint)splinePointIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x106,
                        ASSERT_TYPE_ASSERT,
                        "(splinePointIndex < Com_GetCSplinePointCount( splineId )-1)","%s");
   }
-  if ((0.0 <= param_3) && (param_3 <= 1.0)) {
+  if ((0.0 <= lambda) && (lambda <= 1.0)) {
     pSVar1 = ((cm.mapEnts)->splineList).splines[uVar2].splinePoints;
-    param_4->v[0] =
-         (pSVar1[(ulonglong)param_2 + 1].corridorDims.v[0] - pSVar1[param_2].corridorDims.v[0]) *
-         param_3 + pSVar1[param_2].corridorDims.v[0];
-    param_4->v[1] =
-         (pSVar1[(ulonglong)param_2 + 1].corridorDims.v[1] - pSVar1[param_2].corridorDims.v[1]) *
-         param_3 + pSVar1[param_2].corridorDims.v[1];
+    out_dims->v[0] =
+         (pSVar1[(ulonglong)splinePointIndex + 1].corridorDims.v[0] -
+         pSVar1[splinePointIndex].corridorDims.v[0]) * lambda +
+         pSVar1[splinePointIndex].corridorDims.v[0];
+    out_dims->v[1] =
+         (pSVar1[(ulonglong)splinePointIndex + 1].corridorDims.v[1] -
+         pSVar1[splinePointIndex].corridorDims.v[1]) * lambda +
+         pSVar1[splinePointIndex].corridorDims.v[1];
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1260,13 +1270,13 @@ void __cdecl Com_CalcCSplineCorridor(ushort param_1,ushort param_2,float param_3
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-float __cdecl Com_CalcCSplineThrottle(ushort param_1,ushort param_2,float param_3)
+float __cdecl Com_CalcCSplineThrottle(ushort splineId,ushort splinePointIndex,float lambda)
 
 {
   SplinePointEntityRecord *pSVar1;
   ushort uVar2;
   
-  uVar2 = param_1 - 1;
+  uVar2 = splineId - 1;
   if (((cm.mapEnts)->splineList).splineCount <= uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x111,
@@ -1277,16 +1287,17 @@ float __cdecl Com_CalcCSplineThrottle(ushort param_1,ushort param_2,float param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
   }
-  if ((int)(((cm.mapEnts)->splineList).splines[uVar2].splinePointCount - 1) <= (int)(uint)param_2) {
+  if ((int)(((cm.mapEnts)->splineList).splines[uVar2].splinePointCount - 1) <=
+      (int)(uint)splinePointIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x112,
                        ASSERT_TYPE_ASSERT,
                        "(splinePointIndex < Com_GetCSplinePointCount( splineId )-1)","%s");
   }
-  if ((0.0 <= param_3) && (param_3 <= 1.0)) {
+  if ((0.0 <= lambda) && (lambda <= 1.0)) {
     pSVar1 = ((cm.mapEnts)->splineList).splines[uVar2].splinePoints;
-    return (1.0 - param_3) * pSVar1[param_2].throttle +
-           param_3 * pSVar1[(ulonglong)param_2 + 1].throttle;
+    return (1.0 - lambda) * pSVar1[splinePointIndex].throttle +
+           lambda * pSVar1[(ulonglong)splinePointIndex + 1].throttle;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x113,
@@ -1322,7 +1333,8 @@ float __cdecl Com_CalcCSplineThrottle(ushort param_1,ushort param_2,float param_
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl Com_CalcCSplineAngles(ushort param_1,ushort param_2,float param_3,vec3_t *param_4)
+void __cdecl
+Com_CalcCSplineAngles(ushort splineId,ushort splinePointIndex,float lambda,vec3_t *out_angles)
 
 {
   ushort uVar1;
@@ -1334,7 +1346,7 @@ void __cdecl Com_CalcCSplineAngles(ushort param_1,ushort param_2,float param_3,v
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_c8;
-  uVar1 = param_1 - 1;
+  uVar1 = splineId - 1;
   if (((cm.mapEnts)->splineList).splineCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x124,
@@ -1345,19 +1357,21 @@ void __cdecl Com_CalcCSplineAngles(ushort param_1,ushort param_2,float param_3,v
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
   }
-  if ((int)(((cm.mapEnts)->splineList).splines[uVar1].splinePointCount - 1) <= (int)(uint)param_2) {
+  if ((int)(((cm.mapEnts)->splineList).splines[uVar1].splinePointCount - 1) <=
+      (int)(uint)splinePointIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x125,
                        ASSERT_TYPE_ASSERT,
                        "(splinePointIndex < Com_GetCSplinePointCount( splineId )-1)","%s");
   }
-  if ((0.0 <= param_3) && (param_3 <= 1.0)) {
-    AnglesToQuat(&((cm.mapEnts)->splineList).splines[uVar1].splinePoints[param_2].angles,&local_88);
-    AnglesToQuat(&((cm.mapEnts)->splineList).splines[uVar1].splinePoints[param_2 + 1].angles,
-                 &local_98);
-    QuatLerp(&local_88,&local_98,param_3,&local_78);
+  if ((0.0 <= lambda) && (lambda <= 1.0)) {
+    AnglesToQuat(&((cm.mapEnts)->splineList).splines[uVar1].splinePoints[splinePointIndex].angles,
+                 &local_88);
+    AnglesToQuat(&((cm.mapEnts)->splineList).splines[uVar1].splinePoints[splinePointIndex + 1].
+                  angles,&local_98);
+    QuatLerp(&local_88,&local_98,lambda,&local_78);
     QuatToAxis(&local_78,&local_68);
-    AxisToAngles(&local_68,param_4);
+    AxisToAngles(&local_68,out_angles);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1394,7 +1408,8 @@ void __cdecl Com_CalcCSplineAngles(ushort param_1,ushort param_2,float param_3,v
 
 bool __cdecl
 Com_CalcCSplinePointAlongSpline
-          (ushort param_1,float param_2,ushort param_3,float param_4,ushort *param_5,float *param_6)
+          (ushort splineId,float distance,ushort splinePointIndex,float lambda,
+          ushort *out_splinePointIndex,float *out_lambda)
 
 {
   ushort uVar1;
@@ -1409,35 +1424,36 @@ Com_CalcCSplinePointAlongSpline
   float fVar9;
   
   auVar8._4_60_ = in_register_00001244;
-  auVar8._0_4_ = param_2;
+  auVar8._0_4_ = distance;
   auVar8 = ZEXT1664(auVar8._0_16_);
-  if (((cm.mapEnts)->splineList).splineCount < param_1) {
+  if (((cm.mapEnts)->splineList).splineCount < splineId) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x139,
                        ASSERT_TYPE_ASSERT,"((splineId - 1) < Com_GetCSplineCount())","%s");
   }
-  uVar1 = param_1 - 1;
+  uVar1 = splineId - 1;
   if (((cm.mapEnts)->splineList).splineCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
   }
-  if ((int)(((cm.mapEnts)->splineList).splines[uVar1].splinePointCount - 1) <= (int)(uint)param_3) {
+  if ((int)(((cm.mapEnts)->splineList).splines[uVar1].splinePointCount - 1) <=
+      (int)(uint)splinePointIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x13a,
                        ASSERT_TYPE_ASSERT,
                        "(splinePointIndex < Com_GetCSplinePointCount( splineId )-1)","%s");
   }
-  *param_5 = param_3;
-  *param_6 = param_4;
-  fVar4 = Com_GetCSplinePointDistToNextPoint(param_1,*param_5);
+  *out_splinePointIndex = splinePointIndex;
+  *out_lambda = lambda;
+  fVar4 = Com_GetCSplinePointDistToNextPoint(splineId,*out_splinePointIndex);
   fVar6 = auVar8._0_4_ / fVar4;
   if (((cm.mapEnts)->splineList).splineCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
   }
-  fVar5 = *param_6;
+  fVar5 = *out_lambda;
   uVar1 = ((cm.mapEnts)->splineList).splines[uVar1].splinePointCount;
   fVar9 = 0.0;
   fVar7 = 1.0;
@@ -1445,38 +1461,38 @@ Com_CalcCSplinePointAlongSpline
     while (fVar2 = fVar5 + fVar6, fVar7 < fVar2) {
       if (fVar2 < fVar9) goto LAB_1418082dc;
       if (fVar7 < fVar2) {
-        if ((int)(uVar1 - 2) <= (int)(uint)*param_5) {
-          *param_5 = uVar1 - 1;
+        if ((int)(uVar1 - 2) <= (int)(uint)*out_splinePointIndex) {
+          *out_splinePointIndex = uVar1 - 1;
 LAB_14180835c:
-          *param_6 = 0.0;
+          *out_lambda = 0.0;
           return false;
         }
-        uVar3 = *param_5 + 1;
-        *param_5 = uVar3;
+        uVar3 = *out_splinePointIndex + 1;
+        *out_splinePointIndex = uVar3;
         auVar8 = ZEXT464((uint)((fVar2 - fVar7) * fVar4));
         fVar5 = fVar9;
-        fVar4 = Com_GetCSplinePointDistToNextPoint(param_1,uVar3);
+        fVar4 = Com_GetCSplinePointDistToNextPoint(splineId,uVar3);
         fVar6 = auVar8._0_4_ / fVar4;
-        *param_6 = 0.0;
+        *out_lambda = 0.0;
         fVar9 = fVar5;
       }
     }
     if (fVar9 <= fVar2) {
-      *param_6 = fVar2;
+      *out_lambda = fVar2;
       return true;
     }
 LAB_1418082dc:
-    if (*param_5 == 0) {
-      *param_5 = 0;
+    if (*out_splinePointIndex == 0) {
+      *out_splinePointIndex = 0;
       goto LAB_14180835c;
     }
-    uVar3 = *param_5 - 1;
-    *param_5 = uVar3;
+    uVar3 = *out_splinePointIndex - 1;
+    *out_splinePointIndex = uVar3;
     auVar8 = ZEXT464((uint)(fVar2 * fVar4));
     fVar5 = fVar7;
-    fVar4 = Com_GetCSplinePointDistToNextPoint(param_1,uVar3);
+    fVar4 = Com_GetCSplinePointDistToNextPoint(splineId,uVar3);
     fVar6 = auVar8._0_4_ / fVar4;
-    *param_6 = 1.0;
+    *out_lambda = 1.0;
     fVar7 = fVar5;
   } while( true );
 }
@@ -1485,59 +1501,60 @@ LAB_1418082dc:
 // 141808440  Com_CalcCSplinePointAtDistFromEnd  (universal/com_cspline.cpp:377)
 
 bool __cdecl
-Com_CalcCSplinePointAtDistFromEnd(ushort param_1,float param_2,ushort *param_3,float *param_4)
+Com_CalcCSplinePointAtDistFromEnd
+          (ushort splineId,float distance,ushort *out_splinePointIndex,float *out_lambda)
 
 {
   ushort uVar1;
-  ushort uVar2;
+  ushort splinePointIndex;
+  float fVar2;
   float fVar3;
-  float fVar4;
   
-  if (param_3 == (ushort *)0x0) {
+  if (out_splinePointIndex == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x17a,
                        ASSERT_TYPE_ASSERT,"(out_splinePointIndex != 0)","%s");
   }
-  if (param_4 == (float *)0x0) {
+  if (out_lambda == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x17b,
                        ASSERT_TYPE_ASSERT,"(out_lambda != 0)","%s");
   }
-  uVar1 = Com_GetCSplinePointCount(param_1);
+  uVar1 = Com_GetCSplinePointCount(splineId);
   if (uVar1 < 2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x17e,
                        ASSERT_TYPE_ASSERT,"(splinePointIndex >= 2)","%s");
   }
-  uVar2 = uVar1 - 1;
-  fVar4 = 0.0;
-  if (0.0 < param_2) {
-    fVar3 = 0.0;
+  splinePointIndex = uVar1 - 1;
+  fVar3 = 0.0;
+  if (0.0 < distance) {
+    fVar2 = 0.0;
     do {
-      if (uVar2 == 0) {
-        uVar2 = 0;
-        if (fVar4 < param_2) {
-          *param_3 = 0;
-          *param_4 = 0.0;
+      if (splinePointIndex == 0) {
+        splinePointIndex = 0;
+        if (fVar3 < distance) {
+          *out_splinePointIndex = 0;
+          *out_lambda = 0.0;
           return false;
         }
         break;
       }
-      uVar2 = uVar2 - 1;
-      fVar3 = Com_GetCSplinePointDistToNextPoint(param_1,uVar2);
-      fVar4 = fVar4 + fVar3;
-    } while (fVar4 < param_2);
-    if (fVar3 <= 0.001) {
+      splinePointIndex = splinePointIndex - 1;
+      fVar2 = Com_GetCSplinePointDistToNextPoint(splineId,splinePointIndex);
+      fVar3 = fVar3 + fVar2;
+    } while (fVar3 < distance);
+    if (fVar2 <= 0.001) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x19b,
                          ASSERT_TYPE_ASSERT,"(splineSegmentDist > 0.001f)","%s");
     }
-    *param_4 = (fVar4 - param_2) / fVar3;
-    *param_3 = uVar2;
+    *out_lambda = (fVar3 - distance) / fVar2;
+    *out_splinePointIndex = splinePointIndex;
   }
   else {
-    *param_3 = uVar1 - 2;
-    *param_4 = 1.0;
+    *out_splinePointIndex = uVar1 - 2;
+    *out_lambda = 1.0;
   }
   return true;
 }
@@ -1550,64 +1567,69 @@ Com_CalcCSplinePointAtDistFromEnd(ushort param_1,float param_2,ushort *param_3,f
 
 bool __cdecl
 Com_CalcCSplineAccuratePointAlongSpline
-          (ushort param_1,float param_2,ushort param_3,float param_4,ushort *param_5,float *param_6,
-          int param_7,float param_8)
+          (ushort splineId,float distance,ushort splinePointIndex,float lambda,
+          ushort *out_splinePointIndex,float *out_lambda,int maxSteps,float epsilon)
 
 {
   bool bVar1;
-  ushort uVar2;
-  int iVar3;
+  ushort splinePointIndex_00;
+  int iVar2;
   undefined1 in_register_00001244 [60];
+  undefined1 auVar3 [64];
+  float distance_00;
   undefined1 auVar4 [64];
-  float fVar5;
-  undefined1 auVar6 [64];
-  float fVar7;
-  uint uVar8;
-  undefined4 uVar9;
-  undefined4 uVar10;
-  undefined4 uVar11;
+  float lambda_00;
+  uint uVar5;
+  undefined4 uVar6;
+  undefined4 uVar7;
+  undefined4 uVar8;
   undefined1 auStackY_f8 [32];
   vec3_t local_c8;
   ulonglong local_b8;
   
-  auVar4._4_60_ = in_register_00001244;
-  auVar4._0_4_ = param_2;
+  auVar3._4_60_ = in_register_00001244;
+  auVar3._0_4_ = distance;
   local_b8 = __security_cookie ^ (ulonglong)auStackY_f8;
-  auVar6 = ZEXT1664(auVar4._0_16_);
-  iVar3 = 0;
-  auVar4 = ZEXT1664(auVar4._0_16_);
-  Com_CalcCSplinePosition(param_1,param_3,param_4,&local_c8);
-  fVar5 = auVar6._0_4_;
-  fVar7 = param_4;
-  if (0 < param_7) {
-    uVar8 = 0x7fffffff;
-    uVar2 = param_3;
-    uVar9 = local_c8.v[2];
-    uVar10 = local_c8.v[1];
-    uVar11 = local_c8.v[0];
+  auVar4 = ZEXT1664(auVar3._0_16_);
+  iVar2 = 0;
+  auVar3 = ZEXT1664(auVar3._0_16_);
+  Com_CalcCSplinePosition(splineId,splinePointIndex,lambda,&local_c8);
+  distance_00 = auVar4._0_4_;
+  lambda_00 = lambda;
+  if (0 < maxSteps) {
+    uVar5 = 0x7fffffff;
+    splinePointIndex_00 = splinePointIndex;
+    uVar6 = local_c8.v[2];
+    uVar7 = local_c8.v[1];
+    uVar8 = local_c8.v[0];
     do {
-      fVar5 = auVar6._0_4_;
-      if ((float)((uint)auVar4._0_4_ & uVar8) <= param_8) break;
-      bVar1 = Com_CalcCSplinePointAlongSpline(param_1,auVar4._0_4_,uVar2,param_4,param_5,param_6);
+      distance_00 = auVar4._0_4_;
+      if ((float)((uint)auVar3._0_4_ & uVar5) <= epsilon) break;
+      bVar1 = Com_CalcCSplinePointAlongSpline
+                        (splineId,auVar3._0_4_,splinePointIndex_00,lambda,out_splinePointIndex,
+                         out_lambda);
       if (!bVar1) {
         return false;
       }
-      iVar3 = iVar3 + 1;
-      Com_CalcCSplinePosition(param_1,*param_5,*param_6,&local_c8);
-      fVar5 = auVar6._0_4_;
-      uVar2 = *param_5;
-      param_4 = *param_6;
-      auVar4 = ZEXT464((uint)(fVar5 - SQRT((local_c8.v[1] - (float)uVar10) *
-                                           (local_c8.v[1] - (float)uVar10) +
-                                           (local_c8.v[0] - (float)uVar11) *
-                                           (local_c8.v[0] - (float)uVar11) +
-                                           (local_c8.v[2] - (float)uVar9) *
-                                           (local_c8.v[2] - (float)uVar9))));
-    } while (iVar3 < param_7);
+      iVar2 = iVar2 + 1;
+      Com_CalcCSplinePosition(splineId,*out_splinePointIndex,*out_lambda,&local_c8);
+      distance_00 = auVar4._0_4_;
+      splinePointIndex_00 = *out_splinePointIndex;
+      lambda = *out_lambda;
+      auVar3 = ZEXT464((uint)(distance_00 -
+                             SQRT((local_c8.v[1] - (float)uVar7) * (local_c8.v[1] - (float)uVar7) +
+                                  (local_c8.v[0] - (float)uVar8) * (local_c8.v[0] - (float)uVar8) +
+                                  (local_c8.v[2] - (float)uVar6) * (local_c8.v[2] - (float)uVar6))))
+      ;
+    } while (iVar2 < maxSteps);
   }
-  if (((0.0 < fVar5) && ((*param_5 < param_3 || (*param_6 <= fVar7)))) ||
-     ((fVar5 < 0.0 && ((param_3 < *param_5 || (fVar7 <= *param_6)))))) {
-    bVar1 = Com_CalcCSplinePointAlongSpline(param_1,fVar5,param_3,fVar7,param_5,param_6);
+  if (((0.0 < distance_00) &&
+      ((*out_splinePointIndex < splinePointIndex || (*out_lambda <= lambda_00)))) ||
+     ((distance_00 < 0.0 &&
+      ((splinePointIndex < *out_splinePointIndex || (lambda_00 <= *out_lambda)))))) {
+    bVar1 = Com_CalcCSplinePointAlongSpline
+                      (splineId,distance_00,splinePointIndex,lambda_00,out_splinePointIndex,
+                       out_lambda);
   }
   else {
     bVar1 = true;
@@ -1643,8 +1665,8 @@ Com_CalcCSplineAccuratePointAlongSpline
 
 void __cdecl
 Com_CalcCSplineNextClosestPointOnSpline
-          (ushort param_1,vec3_t *param_2,float param_3,ushort param_4,float param_5,ushort *param_6
-          ,float *param_7)
+          (ushort splineId,vec3_t *position,float distance,ushort splinePointIndex,float lambda,
+          ushort *out_splinePointIndex,float *out_lambda)
 
 {
   int iVar1;
@@ -1661,15 +1683,15 @@ Com_CalcCSplineNextClosestPointOnSpline
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_e8;
-  auVar6 = ZEXT464((uint)param_5);
-  fVar2 = Com_GetCSplinePointDistToNextPoint(param_1,param_4);
+  auVar6 = ZEXT464((uint)lambda);
+  fVar2 = Com_GetCSplinePointDistToNextPoint(splineId,splinePointIndex);
   if (fVar2 <= 0.001) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x1e8,
                        ASSERT_TYPE_ASSERT,"(distToNextNode > 0.001f)","%s");
   }
-  auVar9 = ZEXT464((uint)(param_3 * 0.1));
-  fVar2 = (param_3 * 0.1) / fVar2;
+  auVar9 = ZEXT464((uint)(distance * 0.1));
+  fVar2 = (distance * 0.1) / fVar2;
   auVar5 = ZEXT464((uint)fVar2);
   auVar8 = ZEXT1264(ZEXT812(0));
   if (fVar2 < 0.0) {
@@ -1684,17 +1706,17 @@ Com_CalcCSplineNextClosestPointOnSpline
     fVar3 = auVar6._0_4_ + (float)iVar1 * auVar5._0_4_;
     auVar4 = ZEXT416((uint)fVar3);
     if (auVar7._0_4_ < fVar3) {
-      param_4 = param_4 + 1;
-      if (((cm.mapEnts)->splineList).splineCount <= (ushort)(param_1 - 1)) {
+      splinePointIndex = splinePointIndex + 1;
+      if (((cm.mapEnts)->splineList).splineCount <= (ushort)(splineId - 1)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_cspline.cpp",0x11,
                            ASSERT_TYPE_ASSERT,"(splineIndex < Com_GetCSplineCount())","%s");
       }
-      if ((int)(((cm.mapEnts)->splineList).splines[(ushort)(param_1 - 1)].splinePointCount - 1) <=
-          (int)(uint)param_4) {
+      if ((int)(((cm.mapEnts)->splineList).splines[(ushort)(splineId - 1)].splinePointCount - 1) <=
+          (int)(uint)splinePointIndex) {
         return;
       }
-      fVar3 = Com_GetCSplinePointDistToNextPoint(param_1,param_4);
+      fVar3 = Com_GetCSplinePointDistToNextPoint(splineId,splinePointIndex);
       auVar4._0_4_ = auVar9._0_4_ / fVar3;
       auVar4._4_12_ = auVar9._4_12_;
       auVar5 = ZEXT1664(auVar4);
@@ -1707,13 +1729,13 @@ Com_CalcCSplineNextClosestPointOnSpline
     auVar4 = vmaxss_avx(auVar4,auVar8._0_16_);
     auVar4 = vminss_avx(auVar4,auVar7._0_16_);
     auVar6 = ZEXT1664(auVar4);
-    Com_CalcCSplinePosition(param_1,param_4,auVar4._0_4_,&local_b8);
-    fVar3 = (local_b8.v[1] - param_2->v[1]) * (local_b8.v[1] - param_2->v[1]) +
-            (local_b8.v[0] - param_2->v[0]) * (local_b8.v[0] - param_2->v[0]) +
-            (local_b8.v[2] - param_2->v[2]) * (local_b8.v[2] - param_2->v[2]);
+    Com_CalcCSplinePosition(splineId,splinePointIndex,auVar4._0_4_,&local_b8);
+    fVar3 = (local_b8.v[1] - position->v[1]) * (local_b8.v[1] - position->v[1]) +
+            (local_b8.v[0] - position->v[0]) * (local_b8.v[0] - position->v[0]) +
+            (local_b8.v[2] - position->v[2]) * (local_b8.v[2] - position->v[2]);
     if (fVar3 < fVar2) {
-      *param_6 = param_4;
-      *param_7 = auVar6._0_4_;
+      *out_splinePointIndex = splinePointIndex;
+      *out_lambda = auVar6._0_4_;
       fVar2 = fVar3;
     }
     iVar1 = iVar1 + 1;
@@ -1752,7 +1774,8 @@ Com_CalcCSplineNextClosestPointOnSpline
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 void __cdecl
-Com_CalcCSplineClosestPointOnSpline(ushort param_1,vec3_t *param_2,ushort *param_3,float *param_4)
+Com_CalcCSplineClosestPointOnSpline
+          (ushort splineId,vec3_t *position,ushort *out_splinePointIndex,float *out_lambda)
 
 {
   ushort uVar1;
@@ -1774,7 +1797,7 @@ Com_CalcCSplineClosestPointOnSpline(ushort param_1,vec3_t *param_2,ushort *param
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_e8;
   fVar13 = 3.4028235e+38;
-  uVar8 = param_1 - 1;
+  uVar8 = splineId - 1;
   uVar1 = ((cm.mapEnts)->splineList).splines[uVar8].splinePointCount;
   lVar10 = 0;
   uVar7 = 0;
@@ -1783,7 +1806,7 @@ Com_CalcCSplineClosestPointOnSpline(ushort param_1,vec3_t *param_2,ushort *param
     do {
       pSVar2 = ((cm.mapEnts)->splineList).splines[uVar8].splinePoints;
       fVar12 = PointToLineSegmentDistSq
-                         (param_2,(vec3_t *)((longlong)pSVar2->positionCubic + lVar10 + -0x34),
+                         (position,(vec3_t *)((longlong)pSVar2->positionCubic + lVar10 + -0x34),
                           (vec3_t *)((longlong)pSVar2[1].positionCubic + lVar10 + -0x34));
       if (fVar12 < fVar13) {
         uVar7 = uVar9;
@@ -1797,7 +1820,7 @@ Com_CalcCSplineClosestPointOnSpline(ushort param_1,vec3_t *param_2,ushort *param
   lVar10 = uVar11 + 1;
   pSVar2 = ((cm.mapEnts)->splineList).splines[uVar8].splinePoints;
   ProjectPointOntoVector
-            (param_2,&pSVar2[uVar11].origin,&pSVar2[lVar10].origin,&local_b8,(float *)0x0);
+            (position,&pSVar2[uVar11].origin,&pSVar2[lVar10].origin,&local_b8,(float *)0x0);
   pSVar2 = ((cm.mapEnts)->splineList).splines[uVar8].splinePoints;
   fVar13 = pSVar2[lVar10].origin.v[0] - pSVar2[uVar11].origin.v[0];
   fVar12 = pSVar2[lVar10].origin.v[1] - pSVar2[uVar11].origin.v[1];
@@ -1805,10 +1828,10 @@ Com_CalcCSplineClosestPointOnSpline(ushort param_1,vec3_t *param_2,ushort *param
   fVar4 = local_b8.v[0] - pSVar2[uVar11].origin.v[0];
   fVar5 = local_b8.v[1] - pSVar2[uVar11].origin.v[1];
   fVar6 = local_b8.v[2] - pSVar2[uVar11].origin.v[2];
-  *param_3 = uVar7;
+  *out_splinePointIndex = uVar7;
   fVar13 = I_fclamp((1.0 / SQRT(fVar12 * fVar12 + fVar13 * fVar13 + fVar3 * fVar3)) *
                     SQRT(fVar5 * fVar5 + fVar4 * fVar4 + fVar6 * fVar6),0.0,1.0);
-  *param_4 = fVar13;
+  *out_lambda = fVar13;
   return;
 }
 

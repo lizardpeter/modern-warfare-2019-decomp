@@ -46,8 +46,7 @@ void __thiscall bdChannelMember::~bdChannelMember(bdChannelMember *this)
 
 // 1435BE630  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmessaging/bdchannelmember.cpp:25)
 
-bool __thiscall
-bdChannelMember::deserialize(bdChannelMember *this,bdReference<bdByteBuffer> param_1)
+bool __thiscall bdChannelMember::deserialize(bdChannelMember *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -58,13 +57,13 @@ bdChannelMember::deserialize(bdChannelMember *this,bdReference<bdByteBuffer> par
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_userID);
+  bVar4 = bdByteBuffer::readUInt64((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_userID);
   if (bVar4) {
     bVar4 = bdByteBuffer::readString
-                      ((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_userName,0x40);
+                      ((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_userName,0x40);
     if (bVar4) {
       bVar4 = bdByteBuffer::readUInt32
-                        ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_subscribedTimestamp);
+                        ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_subscribedTimestamp);
       if (bVar4) {
         bVar4 = true;
         goto LAB_1435be68a;
@@ -73,18 +72,18 @@ bdChannelMember::deserialize(bdChannelMember *this,bdReference<bdByteBuffer> par
   }
   bVar4 = false;
 LAB_1435be68a:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;
@@ -94,16 +93,17 @@ LAB_1435be68a:
 // 1435BE5A0  deserialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmessaging/bdchannelmember.cpp:36)
 
 bool __thiscall
-bdChannelMember::deserialize(bdChannelMember *this,bdStructBufferDeserializer *param_1)
+bdChannelMember::deserialize(bdChannelMember *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readUInt64(param_1,1,(ulong64 *)&this->field_0x10);
+  bVar1 = bdStructBufferDeserializer::readUInt64(deserializer,1,(ulong64 *)&this->field_0x10);
   if (bVar1) {
-    bVar1 = bdStructBufferDeserializer::readString(param_1,2,&this->field_0x18,0x40);
+    bVar1 = bdStructBufferDeserializer::readString(deserializer,2,&this->field_0x18,0x40);
     if (bVar1) {
-      bVar1 = bdStructBufferDeserializer::readUInt32(param_1,3,(uint *)(this->m_userName + 0x30));
+      bVar1 = bdStructBufferDeserializer::readUInt32
+                        (deserializer,3,(uint *)(this->m_userName + 0x30));
       if (bVar1) {
         return true;
       }

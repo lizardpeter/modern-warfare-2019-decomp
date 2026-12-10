@@ -17,10 +17,10 @@ CGMovingPlatformsSP * __thiscall CGMovingPlatformsSP::CGMovingPlatformsSP(CGMovi
 
 void __thiscall
 CGMovingPlatformsSP::GetPlayerBounds
-          (CGMovingPlatformsSP *this,LocalClientNum_t param_1,Bounds *param_2)
+          (CGMovingPlatformsSP *this,LocalClientNum_t localClientNum,Bounds *bounds)
 
 {
-  CG_PredictSP_GetPlayerBounds(param_1,param_2);
+  CG_PredictSP_GetPlayerBounds(localClientNum,bounds);
   return;
 }
 
@@ -96,8 +96,8 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 int __cdecl
 CGMovingPlatformsSP::BoltActorWeaponFlash
-          (entityState_t *param_1,LocalClientNum_t param_2,Weapon *param_3,TagPair param_4,
-          bool param_5)
+          (entityState_t *ent,LocalClientNum_t localClientNum,Weapon *weapon,TagPair tagPair,
+          bool isAlternate)
 
 {
   ushort uVar1;
@@ -105,8 +105,8 @@ CGMovingPlatformsSP::BoltActorWeaponFlash
   bool bVar3;
   int iVar4;
   FxCombinedDef FVar5;
-  DObj *pDVar6;
-  uint uVar7;
+  DObj *obj;
+  uint uVar6;
   TagPair local_res20;
   undefined1 auStackY_e8 [32];
   byte local_98 [8];
@@ -117,11 +117,11 @@ CGMovingPlatformsSP::BoltActorWeaponFlash
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_e8;
-  pDVar6 = (DObj *)0x0;
+  obj = (DObj *)0x0;
   local_88.array[0] = 0;
   local_88.array[1] = 0;
-  if ((param_1->eType == ET_ACTOR) && (uVar1 = param_1->groundEntityNum, uVar1 < 0x7fe)) {
-    local_res20 = param_4;
+  if ((ent->eType == ET_ACTOR) && (uVar1 = ent->groundEntityNum, uVar1 < 0x7fe)) {
+    local_res20 = tagPair;
     if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -129,14 +129,14 @@ CGMovingPlatformsSP::BoltActorWeaponFlash
                          "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                         );
     }
-    if ((uint)CgEntitySystem::ms_allocatedCount <= param_2) {
+    if ((uint)CgEntitySystem::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                          "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
     }
-    if (CgEntitySystem::ms_entitySystemArray[(int)param_2] == (CgEntitySystem *)0x0) {
+    if (CgEntitySystem::ms_entitySystemArray[(int)localClientNum] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                          ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
@@ -151,35 +151,35 @@ CGMovingPlatformsSP::BoltActorWeaponFlash
                          "entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
     }
     iVar4 = CGMovingPlatforms::IsMoverMoving
-                      (CgEntitySystem::ms_entitySystemArray[(int)param_2]->m_entities + (short)uVar1
-                      );
+                      (CgEntitySystem::ms_entitySystemArray[(int)localClientNum]->m_entities +
+                       (short)uVar1);
     if ((iVar4 != 0) &&
-       (FVar5 = BG_WorldFlashEffect(local_88,param_3,param_5,false),
+       (FVar5 = BG_WorldFlashEffect(local_88,weapon,isAlternate,false),
        FVar5.particleSystemDef != (ParticleSystemDef *)0x0)) {
       local_98[0] = 0xfe;
       local_88.array = local_88.array & 0xffffffff00000000;
-      if (0x9e4 < (uint)(int)param_1->number) {
+      if (0x9e4 < (uint)(int)ent->number) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
                            ASSERT_TYPE_ASSERT,
                            "( ( handle >= 0 && handle < ((((((((((((( 2048 ) + 0)) + NUM_WEAPON_HANDS) + 64 - 1) + 1) + 1) + 1) + 1) + CLIENT_MODEL_MAX_COUNT - 1) + 1) + ( 32 ) - 1) + 1) ) )"
                            ,"%s\n\t( handle ) = %i");
       }
-      if (LOCAL_CLIENT_1 < param_2) {
+      if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3a,
                            ASSERT_TYPE_ASSERT,"(unsigned)( localClientIndex ) < (unsigned)( (2) )",
                            "localClientIndex doesn\'t index MAX_DOBJ_CLIENTS\n\t%i not in [0, %i)");
       }
-      uVar7 = (int)param_1->number + param_2 * 0x9e5;
-      if (0x13c9 < uVar7) {
+      uVar6 = (int)ent->number + localClientNum * 0x9e5;
+      if (0x13c9 < uVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x3e,
                            ASSERT_TYPE_ASSERT,
                            "( ( (unsigned)handle < ( sizeof( *array_counter( clientObjMap ) ) + 0 ) ) )"
                            ,"%s\n\t( handle ) = %i");
       }
-      sVar2 = clientObjMap[(int)uVar7];
+      sVar2 = clientObjMap[(int)uVar6];
       if (sVar2 != 0) {
         if (s_objCount <= (uint)(int)sVar2) {
                     /* WARNING: Subroutine does not return */
@@ -188,15 +188,15 @@ CGMovingPlatformsSP::BoltActorWeaponFlash
                              "( ( !objIndex || ( (unsigned)objIndex < s_objCount ) ) )",
                              "%s\n\t( objIndex ) = %i");
         }
-        pDVar6 = (DObj *)(s_objBuf + (uint)(int)sVar2);
+        obj = (DObj *)(s_objBuf + (uint)(int)sVar2);
       }
-      bVar3 = TagPair::GetTagNameAndBoneIndex(&local_res20,pDVar6,local_88.array,local_98);
+      bVar3 = TagPair::GetTagNameAndBoneIndex(&local_res20,obj,local_88.array,local_98);
       if ((bVar3) &&
          (bVar3 = CG_Entity_GetBoneOrientation
-                            (param_2,(int)param_1->number,(uint)local_98[0],
+                            (localClientNum,(int)ent->number,(uint)local_98[0],
                              (orientation_t *)&local_80._s_1), bVar3)) {
         local_90.m_particleSystemDef = FVar5.particleSystemDef;
-        if ((uint)cg_t::ms_allocatedCount <= param_2) {
+        if ((uint)cg_t::ms_allocatedCount <= localClientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_globals.h",0x48e,
                              ASSERT_TYPE_ASSERT,
@@ -204,11 +204,11 @@ CGMovingPlatformsSP::BoltActorWeaponFlash
                              "localClientNum doesn\'t index cg_t::ms_allocatedCount\n\t%i not in [0, %i)"
                             );
         }
-        if (cg_t::ms_cgArray[(int)param_2] != (cg_t *)0x0) {
+        if (cg_t::ms_cgArray[(int)localClientNum] != (cg_t *)0x0) {
           if (cg_t::ms_allocatedType != GLOB_TYPE_UNKNOWN) {
             FX_PlayDynamicBoltedEffect
-                      (param_2,&local_90,cg_t::ms_cgArray[(int)param_2]->time,
-                       (int)param_1->groundEntityNum,&local_80,&local_74,0x7ff,1,0,
+                      (localClientNum,&local_90,cg_t::ms_cgArray[(int)localClientNum]->time,
+                       (int)ent->groundEntityNum,&local_80,&local_74,0x7ff,1,0,
                        MARK_MATERIAL_OVERRIDE_NONE);
             return 1;
           }
@@ -260,7 +260,7 @@ void __cdecl CGMovingPlatformsSP::FreeMovingPlatformSystem(void)
 // global ms_instance 15132f320 HighGlobal CGMovingPlatforms * (8)
 // global ms_allocatedType 15132f328 HighGlobal GameModeType (1)
 
-void __cdecl CGMovingPlatformsSP::AllocateMovingPlatformSystem(HunkUser *param_1)
+void __cdecl CGMovingPlatformsSP::AllocateMovingPlatformSystem(HunkUser *hunkUser)
 
 {
   CGMovingPlatforms *pCVar1;
@@ -271,7 +271,7 @@ void __cdecl CGMovingPlatformsSP::AllocateMovingPlatformSystem(HunkUser *param_1
                        ,0x7f,ASSERT_TYPE_ASSERT,"(ms_instance == 0)","%s");
   }
   CGMovingPlatforms::ms_instance =
-       Mem_HunkUser_AllocInternal(param_1,8,8,"CGMovingPlatforms::AllocateMemory");
+       Mem_HunkUser_AllocInternal(hunkUser,8,8,"CGMovingPlatforms::AllocateMemory");
   *CGMovingPlatforms::ms_instance = (CGMovingPlatforms)0x0;
   pCVar1 = CGMovingPlatforms::ms_instance;
   CGMovingPlatforms::CGMovingPlatforms(CGMovingPlatforms::ms_instance);
@@ -317,7 +317,7 @@ void __cdecl CGMovingPlatformsSP::ClearMovingPlatformSystem(void)
 // global ms_instance 15132f320 HighGlobal CGMovingPlatforms * (8)
 // global ms_allocatedType 15132f328 HighGlobal GameModeType (1)
 
-void __cdecl CGMovingPlatforms::AllocateMemory<CGMovingPlatformsSP>(HunkUser *param_1)
+void __cdecl CGMovingPlatforms::AllocateMemory<CGMovingPlatformsSP>(HunkUser *hunkUser)
 
 {
   CGMovingPlatforms *pCVar1;
@@ -327,7 +327,7 @@ void __cdecl CGMovingPlatforms::AllocateMemory<CGMovingPlatformsSP>(HunkUser *pa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\movingplatforms\\cg_moving_platforms.h"
                        ,0x7f,ASSERT_TYPE_ASSERT,"(ms_instance == 0)","%s");
   }
-  ms_instance = Mem_HunkUser_AllocInternal(param_1,8,8,"CGMovingPlatforms::AllocateMemory");
+  ms_instance = Mem_HunkUser_AllocInternal(hunkUser,8,8,"CGMovingPlatforms::AllocateMemory");
   *ms_instance = (CGMovingPlatforms)0x0;
   pCVar1 = ms_instance;
   CGMovingPlatforms(ms_instance);

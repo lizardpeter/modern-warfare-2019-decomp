@@ -106,8 +106,8 @@ local_config * __thiscall xbox::services::local_config::local_config(local_confi
 
 void __cdecl
 std::_Enable_shared_from_this1<xbox::services::local_config,xbox::services::local_config>
-          (shared_ptr<xbox::services::local_config> *param_1,local_config *param_2,
-          integral_constant<bool,0> param_3)
+          (shared_ptr<xbox::services::local_config> *__formal,local_config *__formal_2,
+          integral_constant<bool,0> __formal_3)
 
 {
   return;
@@ -118,7 +118,7 @@ std::_Enable_shared_from_this1<xbox::services::local_config,xbox::services::loca
 
 void __cdecl
 std::_Enable_shared_from_this<xbox::services::local_config,xbox::services::local_config>
-          (shared_ptr<xbox::services::local_config> *param_1,local_config *param_2)
+          (shared_ptr<xbox::services::local_config> *_This,local_config *_Ptr)
 
 {
   return;
@@ -129,10 +129,10 @@ std::_Enable_shared_from_this<xbox::services::local_config,xbox::services::local
 
 bool __cdecl
 std::operator==<xbox::services::local_config>
-          (shared_ptr<xbox::services::local_config> *param_1,void *param_2)
+          (shared_ptr<xbox::services::local_config> *_Left,void *__formal)
 
 {
-  return *(longlong *)param_1 == 0;
+  return *(longlong *)_Left == 0;
 }
 
 

@@ -19,17 +19,17 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 // global cg_glassData 151148bd0 HighGlobal CG_GlassPiece * (8)
 // ptradd PTRADD 151148bd0 -1 1
 
-CG_GlassPiece * __cdecl CG_GlassPieceFromIndex(int param_1)
+CG_GlassPiece * __cdecl CG_GlassPieceFromIndex(int pieceIndex)
 
 {
-  if (cg_glassData.pieceLimit <= (uint)param_1) {
+  if (cg_glassData.pieceLimit <= (uint)pieceIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_glass.cpp",0x33,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pieceIndex ) < (unsigned)( cg_glassData.pieceLimit )",
                        "pieceIndex doesn\'t index cg_glassData.pieceLimit\n\t%i not in [0, %i)");
   }
-  return cg_glassData.glassPieces + param_1;
+  return cg_glassData.glassPieces + pieceIndex;
 }
 
 
@@ -97,7 +97,7 @@ void __cdecl CG_Glass_Exit(void)
 // global cg_glassData 151148bf4 HighGlobal bool (1)
 // global cg_glassData 151148bd8 HighGlobal CG_GlassPieceChange * (8)
 
-void __cdecl CG_Glass_Init(bool param_1)
+void __cdecl CG_Glass_Init(bool clearChanges)
 
 {
   ulonglong uVar1;
@@ -113,7 +113,7 @@ void __cdecl CG_Glass_Init(bool param_1)
   memset(cg_glassData.glassPieces,0,(ulonglong)cg_glassData.pieceLimit);
   cg_glassData.soundsThisFrame = 0;
   cg_glassData.recievedInitialState = false;
-  if (param_1) {
+  if (clearChanges) {
     memset(cg_glassData.glassChanges,0,uVar1 * 4);
     cg_glassData.glassChangeCount = 0;
   }
@@ -160,20 +160,20 @@ void __cdecl CG_Glass_Shutdown(void)
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-void __cdecl CG_Glass_AllocateMemory(HunkUser *param_1)
+void __cdecl CG_Glass_AllocateMemory(HunkUser *hunkUser)
 
 {
   cg_glassData.pieceLimit = cm.totalGlassPieceLimit;
   cg_glassData.glassPieces =
        Mem_HunkUser_AllocInternal
-                 (param_1,(ulonglong)cm.totalGlassPieceLimit,1,"CG_Glass_AllocateMemory");
+                 (hunkUser,(ulonglong)cm.totalGlassPieceLimit,1,"CG_Glass_AllocateMemory");
   cg_glassData.glassChanges =
        Mem_HunkUser_AllocInternal
-                 (param_1,(ulonglong)cg_glassData.pieceLimit << 2,1,"CG_Glass_AllocateMemory");
+                 (hunkUser,(ulonglong)cg_glassData.pieceLimit << 2,1,"CG_Glass_AllocateMemory");
   cg_glassData.glassChangeIndices =
-       Mem_HunkUser_AllocInternal(param_1,0x2000,2,"CG_Glass_AllocateMemory");
-  Glass_AllocateClientMemory(param_1);
-  CL_Glass_AllocateClientMemory(param_1,cm.totalGlassInitPieceCount);
+       Mem_HunkUser_AllocInternal(hunkUser,0x2000,2,"CG_Glass_AllocateMemory");
+  Glass_AllocateClientMemory(hunkUser);
+  CL_Glass_AllocateClientMemory(hunkUser,cm.totalGlassInitPieceCount);
   return;
 }
 
@@ -203,17 +203,17 @@ void __cdecl CG_Glass_FreeMemory(void)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Glass_PlaySoundAtPos(LocalClientNum_t param_1,vec3_t *param_2,SndAliasList *param_3)
+void __cdecl CG_Glass_PlaySoundAtPos(LocalClientNum_t localClientNum,vec3_t *pos,SndAliasList *snd)
 
 {
-  if (param_3 == (SndAliasList *)0x0) {
+  if (snd == (SndAliasList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_glass.cpp",0xc1,
                        ASSERT_TYPE_ASSERT,"(snd)","%s");
   }
   if ((cg_glassData.recievedInitialState) && (cg_glassData.soundsThisFrame != 4)) {
     cg_glassData.soundsThisFrame = cg_glassData.soundsThisFrame + 1;
-    SND_AddPlayFXSoundAlias(param_3->id,param_1,0x7fe,param_2);
+    SND_AddPlayFXSoundAlias(snd->id,localClientNum,0x7fe,pos);
   }
   return;
 }
@@ -233,8 +233,8 @@ void __cdecl CG_Glass_PlaySoundAtPos(LocalClientNum_t param_1,vec3_t *param_2,Sn
 
 void __cdecl
 CG_Glass_ApplyChangesToPiece
-          (LocalClientNum_t param_1,uint param_2,Glass_BreakData *param_3,FxGlassSystem *param_4,
-          uint param_5)
+          (LocalClientNum_t localClientNum,uint glassPieceIndex,Glass_BreakData *breakData,
+          FxGlassSystem *glassSys,uint localInitialPieceIndex)
 
 {
   byte bVar1;
@@ -256,34 +256,35 @@ CG_Glass_ApplyChangesToPiece
   pCVar6 = cg_glassData.glassChanges;
   pCVar5 = cg_glassData.glassPieces;
   local_50 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (cg_glassData.pieceLimit <= param_2) {
+  if (cg_glassData.pieceLimit <= glassPieceIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_glass.cpp",0x33,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pieceIndex ) < (unsigned)( cg_glassData.pieceLimit )",
                        "pieceIndex doesn\'t index cg_glassData.pieceLimit\n\t%i not in [0, %i)");
   }
-  if (param_2 < cg_glassData.pieceLimit) {
-    bVar1 = cg_glassData.glassChanges[(int)param_2].state;
-    if (cg_glassData.glassPieces[(int)param_2].state < bVar1) {
-      if (param_4 == (FxGlassSystem *)0x0) {
-        cg_glassData.glassPieces[(int)param_2].state = bVar1;
+  if (glassPieceIndex < cg_glassData.pieceLimit) {
+    bVar1 = cg_glassData.glassChanges[(int)glassPieceIndex].state;
+    if (cg_glassData.glassPieces[(int)glassPieceIndex].state < bVar1) {
+      if (glassSys == (FxGlassSystem *)0x0) {
+        cg_glassData.glassPieces[(int)glassPieceIndex].state = bVar1;
       }
       else {
         if (bVar1 == 3) {
-          Glass_DeleteInitialPiece(param_4,param_5);
+          Glass_DeleteInitialPiece(glassSys,localInitialPieceIndex);
         }
         else {
-          if ((((bVar1 != 0) && (cg_glassData.glassPieces[(int)param_2].state == 0)) &&
-              (Glass_DamageInitialPiece(param_4,param_5), pCVar6[(int)param_2].state == '\x01')) &&
-             (pSVar7 = Glass_GetDamagedSound(param_2), pSVar7 != (SndAliasList *)0x0)) {
-            Glass_GetInitialPieceCenter(param_4,param_5,&local_a8);
-            CG_Glass_PlaySoundAtPos(param_1,&local_a8,pSVar7);
+          if ((((bVar1 != 0) && (cg_glassData.glassPieces[(int)glassPieceIndex].state == 0)) &&
+              (Glass_DamageInitialPiece(glassSys,localInitialPieceIndex),
+              pCVar6[(int)glassPieceIndex].state == '\x01')) &&
+             (pSVar7 = Glass_GetDamagedSound(glassPieceIndex), pSVar7 != (SndAliasList *)0x0)) {
+            Glass_GetInitialPieceCenter(glassSys,localInitialPieceIndex,&local_a8);
+            CG_Glass_PlaySoundAtPos(localClientNum,&local_a8,pSVar7);
           }
-          if (1 < pCVar6[(int)param_2].state) {
-            Glass_GetInitialPieceCenter(param_4,param_5,&local_a8);
-            if (pCVar6[(int)param_2].impactDir == 0xff) {
-              pSVar7 = Glass_GetDestroyedQuietSound(param_2);
+          if (1 < pCVar6[(int)glassPieceIndex].state) {
+            Glass_GetInitialPieceCenter(glassSys,localInitialPieceIndex,&local_a8);
+            if (pCVar6[(int)glassPieceIndex].impactDir == 0xff) {
+              pSVar7 = Glass_GetDestroyedQuietSound(glassPieceIndex);
               local_88.v[0] = 0.0;
               local_88.v[1] = 0.0;
               local_88.v[2] = 0.0;
@@ -291,12 +292,12 @@ CG_Glass_ApplyChangesToPiece
               local_90 = local_a8.v[2];
             }
             else {
-              pSVar7 = Glass_GetDestroyedSound(param_2);
-              Glass_GetInitialPieceAxis(param_4,param_5,&local_78);
-              ByteToDir((uint)pCVar6[(int)param_2].impactDir,&local_88);
-              auVar2 = vcvtdq2ps_avx(ZEXT116(pCVar6[(int)param_2].impactPos[0]));
+              pSVar7 = Glass_GetDestroyedSound(glassPieceIndex);
+              Glass_GetInitialPieceAxis(glassSys,localInitialPieceIndex,&local_78);
+              ByteToDir((uint)pCVar6[(int)glassPieceIndex].impactDir,&local_88);
+              auVar2 = vcvtdq2ps_avx(ZEXT116(pCVar6[(int)glassPieceIndex].impactPos[0]));
               fVar3 = (auVar2._0_4_ - 31.5) * 8.126985;
-              auVar2 = vcvtdq2ps_avx(ZEXT116(pCVar6[(int)param_2].impactPos[1]));
+              auVar2 = vcvtdq2ps_avx(ZEXT116(pCVar6[(int)glassPieceIndex].impactPos[1]));
               fVar4 = (auVar2._0_4_ - 31.5) * 8.126985;
               fStack_94 = fVar3 * (float)local_78._4_4_ + local_a8.v[1] +
                           fVar4 * (float)local_78._16_4_;
@@ -306,12 +307,13 @@ CG_Glass_ApplyChangesToPiece
                          fVar4 * (float)local_78._20_4_;
             }
             if (pSVar7 != (SndAliasList *)0x0) {
-              CG_Glass_PlaySoundAtPos(param_1,&local_a8,pSVar7);
+              CG_Glass_PlaySoundAtPos(localClientNum,&local_a8,pSVar7);
             }
-            Glass_DestroyInitialPiece(param_4,param_5,(vec3_t *)&local_98,&local_88,param_3);
+            Glass_DestroyInitialPiece
+                      (glassSys,localInitialPieceIndex,(vec3_t *)&local_98,&local_88,breakData);
           }
         }
-        pCVar5[(int)param_2].state = pCVar6[(int)param_2].state;
+        pCVar5[(int)glassPieceIndex].state = pCVar6[(int)glassPieceIndex].state;
       }
     }
     return;
@@ -333,7 +335,7 @@ CG_Glass_ApplyChangesToPiece
 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-bool __cdecl CG_Glass_IsPieceSolid(uint param_1)
+bool __cdecl CG_Glass_IsPieceSolid(uint glassPieceIndex)
 
 {
   byte bVar1;
@@ -346,14 +348,14 @@ bool __cdecl CG_Glass_IsPieceSolid(uint param_1)
   }
   insideGlassCodeRead = insideGlassCodeRead + 1;
   Sys_LeaveCriticalSection(CRITSECT_CG_GLASS);
-  if (cg_glassData.pieceLimit <= param_1) {
+  if (cg_glassData.pieceLimit <= glassPieceIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_glass.cpp",0x33,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pieceIndex ) < (unsigned)( cg_glassData.pieceLimit )",
                        "pieceIndex doesn\'t index cg_glassData.pieceLimit\n\t%i not in [0, %i)");
   }
-  bVar1 = cg_glassData.glassPieces[(int)param_1].state;
+  bVar1 = cg_glassData.glassPieces[(int)glassPieceIndex].state;
   Sys_EnterCriticalSection(CRITSECT_CG_GLASS);
   if (insideGlassCodeRead < 1) {
                     /* WARNING: Subroutine does not return */
@@ -399,24 +401,24 @@ bool __cdecl CG_Glass_IsPieceSolid(uint param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CG_Glass_MeleeEvent(LocalClientNum_t param_1,int param_2)
+void __cdecl CG_Glass_MeleeEvent(LocalClientNum_t localClientNum,int sourceEntityNum)
 
 {
   bool bVar1;
   char cVar2;
-  bool bVar3;
-  uint uVar4;
-  centity_t *pcVar5;
-  Weapon *pWVar6;
-  cg_t *pcVar7;
-  CgStatic *pCVar8;
+  bool isSliding;
+  uint uVar3;
+  centity_t *pcVar4;
+  Weapon *r_weapon;
+  cg_t *pcVar5;
+  CgStatic *pCVar6;
   CgGlobalsSP *this;
-  characterInfo_t *pcVar9;
-  longlong lVar10;
-  uint uVar11;
-  vec3_t *pvVar12;
-  bool bVar13;
-  float fVar14;
+  characterInfo_t *pcVar7;
+  longlong lVar8;
+  uint uVar9;
+  vec3_t *pvVar10;
+  bool getChargeRange;
+  float fVar11;
   undefined1 auStackY_e8 [32];
   vec3_t local_a8;
   undefined8 local_98;
@@ -429,40 +431,40 @@ void __cdecl CG_Glass_MeleeEvent(LocalClientNum_t param_1,int param_2)
   
   local_98 = 0xfffffffffffffffe;
   local_40 = __security_cookie ^ (ulonglong)auStackY_e8;
-  pcVar5 = CG_GetEntity(param_1,param_2);
-  if ((pcVar5->flags & 1) == 0) {
+  pcVar4 = CG_GetEntity(localClientNum,sourceEntityNum);
+  if ((pcVar4->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_glass.cpp",0x15d,
                        ASSERT_TYPE_ASSERT,"(CENextValid( attacker ))","%s");
   }
-  if (CgWeaponMap::ms_instance[(int)param_1] == (CgWeaponMap *)0x0) {
+  if (CgWeaponMap::ms_instance[(int)localClientNum] == (CgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_weapon_map.h",0x3c,
                        ASSERT_TYPE_ASSERT,"(ms_instance[localClientNum])","%s");
   }
-  if ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1] == (BgWeaponMap *)0x0) {
+  if ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum] == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b6,
                        ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
   }
-  if (pcVar5 == (centity_t *)0xfffffffffffffe70) {
+  if (pcVar4 == (centity_t *)0xfffffffffffffe70) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x1b7,
                        ASSERT_TYPE_ASSERT,"(es)","%s");
   }
-  pWVar6 = BgWeaponMap::GetWeapon
-                     ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)param_1],
-                      (BgWeaponHandle)(pcVar5->nextState).weaponHandle.m_mapEntryId);
-  if (pWVar6->weaponIdx != 0) {
-    CG_CalcEyePoint(param_1,param_2,&local_90);
-    bVar1 = CG_GetViewDirection(param_1,param_2,&local_80,&local_50,&local_60);
+  r_weapon = BgWeaponMap::GetWeapon
+                       ((BgWeaponMap *)CgWeaponMap::ms_instance[(int)localClientNum],
+                        (BgWeaponHandle)(pcVar4->nextState).weaponHandle.m_mapEntryId);
+  if (r_weapon->weaponIdx != 0) {
+    CG_CalcEyePoint(localClientNum,sourceEntityNum,&local_90);
+    bVar1 = CG_GetViewDirection(localClientNum,sourceEntityNum,&local_80,&local_50,&local_60);
     if (bVar1) {
-      if (pcVar5 == (centity_t *)0xfffffffffffffe70) {
+      if (pcVar4 == (centity_t *)0xfffffffffffffe70) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x7b1,
                            ASSERT_TYPE_ASSERT,"(es)","%s");
       }
-      if (((pcVar5->nextState).eType - ET_PLAYER & 0xffef) != 0) {
+      if (((pcVar4->nextState).eType - ET_PLAYER & 0xffef) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_glass.cpp",0x167,
                            ASSERT_TYPE_ASSERT,"(BG_IsPlayerOrAgentEntity( &attacker->nextState ))",
@@ -471,9 +473,9 @@ void __cdecl CG_Glass_MeleeEvent(LocalClientNum_t param_1,int param_2)
       local_90.v[0] = local_80.v[0] * -10.0 + local_90.v[0];
       local_90.v[1] = local_80.v[1] * -10.0 + local_90.v[1];
       local_90.v[2] = local_80.v[2] * -10.0 + local_90.v[2];
-      pcVar7 = CG_GetLocalClientGlobals(param_1);
-      pCVar8 = CgStatic::GetLocalClientStatics(param_1);
-      this = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar8->m_localClientNum);
+      pcVar5 = CG_GetLocalClientGlobals(localClientNum);
+      pCVar6 = CgStatic::GetLocalClientStatics(localClientNum);
+      this = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar6->m_localClientNum);
       if (this == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x21,
@@ -481,11 +483,11 @@ void __cdecl CG_Glass_MeleeEvent(LocalClientNum_t param_1,int param_2)
       }
       cVar2 = (**(code **)(*(longlong *)this + 0x50))(this);
       if (cVar2 == '\0') {
-        pcVar9 = CgGlobalsSP::GetCharacterInfo(this,param_2);
+        pcVar7 = CgGlobalsSP::GetCharacterInfo(this,sourceEntityNum);
       }
       else {
         if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-            (uint)param_2) {
+            (uint)sourceEntityNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                              ,0x13,ASSERT_TYPE_ASSERT,
@@ -494,50 +496,50 @@ void __cdecl CG_Glass_MeleeEvent(LocalClientNum_t param_1,int param_2)
                              "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                             );
         }
-        pcVar9 = (characterInfo_t *)
-                 ((longlong)param_2 * 0x39c8 +
+        pcVar7 = (characterInfo_t *)
+                 ((longlong)sourceEntityNum * 0x39c8 +
                  *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
       }
-      if (pcVar9 == (characterInfo_t *)0x0) {
-        uVar11 = (uint)(pcVar7->predictedPlayerState).meleeChargeEnt;
+      if (pcVar7 == (characterInfo_t *)0x0) {
+        uVar9 = (uint)(pcVar5->predictedPlayerState).meleeChargeEnt;
       }
       else {
-        uVar11 = pcVar9->meleeChargeEnt;
+        uVar9 = pcVar7->meleeChargeEnt;
       }
-      uVar4 = BG_GetPerkNetworkPriorityIndex(0x14);
-      if ((int)uVar4 < 0) {
+      uVar3 = BG_GetPerkNetworkPriorityIndex(0x14);
+      if ((int)uVar3 < 0) {
         bVar1 = false;
       }
       else {
-        if (0x3f < uVar4) {
+        if (0x3f < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                              ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                              "pos < impl()->getBitCount()\n\t%i, %i");
         }
-        bVar1 = ((pcVar7->predictedPlayerState).perks.array[uVar4 >> 5] &
-                0x80000000U >> ((byte)uVar4 & 0x1f)) != 0;
+        bVar1 = ((pcVar5->predictedPlayerState).perks.array[uVar3 >> 5] &
+                0x80000000U >> ((byte)uVar3 & 0x1f)) != 0;
       }
-      bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-              ::TestFlagInternal(&(pcVar5->nextState).lerp,GameModeFlagValues::ms_mpValue,0x1d);
-      if (((int)uVar11 < 0) || (0x7fe < uVar11)) {
-        bVar13 = false;
+      isSliding = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+                  ::TestFlagInternal(&(pcVar4->nextState).lerp,GameModeFlagValues::ms_mpValue,0x1d);
+      if (((int)uVar9 < 0) || (0x7fe < uVar9)) {
+        getChargeRange = false;
       }
       else {
-        bVar13 = true;
+        getChargeRange = true;
       }
-      fVar14 = BG_GetMeleeRangeByWeapon
-                         (pWVar6,(pcVar5->nextState).inAltWeaponMode,bVar13,bVar1,
-                          PM_EFF_STANCE_DEFAULT,bVar3);
-      local_70.v[0] = fVar14 * local_80.v[0] + local_90.v[0];
-      local_70.v[1] = fVar14 * local_80.v[1] + local_90.v[1];
-      local_70.v[2] = fVar14 * local_80.v[2] + local_90.v[2];
-      RefdefView_GetOrg(&(pcVar7->refdef).view,&local_a8);
+      fVar11 = BG_GetMeleeRangeByWeapon
+                         (r_weapon,(pcVar4->nextState).inAltWeaponMode,getChargeRange,bVar1,
+                          PM_EFF_STANCE_DEFAULT,isSliding);
+      local_70.v[0] = fVar11 * local_80.v[0] + local_90.v[0];
+      local_70.v[1] = fVar11 * local_80.v[1] + local_90.v[1];
+      local_70.v[2] = fVar11 * local_80.v[2] + local_90.v[2];
+      RefdefView_GetOrg(&(pcVar5->refdef).view,&local_a8);
       Glass_TraceLine(&fxWorld.glassSys,&local_90,&local_70,&local_a8);
-      pvVar12 = &local_a8;
-      for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
-        *(undefined1 *)pvVar12 = 0;
-        pvVar12 = (vec3_t *)((longlong)pvVar12 + 1);
+      pvVar10 = &local_a8;
+      for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+        *(undefined1 *)pvVar10 = 0;
+        pvVar10 = (vec3_t *)((longlong)pvVar10 + 1);
       }
     }
   }
@@ -580,33 +582,33 @@ void __cdecl CG_Glass_MeleeEvent(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "Enum": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __cdecl CG_Glass_PlayerBreakEvent(LocalClientNum_t param_1,int param_2)
+void __cdecl CG_Glass_PlayerBreakEvent(LocalClientNum_t localClientNum,int sourceEntityNum)
 
 {
-  playerState_s *ppVar1;
-  byte bVar2;
-  int iVar3;
-  undefined1 auVar4 [16];
-  dvar_t *pdVar5;
-  bool bVar6;
-  ushort uVar7;
-  Physics_WorldId PVar8;
-  EffectiveStance EVar9;
-  cg_t *pcVar10;
-  CgHandler *pCVar11;
-  CgPlayerTraceInfo *pCVar12;
-  Bounds *pBVar13;
-  FxGlassSystem *pFVar14;
-  CG_GlassPiece *pCVar15;
-  SndAliasList *pSVar16;
-  longlong lVar17;
-  vec3_t *pvVar18;
-  float fVar19;
-  undefined1 auVar20 [16];
-  float fVar21;
-  undefined1 auVar22 [64];
-  float fVar23;
-  float fVar24;
+  playerState_s *ps;
+  byte bVar1;
+  int passEntityNum;
+  undefined1 auVar2 [16];
+  dvar_t *pdVar3;
+  bool bVar4;
+  ushort uVar5;
+  Physics_WorldId worldId;
+  EffectiveStance effStance;
+  cg_t *pcVar6;
+  CgHandler *pCVar7;
+  CgPlayerTraceInfo *playerInfo;
+  Bounds *bounds;
+  FxGlassSystem *pFVar8;
+  CG_GlassPiece *pCVar9;
+  SndAliasList *snd;
+  longlong lVar10;
+  vec3_t *pvVar11;
+  float fVar12;
+  undefined1 auVar13 [16];
+  float fVar14;
+  undefined1 auVar15 [64];
+  float fVar16;
+  float fVar17;
   undefined1 auStackY_1c8 [32];
   uint local_178;
   float local_174;
@@ -623,55 +625,55 @@ void __cdecl CG_Glass_PlayerBreakEvent(LocalClientNum_t param_1,int param_2)
   
   local_160 = 0xfffffffffffffffe;
   local_78 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  pcVar10 = CG_GetLocalClientGlobals(param_1);
-  pdVar5 = DCONST_DVARFLT_player_glassBreakDistance;
-  ppVar1 = &pcVar10->predictedPlayerState;
-  if (ppVar1 == (playerState_s *)0x0) {
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+  pdVar3 = DCONST_DVARFLT_player_glassBreakDistance;
+  ps = &pcVar6->predictedPlayerState;
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_glass.cpp",0x183,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  fVar21 = (pcVar10->predictedPlayerState).velocity.v[1];
-  fVar23 = (pcVar10->predictedPlayerState).velocity.v[0];
-  fVar24 = (pcVar10->predictedPlayerState).velocity.v[2];
-  auVar20 = ZEXT416((uint)SQRT(fVar23 * fVar23 + fVar21 * fVar21 + fVar24 * fVar24));
-  auVar4 = vcmpss_avx(auVar20,ZEXT416(0x80000000),2);
-  auVar22 = ZEXT464(0x3f800000);
-  auVar4 = vblendvps_avx(auVar20,auVar22._0_16_,auVar4);
-  local_174 = auVar4._0_4_;
-  fVar19 = 1.0 / local_174;
-  fVar23 = fVar23 * fVar19;
-  fVar21 = fVar21 * fVar19;
-  fVar24 = fVar24 * fVar19;
+  fVar14 = (pcVar6->predictedPlayerState).velocity.v[1];
+  fVar16 = (pcVar6->predictedPlayerState).velocity.v[0];
+  fVar17 = (pcVar6->predictedPlayerState).velocity.v[2];
+  auVar13 = ZEXT416((uint)SQRT(fVar16 * fVar16 + fVar14 * fVar14 + fVar17 * fVar17));
+  auVar2 = vcmpss_avx(auVar13,ZEXT416(0x80000000),2);
+  auVar15 = ZEXT464(0x3f800000);
+  auVar2 = vblendvps_avx(auVar13,auVar15._0_16_,auVar2);
+  local_174 = auVar2._0_4_;
+  fVar12 = 1.0 / local_174;
+  fVar16 = fVar16 * fVar12;
+  fVar14 = fVar14 * fVar12;
+  fVar17 = fVar17 * fVar12;
   if (DCONST_DVARFLT_player_glassBreakDistance == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_player_glassBreakDistance);
-  fVar19 = (pdVar5->current).value;
-  pvVar18 = &(pcVar10->predictedPlayerState).origin;
-  local_138.v[0] = fVar23 * fVar19 + pvVar18->v[0];
-  local_138.v[1] = fVar21 * fVar19 + (pcVar10->predictedPlayerState).origin.v[1];
-  local_138.v[2] = fVar24 * fVar19 + (pcVar10->predictedPlayerState).origin.v[2];
-  pCVar11 = CgHandler::getHandler(param_1);
-  PVar8 = (**(code **)(pCVar11->_padding_ + 0xf8))(pCVar11);
-  pCVar12 = CgPlayerTraceInfo::GetPlayerTraceInfo(param_1);
-  BgTrace::BgTrace(&local_158,(BgPlayerTraceInfo *)pCVar12);
-  iVar3 = (pcVar10->predictedPlayerState).clientNum;
-  EVar9 = PM_GetEffectiveStance(ppVar1);
-  pBVar13 = BG_Suit_GetBounds((pcVar10->predictedPlayerState).suitIndex,EVar9);
+  fVar12 = (pdVar3->current).value;
+  pvVar11 = &(pcVar6->predictedPlayerState).origin;
+  local_138.v[0] = fVar16 * fVar12 + pvVar11->v[0];
+  local_138.v[1] = fVar14 * fVar12 + (pcVar6->predictedPlayerState).origin.v[1];
+  local_138.v[2] = fVar17 * fVar12 + (pcVar6->predictedPlayerState).origin.v[2];
+  pCVar7 = CgHandler::getHandler(localClientNum);
+  worldId = (**(code **)(pCVar7->_padding_ + 0xf8))(pCVar7);
+  playerInfo = CgPlayerTraceInfo::GetPlayerTraceInfo(localClientNum);
+  BgTrace::BgTrace(&local_158,(BgPlayerTraceInfo *)playerInfo);
+  passEntityNum = (pcVar6->predictedPlayerState).clientNum;
+  effStance = PM_GetEffectiveStance(ps);
+  bounds = BG_Suit_GetBounds((pcVar6->predictedPlayerState).suitIndex,effStance);
   BgTrace::LegacyTraceHandler
-            (&local_158,PVar8,&local_d8,pvVar18,&local_138,pBVar13,iVar3,0x10,ppVar1);
-  if (local_d8.fraction < auVar22._0_4_) {
-    bVar6 = BG_Glass_CanBreakGlass(&local_d8);
-    if (bVar6) {
-      uVar7 = Trace_GetGlassHitId(&local_d8);
-      uVar7 = uVar7 - 1;
-      pFVar14 = Glass_GetSystemForInitialPiece((uint)uVar7,(uint *)&local_174);
-      Glass_GetInitialPieceCenter(pFVar14,(uint)local_174,local_f0);
-      RefdefView_GetOrg(&(pcVar10->refdef).view,&local_170);
-      if (cg_glassData.pieceLimit <= uVar7) {
+            (&local_158,worldId,&local_d8,pvVar11,&local_138,bounds,passEntityNum,0x10,ps);
+  if (local_d8.fraction < auVar15._0_4_) {
+    bVar4 = BG_Glass_CanBreakGlass(&local_d8);
+    if (bVar4) {
+      uVar5 = Trace_GetGlassHitId(&local_d8);
+      uVar5 = uVar5 - 1;
+      pFVar8 = Glass_GetSystemForInitialPiece((uint)uVar5,(uint *)&local_174);
+      Glass_GetInitialPieceCenter(pFVar8,(uint)local_174,local_f0);
+      RefdefView_GetOrg(&(pcVar6->refdef).view,&local_170);
+      if (cg_glassData.pieceLimit <= uVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_glass.cpp",0x33,
                            ASSERT_TYPE_ASSERT,
@@ -679,40 +681,40 @@ void __cdecl CG_Glass_PlayerBreakEvent(LocalClientNum_t param_1,int param_2)
                            "pieceIndex doesn\'t index cg_glassData.pieceLimit\n\t%i not in [0, %i)")
         ;
       }
-      bVar2 = cg_glassData.glassPieces[uVar7].state;
-      if (bVar2 < 2) {
-        pFVar14 = Glass_GetSystemForInitialPiece((uint)uVar7,&local_178);
-        if (pFVar14 == (FxGlassSystem *)0x0) {
-          pCVar15 = CG_GlassPieceFromIndex((uint)uVar7);
-          pCVar15->state = '\x02';
+      bVar1 = cg_glassData.glassPieces[uVar5].state;
+      if (bVar1 < 2) {
+        pFVar8 = Glass_GetSystemForInitialPiece((uint)uVar5,&local_178);
+        if (pFVar8 == (FxGlassSystem *)0x0) {
+          pCVar9 = CG_GlassPieceFromIndex((uint)uVar5);
+          pCVar9->state = '\x02';
         }
         else {
           local_118._0_8_ = local_f0[0]._0_8_;
           local_118.v[2] = (float)local_f0[0]._8_4_;
-          local_128.v[0] = fVar23;
-          local_128.v[1] = fVar21;
-          local_128.v[2] = fVar24;
-          if (bVar2 == 0) {
-            Glass_DamageInitialPiece(pFVar14,local_178);
+          local_128.v[0] = fVar16;
+          local_128.v[1] = fVar14;
+          local_128.v[2] = fVar17;
+          if (bVar1 == 0) {
+            Glass_DamageInitialPiece(pFVar8,local_178);
           }
-          pCVar15 = CG_GlassPieceFromIndex((uint)uVar7);
-          pSVar16 = Glass_GetDestroyedSound((uint)uVar7);
-          if (pSVar16 != (SndAliasList *)0x0) {
-            CG_Glass_PlaySoundAtPos(param_1,&local_118,pSVar16);
+          pCVar9 = CG_GlassPieceFromIndex((uint)uVar5);
+          snd = Glass_GetDestroyedSound((uint)uVar5);
+          if (snd != (SndAliasList *)0x0) {
+            CG_Glass_PlaySoundAtPos(localClientNum,&local_118,snd);
           }
           local_108.brokenPieceCount = 1;
-          local_108.totalAreaX2 = Glass_GetInitialPieceAreaX2(pFVar14,local_178);
+          local_108.totalAreaX2 = Glass_GetInitialPieceAreaX2(pFVar8,local_178);
           local_108.playerOrigin.v[0] = local_170.v[0];
           local_108.playerOrigin.v[1] = local_170.v[1];
           local_108.playerOrigin.v[2] = local_170.v[2];
-          Glass_DestroyInitialPiece(pFVar14,local_178,&local_118,&local_128,&local_108);
-          pCVar15->state = '\x02';
+          Glass_DestroyInitialPiece(pFVar8,local_178,&local_118,&local_128,&local_108);
+          pCVar9->state = '\x02';
         }
       }
-      pvVar18 = &local_170;
-      for (lVar17 = 0xc; lVar17 != 0; lVar17 = lVar17 + -1) {
-        *(undefined1 *)pvVar18 = 0;
-        pvVar18 = (vec3_t *)((longlong)&(pvVar18->_s_1).x + 1);
+      pvVar11 = &local_170;
+      for (lVar10 = 0xc; lVar10 != 0; lVar10 = lVar10 + -1) {
+        *(undefined1 *)pvVar11 = 0;
+        pvVar11 = (vec3_t *)((longlong)&(pvVar11->_s_1).x + 1);
       }
     }
   }
@@ -730,15 +732,15 @@ void __cdecl CG_Glass_PlayerBreakEvent(LocalClientNum_t param_1,int param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-CG_Glass_BreakGlass(LocalClientNum_t param_1,vec3_t *param_2,ushort param_3,vec3_t *param_4,
-                   vec3_t *param_5)
+CG_Glass_BreakGlass(LocalClientNum_t localClientNum,vec3_t *cameraPosition,ushort glassPieceIndex,
+                   vec3_t *hitPosition,vec3_t *hitDirection)
 
 {
   byte bVar1;
-  FxGlassSystem *pFVar2;
-  CG_GlassPiece *pCVar3;
-  SndAliasList *pSVar4;
-  uint uVar5;
+  FxGlassSystem *glassSys;
+  CG_GlassPiece *pCVar2;
+  SndAliasList *snd;
+  uint initialPieceIndex;
   undefined1 auStackY_b8 [32];
   uint local_78 [2];
   vec3_t local_70;
@@ -747,37 +749,37 @@ CG_Glass_BreakGlass(LocalClientNum_t param_1,vec3_t *param_2,ushort param_3,vec3
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_b8;
-  uVar5 = (uint)param_3;
-  if (uVar5 < cg_glassData.pieceLimit) {
-    bVar1 = cg_glassData.glassPieces[param_3].state;
+  initialPieceIndex = (uint)glassPieceIndex;
+  if (initialPieceIndex < cg_glassData.pieceLimit) {
+    bVar1 = cg_glassData.glassPieces[glassPieceIndex].state;
     if (bVar1 < 2) {
-      pFVar2 = Glass_GetSystemForInitialPiece(uVar5,local_78);
-      if (pFVar2 == (FxGlassSystem *)0x0) {
-        pCVar3 = CG_GlassPieceFromIndex(uVar5);
-        pCVar3->state = '\x02';
+      glassSys = Glass_GetSystemForInitialPiece(initialPieceIndex,local_78);
+      if (glassSys == (FxGlassSystem *)0x0) {
+        pCVar2 = CG_GlassPieceFromIndex(initialPieceIndex);
+        pCVar2->state = '\x02';
       }
       else {
-        local_70.v[0] = param_4->v[0];
-        local_70.v[1] = param_4->v[1];
-        local_70.v[2] = param_4->v[2];
-        local_60.v[0] = param_5->v[0];
-        local_60.v[2] = param_5->v[2];
-        local_60.v[1] = param_5->v[1];
+        local_70.v[0] = hitPosition->v[0];
+        local_70.v[1] = hitPosition->v[1];
+        local_70.v[2] = hitPosition->v[2];
+        local_60.v[0] = hitDirection->v[0];
+        local_60.v[2] = hitDirection->v[2];
+        local_60.v[1] = hitDirection->v[1];
         if (bVar1 == 0) {
-          Glass_DamageInitialPiece(pFVar2,local_78[0]);
+          Glass_DamageInitialPiece(glassSys,local_78[0]);
         }
-        pCVar3 = CG_GlassPieceFromIndex(uVar5);
-        pSVar4 = Glass_GetDestroyedSound(uVar5);
-        if (pSVar4 != (SndAliasList *)0x0) {
-          CG_Glass_PlaySoundAtPos(param_1,&local_70,pSVar4);
+        pCVar2 = CG_GlassPieceFromIndex(initialPieceIndex);
+        snd = Glass_GetDestroyedSound(initialPieceIndex);
+        if (snd != (SndAliasList *)0x0) {
+          CG_Glass_PlaySoundAtPos(localClientNum,&local_70,snd);
         }
         local_50.brokenPieceCount = 1;
-        local_50.totalAreaX2 = Glass_GetInitialPieceAreaX2(pFVar2,local_78[0]);
-        local_50.playerOrigin.v[1] = param_2->v[1];
-        local_50.playerOrigin.v[0] = param_2->v[0];
-        local_50.playerOrigin.v[2] = param_2->v[2];
-        Glass_DestroyInitialPiece(pFVar2,local_78[0],&local_70,&local_60,&local_50);
-        pCVar3->state = '\x02';
+        local_50.totalAreaX2 = Glass_GetInitialPieceAreaX2(glassSys,local_78[0]);
+        local_50.playerOrigin.v[1] = cameraPosition->v[1];
+        local_50.playerOrigin.v[0] = cameraPosition->v[0];
+        local_50.playerOrigin.v[2] = cameraPosition->v[2];
+        Glass_DestroyInitialPiece(glassSys,local_78[0],&local_70,&local_60,&local_50);
+        pCVar2->state = '\x02';
       }
     }
     return;
@@ -838,7 +840,7 @@ CG_Glass_BreakGlass(LocalClientNum_t param_1,vec3_t *param_2,ushort param_3,vec3
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl CG_Glass_ApplyChanges(LocalClientNum_t param_1)
+void __cdecl CG_Glass_ApplyChanges(LocalClientNum_t localClientNum)
 
 {
   ushort uVar1;
@@ -854,7 +856,7 @@ void __cdecl CG_Glass_ApplyChanges(LocalClientNum_t param_1)
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
   if (cg_glassInited) {
-    if ((uint)cl_maxLocalClients <= param_1) {
+    if ((uint)cl_maxLocalClients <= localClientNum) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_static.h",0x160,
                          ASSERT_TYPE_ASSERT,
@@ -880,10 +882,10 @@ void __cdecl CG_Glass_ApplyChanges(LocalClientNum_t param_1)
                          "(m_localClientsActive.firstActiveIndex != LOCAL_CLIENT_INVALID)",
                          "%s\n\tClient active data has not been setup");
     }
-    if (param_1 == cls.m_localClientsActive.firstActiveIndex) {
+    if (localClientNum == cls.m_localClientsActive.firstActiveIndex) {
       cg_glassData.soundsThisFrame = 0;
       CG_Glass_Enter();
-      pcVar2 = CG_GetLocalClientGlobals(param_1);
+      pcVar2 = CG_GetLocalClientGlobals(localClientNum);
       local_40.brokenPieceCount = 0;
       local_40.totalAreaX2 = 0.0;
       RefdefView_GetOrg(&(pcVar2->refdef).view,&local_40.playerOrigin);
@@ -941,7 +943,7 @@ void __cdecl CG_Glass_ApplyChanges(LocalClientNum_t param_1)
           }
           if (cg_glassData.glassPieces[uVar1].state < cg_glassData.glassChanges[uVar1].state) {
             pFVar3 = Glass_GetSystemForInitialPiece((uint)uVar1,local_48);
-            CG_Glass_ApplyChangesToPiece(param_1,(uint)uVar1,&local_40,pFVar3,local_48[0]);
+            CG_Glass_ApplyChangesToPiece(localClientNum,(uint)uVar1,&local_40,pFVar3,local_48[0]);
           }
           uVar4 = (int)uVar5 + 1;
           uVar5 = (ulonglong)uVar4;
@@ -971,19 +973,19 @@ void __cdecl CG_Glass_ApplyChanges(LocalClientNum_t param_1)
 // ptradd PTRADD 151148bd8 -1 4
 // ptradd PTRADD 151148be0 -1 2
 
-void __cdecl CG_Glass_RecordPieceChange(CG_GlassPieceChangeWithIndex *param_1)
+void __cdecl CG_Glass_RecordPieceChange(CG_GlassPieceChangeWithIndex *pieceChangeWithIndex)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
   uVar1 = cg_glassData.glassChangeCount;
-  if (param_1 == (CG_GlassPieceChangeWithIndex *)0x0) {
+  if (pieceChangeWithIndex == (CG_GlassPieceChangeWithIndex *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_glass.cpp",0x218,
                        ASSERT_TYPE_ASSERT,"(pieceChangeWithIndex)","%s");
   }
-  if (cg_glassData.pieceLimit <= param_1->pieceIndex) {
+  if (cg_glassData.pieceLimit <= pieceChangeWithIndex->pieceIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_glass.cpp",0x219,
                        ASSERT_TYPE_ASSERT,
@@ -993,9 +995,9 @@ void __cdecl CG_Glass_RecordPieceChange(CG_GlassPieceChangeWithIndex *param_1)
                       );
   }
   uVar2 = (ulonglong)cg_glassData.glassChangeCount;
-  cg_glassData.glassChanges[param_1->pieceIndex] = param_1->pieceChange;
+  cg_glassData.glassChanges[pieceChangeWithIndex->pieceIndex] = pieceChangeWithIndex->pieceChange;
   if (uVar1 < 0x1000) {
-    cg_glassData.glassChangeIndices[uVar2] = param_1->pieceIndex;
+    cg_glassData.glassChangeIndices[uVar2] = pieceChangeWithIndex->pieceIndex;
     cg_glassData.glassChangeCount = uVar1 + 1;
     return;
   }
@@ -1012,22 +1014,24 @@ void __cdecl CG_Glass_RecordPieceChange(CG_GlassPieceChangeWithIndex *param_1)
 // global cg_glassData 151148bd0 HighGlobal CG_GlassPiece * (8)
 // ptradd PTRADD 151148bd0 -1 1
 
-void __cdecl CG_Glass_RestoreGlassState(FxGlassSystem *param_1,uint param_2,uint param_3)
+void __cdecl
+CG_Glass_RestoreGlassState
+          (FxGlassSystem *glassSys,uint glassPieceBeginIndex,uint glassPieceEndIndex)
 
 {
   uchar uVar1;
-  uint uVar2;
+  uint pieceIndex;
+  ulonglong uVar2;
   ulonglong uVar3;
-  ulonglong uVar4;
   
-  uVar4 = (ulonglong)param_2;
+  uVar3 = (ulonglong)glassPieceBeginIndex;
   if (cg_glassData.pieceLimit != 0) {
-    if (param_1 == (FxGlassSystem *)0x0) {
+    if (glassSys == (FxGlassSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_glass.cpp",0x232,
                          ASSERT_TYPE_ASSERT,"(glassSys)","%s");
     }
-    if (cg_glassData.pieceLimit <= param_2) {
+    if (cg_glassData.pieceLimit <= glassPieceBeginIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_glass.cpp",0x233,
                          ASSERT_TYPE_ASSERT,
@@ -1036,7 +1040,7 @@ void __cdecl CG_Glass_RestoreGlassState(FxGlassSystem *param_1,uint param_2,uint
                          "glassPieceBeginIndex doesn\'t index cg_glassData.pieceLimit\n\t%i not in [0, %i)"
                         );
     }
-    if (cg_glassData.pieceLimit <= param_3) {
+    if (cg_glassData.pieceLimit <= glassPieceEndIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_glass.cpp",0x234,
                          ASSERT_TYPE_ASSERT,
@@ -1044,14 +1048,14 @@ void __cdecl CG_Glass_RestoreGlassState(FxGlassSystem *param_1,uint param_2,uint
                          "glassPieceEndIndex doesn\'t index cg_glassData.pieceLimit\n\t%i not in [0, %i)"
                         );
     }
-    uVar2 = 0;
-    if (param_2 < param_3) {
-      uVar3 = (ulonglong)(param_3 - param_2);
+    pieceIndex = 0;
+    if (glassPieceBeginIndex < glassPieceEndIndex) {
+      uVar2 = (ulonglong)(glassPieceEndIndex - glassPieceBeginIndex);
       do {
-        uVar1 = cg_glassData.glassPieces[uVar4].state;
+        uVar1 = cg_glassData.glassPieces[uVar3].state;
         if (uVar1 != '\0') {
           if (uVar1 == '\x01') {
-            Glass_DamageInitialPiece(param_1,uVar2);
+            Glass_DamageInitialPiece(glassSys,pieceIndex);
           }
           else {
             if (1 < (byte)(uVar1 - 2)) {
@@ -1059,13 +1063,13 @@ void __cdecl CG_Glass_RestoreGlassState(FxGlassSystem *param_1,uint param_2,uint
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_glass.cpp",0x24a,
                                  ASSERT_TYPE_ASSERT,"","Unhandled glass piece state!");
             }
-            Glass_DeleteInitialPiece(param_1,uVar2);
+            Glass_DeleteInitialPiece(glassSys,pieceIndex);
           }
         }
-        uVar2 = uVar2 + 1;
-        uVar4 = uVar4 + 1;
-        uVar3 = uVar3 - 1;
-      } while (uVar3 != 0);
+        pieceIndex = pieceIndex + 1;
+        uVar3 = uVar3 + 1;
+        uVar2 = uVar2 - 1;
+      } while (uVar2 != 0);
     }
   }
   return;
@@ -1093,18 +1097,18 @@ void __cdecl CG_Glass_RestoreGlassState(FxGlassSystem *param_1,uint param_2,uint
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_Glass_RestoreSystemInitialState(FxGlassSystem *param_1,uint param_2)
+void __cdecl CG_Glass_RestoreSystemInitialState(FxGlassSystem *glassSys,uint transientZoneIndex)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  if (param_1 == (FxGlassSystem *)0x0) {
+  if (glassSys == (FxGlassSystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_glass.cpp",0x255,
                        ASSERT_TYPE_ASSERT,"(glassSys)","%s");
   }
-  if (fxWorld.transientZoneCount <= param_2) {
+  if (fxWorld.transientZoneCount <= transientZoneIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_glass.cpp",0x256,
                        ASSERT_TYPE_ASSERT,
@@ -1113,15 +1117,15 @@ void __cdecl CG_Glass_RestoreSystemInitialState(FxGlassSystem *param_1,uint para
                        "transientZoneIndex doesn\'t index fxWorld.transientZoneCount\n\t%i not in [0, %i)"
                       );
   }
-  if (param_1->initPieceCount != 0) {
+  if (glassSys->initPieceCount != 0) {
     uVar2 = 0;
     if (fxWorld.glassGlob.glassTransientLookupCount != 0) {
       do {
-        if (fxWorld.glassGlob.glassTransientLookup[uVar2].transientIndex == param_2) {
+        if (fxWorld.glassGlob.glassTransientLookup[uVar2].transientIndex == transientZoneIndex) {
           CG_Glass_RestoreGlassState
-                    (param_1,(uint)fxWorld.glassGlob.glassTransientLookup[uVar2].
-                                   globalPieceStartIndex,
-                     (fxWorld.transientZones[param_2]->glassSys).initPieceCount +
+                    (glassSys,(uint)fxWorld.glassGlob.glassTransientLookup[uVar2].
+                                    globalPieceStartIndex,
+                     (fxWorld.transientZones[transientZoneIndex]->glassSys).initPieceCount +
                      (uint)fxWorld.glassGlob.glassTransientLookup[uVar2].globalPieceStartIndex);
           return;
         }
@@ -1129,7 +1133,7 @@ void __cdecl CG_Glass_RestoreSystemInitialState(FxGlassSystem *param_1,uint para
         uVar2 = (ulonglong)uVar1;
       } while (uVar1 < fxWorld.glassGlob.glassTransientLookupCount);
     }
-    if (param_2 != 0) {
+    if (transientZoneIndex != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_glass.cpp",0x268,
                          ASSERT_TYPE_ASSERT,
@@ -1168,7 +1172,7 @@ void __cdecl CG_Glass_RestoreSystemInitialState(FxGlassSystem *param_1,uint para
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_Glass_DrawDebug(LocalClientNum_t param_1)
+void __cdecl CG_Glass_DrawDebug(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
@@ -1176,7 +1180,7 @@ void __cdecl CG_Glass_DrawDebug(LocalClientNum_t param_1)
   vec3_t *pvVar3;
   vec3_t local_20 [2];
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   RefdefView_GetOrg(&(pcVar1->refdef).view,local_20);
   Glass_DrawDebug(local_20);
   pvVar3 = local_20;
@@ -1192,10 +1196,10 @@ void __cdecl CG_Glass_DrawDebug(LocalClientNum_t param_1)
 // global cg_glassData 151148be8 HighGlobal uint (4)
 // global cg_glassData 151148bd0 HighGlobal CG_GlassPiece * (8)
 
-void __cdecl CG_SaveGlass(MemoryFile *param_1)
+void __cdecl CG_SaveGlass(MemoryFile *memFile)
 
 {
-  MemFile_WriteData(param_1,(ulonglong)cg_glassData.pieceLimit,cg_glassData.glassPieces);
+  MemFile_WriteData(memFile,(ulonglong)cg_glassData.pieceLimit,cg_glassData.glassPieces);
   return;
 }
 
@@ -1223,32 +1227,33 @@ void __cdecl CG_SaveGlass(MemoryFile *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __cdecl CG_LoadGlass(MemoryFile *param_1)
+void __cdecl CG_LoadGlass(MemoryFile *memFile)
 
 {
   ushort uVar1;
-  FxGlassSystem *pFVar2;
-  uint uVar3;
-  ulonglong uVar4;
+  FxGlassSystem *glassSys;
+  uint uVar2;
+  ulonglong uVar3;
   
-  MemFile_ReadData(param_1,(ulonglong)cg_glassData.pieceLimit,cg_glassData.glassPieces);
-  uVar4 = 0;
+  MemFile_ReadData(memFile,(ulonglong)cg_glassData.pieceLimit,cg_glassData.glassPieces);
+  uVar3 = 0;
   if (fxWorld.glassGlob.glassTransientLookupCount != 0) {
     do {
-      uVar1 = fxWorld.glassGlob.glassTransientLookup[uVar4].transientIndex;
-      pFVar2 = Glass_GetGlassSystemForTransientIndex((uint)uVar1);
-      if (pFVar2 != (FxGlassSystem *)0x0) {
-        if (pFVar2->initPieceCount == 0) {
+      uVar1 = fxWorld.glassGlob.glassTransientLookup[uVar3].transientIndex;
+      glassSys = Glass_GetGlassSystemForTransientIndex((uint)uVar1);
+      if (glassSys != (FxGlassSystem *)0x0) {
+        if (glassSys->initPieceCount == 0) {
           return;
         }
         CG_Glass_RestoreGlassState
-                  (pFVar2,(uint)fxWorld.glassGlob.glassTransientLookup[uVar4].globalPieceStartIndex,
+                  (glassSys,(uint)fxWorld.glassGlob.glassTransientLookup[uVar3].
+                                  globalPieceStartIndex,
                    (fxWorld.transientZones[(uint)uVar1]->glassSys).initPieceCount +
-                   (uint)fxWorld.glassGlob.glassTransientLookup[uVar4].globalPieceStartIndex);
+                   (uint)fxWorld.glassGlob.glassTransientLookup[uVar3].globalPieceStartIndex);
       }
-      uVar3 = (int)uVar4 + 1;
-      uVar4 = (ulonglong)uVar3;
-    } while (uVar3 < fxWorld.glassGlob.glassTransientLookupCount);
+      uVar2 = (int)uVar3 + 1;
+      uVar3 = (ulonglong)uVar2;
+    } while (uVar2 < fxWorld.glassGlob.glassTransientLookupCount);
   }
   return;
 }
@@ -1263,13 +1268,13 @@ void __cdecl CG_LoadGlass(MemoryFile *param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_Glass_Reset(LocalClientNum_t param_1)
+void __cdecl CG_Glass_Reset(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
   
   uVar1 = cg_glassData.pieceLimit;
-  if (param_1 == LOCAL_CLIENT_0) {
+  if (localClientNum == LOCAL_CLIENT_0) {
     memset(cg_glassData.glassChanges,0,(ulonglong)cg_glassData.pieceLimit * 4);
     cg_glassData.glassChangeCount = 0;
     cg_glassData.soundsThisFrame = 0;

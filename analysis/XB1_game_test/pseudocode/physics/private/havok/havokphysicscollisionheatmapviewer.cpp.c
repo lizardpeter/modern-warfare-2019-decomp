@@ -4,7 +4,7 @@
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl HavokPhysicsCollisionHeatmapViewer::operator_delete(void *param_1,ulong64 param_2)
+void __cdecl HavokPhysicsCollisionHeatmapViewer::operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryAllocator hVar1;
@@ -18,11 +18,11 @@ void __cdecl HavokPhysicsCollisionHeatmapViewer::operator_delete(void *param_1,u
     phVar2 = hkMemoryRouter::s_fallbackRouter;
   }
   hVar1 = *phVar2->m_heap;
-  uVar3 = (uint)param_2;
-  if (*(ushort *)((longlong)param_1 + 0x10) != 0xffff) {
-    uVar3 = (uint)*(ushort *)((longlong)param_1 + 0x10);
+  uVar3 = (uint)nbytes;
+  if (*(ushort *)((longlong)p + 0x10) != 0xffff) {
+    uVar3 = (uint)*(ushort *)((longlong)p + 0x10);
   }
-  (**(code **)((longlong)hVar1 + 0x10))(phVar2->m_heap,param_1,uVar3,hVar1,uVar4);
+  (**(code **)((longlong)hVar1 + 0x10))(phVar2->m_heap,p,uVar3,hVar1,uVar4);
   return;
 }
 
@@ -41,11 +41,11 @@ HavokPhysicsCollisionHeatmapViewer::getProcessTag(HavokPhysicsCollisionHeatmapVi
 // 141B768E0  registerViewer  (physics/private/havok/havokphysicscollisionheatmapviewer.cpp:29)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl HavokPhysicsCollisionHeatmapViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl HavokPhysicsCollisionHeatmapViewer::registerViewer(hkProcessFactory *factory)
 
 {
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"IW World-Collision Heatmap",create,(hkProcessRegisterFlags)0x0);
+                    (factory,"IW World-Collision Heatmap",create,(hkProcessRegisterFlags)0x0);
   return;
 }
 
@@ -70,7 +70,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 hkProcess * __cdecl
 HavokPhysicsCollisionHeatmapViewer::create
-          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -90,8 +90,8 @@ HavokPhysicsCollisionHeatmapViewer::create
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x68,in_R8,in_R9,uVar4);
   phVar3 = (hknpViewer *)0x0;
   if (phVar2 != (hknpViewer *)0x0) {
-    local_18.m_begin = *(hkProcessContext ***)param_1;
-    local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+    local_18.m_begin = *(hkProcessContext ***)contexts;
+    local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
     hknpViewer::hknpViewer(phVar2,&local_18);
     phVar2->_padding_ = (longlong)&_vftable__for__hkReferencedObject__;
     phVar2->_padding_ = (longlong)&_vftable__for__hkProcess__;
@@ -119,13 +119,13 @@ ProcessType __thiscall hkProcess::getType(hkProcess *this)
 HavokPhysicsCollisionHeatmapViewer * __thiscall
 HavokPhysicsCollisionHeatmapViewer::HavokPhysicsCollisionHeatmapViewer
           (HavokPhysicsCollisionHeatmapViewer *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkArrayView<hkProcessContext_*> local_18;
   
-  local_18.m_begin = *(hkProcessContext ***)param_1;
-  local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+  local_18.m_begin = *(hkProcessContext ***)contexts;
+  local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
   hknpViewer::hknpViewer((hknpViewer *)this,&local_18);
   *(undefined ***)this = &_vftable__for__hkReferencedObject__;
   *(undefined ***)&this->field_0x18 = &_vftable__for__hkProcess__;
@@ -172,23 +172,23 @@ HavokPhysicsCollisionHeatmapViewer::~HavokPhysicsCollisionHeatmapViewer
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
 void __thiscall
-HavokPhysicsCollisionHeatmapViewer::step(HavokPhysicsCollisionHeatmapViewer *this,float param_1)
+HavokPhysicsCollisionHeatmapViewer::step(HavokPhysicsCollisionHeatmapViewer *this,float deltaTime)
 
 {
   hkMonitorStream *this_00;
-  uint uVar1;
+  uint id;
   
   this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerBegin(this_00,"TtIWCollisionHeatmapViewer");
   }
-  uVar1 = 0;
+  id = 0;
   if (cm.numCollisionHeatmapEntries != 0) {
     do {
-      drawEntry((HavokPhysicsCollisionHeatmapViewer *)&this[-1].field_0x50,uVar1,
-                cm.collisionHeatmap + uVar1);
-      uVar1 = uVar1 + 1;
-    } while (uVar1 < cm.numCollisionHeatmapEntries);
+      drawEntry((HavokPhysicsCollisionHeatmapViewer *)&this[-1].field_0x50,id,
+                cm.collisionHeatmap + id);
+      id = id + 1;
+    } while (id < cm.numCollisionHeatmapEntries);
   }
   if (this_00 != (hkMonitorStream *)0x0) {
     hkMonitorStream::timerEnd(this_00,"Et");
@@ -238,7 +238,7 @@ Var * __thiscall hkProcess::getProcessOptions(hkProcess *this,Var *__return_stor
 
 void __cdecl
 HavokPhysicsCollisionHeatmapViewer::debugDraw
-          (ScreenPlacement *param_1,float *param_2,float *param_3,float param_4,float param_5)
+          (ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,float charHeight)
 
 {
   uint uVar1;
@@ -255,8 +255,8 @@ HavokPhysicsCollisionHeatmapViewer::debugDraw
       if ((physics_debugVisualizeWorldCollisionHeatmapGood->current).value <=
           cm.collisionHeatmap[uVar1].vertexDensity) {
         Com_sprintf(local_168,0x100,"%i entry:%i verts:%i location:(%.1f %.1f %.1f)");
-        Physics_DrawDebugString(param_1,*param_2,*param_3,local_168,&colorWhite,0,1,param_5,0);
-        *param_3 = param_5 + *param_3;
+        Physics_DrawDebugString(scrPlace,*x,*y,local_168,&colorWhite,0,1,charHeight,0);
+        *y = charHeight + *y;
         uVar2 = cm.numCollisionHeatmapEntries;
       }
       uVar1 = uVar1 + 1;
@@ -268,18 +268,18 @@ HavokPhysicsCollisionHeatmapViewer::debugDraw
 
 // 141B76870  getConsumableCommands  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/visualize/hkprocess.h:65)
 
-void __thiscall hkProcess::getConsumableCommands(hkProcess *this,uchar **param_1,int *param_2)
+void __thiscall hkProcess::getConsumableCommands(hkProcess *this,uchar **commands,int *numCommands)
 
 {
-  *param_1 = (uchar *)0x0;
-  *param_2 = 0;
+  *commands = (uchar *)0x0;
+  *numCommands = 0;
   return;
 }
 
 
 // 141B75D00  consumeCommand  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/visualize/hkprocess.h:69)
 
-void __thiscall hkProcess::consumeCommand(hkProcess *this,uchar param_1)
+void __thiscall hkProcess::consumeCommand(hkProcess *this,uchar cmdType)
 
 {
   return;
@@ -294,8 +294,8 @@ void __thiscall hkProcess::consumeCommand(hkProcess *this,uchar param_1)
 
 void __thiscall
 HavokPhysicsCollisionHeatmapViewer::drawBox
-          (HavokPhysicsCollisionHeatmapViewer *this,int param_1,hkVector4f *param_2,
-          hkVector4f *param_3,uint *param_4)
+          (HavokPhysicsCollisionHeatmapViewer *this,int id,hkVector4f *minExtents,
+          hkVector4f *maxExtents,uint *color)
 
 {
   int iVar1;
@@ -332,25 +332,25 @@ HavokPhysicsCollisionHeatmapViewer::drawBox
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_f8;
-  local_68 = (param_2->m_quad).m128_u64[0];
-  uStack_70 = (param_2->m_quad).m128_u64[1];
+  local_68 = (minExtents->m_quad).m128_u64[0];
+  uStack_70 = (minExtents->m_quad).m128_u64[1];
   local_c8 = s_tag;
-  local_d0 = *param_4;
-  local_a8 = (param_3->m_quad).m128_u64[0];
-  local_78 = (param_3->m_quad).m128_u64[0];
+  local_d0 = *color;
+  local_a8 = (maxExtents->m_quad).m128_u64[0];
+  local_78 = (maxExtents->m_quad).m128_u64[0];
   uStack_54 = (undefined4)(local_68 >> 0x20);
-  _local_58 = CONCAT44(uStack_54,(param_3->m_quad).m128_i32[0]);
-  _local_98 = CONCAT44(uStack_54,(param_3->m_quad).m128_i32[0]);
-  iVar1 = (param_3->m_quad).m128_i32[2];
-  lVar2 = (longlong)param_1;
+  _local_58 = CONCAT44(uStack_54,(maxExtents->m_quad).m128_i32[0]);
+  _local_98 = CONCAT44(uStack_54,(maxExtents->m_quad).m128_i32[0]);
+  iVar1 = (maxExtents->m_quad).m128_i32[2];
+  lVar2 = (longlong)id;
   uStack_5c = (undefined4)(uStack_70 >> 0x20);
   _iStack_60 = CONCAT44(uStack_5c,iVar1);
   _iStack_80 = CONCAT44(uStack_5c,iVar1);
   _iStack_90 = CONCAT44(uStack_5c,iVar1);
   _iStack_a0 = CONCAT44(uStack_5c,iVar1);
   local_48 = (undefined4)local_68;
-  _local_48 = CONCAT44((param_3->m_quad).m128_i32[1],local_48);
-  _local_88 = CONCAT44((param_3->m_quad).m128_i32[1],local_48);
+  _local_48 = CONCAT44((maxExtents->m_quad).m128_i32[1],local_48);
+  _local_88 = CONCAT44((maxExtents->m_quad).m128_i32[1],local_48);
   local_d8 = (ulong64 *)&local_48;
   uStack_50 = uStack_70;
   uStack_40 = uStack_70;
@@ -359,57 +359,57 @@ HavokPhysicsCollisionHeatmapViewer::drawBox
   (**(code **)(**(longlong **)&this->field_0x30 + 0xb0))
             (*(longlong **)&this->field_0x30,local_b8,lVar2,&local_38);
   local_c8 = s_tag;
-  local_d0 = *param_4;
+  local_d0 = *color;
   local_d8 = &local_78;
   (**(code **)(**(longlong **)&this->field_0x30 + 0xb0))
             (*(longlong **)&this->field_0x30,local_b8,lVar2,&local_58);
   local_c8 = s_tag;
-  local_d0 = *param_4;
+  local_d0 = *color;
   local_d8 = (ulong64 *)&local_88;
   (**(code **)(**(longlong **)&this->field_0x30 + 0xb0))
             (*(longlong **)&this->field_0x30,local_b8,lVar2,&local_68);
   local_c8 = s_tag;
-  local_d0 = *param_4;
+  local_d0 = *color;
   local_d8 = &local_a8;
   (**(code **)(**(longlong **)&this->field_0x30 + 0xb0))
             (*(longlong **)&this->field_0x30,local_b8,lVar2,&local_98);
   local_c8 = s_tag;
-  local_d0 = *param_4;
+  local_d0 = *color;
   local_d8 = (ulong64 *)&local_58;
   (**(code **)(**(longlong **)&this->field_0x30 + 0xb0))
             (*(longlong **)&this->field_0x30,local_b8,lVar2,&local_38);
   local_c8 = s_tag;
-  local_d0 = *param_4;
+  local_d0 = *color;
   local_d8 = &local_78;
   (**(code **)(**(longlong **)&this->field_0x30 + 0xb0))
             (*(longlong **)&this->field_0x30,local_b8,lVar2,&local_48);
   local_c8 = s_tag;
-  local_d0 = *param_4;
+  local_d0 = *color;
   local_d8 = (ulong64 *)&local_98;
   (**(code **)(**(longlong **)&this->field_0x30 + 0xb0))
             (*(longlong **)&this->field_0x30,local_b8,lVar2,&local_68);
   local_c8 = s_tag;
-  local_d0 = *param_4;
+  local_d0 = *color;
   local_d8 = &local_a8;
   (**(code **)(**(longlong **)&this->field_0x30 + 0xb0))
             (*(longlong **)&this->field_0x30,local_b8,lVar2,&local_88);
   local_c8 = s_tag;
-  local_d0 = *param_4;
+  local_d0 = *color;
   local_d8 = &local_68;
   (**(code **)(**(longlong **)&this->field_0x30 + 0xb0))
             (*(longlong **)&this->field_0x30,local_b8,lVar2,&local_38);
   local_c8 = s_tag;
-  local_d0 = *param_4;
+  local_d0 = *color;
   local_d8 = (ulong64 *)&local_98;
   (**(code **)(**(longlong **)&this->field_0x30 + 0xb0))
             (*(longlong **)&this->field_0x30,local_b8,lVar2,&local_58);
   local_c8 = s_tag;
-  local_d0 = *param_4;
+  local_d0 = *color;
   local_d8 = (ulong64 *)&local_88;
   (**(code **)(**(longlong **)&this->field_0x30 + 0xb0))
             (*(longlong **)&this->field_0x30,local_b8,lVar2,&local_48);
   local_c8 = s_tag;
-  local_d0 = *param_4;
+  local_d0 = *color;
   local_d8 = &local_a8;
   (**(code **)(**(longlong **)&this->field_0x30 + 0xb0))
             (*(longlong **)&this->field_0x30,local_b8,lVar2,&local_78);
@@ -429,7 +429,8 @@ void __thiscall hkProcess::postStep(hkProcess *this)
 // 141B768C0  onProcessOptionsChanged  (<external>/workspace/iw8/shared/codware/sdk/Havok/hk2018_2_0_r1/source/common/visualize/hkprocess.h:90)
 
 void __thiscall
-hkProcess::onProcessOptionsChanged(hkProcess *this,hkHashMap<hkStringPtr,hkReflect::Var> *param_1)
+hkProcess::onProcessOptionsChanged
+          (hkProcess *this,hkHashMap<hkStringPtr,hkReflect::Var> *valuesChanged)
 
 {
   return;
@@ -451,7 +452,7 @@ hkProcess::onProcessOptionsChanged(hkProcess *this,hkHashMap<hkStringPtr,hkRefle
 
 void __thiscall
 HavokPhysicsCollisionHeatmapViewer::drawEntry
-          (HavokPhysicsCollisionHeatmapViewer *this,int param_1,CollisionHeatmapEntry *param_2)
+          (HavokPhysicsCollisionHeatmapViewer *this,int id,CollisionHeatmapEntry *entry)
 
 {
   undefined1 auVar1 [16];
@@ -470,15 +471,15 @@ HavokPhysicsCollisionHeatmapViewer::drawEntry
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  auVar1 = vinsertps_avx(ZEXT416((uint)((param_2->maxExtent).v[0] * 0.03125)),
-                         ZEXT416((uint)((param_2->maxExtent).v[1] * 0.03125)),0x10);
-  auVar1 = vinsertps_avx(auVar1,ZEXT416((uint)((param_2->maxExtent).v[2] * 0.03125)),0x20);
-  auVar2 = vinsertps_avx(ZEXT416((uint)((param_2->minExtent).v[0] * 0.03125)),
-                         ZEXT416((uint)((param_2->minExtent).v[1] * 0.03125)),0x10);
+  auVar1 = vinsertps_avx(ZEXT416((uint)((entry->maxExtent).v[0] * 0.03125)),
+                         ZEXT416((uint)((entry->maxExtent).v[1] * 0.03125)),0x10);
+  auVar1 = vinsertps_avx(auVar1,ZEXT416((uint)((entry->maxExtent).v[2] * 0.03125)),0x20);
+  auVar2 = vinsertps_avx(ZEXT416((uint)((entry->minExtent).v[0] * 0.03125)),
+                         ZEXT416((uint)((entry->minExtent).v[1] * 0.03125)),0x10);
   auVar6._0_12_ = ZEXT812(0);
   auVar6._12_4_ = 0;
   local_198 = (__m128)vinsertps_avx(auVar1,auVar6,0x30);
-  auVar1 = vinsertps_avx(auVar2,ZEXT416((uint)((param_2->minExtent).v[2] * 0.03125)),0x20);
+  auVar1 = vinsertps_avx(auVar2,ZEXT416((uint)((entry->minExtent).v[2] * 0.03125)),0x20);
   local_188 = (__m128)vinsertps_avx(auVar1,auVar6,0x30);
   local_178._0_4_ = (local_188.m128_f32[0] + local_198.m128_f32[0]) * 0.5;
   local_178._4_4_ = (local_188.m128_f32[1] + local_198.m128_f32[1]) * 0.5;
@@ -496,7 +497,7 @@ HavokPhysicsCollisionHeatmapViewer::drawEntry
             ((float)local_1b0[0]._8_4_ - fVar3) * ((float)local_1b0[0]._8_4_ - fVar3);
     if (fVar4 <= (physics_debugVisualizeWorldCollisionHeatmapRange->current).value *
                  (physics_debugVisualizeWorldCollisionHeatmapRange->current).value) {
-      fVar3 = param_2->vertexDensity;
+      fVar3 = entry->vertexDensity;
       fVar5 = (physics_debugVisualizeWorldCollisionHeatmapGood->current).value;
       if (fVar5 <= fVar3) {
         if (fVar3 < (physics_debugVisualizeWorldCollisionHeatmapBad->current).value) {
@@ -507,11 +508,11 @@ HavokPhysicsCollisionHeatmapViewer::drawEntry
           fVar3 = 1.0;
         }
         local_1b8[0] = hkColor::rgbFromFloats(fVar3,1.0 - fVar3,0.0,1.0);
-        drawBox(this,param_1,(hkVector4f *)&local_188,(hkVector4f *)&local_198,local_1b8);
+        drawBox(this,id,(hkVector4f *)&local_188,(hkVector4f *)&local_198,local_1b8);
         if (fVar4 < 250000.0) {
           Com_sprintf(local_168,0x100,"%i:%i");
           (**(code **)(**(longlong **)&this->field_0x30 + 0xd8))
-                    (*(longlong **)&this->field_0x30,local_1b8,(longlong)param_1,local_168);
+                    (*(longlong **)&this->field_0x30,local_1b8,(longlong)id,local_168);
         }
       }
     }
@@ -524,7 +525,7 @@ HavokPhysicsCollisionHeatmapViewer::drawEntry
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpViewer::addToObjectHandler(hknpViewer *this,hknpWorld *param_1)
+void __thiscall hknpViewer::addToObjectHandler(hknpViewer *this,hknpWorld *world)
 
 {
   return;
@@ -535,7 +536,7 @@ void __thiscall hknpViewer::addToObjectHandler(hknpViewer *this,hknpWorld *param
 
 /* WARNING: Enum "Enum": Some values do not have unique names */
 
-void __thiscall hknpViewer::removeFromObjectHandler(hknpViewer *this,hknpWorld *param_1)
+void __thiscall hknpViewer::removeFromObjectHandler(hknpViewer *this,hknpWorld *world)
 
 {
   return;
@@ -551,8 +552,8 @@ void __thiscall hknpViewer::removeFromObjectHandler(hknpViewer *this,hknpWorld *
 
 bool __cdecl
 HavokPhysicsCollisionHeatmapViewer::debugDrawEntry
-          (int param_1,int param_2,CollisionHeatmapEntry *param_3,ScreenPlacement *param_4,
-          float *param_5,float *param_6,float param_7,float param_8)
+          (int id,int counter,CollisionHeatmapEntry *entry,ScreenPlacement *scrPlace,float *x,
+          float *y,float tabWidth,float charHeight)
 
 {
   bool bVar1;
@@ -561,12 +562,11 @@ HavokPhysicsCollisionHeatmapViewer::debugDrawEntry
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_188;
-  bVar1 = (physics_debugVisualizeWorldCollisionHeatmapGood->current).value <= param_3->vertexDensity
-  ;
+  bVar1 = (physics_debugVisualizeWorldCollisionHeatmapGood->current).value <= entry->vertexDensity;
   if (bVar1) {
     Com_sprintf(local_138,0x100,"%i entry:%i verts:%i location:(%.1f %.1f %.1f)");
-    Physics_DrawDebugString(param_4,*param_5,*param_6,local_138,&colorWhite,0,1,param_8,0);
-    *param_6 = param_8 + *param_6;
+    Physics_DrawDebugString(scrPlace,*x,*y,local_138,&colorWhite,0,1,charHeight,0);
+    *y = charHeight + *y;
   }
   return bVar1;
 }

@@ -149,47 +149,47 @@ bdMarketplaceCouponInventory::bdMarketplaceCouponInventory(bdMarketplaceCouponIn
 // 1436CC060  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmarketplace/bdmarketplacecouponinventory.cpp:23)
 
 bool __thiscall
-bdMarketplaceCouponInventory::serialize(bdMarketplaceCouponInventory *this,bdByteBuffer *param_1)
+bdMarketplaceCouponInventory::serialize(bdMarketplaceCouponInventory *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   bdByteBuffer *local_res18;
   bdByteBuffer *local_res20;
   
-  bVar1 = bdByteBuffer::writeString(param_1,&this->field_0x10,0x19);
+  bVar1 = bdByteBuffer::writeString(buffer,&this->field_0x10,0x19);
   if (bVar1) {
-    if (param_1 != (bdByteBuffer *)0x0) {
+    if (buffer != (bdByteBuffer *)0x0) {
       LOCK();
-      *(int *)&param_1->_padding_ = (int)param_1->_padding_ + 1;
+      *(int *)&buffer->_padding_ = (int)buffer->_padding_ + 1;
       UNLOCK();
     }
-    local_res18 = param_1;
+    local_res18 = buffer;
     bVar1 = ContextSerialization::writeUserID
                       ((bdByteBuffer *)&local_res18,(bdUserAccountID *)(this->m_couponId + 0x10));
     if (bVar1) {
-      bVar1 = bdByteBuffer::writeBool(param_1,(bool)(this->m_ownerPlayerId).field_0x38);
+      bVar1 = bdByteBuffer::writeBool(buffer,(bool)(this->m_ownerPlayerId).field_0x38);
       if (bVar1) {
-        bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)&(this->m_ownerPlayerId).field_0x3c);
+        bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)&(this->m_ownerPlayerId).field_0x3c);
         if (bVar1) {
-          if (param_1 != (bdByteBuffer *)0x0) {
+          if (buffer != (bdByteBuffer *)0x0) {
             LOCK();
-            *(int *)&param_1->_padding_ = (int)param_1->_padding_ + 1;
+            *(int *)&buffer->_padding_ = (int)buffer->_padding_ + 1;
             UNLOCK();
           }
-          local_res20 = param_1;
+          local_res20 = buffer;
           bVar1 = ContextSerialization::writeUserID
                             ((bdByteBuffer *)&local_res20,
                              (bdUserAccountID *)&(this->m_ownerPlayerId).field_0x40);
           if (bVar1) {
-            bVar1 = bdByteBuffer::writeUInt32(param_1,*(uint *)&(this->m_buyerPlayerId).field_0x38);
+            bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)&(this->m_buyerPlayerId).field_0x38);
             if (bVar1) {
-              bVar1 = bdByteBuffer::writeUInt32
-                                (param_1,*(uint *)&(this->m_buyerPlayerId).field_0x3c);
+              bVar1 = bdByteBuffer::writeUInt32(buffer,*(uint *)&(this->m_buyerPlayerId).field_0x3c)
+              ;
               if (bVar1) {
                 bVar1 = bdByteBuffer::writeUInt32
-                                  (param_1,*(uint *)&(this->m_buyerPlayerId).field_0x44);
+                                  (buffer,*(uint *)&(this->m_buyerPlayerId).field_0x44);
                 if (bVar1) {
-                  bVar1 = bdByteBuffer::writeInt32(param_1,this->m_rentalDuration);
+                  bVar1 = bdByteBuffer::writeInt32(buffer,this->m_rentalDuration);
                   if (bVar1) {
                     return true;
                   }
@@ -209,7 +209,7 @@ bdMarketplaceCouponInventory::serialize(bdMarketplaceCouponInventory *this,bdByt
 
 bool __thiscall
 bdMarketplaceCouponInventory::deserialize
-          (bdMarketplaceCouponInventory *this,bdReference<bdByteBuffer> param_1)
+          (bdMarketplaceCouponInventory *this,bdReference<bdByteBuffer> buffer)
 
 {
   int *piVar1;
@@ -222,10 +222,9 @@ bdMarketplaceCouponInventory::deserialize
   undefined8 uVar5;
   
   uVar5 = 0xfffffffffffffffe;
-  bVar4 = bdByteBuffer::readString((bdByteBuffer *)(param_1.m_ptr)->_padding_,this->m_couponId,0x19)
-  ;
+  bVar4 = bdByteBuffer::readString((bdByteBuffer *)(buffer.m_ptr)->_padding_,this->m_couponId,0x19);
   if (bVar4) {
-    local_res18 = (param_1.m_ptr)->_padding_;
+    local_res18 = (buffer.m_ptr)->_padding_;
     if (local_res18 != 0) {
       LOCK();
       *(int *)(local_res18 + 8) = *(int *)(local_res18 + 8) + 1;
@@ -233,12 +232,12 @@ bdMarketplaceCouponInventory::deserialize
     }
     bVar4 = ContextSerialization::readUserID((bdByteBuffer *)&local_res18,&this->m_ownerPlayerId);
     if (bVar4) {
-      bVar4 = bdByteBuffer::readBool((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_claimed);
+      bVar4 = bdByteBuffer::readBool((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_claimed);
       if (bVar4) {
         bVar4 = bdByteBuffer::readUInt32
-                          ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_productId);
+                          ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_productId);
         if (bVar4) {
-          local_res20 = (param_1.m_ptr)->_padding_;
+          local_res20 = (buffer.m_ptr)->_padding_;
           if (local_res20 != 0) {
             LOCK();
             *(int *)(local_res20 + 8) = *(int *)(local_res20 + 8) + 1;
@@ -248,18 +247,17 @@ bdMarketplaceCouponInventory::deserialize
                             ((bdByteBuffer *)&local_res20,&this->m_buyerPlayerId);
           if (bVar4) {
             bVar4 = bdByteBuffer::readUInt32
-                              ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_skuId);
+                              ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_skuId);
             if (bVar4) {
               bVar4 = bdByteBuffer::readUInt32
-                                ((bdByteBuffer *)(param_1.m_ptr)->_padding_,&this->m_rentalDuration)
-              ;
+                                ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_rentalDuration);
               if (bVar4) {
                 bVar4 = bdByteBuffer::readUInt32
-                                  ((bdByteBuffer *)(param_1.m_ptr)->_padding_,
-                                   &this->m_expireDateTime);
+                                  ((bdByteBuffer *)(buffer.m_ptr)->_padding_,&this->m_expireDateTime
+                                  );
                 if (bVar4) {
                   bVar4 = bdByteBuffer::readInt32
-                                    ((bdByteBuffer *)(param_1.m_ptr)->_padding_,
+                                    ((bdByteBuffer *)(buffer.m_ptr)->_padding_,
                                      &this->m_penalty_percentage);
                   if (bVar4) {
                     bVar4 = true;
@@ -275,18 +273,18 @@ bdMarketplaceCouponInventory::deserialize
   }
   bVar4 = false;
 LAB_1436cbe1f:
-  if ((param_1.m_ptr)->_padding_ != 0) {
+  if ((buffer.m_ptr)->_padding_ != 0) {
     LOCK();
-    piVar1 = (int *)((param_1.m_ptr)->_padding_ + 8);
+    piVar1 = (int *)((buffer.m_ptr)->_padding_ + 8);
     iVar2 = *piVar1;
     *piVar1 = *piVar1 + -1;
     UNLOCK();
     if (iVar2 == 1) {
-      puVar3 = (undefined8 *)(param_1.m_ptr)->_padding_;
+      puVar3 = (undefined8 *)(buffer.m_ptr)->_padding_;
       if (puVar3 != (undefined8 *)0x0) {
         (**(code **)*puVar3)(puVar3,1,(undefined8 *)*puVar3,in_R9,uVar5);
       }
-      (param_1.m_ptr)->_padding_ = 0;
+      (buffer.m_ptr)->_padding_ = 0;
     }
   }
   return bVar4;

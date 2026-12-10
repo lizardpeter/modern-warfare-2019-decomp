@@ -53,7 +53,8 @@ void __cdecl _dynamic_initializer_for__s_lbCacheStats__(void)
 // 14241CA50  LB_RowDebugPrint  (leaderboard/com_leaderboard.cpp:188)
 
 void __cdecl
-LB_RowDebugPrint(int param_1,ulong64 param_2,LeaderboardDef *param_3,LeaderBoardRow<10> *param_4)
+LB_RowDebugPrint(int localControllerIndex,ulong64 userID,LeaderboardDef *lbDef,
+                LeaderBoardRow<10> *lbRow)
 
 {
   int iVar1;
@@ -61,10 +62,10 @@ LB_RowDebugPrint(int param_1,ulong64 param_2,LeaderboardDef *param_3,LeaderBoard
   
   Com_DPrintf(0x16,"\nWriting client_num %i with npid %zx to leaderboard %i\n");
   iVar1 = 0;
-  if (0 < param_3->columnCount) {
+  if (0 < lbDef->columnCount) {
     lVar2 = 0;
     do {
-      switch(*(undefined4 *)((longlong)&param_3->columns->id + lVar2)) {
+      switch(*(undefined4 *)((longlong)&lbDef->columns->id + lVar2)) {
       case 0xfffa:
       case 0xfffb:
       case 0xfffd:
@@ -78,7 +79,7 @@ LB_RowDebugPrint(int param_1,ulong64 param_2,LeaderboardDef *param_3,LeaderBoard
 switchD_14241cac2_caseD_fffa:
       iVar1 = iVar1 + 1;
       lVar2 = lVar2 + 0x38;
-    } while (iVar1 < param_3->columnCount);
+    } while (iVar1 < lbDef->columnCount);
   }
   return;
 }
@@ -87,8 +88,8 @@ switchD_14241cac2_caseD_fffa:
 // 14241BA40  LB_MakeRow  (leaderboard/com_leaderboard.cpp:224)
 
 int __cdecl
-LB_MakeRow(int param_1,LeaderboardDef *param_2,LeaderBoardRow<10> *param_3,LbAggType param_4,
-          ulong64 param_5)
+LB_MakeRow(int localControllerIndex,LeaderboardDef *lbDef,LeaderBoardRow<10> *row,LbAggType aggType,
+          ulong64 userID)
 
 {
   LbColumnDef *pLVar1;
@@ -99,18 +100,18 @@ LB_MakeRow(int param_1,LeaderboardDef *param_2,LeaderBoardRow<10> *param_3,LbAgg
   longlong lVar6;
   int iVar7;
   
-  if (param_2 == (LeaderboardDef *)0x0) {
+  if (lbDef == (LeaderboardDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",0xe4
                        ,ASSERT_TYPE_ASSERT,"(lbDef)","%s");
   }
-  if (param_3 == (LeaderBoardRow<10> *)0x0) {
+  if (row == (LeaderBoardRow<10> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",0xe5
                        ,ASSERT_TYPE_ASSERT,"(row)","%s");
   }
   uVar4 = 0;
-  piVar3 = param_3->m_columns + 1;
+  piVar3 = row->m_columns + 1;
   do {
     piVar3[-1] = 0x7fffffff;
     uVar4 = uVar4 + 10;
@@ -127,22 +128,22 @@ LB_MakeRow(int param_1,LeaderboardDef *param_2,LeaderBoardRow<10> *param_3,LbAgg
   } while (uVar4 < 10);
   iVar7 = 0;
   iVar5 = 0;
-  if (0 < param_2->columnCount) {
+  if (0 < lbDef->columnCount) {
     lVar6 = 0;
     do {
-      pLVar1 = param_2->columns;
+      pLVar1 = lbDef->columns;
       uVar4 = *(uint *)((longlong)&pLVar1->id + lVar6);
       if ((int)uVar4 < 0xfffa) {
 LAB_14241bb95:
         if ((**(char **)((longlong)&pLVar1->statName + lVar6) != '\0') && (uVar4 != 0xfffd)) {
           if (uVar4 == 0xfffe) {
             uVar4 = 0;
-            if (*(LbAggType *)((longlong)&pLVar1->agg + lVar6) == param_4) {
-              iVar2 = LB_GetPlayerData(param_1,pLVar1 + iVar5);
-              *(longlong *)&param_3->field_0x38 = (longlong)iVar2;
+            if (*(LbAggType *)((longlong)&pLVar1->agg + lVar6) == aggType) {
+              iVar2 = LB_GetPlayerData(localControllerIndex,pLVar1 + iVar5);
+              *(longlong *)&row->field_0x38 = (longlong)iVar2;
             }
             else {
-              *(undefined8 *)&param_3->field_0x38 = 0x7fffffffffffffff;
+              *(undefined8 *)&row->field_0x38 = 0x7fffffffffffffff;
             }
           }
           else {
@@ -156,28 +157,28 @@ LAB_14241bb95:
               ;
             }
           }
-          if (*(LbAggType *)((longlong)&param_2->columns->agg + lVar6) == param_4) {
-            iVar2 = LB_GetPlayerData(param_1,param_2->columns + iVar5);
-            param_3->m_columns[(int)uVar4] = iVar2;
+          if (*(LbAggType *)((longlong)&lbDef->columns->agg + lVar6) == aggType) {
+            iVar2 = LB_GetPlayerData(localControllerIndex,lbDef->columns + iVar5);
+            row->m_columns[(int)uVar4] = iVar2;
             goto LAB_14241bc46;
           }
         }
       }
       else if (0xfffb < (int)uVar4) {
         if (uVar4 != 0xfffc) goto LAB_14241bb95;
-        if (*(LbAggType *)((longlong)&pLVar1->agg + lVar6) != param_4) goto LAB_14241bc49;
-        param_3->m_columns[9] = 1;
+        if (*(LbAggType *)((longlong)&pLVar1->agg + lVar6) != aggType) goto LAB_14241bc49;
+        row->m_columns[9] = 1;
 LAB_14241bc46:
         iVar7 = iVar7 + 1;
       }
 LAB_14241bc49:
       iVar5 = iVar5 + 1;
       lVar6 = lVar6 + 0x38;
-    } while (iVar5 < param_2->columnCount);
+    } while (iVar5 < lbDef->columnCount);
   }
-  *(ulong64 *)&param_3->field_0x28 = param_5;
-  *(int *)&param_3->field_0x20 = param_2->id;
-  *(bdWriteType *)&param_3->field_0x30 = WriteTypeMap[(int)param_4];
+  *(ulong64 *)&row->field_0x28 = userID;
+  *(int *)&row->field_0x20 = lbDef->id;
+  *(bdWriteType *)&row->field_0x30 = WriteTypeMap[(int)aggType];
   return iVar7;
 }
 
@@ -187,35 +188,35 @@ LAB_14241bc49:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl LB_GetPlayerStats(LocalClientNum_t param_1,CacheLbTaskData *param_2)
+bool __cdecl LB_GetPlayerStats(LocalClientNum_t localClientNum,CacheLbTaskData *cacheLbTaskData)
 
 {
   bool bVar1;
   int iVar2;
   taskCompleteResults tVar3;
-  overlappedTask *poVar4;
+  overlappedTask *task;
   ulong64 local_res18 [2];
   
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
   bVar1 = dwGetOnlineUserID(iVar2,local_res18);
   if (!bVar1) {
     Com_PrintError(0x16,
                    "dwGetOnlineUserID() failed, probably called before DW logon has completed\n");
     return false;
   }
-  iVar2 = CL_Mgr_GetControllerFromClient(param_1);
-  poVar4 = TaskManager_GetOpenTaskSlot(&lbGlob.tasks,iVar2,3);
-  if (poVar4 == (overlappedTask *)0x0) {
+  iVar2 = CL_Mgr_GetControllerFromClient(localClientNum);
+  task = TaskManager_GetOpenTaskSlot(&lbGlob.tasks,iVar2,3);
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x12d,ASSERT_TYPE_ASSERT,"(ov != 0)","%s");
   }
-  poVar4->data = param_2;
-  dwReadStatsByLeaderboardIDs(poVar4,local_res18[0]);
-  tVar3 = dwGetTaskStatus(poVar4);
+  task->data = cacheLbTaskData;
+  dwReadStatsByLeaderboardIDs(task,local_res18[0]);
+  tVar3 = dwGetTaskStatus(task);
   if (tVar3 != TASK_NOTCOMPLETE) {
     Com_PrintError(0x16,"dwReadStatsByUser() failed.\n");
-    TaskManager_ClearTask(poVar4);
+    TaskManager_ClearTask(task);
     return false;
   }
   return true;
@@ -370,10 +371,10 @@ void __cdecl LB_ClearCache(void)
 
 // 142417ED0  Core_strcpy<39>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<39>(char (*param_1) [39],char *param_2)
+void __cdecl Core_strcpy<39>(char (*dest) [39],char *src)
 
 {
-  Core_strcpy(*param_1,0x27,param_2);
+  Core_strcpy(*dest,0x27,src);
   return;
 }
 
@@ -396,10 +397,10 @@ void __cdecl LB_CacheLeaderboardValues(void)
   bdStatsInfoEx *pbVar7;
   uint uVar8;
   longlong lVar9;
-  CacheLbTaskData *pCVar10;
-  longlong lVar11;
-  int iVar12;
-  bool *pbVar13;
+  CacheLbTaskData *cacheLbTaskData;
+  longlong lVar10;
+  int iVar11;
+  bool *pbVar12;
   LocalClientNum_t local_res8;
   int local_res10;
   longlong local_res20;
@@ -408,7 +409,7 @@ void __cdecl LB_CacheLeaderboardValues(void)
   int *local_98;
   undefined1 local_88 [72];
   
-  pCVar10 = (CacheLbTaskData *)0x0;
+  cacheLbTaskData = (CacheLbTaskData *)0x0;
   LB_ClearCache();
   local_res8 = LOCAL_CLIENT_0;
   local_b8 = 0;
@@ -432,36 +433,37 @@ void __cdecl LB_CacheLeaderboardValues(void)
             pLVar1 = *local_a0;
             if (0 < (int)pLVar1->updateType) {
               uVar8 = 1;
-              iVar12 = 0;
-              pbVar13 = &lbTrackTypes[0].prestige;
+              iVar11 = 0;
+              pbVar12 = &lbTrackTypes[0].prestige;
               do {
-                if (((pLVar1->trackTypes & uVar8) != 0) && ((*pbVar13 == false || (iVar4 != 0)))) {
+                if (((pLVar1->trackTypes & uVar8) != 0) && ((*pbVar12 == false || (iVar4 != 0)))) {
                   iVar5 = *local_98;
                   lVar6 = iVar5 / 5 + local_b8;
-                  lVar11 = lVar6 * 0x158;
-                  pCVar10 = s_cacheLbTaskData[0] + lVar6;
-                  *(int *)(lVar11 + 0x1544cc804 + lVar9 * 4) = pLVar1->id + iVar12;
-                  pCVar10->lbReadCount = iVar3 + 1;
+                  lVar10 = lVar6 * 0x158;
+                  cacheLbTaskData = s_cacheLbTaskData[0] + lVar6;
+                  *(int *)(lVar10 + 0x1544cc804 + lVar9 * 4) = pLVar1->id + iVar11;
+                  cacheLbTaskData->lbReadCount = iVar3 + 1;
                   pbVar7 = bdStatsInfoEx::bdStatsInfoEx
                                      ((bdStatsInfoEx *)local_88,
                                       (bdStatsInfo *)(s_lbCacheStats[0] + iVar5 + local_res20));
                   bdReferencable::operator=
                             ((bdReferencable *)
-                             (&pCVar10->statsResults[lVar9].field_0x8 +
-                             *(int *)(*(longlong *)&pCVar10->statsResults[lVar9].field_0x8 + 4)),
+                             (&cacheLbTaskData->statsResults[lVar9].field_0x8 +
+                             *(int *)(*(longlong *)&cacheLbTaskData->statsResults[lVar9].field_0x8 +
+                                     4)),
                              (bdReferencable *)
                              (&pbVar7->field_0x8 + *(int *)(*(longlong *)&pbVar7->field_0x8 + 4)));
-                  pCVar10->statsResults[lVar9].m_leaderboardID = pbVar7->m_leaderboardID;
-                  pCVar10->statsResults[lVar9].m_error = pbVar7->m_error;
-                  pCVar10->statsResults[lVar9].m_entityID = pbVar7->m_entityID;
-                  pCVar10->statsResults[lVar9].m_statsInfo = pbVar7->m_statsInfo;
+                  cacheLbTaskData->statsResults[lVar9].m_leaderboardID = pbVar7->m_leaderboardID;
+                  cacheLbTaskData->statsResults[lVar9].m_error = pbVar7->m_error;
+                  cacheLbTaskData->statsResults[lVar9].m_entityID = pbVar7->m_entityID;
+                  cacheLbTaskData->statsResults[lVar9].m_statsInfo = pbVar7->m_statsInfo;
                   bdStatsInfoEx::~bdStatsInfoEx((bdStatsInfoEx *)(local_88 + 0x28));
                   bdReferencable::~bdReferencable((bdReferencable *)(local_88 + 0x28));
-                  *(bdStatsInfoEx **)(lVar11 + 0x1544cc930 + lVar9 * 8) =
-                       pCVar10->statsResults + iVar3;
+                  *(bdStatsInfoEx **)(lVar10 + 0x1544cc930 + lVar9 * 8) =
+                       cacheLbTaskData->statsResults + iVar3;
                   *local_98 = *local_98 + 1;
-                  if (pCVar10->lbReadCount == 5) {
-                    LB_GetPlayerStats(local_res8,pCVar10);
+                  if (cacheLbTaskData->lbReadCount == 5) {
+                    LB_GetPlayerStats(local_res8,cacheLbTaskData);
                     lVar9 = 0;
                     iVar3 = 0;
                   }
@@ -470,18 +472,18 @@ void __cdecl LB_CacheLeaderboardValues(void)
                     iVar3 = iVar3 + 1;
                   }
                 }
-                iVar12 = iVar12 + 100;
+                iVar11 = iVar11 + 100;
                 uVar8 = uVar8 << 1 | (uint)((int)uVar8 < 0);
-                pbVar13 = pbVar13 + 0x10;
+                pbVar12 = pbVar12 + 0x10;
                 iVar5 = lbGlob.writeCount;
-              } while (iVar12 < 800);
+              } while (iVar11 < 800);
             }
             local_res10 = local_res10 + 1;
             local_a0 = local_a0 + 1;
           } while (local_res10 < iVar5);
         }
-        if ((pCVar10 != (CacheLbTaskData *)0x0) && (0 < pCVar10->lbReadCount)) {
-          LB_GetPlayerStats(local_res8,pCVar10);
+        if ((cacheLbTaskData != (CacheLbTaskData *)0x0) && (0 < cacheLbTaskData->lbReadCount)) {
+          LB_GetPlayerStats(local_res8,cacheLbTaskData);
         }
       }
     }
@@ -512,12 +514,12 @@ void __cdecl LB_RequestCacheLeaderboardValues(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Stats_Test(int param_1)
+void __cdecl Stats_Test(int controllerIndex)
 
 {
   bool bVar1;
   int iVar2;
-  LeaderboardDef *pLVar3;
+  LeaderboardDef *lbDef;
   undefined1 auStackY_148 [32];
   ulong64 local_110;
   bdStatsInfo *local_108;
@@ -530,7 +532,7 @@ void __cdecl Stats_Test(int param_1)
   
   local_100 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_148;
-  bVar1 = dwGetOnlineUserID(param_1,&local_110);
+  bVar1 = dwGetOnlineUserID(controllerIndex,&local_110);
   if (bVar1) {
     local_f0[0] = (undefined **)&LeaderBoardRow<10>::_vbtable__for__bdTaskResult__;
     local_f0[2] = (undefined **)&LeaderBoardRow<10>::_vbtable__for__bdSerializable__;
@@ -547,9 +549,10 @@ void __cdecl Stats_Test(int param_1)
     local_68._24_8_ = 0;
     local_68._32_8_ = 0;
     local_68._40_4_ = 10;
-    pLVar3 = LB_LoadDef("LB_GB_KILLS_AT",false);
-    if (pLVar3 != (LeaderboardDef *)0x0) {
-      iVar2 = LB_MakeRow(param_1,pLVar3,(LeaderBoardRow<10> *)local_f8,LBAGG_TYPE_LAST,local_110);
+    lbDef = LB_LoadDef("LB_GB_KILLS_AT",false);
+    if (lbDef != (LeaderboardDef *)0x0) {
+      iVar2 = LB_MakeRow(controllerIndex,lbDef,(LeaderBoardRow<10> *)local_f8,LBAGG_TYPE_LAST,
+                         local_110);
       if (iVar2 != 0) {
         local_108 = (bdStatsInfo *)local_f8;
         dwWriteStats(&g_statsTask,&local_108,1);
@@ -572,7 +575,7 @@ void __cdecl Stats_Test(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl LB_UpdateIncludedColumns(LeaderboardDef *param_1)
+int __cdecl LB_UpdateIncludedColumns(LeaderboardDef *lbDef)
 
 {
   int iVar1;
@@ -587,15 +590,15 @@ int __cdecl LB_UpdateIncludedColumns(LeaderboardDef *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_158;
-  if (param_1 == (LeaderboardDef *)0x0) {
+  if (lbDef == (LeaderboardDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x24e,ASSERT_TYPE_ASSERT,"(lbDef)","%s");
   }
-  if (param_1->updateType != LBUPDATE_TYPE_VIRTUAL) {
+  if (lbDef->updateType != LBUPDATE_TYPE_VIRTUAL) {
     return 0;
   }
-  if (0xe < param_1->columnCount) {
+  if (0xe < lbDef->columnCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x256,ASSERT_TYPE_ASSERT,"(lbDef->columnCount <= ( 4 + (10) ))","%s");
@@ -604,11 +607,11 @@ int __cdecl LB_UpdateIncludedColumns(LeaderboardDef *param_1)
   memset(g_includedColumnsPtr,0,0x50);
   iVar2 = 0;
   iVar7 = 0;
-  if (0 < param_1->columnCount) {
+  if (0 < lbDef->columnCount) {
     lVar3 = 0;
     ppcVar6 = g_includedColumnsPtr;
     do {
-      iVar1 = *(int *)((longlong)&param_1->columns->id + lVar3);
+      iVar1 = *(int *)((longlong)&lbDef->columns->id + lVar3);
       if (iVar1 < 0xf0) {
         pacVar5 = g_includedColumns + iVar2;
         if (pacVar5 == (char (*) [64])0x0) {
@@ -624,11 +627,11 @@ int __cdecl LB_UpdateIncludedColumns(LeaderboardDef *param_1)
       }
       iVar7 = iVar7 + 1;
       lVar3 = lVar3 + 0x38;
-    } while (iVar7 < param_1->columnCount);
+    } while (iVar7 < lbDef->columnCount);
     if (9 < iVar2) goto LAB_14241ce56;
   }
   iVar7 = 0;
-  if (0 < param_1->sourceLbWidth) {
+  if (0 < lbDef->sourceLbWidth) {
     pcVar4 = local_128;
     ppcVar6 = g_includedColumnsPtr + iVar2;
     do {
@@ -649,7 +652,7 @@ int __cdecl LB_UpdateIncludedColumns(LeaderboardDef *param_1)
       }
       iVar7 = iVar7 + 1;
       pcVar4 = pcVar4 + 1;
-    } while (iVar7 < param_1->sourceLbWidth);
+    } while (iVar7 < lbDef->sourceLbWidth);
   }
 LAB_14241ce56:
   if (iVar2 == 10) {
@@ -674,22 +677,23 @@ void __cdecl Stats_TestComplete(void)
 
 {
   taskCompleteResults tVar1;
-  uint uVar2;
-  LeaderboardDef *pLVar3;
-  int iVar4;
+  uint numIncludedColumns;
+  LeaderboardDef *pLVar2;
+  int iVar3;
   
-  pLVar3 = LB_LoadDef("LB_GB_KILLS_AT",false);
-  if (pLVar3 != (LeaderboardDef *)0x0) {
+  pLVar2 = LB_LoadDef("LB_GB_KILLS_AT",false);
+  if (pLVar2 != (LeaderboardDef *)0x0) {
     if (g_testTask == DW_WRITE_STATS) {
       tVar1 = dwWriteStatsComplete(&g_statsTask);
       if (tVar1 == TASK_COMPLETE) {
         g_statsTask.data = &lbGlob.leaderboard;
-        uVar2 = LB_UpdateIncludedColumns(lbGlob.leaderboard.lbDef);
-        iVar4 = 150000;
+        numIncludedColumns = LB_UpdateIncludedColumns(lbGlob.leaderboard.lbDef);
+        iVar3 = 150000;
         if (lbGlob.leaderboard.isPlatformOnly != false) {
-          iVar4 = 130000;
+          iVar3 = 130000;
         }
-        dwReadStatsByRank(&g_statsTask,iVar4 + pLVar3->id,1,0x1e,g_includedColumnsPtr,uVar2);
+        dwReadStatsByRank(&g_statsTask,iVar3 + pLVar2->id,1,0x1e,g_includedColumnsPtr,
+                          numIncludedColumns);
         g_testTask = DW_READ_STATS;
         return;
       }
@@ -697,11 +701,11 @@ void __cdecl Stats_TestComplete(void)
     else if (g_testTask == DW_READ_STATS) {
       tVar1 = dwReadStatsComplete(&g_statsTask);
       if (tVar1 == TASK_COMPLETE) {
-        iVar4 = 150000;
+        iVar3 = 150000;
         if (lbGlob.leaderboard.isPlatformOnly != false) {
-          iVar4 = 130000;
+          iVar3 = 130000;
         }
-        dwDeleteStats(&g_statsTask,iVar4 + pLVar3->id);
+        dwDeleteStats(&g_statsTask,iVar3 + pLVar2->id);
         g_testTask = DW_DELETE_STATS;
         return;
       }
@@ -731,20 +735,20 @@ LAB_14241ee49:
 
 // 142419220  LB_CompareXUserStatsRowRanks  (leaderboard/com_leaderboard.cpp:693)
 
-int __cdecl LB_CompareXUserStatsRowRanks(void *param_1,void *param_2)
+int __cdecl LB_CompareXUserStatsRowRanks(void *r1,void *r2)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   
-  if (param_1 == (void *)0x0) {
+  if (r1 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x2b9,ASSERT_TYPE_ASSERT,"(r1)","%s");
   }
-  if (param_2 != (void *)0x0) {
-    uVar1 = *(ulonglong *)((longlong)param_1 + 0x40);
-    uVar2 = *(ulonglong *)((longlong)param_2 + 0x40);
+  if (r2 != (void *)0x0) {
+    uVar1 = *(ulonglong *)((longlong)r1 + 0x40);
+    uVar2 = *(ulonglong *)((longlong)r2 + 0x40);
     if (uVar1 == 0) {
       if (uVar2 != 0) {
         return 1;
@@ -775,58 +779,58 @@ int __cdecl LB_CompareXUserStatsRowRanks(void *param_1,void *param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl LB_GetByRank(Leaderboard *param_1,LocalClientNum_t param_2,uint param_3)
+bool __cdecl LB_GetByRank(Leaderboard *lb,LocalClientNum_t localClientNum,uint topRank)
 
 {
   bdRemoteTask *pbVar1;
   bool bVar2;
   int iVar3;
-  uint uVar4;
-  taskCompleteResults tVar5;
-  overlappedTask *poVar6;
+  uint numIncludedColumns;
+  taskCompleteResults tVar4;
+  overlappedTask *task;
   
-  if (param_1 == (Leaderboard *)0x0) {
+  if (lb == (Leaderboard *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x2d9,ASSERT_TYPE_ASSERT,"(lb)","%s");
   }
-  if (param_1->lbDef == (LeaderboardDef *)0x0) {
+  if (lb->lbDef == (LeaderboardDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x2da,ASSERT_TYPE_ASSERT,"(lb->lbDef)","%s");
   }
-  if (param_1->isUpdating != false) {
+  if (lb->isUpdating != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x2db,ASSERT_TYPE_ASSERT,"(!lb->isUpdating)","%s");
   }
-  iVar3 = CL_Mgr_GetControllerFromClient(param_2);
+  iVar3 = CL_Mgr_GetControllerFromClient(localClientNum);
   bVar2 = Live_IsUserSignedInToDemonware(iVar3);
   if (bVar2) {
-    iVar3 = CL_Mgr_GetControllerFromClient(param_2);
-    poVar6 = TaskManager_GetOpenTaskSlot(&lbGlob.tasks,iVar3,2);
-    if (poVar6 == (overlappedTask *)0x0) {
+    iVar3 = CL_Mgr_GetControllerFromClient(localClientNum);
+    task = TaskManager_GetOpenTaskSlot(&lbGlob.tasks,iVar3,2);
+    if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                          0x2e3,ASSERT_TYPE_ASSERT,"(ov != 0)","%s");
     }
     Com_DPrintf(0x16,"getting starting at rank %i\n");
-    poVar6->data = param_1;
-    uVar4 = LB_UpdateIncludedColumns(lbGlob.leaderboard.lbDef);
+    task->data = lb;
+    numIncludedColumns = LB_UpdateIncludedColumns(lbGlob.leaderboard.lbDef);
     iVar3 = 150000;
     if (lbGlob.leaderboard.isPlatformOnly != false) {
       iVar3 = 130000;
     }
-    dwReadStatsByRank(poVar6,iVar3 + param_1->lbDef->id,param_3,(lb_maxrows->current).unsignedInt,
-                      g_includedColumnsPtr,uVar4);
-    tVar5 = dwGetTaskStatus(poVar6);
-    if (tVar5 == TASK_NOTCOMPLETE) {
-      pbVar1 = (poVar6->u).remoteTask.m_ptr;
+    dwReadStatsByRank(task,iVar3 + lb->lbDef->id,topRank,(lb_maxrows->current).unsignedInt,
+                      g_includedColumnsPtr,numIncludedColumns);
+    tVar4 = dwGetTaskStatus(task);
+    if (tVar4 == TASK_NOTCOMPLETE) {
+      pbVar1 = (task->u).remoteTask.m_ptr;
       (**(code **)(pbVar1->_padding_ + 0x10))(pbVar1,0x41a00000);
       return true;
     }
     Com_PrintError(0x16,"dwReadStatsByRank() failed.\n");
-    TaskManager_ClearTask(poVar6);
+    TaskManager_ClearTask(task);
   }
   return false;
 }
@@ -839,59 +843,60 @@ bool __cdecl LB_GetByRank(Leaderboard *param_1,LocalClientNum_t param_2,uint par
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl LB_GetByPlayer(Leaderboard *param_1,LocalClientNum_t param_2)
+bool __cdecl LB_GetByPlayer(Leaderboard *lb,LocalClientNum_t localClientNum)
 
 {
   bdRemoteTask *pbVar1;
   bool bVar2;
   int iVar3;
-  uint uVar4;
-  taskCompleteResults tVar5;
-  overlappedTask *poVar6;
+  uint numIncludedColumns;
+  taskCompleteResults tVar4;
+  overlappedTask *task;
   ulong64 local_res8;
   
-  if (param_1 == (Leaderboard *)0x0) {
+  if (lb == (Leaderboard *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x2fb,ASSERT_TYPE_ASSERT,"(lb)","%s");
   }
-  if (param_1->lbDef == (LeaderboardDef *)0x0) {
+  if (lb->lbDef == (LeaderboardDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x2fc,ASSERT_TYPE_ASSERT,"(lb->lbDef)","%s");
   }
-  if (param_1->isUpdating != false) {
+  if (lb->isUpdating != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x2fd,ASSERT_TYPE_ASSERT,"(!lb->isUpdating)","%s");
   }
-  iVar3 = CL_Mgr_GetControllerFromClient(param_2);
+  iVar3 = CL_Mgr_GetControllerFromClient(localClientNum);
   bVar2 = Live_IsUserSignedInToDemonware(iVar3);
   if (bVar2) {
-    iVar3 = CL_Mgr_GetControllerFromClient(param_2);
+    iVar3 = CL_Mgr_GetControllerFromClient(localClientNum);
     bVar2 = dwGetOnlineUserID(iVar3,&local_res8);
     if (bVar2) {
-      iVar3 = CL_Mgr_GetControllerFromClient(param_2);
-      poVar6 = TaskManager_GetOpenTaskSlot(&lbGlob.tasks,iVar3,1);
-      if (poVar6 == (overlappedTask *)0x0) {
+      iVar3 = CL_Mgr_GetControllerFromClient(localClientNum);
+      task = TaskManager_GetOpenTaskSlot(&lbGlob.tasks,iVar3,1);
+      if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                            0x30d,ASSERT_TYPE_ASSERT,"(ov != 0)","%s");
       }
-      poVar6->data = param_1;
-      uVar4 = LB_UpdateIncludedColumns(lbGlob.leaderboard.lbDef);
+      task->data = lb;
+      numIncludedColumns = LB_UpdateIncludedColumns(lbGlob.leaderboard.lbDef);
       iVar3 = 150000;
       if (lbGlob.leaderboard.isPlatformOnly != false) {
         iVar3 = 130000;
       }
-      dwReadStatsByUser(poVar6,iVar3 + param_1->lbDef->id,local_res8,g_includedColumnsPtr,uVar4);
-      tVar5 = dwGetTaskStatus(poVar6);
-      if (tVar5 != TASK_NOTCOMPLETE) {
+      dwReadStatsByUser(task,iVar3 + lb->lbDef->id,local_res8,g_includedColumnsPtr,
+                        numIncludedColumns);
+      tVar4 = dwGetTaskStatus(task);
+      if (tVar4 != TASK_NOTCOMPLETE) {
         Com_PrintError(0x16,"dwReadStatsByUser() failed.\n");
-        TaskManager_ClearTask(poVar6);
+        TaskManager_ClearTask(task);
         return false;
       }
-      pbVar1 = (poVar6->u).remoteTask.m_ptr;
+      pbVar1 = (task->u).remoteTask.m_ptr;
       (**(code **)(pbVar1->_padding_ + 0x10))(pbVar1,0x41a00000);
       return true;
     }
@@ -908,53 +913,54 @@ bool __cdecl LB_GetByPlayer(Leaderboard *param_1,LocalClientNum_t param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl LB_GetStatsByXuids(int param_1,Leaderboard *param_2,ulong64 *param_3,uint param_4)
+bool __cdecl LB_GetStatsByXuids(int controllerIndex,Leaderboard *lb,ulong64 *users,uint userIndex)
 
 {
   bdRemoteTask *pbVar1;
-  uint uVar2;
-  taskCompleteResults tVar3;
-  overlappedTask *poVar4;
-  int iVar5;
+  uint numIncludedColumns;
+  taskCompleteResults tVar2;
+  overlappedTask *task;
+  int iVar3;
   
-  if (param_2 == (Leaderboard *)0x0) {
+  if (lb == (Leaderboard *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x323,ASSERT_TYPE_ASSERT,"(lb)","%s");
   }
-  if (param_2->isUpdating != false) {
+  if (lb->isUpdating != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x324,ASSERT_TYPE_ASSERT,"(!lb->isUpdating)","%s");
   }
-  if (param_4 == 0) {
+  if (userIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x326,ASSERT_TYPE_ASSERT,"( ( userIndex > 0 ) )","( userIndex ) = %i");
   }
-  poVar4 = TaskManager_GetOpenTaskSlot(&lbGlob.tasks,param_1,0);
-  if (poVar4 == (overlappedTask *)0x0) {
+  task = TaskManager_GetOpenTaskSlot(&lbGlob.tasks,controllerIndex,0);
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x329,ASSERT_TYPE_ASSERT,"(ov != 0)","%s");
   }
-  poVar4->data = param_2;
-  uVar2 = LB_UpdateIncludedColumns(lbGlob.leaderboard.lbDef);
-  iVar5 = 150000;
+  task->data = lb;
+  numIncludedColumns = LB_UpdateIncludedColumns(lbGlob.leaderboard.lbDef);
+  iVar3 = 150000;
   if (lbGlob.leaderboard.isPlatformOnly != false) {
-    iVar5 = 130000;
+    iVar3 = 130000;
   }
-  dwReadStatsForUsers(poVar4,iVar5 + param_2->lbDef->id,param_3,param_4,g_includedColumnsPtr,uVar2);
-  tVar3 = dwGetTaskStatus(poVar4);
-  if (tVar3 == TASK_NOTCOMPLETE) {
-    pbVar1 = (poVar4->u).remoteTask.m_ptr;
+  dwReadStatsForUsers(task,iVar3 + lb->lbDef->id,users,userIndex,g_includedColumnsPtr,
+                      numIncludedColumns);
+  tVar2 = dwGetTaskStatus(task);
+  if (tVar2 == TASK_NOTCOMPLETE) {
+    pbVar1 = (task->u).remoteTask.m_ptr;
     (**(code **)(pbVar1->_padding_ + 0x10))(pbVar1,0x41a00000);
   }
   else {
     Com_PrintError(0x16,"dwReadStatsForUsers() failed.\n");
-    TaskManager_ClearTask(poVar4);
+    TaskManager_ClearTask(task);
   }
-  return tVar3 == TASK_NOTCOMPLETE;
+  return tVar2 == TASK_NOTCOMPLETE;
 }
 
 
@@ -964,19 +970,19 @@ bool __cdecl LB_GetStatsByXuids(int param_1,Leaderboard *param_2,ulong64 *param_
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl LB_GetFriends(Leaderboard *param_1,LocalClientNum_t param_2)
+bool __cdecl LB_GetFriends(Leaderboard *lb,LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
+  uint friendIndex;
   uint uVar2;
-  uint uVar3;
-  int iVar4;
-  FriendStatus FVar5;
-  Online_Friends *pOVar6;
+  int friendIndex_00;
+  FriendStatus FVar3;
+  Online_Friends *pOVar4;
   XUID this;
-  ulong64 uVar7;
-  uint uVar8;
-  uint uVar9;
+  ulong64 uVar5;
+  uint userIndex;
+  uint sortedIndex;
   undefined1 auStackY_6c8 [32];
   uint local_698 [2];
   DWFriend *local_690;
@@ -985,66 +991,66 @@ bool __cdecl LB_GetFriends(Leaderboard *param_1,LocalClientNum_t param_2)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_6c8;
-  if (param_1 == (Leaderboard *)0x0) {
+  if (lb == (Leaderboard *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x33f,ASSERT_TYPE_ASSERT,"(lb)","%s");
   }
-  if (param_1->isUpdating != false) {
+  if (lb->isUpdating != false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x340,ASSERT_TYPE_ASSERT,"(!lb->isUpdating)","%s");
   }
-  uVar2 = CL_Mgr_GetControllerFromClient(param_2);
-  bVar1 = Live_IsUserSignedInToDemonware(uVar2);
+  friendIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  bVar1 = Live_IsUserSignedInToDemonware(friendIndex);
   if (bVar1) {
-    bVar1 = dwGetOnlineUserID(uVar2,local_688);
+    bVar1 = dwGetOnlineUserID(friendIndex,local_688);
     if (bVar1) {
-      uVar8 = 1;
+      userIndex = 1;
       local_678[0] = local_688[0];
-      if (param_1->isPlatformOnly == false) {
+      if (lb->isPlatformOnly == false) {
         local_690 = (DWFriend *)0x0;
-        pOVar6 = Online_Friends::GetInstance();
-        bVar1 = Online_Friends::Crossplay_GetFriends(pOVar6,uVar2,&local_690,local_698);
-        if ((bVar1) && (uVar3 = uVar8, local_698[0] != 0)) {
+        pOVar4 = Online_Friends::GetInstance();
+        bVar1 = Online_Friends::Crossplay_GetFriends(pOVar4,friendIndex,&local_690,local_698);
+        if ((bVar1) && (uVar2 = userIndex, local_698[0] != 0)) {
           do {
-            uVar8 = uVar3;
-            if (199 < uVar3) break;
-            uVar7 = XUID::GetUniversalId(&local_690[uVar3 - 1].xuid);
-            uVar8 = uVar3 + 1;
-            local_678[uVar3] = uVar7;
-            bVar1 = uVar3 < local_698[0];
-            uVar3 = uVar8;
+            userIndex = uVar2;
+            if (199 < uVar2) break;
+            uVar5 = XUID::GetUniversalId(&local_690[uVar2 - 1].xuid);
+            userIndex = uVar2 + 1;
+            local_678[uVar2] = uVar5;
+            bVar1 = uVar2 < local_698[0];
+            uVar2 = userIndex;
           } while (bVar1);
         }
       }
       else {
-        pOVar6 = Online_Friends::GetInstance();
-        uVar3 = Online_Friends::GetNumFriends(pOVar6,uVar2);
-        uVar9 = 0;
-        if (uVar3 != 0) {
+        pOVar4 = Online_Friends::GetInstance();
+        uVar2 = Online_Friends::GetNumFriends(pOVar4,friendIndex);
+        sortedIndex = 0;
+        if (uVar2 != 0) {
           do {
-            if (199 < uVar8) break;
-            pOVar6 = Online_Friends::GetInstance();
-            iVar4 = Online_Friends::GetSortedFriendByIndex(pOVar6,uVar2,uVar9);
-            if (iVar4 != -1) {
-              pOVar6 = Online_Friends::GetInstance();
-              FVar5 = Online_Friends::GetStatus(pOVar6,uVar2,iVar4);
-              if (1 < FVar5 - FRIEND_STATUS_REQUEST_PENDING) {
-                pOVar6 = Online_Friends::GetInstance();
-                this = Online_Friends::GetUserId(pOVar6,(int)&local_690,uVar2);
-                uVar7 = XUID::GetUniversalId(this.m_id);
-                local_678[uVar8] = uVar7;
-                if (uVar7 != 0) {
-                  uVar8 = uVar8 + 1;
+            if (199 < userIndex) break;
+            pOVar4 = Online_Friends::GetInstance();
+            friendIndex_00 = Online_Friends::GetSortedFriendByIndex(pOVar4,friendIndex,sortedIndex);
+            if (friendIndex_00 != -1) {
+              pOVar4 = Online_Friends::GetInstance();
+              FVar3 = Online_Friends::GetStatus(pOVar4,friendIndex,friendIndex_00);
+              if (1 < FVar3 - FRIEND_STATUS_REQUEST_PENDING) {
+                pOVar4 = Online_Friends::GetInstance();
+                this = Online_Friends::GetUserId(pOVar4,(int)&local_690,friendIndex);
+                uVar5 = XUID::GetUniversalId(this.m_id);
+                local_678[userIndex] = uVar5;
+                if (uVar5 != 0) {
+                  userIndex = userIndex + 1;
                 }
               }
             }
-            uVar9 = uVar9 + 1;
-          } while (uVar9 < uVar3);
+            sortedIndex = sortedIndex + 1;
+          } while (sortedIndex < uVar2);
         }
       }
-      bVar1 = LB_GetStatsByXuids(uVar2,param_1,local_678,uVar8);
+      bVar1 = LB_GetStatsByXuids(friendIndex,lb,local_678,userIndex);
       return bVar1;
     }
     Com_PrintError(0x16,"dwGetOnlineUserID() failed.\n");
@@ -1055,27 +1061,27 @@ bool __cdecl LB_GetFriends(Leaderboard *param_1,LocalClientNum_t param_2)
 
 // 14241CB70  LB_SortXUserStatsByRank  (leaderboard/com_leaderboard.cpp:982)
 
-void __cdecl LB_SortXUserStatsByRank(LeaderBoardResult<LeaderBoardRow<10>,200> *param_1)
+void __cdecl LB_SortXUserStatsByRank(LeaderBoardResult<LeaderBoardRow<10>,200> *stats)
 
 {
   uint uVar1;
   ulonglong uVar2;
   
-  qsort(param_1,(ulonglong)param_1->numResults,0xd0,LB_CompareXUserStatsRowRanks);
+  qsort(stats,(ulonglong)stats->numResults,0xd0,LB_CompareXUserStatsRowRanks);
   uVar2 = 0;
-  if (param_1->numResults == 0) {
-    param_1->numResults = 0;
-    param_1->displayableRows = 0;
+  if (stats->numResults == 0) {
+    stats->numResults = 0;
+    stats->displayableRows = 0;
     return;
   }
   do {
     uVar1 = (uint)uVar2;
-    if (*(longlong *)&param_1->m_leaderBoardEntries[uVar2].field_0x28 == 0) break;
+    if (*(longlong *)&stats->m_leaderBoardEntries[uVar2].field_0x28 == 0) break;
     uVar1 = uVar1 + 1;
     uVar2 = (ulonglong)uVar1;
-  } while (uVar1 < param_1->numResults);
-  param_1->displayableRows = uVar1;
-  param_1->numResults = uVar1;
+  } while (uVar1 < stats->numResults);
+  stats->displayableRows = uVar1;
+  stats->numResults = uVar1;
   return;
 }
 
@@ -1083,7 +1089,7 @@ void __cdecl LB_SortXUserStatsByRank(LeaderBoardResult<LeaderBoardRow<10>,200> *
 // 14241E460  LB_VR_SetLocalRatings  (leaderboard/com_leaderboard.cpp:1058)
 
 void __cdecl
-LB_VR_SetLocalRatings(LeaderboardDef *param_1,LeaderBoardResult<LeaderBoardRow<10>,200> *param_2)
+LB_VR_SetLocalRatings(LeaderboardDef *lbDef,LeaderBoardResult<LeaderBoardRow<10>,200> *stats)
 
 {
   int iVar1;
@@ -1099,14 +1105,14 @@ LB_VR_SetLocalRatings(LeaderboardDef *param_1,LeaderBoardResult<LeaderBoardRow<1
   longlong lVar11;
   uint uVar12;
   
-  if (param_1 == (LeaderboardDef *)0x0) {
+  if (lbDef == (LeaderboardDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x423,ASSERT_TYPE_ASSERT,"(lbDef)","%s");
   }
-  iVar1 = param_1->rankColIdY;
-  if (param_1->id == param_1->sourceLbId) {
-    iVar2 = param_1->rankColIdX;
+  iVar1 = lbDef->rankColIdY;
+  if (lbDef->id == lbDef->sourceLbId) {
+    iVar2 = lbDef->rankColIdX;
     if ((iVar2 == 0) && (iVar1 == 0)) {
       Com_PrintError(0x16,
                      "LB_VR_SetCustomRank failed VirtualLeaderboardDef is missing ranking information for leaderboard %s\n"
@@ -1114,13 +1120,13 @@ LB_VR_SetLocalRatings(LeaderboardDef *param_1,LeaderBoardResult<LeaderBoardRow<1
       return;
     }
     uVar12 = 0;
-    if (param_2->numResults != 0) {
+    if (stats->numResults != 0) {
       do {
         uVar9 = 0;
         lVar5 = 0;
         lVar10 = 0;
-        if (0 < param_1->columnCount) {
-          piVar6 = &param_1->columns->id;
+        if (0 < lbDef->columnCount) {
+          piVar6 = &lbDef->columns->id;
           lVar11 = lVar5;
           do {
             iVar8 = *piVar6;
@@ -1136,7 +1142,7 @@ LB_VR_SetLocalRatings(LeaderboardDef *param_1,LeaderBoardResult<LeaderBoardRow<1
             }
             uVar9 = uVar4;
             lVar11 = lVar5;
-          } while (lVar10 < param_1->columnCount);
+          } while (lVar10 < lbDef->columnCount);
           if (9 < uVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp"
@@ -1152,8 +1158,8 @@ LB_VR_SetLocalRatings(LeaderboardDef *param_1,LeaderBoardResult<LeaderBoardRow<1
           uVar9 = 0;
           lVar10 = 0;
           lVar11 = 0;
-          if (0 < param_1->columnCount) {
-            piVar6 = &param_1->columns->id;
+          if (0 < lbDef->columnCount) {
+            piVar6 = &lbDef->columns->id;
             lVar7 = lVar10;
             do {
               iVar8 = *piVar6;
@@ -1169,7 +1175,7 @@ LB_VR_SetLocalRatings(LeaderboardDef *param_1,LeaderBoardResult<LeaderBoardRow<1
               }
               uVar9 = uVar4;
               lVar7 = lVar10;
-            } while (lVar11 < param_1->columnCount);
+            } while (lVar11 < lbDef->columnCount);
             if (9 < uVar9) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp"
@@ -1180,18 +1186,18 @@ LB_VR_SetLocalRatings(LeaderboardDef *param_1,LeaderBoardResult<LeaderBoardRow<1
                                 );
             }
           }
-          iVar3 = param_2->m_leaderBoardEntries[uVar12].m_columns[lVar10];
+          iVar3 = stats->m_leaderBoardEntries[uVar12].m_columns[lVar10];
           iVar8 = 1;
           if (iVar3 != 0) {
             iVar8 = iVar3;
           }
         }
         uVar9 = uVar12 + 1;
-        *(ulonglong *)&param_2->m_leaderBoardEntries[uVar12].field_0x40 =
-             ~((ulonglong)(longlong)(param_2->m_leaderBoardEntries[uVar12].m_columns[lVar5] * 1000)
-              / (ulonglong)(longlong)iVar8);
+        *(ulonglong *)&stats->m_leaderBoardEntries[uVar12].field_0x40 =
+             ~((ulonglong)(longlong)(stats->m_leaderBoardEntries[uVar12].m_columns[lVar5] * 1000) /
+              (ulonglong)(longlong)iVar8);
         uVar12 = uVar9;
-      } while (uVar9 < param_2->numResults);
+      } while (uVar9 < stats->numResults);
     }
   }
   return;
@@ -1207,11 +1213,11 @@ void __cdecl LB_UploadPlayersCmd(void)
   dvar_t *pdVar1;
   bool bVar2;
   bool bVar3;
-  uint uVar4;
+  uint controllerIndex;
   
-  uVar4 = 0;
+  controllerIndex = 0;
   do {
-    bVar2 = Live_IsSignedIn(uVar4);
+    bVar2 = Live_IsSignedIn(controllerIndex);
     pdVar1 = DVARBOOL_onlinegame;
     if (bVar2) {
       if (DVARBOOL_onlinegame == (dvar_t *)0x0) {
@@ -1223,14 +1229,14 @@ void __cdecl LB_UploadPlayersCmd(void)
       Dvar_CheckFrontendServerThread(DVARBOOL_onlinegame);
       bVar2 = (pdVar1->current).enabled;
       Dvar_SetBool_Internal(DVARBOOL_onlinegame,true);
-      bVar3 = LB_UploadPlayerData(uVar4);
+      bVar3 = LB_UploadPlayerData(controllerIndex);
       if (!bVar3) {
         Com_PrintError(0x16,"%s\n");
       }
       Dvar_SetBool_Internal(DVARBOOL_onlinegame,bVar2);
     }
-    uVar4 = uVar4 + 1;
-  } while (uVar4 < 8);
+    controllerIndex = controllerIndex + 1;
+  } while (controllerIndex < 8);
   return;
 }
 
@@ -1241,7 +1247,7 @@ void __cdecl LB_UploadPlayersCmd(void)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LB_OnGetGamertagsComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl LB_OnGetGamertagsComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   IAsyncInfo *pIVar1;
@@ -1251,9 +1257,9 @@ void __cdecl LB_OnGetGamertagsComplete(GenericTask *param_1,eTaskManagerTaskStat
   longlong *plVar5;
   bool bVar6;
   int iVar7;
-  LocalClientNum_t LVar8;
-  ulonglong uVar9;
-  String *pSVar10;
+  LocalClientNum_t localClient;
+  ulonglong uVar8;
+  String *string;
   uint local_res10 [2];
   longlong *local_res18;
   longlong *local_res20;
@@ -1268,12 +1274,12 @@ void __cdecl LB_OnGetGamertagsComplete(GenericTask *param_1,eTaskManagerTaskStat
   String *local_48;
   
   local_60 = 0xfffffffffffffffe;
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x4b1,ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  pIVar1 = param_1->m_asyncInfo;
+  pIVar1 = pTask->m_asyncInfo;
   local_70 = (longlong *)0x0;
   if ((pIVar1 != (IAsyncInfo *)0x0) &&
      (iVar7 = (**(code **)*pIVar1)
@@ -1291,16 +1297,16 @@ void __cdecl LB_OnGetGamertagsComplete(GenericTask *param_1,eTaskManagerTaskStat
     local_80 = plVar5;
     (**(code **)(*plVar5 + 0x10))(plVar5);
   }
-  pvVar2 = param_1->m_appData;
+  pvVar2 = pTask->m_appData;
   local_78 = pvVar2;
   if (pvVar2 == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x4b4,ASSERT_TYPE_ASSERT,"(lb)","%s");
   }
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"======================= GetUserProfilesAsync Completed\n");
-    uVar9 = 0;
+    uVar8 = 0;
     local_res18 = (longlong *)0x0;
     iVar7 = (**(code **)(*plVar5 + 0x40))(plVar5,&local_res18);
     plVar3 = local_res18;
@@ -1330,9 +1336,9 @@ void __cdecl LB_OnGetGamertagsComplete(GenericTask *param_1,eTaskManagerTaskStat
     Com_Printf(0x19,"Get Gamertags complete success with %d results.\n");
     if ((local_res10[0] != 0) && (*(longlong *)((longlong)pvVar2 + 0xa368) != 0)) {
       while( true ) {
-        if (local_res10[0] <= (uint)uVar9) break;
+        if (local_res10[0] <= (uint)uVar8) break;
         local_res20 = (longlong *)0x0;
-        iVar7 = (**(code **)(*plVar3 + 0x30))(plVar3,uVar9,&local_res20);
+        iVar7 = (**(code **)(*plVar3 + 0x30))(plVar3,uVar8,&local_res20);
         plVar4 = local_res20;
         if (iVar7 < 0) {
                     /* WARNING: Subroutine does not return */
@@ -1358,30 +1364,30 @@ void __cdecl LB_OnGetGamertagsComplete(GenericTask *param_1,eTaskManagerTaskStat
                     /* WARNING: Subroutine does not return */
           __abi_WinRTraiseException(iVar7);
         }
-        pSVar10 = (String *)0x0;
+        string = (String *)0x0;
         if ((local_88 != (longlong *)0x0) &&
-           (iVar7 = __Platform_WindowsDuplicateString(local_88,&local_68), pSVar10 = local_68,
+           (iVar7 = __Platform_WindowsDuplicateString(local_88,&local_68), string = local_68,
            iVar7 < 0)) {
                     /* WARNING: Subroutine does not return */
           __abi_WinRTraiseException(iVar7);
         }
         __Platform_WindowsDeleteString(local_88);
-        local_48 = pSVar10;
+        local_48 = string;
         ConvertStringGamertagToDisplayableBuffer
-                  (pSVar10,(char *)(uVar9 * 0xd0 + 0x48 + (longlong)pvVar2),0x41);
-        __Platform_WindowsDeleteString(pSVar10);
+                  (string,(char *)(uVar8 * 0xd0 + 0x48 + (longlong)pvVar2),0x41);
+        __Platform_WindowsDeleteString(string);
         (**(code **)(*plVar4 + 0x10))(plVar4);
-        uVar9 = (ulonglong)((uint)uVar9 + 1);
+        uVar8 = (ulonglong)((uint)uVar8 + 1);
       }
     }
     (**(code **)(*plVar3 + 0x10))(plVar3);
   }
-  else if (param_2 - TASKSTATE_ERROR < 2) {
+  else if (taskState - TASKSTATE_ERROR < 2) {
     Com_PrintError(0x19,"Error getting Gamertags!\n");
   }
   *(undefined1 *)((longlong)pvVar2 + 0xa379) = 0;
-  LVar8 = CL_Mgr_GetClientFromController(param_1->m_controllerIndex);
-  bVar6 = LUI_BeginEvent(LVar8,"leaderboard_fetch_complete",LUI_luaVM);
+  localClient = CL_Mgr_GetClientFromController(pTask->m_controllerIndex);
+  bVar6 = LUI_BeginEvent(localClient,"leaderboard_fetch_complete",LUI_luaVM);
   if (bVar6) {
     LUI_EndEvent(LUI_luaVM);
   }
@@ -1434,28 +1440,28 @@ undefined * `LB_OnGetGamertagsComplete'::__l1::catch_13(void)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl LB_GetDisplayableGamertags(Leaderboard *param_1,int param_2)
+bool __cdecl LB_GetDisplayableGamertags(Leaderboard *lb,int controllerIndex)
 
 {
   longlong *plVar1;
   IAsyncInfo *pIVar2;
   IAsyncInfo *pIVar3;
   bool bVar4;
+  int __hrArg;
   int iVar5;
-  int iVar6;
-  XboxLiveContext *pXVar7;
-  XUID XVar8;
+  XboxLiveContext *pXVar6;
+  XUID xuid;
   char *_Source;
   Vector<Platform::String__,std::equal_to<Platform::String__>,1> *this;
-  ulong64 uVar9;
-  VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *pVVar10;
+  ulong64 platformId;
+  VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *pVVar7;
   TaskManager *this_00;
-  XUID *pXVar11;
-  longlong lVar12;
-  ulonglong uVar13;
-  uint uVar14;
-  uint uVar15;
-  uint uVar16;
+  XUID *pXVar8;
+  longlong lVar9;
+  ulonglong uVar10;
+  uint uVar11;
+  uint uVar12;
+  uint uVar13;
   undefined1 auStackY_788 [32];
   longlong *local_758;
   VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *local_750;
@@ -1480,42 +1486,42 @@ bool __cdecl LB_GetDisplayableGamertags(Leaderboard *param_1,int param_2)
   
   local_6d0 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStackY_788;
-  local_758 = (longlong *)CONCAT44(local_758._4_4_,param_2);
-  pXVar11 = local_678;
-  lVar12 = 200;
-  local_6e8 = param_1;
+  local_758 = (longlong *)CONCAT44(local_758._4_4_,controllerIndex);
+  pXVar8 = local_678;
+  lVar9 = 200;
+  local_6e8 = lb;
   do {
-    XUID::XUID(pXVar11);
-    pXVar11 = pXVar11 + 1;
-    lVar12 = lVar12 + -1;
-  } while (lVar12 != 0);
-  if (param_1 == (Leaderboard *)0x0) {
+    XUID::XUID(pXVar8);
+    pXVar8 = pXVar8 + 1;
+    lVar9 = lVar9 + -1;
+  } while (lVar9 != 0);
+  if (lb == (Leaderboard *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x4eb,ASSERT_TYPE_ASSERT,"(lb)","%s");
   }
-  if ((((param_1->userStats).numResults != 0) && (param_1->isUpdating != true)) &&
-     (param_1->lbDef != (LeaderboardDef *)0x0)) {
-    pXVar7 = Live_GetUsersXboxLiveContext(param_2);
-    local_6e0 = pXVar7;
-    local_6c8 = pXVar7;
-    if (pXVar7 != (XboxLiveContext *)0x0) {
-      (**(code **)(*(longlong *)pXVar7 + 8))(pXVar7);
-      (**(code **)(*(longlong *)pXVar7 + 0x10))(pXVar7);
+  if ((((lb->userStats).numResults != 0) && (lb->isUpdating != true)) &&
+     (lb->lbDef != (LeaderboardDef *)0x0)) {
+    pXVar6 = Live_GetUsersXboxLiveContext(controllerIndex);
+    local_6e0 = pXVar6;
+    local_6c8 = pXVar6;
+    if (pXVar6 != (XboxLiveContext *)0x0) {
+      (**(code **)(*(longlong *)pXVar6 + 8))(pXVar6);
+      (**(code **)(*(longlong *)pXVar6 + 0x10))(pXVar6);
       Com_DPrintf(0x16,"Getting Xbox One platform Display Names for leaderboards.\n");
-      uVar14 = 0;
-      uVar15 = 0;
-      uVar16 = uVar14;
-      if (0 < (int)(param_1->userStats).numResults) {
+      uVar11 = 0;
+      uVar12 = 0;
+      uVar13 = uVar11;
+      if (0 < (int)(lb->userStats).numResults) {
         do {
-          uVar15 = uVar14 + 1;
-          XVar8 = XUID::FromUniversalId((ulong64)local_6c0);
-          XUID::operator=(local_678 + (int)uVar14,(XUID *)XVar8.m_id);
+          uVar12 = uVar11 + 1;
+          xuid = XUID::FromUniversalId((ulong64)local_6c0);
+          XUID::operator=(local_678 + (int)uVar11,(XUID *)xuid.m_id);
           _Source = UI_SafeTranslateString("MENU/DOWNLOADING");
-          strncpy(&(param_1->userStats).m_leaderBoardEntries[(int)uVar16].field_0x48,_Source,0x40);
-          uVar16 = uVar16 + 1;
-          uVar14 = uVar15;
-        } while ((int)uVar16 < (int)(param_1->userStats).numResults);
+          strncpy(&(lb->userStats).m_leaderBoardEntries[(int)uVar13].field_0x48,_Source,0x40);
+          uVar13 = uVar13 + 1;
+          uVar11 = uVar12;
+        } while ((int)uVar13 < (int)(lb->userStats).numResults);
       }
       local_6f0 = Platform::Details::Heap::Allocate(0x68,0x90);
       this = Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::
@@ -1540,29 +1546,29 @@ bool __cdecl LB_GetDisplayableGamertags(Leaderboard *param_1,int param_2)
       local_738.m_timeoutInSeconds = 0;
       local_690.m_localTaskId = 0;
       local_690.m_task = (GenericTask *)0x0;
-      if (0 < (int)uVar15) {
-        pXVar11 = local_678;
-        uVar13 = (ulonglong)uVar15;
+      if (0 < (int)uVar12) {
+        pXVar8 = local_678;
+        uVar10 = (ulonglong)uVar12;
         do {
           local_748 = (String *)0x0;
-          uVar9 = XUID::GetPlatformIdFromXuid((XUID)pXVar11->m_id);
-          ConvertPlatformIdToPlatformString(uVar9,&local_748);
+          platformId = XUID::GetPlatformIdFromXuid((XUID)pXVar8->m_id);
+          ConvertPlatformIdToPlatformString(platformId,&local_748);
           Platform::Collections::Vector<Platform::String_^,std::equal_to<Platform::String_^>,1>::
           [Windows::Foundation::Collections::IVector<Platform::String_^>]::Append(this,local_748);
           __Platform_WindowsDeleteString(local_748);
-          pXVar11 = pXVar11 + 1;
-          uVar13 = uVar13 - 1;
-        } while (uVar13 != 0);
+          pXVar8 = pXVar8 + 1;
+          uVar10 = uVar10 - 1;
+        } while (uVar10 != 0);
       }
-      param_1->isUpdating = true;
-      iVar6 = (int)local_758;
+      lb->isUpdating = true;
+      iVar5 = (int)local_758;
       Com_Printf(0x19,"Calling GetUserProfilesAsync for %d XUIDs on controller %d\n");
       local_758 = (longlong *)0x0;
-      iVar5 = (**(code **)(*(longlong *)pXVar7 + 0x38))(pXVar7,&local_758);
+      __hrArg = (**(code **)(*(longlong *)pXVar6 + 0x38))(pXVar6,&local_758);
       plVar1 = local_758;
-      if (iVar5 < 0) {
+      if (__hrArg < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar5);
+        __abi_WinRTraiseException(__hrArg);
       }
       if (local_758 != (longlong *)0x0) {
         (**(code **)(*local_758 + 8))();
@@ -1578,24 +1584,24 @@ bool __cdecl LB_GetDisplayableGamertags(Leaderboard *param_1,int param_2)
       if (plVar1 != (longlong *)0x0) {
         (**(code **)(*plVar1 + 0x10))(plVar1);
       }
-      local_738.m_controllerIndex = iVar6;
+      local_738.m_controllerIndex = iVar5;
       local_738.m_onCompletionCallback = LB_OnGetGamertagsComplete;
       local_750 = Platform::Details::Heap::Allocate(0x58,0x70);
-      pVVar10 = Platform::Collections::
-                VectorView<Platform::String_^,std::equal_to<Platform::String_^>,1>::
-                VectorView<Platform::String__,std::equal_to<Platform::String__>,1>
-                          (local_750,&this->m_ctr,&this->m_vec);
-      local_750 = pVVar10;
-      if (pVVar10 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
-        (**(code **)(pVVar10->_padding_ + 8))(pVVar10);
-        (**(code **)(pVVar10->_padding_ + 0x10))(pVVar10);
+      pVVar7 = Platform::Collections::
+               VectorView<Platform::String_^,std::equal_to<Platform::String_^>,1>::
+               VectorView<Platform::String__,std::equal_to<Platform::String__>,1>
+                         (local_750,&this->m_ctr,&this->m_vec);
+      local_750 = pVVar7;
+      if (pVVar7 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
+        (**(code **)(pVVar7->_padding_ + 8))(pVVar7);
+        (**(code **)(pVVar7->_padding_ + 0x10))(pVVar7);
       }
       local_740 = (longlong *)0x0;
-      local_6a8 = pVVar10;
-      iVar6 = (**(code **)(*plVar1 + 0x38))(plVar1,pVVar10,&local_740);
-      if (iVar6 < 0) {
+      local_6a8 = pVVar7;
+      iVar5 = (**(code **)(*plVar1 + 0x38))(plVar1,pVVar7,&local_740);
+      if (iVar5 < 0) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar6);
+        __abi_WinRTraiseException(iVar5);
       }
       local_750 = (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)local_740;
       if (local_740 != (longlong *)0x0) {
@@ -1607,11 +1613,11 @@ bool __cdecl LB_GetDisplayableGamertags(Leaderboard *param_1,int param_2)
       local_6a0 = &local_750->_padding_;
       local_6f8 = (IAsyncInfo *)0x0;
       if ((local_750 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0)
-         && (iVar6 = (*(code *)**(undefined8 **)local_750)
+         && (iVar5 = (*(code *)**(undefined8 **)local_750)
                                (local_750,&__uuidof__AUIAsyncInfo_Foundation_Windows__,&local_6f8),
-            iVar6 < 0)) {
+            iVar5 < 0)) {
                     /* WARNING: Subroutine does not return */
-        __abi_WinRTraiseException(iVar6);
+        __abi_WinRTraiseException(iVar5);
       }
       pIVar2 = local_6f8;
       pIVar3 = local_738.m_asyncInfo;
@@ -1632,10 +1638,10 @@ bool __cdecl LB_GetDisplayableGamertags(Leaderboard *param_1,int param_2)
       if (local_750 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
         (**(code **)(local_750->_padding_ + 0x10))(local_750);
       }
-      if (pVVar10 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
-        (**(code **)(pVVar10->_padding_ + 0x10))(pVVar10);
+      if (pVVar7 != (VectorView<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
+        (**(code **)(pVVar7->_padding_ + 0x10))(pVVar7);
       }
-      local_738.m_appData = param_1;
+      local_738.m_appData = lb;
       this_00 = TaskManager::GetInstance();
       bVar4 = TaskManager::CreateTask(this_00,&local_738,&local_690);
       if (!bVar4) {
@@ -1643,7 +1649,7 @@ bool __cdecl LB_GetDisplayableGamertags(Leaderboard *param_1,int param_2)
         Com_Printf(0x19,
                    "======================= TaskManager::GetInstance().CreateTask GetUserProfilesAsync Error.\n"
                   );
-        param_1->isUpdating = false;
+        lb->isUpdating = false;
       }
       (**(code **)(*plVar1 + 0x10))(plVar1);
       local_738.m_onCompletionCallback =
@@ -1659,10 +1665,10 @@ bool __cdecl LB_GetDisplayableGamertags(Leaderboard *param_1,int param_2)
       if (local_738.m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
         LOCK();
         plVar1 = &(local_738.m_remoteDemonwareTask.m_ptr)->_padding_;
-        lVar12 = *plVar1;
+        lVar9 = *plVar1;
         *(int *)plVar1 = (int)*plVar1 + -1;
         UNLOCK();
-        if ((int)lVar12 == 1) {
+        if ((int)lVar9 == 1) {
           if (local_738.m_remoteDemonwareTask.m_ptr != (bdRemoteTask *)0x0) {
             (**(code **)(local_738.m_remoteDemonwareTask.m_ptr)->_padding_)
                       (local_738.m_remoteDemonwareTask.m_ptr,1);
@@ -1676,11 +1682,11 @@ bool __cdecl LB_GetDisplayableGamertags(Leaderboard *param_1,int param_2)
       if (this != (Vector<Platform::String__,std::equal_to<Platform::String__>,1> *)0x0) {
         (**(code **)(this->_padding_ + 0x10))(this);
       }
-      (**(code **)(*(longlong *)pXVar7 + 0x10))(pXVar7);
+      (**(code **)(*(longlong *)pXVar6 + 0x10))(pXVar6);
       return true;
     }
     Com_Printf(0x19,"Live_GetUsersXboxLiveContext when controller %d has no LiveContext!\n");
-    param_1->isUpdating = false;
+    lb->isUpdating = false;
   }
   return false;
 }
@@ -1714,143 +1720,141 @@ undefined * `LB_GetDisplayableGamertags'::__l1::catch_20(undefined8 param_1,long
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-taskCompleteResults __cdecl LB_ReadLeaderboardComplete(int param_1)
+taskCompleteResults __cdecl LB_ReadLeaderboardComplete(int slot)
 
 {
-  overlappedTask *poVar1;
-  Leaderboard *pLVar2;
-  LeaderboardDef *pLVar3;
-  bool bVar4;
-  taskCompleteResults tVar5;
-  int iVar6;
-  LocalClientNum_t LVar7;
+  overlappedTask *task;
+  Leaderboard *lb;
+  LeaderboardDef *lbDef;
+  bool bVar1;
+  taskCompleteResults tVar2;
+  int iVar3;
+  LocalClientNum_t LVar4;
+  ulonglong uVar5;
+  ulong64 *puVar6;
+  uint uVar7;
   ulonglong uVar8;
-  ulong64 *puVar9;
-  uint uVar10;
-  ulonglong uVar11;
-  uint uVar12;
+  uint uVar9;
   ulong64 local_res10;
   
-  poVar1 = lbGlob.tasks.tasks + param_1;
-  if (0x1f < (uint)param_1) {
+  task = lbGlob.tasks.tasks + slot;
+  if (0x1f < (uint)slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x553,ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 32 )",
                        "slot doesn\'t index MAX_OVERLAPPED_TASKS_PER_SET\n\t%i not in [0, %i)");
   }
-  if (lbGlob.tasks.tasks[param_1].active == false) {
+  if (lbGlob.tasks.tasks[slot].active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x554,ASSERT_TYPE_ASSERT,"(readStatsOverlappedIO->active)","%s");
   }
-  if (2 < (uint)lbGlob.tasks.tasks[param_1].type) {
+  if (2 < (uint)lbGlob.tasks.tasks[slot].type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x557,ASSERT_TYPE_ASSERT,
                        "(readStatsOverlappedIO->type == LB_TASK_READLB || readStatsOverlappedIO->type == LB_TASK_READLB_BYPLAYER || readStatsOverlappedIO->type == LB_TASK_READLB_BYRANK)"
                        ,"%s");
   }
-  if (lbGlob.tasks.tasks[param_1].data == (void *)0x0) {
+  if (lbGlob.tasks.tasks[slot].data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x558,ASSERT_TYPE_ASSERT,"(readStatsOverlappedIO->data)","%s");
   }
-  pLVar2 = lbGlob.tasks.tasks[param_1].data;
-  bVar4 = pLVar2->isUpdating;
-  pLVar2->isUpdating = false;
-  tVar5 = dwReadStatsComplete(poVar1);
-  pLVar2->isUpdating = bVar4;
-  if (tVar5 != TASK_NOTCOMPLETE) {
-    pLVar2->forceRefresh = false;
-    pLVar2->isUpdating = false;
+  lb = lbGlob.tasks.tasks[slot].data;
+  bVar1 = lb->isUpdating;
+  lb->isUpdating = false;
+  tVar2 = dwReadStatsComplete(task);
+  lb->isUpdating = bVar1;
+  if (tVar2 != TASK_NOTCOMPLETE) {
+    lb->forceRefresh = false;
+    lb->isUpdating = false;
   }
-  if (tVar5 == TASK_COMPLETE) {
-    uVar11 = 0;
-    if (pLVar2->filter == 0) {
-      if (pLVar2->notSameFilter == false) goto LAB_14241c501;
-      if ((pLVar2->userStats).numResults == 0) {
-        if (lbGlob.tasks.tasks[param_1].type != 2) {
+  if (tVar2 == TASK_COMPLETE) {
+    uVar8 = 0;
+    if (lb->filter == 0) {
+      if (lb->notSameFilter == false) goto LAB_14241c501;
+      if ((lb->userStats).numResults == 0) {
+        if (lbGlob.tasks.tasks[slot].type != 2) {
           Com_DPrintf(0x16,"%s\n");
-          LVar7 = CL_Mgr_GetClientFromController((uint)lbGlob.tasks.tasks[param_1].controllerIndex);
-          bVar4 = LB_GetByRank(pLVar2,LVar7,1);
-          pLVar2->isUpdating = bVar4;
+          LVar4 = CL_Mgr_GetClientFromController((uint)lbGlob.tasks.tasks[slot].controllerIndex);
+          bVar1 = LB_GetByRank(lb,LVar4,1);
+          lb->isUpdating = bVar1;
         }
-        pLVar2->offset = 0;
+        lb->offset = 0;
       }
       else {
         if (lbGlob.leaderboard.lbDef != (LeaderboardDef *)0x0) {
-          LeaderBoardRow<10>::operator=
-                    (&lbGlob.leaderboard.playerStats,(LeaderBoardRow<10> *)pLVar2);
+          LeaderBoardRow<10>::operator=(&lbGlob.leaderboard.playerStats,(LeaderBoardRow<10> *)lb);
           lbGlob.leaderboard.playerStatsLeaderboardID = (lbGlob.leaderboard.lbDef)->id;
         }
-        iVar6 = Dvar_GetInt_Internal_DebugName
+        iVar3 = Dvar_GetInt_Internal_DebugName
                           (DVARINT_leaderboards_max_rank,"leaderboards_max_rank");
-        uVar8 = *(ulonglong *)&(pLVar2->userStats).m_leaderBoardEntries[0].field_0x40;
-        if ((ulonglong)(longlong)iVar6 < uVar8) {
-          pLVar2->offset = -1;
+        uVar5 = *(ulonglong *)&(lb->userStats).m_leaderBoardEntries[0].field_0x40;
+        if ((ulonglong)(longlong)iVar3 < uVar5) {
+          lb->offset = -1;
         }
         else {
-          pLVar2->offset = (int)uVar8 + -1;
+          lb->offset = (int)uVar5 + -1;
         }
       }
     }
-    else if (pLVar2->filter - 1U < 3) {
-      pLVar3 = pLVar2->lbDef;
-      if ((pLVar3->updateType == LBUPDATE_TYPE_VIRTUAL) && (pLVar3->id == pLVar3->sourceLbId)) {
-        LB_VR_SetLocalRatings(pLVar3,&pLVar2->userStats);
+    else if (lb->filter - 1U < 3) {
+      lbDef = lb->lbDef;
+      if ((lbDef->updateType == LBUPDATE_TYPE_VIRTUAL) && (lbDef->id == lbDef->sourceLbId)) {
+        LB_VR_SetLocalRatings(lbDef,&lb->userStats);
       }
-      LB_SortXUserStatsByRank(&pLVar2->userStats);
-      uVar8 = uVar11;
-      if ((pLVar2->userStats).numResults != 0) {
+      LB_SortXUserStatsByRank(&lb->userStats);
+      uVar5 = uVar8;
+      if ((lb->userStats).numResults != 0) {
         do {
-          uVar12 = (int)uVar8 + 1;
-          *(ulonglong *)&(pLVar2->userStats).m_leaderBoardEntries[uVar8].field_0x40 =
-               (ulonglong)uVar12;
-          uVar8 = (ulonglong)uVar12;
-        } while (uVar12 < (pLVar2->userStats).numResults);
+          uVar9 = (int)uVar5 + 1;
+          *(ulonglong *)&(lb->userStats).m_leaderBoardEntries[uVar5].field_0x40 = (ulonglong)uVar9;
+          uVar5 = (ulonglong)uVar9;
+        } while (uVar9 < (lb->userStats).numResults);
       }
     }
     else {
       Com_Printf(0x16,"Unknown filter type: %i\n");
     }
-    if (pLVar2->notSameFilter != false) {
-      bVar4 = dwGetOnlineUserID((uint)lbGlob.tasks.tasks[param_1].controllerIndex,&local_res10);
-      if ((bVar4) && (uVar12 = (pLVar2->userStats).numResults, uVar12 != 0)) {
-        puVar9 = (ulong64 *)&(pLVar2->userStats).m_leaderBoardEntries[0].field_0x28;
+    if (lb->notSameFilter != false) {
+      bVar1 = dwGetOnlineUserID((uint)lbGlob.tasks.tasks[slot].controllerIndex,&local_res10);
+      if ((bVar1) && (uVar9 = (lb->userStats).numResults, uVar9 != 0)) {
+        puVar6 = (ulong64 *)&(lb->userStats).m_leaderBoardEntries[0].field_0x28;
         do {
-          if (*puVar9 == local_res10) {
-            pLVar2->userRow = pLVar2->offset + (int)uVar11;
+          if (*puVar6 == local_res10) {
+            lb->userRow = lb->offset + (int)uVar8;
             goto LAB_14241c501;
           }
-          uVar10 = (int)uVar11 + 1;
-          uVar11 = (ulonglong)uVar10;
-          puVar9 = puVar9 + 0x1a;
-        } while (uVar10 < uVar12);
+          uVar7 = (int)uVar8 + 1;
+          uVar8 = (ulonglong)uVar7;
+          puVar6 = puVar6 + 0x1a;
+        } while (uVar7 < uVar9);
       }
-      pLVar2->userRow = -1;
+      lb->userRow = -1;
     }
   }
-  else if (tVar5 == TASK_ERROR) {
-    (pLVar2->userStats).numResults = 0;
-    (pLVar2->userStats).displayableRows = 0;
-    iVar6 = (**(code **)((lbGlob.tasks.tasks[param_1].u.remoteTask.m_ptr)->_padding_ + 8))();
-    if (iVar6 == 4) {
-      TaskManager_ClearTask(poVar1);
-      Live_DemonwareDisconnectCleanup((uint)lbGlob.tasks.tasks[param_1].controllerIndex);
+  else if (tVar2 == TASK_ERROR) {
+    (lb->userStats).numResults = 0;
+    (lb->userStats).displayableRows = 0;
+    iVar3 = (**(code **)((lbGlob.tasks.tasks[slot].u.remoteTask.m_ptr)->_padding_ + 8))();
+    if (iVar3 == 4) {
+      TaskManager_ClearTask(task);
+      Live_DemonwareDisconnectCleanup((uint)lbGlob.tasks.tasks[slot].controllerIndex);
     }
   }
-  else if (tVar5 == TASK_NOTCOMPLETE) goto LAB_14241c509;
+  else if (tVar2 == TASK_NOTCOMPLETE) goto LAB_14241c509;
 LAB_14241c501:
-  TaskManager_ClearTask(poVar1);
+  TaskManager_ClearTask(task);
 LAB_14241c509:
-  if ((tVar5 == TASK_COMPLETE) && (pLVar2->isUpdating == false)) {
-    LVar7 = CL_Mgr_GetClientFromController((uint)lbGlob.tasks.tasks[param_1].controllerIndex);
-    bVar4 = LUI_BeginEvent(LVar7,"leaderboard_fetch_complete",LUI_luaVM);
-    if (bVar4) {
+  if ((tVar2 == TASK_COMPLETE) && (lb->isUpdating == false)) {
+    LVar4 = CL_Mgr_GetClientFromController((uint)lbGlob.tasks.tasks[slot].controllerIndex);
+    bVar1 = LUI_BeginEvent(LVar4,"leaderboard_fetch_complete",LUI_luaVM);
+    if (bVar1) {
       LUI_EndEvent(LUI_luaVM);
     }
   }
-  return tVar5;
+  return tVar2;
 }
 
 
@@ -1859,70 +1863,70 @@ LAB_14241c509:
 /* WARNING: Type propagation algorithm not settling */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl LB_ReadLeaderboardToCacheComplete(int param_1)
+taskCompleteResults __cdecl LB_ReadLeaderboardToCacheComplete(int slot)
 
 {
-  overlappedTask *poVar1;
-  int *piVar2;
-  taskCompleteResults tVar3;
-  uint uVar4;
-  longlong *plVar5;
-  int iVar6;
-  longlong *plVar7;
-  longlong lVar8;
+  overlappedTask *task;
+  int *piVar1;
+  taskCompleteResults tVar2;
+  uint uVar3;
+  longlong *plVar4;
+  int iVar5;
+  longlong *plVar6;
+  longlong lVar7;
   
-  poVar1 = lbGlob.tasks.tasks + param_1;
-  if (0x1f < (uint)param_1) {
+  task = lbGlob.tasks.tasks + slot;
+  if (0x1f < (uint)slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x5e8,ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 32 )",
                        "slot doesn\'t index MAX_OVERLAPPED_TASKS_PER_SET\n\t%i not in [0, %i)");
   }
-  if (lbGlob.tasks.tasks[param_1].active == false) {
+  if (lbGlob.tasks.tasks[slot].active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x5e9,ASSERT_TYPE_ASSERT,"(readStatsOverlappedIO->active)","%s");
   }
-  if (lbGlob.tasks.tasks[param_1].type != 3) {
+  if (lbGlob.tasks.tasks[slot].type != 3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x5ea,ASSERT_TYPE_ASSERT,
                        "(readStatsOverlappedIO->type == LB_TASK_READLB_CACHE)","%s");
   }
-  if (lbGlob.tasks.tasks[param_1].data != (void *)0x0) {
-    tVar3 = dwReadStatsByLeaderboardIDsComplete(poVar1);
-    if (tVar3 == TASK_COMPLETE) {
-      plVar7 = lbGlob.tasks.tasks[param_1].data;
-      uVar4 = bdRemoteTask::getNumResults(lbGlob.tasks.tasks[param_1].u.remoteTask.m_ptr);
-      lVar8 = (longlong)(int)uVar4;
-      if (0 < (int)uVar4) {
-        plVar5 = plVar7 + 0x26;
+  if (lbGlob.tasks.tasks[slot].data != (void *)0x0) {
+    tVar2 = dwReadStatsByLeaderboardIDsComplete(task);
+    if (tVar2 == TASK_COMPLETE) {
+      plVar6 = lbGlob.tasks.tasks[slot].data;
+      uVar3 = bdRemoteTask::getNumResults(lbGlob.tasks.tasks[slot].u.remoteTask.m_ptr);
+      lVar7 = (longlong)(int)uVar3;
+      if (0 < (int)uVar3) {
+        plVar4 = plVar6 + 0x26;
         do {
-          plVar7 = plVar7 + 7;
-          if (*(int *)(*plVar5 + 0x14) == 0x197) {
-            *(undefined4 *)(*plVar7 + 0x20) = *(undefined4 *)(*plVar5 + 0x10);
+          plVar6 = plVar6 + 7;
+          if (*(int *)(*plVar4 + 0x14) == 0x197) {
+            *(undefined4 *)(*plVar6 + 0x20) = *(undefined4 *)(*plVar4 + 0x10);
           }
-          plVar5 = plVar5 + 1;
-          lVar8 = lVar8 + -1;
-        } while (lVar8 != 0);
+          plVar4 = plVar4 + 1;
+          lVar7 = lVar7 + -1;
+        } while (lVar7 != 0);
       }
     }
-    else if (tVar3 == TASK_ERROR) {
-      piVar2 = lbGlob.tasks.tasks[param_1].data;
+    else if (tVar2 == TASK_ERROR) {
+      piVar1 = lbGlob.tasks.tasks[slot].data;
       Com_DPrintf(0x16,"Failed to cache leaderboards for controllerIndex: %i\n");
-      iVar6 = 0;
-      if (0 < *piVar2) {
+      iVar5 = 0;
+      if (0 < *piVar1) {
         do {
           Com_DPrintf(0x16,"LB: %i\n");
-          iVar6 = iVar6 + 1;
-        } while (iVar6 < *piVar2);
+          iVar5 = iVar5 + 1;
+        } while (iVar5 < *piVar1);
       }
     }
-    else if (tVar3 == TASK_NOTCOMPLETE) {
+    else if (tVar2 == TASK_NOTCOMPLETE) {
       return TASK_NOTCOMPLETE;
     }
-    TaskManager_ClearTask(poVar1);
-    return tVar3;
+    TaskManager_ClearTask(task);
+    return tVar2;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",0x5eb,
@@ -1953,7 +1957,7 @@ taskCompleteResults __cdecl LB_ReadLeaderboardToCacheComplete(int param_1)
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
 bool __cdecl
-LB_UpdateLeaderboard(LocalClientNum_t param_1,int param_2,int param_3,int param_4,bool param_5)
+LB_UpdateLeaderboard(LocalClientNum_t localClientNum,int filter,int from,int to,bool isPlatformOnly)
 
 {
   char *pcVar1;
@@ -1961,16 +1965,16 @@ LB_UpdateLeaderboard(LocalClientNum_t param_1,int param_2,int param_3,int param_
   bool bVar3;
   bool bVar4;
   int iVar5;
+  int controllerIndex;
   int iVar6;
-  int iVar7;
-  ulong64 uVar8;
-  char *pcVar9;
-  ulonglong uVar10;
-  longlong lVar11;
-  PartyData *pPVar12;
+  ulong64 uVar7;
+  char *pcVar8;
+  ulonglong uVar9;
+  longlong lVar10;
+  PartyData *pPVar11;
   XUID *this;
-  uchar *puVar13;
-  bool bVar14;
+  uchar *puVar12;
+  bool bVar13;
   undefined1 auStackY_6b8 [32];
   ulong64 local_680;
   ulong64 local_678 [200];
@@ -1980,55 +1984,54 @@ LB_UpdateLeaderboard(LocalClientNum_t param_1,int param_2,int param_3,int param_
   if ((lbGlob.leaderboard.isUpdating) || (lbGlob.leaderboard.lbDef == (LeaderboardDef *)0x0)) {
     return false;
   }
-  if ((lbGlob.leaderboard.filter == param_2) && (currLbId == (lbGlob.leaderboard.lbDef)->id)) {
-    pcVar9 = currLbName;
+  if ((lbGlob.leaderboard.filter == filter) && (currLbId == (lbGlob.leaderboard.lbDef)->id)) {
+    pcVar8 = currLbName;
     if ((lbGlob.leaderboard.lbDef)->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
     }
-    lVar11 = 0x40;
+    lVar10 = 0x40;
     do {
-      pcVar1 = pcVar9 + (longlong)((lbGlob.leaderboard.lbDef)->name + -0x1544d19e0);
-      cVar2 = *pcVar9;
-      pcVar9 = pcVar9 + 1;
-      if (lVar11 == 0) break;
+      pcVar1 = pcVar8 + (longlong)((lbGlob.leaderboard.lbDef)->name + -0x1544d19e0);
+      cVar2 = *pcVar8;
+      pcVar8 = pcVar8 + 1;
+      if (lVar10 == 0) break;
       if (*pcVar1 != cVar2) goto LAB_14241d083;
-      lVar11 = lVar11 + -1;
+      lVar10 = lVar10 + -1;
     } while (*pcVar1 != '\0');
-    bVar14 = false;
+    bVar13 = false;
   }
   else {
 LAB_14241d083:
-    bVar14 = true;
+    bVar13 = true;
   }
   iVar5 = Sys_Milliseconds();
-  uVar10 = 0;
-  if (bVar14 != false) {
+  uVar9 = 0;
+  if (bVar13 != false) {
     bVar4 = false;
     goto LAB_14241d111;
   }
-  if (param_4 < param_3) {
+  if (to < from) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x45c,ASSERT_TYPE_ASSERT,"(from <= to)","%s");
   }
   if (lbGlob.leaderboard.filter == 0) {
     if (lbGlob.leaderboard.userStats.numResults == 0) goto LAB_14241d10f;
-    if (param_3 < lbGlob.leaderboard.offset) {
-      lbGlob.leaderboard.offset = param_4 - (lb_maxrows->current).integer;
+    if (from < lbGlob.leaderboard.offset) {
+      lbGlob.leaderboard.offset = to - (lb_maxrows->current).integer;
       bVar4 = true;
       if (lbGlob.leaderboard.offset < 0) {
         lbGlob.leaderboard.offset = 0;
       }
     }
     else {
-      if (param_4 <=
-          (int)((lbGlob.leaderboard.userStats.numResults - 1) + lbGlob.leaderboard.offset))
+      if (to <= (int)((lbGlob.leaderboard.userStats.numResults - 1) + lbGlob.leaderboard.offset))
       goto LAB_14241d10f;
       bVar4 = true;
-      lbGlob.leaderboard.offset = param_3;
-      if (param_3 < 0) {
+      lbGlob.leaderboard.offset = from;
+      if (from < 0) {
         lbGlob.leaderboard.offset = 0;
       }
     }
@@ -2039,32 +2042,32 @@ LAB_14241d10f:
     bVar4 = false;
   }
 LAB_14241d111:
-  if ((((lbGlob.leaderboard.forceRefresh == false) && (bVar14 == false)) && (!bVar4)) &&
+  if ((((lbGlob.leaderboard.forceRefresh == false) && (bVar13 == false)) && (!bVar4)) &&
      (((lb_minrefresh->current).integer == 0 ||
        iVar5 - lbGlob.leaderboard.lastUpdate < (lb_minrefresh->current).integer * 1000 &&
-      (lbGlob.leaderboard.isPlatformOnly == param_5)))) {
+      (lbGlob.leaderboard.isPlatformOnly == isPlatformOnly)))) {
     return true;
   }
   lbGlob.leaderboard.userStats.numResults = 0;
   lbGlob.leaderboard.userStats.displayableRows = 0;
   currLbId = (lbGlob.leaderboard.lbDef)->id;
   Core_strcpy(currLbName,0x40,(lbGlob.leaderboard.lbDef)->name);
-  lbGlob.leaderboard.isPlatformOnly = param_5;
-  lbGlob.leaderboard.filter = param_2;
-  if (param_2 == 0) {
-    if (bVar14 == false) {
-      bVar4 = LB_GetByRank(&lbGlob.leaderboard,param_1,lbGlob.leaderboard.offset + 1);
+  lbGlob.leaderboard.isPlatformOnly = isPlatformOnly;
+  lbGlob.leaderboard.filter = filter;
+  if (filter == 0) {
+    if (bVar13 == false) {
+      bVar4 = LB_GetByRank(&lbGlob.leaderboard,localClientNum,lbGlob.leaderboard.offset + 1);
     }
     else {
-      bVar4 = LB_GetByPlayer(&lbGlob.leaderboard,param_1);
+      bVar4 = LB_GetByPlayer(&lbGlob.leaderboard,localClientNum);
     }
     goto LAB_14241d408;
   }
-  if (param_2 == 1) {
-    bVar4 = LB_GetFriends(&lbGlob.leaderboard,param_1);
+  if (filter == 1) {
+    bVar4 = LB_GetFriends(&lbGlob.leaderboard,localClientNum);
     goto LAB_14241d408;
   }
-  if (param_2 == 2) {
+  if (filter == 2) {
     if (lbGlob.leaderboard.isUpdating != false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
@@ -2074,7 +2077,7 @@ LAB_14241d111:
     bVar4 = lbGlob.leaderboard.isUpdating;
     goto LAB_14241d408;
   }
-  if (param_2 != 3) {
+  if (filter != 3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x651,ASSERT_TYPE_ASSERT,"","Unknown filter type: %i\n");
@@ -2084,46 +2087,46 @@ LAB_14241d111:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x399,ASSERT_TYPE_ASSERT,"(!lb->isUpdating)","%s");
   }
-  iVar6 = CL_Mgr_GetControllerFromClient(param_1);
-  bVar3 = Live_IsUserSignedInToDemonware(iVar6);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  bVar3 = Live_IsUserSignedInToDemonware(controllerIndex);
   bVar4 = false;
   if (!bVar3) goto LAB_14241d408;
-  bVar4 = dwGetOnlineUserID(iVar6,&local_680);
+  bVar4 = dwGetOnlineUserID(controllerIndex,&local_680);
   if (!bVar4) {
     Com_PrintError(0x16,"dwGetOnlineUserID() failed.\n");
     bVar4 = false;
     goto LAB_14241d408;
   }
-  pPVar12 = &g_partyData;
-  iVar7 = Party_InParty(&g_partyData);
-  if ((iVar7 != 0) ||
+  pPVar11 = &g_partyData;
+  iVar6 = Party_InParty(&g_partyData);
+  if ((iVar6 != 0) ||
      ((bVar4 = Lobby_IsInRunningLobby(), bVar4 &&
-      (pPVar12 = Lobby_GetPartyData(), pPVar12 != (PartyData *)0x0)))) {
-    puVar13 = &pPVar12->partyMembers[0].status;
-    lVar11 = 200;
-    this = &pPVar12->partyMembers[0].playerUID;
+      (pPVar11 = Lobby_GetPartyData(), pPVar11 != (PartyData *)0x0)))) {
+    puVar12 = &pPVar11->partyMembers[0].status;
+    lVar10 = 200;
+    this = &pPVar11->partyMembers[0].playerUID;
     do {
-      if (1 < *puVar13) {
-        uVar8 = XUID::GetUniversalId(this);
-        local_678[uVar10] = uVar8;
-        uVar10 = (ulonglong)((int)uVar10 + 1);
+      if (1 < *puVar12) {
+        uVar7 = XUID::GetUniversalId(this);
+        local_678[uVar9] = uVar7;
+        uVar9 = (ulonglong)((int)uVar9 + 1);
       }
       this = this + 0x3f;
-      puVar13 = puVar13 + 0x1f8;
-      lVar11 = lVar11 + -1;
-    } while (lVar11 != 0);
-    if ((int)uVar10 == 0) goto LAB_14241d35c;
+      puVar12 = puVar12 + 0x1f8;
+      lVar10 = lVar10 + -1;
+    } while (lVar10 != 0);
+    if ((int)uVar9 == 0) goto LAB_14241d35c;
   }
   else {
 LAB_14241d35c:
-    uVar10 = 1;
+    uVar9 = 1;
     local_678[0] = local_680;
   }
-  bVar4 = LB_GetStatsByXuids(iVar6,&lbGlob.leaderboard,local_678,(uint)uVar10);
+  bVar4 = LB_GetStatsByXuids(controllerIndex,&lbGlob.leaderboard,local_678,(uint)uVar9);
 LAB_14241d408:
   lbGlob.leaderboard.isUpdating = bVar4;
   if (lbGlob.leaderboard.isUpdating != false) {
-    lbGlob.leaderboard.notSameFilter = bVar14;
+    lbGlob.leaderboard.notSameFilter = bVar13;
     lbGlob.leaderboard.lastUpdate = iVar5;
   }
   return lbGlob.leaderboard.isUpdating;
@@ -2147,8 +2150,8 @@ void __cdecl LB_Init_Platform(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 bool __cdecl
-LB_CombineUpdate(int param_1,ulong64 param_2,LeaderboardDef *param_3,LeaderBoardRow<10> *param_4,
-                int param_5,int *param_6)
+LB_CombineUpdate(int localControllerIndex,ulong64 userID,LeaderboardDef *lbDef,
+                LeaderBoardRow<10> *lbRow,int trackType,int *uploadRows)
 
 {
   LocalClientNum_t LVar1;
@@ -2158,10 +2161,10 @@ LB_CombineUpdate(int param_1,ulong64 param_2,LeaderboardDef *param_3,LeaderBoard
   longlong lVar5;
   int iVar6;
   int iVar7;
-  LbAggType LVar8;
-  uint uVar9;
-  longlong lVar10;
-  int iVar11;
+  LbAggType aggType;
+  uint uVar8;
+  longlong lVar9;
+  int iVar10;
   undefined1 auStackY_98 [32];
   int local_68 [2];
   undefined8 uStack_60;
@@ -2171,11 +2174,11 @@ LB_CombineUpdate(int param_1,ulong64 param_2,LeaderboardDef *param_3,LeaderBoard
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_98;
-  LVar1 = CL_Mgr_GetClientFromController(param_1);
-  uVar9 = 0;
+  LVar1 = CL_Mgr_GetClientFromController(localControllerIndex);
+  uVar8 = 0;
   piVar3 = local_68 + 1;
   do {
-    uVar9 = uVar9 + 10;
+    uVar8 = uVar8 + 10;
     piVar3[-1] = 0x7fffffff;
     *piVar3 = 0x7fffffff;
     piVar3[1] = 0x7fffffff;
@@ -2187,27 +2190,27 @@ LB_CombineUpdate(int param_1,ulong64 param_2,LeaderboardDef *param_3,LeaderBoard
     piVar3[7] = 0x7fffffff;
     piVar3[8] = 0x7fffffff;
     piVar3 = piVar3 + 10;
-  } while (uVar9 < 10);
+  } while (uVar8 < 10);
   iVar6 = 0;
-  lVar10 = (longlong)(int)LVar1;
-  iVar11 = param_5 * 100 + param_3->id;
-  iVar2 = s_lbCacheStatsCount[lVar10];
+  lVar9 = (longlong)(int)LVar1;
+  iVar10 = trackType * 100 + lbDef->id;
+  iVar2 = s_lbCacheStatsCount[lVar9];
   if (0 < iVar2) {
     lVar4 = 0;
-    piVar3 = (int *)&s_lbCacheStats[lVar10][0].field_0x20;
+    piVar3 = (int *)&s_lbCacheStats[lVar9][0].field_0x20;
     do {
-      if (*piVar3 == iVar11) break;
+      if (*piVar3 == iVar10) break;
       iVar6 = iVar6 + 1;
       lVar4 = lVar4 + 1;
       piVar3 = piVar3 + 0x34;
     } while (lVar4 < iVar2);
   }
   if (iVar6 < iVar2) {
-    LVar8 = LBAGG_TYPE_MIN;
+    aggType = LBAGG_TYPE_MIN;
     do {
-      iVar2 = LB_MakeRow(param_1,param_3,param_4,LVar8,param_2);
-      if ((iVar2 != 0) && (lVar4 = (longlong)param_3->columnCount, 0 < lVar4)) {
-        piVar3 = &param_3->columns->id;
+      iVar2 = LB_MakeRow(localControllerIndex,lbDef,lbRow,aggType,userID);
+      if ((iVar2 != 0) && (lVar4 = (longlong)lbDef->columnCount, 0 < lVar4)) {
+        piVar3 = &lbDef->columns->id;
         do {
           iVar2 = *piVar3;
           if (0xfff9 < iVar2) {
@@ -2221,20 +2224,20 @@ LAB_14241909e:
             else if (iVar2 - 0xfffdU < 3) goto LAB_14241909e;
           }
           lVar5 = (longlong)iVar2;
-          iVar2 = param_4->m_columns[lVar5];
-          iVar7 = *(int *)(lVar5 * 4 + (lVar10 * 0x1e + (longlong)iVar6) * 0xd0 + 0x1544cd8b0);
+          iVar2 = lbRow->m_columns[lVar5];
+          iVar7 = *(int *)(lVar5 * 4 + (lVar9 * 0x1e + (longlong)iVar6) * 0xd0 + 0x1544cd8b0);
           if (iVar2 != 0x7fffffff) {
-            if (LVar8 == LBAGG_TYPE_MIN) {
+            if (aggType == LBAGG_TYPE_MIN) {
               if (iVar2 < iVar7) {
                 iVar7 = iVar2;
               }
             }
             else {
-              if (LVar8 != LBAGG_TYPE_MAX) {
-                if (LVar8 == LBAGG_TYPE_SUM) {
+              if (aggType != LBAGG_TYPE_MAX) {
+                if (aggType == LBAGG_TYPE_SUM) {
                   local_68[lVar5] = iVar7 + iVar2;
                 }
-                else if (LVar8 == LBAGG_TYPE_LAST) {
+                else if (aggType == LBAGG_TYPE_LAST) {
                   local_68[lVar5] = iVar2;
                 }
                 goto LAB_142419103;
@@ -2250,18 +2253,18 @@ LAB_142419103:
           lVar4 = lVar4 + -1;
         } while (lVar4 != 0);
       }
-      LVar8 = LVar8 + LBAGG_TYPE_MAX;
-    } while ((int)LVar8 < 4);
-    *(longlong *)&param_4->field_0x38 = (longlong)local_68[0];
+      aggType = aggType + LBAGG_TYPE_MAX;
+    } while ((int)aggType < 4);
+    *(longlong *)&lbRow->field_0x38 = (longlong)local_68[0];
     if ((longlong)local_68[0] != 0x7fffffff) {
-      *(ulonglong *)param_4->m_columns = CONCAT44(local_68[1],local_68[0]);
-      *(undefined8 *)(param_4->m_columns + 2) = uStack_60;
-      *(undefined8 *)(param_4->m_columns + 4) = uStack_58;
-      *(undefined8 *)(param_4->m_columns + 6) = uStack_50;
-      *(undefined8 *)(param_4->m_columns + 8) = local_48;
-      *(int *)&param_4->field_0x20 = iVar11;
-      *(undefined4 *)&param_4->field_0x30 = 0;
-      *param_6 = *param_6 + 1;
+      *(ulonglong *)lbRow->m_columns = CONCAT44(local_68[1],local_68[0]);
+      *(undefined8 *)(lbRow->m_columns + 2) = uStack_60;
+      *(undefined8 *)(lbRow->m_columns + 4) = uStack_58;
+      *(undefined8 *)(lbRow->m_columns + 6) = uStack_50;
+      *(undefined8 *)(lbRow->m_columns + 8) = local_48;
+      *(int *)&lbRow->field_0x20 = iVar10;
+      *(undefined4 *)&lbRow->field_0x30 = 0;
+      *uploadRows = *uploadRows + 1;
       return true;
     }
   }
@@ -2280,27 +2283,27 @@ LAB_142419103:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl LB_UploadPlayerData_Platform(int param_1)
+bool __cdecl LB_UploadPlayerData_Platform(int localControllerIndex)
 
 {
-  LeaderboardDef *pLVar1;
-  bool bVar2;
-  int iVar3;
-  LocalClientNum_t LVar4;
-  taskCompleteResults tVar5;
-  int *piVar6;
-  overlappedTask *poVar7;
-  int iVar8;
-  longlong lVar9;
-  bdStatsInfo **ppbVar10;
-  LeaderBoardRow<10> *pLVar11;
-  int iVar12;
-  uint uVar13;
-  uint uVar14;
-  ulonglong uVar15;
-  LbAggType LVar16;
-  bool *pbVar17;
-  bdWriteType *pbVar18;
+  LeaderboardDef *lbDef;
+  bool bVar1;
+  int iVar2;
+  LocalClientNum_t LVar3;
+  taskCompleteResults tVar4;
+  int *piVar5;
+  overlappedTask *task;
+  int iVar6;
+  longlong lVar7;
+  bdStatsInfo **ppbVar8;
+  LeaderBoardRow<10> *pLVar9;
+  int iVar10;
+  uint uVar11;
+  uint numStats;
+  ulonglong uVar12;
+  LbAggType aggType;
+  bool *pbVar13;
+  bdWriteType *pbVar14;
   undefined1 auStackY_a978 [32];
   uint local_a938;
   int local_a934;
@@ -2322,158 +2325,161 @@ bool __cdecl LB_UploadPlayerData_Platform(int param_1)
   _eh_vector_vbase_constructor_iterator_
             (local_a2b8,0xd0,200,LeaderBoardRow<10>::LeaderBoardRow<10>,
              LeaderBoardRow<10>::_vbase_destructor_);
-  if (7 < (uint)param_1) {
+  if (7 < (uint)localControllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x708,ASSERT_TYPE_ASSERT,
                        "(unsigned)( localControllerIndex ) < (unsigned)( 8 )",
                        "localControllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
   }
-  bVar2 = dwGetOnlineUserID(param_1,&local_a928);
-  if (bVar2) {
-    uVar14 = 0;
+  bVar1 = dwGetOnlineUserID(localControllerIndex,&local_a928);
+  if (bVar1) {
+    numStats = 0;
     local_a938 = 0;
-    iVar3 = CL_PlayerData_GetPrestigeMP(param_1);
+    iVar2 = CL_PlayerData_GetPrestigeMP(localControllerIndex);
     local_a92c = 0;
-    local_a920 = (longlong)iVar3;
+    local_a920 = (longlong)iVar2;
     if (0 < lbGlob.writeCount) {
       local_a910 = lbGlob.writeLeaderboards;
-      iVar3 = lbGlob.writeCount;
-      iVar12 = s_leaderboardToExcludeCount;
+      iVar2 = lbGlob.writeCount;
+      iVar10 = s_leaderboardToExcludeCount;
       do {
-        pLVar1 = *local_a910;
-        if (((s_ShouldExcludeLb != false) && (0 < iVar12)) && (iVar8 = 0, 0 < iVar12)) {
-          piVar6 = s_IdsOfLeaderboardToExclude;
+        lbDef = *local_a910;
+        if (((s_ShouldExcludeLb != false) && (0 < iVar10)) && (iVar6 = 0, 0 < iVar10)) {
+          piVar5 = s_IdsOfLeaderboardToExclude;
           do {
-            if (*piVar6 == pLVar1->id) goto LAB_14241d908;
-            iVar8 = iVar8 + 1;
-            piVar6 = piVar6 + 1;
-          } while (iVar8 < iVar12);
+            if (*piVar5 == lbDef->id) goto LAB_14241d908;
+            iVar6 = iVar6 + 1;
+            piVar5 = piVar5 + 1;
+          } while (iVar6 < iVar10);
         }
         local_a934 = 0;
         local_a930 = 1;
-        iVar8 = 0;
+        iVar6 = 0;
         local_a918 = &lbTrackTypes[0].prestige;
         do {
-          pbVar17 = local_a918;
-          uVar13 = local_a930;
-          iVar3 = local_a934;
-          if (((pLVar1->trackTypes & local_a930) != 0) &&
+          pbVar13 = local_a918;
+          uVar11 = local_a930;
+          iVar2 = local_a934;
+          if (((lbDef->trackTypes & local_a930) != 0) &&
              ((*local_a918 == false || (local_a920 != 0)))) {
-            bVar2 = false;
-            if (pLVar1->updateType != LBUPDATE_TYPE_VIRTUAL) {
-              if (pLVar1->updateType == LBUPDATE_TYPE_COMBINE) {
-                bVar2 = LB_CombineUpdate(param_1,local_a928,pLVar1,local_a2b8 + (int)uVar14,
-                                         local_a934,(int *)&local_a938);
-                uVar14 = local_a938;
-                if (bVar2) {
-                  LB_RowDebugPrint(param_1,local_a928,pLVar1,local_a2b8 + (int)(local_a938 - 1));
+            bVar1 = false;
+            if (lbDef->updateType != LBUPDATE_TYPE_VIRTUAL) {
+              if (lbDef->updateType == LBUPDATE_TYPE_COMBINE) {
+                bVar1 = LB_CombineUpdate(localControllerIndex,local_a928,lbDef,
+                                         local_a2b8 + (int)numStats,local_a934,(int *)&local_a938);
+                numStats = local_a938;
+                if (bVar1) {
+                  LB_RowDebugPrint(localControllerIndex,local_a928,lbDef,
+                                   local_a2b8 + (int)(local_a938 - 1));
                 }
               }
               else {
-                LVar16 = LBAGG_TYPE_MIN;
-                iVar12 = uVar14 - 1;
-                pbVar18 = WriteTypeMap;
+                aggType = LBAGG_TYPE_MIN;
+                iVar10 = numStats - 1;
+                pbVar14 = WriteTypeMap;
                 do {
-                  if (pLVar1->updateType == LBUPDATE_TYPE_NORMAL) {
-                    iVar3 = LB_MakeRow(param_1,pLVar1,local_a2b8 + (int)uVar14,LVar16,local_a928);
-                    if (iVar3 == 0) {
+                  if (lbDef->updateType == LBUPDATE_TYPE_NORMAL) {
+                    iVar2 = LB_MakeRow(localControllerIndex,lbDef,local_a2b8 + (int)numStats,aggType
+                                       ,local_a928);
+                    if (iVar2 == 0) {
 LAB_14241d796:
-                      bVar2 = false;
+                      bVar1 = false;
                     }
                     else {
-                      *(int *)&local_a2b8[(int)uVar14].field_0x20 = pLVar1->id + iVar8;
-                      *(bdWriteType *)&local_a2b8[(int)uVar14].field_0x30 = *pbVar18;
-                      uVar14 = uVar14 + 1;
-                      iVar12 = iVar12 + 1;
-                      bVar2 = true;
-                      local_a938 = uVar14;
+                      *(int *)&local_a2b8[(int)numStats].field_0x20 = lbDef->id + iVar6;
+                      *(bdWriteType *)&local_a2b8[(int)numStats].field_0x30 = *pbVar14;
+                      numStats = numStats + 1;
+                      iVar10 = iVar10 + 1;
+                      bVar1 = true;
+                      local_a938 = numStats;
 LAB_14241d88d:
-                      LB_RowDebugPrint(param_1,local_a928,pLVar1,local_a2b8 + iVar12);
+                      LB_RowDebugPrint(localControllerIndex,local_a928,lbDef,local_a2b8 + iVar10);
                     }
                   }
-                  else if (pLVar1->updateType == LBUPDATE_TYPE_RANK) {
-                    iVar3 = LB_MakeRow(param_1,pLVar1,local_a2b8 + (int)uVar14,LVar16,local_a928);
-                    if (iVar3 == 0) {
-                      bVar2 = false;
+                  else if (lbDef->updateType == LBUPDATE_TYPE_RANK) {
+                    iVar2 = LB_MakeRow(localControllerIndex,lbDef,local_a2b8 + (int)numStats,aggType
+                                       ,local_a928);
+                    if (iVar2 == 0) {
+                      bVar1 = false;
                     }
                     else {
-                      *(int *)&local_a2b8[(int)uVar14].field_0x20 = pLVar1->id + iVar8;
-                      *(bdWriteType *)&local_a2b8[(int)uVar14].field_0x30 = *pbVar18;
-                      LVar4 = CL_Mgr_GetClientFromController(param_1);
-                      lVar9 = 0;
-                      if (s_lbCacheStatsCount[(int)LVar4] < 1) goto LAB_14241d796;
-                      piVar6 = (int *)&s_lbCacheStats[(int)LVar4][0].field_0x20;
+                      *(int *)&local_a2b8[(int)numStats].field_0x20 = lbDef->id + iVar6;
+                      *(bdWriteType *)&local_a2b8[(int)numStats].field_0x30 = *pbVar14;
+                      LVar3 = CL_Mgr_GetClientFromController(localControllerIndex);
+                      lVar7 = 0;
+                      if (s_lbCacheStatsCount[(int)LVar3] < 1) goto LAB_14241d796;
+                      piVar5 = (int *)&s_lbCacheStats[(int)LVar3][0].field_0x20;
                       do {
-                        if (*piVar6 == *(int *)&local_a2b8[(int)uVar14].field_0x20) {
-                          if (*(longlong *)&local_a2b8[(int)uVar14].field_0x38 <=
-                              *(longlong *)&s_lbCacheStats[(int)LVar4][lVar9].field_0x38)
+                        if (*piVar5 == *(int *)&local_a2b8[(int)numStats].field_0x20) {
+                          if (*(longlong *)&local_a2b8[(int)numStats].field_0x38 <=
+                              *(longlong *)&s_lbCacheStats[(int)LVar3][lVar7].field_0x38)
                           goto LAB_14241d796;
-                          uVar14 = uVar14 + 1;
-                          iVar12 = iVar12 + 1;
-                          bVar2 = true;
-                          local_a938 = uVar14;
+                          numStats = numStats + 1;
+                          iVar10 = iVar10 + 1;
+                          bVar1 = true;
+                          local_a938 = numStats;
                           goto LAB_14241d88d;
                         }
-                        lVar9 = lVar9 + 1;
-                        piVar6 = piVar6 + 0x34;
-                      } while (lVar9 < s_lbCacheStatsCount[(int)LVar4]);
-                      bVar2 = false;
+                        lVar7 = lVar7 + 1;
+                        piVar5 = piVar5 + 0x34;
+                      } while (lVar7 < s_lbCacheStatsCount[(int)LVar3]);
+                      bVar1 = false;
                     }
                   }
-                  else if (bVar2) goto LAB_14241d88d;
-                  LVar16 = LVar16 + LBAGG_TYPE_MAX;
-                  pbVar18 = pbVar18 + 1;
-                  pbVar17 = local_a918;
-                  uVar13 = local_a930;
-                  iVar3 = local_a934;
-                } while ((int)LVar16 < 4);
+                  else if (bVar1) goto LAB_14241d88d;
+                  aggType = aggType + LBAGG_TYPE_MAX;
+                  pbVar14 = pbVar14 + 1;
+                  pbVar13 = local_a918;
+                  uVar11 = local_a930;
+                  iVar2 = local_a934;
+                } while ((int)aggType < 4);
               }
             }
           }
-          local_a934 = iVar3 + 1;
-          iVar8 = iVar8 + 100;
-          local_a930 = uVar13 << 1 | (uint)((int)uVar13 < 0);
-          local_a918 = pbVar17 + 0x10;
-          iVar3 = lbGlob.writeCount;
-          iVar12 = s_leaderboardToExcludeCount;
-        } while (iVar8 < 800);
+          local_a934 = iVar2 + 1;
+          iVar6 = iVar6 + 100;
+          local_a930 = uVar11 << 1 | (uint)((int)uVar11 < 0);
+          local_a918 = pbVar13 + 0x10;
+          iVar2 = lbGlob.writeCount;
+          iVar10 = s_leaderboardToExcludeCount;
+        } while (iVar6 < 800);
 LAB_14241d908:
         local_a92c = local_a92c + 1;
         local_a910 = local_a910 + 1;
-      } while (local_a92c < iVar3);
+      } while (local_a92c < iVar2);
     }
     s_ShouldExcludeLb = false;
     Com_DPrintf(0x16,"\nLeaderboard writes - General: %i.\n\n");
-    if ((int)uVar14 < 1) {
+    if ((int)numStats < 1) {
 LAB_14241da3b:
-      bVar2 = true;
+      bVar1 = true;
       goto LAB_14241d9ee;
     }
-    poVar7 = TaskManager_GetOpenTaskSlot(&lbGlob.tasks,param_1,4);
-    if (poVar7 != (overlappedTask *)0x0) {
-      if (0 < (int)uVar14) {
-        ppbVar10 = local_a8f8;
-        pLVar11 = local_a2b8;
-        uVar15 = (ulonglong)uVar14;
+    task = TaskManager_GetOpenTaskSlot(&lbGlob.tasks,localControllerIndex,4);
+    if (task != (overlappedTask *)0x0) {
+      if (0 < (int)numStats) {
+        ppbVar8 = local_a8f8;
+        pLVar9 = local_a2b8;
+        uVar12 = (ulonglong)numStats;
         do {
-          *ppbVar10 = (bdStatsInfo *)pLVar11;
-          pLVar11 = pLVar11 + 1;
-          ppbVar10 = ppbVar10 + 1;
-          uVar15 = uVar15 - 1;
-        } while (uVar15 != 0);
+          *ppbVar8 = (bdStatsInfo *)pLVar9;
+          pLVar9 = pLVar9 + 1;
+          ppbVar8 = ppbVar8 + 1;
+          uVar12 = uVar12 - 1;
+        } while (uVar12 != 0);
       }
-      dwWriteStats(poVar7,local_a8f8,uVar14);
-      tVar5 = dwGetTaskStatus(poVar7);
-      if (tVar5 == TASK_NOTCOMPLETE) goto LAB_14241da3b;
+      dwWriteStats(task,local_a8f8,numStats);
+      tVar4 = dwGetTaskStatus(task);
+      if (tVar4 == TASK_NOTCOMPLETE) goto LAB_14241da3b;
       Com_PrintError(0x16,"dwWriteStats() failed in LB_UploadPlayerData()\n");
-      TaskManager_ClearTask(poVar7);
+      TaskManager_ClearTask(task);
     }
   }
-  bVar2 = false;
+  bVar1 = false;
 LAB_14241d9ee:
   _eh_vector_destructor_iterator_(local_a2b8,0xd0,200,LeaderBoardRow<10>::_vbase_destructor_);
-  return bVar2;
+  return bVar1;
 }
 
 
@@ -2495,18 +2501,19 @@ bool __cdecl LB_UploadTrackersToLeaderboardInProgress(void)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl LB_UploadTrackersToLeaderboard(int param_1,bdStatsInfo **param_2,int param_3)
+bool __cdecl
+LB_UploadTrackersToLeaderboard(int localControllerIndex,bdStatsInfo **statsInfo,int statsInfoCount)
 
 {
   taskCompleteResults tVar1;
-  overlappedTask *poVar2;
+  overlappedTask *task;
   
-  poVar2 = TaskManager_GetOpenTaskSlot(&lbGlob.tasks,param_1,5);
-  dwWriteStats(poVar2,param_2,param_3);
-  tVar1 = dwGetTaskStatus(poVar2);
+  task = TaskManager_GetOpenTaskSlot(&lbGlob.tasks,localControllerIndex,5);
+  dwWriteStats(task,statsInfo,statsInfoCount);
+  tVar1 = dwGetTaskStatus(task);
   if (tVar1 != TASK_NOTCOMPLETE) {
     Com_PrintError(0x16,"dwWriteStats() failed in LB_ReportUserToLeaderboard()\n");
-    TaskManager_ClearTask(poVar2);
+    TaskManager_ClearTask(task);
     return false;
   }
   return true;
@@ -2517,41 +2524,41 @@ bool __cdecl LB_UploadTrackersToLeaderboard(int param_1,bdStatsInfo **param_2,in
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl LB_UploadTrackersToLeaderboardComplete(int param_1)
+taskCompleteResults __cdecl LB_UploadTrackersToLeaderboardComplete(int slot)
 
 {
-  overlappedTask *poVar1;
-  taskCompleteResults tVar2;
+  overlappedTask *task;
+  taskCompleteResults tVar1;
   
-  poVar1 = lbGlob.tasks.tasks + param_1;
-  if (0x1f < (uint)param_1) {
+  task = lbGlob.tasks.tasks + slot;
+  if (0x1f < (uint)slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x798,ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 32 )",
                        "slot doesn\'t index MAX_OVERLAPPED_TASKS_PER_SET\n\t%i not in [0, %i)");
   }
-  if (lbGlob.tasks.tasks[param_1].active == false) {
+  if (lbGlob.tasks.tasks[slot].active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x799,ASSERT_TYPE_ASSERT,"(uploadStatsOverlappedIO->active)","%s");
   }
-  if (lbGlob.tasks.tasks[param_1].type != 5) {
+  if (lbGlob.tasks.tasks[slot].type != 5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x79a,ASSERT_TYPE_ASSERT,
                        "(uploadStatsOverlappedIO->type == LB_TASK_UPLOAD_TRACKER)","%s");
   }
-  tVar2 = dwWriteStatsComplete(poVar1);
-  if (tVar2 != TASK_NOTCOMPLETE) {
-    TaskManager_ClearTask(poVar1);
+  tVar1 = dwWriteStatsComplete(task);
+  if (tVar1 != TASK_NOTCOMPLETE) {
+    TaskManager_ClearTask(task);
   }
-  return tVar2;
+  return tVar1;
 }
 
 
 // 1424188E0  LB_CalculateUIValue  (leaderboard/com_leaderboard.cpp:1989)
 
-int __cdecl LB_CalculateUIValue(LeaderBoardRow<10> *param_1,int param_2,int param_3,int param_4)
+int __cdecl LB_CalculateUIValue(LeaderBoardRow<10> *row,int colX,int colY,int multiplier)
 
 {
   int iVar1;
@@ -2559,15 +2566,15 @@ int __cdecl LB_CalculateUIValue(LeaderBoardRow<10> *param_1,int param_2,int para
   uint uVar3;
   
   uVar3 = 0;
-  if (param_2 != 0xfffe) {
-    uVar3 = param_2;
+  if (colX != 0xfffe) {
+    uVar3 = colX;
   }
   if (uVar3 == 0xfffc) {
     uVar3 = 9;
   }
   uVar2 = 0;
-  if (param_3 != 0xfffe) {
-    uVar2 = param_3;
+  if (colY != 0xfffe) {
+    uVar2 = colY;
   }
   if (uVar2 == 0xfffc) {
     uVar2 = 9;
@@ -2586,11 +2593,11 @@ int __cdecl LB_CalculateUIValue(LeaderBoardRow<10> *param_1,int param_2,int para
                        "(unsigned)( colY ) < (unsigned)( row->getNumColumns() )",
                        "colY doesn\'t index row->getNumColumns()\n\t%i not in [0, %i)");
   }
-  iVar1 = param_1->m_columns[(int)uVar2];
-  if (param_1->m_columns[(int)uVar2] == 0) {
+  iVar1 = row->m_columns[(int)uVar2];
+  if (row->m_columns[(int)uVar2] == 0) {
     iVar1 = 1;
   }
-  return (param_1->m_columns[(int)uVar3] * param_4) / iVar1;
+  return (row->m_columns[(int)uVar3] * multiplier) / iVar1;
 }
 
 
@@ -2602,7 +2609,7 @@ int __cdecl LB_CalculateUIValue(LeaderBoardRow<10> *param_1,int param_2,int para
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LB_VR_CalculateUIValue(LeaderBoardRow<10> *param_1,int param_2,int param_3,int param_4)
+int __cdecl LB_VR_CalculateUIValue(LeaderBoardRow<10> *row,int colX,int colY,int multiplier)
 
 {
   int iVar1;
@@ -2627,7 +2634,7 @@ int __cdecl LB_VR_CalculateUIValue(LeaderBoardRow<10> *param_1,int param_2,int p
       uVar7 = (uint)uVar8;
       iVar1 = *piVar3;
       uVar2 = uVar7;
-      if (iVar1 == param_2) break;
+      if (iVar1 == colX) break;
       uVar9 = uVar9 + 1;
       piVar3 = piVar3 + 0xe;
       uVar2 = uVar7 + 1;
@@ -2643,7 +2650,7 @@ int __cdecl LB_VR_CalculateUIValue(LeaderBoardRow<10> *param_1,int param_2,int p
         uVar7 = (uint)uVar5;
         iVar1 = *piVar3;
         uVar4 = uVar7;
-        if (iVar1 == param_3) break;
+        if (iVar1 == colY) break;
         uVar8 = uVar8 + 1;
         piVar3 = piVar3 + 0xe;
         uVar4 = uVar7 + 1;
@@ -2668,29 +2675,29 @@ int __cdecl LB_VR_CalculateUIValue(LeaderBoardRow<10> *param_1,int param_2,int p
                        "(unsigned)( yDataColumnIndex ) < (unsigned)( row->getNumColumns() )",
                        "yDataColumnIndex doesn\'t index row->getNumColumns()\n\t%i not in [0, %i)");
   }
-  iVar1 = param_1->m_columns[(int)uVar4];
-  if (param_1->m_columns[(int)uVar4] == 0) {
+  iVar1 = row->m_columns[(int)uVar4];
+  if (row->m_columns[(int)uVar4] == 0) {
     iVar1 = 1;
   }
-  return (param_1->m_columns[(int)uVar2] * param_4) / iVar1;
+  return (row->m_columns[(int)uVar2] * multiplier) / iVar1;
 }
 
 
 // 14241B6C0  LB_GetXUserCol  (leaderboard/com_leaderboard.cpp:2035)
 
-int __cdecl LB_GetXUserCol(LeaderBoardRow<10> *param_1,int param_2)
+int __cdecl LB_GetXUserCol(LeaderBoardRow<10> *row,int colId)
 
 {
   uint uVar1;
   
-  if (param_1 == (LeaderBoardRow<10> *)0x0) {
+  if (row == (LeaderBoardRow<10> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x7f6,ASSERT_TYPE_ASSERT,"(row)","%s");
   }
   uVar1 = 0;
-  if (param_2 != 0xfffe) {
-    uVar1 = param_2;
+  if (colId != 0xfffe) {
+    uVar1 = colId;
   }
   if (9 < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -2699,36 +2706,36 @@ int __cdecl LB_GetXUserCol(LeaderBoardRow<10> *param_1,int param_2)
                        "(unsigned)( index ) < (unsigned)( row->getNumColumns() )",
                        "index doesn\'t index row->getNumColumns()\n\t%i not in [0, %i)");
   }
-  return param_1->m_columns[(int)uVar1];
+  return row->m_columns[(int)uVar1];
 }
 
 
 // 14241B7A0  LB_GetXUserColExt  (leaderboard/com_leaderboard.cpp:2051)
 
-int __cdecl LB_GetXUserColExt(LeaderBoardRow<10> *param_1,LbColumnDef *param_2)
+int __cdecl LB_GetXUserColExt(LeaderBoardRow<10> *row,LbColumnDef *lbColDef)
 
 {
   int iVar1;
   uint uVar2;
   
-  if (param_1 == (LeaderBoardRow<10> *)0x0) {
+  if (row == (LeaderBoardRow<10> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x806,ASSERT_TYPE_ASSERT,"(row)","%s");
   }
-  uVar2 = param_2->id;
+  uVar2 = lbColDef->id;
   switch(uVar2) {
   case 0xfff3:
-    iVar1 = LB_VR_CalculateUIValue(param_1,param_2->uiCalColX,param_2->uiCalColY,10000);
+    iVar1 = LB_VR_CalculateUIValue(row,lbColDef->uiCalColX,lbColDef->uiCalColY,10000);
     return iVar1;
   case 0xfff4:
-    iVar1 = LB_VR_CalculateUIValue(param_1,param_2->uiCalColX,param_2->uiCalColY,6000);
+    iVar1 = LB_VR_CalculateUIValue(row,lbColDef->uiCalColX,lbColDef->uiCalColY,6000);
     return iVar1;
   case 0xfff5:
-    iVar1 = LB_VR_CalculateUIValue(param_1,param_2->uiCalColX,param_2->uiCalColY,1000);
+    iVar1 = LB_VR_CalculateUIValue(row,lbColDef->uiCalColX,lbColDef->uiCalColY,1000);
     return iVar1;
   case 0xfff6:
-    iVar1 = LB_VR_CalculateUIValue(param_1,param_2->uiCalColX,param_2->uiCalColY,1);
+    iVar1 = LB_VR_CalculateUIValue(row,lbColDef->uiCalColX,lbColDef->uiCalColY,1);
     return iVar1;
   default:
     if (9 < uVar2) {
@@ -2740,10 +2747,10 @@ int __cdecl LB_GetXUserColExt(LeaderBoardRow<10> *param_1,LbColumnDef *param_2)
     }
     break;
   case 0xfffa:
-    iVar1 = LB_CalculateUIValue(param_1,param_2->uiCalColX,param_2->uiCalColY,1);
+    iVar1 = LB_CalculateUIValue(row,lbColDef->uiCalColX,lbColDef->uiCalColY,1);
     return iVar1;
   case 0xfffb:
-    iVar1 = LB_CalculateUIValue(param_1,param_2->uiCalColX,param_2->uiCalColY,1000);
+    iVar1 = LB_CalculateUIValue(row,lbColDef->uiCalColX,lbColDef->uiCalColY,1000);
     return iVar1;
   case 0xfffc:
     uVar2 = 9;
@@ -2751,7 +2758,7 @@ int __cdecl LB_GetXUserColExt(LeaderBoardRow<10> *param_1,LbColumnDef *param_2)
   case 0xfffe:
     uVar2 = 0;
   }
-  return param_1->m_columns[(int)uVar2];
+  return row->m_columns[(int)uVar2];
 }
 
 
@@ -2762,7 +2769,7 @@ int __cdecl LB_GetXUserColExt(LeaderBoardRow<10> *param_1,LbColumnDef *param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LB_VR_GetXUserCol(LeaderBoardRow<10> *param_1,int param_2)
+int __cdecl LB_VR_GetXUserCol(LeaderBoardRow<10> *row,int colId)
 
 {
   int iVar1;
@@ -2771,13 +2778,13 @@ int __cdecl LB_VR_GetXUserCol(LeaderBoardRow<10> *param_1,int param_2)
   uint uVar4;
   longlong lVar5;
   
-  if (param_1 == (LeaderBoardRow<10> *)0x0) {
+  if (row == (LeaderBoardRow<10> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x82c,ASSERT_TYPE_ASSERT,"(row)","%s");
   }
-  if (param_2 == 0xfffe) {
-    return *(int *)&param_1->field_0x38;
+  if (colId == 0xfffe) {
+    return *(int *)&row->field_0x38;
   }
   uVar4 = 0;
   if (0 < (longlong)(lbGlob.leaderboard.lbDef)->columnCount) {
@@ -2785,7 +2792,7 @@ int __cdecl LB_VR_GetXUserCol(LeaderBoardRow<10> *param_1,int param_2)
     piVar3 = &(lbGlob.leaderboard.lbDef)->columns->id;
     do {
       iVar1 = *piVar3;
-      if (iVar1 == param_2) break;
+      if (iVar1 == colId) break;
       lVar5 = lVar5 + 1;
       piVar3 = piVar3 + 0xe;
       uVar2 = uVar4 + 1;
@@ -2802,7 +2809,7 @@ int __cdecl LB_VR_GetXUserCol(LeaderBoardRow<10> *param_1,int param_2)
                          "index doesn\'t index row->getNumColumns()\n\t%i not in [0, %i)");
     }
   }
-  return param_1->m_columns[(int)uVar4];
+  return row->m_columns[(int)uVar4];
 }
 
 
@@ -2813,7 +2820,7 @@ int __cdecl LB_VR_GetXUserCol(LeaderBoardRow<10> *param_1,int param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-int __cdecl LB_VR_GetXUserColExt(LeaderBoardRow<10> *param_1,LbColumnDef *param_2)
+int __cdecl LB_VR_GetXUserColExt(LeaderBoardRow<10> *row,LbColumnDef *lbColDef)
 
 {
   uint uVar1;
@@ -2822,31 +2829,31 @@ int __cdecl LB_VR_GetXUserColExt(LeaderBoardRow<10> *param_1,LbColumnDef *param_
   uint uVar4;
   longlong lVar5;
   
-  if (param_1 == (LeaderBoardRow<10> *)0x0) {
+  if (row == (LeaderBoardRow<10> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x840,ASSERT_TYPE_ASSERT,"(row)","%s");
   }
-  switch(param_2->id) {
+  switch(lbColDef->id) {
   case 0xfff3:
-    iVar2 = LB_VR_CalculateUIValue(param_1,param_2->uiCalColX,param_2->uiCalColY,10000);
+    iVar2 = LB_VR_CalculateUIValue(row,lbColDef->uiCalColX,lbColDef->uiCalColY,10000);
     return iVar2;
   case 0xfff4:
-    iVar2 = LB_VR_CalculateUIValue(param_1,param_2->uiCalColX,param_2->uiCalColY,6000);
+    iVar2 = LB_VR_CalculateUIValue(row,lbColDef->uiCalColX,lbColDef->uiCalColY,6000);
     return iVar2;
   case 0xfff5:
   case 0xfffb:
-    iVar2 = LB_VR_CalculateUIValue(param_1,param_2->uiCalColX,param_2->uiCalColY,1000);
+    iVar2 = LB_VR_CalculateUIValue(row,lbColDef->uiCalColX,lbColDef->uiCalColY,1000);
     return iVar2;
   case 0xfff6:
   case 0xfffa:
-    iVar2 = LB_VR_CalculateUIValue(param_1,param_2->uiCalColX,param_2->uiCalColY,1);
+    iVar2 = LB_VR_CalculateUIValue(row,lbColDef->uiCalColX,lbColDef->uiCalColY,1);
     return iVar2;
   case 0xfffc:
     Com_PrintError(1,"Invalid column \'%s\' id(%d) for virtual leaderboard \'%s\'\n");
     return 0;
   case 0xfffe:
-    return *(int *)&param_1->field_0x38;
+    return *(int *)&row->field_0x38;
   }
   uVar4 = 0;
   if (0 < (lbGlob.leaderboard.lbDef)->columnCount) {
@@ -2854,7 +2861,7 @@ int __cdecl LB_VR_GetXUserColExt(LeaderBoardRow<10> *param_1,LbColumnDef *param_
     lVar5 = 0;
     do {
       iVar2 = *piVar3;
-      if (iVar2 == param_2->id) break;
+      if (iVar2 == lbColDef->id) break;
       lVar5 = lVar5 + 1;
       piVar3 = piVar3 + 0xe;
       uVar1 = uVar4 + 1;
@@ -2871,93 +2878,93 @@ int __cdecl LB_VR_GetXUserColExt(LeaderBoardRow<10> *param_1,LbColumnDef *param_
                          "index doesn\'t index row->getNumColumns()\n\t%i not in [0, %i)");
     }
   }
-  return param_1->m_columns[(int)uVar4];
+  return row->m_columns[(int)uVar4];
 }
 
 
 // 142417490  LB_VR_HandleNumber  (leaderboard/com_leaderboard.cpp:2146)
 
-char * __cdecl LB_VR_HandleNumber(LbColumnDef *param_1,LeaderBoardRow<10> *param_2)
+char * __cdecl LB_VR_HandleNumber(LbColumnDef *lbColDef,LeaderBoardRow<10> *row)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int value;
+  char *pcVar1;
   
-  iVar1 = LB_VR_GetXUserColExt(param_2,param_1);
-  pcVar2 = LB_HandleNumber(param_1,iVar1);
-  return pcVar2;
+  value = LB_VR_GetXUserColExt(row,lbColDef);
+  pcVar1 = LB_HandleNumber(lbColDef,value);
+  return pcVar1;
 }
 
 
 // 1424174C0  LB_VR_HandleTime  (leaderboard/com_leaderboard.cpp:2153)
 
-char * __cdecl LB_VR_HandleTime(LbColumnDef *param_1,LeaderBoardRow<10> *param_2)
+char * __cdecl LB_VR_HandleTime(LbColumnDef *lbColDef,LeaderBoardRow<10> *row)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int value;
+  char *pcVar1;
   
-  if (param_1 == (LbColumnDef *)0x0) {
+  if (lbColDef == (LbColumnDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x86c,ASSERT_TYPE_ASSERT,"(lbColDef)","%s");
   }
-  if (param_2 == (LeaderBoardRow<10> *)0x0) {
+  if (row == (LeaderBoardRow<10> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x86d,ASSERT_TYPE_ASSERT,"(row)","%s");
   }
-  iVar1 = LB_VR_GetXUserColExt(param_2,param_1);
-  pcVar2 = LB_HandleTime(param_1,iVar1);
-  return pcVar2;
+  value = LB_VR_GetXUserColExt(row,lbColDef);
+  pcVar1 = LB_HandleTime(lbColDef,value);
+  return pcVar1;
 }
 
 
 // 1424175A0  LB_VR_HandleTimeFull  (leaderboard/com_leaderboard.cpp:2165)
 
-char * __cdecl LB_VR_HandleTimeFull(LbColumnDef *param_1,LeaderBoardRow<10> *param_2)
+char * __cdecl LB_VR_HandleTimeFull(LbColumnDef *lbColDef,LeaderBoardRow<10> *row)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int value;
+  char *pcVar1;
   
-  if (param_1 == (LbColumnDef *)0x0) {
+  if (lbColDef == (LbColumnDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x878,ASSERT_TYPE_ASSERT,"(lbColDef)","%s");
   }
-  if (param_2 == (LeaderBoardRow<10> *)0x0) {
+  if (row == (LeaderBoardRow<10> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x879,ASSERT_TYPE_ASSERT,"(row)","%s");
   }
-  iVar1 = LB_VR_GetXUserColExt(param_2,param_1);
-  pcVar2 = LB_HandleTimeFull(param_1,iVar1);
-  return pcVar2;
+  value = LB_VR_GetXUserColExt(row,lbColDef);
+  pcVar1 = LB_HandleTimeFull(lbColDef,value);
+  return pcVar1;
 }
 
 
 // 142417680  LB_VR_HandleLevelDisplay  (leaderboard/com_leaderboard.cpp:2177)
 
-char * __cdecl LB_VR_HandleLevelDisplay(LbColumnDef *param_1,LeaderBoardRow<10> *param_2)
+char * __cdecl LB_VR_HandleLevelDisplay(LbColumnDef *lbColDef,LeaderBoardRow<10> *row)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int xp;
+  char *pcVar1;
   
-  if (param_1 == (LbColumnDef *)0x0) {
+  if (lbColDef == (LbColumnDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x884,ASSERT_TYPE_ASSERT,"(lbColDef)","%s");
   }
-  if (param_2 == (LeaderBoardRow<10> *)0x0) {
+  if (row == (LeaderBoardRow<10> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x885,ASSERT_TYPE_ASSERT,"(row)","%s");
   }
-  iVar1 = LB_VR_GetXUserCol(param_2,param_1->id);
-  pcVar2 = LB_HandleLevelDisplay(param_1,iVar1);
-  return pcVar2;
+  xp = LB_VR_GetXUserCol(row,lbColDef->id);
+  pcVar1 = LB_HandleLevelDisplay(lbColDef,xp);
+  return pcVar1;
 }
 
 
@@ -2967,7 +2974,7 @@ char * __cdecl LB_VR_HandleLevelDisplay(LbColumnDef *param_1,LeaderBoardRow<10> 
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-char * __cdecl LB_VR_HandleSeasonLevel(LbColumnDef *param_1,LeaderBoardRow<10> *param_2)
+char * __cdecl LB_VR_HandleSeasonLevel(LbColumnDef *lbColDef,LeaderBoardRow<10> *row)
 
 {
   if (lbGlob.leaderboard.lbDef == (LeaderboardDef *)0x0) {
@@ -2975,18 +2982,18 @@ char * __cdecl LB_VR_HandleSeasonLevel(LbColumnDef *param_1,LeaderBoardRow<10> *
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x88e,ASSERT_TYPE_ASSERT,"(lbGlob.leaderboard.lbDef)","%s");
   }
-  if (param_1 == (LbColumnDef *)0x0) {
+  if (lbColDef == (LbColumnDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x88f,ASSERT_TYPE_ASSERT,"(lbColDef)","%s");
   }
-  if (param_2 == (LeaderBoardRow<10> *)0x0) {
+  if (row == (LeaderBoardRow<10> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x890,ASSERT_TYPE_ASSERT,"(row)","%s");
   }
   if (-1 < (lbGlob.leaderboard.lbDef)->prestigeColId) {
-    LB_VR_GetXUserCol(param_2,(lbGlob.leaderboard.lbDef)->prestigeColId);
+    LB_VR_GetXUserCol(row,(lbGlob.leaderboard.lbDef)->prestigeColId);
     Com_sprintf(buffer,0x24,"%i");
     return buffer;
   }
@@ -2996,111 +3003,111 @@ char * __cdecl LB_VR_HandleSeasonLevel(LbColumnDef *param_1,LeaderBoardRow<10> *
 
 // 1424178D0  LB_VR_HandlePercent  (leaderboard/com_leaderboard.cpp:2206)
 
-char * __cdecl LB_VR_HandlePercent(LbColumnDef *param_1,LeaderBoardRow<10> *param_2)
+char * __cdecl LB_VR_HandlePercent(LbColumnDef *lbColDef,LeaderBoardRow<10> *row)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int value;
+  char *pcVar1;
   
-  if (param_1 == (LbColumnDef *)0x0) {
+  if (lbColDef == (LbColumnDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x8a1,ASSERT_TYPE_ASSERT,"(lbColDef)","%s");
   }
-  if (param_2 == (LeaderBoardRow<10> *)0x0) {
+  if (row == (LeaderBoardRow<10> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x8a2,ASSERT_TYPE_ASSERT,"(row)","%s");
   }
-  iVar1 = LB_VR_GetXUserColExt(param_2,param_1);
-  pcVar2 = LB_HandlePercent(param_1,iVar1);
-  return pcVar2;
+  value = LB_VR_GetXUserColExt(row,lbColDef);
+  pcVar1 = LB_HandlePercent(lbColDef,value);
+  return pcVar1;
 }
 
 
 // 1424179B0  HandleNumber  (leaderboard/com_leaderboard.cpp:2218)
 
-char * __cdecl HandleNumber(LbColumnDef *param_1,LeaderBoardRow<10> *param_2)
+char * __cdecl HandleNumber(LbColumnDef *lbColDef,LeaderBoardRow<10> *row)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int value;
+  char *pcVar1;
   
-  iVar1 = LB_GetXUserColExt(param_2,param_1);
-  pcVar2 = LB_HandleNumber(param_1,iVar1);
-  return pcVar2;
+  value = LB_GetXUserColExt(row,lbColDef);
+  pcVar1 = LB_HandleNumber(lbColDef,value);
+  return pcVar1;
 }
 
 
 // 1424179E0  HandleTime  (leaderboard/com_leaderboard.cpp:2226)
 
-char * __cdecl HandleTime(LbColumnDef *param_1,LeaderBoardRow<10> *param_2)
+char * __cdecl HandleTime(LbColumnDef *lbColDef,LeaderBoardRow<10> *row)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int value;
+  char *pcVar1;
   
-  if (param_1 == (LbColumnDef *)0x0) {
+  if (lbColDef == (LbColumnDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x8b5,ASSERT_TYPE_ASSERT,"(lbColDef)","%s");
   }
-  if (param_2 == (LeaderBoardRow<10> *)0x0) {
+  if (row == (LeaderBoardRow<10> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x8b6,ASSERT_TYPE_ASSERT,"(row)","%s");
   }
-  iVar1 = LB_GetXUserColExt(param_2,param_1);
-  pcVar2 = LB_HandleTime(param_1,iVar1);
-  return pcVar2;
+  value = LB_GetXUserColExt(row,lbColDef);
+  pcVar1 = LB_HandleTime(lbColDef,value);
+  return pcVar1;
 }
 
 
 // 142417AC0  HandleTimeFull  (leaderboard/com_leaderboard.cpp:2238)
 
-char * __cdecl HandleTimeFull(LbColumnDef *param_1,LeaderBoardRow<10> *param_2)
+char * __cdecl HandleTimeFull(LbColumnDef *lbColDef,LeaderBoardRow<10> *row)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int value;
+  char *pcVar1;
   
-  if (param_1 == (LbColumnDef *)0x0) {
+  if (lbColDef == (LbColumnDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x8c1,ASSERT_TYPE_ASSERT,"(lbColDef)","%s");
   }
-  if (param_2 == (LeaderBoardRow<10> *)0x0) {
+  if (row == (LeaderBoardRow<10> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x8c2,ASSERT_TYPE_ASSERT,"(row)","%s");
   }
-  iVar1 = LB_GetXUserColExt(param_2,param_1);
-  pcVar2 = LB_HandleTimeFull(param_1,iVar1);
-  return pcVar2;
+  value = LB_GetXUserColExt(row,lbColDef);
+  pcVar1 = LB_HandleTimeFull(lbColDef,value);
+  return pcVar1;
 }
 
 
 // 142417BA0  HandleLevelDisplay  (leaderboard/com_leaderboard.cpp:2250)
 
-char * __cdecl HandleLevelDisplay(LbColumnDef *param_1,LeaderBoardRow<10> *param_2)
+char * __cdecl HandleLevelDisplay(LbColumnDef *lbColDef,LeaderBoardRow<10> *row)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int xp;
+  char *pcVar1;
   
-  if (param_1 == (LbColumnDef *)0x0) {
+  if (lbColDef == (LbColumnDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x8cd,ASSERT_TYPE_ASSERT,"(lbColDef)","%s");
   }
-  if (param_2 == (LeaderBoardRow<10> *)0x0) {
+  if (row == (LeaderBoardRow<10> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x8ce,ASSERT_TYPE_ASSERT,"(row)","%s");
   }
-  iVar1 = LB_GetXUserCol(param_2,param_1->id);
-  pcVar2 = LB_HandleLevelDisplay(param_1,iVar1);
-  return pcVar2;
+  xp = LB_GetXUserCol(row,lbColDef->id);
+  pcVar1 = LB_HandleLevelDisplay(lbColDef,xp);
+  return pcVar1;
 }
 
 
@@ -3110,7 +3117,7 @@ char * __cdecl HandleLevelDisplay(LbColumnDef *param_1,LeaderBoardRow<10> *param
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-char * __cdecl HandleSeasonLevel(LbColumnDef *param_1,LeaderBoardRow<10> *param_2)
+char * __cdecl HandleSeasonLevel(LbColumnDef *lbColDef,LeaderBoardRow<10> *row)
 
 {
   if (lbGlob.leaderboard.lbDef == (LeaderboardDef *)0x0) {
@@ -3118,18 +3125,18 @@ char * __cdecl HandleSeasonLevel(LbColumnDef *param_1,LeaderBoardRow<10> *param_
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x8d7,ASSERT_TYPE_ASSERT,"(lbGlob.leaderboard.lbDef)","%s");
   }
-  if (param_1 == (LbColumnDef *)0x0) {
+  if (lbColDef == (LbColumnDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x8d8,ASSERT_TYPE_ASSERT,"(lbColDef)","%s");
   }
-  if (param_2 == (LeaderBoardRow<10> *)0x0) {
+  if (row == (LeaderBoardRow<10> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x8d9,ASSERT_TYPE_ASSERT,"(row)","%s");
   }
   if (-1 < (lbGlob.leaderboard.lbDef)->prestigeColId) {
-    LB_GetXUserCol(param_2,(lbGlob.leaderboard.lbDef)->prestigeColId);
+    LB_GetXUserCol(row,(lbGlob.leaderboard.lbDef)->prestigeColId);
     Com_sprintf(buffer,0x24,"%i");
     return buffer;
   }
@@ -3139,25 +3146,25 @@ char * __cdecl HandleSeasonLevel(LbColumnDef *param_1,LeaderBoardRow<10> *param_
 
 // 142417DF0  HandlePercent  (leaderboard/com_leaderboard.cpp:2279)
 
-char * __cdecl HandlePercent(LbColumnDef *param_1,LeaderBoardRow<10> *param_2)
+char * __cdecl HandlePercent(LbColumnDef *lbColDef,LeaderBoardRow<10> *row)
 
 {
-  int iVar1;
-  char *pcVar2;
+  int value;
+  char *pcVar1;
   
-  if (param_1 == (LbColumnDef *)0x0) {
+  if (lbColDef == (LbColumnDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x8ea,ASSERT_TYPE_ASSERT,"(lbColDef)","%s");
   }
-  if (param_2 == (LeaderBoardRow<10> *)0x0) {
+  if (row == (LeaderBoardRow<10> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x8eb,ASSERT_TYPE_ASSERT,"(row)","%s");
   }
-  iVar1 = LB_GetXUserColExt(param_2,param_1);
-  pcVar2 = LB_HandlePercent(param_1,iVar1);
-  return pcVar2;
+  value = LB_GetXUserColExt(row,lbColDef);
+  pcVar1 = LB_HandlePercent(lbColDef,value);
+  return pcVar1;
 }
 
 
@@ -3167,7 +3174,7 @@ char * __cdecl HandlePercent(LbColumnDef *param_1,LeaderBoardRow<10> *param_2)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-char * __cdecl LB_GetRankText(ulong64 param_1)
+char * __cdecl LB_GetRankText(ulong64 rank)
 
 {
   dvar_t *pdVar1;
@@ -3181,13 +3188,13 @@ char * __cdecl LB_GetRankText(ulong64 param_1)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARINT_leaderboards_max_rank);
-  if ((ulonglong)(longlong)(pdVar1->current).integer < param_1) {
+  if ((ulonglong)(longlong)(pdVar1->current).integer < rank) {
     uVar3 = 1;
     if (1 < (int)lbGlob.leaderboard.userStats.totalRows) {
       uVar3 = lbGlob.leaderboard.userStats.totalRows;
     }
     pcVar2 = UI_SafeTranslateString("LUA_MENU/TOP_PERCENTAGE");
-    UI_ReplaceConversionInt(pcVar2,(int)((param_1 * 100) / (ulonglong)(longlong)(int)uVar3));
+    UI_ReplaceConversionInt(pcVar2,(int)((rank * 100) / (ulonglong)(longlong)(int)uVar3));
     pcVar2 = "%s";
   }
   else {
@@ -3205,17 +3212,17 @@ char * __cdecl LB_GetRankText(ulong64 param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bool __cdecl LB_GetUserForRow(int param_1,int param_2,XUID *param_3)
+bool __cdecl LB_GetUserForRow(int controllerIndex,int rowIndex,XUID *outUser)
 
 {
   XUID XVar1;
   undefined1 local_res20 [8];
   
   XVar1 = XUID::NullXUID();
-  XUID::operator=(param_3,(XUID *)XVar1.m_id);
-  if (((lbGlob.leaderboard.isUpdating == false) && (lbGlob.leaderboard.offset <= param_2)) &&
-     (param_2 < (int)(lbGlob.leaderboard.userStats.numResults + lbGlob.leaderboard.offset))) {
-    if (lbGlob.leaderboard.userStats.displayableRows <= (uint)param_2) {
+  XUID::operator=(outUser,(XUID *)XVar1.m_id);
+  if (((lbGlob.leaderboard.isUpdating == false) && (lbGlob.leaderboard.offset <= rowIndex)) &&
+     (rowIndex < (int)(lbGlob.leaderboard.userStats.numResults + lbGlob.leaderboard.offset))) {
+    if (lbGlob.leaderboard.userStats.displayableRows <= (uint)rowIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                          0x92d,ASSERT_TYPE_ASSERT,
@@ -3225,7 +3232,7 @@ bool __cdecl LB_GetUserForRow(int param_1,int param_2,XUID *param_3)
                         );
     }
     XVar1 = XUID::FromUniversalId((ulong64)local_res20);
-    XUID::operator=(param_3,(XUID *)XVar1.m_id);
+    XUID::operator=(outUser,(XUID *)XVar1.m_id);
     return true;
   }
   return false;
@@ -3237,7 +3244,7 @@ bool __cdecl LB_GetUserForRow(int param_1,int param_2,XUID *param_3)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LB_AddVisibleRowsToPlayerCardCache(int param_1)
+void __cdecl LB_AddVisibleRowsToPlayerCardCache(int controllerIndex)
 
 {
   XUID XVar1;
@@ -3249,10 +3256,10 @@ void __cdecl LB_AddVisibleRowsToPlayerCardCache(int param_1)
     do {
       XVar1 = XUID::FromUniversalId((ulong64)local_res10);
                     /* WARNING: Load size is inaccurate */
-      PlayercardCache_UpdateLeaderboardCaching(param_1,(XUID)*XVar1.m_id);
+      PlayercardCache_UpdateLeaderboardCaching(controllerIndex,(XUID)*XVar1.m_id);
       uVar2 = uVar2 + 1;
     } while (uVar2 < 200);
-    PlayercardCache_TriggerCachedDownload(param_1);
+    PlayercardCache_TriggerCachedDownload(controllerIndex);
   }
   return;
 }
@@ -3269,18 +3276,19 @@ void __cdecl LB_AddVisibleRowsToPlayerCardCache(int param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-char * __cdecl LB_FeederItemText_Platform(LocalClientNum_t param_1,int param_2,LbColumnDef *param_3)
+char * __cdecl
+LB_FeederItemText_Platform(LocalClientNum_t localClientNum,int index,LbColumnDef *lbColDef)
 
 {
   char *pcVar1;
   int iVar2;
   LeaderBoardRow<10> *pLVar3;
   
-  if (((lbGlob.leaderboard.isUpdating) || (param_2 < lbGlob.leaderboard.offset)) ||
-     ((int)(lbGlob.leaderboard.userStats.numResults + lbGlob.leaderboard.offset) <= param_2)) {
+  if (((lbGlob.leaderboard.isUpdating) || (index < lbGlob.leaderboard.offset)) ||
+     ((int)(lbGlob.leaderboard.userStats.numResults + lbGlob.leaderboard.offset) <= index)) {
     return "";
   }
-  if (lbGlob.leaderboard.userStats.displayableRows <= (uint)param_2) {
+  if (lbGlob.leaderboard.userStats.displayableRows <= (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x95a,ASSERT_TYPE_ASSERT,
@@ -3290,27 +3298,27 @@ char * __cdecl LB_FeederItemText_Platform(LocalClientNum_t param_1,int param_2,L
                       );
   }
   lbGlob.feederText[0] = '\0';
-  if (param_2 - lbGlob.leaderboard.offset < 0) {
+  if (index - lbGlob.leaderboard.offset < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x95e,ASSERT_TYPE_ASSERT,"(index - lbGlob.leaderboard.offset >= 0)","%s");
   }
-  iVar2 = param_2 - lbGlob.leaderboard.offset;
+  iVar2 = index - lbGlob.leaderboard.offset;
   pLVar3 = lbGlob.leaderboard.userStats.m_leaderBoardEntries + iVar2;
   if (pLVar3 == (LeaderBoardRow<10> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0x961,ASSERT_TYPE_ASSERT,"(row)","%s");
   }
-  CL_Mgr_GetControllerFromClient(param_1);
-  if (param_3->id == 0xfffd) {
+  CL_Mgr_GetControllerFromClient(localClientNum);
+  if (lbColDef->id == 0xfffd) {
     Core_strcpy(lbGlob.feederText,0x27,
                 &(((Leaderboard *)(&lbGlob.tasks + 1))->userStats).m_leaderBoardEntries[iVar2].
                  field_0x48);
     Com_TruncatePlayerName(lbGlob.feederText,lbGlob.feederText,0x27);
     return lbGlob.feederText;
   }
-  if (param_3->id == 0xffff) {
+  if (lbColDef->id == 0xffff) {
     pcVar1 = LB_GetRankText(*(ulong64 *)
                              &(((Leaderboard *)(&lbGlob.tasks + 1))->userStats).m_leaderBoardEntries
                               [iVar2].field_0x40);
@@ -3320,12 +3328,12 @@ char * __cdecl LB_FeederItemText_Platform(LocalClientNum_t param_1,int param_2,L
   if ((lbGlob.leaderboard.lbDef)->updateType == LBUPDATE_TYPE_VIRTUAL) {
                     /* WARNING: Could not recover jumptable at 0x000142419a40. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    pcVar1 = (*lbVrFeederItemTextHandlers[(int)param_3->type])(param_3,pLVar3);
+    pcVar1 = (*lbVrFeederItemTextHandlers[(int)lbColDef->type])(lbColDef,pLVar3);
     return pcVar1;
   }
                     /* WARNING: Could not recover jumptable at 0x000142419a5d. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  pcVar1 = (*lbFeederItemTextHandlers[(int)param_3->type])(param_3,pLVar3);
+  pcVar1 = (*lbFeederItemTextHandlers[(int)lbColDef->type])(lbColDef,pLVar3);
   return pcVar1;
 }
 
@@ -3343,64 +3351,64 @@ char * __cdecl LB_FeederItemText_Platform(LocalClientNum_t param_1,int param_2,L
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-char * __cdecl LB_FeederItemText_Player(LocalClientNum_t param_1,LbColumnDef *param_2)
+char * __cdecl LB_FeederItemText_Player(LocalClientNum_t localClientNum,LbColumnDef *lbColDef)
 
 {
   uint uVar1;
   bool bVar2;
-  int iVar3;
-  ulong64 *puVar4;
-  char *pcVar5;
-  uint uVar6;
+  int controllerIndex;
+  ulong64 *puVar3;
+  char *pcVar4;
+  uint uVar5;
   ulong64 local_res18 [2];
   
-  iVar3 = CL_Mgr_GetControllerFromClient(param_1);
-  bVar2 = dwGetOnlineUserID(iVar3,local_res18);
+  controllerIndex = CL_Mgr_GetControllerFromClient(localClientNum);
+  bVar2 = dwGetOnlineUserID(controllerIndex,local_res18);
   uVar1 = lbGlob.leaderboard.userStats.numResults;
   if (bVar2) {
-    uVar6 = 0;
+    uVar5 = 0;
     if (lbGlob.leaderboard.userStats.numResults != 0) {
-      puVar4 = (ulong64 *)&lbGlob.leaderboard.userStats.m_leaderBoardEntries[0].field_0x28;
+      puVar3 = (ulong64 *)&lbGlob.leaderboard.userStats.m_leaderBoardEntries[0].field_0x28;
       do {
-        if (*puVar4 == local_res18[0]) {
+        if (*puVar3 == local_res18[0]) {
           LeaderBoardRow<10>::operator=
                     (&lbGlob.leaderboard.playerStats,
-                     lbGlob.leaderboard.userStats.m_leaderBoardEntries + uVar6);
+                     lbGlob.leaderboard.userStats.m_leaderBoardEntries + uVar5);
           lbGlob.leaderboard.playerStatsLeaderboardID = (lbGlob.leaderboard.lbDef)->id;
           break;
         }
-        uVar6 = uVar6 + 1;
-        puVar4 = puVar4 + 0x1a;
-      } while (uVar6 < lbGlob.leaderboard.userStats.numResults);
+        uVar5 = uVar5 + 1;
+        puVar3 = puVar3 + 0x1a;
+      } while (uVar5 < lbGlob.leaderboard.userStats.numResults);
     }
-    if (((uVar6 == uVar1) &&
+    if (((uVar5 == uVar1) &&
         (lbGlob.leaderboard.playerStatsLeaderboardID != (lbGlob.leaderboard.lbDef)->id)) ||
        (lbGlob.leaderboard.playerStats._40_8_ != local_res18[0])) {
-      if (param_2->id != 0xfffd) {
+      if (lbColDef->id != 0xfffd) {
         return (char *)0x0;
       }
-      pcVar5 = UI_SafeTranslateString("MENU/UNRANKED_CAPS");
-      return pcVar5;
+      pcVar4 = UI_SafeTranslateString("MENU/UNRANKED_CAPS");
+      return pcVar4;
     }
   }
   lbGlob.feederText[0] = '\0';
-  if (param_2->id == 0xfffd) {
-    pcVar5 = &lbGlob.leaderboard.playerStats.field_0x48;
+  if (lbColDef->id == 0xfffd) {
+    pcVar4 = &lbGlob.leaderboard.playerStats.field_0x48;
   }
   else {
-    if (param_2->id != 0xffff) {
+    if (lbColDef->id != 0xffff) {
       if ((lbGlob.leaderboard.lbDef)->updateType != LBUPDATE_TYPE_VIRTUAL) {
-        pcVar5 = (*lbFeederItemTextHandlers[(int)param_2->type])
-                           (param_2,&lbGlob.leaderboard.playerStats);
-        return pcVar5;
+        pcVar4 = (*lbFeederItemTextHandlers[(int)lbColDef->type])
+                           (lbColDef,&lbGlob.leaderboard.playerStats);
+        return pcVar4;
       }
-      pcVar5 = (*lbVrFeederItemTextHandlers[(int)param_2->type])
-                         (param_2,&lbGlob.leaderboard.playerStats);
-      return pcVar5;
+      pcVar4 = (*lbVrFeederItemTextHandlers[(int)lbColDef->type])
+                         (lbColDef,&lbGlob.leaderboard.playerStats);
+      return pcVar4;
     }
-    pcVar5 = LB_GetRankText(lbGlob.leaderboard.playerStats._64_8_);
+    pcVar4 = LB_GetRankText(lbGlob.leaderboard.playerStats._64_8_);
   }
-  Core_strcpy(lbGlob.feederText,0x27,pcVar5);
+  Core_strcpy(lbGlob.feederText,0x27,pcVar4);
   return lbGlob.feederText;
 }
 
@@ -3410,119 +3418,119 @@ char * __cdecl LB_FeederItemText_Player(LocalClientNum_t param_1,LbColumnDef *pa
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl LB_CompleteOngoingTasks(LbTaskMask param_1)
+void __cdecl LB_CompleteOngoingTasks(LbTaskMask taskTypeMaskFilter)
 
 {
   taskCompleteResults tVar1;
-  char *pcVar2;
-  uint uVar3;
-  int *piVar4;
-  overlappedTask *poVar5;
+  char *fmt;
+  uint slot;
+  int *piVar2;
+  overlappedTask *task;
   
-  piVar4 = &lbGlob.tasks.tasks[0].type;
-  uVar3 = 0;
-  poVar5 = lbGlob.tasks.tasks;
+  piVar2 = &lbGlob.tasks.tasks[0].type;
+  slot = 0;
+  task = lbGlob.tasks.tasks;
   do {
-    if ((*(bool *)(piVar4 + 1) != false) && ((param_1.mask >> (*piVar4 & 0x1fU) & 1) != 0)) {
-      switch(*piVar4) {
+    if ((*(bool *)(piVar2 + 1) != false) &&
+       ((taskTypeMaskFilter.mask >> (*piVar2 & 0x1fU) & 1) != 0)) {
+      switch(*piVar2) {
       case 0:
       case 1:
       case 2:
-        CL_Mgr_GetClientFromController((uint)*(uchar *)((longlong)piVar4 + 5));
-        tVar1 = LB_ReadLeaderboardComplete(uVar3);
+        CL_Mgr_GetClientFromController((uint)*(uchar *)((longlong)piVar2 + 5));
+        tVar1 = LB_ReadLeaderboardComplete(slot);
         if ((tVar1 != TASK_NOTCOMPLETE) && (tVar1 != TASK_COMPLETE)) {
           Com_Printf(0x10,"Error reading leaderboard stats\n");
         }
         break;
       case 3:
-        CL_Mgr_GetClientFromController((uint)*(uchar *)((longlong)piVar4 + 5));
-        tVar1 = LB_ReadLeaderboardToCacheComplete(uVar3);
+        CL_Mgr_GetClientFromController((uint)*(uchar *)((longlong)piVar2 + 5));
+        tVar1 = LB_ReadLeaderboardToCacheComplete(slot);
         if ((tVar1 != TASK_NOTCOMPLETE) && (tVar1 != TASK_COMPLETE)) {
           Com_Printf(0x10,"Error caching leaderboard stats\n");
         }
         break;
       case 4:
-        if (0x1f < uVar3) {
+        if (0x1f < slot) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp"
                              ,0x53b,ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 32 )",
                              "slot doesn\'t index MAX_OVERLAPPED_TASKS_PER_SET\n\t%i not in [0, %i)"
                             );
         }
-        if (*(bool *)(piVar4 + 1) == false) {
+        if (*(bool *)(piVar2 + 1) == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp"
                              ,0x53c,ASSERT_TYPE_ASSERT,"(lbGlob.tasks.tasks[ slot ].active)","%s");
         }
-        if (*piVar4 != 4) {
+        if (*piVar2 != 4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp"
                              ,0x53d,ASSERT_TYPE_ASSERT,
                              "(lbGlob.tasks.tasks[ slot ].type == LB_TASK_UPLOADSTATS)","%s");
         }
-        tVar1 = dwWriteStatsComplete(poVar5);
-        if ((tVar1 != TASK_NOTCOMPLETE) && (TaskManager_ClearTask(poVar5), tVar1 != TASK_COMPLETE))
-        {
+        tVar1 = dwWriteStatsComplete(task);
+        if ((tVar1 != TASK_NOTCOMPLETE) && (TaskManager_ClearTask(task), tVar1 != TASK_COMPLETE)) {
           Com_Printf(0x10,"Error uploading leaderboard stats\n");
         }
         break;
       case 5:
-        CL_Mgr_GetClientFromController((uint)*(uchar *)((longlong)piVar4 + 5));
-        if (0x1f < uVar3) {
+        CL_Mgr_GetClientFromController((uint)*(uchar *)((longlong)piVar2 + 5));
+        if (0x1f < slot) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp"
                              ,0x798,ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 32 )",
                              "slot doesn\'t index MAX_OVERLAPPED_TASKS_PER_SET\n\t%i not in [0, %i)"
                             );
         }
-        if (*(bool *)(piVar4 + 1) == false) {
+        if (*(bool *)(piVar2 + 1) == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp"
                              ,0x799,ASSERT_TYPE_ASSERT,"(uploadStatsOverlappedIO->active)","%s");
         }
-        if (*piVar4 != 5) {
+        if (*piVar2 != 5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp"
                              ,0x79a,ASSERT_TYPE_ASSERT,
                              "(uploadStatsOverlappedIO->type == LB_TASK_UPLOAD_TRACKER)","%s");
         }
-        tVar1 = dwWriteStatsComplete((overlappedTask *)(piVar4 + -6));
+        tVar1 = dwWriteStatsComplete((overlappedTask *)(piVar2 + -6));
         if ((tVar1 != TASK_NOTCOMPLETE) &&
-           (TaskManager_ClearTask((overlappedTask *)(piVar4 + -6)), tVar1 != TASK_COMPLETE)) {
-          pcVar2 = "Error uploading data to tracker leaderboards.\n";
+           (TaskManager_ClearTask((overlappedTask *)(piVar2 + -6)), tVar1 != TASK_COMPLETE)) {
+          fmt = "Error uploading data to tracker leaderboards.\n";
 LAB_1424195e7:
-          Com_Printf(0x10,pcVar2);
+          Com_Printf(0x10,fmt);
         }
         break;
       case 6:
-        if (0x1f < uVar3) {
+        if (0x1f < slot) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp"
                              ,0xb0c,ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 32 )",
                              "slot doesn\'t index MAX_OVERLAPPED_TASKS_PER_SET\n\t%i not in [0, %i)"
                             );
         }
-        if (*(bool *)(piVar4 + 1) == false) {
+        if (*(bool *)(piVar2 + 1) == false) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp"
                              ,0xb0d,ASSERT_TYPE_ASSERT,"(lbGlob.tasks.tasks[ slot ].active)","%s");
         }
-        if (*piVar4 != 6) {
+        if (*piVar2 != 6) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp"
                              ,0xb0e,ASSERT_TYPE_ASSERT,
                              "(lbGlob.tasks.tasks[ slot ].type == LB_TASK_PLAYER_INFRACTION_WRITE)",
                              "%s");
         }
-        if (*(void **)(piVar4 + 2) == (void *)0x0) {
+        if (*(void **)(piVar2 + 2) == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp"
                              ,0xb0f,ASSERT_TYPE_ASSERT,"(overlappedIO->data)","%s");
         }
-        tVar1 = dwWriteStatsComplete((overlappedTask *)(piVar4 + -6));
+        tVar1 = dwWriteStatsComplete((overlappedTask *)(piVar2 + -6));
         if ((tVar1 != TASK_NOTCOMPLETE) &&
-           (TaskManager_ClearTask((overlappedTask *)(piVar4 + -6)), tVar1 != TASK_COMPLETE)) {
-          pcVar2 = "Error writing infraction player leaderboard.\n";
+           (TaskManager_ClearTask((overlappedTask *)(piVar2 + -6)), tVar1 != TASK_COMPLETE)) {
+          fmt = "Error writing infraction player leaderboard.\n";
           goto LAB_1424195e7;
         }
         break;
@@ -3532,10 +3540,10 @@ LAB_1424195e7:
                            0xa24,ASSERT_TYPE_ASSERT,"","Unknown live leaderboard task type %i\n");
       }
     }
-    uVar3 = uVar3 + 1;
-    poVar5 = poVar5 + 1;
-    piVar4 = piVar4 + 10;
-    if (0x1f < (int)uVar3) {
+    slot = slot + 1;
+    task = task + 1;
+    piVar2 = piVar2 + 10;
+    if (0x1f < (int)slot) {
       return;
     }
   } while( true );
@@ -3606,55 +3614,55 @@ void __cdecl LB_FinishUploadTasks(void)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __cdecl
-LB_GetCol(int param_1,char *param_2,char *param_3,XUID param_4,LbGetColData *param_5,
-         overlappedTask *param_6)
+LB_GetCol(int localControllerIndex,char *lbName,char *colName,XUID xuid,LbGetColData *colData,
+         overlappedTask *task)
 
 {
   bool bVar1;
   DWOnlineStatus DVar2;
   taskCompleteResults tVar3;
-  LeaderboardDef *pLVar4;
-  LbColumnDef *pLVar5;
-  int iVar6;
+  LeaderboardDef *lbDef;
+  LbColumnDef *pLVar4;
+  int iVar5;
   ulong64 local_res10 [2];
   XUID local_res20;
   
-  local_res20.m_id = param_4.m_id;
-  if (param_2 == (char *)0x0) {
+  local_res20.m_id = xuid.m_id;
+  if (lbName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0xa57,ASSERT_TYPE_ASSERT,"(lbName)","%s");
   }
-  if (param_5 == (LbGetColData *)0x0) {
+  if (colData == (LbGetColData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0xa58,ASSERT_TYPE_ASSERT,"(colData)","%s");
   }
-  if (param_6 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0xa59,ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  DVar2 = dwGetLogOnStatus(param_1);
+  DVar2 = dwGetLogOnStatus(localControllerIndex);
   if (DVar2 == DW_LIVE_CONNECTED) {
     bVar1 = XUID::IsNull(&local_res20);
     if (!bVar1) {
-      pLVar4 = LB_LoadDef(param_2,false);
-      if (pLVar4 != (LeaderboardDef *)0x0) {
-        pLVar5 = LB_GetColumnByName(pLVar4,param_3);
-        param_5->lbColDef = pLVar5;
-        if (pLVar5 == (LbColumnDef *)0x0) {
+      lbDef = LB_LoadDef(lbName,false);
+      if (lbDef != (LeaderboardDef *)0x0) {
+        pLVar4 = LB_GetColumnByName(lbDef,colName);
+        colData->lbColDef = pLVar4;
+        if (pLVar4 == (LbColumnDef *)0x0) {
           Com_PrintError(1,"Unknown column name \'%s\' for leaderboard \'%s\'\n");
         }
         else {
           local_res10[0] = XUID::GetUniversalId(&local_res20);
-          param_6->data = param_5->userStats;
-          iVar6 = 150000;
+          task->data = colData->userStats;
+          iVar5 = 150000;
           if (lbGlob.leaderboard.isPlatformOnly != false) {
-            iVar6 = 130000;
+            iVar5 = 130000;
           }
-          dwReadStatsForUsers(param_6,iVar6 + pLVar4->id,local_res10,1,(char **)0x0,0);
-          tVar3 = dwGetTaskStatus(param_6);
+          dwReadStatsForUsers(task,iVar5 + lbDef->id,local_res10,1,(char **)0x0,0);
+          tVar3 = dwGetTaskStatus(task);
           if (tVar3 == TASK_NOTCOMPLETE) {
             return true;
           }
@@ -3671,22 +3679,22 @@ LB_GetCol(int param_1,char *param_2,char *param_3,XUID param_4,LbGetColData *par
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl LB_GetColComplete(overlappedTask *param_1)
+taskCompleteResults __cdecl LB_GetColComplete(overlappedTask *task)
 
 {
   taskCompleteResults tVar1;
   
-  if (param_1 == (overlappedTask *)0x0) {
+  if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0xa7c,ASSERT_TYPE_ASSERT,"(task)","%s");
   }
-  if (param_1->active == false) {
+  if (task->active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0xa7d,ASSERT_TYPE_ASSERT,"(task->active)","%s");
   }
-  tVar1 = dwReadStatsComplete(param_1);
+  tVar1 = dwReadStatsComplete(task);
   return tVar1;
 }
 
@@ -3698,24 +3706,24 @@ taskCompleteResults __cdecl LB_GetColComplete(overlappedTask *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-char * __cdecl LB_GetColString(LbGetColData *param_1)
+char * __cdecl LB_GetColString(LbGetColData *colData)
 
 {
   LeaderBoardResult<LeaderBoardRow<10>,200> *pLVar1;
   LbColumnDef *pLVar2;
   char *pcVar3;
   
-  if (param_1->userStats->numResults == 0) {
+  if (colData->userStats->numResults == 0) {
     return "";
   }
   lbGlob.feederText[0] = '\0';
-  pLVar1 = param_1->userStats;
+  pLVar1 = colData->userStats;
   if (pLVar1 == (LeaderBoardResult<LeaderBoardRow<10>,200> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0xa8d,ASSERT_TYPE_ASSERT,"(row)","%s");
   }
-  pLVar2 = param_1->lbColDef;
+  pLVar2 = colData->lbColDef;
   if (pLVar2->id == 0xfffd) {
     return &pLVar1->m_leaderBoardEntries[0].field_0x48;
   }
@@ -3742,10 +3750,10 @@ char * __cdecl LB_GetColString(LbGetColData *param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LB_ClearDWOverlappedTasks(int param_1)
+void __cdecl LB_ClearDWOverlappedTasks(int controllerIndex)
 
 {
-  TaskManager_ClearOverlappedTasksForController(lbGlob.tasks.tasks,param_1);
+  TaskManager_ClearOverlappedTasksForController(lbGlob.tasks.tasks,controllerIndex);
   return;
 }
 
@@ -3756,43 +3764,46 @@ void __cdecl LB_ClearDWOverlappedTasks(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LB_ReadRowForUser(int param_1,ulong64 param_2,uint param_3,int param_4,void *param_5)
+void __cdecl
+LB_ReadRowForUser(int controllerIndex,ulong64 entityID,uint leaderboardID,int taskType,
+                 void *userStats)
 
 {
   bool bVar1;
-  uint uVar2;
-  taskCompleteResults tVar3;
-  overlappedTask *poVar4;
-  int iVar5;
+  uint numIncludedColumns;
+  taskCompleteResults tVar2;
+  overlappedTask *task;
+  int iVar3;
   
-  bVar1 = TaskManager_TaskIsInProgressForController(&lbGlob.tasks,param_4,param_1);
+  bVar1 = TaskManager_TaskIsInProgressForController(&lbGlob.tasks,taskType,controllerIndex);
   if (!bVar1) {
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                          0xab4,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                          "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
     }
-    if (param_1 < 8) {
-      bVar1 = Live_IsUserSignedInToLive(param_1);
+    if (controllerIndex < 8) {
+      bVar1 = Live_IsUserSignedInToLive(controllerIndex);
       if (bVar1) {
-        poVar4 = TaskManager_GetOpenTaskSlot(&lbGlob.tasks,param_1,param_4);
-        if (poVar4 == (overlappedTask *)0x0) {
+        task = TaskManager_GetOpenTaskSlot(&lbGlob.tasks,controllerIndex,taskType);
+        if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp"
                              ,0xabc,ASSERT_TYPE_ASSERT,"(ov)","%s");
         }
-        poVar4->data = param_5;
-        uVar2 = LB_UpdateIncludedColumns(lbGlob.leaderboard.lbDef);
-        iVar5 = 150000;
+        task->data = userStats;
+        numIncludedColumns = LB_UpdateIncludedColumns(lbGlob.leaderboard.lbDef);
+        iVar3 = 150000;
         if (lbGlob.leaderboard.isPlatformOnly != false) {
-          iVar5 = 130000;
+          iVar3 = 130000;
         }
-        dwReadStatsByUser(poVar4,iVar5 + param_3,param_2,g_includedColumnsPtr,uVar2);
-        tVar3 = dwGetTaskStatus(poVar4);
-        if (tVar3 != TASK_NOTCOMPLETE) {
+        dwReadStatsByUser(task,iVar3 + leaderboardID,entityID,g_includedColumnsPtr,
+                          numIncludedColumns);
+        tVar2 = dwGetTaskStatus(task);
+        if (tVar2 != TASK_NOTCOMPLETE) {
           Com_PrintError(0x16,"dwReadStatsByUser() failed in LB_ReadRowForUser()\n");
-          TaskManager_ClearTask(poVar4);
+          TaskManager_ClearTask(task);
         }
       }
     }
@@ -3806,61 +3817,61 @@ void __cdecl LB_ReadRowForUser(int param_1,ulong64 param_2,uint param_3,int para
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bool __cdecl
-LB_WriteRowForUser(int param_1,uint param_2,int param_3,void *param_4,int param_5,
-                  bdWriteType param_6)
+LB_WriteRowForUser(int controllerIndex,uint leaderboardID,int taskType,void *userStats,int numStats,
+                  bdWriteType writeType)
 
 {
   bool bVar1;
   taskCompleteResults tVar2;
-  overlappedTask *poVar3;
-  bdStatsInfo **ppbVar4;
-  ulonglong uVar5;
+  overlappedTask *task;
+  bdStatsInfo **ppbVar3;
+  ulonglong uVar4;
   bdStatsInfo *local_28 [2];
   
-  uVar5 = (ulonglong)(uint)param_5;
-  if (2 < param_5) {
+  uVar4 = (ulonglong)(uint)numStats;
+  if (2 < numStats) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0xad1,ASSERT_TYPE_ASSERT,"(numStats <= 2)","%s");
   }
-  bVar1 = TaskManager_TaskIsInProgressForController(&lbGlob.tasks,param_3,param_1);
+  bVar1 = TaskManager_TaskIsInProgressForController(&lbGlob.tasks,taskType,controllerIndex);
   if (bVar1) {
 LAB_14241ea98:
     bVar1 = true;
   }
   else {
-    if (7 < (uint)param_1) {
+    if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                          0xad7,ASSERT_TYPE_ASSERT,"(unsigned)( controllerIndex ) < (unsigned)( 8 )",
                          "controllerIndex doesn\'t index MAX_GPAD_COUNT\n\t%i not in [0, %i)");
     }
-    if (param_1 < 8) {
-      bVar1 = Live_IsUserSignedInToLive(param_1);
+    if (controllerIndex < 8) {
+      bVar1 = Live_IsUserSignedInToLive(controllerIndex);
       if (bVar1) {
-        poVar3 = TaskManager_GetOpenTaskSlot(&lbGlob.tasks,param_1,param_3);
-        if (poVar3 == (overlappedTask *)0x0) {
+        task = TaskManager_GetOpenTaskSlot(&lbGlob.tasks,controllerIndex,taskType);
+        if (task == (overlappedTask *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp"
                              ,0xadf,ASSERT_TYPE_ASSERT,"(ov)","%s");
         }
-        poVar3->data = param_4;
-        if (0 < param_5) {
-          ppbVar4 = local_28;
+        task->data = userStats;
+        if (0 < numStats) {
+          ppbVar3 = local_28;
           do {
-            *ppbVar4 = param_4;
-            ((bdStatsInfo *)param_4)->m_leaderboardID = param_2;
-            param_4 = &((bdStatsInfo *)((longlong)param_4 + 0xa0))->m_writeType;
-            (*ppbVar4)->m_writeType = param_6;
-            uVar5 = uVar5 - 1;
-            ppbVar4 = ppbVar4 + 1;
-          } while (uVar5 != 0);
+            *ppbVar3 = userStats;
+            ((bdStatsInfo *)userStats)->m_leaderboardID = leaderboardID;
+            userStats = &((bdStatsInfo *)((longlong)userStats + 0xa0))->m_writeType;
+            (*ppbVar3)->m_writeType = writeType;
+            uVar4 = uVar4 - 1;
+            ppbVar3 = ppbVar3 + 1;
+          } while (uVar4 != 0);
         }
-        dwWriteStats(poVar3,local_28,param_5);
-        tVar2 = dwGetTaskStatus(poVar3);
+        dwWriteStats(task,local_28,numStats);
+        tVar2 = dwGetTaskStatus(task);
         if (tVar2 == TASK_NOTCOMPLETE) goto LAB_14241ea98;
         Com_PrintError(0x16,"dwWriteStats() failed in LB_WriteRowForUser()\n");
-        TaskManager_ClearTask(poVar3);
+        TaskManager_ClearTask(task);
       }
     }
     bVar1 = false;
@@ -3871,7 +3882,7 @@ LAB_14241ea98:
 
 // 142418A20  LB_CanInviteSelectedPlayerToClan  (leaderboard/com_leaderboard.cpp:2810)
 
-bool __cdecl LB_CanInviteSelectedPlayerToClan(int param_1)
+bool __cdecl LB_CanInviteSelectedPlayerToClan(int controllerIndex)
 
 {
   return false;
@@ -3880,7 +3891,7 @@ bool __cdecl LB_CanInviteSelectedPlayerToClan(int param_1)
 
 // 14241BA30  LB_InviteSelectedPlayerToClan  (leaderboard/com_leaderboard.cpp:2817)
 
-void __cdecl LB_InviteSelectedPlayerToClan(int param_1)
+void __cdecl LB_InviteSelectedPlayerToClan(int controllerIndex)
 
 {
   return;
@@ -3891,40 +3902,40 @@ void __cdecl LB_InviteSelectedPlayerToClan(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl LB_WritePlayerInfractionComplete(int param_1)
+taskCompleteResults __cdecl LB_WritePlayerInfractionComplete(int slot)
 
 {
-  overlappedTask *poVar1;
-  taskCompleteResults tVar2;
+  overlappedTask *task;
+  taskCompleteResults tVar1;
   
-  poVar1 = lbGlob.tasks.tasks + param_1;
-  if (0x1f < (uint)param_1) {
+  task = lbGlob.tasks.tasks + slot;
+  if (0x1f < (uint)slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0xb0c,ASSERT_TYPE_ASSERT,"(unsigned)( slot ) < (unsigned)( 32 )",
                        "slot doesn\'t index MAX_OVERLAPPED_TASKS_PER_SET\n\t%i not in [0, %i)");
   }
-  if (lbGlob.tasks.tasks[param_1].active == false) {
+  if (lbGlob.tasks.tasks[slot].active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0xb0d,ASSERT_TYPE_ASSERT,"(lbGlob.tasks.tasks[ slot ].active)","%s");
   }
-  if (lbGlob.tasks.tasks[param_1].type != 6) {
+  if (lbGlob.tasks.tasks[slot].type != 6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0xb0e,ASSERT_TYPE_ASSERT,
                        "(lbGlob.tasks.tasks[ slot ].type == LB_TASK_PLAYER_INFRACTION_WRITE)","%s");
   }
-  if (lbGlob.tasks.tasks[param_1].data == (void *)0x0) {
+  if (lbGlob.tasks.tasks[slot].data == (void *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\leaderboard\\com_leaderboard.cpp",
                        0xb0f,ASSERT_TYPE_ASSERT,"(overlappedIO->data)","%s");
   }
-  tVar2 = dwWriteStatsComplete(poVar1);
-  if (tVar2 != TASK_NOTCOMPLETE) {
-    TaskManager_ClearTask(poVar1);
+  tVar1 = dwWriteStatsComplete(task);
+  if (tVar1 != TASK_NOTCOMPLETE) {
+    TaskManager_ClearTask(task);
   }
-  return tVar2;
+  return tVar1;
 }
 
 
@@ -3953,102 +3964,102 @@ void __thiscall CacheLbTaskData::~CacheLbTaskData(CacheLbTaskData *this)
 // 142417F70  operator=  (line unknown)
 
 LeaderBoardRow<10> * __thiscall
-LeaderBoardRow<10>::operator=(LeaderBoardRow<10> *this,LeaderBoardRow<10> *param_1)
+LeaderBoardRow<10>::operator=(LeaderBoardRow<10> *this,LeaderBoardRow<10> *__that)
 
 {
   bdReferencable::operator=
             ((bdReferencable *)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)),
-             (bdReferencable *)
-             (&param_1->field_0x8 + *(int *)(*(longlong *)&param_1->field_0x8 + 4)));
+             (bdReferencable *)(&__that->field_0x8 + *(int *)(*(longlong *)&__that->field_0x8 + 4)))
+  ;
   bdReferencable::operator=
             ((bdReferencable *)
              ((longlong)this->m_columns +
              (longlong)*(int *)(*(longlong *)&this->field_0x18 + 4) + -0x78),
              (bdReferencable *)
-             ((longlong)param_1->m_columns +
-             (longlong)*(int *)(*(longlong *)&param_1->field_0x18 + 4) + -0x78));
-  *(undefined4 *)&this->field_0x20 = *(undefined4 *)&param_1->field_0x20;
-  *(undefined8 *)&this->field_0x28 = *(undefined8 *)&param_1->field_0x28;
-  *(undefined4 *)&this->field_0x30 = *(undefined4 *)&param_1->field_0x30;
-  *(undefined8 *)&this->field_0x38 = *(undefined8 *)&param_1->field_0x38;
-  *(undefined8 *)&this->field_0x40 = *(undefined8 *)&param_1->field_0x40;
-  this->field_0x48 = param_1->field_0x48;
-  this->field_0x49 = param_1->field_0x49;
-  this->field_0x4a = param_1->field_0x4a;
-  this->field_0x4b = param_1->field_0x4b;
-  this->field_0x4c = param_1->field_0x4c;
-  this->field_0x4d = param_1->field_0x4d;
-  this->field_0x4e = param_1->field_0x4e;
-  this->field_0x4f = param_1->field_0x4f;
-  this->field_0x50 = param_1->field_0x50;
-  this->field_0x51 = param_1->field_0x51;
-  this->field_0x52 = param_1->field_0x52;
-  this->field_0x53 = param_1->field_0x53;
-  this->field_0x54 = param_1->field_0x54;
-  this->field_0x55 = param_1->field_0x55;
-  this->field_0x56 = param_1->field_0x56;
-  this->field_0x57 = param_1->field_0x57;
-  this->field_0x58 = param_1->field_0x58;
-  this->field_0x59 = param_1->field_0x59;
-  this->field_0x5a = param_1->field_0x5a;
-  this->field_0x5b = param_1->field_0x5b;
-  this->field_0x5c = param_1->field_0x5c;
-  this->field_0x5d = param_1->field_0x5d;
-  this->field_0x5e = param_1->field_0x5e;
-  this->field_0x5f = param_1->field_0x5f;
-  this->field_0x60 = param_1->field_0x60;
-  this->field_0x61 = param_1->field_0x61;
-  this->field_0x62 = param_1->field_0x62;
-  this->field_0x63 = param_1->field_0x63;
-  this->field_0x64 = param_1->field_0x64;
-  this->field_0x65 = param_1->field_0x65;
-  this->field_0x66 = param_1->field_0x66;
-  this->field_0x67 = param_1->field_0x67;
-  this->field_0x68 = param_1->field_0x68;
-  this->field_0x69 = param_1->field_0x69;
-  this->field_0x6a = param_1->field_0x6a;
-  this->field_0x6b = param_1->field_0x6b;
-  this->field_0x6c = param_1->field_0x6c;
-  this->field_0x6d = param_1->field_0x6d;
-  this->field_0x6e = param_1->field_0x6e;
-  this->field_0x6f = param_1->field_0x6f;
-  this->field_0x70 = param_1->field_0x70;
-  this->field_0x71 = param_1->field_0x71;
-  this->field_0x72 = param_1->field_0x72;
-  this->field_0x73 = param_1->field_0x73;
-  this->field_0x74 = param_1->field_0x74;
-  this->field_0x75 = param_1->field_0x75;
-  this->field_0x76 = param_1->field_0x76;
-  this->field_0x77 = param_1->field_0x77;
-  this->field_0x78 = param_1->field_0x78;
-  this->field_0x79 = param_1->field_0x79;
-  this->field_0x7a = param_1->field_0x7a;
-  this->field_0x7b = param_1->field_0x7b;
-  this->field_0x7c = param_1->field_0x7c;
-  this->field_0x7d = param_1->field_0x7d;
-  this->field_0x7e = param_1->field_0x7e;
-  this->field_0x7f = param_1->field_0x7f;
-  this->field_0x80 = param_1->field_0x80;
-  this->field_0x81 = param_1->field_0x81;
-  this->field_0x82 = param_1->field_0x82;
-  this->field_0x83 = param_1->field_0x83;
-  this->field_0x84 = param_1->field_0x84;
-  this->field_0x85 = param_1->field_0x85;
-  this->field_0x86 = param_1->field_0x86;
-  this->field_0x87 = param_1->field_0x87;
-  this->field_0x88 = param_1->field_0x88;
-  *(undefined4 *)&this->field_0x8c = *(undefined4 *)&param_1->field_0x8c;
-  this->m_columns[0] = param_1->m_columns[0];
-  this->m_columns[1] = param_1->m_columns[1];
-  this->m_columns[2] = param_1->m_columns[2];
-  this->m_columns[3] = param_1->m_columns[3];
-  this->m_columns[4] = param_1->m_columns[4];
-  this->m_columns[5] = param_1->m_columns[5];
-  this->m_columns[6] = param_1->m_columns[6];
-  this->m_columns[7] = param_1->m_columns[7];
-  this->m_columns[8] = param_1->m_columns[8];
-  this->m_columns[9] = param_1->m_columns[9];
-  this->m_columnsCount = param_1->m_columnsCount;
+             ((longlong)__that->m_columns +
+             (longlong)*(int *)(*(longlong *)&__that->field_0x18 + 4) + -0x78));
+  *(undefined4 *)&this->field_0x20 = *(undefined4 *)&__that->field_0x20;
+  *(undefined8 *)&this->field_0x28 = *(undefined8 *)&__that->field_0x28;
+  *(undefined4 *)&this->field_0x30 = *(undefined4 *)&__that->field_0x30;
+  *(undefined8 *)&this->field_0x38 = *(undefined8 *)&__that->field_0x38;
+  *(undefined8 *)&this->field_0x40 = *(undefined8 *)&__that->field_0x40;
+  this->field_0x48 = __that->field_0x48;
+  this->field_0x49 = __that->field_0x49;
+  this->field_0x4a = __that->field_0x4a;
+  this->field_0x4b = __that->field_0x4b;
+  this->field_0x4c = __that->field_0x4c;
+  this->field_0x4d = __that->field_0x4d;
+  this->field_0x4e = __that->field_0x4e;
+  this->field_0x4f = __that->field_0x4f;
+  this->field_0x50 = __that->field_0x50;
+  this->field_0x51 = __that->field_0x51;
+  this->field_0x52 = __that->field_0x52;
+  this->field_0x53 = __that->field_0x53;
+  this->field_0x54 = __that->field_0x54;
+  this->field_0x55 = __that->field_0x55;
+  this->field_0x56 = __that->field_0x56;
+  this->field_0x57 = __that->field_0x57;
+  this->field_0x58 = __that->field_0x58;
+  this->field_0x59 = __that->field_0x59;
+  this->field_0x5a = __that->field_0x5a;
+  this->field_0x5b = __that->field_0x5b;
+  this->field_0x5c = __that->field_0x5c;
+  this->field_0x5d = __that->field_0x5d;
+  this->field_0x5e = __that->field_0x5e;
+  this->field_0x5f = __that->field_0x5f;
+  this->field_0x60 = __that->field_0x60;
+  this->field_0x61 = __that->field_0x61;
+  this->field_0x62 = __that->field_0x62;
+  this->field_0x63 = __that->field_0x63;
+  this->field_0x64 = __that->field_0x64;
+  this->field_0x65 = __that->field_0x65;
+  this->field_0x66 = __that->field_0x66;
+  this->field_0x67 = __that->field_0x67;
+  this->field_0x68 = __that->field_0x68;
+  this->field_0x69 = __that->field_0x69;
+  this->field_0x6a = __that->field_0x6a;
+  this->field_0x6b = __that->field_0x6b;
+  this->field_0x6c = __that->field_0x6c;
+  this->field_0x6d = __that->field_0x6d;
+  this->field_0x6e = __that->field_0x6e;
+  this->field_0x6f = __that->field_0x6f;
+  this->field_0x70 = __that->field_0x70;
+  this->field_0x71 = __that->field_0x71;
+  this->field_0x72 = __that->field_0x72;
+  this->field_0x73 = __that->field_0x73;
+  this->field_0x74 = __that->field_0x74;
+  this->field_0x75 = __that->field_0x75;
+  this->field_0x76 = __that->field_0x76;
+  this->field_0x77 = __that->field_0x77;
+  this->field_0x78 = __that->field_0x78;
+  this->field_0x79 = __that->field_0x79;
+  this->field_0x7a = __that->field_0x7a;
+  this->field_0x7b = __that->field_0x7b;
+  this->field_0x7c = __that->field_0x7c;
+  this->field_0x7d = __that->field_0x7d;
+  this->field_0x7e = __that->field_0x7e;
+  this->field_0x7f = __that->field_0x7f;
+  this->field_0x80 = __that->field_0x80;
+  this->field_0x81 = __that->field_0x81;
+  this->field_0x82 = __that->field_0x82;
+  this->field_0x83 = __that->field_0x83;
+  this->field_0x84 = __that->field_0x84;
+  this->field_0x85 = __that->field_0x85;
+  this->field_0x86 = __that->field_0x86;
+  this->field_0x87 = __that->field_0x87;
+  this->field_0x88 = __that->field_0x88;
+  *(undefined4 *)&this->field_0x8c = *(undefined4 *)&__that->field_0x8c;
+  this->m_columns[0] = __that->m_columns[0];
+  this->m_columns[1] = __that->m_columns[1];
+  this->m_columns[2] = __that->m_columns[2];
+  this->m_columns[3] = __that->m_columns[3];
+  this->m_columns[4] = __that->m_columns[4];
+  this->m_columns[5] = __that->m_columns[5];
+  this->m_columns[6] = __that->m_columns[6];
+  this->m_columns[7] = __that->m_columns[7];
+  this->m_columns[8] = __that->m_columns[8];
+  this->m_columns[9] = __that->m_columns[9];
+  this->m_columnsCount = __that->m_columnsCount;
   return this;
 }
 
@@ -4068,21 +4079,21 @@ void __thiscall bdStatsInfoEx::_vbase_destructor_(bdStatsInfoEx *this)
 
 XboxUserProfile * __thiscall
 Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile_^>
-::GetAt(IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__> *this,uint param_1)
+::GetAt(IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__> *this,uint __param0)
 
 {
   XboxUserProfile *pXVar1;
-  int iVar2;
+  int __hrArg;
   undefined4 in_register_00000014;
   undefined8 in_R9;
   XboxUserProfile *local_res8 [4];
   
   local_res8[0] = (XboxUserProfile *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x30))
-                    (this,CONCAT44(in_register_00000014,param_1),local_res8,in_R9,0xfffffffffffffffe
-                    );
+  __hrArg = (**(code **)(*(longlong *)this + 0x30))
+                      (this,CONCAT44(in_register_00000014,__param0),local_res8,in_R9,
+                       0xfffffffffffffffe);
   pXVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (XboxUserProfile *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -4092,7 +4103,7 @@ Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social:
     return pXVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4106,15 +4117,15 @@ IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::S
 
 {
   IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__> *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__> *local_res8 [4];
   
   local_res8[0] = (IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__> *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x40))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__> *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -4124,7 +4135,7 @@ IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::S
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4133,12 +4144,12 @@ IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::S
 IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
 * __thiscall
 Microsoft::Xbox::Services::Social::__IProfileServicePublicNonVirtuals::GetUserProfilesAsync
-          (__IProfileServicePublicNonVirtuals *this,IVectorView<Platform::String__> *param_1)
+          (__IProfileServicePublicNonVirtuals *this,IVectorView<Platform::String__> *__param0)
 
 {
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
   *pIVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R9;
   IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
   *local_res8 [4];
@@ -4146,9 +4157,10 @@ Microsoft::Xbox::Services::Social::__IProfileServicePublicNonVirtuals::GetUserPr
   local_res8[0] =
        (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
         *)0x0;
-  iVar2 = (**(code **)((longlong)*this + 0x38))(this,param_1,local_res8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)((longlong)*this + 0x38))(this,__param0,local_res8,in_R9,0xfffffffffffffffe)
+  ;
   pIVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] !=
         (IAsyncOperation<Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social::XboxUserProfile__>__>
          *)0x0) {
@@ -4162,7 +4174,7 @@ Microsoft::Xbox::Services::Social::__IProfileServicePublicNonVirtuals::GetUserPr
     return pIVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4204,15 +4216,15 @@ Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::ProfileService::
 
 {
   ProfileService *pPVar1;
-  int iVar2;
+  int __hrArg;
   undefined8 in_R8;
   undefined8 in_R9;
   ProfileService *local_res8 [4];
   
   local_res8[0] = (ProfileService *)0x0;
-  iVar2 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8,in_R8,in_R9,0xfffffffffffffffe);
   pPVar1 = local_res8[0];
-  if (-1 < iVar2) {
+  if (-1 < __hrArg) {
     if (local_res8[0] != (ProfileService *)0x0) {
       (**(code **)(*(longlong *)local_res8[0] + 8))();
     }
@@ -4222,7 +4234,7 @@ Microsoft::Xbox::Services::__IXboxLiveContextPublicNonVirtuals::ProfileService::
     return pPVar1;
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar2);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 
@@ -4233,15 +4245,15 @@ Windows::Foundation::Collections::IVectorView<Microsoft::Xbox::Services::Social:
 ::Size::get(void *this)
 
 {
-  int iVar1;
+  int __hrArg;
   uint local_res8 [8];
   
-  iVar1 = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
-  if (-1 < iVar1) {
+  __hrArg = (**(code **)(*(longlong *)this + 0x38))(this,local_res8);
+  if (-1 < __hrArg) {
     return local_res8[0];
   }
                     /* WARNING: Subroutine does not return */
-  __abi_WinRTraiseException(iVar1);
+  __abi_WinRTraiseException(__hrArg);
 }
 
 

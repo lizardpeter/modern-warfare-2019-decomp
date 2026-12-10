@@ -4,7 +4,7 @@
 // global s_memoryRouter 1564a5728 HighGlobal hkThreadLocalData<hkMemoryRouter_*> (4)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
-void __cdecl HavokPhysicsDebugDrawViewer::operator_delete(void *param_1,ulong64 param_2)
+void __cdecl HavokPhysicsDebugDrawViewer::operator_delete(void *p,ulong64 nbytes)
 
 {
   hkMemoryAllocator hVar1;
@@ -18,11 +18,11 @@ void __cdecl HavokPhysicsDebugDrawViewer::operator_delete(void *param_1,ulong64 
     phVar2 = hkMemoryRouter::s_fallbackRouter;
   }
   hVar1 = *phVar2->m_heap;
-  uVar3 = (uint)param_2;
-  if (*(ushort *)((longlong)param_1 + 0x10) != 0xffff) {
-    uVar3 = (uint)*(ushort *)((longlong)param_1 + 0x10);
+  uVar3 = (uint)nbytes;
+  if (*(ushort *)((longlong)p + 0x10) != 0xffff) {
+    uVar3 = (uint)*(ushort *)((longlong)p + 0x10);
   }
-  (**(code **)((longlong)hVar1 + 0x10))(phVar2->m_heap,param_1,uVar3,hVar1,uVar4);
+  (**(code **)((longlong)hVar1 + 0x10))(phVar2->m_heap,p,uVar3,hVar1,uVar4);
   return;
 }
 
@@ -30,11 +30,11 @@ void __cdecl HavokPhysicsDebugDrawViewer::operator_delete(void *param_1,ulong64 
 // 141B80E70  registerViewer  (physics/private/havok/havokphysicsdebugdrawviewer.cpp:24)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl HavokPhysicsDebugDrawViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl HavokPhysicsDebugDrawViewer::registerViewer(hkProcessFactory *factory)
 
 {
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"IW World-Debug Draw",create,(hkProcessRegisterFlags)0x0);
+                    (factory,"IW World-Debug Draw",create,(hkProcessRegisterFlags)0x0);
   return;
 }
 
@@ -54,7 +54,7 @@ int __thiscall HavokPhysicsDebugDrawViewer::getProcessTag(HavokPhysicsDebugDrawV
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkProcess * __cdecl
-HavokPhysicsDebugDrawViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+HavokPhysicsDebugDrawViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkMemoryRouter *phVar1;
@@ -74,8 +74,8 @@ HavokPhysicsDebugDrawViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAl
            (**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x68,in_R8,in_R9,uVar4);
   phVar3 = (hknpViewer *)0x0;
   if (phVar2 != (hknpViewer *)0x0) {
-    local_18.m_begin = *(hkProcessContext ***)param_1;
-    local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+    local_18.m_begin = *(hkProcessContext ***)contexts;
+    local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
     hknpViewer::hknpViewer(phVar2,&local_18);
     phVar2->_padding_ = (longlong)&_vftable__for__hkReferencedObject__;
     phVar2->_padding_ = (longlong)&_vftable__for__hkProcess__;
@@ -108,13 +108,13 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 HavokPhysicsDebugDrawViewer * __thiscall
 HavokPhysicsDebugDrawViewer::HavokPhysicsDebugDrawViewer
           (HavokPhysicsDebugDrawViewer *this,
-          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1)
+          hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts)
 
 {
   hkArrayView<hkProcessContext_*> local_18;
   
-  local_18.m_begin = *(hkProcessContext ***)param_1;
-  local_18.m_end = local_18.m_begin + *(int *)&param_1->field_0x8;
+  local_18.m_begin = *(hkProcessContext ***)contexts;
+  local_18.m_end = local_18.m_begin + *(int *)&contexts->field_0x8;
   hknpViewer::hknpViewer((hknpViewer *)this,&local_18);
   *(undefined ***)this = &_vftable__for__hkReferencedObject__;
   *(undefined ***)&this->field_0x18 = &_vftable__for__hkProcess__;
@@ -142,15 +142,15 @@ HavokPhysicsDebugDrawViewer::~HavokPhysicsDebugDrawViewer(HavokPhysicsDebugDrawV
 /* WARNING: Enum "Enum": Some values do not have unique names */
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-void __thiscall HavokPhysicsDebugDrawViewer::step(HavokPhysicsDebugDrawViewer *this,float param_1)
+void __thiscall HavokPhysicsDebugDrawViewer::step(HavokPhysicsDebugDrawViewer *this,float deltaTime)
 
 {
   longlong lVar1;
-  Physics_WorldId PVar2;
+  Physics_WorldId worldId;
   hkMonitorStream *this_00;
-  hkArray<HavokPhysicsDebugLine,hkContainerHeapAllocator> *phVar3;
-  longlong lVar4;
-  int iVar5;
+  hkArray<HavokPhysicsDebugLine,hkContainerHeapAllocator> *phVar2;
+  longlong lVar3;
+  int iVar4;
   undefined1 local_res8 [8];
   
   this_00 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
@@ -158,16 +158,16 @@ void __thiscall HavokPhysicsDebugDrawViewer::step(HavokPhysicsDebugDrawViewer *t
     hkMonitorStream::timerBegin(this_00,"TtIWDebugDrawViewer");
   }
   lVar1 = *(longlong *)&this->field_0x40;
-  iVar5 = 0;
+  iVar4 = 0;
   if (0 < *(int *)(lVar1 + 0x30)) {
-    lVar4 = *(longlong *)(lVar1 + 0x28);
+    lVar3 = *(longlong *)(lVar1 + 0x28);
     do {
-      if (*(longlong *)(lVar4 + (longlong)iVar5 * 0x10) != 0) {
-        if (iVar5 != -1) goto LAB_141b80f36;
+      if (*(longlong *)(lVar3 + (longlong)iVar4 * 0x10) != 0) {
+        if (iVar4 != -1) goto LAB_141b80f36;
         break;
       }
-      iVar5 = iVar5 + 1;
-    } while (iVar5 < *(int *)(lVar1 + 0x30));
+      iVar4 = iVar4 + 1;
+    } while (iVar4 < *(int *)(lVar1 + 0x30));
   }
 LAB_141b81021:
   if (this_00 != (hkMonitorStream *)0x0) {
@@ -175,30 +175,30 @@ LAB_141b81021:
   }
   return;
 LAB_141b80f36:
-  PVar2 = HavokPhysics_GetWorldId(*(hknpWorld **)(lVar4 + (longlong)iVar5 * 0x10));
-  phVar3 = HavokPhysics_GetDebugLines(PVar2);
-  if (phVar3 == (hkArray<HavokPhysicsDebugLine,hkContainerHeapAllocator> *)0x0) {
+  worldId = HavokPhysics_GetWorldId(*(hknpWorld **)(lVar3 + (longlong)iVar4 * 0x10));
+  phVar2 = HavokPhysics_GetDebugLines(worldId);
+  if (phVar2 == (hkArray<HavokPhysicsDebugLine,hkContainerHeapAllocator> *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsdebugdrawviewer.cpp"
                        ,0x3a,ASSERT_TYPE_ASSERT,"(debugLines)","%s");
   }
-  lVar4 = *(longlong *)phVar3;
-  if (lVar4 != (longlong)*(int *)&phVar3->field_0x8 * 0x30 + lVar4) {
+  lVar3 = *(longlong *)phVar2;
+  if (lVar3 != (longlong)*(int *)&phVar2->field_0x8 * 0x30 + lVar3) {
     do {
       (**(code **)(**(longlong **)&this->field_0x18 + 0xb0))
-                (*(longlong **)&this->field_0x18,local_res8,0,lVar4,lVar4 + 0x10,
-                 *(undefined4 *)(lVar4 + 0x20),s_tag);
-      lVar4 = lVar4 + 0x30;
-    } while (lVar4 != (longlong)*(int *)&phVar3->field_0x8 * 0x30 + *(longlong *)phVar3);
+                (*(longlong **)&this->field_0x18,local_res8,0,lVar3,lVar3 + 0x10,
+                 *(undefined4 *)(lVar3 + 0x20),s_tag);
+      lVar3 = lVar3 + 0x30;
+    } while (lVar3 != (longlong)*(int *)&phVar2->field_0x8 * 0x30 + *(longlong *)phVar2);
   }
-  iVar5 = iVar5 + 1;
-  if (*(int *)(lVar1 + 0x30) <= iVar5) goto LAB_141b81021;
-  lVar4 = *(longlong *)(lVar1 + 0x28);
-  while (*(longlong *)(lVar4 + (longlong)iVar5 * 0x10) == 0) {
-    iVar5 = iVar5 + 1;
-    if (*(int *)(lVar1 + 0x30) <= iVar5) goto LAB_141b81021;
+  iVar4 = iVar4 + 1;
+  if (*(int *)(lVar1 + 0x30) <= iVar4) goto LAB_141b81021;
+  lVar3 = *(longlong *)(lVar1 + 0x28);
+  while (*(longlong *)(lVar3 + (longlong)iVar4 * 0x10) == 0) {
+    iVar4 = iVar4 + 1;
+    if (*(int *)(lVar1 + 0x30) <= iVar4) goto LAB_141b81021;
   }
-  if (iVar5 == -1) goto LAB_141b81021;
+  if (iVar4 == -1) goto LAB_141b81021;
   goto LAB_141b80f36;
 }
 

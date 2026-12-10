@@ -2,7 +2,7 @@
 
 // 14380B5B0  CALL_MUNMAP  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_alloc.c:193)
 
-int __cdecl CALL_MUNMAP(void *param_1,ulong64 param_2)
+int __cdecl CALL_MUNMAP(void *ptr,ulong64 size)
 
 {
   DWORD dwErrCode;
@@ -12,16 +12,16 @@ int __cdecl CALL_MUNMAP(void *param_1,ulong64 param_2)
   
   dwErrCode = GetLastError();
   while( true ) {
-    if (param_2 == 0) {
+    if (size == 0) {
       SetLastError(dwErrCode);
       return 0;
     }
-    SVar2 = VirtualQuery(param_1,&local_38,0x30);
-    if ((((SVar2 == 0) || (local_38.BaseAddress != param_1)) || (local_38.AllocationBase != param_1)
-        ) || (((local_38.State != 0x1000 || (param_2 < local_38.RegionSize)) ||
-              (BVar1 = VirtualFree(param_1,0,0x8000), BVar1 == 0)))) break;
-    param_1 = (void *)((longlong)param_1 + local_38.RegionSize);
-    param_2 = param_2 - local_38.RegionSize;
+    SVar2 = VirtualQuery(ptr,&local_38,0x30);
+    if ((((SVar2 == 0) || (local_38.BaseAddress != ptr)) || (local_38.AllocationBase != ptr)) ||
+       (((local_38.State != 0x1000 || (size < local_38.RegionSize)) ||
+        (BVar1 = VirtualFree(ptr,0,0x8000), BVar1 == 0)))) break;
+    ptr = (void *)((longlong)ptr + local_38.RegionSize);
+    size = size - local_38.RegionSize;
   }
   return -1;
 }
@@ -29,105 +29,105 @@ int __cdecl CALL_MUNMAP(void *param_1,ulong64 param_2)
 
 // 14380BF10  init_top  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_alloc.c:891)
 
-void __cdecl init_top(malloc_state *param_1,malloc_chunk *param_2,ulong64 param_3)
+void __cdecl init_top(malloc_state *m,malloc_chunk *p,ulong64 psize)
 
 {
   malloc_chunk *pmVar1;
   ulonglong uVar2;
   
-  if (((ulonglong)param_2 & 7) == 0) {
+  if (((ulonglong)p & 7) == 0) {
     uVar2 = 0;
   }
   else {
-    uVar2 = (ulonglong)(-((uint)param_2 & 7) & 7);
+    uVar2 = (ulonglong)(-((uint)p & 7) & 7);
   }
-  pmVar1 = (malloc_chunk *)((longlong)&param_2->prev_foot + uVar2);
-  uVar2 = param_3 - uVar2;
-  param_1->dv = pmVar1;
-  param_1->topsize = uVar2;
+  pmVar1 = (malloc_chunk *)((longlong)&p->prev_foot + uVar2);
+  uVar2 = psize - uVar2;
+  m->dv = pmVar1;
+  m->topsize = uVar2;
   pmVar1->head = uVar2 | 1;
   *(undefined8 *)((longlong)pmVar1 + uVar2 + 8) = 0x40;
-  param_1->top = (malloc_chunk *)0x200000;
+  m->top = (malloc_chunk *)0x200000;
   return;
 }
 
 
 // 14380BCC0  init_bins  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_alloc.c:907)
 
-void __cdecl init_bins(malloc_state *param_1)
+void __cdecl init_bins(malloc_state *m)
 
 {
-  param_1->smallbins[2] = (malloc_chunk *)&param_1->magic;
-  param_1->smallbins[1] = (malloc_chunk *)&param_1->magic;
-  param_1->smallbins[4] = (malloc_chunk *)(param_1->smallbins + 1);
-  param_1->smallbins[3] = (malloc_chunk *)(param_1->smallbins + 1);
-  param_1->smallbins[6] = (malloc_chunk *)(param_1->smallbins + 3);
-  param_1->smallbins[5] = (malloc_chunk *)(param_1->smallbins + 3);
-  param_1->smallbins[8] = (malloc_chunk *)(param_1->smallbins + 5);
-  param_1->smallbins[7] = (malloc_chunk *)(param_1->smallbins + 5);
-  param_1->smallbins[10] = (malloc_chunk *)(param_1->smallbins + 7);
-  param_1->smallbins[9] = (malloc_chunk *)(param_1->smallbins + 7);
-  param_1->smallbins[0xc] = (malloc_chunk *)(param_1->smallbins + 9);
-  param_1->smallbins[0xb] = (malloc_chunk *)(param_1->smallbins + 9);
-  param_1->smallbins[0xe] = (malloc_chunk *)(param_1->smallbins + 0xb);
-  param_1->smallbins[0xd] = (malloc_chunk *)(param_1->smallbins + 0xb);
-  param_1->smallbins[0x10] = (malloc_chunk *)(param_1->smallbins + 0xd);
-  param_1->smallbins[0xf] = (malloc_chunk *)(param_1->smallbins + 0xd);
-  param_1->smallbins[0x12] = (malloc_chunk *)(param_1->smallbins + 0xf);
-  param_1->smallbins[0x11] = (malloc_chunk *)(param_1->smallbins + 0xf);
-  param_1->smallbins[0x14] = (malloc_chunk *)(param_1->smallbins + 0x11);
-  param_1->smallbins[0x13] = (malloc_chunk *)(param_1->smallbins + 0x11);
-  param_1->smallbins[0x16] = (malloc_chunk *)(param_1->smallbins + 0x13);
-  param_1->smallbins[0x15] = (malloc_chunk *)(param_1->smallbins + 0x13);
-  param_1->smallbins[0x18] = (malloc_chunk *)(param_1->smallbins + 0x15);
-  param_1->smallbins[0x17] = (malloc_chunk *)(param_1->smallbins + 0x15);
-  param_1->smallbins[0x1a] = (malloc_chunk *)(param_1->smallbins + 0x17);
-  param_1->smallbins[0x19] = (malloc_chunk *)(param_1->smallbins + 0x17);
-  param_1->smallbins[0x1c] = (malloc_chunk *)(param_1->smallbins + 0x19);
-  param_1->smallbins[0x1b] = (malloc_chunk *)(param_1->smallbins + 0x19);
-  param_1->smallbins[0x1e] = (malloc_chunk *)(param_1->smallbins + 0x1b);
-  param_1->smallbins[0x1d] = (malloc_chunk *)(param_1->smallbins + 0x1b);
-  param_1->smallbins[0x20] = (malloc_chunk *)(param_1->smallbins + 0x1d);
-  param_1->smallbins[0x1f] = (malloc_chunk *)(param_1->smallbins + 0x1d);
-  param_1->smallbins[0x22] = (malloc_chunk *)(param_1->smallbins + 0x1f);
-  param_1->smallbins[0x21] = (malloc_chunk *)(param_1->smallbins + 0x1f);
-  param_1->smallbins[0x24] = (malloc_chunk *)(param_1->smallbins + 0x21);
-  param_1->smallbins[0x23] = (malloc_chunk *)(param_1->smallbins + 0x21);
-  param_1->smallbins[0x26] = (malloc_chunk *)(param_1->smallbins + 0x23);
-  param_1->smallbins[0x25] = (malloc_chunk *)(param_1->smallbins + 0x23);
-  param_1->smallbins[0x28] = (malloc_chunk *)(param_1->smallbins + 0x25);
-  param_1->smallbins[0x27] = (malloc_chunk *)(param_1->smallbins + 0x25);
-  param_1->smallbins[0x2a] = (malloc_chunk *)(param_1->smallbins + 0x27);
-  param_1->smallbins[0x29] = (malloc_chunk *)(param_1->smallbins + 0x27);
-  param_1->smallbins[0x2c] = (malloc_chunk *)(param_1->smallbins + 0x29);
-  param_1->smallbins[0x2b] = (malloc_chunk *)(param_1->smallbins + 0x29);
-  param_1->smallbins[0x2e] = (malloc_chunk *)(param_1->smallbins + 0x2b);
-  param_1->smallbins[0x2d] = (malloc_chunk *)(param_1->smallbins + 0x2b);
-  param_1->smallbins[0x30] = (malloc_chunk *)(param_1->smallbins + 0x2d);
-  param_1->smallbins[0x2f] = (malloc_chunk *)(param_1->smallbins + 0x2d);
-  param_1->smallbins[0x32] = (malloc_chunk *)(param_1->smallbins + 0x2f);
-  param_1->smallbins[0x31] = (malloc_chunk *)(param_1->smallbins + 0x2f);
-  param_1->smallbins[0x34] = (malloc_chunk *)(param_1->smallbins + 0x31);
-  param_1->smallbins[0x33] = (malloc_chunk *)(param_1->smallbins + 0x31);
-  param_1->smallbins[0x36] = (malloc_chunk *)(param_1->smallbins + 0x33);
-  param_1->smallbins[0x35] = (malloc_chunk *)(param_1->smallbins + 0x33);
-  param_1->smallbins[0x38] = (malloc_chunk *)(param_1->smallbins + 0x35);
-  param_1->smallbins[0x37] = (malloc_chunk *)(param_1->smallbins + 0x35);
-  param_1->smallbins[0x3a] = (malloc_chunk *)(param_1->smallbins + 0x37);
-  param_1->smallbins[0x39] = (malloc_chunk *)(param_1->smallbins + 0x37);
-  param_1->smallbins[0x3c] = (malloc_chunk *)(param_1->smallbins + 0x39);
-  param_1->smallbins[0x3b] = (malloc_chunk *)(param_1->smallbins + 0x39);
-  param_1->smallbins[0x3e] = (malloc_chunk *)(param_1->smallbins + 0x3b);
-  param_1->smallbins[0x3d] = (malloc_chunk *)(param_1->smallbins + 0x3b);
-  param_1->smallbins[0x40] = (malloc_chunk *)(param_1->smallbins + 0x3d);
-  param_1->smallbins[0x3f] = (malloc_chunk *)(param_1->smallbins + 0x3d);
+  m->smallbins[2] = (malloc_chunk *)&m->magic;
+  m->smallbins[1] = (malloc_chunk *)&m->magic;
+  m->smallbins[4] = (malloc_chunk *)(m->smallbins + 1);
+  m->smallbins[3] = (malloc_chunk *)(m->smallbins + 1);
+  m->smallbins[6] = (malloc_chunk *)(m->smallbins + 3);
+  m->smallbins[5] = (malloc_chunk *)(m->smallbins + 3);
+  m->smallbins[8] = (malloc_chunk *)(m->smallbins + 5);
+  m->smallbins[7] = (malloc_chunk *)(m->smallbins + 5);
+  m->smallbins[10] = (malloc_chunk *)(m->smallbins + 7);
+  m->smallbins[9] = (malloc_chunk *)(m->smallbins + 7);
+  m->smallbins[0xc] = (malloc_chunk *)(m->smallbins + 9);
+  m->smallbins[0xb] = (malloc_chunk *)(m->smallbins + 9);
+  m->smallbins[0xe] = (malloc_chunk *)(m->smallbins + 0xb);
+  m->smallbins[0xd] = (malloc_chunk *)(m->smallbins + 0xb);
+  m->smallbins[0x10] = (malloc_chunk *)(m->smallbins + 0xd);
+  m->smallbins[0xf] = (malloc_chunk *)(m->smallbins + 0xd);
+  m->smallbins[0x12] = (malloc_chunk *)(m->smallbins + 0xf);
+  m->smallbins[0x11] = (malloc_chunk *)(m->smallbins + 0xf);
+  m->smallbins[0x14] = (malloc_chunk *)(m->smallbins + 0x11);
+  m->smallbins[0x13] = (malloc_chunk *)(m->smallbins + 0x11);
+  m->smallbins[0x16] = (malloc_chunk *)(m->smallbins + 0x13);
+  m->smallbins[0x15] = (malloc_chunk *)(m->smallbins + 0x13);
+  m->smallbins[0x18] = (malloc_chunk *)(m->smallbins + 0x15);
+  m->smallbins[0x17] = (malloc_chunk *)(m->smallbins + 0x15);
+  m->smallbins[0x1a] = (malloc_chunk *)(m->smallbins + 0x17);
+  m->smallbins[0x19] = (malloc_chunk *)(m->smallbins + 0x17);
+  m->smallbins[0x1c] = (malloc_chunk *)(m->smallbins + 0x19);
+  m->smallbins[0x1b] = (malloc_chunk *)(m->smallbins + 0x19);
+  m->smallbins[0x1e] = (malloc_chunk *)(m->smallbins + 0x1b);
+  m->smallbins[0x1d] = (malloc_chunk *)(m->smallbins + 0x1b);
+  m->smallbins[0x20] = (malloc_chunk *)(m->smallbins + 0x1d);
+  m->smallbins[0x1f] = (malloc_chunk *)(m->smallbins + 0x1d);
+  m->smallbins[0x22] = (malloc_chunk *)(m->smallbins + 0x1f);
+  m->smallbins[0x21] = (malloc_chunk *)(m->smallbins + 0x1f);
+  m->smallbins[0x24] = (malloc_chunk *)(m->smallbins + 0x21);
+  m->smallbins[0x23] = (malloc_chunk *)(m->smallbins + 0x21);
+  m->smallbins[0x26] = (malloc_chunk *)(m->smallbins + 0x23);
+  m->smallbins[0x25] = (malloc_chunk *)(m->smallbins + 0x23);
+  m->smallbins[0x28] = (malloc_chunk *)(m->smallbins + 0x25);
+  m->smallbins[0x27] = (malloc_chunk *)(m->smallbins + 0x25);
+  m->smallbins[0x2a] = (malloc_chunk *)(m->smallbins + 0x27);
+  m->smallbins[0x29] = (malloc_chunk *)(m->smallbins + 0x27);
+  m->smallbins[0x2c] = (malloc_chunk *)(m->smallbins + 0x29);
+  m->smallbins[0x2b] = (malloc_chunk *)(m->smallbins + 0x29);
+  m->smallbins[0x2e] = (malloc_chunk *)(m->smallbins + 0x2b);
+  m->smallbins[0x2d] = (malloc_chunk *)(m->smallbins + 0x2b);
+  m->smallbins[0x30] = (malloc_chunk *)(m->smallbins + 0x2d);
+  m->smallbins[0x2f] = (malloc_chunk *)(m->smallbins + 0x2d);
+  m->smallbins[0x32] = (malloc_chunk *)(m->smallbins + 0x2f);
+  m->smallbins[0x31] = (malloc_chunk *)(m->smallbins + 0x2f);
+  m->smallbins[0x34] = (malloc_chunk *)(m->smallbins + 0x31);
+  m->smallbins[0x33] = (malloc_chunk *)(m->smallbins + 0x31);
+  m->smallbins[0x36] = (malloc_chunk *)(m->smallbins + 0x33);
+  m->smallbins[0x35] = (malloc_chunk *)(m->smallbins + 0x33);
+  m->smallbins[0x38] = (malloc_chunk *)(m->smallbins + 0x35);
+  m->smallbins[0x37] = (malloc_chunk *)(m->smallbins + 0x35);
+  m->smallbins[0x3a] = (malloc_chunk *)(m->smallbins + 0x37);
+  m->smallbins[0x39] = (malloc_chunk *)(m->smallbins + 0x37);
+  m->smallbins[0x3c] = (malloc_chunk *)(m->smallbins + 0x39);
+  m->smallbins[0x3b] = (malloc_chunk *)(m->smallbins + 0x39);
+  m->smallbins[0x3e] = (malloc_chunk *)(m->smallbins + 0x3b);
+  m->smallbins[0x3d] = (malloc_chunk *)(m->smallbins + 0x3b);
+  m->smallbins[0x40] = (malloc_chunk *)(m->smallbins + 0x3d);
+  m->smallbins[0x3f] = (malloc_chunk *)(m->smallbins + 0x3d);
   return;
 }
 
 
 // 14380CC20  prepend_alloc  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_alloc.c:918)
 
-void * __cdecl prepend_alloc(malloc_state *param_1,char *param_2,char *param_3,ulong64 param_4)
+void * __cdecl prepend_alloc(malloc_state *m,char *newbase,char *oldbase,ulong64 nb)
 
 {
   char *pcVar1;
@@ -148,28 +148,28 @@ void * __cdecl prepend_alloc(malloc_state *param_1,char *param_2,char *param_3,u
   
   pmVar12 = (malloc_chunk *)0x0;
   pmVar14 = pmVar12;
-  if (((ulonglong)param_2 & 7) != 0) {
-    pmVar14 = (malloc_chunk *)(ulonglong)(-((uint)param_2 & 7) & 7);
+  if (((ulonglong)newbase & 7) != 0) {
+    pmVar14 = (malloc_chunk *)(ulonglong)(-((uint)newbase & 7) & 7);
   }
-  pcVar1 = param_2 + (longlong)&pmVar14->prev_foot;
+  pcVar1 = newbase + (longlong)&pmVar14->prev_foot;
   pmVar14 = pmVar12;
-  if (((ulonglong)param_3 & 7) != 0) {
-    pmVar14 = (malloc_chunk *)(ulonglong)(-((uint)param_3 & 7) & 7);
+  if (((ulonglong)oldbase & 7) != 0) {
+    pmVar14 = (malloc_chunk *)(ulonglong)(-((uint)oldbase & 7) & 7);
   }
-  pmVar14 = (malloc_chunk *)(param_3 + (longlong)pmVar14);
-  pmVar2 = (malloc_chunk *)(pcVar1 + param_4);
-  uVar15 = (longlong)pmVar14 + (-param_4 - (longlong)pcVar1);
-  *(ulong64 *)(pcVar1 + 8) = param_4 | 3;
-  if (pmVar14 == param_1->dv) {
-    param_1->topsize = param_1->topsize + uVar15;
-    param_1->dv = pmVar2;
-    pmVar2->head = param_1->topsize | 1;
+  pmVar14 = (malloc_chunk *)(oldbase + (longlong)pmVar14);
+  pmVar2 = (malloc_chunk *)(pcVar1 + nb);
+  uVar15 = (longlong)pmVar14 + (-nb - (longlong)pcVar1);
+  *(ulong64 *)(pcVar1 + 8) = nb | 3;
+  if (pmVar14 == m->dv) {
+    m->topsize = m->topsize + uVar15;
+    m->dv = pmVar2;
+    pmVar2->head = m->topsize | 1;
     return pcVar1 + 0x10;
   }
-  if (pmVar14 == (malloc_chunk *)param_1->least_addr) {
-    param_1->dvsize = param_1->dvsize + uVar15;
-    uVar15 = param_1->dvsize;
-    param_1->least_addr = (char *)pmVar2;
+  if (pmVar14 == (malloc_chunk *)m->least_addr) {
+    m->dvsize = m->dvsize + uVar15;
+    uVar15 = m->dvsize;
+    m->least_addr = (char *)pmVar2;
     pmVar2->head = uVar15 | 1;
     *(ulonglong *)((longlong)&pmVar2->prev_foot + uVar15) = uVar15;
     return pcVar1 + 0x10;
@@ -180,7 +180,7 @@ void * __cdecl prepend_alloc(malloc_state *param_1,char *param_2,char *param_3,u
   if (uVar11 >> 3 < 0x20) {
     pmVar3 = pmVar14->fd;
     if (pmVar3 == pmVar10) {
-      param_1->smallmap = param_1->smallmap & ~(1 << ((uint)(uVar11 >> 3) & 0x1f));
+      m->smallmap = m->smallmap & ~(1 << ((uint)(uVar11 >> 3) & 0x1f));
     }
     else {
       pmVar3->bk = pmVar10;
@@ -217,10 +217,10 @@ void * __cdecl prepend_alloc(malloc_state *param_1,char *param_2,char *param_3,u
     }
 LAB_14380cd6d:
     if (pmVar3 != (malloc_chunk *)0x0) {
-      if (pmVar14 == param_1->smallbins[(longlong)((longlong)&pmVar14[1].bk[2].prev_foot + 1)]) {
-        param_1->smallbins[(longlong)((longlong)&pmVar14[1].bk[2].prev_foot + 1)] = pmVar10;
+      if (pmVar14 == m->smallbins[(longlong)((longlong)&pmVar14[1].bk[2].prev_foot + 1)]) {
+        m->smallbins[(longlong)((longlong)&pmVar14[1].bk[2].prev_foot + 1)] = pmVar10;
         if (pmVar10 == (malloc_chunk *)0x0) {
-          param_1->treemap = param_1->treemap & ~(1 << (*(uint *)&pmVar14[1].bk & 0x1f));
+          m->treemap = m->treemap & ~(1 << (*(uint *)&pmVar14[1].bk & 0x1f));
         }
         else {
 LAB_14380cdb3:
@@ -256,9 +256,9 @@ LAB_14380cde4:
   uVar11 = uVar15 >> 3;
   *(ulonglong *)((longlong)&pmVar2->prev_foot + uVar15) = uVar15;
   if (uVar11 < 0x20) {
-    pmVar14 = (malloc_chunk *)(param_1->smallbins + uVar11 * 2 + -1);
-    if ((param_1->smallmap & 1 << ((byte)uVar11 & 0x1f)) == 0) {
-      param_1->smallmap = param_1->smallmap | 1 << ((uint)uVar11 & 0x1f);
+    pmVar14 = (malloc_chunk *)(m->smallbins + uVar11 * 2 + -1);
+    if ((m->smallmap & 1 << ((byte)uVar11 & 0x1f)) == 0) {
+      m->smallmap = m->smallmap | 1 << ((uint)uVar11 & 0x1f);
       pmVar14->fd = pmVar2;
       pmVar14->bk = pmVar2;
       pmVar12 = pmVar14;
@@ -288,12 +288,11 @@ LAB_14380cde4:
       }
     }
     pmVar2[1].bk = pmVar14;
-    pmVar10 = (malloc_chunk *)(param_1->smallbins + (longlong)((longlong)&pmVar14[2].prev_foot + 1))
-    ;
+    pmVar10 = (malloc_chunk *)(m->smallbins + (longlong)((longlong)&pmVar14[2].prev_foot + 1));
     pmVar2[1].head = 0;
     pmVar2[1].prev_foot = 0;
-    if ((param_1->treemap & 1 << ((byte)pmVar14 & 0x1f)) == 0) {
-      param_1->treemap = param_1->treemap | 1 << ((uint)pmVar14 & 0x1f);
+    if ((m->treemap & 1 << ((byte)pmVar14 & 0x1f)) == 0) {
+      m->treemap = m->treemap | 1 << ((uint)pmVar14 & 0x1f);
       pmVar10->prev_foot = (ulong64)pmVar2;
       pmVar2[1].fd = pmVar10;
       pmVar2->bk = pmVar2;
@@ -332,7 +331,7 @@ LAB_14380cde4:
 
 // 14380B6A0  add_segment  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_alloc.c:951)
 
-void __cdecl add_segment(malloc_state *param_1,char *param_2,ulong64 param_3)
+void __cdecl add_segment(malloc_state *m,char *tbase,ulong64 tsize)
 
 {
   malloc_tree_chunk *pmVar1;
@@ -349,8 +348,8 @@ void __cdecl add_segment(malloc_state *param_1,char *param_2,ulong64 param_3)
   ulonglong uVar12;
   undefined1 *puVar13;
   
-  pmVar1 = (malloc_tree_chunk *)param_1->dv;
-  ppmVar10 = param_1->treebins + 0x1f;
+  pmVar1 = (malloc_tree_chunk *)m->dv;
+  ppmVar10 = m->treebins + 0x1f;
   do {
     if ((*ppmVar10 <= pmVar1) &&
        (pmVar1 < (malloc_tree_chunk *)
@@ -369,28 +368,28 @@ void __cdecl add_segment(malloc_state *param_1,char *param_2,ulong64 param_3)
   if ((malloc_tree_chunk *)(puVar13 + (uVar11 - 0x47)) < pmVar1->child) {
     pmVar9 = pmVar1;
   }
-  if (((ulonglong)param_2 & 7) == 0) {
+  if (((ulonglong)tbase & 7) == 0) {
     uVar11 = 0;
   }
   else {
-    uVar11 = (ulonglong)(-((uint)param_2 & 7) & 7);
+    uVar11 = (ulonglong)(-((uint)tbase & 7) & 7);
   }
-  pmVar6 = (malloc_chunk *)(param_2 + uVar11);
-  uVar11 = (param_3 - 0x40) - uVar11;
-  param_1->dv = pmVar6;
-  param_1->topsize = uVar11;
+  pmVar6 = (malloc_chunk *)(tbase + uVar11);
+  uVar11 = (tsize - 0x40) - uVar11;
+  m->dv = pmVar6;
+  m->topsize = uVar11;
   pmVar6->head = uVar11 | 1;
   ppmVar10 = pmVar9->child + 1;
   *(undefined8 *)((longlong)pmVar6 + uVar11 + 8) = 0x40;
-  param_1->top = (malloc_chunk *)0x200000;
+  m->top = (malloc_chunk *)0x200000;
   pmVar9->head = 0x23;
-  pmVar8 = (malloc_tree_chunk *)param_1->footprint;
-  pmVar9->fd = param_1->treebins[0x1f];
+  pmVar8 = (malloc_tree_chunk *)m->footprint;
+  pmVar9->fd = m->treebins[0x1f];
   pmVar9->bk = pmVar8;
-  pmVar9->child[0] = (malloc_tree_chunk *)param_1->max_footprint;
-  param_1->treebins[0x1f] = (malloc_tree_chunk *)param_2;
-  param_1->footprint = param_3;
-  param_1->max_footprint = (ulong64)&pmVar9->fd;
+  pmVar9->child[0] = (malloc_tree_chunk *)m->max_footprint;
+  m->treebins[0x1f] = (malloc_tree_chunk *)tbase;
+  m->footprint = tsize;
+  m->max_footprint = (ulong64)&pmVar9->fd;
   *ppmVar10 = (malloc_tree_chunk *)0xb;
   for (ppmVar7 = &pmVar9->parent; ppmVar7 < puVar13; ppmVar7 = ppmVar7 + 1) {
     ppmVar10[1] = (malloc_tree_chunk *)0xb;
@@ -403,9 +402,9 @@ void __cdecl add_segment(malloc_state *param_1,char *param_2,ulong64 param_3)
     pmVar9->prev_foot = uVar12;
     uVar11 = uVar12 >> 3;
     if (uVar11 < 0x20) {
-      pmVar9 = (malloc_tree_chunk *)(param_1->smallbins + uVar11 * 2 + -1);
-      if ((param_1->smallmap & 1 << ((byte)uVar11 & 0x1f)) == 0) {
-        param_1->smallmap = param_1->smallmap | 1 << ((uint)uVar11 & 0x1f);
+      pmVar9 = (malloc_tree_chunk *)(m->smallbins + uVar11 * 2 + -1);
+      if ((m->smallmap & 1 << ((byte)uVar11 & 0x1f)) == 0) {
+        m->smallmap = m->smallmap | 1 << ((uint)uVar11 & 0x1f);
         pmVar8 = pmVar9;
       }
       else {
@@ -434,11 +433,11 @@ void __cdecl add_segment(malloc_state *param_1,char *param_2,ulong64 param_3)
         uVar11 = 0x1f;
       }
       *(ulonglong *)&pmVar1->index = uVar11;
-      pmVar9 = (malloc_tree_chunk *)(param_1->smallbins + uVar11 + 0x41);
+      pmVar9 = (malloc_tree_chunk *)(m->smallbins + uVar11 + 0x41);
       pmVar1->child[1] = (malloc_tree_chunk *)0x0;
       pmVar1->child[0] = (malloc_tree_chunk *)0x0;
-      if ((param_1->treemap & 1 << ((byte)uVar11 & 0x1f)) == 0) {
-        param_1->treemap = param_1->treemap | 1 << ((uint)uVar11 & 0x1f);
+      if ((m->treemap & 1 << ((byte)uVar11 & 0x1f)) == 0) {
+        m->treemap = m->treemap | 1 << ((uint)uVar11 & 0x1f);
         pmVar9->prev_foot = (ulong64)pmVar1;
         pmVar1->parent = pmVar9;
         pmVar1->bk = pmVar1;
@@ -482,7 +481,7 @@ void __cdecl add_segment(malloc_state *param_1,char *param_2,ulong64 param_3)
 
 // 14380BA20  alloc_sys  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_alloc.c:999)
 
-void * __cdecl alloc_sys(malloc_state *param_1,ulong64 param_2)
+void * __cdecl alloc_sys(malloc_state *m,ulong64 nb)
 
 {
   ulong64 *puVar1;
@@ -499,9 +498,9 @@ void * __cdecl alloc_sys(malloc_state *param_1,ulong64 param_2)
   malloc_tree_chunk **ppmVar12;
   ulonglong uVar13;
   longlong lVar14;
-  malloc_tree_chunk *pmVar15;
+  malloc_tree_chunk *newbase;
   
-  if ((0x1ffff < param_2) && (uVar13 = param_2 + 0x20036 & 0xfffffffffffe0000, param_2 < uVar13)) {
+  if ((0x1ffff < nb) && (uVar13 = nb + 0x20036 & 0xfffffffffffe0000, nb < uVar13)) {
     DVar4 = GetLastError();
     pvVar5 = VirtualAlloc((LPVOID)0x0,uVar13,0x3000,4);
     SetLastError(DVar4);
@@ -527,27 +526,27 @@ void * __cdecl alloc_sys(malloc_state *param_1,ulong64 param_2)
       }
     }
   }
-  uVar13 = param_2 + 0x20040 & 0xfffffffffffe0000;
-  if (param_2 < uVar13) {
+  uVar13 = nb + 0x20040 & 0xfffffffffffe0000;
+  if (nb < uVar13) {
     DVar4 = GetLastError();
     pmVar7 = VirtualAlloc((LPVOID)0x0,uVar13,0x3000,4);
     SetLastError(DVar4);
-    pmVar15 = (malloc_tree_chunk *)0xffffffffffffffff;
+    newbase = (malloc_tree_chunk *)0xffffffffffffffff;
     if (pmVar7 != (malloc_tree_chunk *)0x0) {
-      pmVar15 = pmVar7;
+      newbase = pmVar7;
     }
-    if (pmVar15 != (malloc_tree_chunk *)0xffffffffffffffff) {
-      ppmVar8 = param_1->treebins + 0x1f;
+    if (newbase != (malloc_tree_chunk *)0xffffffffffffffff) {
+      ppmVar8 = m->treebins + 0x1f;
       ppmVar12 = ppmVar8;
       if (ppmVar8 != (malloc_tree_chunk **)0x0) {
         do {
           pmVar7 = (malloc_tree_chunk *)
                    ((longlong)(*ppmVar12)->child + ((longlong)ppmVar12[1] - 0x20U));
-          if (pmVar15 == pmVar7) {
-            if ((*ppmVar12 <= (malloc_tree_chunk *)param_1->dv) &&
-               ((malloc_tree_chunk *)param_1->dv < pmVar7)) {
+          if (newbase == pmVar7) {
+            if ((*ppmVar12 <= (malloc_tree_chunk *)m->dv) && ((malloc_tree_chunk *)m->dv < pmVar7))
+            {
               ppmVar12[1] = (malloc_tree_chunk *)((longlong)ppmVar12[1] + uVar13);
-              init_top(param_1,param_1->dv,param_1->topsize + uVar13);
+              init_top(m,m->dv,m->topsize + uVar13);
               goto LAB_14380bba1;
             }
             break;
@@ -558,26 +557,26 @@ void * __cdecl alloc_sys(malloc_state *param_1,ulong64 param_2)
         if (ppmVar8 != (malloc_tree_chunk **)0x0) {
           do {
             pmVar7 = *ppmVar8;
-            if (pmVar7 == (malloc_tree_chunk *)((longlong)pmVar15->child + (uVar13 - 0x20))) {
+            if (pmVar7 == (malloc_tree_chunk *)((longlong)newbase->child + (uVar13 - 0x20))) {
               ppmVar8[1] = (malloc_tree_chunk *)((longlong)ppmVar8[1] + uVar13);
-              *ppmVar8 = pmVar15;
-              pvVar9 = prepend_alloc(param_1,(char *)pmVar15,(char *)pmVar7,param_2);
+              *ppmVar8 = newbase;
+              pvVar9 = prepend_alloc(m,(char *)newbase,(char *)pmVar7,nb);
               return pvVar9;
             }
             ppmVar8 = (malloc_tree_chunk **)ppmVar8[2];
           } while (ppmVar8 != (malloc_tree_chunk **)0x0);
         }
       }
-      add_segment(param_1,(char *)pmVar15,uVar13);
+      add_segment(m,(char *)newbase,uVar13);
 LAB_14380bba1:
-      if (param_2 < param_1->topsize) {
-        pmVar3 = param_1->dv;
-        uVar13 = param_1->topsize - param_2;
-        param_1->topsize = uVar13;
-        pmVar2 = (malloc_chunk *)((longlong)&pmVar3->prev_foot + param_2);
-        param_1->dv = pmVar2;
+      if (nb < m->topsize) {
+        pmVar3 = m->dv;
+        uVar13 = m->topsize - nb;
+        m->topsize = uVar13;
+        pmVar2 = (malloc_chunk *)((longlong)&pmVar3->prev_foot + nb);
+        m->dv = pmVar2;
         pmVar2->head = uVar13 | 1;
-        pmVar3->head = param_2 | 3;
+        pmVar3->head = nb | 3;
         return &pmVar3->fd;
       }
     }
@@ -588,191 +587,190 @@ LAB_14380bba1:
 
 // 14380D040  release_unused_segments  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_alloc.c:1061)
 
-ulong64 __cdecl release_unused_segments(malloc_state *param_1)
+ulong64 __cdecl release_unused_segments(malloc_state *m)
 
 {
   malloc_chunk *pmVar1;
-  malloc_tree_chunk *pmVar2;
-  ulong64 uVar3;
-  malloc_tree_chunk **ppmVar4;
+  malloc_tree_chunk *ptr;
+  ulong64 size;
+  malloc_tree_chunk **ppmVar2;
+  malloc_chunk *pmVar3;
+  ulong64 uVar4;
   malloc_chunk *pmVar5;
-  ulong64 uVar6;
-  malloc_chunk *pmVar7;
-  longlong lVar8;
-  malloc_tree_chunk **ppmVar9;
+  longlong lVar6;
+  malloc_tree_chunk **ppmVar7;
+  malloc_tree_chunk **ppmVar8;
+  malloc_chunk *pmVar9;
   malloc_tree_chunk **ppmVar10;
-  malloc_chunk *pmVar11;
-  malloc_tree_chunk **ppmVar12;
-  int iVar13;
-  uint uVar14;
+  int iVar11;
+  uint uVar12;
+  ulonglong uVar13;
+  byte bVar14;
   ulonglong uVar15;
-  byte bVar16;
-  ulonglong uVar17;
-  ulonglong uVar18;
-  malloc_chunk *pmVar19;
-  malloc_chunk *pmVar20;
-  ulonglong uVar21;
+  ulonglong uVar16;
+  malloc_chunk *pmVar17;
+  malloc_chunk *pmVar18;
+  ulonglong uVar19;
   
-  uVar17 = 0;
-  ppmVar12 = param_1->treebins + 0x1f;
-  ppmVar4 = (malloc_tree_chunk **)param_1->max_footprint;
-  uVar21 = uVar17;
+  uVar15 = 0;
+  ppmVar10 = m->treebins + 0x1f;
+  ppmVar2 = (malloc_tree_chunk **)m->max_footprint;
+  uVar19 = uVar15;
 joined_r0x00014380d065:
   do {
     do {
-      ppmVar10 = ppmVar4;
-      ppmVar9 = ppmVar12;
-      if (ppmVar10 == (malloc_tree_chunk **)0x0) {
-        uVar15 = 0xff;
-        if (0xff < uVar17) {
-          uVar15 = uVar17;
+      ppmVar8 = ppmVar2;
+      ppmVar7 = ppmVar10;
+      if (ppmVar8 == (malloc_tree_chunk **)0x0) {
+        uVar13 = 0xff;
+        if (0xff < uVar15) {
+          uVar13 = uVar15;
         }
-        param_1->trim_check = uVar15;
-        return uVar21;
+        m->trim_check = uVar13;
+        return uVar19;
       }
-      uVar15 = 0;
-      pmVar2 = *ppmVar10;
-      uVar17 = uVar17 + 1;
-      uVar3 = (ulong64)ppmVar10[1];
-      ppmVar4 = (malloc_tree_chunk **)ppmVar10[2];
-      if (((ulonglong)pmVar2 & 7) != 0) {
-        uVar15 = (ulonglong)(-((uint)pmVar2 & 7) & 7);
+      uVar13 = 0;
+      ptr = *ppmVar8;
+      uVar15 = uVar15 + 1;
+      size = (ulong64)ppmVar8[1];
+      ppmVar2 = (malloc_tree_chunk **)ppmVar8[2];
+      if (((ulonglong)ptr & 7) != 0) {
+        uVar13 = (ulonglong)(-((uint)ptr & 7) & 7);
       }
-      pmVar1 = (malloc_chunk *)((longlong)pmVar2->child + (uVar15 - 0x20));
-      uVar15 = *(ulonglong *)((longlong)pmVar2->child + (uVar15 - 0x18));
-      uVar18 = uVar15 & 0xfffffffffffffffc;
-      ppmVar12 = ppmVar10;
-    } while (((uVar15 & 2) != 0) ||
-            ((char *)((longlong)&pmVar1->prev_foot + uVar18) <
-             (char *)((longlong)pmVar2[-1].child + (uVar3 - 0x20))));
-    if (pmVar1 == (malloc_chunk *)param_1->least_addr) {
-      param_1->least_addr = (char *)0x0;
-      param_1->dvsize = 0;
+      pmVar1 = (malloc_chunk *)((longlong)ptr->child + (uVar13 - 0x20));
+      uVar13 = *(ulonglong *)((longlong)ptr->child + (uVar13 - 0x18));
+      uVar16 = uVar13 & 0xfffffffffffffffc;
+      ppmVar10 = ppmVar8;
+    } while (((uVar13 & 2) != 0) ||
+            ((char *)((longlong)&pmVar1->prev_foot + uVar16) <
+             (char *)((longlong)ptr[-1].child + (size - 0x20))));
+    if (pmVar1 == (malloc_chunk *)m->least_addr) {
+      m->least_addr = (char *)0x0;
+      m->dvsize = 0;
     }
     else {
-      pmVar20 = pmVar1->bk;
-      pmVar7 = pmVar1[1].fd;
-      if (pmVar20 == pmVar1) {
-        pmVar5 = (malloc_chunk *)pmVar1[1].head;
-        pmVar11 = (malloc_chunk *)&pmVar1[1].head;
+      pmVar18 = pmVar1->bk;
+      pmVar5 = pmVar1[1].fd;
+      if (pmVar18 == pmVar1) {
+        pmVar3 = (malloc_chunk *)pmVar1[1].head;
+        pmVar9 = (malloc_chunk *)&pmVar1[1].head;
         if ((malloc_chunk *)pmVar1[1].head == (malloc_chunk *)0x0) {
-          pmVar20 = (malloc_chunk *)pmVar1[1].prev_foot;
-          pmVar5 = pmVar20;
-          pmVar11 = pmVar1 + 1;
-          if (pmVar20 == (malloc_chunk *)0x0) goto LAB_14380d13c;
+          pmVar18 = (malloc_chunk *)pmVar1[1].prev_foot;
+          pmVar3 = pmVar18;
+          pmVar9 = pmVar1 + 1;
+          if (pmVar18 == (malloc_chunk *)0x0) goto LAB_14380d13c;
         }
         do {
           do {
-            pmVar19 = pmVar11;
-            pmVar20 = pmVar5;
-            pmVar5 = (malloc_chunk *)pmVar20[1].head;
-            pmVar11 = (malloc_chunk *)&pmVar20[1].head;
-          } while ((malloc_chunk *)pmVar20[1].head != (malloc_chunk *)0x0);
-          pmVar5 = (malloc_chunk *)pmVar20[1].prev_foot;
-          pmVar11 = pmVar20 + 1;
-        } while ((malloc_chunk *)pmVar20[1].prev_foot != (malloc_chunk *)0x0);
-        pmVar19->prev_foot = 0;
+            pmVar17 = pmVar9;
+            pmVar18 = pmVar3;
+            pmVar3 = (malloc_chunk *)pmVar18[1].head;
+            pmVar9 = (malloc_chunk *)&pmVar18[1].head;
+          } while ((malloc_chunk *)pmVar18[1].head != (malloc_chunk *)0x0);
+          pmVar3 = (malloc_chunk *)pmVar18[1].prev_foot;
+          pmVar9 = pmVar18 + 1;
+        } while ((malloc_chunk *)pmVar18[1].prev_foot != (malloc_chunk *)0x0);
+        pmVar17->prev_foot = 0;
       }
       else {
-        pmVar5 = pmVar1->fd;
-        pmVar5->bk = pmVar20;
-        pmVar20->fd = pmVar5;
+        pmVar3 = pmVar1->fd;
+        pmVar3->bk = pmVar18;
+        pmVar18->fd = pmVar3;
       }
 LAB_14380d13c:
-      if (pmVar7 != (malloc_chunk *)0x0) {
-        if (pmVar1 == param_1->smallbins[(longlong)((longlong)&pmVar1[1].bk[2].prev_foot + 1)]) {
-          param_1->smallbins[(longlong)((longlong)&pmVar1[1].bk[2].prev_foot + 1)] = pmVar20;
-          if (pmVar20 == (malloc_chunk *)0x0) {
-            param_1->treemap = param_1->treemap & ~(1 << (*(uint *)&pmVar1[1].bk & 0x1f));
+      if (pmVar5 != (malloc_chunk *)0x0) {
+        if (pmVar1 == m->smallbins[(longlong)((longlong)&pmVar1[1].bk[2].prev_foot + 1)]) {
+          m->smallbins[(longlong)((longlong)&pmVar1[1].bk[2].prev_foot + 1)] = pmVar18;
+          if (pmVar18 == (malloc_chunk *)0x0) {
+            m->treemap = m->treemap & ~(1 << (*(uint *)&pmVar1[1].bk & 0x1f));
           }
           else {
 LAB_14380d17f:
-            pmVar20[1].fd = pmVar7;
-            uVar6 = pmVar1[1].prev_foot;
-            if (uVar6 != 0) {
-              pmVar20[1].prev_foot = uVar6;
-              *(malloc_chunk **)(uVar6 + 0x30) = pmVar20;
+            pmVar18[1].fd = pmVar5;
+            uVar4 = pmVar1[1].prev_foot;
+            if (uVar4 != 0) {
+              pmVar18[1].prev_foot = uVar4;
+              *(malloc_chunk **)(uVar4 + 0x30) = pmVar18;
             }
-            uVar6 = pmVar1[1].head;
-            if (uVar6 != 0) {
-              pmVar20[1].head = uVar6;
-              *(malloc_chunk **)(uVar6 + 0x30) = pmVar20;
+            uVar4 = pmVar1[1].head;
+            if (uVar4 != 0) {
+              pmVar18[1].head = uVar4;
+              *(malloc_chunk **)(uVar4 + 0x30) = pmVar18;
             }
           }
         }
         else {
-          if ((malloc_chunk *)pmVar7[1].prev_foot == pmVar1) {
-            pmVar7[1].prev_foot = (ulong64)pmVar20;
+          if ((malloc_chunk *)pmVar5[1].prev_foot == pmVar1) {
+            pmVar5[1].prev_foot = (ulong64)pmVar18;
           }
           else {
-            pmVar7[1].head = (ulong64)pmVar20;
+            pmVar5[1].head = (ulong64)pmVar18;
           }
-          if (pmVar20 != (malloc_chunk *)0x0) goto LAB_14380d17f;
+          if (pmVar18 != (malloc_chunk *)0x0) goto LAB_14380d17f;
         }
       }
     }
-    iVar13 = CALL_MUNMAP(pmVar2,uVar3);
-    if (iVar13 == 0) {
-      uVar21 = uVar21 + uVar3;
-      ppmVar9[2] = (malloc_tree_chunk *)ppmVar4;
-      ppmVar12 = ppmVar9;
+    iVar11 = CALL_MUNMAP(ptr,size);
+    if (iVar11 == 0) {
+      uVar19 = uVar19 + size;
+      ppmVar7[2] = (malloc_tree_chunk *)ppmVar2;
+      ppmVar10 = ppmVar7;
     }
     else {
-      uVar14 = (uint)(uVar15 >> 8);
-      if (uVar14 == 0) {
-        pmVar20 = (malloc_chunk *)0x0;
+      uVar12 = (uint)(uVar13 >> 8);
+      if (uVar12 == 0) {
+        pmVar18 = (malloc_chunk *)0x0;
       }
-      else if (uVar14 < 0x10000) {
-        iVar13 = 0x1f;
-        if (uVar14 != 0) {
-          for (; uVar14 >> iVar13 == 0; iVar13 = iVar13 + -1) {
+      else if (uVar12 < 0x10000) {
+        iVar11 = 0x1f;
+        if (uVar12 != 0) {
+          for (; uVar12 >> iVar11 == 0; iVar11 = iVar11 + -1) {
           }
         }
-        pmVar20 = (malloc_chunk *)
-                  ((ulonglong)((uint)(uVar18 >> ((char)iVar13 + 7U & 0x3f)) & 1) +
-                  (ulonglong)(uint)(iVar13 * 2));
+        pmVar18 = (malloc_chunk *)
+                  ((ulonglong)((uint)(uVar16 >> ((char)iVar11 + 7U & 0x3f)) & 1) +
+                  (ulonglong)(uint)(iVar11 * 2));
       }
       else {
-        pmVar20 = (malloc_chunk *)0x1f;
+        pmVar18 = (malloc_chunk *)0x1f;
       }
-      bVar16 = 0;
-      pmVar1[1].bk = pmVar20;
-      pmVar7 = (malloc_chunk *)
-               (param_1->smallbins + (longlong)((longlong)&pmVar20[2].prev_foot + 1));
+      bVar14 = 0;
+      pmVar1[1].bk = pmVar18;
+      pmVar5 = (malloc_chunk *)(m->smallbins + (longlong)((longlong)&pmVar18[2].prev_foot + 1));
       pmVar1[1].head = 0;
       pmVar1[1].prev_foot = 0;
-      if ((param_1->treemap & 1 << ((byte)pmVar20 & 0x1f)) == 0) {
-        param_1->treemap = param_1->treemap | 1 << ((uint)pmVar20 & 0x1f);
-        pmVar7->prev_foot = (ulong64)pmVar1;
-        pmVar1[1].fd = pmVar7;
+      if ((m->treemap & 1 << ((byte)pmVar18 & 0x1f)) == 0) {
+        m->treemap = m->treemap | 1 << ((uint)pmVar18 & 0x1f);
+        pmVar5->prev_foot = (ulong64)pmVar1;
+        pmVar1[1].fd = pmVar5;
         pmVar1->bk = pmVar1;
         pmVar1->fd = pmVar1;
       }
       else {
-        if (pmVar20 != (malloc_chunk *)0x1f) {
-          bVar16 = 0x39 - (char)((ulonglong)pmVar20 >> 1);
+        if (pmVar18 != (malloc_chunk *)0x1f) {
+          bVar14 = 0x39 - (char)((ulonglong)pmVar18 >> 1);
         }
-        uVar15 = ((malloc_chunk *)pmVar7->prev_foot)->head;
-        pmVar20 = (malloc_chunk *)pmVar7->prev_foot;
-        lVar8 = uVar18 << (bVar16 & 0x3f);
-        while ((uVar15 & 0xfffffffffffffffc) != uVar18) {
-          pmVar7 = *(malloc_chunk **)((longlong)pmVar20 + (lVar8 >> 0x3f) * -8 + 0x20);
-          if (pmVar7 == (malloc_chunk *)0x0) {
-            *(malloc_chunk **)((longlong)pmVar20 + (lVar8 >> 0x3f) * -8 + 0x20) = pmVar1;
-            pmVar1[1].fd = pmVar20;
+        uVar13 = ((malloc_chunk *)pmVar5->prev_foot)->head;
+        pmVar18 = (malloc_chunk *)pmVar5->prev_foot;
+        lVar6 = uVar16 << (bVar14 & 0x3f);
+        while ((uVar13 & 0xfffffffffffffffc) != uVar16) {
+          pmVar5 = *(malloc_chunk **)((longlong)pmVar18 + (lVar6 >> 0x3f) * -8 + 0x20);
+          if (pmVar5 == (malloc_chunk *)0x0) {
+            *(malloc_chunk **)((longlong)pmVar18 + (lVar6 >> 0x3f) * -8 + 0x20) = pmVar1;
+            pmVar1[1].fd = pmVar18;
             pmVar1->bk = pmVar1;
             pmVar1->fd = pmVar1;
             goto joined_r0x00014380d065;
           }
-          pmVar20 = pmVar7;
-          lVar8 = lVar8 * 2;
-          uVar15 = pmVar7->head;
+          pmVar18 = pmVar5;
+          lVar6 = lVar6 * 2;
+          uVar13 = pmVar5->head;
         }
-        pmVar7 = pmVar20->fd;
-        pmVar7->bk = pmVar1;
-        pmVar20->fd = pmVar1;
-        pmVar1->fd = pmVar7;
-        pmVar1->bk = pmVar20;
+        pmVar5 = pmVar18->fd;
+        pmVar5->bk = pmVar1;
+        pmVar18->fd = pmVar1;
+        pmVar1->fd = pmVar5;
+        pmVar1->bk = pmVar18;
         pmVar1[1].fd = (malloc_chunk *)0x0;
       }
     }
@@ -782,7 +780,7 @@ LAB_14380d17f:
 
 // 14380D3C0  tmalloc_large  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_alloc.c:1146)
 
-void * __cdecl tmalloc_large(malloc_state *param_1,ulong64 param_2)
+void * __cdecl tmalloc_large(malloc_state *m,ulong64 nb)
 
 {
   ulonglong *puVar1;
@@ -804,8 +802,8 @@ void * __cdecl tmalloc_large(malloc_state *param_1,ulong64 param_2)
   malloc_chunk *pmVar17;
   
   pmVar17 = (malloc_chunk *)0x0;
-  uVar12 = ~param_2 + 1;
-  uVar5 = (uint)(param_2 >> 8);
+  uVar12 = ~nb + 1;
+  uVar5 = (uint)(nb >> 8);
   pmVar11 = pmVar17;
   if ((uVar5 != 0) && (pmVar11 = (malloc_chunk *)0x1f, uVar5 < 0x10000)) {
     iVar4 = 0x1f;
@@ -814,16 +812,16 @@ void * __cdecl tmalloc_large(malloc_state *param_1,ulong64 param_2)
       }
     }
     pmVar11 = (malloc_chunk *)
-              ((ulonglong)((uint)(param_2 >> ((char)iVar4 + 7U & 0x3f)) & 1) +
+              ((ulonglong)((uint)(nb >> ((char)iVar4 + 7U & 0x3f)) & 1) +
               (ulonglong)(uint)(iVar4 * 2));
   }
-  pmVar10 = param_1->smallbins[(longlong)((longlong)&pmVar11[2].prev_foot + 1)];
+  pmVar10 = m->smallbins[(longlong)((longlong)&pmVar11[2].prev_foot + 1)];
   pmVar7 = pmVar10;
   pmVar14 = pmVar17;
   if (pmVar10 == (malloc_chunk *)0x0) {
 LAB_14380d4d0:
     uVar5 = 2 << ((byte)pmVar11 & 0x1f);
-    uVar5 = (~uVar5 + 1 | uVar5) & param_1->treemap;
+    uVar5 = (~uVar5 + 1 | uVar5) & m->treemap;
     pmVar11 = pmVar7;
     if (uVar5 != 0) {
       uVar3 = 0;
@@ -831,11 +829,11 @@ LAB_14380d4d0:
         for (; (uVar5 >> uVar3 & 1) == 0; uVar3 = uVar3 + 1) {
         }
       }
-      pmVar11 = param_1->smallbins[(ulonglong)uVar3 + 0x41];
+      pmVar11 = m->smallbins[(ulonglong)uVar3 + 0x41];
     }
     while (pmVar7 = pmVar11, pmVar7 != (malloc_chunk *)0x0) {
 LAB_14380d4f8:
-      uVar9 = (pmVar7->head & 0xfffffffffffffffc) - param_2;
+      uVar9 = (pmVar7->head & 0xfffffffffffffffc) - nb;
       pmVar10 = pmVar7;
       if (uVar12 <= uVar9) {
         uVar9 = uVar12;
@@ -857,12 +855,12 @@ LAB_14380d4f8:
     if (pmVar11 != (malloc_chunk *)0x1f) {
       pmVar7 = (malloc_chunk *)(0x39 - ((ulonglong)pmVar11 >> 1));
     }
-    lVar15 = param_2 << ((byte)pmVar7 & 0x3f);
+    lVar15 = nb << ((byte)pmVar7 & 0x3f);
     pmVar8 = pmVar17;
     uVar9 = uVar12;
     pmVar13 = pmVar17;
-    while ((uVar6 = (pmVar10->head & 0xfffffffffffffffc) - param_2, uVar12 = uVar6,
-           pmVar14 = pmVar10, uVar9 <= uVar6 || (pmVar7 = pmVar10, uVar6 != 0))) {
+    while ((uVar6 = (pmVar10->head & 0xfffffffffffffffc) - nb, uVar12 = uVar6, pmVar14 = pmVar10,
+           uVar9 <= uVar6 || (pmVar7 = pmVar10, uVar6 != 0))) {
       if (uVar9 <= uVar6) {
         uVar12 = uVar9;
       }
@@ -883,11 +881,11 @@ LAB_14380d4f8:
     if (pmVar7 != (malloc_chunk *)0x0) goto LAB_14380d4f8;
     if (pmVar14 == (malloc_chunk *)0x0) goto LAB_14380d4d0;
   }
-  if (param_1->dvsize - param_2 <= uVar12) {
+  if (m->dvsize - nb <= uVar12) {
     return (void *)0x0;
   }
   pmVar10 = pmVar14->bk;
-  pmVar11 = (malloc_chunk *)((longlong)&pmVar14->prev_foot + param_2);
+  pmVar11 = (malloc_chunk *)((longlong)&pmVar14->prev_foot + nb);
   pmVar7 = pmVar14[1].fd;
   if (pmVar10 == pmVar14) {
     pmVar8 = (malloc_chunk *)pmVar14[1].head;
@@ -917,10 +915,10 @@ LAB_14380d4f8:
   }
 LAB_14380d5a8:
   if (pmVar7 != (malloc_chunk *)0x0) {
-    if (pmVar14 == param_1->smallbins[(longlong)((longlong)&pmVar14[1].bk[2].prev_foot + 1)]) {
-      param_1->smallbins[(longlong)((longlong)&pmVar14[1].bk[2].prev_foot + 1)] = pmVar10;
+    if (pmVar14 == m->smallbins[(longlong)((longlong)&pmVar14[1].bk[2].prev_foot + 1)]) {
+      m->smallbins[(longlong)((longlong)&pmVar14[1].bk[2].prev_foot + 1)] = pmVar10;
       if (pmVar10 == (malloc_chunk *)0x0) {
-        param_1->treemap = param_1->treemap & ~(1 << (*(uint *)&pmVar14[1].bk & 0x1f));
+        m->treemap = m->treemap & ~(1 << (*(uint *)&pmVar14[1].bk & 0x1f));
         goto LAB_14380d614;
       }
     }
@@ -947,19 +945,19 @@ LAB_14380d5a8:
   }
 LAB_14380d614:
   if (uVar12 < 0x20) {
-    pmVar14->head = uVar12 + param_2 | 3;
-    puVar1 = (ulonglong *)((longlong)&pmVar14->head + param_2 + uVar12);
+    pmVar14->head = uVar12 + nb | 3;
+    puVar1 = (ulonglong *)((longlong)&pmVar14->head + nb + uVar12);
     *puVar1 = *puVar1 | 1;
     return &pmVar14->fd;
   }
-  pmVar14->head = param_2 | 3;
+  pmVar14->head = nb | 3;
   pmVar11->head = uVar12 | 1;
   uVar9 = uVar12 >> 3;
   *(ulonglong *)((longlong)&pmVar11->prev_foot + uVar12) = uVar12;
   if (uVar9 < 0x20) {
-    pmVar17 = (malloc_chunk *)(param_1->smallbins + uVar9 * 2 + -1);
-    if ((param_1->smallmap & 1 << ((byte)uVar9 & 0x1f)) == 0) {
-      param_1->smallmap = param_1->smallmap | 1 << ((uint)uVar9 & 0x1f);
+    pmVar17 = (malloc_chunk *)(m->smallbins + uVar9 * 2 + -1);
+    if ((m->smallmap & 1 << ((byte)uVar9 & 0x1f)) == 0) {
+      m->smallmap = m->smallmap | 1 << ((uint)uVar9 & 0x1f);
       pmVar10 = pmVar17;
     }
     else {
@@ -984,11 +982,11 @@ LAB_14380d614:
               (ulonglong)(uint)(iVar4 * 2));
   }
   pmVar11[1].bk = pmVar10;
-  pmVar7 = (malloc_chunk *)(param_1->smallbins + (longlong)((longlong)&pmVar10[2].prev_foot + 1));
+  pmVar7 = (malloc_chunk *)(m->smallbins + (longlong)((longlong)&pmVar10[2].prev_foot + 1));
   pmVar11[1].head = 0;
   pmVar11[1].prev_foot = 0;
-  if ((param_1->treemap & 1 << ((byte)pmVar10 & 0x1f)) == 0) {
-    param_1->treemap = param_1->treemap | 1 << ((uint)pmVar10 & 0x1f);
+  if ((m->treemap & 1 << ((byte)pmVar10 & 0x1f)) == 0) {
+    m->treemap = m->treemap | 1 << ((uint)pmVar10 & 0x1f);
     pmVar7->prev_foot = (ulong64)pmVar11;
     pmVar11[1].fd = pmVar7;
     pmVar11->bk = pmVar11;
@@ -1031,7 +1029,7 @@ LAB_14380d7a5:
 
 /* WARNING: Type propagation algorithm not settling */
 
-void * __cdecl tmalloc_small(malloc_state *param_1,ulong64 param_2)
+void * __cdecl tmalloc_small(malloc_state *m,ulong64 nb)
 
 {
   char *pcVar1;
@@ -1048,13 +1046,13 @@ void * __cdecl tmalloc_small(malloc_state *param_1,ulong64 param_2)
   ulonglong uVar12;
   
   uVar4 = 0;
-  if (param_1->treemap != 0) {
-    for (; (param_1->treemap >> uVar4 & 1) == 0; uVar4 = uVar4 + 1) {
+  if (m->treemap != 0) {
+    for (; (m->treemap >> uVar4 & 1) == 0; uVar4 = uVar4 + 1) {
     }
   }
-  pmVar7 = param_1->smallbins[(ulonglong)uVar4 + 0x41];
+  pmVar7 = m->smallbins[(ulonglong)uVar4 + 0x41];
   pmVar9 = pmVar7;
-  uVar6 = (pmVar7->head & 0xfffffffffffffffc) - param_2;
+  uVar6 = (pmVar7->head & 0xfffffffffffffffc) - nb;
   while( true ) {
     uVar12 = uVar6;
     pmVar11 = pmVar9;
@@ -1063,7 +1061,7 @@ void * __cdecl tmalloc_small(malloc_state *param_1,ulong64 param_2)
       pmVar9 = (malloc_chunk *)pmVar7[1].head;
     }
     if (pmVar9 == (malloc_chunk *)0x0) break;
-    uVar6 = (pmVar9->head & 0xfffffffffffffffc) - param_2;
+    uVar6 = (pmVar9->head & 0xfffffffffffffffc) - nb;
     pmVar7 = pmVar9;
     if (uVar12 <= uVar6) {
       pmVar9 = pmVar11;
@@ -1071,7 +1069,7 @@ void * __cdecl tmalloc_small(malloc_state *param_1,ulong64 param_2)
     }
   }
   pmVar7 = pmVar11->bk;
-  pcVar1 = (char *)((longlong)&pmVar11->prev_foot + param_2);
+  pcVar1 = (char *)((longlong)&pmVar11->prev_foot + nb);
   pmVar9 = pmVar11[1].fd;
   if (pmVar7 == pmVar11) {
     pmVar8 = (malloc_chunk *)pmVar11[1].head;
@@ -1101,10 +1099,10 @@ void * __cdecl tmalloc_small(malloc_state *param_1,ulong64 param_2)
   }
 LAB_14380d9b9:
   if (pmVar9 != (malloc_chunk *)0x0) {
-    if (pmVar11 == param_1->smallbins[(longlong)((longlong)&pmVar11[1].bk[2].prev_foot + 1)]) {
-      param_1->smallbins[(longlong)((longlong)&pmVar11[1].bk[2].prev_foot + 1)] = pmVar7;
+    if (pmVar11 == m->smallbins[(longlong)((longlong)&pmVar11[1].bk[2].prev_foot + 1)]) {
+      m->smallbins[(longlong)((longlong)&pmVar11[1].bk[2].prev_foot + 1)] = pmVar7;
       if (pmVar7 == (malloc_chunk *)0x0) {
-        param_1->treemap = param_1->treemap & ~(1 << (*(uint *)&pmVar11[1].bk & 0x1f));
+        m->treemap = m->treemap & ~(1 << (*(uint *)&pmVar11[1].bk & 0x1f));
         goto LAB_14380da25;
       }
     }
@@ -1131,20 +1129,20 @@ LAB_14380d9b9:
   }
 LAB_14380da25:
   if (uVar12 < 0x20) {
-    pmVar11->head = uVar12 + param_2 | 3;
-    puVar2 = (ulonglong *)((longlong)&pmVar11->head + param_2 + uVar12);
+    pmVar11->head = uVar12 + nb | 3;
+    puVar2 = (ulonglong *)((longlong)&pmVar11->head + nb + uVar12);
     *puVar2 = *puVar2 | 1;
     return &pmVar11->fd;
   }
-  pmVar11->head = param_2 | 3;
+  pmVar11->head = nb | 3;
   *(ulonglong *)(pcVar1 + 8) = uVar12 | 1;
   *(ulonglong *)(pcVar1 + uVar12) = uVar12;
-  if (param_1->dvsize != 0) {
-    pmVar9 = (malloc_chunk *)param_1->least_addr;
-    uVar6 = param_1->dvsize >> 3;
-    pmVar7 = (malloc_chunk *)(param_1->smallbins + uVar6 * 2 + -1);
-    if ((param_1->smallmap & 1 << ((byte)uVar6 & 0x1f)) == 0) {
-      param_1->smallmap = param_1->smallmap | 1 << ((uint)uVar6 & 0x1f);
+  if (m->dvsize != 0) {
+    pmVar9 = (malloc_chunk *)m->least_addr;
+    uVar6 = m->dvsize >> 3;
+    pmVar7 = (malloc_chunk *)(m->smallbins + uVar6 * 2 + -1);
+    if ((m->smallmap & 1 << ((byte)uVar6 & 0x1f)) == 0) {
+      m->smallmap = m->smallmap | 1 << ((uint)uVar6 & 0x1f);
       pmVar8 = pmVar7;
     }
     else {
@@ -1155,8 +1153,8 @@ LAB_14380da25:
     pmVar9->fd = pmVar8;
     pmVar9->bk = pmVar7;
   }
-  param_1->least_addr = pcVar1;
-  param_1->dvsize = uVar12;
+  m->least_addr = pcVar1;
+  m->dvsize = uVar12;
   return &pmVar11->fd;
 }
 
@@ -1166,7 +1164,7 @@ LAB_14380da25:
 void * __cdecl lj_alloc_create(void)
 
 {
-  malloc_state *_Dst;
+  malloc_state *m;
   DWORD dwErrCode;
   malloc_tree_chunk *pmVar1;
   malloc_chunk *pmVar2;
@@ -1190,32 +1188,32 @@ void * __cdecl lj_alloc_create(void)
   if (((ulonglong)pmVar5 & 7) != 0) {
     uVar4 = (ulonglong)(-((uint)pmVar5 & 7) & 7);
   }
-  _Dst = (malloc_state *)((longlong)pmVar5->child + (uVar4 - 0x10));
-  memset(_Dst,0,0x368);
+  m = (malloc_state *)((longlong)pmVar5->child + (uVar4 - 0x10));
+  memset(m,0,0x368);
   *(undefined8 *)((longlong)pmVar5->child + (uVar4 - 0x18)) = 0x36b;
-  _Dst->treebins[0x1f] = pmVar5;
-  _Dst->footprint = 0x20000;
-  _Dst->trim_check = 0xff;
-  init_bins(_Dst);
-  uVar4 = (longlong)_Dst->smallbins +
-          ((*(ulonglong *)&_Dst[-1].m_params.default_mflags & 0xfffffffffffffffc) - 0x50);
+  m->treebins[0x1f] = pmVar5;
+  m->footprint = 0x20000;
+  m->trim_check = 0xff;
+  init_bins(m);
+  uVar4 = (longlong)m->smallbins +
+          ((*(ulonglong *)&m[-1].m_params.default_mflags & 0xfffffffffffffffc) - 0x50);
   if ((uVar4 & 7) != 0) {
     uVar3 = (ulonglong)(-((uint)uVar4 & 7) & 7);
   }
   uVar6 = (longlong)pmVar5 + ((0x1ffc0 - uVar4) - uVar3);
   pmVar2 = (malloc_chunk *)(uVar4 + uVar3);
-  _Dst->dv = pmVar2;
-  _Dst->topsize = uVar6;
+  m->dv = pmVar2;
+  m->topsize = uVar6;
   pmVar2->head = uVar6 | 1;
   *(undefined8 *)((longlong)pmVar2 + uVar6 + 8) = 0x40;
-  _Dst->top = (malloc_chunk *)0x200000;
-  return _Dst;
+  m->top = (malloc_chunk *)0x200000;
+  return m;
 }
 
 
 // 14380B440  lj_alloc_destroy  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_alloc.c:1266)
 
-void __cdecl lj_alloc_destroy(void *param_1)
+void __cdecl lj_alloc_destroy(void *msp)
 
 {
   undefined8 *puVar1;
@@ -1226,7 +1224,7 @@ void __cdecl lj_alloc_destroy(void *param_1)
   ulonglong uVar4;
   _MEMORY_BASIC_INFORMATION local_38;
   
-  puVar1 = (undefined8 *)((longlong)param_1 + 0x348);
+  puVar1 = (undefined8 *)((longlong)msp + 0x348);
 joined_r0x00014380b450:
   do {
     if (puVar1 == (undefined8 *)0x0) {
@@ -1251,7 +1249,7 @@ joined_r0x00014380b450:
 
 // 14380C690  lj_alloc_malloc  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_alloc.c:1278)
 
-void * __cdecl lj_alloc_malloc(void *param_1,ulong64 param_2)
+void * __cdecl lj_alloc_malloc(void *msp,ulong64 nsize)
 
 {
   ulonglong *puVar1;
@@ -1269,23 +1267,23 @@ void * __cdecl lj_alloc_malloc(void *param_1,ulong64 param_2)
   uint uVar13;
   longlong lVar14;
   
-  if (param_2 < 0xf1) {
-    if (param_2 < 0x17) {
+  if (nsize < 0xf1) {
+    if (nsize < 0x17) {
       uVar11 = 0x20;
     }
     else {
-      uVar11 = param_2 + 0xf & 0xfffffffffffffff8;
+      uVar11 = nsize + 0xf & 0xfffffffffffffff8;
     }
-    uVar2 = *(uint *)param_1;
+    uVar2 = *(uint *)msp;
     bVar7 = (byte)(uVar11 >> 3);
     uVar13 = uVar2 >> (bVar7 & 0x1f);
     if ((uVar13 & 3) != 0) {
       lVar8 = (uVar11 >> 3) + (ulonglong)(~uVar13 & 1);
-      lVar3 = *(longlong *)((longlong)param_1 + lVar8 * 0x10 + 0x48);
-      lVar12 = (longlong)param_1 + lVar8 * 0x10 + 0x38;
+      lVar3 = *(longlong *)((longlong)msp + lVar8 * 0x10 + 0x48);
+      lVar12 = (longlong)msp + lVar8 * 0x10 + 0x38;
       lVar4 = *(longlong *)(lVar3 + 0x10);
       if (lVar12 == lVar4) {
-        *(uint *)param_1 = uVar2 & ~(1 << ((uint)lVar8 & 0x1f));
+        *(uint *)msp = uVar2 & ~(1 << ((uint)lVar8 & 0x1f));
       }
       else {
         *(longlong *)(lVar12 + 0x10) = lVar4;
@@ -1296,7 +1294,7 @@ void * __cdecl lj_alloc_malloc(void *param_1,ulong64 param_2)
       *puVar1 = *puVar1 | 1;
       return (void *)(lVar3 + 0x10);
     }
-    if (*(ulonglong *)((longlong)param_1 + 8) < uVar11) {
+    if (*(ulonglong *)((longlong)msp + 8) < uVar11) {
       if (uVar2 >> (bVar7 & 0x1f) != 0) {
         uVar5 = 2 << (bVar7 & 0x1f);
         uVar5 = (~uVar5 + 1 | uVar5) & uVar13 << (bVar7 & 0x1f);
@@ -1305,11 +1303,11 @@ void * __cdecl lj_alloc_malloc(void *param_1,ulong64 param_2)
           for (; (uVar5 >> uVar13 & 1) == 0; uVar13 = uVar13 + 1) {
           }
         }
-        lVar3 = *(longlong *)((longlong)param_1 + (ulonglong)uVar13 * 0x10 + 0x48);
-        lVar12 = (longlong)param_1 + (ulonglong)uVar13 * 0x10 + 0x38;
+        lVar3 = *(longlong *)((longlong)msp + (ulonglong)uVar13 * 0x10 + 0x48);
+        lVar12 = (longlong)msp + (ulonglong)uVar13 * 0x10 + 0x38;
         lVar4 = *(longlong *)(lVar3 + 0x10);
         if (lVar12 == lVar4) {
-          *(uint *)param_1 = uVar2 & ~(1 << (uVar13 & 0x1f));
+          *(uint *)msp = uVar2 & ~(1 << (uVar13 & 0x1f));
         }
         else {
           *(longlong *)(lVar12 + 0x10) = lVar4;
@@ -1321,12 +1319,12 @@ void * __cdecl lj_alloc_malloc(void *param_1,ulong64 param_2)
           *(ulonglong *)(lVar3 + 8) = uVar11 | 3;
           *(ulonglong *)(lVar12 + 8) = uVar9 | 1;
           *(ulonglong *)(lVar12 + uVar9) = uVar9;
-          if (*(ulonglong *)((longlong)param_1 + 8) != 0) {
-            lVar8 = *(longlong *)((longlong)param_1 + 0x18);
-            uVar11 = *(ulonglong *)((longlong)param_1 + 8) >> 3;
-            lVar4 = (longlong)param_1 + uVar11 * 0x10 + 0x38;
-            if ((*(uint *)param_1 & 1 << ((byte)uVar11 & 0x1f)) == 0) {
-              *(uint *)param_1 = *(uint *)param_1 | 1 << ((uint)uVar11 & 0x1f);
+          if (*(ulonglong *)((longlong)msp + 8) != 0) {
+            lVar8 = *(longlong *)((longlong)msp + 0x18);
+            uVar11 = *(ulonglong *)((longlong)msp + 8) >> 3;
+            lVar4 = (longlong)msp + uVar11 * 0x10 + 0x38;
+            if ((*(uint *)msp & 1 << ((byte)uVar11 & 0x1f)) == 0) {
+              *(uint *)msp = *(uint *)msp | 1 << ((uint)uVar11 & 0x1f);
               lVar14 = lVar4;
             }
             else {
@@ -1337,8 +1335,8 @@ void * __cdecl lj_alloc_malloc(void *param_1,ulong64 param_2)
             *(longlong *)(lVar8 + 0x10) = lVar14;
             *(longlong *)(lVar8 + 0x18) = lVar4;
           }
-          *(ulonglong *)((longlong)param_1 + 8) = uVar9;
-          *(longlong *)((longlong)param_1 + 0x18) = lVar12;
+          *(ulonglong *)((longlong)msp + 8) = uVar9;
+          *(longlong *)((longlong)msp + 0x18) = lVar12;
           return (void *)(lVar3 + 0x10);
         }
         uVar11 = (ulonglong)uVar13 * 8;
@@ -1347,50 +1345,50 @@ void * __cdecl lj_alloc_malloc(void *param_1,ulong64 param_2)
         *puVar1 = *puVar1 | 1;
         return (void *)(lVar3 + 0x10);
       }
-      if ((*(int *)((longlong)param_1 + 4) != 0) &&
-         (pvVar6 = tmalloc_small(param_1,uVar11), pvVar6 != (void *)0x0)) {
+      if ((*(int *)((longlong)msp + 4) != 0) &&
+         (pvVar6 = tmalloc_small(msp,uVar11), pvVar6 != (void *)0x0)) {
         return pvVar6;
       }
     }
   }
-  else if (param_2 < 0xffffffffffffff80) {
-    uVar11 = param_2 + 0xf & 0xfffffffffffffff8;
-    if ((*(int *)((longlong)param_1 + 4) != 0) &&
-       (pvVar6 = tmalloc_large(param_1,uVar11), pvVar6 != (void *)0x0)) {
+  else if (nsize < 0xffffffffffffff80) {
+    uVar11 = nsize + 0xf & 0xfffffffffffffff8;
+    if ((*(int *)((longlong)msp + 4) != 0) &&
+       (pvVar6 = tmalloc_large(msp,uVar11), pvVar6 != (void *)0x0)) {
       return pvVar6;
     }
   }
   else {
     uVar11 = 0xffffffffffffffff;
   }
-  uVar9 = *(ulonglong *)((longlong)param_1 + 8);
+  uVar9 = *(ulonglong *)((longlong)msp + 8);
   if (uVar11 <= uVar9) {
-    lVar12 = *(longlong *)((longlong)param_1 + 0x18);
+    lVar12 = *(longlong *)((longlong)msp + 0x18);
     uVar10 = uVar9 - uVar11;
     if (uVar10 < 0x20) {
-      *(undefined8 *)((longlong)param_1 + 8) = 0;
-      *(undefined8 *)((longlong)param_1 + 0x18) = 0;
+      *(undefined8 *)((longlong)msp + 8) = 0;
+      *(undefined8 *)((longlong)msp + 0x18) = 0;
       *(ulonglong *)(lVar12 + 8) = uVar9 | 3;
       puVar1 = (ulonglong *)(uVar9 + 8 + lVar12);
       *puVar1 = *puVar1 | 1;
       return (void *)(lVar12 + 0x10);
     }
     lVar3 = lVar12 + uVar11;
-    *(ulonglong *)((longlong)param_1 + 8) = uVar10;
-    *(longlong *)((longlong)param_1 + 0x18) = lVar3;
+    *(ulonglong *)((longlong)msp + 8) = uVar10;
+    *(longlong *)((longlong)msp + 0x18) = lVar3;
     *(ulonglong *)(lVar3 + 8) = uVar10 | 1;
     *(ulonglong *)(lVar3 + uVar10) = uVar10;
     *(ulonglong *)(lVar12 + 8) = uVar11 | 3;
     return (void *)(lVar12 + 0x10);
   }
-  if (*(ulonglong *)((longlong)param_1 + 0x10) <= uVar11) {
-    pvVar6 = alloc_sys(param_1,uVar11);
+  if (*(ulonglong *)((longlong)msp + 0x10) <= uVar11) {
+    pvVar6 = alloc_sys(msp,uVar11);
     return pvVar6;
   }
-  lVar12 = *(longlong *)((longlong)param_1 + 0x20);
-  uVar9 = *(ulonglong *)((longlong)param_1 + 0x10) - uVar11;
-  *(ulonglong *)((longlong)param_1 + 0x10) = uVar9;
-  *(ulonglong *)((longlong)param_1 + 0x20) = lVar12 + uVar11;
+  lVar12 = *(longlong *)((longlong)msp + 0x20);
+  uVar9 = *(ulonglong *)((longlong)msp + 0x10) - uVar11;
+  *(ulonglong *)((longlong)msp + 0x10) = uVar9;
+  *(ulonglong *)((longlong)msp + 0x20) = lVar12 + uVar11;
   *(ulonglong *)(lVar12 + uVar11 + 8) = uVar9 | 1;
   *(ulonglong *)(lVar12 + 8) = uVar11 | 3;
   return (void *)(lVar12 + 0x10);
@@ -1399,7 +1397,7 @@ void * __cdecl lj_alloc_malloc(void *param_1,ulong64 param_2)
 
 // 14380BF60  lj_alloc_free  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_alloc.c:1361)
 
-void * __cdecl lj_alloc_free(void *param_1,void *param_2)
+void * __cdecl lj_alloc_free(void *msp,void *ptr)
 
 {
   longlong *plVar1;
@@ -1424,14 +1422,14 @@ void * __cdecl lj_alloc_free(void *param_1,void *param_2)
   longlong lVar20;
   undefined8 *puVar21;
   
-  if (param_2 == (void *)0x0) {
+  if (ptr == (void *)0x0) {
     return (void *)0x0;
   }
-  puVar18 = (ulonglong *)((longlong)param_2 + -0x10);
+  puVar18 = (ulonglong *)((longlong)ptr + -0x10);
   puVar16 = (ulonglong *)0x0;
-  uVar19 = *(ulonglong *)((longlong)param_2 + -8) & 0xfffffffffffffffc;
+  uVar19 = *(ulonglong *)((longlong)ptr + -8) & 0xfffffffffffffffc;
   lVar20 = uVar19 + (longlong)puVar18;
-  if ((*(ulonglong *)((longlong)param_2 + -8) & 1) == 0) {
+  if ((*(ulonglong *)((longlong)ptr + -8) & 1) == 0) {
     uVar13 = *puVar18;
     if ((uVar13 & 1) != 0) {
       CALL_MUNMAP((void *)((longlong)puVar18 - (uVar13 & 0xfffffffffffffffe)),
@@ -1440,9 +1438,9 @@ void * __cdecl lj_alloc_free(void *param_1,void *param_2)
     }
     uVar19 = uVar19 + uVar13;
     puVar18 = (ulonglong *)((longlong)puVar18 - uVar13);
-    if (puVar18 == *(ulonglong **)((longlong)param_1 + 0x18)) {
+    if (puVar18 == *(ulonglong **)((longlong)msp + 0x18)) {
       if ((*(byte *)(lVar20 + 8) & 3) == 3) {
-        *(ulonglong *)((longlong)param_1 + 8) = uVar19;
+        *(ulonglong *)((longlong)msp + 8) = uVar19;
         *(ulonglong *)(lVar20 + 8) = *(ulonglong *)(lVar20 + 8) & 0xfffffffffffffffe;
         puVar18[1] = uVar19 | 1;
         *(ulonglong *)(uVar19 + (longlong)puVar18) = uVar19;
@@ -1453,7 +1451,7 @@ void * __cdecl lj_alloc_free(void *param_1,void *param_2)
       uVar2 = puVar18[2];
       uVar3 = puVar18[3];
       if (uVar2 == uVar3) {
-        *(uint *)param_1 = *(uint *)param_1 & ~(1 << ((uint)(uVar13 >> 3) & 0x1f));
+        *(uint *)msp = *(uint *)msp & ~(1 << ((uint)(uVar13 >> 3) & 0x1f));
       }
       else {
         *(ulonglong *)(uVar2 + 0x18) = uVar3;
@@ -1491,11 +1489,11 @@ void * __cdecl lj_alloc_free(void *param_1,void *param_2)
       }
 LAB_14380c196:
       if (uVar13 != 0) {
-        if (puVar18 == *(ulonglong **)((longlong)param_1 + puVar18[7] * 8 + 0x248)) {
-          *(ulonglong **)((longlong)param_1 + puVar18[7] * 8 + 0x248) = puVar11;
+        if (puVar18 == *(ulonglong **)((longlong)msp + puVar18[7] * 8 + 0x248)) {
+          *(ulonglong **)((longlong)msp + puVar18[7] * 8 + 0x248) = puVar11;
           if (puVar11 == (ulonglong *)0x0) {
-            *(uint *)((longlong)param_1 + 4) =
-                 *(uint *)((longlong)param_1 + 4) & ~(1 << ((uint)puVar18[7] & 0x1f));
+            *(uint *)((longlong)msp + 4) =
+                 *(uint *)((longlong)msp + 4) & ~(1 << ((uint)puVar18[7] & 0x1f));
           }
           else {
 LAB_14380c1e5:
@@ -1531,27 +1529,26 @@ LAB_14380c1e5:
     *(ulonglong *)(uVar19 + (longlong)puVar18) = uVar19;
     goto LAB_14380c3bd;
   }
-  if (lVar20 == *(longlong *)((longlong)param_1 + 0x20)) {
-    *(longlong *)((longlong)param_1 + 0x10) = *(longlong *)((longlong)param_1 + 0x10) + uVar19;
-    uVar19 = *(ulonglong *)((longlong)param_1 + 0x10);
-    *(ulonglong **)((longlong)param_1 + 0x20) = puVar18;
+  if (lVar20 == *(longlong *)((longlong)msp + 0x20)) {
+    *(longlong *)((longlong)msp + 0x10) = *(longlong *)((longlong)msp + 0x10) + uVar19;
+    uVar19 = *(ulonglong *)((longlong)msp + 0x10);
+    *(ulonglong **)((longlong)msp + 0x20) = puVar18;
     puVar18[1] = uVar19 | 1;
-    if (puVar18 == *(ulonglong **)((longlong)param_1 + 0x18)) {
-      *(undefined8 *)((longlong)param_1 + 0x18) = 0;
-      *(undefined8 *)((longlong)param_1 + 8) = 0;
+    if (puVar18 == *(ulonglong **)((longlong)msp + 0x18)) {
+      *(undefined8 *)((longlong)msp + 0x18) = 0;
+      *(undefined8 *)((longlong)msp + 8) = 0;
     }
-    if (uVar19 <= *(ulonglong *)((longlong)param_1 + 0x28)) {
+    if (uVar19 <= *(ulonglong *)((longlong)msp + 0x28)) {
       return (void *)0x0;
     }
-    uVar19 = *(ulonglong *)((longlong)param_1 + 0x20);
+    uVar19 = *(ulonglong *)((longlong)msp + 0x20);
     if (uVar19 == 0) {
       return (void *)0x0;
     }
-    if (0x40 < *(ulonglong *)((longlong)param_1 + 0x10)) {
-      puVar18 = (ulonglong *)((longlong)param_1 + 0x348);
+    if (0x40 < *(ulonglong *)((longlong)msp + 0x10)) {
+      puVar18 = (ulonglong *)((longlong)msp + 0x348);
       puVar17 = (ulonglong *)
-                ((*(ulonglong *)((longlong)param_1 + 0x10) + 0x1ffbf & 0xfffffffffffe0000) - 0x20000
-                );
+                ((*(ulonglong *)((longlong)msp + 0x10) + 0x1ffbf & 0xfffffffffffe0000) - 0x20000);
       puVar11 = puVar18;
       do {
         if ((*puVar11 <= uVar19) && (puVar10 = puVar11, uVar19 < *puVar11 + puVar11[1])) break;
@@ -1571,26 +1568,26 @@ LAB_14380c1e5:
         puVar16 = (ulonglong *)0x0;
         if ((iVar7 == 0) && (puVar16 = puVar17, puVar17 != (ulonglong *)0x0)) {
           puVar10[1] = puVar10[1] - (longlong)puVar17;
-          init_top(param_1,*(malloc_chunk **)((longlong)param_1 + 0x20),
-                   *(longlong *)((longlong)param_1 + 0x10) - (longlong)puVar17);
+          init_top(msp,*(malloc_chunk **)((longlong)msp + 0x20),
+                   *(longlong *)((longlong)msp + 0x10) - (longlong)puVar17);
         }
       }
     }
 LAB_14380c0f1:
-    uVar9 = release_unused_segments(param_1);
+    uVar9 = release_unused_segments(msp);
     if (uVar9 + (longlong)puVar16 != 0) {
       return (void *)0x0;
     }
-    if (*(ulonglong *)((longlong)param_1 + 0x10) <= *(ulonglong *)((longlong)param_1 + 0x28)) {
+    if (*(ulonglong *)((longlong)msp + 0x10) <= *(ulonglong *)((longlong)msp + 0x28)) {
       return (void *)0x0;
     }
-    *(undefined8 *)((longlong)param_1 + 0x28) = 0xffffffffffffffff;
+    *(undefined8 *)((longlong)msp + 0x28) = 0xffffffffffffffff;
     return (void *)0x0;
   }
-  if (lVar20 == *(longlong *)((longlong)param_1 + 0x18)) {
-    *(longlong *)((longlong)param_1 + 8) = *(longlong *)((longlong)param_1 + 8) + uVar19;
-    uVar19 = *(ulonglong *)((longlong)param_1 + 8);
-    *(ulonglong **)((longlong)param_1 + 0x18) = puVar18;
+  if (lVar20 == *(longlong *)((longlong)msp + 0x18)) {
+    *(longlong *)((longlong)msp + 8) = *(longlong *)((longlong)msp + 8) + uVar19;
+    uVar19 = *(ulonglong *)((longlong)msp + 8);
+    *(ulonglong **)((longlong)msp + 0x18) = puVar18;
     puVar18[1] = uVar19 | 1;
     *(ulonglong *)(uVar19 + (longlong)puVar18) = uVar19;
     return (void *)0x0;
@@ -1600,7 +1597,7 @@ LAB_14380c0f1:
     lVar12 = *(longlong *)(lVar20 + 0x10);
     lVar20 = *(longlong *)(lVar20 + 0x18);
     if (lVar12 == lVar20) {
-      *(uint *)param_1 = *(uint *)param_1 & ~(1 << ((uint)(uVar13 >> 3) & 0x1f));
+      *(uint *)msp = *(uint *)msp & ~(1 << ((uint)(uVar13 >> 3) & 0x1f));
     }
     else {
       *(longlong *)(lVar12 + 0x18) = lVar20;
@@ -1638,11 +1635,11 @@ LAB_14380c0f1:
     }
 LAB_14380c311:
     if (lVar4 != 0) {
-      if (lVar20 == *(longlong *)((longlong)param_1 + *(longlong *)(lVar20 + 0x38) * 8 + 0x248)) {
-        *(longlong *)((longlong)param_1 + *(longlong *)(lVar20 + 0x38) * 8 + 0x248) = lVar12;
+      if (lVar20 == *(longlong *)((longlong)msp + *(longlong *)(lVar20 + 0x38) * 8 + 0x248)) {
+        *(longlong *)((longlong)msp + *(longlong *)(lVar20 + 0x38) * 8 + 0x248) = lVar12;
         if (lVar12 == 0) {
-          *(uint *)((longlong)param_1 + 4) =
-               *(uint *)((longlong)param_1 + 4) & ~(1 << (*(uint *)(lVar20 + 0x38) & 0x1f));
+          *(uint *)((longlong)msp + 4) =
+               *(uint *)((longlong)msp + 4) & ~(1 << (*(uint *)(lVar20 + 0x38) & 0x1f));
         }
         else {
 LAB_14380c355:
@@ -1672,16 +1669,16 @@ LAB_14380c355:
   }
   puVar18[1] = uVar19 | 1;
   *(ulonglong *)(uVar19 + (longlong)puVar18) = uVar19;
-  if (puVar18 == *(ulonglong **)((longlong)param_1 + 0x18)) {
-    *(ulonglong *)((longlong)param_1 + 8) = uVar19;
+  if (puVar18 == *(ulonglong **)((longlong)msp + 0x18)) {
+    *(ulonglong *)((longlong)msp + 8) = uVar19;
     return (void *)0x0;
   }
 LAB_14380c3bd:
   uVar13 = uVar19 >> 3;
   if (uVar13 < 0x20) {
-    uVar19 = (longlong)param_1 + uVar13 * 0x10 + 0x38;
-    if ((*(uint *)param_1 & 1 << ((byte)uVar13 & 0x1f)) == 0) {
-      *(uint *)param_1 = *(uint *)param_1 | 1 << ((uint)uVar13 & 0x1f);
+    uVar19 = (longlong)msp + uVar13 * 0x10 + 0x38;
+    if ((*(uint *)msp & 1 << ((byte)uVar13 & 0x1f)) == 0) {
+      *(uint *)msp = *(uint *)msp | 1 << ((uint)uVar13 & 0x1f);
       uVar13 = uVar19;
     }
     else {
@@ -1711,14 +1708,13 @@ LAB_14380c3bd:
     }
   }
   puVar18[7] = (ulonglong)puVar11;
-  puVar17 = (ulonglong *)((longlong)param_1 + (longlong)puVar11 * 8 + 0x248);
+  puVar17 = (ulonglong *)((longlong)msp + (longlong)puVar11 * 8 + 0x248);
   puVar18[5] = 0;
   puVar18[4] = 0;
   puVar10 = puVar18;
   puVar15 = puVar18;
-  if ((*(uint *)((longlong)param_1 + 4) & 1 << ((byte)puVar11 & 0x1f)) == 0) {
-    *(uint *)((longlong)param_1 + 4) =
-         *(uint *)((longlong)param_1 + 4) | 1 << ((uint)puVar11 & 0x1f);
+  if ((*(uint *)((longlong)msp + 4) & 1 << ((byte)puVar11 & 0x1f)) == 0) {
+    *(uint *)((longlong)msp + 4) = *(uint *)((longlong)msp + 4) | 1 << ((uint)puVar11 & 0x1f);
     *puVar17 = (ulonglong)puVar18;
   }
   else {
@@ -1750,10 +1746,10 @@ LAB_14380c4e6:
   puVar18[6] = (ulonglong)puVar17;
   puVar18[3] = (ulonglong)puVar15;
   puVar18[2] = (ulonglong)puVar10;
-  plVar1 = (longlong *)((longlong)param_1 + 0x30);
+  plVar1 = (longlong *)((longlong)msp + 0x30);
   *plVar1 = *plVar1 + -1;
   if (*plVar1 == 0) {
-    release_unused_segments(param_1);
+    release_unused_segments(msp);
   }
   return (void *)0x0;
 }
@@ -1761,7 +1757,7 @@ LAB_14380c4e6:
 
 // 14380CA20  lj_alloc_realloc  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_alloc.c:1432)
 
-void * __cdecl lj_alloc_realloc(void *param_1,void *param_2,ulong64 param_3)
+void * __cdecl lj_alloc_realloc(void *msp,void *ptr,ulong64 nsize)
 
 {
   ulonglong *puVar1;
@@ -1772,58 +1768,58 @@ void * __cdecl lj_alloc_realloc(void *param_1,void *param_2,ulong64 param_3)
   ulonglong uVar5;
   ulonglong uVar6;
   
-  if (0xffffffffffffff7f < param_3) {
+  if (0xffffffffffffff7f < nsize) {
     return (void *)0x0;
   }
-  uVar2 = *(ulonglong *)((longlong)param_2 + -8);
+  uVar2 = *(ulonglong *)((longlong)ptr + -8);
   uVar4 = uVar2 & 0xfffffffffffffffc;
-  if (param_3 < 0x17) {
+  if (nsize < 0x17) {
     uVar5 = 0x20;
   }
   else {
-    uVar5 = param_3 + 0xf & 0xfffffffffffffff8;
+    uVar5 = nsize + 0xf & 0xfffffffffffffff8;
   }
   uVar6 = (ulonglong)((uint)uVar2 & 1);
-  if (((uVar2 & 1) == 0) && ((*(byte *)((longlong)param_2 + -0x10) & 1) != 0)) {
+  if (((uVar2 & 1) == 0) && ((*(byte *)((longlong)ptr + -0x10) & 1) != 0)) {
     if (((0xff < uVar5) && (uVar5 + 8 <= uVar4)) && (uVar4 - uVar5 < 0x10001)) {
-      return param_2;
+      return ptr;
     }
   }
   else {
     if (uVar5 <= uVar4) {
       uVar4 = uVar4 - uVar5;
       if (uVar4 < 0x20) {
-        return param_2;
+        return ptr;
       }
-      *(ulonglong *)((longlong)param_2 + -8) = uVar6 | uVar5 | 2;
-      *(ulonglong *)((longlong)param_2 + (uVar5 - 8)) = uVar4 | 3;
-      puVar1 = (ulonglong *)((longlong)param_2 + uVar4 + (uVar5 - 8));
+      *(ulonglong *)((longlong)ptr + -8) = uVar6 | uVar5 | 2;
+      *(ulonglong *)((longlong)ptr + (uVar5 - 8)) = uVar4 | 3;
+      puVar1 = (ulonglong *)((longlong)ptr + uVar4 + (uVar5 - 8));
       *puVar1 = *puVar1 | 1;
-      lj_alloc_free(param_1,(void *)((longlong)param_2 + uVar5));
-      return param_2;
+      lj_alloc_free(msp,(void *)((longlong)ptr + uVar5));
+      return ptr;
     }
-    if (((uVar4 - 0x10) + (longlong)param_2 == *(longlong *)((longlong)param_1 + 0x20)) &&
-       (uVar5 < *(longlong *)((longlong)param_1 + 0x10) + uVar4)) {
-      lVar3 = (uVar5 - 0x10) + (longlong)param_2;
-      uVar4 = (*(longlong *)((longlong)param_1 + 0x10) - uVar5) + uVar4;
-      *(ulonglong *)((longlong)param_2 + -8) = uVar6 | uVar5 | 2;
+    if (((uVar4 - 0x10) + (longlong)ptr == *(longlong *)((longlong)msp + 0x20)) &&
+       (uVar5 < *(longlong *)((longlong)msp + 0x10) + uVar4)) {
+      lVar3 = (uVar5 - 0x10) + (longlong)ptr;
+      uVar4 = (*(longlong *)((longlong)msp + 0x10) - uVar5) + uVar4;
+      *(ulonglong *)((longlong)ptr + -8) = uVar6 | uVar5 | 2;
       *(ulonglong *)(lVar3 + 8) = uVar4 | 1;
-      *(longlong *)((longlong)param_1 + 0x20) = lVar3;
-      *(ulonglong *)((longlong)param_1 + 0x10) = uVar4;
-      return param_2;
+      *(longlong *)((longlong)msp + 0x20) = lVar3;
+      *(ulonglong *)((longlong)msp + 0x10) = uVar4;
+      return ptr;
     }
   }
-  _Dst = lj_alloc_malloc(param_1,param_3);
+  _Dst = lj_alloc_malloc(msp,nsize);
   if (_Dst != (void *)0x0) {
-    if (((*(byte *)((longlong)param_2 + -8) & 1) != 0) ||
-       (lVar3 = 0x10, (*(byte *)((longlong)param_2 + -0x10) & 1) == 0)) {
+    if (((*(byte *)((longlong)ptr + -8) & 1) != 0) ||
+       (lVar3 = 0x10, (*(byte *)((longlong)ptr + -0x10) & 1) == 0)) {
       lVar3 = 8;
     }
-    if (uVar4 - lVar3 < param_3) {
-      param_3 = uVar4 - lVar3;
+    if (uVar4 - lVar3 < nsize) {
+      nsize = uVar4 - lVar3;
     }
-    memcpy(_Dst,param_2,param_3);
-    lj_alloc_free(param_1,param_2);
+    memcpy(_Dst,ptr,nsize);
+    lj_alloc_free(msp,ptr);
   }
   return _Dst;
 }
@@ -1831,7 +1827,7 @@ void * __cdecl lj_alloc_realloc(void *param_1,void *param_2,ulong64 param_3)
 
 // 14380B500  lj_alloc_f  (<external>/workspace/iw8/code_source/external/luajit/2.1.0-beta3/src/lj_alloc.c:1482)
 
-void * __cdecl lj_alloc_f(void *param_1,void *param_2,ulong64 param_3,ulong64 param_4)
+void * __cdecl lj_alloc_f(void *msp,void *ptr,ulong64 osize,ulong64 nsize)
 
 {
   longlong *plVar1;
@@ -1857,22 +1853,22 @@ void * __cdecl lj_alloc_f(void *param_1,void *param_2,ulong64 param_3,ulong64 pa
   longlong lVar21;
   undefined8 *puVar22;
   
-  if (param_4 != 0) {
-    if (param_2 != (void *)0x0) {
-      pvVar9 = lj_alloc_realloc(param_1,param_2,param_4);
+  if (nsize != 0) {
+    if (ptr != (void *)0x0) {
+      pvVar9 = lj_alloc_realloc(msp,ptr,nsize);
       return pvVar9;
     }
-    pvVar9 = lj_alloc_malloc(param_1,param_4);
+    pvVar9 = lj_alloc_malloc(msp,nsize);
     return pvVar9;
   }
-  if (param_2 == (void *)0x0) {
+  if (ptr == (void *)0x0) {
     return (void *)0x0;
   }
-  puVar19 = (ulonglong *)((longlong)param_2 + -0x10);
+  puVar19 = (ulonglong *)((longlong)ptr + -0x10);
   puVar17 = (ulonglong *)0x0;
-  uVar20 = *(ulonglong *)((longlong)param_2 + -8) & 0xfffffffffffffffc;
+  uVar20 = *(ulonglong *)((longlong)ptr + -8) & 0xfffffffffffffffc;
   lVar21 = uVar20 + (longlong)puVar19;
-  if ((*(ulonglong *)((longlong)param_2 + -8) & 1) == 0) {
+  if ((*(ulonglong *)((longlong)ptr + -8) & 1) == 0) {
     uVar14 = *puVar19;
     if ((uVar14 & 1) != 0) {
       CALL_MUNMAP((void *)((longlong)puVar19 - (uVar14 & 0xfffffffffffffffe)),
@@ -1881,9 +1877,9 @@ void * __cdecl lj_alloc_f(void *param_1,void *param_2,ulong64 param_3,ulong64 pa
     }
     uVar20 = uVar20 + uVar14;
     puVar19 = (ulonglong *)((longlong)puVar19 - uVar14);
-    if (puVar19 == *(ulonglong **)((longlong)param_1 + 0x18)) {
+    if (puVar19 == *(ulonglong **)((longlong)msp + 0x18)) {
       if ((*(byte *)(lVar21 + 8) & 3) == 3) {
-        *(ulonglong *)((longlong)param_1 + 8) = uVar20;
+        *(ulonglong *)((longlong)msp + 8) = uVar20;
         *(ulonglong *)(lVar21 + 8) = *(ulonglong *)(lVar21 + 8) & 0xfffffffffffffffe;
         puVar19[1] = uVar20 | 1;
         *(ulonglong *)(uVar20 + (longlong)puVar19) = uVar20;
@@ -1894,7 +1890,7 @@ void * __cdecl lj_alloc_f(void *param_1,void *param_2,ulong64 param_3,ulong64 pa
       uVar2 = puVar19[2];
       uVar3 = puVar19[3];
       if (uVar2 == uVar3) {
-        *(uint *)param_1 = *(uint *)param_1 & ~(1 << ((uint)(uVar14 >> 3) & 0x1f));
+        *(uint *)msp = *(uint *)msp & ~(1 << ((uint)(uVar14 >> 3) & 0x1f));
       }
       else {
         *(ulonglong *)(uVar2 + 0x18) = uVar3;
@@ -1932,11 +1928,11 @@ void * __cdecl lj_alloc_f(void *param_1,void *param_2,ulong64 param_3,ulong64 pa
       }
 LAB_14380c196:
       if (uVar14 != 0) {
-        if (puVar19 == *(ulonglong **)((longlong)param_1 + puVar19[7] * 8 + 0x248)) {
-          *(ulonglong **)((longlong)param_1 + puVar19[7] * 8 + 0x248) = puVar12;
+        if (puVar19 == *(ulonglong **)((longlong)msp + puVar19[7] * 8 + 0x248)) {
+          *(ulonglong **)((longlong)msp + puVar19[7] * 8 + 0x248) = puVar12;
           if (puVar12 == (ulonglong *)0x0) {
-            *(uint *)((longlong)param_1 + 4) =
-                 *(uint *)((longlong)param_1 + 4) & ~(1 << ((uint)puVar19[7] & 0x1f));
+            *(uint *)((longlong)msp + 4) =
+                 *(uint *)((longlong)msp + 4) & ~(1 << ((uint)puVar19[7] & 0x1f));
           }
           else {
 LAB_14380c1e5:
@@ -1972,27 +1968,26 @@ LAB_14380c1e5:
     *(ulonglong *)(uVar20 + (longlong)puVar19) = uVar20;
     goto LAB_14380c3bd;
   }
-  if (lVar21 == *(longlong *)((longlong)param_1 + 0x20)) {
-    *(longlong *)((longlong)param_1 + 0x10) = *(longlong *)((longlong)param_1 + 0x10) + uVar20;
-    uVar20 = *(ulonglong *)((longlong)param_1 + 0x10);
-    *(ulonglong **)((longlong)param_1 + 0x20) = puVar19;
+  if (lVar21 == *(longlong *)((longlong)msp + 0x20)) {
+    *(longlong *)((longlong)msp + 0x10) = *(longlong *)((longlong)msp + 0x10) + uVar20;
+    uVar20 = *(ulonglong *)((longlong)msp + 0x10);
+    *(ulonglong **)((longlong)msp + 0x20) = puVar19;
     puVar19[1] = uVar20 | 1;
-    if (puVar19 == *(ulonglong **)((longlong)param_1 + 0x18)) {
-      *(undefined8 *)((longlong)param_1 + 0x18) = 0;
-      *(undefined8 *)((longlong)param_1 + 8) = 0;
+    if (puVar19 == *(ulonglong **)((longlong)msp + 0x18)) {
+      *(undefined8 *)((longlong)msp + 0x18) = 0;
+      *(undefined8 *)((longlong)msp + 8) = 0;
     }
-    if (uVar20 <= *(ulonglong *)((longlong)param_1 + 0x28)) {
+    if (uVar20 <= *(ulonglong *)((longlong)msp + 0x28)) {
       return (void *)0x0;
     }
-    uVar20 = *(ulonglong *)((longlong)param_1 + 0x20);
+    uVar20 = *(ulonglong *)((longlong)msp + 0x20);
     if (uVar20 == 0) {
       return (void *)0x0;
     }
-    if (0x40 < *(ulonglong *)((longlong)param_1 + 0x10)) {
-      puVar19 = (ulonglong *)((longlong)param_1 + 0x348);
+    if (0x40 < *(ulonglong *)((longlong)msp + 0x10)) {
+      puVar19 = (ulonglong *)((longlong)msp + 0x348);
       puVar18 = (ulonglong *)
-                ((*(ulonglong *)((longlong)param_1 + 0x10) + 0x1ffbf & 0xfffffffffffe0000) - 0x20000
-                );
+                ((*(ulonglong *)((longlong)msp + 0x10) + 0x1ffbf & 0xfffffffffffe0000) - 0x20000);
       puVar12 = puVar19;
       do {
         if ((*puVar12 <= uVar20) && (puVar11 = puVar12, uVar20 < *puVar12 + puVar12[1])) break;
@@ -2012,26 +2007,26 @@ LAB_14380c1e5:
         puVar17 = (ulonglong *)0x0;
         if ((iVar7 == 0) && (puVar17 = puVar18, puVar18 != (ulonglong *)0x0)) {
           puVar11[1] = puVar11[1] - (longlong)puVar18;
-          init_top(param_1,*(malloc_chunk **)((longlong)param_1 + 0x20),
-                   *(longlong *)((longlong)param_1 + 0x10) - (longlong)puVar18);
+          init_top(msp,*(malloc_chunk **)((longlong)msp + 0x20),
+                   *(longlong *)((longlong)msp + 0x10) - (longlong)puVar18);
         }
       }
     }
 LAB_14380c0f1:
-    uVar10 = release_unused_segments(param_1);
+    uVar10 = release_unused_segments(msp);
     if (uVar10 + (longlong)puVar17 != 0) {
       return (void *)0x0;
     }
-    if (*(ulonglong *)((longlong)param_1 + 0x10) <= *(ulonglong *)((longlong)param_1 + 0x28)) {
+    if (*(ulonglong *)((longlong)msp + 0x10) <= *(ulonglong *)((longlong)msp + 0x28)) {
       return (void *)0x0;
     }
-    *(undefined8 *)((longlong)param_1 + 0x28) = 0xffffffffffffffff;
+    *(undefined8 *)((longlong)msp + 0x28) = 0xffffffffffffffff;
     return (void *)0x0;
   }
-  if (lVar21 == *(longlong *)((longlong)param_1 + 0x18)) {
-    *(longlong *)((longlong)param_1 + 8) = *(longlong *)((longlong)param_1 + 8) + uVar20;
-    uVar20 = *(ulonglong *)((longlong)param_1 + 8);
-    *(ulonglong **)((longlong)param_1 + 0x18) = puVar19;
+  if (lVar21 == *(longlong *)((longlong)msp + 0x18)) {
+    *(longlong *)((longlong)msp + 8) = *(longlong *)((longlong)msp + 8) + uVar20;
+    uVar20 = *(ulonglong *)((longlong)msp + 8);
+    *(ulonglong **)((longlong)msp + 0x18) = puVar19;
     puVar19[1] = uVar20 | 1;
     *(ulonglong *)(uVar20 + (longlong)puVar19) = uVar20;
     return (void *)0x0;
@@ -2041,7 +2036,7 @@ LAB_14380c0f1:
     lVar13 = *(longlong *)(lVar21 + 0x10);
     lVar21 = *(longlong *)(lVar21 + 0x18);
     if (lVar13 == lVar21) {
-      *(uint *)param_1 = *(uint *)param_1 & ~(1 << ((uint)(uVar14 >> 3) & 0x1f));
+      *(uint *)msp = *(uint *)msp & ~(1 << ((uint)(uVar14 >> 3) & 0x1f));
     }
     else {
       *(longlong *)(lVar13 + 0x18) = lVar21;
@@ -2079,11 +2074,11 @@ LAB_14380c0f1:
     }
 LAB_14380c311:
     if (lVar4 != 0) {
-      if (lVar21 == *(longlong *)((longlong)param_1 + *(longlong *)(lVar21 + 0x38) * 8 + 0x248)) {
-        *(longlong *)((longlong)param_1 + *(longlong *)(lVar21 + 0x38) * 8 + 0x248) = lVar13;
+      if (lVar21 == *(longlong *)((longlong)msp + *(longlong *)(lVar21 + 0x38) * 8 + 0x248)) {
+        *(longlong *)((longlong)msp + *(longlong *)(lVar21 + 0x38) * 8 + 0x248) = lVar13;
         if (lVar13 == 0) {
-          *(uint *)((longlong)param_1 + 4) =
-               *(uint *)((longlong)param_1 + 4) & ~(1 << (*(uint *)(lVar21 + 0x38) & 0x1f));
+          *(uint *)((longlong)msp + 4) =
+               *(uint *)((longlong)msp + 4) & ~(1 << (*(uint *)(lVar21 + 0x38) & 0x1f));
         }
         else {
 LAB_14380c355:
@@ -2113,16 +2108,16 @@ LAB_14380c355:
   }
   puVar19[1] = uVar20 | 1;
   *(ulonglong *)(uVar20 + (longlong)puVar19) = uVar20;
-  if (puVar19 == *(ulonglong **)((longlong)param_1 + 0x18)) {
-    *(ulonglong *)((longlong)param_1 + 8) = uVar20;
+  if (puVar19 == *(ulonglong **)((longlong)msp + 0x18)) {
+    *(ulonglong *)((longlong)msp + 8) = uVar20;
     return (void *)0x0;
   }
 LAB_14380c3bd:
   uVar14 = uVar20 >> 3;
   if (uVar14 < 0x20) {
-    uVar20 = (longlong)param_1 + uVar14 * 0x10 + 0x38;
-    if ((*(uint *)param_1 & 1 << ((byte)uVar14 & 0x1f)) == 0) {
-      *(uint *)param_1 = *(uint *)param_1 | 1 << ((uint)uVar14 & 0x1f);
+    uVar20 = (longlong)msp + uVar14 * 0x10 + 0x38;
+    if ((*(uint *)msp & 1 << ((byte)uVar14 & 0x1f)) == 0) {
+      *(uint *)msp = *(uint *)msp | 1 << ((uint)uVar14 & 0x1f);
       uVar14 = uVar20;
     }
     else {
@@ -2152,14 +2147,13 @@ LAB_14380c3bd:
     }
   }
   puVar19[7] = (ulonglong)puVar12;
-  puVar18 = (ulonglong *)((longlong)param_1 + (longlong)puVar12 * 8 + 0x248);
+  puVar18 = (ulonglong *)((longlong)msp + (longlong)puVar12 * 8 + 0x248);
   puVar19[5] = 0;
   puVar19[4] = 0;
   puVar11 = puVar19;
   puVar16 = puVar19;
-  if ((*(uint *)((longlong)param_1 + 4) & 1 << ((byte)puVar12 & 0x1f)) == 0) {
-    *(uint *)((longlong)param_1 + 4) =
-         *(uint *)((longlong)param_1 + 4) | 1 << ((uint)puVar12 & 0x1f);
+  if ((*(uint *)((longlong)msp + 4) & 1 << ((byte)puVar12 & 0x1f)) == 0) {
+    *(uint *)((longlong)msp + 4) = *(uint *)((longlong)msp + 4) | 1 << ((uint)puVar12 & 0x1f);
     *puVar18 = (ulonglong)puVar19;
   }
   else {
@@ -2191,10 +2185,10 @@ LAB_14380c4e6:
   puVar19[6] = (ulonglong)puVar18;
   puVar19[3] = (ulonglong)puVar16;
   puVar19[2] = (ulonglong)puVar11;
-  plVar1 = (longlong *)((longlong)param_1 + 0x30);
+  plVar1 = (longlong *)((longlong)msp + 0x30);
   *plVar1 = *plVar1 + -1;
   if (*plVar1 == 0) {
-    release_unused_segments(param_1);
+    release_unused_segments(msp);
   }
   return (void *)0x0;
 }

@@ -32,7 +32,7 @@ bdUserAchievement * __thiscall bdUserAchievement::bdUserAchievement(bdUserAchiev
 
 bdUserAchievement * __thiscall
 bdUserAchievement::bdUserAchievement
-          (bdUserAchievement *this,bdUserAccountID *param_1,ulong64 param_2)
+          (bdUserAchievement *this,bdUserAccountID *playerID,ulong64 achievementID)
 
 {
   int in_R9D;
@@ -52,16 +52,16 @@ bdUserAchievement::bdUserAchievement
   }
   local_38 = (uint)(in_R9D != 0);
   local_28 = this;
-  local_20 = param_1;
+  local_20 = playerID;
   bdSerializable::bdSerializable((bdSerializable *)this);
   *(undefined ***)this = &_vftable__for__bdSerializable__;
   *(undefined ***)
    ((this->m_playerID).m_accountType + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x28
    ) = &_vftable__for__bdReferencable__;
-  bdUserAccountID::bdUserAccountID(&this->m_playerID,param_1);
-  this->m_achievementID = param_2;
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  bdUserAccountID::bdUserAccountID(&this->m_playerID,playerID);
+  this->m_achievementID = achievementID;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&playerID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&playerID->field_0x38);
   return this;
 }
 
@@ -84,21 +84,21 @@ void __thiscall bdUserAchievement::~bdUserAchievement(bdUserAchievement *this)
 
 // 1436A7140  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdreward/bduserachievement.cpp:35)
 
-bool __thiscall bdUserAchievement::serialize(bdUserAchievement *this,bdByteBuffer *param_1)
+bool __thiscall bdUserAchievement::serialize(bdUserAchievement *this,bdByteBuffer *buffer)
 
 {
   bool bVar1;
   bdByteBuffer *local_res8;
   
-  if (param_1 != (bdByteBuffer *)0x0) {
+  if (buffer != (bdByteBuffer *)0x0) {
     LOCK();
-    *(int *)&param_1->_padding_ = (int)param_1->_padding_ + 1;
+    *(int *)&buffer->_padding_ = (int)buffer->_padding_ + 1;
     UNLOCK();
   }
-  local_res8 = param_1;
+  local_res8 = buffer;
   bVar1 = ContextSerialization::writeUserID((bdByteBuffer *)&local_res8,&this->m_playerID);
   if (bVar1) {
-    bVar1 = bdByteBuffer::writeUInt64(param_1,this->m_achievementID);
+    bVar1 = bdByteBuffer::writeUInt64(buffer,this->m_achievementID);
     if (bVar1) {
       return true;
     }
@@ -159,7 +159,7 @@ void __thiscall bdUserAchievement::reset(bdUserAchievement *this)
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-bdUserAchievement::set(bdUserAchievement *this,bdUserAccountID *param_1,ulong64 param_2)
+bdUserAchievement::set(bdUserAchievement *this,bdUserAccountID *playerID,ulong64 achievementID)
 
 {
   undefined1 auStack_48 [32];
@@ -169,11 +169,11 @@ bdUserAchievement::set(bdUserAchievement *this,bdUserAccountID *param_1,ulong64 
   
   local_28 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_48;
-  local_20 = param_1;
-  bdUserAccountID::operator=(&this->m_playerID,param_1);
-  this->m_achievementID = param_2;
-  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&param_1->field_0x38);
-  bdReferencable::~bdReferencable((bdReferencable *)&param_1->field_0x38);
+  local_20 = playerID;
+  bdUserAccountID::operator=(&this->m_playerID,playerID);
+  this->m_achievementID = achievementID;
+  bdUserAccountID::~bdUserAccountID((bdUserAccountID *)&playerID->field_0x38);
+  bdReferencable::~bdReferencable((bdReferencable *)&playerID->field_0x38);
   return;
 }
 

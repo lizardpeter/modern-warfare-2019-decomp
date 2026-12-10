@@ -28,15 +28,14 @@ void __thiscall bdDTLSHeader::~bdDTLSHeader(bdDTLSHeader *this)
 // global BD_DTLS_VERSION 148740a9e HighGlobal uchar (1)
 
 bdDTLSHeader * __thiscall
-bdDTLSHeader::bdDTLSHeader
-          (bdDTLSHeader *this,bdDTLSPacketTypes param_1,ushort param_2,ushort param_3)
+bdDTLSHeader::bdDTLSHeader(bdDTLSHeader *this,bdDTLSPacketTypes type,ushort vtag,ushort counter)
 
 {
-  this->m_type = (uchar)param_1;
+  this->m_type = (uchar)type;
   this->_padding_ = (longlong)&_vftable_;
   this->m_version = BD_DTLS_VERSION;
-  this->m_vtag = param_2;
-  this->m_counter = param_3;
+  this->m_vtag = vtag;
+  this->m_counter = counter;
   return this;
 }
 
@@ -44,24 +43,23 @@ bdDTLSHeader::bdDTLSHeader
 // 143762D60  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdsocket/bddtls/bdpacket/bddtlsheader.cpp:40)
 
 bool __thiscall
-bdDTLSHeader::serialize(bdDTLSHeader *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+bdDTLSHeader::serialize(bdDTLSHeader *this,void *data,uint size,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   
-  *param_4 = param_3;
-  bVar1 = bdBytePacker::appendBasicType<unsigned_char>
-                    (param_1,param_2,param_3,param_4,&this->m_type);
+  *newOffset = offset;
+  bVar1 = bdBytePacker::appendBasicType<unsigned_char>(data,size,offset,newOffset,&this->m_type);
   if ((((bVar1) &&
        (bVar1 = bdBytePacker::appendBasicType<unsigned_char>
-                          (param_1,param_2,*param_4,param_4,&this->m_version), bVar1)) &&
+                          (data,size,*newOffset,newOffset,&this->m_version), bVar1)) &&
       (bVar1 = bdBytePacker::appendBasicType<unsigned_short>
-                         (param_1,param_2,*param_4,param_4,&this->m_vtag), bVar1)) &&
+                         (data,size,*newOffset,newOffset,&this->m_vtag), bVar1)) &&
      (bVar1 = bdBytePacker::appendBasicType<unsigned_short>
-                        (param_1,param_2,*param_4,param_4,&this->m_counter), bVar1)) {
+                        (data,size,*newOffset,newOffset,&this->m_counter), bVar1)) {
     return true;
   }
-  *param_4 = param_3;
+  *newOffset = offset;
   return false;
 }
 
@@ -70,32 +68,32 @@ bdDTLSHeader::serialize(bdDTLSHeader *this,void *param_1,uint param_2,uint param
 
 bool __cdecl
 bdBytePacker::appendBasicType<unsigned_short>
-          (void *param_1,uint param_2,uint param_3,uint *param_4,ushort *param_5)
+          (void *buffer,uint bufferSize,uint offset,uint *newOffset,ushort *var)
 
 {
-  bool bVar1;
-  uint uVar2;
+  bool expr;
+  uint uVar1;
   
-  uVar2 = param_3 + 2;
-  *param_4 = uVar2;
-  if ((param_2 < uVar2) && (param_1 != (void *)0x0)) {
-    bVar1 = false;
+  uVar1 = offset + 2;
+  *newOffset = uVar1;
+  if ((bufferSize < uVar1) && (buffer != (void *)0x0)) {
+    expr = false;
   }
   else {
-    bVar1 = true;
+    expr = true;
   }
-  bdHandleAssert(bVar1,"ok || (buffer == BD_NULL)",
+  bdHandleAssert(expr,"ok || (buffer == BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                  ,"bdBytePacker::appendBasicType",0x37,"Not enough room left to write %u bytes.");
-  if (param_1 != (void *)0x0) {
-    if (param_2 < uVar2) goto LAB_143762887;
-    *(ushort *)((longlong)param_1 + (ulonglong)param_3) = *param_5;
+  if (buffer != (void *)0x0) {
+    if (bufferSize < uVar1) goto LAB_143762887;
+    *(ushort *)((longlong)buffer + (ulonglong)offset) = *var;
   }
-  if (uVar2 <= param_2) {
+  if (uVar1 <= bufferSize) {
     return true;
   }
 LAB_143762887:
-  if (param_1 == (void *)0x0) {
+  if (buffer == (void *)0x0) {
     return true;
   }
   return false;
@@ -106,22 +104,21 @@ LAB_143762887:
 // global BD_DTLS_VERSION 148740a9e HighGlobal uchar (1)
 
 bool __thiscall
-bdDTLSHeader::deserialize(bdDTLSHeader *this,void *param_1,uint param_2,uint param_3,uint *param_4)
+bdDTLSHeader::deserialize(bdDTLSHeader *this,void *data,uint size,uint offset,uint *newOffset)
 
 {
   bool bVar1;
   
-  *param_4 = param_3;
-  bVar1 = bdBytePacker::removeBasicType<unsigned_char>
-                    (param_1,param_2,param_3,param_4,&this->m_type);
+  *newOffset = offset;
+  bVar1 = bdBytePacker::removeBasicType<unsigned_char>(data,size,offset,newOffset,&this->m_type);
   if (bVar1) {
     bVar1 = bdBytePacker::removeBasicType<unsigned_char>
-                      (param_1,param_2,*param_4,param_4,&this->m_version);
+                      (data,size,*newOffset,newOffset,&this->m_version);
     if ((((bVar1) && (this->m_version == BD_DTLS_VERSION)) &&
         (bVar1 = bdBytePacker::removeBasicType<unsigned_short>
-                           (param_1,param_2,*param_4,param_4,&this->m_vtag), bVar1)) &&
+                           (data,size,*newOffset,newOffset,&this->m_vtag), bVar1)) &&
        (bVar1 = bdBytePacker::removeBasicType<unsigned_short>
-                          (param_1,param_2,*param_4,param_4,&this->m_counter), bVar1)) {
+                          (data,size,*newOffset,newOffset,&this->m_counter), bVar1)) {
       return true;
     }
   }
@@ -130,7 +127,7 @@ bdDTLSHeader::deserialize(bdDTLSHeader *this,void *param_1,uint param_2,uint par
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdsocket\\bddtls\\bdpacket\\bddtlsheader.cpp"
                  ,"bdDTLSHeader::deserialize",0x4b,"Client DTLS version mismatch");
   }
-  *param_4 = 0;
+  *newOffset = 0;
   return false;
 }
 
@@ -167,24 +164,24 @@ uint __thiscall bdDTLSHeader::getSerializedSize(bdDTLSHeader *this)
 
 bool __cdecl
 bdBytePacker::removeBasicType<unsigned_short>
-          (void *param_1,uint param_2,uint param_3,uint *param_4,ushort *param_5)
+          (void *buffer,uint bufferSize,uint offset,uint *newOffset,ushort *var)
 
 {
   uint uVar1;
   
-  uVar1 = param_3 + 2;
-  *param_4 = uVar1;
-  if (param_1 != (void *)0x0) {
-    if (param_2 < uVar1) {
+  uVar1 = offset + 2;
+  *newOffset = uVar1;
+  if (buffer != (void *)0x0) {
+    if (bufferSize < uVar1) {
       bdLogMessage(BD_LOG_WARNING,"warn/","byte packer",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdutilities\\bdbytepacker.h"
                    ,"bdBytePacker::removeBasicType",0xa2,"Not enough data left to read %u bytes.");
     }
     else {
-      *param_5 = *(ushort *)((ulonglong)param_3 + (longlong)param_1);
+      *var = *(ushort *)((ulonglong)offset + (longlong)buffer);
     }
   }
-  if ((param_2 < uVar1) && (param_1 != (void *)0x0)) {
+  if ((bufferSize < uVar1) && (buffer != (void *)0x0)) {
     return false;
   }
   return true;

@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -143,7 +143,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-playerState_s * __cdecl SV_Game_GetPlayerstateForClientNum(int param_1)
+playerState_s * __cdecl SV_Game_GetPlayerstateForClientNum(int num)
 
 {
   SvGameGlobals *pSVar1;
@@ -151,7 +151,7 @@ playerState_s * __cdecl SV_Game_GetPlayerstateForClientNum(int param_1)
   pSVar1 = SvGameGlobals::GetSvGameGlobalsCommon();
   return (playerState_s *)
          ((longlong)(pSVar1->gameClients->pm_flags).m_flags +
-         (longlong)(pSVar1->gameClientSize * param_1) + -0x14);
+         (longlong)(pSVar1->gameClientSize * num) + -0x14);
 }
 
 
@@ -184,42 +184,44 @@ SvPersistentGlobals * __cdecl SvPersistentGlobals::GetPersistentGlobalsCommon(vo
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl SV_Game_BuildServerCommandMsg(uchar *param_1,int param_2,msg_t *param_3,msg_t *param_4)
+void __cdecl
+SV_Game_BuildServerCommandMsg
+          (uchar *destBuf,int destBufSize,msg_t *destMessage,msg_t *sourceMessage)
 
 {
-  if (param_4 == (msg_t *)0x0) {
+  if (sourceMessage == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game.cpp",0x4a,
                        ASSERT_TYPE_ASSERT,"( sourceMessage )","%s");
   }
-  if (0x3fc < (uint)param_4->cursize) {
+  if (0x3fc < (uint)sourceMessage->cursize) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game.cpp",0x4b,
                        ASSERT_TYPE_ASSERT,
                        "( sourceMessage->cursize <= (1024-(2 + sizeof( ushort ))) )","%s");
   }
-  if (param_1 == (uchar *)0x0) {
+  if (destBuf == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game.cpp",0x4c,
                        ASSERT_TYPE_ASSERT,"( destBuf )","%s");
   }
-  if (param_3 == (msg_t *)0x0) {
+  if (destMessage == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game.cpp",0x4d,
                        ASSERT_TYPE_ASSERT,"( destMessage )","%s");
   }
-  MSG_Init(param_3,param_1,param_2);
-  MSG_WriteByte(param_3,0x59);
-  MSG_WriteByte(param_3,0);
-  MSG_WriteShort(param_3,param_4->cursize);
-  if (param_3->cursize != 4) {
+  MSG_Init(destMessage,destBuf,destBufSize);
+  MSG_WriteByte(destMessage,0x59);
+  MSG_WriteByte(destMessage,0);
+  MSG_WriteShort(destMessage,sourceMessage->cursize);
+  if (destMessage->cursize != 4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game.cpp",0x54,
                        ASSERT_TYPE_ASSERT,"(destMessage->cursize == (2 + sizeof( ushort )))",
                        "%s\n\tChange BINARY_RELIABLE_COMMAND_OVERHEAD if this assert hits.");
   }
-  MSG_WriteData(param_3,param_4->data,param_4->cursize);
-  if (param_3->overflowed != 0) {
+  MSG_WriteData(destMessage,sourceMessage->data,sourceMessage->cursize);
+  if (destMessage->overflowed != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game.cpp",0x57,
                        ASSERT_TYPE_ASSERT,"( !MSG_IsOverflowed( destMessage ) )","%s");
@@ -248,7 +250,7 @@ void __cdecl SV_Game_BuildServerCommandMsg(uchar *param_1,int param_2,msg_t *par
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_Game_SendServerCommandMsg(SvClient *param_1,svscmd_type param_2,msg_t *param_3)
+void __cdecl SV_Game_SendServerCommandMsg(SvClient *client,svscmd_type type,msg_t *msg)
 
 {
   undefined1 auStackY_498 [32];
@@ -257,13 +259,13 @@ void __cdecl SV_Game_SendServerCommandMsg(SvClient *param_1,svscmd_type param_2,
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_498;
-  if (param_1 == (SvClient *)0x0) {
+  if (client == (SvClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game.cpp",0x60,
                        ASSERT_TYPE_ASSERT,"( client )","%s");
   }
-  SV_Game_BuildServerCommandMsg(local_428,0x400,&local_468,param_3);
-  (**(code **)(param_1->_padding_ + 0x10))(param_1,param_2,&local_468);
+  SV_Game_BuildServerCommandMsg(local_428,0x400,&local_468,msg);
+  (**(code **)(client->_padding_ + 0x10))(client,type,&local_468);
   return;
 }
 
@@ -290,42 +292,42 @@ void __cdecl SV_Game_SendServerCommandMsg(SvClient *param_1,svscmd_type param_2,
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_Game_BroadcastServerCommandMsg(svscmd_type param_1,msg_t *param_2)
+void __cdecl SV_Game_BroadcastServerCommandMsg(svscmd_type type,msg_t *msg)
 
 {
   SvClient *pSVar1;
-  uint uVar2;
-  ulonglong uVar3;
+  uint clientNum;
+  ulonglong uVar2;
   undefined1 auStackY_4b8 [32];
   msg_t local_478;
   uchar local_438 [1024];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_4b8;
-  SV_Game_BuildServerCommandMsg(local_438,0x400,&local_478,param_2);
-  uVar3 = 0;
+  SV_Game_BuildServerCommandMsg(local_438,0x400,&local_478,msg);
+  uVar2 = 0;
   if (0 < (int)SvClient::ms_clientCount) {
     do {
-      uVar2 = (uint)uVar3;
-      pSVar1 = SvClient::GetCommonClient(uVar2);
+      clientNum = (uint)uVar2;
+      pSVar1 = SvClient::GetCommonClient(clientNum);
       if (CS_CONNECTED < pSVar1->state) {
         if (SvClient::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_client.h",99,
                              ASSERT_TYPE_ASSERT,"( ms_allocatedType != GameModeType::NONE )","%s");
         }
-        if (SvClient::ms_clientCount <= uVar2) {
+        if (SvClient::ms_clientCount <= clientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_client.h",100,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( clientNum ) < (unsigned)( ms_clientCount )",
                              "clientNum doesn\'t index ms_clientCount\n\t%i not in [0, %i)");
         }
-        (**(code **)(SvClient::ms_clients[uVar3]->_padding_ + 0x10))
-                  (SvClient::ms_clients[uVar3],param_1);
+        (**(code **)(SvClient::ms_clients[uVar2]->_padding_ + 0x10))
+                  (SvClient::ms_clients[uVar2],type);
       }
-      uVar3 = (ulonglong)(uVar2 + 1);
-    } while ((int)(uVar2 + 1) < (int)SvClient::ms_clientCount);
+      uVar2 = (ulonglong)(clientNum + 1);
+    } while ((int)(clientNum + 1) < (int)SvClient::ms_clientCount);
   }
   return;
 }
@@ -350,36 +352,35 @@ void __cdecl SV_Game_BroadcastServerCommandMsg(svscmd_type param_1,msg_t *param_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_Game_BroadcastServerCommand(svscmd_type param_1,char *param_2)
+void __cdecl SV_Game_BroadcastServerCommand(svscmd_type type,char *cmd)
 
 {
   SvClient *pSVar1;
-  uint uVar2;
-  ulonglong uVar3;
+  uint clientNum;
+  ulonglong uVar2;
   
-  uVar3 = 0;
+  uVar2 = 0;
   if (0 < (int)SvClient::ms_clientCount) {
     do {
-      uVar2 = (uint)uVar3;
-      pSVar1 = SvClient::GetCommonClient(uVar2);
+      clientNum = (uint)uVar2;
+      pSVar1 = SvClient::GetCommonClient(clientNum);
       if (CS_CONNECTED < pSVar1->state) {
         if (SvClient::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_client.h",99,
                              ASSERT_TYPE_ASSERT,"( ms_allocatedType != GameModeType::NONE )","%s");
         }
-        if (SvClient::ms_clientCount <= uVar2) {
+        if (SvClient::ms_clientCount <= clientNum) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_client.h",100,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( clientNum ) < (unsigned)( ms_clientCount )",
                              "clientNum doesn\'t index ms_clientCount\n\t%i not in [0, %i)");
         }
-        (**(code **)(SvClient::ms_clients[uVar3]->_padding_ + 8))
-                  (SvClient::ms_clients[uVar3],param_1);
+        (**(code **)(SvClient::ms_clients[uVar2]->_padding_ + 8))(SvClient::ms_clients[uVar2],type);
       }
-      uVar3 = (ulonglong)(uVar2 + 1);
-    } while ((int)(uVar2 + 1) < (int)SvClient::ms_clientCount);
+      uVar2 = (ulonglong)(clientNum + 1);
+    } while ((int)(clientNum + 1) < (int)SvClient::ms_clientCount);
   }
   return;
 }
@@ -422,7 +423,7 @@ int __cdecl SV_Game_GetClientCount(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl SV_Game_SetBrushModel(gentity_s *param_1)
+bool __cdecl SV_Game_SetBrushModel(gentity_s *ent)
 
 {
   longlong lVar1;
@@ -441,7 +442,7 @@ bool __cdecl SV_Game_SetBrushModel(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  lVar1 = ((longlong)param_1 - (longlong)g_entities) / 0x5b0;
+  lVar1 = ((longlong)ent - (longlong)g_entities) / 0x5b0;
   if (0x7ff < (uint)lVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
@@ -472,13 +473,13 @@ bool __cdecl SV_Game_SetBrushModel(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game.cpp",199,
                        ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( G_GetEntityIndex( ent ) ) )","%s");
   }
-  if ((param_1->r).modelType != '\x05') {
+  if ((ent->r).modelType != '\x05') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game.cpp",200,
                        ASSERT_TYPE_ASSERT,"( ent->r.modelType ) == ( MODELTYPE_BRUSH )",
                        "ent->r.modelType == MODELTYPE_BRUSH\n\t%i, %i");
   }
-  bVar2 = CM_BrushModelIsValid((param_1->s).index.brushModel);
+  bVar2 = CM_BrushModelIsValid((ent->s).index.brushModel);
   if (bVar2) {
     uVar4 = BgDynamicLimits::GetEntityStateIndexBits();
     if (uVar4 < 0x20) {
@@ -494,8 +495,8 @@ bool __cdecl SV_Game_SetBrushModel(gentity_s *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_dynamic_limits.h",0x5b,
                            ASSERT_TYPE_ASSERT,"(ms_data.m_esIndexBits > 0)","%s");
       }
-      if ((uint)(1 << ((byte)BgDynamicLimits::ms_data.m_esIndexBits & 0x1f)) <=
-          (uint)(param_1->s).index) {
+      if ((uint)(1 << ((byte)BgDynamicLimits::ms_data.m_esIndexBits & 0x1f)) <= (uint)(ent->s).index
+         ) {
         bVar2 = BgDynamicLimits::IsValidGameMode();
         if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -517,29 +518,29 @@ bool __cdecl SV_Game_SetBrushModel(gentity_s *param_1)
                            ASSERT_TYPE_ASSERT,"(ms_data.m_esIndexBits > 0)","%s");
       }
     }
-    CM_BrushModelBounds((param_1->s).index.brushModel,(Bounds *)local_38);
-    *(undefined8 *)&(param_1->r).box.midPoint = local_38._0_8_;
-    *(undefined8 *)((longlong)&(param_1->r).box.midPoint + 8) = local_38._8_8_;
-    *(undefined8 *)((longlong)&(param_1->r).box.halfSize + 4) = local_28;
+    CM_BrushModelBounds((ent->s).index.brushModel,(Bounds *)local_38);
+    *(undefined8 *)&(ent->r).box.midPoint = local_38._0_8_;
+    *(undefined8 *)((longlong)&(ent->r).box.midPoint + 8) = local_38._8_8_;
+    *(undefined8 *)((longlong)&(ent->r).box.halfSize + 4) = local_28;
     if (GUtils::ms_gUtils == (GUtils *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x70,
                          ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
     }
-    cVar3 = (**(code **)(GUtils::ms_gUtils->_padding_ + 0x68))(GUtils::ms_gUtils,param_1);
+    cVar3 = (**(code **)(GUtils::ms_gUtils->_padding_ + 0x68))(GUtils::ms_gUtils,ent);
     if (cVar3 != '\0') {
-      G_Utils_CreateEntityPhysics(param_1);
+      G_Utils_CreateEntityPhysics(ent);
     }
-    SV_LinkEntity(param_1);
+    SV_LinkEntity(ent);
     bVar2 = true;
   }
   else {
     Com_PrintWarning(0x2000f,
                      "Warning: Invalid brush model assigned to entity [%d]; falling back to capsule collision.\n"
                     );
-    SV_UnlinkEntity(param_1);
+    SV_UnlinkEntity(ent);
     bVar2 = false;
-    (param_1->r).modelType = '\0';
+    (ent->r).modelType = '\0';
   }
   return bVar2;
 }
@@ -572,7 +573,7 @@ bool __cdecl SV_Game_SetBrushModel(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl SV_Game_SetTriggerModel(gentity_s *param_1)
+bool __cdecl SV_Game_SetTriggerModel(gentity_s *ent)
 
 {
   longlong lVar1;
@@ -591,7 +592,7 @@ bool __cdecl SV_Game_SetTriggerModel(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xc4,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  lVar1 = ((longlong)param_1 - (longlong)g_entities) / 0x5b0;
+  lVar1 = ((longlong)ent - (longlong)g_entities) / 0x5b0;
   if (0x7ff < (uint)lVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",199,
@@ -622,13 +623,13 @@ bool __cdecl SV_Game_SetTriggerModel(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game.cpp",0xf5,
                        ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( G_GetEntityIndex( ent ) ) )","%s");
   }
-  if ((param_1->r).modelType != '\x04') {
+  if ((ent->r).modelType != '\x04') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game.cpp",0xf6,
                        ASSERT_TYPE_ASSERT,"( ent->r.modelType ) == ( MODELTYPE_TRIGGER_BRUSH )",
                        "ent->r.modelType == MODELTYPE_TRIGGER_BRUSH\n\t%i, %i");
   }
-  bVar2 = CM_TriggerModelIsValid((param_1->s).index.brushModel);
+  bVar2 = CM_TriggerModelIsValid((ent->s).index.brushModel);
   if (bVar2) {
     uVar4 = BgDynamicLimits::GetEntityStateIndexBits();
     if (uVar4 < 0x20) {
@@ -644,8 +645,8 @@ bool __cdecl SV_Game_SetTriggerModel(gentity_s *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_dynamic_limits.h",0x5b,
                            ASSERT_TYPE_ASSERT,"(ms_data.m_esIndexBits > 0)","%s");
       }
-      if ((uint)(1 << ((byte)BgDynamicLimits::ms_data.m_esIndexBits & 0x1f)) <=
-          (uint)(param_1->s).index) {
+      if ((uint)(1 << ((byte)BgDynamicLimits::ms_data.m_esIndexBits & 0x1f)) <= (uint)(ent->s).index
+         ) {
         bVar2 = BgDynamicLimits::IsValidGameMode();
         if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -667,26 +668,26 @@ bool __cdecl SV_Game_SetTriggerModel(gentity_s *param_1)
                            ASSERT_TYPE_ASSERT,"(ms_data.m_esIndexBits > 0)","%s");
       }
     }
-    CM_TriggerModelBounds((param_1->s).index.brushModel,(Bounds *)local_38);
-    *(undefined8 *)&(param_1->r).box.midPoint = local_38._0_8_;
-    *(undefined8 *)((longlong)&(param_1->r).box.midPoint + 8) = local_38._8_8_;
-    *(undefined8 *)((longlong)&(param_1->r).box.halfSize + 4) = local_28;
+    CM_TriggerModelBounds((ent->s).index.brushModel,(Bounds *)local_38);
+    *(undefined8 *)&(ent->r).box.midPoint = local_38._0_8_;
+    *(undefined8 *)((longlong)&(ent->r).box.midPoint + 8) = local_38._8_8_;
+    *(undefined8 *)((longlong)&(ent->r).box.halfSize + 4) = local_28;
     if (GUtils::ms_gUtils == (GUtils *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_utils.h",0x70,
                          ASSERT_TYPE_ASSERT,"( ms_gUtils )","%s");
     }
-    cVar3 = (**(code **)(GUtils::ms_gUtils->_padding_ + 0x68))(GUtils::ms_gUtils,param_1);
+    cVar3 = (**(code **)(GUtils::ms_gUtils->_padding_ + 0x68))(GUtils::ms_gUtils,ent);
     if (cVar3 != '\0') {
-      G_Utils_CreateEntityPhysics(param_1);
+      G_Utils_CreateEntityPhysics(ent);
     }
-    SV_LinkEntity(param_1);
+    SV_LinkEntity(ent);
     bVar2 = true;
   }
   else {
-    SV_UnlinkEntity(param_1);
+    SV_UnlinkEntity(ent);
     bVar2 = false;
-    (param_1->r).modelType = '\0';
+    (ent->r).modelType = '\0';
   }
   return bVar2;
 }
@@ -709,14 +710,14 @@ bool __cdecl SV_Game_SetTriggerModel(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl SV_Game_EntityInSnapshot(int param_1)
+int __cdecl SV_Game_EntityInSnapshot(int iEntityNum)
 
 {
   SvGameGlobals *pSVar1;
   
   pSVar1 = SvGameGlobals::GetSvGameGlobalsCommon();
-  if ((pSVar1->gentities[param_1].r.isLinked != '\0') &&
-     ((pSVar1->gentities[param_1].r.svFlags & 1) == 0)) {
+  if ((pSVar1->gentities[iEntityNum].r.isLinked != '\0') &&
+     ((pSVar1->gentities[iEntityNum].r.svFlags & 1) == 0)) {
     return 1;
   }
   return 0;
@@ -741,16 +742,17 @@ int __cdecl SV_Game_EntityInSnapshot(int param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-SV_Game_LocateGameData(gentity_s *param_1,int param_2,playerState_s *param_3,int param_4)
+SV_Game_LocateGameData
+          (gentity_s *gEnts,int numGEntities,playerState_s *clients,int sizeofGameClient)
 
 {
   SvGameGlobals *pSVar1;
   
   pSVar1 = SvGameGlobals::GetSvGameGlobalsCommon();
-  pSVar1->gentities = param_1;
-  pSVar1->gameClients = param_3;
-  pSVar1->gameClientSize = param_4;
-  pSVar1->num_entities = param_2;
+  pSVar1->gentities = gEnts;
+  pSVar1->gameClients = clients;
+  pSVar1->gameClientSize = sizeofGameClient;
+  pSVar1->num_entities = numGEntities;
   return;
 }
 
@@ -772,7 +774,7 @@ SV_Game_LocateGameData(gentity_s *param_1,int param_2,playerState_s *param_3,int
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_Game_GetUsercmd(int param_1,usercmd_s *param_2)
+void __cdecl SV_Game_GetUsercmd(int clientNum,usercmd_s *cmd)
 
 {
   usercmd_s *puVar1;
@@ -794,26 +796,25 @@ void __cdecl SV_Game_GetUsercmd(int param_1,usercmd_s *param_2)
   usercmd_s *puVar17;
   longlong lVar18;
   
-  pSVar16 = SvClient::GetCommonClient(param_1);
+  pSVar16 = SvClient::GetCommonClient(clientNum);
   lVar18 = 2;
   puVar17 = &pSVar16->lastUsercmd;
   do {
-    puVar1 = (usercmd_s *)((param_2->offHand).attachmentVariationIndices + 5);
+    puVar1 = (usercmd_s *)((cmd->offHand).attachmentVariationIndices + 5);
     UVar5 = puVar17->stateFlags;
     iVar6 = puVar17->serverTime;
     puVar2 = (usercmd_s *)((puVar17->offHand).attachmentVariationIndices + 5);
-    param_2->buttons = puVar17->buttons;
-    param_2->stateFlags = UVar5;
-    param_2->serverTime = iVar6;
+    cmd->buttons = puVar17->buttons;
+    cmd->stateFlags = UVar5;
+    cmd->serverTime = iVar6;
     iVar6 = puVar17->inputTime;
     bVar3 = (puVar17->angles).xy;
-    param_2->commandTime = puVar17->commandTime;
-    param_2->inputTime = iVar6;
-    (param_2->angles).xy = bVar3;
+    cmd->commandTime = puVar17->commandTime;
+    cmd->inputTime = iVar6;
+    (cmd->angles).xy = bVar3;
     uVar4 = *(undefined8 *)((puVar17->weapon).stickerIndices + 1);
-    *(undefined8 *)((longlong)&param_2->angles + 8) =
-         *(undefined8 *)((longlong)&puVar17->angles + 8);
-    *(undefined8 *)((param_2->weapon).stickerIndices + 1) = uVar4;
+    *(undefined8 *)((longlong)&cmd->angles + 8) = *(undefined8 *)((longlong)&puVar17->angles + 8);
+    *(undefined8 *)((cmd->weapon).stickerIndices + 1) = uVar4;
     uVar7 = (puVar17->weapon).weaponAttachments[0];
     uVar8 = (puVar17->weapon).weaponAttachments[1];
     uVar9 = (puVar17->weapon).weaponAttachments[2];
@@ -821,38 +822,38 @@ void __cdecl SV_Game_GetUsercmd(int param_1,usercmd_s *param_2)
     uVar11 = (puVar17->weapon).weaponAttachments[4];
     uVar12 = (puVar17->weapon).weaponAttachments[5];
     uVar4 = *(undefined8 *)((puVar17->weapon).weaponAttachments + 6);
-    (param_2->weapon).weaponOthers = (puVar17->weapon).weaponOthers;
-    (param_2->weapon).weaponAttachments[0] = uVar7;
-    (param_2->weapon).weaponAttachments[1] = uVar8;
-    (param_2->weapon).weaponAttachments[2] = uVar9;
-    (param_2->weapon).weaponAttachments[3] = uVar10;
-    (param_2->weapon).weaponAttachments[4] = uVar11;
-    (param_2->weapon).weaponAttachments[5] = uVar12;
-    *(undefined8 *)((param_2->weapon).weaponAttachments + 6) = uVar4;
+    (cmd->weapon).weaponOthers = (puVar17->weapon).weaponOthers;
+    (cmd->weapon).weaponAttachments[0] = uVar7;
+    (cmd->weapon).weaponAttachments[1] = uVar8;
+    (cmd->weapon).weaponAttachments[2] = uVar9;
+    (cmd->weapon).weaponAttachments[3] = uVar10;
+    (cmd->weapon).weaponAttachments[4] = uVar11;
+    (cmd->weapon).weaponAttachments[5] = uVar12;
+    *(undefined8 *)((cmd->weapon).weaponAttachments + 6) = uVar4;
     uVar4 = *(undefined8 *)((puVar17->weapon).attachmentVariationIndices + 9);
-    *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 1) =
+    *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 1) =
          *(undefined8 *)((puVar17->weapon).attachmentVariationIndices + 1);
-    *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 9) = uVar4;
+    *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 9) = uVar4;
     uVar4 = *(undefined8 *)((puVar17->weapon).attachmentVariationIndices + 0x19);
-    *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0x11) =
+    *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 0x11) =
          *(undefined8 *)((puVar17->weapon).attachmentVariationIndices + 0x11);
-    *(undefined8 *)((param_2->weapon).attachmentVariationIndices + 0x19) = uVar4;
+    *(undefined8 *)((cmd->weapon).attachmentVariationIndices + 0x19) = uVar4;
     uVar13 = (puVar17->offHand).stickerIndices[0];
     uVar14 = (puVar17->offHand).stickerIndices[1];
     uVar15 = (puVar17->offHand).stickerIndices[2];
     uVar4 = *(undefined8 *)((puVar17->offHand).stickerIndices + 3);
-    (param_2->offHand).weaponIdx = (puVar17->offHand).weaponIdx;
-    (param_2->offHand).stickerIndices[0] = uVar13;
-    (param_2->offHand).stickerIndices[1] = uVar14;
-    (param_2->offHand).stickerIndices[2] = uVar15;
-    *(undefined8 *)((param_2->offHand).stickerIndices + 3) = uVar4;
+    (cmd->offHand).weaponIdx = (puVar17->offHand).weaponIdx;
+    (cmd->offHand).stickerIndices[0] = uVar13;
+    (cmd->offHand).stickerIndices[1] = uVar14;
+    (cmd->offHand).stickerIndices[2] = uVar15;
+    *(undefined8 *)((cmd->offHand).stickerIndices + 3) = uVar4;
     uVar4 = *(undefined8 *)((puVar17->offHand).weaponAttachments + 10);
-    *(undefined8 *)((param_2->offHand).weaponAttachments + 2) =
+    *(undefined8 *)((cmd->offHand).weaponAttachments + 2) =
          *(undefined8 *)((puVar17->offHand).weaponAttachments + 2);
-    *(undefined8 *)((param_2->offHand).weaponAttachments + 10) = uVar4;
+    *(undefined8 *)((cmd->offHand).weaponAttachments + 10) = uVar4;
     lVar18 = lVar18 + -1;
     puVar17 = puVar2;
-    param_2 = puVar1;
+    cmd = puVar1;
   } while (lVar18 != 0);
   puVar1->buttons = puVar2->buttons;
   return;
@@ -876,19 +877,19 @@ void __cdecl SV_Game_GetUsercmd(int param_1,usercmd_s *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl SV_Game_GetUsercmdServerTime(int param_1)
+int __cdecl SV_Game_GetUsercmdServerTime(int clientNum)
 
 {
   SvClient *pSVar1;
   
-  pSVar1 = SvClient::GetCommonClient(param_1);
+  pSVar1 = SvClient::GetCommonClient(clientNum);
   return (pSVar1->lastUsercmd).serverTime;
 }
 
 
 // 1416829C0  SV_Game_KeepPointInPlayableBounds  (server/sv_game.cpp:324)
 
-void __cdecl SV_Game_KeepPointInPlayableBounds(vec3_t *param_1)
+void __cdecl SV_Game_KeepPointInPlayableBounds(vec3_t *origin)
 
 {
   SvPersistentGlobals *pSVar1;
@@ -896,14 +897,14 @@ void __cdecl SV_Game_KeepPointInPlayableBounds(vec3_t *param_1)
   pSVar1 = SvPersistentGlobals::GetPersistentGlobalsCommon();
                     /* WARNING: Could not recover jumptable at 0x0001416829dc. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (**(code **)(pSVar1->_padding_ + 0x10))(pSVar1,param_1);
+  (**(code **)(pSVar1->_padding_ + 0x10))(pSVar1,origin);
   return;
 }
 
 
 // 141681730  SV_Game_CheckPointInPlayableBounds  (server/sv_game.cpp:331)
 
-bool __cdecl SV_Game_CheckPointInPlayableBounds(vec3_t *param_1)
+bool __cdecl SV_Game_CheckPointInPlayableBounds(vec3_t *origin)
 
 {
   code *UNRECOVERED_JUMPTABLE;
@@ -914,14 +915,14 @@ bool __cdecl SV_Game_CheckPointInPlayableBounds(vec3_t *param_1)
   UNRECOVERED_JUMPTABLE = *(code **)(pSVar2->_padding_ + 0x18);
                     /* WARNING: Could not recover jumptable at 0x000141681750. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = (*UNRECOVERED_JUMPTABLE)(pSVar2,param_1,UNRECOVERED_JUMPTABLE);
+  uVar1 = (*UNRECOVERED_JUMPTABLE)(pSVar2,origin,UNRECOVERED_JUMPTABLE);
   return (bool)uVar1;
 }
 
 
 // 1416816F0  SV_Game_CheckFontScaleRange  (server/sv_game.cpp:338)
 
-bool __cdecl SV_Game_CheckFontScaleRange(float param_1)
+bool __cdecl SV_Game_CheckFontScaleRange(float fontScale)
 
 {
   undefined1 uVar1;
@@ -929,7 +930,7 @@ bool __cdecl SV_Game_CheckFontScaleRange(float param_1)
   undefined1 in_register_00001204 [12];
   undefined1 auVar3 [64];
   
-  auVar3 = ZEXT1664(CONCAT124(in_register_00001204,param_1));
+  auVar3 = ZEXT1664(CONCAT124(in_register_00001204,fontScale));
   pSVar2 = SvPersistentGlobals::GetPersistentGlobalsCommon();
                     /* WARNING: Could not recover jumptable at 0x00014168171b. Too many branches */
                     /* WARNING: Treating indirect jump as call */
@@ -940,7 +941,7 @@ bool __cdecl SV_Game_CheckFontScaleRange(float param_1)
 
 // 141681110  SV_AllocXModelPrecache  (server/sv_game.cpp:345)
 
-void * __cdecl SV_AllocXModelPrecache(ulong64 param_1)
+void * __cdecl SV_AllocXModelPrecache(ulong64 size)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -952,7 +953,7 @@ void * __cdecl SV_AllocXModelPrecache(ulong64 param_1)
 
 // 141681160  SV_AllocXModelPrecacheColl  (server/sv_game.cpp:357)
 
-void * __cdecl SV_AllocXModelPrecacheColl(ulong64 param_1)
+void * __cdecl SV_AllocXModelPrecacheColl(ulong64 size)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -979,19 +980,19 @@ void * __cdecl SV_AllocXModelPrecacheColl(ulong64 param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XModel * __cdecl SV_Game_GetXModel(char *param_1)
+XModel * __cdecl SV_Game_GetXModel(char *name)
 
 {
   XModel *pXVar1;
   
-  pXVar1 = XModelPrecache(param_1,SV_AllocXModelPrecache,SV_AllocXModelPrecacheColl);
+  pXVar1 = XModelPrecache(name,SV_AllocXModelPrecache,SV_AllocXModelPrecacheColl);
   return pXVar1;
 }
 
 
 // 141681070  SV_AllocXCompositeModelPrecache  (server/sv_game.cpp:375)
 
-void * __cdecl SV_AllocXCompositeModelPrecache(ulong64 param_1)
+void * __cdecl SV_AllocXCompositeModelPrecache(ulong64 size)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -1003,7 +1004,7 @@ void * __cdecl SV_AllocXCompositeModelPrecache(ulong64 param_1)
 
 // 1416810C0  SV_AllocXCompositeModelPrecacheColl  (server/sv_game.cpp:387)
 
-void * __cdecl SV_AllocXCompositeModelPrecacheColl(ulong64 param_1)
+void * __cdecl SV_AllocXCompositeModelPrecacheColl(ulong64 size)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -1030,13 +1031,13 @@ void * __cdecl SV_AllocXCompositeModelPrecacheColl(ulong64 param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-XCompositeModelDef * __cdecl SV_Game_GetXCompositeModel(char *param_1)
+XCompositeModelDef * __cdecl SV_Game_GetXCompositeModel(char *name)
 
 {
   XCompositeModelDef *pXVar1;
   
   pXVar1 = XCompositeModelPrecache
-                     (param_1,SV_AllocXCompositeModelPrecache,SV_AllocXCompositeModelPrecacheColl);
+                     (name,SV_AllocXCompositeModelPrecache,SV_AllocXCompositeModelPrecacheColl);
   return pXVar1;
 }
 
@@ -1070,11 +1071,11 @@ XCompositeModelDef * __cdecl SV_Game_GetXCompositeModel(char *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SV_Game_DObjDumpInfo(gentity_s *param_1)
+void __cdecl SV_Game_DObjDumpInfo(gentity_s *ent)
 
 {
   dvar_t *pdVar1;
-  DObj *pDVar2;
+  DObj *obj;
   
   pdVar1 = DCONST_DVARINT_developer;
   if (DCONST_DVARINT_developer == (dvar_t *)0x0) {
@@ -1084,12 +1085,12 @@ void __cdecl SV_Game_DObjDumpInfo(gentity_s *param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_developer);
   if ((pdVar1->current).integer != 0) {
-    pDVar2 = Com_GetServerDObjForEnt(param_1);
-    if (pDVar2 == (DObj *)0x0) {
+    obj = Com_GetServerDObjForEnt(ent);
+    if (obj == (DObj *)0x0) {
       Com_Printf(0xf,"no model.\n");
       return;
     }
-    DObjDumpInfo(pDVar2);
+    DObjDumpInfo(obj);
   }
   return;
 }
@@ -1162,7 +1163,7 @@ void __cdecl SV_Game_ResetSkeletonCache(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-char * __cdecl SV_AllocSkelMemory(uint param_1)
+char * __cdecl SV_AllocSkelMemory(uint size)
 
 {
   long *plVar1;
@@ -1173,14 +1174,14 @@ char * __cdecl SV_AllocSkelMemory(uint param_1)
   char *pcVar6;
   uint uVar7;
   
-  if (param_1 == 0) {
+  if (size == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game.cpp",0x1be,
                        ASSERT_TYPE_ASSERT,"( size )","%s");
   }
   pSVar3 = SvPersistentGlobals::GetPersistentGlobalsCommon();
   pSVar4 = SvGameGlobals::GetSvGameGlobalsCommon();
-  uVar7 = param_1 + 0xf & 0xfffffff0;
+  uVar7 = size + 0xf & 0xfffffff0;
   if (pSVar3->m_skelMemSize < uVar7 + 0x10) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game.cpp",0x1c4,
@@ -1254,34 +1255,34 @@ char * __cdecl SV_AllocSkelMemory(uint param_1)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-int __cdecl SV_Game_DObjCreateSkelForBone(DObj *param_1,int param_2)
+int __cdecl SV_Game_DObjCreateSkelForBone(DObj *obj,int boneIndex)
 
 {
   int iVar1;
-  uint uVar2;
-  SvGameGlobals *pSVar3;
-  char *pcVar4;
+  uint size;
+  SvGameGlobals *pSVar2;
+  char *buf;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game.cpp",0x1dc,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  iVar1 = DObjNumBones(param_1);
+  iVar1 = DObjNumBones(obj);
   if (iVar1 < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game.cpp",0x1dd,
                        ASSERT_TYPE_ASSERT,"(DObjNumBones( obj ) > 0)","%s");
   }
-  pSVar3 = SvGameGlobals::GetSvGameGlobalsCommon();
-  iVar1 = DObjSkelExists(param_1,pSVar3->skelTimeStamp);
+  pSVar2 = SvGameGlobals::GetSvGameGlobalsCommon();
+  iVar1 = DObjSkelExists(obj,pSVar2->skelTimeStamp);
   if (iVar1 != 0) {
-    iVar1 = DObjSkelIsBoneUpToDate(param_1,param_2);
+    iVar1 = DObjSkelIsBoneUpToDate(obj,boneIndex);
     return iVar1;
   }
-  uVar2 = DObjGetAllocSkelSize(param_1);
-  pcVar4 = SV_AllocSkelMemory(uVar2);
-  DObjCreateSkel(param_1,pcVar4,pSVar3->skelTimeStamp);
+  size = DObjGetAllocSkelSize(obj);
+  buf = SV_AllocSkelMemory(size);
+  DObjCreateSkel(obj,buf,pSVar2->skelTimeStamp);
   return 0;
 }
 
@@ -1314,34 +1315,34 @@ int __cdecl SV_Game_DObjCreateSkelForBone(DObj *param_1,int param_2)
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-int __cdecl SV_Game_DObjCreateSkelForBones(DObj *param_1,DObjPartBits *param_2)
+int __cdecl SV_Game_DObjCreateSkelForBones(DObj *obj,DObjPartBits *partBits)
 
 {
   int iVar1;
-  uint uVar2;
-  SvGameGlobals *pSVar3;
-  char *pcVar4;
+  uint size;
+  SvGameGlobals *pSVar2;
+  char *buf;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game.cpp",500,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  iVar1 = DObjNumBones(param_1);
+  iVar1 = DObjNumBones(obj);
   if (iVar1 < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game.cpp",0x1f5,
                        ASSERT_TYPE_ASSERT,"(DObjNumBones( obj ) > 0)","%s");
   }
-  pSVar3 = SvGameGlobals::GetSvGameGlobalsCommon();
-  iVar1 = DObjSkelExists(param_1,pSVar3->skelTimeStamp);
+  pSVar2 = SvGameGlobals::GetSvGameGlobalsCommon();
+  iVar1 = DObjSkelExists(obj,pSVar2->skelTimeStamp);
   if (iVar1 != 0) {
-    iVar1 = DObjSkelAreBonesUpToDate(param_1,param_2);
+    iVar1 = DObjSkelAreBonesUpToDate(obj,partBits);
     return iVar1;
   }
-  uVar2 = DObjGetAllocSkelSize(param_1);
-  pcVar4 = SV_AllocSkelMemory(uVar2);
-  DObjCreateSkel(param_1,pcVar4,pSVar3->skelTimeStamp);
+  size = DObjGetAllocSkelSize(obj);
+  buf = SV_AllocSkelMemory(size);
+  DObjCreateSkel(obj,buf,pSVar2->skelTimeStamp);
   return 0;
 }
 
@@ -1374,17 +1375,17 @@ int __cdecl SV_Game_DObjCreateSkelForBones(DObj *param_1,DObjPartBits *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl SV_Game_DObjUpdateServerTime(gentity_s *param_1,float param_2,int param_3)
+int __cdecl SV_Game_DObjUpdateServerTime(gentity_s *ent,float dtime,int bNotify)
 
 {
   int iVar1;
-  DObj *pDVar2;
+  DObj *obj;
   
-  pDVar2 = Com_GetServerDObjForEnt(param_1);
-  if (pDVar2 == (DObj *)0x0) {
+  obj = Com_GetServerDObjForEnt(ent);
+  if (obj == (DObj *)0x0) {
     return 0;
   }
-  iVar1 = DObjUpdateServerInfo(pDVar2,param_2,param_3);
+  iVar1 = DObjUpdateServerInfo(obj,dtime,bNotify);
   return iVar1;
 }
 
@@ -1417,14 +1418,14 @@ int __cdecl SV_Game_DObjUpdateServerTime(gentity_s *param_1,float param_2,int pa
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SV_Game_DObjInitServerTime(gentity_s *param_1,float param_2)
+void __cdecl SV_Game_DObjInitServerTime(gentity_s *ent,float dtime)
 
 {
-  DObj *pDVar1;
+  DObj *obj;
   
-  pDVar1 = Com_GetServerDObjForEnt(param_1);
-  if (pDVar1 != (DObj *)0x0) {
-    DObjInitServerTime(pDVar1,param_2);
+  obj = Com_GetServerDObjForEnt(ent);
+  if (obj != (DObj *)0x0) {
+    DObjInitServerTime(obj,dtime);
   }
   return;
 }
@@ -1458,18 +1459,18 @@ void __cdecl SV_Game_DObjInitServerTime(gentity_s *param_1,float param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl SV_Game_DObjGetBoneIndex(gentity_s *param_1,scr_string_t param_2)
+int __cdecl SV_Game_DObjGetBoneIndex(gentity_s *ent,scr_string_t boneName)
 
 {
   int iVar1;
-  DObj *pDVar2;
+  DObj *obj;
   byte local_res18 [8];
   int local_res20 [2];
   
-  pDVar2 = Com_GetServerDObjForEnt(param_1);
-  if (pDVar2 != (DObj *)0x0) {
+  obj = Com_GetServerDObjForEnt(ent);
+  if (obj != (DObj *)0x0) {
     local_res18[0] = 0xfe;
-    iVar1 = DObjGetBoneIndexInternal(pDVar2,param_2,local_res18,local_res20);
+    iVar1 = DObjGetBoneIndexInternal(obj,boneName,local_res18,local_res20);
     if (iVar1 != 0) {
       return (uint)local_res18[0];
     }
@@ -1506,20 +1507,20 @@ int __cdecl SV_Game_DObjGetBoneIndex(gentity_s *param_1,scr_string_t param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-DObjAnimMat * __cdecl SV_Game_DObjGetMatrixArray(gentity_s *param_1)
+DObjAnimMat * __cdecl SV_Game_DObjGetMatrixArray(gentity_s *ent)
 
 {
-  DObj *pDVar1;
-  DObjAnimMat *pDVar2;
+  DObj *obj;
+  DObjAnimMat *pDVar1;
   
-  pDVar1 = Com_GetServerDObjForEnt(param_1);
-  if (pDVar1 == (DObj *)0x0) {
+  obj = Com_GetServerDObjForEnt(ent);
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game.cpp",0x233,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  pDVar2 = DObjGetRotTransArray(pDVar1);
-  return pDVar2;
+  pDVar1 = DObjGetRotTransArray(obj);
+  return pDVar1;
 }
 
 
@@ -1551,14 +1552,14 @@ DObjAnimMat * __cdecl SV_Game_DObjGetMatrixArray(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SV_Game_DObjDisplayAnim(gentity_s *param_1,char *param_2)
+void __cdecl SV_Game_DObjDisplayAnim(gentity_s *ent,char *header)
 
 {
-  DObj *pDVar1;
+  DObj *obj;
   
-  pDVar1 = Com_GetServerDObjForEnt(param_1);
-  if (pDVar1 != (DObj *)0x0) {
-    DObjDisplayAnim(pDVar1,param_2);
+  obj = Com_GetServerDObjForEnt(ent);
+  if (obj != (DObj *)0x0) {
+    DObjDisplayAnim(obj,header);
     return;
   }
   return;
@@ -1593,20 +1594,20 @@ void __cdecl SV_Game_DObjDisplayAnim(gentity_s *param_1,char *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-DObjAnimMat * __cdecl SV_Game_DObjGetRotTransArray(gentity_s *param_1)
+DObjAnimMat * __cdecl SV_Game_DObjGetRotTransArray(gentity_s *ent)
 
 {
-  DObj *pDVar1;
-  DObjAnimMat *pDVar2;
+  DObj *obj;
+  DObjAnimMat *pDVar1;
   
-  pDVar1 = Com_GetServerDObjForEnt(param_1);
-  if (pDVar1 == (DObj *)0x0) {
+  obj = Com_GetServerDObjForEnt(ent);
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game.cpp",0x24c,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  pDVar2 = DObjGetRotTransArray(pDVar1);
-  return pDVar2;
+  pDVar1 = DObjGetRotTransArray(obj);
+  return pDVar1;
 }
 
 
@@ -1638,19 +1639,19 @@ DObjAnimMat * __cdecl SV_Game_DObjGetRotTransArray(gentity_s *param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl SV_Game_DObjSetRotTransIndex(gentity_s *param_1,DObjPartBits *param_2,int param_3)
+int __cdecl SV_Game_DObjSetRotTransIndex(gentity_s *ent,DObjPartBits *partBits,int boneIndex)
 
 {
   int iVar1;
-  DObj *pDVar2;
+  DObj *obj;
   
-  pDVar2 = Com_GetServerDObjForEnt(param_1);
-  if (pDVar2 == (DObj *)0x0) {
+  obj = Com_GetServerDObjForEnt(ent);
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game.cpp",599,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  iVar1 = DObjSetRotTransIndex(pDVar2,param_2,param_3);
+  iVar1 = DObjSetRotTransIndex(obj,partBits,boneIndex);
   return iVar1;
 }
 
@@ -1683,18 +1684,18 @@ int __cdecl SV_Game_DObjSetRotTransIndex(gentity_s *param_1,DObjPartBits *param_
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SV_Game_DObjGetBounds(gentity_s *param_1,Bounds *param_2)
+void __cdecl SV_Game_DObjGetBounds(gentity_s *ent,Bounds *bounds)
 
 {
-  DObj *pDVar1;
+  DObj *obj;
   
-  pDVar1 = Com_GetServerDObjForEnt(param_1);
-  if (pDVar1 == (DObj *)0x0) {
+  obj = Com_GetServerDObjForEnt(ent);
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game.cpp",0x262,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  DObjGetBounds(pDVar1,param_2);
+  DObjGetBounds(obj,bounds);
   return;
 }
 
@@ -1729,7 +1730,7 @@ void __cdecl SV_Game_DObjGetBounds(gentity_s *param_1,Bounds *param_2)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SV_Game_XModelDebugBoxes(gentity_s *param_1,vec4_t *param_2,int param_3)
+void __cdecl SV_Game_XModelDebugBoxes(gentity_s *ent,vec4_t *color,int duration)
 
 {
   float fVar1;
@@ -1746,25 +1747,25 @@ void __cdecl SV_Game_XModelDebugBoxes(gentity_s *param_1,vec4_t *param_2,int par
   undefined1 auVar12 [16];
   bool bVar13;
   int iVar14;
-  DObj *pDVar15;
-  DObjAnimMat *pDVar16;
-  XModel *pXVar17;
-  longlong lVar18;
-  uint uVar19;
-  XBoneInfo **ppXVar20;
-  int iVar21;
-  uint *puVar22;
+  DObj *obj;
+  DObjAnimMat *pDVar15;
+  XModel *pXVar16;
+  longlong lVar17;
+  uint uVar18;
+  XBoneInfo **ppXVar19;
+  int iVar20;
+  uint *puVar21;
+  undefined1 auVar22 [16];
   undefined1 auVar23 [16];
   undefined1 auVar24 [16];
   undefined1 auVar25 [16];
   undefined1 auVar26 [16];
   undefined1 auVar27 [16];
-  undefined1 auVar28 [16];
-  float fVar29;
-  uint uVar30;
+  float fVar28;
+  uint uVar29;
+  undefined4 uVar30;
   undefined4 uVar31;
   undefined4 uVar32;
-  undefined4 uVar33;
   undefined1 auStackY_9d8 [32];
   int local_9a4;
   DObjAnimMat *local_990;
@@ -1779,172 +1780,172 @@ void __cdecl SV_Game_XModelDebugBoxes(gentity_s *param_1,vec4_t *param_2,int par
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_9d8;
-  pDVar15 = Com_GetServerDObjForEnt(param_1);
-  if (pDVar15 == (DObj *)0x0) {
+  obj = Com_GetServerDObjForEnt(ent);
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game.cpp",0x281,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  iVar14 = DObjNumBones(pDVar15);
+  iVar14 = DObjNumBones(obj);
   if (iVar14 < 0xff) {
-    DObjGetBoneInfo(pDVar15,local_8c8);
-    pDVar16 = DObjGetRotTransArray(pDVar15);
-    AnglesToAxis(&(param_1->r).currentAngles,&local_948);
-    iVar14 = DObjGetNumModels(pDVar15);
-    iVar21 = 0;
+    DObjGetBoneInfo(obj,local_8c8);
+    pDVar15 = DObjGetRotTransArray(obj);
+    AnglesToAxis(&(ent->r).currentAngles,&local_948);
+    iVar14 = DObjGetNumModels(obj);
+    iVar20 = 0;
     local_9a4 = 0;
     if (0 < iVar14) {
-      fVar29 = 1.0;
-      uVar30 = 0x80000000;
+      fVar28 = 1.0;
+      uVar29 = 0x80000000;
+      uVar30 = 0;
       uVar31 = 0;
       uVar32 = 0;
-      uVar33 = 0;
-      local_990 = pDVar16;
+      local_990 = pDVar15;
       do {
-        pXVar17 = DObjGetModel(pDVar15,local_9a4);
-        if (pXVar17 == (XModel *)0x0) {
+        pXVar16 = DObjGetModel(obj,local_9a4);
+        if (pXVar16 == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0x88,
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
-        bVar5 = pXVar17->numBones;
+        bVar5 = pXVar16->numBones;
         local_980 = (ulonglong)bVar5;
-        bVar13 = DObjIgnoreCollision(pDVar15,local_9a4);
-        uVar19 = (uint)bVar5;
+        bVar13 = DObjIgnoreCollision(obj,local_9a4);
+        uVar18 = (uint)bVar5;
         if (bVar13) {
-          iVar21 = iVar21 + uVar19;
-          pDVar16 = pDVar16 + (int)uVar19;
-          local_990 = pDVar16;
+          iVar20 = iVar20 + uVar18;
+          pDVar15 = pDVar15 + (int)uVar18;
+          local_990 = pDVar15;
         }
-        else if (uVar19 != 0) {
-          lVar18 = (longlong)iVar21;
-          iVar21 = iVar21 + uVar19;
-          ppXVar20 = local_8c8 + lVar18;
+        else if (uVar18 != 0) {
+          lVar17 = (longlong)iVar20;
+          iVar20 = iVar20 + uVar18;
+          ppXVar19 = local_8c8 + lVar17;
           do {
-            pXVar7 = *ppXVar20;
-            puVar22 = s_boxVerts;
-            if ((((((uint)(pDVar16->quat).v[0] & 0x7f800000) == 0x7f800000) ||
-                 (((uint)(pDVar16->quat).v[1] & 0x7f800000) == 0x7f800000)) ||
-                (((uint)(pDVar16->quat).v[2] & 0x7f800000) == 0x7f800000)) ||
-               (((uint)(pDVar16->quat).v[3] & 0x7f800000) == 0x7f800000)) {
+            pXVar7 = *ppXVar19;
+            puVar21 = s_boxVerts;
+            if ((((((uint)(pDVar15->quat).v[0] & 0x7f800000) == 0x7f800000) ||
+                 (((uint)(pDVar15->quat).v[1] & 0x7f800000) == 0x7f800000)) ||
+                (((uint)(pDVar15->quat).v[2] & 0x7f800000) == 0x7f800000)) ||
+               (((uint)(pDVar15->quat).v[3] & 0x7f800000) == 0x7f800000)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public.h",0x49a
                                  ,ASSERT_TYPE_SANITY,
                                  "( !IS_NAN( ( mat->quat )[0] ) && !IS_NAN( ( mat->quat )[1] ) && !IS_NAN( ( mat->quat )[2] ) && !IS_NAN( ( mat->quat )[3] ) )"
                                  ,"%s");
             }
-            if (((uint)pDVar16->transWeight & 0x7f800000) == 0x7f800000) {
+            if (((uint)pDVar15->transWeight & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public.h",0x49b
                                  ,ASSERT_TYPE_SANITY,"( !IS_NAN( mat->transWeight ) )","%s");
             }
-            fVar1 = pDVar16->transWeight;
-            fVar8 = fVar1 * (pDVar16->quat).v[0];
-            fVar2 = (pDVar16->quat).v[1];
-            fVar3 = (pDVar16->quat).v[2];
-            fVar9 = fVar8 * (pDVar16->quat).v[0];
-            lVar18 = 0xc;
+            fVar1 = pDVar15->transWeight;
+            fVar8 = fVar1 * (pDVar15->quat).v[0];
+            fVar2 = (pDVar15->quat).v[1];
+            fVar3 = (pDVar15->quat).v[2];
+            fVar9 = fVar8 * (pDVar15->quat).v[0];
+            lVar17 = 0xc;
             fVar10 = fVar2 * fVar1;
-            fVar4 = (pDVar16->quat).v[3];
+            fVar4 = (pDVar15->quat).v[3];
             fVar11 = fVar4 * fVar3 * fVar1;
             fVar1 = fVar3 * fVar3 * fVar1;
             local_900._4_4_ = fVar11 + fVar2 * fVar8;
             local_900._12_4_ = fVar2 * fVar8 - fVar11;
             local_900._20_4_ = fVar3 * fVar10 + fVar4 * fVar8;
             local_900._28_4_ = fVar3 * fVar10 - fVar4 * fVar8;
-            local_900._0_4_ = fVar29 - (fVar1 + fVar2 * fVar10);
+            local_900._0_4_ = fVar28 - (fVar1 + fVar2 * fVar10);
             local_900._8_4_ = fVar3 * fVar8 - fVar4 * fVar10;
-            local_900._16_4_ = fVar29 - (fVar1 + fVar9);
+            local_900._16_4_ = fVar28 - (fVar1 + fVar9);
             local_900._24_4_ = fVar4 * fVar10 + fVar3 * fVar8;
-            local_900._32_4_ = fVar29 - (fVar2 * fVar10 + fVar9);
-            local_900._36_4_ = (pDVar16->trans).v[0];
-            local_900._40_4_ = (pDVar16->trans).v[1];
-            local_900._44_4_ = (pDVar16->trans).v[2];
+            local_900._32_4_ = fVar28 - (fVar2 * fVar10 + fVar9);
+            local_900._36_4_ = (pDVar15->trans).v[0];
+            local_900._40_4_ = (pDVar15->trans).v[1];
+            local_900._44_4_ = (pDVar15->trans).v[2];
             do {
-              uVar19 = *(uint *)&(pXVar7->bounds).halfSize;
-              uVar6 = *puVar22;
-              auVar23._0_4_ = uVar19 ^ uVar30;
-              auVar23._4_4_ = uVar31;
-              auVar23._8_4_ = uVar32;
-              auVar23._12_4_ = uVar33;
+              uVar18 = *(uint *)&(pXVar7->bounds).halfSize;
+              uVar6 = *puVar21;
+              auVar22._0_4_ = uVar18 ^ uVar29;
+              auVar22._4_4_ = uVar30;
+              auVar22._8_4_ = uVar31;
+              auVar22._12_4_ = uVar32;
               auVar12 = vpcmpeqd_avx(ZEXT416(uVar6 & 1),ZEXT416(0));
-              auVar12 = vblendvps_avx(ZEXT416(uVar19),auVar23,auVar12);
+              auVar12 = vblendvps_avx(ZEXT416(uVar18),auVar22,auVar12);
               local_968.v[0] = auVar12._0_4_ + (pXVar7->bounds).midPoint.v[0];
-              uVar19 = *(uint *)((longlong)&(pXVar7->bounds).halfSize + 4);
-              auVar24._0_4_ = uVar19 ^ uVar30;
-              auVar24._4_4_ = uVar31;
-              auVar24._8_4_ = uVar32;
-              auVar24._12_4_ = uVar33;
+              uVar18 = *(uint *)((longlong)&(pXVar7->bounds).halfSize + 4);
+              auVar23._0_4_ = uVar18 ^ uVar29;
+              auVar23._4_4_ = uVar30;
+              auVar23._8_4_ = uVar31;
+              auVar23._12_4_ = uVar32;
               auVar12 = vpcmpeqd_avx(ZEXT416(uVar6 & 2),SUB6416(ZEXT464(0),0));
-              auVar12 = vblendvps_avx(ZEXT416(uVar19),auVar24,auVar12);
+              auVar12 = vblendvps_avx(ZEXT416(uVar18),auVar23,auVar12);
               local_968.v[1] = auVar12._0_4_ + (pXVar7->bounds).midPoint.v[1];
-              uVar19 = *(uint *)((longlong)&(pXVar7->bounds).halfSize + 8);
+              uVar18 = *(uint *)((longlong)&(pXVar7->bounds).halfSize + 8);
               auVar12 = vpcmpeqd_avx(ZEXT416(uVar6 & 4),ZEXT416(0));
-              auVar25._0_4_ = uVar19 ^ uVar30;
-              auVar25._4_4_ = uVar31;
-              auVar25._8_4_ = uVar32;
-              auVar25._12_4_ = uVar33;
-              auVar12 = vblendvps_avx(ZEXT416(uVar19),auVar25,auVar12);
+              auVar24._0_4_ = uVar18 ^ uVar29;
+              auVar24._4_4_ = uVar30;
+              auVar24._8_4_ = uVar31;
+              auVar24._12_4_ = uVar32;
+              auVar12 = vblendvps_avx(ZEXT416(uVar18),auVar24,auVar12);
               local_968.v[2] = auVar12._0_4_ + (pXVar7->bounds).midPoint.v[2];
               MatrixTransformVector43(&local_968,&local_900,&local_958);
-              uVar6 = puVar22[1];
+              uVar6 = puVar21[1];
               local_910.v[0] =
                    local_958.v[0] * (float)local_948._0_4_ +
                    local_958.v[1] * (float)local_948._12_4_ +
-                   local_958.v[2] * (float)local_948._24_4_ + (param_1->r).currentOrigin.v[0];
+                   local_958.v[2] * (float)local_948._24_4_ + (ent->r).currentOrigin.v[0];
               local_910.v[1] =
                    local_958.v[0] * (float)local_948._4_4_ +
                    local_958.v[1] * (float)local_948._16_4_ +
-                   local_958.v[2] * (float)local_948._28_4_ + (param_1->r).currentOrigin.v[1];
+                   local_958.v[2] * (float)local_948._28_4_ + (ent->r).currentOrigin.v[1];
               local_910.v[2] =
                    local_958.v[0] * (float)local_948._8_4_ +
                    local_958.v[1] * (float)local_948._20_4_ +
-                   local_958.v[2] * (float)local_948._32_4_ + (param_1->r).currentOrigin.v[2];
-              uVar19 = *(uint *)&(pXVar7->bounds).halfSize;
-              auVar26._0_4_ = uVar19 ^ uVar30;
-              auVar26._4_4_ = uVar31;
-              auVar26._8_4_ = uVar32;
-              auVar26._12_4_ = uVar33;
+                   local_958.v[2] * (float)local_948._32_4_ + (ent->r).currentOrigin.v[2];
+              uVar18 = *(uint *)&(pXVar7->bounds).halfSize;
+              auVar25._0_4_ = uVar18 ^ uVar29;
+              auVar25._4_4_ = uVar30;
+              auVar25._8_4_ = uVar31;
+              auVar25._12_4_ = uVar32;
               auVar12 = vpcmpeqd_avx(ZEXT416(uVar6 & 1),ZEXT416(0));
-              auVar12 = vblendvps_avx(ZEXT416(uVar19),auVar26,auVar12);
+              auVar12 = vblendvps_avx(ZEXT416(uVar18),auVar25,auVar12);
               local_968.v[0] = auVar12._0_4_ + (pXVar7->bounds).midPoint.v[0];
-              uVar19 = *(uint *)((longlong)&(pXVar7->bounds).halfSize + 4);
-              auVar27._0_4_ = uVar19 ^ uVar30;
-              auVar27._4_4_ = uVar31;
-              auVar27._8_4_ = uVar32;
-              auVar27._12_4_ = uVar33;
+              uVar18 = *(uint *)((longlong)&(pXVar7->bounds).halfSize + 4);
+              auVar26._0_4_ = uVar18 ^ uVar29;
+              auVar26._4_4_ = uVar30;
+              auVar26._8_4_ = uVar31;
+              auVar26._12_4_ = uVar32;
               auVar12 = vpcmpeqd_avx(ZEXT416(uVar6 & 2),ZEXT416(0));
-              auVar12 = vblendvps_avx(ZEXT416(uVar19),auVar27,auVar12);
+              auVar12 = vblendvps_avx(ZEXT416(uVar18),auVar26,auVar12);
               local_968.v[1] = auVar12._0_4_ + (pXVar7->bounds).midPoint.v[1];
-              uVar19 = *(uint *)((longlong)&(pXVar7->bounds).halfSize + 8);
+              uVar18 = *(uint *)((longlong)&(pXVar7->bounds).halfSize + 8);
               auVar12 = vpcmpeqd_avx(ZEXT416(uVar6 & 4),ZEXT416(0));
-              auVar28._0_4_ = uVar19 ^ uVar30;
-              auVar28._4_4_ = uVar31;
-              auVar28._8_4_ = uVar32;
-              auVar28._12_4_ = uVar33;
-              auVar12 = vblendvps_avx(ZEXT416(uVar19),auVar28,auVar12);
+              auVar27._0_4_ = uVar18 ^ uVar29;
+              auVar27._4_4_ = uVar30;
+              auVar27._8_4_ = uVar31;
+              auVar27._12_4_ = uVar32;
+              auVar12 = vblendvps_avx(ZEXT416(uVar18),auVar27,auVar12);
               local_968.v[2] = auVar12._0_4_ + (pXVar7->bounds).midPoint.v[2];
               MatrixTransformVector43(&local_968,&local_900,&local_958);
               local_920.v[0] =
                    local_958.v[0] * (float)local_948._0_4_ +
                    local_958.v[1] * (float)local_948._12_4_ +
-                   local_958.v[2] * (float)local_948._24_4_ + (param_1->r).currentOrigin.v[0];
+                   local_958.v[2] * (float)local_948._24_4_ + (ent->r).currentOrigin.v[0];
               local_920.v[1] =
                    local_958.v[0] * (float)local_948._4_4_ +
                    local_958.v[1] * (float)local_948._16_4_ +
-                   local_958.v[2] * (float)local_948._28_4_ + (param_1->r).currentOrigin.v[1];
+                   local_958.v[2] * (float)local_948._28_4_ + (ent->r).currentOrigin.v[1];
               local_920.v[2] =
                    local_958.v[0] * (float)local_948._8_4_ +
                    local_958.v[1] * (float)local_948._20_4_ +
-                   local_958.v[2] * (float)local_948._32_4_ + (param_1->r).currentOrigin.v[2];
-              puVar22 = puVar22 + 2;
-              CL_AddDebugLine(&local_910,&local_920,param_2,0,param_3,1);
-              lVar18 = lVar18 + -1;
-            } while (lVar18 != 0);
-            pDVar16 = local_990 + 1;
-            ppXVar20 = ppXVar20 + 1;
+                   local_958.v[2] * (float)local_948._32_4_ + (ent->r).currentOrigin.v[2];
+              puVar21 = puVar21 + 2;
+              CL_AddDebugLine(&local_910,&local_920,color,0,duration,1);
+              lVar17 = lVar17 + -1;
+            } while (lVar17 != 0);
+            pDVar15 = local_990 + 1;
+            ppXVar19 = ppXVar19 + 1;
             local_980 = local_980 - 1;
-            local_990 = pDVar16;
+            local_990 = pDVar15;
           } while (local_980 != 0);
         }
         local_9a4 = local_9a4 + 1;
@@ -1986,12 +1987,12 @@ void __cdecl SV_Game_XModelDebugBoxes(gentity_s *param_1,vec4_t *param_2,int par
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __cdecl SV_Game_DObjExists(gentity_s *param_1)
+int __cdecl SV_Game_DObjExists(gentity_s *ent)
 
 {
   DObj *pDVar1;
   
-  pDVar1 = Com_GetServerDObjForEnt(param_1);
+  pDVar1 = Com_GetServerDObjForEnt(ent);
   return (int)(pDVar1 != (DObj *)0x0);
 }
 
@@ -2206,31 +2207,31 @@ ushort __cdecl SV_Game_GetWeaponMapHighWatermark(void)
 // 141681E40  SV_Game_GetDebugClientTaskInfo  (server/sv_game.cpp:770)
 // global ms_taskBufHighWatermark 14916a630 HighGlobal uint (4)
 
-void __cdecl SV_Game_GetDebugClientTaskInfo(uint *param_1)
+void __cdecl SV_Game_GetDebugClientTaskInfo(uint *outBufferWatermarmark)
 
 {
-  *param_1 = GClientTaskQueue::ms_taskBufHighWatermark;
+  *outBufferWatermarmark = GClientTaskQueue::ms_taskBufHighWatermark;
   return;
 }
 
 
 // 141682130  SV_Game_GetDemo_VariantString  (server/sv_game.cpp:814)
 
-char * __cdecl SV_Game_GetDemo_VariantString(char *param_1,char *param_2)
+char * __cdecl SV_Game_GetDemo_VariantString(char *dvarName,char *defaultValue)
 
 {
   bool bVar1;
   dvar_t *pdVar2;
   char *pcVar3;
   
-  pdVar2 = Dvar_FindVarByName(param_1);
+  pdVar2 = Dvar_FindVarByName(dvarName);
   if ((pdVar2 != (dvar_t *)0x0) && ((pdVar2->flags & 0x80) != 0)) {
-    pcVar3 = Dvar_GetVariantStringWithDefault(param_1,param_2);
+    pcVar3 = Dvar_GetVariantStringWithDefault(dvarName,defaultValue);
     return pcVar3;
   }
   bVar1 = SV_IsDemoPlaying();
   if (!bVar1) {
-    pcVar3 = Dvar_GetVariantStringWithDefault(param_1,param_2);
+    pcVar3 = Dvar_GetVariantStringWithDefault(dvarName,defaultValue);
     SV_Record_GetString(pcVar3);
     return pcVar3;
   }
@@ -2250,7 +2251,7 @@ char * __cdecl SV_Game_GetDemo_VariantString(char *param_1,char *param_2)
 
 // 141682080  SV_Game_GetDemo_PlayerSetting  (server/sv_game.cpp:862)
 
-char * __cdecl SV_Game_GetDemo_PlayerSetting(char *param_1)
+char * __cdecl SV_Game_GetDemo_PlayerSetting(char *settingName)
 
 {
   bool bVar1;
@@ -2258,7 +2259,7 @@ char * __cdecl SV_Game_GetDemo_PlayerSetting(char *param_1)
   char *pcVar3;
   
   pcVar3 = SV_Demo_GetString();
-  iVar2 = I_strcmp(pcVar3,param_1);
+  iVar2 = I_strcmp(pcVar3,settingName);
   if (iVar2 != 0) {
     Com_PrintWarning(0xf,
                      "WARNING: SV_Archived_GetPlayerSetting() has demo data mismatch when trying to fetch setting \'%s\' (demo had %s).\n"
@@ -2281,38 +2282,38 @@ char * __cdecl SV_Game_GetDemo_PlayerSetting(char *param_1)
 
 // 141682C30  SV_Game_RecordDemo_PlayerSetting  (server/sv_game.cpp:890)
 
-void __cdecl SV_Game_RecordDemo_PlayerSetting(char *param_1,char *param_2)
+void __cdecl SV_Game_RecordDemo_PlayerSetting(char *settingName,char *value)
 
 {
-  SV_Record_GetString(param_1);
-  SV_Record_GetString(param_2);
+  SV_Record_GetString(settingName);
+  SV_Record_GetString(value);
   return;
 }
 
 
 // 141681E50  SV_Game_GetDemo_PlayerProfileData  (server/sv_game.cpp:910)
 
-void __cdecl SV_Game_GetDemo_PlayerProfileData(char *param_1,GamerProfileData *param_2)
+void __cdecl SV_Game_GetDemo_PlayerProfileData(char *dataName,GamerProfileData *outProfileData)
 
 {
   undefined7 uVar1;
   bool bVar2;
   uchar uVar3;
   int iVar4;
-  char *pcVar5;
-  float fVar6;
+  char *s0;
+  float fVar5;
   int local_18;
   undefined4 uStack_14;
   char *pcStack_10;
   
-  if (param_1 == (char *)0x0) {
+  if (dataName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game.cpp",0x392,
                        ASSERT_TYPE_ASSERT,"( dataName )","%s");
   }
-  if (param_2 != (GamerProfileData *)0x0) {
-    pcVar5 = SV_Demo_GetString();
-    iVar4 = I_strcmp(pcVar5,param_1);
+  if (outProfileData != (GamerProfileData *)0x0) {
+    s0 = SV_Demo_GetString();
+    iVar4 = I_strcmp(s0,dataName);
     if (iVar4 != 0) {
       Com_PrintWarning(0xf,
                        "WARNING: SV_Archived_GetPlayerProfileData() has demo data mismatch when trying to fetch setting \'%s\' (demo had %s).\n"
@@ -2344,8 +2345,8 @@ void __cdecl SV_Game_GetDemo_PlayerProfileData(char *param_1,GamerProfileData *p
         pcStack_10 = (char *)CONCAT44(pcStack_10._4_4_,iVar4);
         break;
       case 5:
-        fVar6 = SV_Demo_GetFloat();
-        pcStack_10 = (char *)CONCAT44(pcStack_10._4_4_,fVar6);
+        fVar5 = SV_Demo_GetFloat();
+        pcStack_10 = (char *)CONCAT44(pcStack_10._4_4_,fVar5);
         break;
       case 6:
         pcStack_10 = SV_Demo_GetString();
@@ -2364,8 +2365,8 @@ void __cdecl SV_Game_GetDemo_PlayerProfileData(char *param_1,GamerProfileData *p
       local_18 = 4;
       pcStack_10 = (char *)((ulonglong)pcStack_10 & 0xffffffff00000000);
     }
-    *(ulonglong *)param_2 = CONCAT44(uStack_14,local_18);
-    (param_2->u).stringVal = pcStack_10;
+    *(ulonglong *)outProfileData = CONCAT44(uStack_14,local_18);
+    (outProfileData->u).stringVal = pcStack_10;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2376,37 +2377,37 @@ void __cdecl SV_Game_GetDemo_PlayerProfileData(char *param_1,GamerProfileData *p
 
 // 141682A50  SV_Game_RecordDemo_GetPlayerProfileData  (server/sv_game.cpp:976)
 
-void __cdecl SV_Game_RecordDemo_GetPlayerProfileData(char *param_1,GamerProfileData *param_2)
+void __cdecl SV_Game_RecordDemo_GetPlayerProfileData(char *dataName,GamerProfileData *data)
 
 {
-  if (param_1 == (char *)0x0) {
+  if (dataName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_game.cpp",0x3d1,
                        ASSERT_TYPE_ASSERT,"( dataName )","%s");
   }
-  if (param_2 != (GamerProfileData *)0x0) {
-    SV_Record_GetString(param_1);
-    SV_Record_GetInt(param_2->type);
-    switch(param_2->type) {
+  if (data != (GamerProfileData *)0x0) {
+    SV_Record_GetString(dataName);
+    SV_Record_GetInt(data->type);
+    switch(data->type) {
     case TYPE_INVALID:
     case TYPE_BUFFER:
       break;
     case TYPE_BYTE:
     case TYPE_BOOL:
-      SV_Record_GetByte((param_2->u).byteVal);
+      SV_Record_GetByte((data->u).byteVal);
       return;
     case TYPE_SHORT:
-      SV_Record_GetInt((int)(param_2->u).shortVal);
+      SV_Record_GetInt((int)(data->u).shortVal);
       return;
     case TYPE_INT:
     case TYPE_FLAG:
-      SV_Record_GetInt((param_2->u).intVal);
+      SV_Record_GetInt((data->u).intVal);
       return;
     case TYPE_FLOAT:
-      SV_Record_GetFloat((param_2->u).floatVal);
+      SV_Record_GetFloat((data->u).floatVal);
       return;
     case TYPE_STRING:
-      SV_Record_GetString((param_2->u).stringVal);
+      SV_Record_GetString((data->u).stringVal);
       return;
     default:
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1440e19f0);

@@ -124,7 +124,7 @@ void __thiscall Online_AB_Testing::OnUnregistered(Online_AB_Testing *this)
 
 // 140B9B2A0  OutputCurrentState  (online/online_ab_testing.cpp:50)
 
-void __thiscall Online_AB_Testing::OutputCurrentState(Online_AB_Testing *this,int param_1)
+void __thiscall Online_AB_Testing::OutputCurrentState(Online_AB_Testing *this,int controllerIndex)
 
 {
   Com_Printf(0x19,"Online_AB_Testing DUMP START controllerIndex %d\n");
@@ -141,33 +141,33 @@ bool __thiscall Online_AB_Testing::Init(Online_AB_Testing *this)
 {
   bdABTestingClientTreatment *this_00;
   longlong lVar1;
-  char (*paacVar2) [8] [1024];
+  char (*modifiers) [8] [1024];
   bdABTestingEnrollment *this_01;
-  bool *pbVar3;
-  longlong lVar4;
+  bool *pbVar2;
+  longlong lVar3;
   
   FenceManager_RegisterForFenceDependenciesUpdatesForAllControllers
             (FENCE_AB_TESTING,FenceDependeciesUpdated);
-  pbVar3 = this->m_enrollFailed;
-  lVar4 = 8;
-  paacVar2 = this->m_modifiers;
+  pbVar2 = this->m_enrollFailed;
+  lVar3 = 8;
+  modifiers = this->m_modifiers;
   this_00 = this->m_treatments[0];
   this_01 = this->m_enrollments[0];
   do {
-    pbVar3[-8] = false;
+    pbVar2[-8] = false;
     lVar1 = 8;
-    *pbVar3 = false;
+    *pbVar2 = false;
     do {
-      bdABTestingClientTreatment::init(this_00,(char *)paacVar2,0x400);
+      bdABTestingClientTreatment::init(this_00,(char *)modifiers,0x400);
       bdABTestingEnrollment::init(this_01,this_00,1);
-      paacVar2 = (char (*) [8] [1024])(*paacVar2 + 1);
+      modifiers = (char (*) [8] [1024])(*modifiers + 1);
       this_00 = this_00 + 1;
       this_01 = this_01 + 1;
       lVar1 = lVar1 + -1;
     } while (lVar1 != 0);
-    pbVar3 = pbVar3 + 1;
-    lVar4 = lVar4 + -1;
-  } while (lVar4 != 0);
+    pbVar2 = pbVar2 + 1;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
   return true;
 }
 
@@ -192,7 +192,7 @@ void __thiscall Online_AB_Testing::Frame(Online_AB_Testing *this)
 
 // 140B9B220  ControllerFrame  (online/online_ab_testing.cpp:91)
 
-void __thiscall Online_AB_Testing::ControllerFrame(Online_AB_Testing *this,int param_1)
+void __thiscall Online_AB_Testing::ControllerFrame(Online_AB_Testing *this,int controllerIndex)
 
 {
   return;
@@ -202,7 +202,8 @@ void __thiscall Online_AB_Testing::ControllerFrame(Online_AB_Testing *this,int p
 // 140B9B230  OnSignedIn  (online/online_ab_testing.cpp:97)
 
 void __thiscall
-Online_AB_Testing::OnSignedIn(Online_AB_Testing *this,int param_1,GenericSignInState param_2)
+Online_AB_Testing::OnSignedIn
+          (Online_AB_Testing *this,int controllerIndex,GenericSignInState signinState)
 
 {
   return;
@@ -212,7 +213,8 @@ Online_AB_Testing::OnSignedIn(Online_AB_Testing *this,int param_1,GenericSignInS
 // 140B9B240  OnSignedOut  (online/online_ab_testing.cpp:103)
 
 void __thiscall
-Online_AB_Testing::OnSignedOut(Online_AB_Testing *this,int param_1,GenericSignOutState param_2)
+Online_AB_Testing::OnSignedOut
+          (Online_AB_Testing *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   return;
@@ -221,7 +223,7 @@ Online_AB_Testing::OnSignedOut(Online_AB_Testing *this,int param_1,GenericSignOu
 
 // 140B9B250  OnDisconnect  (online/online_ab_testing.cpp:109)
 
-void __thiscall Online_AB_Testing::OnDisconnect(Online_AB_Testing *this,ONLINE_DISCONNECT param_1)
+void __thiscall Online_AB_Testing::OnDisconnect(Online_AB_Testing *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -230,11 +232,11 @@ void __thiscall Online_AB_Testing::OnDisconnect(Online_AB_Testing *this,ONLINE_D
 
 // 140B9B9C0  FenceDependeciesUpdated  (online/online_ab_testing.cpp:115)
 
-void __cdecl Online_AB_Testing::FenceDependeciesUpdated(int param_1,bool param_2)
+void __cdecl Online_AB_Testing::FenceDependeciesUpdated(int controllerIndex,bool value)
 
 {
-  if (param_2) {
-    Enroll(&s_instance,param_1);
+  if (value) {
+    Enroll(&s_instance,controllerIndex);
     return;
   }
   return;
@@ -245,22 +247,22 @@ void __cdecl Online_AB_Testing::FenceDependeciesUpdated(int param_1,bool param_2
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl Online_AB_Testing::OnEnrollComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl Online_AB_Testing::OnEnrollComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   int iVar1;
   uint uVar2;
   uint uVar3;
   
-  if (param_2 == TASKSTATE_PENDING) {
+  if (taskState == TASKSTATE_PENDING) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_ab_testing.cpp",0x7d,
                        ASSERT_TYPE_ASSERT,"(taskState != TASKSTATE_PENDING)","%s");
   }
-  if (param_2 == TASKSTATE_SUCCESS) {
-    ParseModifiers(&s_instance,param_1->m_controllerIndex);
+  if (taskState == TASKSTATE_SUCCESS) {
+    ParseModifiers(&s_instance,pTask->m_controllerIndex);
     Com_Printf(0x19,"AB Testing - Enroll complete for controller %d.\n");
-    iVar1 = param_1->m_controllerIndex;
+    iVar1 = pTask->m_controllerIndex;
     Com_Printf(0x19,"AB Testing - %d enrollments found\n");
     uVar3 = 0;
     if (s_instance.m_abResponse[iVar1].m_numEnrollments != 0) {
@@ -284,13 +286,13 @@ void __cdecl Online_AB_Testing::OnEnrollComplete(GenericTask *param_1,eTaskManag
         uVar3 = uVar3 + 1;
       } while (uVar3 < s_instance.m_abResponse[iVar1].m_numEnrollments);
     }
-    s_instance.m_enrollCompleted[param_1->m_controllerIndex] = true;
+    s_instance.m_enrollCompleted[pTask->m_controllerIndex] = true;
   }
-  else if (param_2 - TASKSTATE_ERROR < 2) {
-    bdRemoteTask::getTransactionID((param_1->m_remoteDemonwareTask).m_ptr);
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
+  else if (taskState - TASKSTATE_ERROR < 2) {
+    bdRemoteTask::getTransactionID((pTask->m_remoteDemonwareTask).m_ptr);
+    bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
     Com_PrintError(0x19,"AB Testing Enroll - Error %d %zu.\n");
-    s_instance.m_enrollFailed[param_1->m_controllerIndex] = true;
+    s_instance.m_enrollFailed[pTask->m_controllerIndex] = true;
     return;
   }
   return;
@@ -301,7 +303,7 @@ void __cdecl Online_AB_Testing::OnEnrollComplete(GenericTask *param_1,eTaskManag
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_AB_Testing::Enroll(Online_AB_Testing *this,int param_1)
+void __thiscall Online_AB_Testing::Enroll(Online_AB_Testing *this,int controllerIndex)
 
 {
   longlong *plVar1;
@@ -313,7 +315,7 @@ void __thiscall Online_AB_Testing::Enroll(Online_AB_Testing *this,int param_1)
   DWABTesting *this_01;
   bdReference<bdRemoteTask> bVar6;
   TaskManager *this_02;
-  char *pcVar7;
+  char *fmt;
   undefined8 *local_res8;
   undefined1 local_b8 [40];
   _func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *local_90;
@@ -339,9 +341,10 @@ void __thiscall Online_AB_Testing::Enroll(Online_AB_Testing *this,int param_1)
   local_7c = 0;
   local_78.m_localTaskId = 0;
   local_78.m_task = (GenericTask *)0x0;
-  bdABTestingEnrollResponse::init(this->m_abResponse + param_1,this->m_enrollments[param_1],8);
+  bdABTestingEnrollResponse::init
+            (this->m_abResponse + controllerIndex,this->m_enrollments[controllerIndex],8);
   this_00 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetABTesting(this_00,param_1);
+  this_01 = DWServicesAccess::GetABTesting(this_00,controllerIndex);
   bVar6 = DWABTesting::enroll(this_01,(bdABTestingEnrollRequest *)&local_res8,
                               (bdABTestingEnrollResponse *)local_58);
   if (bVar6.m_ptr != (bdRemoteTask *)(local_b8 + 0x20)) {
@@ -374,10 +377,10 @@ void __thiscall Online_AB_Testing::Enroll(Online_AB_Testing *this,int param_1)
     }
   }
   if ((bdRemoteTask *)local_b8._32_8_ == (bdRemoteTask *)0x0) {
-    pcVar7 = "enroll() -  failed for controllerIndex %d\n";
+    fmt = "enroll() -  failed for controllerIndex %d\n";
   }
   else {
-    local_b8._0_4_ = param_1;
+    local_b8._0_4_ = controllerIndex;
     local_90 = OnEnrollComplete;
     this_02 = TaskManager::GetInstance();
     bVar5 = TaskManager::CreateTask(this_02,(TaskCreateRequest *)local_b8,&local_78);
@@ -385,10 +388,10 @@ void __thiscall Online_AB_Testing::Enroll(Online_AB_Testing *this,int param_1)
       Com_Printf(0x19,"enroll() - CreateTask created task id %d controllerIndex %d!\n");
       goto LAB_140b9b894;
     }
-    pcVar7 = "enroll() - CreateTask failed for controllerIndex %d!\n";
+    fmt = "enroll() - CreateTask failed for controllerIndex %d!\n";
   }
-  s_instance.m_enrollFailed[param_1] = true;
-  Com_PrintError(0x19,pcVar7);
+  s_instance.m_enrollFailed[controllerIndex] = true;
+  Com_PrintError(0x19,fmt);
 LAB_140b9b894:
   local_90 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_88 = (_func___cdecl_void_GenericTask_ptr *)0x0;
@@ -426,7 +429,7 @@ LAB_140b9b894:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall Online_AB_Testing::ParseModifiers(Online_AB_Testing *this,int param_1)
+void __thiscall Online_AB_Testing::ParseModifiers(Online_AB_Testing *this,int controllerIndex)
 
 {
   char *pcVar1;
@@ -436,12 +439,12 @@ void __thiscall Online_AB_Testing::ParseModifiers(Online_AB_Testing *this,int pa
   uint uVar5;
   bool bVar6;
   longlong lVar7;
+  uint index;
   uint uVar8;
-  uint uVar9;
+  ulonglong uVar9;
   ulonglong uVar10;
-  ulonglong uVar11;
-  longlong lVar12;
-  ulonglong uVar13;
+  longlong lVar11;
+  ulonglong uVar12;
   undefined1 auStack_1d8 [32];
   uint local_1b8;
   Online_AB_Testing *local_1b0;
@@ -458,42 +461,42 @@ void __thiscall Online_AB_Testing::ParseModifiers(Online_AB_Testing *this,int pa
   
   local_118 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_1d8;
-  uVar10 = (ulonglong)param_1;
-  local_1b8 = param_1;
+  uVar9 = (ulonglong)controllerIndex;
+  local_1b8 = controllerIndex;
   local_1b0 = this;
   bdJSONDeserializer::bdJSONDeserializer(&local_180);
-  uVar13 = 0;
-  local_1a8 = &s_instance.m_abResponse[uVar10].m_numEnrollments;
+  uVar12 = 0;
+  local_1a8 = &s_instance.m_abResponse[uVar9].m_numEnrollments;
   if (*local_1a8 == 0) {
 LAB_140b9bf70:
     bdJSONDeserializer::~bdJSONDeserializer(&local_180);
     return;
   }
-  ppbVar2 = &s_instance.m_abResponse[uVar10].m_enrollments;
-  uVar11 = uVar10;
+  ppbVar2 = &s_instance.m_abResponse[uVar9].m_enrollments;
+  uVar10 = uVar9;
 LAB_140b9bda5:
-  uVar9 = 0;
-  if ((*ppbVar2)[uVar13].m_numClientTreatments != 0) {
+  uVar8 = 0;
+  if ((*ppbVar2)[uVar12].m_numClientTreatments != 0) {
     paacVar4 = this->m_modifiers;
 LAB_140b9bdca:
-    bVar6 = bdJSONDeserializer::parse(&local_180,paacVar4[uVar10][uVar13]);
+    bVar6 = bdJSONDeserializer::parse(&local_180,paacVar4[uVar9][uVar12]);
     if (bVar6) {
       bVar6 = bdJSONDeserializer::hasKey(&local_180,"type");
       if (bVar6) {
         bdJSONDeserializer::getString(&local_180,"type",local_108,0x40);
         lVar7 = 0;
-        lVar12 = 0x7fffffff;
+        lVar11 = 0x7fffffff;
         do {
           pcVar3 = &s_dvar + lVar7;
           pcVar1 = local_108 + lVar7;
           lVar7 = lVar7 + 1;
-          if (lVar12 == 0) break;
+          if (lVar11 == 0) break;
           if (*pcVar3 != *pcVar1) {
             lVar7 = 0;
-            lVar12 = 0x7fffffff;
+            lVar11 = 0x7fffffff;
             goto LAB_140b9bfac;
           }
-          lVar12 = lVar12 + -1;
+          lVar11 = lVar11 + -1;
         } while (*pcVar3 != '\0');
         local_138.m_type = local_180.m_type;
         local_138._4_4_ = local_180._4_4_;
@@ -508,10 +511,10 @@ LAB_140b9bdca:
         bVar6 = bdJSONDeserializer::getArray(&local_138,"data",&local_160);
         uVar5 = local_160.m_count;
         if (bVar6) {
-          uVar8 = 0;
+          index = 0;
           if (local_160.m_count != 0) {
             do {
-              bVar6 = bdJSONDeserializer::getElementByIndex(&local_160,uVar8,&local_1a0);
+              bVar6 = bdJSONDeserializer::getElementByIndex(&local_160,index,&local_1a0);
               if (bVar6) {
                 bVar6 = bdJSONDeserializer::hasKey(&local_1a0,"key");
                 if (bVar6) {
@@ -523,10 +526,10 @@ LAB_140b9bdca:
                   }
                 }
               }
-              uVar8 = uVar8 + 1;
-            } while (uVar8 < uVar5);
+              index = index + 1;
+            } while (index < uVar5);
           }
-          uVar11 = (ulonglong)local_1b8;
+          uVar10 = (ulonglong)local_1b8;
           this = local_1b0;
         }
         bdJSONDeserializer::~bdJSONDeserializer(&local_1a0);
@@ -539,13 +542,13 @@ LAB_140b9bdca:
   goto LAB_140b9bf5f;
   while( true ) {
     if (*pcVar3 != *pcVar1) goto LAB_140b9bf4c;
-    lVar12 = lVar12 + -1;
+    lVar11 = lVar11 + -1;
     if (*pcVar3 == '\0') break;
 LAB_140b9bfac:
     pcVar3 = "lui_data_model" + lVar7;
     pcVar1 = local_108 + lVar7;
     lVar7 = lVar7 + 1;
-    if (lVar12 == 0) break;
+    if (lVar11 == 0) break;
   }
   local_138.m_type = local_180.m_type;
   local_138._4_4_ = local_180._4_4_;
@@ -555,17 +558,17 @@ LAB_140b9bfac:
   local_138.m_parsed = local_180.m_parsed;
   local_138._26_2_ = local_180._26_2_;
   local_138.m_count = local_180.m_count;
-  SetLUIDataModelFromPayload(this,(int)uVar11,&local_138);
+  SetLUIDataModelFromPayload(this,(int)uVar10,&local_138);
 LAB_140b9bf4c:
-  uVar9 = uVar9 + 1;
-  if ((*ppbVar2)[uVar13].m_numClientTreatments <= uVar9) goto code_r0x000140b9bf5c;
+  uVar8 = uVar8 + 1;
+  if ((*ppbVar2)[uVar12].m_numClientTreatments <= uVar8) goto code_r0x000140b9bf5c;
   goto LAB_140b9bdca;
 code_r0x000140b9bf5c:
-  uVar10 = (ulonglong)(int)uVar11;
+  uVar9 = (ulonglong)(int)uVar10;
 LAB_140b9bf5f:
-  uVar9 = (int)uVar13 + 1;
-  uVar13 = (ulonglong)uVar9;
-  if (*local_1a8 <= uVar9) goto LAB_140b9bf70;
+  uVar8 = (int)uVar12 + 1;
+  uVar12 = (ulonglong)uVar8;
+  if (*local_1a8 <= uVar8) goto LAB_140b9bf70;
   goto LAB_140b9bda5;
 }
 
@@ -577,7 +580,7 @@ LAB_140b9bf5f:
 
 void __thiscall
 Online_AB_Testing::SetLUIDataModelFromPayload
-          (Online_AB_Testing *this,int param_1,bdJSONDeserializer *param_2)
+          (Online_AB_Testing *this,int controllerIndex,bdJSONDeserializer *payload)
 
 {
   char *pcVar1;
@@ -586,8 +589,8 @@ Online_AB_Testing::SetLUIDataModelFromPayload
   bool bVar4;
   ushort uVar5;
   longlong lVar6;
-  uint uVar7;
-  longlong lVar8;
+  uint index;
+  longlong lVar7;
   undefined1 auStack_188 [32];
   bool local_168 [4];
   float local_164;
@@ -605,24 +608,24 @@ Online_AB_Testing::SetLUIDataModelFromPayload
   local_f8 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStack_188;
   bVar3 = true;
-  local_f0 = param_2;
+  local_f0 = payload;
   bdJSONDeserializer::bdJSONDeserializer(&local_118);
   bdJSONDeserializer::bdJSONDeserializer(&local_138);
   bdJSONDeserializer::bdJSONDeserializer(&local_e8);
-  bVar4 = bdJSONDeserializer::getArray(param_2,"data",&local_118);
-  if ((bVar4) && (uVar7 = 0, local_118.m_count != 0)) {
+  bVar4 = bdJSONDeserializer::getArray(payload,"data",&local_118);
+  if ((bVar4) && (index = 0, local_118.m_count != 0)) {
     do {
-      bVar4 = bdJSONDeserializer::getElementByIndex(&local_118,uVar7,&local_138);
+      bVar4 = bdJSONDeserializer::getElementByIndex(&local_118,index,&local_138);
       if (bVar4) {
         if ((bVar3) && (bVar4 = bdJSONDeserializer::hasKey(&local_138,"key"), bVar4)) {
           bdJSONDeserializer::getString(&local_138,"key",local_c8,0x40);
           lVar6 = 0;
-          lVar8 = 10;
+          lVar7 = 10;
           do {
             pcVar2 = local_c8 + lVar6;
             pcVar1 = "abtesting" + lVar6;
             lVar6 = lVar6 + 1;
-            if (lVar8 == 0) break;
+            if (lVar7 == 0) break;
             if (*pcVar2 != *pcVar1) {
               bVar4 = bdJSONDeserializer::hasKey(&local_138,"value");
               if (bVar4) {
@@ -635,7 +638,7 @@ Online_AB_Testing::SetLUIDataModelFromPayload
                 local_158.m_parsed = local_e8.m_parsed;
                 local_158._26_2_ = local_e8._26_2_;
                 local_158.m_count = local_e8.m_count;
-                uVar5 = LUI_Model_GetModelForController(param_1);
+                uVar5 = LUI_Model_GetModelForController(controllerIndex);
                 uVar5 = LUI_Model_CreateModelFromPath(uVar5,local_c8);
                 bVar4 = bdJSONDeserializer::isString(&local_158);
                 if (bVar4) {
@@ -667,7 +670,7 @@ Online_AB_Testing::SetLUIDataModelFromPayload
               }
               goto LAB_140b9c384;
             }
-            lVar8 = lVar8 + -1;
+            lVar7 = lVar7 + -1;
           } while (*pcVar2 != '\0');
           Com_PrintError(0x19,
                          "SetLUIDataModelFromPayload() -  failed for controllerIndex %d. Trying to set a non abtesting LUI DataModel key %s\n"
@@ -676,13 +679,13 @@ Online_AB_Testing::SetLUIDataModelFromPayload
         bVar3 = false;
       }
 LAB_140b9c384:
-      uVar7 = uVar7 + 1;
-    } while (uVar7 < local_118.m_count);
+      index = index + 1;
+    } while (index < local_118.m_count);
   }
   bdJSONDeserializer::~bdJSONDeserializer(&local_e8);
   bdJSONDeserializer::~bdJSONDeserializer(&local_138);
   bdJSONDeserializer::~bdJSONDeserializer(&local_118);
-  bdJSONDeserializer::~bdJSONDeserializer(param_2);
+  bdJSONDeserializer::~bdJSONDeserializer(payload);
   return;
 }
 
@@ -694,7 +697,8 @@ LAB_140b9c384:
 
 void __thiscall
 Online_AB_Testing::setLUIDataModelFromValue
-          (Online_AB_Testing *this,int param_1,char *param_2,bdJSONDeserializer *param_3)
+          (Online_AB_Testing *this,int controllerIndex,char *key,bdJSONDeserializer *valueJsonObject
+          )
 
 {
   bool bVar1;
@@ -709,36 +713,36 @@ Online_AB_Testing::setLUIDataModelFromValue
   local_74[1] = -NAN;
   local_74[2] = -NAN;
   local_18 = __security_cookie ^ (ulonglong)auStack_98;
-  local_68 = param_3;
-  uVar2 = LUI_Model_GetModelForController(param_1);
-  uVar2 = LUI_Model_CreateModelFromPath(uVar2,param_2);
-  bVar1 = bdJSONDeserializer::isString(param_3);
+  local_68 = valueJsonObject;
+  uVar2 = LUI_Model_GetModelForController(controllerIndex);
+  uVar2 = LUI_Model_CreateModelFromPath(uVar2,key);
+  bVar1 = bdJSONDeserializer::isString(valueJsonObject);
   if (bVar1) {
-    bdJSONDeserializer::getString(param_3,local_58,0x40);
+    bdJSONDeserializer::getString(valueJsonObject,local_58,0x40);
     LUI_Model_SetString(uVar2,local_58);
   }
   else {
-    bVar1 = bdJSONDeserializer::isFloatingPoint(param_3);
+    bVar1 = bdJSONDeserializer::isFloatingPoint(valueJsonObject);
     if (bVar1) {
-      bdJSONDeserializer::getFloat32(param_3,local_74);
+      bdJSONDeserializer::getFloat32(valueJsonObject,local_74);
       LUI_Model_SetReal(uVar2,local_74[0]);
     }
     else {
-      bVar1 = bdJSONDeserializer::isNumber(param_3);
+      bVar1 = bdJSONDeserializer::isNumber(valueJsonObject);
       if (bVar1) {
-        bdJSONDeserializer::getInt32(param_3,(int *)local_74);
+        bdJSONDeserializer::getInt32(valueJsonObject,(int *)local_74);
         LUI_Model_SetInt(uVar2,(int)local_74[0]);
       }
       else {
-        bVar1 = bdJSONDeserializer::isBoolean(param_3);
+        bVar1 = bdJSONDeserializer::isBoolean(valueJsonObject);
         if (bVar1) {
-          bdJSONDeserializer::getBoolean(param_3,local_78);
+          bdJSONDeserializer::getBoolean(valueJsonObject,local_78);
           LUI_Model_SetBool(uVar2,local_78[0]);
         }
       }
     }
   }
-  bdJSONDeserializer::~bdJSONDeserializer(param_3);
+  bdJSONDeserializer::~bdJSONDeserializer(valueJsonObject);
   return;
 }
 
@@ -749,11 +753,11 @@ Online_AB_Testing::setLUIDataModelFromValue
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __thiscall
-Online_AB_Testing::SetDvarFromPayload(Online_AB_Testing *this,bdJSONDeserializer *param_1)
+Online_AB_Testing::SetDvarFromPayload(Online_AB_Testing *this,bdJSONDeserializer *payload)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint index;
   undefined1 auStack_108 [32];
   bdJSONDeserializer local_e8;
   bdJSONDeserializer local_c8;
@@ -765,15 +769,15 @@ Online_AB_Testing::SetDvarFromPayload(Online_AB_Testing *this,bdJSONDeserializer
   
   local_a8 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_108;
-  local_a0 = param_1;
+  local_a0 = payload;
   bdJSONDeserializer::bdJSONDeserializer(&local_c8);
   bdJSONDeserializer::bdJSONDeserializer(&local_e8);
-  bVar1 = bdJSONDeserializer::getArray(param_1,"data",&local_c8);
+  bVar1 = bdJSONDeserializer::getArray(payload,"data",&local_c8);
   if (bVar1) {
-    uVar2 = 0;
+    index = 0;
     if (local_c8.m_count != 0) {
       do {
-        bVar1 = bdJSONDeserializer::getElementByIndex(&local_c8,uVar2,&local_e8);
+        bVar1 = bdJSONDeserializer::getElementByIndex(&local_c8,index,&local_e8);
         if (bVar1) {
           bVar1 = bdJSONDeserializer::hasKey(&local_e8,"key");
           if (bVar1) {
@@ -785,51 +789,51 @@ Online_AB_Testing::SetDvarFromPayload(Online_AB_Testing *this,bdJSONDeserializer
             }
           }
         }
-        uVar2 = uVar2 + 1;
-      } while (uVar2 < local_c8.m_count);
+        index = index + 1;
+      } while (index < local_c8.m_count);
     }
   }
   bdJSONDeserializer::~bdJSONDeserializer(&local_e8);
   bdJSONDeserializer::~bdJSONDeserializer(&local_c8);
-  bdJSONDeserializer::~bdJSONDeserializer(param_1);
+  bdJSONDeserializer::~bdJSONDeserializer(payload);
   return;
 }
 
 
 // 140B9B3B0  LUI_CoD_LuaCall_CompletedABTestingEnrollment  (online/online_ab_testing.cpp:356)
 
-int __cdecl LUI_CoD_LuaCall_CompletedABTestingEnrollment(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_CompletedABTestingEnrollment(lua_State *luaVM)
 
 {
   int iVar1;
   int iVar2;
   float fVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   iVar2 = 1;
   if (iVar1 != 1) {
 LAB_140b9b3d9:
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: OnlineABTesting.CompletedABTestingEnrollment( <controllerIndex> )");
+    luaL_error(luaVM,"USAGE: OnlineABTesting.CompletedABTestingEnrollment( <controllerIndex> )");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) goto LAB_140b9b3d9;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 == 1) {
-    iVar1 = lua_isnumber(param_1,1);
+    iVar1 = lua_isnumber(luaVM,1);
     if (iVar1 != 0) {
-      fVar3 = lui_tonumber32(param_1,1);
-      lua_pushboolean(param_1,(uint)Online_AB_Testing::s_instance.m_enrollCompleted[(int)fVar3]);
+      fVar3 = lui_tonumber32(luaVM,1);
+      lua_pushboolean(luaVM,(uint)Online_AB_Testing::s_instance.m_enrollCompleted[(int)fVar3]);
       goto LAB_140b9b42a;
     }
   }
   iVar2 = 0;
 LAB_140b9b42a:
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < iVar2) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -839,11 +843,11 @@ LAB_140b9b42a:
 
 // 140B9B260  RegisterLuaFunctions  (online/online_ab_testing.cpp:377)
 
-void __thiscall Online_AB_Testing::RegisterLuaFunctions(Online_AB_Testing *this,lua_State *param_1)
+void __thiscall Online_AB_Testing::RegisterLuaFunctions(Online_AB_Testing *this,lua_State *luaVM)
 
 {
-  luaL_register(param_1,"OnlineABTesting",AAR_methods);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"OnlineABTesting",AAR_methods);
+  lua_settop(luaVM,-2);
   return;
 }
 

@@ -10,7 +10,7 @@
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl DB_LoadTimes_EndTimingAndPrint(char *param_1)
+void __cdecl DB_LoadTimes_EndTimingAndPrint(char *profileName)
 
 {
   uint uVar1;
@@ -22,10 +22,10 @@ void __cdecl DB_LoadTimes_EndTimingAndPrint(char *param_1)
   ulonglong uVar7;
   undefined7 extraout_var;
   longlong lVar8;
-  char *pcVar9;
-  double dVar10;
-  float fVar11;
-  float fVar12;
+  char *value;
+  double dVar9;
+  float fVar10;
+  float value_00;
   undefined1 auStackY_11d8 [32];
   DLogContext local_1198;
   undefined1 local_1038 [4096];
@@ -62,31 +62,31 @@ void __cdecl DB_LoadTimes_EndTimingAndPrint(char *param_1)
     uVar2 = rdtsc();
     lVar8 = (CONCAT44((int)(uVar7 >> 0x20),(int)uVar2) | uVar2 & 0xffffffff00000000) -
             s_loadTimes.beforeTicks;
-    dVar10 = (double)lVar8;
+    dVar9 = (double)lVar8;
     if (lVar8 < 0) {
-      dVar10 = dVar10 + 1.8446744073709552e+19;
+      dVar9 = dVar9 + 1.8446744073709552e+19;
     }
-    fVar12 = (float)(dVar10 * msecPerRawTimerTick);
-    if (0.1 <= fVar12) {
-      fVar11 = (float)(longlong)s_loadTimes.readSize;
+    value_00 = (float)(dVar9 * msecPerRawTimerTick);
+    if (0.1 <= value_00) {
+      fVar10 = (float)(longlong)s_loadTimes.readSize;
       if ((longlong)s_loadTimes.readSize < 0) {
-        fVar11 = fVar11 + 1.8446744e+19;
+        fVar10 = fVar10 + 1.8446744e+19;
       }
-      fVar11 = (0.0009536743 / fVar12) * fVar11;
+      fVar10 = (0.0009536743 / value_00) * fVar10;
       bVar4 = Sys_GetUsingPCHostHDDFolders();
-      pcVar9 = "Unknown";
+      value = "Unknown";
       iVar6 = GetConsoleType();
       if (iVar6 == 1) {
-        pcVar9 = "XB1";
+        value = "XB1";
       }
       else if (iVar6 == 2) {
-        pcVar9 = "XB1-S";
+        value = "XB1-S";
       }
       else if (iVar6 == 3) {
-        pcVar9 = "XB1-X";
+        value = "XB1-X";
       }
       else if (iVar6 == 4) {
-        pcVar9 = "XB1-X-Dev";
+        value = "XB1-X-Dev";
       }
       Com_Printf(0,"DB_LoadTimes: %s %s time: %.2f ms\n");
       Com_Printf(0,"DB_LoadTimes: %s %s size: %zu kb\n");
@@ -97,13 +97,13 @@ void __cdecl DB_LoadTimes_EndTimingAndPrint(char *param_1)
          (bVar5 = DLog_IsActive(), bVar5)) {
         bVar5 = DLog_BeginEvent(&local_1198,"loadtimes");
         local_1198.autoEndEvent = true;
-        if (((((bVar5) && (bVar5 = DLog_String(&local_1198,"step",param_1,false), bVar5)) &&
+        if (((((bVar5) && (bVar5 = DLog_String(&local_1198,"step",profileName,false), bVar5)) &&
              ((bVar5 = DLog_String(&local_1198,"map",s_loadTimes.mapName,false), bVar5 &&
-              ((bVar5 = DLog_Float32(&local_1198,"timems",fVar12), bVar5 &&
+              ((bVar5 = DLog_Float32(&local_1198,"timems",value_00), bVar5 &&
                (bVar5 = DLog_UInt64(&local_1198,"size",uVar7), bVar5)))))) &&
-            (bVar5 = DLog_Float32(&local_1198,"speed",fVar11), bVar5)) &&
+            (bVar5 = DLog_Float32(&local_1198,"speed",fVar10), bVar5)) &&
            (((bVar5 = DLog_String(&local_1198,"platform","xb3",false), bVar5 &&
-             (bVar5 = DLog_String(&local_1198,"plattype",pcVar9,false), bVar5)) &&
+             (bVar5 = DLog_String(&local_1198,"plattype",value,false), bVar5)) &&
             (bVar4 = DLog_Int32(&local_1198,"pchost",(uint)bVar4), bVar4)))) {
           DLog_RecordContext(&local_1198);
         }
@@ -117,10 +117,10 @@ void __cdecl DB_LoadTimes_EndTimingAndPrint(char *param_1)
 // 14048D240  DB_LoadTimes_BeginSPLevelLoad  (database/db_loadtimes.cpp:135)
 // global s_loadTimes 148d79cec HighGlobal LoadTimeState (4)
 
-void __cdecl DB_LoadTimes_BeginSPLevelLoad(char *param_1)
+void __cdecl DB_LoadTimes_BeginSPLevelLoad(char *mapName)
 
 {
-  Core_strcpy(s_loadTimes.mapName,0x104,param_1);
+  Core_strcpy(s_loadTimes.mapName,0x104,mapName);
   s_loadTimes.state = HardLevelLoadSP;
   return;
 }
@@ -129,10 +129,10 @@ void __cdecl DB_LoadTimes_BeginSPLevelLoad(char *param_1)
 // 14048D210  DB_LoadTimes_BeginMPLevelLoad  (database/db_loadtimes.cpp:142)
 // global s_loadTimes 148d79cec HighGlobal LoadTimeState (4)
 
-void __cdecl DB_LoadTimes_BeginMPLevelLoad(char *param_1)
+void __cdecl DB_LoadTimes_BeginMPLevelLoad(char *mapName)
 
 {
-  Core_strcpy(s_loadTimes.mapName,0x104,param_1);
+  Core_strcpy(s_loadTimes.mapName,0x104,mapName);
   s_loadTimes.state = LevelLoadMP;
   return;
 }
@@ -164,11 +164,11 @@ void __cdecl DB_LoadTimes_OnErrorCleanup(void)
 // global s_loadTimes 148d79cec HighGlobal LoadTimeState (4)
 // global s_loadTimes 148d79be0 HighGlobal ulong64 (8)
 
-void __cdecl DB_LoadTimes_OnFileRead(ulong64 param_1)
+void __cdecl DB_LoadTimes_OnFileRead(ulong64 size)
 
 {
   if ((s_loadTimes.state - FastfileLoadSP & 0xfffffff9) == 0) {
-    s_loadTimes.readSize = s_loadTimes.readSize + param_1;
+    s_loadTimes.readSize = s_loadTimes.readSize + size;
   }
   return;
 }
@@ -198,11 +198,11 @@ void __cdecl DB_LoadTimes_FastfileLoadStarted(void)
 // 14048D740  DB_LoadTimes_FastfileLoadFinished  (database/db_loadtimes.cpp:192)
 // global s_loadTimes 148d79cec HighGlobal LoadTimeState (4)
 
-void __cdecl DB_LoadTimes_FastfileLoadFinished(bool param_1)
+void __cdecl DB_LoadTimes_FastfileLoadFinished(bool success)
 
 {
   if (s_loadTimes.state == FastfileLoadSP) {
-    if (param_1) {
+    if (success) {
       DB_LoadTimes_EndTimingAndPrint("fastfilesp");
       s_loadTimes.state = DoneFastfileLoadSP;
       return;
@@ -273,11 +273,11 @@ void __cdecl DB_LoadTimes_StreamSyncStarted(void)
 // 14048D850  DB_LoadTimes_StreamSyncSPFinished  (database/db_loadtimes.cpp:245)
 // global s_loadTimes 148d79cec HighGlobal LoadTimeState (4)
 
-void __cdecl DB_LoadTimes_StreamSyncSPFinished(bool param_1)
+void __cdecl DB_LoadTimes_StreamSyncSPFinished(bool success)
 
 {
   if (s_loadTimes.state == StreamSyncSP) {
-    if (param_1) {
+    if (success) {
       DB_LoadTimes_EndTimingAndPrint("streamsyncsp");
     }
     s_loadTimes.state = Idle;
@@ -289,11 +289,11 @@ void __cdecl DB_LoadTimes_StreamSyncSPFinished(bool param_1)
 // 14048D810  DB_LoadTimes_StreamSyncMPFinished  (database/db_loadtimes.cpp:260)
 // global s_loadTimes 148d79cec HighGlobal LoadTimeState (4)
 
-void __cdecl DB_LoadTimes_StreamSyncMPFinished(bool param_1)
+void __cdecl DB_LoadTimes_StreamSyncMPFinished(bool success)
 
 {
   if (s_loadTimes.state == StreamSyncMP) {
-    if (param_1) {
+    if (success) {
       DB_LoadTimes_EndTimingAndPrint("streamsyncmp");
     }
     s_loadTimes.state = Idle;
@@ -304,10 +304,10 @@ void __cdecl DB_LoadTimes_StreamSyncMPFinished(bool param_1)
 
 // 14048C530  Core_strcpy<260>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<260>(char (*param_1) [260],char *param_2)
+void __cdecl Core_strcpy<260>(char (*dest) [260],char *src)
 
 {
-  Core_strcpy(*param_1,0x104,param_2);
+  Core_strcpy(*dest,0x104,src);
   return;
 }
 
@@ -320,9 +320,10 @@ void __cdecl Core_strcpy<260>(char (*param_1) [260],char *param_2)
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,char_*,char_const_*,float,char_const_*,unsigned___int64,char_const_*,float,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,int>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4,char *param_5,char *param_6,
-          char *param_7,float param_8,char *param_9,ulong64 param_10,char *param_11,float param_12,
-          char *param_13,char *param_14,char *param_15,char *param_16,char *param_17,int param_18)
+          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,char *<args_3>,
+          char *<args_4>,float <args_5>,char *<args_6>,ulong64 <args_7>,char *<args_8>,
+          float <args_9>,char *<args_10>,char *<args_11>,char *<args_12>,char *<args_13>,
+          char *<args_14>,int <args_15>)
 
 {
   bool bVar1;
@@ -340,25 +341,25 @@ DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,char_*,char_const_*
   
   uStack_48 = 0x14048cc67;
   local_58 = __security_cookie ^ (ulonglong)auStack_1208;
-  local_11e8 = param_6;
-  local_11e0 = param_11;
-  local_11d0 = param_13;
-  local_11d8 = param_14;
-  local_11c0 = param_15;
-  local_11c8 = param_16;
+  local_11e8 = <args_3>;
+  local_11e0 = <args_8>;
+  local_11d0 = <args_10>;
+  local_11d8 = <args_11>;
+  local_11c0 = <args_12>;
+  local_11c8 = <args_13>;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_String(&local_11b8,param_3,param_4,false), bVar1)) &&
-        ((bVar1 = DLog_String(&local_11b8,param_5,local_11e8,false), bVar1 &&
-         ((bVar1 = DLog_Float32(&local_11b8,param_7,param_8), bVar1 &&
-          (bVar1 = DLog_UInt64(&local_11b8,param_9,param_10), bVar1)))))) &&
-       ((bVar1 = DLog_Float32(&local_11b8,local_11e0,param_12), bVar1 &&
+    if ((((bVar1) && (bVar1 = DLog_String(&local_11b8,<args_0>,<args_1>,false), bVar1)) &&
+        ((bVar1 = DLog_String(&local_11b8,<args_2>,local_11e8,false), bVar1 &&
+         ((bVar1 = DLog_Float32(&local_11b8,<args_4>,<args_5>), bVar1 &&
+          (bVar1 = DLog_UInt64(&local_11b8,<args_6>,<args_7>), bVar1)))))) &&
+       ((bVar1 = DLog_Float32(&local_11b8,local_11e0,<args_9>), bVar1 &&
         ((((bVar1 = DLog_String(&local_11b8,local_11d0,local_11d8,false), bVar1 &&
            (bVar1 = DLog_String(&local_11b8,local_11c0,local_11c8,false), bVar1)) &&
-          (bVar1 = DLog_Int32(&local_11b8,param_17,param_18), bVar1)) &&
+          (bVar1 = DLog_Int32(&local_11b8,<args_14>,<args_15>), bVar1)) &&
          (bVar1 = DLog_RecordContext(&local_11b8), bVar1)))))) {
       return true;
     }
@@ -375,9 +376,10 @@ DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,char_*,char_const_*
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,char_const_*,char_const_*,char_*,char_const_*,float,char_const_*,unsigned___int64,char_const_*,float,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,int>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4,char *param_5,char *param_6,
-          char *param_7,float param_8,char *param_9,ulong64 param_10,char *param_11,float param_12,
-          char *param_13,char *param_14,char *param_15,char *param_16,char *param_17,int param_18)
+          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,char *<args_3>,
+          char *<args_4>,float <args_5>,char *<args_6>,ulong64 <args_7>,char *<args_8>,
+          float <args_9>,char *<args_10>,char *<args_11>,char *<args_12>,char *<args_13>,
+          char *<args_14>,int <args_15>)
 
 {
   bool bVar1;
@@ -395,25 +397,25 @@ DLog_RecordEvent<char_const_*,char_const_*,char_const_*,char_*,char_const_*,floa
   
   uStack_48 = 0x14048cf07;
   local_58 = __security_cookie ^ (ulonglong)auStack_1208;
-  local_11e8 = param_6;
-  local_11e0 = param_11;
-  local_11d0 = param_13;
-  local_11d8 = param_14;
-  local_11c0 = param_15;
-  local_11c8 = param_16;
+  local_11e8 = <args_3>;
+  local_11e0 = <args_8>;
+  local_11d0 = <args_10>;
+  local_11d8 = <args_11>;
+  local_11c0 = <args_12>;
+  local_11c8 = <args_13>;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_String(&local_11b8,param_3,param_4,false), bVar1)) &&
-        ((bVar1 = DLog_String(&local_11b8,param_5,local_11e8,false), bVar1 &&
-         ((bVar1 = DLog_Float32(&local_11b8,param_7,param_8), bVar1 &&
-          (bVar1 = DLog_UInt64(&local_11b8,param_9,param_10), bVar1)))))) &&
-       ((bVar1 = DLog_Float32(&local_11b8,local_11e0,param_12), bVar1 &&
+    if ((((bVar1) && (bVar1 = DLog_String(&local_11b8,<args_0>,<args_1>,false), bVar1)) &&
+        ((bVar1 = DLog_String(&local_11b8,<args_2>,local_11e8,false), bVar1 &&
+         ((bVar1 = DLog_Float32(&local_11b8,<args_4>,<args_5>), bVar1 &&
+          (bVar1 = DLog_UInt64(&local_11b8,<args_6>,<args_7>), bVar1)))))) &&
+       ((bVar1 = DLog_Float32(&local_11b8,local_11e0,<args_9>), bVar1 &&
         ((((bVar1 = DLog_String(&local_11b8,local_11d0,local_11d8,false), bVar1 &&
            (bVar1 = DLog_String(&local_11b8,local_11c0,local_11c8,false), bVar1)) &&
-          (bVar1 = DLog_Int32(&local_11b8,param_17,param_18), bVar1)) &&
+          (bVar1 = DLog_Int32(&local_11b8,<args_14>,<args_15>), bVar1)) &&
          (bVar1 = DLog_RecordContext(&local_11b8), bVar1)))))) {
       return true;
     }
@@ -426,19 +428,19 @@ DLog_RecordEvent<char_const_*,char_const_*,char_const_*,char_*,char_const_*,floa
 
 bool __cdecl
 DLog_Columns<float,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,int>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,char *param_5,
-          char *param_6,char *param_7,char *param_8,int param_9)
+          (DLogContext *context,char *name,float value,char *<args_0>,char *<args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,int <args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_Int32(param_1,param_8,param_9);
+        bVar1 = DLog_Int32(context,<args_4>,<args_5>);
         if (bVar1) {
           return true;
         }
@@ -453,24 +455,24 @@ DLog_Columns<float,char_const_*,char_const_*,char_const_*,char_const_*,char_cons
 
 bool __cdecl
 DLog_Columns<float,char_const_*,unsigned___int64,char_const_*,float,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,int>
-          (DLogContext *param_1,char *param_2,float param_3,char *param_4,ulong64 param_5,
-          char *param_6,float param_7,char *param_8,char *param_9,char *param_10,char *param_11,
-          char *param_12,int param_13)
+          (DLogContext *context,char *name,float value,char *<args_0>,ulong64 <args_1>,
+          char *<args_2>,float <args_3>,char *<args_4>,char *<args_5>,char *<args_6>,char *<args_7>,
+          char *<args_8>,int <args_9>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_Float32(param_1,param_2,param_3);
+  bVar1 = DLog_Float32(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_UInt64(param_1,param_4,param_5);
+    bVar1 = DLog_UInt64(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_String(param_1,param_8,param_9,false);
+        bVar1 = DLog_String(context,<args_4>,<args_5>,false);
         if (bVar1) {
-          bVar1 = DLog_String(param_1,param_10,param_11,false);
+          bVar1 = DLog_String(context,<args_6>,<args_7>,false);
           if (bVar1) {
-            bVar1 = DLog_Int32(param_1,param_12,param_13);
+            bVar1 = DLog_Int32(context,<args_8>,<args_9>);
             if (bVar1) {
               return true;
             }
@@ -487,26 +489,26 @@ DLog_Columns<float,char_const_*,unsigned___int64,char_const_*,float,char_const_*
 
 bool __cdecl
 DLog_Columns<char_*,char_const_*,float,char_const_*,unsigned___int64,char_const_*,float,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,int>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,float param_5,
-          char *param_6,ulong64 param_7,char *param_8,float param_9,char *param_10,char *param_11,
-          char *param_12,char *param_13,char *param_14,int param_15)
+          (DLogContext *context,char *name,char *value,char *<args_0>,float <args_1>,char *<args_2>,
+          ulong64 <args_3>,char *<args_4>,float <args_5>,char *<args_6>,char *<args_7>,
+          char *<args_8>,char *<args_9>,char *<args_10>,int <args_11>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_UInt64(param_1,param_6,param_7);
+      bVar1 = DLog_UInt64(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_Float32(param_1,param_8,param_9);
+        bVar1 = DLog_Float32(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_String(param_1,param_10,param_11,false);
+          bVar1 = DLog_String(context,<args_6>,<args_7>,false);
           if (bVar1) {
-            bVar1 = DLog_String(param_1,param_12,param_13,false);
+            bVar1 = DLog_String(context,<args_8>,<args_9>,false);
             if (bVar1) {
-              bVar1 = DLog_Int32(param_1,param_14,param_15);
+              bVar1 = DLog_Int32(context,<args_10>,<args_11>);
               if (bVar1) {
                 return true;
               }
@@ -524,14 +526,14 @@ DLog_Columns<char_*,char_const_*,float,char_const_*,unsigned___int64,char_const_
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,int>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,int param_5)
+          (DLogContext *context,char *name,char *value,char *<args_0>,int <args_1>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_Int32(param_1,param_4,param_5);
+    bVar1 = DLog_Int32(context,<args_0>,<args_1>);
     if (bVar1) {
       return true;
     }
@@ -544,28 +546,29 @@ DLog_Columns<char_const_*,char_const_*,int>
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,char_*,char_const_*,float,char_const_*,unsigned___int64,char_const_*,float,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,int>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,float param_7,char *param_8,ulong64 param_9,char *param_10,float param_11,
-          char *param_12,char *param_13,char *param_14,char *param_15,char *param_16,int param_17)
+          (DLogContext *context,char *name,char *value,char *<args_0>,char *<args_1>,char *<args_2>,
+          float <args_3>,char *<args_4>,ulong64 <args_5>,char *<args_6>,float <args_7>,
+          char *<args_8>,char *<args_9>,char *<args_10>,char *<args_11>,char *<args_12>,
+          int <args_13>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_Float32(param_1,param_6,param_7);
+      bVar1 = DLog_Float32(context,<args_2>,<args_3>);
       if (bVar1) {
-        bVar1 = DLog_UInt64(param_1,param_8,param_9);
+        bVar1 = DLog_UInt64(context,<args_4>,<args_5>);
         if (bVar1) {
-          bVar1 = DLog_Float32(param_1,param_10,param_11);
+          bVar1 = DLog_Float32(context,<args_6>,<args_7>);
           if (bVar1) {
-            bVar1 = DLog_String(param_1,param_12,param_13,false);
+            bVar1 = DLog_String(context,<args_8>,<args_9>,false);
             if (bVar1) {
-              bVar1 = DLog_String(param_1,param_14,param_15,false);
+              bVar1 = DLog_String(context,<args_10>,<args_11>,false);
               if (bVar1) {
-                bVar1 = DLog_Int32(param_1,param_16,param_17);
+                bVar1 = DLog_Int32(context,<args_12>,<args_13>);
                 if (bVar1) {
                   return true;
                 }
@@ -584,17 +587,17 @@ DLog_Columns<char_const_*,char_const_*,char_*,char_const_*,float,char_const_*,un
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,char_const_*,char_const_*,int>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,int param_7)
+          (DLogContext *context,char *name,char *value,char *<args_0>,char *<args_1>,char *<args_2>,
+          int <args_3>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_Int32(param_1,param_6,param_7);
+      bVar1 = DLog_Int32(context,<args_2>,<args_3>);
       if (bVar1) {
         return true;
       }
@@ -608,21 +611,21 @@ DLog_Columns<char_const_*,char_const_*,char_const_*,char_const_*,int>
 
 bool __cdecl
 DLog_Columns<unsigned___int64,char_const_*,float,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,int>
-          (DLogContext *param_1,char *param_2,ulong64 param_3,char *param_4,float param_5,
-          char *param_6,char *param_7,char *param_8,char *param_9,char *param_10,int param_11)
+          (DLogContext *context,char *name,ulong64 value,char *<args_0>,float <args_1>,
+          char *<args_2>,char *<args_3>,char *<args_4>,char *<args_5>,char *<args_6>,int <args_7>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_UInt64(param_1,param_2,param_3);
+  bVar1 = DLog_UInt64(context,name,value);
   if (bVar1) {
-    bVar1 = DLog_Float32(param_1,param_4,param_5);
+    bVar1 = DLog_Float32(context,<args_0>,<args_1>);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_String(param_1,param_8,param_9,false);
+        bVar1 = DLog_String(context,<args_4>,<args_5>,false);
         if (bVar1) {
-          bVar1 = DLog_Int32(param_1,param_10,param_11);
+          bVar1 = DLog_Int32(context,<args_6>,<args_7>);
           if (bVar1) {
             return true;
           }
@@ -638,31 +641,31 @@ DLog_Columns<unsigned___int64,char_const_*,float,char_const_*,char_const_*,char_
 
 bool __cdecl
 DLog_Event<char_const_*,char_const_*,char_const_*,char_*,char_const_*,float,char_const_*,unsigned___int64,char_const_*,float,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,int>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,char *param_7,float param_8,char *param_9,ulong64 param_10,char *param_11,
-          float param_12,char *param_13,char *param_14,char *param_15,char *param_16,char *param_17,
-          int param_18)
+          (DLogContext *context,char *name,char *<args_0>,char *<args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,float <args_5>,char *<args_6>,ulong64 <args_7>,
+          char *<args_8>,float <args_9>,char *<args_10>,char *<args_11>,char *<args_12>,
+          char *<args_13>,char *<args_14>,int <args_15>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((((bVar1) && (bVar1 = DLog_String(param_1,param_3,param_4,false), bVar1)) &&
-          (bVar1 = DLog_String(param_1,param_5,param_6,false), bVar1)) &&
-         ((bVar1 = DLog_Float32(param_1,param_7,param_8), bVar1 &&
-          (bVar1 = DLog_UInt64(param_1,param_9,param_10), bVar1)))) &&
-        ((bVar1 = DLog_Float32(param_1,param_11,param_12), bVar1 &&
-         ((bVar1 = DLog_String(param_1,param_13,param_14,false), bVar1 &&
-          (bVar1 = DLog_String(param_1,param_15,param_16,false), bVar1)))))) &&
-       (bVar1 = DLog_Int32(param_1,param_17,param_18), bVar1)) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((((bVar1) && (bVar1 = DLog_String(context,<args_0>,<args_1>,false), bVar1)) &&
+          (bVar1 = DLog_String(context,<args_2>,<args_3>,false), bVar1)) &&
+         ((bVar1 = DLog_Float32(context,<args_4>,<args_5>), bVar1 &&
+          (bVar1 = DLog_UInt64(context,<args_6>,<args_7>), bVar1)))) &&
+        ((bVar1 = DLog_Float32(context,<args_8>,<args_9>), bVar1 &&
+         ((bVar1 = DLog_String(context,<args_10>,<args_11>,false), bVar1 &&
+          (bVar1 = DLog_String(context,<args_12>,<args_13>,false), bVar1)))))) &&
+       (bVar1 = DLog_Int32(context,<args_14>,<args_15>), bVar1)) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }

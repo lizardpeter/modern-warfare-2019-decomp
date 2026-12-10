@@ -17,7 +17,7 @@ void __thiscall MPSCQueue<XZoneHandleUnique,1024>::Init(MPSCQueue<XZoneHandleUni
 
 void __thiscall
 MPSCQueue<XZoneHandleUnique,1024>::Push
-          (MPSCQueue<XZoneHandleUnique,1024> *this,XZoneHandleUnique *param_1)
+          (MPSCQueue<XZoneHandleUnique,1024> *this,XZoneHandleUnique *item)
 
 {
   long *plVar1;
@@ -37,7 +37,7 @@ MPSCQueue<XZoneHandleUnique,1024>::Push
   UNLOCK();
   if (uVar2 - this->m_readPtr < 0x400) {
     plVar1 = &this->m_writePtr;
-    this->m_items[uVar2 & 0x3ff].field0_0x0._s_0 = (XZoneHandleUnique_u_0_s_0)param_1->field0_0x0;
+    this->m_items[uVar2 & 0x3ff].field0_0x0._s_0 = (XZoneHandleUnique_u_0_s_0)item->field0_0x0;
     do {
       if (((ulonglong)plVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -109,13 +109,13 @@ bool __thiscall MPSCQueue<XZoneHandleUnique,1024>::Empty(MPSCQueue<XZoneHandleUn
 
 void __cdecl
 R_CreateGfxWrappedBuffer<GfxWrappedBuffer>
-          (GfxWrappedBuffer *param_1,GfxWrappedBufferType param_2,int param_3,uint param_4,
-          ushort param_5,D3D12_RESOURCE_STATES param_6,void *param_7,char *param_8)
+          (GfxWrappedBuffer *buffer,GfxWrappedBufferType bufferType,int elemSize,uint numElems,
+          ushort flags,D3D12_RESOURCE_STATES initialState,void *initialData,char *debugInfo)
 
 {
   R_CreateGfxWrappedBuffer
-            (param_1,param_2,param_3,param_4,GFX_DATA_FORMAT_R32_UINT,param_5,param_6,(uchar **)0x0,
-             param_7,param_8);
+            (buffer,bufferType,elemSize,numElems,GFX_DATA_FORMAT_R32_UINT,flags,initialState,
+             (uchar **)0x0,initialData,debugInfo);
   return;
 }
 
@@ -123,18 +123,17 @@ R_CreateGfxWrappedBuffer<GfxWrappedBuffer>
 // 140ABBF60  R_GetWrappedBufferData<GfxStaticLightGridVolumesBlockPacking>  (gfx_d3d/r_buffers.h:203)
 
 GfxStaticLightGridVolumesBlockPacking * __cdecl
-R_GetWrappedBufferData<GfxStaticLightGridVolumesBlockPacking>(GfxWrappedBuffer *param_1)
+R_GetWrappedBufferData<GfxStaticLightGridVolumesBlockPacking>(GfxWrappedBuffer *buffer)
 
 {
-  return param_1->data;
+  return buffer->data;
 }
 
 
 // 140AC59D0  setBits  (qcommon/bitarray.h:314)
 
 void __thiscall
-bitarray_base<bitarray<512>_>::setBits
-          (bitarray_base<bitarray<512>_> *this,uint param_1,uint param_2)
+bitarray_base<bitarray<512>_>::setBits(bitarray_base<bitarray<512>_> *this,uint pos,uint count)
 
 {
   ulonglong uVar1;
@@ -144,20 +143,20 @@ bitarray_base<bitarray<512>_>::setBits
   uint uVar5;
   uint uVar6;
   
-  if (0x1ff < param_1) {
+  if (0x1ff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x13b,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  if (param_2 != 0) {
+  if (count != 0) {
     uVar4 = 0x200;
-    if (param_1 + param_2 < 0x200) {
-      uVar4 = param_1 + param_2;
+    if (pos + count < 0x200) {
+      uVar4 = pos + count;
     }
-    uVar6 = param_1 >> 5;
+    uVar6 = pos >> 5;
     uVar1 = (ulonglong)uVar6;
-    uVar2 = 0xffffffff >> ((byte)param_1 & 0x1f);
+    uVar2 = 0xffffffff >> ((byte)pos & 0x1f);
     uVar5 = uVar4 - 1 >> 5;
     uVar4 = -1 << (0x1f - ((byte)(uVar4 - 1) & 0x1f) & 0x1f);
     if (uVar6 == uVar5) {
@@ -183,7 +182,7 @@ bitarray_base<bitarray<512>_>::setBits
 // 140AC5B10  setBits  (qcommon/bitarray.h:314)
 
 void __thiscall
-bitarray_base<bitarray<64>_>::setBits(bitarray_base<bitarray<64>_> *this,uint param_1,uint param_2)
+bitarray_base<bitarray<64>_>::setBits(bitarray_base<bitarray<64>_> *this,uint pos,uint count)
 
 {
   ulonglong uVar1;
@@ -193,20 +192,20 @@ bitarray_base<bitarray<64>_>::setBits(bitarray_base<bitarray<64>_> *this,uint pa
   uint uVar5;
   uint uVar6;
   
-  if (0x3f < param_1) {
+  if (0x3f < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x13b,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  if (param_2 != 0) {
+  if (count != 0) {
     uVar4 = 0x40;
-    if (param_1 + param_2 < 0x40) {
-      uVar4 = param_1 + param_2;
+    if (pos + count < 0x40) {
+      uVar4 = pos + count;
     }
-    uVar6 = param_1 >> 5;
+    uVar6 = pos >> 5;
     uVar1 = (ulonglong)uVar6;
-    uVar2 = 0xffffffff >> ((byte)param_1 & 0x1f);
+    uVar2 = 0xffffffff >> ((byte)pos & 0x1f);
     uVar5 = uVar4 - 1 >> 5;
     uVar4 = -1 << (0x1f - ((byte)(uVar4 - 1) & 0x1f) & 0x1f);
     if (uVar6 == uVar5) {
@@ -372,8 +371,7 @@ void __thiscall GfxLightGridVolumeAtlas::Init(GfxLightGridVolumeAtlas *this)
 // 140AC5890  resetBits  (qcommon/bitarray.h:350)
 
 void __thiscall
-bitarray_base<bitarray<512>_>::resetBits
-          (bitarray_base<bitarray<512>_> *this,uint param_1,uint param_2)
+bitarray_base<bitarray<512>_>::resetBits(bitarray_base<bitarray<512>_> *this,uint pos,uint count)
 
 {
   ulonglong uVar1;
@@ -383,20 +381,20 @@ bitarray_base<bitarray<512>_>::resetBits
   uint uVar5;
   uint uVar6;
   
-  if (0x1ff < param_1) {
+  if (0x1ff < pos) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x15f,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
-  if (param_2 != 0) {
+  if (count != 0) {
     uVar2 = 0x200;
-    if (param_1 + param_2 < 0x200) {
-      uVar2 = param_1 + param_2;
+    if (pos + count < 0x200) {
+      uVar2 = pos + count;
     }
-    uVar6 = param_1 >> 5;
+    uVar6 = pos >> 5;
     uVar1 = (ulonglong)uVar6;
-    uVar3 = 0xffffffff >> ((byte)param_1 & 0x1f);
+    uVar3 = 0xffffffff >> ((byte)pos & 0x1f);
     uVar5 = uVar2 - 1 >> 5;
     uVar2 = -1 << (0x1f - ((byte)(uVar2 - 1) & 0x1f) & 0x1f);
     if (uVar6 == uVar5) {
@@ -427,27 +425,27 @@ bitarray_base<bitarray<512>_>::resetBits
 void __thiscall GfxLightGridVolumeAtlas::Shutdown(GfxLightGridVolumeAtlas *this)
 
 {
-  GfxImage *pGVar1;
-  bool bVar2;
+  GfxImage *image;
+  bool bVar1;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
   
-  uVar4 = 0;
+  uVar3 = 0;
   do {
-    uVar3 = 0;
+    uVar2 = 0;
     do {
-      pGVar1 = this->m_atlasState[(int)uVar4].m_texture + (int)uVar3;
-      bVar2 = Image_IsReleased(pGVar1);
-      if (!bVar2) {
-        Image_Release(pGVar1);
+      image = this->m_atlasState[(int)uVar3].m_texture + (int)uVar2;
+      bVar1 = Image_IsReleased(image);
+      if (!bVar1) {
+        Image_Release(image);
       }
-      uVar3 = uVar3 + 1;
-    } while (uVar3 < 2);
-    R_ShutdownGfxWrappedBuffer(&this->m_atlasState[(int)uVar4].m_lgvTransformParams);
-    R_ShutdownGfxWrappedBuffer(&this->m_atlasState[(int)uVar4].m_lgvPackingParams);
-    R_ShutdownGfxWrappedBuffer(this->m_packingBuffer + (int)uVar4);
-    uVar4 = uVar4 + 1;
-  } while (uVar4 < 2);
+      uVar2 = uVar2 + 1;
+    } while (uVar2 < 2);
+    R_ShutdownGfxWrappedBuffer(&this->m_atlasState[(int)uVar3].m_lgvTransformParams);
+    R_ShutdownGfxWrappedBuffer(&this->m_atlasState[(int)uVar3].m_lgvPackingParams);
+    R_ShutdownGfxWrappedBuffer(this->m_packingBuffer + (int)uVar3);
+    uVar3 = uVar3 + 1;
+  } while (uVar3 < 2);
   return;
 }
 
@@ -460,7 +458,7 @@ void __thiscall GfxLightGridVolumeAtlas::Shutdown(GfxLightGridVolumeAtlas *this)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __thiscall
-GfxLightGridVolumeAtlas::InitAtlasState(GfxLightGridVolumeAtlas *this,AtlasState *param_1)
+GfxLightGridVolumeAtlas::InitAtlasState(GfxLightGridVolumeAtlas *this,AtlasState *state)
 
 {
   uint uVar1;
@@ -473,30 +471,29 @@ GfxLightGridVolumeAtlas::InitAtlasState(GfxLightGridVolumeAtlas *this,AtlasState
   local_18 = __security_cookie ^ (ulonglong)auStack_58;
   uVar1 = 0;
   do {
-    Image_AllocInPlace(param_1->m_texture + (int)uVar1,"$lgv_set",IMG_CATEGORY_LIGHTMAP,TS_FUNCTION)
-    ;
+    Image_AllocInPlace(state->m_texture + (int)uVar1,"$lgv_set",IMG_CATEGORY_LIGHTMAP,TS_FUNCTION);
     uVar1 = uVar1 + 1;
   } while (uVar1 < 2);
-  memset(param_1->m_packing,0xff,0x6000);
-  (param_1->m_textureAllocator).m_numUnits = 0;
+  memset(state->m_packing,0xff,0x6000);
+  (state->m_textureAllocator).m_numUnits = 0;
   bitarray_base<bitarray<512>_>::resetBits
-            ((bitarray_base<bitarray<512>_> *)&param_1->m_textureAllocator,0,0);
-  (param_1->m_textureAllocator).m_numPartialAllocSlices = 0;
-  memset((param_1->m_textureAllocator).m_partialSliceIndex,0xff,0x800);
-  (param_1->m_paramsAllocator).m_numRanges = 1;
-  (param_1->m_paramsAllocator).m_ranges[0] = (Range)0x0;
-  param_1->m_depth = 0;
-  param_1->m_numVolumes = 0;
-  param_1->m_textureMem = (uchar *)0x0;
-  param_1->m_textureMemSize = 0;
-  (param_1->m_texturePageRange).firstPageID = 0xffffffff;
-  (param_1->m_texturePageRange).lastPageID = 0xffffffff;
+            ((bitarray_base<bitarray<512>_> *)&state->m_textureAllocator,0,0);
+  (state->m_textureAllocator).m_numPartialAllocSlices = 0;
+  memset((state->m_textureAllocator).m_partialSliceIndex,0xff,0x800);
+  (state->m_paramsAllocator).m_numRanges = 1;
+  (state->m_paramsAllocator).m_ranges[0] = (Range)0x0;
+  state->m_depth = 0;
+  state->m_numVolumes = 0;
+  state->m_textureMem = (uchar *)0x0;
+  state->m_textureMemSize = 0;
+  (state->m_texturePageRange).firstPageID = 0xffffffff;
+  (state->m_texturePageRange).lastPageID = 0xffffffff;
   local_30.mUpdateID = 0;
   local_30.mPages.pages[0] = 0;
   local_30.mPages.pages[1] = 0;
   local_30.mCookie = 0xc0c0beef;
   local_30._20_4_ = 0;
-  StreamerMemLoan::operator=(&param_1->m_streamerMemLoan,&local_30);
+  StreamerMemLoan::operator=(&state->m_streamerMemLoan,&local_30);
   StreamerMemLoan::~StreamerMemLoan(&local_30);
   return;
 }
@@ -524,35 +521,35 @@ GfxLightGridVolumeAtlas::InitAtlasState(GfxLightGridVolumeAtlas *this,AtlasState
 
 void __thiscall
 GfxLightGridVolumeAtlas::Update
-          (GfxLightGridVolumeAtlas *this,GfxBackEndData *param_1,ComputeCmdBufState *param_2)
+          (GfxLightGridVolumeAtlas *this,GfxBackEndData *data,ComputeCmdBufState *state)
 
 {
-  GfxImage *pGVar1;
-  uchar *puVar2;
-  bool bVar3;
-  int iVar4;
-  bitarray<1536> *pbVar5;
-  uint uVar6;
-  State SVar7;
+  GfxImage *image;
+  uchar *puVar1;
+  bool bVar2;
+  int iVar3;
+  bitarray<1536> *pbVar4;
+  uint uVar5;
+  State SVar6;
   undefined1 auStackY_98 [32];
   Mem_PageRange local_68;
   StreamerMemLoan local_60;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
-  bVar3 = Sys_IsBackendOwnerThread();
-  if (!bVar3) {
+  bVar2 = Sys_IsBackendOwnerThread();
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x1c7,ASSERT_TYPE_ASSERT,"(Sys_IsBackendOwnerThread())","%s");
   }
   ProcessRemovedBlocks(this);
-  SVar7 = this->m_state;
-  if (SVar7 == IDLE) {
-    bVar3 = ShouldDefragment(this);
-    if (bVar3) {
-      bVar3 = Sys_IsBackendOwnerThread();
-      if (!bVar3) {
+  SVar6 = this->m_state;
+  if (SVar6 == IDLE) {
+    bVar2 = ShouldDefragment(this);
+    if (bVar2) {
+      bVar2 = Sys_IsBackendOwnerThread();
+      if (!bVar2) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                            ,0x2c5,ASSERT_TYPE_ASSERT,"(Sys_IsBackendOwnerThread())","%s");
@@ -562,13 +559,13 @@ GfxLightGridVolumeAtlas::Update
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                            ,0x2c7,ASSERT_TYPE_ASSERT,"(m_state == State::IDLE)","%s");
       }
-      pbVar5 = &this->m_lgvBlocksUsed;
-      uVar6 = 0;
+      pbVar4 = &this->m_lgvBlocksUsed;
+      uVar5 = 0;
       do {
-        if (pbVar5->array[0] != 0) {
+        if (pbVar4->array[0] != 0) {
           PrepareForCopy(this,this->m_atlasState + (1 - this->m_activeAtlasState));
           PrepareCopyDestAndFlush
-                    (this,param_2,this->m_atlasState + (1 - this->m_activeAtlasState),false);
+                    (this,state,this->m_atlasState + (1 - this->m_activeAtlasState),false);
           ScheduleCopies(this,this->m_lgvBlocks,&this->m_lgvBlocksUsed,
                          this->m_atlasState + this->m_activeAtlasState,
                          this->m_atlasState + (1 - this->m_activeAtlasState));
@@ -578,15 +575,15 @@ GfxLightGridVolumeAtlas::Update
           this->m_numWaitFrames = 0;
           break;
         }
-        uVar6 = uVar6 + 1;
-        pbVar5 = (bitarray<1536> *)(pbVar5->array + 1);
-      } while (uVar6 < 0x30);
+        uVar5 = uVar5 + 1;
+        pbVar4 = (bitarray<1536> *)(pbVar4->array + 1);
+      } while (uVar5 < 0x30);
     }
   }
-  else if (SVar7 == WAITING_FOR_COPIES) {
+  else if (SVar6 == WAITING_FOR_COPIES) {
     if (this->m_copyingFence != 0) {
       if (this->m_flipTexturePending == false) {
-        SVar7 = IDLE;
+        SVar6 = IDLE;
       }
       else {
         if (this->m_numWaitFrames != 0) {
@@ -594,16 +591,16 @@ GfxLightGridVolumeAtlas::Update
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                              ,0x1ef,ASSERT_TYPE_ASSERT,"(m_numWaitFrames == 0)","%s");
         }
-        SVar7 = WAITING_FOR_TEXTURE_FREE;
+        SVar6 = WAITING_FOR_TEXTURE_FREE;
         this->m_numWaitFrames = this->m_numWaitFrames + 1;
         this->m_activeAtlasState = 1 - this->m_activeAtlasState;
       }
-      this->m_state = SVar7;
-      UpdatePackingBuffer(this,param_2);
-      PostCopy(this,param_2,this->m_atlasState + this->m_activeAtlasState);
+      this->m_state = SVar6;
+      UpdatePackingBuffer(this,state);
+      PostCopy(this,state,this->m_atlasState + this->m_activeAtlasState);
     }
   }
-  else if (SVar7 == WAITING_FOR_TEXTURE_FREE) {
+  else if (SVar6 == WAITING_FOR_TEXTURE_FREE) {
     if (this->m_flipTexturePending == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
@@ -611,47 +608,47 @@ GfxLightGridVolumeAtlas::Update
     }
     this->m_numWaitFrames = this->m_numWaitFrames + 1;
     if (2 < (uint)this->m_numWaitFrames) {
-      iVar4 = 1 - this->m_activeAtlasState;
-      uVar6 = 0;
+      iVar3 = 1 - this->m_activeAtlasState;
+      uVar5 = 0;
       do {
-        pGVar1 = this->m_atlasState[iVar4].m_texture + (int)uVar6;
-        bVar3 = Image_IsReleased(pGVar1);
-        if (!bVar3) {
-          Image_Release(pGVar1);
+        image = this->m_atlasState[iVar3].m_texture + (int)uVar5;
+        bVar2 = Image_IsReleased(image);
+        if (!bVar2) {
+          Image_Release(image);
         }
-        uVar6 = uVar6 + 1;
-      } while (uVar6 < 2);
-      R_ShutdownGfxWrappedBuffer(&this->m_atlasState[iVar4].m_lgvTransformParams);
-      R_ShutdownGfxWrappedBuffer(&this->m_atlasState[iVar4].m_lgvPackingParams);
-      if (this->m_atlasState[iVar4].m_textureMem != (uchar *)0x0) {
-        if (this->m_atlasState[iVar4].m_textureMemSize == 0) {
+        uVar5 = uVar5 + 1;
+      } while (uVar5 < 2);
+      R_ShutdownGfxWrappedBuffer(&this->m_atlasState[iVar3].m_lgvTransformParams);
+      R_ShutdownGfxWrappedBuffer(&this->m_atlasState[iVar3].m_lgvPackingParams);
+      if (this->m_atlasState[iVar3].m_textureMem != (uchar *)0x0) {
+        if (this->m_atlasState[iVar3].m_textureMemSize == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                              ,0x361,ASSERT_TYPE_ASSERT,"(prevAtlasState.m_textureMemSize != 0)","%s"
                             );
         }
-        local_68 = this->m_atlasState[iVar4].m_texturePageRange;
-        puVar2 = this->m_atlasState[iVar4].m_textureMem;
+        local_68 = this->m_atlasState[iVar3].m_texturePageRange;
+        puVar1 = this->m_atlasState[iVar3].m_textureMem;
         Mem_Paged_DecommitMemoryPartial
-                  (&local_60,puVar2,puVar2 + this->m_atlasState[iVar4].m_textureMemSize,puVar2,
+                  (&local_60,puVar1,puVar1 + this->m_atlasState[iVar3].m_textureMemSize,puVar1,
                    &local_68);
         StreamerMemLoan::~StreamerMemLoan(&local_60);
         LOCK();
         s_lightgridCommitTotal =
-             s_lightgridCommitTotal - (int)this->m_atlasState[iVar4].m_textureMemSize;
+             s_lightgridCommitTotal - (int)this->m_atlasState[iVar3].m_textureMemSize;
         UNLOCK();
       }
-      this->m_atlasState[iVar4].m_texturePageRange.firstPageID = 0xffffffff;
-      this->m_atlasState[iVar4].m_texturePageRange.lastPageID = 0xffffffff;
-      this->m_atlasState[iVar4].m_textureMem = (uchar *)0x0;
-      this->m_atlasState[iVar4].m_textureMemSize = 0;
+      this->m_atlasState[iVar3].m_texturePageRange.firstPageID = 0xffffffff;
+      this->m_atlasState[iVar3].m_texturePageRange.lastPageID = 0xffffffff;
+      this->m_atlasState[iVar3].m_textureMem = (uchar *)0x0;
+      this->m_atlasState[iVar3].m_textureMemSize = 0;
       this->m_state = IDLE;
       this->m_flipTexturePending = false;
     }
   }
-  uVar6 = param_1->lightGridVolumesAtlasIndex - 1 & 1;
-  this->m_renderAtlasState[uVar6] = this->m_activeAtlasState;
-  this->m_renderPackingBuffer[uVar6] = this->m_activePackingBuffer;
+  uVar5 = data->lightGridVolumesAtlasIndex - 1 & 1;
+  this->m_renderAtlasState[uVar5] = this->m_activeAtlasState;
+  this->m_renderPackingBuffer[uVar5] = this->m_activePackingBuffer;
   return;
 }
 
@@ -673,7 +670,7 @@ GfxLightGridVolumeAtlas::Update
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __thiscall
-GfxLightGridVolumeAtlas::UpdateIdle(GfxLightGridVolumeAtlas *this,ComputeCmdBufState *param_1)
+GfxLightGridVolumeAtlas::UpdateIdle(GfxLightGridVolumeAtlas *this,ComputeCmdBufState *state)
 
 {
   bool bVar1;
@@ -703,7 +700,7 @@ GfxLightGridVolumeAtlas::UpdateIdle(GfxLightGridVolumeAtlas *this,ComputeCmdBufS
       }
     }
     PrepareForCopy(this,this->m_atlasState + (1 - this->m_activeAtlasState));
-    PrepareCopyDestAndFlush(this,param_1,this->m_atlasState + (1 - this->m_activeAtlasState),false);
+    PrepareCopyDestAndFlush(this,state,this->m_atlasState + (1 - this->m_activeAtlasState),false);
     ScheduleCopies(this,this->m_lgvBlocks,&this->m_lgvBlocksUsed,
                    this->m_atlasState + this->m_activeAtlasState,
                    this->m_atlasState + (1 - this->m_activeAtlasState));
@@ -733,7 +730,7 @@ GfxLightGridVolumeAtlas::UpdateIdle(GfxLightGridVolumeAtlas *this,ComputeCmdBufS
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __thiscall
-GfxLightGridVolumeAtlas::UpdateCopying(GfxLightGridVolumeAtlas *this,ComputeCmdBufState *param_1)
+GfxLightGridVolumeAtlas::UpdateCopying(GfxLightGridVolumeAtlas *this,ComputeCmdBufState *state)
 
 {
   State SVar1;
@@ -753,8 +750,8 @@ GfxLightGridVolumeAtlas::UpdateCopying(GfxLightGridVolumeAtlas *this,ComputeCmdB
       SVar1 = WAITING_FOR_TEXTURE_FREE;
     }
     this->m_state = SVar1;
-    UpdatePackingBuffer(this,param_1);
-    PostCopy(this,param_1,this->m_atlasState + this->m_activeAtlasState);
+    UpdatePackingBuffer(this,state);
+    PostCopy(this,state,this->m_atlasState + this->m_activeAtlasState);
   }
   return;
 }
@@ -772,11 +769,11 @@ GfxLightGridVolumeAtlas::UpdateCopying(GfxLightGridVolumeAtlas *this,ComputeCmdB
 void __thiscall GfxLightGridVolumeAtlas::UpdateWaitForTextureFree(GfxLightGridVolumeAtlas *this)
 
 {
-  GfxImage *pGVar1;
-  uchar *puVar2;
-  bool bVar3;
-  int iVar4;
-  uint uVar5;
+  GfxImage *image;
+  uchar *puVar1;
+  bool bVar2;
+  int iVar3;
+  uint uVar4;
   undefined1 auStackY_78 [32];
   Mem_PageRange local_48;
   StreamerMemLoan local_40;
@@ -790,39 +787,39 @@ void __thiscall GfxLightGridVolumeAtlas::UpdateWaitForTextureFree(GfxLightGridVo
   }
   this->m_numWaitFrames = this->m_numWaitFrames + 1;
   if (2 < (uint)this->m_numWaitFrames) {
-    iVar4 = 1 - this->m_activeAtlasState;
-    uVar5 = 0;
+    iVar3 = 1 - this->m_activeAtlasState;
+    uVar4 = 0;
     do {
-      pGVar1 = this->m_atlasState[iVar4].m_texture + (int)uVar5;
-      bVar3 = Image_IsReleased(pGVar1);
-      if (!bVar3) {
-        Image_Release(pGVar1);
+      image = this->m_atlasState[iVar3].m_texture + (int)uVar4;
+      bVar2 = Image_IsReleased(image);
+      if (!bVar2) {
+        Image_Release(image);
       }
-      uVar5 = uVar5 + 1;
-    } while (uVar5 < 2);
-    R_ShutdownGfxWrappedBuffer(&this->m_atlasState[iVar4].m_lgvTransformParams);
-    R_ShutdownGfxWrappedBuffer(&this->m_atlasState[iVar4].m_lgvPackingParams);
-    if (this->m_atlasState[iVar4].m_textureMem != (uchar *)0x0) {
-      if (this->m_atlasState[iVar4].m_textureMemSize == 0) {
+      uVar4 = uVar4 + 1;
+    } while (uVar4 < 2);
+    R_ShutdownGfxWrappedBuffer(&this->m_atlasState[iVar3].m_lgvTransformParams);
+    R_ShutdownGfxWrappedBuffer(&this->m_atlasState[iVar3].m_lgvPackingParams);
+    if (this->m_atlasState[iVar3].m_textureMem != (uchar *)0x0) {
+      if (this->m_atlasState[iVar3].m_textureMemSize == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                            ,0x361,ASSERT_TYPE_ASSERT,"(prevAtlasState.m_textureMemSize != 0)","%s");
       }
-      local_48 = this->m_atlasState[iVar4].m_texturePageRange;
-      puVar2 = this->m_atlasState[iVar4].m_textureMem;
+      local_48 = this->m_atlasState[iVar3].m_texturePageRange;
+      puVar1 = this->m_atlasState[iVar3].m_textureMem;
       Mem_Paged_DecommitMemoryPartial
-                (&local_40,puVar2,puVar2 + this->m_atlasState[iVar4].m_textureMemSize,puVar2,
+                (&local_40,puVar1,puVar1 + this->m_atlasState[iVar3].m_textureMemSize,puVar1,
                  &local_48);
       StreamerMemLoan::~StreamerMemLoan(&local_40);
       LOCK();
       s_lightgridCommitTotal =
-           s_lightgridCommitTotal - (int)this->m_atlasState[iVar4].m_textureMemSize;
+           s_lightgridCommitTotal - (int)this->m_atlasState[iVar3].m_textureMemSize;
       UNLOCK();
     }
-    this->m_atlasState[iVar4].m_texturePageRange.firstPageID = 0xffffffff;
-    this->m_atlasState[iVar4].m_texturePageRange.lastPageID = 0xffffffff;
-    this->m_atlasState[iVar4].m_textureMem = (uchar *)0x0;
-    this->m_atlasState[iVar4].m_textureMemSize = 0;
+    this->m_atlasState[iVar3].m_texturePageRange.firstPageID = 0xffffffff;
+    this->m_atlasState[iVar3].m_texturePageRange.lastPageID = 0xffffffff;
+    this->m_atlasState[iVar3].m_textureMem = (uchar *)0x0;
+    this->m_atlasState[iVar3].m_textureMemSize = 0;
     this->m_state = IDLE;
     this->m_flipTexturePending = false;
   }
@@ -847,13 +844,12 @@ void __thiscall GfxLightGridVolumeAtlas::UpdateWaitForTextureFree(GfxLightGridVo
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __thiscall
-GfxLightGridVolumeAtlas::PrepareRenderResources
-          (GfxLightGridVolumeAtlas *this,GfxBackEndData *param_1)
+GfxLightGridVolumeAtlas::PrepareRenderResources(GfxLightGridVolumeAtlas *this,GfxBackEndData *data)
 
 {
   uint uVar1;
   
-  uVar1 = param_1->lightGridVolumesAtlasIndex - 1 & 1;
+  uVar1 = data->lightGridVolumesAtlasIndex - 1 & 1;
   this->m_renderAtlasState[uVar1] = this->m_activeAtlasState;
   this->m_renderPackingBuffer[uVar1] = this->m_activePackingBuffer;
   return;
@@ -878,7 +874,7 @@ GfxLightGridVolumeAtlas::PrepareRenderResources
 
 void __thiscall
 GfxLightGridVolumeAtlas::UpdatePackingBuffer
-          (GfxLightGridVolumeAtlas *this,ComputeCmdBufState *param_1)
+          (GfxLightGridVolumeAtlas *this,ComputeCmdBufState *state)
 
 {
   undefined2 *puVar1;
@@ -1183,10 +1179,11 @@ bool __thiscall GfxLightGridVolumeAtlas::ShouldDefragment(GfxLightGridVolumeAtla
 
 void __cdecl
 GfxLightGridVolumeAtlas::ScheduleStackedTextureCopy
-          (GfxTextureId param_1,uint param_2,uint param_3,uint param_4,uint param_5,uint param_6,
-          uint param_7,GfxTextureId param_8,uint param_9,uint param_10,uint param_11,uint param_12,
-          uint param_13,uint param_14,uint param_15,uint param_16,uint param_17,uint param_18,
-          uint param_19,uint param_20)
+          (GfxTextureId srcTexture,uint srcX,uint srcY,uint srcZ,uint width,uint height,uint depth,
+          GfxTextureId destTexture,uint dstX,uint dstY,uint dstZ,uint srcTextureBaseWidth,
+          uint srcTextureBaseHeight,uint srcTextureBaseDepth,uint dstTextureBaseWidth,
+          uint dstTextureBaseHeight,uint destTextureBaseDepth,uint numSplitsX,uint numSplitsY,
+          uint numSplitsZ)
 
 {
   int iVar1;
@@ -1195,17 +1192,17 @@ GfxLightGridVolumeAtlas::ScheduleStackedTextureCopy
   uint uVar4;
   
   uVar4 = 0;
-  iVar2 = param_18 * param_19 * param_20;
+  iVar2 = numSplitsX * numSplitsY * numSplitsZ;
   if (0 < iVar2) {
     do {
-      iVar3 = (int)(((ulonglong)uVar4 / (ulonglong)param_18) % (ulonglong)param_19);
-      iVar1 = (int)((((ulonglong)uVar4 / (ulonglong)param_18) / (ulonglong)param_19) %
-                   (ulonglong)param_20);
+      iVar3 = (int)(((ulonglong)uVar4 / (ulonglong)numSplitsX) % (ulonglong)numSplitsY);
+      iVar1 = (int)((((ulonglong)uVar4 / (ulonglong)numSplitsX) / (ulonglong)numSplitsY) %
+                   (ulonglong)numSplitsZ);
       RB_BackendDataCopier::CopyTexRect
-                (&rbBackendDataCopier,1,param_1,(uVar4 % param_18) * param_12 + param_2,
-                 iVar3 * param_13 + param_3,iVar1 * param_14 + param_4,0,param_5,param_6,param_7,
-                 param_8,(uVar4 % param_18) * param_15 + param_9,iVar3 * param_16 + param_10,
-                 iVar1 * param_17 + param_11,0);
+                (&rbBackendDataCopier,1,srcTexture,(uVar4 % numSplitsX) * srcTextureBaseWidth + srcX
+                 ,iVar3 * srcTextureBaseHeight + srcY,iVar1 * srcTextureBaseDepth + srcZ,0,width,
+                 height,depth,destTexture,(uVar4 % numSplitsX) * dstTextureBaseWidth + dstX,
+                 iVar3 * dstTextureBaseHeight + dstY,iVar1 * destTextureBaseDepth + dstZ,0);
       uVar4 = uVar4 + 1;
     } while ((int)uVar4 < iVar2);
   }
@@ -1220,74 +1217,74 @@ GfxLightGridVolumeAtlas::ScheduleStackedTextureCopy
 
 void __thiscall
 GfxLightGridVolumeAtlas::ScheduleCopies
-          (GfxLightGridVolumeAtlas *this,LGVBlock *param_1,bitarray<1536> *param_2,
-          AtlasState *param_3,AtlasState *param_4)
+          (GfxLightGridVolumeAtlas *this,LGVBlock *lgvBlocks,bitarray<1536> *lgvBlocksUsed,
+          AtlasState *oldState,AtlasState *newState)
 
 {
   ushort uVar1;
   uint uVar2;
+  uint srcZ;
+  uint srcX;
+  uint srcY;
+  uint dstZ;
+  uint dstY;
   uint uVar3;
-  uint uVar4;
+  ulonglong uVar4;
   uint uVar5;
+  uint height;
   uint uVar6;
-  uint uVar7;
-  uint uVar8;
-  ulonglong uVar9;
-  uint uVar10;
-  uint uVar11;
-  uint uVar12;
   
-  uVar8 = param_2->array[0];
-  uVar9 = 0;
+  uVar3 = lgvBlocksUsed->array[0];
+  uVar4 = 0;
   while( true ) {
-    while (uVar8 == 0) {
-      uVar8 = (int)uVar9 + 1;
-      uVar9 = (ulonglong)uVar8;
-      if (0x2f < uVar8) {
+    while (uVar3 == 0) {
+      uVar3 = (int)uVar4 + 1;
+      uVar4 = (ulonglong)uVar3;
+      if (0x2f < uVar3) {
         return;
       }
-      uVar8 = param_2->array[uVar9];
+      uVar3 = lgvBlocksUsed->array[uVar4];
     }
-    uVar12 = LZCOUNT(uVar8);
-    uVar10 = (int)uVar9 * 0x20 + uVar12;
-    if (0x1f < uVar12) break;
-    uVar12 = 0x80000000 >> ((byte)uVar12 & 0x1f);
-    if ((uVar12 & uVar8) == 0) {
+    uVar6 = LZCOUNT(uVar3);
+    uVar5 = (int)uVar4 * 0x20 + uVar6;
+    if (0x1f < uVar6) break;
+    uVar6 = 0x80000000 >> ((byte)uVar6 & 0x1f);
+    if ((uVar6 & uVar3) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",0x4c,
                          ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
     }
-    uVar8 = uVar8 & ~uVar12;
-    uVar1 = param_1[uVar10].depth;
-    uVar12 = param_1[uVar10].numVolumes;
-    uVar2 = param_4->m_packing[uVar10].textureX;
-    uVar3 = param_3->m_packing[uVar10].textureDepth;
-    uVar4 = param_3->m_packing[uVar10].textureX;
-    uVar5 = param_3->m_packing[uVar10].textureY;
-    uVar6 = param_4->m_packing[uVar10].textureDepth;
-    uVar7 = param_4->m_packing[uVar10].textureY;
-    uVar11 = (uint)param_1[uVar10].widthHeight;
-    if (uVar3 != 0xffffffff) {
+    uVar3 = uVar3 & ~uVar6;
+    uVar1 = lgvBlocks[uVar5].depth;
+    uVar6 = lgvBlocks[uVar5].numVolumes;
+    uVar2 = newState->m_packing[uVar5].textureX;
+    srcZ = oldState->m_packing[uVar5].textureDepth;
+    srcX = oldState->m_packing[uVar5].textureX;
+    srcY = oldState->m_packing[uVar5].textureY;
+    dstZ = newState->m_packing[uVar5].textureDepth;
+    dstY = newState->m_packing[uVar5].textureY;
+    height = (uint)lgvBlocks[uVar5].widthHeight;
+    if (srcZ != 0xffffffff) {
       ScheduleStackedTextureCopy
-                (param_3->m_texture[0].textureId,uVar4,uVar5,uVar3,(uint)param_1[uVar10].widthHeight
-                 ,uVar11,(uint)uVar1,param_4->m_texture[0].textureId,uVar2,uVar7,uVar6,0x40,0x40,
-                 param_3->m_depth,0x40,0x40,param_4->m_depth,(uint)this->m_textureDescs[0].width,
+                (oldState->m_texture[0].textureId,srcX,srcY,srcZ,(uint)lgvBlocks[uVar5].widthHeight,
+                 height,(uint)uVar1,newState->m_texture[0].textureId,uVar2,dstY,dstZ,0x40,0x40,
+                 oldState->m_depth,0x40,0x40,newState->m_depth,(uint)this->m_textureDescs[0].width,
                  (uint)this->m_textureDescs[0].height,(uint)this->m_textureDescs[0].depth);
       ScheduleStackedTextureCopy
-                (param_3->m_texture[1].textureId,uVar4,uVar5,uVar3,uVar11,uVar11,(uint)uVar1,
-                 param_4->m_texture[1].textureId,uVar2,uVar7,uVar6,0x40,0x40,param_3->m_depth,0x40,
-                 0x40,param_4->m_depth,(uint)this->m_textureDescs[1].width,
+                (oldState->m_texture[1].textureId,srcX,srcY,srcZ,height,height,(uint)uVar1,
+                 newState->m_texture[1].textureId,uVar2,dstY,dstZ,0x40,0x40,oldState->m_depth,0x40,
+                 0x40,newState->m_depth,(uint)this->m_textureDescs[1].width,
                  (uint)this->m_textureDescs[1].height,(uint)this->m_textureDescs[1].depth);
     }
-    uVar2 = param_3->m_packing[uVar10].paramsOffset;
-    uVar10 = param_4->m_packing[uVar10].paramsOffset;
+    uVar2 = oldState->m_packing[uVar5].paramsOffset;
+    uVar5 = newState->m_packing[uVar5].paramsOffset;
     if (uVar2 != 0xffffffff) {
       RB_BackendDataCopier::CopyData
-                (&rbBackendDataCopier,1,&param_3->m_lgvTransformParams,uVar2 << 6,
-                 &param_4->m_lgvTransformParams,uVar10 << 6,uVar12 << 6);
+                (&rbBackendDataCopier,1,&oldState->m_lgvTransformParams,uVar2 << 6,
+                 &newState->m_lgvTransformParams,uVar5 << 6,uVar6 << 6);
       RB_BackendDataCopier::CopyData
-                (&rbBackendDataCopier,1,&param_3->m_lgvPackingParams,uVar2 << 5,
-                 &param_4->m_lgvPackingParams,uVar10 << 5,uVar12 << 5);
+                (&rbBackendDataCopier,1,&oldState->m_lgvPackingParams,uVar2 << 5,
+                 &newState->m_lgvPackingParams,uVar5 << 5,uVar6 << 5);
     }
   }
                     /* WARNING: Subroutine does not return */
@@ -1330,7 +1327,7 @@ void __thiscall GfxLightGridVolumeAtlas::ScheduleWaitForCopies(GfxLightGridVolum
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __thiscall
-GfxLightGridVolumeAtlas::Defragment(GfxLightGridVolumeAtlas *this,ComputeCmdBufState *param_1)
+GfxLightGridVolumeAtlas::Defragment(GfxLightGridVolumeAtlas *this,ComputeCmdBufState *state)
 
 {
   bool bVar1;
@@ -1353,8 +1350,7 @@ GfxLightGridVolumeAtlas::Defragment(GfxLightGridVolumeAtlas *this,ComputeCmdBufS
   do {
     if (pbVar2->array[0] != 0) {
       PrepareForCopy(this,this->m_atlasState + (1 - this->m_activeAtlasState));
-      PrepareCopyDestAndFlush
-                (this,param_1,this->m_atlasState + (1 - this->m_activeAtlasState),false);
+      PrepareCopyDestAndFlush(this,state,this->m_atlasState + (1 - this->m_activeAtlasState),false);
       ScheduleCopies(this,this->m_lgvBlocks,&this->m_lgvBlocksUsed,
                      this->m_atlasState + this->m_activeAtlasState,
                      this->m_atlasState + (1 - this->m_activeAtlasState));
@@ -1378,22 +1374,23 @@ GfxLightGridVolumeAtlas::Defragment(GfxLightGridVolumeAtlas *this,ComputeCmdBufS
 
 void __thiscall
 GfxLightGridVolumeAtlas::PrepareForCopyToActiveAtlas
-          (GfxLightGridVolumeAtlas *this,AtlasState *param_1)
+          (GfxLightGridVolumeAtlas *this,AtlasState *targetState)
 
 {
   GfxTextureId *pGVar1;
   longlong lVar2;
   
-  pGVar1 = &param_1->m_texture[0].textureId;
+  pGVar1 = &targetState->m_texture[0].textureId;
   lVar2 = 2;
   do {
     RB_BackendDataCopier::AddRenderableCopyDest(&rbBackendDataCopier,1,*pGVar1);
     pGVar1 = pGVar1 + 0x3a;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  RB_BackendDataCopier::AddRenderableCopyDest(&rbBackendDataCopier,1,&param_1->m_lgvTransformParams)
-  ;
-  RB_BackendDataCopier::AddRenderableCopyDest(&rbBackendDataCopier,1,&param_1->m_lgvPackingParams);
+  RB_BackendDataCopier::AddRenderableCopyDest
+            (&rbBackendDataCopier,1,&targetState->m_lgvTransformParams);
+  RB_BackendDataCopier::AddRenderableCopyDest
+            (&rbBackendDataCopier,1,&targetState->m_lgvPackingParams);
   return;
 }
 
@@ -1412,7 +1409,7 @@ GfxLightGridVolumeAtlas::PrepareForCopyToActiveAtlas
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
 void __thiscall
-GfxLightGridVolumeAtlas::PrepareForCopy(GfxLightGridVolumeAtlas *this,AtlasState *param_1)
+GfxLightGridVolumeAtlas::PrepareForCopy(GfxLightGridVolumeAtlas *this,AtlasState *targetState)
 
 {
   undefined8 *puVar1;
@@ -1433,12 +1430,12 @@ GfxLightGridVolumeAtlas::PrepareForCopy(GfxLightGridVolumeAtlas *this,AtlasState
   uint uVar16;
   ulong64 uVar17;
   ushort *puVar18;
-  uchar *puVar19;
-  int iVar20;
-  longlong lVar21;
-  uint uVar22;
-  ulonglong uVar23;
-  GfxImageFlags *pGVar24;
+  uchar *vaStart;
+  int iVar19;
+  longlong lVar20;
+  uint uVar21;
+  ulonglong uVar22;
+  GfxImageFlags *pGVar23;
   undefined1 auStackY_1e8 [32];
   uint local_198;
   longlong local_190;
@@ -1459,10 +1456,10 @@ GfxLightGridVolumeAtlas::PrepareForCopy(GfxLightGridVolumeAtlas *this,AtlasState
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x2e7,ASSERT_TYPE_ASSERT,"(m_state == State::IDLE)","%s");
   }
-  InitAtlasState(this,param_1);
-  Pack(this,this->m_lgvBlocks,&this->m_lgvBlocksUsed,param_1);
+  InitAtlasState(this,targetState);
+  Pack(this,this->m_lgvBlocks,&this->m_lgvBlocksUsed,targetState);
   local_190 = 2;
-  lVar21 = 2;
+  lVar20 = 2;
   puVar18 = &uStack_6c;
   do {
     puVar1 = (undefined8 *)((longlong)puVar18 + (longlong)this + (-0xc - (longlong)local_78));
@@ -1483,19 +1480,19 @@ GfxLightGridVolumeAtlas::PrepareForCopy(GfxLightGridVolumeAtlas *this,AtlasState
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
     puVar18[1] = (ushort)((uint)puVar18[1] << 6);
-    uVar22 = (uint)puVar18[2] * param_1->m_depth;
-    if (0xffff < uVar22) {
+    uVar21 = (uint)puVar18[2] * targetState->m_depth;
+    if (0xffff < uVar21) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
-    puVar18[2] = (ushort)uVar22;
+    puVar18[2] = (ushort)uVar21;
     puVar18 = puVar18 + 0xc;
-    lVar21 = lVar21 + -1;
-  } while (lVar21 != 0);
-  uVar22 = param_1->m_numVolumes;
+    lVar20 = lVar20 + -1;
+  } while (lVar20 != 0);
+  uVar21 = targetState->m_numVolumes;
   puVar18 = auStack_6a;
-  iVar20 = 0;
+  iVar19 = 0;
   while( true ) {
     uVar3 = puVar18[-1];
     uVar4 = *puVar18;
@@ -1520,13 +1517,13 @@ GfxLightGridVolumeAtlas::PrepareForCopy(GfxLightGridVolumeAtlas *this,AtlasState
     local_f8.customLayout = (XG_RESOURCE_LAYOUT *)0x0;
     uVar16 = Image_GetCardMemoryAmount(&local_f8);
     if ((char)uVar16 != '\0') break;
-    iVar20 = iVar20 + uVar16;
+    iVar19 = iVar19 + uVar16;
     puVar18 = puVar18 + 0xc;
     local_190 = local_190 + -1;
     if (local_190 == 0) {
-      uVar16 = iVar20 + uVar22 * 0x60 + 0xffff & 0xffff0000;
-      uVar23 = (ulonglong)uVar16;
-      if (this->m_textureVARangeSize < uVar23) {
+      uVar16 = iVar19 + uVar21 * 0x60 + 0xffff & 0xffff0000;
+      uVar22 = (ulonglong)uVar16;
+      if (this->m_textureVARangeSize < uVar22) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                            ,0x305,ASSERT_TYPE_ASSERT,"( vaSize ) <= ( m_textureVARangeSize )",
@@ -1544,30 +1541,30 @@ GfxLightGridVolumeAtlas::PrepareForCopy(GfxLightGridVolumeAtlas *this,AtlasState
         uVar17 = this->m_textureVARangeAllocOffset;
         this->m_textureVARangeWrapFrame = g_gpuSwapFrame;
       }
-      puVar19 = this->m_textureVARangeStart + uVar17;
+      vaStart = this->m_textureVARangeStart + uVar17;
       RB_BackendDataCopier::CommitMem
-                (&rbBackendDataCopier,1,puVar19,puVar19 + uVar16,&param_1->m_streamerMemLoan,
-                 &param_1->m_texturePageRange,"lgv atlas");
+                (&rbBackendDataCopier,1,vaStart,vaStart + uVar16,&targetState->m_streamerMemLoan,
+                 &targetState->m_texturePageRange,"lgv atlas");
       LOCK();
       s_lightgridCommitTotal = s_lightgridCommitTotal + uVar16;
       UNLOCK();
-      param_1->m_textureMem = puVar19;
-      pGVar24 = aGStack_74;
-      param_1->m_textureMemSize = uVar23;
-      this->m_textureVARangeAllocOffset = this->m_textureVARangeAllocOffset + uVar23;
+      targetState->m_textureMem = vaStart;
+      pGVar23 = aGStack_74;
+      targetState->m_textureMemSize = uVar22;
+      this->m_textureVARangeAllocOffset = this->m_textureVARangeAllocOffset + uVar22;
       local_198 = 0;
       while( true ) {
-        GVar10 = *pGVar24;
+        GVar10 = *pGVar23;
         if ((~(byte)(GVar10 >> 0x10) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                              ,0x328,ASSERT_TYPE_ASSERT,"(desc.flags & IMG_DISK_FLAG_MAPTYPE_3D)",
                              "%s");
         }
-        uVar3 = *(ushort *)((longlong)pGVar24 + 10);
-        uVar7 = (undefined2)pGVar24[3];
-        GVar11 = pGVar24[-1];
-        uVar8 = (undefined2)pGVar24[2];
+        uVar3 = *(ushort *)((longlong)pGVar23 + 10);
+        uVar7 = (undefined2)pGVar23[3];
+        GVar11 = pGVar23[-1];
+        uVar8 = (undefined2)pGVar23[2];
         local_138._60_4_ = uStack_14c;
         local_138.textureLayoutOverride = ~D3D12_TEXTURE_LAYOUT_UNKNOWN;
         local_138.customLayout = (XG_RESOURCE_LAYOUT *)0x0;
@@ -1579,10 +1576,10 @@ GfxLightGridVolumeAtlas::PrepareForCopy(GfxLightGridVolumeAtlas *this,AtlasState
         local_138._16_8_ = (ulonglong)GVar10 << 0x20 | 0x1000000000000;
         local_138._28_4_ = uStack_16c;
         local_138.format = GVar11;
-        local_138.customAllocUserData = puVar19;
-        Image_Setup(param_1->m_texture + (int)local_198,&local_138);
-        uVar9 = *(undefined2 *)((longlong)pGVar24 + 0xe);
-        GVar14 = pGVar24[4];
+        local_138.customAllocUserData = vaStart;
+        Image_Setup(targetState->m_texture + (int)local_198,&local_138);
+        uVar9 = *(undefined2 *)((longlong)pGVar23 + 0xe);
+        GVar14 = pGVar23[4];
         uVar16 = Image_CountMipmaps((uint)(ushort)uVar8,(uint)uVar3,(uint)(ushort)uVar7);
         local_b8._60_4_ = uStack_14c;
         local_b8.textureLayoutOverride = ~D3D12_TEXTURE_LAYOUT_UNKNOWN;
@@ -1602,21 +1599,21 @@ GfxLightGridVolumeAtlas::PrepareForCopy(GfxLightGridVolumeAtlas *this,AtlasState
         uVar16 = Image_GetCardMemoryAmount(&local_b8);
         if ((char)uVar16 != '\0') break;
         local_198 = local_198 + 1;
-        pGVar24 = pGVar24 + 6;
-        puVar19 = puVar19 + uVar16;
+        pGVar23 = pGVar23 + 6;
+        vaStart = vaStart + uVar16;
         if (1 < local_198) {
           R_CreateGfxWrappedBuffer
-                    (&param_1->m_lgvTransformParams,GfxWrappedBuffer_Structured,0x40,uVar22,
+                    (&targetState->m_lgvTransformParams,GfxWrappedBuffer_Structured,0x40,uVar21,
                      GFX_DATA_FORMAT_R32_UINT,8,
                      D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
-                     D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,(uchar **)0x0,puVar19,
+                     D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,(uchar **)0x0,vaStart,
                      "LGV atlas transform params");
           R_CreateGfxWrappedBuffer
-                    (&param_1->m_lgvPackingParams,GfxWrappedBuffer_Structured,0x20,uVar22,
+                    (&targetState->m_lgvPackingParams,GfxWrappedBuffer_Structured,0x20,uVar21,
                      GFX_DATA_FORMAT_R32_UINT,8,
                      D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                      D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,(uchar **)0x0,
-                     puVar19 + (ulonglong)uVar22 * 0x40,"LGV atlas packing params");
+                     vaStart + (ulonglong)uVar21 * 0x40,"LGV atlas packing params");
           this->m_flipTexturePending = true;
           return;
         }
@@ -1637,10 +1634,10 @@ GfxLightGridVolumeAtlas::PrepareForCopy(GfxLightGridVolumeAtlas *this,AtlasState
 
 void * __cdecl
 <lambda_88778504a5b7e76e23af5feb0e5be0e9>::<lambda_invoker_cdecl>
-          (ulong64 param_1,ulong64 param_2,void *param_3)
+          (ulong64 size,ulong64 align,void *userData)
 
 {
-  return param_3;
+  return userData;
 }
 
 
@@ -1669,50 +1666,50 @@ void __thiscall GfxLightGridVolumeAtlas::FlipActiveState(GfxLightGridVolumeAtlas
 void __thiscall GfxLightGridVolumeAtlas::FreeOldTexture(GfxLightGridVolumeAtlas *this)
 
 {
-  GfxImage *pGVar1;
-  uchar *puVar2;
-  bool bVar3;
-  int iVar4;
-  uint uVar5;
+  GfxImage *image;
+  uchar *puVar1;
+  bool bVar2;
+  int iVar3;
+  uint uVar4;
   undefined1 auStackY_68 [32];
   Mem_PageRange local_38;
   StreamerMemLoan local_30;
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_68;
-  iVar4 = 1 - this->m_activeAtlasState;
-  uVar5 = 0;
+  iVar3 = 1 - this->m_activeAtlasState;
+  uVar4 = 0;
   do {
-    pGVar1 = this->m_atlasState[iVar4].m_texture + (int)uVar5;
-    bVar3 = Image_IsReleased(pGVar1);
-    if (!bVar3) {
-      Image_Release(pGVar1);
+    image = this->m_atlasState[iVar3].m_texture + (int)uVar4;
+    bVar2 = Image_IsReleased(image);
+    if (!bVar2) {
+      Image_Release(image);
     }
-    uVar5 = uVar5 + 1;
-  } while (uVar5 < 2);
-  R_ShutdownGfxWrappedBuffer(&this->m_atlasState[iVar4].m_lgvTransformParams);
-  R_ShutdownGfxWrappedBuffer(&this->m_atlasState[iVar4].m_lgvPackingParams);
-  if (this->m_atlasState[iVar4].m_textureMem != (uchar *)0x0) {
-    if (this->m_atlasState[iVar4].m_textureMemSize == 0) {
+    uVar4 = uVar4 + 1;
+  } while (uVar4 < 2);
+  R_ShutdownGfxWrappedBuffer(&this->m_atlasState[iVar3].m_lgvTransformParams);
+  R_ShutdownGfxWrappedBuffer(&this->m_atlasState[iVar3].m_lgvPackingParams);
+  if (this->m_atlasState[iVar3].m_textureMem != (uchar *)0x0) {
+    if (this->m_atlasState[iVar3].m_textureMemSize == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                          ,0x361,ASSERT_TYPE_ASSERT,"(prevAtlasState.m_textureMemSize != 0)","%s");
     }
-    local_38 = this->m_atlasState[iVar4].m_texturePageRange;
-    puVar2 = this->m_atlasState[iVar4].m_textureMem;
+    local_38 = this->m_atlasState[iVar3].m_texturePageRange;
+    puVar1 = this->m_atlasState[iVar3].m_textureMem;
     Mem_Paged_DecommitMemoryPartial
-              (&local_30,puVar2,puVar2 + this->m_atlasState[iVar4].m_textureMemSize,puVar2,&local_38
+              (&local_30,puVar1,puVar1 + this->m_atlasState[iVar3].m_textureMemSize,puVar1,&local_38
               );
     StreamerMemLoan::~StreamerMemLoan(&local_30);
     LOCK();
     s_lightgridCommitTotal =
-         s_lightgridCommitTotal - (int)this->m_atlasState[iVar4].m_textureMemSize;
+         s_lightgridCommitTotal - (int)this->m_atlasState[iVar3].m_textureMemSize;
     UNLOCK();
   }
-  this->m_atlasState[iVar4].m_texturePageRange.firstPageID = 0xffffffff;
-  this->m_atlasState[iVar4].m_texturePageRange.lastPageID = 0xffffffff;
-  this->m_atlasState[iVar4].m_textureMem = (uchar *)0x0;
-  this->m_atlasState[iVar4].m_textureMemSize = 0;
+  this->m_atlasState[iVar3].m_texturePageRange.firstPageID = 0xffffffff;
+  this->m_atlasState[iVar3].m_texturePageRange.lastPageID = 0xffffffff;
+  this->m_atlasState[iVar3].m_textureMem = (uchar *)0x0;
+  this->m_atlasState[iVar3].m_textureMemSize = 0;
   return;
 }
 
@@ -1736,17 +1733,17 @@ void __thiscall GfxLightGridVolumeAtlas::FreeOldTexture(GfxLightGridVolumeAtlas 
 
 void __thiscall
 GfxLightGridVolumeAtlas::PrepareCopySource
-          (GfxLightGridVolumeAtlas *this,ComputeCmdBufState *param_1,
-          GfxLightGridVolumeAtlasDataTemp *param_2)
+          (GfxLightGridVolumeAtlas *this,ComputeCmdBufState *computeState,
+          GfxLightGridVolumeAtlasDataTemp *lgvBlock)
 
 {
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&param_2->m_transformParamsBuffer,0xffffffff,
+            ((CmdBufState *)computeState,&lgvBlock->m_transformParamsBuffer,0xffffffff,
              D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_COPY_SOURCE,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&param_2->m_packingParamsBuffer,0xffffffff,
+            ((CmdBufState *)computeState,&lgvBlock->m_packingParamsBuffer,0xffffffff,
              D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_COPY_SOURCE,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
@@ -1773,39 +1770,39 @@ GfxLightGridVolumeAtlas::PrepareCopySource
 
 void __thiscall
 GfxLightGridVolumeAtlas::PrepareCopyDestAndFlush
-          (GfxLightGridVolumeAtlas *this,ComputeCmdBufState *param_1,AtlasState *param_2,
-          bool param_3)
+          (GfxLightGridVolumeAtlas *this,ComputeCmdBufState *computeState,AtlasState *targetState,
+          bool targetStateActive)
 
 {
-  GfxTexture *pGVar1;
-  GfxTextureId *pGVar2;
-  longlong lVar3;
+  GfxTexture *texture;
+  GfxTextureId *pGVar1;
+  longlong lVar2;
   
-  if (!param_3) {
-    pGVar2 = &param_2->m_texture[0].textureId;
-    lVar3 = 2;
+  if (!targetStateActive) {
+    pGVar1 = &targetState->m_texture[0].textureId;
+    lVar2 = 2;
     do {
-      pGVar1 = R_Texture_GetResident(*pGVar2);
+      texture = R_Texture_GetResident(*pGVar1);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,pGVar1,0xffffffff,
+                ((CmdBufState *)computeState,texture,0xffffffff,
                  D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_COPY_DEST,
                  D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      pGVar2 = pGVar2 + 0x3a;
-      lVar3 = lVar3 + -1;
-    } while (lVar3 != 0);
+      pGVar1 = pGVar1 + 0x3a;
+      lVar2 = lVar2 + -1;
+    } while (lVar2 != 0);
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,&param_2->m_lgvTransformParams,0xffffffff,
+              ((CmdBufState *)computeState,&targetState->m_lgvTransformParams,0xffffffff,
                D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_COPY_DEST,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,&param_2->m_lgvPackingParams,0xffffffff,
+              ((CmdBufState *)computeState,&targetState->m_lgvPackingParams,0xffffffff,
                D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_COPY_DEST,
                D3D12_RESOURCE_BARRIER_FLAG_NONE);
   }
-  R_FlushResourceTransitions((CmdBufState *)param_1);
+  R_FlushResourceTransitions((CmdBufState *)computeState);
   return;
 }
 
@@ -1829,47 +1826,47 @@ GfxLightGridVolumeAtlas::PrepareCopyDestAndFlush
 
 void __thiscall
 GfxLightGridVolumeAtlas::PostCopy
-          (GfxLightGridVolumeAtlas *this,ComputeCmdBufState *param_1,AtlasState *param_2)
+          (GfxLightGridVolumeAtlas *this,ComputeCmdBufState *computeState,AtlasState *targetState)
 
 {
   bool bVar1;
-  GfxTexture *pGVar2;
-  GfxTextureId *pGVar3;
-  longlong lVar4;
+  GfxTexture *texture;
+  GfxTextureId *pGVar2;
+  longlong lVar3;
   
-  pGVar3 = &param_2->m_texture[0].textureId;
-  lVar4 = 2;
+  pGVar2 = &targetState->m_texture[0].textureId;
+  lVar3 = 2;
   do {
-    bVar1 = RB_BackendDataCopier::RemoveRenderableCopyDest(&rbBackendDataCopier,1,*pGVar3);
+    bVar1 = RB_BackendDataCopier::RemoveRenderableCopyDest(&rbBackendDataCopier,1,*pGVar2);
     if (!bVar1) {
-      pGVar2 = R_Texture_GetResident(*pGVar3);
+      texture = R_Texture_GetResident(*pGVar2);
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,pGVar2,0xffffffff,D3D12_RESOURCE_STATE_COPY_DEST,
+                ((CmdBufState *)computeState,texture,0xffffffff,D3D12_RESOURCE_STATE_COPY_DEST,
                  D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
     }
-    pGVar3 = pGVar3 + 0x3a;
-    lVar4 = lVar4 + -1;
-  } while (lVar4 != 0);
+    pGVar2 = pGVar2 + 0x3a;
+    lVar3 = lVar3 + -1;
+  } while (lVar3 != 0);
   bVar1 = RB_BackendDataCopier::RemoveRenderableCopyDest
-                    (&rbBackendDataCopier,1,&param_2->m_lgvTransformParams);
+                    (&rbBackendDataCopier,1,&targetState->m_lgvTransformParams);
   if (!bVar1) {
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,&param_2->m_lgvTransformParams,0xffffffff,
+              ((CmdBufState *)computeState,&targetState->m_lgvTransformParams,0xffffffff,
                D3D12_RESOURCE_STATE_COPY_DEST,
                D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   }
   bVar1 = RB_BackendDataCopier::RemoveRenderableCopyDest
-                    (&rbBackendDataCopier,1,&param_2->m_lgvPackingParams);
+                    (&rbBackendDataCopier,1,&targetState->m_lgvPackingParams);
   if (!bVar1) {
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,&param_2->m_lgvPackingParams,0xffffffff,
+              ((CmdBufState *)computeState,&targetState->m_lgvPackingParams,0xffffffff,
                D3D12_RESOURCE_STATE_COPY_DEST,
                D3D12_RESOURCE_STATE_COPY_SOURCE|D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
   }
-  R_FlushResourceTransitions((CmdBufState *)param_1);
+  R_FlushResourceTransitions((CmdBufState *)computeState);
   return;
 }
 
@@ -1894,8 +1891,9 @@ GfxLightGridVolumeAtlas::PostCopy
 
 bool __thiscall
 GfxLightGridVolumeAtlas::AddLGVBlock
-          (GfxLightGridVolumeAtlas *this,ComputeCmdBufState *param_1,
-          GfxLightGridVolumeAtlasDataTemp *param_2,XZoneHandleUnique param_3,uint *param_4)
+          (GfxLightGridVolumeAtlas *this,ComputeCmdBufState *computeState,
+          GfxLightGridVolumeAtlasDataTemp *newBlock,XZoneHandleUnique transientZone,
+          uint *copyDoneFence)
 
 {
   State SVar1;
@@ -1910,14 +1908,14 @@ GfxLightGridVolumeAtlas::AddLGVBlock
   ParamsAllocator *pPVar10;
   uint uVar11;
   uint uVar12;
-  uint uVar13;
-  ushort *puVar14;
-  GfxTextureId *pGVar15;
-  ulonglong uVar16;
-  GfxLightGridVolumeAtlasDataTemp *pGVar17;
+  uint first;
+  ushort *puVar13;
+  GfxTextureId *pGVar14;
+  ulonglong uVar15;
+  GfxLightGridVolumeAtlasDataTemp *pGVar16;
+  longlong lVar17;
   longlong lVar18;
-  longlong lVar19;
-  AtlasState *pAVar20;
+  AtlasState *targetState;
   bool local_88;
   uint local_80;
   uint local_7c;
@@ -1937,7 +1935,8 @@ GfxLightGridVolumeAtlas::AddLGVBlock
                        ,0x3a4,ASSERT_TYPE_ASSERT,"(Sys_IsBackendOwnerThread())","%s");
   }
   if (((this->m_zonePendingAdd).field0_0x0._s_0.m_zoneIndex != 0xffff) &&
-     ((XZoneHandleUnique_u_0)(this->m_zonePendingAdd).field0_0x0.m_packed != param_3.field0_0x0)) {
+     ((XZoneHandleUnique_u_0)(this->m_zonePendingAdd).field0_0x0.m_packed !=
+      transientZone.field0_0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x3a6,ASSERT_TYPE_ASSERT,
@@ -1945,7 +1944,7 @@ GfxLightGridVolumeAtlas::AddLGVBlock
                        ,"%s");
   }
   SVar1 = this->m_state;
-  (this->m_zonePendingAdd).field0_0x0._s_0 = (XZoneHandleUnique_u_0_s_0)param_3.field0_0x0;
+  (this->m_zonePendingAdd).field0_0x0._s_0 = (XZoneHandleUnique_u_0_s_0)transientZone.field0_0x0;
   if (SVar1 != IDLE) {
     return false;
   }
@@ -1955,12 +1954,12 @@ GfxLightGridVolumeAtlas::AddLGVBlock
                        ,0x3af,ASSERT_TYPE_ASSERT,"(!m_flipTexturePending)","%s");
   }
   ProcessRemovedBlocks(this);
-  local_64 = param_2->m_widthAndHeight;
-  local_60 = param_2->m_numVolumes;
-  pAVar20 = this->m_atlasState + this->m_activeAtlasState;
-  local_68 = param_2->m_depth;
-  uVar9 = AllocLGVBlock(this,local_64,local_68,local_60,param_3,param_2->m_worldTransient);
-  uVar16 = (ulonglong)uVar9;
+  local_64 = newBlock->m_widthAndHeight;
+  local_60 = newBlock->m_numVolumes;
+  targetState = this->m_atlasState + this->m_activeAtlasState;
+  local_68 = newBlock->m_depth;
+  uVar9 = AllocLGVBlock(this,local_64,local_68,local_60,transientZone,newBlock->m_worldTransient);
+  uVar15 = (ulonglong)uVar9;
   local_78[0] = 0xffffffff;
   local_7c = 0xffffffff;
   local_80 = 0xffffffff;
@@ -1975,32 +1974,32 @@ GfxLightGridVolumeAtlas::AddLGVBlock
   }
   uVar11 = 0x80000000 >> ((byte)uVar9 & 0x1f);
   local_48 = (this->m_lgvBlocksUsed).array + (uVar9 >> 5);
-  local_58 = uVar16;
+  local_58 = uVar15;
   if ((*local_48 & uVar11) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x51b,ASSERT_TYPE_ASSERT,"(m_lgvBlocksUsed.testBit( blockIndex ))","%s");
   }
-  lVar19 = uVar16 * 0x10;
-  local_70 = lVar19;
+  lVar18 = uVar15 * 0x10;
+  local_70 = lVar18;
   bVar8 = TextureAllocator::Preallocate
-                    (&pAVar20->m_textureAllocator,(uint)this->m_lgvBlocks[uVar16].widthHeight,
-                     (uint)this->m_lgvBlocks[uVar16].depth,local_78,&local_7c,&local_80);
+                    (&targetState->m_textureAllocator,(uint)this->m_lgvBlocks[uVar15].widthHeight,
+                     (uint)this->m_lgvBlocks[uVar15].depth,local_78,&local_7c,&local_80);
   uVar6 = local_78[0];
   uVar5 = local_7c;
   uVar3 = local_80;
   local_50 = 2;
   if (bVar8) {
-    uVar2 = (pAVar20->m_paramsAllocator).m_numRanges;
-    pPVar10 = &pAVar20->m_paramsAllocator;
+    uVar2 = (targetState->m_paramsAllocator).m_numRanges;
+    pPVar10 = &targetState->m_paramsAllocator;
     uVar12 = 0;
     if (uVar2 != 0) {
-      lVar18 = 0x6d64 - (longlong)pPVar10;
+      lVar17 = 0x6d64 - (longlong)pPVar10;
       do {
         if ((pPVar10->m_ranges[0].used == 0) &&
-           (uVar13 = pPVar10->m_ranges[0].start,
-           this->m_lgvBlocks[uVar16].numVolumes <=
-           *(int *)((longlong)pAVar20 + lVar18 + (longlong)pPVar10) - uVar13)) {
+           (first = pPVar10->m_ranges[0].start,
+           this->m_lgvBlocks[uVar15].numVolumes <=
+           *(int *)((longlong)targetState + lVar17 + (longlong)pPVar10) - first)) {
           if (0x5ff < uVar9) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
@@ -2014,18 +2013,18 @@ GfxLightGridVolumeAtlas::AddLGVBlock
                                "%s");
           }
           TextureAllocator::CommitAlloc
-                    (&pAVar20->m_textureAllocator,
+                    (&targetState->m_textureAllocator,
                      (uint)*(ushort *)((longlong)&this->m_lgvBlocks[0].widthHeight + local_70),
                      (uint)*(ushort *)((longlong)&this->m_lgvBlocks[0].depth + local_70),local_78[0]
                      ,local_7c,local_80);
-          lVar19 = local_70;
-          *(uint *)((longlong)&pAVar20->m_packing[0].textureY + local_70) = uVar5;
-          *(uint *)((longlong)&pAVar20->m_packing[0].textureX + local_70) = uVar6;
-          pAVar20->m_packing[local_58].textureDepth = uVar3;
+          lVar18 = local_70;
+          *(uint *)((longlong)&targetState->m_packing[0].textureY + local_70) = uVar5;
+          *(uint *)((longlong)&targetState->m_packing[0].textureX + local_70) = uVar6;
+          targetState->m_packing[local_58].textureDepth = uVar3;
           ParamsAllocator::MarkUsed
-                    (&pAVar20->m_paramsAllocator,uVar13,
-                     *(int *)((longlong)&this->m_lgvBlocks[0].numVolumes + local_70) + uVar13);
-          *(uint *)((longlong)&pAVar20->m_packing[0].paramsOffset + lVar19) = uVar13;
+                    (&targetState->m_paramsAllocator,first,
+                     *(int *)((longlong)&this->m_lgvBlocks[0].numVolumes + local_70) + first);
+          *(uint *)((longlong)&targetState->m_packing[0].paramsOffset + lVar18) = first;
           if (rbBackendDataCopier.m_commands[1].m_writePtr ==
               rbBackendDataCopier.m_commands[1].m_readPtr) {
             bVar8 = Sys_IsBackendOwnerThread();
@@ -2036,17 +2035,17 @@ GfxLightGridVolumeAtlas::AddLGVBlock
 LAB_140abd554:
             bVar7 = false;
           }
-          pGVar15 = &pAVar20->m_texture[0].textureId;
-          lVar18 = 2;
+          pGVar14 = &targetState->m_texture[0].textureId;
+          lVar17 = 2;
           do {
-            RB_BackendDataCopier::AddRenderableCopyDest(&rbBackendDataCopier,1,*pGVar15);
-            pGVar15 = pGVar15 + 0x3a;
-            lVar18 = lVar18 + -1;
-          } while (lVar18 != 0);
+            RB_BackendDataCopier::AddRenderableCopyDest(&rbBackendDataCopier,1,*pGVar14);
+            pGVar14 = pGVar14 + 0x3a;
+            lVar17 = lVar17 + -1;
+          } while (lVar17 != 0);
           RB_BackendDataCopier::AddRenderableCopyDest
-                    (&rbBackendDataCopier,1,&pAVar20->m_lgvTransformParams);
+                    (&rbBackendDataCopier,1,&targetState->m_lgvTransformParams);
           RB_BackendDataCopier::AddRenderableCopyDest
-                    (&rbBackendDataCopier,1,&pAVar20->m_lgvPackingParams);
+                    (&rbBackendDataCopier,1,&targetState->m_lgvPackingParams);
           local_88 = true;
           goto LAB_140abd0ed;
         }
@@ -2059,49 +2058,49 @@ LAB_140abd554:
   ScheduleCopies(this,this->m_lgvBlocks,&this->m_lgvBlocksUsed,
                  this->m_atlasState + this->m_activeAtlasState,
                  this->m_atlasState + (1 - this->m_activeAtlasState));
-  pAVar20 = this->m_atlasState + (1 - this->m_activeAtlasState);
+  targetState = this->m_atlasState + (1 - this->m_activeAtlasState);
 LAB_140abd0ed:
-  puVar14 = &this->m_textureDescs[0].height;
-  uVar9 = *(uint *)((longlong)&pAVar20->m_packing[0].textureX + lVar19);
-  uVar11 = *(uint *)((longlong)&pAVar20->m_packing[0].textureY + lVar19);
-  pGVar15 = &pAVar20->m_texture[0].textureId;
-  uVar3 = pAVar20->m_packing[local_58].textureDepth;
-  pGVar17 = param_2;
+  puVar13 = &this->m_textureDescs[0].height;
+  uVar9 = *(uint *)((longlong)&targetState->m_packing[0].textureX + lVar18);
+  uVar11 = *(uint *)((longlong)&targetState->m_packing[0].textureY + lVar18);
+  pGVar14 = &targetState->m_texture[0].textureId;
+  uVar3 = targetState->m_packing[local_58].textureDepth;
+  pGVar16 = newBlock;
   do {
-    pGVar17 = (GfxLightGridVolumeAtlasDataTemp *)&pGVar17->m_textures[0].textureId;
+    pGVar16 = (GfxLightGridVolumeAtlasDataTemp *)&pGVar16->m_textures[0].textureId;
     ScheduleStackedTextureCopy
-              (*(GfxTextureId *)pGVar17,0,0,0,local_64,local_64,local_68,*pGVar15,uVar9,uVar11,uVar3
-               ,param_2->m_widthAndHeight,param_2->m_widthAndHeight,param_2->m_depth,0x40,0x40,
-               pAVar20->m_depth,(uint)puVar14[-1],(uint)*puVar14,(uint)puVar14[1]);
+              (*(GfxTextureId *)pGVar16,0,0,0,local_64,local_64,local_68,*pGVar14,uVar9,uVar11,uVar3
+               ,newBlock->m_widthAndHeight,newBlock->m_widthAndHeight,newBlock->m_depth,0x40,0x40,
+               targetState->m_depth,(uint)puVar13[-1],(uint)*puVar13,(uint)puVar13[1]);
     uVar5 = local_60;
     local_50 = local_50 + -1;
-    puVar14 = puVar14 + 0xc;
-    pGVar15 = pGVar15 + 0x3a;
+    puVar13 = puVar13 + 0xc;
+    pGVar14 = pGVar14 + 0x3a;
   } while (local_50 != 0);
-  iVar4 = *(int *)((longlong)&pAVar20->m_packing[0].paramsOffset + local_70);
+  iVar4 = *(int *)((longlong)&targetState->m_packing[0].paramsOffset + local_70);
   RB_BackendDataCopier::CopyData
-            (&rbBackendDataCopier,1,&param_2->m_transformParamsBuffer,0,
-             &pAVar20->m_lgvTransformParams,iVar4 << 6,local_60 << 6);
+            (&rbBackendDataCopier,1,&newBlock->m_transformParamsBuffer,0,
+             &targetState->m_lgvTransformParams,iVar4 << 6,local_60 << 6);
   RB_BackendDataCopier::CopyData
-            (&rbBackendDataCopier,1,&param_2->m_packingParamsBuffer,0,&pAVar20->m_lgvPackingParams,
-             iVar4 << 5,uVar5 << 5);
+            (&rbBackendDataCopier,1,&newBlock->m_packingParamsBuffer,0,
+             &targetState->m_lgvPackingParams,iVar4 << 5,uVar5 << 5);
   this->m_copyingFence = 0;
   RB_BackendDataCopier::InsertCPUFence(&rbBackendDataCopier,1,&this->m_copyingFence,1);
   this->m_state = WAITING_FOR_COPIES;
   this->m_numWaitFrames = 0;
   uVar9 = RB_BackendDataCopier::AllocAndInsertTempFence(&rbBackendDataCopier,1,0,1);
-  *param_4 = uVar9;
+  *copyDoneFence = uVar9;
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&param_2->m_transformParamsBuffer,0xffffffff,
+            ((CmdBufState *)computeState,&newBlock->m_transformParamsBuffer,0xffffffff,
              D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_COPY_SOURCE,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
   R_HW_AddResourceTransition
-            ((CmdBufState *)param_1,&param_2->m_packingParamsBuffer,0xffffffff,
+            ((CmdBufState *)computeState,&newBlock->m_packingParamsBuffer,0xffffffff,
              D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|
              D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_COPY_SOURCE,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  PrepareCopyDestAndFlush(this,param_1,pAVar20,local_88);
+  PrepareCopyDestAndFlush(this,computeState,targetState,local_88);
   if (bVar7) {
     bVar7 = Sys_IsBackendOwnerThread();
     if (!bVar7) {
@@ -2109,9 +2108,9 @@ LAB_140abd0ed:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                          ,0x3f8,ASSERT_TYPE_ASSERT,"(Sys_IsBackendOwnerThread())","%s");
     }
-    RB_BackendDataCopier::UpdateSingleQueue(&rbBackendDataCopier,param_1,1,false);
+    RB_BackendDataCopier::UpdateSingleQueue(&rbBackendDataCopier,computeState,1,false);
     if (this->m_copyingFence == 1) {
-      uVar9 = RB_BackendDataCopier::CheckTempFence(&rbBackendDataCopier,*param_4);
+      uVar9 = RB_BackendDataCopier::CheckTempFence(&rbBackendDataCopier,*copyDoneFence);
       if (uVar9 != 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
@@ -2119,9 +2118,9 @@ LAB_140abd0ed:
                            "(rbBackendDataCopier.CheckTempFence( copyDoneFence ) == FENCE_DONE)",
                            "%s");
       }
-      PostCopy(this,param_1,pAVar20);
+      PostCopy(this,computeState,targetState);
       this->m_state = IDLE;
-      UpdatePackingBuffer(this,param_1);
+      UpdatePackingBuffer(this,computeState);
     }
   }
   return true;
@@ -2143,38 +2142,38 @@ void __thiscall GfxLightGridVolumeAtlas::ProcessRemovedBlocks(GfxLightGridVolume
   BlockPacking *pBVar2;
   threadId_t tVar3;
   XZoneHandleUnique XVar4;
-  uint uVar5;
-  uint uVar6;
-  uint uVar7;
-  bool bVar8;
-  threadId_t tVar9;
-  int iVar10;
-  uint *puVar11;
+  uint first;
+  uint X;
+  uint Y;
+  bool bVar5;
+  threadId_t tVar6;
+  int iVar7;
+  uint *puVar8;
+  uint uVar9;
+  ulonglong uVar10;
+  uint uVar11;
   uint uVar12;
-  ulonglong uVar13;
-  uint uVar14;
-  uint uVar15;
   undefined1 local_18c8 [32];
   ulonglong local_1860;
   uint local_1838 [1536];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)local_18c8;
-  bVar8 = Sys_IsBackendOwnerThread();
-  if (!bVar8) {
+  bVar5 = Sys_IsBackendOwnerThread();
+  if (!bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x414,ASSERT_TYPE_ASSERT,"(Sys_IsBackendOwnerThread())","%s");
   }
-  bVar8 = false;
+  bVar5 = false;
   if ((this->m_zonesToFree).m_writePtr != (this->m_zonesToFree).m_readPtr) {
     do {
       tVar3 = (this->m_zonesToFree).m_consumerThreadId;
-      tVar9 = Sys_GetCurrentThreadId();
+      tVar6 = Sys_GetCurrentThreadId();
       if (tVar3 == 0) {
-        (this->m_zonesToFree).m_consumerThreadId = tVar9;
+        (this->m_zonesToFree).m_consumerThreadId = tVar6;
       }
-      else if ((this->m_zonesToFree).m_consumerThreadId != tVar9) {
+      else if ((this->m_zonesToFree).m_consumerThreadId != tVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\mpsc_queue.h",0x2a,
                            ASSERT_TYPE_ASSERT,"(m_consumerThreadId == Sys_GetCurrentThreadId())",
@@ -2194,41 +2193,41 @@ void __thiscall GfxLightGridVolumeAtlas::ProcessRemovedBlocks(GfxLightGridVolume
       (this->m_zonesToFree).m_readPtr = (this->m_zonesToFree).m_readPtr + 1;
       if (XVar4.field0_0x0.m_packed !=
           (XZoneHandleUnique_u_0)(this->m_zonePendingAdd).field0_0x0.m_packed) {
-        uVar12 = (this->m_lgvBlocksUsed).array[0];
+        uVar9 = (this->m_lgvBlocksUsed).array[0];
         local_1860 = 0;
-        uVar13 = 0;
+        uVar10 = 0;
         do {
-          while (uVar12 == 0) {
-            uVar12 = (int)uVar13 + 1;
-            uVar13 = (ulonglong)uVar12;
-            if (0x2f < uVar12) {
+          while (uVar9 == 0) {
+            uVar9 = (int)uVar10 + 1;
+            uVar10 = (ulonglong)uVar9;
+            if (0x2f < uVar9) {
               if ((this->m_state == WAITING_FOR_COPIES) && (this->m_flipTexturePending != false)) {
-                iVar10 = 1 - this->m_activeAtlasState;
+                iVar7 = 1 - this->m_activeAtlasState;
               }
               else {
-                iVar10 = this->m_activeAtlasState;
+                iVar7 = this->m_activeAtlasState;
               }
               if (0 < (int)local_1860) {
-                puVar11 = local_1838;
+                puVar8 = local_1838;
                 do {
-                  uVar12 = *puVar11;
-                  if (0x5ff < uVar12) {
+                  uVar9 = *puVar8;
+                  if (0x5ff < uVar9) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                        0x101,ASSERT_TYPE_ASSERT,
                                        "( pos ) < ( impl()->getBitCount() )",
                                        "pos < impl()->getBitCount()\n\t%i, %i");
                   }
-                  uVar14 = 0x80000000 >> ((byte)uVar12 & 0x1f);
-                  puVar1 = (this->m_lgvBlocksUsed).array + (uVar12 >> 5);
-                  if ((*puVar1 & uVar14) == 0) {
+                  uVar11 = 0x80000000 >> ((byte)uVar9 & 0x1f);
+                  puVar1 = (this->m_lgvBlocksUsed).array + (uVar9 >> 5);
+                  if ((*puVar1 & uVar11) == 0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                                        ,0x438,ASSERT_TYPE_ASSERT,
                                        "(m_lgvBlocksUsed.testBit( blockIndex ))","%s");
                   }
                   if ((XZoneHandleUnique_u_0)
-                      this->m_lgvBlocks[uVar12].transientZone.field0_0x0.m_packed !=
+                      this->m_lgvBlocks[uVar9].transientZone.field0_0x0.m_packed !=
                       XVar4.field0_0x0.m_packed) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
@@ -2236,63 +2235,63 @@ void __thiscall GfxLightGridVolumeAtlas::ProcessRemovedBlocks(GfxLightGridVolume
                                        "(m_lgvBlocks[blockIndex].transientZone.m_packed == zoneToFree.m_packed)"
                                        ,"%s");
                   }
-                  uVar15 = this->m_atlasState[iVar10].m_packing[uVar12].textureDepth;
-                  uVar5 = this->m_atlasState[iVar10].m_packing[uVar12].paramsOffset;
-                  uVar6 = this->m_atlasState[iVar10].m_packing[uVar12].textureX;
-                  uVar7 = this->m_atlasState[iVar10].m_packing[uVar12].textureY;
-                  this->m_atlasState[iVar10].m_packing[uVar12].textureDepth = 0xffffffff;
-                  pBVar2 = this->m_atlasState[iVar10].m_packing + uVar12;
+                  uVar12 = this->m_atlasState[iVar7].m_packing[uVar9].textureDepth;
+                  first = this->m_atlasState[iVar7].m_packing[uVar9].paramsOffset;
+                  X = this->m_atlasState[iVar7].m_packing[uVar9].textureX;
+                  Y = this->m_atlasState[iVar7].m_packing[uVar9].textureY;
+                  this->m_atlasState[iVar7].m_packing[uVar9].textureDepth = 0xffffffff;
+                  pBVar2 = this->m_atlasState[iVar7].m_packing + uVar9;
                   pBVar2->textureX = 0xffffffff;
                   pBVar2->textureY = 0xffffffff;
-                  this->m_atlasState[iVar10].m_packing[uVar12].paramsOffset = 0xffffffff;
+                  this->m_atlasState[iVar7].m_packing[uVar9].paramsOffset = 0xffffffff;
                   ParamsAllocator::MarkFree
-                            (&this->m_atlasState[iVar10].m_paramsAllocator,uVar5,
-                             this->m_lgvBlocks[uVar12].numVolumes + uVar5);
+                            (&this->m_atlasState[iVar7].m_paramsAllocator,first,
+                             this->m_lgvBlocks[uVar9].numVolumes + first);
                   TextureAllocator::Free
-                            (&this->m_atlasState[iVar10].m_textureAllocator,
-                             (uint)this->m_lgvBlocks[uVar12].widthHeight,
-                             (uint)this->m_lgvBlocks[uVar12].depth,uVar6,uVar7,uVar15);
-                  if (0x5ff < uVar12) {
+                            (&this->m_atlasState[iVar7].m_textureAllocator,
+                             (uint)this->m_lgvBlocks[uVar9].widthHeight,
+                             (uint)this->m_lgvBlocks[uVar9].depth,X,Y,uVar12);
+                  if (0x5ff < uVar9) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",
                                        0x122,ASSERT_TYPE_ASSERT,
                                        "( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u");
                   }
-                  *puVar1 = *puVar1 & ~uVar14;
-                  puVar11 = puVar11 + 1;
+                  *puVar1 = *puVar1 & ~uVar11;
+                  puVar8 = puVar8 + 1;
                   local_1860 = local_1860 - 1;
                 } while (local_1860 != 0);
               }
               goto LAB_140ac2ca6;
             }
-            uVar12 = (this->m_lgvBlocksUsed).array[uVar13];
+            uVar9 = (this->m_lgvBlocksUsed).array[uVar10];
           }
-          uVar15 = LZCOUNT(uVar12);
-          uVar14 = (int)uVar13 * 0x20 + uVar15;
-          if (0x1f < uVar15) {
+          uVar12 = LZCOUNT(uVar9);
+          uVar11 = (int)uVar10 * 0x20 + uVar12;
+          if (0x1f < uVar12) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
                                ASSERT_TYPE_ASSERT,"(unsigned)( count ) < (unsigned)( 32 )",
                                "count doesn\'t index 32\n\t%i not in [0, %i)");
           }
-          uVar15 = 0x80000000 >> ((byte)uVar15 & 0x1f);
-          if ((uVar15 & uVar12) == 0) {
+          uVar12 = 0x80000000 >> ((byte)uVar12 & 0x1f);
+          if ((uVar12 & uVar9) == 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarrayiterator.h",
                                0x4c,ASSERT_TYPE_ASSERT,"(iter->bits & bit)","%s");
           }
-          uVar12 = uVar12 & ~uVar15;
-          if ((XZoneHandleUnique_u_0)this->m_lgvBlocks[uVar14].transientZone.field0_0x0.m_packed ==
+          uVar9 = uVar9 & ~uVar12;
+          if ((XZoneHandleUnique_u_0)this->m_lgvBlocks[uVar11].transientZone.field0_0x0.m_packed ==
               XVar4.field0_0x0.m_packed) {
-            local_1838[local_1860] = uVar14;
+            local_1838[local_1860] = uVar11;
             local_1860 = (ulonglong)((int)local_1860 + 1);
           }
         } while( true );
       }
-      bVar8 = true;
+      bVar5 = true;
 LAB_140ac2ca6:
     } while ((this->m_zonesToFree).m_writePtr != (this->m_zonesToFree).m_readPtr);
-    if (bVar8) {
+    if (bVar5) {
       if ((this->m_zonePendingAdd).field0_0x0._s_0.m_zoneIndex == 0xffff) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
@@ -2312,7 +2311,8 @@ LAB_140ac2ca6:
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __thiscall
-GfxLightGridVolumeAtlas::RemoveLGVBlock(GfxLightGridVolumeAtlas *this,XZoneHandleUnique param_1)
+GfxLightGridVolumeAtlas::RemoveLGVBlock
+          (GfxLightGridVolumeAtlas *this,XZoneHandleUnique transientZone)
 
 {
   long *plVar1;
@@ -2332,7 +2332,7 @@ GfxLightGridVolumeAtlas::RemoveLGVBlock(GfxLightGridVolumeAtlas *this,XZoneHandl
   UNLOCK();
   if (uVar2 - (this->m_zonesToFree).m_readPtr < 0x400) {
     (this->m_zonesToFree).m_items[uVar2 & 0x3ff].field0_0x0._s_0 =
-         (XZoneHandleUnique_u_0_s_0)param_1.field0_0x0;
+         (XZoneHandleUnique_u_0_s_0)transientZone.field0_0x0;
     plVar1 = &(this->m_zonesToFree).m_writePtr;
     do {
       if (((ulonglong)plVar1 & 3) != 0) {
@@ -2367,8 +2367,8 @@ GfxLightGridVolumeAtlas::RemoveLGVBlock(GfxLightGridVolumeAtlas *this,XZoneHandl
 
 void __thiscall
 GfxLightGridVolumeAtlas::Pack
-          (GfxLightGridVolumeAtlas *this,LGVBlock *param_1,bitarray<1536> *param_2,
-          AtlasState *param_3)
+          (GfxLightGridVolumeAtlas *this,LGVBlock *blocksToPack,bitarray<1536> *blocksUsed,
+          AtlasState *targetState)
 
 {
   ParamsAllocator *this_00;
@@ -2404,12 +2404,12 @@ GfxLightGridVolumeAtlas::Pack
   
   uStack_40 = 0x140ac08da;
   local_48 = __security_cookie ^ (ulonglong)auStackY_18d8;
-  uVar7 = param_2->array[0];
+  uVar7 = blocksUsed->array[0];
   iVar12 = 0;
   uVar8 = 0;
   local_1888 = 0;
   while( true ) {
-    for (; local_1880 = param_3, local_1878 = param_1, local_1858 = this, uVar7 != 0;
+    for (; local_1880 = targetState, local_1878 = blocksToPack, local_1858 = this, uVar7 != 0;
         uVar7 = uVar7 & ~uVar10) {
       uVar14 = LZCOUNT(uVar7);
       if (0x1f < uVar14) {
@@ -2431,11 +2431,11 @@ GfxLightGridVolumeAtlas::Pack
     uVar7 = (int)uVar8 + 1;
     uVar8 = (ulonglong)uVar7;
     if (0x2f < uVar7) break;
-    uVar7 = param_2->array[uVar8];
+    uVar7 = blocksUsed->array[uVar8];
   }
   std::_Sort_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
             (local_1848,local_1848 + iVar12,(longlong)iVar12,
-             (<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>)param_1);
+             (<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>)blocksToPack);
   pAVar5 = local_1880;
   this_01 = &local_1880->m_textureAllocator;
   (local_1880->m_textureAllocator).m_numUnits = 0x200;
@@ -2613,7 +2613,7 @@ GfxLightGridVolumeAtlas::Pack
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __thiscall
-GfxLightGridVolumeAtlas::CheckTexturePacking(GfxLightGridVolumeAtlas *this,AtlasState *param_1)
+GfxLightGridVolumeAtlas::CheckTexturePacking(GfxLightGridVolumeAtlas *this,AtlasState *state)
 
 {
   int iVar1;
@@ -2627,26 +2627,26 @@ GfxLightGridVolumeAtlas::CheckTexturePacking(GfxLightGridVolumeAtlas *this,Atlas
   ulonglong uVar3;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_bd8;
-  if ((param_1->m_depth & 3) != 0) {
+  if ((state->m_depth & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x539,ASSERT_TYPE_ASSERT,"(( depth & DEPTH_ALLOCATION_UNIT_MASK ) == 0)",
                        "%s");
   }
-  local_b98.m_numUnits = param_1->m_depth >> 2;
+  local_b98.m_numUnits = state->m_depth >> 2;
   bitarray_base<bitarray<512>_>::resetBits
             ((bitarray_base<bitarray<512>_> *)&local_b98,0,local_b98.m_numUnits);
   iVar1 = 0;
   uVar3 = 0;
   local_b98.m_numPartialAllocSlices = 0;
   memset(local_b98.m_partialSliceIndex,0xff,0x800);
-  if (0 < (int)(param_1->m_textureAllocator).m_numPartialAllocSlices) {
-    puVar6 = &(param_1->m_textureAllocator).m_partialAllocSlices[0].m_depthSlice;
+  if (0 < (int)(state->m_textureAllocator).m_numPartialAllocSlices) {
+    puVar6 = &(state->m_textureAllocator).m_partialAllocSlices[0].m_depthSlice;
     do {
       TextureAllocator::CreatePartialAllocSlice(&local_b98,*puVar6);
       iVar1 = iVar1 + 1;
       puVar6 = puVar6 + 3;
-    } while (iVar1 < (int)(param_1->m_textureAllocator).m_numPartialAllocSlices);
+    } while (iVar1 < (int)(state->m_textureAllocator).m_numPartialAllocSlices);
   }
   uVar2 = (this->m_lgvBlocksUsed).array[0];
   while( true ) {
@@ -2670,8 +2670,8 @@ GfxLightGridVolumeAtlas::CheckTexturePacking(GfxLightGridVolumeAtlas *this,Atlas
     uVar2 = uVar2 & ~uVar5;
     TextureAllocator::CommitAlloc
               (&local_b98,(uint)this->m_lgvBlocks[uVar4].widthHeight,
-               (uint)this->m_lgvBlocks[uVar4].depth,param_1->m_packing[uVar4].textureX,
-               param_1->m_packing[uVar4].textureY,param_1->m_packing[uVar4].textureDepth);
+               (uint)this->m_lgvBlocks[uVar4].depth,state->m_packing[uVar4].textureX,
+               state->m_packing[uVar4].textureY,state->m_packing[uVar4].textureDepth);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_bitops.h",0x68,
@@ -2687,8 +2687,8 @@ GfxLightGridVolumeAtlas::CheckTexturePacking(GfxLightGridVolumeAtlas *this,Atlas
 
 uint __thiscall
 GfxLightGridVolumeAtlas::AllocLGVBlock
-          (GfxLightGridVolumeAtlas *this,uint param_1,uint param_2,uint param_3,
-          XZoneHandleUnique param_4,ushort param_5)
+          (GfxLightGridVolumeAtlas *this,uint widthHeight,uint depth,uint numVolumes,
+          XZoneHandleUnique transientZone,ushort worldTransient)
 
 {
   uint *puVar1;
@@ -2698,20 +2698,20 @@ GfxLightGridVolumeAtlas::AllocLGVBlock
   uint uVar5;
   bitarray<1536> *pbVar6;
   
-  if ((param_1 & 7) != 0) {
+  if ((widthHeight & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x505,ASSERT_TYPE_ASSERT,
                        "(( widthHeight & TextureAllocator::WIDTH_HEIGHT_ALLOCATION_UNIT_MASK ) == 0)"
                        ,"%s");
   }
-  if ((param_2 & 3) != 0) {
+  if ((depth & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x506,ASSERT_TYPE_ASSERT,
                        "(( depth & TextureAllocator::DEPTH_ALLOCATION_UNIT_MASK ) == 0)","%s");
   }
-  if (0x5ff < param_5) {
+  if (0x5ff < worldTransient) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x507,ASSERT_TYPE_ASSERT,"(worldTransient < MAX_MAP_TRANSIENT_ZONES)","%s");
@@ -2731,13 +2731,13 @@ GfxLightGridVolumeAtlas::AllocLGVBlock
                        ,0x50a,ASSERT_TYPE_ASSERT,"(newBlockIndex < MAX_ATLASED_LGV_BLOCKS)","%s");
   }
   pLVar2 = this->m_lgvBlocks + uVar5;
-  uVar3 = truncate_cast<unsigned_short,unsigned_int>(param_1);
+  uVar3 = truncate_cast<unsigned_short,unsigned_int>(widthHeight);
   pLVar2->widthHeight = uVar3;
-  uVar3 = truncate_cast<unsigned_short,unsigned_int>(param_2);
+  uVar3 = truncate_cast<unsigned_short,unsigned_int>(depth);
   pLVar2->depth = uVar3;
-  (pLVar2->transientZone).field0_0x0._s_0 = (XZoneHandleUnique_u_0_s_0)param_4.field0_0x0;
-  pLVar2->numVolumes = param_3;
-  pLVar2->worldTransient = param_5;
+  (pLVar2->transientZone).field0_0x0._s_0 = (XZoneHandleUnique_u_0_s_0)transientZone.field0_0x0;
+  pLVar2->numVolumes = numVolumes;
+  pLVar2->worldTransient = worldTransient;
   if (0x5ff < uVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x107,
@@ -2757,8 +2757,8 @@ GfxLightGridVolumeAtlas::AllocLGVBlock
 
 bool __thiscall
 GfxLightGridVolumeAtlas::TryPackLGVBlock
-          (GfxLightGridVolumeAtlas *this,AtlasState *param_1,uint param_2,uint *param_3,
-          uint *param_4,uint *param_5,uint *param_6)
+          (GfxLightGridVolumeAtlas *this,AtlasState *state,uint blockIndex,uint *outX,uint *outY,
+          uint *outDepth,uint *outOffset)
 
 {
   uint uVar1;
@@ -2767,28 +2767,29 @@ GfxLightGridVolumeAtlas::TryPackLGVBlock
   uint uVar4;
   uint uVar5;
   
-  if (0x5ff < param_2) {
+  if (0x5ff < blockIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  if (((this->m_lgvBlocksUsed).array[param_2 >> 5] & 0x80000000U >> ((byte)param_2 & 0x1f)) != 0) {
+  if (((this->m_lgvBlocksUsed).array[blockIndex >> 5] & 0x80000000U >> ((byte)blockIndex & 0x1f)) !=
+      0) {
     bVar2 = TextureAllocator::Preallocate
-                      (&param_1->m_textureAllocator,(uint)this->m_lgvBlocks[param_2].widthHeight,
-                       (uint)this->m_lgvBlocks[param_2].depth,param_3,param_4,param_5);
+                      (&state->m_textureAllocator,(uint)this->m_lgvBlocks[blockIndex].widthHeight,
+                       (uint)this->m_lgvBlocks[blockIndex].depth,outX,outY,outDepth);
     if (bVar2) {
-      uVar1 = (param_1->m_paramsAllocator).m_numRanges;
+      uVar1 = (state->m_paramsAllocator).m_numRanges;
       uVar5 = 0;
       if (uVar1 != 0) {
-        pPVar3 = &param_1->m_paramsAllocator;
+        pPVar3 = &state->m_paramsAllocator;
         do {
           if ((pPVar3->m_ranges[0].used == 0) &&
              (uVar4 = pPVar3->m_ranges[0].start,
-             this->m_lgvBlocks[param_2].numVolumes <=
-             *(int *)((longlong)param_1 + (0x6d64 - (longlong)&param_1->m_paramsAllocator) +
+             this->m_lgvBlocks[blockIndex].numVolumes <=
+             *(int *)((longlong)state + (0x6d64 - (longlong)&state->m_paramsAllocator) +
                      (longlong)pPVar3) - uVar4)) {
-            *param_6 = uVar4;
+            *outOffset = uVar4;
             return true;
           }
           uVar5 = uVar5 + 1;
@@ -2811,47 +2812,49 @@ GfxLightGridVolumeAtlas::TryPackLGVBlock
 
 void __thiscall
 GfxLightGridVolumeAtlas::ApplyLGVBlockPacking
-          (GfxLightGridVolumeAtlas *this,AtlasState *param_1,uint param_2,uint param_3,uint param_4,
-          uint param_5,uint param_6)
+          (GfxLightGridVolumeAtlas *this,AtlasState *state,uint blockIndex,uint packedX,uint packedY
+          ,uint packDepth,uint packOffset)
 
 {
-  if (0x5ff < param_2) {
+  if (0x5ff < blockIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                        "pos < impl()->getBitCount()\n\t%i, %i");
   }
-  if (((this->m_lgvBlocksUsed).array[param_2 >> 5] & 0x80000000U >> ((byte)param_2 & 0x1f)) == 0) {
+  if (((this->m_lgvBlocksUsed).array[blockIndex >> 5] & 0x80000000U >> ((byte)blockIndex & 0x1f)) ==
+      0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x524,ASSERT_TYPE_ASSERT,"(m_lgvBlocksUsed.testBit( blockIndex ))","%s");
   }
   TextureAllocator::CommitAlloc
-            (&param_1->m_textureAllocator,(uint)this->m_lgvBlocks[param_2].widthHeight,
-             (uint)this->m_lgvBlocks[param_2].depth,param_3,param_4,param_5);
-  param_1->m_packing[param_2].textureY = param_4;
-  param_1->m_packing[param_2].textureX = param_3;
-  param_1->m_packing[param_2].textureDepth = param_5;
+            (&state->m_textureAllocator,(uint)this->m_lgvBlocks[blockIndex].widthHeight,
+             (uint)this->m_lgvBlocks[blockIndex].depth,packedX,packedY,packDepth);
+  state->m_packing[blockIndex].textureY = packedY;
+  state->m_packing[blockIndex].textureX = packedX;
+  state->m_packing[blockIndex].textureDepth = packDepth;
   ParamsAllocator::MarkUsed
-            (&param_1->m_paramsAllocator,param_6,this->m_lgvBlocks[param_2].numVolumes + param_6);
-  param_1->m_packing[param_2].paramsOffset = param_6;
+            (&state->m_paramsAllocator,packOffset,
+             this->m_lgvBlocks[blockIndex].numVolumes + packOffset);
+  state->m_packing[blockIndex].paramsOffset = packOffset;
   return;
 }
 
 
 // 140AC0100  Init  (gfx_d3d/r_lightgrid_volumes_atlas.cpp:1336)
 
-void __thiscall GfxLightGridVolumeAtlas::TextureAllocator::Init(TextureAllocator *this,uint param_1)
+void __thiscall GfxLightGridVolumeAtlas::TextureAllocator::Init(TextureAllocator *this,uint depth)
 
 {
-  if ((param_1 & 3) != 0) {
+  if ((depth & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x539,ASSERT_TYPE_ASSERT,"(( depth & DEPTH_ALLOCATION_UNIT_MASK ) == 0)",
                        "%s");
   }
-  this->m_numUnits = param_1 >> 2;
-  bitarray_base<bitarray<512>_>::resetBits((bitarray_base<bitarray<512>_> *)this,0,param_1 >> 2);
+  this->m_numUnits = depth >> 2;
+  bitarray_base<bitarray<512>_>::resetBits((bitarray_base<bitarray<512>_> *)this,0,depth >> 2);
   this->m_numPartialAllocSlices = 0;
   memset(this->m_partialSliceIndex,0xff,0x800);
   return;
@@ -2861,16 +2864,16 @@ void __thiscall GfxLightGridVolumeAtlas::TextureAllocator::Init(TextureAllocator
 // 140AC4120  ShrinkToDepth  (gfx_d3d/r_lightgrid_volumes_atlas.cpp:1350)
 
 void __thiscall
-GfxLightGridVolumeAtlas::TextureAllocator::ShrinkToDepth(TextureAllocator *this,uint param_1)
+GfxLightGridVolumeAtlas::TextureAllocator::ShrinkToDepth(TextureAllocator *this,uint depth)
 
 {
-  if ((param_1 & 3) != 0) {
+  if ((depth & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x547,ASSERT_TYPE_ASSERT,"(( depth & DEPTH_ALLOCATION_UNIT_MASK ) == 0)",
                        "%s");
   }
-  this->m_numUnits = param_1 >> 2;
+  this->m_numUnits = depth >> 2;
   return;
 }
 
@@ -2879,7 +2882,7 @@ GfxLightGridVolumeAtlas::TextureAllocator::ShrinkToDepth(TextureAllocator *this,
 
 bool __thiscall
 GfxLightGridVolumeAtlas::TextureAllocator::PreallocateDepthUnits
-          (TextureAllocator *this,uint param_1,uint *param_2)
+          (TextureAllocator *this,uint numDepthUnits,uint *outDepth)
 
 {
   uint uVar1;
@@ -2891,7 +2894,7 @@ GfxLightGridVolumeAtlas::TextureAllocator::PreallocateDepthUnits
   ulonglong uVar5;
   
   uVar1 = 0;
-  if (-1 < (int)(this->m_numUnits - param_1)) {
+  if (-1 < (int)(this->m_numUnits - numDepthUnits)) {
     do {
       if (0x1ff < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -2935,8 +2938,8 @@ LAB_140ac1703:
       if (this->m_numUnits < (int)uVar2) {
         uVar2 = this->m_numUnits;
       }
-      if ((int)param_1 <= (int)(uVar2 - uVar1)) {
-        *param_2 = uVar1 * 4;
+      if ((int)numDepthUnits <= (int)(uVar2 - uVar1)) {
+        *outDepth = uVar1 * 4;
         return true;
       }
       if (0x1ff < uVar2) {
@@ -2982,7 +2985,7 @@ LAB_140ac17c1:
       if ((int)uVar4 < (int)uVar1) {
         uVar1 = uVar4;
       }
-    } while ((int)uVar1 <= (int)(uVar4 - param_1));
+    } while ((int)uVar1 <= (int)(uVar4 - numDepthUnits));
   }
   return false;
 }
@@ -2995,7 +2998,7 @@ LAB_140ac17c1:
 
 uint __thiscall
 GfxLightGridVolumeAtlas::TextureAllocator::CreatePartialAllocSlice
-          (TextureAllocator *this,uint param_1)
+          (TextureAllocator *this,uint depthSlice)
 
 {
   uint *puVar1;
@@ -3035,19 +3038,19 @@ GfxLightGridVolumeAtlas::TextureAllocator::CreatePartialAllocSlice
   uStack_50 = 0;
   local_48 = 0;
   auStack_40 = (undefined1  [8])0x0;
-  if (0x1ff < param_1) {
+  if (0x1ff < depthSlice) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x13b,
                        ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )","%s < %s\n\t%u, %u")
     ;
   }
   uVar9 = 0x200;
-  if (param_1 + 4 < 0x200) {
-    uVar9 = param_1 + 4;
+  if (depthSlice + 4 < 0x200) {
+    uVar9 = depthSlice + 4;
   }
-  uVar11 = param_1 >> 5;
+  uVar11 = depthSlice >> 5;
   uVar7 = (ulonglong)uVar11;
-  uVar14 = 0xffffffff >> ((byte)param_1 & 0x1f);
+  uVar14 = 0xffffffff >> ((byte)depthSlice & 0x1f);
   uVar13 = uVar9 - 1 >> 5;
   uVar2 = *(uint *)((longlong)&local_78 + uVar7 * 4);
   uVar9 = -1 << (0x1f - ((byte)(uVar9 - 1) & 0x1f) & 0x1f);
@@ -3123,9 +3126,9 @@ GfxLightGridVolumeAtlas::TextureAllocator::CreatePartialAllocSlice
     if (this->m_numPartialAllocSlices < 0x40) {
       uVar9 = this->m_numPartialAllocSlices;
       *(undefined8 *)this->m_partialAllocSlices[uVar9].m_used.array = 0;
-      this->m_partialAllocSlices[uVar9].m_depthSlice = param_1;
-      if (this->m_partialSliceIndex[param_1] == 0xffffffff) {
-        this->m_partialSliceIndex[param_1] = uVar9;
+      this->m_partialAllocSlices[uVar9].m_depthSlice = depthSlice;
+      if (this->m_partialSliceIndex[depthSlice] == 0xffffffff) {
+        this->m_partialSliceIndex[depthSlice] = uVar9;
         this->m_numPartialAllocSlices = this->m_numPartialAllocSlices + 1;
         return uVar9;
       }
@@ -3154,7 +3157,7 @@ GfxLightGridVolumeAtlas::TextureAllocator::CreatePartialAllocSlice
 
 void __thiscall
 GfxLightGridVolumeAtlas::TextureAllocator::FreePartialAllocSlice
-          (TextureAllocator *this,uint param_1)
+          (TextureAllocator *this,uint partialSliceIndex)
 
 {
   uint uVar1;
@@ -3194,7 +3197,7 @@ GfxLightGridVolumeAtlas::TextureAllocator::FreePartialAllocSlice
   uStack_80 = 0;
   local_78 = 0;
   uStack_70 = 0;
-  uVar7 = this->m_partialAllocSlices[param_1].m_depthSlice;
+  uVar7 = this->m_partialAllocSlices[partialSliceIndex].m_depthSlice;
   local_68 = 0;
   uStack_60 = 0;
   local_58 = 0;
@@ -3234,7 +3237,7 @@ GfxLightGridVolumeAtlas::TextureAllocator::FreePartialAllocSlice
     *puVar9 = *puVar9 | uVar11;
   }
   do {
-    if (this->m_partialAllocSlices[param_1].m_used.array[uVar16] != 0) {
+    if (this->m_partialAllocSlices[partialSliceIndex].m_used.array[uVar16] != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                          ,0x586,ASSERT_TYPE_ASSERT,
@@ -3256,7 +3259,7 @@ GfxLightGridVolumeAtlas::TextureAllocator::FreePartialAllocSlice
     uVar14 = (ulonglong)uVar11;
     puVar9 = puVar9 + 1;
   } while (uVar11 < 0x10);
-  if (this->m_partialSliceIndex[uVar7] == param_1) {
+  if (this->m_partialSliceIndex[uVar7] == partialSliceIndex) {
     if (((TextureAllocator *)(auStack_50 + 4) < this) ||
        ((this->m_allocationUnits).array + 0xf < &local_88)) {
       auVar2._8_8_ = uStack_80;
@@ -3293,7 +3296,7 @@ GfxLightGridVolumeAtlas::TextureAllocator::FreePartialAllocSlice
     }
     this->m_partialSliceIndex[uVar7] = 0xffffffff;
     uVar7 = this->m_numPartialAllocSlices - 1;
-    if (param_1 == uVar7) {
+    if (partialSliceIndex == uVar7) {
       this->m_numPartialAllocSlices = this->m_numPartialAllocSlices - 1;
     }
     else {
@@ -3305,11 +3308,12 @@ GfxLightGridVolumeAtlas::TextureAllocator::FreePartialAllocSlice
                            ,"%s");
       }
       this->m_partialSliceIndex
-      [this->m_partialAllocSlices[this->m_numPartialAllocSlices - 1].m_depthSlice] = param_1;
+      [this->m_partialAllocSlices[this->m_numPartialAllocSlices - 1].m_depthSlice] =
+           partialSliceIndex;
       uVar7 = this->m_numPartialAllocSlices - 1;
-      *(undefined8 *)this->m_partialAllocSlices[param_1].m_used.array =
+      *(undefined8 *)this->m_partialAllocSlices[partialSliceIndex].m_used.array =
            *(undefined8 *)this->m_partialAllocSlices[uVar7].m_used.array;
-      this->m_partialAllocSlices[param_1].m_depthSlice =
+      this->m_partialAllocSlices[partialSliceIndex].m_depthSlice =
            this->m_partialAllocSlices[uVar7].m_depthSlice;
       this->m_numPartialAllocSlices = this->m_numPartialAllocSlices - 1;
     }
@@ -3324,44 +3328,43 @@ GfxLightGridVolumeAtlas::TextureAllocator::FreePartialAllocSlice
 
 // 140ABF9D0  FromMorton  (gfx_d3d/r_lightgrid_volumes_atlas.cpp:1434)
 
-void __cdecl
-GfxLightGridVolumeAtlas::TextureAllocator::FromMorton(uint param_1,uint *param_2,uint *param_3)
+void __cdecl GfxLightGridVolumeAtlas::TextureAllocator::FromMorton(uint index,uint *outX,uint *outY)
 
 {
   uint uVar1;
   uint uVar2;
   
-  if (0x3f < param_1) {
+  if (0x3f < index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x59b,ASSERT_TYPE_ASSERT,"(index < NUM_PARTIAL_ALLOC_UNITS_PER_SLICE)","%s")
     ;
   }
-  uVar2 = param_1 >> 1 & 0x15;
-  uVar1 = ((param_1 & 0x15) >> 1 ^ param_1 & 0x15) & 0x33;
+  uVar2 = index >> 1 & 0x15;
+  uVar1 = ((index & 0x15) >> 1 ^ index & 0x15) & 0x33;
   uVar2 = (uVar2 >> 1 ^ uVar2) & 0x33;
-  *param_2 = (uVar1 >> 2 ^ uVar1) & 7;
-  *param_3 = (uVar2 >> 2 ^ uVar2) & 7;
+  *outX = (uVar1 >> 2 ^ uVar1) & 7;
+  *outY = (uVar2 >> 2 ^ uVar2) & 7;
   return;
 }
 
 
 // 140AC43A0  ToMorton  (gfx_d3d/r_lightgrid_volumes_atlas.cpp:1455)
 
-uint __cdecl GfxLightGridVolumeAtlas::TextureAllocator::ToMorton(uint param_1,uint param_2)
+uint __cdecl GfxLightGridVolumeAtlas::TextureAllocator::ToMorton(uint x,uint y)
 
 {
-  if (7 < param_1) {
+  if (7 < x) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x5b0,ASSERT_TYPE_ASSERT,"(x < NUM_PARTIAL_ALLOC_UNITS_X)","%s");
   }
-  if (7 < param_2) {
+  if (7 < y) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x5b1,ASSERT_TYPE_ASSERT,"(y < NUM_PARTIAL_ALLOC_UNITS_Y)","%s");
   }
-  return split2Lookup[param_2] * 2 | split2Lookup[param_1];
+  return split2Lookup[y] * 2 | split2Lookup[x];
 }
 
 
@@ -3372,7 +3375,7 @@ uint __cdecl GfxLightGridVolumeAtlas::TextureAllocator::ToMorton(uint param_1,ui
 
 bool __thiscall
 GfxLightGridVolumeAtlas::TextureAllocator::PreallocateInPartialAllocSlice
-          (TextureAllocator *this,uint param_1,uint param_2,uint *param_3,uint *param_4)
+          (TextureAllocator *this,uint partialSliceIndex,uint size,uint *outX,uint *outY)
 
 {
   ulonglong uVar1;
@@ -3389,13 +3392,13 @@ GfxLightGridVolumeAtlas::TextureAllocator::PreallocateInPartialAllocSlice
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if ((param_2 & 7) != 0) {
+  if ((size & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x5bb,ASSERT_TYPE_ASSERT,
                        "(( size & WIDTH_HEIGHT_ALLOCATION_UNIT_MASK ) == 0)","%s");
   }
-  uVar4 = (param_2 >> 3) * (param_2 >> 3);
+  uVar4 = (size >> 3) * (size >> 3);
   if ((uVar4 & uVar4 - 1) == 0) {
     if ((uVar4 - 1 & 0x40) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -3439,8 +3442,8 @@ GfxLightGridVolumeAtlas::TextureAllocator::PreallocateInPartialAllocSlice
           local_50[uVar8] = local_50[uVar8] | uVar2;
         }
       }
-      if ((this->m_partialAllocSlices[param_1].m_used.array[1] & local_50[1]) == 0 &&
-          (this->m_partialAllocSlices[param_1].m_used.array[0] & local_50[0]) == 0) break;
+      if ((this->m_partialAllocSlices[partialSliceIndex].m_used.array[1] & local_50[1]) == 0 &&
+          (this->m_partialAllocSlices[partialSliceIndex].m_used.array[0] & local_50[0]) == 0) break;
       uVar3 = uVar3 + uVar4;
       if (0x3f < uVar3) {
         return false;
@@ -3450,8 +3453,8 @@ GfxLightGridVolumeAtlas::TextureAllocator::PreallocateInPartialAllocSlice
       uVar2 = uVar3 >> 1 & 0x15;
       uVar4 = ((uVar3 & 0x15) >> 1 ^ uVar3 & 0x15) & 0x33;
       uVar3 = (uVar2 >> 1 ^ uVar2) & 0x33;
-      *param_3 = ((uVar4 >> 2 ^ uVar4) & 7) << 3;
-      *param_4 = ((uVar3 >> 2 ^ uVar3) & 7) << 3;
+      *outX = ((uVar4 >> 2 ^ uVar4) & 7) << 3;
+      *outY = ((uVar3 >> 2 ^ uVar3) & 7) << 3;
       return true;
     }
                     /* WARNING: Subroutine does not return */
@@ -3473,41 +3476,41 @@ GfxLightGridVolumeAtlas::TextureAllocator::PreallocateInPartialAllocSlice
 
 void __thiscall
 GfxLightGridVolumeAtlas::TextureAllocator::CommitInPartialAllocSlice
-          (TextureAllocator *this,uint param_1,uint param_2,uint param_3,uint param_4)
+          (TextureAllocator *this,uint partialSliceIndex,uint size,uint X,uint Y)
 
 {
   uint *puVar1;
   PartialAllocSlice *pPVar2;
-  uint uVar3;
+  uint pos;
   undefined1 auStackY_78 [32];
   uint local_48 [2];
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_78;
-  if ((param_2 & 7) != 0) {
+  if ((size & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x5e2,ASSERT_TYPE_ASSERT,
                        "(( size & WIDTH_HEIGHT_ALLOCATION_UNIT_MASK ) == 0)","%s");
   }
-  if ((param_3 & 7) != 0) {
+  if ((X & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x5e3,ASSERT_TYPE_ASSERT,"(( X & WIDTH_HEIGHT_ALLOCATION_UNIT_MASK ) == 0)",
                        "%s");
   }
-  if ((param_4 & 7) != 0) {
+  if ((Y & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x5e4,ASSERT_TYPE_ASSERT,"(( Y & WIDTH_HEIGHT_ALLOCATION_UNIT_MASK ) == 0)",
                        "%s");
   }
-  uVar3 = ToMorton(param_3 >> 3,param_4 >> 3);
-  pPVar2 = this->m_partialAllocSlices + param_1;
+  pos = ToMorton(X >> 3,Y >> 3);
+  pPVar2 = this->m_partialAllocSlices + partialSliceIndex;
   local_48[0] = 0;
   local_48[1] = 0;
   bitarray_base<bitarray<64>_>::setBits
-            ((bitarray_base<bitarray<64>_> *)local_48,uVar3,(param_2 >> 3) * (param_2 >> 3));
+            ((bitarray_base<bitarray<64>_> *)local_48,pos,(size >> 3) * (size >> 3));
   if (((pPVar2->m_used).array[1] & local_48[1]) != 0 ||
       ((pPVar2->m_used).array[0] & local_48[0]) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -3529,7 +3532,7 @@ GfxLightGridVolumeAtlas::TextureAllocator::CommitInPartialAllocSlice
 
 void __thiscall
 GfxLightGridVolumeAtlas::TextureAllocator::FreeInPartialAllocSlice
-          (TextureAllocator *this,uint param_1,uint param_2,uint param_3,uint param_4)
+          (TextureAllocator *this,uint partialSliceIndex,uint size,uint X,uint Y)
 
 {
   uint uVar1;
@@ -3541,26 +3544,26 @@ GfxLightGridVolumeAtlas::TextureAllocator::FreeInPartialAllocSlice
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_78;
-  if ((param_2 & 7) != 0) {
+  if ((size & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x5fd,ASSERT_TYPE_ASSERT,
                        "(( size & WIDTH_HEIGHT_ALLOCATION_UNIT_MASK ) == 0)","%s");
   }
-  if ((param_3 & 7) == 0) {
-    if ((param_4 & 7) != 0) {
+  if ((X & 7) == 0) {
+    if ((Y & 7) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                          ,0x5ff,ASSERT_TYPE_ASSERT,
                          "(( Y & WIDTH_HEIGHT_ALLOCATION_UNIT_MASK ) == 0)","%s");
     }
-    uVar1 = ToMorton(param_3 >> 3,param_4 >> 3);
-    pPVar3 = this->m_partialAllocSlices + param_1;
+    uVar1 = ToMorton(X >> 3,Y >> 3);
+    pPVar3 = this->m_partialAllocSlices + partialSliceIndex;
     uVar4 = 0;
     local_48[0] = 0;
     local_48[1] = 0;
     bitarray_base<bitarray<64>_>::setBits
-              ((bitarray_base<bitarray<64>_> *)local_48,uVar1,(param_2 >> 3) * (param_2 >> 3));
+              ((bitarray_base<bitarray<64>_> *)local_48,uVar1,(size >> 3) * (size >> 3));
     puVar2 = local_48;
     uVar1 = uVar4;
     do {
@@ -3583,7 +3586,7 @@ GfxLightGridVolumeAtlas::TextureAllocator::FreeInPartialAllocSlice
       uVar4 = uVar4 + 1;
       pPVar3 = (PartialAllocSlice *)((pPVar3->m_used).array + 1);
     } while (uVar4 < 2);
-    FreePartialAllocSlice(this,param_1);
+    FreePartialAllocSlice(this,partialSliceIndex);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3597,67 +3600,67 @@ GfxLightGridVolumeAtlas::TextureAllocator::FreeInPartialAllocSlice
 
 bool __thiscall
 GfxLightGridVolumeAtlas::TextureAllocator::Preallocate
-          (TextureAllocator *this,uint param_1,uint param_2,uint *param_3,uint *param_4,
-          uint *param_5)
+          (TextureAllocator *this,uint allocWidthHeight,uint allocDepth,uint *outX,uint *outY,
+          uint *outDepth)
 
 {
   bool bVar1;
+  uint partialSliceIndex;
   uint uVar2;
-  uint uVar3;
   uint local_res10 [2];
   
-  if ((param_2 & 3) != 0) {
+  if ((allocDepth & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x61c,ASSERT_TYPE_ASSERT,
                        "(( allocDepth & DEPTH_ALLOCATION_UNIT_MASK ) == 0)","%s");
   }
-  if ((param_1 & 7) != 0) {
+  if ((allocWidthHeight & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x61d,ASSERT_TYPE_ASSERT,
                        "(( allocWidthHeight & WIDTH_HEIGHT_ALLOCATION_UNIT_MASK ) == 0)","%s");
   }
-  if (param_1 < 0x40) {
-    if (param_2 >> 2 != 4) {
+  if (allocWidthHeight < 0x40) {
+    if (allocDepth >> 2 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                          ,0x622,ASSERT_TYPE_ASSERT,
                          "(!isPartialAlloc || ( numDepthUnits == PARTIAL_ALLOC_NUM_SLICES ))","%s");
     }
-    if (param_2 != 0x10) {
+    if (allocDepth != 0x10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                          ,0x62d,ASSERT_TYPE_ASSERT,
                          "(allocDepth == PARTIAL_ALLOC_NUM_SLICES * DEPTH_ALLOCATION_UNIT)","%s");
     }
-    uVar3 = 0;
+    uVar2 = 0;
     if (this->m_numPartialAllocSlices != 0) {
       do {
-        bVar1 = PreallocateInPartialAllocSlice(this,uVar3,param_1,param_3,param_4);
+        bVar1 = PreallocateInPartialAllocSlice(this,uVar2,allocWidthHeight,outX,outY);
         if (bVar1) {
-          *param_5 = this->m_partialAllocSlices[uVar3].m_depthSlice << 2;
+          *outDepth = this->m_partialAllocSlices[uVar2].m_depthSlice << 2;
           return true;
         }
-        uVar3 = uVar3 + 1;
-      } while (uVar3 < this->m_numPartialAllocSlices);
+        uVar2 = uVar2 + 1;
+      } while (uVar2 < this->m_numPartialAllocSlices);
     }
     local_res10[0] = 0;
     bVar1 = PreallocateDepthUnits(this,4,local_res10);
-    uVar3 = local_res10[0];
+    uVar2 = local_res10[0];
     if (bVar1) {
-      uVar2 = CreatePartialAllocSlice(this,local_res10[0] >> 2);
-      *param_5 = uVar3;
-      bVar1 = PreallocateInPartialAllocSlice(this,uVar2,param_1,param_3,param_4);
+      partialSliceIndex = CreatePartialAllocSlice(this,local_res10[0] >> 2);
+      *outDepth = uVar2;
+      bVar1 = PreallocateInPartialAllocSlice(this,partialSliceIndex,allocWidthHeight,outX,outY);
     }
     else {
       bVar1 = false;
     }
   }
   else {
-    *param_3 = 0;
-    *param_4 = 0;
-    bVar1 = PreallocateDepthUnits(this,param_2 >> 2,param_5);
+    *outX = 0;
+    *outY = 0;
+    bVar1 = PreallocateDepthUnits(this,allocDepth >> 2,outDepth);
   }
   return bVar1;
 }
@@ -3670,29 +3673,29 @@ GfxLightGridVolumeAtlas::TextureAllocator::Preallocate
 
 void __thiscall
 GfxLightGridVolumeAtlas::TextureAllocator::CommitAlloc
-          (TextureAllocator *this,uint param_1,uint param_2,uint param_3,uint param_4,uint param_5)
+          (TextureAllocator *this,uint widthHeight,uint depth,uint X,uint Y,uint Z)
 
 {
   uint *puVar1;
   longlong lVar2;
   int iVar3;
   uint uVar4;
-  uint uVar5;
+  uint pos;
   undefined1 auStackY_b8 [32];
   uint local_88 [16];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  uVar5 = param_5 >> 2;
-  uVar4 = (param_2 + param_5 >> 2) - uVar5;
-  if (param_1 < 0x40) {
+  pos = Z >> 2;
+  uVar4 = (depth + Z >> 2) - pos;
+  if (widthHeight < 0x40) {
     if (uVar4 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                          ,0x65a,ASSERT_TYPE_ASSERT,
                          "(( lastUnit - firstUnit ) == PARTIAL_ALLOC_NUM_SLICES)","%s");
     }
-    uVar4 = this->m_partialSliceIndex[uVar5];
+    uVar4 = this->m_partialSliceIndex[pos];
     if (uVar4 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
@@ -3704,7 +3707,7 @@ GfxLightGridVolumeAtlas::TextureAllocator::CommitAlloc
                          ,0x65e,ASSERT_TYPE_ASSERT,"(partialSliceIndex < m_numPartialAllocSlices)",
                          "%s");
     }
-    CommitInPartialAllocSlice(this,uVar4,param_1,param_3,param_4);
+    CommitInPartialAllocSlice(this,uVar4,widthHeight,X,Y);
   }
   else {
     iVar3 = 0;
@@ -3724,7 +3727,7 @@ GfxLightGridVolumeAtlas::TextureAllocator::CommitAlloc
     local_88[0xd] = 0;
     local_88[0xe] = 0;
     local_88[0xf] = 0;
-    bitarray_base<bitarray<512>_>::setBits((bitarray_base<bitarray<512>_> *)local_88,uVar5,uVar4);
+    bitarray_base<bitarray<512>_>::setBits((bitarray_base<bitarray<512>_> *)local_88,pos,uVar4);
     puVar1 = local_88;
     lVar2 = 0x10;
     local_88[1] = local_88[1] & (this->m_allocationUnits).array[1];
@@ -3753,7 +3756,7 @@ GfxLightGridVolumeAtlas::TextureAllocator::CommitAlloc
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                          ,0x654,ASSERT_TYPE_ASSERT,"(AreFree( Z, Z + depth ))","%s");
     }
-    bitarray_base<bitarray<512>_>::setBits((bitarray_base<bitarray<512>_> *)this,uVar5,uVar4);
+    bitarray_base<bitarray<512>_>::setBits((bitarray_base<bitarray<512>_> *)this,pos,uVar4);
   }
   return;
 }
@@ -3766,29 +3769,29 @@ GfxLightGridVolumeAtlas::TextureAllocator::CommitAlloc
 
 void __thiscall
 GfxLightGridVolumeAtlas::TextureAllocator::Free
-          (TextureAllocator *this,uint param_1,uint param_2,uint param_3,uint param_4,uint param_5)
+          (TextureAllocator *this,uint widthHeight,uint depth,uint X,uint Y,uint Z)
 
 {
   uint *puVar1;
   longlong lVar2;
   uint uVar3;
   uint uVar4;
-  uint uVar5;
+  uint pos;
   undefined1 auStackY_b8 [32];
   uint local_88 [16];
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  uVar5 = param_5 >> 2;
-  uVar4 = (param_2 + param_5 >> 2) - uVar5;
-  if (param_1 < 0x40) {
+  pos = Z >> 2;
+  uVar4 = (depth + Z >> 2) - pos;
+  if (widthHeight < 0x40) {
     if (uVar4 != 4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                          ,0x674,ASSERT_TYPE_ASSERT,
                          "(( lastUnit - firstUnit ) == PARTIAL_ALLOC_NUM_SLICES)","%s");
     }
-    uVar4 = this->m_partialSliceIndex[uVar5];
+    uVar4 = this->m_partialSliceIndex[pos];
     if (uVar4 == 0xffffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
@@ -3800,7 +3803,7 @@ GfxLightGridVolumeAtlas::TextureAllocator::Free
                          ,0x678,ASSERT_TYPE_ASSERT,"(partialSliceIndex < m_numPartialAllocSlices)",
                          "%s");
     }
-    FreeInPartialAllocSlice(this,uVar4,param_1,param_3,param_4);
+    FreeInPartialAllocSlice(this,uVar4,widthHeight,X,Y);
   }
   else {
     uVar3 = 0;
@@ -3820,7 +3823,7 @@ GfxLightGridVolumeAtlas::TextureAllocator::Free
     local_88[0xd] = 0;
     local_88[0xe] = 0;
     local_88[0xf] = 0;
-    bitarray_base<bitarray<512>_>::setBits((bitarray_base<bitarray<512>_> *)local_88,uVar5,uVar4);
+    bitarray_base<bitarray<512>_>::setBits((bitarray_base<bitarray<512>_> *)local_88,pos,uVar4);
     puVar1 = local_88;
     lVar2 = 0x10;
     local_88[1] = local_88[1] & (this->m_allocationUnits).array[1];
@@ -3849,7 +3852,7 @@ GfxLightGridVolumeAtlas::TextureAllocator::Free
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                          ,0x66e,ASSERT_TYPE_ASSERT,"(AllUsed( Z, Z + depth ))","%s");
     }
-    bitarray_base<bitarray<512>_>::resetBits((bitarray_base<bitarray<512>_> *)this,uVar5,uVar4);
+    bitarray_base<bitarray<512>_>::resetBits((bitarray_base<bitarray<512>_> *)this,pos,uVar4);
   }
   return;
 }
@@ -3861,7 +3864,7 @@ GfxLightGridVolumeAtlas::TextureAllocator::Free
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-GfxLightGridVolumeAtlas::TextureAllocator::AreFree(TextureAllocator *this,uint param_1,uint param_2)
+GfxLightGridVolumeAtlas::TextureAllocator::AreFree(TextureAllocator *this,uint first,uint last)
 
 {
   uint *puVar1;
@@ -3890,8 +3893,7 @@ GfxLightGridVolumeAtlas::TextureAllocator::AreFree(TextureAllocator *this,uint p
   local_58[0xe] = 0;
   local_58[0xf] = 0;
   bitarray_base<bitarray<512>_>::setBits
-            ((bitarray_base<bitarray<512>_> *)local_58,param_1 >> 2,(param_2 >> 2) - (param_1 >> 2))
-  ;
+            ((bitarray_base<bitarray<512>_> *)local_58,first >> 2,(last >> 2) - (first >> 2));
   lVar2 = 0x10;
   local_58[1] = local_58[1] & (this->m_allocationUnits).array[1];
   local_58[0] = local_58[0] & (this->m_allocationUnits).array[0];
@@ -3925,22 +3927,22 @@ GfxLightGridVolumeAtlas::TextureAllocator::AreFree(TextureAllocator *this,uint p
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __thiscall
-GfxLightGridVolumeAtlas::TextureAllocator::AllUsed(TextureAllocator *this,uint param_1,uint param_2)
+GfxLightGridVolumeAtlas::TextureAllocator::AllUsed(TextureAllocator *this,uint first,uint last)
 
 {
   uint *puVar1;
   longlong lVar2;
+  uint count;
   uint uVar3;
-  uint uVar4;
   undefined1 auStack_88 [32];
   uint local_68 [16];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_88;
-  uVar4 = 0;
+  uVar3 = 0;
   local_68[0] = 0;
   local_68[1] = 0;
-  uVar3 = (param_2 >> 2) - (param_1 >> 2);
+  count = (last >> 2) - (first >> 2);
   local_68[2] = 0;
   local_68[3] = 0;
   local_68[4] = 0;
@@ -3955,8 +3957,8 @@ GfxLightGridVolumeAtlas::TextureAllocator::AllUsed(TextureAllocator *this,uint p
   local_68[0xd] = 0;
   local_68[0xe] = 0;
   local_68[0xf] = 0;
-  bitarray_base<bitarray<512>_>::setBits
-            ((bitarray_base<bitarray<512>_> *)local_68,param_1 >> 2,uVar3);
+  bitarray_base<bitarray<512>_>::setBits((bitarray_base<bitarray<512>_> *)local_68,first >> 2,count)
+  ;
   lVar2 = 0x10;
   local_68[1] = local_68[1] & (this->m_allocationUnits).array[1];
   local_68[0] = local_68[0] & (this->m_allocationUnits).array[0];
@@ -3976,11 +3978,11 @@ GfxLightGridVolumeAtlas::TextureAllocator::AllUsed(TextureAllocator *this,uint p
   local_68[0xe] = local_68[0xe] & (this->m_allocationUnits).array[0xe];
   puVar1 = local_68;
   do {
-    uVar4 = uVar4 + POPCOUNT(*puVar1);
+    uVar3 = uVar3 + POPCOUNT(*puVar1);
     puVar1 = puVar1 + 1;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  return uVar4 == uVar3;
+  return uVar3 == count;
 }
 
 
@@ -4092,13 +4094,13 @@ float __thiscall GfxLightGridVolumeAtlas::TextureAllocator::GetUtilization(Textu
 
 // 140AC00E0  Init  (gfx_d3d/r_lightgrid_volumes_atlas.cpp:1708)
 
-void __thiscall GfxLightGridVolumeAtlas::ParamsAllocator::Init(ParamsAllocator *this,uint param_1)
+void __thiscall GfxLightGridVolumeAtlas::ParamsAllocator::Init(ParamsAllocator *this,uint size)
 
 {
   this->m_numRanges = 1;
   this->m_ranges[0].used = 0;
   this->m_ranges[0].start = 0;
-  this->m_ranges[0].end = param_1;
+  this->m_ranges[0].end = size;
   return;
 }
 
@@ -4106,7 +4108,7 @@ void __thiscall GfxLightGridVolumeAtlas::ParamsAllocator::Init(ParamsAllocator *
 // 140AC41A0  ShrinkToLength  (gfx_d3d/r_lightgrid_volumes_atlas.cpp:1717)
 
 void __thiscall
-GfxLightGridVolumeAtlas::ParamsAllocator::ShrinkToLength(ParamsAllocator *this,uint param_1)
+GfxLightGridVolumeAtlas::ParamsAllocator::ShrinkToLength(ParamsAllocator *this,uint size)
 
 {
   if (this->m_numRanges == 0) {
@@ -4114,7 +4116,7 @@ GfxLightGridVolumeAtlas::ParamsAllocator::ShrinkToLength(ParamsAllocator *this,u
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x6b6,ASSERT_TYPE_ASSERT,"(m_numRanges > 0)","%s");
   }
-  if (this->m_ranges[this->m_numRanges - 1].end < param_1) {
+  if (this->m_ranges[this->m_numRanges - 1].end < size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x6b7,ASSERT_TYPE_ASSERT,"(m_ranges[m_numRanges - 1].end >= size)","%s");
@@ -4124,7 +4126,7 @@ GfxLightGridVolumeAtlas::ParamsAllocator::ShrinkToLength(ParamsAllocator *this,u
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x6b8,ASSERT_TYPE_ASSERT,"(!m_ranges[m_numRanges - 1].used)","%s");
   }
-  this->m_ranges[this->m_numRanges - 1].end = param_1;
+  this->m_ranges[this->m_numRanges - 1].end = size;
   return;
 }
 
@@ -4133,7 +4135,7 @@ GfxLightGridVolumeAtlas::ParamsAllocator::ShrinkToLength(ParamsAllocator *this,u
 
 bool __thiscall
 GfxLightGridVolumeAtlas::ParamsAllocator::Preallocate
-          (ParamsAllocator *this,uint param_1,uint *param_2)
+          (ParamsAllocator *this,uint allocSize,uint *outOffset)
 
 {
   uint *puVar1;
@@ -4146,8 +4148,8 @@ GfxLightGridVolumeAtlas::ParamsAllocator::Preallocate
     do {
       if (this->m_ranges[0].used == 0) {
         uVar2 = this->m_ranges[0].start;
-        if (param_1 <= this->m_ranges[0].end - uVar2) {
-          *param_2 = uVar2;
+        if (allocSize <= this->m_ranges[0].end - uVar2) {
+          *outOffset = uVar2;
           return true;
         }
       }
@@ -4192,7 +4194,7 @@ bool __thiscall GfxLightGridVolumeAtlas::ParamsAllocator::CheckConsistency(Param
 // 140AC0680  MarkUsed  (gfx_d3d/r_lightgrid_volumes_atlas.cpp:1768)
 
 void __thiscall
-GfxLightGridVolumeAtlas::ParamsAllocator::MarkUsed(ParamsAllocator *this,uint param_1,uint param_2)
+GfxLightGridVolumeAtlas::ParamsAllocator::MarkUsed(ParamsAllocator *this,uint first,uint last)
 
 {
   Range *pRVar1;
@@ -4209,7 +4211,7 @@ GfxLightGridVolumeAtlas::ParamsAllocator::MarkUsed(ParamsAllocator *this,uint pa
   if (uVar2 != 0) {
     do {
       uVar4 = (longlong)uVar7 >> 1;
-      if (pPVar6->m_ranges[uVar4].end <= param_1) {
+      if (pPVar6->m_ranges[uVar4].end <= first) {
         pPVar6 = (ParamsAllocator *)(pPVar6->m_ranges + uVar4 + 1);
         uVar4 = uVar7 + (-1 - uVar4);
       }
@@ -4225,12 +4227,12 @@ GfxLightGridVolumeAtlas::ParamsAllocator::MarkUsed(ParamsAllocator *this,uint pa
   }
   uVar7 = uVar7 & 0xffffffff;
   pRVar1 = this->m_ranges + uVar7;
-  if (param_1 < this->m_ranges[uVar7].start) {
+  if (first < this->m_ranges[uVar7].start) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x6ef,ASSERT_TYPE_ASSERT,"(currRange.start <= first)","%s");
   }
-  if (pRVar1->end < param_2) {
+  if (pRVar1->end < last) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x6f0,ASSERT_TYPE_ASSERT,"(currRange.end >= last)","%s");
@@ -4242,8 +4244,8 @@ GfxLightGridVolumeAtlas::ParamsAllocator::MarkUsed(ParamsAllocator *this,uint pa
   }
   pRVar1->used = 1;
   uVar2 = pRVar1->end;
-  if (param_2 < uVar2) {
-    pRVar1->end = param_2;
+  if (last < uVar2) {
+    pRVar1->end = last;
     this->m_numRanges = this->m_numRanges + 1;
     for (lVar3 = (longlong)(int)(this->m_numRanges - 1); (longlong)(int)uVar5 + 1 < lVar3;
         lVar3 = lVar3 + -1) {
@@ -4251,7 +4253,7 @@ GfxLightGridVolumeAtlas::ParamsAllocator::MarkUsed(ParamsAllocator *this,uint pa
     }
     this->m_ranges[uVar5 + 1].end = uVar2;
     this->m_ranges[uVar5 + 1].used = 0;
-    this->m_ranges[uVar5 + 1].start = param_2;
+    this->m_ranges[uVar5 + 1].start = last;
   }
   return;
 }
@@ -4260,7 +4262,7 @@ GfxLightGridVolumeAtlas::ParamsAllocator::MarkUsed(ParamsAllocator *this,uint pa
 // 140AC0360  MarkFree  (gfx_d3d/r_lightgrid_volumes_atlas.cpp:1800)
 
 void __thiscall
-GfxLightGridVolumeAtlas::ParamsAllocator::MarkFree(ParamsAllocator *this,uint param_1,uint param_2)
+GfxLightGridVolumeAtlas::ParamsAllocator::MarkFree(ParamsAllocator *this,uint first,uint last)
 
 {
   Range *pRVar1;
@@ -4278,7 +4280,7 @@ GfxLightGridVolumeAtlas::ParamsAllocator::MarkFree(ParamsAllocator *this,uint pa
   if (uVar2 != 0) {
     do {
       uVar3 = (longlong)uVar7 >> 1;
-      if (pPVar6->m_ranges[uVar3].end <= param_1) {
+      if (pPVar6->m_ranges[uVar3].end <= first) {
         pPVar6 = (ParamsAllocator *)(pPVar6->m_ranges + uVar3 + 1);
         uVar3 = uVar7 + (-1 - uVar3);
       }
@@ -4293,12 +4295,12 @@ GfxLightGridVolumeAtlas::ParamsAllocator::MarkFree(ParamsAllocator *this,uint pa
                        ,0x70b,ASSERT_TYPE_ASSERT,"(rangeIndex <= m_numRanges)","%s");
   }
   pRVar1 = this->m_ranges + (uVar7 & 0xffffffff);
-  if (this->m_ranges[uVar7 & 0xffffffff].start != param_1) {
+  if (this->m_ranges[uVar7 & 0xffffffff].start != first) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x70f,ASSERT_TYPE_ASSERT,"(currRange.start == first)","%s");
   }
-  if (pRVar1->end != param_2) {
+  if (pRVar1->end != last) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x710,ASSERT_TYPE_ASSERT,"(currRange.end == last)","%s");
@@ -4402,8 +4404,7 @@ uint __thiscall GfxLightGridVolumeAtlas::ParamsAllocator::GetTotalSize(ParamsAll
 
 // 140ABEE00  FindRange  (gfx_d3d/r_lightgrid_volumes_atlas.cpp:1852)
 
-uint __thiscall
-GfxLightGridVolumeAtlas::ParamsAllocator::FindRange(ParamsAllocator *this,uint param_1)
+uint __thiscall GfxLightGridVolumeAtlas::ParamsAllocator::FindRange(ParamsAllocator *this,uint pos)
 
 {
   ulonglong uVar1;
@@ -4415,7 +4416,7 @@ GfxLightGridVolumeAtlas::ParamsAllocator::FindRange(ParamsAllocator *this,uint p
   if ((ulonglong)this->m_numRanges != 0) {
     do {
       uVar2 = (longlong)uVar1 >> 1;
-      if (pPVar3->m_ranges[uVar2].end <= param_1) {
+      if (pPVar3->m_ranges[uVar2].end <= pos) {
         pPVar3 = (ParamsAllocator *)(pPVar3->m_ranges + uVar2 + 1);
         uVar2 = uVar1 + (-1 - uVar2);
       }
@@ -4429,7 +4430,7 @@ GfxLightGridVolumeAtlas::ParamsAllocator::FindRange(ParamsAllocator *this,uint p
 // 140AC0320  InsertRange  (gfx_d3d/r_lightgrid_volumes_atlas.cpp:1863)
 
 void __thiscall
-GfxLightGridVolumeAtlas::ParamsAllocator::InsertRange(ParamsAllocator *this,uint param_1)
+GfxLightGridVolumeAtlas::ParamsAllocator::InsertRange(ParamsAllocator *this,uint where)
 
 {
   Range *pRVar1;
@@ -4438,8 +4439,8 @@ GfxLightGridVolumeAtlas::ParamsAllocator::InsertRange(ParamsAllocator *this,uint
   
   this->m_numRanges = this->m_numRanges + 1;
   iVar2 = this->m_numRanges - 1;
-  if ((int)param_1 < iVar2) {
-    uVar3 = (ulonglong)(iVar2 - param_1);
+  if ((int)where < iVar2) {
+    uVar3 = (ulonglong)(iVar2 - where);
     pRVar1 = this->m_ranges + iVar2;
     do {
       *pRVar1 = pRVar1[-1];
@@ -4454,7 +4455,7 @@ GfxLightGridVolumeAtlas::ParamsAllocator::InsertRange(ParamsAllocator *this,uint
 // 140ABE200  CombineFreeRanges  (gfx_d3d/r_lightgrid_volumes_atlas.cpp:1874)
 
 void __thiscall
-GfxLightGridVolumeAtlas::ParamsAllocator::CombineFreeRanges(ParamsAllocator *this,uint param_1)
+GfxLightGridVolumeAtlas::ParamsAllocator::CombineFreeRanges(ParamsAllocator *this,uint startIndex)
 
 {
   uint uVar1;
@@ -4463,34 +4464,34 @@ GfxLightGridVolumeAtlas::ParamsAllocator::CombineFreeRanges(ParamsAllocator *thi
   ulonglong uVar4;
   
   uVar1 = this->m_numRanges;
-  uVar2 = param_1;
+  uVar2 = startIndex;
   while ((uVar2 < uVar1 && (this->m_ranges[uVar2].used == 0))) {
     uVar2 = uVar2 + 1;
   }
   if (uVar2 != uVar1) {
     uVar1 = this->m_ranges[uVar2].start;
-    if (param_1 + 1 < uVar2) {
+    if (startIndex + 1 < uVar2) {
       if (this->m_ranges[uVar2 - 1].end != uVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                            ,0x760,ASSERT_TYPE_ASSERT,
                            "(m_ranges[currIndex - 1].end == m_ranges[currIndex].start)","%s");
       }
-      this->m_ranges[param_1].end = this->m_ranges[uVar2].start;
+      this->m_ranges[startIndex].end = this->m_ranges[uVar2].start;
       uVar1 = this->m_numRanges;
       if (uVar2 < uVar1) {
         uVar3 = uVar2;
         do {
           uVar4 = (ulonglong)uVar3;
-          uVar1 = (param_1 - uVar2) + 1 + uVar3;
+          uVar1 = (startIndex - uVar2) + 1 + uVar3;
           uVar3 = uVar3 + 1;
           this->m_ranges[uVar1] = this->m_ranges[uVar4];
           uVar1 = this->m_numRanges;
         } while (uVar3 < uVar1);
       }
-      this->m_numRanges = (uVar1 - uVar2) + 1 + param_1;
+      this->m_numRanges = (uVar1 - uVar2) + 1 + startIndex;
     }
-    else if (this->m_ranges[param_1].end != uVar1) {
+    else if (this->m_ranges[startIndex].end != uVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                          ,0x771,ASSERT_TYPE_ASSERT,
@@ -4498,8 +4499,8 @@ GfxLightGridVolumeAtlas::ParamsAllocator::CombineFreeRanges(ParamsAllocator *thi
     }
     return;
   }
-  this->m_ranges[param_1].end = this->m_ranges[uVar1 - 1].end;
-  this->m_numRanges = param_1 + 1;
+  this->m_ranges[startIndex].end = this->m_ranges[uVar1 - 1].end;
+  this->m_numRanges = startIndex + 1;
   return;
 }
 
@@ -4525,29 +4526,29 @@ void __cdecl R_InitLightGridVolumesAtlas(void)
 void __cdecl R_ShutdownLightGridVolumesAtlas(void)
 
 {
-  GfxImage *pGVar1;
-  bool bVar2;
-  uint uVar3;
-  longlong lVar4;
-  uint uVar5;
+  GfxImage *image;
+  bool bVar1;
+  uint uVar2;
+  longlong lVar3;
+  uint uVar4;
   
-  uVar5 = 0;
+  uVar4 = 0;
   do {
-    lVar4 = (longlong)(int)uVar5;
-    uVar3 = 0;
+    lVar3 = (longlong)(int)uVar4;
+    uVar2 = 0;
     do {
-      pGVar1 = (GfxImage *)((longlong)(int)uVar3 * 0xe8 + lVar4 * 0xcd98 + 0x149540be0);
-      bVar2 = Image_IsReleased(pGVar1);
-      if (!bVar2) {
-        Image_Release(pGVar1);
+      image = (GfxImage *)((longlong)(int)uVar2 * 0xe8 + lVar3 * 0xcd98 + 0x149540be0);
+      bVar1 = Image_IsReleased(image);
+      if (!bVar1) {
+        Image_Release(image);
       }
-      uVar3 = uVar3 + 1;
-    } while (uVar3 < 2);
-    R_ShutdownGfxWrappedBuffer(&g_lightGridVolumesAtlas.m_atlasState[lVar4].m_lgvTransformParams);
-    R_ShutdownGfxWrappedBuffer(&g_lightGridVolumesAtlas.m_atlasState[lVar4].m_lgvPackingParams);
-    R_ShutdownGfxWrappedBuffer(g_lightGridVolumesAtlas.m_packingBuffer + lVar4);
-    uVar5 = uVar5 + 1;
-  } while (uVar5 < 2);
+      uVar2 = uVar2 + 1;
+    } while (uVar2 < 2);
+    R_ShutdownGfxWrappedBuffer(&g_lightGridVolumesAtlas.m_atlasState[lVar3].m_lgvTransformParams);
+    R_ShutdownGfxWrappedBuffer(&g_lightGridVolumesAtlas.m_atlasState[lVar3].m_lgvPackingParams);
+    R_ShutdownGfxWrappedBuffer(g_lightGridVolumesAtlas.m_packingBuffer + lVar3);
+    uVar4 = uVar4 + 1;
+  } while (uVar4 < 2);
   return;
 }
 
@@ -4568,10 +4569,10 @@ uint __cdecl R_ToggleLightGridVolumesAtlasFrame(void)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_RemoveZoneLightGridVolumesFromAtlas(XZoneHandleUnique param_1)
+void __cdecl R_RemoveZoneLightGridVolumesFromAtlas(XZoneHandleUnique transientZone)
 
 {
-  GfxLightGridVolumeAtlas::RemoveLGVBlock(&g_lightGridVolumesAtlas,param_1);
+  GfxLightGridVolumeAtlas::RemoveLGVBlock(&g_lightGridVolumesAtlas,transientZone);
   return;
 }
 
@@ -4592,12 +4593,11 @@ void __cdecl R_RemoveZoneLightGridVolumesFromAtlas(XZoneHandleUnique param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-uint __cdecl R_GetLightGridVolumesAtlasTextureDepth(GfxBackEndData *param_1)
+uint __cdecl R_GetLightGridVolumesAtlasTextureDepth(GfxBackEndData *data)
 
 {
   return g_lightGridVolumesAtlas.m_atlasState
-         [g_lightGridVolumesAtlas.m_renderAtlasState[param_1->lightGridVolumesAtlasIndex & 1]].
-         m_depth;
+         [g_lightGridVolumesAtlas.m_renderAtlasState[data->lightGridVolumesAtlasIndex & 1]].m_depth;
 }
 
 
@@ -4617,12 +4617,12 @@ uint __cdecl R_GetLightGridVolumesAtlasTextureDepth(GfxBackEndData *param_1)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-bool __cdecl R_IsLightGridVolumesAtlasEmpty(GfxBackEndData *param_1)
+bool __cdecl R_IsLightGridVolumesAtlasEmpty(GfxBackEndData *data)
 
 {
   return g_lightGridVolumesAtlas.m_atlasState
-         [g_lightGridVolumesAtlas.m_renderAtlasState[param_1->lightGridVolumesAtlasIndex & 1]].
-         m_depth == 0;
+         [g_lightGridVolumesAtlas.m_renderAtlasState[data->lightGridVolumesAtlasIndex & 1]].m_depth
+         == 0;
 }
 
 
@@ -4655,16 +4655,16 @@ bool __cdecl RB_IsLightGridVolumesAtlasIdle(void)
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-GfxWrappedBuffer * __cdecl R_GetLightGridVolumesAtlasTransientPackingBuffer(GfxBackEndData *param_1)
+GfxWrappedBuffer * __cdecl R_GetLightGridVolumesAtlasTransientPackingBuffer(GfxBackEndData *data)
 
 {
   GfxWrappedBuffer *pGVar1;
   
   pGVar1 = g_lightGridVolumesAtlas.m_packingBuffer +
-           g_lightGridVolumesAtlas.m_renderPackingBuffer[param_1->lightGridVolumesAtlasIndex & 1];
+           g_lightGridVolumesAtlas.m_renderPackingBuffer[data->lightGridVolumesAtlasIndex & 1];
   if ((uint)g_lightGridVolumesAtlas.m_packingBuffer
-            [g_lightGridVolumesAtlas.m_renderPackingBuffer[param_1->lightGridVolumesAtlasIndex & 1]]
-            ._padding_ < 2) {
+            [g_lightGridVolumesAtlas.m_renderPackingBuffer[data->lightGridVolumesAtlasIndex & 1]].
+            _padding_ < 2) {
     pGVar1 = &gfxBuf.dummyBuffer;
   }
   return pGVar1;
@@ -4687,16 +4687,16 @@ GfxWrappedBuffer * __cdecl R_GetLightGridVolumesAtlasTransientPackingBuffer(GfxB
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-GfxWrappedBuffer * __cdecl R_GetLightGridVolumesAtlasTransformParamsBuffer(GfxBackEndData *param_1)
+GfxWrappedBuffer * __cdecl R_GetLightGridVolumesAtlasTransformParamsBuffer(GfxBackEndData *data)
 
 {
   GfxWrappedBuffer *pGVar1;
   
   pGVar1 = &g_lightGridVolumesAtlas.m_atlasState
-            [g_lightGridVolumesAtlas.m_renderAtlasState[param_1->lightGridVolumesAtlasIndex & 1]].
+            [g_lightGridVolumesAtlas.m_renderAtlasState[data->lightGridVolumesAtlasIndex & 1]].
             m_lgvTransformParams;
   if ((uint)g_lightGridVolumesAtlas.m_atlasState
-            [g_lightGridVolumesAtlas.m_renderAtlasState[param_1->lightGridVolumesAtlasIndex & 1]].
+            [g_lightGridVolumesAtlas.m_renderAtlasState[data->lightGridVolumesAtlasIndex & 1]].
             m_lgvTransformParams._padding_ < 2) {
     pGVar1 = &gfxBuf.dummyStructuredBuffer64;
   }
@@ -4720,16 +4720,16 @@ GfxWrappedBuffer * __cdecl R_GetLightGridVolumesAtlasTransformParamsBuffer(GfxBa
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-GfxWrappedBuffer * __cdecl R_GetLightGridVolumesAtlasPackingParamsBuffer(GfxBackEndData *param_1)
+GfxWrappedBuffer * __cdecl R_GetLightGridVolumesAtlasPackingParamsBuffer(GfxBackEndData *data)
 
 {
   GfxWrappedBuffer *pGVar1;
   
   pGVar1 = &g_lightGridVolumesAtlas.m_atlasState
-            [g_lightGridVolumesAtlas.m_renderAtlasState[param_1->lightGridVolumesAtlasIndex & 1]].
+            [g_lightGridVolumesAtlas.m_renderAtlasState[data->lightGridVolumesAtlasIndex & 1]].
             m_lgvPackingParams;
   if ((uint)g_lightGridVolumesAtlas.m_atlasState
-            [g_lightGridVolumesAtlas.m_renderAtlasState[param_1->lightGridVolumesAtlasIndex & 1]].
+            [g_lightGridVolumesAtlas.m_renderAtlasState[data->lightGridVolumesAtlasIndex & 1]].
             m_lgvPackingParams._padding_ < 2) {
     pGVar1 = &gfxBuf.dummyStructuredBuffer32;
   }
@@ -4753,10 +4753,10 @@ GfxWrappedBuffer * __cdecl R_GetLightGridVolumesAtlasPackingParamsBuffer(GfxBack
 /* WARNING: Enum "GfxBlendStateBits": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_UpdateLightGridVolumesAtlas(GfxBackEndData *param_1,ComputeCmdBufState *param_2)
+void __cdecl R_UpdateLightGridVolumesAtlas(GfxBackEndData *data,ComputeCmdBufState *state)
 
 {
-  GfxLightGridVolumeAtlas::Update(&g_lightGridVolumesAtlas,param_1,param_2);
+  GfxLightGridVolumeAtlas::Update(&g_lightGridVolumesAtlas,data,state);
   return;
 }
 
@@ -4789,18 +4789,18 @@ void __cdecl R_UpdateLightGridVolumesAtlas(GfxBackEndData *param_1,ComputeCmdBuf
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 GfxImage * __cdecl
-R_GetLightGridVolumeAtlasTexture(GfxBackEndData *param_1,GfxLightGridVolumeAtlasTextures param_2)
+R_GetLightGridVolumeAtlasTexture(GfxBackEndData *data,GfxLightGridVolumeAtlasTextures textureType)
 
 {
   GfxImage *pGVar1;
   
   pGVar1 = g_lightGridVolumesAtlas.m_atlasState
-           [g_lightGridVolumesAtlas.m_renderAtlasState[param_1->lightGridVolumesAtlasIndex & 1]].
-           m_texture + param_2;
+           [g_lightGridVolumesAtlas.m_renderAtlasState[data->lightGridVolumesAtlasIndex & 1]].
+           m_texture + textureType;
   if ((pGVar1 == (GfxImage *)0x0) ||
      (g_lightGridVolumesAtlas.m_atlasState
-      [g_lightGridVolumesAtlas.m_renderAtlasState[param_1->lightGridVolumesAtlasIndex & 1]].
-      m_texture[param_2].textureId == NULLID)) {
+      [g_lightGridVolumesAtlas.m_renderAtlasState[data->lightGridVolumesAtlasIndex & 1]].m_texture
+      [textureType].textureId == NULLID)) {
     pGVar1 = rgp.whiteImage3D;
   }
   return pGVar1;
@@ -4825,44 +4825,44 @@ R_GetLightGridVolumeAtlasTexture(GfxBackEndData *param_1,GfxLightGridVolumeAtlas
 
 bool __cdecl
 RB_ProcessGfxLightGridVolumeAtlasData
-          (GfxLightGridVolumeAtlasDataTemp *param_1,DB_BackendCallbackContext *param_2)
+          (GfxLightGridVolumeAtlasDataTemp *tempData,DB_BackendCallbackContext *context)
 
 {
   bool bVar1;
   uint uVar2;
-  uint uVar3;
+  uint fenceId;
   uint local_res10 [6];
   
-  if (param_2->callbackType != CALLBACK_TYPE_PROCESS) {
-    if (param_2->callbackType == CALLBACK_TYPE_RELEASE) {
+  if (context->callbackType != CALLBACK_TYPE_PROCESS) {
+    if (context->callbackType == CALLBACK_TYPE_RELEASE) {
       uVar2 = 0;
       do {
-        ImageRaw_Release(param_1->m_textures + (int)uVar2);
+        ImageRaw_Release(tempData->m_textures + (int)uVar2);
         uVar2 = uVar2 + 1;
       } while (uVar2 < 2);
-      R_ShutdownGfxWrappedBuffer(&param_1->m_transformParamsBuffer);
-      R_ShutdownGfxWrappedBuffer(&param_1->m_packingParamsBuffer);
+      R_ShutdownGfxWrappedBuffer(&tempData->m_transformParamsBuffer);
+      R_ShutdownGfxWrappedBuffer(&tempData->m_packingParamsBuffer);
       return true;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_lightgrid_volumes_atlas.cpp"
                        ,0x7fe,ASSERT_TYPE_ASSERT,"(false)","%s");
   }
-  if (param_2->userData == 0) {
+  if (context->userData == 0) {
     local_res10[0] = 0xffffffff;
     bVar1 = GfxLightGridVolumeAtlas::AddLGVBlock
-                      (&g_lightGridVolumesAtlas,param_2->computeState,param_1,
-                       (XZoneHandleUnique)(param_2->zoneId).field0_0x0._s_0,local_res10);
+                      (&g_lightGridVolumesAtlas,context->computeState,tempData,
+                       (XZoneHandleUnique)(context->zoneId).field0_0x0._s_0,local_res10);
     if (bVar1) {
-      param_2->userData = (ulonglong)local_res10[0] | 0xffffffff00000000;
+      context->userData = (ulonglong)local_res10[0] | 0xffffffff00000000;
     }
   }
-  if (param_2->userData != 0) {
-    uVar3 = (uint)param_2->userData;
-    uVar2 = RB_BackendDataCopier::CheckTempFence(&rbBackendDataCopier,uVar3);
+  if (context->userData != 0) {
+    fenceId = (uint)context->userData;
+    uVar2 = RB_BackendDataCopier::CheckTempFence(&rbBackendDataCopier,fenceId);
     if (uVar2 != 0) {
-      RB_BackendDataCopier::FreeTempFence(&rbBackendDataCopier,uVar3);
-      RB_DynamicLightsets_ForceTransientUpdate((uint)param_1->m_worldTransient);
+      RB_BackendDataCopier::FreeTempFence(&rbBackendDataCopier,fenceId);
+      RB_DynamicLightsets_ForceTransientUpdate((uint)tempData->m_worldTransient);
       return true;
     }
   }
@@ -4884,8 +4884,8 @@ ulong64 __cdecl R_GetLightGridCommitTotal(void)
 
 void __cdecl
 std::_Pop_heap_hole_by_index<int_*,int,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
-          (int *param_1,long64 param_2,long64 param_3,int *param_4,
-          <lambda_dd302e57db63eae9ed8bbe4dad8daf6e> param_5)
+          (int *_First,long64 _Hole,long64 _Bottom,int *_Val,
+          <lambda_dd302e57db63eae9ed8bbe4dad8daf6e> _Pred)
 
 {
   longlong lVar1;
@@ -4897,19 +4897,19 @@ std::_Pop_heap_hole_by_index<int_*,int,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>
   bool bVar7;
   bool bVar8;
   
-  lVar6 = param_3 + -1 >> 1;
-  lVar5 = param_2;
+  lVar6 = _Bottom + -1 >> 1;
+  lVar5 = _Hole;
   while (lVar5 < lVar6) {
-    uVar2 = param_5.blocksToPack[param_1[lVar5 * 2 + 2]].widthHeight;
-    uVar3 = param_5.blocksToPack[param_1[lVar5 * 2 + 1]].widthHeight;
+    uVar2 = _Pred.blocksToPack[_First[lVar5 * 2 + 2]].widthHeight;
+    uVar3 = _Pred.blocksToPack[_First[lVar5 * 2 + 1]].widthHeight;
     bVar7 = (uVar2 == 0x40) < (uVar3 == 0x40);
     bVar8 = false;
     if ((uVar2 == 0x40) == (uVar3 == 0x40)) {
       if (uVar2 == 0x40) {
-        bVar7 = param_5.blocksToPack[param_1[lVar5 * 2 + 2]].depth <
-                param_5.blocksToPack[param_1[lVar5 * 2 + 1]].depth;
-        bVar8 = param_5.blocksToPack[param_1[lVar5 * 2 + 2]].depth ==
-                param_5.blocksToPack[param_1[lVar5 * 2 + 1]].depth;
+        bVar7 = _Pred.blocksToPack[_First[lVar5 * 2 + 2]].depth <
+                _Pred.blocksToPack[_First[lVar5 * 2 + 1]].depth;
+        bVar8 = _Pred.blocksToPack[_First[lVar5 * 2 + 2]].depth ==
+                _Pred.blocksToPack[_First[lVar5 * 2 + 1]].depth;
       }
       else {
         bVar7 = uVar2 < uVar3;
@@ -4917,26 +4917,26 @@ std::_Pop_heap_hole_by_index<int_*,int,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>
       }
     }
     lVar1 = ((ulonglong)(!bVar7 && !bVar8) ^ 1) + 1 + lVar5 * 2;
-    param_1[lVar5] = param_1[lVar1];
+    _First[lVar5] = _First[lVar1];
     lVar5 = lVar1;
   }
-  if ((lVar5 == lVar6) && ((param_3 & 1U) == 0)) {
-    param_1[lVar5] = param_1[param_3 + -1];
-    lVar5 = param_3 + -1;
+  if ((lVar5 == lVar6) && ((_Bottom & 1U) == 0)) {
+    _First[lVar5] = _First[_Bottom + -1];
+    lVar5 = _Bottom + -1;
   }
-  if (param_2 < lVar5) {
+  if (_Hole < lVar5) {
     while( true ) {
       lVar6 = lVar5 + -1 >> 1;
-      iVar4 = param_1[lVar6];
-      uVar2 = param_5.blocksToPack[*param_4].widthHeight;
-      uVar3 = param_5.blocksToPack[iVar4].widthHeight;
+      iVar4 = _First[lVar6];
+      uVar2 = _Pred.blocksToPack[*_Val].widthHeight;
+      uVar3 = _Pred.blocksToPack[iVar4].widthHeight;
       bVar7 = (uVar3 == 0x40) < (uVar2 == 0x40);
       bVar8 = false;
       if ((uVar3 == 0x40) == (uVar2 == 0x40)) {
         if (uVar3 == 0x40) {
-          uVar2 = param_5.blocksToPack[*param_4].depth;
-          bVar7 = param_5.blocksToPack[iVar4].depth < uVar2;
-          bVar8 = param_5.blocksToPack[iVar4].depth == uVar2;
+          uVar2 = _Pred.blocksToPack[*_Val].depth;
+          bVar7 = _Pred.blocksToPack[iVar4].depth < uVar2;
+          bVar8 = _Pred.blocksToPack[iVar4].depth == uVar2;
         }
         else {
           bVar7 = uVar3 < uVar2;
@@ -4944,15 +4944,15 @@ std::_Pop_heap_hole_by_index<int_*,int,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>
         }
       }
       if (bVar7 || bVar8) break;
-      param_1[lVar5] = iVar4;
+      _First[lVar5] = iVar4;
       lVar5 = lVar6;
-      if (lVar6 <= param_2) {
-        param_1[lVar6] = *param_4;
+      if (lVar6 <= _Hole) {
+        _First[lVar6] = *_Val;
         return;
       }
     }
   }
-  param_1[lVar5] = *param_4;
+  _First[lVar5] = *_Val;
   return;
 }
 
@@ -4961,7 +4961,7 @@ std::_Pop_heap_hole_by_index<int_*,int,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>
 
 void __cdecl
 std::_Make_heap_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
-          (int *param_1,int *param_2,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e> param_3)
+          (int *_First,int *_Last,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e> _Pred)
 
 {
   ushort uVar1;
@@ -4976,25 +4976,25 @@ std::_Make_heap_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
   bool bVar10;
   bool bVar11;
   
-  uVar8 = (longlong)param_2 - (longlong)param_1 >> 2;
-  lVar7 = (longlong)param_2 - (longlong)param_1 >> 3;
+  uVar8 = (longlong)_Last - (longlong)_First >> 2;
+  lVar7 = (longlong)_Last - (longlong)_First >> 3;
   if (0 < lVar7) {
     lVar9 = (longlong)(uVar8 - 1) >> 1;
     do {
-      iVar3 = param_1[lVar7 + -1];
+      iVar3 = _First[lVar7 + -1];
       lVar7 = lVar7 + -1;
       lVar6 = lVar7;
       while (lVar6 < lVar9) {
-        uVar1 = param_3.blocksToPack[param_1[lVar6 * 2 + 2]].widthHeight;
-        uVar2 = param_3.blocksToPack[param_1[lVar6 * 2 + 1]].widthHeight;
+        uVar1 = _Pred.blocksToPack[_First[lVar6 * 2 + 2]].widthHeight;
+        uVar2 = _Pred.blocksToPack[_First[lVar6 * 2 + 1]].widthHeight;
         bVar10 = (uVar1 == 0x40) < (uVar2 == 0x40);
         bVar11 = false;
         if ((uVar1 == 0x40) == (uVar2 == 0x40)) {
           if (uVar1 == 0x40) {
-            bVar10 = param_3.blocksToPack[param_1[lVar6 * 2 + 2]].depth <
-                     param_3.blocksToPack[param_1[lVar6 * 2 + 1]].depth;
-            bVar11 = param_3.blocksToPack[param_1[lVar6 * 2 + 2]].depth ==
-                     param_3.blocksToPack[param_1[lVar6 * 2 + 1]].depth;
+            bVar10 = _Pred.blocksToPack[_First[lVar6 * 2 + 2]].depth <
+                     _Pred.blocksToPack[_First[lVar6 * 2 + 1]].depth;
+            bVar11 = _Pred.blocksToPack[_First[lVar6 * 2 + 2]].depth ==
+                     _Pred.blocksToPack[_First[lVar6 * 2 + 1]].depth;
           }
           else {
             bVar10 = uVar1 < uVar2;
@@ -5002,35 +5002,35 @@ std::_Make_heap_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
           }
         }
         lVar5 = ((ulonglong)(!bVar10 && !bVar11) ^ 1) + 1 + lVar6 * 2;
-        param_1[lVar6] = param_1[lVar5];
+        _First[lVar6] = _First[lVar5];
         lVar6 = lVar5;
       }
       if ((lVar6 == lVar9) && ((uVar8 & 1) == 0)) {
-        param_1[lVar6] = param_1[uVar8 - 1];
+        _First[lVar6] = _First[uVar8 - 1];
         lVar6 = uVar8 - 1;
       }
       if (lVar7 < lVar6) {
         do {
           lVar5 = lVar6 + -1 >> 1;
-          iVar4 = param_1[lVar5];
-          uVar1 = param_3.blocksToPack[iVar3].widthHeight;
-          uVar2 = param_3.blocksToPack[iVar4].widthHeight;
+          iVar4 = _First[lVar5];
+          uVar1 = _Pred.blocksToPack[iVar3].widthHeight;
+          uVar2 = _Pred.blocksToPack[iVar4].widthHeight;
           bVar10 = (uVar2 == 0x40) < (uVar1 == 0x40);
           bVar11 = false;
           if ((uVar2 == 0x40) == (uVar1 == 0x40)) {
             if (uVar2 == 0x40) {
-              uVar1 = param_3.blocksToPack[iVar3].depth;
-              bVar10 = param_3.blocksToPack[iVar4].depth < uVar1;
-              bVar11 = param_3.blocksToPack[iVar4].depth == uVar1;
+              uVar1 = _Pred.blocksToPack[iVar3].depth;
+              bVar10 = _Pred.blocksToPack[iVar4].depth < uVar1;
+              bVar11 = _Pred.blocksToPack[iVar4].depth == uVar1;
             }
             else {
               bVar10 = uVar2 < uVar1;
               bVar11 = uVar2 == uVar1;
             }
           }
-        } while ((!bVar10 && !bVar11) && (param_1[lVar6] = iVar4, lVar6 = lVar5, lVar7 < lVar5));
+        } while ((!bVar10 && !bVar11) && (_First[lVar6] = iVar4, lVar6 = lVar5, lVar7 < lVar5));
       }
-      param_1[lVar6] = iVar3;
+      _First[lVar6] = iVar3;
     } while (0 < lVar7);
   }
   return;
@@ -5041,7 +5041,7 @@ std::_Make_heap_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
 
 int * __cdecl
 std::_Insertion_sort_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
-          (int *param_1,int *param_2,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e> param_3)
+          (int *_First,int *_Last,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e> _Pred)
 
 {
   ushort uVar1;
@@ -5053,23 +5053,23 @@ std::_Insertion_sort_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
   bool bVar6;
   bool bVar7;
   
-  if (param_1 == param_2) {
-    return param_2;
+  if (_First == _Last) {
+    return _Last;
   }
-  piVar5 = param_1 + 1;
-  if (piVar5 != param_2) {
-    _Size = (longlong)piVar5 - (longlong)param_1;
+  piVar5 = _First + 1;
+  if (piVar5 != _Last) {
+    _Size = (longlong)piVar5 - (longlong)_First;
     do {
       iVar3 = *piVar5;
-      uVar1 = param_3.blocksToPack[*param_1].widthHeight;
-      uVar2 = param_3.blocksToPack[iVar3].widthHeight;
+      uVar1 = _Pred.blocksToPack[*_First].widthHeight;
+      uVar2 = _Pred.blocksToPack[iVar3].widthHeight;
       bVar6 = (uVar2 == 0x40) < (uVar1 == 0x40);
       bVar7 = false;
       if ((uVar2 == 0x40) == (uVar1 == 0x40)) {
         if (uVar2 == 0x40) {
-          uVar1 = param_3.blocksToPack[iVar3].depth;
-          bVar6 = uVar1 < param_3.blocksToPack[*param_1].depth;
-          bVar7 = uVar1 == param_3.blocksToPack[*param_1].depth;
+          uVar1 = _Pred.blocksToPack[iVar3].depth;
+          bVar6 = uVar1 < _Pred.blocksToPack[*_First].depth;
+          bVar7 = uVar1 == _Pred.blocksToPack[*_First].depth;
         }
         else {
           bVar6 = uVar2 < uVar1;
@@ -5079,15 +5079,15 @@ std::_Insertion_sort_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
       piVar4 = piVar5;
       if (bVar6 || bVar7) {
         while( true ) {
-          uVar1 = param_3.blocksToPack[iVar3].widthHeight;
-          uVar2 = param_3.blocksToPack[piVar4[-1]].widthHeight;
+          uVar1 = _Pred.blocksToPack[iVar3].widthHeight;
+          uVar2 = _Pred.blocksToPack[piVar4[-1]].widthHeight;
           bVar6 = (uVar1 == 0x40) < (uVar2 == 0x40);
           bVar7 = false;
           if ((uVar1 == 0x40) == (uVar2 == 0x40)) {
             if (uVar1 == 0x40) {
-              uVar1 = param_3.blocksToPack[piVar4[-1]].depth;
-              bVar6 = param_3.blocksToPack[iVar3].depth < uVar1;
-              bVar7 = param_3.blocksToPack[iVar3].depth == uVar1;
+              uVar1 = _Pred.blocksToPack[piVar4[-1]].depth;
+              bVar6 = _Pred.blocksToPack[iVar3].depth < uVar1;
+              bVar7 = _Pred.blocksToPack[iVar3].depth == uVar1;
             }
             else {
               bVar6 = uVar1 < uVar2;
@@ -5101,14 +5101,14 @@ std::_Insertion_sort_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
         *piVar4 = iVar3;
       }
       else {
-        memmove(param_1 + 1,param_1,_Size);
-        *param_1 = iVar3;
+        memmove(_First + 1,_First,_Size);
+        *_First = iVar3;
       }
       piVar5 = piVar5 + 1;
       _Size = _Size + 4;
-    } while (piVar5 != param_2);
+    } while (piVar5 != _Last);
   }
-  return param_2;
+  return _Last;
 }
 
 
@@ -5116,7 +5116,7 @@ std::_Insertion_sort_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
 
 void __cdecl
 std::_Med3_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
-          (int *param_1,int *param_2,int *param_3,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e> param_4)
+          (int *_First,int *_Mid,int *_Last,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e> _Pred)
 
 {
   ushort uVar1;
@@ -5126,17 +5126,17 @@ std::_Med3_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
   bool bVar5;
   bool bVar6;
   
-  iVar3 = *param_1;
-  iVar4 = *param_2;
-  uVar1 = param_4.blocksToPack[iVar4].widthHeight;
-  uVar2 = param_4.blocksToPack[iVar3].widthHeight;
+  iVar3 = *_First;
+  iVar4 = *_Mid;
+  uVar1 = _Pred.blocksToPack[iVar4].widthHeight;
+  uVar2 = _Pred.blocksToPack[iVar3].widthHeight;
   bVar5 = (uVar1 == 0x40) < (uVar2 == 0x40);
   bVar6 = false;
   if ((uVar1 == 0x40) == (uVar2 == 0x40)) {
     if (uVar1 == 0x40) {
-      uVar1 = param_4.blocksToPack[iVar4].depth;
-      bVar5 = uVar1 < param_4.blocksToPack[iVar3].depth;
-      bVar6 = uVar1 == param_4.blocksToPack[iVar3].depth;
+      uVar1 = _Pred.blocksToPack[iVar4].depth;
+      bVar5 = uVar1 < _Pred.blocksToPack[iVar3].depth;
+      bVar6 = uVar1 == _Pred.blocksToPack[iVar3].depth;
     }
     else {
       bVar5 = uVar1 < uVar2;
@@ -5144,20 +5144,20 @@ std::_Med3_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
     }
   }
   if (!bVar5 && !bVar6) {
-    *param_2 = iVar3;
-    *param_1 = iVar4;
-    iVar4 = *param_2;
+    *_Mid = iVar3;
+    *_First = iVar4;
+    iVar4 = *_Mid;
   }
-  iVar3 = *param_3;
-  uVar1 = param_4.blocksToPack[iVar3].widthHeight;
-  uVar2 = param_4.blocksToPack[iVar4].widthHeight;
+  iVar3 = *_Last;
+  uVar1 = _Pred.blocksToPack[iVar3].widthHeight;
+  uVar2 = _Pred.blocksToPack[iVar4].widthHeight;
   bVar5 = (uVar1 == 0x40) < (uVar2 == 0x40);
   bVar6 = false;
   if ((uVar1 == 0x40) == (uVar2 == 0x40)) {
     if (uVar1 == 0x40) {
-      uVar1 = param_4.blocksToPack[iVar4].depth;
-      bVar5 = param_4.blocksToPack[iVar3].depth < uVar1;
-      bVar6 = param_4.blocksToPack[iVar3].depth == uVar1;
+      uVar1 = _Pred.blocksToPack[iVar4].depth;
+      bVar5 = _Pred.blocksToPack[iVar3].depth < uVar1;
+      bVar6 = _Pred.blocksToPack[iVar3].depth == uVar1;
     }
     else {
       bVar5 = uVar1 < uVar2;
@@ -5165,16 +5165,16 @@ std::_Med3_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
     }
   }
   if (!bVar5 && !bVar6) {
-    *param_3 = iVar4;
-    *param_2 = iVar3;
-    uVar1 = param_4.blocksToPack[iVar3].widthHeight;
-    uVar2 = param_4.blocksToPack[*param_1].widthHeight;
+    *_Last = iVar4;
+    *_Mid = iVar3;
+    uVar1 = _Pred.blocksToPack[iVar3].widthHeight;
+    uVar2 = _Pred.blocksToPack[*_First].widthHeight;
     bVar5 = (uVar1 == 0x40) < (uVar2 == 0x40);
     bVar6 = false;
     if ((uVar1 == 0x40) == (uVar2 == 0x40)) {
       if (uVar1 == 0x40) {
-        uVar1 = param_4.blocksToPack[*param_1].depth;
-        uVar2 = param_4.blocksToPack[iVar3].depth;
+        uVar1 = _Pred.blocksToPack[*_First].depth;
+        uVar2 = _Pred.blocksToPack[iVar3].depth;
         bVar5 = uVar2 < uVar1;
         bVar6 = uVar2 == uVar1;
       }
@@ -5184,8 +5184,8 @@ std::_Med3_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
       }
     }
     if (!bVar5 && !bVar6) {
-      *param_2 = *param_1;
-      *param_1 = iVar3;
+      *_Mid = *_First;
+      *_First = iVar3;
     }
   }
   return;
@@ -5211,13 +5211,13 @@ std::_Partition_by_median_guess_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4d
   int *piVar9;
   LGVBlock *pLVar10;
   int *piVar11;
-  int *piVar12;
+  int *_Mid;
+  bool bVar12;
   bool bVar13;
   bool bVar14;
   bool bVar15;
-  bool bVar16;
   
-  piVar12 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 3);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 3);
   lVar6 = (longlong)param_2 + (-4 - (longlong)param_1) >> 2;
   if (lVar6 < 0x29) {
     piVar8 = param_2 + -1;
@@ -5228,87 +5228,87 @@ std::_Partition_by_median_guess_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4d
     _Med3_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
               (param_1,param_1 + lVar6,param_1 + lVar6 * 2,param_3);
     _Med3_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
-              (piVar12 + -lVar6,piVar12,piVar12 + lVar6,param_3);
+              (_Mid + -lVar6,_Mid,_Mid + lVar6,param_3);
     piVar8 = param_2 + (-1 - lVar6);
     _Med3_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
               (param_2 + lVar6 * -2 + -1,piVar8,param_2 + -1,param_3);
     piVar7 = param_1 + lVar6;
   }
-  _Med3_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>(piVar7,piVar12,piVar8,param_3);
-  piVar7 = piVar12 + 1;
-  if (param_1 < piVar12) {
+  _Med3_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>(piVar7,_Mid,piVar8,param_3);
+  piVar7 = _Mid + 1;
+  if (param_1 < _Mid) {
     while( true ) {
-      iVar4 = *piVar12;
-      pLVar10 = param_3.blocksToPack + piVar12[-1];
+      iVar4 = *_Mid;
+      pLVar10 = param_3.blocksToPack + _Mid[-1];
       uVar1 = param_3.blocksToPack[iVar4].widthHeight;
       uVar2 = pLVar10->widthHeight;
-      bVar14 = uVar2 == 0x40;
-      bVar15 = uVar1 == 0x40;
-      bVar13 = bVar14 < bVar15;
-      bVar16 = false;
-      if (bVar14 == bVar15) {
+      bVar13 = uVar2 == 0x40;
+      bVar14 = uVar1 == 0x40;
+      bVar12 = bVar13 < bVar14;
+      bVar15 = false;
+      if (bVar13 == bVar14) {
         if (uVar2 == 0x40) {
-          bVar13 = pLVar10->depth < param_3.blocksToPack[iVar4].depth;
-          bVar16 = pLVar10->depth == param_3.blocksToPack[iVar4].depth;
+          bVar12 = pLVar10->depth < param_3.blocksToPack[iVar4].depth;
+          bVar15 = pLVar10->depth == param_3.blocksToPack[iVar4].depth;
         }
         else {
-          bVar13 = uVar2 < uVar1;
-          bVar16 = uVar2 == uVar1;
+          bVar12 = uVar2 < uVar1;
+          bVar15 = uVar2 == uVar1;
         }
       }
-      if (!bVar13 && !bVar16) break;
-      bVar13 = bVar15 < bVar14;
-      bVar16 = false;
-      if (bVar15 == bVar14) {
+      if (!bVar12 && !bVar15) break;
+      bVar12 = bVar14 < bVar13;
+      bVar15 = false;
+      if (bVar14 == bVar13) {
         if (uVar1 == 0x40) {
-          bVar13 = param_3.blocksToPack[iVar4].depth < pLVar10->depth;
-          bVar16 = param_3.blocksToPack[iVar4].depth == pLVar10->depth;
+          bVar12 = param_3.blocksToPack[iVar4].depth < pLVar10->depth;
+          bVar15 = param_3.blocksToPack[iVar4].depth == pLVar10->depth;
         }
         else {
-          bVar13 = uVar1 < uVar2;
-          bVar16 = uVar1 == uVar2;
+          bVar12 = uVar1 < uVar2;
+          bVar15 = uVar1 == uVar2;
         }
       }
-      if ((!bVar13 && !bVar16) || (piVar12 = piVar12 + -1, piVar12 <= param_1)) break;
+      if ((!bVar12 && !bVar15) || (_Mid = _Mid + -1, _Mid <= param_1)) break;
     }
   }
   piVar8 = piVar7;
-  piVar11 = piVar12;
+  piVar11 = _Mid;
   if (piVar7 < param_2) {
-    uVar1 = param_3.blocksToPack[*piVar12].widthHeight;
-    bVar16 = uVar1 == 0x40;
+    uVar1 = param_3.blocksToPack[*_Mid].widthHeight;
+    bVar15 = uVar1 == 0x40;
     while( true ) {
       iVar4 = *piVar7;
       uVar2 = param_3.blocksToPack[iVar4].widthHeight;
-      bVar15 = uVar2 == 0x40;
-      bVar14 = bVar15 < bVar16;
-      bVar13 = false;
-      if (bVar15 == bVar16) {
+      bVar14 = uVar2 == 0x40;
+      bVar13 = bVar14 < bVar15;
+      bVar12 = false;
+      if (bVar14 == bVar15) {
         if (uVar2 == 0x40) {
-          uVar3 = param_3.blocksToPack[*piVar12].depth;
-          bVar14 = param_3.blocksToPack[iVar4].depth < uVar3;
-          bVar13 = param_3.blocksToPack[iVar4].depth == uVar3;
+          uVar3 = param_3.blocksToPack[*_Mid].depth;
+          bVar13 = param_3.blocksToPack[iVar4].depth < uVar3;
+          bVar12 = param_3.blocksToPack[iVar4].depth == uVar3;
         }
         else {
-          bVar14 = uVar2 < uVar1;
-          bVar13 = uVar2 == uVar1;
+          bVar13 = uVar2 < uVar1;
+          bVar12 = uVar2 == uVar1;
         }
       }
       piVar8 = piVar7;
-      if (!bVar14 && !bVar13) break;
-      bVar14 = bVar16 < bVar15;
-      bVar13 = false;
-      if (bVar16 == bVar15) {
+      if (!bVar13 && !bVar12) break;
+      bVar13 = bVar15 < bVar14;
+      bVar12 = false;
+      if (bVar15 == bVar14) {
         if (uVar1 == 0x40) {
-          bVar14 = param_3.blocksToPack[*piVar12].depth < param_3.blocksToPack[iVar4].depth;
-          bVar13 = param_3.blocksToPack[*piVar12].depth == param_3.blocksToPack[iVar4].depth;
+          bVar13 = param_3.blocksToPack[*_Mid].depth < param_3.blocksToPack[iVar4].depth;
+          bVar12 = param_3.blocksToPack[*_Mid].depth == param_3.blocksToPack[iVar4].depth;
         }
         else {
-          bVar14 = uVar1 < uVar2;
-          bVar13 = uVar1 == uVar2;
+          bVar13 = uVar1 < uVar2;
+          bVar12 = uVar1 == uVar2;
         }
       }
-      if ((!bVar14 && !bVar13) || (piVar7 = piVar7 + 1, piVar8 = piVar7, param_2 <= piVar7)) break;
+      if ((!bVar13 && !bVar12) || (piVar7 = piVar7 + 1, piVar8 = piVar7, param_2 <= piVar7)) break;
     }
   }
 joined_r0x000140abc6ba:
@@ -5319,59 +5319,59 @@ joined_r0x000140abc759:
       for (; param_1 < piVar11; piVar11 = piVar11 + -1) {
         piVar9 = piVar9 + -1;
         iVar4 = *piVar9;
-        iVar5 = *piVar12;
+        iVar5 = *_Mid;
         uVar1 = param_3.blocksToPack[iVar5].widthHeight;
         uVar2 = param_3.blocksToPack[iVar4].widthHeight;
-        bVar14 = uVar2 == 0x40;
-        bVar15 = uVar1 == 0x40;
-        bVar13 = bVar14 < bVar15;
-        bVar16 = false;
-        if (bVar14 == bVar15) {
+        bVar13 = uVar2 == 0x40;
+        bVar14 = uVar1 == 0x40;
+        bVar12 = bVar13 < bVar14;
+        bVar15 = false;
+        if (bVar13 == bVar14) {
           if (uVar2 == 0x40) {
-            bVar13 = param_3.blocksToPack[iVar4].depth < param_3.blocksToPack[iVar5].depth;
-            bVar16 = param_3.blocksToPack[iVar4].depth == param_3.blocksToPack[iVar5].depth;
+            bVar12 = param_3.blocksToPack[iVar4].depth < param_3.blocksToPack[iVar5].depth;
+            bVar15 = param_3.blocksToPack[iVar4].depth == param_3.blocksToPack[iVar5].depth;
           }
           else {
-            bVar13 = uVar2 < uVar1;
-            bVar16 = uVar2 == uVar1;
+            bVar12 = uVar2 < uVar1;
+            bVar15 = uVar2 == uVar1;
           }
         }
-        if (bVar13 || bVar16) {
-          bVar13 = bVar15 < bVar14;
-          bVar16 = false;
-          if (bVar15 == bVar14) {
+        if (bVar12 || bVar15) {
+          bVar12 = bVar14 < bVar13;
+          bVar15 = false;
+          if (bVar14 == bVar13) {
             if (uVar1 == 0x40) {
-              bVar13 = param_3.blocksToPack[iVar5].depth < param_3.blocksToPack[iVar4].depth;
-              bVar16 = param_3.blocksToPack[iVar5].depth == param_3.blocksToPack[iVar4].depth;
+              bVar12 = param_3.blocksToPack[iVar5].depth < param_3.blocksToPack[iVar4].depth;
+              bVar15 = param_3.blocksToPack[iVar5].depth == param_3.blocksToPack[iVar4].depth;
             }
             else {
-              bVar13 = uVar1 < uVar2;
-              bVar16 = uVar1 == uVar2;
+              bVar12 = uVar1 < uVar2;
+              bVar15 = uVar1 == uVar2;
             }
           }
-          if (!bVar13 && !bVar16) break;
-          piVar12 = piVar12 + -1;
-          if (piVar12 != piVar9) {
-            iVar5 = *piVar12;
-            *piVar12 = iVar4;
+          if (!bVar12 && !bVar15) break;
+          _Mid = _Mid + -1;
+          if (_Mid != piVar9) {
+            iVar5 = *_Mid;
+            *_Mid = iVar4;
             *piVar9 = iVar5;
           }
         }
       }
       if (piVar11 == param_1) {
         if (piVar7 == param_2) {
-          __return_storage_ptr__->first = piVar12;
+          __return_storage_ptr__->first = _Mid;
           __return_storage_ptr__->second = piVar8;
           return __return_storage_ptr__;
         }
         if (piVar8 != piVar7) {
-          iVar4 = *piVar12;
-          *piVar12 = *piVar8;
+          iVar4 = *_Mid;
+          *_Mid = *piVar8;
           *piVar8 = iVar4;
         }
-        iVar4 = *piVar12;
-        *piVar12 = *piVar7;
-        piVar12 = piVar12 + 1;
+        iVar4 = *_Mid;
+        *_Mid = *piVar7;
+        _Mid = _Mid + 1;
         *piVar7 = iVar4;
         piVar7 = piVar7 + 1;
         piVar8 = piVar8 + 1;
@@ -5379,14 +5379,14 @@ joined_r0x000140abc759:
       else {
         piVar11 = piVar11 + -1;
         if (piVar7 == param_2) {
-          piVar12 = piVar12 + -1;
-          if (piVar11 != piVar12) {
+          _Mid = _Mid + -1;
+          if (piVar11 != _Mid) {
             iVar4 = *piVar11;
-            *piVar11 = *piVar12;
-            *piVar12 = iVar4;
+            *piVar11 = *_Mid;
+            *_Mid = iVar4;
           }
-          iVar4 = *piVar12;
-          *piVar12 = piVar8[-1];
+          iVar4 = *_Mid;
+          *_Mid = piVar8[-1];
           piVar8[-1] = iVar4;
           piVar8 = piVar8 + -1;
         }
@@ -5399,38 +5399,38 @@ joined_r0x000140abc759:
       }
       goto joined_r0x000140abc6ba;
     }
-    iVar4 = *piVar12;
+    iVar4 = *_Mid;
     iVar5 = *piVar7;
     uVar1 = param_3.blocksToPack[iVar5].widthHeight;
     uVar2 = param_3.blocksToPack[iVar4].widthHeight;
-    bVar14 = uVar2 == 0x40;
-    bVar15 = uVar1 == 0x40;
-    bVar13 = bVar14 < bVar15;
-    bVar16 = false;
-    if (bVar14 == bVar15) {
+    bVar13 = uVar2 == 0x40;
+    bVar14 = uVar1 == 0x40;
+    bVar12 = bVar13 < bVar14;
+    bVar15 = false;
+    if (bVar13 == bVar14) {
       if (uVar2 == 0x40) {
-        bVar13 = param_3.blocksToPack[iVar4].depth < param_3.blocksToPack[iVar5].depth;
-        bVar16 = param_3.blocksToPack[iVar4].depth == param_3.blocksToPack[iVar5].depth;
+        bVar12 = param_3.blocksToPack[iVar4].depth < param_3.blocksToPack[iVar5].depth;
+        bVar15 = param_3.blocksToPack[iVar4].depth == param_3.blocksToPack[iVar5].depth;
       }
       else {
-        bVar13 = uVar2 < uVar1;
-        bVar16 = uVar2 == uVar1;
+        bVar12 = uVar2 < uVar1;
+        bVar15 = uVar2 == uVar1;
       }
     }
-    if (bVar13 || bVar16) {
-      bVar13 = bVar15 < bVar14;
-      bVar16 = false;
-      if (bVar15 == bVar14) {
+    if (bVar12 || bVar15) {
+      bVar12 = bVar14 < bVar13;
+      bVar15 = false;
+      if (bVar14 == bVar13) {
         if (uVar1 == 0x40) {
-          bVar13 = param_3.blocksToPack[iVar5].depth < param_3.blocksToPack[iVar4].depth;
-          bVar16 = param_3.blocksToPack[iVar5].depth == param_3.blocksToPack[iVar4].depth;
+          bVar12 = param_3.blocksToPack[iVar5].depth < param_3.blocksToPack[iVar4].depth;
+          bVar15 = param_3.blocksToPack[iVar5].depth == param_3.blocksToPack[iVar4].depth;
         }
         else {
-          bVar13 = uVar1 < uVar2;
-          bVar16 = uVar1 == uVar2;
+          bVar12 = uVar1 < uVar2;
+          bVar15 = uVar1 == uVar2;
         }
       }
-      if (!bVar13 && !bVar16) goto joined_r0x000140abc759;
+      if (!bVar12 && !bVar15) goto joined_r0x000140abc759;
       if (piVar8 != piVar7) {
         iVar4 = *piVar8;
         *piVar8 = iVar5;
@@ -5447,8 +5447,7 @@ joined_r0x000140abc759:
 
 void __cdecl
 std::_Sort_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
-          (int *param_1,int *param_2,long64 param_3,
-          <lambda_dd302e57db63eae9ed8bbe4dad8daf6e> param_4)
+          (int *_First,int *_Last,long64 _Ideal,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e> _Pred)
 
 {
   int *piVar1;
@@ -5457,57 +5456,56 @@ std::_Sort_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
   int local_res8 [2];
   pair<int_*,int_*> local_28;
   
-  lVar2 = (longlong)param_2 - (longlong)param_1;
+  lVar2 = (longlong)_Last - (longlong)_First;
   do {
     lVar2 = lVar2 >> 2;
     if (lVar2 < 0x21) {
 LAB_140abcc18:
       if (1 < lVar2) {
         _Insertion_sort_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
-                  (param_1,param_2,param_4);
+                  (_First,_Last,_Pred);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar2) {
-        _Make_heap_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
-                  (param_1,param_2,param_4);
-        lVar2 = (longlong)param_2 - (longlong)param_1 >> 2;
+        _Make_heap_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>(_First,_Last,_Pred);
+        lVar2 = (longlong)_Last - (longlong)_First >> 2;
         if (lVar2 < 2) {
           return;
         }
-        piVar3 = param_2 + -1;
+        piVar3 = _Last + -1;
         if (lVar2 < 2) goto LAB_140abcca4;
         do {
           local_res8[0] = *piVar3;
-          *piVar3 = *param_1;
+          *piVar3 = *_First;
           _Pop_heap_hole_by_index<int_*,int,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
-                    (param_1,0,(longlong)piVar3 - (longlong)param_1 >> 2,local_res8,param_4);
+                    (_First,0,(longlong)piVar3 - (longlong)_First >> 2,local_res8,_Pred);
 LAB_140abcca4:
           piVar3 = piVar3 + -1;
-        } while (1 < (4 - (longlong)param_1) + (longlong)piVar3 >> 2);
+        } while (1 < (4 - (longlong)_First) + (longlong)piVar3 >> 2);
         return;
       }
       goto LAB_140abcc18;
     }
     _Partition_by_median_guess_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
-              (&local_28,param_1,param_2,param_4);
+              (&local_28,_First,_Last,_Pred);
     piVar1 = local_28.second;
     piVar3 = local_28.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_28.first - (longlong)param_1 & 0xfffffffffffffffcU) <
-        (longlong)((longlong)param_2 - (longlong)local_28.second & 0xfffffffffffffffcU)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_28.first - (longlong)_First & 0xfffffffffffffffcU) <
+        (longlong)((longlong)_Last - (longlong)local_28.second & 0xfffffffffffffffcU)) {
       _Sort_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
-                (param_1,local_28.first,param_3,param_4);
-      piVar3 = param_2;
-      param_1 = piVar1;
+                (_First,local_28.first,_Ideal,_Pred);
+      piVar3 = _Last;
+      _First = piVar1;
     }
     else {
       _Sort_unchecked<int_*,<lambda_dd302e57db63eae9ed8bbe4dad8daf6e>_>
-                (local_28.second,param_2,param_3,param_4);
+                (local_28.second,_Last,_Ideal,_Pred);
     }
-    lVar2 = (longlong)piVar3 - (longlong)param_1;
-    param_2 = piVar3;
+    lVar2 = (longlong)piVar3 - (longlong)_First;
+    _Last = piVar3;
   } while( true );
 }
 

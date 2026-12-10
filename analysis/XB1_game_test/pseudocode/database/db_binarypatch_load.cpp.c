@@ -8,8 +8,8 @@
 
 void __cdecl
 DB_BinaryPatch_SkipSource
-          (DBBinaryPatchStream *param_1,ulong64 param_2,
-          _func___cdecl_void_DBBinaryPatchStream_ptr_uchar_ptr_ulong64 *param_3)
+          (DBBinaryPatchStream *r_stream,ulong64 size,
+          _func___cdecl_void_DBBinaryPatchStream_ptr_uchar_ptr_ulong64 *func)
 
 {
   ulong64 uVar1;
@@ -18,17 +18,17 @@ DB_BinaryPatch_SkipSource
   ulonglong local_28;
   undefined8 uStack_20;
   
-  if (param_2 != 0) {
+  if (size != 0) {
     uStack_20 = 0x140487502;
     local_28 = __security_cookie ^ (ulonglong)auStack_2848;
     do {
       uVar1 = 0x2800;
-      if (param_2 < 0x2800) {
-        uVar1 = param_2;
+      if (size < 0x2800) {
+        uVar1 = size;
       }
-      (*param_3)(param_1,local_2828,uVar1);
-      param_2 = param_2 - uVar1;
-    } while (param_2 != 0);
+      (*func)(r_stream,local_2828,uVar1);
+      size = size - uVar1;
+    } while (size != 0);
   }
   return;
 }
@@ -39,7 +39,7 @@ DB_BinaryPatch_SkipSource
 
 uchar * __cdecl
 DB_BinaryPatch_LoadPatchData
-          (DBBinaryPatchStream *param_1,ulong64 param_2,ulong64 param_3,ulong64 *param_4)
+          (DBBinaryPatchStream *stream,ulong64 offset,ulong64 size,ulong64 *pOffset)
 
 {
   ulong64 uVar1;
@@ -49,98 +49,98 @@ DB_BinaryPatch_LoadPatchData
   undefined4 extraout_var;
   longlong lVar5;
   ulonglong _Size;
-  ulonglong uVar6;
-  double dVar7;
+  ulonglong size_00;
+  double dVar6;
   
-  if (param_1 == (DBBinaryPatchStream *)0x0) {
+  if (stream == (DBBinaryPatchStream *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp",
                        0x70,ASSERT_TYPE_ASSERT,"(stream)","%s");
   }
-  if (param_2 == 0) {
-    param_2 = param_1->patchWindowOffsetLast;
+  if (offset == 0) {
+    offset = stream->patchWindowOffsetLast;
   }
   else {
-    param_1->patchWindowOffsetLast = param_2;
+    stream->patchWindowOffsetLast = offset;
   }
-  if (param_4 != (ulong64 *)0x0) {
-    *param_4 = param_2;
+  if (pOffset != (ulong64 *)0x0) {
+    *pOffset = offset;
   }
-  if (param_2 < param_1->patchWindowOffset) {
+  if (offset < stream->patchWindowOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp",
                        0x82,ASSERT_TYPE_ASSERT,"(offset >= r_stream.patchWindowOffset)","%s");
   }
-  _Size = param_1->patchWindowSize;
-  uVar1 = param_1->patchWindowOffset;
-  if (_Size + uVar1 < param_2 + param_3) {
+  _Size = stream->patchWindowSize;
+  uVar1 = stream->patchWindowOffset;
+  if (_Size + uVar1 < offset + size) {
     lVar5 = 0;
-    if (param_2 != uVar1) {
-      if (param_2 < _Size + uVar1) {
-        _Size = _Size - (param_2 - uVar1);
-        memmove(param_1->patchWindow,param_1->patchWindow + (param_2 - uVar1),_Size);
+    if (offset != uVar1) {
+      if (offset < _Size + uVar1) {
+        _Size = _Size - (offset - uVar1);
+        memmove(stream->patchWindow,stream->patchWindow + (offset - uVar1),_Size);
       }
       else {
-        lVar5 = (param_2 - _Size) - uVar1;
+        lVar5 = (offset - _Size) - uVar1;
         _Size = 0;
       }
-      param_1->patchWindowOffset = param_2;
+      stream->patchWindowOffset = offset;
       if (lVar5 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp"
                            ,0x9c,ASSERT_TYPE_ASSERT,"(skip == 0)","%s");
       }
     }
-    if ((param_3 == 0) || (param_3 <= _Size)) {
-      param_1->patchWindowSize = _Size;
+    if ((size == 0) || (size <= _Size)) {
+      stream->patchWindowSize = _Size;
     }
     else {
-      if (param_1->patchWindowAllocated < param_3) {
+      if (stream->patchWindowAllocated < size) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp"
                            ,0xa4,ASSERT_TYPE_ASSERT,"(size <= r_stream.patchWindowAllocated)","%s");
       }
-      if (param_1->diffUncompSize < _Size + param_2) {
+      if (stream->diffUncompSize < _Size + offset) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp"
                            ,0xa6,ASSERT_TYPE_ASSERT,
                            "(( offset + memInWindow ) <= r_stream.diffUncompSize)","%s");
       }
-      uVar6 = (param_1->diffUncompSize - _Size) - param_2;
-      if ((uVar6 != 0) && (_Size < param_3)) {
-        if (param_3 - _Size <= uVar6) {
-          uVar6 = param_3 - _Size;
+      size_00 = (stream->diffUncompSize - _Size) - offset;
+      if ((size_00 != 0) && (_Size < size)) {
+        if (size - _Size <= size_00) {
+          size_00 = size - _Size;
         }
-        puVar4 = param_1->patchWindow + _Size;
-        _Size = uVar6 + _Size;
-        if (param_1->patchWindowAllocated < _Size) {
+        puVar4 = stream->patchWindow + _Size;
+        _Size = size_00 + _Size;
+        if (stream->patchWindowAllocated < _Size) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp"
                              ,0xb4,ASSERT_TYPE_ASSERT,
                              "(( memInWindow + getSize ) <= r_stream.patchWindowAllocated)","%s");
         }
         uVar2 = rdtsc();
-        DB_AsyncIWFileLoad::ReadDataAuthCmp(&param_1->asyncFileLoad,puVar4,uVar6);
+        DB_AsyncIWFileLoad::ReadDataAuthCmp(&stream->asyncFileLoad,puVar4,size_00);
         uVar3 = rdtsc();
         lVar5 = (CONCAT44(extraout_var,(int)uVar3) | uVar3 & 0xffffffff00000000) -
                 (CONCAT44((int)(_Size >> 0x20),(int)uVar2) | uVar2 & 0xffffffff00000000);
-        dVar7 = (double)lVar5;
+        dVar6 = (double)lVar5;
         if (lVar5 < 0) {
-          dVar7 = dVar7 + 1.8446744073709552e+19;
+          dVar6 = dVar6 + 1.8446744073709552e+19;
         }
-        dVar7 = dVar7 * msecPerRawTimerTick;
-        param_1->patchDataOffset = param_1->patchDataOffset + uVar6;
-        param_1->timePatchRead = dVar7 + param_1->timePatchRead;
+        dVar6 = dVar6 * msecPerRawTimerTick;
+        stream->patchDataOffset = stream->patchDataOffset + size_00;
+        stream->timePatchRead = dVar6 + stream->timePatchRead;
       }
-      param_1->patchWindowSize = _Size;
+      stream->patchWindowSize = _Size;
       if (_Size == 0) {
         return (uchar *)0x0;
       }
     }
-    puVar4 = param_1->patchWindow;
+    puVar4 = stream->patchWindow;
   }
   else {
-    puVar4 = param_1->patchWindow + (param_2 - uVar1);
+    puVar4 = stream->patchWindow + (offset - uVar1);
   }
   return puVar4;
 }
@@ -149,25 +149,25 @@ DB_BinaryPatch_LoadPatchData
 // 140487060  DB_BinaryPatch_ReadOriginalFastfile  (database/db_binarypatch_load.cpp:206)
 
 void __cdecl
-DB_BinaryPatch_ReadOriginalFastfile(DBBinaryPatchStream *param_1,uchar *param_2,ulong64 param_3)
+DB_BinaryPatch_ReadOriginalFastfile(DBBinaryPatchStream *r_stream,uchar *dest,ulong64 size)
 
 {
-  if (param_2 == (uchar *)0x0) {
+  if (dest == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp",
                        0xcf,ASSERT_TYPE_ASSERT,"(dest)","%s");
   }
-  if (param_1->prevStream != (DBBinaryPatchStream *)0x0) {
+  if (r_stream->prevStream != (DBBinaryPatchStream *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp",
                        0xd0,ASSERT_TYPE_ASSERT,"(r_stream.prevStream == nullptr)","%s");
   }
-  if (param_1->baseFastfileLoad == (DB_AsyncIWFileLoad *)0x0) {
+  if (r_stream->baseFastfileLoad == (DB_AsyncIWFileLoad *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp",
                        0xd4,ASSERT_TYPE_ASSERT,"(r_stream.baseFastfileLoad)","%s");
   }
-  DB_AsyncIWFileLoad::ReadDataAuthCmp(param_1->baseFastfileLoad,param_2,param_3);
+  DB_AsyncIWFileLoad::ReadDataAuthCmp(r_stream->baseFastfileLoad,dest,size);
   return;
 }
 
@@ -175,20 +175,20 @@ DB_BinaryPatch_ReadOriginalFastfile(DBBinaryPatchStream *param_1,uchar *param_2,
 // 1404871A0  DB_BinaryPatch_ReadPrevStreamOutput  (database/db_binarypatch_load.cpp:218)
 
 void __cdecl
-DB_BinaryPatch_ReadPrevStreamOutput(DBBinaryPatchStream *param_1,uchar *param_2,ulong64 param_3)
+DB_BinaryPatch_ReadPrevStreamOutput(DBBinaryPatchStream *r_stream,uchar *dest,ulong64 size)
 
 {
-  if (param_2 == (uchar *)0x0) {
+  if (dest == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp",
                        0xdb,ASSERT_TYPE_ASSERT,"(dest)","%s");
   }
-  if (param_1->prevStream == (DBBinaryPatchStream *)0x0) {
+  if (r_stream->prevStream == (DBBinaryPatchStream *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp",
                        0xdc,ASSERT_TYPE_ASSERT,"(r_stream.prevStream != nullptr)","%s");
   }
-  DB_BinaryPatch_CopyDataInternal(param_1->prevStream,param_2,param_3);
+  DB_BinaryPatch_CopyDataInternal(r_stream->prevStream,dest,size);
   return;
 }
 
@@ -197,7 +197,7 @@ DB_BinaryPatch_ReadPrevStreamOutput(DBBinaryPatchStream *param_1,uchar *param_2,
 // global msecPerRawTimerTick 14ff831c0 HighGlobal double (8)
 
 uchar * __cdecl
-DB_BinaryPatch_LoadSourceData(DBBinaryPatchStream *param_1,ulong64 param_2,ulong64 param_3)
+DB_BinaryPatch_LoadSourceData(DBBinaryPatchStream *stream,ulong64 offset,ulong64 size)
 
 {
   ulong64 uVar1;
@@ -207,75 +207,75 @@ DB_BinaryPatch_LoadSourceData(DBBinaryPatchStream *param_1,ulong64 param_2,ulong
   ulonglong uVar4;
   undefined4 extraout_var;
   longlong lVar5;
-  ulong64 uVar7;
-  code *pcVar8;
+  ulong64 size_00;
+  code *func;
   ulong64 _Size;
-  double dVar9;
+  double dVar7;
   undefined4 uVar6;
   
-  if (param_1 == (DBBinaryPatchStream *)0x0) {
+  if (stream == (DBBinaryPatchStream *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp",
                        0xe6,ASSERT_TYPE_ASSERT,"(stream)","%s");
   }
-  if (param_2 < param_1->sourceWindowOffset) {
+  if (offset < stream->sourceWindowOffset) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp",
                        0xeb,ASSERT_TYPE_ASSERT,"(offset >= r_stream.sourceWindowOffset)","%s");
   }
-  _Size = param_1->sourceWindowSize;
-  uVar1 = param_1->sourceWindowOffset;
-  if (_Size + uVar1 < param_2 + param_3) {
-    uVar7 = 0;
-    if (param_2 != uVar1) {
-      if (param_2 < _Size + uVar1) {
-        _Size = _Size - (param_2 - uVar1);
-        memmove(param_1->sourceWindow,param_1->sourceWindow + (param_2 - uVar1),_Size);
+  _Size = stream->sourceWindowSize;
+  uVar1 = stream->sourceWindowOffset;
+  if (_Size + uVar1 < offset + size) {
+    size_00 = 0;
+    if (offset != uVar1) {
+      if (offset < _Size + uVar1) {
+        _Size = _Size - (offset - uVar1);
+        memmove(stream->sourceWindow,stream->sourceWindow + (offset - uVar1),_Size);
       }
       else {
-        uVar7 = (param_2 - _Size) - uVar1;
+        size_00 = (offset - _Size) - uVar1;
         _Size = 0;
       }
-      param_1->sourceWindowOffset = param_2;
+      stream->sourceWindowOffset = offset;
     }
-    if (param_1->sourceWindowAllocated < param_3) {
+    if (stream->sourceWindowAllocated < size) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp",
                          0x105,ASSERT_TYPE_ASSERT,"(size <= r_stream.sourceWindowAllocated)","%s");
     }
-    pcVar8 = DB_BinaryPatch_ReadOriginalFastfile;
-    if (param_1->prevStream != (DBBinaryPatchStream *)0x0) {
-      pcVar8 = DB_BinaryPatch_ReadPrevStreamOutput;
+    func = DB_BinaryPatch_ReadOriginalFastfile;
+    if (stream->prevStream != (DBBinaryPatchStream *)0x0) {
+      func = DB_BinaryPatch_ReadPrevStreamOutput;
     }
     uVar4 = rdtsc();
     uVar3 = CONCAT44(1,(int)uVar4) | uVar4 & 0xffffffff00000000;
     uVar4 = uVar3;
-    if (uVar7 != 0) {
-      DB_BinaryPatch_SkipSource(param_1,uVar7,pcVar8);
+    if (size_00 != 0) {
+      DB_BinaryPatch_SkipSource(stream,size_00,func);
       uVar4 = extraout_RAX;
     }
     uVar6 = (undefined4)(uVar4 >> 0x20);
-    param_1->sourceWindowSize = param_3;
-    if (param_3 < _Size) {
+    stream->sourceWindowSize = size;
+    if (size < _Size) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp",
                          0x114,ASSERT_TYPE_ASSERT,"(memInWindow <= size)","%s");
     }
-    if (param_3 - _Size != 0) {
-      (*pcVar8)(param_1,param_1->sourceWindow + _Size,param_3 - _Size);
+    if (size - _Size != 0) {
+      (*func)(stream,stream->sourceWindow + _Size,size - _Size);
       uVar6 = extraout_var;
     }
     uVar4 = rdtsc();
     lVar5 = (CONCAT44(uVar6,(int)uVar4) | uVar4 & 0xffffffff00000000) - uVar3;
-    dVar9 = (double)lVar5;
+    dVar7 = (double)lVar5;
     if (lVar5 < 0) {
-      dVar9 = dVar9 + 1.8446744073709552e+19;
+      dVar7 = dVar7 + 1.8446744073709552e+19;
     }
-    puVar2 = param_1->sourceWindow;
-    param_1->timeSourceRead = dVar9 * msecPerRawTimerTick + param_1->timeSourceRead;
+    puVar2 = stream->sourceWindow;
+    stream->timeSourceRead = dVar7 * msecPerRawTimerTick + stream->timeSourceRead;
   }
   else {
-    puVar2 = param_1->sourceWindow + (param_2 - uVar1);
+    puVar2 = stream->sourceWindow + (offset - uVar1);
   }
   return puVar2;
 }
@@ -283,21 +283,21 @@ DB_BinaryPatch_LoadSourceData(DBBinaryPatchStream *param_1,ulong64 param_2,ulong
 
 // 140487410  DB_BinaryPatch_SetupDestData  (database/db_binarypatch_load.cpp:291)
 
-uchar * __cdecl DB_BinaryPatch_SetupDestData(DBBinaryPatchStream *param_1,ulong64 param_2)
+uchar * __cdecl DB_BinaryPatch_SetupDestData(DBBinaryPatchStream *stream,ulong64 size)
 
 {
-  if (param_1 == (DBBinaryPatchStream *)0x0) {
+  if (stream == (DBBinaryPatchStream *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp",
                        0x124,ASSERT_TYPE_ASSERT,"(stream)","%s");
   }
-  if (param_1->destWindowAllocated < param_2) {
+  if (stream->destWindowAllocated < size) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp",
                        0x129,ASSERT_TYPE_ASSERT,"(r_stream.destWindowAllocated >= size)","%s");
   }
-  param_1->destWindowSize = param_2;
-  return param_1->destWindow;
+  stream->destWindowSize = size;
+  return stream->destWindow;
 }
 
 
@@ -305,7 +305,7 @@ uchar * __cdecl DB_BinaryPatch_SetupDestData(DBBinaryPatchStream *param_1,ulong6
 // global msecPerRawTimerTick 14ff831c0 HighGlobal double (8)
 
 void __cdecl
-DB_BinaryPatch_CopyDataInternal(DBBinaryPatchStream *param_1,uchar *param_2,ulong64 param_3)
+DB_BinaryPatch_CopyDataInternal(DBBinaryPatchStream *r_stream,uchar *posIn,ulong64 size)
 
 {
   bool bVar1;
@@ -330,30 +330,30 @@ DB_BinaryPatch_CopyDataInternal(DBBinaryPatchStream *param_1,uchar *param_2,ulon
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp",
                        0x131,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_2 == (uchar *)0x0) {
+  if (posIn == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp",
                        0x132,ASSERT_TYPE_ASSERT,"(posIn)","%s");
   }
   ProfLoad_DB_Begin("DB_BinaryPatch_CopyDataInternal");
   iVar10 = 0;
-  if ((0x7fffffffffffffff < param_3) || (0xffffffff < param_3 + 0x80000000)) {
+  if ((0x7fffffffffffffff < size) || (0xffffffff < size + 0x80000000)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  uVar7 = param_3 & 0xffffffff;
-  if ((int)param_3 != 0) {
-    uVar3 = param_1->destWindowReadOffset;
+  uVar7 = size & 0xffffffff;
+  if ((int)size != 0) {
+    uVar3 = r_stream->destWindowReadOffset;
     dVar12 = 1.8446744073709552e+19;
     do {
       iVar6 = (int)uVar7;
-      uVar7 = param_1->destWindowSize;
+      uVar7 = r_stream->destWindowSize;
       uVar9 = uVar3;
       if (uVar7 == uVar3) {
-        param_1->destWindowReadOffset = 0;
+        r_stream->destWindowReadOffset = 0;
         uVar7 = rdtsc();
-        bVar1 = bdiff(param_1,&param_1->diffState,DB_BinaryPatch_LoadSourceData,
+        bVar1 = bdiff(r_stream,&r_stream->diffState,DB_BinaryPatch_LoadSourceData,
                       DB_BinaryPatch_LoadPatchData,DB_BinaryPatch_SetupDestData);
         uVar5 = extraout_var;
         if (!bVar1) {
@@ -362,7 +362,7 @@ DB_BinaryPatch_CopyDataInternal(DBBinaryPatchStream *param_1,uchar *param_2,ulon
           Com_Printf(0,"r_stream.diffState.error      : %u\n");
           Com_Printf(0,"r_stream.diffState.error_code : %u\n");
           DB_AsyncIWFileLoad::DirtyDiscError
-                    (&param_1->asyncFileLoad,PatchBDiff,(param_1->diffState).error_code);
+                    (&r_stream->asyncFileLoad,PatchBDiff,(r_stream->diffState).error_code);
           uVar5 = extraout_var_00;
         }
         uVar9 = rdtsc();
@@ -372,10 +372,10 @@ DB_BinaryPatch_CopyDataInternal(DBBinaryPatchStream *param_1,uchar *param_2,ulon
         if (lVar2 < 0) {
           dVar11 = dVar11 + dVar12;
         }
-        param_1->timeBDiff = dVar11 * msecPerRawTimerTick + param_1->timeBDiff;
-        uVar7 = (ulonglong)(uint)param_1->destWindowSize;
-        uVar3 = (ulonglong)(uint)param_1->destWindowReadOffset;
-        uVar9 = param_1->destWindowReadOffset;
+        r_stream->timeBDiff = dVar11 * msecPerRawTimerTick + r_stream->timeBDiff;
+        uVar7 = (ulonglong)(uint)r_stream->destWindowSize;
+        uVar3 = (ulonglong)(uint)r_stream->destWindowReadOffset;
+        uVar9 = r_stream->destWindowReadOffset;
       }
       iVar8 = (int)uVar7 - (int)uVar3;
       if (iVar6 < iVar8) {
@@ -383,7 +383,7 @@ DB_BinaryPatch_CopyDataInternal(DBBinaryPatchStream *param_1,uchar *param_2,ulon
       }
       uVar7 = rdtsc();
       _Size = (size_t)iVar8;
-      pvVar4 = memcpy(param_2,param_1->destWindow + uVar9,_Size);
+      pvVar4 = memcpy(posIn,r_stream->destWindow + uVar9,_Size);
       uVar9 = rdtsc();
       lVar2 = (CONCAT44((int)((ulonglong)pvVar4 >> 0x20),(int)uVar9) | uVar9 & 0xffffffff00000000) -
               (CONCAT44((int)(uVar3 >> 0x20),(int)uVar7) | uVar7 & 0xffffffff00000000);
@@ -391,15 +391,15 @@ DB_BinaryPatch_CopyDataInternal(DBBinaryPatchStream *param_1,uchar *param_2,ulon
       if (lVar2 < 0) {
         dVar11 = dVar11 + dVar12;
       }
-      param_1->timeDestCopy = dVar11 * msecPerRawTimerTick + param_1->timeDestCopy;
-      param_2 = param_2 + _Size;
+      r_stream->timeDestCopy = dVar11 * msecPerRawTimerTick + r_stream->timeDestCopy;
+      posIn = posIn + _Size;
       iVar10 = iVar10 + iVar8;
-      param_1->destWindowReadOffset = param_1->destWindowReadOffset + _Size;
-      uVar3 = param_1->destWindowReadOffset;
+      r_stream->destWindowReadOffset = r_stream->destWindowReadOffset + _Size;
+      uVar3 = r_stream->destWindowReadOffset;
       uVar7 = (ulonglong)(uint)(iVar6 - iVar8);
     } while (iVar6 - iVar8 != 0);
   }
-  if ((longlong)iVar10 == param_3) {
+  if ((longlong)iVar10 == size) {
     ProfLoad_DB_End();
     return;
   }
@@ -411,7 +411,7 @@ DB_BinaryPatch_CopyDataInternal(DBBinaryPatchStream *param_1,uchar *param_2,ulon
 
 // 140486130  DB_BinaryPatch_CopyData  (database/db_binarypatch_load.cpp:362)
 
-void __cdecl DB_BinaryPatch_CopyData(XZoneTemporaryLoadData *param_1,uchar *param_2,ulong64 param_3)
+void __cdecl DB_BinaryPatch_CopyData(XZoneTemporaryLoadData *tempData,uchar *posIn,ulong64 size)
 
 {
   bool bVar1;
@@ -423,30 +423,30 @@ void __cdecl DB_BinaryPatch_CopyData(XZoneTemporaryLoadData *param_1,uchar *para
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp",
                        0x16b,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (param_2 == (uchar *)0x0) {
+  if (posIn == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp",
                        0x16c,ASSERT_TYPE_ASSERT,"(posIn)","%s");
   }
-  if ((param_1->openData).diffCount == 0) {
+  if ((tempData->openData).diffCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp",
                        0x16e,ASSERT_TYPE_ASSERT,"(tempData.openData.diffCount >= 1)","%s");
   }
-  uVar2 = (param_1->openData).diffCount - 1;
-  if (param_1->patchStreams[uVar2] == (DBBinaryPatchStream *)0x0) {
+  uVar2 = (tempData->openData).diffCount - 1;
+  if (tempData->patchStreams[uVar2] == (DBBinaryPatchStream *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp",
                        0x171,ASSERT_TYPE_ASSERT,"(tempData.patchStreams[lastIndex])","%s");
   }
-  DB_BinaryPatch_CopyDataInternal(param_1->patchStreams[uVar2],param_2,param_3);
+  DB_BinaryPatch_CopyDataInternal(tempData->patchStreams[uVar2],posIn,size);
   return;
 }
 
 
 // 140486FE0  DB_BinaryPatch_MemSetClear  (database/db_binarypatch_load.cpp:377)
 
-void __cdecl DB_BinaryPatch_MemSetClear(DBBinaryPatchStream *param_1)
+void __cdecl DB_BinaryPatch_MemSetClear(DBBinaryPatchStream *outStream)
 
 {
   bool bVar1;
@@ -457,14 +457,14 @@ void __cdecl DB_BinaryPatch_MemSetClear(DBBinaryPatchStream *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp",
                        0x17a,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  memset(param_1,0,0x1b8);
+  memset(outStream,0,0x1b8);
   return;
 }
 
 
 // 140485DD0  DB_BinaryPatch_BeginLoad  (database/db_binarypatch_load.cpp:386)
 
-void __cdecl DB_BinaryPatch_BeginLoad(XZoneTemporaryLoadData *param_1)
+void __cdecl DB_BinaryPatch_BeginLoad(XZoneTemporaryLoadData *tempData)
 
 {
   DBBinaryPatchStream *this;
@@ -479,20 +479,20 @@ void __cdecl DB_BinaryPatch_BeginLoad(XZoneTemporaryLoadData *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp",
                        0x183,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if ((param_1->openData).diffCount != 0) {
+  if ((tempData->openData).diffCount != 0) {
     DB_Zones_GetCurrentZoneLoadName();
     Com_Printf(10,"DB_BinaryPatch_BeginLoad() for \'%s\'\n");
     pDVar3 = (DB_AsyncIWFileLoad *)0x0;
-    if ((param_1->openData).diffCount != 0) {
+    if ((tempData->openData).diffCount != 0) {
       do {
         iVar4 = (int)pDVar3;
-        if (param_1->patchStreams[(longlong)pDVar3] == (DBBinaryPatchStream *)0x0) {
+        if (tempData->patchStreams[(longlong)pDVar3] == (DBBinaryPatchStream *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp"
                              ,0x18e,ASSERT_TYPE_ASSERT,"(tempData.patchStreams[i])","%s");
         }
-        this = param_1->patchStreams[(longlong)pDVar3];
-        uVar1 = (param_1->openData).diff[(longlong)pDVar3].header.residentDiffUncompSize;
+        this = tempData->patchStreams[(longlong)pDVar3];
+        uVar1 = (tempData->openData).diff[(longlong)pDVar3].header.residentDiffUncompSize;
         this->diffUncompSize = uVar1;
         if (uVar1 == 0) {
                     /* WARNING: Subroutine does not return */
@@ -501,7 +501,7 @@ void __cdecl DB_BinaryPatch_BeginLoad(XZoneTemporaryLoadData *param_1)
         }
         if (iVar4 == 0) {
           this->prevStream = (DBBinaryPatchStream *)0x0;
-          pDVar3 = param_1->residentLoader;
+          pDVar3 = tempData->residentLoader;
         }
         else {
           if (this->prevStream != (DBBinaryPatchStream *)0x0) {
@@ -509,19 +509,19 @@ void __cdecl DB_BinaryPatch_BeginLoad(XZoneTemporaryLoadData *param_1)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp"
                                ,0x198,ASSERT_TYPE_ASSERT,"(stream.prevStream == nullptr)","%s");
           }
-          if (param_1->patchStreams[iVar4 - 1] == (DBBinaryPatchStream *)0x0) {
+          if (tempData->patchStreams[iVar4 - 1] == (DBBinaryPatchStream *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp"
                                ,0x199,ASSERT_TYPE_ASSERT,"(tempData.patchStreams[i-1])","%s");
           }
-          this->prevStream = param_1->patchStreams[iVar4 - 1];
+          this->prevStream = tempData->patchStreams[iVar4 - 1];
           pDVar3 = (DB_AsyncIWFileLoad *)0x0;
         }
         this->baseFastfileLoad = pDVar3;
         DB_AsyncIWFileLoad::InflateInit(&this->asyncFileLoad);
         Com_Printf(10,"PATCH MEMORY %s(%s): %zukb temp window size needed\n");
         pDVar3 = (DB_AsyncIWFileLoad *)(ulonglong)(iVar4 + 1U);
-      } while (iVar4 + 1U < (param_1->openData).diffCount);
+      } while (iVar4 + 1U < (tempData->openData).diffCount);
     }
   }
   return;
@@ -530,7 +530,7 @@ void __cdecl DB_BinaryPatch_BeginLoad(XZoneTemporaryLoadData *param_1)
 
 // 140486700  DB_BinaryPatch_FinishLoad  (database/db_binarypatch_load.cpp:433)
 
-void __cdecl DB_BinaryPatch_FinishLoad(XZoneTemporaryLoadData *param_1)
+void __cdecl DB_BinaryPatch_FinishLoad(XZoneTemporaryLoadData *tempData)
 
 {
   DBBinaryPatchStream *this;
@@ -544,18 +544,18 @@ void __cdecl DB_BinaryPatch_FinishLoad(XZoneTemporaryLoadData *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp",
                        0x1b2,ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if ((param_1->openData).diffCount != 0) {
+  if ((tempData->openData).diffCount != 0) {
     DB_Zones_GetCurrentZoneLoadName();
     Com_Printf(10,"DB_BinaryPatch_FinishLoad() for \'%s\'\n");
     uVar3 = 0;
-    if ((param_1->openData).diffCount != 0) {
+    if ((tempData->openData).diffCount != 0) {
       do {
-        if (param_1->patchStreams[uVar3] == (DBBinaryPatchStream *)0x0) {
+        if (tempData->patchStreams[uVar3] == (DBBinaryPatchStream *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp"
                              ,0x1bd,ASSERT_TYPE_ASSERT,"(tempData.patchStreams[i])","%s");
         }
-        this = param_1->patchStreams[uVar3];
+        this = tempData->patchStreams[uVar3];
         Com_Printf(10,
                    "PATCH TIME %s(%s): %.0fms source read, %.0fms patch read, %.0fms dest copy %.0fms diff time\n"
                   );
@@ -563,7 +563,7 @@ void __cdecl DB_BinaryPatch_FinishLoad(XZoneTemporaryLoadData *param_1)
         DB_AsyncIWFileLoad::Shutdown(&this->asyncFileLoad);
         uVar2 = (int)uVar3 + 1;
         uVar3 = (ulonglong)uVar2;
-      } while (uVar2 < (param_1->openData).diffCount);
+      } while (uVar2 < (tempData->openData).diffCount);
     }
     Com_Printf(10,"PATCH MEMORY %s: %zukb overhead, %zukb fastfile size (%d%%)\n");
   }
@@ -573,22 +573,22 @@ void __cdecl DB_BinaryPatch_FinishLoad(XZoneTemporaryLoadData *param_1)
 
 // 140486910  DB_BinaryPatch_GetBDiffWindowSizeAlloc  (database/db_binarypatch_load.cpp:470)
 
-ulong64 __cdecl DB_BinaryPatch_GetBDiffWindowSizeAlloc(BDiffWindowSizes *param_1)
+ulong64 __cdecl DB_BinaryPatch_GetBDiffWindowSizeAlloc(BDiffWindowSizes *windowSizes)
 
 {
   ulonglong uVar1;
   ulonglong uVar2;
   ulonglong uVar3;
   
-  uVar3 = param_1->destWindow + 0xfff & 0xfffffffffffff000;
+  uVar3 = windowSizes->destWindow + 0xfff & 0xfffffffffffff000;
   if (uVar3 < 0x10000) {
     uVar3 = 0x10000;
   }
-  uVar1 = param_1->diffWindow + 0xfff & 0xfffffffffffff000;
+  uVar1 = windowSizes->diffWindow + 0xfff & 0xfffffffffffff000;
   if (uVar1 < 0x10000) {
     uVar1 = 0x10000;
   }
-  uVar2 = param_1->sourceWindow + 0xfff & 0xfffffffffffff000;
+  uVar2 = windowSizes->sourceWindow + 0xfff & 0xfffffffffffff000;
   if (uVar2 < 0x10000) {
     uVar2 = 0x10000;
   }
@@ -600,38 +600,38 @@ ulong64 __cdecl DB_BinaryPatch_GetBDiffWindowSizeAlloc(BDiffWindowSizes *param_1
 
 void __cdecl
 DB_BinaryPatch_SetWindowAllocs
-          (DBBinaryPatchStream *param_1,BDiffWindowSizes *param_2,uchar *param_3,ulong64 param_4)
+          (DBBinaryPatchStream *outStream,BDiffWindowSizes *windowSizes,uchar *mem,ulong64 memSize)
 
 {
   uchar *puVar1;
   ulonglong uVar2;
   ulonglong uVar3;
   
-  if (param_3 == (uchar *)0x0) {
+  if (mem == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp",
                        0x1e3,ASSERT_TYPE_ASSERT,"(mem)","%s");
   }
-  param_1->destWindow = param_3;
-  uVar2 = param_2->destWindow + 0xfff & 0xfffffffffffff000;
+  outStream->destWindow = mem;
+  uVar2 = windowSizes->destWindow + 0xfff & 0xfffffffffffff000;
   if (uVar2 < 0x10000) {
     uVar2 = 0x10000;
   }
-  param_1->destWindowAllocated = uVar2;
-  puVar1 = param_3 + uVar2;
-  param_1->patchWindow = puVar1;
-  uVar2 = param_2->diffWindow + 0xfff & 0xfffffffffffff000;
+  outStream->destWindowAllocated = uVar2;
+  puVar1 = mem + uVar2;
+  outStream->patchWindow = puVar1;
+  uVar2 = windowSizes->diffWindow + 0xfff & 0xfffffffffffff000;
   if (uVar2 < 0x10000) {
     uVar2 = 0x10000;
   }
-  param_1->patchWindowAllocated = uVar2;
-  param_1->sourceWindow = puVar1 + uVar2;
-  uVar3 = param_2->sourceWindow + 0xfff & 0xfffffffffffff000;
+  outStream->patchWindowAllocated = uVar2;
+  outStream->sourceWindow = puVar1 + uVar2;
+  uVar3 = windowSizes->sourceWindow + 0xfff & 0xfffffffffffff000;
   if (uVar3 < 0x10000) {
     uVar3 = 0x10000;
   }
-  param_1->sourceWindowAllocated = uVar3;
-  if ((longlong)param_4 < (longlong)(puVar1 + uVar2 + (uVar3 - (longlong)param_3))) {
+  outStream->sourceWindowAllocated = uVar3;
+  if ((longlong)memSize < (longlong)(puVar1 + uVar2 + (uVar3 - (longlong)mem))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_binarypatch_load.cpp",499
                        ,ASSERT_TYPE_ASSERT,"(ptr - mem <= static_cast<ptrdiff_t>( memSize ))","%s");

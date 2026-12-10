@@ -4,7 +4,8 @@
 
 bdObjectStoreObject * __thiscall
 bdObjectStoreObject::bdObjectStoreObject
-          (bdObjectStoreObject *this,uchar *param_1,ulong64 param_2,bdObjectStoreMetadata *param_3)
+          (bdObjectStoreObject *this,uchar *contentPtr,ulong64 contentSize,
+          bdObjectStoreMetadata *metadata)
 
 {
   undefined8 uVar1;
@@ -25,19 +26,19 @@ bdObjectStoreObject::bdObjectStoreObject
   char *pcVar16;
   longlong lVar17;
   
-  uVar1 = *(undefined8 *)(param_3->m_context + 8);
-  *(undefined8 *)(this->m_metadata).m_context = *(undefined8 *)param_3->m_context;
+  uVar1 = *(undefined8 *)(metadata->m_context + 8);
+  *(undefined8 *)(this->m_metadata).m_context = *(undefined8 *)metadata->m_context;
   *(undefined8 *)((this->m_metadata).m_context + 8) = uVar1;
-  uVar8 = (param_3->m_objectID).field_0x1;
-  sVar9 = (param_3->m_objectID)._padding_;
-  cVar10 = (param_3->m_objectID).m_owner[0];
-  cVar11 = (param_3->m_objectID).m_owner[1];
-  cVar12 = (param_3->m_objectID).m_owner[2];
-  cVar13 = (param_3->m_objectID).m_owner[3];
-  uVar1 = *(undefined8 *)((param_3->m_objectID).m_owner + 4);
-  uVar3 = *(undefined8 *)((param_3->m_objectID).m_owner + 0xc);
-  uVar4 = *(undefined8 *)((param_3->m_objectID).m_owner + 0x14);
-  (this->m_metadata).m_objectID.m_ownerType = (param_3->m_objectID).m_ownerType;
+  uVar8 = (metadata->m_objectID).field_0x1;
+  sVar9 = (metadata->m_objectID)._padding_;
+  cVar10 = (metadata->m_objectID).m_owner[0];
+  cVar11 = (metadata->m_objectID).m_owner[1];
+  cVar12 = (metadata->m_objectID).m_owner[2];
+  cVar13 = (metadata->m_objectID).m_owner[3];
+  uVar1 = *(undefined8 *)((metadata->m_objectID).m_owner + 4);
+  uVar3 = *(undefined8 *)((metadata->m_objectID).m_owner + 0xc);
+  uVar4 = *(undefined8 *)((metadata->m_objectID).m_owner + 0x14);
+  (this->m_metadata).m_objectID.m_ownerType = (metadata->m_objectID).m_ownerType;
   (this->m_metadata).m_objectID.field_0x1 = uVar8;
   (this->m_metadata).m_objectID._padding_ = sVar9;
   (this->m_metadata).m_objectID.m_owner[0] = cVar10;
@@ -47,48 +48,48 @@ bdObjectStoreObject::bdObjectStoreObject
   *(undefined8 *)((this->m_metadata).m_objectID.m_owner + 4) = uVar1;
   *(undefined8 *)((this->m_metadata).m_objectID.m_owner + 0xc) = uVar3;
   *(undefined8 *)((this->m_metadata).m_objectID.m_owner + 0x14) = uVar4;
-  uVar1 = *(undefined8 *)((param_3->m_objectID).m_objectName + 6);
-  uVar3 = *(undefined8 *)((param_3->m_objectID).m_objectName + 0xe);
-  uVar4 = *(undefined8 *)((param_3->m_objectID).m_objectName + 0x16);
+  uVar1 = *(undefined8 *)((metadata->m_objectID).m_objectName + 6);
+  uVar3 = *(undefined8 *)((metadata->m_objectID).m_objectName + 0xe);
+  uVar4 = *(undefined8 *)((metadata->m_objectID).m_objectName + 0x16);
   *(undefined8 *)((this->m_metadata).m_objectID.m_owner + 0x1c) =
-       *(undefined8 *)((param_3->m_objectID).m_owner + 0x1c);
+       *(undefined8 *)((metadata->m_objectID).m_owner + 0x1c);
   *(undefined8 *)((this->m_metadata).m_objectID.m_objectName + 6) = uVar1;
   *(undefined8 *)((this->m_metadata).m_objectID.m_objectName + 0xe) = uVar3;
   *(undefined8 *)((this->m_metadata).m_objectID.m_objectName + 0x16) = uVar4;
-  uVar1 = *(undefined8 *)((param_3->m_objectID).m_objectName + 0x26);
-  uVar3 = *(undefined8 *)((param_3->m_objectID).m_objectName + 0x2e);
-  uVar4 = *(undefined8 *)((param_3->m_objectID).m_objectName + 0x36);
+  uVar1 = *(undefined8 *)((metadata->m_objectID).m_objectName + 0x26);
+  uVar3 = *(undefined8 *)((metadata->m_objectID).m_objectName + 0x2e);
+  uVar4 = *(undefined8 *)((metadata->m_objectID).m_objectName + 0x36);
   *(undefined8 *)((this->m_metadata).m_objectID.m_objectName + 0x1e) =
-       *(undefined8 *)((param_3->m_objectID).m_objectName + 0x1e);
+       *(undefined8 *)((metadata->m_objectID).m_objectName + 0x1e);
   *(undefined8 *)((this->m_metadata).m_objectID.m_objectName + 0x26) = uVar1;
   *(undefined8 *)((this->m_metadata).m_objectID.m_objectName + 0x2e) = uVar3;
   *(undefined8 *)((this->m_metadata).m_objectID.m_objectName + 0x36) = uVar4;
-  uVar2 = (param_3->m_objectID).m_ID;
+  uVar2 = (metadata->m_objectID).m_ID;
   *(undefined8 *)((this->m_metadata).m_objectID.m_objectName + 0x3e) =
-       *(undefined8 *)((param_3->m_objectID).m_objectName + 0x3e);
+       *(undefined8 *)((metadata->m_objectID).m_objectName + 0x3e);
   (this->m_metadata).m_objectID.m_ID = uVar2;
-  uVar1 = *(undefined8 *)(param_3->m_contentChecksum + 8);
-  uVar3 = *(undefined8 *)(param_3->m_contentChecksum + 0x10);
-  uVar4 = *(undefined8 *)(param_3->m_contentChecksum + 0x18);
-  *(undefined8 *)(this->m_metadata).m_contentChecksum = *(undefined8 *)param_3->m_contentChecksum;
+  uVar1 = *(undefined8 *)(metadata->m_contentChecksum + 8);
+  uVar3 = *(undefined8 *)(metadata->m_contentChecksum + 0x10);
+  uVar4 = *(undefined8 *)(metadata->m_contentChecksum + 0x18);
+  *(undefined8 *)(this->m_metadata).m_contentChecksum = *(undefined8 *)metadata->m_contentChecksum;
   *(undefined8 *)((this->m_metadata).m_contentChecksum + 8) = uVar1;
   *(undefined8 *)((this->m_metadata).m_contentChecksum + 0x10) = uVar3;
   *(undefined8 *)((this->m_metadata).m_contentChecksum + 0x18) = uVar4;
-  (this->m_metadata).m_contentChecksum[0x20] = param_3->m_contentChecksum[0x20];
-  uVar1 = *(undefined8 *)(param_3->m_objectVersion + 8);
-  uVar3 = *(undefined8 *)(param_3->m_objectVersion + 0x10);
-  uVar4 = *(undefined8 *)(param_3->m_objectVersion + 0x18);
-  *(undefined8 *)(this->m_metadata).m_objectVersion = *(undefined8 *)param_3->m_objectVersion;
+  (this->m_metadata).m_contentChecksum[0x20] = metadata->m_contentChecksum[0x20];
+  uVar1 = *(undefined8 *)(metadata->m_objectVersion + 8);
+  uVar3 = *(undefined8 *)(metadata->m_objectVersion + 0x10);
+  uVar4 = *(undefined8 *)(metadata->m_objectVersion + 0x18);
+  *(undefined8 *)(this->m_metadata).m_objectVersion = *(undefined8 *)metadata->m_objectVersion;
   *(undefined8 *)((this->m_metadata).m_objectVersion + 8) = uVar1;
   *(undefined8 *)((this->m_metadata).m_objectVersion + 0x10) = uVar3;
   *(undefined8 *)((this->m_metadata).m_objectVersion + 0x18) = uVar4;
-  (this->m_metadata).m_objectVersion[0x20] = param_3->m_objectVersion[0x20];
-  (this->m_metadata).m_expiresOn = param_3->m_expiresOn;
-  (this->m_metadata).m_contentLength = param_3->m_contentLength;
-  (this->m_metadata).m_acl = param_3->m_acl;
-  (this->m_metadata).m_created = param_3->m_created;
-  (this->m_metadata).m_modified = param_3->m_modified;
-  pcVar14 = param_3->m_contentURL;
+  (this->m_metadata).m_objectVersion[0x20] = metadata->m_objectVersion[0x20];
+  (this->m_metadata).m_expiresOn = metadata->m_expiresOn;
+  (this->m_metadata).m_contentLength = metadata->m_contentLength;
+  (this->m_metadata).m_acl = metadata->m_acl;
+  (this->m_metadata).m_created = metadata->m_created;
+  (this->m_metadata).m_modified = metadata->m_modified;
+  pcVar14 = metadata->m_contentURL;
   lVar17 = 8;
   pcVar16 = (this->m_metadata).m_contentURL;
   do {
@@ -120,49 +121,49 @@ bdObjectStoreObject::bdObjectStoreObject
     lVar17 = lVar17 + -1;
     pcVar16 = pcVar16 + 0x80;
   } while (lVar17 != 0);
-  uVar1 = *(undefined8 *)(param_3->m_category + 8);
-  uVar3 = *(undefined8 *)(param_3->m_category + 0x10);
-  uVar4 = *(undefined8 *)(param_3->m_category + 0x18);
-  *(undefined8 *)(this->m_metadata).m_category = *(undefined8 *)param_3->m_category;
+  uVar1 = *(undefined8 *)(metadata->m_category + 8);
+  uVar3 = *(undefined8 *)(metadata->m_category + 0x10);
+  uVar4 = *(undefined8 *)(metadata->m_category + 0x18);
+  *(undefined8 *)(this->m_metadata).m_category = *(undefined8 *)metadata->m_category;
   *(undefined8 *)((this->m_metadata).m_category + 8) = uVar1;
   *(undefined8 *)((this->m_metadata).m_category + 0x10) = uVar3;
   *(undefined8 *)((this->m_metadata).m_category + 0x18) = uVar4;
-  uVar1 = *(undefined8 *)(param_3->m_category + 0x28);
-  uVar3 = *(undefined8 *)(param_3->m_category + 0x30);
-  uVar4 = *(undefined8 *)(param_3->m_category + 0x38);
+  uVar1 = *(undefined8 *)(metadata->m_category + 0x28);
+  uVar3 = *(undefined8 *)(metadata->m_category + 0x30);
+  uVar4 = *(undefined8 *)(metadata->m_category + 0x38);
   *(undefined8 *)((this->m_metadata).m_category + 0x20) =
-       *(undefined8 *)(param_3->m_category + 0x20);
+       *(undefined8 *)(metadata->m_category + 0x20);
   *(undefined8 *)((this->m_metadata).m_category + 0x28) = uVar1;
   *(undefined8 *)((this->m_metadata).m_category + 0x30) = uVar3;
   *(undefined8 *)((this->m_metadata).m_category + 0x38) = uVar4;
-  (this->m_metadata).m_category[0x40] = param_3->m_category[0x40];
-  memcpy((this->m_metadata).m_extraData,param_3->m_extraData,0x800);
-  (this->m_metadata).m_extraDataSize = param_3->m_extraDataSize;
-  (this->m_metadata).m_summaryContentLength = param_3->m_summaryContentLength;
-  uVar1 = *(undefined8 *)(param_3->m_summaryChecksum + 8);
-  uVar3 = *(undefined8 *)(param_3->m_summaryChecksum + 0x10);
-  uVar4 = *(undefined8 *)(param_3->m_summaryChecksum + 0x18);
-  *(undefined8 *)(this->m_metadata).m_summaryChecksum = *(undefined8 *)param_3->m_summaryChecksum;
+  (this->m_metadata).m_category[0x40] = metadata->m_category[0x40];
+  memcpy((this->m_metadata).m_extraData,metadata->m_extraData,0x800);
+  (this->m_metadata).m_extraDataSize = metadata->m_extraDataSize;
+  (this->m_metadata).m_summaryContentLength = metadata->m_summaryContentLength;
+  uVar1 = *(undefined8 *)(metadata->m_summaryChecksum + 8);
+  uVar3 = *(undefined8 *)(metadata->m_summaryChecksum + 0x10);
+  uVar4 = *(undefined8 *)(metadata->m_summaryChecksum + 0x18);
+  *(undefined8 *)(this->m_metadata).m_summaryChecksum = *(undefined8 *)metadata->m_summaryChecksum;
   *(undefined8 *)((this->m_metadata).m_summaryChecksum + 8) = uVar1;
   *(undefined8 *)((this->m_metadata).m_summaryChecksum + 0x10) = uVar3;
   *(undefined8 *)((this->m_metadata).m_summaryChecksum + 0x18) = uVar4;
-  (this->m_metadata).m_summaryChecksum[0x20] = param_3->m_summaryChecksum[0x20];
-  (this->m_metadata).m_hasSummary = param_3->m_hasSummary;
-  (this->m_metadata).m_tags.m_capacity = (param_3->m_tags).m_capacity;
-  (this->m_metadata).m_tags.m_size = (param_3->m_tags).m_size;
+  (this->m_metadata).m_summaryChecksum[0x20] = metadata->m_summaryChecksum[0x20];
+  (this->m_metadata).m_hasSummary = metadata->m_hasSummary;
+  (this->m_metadata).m_tags.m_capacity = (metadata->m_tags).m_capacity;
+  (this->m_metadata).m_tags.m_size = (metadata->m_tags).m_size;
   pbVar15 = bdArray<bdObjectStoreTag>::uninitializedCopy
-                      (&(this->m_metadata).m_tags,&param_3->m_tags);
+                      (&(this->m_metadata).m_tags,&metadata->m_tags);
   (this->m_metadata).m_tags.m_data = pbVar15;
-  (this->m_metadata).m_numTags = param_3->m_numTags;
-  bVar5 = (param_3->m_statistics).m_statistics[1];
-  bVar6 = (param_3->m_statistics).m_statistics[2];
-  bVar7 = (param_3->m_statistics).m_statistics[3];
-  (this->m_metadata).m_statistics.m_statistics[0] = (param_3->m_statistics).m_statistics[0];
+  (this->m_metadata).m_numTags = metadata->m_numTags;
+  bVar5 = (metadata->m_statistics).m_statistics[1];
+  bVar6 = (metadata->m_statistics).m_statistics[2];
+  bVar7 = (metadata->m_statistics).m_statistics[3];
+  (this->m_metadata).m_statistics.m_statistics[0] = (metadata->m_statistics).m_statistics[0];
   (this->m_metadata).m_statistics.m_statistics[1] = bVar5;
   (this->m_metadata).m_statistics.m_statistics[2] = bVar6;
   (this->m_metadata).m_statistics.m_statistics[3] = bVar7;
-  this->m_contentPtr = param_1;
-  this->m_contentSize = param_2;
+  this->m_contentPtr = contentPtr;
+  this->m_contentSize = contentSize;
   this->m_downloadInterceptor = (bdObjectStoreDownloadInterceptor *)0x0;
   return this;
 }
@@ -171,12 +172,13 @@ bdObjectStoreObject::bdObjectStoreObject
 // 1435D0C30  bdObjectStoreObject  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstoreobject.cpp:27)
 
 bdObjectStoreObject * __thiscall
-bdObjectStoreObject::bdObjectStoreObject(bdObjectStoreObject *this,uchar *param_1,ulong64 param_2)
+bdObjectStoreObject::bdObjectStoreObject
+          (bdObjectStoreObject *this,uchar *contentPtr,ulong64 contentSize)
 
 {
   bdObjectStoreMetadata::bdObjectStoreMetadata(&this->m_metadata);
-  this->m_contentPtr = param_1;
-  this->m_contentSize = param_2;
+  this->m_contentPtr = contentPtr;
+  this->m_contentSize = contentSize;
   this->m_downloadInterceptor = (bdObjectStoreDownloadInterceptor *)0x0;
   bdObjectStoreMetadata::reset(&this->m_metadata);
   return this;
@@ -187,14 +189,14 @@ bdObjectStoreObject::bdObjectStoreObject(bdObjectStoreObject *this,uchar *param_
 
 bdObjectStoreObject * __thiscall
 bdObjectStoreObject::bdObjectStoreObject
-          (bdObjectStoreObject *this,bdObjectStoreDownloadInterceptor *param_1)
+          (bdObjectStoreObject *this,bdObjectStoreDownloadInterceptor *downloadInterceptor)
 
 {
   bdObjectStoreMetadata::bdObjectStoreMetadata(&this->m_metadata);
   this->m_contentPtr = (uchar *)0x0;
   this->m_contentSize = 0;
   bdObjectStoreMetadata::reset(&this->m_metadata);
-  this->m_downloadInterceptor = param_1;
+  this->m_downloadInterceptor = downloadInterceptor;
   return this;
 }
 
@@ -215,11 +217,12 @@ bdObjectStoreObject * __thiscall bdObjectStoreObject::bdObjectStoreObject(bdObje
 
 // 1435D1100  init  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstoreobject.cpp:45)
 
-void __thiscall bdObjectStoreObject::init(bdObjectStoreObject *this,uchar *param_1,ulong64 param_2)
+void __thiscall
+bdObjectStoreObject::init(bdObjectStoreObject *this,uchar *contentPtr,ulong64 contentSize)
 
 {
-  this->m_contentPtr = param_1;
-  this->m_contentSize = param_2;
+  this->m_contentPtr = contentPtr;
+  this->m_contentSize = contentSize;
   this->m_downloadInterceptor = (bdObjectStoreDownloadInterceptor *)0x0;
   bdObjectStoreMetadata::reset(&this->m_metadata);
   return;
@@ -229,7 +232,7 @@ void __thiscall bdObjectStoreObject::init(bdObjectStoreObject *this,uchar *param
 // 1435D1190  setMetadata  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdobjectstore/bdobjectstoreobject.cpp:53)
 
 void __thiscall
-bdObjectStoreObject::setMetadata(bdObjectStoreObject *this,bdObjectStoreMetadata *param_1)
+bdObjectStoreObject::setMetadata(bdObjectStoreObject *this,bdObjectStoreMetadata *metadata)
 
 {
   ulong64 uVar1;
@@ -250,32 +253,32 @@ bdObjectStoreObject::setMetadata(bdObjectStoreObject *this,bdObjectStoreMetadata
   longlong lVar16;
   longlong lVar17;
   
-  (this->m_metadata).m_context[0] = param_1->m_context[0];
-  (this->m_metadata).m_context[1] = param_1->m_context[1];
-  (this->m_metadata).m_context[2] = param_1->m_context[2];
-  (this->m_metadata).m_context[3] = param_1->m_context[3];
-  (this->m_metadata).m_context[4] = param_1->m_context[4];
-  (this->m_metadata).m_context[5] = param_1->m_context[5];
-  (this->m_metadata).m_context[6] = param_1->m_context[6];
-  (this->m_metadata).m_context[7] = param_1->m_context[7];
-  (this->m_metadata).m_context[8] = param_1->m_context[8];
-  (this->m_metadata).m_context[9] = param_1->m_context[9];
-  (this->m_metadata).m_context[10] = param_1->m_context[10];
-  (this->m_metadata).m_context[0xb] = param_1->m_context[0xb];
-  (this->m_metadata).m_context[0xc] = param_1->m_context[0xc];
-  (this->m_metadata).m_context[0xd] = param_1->m_context[0xd];
-  (this->m_metadata).m_context[0xe] = param_1->m_context[0xe];
-  (this->m_metadata).m_context[0xf] = param_1->m_context[0xf];
-  uVar8 = (param_1->m_objectID).field_0x1;
-  sVar9 = (param_1->m_objectID)._padding_;
-  cVar10 = (param_1->m_objectID).m_owner[0];
-  cVar11 = (param_1->m_objectID).m_owner[1];
-  cVar12 = (param_1->m_objectID).m_owner[2];
-  cVar13 = (param_1->m_objectID).m_owner[3];
-  uVar2 = *(undefined8 *)((param_1->m_objectID).m_owner + 4);
-  uVar3 = *(undefined8 *)((param_1->m_objectID).m_owner + 0xc);
-  uVar4 = *(undefined8 *)((param_1->m_objectID).m_owner + 0x14);
-  (this->m_metadata).m_objectID.m_ownerType = (param_1->m_objectID).m_ownerType;
+  (this->m_metadata).m_context[0] = metadata->m_context[0];
+  (this->m_metadata).m_context[1] = metadata->m_context[1];
+  (this->m_metadata).m_context[2] = metadata->m_context[2];
+  (this->m_metadata).m_context[3] = metadata->m_context[3];
+  (this->m_metadata).m_context[4] = metadata->m_context[4];
+  (this->m_metadata).m_context[5] = metadata->m_context[5];
+  (this->m_metadata).m_context[6] = metadata->m_context[6];
+  (this->m_metadata).m_context[7] = metadata->m_context[7];
+  (this->m_metadata).m_context[8] = metadata->m_context[8];
+  (this->m_metadata).m_context[9] = metadata->m_context[9];
+  (this->m_metadata).m_context[10] = metadata->m_context[10];
+  (this->m_metadata).m_context[0xb] = metadata->m_context[0xb];
+  (this->m_metadata).m_context[0xc] = metadata->m_context[0xc];
+  (this->m_metadata).m_context[0xd] = metadata->m_context[0xd];
+  (this->m_metadata).m_context[0xe] = metadata->m_context[0xe];
+  (this->m_metadata).m_context[0xf] = metadata->m_context[0xf];
+  uVar8 = (metadata->m_objectID).field_0x1;
+  sVar9 = (metadata->m_objectID)._padding_;
+  cVar10 = (metadata->m_objectID).m_owner[0];
+  cVar11 = (metadata->m_objectID).m_owner[1];
+  cVar12 = (metadata->m_objectID).m_owner[2];
+  cVar13 = (metadata->m_objectID).m_owner[3];
+  uVar2 = *(undefined8 *)((metadata->m_objectID).m_owner + 4);
+  uVar3 = *(undefined8 *)((metadata->m_objectID).m_owner + 0xc);
+  uVar4 = *(undefined8 *)((metadata->m_objectID).m_owner + 0x14);
+  (this->m_metadata).m_objectID.m_ownerType = (metadata->m_objectID).m_ownerType;
   (this->m_metadata).m_objectID.field_0x1 = uVar8;
   (this->m_metadata).m_objectID._padding_ = sVar9;
   (this->m_metadata).m_objectID.m_owner[0] = cVar10;
@@ -285,221 +288,221 @@ bdObjectStoreObject::setMetadata(bdObjectStoreObject *this,bdObjectStoreMetadata
   *(undefined8 *)((this->m_metadata).m_objectID.m_owner + 4) = uVar2;
   *(undefined8 *)((this->m_metadata).m_objectID.m_owner + 0xc) = uVar3;
   *(undefined8 *)((this->m_metadata).m_objectID.m_owner + 0x14) = uVar4;
-  uVar2 = *(undefined8 *)((param_1->m_objectID).m_objectName + 6);
-  uVar3 = *(undefined8 *)((param_1->m_objectID).m_objectName + 0xe);
-  uVar4 = *(undefined8 *)((param_1->m_objectID).m_objectName + 0x16);
+  uVar2 = *(undefined8 *)((metadata->m_objectID).m_objectName + 6);
+  uVar3 = *(undefined8 *)((metadata->m_objectID).m_objectName + 0xe);
+  uVar4 = *(undefined8 *)((metadata->m_objectID).m_objectName + 0x16);
   *(undefined8 *)((this->m_metadata).m_objectID.m_owner + 0x1c) =
-       *(undefined8 *)((param_1->m_objectID).m_owner + 0x1c);
+       *(undefined8 *)((metadata->m_objectID).m_owner + 0x1c);
   *(undefined8 *)((this->m_metadata).m_objectID.m_objectName + 6) = uVar2;
   *(undefined8 *)((this->m_metadata).m_objectID.m_objectName + 0xe) = uVar3;
   *(undefined8 *)((this->m_metadata).m_objectID.m_objectName + 0x16) = uVar4;
-  uVar2 = *(undefined8 *)((param_1->m_objectID).m_objectName + 0x26);
-  uVar3 = *(undefined8 *)((param_1->m_objectID).m_objectName + 0x2e);
-  uVar4 = *(undefined8 *)((param_1->m_objectID).m_objectName + 0x36);
+  uVar2 = *(undefined8 *)((metadata->m_objectID).m_objectName + 0x26);
+  uVar3 = *(undefined8 *)((metadata->m_objectID).m_objectName + 0x2e);
+  uVar4 = *(undefined8 *)((metadata->m_objectID).m_objectName + 0x36);
   *(undefined8 *)((this->m_metadata).m_objectID.m_objectName + 0x1e) =
-       *(undefined8 *)((param_1->m_objectID).m_objectName + 0x1e);
+       *(undefined8 *)((metadata->m_objectID).m_objectName + 0x1e);
   *(undefined8 *)((this->m_metadata).m_objectID.m_objectName + 0x26) = uVar2;
   *(undefined8 *)((this->m_metadata).m_objectID.m_objectName + 0x2e) = uVar3;
   *(undefined8 *)((this->m_metadata).m_objectID.m_objectName + 0x36) = uVar4;
-  uVar1 = (param_1->m_objectID).m_ID;
+  uVar1 = (metadata->m_objectID).m_ID;
   *(undefined8 *)((this->m_metadata).m_objectID.m_objectName + 0x3e) =
-       *(undefined8 *)((param_1->m_objectID).m_objectName + 0x3e);
+       *(undefined8 *)((metadata->m_objectID).m_objectName + 0x3e);
   (this->m_metadata).m_objectID.m_ID = uVar1;
-  (this->m_metadata).m_contentChecksum[0] = param_1->m_contentChecksum[0];
-  (this->m_metadata).m_contentChecksum[1] = param_1->m_contentChecksum[1];
-  (this->m_metadata).m_contentChecksum[2] = param_1->m_contentChecksum[2];
-  (this->m_metadata).m_contentChecksum[3] = param_1->m_contentChecksum[3];
-  (this->m_metadata).m_contentChecksum[4] = param_1->m_contentChecksum[4];
-  (this->m_metadata).m_contentChecksum[5] = param_1->m_contentChecksum[5];
-  (this->m_metadata).m_contentChecksum[6] = param_1->m_contentChecksum[6];
-  (this->m_metadata).m_contentChecksum[7] = param_1->m_contentChecksum[7];
-  (this->m_metadata).m_contentChecksum[8] = param_1->m_contentChecksum[8];
-  (this->m_metadata).m_contentChecksum[9] = param_1->m_contentChecksum[9];
-  (this->m_metadata).m_contentChecksum[10] = param_1->m_contentChecksum[10];
-  (this->m_metadata).m_contentChecksum[0xb] = param_1->m_contentChecksum[0xb];
-  (this->m_metadata).m_contentChecksum[0xc] = param_1->m_contentChecksum[0xc];
-  (this->m_metadata).m_contentChecksum[0xd] = param_1->m_contentChecksum[0xd];
-  (this->m_metadata).m_contentChecksum[0xe] = param_1->m_contentChecksum[0xe];
-  (this->m_metadata).m_contentChecksum[0xf] = param_1->m_contentChecksum[0xf];
-  (this->m_metadata).m_contentChecksum[0x10] = param_1->m_contentChecksum[0x10];
-  (this->m_metadata).m_contentChecksum[0x11] = param_1->m_contentChecksum[0x11];
-  (this->m_metadata).m_contentChecksum[0x12] = param_1->m_contentChecksum[0x12];
-  (this->m_metadata).m_contentChecksum[0x13] = param_1->m_contentChecksum[0x13];
-  (this->m_metadata).m_contentChecksum[0x14] = param_1->m_contentChecksum[0x14];
-  (this->m_metadata).m_contentChecksum[0x15] = param_1->m_contentChecksum[0x15];
-  (this->m_metadata).m_contentChecksum[0x16] = param_1->m_contentChecksum[0x16];
-  (this->m_metadata).m_contentChecksum[0x17] = param_1->m_contentChecksum[0x17];
-  (this->m_metadata).m_contentChecksum[0x18] = param_1->m_contentChecksum[0x18];
-  (this->m_metadata).m_contentChecksum[0x19] = param_1->m_contentChecksum[0x19];
-  (this->m_metadata).m_contentChecksum[0x1a] = param_1->m_contentChecksum[0x1a];
-  (this->m_metadata).m_contentChecksum[0x1b] = param_1->m_contentChecksum[0x1b];
-  (this->m_metadata).m_contentChecksum[0x1c] = param_1->m_contentChecksum[0x1c];
-  (this->m_metadata).m_contentChecksum[0x1d] = param_1->m_contentChecksum[0x1d];
-  (this->m_metadata).m_contentChecksum[0x1e] = param_1->m_contentChecksum[0x1e];
-  (this->m_metadata).m_contentChecksum[0x1f] = param_1->m_contentChecksum[0x1f];
-  (this->m_metadata).m_contentChecksum[0x20] = param_1->m_contentChecksum[0x20];
-  (this->m_metadata).m_objectVersion[0] = param_1->m_objectVersion[0];
-  (this->m_metadata).m_objectVersion[1] = param_1->m_objectVersion[1];
-  (this->m_metadata).m_objectVersion[2] = param_1->m_objectVersion[2];
-  (this->m_metadata).m_objectVersion[3] = param_1->m_objectVersion[3];
-  (this->m_metadata).m_objectVersion[4] = param_1->m_objectVersion[4];
-  (this->m_metadata).m_objectVersion[5] = param_1->m_objectVersion[5];
-  (this->m_metadata).m_objectVersion[6] = param_1->m_objectVersion[6];
-  (this->m_metadata).m_objectVersion[7] = param_1->m_objectVersion[7];
-  (this->m_metadata).m_objectVersion[8] = param_1->m_objectVersion[8];
-  (this->m_metadata).m_objectVersion[9] = param_1->m_objectVersion[9];
-  (this->m_metadata).m_objectVersion[10] = param_1->m_objectVersion[10];
-  (this->m_metadata).m_objectVersion[0xb] = param_1->m_objectVersion[0xb];
-  (this->m_metadata).m_objectVersion[0xc] = param_1->m_objectVersion[0xc];
-  (this->m_metadata).m_objectVersion[0xd] = param_1->m_objectVersion[0xd];
-  (this->m_metadata).m_objectVersion[0xe] = param_1->m_objectVersion[0xe];
-  (this->m_metadata).m_objectVersion[0xf] = param_1->m_objectVersion[0xf];
-  (this->m_metadata).m_objectVersion[0x10] = param_1->m_objectVersion[0x10];
-  (this->m_metadata).m_objectVersion[0x11] = param_1->m_objectVersion[0x11];
-  (this->m_metadata).m_objectVersion[0x12] = param_1->m_objectVersion[0x12];
-  (this->m_metadata).m_objectVersion[0x13] = param_1->m_objectVersion[0x13];
-  (this->m_metadata).m_objectVersion[0x14] = param_1->m_objectVersion[0x14];
-  (this->m_metadata).m_objectVersion[0x15] = param_1->m_objectVersion[0x15];
-  (this->m_metadata).m_objectVersion[0x16] = param_1->m_objectVersion[0x16];
-  (this->m_metadata).m_objectVersion[0x17] = param_1->m_objectVersion[0x17];
-  (this->m_metadata).m_objectVersion[0x18] = param_1->m_objectVersion[0x18];
-  (this->m_metadata).m_objectVersion[0x19] = param_1->m_objectVersion[0x19];
-  (this->m_metadata).m_objectVersion[0x1a] = param_1->m_objectVersion[0x1a];
-  (this->m_metadata).m_objectVersion[0x1b] = param_1->m_objectVersion[0x1b];
-  (this->m_metadata).m_objectVersion[0x1c] = param_1->m_objectVersion[0x1c];
-  (this->m_metadata).m_objectVersion[0x1d] = param_1->m_objectVersion[0x1d];
-  (this->m_metadata).m_objectVersion[0x1e] = param_1->m_objectVersion[0x1e];
-  (this->m_metadata).m_objectVersion[0x1f] = param_1->m_objectVersion[0x1f];
-  (this->m_metadata).m_objectVersion[0x20] = param_1->m_objectVersion[0x20];
-  (this->m_metadata).m_expiresOn = param_1->m_expiresOn;
-  (this->m_metadata).m_contentLength = param_1->m_contentLength;
-  (this->m_metadata).m_acl = param_1->m_acl;
-  (this->m_metadata).m_created = param_1->m_created;
+  (this->m_metadata).m_contentChecksum[0] = metadata->m_contentChecksum[0];
+  (this->m_metadata).m_contentChecksum[1] = metadata->m_contentChecksum[1];
+  (this->m_metadata).m_contentChecksum[2] = metadata->m_contentChecksum[2];
+  (this->m_metadata).m_contentChecksum[3] = metadata->m_contentChecksum[3];
+  (this->m_metadata).m_contentChecksum[4] = metadata->m_contentChecksum[4];
+  (this->m_metadata).m_contentChecksum[5] = metadata->m_contentChecksum[5];
+  (this->m_metadata).m_contentChecksum[6] = metadata->m_contentChecksum[6];
+  (this->m_metadata).m_contentChecksum[7] = metadata->m_contentChecksum[7];
+  (this->m_metadata).m_contentChecksum[8] = metadata->m_contentChecksum[8];
+  (this->m_metadata).m_contentChecksum[9] = metadata->m_contentChecksum[9];
+  (this->m_metadata).m_contentChecksum[10] = metadata->m_contentChecksum[10];
+  (this->m_metadata).m_contentChecksum[0xb] = metadata->m_contentChecksum[0xb];
+  (this->m_metadata).m_contentChecksum[0xc] = metadata->m_contentChecksum[0xc];
+  (this->m_metadata).m_contentChecksum[0xd] = metadata->m_contentChecksum[0xd];
+  (this->m_metadata).m_contentChecksum[0xe] = metadata->m_contentChecksum[0xe];
+  (this->m_metadata).m_contentChecksum[0xf] = metadata->m_contentChecksum[0xf];
+  (this->m_metadata).m_contentChecksum[0x10] = metadata->m_contentChecksum[0x10];
+  (this->m_metadata).m_contentChecksum[0x11] = metadata->m_contentChecksum[0x11];
+  (this->m_metadata).m_contentChecksum[0x12] = metadata->m_contentChecksum[0x12];
+  (this->m_metadata).m_contentChecksum[0x13] = metadata->m_contentChecksum[0x13];
+  (this->m_metadata).m_contentChecksum[0x14] = metadata->m_contentChecksum[0x14];
+  (this->m_metadata).m_contentChecksum[0x15] = metadata->m_contentChecksum[0x15];
+  (this->m_metadata).m_contentChecksum[0x16] = metadata->m_contentChecksum[0x16];
+  (this->m_metadata).m_contentChecksum[0x17] = metadata->m_contentChecksum[0x17];
+  (this->m_metadata).m_contentChecksum[0x18] = metadata->m_contentChecksum[0x18];
+  (this->m_metadata).m_contentChecksum[0x19] = metadata->m_contentChecksum[0x19];
+  (this->m_metadata).m_contentChecksum[0x1a] = metadata->m_contentChecksum[0x1a];
+  (this->m_metadata).m_contentChecksum[0x1b] = metadata->m_contentChecksum[0x1b];
+  (this->m_metadata).m_contentChecksum[0x1c] = metadata->m_contentChecksum[0x1c];
+  (this->m_metadata).m_contentChecksum[0x1d] = metadata->m_contentChecksum[0x1d];
+  (this->m_metadata).m_contentChecksum[0x1e] = metadata->m_contentChecksum[0x1e];
+  (this->m_metadata).m_contentChecksum[0x1f] = metadata->m_contentChecksum[0x1f];
+  (this->m_metadata).m_contentChecksum[0x20] = metadata->m_contentChecksum[0x20];
+  (this->m_metadata).m_objectVersion[0] = metadata->m_objectVersion[0];
+  (this->m_metadata).m_objectVersion[1] = metadata->m_objectVersion[1];
+  (this->m_metadata).m_objectVersion[2] = metadata->m_objectVersion[2];
+  (this->m_metadata).m_objectVersion[3] = metadata->m_objectVersion[3];
+  (this->m_metadata).m_objectVersion[4] = metadata->m_objectVersion[4];
+  (this->m_metadata).m_objectVersion[5] = metadata->m_objectVersion[5];
+  (this->m_metadata).m_objectVersion[6] = metadata->m_objectVersion[6];
+  (this->m_metadata).m_objectVersion[7] = metadata->m_objectVersion[7];
+  (this->m_metadata).m_objectVersion[8] = metadata->m_objectVersion[8];
+  (this->m_metadata).m_objectVersion[9] = metadata->m_objectVersion[9];
+  (this->m_metadata).m_objectVersion[10] = metadata->m_objectVersion[10];
+  (this->m_metadata).m_objectVersion[0xb] = metadata->m_objectVersion[0xb];
+  (this->m_metadata).m_objectVersion[0xc] = metadata->m_objectVersion[0xc];
+  (this->m_metadata).m_objectVersion[0xd] = metadata->m_objectVersion[0xd];
+  (this->m_metadata).m_objectVersion[0xe] = metadata->m_objectVersion[0xe];
+  (this->m_metadata).m_objectVersion[0xf] = metadata->m_objectVersion[0xf];
+  (this->m_metadata).m_objectVersion[0x10] = metadata->m_objectVersion[0x10];
+  (this->m_metadata).m_objectVersion[0x11] = metadata->m_objectVersion[0x11];
+  (this->m_metadata).m_objectVersion[0x12] = metadata->m_objectVersion[0x12];
+  (this->m_metadata).m_objectVersion[0x13] = metadata->m_objectVersion[0x13];
+  (this->m_metadata).m_objectVersion[0x14] = metadata->m_objectVersion[0x14];
+  (this->m_metadata).m_objectVersion[0x15] = metadata->m_objectVersion[0x15];
+  (this->m_metadata).m_objectVersion[0x16] = metadata->m_objectVersion[0x16];
+  (this->m_metadata).m_objectVersion[0x17] = metadata->m_objectVersion[0x17];
+  (this->m_metadata).m_objectVersion[0x18] = metadata->m_objectVersion[0x18];
+  (this->m_metadata).m_objectVersion[0x19] = metadata->m_objectVersion[0x19];
+  (this->m_metadata).m_objectVersion[0x1a] = metadata->m_objectVersion[0x1a];
+  (this->m_metadata).m_objectVersion[0x1b] = metadata->m_objectVersion[0x1b];
+  (this->m_metadata).m_objectVersion[0x1c] = metadata->m_objectVersion[0x1c];
+  (this->m_metadata).m_objectVersion[0x1d] = metadata->m_objectVersion[0x1d];
+  (this->m_metadata).m_objectVersion[0x1e] = metadata->m_objectVersion[0x1e];
+  (this->m_metadata).m_objectVersion[0x1f] = metadata->m_objectVersion[0x1f];
+  (this->m_metadata).m_objectVersion[0x20] = metadata->m_objectVersion[0x20];
+  (this->m_metadata).m_expiresOn = metadata->m_expiresOn;
+  (this->m_metadata).m_contentLength = metadata->m_contentLength;
+  (this->m_metadata).m_acl = metadata->m_acl;
+  (this->m_metadata).m_created = metadata->m_created;
   lVar16 = 0x200;
-  (this->m_metadata).m_modified = param_1->m_modified;
+  (this->m_metadata).m_modified = metadata->m_modified;
   pcVar14 = (this->m_metadata).m_contentURL;
-  lVar17 = (longlong)param_1 - (longlong)this;
+  lVar17 = (longlong)metadata - (longlong)this;
   do {
     *pcVar14 = pcVar14[lVar17];
     pcVar14[1] = pcVar14[lVar17 + 1];
     pcVar14 = pcVar14 + 2;
     lVar16 = lVar16 + -1;
   } while (lVar16 != 0);
-  (this->m_metadata).m_category[0] = param_1->m_category[0];
-  (this->m_metadata).m_category[1] = param_1->m_category[1];
-  (this->m_metadata).m_category[2] = param_1->m_category[2];
-  (this->m_metadata).m_category[3] = param_1->m_category[3];
-  (this->m_metadata).m_category[4] = param_1->m_category[4];
-  (this->m_metadata).m_category[5] = param_1->m_category[5];
-  (this->m_metadata).m_category[6] = param_1->m_category[6];
-  (this->m_metadata).m_category[7] = param_1->m_category[7];
-  (this->m_metadata).m_category[8] = param_1->m_category[8];
-  (this->m_metadata).m_category[9] = param_1->m_category[9];
-  (this->m_metadata).m_category[10] = param_1->m_category[10];
-  (this->m_metadata).m_category[0xb] = param_1->m_category[0xb];
-  (this->m_metadata).m_category[0xc] = param_1->m_category[0xc];
-  (this->m_metadata).m_category[0xd] = param_1->m_category[0xd];
-  (this->m_metadata).m_category[0xe] = param_1->m_category[0xe];
-  (this->m_metadata).m_category[0xf] = param_1->m_category[0xf];
-  (this->m_metadata).m_category[0x10] = param_1->m_category[0x10];
-  (this->m_metadata).m_category[0x11] = param_1->m_category[0x11];
-  (this->m_metadata).m_category[0x12] = param_1->m_category[0x12];
-  (this->m_metadata).m_category[0x13] = param_1->m_category[0x13];
-  (this->m_metadata).m_category[0x14] = param_1->m_category[0x14];
-  (this->m_metadata).m_category[0x15] = param_1->m_category[0x15];
-  (this->m_metadata).m_category[0x16] = param_1->m_category[0x16];
-  (this->m_metadata).m_category[0x17] = param_1->m_category[0x17];
-  (this->m_metadata).m_category[0x18] = param_1->m_category[0x18];
-  (this->m_metadata).m_category[0x19] = param_1->m_category[0x19];
-  (this->m_metadata).m_category[0x1a] = param_1->m_category[0x1a];
-  (this->m_metadata).m_category[0x1b] = param_1->m_category[0x1b];
-  (this->m_metadata).m_category[0x1c] = param_1->m_category[0x1c];
-  (this->m_metadata).m_category[0x1d] = param_1->m_category[0x1d];
-  (this->m_metadata).m_category[0x1e] = param_1->m_category[0x1e];
-  (this->m_metadata).m_category[0x1f] = param_1->m_category[0x1f];
-  (this->m_metadata).m_category[0x20] = param_1->m_category[0x20];
-  (this->m_metadata).m_category[0x21] = param_1->m_category[0x21];
-  (this->m_metadata).m_category[0x22] = param_1->m_category[0x22];
-  (this->m_metadata).m_category[0x23] = param_1->m_category[0x23];
-  (this->m_metadata).m_category[0x24] = param_1->m_category[0x24];
-  (this->m_metadata).m_category[0x25] = param_1->m_category[0x25];
-  (this->m_metadata).m_category[0x26] = param_1->m_category[0x26];
-  (this->m_metadata).m_category[0x27] = param_1->m_category[0x27];
-  (this->m_metadata).m_category[0x28] = param_1->m_category[0x28];
+  (this->m_metadata).m_category[0] = metadata->m_category[0];
+  (this->m_metadata).m_category[1] = metadata->m_category[1];
+  (this->m_metadata).m_category[2] = metadata->m_category[2];
+  (this->m_metadata).m_category[3] = metadata->m_category[3];
+  (this->m_metadata).m_category[4] = metadata->m_category[4];
+  (this->m_metadata).m_category[5] = metadata->m_category[5];
+  (this->m_metadata).m_category[6] = metadata->m_category[6];
+  (this->m_metadata).m_category[7] = metadata->m_category[7];
+  (this->m_metadata).m_category[8] = metadata->m_category[8];
+  (this->m_metadata).m_category[9] = metadata->m_category[9];
+  (this->m_metadata).m_category[10] = metadata->m_category[10];
+  (this->m_metadata).m_category[0xb] = metadata->m_category[0xb];
+  (this->m_metadata).m_category[0xc] = metadata->m_category[0xc];
+  (this->m_metadata).m_category[0xd] = metadata->m_category[0xd];
+  (this->m_metadata).m_category[0xe] = metadata->m_category[0xe];
+  (this->m_metadata).m_category[0xf] = metadata->m_category[0xf];
+  (this->m_metadata).m_category[0x10] = metadata->m_category[0x10];
+  (this->m_metadata).m_category[0x11] = metadata->m_category[0x11];
+  (this->m_metadata).m_category[0x12] = metadata->m_category[0x12];
+  (this->m_metadata).m_category[0x13] = metadata->m_category[0x13];
+  (this->m_metadata).m_category[0x14] = metadata->m_category[0x14];
+  (this->m_metadata).m_category[0x15] = metadata->m_category[0x15];
+  (this->m_metadata).m_category[0x16] = metadata->m_category[0x16];
+  (this->m_metadata).m_category[0x17] = metadata->m_category[0x17];
+  (this->m_metadata).m_category[0x18] = metadata->m_category[0x18];
+  (this->m_metadata).m_category[0x19] = metadata->m_category[0x19];
+  (this->m_metadata).m_category[0x1a] = metadata->m_category[0x1a];
+  (this->m_metadata).m_category[0x1b] = metadata->m_category[0x1b];
+  (this->m_metadata).m_category[0x1c] = metadata->m_category[0x1c];
+  (this->m_metadata).m_category[0x1d] = metadata->m_category[0x1d];
+  (this->m_metadata).m_category[0x1e] = metadata->m_category[0x1e];
+  (this->m_metadata).m_category[0x1f] = metadata->m_category[0x1f];
+  (this->m_metadata).m_category[0x20] = metadata->m_category[0x20];
+  (this->m_metadata).m_category[0x21] = metadata->m_category[0x21];
+  (this->m_metadata).m_category[0x22] = metadata->m_category[0x22];
+  (this->m_metadata).m_category[0x23] = metadata->m_category[0x23];
+  (this->m_metadata).m_category[0x24] = metadata->m_category[0x24];
+  (this->m_metadata).m_category[0x25] = metadata->m_category[0x25];
+  (this->m_metadata).m_category[0x26] = metadata->m_category[0x26];
+  (this->m_metadata).m_category[0x27] = metadata->m_category[0x27];
+  (this->m_metadata).m_category[0x28] = metadata->m_category[0x28];
   puVar15 = (this->m_metadata).m_extraData;
   lVar16 = 0x400;
-  (this->m_metadata).m_category[0x29] = param_1->m_category[0x29];
-  (this->m_metadata).m_category[0x2a] = param_1->m_category[0x2a];
-  (this->m_metadata).m_category[0x2b] = param_1->m_category[0x2b];
-  (this->m_metadata).m_category[0x2c] = param_1->m_category[0x2c];
-  (this->m_metadata).m_category[0x2d] = param_1->m_category[0x2d];
-  (this->m_metadata).m_category[0x2e] = param_1->m_category[0x2e];
-  (this->m_metadata).m_category[0x2f] = param_1->m_category[0x2f];
-  (this->m_metadata).m_category[0x30] = param_1->m_category[0x30];
-  (this->m_metadata).m_category[0x31] = param_1->m_category[0x31];
-  (this->m_metadata).m_category[0x32] = param_1->m_category[0x32];
-  (this->m_metadata).m_category[0x33] = param_1->m_category[0x33];
-  (this->m_metadata).m_category[0x34] = param_1->m_category[0x34];
-  (this->m_metadata).m_category[0x35] = param_1->m_category[0x35];
-  (this->m_metadata).m_category[0x36] = param_1->m_category[0x36];
-  (this->m_metadata).m_category[0x37] = param_1->m_category[0x37];
-  (this->m_metadata).m_category[0x38] = param_1->m_category[0x38];
-  (this->m_metadata).m_category[0x39] = param_1->m_category[0x39];
-  (this->m_metadata).m_category[0x3a] = param_1->m_category[0x3a];
-  (this->m_metadata).m_category[0x3b] = param_1->m_category[0x3b];
-  (this->m_metadata).m_category[0x3c] = param_1->m_category[0x3c];
-  (this->m_metadata).m_category[0x3d] = param_1->m_category[0x3d];
-  (this->m_metadata).m_category[0x3e] = param_1->m_category[0x3e];
-  (this->m_metadata).m_category[0x3f] = param_1->m_category[0x3f];
-  (this->m_metadata).m_category[0x40] = param_1->m_category[0x40];
+  (this->m_metadata).m_category[0x29] = metadata->m_category[0x29];
+  (this->m_metadata).m_category[0x2a] = metadata->m_category[0x2a];
+  (this->m_metadata).m_category[0x2b] = metadata->m_category[0x2b];
+  (this->m_metadata).m_category[0x2c] = metadata->m_category[0x2c];
+  (this->m_metadata).m_category[0x2d] = metadata->m_category[0x2d];
+  (this->m_metadata).m_category[0x2e] = metadata->m_category[0x2e];
+  (this->m_metadata).m_category[0x2f] = metadata->m_category[0x2f];
+  (this->m_metadata).m_category[0x30] = metadata->m_category[0x30];
+  (this->m_metadata).m_category[0x31] = metadata->m_category[0x31];
+  (this->m_metadata).m_category[0x32] = metadata->m_category[0x32];
+  (this->m_metadata).m_category[0x33] = metadata->m_category[0x33];
+  (this->m_metadata).m_category[0x34] = metadata->m_category[0x34];
+  (this->m_metadata).m_category[0x35] = metadata->m_category[0x35];
+  (this->m_metadata).m_category[0x36] = metadata->m_category[0x36];
+  (this->m_metadata).m_category[0x37] = metadata->m_category[0x37];
+  (this->m_metadata).m_category[0x38] = metadata->m_category[0x38];
+  (this->m_metadata).m_category[0x39] = metadata->m_category[0x39];
+  (this->m_metadata).m_category[0x3a] = metadata->m_category[0x3a];
+  (this->m_metadata).m_category[0x3b] = metadata->m_category[0x3b];
+  (this->m_metadata).m_category[0x3c] = metadata->m_category[0x3c];
+  (this->m_metadata).m_category[0x3d] = metadata->m_category[0x3d];
+  (this->m_metadata).m_category[0x3e] = metadata->m_category[0x3e];
+  (this->m_metadata).m_category[0x3f] = metadata->m_category[0x3f];
+  (this->m_metadata).m_category[0x40] = metadata->m_category[0x40];
   do {
     *puVar15 = puVar15[lVar17];
     puVar15[1] = puVar15[lVar17 + 1];
     puVar15 = puVar15 + 2;
     lVar16 = lVar16 + -1;
   } while (lVar16 != 0);
-  (this->m_metadata).m_extraDataSize = param_1->m_extraDataSize;
-  (this->m_metadata).m_summaryContentLength = param_1->m_summaryContentLength;
-  (this->m_metadata).m_summaryChecksum[0] = param_1->m_summaryChecksum[0];
-  (this->m_metadata).m_summaryChecksum[1] = param_1->m_summaryChecksum[1];
-  (this->m_metadata).m_summaryChecksum[2] = param_1->m_summaryChecksum[2];
-  (this->m_metadata).m_summaryChecksum[3] = param_1->m_summaryChecksum[3];
-  (this->m_metadata).m_summaryChecksum[4] = param_1->m_summaryChecksum[4];
-  (this->m_metadata).m_summaryChecksum[5] = param_1->m_summaryChecksum[5];
-  (this->m_metadata).m_summaryChecksum[6] = param_1->m_summaryChecksum[6];
-  (this->m_metadata).m_summaryChecksum[7] = param_1->m_summaryChecksum[7];
-  (this->m_metadata).m_summaryChecksum[8] = param_1->m_summaryChecksum[8];
-  (this->m_metadata).m_summaryChecksum[9] = param_1->m_summaryChecksum[9];
-  (this->m_metadata).m_summaryChecksum[10] = param_1->m_summaryChecksum[10];
-  (this->m_metadata).m_summaryChecksum[0xb] = param_1->m_summaryChecksum[0xb];
-  (this->m_metadata).m_summaryChecksum[0xc] = param_1->m_summaryChecksum[0xc];
-  (this->m_metadata).m_summaryChecksum[0xd] = param_1->m_summaryChecksum[0xd];
-  (this->m_metadata).m_summaryChecksum[0xe] = param_1->m_summaryChecksum[0xe];
-  (this->m_metadata).m_summaryChecksum[0xf] = param_1->m_summaryChecksum[0xf];
-  (this->m_metadata).m_summaryChecksum[0x10] = param_1->m_summaryChecksum[0x10];
-  (this->m_metadata).m_summaryChecksum[0x11] = param_1->m_summaryChecksum[0x11];
-  (this->m_metadata).m_summaryChecksum[0x12] = param_1->m_summaryChecksum[0x12];
-  (this->m_metadata).m_summaryChecksum[0x13] = param_1->m_summaryChecksum[0x13];
-  (this->m_metadata).m_summaryChecksum[0x14] = param_1->m_summaryChecksum[0x14];
-  (this->m_metadata).m_summaryChecksum[0x15] = param_1->m_summaryChecksum[0x15];
-  (this->m_metadata).m_summaryChecksum[0x16] = param_1->m_summaryChecksum[0x16];
-  (this->m_metadata).m_summaryChecksum[0x17] = param_1->m_summaryChecksum[0x17];
-  (this->m_metadata).m_summaryChecksum[0x18] = param_1->m_summaryChecksum[0x18];
-  (this->m_metadata).m_summaryChecksum[0x19] = param_1->m_summaryChecksum[0x19];
-  (this->m_metadata).m_summaryChecksum[0x1a] = param_1->m_summaryChecksum[0x1a];
-  (this->m_metadata).m_summaryChecksum[0x1b] = param_1->m_summaryChecksum[0x1b];
-  (this->m_metadata).m_summaryChecksum[0x1c] = param_1->m_summaryChecksum[0x1c];
-  (this->m_metadata).m_summaryChecksum[0x1d] = param_1->m_summaryChecksum[0x1d];
-  (this->m_metadata).m_summaryChecksum[0x1e] = param_1->m_summaryChecksum[0x1e];
-  (this->m_metadata).m_summaryChecksum[0x1f] = param_1->m_summaryChecksum[0x1f];
-  (this->m_metadata).m_summaryChecksum[0x20] = param_1->m_summaryChecksum[0x20];
-  (this->m_metadata).m_hasSummary = param_1->m_hasSummary;
-  bdArray<bdObjectStoreTag>::operator=(&(this->m_metadata).m_tags,&param_1->m_tags);
-  (this->m_metadata).m_numTags = param_1->m_numTags;
-  bVar5 = (param_1->m_statistics).m_statistics[1];
-  bVar6 = (param_1->m_statistics).m_statistics[2];
-  bVar7 = (param_1->m_statistics).m_statistics[3];
-  (this->m_metadata).m_statistics.m_statistics[0] = (param_1->m_statistics).m_statistics[0];
+  (this->m_metadata).m_extraDataSize = metadata->m_extraDataSize;
+  (this->m_metadata).m_summaryContentLength = metadata->m_summaryContentLength;
+  (this->m_metadata).m_summaryChecksum[0] = metadata->m_summaryChecksum[0];
+  (this->m_metadata).m_summaryChecksum[1] = metadata->m_summaryChecksum[1];
+  (this->m_metadata).m_summaryChecksum[2] = metadata->m_summaryChecksum[2];
+  (this->m_metadata).m_summaryChecksum[3] = metadata->m_summaryChecksum[3];
+  (this->m_metadata).m_summaryChecksum[4] = metadata->m_summaryChecksum[4];
+  (this->m_metadata).m_summaryChecksum[5] = metadata->m_summaryChecksum[5];
+  (this->m_metadata).m_summaryChecksum[6] = metadata->m_summaryChecksum[6];
+  (this->m_metadata).m_summaryChecksum[7] = metadata->m_summaryChecksum[7];
+  (this->m_metadata).m_summaryChecksum[8] = metadata->m_summaryChecksum[8];
+  (this->m_metadata).m_summaryChecksum[9] = metadata->m_summaryChecksum[9];
+  (this->m_metadata).m_summaryChecksum[10] = metadata->m_summaryChecksum[10];
+  (this->m_metadata).m_summaryChecksum[0xb] = metadata->m_summaryChecksum[0xb];
+  (this->m_metadata).m_summaryChecksum[0xc] = metadata->m_summaryChecksum[0xc];
+  (this->m_metadata).m_summaryChecksum[0xd] = metadata->m_summaryChecksum[0xd];
+  (this->m_metadata).m_summaryChecksum[0xe] = metadata->m_summaryChecksum[0xe];
+  (this->m_metadata).m_summaryChecksum[0xf] = metadata->m_summaryChecksum[0xf];
+  (this->m_metadata).m_summaryChecksum[0x10] = metadata->m_summaryChecksum[0x10];
+  (this->m_metadata).m_summaryChecksum[0x11] = metadata->m_summaryChecksum[0x11];
+  (this->m_metadata).m_summaryChecksum[0x12] = metadata->m_summaryChecksum[0x12];
+  (this->m_metadata).m_summaryChecksum[0x13] = metadata->m_summaryChecksum[0x13];
+  (this->m_metadata).m_summaryChecksum[0x14] = metadata->m_summaryChecksum[0x14];
+  (this->m_metadata).m_summaryChecksum[0x15] = metadata->m_summaryChecksum[0x15];
+  (this->m_metadata).m_summaryChecksum[0x16] = metadata->m_summaryChecksum[0x16];
+  (this->m_metadata).m_summaryChecksum[0x17] = metadata->m_summaryChecksum[0x17];
+  (this->m_metadata).m_summaryChecksum[0x18] = metadata->m_summaryChecksum[0x18];
+  (this->m_metadata).m_summaryChecksum[0x19] = metadata->m_summaryChecksum[0x19];
+  (this->m_metadata).m_summaryChecksum[0x1a] = metadata->m_summaryChecksum[0x1a];
+  (this->m_metadata).m_summaryChecksum[0x1b] = metadata->m_summaryChecksum[0x1b];
+  (this->m_metadata).m_summaryChecksum[0x1c] = metadata->m_summaryChecksum[0x1c];
+  (this->m_metadata).m_summaryChecksum[0x1d] = metadata->m_summaryChecksum[0x1d];
+  (this->m_metadata).m_summaryChecksum[0x1e] = metadata->m_summaryChecksum[0x1e];
+  (this->m_metadata).m_summaryChecksum[0x1f] = metadata->m_summaryChecksum[0x1f];
+  (this->m_metadata).m_summaryChecksum[0x20] = metadata->m_summaryChecksum[0x20];
+  (this->m_metadata).m_hasSummary = metadata->m_hasSummary;
+  bdArray<bdObjectStoreTag>::operator=(&(this->m_metadata).m_tags,&metadata->m_tags);
+  (this->m_metadata).m_numTags = metadata->m_numTags;
+  bVar5 = (metadata->m_statistics).m_statistics[1];
+  bVar6 = (metadata->m_statistics).m_statistics[2];
+  bVar7 = (metadata->m_statistics).m_statistics[3];
+  (this->m_metadata).m_statistics.m_statistics[0] = (metadata->m_statistics).m_statistics[0];
   (this->m_metadata).m_statistics.m_statistics[1] = bVar5;
   (this->m_metadata).m_statistics.m_statistics[2] = bVar6;
   (this->m_metadata).m_statistics.m_statistics[3] = bVar7;
@@ -575,10 +578,10 @@ bool __thiscall bdObjectStoreObject::hasDownloadInterceptor(bdObjectStoreObject 
 
 void __thiscall
 bdObjectStoreObject::setDownloadInterceptor
-          (bdObjectStoreObject *this,bdObjectStoreDownloadInterceptor *param_1)
+          (bdObjectStoreObject *this,bdObjectStoreDownloadInterceptor *downloadInterceptor)
 
 {
-  this->m_downloadInterceptor = param_1;
+  this->m_downloadInterceptor = downloadInterceptor;
   return;
 }
 

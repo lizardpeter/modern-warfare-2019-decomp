@@ -2,12 +2,13 @@
 
 // 143888FF0  indyfs_http_connect  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_http.cpp:23)
 
-int __cdecl indyfs_http_connect(SimpleHttpConnection *param_1,IndyFsStorageServerInfo *param_2)
+int __cdecl
+indyfs_http_connect(SimpleHttpConnection *connection,IndyFsStorageServerInfo *storageServerInfo)
 
 {
   int iVar1;
   
-  iVar1 = simplehttp_open_connection(param_1,param_2->url,param_2->port);
+  iVar1 = simplehttp_open_connection(connection,storageServerInfo->url,storageServerInfo->port);
   if (iVar1 == 0) {
     return 0;
   }
@@ -18,13 +19,13 @@ int __cdecl indyfs_http_connect(SimpleHttpConnection *param_1,IndyFsStorageServe
 
 // 143888C40  get_callback_to_file  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_http.cpp:34)
 
-int __cdecl get_callback_to_file(void *param_1,ulong64 param_2,int param_3,void *param_4)
+int __cdecl get_callback_to_file(void *data,ulong64 dataSize,int statusCode,void *userData)
 
 {
   ulong64 uVar1;
   
-  uVar1 = indyfs_sfwrite(param_4,param_1,param_2);
-  return -(uint)(uVar1 != param_2);
+  uVar1 = indyfs_sfwrite(userData,data,dataSize);
+  return -(uint)(uVar1 != dataSize);
 }
 
 
@@ -34,7 +35,8 @@ int __cdecl get_callback_to_file(void *param_1,ulong64 param_2,int param_3,void 
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl get_callback_decompress_to_file(void *param_1,ulong64 param_2,int param_3,void *param_4)
+int __cdecl
+get_callback_decompress_to_file(void *data,ulong64 dataSize,int statusCode,void *userData)
 
 {
   void *pvVar1;
@@ -50,15 +52,15 @@ int __cdecl get_callback_decompress_to_file(void *param_1,ulong64 param_2,int pa
   
   uStack_30 = 0x143888ab1;
   local_38 = __security_cookie ^ (ulonglong)auStackY_2078;
-  if (param_3 == 200) {
-    pvVar1 = (void *)(param_2 + (longlong)param_1);
+  if (statusCode == 200) {
+    pvVar1 = (void *)(dataSize + (longlong)data);
     uVar4 = 1;
-    while ((param_1 != pvVar1 && (uVar4 != 0))) {
-      local_2040 = (longlong)pvVar1 - (longlong)param_1;
+    while ((data != pvVar1 && (uVar4 != 0))) {
+      local_2040 = (longlong)pvVar1 - (longlong)data;
       local_2048 = 0x2000;
       uVar4 = indyfs_LZ4F_decompress
-                        (*(indyfs_LZ4F_dctx_s **)((longlong)param_4 + 8),local_2038,&local_2048,
-                         param_1,&local_2040,(indyfs_LZ4F_decompressOptions_t *)0x0);
+                        (*(indyfs_LZ4F_dctx_s **)((longlong)userData + 8),local_2038,&local_2048,
+                         data,&local_2040,(indyfs_LZ4F_decompressOptions_t *)0x0);
       uVar2 = indyfs_LZ4F_isError(uVar4);
       if (uVar2 != 0) {
         iVar3 = indyfs_LZ4F_getErrorCode(uVar4);
@@ -70,17 +72,17 @@ int __cdecl get_callback_decompress_to_file(void *param_1,ulong64 param_2,int pa
         indyfs_log_message(Error,"Failed to decompress data - Err: %s");
         return -1;
       }
-      param_1 = (void *)((longlong)param_1 + local_2040);
+      data = (void *)((longlong)data + local_2040);
       if (local_2048 != 0) {
-        indyfs_sfwrite(*(INDYFS_SFILE **)param_4,local_2038,local_2048);
-        *(longlong *)((longlong)param_4 + 0x10) =
-             *(longlong *)((longlong)param_4 + 0x10) + local_2048;
+        indyfs_sfwrite(*(INDYFS_SFILE **)userData,local_2038,local_2048);
+        *(longlong *)((longlong)userData + 0x10) =
+             *(longlong *)((longlong)userData + 0x10) + local_2048;
       }
     }
   }
   else {
-    uVar4 = indyfs_sfwrite(*(INDYFS_SFILE **)param_4,param_1,param_2);
-    if (uVar4 != param_2) {
+    uVar4 = indyfs_sfwrite(*(INDYFS_SFILE **)userData,data,dataSize);
+    if (uVar4 != dataSize) {
       return -1;
     }
   }
@@ -95,16 +97,16 @@ int __cdecl get_callback_decompress_to_file(void *param_1,ulong64 param_2,int pa
 
 int __cdecl
 indyfs_http_download_chunk_to_file
-          (SimpleHttpConnection *param_1,IndyFsStorageServerInfo *param_2,char *param_3,
-          uchar *param_4,ulong64 param_5,ulong64 param_6,bool *param_7)
+          (SimpleHttpConnection *connection,IndyFsStorageServerInfo *storageServerInfo,
+          char *outputPath,uchar *chunkSha1,ulong64 chunkSize,ulong64 taskId,bool *connectionGood)
 
 {
   int iVar1;
-  void *pvVar2;
-  ulonglong uVar3;
-  ulong64 uVar4;
+  void *scratchPad;
+  ulonglong uVar2;
+  ulong64 uVar3;
+  double dVar4;
   double dVar5;
-  double dVar6;
   undefined1 auStackY_c28 [32];
   SimpleHttpResponse local_b38;
   bool *local_af8;
@@ -134,15 +136,15 @@ indyfs_http_download_chunk_to_file
   local_a88[6] = -1;
   local_a88[7] = -1;
   local_68 = __security_cookie ^ (ulonglong)auStackY_c28;
-  local_af8 = param_7;
+  local_af8 = connectionGood;
   IndyFsScopedEvent::IndyFsScopedEvent(&local_978,"Http","GetToFile");
-  *param_7 = true;
-  iVar1 = indyfs_sfopen(&local_768,param_3);
+  *connectionGood = true;
+  iVar1 = indyfs_sfopen(&local_768,outputPath);
   if (iVar1 != 0) {
     indyfs_log_message(Error,"Failed to open %s to store fetched data");
     goto LAB_14388a17c;
   }
-  dVar5 = indyfs_time_now_us();
+  dVar4 = indyfs_time_now_us();
   local_ab8.path = (char *)0x0;
   local_ab8.body = (void *)0x0;
   local_ab8.bodySize = 0;
@@ -163,8 +165,8 @@ indyfs_http_download_chunk_to_file
   local_b38.headers = &local_af0;
   local_b38.headersLen = 1;
   iVar1 = -1;
-  uVar4 = 0xffffffffffffffff;
-  if (param_2->arkVersion == V1) {
+  uVar3 = 0xffffffffffffffff;
+  if (storageServerInfo->arkVersion == V1) {
     snprintf(local_468,0x400,
              "%s%02x/%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x"
             );
@@ -174,8 +176,8 @@ indyfs_http_download_chunk_to_file
     local_a58[1] = '\0';
     local_a58[2] = '\0';
     local_a58[3] = '\0';
-    pvVar2 = indyfs_alloc_decompression_scratchpad();
-    local_a20 = (longlong)pvVar2 + 0x10004;
+    scratchPad = indyfs_alloc_decompression_scratchpad();
+    local_a20 = (longlong)scratchPad + 0x10004;
     local_a40[0] = '\0';
     local_a40[1] = '\0';
     local_a40[2] = '\x01';
@@ -189,29 +191,29 @@ indyfs_http_download_chunk_to_file
     local_ac0 = 0;
     local_b38.callback = get_callback_decompress_to_file;
     local_b38.callbackUserData = &local_ad0;
-    local_a38 = pvVar2;
-    iVar1 = simplehttp_request_do(param_1,&local_ab8,&local_b38);
-    uVar4 = local_ac0;
-    indyfs_free_decompression_scratchpad(pvVar2);
+    local_a38 = scratchPad;
+    iVar1 = simplehttp_request_do(connection,&local_ab8,&local_b38);
+    uVar3 = local_ac0;
+    indyfs_free_decompression_scratchpad(scratchPad);
 LAB_143889d4a:
-    param_7 = local_af8;
+    connectionGood = local_af8;
     if (iVar1 != 0) goto LAB_143889d58;
   }
   else {
-    if (param_2->arkVersion == V2) {
+    if (storageServerInfo->arkVersion == V2) {
       snprintf(local_468,0x400,
                "%s%02x/%02x/%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x"
               );
       local_ab8.path = local_468;
       local_b38.callback = get_callback_to_file;
       local_b38.callbackUserData = &local_768;
-      iVar1 = simplehttp_request_do(param_1,&local_ab8,&local_b38);
-      uVar4 = local_b38.contentLength;
+      iVar1 = simplehttp_request_do(connection,&local_ab8,&local_b38);
+      uVar3 = local_b38.contentLength;
       goto LAB_143889d4a;
     }
 LAB_143889d58:
-    *param_7 = false;
-    simplehttp_close_connection(param_1);
+    *connectionGood = false;
+    simplehttp_close_connection(connection);
     indyfs_sfclose_and_delete(&local_768);
   }
   if (iVar1 == -0x1ee00ff) {
@@ -226,26 +228,26 @@ LAB_143889d58:
     return -0x2ee00ff;
   }
   if ((iVar1 == 0) && (local_b38.statusCode - 200U < 100)) {
-    if (uVar4 == param_5) {
+    if (uVar3 == chunkSize) {
       iVar1 = indyfs_sfclose(&local_768);
       if (local_af0.valueLen < local_af0.valueSize) {
-        uVar3 = local_af0.valueLen;
+        uVar2 = local_af0.valueLen;
         if (0xff < local_af0.valueLen) {
                     /* WARNING: Subroutine does not return */
           __report_rangecheckfailure();
         }
       }
       else {
-        uVar3 = local_af0.valueSize - 1;
-        if (0xff < uVar3) {
+        uVar2 = local_af0.valueSize - 1;
+        if (0xff < uVar2) {
                     /* WARNING: Subroutine does not return */
           __report_rangecheckfailure();
         }
       }
-      local_568[uVar3] = '\0';
-      dVar6 = indyfs_time_now_us();
+      local_568[uVar2] = '\0';
+      dVar5 = indyfs_time_now_us();
       indyfs_statistics_internal_add_chunk_download
-                (param_4,param_5,0,param_5,dVar6 - dVar5,local_568,param_6);
+                (chunkSha1,chunkSize,0,chunkSize,dVar5 - dVar4,local_568,taskId);
       IndyFsScopedEvent::~IndyFsScopedEvent(&local_978);
       if (iVar1 != 0) {
         return -1;
@@ -275,9 +277,9 @@ LAB_14388a17c:
 
 int __cdecl
 indyfs_http_download_chunk_portion_to_memory
-          (SimpleHttpConnection *param_1,IndyFsStorageServerInfo *param_2,void *param_3,
-          ulong64 param_4,uchar *param_5,ulong64 param_6,ulong64 param_7,ulong64 param_8,
-          ulong64 param_9,bool *param_10)
+          (SimpleHttpConnection *connection,IndyFsStorageServerInfo *storageServerInfo,void *dest,
+          ulong64 destLen,uchar *chunkSha1,ulong64 chunkSize,ulong64 offset,ulong64 size,
+          ulong64 taskId,bool *connectionGood)
 
 {
   ulonglong uVar1;
@@ -307,7 +309,7 @@ indyfs_http_download_chunk_portion_to_memory
   local_888 = 0xfffffffffffffffe;
   local_68 = __security_cookie ^ (ulonglong)auStackY_a38;
   IndyFsScopedEvent::IndyFsScopedEvent(&local_878,"Http","GetRangeRequest");
-  *param_10 = true;
+  *connectionGood = true;
   dVar4 = indyfs_time_now_us();
   snprintf(local_568,0x100,"bytes=%llu-%llu");
   local_8c8.key = "Range";
@@ -330,28 +332,28 @@ indyfs_http_download_chunk_portion_to_memory
   local_8e8 = &local_930;
   local_8e0 = 1;
   iVar2 = -1;
-  if (param_2->arkVersion == V1) {
+  if (storageServerInfo->arkVersion == V1) {
     indyfs_log_message(Error,
                        "indyfs_download_chunk_portion_to_memory does not support ArkVersion V1");
     goto LAB_143889726;
   }
   uVar3 = 0xffffffffffffffff;
-  if (param_2->arkVersion == V2) {
+  if (storageServerInfo->arkVersion == V2) {
     snprintf(local_468,0x400,
              "%s%02x/%02x/%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x"
             );
     local_8b8._8_8_ = local_468;
-    local_908._0_8_ = param_3;
-    local_908._8_8_ = param_4;
+    local_908._0_8_ = dest;
+    local_908._8_8_ = destLen;
     iVar2 = simplehttp_request_do
-                      (param_1,(SimpleHttpRequest *)local_8b8,(SimpleHttpResponse *)local_908);
+                      (connection,(SimpleHttpRequest *)local_8b8,(SimpleHttpResponse *)local_908);
     uVar3 = local_8d0;
     if (iVar2 != 0) goto LAB_14388930a;
   }
   else {
 LAB_14388930a:
-    *param_10 = false;
-    simplehttp_close_connection(param_1);
+    *connectionGood = false;
+    simplehttp_close_connection(connection);
   }
   if (iVar2 == -0x1ee00ff) {
     IndyFsScopedEvent::~IndyFsScopedEvent(&local_878);
@@ -365,7 +367,7 @@ LAB_14388930a:
     return -0x2ee00ff;
   }
   if ((iVar2 == 0) && ((int)local_8d8 - 200U < 100)) {
-    if (uVar3 == param_8) {
+    if (uVar3 == size) {
       if (local_930.valueLen < local_930.valueSize) {
         uVar1 = local_930.valueLen;
         if (0xff < local_930.valueLen) {
@@ -383,7 +385,7 @@ LAB_14388930a:
       local_668[uVar1] = '\0';
       dVar5 = indyfs_time_now_us();
       indyfs_statistics_internal_add_chunk_download
-                (param_5,param_6,param_7,param_8,dVar5 - dVar4,local_668,param_9);
+                (chunkSha1,chunkSize,offset,size,dVar5 - dVar4,local_668,taskId);
       IndyFsScopedEvent::~IndyFsScopedEvent(&local_878);
       return 0;
     }
@@ -406,37 +408,40 @@ LAB_143889726:
 
 int __cdecl
 http_download_chunk_to_file_helper
-          (SimpleHttpConnection *param_1,IndyFsStorageServerInfo *param_2,char *param_3,
-          uchar *param_4,ulong64 param_5,ulong64 param_6,bool *param_7)
+          (SimpleHttpConnection *connection,IndyFsStorageServerInfo *storageServerInfo,
+          char *outputPath,uchar *chunkSha1,ulong64 chunkSize,ulong64 taskId,bool *connectionGood)
 
 {
   int iVar1;
+  int msDuration;
   int iVar2;
-  int iVar3;
   
-  iVar2 = 500;
-  iVar3 = 0;
+  msDuration = 500;
+  iVar2 = 0;
   while( true ) {
     do {
-      if ((*param_7 == false) &&
-         (iVar1 = simplehttp_open_connection(param_1,param_2->url,param_2->port), iVar1 != 0)) {
+      if ((*connectionGood == false) &&
+         (iVar1 = simplehttp_open_connection
+                            (connection,storageServerInfo->url,storageServerInfo->port), iVar1 != 0)
+         ) {
         indyfs_log_message(Error,"Failed to open connection to server - URL: http://%s:%d");
         return -1;
       }
       iVar1 = indyfs_http_download_chunk_to_file
-                        (param_1,param_2,param_3,param_4,param_5,param_6,param_7);
+                        (connection,storageServerInfo,outputPath,chunkSha1,chunkSize,taskId,
+                         connectionGood);
     } while (iVar1 == -0x1ee00ff);
     if (iVar1 == 0) {
-      indyfs_statistics_internal_add_count("HttpRetry","NumRetries",(longlong)iVar3);
+      indyfs_statistics_internal_add_count("HttpRetry","NumRetries",(longlong)iVar2);
       return 0;
     }
-    if (0x1f400 < iVar2) break;
+    if (0x1f400 < msDuration) break;
     indyfs_log_message(Info,"Exponential backoff: Sleeping %d ms");
-    indyfs_thread_sleep(iVar2);
-    iVar2 = iVar2 * 2;
-    iVar3 = iVar3 + 1;
+    indyfs_thread_sleep(msDuration);
+    msDuration = msDuration * 2;
+    iVar2 = iVar2 + 1;
   }
-  indyfs_statistics_internal_add_count("HttpRetry","NumRetries",(longlong)iVar3);
+  indyfs_statistics_internal_add_count("HttpRetry","NumRetries",(longlong)iVar2);
   indyfs_log_message(Error,"Failed to download chunk. See warnings above for details");
   return -1;
 }
@@ -446,39 +451,41 @@ http_download_chunk_to_file_helper
 
 int __cdecl
 http_download_chunk_portion_to_memory_helper
-          (SimpleHttpConnection *param_1,IndyFsStorageServerInfo *param_2,void *param_3,
-          ulong64 param_4,uchar *param_5,ulong64 param_6,ulong64 param_7,ulong64 param_8,
-          ulong64 param_9,bool *param_10)
+          (SimpleHttpConnection *connection,IndyFsStorageServerInfo *storageServerInfo,void *dest,
+          ulong64 destLen,uchar *chunkSha1,ulong64 chunkSize,ulong64 offset,ulong64 size,
+          ulong64 taskId,bool *connectionGood)
 
 {
   int iVar1;
+  int msDuration;
   int iVar2;
-  int iVar3;
   
-  iVar2 = 500;
-  iVar3 = 0;
+  msDuration = 500;
+  iVar2 = 0;
   while( true ) {
     do {
-      if ((*param_10 == false) &&
-         (iVar1 = simplehttp_open_connection(param_1,param_2->url,param_2->port), iVar1 != 0)) {
+      if ((*connectionGood == false) &&
+         (iVar1 = simplehttp_open_connection
+                            (connection,storageServerInfo->url,storageServerInfo->port), iVar1 != 0)
+         ) {
         indyfs_log_message(Error,"Failed to open connection to server - URL: http://%s:%d");
         return -1;
       }
       iVar1 = indyfs_http_download_chunk_portion_to_memory
-                        (param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8,param_9,
-                         param_10);
+                        (connection,storageServerInfo,dest,destLen,chunkSha1,chunkSize,offset,size,
+                         taskId,connectionGood);
     } while (iVar1 == -0x1ee00ff);
     if (iVar1 == 0) {
-      indyfs_statistics_internal_add_count("HttpRetry","NumRetries",(longlong)iVar3);
+      indyfs_statistics_internal_add_count("HttpRetry","NumRetries",(longlong)iVar2);
       return 0;
     }
-    if (0x1f400 < iVar2) break;
+    if (0x1f400 < msDuration) break;
     indyfs_log_message(Info,"Exponential backoff: Sleeping %d ms");
-    indyfs_thread_sleep(iVar2);
-    iVar2 = iVar2 * 2;
-    iVar3 = iVar3 + 1;
+    indyfs_thread_sleep(msDuration);
+    msDuration = msDuration * 2;
+    iVar2 = iVar2 + 1;
   }
-  indyfs_statistics_internal_add_count("HttpRetry","NumRetries",(longlong)iVar3);
+  indyfs_statistics_internal_add_count("HttpRetry","NumRetries",(longlong)iVar2);
   indyfs_log_message(Error,"Failed to download chunk. See warnings above for details");
   return -1;
 }

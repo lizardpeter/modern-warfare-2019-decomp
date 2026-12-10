@@ -16,91 +16,91 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1416F2F30  SND_SubmixAssert  (snd/snd_submix.cpp:113)
 
-bool __cdecl SND_SubmixAssert(SndSubmixReq *param_1,bool param_2)
+bool __cdecl SND_SubmixAssert(SndSubmixReq *req,bool assertVoice)
 
 {
   SndFileLoadingState SVar1;
   SndVoice *pSVar2;
   SndSubmixReq *pSVar3;
-  int iVar4;
-  char *pcVar5;
+  int line;
+  char *expr;
   
-  if (param_1 == (SndSubmixReq *)0x0) {
+  if (req == (SndSubmixReq *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x72,
                        ASSERT_TYPE_ASSERT,"(req)","%s");
   }
-  if (param_1->type < -1) {
-    if (param_1->type != -3) {
+  if (req->type < -1) {
+    if (req->type != -3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x95,
                          ASSERT_TYPE_ASSERT,"(req->type == SND_SUBMIX_TYPE_EXPIRED)","%s");
     }
-    if (param_1->def != (SndDuck *)0x0) {
+    if (req->def != (SndDuck *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x96,
                          ASSERT_TYPE_ASSERT,"(req->def == nullptr)","%s");
     }
-    if (param_1->voice != (SndVoice *)0x0) {
+    if (req->voice != (SndVoice *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x97,
                          ASSERT_TYPE_ASSERT,"(req->voice == nullptr)","%s");
     }
-    if (param_1->id != 0) {
-      iVar4 = 0x98;
-      pcVar5 = "(req->id == static_cast< SndStringHash >( 0 ))";
+    if (req->id != 0) {
+      line = 0x98;
+      expr = "(req->id == static_cast< SndStringHash >( 0 ))";
       goto LAB_1416f347b;
     }
   }
   else {
-    if (param_1->id == 0) {
+    if (req->id == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x75,
                          ASSERT_TYPE_ASSERT,"(req->id != static_cast< SndStringHash >( 0 ))","%s");
     }
-    if (param_1->def == (SndDuck *)0x0) {
+    if (req->def == (SndDuck *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x76,
                          ASSERT_TYPE_ASSERT,"(req->def != nullptr)","%s");
     }
-    if (param_1->def->id != param_1->id) {
+    if (req->def->id != req->id) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x77,
                          ASSERT_TYPE_ASSERT,"(req->def->id == req->id)","%s");
     }
-    if (param_1->id != param_1->def->id) {
+    if (req->id != req->def->id) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x78,
                          ASSERT_TYPE_ASSERT,"(req->id == req->def->id)","%s");
     }
-    if (param_1->type == -3) {
+    if (req->type == -3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x79,
                          ASSERT_TYPE_ASSERT,"(req->type != SND_SUBMIX_TYPE_EXPIRED)","%s");
     }
-    if (param_1->fadeInTimeSec < 0.0) {
+    if (req->fadeInTimeSec < 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x7a,
                          ASSERT_TYPE_ASSERT,"(req->fadeInTimeSec >= 0.0f)","%s");
     }
-    if (param_1->fadeOutTimeSec < 0.0) {
+    if (req->fadeOutTimeSec < 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x7b,
                          ASSERT_TYPE_ASSERT,"(req->fadeOutTimeSec >= 0.0f)","%s");
     }
-    if ((param_1->endTime < param_1->startTime) && (param_1->endTime != 0)) {
+    if ((req->endTime < req->startTime) && (req->endTime != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x7c,
                          ASSERT_TYPE_ASSERT,"(req->endTime >= req->startTime || req->endTime == 0)",
                          "%s");
     }
-    if ((param_1->voice != (SndVoice *)0x0) && (param_2)) {
-      if (param_1->type != 3) {
+    if ((req->voice != (SndVoice *)0x0) && (assertVoice)) {
+      if (req->type != 3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x7f,
                            ASSERT_TYPE_ASSERT,"(req->type == SND_SUBMIX_TYPE_ALIAS)","%s");
       }
-      pSVar2 = param_1->voice;
+      pSVar2 = req->voice;
       SVar1 = (pSVar2->soundFileInfo).loadingState;
       if (SVar1 == SFLS_UNLOADED) {
         if (pSVar2->submixRef != (SndSubmixReq *)0x0) {
@@ -108,28 +108,28 @@ bool __cdecl SND_SubmixAssert(SndSubmixReq *param_1,bool param_2)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x82,
                              ASSERT_TYPE_ASSERT,"(req->voice->submixRef == nullptr)","%s");
         }
-        if (param_1->voice->submixDef == (SndDuck *)0x0) {
+        if (req->voice->submixDef == (SndDuck *)0x0) {
           return true;
         }
-        iVar4 = 0x83;
-        pcVar5 = "(req->voice->submixDef == nullptr)";
+        line = 0x83;
+        expr = "(req->voice->submixDef == nullptr)";
       }
       else if (SVar1 == SFLS_LOADED) {
-        if (pSVar2->submixRef != param_1) {
+        if (pSVar2->submixRef != req) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x87,
                              ASSERT_TYPE_ASSERT,"(req->voice->submixRef == req)","%s");
         }
-        if (param_1->voice->submixDef != param_1->def) {
+        if (req->voice->submixDef != req->def) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x88,
                              ASSERT_TYPE_ASSERT,"(req->voice->submixDef == req->def)","%s");
         }
-        if (param_1->voice->submixDef->id == param_1->id) {
+        if (req->voice->submixDef->id == req->id) {
           return true;
         }
-        iVar4 = 0x89;
-        pcVar5 = "(req->voice->submixDef->id == req->id)";
+        line = 0x89;
+        expr = "(req->voice->submixDef->id == req->id)";
       }
       else {
         if (SVar1 != SFLS_LOADING) {
@@ -138,29 +138,29 @@ bool __cdecl SND_SubmixAssert(SndSubmixReq *param_1,bool param_2)
                              ASSERT_TYPE_ASSERT,
                              "(req->voice->soundFileInfo.loadingState == SFLS_LOADING)","%s");
         }
-        pSVar3 = param_1->voice->submixRef;
-        if ((pSVar3 != param_1) && (pSVar3 != (SndSubmixReq *)0x0)) {
+        pSVar3 = req->voice->submixRef;
+        if ((pSVar3 != req) && (pSVar3 != (SndSubmixReq *)0x0)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x8e,
                              ASSERT_TYPE_ASSERT,
                              "(req->voice->submixRef == req || req->voice->submixRef == nullptr)",
                              "%s");
         }
-        if (param_1->voice->submixDef != param_1->def) {
+        if (req->voice->submixDef != req->def) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x8f,
                              ASSERT_TYPE_ASSERT,"(req->voice->submixDef == req->def)","%s");
         }
-        if (param_1->voice->submixDef->id == param_1->id) {
+        if (req->voice->submixDef->id == req->id) {
           return true;
         }
-        iVar4 = 0x90;
-        pcVar5 = "(req->voice->submixDef->id == req->id)";
+        line = 0x90;
+        expr = "(req->voice->submixDef->id == req->id)";
       }
 LAB_1416f347b:
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",iVar4,
-                         ASSERT_TYPE_ASSERT,pcVar5,"%s");
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",line,
+                         ASSERT_TYPE_ASSERT,expr,"%s");
     }
   }
   return true;
@@ -169,7 +169,7 @@ LAB_1416f347b:
 
 // 1416F2100  SND_FaderUpdate  (snd/snd_utils.h:115)
 
-void __cdecl SND_FaderUpdate(SndFader *param_1,float param_2)
+void __cdecl SND_FaderUpdate(SndFader *fader,float dt)
 
 {
   undefined1 auVar1 [16];
@@ -178,54 +178,54 @@ void __cdecl SND_FaderUpdate(SndFader *param_1,float param_2)
   float fVar4;
   undefined1 auVar5 [16];
   
-  if (((uint)param_2 & 0x7f800000) == 0x7f800000) {
+  if (((uint)dt & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_utils.h",0x76,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN(dt))","%s");
   }
-  fVar4 = param_1->goal - param_1->value;
-  auVar3 = vminss_avx(ZEXT416((uint)ABS(fVar4)),ZEXT416((uint)(param_2 * param_1->rate)));
+  fVar4 = fader->goal - fader->value;
+  auVar3 = vminss_avx(ZEXT416((uint)ABS(fVar4)),ZEXT416((uint)(dt * fader->rate)));
   auVar5._0_8_ = auVar3._0_8_ ^ 0x8000000080000000;
   auVar5._8_4_ = auVar3._8_4_ ^ 0x80000000;
   auVar5._12_4_ = auVar3._12_4_ ^ 0x80000000;
   auVar1 = vcmpss_avx(ZEXT816(0),ZEXT416((uint)fVar4),2);
-  auVar2 = vcmpss_avx(ZEXT416((uint)param_1->rate),ZEXT416(0x80000000),2);
+  auVar2 = vcmpss_avx(ZEXT416((uint)fader->rate),ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(auVar5,auVar3,auVar1);
-  auVar1 = vblendvps_avx(ZEXT416((uint)(auVar1._0_4_ + param_1->value)),ZEXT416((uint)param_1->goal)
-                         ,auVar2);
+  auVar1 = vblendvps_avx(ZEXT416((uint)(auVar1._0_4_ + fader->value)),ZEXT416((uint)fader->goal),
+                         auVar2);
   if (((uint)auVar1._0_4_ & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_utils.h",0x7e,
                        ASSERT_TYPE_ASSERT,"(!IS_NAN(value))","%s");
   }
-  param_1->value = auVar1._0_4_;
+  fader->value = auVar1._0_4_;
   return;
 }
 
 
 // 1416F6460  SND_SubmixGetRequest  (snd/snd_submix.cpp:193)
 
-SndSubmixReq * __cdecl SND_SubmixGetRequest(int param_1)
+SndSubmixReq * __cdecl SND_SubmixGetRequest(int idx)
 
 {
-  if (0x8c < (uint)param_1) {
+  if (0x8c < (uint)idx) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0xc2,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( s_sndSubmix.requests ) ) + 0 ) )"
                        ,"idx doesn\'t index s_sndSubmix.requests\n\t%i not in [0, %i)");
   }
-  return s_sndSubmix.requests + param_1;
+  return s_sndSubmix.requests + idx;
 }
 
 
 // 1416F6390  SND_SubmixGetLpFilterValue  (snd/snd_submix.cpp:264)
 // global s_sndSubmix 14eafdd50 HighGlobal int (4)
 
-float __cdecl SND_SubmixGetLpFilterValue(int param_1)
+float __cdecl SND_SubmixGetLpFilterValue(int volmodIndex)
 
 {
-  if (0x7f < (uint)param_1) {
+  if (0x7f < (uint)volmodIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x109,
                        ASSERT_TYPE_ASSERT,
@@ -233,8 +233,8 @@ float __cdecl SND_SubmixGetLpFilterValue(int param_1)
                        ,"volmodIndex doesn\'t index s_sndSubmix.lpfFilterValue\n\t%i not in [0, %i)"
                       );
   }
-  if ((-1 < param_1) && (param_1 <= s_sndSubmix.volmod_groupcount)) {
-    return s_sndSubmix.lpfFilterValue[param_1];
+  if ((-1 < volmodIndex) && (volmodIndex <= s_sndSubmix.volmod_groupcount)) {
+    return s_sndSubmix.lpfFilterValue[volmodIndex];
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x10a,
@@ -248,10 +248,10 @@ float __cdecl SND_SubmixGetLpFilterValue(int param_1)
 // 1416F62C0  SND_SubmixGetHpFilterValue  (snd/snd_submix.cpp:272)
 // global s_sndSubmix 14eafdd50 HighGlobal int (4)
 
-float __cdecl SND_SubmixGetHpFilterValue(int param_1)
+float __cdecl SND_SubmixGetHpFilterValue(int volmodIndex)
 
 {
-  if (0x7f < (uint)param_1) {
+  if (0x7f < (uint)volmodIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x111,
                        ASSERT_TYPE_ASSERT,
@@ -259,8 +259,8 @@ float __cdecl SND_SubmixGetHpFilterValue(int param_1)
                        ,"volmodIndex doesn\'t index s_sndSubmix.hpfFilterValue\n\t%i not in [0, %i)"
                       );
   }
-  if ((-1 < param_1) && (param_1 <= s_sndSubmix.volmod_groupcount)) {
-    return s_sndSubmix.hpfFilterValue[param_1];
+  if ((-1 < volmodIndex) && (volmodIndex <= s_sndSubmix.volmod_groupcount)) {
+    return s_sndSubmix.hpfFilterValue[volmodIndex];
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x112,
@@ -274,10 +274,10 @@ float __cdecl SND_SubmixGetHpFilterValue(int param_1)
 // 1416F64F0  SND_SubmixGetVolmodAttenuation  (snd/snd_submix.cpp:280)
 // global s_sndSubmix 14eafdd50 HighGlobal int (4)
 
-float __cdecl SND_SubmixGetVolmodAttenuation(int param_1)
+float __cdecl SND_SubmixGetVolmodAttenuation(int volmodIndex)
 
 {
-  if (0x7f < (uint)param_1) {
+  if (0x7f < (uint)volmodIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x119,
                        ASSERT_TYPE_ASSERT,
@@ -286,8 +286,8 @@ float __cdecl SND_SubmixGetVolmodAttenuation(int param_1)
                        "volmodIndex doesn\'t index s_sndSubmix.attenuationValue\n\t%i not in [0, %i)"
                       );
   }
-  if ((-1 < param_1) && (param_1 <= s_sndSubmix.volmod_groupcount)) {
-    return s_sndSubmix.attenuationValue[param_1];
+  if ((-1 < volmodIndex) && (volmodIndex <= s_sndSubmix.volmod_groupcount)) {
+    return s_sndSubmix.attenuationValue[volmodIndex];
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x11a,
@@ -301,18 +301,18 @@ float __cdecl SND_SubmixGetVolmodAttenuation(int param_1)
 // 1416F65C0  SND_SubmixGetVolmodFocusAmount  (snd/snd_submix.cpp:288)
 // global s_sndSubmix 14eafdd50 HighGlobal int (4)
 
-float __cdecl SND_SubmixGetVolmodFocusAmount(int param_1)
+float __cdecl SND_SubmixGetVolmodFocusAmount(int volmodIndex)
 
 {
-  if (0x7f < (uint)param_1) {
+  if (0x7f < (uint)volmodIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x121,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( volmodIndex ) < (unsigned)( ( sizeof( *array_counter( s_sndSubmix.focusAmount ) ) + 0 ) )"
                        ,"volmodIndex doesn\'t index s_sndSubmix.focusAmount\n\t%i not in [0, %i)");
   }
-  if ((-1 < param_1) && (param_1 <= s_sndSubmix.volmod_groupcount)) {
-    return s_sndSubmix.focusAmount[param_1];
+  if ((-1 < volmodIndex) && (volmodIndex <= s_sndSubmix.volmod_groupcount)) {
+    return s_sndSubmix.focusAmount[volmodIndex];
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x122,
@@ -326,18 +326,18 @@ float __cdecl SND_SubmixGetVolmodFocusAmount(int param_1)
 // 1416F6760  SND_SubmixGetVolmodFocusConeId  (snd/snd_submix.cpp:296)
 // global s_sndSubmix 14eafdd50 HighGlobal int (4)
 
-uint __cdecl SND_SubmixGetVolmodFocusConeId(int param_1)
+uint __cdecl SND_SubmixGetVolmodFocusConeId(int volmodIndex)
 
 {
-  if (0x7f < (uint)param_1) {
+  if (0x7f < (uint)volmodIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x129,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( volmodIndex ) < (unsigned)( ( sizeof( *array_counter( s_sndSubmix.focusConeId ) ) + 0 ) )"
                        ,"volmodIndex doesn\'t index s_sndSubmix.focusConeId\n\t%i not in [0, %i)");
   }
-  if ((-1 < param_1) && (param_1 <= s_sndSubmix.volmod_groupcount)) {
-    return s_sndSubmix.focusConeId[param_1];
+  if ((-1 < volmodIndex) && (volmodIndex <= s_sndSubmix.volmod_groupcount)) {
+    return s_sndSubmix.focusConeId[volmodIndex];
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x12a,
@@ -351,18 +351,18 @@ uint __cdecl SND_SubmixGetVolmodFocusConeId(int param_1)
 // 1416F6690  SND_SubmixGetVolmodFocusCone  (snd/snd_submix.cpp:304)
 // global s_sndSubmix 14eafdd50 HighGlobal int (4)
 
-FocusCone * __cdecl SND_SubmixGetVolmodFocusCone(int param_1)
+FocusCone * __cdecl SND_SubmixGetVolmodFocusCone(int volmodIndex)
 
 {
-  if (0x7f < (uint)param_1) {
+  if (0x7f < (uint)volmodIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x131,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( volmodIndex ) < (unsigned)( ( sizeof( *array_counter( s_sndSubmix.focusCone ) ) + 0 ) )"
                        ,"volmodIndex doesn\'t index s_sndSubmix.focusCone\n\t%i not in [0, %i)");
   }
-  if ((-1 < param_1) && (param_1 <= s_sndSubmix.volmod_groupcount)) {
-    return s_sndSubmix.focusCone[param_1];
+  if ((-1 < volmodIndex) && (volmodIndex <= s_sndSubmix.volmod_groupcount)) {
+    return s_sndSubmix.focusCone[volmodIndex];
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x132,
@@ -402,30 +402,30 @@ void __cdecl SND_SubmixInit(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-float __cdecl SND_SubmixFade(uint param_1,float param_2)
+float __cdecl SND_SubmixFade(uint fadeType,float t)
 
 {
   float fVar1;
   
-  if (param_2 < 0.0) {
+  if (t < 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x148,
                        ASSERT_TYPE_ASSERT,"(t>= 0.0f)","%s");
   }
-  if (param_1 == g_snd.logFastHash) {
-    fVar1 = 1.0 - param_2;
+  if (fadeType == g_snd.logFastHash) {
+    fVar1 = 1.0 - t;
     return 1.0 - fVar1 * fVar1 * fVar1;
   }
-  if (param_1 == g_snd.logSlowHash) {
-    return param_2 * param_2 * param_2;
+  if (fadeType == g_snd.logSlowHash) {
+    return t * t * t;
   }
-  if (param_1 == g_snd.flatEndedHash) {
-    return (1.0 - param_2) * param_2 * param_2 * 3.0 + param_2 * param_2 * param_2;
+  if (fadeType == g_snd.flatEndedHash) {
+    return (1.0 - t) * t * t * 3.0 + t * t * t;
   }
-  if (param_1 == g_snd.flatMiddleHash) {
-    return (1.0 - param_2) * (1.0 - param_2) * param_2 * 3.0 + param_2 * param_2 * param_2;
+  if (fadeType == g_snd.flatMiddleHash) {
+    return (1.0 - t) * (1.0 - t) * t * 3.0 + t * t * t;
   }
-  return param_2;
+  return t;
 }
 
 
@@ -465,35 +465,35 @@ SndSubmixReq * __cdecl SND_SubmixFindAvailable(void)
 
 // 1416F61A0  SND_SubmixFindSlot  (snd/snd_submix.cpp:391)
 
-SndSubmixReq * __cdecl SND_SubmixFindSlot(int param_1)
+SndSubmixReq * __cdecl SND_SubmixFindSlot(int slot)
 
 {
   bool bVar1;
-  SndSubmixReq *pSVar2;
-  uint uVar3;
+  SndSubmixReq *req;
+  uint uVar2;
   
-  uVar3 = 0;
-  if (2 < (uint)param_1) {
+  uVar2 = 0;
+  if (2 < (uint)slot) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x189,
                        ASSERT_TYPE_ASSERT,
                        "( 0 ) <= ( slot ) && ( slot ) <= ( SND_SUBMIX_SLOT_COUNT )",
                        "slot not in [0, SND_SUBMIX_SLOT_COUNT]\n\t%i not in [%i, %i]");
   }
-  pSVar2 = s_sndSubmix.requests;
+  req = s_sndSubmix.requests;
   do {
-    if (pSVar2->type == param_1) {
-      bVar1 = SND_SubmixAssert(pSVar2,true);
+    if (req->type == slot) {
+      bVar1 = SND_SubmixAssert(req,true);
       if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",399,
                            ASSERT_TYPE_ASSERT,"(SND_SubmixAssert( req, true ))","%s");
       }
-      return pSVar2;
+      return req;
     }
-    uVar3 = uVar3 + 1;
-    pSVar2 = pSVar2 + 1;
-  } while (uVar3 < 0x8d);
+    uVar2 = uVar2 + 1;
+    req = req + 1;
+  } while (uVar2 < 0x8d);
   return (SndSubmixReq *)0x0;
 }
 
@@ -502,47 +502,46 @@ SndSubmixReq * __cdecl SND_SubmixFindSlot(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SND_DspSub(uint param_1,float *param_2,float *param_3,float *param_4)
+void __cdecl SND_DspSub(uint count,float *in1,float *in2,float *out)
 
 {
   undefined1 auVar1 [32];
   ulonglong uVar2;
   longlong lVar3;
   
-  if (((ulonglong)param_2 & 0x1f) != 0) {
+  if (((ulonglong)in1 & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x189,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( in1 ) ) & 31 ) == 0 ) )",
                        "( ( ( uintptr_t )in1 ) ) = 0x%llx");
   }
-  if (((ulonglong)param_3 & 0x1f) != 0) {
+  if (((ulonglong)in2 & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x18a,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( in2 ) ) & 31 ) == 0 ) )",
                        "( ( ( uintptr_t )in2 ) ) = 0x%llx");
   }
-  if (((ulonglong)param_4 & 0x1f) != 0) {
+  if (((ulonglong)out & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x18b,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( out ) ) & 31 ) == 0 ) )",
                        "( ( ( uintptr_t )out ) ) = 0x%llx");
   }
-  if ((param_1 & 7) != 0) {
+  if ((count & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x18c,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( count ) ) & 7 ) == 0 ) )",
                        "( ( ( uintptr_t )count ) ) = 0x%llx");
   }
-  if (param_1 >> 3 != 0) {
-    lVar3 = (longlong)param_3 - (longlong)param_2;
-    uVar2 = (ulonglong)(param_1 >> 3);
+  if (count >> 3 != 0) {
+    lVar3 = (longlong)in2 - (longlong)in1;
+    uVar2 = (ulonglong)(count >> 3);
     do {
-      auVar1 = vsubps_avx(*(undefined1 (*) [32])param_2,
-                          *(undefined1 (*) [32])(lVar3 + (longlong)param_2));
-      param_2 = (float *)((longlong)param_2 + 0x20);
-      *(undefined1 (*) [32])param_4 = auVar1;
+      auVar1 = vsubps_avx(*(undefined1 (*) [32])in1,*(undefined1 (*) [32])(lVar3 + (longlong)in1));
+      in1 = (float *)((longlong)in1 + 0x20);
+      *(undefined1 (*) [32])out = auVar1;
       uVar2 = uVar2 - 1;
-      param_4 = (float *)((longlong)param_4 + 0x20);
+      out = (float *)((longlong)out + 0x20);
     } while (uVar2 != 0);
   }
   return;
@@ -557,72 +556,72 @@ void __cdecl SND_DspSub(uint param_1,float *param_2,float *param_3,float *param_
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
 void __cdecl
-SND_SubmixAddNew(SndSubmixReq *param_1,SndDuck *param_2,SndVoice *param_3,int param_4,int param_5,
-                float param_6,float param_7)
+SND_SubmixAddNew(SndSubmixReq *submix,SndDuck *def,SndVoice *voice,int type,int endTime,
+                float fadeTimeSec,float scale)
 
 {
   bool bVar1;
   int iVar2;
   float fVar3;
   
-  if (param_1 == (SndSubmixReq *)0x0) {
+  if (submix == (SndSubmixReq *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x19a,
                        ASSERT_TYPE_ASSERT,"(submix)","%s");
   }
-  if (param_1->def != (SndDuck *)0x0) {
+  if (submix->def != (SndDuck *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x19b,
                        ASSERT_TYPE_ASSERT,"(submix->def == nullptr)","%s");
   }
-  if (param_2 == (SndDuck *)0x0) {
+  if (def == (SndDuck *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x19c,
                        ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  if (param_2->id == 0) {
+  if (def->id == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x19d,
                        ASSERT_TYPE_ASSERT,"(def->id != static_cast< SndStringHash >( 0 ))","%s");
   }
-  if (param_5 < 0) {
+  if (endTime < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x19e,
                        ASSERT_TYPE_ASSERT,"(endTime >= 0)","%s");
   }
-  if ((param_6 < 0.0) && (param_6 != -1.0)) {
+  if ((fadeTimeSec < 0.0) && (fadeTimeSec != -1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x19f,
                        ASSERT_TYPE_ASSERT,"(fadeTimeSec >= 0.0f || fadeTimeSec == (-1.0f))","%s");
   }
-  param_1->id = param_2->id;
-  param_1->def = param_2;
-  param_1->startTime = g_snd.time;
-  if (param_5 == 0) {
+  submix->id = def->id;
+  submix->def = def;
+  submix->startTime = g_snd.time;
+  if (endTime == 0) {
     iVar2 = 0;
   }
   else {
-    iVar2 = g_snd.time + param_5;
+    iVar2 = g_snd.time + endTime;
   }
-  param_1->endTime = iVar2;
-  param_1->scale = param_7;
-  fVar3 = SND_SubmixCaculateFadeInTime(param_2,param_6);
-  param_1->fadeInTimeSec = fVar3;
-  param_1->fadeOutTimeSec = param_2->fadeOut;
-  param_1->voice = param_3;
-  if (param_3 != (SndVoice *)0x0) {
-    param_3->submixRef = param_1;
+  submix->endTime = iVar2;
+  submix->scale = scale;
+  fVar3 = SND_SubmixCaculateFadeInTime(def,fadeTimeSec);
+  submix->fadeInTimeSec = fVar3;
+  submix->fadeOutTimeSec = def->fadeOut;
+  submix->voice = voice;
+  if (voice != (SndVoice *)0x0) {
+    voice->submixRef = submix;
   }
-  if (((ulonglong)&param_1->type & 3) != 0) {
+  if (((ulonglong)&submix->type & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x5d,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )",
                        "( target ) = %p");
   }
   LOCK();
-  param_1->type = param_4;
+  submix->type = type;
   UNLOCK();
-  bVar1 = SND_SubmixAssert(param_1,true);
+  bVar1 = SND_SubmixAssert(submix,true);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x1b0,
@@ -636,47 +635,46 @@ SND_SubmixAddNew(SndSubmixReq *param_1,SndDuck *param_2,SndVoice *param_3,int pa
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SND_DspMin(uint param_1,float *param_2,float *param_3,float *param_4)
+void __cdecl SND_DspMin(uint count,float *in1,float *in2,float *out)
 
 {
   undefined1 auVar1 [32];
   ulonglong uVar2;
   longlong lVar3;
   
-  if (((ulonglong)param_2 & 0x1f) != 0) {
+  if (((ulonglong)in1 & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x19f,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( in1 ) ) & 31 ) == 0 ) )",
                        "( ( ( uintptr_t )in1 ) ) = 0x%llx");
   }
-  if (((ulonglong)param_3 & 0x1f) != 0) {
+  if (((ulonglong)in2 & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x1a0,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( in2 ) ) & 31 ) == 0 ) )",
                        "( ( ( uintptr_t )in2 ) ) = 0x%llx");
   }
-  if (((ulonglong)param_4 & 0x1f) != 0) {
+  if (((ulonglong)out & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x1a1,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( out ) ) & 31 ) == 0 ) )",
                        "( ( ( uintptr_t )out ) ) = 0x%llx");
   }
-  if ((param_1 & 7) != 0) {
+  if ((count & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x1a2,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( count ) ) & 7 ) == 0 ) )",
                        "( ( ( uintptr_t )count ) ) = 0x%llx");
   }
-  if (param_1 >> 3 != 0) {
-    lVar3 = (longlong)param_3 - (longlong)param_2;
-    uVar2 = (ulonglong)(param_1 >> 3);
+  if (count >> 3 != 0) {
+    lVar3 = (longlong)in2 - (longlong)in1;
+    uVar2 = (ulonglong)(count >> 3);
     do {
-      auVar1 = vminps_avx(*(undefined1 (*) [32])param_2,
-                          *(undefined1 (*) [32])(lVar3 + (longlong)param_2));
-      param_2 = (float *)((longlong)param_2 + 0x20);
-      *(undefined1 (*) [32])param_4 = auVar1;
+      auVar1 = vminps_avx(*(undefined1 (*) [32])in1,*(undefined1 (*) [32])(lVar3 + (longlong)in1));
+      in1 = (float *)((longlong)in1 + 0x20);
+      *(undefined1 (*) [32])out = auVar1;
       uVar2 = uVar2 - 1;
-      param_4 = (float *)((longlong)param_4 + 0x20);
+      out = (float *)((longlong)out + 0x20);
     } while (uVar2 != 0);
   }
   return;
@@ -687,47 +685,46 @@ void __cdecl SND_DspMin(uint param_1,float *param_2,float *param_3,float *param_
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SND_DspMax(uint param_1,float *param_2,float *param_3,float *param_4)
+void __cdecl SND_DspMax(uint count,float *in1,float *in2,float *out)
 
 {
   undefined1 auVar1 [32];
   ulonglong uVar2;
   longlong lVar3;
   
-  if (((ulonglong)param_2 & 0x1f) != 0) {
+  if (((ulonglong)in1 & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x1b5,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( in1 ) ) & 31 ) == 0 ) )",
                        "( ( ( uintptr_t )in1 ) ) = 0x%llx");
   }
-  if (((ulonglong)param_3 & 0x1f) != 0) {
+  if (((ulonglong)in2 & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x1b6,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( in2 ) ) & 31 ) == 0 ) )",
                        "( ( ( uintptr_t )in2 ) ) = 0x%llx");
   }
-  if (((ulonglong)param_4 & 0x1f) != 0) {
+  if (((ulonglong)out & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x1b7,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( out ) ) & 31 ) == 0 ) )",
                        "( ( ( uintptr_t )out ) ) = 0x%llx");
   }
-  if ((param_1 & 7) != 0) {
+  if ((count & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x1b8,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( count ) ) & 7 ) == 0 ) )",
                        "( ( ( uintptr_t )count ) ) = 0x%llx");
   }
-  if (param_1 >> 3 != 0) {
-    lVar3 = (longlong)param_3 - (longlong)param_2;
-    uVar2 = (ulonglong)(param_1 >> 3);
+  if (count >> 3 != 0) {
+    lVar3 = (longlong)in2 - (longlong)in1;
+    uVar2 = (ulonglong)(count >> 3);
     do {
-      auVar1 = vmaxps_avx(*(undefined1 (*) [32])param_2,
-                          *(undefined1 (*) [32])(lVar3 + (longlong)param_2));
-      param_2 = (float *)((longlong)param_2 + 0x20);
-      *(undefined1 (*) [32])param_4 = auVar1;
+      auVar1 = vmaxps_avx(*(undefined1 (*) [32])in1,*(undefined1 (*) [32])(lVar3 + (longlong)in1));
+      in1 = (float *)((longlong)in1 + 0x20);
+      *(undefined1 (*) [32])out = auVar1;
       uVar2 = uVar2 - 1;
-      param_4 = (float *)((longlong)param_4 + 0x20);
+      out = (float *)((longlong)out + 0x20);
     } while (uVar2 != 0);
   }
   return;
@@ -738,35 +735,35 @@ void __cdecl SND_DspMax(uint param_1,float *param_2,float *param_3,float *param_
 // global DCONST_DVARBOOL_snd_submix_dev_cutout 155c53d30 HighGlobal dvar_t * (8)
 // global DCONST_DVARBOOL_snd_submix_disable_alias 155c53d78 HighGlobal dvar_t * (8)
 
-SndSubmixReq * __cdecl SND_SubmixAddFromVoiceAlias(SndVoice *param_1)
+SndSubmixReq * __cdecl SND_SubmixAddFromVoiceAlias(SndVoice *voice)
 
 {
-  SndDuck *pSVar1;
+  SndDuck *def;
+  dvar_t *pdVar1;
   dvar_t *pdVar2;
-  dvar_t *pdVar3;
-  SndSubmixReq *pSVar4;
-  int iVar5;
+  SndSubmixReq *submix;
+  int iVar3;
   
-  pdVar2 = DCONST_DVARBOOL_snd_submix_dev_cutout;
-  if (param_1 == (SndVoice *)0x0) {
+  pdVar1 = DCONST_DVARBOOL_snd_submix_dev_cutout;
+  if (voice == (SndVoice *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x1b6,
                        ASSERT_TYPE_ASSERT,"(voice)","%s");
   }
-  if (param_1->submixRef != (SndSubmixReq *)0x0) {
+  if (voice->submixRef != (SndSubmixReq *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x1b7,
                        ASSERT_TYPE_ASSERT,"(voice->submixRef == nullptr)","%s");
   }
-  if (param_1->submixDef == (SndDuck *)0x0) {
+  if (voice->submixDef == (SndDuck *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x1b8,
                        ASSERT_TYPE_ASSERT,"(voice->submixDef != nullptr)","%s");
   }
   if (DCONST_DVARBOOL_snd_submix_dev_cutout != (dvar_t *)0x0) {
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_submix_dev_cutout);
-    pdVar3 = DCONST_DVARBOOL_snd_submix_disable_alias;
-    if ((pdVar2->current).enabled == false) {
+    pdVar2 = DCONST_DVARBOOL_snd_submix_disable_alias;
+    if ((pdVar1->current).enabled == false) {
       if (DCONST_DVARBOOL_snd_submix_disable_alias == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -774,22 +771,22 @@ SndSubmixReq * __cdecl SND_SubmixAddFromVoiceAlias(SndVoice *param_1)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_submix_disable_alias);
-      if ((pdVar3->current).enabled == false) {
-        pSVar1 = param_1->submixDef;
-        iVar5 = 0;
-        if (pSVar1->length <= 0.0) {
-          if ((param_1->alias->flags & 1) == 0) {
-            iVar5 = SND_GetSoundFileLengthMS(param_1->assetEntry);
-            iVar5 = (int)(pSVar1->fadeOut * 1000.0) + iVar5;
+      if ((pdVar2->current).enabled == false) {
+        def = voice->submixDef;
+        iVar3 = 0;
+        if (def->length <= 0.0) {
+          if ((voice->alias->flags & 1) == 0) {
+            iVar3 = SND_GetSoundFileLengthMS(voice->assetEntry);
+            iVar3 = (int)(def->fadeOut * 1000.0) + iVar3;
           }
         }
         else {
-          iVar5 = (int)(pSVar1->length * 1000.0);
+          iVar3 = (int)(def->length * 1000.0);
         }
-        pSVar4 = SND_SubmixFindAvailable();
-        if (pSVar4 != (SndSubmixReq *)0x0) {
-          SND_SubmixAddNew(pSVar4,pSVar1,param_1,3,iVar5,-1.0,1.0);
-          return pSVar4;
+        submix = SND_SubmixFindAvailable();
+        if (submix != (SndSubmixReq *)0x0) {
+          SND_SubmixAddNew(submix,def,voice,3,iVar3,-1.0,1.0);
+          return submix;
         }
         Com_PrintError(9,"SOUND: no free submix for ALIAS request def \"%s\" %x.\n");
       }
@@ -806,37 +803,37 @@ SndSubmixReq * __cdecl SND_SubmixAddFromVoiceAlias(SndVoice *param_1)
 // global DCONST_DVARBOOL_snd_submix_dev_cutout 155c53d30 HighGlobal dvar_t * (8)
 // global DCONST_DVARBOOL_snd_submix_disable_script 155c53d88 HighGlobal dvar_t * (8)
 
-void __cdecl SND_SubmixAddFromSource(SndSubmixType param_1,uint param_2,float param_3,float param_4)
+void __cdecl SND_SubmixAddFromSource(SndSubmixType source,uint id,float fadeTimeSec,float scale)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   bool bVar3;
-  SndDuck *pSVar4;
-  SndSubmixReq *pSVar5;
-  uint uVar6;
-  int iVar7;
-  float fVar8;
+  SndDuck *def;
+  SndSubmixReq *pSVar4;
+  uint uVar5;
+  int endTime;
+  float scale_00;
   
   pdVar1 = DCONST_DVARBOOL_snd_submix_dev_cutout;
-  if (param_2 == 0) {
+  if (id == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x1f2,
                        ASSERT_TYPE_ASSERT,"(id != static_cast< SndStringHash >( 0 ))","%s");
   }
-  if ((param_3 < 0.0) && (param_3 != -1.0)) {
+  if ((fadeTimeSec < 0.0) && (fadeTimeSec != -1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",499,
                        ASSERT_TYPE_ASSERT,"(fadeTimeSec >= 0.0f || fadeTimeSec == (-1.0f))","%s");
   }
-  fVar8 = 1.0;
-  if ((param_4 < 0.0) || (1.0 < param_4)) {
+  scale_00 = 1.0;
+  if ((scale < 0.0) || (1.0 < scale)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",500,
                        ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( scale ) && ( scale ) <= ( 1.0f )",
                        "scale not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
-  if (SND_SUBMIX_TYPE_ZONE < param_1) {
+  if (SND_SUBMIX_TYPE_ZONE < source) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x1f5,
                        ASSERT_TYPE_ASSERT,
@@ -855,33 +852,33 @@ void __cdecl SND_SubmixAddFromSource(SndSubmixType param_1,uint param_2,float pa
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_submix_disable_script);
       if ((pdVar2->current).enabled == false) {
-        if ((param_2 != 0) && (pSVar4 = SND_GetDuckById(param_2), pSVar4 != (SndDuck *)0x0)) {
-          uVar6 = 0;
-          iVar7 = 0;
-          if (1.52879e-05 <= pSVar4->length) {
-            iVar7 = (int)(pSVar4->length * 1000.0);
+        if ((id != 0) && (def = SND_GetDuckById(id), def != (SndDuck *)0x0)) {
+          uVar5 = 0;
+          endTime = 0;
+          if (1.52879e-05 <= def->length) {
+            endTime = (int)(def->length * 1000.0);
           }
-          pSVar5 = s_sndSubmix.requests;
+          pSVar4 = s_sndSubmix.requests;
           do {
-            if (pSVar5->id == param_2) {
-              bVar3 = SND_SubmixAssert(pSVar5,true);
+            if (pSVar4->id == id) {
+              bVar3 = SND_SubmixAssert(pSVar4,true);
               if (bVar3) {
-                SND_SubmixAdjustRequest(pSVar5,param_1,iVar7,param_3,fVar8);
+                SND_SubmixAdjustRequest(pSVar4,source,endTime,fadeTimeSec,scale_00);
                 return;
               }
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x17e,
                                  ASSERT_TYPE_ASSERT,"(SND_SubmixAssert( req, true ))","%s");
             }
-            uVar6 = uVar6 + 1;
-            pSVar5 = pSVar5 + 1;
-          } while (uVar6 < 0x8d);
-          pSVar5 = SND_SubmixFindAvailable();
-          if (pSVar5 == (SndSubmixReq *)0x0) {
+            uVar5 = uVar5 + 1;
+            pSVar4 = pSVar4 + 1;
+          } while (uVar5 < 0x8d);
+          pSVar4 = SND_SubmixFindAvailable();
+          if (pSVar4 == (SndSubmixReq *)0x0) {
             Com_PrintError(9,"SOUND: no free submix for %s request def \"%s\" %x.\n");
             return;
           }
-          SND_SubmixAddNew(pSVar5,pSVar4,(SndVoice *)0x0,param_1,iVar7,param_3,fVar8);
+          SND_SubmixAddNew(pSVar4,def,(SndVoice *)0x0,source,endTime,fadeTimeSec,scale_00);
           return;
         }
         Com_PrintError(9,"SOUND: did not find def %x for %s submix.\n");
@@ -903,51 +900,51 @@ void __cdecl SND_SubmixAddFromSource(SndSubmixType param_1,uint param_2,float pa
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
 void __cdecl
-SND_SubmixAdjustRequest(SndSubmixReq *param_1,int param_2,int param_3,float param_4,float param_5)
+SND_SubmixAdjustRequest(SndSubmixReq *submix,int type,int endTime,float fadeTimeSec,float scale)
 
 {
   bool bVar1;
   int iVar2;
   float fVar3;
   
-  if (param_1 == (SndSubmixReq *)0x0) {
+  if (submix == (SndSubmixReq *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x229,
                        ASSERT_TYPE_ASSERT,"(submix)","%s");
   }
-  if (param_1->def == (SndDuck *)0x0) {
+  if (submix->def == (SndDuck *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x22a,
                        ASSERT_TYPE_ASSERT,"(submix->def != nullptr)","%s");
   }
-  if (param_1->def->id == 0) {
+  if (submix->def->id == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x22b,
                        ASSERT_TYPE_ASSERT,"(submix->def->id != static_cast< SndStringHash >( 0 ))",
                        "%s");
   }
-  if (param_3 < 0) {
+  if (endTime < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x22c,
                        ASSERT_TYPE_ASSERT,"(endTime >= 0)","%s");
   }
-  if ((param_4 < 0.0) && (param_4 != -1.0)) {
+  if ((fadeTimeSec < 0.0) && (fadeTimeSec != -1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x22d,
                        ASSERT_TYPE_ASSERT,"(fadeTimeSec >= 0.0f || fadeTimeSec == (-1.0f))","%s");
   }
-  param_1->scale = param_5;
-  param_1->startTime = g_snd.time;
-  if (param_3 == 0) {
+  submix->scale = scale;
+  submix->startTime = g_snd.time;
+  if (endTime == 0) {
     iVar2 = 0;
   }
   else {
-    iVar2 = g_snd.time + param_3;
+    iVar2 = g_snd.time + endTime;
   }
-  param_1->endTime = iVar2;
-  fVar3 = SND_SubmixCaculateFadeInTime(param_1->def,param_4);
-  param_1->fadeInTimeSec = fVar3;
-  bVar1 = SND_SubmixAssert(param_1,true);
+  submix->endTime = iVar2;
+  fVar3 = SND_SubmixCaculateFadeInTime(submix->def,fadeTimeSec);
+  submix->fadeInTimeSec = fVar3;
+  bVar1 = SND_SubmixAssert(submix,true);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x234,
@@ -964,38 +961,38 @@ SND_SubmixAdjustRequest(SndSubmixReq *param_1,int param_2,int param_3,float para
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_SubmixClearForFade(SndSubmixReq *param_1,float param_2)
+void __cdecl SND_SubmixClearForFade(SndSubmixReq *req,float fadeTimeSec)
 
 {
   bool bVar1;
   
-  if (param_1 == (SndSubmixReq *)0x0) {
+  if (req == (SndSubmixReq *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x23a,
                        ASSERT_TYPE_ASSERT,"(req)","%s");
   }
-  if (param_1->type != -3) {
-    param_1->endTime = g_snd.time;
-    if (param_1->def == (SndDuck *)0x0) {
+  if (req->type != -3) {
+    req->endTime = g_snd.time;
+    if (req->def == (SndDuck *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x622,
                          ASSERT_TYPE_ASSERT,"(def)","%s");
     }
-    if (param_2 < 0.0) {
-      if (param_2 != -1.0) {
+    if (fadeTimeSec < 0.0) {
+      if (fadeTimeSec != -1.0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x626,
                            ASSERT_TYPE_ASSERT,"(fadeTimeSec == (-1.0f))","%s");
       }
-      param_2 = param_1->def->fadeOut;
+      fadeTimeSec = req->def->fadeOut;
     }
-    if (param_2 < 0.0) {
+    if (fadeTimeSec < 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x629,
                          ASSERT_TYPE_ASSERT,"(fadeTimeSec >= 0.0f)","%s");
     }
-    param_1->fadeOutTimeSec = param_2;
-    bVar1 = SND_SubmixAssert(param_1,true);
+    req->fadeOutTimeSec = fadeTimeSec;
+    bVar1 = SND_SubmixAssert(req,true);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x241,
@@ -1010,14 +1007,14 @@ void __cdecl SND_SubmixClearForFade(SndSubmixReq *param_1,float param_2)
 
 /* WARNING: Removing unreachable block (ram,0x0001416f4611) */
 
-void __cdecl SND_SubmixClearAll(float param_1)
+void __cdecl SND_SubmixClearAll(float fadeTimeSec)
 
 {
   uint uVar1;
   
   uVar1 = 0;
   do {
-    SND_SubmixClearForFade(s_sndSubmix.requests + (int)uVar1,param_1);
+    SND_SubmixClearForFade(s_sndSubmix.requests + (int)uVar1,fadeTimeSec);
     uVar1 = uVar1 + 1;
   } while (uVar1 < 0x8d);
   return;
@@ -1028,23 +1025,23 @@ void __cdecl SND_SubmixClearAll(float param_1)
 
 /* WARNING: Removing unreachable block (ram,0x0001416f4761) */
 
-void __cdecl SND_SubmixClearAllFromSource(SndSubmixType param_1,float param_2)
+void __cdecl SND_SubmixClearAllFromSource(SndSubmixType source,float fadeTimeSec)
 
 {
   long *plVar1;
   uint uVar2;
   
-  if ((param_2 < 0.0) && (param_2 != -1.0)) {
+  if ((fadeTimeSec < 0.0) && (fadeTimeSec != -1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x251,
                        ASSERT_TYPE_ASSERT,"(fadeTimeSec >= 0.0f || fadeTimeSec == (-1.0f))","%s");
   }
-  if (param_1 < SND_SUBMIX_TYPE_COUNT) {
+  if (source < SND_SUBMIX_TYPE_COUNT) {
     uVar2 = 0;
     plVar1 = &s_sndSubmix.requests[0].type;
     do {
-      if (*plVar1 == param_1) {
-        SND_SubmixClearForFade((SndSubmixReq *)(plVar1 + -1),param_2);
+      if (*plVar1 == source) {
+        SND_SubmixClearForFade((SndSubmixReq *)(plVar1 + -1),fadeTimeSec);
       }
       uVar2 = uVar2 + 1;
       plVar1 = plVar1 + 0xc;
@@ -1062,14 +1059,14 @@ void __cdecl SND_SubmixClearAllFromSource(SndSubmixType param_1,float param_2)
 
 /* WARNING: Removing unreachable block (ram,0x0001416f4cd3) */
 
-void __cdecl SND_SubmixClearFromVoiceAlias(uint param_1)
+void __cdecl SND_SubmixClearFromVoiceAlias(uint id)
 
 {
   long *plVar1;
   uint uVar2;
   undefined1 auVar3 [64];
   
-  if (param_1 == 0) {
+  if (id == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x266,
                        ASSERT_TYPE_ASSERT,"(id != static_cast< SndStringHash >( 0 ))","%s");
@@ -1084,7 +1081,7 @@ void __cdecl SND_SubmixClearFromVoiceAlias(uint param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x26f,
                            ASSERT_TYPE_ASSERT,"(!SND_SubmixIsExpired( req ))","%s");
       }
-      if ((*(SndDuck **)(plVar1 + 1))->id == param_1) {
+      if ((*(SndDuck **)(plVar1 + 1))->id == id) {
         SND_SubmixClearForFade((SndSubmixReq *)(plVar1 + -1),auVar3._0_4_);
       }
     }
@@ -1099,23 +1096,23 @@ void __cdecl SND_SubmixClearFromVoiceAlias(uint param_1)
 
 /* WARNING: Removing unreachable block (ram,0x0001416f4b28) */
 
-void __cdecl SND_SubmixClearFromSource(SndSubmixType param_1,uint param_2,float param_3)
+void __cdecl SND_SubmixClearFromSource(SndSubmixType source,uint id,float fadeTimeSec)
 
 {
   long *plVar1;
   uint uVar2;
   
-  if (param_2 == 0) {
+  if (id == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x27b,
                        ASSERT_TYPE_ASSERT,"(id != static_cast< SndStringHash >( 0 ))","%s");
   }
-  if ((param_3 < 0.0) && (param_3 != -1.0)) {
+  if ((fadeTimeSec < 0.0) && (fadeTimeSec != -1.0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x27c,
                        ASSERT_TYPE_ASSERT,"(fadeTimeSec >= 0.0f || fadeTimeSec== (-1.0f))","%s");
   }
-  if (SND_SUBMIX_TYPE_ZONE < param_1) {
+  if (SND_SUBMIX_TYPE_ZONE < source) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x27d,
                        ASSERT_TYPE_ASSERT,
@@ -1125,14 +1122,14 @@ void __cdecl SND_SubmixClearFromSource(SndSubmixType param_1,uint param_2,float 
   uVar2 = 0;
   plVar1 = &s_sndSubmix.requests[0].type;
   do {
-    if (*plVar1 == param_1) {
+    if (*plVar1 == source) {
       if (*plVar1 == -3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x286,
                            ASSERT_TYPE_ASSERT,"(!SND_SubmixIsExpired( req ))","%s");
       }
-      if ((*(SndDuck **)(plVar1 + 1))->id == param_2) {
-        SND_SubmixClearForFade((SndSubmixReq *)(plVar1 + -1),param_3);
+      if ((*(SndDuck **)(plVar1 + 1))->id == id) {
+        SND_SubmixClearForFade((SndSubmixReq *)(plVar1 + -1),fadeTimeSec);
         return;
       }
     }
@@ -1147,39 +1144,39 @@ void __cdecl SND_SubmixClearFromSource(SndSubmixType param_1,uint param_2,float 
 
 // 1416F6E70  SND_SubmixReclaim  (snd/snd_submix.cpp:658)
 
-void __cdecl SND_SubmixReclaim(SndSubmixReq *param_1)
+void __cdecl SND_SubmixReclaim(SndSubmixReq *req)
 
 {
   bool bVar1;
   
-  bVar1 = SND_SubmixAssert(param_1,true);
+  bVar1 = SND_SubmixAssert(req,true);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x293,
                        ASSERT_TYPE_ASSERT,"(SND_SubmixAssert( req, true ))","%s");
   }
-  if (param_1->voice != (SndVoice *)0x0) {
-    param_1->voice->submixRef = (SndSubmixReq *)0x0;
-    param_1->voice->submixDef = (SndDuck *)0x0;
+  if (req->voice != (SndVoice *)0x0) {
+    req->voice->submixRef = (SndSubmixReq *)0x0;
+    req->voice->submixDef = (SndDuck *)0x0;
   }
-  param_1->id = 0;
-  param_1->type = 0;
-  param_1->def = (SndDuck *)0x0;
-  param_1->startTime = 0;
-  param_1->endTime = 0;
-  param_1->fadeInTimeSec = 0.0;
-  param_1->fadeOutTimeSec = 0.0;
-  param_1->scale = 0.0;
-  param_1->effect = 0.0;
-  param_1->voice = (SndVoice *)0x0;
-  if (((ulonglong)&param_1->type & 3) != 0) {
+  req->id = 0;
+  req->type = 0;
+  req->def = (SndDuck *)0x0;
+  req->startTime = 0;
+  req->endTime = 0;
+  req->fadeInTimeSec = 0.0;
+  req->fadeOutTimeSec = 0.0;
+  req->scale = 0.0;
+  req->effect = 0.0;
+  req->voice = (SndVoice *)0x0;
+  if (((ulonglong)&req->type & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x5d,
                        ASSERT_TYPE_ASSERT,"( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )",
                        "( target ) = %p");
   }
   LOCK();
-  param_1->type = -3;
+  req->type = -3;
   UNLOCK();
   return;
 }
@@ -1189,15 +1186,15 @@ void __cdecl SND_SubmixReclaim(SndSubmixReq *param_1)
 // global DCONST_DVARBOOL_snd_submix_dev_cutout 155c53d30 HighGlobal dvar_t * (8)
 // global DCONST_DVARBOOL_snd_submix_disable_lua 155c53d80 HighGlobal dvar_t * (8)
 
-void __cdecl SND_SubmixSetSlotFromLUA(char *param_1)
+void __cdecl SND_SubmixSetSlotFromLUA(char *name)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
   bool bVar3;
-  uint uVar4;
-  SndSubmixReq *pSVar5;
-  SndDuck *pSVar6;
+  uint id;
+  SndSubmixReq *submix;
+  SndDuck *def;
   
   pdVar1 = DCONST_DVARBOOL_snd_submix_dev_cutout;
   if (DCONST_DVARBOOL_snd_submix_dev_cutout == (dvar_t *)0x0) {
@@ -1215,31 +1212,31 @@ void __cdecl SND_SubmixSetSlotFromLUA(char *param_1)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_submix_disable_lua);
     if ((pdVar2->current).enabled == false) {
-      pSVar5 = SND_SubmixFindSlot(0);
-      if (param_1 == (char *)0x0) {
-        SND_SubmixClearForFade(pSVar5,-1.0);
+      submix = SND_SubmixFindSlot(0);
+      if (name == (char *)0x0) {
+        SND_SubmixClearForFade(submix,-1.0);
       }
       else {
-        if (*param_1 == '\0') {
+        if (*name == '\0') {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x2b5,
                              ASSERT_TYPE_ASSERT,"(name[0])","%s");
         }
-        uVar4 = SND_HashName(param_1);
-        if (uVar4 == 0) {
+        id = SND_HashName(name);
+        if (id == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x2b7,
                              ASSERT_TYPE_ASSERT,"(id != static_cast< SndStringHash >( 0 ))","%s");
         }
-        if (pSVar5->def->id != uVar4) {
-          if ((uVar4 == 0) || (pSVar6 = SND_GetDuckById(uVar4), pSVar6 == (SndDuck *)0x0)) {
+        if (submix->def->id != id) {
+          if ((id == 0) || (def = SND_GetDuckById(id), def == (SndDuck *)0x0)) {
             Com_PrintError(9,"SOUND: failed to get submix for def \"%s\" requested from LUA\n");
           }
           else {
             bVar3 = Dvar_GetBool_Internal_DebugName
                               (DCONST_DVARBOOL_snd_submix_disable_lua,"snd_submix_disable_lua");
             if (!bVar3) {
-              SND_SubmixAddNew(pSVar5,pSVar6,(SndVoice *)0x0,0,0,-1.0,1.0);
+              SND_SubmixAddNew(submix,def,(SndVoice *)0x0,0,0,-1.0,1.0);
             }
           }
         }
@@ -1252,39 +1249,38 @@ void __cdecl SND_SubmixSetSlotFromLUA(char *param_1)
 
 // 1416FB3D0  SND_SubmixUpdateSlotFromZone  (snd/snd_submix.cpp:727)
 
-SndSubmixReq * __cdecl
-SND_SubmixUpdateSlotFromZone(SndSubmixReq *param_1,uint param_2,float param_3)
+SndSubmixReq * __cdecl SND_SubmixUpdateSlotFromZone(SndSubmixReq *req,uint id,float lerp)
 
 {
-  SndDuck *pSVar1;
-  SndSubmixReq *pSVar2;
-  float fVar3;
+  SndDuck *def;
+  SndSubmixReq *submix;
+  float fadeTimeSec;
   
-  if (param_2 == 0) {
-    if (param_1 != (SndSubmixReq *)0x0) {
-      SND_SubmixClearForFade(param_1,-1.0);
+  if (id == 0) {
+    if (req != (SndSubmixReq *)0x0) {
+      SND_SubmixClearForFade(req,-1.0);
     }
   }
   else {
-    if ((param_3 < 0.0) || (1.0 < param_3)) {
+    if ((lerp < 0.0) || (1.0 < lerp)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x2e6,
                          ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( scale ) && ( scale ) <= ( 1.0f )",
                          "scale not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
     }
-    fVar3 = -1.0;
-    if ((param_1 != (SndSubmixReq *)0x0) && (param_1->type != -3)) {
-      if (param_1->id == param_2) {
-        SND_SubmixAdjustRequest(param_1,6,0,-1.0,param_3);
-        return param_1;
+    fadeTimeSec = -1.0;
+    if ((req != (SndSubmixReq *)0x0) && (req->type != -3)) {
+      if (req->id == id) {
+        SND_SubmixAdjustRequest(req,6,0,-1.0,lerp);
+        return req;
       }
-      SND_SubmixClearForFade(param_1,-1.0);
+      SND_SubmixClearForFade(req,-1.0);
     }
-    pSVar1 = SND_GetDuckById(param_2);
-    if ((pSVar1 != (SndDuck *)0x0) &&
-       (pSVar2 = SND_SubmixFindAvailable(), pSVar2 != (SndSubmixReq *)0x0)) {
-      SND_SubmixAddNew(pSVar2,pSVar1,(SndVoice *)0x0,6,0,fVar3,param_3);
-      return pSVar2;
+    def = SND_GetDuckById(id);
+    if ((def != (SndDuck *)0x0) &&
+       (submix = SND_SubmixFindAvailable(), submix != (SndSubmixReq *)0x0)) {
+      SND_SubmixAddNew(submix,def,(SndVoice *)0x0,6,0,fadeTimeSec,lerp);
+      return submix;
     }
   }
   return (SndSubmixReq *)0x0;
@@ -1305,13 +1301,13 @@ SND_SubmixUpdateSlotFromZone(SndSubmixReq *param_1,uint param_2,float param_3)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_SubmixSetSlotsFromZones(uint param_1,uint param_2,float param_3)
+void __cdecl SND_SubmixSetSlotsFromZones(uint idA,uint idB,float lerp)
 
 {
   dvar_t *pdVar1;
   dvar_t *pdVar2;
-  uint uVar3;
-  uint uVar4;
+  uint zoneB;
+  uint zoneA;
   
   pdVar1 = DCONST_DVARBOOL_snd_submix_dev_cutout;
   if (DCONST_DVARBOOL_snd_submix_dev_cutout == (dvar_t *)0x0) {
@@ -1329,20 +1325,20 @@ void __cdecl SND_SubmixSetSlotsFromZones(uint param_1,uint param_2,float param_3
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_submix_disable_zone);
     if ((pdVar2->current).enabled == false) {
-      uVar3 = 0;
+      zoneB = 0;
       if (s_sndSubmix.requestsForZones[0] == (SndSubmixReq *)0x0) {
-        uVar4 = 0;
+        zoneA = 0;
       }
       else {
-        uVar4 = s_sndSubmix.requestsForZones[0]->id;
+        zoneA = s_sndSubmix.requestsForZones[0]->id;
       }
       if (s_sndSubmix.requestsForZones[1] != (SndSubmixReq *)0x0) {
-        uVar3 = s_sndSubmix.requestsForZones[1]->id;
+        zoneB = s_sndSubmix.requestsForZones[1]->id;
       }
-      s_sndSubmix.idsForZones[0] = param_1;
-      s_sndSubmix.idsForZones[1] = param_2;
-      s_sndSubmix.lerpForZones = param_3;
-      SND_SubmixDebugRecordZones(g_snd.time,param_1,param_2,param_3,uVar4,uVar3);
+      s_sndSubmix.idsForZones[0] = idA;
+      s_sndSubmix.idsForZones[1] = idB;
+      s_sndSubmix.lerpForZones = lerp;
+      SND_SubmixDebugRecordZones(g_snd.time,idA,idB,lerp,zoneA,zoneB);
     }
   }
   return;
@@ -1353,21 +1349,21 @@ void __cdecl SND_SubmixSetSlotsFromZones(uint param_1,uint param_2,float param_3
 
 /* WARNING: Removing unreachable block (ram,0x0001416f8062) */
 
-void __cdecl SND_SubmixStopAllByBank(SndDuck *param_1,int param_2)
+void __cdecl SND_SubmixStopAllByBank(SndDuck *ducks,int duckCount)
 
 {
   uint uVar1;
-  SndSubmixReq *pSVar2;
+  SndSubmixReq *req;
   
-  if ((param_1 != (SndDuck *)0x0) && (0 < param_2)) {
+  if ((ducks != (SndDuck *)0x0) && (0 < duckCount)) {
     uVar1 = 0;
-    pSVar2 = s_sndSubmix.requests;
+    req = s_sndSubmix.requests;
     do {
-      if ((param_1 <= pSVar2->def) && (pSVar2->def < param_1 + param_2)) {
-        SND_SubmixReclaim(pSVar2);
+      if ((ducks <= req->def) && (req->def < ducks + duckCount)) {
+        SND_SubmixReclaim(req);
       }
       uVar1 = uVar1 + 1;
-      pSVar2 = pSVar2 + 1;
+      req = req + 1;
     } while (uVar1 < 0x8d);
   }
   return;
@@ -1382,16 +1378,16 @@ void __cdecl SND_SubmixStopAllFromVoiceAlias(void)
 
 {
   uint uVar1;
-  SndSubmixReq *pSVar2;
+  SndSubmixReq *req;
   
   uVar1 = 0;
-  pSVar2 = s_sndSubmix.requests;
+  req = s_sndSubmix.requests;
   do {
-    if (pSVar2->type == 99) {
-      SND_SubmixClearForFade(pSVar2,0.0);
+    if (req->type == 99) {
+      SND_SubmixClearForFade(req,0.0);
     }
     uVar1 = uVar1 + 1;
-    pSVar2 = pSVar2 + 1;
+    req = req + 1;
   } while (uVar1 < 0x8d);
   return;
 }
@@ -1399,8 +1395,7 @@ void __cdecl SND_SubmixStopAllFromVoiceAlias(void)
 
 // 1416F1A80  GetSecureSndVec3  (snd/snd.h:843)
 
-void __cdecl
-GetSecureSndVec3(vec3_t *param_1,vec3_t *param_2,uint param_3,uint param_4,uint param_5)
+void __cdecl GetSecureSndVec3(vec3_t *from,vec3_t *to,uint xConst,uint yConst,uint zConst)
 
 {
   float fVar1;
@@ -1412,22 +1407,22 @@ GetSecureSndVec3(vec3_t *param_1,vec3_t *param_2,uint param_3,uint param_4,uint 
   undefined1 local_res10 [8];
   undefined4 local_res18;
   
-  fVar1 = param_1->v[2];
-  uVar2 = *(uint *)param_1;
-  uStackX_a = (undefined1)((ulonglong)param_1 >> 0x10);
-  local_res18 = CONCAT13(uStackX_a,CONCAT21((short)param_1,(char)((ulonglong)param_1 >> 0x18)));
-  uVar5 = ~param_4 ^ local_res18;
-  param_2->v[2] = (float)((uint)param_1->v[1] ^ local_res18 ^ (uint)fVar1 ^ param_5);
-  param_2->v[0] = (float)(local_res18 ^ (uint)fVar1 ^ uVar2 ^ param_3);
+  fVar1 = from->v[2];
+  uVar2 = *(uint *)from;
+  uStackX_a = (undefined1)((ulonglong)from >> 0x10);
+  local_res18 = CONCAT13(uStackX_a,CONCAT21((short)from,(char)((ulonglong)from >> 0x18)));
+  uVar5 = ~yConst ^ local_res18;
+  to->v[2] = (float)((uint)from->v[1] ^ local_res18 ^ (uint)fVar1 ^ zConst);
+  to->v[0] = (float)(local_res18 ^ (uint)fVar1 ^ uVar2 ^ xConst);
   puVar4 = local_res10;
   for (lVar3 = 8; lVar3 != 0; lVar3 = lVar3 + -1) {
     *puVar4 = 0;
     puVar4 = puVar4 + 1;
   }
-  param_2->v[1] = (float)(uVar5 ^ uVar2);
-  if (((((uint)param_2->v[0] & 0x7f800000) != 0x7f800000) &&
-      (((uint)param_2->v[1] & 0x7f800000) != 0x7f800000)) &&
-     (((uint)param_2->v[2] & 0x7f800000) != 0x7f800000)) {
+  to->v[1] = (float)(uVar5 ^ uVar2);
+  if (((((uint)to->v[0] & 0x7f800000) != 0x7f800000) &&
+      (((uint)to->v[1] & 0x7f800000) != 0x7f800000)) &&
+     (((uint)to->v[2] & 0x7f800000) != 0x7f800000)) {
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1444,38 +1439,37 @@ GetSecureSndVec3(vec3_t *param_1,vec3_t *param_2,uint param_3,uint param_4,uint 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_SubmixStopFromVoice(SndVoice *param_1)
+void __cdecl SND_SubmixStopFromVoice(SndVoice *voice)
 
 {
-  SndSubmixReq *pSVar1;
-  bool bVar2;
+  SndSubmixReq *req;
+  bool bVar1;
   
-  if (param_1 == (SndVoice *)0x0) {
+  if (voice == (SndVoice *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x355,
                        ASSERT_TYPE_ASSERT,"(voice)","%s");
   }
-  pSVar1 = param_1->submixRef;
-  if (pSVar1 != (SndSubmixReq *)0x0) {
-    bVar2 = SND_SubmixAssert(pSVar1,true);
-    if (!bVar2) {
+  req = voice->submixRef;
+  if (req != (SndSubmixReq *)0x0) {
+    bVar1 = SND_SubmixAssert(req,true);
+    if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x35c,
                          ASSERT_TYPE_ASSERT,"(SND_SubmixAssert( req, true ))","%s");
     }
-    if ((param_1->paused != false) || (pSVar1->effect < 1.52879e-05)) {
-      SND_SubmixReclaim(pSVar1);
+    if ((voice->paused != false) || (req->effect < 1.52879e-05)) {
+      SND_SubmixReclaim(req);
     }
     else {
-      if ((pSVar1->def->length == 0.0) && ((pSVar1->endTime == 0 || (g_snd.time < pSVar1->endTime)))
-         ) {
-        pSVar1->endTime = g_snd.time;
+      if ((req->def->length == 0.0) && ((req->endTime == 0 || (g_snd.time < req->endTime)))) {
+        req->endTime = g_snd.time;
       }
-      pSVar1->voice = (SndVoice *)0x0;
-      param_1->submixRef = (SndSubmixReq *)0x0;
-      param_1->submixDef = (SndDuck *)0x0;
-      bVar2 = SND_SubmixAssert(pSVar1,true);
-      if (!bVar2) {
+      req->voice = (SndVoice *)0x0;
+      voice->submixRef = (SndSubmixReq *)0x0;
+      voice->submixDef = (SndDuck *)0x0;
+      bVar1 = SND_SubmixAssert(req,true);
+      if (!bVar1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x36b,
                            ASSERT_TYPE_ASSERT,"(SND_SubmixAssert( req, true ))","%s");
@@ -1489,8 +1483,8 @@ void __cdecl SND_SubmixStopFromVoice(SndVoice *param_1)
 // 1416F6860  SND_SubmixRateLimit  (snd/snd_submix.cpp:888)
 
 void __cdecl
-SND_SubmixRateLimit(uint param_1,float *param_2,float *param_3,float *param_4,float *param_5,
-                   float *param_6,float param_7,float param_8)
+SND_SubmixRateLimit(uint count,float *rate,float *negrate,float *target,float *delta,float *value,
+                   float rangeMin,float rangeMax)
 
 {
   float *pfVar1;
@@ -1515,45 +1509,45 @@ SND_SubmixRateLimit(uint param_1,float *param_2,float *param_3,float *param_4,fl
   ulonglong uVar20;
   ulonglong uVar21;
   
-  uVar20 = (ulonglong)param_1;
-  if (((ulonglong)param_2 & 0xf) != 0) {
+  uVar20 = (ulonglong)count;
+  if (((ulonglong)rate & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x379,
                        ASSERT_TYPE_ASSERT,"((((intptr_t)rate) & 15) == 0)","%s");
   }
-  if (((ulonglong)param_3 & 0xf) != 0) {
+  if (((ulonglong)negrate & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x37a,
                        ASSERT_TYPE_ASSERT,"((((intptr_t)negrate) & 15) == 0)","%s");
   }
-  if (((ulonglong)param_4 & 0xf) != 0) {
+  if (((ulonglong)target & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x37b,
                        ASSERT_TYPE_ASSERT,"((((intptr_t)target) & 15) == 0)","%s");
   }
-  if (((ulonglong)param_5 & 0xf) != 0) {
+  if (((ulonglong)delta & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x37c,
                        ASSERT_TYPE_ASSERT,"((((intptr_t)delta) & 15) == 0)","%s");
   }
-  if (((ulonglong)param_6 & 0xf) != 0) {
+  if (((ulonglong)value & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x37d,
                        ASSERT_TYPE_ASSERT,"((((intptr_t)value) & 15) == 0)","%s");
   }
-  if (param_1 != 0) {
-    pfVar17 = param_4;
+  if (count != 0) {
+    pfVar17 = target;
     uVar21 = uVar20;
     do {
-      fVar2 = *(float *)((longlong)pfVar17 + ((longlong)param_6 - (longlong)param_4));
-      if ((fVar2 < param_7) || (param_8 < fVar2)) {
+      fVar2 = *(float *)((longlong)pfVar17 + ((longlong)value - (longlong)target));
+      if ((fVar2 < rangeMin) || (rangeMax < fVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x382,
                            ASSERT_TYPE_ASSERT,
                            "( rangeMin ) <= ( value[i] ) && ( value[i] ) <= ( rangeMax )",
                            "value[i] not in [rangeMin, rangeMax]\n\t%g not in [%g, %g]");
       }
-      if ((*pfVar17 < param_7) || (param_8 < *pfVar17)) {
+      if ((*pfVar17 < rangeMin) || (rangeMax < *pfVar17)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",899,
                            ASSERT_TYPE_ASSERT,
@@ -1564,32 +1558,32 @@ SND_SubmixRateLimit(uint param_1,float *param_2,float *param_3,float *param_4,fl
       uVar21 = uVar21 - 1;
     } while (uVar21 != 0);
   }
-  SND_DspSub(param_1,param_4,param_6,param_5);
-  SND_DspMin(param_1,param_5,param_2,param_5);
-  SND_DspMax(param_1,param_5,param_3,param_5);
-  if (((ulonglong)param_6 & 0x1f) != 0) {
+  SND_DspSub(count,target,value,delta);
+  SND_DspMin(count,delta,rate,delta);
+  SND_DspMax(count,delta,negrate,delta);
+  if (((ulonglong)value & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x15d,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( in1 ) ) & 31 ) == 0 ) )",
                        "( ( ( uintptr_t )in1 ) ) = 0x%llx");
   }
-  if (((ulonglong)param_5 & 0x1f) != 0) {
+  if (((ulonglong)delta & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x15e,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( in2 ) ) & 31 ) == 0 ) )",
                        "( ( ( uintptr_t )in2 ) ) = 0x%llx");
   }
-  if (((ulonglong)param_6 & 0x1f) != 0) {
+  if (((ulonglong)value & 0x1f) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x15f,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( out ) ) & 31 ) == 0 ) )",
                        "( ( ( uintptr_t )out ) ) = 0x%llx");
   }
-  if ((param_1 & 7) == 0) {
-    uVar21 = (ulonglong)(param_1 >> 3);
-    if (param_1 >> 3 != 0) {
-      pfVar17 = param_6;
-      pfVar18 = param_6;
+  if ((count & 7) == 0) {
+    uVar21 = (ulonglong)(count >> 3);
+    if (count >> 3 != 0) {
+      pfVar17 = value;
+      pfVar18 = value;
       do {
         fVar2 = *pfVar17;
         fVar3 = pfVar17[1];
@@ -1599,7 +1593,7 @@ SND_SubmixRateLimit(uint param_1,float *param_2,float *param_3,float *param_4,fl
         fVar7 = pfVar17[5];
         fVar8 = pfVar17[6];
         fVar9 = pfVar17[7];
-        pfVar1 = (float *)(((longlong)param_5 - (longlong)param_6) + (longlong)pfVar17);
+        pfVar1 = (float *)(((longlong)delta - (longlong)value) + (longlong)pfVar17);
         fVar10 = pfVar1[1];
         fVar11 = pfVar1[2];
         fVar12 = pfVar1[3];
@@ -1620,25 +1614,25 @@ SND_SubmixRateLimit(uint param_1,float *param_2,float *param_3,float *param_4,fl
         pfVar18 = pfVar18 + 8;
       } while (uVar21 != 0);
     }
-    if (param_1 != 0) {
-      lVar19 = (longlong)param_6 - (longlong)param_4;
+    if (count != 0) {
+      lVar19 = (longlong)value - (longlong)target;
       do {
-        fVar2 = *(float *)((longlong)param_4 + lVar19);
-        if ((fVar2 < param_7) || (param_8 < fVar2)) {
+        fVar2 = *(float *)((longlong)target + lVar19);
+        if ((fVar2 < rangeMin) || (rangeMax < fVar2)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x392,
                              ASSERT_TYPE_ASSERT,
                              "( rangeMin ) <= ( value[i] ) && ( value[i] ) <= ( rangeMax )",
                              "value[i] not in [rangeMin, rangeMax]\n\t%g not in [%g, %g]");
         }
-        if ((*param_4 < param_7) || (param_8 < *param_4)) {
+        if ((*target < rangeMin) || (rangeMax < *target)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x393,
                              ASSERT_TYPE_ASSERT,
                              "( rangeMin ) <= ( target[i] ) && ( target[i] ) <= ( rangeMax )",
                              "target[i] not in [rangeMin, rangeMax]\n\t%g not in [%g, %g]");
         }
-        param_4 = param_4 + 1;
+        target = target + 1;
         uVar20 = uVar20 - 1;
       } while (uVar20 != 0);
     }
@@ -1746,19 +1740,19 @@ void __cdecl SND_SubmixResetGlobalState(void)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_SubmixRestore(MemoryFile *param_1)
+void __cdecl SND_SubmixRestore(MemoryFile *memFile)
 
 {
-  SndSubmixReq *pSVar1;
-  dvar_t *pdVar2;
-  int iVar3;
-  longlong lVar4;
-  SndDuck *pSVar5;
-  SndVoice *pSVar6;
-  FocusCone *pFVar7;
-  uint *puVar8;
-  FocusCone **ppFVar9;
-  float fVar10;
+  SndSubmixReq *req;
+  dvar_t *dvar;
+  int iVar1;
+  longlong lVar2;
+  SndDuck *pSVar3;
+  SndVoice *pSVar4;
+  FocusCone *pFVar5;
+  uint *puVar6;
+  FocusCone **ppFVar7;
+  float fVar8;
   char local_res10 [8];
   uint local_res18 [2];
   uint local_res20 [2];
@@ -1766,7 +1760,7 @@ void __cdecl SND_SubmixRestore(MemoryFile *param_1)
   int local_44 [3];
   
   SND_SubmixResetGlobalState();
-  MemFile_ReadData(param_1,4,local_res18);
+  MemFile_ReadData(memFile,4,local_res18);
   if (local_res18[0] != 0x7fffffff) {
     do {
       if (0x8c < local_res18[0]) {
@@ -1776,84 +1770,84 @@ void __cdecl SND_SubmixRestore(MemoryFile *param_1)
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( s_sndSubmix.requests ) ) + 0 ) )"
                            ,"idx doesn\'t index s_sndSubmix.requests\n\t%i not in [0, %i)");
       }
-      lVar4 = (longlong)(int)local_res18[0];
-      pSVar1 = s_sndSubmix.requests + lVar4;
-      MemFile_ReadData(param_1,4,local_res20);
-      pSVar1->id = local_res20[0];
+      lVar2 = (longlong)(int)local_res18[0];
+      req = s_sndSubmix.requests + lVar2;
+      MemFile_ReadData(memFile,4,local_res20);
+      req->id = local_res20[0];
       if (local_res20[0] == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x3e0,
                            ASSERT_TYPE_ASSERT,"(sub->id != static_cast< SndStringHash >( 0 ))","%s")
         ;
       }
-      if (pSVar1->id == 0) {
-        s_sndSubmix.requests[lVar4].def = (SndDuck *)0x0;
+      if (req->id == 0) {
+        s_sndSubmix.requests[lVar2].def = (SndDuck *)0x0;
 LAB_1416f72af:
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x3e2,
                            ASSERT_TYPE_ASSERT,"(sub->def)","%s");
       }
-      pSVar5 = SND_GetDuckById(pSVar1->id);
-      s_sndSubmix.requests[lVar4].def = pSVar5;
-      if (pSVar5 == (SndDuck *)0x0) goto LAB_1416f72af;
-      MemFile_ReadData(param_1,1,local_res10);
-      s_sndSubmix.requests[lVar4].type = (int)local_res10[0];
-      iVar3 = SND_RestoreVoiceIndex(param_1);
-      if ((iVar3 < 0) || (0x62 < (ulonglong)(longlong)iVar3)) {
-        pSVar6 = (SndVoice *)0x0;
-        if (iVar3 != 0x7fffffff) {
+      pSVar3 = SND_GetDuckById(req->id);
+      s_sndSubmix.requests[lVar2].def = pSVar3;
+      if (pSVar3 == (SndDuck *)0x0) goto LAB_1416f72af;
+      MemFile_ReadData(memFile,1,local_res10);
+      s_sndSubmix.requests[lVar2].type = (int)local_res10[0];
+      iVar1 = SND_RestoreVoiceIndex(memFile);
+      if ((iVar1 < 0) || (0x62 < (ulonglong)(longlong)iVar1)) {
+        pSVar4 = (SndVoice *)0x0;
+        if (iVar1 != 0x7fffffff) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x3eb,
                              ASSERT_TYPE_ASSERT,"(voiceIndex == int(2147483647))","%s");
         }
       }
       else {
-        pSVar6 = (SndVoice *)((longlong)iVar3 * 0x7b0 + 0x155c6c2b0);
+        pSVar4 = (SndVoice *)((longlong)iVar1 * 0x7b0 + 0x155c6c2b0);
       }
-      s_sndSubmix.requests[lVar4].voice = pSVar6;
-      MemFile_ReadData(param_1,4,&local_48);
-      s_sndSubmix.requests[lVar4].startTime = g_snd.time + local_48;
-      MemFile_ReadData(param_1,4,local_44);
-      s_sndSubmix.requests[lVar4].endTime = local_44[0];
+      s_sndSubmix.requests[lVar2].voice = pSVar4;
+      MemFile_ReadData(memFile,4,&local_48);
+      s_sndSubmix.requests[lVar2].startTime = g_snd.time + local_48;
+      MemFile_ReadData(memFile,4,local_44);
+      s_sndSubmix.requests[lVar2].endTime = local_44[0];
       if (local_44[0] != 0) {
-        s_sndSubmix.requests[lVar4].endTime = local_44[0] + g_snd.time;
+        s_sndSubmix.requests[lVar2].endTime = local_44[0] + g_snd.time;
       }
-      fVar10 = MemFile_ReadFloat(param_1);
-      s_sndSubmix.requests[lVar4].fadeInTimeSec = fVar10;
-      fVar10 = MemFile_ReadFloat(param_1);
-      s_sndSubmix.requests[lVar4].fadeOutTimeSec = fVar10;
-      fVar10 = MemFile_ReadFloat(param_1);
-      s_sndSubmix.requests[lVar4].scale = fVar10;
-      fVar10 = MemFile_ReadFloat(param_1);
-      pdVar2 = DVARBOOL_snd_submix_restore_workaround_enable;
-      s_sndSubmix.requests[lVar4].effect = fVar10;
-      if (pdVar2 == (dvar_t *)0x0) {
+      fVar8 = MemFile_ReadFloat(memFile);
+      s_sndSubmix.requests[lVar2].fadeInTimeSec = fVar8;
+      fVar8 = MemFile_ReadFloat(memFile);
+      s_sndSubmix.requests[lVar2].fadeOutTimeSec = fVar8;
+      fVar8 = MemFile_ReadFloat(memFile);
+      s_sndSubmix.requests[lVar2].scale = fVar8;
+      fVar8 = MemFile_ReadFloat(memFile);
+      dvar = DVARBOOL_snd_submix_restore_workaround_enable;
+      s_sndSubmix.requests[lVar2].effect = fVar8;
+      if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                            ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
                           );
       }
-      Dvar_CheckFrontendServerThread(pdVar2);
-      if (((pdVar2->current).enabled != false) &&
-         (s_sndSubmix.requests[lVar4].def == (SndDuck *)0x0)) {
-        SND_SubmixReclaim(pSVar1);
+      Dvar_CheckFrontendServerThread(dvar);
+      if (((dvar->current).enabled != false) && (s_sndSubmix.requests[lVar2].def == (SndDuck *)0x0))
+      {
+        SND_SubmixReclaim(req);
       }
-      MemFile_ReadData(param_1,4,local_res18);
+      MemFile_ReadData(memFile,4,local_res18);
     } while (local_res18[0] != 0x7fffffff);
   }
-  MemFile_ReadData(param_1,0x200,s_sndSubmix.attenuationValue);
-  MemFile_ReadData(param_1,0x200,s_sndSubmix.hpfFilterValue);
-  MemFile_ReadData(param_1,0x200,s_sndSubmix.lpfFilterValue);
-  MemFile_ReadData(param_1,0x200,s_sndSubmix.focusAmount);
-  puVar8 = s_sndSubmix.focusConeId;
-  MemFile_ReadData(param_1,0x200,s_sndSubmix.focusConeId);
-  ppFVar9 = s_sndSubmix.focusCone;
+  MemFile_ReadData(memFile,0x200,s_sndSubmix.attenuationValue);
+  MemFile_ReadData(memFile,0x200,s_sndSubmix.hpfFilterValue);
+  MemFile_ReadData(memFile,0x200,s_sndSubmix.lpfFilterValue);
+  MemFile_ReadData(memFile,0x200,s_sndSubmix.focusAmount);
+  puVar6 = s_sndSubmix.focusConeId;
+  MemFile_ReadData(memFile,0x200,s_sndSubmix.focusConeId);
+  ppFVar7 = s_sndSubmix.focusCone;
   do {
-    pFVar7 = SND_GetFocusConeById(*puVar8);
-    puVar8 = puVar8 + 1;
-    *ppFVar9 = pFVar7;
-    ppFVar9 = ppFVar9 + 1;
-  } while ((longlong)puVar8 < 0x14eafe760);
+    pFVar5 = SND_GetFocusConeById(*puVar6);
+    puVar6 = puVar6 + 1;
+    *ppFVar7 = pFVar5;
+    ppFVar7 = ppFVar7 + 1;
+  } while ((longlong)puVar6 < 0x14eafe760);
   return;
 }
 
@@ -1866,7 +1860,7 @@ LAB_1416f72af:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_SubmixSave(MemoryFile *param_1)
+void __cdecl SND_SubmixSave(MemoryFile *memFile)
 
 {
   bool bVar1;
@@ -1891,9 +1885,9 @@ void __cdecl SND_SubmixSave(MemoryFile *param_1)
     }
     if ((*plVar2 != -3) && (*plVar2 != 1)) {
       local_res18[0] = uVar3;
-      MemFile_WriteData(param_1,4,local_res18);
+      MemFile_WriteData(memFile,4,local_res18);
       local_res20[0] = ((SndSubmixReq *)(plVar2 + -1))->id;
-      MemFile_WriteData(param_1,4,local_res20);
+      MemFile_WriteData(memFile,4,local_res20);
       if ((*plVar2 < -0x80) || (0x7f < *plVar2)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x42a,
@@ -1902,36 +1896,36 @@ void __cdecl SND_SubmixSave(MemoryFile *param_1)
                            "sub->type not in [SCHAR_MIN, SCHAR_MAX]\n\t%i not in [%i, %i]");
       }
       local_res10[0] = (undefined1)*plVar2;
-      MemFile_WriteData(param_1,1,local_res10);
+      MemFile_WriteData(memFile,1,local_res10);
       if (*(SndVoice **)(plVar2 + 9) == (SndVoice *)0x0) {
         local_58[0] = 0x7fffffff;
-        MemFile_WriteData(param_1,4,local_58);
+        MemFile_WriteData(memFile,4,local_58);
       }
       else {
-        SND_SaveVoiceIndex(param_1,*(SndVoice **)(plVar2 + 9));
+        SND_SaveVoiceIndex(memFile,*(SndVoice **)(plVar2 + 9));
       }
       local_50[0] = plVar2[3] - g_snd.time;
-      MemFile_WriteData(param_1,4,local_50);
+      MemFile_WriteData(memFile,4,local_50);
       local_48[0] = 0;
       if (plVar2[4] != 0) {
         local_48[0] = plVar2[4] - g_snd.time;
       }
-      MemFile_WriteData(param_1,4,local_48);
-      MemFile_WriteFloat(param_1,(float)plVar2[5]);
-      MemFile_WriteFloat(param_1,(float)plVar2[6]);
-      MemFile_WriteFloat(param_1,(float)plVar2[7]);
-      MemFile_WriteFloat(param_1,(float)plVar2[8]);
+      MemFile_WriteData(memFile,4,local_48);
+      MemFile_WriteFloat(memFile,(float)plVar2[5]);
+      MemFile_WriteFloat(memFile,(float)plVar2[6]);
+      MemFile_WriteFloat(memFile,(float)plVar2[7]);
+      MemFile_WriteFloat(memFile,(float)plVar2[8]);
     }
     uVar3 = uVar3 + 1;
     plVar2 = plVar2 + 0xc;
     if (0x8c < uVar3) {
       local_40[0] = 0x7fffffff;
-      MemFile_WriteData(param_1,4,local_40);
-      MemFile_WriteData(param_1,0x200,s_sndSubmix.attenuationValue);
-      MemFile_WriteData(param_1,0x200,s_sndSubmix.hpfFilterValue);
-      MemFile_WriteData(param_1,0x200,s_sndSubmix.lpfFilterValue);
-      MemFile_WriteData(param_1,0x200,s_sndSubmix.focusAmount);
-      MemFile_WriteData(param_1,0x200,s_sndSubmix.focusConeId);
+      MemFile_WriteData(memFile,4,local_40);
+      MemFile_WriteData(memFile,0x200,s_sndSubmix.attenuationValue);
+      MemFile_WriteData(memFile,0x200,s_sndSubmix.hpfFilterValue);
+      MemFile_WriteData(memFile,0x200,s_sndSubmix.lpfFilterValue);
+      MemFile_WriteData(memFile,0x200,s_sndSubmix.focusAmount);
+      MemFile_WriteData(memFile,0x200,s_sndSubmix.focusConeId);
       return;
     }
   } while( true );
@@ -1987,16 +1981,17 @@ void __cdecl SND_SubmixSave(MemoryFile *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-int __cdecl SND_SubmixUpdateBuffers(float param_1)
+int __cdecl SND_SubmixUpdateBuffers(float dt)
 
 {
   float *pfVar1;
   uint uVar2;
   int iVar3;
   SndDuck *pSVar4;
-  float *pfVar5;
-  undefined1 auVar6 [16];
-  undefined1 auVar7 [32];
+  float *in2;
+  undefined1 auVar5 [16];
+  undefined1 auVar6 [32];
+  float fVar7;
   float fVar8;
   float fVar9;
   float fVar10;
@@ -2010,29 +2005,28 @@ int __cdecl SND_SubmixUpdateBuffers(float param_1)
   float fVar18;
   float fVar19;
   float fVar20;
-  float fVar21;
-  uint uVar22;
-  uint *puVar23;
+  uint uVar21;
+  uint *puVar22;
+  float *pfVar23;
   float *pfVar24;
   float *pfVar25;
-  float *pfVar26;
-  longlong lVar27;
-  FocusCone *pFVar28;
+  longlong lVar26;
+  FocusCone *pFVar27;
+  ulonglong uVar28;
   ulonglong uVar29;
-  ulonglong uVar30;
-  float *pfVar31;
-  undefined1 (*pauVar32) [32];
-  longlong lVar33;
-  FocusCone **ppFVar34;
-  uint uVar35;
+  float *pfVar30;
+  undefined1 (*pauVar31) [32];
+  longlong lVar32;
+  FocusCone **ppFVar33;
+  uint uVar34;
+  float fVar35;
   float fVar36;
   float fVar37;
   float fVar38;
-  float fVar39;
-  undefined1 auVar40 [64];
-  float fVar41;
-  float fVar42;
-  float fVar43;
+  undefined1 auVar39 [64];
+  float rangeMin;
+  float rangeMax;
+  float fVar40;
   undefined1 auStackY_1578 [32];
   int local_1520;
   longlong local_1500;
@@ -2060,89 +2054,89 @@ int __cdecl SND_SubmixUpdateBuffers(float param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x477,
                        ASSERT_TYPE_ASSERT,"(groupCountActual <= 128)","%s");
   }
-  uVar22 = uVar2 & 0x80000007;
-  if ((int)uVar22 < 0) {
-    uVar22 = (uVar22 - 1 | 0xfffffff8) + 1;
+  uVar21 = uVar2 & 0x80000007;
+  if ((int)uVar21 < 0) {
+    uVar21 = (uVar21 - 1 | 0xfffffff8) + 1;
   }
-  lVar33 = 8;
-  uVar22 = 8 - uVar22 & 0x80000007;
-  if ((int)uVar22 < 0) {
-    uVar22 = (uVar22 - 1 | 0xfffffff8) + 1;
+  lVar32 = 8;
+  uVar21 = 8 - uVar21 & 0x80000007;
+  if ((int)uVar21 < 0) {
+    uVar21 = (uVar21 - 1 | 0xfffffff8) + 1;
   }
-  uVar22 = uVar22 + uVar2;
-  uVar30 = (ulonglong)uVar22;
-  if ((uVar22 & 7) != 0) {
+  uVar21 = uVar21 + uVar2;
+  uVar29 = (ulonglong)uVar21;
+  if ((uVar21 & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x47a,
                        ASSERT_TYPE_ASSERT,"((groupCount & 7) == 0)","%s");
   }
-  if (0x80 < (int)uVar22) {
+  if (0x80 < (int)uVar21) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x47b,
                        ASSERT_TYPE_ASSERT,"(groupCount <= 128)","%s");
   }
-  fVar42 = 1.0;
-  fVar41 = 0.0;
-  pfVar26 = local_cc0;
-  for (uVar29 = (ulonglong)uVar22; uVar29 != 0; uVar29 = uVar29 - 1) {
-    *pfVar26 = 1.0;
-    pfVar26 = pfVar26 + 1;
+  rangeMax = 1.0;
+  rangeMin = 0.0;
+  pfVar25 = local_cc0;
+  for (uVar28 = (ulonglong)uVar21; uVar28 != 0; uVar28 = uVar28 - 1) {
+    *pfVar25 = 1.0;
+    pfVar25 = pfVar25 + 1;
   }
-  pfVar26 = local_ac0;
-  for (uVar29 = (ulonglong)uVar22; uVar29 != 0; uVar29 = uVar29 - 1) {
-    *pfVar26 = 0.0;
-    pfVar26 = pfVar26 + 1;
+  pfVar25 = local_ac0;
+  for (uVar28 = (ulonglong)uVar21; uVar28 != 0; uVar28 = uVar28 - 1) {
+    *pfVar25 = 0.0;
+    pfVar25 = pfVar25 + 1;
   }
-  pfVar26 = local_8c0;
-  for (uVar29 = (ulonglong)uVar22; uVar29 != 0; uVar29 = uVar29 - 1) {
-    *pfVar26 = 1.0;
-    pfVar26 = pfVar26 + 1;
+  pfVar25 = local_8c0;
+  for (uVar28 = (ulonglong)uVar21; uVar28 != 0; uVar28 = uVar28 - 1) {
+    *pfVar25 = 1.0;
+    pfVar25 = pfVar25 + 1;
   }
-  pfVar26 = local_6c0;
-  for (; uVar30 != 0; uVar30 = uVar30 - 1) {
-    *pfVar26 = 0.0;
-    pfVar26 = pfVar26 + 1;
+  pfVar25 = local_6c0;
+  for (; uVar29 != 0; uVar29 = uVar29 - 1) {
+    *pfVar25 = 0.0;
+    pfVar25 = pfVar25 + 1;
   }
-  pfVar26 = local_10c0;
-  for (uVar30 = (ulonglong)uVar22; uVar30 != 0; uVar30 = uVar30 - 1) {
-    *pfVar26 = 1.0;
-    pfVar26 = pfVar26 + 1;
+  pfVar25 = local_10c0;
+  for (uVar29 = (ulonglong)uVar21; uVar29 != 0; uVar29 = uVar29 - 1) {
+    *pfVar25 = 1.0;
+    pfVar25 = pfVar25 + 1;
   }
-  pfVar26 = local_ec0;
-  for (uVar30 = (ulonglong)uVar22; uVar30 != 0; uVar30 = uVar30 - 1) {
-    *pfVar26 = 0.0;
-    pfVar26 = pfVar26 + 1;
+  pfVar25 = local_ec0;
+  for (uVar29 = (ulonglong)uVar21; uVar29 != 0; uVar29 = uVar29 - 1) {
+    *pfVar25 = 0.0;
+    pfVar25 = pfVar25 + 1;
   }
-  pfVar26 = local_14c0;
-  for (uVar30 = (ulonglong)uVar22; uVar30 != 0; uVar30 = uVar30 - 1) {
-    *pfVar26 = 0.0;
-    pfVar26 = pfVar26 + 1;
+  pfVar25 = local_14c0;
+  for (uVar29 = (ulonglong)uVar21; uVar29 != 0; uVar29 = uVar29 - 1) {
+    *pfVar25 = 0.0;
+    pfVar25 = pfVar25 + 1;
   }
   memset(local_12c0,0,0x200);
-  puVar23 = s_sndSubmix.focusConeId;
+  puVar22 = s_sndSubmix.focusConeId;
   do {
-    puVar23[0] = 0;
-    puVar23[1] = 0;
-    puVar23[2] = 0;
-    puVar23[3] = 0;
-    puVar23[4] = 0;
-    puVar23[5] = 0;
-    puVar23[6] = 0;
-    puVar23[7] = 0;
-    puVar23[8] = 0;
-    puVar23[9] = 0;
-    puVar23[10] = 0;
-    puVar23[0xb] = 0;
-    puVar23[0xc] = 0;
-    puVar23[0xd] = 0;
-    puVar23[0xe] = 0;
-    puVar23[0xf] = 0;
-    lVar33 = lVar33 + -1;
-    puVar23 = puVar23 + 0x10;
-  } while (lVar33 != 0);
+    puVar22[0] = 0;
+    puVar22[1] = 0;
+    puVar22[2] = 0;
+    puVar22[3] = 0;
+    puVar22[4] = 0;
+    puVar22[5] = 0;
+    puVar22[6] = 0;
+    puVar22[7] = 0;
+    puVar22[8] = 0;
+    puVar22[9] = 0;
+    puVar22[10] = 0;
+    puVar22[0xb] = 0;
+    puVar22[0xc] = 0;
+    puVar22[0xd] = 0;
+    puVar22[0xe] = 0;
+    puVar22[0xf] = 0;
+    lVar32 = lVar32 + -1;
+    puVar22 = puVar22 + 0x10;
+  } while (lVar32 != 0);
   local_1520 = 0;
   if (0 < s_sndSubmix.unique_count) {
-    fVar43 = 1000000.2;
+    fVar40 = 1000000.2;
     local_1500 = 0;
     do {
       if (s_sndSubmix.uniques[local_1500].id != 0) {
@@ -2152,10 +2146,10 @@ int __cdecl SND_SubmixUpdateBuffers(float param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x4a4,
                              ASSERT_TYPE_ASSERT,"(submixDef)","%s");
         }
-        lVar33 = 0;
+        lVar32 = 0;
         do {
-          fVar36 = *(float *)(lVar33 + (longlong)pSVar4->attenuation);
-          if ((fVar36 < fVar41) || (fVar43 < fVar36)) {
+          fVar35 = *(float *)(lVar32 + (longlong)pSVar4->attenuation);
+          if ((fVar35 < rangeMin) || (fVar40 < fVar35)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0xb0,
                                ASSERT_TYPE_ASSERT,
@@ -2164,393 +2158,393 @@ int __cdecl SND_SubmixUpdateBuffers(float param_1)
                                "val not in [SND_dBToLinear(SND_SUBMIX_ATTENUATION_MAX_DB), SND_dBToLinear( SND_SUBMIX_AMPLIFICATION_MAX_DB )]\n\t%g not in [%g, %g]"
                               );
           }
-          lVar33 = lVar33 + 4;
-        } while (lVar33 < 0x200);
-        lVar33 = 0;
+          lVar32 = lVar32 + 4;
+        } while (lVar32 < 0x200);
+        lVar32 = 0;
         do {
-          puVar23 = pSVar4->focusCone;
-          if ((*(int *)(lVar33 + (longlong)puVar23) != 0) &&
-             (fVar36 = *(float *)(lVar33 + (longlong)pSVar4->focusAmount),
-             *(float *)((longlong)local_12c0 + lVar33) < fVar36)) {
-            *(int *)((longlong)s_sndSubmix.focusConeId + lVar33) =
-                 *(int *)(lVar33 + (longlong)puVar23);
-            puVar23 = pSVar4->focusCone;
-            *(float *)((longlong)local_12c0 + lVar33) = fVar36;
+          puVar22 = pSVar4->focusCone;
+          if ((*(int *)(lVar32 + (longlong)puVar22) != 0) &&
+             (fVar35 = *(float *)(lVar32 + (longlong)pSVar4->focusAmount),
+             *(float *)((longlong)local_12c0 + lVar32) < fVar35)) {
+            *(int *)((longlong)s_sndSubmix.focusConeId + lVar32) =
+                 *(int *)(lVar32 + (longlong)puVar22);
+            puVar22 = pSVar4->focusCone;
+            *(float *)((longlong)local_12c0 + lVar32) = fVar35;
           }
-          iVar3 = *(int *)((longlong)puVar23 + lVar33 + 4);
+          iVar3 = *(int *)((longlong)puVar22 + lVar32 + 4);
           if ((iVar3 != 0) &&
-             (fVar36 = *(float *)(lVar33 + 4 + (longlong)pSVar4->focusAmount),
-             *(float *)((longlong)local_12c0 + lVar33 + 4) < fVar36)) {
-            *(int *)((longlong)s_sndSubmix.focusConeId + lVar33 + 4) = iVar3;
-            puVar23 = pSVar4->focusCone;
-            *(float *)((longlong)local_12c0 + lVar33 + 4) = fVar36;
+             (fVar35 = *(float *)(lVar32 + 4 + (longlong)pSVar4->focusAmount),
+             *(float *)((longlong)local_12c0 + lVar32 + 4) < fVar35)) {
+            *(int *)((longlong)s_sndSubmix.focusConeId + lVar32 + 4) = iVar3;
+            puVar22 = pSVar4->focusCone;
+            *(float *)((longlong)local_12c0 + lVar32 + 4) = fVar35;
           }
-          iVar3 = *(int *)((longlong)puVar23 + lVar33 + 8);
+          iVar3 = *(int *)((longlong)puVar22 + lVar32 + 8);
           if ((iVar3 != 0) &&
-             (fVar36 = *(float *)(lVar33 + 8 + (longlong)pSVar4->focusAmount),
-             *(float *)((longlong)local_12c0 + lVar33 + 8) < fVar36)) {
-            *(int *)((longlong)s_sndSubmix.focusConeId + lVar33 + 8) = iVar3;
-            puVar23 = pSVar4->focusCone;
-            *(float *)((longlong)local_12c0 + lVar33 + 8) = fVar36;
+             (fVar35 = *(float *)(lVar32 + 8 + (longlong)pSVar4->focusAmount),
+             *(float *)((longlong)local_12c0 + lVar32 + 8) < fVar35)) {
+            *(int *)((longlong)s_sndSubmix.focusConeId + lVar32 + 8) = iVar3;
+            puVar22 = pSVar4->focusCone;
+            *(float *)((longlong)local_12c0 + lVar32 + 8) = fVar35;
           }
-          iVar3 = *(int *)((longlong)puVar23 + lVar33 + 0xc);
+          iVar3 = *(int *)((longlong)puVar22 + lVar32 + 0xc);
           if ((iVar3 != 0) &&
-             (fVar36 = *(float *)(lVar33 + 0xc + (longlong)pSVar4->focusAmount),
-             *(float *)((longlong)local_12c0 + lVar33 + 0xc) < fVar36)) {
-            *(int *)((longlong)s_sndSubmix.focusConeId + lVar33 + 0xc) = iVar3;
-            puVar23 = pSVar4->focusCone;
-            *(float *)((longlong)local_12c0 + lVar33 + 0xc) = fVar36;
+             (fVar35 = *(float *)(lVar32 + 0xc + (longlong)pSVar4->focusAmount),
+             *(float *)((longlong)local_12c0 + lVar32 + 0xc) < fVar35)) {
+            *(int *)((longlong)s_sndSubmix.focusConeId + lVar32 + 0xc) = iVar3;
+            puVar22 = pSVar4->focusCone;
+            *(float *)((longlong)local_12c0 + lVar32 + 0xc) = fVar35;
           }
-          iVar3 = *(int *)((longlong)puVar23 + lVar33 + 0x10);
+          iVar3 = *(int *)((longlong)puVar22 + lVar32 + 0x10);
           if ((iVar3 != 0) &&
-             (fVar36 = *(float *)(lVar33 + 0x10 + (longlong)pSVar4->focusAmount),
-             *(float *)((longlong)local_12c0 + lVar33 + 0x10) < fVar36)) {
-            *(int *)((longlong)s_sndSubmix.focusConeId + lVar33 + 0x10) = iVar3;
-            puVar23 = pSVar4->focusCone;
-            *(float *)((longlong)local_12c0 + lVar33 + 0x10) = fVar36;
+             (fVar35 = *(float *)(lVar32 + 0x10 + (longlong)pSVar4->focusAmount),
+             *(float *)((longlong)local_12c0 + lVar32 + 0x10) < fVar35)) {
+            *(int *)((longlong)s_sndSubmix.focusConeId + lVar32 + 0x10) = iVar3;
+            puVar22 = pSVar4->focusCone;
+            *(float *)((longlong)local_12c0 + lVar32 + 0x10) = fVar35;
           }
-          iVar3 = *(int *)((longlong)puVar23 + lVar33 + 0x14);
+          iVar3 = *(int *)((longlong)puVar22 + lVar32 + 0x14);
           if ((iVar3 != 0) &&
-             (fVar36 = *(float *)(lVar33 + 0x14 + (longlong)pSVar4->focusAmount),
-             *(float *)((longlong)local_12c0 + lVar33 + 0x14) < fVar36)) {
-            *(int *)((longlong)s_sndSubmix.focusConeId + lVar33 + 0x14) = iVar3;
-            puVar23 = pSVar4->focusCone;
-            *(float *)((longlong)local_12c0 + lVar33 + 0x14) = fVar36;
+             (fVar35 = *(float *)(lVar32 + 0x14 + (longlong)pSVar4->focusAmount),
+             *(float *)((longlong)local_12c0 + lVar32 + 0x14) < fVar35)) {
+            *(int *)((longlong)s_sndSubmix.focusConeId + lVar32 + 0x14) = iVar3;
+            puVar22 = pSVar4->focusCone;
+            *(float *)((longlong)local_12c0 + lVar32 + 0x14) = fVar35;
           }
-          iVar3 = *(int *)((longlong)puVar23 + lVar33 + 0x18);
+          iVar3 = *(int *)((longlong)puVar22 + lVar32 + 0x18);
           if ((iVar3 != 0) &&
-             (fVar36 = *(float *)(lVar33 + 0x18 + (longlong)pSVar4->focusAmount),
-             *(float *)((longlong)local_12c0 + lVar33 + 0x18) < fVar36)) {
-            *(int *)((longlong)s_sndSubmix.focusConeId + lVar33 + 0x18) = iVar3;
-            puVar23 = pSVar4->focusCone;
-            *(float *)((longlong)local_12c0 + lVar33 + 0x18) = fVar36;
+             (fVar35 = *(float *)(lVar32 + 0x18 + (longlong)pSVar4->focusAmount),
+             *(float *)((longlong)local_12c0 + lVar32 + 0x18) < fVar35)) {
+            *(int *)((longlong)s_sndSubmix.focusConeId + lVar32 + 0x18) = iVar3;
+            puVar22 = pSVar4->focusCone;
+            *(float *)((longlong)local_12c0 + lVar32 + 0x18) = fVar35;
           }
-          iVar3 = *(int *)((longlong)puVar23 + lVar33 + 0x1c);
+          iVar3 = *(int *)((longlong)puVar22 + lVar32 + 0x1c);
           if ((iVar3 != 0) &&
-             (fVar36 = *(float *)(lVar33 + 0x1c + (longlong)pSVar4->focusAmount),
-             *(float *)((longlong)local_12c0 + lVar33 + 0x1c) < fVar36)) {
-            *(int *)((longlong)s_sndSubmix.focusConeId + lVar33 + 0x1c) = iVar3;
-            puVar23 = pSVar4->focusCone;
-            *(float *)((longlong)local_12c0 + lVar33 + 0x1c) = fVar36;
+             (fVar35 = *(float *)(lVar32 + 0x1c + (longlong)pSVar4->focusAmount),
+             *(float *)((longlong)local_12c0 + lVar32 + 0x1c) < fVar35)) {
+            *(int *)((longlong)s_sndSubmix.focusConeId + lVar32 + 0x1c) = iVar3;
+            puVar22 = pSVar4->focusCone;
+            *(float *)((longlong)local_12c0 + lVar32 + 0x1c) = fVar35;
           }
-          iVar3 = *(int *)((longlong)puVar23 + lVar33 + 0x20);
+          iVar3 = *(int *)((longlong)puVar22 + lVar32 + 0x20);
           if ((iVar3 != 0) &&
-             (fVar36 = *(float *)(lVar33 + 0x20 + (longlong)pSVar4->focusAmount),
-             *(float *)((longlong)local_12c0 + lVar33 + 0x20) < fVar36)) {
-            *(int *)((longlong)s_sndSubmix.focusConeId + lVar33 + 0x20) = iVar3;
-            puVar23 = pSVar4->focusCone;
-            *(float *)((longlong)local_12c0 + lVar33 + 0x20) = fVar36;
+             (fVar35 = *(float *)(lVar32 + 0x20 + (longlong)pSVar4->focusAmount),
+             *(float *)((longlong)local_12c0 + lVar32 + 0x20) < fVar35)) {
+            *(int *)((longlong)s_sndSubmix.focusConeId + lVar32 + 0x20) = iVar3;
+            puVar22 = pSVar4->focusCone;
+            *(float *)((longlong)local_12c0 + lVar32 + 0x20) = fVar35;
           }
-          iVar3 = *(int *)((longlong)puVar23 + lVar33 + 0x24);
+          iVar3 = *(int *)((longlong)puVar22 + lVar32 + 0x24);
           if ((iVar3 != 0) &&
-             (fVar36 = *(float *)(lVar33 + 0x24 + (longlong)pSVar4->focusAmount),
-             *(float *)((longlong)local_12c0 + lVar33 + 0x24) < fVar36)) {
-            *(int *)((longlong)s_sndSubmix.focusConeId + lVar33 + 0x24) = iVar3;
-            puVar23 = pSVar4->focusCone;
-            *(float *)((longlong)local_12c0 + lVar33 + 0x24) = fVar36;
+             (fVar35 = *(float *)(lVar32 + 0x24 + (longlong)pSVar4->focusAmount),
+             *(float *)((longlong)local_12c0 + lVar32 + 0x24) < fVar35)) {
+            *(int *)((longlong)s_sndSubmix.focusConeId + lVar32 + 0x24) = iVar3;
+            puVar22 = pSVar4->focusCone;
+            *(float *)((longlong)local_12c0 + lVar32 + 0x24) = fVar35;
           }
-          iVar3 = *(int *)((longlong)puVar23 + lVar33 + 0x28);
+          iVar3 = *(int *)((longlong)puVar22 + lVar32 + 0x28);
           if ((iVar3 != 0) &&
-             (fVar36 = *(float *)(lVar33 + 0x28 + (longlong)pSVar4->focusAmount),
-             *(float *)((longlong)local_12c0 + lVar33 + 0x28) < fVar36)) {
-            *(int *)((longlong)s_sndSubmix.focusConeId + lVar33 + 0x28) = iVar3;
-            puVar23 = pSVar4->focusCone;
-            *(float *)((longlong)local_12c0 + lVar33 + 0x28) = fVar36;
+             (fVar35 = *(float *)(lVar32 + 0x28 + (longlong)pSVar4->focusAmount),
+             *(float *)((longlong)local_12c0 + lVar32 + 0x28) < fVar35)) {
+            *(int *)((longlong)s_sndSubmix.focusConeId + lVar32 + 0x28) = iVar3;
+            puVar22 = pSVar4->focusCone;
+            *(float *)((longlong)local_12c0 + lVar32 + 0x28) = fVar35;
           }
-          iVar3 = *(int *)((longlong)puVar23 + lVar33 + 0x2c);
+          iVar3 = *(int *)((longlong)puVar22 + lVar32 + 0x2c);
           if ((iVar3 != 0) &&
-             (fVar36 = *(float *)(lVar33 + 0x2c + (longlong)pSVar4->focusAmount),
-             *(float *)((longlong)local_12c0 + lVar33 + 0x2c) < fVar36)) {
-            *(int *)((longlong)s_sndSubmix.focusConeId + lVar33 + 0x2c) = iVar3;
-            puVar23 = pSVar4->focusCone;
-            *(float *)((longlong)local_12c0 + lVar33 + 0x2c) = fVar36;
+             (fVar35 = *(float *)(lVar32 + 0x2c + (longlong)pSVar4->focusAmount),
+             *(float *)((longlong)local_12c0 + lVar32 + 0x2c) < fVar35)) {
+            *(int *)((longlong)s_sndSubmix.focusConeId + lVar32 + 0x2c) = iVar3;
+            puVar22 = pSVar4->focusCone;
+            *(float *)((longlong)local_12c0 + lVar32 + 0x2c) = fVar35;
           }
-          iVar3 = *(int *)((longlong)puVar23 + lVar33 + 0x30);
+          iVar3 = *(int *)((longlong)puVar22 + lVar32 + 0x30);
           if ((iVar3 != 0) &&
-             (fVar36 = *(float *)(lVar33 + 0x30 + (longlong)pSVar4->focusAmount),
-             *(float *)((longlong)local_12c0 + lVar33 + 0x30) < fVar36)) {
-            *(int *)((longlong)s_sndSubmix.focusConeId + lVar33 + 0x30) = iVar3;
-            puVar23 = pSVar4->focusCone;
-            *(float *)((longlong)local_12c0 + lVar33 + 0x30) = fVar36;
+             (fVar35 = *(float *)(lVar32 + 0x30 + (longlong)pSVar4->focusAmount),
+             *(float *)((longlong)local_12c0 + lVar32 + 0x30) < fVar35)) {
+            *(int *)((longlong)s_sndSubmix.focusConeId + lVar32 + 0x30) = iVar3;
+            puVar22 = pSVar4->focusCone;
+            *(float *)((longlong)local_12c0 + lVar32 + 0x30) = fVar35;
           }
-          iVar3 = *(int *)((longlong)puVar23 + lVar33 + 0x34);
+          iVar3 = *(int *)((longlong)puVar22 + lVar32 + 0x34);
           if ((iVar3 != 0) &&
-             (fVar36 = *(float *)(lVar33 + 0x34 + (longlong)pSVar4->focusAmount),
-             *(float *)((longlong)local_12c0 + lVar33 + 0x34) < fVar36)) {
-            *(int *)((longlong)s_sndSubmix.focusConeId + lVar33 + 0x34) = iVar3;
-            puVar23 = pSVar4->focusCone;
-            *(float *)((longlong)local_12c0 + lVar33 + 0x34) = fVar36;
+             (fVar35 = *(float *)(lVar32 + 0x34 + (longlong)pSVar4->focusAmount),
+             *(float *)((longlong)local_12c0 + lVar32 + 0x34) < fVar35)) {
+            *(int *)((longlong)s_sndSubmix.focusConeId + lVar32 + 0x34) = iVar3;
+            puVar22 = pSVar4->focusCone;
+            *(float *)((longlong)local_12c0 + lVar32 + 0x34) = fVar35;
           }
-          iVar3 = *(int *)((longlong)puVar23 + lVar33 + 0x38);
+          iVar3 = *(int *)((longlong)puVar22 + lVar32 + 0x38);
           if ((iVar3 != 0) &&
-             (fVar36 = *(float *)(lVar33 + 0x38 + (longlong)pSVar4->focusAmount),
-             *(float *)((longlong)local_12c0 + lVar33 + 0x38) < fVar36)) {
-            *(int *)((longlong)s_sndSubmix.focusConeId + lVar33 + 0x38) = iVar3;
-            puVar23 = pSVar4->focusCone;
-            *(float *)((longlong)local_12c0 + lVar33 + 0x38) = fVar36;
+             (fVar35 = *(float *)(lVar32 + 0x38 + (longlong)pSVar4->focusAmount),
+             *(float *)((longlong)local_12c0 + lVar32 + 0x38) < fVar35)) {
+            *(int *)((longlong)s_sndSubmix.focusConeId + lVar32 + 0x38) = iVar3;
+            puVar22 = pSVar4->focusCone;
+            *(float *)((longlong)local_12c0 + lVar32 + 0x38) = fVar35;
           }
-          iVar3 = *(int *)((longlong)puVar23 + lVar33 + 0x3c);
+          iVar3 = *(int *)((longlong)puVar22 + lVar32 + 0x3c);
           if ((iVar3 != 0) &&
-             (fVar36 = *(float *)(lVar33 + 0x3c + (longlong)pSVar4->focusAmount),
-             *(float *)((longlong)local_12c0 + lVar33 + 0x3c) < fVar36)) {
-            *(float *)((longlong)local_12c0 + lVar33 + 0x3c) = fVar36;
-            *(int *)((longlong)s_sndSubmix.focusConeId + lVar33 + 0x3c) = iVar3;
+             (fVar35 = *(float *)(lVar32 + 0x3c + (longlong)pSVar4->focusAmount),
+             *(float *)((longlong)local_12c0 + lVar32 + 0x3c) < fVar35)) {
+            *(float *)((longlong)local_12c0 + lVar32 + 0x3c) = fVar35;
+            *(int *)((longlong)s_sndSubmix.focusConeId + lVar32 + 0x3c) = iVar3;
           }
-          lVar33 = lVar33 + 0x40;
-        } while (lVar33 < 0x200);
-        fVar36 = s_sndSubmix.uniques[local_1500].effect;
-        auVar40 = ZEXT464((uint)fVar36);
-        pfVar26 = pSVar4->hpf;
-        pfVar31 = pSVar4->lpf;
-        pfVar5 = pSVar4->focusAmount;
-        if (((uint)fVar36 & 0x7f800000) == 0x7f800000) {
+          lVar32 = lVar32 + 0x40;
+        } while (lVar32 < 0x200);
+        fVar35 = s_sndSubmix.uniques[local_1500].effect;
+        auVar39 = ZEXT464((uint)fVar35);
+        pfVar25 = pSVar4->hpf;
+        pfVar30 = pSVar4->lpf;
+        in2 = pSVar4->focusAmount;
+        if (((uint)fVar35 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x4b8,
                              ASSERT_TYPE_ASSERT,"(!IS_NAN(effect))","%s");
         }
-        SND_DspSub(uVar22,local_10c0,pSVar4->attenuation,local_14c0);
-        auVar6 = vshufps_avx(auVar40._0_16_,auVar40._0_16_,0);
-        uVar35 = uVar22 >> 3;
-        fVar36 = auVar6._0_4_;
-        fVar37 = auVar6._4_4_;
-        fVar38 = auVar6._8_4_;
-        fVar39 = auVar6._12_4_;
-        if (uVar35 != 0) {
-          uVar30 = (ulonglong)uVar35;
+        SND_DspSub(uVar21,local_10c0,pSVar4->attenuation,local_14c0);
+        auVar5 = vshufps_avx(auVar39._0_16_,auVar39._0_16_,0);
+        uVar34 = uVar21 >> 3;
+        fVar35 = auVar5._0_4_;
+        fVar36 = auVar5._4_4_;
+        fVar37 = auVar5._8_4_;
+        fVar38 = auVar5._12_4_;
+        if (uVar34 != 0) {
+          uVar29 = (ulonglong)uVar34;
+          pfVar24 = local_14c0;
+          pfVar23 = local_14c0;
+          do {
+            fVar7 = *pfVar24;
+            fVar8 = pfVar24[1];
+            fVar9 = pfVar24[2];
+            fVar10 = pfVar24[3];
+            fVar11 = pfVar24[4];
+            fVar12 = pfVar24[5];
+            fVar13 = pfVar24[6];
+            fVar14 = pfVar24[7];
+            pfVar24 = pfVar24 + 8;
+            *pfVar23 = fVar35 * fVar7;
+            pfVar23[1] = fVar36 * fVar8;
+            pfVar23[2] = fVar37 * fVar9;
+            pfVar23[3] = fVar38 * fVar10;
+            pfVar23[4] = fVar35 * fVar11;
+            pfVar23[5] = fVar36 * fVar12;
+            pfVar23[6] = fVar37 * fVar13;
+            pfVar23[7] = fVar38 * fVar14;
+            uVar29 = uVar29 - 1;
+            pfVar23 = pfVar23 + 8;
+          } while (uVar29 != 0);
+        }
+        if (uVar34 != 0) {
+          uVar29 = (ulonglong)uVar34;
+          lVar32 = 0;
+          pauVar31 = (undefined1 (*) [32])local_14c0;
+          do {
+            auVar6 = vsubps_avx(*(undefined1 (*) [32])((longlong)local_10c0 + lVar32),
+                                *(undefined1 (*) [32])((longlong)local_14c0 + lVar32));
+            lVar32 = lVar32 + 0x20;
+            *pauVar31 = auVar6;
+            uVar29 = uVar29 - 1;
+            pauVar31 = pauVar31 + 1;
+          } while (uVar29 != 0);
+        }
+        if (uVar21 >> 3 != 0) {
+          uVar29 = (ulonglong)uVar34;
+          lVar32 = 0;
+          pfVar24 = local_cc0;
+          do {
+            pfVar23 = (float *)((longlong)local_14c0 + lVar32);
+            fVar7 = *(float *)((longlong)local_14c0 + lVar32 + 4);
+            fVar8 = *(float *)((longlong)local_14c0 + lVar32 + 8);
+            fVar9 = *(float *)((longlong)local_14c0 + lVar32 + 0xc);
+            fVar10 = *(float *)((longlong)local_14c0 + lVar32 + 0x10);
+            fVar11 = *(float *)((longlong)local_14c0 + lVar32 + 0x14);
+            fVar12 = *(float *)((longlong)local_14c0 + lVar32 + 0x18);
+            fVar13 = *(float *)((longlong)local_14c0 + lVar32 + 0x1c);
+            pfVar1 = (float *)((longlong)local_cc0 + lVar32);
+            fVar14 = *(float *)((longlong)local_cc0 + lVar32 + 4);
+            fVar15 = *(float *)((longlong)local_cc0 + lVar32 + 8);
+            fVar16 = *(float *)((longlong)local_cc0 + lVar32 + 0xc);
+            fVar17 = *(float *)((longlong)local_cc0 + lVar32 + 0x10);
+            fVar18 = *(float *)((longlong)local_cc0 + lVar32 + 0x14);
+            fVar19 = *(float *)((longlong)local_cc0 + lVar32 + 0x18);
+            fVar20 = *(float *)((longlong)local_cc0 + lVar32 + 0x1c);
+            lVar32 = lVar32 + 0x20;
+            *pfVar24 = *pfVar23 * *pfVar1;
+            pfVar24[1] = fVar7 * fVar14;
+            pfVar24[2] = fVar8 * fVar15;
+            pfVar24[3] = fVar9 * fVar16;
+            pfVar24[4] = fVar10 * fVar17;
+            pfVar24[5] = fVar11 * fVar18;
+            pfVar24[6] = fVar12 * fVar19;
+            pfVar24[7] = fVar13 * fVar20;
+            uVar29 = uVar29 - 1;
+            pfVar24 = pfVar24 + 8;
+          } while (uVar29 != 0);
+        }
+        SND_DspSub(uVar21,local_ec0,pfVar25,local_14c0);
+        if (uVar34 != 0) {
+          uVar29 = (ulonglong)uVar34;
           pfVar25 = local_14c0;
           pfVar24 = local_14c0;
           do {
-            fVar8 = *pfVar25;
-            fVar9 = pfVar25[1];
-            fVar10 = pfVar25[2];
-            fVar11 = pfVar25[3];
-            fVar12 = pfVar25[4];
-            fVar13 = pfVar25[5];
-            fVar14 = pfVar25[6];
-            fVar15 = pfVar25[7];
+            fVar7 = *pfVar25;
+            fVar8 = pfVar25[1];
+            fVar9 = pfVar25[2];
+            fVar10 = pfVar25[3];
+            fVar11 = pfVar25[4];
+            fVar12 = pfVar25[5];
+            fVar13 = pfVar25[6];
+            fVar14 = pfVar25[7];
             pfVar25 = pfVar25 + 8;
-            *pfVar24 = fVar36 * fVar8;
-            pfVar24[1] = fVar37 * fVar9;
-            pfVar24[2] = fVar38 * fVar10;
-            pfVar24[3] = fVar39 * fVar11;
-            pfVar24[4] = fVar36 * fVar12;
-            pfVar24[5] = fVar37 * fVar13;
-            pfVar24[6] = fVar38 * fVar14;
-            pfVar24[7] = fVar39 * fVar15;
-            uVar30 = uVar30 - 1;
+            *pfVar24 = fVar35 * fVar7;
+            pfVar24[1] = fVar36 * fVar8;
+            pfVar24[2] = fVar37 * fVar9;
+            pfVar24[3] = fVar38 * fVar10;
+            pfVar24[4] = fVar35 * fVar11;
+            pfVar24[5] = fVar36 * fVar12;
+            pfVar24[6] = fVar37 * fVar13;
+            pfVar24[7] = fVar38 * fVar14;
+            uVar29 = uVar29 - 1;
             pfVar24 = pfVar24 + 8;
-          } while (uVar30 != 0);
+          } while (uVar29 != 0);
         }
-        if (uVar35 != 0) {
-          uVar30 = (ulonglong)uVar35;
-          lVar33 = 0;
-          pauVar32 = (undefined1 (*) [32])local_14c0;
+        if (uVar21 >> 3 != 0) {
+          uVar29 = (ulonglong)uVar34;
+          lVar32 = 0;
+          pauVar31 = (undefined1 (*) [32])local_14c0;
           do {
-            auVar7 = vsubps_avx(*(undefined1 (*) [32])((longlong)local_10c0 + lVar33),
-                                *(undefined1 (*) [32])((longlong)local_14c0 + lVar33));
-            lVar33 = lVar33 + 0x20;
-            *pauVar32 = auVar7;
-            uVar30 = uVar30 - 1;
-            pauVar32 = pauVar32 + 1;
-          } while (uVar30 != 0);
+            auVar6 = vsubps_avx(*(undefined1 (*) [32])((longlong)local_ec0 + lVar32),
+                                *(undefined1 (*) [32])((longlong)local_14c0 + lVar32));
+            lVar32 = lVar32 + 0x20;
+            *pauVar31 = auVar6;
+            uVar29 = uVar29 - 1;
+            pauVar31 = pauVar31 + 1;
+          } while (uVar29 != 0);
         }
-        if (uVar22 >> 3 != 0) {
-          uVar30 = (ulonglong)uVar35;
-          lVar33 = 0;
-          pfVar25 = local_cc0;
+        if (uVar34 != 0) {
+          uVar29 = (ulonglong)uVar34;
+          lVar32 = 0;
+          pauVar31 = (undefined1 (*) [32])local_ac0;
           do {
-            pfVar24 = (float *)((longlong)local_14c0 + lVar33);
-            fVar8 = *(float *)((longlong)local_14c0 + lVar33 + 4);
-            fVar9 = *(float *)((longlong)local_14c0 + lVar33 + 8);
-            fVar10 = *(float *)((longlong)local_14c0 + lVar33 + 0xc);
-            fVar11 = *(float *)((longlong)local_14c0 + lVar33 + 0x10);
-            fVar12 = *(float *)((longlong)local_14c0 + lVar33 + 0x14);
-            fVar13 = *(float *)((longlong)local_14c0 + lVar33 + 0x18);
-            fVar14 = *(float *)((longlong)local_14c0 + lVar33 + 0x1c);
-            pfVar1 = (float *)((longlong)local_cc0 + lVar33);
-            fVar15 = *(float *)((longlong)local_cc0 + lVar33 + 4);
-            fVar16 = *(float *)((longlong)local_cc0 + lVar33 + 8);
-            fVar17 = *(float *)((longlong)local_cc0 + lVar33 + 0xc);
-            fVar18 = *(float *)((longlong)local_cc0 + lVar33 + 0x10);
-            fVar19 = *(float *)((longlong)local_cc0 + lVar33 + 0x14);
-            fVar20 = *(float *)((longlong)local_cc0 + lVar33 + 0x18);
-            fVar21 = *(float *)((longlong)local_cc0 + lVar33 + 0x1c);
-            lVar33 = lVar33 + 0x20;
-            *pfVar25 = *pfVar24 * *pfVar1;
-            pfVar25[1] = fVar8 * fVar15;
-            pfVar25[2] = fVar9 * fVar16;
-            pfVar25[3] = fVar10 * fVar17;
-            pfVar25[4] = fVar11 * fVar18;
-            pfVar25[5] = fVar12 * fVar19;
-            pfVar25[6] = fVar13 * fVar20;
-            pfVar25[7] = fVar14 * fVar21;
-            uVar30 = uVar30 - 1;
-            pfVar25 = pfVar25 + 8;
-          } while (uVar30 != 0);
+            auVar6 = vmaxps_avx(*(undefined1 (*) [32])((longlong)local_ac0 + lVar32),
+                                *(undefined1 (*) [32])((longlong)local_14c0 + lVar32));
+            lVar32 = lVar32 + 0x20;
+            *pauVar31 = auVar6;
+            uVar29 = uVar29 - 1;
+            pauVar31 = pauVar31 + 1;
+          } while (uVar29 != 0);
         }
-        SND_DspSub(uVar22,local_ec0,pfVar26,local_14c0);
-        if (uVar35 != 0) {
-          uVar30 = (ulonglong)uVar35;
-          pfVar26 = local_14c0;
+        uVar29 = (ulonglong)uVar21;
+        SND_DspSub(uVar21,local_10c0,pfVar30,local_14c0);
+        if (uVar21 >> 3 != 0) {
+          uVar28 = (ulonglong)uVar34;
           pfVar25 = local_14c0;
+          pfVar30 = local_14c0;
           do {
-            fVar8 = *pfVar26;
-            fVar9 = pfVar26[1];
-            fVar10 = pfVar26[2];
-            fVar11 = pfVar26[3];
-            fVar12 = pfVar26[4];
-            fVar13 = pfVar26[5];
-            fVar14 = pfVar26[6];
-            fVar15 = pfVar26[7];
-            pfVar26 = pfVar26 + 8;
-            *pfVar25 = fVar36 * fVar8;
-            pfVar25[1] = fVar37 * fVar9;
-            pfVar25[2] = fVar38 * fVar10;
-            pfVar25[3] = fVar39 * fVar11;
-            pfVar25[4] = fVar36 * fVar12;
-            pfVar25[5] = fVar37 * fVar13;
-            pfVar25[6] = fVar38 * fVar14;
-            pfVar25[7] = fVar39 * fVar15;
-            uVar30 = uVar30 - 1;
+            fVar7 = pfVar30[1];
+            fVar8 = pfVar30[2];
+            fVar9 = pfVar30[3];
+            fVar10 = pfVar30[4];
+            fVar11 = pfVar30[5];
+            fVar12 = pfVar30[6];
+            fVar13 = pfVar30[7];
+            *pfVar25 = fVar35 * *pfVar30;
+            pfVar25[1] = fVar36 * fVar7;
+            pfVar25[2] = fVar37 * fVar8;
+            pfVar25[3] = fVar38 * fVar9;
+            pfVar25[4] = fVar35 * fVar10;
+            pfVar25[5] = fVar36 * fVar11;
+            pfVar25[6] = fVar37 * fVar12;
+            pfVar25[7] = fVar38 * fVar13;
+            uVar28 = uVar28 - 1;
             pfVar25 = pfVar25 + 8;
-          } while (uVar30 != 0);
+            pfVar30 = pfVar30 + 8;
+          } while (uVar28 != 0);
         }
-        if (uVar22 >> 3 != 0) {
-          uVar30 = (ulonglong)uVar35;
-          lVar33 = 0;
-          pauVar32 = (undefined1 (*) [32])local_14c0;
+        if (uVar34 != 0) {
+          uVar28 = (ulonglong)uVar34;
+          lVar32 = 0;
+          pauVar31 = (undefined1 (*) [32])local_14c0;
           do {
-            auVar7 = vsubps_avx(*(undefined1 (*) [32])((longlong)local_ec0 + lVar33),
-                                *(undefined1 (*) [32])((longlong)local_14c0 + lVar33));
-            lVar33 = lVar33 + 0x20;
-            *pauVar32 = auVar7;
-            uVar30 = uVar30 - 1;
-            pauVar32 = pauVar32 + 1;
-          } while (uVar30 != 0);
+            auVar6 = vsubps_avx(*(undefined1 (*) [32])((longlong)local_10c0 + lVar32),
+                                *(undefined1 (*) [32])((longlong)local_14c0 + lVar32));
+            lVar32 = lVar32 + 0x20;
+            *pauVar31 = auVar6;
+            uVar28 = uVar28 - 1;
+            pauVar31 = pauVar31 + 1;
+          } while (uVar28 != 0);
         }
-        if (uVar35 != 0) {
-          uVar30 = (ulonglong)uVar35;
-          lVar33 = 0;
-          pauVar32 = (undefined1 (*) [32])local_ac0;
+        if (uVar21 >> 3 != 0) {
+          uVar28 = (ulonglong)uVar34;
+          lVar32 = 0;
+          pauVar31 = (undefined1 (*) [32])local_8c0;
           do {
-            auVar7 = vmaxps_avx(*(undefined1 (*) [32])((longlong)local_ac0 + lVar33),
-                                *(undefined1 (*) [32])((longlong)local_14c0 + lVar33));
-            lVar33 = lVar33 + 0x20;
-            *pauVar32 = auVar7;
-            uVar30 = uVar30 - 1;
-            pauVar32 = pauVar32 + 1;
-          } while (uVar30 != 0);
+            auVar6 = vminps_avx(*(undefined1 (*) [32])((longlong)local_8c0 + lVar32),
+                                *(undefined1 (*) [32])((longlong)local_14c0 + lVar32));
+            lVar32 = lVar32 + 0x20;
+            *pauVar31 = auVar6;
+            uVar28 = uVar28 - 1;
+            pauVar31 = pauVar31 + 1;
+          } while (uVar28 != 0);
         }
-        uVar30 = (ulonglong)uVar22;
-        SND_DspSub(uVar22,local_10c0,pfVar31,local_14c0);
-        if (uVar22 >> 3 != 0) {
-          uVar29 = (ulonglong)uVar35;
-          pfVar26 = local_14c0;
-          pfVar31 = local_14c0;
+        SND_DspSub(uVar21,local_ec0,in2,local_14c0);
+        if (uVar34 != 0) {
+          uVar28 = (ulonglong)uVar34;
+          pfVar25 = local_14c0;
+          pfVar30 = local_14c0;
           do {
-            fVar8 = pfVar31[1];
-            fVar9 = pfVar31[2];
-            fVar10 = pfVar31[3];
-            fVar11 = pfVar31[4];
-            fVar12 = pfVar31[5];
-            fVar13 = pfVar31[6];
-            fVar14 = pfVar31[7];
-            *pfVar26 = fVar36 * *pfVar31;
-            pfVar26[1] = fVar37 * fVar8;
-            pfVar26[2] = fVar38 * fVar9;
-            pfVar26[3] = fVar39 * fVar10;
-            pfVar26[4] = fVar36 * fVar11;
-            pfVar26[5] = fVar37 * fVar12;
-            pfVar26[6] = fVar38 * fVar13;
-            pfVar26[7] = fVar39 * fVar14;
-            uVar29 = uVar29 - 1;
-            pfVar26 = pfVar26 + 8;
-            pfVar31 = pfVar31 + 8;
-          } while (uVar29 != 0);
+            fVar7 = pfVar30[1];
+            fVar8 = pfVar30[2];
+            fVar9 = pfVar30[3];
+            fVar10 = pfVar30[4];
+            fVar11 = pfVar30[5];
+            fVar12 = pfVar30[6];
+            fVar13 = pfVar30[7];
+            *pfVar25 = fVar35 * *pfVar30;
+            pfVar25[1] = fVar36 * fVar7;
+            pfVar25[2] = fVar37 * fVar8;
+            pfVar25[3] = fVar38 * fVar9;
+            pfVar25[4] = fVar35 * fVar10;
+            pfVar25[5] = fVar36 * fVar11;
+            pfVar25[6] = fVar37 * fVar12;
+            pfVar25[7] = fVar38 * fVar13;
+            uVar28 = uVar28 - 1;
+            pfVar25 = pfVar25 + 8;
+            pfVar30 = pfVar30 + 8;
+          } while (uVar28 != 0);
         }
-        if (uVar35 != 0) {
-          uVar29 = (ulonglong)uVar35;
-          lVar33 = 0;
-          pauVar32 = (undefined1 (*) [32])local_14c0;
+        if (uVar21 >> 3 != 0) {
+          uVar28 = (ulonglong)uVar34;
+          lVar32 = 0;
+          pauVar31 = (undefined1 (*) [32])local_14c0;
           do {
-            auVar7 = vsubps_avx(*(undefined1 (*) [32])((longlong)local_10c0 + lVar33),
-                                *(undefined1 (*) [32])((longlong)local_14c0 + lVar33));
-            lVar33 = lVar33 + 0x20;
-            *pauVar32 = auVar7;
-            uVar29 = uVar29 - 1;
-            pauVar32 = pauVar32 + 1;
-          } while (uVar29 != 0);
+            auVar6 = vsubps_avx(*(undefined1 (*) [32])((longlong)local_ec0 + lVar32),
+                                *(undefined1 (*) [32])((longlong)local_14c0 + lVar32));
+            lVar32 = lVar32 + 0x20;
+            *pauVar31 = auVar6;
+            uVar28 = uVar28 - 1;
+            pauVar31 = pauVar31 + 1;
+          } while (uVar28 != 0);
         }
-        if (uVar22 >> 3 != 0) {
-          uVar29 = (ulonglong)uVar35;
-          lVar33 = 0;
-          pauVar32 = (undefined1 (*) [32])local_8c0;
+        lVar32 = 0;
+        if (uVar34 != 0) {
+          uVar28 = (ulonglong)uVar34;
+          lVar26 = 0;
+          pauVar31 = (undefined1 (*) [32])local_6c0;
           do {
-            auVar7 = vminps_avx(*(undefined1 (*) [32])((longlong)local_8c0 + lVar33),
-                                *(undefined1 (*) [32])((longlong)local_14c0 + lVar33));
-            lVar33 = lVar33 + 0x20;
-            *pauVar32 = auVar7;
-            uVar29 = uVar29 - 1;
-            pauVar32 = pauVar32 + 1;
-          } while (uVar29 != 0);
+            auVar6 = vmaxps_avx(*(undefined1 (*) [32])((longlong)local_6c0 + lVar26),
+                                *(undefined1 (*) [32])((longlong)local_14c0 + lVar26));
+            lVar26 = lVar26 + 0x20;
+            *pauVar31 = auVar6;
+            uVar28 = uVar28 - 1;
+            pauVar31 = pauVar31 + 1;
+          } while (uVar28 != 0);
         }
-        SND_DspSub(uVar22,local_ec0,pfVar5,local_14c0);
-        if (uVar35 != 0) {
-          uVar29 = (ulonglong)uVar35;
-          pfVar26 = local_14c0;
-          pfVar31 = local_14c0;
+        if (0 < (int)uVar21) {
           do {
-            fVar8 = pfVar31[1];
-            fVar9 = pfVar31[2];
-            fVar10 = pfVar31[3];
-            fVar11 = pfVar31[4];
-            fVar12 = pfVar31[5];
-            fVar13 = pfVar31[6];
-            fVar14 = pfVar31[7];
-            *pfVar26 = fVar36 * *pfVar31;
-            pfVar26[1] = fVar37 * fVar8;
-            pfVar26[2] = fVar38 * fVar9;
-            pfVar26[3] = fVar39 * fVar10;
-            pfVar26[4] = fVar36 * fVar11;
-            pfVar26[5] = fVar37 * fVar12;
-            pfVar26[6] = fVar38 * fVar13;
-            pfVar26[7] = fVar39 * fVar14;
-            uVar29 = uVar29 - 1;
-            pfVar26 = pfVar26 + 8;
-            pfVar31 = pfVar31 + 8;
-          } while (uVar29 != 0);
-        }
-        if (uVar22 >> 3 != 0) {
-          uVar29 = (ulonglong)uVar35;
-          lVar33 = 0;
-          pauVar32 = (undefined1 (*) [32])local_14c0;
-          do {
-            auVar7 = vsubps_avx(*(undefined1 (*) [32])((longlong)local_ec0 + lVar33),
-                                *(undefined1 (*) [32])((longlong)local_14c0 + lVar33));
-            lVar33 = lVar33 + 0x20;
-            *pauVar32 = auVar7;
-            uVar29 = uVar29 - 1;
-            pauVar32 = pauVar32 + 1;
-          } while (uVar29 != 0);
-        }
-        lVar33 = 0;
-        if (uVar35 != 0) {
-          uVar29 = (ulonglong)uVar35;
-          lVar27 = 0;
-          pauVar32 = (undefined1 (*) [32])local_6c0;
-          do {
-            auVar7 = vmaxps_avx(*(undefined1 (*) [32])((longlong)local_6c0 + lVar27),
-                                *(undefined1 (*) [32])((longlong)local_14c0 + lVar27));
-            lVar27 = lVar27 + 0x20;
-            *pauVar32 = auVar7;
-            uVar29 = uVar29 - 1;
-            pauVar32 = pauVar32 + 1;
-          } while (uVar29 != 0);
-        }
-        if (0 < (int)uVar22) {
-          do {
-            if ((*(float *)((longlong)local_cc0 + lVar33) < SND_SUBMIX_ATTENUATION_MAX) ||
-               (SND_SUBMIX_AMPLIFICATION_MAX < *(float *)((longlong)local_cc0 + lVar33))) {
+            if ((*(float *)((longlong)local_cc0 + lVar32) < SND_SUBMIX_ATTENUATION_MAX) ||
+               (SND_SUBMIX_AMPLIFICATION_MAX < *(float *)((longlong)local_cc0 + lVar32))) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x4c3,
                                  ASSERT_TYPE_ASSERT,
@@ -2559,24 +2553,24 @@ int __cdecl SND_SubmixUpdateBuffers(float param_1)
                                  "vAttenuationTarget[j] not in [SND_SUBMIX_ATTENUATION_MAX, SND_SUBMIX_AMPLIFICATION_MAX]\n\t%g not in [%g, %g]"
                                 );
             }
-            if ((*(float *)((longlong)local_ac0 + lVar33) < fVar41) ||
-               (fVar42 < *(float *)((longlong)local_ac0 + lVar33))) {
+            if ((*(float *)((longlong)local_ac0 + lVar32) < rangeMin) ||
+               (rangeMax < *(float *)((longlong)local_ac0 + lVar32))) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x4c4,
                                  ASSERT_TYPE_ASSERT,
                                  "( 0.0f ) <= ( vHpfFilterTarget[j] ) && ( vHpfFilterTarget[j] ) <= ( 1.0f )"
                                  ,"vHpfFilterTarget[j] not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
             }
-            if ((*(float *)((longlong)local_8c0 + lVar33) < fVar41) ||
-               (fVar42 < *(float *)((longlong)local_8c0 + lVar33))) {
+            if ((*(float *)((longlong)local_8c0 + lVar32) < rangeMin) ||
+               (rangeMax < *(float *)((longlong)local_8c0 + lVar32))) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x4c5,
                                  ASSERT_TYPE_ASSERT,
                                  "( 0.0f ) <= ( vLpfFilterTarget[j] ) && ( vLpfFilterTarget[j] ) <= ( 1.0f )"
                                  ,"vLpfFilterTarget[j] not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
             }
-            if ((*(float *)((longlong)local_6c0 + lVar33) < fVar41) ||
-               (fVar42 < *(float *)((longlong)local_6c0 + lVar33))) {
+            if ((*(float *)((longlong)local_6c0 + lVar32) < rangeMin) ||
+               (rangeMax < *(float *)((longlong)local_6c0 + lVar32))) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x4c6,
                                  ASSERT_TYPE_ASSERT,
@@ -2584,48 +2578,48 @@ int __cdecl SND_SubmixUpdateBuffers(float param_1)
                                  ,"vFocusAmountTarget[j] not in [0.0f, 1.0f]\n\t%g not in [%g, %g]")
               ;
             }
-            lVar33 = lVar33 + 4;
-            uVar30 = uVar30 - 1;
-          } while (uVar30 != 0);
+            lVar32 = lVar32 + 4;
+            uVar29 = uVar29 - 1;
+          } while (uVar29 != 0);
         }
       }
       local_1520 = local_1520 + 1;
       local_1500 = local_1500 + 1;
     } while (local_1520 < s_sndSubmix.unique_count);
   }
-  uVar29 = (ulonglong)uVar22;
-  puVar23 = s_sndSubmix.focusConeId;
-  auVar6 = vminss_avx(ZEXT416((uint)(param_1 * 10.0)),ZEXT416(0x3dcccccd));
-  pfVar26 = local_4c0;
-  for (uVar30 = uVar29; uVar30 != 0; uVar30 = uVar30 - 1) {
-    *pfVar26 = auVar6._0_4_;
-    pfVar26 = pfVar26 + 1;
+  uVar28 = (ulonglong)uVar21;
+  puVar22 = s_sndSubmix.focusConeId;
+  auVar5 = vminss_avx(ZEXT416((uint)(dt * 10.0)),ZEXT416(0x3dcccccd));
+  pfVar25 = local_4c0;
+  for (uVar29 = uVar28; uVar29 != 0; uVar29 = uVar29 - 1) {
+    *pfVar25 = auVar5._0_4_;
+    pfVar25 = pfVar25 + 1;
   }
-  pfVar26 = local_12c0;
-  for (uVar30 = uVar29; uVar30 != 0; uVar30 = uVar30 - 1) {
-    *pfVar26 = -auVar6._0_4_;
-    pfVar26 = pfVar26 + 1;
+  pfVar25 = local_12c0;
+  for (uVar29 = uVar28; uVar29 != 0; uVar29 = uVar29 - 1) {
+    *pfVar25 = -auVar5._0_4_;
+    pfVar25 = pfVar25 + 1;
   }
-  SND_SubmixRateLimit(uVar22,local_4c0,local_12c0,local_cc0,local_2c0,s_sndSubmix.attenuationValue,
+  SND_SubmixRateLimit(uVar21,local_4c0,local_12c0,local_cc0,local_2c0,s_sndSubmix.attenuationValue,
                       SND_SUBMIX_ATTENUATION_MAX,SND_SUBMIX_AMPLIFICATION_MAX);
-  pfVar26 = s_sndSubmix.hpfFilterValue;
-  SND_SubmixRateLimit(uVar22,local_4c0,local_12c0,local_ac0,local_2c0,s_sndSubmix.hpfFilterValue,
-                      fVar41,fVar42);
-  SND_SubmixRateLimit(uVar22,local_4c0,local_12c0,local_8c0,local_2c0,s_sndSubmix.lpfFilterValue,
-                      fVar41,fVar42);
-  SND_SubmixRateLimit(uVar22,local_4c0,local_12c0,local_6c0,local_2c0,s_sndSubmix.focusAmount,fVar41
-                      ,fVar42);
-  ppFVar34 = s_sndSubmix.focusCone;
+  pfVar25 = s_sndSubmix.hpfFilterValue;
+  SND_SubmixRateLimit(uVar21,local_4c0,local_12c0,local_ac0,local_2c0,s_sndSubmix.hpfFilterValue,
+                      rangeMin,rangeMax);
+  SND_SubmixRateLimit(uVar21,local_4c0,local_12c0,local_8c0,local_2c0,s_sndSubmix.lpfFilterValue,
+                      rangeMin,rangeMax);
+  SND_SubmixRateLimit(uVar21,local_4c0,local_12c0,local_6c0,local_2c0,s_sndSubmix.focusAmount,
+                      rangeMin,rangeMax);
+  ppFVar33 = s_sndSubmix.focusCone;
   do {
-    pFVar28 = SND_GetFocusConeById(*puVar23);
-    puVar23 = puVar23 + 1;
-    *ppFVar34 = pFVar28;
-    ppFVar34 = ppFVar34 + 1;
-  } while ((longlong)puVar23 < 0x14eafe760);
-  if (0 < (int)uVar22) {
+    pFVar27 = SND_GetFocusConeById(*puVar22);
+    puVar22 = puVar22 + 1;
+    *ppFVar33 = pFVar27;
+    ppFVar33 = ppFVar33 + 1;
+  } while ((longlong)puVar22 < 0x14eafe760);
+  if (0 < (int)uVar21) {
     do {
-      if ((pfVar26[-0x100] < SND_SUBMIX_ATTENUATION_MAX) ||
-         (SND_SUBMIX_AMPLIFICATION_MAX < pfVar26[-0x100])) {
+      if ((pfVar25[-0x100] < SND_SUBMIX_ATTENUATION_MAX) ||
+         (SND_SUBMIX_AMPLIFICATION_MAX < pfVar25[-0x100])) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x4de,
                            ASSERT_TYPE_ASSERT,
@@ -2634,7 +2628,7 @@ int __cdecl SND_SubmixUpdateBuffers(float param_1)
                            "s_sndSubmix.attenuationValue[i] not in [SND_SUBMIX_ATTENUATION_MAX, SND_SUBMIX_AMPLIFICATION_MAX]\n\t%g not in [%g, %g]"
                           );
       }
-      if ((*pfVar26 < fVar41) || (fVar42 < *pfVar26)) {
+      if ((*pfVar25 < rangeMin) || (rangeMax < *pfVar25)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x4df,
                            ASSERT_TYPE_ASSERT,
@@ -2643,7 +2637,7 @@ int __cdecl SND_SubmixUpdateBuffers(float param_1)
                            "s_sndSubmix.hpfFilterValue[i] not in [0.0f, 1.0f]\n\t%g not in [%g, %g]"
                           );
       }
-      if ((pfVar26[-0x80] < fVar41) || (fVar42 < pfVar26[-0x80])) {
+      if ((pfVar25[-0x80] < rangeMin) || (rangeMax < pfVar25[-0x80])) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x4e0,
                            ASSERT_TYPE_ASSERT,
@@ -2652,16 +2646,16 @@ int __cdecl SND_SubmixUpdateBuffers(float param_1)
                            "s_sndSubmix.lpfFilterValue[i] not in [0.0f, 1.0f]\n\t%g not in [%g, %g]"
                           );
       }
-      if ((pfVar26[0x80] < fVar41) || (fVar42 < pfVar26[0x80])) {
+      if ((pfVar25[0x80] < rangeMin) || (rangeMax < pfVar25[0x80])) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x4e1,
                            ASSERT_TYPE_ASSERT,
                            "( 0.0f ) <= ( s_sndSubmix.focusAmount[i] ) && ( s_sndSubmix.focusAmount[i] ) <= ( 1.0f )"
                            ,"s_sndSubmix.focusAmount[i] not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
       }
-      pfVar26 = pfVar26 + 1;
-      uVar29 = uVar29 - 1;
-    } while (uVar29 != 0);
+      pfVar25 = pfVar25 + 1;
+      uVar28 = uVar28 - 1;
+    } while (uVar28 != 0);
   }
   return uVar2;
 }
@@ -2674,59 +2668,58 @@ int __cdecl SND_SubmixUpdateBuffers(float param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SND_SubmixCalculateEffectIfAny(SndSubmixReq *param_1,float *param_2)
+bool __cdecl SND_SubmixCalculateEffectIfAny(SndSubmixReq *req,float *effect)
 
 {
-  uint uVar1;
-  SndVoice *pSVar2;
-  int iVar3;
-  float fVar4;
+  uint fadeType;
+  SndVoice *voice;
+  int line;
+  float fVar1;
   undefined1 extraout_var [60];
+  undefined1 auVar2 [64];
+  undefined1 auVar3 [64];
+  undefined1 extraout_var_02 [60];
+  float fVar4;
   undefined1 auVar5 [64];
   undefined1 auVar6 [64];
-  undefined1 extraout_var_02 [60];
   float fVar7;
-  undefined1 auVar8 [64];
-  undefined1 auVar9 [64];
-  float fVar10;
-  undefined1 auVar11 [16];
-  undefined1 auVar13 [16];
-  undefined1 auVar14 [64];
+  undefined1 auVar8 [16];
+  undefined1 auVar10 [16];
+  undefined1 auVar11 [64];
   undefined1 extraout_var_00 [60];
   undefined1 extraout_var_01 [60];
-  undefined1 auVar12 [64];
+  undefined1 auVar9 [64];
   
-  if (param_1 == (SndSubmixReq *)0x0) {
+  if (req == (SndSubmixReq *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x4eb,
                        ASSERT_TYPE_ASSERT,"(req)","%s");
   }
-  if (param_2 == (float *)0x0) {
+  if (effect == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x4ec,
                        ASSERT_TYPE_ASSERT,"(effect)","%s");
   }
-  if (param_1->type == -3) {
-    *param_2 = 1.0;
+  if (req->type == -3) {
+    *effect = 1.0;
     return false;
   }
-  auVar8 = ZEXT464(0x3f800000);
-  fVar4 = (float)(g_snd.time - param_1->startTime) * 0.001 - param_1->def->startDelay;
-  auVar14 = ZEXT1664(auVar8._0_16_);
-  auVar11._0_12_ = ZEXT812(0);
-  auVar11._12_4_ = 0;
-  auVar12 = ZEXT1664(auVar11);
-  if ((param_1->endTime == 0) ||
-     (fVar7 = (float)(g_snd.time - param_1->endTime) * 0.001, fVar7 <= 0.0)) {
-    if (0.0 <= fVar4) {
-      if (param_1->fadeInTimeSec <= fVar4) {
-        auVar9 = ZEXT1664(auVar8._0_16_);
+  auVar5 = ZEXT464(0x3f800000);
+  fVar1 = (float)(g_snd.time - req->startTime) * 0.001 - req->def->startDelay;
+  auVar11 = ZEXT1664(auVar5._0_16_);
+  auVar8._0_12_ = ZEXT812(0);
+  auVar8._12_4_ = 0;
+  auVar9 = ZEXT1664(auVar8);
+  if ((req->endTime == 0) || (fVar4 = (float)(g_snd.time - req->endTime) * 0.001, fVar4 <= 0.0)) {
+    if (0.0 <= fVar1) {
+      if (req->fadeInTimeSec <= fVar1) {
+        auVar6 = ZEXT1664(auVar5._0_16_);
       }
       else {
-        auVar6._0_4_ = SND_SubmixFade(param_1->def->fadeInCurve,fVar4 / param_1->fadeInTimeSec);
-        auVar6._4_60_ = extraout_var_01;
-        auVar9 = ZEXT1664(auVar6._0_16_);
-        if ((auVar6._0_4_ < auVar12._0_4_) || (auVar8._0_4_ < auVar6._0_4_)) {
+        auVar3._0_4_ = SND_SubmixFade(req->def->fadeInCurve,fVar1 / req->fadeInTimeSec);
+        auVar3._4_60_ = extraout_var_01;
+        auVar6 = ZEXT1664(auVar3._0_16_);
+        if ((auVar3._0_4_ < auVar9._0_4_) || (auVar5._0_4_ < auVar3._0_4_)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x522,
                              ASSERT_TYPE_ASSERT,
@@ -2736,31 +2729,31 @@ bool __cdecl SND_SubmixCalculateEffectIfAny(SndSubmixReq *param_1,float *param_2
       }
     }
     else {
-      auVar9 = ZEXT864(0);
+      auVar6 = ZEXT864(0);
     }
   }
   else {
-    fVar10 = param_1->fadeOutTimeSec;
-    if (fVar10 < 0.0) {
+    fVar7 = req->fadeOutTimeSec;
+    if (fVar7 < 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x4fe,
                          ASSERT_TYPE_ASSERT,"(fadeOut >= 0.0f)","%s");
     }
-    if ((fVar4 < 0.0) || (fVar10 < fVar7)) {
-      *param_2 = 0.0;
+    if ((fVar1 < 0.0) || (fVar7 < fVar4)) {
+      *effect = 0.0;
       return false;
     }
-    if (fVar10 <= 0.0) {
+    if (fVar7 <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x507,
                          ASSERT_TYPE_ASSERT,"(fadeOut > 0.0f)","%s");
     }
-    uVar1 = param_1->def->fadeOutCurve;
-    if (param_1->fadeInTimeSec <= fVar4) {
-      auVar5._0_4_ = SND_SubmixFade(uVar1,1.0 - (1.0 / fVar10) * fVar7);
-      auVar5._4_60_ = extraout_var_00;
-      auVar9 = ZEXT1664(auVar5._0_16_);
-      if ((auVar5._0_4_ < auVar12._0_4_) || (auVar8._0_4_ < auVar5._0_4_)) {
+    fadeType = req->def->fadeOutCurve;
+    if (req->fadeInTimeSec <= fVar1) {
+      auVar2._0_4_ = SND_SubmixFade(fadeType,1.0 - (1.0 / fVar7) * fVar4);
+      auVar2._4_60_ = extraout_var_00;
+      auVar6 = ZEXT1664(auVar2._0_16_);
+      if ((auVar2._0_4_ < auVar9._0_4_) || (auVar5._0_4_ < auVar2._0_4_)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x518,
                            ASSERT_TYPE_ASSERT,
@@ -2769,13 +2762,13 @@ bool __cdecl SND_SubmixCalculateEffectIfAny(SndSubmixReq *param_1,float *param_2
       }
     }
     else {
-      auVar11 = vmaxss_avx(ZEXT416((uint)(1.0 - ((1.0 - fVar4 / param_1->fadeInTimeSec) * fVar10 +
-                                                fVar7) * (1.0 / fVar10))),auVar11);
-      auVar9._0_4_ = SND_SubmixFade(uVar1,auVar11._0_4_);
-      auVar9._4_60_ = extraout_var;
-      auVar11 = vmaxss_avx(auVar9._0_16_,auVar12._0_16_);
-      auVar9 = ZEXT1664(auVar11);
-      if ((auVar11._0_4_ < auVar12._0_4_) || (auVar8._0_4_ < auVar11._0_4_)) {
+      auVar8 = vmaxss_avx(ZEXT416((uint)(1.0 - ((1.0 - fVar1 / req->fadeInTimeSec) * fVar7 + fVar4)
+                                               * (1.0 / fVar7))),auVar8);
+      auVar6._0_4_ = SND_SubmixFade(fadeType,auVar8._0_4_);
+      auVar6._4_60_ = extraout_var;
+      auVar8 = vmaxss_avx(auVar6._0_16_,auVar9._0_16_);
+      auVar6 = ZEXT1664(auVar8);
+      if ((auVar8._0_4_ < auVar9._0_4_) || (auVar5._0_4_ < auVar8._0_4_)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x513,
                            ASSERT_TYPE_ASSERT,
@@ -2784,30 +2777,30 @@ bool __cdecl SND_SubmixCalculateEffectIfAny(SndSubmixReq *param_1,float *param_2
       }
     }
   }
-  pSVar2 = param_1->voice;
-  if (pSVar2 == (SndVoice *)0x0) {
-    fVar4 = auVar9._0_4_ * param_1->scale;
-    if ((fVar4 < auVar12._0_4_) || (auVar8._0_4_ < fVar4)) {
-      iVar3 = 0x52c;
+  voice = req->voice;
+  if (voice == (SndVoice *)0x0) {
+    fVar1 = auVar6._0_4_ * req->scale;
+    if ((fVar1 < auVar9._0_4_) || (auVar5._0_4_ < fVar1)) {
+      line = 0x52c;
       goto LAB_1416f43b7;
     }
     goto LAB_1416f43f4;
   }
-  fVar4 = param_1->def->distance;
-  if (fVar4 <= 1.52879e-05) {
-    if (fVar4 < -1.52879e-05) {
-      fVar4 = SND_SubmixCalculateDistanceFromVoicePosition(pSVar2);
-      if (((uint)fVar4 & 0x7f800000) == 0x7f800000) {
+  fVar1 = req->def->distance;
+  if (fVar1 <= 1.52879e-05) {
+    if (fVar1 < -1.52879e-05) {
+      fVar1 = SND_SubmixCalculateDistanceFromVoicePosition(voice);
+      if (((uint)fVar1 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x552,
                            ASSERT_TYPE_ASSERT,"(!IS_NAN( distance ))","%s");
       }
-      fVar7 = param_1->def->distance;
-      fVar7 = fVar7 * fVar7;
-      if (fVar7 <= fVar4) goto LAB_1416f437a;
-      fVar4 = fVar4 / fVar7;
-      auVar14 = ZEXT1664(CONCAT124(extraout_var_02._0_12_,fVar4));
-      if ((fVar4 < auVar12._0_4_) || (auVar8._0_4_ < fVar4)) {
+      fVar4 = req->def->distance;
+      fVar4 = fVar4 * fVar4;
+      if (fVar4 <= fVar1) goto LAB_1416f437a;
+      fVar1 = fVar1 / fVar4;
+      auVar11 = ZEXT1664(CONCAT124(extraout_var_02._0_12_,fVar1));
+      if ((fVar1 < auVar9._0_4_) || (auVar5._0_4_ < fVar1)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x556,
                            ASSERT_TYPE_ASSERT,
@@ -2817,26 +2810,26 @@ bool __cdecl SND_SubmixCalculateEffectIfAny(SndSubmixReq *param_1,float *param_2
     }
   }
   else {
-    fVar4 = SND_SubmixCalculateDistanceFromVoicePosition(pSVar2);
-    if (((uint)fVar4 & 0x7f800000) == 0x7f800000) {
+    fVar1 = SND_SubmixCalculateDistanceFromVoicePosition(voice);
+    if (((uint)fVar1 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x534,
                          ASSERT_TYPE_ASSERT,"(!IS_NAN( distance ))","%s");
     }
-    fVar7 = param_1->def->minDistance;
-    fVar10 = param_1->def->distance;
-    if (fVar4 < fVar7 * fVar7) {
+    fVar4 = req->def->minDistance;
+    fVar7 = req->def->distance;
+    if (fVar1 < fVar4 * fVar4) {
 LAB_1416f437a:
-      auVar14 = ZEXT1664(auVar8._0_16_);
+      auVar11 = ZEXT1664(auVar5._0_16_);
     }
-    else if (fVar10 * fVar10 <= fVar4) {
-      auVar14 = ZEXT864(0) << 0x20;
+    else if (fVar7 * fVar7 <= fVar1) {
+      auVar11 = ZEXT864(0) << 0x20;
     }
     else {
-      fVar7 = auVar8._0_4_;
-      fVar4 = fVar7 - SQRT(fVar4) * (fVar7 / fVar10);
-      auVar14 = ZEXT464((uint)fVar4);
-      if ((fVar4 < auVar12._0_4_) || (fVar7 < fVar4)) {
+      fVar4 = auVar5._0_4_;
+      fVar1 = fVar4 - SQRT(fVar1) * (fVar4 / fVar7);
+      auVar11 = ZEXT464((uint)fVar1);
+      if ((fVar1 < auVar9._0_4_) || (fVar4 < fVar1)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x546,
                            ASSERT_TYPE_ASSERT,
@@ -2845,31 +2838,31 @@ LAB_1416f437a:
       }
     }
   }
-  fVar4 = auVar8._0_4_;
-  fVar10 = auVar12._0_4_;
-  auVar13 = auVar14._0_16_;
-  auVar11 = auVar9._0_16_;
-  fVar7 = fVar4;
-  if (param_1->def->trackAmplitude != false) {
-    fVar4 = SND_SubmixCalculateAmplitudeFromVoiceAsset(param_1->voice);
-    fVar7 = auVar8._0_4_;
-    fVar10 = auVar12._0_4_;
-    auVar13 = auVar14._0_16_;
-    auVar11 = auVar9._0_16_;
+  fVar1 = auVar5._0_4_;
+  fVar7 = auVar9._0_4_;
+  auVar10 = auVar11._0_16_;
+  auVar8 = auVar6._0_16_;
+  fVar4 = fVar1;
+  if (req->def->trackAmplitude != false) {
+    fVar1 = SND_SubmixCalculateAmplitudeFromVoiceAsset(req->voice);
+    fVar4 = auVar5._0_4_;
+    fVar7 = auVar9._0_4_;
+    auVar10 = auVar11._0_16_;
+    auVar8 = auVar6._0_16_;
   }
-  auVar11 = vminss_avx(auVar13,auVar11);
-  fVar4 = auVar11._0_4_ * param_1->scale * fVar4;
-  if ((fVar4 < fVar10) || (fVar7 < fVar4)) {
-    iVar3 = 0x566;
+  auVar8 = vminss_avx(auVar10,auVar8);
+  fVar1 = auVar8._0_4_ * req->scale * fVar1;
+  if ((fVar1 < fVar7) || (fVar4 < fVar1)) {
+    line = 0x566;
 LAB_1416f43b7:
                     /* WARNING: Subroutine does not return */
-    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",iVar3,
+    CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",line,
                        ASSERT_TYPE_ASSERT,
                        "( 0.0f ) <= ( finalEffect ) && ( finalEffect ) <= ( 1.0f )",
                        "finalEffect not in [0.0f, 1.0f]\n\t%g not in [%g, %g]");
   }
 LAB_1416f43f4:
-  *param_2 = fVar4;
+  *effect = fVar1;
   return true;
 }
 
@@ -2894,50 +2887,50 @@ LAB_1416f43f4:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_SubmixUpdate(float param_1,bool param_2)
+void __cdecl SND_SubmixUpdate(float dt,bool isSplitscreen)
 
 {
   byte bVar1;
-  char *pcVar2;
-  undefined1 auVar3 [16];
+  char *name;
+  undefined1 auVar2 [16];
+  dvar_t *pdVar3;
   dvar_t *pdVar4;
-  dvar_t *pdVar5;
-  bool bVar6;
-  uint uVar7;
-  SndSubmixReq *pSVar8;
-  SndDuck *pSVar9;
-  ulong64 uVar10;
-  ulong64 uVar11;
-  uint *puVar12;
-  FocusCone **ppFVar13;
-  longlong lVar14;
-  uint uVar15;
-  SndDuck **ppSVar16;
-  float *pfVar17;
+  bool bVar5;
+  uint uVar6;
+  SndSubmixReq *req;
+  SndDuck *def;
+  ulong64 uVar7;
+  ulong64 uVar8;
+  uint *puVar9;
+  FocusCone **ppFVar10;
+  longlong lVar11;
+  uint uVar12;
+  SndDuck **ppSVar13;
+  float *pfVar14;
   undefined1 in_register_00001204 [60];
-  float fVar18;
-  uint uVar19;
-  float fVar20;
-  undefined1 auVar21 [16];
+  float fVar15;
+  uint uVar16;
+  float fVar17;
+  undefined1 auVar18 [16];
+  undefined1 auVar19 [64];
+  undefined1 auVar20 [16];
+  undefined1 auVar21 [64];
   undefined1 auVar22 [64];
-  undefined1 auVar23 [16];
-  undefined1 auVar24 [64];
-  undefined1 auVar25 [64];
   
-  auVar25._4_60_ = in_register_00001204;
-  auVar25._0_4_ = param_1;
-  auVar25 = ZEXT1664(auVar25._0_16_);
-  bVar6 = Sys_ExistsWorkerCmdsOfType(WRKCMD_SOUND_OCCLUSION);
-  if ((bVar6) && (bVar6 = SND_CanDoPhysicsQuery(), bVar6)) {
+  auVar22._4_60_ = in_register_00001204;
+  auVar22._0_4_ = dt;
+  auVar22 = ZEXT1664(auVar22._0_16_);
+  bVar5 = Sys_ExistsWorkerCmdsOfType(WRKCMD_SOUND_OCCLUSION);
+  if ((bVar5) && (bVar5 = SND_CanDoPhysicsQuery(), bVar5)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x573,
                        ASSERT_TYPE_ASSERT,
                        "(!Sys_ExistsWorkerCmdsOfType( WRKCMD_SOUND_OCCLUSION ) || !SND_CanDoPhysicsQuery())"
                        ,"%s");
   }
-  bVar6 = Sys_ExistsWorkerCmdsOfType(WRKCMD_SOUND_VOICE_UPDATE);
-  pdVar4 = DCONST_DVARBOOL_snd_submix_dev_cutout;
-  if (bVar6) {
+  bVar5 = Sys_ExistsWorkerCmdsOfType(WRKCMD_SOUND_VOICE_UPDATE);
+  pdVar3 = DCONST_DVARBOOL_snd_submix_dev_cutout;
+  if (bVar5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x574,
                        ASSERT_TYPE_ASSERT,
@@ -2949,59 +2942,59 @@ void __cdecl SND_SubmixUpdate(float param_1,bool param_2)
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_submix_dev_cutout);
-  pdVar5 = DCONST_DVARSTR_snd_submix_debug;
-  uVar15 = 0;
-  if ((pdVar4->current).enabled == false) {
+  pdVar4 = DCONST_DVARSTR_snd_submix_debug;
+  uVar12 = 0;
+  if ((pdVar3->current).enabled == false) {
     if (DCONST_DVARSTR_snd_submix_debug == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARSTR_snd_submix_debug);
-    pcVar2 = (pdVar5->current).string;
-    pSVar8 = SND_SubmixFindSlot(1);
-    auVar22 = ZEXT464(0x3f800000);
-    if ((pcVar2 == (char *)0x0) || (*pcVar2 == '\0')) {
-      if (pSVar8 != (SndSubmixReq *)0x0) {
-        SND_SubmixClearForFade(pSVar8,-1.0);
+    name = (pdVar4->current).string;
+    req = SND_SubmixFindSlot(1);
+    auVar19 = ZEXT464(0x3f800000);
+    if ((name == (char *)0x0) || (*name == '\0')) {
+      if (req != (SndSubmixReq *)0x0) {
+        SND_SubmixClearForFade(req,-1.0);
       }
     }
     else {
-      uVar7 = SND_HashName(pcVar2);
-      if (uVar7 == 0) {
+      uVar6 = SND_HashName(name);
+      if (uVar6 == 0) {
         Com_PrintError(9,"SOUND: failed to get hash for def \"%s\" requested from DEBUG dvar\n");
       }
-      else if ((pSVar8 == (SndSubmixReq *)0x0) || (pSVar8->id != uVar7)) {
-        pSVar9 = SND_GetDuckById(uVar7);
-        if (pSVar9 == (SndDuck *)0x0) {
+      else if ((req == (SndSubmixReq *)0x0) || (req->id != uVar6)) {
+        def = SND_GetDuckById(uVar6);
+        if (def == (SndDuck *)0x0) {
           Com_PrintError(9,"SOUND: failed to get submix for def \"%s\" requested from DEBUG dvar\n")
           ;
         }
-        else if ((pSVar8 == (SndSubmixReq *)0x0) &&
-                (pSVar8 = SND_SubmixFindAvailable(), pSVar8 == (SndSubmixReq *)0x0)) {
+        else if ((req == (SndSubmixReq *)0x0) &&
+                (req = SND_SubmixFindAvailable(), req == (SndSubmixReq *)0x0)) {
           Com_PrintError(9,
                          "SOUND: failed to get submix slot for def \"%s\" requested from DEBUG dvar\n"
                         );
         }
         else {
           Com_Printf(0,"SOUND: setting submix slot for def \"%s\" requested from DEBUG dvar\n");
-          SND_SubmixAddNew(pSVar8,pSVar9,(SndVoice *)0x0,1,0,-1.0,auVar22._0_4_);
+          SND_SubmixAddNew(req,def,(SndVoice *)0x0,1,0,-1.0,auVar19._0_4_);
         }
       }
     }
-    uVar10 = Sys_Microseconds();
+    uVar7 = Sys_Microseconds();
     Sys_ProfBeginNamedEvent(0xffd8bfd8,"SND_SubmixUpdate");
-    fVar20 = 0.0;
-    uVar7 = s_sndSubmix.idsForZones[1];
+    fVar17 = 0.0;
+    uVar6 = s_sndSubmix.idsForZones[1];
     if (s_sndSubmix.idsForZones[1] == 0) {
-      fVar18 = 0.0;
+      fVar15 = 0.0;
     }
     else if (s_sndSubmix.idsForZones[0] == s_sndSubmix.idsForZones[1]) {
-      uVar7 = 0;
-      fVar18 = 0.0;
+      uVar6 = 0;
+      fVar15 = 0.0;
     }
     else if ((s_sndSubmix.lerpForZones < 0.0) ||
-            (fVar18 = s_sndSubmix.lerpForZones, auVar22._0_4_ < s_sndSubmix.lerpForZones)) {
+            (fVar15 = s_sndSubmix.lerpForZones, auVar19._0_4_ < s_sndSubmix.lerpForZones)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x6af,
                          ASSERT_TYPE_ASSERT,"( 0.0f ) <= ( lerp ) && ( lerp ) <= ( 1.0f )",
@@ -3010,69 +3003,69 @@ void __cdecl SND_SubmixUpdate(float param_1,bool param_2)
     s_sndSubmix.requestsForZones[0] =
          SND_SubmixUpdateSlotFromZone
                    (s_sndSubmix.requestsForZones[0],s_sndSubmix.idsForZones[0],
-                    auVar22._0_4_ - fVar18);
+                    auVar19._0_4_ - fVar15);
     s_sndSubmix.requestsForZones[1] =
-         SND_SubmixUpdateSlotFromZone(s_sndSubmix.requestsForZones[1],uVar7,fVar18);
-    uVar19 = 0x7fffffff;
-    auVar24 = ZEXT464(0x80000000);
-    pfVar17 = &g_snd.voices[0].submixAttenuation.rate;
-    uVar7 = uVar15;
+         SND_SubmixUpdateSlotFromZone(s_sndSubmix.requestsForZones[1],uVar6,fVar15);
+    uVar16 = 0x7fffffff;
+    auVar21 = ZEXT464(0x80000000);
+    pfVar14 = &g_snd.voices[0].submixAttenuation.rate;
+    uVar6 = uVar12;
     do {
-      bVar6 = SND_IsVoiceFree(uVar7);
-      if (!bVar6) {
-        fVar18 = ((SndFader *)(pfVar17 + -2))->value;
-        pfVar17[-1] = 1.0;
-        auVar23 = auVar24._0_16_;
-        auVar3 = vcmpss_avx(ZEXT416((uint)*pfVar17 & uVar19),auVar23,2);
-        auVar21 = auVar22._0_16_;
-        auVar3 = vblendvps_avx(ZEXT416((uint)fVar18),auVar21,auVar3);
-        ((SndFader *)(pfVar17 + -2))->value = auVar3._0_4_;
-        auVar3 = vcmpss_avx(ZEXT416((uint)pfVar17[6] & uVar19),auVar23,2);
-        pfVar17[5] = 1.0;
-        auVar3 = vblendvps_avx(ZEXT416((uint)pfVar17[4]),auVar21,auVar3);
-        pfVar17[4] = (float)auVar3._0_4_;
-        auVar3 = vcmpss_avx(ZEXT416((uint)pfVar17[3] & uVar19),auVar23,2);
-        auVar3 = vblendvps_avx(ZEXT416((uint)pfVar17[1]),auVar21,auVar3);
-        pfVar17[1] = (float)auVar3._0_4_;
-        pfVar17[2] = 1.0;
+      bVar5 = SND_IsVoiceFree(uVar6);
+      if (!bVar5) {
+        fVar15 = ((SndFader *)(pfVar14 + -2))->value;
+        pfVar14[-1] = 1.0;
+        auVar20 = auVar21._0_16_;
+        auVar2 = vcmpss_avx(ZEXT416((uint)*pfVar14 & uVar16),auVar20,2);
+        auVar18 = auVar19._0_16_;
+        auVar2 = vblendvps_avx(ZEXT416((uint)fVar15),auVar18,auVar2);
+        ((SndFader *)(pfVar14 + -2))->value = auVar2._0_4_;
+        auVar2 = vcmpss_avx(ZEXT416((uint)pfVar14[6] & uVar16),auVar20,2);
+        pfVar14[5] = 1.0;
+        auVar2 = vblendvps_avx(ZEXT416((uint)pfVar14[4]),auVar18,auVar2);
+        pfVar14[4] = (float)auVar2._0_4_;
+        auVar2 = vcmpss_avx(ZEXT416((uint)pfVar14[3] & uVar16),auVar20,2);
+        auVar2 = vblendvps_avx(ZEXT416((uint)pfVar14[1]),auVar18,auVar2);
+        pfVar14[1] = (float)auVar2._0_4_;
+        pfVar14[2] = 1.0;
       }
-      uVar7 = uVar7 + 1;
-      pfVar17 = pfVar17 + 0x1ec;
-    } while (uVar7 < 99);
+      uVar6 = uVar6 + 1;
+      pfVar14 = pfVar14 + 0x1ec;
+    } while (uVar6 < 99);
     SND_SubmixUpdateCollateUniques();
-    fVar18 = auVar25._0_4_;
+    fVar15 = auVar22._0_4_;
     if (0 < s_sndSubmix.unique_count) {
-      ppSVar16 = &s_sndSubmix.uniques[0].def;
+      ppSVar13 = &s_sndSubmix.uniques[0].def;
       do {
-        if (((SndSubmix *)(ppSVar16 + -2))->id == 0) {
+        if (((SndSubmix *)(ppSVar13 + -2))->id == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x5ae,
                              ASSERT_TYPE_ASSERT,"(sub->id != static_cast< SndStringHash >( 0 ))",
                              "%s");
         }
-        bVar1 = *(byte *)((longlong)ppSVar16 + -0xc);
-        if (((((bVar1 & 1) == 0) || (!param_2)) && ((g_snd.paused == false || ((bVar1 & 2) != 0))))
-           && ((bVar1 & 4) != 0)) {
-          SND_SubmixUpdateVoiceFaders(*ppSVar16);
+        bVar1 = *(byte *)((longlong)ppSVar13 + -0xc);
+        if (((((bVar1 & 1) == 0) || (!isSplitscreen)) &&
+            ((g_snd.paused == false || ((bVar1 & 2) != 0)))) && ((bVar1 & 4) != 0)) {
+          SND_SubmixUpdateVoiceFaders(*ppSVar13);
         }
-        fVar18 = auVar25._0_4_;
-        uVar15 = uVar15 + 1;
-        ppSVar16 = ppSVar16 + 3;
-      } while ((int)uVar15 < s_sndSubmix.unique_count);
+        fVar15 = auVar22._0_4_;
+        uVar12 = uVar12 + 1;
+        ppSVar13 = ppSVar13 + 3;
+      } while ((int)uVar12 < s_sndSubmix.unique_count);
     }
-    s_sndSubmix.volmod_groupcount = SND_SubmixUpdateBuffers(fVar18);
-    uVar11 = Sys_Microseconds();
-    g_snd.updateDuckUsec = (int)uVar11 - (int)uVar10;
+    s_sndSubmix.volmod_groupcount = SND_SubmixUpdateBuffers(fVar15);
+    uVar8 = Sys_Microseconds();
+    g_snd.updateDuckUsec = (int)uVar8 - (int)uVar7;
     Sys_ProfEndNamedEvent();
-    pdVar4 = DCONST_DVARBOOL_snd_submix_disable;
+    pdVar3 = DCONST_DVARBOOL_snd_submix_disable;
     if (DCONST_DVARBOOL_snd_submix_disable == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_submix_disable);
-    pdVar5 = DCONST_DVARBOOL_snd_submix_disable_att;
-    if ((pdVar4->current).enabled == false) {
+    pdVar4 = DCONST_DVARBOOL_snd_submix_disable_att;
+    if ((pdVar3->current).enabled == false) {
       if (DCONST_DVARBOOL_snd_submix_disable_att == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -3080,14 +3073,14 @@ void __cdecl SND_SubmixUpdate(float param_1,bool param_2)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_submix_disable_att);
-      if ((pdVar5->current).enabled != false) {
-        pfVar17 = s_sndSubmix.attenuationValue;
-        for (lVar14 = 0x80; lVar14 != 0; lVar14 = lVar14 + -1) {
-          *pfVar17 = auVar22._0_4_;
-          pfVar17 = pfVar17 + 1;
+      if ((pdVar4->current).enabled != false) {
+        pfVar14 = s_sndSubmix.attenuationValue;
+        for (lVar11 = 0x80; lVar11 != 0; lVar11 = lVar11 + -1) {
+          *pfVar14 = auVar19._0_4_;
+          pfVar14 = pfVar14 + 1;
         }
       }
-      pdVar4 = DCONST_DVARBOOL_snd_submix_disable_hpf;
+      pdVar3 = DCONST_DVARBOOL_snd_submix_disable_hpf;
       if (DCONST_DVARBOOL_snd_submix_disable_hpf == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -3095,14 +3088,14 @@ void __cdecl SND_SubmixUpdate(float param_1,bool param_2)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_submix_disable_hpf);
-      if ((pdVar4->current).enabled != false) {
-        pfVar17 = s_sndSubmix.hpfFilterValue;
-        for (lVar14 = 0x80; lVar14 != 0; lVar14 = lVar14 + -1) {
-          *pfVar17 = fVar20;
-          pfVar17 = pfVar17 + 1;
+      if ((pdVar3->current).enabled != false) {
+        pfVar14 = s_sndSubmix.hpfFilterValue;
+        for (lVar11 = 0x80; lVar11 != 0; lVar11 = lVar11 + -1) {
+          *pfVar14 = fVar17;
+          pfVar14 = pfVar14 + 1;
         }
       }
-      pdVar4 = DCONST_DVARBOOL_snd_submix_disable_lpf;
+      pdVar3 = DCONST_DVARBOOL_snd_submix_disable_lpf;
       if (DCONST_DVARBOOL_snd_submix_disable_lpf == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -3110,14 +3103,14 @@ void __cdecl SND_SubmixUpdate(float param_1,bool param_2)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_submix_disable_lpf);
-      if ((pdVar4->current).enabled != false) {
-        pfVar17 = s_sndSubmix.lpfFilterValue;
-        for (lVar14 = 0x80; lVar14 != 0; lVar14 = lVar14 + -1) {
-          *pfVar17 = auVar22._0_4_;
-          pfVar17 = pfVar17 + 1;
+      if ((pdVar3->current).enabled != false) {
+        pfVar14 = s_sndSubmix.lpfFilterValue;
+        for (lVar11 = 0x80; lVar11 != 0; lVar11 = lVar11 + -1) {
+          *pfVar14 = auVar19._0_4_;
+          pfVar14 = pfVar14 + 1;
         }
       }
-      pdVar4 = DCONST_DVARBOOL_snd_submix_disable_focuscone;
+      pdVar3 = DCONST_DVARBOOL_snd_submix_disable_focuscone;
       if (DCONST_DVARBOOL_snd_submix_disable_focuscone == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
@@ -3125,166 +3118,166 @@ void __cdecl SND_SubmixUpdate(float param_1,bool param_2)
                           );
       }
       Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_submix_disable_focuscone);
-      if ((pdVar4->current).enabled != false) {
-        pfVar17 = s_sndSubmix.focusAmount;
-        for (lVar14 = 0x80; lVar14 != 0; lVar14 = lVar14 + -1) {
-          *pfVar17 = fVar20;
-          pfVar17 = pfVar17 + 1;
+      if ((pdVar3->current).enabled != false) {
+        pfVar14 = s_sndSubmix.focusAmount;
+        for (lVar11 = 0x80; lVar11 != 0; lVar11 = lVar11 + -1) {
+          *pfVar14 = fVar17;
+          pfVar14 = pfVar14 + 1;
         }
-        lVar14 = 8;
-        puVar12 = s_sndSubmix.focusConeId;
+        lVar11 = 8;
+        puVar9 = s_sndSubmix.focusConeId;
         do {
-          puVar12[0] = 0;
-          puVar12[1] = 0;
-          puVar12[2] = 0;
-          puVar12[3] = 0;
-          puVar12[4] = 0;
-          puVar12[5] = 0;
-          puVar12[6] = 0;
-          puVar12[7] = 0;
-          puVar12[8] = 0;
-          puVar12[9] = 0;
-          puVar12[10] = 0;
-          puVar12[0xb] = 0;
-          puVar12[0xc] = 0;
-          puVar12[0xd] = 0;
-          puVar12[0xe] = 0;
-          puVar12[0xf] = 0;
-          lVar14 = lVar14 + -1;
-          puVar12 = puVar12 + 0x10;
-        } while (lVar14 != 0);
-        lVar14 = 0x10;
-        ppFVar13 = s_sndSubmix.focusCone;
+          puVar9[0] = 0;
+          puVar9[1] = 0;
+          puVar9[2] = 0;
+          puVar9[3] = 0;
+          puVar9[4] = 0;
+          puVar9[5] = 0;
+          puVar9[6] = 0;
+          puVar9[7] = 0;
+          puVar9[8] = 0;
+          puVar9[9] = 0;
+          puVar9[10] = 0;
+          puVar9[0xb] = 0;
+          puVar9[0xc] = 0;
+          puVar9[0xd] = 0;
+          puVar9[0xe] = 0;
+          puVar9[0xf] = 0;
+          lVar11 = lVar11 + -1;
+          puVar9 = puVar9 + 0x10;
+        } while (lVar11 != 0);
+        lVar11 = 0x10;
+        ppFVar10 = s_sndSubmix.focusCone;
         do {
-          *ppFVar13 = (FocusCone *)0x0;
-          ppFVar13[1] = (FocusCone *)0x0;
-          ppFVar13[2] = (FocusCone *)0x0;
-          ppFVar13[3] = (FocusCone *)0x0;
-          ppFVar13[4] = (FocusCone *)0x0;
-          ppFVar13[5] = (FocusCone *)0x0;
-          ppFVar13[6] = (FocusCone *)0x0;
-          ppFVar13[7] = (FocusCone *)0x0;
-          lVar14 = lVar14 + -1;
-          ppFVar13 = ppFVar13 + 8;
-        } while (lVar14 != 0);
+          *ppFVar10 = (FocusCone *)0x0;
+          ppFVar10[1] = (FocusCone *)0x0;
+          ppFVar10[2] = (FocusCone *)0x0;
+          ppFVar10[3] = (FocusCone *)0x0;
+          ppFVar10[4] = (FocusCone *)0x0;
+          ppFVar10[5] = (FocusCone *)0x0;
+          ppFVar10[6] = (FocusCone *)0x0;
+          ppFVar10[7] = (FocusCone *)0x0;
+          lVar11 = lVar11 + -1;
+          ppFVar10 = ppFVar10 + 8;
+        } while (lVar11 != 0);
       }
     }
     else {
-      pfVar17 = s_sndSubmix.attenuationValue;
-      for (lVar14 = 0x80; lVar14 != 0; lVar14 = lVar14 + -1) {
-        *pfVar17 = auVar22._0_4_;
-        pfVar17 = pfVar17 + 1;
+      pfVar14 = s_sndSubmix.attenuationValue;
+      for (lVar11 = 0x80; lVar11 != 0; lVar11 = lVar11 + -1) {
+        *pfVar14 = auVar19._0_4_;
+        pfVar14 = pfVar14 + 1;
       }
-      pfVar17 = s_sndSubmix.hpfFilterValue;
-      for (lVar14 = 0x80; lVar14 != 0; lVar14 = lVar14 + -1) {
-        *pfVar17 = fVar20;
-        pfVar17 = pfVar17 + 1;
+      pfVar14 = s_sndSubmix.hpfFilterValue;
+      for (lVar11 = 0x80; lVar11 != 0; lVar11 = lVar11 + -1) {
+        *pfVar14 = fVar17;
+        pfVar14 = pfVar14 + 1;
       }
-      pfVar17 = s_sndSubmix.lpfFilterValue;
-      for (lVar14 = 0x80; lVar14 != 0; lVar14 = lVar14 + -1) {
-        *pfVar17 = auVar22._0_4_;
-        pfVar17 = pfVar17 + 1;
+      pfVar14 = s_sndSubmix.lpfFilterValue;
+      for (lVar11 = 0x80; lVar11 != 0; lVar11 = lVar11 + -1) {
+        *pfVar14 = auVar19._0_4_;
+        pfVar14 = pfVar14 + 1;
       }
-      pfVar17 = s_sndSubmix.focusAmount;
-      for (lVar14 = 0x80; lVar14 != 0; lVar14 = lVar14 + -1) {
-        *pfVar17 = fVar20;
-        pfVar17 = pfVar17 + 1;
+      pfVar14 = s_sndSubmix.focusAmount;
+      for (lVar11 = 0x80; lVar11 != 0; lVar11 = lVar11 + -1) {
+        *pfVar14 = fVar17;
+        pfVar14 = pfVar14 + 1;
       }
-      lVar14 = 8;
-      puVar12 = s_sndSubmix.focusConeId;
+      lVar11 = 8;
+      puVar9 = s_sndSubmix.focusConeId;
       do {
-        puVar12[0] = 0;
-        puVar12[1] = 0;
-        puVar12[2] = 0;
-        puVar12[3] = 0;
-        puVar12[4] = 0;
-        puVar12[5] = 0;
-        puVar12[6] = 0;
-        puVar12[7] = 0;
-        puVar12[8] = 0;
-        puVar12[9] = 0;
-        puVar12[10] = 0;
-        puVar12[0xb] = 0;
-        puVar12[0xc] = 0;
-        puVar12[0xd] = 0;
-        puVar12[0xe] = 0;
-        puVar12[0xf] = 0;
-        lVar14 = lVar14 + -1;
-        puVar12 = puVar12 + 0x10;
-      } while (lVar14 != 0);
-      lVar14 = 0x10;
-      ppFVar13 = s_sndSubmix.focusCone;
+        puVar9[0] = 0;
+        puVar9[1] = 0;
+        puVar9[2] = 0;
+        puVar9[3] = 0;
+        puVar9[4] = 0;
+        puVar9[5] = 0;
+        puVar9[6] = 0;
+        puVar9[7] = 0;
+        puVar9[8] = 0;
+        puVar9[9] = 0;
+        puVar9[10] = 0;
+        puVar9[0xb] = 0;
+        puVar9[0xc] = 0;
+        puVar9[0xd] = 0;
+        puVar9[0xe] = 0;
+        puVar9[0xf] = 0;
+        lVar11 = lVar11 + -1;
+        puVar9 = puVar9 + 0x10;
+      } while (lVar11 != 0);
+      lVar11 = 0x10;
+      ppFVar10 = s_sndSubmix.focusCone;
       do {
-        *ppFVar13 = (FocusCone *)0x0;
-        ppFVar13[1] = (FocusCone *)0x0;
-        ppFVar13[2] = (FocusCone *)0x0;
-        ppFVar13[3] = (FocusCone *)0x0;
-        ppFVar13[4] = (FocusCone *)0x0;
-        ppFVar13[5] = (FocusCone *)0x0;
-        ppFVar13[6] = (FocusCone *)0x0;
-        ppFVar13[7] = (FocusCone *)0x0;
-        lVar14 = lVar14 + -1;
-        ppFVar13 = ppFVar13 + 8;
-      } while (lVar14 != 0);
+        *ppFVar10 = (FocusCone *)0x0;
+        ppFVar10[1] = (FocusCone *)0x0;
+        ppFVar10[2] = (FocusCone *)0x0;
+        ppFVar10[3] = (FocusCone *)0x0;
+        ppFVar10[4] = (FocusCone *)0x0;
+        ppFVar10[5] = (FocusCone *)0x0;
+        ppFVar10[6] = (FocusCone *)0x0;
+        ppFVar10[7] = (FocusCone *)0x0;
+        lVar11 = lVar11 + -1;
+        ppFVar10 = ppFVar10 + 8;
+      } while (lVar11 != 0);
     }
   }
   else {
-    pfVar17 = s_sndSubmix.attenuationValue;
-    for (lVar14 = 0x80; lVar14 != 0; lVar14 = lVar14 + -1) {
-      *pfVar17 = 1.0;
-      pfVar17 = pfVar17 + 1;
+    pfVar14 = s_sndSubmix.attenuationValue;
+    for (lVar11 = 0x80; lVar11 != 0; lVar11 = lVar11 + -1) {
+      *pfVar14 = 1.0;
+      pfVar14 = pfVar14 + 1;
     }
-    pfVar17 = s_sndSubmix.hpfFilterValue;
-    for (lVar14 = 0x80; lVar14 != 0; lVar14 = lVar14 + -1) {
-      *pfVar17 = 0.0;
-      pfVar17 = pfVar17 + 1;
+    pfVar14 = s_sndSubmix.hpfFilterValue;
+    for (lVar11 = 0x80; lVar11 != 0; lVar11 = lVar11 + -1) {
+      *pfVar14 = 0.0;
+      pfVar14 = pfVar14 + 1;
     }
-    pfVar17 = s_sndSubmix.lpfFilterValue;
-    for (lVar14 = 0x80; lVar14 != 0; lVar14 = lVar14 + -1) {
-      *pfVar17 = 1.0;
-      pfVar17 = pfVar17 + 1;
+    pfVar14 = s_sndSubmix.lpfFilterValue;
+    for (lVar11 = 0x80; lVar11 != 0; lVar11 = lVar11 + -1) {
+      *pfVar14 = 1.0;
+      pfVar14 = pfVar14 + 1;
     }
-    pfVar17 = s_sndSubmix.focusAmount;
-    for (lVar14 = 0x80; lVar14 != 0; lVar14 = lVar14 + -1) {
-      *pfVar17 = 0.0;
-      pfVar17 = pfVar17 + 1;
+    pfVar14 = s_sndSubmix.focusAmount;
+    for (lVar11 = 0x80; lVar11 != 0; lVar11 = lVar11 + -1) {
+      *pfVar14 = 0.0;
+      pfVar14 = pfVar14 + 1;
     }
-    lVar14 = 8;
-    puVar12 = s_sndSubmix.focusConeId;
+    lVar11 = 8;
+    puVar9 = s_sndSubmix.focusConeId;
     do {
-      puVar12[0] = 0;
-      puVar12[1] = 0;
-      puVar12[2] = 0;
-      puVar12[3] = 0;
-      puVar12[4] = 0;
-      puVar12[5] = 0;
-      puVar12[6] = 0;
-      puVar12[7] = 0;
-      puVar12[8] = 0;
-      puVar12[9] = 0;
-      puVar12[10] = 0;
-      puVar12[0xb] = 0;
-      puVar12[0xc] = 0;
-      puVar12[0xd] = 0;
-      puVar12[0xe] = 0;
-      puVar12[0xf] = 0;
-      lVar14 = lVar14 + -1;
-      puVar12 = puVar12 + 0x10;
-    } while (lVar14 != 0);
-    lVar14 = 0x10;
-    ppFVar13 = s_sndSubmix.focusCone;
+      puVar9[0] = 0;
+      puVar9[1] = 0;
+      puVar9[2] = 0;
+      puVar9[3] = 0;
+      puVar9[4] = 0;
+      puVar9[5] = 0;
+      puVar9[6] = 0;
+      puVar9[7] = 0;
+      puVar9[8] = 0;
+      puVar9[9] = 0;
+      puVar9[10] = 0;
+      puVar9[0xb] = 0;
+      puVar9[0xc] = 0;
+      puVar9[0xd] = 0;
+      puVar9[0xe] = 0;
+      puVar9[0xf] = 0;
+      lVar11 = lVar11 + -1;
+      puVar9 = puVar9 + 0x10;
+    } while (lVar11 != 0);
+    lVar11 = 0x10;
+    ppFVar10 = s_sndSubmix.focusCone;
     do {
-      *ppFVar13 = (FocusCone *)0x0;
-      ppFVar13[1] = (FocusCone *)0x0;
-      ppFVar13[2] = (FocusCone *)0x0;
-      ppFVar13[3] = (FocusCone *)0x0;
-      ppFVar13[4] = (FocusCone *)0x0;
-      ppFVar13[5] = (FocusCone *)0x0;
-      ppFVar13[6] = (FocusCone *)0x0;
-      ppFVar13[7] = (FocusCone *)0x0;
-      lVar14 = lVar14 + -1;
-      ppFVar13 = ppFVar13 + 8;
-    } while (lVar14 != 0);
+      *ppFVar10 = (FocusCone *)0x0;
+      ppFVar10[1] = (FocusCone *)0x0;
+      ppFVar10[2] = (FocusCone *)0x0;
+      ppFVar10[3] = (FocusCone *)0x0;
+      ppFVar10[4] = (FocusCone *)0x0;
+      ppFVar10[5] = (FocusCone *)0x0;
+      ppFVar10[6] = (FocusCone *)0x0;
+      ppFVar10[7] = (FocusCone *)0x0;
+      lVar11 = lVar11 + -1;
+      ppFVar10 = ppFVar10 + 8;
+    } while (lVar11 != 0);
   }
   return;
 }
@@ -3292,104 +3285,104 @@ void __cdecl SND_SubmixUpdate(float param_1,bool param_2)
 
 // 1416F3750  SND_SubmixCalculateAmplitudeFromVoiceAsset  (snd/snd_submix.cpp:1521)
 
-float __cdecl SND_SubmixCalculateAmplitudeFromVoiceAsset(SndVoice *param_1)
+float __cdecl SND_SubmixCalculateAmplitudeFromVoiceAsset(SndVoice *voice)
 
 {
-  uchar uVar1;
-  uchar uVar2;
-  uchar uVar3;
-  uchar uVar4;
-  ushort uVar5;
-  ushort uVar6;
-  uint uVar7;
-  SndAssetBankEntry *pSVar8;
-  int iVar9;
-  float fVar10;
+  uchar e3;
+  uchar e2;
+  uchar e1;
+  uchar e0;
+  ushort i2;
+  ushort i1;
+  uint length;
+  SndAssetBankEntry *pSVar1;
+  int played;
+  float fVar2;
   
-  if (param_1 == (SndVoice *)0x0) {
+  if (voice == (SndVoice *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x5f2,
                        ASSERT_TYPE_ASSERT,"(voice)","%s");
   }
-  if (param_1->alias == (SndAlias *)0x0) {
+  if (voice->alias == (SndAlias *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x5f3,
                        ASSERT_TYPE_ASSERT,"(voice->alias)","%s");
   }
-  if (param_1->submixDef == (SndDuck *)0x0) {
+  if (voice->submixDef == (SndDuck *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x5f4,
                        ASSERT_TYPE_ASSERT,"(voice->submixDef)","%s");
   }
-  if (param_1->submixRef == (SndSubmixReq *)0x0) {
+  if (voice->submixRef == (SndSubmixReq *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x5f5,
                        ASSERT_TYPE_ASSERT,"(voice->submixRef)","%s");
   }
-  if (param_1->submixRef->id == 0) {
+  if (voice->submixRef->id == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x5f6,
                        ASSERT_TYPE_ASSERT,
                        "(voice->submixRef->id != static_cast< SndStringHash >( 0 ))","%s");
   }
-  if (param_1->submixRef->id != param_1->submixDef->id) {
+  if (voice->submixRef->id != voice->submixDef->id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x5f7,
                        ASSERT_TYPE_ASSERT,"(voice->submixRef->id == voice->submixDef->id)","%s");
   }
-  if (param_1->assetEntry == (SndAssetBankEntry *)0x0) {
+  if (voice->assetEntry == (SndAssetBankEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x5f9,
                        ASSERT_TYPE_ASSERT,"(voice->assetEntry)","%s");
   }
-  fVar10 = 1.0;
-  if (0.0 < param_1->priorityVolume) {
-    if ((param_1->alias->flags & 1) == 0) {
-      pSVar8 = param_1->assetEntry;
-      uVar5 = pSVar8->EnvelopeTime2;
-      uVar1 = pSVar8->EnvelopeLoudness3;
-      uVar2 = pSVar8->EnvelopeLoudness2;
-      uVar6 = pSVar8->EnvelopeTime1;
-      uVar7 = pSVar8->frameCount;
-      uVar3 = pSVar8->EnvelopeLoudness1;
-      uVar4 = pSVar8->EnvelopeLoudness0;
-      iVar9 = truncate_cast<int,unsigned___int64>(param_1->framesPlayed);
-      fVar10 = SND_AssetEnvelope(iVar9,uVar7,uVar4,uVar3,uVar2,uVar1,uVar6,uVar5);
+  fVar2 = 1.0;
+  if (0.0 < voice->priorityVolume) {
+    if ((voice->alias->flags & 1) == 0) {
+      pSVar1 = voice->assetEntry;
+      i2 = pSVar1->EnvelopeTime2;
+      e3 = pSVar1->EnvelopeLoudness3;
+      e2 = pSVar1->EnvelopeLoudness2;
+      i1 = pSVar1->EnvelopeTime1;
+      length = pSVar1->frameCount;
+      e1 = pSVar1->EnvelopeLoudness1;
+      e0 = pSVar1->EnvelopeLoudness0;
+      played = truncate_cast<int,unsigned___int64>(voice->framesPlayed);
+      fVar2 = SND_AssetEnvelope(played,length,e0,e1,e2,e3,i1,i2);
     }
-    if (((uint)fVar10 & 0x7f800000) == 0x7f800000) {
+    if (((uint)fVar2 & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x60b,
                          ASSERT_TYPE_ASSERT,"(!IS_NAN( amplitude ))","%s");
     }
   }
-  return fVar10;
+  return fVar2;
 }
 
 
 // 1416F3610  SND_SubmixCaculateFadeInTime  (snd/snd_submix.cpp:1555)
 
-float __cdecl SND_SubmixCaculateFadeInTime(SndDuck *param_1,float param_2)
+float __cdecl SND_SubmixCaculateFadeInTime(SndDuck *def,float fadeTimeSec)
 
 {
-  if (param_1 == (SndDuck *)0x0) {
+  if (def == (SndDuck *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x614,
                        ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  if (param_2 < 0.0) {
-    if (param_2 != -1.0) {
+  if (fadeTimeSec < 0.0) {
+    if (fadeTimeSec != -1.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x618,
                          ASSERT_TYPE_ASSERT,"(fadeTimeSec == (-1.0f))","%s");
     }
-    param_2 = param_1->fadeIn;
-    if (param_2 < 0.0) {
+    fadeTimeSec = def->fadeIn;
+    if (fadeTimeSec < 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x61b,
                          ASSERT_TYPE_ASSERT,"(fadeTimeSec >= 0.0f)","%s");
     }
   }
-  return param_2;
+  return fadeTimeSec;
 }
 
 
@@ -3406,34 +3399,34 @@ void __cdecl SND_SubmixUpdateCollateUniques(void)
   byte bVar5;
   SndSubmix *pSVar6;
   uint uVar7;
-  SndSubmixReq *pSVar8;
-  longlong lVar9;
+  SndSubmixReq *req;
+  longlong lVar8;
+  uint uVar9;
   uint uVar10;
-  uint uVar11;
   
   memset(s_sndSubmix.uniques,0,0xd38);
-  uVar11 = 0;
-  pSVar8 = s_sndSubmix.requests;
   uVar10 = 0;
+  req = s_sndSubmix.requests;
+  uVar9 = 0;
   do {
     pSVar6 = s_sndSubmix.uniques;
-    if ((int)uVar10 < (int)uVar11) {
+    if ((int)uVar9 < (int)uVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x638,
                          ASSERT_TYPE_ASSERT,"(uniqueCount <= i)","%s");
     }
-    bVar4 = SND_SubmixAssert(pSVar8,true);
+    bVar4 = SND_SubmixAssert(req,true);
     if (!bVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x63c,
                          ASSERT_TYPE_ASSERT,"(SND_SubmixAssert( req, true ))","%s");
     }
-    if (pSVar8->type != -3) {
-      bVar4 = SND_SubmixCalculateEffectIfAny(pSVar8,&pSVar8->effect);
+    if (req->type != -3) {
+      bVar4 = SND_SubmixCalculateEffectIfAny(req,&req->effect);
       if (bVar4) {
         uVar7 = 0;
-        lVar9 = 0;
-        if (0 < (int)uVar11) {
+        lVar8 = 0;
+        if (0 < (int)uVar10) {
           do {
             if (pSVar6->id == 0) {
                     /* WARNING: Subroutine does not return */
@@ -3446,42 +3439,42 @@ void __cdecl SND_SubmixUpdateCollateUniques(void)
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x64e,
                                  ASSERT_TYPE_ASSERT,"(sub->def)","%s");
             }
-            if (pSVar8->id == pSVar6->id) {
-              auVar3 = vmaxss_avx(ZEXT416((uint)pSVar8->effect),ZEXT416((uint)pSVar6->effect));
+            if (req->id == pSVar6->id) {
+              auVar3 = vmaxss_avx(ZEXT416((uint)req->effect),ZEXT416((uint)pSVar6->effect));
               pSVar6->effect = auVar3._0_4_;
               break;
             }
             uVar7 = uVar7 + 1;
-            lVar9 = lVar9 + 1;
+            lVar8 = lVar8 + 1;
             pSVar6 = pSVar6 + 1;
-          } while (lVar9 < (int)uVar11);
+          } while (lVar8 < (int)uVar10);
         }
-        if (uVar7 == uVar11) {
-          if (s_sndSubmix.uniques[lVar9].id != 0) {
+        if (uVar7 == uVar10) {
+          if (s_sndSubmix.uniques[lVar8].id != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x659,
                                ASSERT_TYPE_ASSERT,"(sub->id == static_cast< SndStringHash >( 0 ))",
                                "%s");
           }
-          s_sndSubmix.uniques[lVar9].id = pSVar8->id;
-          s_sndSubmix.uniques[lVar9].effect = pSVar8->effect;
-          puVar1 = &s_sndSubmix.uniques[lVar9].field_0x4;
-          *puVar1 = *puVar1 ^ (pSVar8->def->disableInSplitscreen ^
-                              s_sndSubmix.uniques[lVar9].disableInSplitscreen) & 1U;
-          bVar5 = (pSVar8->def->updateWhilePaused * '\x02' ^ s_sndSubmix.uniques[lVar9].field_0x4) &
-                  2U ^ s_sndSubmix.uniques[lVar9].field_0x4;
-          s_sndSubmix.uniques[lVar9].field_0x4 = bVar5;
-          pSVar2 = s_sndSubmix.uniques[lVar9].def;
-          s_sndSubmix.uniques[lVar9].field_0x4 = -(pSVar8->def->duckAlias != 0) & 4U | bVar5 & 0xfb;
-          if ((pSVar2 != (SndDuck *)0x0) && (pSVar2->id != pSVar8->def->id)) {
+          s_sndSubmix.uniques[lVar8].id = req->id;
+          s_sndSubmix.uniques[lVar8].effect = req->effect;
+          puVar1 = &s_sndSubmix.uniques[lVar8].field_0x4;
+          *puVar1 = *puVar1 ^ (req->def->disableInSplitscreen ^
+                              s_sndSubmix.uniques[lVar8].disableInSplitscreen) & 1U;
+          bVar5 = (req->def->updateWhilePaused * '\x02' ^ s_sndSubmix.uniques[lVar8].field_0x4) & 2U
+                  ^ s_sndSubmix.uniques[lVar8].field_0x4;
+          s_sndSubmix.uniques[lVar8].field_0x4 = bVar5;
+          pSVar2 = s_sndSubmix.uniques[lVar8].def;
+          s_sndSubmix.uniques[lVar8].field_0x4 = -(req->def->duckAlias != 0) & 4U | bVar5 & 0xfb;
+          if ((pSVar2 != (SndDuck *)0x0) && (pSVar2->id != req->def->id)) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x65f,
                                ASSERT_TYPE_ASSERT,
                                "(sub->def == nullptr || sub->def->id == req->def->id)","%s");
           }
-          uVar11 = uVar11 + 1;
-          s_sndSubmix.uniques[lVar9].def = pSVar8->def;
-          if (0x8c < uVar11) {
+          uVar10 = uVar10 + 1;
+          s_sndSubmix.uniques[lVar8].def = req->def;
+          if (0x8c < uVar10) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x662,
                                ASSERT_TYPE_ASSERT,
@@ -3493,13 +3486,13 @@ void __cdecl SND_SubmixUpdateCollateUniques(void)
         }
       }
       else {
-        SND_SubmixReclaim(pSVar8);
+        SND_SubmixReclaim(req);
       }
     }
-    uVar10 = uVar10 + 1;
-    pSVar8 = pSVar8 + 1;
-    if (0x8c < uVar10) {
-      s_sndSubmix.unique_count = uVar11;
+    uVar9 = uVar9 + 1;
+    req = req + 1;
+    if (0x8c < uVar9) {
+      s_sndSubmix.unique_count = uVar10;
       return;
     }
   } while( true );
@@ -3514,7 +3507,7 @@ void __cdecl SND_SubmixUpdateCollateUniques(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-float __cdecl SND_SubmixCalculateDistanceFromVoicePosition(SndVoice *param_1)
+float __cdecl SND_SubmixCalculateDistanceFromVoicePosition(SndVoice *voice)
 
 {
   bool bVar1;
@@ -3524,44 +3517,44 @@ float __cdecl SND_SubmixCalculateDistanceFromVoicePosition(SndVoice *param_1)
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_1 == (SndVoice *)0x0) {
+  if (voice == (SndVoice *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x66c,
                        ASSERT_TYPE_ASSERT,"(voice)","%s");
   }
-  if (param_1->submixDef == (SndDuck *)0x0) {
+  if (voice->submixDef == (SndDuck *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x66d,
                        ASSERT_TYPE_ASSERT,"(voice->submixDef)","%s");
   }
-  if (param_1->submixRef == (SndSubmixReq *)0x0) {
+  if (voice->submixRef == (SndSubmixReq *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x66e,
                        ASSERT_TYPE_ASSERT,"(voice->submixRef)","%s");
   }
-  if (param_1->submixRef->id == 0) {
+  if (voice->submixRef->id == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x66f,
                        ASSERT_TYPE_ASSERT,
                        "(voice->submixRef->id != static_cast< SndStringHash >( 0 ))","%s");
   }
-  if (param_1->submixRef->id != param_1->submixDef->id) {
+  if (voice->submixRef->id != voice->submixDef->id) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x670,
                        ASSERT_TYPE_ASSERT,"(voice->submixRef->id == voice->submixDef->id)","%s");
   }
-  if (param_1->alias == (SndAlias *)0x0) {
+  if (voice->alias == (SndAlias *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x672,
                        ASSERT_TYPE_ASSERT,"(voice->alias)","%s");
   }
-  bVar1 = SND_IsAliasSpatial(param_1->alias);
+  bVar1 = SND_IsAliasSpatial(voice->alias);
   if (!bVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x673,
                        ASSERT_TYPE_ASSERT,"(SND_IsAliasSpatial( voice->alias ))","%s");
   }
-  GetSecureSndVec3(&(param_1->org).origin,&local_30,s_soundvoiceorg_aab_X,s_soundvoiceorg_aab_Y,
+  GetSecureSndVec3(&(voice->org).origin,&local_30,s_soundvoiceorg_aab_X,s_soundvoiceorg_aab_Y,
                    s_soundvoiceorg_aab_Z);
   fVar2 = SND_DistSqToNearestListener(&local_30);
   if (((uint)fVar2 & 0x7f800000) == 0x7f800000) {
@@ -3579,71 +3572,71 @@ float __cdecl SND_SubmixCalculateDistanceFromVoicePosition(SndVoice *param_1)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SND_SubmixUpdateVoiceFaders(SndDuck *param_1)
+void __cdecl SND_SubmixUpdateVoiceFaders(SndDuck *submixDef)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   bool bVar3;
   float *pfVar4;
-  int iVar5;
-  uint uVar6;
-  undefined1 auVar7 [16];
-  undefined1 auVar8 [64];
+  int index;
+  uint uVar5;
+  undefined1 auVar6 [16];
+  undefined1 auVar7 [64];
   
-  if (param_1 == (SndDuck *)0x0) {
+  if (submixDef == (SndDuck *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x681,
                        ASSERT_TYPE_ASSERT,"(submixDef)","%s");
   }
-  if (param_1->duckAlias == 0) {
+  if (submixDef->duckAlias == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x682,
                        ASSERT_TYPE_ASSERT,
                        "(submixDef->duckAlias != static_cast< SndStringHash >( 0 ))","%s");
   }
-  uVar6 = 0x7fffffff;
-  auVar8 = ZEXT464(0x80000000);
-  iVar5 = 0;
+  uVar5 = 0x7fffffff;
+  auVar7 = ZEXT464(0x80000000);
+  index = 0;
   pfVar4 = &g_snd.voices[0].submixAttenuation.rate;
   do {
-    bVar3 = SND_IsVoiceFree(iVar5);
-    if ((!bVar3) && (param_1->duckAlias == *(uint *)(*(longlong *)(pfVar4 + -0x34) + 0x20))) {
-      auVar2 = vminss_avx(ZEXT416((uint)param_1->aliasAttenuation),ZEXT416((uint)pfVar4[-1]));
+    bVar3 = SND_IsVoiceFree(index);
+    if ((!bVar3) && (submixDef->duckAlias == *(uint *)(*(longlong *)(pfVar4 + -0x34) + 0x20))) {
+      auVar2 = vminss_avx(ZEXT416((uint)submixDef->aliasAttenuation),ZEXT416((uint)pfVar4[-1]));
       if (((uint)auVar2._0_4_ & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_utils.h",0x59,
                            ASSERT_TYPE_ASSERT,"(!IS_NAN(g))","%s");
       }
-      auVar7 = auVar8._0_16_;
-      auVar1 = vcmpss_avx(ZEXT416((uint)*pfVar4 & uVar6),auVar7,2);
+      auVar6 = auVar7._0_16_;
+      auVar1 = vcmpss_avx(ZEXT416((uint)*pfVar4 & uVar5),auVar6,2);
       auVar1 = vblendvps_avx(ZEXT416((uint)((SndFader *)(pfVar4 + -2))->value),auVar2,auVar1);
       ((SndFader *)(pfVar4 + -2))->value = auVar1._0_4_;
       pfVar4[-1] = auVar2._0_4_;
-      auVar2 = vmaxss_avx(ZEXT416((uint)param_1->aliasHpf),ZEXT416((uint)pfVar4[5]));
+      auVar2 = vmaxss_avx(ZEXT416((uint)submixDef->aliasHpf),ZEXT416((uint)pfVar4[5]));
       if ((auVar2._0_4_ & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_utils.h",0x59,
                            ASSERT_TYPE_ASSERT,"(!IS_NAN(g))","%s");
       }
-      auVar1 = vcmpss_avx(ZEXT416((uint)pfVar4[6] & uVar6),auVar7,2);
+      auVar1 = vcmpss_avx(ZEXT416((uint)pfVar4[6] & uVar5),auVar6,2);
       auVar1 = vblendvps_avx(ZEXT416((uint)pfVar4[4]),auVar2,auVar1);
       pfVar4[4] = (float)auVar1._0_4_;
       pfVar4[5] = (float)auVar2._0_4_;
-      auVar2 = vminss_avx(ZEXT416((uint)param_1->aliasLpf),ZEXT416((uint)pfVar4[2]));
+      auVar2 = vminss_avx(ZEXT416((uint)submixDef->aliasLpf),ZEXT416((uint)pfVar4[2]));
       if ((auVar2._0_4_ & 0x7f800000) == 0x7f800000) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_utils.h",0x59,
                            ASSERT_TYPE_ASSERT,"(!IS_NAN(g))","%s");
       }
-      auVar1 = vcmpss_avx(ZEXT416((uint)pfVar4[3] & uVar6),auVar7,2);
+      auVar1 = vcmpss_avx(ZEXT416((uint)pfVar4[3] & uVar5),auVar6,2);
       auVar1 = vblendvps_avx(ZEXT416((uint)pfVar4[1]),auVar2,auVar1);
       pfVar4[1] = (float)auVar1._0_4_;
       pfVar4[2] = (float)auVar2._0_4_;
     }
-    iVar5 = iVar5 + 1;
+    index = index + 1;
     pfVar4 = pfVar4 + 0x1ec;
-    if (0x62 < iVar5) {
+    if (0x62 < index) {
       return;
     }
   } while( true );
@@ -3653,7 +3646,7 @@ void __cdecl SND_SubmixUpdateVoiceFaders(SndDuck *param_1)
 // 1416FB890  SND_SubmixVoiceRestore  (snd/snd_submix.cpp:1718)
 // global DVARBOOL_snd_submix_restore_workaround_enable 155c53e58 HighGlobal dvar_t * (8)
 
-void __cdecl SND_SubmixVoiceRestore(MemoryFile *param_1,SndVoice *param_2)
+void __cdecl SND_SubmixVoiceRestore(MemoryFile *memFile,SndVoice *voice)
 
 {
   dvar_t *pdVar1;
@@ -3662,27 +3655,27 @@ void __cdecl SND_SubmixVoiceRestore(MemoryFile *param_1,SndVoice *param_2)
   uint local_res8 [2];
   int local_res10 [2];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x6b7,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  if (param_2 == (SndVoice *)0x0) {
+  if (voice == (SndVoice *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x6b8,
                        ASSERT_TYPE_ASSERT,"(voice)","%s");
   }
   pSVar3 = (SndDuck *)0x0;
-  param_2->submixDef = (SndDuck *)0x0;
-  param_2->submixRef = (SndSubmixReq *)0x0;
-  MemFile_ReadData(param_1,4,local_res8);
+  voice->submixDef = (SndDuck *)0x0;
+  voice->submixRef = (SndSubmixReq *)0x0;
+  MemFile_ReadData(memFile,4,local_res8);
   pSVar2 = pSVar3;
   if ((local_res8[0] != 0) && (pSVar2 = SND_GetDuckById(local_res8[0]), pSVar2 == (SndDuck *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x6c4,
                        ASSERT_TYPE_ASSERT,"(def)","%s");
   }
-  MemFile_ReadData(param_1,4,local_res10);
+  MemFile_ReadData(memFile,4,local_res10);
   if (local_res10[0] != 0x7fffffff) {
     pSVar3 = (SndDuck *)SND_SubmixGetRequest(local_res10[0]);
     pdVar1 = DVARBOOL_snd_submix_restore_workaround_enable;
@@ -3710,8 +3703,8 @@ void __cdecl SND_SubmixVoiceRestore(MemoryFile *param_1,SndVoice *param_2)
     }
   }
   else {
-    param_2->submixDef = pSVar2;
-    param_2->submixRef = (SndSubmixReq *)pSVar3;
+    voice->submixDef = pSVar2;
+    voice->submixRef = (SndSubmixReq *)pSVar3;
   }
   return;
 }
@@ -3719,86 +3712,86 @@ void __cdecl SND_SubmixVoiceRestore(MemoryFile *param_1,SndVoice *param_2)
 
 // 1416FBB40  SND_SubmixVoiceSave  (snd/snd_submix.cpp:1773)
 
-void __cdecl SND_SubmixVoiceSave(MemoryFile *param_1,SndVoice *param_2)
+void __cdecl SND_SubmixVoiceSave(MemoryFile *memFile,SndVoice *voice)
 
 {
-  SndSubmixReq *pSVar1;
-  bool bVar2;
-  longlong lVar3;
-  uint uVar4;
-  float *pfVar5;
+  SndSubmixReq *req;
+  bool bVar1;
+  longlong lVar2;
+  uint uVar3;
+  float *pfVar4;
   uint local_res8 [2];
   
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x6ee,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  if (param_2 == (SndVoice *)0x0) {
+  if (voice == (SndVoice *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x6ef,
                        ASSERT_TYPE_ASSERT,"(voice)","%s");
   }
-  if ((param_2->submixRef != (SndSubmixReq *)0x0) && (param_2->submixDef == (SndDuck *)0x0)) {
+  if ((voice->submixRef != (SndSubmixReq *)0x0) && (voice->submixDef == (SndDuck *)0x0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x6f1,
                        ASSERT_TYPE_ASSERT,
                        "(voice->submixRef == nullptr || voice->submixDef != nullptr)","%s");
   }
-  if (param_2->submixDef == (SndDuck *)0x0) {
+  if (voice->submixDef == (SndDuck *)0x0) {
     local_res8[0] = 0;
   }
   else {
-    if (param_2->submixDef->id == 0) {
+    if (voice->submixDef->id == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x6f5,
                          ASSERT_TYPE_ASSERT,
                          "(voice->submixDef->id != static_cast< SndStringHash >( 0 ))","%s");
     }
-    local_res8[0] = param_2->submixDef->id;
+    local_res8[0] = voice->submixDef->id;
   }
-  MemFile_WriteData(param_1,4,local_res8);
-  if (param_2->submixRef == (SndSubmixReq *)0x0) {
+  MemFile_WriteData(memFile,4,local_res8);
+  if (voice->submixRef == (SndSubmixReq *)0x0) {
     local_res8[0] = 0x7fffffff;
-    uVar4 = local_res8[0];
+    uVar3 = local_res8[0];
   }
   else {
-    bVar2 = SND_SubmixAssert(param_2->submixRef,true);
-    if (!bVar2) {
+    bVar1 = SND_SubmixAssert(voice->submixRef,true);
+    if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x6ff,
                          ASSERT_TYPE_ASSERT,"(SND_SubmixAssert( voice->submixRef, true ))","%s");
     }
-    if (param_2->submixDef == (SndDuck *)0x0) {
+    if (voice->submixDef == (SndDuck *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x700,
                          ASSERT_TYPE_ASSERT,"(voice->submixDef != nullptr)","%s");
     }
-    pSVar1 = param_2->submixRef;
-    bVar2 = SND_SubmixAssert(pSVar1,true);
-    if (!bVar2) {
+    req = voice->submixRef;
+    bVar1 = SND_SubmixAssert(req,true);
+    if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0xc9,
                          ASSERT_TYPE_ASSERT,"(SND_SubmixAssert( req, true ))","%s");
     }
-    pfVar5 = &pSVar1[-0x6f8fe74].scale;
-    lVar3 = (longlong)pfVar5 / 6 + ((longlong)pfVar5 >> 0x3f);
-    uVar4 = (int)(lVar3 >> 3) - (int)(lVar3 >> 0x3f);
-    if (0x8c < uVar4) {
+    pfVar4 = &req[-0x6f8fe74].scale;
+    lVar2 = (longlong)pfVar4 / 6 + ((longlong)pfVar4 >> 0x3f);
+    uVar3 = (int)(lVar2 >> 3) - (int)(lVar2 >> 0x3f);
+    if (0x8c < uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0xcb,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( s_sndSubmix.requests ) ) + 0 ) )"
                          ,"idx doesn\'t index s_sndSubmix.requests\n\t%i not in [0, %i)");
     }
-    if (uVar4 == 0x7fffffff) {
+    if (uVar3 == 0x7fffffff) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x702,
                          ASSERT_TYPE_ASSERT,"(idx != 2147483647)","%s");
     }
   }
-  local_res8[0] = uVar4;
-  MemFile_WriteData(param_1,4,local_res8);
+  local_res8[0] = uVar3;
+  MemFile_WriteData(memFile,4,local_res8);
   return;
 }
 
@@ -3807,19 +3800,19 @@ void __cdecl SND_SubmixVoiceSave(MemoryFile *param_1,SndVoice *param_2)
 // global DCONST_DVARBOOL_snd_submix_dev_cutout 155c53d30 HighGlobal dvar_t * (8)
 // global DCONST_DVARBOOL_snd_submix_disable_alias 155c53d78 HighGlobal dvar_t * (8)
 
-void __cdecl SND_SubmixSetOnVoiceStart(SndVoice *param_1,float param_2)
+void __cdecl SND_SubmixSetOnVoiceStart(SndVoice *voice,float dt)
 
 {
   float fVar1;
   dvar_t *pdVar2;
   bool bVar3;
-  SndSubmixReq *pSVar4;
-  int iVar5;
-  char *pcVar6;
+  SndSubmixReq *req;
+  int line;
+  char *pcVar4;
   
-  SND_FaderUpdate(&param_1->submixAttenuation,param_2);
-  SND_FaderUpdate(&param_1->submixHpf,param_2);
-  SND_FaderUpdate(&param_1->submixLpf,param_2);
+  SND_FaderUpdate(&voice->submixAttenuation,dt);
+  SND_FaderUpdate(&voice->submixHpf,dt);
+  SND_FaderUpdate(&voice->submixLpf,dt);
   pdVar2 = DCONST_DVARBOOL_snd_submix_dev_cutout;
   if (DCONST_DVARBOOL_snd_submix_dev_cutout == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -3828,35 +3821,35 @@ void __cdecl SND_SubmixSetOnVoiceStart(SndVoice *param_1,float param_2)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_snd_submix_dev_cutout);
   if ((pdVar2->current).enabled == false) {
-    if (param_1->submixDef == (SndDuck *)0x0) {
-      if (param_1->submixRef == (SndSubmixReq *)0x0) {
+    if (voice->submixDef == (SndDuck *)0x0) {
+      if (voice->submixRef == (SndSubmixReq *)0x0) {
         return;
       }
-      iVar5 = 0x71a;
-      pcVar6 = "(voice->submixRef == nullptr)";
+      line = 0x71a;
+      pcVar4 = "(voice->submixRef == nullptr)";
 LAB_1416f7b31:
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",iVar5,
-                         ASSERT_TYPE_ASSERT,pcVar6,"%s");
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",line,
+                         ASSERT_TYPE_ASSERT,pcVar4,"%s");
     }
-    if (param_1->submixRef != (SndSubmixReq *)0x0) {
+    if (voice->submixRef != (SndSubmixReq *)0x0) {
       return;
     }
-    if ((param_1->soundFileInfo).loadingState != SFLS_LOADED) {
+    if ((voice->soundFileInfo).loadingState != SFLS_LOADED) {
       return;
     }
-    fVar1 = param_1->submixDef->distance;
+    fVar1 = voice->submixDef->distance;
     if (((fVar1 <= 1.52879e-05) && (-1.52879e-05 <= fVar1)) ||
-       (bVar3 = SND_IsAliasSpatial(param_1->alias), bVar3)) {
-      pSVar4 = SND_SubmixAddFromVoiceAlias(param_1);
-      if (pSVar4 != (SndSubmixReq *)0x0) {
-        param_1->submixRef = pSVar4;
-        bVar3 = SND_SubmixAssert(pSVar4,true);
+       (bVar3 = SND_IsAliasSpatial(voice->alias), bVar3)) {
+      req = SND_SubmixAddFromVoiceAlias(voice);
+      if (req != (SndSubmixReq *)0x0) {
+        voice->submixRef = req;
+        bVar3 = SND_SubmixAssert(req,true);
         if (bVar3) {
           return;
         }
-        iVar5 = 0x73f;
-        pcVar6 = "(SND_SubmixAssert( req, true ))";
+        line = 0x73f;
+        pcVar4 = "(SND_SubmixAssert( req, true ))";
         goto LAB_1416f7b31;
       }
       bVar3 = Dvar_GetBool_Internal_DebugName
@@ -3864,14 +3857,14 @@ LAB_1416f7b31:
       if (bVar3) {
         return;
       }
-      pcVar6 = "SOUND: failed to get submix for duck \"%s\" on alias \"%s\"\n";
+      pcVar4 = "SOUND: failed to get submix for duck \"%s\" on alias \"%s\"\n";
     }
     else {
-      pcVar6 = "SOUND: cannot use a submix duck with distance \"%s\" on a 2d alias \"%s\"\n";
+      pcVar4 = "SOUND: cannot use a submix duck with distance \"%s\" on a 2d alias \"%s\"\n";
     }
-    Com_PrintError(9,pcVar6);
+    Com_PrintError(9,pcVar4);
   }
-  param_1->submixDef = (SndDuck *)0x0;
+  voice->submixDef = (SndDuck *)0x0;
   return;
 }
 
@@ -3968,8 +3961,8 @@ void __cdecl SND_SubmixDebugDumpActive_f(void)
 
 bool __cdecl
 SND_SubmixDebugGetData
-          (int param_1,int *param_2,uint *param_3,float *param_4,float *param_5,float *param_6,
-          float *param_7)
+          (int idx,int *type,uint *id,float *effect,float *maxAttnLinear,float *minCutoffLpfHz,
+          float *maxCutoffHpfHz)
 
 {
   float *pfVar1;
@@ -3993,25 +3986,25 @@ SND_SubmixDebugGetData
   ulonglong uVar13;
   ulonglong uVar14;
   
-  if ((((param_1 < 0) || (0x8c < (uint)param_1)) ||
-      (pSVar5 = SND_SubmixGetRequest(param_1), pSVar5 == (SndSubmixReq *)0x0)) ||
-     (pSVar5->type == -3)) {
+  if ((((idx < 0) || (0x8c < (uint)idx)) ||
+      (pSVar5 = SND_SubmixGetRequest(idx), pSVar5 == (SndSubmixReq *)0x0)) || (pSVar5->type == -3))
+  {
     bVar4 = false;
   }
   else {
-    if (param_2 != (int *)0x0) {
-      *param_2 = pSVar5->type;
+    if (type != (int *)0x0) {
+      *type = pSVar5->type;
     }
-    if (param_3 != (uint *)0x0) {
-      *param_3 = pSVar5->id;
+    if (id != (uint *)0x0) {
+      *id = pSVar5->id;
     }
-    if (param_4 != (float *)0x0) {
-      *param_4 = pSVar5->effect;
+    if (effect != (float *)0x0) {
+      *effect = pSVar5->effect;
     }
     auVar20 = ZEXT464(0x3f800000);
     uVar14 = 0;
     uVar12 = 0;
-    if (param_5 != (float *)0x0) {
+    if (maxAttnLinear != (float *)0x0) {
       if (pSVar5->def == (SndDuck *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x795,
@@ -4073,9 +4066,9 @@ SND_SubmixDebugGetData
           auVar17 = ZEXT1664(auVar18);
         }
       }
-      *param_5 = auVar17._0_4_;
+      *maxAttnLinear = auVar17._0_4_;
     }
-    if (param_6 != (float *)0x0) {
+    if (minCutoffLpfHz != (float *)0x0) {
       if (pSVar5->def == (SndDuck *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x7a2,
@@ -4137,9 +4130,9 @@ SND_SubmixDebugGetData
         }
       }
       fVar19 = auVar20._0_4_;
-      *param_6 = fVar19 * fVar19 * fVar19 * 24000.0;
+      *minCutoffLpfHz = fVar19 * fVar19 * fVar19 * 24000.0;
     }
-    if (param_7 != (float *)0x0) {
+    if (maxCutoffHpfHz != (float *)0x0) {
       if (pSVar5->def == (SndDuck *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x7b3,
@@ -4201,7 +4194,7 @@ SND_SubmixDebugGetData
           auVar20 = ZEXT1664(auVar18);
         }
       }
-      *param_7 = auVar20._0_4_ * 24000.0;
+      *maxCutoffHpfHz = auVar20._0_4_ * 24000.0;
     }
     bVar4 = true;
   }
@@ -4217,8 +4210,8 @@ SND_SubmixDebugGetData
 
 bool __cdecl
 SND_SubmixDebugGetDataUnique
-          (int param_1,int *param_2,uint *param_3,float *param_4,float *param_5,float *param_6,
-          float *param_7)
+          (int idx,int *type,uint *id,float *effect,float *maxAttnLinear,float *minCutoffLpfHz,
+          float *maxCutoffHpfHz)
 
 {
   float *pfVar1;
@@ -4241,22 +4234,22 @@ SND_SubmixDebugGetDataUnique
   ulonglong uVar12;
   ulonglong uVar13;
   
-  if ((-1 < param_1) && ((uint)param_1 < 0x8d)) {
-    if (param_2 != (int *)0x0) {
-      *param_2 = 8;
+  if ((-1 < idx) && ((uint)idx < 0x8d)) {
+    if (type != (int *)0x0) {
+      *type = 8;
     }
-    if (param_3 != (uint *)0x0) {
-      *param_3 = s_sndSubmix.uniques[param_1].id;
+    if (id != (uint *)0x0) {
+      *id = s_sndSubmix.uniques[idx].id;
     }
-    if (param_4 != (float *)0x0) {
-      *param_4 = s_sndSubmix.uniques[param_1].effect;
+    if (effect != (float *)0x0) {
+      *effect = s_sndSubmix.uniques[idx].effect;
     }
-    pSVar2 = s_sndSubmix.uniques[param_1].def;
+    pSVar2 = s_sndSubmix.uniques[idx].def;
     if (pSVar2 != (SndDuck *)0x0) {
       uVar13 = 0;
       auVar19 = ZEXT464(0x3f800000);
       uVar11 = 0;
-      if (param_5 != (float *)0x0) {
+      if (maxAttnLinear != (float *)0x0) {
         if (pSVar2->attenuation == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x7df,
@@ -4264,7 +4257,7 @@ SND_SubmixDebugGetDataUnique
         }
         lVar15 = (longlong)s_sndSubmix.volmod_groupcount;
         auVar16 = ZEXT1664(auVar19._0_16_);
-        pfVar3 = (s_sndSubmix.uniques[param_1].def)->attenuation;
+        pfVar3 = (s_sndSubmix.uniques[idx].def)->attenuation;
         uVar10 = uVar11;
         if ((0 < s_sndSubmix.volmod_groupcount) && (7 < (uint)s_sndSubmix.volmod_groupcount)) {
           uVar8 = s_sndSubmix.volmod_groupcount & 0x80000007;
@@ -4313,21 +4306,21 @@ SND_SubmixDebugGetDataUnique
             auVar16 = ZEXT1664(auVar17);
           }
         }
-        *param_5 = auVar16._0_4_;
+        *maxAttnLinear = auVar16._0_4_;
       }
-      if (param_6 != (float *)0x0) {
-        if (s_sndSubmix.uniques[param_1].def == (SndDuck *)0x0) {
+      if (minCutoffLpfHz != (float *)0x0) {
+        if (s_sndSubmix.uniques[idx].def == (SndDuck *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x7eb,
                              ASSERT_TYPE_ASSERT,"(sub->def)","%s");
         }
-        if ((s_sndSubmix.uniques[param_1].def)->lpf == (float *)0x0) {
+        if ((s_sndSubmix.uniques[idx].def)->lpf == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x7ec,
                              ASSERT_TYPE_ASSERT,"(sub->def->lpf)","%s");
         }
         lVar15 = (longlong)s_sndSubmix.volmod_groupcount;
-        pfVar3 = (s_sndSubmix.uniques[param_1].def)->lpf;
+        pfVar3 = (s_sndSubmix.uniques[idx].def)->lpf;
         uVar10 = uVar11;
         if ((0 < s_sndSubmix.volmod_groupcount) && (7 < (uint)s_sndSubmix.volmod_groupcount)) {
           uVar8 = s_sndSubmix.volmod_groupcount & 0x80000007;
@@ -4377,22 +4370,22 @@ SND_SubmixDebugGetDataUnique
           }
         }
         fVar18 = auVar19._0_4_;
-        *param_6 = fVar18 * fVar18 * fVar18 * 24000.0;
+        *minCutoffLpfHz = fVar18 * fVar18 * fVar18 * 24000.0;
       }
-      if (param_7 != (float *)0x0) {
-        if (s_sndSubmix.uniques[param_1].def == (SndDuck *)0x0) {
+      if (maxCutoffHpfHz != (float *)0x0) {
+        if (s_sndSubmix.uniques[idx].def == (SndDuck *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x7fc,
                              ASSERT_TYPE_ASSERT,"(sub->def)","%s");
         }
-        if ((s_sndSubmix.uniques[param_1].def)->hpf == (float *)0x0) {
+        if ((s_sndSubmix.uniques[idx].def)->hpf == (float *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_submix.cpp",0x7fd,
                              ASSERT_TYPE_ASSERT,"(sub->def->hpf)","%s");
         }
         lVar15 = (longlong)s_sndSubmix.volmod_groupcount;
         auVar19 = ZEXT1264(ZEXT812(0));
-        pfVar3 = (s_sndSubmix.uniques[param_1].def)->hpf;
+        pfVar3 = (s_sndSubmix.uniques[idx].def)->hpf;
         if ((0 < s_sndSubmix.volmod_groupcount) && (7 < (uint)s_sndSubmix.volmod_groupcount)) {
           auVar17._0_12_ = ZEXT812(0);
           auVar17._12_4_ = 0;
@@ -4441,7 +4434,7 @@ SND_SubmixDebugGetDataUnique
             auVar19 = ZEXT1664(auVar17);
           }
         }
-        *param_7 = auVar19._0_4_ * 24000.0;
+        *maxCutoffHpfHz = auVar19._0_4_ * 24000.0;
       }
       return true;
     }
@@ -4452,15 +4445,15 @@ SND_SubmixDebugGetDataUnique
 
 // 1416F5E00  SND_SubmixDebugGetNameForId  (snd/snd_submix.cpp:2062)
 
-char * __cdecl SND_SubmixDebugGetNameForId(uint param_1)
+char * __cdecl SND_SubmixDebugGetNameForId(uint id)
 
 {
   char *pcVar1;
   
-  if (param_1 == 0) {
+  if (id == 0) {
     return "INVALID";
   }
-  pcVar1 = SND_GetDuckById(param_1)->name;
+  pcVar1 = SND_GetDuckById(id)->name;
   if ((SndDuck *)pcVar1 == (SndDuck *)0x0) {
     pcVar1 = "NOT_FOUND";
   }
@@ -4470,14 +4463,14 @@ char * __cdecl SND_SubmixDebugGetNameForId(uint param_1)
 
 // 1416F5E40  SND_SubmixDebugGetNameForSlot  (snd/snd_submix.cpp:2079)
 
-char * __cdecl SND_SubmixDebugGetNameForSlot(SndSubmixType param_1)
+char * __cdecl SND_SubmixDebugGetNameForSlot(SndSubmixType slot)
 
 {
   SndSubmixReq *pSVar1;
   SndDuck *pSVar2;
   SndDuck *pSVar3;
   
-  pSVar1 = SND_SubmixFindSlot(param_1);
+  pSVar1 = SND_SubmixFindSlot(slot);
   if (pSVar1 == (SndSubmixReq *)0x0) {
     return "NONE";
   }
@@ -4501,7 +4494,7 @@ char * __cdecl SND_SubmixDebugGetNameForSlot(SndSubmixType param_1)
 // ptradd PTRSUB 14eafb598 32 1
 // ptradd PTRSUB 14eafb590 32 1
 
-void __cdecl SND_SubmixDebugGetZones(uint *param_1,float *param_2,uint *param_3,float *param_4)
+void __cdecl SND_SubmixDebugGetZones(uint *zoneA,float *lerpA,uint *zoneB,float *lerpB)
 
 {
   uint uVar1;
@@ -4510,40 +4503,40 @@ void __cdecl SND_SubmixDebugGetZones(uint *param_1,float *param_2,uint *param_3,
   float fVar4;
   
   uVar1 = 0;
-  if (param_1 != (uint *)0x0) {
+  if (zoneA != (uint *)0x0) {
     if (s_sndSubmix.requestsForZones[0] == (SndSubmixReq *)0x0) {
       uVar2 = 0;
     }
     else {
       uVar2 = s_sndSubmix.requestsForZones[0]->id;
     }
-    *param_1 = uVar2;
+    *zoneA = uVar2;
   }
-  if (param_3 != (uint *)0x0) {
+  if (zoneB != (uint *)0x0) {
     if (s_sndSubmix.requestsForZones[1] != (SndSubmixReq *)0x0) {
       uVar1 = s_sndSubmix.requestsForZones[1]->id;
     }
-    *param_3 = uVar1;
+    *zoneB = uVar1;
   }
   fVar3 = 0.0;
-  if (param_2 != (float *)0x0) {
+  if (lerpA != (float *)0x0) {
     if (s_sndSubmix.requestsForZones[0] == (SndSubmixReq *)0x0) {
       fVar4 = 0.0;
     }
     else {
       fVar4 = s_sndSubmix.requestsForZones[0]->scale;
     }
-    *param_2 = fVar4;
+    *lerpA = fVar4;
   }
-  if (param_4 != (float *)0x0) {
+  if (lerpB != (float *)0x0) {
     if (s_sndSubmix.requestsForZones[1] != (SndSubmixReq *)0x0) {
-      *param_4 = s_sndSubmix.requestsForZones[1]->scale;
+      *lerpB = s_sndSubmix.requestsForZones[1]->scale;
       return;
     }
     if (s_sndSubmix.requestsForZones[0] != (SndSubmixReq *)0x0) {
       fVar3 = 1.0 - s_sndSubmix.requestsForZones[0]->scale;
     }
-    *param_4 = fVar3;
+    *lerpB = fVar3;
   }
   return;
 }

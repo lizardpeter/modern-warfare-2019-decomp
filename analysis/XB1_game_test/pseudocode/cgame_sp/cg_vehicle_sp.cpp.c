@@ -17,7 +17,7 @@
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *param_3,int *param_4)
+int __cdecl DObjGetBoneIndexInternal(DObj *obj,scr_string_t name,uchar *inOutIndex,int *modelIndex)
 
 {
   byte bVar1;
@@ -30,42 +30,42 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
   ulonglong uVar8;
   ulonglong uVar9;
   
-  if (param_1 == (DObj *)0x0) {
+  if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x13,
                        ASSERT_TYPE_ASSERT,"(obj)","%s");
   }
-  if (param_3 == (uchar *)0x0) {
+  if (inOutIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x14,
                        ASSERT_TYPE_ASSERT,"(inOutIndex)","%s");
   }
-  if (param_4 == (int *)0x0) {
+  if (modelIndex == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x15,
                        ASSERT_TYPE_ASSERT,"(modelIndex)","%s");
   }
-  if (param_2 == 0) {
+  if (name == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xanim_public_inline.h",0x16,
                        ASSERT_TYPE_ASSERT,"(name != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  iVar4 = SL_IsLowercaseString(param_2);
+  iVar4 = SL_IsLowercaseString(name);
   if (iVar4 == 0) {
-    DObjDumpInfo(param_1);
-    SL_ConvertToString(param_2);
+    DObjDumpInfo(obj);
+    SL_ConvertToString(name);
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143c7ca80);
   }
-  bVar1 = *param_3;
+  bVar1 = *inOutIndex;
   uVar6 = (ulonglong)bVar1;
   if (bVar1 == 0xff) {
     return 0;
   }
-  ppXVar2 = param_1->models;
+  ppXVar2 = obj->models;
   if (ppXVar2 != (XModel **)0x0) {
-    uVar9 = (ulonglong)param_1->numModels;
+    uVar9 = (ulonglong)obj->numModels;
     uVar5 = 0;
-    if ((bVar1 < param_1->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
+    if ((bVar1 < obj->numBones) && (uVar7 = uVar5, uVar8 = uVar5, uVar9 != 0)) {
       do {
         pXVar3 = ppXVar2[uVar7];
         if (pXVar3 == (XModel *)0x0) {
@@ -74,8 +74,8 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
                              ASSERT_TYPE_ASSERT,"(model)","%s");
         }
         if ((uint)uVar6 < (uint)pXVar3->numBones) {
-          if (param_2 == pXVar3->boneNames[uVar6]) {
-            *param_4 = (int)uVar8;
+          if (name == pXVar3->boneNames[uVar6]) {
+            *modelIndex = (int)uVar8;
             return 1;
           }
           break;
@@ -91,9 +91,9 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
     if (uVar9 != 0) {
       do {
         pXVar3 = ppXVar2[uVar5];
-        iVar4 = XModelGetBoneIndex(pXVar3,param_2,(uint)uVar6,param_3);
+        iVar4 = XModelGetBoneIndex(pXVar3,name,(uint)uVar6,inOutIndex);
         if (iVar4 != 0) {
-          *param_4 = (int)uVar7;
+          *modelIndex = (int)uVar7;
           return 1;
         }
         if (pXVar3 == (XModel *)0x0) {
@@ -107,7 +107,7 @@ int __cdecl DObjGetBoneIndexInternal(DObj *param_1,scr_string_t param_2,uchar *p
       } while ((longlong)uVar5 < (longlong)uVar9);
     }
   }
-  *param_3 = 0xff;
+  *inOutIndex = 0xff;
   return 0;
 }
 
@@ -131,10 +131,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 CgVehicleSystemSP * __thiscall
-CgVehicleSystemSP::CgVehicleSystemSP(CgVehicleSystemSP *this,LocalClientNum_t param_1)
+CgVehicleSystemSP::CgVehicleSystemSP(CgVehicleSystemSP *this,LocalClientNum_t localClientNum)
 
 {
-  *(LocalClientNum_t *)&this->field_0x8 = param_1;
+  *(LocalClientNum_t *)&this->field_0x8 = localClientNum;
   *(undefined ***)this = &CgVehicleSystem::_vftable_;
   *(undefined4 *)&this->field_0x12e0c = 0;
   BgVehicleEventSystem::BgVehicleEventSystem((BgVehicleEventSystem *)&this->field_0x114e18);
@@ -143,10 +143,10 @@ CgVehicleSystemSP::CgVehicleSystemSP(CgVehicleSystemSP *this,LocalClientNum_t pa
   *(undefined8 *)&this->field_0x119510 = 0;
   memset(&this->field_0x12e18,0,0x102000);
   *(undefined4 *)&this->field_0x12e10 = 0;
-  CgVehicleEventSystem::Init((CgVehicleEventSystem *)&this->field_0x114e18,param_1);
-  *(LocalClientNum_t *)&this->field_0x1194f8 = param_1;
+  CgVehicleEventSystem::Init((CgVehicleEventSystem *)&this->field_0x114e18,localClientNum);
+  *(LocalClientNum_t *)&this->field_0x1194f8 = localClientNum;
   CgVehicleCollisionSystem::SetLocalClientNum
-            ((CgVehicleCollisionSystem *)&this->field_0x119500,param_1);
+            ((CgVehicleCollisionSystem *)&this->field_0x119500,localClientNum);
   *(undefined ***)this = &_vftable_;
   return this;
 }
@@ -332,7 +332,7 @@ void __thiscall CgVehicleSystemSP::Init(CgVehicleSystemSP *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __thiscall CgVehicleSystemSP::GetTurretBarrelRoll(CgVehicleSystemSP *this,centity_t *param_1)
+float __thiscall CgVehicleSystemSP::GetTurretBarrelRoll(CgVehicleSystemSP *this,centity_t *cent)
 
 {
   return 0.0;
@@ -363,20 +363,19 @@ float __thiscall CgVehicleSystemSP::GetTurretBarrelRoll(CgVehicleSystemSP *this,
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
 void __thiscall
-CgVehicleSystemSP::DamageScriptables
-          (CgVehicleSystemSP *this,centity_t *param_1,VehicleClient *param_2)
+CgVehicleSystemSP::DamageScriptables(CgVehicleSystemSP *this,centity_t *cent,VehicleClient *veh)
 
 {
   bool bVar1;
   VehicleDef *pVVar2;
-  DObj *pDVar3;
-  XModel *pXVar4;
+  DObj *obj;
+  XModel *model;
   undefined1 auStackY_68 [32];
   Bounds local_38;
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_68;
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_vehicle_sp.cpp",0x50,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
@@ -389,28 +388,28 @@ CgVehicleSystemSP::DamageScriptables
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::VEHICLE_SCRIPTABLE_CLIENT ))"
                        ,"%s");
   }
-  pVVar2 = CgVehicleSystem::GetClientDef(param_2);
+  pVVar2 = CgVehicleSystem::GetClientDef(veh);
   if (pVVar2 == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_vehicle_sp.cpp",0x54,
                        ASSERT_TYPE_ASSERT,"(vehDef)","%s");
   }
   if (pVVar2->hitClientScriptables != 0) {
-    pDVar3 = GetEntityDObj(this,param_1);
-    if (pDVar3 == (DObj *)0x0) {
+    obj = GetEntityDObj(this,cent);
+    if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_vehicle_sp.cpp",0x5a,
                          ASSERT_TYPE_ASSERT,"(obj)","%s");
     }
-    pXVar4 = DObjGetFirstModel(pDVar3);
-    if (pXVar4 == (XModel *)0x0) {
+    model = DObjGetFirstModel(obj);
+    if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_vehicle_sp.cpp",0x5d,
                          ASSERT_TYPE_ASSERT,"(model)","%s");
     }
-    XModelGetBounds(pXVar4,&local_38);
+    XModelGetBounds(model,&local_38);
     ScriptableCl_VehicleDamageClientScriptables
-              (*(LocalClientNum_t *)&this->field_0x8,param_1,&local_38);
+              (*(LocalClientNum_t *)&this->field_0x8,cent,&local_38);
   }
   return;
 }
@@ -447,23 +446,23 @@ int __thiscall CgVehicleSystemSP::GetScriptUser(CgVehicleSystemSP *this)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-DObj * __thiscall CgVehicleSystemSP::GetEntityDObj(CgVehicleSystemSP *this,centity_t *param_1)
+DObj * __thiscall CgVehicleSystemSP::GetEntityDObj(CgVehicleSystemSP *this,centity_t *cent)
 
 {
   short sVar1;
   uint uVar2;
   
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_vehicle_sp.h",0x6d,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_1->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_vehicle_sp.h",0x6e,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  uVar2 = (uint)(param_1->nextState).number;
+  uVar2 = (uint)(cent->nextState).number;
   if (0x9e4 < uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\dobj_management.h",0x37,
@@ -523,22 +522,22 @@ DObj * __thiscall CgVehicleSystemSP::GetEntityDObj(CgVehicleSystemSP *this,centi
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-void __thiscall CgVehicleSystemSP::UpdateEntity(CgVehicleSystemSP *this,centity_t *param_1)
+void __thiscall CgVehicleSystemSP::UpdateEntity(CgVehicleSystemSP *this,centity_t *cent)
 
 {
   bool bVar1;
-  VehicleClient *pVVar2;
-  VehicleDef *pVVar3;
-  DObj *pDVar4;
-  XModel *pXVar5;
+  VehicleClient *veh;
+  VehicleDef *pVVar2;
+  DObj *obj;
+  XModel *model;
   undefined1 auStackY_68 [32];
   Bounds local_38;
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_68;
-  CgVehicleSystem::UpdateEntity((CgVehicleSystem *)this,param_1);
-  pVVar2 = CgVehicleSystem::GetClient((CgVehicleSystem *)this,param_1);
-  if (param_1 == (centity_t *)0x0) {
+  CgVehicleSystem::UpdateEntity((CgVehicleSystem *)this,cent);
+  veh = CgVehicleSystem::GetClient((CgVehicleSystem *)this,cent);
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_vehicle_sp.cpp",0x50,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
@@ -551,28 +550,28 @@ void __thiscall CgVehicleSystemSP::UpdateEntity(CgVehicleSystemSP *this,centity_
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::VEHICLE_SCRIPTABLE_CLIENT ))"
                        ,"%s");
   }
-  pVVar3 = CgVehicleSystem::GetClientDef(pVVar2);
-  if (pVVar3 == (VehicleDef *)0x0) {
+  pVVar2 = CgVehicleSystem::GetClientDef(veh);
+  if (pVVar2 == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_vehicle_sp.cpp",0x54,
                        ASSERT_TYPE_ASSERT,"(vehDef)","%s");
   }
-  if (pVVar3->hitClientScriptables != 0) {
-    pDVar4 = GetEntityDObj(this,param_1);
-    if (pDVar4 == (DObj *)0x0) {
+  if (pVVar2->hitClientScriptables != 0) {
+    obj = GetEntityDObj(this,cent);
+    if (obj == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_vehicle_sp.cpp",0x5a,
                          ASSERT_TYPE_ASSERT,"(obj)","%s");
     }
-    pXVar5 = DObjGetFirstModel(pDVar4);
-    if (pXVar5 == (XModel *)0x0) {
+    model = DObjGetFirstModel(obj);
+    if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_vehicle_sp.cpp",0x5d,
                          ASSERT_TYPE_ASSERT,"(model)","%s");
     }
-    XModelGetBounds(pXVar5,&local_38);
+    XModelGetBounds(model,&local_38);
     ScriptableCl_VehicleDamageClientScriptables
-              (*(LocalClientNum_t *)&this->field_0x8,param_1,&local_38);
+              (*(LocalClientNum_t *)&this->field_0x8,cent,&local_38);
   }
   return;
 }
@@ -603,21 +602,21 @@ void __thiscall CgVehicleSystemSP::UpdateEntity(CgVehicleSystemSP *this,centity_
 
 void __thiscall
 CgVehicleSystemSP::UpdateBoneControllers
-          (CgVehicleSystemSP *this,DObj *param_1,centity_t *param_2,int param_3)
+          (CgVehicleSystemSP *this,DObj *obj,centity_t *cent,int hasMoved)
 
 {
   uint uVar1;
   CgVehicleSystem *pCVar2;
   bool bVar3;
   int iVar4;
-  scr_string_t sVar5;
-  VehicleDef *pVVar6;
-  int iVar7;
-  byte *pbVar8;
+  scr_string_t name;
+  VehicleDef *vehDef;
+  int wheelIndex;
+  byte *pbVar5;
   int local_28 [4];
   
   Profile_Begin(0x2f);
-  bVar3 = CgVehicleSystem::UpdateBoneControllersInternal((CgVehicleSystem *)this,param_1,param_2);
+  bVar3 = CgVehicleSystem::UpdateBoneControllersInternal((CgVehicleSystem *)this,obj,cent);
   if (bVar3) {
     uVar1 = *(uint *)&this->field_0x8;
     if (CgVehicleSystem::ms_allocatedType == NONE) {
@@ -647,36 +646,35 @@ CgVehicleSystemSP::UpdateBoneControllers
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_vehicle_sp.cpp",0x7a,
                          ASSERT_TYPE_ASSERT,"(vehicleSystem)","%s");
     }
-    pVVar6 = (VehicleDef *)(**(code **)(pCVar2->_padding_ + 0x20))(pCVar2,&param_2->nextState);
-    if (pVVar6 == (VehicleDef *)0x0) {
+    vehDef = (VehicleDef *)(**(code **)(pCVar2->_padding_ + 0x20))(pCVar2,&cent->nextState);
+    if (vehDef == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_vehicle_sp.cpp",0x7d,
                          ASSERT_TYPE_ASSERT,"(vehicleDef)","%s");
     }
-    if ((param_2->pose).field20_0xa0.vehicle.boneUsage == '\0') {
-      if (param_3 == 0) {
-        iVar7 = 0;
-        iVar4 = BGVehicles::GetWheelCount(pVVar6);
+    if ((cent->pose).field20_0xa0.vehicle.boneUsage == '\0') {
+      if (hasMoved == 0) {
+        wheelIndex = 0;
+        iVar4 = BGVehicles::GetWheelCount(vehDef);
         if (0 < iVar4) {
-          pbVar8 = (byte *)((longlong)&(param_2->pose).field20_0xa0 + 0x30);
+          pbVar5 = (byte *)((longlong)&(cent->pose).field20_0xa0 + 0x30);
           do {
-            if ((0xfd < *pbVar8) && (sVar5 = BGVehicles::GetWheelBoneTag(pVVar6,iVar7), sVar5 != 0))
-            {
+            if ((0xfd < *pbVar5) &&
+               (name = BGVehicles::GetWheelBoneTag(vehDef,wheelIndex), name != 0)) {
               ::DObjGetBoneIndexInternal
-                        (param_1,sVar5,
-                         (uchar *)((longlong)(&(param_2->prevState).eFlags + -0x14) +
-                                  (longlong)iVar7),local_28);
+                        (obj,name,(uchar *)((longlong)(&(cent->prevState).eFlags + -0x14) +
+                                           (longlong)wheelIndex),local_28);
             }
-            iVar7 = iVar7 + 1;
-            pbVar8 = pbVar8 + 1;
-            iVar4 = BGVehicles::GetWheelCount(pVVar6);
-          } while (iVar7 < iVar4);
+            wheelIndex = wheelIndex + 1;
+            pbVar5 = pbVar5 + 1;
+            iVar4 = BGVehicles::GetWheelCount(vehDef);
+          } while (wheelIndex < iVar4);
         }
-        (param_2->pose).field20_0xa0.turret.visualYawLimitLeft = -1.6947395e+38;
+        (cent->pose).field20_0xa0.turret.visualYawLimitLeft = -1.6947395e+38;
       }
       else {
-        CgVehicleSystem::UpdateWheelsBoneControllers((CgVehicleSystem *)this,param_1,param_2);
-        param_2->flags = param_2->flags | 0x2000;
+        CgVehicleSystem::UpdateWheelsBoneControllers((CgVehicleSystem *)this,obj,cent);
+        cent->flags = cent->flags | 0x2000;
       }
     }
   }
@@ -714,7 +712,7 @@ CgVehicleSystemSP::UpdateBoneControllers
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
 void __thiscall
-CgVehicleSystemSP::ProcessEntity(CgVehicleSystemSP *this,centity_t *param_1,int param_2,int param_3)
+CgVehicleSystemSP::ProcessEntity(CgVehicleSystemSP *this,centity_t *cent,int isVisible,int hasMoved)
 
 {
   entityState_t *peVar1;
@@ -723,17 +721,17 @@ CgVehicleSystemSP::ProcessEntity(CgVehicleSystemSP *this,centity_t *param_1,int 
   bool bVar4;
   int iVar5;
   uint uVar6;
-  DObj *pDVar7;
-  cg_t *pcVar8;
-  VehicleClient *pVVar9;
-  GfxSceneHudOutlineInfo *pGVar10;
-  longlong lVar11;
-  vec3_t *pvVar12;
+  DObj *obj;
+  cg_t *cgameGlob;
+  VehicleClient *veh;
+  GfxSceneHudOutlineInfo *pGVar7;
+  longlong lVar8;
+  vec3_t *pvVar9;
+  undefined8 uVar10;
+  undefined8 uVar11;
+  undefined8 uVar12;
   undefined8 uVar13;
-  undefined8 uVar14;
-  undefined8 uVar15;
-  undefined8 uVar16;
-  float fVar17;
+  float materialTime;
   uint local_res10 [2];
   vec3_t local_e8;
   GfxSceneHudOutlineInfo local_d8;
@@ -743,59 +741,58 @@ CgVehicleSystemSP::ProcessEntity(CgVehicleSystemSP *this,centity_t *param_1,int 
   GfxSceneHudOutlineInfo local_60;
   
   local_68 = 0xfffffffffffffffe;
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_vehicle_sp.cpp",0xae,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  peVar1 = &param_1->nextState;
+  peVar1 = &cent->nextState;
   if (peVar1 != (entityState_t *)0x0) {
-    if ((((param_1->nextState).eType - ET_HELICOPTER & 0xfffd) != 0) &&
-       (bVar3 = CG_Vehicle_IsCorpse(param_1), !bVar3)) {
+    if ((((cent->nextState).eType - ET_HELICOPTER & 0xfffd) != 0) &&
+       (bVar3 = CG_Vehicle_IsCorpse(cent), !bVar3)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_vehicle_sp.cpp",0xaf,
                          ASSERT_TYPE_ASSERT,
                          "(BG_IsVehicleEntity( &cent->nextState ) || CG_Vehicle_IsCorpse( cent ))",
                          "%s");
     }
-    if (((param_1->flags & 1) != 0) && (pDVar7 = GetEntityDObj(this,param_1), pDVar7 != (DObj *)0x0)
-       ) {
-      pcVar8 = CG_GetLocalClientGlobals(*(LocalClientNum_t *)&this->field_0x8);
+    if (((cent->flags & 1) != 0) && (obj = GetEntityDObj(this,cent), obj != (DObj *)0x0)) {
+      cgameGlob = CG_GetLocalClientGlobals(*(LocalClientNum_t *)&this->field_0x8);
       CG_EntityWorkers_EnterCriticalSection_Unverified();
-      bVar3 = CG_Vehicle_IsCorpse(param_1);
+      bVar3 = CG_Vehicle_IsCorpse(cent);
       if (!bVar3) {
         Sys_ProfBeginNamedEvent(0xffffffff,"vehicle controllers");
-        UpdateBoneControllers(this,pDVar7,param_1,param_3);
+        UpdateBoneControllers(this,obj,cent,hasMoved);
         Sys_ProfEndNamedEvent();
       }
       CG_EntityWorkers_LeaveCriticalSection_Unverified();
-      bVar3 = ScriptableCl_GetIndexForEntity
-                        (*(LocalClientNum_t *)&this->field_0x8,param_1,local_res10);
+      bVar3 = ScriptableCl_GetIndexForEntity(*(LocalClientNum_t *)&this->field_0x8,cent,local_res10)
+      ;
       if (bVar3) {
-        ScriptableCl_UpdatePosition(*(LocalClientNum_t *)&this->field_0x8,local_res10[0],param_1);
+        ScriptableCl_UpdatePosition(*(LocalClientNum_t *)&this->field_0x8,local_res10[0],cent);
         ScriptableCl_UpdateSharedInstance
                   (*(LocalClientNum_t *)&this->field_0x8,local_res10[0],(int)peVar1->number);
       }
-      CG_GetPoseOrigin(&param_1->pose,&local_78);
-      XAnimBonePhysicsSetDObjMatrix(pDVar7,&local_78,&(param_1->pose).angles);
-      fVar17 = 0.0;
-      bVar3 = CG_Vehicle_IsCorpse(param_1);
+      CG_GetPoseOrigin(&cent->pose,&local_78);
+      XAnimBonePhysicsSetDObjMatrix(obj,&local_78,&(cent->pose).angles);
+      materialTime = 0.0;
+      bVar3 = CG_Vehicle_IsCorpse(cent);
       if (!bVar3) {
-        (**(code **)(*(longlong *)this + 0x220))(this,param_1);
-        pVVar9 = CgVehicleSystem::GetClient((CgVehicleSystem *)this,param_1);
-        bVar3 = CG_Vehicle_ShouldApplyMaterialTime(pVVar9);
+        (**(code **)(*(longlong *)this + 0x220))(this,cent);
+        veh = CgVehicleSystem::GetClient((CgVehicleSystem *)this,cent);
+        bVar3 = CG_Vehicle_ShouldApplyMaterialTime(veh);
         if (bVar3) {
-          CG_Vehicle_UpdateMaterialTime(pVVar9);
-          fVar17 = (float)pcVar8->time * 0.001 - pVVar9->materialTime;
+          CG_Vehicle_UpdateMaterialTime(veh);
+          materialTime = (float)cgameGlob->time * 0.001 - veh->materialTime;
         }
       }
-      CG_GetPoseOrigin(&param_1->pose,&local_e8);
+      CG_GetPoseOrigin(&cent->pose,&local_e8);
       local_e8.v[2] = local_e8.v[2] + 32.0;
-      bVar3 = CG_Vehicle_IsCorpse(param_1);
+      bVar3 = CG_Vehicle_IsCorpse(cent);
       if (bVar3) {
-        if (param_2 != 0) {
+        if (isVisible != 0) {
           uVar6 = CG_EntitySP_GetRenderFlagForRefEntity
-                            (pcVar8,param_1,&(param_1->nextState).lerp.eFlags);
+                            (cgameGlob,cent,&(cent->nextState).lerp.eFlags);
           local_d8.color = 0;
           local_d8.scopeStencil = 0.0;
           local_d8.drawOccludedPixels = false;
@@ -820,59 +817,60 @@ CgVehicleSystemSP::ProcessEntity(CgVehicleSystemSP *this,centity_t *param_1,int 
           local_a8.temperatureScale = 0.0;
           local_a8.characterEVOffset = 0.0;
           CG_Entity_AddDObjToScene
-                    (*(LocalClientNum_t *)&this->field_0x8,pDVar7,&param_1->pose,(int)peVar1->number
-                     ,uVar6 | 0x1000,(shaderOverride_t *)&local_a8,&local_d8,&local_e8,fVar17,0);
+                    (*(LocalClientNum_t *)&this->field_0x8,obj,&cent->pose,(int)peVar1->number,
+                     uVar6 | 0x1000,(shaderOverride_t *)&local_a8,&local_d8,&local_e8,materialTime,0
+                    );
         }
       }
       else {
         iVar5 = (**(code **)(*(longlong *)this + 0x58))(this,peVar1);
-        if (param_2 != 0) {
+        if (isVisible != 0) {
           uVar6 = CG_EntitySP_GetRenderFlagForRefEntity
-                            (pcVar8,param_1,&(param_1->nextState).lerp.eFlags);
-          pGVar10 = CG_Entity_GetHudOutlineInfo(&local_60,pcVar8,param_1);
-          local_d8.color = pGVar10->color;
-          local_d8.scopeStencil = pGVar10->scopeStencil;
-          local_d8.drawOccludedPixels = pGVar10->drawOccludedPixels;
-          local_d8.drawNonOccludedPixels = pGVar10->drawNonOccludedPixels;
-          local_d8.fill = pGVar10->fill;
-          local_d8.useAlternateColor = pGVar10->useAlternateColor;
-          local_d8.forSpectator = pGVar10->forSpectator;
-          local_d8.specialActive = pGVar10->specialActive;
-          local_d8.renderMode = pGVar10->renderMode;
-          local_d8.lineWidth = pGVar10->lineWidth;
-          local_d8.temperatureSet = pGVar10->temperatureSet;
-          local_d8._17_3_ = *(undefined3 *)&pGVar10->field_0x11;
-          local_d8.mapEntLookup = pGVar10->mapEntLookup;
-          local_d8.temperatureBase = pGVar10->temperatureBase;
-          local_d8.temperatureScale = pGVar10->temperatureScale;
-          fVar2 = pGVar10->characterEVOffset;
-          uVar13 = local_d8._0_8_;
-          uVar14 = local_d8._8_8_;
-          uVar15 = local_d8._16_8_;
-          uVar16 = local_d8._24_8_;
+                            (cgameGlob,cent,&(cent->nextState).lerp.eFlags);
+          pGVar7 = CG_Entity_GetHudOutlineInfo(&local_60,cgameGlob,cent);
+          local_d8.color = pGVar7->color;
+          local_d8.scopeStencil = pGVar7->scopeStencil;
+          local_d8.drawOccludedPixels = pGVar7->drawOccludedPixels;
+          local_d8.drawNonOccludedPixels = pGVar7->drawNonOccludedPixels;
+          local_d8.fill = pGVar7->fill;
+          local_d8.useAlternateColor = pGVar7->useAlternateColor;
+          local_d8.forSpectator = pGVar7->forSpectator;
+          local_d8.specialActive = pGVar7->specialActive;
+          local_d8.renderMode = pGVar7->renderMode;
+          local_d8.lineWidth = pGVar7->lineWidth;
+          local_d8.temperatureSet = pGVar7->temperatureSet;
+          local_d8._17_3_ = *(undefined3 *)&pGVar7->field_0x11;
+          local_d8.mapEntLookup = pGVar7->mapEntLookup;
+          local_d8.temperatureBase = pGVar7->temperatureBase;
+          local_d8.temperatureScale = pGVar7->temperatureScale;
+          fVar2 = pGVar7->characterEVOffset;
+          uVar10 = local_d8._0_8_;
+          uVar11 = local_d8._8_8_;
+          uVar12 = local_d8._16_8_;
+          uVar13 = local_d8._24_8_;
           if ((((iVar5 != 2) &&
                (local_a8._0_8_ = local_d8._0_8_, local_a8._8_8_ = local_d8._8_8_,
                local_a8._16_8_ = local_d8._16_8_, local_a8._24_8_ = local_d8._24_8_,
                bVar3 = CG_Utils_ShouldHighlightVehicle(*(LocalClientNum_t *)&this->field_0x8),
-               uVar13 = local_a8._0_8_, uVar14 = local_a8._8_8_, uVar15 = local_a8._16_8_,
-               uVar16 = local_a8._24_8_, bVar3)) &&
+               uVar10 = local_a8._0_8_, uVar11 = local_a8._8_8_, uVar12 = local_a8._16_8_,
+               uVar13 = local_a8._24_8_, bVar3)) &&
               (bVar3 = CG_Utils_ShouldHighlightInScope(*(LocalClientNum_t *)&this->field_0x8),
-              uVar13 = local_a8._0_8_, uVar14 = local_a8._8_8_, uVar15 = local_a8._16_8_,
-              uVar16 = local_a8._24_8_, bVar3)) &&
+              uVar10 = local_a8._0_8_, uVar11 = local_a8._8_8_, uVar12 = local_a8._16_8_,
+              uVar13 = local_a8._24_8_, bVar3)) &&
              (bVar3 = CG_Utils_StencilScriptControlled(*(LocalClientNum_t *)&this->field_0x8),
-             uVar13 = local_a8._0_8_, uVar14 = local_a8._8_8_, uVar15 = local_a8._16_8_,
-             uVar16 = local_a8._24_8_, !bVar3)) {
+             uVar10 = local_a8._0_8_, uVar11 = local_a8._8_8_, uVar12 = local_a8._16_8_,
+             uVar13 = local_a8._24_8_, !bVar3)) {
             local_d8.scopeStencil = 1.0;
-            bVar4 = CG_Utils_PlayerLockedOn(*(LocalClientNum_t *)&this->field_0x8,param_1);
+            bVar4 = CG_Utils_PlayerLockedOn(*(LocalClientNum_t *)&this->field_0x8,cent);
             bVar3 = local_d8.useAlternateColor;
             if (bVar4) {
               bVar3 = true;
             }
             local_d8.useAlternateColor = bVar3;
-            uVar13 = local_d8._0_8_;
-            uVar14 = local_d8._8_8_;
-            uVar15 = local_d8._16_8_;
-            uVar16 = local_d8._24_8_;
+            uVar10 = local_d8._0_8_;
+            uVar11 = local_d8._8_8_;
+            uVar12 = local_d8._16_8_;
+            uVar13 = local_d8._24_8_;
           }
           local_a8.color = 0;
           local_a8.scopeStencil = 0.0;
@@ -881,31 +879,32 @@ CgVehicleSystemSP::ProcessEntity(CgVehicleSystemSP *this,centity_t *param_1,int 
           local_a8.temperatureBase = 0.0;
           local_a8.temperatureScale = 0.0;
           local_a8.characterEVOffset = 0.0;
-          local_d8._0_8_ = uVar13;
-          local_d8._8_8_ = uVar14;
-          local_d8._16_8_ = uVar15;
-          local_d8._24_8_ = uVar16;
+          local_d8._0_8_ = uVar10;
+          local_d8._8_8_ = uVar11;
+          local_d8._16_8_ = uVar12;
+          local_d8._24_8_ = uVar13;
           local_d8.characterEVOffset = fVar2;
           CG_Entity_AddDObjToScene
-                    (*(LocalClientNum_t *)&this->field_0x8,pDVar7,&param_1->pose,(int)peVar1->number
-                     ,uVar6 | 0x1000,(shaderOverride_t *)&local_a8,&local_d8,&local_e8,fVar17,0);
+                    (*(LocalClientNum_t *)&this->field_0x8,obj,&cent->pose,(int)peVar1->number,
+                     uVar6 | 0x1000,(shaderOverride_t *)&local_a8,&local_d8,&local_e8,materialTime,0
+                    );
         }
         bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-                ::TestFlagInternal(&(param_1->nextState).lerp,ACTIVE,9);
+                ::TestFlagInternal(&(cent->nextState).lerp,ACTIVE,9);
         if ((bVar3) || (bVar3 = CG_LaserForceOnEnabled(), bVar3)) {
           CG_LaserAdd(*(LocalClientNum_t *)&this->field_0x8,(int)peVar1->number,(team_t)iVar5);
         }
       }
-      pvVar12 = &local_78;
-      for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
-        *(undefined1 *)pvVar12 = 0;
-        pvVar12 = (vec3_t *)((longlong)pvVar12 + 1);
+      pvVar9 = &local_78;
+      for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+        *(undefined1 *)pvVar9 = 0;
+        pvVar9 = (vec3_t *)((longlong)pvVar9 + 1);
       }
     }
-    pvVar12 = &local_e8;
-    for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
-      *(undefined1 *)pvVar12 = 0;
-      pvVar12 = (vec3_t *)((longlong)pvVar12 + 1);
+    pvVar9 = &local_e8;
+    for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
+      *(undefined1 *)pvVar9 = 0;
+      pvVar9 = (vec3_t *)((longlong)pvVar9 + 1);
     }
     return;
   }
@@ -992,37 +991,38 @@ bool __thiscall CgVehicleSystemSP::IsYawLocked(CgVehicleSystemSP *this)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "ParticleRelativeVelocityType": Some values do not have unique names */
 
-bool __thiscall CgVehicleSystemSP::UseGdtCamera(CgVehicleSystemSP *this,centity_t *param_1)
+bool __thiscall CgVehicleSystemSP::UseGdtCamera(CgVehicleSystemSP *this,centity_t *cent)
 
 {
-  VehicleClient *pVVar1;
-  VehicleDef *pVVar2;
+  VehicleClient *veh;
+  VehicleDef *pVVar1;
   
-  if (param_1 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_vehicle_sp.cpp",0x13f,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  pVVar1 = CgVehicleSystem::GetClient((CgVehicleSystem *)this,param_1);
-  if (pVVar1 == (VehicleClient *)0x0) {
+  veh = CgVehicleSystem::GetClient((CgVehicleSystem *)this,cent);
+  if (veh == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_vehicle_sp.cpp",0x142,
                        ASSERT_TYPE_ASSERT,"(veh)","%s");
   }
-  pVVar2 = CgVehicleSystem::GetClientDef(pVVar1);
-  if (pVVar2 == (VehicleDef *)0x0) {
+  pVVar1 = CgVehicleSystem::GetClientDef(veh);
+  if (pVVar1 == (VehicleDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_vehicle_sp.cpp",0x145,
                        ASSERT_TYPE_ASSERT,"(vehDef)","%s");
   }
-  return pVVar2->vehCam_UseGDT != 0;
+  return pVVar1->vehCam_UseGDT != 0;
 }
 
 
 // 141F66FC0  GetCameraSpectatorAxis  (cgame_sp/cg_vehicle_sp.cpp:332)
 
 bool __thiscall
-CgVehicleSystemSP::GetCameraSpectatorAxis(CgVehicleSystemSP *this,float *param_1,float *param_2)
+CgVehicleSystemSP::GetCameraSpectatorAxis
+          (CgVehicleSystemSP *this,float *outPitchAxis,float *outYawAxis)
 
 {
   return false;
@@ -1077,14 +1077,14 @@ void __thiscall CgVehicleSystemSP::ClearViewRoll(CgVehicleSystemSP *this)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __thiscall CgVehicleSystemSP::BuildDObjFromVehicleInfo(CgVehicleSystemSP *this,int param_1)
+void __thiscall CgVehicleSystemSP::BuildDObjFromVehicleInfo(CgVehicleSystemSP *this,int entityNum)
 
 {
-  centity_t *pcVar1;
-  uint uVar2;
-  VehicleClient *pVVar3;
+  centity_t *cent;
+  uint uVar1;
+  VehicleClient *pVVar2;
   
-  uVar2 = *(uint *)&this->field_0x8;
+  uVar1 = *(uint *)&this->field_0x8;
   if (CgEntitySystem::ms_allocatedType == NONE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x120,
@@ -1092,44 +1092,44 @@ void __thiscall CgVehicleSystemSP::BuildDObjFromVehicleInfo(CgVehicleSystemSP *t
                        "%s\n\tTrying to access the entity system for localClientNum %d but the entity system type is not known\n"
                       );
   }
-  if ((uint)CgEntitySystem::ms_allocatedCount <= uVar2) {
+  if ((uint)CgEntitySystem::ms_allocatedCount <= uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x121,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( ms_allocatedCount )",
                        "localClientNum doesn\'t index ms_allocatedCount\n\t%i not in [0, %i)");
   }
-  if (CgEntitySystem::ms_entitySystemArray[(int)uVar2] == (CgEntitySystem *)0x0) {
+  if (CgEntitySystem::ms_entitySystemArray[(int)uVar1] == (CgEntitySystem *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x122,
                        ASSERT_TYPE_ASSERT,"(ms_entitySystemArray[localClientNum])",
                        "%s\n\tTrying to access unallocated entity system for localClientNum %d\n");
   }
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entityNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_entity.h",0x206,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( (( 2048 ) + 0) )"
                        ,"entityIndex doesn\'t index MAX_LOCAL_CENTITIES\n\t%i not in [0, %i)");
   }
-  pcVar1 = CgEntitySystem::ms_entitySystemArray[(int)uVar2]->m_entities + param_1;
-  if (pcVar1 == (centity_t *)0x0) {
+  cent = CgEntitySystem::ms_entitySystemArray[(int)uVar1]->m_entities + entityNum;
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_vehicle_sp.cpp",0x166,
                        ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((pcVar1->flags & 1) == 0) {
+  if ((cent->flags & 1) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_vehicle_sp.cpp",0x167,
                        ASSERT_TYPE_ASSERT,"(CENextValid( cent ))","%s");
   }
-  pVVar3 = CgVehicleSystem::GetClient((CgVehicleSystem *)this,pcVar1);
-  if (pVVar3 == (VehicleClient *)0x0) {
+  pVVar2 = CgVehicleSystem::GetClient((CgVehicleSystem *)this,cent);
+  if (pVVar2 == (VehicleClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_sp\\cg_vehicle_sp.cpp",0x16a,
                        ASSERT_TYPE_ASSERT,"(vehicleClient)","%s");
   }
-  if ((pVVar3->animinfo).m_dobjDirty != false) {
-    (pVVar3->animinfo).m_dobjDirty = false;
+  if ((pVVar2->animinfo).m_dobjDirty != false) {
+    (pVVar2->animinfo).m_dobjDirty = false;
   }
   return;
 }
@@ -1153,17 +1153,17 @@ void __thiscall CgVehicleSystemSP::BuildDObjFromVehicleInfo(CgVehicleSystemSP *t
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
 void __thiscall
-CgVehicleSystemSP::SetIgnoreDObjTransfer(CgVehicleSystemSP *this,DObj *param_1,bool param_2)
+CgVehicleSystemSP::SetIgnoreDObjTransfer(CgVehicleSystemSP *this,DObj *obj,bool hasPlayerState)
 
 {
   byte bVar1;
   
-  BGVehicles::SetIgnoreDObjTransfer((BGVehicles *)this,param_1,param_2);
-  bVar1 = param_1->flags | 1;
-  if (!param_2) {
-    bVar1 = param_1->flags & 0xfe;
+  BGVehicles::SetIgnoreDObjTransfer((BGVehicles *)this,obj,hasPlayerState);
+  bVar1 = obj->flags | 1;
+  if (!hasPlayerState) {
+    bVar1 = obj->flags & 0xfe;
   }
-  param_1->flags = bVar1;
+  obj->flags = bVar1;
   return;
 }
 
@@ -1177,15 +1177,15 @@ CgVehicleSystemSP::SetIgnoreDObjTransfer(CgVehicleSystemSP *this,DObj *param_1,b
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "XAnimCurveID": Some values do not have unique names */
 
-void __thiscall CgVehicleSystemSP::UpdateVehicleDef(CgVehicleSystemSP *this,centity_t *param_1)
+void __thiscall CgVehicleSystemSP::UpdateVehicleDef(CgVehicleSystemSP *this,centity_t *cent)
 
 {
   int iVar1;
   VehicleClient *pVVar2;
   
-  if ((param_1->nextState).eType == ET_VEHICLE) {
-    iVar1 = CgVehicleSystem::GetClientDefIndex(param_1);
-    pVVar2 = CgVehicleSystem::GetClient((CgVehicleSystem *)this,param_1);
+  if ((cent->nextState).eType == ET_VEHICLE) {
+    iVar1 = CgVehicleSystem::GetClientDefIndex(cent);
+    pVVar2 = CgVehicleSystem::GetClient((CgVehicleSystem *)this,cent);
     if ((pVVar2 != (VehicleClient *)0x0) && (iVar1 != pVVar2->defIndex)) {
       pVVar2->defIndex = iVar1;
     }
@@ -1201,8 +1201,7 @@ void __thiscall CgVehicleSystemSP::UpdateVehicleDef(CgVehicleSystemSP *this,cent
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __thiscall
-CgVehicleSystemSP::ShouldUpdateVehicleSound(CgVehicleSystemSP *this,centity_t *param_1)
+bool __thiscall CgVehicleSystemSP::ShouldUpdateVehicleSound(CgVehicleSystemSP *this,centity_t *cent)
 
 {
   return true;

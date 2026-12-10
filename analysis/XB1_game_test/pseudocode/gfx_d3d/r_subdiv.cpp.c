@@ -20,15 +20,15 @@ void __cdecl R_ShutdownSubdivConstantBuffers(void)
 
 // 1421DD880  Load_SurfaceSubdivInfo  (gfx_d3d/r_subdiv.cpp:172)
 
-void __cdecl Load_SurfaceSubdivInfo(XSurfaceSubdivInfo **param_1,XSurface *param_2)
+void __cdecl Load_SurfaceSubdivInfo(XSurfaceSubdivInfo **subdivPtr,XSurface *surf)
 
 {
-  if (*param_1 != param_2->subdiv) {
+  if (*subdivPtr != surf->subdiv) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0xad,
                        ASSERT_TYPE_ASSERT,"(*subdivPtr == surf->subdiv)","%s");
   }
-  R_AllocSurfaceSubdivLevels(param_2);
+  R_AllocSurfaceSubdivLevels(surf);
   return;
 }
 
@@ -37,15 +37,16 @@ void __cdecl Load_SurfaceSubdivInfo(XSurfaceSubdivInfo **param_1,XSurface *param
 
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl Load_SubdivCache(GfxSubdivCache *param_1)
+void __cdecl Load_SubdivCache(GfxSubdivCache *subdivCache)
 
 {
-  if (param_1->size != 0) {
+  if (subdivCache->size != 0) {
     R_CreateGfxWrappedBuffer
-              (&param_1->vertexBuffer,GfxWrappedBuffer_Raw,1,param_1->size,GFX_DATA_FORMAT_R32_UINT,
-               0x109,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE|
-                     D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER,(uchar **)0x0,
-               param_1->vertexData,"subdivCache");
+              (&subdivCache->vertexBuffer,GfxWrappedBuffer_Raw,1,subdivCache->size,
+               GFX_DATA_FORMAT_R32_UINT,0x109,
+               D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE|
+               D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER,(uchar **)0x0,subdivCache->vertexData
+               ,"subdivCache");
   }
   return;
 }
@@ -55,15 +56,16 @@ void __cdecl Load_SubdivCache(GfxSubdivCache *param_1)
 
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl R_AllocSubdivCache(GfxSubdivCache *param_1)
+void __cdecl R_AllocSubdivCache(GfxSubdivCache *subdivCache)
 
 {
-  if (param_1->size != 0) {
+  if (subdivCache->size != 0) {
     R_CreateGfxWrappedBuffer
-              (&param_1->vertexBuffer,GfxWrappedBuffer_Raw,1,param_1->size,GFX_DATA_FORMAT_R32_UINT,
-               0x109,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE|
-                     D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER,(uchar **)0x0,
-               param_1->vertexData,"subdivCache");
+              (&subdivCache->vertexBuffer,GfxWrappedBuffer_Raw,1,subdivCache->size,
+               GFX_DATA_FORMAT_R32_UINT,0x109,
+               D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE|
+               D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER,(uchar **)0x0,subdivCache->vertexData
+               ,"subdivCache");
   }
   return;
 }
@@ -71,11 +73,11 @@ void __cdecl R_AllocSubdivCache(GfxSubdivCache *param_1)
 
 // 1421E07F0  R_FreeSubdivCache  (gfx_d3d/r_subdiv.cpp:202)
 
-void __cdecl R_FreeSubdivCache(GfxSubdivCache *param_1)
+void __cdecl R_FreeSubdivCache(GfxSubdivCache *subdivCache)
 
 {
-  if (param_1->size != 0) {
-    R_ShutdownGfxWrappedBuffer(&param_1->vertexBuffer);
+  if (subdivCache->size != 0) {
+    R_ShutdownGfxWrappedBuffer(&subdivCache->vertexBuffer);
     return;
   }
   return;
@@ -86,13 +88,13 @@ void __cdecl R_FreeSubdivCache(GfxSubdivCache *param_1)
 
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl R_AllocSurfaceSubdivLevels(XSurface *param_1)
+void __cdecl R_AllocSurfaceSubdivLevels(XSurface *surf)
 
 {
   XSurfaceSubdivLevel *pXVar1;
   char *pcVar2;
-  ID3D12Resource **ppIVar3;
-  uint uVar4;
+  ID3D12Resource **ib;
+  uint uVar3;
   ID3D12Resource *local_res8;
   ID3D12Resource *local_res10;
   ID3D12Resource *local_res18;
@@ -136,41 +138,40 @@ void __cdecl R_AllocSurfaceSubdivLevels(XSurface *param_1)
   char *local_58;
   char *pcStack_50;
   
-  if (param_1->subdiv != (XSurfaceSubdivInfo *)0x0) {
-    pXVar1 = param_1->subdiv->levels;
+  if (surf->subdiv != (XSurfaceSubdivInfo *)0x0) {
+    pXVar1 = surf->subdiv->levels;
     pcVar2 = R_GetTrackingZoneName();
-    uVar4 = 0;
-    if (param_1->subdivLevelCount != '\0') {
-      ppIVar3 = &pXVar1->regularPatchIndexBuffer;
+    uVar3 = 0;
+    if (surf->subdivLevelCount != '\0') {
+      ib = &pXVar1->regularPatchIndexBuffer;
       do {
-        if (*(uint *)((longlong)ppIVar3 + -0x8c) != 0) {
+        if (*(uint *)((longlong)ib + -0x8c) != 0) {
           pcStack_150 = "regularPatchIndices";
           local_188.objectName = "regularPatchIndices";
           local_188.zoneName = pcVar2;
           local_158 = pcVar2;
           R_AllocStaticIndexBufferWithData
-                    (ppIVar3,*(uint *)((longlong)ppIVar3 + -0x8c) << 5,ppIVar3[-8],&local_188);
+                    (ib,*(uint *)((longlong)ib + -0x8c) << 5,ib[-8],&local_188);
           pcStack_140 = "regularPatchIndexBufferView";
           local_188.objectName = "regularPatchIndexBufferView";
           local_188.zoneName = pcVar2;
           local_148 = pcVar2;
-          R_CreateComputeRawBufferView(*ppIVar3,(GfxShaderBufferView *)(ppIVar3 + 2),&local_188);
+          R_CreateComputeRawBufferView(*ib,(GfxShaderBufferView *)(ib + 2),&local_188);
           pcStack_130 = "regularPatchFlags";
           local_188.objectName = "regularPatchFlags";
           local_188.zoneName = pcVar2;
           local_138 = pcVar2;
           R_CreateComputeRawBuffer
-                    ((*(uint *)((longlong)ppIVar3 + -0x8c) + 3 & 0xfffffffc) << 2,2,
-                     D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,ppIVar3[-7],&local_res8,
-                     &local_188);
+                    ((*(uint *)((longlong)ib + -0x8c) + 3 & 0xfffffffc) << 2,2,
+                     D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,ib[-7],&local_res8,&local_188);
           pcStack_120 = "regularPatchFlagsView";
           local_188.objectName = "regularPatchFlagsView";
           local_188.zoneName = pcVar2;
           local_128 = pcVar2;
-          R_CreateComputeRawBufferView(local_res8,(GfxShaderBufferView *)(ppIVar3 + 4),&local_188);
+          R_CreateComputeRawBufferView(local_res8,(GfxShaderBufferView *)(ib + 4),&local_188);
           R_DestroyComputeBuffer(&local_res8);
-          if (ppIVar3[-1] == (ID3D12Resource *)0x0) {
-            R_AssignNullShaderBufferView((GfxShaderBufferView *)(ppIVar3 + 0x10));
+          if (ib[-1] == (ID3D12Resource *)0x0) {
+            R_AssignNullShaderBufferView((GfxShaderBufferView *)(ib + 0x10));
           }
           else {
             pcStack_110 = "regularPatchCones";
@@ -178,109 +179,103 @@ void __cdecl R_AllocSurfaceSubdivLevels(XSurface *param_1)
             local_188.zoneName = pcVar2;
             local_118 = pcVar2;
             R_CreateComputeRawBuffer
-                      (*(uint *)((longlong)ppIVar3 + -0x8c) << 5,2,D3D12_RESOURCE_STATE_GENERIC_READ
-                       ,(uchar **)0x0,ppIVar3[-1],&local_res10,&local_188);
+                      (*(uint *)((longlong)ib + -0x8c) << 5,2,D3D12_RESOURCE_STATE_GENERIC_READ,
+                       (uchar **)0x0,ib[-1],&local_res10,&local_188);
             pcStack_100 = "regularPatchConesView";
             local_188.objectName = "regularPatchConesView";
             local_188.zoneName = pcVar2;
             local_108 = pcVar2;
-            R_CreateComputeRawBufferView
-                      (local_res10,(GfxShaderBufferView *)(ppIVar3 + 0x10),&local_188);
+            R_CreateComputeRawBufferView(local_res10,(GfxShaderBufferView *)(ib + 0x10),&local_188);
             R_DestroyComputeBuffer(&local_res10);
           }
         }
-        if (*(uint *)(ppIVar3 + -0x12) != 0) {
+        if (*(uint *)(ib + -0x12) != 0) {
           pcStack_f0 = "faceIndices";
           local_188.objectName = "faceIndices";
           local_188.zoneName = pcVar2;
           local_f8 = pcVar2;
-          R_AllocStaticIndexBufferWithData
-                    (ppIVar3 + 1,*(uint *)(ppIVar3 + -0x12) * 0xc,ppIVar3[-9],&local_188);
+          R_AllocStaticIndexBufferWithData(ib + 1,*(uint *)(ib + -0x12) * 0xc,ib[-9],&local_188);
         }
-        if (*(uint *)((longlong)ppIVar3 + -0x7c) != 0) {
+        if (*(uint *)((longlong)ib + -0x7c) != 0) {
           pcStack_e0 = "facePoints";
           local_188.objectName = "facePoints";
           local_188.zoneName = pcVar2;
           local_e8 = pcVar2;
           R_CreateComputeRawBuffer
-                    (*(uint *)((longlong)ppIVar3 + -0x7c) + 0xf & 0xfffffff0,2,
-                     D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,ppIVar3[-6],&local_res18,
-                     &local_188);
+                    (*(uint *)((longlong)ib + -0x7c) + 0xf & 0xfffffff0,2,
+                     D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,ib[-6],&local_res18,&local_188)
+          ;
           pcStack_d0 = "facePointsView";
           local_188.objectName = "facePointsView";
           local_188.zoneName = pcVar2;
           local_d8 = pcVar2;
-          R_CreateComputeRawBufferView(local_res18,(GfxShaderBufferView *)(ppIVar3 + 6),&local_188);
+          R_CreateComputeRawBufferView(local_res18,(GfxShaderBufferView *)(ib + 6),&local_188);
           R_DestroyComputeBuffer(&local_res18);
         }
-        if (*(uint *)(ppIVar3 + -0xf) != 0) {
+        if (*(uint *)(ib + -0xf) != 0) {
           pcStack_c0 = "edgePoints";
           local_188.objectName = "edgePoints";
           local_188.zoneName = pcVar2;
           local_c8 = pcVar2;
           R_CreateComputeRawBuffer
-                    ((*(uint *)(ppIVar3 + -0xf) + 1 & 0xfffffffe) << 3,2,
-                     D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,ppIVar3[-5],&local_res20,
-                     &local_188);
+                    ((*(uint *)(ib + -0xf) + 1 & 0xfffffffe) << 3,2,
+                     D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,ib[-5],&local_res20,&local_188)
+          ;
           pcStack_b0 = "edgePointsView";
           local_188.objectName = "edgePointsView";
           local_188.zoneName = pcVar2;
           local_b8 = pcVar2;
-          R_CreateComputeRawBufferView(local_res20,(GfxShaderBufferView *)(ppIVar3 + 8),&local_188);
+          R_CreateComputeRawBufferView(local_res20,(GfxShaderBufferView *)(ib + 8),&local_188);
           R_DestroyComputeBuffer(&local_res20);
         }
-        if (*(uint *)((longlong)ppIVar3 + -100) != 0) {
+        if (*(uint *)((longlong)ib + -100) != 0) {
           pcStack_a0 = "vertexPoints";
           local_188.objectName = "vertexPoints";
           local_188.zoneName = pcVar2;
           local_a8 = pcVar2;
           R_CreateComputeRawBuffer
-                    (*(uint *)((longlong)ppIVar3 + -100) + 0xf & 0xfffffff0,2,
-                     D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,ppIVar3[-4],&local_178,
-                     &local_188);
+                    (*(uint *)((longlong)ib + -100) + 0xf & 0xfffffff0,2,
+                     D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,ib[-4],&local_178,&local_188);
           pcStack_90 = "vertexPointsView";
           local_188.objectName = "vertexPointsView";
           local_188.zoneName = pcVar2;
           local_98 = pcVar2;
-          R_CreateComputeRawBufferView(local_178,(GfxShaderBufferView *)(ppIVar3 + 10),&local_188);
+          R_CreateComputeRawBufferView(local_178,(GfxShaderBufferView *)(ib + 10),&local_188);
           R_DestroyComputeBuffer(&local_178);
         }
-        if (*(uint *)(ppIVar3 + -0xc) != 0) {
+        if (*(uint *)(ib + -0xc) != 0) {
           pcStack_80 = "normals";
           local_188.objectName = "normals";
           local_188.zoneName = pcVar2;
           local_88 = pcVar2;
           R_CreateComputeRawBuffer
-                    (*(uint *)((longlong)ppIVar3 + -0x5c) + 0xf & 0xfffffff0,2,
-                     D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,ppIVar3[-3],&local_170,
-                     &local_188);
+                    (*(uint *)((longlong)ib + -0x5c) + 0xf & 0xfffffff0,2,
+                     D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,ib[-3],&local_170,&local_188);
           pcStack_70 = "normalsView";
           local_188.objectName = "normalsView";
           local_188.zoneName = pcVar2;
           local_78 = pcVar2;
-          R_CreateComputeRawBufferView(local_170,(GfxShaderBufferView *)(ppIVar3 + 0xc),&local_188);
+          R_CreateComputeRawBufferView(local_170,(GfxShaderBufferView *)(ib + 0xc),&local_188);
           R_DestroyComputeBuffer(&local_170);
         }
-        if (*(uint *)(ppIVar3 + -0xb) != 0) {
+        if (*(uint *)(ib + -0xb) != 0) {
           pcStack_60 = "transitionPoints";
           local_188.objectName = "transitionPoints";
           local_188.zoneName = pcVar2;
           local_68 = pcVar2;
           R_CreateComputeRawBuffer
-                    ((*(uint *)(ppIVar3 + -0xb) + 3 & 0xfffffffc) << 2,2,
-                     D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,ppIVar3[-2],local_168,
-                     &local_188);
+                    ((*(uint *)(ib + -0xb) + 3 & 0xfffffffc) << 2,2,
+                     D3D12_RESOURCE_STATE_GENERIC_READ,(uchar **)0x0,ib[-2],local_168,&local_188);
           pcStack_50 = "transitionPointsView";
           local_188.objectName = "transitionPointsView";
           local_188.zoneName = pcVar2;
           local_58 = pcVar2;
-          R_CreateComputeRawBufferView
-                    (local_168[0],(GfxShaderBufferView *)(ppIVar3 + 0xe),&local_188);
+          R_CreateComputeRawBufferView(local_168[0],(GfxShaderBufferView *)(ib + 0xe),&local_188);
           R_DestroyComputeBuffer(local_168);
         }
-        uVar4 = uVar4 + 1;
-        ppIVar3 = ppIVar3 + 0x25;
-      } while (uVar4 < param_1->subdivLevelCount);
+        uVar3 = uVar3 + 1;
+        ib = ib + 0x25;
+      } while (uVar3 < surf->subdivLevelCount);
     }
     return;
   }
@@ -292,21 +287,21 @@ void __cdecl R_AllocSurfaceSubdivLevels(XSurface *param_1)
 
 // 1421E0810  R_FreeSurfaceSubdivLevels  (gfx_d3d/r_subdiv.cpp:341)
 
-void __cdecl R_FreeSurfaceSubdivLevels(XSurface *param_1)
+void __cdecl R_FreeSurfaceSubdivLevels(XSurface *surf)
 
 {
   XSurfaceSubdivInfo *pXVar1;
   uint *puVar2;
   uint uVar3;
   
-  pXVar1 = param_1->subdiv;
+  pXVar1 = surf->subdiv;
   if (pXVar1 == (XSurfaceSubdivInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x15d,
                        ASSERT_TYPE_ASSERT,"(subdivInfo)","%s");
   }
   uVar3 = 0;
-  if (param_1->subdivLevelCount != '\0') {
+  if (surf->subdivLevelCount != '\0') {
     puVar2 = (uint *)&(pXVar1->levels->regularPatchConesView).field_0x8;
     do {
       R_DestroyComputeBuffer((ID3D12Resource **)(puVar2 + -0x22));
@@ -337,7 +332,7 @@ void __cdecl R_FreeSurfaceSubdivLevels(XSurface *param_1)
       }
       uVar3 = uVar3 + 1;
       puVar2 = puVar2 + 0x4a;
-    } while (uVar3 < param_1->subdivLevelCount);
+    } while (uVar3 < surf->subdivLevelCount);
   }
   if ((pXVar1->cache).size != 0) {
     R_ShutdownGfxWrappedBuffer(&(pXVar1->cache).vertexBuffer);
@@ -373,21 +368,21 @@ void __cdecl R_FreeSurfaceSubdivLevels(XSurface *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_SetSubdivTransitionPointComputeShader(ComputeCmdBufState *param_1,XSurface *param_2)
+void __cdecl R_SetSubdivTransitionPointComputeShader(ComputeCmdBufState *state,XSurface *surf)
 
 {
   ushort uVar1;
   ComputeShader *pCVar2;
   ushort uVar3;
   
-  uVar1 = param_2->flags;
+  uVar1 = surf->flags;
   uVar3 = uVar1 & 1;
   if ((uVar1 & 8) != 0) {
     pCVar2 = rgp.subdivTransitionLightmapComputeShader;
     if (uVar3 != 0) {
       pCVar2 = rgp.subdivTransitionColorLightmapComputeShader;
     }
-    R_SetComputeShader(param_1,pCVar2);
+    R_SetComputeShader(state,pCVar2);
     return;
   }
   if ((uVar1 & 0x40) != 0) {
@@ -396,10 +391,10 @@ void __cdecl R_SetSubdivTransitionPointComputeShader(ComputeCmdBufState *param_1
       if ((uVar1 & 0x20) != 0) {
         pCVar2 = rgp.subdivTransitionTensionSelfvisComputeShader;
       }
-      R_SetComputeShader(param_1,pCVar2);
+      R_SetComputeShader(state,pCVar2);
       return;
     }
-    R_SetComputeShader(param_1,rgp.subdivTransitionColorSelfvisComputeShader);
+    R_SetComputeShader(state,rgp.subdivTransitionColorSelfvisComputeShader);
     return;
   }
   if ((uVar1 & 0x102) == 0x102) {
@@ -408,7 +403,7 @@ void __cdecl R_SetSubdivTransitionPointComputeShader(ComputeCmdBufState *param_1
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x205,
                          ASSERT_TYPE_ASSERT,"(!( surf->flags & SURF_FLAG_VERTCOL ))","%s");
     }
-    R_SetComputeShader(param_1,rgp.subdivTransitionMayhemComputeShader);
+    R_SetComputeShader(state,rgp.subdivTransitionMayhemComputeShader);
     return;
   }
   if ((uVar1 & 0x20) == 0) {
@@ -416,7 +411,7 @@ void __cdecl R_SetSubdivTransitionPointComputeShader(ComputeCmdBufState *param_1
     if (uVar3 != 0) {
       pCVar2 = rgp.subdivTransitionColorComputeShader;
     }
-    R_SetComputeShader(param_1,pCVar2);
+    R_SetComputeShader(state,pCVar2);
     return;
   }
   if (uVar3 != 0) {
@@ -424,20 +419,20 @@ void __cdecl R_SetSubdivTransitionPointComputeShader(ComputeCmdBufState *param_1
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x20c,
                        ASSERT_TYPE_ASSERT,"(!( surf->flags & SURF_FLAG_VERTCOL ))","%s");
   }
-  R_SetComputeShader(param_1,rgp.subdivTransitionTensionComputeShader);
+  R_SetComputeShader(state,rgp.subdivTransitionTensionComputeShader);
   return;
 }
 
 
 // 1421E1490  R_GetSubdivVertex1Stride  (gfx_d3d/r_subdiv.cpp:597)
 
-uint __cdecl R_GetSubdivVertex1Stride(XSurface *param_1)
+uint __cdecl R_GetSubdivVertex1Stride(XSurface *surf)
 
 {
   ushort uVar1;
   ushort uVar2;
   
-  uVar2 = param_1->flags;
+  uVar2 = surf->flags;
   if ((uVar2 & 8) == 0) {
     if ((uVar2 & 0x40) == 0) {
       uVar1 = uVar2 & 1;
@@ -447,7 +442,7 @@ uint __cdecl R_GetSubdivVertex1Stride(XSurface *param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x274,
                              ASSERT_TYPE_ASSERT,"(!( surf->flags & SURF_FLAG_VERTCOL ))","%s");
         }
-        return (param_1->flags & 2) << 3 | 4;
+        return (surf->flags & 2) << 3 | 4;
       }
       if ((uVar2 & 0x20) != 0) {
         if (uVar1 == 0) {
@@ -468,8 +463,8 @@ uint __cdecl R_GetSubdivVertex1Stride(XSurface *param_1)
                          ASSERT_TYPE_ASSERT,
                          "(( surf->flags & SURF_FLAG_MAYHEM_CUSTOM_CHANNELS ) == 0)","%s");
     }
-    uVar2 = param_1->flags & 1;
-    if ((param_1->flags & 0x20) != 0) {
+    uVar2 = surf->flags & 1;
+    if ((surf->flags & 0x20) != 0) {
       if (uVar2 == 0) {
         return 0xc;
       }
@@ -490,72 +485,72 @@ uint __cdecl R_GetSubdivVertex1Stride(XSurface *param_1)
 
 // 1421E10F0  R_GetSubdivSurfVertsTotalCacheSize  (gfx_d3d/r_subdiv.cpp:650)
 
-uint __cdecl R_GetSubdivSurfVertsTotalCacheSize(XSurface *param_1,uint param_2)
+uint __cdecl R_GetSubdivSurfVertsTotalCacheSize(XSurface *surf,uint subdivLevel)
 
 {
   XSurfaceSubdivLevel *pXVar1;
   uint uVar2;
   
-  if (param_1 == (XSurface *)0x0) {
+  if (surf == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x28b,
                        ASSERT_TYPE_ASSERT,"(surf)","%s");
   }
-  if (param_1->subdivLevelCount <= param_2) {
+  if (surf->subdivLevelCount <= subdivLevel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x28c,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( subdivLevel ) < (unsigned)( surf->subdivLevelCount )",
                        "subdivLevel doesn\'t index surf->subdivLevelCount\n\t%i not in [0, %i)");
   }
-  pXVar1 = param_1->subdiv->levels;
-  uVar2 = R_GetSubdivVertex1Stride(param_1);
-  return (uVar2 + 0xc) * (pXVar1[param_2].vertOffset + pXVar1[param_2].vertCount);
+  pXVar1 = surf->subdiv->levels;
+  uVar2 = R_GetSubdivVertex1Stride(surf);
+  return (uVar2 + 0xc) * (pXVar1[subdivLevel].vertOffset + pXVar1[subdivLevel].vertCount);
 }
 
 
 // 1421E1060  R_GetSubdivSurfTessFactorsTotalCacheSize  (gfx_d3d/r_subdiv.cpp:663)
 
-uint __cdecl R_GetSubdivSurfTessFactorsTotalCacheSize(XSurface *param_1,uint param_2)
+uint __cdecl R_GetSubdivSurfTessFactorsTotalCacheSize(XSurface *surf,uint subdivLevel)
 
 {
   XSurfaceSubdivLevel *pXVar1;
   
-  if (param_1->subdivLevelCount <= param_2) {
+  if (surf->subdivLevelCount <= subdivLevel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x29a,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( subdivLevel ) < (unsigned)( surf->subdivLevelCount )",
                        "subdivLevel doesn\'t index surf->subdivLevelCount\n\t%i not in [0, %i)");
   }
-  pXVar1 = param_1->subdiv->levels;
-  return (pXVar1[param_2].regularPatchOffset + pXVar1[param_2].regularPatchCount) * 4;
+  pXVar1 = surf->subdiv->levels;
+  return (pXVar1[subdivLevel].regularPatchOffset + pXVar1[subdivLevel].regularPatchCount) * 4;
 }
 
 
 // 1421E1370  R_GetSubdivSurfaceVertexCount  (gfx_d3d/r_subdiv.cpp:698)
 
-int __cdecl R_GetSubdivSurfaceVertexCount(XSurface *param_1,int param_2)
+int __cdecl R_GetSubdivSurfaceVertexCount(XSurface *surf,int toLevel)
 
 {
-  if (param_1 == (XSurface *)0x0) {
+  if (surf == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",699,
                        ASSERT_TYPE_ASSERT,"(surf)","%s");
   }
-  if ((uint)param_1->subdivLevelCount <= (uint)param_2) {
+  if ((uint)surf->subdivLevelCount <= (uint)toLevel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",700,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( toLevel ) < (unsigned)( surf->subdivLevelCount )",
                        "toLevel doesn\'t index surf->subdivLevelCount\n\t%i not in [0, %i)");
   }
-  if (param_1->subdiv == (XSurfaceSubdivInfo *)0x0) {
+  if (surf->subdiv == (XSurfaceSubdivInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x2be,
                        ASSERT_TYPE_ASSERT,"(subdivInfo)","%s");
   }
-  return param_1->subdiv->levels[param_2].vertCount;
+  return surf->subdiv->levels[toLevel].vertCount;
 }
 
 
@@ -566,33 +561,33 @@ int __cdecl R_GetSubdivSurfaceVertexCount(XSurface *param_1,int param_2)
 
 void __cdecl
 R_GetSubdivSurfaceDrawPrimArgsInternal
-          (GfxDrawPrimArgs *param_1,XSurface *param_2,int param_3,uint param_4,
-          GfxViewStatsTarget param_5,GfxPrimStatsTarget param_6)
+          (GfxDrawPrimArgs *outArgs,XSurface *surf,int toLevel,uint trackFrameIndex,
+          GfxViewStatsTarget viewStatsTarget,GfxPrimStatsTarget primStatsTarget)
 
 {
   XSurfaceSubdivLevel *pXVar1;
   
-  if (param_2 == (XSurface *)0x0) {
+  if (surf == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x2d6,
                        ASSERT_TYPE_ASSERT,"(surf)","%s");
   }
-  if ((uint)param_2->subdivLevelCount <= (uint)param_3) {
+  if ((uint)surf->subdivLevelCount <= (uint)toLevel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x2d7,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( toLevel ) < (unsigned)( surf->subdivLevelCount )",
                        "toLevel doesn\'t index surf->subdivLevelCount\n\t%i not in [0, %i)");
   }
-  if (param_2->subdiv == (XSurfaceSubdivInfo *)0x0) {
+  if (surf->subdiv == (XSurfaceSubdivInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x2d9,
                        ASSERT_TYPE_ASSERT,"(subdivInfo)","%s");
   }
-  pXVar1 = param_2->subdiv->levels;
+  pXVar1 = surf->subdiv->levels;
   R_AssignDrawPrimArgsInternal
-            (param_1,pXVar1[param_3].vertCount,pXVar1[param_3].faceCount * 2,0,0,param_4,param_5,
-             param_6,GFX_TRI_SOURCE_STATIC);
+            (outArgs,pXVar1[toLevel].vertCount,pXVar1[toLevel].faceCount * 2,0,0,trackFrameIndex,
+             viewStatsTarget,primStatsTarget,GFX_TRI_SOURCE_STATIC);
   return;
 }
 
@@ -604,30 +599,30 @@ R_GetSubdivSurfaceDrawPrimArgsInternal
 
 void __cdecl
 R_GetSubdivPatchSurfaceDrawPrimArgsInternal
-          (GfxDrawPrimArgs *param_1,XSurface *param_2,int param_3,uint param_4,
-          GfxViewStatsTarget param_5,GfxPrimStatsTarget param_6)
+          (GfxDrawPrimArgs *outArgs,XSurface *surf,int toLevel,uint trackFrameIndex,
+          GfxViewStatsTarget viewStatsTarget,GfxPrimStatsTarget primStatsTarget)
 
 {
-  if (param_2 == (XSurface *)0x0) {
+  if (surf == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x2e3,
                        ASSERT_TYPE_ASSERT,"(surf)","%s");
   }
-  if ((uint)param_2->subdivLevelCount <= (uint)param_3) {
+  if ((uint)surf->subdivLevelCount <= (uint)toLevel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x2e4,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( toLevel ) < (unsigned)( surf->subdivLevelCount )",
                        "toLevel doesn\'t index surf->subdivLevelCount\n\t%i not in [0, %i)");
   }
-  if (param_2->subdiv == (XSurfaceSubdivInfo *)0x0) {
+  if (surf->subdiv == (XSurfaceSubdivInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x2e6,
                        ASSERT_TYPE_ASSERT,"(subdivInfo)","%s");
   }
   R_AssignDrawPrimArgsInternal
-            (param_1,(uint)param_2->vertCount,param_2->subdiv->levels[param_3].regularPatchCount,0,0
-             ,param_4,param_5,param_6,GFX_TRI_SOURCE_STATIC);
+            (outArgs,(uint)surf->vertCount,surf->subdiv->levels[toLevel].regularPatchCount,0,0,
+             trackFrameIndex,viewStatsTarget,primStatsTarget,GFX_TRI_SOURCE_STATIC);
   return;
 }
 
@@ -639,30 +634,30 @@ R_GetSubdivPatchSurfaceDrawPrimArgsInternal
 
 void __cdecl
 R_GetSkinnedSubdivPatchSurfaceDrawPrimArgsInternal
-          (GfxDrawPrimArgs *param_1,XSurface *param_2,int param_3,uint param_4,
-          GfxViewStatsTarget param_5,GfxPrimStatsTarget param_6)
+          (GfxDrawPrimArgs *outArgs,XSurface *surf,int toLevel,uint trackFrameIndex,
+          GfxViewStatsTarget viewStatsTarget,GfxPrimStatsTarget primStatsTarget)
 
 {
-  if (param_2 == (XSurface *)0x0) {
+  if (surf == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x2ee,
                        ASSERT_TYPE_ASSERT,"(surf)","%s");
   }
-  if ((uint)param_2->subdivLevelCount <= (uint)param_3) {
+  if ((uint)surf->subdivLevelCount <= (uint)toLevel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x2ef,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( toLevel ) < (unsigned)( surf->subdivLevelCount )",
                        "toLevel doesn\'t index surf->subdivLevelCount\n\t%i not in [0, %i)");
   }
-  if (param_2->subdiv == (XSurfaceSubdivInfo *)0x0) {
+  if (surf->subdiv == (XSurfaceSubdivInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x2f1,
                        ASSERT_TYPE_ASSERT,"(subdivInfo)","%s");
   }
   R_AssignDrawPrimArgsInternal
-            (param_1,(uint)param_2->vertCount,param_2->subdiv->levels[param_3].regularPatchCount,0,0
-             ,param_4,param_5,param_6,GFX_TRI_SOURCE_STATIC);
+            (outArgs,(uint)surf->vertCount,surf->subdiv->levels[toLevel].regularPatchCount,0,0,
+             trackFrameIndex,viewStatsTarget,primStatsTarget,GFX_TRI_SOURCE_STATIC);
   return;
 }
 
@@ -676,42 +671,42 @@ R_GetSkinnedSubdivPatchSurfaceDrawPrimArgsInternal
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "GfxVertexStream": Some values do not have unique names */
 
-int __cdecl R_SetupSubdivSurface(GfxCmdBufState *param_1,XSurface *param_2,int param_3)
+int __cdecl R_SetupSubdivSurface(GfxCmdBufState *state,XSurface *surf,int toLevel)
 
 {
   int iVar1;
   uint uVar2;
   XSurfaceSubdivInfo *pXVar3;
   XSurfaceSubdivLevel *pXVar4;
-  uint uVar5;
-  uint uVar6;
+  uint stride;
+  uint offset;
   
-  if (param_2 == (XSurface *)0x0) {
+  if (surf == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x303,
                        ASSERT_TYPE_ASSERT,"(surf)","%s");
   }
-  if ((uint)param_3 < (uint)param_2->subdivLevelCount) {
-    pXVar3 = param_2->subdiv;
+  if ((uint)toLevel < (uint)surf->subdivLevelCount) {
+    pXVar3 = surf->subdiv;
     if (pXVar3 == (XSurfaceSubdivInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x307,
                          ASSERT_TYPE_ASSERT,"(subdivInfo)","%s");
     }
-    if (pXVar3->levels[param_3].faceCount != 0) {
-      R_SetIndicesWithType(param_1,pXVar3->levels[param_3].faceIndexBuffer,DXGI_FORMAT_R16_UINT);
-      uVar5 = R_GetSubdivVertex1Stride(param_2);
+    if (pXVar3->levels[toLevel].faceCount != 0) {
+      R_SetIndicesWithType(state,pXVar3->levels[toLevel].faceIndexBuffer,DXGI_FORMAT_R16_UINT);
+      stride = R_GetSubdivVertex1Stride(surf);
       iVar1 = *(int *)&(pXVar3->cache).vertexBuffer.rwView.field_0x10;
       if ((((iVar1 != 3) && (iVar1 != 0)) && ((pXVar3->cache).vertexBuffer._padding_ != 0)) &&
          (1 < (uint)(pXVar3->cache).vertexBuffer._padding_)) {
-        pXVar4 = param_2->subdiv->levels;
-        uVar6 = pXVar4[param_3].vertOffset * (uVar5 + 0xc);
-        uVar2 = pXVar4[param_3].vertCount;
-        R_SetStreamSource(param_1,R_BASE_VERTEX_STREAM,
-                          (ID3D12Resource *)(pXVar3->cache).vertexBuffer._padding_,uVar6,0xc);
-        R_SetStreamSource(param_1,R_MODEL_SUBDIV_VERTEX_STREAM,
+        pXVar4 = surf->subdiv->levels;
+        offset = pXVar4[toLevel].vertOffset * (stride + 0xc);
+        uVar2 = pXVar4[toLevel].vertCount;
+        R_SetStreamSource(state,R_BASE_VERTEX_STREAM,
+                          (ID3D12Resource *)(pXVar3->cache).vertexBuffer._padding_,offset,0xc);
+        R_SetStreamSource(state,R_MODEL_SUBDIV_VERTEX_STREAM,
                           (ID3D12Resource *)(pXVar3->cache).vertexBuffer._padding_,
-                          uVar6 + uVar2 * 0xc,uVar5);
+                          offset + uVar2 * 0xc,stride);
         return 1;
       }
     }
@@ -733,15 +728,15 @@ int __cdecl R_SetupSubdivSurface(GfxCmdBufState *param_1,XSurface *param_2,int p
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_ShutDownSubdivSurface(GfxCmdBufState *param_1,XSurface *param_2)
+void __cdecl R_ShutDownSubdivSurface(GfxCmdBufState *state,XSurface *surf)
 
 {
-  if (param_2 == (XSurface *)0x0) {
+  if (surf == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x333,
                        ASSERT_TYPE_ASSERT,"(surf)","%s");
   }
-  if (param_2->subdiv == (XSurfaceSubdivInfo *)0x0) {
+  if (surf->subdiv == (XSurfaceSubdivInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x334,
                        ASSERT_TYPE_ASSERT,"(surf->subdiv)","%s");
@@ -760,40 +755,40 @@ void __cdecl R_ShutDownSubdivSurface(GfxCmdBufState *param_1,XSurface *param_2)
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxDescriptorRangeIndex": Some values do not have unique names */
 
-int __cdecl R_SetupSubdivPatchSurface(GfxCmdBufState *param_1,XSurface *param_2,int param_3)
+int __cdecl R_SetupSubdivPatchSurface(GfxCmdBufState *state,XSurface *surf,int toLevel)
 
 {
   XSurfaceSubdivLevel *pXVar1;
   int iVar2;
   
-  if (param_2 == (XSurface *)0x0) {
+  if (surf == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x33d,
                        ASSERT_TYPE_ASSERT,"(surf)","%s");
   }
-  if ((uint)param_2->subdivLevelCount <= (uint)param_3) {
+  if ((uint)surf->subdivLevelCount <= (uint)toLevel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x33e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( toLevel ) < (unsigned)( surf->subdivLevelCount )",
                        "toLevel doesn\'t index surf->subdivLevelCount\n\t%i not in [0, %i)");
   }
-  if (param_2->subdiv == (XSurfaceSubdivInfo *)0x0) {
+  if (surf->subdiv == (XSurfaceSubdivInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x341,
                        ASSERT_TYPE_ASSERT,"(subdivInfo)","%s");
   }
-  pXVar1 = param_2->subdiv->levels;
-  if (pXVar1[param_3].regularPatchCount == 0) {
+  pXVar1 = surf->subdiv->levels;
+  if (pXVar1[toLevel].regularPatchCount == 0) {
     iVar2 = 0;
   }
   else {
-    if (param_1->technique == (MaterialTechnique *)0x0) {
+    if (state->technique == (MaterialTechnique *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x349,
                          ASSERT_TYPE_ASSERT,"(state->technique)","%s");
     }
-    if (((uint)param_1->technique->customBufferFlags >> 0xf & 1) == 0) {
+    if (((uint)state->technique->customBufferFlags >> 0xf & 1) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x34a,
                          ASSERT_TYPE_ASSERT,
@@ -801,9 +796,9 @@ int __cdecl R_SetupSubdivPatchSurface(GfxCmdBufState *param_1,XSurface *param_2,
                          ,"%s");
     }
     R_SetDescriptorInRange
-              (*(GfxDescriptorState **)&param_1->field_0x9b0,HS_VIEW_RANGE,9,
-               *(uint *)&pXVar1[param_3].regularPatchFlagsView.field_0x8);
-    R_SetIndicesWithType(param_1,pXVar1[param_3].regularPatchIndexBuffer,DXGI_FORMAT_R16_UINT);
+              (*(GfxDescriptorState **)&state->field_0x9b0,HS_VIEW_RANGE,9,
+               *(uint *)&pXVar1[toLevel].regularPatchFlagsView.field_0x8);
+    R_SetIndicesWithType(state,pXVar1[toLevel].regularPatchIndexBuffer,DXGI_FORMAT_R16_UINT);
     iVar2 = 1;
   }
   return iVar2;
@@ -819,57 +814,57 @@ int __cdecl R_SetupSubdivPatchSurface(GfxCmdBufState *param_1,XSurface *param_2,
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "GfxVertexStream": Some values do not have unique names */
 
-int __cdecl R_SetupSubdivPatchStreams(GfxCmdBufState *param_1,XSurface *param_2,int param_3)
+int __cdecl R_SetupSubdivPatchStreams(GfxCmdBufState *state,XSurface *surf,int toLevel)
 
 {
   XSurfaceSubdivInfo *pXVar1;
   XSurfaceSubdivLevel *pXVar2;
-  uint uVar3;
-  int iVar4;
-  uint uVar5;
-  uint uVar6;
+  uint stride;
+  int iVar3;
+  uint offset;
+  uint offset_00;
   
-  if (param_2 == (XSurface *)0x0) {
+  if (surf == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x364,
                        ASSERT_TYPE_ASSERT,"(surf)","%s");
   }
-  if ((uint)param_2->subdivLevelCount <= (uint)param_3) {
+  if ((uint)surf->subdivLevelCount <= (uint)toLevel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x365,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( toLevel ) < (unsigned)( surf->subdivLevelCount )",
                        "toLevel doesn\'t index surf->subdivLevelCount\n\t%i not in [0, %i)");
   }
-  pXVar1 = param_2->subdiv;
+  pXVar1 = surf->subdiv;
   if (pXVar1 == (XSurfaceSubdivInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x368,
                        ASSERT_TYPE_ASSERT,"(subdivInfo)","%s");
   }
-  uVar3 = R_GetSubdivVertex1Stride(param_2);
-  iVar4 = *(int *)&(pXVar1->cache).vertexBuffer.rwView.field_0x10;
-  if ((((iVar4 == 3) || (iVar4 == 0)) || ((pXVar1->cache).vertexBuffer._padding_ == 0)) ||
+  stride = R_GetSubdivVertex1Stride(surf);
+  iVar3 = *(int *)&(pXVar1->cache).vertexBuffer.rwView.field_0x10;
+  if ((((iVar3 == 3) || (iVar3 == 0)) || ((pXVar1->cache).vertexBuffer._padding_ == 0)) ||
      ((uint)(pXVar1->cache).vertexBuffer._padding_ < 2)) {
-    iVar4 = 0;
+    iVar3 = 0;
   }
   else {
-    if (param_3 == 0) {
-      uVar6 = 0;
-      uVar5 = ((uint)param_2->vertCount + (uint)param_2->vertCount * 2) * 4;
+    if (toLevel == 0) {
+      offset_00 = 0;
+      offset = ((uint)surf->vertCount + (uint)surf->vertCount * 2) * 4;
     }
     else {
-      pXVar2 = param_2->subdiv->levels;
-      uVar6 = pXVar2[(longlong)param_3 + -1].vertOffset * (uVar3 + 0xc);
-      uVar5 = uVar6 + pXVar2[(longlong)param_3 + -1].vertCount * 0xc;
+      pXVar2 = surf->subdiv->levels;
+      offset_00 = pXVar2[(longlong)toLevel + -1].vertOffset * (stride + 0xc);
+      offset = offset_00 + pXVar2[(longlong)toLevel + -1].vertCount * 0xc;
     }
-    R_SetStreamSource(param_1,R_BASE_VERTEX_STREAM,
-                      (ID3D12Resource *)(pXVar1->cache).vertexBuffer._padding_,uVar6,0xc);
-    R_SetStreamSource(param_1,R_MODEL_SUBDIV_VERTEX_STREAM,
-                      (ID3D12Resource *)(pXVar1->cache).vertexBuffer._padding_,uVar5,uVar3);
-    iVar4 = 1;
+    R_SetStreamSource(state,R_BASE_VERTEX_STREAM,
+                      (ID3D12Resource *)(pXVar1->cache).vertexBuffer._padding_,offset_00,0xc);
+    R_SetStreamSource(state,R_MODEL_SUBDIV_VERTEX_STREAM,
+                      (ID3D12Resource *)(pXVar1->cache).vertexBuffer._padding_,offset,stride);
+    iVar3 = 1;
   }
-  return iVar4;
+  return iVar3;
 }
 
 
@@ -881,15 +876,15 @@ int __cdecl R_SetupSubdivPatchStreams(GfxCmdBufState *param_1,XSurface *param_2,
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_ShutDownSubdivPatchStreams(GfxCmdBufState *param_1,XSurface *param_2)
+void __cdecl R_ShutDownSubdivPatchStreams(GfxCmdBufState *state,XSurface *surf)
 
 {
-  if (param_2 == (XSurface *)0x0) {
+  if (surf == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x386,
                        ASSERT_TYPE_ASSERT,"(surf)","%s");
   }
-  if (param_2->subdiv == (XSurfaceSubdivInfo *)0x0) {
+  if (surf->subdiv == (XSurfaceSubdivInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x387,
                        ASSERT_TYPE_ASSERT,"(surf->subdiv)","%s");
@@ -920,13 +915,13 @@ void __cdecl R_ShutDownSubdivPatchStreams(GfxCmdBufState *param_1,XSurface *para
 
 void __cdecl
 R_SetSubdivPatchParms
-          (GfxCmdBufContext *param_1,XSurface *param_2,int param_3,int param_4,int param_5,
-          int param_6)
+          (GfxCmdBufContext *context,XSurface *surf,int levelIndex,int subdivLevel,
+          int tessFactorsCachePos,int tessFactorsCacheStride)
 
 {
-  GfxCmdBufState *pGVar1;
-  GfxConstantBufferDesc *pGVar2;
-  byte bVar3;
+  GfxCmdBufState *state;
+  GfxConstantBufferDesc *pGVar1;
+  byte bVar2;
   GfxConstantBufferDesc local_48;
   GfxConstantBufferDesc local_38;
   float local_28;
@@ -938,35 +933,34 @@ R_SetSubdivPatchParms
   int iStack_10;
   undefined4 uStack_c;
   
-  bVar3 = ((char)param_4 - (char)param_3) + 1;
-  if ((rg.adaptiveSubdiv == 2) || ((rg.adaptiveSubdiv == 1 && ((param_2->subdiv->flags & 1) == 0))))
-  {
+  bVar2 = ((char)subdivLevel - (char)levelIndex) + 1;
+  if ((rg.adaptiveSubdiv == 2) || ((rg.adaptiveSubdiv == 1 && ((surf->subdiv->flags & 1) == 0)))) {
     local_28 = 1.0 / (rg.adaptiveSubdivPatchFactor * 0.001);
-    fStack_20 = (float)(1 << (bVar3 & 0x1f));
+    fStack_20 = (float)(1 << (bVar2 & 0x1f));
     fStack_24 = 15.0;
   }
   else {
-    fStack_20 = (float)(1 << (bVar3 & 0x1f));
+    fStack_20 = (float)(1 << (bVar2 & 0x1f));
     local_28 = 3.4028235e+38;
     fStack_24 = fStack_20;
   }
-  iStack_18 = param_5;
-  iStack_14 = param_6;
-  pGVar1 = param_1->state;
-  iStack_10 = ((byte)param_1->source->field_0x2d94 & 8) << 0x15;
-  iStack_1c = param_3;
-  pGVar2 = R_AllocateConstantBufferBegin(&local_38,(CmdBufState *)pGVar1,CBUFFER_SUBDIV_PATCH,0x20);
-  local_48.bufferData = pGVar2->bufferData;
-  local_48.bufferSize = pGVar2->bufferSize;
-  local_48._12_4_ = *(undefined4 *)&pGVar2->field_0xc;
+  iStack_18 = tessFactorsCachePos;
+  iStack_14 = tessFactorsCacheStride;
+  state = context->state;
+  iStack_10 = ((byte)context->source->field_0x2d94 & 8) << 0x15;
+  iStack_1c = levelIndex;
+  pGVar1 = R_AllocateConstantBufferBegin(&local_38,(CmdBufState *)state,CBUFFER_SUBDIV_PATCH,0x20);
+  local_48.bufferData = pGVar1->bufferData;
+  local_48.bufferSize = pGVar1->bufferSize;
+  local_48._12_4_ = *(undefined4 *)&pGVar1->field_0xc;
   *(ulonglong *)local_48.bufferData = CONCAT44(fStack_24,local_28);
   *(ulonglong *)((longlong)local_48.bufferData + 8) = CONCAT44(iStack_1c,fStack_20);
   *(ulonglong *)((longlong)local_48.bufferData + 0x10) = CONCAT44(iStack_14,iStack_18);
   *(ulonglong *)((longlong)local_48.bufferData + 0x18) = CONCAT44(uStack_c,iStack_10);
-  R_AllocateConstantBufferEnd((CmdBufState *)pGVar1,&local_48);
-  *(void **)&pGVar1->field_0x328 = local_48.bufferData;
-  *(uint *)&pGVar1->field_0x330 = local_48.bufferSize;
-  *(uint *)&pGVar1->field_0x8 = *(uint *)&pGVar1->field_0x8 | 0x20;
+  R_AllocateConstantBufferEnd((CmdBufState *)state,&local_48);
+  *(void **)&state->field_0x328 = local_48.bufferData;
+  *(uint *)&state->field_0x330 = local_48.bufferSize;
+  *(uint *)&state->field_0x8 = *(uint *)&state->field_0x8 | 0x20;
   return;
 }
 
@@ -995,13 +989,14 @@ R_SetSubdivPatchParms
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 uchar __cdecl
-R_GetModelSubdivLodLevelWithBounds(XModel *param_1,int param_2,Bounds *param_3,float param_4)
+R_GetModelSubdivLodLevelWithBounds(XModel *model,int lodIndex,Bounds *transformedBounds,float scale)
 
 {
   uchar uVar1;
   XModelLodInfo *pXVar2;
-  int iVar3;
-  float fVar4;
+  int val;
+  float fVar3;
+  undefined1 auVar4 [16];
   undefined1 auVar5 [16];
   undefined1 auVar6 [16];
   undefined1 auVar7 [16];
@@ -1009,69 +1004,67 @@ R_GetModelSubdivLodLevelWithBounds(XModel *param_1,int param_2,Bounds *param_3,f
   undefined1 auVar9 [16];
   undefined1 auVar10 [16];
   undefined1 auVar11 [16];
-  undefined1 auVar12 [16];
   undefined1 local_58 [16];
   
-  if (param_3 == (Bounds *)0x0) {
+  if (transformedBounds == (Bounds *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x3c8,
                        ASSERT_TYPE_ASSERT,"(transformedBounds)","%s");
   }
-  auVar12._4_8_ = local_58._4_8_;
-  auVar12._0_4_ = rg.correctedLodParms.origin.v[0];
-  auVar12._12_4_ = 0;
-  auVar6 = vinsertps_avx(auVar12,ZEXT416((uint)rg.correctedLodParms.origin.v[1]),0x10);
-  auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)rg.correctedLodParms.origin.v[2]),0x20);
-  auVar11._4_8_ = auVar6._4_8_;
-  auVar11._0_4_ = (param_3->midPoint).v[0];
+  auVar11._4_8_ = local_58._4_8_;
+  auVar11._0_4_ = rg.correctedLodParms.origin.v[0];
   auVar11._12_4_ = 0;
-  auVar5 = vinsertps_avx(auVar11,ZEXT416((uint)(param_3->midPoint).v[1]),0x10);
-  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)(param_3->midPoint).v[2]),0x20);
-  auVar8 = vsubps_avx(auVar6,auVar5);
-  auVar9._4_8_ = auVar5._4_8_;
-  auVar9._0_4_ = (param_3->halfSize).v[0];
-  auVar9._12_4_ = 0;
-  auVar6 = vinsertps_avx(auVar9,ZEXT416((uint)(param_3->halfSize).v[1]),0x10);
-  auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)(param_3->halfSize).v[2]),0x20);
-  auVar7._0_4_ = ~g_negativeZero.v._0_4_ & auVar8._0_4_;
-  auVar7._4_4_ = ~g_negativeZero.v._4_4_ & auVar8._4_4_;
-  auVar7._8_4_ = ~g_negativeZero.v._8_4_ & auVar8._8_4_;
-  auVar7._12_4_ = ~g_negativeZero.v._12_4_ & auVar8._12_4_;
-  auVar6 = vsubps_avx(auVar7,auVar6);
-  auVar6 = vmaxps_avx(auVar6,ZEXT816(0) << 0x20);
-  auVar8._0_4_ = auVar6._0_4_ * auVar6._0_4_;
-  auVar8._4_4_ = auVar6._4_4_ * auVar6._4_4_;
-  auVar8._8_4_ = auVar6._8_4_ * auVar6._8_4_;
-  auVar8._12_4_ = auVar6._12_4_ * auVar6._12_4_;
-  auVar6 = vhaddps_avx(auVar8,auVar8);
-  auVar6 = vhaddps_avx(auVar6,auVar6);
-  auVar5._0_4_ = SQRT(auVar6._0_4_);
-  auVar5._4_12_ = auVar6._4_12_;
-  auVar6 = vmaxss_avx(auVar5,ZEXT416(0x3f800000));
-  fVar4 = log10f(((param_4 * param_1->edgeLength) /
-                 (auVar6._0_4_ * rg.correctedLodParms.invFovScale)) *
-                 (999.99994 / (r_adaptiveSubdivBaseFactor->current).value));
-  auVar6._0_12_ = ZEXT812(0);
-  auVar6._12_4_ = 0;
-  auVar6 = vmaxss_avx(ZEXT416((uint)(fVar4 * 3.321928)),auVar6);
-  auVar10._0_12_ = ZEXT812(0);
+  auVar5 = vinsertps_avx(auVar11,ZEXT416((uint)rg.correctedLodParms.origin.v[1]),0x10);
+  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)rg.correctedLodParms.origin.v[2]),0x20);
+  auVar10._4_8_ = auVar5._4_8_;
+  auVar10._0_4_ = (transformedBounds->midPoint).v[0];
   auVar10._12_4_ = 0;
-  auVar6 = vroundss_avx(auVar10,ZEXT416((uint)(auVar6._0_4_ + 0.5)),1);
-  iVar3 = rg.subdivLimit;
-  if ((int)auVar6._0_4_ < rg.subdivLimit) {
-    iVar3 = (int)auVar6._0_4_;
+  auVar4 = vinsertps_avx(auVar10,ZEXT416((uint)(transformedBounds->midPoint).v[1]),0x10);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(transformedBounds->midPoint).v[2]),0x20);
+  auVar7 = vsubps_avx(auVar5,auVar4);
+  auVar8._4_8_ = auVar4._4_8_;
+  auVar8._0_4_ = (transformedBounds->halfSize).v[0];
+  auVar8._12_4_ = 0;
+  auVar5 = vinsertps_avx(auVar8,ZEXT416((uint)(transformedBounds->halfSize).v[1]),0x10);
+  auVar5 = vinsertps_avx(auVar5,ZEXT416((uint)(transformedBounds->halfSize).v[2]),0x20);
+  auVar6._0_4_ = ~g_negativeZero.v._0_4_ & auVar7._0_4_;
+  auVar6._4_4_ = ~g_negativeZero.v._4_4_ & auVar7._4_4_;
+  auVar6._8_4_ = ~g_negativeZero.v._8_4_ & auVar7._8_4_;
+  auVar6._12_4_ = ~g_negativeZero.v._12_4_ & auVar7._12_4_;
+  auVar5 = vsubps_avx(auVar6,auVar5);
+  auVar5 = vmaxps_avx(auVar5,ZEXT816(0) << 0x20);
+  auVar7._0_4_ = auVar5._0_4_ * auVar5._0_4_;
+  auVar7._4_4_ = auVar5._4_4_ * auVar5._4_4_;
+  auVar7._8_4_ = auVar5._8_4_ * auVar5._8_4_;
+  auVar7._12_4_ = auVar5._12_4_ * auVar5._12_4_;
+  auVar5 = vhaddps_avx(auVar7,auVar7);
+  auVar5 = vhaddps_avx(auVar5,auVar5);
+  auVar4._0_4_ = SQRT(auVar5._0_4_);
+  auVar4._4_12_ = auVar5._4_12_;
+  auVar5 = vmaxss_avx(auVar4,ZEXT416(0x3f800000));
+  fVar3 = log10f(((scale * model->edgeLength) / (auVar5._0_4_ * rg.correctedLodParms.invFovScale)) *
+                 (999.99994 / (r_adaptiveSubdivBaseFactor->current).value));
+  auVar5._0_12_ = ZEXT812(0);
+  auVar5._12_4_ = 0;
+  auVar5 = vmaxss_avx(ZEXT416((uint)(fVar3 * 3.321928)),auVar5);
+  auVar9._0_12_ = ZEXT812(0);
+  auVar9._12_4_ = 0;
+  auVar5 = vroundss_avx(auVar9,ZEXT416((uint)(auVar5._0_4_ + 0.5)),1);
+  val = rg.subdivLimit;
+  if ((int)auVar5._0_4_ < rg.subdivLimit) {
+    val = (int)auVar5._0_4_;
   }
-  pXVar2 = XModelGetLodInfo(param_1,param_2);
+  pXVar2 = XModelGetLodInfo(model,lodIndex);
   if (pXVar2 == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x3d8,
                        ASSERT_TYPE_ASSERT,"(lodInfo)","%s");
   }
-  if ((iVar3 == 0) &&
+  if ((val == 0) &&
      ((pXVar2->flags & XMODEL_LODINFO_FLAG_SUBDIV_NON_ADAPTIVE) != XMODEL_LODINFO_FLAG_NONE)) {
-    iVar3 = 1;
+    val = 1;
   }
-  uVar1 = truncate_cast<unsigned_char,int>(iVar3);
+  uVar1 = truncate_cast<unsigned_char,int>(val);
   return uVar1;
 }
 
@@ -1098,7 +1091,7 @@ R_GetModelSubdivLodLevelWithBounds(XModel *param_1,int param_2,Bounds *param_3,f
 
 uchar __cdecl
 R_GetModelSubdivLodLevel
-          (XModel *param_1,int param_2,vec3_t *param_3,tmat33_t<vec3_t> *param_4,float param_5)
+          (XModel *model,int lodIndex,vec3_t *origin,tmat33_t<vec3_t> *axis,float scale)
 
 {
   undefined8 uVar1;
@@ -1121,26 +1114,26 @@ R_GetModelSubdivLodLevel
     uVar6 = truncate_cast<unsigned_char,int>(rg.subdivLimit);
   }
   else {
-    uVar1 = *(undefined8 *)((longlong)&(param_1->bounds).halfSize + 4);
-    auVar2 = *(undefined1 (*) [16])&param_1->bounds;
+    uVar1 = *(undefined8 *)((longlong)&(model->bounds).halfSize + 4);
+    auVar2 = *(undefined1 (*) [16])&model->bounds;
     auVar5 = vshufps_avx(auVar2,auVar2,0xff);
     fStack_44 = (float)((ulonglong)uVar1 >> 0x20);
-    fVar3 = auVar5._0_4_ * param_5;
+    fVar3 = auVar5._0_4_ * scale;
     _local_58 = auVar2._0_12_;
     fStack_4c = fVar3;
     auVar5 = _local_58;
     local_58._0_4_ = auVar2._0_4_;
     local_58._4_4_ = auVar2._4_4_;
-    fStack_44 = param_5 * fStack_44;
-    local_48 = (float)uVar1 * param_5;
+    fStack_44 = scale * fStack_44;
+    local_48 = (float)uVar1 * scale;
     fStack_50 = auVar2._8_4_;
-    fVar4 = param_5 * fStack_50;
+    fVar4 = scale * fStack_50;
     _fStack_50 = auVar5._8_8_;
-    local_58._4_4_ = param_5 * (float)local_58._4_4_;
-    local_58._0_4_ = param_5 * (float)local_58._0_4_;
+    local_58._4_4_ = scale * (float)local_58._4_4_;
+    local_58._0_4_ = scale * (float)local_58._0_4_;
     fStack_50 = fVar4;
-    Bounds_Transform((Bounds *)local_58,param_3,param_4,&local_40);
-    uVar6 = R_GetModelSubdivLodLevelWithBounds(param_1,param_2,&local_40,param_5);
+    Bounds_Transform((Bounds *)local_58,origin,axis,&local_40);
+    uVar6 = R_GetModelSubdivLodLevelWithBounds(model,lodIndex,&local_40,scale);
   }
   return uVar6;
 }
@@ -1149,7 +1142,7 @@ R_GetModelSubdivLodLevel
 // 1421E16B0  R_GetSurfaceSubdivLevel  (gfx_d3d/r_subdiv.cpp:1012)
 // global rg 152ad4fd0 HighGlobal int (4)
 
-uchar __cdecl R_GetSurfaceSubdivLevel(XSurface *param_1,int param_2)
+uchar __cdecl R_GetSurfaceSubdivLevel(XSurface *surf,int lodLevel)
 
 {
   uchar uVar1;
@@ -1157,16 +1150,16 @@ uchar __cdecl R_GetSurfaceSubdivLevel(XSurface *param_1,int param_2)
   int iVar3;
   int iVar4;
   
-  iVar4 = param_1->subdivLevelCount - 1;
-  if ((rg.adaptiveSubdiv == 1) && ((param_1->subdiv->flags & 1) == 0)) {
-    if (param_2 < 1) {
+  iVar4 = surf->subdivLevelCount - 1;
+  if ((rg.adaptiveSubdiv == 1) && ((surf->subdiv->flags & 1) == 0)) {
+    if (lodLevel < 1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x3fc,
                          ASSERT_TYPE_ASSERT,"(lodLevel > 0)","%s");
     }
-    bVar2 = param_1->subdivLevelCount;
-    if (param_2 <= iVar4) {
-      bVar2 = (byte)param_2;
+    bVar2 = surf->subdivLevelCount;
+    if (lodLevel <= iVar4) {
+      bVar2 = (byte)lodLevel;
     }
     return bVar2 - 1;
   }
@@ -1213,14 +1206,14 @@ uchar __cdecl R_GetSurfaceSubdivLevel(XSurface *param_1,int param_2)
 
 void __cdecl
 R_TransferPackedVertsToSubdiv
-          (ComputeCmdBufState *param_1,XSurface *param_2,GfxSubdivCache *param_3,uint param_4,
-          uint param_5)
+          (ComputeCmdBufState *state,XSurface *surf,GfxSubdivCache *cache,uint cacheOffset,
+          uint auxOffset)
 
 {
   ushort uVar1;
   ushort uVar2;
-  ComputeShader *pCVar3;
-  int iVar4;
+  ComputeShader *computeShader;
+  int count;
   undefined1 auStackY_1a8 [32];
   GfxShaderBufferRWView *local_178 [2];
   undefined1 local_168 [52];
@@ -1240,62 +1233,62 @@ R_TransferPackedVertsToSubdiv
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  if (param_2->subdiv != (XSurfaceSubdivInfo *)0x0) {
-    uVar2 = param_2->flags;
+  if (surf->subdiv != (XSurfaceSubdivInfo *)0x0) {
+    uVar2 = surf->flags;
     uVar1 = uVar2 & 1;
     if ((uVar2 & 8) == 0) {
       if ((uVar2 & 0x40) == 0) {
-        pCVar3 = rgp.subdivTransferComputeShader;
+        computeShader = rgp.subdivTransferComputeShader;
         if (uVar1 != 0) {
-          pCVar3 = rgp.subdivTransferColorComputeShader;
+          computeShader = rgp.subdivTransferColorComputeShader;
         }
       }
       else {
-        pCVar3 = rgp.subdivTransferSelfvisComputeShader;
+        computeShader = rgp.subdivTransferSelfvisComputeShader;
         if (uVar1 != 0) {
-          pCVar3 = rgp.subdivTransferColorSelfvisComputeShader;
+          computeShader = rgp.subdivTransferColorSelfvisComputeShader;
         }
       }
     }
     else {
-      pCVar3 = rgp.subdivTransferLightmapComputeShader;
+      computeShader = rgp.subdivTransferLightmapComputeShader;
       if (uVar1 != 0) {
-        pCVar3 = rgp.subdivTransferColorLightmapComputeShader;
+        computeShader = rgp.subdivTransferColorLightmapComputeShader;
       }
     }
-    R_SetComputeShader(param_1,pCVar3);
-    local_134 = R_GetSubdivVertex1Stride(param_2);
-    uVar2 = param_2->vertCount;
+    R_SetComputeShader(state,computeShader);
+    local_134 = R_GetSubdivVertex1Stride(surf);
+    uVar2 = surf->vertCount;
     local_120 = (uint)uVar2;
     local_11c = 0xffffffff;
-    local_114 = param_4 + ((uint)uVar2 + (uint)uVar2 * 2) * 4;
-    local_110 = param_5;
-    local_118 = param_4;
-    local_68 = R_UVB_GetSurfVirtPageStart(param_2->ugbID);
-    uVar2 = param_2->flags;
+    local_114 = cacheOffset + ((uint)uVar2 + (uint)uVar2 * 2) * 4;
+    local_110 = auxOffset;
+    local_118 = cacheOffset;
+    local_68 = R_UVB_GetSurfVirtPageStart(surf->ugbID);
+    uVar2 = surf->flags;
     if ((uVar2 & 1) != 0) {
-      local_64 = R_UOB_GetColorDataPageStart(param_2->ugbID);
-      uVar2 = param_2->flags;
+      local_64 = R_UOB_GetColorDataPageStart(surf->ugbID);
+      uVar2 = surf->flags;
     }
     if ((uVar2 & 8) != 0) {
-      local_60 = R_UOB_GetLMapUVVPageStart(param_2->ugbID);
+      local_60 = R_UOB_GetLMapUVVPageStart(surf->ugbID);
     }
-    R_UploadAndSetComputeConstants(param_1,0,local_168,0x110,(void *)0x0);
-    local_178[0] = &(param_3->vertexBuffer).rwView;
-    R_SetComputeRWViewsWithCounters(param_1,0,1,local_178,(uint *)0x0);
+    R_UploadAndSetComputeConstants(state,0,local_168,0x110,(void *)0x0);
+    local_178[0] = &(cache->vertexBuffer).rwView;
+    R_SetComputeRWViewsWithCounters(state,0,1,local_178,(uint *)0x0);
     local_58 = (GfxShaderBufferView *)&gfxBuf.unifiedVertexBuffer._padding_;
     local_50 = 0x152500fc0;
-    uVar2 = param_2->flags & 9;
+    uVar2 = surf->flags & 9;
     if (uVar2 != 0) {
       local_48 = 0x152500ff8;
       local_40 = 0x152501030;
     }
-    iVar4 = 4;
+    count = 4;
     if (uVar2 == 0) {
-      iVar4 = 2;
+      count = 2;
     }
-    R_SetComputeViews(param_1,0xb,iVar4,&local_58);
-    R_Dispatch(param_1,param_2->vertCount + 0x3f >> 6,1,1);
+    R_SetComputeViews(state,0xb,count,&local_58);
+    R_Dispatch(state,surf->vertCount + 0x3f >> 6,1,1);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -1326,8 +1319,8 @@ R_TransferPackedVertsToSubdiv
 
 void __cdecl
 R_SetupEvaluateRigidSubdiv
-          (ComputeCmdBufState *param_1,XSurface *param_2,int param_3,GfxSubdivCache *param_4,
-          int param_5)
+          (ComputeCmdBufState *state,XSurface *surf,int levelIndex,GfxSubdivCache *cache,
+          int cacheOffset)
 
 {
   undefined1 auVar1 [16];
@@ -1358,25 +1351,25 @@ R_SetupEvaluateRigidSubdiv
   undefined1 auVar7 [64];
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  if (param_2->subdiv == (XSurfaceSubdivInfo *)0x0) {
+  if (surf->subdiv == (XSurfaceSubdivInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x43e,
                        ASSERT_TYPE_ASSERT,"(subdivInfo)","%s");
   }
-  if ((uint)param_2->subdivLevelCount <= (uint)param_3) {
+  if ((uint)surf->subdivLevelCount <= (uint)levelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x440,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( levelIndex ) < (unsigned)( surf->subdivLevelCount )",
                        "levelIndex doesn\'t index surf->subdivLevelCount\n\t%i not in [0, %i)");
   }
-  pXVar5 = param_2->subdiv->levels + param_3;
+  pXVar5 = surf->subdiv->levels + levelIndex;
   auVar6._8_8_ = 0;
   auVar6._0_8_ = pXVar5;
   auVar6 = vpunpcklqdq_avx(auVar6,auVar6);
   auVar7 = ZEXT1664(auVar6);
-  uVar2 = R_GetSubdivVertex1Stride(param_2);
-  R_SetBoundingBoxData(&param_2->surfBounds,&local_1a8);
+  uVar2 = R_GetSubdivVertex1Stride(surf);
+  R_SetBoundingBoxData(&surf->surfBounds,&local_1a8);
   local_198 = pXVar5->facePointCount;
   local_194 = pXVar5->facePointValence4Count;
   local_190 = pXVar5->edgePointCount;
@@ -1386,23 +1379,23 @@ R_SetupEvaluateRigidSubdiv
   local_180 = pXVar5->vertexPointValence4Count;
   local_17c = pXVar5->normalCount;
   local_178 = pXVar5->transitionPointCount;
-  if (param_3 == 0) {
-    local_16c = param_5 + ((uint)param_2->vertCount + (uint)param_2->vertCount * 2) * 4;
-    local_170 = param_5;
+  if (levelIndex == 0) {
+    local_16c = cacheOffset + ((uint)surf->vertCount + (uint)surf->vertCount * 2) * 4;
+    local_170 = cacheOffset;
   }
   else {
-    pXVar5 = param_2->subdiv->levels;
-    local_170 = pXVar5[(longlong)param_3 + -1].vertOffset * (uVar2 + 0xc) + param_5;
-    local_16c = local_170 + pXVar5[(longlong)param_3 + -1].vertCount * 0xc;
+    pXVar5 = surf->subdiv->levels;
+    local_170 = pXVar5[(longlong)levelIndex + -1].vertOffset * (uVar2 + 0xc) + cacheOffset;
+    local_16c = local_170 + pXVar5[(longlong)levelIndex + -1].vertCount * 0xc;
   }
-  pXVar5 = param_2->subdiv->levels;
+  pXVar5 = surf->subdiv->levels;
   uVar4 = 0;
-  local_168 = pXVar5[param_3].vertOffset * (uVar2 + 0xc) + param_5;
-  local_164 = local_168 + pXVar5[param_3].vertCount * 0xc;
+  local_168 = pXVar5[levelIndex].vertOffset * (uVar2 + 0xc) + cacheOffset;
+  local_164 = local_168 + pXVar5[levelIndex].vertCount * 0xc;
   local_174 = uVar2;
-  R_UploadAndSetComputeConstants(param_1,0,&local_1a8,0x110,(void *)0x0);
-  local_1b8[0] = &(param_4->vertexBuffer).rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,local_1b8,(uint *)0x0);
+  R_UploadAndSetComputeConstants(state,0,&local_1a8,0x110,(void *)0x0);
+  local_1b8[0] = &(cache->vertexBuffer).rwView;
+  R_SetComputeRWViewsWithCounters(state,0,1,local_1b8,(uint *)0x0);
   pauVar3 = (undefined1 (*) [16])local_98;
   do {
     auVar6 = vpshufd_avx(ZEXT416(uVar4),0);
@@ -1418,7 +1411,7 @@ R_SetupEvaluateRigidSubdiv
     *pauVar3 = auVar6;
     pauVar3 = pauVar3 + 1;
   } while ((int)uVar4 < 4);
-  R_SetComputeViews(param_1,0,4,local_98);
+  R_SetComputeViews(state,0,4,local_98);
   return;
 }
 
@@ -1443,8 +1436,8 @@ R_SetupEvaluateRigidSubdiv
 
 void __cdecl
 R_SetupEvaluateRigidTransitionPoints
-          (ComputeCmdBufState *param_1,XSurface *param_2,int param_3,GfxSubdivCache *param_4,
-          int param_5)
+          (ComputeCmdBufState *state,XSurface *surf,int levelIndex,GfxSubdivCache *cache,
+          int cacheOffset)
 
 {
   XSurfaceSubdivLevel *pXVar1;
@@ -1476,13 +1469,13 @@ R_SetupEvaluateRigidTransitionPoints
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  pXVar2 = param_2->subdiv;
+  pXVar2 = surf->subdiv;
   if (pXVar2 == (XSurfaceSubdivInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x46f,
                        ASSERT_TYPE_ASSERT,"(subdivInfo)","%s");
   }
-  if ((uint)param_2->subdivLevelCount <= (uint)param_3) {
+  if ((uint)surf->subdivLevelCount <= (uint)levelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x471,
                        ASSERT_TYPE_ASSERT,
@@ -1492,15 +1485,15 @@ R_SetupEvaluateRigidTransitionPoints
   uVar4 = pXVar2->flags & 2;
   iVar5 = 0;
   if (uVar4 == 0) {
-    iVar5 = param_3;
+    iVar5 = levelIndex;
   }
-  pXVar1 = pXVar2->levels + param_3;
+  pXVar1 = pXVar2->levels + levelIndex;
   pXVar6 = pXVar2->levels;
   if (uVar4 == 0) {
     pXVar6 = pXVar1;
   }
-  uVar4 = R_GetSubdivVertex1Stride(param_2);
-  R_SetBoundingBoxData(&param_2->surfBounds,&local_178);
+  uVar4 = R_GetSubdivVertex1Stride(surf);
+  R_SetBoundingBoxData(&surf->surfBounds,&local_178);
   local_168 = pXVar1->facePointCount;
   local_164 = pXVar1->facePointValence4Count;
   local_160 = pXVar1->edgePointCount;
@@ -1511,25 +1504,25 @@ R_SetupEvaluateRigidTransitionPoints
   local_14c = pXVar1->normalCount;
   local_148 = pXVar1->transitionPointCount;
   if (iVar5 == 0) {
-    local_13c = param_5 + ((uint)param_2->vertCount + (uint)param_2->vertCount * 2) * 4;
-    local_140 = param_5;
+    local_13c = cacheOffset + ((uint)surf->vertCount + (uint)surf->vertCount * 2) * 4;
+    local_140 = cacheOffset;
   }
   else {
-    pXVar3 = param_2->subdiv->levels;
-    local_140 = pXVar3[(longlong)iVar5 + -1].vertOffset * (uVar4 + 0xc) + param_5;
+    pXVar3 = surf->subdiv->levels;
+    local_140 = pXVar3[(longlong)iVar5 + -1].vertOffset * (uVar4 + 0xc) + cacheOffset;
     local_13c = local_140 + pXVar3[(longlong)iVar5 + -1].vertCount * 0xc;
   }
-  pXVar3 = param_2->subdiv->levels;
-  local_138 = pXVar3[param_3].vertOffset * (uVar4 + 0xc) + param_5;
-  local_134 = local_138 + pXVar3[param_3].vertCount * 0xc;
+  pXVar3 = surf->subdiv->levels;
+  local_138 = pXVar3[levelIndex].vertOffset * (uVar4 + 0xc) + cacheOffset;
+  local_134 = local_138 + pXVar3[levelIndex].vertCount * 0xc;
   local_144 = uVar4;
-  R_UploadAndSetComputeConstants(param_1,0,&local_178,0x110,(void *)0x0);
-  local_188[0] = &(param_4->vertexBuffer).rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,local_188,(uint *)0x0);
+  R_UploadAndSetComputeConstants(state,0,&local_178,0x110,(void *)0x0);
+  local_188[0] = &(cache->vertexBuffer).rwView;
+  R_SetComputeRWViewsWithCounters(state,0,1,local_188,(uint *)0x0);
   local_68 = &pXVar1->transitionPointsView;
   local_60 = &pXVar6->regularPatchIndexBufferView;
   local_58 = &pXVar6->regularPatchFlagsView;
-  R_SetComputeViews(param_1,4,3,&local_68);
+  R_SetComputeViews(state,4,3,&local_68);
   return;
 }
 
@@ -1565,90 +1558,90 @@ R_SetupEvaluateRigidTransitionPoints
 
 void __cdecl
 R_ExecuteRigidSubdivComputeCmds
-          (ComputeCmdBufState *param_1,ComputeCmdList *param_2,ComputeCmdType param_3,
-          ComputeCmdHeader *param_4)
+          (ComputeCmdBufState *cmdBufState,ComputeCmdList *list,ComputeCmdType type,
+          ComputeCmdHeader *header)
 
 {
-  GfxSubdivCache *pGVar1;
-  GfxWrappedRWBuffer *pGVar2;
-  XSurface *pXVar3;
-  XSurfaceSubdivInfo *pXVar4;
-  undefined8 *puVar5;
-  ushort uVar6;
-  ComputeShader *pCVar7;
-  uint *puVar8;
-  int iVar9;
+  GfxSubdivCache *cache;
+  GfxWrappedRWBuffer *wrappedBuffer;
+  XSurface *surf;
+  XSurfaceSubdivInfo *pXVar1;
+  undefined8 *puVar2;
+  ushort uVar3;
+  ComputeShader *computeShader;
+  uint *puVar4;
+  int levelIndex;
   
   do {
-    puVar5 = R_GetComputeCmdData(param_2,param_4);
-    pXVar3 = (XSurface *)*puVar5;
-    if (pXVar3 == (XSurface *)0x0) {
+    puVar2 = R_GetComputeCmdData(list,header);
+    surf = (XSurface *)*puVar2;
+    if (surf == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x4b5,
                          ASSERT_TYPE_ASSERT,"(surf)","%s");
     }
-    if (pXVar3->subdivLevelCount == '\0') {
+    if (surf->subdivLevelCount == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x4b6,
                          ASSERT_TYPE_ASSERT,"(surf->subdivLevelCount)","%s");
     }
-    pXVar4 = pXVar3->subdiv;
-    if (pXVar4 == (XSurfaceSubdivInfo *)0x0) {
+    pXVar1 = surf->subdiv;
+    if (pXVar1 == (XSurfaceSubdivInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x4b9,
                          ASSERT_TYPE_ASSERT,"(subdivInfo)","%s");
     }
-    iVar9 = 0;
-    pGVar1 = &pXVar4->cache;
-    pGVar2 = &(pXVar4->cache).vertexBuffer;
+    levelIndex = 0;
+    cache = &pXVar1->cache;
+    wrappedBuffer = &(pXVar1->cache).vertexBuffer;
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,(GfxWrappedBuffer *)pGVar2,0xffffffff,
+              ((CmdBufState *)cmdBufState,(GfxWrappedBuffer *)wrappedBuffer,0xffffffff,
                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE|
                D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER,D3D12_RESOURCE_STATE_UNORDERED_ACCESS
                ,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)param_1);
-    R_TransferPackedVertsToSubdiv(param_1,pXVar3,pGVar1,0,0);
-    R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
-    if (pXVar3->subdivLevelCount != '\0') {
-      puVar8 = &pXVar4->levels->edgePointCount;
+    R_FlushResourceTransitions((CmdBufState *)cmdBufState);
+    R_TransferPackedVertsToSubdiv(cmdBufState,surf,cache,0,0);
+    R_ComputeWaitForCompute(cmdBufState,PIPE_FLUSH_PARTIAL);
+    if (surf->subdivLevelCount != '\0') {
+      puVar4 = &pXVar1->levels->edgePointCount;
       do {
-        R_SetupEvaluateRigidSubdiv(param_1,pXVar3,iVar9,pGVar1,0);
-        if (puVar8[-3] != 0) {
-          R_SetComputeShader(param_1,rgp.subdivFacePointComputeShader);
-          R_Dispatch(param_1,puVar8[-3] + 0x3f >> 6,1,1);
-          R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
+        R_SetupEvaluateRigidSubdiv(cmdBufState,surf,levelIndex,cache,0);
+        if (puVar4[-3] != 0) {
+          R_SetComputeShader(cmdBufState,rgp.subdivFacePointComputeShader);
+          R_Dispatch(cmdBufState,puVar4[-3] + 0x3f >> 6,1,1);
+          R_ComputeWaitForCompute(cmdBufState,PIPE_FLUSH_PARTIAL);
         }
-        if (*puVar8 != 0) {
-          R_SetComputeShader(param_1,rgp.subdivEdgePointComputeShader);
-          R_Dispatch(param_1,*puVar8 + 0x3f >> 6,1,1);
-          R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
+        if (*puVar4 != 0) {
+          R_SetComputeShader(cmdBufState,rgp.subdivEdgePointComputeShader);
+          R_Dispatch(cmdBufState,*puVar4 + 0x3f >> 6,1,1);
+          R_ComputeWaitForCompute(cmdBufState,PIPE_FLUSH_PARTIAL);
         }
-        if (puVar8[3] != 0) {
-          R_SetComputeShader(param_1,rgp.subdivVertexPointComputeShader);
-          R_Dispatch(param_1,puVar8[3] + 0x3f >> 6,1,1);
-          R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
+        if (puVar4[3] != 0) {
+          R_SetComputeShader(cmdBufState,rgp.subdivVertexPointComputeShader);
+          R_Dispatch(cmdBufState,puVar4[3] + 0x3f >> 6,1,1);
+          R_ComputeWaitForCompute(cmdBufState,PIPE_FLUSH_PARTIAL);
         }
-        if (puVar8[8] != 0) {
-          R_SetSubdivTransitionPointComputeShader(param_1,pXVar3);
-          R_SetupEvaluateRigidTransitionPoints(param_1,pXVar3,iVar9,pGVar1,0);
-          R_Dispatch(param_1,puVar8[8] + 0x3f >> 6,1,1);
-          R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
+        if (puVar4[8] != 0) {
+          R_SetSubdivTransitionPointComputeShader(cmdBufState,surf);
+          R_SetupEvaluateRigidTransitionPoints(cmdBufState,surf,levelIndex,cache,0);
+          R_Dispatch(cmdBufState,puVar4[8] + 0x3f >> 6,1,1);
+          R_ComputeWaitForCompute(cmdBufState,PIPE_FLUSH_PARTIAL);
         }
-        if (puVar8[6] != 0) {
-          uVar6 = pXVar3->flags;
-          if ((uVar6 & 8) == 0) {
-            if ((uVar6 & 0x40) == 0) {
-              pCVar7 = rgp.subdivTangentNormalMayhemComputeShader;
-              if ((uVar6 & 0x102) != 0x102) {
-                if ((uVar6 & 0x20) == 0) {
-                  pCVar7 = rgp.subdivTangentNormalComputeShader;
-                  if ((uVar6 & 1) != 0) {
-                    pCVar7 = rgp.subdivTangentNormalColorComputeShader;
+        if (puVar4[6] != 0) {
+          uVar3 = surf->flags;
+          if ((uVar3 & 8) == 0) {
+            if ((uVar3 & 0x40) == 0) {
+              computeShader = rgp.subdivTangentNormalMayhemComputeShader;
+              if ((uVar3 & 0x102) != 0x102) {
+                if ((uVar3 & 0x20) == 0) {
+                  computeShader = rgp.subdivTangentNormalComputeShader;
+                  if ((uVar3 & 1) != 0) {
+                    computeShader = rgp.subdivTangentNormalColorComputeShader;
                   }
                 }
                 else {
-                  pCVar7 = rgp.subdivTangentNormalTensionComputeShader;
-                  if ((uVar6 & 1) != 0) {
+                  computeShader = rgp.subdivTangentNormalTensionComputeShader;
+                  if ((uVar3 & 1) != 0) {
                     /* WARNING: Subroutine does not return */
                     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp"
                                        ,0x244,ASSERT_TYPE_ASSERT,
@@ -1658,23 +1651,23 @@ R_ExecuteRigidSubdivComputeCmds
               }
             }
             else {
-              if ((uVar6 & 0x100) != 0) {
+              if ((uVar3 & 0x100) != 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",
                                    0x22b,ASSERT_TYPE_ASSERT,
                                    "(( surf->flags & SURF_FLAG_MAYHEM_CUSTOM_CHANNELS ) == 0)","%s")
                 ;
               }
-              uVar6 = pXVar3->flags & 1;
-              if ((pXVar3->flags & 0x20) == 0) {
-                pCVar7 = rgp.subdivTangentNormalSelfvisComputeShader;
-                if (uVar6 != 0) {
-                  pCVar7 = rgp.subdivTangentNormalColorSelfvisComputeShader;
+              uVar3 = surf->flags & 1;
+              if ((surf->flags & 0x20) == 0) {
+                computeShader = rgp.subdivTangentNormalSelfvisComputeShader;
+                if (uVar3 != 0) {
+                  computeShader = rgp.subdivTangentNormalColorSelfvisComputeShader;
                 }
               }
               else {
-                pCVar7 = rgp.subdivTangentNormalTensionSelfvisComputeShader;
-                if (uVar6 != 0) {
+                computeShader = rgp.subdivTangentNormalTensionSelfvisComputeShader;
+                if (uVar3 != 0) {
                     /* WARNING: Subroutine does not return */
                   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",
                                      0x230,ASSERT_TYPE_ASSERT,
@@ -1684,28 +1677,28 @@ R_ExecuteRigidSubdivComputeCmds
             }
           }
           else {
-            pCVar7 = rgp.subdivTangentNormalLightmapComputeShader;
-            if ((uVar6 & 1) != 0) {
-              pCVar7 = rgp.subdivTangentNormalColorLightmapComputeShader;
+            computeShader = rgp.subdivTangentNormalLightmapComputeShader;
+            if ((uVar3 & 1) != 0) {
+              computeShader = rgp.subdivTangentNormalColorLightmapComputeShader;
             }
           }
-          R_SetComputeShader(param_1,pCVar7);
-          R_SetupEvaluateRigidSubdiv(param_1,pXVar3,iVar9,pGVar1,0);
-          R_Dispatch(param_1,puVar8[6] + 0x3f >> 6,1,1);
-          R_ComputeWaitForCompute(param_1,PIPE_FLUSH_PARTIAL);
+          R_SetComputeShader(cmdBufState,computeShader);
+          R_SetupEvaluateRigidSubdiv(cmdBufState,surf,levelIndex,cache,0);
+          R_Dispatch(cmdBufState,puVar4[6] + 0x3f >> 6,1,1);
+          R_ComputeWaitForCompute(cmdBufState,PIPE_FLUSH_PARTIAL);
         }
-        iVar9 = iVar9 + 1;
-        puVar8 = puVar8 + 0x4a;
-      } while (iVar9 < (int)(uint)pXVar3->subdivLevelCount);
+        levelIndex = levelIndex + 1;
+        puVar4 = puVar4 + 0x4a;
+      } while (levelIndex < (int)(uint)surf->subdivLevelCount);
     }
     R_HW_AddResourceTransition
-              ((CmdBufState *)param_1,(GfxWrappedBuffer *)pGVar2,0xffffffff,
+              ((CmdBufState *)cmdBufState,(GfxWrappedBuffer *)wrappedBuffer,0xffffffff,
                D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE|
                D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-    R_FlushResourceTransitions((CmdBufState *)param_1);
-    param_4 = R_NextComputeCmdOfSameType(param_2,param_4);
-  } while (param_4 != (ComputeCmdHeader *)0x0);
+    R_FlushResourceTransitions((CmdBufState *)cmdBufState);
+    header = R_NextComputeCmdOfSameType(list,header);
+  } while (header != (ComputeCmdHeader *)0x0);
   return;
 }
 
@@ -1741,16 +1734,16 @@ R_ExecuteRigidSubdivComputeCmds
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
 void __cdecl
-R_TransferSkinnedPackedVertsToSubdiv(ComputeCmdBufState *param_1,SkinnedSubdivComputeCmd *param_2)
+R_TransferSkinnedPackedVertsToSubdiv(ComputeCmdBufState *state,SkinnedSubdivComputeCmd *cmd)
 
 {
   ushort uVar1;
   int iVar2;
-  XSurface *pXVar3;
-  GfxBackEndData *pGVar4;
-  ushort uVar5;
-  ComputeShader *pCVar6;
-  int iVar7;
+  XSurface *surf;
+  GfxBackEndData *pGVar3;
+  ushort uVar4;
+  ComputeShader *computeShader;
+  int iVar5;
   undefined1 auStackY_1a8 [32];
   GfxShaderBufferRWView *local_178 [2];
   undefined1 local_168 [52];
@@ -1767,36 +1760,36 @@ R_TransferSkinnedPackedVertsToSubdiv(ComputeCmdBufState *param_1,SkinnedSubdivCo
   ulonglong local_40;
   
   local_40 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  pXVar3 = param_2->surf;
-  if (pXVar3 == (XSurface *)0x0) {
+  surf = cmd->surf;
+  if (surf == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x525,
                        ASSERT_TYPE_ASSERT,"(surf)","%s");
   }
-  if (pXVar3->subdivLevelCount == '\0') {
+  if (surf->subdivLevelCount == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x526,
                        ASSERT_TYPE_ASSERT,"(surf->subdivLevelCount)","%s");
   }
-  pGVar4 = param_1->data;
-  iVar7 = param_2->skinnedCacheOffset;
-  iVar2 = param_2->cacheOffset;
-  if (pGVar4 == (GfxBackEndData *)0x0) {
+  pGVar3 = state->data;
+  iVar5 = cmd->skinnedCacheOffset;
+  iVar2 = cmd->cacheOffset;
+  if (pGVar3 == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x52c,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (pXVar3->subdiv != (XSurfaceSubdivInfo *)0x0) {
-    uVar1 = pXVar3->flags;
-    uVar5 = uVar1 & 1;
+  if (surf->subdiv != (XSurfaceSubdivInfo *)0x0) {
+    uVar1 = surf->flags;
+    uVar4 = uVar1 & 1;
     if ((uVar1 & 0x102) == 0x102) {
-      if (uVar5 != 0) {
+      if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x1a8,
                            ASSERT_TYPE_ASSERT,"(!( surf->flags & SURF_FLAG_VERTCOL ))","%s");
       }
-      pCVar6 = rgp.subdivInplaceTransferMayhemComputeShader;
-      if ((pXVar3->flags & 0x40) != 0) {
+      computeShader = rgp.subdivInplaceTransferMayhemComputeShader;
+      if ((surf->flags & 0x40) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x1aa,
                            ASSERT_TYPE_ASSERT,"(( surf->flags & SURF_FLAG_SELF_VISIBILITY ) == 0)",
@@ -1805,63 +1798,63 @@ R_TransferSkinnedPackedVertsToSubdiv(ComputeCmdBufState *param_1,SkinnedSubdivCo
     }
     else if ((uVar1 & 0x20) == 0) {
       if ((uVar1 & 0x40) == 0) {
-        pCVar6 = rgp.subdivInplaceTransferComputeShader;
-        if (uVar5 != 0) {
-          pCVar6 = rgp.subdivInplaceTransferColorComputeShader;
+        computeShader = rgp.subdivInplaceTransferComputeShader;
+        if (uVar4 != 0) {
+          computeShader = rgp.subdivInplaceTransferColorComputeShader;
         }
       }
       else {
-        pCVar6 = rgp.subdivInplaceTransferSelfvisComputeShader;
-        if (uVar5 != 0) {
-          pCVar6 = rgp.subdivInplaceTransferColorSelfvisComputeShader;
+        computeShader = rgp.subdivInplaceTransferSelfvisComputeShader;
+        if (uVar4 != 0) {
+          computeShader = rgp.subdivInplaceTransferColorSelfvisComputeShader;
         }
       }
     }
     else {
-      if (uVar5 != 0) {
+      if (uVar4 != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x1b3,
                            ASSERT_TYPE_ASSERT,"(!( surf->flags & SURF_FLAG_VERTCOL ))","%s");
       }
-      pCVar6 = rgp.subdivInplaceTransferTensionComputeShader;
-      if ((pXVar3->flags & 0x40) != 0) {
-        pCVar6 = rgp.subdivInplaceTransferTensionSelfvisComputeShader;
+      computeShader = rgp.subdivInplaceTransferTensionComputeShader;
+      if ((surf->flags & 0x40) != 0) {
+        computeShader = rgp.subdivInplaceTransferTensionSelfvisComputeShader;
       }
     }
-    R_SetComputeShader(param_1,pCVar6);
-    local_134 = R_GetSubdivVertex1Stride(pXVar3);
-    local_120 = (uint)pXVar3->vertCount;
+    R_SetComputeShader(state,computeShader);
+    local_134 = R_GetSubdivVertex1Stride(surf);
+    local_120 = (uint)surf->vertCount;
     local_110 = 0;
-    local_114 = iVar2 + ((uint)pXVar3->vertCount + (uint)pXVar3->vertCount * 2) * 4;
-    local_11c = iVar7;
+    local_114 = iVar2 + ((uint)surf->vertCount + (uint)surf->vertCount * 2) * 4;
+    local_11c = iVar5;
     local_118 = iVar2;
-    local_68 = R_UVB_GetSurfVirtPageStart(pXVar3->ugbID);
-    local_178[0] = &(pGVar4->subdivCacheVb->wrappedBuffer).rwView;
-    R_SetComputeRWViewsWithCounters(param_1,0,1,local_178,(uint *)0x0);
-    iVar7 = 1;
-    local_58 = (GfxShaderBufferView *)&(pGVar4->skinnedCacheVb->wrappedBuffer)._padding_;
-    if ((pXVar3->flags & 0x102) == 0x102) {
-      local_50 = &(pGVar4->mayhemChannelsVb->wrappedBuffer)._padding_;
+    local_68 = R_UVB_GetSurfVirtPageStart(surf->ugbID);
+    local_178[0] = &(pGVar3->subdivCacheVb->wrappedBuffer).rwView;
+    R_SetComputeRWViewsWithCounters(state,0,1,local_178,(uint *)0x0);
+    iVar5 = 1;
+    local_58 = (GfxShaderBufferView *)&(pGVar3->skinnedCacheVb->wrappedBuffer)._padding_;
+    if ((surf->flags & 0x102) == 0x102) {
+      local_50 = &(pGVar3->mayhemChannelsVb->wrappedBuffer)._padding_;
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,&pGVar4->mayhemChannelsVb->buffer,0xffffffff,
+                ((CmdBufState *)state,&pGVar3->mayhemChannelsVb->buffer,0xffffffff,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_HW_FlushResourceTransitions((CmdBufState *)param_1);
-      local_6c = param_2->mayhemChannelsVbOffset;
-      iVar7 = 2;
+      R_HW_FlushResourceTransitions((CmdBufState *)state);
+      local_6c = cmd->mayhemChannelsVbOffset;
+      iVar5 = 2;
     }
-    R_SetComputeViews(param_1,8,iVar7,&local_58);
+    R_SetComputeViews(state,8,iVar5,&local_58);
     local_58 = (GfxShaderBufferView *)&gfxBuf.unifiedVertexBuffer._padding_;
     local_50 = (longlong *)0x152500fc0;
-    R_SetComputeViews(param_1,0xb,2,&local_58);
-    R_UploadAndSetComputeConstants(param_1,0,local_168,0x110,(void *)0x0);
-    R_Dispatch(param_1,pXVar3->vertCount + 0x3f >> 6,1,1);
-    if ((pXVar3->flags & 0x102) == 0x102) {
+    R_SetComputeViews(state,0xb,2,&local_58);
+    R_UploadAndSetComputeConstants(state,0,local_168,0x110,(void *)0x0);
+    R_Dispatch(state,surf->vertCount + 0x3f >> 6,1,1);
+    if ((surf->flags & 0x102) == 0x102) {
       R_HW_AddResourceTransition
-                ((CmdBufState *)param_1,&pGVar4->mayhemChannelsVb->buffer,0xffffffff,
+                ((CmdBufState *)state,&pGVar3->mayhemChannelsVb->buffer,0xffffffff,
                  D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
                  D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_BARRIER_FLAG_NONE);
-      R_HW_FlushResourceTransitions((CmdBufState *)param_1);
+      R_HW_FlushResourceTransitions((CmdBufState *)state);
     }
     return;
   }
@@ -1890,17 +1883,17 @@ R_TransferSkinnedPackedVertsToSubdiv(ComputeCmdBufState *param_1,SkinnedSubdivCo
 
 void __cdecl
 R_ExecuteSubdivTransferSkinnedComputeCmds
-          (ComputeCmdBufState *param_1,ComputeCmdList *param_2,ComputeCmdType param_3,
-          ComputeCmdHeader *param_4)
+          (ComputeCmdBufState *cmdBufState,ComputeCmdList *list,ComputeCmdType type,
+          ComputeCmdHeader *header)
 
 {
-  SkinnedSubdivComputeCmd *pSVar1;
+  SkinnedSubdivComputeCmd *cmd;
   
   do {
-    pSVar1 = R_GetComputeCmdData(param_2,param_4);
-    R_TransferSkinnedPackedVertsToSubdiv(param_1,pSVar1);
-    param_4 = R_NextComputeCmdOfSameType(param_2,param_4);
-  } while (param_4 != (ComputeCmdHeader *)0x0);
+    cmd = R_GetComputeCmdData(list,header);
+    R_TransferSkinnedPackedVertsToSubdiv(cmdBufState,cmd);
+    header = R_NextComputeCmdOfSameType(list,header);
+  } while (header != (ComputeCmdHeader *)0x0);
   return;
 }
 
@@ -1926,7 +1919,8 @@ R_ExecuteSubdivTransferSkinnedComputeCmds
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
 void __cdecl
-R_SetupEvaluateSkinnedSubdiv(ComputeCmdBufState *param_1,XSurface *param_2,int param_3,int param_4)
+R_SetupEvaluateSkinnedSubdiv
+          (ComputeCmdBufState *state,XSurface *surf,int levelIndex,int cacheOffset)
 
 {
   GfxBackEndData *pGVar1;
@@ -1960,19 +1954,19 @@ R_SetupEvaluateSkinnedSubdiv(ComputeCmdBufState *param_1,XSurface *param_2,int p
   undefined1 auVar10 [64];
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_1f8;
-  pGVar1 = param_1->data;
-  lVar7 = (longlong)param_3;
+  pGVar1 = state->data;
+  lVar7 = (longlong)levelIndex;
   if (pGVar1 == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x58d,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  if (param_2->subdiv == (XSurfaceSubdivInfo *)0x0) {
+  if (surf->subdiv == (XSurfaceSubdivInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x590,
                        ASSERT_TYPE_ASSERT,"(subdivInfo)","%s");
   }
-  if ((uint)param_2->subdivLevelCount <= (uint)param_3) {
+  if ((uint)surf->subdivLevelCount <= (uint)levelIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x592,
                        ASSERT_TYPE_ASSERT,
@@ -1980,13 +1974,13 @@ R_SetupEvaluateSkinnedSubdiv(ComputeCmdBufState *param_1,XSurface *param_2,int p
                        "levelIndex doesn\'t index surf->subdivLevelCount\n\t%i not in [0, %i)");
   }
   local_1b8[0] = (GfxShaderBufferRWView *)(lVar7 * 0x128);
-  puVar8 = &local_1b8[0]->field_0x0 + (longlong)param_2->subdiv->levels;
+  puVar8 = &local_1b8[0]->field_0x0 + (longlong)surf->subdiv->levels;
   auVar9._8_8_ = 0;
   auVar9._0_8_ = puVar8;
   auVar9 = vpunpcklqdq_avx(auVar9,auVar9);
   auVar10 = ZEXT1664(auVar9);
-  uVar4 = R_GetSubdivVertex1Stride(param_2);
-  R_SetBoundingBoxData(&param_2->surfBounds,&local_1a8);
+  uVar4 = R_GetSubdivVertex1Stride(surf);
+  R_SetBoundingBoxData(&surf->surfBounds,&local_1a8);
   local_198 = *(undefined4 *)(puVar8 + 0x14);
   local_194 = *(undefined4 *)(puVar8 + 0x18);
   local_190 = *(undefined4 *)(puVar8 + 0x20);
@@ -1996,23 +1990,23 @@ R_SetupEvaluateSkinnedSubdiv(ComputeCmdBufState *param_1,XSurface *param_2,int p
   local_180 = *(undefined4 *)(puVar8 + 0x30);
   local_17c = *(undefined4 *)(puVar8 + 0x38);
   local_178 = *(undefined4 *)(puVar8 + 0x40);
-  if (param_3 == 0) {
-    local_16c = param_4 + ((uint)param_2->vertCount + (uint)param_2->vertCount * 2) * 4;
-    local_170 = param_4;
+  if (levelIndex == 0) {
+    local_16c = cacheOffset + ((uint)surf->vertCount + (uint)surf->vertCount * 2) * 4;
+    local_170 = cacheOffset;
   }
   else {
-    pXVar2 = param_2->subdiv->levels;
-    local_170 = pXVar2[lVar7 + -1].vertOffset * (uVar4 + 0xc) + param_4;
+    pXVar2 = surf->subdiv->levels;
+    local_170 = pXVar2[lVar7 + -1].vertOffset * (uVar4 + 0xc) + cacheOffset;
     local_16c = local_170 + pXVar2[lVar7 + -1].vertCount * 0xc;
   }
-  pXVar2 = param_2->subdiv->levels;
+  pXVar2 = surf->subdiv->levels;
   uVar6 = 0;
-  local_168 = *(int *)(&local_1b8[0][3].field_0x0 + (longlong)pXVar2) * (uVar4 + 0xc) + param_4;
+  local_168 = *(int *)(&local_1b8[0][3].field_0x0 + (longlong)pXVar2) * (uVar4 + 0xc) + cacheOffset;
   local_164 = local_168 + *(int *)(&local_1b8[0][2].field_0x14 + (longlong)pXVar2) * 0xc;
   local_174 = uVar4;
-  R_UploadAndSetComputeConstants(param_1,0,&local_1a8,0x110,(void *)0x0);
+  R_UploadAndSetComputeConstants(state,0,&local_1a8,0x110,(void *)0x0);
   local_1b8[0] = &(pGVar1->subdivCacheVb->wrappedBuffer).rwView;
-  R_SetComputeRWViewsWithCounters(param_1,0,1,local_1b8,(uint *)0x0);
+  R_SetComputeRWViewsWithCounters(state,0,1,local_1b8,(uint *)0x0);
   pauVar5 = (undefined1 (*) [16])local_98;
   do {
     auVar9 = vpshufd_avx(ZEXT416(uVar6),0);
@@ -2028,7 +2022,7 @@ R_SetupEvaluateSkinnedSubdiv(ComputeCmdBufState *param_1,XSurface *param_2,int p
     *pauVar5 = auVar9;
     pauVar5 = pauVar5 + 1;
   } while ((int)uVar6 < 4);
-  R_SetComputeViews(param_1,0,4,local_98);
+  R_SetComputeViews(state,0,4,local_98);
   return;
 }
 
@@ -2053,7 +2047,7 @@ R_SetupEvaluateSkinnedSubdiv(ComputeCmdBufState *param_1,XSurface *param_2,int p
 
 void __cdecl
 R_SetupEvaluateSkinnedTransitionPoints
-          (ComputeCmdBufState *param_1,XSurface *param_2,int param_3,int param_4)
+          (ComputeCmdBufState *state,XSurface *surf,int levelIndex,int cacheOffset)
 
 {
   XSurfaceSubdivLevel *pXVar1;
@@ -2086,25 +2080,25 @@ R_SetupEvaluateSkinnedTransitionPoints
   ulonglong local_50;
   
   local_50 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  pGVar2 = param_1->data;
+  pGVar2 = state->data;
   if (pGVar2 == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x5c3,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  pXVar3 = param_2->subdiv;
+  pXVar3 = surf->subdiv;
   if (pXVar3 != (XSurfaceSubdivInfo *)0x0) {
-    if ((uint)param_3 < (uint)param_2->subdivLevelCount) {
-      local_188[0] = (GfxShaderBufferRWView *)((longlong)param_3 * 0x128);
+    if ((uint)levelIndex < (uint)surf->subdivLevelCount) {
+      local_188[0] = (GfxShaderBufferRWView *)((longlong)levelIndex * 0x128);
       pXVar1 = (XSurfaceSubdivLevel *)(&local_188[0]->field_0x0 + (longlong)pXVar3->levels);
       pXVar7 = pXVar3->levels;
       iVar5 = 0;
       if ((pXVar3->flags & 2) == 0) {
         pXVar7 = pXVar1;
-        iVar5 = param_3;
+        iVar5 = levelIndex;
       }
-      uVar6 = R_GetSubdivVertex1Stride(param_2);
-      R_SetBoundingBoxData(&param_2->surfBounds,&local_178);
+      uVar6 = R_GetSubdivVertex1Stride(surf);
+      R_SetBoundingBoxData(&surf->surfBounds,&local_178);
       local_168 = pXVar1->facePointCount;
       local_164 = pXVar1->facePointValence4Count;
       local_160 = pXVar1->edgePointCount;
@@ -2115,25 +2109,26 @@ R_SetupEvaluateSkinnedTransitionPoints
       local_14c = pXVar1->normalCount;
       local_148 = pXVar1->transitionPointCount;
       if (iVar5 == 0) {
-        local_13c = param_4 + ((uint)param_2->vertCount + (uint)param_2->vertCount * 2) * 4;
-        local_140 = param_4;
+        local_13c = cacheOffset + ((uint)surf->vertCount + (uint)surf->vertCount * 2) * 4;
+        local_140 = cacheOffset;
       }
       else {
-        pXVar4 = param_2->subdiv->levels;
-        local_140 = pXVar4[(longlong)iVar5 + -1].vertOffset * (uVar6 + 0xc) + param_4;
+        pXVar4 = surf->subdiv->levels;
+        local_140 = pXVar4[(longlong)iVar5 + -1].vertOffset * (uVar6 + 0xc) + cacheOffset;
         local_13c = local_140 + pXVar4[(longlong)iVar5 + -1].vertCount * 0xc;
       }
-      pXVar4 = param_2->subdiv->levels;
-      local_138 = *(int *)(&local_188[0][3].field_0x0 + (longlong)pXVar4) * (uVar6 + 0xc) + param_4;
+      pXVar4 = surf->subdiv->levels;
+      local_138 = *(int *)(&local_188[0][3].field_0x0 + (longlong)pXVar4) * (uVar6 + 0xc) +
+                  cacheOffset;
       local_134 = local_138 + *(int *)(&local_188[0][2].field_0x14 + (longlong)pXVar4) * 0xc;
       local_144 = uVar6;
-      R_UploadAndSetComputeConstants(param_1,0,&local_178,0x110,(void *)0x0);
+      R_UploadAndSetComputeConstants(state,0,&local_178,0x110,(void *)0x0);
       local_188[0] = &(pGVar2->subdivCacheVb->wrappedBuffer).rwView;
-      R_SetComputeRWViewsWithCounters(param_1,0,1,local_188,(uint *)0x0);
+      R_SetComputeRWViewsWithCounters(state,0,1,local_188,(uint *)0x0);
       local_68 = &pXVar1->transitionPointsView;
       local_60 = &pXVar7->regularPatchIndexBufferView;
       local_58 = &pXVar7->regularPatchFlagsView;
-      R_SetComputeViews(param_1,4,3,&local_68);
+      R_SetComputeViews(state,4,3,&local_68);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -2178,41 +2173,41 @@ R_SetupEvaluateSkinnedTransitionPoints
 
 void __cdecl
 R_ExecuteSubdivFacePointSkinnedComputeCmds
-          (ComputeCmdBufState *param_1,ComputeCmdList *param_2,ComputeCmdType param_3,
-          ComputeCmdHeader *param_4,int param_5)
+          (ComputeCmdBufState *cmdBufState,ComputeCmdList *list,ComputeCmdType type,
+          ComputeCmdHeader *header,int levelIndex)
 
 {
-  int iVar1;
-  XSurface *pXVar2;
-  XSurfaceSubdivLevel *pXVar3;
-  void *pvVar4;
+  int cacheOffset;
+  XSurface *surf;
+  XSurfaceSubdivLevel *pXVar1;
+  void *pvVar2;
   
   while( true ) {
-    pvVar4 = R_GetComputeCmdData(param_2,param_4);
-    pXVar2 = *(XSurface **)((longlong)pvVar4 + 0x18);
-    if (pXVar2 == (XSurface *)0x0) {
+    pvVar2 = R_GetComputeCmdData(list,header);
+    surf = *(XSurface **)((longlong)pvVar2 + 0x18);
+    if (surf == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x605,
                          ASSERT_TYPE_ASSERT,"(surf)","%s");
     }
-    if (pXVar2->subdivLevelCount == '\0') {
+    if (surf->subdivLevelCount == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x606,
                          ASSERT_TYPE_ASSERT,"(surf->subdivLevelCount)","%s");
     }
-    iVar1 = *(int *)((longlong)pvVar4 + 4);
-    if (pXVar2->subdiv == (XSurfaceSubdivInfo *)0x0) {
+    cacheOffset = *(int *)((longlong)pvVar2 + 4);
+    if (surf->subdiv == (XSurfaceSubdivInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x60c,
                          ASSERT_TYPE_ASSERT,"(subdivInfo)","%s");
     }
-    if ((uint)pXVar2->subdivLevelCount <= (uint)param_5) break;
-    pXVar3 = pXVar2->subdiv->levels;
-    R_SetComputeShader(param_1,rgp.subdivFacePointComputeShader);
-    R_SetupEvaluateSkinnedSubdiv(param_1,pXVar2,param_5,iVar1);
-    R_Dispatch(param_1,pXVar3[param_5].facePointCount + 0x3f >> 6,1,1);
-    param_4 = R_NextComputeCmdOfSameType(param_2,param_4);
-    if (param_4 == (ComputeCmdHeader *)0x0) {
+    if ((uint)surf->subdivLevelCount <= (uint)levelIndex) break;
+    pXVar1 = surf->subdiv->levels;
+    R_SetComputeShader(cmdBufState,rgp.subdivFacePointComputeShader);
+    R_SetupEvaluateSkinnedSubdiv(cmdBufState,surf,levelIndex,cacheOffset);
+    R_Dispatch(cmdBufState,pXVar1[levelIndex].facePointCount + 0x3f >> 6,1,1);
+    header = R_NextComputeCmdOfSameType(list,header);
+    if (header == (ComputeCmdHeader *)0x0) {
       return;
     }
   }
@@ -2254,41 +2249,41 @@ R_ExecuteSubdivFacePointSkinnedComputeCmds
 
 void __cdecl
 R_ExecuteSubdivEdgePointSkinnedComputeCmds
-          (ComputeCmdBufState *param_1,ComputeCmdList *param_2,ComputeCmdType param_3,
-          ComputeCmdHeader *param_4,int param_5)
+          (ComputeCmdBufState *cmdBufState,ComputeCmdList *list,ComputeCmdType type,
+          ComputeCmdHeader *header,int levelIndex)
 
 {
-  int iVar1;
-  XSurface *pXVar2;
-  XSurfaceSubdivLevel *pXVar3;
-  void *pvVar4;
+  int cacheOffset;
+  XSurface *surf;
+  XSurfaceSubdivLevel *pXVar1;
+  void *pvVar2;
   
   while( true ) {
-    pvVar4 = R_GetComputeCmdData(param_2,param_4);
-    pXVar2 = *(XSurface **)((longlong)pvVar4 + 0x18);
-    if (pXVar2 == (XSurface *)0x0) {
+    pvVar2 = R_GetComputeCmdData(list,header);
+    surf = *(XSurface **)((longlong)pvVar2 + 0x18);
+    if (surf == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x630,
                          ASSERT_TYPE_ASSERT,"(surf)","%s");
     }
-    if (pXVar2->subdivLevelCount == '\0') {
+    if (surf->subdivLevelCount == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x631,
                          ASSERT_TYPE_ASSERT,"(surf->subdivLevelCount)","%s");
     }
-    iVar1 = *(int *)((longlong)pvVar4 + 4);
-    if (pXVar2->subdiv == (XSurfaceSubdivInfo *)0x0) {
+    cacheOffset = *(int *)((longlong)pvVar2 + 4);
+    if (surf->subdiv == (XSurfaceSubdivInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x637,
                          ASSERT_TYPE_ASSERT,"(subdivInfo)","%s");
     }
-    if ((uint)pXVar2->subdivLevelCount <= (uint)param_5) break;
-    pXVar3 = pXVar2->subdiv->levels;
-    R_SetComputeShader(param_1,rgp.subdivEdgePointComputeShader);
-    R_SetupEvaluateSkinnedSubdiv(param_1,pXVar2,param_5,iVar1);
-    R_Dispatch(param_1,pXVar3[param_5].edgePointCount + 0x3f >> 6,1,1);
-    param_4 = R_NextComputeCmdOfSameType(param_2,param_4);
-    if (param_4 == (ComputeCmdHeader *)0x0) {
+    if ((uint)surf->subdivLevelCount <= (uint)levelIndex) break;
+    pXVar1 = surf->subdiv->levels;
+    R_SetComputeShader(cmdBufState,rgp.subdivEdgePointComputeShader);
+    R_SetupEvaluateSkinnedSubdiv(cmdBufState,surf,levelIndex,cacheOffset);
+    R_Dispatch(cmdBufState,pXVar1[levelIndex].edgePointCount + 0x3f >> 6,1,1);
+    header = R_NextComputeCmdOfSameType(list,header);
+    if (header == (ComputeCmdHeader *)0x0) {
       return;
     }
   }
@@ -2330,41 +2325,41 @@ R_ExecuteSubdivEdgePointSkinnedComputeCmds
 
 void __cdecl
 R_ExecuteSubdivVertexPointSkinnedComputeCmds
-          (ComputeCmdBufState *param_1,ComputeCmdList *param_2,ComputeCmdType param_3,
-          ComputeCmdHeader *param_4,int param_5)
+          (ComputeCmdBufState *cmdBufState,ComputeCmdList *list,ComputeCmdType type,
+          ComputeCmdHeader *header,int levelIndex)
 
 {
-  int iVar1;
-  XSurface *pXVar2;
-  XSurfaceSubdivLevel *pXVar3;
-  void *pvVar4;
+  int cacheOffset;
+  XSurface *surf;
+  XSurfaceSubdivLevel *pXVar1;
+  void *pvVar2;
   
   while( true ) {
-    pvVar4 = R_GetComputeCmdData(param_2,param_4);
-    pXVar2 = *(XSurface **)((longlong)pvVar4 + 0x18);
-    if (pXVar2 == (XSurface *)0x0) {
+    pvVar2 = R_GetComputeCmdData(list,header);
+    surf = *(XSurface **)((longlong)pvVar2 + 0x18);
+    if (surf == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x65b,
                          ASSERT_TYPE_ASSERT,"(surf)","%s");
     }
-    if (pXVar2->subdivLevelCount == '\0') {
+    if (surf->subdivLevelCount == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x65c,
                          ASSERT_TYPE_ASSERT,"(surf->subdivLevelCount)","%s");
     }
-    iVar1 = *(int *)((longlong)pvVar4 + 4);
-    if (pXVar2->subdiv == (XSurfaceSubdivInfo *)0x0) {
+    cacheOffset = *(int *)((longlong)pvVar2 + 4);
+    if (surf->subdiv == (XSurfaceSubdivInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x663,
                          ASSERT_TYPE_ASSERT,"(subdivInfo)","%s");
     }
-    if ((uint)pXVar2->subdivLevelCount <= (uint)param_5) break;
-    pXVar3 = pXVar2->subdiv->levels;
-    R_SetComputeShader(param_1,rgp.subdivVertexPointComputeShader);
-    R_SetupEvaluateSkinnedSubdiv(param_1,pXVar2,param_5,iVar1);
-    R_Dispatch(param_1,pXVar3[param_5].vertexPointCount + 0x3f >> 6,1,1);
-    param_4 = R_NextComputeCmdOfSameType(param_2,param_4);
-    if (param_4 == (ComputeCmdHeader *)0x0) {
+    if ((uint)surf->subdivLevelCount <= (uint)levelIndex) break;
+    pXVar1 = surf->subdiv->levels;
+    R_SetComputeShader(cmdBufState,rgp.subdivVertexPointComputeShader);
+    R_SetupEvaluateSkinnedSubdiv(cmdBufState,surf,levelIndex,cacheOffset);
+    R_Dispatch(cmdBufState,pXVar1[levelIndex].vertexPointCount + 0x3f >> 6,1,1);
+    header = R_NextComputeCmdOfSameType(list,header);
+    if (header == (ComputeCmdHeader *)0x0) {
       return;
     }
   }
@@ -2395,46 +2390,46 @@ R_ExecuteSubdivVertexPointSkinnedComputeCmds
 
 void __cdecl
 R_ExecuteSubdivTransitionPointSkinnedComputeCmds
-          (ComputeCmdBufState *param_1,ComputeCmdList *param_2,ComputeCmdType param_3,
-          ComputeCmdHeader *param_4,int param_5)
+          (ComputeCmdBufState *cmdBufState,ComputeCmdList *list,ComputeCmdType type,
+          ComputeCmdHeader *header,int levelIndex)
 
 {
-  int iVar1;
-  XSurface *pXVar2;
-  XSurfaceSubdivLevel *pXVar3;
-  void *pvVar4;
+  int cacheOffset;
+  XSurface *surf;
+  XSurfaceSubdivLevel *pXVar1;
+  void *pvVar2;
   
   while( true ) {
-    pvVar4 = R_GetComputeCmdData(param_2,param_4);
-    pXVar2 = *(XSurface **)((longlong)pvVar4 + 0x18);
-    if (pXVar2 == (XSurface *)0x0) {
+    pvVar2 = R_GetComputeCmdData(list,header);
+    surf = *(XSurface **)((longlong)pvVar2 + 0x18);
+    if (surf == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x687,
                          ASSERT_TYPE_ASSERT,"(surf)","%s");
     }
-    if (pXVar2->subdivLevelCount == '\0') {
+    if (surf->subdivLevelCount == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x688,
                          ASSERT_TYPE_ASSERT,"(surf->subdivLevelCount)","%s");
     }
-    iVar1 = *(int *)((longlong)pvVar4 + 4);
-    if (pXVar2->subdiv == (XSurfaceSubdivInfo *)0x0) {
+    cacheOffset = *(int *)((longlong)pvVar2 + 4);
+    if (surf->subdiv == (XSurfaceSubdivInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x68e,
                          ASSERT_TYPE_ASSERT,"(subdivInfo)","%s");
     }
-    if ((uint)pXVar2->subdivLevelCount <= (uint)param_5) break;
-    pXVar3 = pXVar2->subdiv->levels;
-    if (pXVar3[param_5].transitionPointCount == 0) {
+    if ((uint)surf->subdivLevelCount <= (uint)levelIndex) break;
+    pXVar1 = surf->subdiv->levels;
+    if (pXVar1[levelIndex].transitionPointCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x693,
                          ASSERT_TYPE_ASSERT,"(subdiv->transitionPointCount)","%s");
     }
-    R_SetSubdivTransitionPointComputeShader(param_1,pXVar2);
-    R_SetupEvaluateSkinnedTransitionPoints(param_1,pXVar2,param_5,iVar1);
-    R_Dispatch(param_1,pXVar3[param_5].transitionPointCount + 0x3f >> 6,1,1);
-    param_4 = R_NextComputeCmdOfSameType(param_2,param_4);
-    if (param_4 == (ComputeCmdHeader *)0x0) {
+    R_SetSubdivTransitionPointComputeShader(cmdBufState,surf);
+    R_SetupEvaluateSkinnedTransitionPoints(cmdBufState,surf,levelIndex,cacheOffset);
+    R_Dispatch(cmdBufState,pXVar1[levelIndex].transitionPointCount + 0x3f >> 6,1,1);
+    header = R_NextComputeCmdOfSameType(list,header);
+    if (header == (ComputeCmdHeader *)0x0) {
       return;
     }
   }
@@ -2476,57 +2471,57 @@ R_ExecuteSubdivTransitionPointSkinnedComputeCmds
 
 void __cdecl
 R_ExecuteSubdivNormalSkinnedComputeCmds
-          (ComputeCmdBufState *param_1,ComputeCmdList *param_2,ComputeCmdType param_3,
-          ComputeCmdHeader *param_4,int param_5)
+          (ComputeCmdBufState *cmdBufState,ComputeCmdList *list,ComputeCmdType type,
+          ComputeCmdHeader *header,int levelIndex)
 
 {
-  int iVar1;
-  XSurface *pXVar2;
-  XSurfaceSubdivLevel *pXVar3;
-  void *pvVar4;
-  ushort uVar5;
-  ComputeShader *pCVar6;
+  int cacheOffset;
+  XSurface *surf;
+  XSurfaceSubdivLevel *pXVar1;
+  void *pvVar2;
+  ushort uVar3;
+  ComputeShader *computeShader;
   
   while( true ) {
-    pvVar4 = R_GetComputeCmdData(param_2,param_4);
-    pXVar2 = *(XSurface **)((longlong)pvVar4 + 0x18);
-    if (pXVar2 == (XSurface *)0x0) {
+    pvVar2 = R_GetComputeCmdData(list,header);
+    surf = *(XSurface **)((longlong)pvVar2 + 0x18);
+    if (surf == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x6b4,
                          ASSERT_TYPE_ASSERT,"(surf)","%s");
     }
-    if (pXVar2->subdivLevelCount == '\0') {
+    if (surf->subdivLevelCount == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x6b5,
                          ASSERT_TYPE_ASSERT,"(surf->subdivLevelCount)","%s");
     }
-    iVar1 = *(int *)((longlong)pvVar4 + 4);
-    if (pXVar2->subdiv == (XSurfaceSubdivInfo *)0x0) {
+    cacheOffset = *(int *)((longlong)pvVar2 + 4);
+    if (surf->subdiv == (XSurfaceSubdivInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x6bb,
                          ASSERT_TYPE_ASSERT,"(subdivInfo)","%s");
     }
-    if ((uint)pXVar2->subdivLevelCount <= (uint)param_5) break;
-    pXVar3 = pXVar2->subdiv->levels;
-    if (pXVar3[param_5].normalCount == 0) {
+    if ((uint)surf->subdivLevelCount <= (uint)levelIndex) break;
+    pXVar1 = surf->subdiv->levels;
+    if (pXVar1[levelIndex].normalCount == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x6c0,
                          ASSERT_TYPE_ASSERT,"(subdiv->normalCount)","%s");
     }
-    uVar5 = pXVar2->flags;
-    if ((uVar5 & 8) == 0) {
-      if ((uVar5 & 0x40) == 0) {
-        pCVar6 = rgp.subdivNormalMayhemComputeShader;
-        if ((uVar5 & 0x102) != 0x102) {
-          if ((uVar5 & 0x20) == 0) {
-            pCVar6 = rgp.subdivNormalComputeShader;
-            if ((uVar5 & 1) != 0) {
-              pCVar6 = rgp.subdivNormalColorComputeShader;
+    uVar3 = surf->flags;
+    if ((uVar3 & 8) == 0) {
+      if ((uVar3 & 0x40) == 0) {
+        computeShader = rgp.subdivNormalMayhemComputeShader;
+        if ((uVar3 & 0x102) != 0x102) {
+          if ((uVar3 & 0x20) == 0) {
+            computeShader = rgp.subdivNormalComputeShader;
+            if ((uVar3 & 1) != 0) {
+              computeShader = rgp.subdivNormalColorComputeShader;
             }
           }
           else {
-            pCVar6 = rgp.subdivNormalTensionComputeShader;
-            if ((uVar5 & 1) != 0) {
+            computeShader = rgp.subdivNormalTensionComputeShader;
+            if ((uVar3 & 1) != 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x244
                                  ,ASSERT_TYPE_ASSERT,"(!( surf->flags & SURF_FLAG_VERTCOL ))","%s");
@@ -2535,22 +2530,22 @@ R_ExecuteSubdivNormalSkinnedComputeCmds
         }
       }
       else {
-        if ((uVar5 & 0x100) != 0) {
+        if ((uVar3 & 0x100) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x22b,
                              ASSERT_TYPE_ASSERT,
                              "(( surf->flags & SURF_FLAG_MAYHEM_CUSTOM_CHANNELS ) == 0)","%s");
         }
-        uVar5 = pXVar2->flags & 1;
-        if ((pXVar2->flags & 0x20) == 0) {
-          pCVar6 = rgp.subdivNormalSelfvisComputeShader;
-          if (uVar5 != 0) {
-            pCVar6 = rgp.subdivNormalColorSelfvisComputeShader;
+        uVar3 = surf->flags & 1;
+        if ((surf->flags & 0x20) == 0) {
+          computeShader = rgp.subdivNormalSelfvisComputeShader;
+          if (uVar3 != 0) {
+            computeShader = rgp.subdivNormalColorSelfvisComputeShader;
           }
         }
         else {
-          pCVar6 = rgp.subdivNormalTensionSelfvisComputeShader;
-          if (uVar5 != 0) {
+          computeShader = rgp.subdivNormalTensionSelfvisComputeShader;
+          if (uVar3 != 0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x230,
                                ASSERT_TYPE_ASSERT,"(!( surf->flags & SURF_FLAG_VERTCOL ))","%s");
@@ -2559,16 +2554,16 @@ R_ExecuteSubdivNormalSkinnedComputeCmds
       }
     }
     else {
-      pCVar6 = rgp.subdivNormalLightmapComputeShader;
-      if ((uVar5 & 1) != 0) {
-        pCVar6 = rgp.subdivNormalColorLightmapComputeShader;
+      computeShader = rgp.subdivNormalLightmapComputeShader;
+      if ((uVar3 & 1) != 0) {
+        computeShader = rgp.subdivNormalColorLightmapComputeShader;
       }
     }
-    R_SetComputeShader(param_1,pCVar6);
-    R_SetupEvaluateSkinnedSubdiv(param_1,pXVar2,param_5,iVar1);
-    R_Dispatch(param_1,pXVar3[param_5].normalCount + 0x3f >> 6,1,1);
-    param_4 = R_NextComputeCmdOfSameType(param_2,param_4);
-    if (param_4 == (ComputeCmdHeader *)0x0) {
+    R_SetComputeShader(cmdBufState,computeShader);
+    R_SetupEvaluateSkinnedSubdiv(cmdBufState,surf,levelIndex,cacheOffset);
+    R_Dispatch(cmdBufState,pXVar1[levelIndex].normalCount + 0x3f >> 6,1,1);
+    header = R_NextComputeCmdOfSameType(list,header);
+    if (header == (ComputeCmdHeader *)0x0) {
       return;
     }
   }
@@ -2614,50 +2609,50 @@ R_ExecuteSubdivNormalSkinnedComputeCmds
 
 void __cdecl
 R_ExecuteSubdivTessFactorsComputeCmds
-          (ComputeCmdBufState *param_1,ComputeCmdList *param_2,ComputeCmdType param_3,
-          ComputeCmdHeader *param_4,int param_5)
+          (ComputeCmdBufState *cmdBufState,ComputeCmdList *list,ComputeCmdType type,
+          ComputeCmdHeader *header,int levelIndex)
 
 {
   vec4_t vVar1;
   int iVar2;
-  XSurface *pXVar3;
-  XSurfaceSubdivInfo *pXVar4;
-  XSurfaceSubdivLevel *pXVar5;
-  GfxVertexBufferState *pGVar6;
-  XSurfaceSubdivLevel *pXVar7;
+  XSurface *surf;
+  XSurfaceSubdivInfo *pXVar3;
+  XSurfaceSubdivLevel *pXVar4;
+  GfxVertexBufferState *pGVar5;
+  XSurfaceSubdivLevel *pXVar6;
+  undefined8 uVar7;
   undefined8 uVar8;
   undefined8 uVar9;
-  undefined8 uVar10;
-  bool bVar11;
+  bool bVar10;
+  uint uVar11;
   uint uVar12;
-  uint uVar13;
-  GfxViewParms *pGVar14;
-  int *piVar15;
-  undefined8 *puVar16;
+  GfxViewParms *pGVar13;
+  int *piVar14;
+  undefined8 *puVar15;
   char *__return_storage_ptr__;
-  longlong lVar17;
-  GfxViewInfo *pGVar18;
+  longlong lVar16;
+  GfxViewInfo *pGVar17;
+  ulonglong uVar18;
   ulonglong uVar19;
-  ulonglong uVar20;
+  float fVar20;
   float fVar21;
   float fVar22;
   float fVar23;
-  float fVar24;
-  undefined1 auVar25 [64];
+  undefined1 auVar24 [64];
   float in_XMM2_Da;
   float in_XMM2_Db;
   float in_XMM2_Dc;
   float in_XMM2_Dd;
-  float fVar26;
+  float fVar25;
+  float fVar28;
   float fVar29;
+  undefined1 auVar26 [16];
   float fVar30;
   undefined1 auVar27 [16];
   float fVar31;
-  undefined1 auVar28 [16];
   float fVar32;
-  float fVar33;
-  undefined1 auVar34 [64];
-  float fVar35;
+  undefined1 auVar33 [64];
+  float fVar34;
   undefined1 auStackY_648 [32];
   GfxShaderBufferRWView *local_608;
   uint local_600;
@@ -2734,147 +2729,147 @@ R_ExecuteSubdivTessFactorsComputeCmds
   ulonglong local_90;
   
   local_90 = __security_cookie ^ (ulonglong)auStackY_648;
-  local_5f0 = param_1->data;
-  uVar19 = (ulonglong)param_5;
-  local_5fc = param_5;
-  local_5e0 = param_4;
-  local_5d0 = param_2;
+  local_5f0 = cmdBufState->data;
+  uVar18 = (ulonglong)levelIndex;
+  local_5fc = levelIndex;
+  local_5e0 = header;
+  local_5d0 = list;
   if (local_5f0 == (GfxBackEndData *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x703,
                        ASSERT_TYPE_ASSERT,"(data)","%s");
   }
-  pGVar18 = local_5f0->viewInfo + local_5f0->viewInfoIndex;
-  local_5d8 = pGVar18;
-  pGVar14 = R_GetDepthHackViewParms(&local_528,(GfxViewParms *)pGVar18);
-  lVar17 = 3;
-  puVar16 = local_228;
+  pGVar17 = local_5f0->viewInfo + local_5f0->viewInfoIndex;
+  local_5d8 = pGVar17;
+  pGVar13 = R_GetDepthHackViewParms(&local_528,(GfxViewParms *)pGVar17);
+  lVar16 = 3;
+  puVar15 = local_228;
   do {
-    uVar8 = *(undefined8 *)((longlong)&(pGVar14->viewMatrix).m + 8);
-    uVar9 = *(undefined8 *)((longlong)&(pGVar14->viewMatrix).m + 0x10);
-    uVar10 = *(undefined8 *)((longlong)&(pGVar14->viewMatrix).m + 0x18);
-    vVar1 = (pGVar14->projectionMatrix).m.m[3];
-    auVar25 = ZEXT1664((undefined1  [16])vVar1);
-    *puVar16 = *(undefined8 *)&(pGVar14->viewMatrix).m;
-    puVar16[1] = uVar8;
-    puVar16[2] = uVar9;
-    puVar16[3] = uVar10;
-    uVar8 = *(undefined8 *)((longlong)&(pGVar14->viewMatrix).m + 0x28);
-    uVar9 = *(undefined8 *)((longlong)&(pGVar14->viewMatrix).m + 0x30);
-    uVar10 = *(undefined8 *)((longlong)&(pGVar14->viewMatrix).m + 0x38);
-    puVar16[4] = *(undefined8 *)((longlong)&(pGVar14->viewMatrix).m + 0x20);
-    puVar16[5] = uVar8;
-    puVar16[6] = uVar9;
-    puVar16[7] = uVar10;
-    uVar8 = *(undefined8 *)((longlong)&(pGVar14->projectionMatrix).m + 8);
-    uVar9 = *(undefined8 *)((longlong)&(pGVar14->projectionMatrix).m + 0x10);
-    uVar10 = *(undefined8 *)((longlong)&(pGVar14->projectionMatrix).m + 0x18);
-    puVar16[8] = *(undefined8 *)&(pGVar14->projectionMatrix).m;
-    puVar16[9] = uVar8;
-    puVar16[10] = uVar9;
-    puVar16[0xb] = uVar10;
-    uVar8 = *(undefined8 *)((longlong)&(pGVar14->projectionMatrix).m + 0x28);
-    puVar16[0xc] = *(undefined8 *)((longlong)&(pGVar14->projectionMatrix).m + 0x20);
-    puVar16[0xd] = uVar8;
-    *(vec4_t *)(puVar16 + 0xe) = vVar1;
-    lVar17 = lVar17 + -1;
-    pGVar14 = (GfxViewParms *)&pGVar14->viewProjectionMatrix;
-    puVar16 = puVar16 + 0x10;
-  } while (lVar17 != 0);
-  fVar33 = 0.001;
-  auVar34 = ZEXT464(0x3f800000);
-  fVar35 = 15.0;
-  fVar32 = 3.4028235e+38;
-  uVar20 = uVar19;
+    uVar7 = *(undefined8 *)((longlong)&(pGVar13->viewMatrix).m + 8);
+    uVar8 = *(undefined8 *)((longlong)&(pGVar13->viewMatrix).m + 0x10);
+    uVar9 = *(undefined8 *)((longlong)&(pGVar13->viewMatrix).m + 0x18);
+    vVar1 = (pGVar13->projectionMatrix).m.m[3];
+    auVar24 = ZEXT1664((undefined1  [16])vVar1);
+    *puVar15 = *(undefined8 *)&(pGVar13->viewMatrix).m;
+    puVar15[1] = uVar7;
+    puVar15[2] = uVar8;
+    puVar15[3] = uVar9;
+    uVar7 = *(undefined8 *)((longlong)&(pGVar13->viewMatrix).m + 0x28);
+    uVar8 = *(undefined8 *)((longlong)&(pGVar13->viewMatrix).m + 0x30);
+    uVar9 = *(undefined8 *)((longlong)&(pGVar13->viewMatrix).m + 0x38);
+    puVar15[4] = *(undefined8 *)((longlong)&(pGVar13->viewMatrix).m + 0x20);
+    puVar15[5] = uVar7;
+    puVar15[6] = uVar8;
+    puVar15[7] = uVar9;
+    uVar7 = *(undefined8 *)((longlong)&(pGVar13->projectionMatrix).m + 8);
+    uVar8 = *(undefined8 *)((longlong)&(pGVar13->projectionMatrix).m + 0x10);
+    uVar9 = *(undefined8 *)((longlong)&(pGVar13->projectionMatrix).m + 0x18);
+    puVar15[8] = *(undefined8 *)&(pGVar13->projectionMatrix).m;
+    puVar15[9] = uVar7;
+    puVar15[10] = uVar8;
+    puVar15[0xb] = uVar9;
+    uVar7 = *(undefined8 *)((longlong)&(pGVar13->projectionMatrix).m + 0x28);
+    puVar15[0xc] = *(undefined8 *)((longlong)&(pGVar13->projectionMatrix).m + 0x20);
+    puVar15[0xd] = uVar7;
+    *(vec4_t *)(puVar15 + 0xe) = vVar1;
+    lVar16 = lVar16 + -1;
+    pGVar13 = (GfxViewParms *)&pGVar13->viewProjectionMatrix;
+    puVar15 = puVar15 + 0x10;
+  } while (lVar16 != 0);
+  fVar32 = 0.001;
+  auVar33 = ZEXT464(0x3f800000);
+  fVar34 = 15.0;
+  fVar31 = 3.4028235e+38;
+  uVar19 = uVar18;
   do {
-    piVar15 = R_GetComputeCmdData(param_2,param_4);
-    __return_storage_ptr__ = (char *)param_1;
-    bVar11 = R_ComputeCheckReserveDescriptorHeaps(param_1);
-    if (!bVar11) {
+    piVar14 = R_GetComputeCmdData(list,header);
+    __return_storage_ptr__ = (char *)cmdBufState;
+    bVar10 = R_ComputeCheckReserveDescriptorHeaps(cmdBufState);
+    if (!bVar10) {
       __return_storage_ptr__ =
            "Exceeded the maximum number of compute descriptors. Increase g_computeDescriptorHeapSizes to fix.\n"
       ;
       Sys_Error((ObfuscateErrorText)0x1443cc330);
     }
-    pXVar3 = *(XSurface **)(piVar15 + 2);
-    if (pXVar3 == (XSurface *)0x0) {
+    surf = *(XSurface **)(piVar14 + 2);
+    if (surf == (XSurface *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x716,
                          ASSERT_TYPE_ASSERT,"(surf)","%s");
     }
-    if (pXVar3->subdivLevelCount == '\0') {
+    if (surf->subdivLevelCount == '\0') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x717,
                          ASSERT_TYPE_ASSERT,"(surf->subdivLevelCount)","%s");
     }
-    pXVar4 = pXVar3->subdiv;
-    local_5f4 = piVar15[4];
-    if (pXVar4 == (XSurfaceSubdivInfo *)0x0) {
+    pXVar3 = surf->subdiv;
+    local_5f4 = piVar14[4];
+    if (pXVar3 == (XSurfaceSubdivInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x71c,
                          ASSERT_TYPE_ASSERT,"(subdivInfo)","%s");
     }
-    if ((uint)pXVar3->subdivLevelCount <= (uint)uVar20) {
+    if ((uint)surf->subdivLevelCount <= (uint)uVar19) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x71e,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( levelIndex ) < (unsigned)( surf->subdivLevelCount )",
                          "levelIndex doesn\'t index surf->subdivLevelCount\n\t%i not in [0, %i)");
     }
-    iVar2 = *piVar15;
-    pXVar5 = pXVar4->levels;
+    iVar2 = *piVar14;
+    pXVar4 = pXVar3->levels;
     if (iVar2 == 0) {
-      fVar21 = (float)piVar15[6];
-      fVar23 = (float)piVar15[7];
-      fVar24 = (float)piVar15[8];
-      fVar26 = (float)piVar15[9];
-      fVar22 = (float)piVar15[0xe];
+      fVar20 = (float)piVar14[6];
+      fVar22 = (float)piVar14[7];
+      fVar23 = (float)piVar14[8];
+      fVar25 = (float)piVar14[9];
+      fVar21 = (float)piVar14[0xe];
       local_5e8 = rgp.subdivTessFactorComputeShader;
-      fVar29 = fVar22;
-      fVar30 = fVar22;
-      fVar31 = fVar22;
-      Float4UnitQuatToAxis((vector3 *)__return_storage_ptr__,(float4 *)param_4);
-      auStack_578 = auVar25._0_16_;
-      fStack_308 = auVar25._0_4_;
-      fStack_304 = auVar25._4_4_;
-      fStack_300 = auVar25._8_4_;
-      fStack_2fc = auVar25._12_4_;
-      fStack_304 = fVar29 * fStack_304;
-      fStack_308 = fVar22 * fStack_308;
-      fStack_2fc = fVar31 * fStack_2fc;
-      fStack_300 = fVar30 * fStack_300;
-      fStack_314 = fVar23 * fVar29;
-      local_318 = fVar21 * fVar22;
-      fStack_30c = fVar26 * fVar31;
-      fStack_310 = fVar24 * fVar30;
-      local_2f8 = in_XMM2_Da * fVar22;
-      uStack_2f4 = in_XMM2_Db * fVar29;
-      uStack_2f0 = in_XMM2_Dc * fVar30;
-      uStack_2ec = in_XMM2_Dd * fVar31;
-      auVar27._4_8_ = local_3a8._4_8_;
-      auVar27._0_4_ = piVar15[10];
-      auVar27._12_4_ = 0;
-      auVar28 = vinsertps_avx(auVar27,ZEXT416((uint)piVar15[0xb]),0x10);
-      local_3a8 = vinsertps_avx(auVar28,ZEXT416((uint)piVar15[0xc]),0x20);
+      fVar28 = fVar21;
+      fVar29 = fVar21;
+      fVar30 = fVar21;
+      Float4UnitQuatToAxis((vector3 *)__return_storage_ptr__,(float4 *)header);
+      auStack_578 = auVar24._0_16_;
+      fStack_308 = auVar24._0_4_;
+      fStack_304 = auVar24._4_4_;
+      fStack_300 = auVar24._8_4_;
+      fStack_2fc = auVar24._12_4_;
+      fStack_304 = fVar28 * fStack_304;
+      fStack_308 = fVar21 * fStack_308;
+      fStack_2fc = fVar30 * fStack_2fc;
+      fStack_300 = fVar29 * fStack_300;
+      fStack_314 = fVar22 * fVar28;
+      local_318 = fVar20 * fVar21;
+      fStack_30c = fVar25 * fVar30;
+      fStack_310 = fVar23 * fVar29;
+      local_2f8 = in_XMM2_Da * fVar21;
+      uStack_2f4 = in_XMM2_Db * fVar28;
+      uStack_2f0 = in_XMM2_Dc * fVar29;
+      uStack_2ec = in_XMM2_Dd * fVar30;
+      auVar26._4_8_ = local_3a8._4_8_;
+      auVar26._0_4_ = piVar14[10];
+      auVar26._12_4_ = 0;
+      auVar27 = vinsertps_avx(auVar26,ZEXT416((uint)piVar14[0xb]),0x10);
+      local_3a8 = vinsertps_avx(auVar27,ZEXT416((uint)piVar14[0xc]),0x20);
       local_2e8 = local_3a8._0_4_ + g_unit.v._0_4_;
       uStack_2e4 = local_3a8._4_4_ + g_unit.v._4_4_;
       uStack_2e0 = local_3a8._8_4_ + g_unit.v._8_4_;
       uStack_2dc = local_3a8._12_4_ + g_unit.v._12_4_;
-      local_298 = *(undefined4 *)((longlong)&pGVar18->field0_0x0 + 0x100);
-      local_294 = *(undefined4 *)((longlong)&pGVar18->field0_0x0 + 0x104);
-      local_290 = *(undefined4 *)((longlong)&pGVar18->field0_0x0 + 0x108);
-      local_588 = fVar21;
-      fStack_584 = fVar23;
-      fStack_580 = fVar24;
-      fStack_57c = fVar26;
-      local_600 = R_GetSubdivVertex1Stride(pXVar3);
-      local_608 = (GfxShaderBufferRWView *)&(pXVar4->cache).vertexBuffer._padding_;
-      R_SetComputeViews(param_1,0xf,1,(GfxShaderBufferView **)&local_608);
-      pGVar6 = local_5f0->subdivCacheVb;
+      local_298 = *(undefined4 *)((longlong)&pGVar17->field0_0x0 + 0x100);
+      local_294 = *(undefined4 *)((longlong)&pGVar17->field0_0x0 + 0x104);
+      local_290 = *(undefined4 *)((longlong)&pGVar17->field0_0x0 + 0x108);
+      local_588 = fVar20;
+      fStack_584 = fVar22;
+      fStack_580 = fVar23;
+      fStack_57c = fVar25;
+      local_600 = R_GetSubdivVertex1Stride(surf);
+      local_608 = (GfxShaderBufferRWView *)&(pXVar3->cache).vertexBuffer._padding_;
+      R_SetComputeViews(cmdBufState,0xf,1,(GfxShaderBufferView **)&local_608);
+      pGVar5 = local_5f0->subdivCacheVb;
 LAB_1421dfdf4:
-      local_608 = &(pGVar6->wrappedBuffer).rwView;
-      R_SetComputeRWViewsWithCounters(param_1,1,1,&local_608,(uint *)0x0);
-      uVar12 = local_600;
+      local_608 = &(pGVar5->wrappedBuffer).rwView;
+      R_SetComputeRWViewsWithCounters(cmdBufState,1,1,&local_608,(uint *)0x0);
+      uVar11 = local_600;
       local_350 = 0;
     }
     else {
@@ -2885,142 +2880,142 @@ LAB_1421dfdf4:
                              ASSERT_TYPE_ASSERT,"(cmd->type == SUBDIV_TESS_FACTORS_SMODEL)","%s");
         }
         local_5e8 = rgp.subdivTessFactorComputeShader;
-        R_StaticModelInstance_GetPlacement(piVar15[6],(GfxPlacement *)&local_278._s_1,&local_5f8);
+        R_StaticModelInstance_GetPlacement(piVar14[6],(GfxPlacement *)&local_278._s_1,&local_5f8);
         QuatToAxis(&local_278,&local_258);
         MatrixSet44((tmat44_t<vec4_t> *)&local_318,&local_268,&local_258,local_5f8);
-        local_298 = *(undefined4 *)((longlong)&pGVar18->field0_0x0 + 0x100);
-        local_294 = *(undefined4 *)((longlong)&pGVar18->field0_0x0 + 0x104);
-        local_290 = *(undefined4 *)((longlong)&pGVar18->field0_0x0 + 0x108);
-        local_600 = R_GetSubdivVertex1Stride(pXVar3);
-        local_608 = (GfxShaderBufferRWView *)&(pXVar4->cache).vertexBuffer._padding_;
-        R_SetComputeViews(param_1,0xf,1,(GfxShaderBufferView **)&local_608);
-        pGVar6 = local_5f0->subdivCacheVb;
+        local_298 = *(undefined4 *)((longlong)&pGVar17->field0_0x0 + 0x100);
+        local_294 = *(undefined4 *)((longlong)&pGVar17->field0_0x0 + 0x104);
+        local_290 = *(undefined4 *)((longlong)&pGVar17->field0_0x0 + 0x108);
+        local_600 = R_GetSubdivVertex1Stride(surf);
+        local_608 = (GfxShaderBufferRWView *)&(pXVar3->cache).vertexBuffer._padding_;
+        R_SetComputeViews(cmdBufState,0xf,1,(GfxShaderBufferView **)&local_608);
+        pGVar5 = local_5f0->subdivCacheVb;
         goto LAB_1421dfdf4;
       }
-      fVar22 = (float)piVar15[6];
-      fVar21 = (float)piVar15[7];
-      fVar23 = (float)piVar15[8];
-      fVar24 = (float)piVar15[9];
+      fVar21 = (float)piVar14[6];
+      fVar20 = (float)piVar14[7];
+      fVar22 = (float)piVar14[8];
+      fVar23 = (float)piVar14[9];
       local_5e8 = rgp.subdivTessFactorSkinnedComputeShader;
-      Float4UnitQuatToAxis((vector3 *)__return_storage_ptr__,(float4 *)param_4);
-      auStack_548 = auVar25._0_16_;
-      fStack_308 = auVar25._0_4_;
-      fStack_304 = auVar25._4_4_;
-      fStack_300 = auVar25._8_4_;
-      fStack_2fc = auVar25._12_4_;
-      fVar26 = g_one.v._0_4_;
-      fVar29 = g_one.v._4_4_;
-      fVar30 = g_one.v._8_4_;
-      fVar31 = g_one.v._12_4_;
-      fStack_314 = fVar29 * fVar21;
-      local_318 = fVar26 * fVar22;
-      fStack_30c = fVar31 * fVar24;
-      fStack_310 = fVar30 * fVar23;
-      local_2f8 = fVar26 * in_XMM2_Da;
-      uStack_2f4 = fVar29 * in_XMM2_Db;
-      uStack_2f0 = fVar30 * in_XMM2_Dc;
-      uStack_2ec = fVar31 * in_XMM2_Dd;
-      fStack_304 = fVar29 * fStack_304;
-      fStack_308 = fVar26 * fStack_308;
-      fStack_2fc = fVar31 * fStack_2fc;
-      fStack_300 = fVar30 * fStack_300;
-      auVar28._4_8_ = local_398._4_8_;
-      auVar28._0_4_ = piVar15[10];
-      auVar28._12_4_ = 0;
-      auVar28 = vinsertps_avx(auVar28,ZEXT416((uint)piVar15[0xb]),0x10);
-      local_398 = vinsertps_avx(auVar28,ZEXT416((uint)piVar15[0xc]),0x20);
+      Float4UnitQuatToAxis((vector3 *)__return_storage_ptr__,(float4 *)header);
+      auStack_548 = auVar24._0_16_;
+      fStack_308 = auVar24._0_4_;
+      fStack_304 = auVar24._4_4_;
+      fStack_300 = auVar24._8_4_;
+      fStack_2fc = auVar24._12_4_;
+      fVar25 = g_one.v._0_4_;
+      fVar28 = g_one.v._4_4_;
+      fVar29 = g_one.v._8_4_;
+      fVar30 = g_one.v._12_4_;
+      fStack_314 = fVar28 * fVar20;
+      local_318 = fVar25 * fVar21;
+      fStack_30c = fVar30 * fVar23;
+      fStack_310 = fVar29 * fVar22;
+      local_2f8 = fVar25 * in_XMM2_Da;
+      uStack_2f4 = fVar28 * in_XMM2_Db;
+      uStack_2f0 = fVar29 * in_XMM2_Dc;
+      uStack_2ec = fVar30 * in_XMM2_Dd;
+      fStack_304 = fVar28 * fStack_304;
+      fStack_308 = fVar25 * fStack_308;
+      fStack_2fc = fVar30 * fStack_2fc;
+      fStack_300 = fVar29 * fStack_300;
+      auVar27._4_8_ = local_398._4_8_;
+      auVar27._0_4_ = piVar14[10];
+      auVar27._12_4_ = 0;
+      auVar27 = vinsertps_avx(auVar27,ZEXT416((uint)piVar14[0xb]),0x10);
+      local_398 = vinsertps_avx(auVar27,ZEXT416((uint)piVar14[0xc]),0x20);
       local_2e8 = local_398._0_4_ + g_unit.v._0_4_;
       uStack_2e4 = local_398._4_4_ + g_unit.v._4_4_;
       uStack_2e0 = local_398._8_4_ + g_unit.v._8_4_;
       uStack_2dc = local_398._12_4_ + g_unit.v._12_4_;
-      local_298 = *(undefined4 *)((longlong)&pGVar18->field0_0x0 + 0x100);
-      local_294 = *(undefined4 *)((longlong)&pGVar18->field0_0x0 + 0x104);
-      local_290 = *(undefined4 *)((longlong)&pGVar18->field0_0x0 + 0x108);
-      local_558 = fVar22;
-      fStack_554 = fVar21;
-      fStack_550 = fVar23;
-      fStack_54c = fVar24;
-      uVar12 = R_GetSubdivVertex1Stride(pXVar3);
-      iVar2 = piVar15[0xd];
+      local_298 = *(undefined4 *)((longlong)&pGVar17->field0_0x0 + 0x100);
+      local_294 = *(undefined4 *)((longlong)&pGVar17->field0_0x0 + 0x104);
+      local_290 = *(undefined4 *)((longlong)&pGVar17->field0_0x0 + 0x108);
+      local_558 = fVar21;
+      fStack_554 = fVar20;
+      fStack_550 = fVar22;
+      fStack_54c = fVar23;
+      uVar11 = R_GetSubdivVertex1Stride(surf);
+      iVar2 = piVar14[0xd];
       local_608 = &(local_5f0->subdivCacheVb->wrappedBuffer).rwView;
-      R_SetComputeRWViewsWithCounters(param_1,0,1,&local_608,(uint *)0x0);
+      R_SetComputeRWViewsWithCounters(cmdBufState,0,1,&local_608,(uint *)0x0);
       local_350 = iVar2;
     }
-    if ((char)piVar15[5] == '\x01') {
-      puVar16 = local_1a8;
+    if ((char)piVar14[5] == '\x01') {
+      puVar15 = local_1a8;
     }
     else {
-      puVar16 = (undefined8 *)((longlong)&local_5d8->field0_0x0 + 0x80);
+      puVar15 = (undefined8 *)((longlong)&local_5d8->field0_0x0 + 0x80);
     }
-    local_5c8 = *puVar16;
-    uStack_5c0 = puVar16[1];
-    uStack_5b8 = puVar16[2];
-    uStack_5b0 = puVar16[3];
-    local_5a8 = *(undefined8 *)*(undefined1 (*) [32])(puVar16 + 4);
-    uStack_5a0 = puVar16[5];
-    uStack_598 = puVar16[6];
-    uStack_590 = puVar16[7];
-    local_2b8 = *(undefined1 (*) [32])(puVar16 + 4);
-    auVar25 = ZEXT3264(local_2b8);
+    local_5c8 = *puVar15;
+    uStack_5c0 = puVar15[1];
+    uStack_5b8 = puVar15[2];
+    uStack_5b0 = puVar15[3];
+    local_5a8 = *(undefined8 *)*(undefined1 (*) [32])(puVar15 + 4);
+    uStack_5a0 = puVar15[5];
+    uStack_598 = puVar15[6];
+    uStack_590 = puVar15[7];
+    local_2b8 = *(undefined1 (*) [32])(puVar15 + 4);
+    auVar24 = ZEXT3264(local_2b8);
     if (rg.adaptiveSubdiv == 2) {
-      bVar11 = true;
+      bVar10 = true;
     }
-    else if ((rg.adaptiveSubdiv == 1) && ((pXVar3->subdiv->flags & 1) == 0)) {
-      bVar11 = true;
+    else if ((rg.adaptiveSubdiv == 1) && ((surf->subdiv->flags & 1) == 0)) {
+      bVar10 = true;
     }
     else {
-      bVar11 = false;
+      bVar10 = false;
     }
     in_XMM2_Db = 0.0;
     in_XMM2_Dc = 0.0;
-    in_XMM2_Da = (float)(1 << (((char)piVar15[1] - (char)local_5fc) + 1U & 0x1f));
+    in_XMM2_Da = (float)(1 << (((char)piVar14[1] - (char)local_5fc) + 1U & 0x1f));
     in_XMM2_Dd = 0.0;
-    local_324 = fVar32;
+    local_324 = fVar31;
     local_320 = in_XMM2_Da;
-    if (bVar11) {
-      local_324 = auVar34._0_4_ / (fVar33 * rg.adaptiveSubdivPatchFactor);
-      auVar25 = ZEXT1664(CONCAT124(auVar34._4_12_,local_324));
-      local_320 = fVar35;
+    if (bVar10) {
+      local_324 = auVar33._0_4_ / (fVar32 * rg.adaptiveSubdivPatchFactor);
+      auVar24 = ZEXT1664(CONCAT124(auVar33._4_12_,local_324));
+      local_320 = fVar34;
     }
-    local_348 = local_5f4 + pXVar5[uVar19].regularPatchOffset * 4;
+    local_348 = local_5f4 + pXVar4[uVar18].regularPatchOffset * 4;
     if (local_5fc == 0) {
-      uVar13 = (uint)pXVar3->vertCount;
+      uVar12 = (uint)surf->vertCount;
     }
     else {
-      pXVar7 = pXVar3->subdiv->levels;
-      uVar13 = pXVar7[(longlong)(int)local_5fc + -1].vertCount;
-      local_350 = local_350 + pXVar7[(longlong)(int)local_5fc + -1].vertOffset * (uVar12 + 0xc);
+      pXVar6 = surf->subdiv->levels;
+      uVar12 = pXVar6[(longlong)(int)local_5fc + -1].vertCount;
+      local_350 = local_350 + pXVar6[(longlong)(int)local_5fc + -1].vertOffset * (uVar11 + 0xc);
     }
-    local_34c = local_350 + uVar13 * 0xc;
-    if ((*piVar15 == 0) && (iVar2 = piVar15[0xd], iVar2 != -1)) {
-      local_32c = pXVar5[uVar19].rigidVertLists[iVar2].firstRegularPatch;
-      local_328 = pXVar5[uVar19].rigidVertLists[iVar2].regularPatchCount;
+    local_34c = local_350 + uVar12 * 0xc;
+    if ((*piVar14 == 0) && (iVar2 = piVar14[0xd], iVar2 != -1)) {
+      local_32c = pXVar4[uVar18].rigidVertLists[iVar2].firstRegularPatch;
+      local_328 = pXVar4[uVar18].rigidVertLists[iVar2].regularPatchCount;
     }
     else {
       local_32c = 0;
-      local_328 = pXVar5[uVar19].regularPatchCount;
+      local_328 = pXVar4[uVar18].regularPatchCount;
     }
     local_31c = in_XMM2_Da;
     local_2d8 = local_5c8;
     uStack_2d0 = uStack_5c0;
     uStack_2c8 = uStack_5b8;
     uStack_2c0 = uStack_5b0;
-    R_SetBoundingBoxData(&pXVar3->surfBounds,local_388);
+    R_SetBoundingBoxData(&surf->surfBounds,local_388);
     if (local_328 != 0) {
-      R_SetComputeShader(param_1,local_5e8);
-      R_UploadAndSetComputeConstants(param_1,0,local_388,0x110,(void *)0x0);
-      local_a8 = &pXVar5[uVar19].regularPatchIndexBufferView;
-      local_a0 = &pXVar5[uVar19].regularPatchFlagsView;
-      local_98 = &pXVar5[uVar19].regularPatchConesView;
-      R_SetComputeViews(param_1,5,3,&local_a8);
-      R_Dispatch(param_1,local_328 + 0x3f >> 6,1,1);
+      R_SetComputeShader(cmdBufState,local_5e8);
+      R_UploadAndSetComputeConstants(cmdBufState,0,local_388,0x110,(void *)0x0);
+      local_a8 = &pXVar4[uVar18].regularPatchIndexBufferView;
+      local_a0 = &pXVar4[uVar18].regularPatchFlagsView;
+      local_98 = &pXVar4[uVar18].regularPatchConesView;
+      R_SetComputeViews(cmdBufState,5,3,&local_a8);
+      R_Dispatch(cmdBufState,local_328 + 0x3f >> 6,1,1);
     }
-    param_2 = local_5d0;
-    param_4 = R_NextComputeCmdOfSameType(local_5d0,local_5e0);
-    uVar20 = (ulonglong)local_5fc;
-    pGVar18 = local_5d8;
-    local_5e0 = param_4;
-    if (param_4 == (ComputeCmdHeader *)0x0) {
+    list = local_5d0;
+    header = R_NextComputeCmdOfSameType(local_5d0,local_5e0);
+    uVar19 = (ulonglong)local_5fc;
+    pGVar17 = local_5d8;
+    local_5e0 = header;
+    if (header == (ComputeCmdHeader *)0x0) {
       return;
     }
   } while( true );
@@ -3047,16 +3042,16 @@ LAB_1421dfdf4:
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "ComputeCmdType": Some values do not have unique names */
 
-bool __cdecl R_AddRigidSubdivComputeCmd(ComputeCmdList *param_1,XSurface *param_2)
+bool __cdecl R_AddRigidSubdivComputeCmd(ComputeCmdList *list,XSurface *surf)
 
 {
   bool bVar1;
-  undefined8 *puVar2;
+  undefined8 *data;
   
-  puVar2 = R_AllocComputeCmdDataAligned((frontEndDataOut->compute).cmdList,8,8);
-  if (puVar2 != (undefined8 *)0x0) {
-    *puVar2 = param_2;
-    bVar1 = R_AddComputeCmd((frontEndDataOut->compute).cmdList,COMPUTECMD_RIGID_SUBDIV,puVar2);
+  data = R_AllocComputeCmdDataAligned((frontEndDataOut->compute).cmdList,8,8);
+  if (data != (undefined8 *)0x0) {
+    *data = surf;
+    bVar1 = R_AddComputeCmd((frontEndDataOut->compute).cmdList,COMPUTECMD_RIGID_SUBDIV,data);
     if (bVar1) {
       return true;
     }
@@ -3071,72 +3066,70 @@ bool __cdecl R_AddRigidSubdivComputeCmd(ComputeCmdList *param_1,XSurface *param_
 
 bool __cdecl
 R_AddSkinnedSubdivComputeCmd
-          (ComputeCmdList *param_1,XSurface *param_2,GfxModelSkinnedSurface *param_3,int param_4,
-          int param_5)
+          (ComputeCmdList *list,XSurface *surf,GfxModelSkinnedSurface *modelSurf,int subdivLevel,
+          int cacheOffset)
 
 {
   XSurfaceSubdivInfo *pXVar1;
   bool bVar2;
-  undefined4 *puVar3;
-  uint *puVar4;
-  int iVar5;
-  ComputeCmdType CVar6;
+  undefined4 *data;
+  uint *puVar3;
+  int iVar4;
+  ComputeCmdType type;
   
-  if (3 < param_4) {
+  if (3 < subdivLevel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x7bb,
                        ASSERT_TYPE_ASSERT,"( ( subdivLevel < 4 ) )","( subdivLevel ) = %i");
   }
-  pXVar1 = param_2->subdiv;
+  pXVar1 = surf->subdiv;
   if (pXVar1 == (XSurfaceSubdivInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x7be,
                        ASSERT_TYPE_ASSERT,"(subdivInfo)","%s");
   }
-  puVar3 = R_AllocComputeCmdDataAligned(param_1,0x20,8);
-  if (puVar3 != (undefined4 *)0x0) {
-    *puVar3 = (int)param_3->_padding_;
-    puVar3[1] = param_5;
-    puVar3[2] = *(undefined4 *)((longlong)&param_3->_padding_ + 4);
-    puVar3[3] = *(undefined4 *)((longlong)&param_3->_padding_ + 4);
-    puVar3[4] = param_4;
-    *(XSurface **)(puVar3 + 6) = param_2;
-    bVar2 = R_AddComputeCmd(param_1,COMPUTECMD_SUBDIV_LV0_TRANSFER_SKINNED,puVar3);
+  data = R_AllocComputeCmdDataAligned(list,0x20,8);
+  if (data != (undefined4 *)0x0) {
+    *data = (int)modelSurf->_padding_;
+    data[1] = cacheOffset;
+    data[2] = *(undefined4 *)((longlong)&modelSurf->_padding_ + 4);
+    data[3] = *(undefined4 *)((longlong)&modelSurf->_padding_ + 4);
+    data[4] = subdivLevel;
+    *(XSurface **)(data + 6) = surf;
+    bVar2 = R_AddComputeCmd(list,COMPUTECMD_SUBDIV_LV0_TRANSFER_SKINNED,data);
     if (bVar2) {
-      iVar5 = 0;
-      if (-1 < param_4) {
-        puVar4 = &pXVar1->levels->edgePointCount;
-        CVar6 = COMPUTECMD_SUBDIV_LV0_EDGE_POINTS_SKINNED;
+      iVar4 = 0;
+      if (-1 < subdivLevel) {
+        puVar3 = &pXVar1->levels->edgePointCount;
+        type = COMPUTECMD_SUBDIV_LV0_EDGE_POINTS_SKINNED;
         do {
-          if ((puVar4[-3] != 0) &&
-             (bVar2 = R_AddComputeCmd(param_1,CVar6 - COMPUTECMD_REFLECTION_PROBE_COMPRESS,puVar3),
-             !bVar2)) {
+          if ((puVar3[-3] != 0) &&
+             (bVar2 = R_AddComputeCmd(list,type - COMPUTECMD_REFLECTION_PROBE_COMPRESS,data), !bVar2
+             )) {
             return false;
           }
-          if ((*puVar4 != 0) && (bVar2 = R_AddComputeCmd(param_1,CVar6,puVar3), !bVar2)) {
+          if ((*puVar3 != 0) && (bVar2 = R_AddComputeCmd(list,type,data), !bVar2)) {
             return false;
           }
-          if ((puVar4[3] != 0) &&
-             (bVar2 = R_AddComputeCmd(param_1,CVar6 + COMPUTECMD_REFLECTION_PROBE_COMPRESS,puVar3),
-             !bVar2)) {
+          if ((puVar3[3] != 0) &&
+             (bVar2 = R_AddComputeCmd(list,type + COMPUTECMD_REFLECTION_PROBE_COMPRESS,data), !bVar2
+             )) {
             return false;
           }
-          if (iVar5 == param_4) {
-            if ((puVar4[8] != 0) &&
-               (bVar2 = R_AddComputeCmd(param_1,CVar6 - COMPUTECMD_BSP_TESS_FACTORS,puVar3), !bVar2)
-               ) {
+          if (iVar4 == subdivLevel) {
+            if ((puVar3[8] != 0) &&
+               (bVar2 = R_AddComputeCmd(list,type - COMPUTECMD_BSP_TESS_FACTORS,data), !bVar2)) {
               return false;
             }
-            if ((puVar4[6] != 0) &&
-               (bVar2 = R_AddComputeCmd(param_1,CVar6 + COMPUTECMD_BSP_TESS_FACTORS,puVar3), !bVar2)
-               ) {
+            if ((puVar3[6] != 0) &&
+               (bVar2 = R_AddComputeCmd(list,type + COMPUTECMD_BSP_TESS_FACTORS,data), !bVar2)) {
               return false;
             }
           }
-          iVar5 = iVar5 + 1;
-          CVar6 = CVar6 + COMPUTECMD_REACTIVEMOTION_SIM;
-          puVar4 = puVar4 + 0x4a;
-        } while (iVar5 <= param_4);
+          iVar4 = iVar4 + 1;
+          type = type + COMPUTECMD_REACTIVEMOTION_SIM;
+          puVar3 = puVar3 + 0x4a;
+        } while (iVar4 <= subdivLevel);
       }
       return true;
     }
@@ -3174,22 +3167,22 @@ R_AddSkinnedSubdivComputeCmd
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 /* WARNING: Enum "ComputeCmdType": Some values do not have unique names */
 
-bool __cdecl R_CacheRigidSubdivLod(XModel *param_1,int param_2)
+bool __cdecl R_CacheRigidSubdivLod(XModel *model,int lod)
 
 {
   uint uVar1;
   uint uVar2;
   int iVar3;
   XModelLodInfo *pXVar4;
-  longlong *plVar5;
-  long *plVar6;
-  XSurface *pXVar7;
-  uint uVar8;
-  int iVar9;
-  bool bVar10;
+  longlong *data;
+  long *plVar5;
+  XSurface *pXVar6;
+  uint uVar7;
+  int iVar8;
+  bool bVar9;
   XSurface *local_res18;
   
-  pXVar4 = XModelGetLodInfo(param_1,param_2);
+  pXVar4 = XModelGetLodInfo(model,lod);
   if (pXVar4 == (XModelLodInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x809,
@@ -3200,48 +3193,48 @@ bool __cdecl R_CacheRigidSubdivLod(XModel *param_1,int param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x80b,
                        ASSERT_TYPE_ASSERT,"(lodInfo->flags & XMODEL_LODINFO_FLAG_SUBDIV)","%s");
   }
-  plVar6 = &pXVar4->subdivLodValidMask;
-  uVar8 = 1 << ((byte)param_2 & 0x1f);
-  if ((uVar8 & pXVar4->subdivLodValidMask) == 0) {
-    if (((ulonglong)plVar6 & 3) != 0) {
+  plVar5 = &pXVar4->subdivLodValidMask;
+  uVar7 = 1 << ((byte)lod & 0x1f);
+  if ((uVar7 & pXVar4->subdivLodValidMask) == 0) {
+    if (((ulonglong)plVar5 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
                          0x41,ASSERT_TYPE_ASSERT,
                          "( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )","( target ) = %p");
     }
-    uVar2 = *plVar6;
+    uVar2 = *plVar5;
     do {
       LOCK();
-      uVar1 = *plVar6;
-      bVar10 = uVar2 == uVar1;
-      if (bVar10) {
-        *plVar6 = uVar2 | uVar8;
+      uVar1 = *plVar5;
+      bVar9 = uVar2 == uVar1;
+      if (bVar9) {
+        *plVar5 = uVar2 | uVar7;
         uVar1 = uVar2;
       }
       uVar2 = uVar1;
       UNLOCK();
-    } while (!bVar10);
-    if ((uVar8 & uVar2) == 0) {
-      iVar3 = XModelGetSurfaces(param_1,&local_res18,param_2);
-      iVar9 = 0;
-      pXVar7 = local_res18;
+    } while (!bVar9);
+    if ((uVar7 & uVar2) == 0) {
+      iVar3 = XModelGetSurfaces(model,&local_res18,lod);
+      iVar8 = 0;
+      pXVar6 = local_res18;
       if (0 < iVar3) {
         do {
-          if (pXVar7->subdivLevelCount != '\0') {
-            plVar5 = R_AllocComputeCmdDataAligned((frontEndDataOut->compute).cmdList,8,8);
-            if (plVar5 == (longlong *)0x0) {
+          if (pXVar6->subdivLevelCount != '\0') {
+            data = R_AllocComputeCmdDataAligned((frontEndDataOut->compute).cmdList,8,8);
+            if (data == (longlong *)0x0) {
               return false;
             }
-            *plVar5 = (longlong)pXVar7;
-            bVar10 = R_AddComputeCmd((frontEndDataOut->compute).cmdList,COMPUTECMD_RIGID_SUBDIV,
-                                     plVar5);
-            if (!bVar10) {
+            *data = (longlong)pXVar6;
+            bVar9 = R_AddComputeCmd((frontEndDataOut->compute).cmdList,COMPUTECMD_RIGID_SUBDIV,data)
+            ;
+            if (!bVar9) {
               return false;
             }
           }
-          iVar9 = iVar9 + 1;
-          pXVar7 = pXVar7 + 1;
-        } while (iVar9 < iVar3);
+          iVar8 = iVar8 + 1;
+          pXVar6 = pXVar6 + 1;
+        } while (iVar8 < iVar3);
       }
     }
   }
@@ -3255,53 +3248,53 @@ bool __cdecl R_CacheRigidSubdivLod(XModel *param_1,int param_2)
 
 bool __cdecl
 R_AddRigidSubdivTessFactorsCmd
-          (ComputeCmdList *param_1,XSurface *param_2,int param_3,int param_4,int param_5,
-          GfxPlacement *param_6,float param_7,GfxViewDomain param_8)
+          (ComputeCmdList *list,XSurface *surf,int subdivLevel,int tessFactorsOffset,
+          int rigidVertList,GfxPlacement *placement,float scale,GfxViewDomain viewDomain)
 
 {
   undefined8 uVar1;
   bool bVar2;
-  undefined4 *puVar3;
-  int iVar4;
-  ComputeCmdType CVar5;
+  undefined4 *data;
+  int iVar3;
+  ComputeCmdType type;
   
-  if (3 < param_3) {
+  if (3 < subdivLevel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x831,
                        ASSERT_TYPE_ASSERT,"( ( subdivLevel < 4 ) )","( subdivLevel ) = %i");
   }
-  if (param_2->subdiv == (XSurfaceSubdivInfo *)0x0) {
+  if (surf->subdiv == (XSurfaceSubdivInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x834,
                        ASSERT_TYPE_ASSERT,"(subdivInfo)","%s");
   }
-  puVar3 = R_AllocComputeCmdDataAligned(param_1,0x40,8);
-  if (puVar3 == (undefined4 *)0x0) {
+  data = R_AllocComputeCmdDataAligned(list,0x40,8);
+  if (data == (undefined4 *)0x0) {
 LAB_1421dda97:
     bVar2 = false;
   }
   else {
-    iVar4 = 0;
-    *(GfxViewDomain *)(puVar3 + 5) = param_8;
-    puVar3[0xd] = param_5;
-    *puVar3 = 0;
-    *(XSurface **)(puVar3 + 2) = param_2;
-    puVar3[1] = param_3;
-    puVar3[4] = param_4;
-    uVar1 = *(undefined8 *)((longlong)&param_6->quat + 8);
-    *(undefined8 *)(puVar3 + 6) = *(undefined8 *)&param_6->quat;
-    *(undefined8 *)(puVar3 + 8) = uVar1;
-    *(undefined8 *)(puVar3 + 10) = *(undefined8 *)&param_6->origin;
-    puVar3[0xc] = (param_6->origin).v[2];
-    puVar3[0xe] = param_7;
-    if (-1 < param_3) {
-      CVar5 = COMPUTECMD_SUBDIV_LV0_TESS_FACTORS;
+    iVar3 = 0;
+    *(GfxViewDomain *)(data + 5) = viewDomain;
+    data[0xd] = rigidVertList;
+    *data = 0;
+    *(XSurface **)(data + 2) = surf;
+    data[1] = subdivLevel;
+    data[4] = tessFactorsOffset;
+    uVar1 = *(undefined8 *)((longlong)&placement->quat + 8);
+    *(undefined8 *)(data + 6) = *(undefined8 *)&placement->quat;
+    *(undefined8 *)(data + 8) = uVar1;
+    *(undefined8 *)(data + 10) = *(undefined8 *)&placement->origin;
+    data[0xc] = (placement->origin).v[2];
+    data[0xe] = scale;
+    if (-1 < subdivLevel) {
+      type = COMPUTECMD_SUBDIV_LV0_TESS_FACTORS;
       do {
-        bVar2 = R_AddComputeCmd(param_1,CVar5,puVar3);
+        bVar2 = R_AddComputeCmd(list,type,data);
         if (!bVar2) goto LAB_1421dda97;
-        iVar4 = iVar4 + 1;
-        CVar5 = CVar5 + COMPUTECMD_REACTIVEMOTION_SIM;
-      } while (iVar4 <= param_3);
+        iVar3 = iVar3 + 1;
+        type = type + COMPUTECMD_REACTIVEMOTION_SIM;
+      } while (iVar3 <= subdivLevel);
     }
     bVar2 = true;
   }
@@ -3315,52 +3308,52 @@ LAB_1421dda97:
 
 bool __cdecl
 R_AddSkinnedSubdivTessFactorsCmd
-          (ComputeCmdList *param_1,XSurface *param_2,int param_3,int param_4,int param_5,
-          GfxViewDomain param_6,GfxPlacement *param_7)
+          (ComputeCmdList *list,XSurface *surf,int subdivLevel,int cacheOffset,int tessFactorsOffset
+          ,GfxViewDomain viewDomain,GfxPlacement *placement)
 
 {
   undefined8 uVar1;
   bool bVar2;
-  undefined4 *puVar3;
-  int iVar4;
-  ComputeCmdType CVar5;
+  undefined4 *data;
+  int iVar3;
+  ComputeCmdType type;
   
-  if (3 < param_3) {
+  if (3 < subdivLevel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x85b,
                        ASSERT_TYPE_ASSERT,"( ( subdivLevel < 4 ) )","( subdivLevel ) = %i");
   }
-  if (param_2->subdiv == (XSurfaceSubdivInfo *)0x0) {
+  if (surf->subdiv == (XSurfaceSubdivInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x85e,
                        ASSERT_TYPE_ASSERT,"(subdivInfo)","%s");
   }
-  puVar3 = R_AllocComputeCmdDataAligned(param_1,0x40,8);
-  if (puVar3 == (undefined4 *)0x0) {
+  data = R_AllocComputeCmdDataAligned(list,0x40,8);
+  if (data == (undefined4 *)0x0) {
 LAB_1421ddfbb:
     bVar2 = false;
   }
   else {
-    puVar3[4] = param_5;
-    *(GfxViewDomain *)(puVar3 + 5) = param_6;
-    *(XSurface **)(puVar3 + 2) = param_2;
-    iVar4 = 0;
-    *puVar3 = 1;
-    puVar3[1] = param_3;
-    uVar1 = *(undefined8 *)((longlong)&param_7->quat + 8);
-    *(undefined8 *)(puVar3 + 6) = *(undefined8 *)&param_7->quat;
-    *(undefined8 *)(puVar3 + 8) = uVar1;
-    *(undefined8 *)(puVar3 + 10) = *(undefined8 *)&param_7->origin;
-    puVar3[0xc] = (param_7->origin).v[2];
-    puVar3[0xd] = param_4;
-    if (-1 < param_3) {
-      CVar5 = COMPUTECMD_SUBDIV_LV0_TESS_FACTORS;
+    data[4] = tessFactorsOffset;
+    *(GfxViewDomain *)(data + 5) = viewDomain;
+    *(XSurface **)(data + 2) = surf;
+    iVar3 = 0;
+    *data = 1;
+    data[1] = subdivLevel;
+    uVar1 = *(undefined8 *)((longlong)&placement->quat + 8);
+    *(undefined8 *)(data + 6) = *(undefined8 *)&placement->quat;
+    *(undefined8 *)(data + 8) = uVar1;
+    *(undefined8 *)(data + 10) = *(undefined8 *)&placement->origin;
+    data[0xc] = (placement->origin).v[2];
+    data[0xd] = cacheOffset;
+    if (-1 < subdivLevel) {
+      type = COMPUTECMD_SUBDIV_LV0_TESS_FACTORS;
       do {
-        bVar2 = R_AddComputeCmd(param_1,CVar5,puVar3);
+        bVar2 = R_AddComputeCmd(list,type,data);
         if (!bVar2) goto LAB_1421ddfbb;
-        iVar4 = iVar4 + 1;
-        CVar5 = CVar5 + COMPUTECMD_REACTIVEMOTION_SIM;
-      } while (iVar4 <= param_3);
+        iVar3 = iVar3 + 1;
+        type = type + COMPUTECMD_REACTIVEMOTION_SIM;
+      } while (iVar3 <= subdivLevel);
     }
     bVar2 = true;
   }
@@ -3374,45 +3367,46 @@ LAB_1421ddfbb:
 
 bool __cdecl
 R_AddSModelSubdivTessFactorsCmd
-          (ComputeCmdList *param_1,XSurface *param_2,int param_3,int param_4,uint param_5)
+          (ComputeCmdList *list,XSurface *surf,int subdivLevel,int tessFactorsOffset,
+          uint smodelInstanceIndex)
 
 {
   bool bVar1;
-  undefined4 *puVar2;
-  int iVar3;
-  ComputeCmdType CVar4;
+  undefined4 *data;
+  int iVar2;
+  ComputeCmdType type;
   
-  if (3 < param_3) {
+  if (3 < subdivLevel) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x882,
                        ASSERT_TYPE_ASSERT,"( ( subdivLevel < 4 ) )","( subdivLevel ) = %i");
   }
-  if (param_2->subdiv == (XSurfaceSubdivInfo *)0x0) {
+  if (surf->subdiv == (XSurfaceSubdivInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_subdiv.cpp",0x885,
                        ASSERT_TYPE_ASSERT,"(subdivInfo)","%s");
   }
-  puVar2 = R_AllocComputeCmdDataAligned(param_1,0x40,8);
-  if (puVar2 == (undefined4 *)0x0) {
+  data = R_AllocComputeCmdDataAligned(list,0x40,8);
+  if (data == (undefined4 *)0x0) {
 LAB_1421ddc09:
     bVar1 = false;
   }
   else {
-    *(XSurface **)(puVar2 + 2) = param_2;
-    iVar3 = 0;
-    *puVar2 = 2;
-    puVar2[1] = param_3;
-    puVar2[4] = param_4;
-    *(undefined1 *)(puVar2 + 5) = 0;
-    puVar2[6] = param_5;
-    if (-1 < param_3) {
-      CVar4 = COMPUTECMD_SUBDIV_LV0_TESS_FACTORS;
+    *(XSurface **)(data + 2) = surf;
+    iVar2 = 0;
+    *data = 2;
+    data[1] = subdivLevel;
+    data[4] = tessFactorsOffset;
+    *(undefined1 *)(data + 5) = 0;
+    data[6] = smodelInstanceIndex;
+    if (-1 < subdivLevel) {
+      type = COMPUTECMD_SUBDIV_LV0_TESS_FACTORS;
       do {
-        bVar1 = R_AddComputeCmd(param_1,CVar4,puVar2);
+        bVar1 = R_AddComputeCmd(list,type,data);
         if (!bVar1) goto LAB_1421ddc09;
-        iVar3 = iVar3 + 1;
-        CVar4 = CVar4 + COMPUTECMD_REACTIVEMOTION_SIM;
-      } while (iVar3 <= param_3);
+        iVar2 = iVar2 + 1;
+        type = type + COMPUTECMD_REACTIVEMOTION_SIM;
+      } while (iVar2 <= subdivLevel);
     }
     bVar1 = true;
   }

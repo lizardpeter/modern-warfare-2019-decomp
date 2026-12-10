@@ -6,18 +6,18 @@
 
 bdUpgradeAnonymousToFull * __thiscall
 bdUpgradeAnonymousToFull::bdUpgradeAnonymousToFull
-          (bdUpgradeAnonymousToFull *this,bdLoginResult *param_1,bdUnoAccountInfo *param_2)
+          (bdUpgradeAnonymousToFull *this,bdLoginResult *loginResult,bdUnoAccountInfo *unoAccInfo)
 
 {
   longlong lVar1;
-  bool bVar2;
-  ulonglong uVar3;
-  ulong64 uVar5;
+  bool expr;
+  ulonglong uVar2;
+  ulong64 uVar4;
   bdLobbyService *this_00;
-  bdUmbrellaCrossplayAccessInfo *pbVar6;
-  char *pcVar7;
+  bdUmbrellaCrossplayAccessInfo *pbVar5;
+  char *pcVar6;
   size_t _Size;
-  ulonglong uVar4;
+  ulonglong uVar3;
   
   this->m_upgradeStatus = READY;
   bdUnoAccountInfo::bdUnoAccountInfo(&this->m_unoAccountInfo);
@@ -26,38 +26,38 @@ bdUpgradeAnonymousToFull::bdUpgradeAnonymousToFull
   (this->m_upgradeUnoTask).m_ptr = (bdRemoteTask *)0x0;
   (this->m_upgradeUmbrellaTask).m_ptr = (bdRemoteTask *)0x0;
   this->m_errorCode = BD_NO_ERROR;
-  pcVar7 = this->m_statusMessage;
+  pcVar6 = this->m_statusMessage;
   bdHandleAssert(true,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
-  uVar4 = 0xffffffffffffffff;
+  uVar3 = 0xffffffffffffffff;
   do {
-    uVar3 = uVar4 + 1;
-    lVar1 = uVar4 + 1;
-    uVar4 = uVar3;
+    uVar2 = uVar3 + 1;
+    lVar1 = uVar3 + 1;
+    uVar3 = uVar2;
   } while ("Setting state to READY"[lVar1] != '\0');
-  if (pcVar7 != (char *)0x0) {
+  if (pcVar6 != (char *)0x0) {
     _Size = 0x3ff;
-    if (uVar3 < 0x3ff) {
-      _Size = uVar3;
+    if (uVar2 < 0x3ff) {
+      _Size = uVar2;
     }
-    memcpy(pcVar7,"Setting state to READY",_Size);
-    pcVar7[_Size] = '\0';
+    memcpy(pcVar6,"Setting state to READY",_Size);
+    pcVar6[_Size] = '\0';
   }
-  uVar5 = bdLoginResult::getUnoID(param_1);
-  this->m_unoID = uVar5;
-  this_00 = bdLoginResult::getLobbyService(param_1);
+  uVar4 = bdLoginResult::getUnoID(loginResult);
+  this->m_unoID = uVar4;
+  this_00 = bdLoginResult::getLobbyService(loginResult);
   this->m_lobby = this_00;
-  bVar2 = bdLobbyService::isConnected(this_00);
-  bdHandleAssert(bVar2,"m_lobby->isConnected()",
+  expr = bdLobbyService::isConnected(this_00);
+  bdHandleAssert(expr,"m_lobby->isConnected()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformidentity\\bdupgradeanonymoustofull.cpp"
                  ,"bdUpgradeAnonymousToFull::bdUpgradeAnonymousToFull",0x14,
                  "bdLobbyService is not connected.");
-  bdUnoAccountInfo::operator=(&this->m_unoAccountInfo,param_2);
-  pbVar6 = bdLoginResult::getCrossplayAccessInfo(param_1);
-  bdStrlcpy(this->m_authToken,pbVar6->m_accessToken,0x1000);
-  pcVar7 = bdLoginResult::getRefreshToken(param_1);
-  bdStrlcpy(this->m_refreshToken,pcVar7,0x1000);
+  bdUnoAccountInfo::operator=(&this->m_unoAccountInfo,unoAccInfo);
+  pbVar5 = bdLoginResult::getCrossplayAccessInfo(loginResult);
+  bdStrlcpy(this->m_authToken,pbVar5->m_accessToken,0x1000);
+  pcVar6 = bdLoginResult::getRefreshToken(loginResult);
+  bdStrlcpy(this->m_refreshToken,pcVar6,0x1000);
   return this;
 }
 
@@ -402,10 +402,10 @@ bdLobbyErrorCode __thiscall bdUpgradeAnonymousToFull::getErrorCode(bdUpgradeAnon
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 void __thiscall
-bdUpgradeAnonymousToFull::setStatusMessage(bdUpgradeAnonymousToFull *this,char *param_1)
+bdUpgradeAnonymousToFull::setStatusMessage(bdUpgradeAnonymousToFull *this,char *message)
 
 {
-  bdStrlcpy(this->m_statusMessage,param_1,0x400);
+  bdStrlcpy(this->m_statusMessage,message,0x400);
   return;
 }
 

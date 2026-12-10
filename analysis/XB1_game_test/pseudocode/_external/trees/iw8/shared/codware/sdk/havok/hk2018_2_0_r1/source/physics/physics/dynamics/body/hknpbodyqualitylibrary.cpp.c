@@ -40,8 +40,7 @@ hknpBodyQualityLibrary::hknpBodyQualityLibrary(hknpBodyQualityLibrary *this)
 // 142F71780  initialize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/body/hknpbodyqualitylibrary.cpp:27)
 
 void __thiscall
-hknpBodyQualityLibrary::initialize
-          (hknpBodyQualityLibrary *this,hknpBodyQualityLibraryCinfo *param_1)
+hknpBodyQualityLibrary::initialize(hknpBodyQualityLibrary *this,hknpBodyQualityLibraryCinfo *cinfo)
 
 {
   uint uVar1;
@@ -50,7 +49,7 @@ hknpBodyQualityLibrary::initialize
   hkFlags<hknpBodyQuality::FlagsEnum,unsigned_int> *phVar4;
   
   phVar4 = &this->m_qualities[0].m_supportedFlags;
-  uVar2 = -(uint)((param_1->m_enableContactCaching).m_bool != '\0') & 0x400;
+  uVar2 = -(uint)((cinfo->m_enableContactCaching).m_bool != '\0') & 0x400;
   iVar3 = 0;
   do {
     hknpBodyQuality::initialize((hknpBodyQuality *)(phVar4 + -7));
@@ -82,7 +81,7 @@ hknpBodyQualityLibrary::initialize
   phVar4 = &this->m_qualities[3].m_requestedFlags;
   phVar4->m_storage = phVar4->m_storage | uVar2 | 0x20800;
   uVar1 = 0x80;
-  if ((param_1->m_enableWeldingForDefaultObjects).m_bool == '\0') {
+  if ((cinfo->m_enableWeldingForDefaultObjects).m_bool == '\0') {
     uVar1 = 0x20008;
   }
   phVar4 = &this->m_qualities[3].m_requestedFlags;
@@ -109,7 +108,7 @@ hknpBodyQualityLibrary::initialize
   this->m_qualities[7].m_requestedFlags.m_storage = uVar1 | 0x80;
   phVar4 = &this->m_qualities[8].m_requestedFlags;
   phVar4->m_storage = phVar4->m_storage | uVar2 | 0x10040;
-  if ((param_1->m_enableWeldingForCriticalObjects).m_bool != '\0') {
+  if ((cinfo->m_enableWeldingForCriticalObjects).m_bool != '\0') {
     phVar4 = &this->m_qualities[8].m_requestedFlags;
     phVar4->m_storage = phVar4->m_storage | 0x82;
   }
@@ -165,10 +164,10 @@ hknpBodyQualityLibrary::initialize
 // 142F71760  copyFrom  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/dynamics/body/hknpbodyqualitylibrary.cpp:184)
 
 void __thiscall
-hknpBodyQualityLibrary::copyFrom(hknpBodyQualityLibrary *this,hknpBodyQualityLibrary *param_1)
+hknpBodyQualityLibrary::copyFrom(hknpBodyQualityLibrary *this,hknpBodyQualityLibrary *other)
 
 {
-  hkString::memCpy(this->m_qualities,param_1->m_qualities,0x600);
+  hkString::memCpy(this->m_qualities,other->m_qualities,0x600);
   return;
 }
 

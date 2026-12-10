@@ -7,9 +7,9 @@
 
 void __cdecl
 hkp6DofConstraint_calculatePenaltyVectorForElipticalLimit
-          (hkpEllipticalLimitConstraintAtom *param_1,hkVector4f *param_2,hkVector4f *param_3,
-          hkVector4f *param_4,hkVector4f *param_5,hkVector4f *param_6,hkVector4f *param_7,
-          hkVector4f *param_8)
+          (hkpEllipticalLimitConstraintAtom *atom,hkVector4f *refTwistAxisWorld,
+          hkVector4f *attTwistAxisWorld,hkVector4f *attSwing1World,hkVector4f *attSwing0World,
+          hkVector4f *refSwing0Axis,hkVector4f *refSwing1Axis,hkVector4f *gradientOut)
 
 {
   __m128 _Var1;
@@ -53,23 +53,23 @@ hkp6DofConstraint_calculatePenaltyVectorForElipticalLimit
   undefined1 auVar39 [16];
   undefined1 auVar40 [16];
   
-  _Var1 = param_3->m_quad;
+  _Var1 = attTwistAxisWorld->m_quad;
   auVar13._8_4_ = 0x3c23d70a;
   auVar13._0_8_ = 0x3c23d70a3c23d70a;
   auVar13._12_4_ = 0x3c23d70a;
-  _Var2 = param_4->m_quad;
+  _Var2 = attSwing1World->m_quad;
   auVar39._8_4_ = 0x3f7ffcb9;
   auVar39._0_8_ = 0x3f7ffcb93f7ffcb9;
   auVar39._12_4_ = 0x3f7ffcb9;
   auVar7 = vunpcklps_avx((undefined1  [16])g_vectorfConstants[6],auVar13);
-  _Var3 = param_5->m_quad;
+  _Var3 = attSwing0World->m_quad;
   auVar5 = vunpcklps_avx(auVar13,(undefined1  [16])g_vectorfConstants[6]);
-  _Var4 = param_2->m_quad;
+  _Var4 = refTwistAxisWorld->m_quad;
   auVar6 = vmovlhps_avx(auVar7,auVar5);
   auVar7 = vdpps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var2,0x72);
   auVar5 = vdpps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var1,0x71);
   auVar12 = vdpps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var3,0x74);
-  _Var4 = param_6->m_quad;
+  _Var4 = refSwing0Axis->m_quad;
   auVar12 = auVar7 | auVar5 | auVar12;
   fVar15 = auVar6._0_4_;
   auVar27._0_4_ = auVar12._0_4_ * fVar15;
@@ -82,7 +82,7 @@ hkp6DofConstraint_calculatePenaltyVectorForElipticalLimit
   auVar7 = vdpps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var2,0x72);
   auVar5 = vdpps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var1,0x71);
   auVar12 = vdpps_avx((undefined1  [16])_Var4,(undefined1  [16])_Var3,0x74);
-  _Var4 = param_7->m_quad;
+  _Var4 = refSwing1Axis->m_quad;
   auVar12 = auVar7 | auVar5 | auVar12;
   auVar35._0_4_ = auVar12._0_4_ * fVar15;
   auVar35._4_4_ = auVar12._4_4_ * fVar16;
@@ -143,10 +143,10 @@ hkp6DofConstraint_calculatePenaltyVectorForElipticalLimit
   fVar21 = (auVar7._4_4_ + auVar33._4_4_) * fVar16 * fVar21;
   fVar23 = (auVar7._8_4_ + auVar33._8_4_) * fVar17 * fVar23;
   fVar25 = (auVar7._12_4_ + auVar33._12_4_) * fVar11 * fVar25;
-  auVar7 = vshufps_avx(ZEXT416((uint)param_1->m_angleCorrected1Inv),
-                       ZEXT416((uint)param_1->m_angleCorrected1Inv),0);
-  auVar5 = vshufps_avx(ZEXT416((uint)param_1->m_angleCorrected0Inv),
-                       ZEXT416((uint)param_1->m_angleCorrected0Inv),0);
+  auVar7 = vshufps_avx(ZEXT416((uint)atom->m_angleCorrected1Inv),
+                       ZEXT416((uint)atom->m_angleCorrected1Inv),0);
+  auVar5 = vshufps_avx(ZEXT416((uint)atom->m_angleCorrected0Inv),
+                       ZEXT416((uint)atom->m_angleCorrected0Inv),0);
   fVar19 = auVar5._0_4_ * fVar18;
   fVar22 = auVar5._4_4_ * fVar21;
   fVar24 = auVar5._8_4_ * fVar23;
@@ -229,21 +229,22 @@ hkp6DofConstraint_calculatePenaltyVectorForElipticalLimit
   fVar21 = auVar5._4_4_ * auVar12._4_4_ * auVar7._4_4_;
   fVar23 = auVar5._8_4_ * auVar12._8_4_ * auVar7._8_4_;
   fVar25 = auVar5._12_4_ * auVar12._12_4_ * auVar7._12_4_;
-  fVar11 = fVar24 * fVar15 * (param_4->m_quad).m128_f32[0];
-  fVar18 = fVar21 * fVar16 * (param_4->m_quad).m128_f32[1];
-  fVar19 = fVar23 * fVar17 * (param_4->m_quad).m128_f32[2];
-  fVar22 = fVar25 * fVar22 * (param_4->m_quad).m128_f32[3];
-  (param_8->m_quad).m128_f32[0] = fVar11;
-  (param_8->m_quad).m128_f32[1] = fVar18;
-  (param_8->m_quad).m128_f32[2] = fVar19;
-  (param_8->m_quad).m128_f32[3] = fVar22;
-  fVar15 = (param_5->m_quad).m128_f32[1];
-  fVar16 = (param_5->m_quad).m128_f32[2];
-  fVar17 = (param_5->m_quad).m128_f32[3];
-  (param_8->m_quad).m128_f32[0] = fVar24 * fVar26 * (param_5->m_quad).m128_f32[0] + fVar11;
-  (param_8->m_quad).m128_f32[1] = fVar21 * fVar29 * fVar15 + fVar18;
-  (param_8->m_quad).m128_f32[2] = fVar23 * fVar30 * fVar16 + fVar19;
-  (param_8->m_quad).m128_f32[3] = fVar25 * fVar31 * fVar17 + fVar22;
+  fVar11 = fVar24 * fVar15 * (attSwing1World->m_quad).m128_f32[0];
+  fVar18 = fVar21 * fVar16 * (attSwing1World->m_quad).m128_f32[1];
+  fVar19 = fVar23 * fVar17 * (attSwing1World->m_quad).m128_f32[2];
+  fVar22 = fVar25 * fVar22 * (attSwing1World->m_quad).m128_f32[3];
+  (gradientOut->m_quad).m128_f32[0] = fVar11;
+  (gradientOut->m_quad).m128_f32[1] = fVar18;
+  (gradientOut->m_quad).m128_f32[2] = fVar19;
+  (gradientOut->m_quad).m128_f32[3] = fVar22;
+  fVar15 = (attSwing0World->m_quad).m128_f32[1];
+  fVar16 = (attSwing0World->m_quad).m128_f32[2];
+  fVar17 = (attSwing0World->m_quad).m128_f32[3];
+  (gradientOut->m_quad).m128_f32[0] =
+       fVar24 * fVar26 * (attSwing0World->m_quad).m128_f32[0] + fVar11;
+  (gradientOut->m_quad).m128_f32[1] = fVar21 * fVar29 * fVar15 + fVar18;
+  (gradientOut->m_quad).m128_f32[2] = fVar23 * fVar30 * fVar16 + fVar19;
+  (gradientOut->m_quad).m128_f32[3] = fVar25 * fVar31 * fVar17 + fVar22;
   return;
 }
 

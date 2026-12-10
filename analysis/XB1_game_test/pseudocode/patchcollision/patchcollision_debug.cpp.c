@@ -43,37 +43,37 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-char * __cdecl PatchCollision_Debug_GetNameForShape_Internal(hknpShape *param_1)
+char * __cdecl PatchCollision_Debug_GetNameForShape_Internal(hknpShape *shape)
 
 {
   bool bVar1;
   int iVar2;
   int iVar3;
   uint uVar4;
-  StringTable *pSVar5;
-  char *pcVar6;
-  char *pcVar7;
-  XAssetHeader XVar8;
-  XAssetHeader XVar9;
-  hknpShape *phVar10;
-  uint uVar11;
+  StringTable *table;
+  char *givenName;
+  char *givenName_00;
+  XAssetHeader physicsAsset;
+  XAssetHeader detailCollision;
+  hknpShape *phVar5;
+  uint uVar6;
   
-  pSVar5 = PatchCollision_GetStringTable();
-  if ((((pSVar5 != (StringTable *)0x0) && (iVar2 = StringTable_GetRowCount(pSVar5), iVar2 != 0)) &&
-      (iVar3 = StringTable_GetColumnCount(pSVar5), iVar3 - 8U < 2)) && (iVar3 = 0, 0 < iVar2)) {
+  table = PatchCollision_GetStringTable();
+  if ((((table != (StringTable *)0x0) && (iVar2 = StringTable_GetRowCount(table), iVar2 != 0)) &&
+      (iVar3 = StringTable_GetColumnCount(table), iVar3 - 8U < 2)) && (iVar3 = 0, 0 < iVar2)) {
     do {
-      pcVar6 = StringTable_GetColumnValueForRow(pSVar5,iVar3,0);
-      pcVar7 = StringTable_GetColumnValueForRow(pSVar5,iVar3,1);
-      XVar8 = DB_FindXAssetHeader(ASSET_TYPE_PHYSICSASSET,pcVar6,0);
-      if (*pcVar7 == '\0') {
-        XVar9.physicsLibrary = (PhysicsLibrary *)0x0;
+      givenName = StringTable_GetColumnValueForRow(table,iVar3,0);
+      givenName_00 = StringTable_GetColumnValueForRow(table,iVar3,1);
+      physicsAsset = DB_FindXAssetHeader(ASSET_TYPE_PHYSICSASSET,givenName,0);
+      if (*givenName_00 == '\0') {
+        detailCollision.physicsLibrary = (PhysicsLibrary *)0x0;
       }
       else {
-        XVar9 = DB_FindXAssetHeader(ASSET_TYPE_XMODEL_DETAIL_COLLISION,pcVar7,0);
+        detailCollision = DB_FindXAssetHeader(ASSET_TYPE_XMODEL_DETAIL_COLLISION,givenName_00,0);
       }
-      if (XVar8.physicsLibrary != (PhysicsLibrary *)0x0) {
-        bVar1 = DB_IsXAssetTransientNonLocking(ASSET_TYPE_PHYSICSASSET,(XVar8.physicsLibrary)->name)
-        ;
+      if (physicsAsset.physicsLibrary != (PhysicsLibrary *)0x0) {
+        bVar1 = DB_IsXAssetTransientNonLocking
+                          (ASSET_TYPE_PHYSICSASSET,(physicsAsset.physicsLibrary)->name);
         if (bVar1) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\patchcollision\\patchcollision_debug.cpp"
@@ -81,37 +81,37 @@ char * __cdecl PatchCollision_Debug_GetNameForShape_Internal(hknpShape *param_1)
                              "(!DB_IsXAssetTransientNonLocking( ASSET_TYPE_PHYSICSASSET, physicsAsset->name ))"
                              ,"%s");
         }
-        uVar4 = Physics_GetPhysicsAssetBodyCount(XVar8.physicsAsset);
-        uVar11 = 0;
+        uVar4 = Physics_GetPhysicsAssetBodyCount(physicsAsset.physicsAsset);
+        uVar6 = 0;
         if (uVar4 != 0) {
           do {
-            phVar10 = Physics_GetPhysicsAssetShape(XVar8.physicsAsset,uVar11);
-            if (phVar10 == param_1) {
-              return pcVar6;
+            phVar5 = Physics_GetPhysicsAssetShape(physicsAsset.physicsAsset,uVar6);
+            if (phVar5 == shape) {
+              return givenName;
             }
-            bVar1 = Physics_IsChildOfShape(phVar10,param_1);
+            bVar1 = Physics_IsChildOfShape(phVar5,shape);
             if (bVar1) {
-              return pcVar6;
+              return givenName;
             }
-            uVar11 = uVar11 + 1;
-          } while (uVar11 < uVar4);
+            uVar6 = uVar6 + 1;
+          } while (uVar6 < uVar4);
         }
       }
-      if (XVar9.physicsLibrary != (PhysicsLibrary *)0x0) {
-        uVar4 = Physics_GetDetailCollisionShapeCount(XVar9.modelDetailCollision);
-        uVar11 = 0;
+      if (detailCollision.physicsLibrary != (PhysicsLibrary *)0x0) {
+        uVar4 = Physics_GetDetailCollisionShapeCount(detailCollision.modelDetailCollision);
+        uVar6 = 0;
         if (uVar4 != 0) {
           do {
-            phVar10 = Physics_GetDetailCollisionShape(XVar9.modelDetailCollision,uVar11);
-            if (phVar10 == param_1) {
-              return pcVar7;
+            phVar5 = Physics_GetDetailCollisionShape(detailCollision.modelDetailCollision,uVar6);
+            if (phVar5 == shape) {
+              return givenName_00;
             }
-            bVar1 = Physics_IsChildOfShape(phVar10,param_1);
+            bVar1 = Physics_IsChildOfShape(phVar5,shape);
             if (bVar1) {
-              return pcVar7;
+              return givenName_00;
             }
-            uVar11 = uVar11 + 1;
-          } while (uVar11 < uVar4);
+            uVar6 = uVar6 + 1;
+          } while (uVar6 < uVar4);
         }
       }
       iVar3 = iVar3 + 1;
@@ -123,13 +123,13 @@ char * __cdecl PatchCollision_Debug_GetNameForShape_Internal(hknpShape *param_1)
 
 // 140E7AE60  PatchCollision_Debug_GetNameForShape  (patchcollision/patchcollision_debug.cpp:133)
 
-char * __cdecl PatchCollision_Debug_GetNameForShape(hknpShape *param_1)
+char * __cdecl PatchCollision_Debug_GetNameForShape(hknpShape *shape)
 
 {
   char *pcVar1;
   
   DB_LockTableForRead();
-  pcVar1 = PatchCollision_Debug_GetNameForShape_Internal(param_1);
+  pcVar1 = PatchCollision_Debug_GetNameForShape_Internal(shape);
   DB_UnlockTableForRead();
   return pcVar1;
 }
@@ -141,7 +141,7 @@ char * __cdecl PatchCollision_Debug_GetNameForShape(hknpShape *param_1)
 
 void __cdecl
 PatchCollision_Debug_DrawString
-          (ScreenPlacement *param_1,float param_2,float param_3,char *param_4,vec4_t *param_5)
+          (ScreenPlacement *scrPlace,float x,float y,char *string,vec4_t *setColor)
 
 {
   dvar_t *pdVar1;
@@ -149,8 +149,8 @@ PatchCollision_Debug_DrawString
   float fVar3;
   float fVar4;
   
-  if ((0.0 < param_3) && (param_3 < 1080.0)) {
-    CG_DrawStringExt(param_1,param_2,param_3,param_4,param_5,0,1,6.0,0);
+  if ((0.0 < y) && (y < 1080.0)) {
+    CG_DrawStringExt(scrPlace,x,y,string,setColor,0,1,6.0,0);
   }
   pdVar2 = DVARBOOL_patchCollision_debugDump;
   if (DVARBOOL_patchCollision_debugDump != (dvar_t *)0x0) {
@@ -165,12 +165,12 @@ PatchCollision_Debug_DrawString
       }
       Dvar_CheckFrontendServerThread(DVARINT_patchCollision_debugDisplayOffsetX);
       fVar3 = (float)(pdVar1->current).integer + 8.0;
-      if (fVar3 < param_2) {
+      if (fVar3 < x) {
         fVar4 = -6.0;
         do {
           Com_Printf(0xe," ");
-          param_2 = param_2 + fVar4;
-        } while (fVar3 < param_2);
+          x = x + fVar4;
+        } while (fVar3 < x);
       }
       Com_Printf(0xe,"%s");
       Com_Printf(0xe,"\n");
@@ -212,65 +212,64 @@ PatchCollision_Debug_DrawString
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl PatchCollision_Debug_Draw_List(ScreenPlacement *param_1,float *param_2,float *param_3)
+void __cdecl PatchCollision_Debug_Draw_List(ScreenPlacement *scrPlace,float *x,float *y)
 
 {
   int iVar1;
   int iVar2;
-  StringTable *pSVar3;
-  char *pcVar4;
-  char *pcVar5;
+  StringTable *table;
+  char *pcVar3;
+  char *givenName;
   char *_String;
   char *_String_00;
   char *_String_01;
   char *_String_02;
   char *_String_03;
   char *_String_04;
-  int iVar6;
-  float fVar7;
-  float fVar8;
-  float fVar9;
+  int row;
+  float fVar4;
+  float fVar5;
+  float fVar6;
   
-  pSVar3 = PatchCollision_GetStringTable();
-  if (pSVar3 == (StringTable *)0x0) {
+  table = PatchCollision_GetStringTable();
+  if (table == (StringTable *)0x0) {
     PatchCollision_Debug_DrawString
-              (param_1,*param_2,*param_3,"No Patch Collision .csv found for this map",&colorWhite);
-    *param_3 = *param_3 + 6.0;
+              (scrPlace,*x,*y,"No Patch Collision .csv found for this map",&colorWhite);
+    *y = *y + 6.0;
     return;
   }
-  iVar1 = StringTable_GetRowCount(pSVar3);
+  iVar1 = StringTable_GetRowCount(table);
   if (iVar1 == 0) {
-    PatchCollision_Debug_DrawString
-              (param_1,*param_2,*param_3,"Patch Collision .csv has no rows",&colorWhite);
-    *param_3 = *param_3 + 6.0;
+    PatchCollision_Debug_DrawString(scrPlace,*x,*y,"Patch Collision .csv has no rows",&colorWhite);
+    *y = *y + 6.0;
   }
   else {
-    iVar2 = StringTable_GetColumnCount(pSVar3);
+    iVar2 = StringTable_GetColumnCount(table);
     if (iVar2 - 8U < 2) {
-      pcVar4 = va("Patch Collision .csv has %i rows");
-      PatchCollision_Debug_DrawString(param_1,*param_2,*param_3,pcVar4,&colorWhite);
-      fVar9 = 6.0;
-      fVar8 = 6.0;
-      *param_3 = *param_3 + 6.0;
-      iVar6 = 0;
-      fVar7 = *param_2 + 6.0;
-      *param_2 = fVar7;
+      pcVar3 = va("Patch Collision .csv has %i rows");
+      PatchCollision_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+      fVar6 = 6.0;
+      fVar5 = 6.0;
+      *y = *y + 6.0;
+      row = 0;
+      fVar4 = *x + 6.0;
+      *x = fVar4;
       if (0 < iVar1) {
         do {
-          pcVar4 = StringTable_GetColumnValueForRow(pSVar3,iVar6,0);
-          pcVar5 = StringTable_GetColumnValueForRow(pSVar3,iVar6,1);
-          _String = StringTable_GetColumnValueForRow(pSVar3,iVar6,2);
-          _String_00 = StringTable_GetColumnValueForRow(pSVar3,iVar6,3);
-          _String_01 = StringTable_GetColumnValueForRow(pSVar3,iVar6,4);
-          _String_02 = StringTable_GetColumnValueForRow(pSVar3,iVar6,5);
-          _String_03 = StringTable_GetColumnValueForRow(pSVar3,iVar6,6);
-          _String_04 = StringTable_GetColumnValueForRow(pSVar3,iVar6,7);
+          pcVar3 = StringTable_GetColumnValueForRow(table,row,0);
+          givenName = StringTable_GetColumnValueForRow(table,row,1);
+          _String = StringTable_GetColumnValueForRow(table,row,2);
+          _String_00 = StringTable_GetColumnValueForRow(table,row,3);
+          _String_01 = StringTable_GetColumnValueForRow(table,row,4);
+          _String_02 = StringTable_GetColumnValueForRow(table,row,5);
+          _String_03 = StringTable_GetColumnValueForRow(table,row,6);
+          _String_04 = StringTable_GetColumnValueForRow(table,row,7);
           if (iVar2 == 9) {
-            StringTable_GetColumnValueForRow(pSVar3,iVar6,8);
+            StringTable_GetColumnValueForRow(table,row,8);
           }
-          DB_FindXAssetHeader(ASSET_TYPE_PHYSICSASSET,pcVar4,0);
-          if (*pcVar5 != '\0') {
-            DB_FindXAssetHeader(ASSET_TYPE_XMODEL_DETAIL_COLLISION,pcVar5,0);
+          DB_FindXAssetHeader(ASSET_TYPE_PHYSICSASSET,pcVar3,0);
+          if (*givenName != '\0') {
+            DB_FindXAssetHeader(ASSET_TYPE_XMODEL_DETAIL_COLLISION,givenName,0);
           }
           atof(_String);
           atof(_String_00);
@@ -278,22 +277,21 @@ void __cdecl PatchCollision_Debug_Draw_List(ScreenPlacement *param_1,float *para
           atof(_String_02);
           atof(_String_03);
           atof(_String_04);
-          fVar8 = fVar9;
-          pcVar4 = va("%i PhysicAsset:%s%s ColLod:%s%s Pos(%.2f,%.2f,%.2f) Rot(%.2f,%.2f,%.2f) %s");
-          PatchCollision_Debug_DrawString(param_1,*param_2,*param_3,pcVar4,&colorWhite);
-          iVar6 = iVar6 + 1;
-          *param_3 = fVar8 + *param_3;
-          fVar9 = fVar8;
-        } while (iVar6 < iVar1);
-        fVar7 = *param_2;
+          fVar5 = fVar6;
+          pcVar3 = va("%i PhysicAsset:%s%s ColLod:%s%s Pos(%.2f,%.2f,%.2f) Rot(%.2f,%.2f,%.2f) %s");
+          PatchCollision_Debug_DrawString(scrPlace,*x,*y,pcVar3,&colorWhite);
+          row = row + 1;
+          *y = fVar5 + *y;
+          fVar6 = fVar5;
+        } while (row < iVar1);
+        fVar4 = *x;
       }
-      *param_2 = fVar7 - fVar8;
+      *x = fVar4 - fVar5;
     }
     else {
       PatchCollision_Debug_DrawString
-                (param_1,*param_2,*param_3,"Patch Collision has an incorrect number of columns",
-                 &colorWhite);
-      *param_3 = *param_3 + 6.0;
+                (scrPlace,*x,*y,"Patch Collision has an incorrect number of columns",&colorWhite);
+      *y = *y + 6.0;
     }
   }
   return;
@@ -306,7 +304,7 @@ void __cdecl PatchCollision_Debug_Draw_List(ScreenPlacement *param_1,float *para
 // global DVARBOOL_patchCollision_debugList 14b6bb7b0 HighGlobal dvar_t * (8)
 // global DVARBOOL_patchCollision_debugDump 14b6bb7c8 HighGlobal dvar_t * (8)
 
-void __cdecl PatchCollision_Debug_Draw(ScreenPlacement *param_1)
+void __cdecl PatchCollision_Debug_Draw(ScreenPlacement *scrPlace)
 
 {
   dvar_t *pdVar1;
@@ -338,7 +336,7 @@ void __cdecl PatchCollision_Debug_Draw(ScreenPlacement *param_1)
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_patchCollision_debugList);
   if ((pdVar1->current).enabled != false) {
-    PatchCollision_Debug_Draw_List(param_1,local_res18,local_res10);
+    PatchCollision_Debug_Draw_List(scrPlace,local_res18,local_res10);
   }
   pdVar1 = DVARBOOL_patchCollision_debugDump;
   if (DVARBOOL_patchCollision_debugDump == (dvar_t *)0x0) {

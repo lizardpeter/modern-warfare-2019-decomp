@@ -2,7 +2,7 @@
 
 // 1437B2B80  der_decode_short_integer  (<external>/workspace/iw8/code_source/libs/libtomcrypt-1.18/src/pk/asn1/der/short_integer/der_decode_short_integer.c:27)
 
-int __cdecl der_decode_short_integer(uchar *param_1,ulong param_2,ulong *param_3)
+int __cdecl der_decode_short_integer(uchar *in,ulong inlen,ulong *num)
 
 {
   byte bVar1;
@@ -10,20 +10,20 @@ int __cdecl der_decode_short_integer(uchar *param_1,ulong param_2,ulong *param_3
   uint uVar3;
   ulonglong uVar4;
   
-  if ((1 < param_2) && ((*param_1 & 0x1f) == 2)) {
-    bVar1 = param_1[1];
+  if ((1 < inlen) && ((*in & 0x1f) == 2)) {
+    bVar1 = in[1];
     uVar3 = (uint)bVar1;
     uVar4 = 2;
-    if (bVar1 + 2 <= param_2) {
+    if (bVar1 + 2 <= inlen) {
       uVar2 = 0;
       if (bVar1 != 0) {
         do {
-          uVar2 = uVar2 << 8 | (uint)param_1[uVar4];
+          uVar2 = uVar2 << 8 | (uint)in[uVar4];
           uVar3 = uVar3 - 1;
           uVar4 = (ulonglong)((int)uVar4 + 1);
         } while (uVar3 != 0);
       }
-      *param_3 = uVar2;
+      *num = uVar2;
       return 0;
     }
   }

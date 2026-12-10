@@ -2,18 +2,18 @@
 
 // 1438A4470  timeout_init  (<external>/workspace/iw8/code_source/external/luasocket/src/timeout.c:49)
 
-void __cdecl timeout_init(t_timeout_ *param_1,double param_2,double param_3)
+void __cdecl timeout_init(t_timeout_ *tm,double block,double total)
 
 {
-  param_1->block = param_2;
-  param_1->total = param_3;
+  tm->block = block;
+  tm->total = total;
   return;
 }
 
 
 // 1438A4170  timeout_get  (<external>/workspace/iw8/code_source/external/luasocket/src/timeout.c:62)
 
-double __cdecl timeout_get(t_timeout_ *param_1)
+double __cdecl timeout_get(t_timeout_ *tm)
 
 {
   double dVar1;
@@ -24,30 +24,30 @@ double __cdecl timeout_get(t_timeout_ *param_1)
   double dVar6;
   _FILETIME local_res8 [4];
   
-  dVar1 = param_1->block;
+  dVar1 = tm->block;
   auVar5 = ZEXT1664(ZEXT816(0));
   if (dVar1 < 0.0) {
-    if (param_1->total < 0.0) {
+    if (tm->total < 0.0) {
       return -1.0;
     }
     if (dVar1 < 0.0) {
       GetSystemTimeAsFileTime(local_res8);
       auVar3._8_8_ = 0;
-      auVar3._0_8_ = (param_1->total -
+      auVar3._0_8_ = (tm->total -
                      (((double)((ulonglong)local_res8[0] >> 0x20) * 429.4967296 +
                       (double)((ulonglong)local_res8[0] & 0xffffffff) * 1e-07) - 11644473600.0)) +
-                     param_1->start;
+                     tm->start;
       auVar4 = vmaxsd_avx(auVar3,auVar5._0_16_);
       return auVar4._0_8_;
     }
   }
-  dVar6 = param_1->total;
+  dVar6 = tm->total;
   if (0.0 <= dVar6) {
     dVar1 = timeout_gettime();
     auVar2._8_8_ = 0;
-    auVar2._0_8_ = param_1->block;
+    auVar2._0_8_ = tm->block;
     auVar4._8_8_ = 0;
-    auVar4._0_8_ = (dVar6 - dVar1) + param_1->start;
+    auVar4._0_8_ = (dVar6 - dVar1) + tm->start;
     auVar3 = vmaxsd_avx(auVar4,auVar5._0_16_);
     auVar4 = vcmpsd_avx(auVar2,auVar3,1);
     auVar4 = vblendvpd_avx(auVar3,auVar2,auVar4);
@@ -59,16 +59,16 @@ double __cdecl timeout_get(t_timeout_ *param_1)
 
 // 1438A4400  timeout_getstart  (<external>/workspace/iw8/code_source/external/luasocket/src/timeout.c:83)
 
-double __cdecl timeout_getstart(t_timeout_ *param_1)
+double __cdecl timeout_getstart(t_timeout_ *tm)
 
 {
-  return param_1->start;
+  return tm->start;
 }
 
 
 // 1438A42A0  timeout_getretry  (<external>/workspace/iw8/code_source/external/luasocket/src/timeout.c:95)
 
-double __cdecl timeout_getretry(t_timeout_ *param_1)
+double __cdecl timeout_getretry(t_timeout_ *tm)
 
 {
   double dVar1;
@@ -81,33 +81,33 @@ double __cdecl timeout_getretry(t_timeout_ *param_1)
   _FILETIME local_res8 [4];
   
   auVar7 = ZEXT1664(ZEXT816(0));
-  if (param_1->block < 0.0) {
-    if (param_1->total < 0.0) {
+  if (tm->block < 0.0) {
+    if (tm->total < 0.0) {
       return -1.0;
     }
-    if (param_1->block < 0.0) {
+    if (tm->block < 0.0) {
       GetSystemTimeAsFileTime(local_res8);
       auVar3._8_8_ = 0;
-      auVar3._0_8_ = (param_1->total -
+      auVar3._0_8_ = (tm->total -
                      (((double)((ulonglong)local_res8[0] >> 0x20) * 429.4967296 +
                       (double)((ulonglong)local_res8[0] & 0xffffffff) * 1e-07) - 11644473600.0)) +
-                     param_1->start;
+                     tm->start;
       auVar5 = vmaxsd_avx(auVar3,auVar7._0_16_);
       return auVar5._0_8_;
     }
   }
-  dVar6 = param_1->total;
+  dVar6 = tm->total;
   dVar1 = timeout_gettime();
   if (dVar6 < auVar7._0_8_) {
     auVar4._8_8_ = 0;
-    auVar4._0_8_ = (param_1->block - dVar1) + param_1->start;
+    auVar4._0_8_ = (tm->block - dVar1) + tm->start;
     auVar5 = vmaxsd_avx(auVar4,auVar7._0_16_);
     return auVar5._0_8_;
   }
   auVar2._8_8_ = 0;
-  auVar2._0_8_ = param_1->block;
+  auVar2._0_8_ = tm->block;
   auVar5._8_8_ = 0;
-  auVar5._0_8_ = (param_1->total - dVar1) + param_1->start;
+  auVar5._0_8_ = (tm->total - dVar1) + tm->start;
   auVar4 = vmaxsd_avx(auVar5,auVar7._0_16_);
   auVar5 = vcmpsd_avx(auVar2,auVar4,1);
   auVar5 = vblendvpd_avx(auVar4,auVar2,auVar5);
@@ -117,16 +117,15 @@ double __cdecl timeout_getretry(t_timeout_ *param_1)
 
 // 1438A4480  timeout_markstart  (<external>/workspace/iw8/code_source/external/luasocket/src/timeout.c:115)
 
-t_timeout_ * __cdecl timeout_markstart(t_timeout_ *param_1)
+t_timeout_ * __cdecl timeout_markstart(t_timeout_ *tm)
 
 {
   _FILETIME local_res8 [4];
   
   GetSystemTimeAsFileTime(local_res8);
-  param_1->start =
-       ((double)local_res8[0].dwHighDateTime * 429.4967296 +
-       (double)local_res8[0].dwLowDateTime * 1e-07) - 11644473600.0;
-  return param_1;
+  tm->start = ((double)local_res8[0].dwHighDateTime * 429.4967296 +
+              (double)local_res8[0].dwLowDateTime * 1e-07) - 11644473600.0;
+  return tm;
 }
 
 
@@ -145,67 +144,67 @@ double __cdecl timeout_gettime(void)
 
 // 1438A4610  timeout_open  (<external>/workspace/iw8/code_source/external/luasocket/src/timeout.c:147)
 
-int __cdecl timeout_open(lua_State *param_1)
+int __cdecl timeout_open(lua_State *L)
 
 {
-  luaL_setfuncs(param_1,func,0);
+  luaL_setfuncs(L,func,0);
   return 0;
 }
 
 
 // 1438A4540  timeout_meth_settimeout  (<external>/workspace/iw8/code_source/external/luasocket/src/timeout.c:158)
 
-int __cdecl timeout_meth_settimeout(lua_State *param_1,t_timeout_ *param_2)
+int __cdecl timeout_meth_settimeout(lua_State *L,t_timeout_ *tm)
 
 {
   char *pcVar1;
   double dVar2;
   
-  dVar2 = luaL_optnumber(param_1,2,-1.0);
-  pcVar1 = luaL_optlstring(param_1,3,"b",(ulong64 *)0x0);
+  dVar2 = luaL_optnumber(L,2,-1.0);
+  pcVar1 = luaL_optlstring(L,3,"b",(ulong64 *)0x0);
   if (*pcVar1 == 'b') {
-    param_2->block = dVar2;
+    tm->block = dVar2;
   }
   else {
     if ((*pcVar1 + 0x8eU & 0xfd) != 0) {
                     /* WARNING: Subroutine does not return */
-      luaL_argerror(param_1,3,"invalid timeout mode");
+      luaL_argerror(L,3,"invalid timeout mode");
     }
-    param_2->total = dVar2;
+    tm->total = dVar2;
   }
-  lua_pushnumber(param_1,1.0);
+  lua_pushnumber(L,1.0);
   return 1;
 }
 
 
 // 1438A44F0  timeout_meth_gettimeout  (<external>/workspace/iw8/code_source/external/luasocket/src/timeout.c:180)
 
-int __cdecl timeout_meth_gettimeout(lua_State *param_1,t_timeout_ *param_2)
+int __cdecl timeout_meth_gettimeout(lua_State *L,t_timeout_ *tm)
 
 {
-  lua_pushnumber(param_1,param_2->block);
-  lua_pushnumber(param_1,param_2->total);
+  lua_pushnumber(L,tm->block);
+  lua_pushnumber(L,tm->total);
   return 2;
 }
 
 
 // 1438A4090  timeout_lua_gettime  (<external>/workspace/iw8/code_source/external/luasocket/src/timeout.c:193)
 
-int __cdecl timeout_lua_gettime(lua_State *param_1)
+int __cdecl timeout_lua_gettime(lua_State *L)
 
 {
   _FILETIME local_res10 [3];
   
   GetSystemTimeAsFileTime(local_res10);
-  lua_pushnumber(param_1,((double)local_res10[0].dwHighDateTime * 429.4967296 +
-                         (double)local_res10[0].dwLowDateTime * 1e-07) - 11644473600.0);
+  lua_pushnumber(L,((double)local_res10[0].dwHighDateTime * 429.4967296 +
+                   (double)local_res10[0].dwLowDateTime * 1e-07) - 11644473600.0);
   return 1;
 }
 
 
 // 1438A4110  timeout_lua_sleep  (<external>/workspace/iw8/code_source/external/luasocket/src/timeout.c:203)
 
-int __cdecl timeout_lua_sleep(lua_State *param_1)
+int __cdecl timeout_lua_sleep(lua_State *L)
 
 {
   undefined1 auVar1 [64];
@@ -213,7 +212,7 @@ int __cdecl timeout_lua_sleep(lua_State *param_1)
   undefined1 auVar3 [16];
   undefined1 extraout_var [56];
   
-  auVar1._0_8_ = luaL_checknumber(param_1,1);
+  auVar1._0_8_ = luaL_checknumber(L,1);
   auVar1._8_56_ = extraout_var;
   auVar3 = vmaxsd_avx(auVar1._0_16_,ZEXT816(0));
   dVar2 = auVar3._0_8_;

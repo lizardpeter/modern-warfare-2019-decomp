@@ -2,7 +2,8 @@
 
 // 142BD7EA0  ensureBlockCanAllocate  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/transient/hktransientallocator.cpp:12)
 
-void __thiscall hkTransientAllocator::ensureBlockCanAllocate(hkTransientAllocator *this,int param_1)
+void __thiscall
+hkTransientAllocator::ensureBlockCanAllocate(hkTransientAllocator *this,int numBytes)
 
 {
   void **ppvVar1;
@@ -10,12 +11,12 @@ void __thiscall hkTransientAllocator::ensureBlockCanAllocate(hkTransientAllocato
   int iVar3;
   uint uVar4;
   
-  if (this->m_blockSize <= param_1) {
+  if (this->m_blockSize <= numBytes) {
     return;
   }
   uVar4 = (this->m_blocks).m_size;
   if (uVar4 != 0) {
-    if (param_1 + this->m_currentBlockOffset <= this->m_blockSize) {
+    if (numBytes + this->m_currentBlockOffset <= this->m_blockSize) {
       return;
     }
     iVar3 = this->m_currentBlock;
@@ -40,21 +41,21 @@ LAB_142bd7f2d:
 
 // 142BD7B40  blockAlloc  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/transient/hktransientallocator.cpp:35)
 
-void * __thiscall hkTransientAllocator::blockAlloc(hkTransientAllocator *this,int param_1)
+void * __thiscall hkTransientAllocator::blockAlloc(hkTransientAllocator *this,int numBytes)
 
 {
   int iVar1;
   uint uVar2;
   void *pvVar3;
   LargeBlockInfo *pLVar4;
-  uint uVar5;
+  uint numBytes_00;
   
-  uVar5 = param_1 + 0xfU & 0xfffffff0;
-  this->m_currentUsed = this->m_currentUsed + uVar5;
+  numBytes_00 = numBytes + 0xfU & 0xfffffff0;
+  this->m_currentUsed = this->m_currentUsed + numBytes_00;
   if (this->m_peakUse < this->m_currentUsed) {
     this->m_peakUse = this->m_currentUsed;
   }
-  if (this->m_blockSize <= (int)uVar5) {
+  if (this->m_blockSize <= (int)numBytes_00) {
     pvVar3 = (void *)(**(code **)((longlong)*this->m_chainedAllocator + 8))();
     uVar2 = (this->m_largeBlocks).m_size;
     if (uVar2 == ((this->m_largeBlocks).m_capacityAndFlags & 0x3fffffffU)) {
@@ -64,21 +65,20 @@ void * __thiscall hkTransientAllocator::blockAlloc(hkTransientAllocator *this,in
     pLVar4 = (this->m_largeBlocks).m_data + (int)uVar2;
     (this->m_largeBlocks).m_size = uVar2 + 1;
     pLVar4->m_alloc = pvVar3;
-    pLVar4->m_size = uVar5;
+    pLVar4->m_size = numBytes_00;
     return pvVar3;
   }
-  ensureBlockCanAllocate(this,uVar5);
+  ensureBlockCanAllocate(this,numBytes_00);
   iVar1 = this->m_currentBlockOffset;
   pvVar3 = (this->m_blocks).m_data[this->m_currentBlock];
-  this->m_currentBlockOffset = iVar1 + uVar5;
+  this->m_currentBlockOffset = iVar1 + numBytes_00;
   return (void *)((longlong)iVar1 + (longlong)pvVar3);
 }
 
 
 // 142BD7C40  blockFree  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/transient/hktransientallocator.cpp:67)
 
-void __thiscall
-hkTransientAllocator::blockFree(hkTransientAllocator *this,void *param_1,int param_2)
+void __thiscall hkTransientAllocator::blockFree(hkTransientAllocator *this,void *p,int numBytes)
 
 {
   int iVar1;
@@ -90,7 +90,7 @@ hkTransientAllocator::blockFree(hkTransientAllocator *this,void *param_1,int par
   uint uVar7;
   int iVar8;
   
-  uVar7 = param_2 + 0xfU & 0xfffffff0;
+  uVar7 = numBytes + 0xfU & 0xfffffff0;
   this->m_currentUsed = this->m_currentUsed - uVar7;
   if (this->m_blockSize <= (int)uVar7) {
     iVar1 = (this->m_largeBlocks).m_size;
@@ -98,7 +98,7 @@ hkTransientAllocator::blockFree(hkTransientAllocator *this,void *param_1,int par
     if (0 < iVar1) {
       pLVar5 = (this->m_largeBlocks).m_data;
       do {
-        if (pLVar5->m_alloc == param_1) {
+        if (pLVar5->m_alloc == p) {
           iVar1 = (this->m_largeBlocks).m_size;
           iVar4 = iVar1 + -1;
           (this->m_largeBlocks).m_size = iVar4;
@@ -116,7 +116,7 @@ hkTransientAllocator::blockFree(hkTransientAllocator *this,void *param_1,int par
                     /* WARNING: Could not recover jumptable at 0x000142bd7cc8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
           (**(code **)((longlong)*this->m_chainedAllocator + 0x10))
-                    (this->m_chainedAllocator,param_1,uVar7);
+                    (this->m_chainedAllocator,p,uVar7);
           return;
         }
         iVar8 = iVar8 + 1;
@@ -132,11 +132,11 @@ hkTransientAllocator::blockFree(hkTransientAllocator *this,void *param_1,int par
 // 142BD7F80  getMemoryStatistics  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/transient/hktransientallocator.cpp:89)
 
 void __thiscall
-hkTransientAllocator::getMemoryStatistics(hkTransientAllocator *this,MemoryStatistics *param_1)
+hkTransientAllocator::getMemoryStatistics(hkTransientAllocator *this,MemoryStatistics *u)
 
 {
-  param_1->m_allocated = (ulonglong)this->m_currentUsed;
-  param_1->m_peakInUse = (ulonglong)this->m_peakUse;
+  u->m_allocated = (ulonglong)this->m_currentUsed;
+  u->m_peakInUse = (ulonglong)this->m_peakUse;
   return;
 }
 
@@ -154,10 +154,10 @@ void __thiscall hkTransientAllocator::resetPeakMemoryStatistics(hkTransientAlloc
 // 142BD7F70  getAllocatedSize  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/memory/allocator/transient/hktransientallocator.cpp:100)
 
 int __thiscall
-hkTransientAllocator::getAllocatedSize(hkTransientAllocator *this,void *param_1,int param_2)
+hkTransientAllocator::getAllocatedSize(hkTransientAllocator *this,void *obj,int numBytes)
 
 {
-  return param_2;
+  return numBytes;
 }
 
 
@@ -239,16 +239,16 @@ void __thiscall hkTransientAllocator::clearAndDeallocate(hkTransientAllocator *t
 
 hkTransientAllocator * __thiscall
 hkTransientAllocator::hkTransientAllocator
-          (hkTransientAllocator *this,hkMemoryAllocator *param_1,uint param_2)
+          (hkTransientAllocator *this,hkMemoryAllocator *chainedAllocator,uint blockSize)
 
 {
-  this->m_blockSize = param_2;
+  this->m_blockSize = blockSize;
   this->_padding_ = (longlong)vftable;
   this->m_currentUsed = 0;
   this->m_peakUse = 0;
   this->m_currentBlockOffset = 0;
   this->m_currentBlock = -1;
-  this->m_chainedAllocator = param_1;
+  this->m_chainedAllocator = chainedAllocator;
   (this->m_blocks).m_data = (void **)0x0;
   (this->m_blocks).m_size = 0;
   (this->m_blocks).m_capacityAndFlags = -0x80000000;

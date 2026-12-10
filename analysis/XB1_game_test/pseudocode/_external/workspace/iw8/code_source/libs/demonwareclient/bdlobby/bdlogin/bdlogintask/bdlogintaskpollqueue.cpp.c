@@ -6,13 +6,13 @@
 
 bdLoginTaskPollQueue * __thiscall
 bdLoginTaskPollQueue::bdLoginTaskPollQueue
-          (bdLoginTaskPollQueue *this,bdLoginConfig *param_1,bdLoginResult *param_2)
+          (bdLoginTaskPollQueue *this,bdLoginConfig *loginConfig,bdLoginResult *loginResult)
 
 {
   this->_padding_ = (longlong)&bdLoginTask::_vftable_;
   bdStopwatch::bdStopwatch((bdStopwatch *)&this->_padding_);
-  this->_padding_ = (longlong)param_1;
-  this->_padding_ = (longlong)param_2;
+  this->_padding_ = (longlong)loginConfig;
+  this->_padding_ = (longlong)loginResult;
   *(undefined4 *)&this->_padding_ = 1;
   this->_padding_ = (longlong)&_vftable_;
   bdLoginQueueTicket::bdLoginQueueTicket(&this->m_clientToLoginQueueTicket);
@@ -149,9 +149,9 @@ void __thiscall bdLoginTaskPollQueue::pump(bdLoginTaskPollQueue *this)
   PollQueueState PVar1;
   bdStatus bVar2;
   int iVar3;
-  char *pcVar4;
+  char *buf;
   PollQueueState local_res8 [2];
-  uint uVar5;
+  uint line;
   
   PVar1 = this->m_queueStatus;
   if (PVar1 == UNINITIALIZED) {
@@ -169,20 +169,20 @@ void __thiscall bdLoginTaskPollQueue::pump(bdLoginTaskPollQueue *this)
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskpollqueue.cpp"
                      ,"bdLoginTaskPollQueue::pump",0x55,"Setting state to POLLING");
         local_res8[0] = POLLING;
-        pcVar4 = "Attempting to poll queue";
+        buf = "Attempting to poll queue";
         goto LAB_1437123f6;
       }
-      pcVar4 = this->m_queueStatusMessage;
-      bdSnprintf(pcVar4,0x400,"Failed to start HTTP Auth request, status [%d]");
-      uVar5 = 0x51;
+      buf = this->m_queueStatusMessage;
+      bdSnprintf(buf,0x400,"Failed to start HTTP Auth request, status [%d]");
+      line = 0x51;
     }
     else {
-      pcVar4 = "Auth HTTP request already initialized/in progress";
-      uVar5 = 0x5c;
+      buf = "Auth HTTP request already initialized/in progress";
+      line = 0x5c;
     }
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskpollqueue.cpp"
-                 ,"bdLoginTaskPollQueue::pump",uVar5,pcVar4);
+                 ,"bdLoginTaskPollQueue::pump",line,buf);
     local_res8[0] = FAILED;
   }
   else {
@@ -223,10 +223,10 @@ void __thiscall bdLoginTaskPollQueue::pump(bdLoginTaskPollQueue *this)
                    "Got error from login queue service, processing response");
     }
     local_res8[0] = RECEIVED_REPLY;
-    pcVar4 = "Received reply from login queue service";
+    buf = "Received reply from login queue service";
   }
 LAB_1437123f6:
-  updatePollQueueStatus(this,pcVar4,local_res8);
+  updatePollQueueStatus(this,buf,local_res8);
   return;
 }
 
@@ -245,10 +245,10 @@ bool __thiscall bdLoginTaskPollQueue::buildPollLoginQueueReq(bdLoginTaskPollQueu
   char cVar3;
   bool bVar4;
   bdHTTP *pbVar5;
-  char *pcVar6;
-  char *pcVar7;
+  char *gameID;
+  char *region;
   undefined7 extraout_var;
-  ulong64 uVar8;
+  ulong64 uVar6;
   undefined1 auStackY_278 [32];
   undefined4 local_228 [4];
   char local_218 [512];
@@ -257,11 +257,11 @@ bool __thiscall bdLoginTaskPollQueue::buildPollLoginQueueReq(bdLoginTaskPollQueu
   local_18 = __security_cookie ^ (ulonglong)auStackY_278;
   pbVar5 = bdHTTPUtility::newHTTP(0,0);
   this->m_httpInterface = pbVar5;
-  pcVar6 = bdLoginConfig::getGameID((bdLoginConfig *)this->_padding_);
-  pcVar7 = bdLoginConfig::getRegion((bdLoginConfig *)this->_padding_);
+  gameID = bdLoginConfig::getGameID((bdLoginConfig *)this->_padding_);
+  region = bdLoginConfig::getRegion((bdLoginConfig *)this->_padding_);
   bVar2 = bdLoginResult::getEnvironment((bdLoginResult *)this->_padding_);
   local_228[0] = (undefined4)CONCAT71(extraout_var,bVar2);
-  bdLoginUtils::getLoginQueueUrl(&local_218,(bdEnvironment *)local_228,pcVar7,pcVar6);
+  bdLoginUtils::getLoginQueueUrl(&local_218,(bdEnvironment *)local_228,region,gameID);
   bdLoginResult::getFirstPartyUserID((bdLoginResult *)this->_padding_);
   bdLoginConfig::getEffectiveQueueID((bdLoginConfig *)this->_padding_);
   bdSnprintf(this->m_urlString,0x200,"%s://%s/%s/title/%d/queue/%d/member/%llu");
@@ -275,8 +275,8 @@ bool __thiscall bdLoginTaskPollQueue::buildPollLoginQueueReq(bdLoginTaskPollQueu
                         (this->m_httpInterface,"Content-Type","application/json"), cVar3 != '\0')) {
     pbVar5 = this->m_httpInterface;
     pcVar1 = *(code **)(pbVar5->_padding_ + 0x10);
-    uVar8 = bdLoginResult::getTransactionID((bdLoginResult *)this->_padding_);
-    cVar3 = (*pcVar1)(pbVar5,"X-TransactionID",uVar8);
+    uVar6 = bdLoginResult::getTransactionID((bdLoginResult *)this->_padding_);
+    cVar3 = (*pcVar1)(pbVar5,"X-TransactionID",uVar6);
     if (cVar3 != '\0') {
       bVar4 = true;
       goto LAB_14371177c;
@@ -331,8 +331,8 @@ bool __thiscall bdLoginTaskPollQueue::setTicketHeaders(bdLoginTaskPollQueue *thi
   char cVar4;
   bool bVar5;
   bdBitBuffer *pbVar6;
-  uchar (*pauVar7) [24];
-  bdReference<bdBitBuffer> bVar9;
+  uchar (*client3DESKey) [24];
+  bdReference<bdBitBuffer> outDataBuf;
   undefined1 auStackY_198 [32];
   undefined1 local_148 [16];
   uchar *local_138;
@@ -342,7 +342,7 @@ bool __thiscall bdLoginTaskPollQueue::setTicketHeaders(bdLoginTaskPollQueue *thi
   char local_f8 [32];
   char local_d8 [176];
   ulonglong local_28;
-  longlong lVar8;
+  longlong lVar7;
   
   local_138 = (uchar *)0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_198;
@@ -372,20 +372,21 @@ LAB_14371288d:
     *(int *)&pbVar6->_padding_ = (int)pbVar6->_padding_ + 1;
     UNLOCK();
   }
-  lVar8 = this->_padding_;
+  lVar7 = this->_padding_;
   local_130 = pbVar6;
-  if (*(char *)(lVar8 + 0x72a8) == '\0') {
+  if (*(char *)(lVar7 + 0x72a8) == '\0') {
     if (pbVar6 != (bdBitBuffer *)0x0) {
       LOCK();
       *(int *)&pbVar6->_padding_ = (int)pbVar6->_padding_ + 1;
       UNLOCK();
-      lVar8 = this->_padding_;
+      lVar7 = this->_padding_;
     }
-    pauVar7 = (uchar (*) [24])(lVar8 + 0x1b08);
-    bVar9.m_ptr = (bdBitBuffer *)local_148;
+    client3DESKey = (uchar (*) [24])(lVar7 + 0x1b08);
+    outDataBuf.m_ptr = (bdBitBuffer *)local_148;
     local_148._0_8_ = pbVar6;
 LAB_14371298e:
-    bVar5 = bdLoginQueueTicket::encrypt(&this->m_clientToLoginQueueTicket,pauVar7,local_128,bVar9);
+    bVar5 = bdLoginQueueTicket::encrypt
+                      (&this->m_clientToLoginQueueTicket,client3DESKey,local_128,outDataBuf);
     if ((bVar5) && (pbVar6 != (bdBitBuffer *)0x0)) {
       uVar2 = (pbVar6->m_data).m_size;
       uVar3 = pbVar6->m_writePosition;
@@ -422,7 +423,7 @@ LAB_14371298e:
   }
   else if (bVar5) {
     bVar5 = bdCryptoUtils::hkdfExpand
-                      ((void *)(lVar8 + 0x1b08),0x18,BD_AUTH_TRAFFIC_SIGNING_KEY,0x126,local_110,
+                      ((void *)(lVar7 + 0x1b08),0x18,BD_AUTH_TRAFFIC_SIGNING_KEY,0x126,local_110,
                        0x18,BD_HASH_SHA1);
     if (bVar5) {
       if (pbVar6 != (bdBitBuffer *)0x0) {
@@ -430,8 +431,8 @@ LAB_14371298e:
         *(int *)&pbVar6->_padding_ = (int)pbVar6->_padding_ + 1;
         UNLOCK();
       }
-      bVar9.m_ptr = (bdBitBuffer *)(local_148 + 8);
-      pauVar7 = &local_110;
+      outDataBuf.m_ptr = (bdBitBuffer *)(local_148 + 8);
+      client3DESKey = &local_110;
       local_148._8_8_ = pbVar6;
       goto LAB_14371298e;
     }
@@ -441,10 +442,10 @@ LAB_143712a3e:
   if (pbVar6 != (bdBitBuffer *)0x0) {
     LOCK();
     plVar1 = &pbVar6->_padding_;
-    lVar8 = *plVar1;
+    lVar7 = *plVar1;
     *(int *)plVar1 = (int)*plVar1 + -1;
     UNLOCK();
-    if ((int)lVar8 == 1) {
+    if ((int)lVar7 == 1) {
       (**(code **)pbVar6->_padding_)(pbVar6,1);
     }
   }
@@ -462,8 +463,8 @@ bool __thiscall bdLoginTaskPollQueue::_updatePollUrlString(bdLoginTaskPollQueue 
 
 {
   bdEnvironment bVar1;
-  char *pcVar2;
-  char *pcVar3;
+  char *gameID;
+  char *region;
   undefined7 extraout_var;
   undefined1 auStackY_278 [32];
   undefined4 local_228 [4];
@@ -471,11 +472,11 @@ bool __thiscall bdLoginTaskPollQueue::_updatePollUrlString(bdLoginTaskPollQueue 
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_278;
-  pcVar2 = bdLoginConfig::getGameID((bdLoginConfig *)this->_padding_);
-  pcVar3 = bdLoginConfig::getRegion((bdLoginConfig *)this->_padding_);
+  gameID = bdLoginConfig::getGameID((bdLoginConfig *)this->_padding_);
+  region = bdLoginConfig::getRegion((bdLoginConfig *)this->_padding_);
   bVar1 = bdLoginResult::getEnvironment((bdLoginResult *)this->_padding_);
   local_228[0] = (undefined4)CONCAT71(extraout_var,bVar1);
-  bdLoginUtils::getLoginQueueUrl(&local_218,(bdEnvironment *)local_228,pcVar3,pcVar2);
+  bdLoginUtils::getLoginQueueUrl(&local_218,(bdEnvironment *)local_228,region,gameID);
   bdLoginResult::getFirstPartyUserID((bdLoginResult *)this->_padding_);
   bdLoginConfig::getEffectiveQueueID((bdLoginConfig *)this->_padding_);
   bdSnprintf(this->m_urlString,0x200,"%s://%s/%s/title/%d/queue/%d/member/%llu");
@@ -495,16 +496,16 @@ bool __thiscall bdLoginTaskPollQueue::_updatePollUrlString(bdLoginTaskPollQueue 
 void __thiscall bdLoginTaskPollQueue::processLoginQueueReply(bdLoginTaskPollQueue *this)
 
 {
-  char *pcVar1;
-  bdHTTP *pbVar2;
+  char *buf;
+  bdHTTP *pbVar1;
+  longlong lVar2;
   longlong lVar3;
-  longlong lVar4;
-  bool bVar5;
+  bool bVar4;
+  int iVar5;
   int iVar6;
-  int iVar7;
-  bdLobbyErrorCode bVar8;
-  uint uVar9;
-  longlong lVar10;
+  bdLobbyErrorCode bVar7;
+  uint uVar8;
+  longlong lVar9;
   undefined1 auStackY_188 [32];
   PollQueueState local_138 [2];
   ulong64 local_130;
@@ -513,30 +514,30 @@ void __thiscall bdLoginTaskPollQueue::processLoginQueueReply(bdLoginTaskPollQueu
   undefined8 local_100;
   char local_f8 [208];
   ulonglong local_28;
-  longlong lVar11;
+  longlong lVar10;
   
   local_100 = 0xfffffffffffffffe;
   local_28 = __security_cookie ^ (ulonglong)auStackY_188;
-  iVar6 = (**(code **)(this->m_httpInterface->_padding_ + 0x68))();
-  if (iVar6 == 200) {
+  iVar5 = (**(code **)(this->m_httpInterface->_padding_ + 0x68))();
+  if (iVar5 == 200) {
     bdJSONDeserializer::bdJSONDeserializer(&local_120);
-    bVar5 = bdJSONDeserializer::parse(&local_120,this->m_httpLoginQueueReply);
-    if ((bVar5) &&
-       (bVar5 = bdLoginQueueRecord::deserialize(&this->m_loginQueueRecord,&local_120), bVar5)) {
-      bVar5 = true;
+    bVar4 = bdJSONDeserializer::parse(&local_120,this->m_httpLoginQueueReply);
+    if ((bVar4) &&
+       (bVar4 = bdLoginQueueRecord::deserialize(&this->m_loginQueueRecord,&local_120), bVar4)) {
+      bVar4 = true;
       this->m_pollStatusUpdated = true;
     }
     else {
-      bVar5 = false;
+      bVar4 = false;
     }
     local_130 = 0;
-    if ((bVar5) &&
-       (bVar5 = bdJSONDeserializer::getUInt64(&local_120,"lsg_server_ticket_size",&local_130), bVar5
+    if ((bVar4) &&
+       (bVar4 = bdJSONDeserializer::getUInt64(&local_120,"lsg_server_ticket_size",&local_130), bVar4
        )) {
-      bVar5 = true;
+      bVar4 = true;
     }
     else {
-      bVar5 = false;
+      bVar4 = false;
     }
     if (local_130 == 0) {
       bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
@@ -550,7 +551,7 @@ void __thiscall bdLoginTaskPollQueue::processLoginQueueReply(bdLoginTaskPollQueu
                    "Member position : [%u], estimated wait time : [%u]");
       (**(code **)(this->_padding_ + 0x18))(this);
 LAB_14371201f:
-      if (!bVar5) {
+      if (!bVar4) {
         bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskpollqueue.cpp"
                      ,"bdLoginTaskPollQueue::processLoginQueueReply",0x16f,
@@ -559,28 +560,28 @@ LAB_14371201f:
     }
     else {
       memset(local_f8,0,0xcd);
-      if ((bVar5) &&
-         (bVar5 = bdJSONDeserializer::getString(&local_120,"lsg_server_ticket",local_f8,0xcd), bVar5
+      if ((bVar4) &&
+         (bVar4 = bdJSONDeserializer::getString(&local_120,"lsg_server_ticket",local_f8,0xcd), bVar4
          )) {
-        bVar5 = true;
+        bVar4 = true;
       }
       else {
-        bVar5 = false;
+        bVar4 = false;
       }
       if (local_130 < 0x81) {
-        lVar3 = this->_padding_;
+        lVar2 = this->_padding_;
         bdHandleAssert(true,"s != BD_NULL",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                        ,"bdStrlen",0x110,"null ptr in bdStrlen");
-        lVar11 = -1;
+        lVar10 = -1;
         do {
-          lVar10 = lVar11 + 1;
-          lVar4 = lVar11 + 1;
-          lVar11 = lVar10;
-        } while (local_f8[lVar4] != '\0');
-        uVar9 = bdBase64::decode(local_f8,(uint)lVar10,(schar *)(lVar3 + 0x1a88),(uint)local_130);
-        if (uVar9 == local_130) {
-          if (bVar5) {
+          lVar9 = lVar10 + 1;
+          lVar3 = lVar10 + 1;
+          lVar10 = lVar9;
+        } while (local_f8[lVar3] != '\0');
+        uVar8 = bdBase64::decode(local_f8,(uint)lVar9,(schar *)(lVar2 + 0x1a88),(uint)local_130);
+        if (uVar8 == local_130) {
+          if (bVar4) {
             local_128 = 0;
             bdJSONDeserializer::getUInt64(&local_120,"iv_seed",&local_128);
             *(undefined4 *)(this->_padding_ + 0x1a84) = (undefined4)local_128;
@@ -590,7 +591,7 @@ LAB_14371201f:
                          "Setting IV Seed to [%u]");
             local_138[0] = COMPLETED;
             updatePollQueueStatus(this,"Finished in Queue",local_138);
-            bVar5 = true;
+            bVar4 = true;
             goto LAB_14371201f;
           }
         }
@@ -613,26 +614,26 @@ LAB_14371201f:
     bdJSONDeserializer::~bdJSONDeserializer(&local_120);
     return;
   }
-  pbVar2 = this->m_httpInterface;
-  iVar7 = (**(code **)(pbVar2->_padding_ + 0x68))(pbVar2);
-  bVar8 = BD_LOGIN_QUEUE_UNKNOWN_ERROR;
-  if (iVar7 < 0x195) {
-    if (iVar7 == 0x194) {
-      bVar8 = bdLoginQueueUtils::parseErrorCodeFromResponse
+  pbVar1 = this->m_httpInterface;
+  iVar6 = (**(code **)(pbVar1->_padding_ + 0x68))(pbVar1);
+  bVar7 = BD_LOGIN_QUEUE_UNKNOWN_ERROR;
+  if (iVar6 < 0x195) {
+    if (iVar6 == 0x194) {
+      bVar7 = bdLoginQueueUtils::parseErrorCodeFromResponse
                         (BD_LOGIN_QUEUE_NOT_FOUND,this->m_httpLoginQueueReply);
       goto LAB_143711c80;
     }
-    if (iVar7 == 200) {
-      bVar8 = BD_LOGIN_QUEUE_NO_ERROR;
+    if (iVar6 == 200) {
+      bVar7 = BD_LOGIN_QUEUE_NO_ERROR;
       goto LAB_143711c80;
     }
-    if (iVar7 == 400) {
-      bVar8 = bdLoginQueueUtils::parseErrorCodeFromResponse
+    if (iVar6 == 400) {
+      bVar7 = bdLoginQueueUtils::parseErrorCodeFromResponse
                         (BD_LOGIN_QUEUE_BAD_REQUEST,this->m_httpLoginQueueReply);
       goto LAB_143711c80;
     }
-    if (iVar7 == 0x193) {
-      bVar8 = bdLoginQueueUtils::parseErrorCodeFromResponse
+    if (iVar6 == 0x193) {
+      bVar7 = bdLoginQueueUtils::parseErrorCodeFromResponse
                         (BD_LOGIN_QUEUE_CLOSED_QUEUE,this->m_httpLoginQueueReply);
       goto LAB_143711c80;
     }
@@ -643,38 +644,38 @@ LAB_143711bef:
                  "Unexpected HTTP Error Code[%d] received from Login Queue");
   }
   else {
-    if (iVar7 == 0x1ad) {
-      uVar9 = (**(code **)(pbVar2->_padding_ + 0x70))(pbVar2);
-      bVar8 = BD_LOGIN_QUEUE_TOO_MANY_REQUESTS;
+    if (iVar6 == 0x1ad) {
+      uVar8 = (**(code **)(pbVar1->_padding_ + 0x70))(pbVar1);
+      bVar7 = BD_LOGIN_QUEUE_TOO_MANY_REQUESTS;
     }
     else {
-      if (iVar7 == 500) {
-        uVar9 = (**(code **)(pbVar2->_padding_ + 0x70))(pbVar2);
-        bVar8 = bdLoginQueueUtils::mapHTTPWrapperInternalErrorCode
-                          (BD_LOGIN_QUEUE_INTERNAL_ERROR,uVar9);
-        bVar8 = bdLoginQueueUtils::parseErrorCodeFromResponse(bVar8,this->m_httpLoginQueueReply);
+      if (iVar6 == 500) {
+        uVar8 = (**(code **)(pbVar1->_padding_ + 0x70))(pbVar1);
+        bVar7 = bdLoginQueueUtils::mapHTTPWrapperInternalErrorCode
+                          (BD_LOGIN_QUEUE_INTERNAL_ERROR,uVar8);
+        bVar7 = bdLoginQueueUtils::parseErrorCodeFromResponse(bVar7,this->m_httpLoginQueueReply);
         goto LAB_143711c80;
       }
-      if (iVar7 != 0x1f7) goto LAB_143711bef;
-      uVar9 = (**(code **)(pbVar2->_padding_ + 0x70))(pbVar2);
-      bVar8 = BD_LOGIN_QUEUE_SERVER_UNAVAILABLE_ERROR;
+      if (iVar6 != 0x1f7) goto LAB_143711bef;
+      uVar8 = (**(code **)(pbVar1->_padding_ + 0x70))(pbVar1);
+      bVar7 = BD_LOGIN_QUEUE_SERVER_UNAVAILABLE_ERROR;
     }
-    bVar8 = bdLoginQueueUtils::mapHTTPWrapperInternalErrorCode(bVar8,uVar9);
+    bVar7 = bdLoginQueueUtils::mapHTTPWrapperInternalErrorCode(bVar7,uVar8);
   }
 LAB_143711c80:
-  *(bdLobbyErrorCode *)(this->_padding_ + 0xab5c) = bVar8;
-  pcVar1 = this->m_queueStatusMessage;
-  bdSnprintf(pcVar1,0x400,"Login Queue task failed with HTTP code [%u],  Task Error Code [%u]");
+  *(bdLobbyErrorCode *)(this->_padding_ + 0xab5c) = bVar7;
+  buf = this->m_queueStatusMessage;
+  bdSnprintf(buf,0x400,"Login Queue task failed with HTTP code [%u],  Task Error Code [%u]");
   bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskpollqueue.cpp"
-               ,"bdLoginTaskPollQueue::processLoginQueueReply",0x11f,pcVar1);
-  if (iVar6 == 0x193) {
+               ,"bdLoginTaskPollQueue::processLoginQueueReply",0x11f,buf);
+  if (iVar5 == 0x193) {
     local_138[0] = CRITICAL;
-    updatePollQueueStatus(this,pcVar1,local_138);
+    updatePollQueueStatus(this,buf,local_138);
   }
   else {
     local_138[0] = FAILED;
-    updatePollQueueStatus(this,pcVar1,local_138);
+    updatePollQueueStatus(this,buf,local_138);
   }
   return;
 }
@@ -722,10 +723,10 @@ bool __thiscall bdLoginTaskPollQueue::pollStatusUpdated(bdLoginTaskPollQueue *th
 
 // 1437127E0  setPollStatusUpdated  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdlogintask/bdlogintaskpollqueue.cpp:391)
 
-void __thiscall bdLoginTaskPollQueue::setPollStatusUpdated(bdLoginTaskPollQueue *this,bool param_1)
+void __thiscall bdLoginTaskPollQueue::setPollStatusUpdated(bdLoginTaskPollQueue *this,bool updated)
 
 {
-  this->m_pollStatusUpdated = param_1;
+  this->m_pollStatusUpdated = updated;
   return;
 }
 
@@ -752,16 +753,16 @@ PollQueueState __thiscall bdLoginTaskPollQueue::getTaskCode(bdLoginTaskPollQueue
 
 void __thiscall
 bdLoginTaskPollQueue::updatePollQueueStatus
-          (bdLoginTaskPollQueue *this,char *param_1,PollQueueState *param_2)
+          (bdLoginTaskPollQueue *this,char *messageInfo,PollQueueState *code)
 
 {
-  bdHandleAssert(param_1 != (char *)0x0,"(messageInfo != BD_NULL)",
+  bdHandleAssert(messageInfo != (char *)0x0,"(messageInfo != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskpollqueue.cpp"
                  ,"bdLoginTaskPollQueue::updatePollQueueStatus",0x197,
                  "Must provide valid message to update auth task status!");
-  this->m_queueStatus = *param_2;
-  bdStrlcpy(this->m_queueStatusMessage,param_1,0x400);
-  if ((*param_2 - FAILED & 0xfffffffd) == 0) {
+  this->m_queueStatus = *code;
+  bdStrlcpy(this->m_queueStatusMessage,messageInfo,0x400);
+  if ((*code - FAILED & 0xfffffffd) == 0) {
     bdStopwatch::getElapsedTimeInSeconds((bdStopwatch *)&this->_padding_);
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskpollqueue.cpp"

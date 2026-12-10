@@ -93,28 +93,28 @@ void __thiscall SvGameGlobals::InitConfigStrings(SvGameGlobals *this)
 void __thiscall SvGameGlobals::ClearConfigStrings(SvGameGlobals *this)
 
 {
-  scr_string_t sVar1;
-  scr_string_t *psVar2;
-  longlong lVar3;
-  int iVar4;
+  scr_string_t stringValue;
+  scr_string_t *psVar1;
+  longlong lVar2;
+  int iVar3;
   
   if (scr_const._ != 0) {
-    iVar4 = 0;
+    iVar3 = 0;
     if (0 < this->m_configstringsCount) {
-      lVar3 = 0;
+      lVar2 = 0;
       do {
-        psVar2 = this->configstrings;
-        sVar1 = *(scr_string_t *)(lVar3 + (longlong)psVar2);
-        if (sVar1 != 0) {
-          if (sVar1 != scr_const._) {
-            SL_RemoveRefToString(sVar1);
-            psVar2 = this->configstrings;
+        psVar1 = this->configstrings;
+        stringValue = *(scr_string_t *)(lVar2 + (longlong)psVar1);
+        if (stringValue != 0) {
+          if (stringValue != scr_const._) {
+            SL_RemoveRefToString(stringValue);
+            psVar1 = this->configstrings;
           }
-          *(undefined4 *)(lVar3 + (longlong)psVar2) = 0;
+          *(undefined4 *)(lVar2 + (longlong)psVar1) = 0;
         }
-        iVar4 = iVar4 + 1;
-        lVar3 = lVar3 + 4;
-      } while (iVar4 < this->m_configstringsCount);
+        iVar3 = iVar3 + 1;
+        lVar2 = lVar2 + 4;
+      } while (iVar3 < this->m_configstringsCount);
     }
     this->emptyConfigString = 0;
     return;
@@ -243,7 +243,7 @@ int __cdecl SV_Main_InServerFrame(void)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
-void __cdecl SV_Main_RestrictServerAllowedDvarFlags(bool param_1)
+void __cdecl SV_Main_RestrictServerAllowedDvarFlags(bool isFrontendServer)
 
 {
   bool bVar1;
@@ -265,7 +265,7 @@ void __cdecl SV_Main_RestrictServerAllowedDvarFlags(bool param_1)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
-void __cdecl SV_Main_RestrictClientAllowedDvarFlags(bool param_1)
+void __cdecl SV_Main_RestrictClientAllowedDvarFlags(bool isFrontendServer)
 
 {
   longlong lVar1;
@@ -278,7 +278,7 @@ void __cdecl SV_Main_RestrictClientAllowedDvarFlags(bool param_1)
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   lVar1 = *(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8);
-  if (param_1) {
+  if (isFrontendServer) {
     *(undefined4 *)(lVar1 + 0x41c) = 0xffffffff;
     return;
   }
@@ -309,7 +309,7 @@ int __cdecl SV_Main_GetServerThreadOwnsGame(void)
 // 1415BD0A0  SV_GameMode_CheckForActivation  (server/sv_main.cpp:176)
 // global ms_applicationActive 14e91af31 HighGlobal bool (1)
 
-bool __cdecl SV_GameMode_CheckForActivation(void *param_1)
+bool __cdecl SV_GameMode_CheckForActivation(void *__formal)
 
 {
   GameModeType GVar1;
@@ -329,53 +329,53 @@ bool __cdecl SV_GameMode_CheckForActivation(void *param_1)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global ms_applicationActive 14e91af31 HighGlobal bool (1)
 
-void __cdecl SV_ServerThreadCommon(uint param_1)
+void __cdecl SV_ServerThreadCommon(uint threadContext)
 
 {
   longlong lVar1;
   bool bVar2;
   GameModeType GVar3;
-  uint uVar4;
-  int iVar5;
-  void *pvVar6;
+  uint threadId;
+  int iVar4;
+  void *pvVar5;
+  SvGameModeApplication *pSVar6;
   SvGameModeApplication *pSVar7;
-  SvGameModeApplication *pSVar8;
-  int *piVar9;
-  ulonglong uVar10;
+  int *piVar8;
+  ulonglong uVar9;
   undefined1 auStackY_78 [32];
   
-  if (param_1 != 5) {
+  if (threadContext != 5) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_main.cpp",0xee,
                        ASSERT_TYPE_ASSERT,"( threadContext ) == ( THREAD_CONTEXT_SERVER )",
                        "%s == %s\n\t%i, %i");
   }
-  uVar4 = Physics_GetServerThreadId();
-  Physics_OnThreadInit(uVar4);
+  threadId = Physics_GetServerThreadId();
+  Physics_OnThreadInit(threadId);
   while( true ) {
-    pvVar6 = Sys_GetValue(2);
-    iVar5 = _setjmp(pvVar6,auStackY_78);
-    if (iVar5 == 0) break;
+    pvVar5 = Sys_GetValue(2);
+    iVar4 = _setjmp(pvVar5,auStackY_78);
+    if (iVar4 == 0) break;
     Profile_Recover(1);
     SV_Demo_HandleComError();
     bVar2 = SvGameModeApplication::HasActiveServerApplication();
     if (bVar2) {
-      pSVar7 = SvGameModeApplication::GetActiveServerApplication();
-      (**(code **)(pSVar7->_padding_ + 0x30))(pSVar7);
+      pSVar6 = SvGameModeApplication::GetActiveServerApplication();
+      (**(code **)(pSVar6->_padding_ + 0x30))(pSVar6);
     }
   }
-  pvVar6 = Sys_GetValue(0);
-  if ((*(int *)((longlong)pvVar6 + 0x8b48) != 0) &&
-     (*(ulonglong *)((longlong)pvVar6 + 0x828) <
+  pvVar5 = Sys_GetValue(0);
+  if ((*(int *)((longlong)pvVar5 + 0x8b48) != 0) &&
+     (*(ulonglong *)((longlong)pvVar5 + 0x828) <
       *(ulonglong *)
-       ((longlong)pvVar6 + ((longlong)*(int *)((longlong)pvVar6 + 0x8b48) + 0x894) * 0x10))) {
+       ((longlong)pvVar5 + ((longlong)*(int *)((longlong)pvVar5 + 0x8b48) + 0x894) * 0x10))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0xbd,
                        ASSERT_TYPE_ASSERT,
                        "(prof_stack->prof_guardpos == 0 || prof_stack->prof_guardstack[prof_stack->prof_guardpos - 1].ppStack <= prof_stack->prof_ppStack)"
                        ,"%s");
   }
-  if (0x1f < *(uint *)((longlong)pvVar6 + 0x8b48)) {
+  if (0x1f < *(uint *)((longlong)pvVar5 + 0x8b48)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0xbe,
                        ASSERT_TYPE_ASSERT,
@@ -384,28 +384,28 @@ void __cdecl SV_ServerThreadCommon(uint param_1)
                        "prof_stack->prof_guardpos doesn\'t index ARRAY_COUNT( prof_stack->prof_guardstack )\n\t%i not in [0, %i)"
                       );
   }
-  iVar5 = 0;
-  if (0 < *(int *)((longlong)pvVar6 + 0x8b48)) {
-    piVar9 = (int *)((longlong)pvVar6 + 0x8948);
+  iVar4 = 0;
+  if (0 < *(int *)((longlong)pvVar5 + 0x8b48)) {
+    piVar8 = (int *)((longlong)pvVar5 + 0x8948);
     do {
-      if (*piVar9 == 1) {
+      if (*piVar8 == 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0xc3,
                            ASSERT_TYPE_ASSERT,"(prof_stack->prof_guardstack[i].id != id)","%s");
       }
-      iVar5 = iVar5 + 1;
-      piVar9 = piVar9 + 4;
-    } while (iVar5 < *(int *)((longlong)pvVar6 + 0x8b48));
+      iVar4 = iVar4 + 1;
+      piVar8 = piVar8 + 4;
+    } while (iVar4 < *(int *)((longlong)pvVar5 + 0x8b48));
   }
-  if ((longlong)pvVar6 + 0x28U <= *(ulonglong *)((longlong)pvVar6 + 0x828)) {
-    uVar10 = (ulonglong)_tls_index;
+  if ((longlong)pvVar5 + 0x28U <= *(ulonglong *)((longlong)pvVar5 + 0x828)) {
+    uVar9 = (ulonglong)_tls_index;
     *(undefined4 *)
-     ((longlong)pvVar6 + (longlong)*(int *)((longlong)pvVar6 + 0x8b48) * 0x10 + 0x8948) = 1;
+     ((longlong)pvVar5 + (longlong)*(int *)((longlong)pvVar5 + 0x8b48) * 0x10 + 0x8948) = 1;
     *(undefined8 *)
-     ((longlong)pvVar6 + ((longlong)*(int *)((longlong)pvVar6 + 0x8b48) + 0x895) * 0x10) =
-         *(undefined8 *)((longlong)pvVar6 + 0x828);
-    *(int *)((longlong)pvVar6 + 0x8b48) = *(int *)((longlong)pvVar6 + 0x8b48) + 1;
-    *(undefined8 *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar10 * 8) + 0x110) = 0;
+     ((longlong)pvVar5 + ((longlong)*(int *)((longlong)pvVar5 + 0x8b48) + 0x895) * 0x10) =
+         *(undefined8 *)((longlong)pvVar5 + 0x828);
+    *(int *)((longlong)pvVar5 + 0x8b48) = *(int *)((longlong)pvVar5 + 0x8b48) + 1;
+    *(undefined8 *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar9 * 8) + 0x110) = 0;
     Sys_InitServerEvents();
     bVar2 = Sys_IsServerThread();
     while (!bVar2) {
@@ -413,7 +413,7 @@ void __cdecl SV_ServerThreadCommon(uint param_1)
       bVar2 = Sys_IsServerThread();
     }
     SV_Main_RestrictServerAllowedDvarFlags(false);
-    *(undefined4 *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar10 * 8) + 0x418) = 0;
+    *(undefined4 *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar9 * 8) + 0x418) = 0;
     Sys_ServerCompleted();
     while( true ) {
       if ((SvGameModeApplication::ms_applicationActive == false) ||
@@ -434,17 +434,17 @@ void __cdecl SV_ServerThreadCommon(uint param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_main.cpp",0x82,
                            ASSERT_TYPE_ASSERT,"(Sys_IsServerThread())","%s");
       }
-      lVar1 = *(longlong *)((longlong)ThreadLocalStoragePointer + uVar10 * 8);
+      lVar1 = *(longlong *)((longlong)ThreadLocalStoragePointer + uVar9 * 8);
       *(undefined4 *)(lVar1 + 0x41c) = 0xffffedff;
       *(undefined4 *)(lVar1 + 0x418) = 0;
       bVar2 = SvGameModeApplication::HasActiveServerApplication();
       if (!bVar2) {
         SvGameModeApplication::AllocateServerApplication();
       }
+      pSVar6 = SvGameModeApplication::GetActiveServerApplication();
+      (**(code **)(pSVar6->_padding_ + 0x20))(pSVar6);
       pSVar7 = SvGameModeApplication::GetActiveServerApplication();
-      (**(code **)(pSVar7->_padding_ + 0x20))(pSVar7);
-      pSVar8 = SvGameModeApplication::GetActiveServerApplication();
-      if (pSVar8 != pSVar7) break;
+      if (pSVar7 != pSVar6) break;
       SvGameModeApplication::FreeServerApplication();
     }
                     /* WARNING: Subroutine does not return */
@@ -501,49 +501,49 @@ void __cdecl SV_Main_InitServerThread(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_Main_UpdateConstConfigString(uint param_1,char *param_2)
+void __cdecl SV_Main_UpdateConstConfigString(uint index,char *val)
 
 {
   bool bVar1;
   scr_string_t sVar2;
   SvGameGlobals *pSVar3;
   longlong lVar4;
-  ulonglong uVar6;
+  ulonglong len;
   longlong lVar5;
   
   pSVar3 = SvGameGlobals::GetSvGameGlobalsCommon();
-  if ((uint)pSVar3->m_configstringsCount <= param_1) {
+  if ((uint)pSVar3->m_configstringsCount <= index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_main.cpp",0x12e,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( sv->m_configstringsCount )",
                        "index doesn\'t index sv->m_configstringsCount\n\t%i not in [0, %i)");
   }
-  if (pSVar3->configstrings[param_1] == 0) {
+  if (pSVar3->configstrings[index] == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_main.cpp",0x12f,
                        ASSERT_TYPE_ASSERT,
                        "( sv->configstrings[index] != ( static_cast< scr_string_t >( 0 ) ) )","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (val == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_main.cpp",0x130,
                        ASSERT_TYPE_ASSERT,"( val )","%s");
   }
-  if (pSVar3->configstrings[param_1] != scr_const._) {
-    SL_RemoveRefToString(pSVar3->configstrings[param_1]);
+  if (pSVar3->configstrings[index] != scr_const._) {
+    SL_RemoveRefToString(pSVar3->configstrings[index]);
   }
-  if (*param_2 == '\0') {
-    pSVar3->configstrings[param_1] = scr_const._;
+  if (*val == '\0') {
+    pSVar3->configstrings[index] = scr_const._;
   }
   else {
     lVar4 = -1;
     do {
       lVar5 = lVar4;
       lVar4 = lVar5 + 1;
-    } while (param_2[lVar4] != '\0');
-    uVar6 = lVar5 + 2;
-    if (0x3f8 < uVar6) {
+    } while (val[lVar4] != '\0');
+    len = lVar5 + 2;
+    if (0x3f8 < len) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1440bbb58);
     }
     bVar1 = BgDynamicLimits::IsValidGameMode();
@@ -553,13 +553,13 @@ void __cdecl SV_Main_UpdateConstConfigString(uint param_1,char *param_2)
                          ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                          "%s\n\tAccessing BgDynamicLimits during invalid game mode");
     }
-    if (param_1 < BgDynamicLimits::ms_data.m_caseSensitiveConfigStrings) {
-      sVar2 = SL_GetLowercaseStringOfSize(param_2,0,uVar6,0x14);
+    if (index < BgDynamicLimits::ms_data.m_caseSensitiveConfigStrings) {
+      sVar2 = SL_GetLowercaseStringOfSize(val,0,len,0x14);
     }
     else {
-      sVar2 = SL_GetStringOfSize(param_2,0,uVar6,0x14);
+      sVar2 = SL_GetStringOfSize(val,0,len,0x14);
     }
-    pSVar3->configstrings[param_1] = sVar2;
+    pSVar3->configstrings[index] = sVar2;
   }
   return;
 }
@@ -586,7 +586,7 @@ void __cdecl SV_Main_UpdateConstConfigString(uint param_1,char *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_SetConfigstring(uint param_1,char *param_2)
+void __cdecl SV_SetConfigstring(uint index,char *val)
 
 {
   char *pcVar1;
@@ -596,10 +596,10 @@ void __cdecl SV_SetConfigstring(uint param_1,char *param_2)
   SvGameGlobals *pSVar5;
   char *pcVar6;
   SvGameGlobals *pSVar7;
-  char *pcVar8;
+  char *str;
+  longlong lVar8;
+  ulonglong len;
   longlong lVar9;
-  ulonglong uVar10;
-  longlong lVar11;
   undefined1 auStackY_488 [32];
   char local_448 [1024];
   ulonglong local_48;
@@ -612,24 +612,24 @@ void __cdecl SV_SetConfigstring(uint param_1,char *param_2)
                        ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                        "%s\n\tAccessing BgDynamicLimits during invalid game mode");
   }
-  if (BgDynamicLimits::ms_data.m_maxConfigStrings <= param_1) {
+  if (BgDynamicLimits::ms_data.m_maxConfigStrings <= index) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1440bbba0);
   }
   pSVar5 = SvGameGlobals::GetSvGameGlobalsCommon();
-  if (pSVar5->configstrings[param_1] == 0) {
-    if (param_2 != (char *)0x0) {
+  if (pSVar5->configstrings[index] == 0) {
+    if (val != (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_main.cpp",0x15e,
                          ASSERT_TYPE_ASSERT,"(!val)","%s");
     }
   }
   else {
-    pcVar8 = "";
-    if (param_2 != (char *)0x0) {
-      pcVar8 = param_2;
+    str = "";
+    if (val != (char *)0x0) {
+      str = val;
     }
-    pcVar6 = SL_ConvertToString(pSVar5->configstrings[param_1]);
-    if (pcVar8 == (char *)0x0) {
+    pcVar6 = SL_ConvertToString(pSVar5->configstrings[index]);
+    if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                          ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -639,50 +639,50 @@ void __cdecl SV_SetConfigstring(uint param_1,char *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar11 = (longlong)pcVar8 - (longlong)pcVar6;
-    lVar9 = 0x7fffffff;
+    lVar9 = (longlong)str - (longlong)pcVar6;
+    lVar8 = 0x7fffffff;
     do {
-      pcVar1 = pcVar6 + lVar11;
+      pcVar1 = pcVar6 + lVar9;
       cVar2 = *pcVar6;
       pcVar6 = pcVar6 + 1;
-      if (lVar9 == 0) {
+      if (lVar8 == 0) {
         return;
       }
       if (*pcVar1 != cVar2) {
         pSVar7 = SvGameGlobals::GetSvGameGlobalsCommon();
-        if ((uint)pSVar7->m_configstringsCount <= param_1) {
+        if ((uint)pSVar7->m_configstringsCount <= index) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_main.cpp",0x12e,
                              ASSERT_TYPE_ASSERT,
                              "(unsigned)( index ) < (unsigned)( sv->m_configstringsCount )",
                              "index doesn\'t index sv->m_configstringsCount\n\t%i not in [0, %i)");
         }
-        if (pSVar7->configstrings[param_1] == 0) {
+        if (pSVar7->configstrings[index] == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_main.cpp",0x12f,
                              ASSERT_TYPE_ASSERT,
                              "( sv->configstrings[index] != ( static_cast< scr_string_t >( 0 ) ) )",
                              "%s");
         }
-        if (pcVar8 == (char *)0x0) {
+        if (str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_main.cpp",0x130,
                              ASSERT_TYPE_ASSERT,"( val )","%s");
         }
-        if (pSVar7->configstrings[param_1] != scr_const._) {
-          SL_RemoveRefToString(pSVar7->configstrings[param_1]);
+        if (pSVar7->configstrings[index] != scr_const._) {
+          SL_RemoveRefToString(pSVar7->configstrings[index]);
         }
-        if (*pcVar8 == '\0') {
-          pSVar7->configstrings[param_1] = scr_const._;
+        if (*str == '\0') {
+          pSVar7->configstrings[index] = scr_const._;
         }
         else {
-          lVar9 = -1;
+          lVar8 = -1;
           do {
-            lVar11 = lVar9;
-            lVar9 = lVar11 + 1;
-          } while (pcVar8[lVar9] != '\0');
-          uVar10 = lVar11 + 2;
-          if (0x3f8 < uVar10) {
+            lVar9 = lVar8;
+            lVar8 = lVar9 + 1;
+          } while (str[lVar8] != '\0');
+          len = lVar9 + 2;
+          if (0x3f8 < len) {
             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1440bbb58);
           }
           bVar3 = BgDynamicLimits::IsValidGameMode();
@@ -692,25 +692,25 @@ void __cdecl SV_SetConfigstring(uint param_1,char *param_2)
                                0x77,ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                                "%s\n\tAccessing BgDynamicLimits during invalid game mode");
           }
-          if (param_1 < BgDynamicLimits::ms_data.m_caseSensitiveConfigStrings) {
-            sVar4 = SL_GetLowercaseStringOfSize(pcVar8,0,uVar10,0x14);
+          if (index < BgDynamicLimits::ms_data.m_caseSensitiveConfigStrings) {
+            sVar4 = SL_GetLowercaseStringOfSize(str,0,len,0x14);
           }
           else {
-            sVar4 = SL_GetStringOfSize(pcVar8,0,uVar10,0x14);
+            sVar4 = SL_GetStringOfSize(str,0,len,0x14);
           }
-          pSVar7->configstrings[param_1] = sVar4;
+          pSVar7->configstrings[index] = sVar4;
         }
         bVar3 = SV_Loaded();
         if ((!bVar3) && (pSVar5->restarting == 0)) {
           return;
         }
         Com_sprintf(local_448,0x400,"%i");
-        lVar9 = -1;
+        lVar8 = -1;
         do {
-          lVar11 = lVar9;
-          lVar9 = lVar11 + 1;
-        } while (local_448[lVar11 + 1] != '\0');
-        if (lVar11 + 5U < 9) {
+          lVar9 = lVar8;
+          lVar8 = lVar9 + 1;
+        } while (local_448[lVar9 + 1] != '\0');
+        if (lVar9 + 5U < 9) {
           Com_sprintf(local_448,0x400,"%c %i %s");
           SV_Game_BroadcastServerCommand(SV_CMD_RELIABLE,local_448);
           return;
@@ -720,7 +720,7 @@ void __cdecl SV_SetConfigstring(uint param_1,char *param_2)
                            ASSERT_TYPE_ASSERT,"( ( overhead <= MAX_CONFIG_STRING_OVERHEAD ) )",
                            "%s\n\t( index ) = %i");
       }
-      lVar9 = lVar9 + -1;
+      lVar8 = lVar8 + -1;
     } while (*pcVar1 != '\0');
   }
   return;
@@ -745,7 +745,7 @@ void __cdecl SV_SetConfigstring(uint param_1,char *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-scr_string_t __cdecl SV_GetConfigstringConst(uint param_1)
+scr_string_t __cdecl SV_GetConfigstringConst(uint index)
 
 {
   bool bVar1;
@@ -758,7 +758,7 @@ scr_string_t __cdecl SV_GetConfigstringConst(uint param_1)
                        ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                        "%s\n\tAccessing BgDynamicLimits during invalid game mode");
   }
-  if (BgDynamicLimits::ms_data.m_maxConfigStrings <= param_1) {
+  if (BgDynamicLimits::ms_data.m_maxConfigStrings <= index) {
     bVar1 = BgDynamicLimits::IsValidGameMode();
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -774,13 +774,13 @@ scr_string_t __cdecl SV_GetConfigstringConst(uint param_1)
                       );
   }
   pSVar2 = SvGameGlobals::GetSvGameGlobalsCommon();
-  if (pSVar2->configstrings[param_1] == 0) {
+  if (pSVar2->configstrings[index] == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_main.cpp",0x185,
                        ASSERT_TYPE_ASSERT,
                        "( sv->configstrings[index] != ( static_cast< scr_string_t >( 0 ) ) )","%s");
   }
-  return pSVar2->configstrings[param_1];
+  return pSVar2->configstrings[index];
 }
 
 
@@ -802,14 +802,14 @@ scr_string_t __cdecl SV_GetConfigstringConst(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl SV_GetConfigstring(uint param_1,char *param_2,int param_3)
+void __cdecl SV_GetConfigstring(uint index,char *buffer,int bufferSize)
 
 {
   bool bVar1;
   SvGameGlobals *pSVar2;
-  char *pcVar3;
+  char *src;
   
-  if (param_3 < 1) {
+  if (bufferSize < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_main.cpp",0x18c,
                        ASSERT_TYPE_ASSERT,"( ( bufferSize > 0 ) )","( bufferSize ) = %i");
@@ -821,7 +821,7 @@ void __cdecl SV_GetConfigstring(uint param_1,char *param_2,int param_3)
                        ASSERT_TYPE_ASSERT,"(IsValidGameMode())",
                        "%s\n\tAccessing BgDynamicLimits during invalid game mode");
   }
-  if (BgDynamicLimits::ms_data.m_maxConfigStrings <= param_1) {
+  if (BgDynamicLimits::ms_data.m_maxConfigStrings <= index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_main.cpp",0x18d,
                        ASSERT_TYPE_ASSERT,
@@ -829,21 +829,21 @@ void __cdecl SV_GetConfigstring(uint param_1,char *param_2,int param_3)
                        "( index ) = %i");
   }
   pSVar2 = SvGameGlobals::GetSvGameGlobalsCommon();
-  if (pSVar2->configstrings[param_1] == 0) {
+  if (pSVar2->configstrings[index] == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server\\sv_main.cpp",0x191,
                        ASSERT_TYPE_ASSERT,
                        "(sv->configstrings[index] != ( static_cast< scr_string_t >( 0 ) ))","%s");
   }
-  pcVar3 = SL_ConvertToString(pSVar2->configstrings[param_1]);
-  Core_strcpy(param_2,(longlong)param_3,pcVar3);
+  src = SL_ConvertToString(pSVar2->configstrings[index]);
+  Core_strcpy(buffer,(longlong)bufferSize,src);
   return;
 }
 
 
 // 1415BD060  SV_ClientFrameRateFix  (server/sv_main.cpp:409)
 
-int __cdecl SV_ClientFrameRateFix(int param_1)
+int __cdecl SV_ClientFrameRateFix(int msec_base)
 
 {
   code *UNRECOVERED_JUMPTABLE;
@@ -857,9 +857,9 @@ int __cdecl SV_ClientFrameRateFix(int param_1)
     UNRECOVERED_JUMPTABLE = *(code **)(pSVar3->_padding_ + 0x58);
                     /* WARNING: Could not recover jumptable at 0x0001415bd087. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    iVar2 = (*UNRECOVERED_JUMPTABLE)(pSVar3,param_1,UNRECOVERED_JUMPTABLE);
+    iVar2 = (*UNRECOVERED_JUMPTABLE)(pSVar3,msec_base,UNRECOVERED_JUMPTABLE);
     return iVar2;
   }
-  return param_1;
+  return msec_base;
 }
 

@@ -4,13 +4,13 @@
 
 bdClansRemoveProposalsRequest * __thiscall
 bdClansRemoveProposalsRequest::bdClansRemoveProposalsRequest
-          (bdClansRemoveProposalsRequest *this,bdArray<bdClansRemovedMembershipProposal> *param_1)
+          (bdClansRemoveProposalsRequest *this,bdArray<bdClansRemovedMembershipProposal> *proposals)
 
 {
-  bdClansRemovedMembershipProposal *pbVar1;
+  bdClansRemovedMembershipProposal *dest;
   int in_R8D;
   
-  pbVar1 = (bdClansRemovedMembershipProposal *)0x0;
+  dest = (bdClansRemovedMembershipProposal *)0x0;
   if (in_R8D != 0) {
     *(undefined1 **)&this->field_0x8 = &_vbtable_;
     *(undefined ***)&this->field_0x20 = &bdReferencable::_vftable_;
@@ -20,14 +20,14 @@ bdClansRemoveProposalsRequest::bdClansRemoveProposalsRequest
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)) =
        &_vftable__for__bdReferencable__;
-  (this->m_proposals).m_capacity = param_1->m_capacity;
-  (this->m_proposals).m_size = param_1->m_size;
-  if (param_1->m_capacity != 0) {
-    pbVar1 = bdMemory::allocate((ulonglong)param_1->m_capacity * 0x110);
+  (this->m_proposals).m_capacity = proposals->m_capacity;
+  (this->m_proposals).m_size = proposals->m_size;
+  if (proposals->m_capacity != 0) {
+    dest = bdMemory::allocate((ulonglong)proposals->m_capacity * 0x110);
     bdArray<bdClansRemovedMembershipProposal>::copyConstructArrayArray
-              (&this->m_proposals,pbVar1,param_1->m_data,param_1->m_size);
+              (&this->m_proposals,dest,proposals->m_data,proposals->m_size);
   }
-  (this->m_proposals).m_data = pbVar1;
+  (this->m_proposals).m_data = dest;
   return this;
 }
 
@@ -36,10 +36,10 @@ bdClansRemoveProposalsRequest::bdClansRemoveProposalsRequest
 
 void __thiscall
 bdClansRemoveProposalsRequest::setProposals
-          (bdClansRemoveProposalsRequest *this,bdArray<bdClansRemovedMembershipProposal> *param_1)
+          (bdClansRemoveProposalsRequest *this,bdArray<bdClansRemovedMembershipProposal> *proposals)
 
 {
-  bdArray<bdClansRemovedMembershipProposal>::operator=(&this->m_proposals,param_1);
+  bdArray<bdClansRemovedMembershipProposal>::operator=(&this->m_proposals,proposals);
   return;
 }
 
@@ -48,7 +48,7 @@ bdClansRemoveProposalsRequest::setProposals
 
 bool __thiscall
 bdClansRemoveProposalsRequest::serialize
-          (bdClansRemoveProposalsRequest *this,bdStructBufferSerializer *param_1)
+          (bdClansRemoveProposalsRequest *this,bdStructBufferSerializer *serializer)
 
 {
   uint uVar1;
@@ -70,7 +70,7 @@ LAB_14367bf97:
                        ,"bdArray<class bdClansRemovedMembershipProposal>::operator []",0x70,
                        "bdArray<T>::operator[], rangecheck failed");
         bVar2 = bdStructBufferSerializer::writeObject
-                          (param_1,1,
+                          (serializer,1,
                            (bdStructBufferSerializable *)((this->m_proposals).m_data + uVar3));
         if (!bVar2) goto LAB_14367bf97;
         bVar2 = true;
@@ -86,8 +86,8 @@ LAB_14367bf97:
 
 bool __thiscall
 bdStructBufferSerializer::writeObjectArray<bdArray<bdClansRemovedMembershipProposal>_>
-          (bdStructBufferSerializer *this,uint param_1,uint param_2,
-          bdArray<bdClansRemovedMembershipProposal> *param_3)
+          (bdStructBufferSerializer *this,uint tag,uint numObjects,
+          bdArray<bdClansRemovedMembershipProposal> *objects)
 
 {
   bool bVar1;
@@ -95,23 +95,23 @@ bdStructBufferSerializer::writeObjectArray<bdArray<bdClansRemovedMembershipPropo
   
   uVar2 = 0;
   bVar1 = true;
-  if (param_2 != 0) {
+  if (numObjects != 0) {
     do {
       if (bVar1 == false) {
 LAB_14367b8d4:
         bVar1 = false;
       }
       else {
-        bdHandleAssert(uVar2 < param_3->m_size,"rangeCheck(i)",
+        bdHandleAssert(uVar2 < objects->m_size,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                        ,"bdArray<class bdClansRemovedMembershipProposal>::operator []",0x70,
                        "bdArray<T>::operator[], rangecheck failed");
-        bVar1 = writeObject(this,param_1,(bdStructBufferSerializable *)(param_3->m_data + uVar2));
+        bVar1 = writeObject(this,tag,(bdStructBufferSerializable *)(objects->m_data + uVar2));
         if (!bVar1) goto LAB_14367b8d4;
         bVar1 = true;
       }
       uVar2 = uVar2 + 1;
-    } while (uVar2 < param_2);
+    } while (uVar2 < numObjects);
   }
   return bVar1;
 }
@@ -121,7 +121,7 @@ LAB_14367b8d4:
 
 bool __thiscall
 bdClansRemoveProposalsRequest::deserialize
-          (bdClansRemoveProposalsRequest *this,bdStructBufferDeserializer *param_1)
+          (bdClansRemoveProposalsRequest *this,bdStructBufferDeserializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -136,83 +136,83 @@ bdClansRemoveProposalsRequest::deserialize
 void __thiscall
 bdArray<bdClansRemovedMembershipProposal>::operator=
           (bdArray<bdClansRemovedMembershipProposal> *this,
-          bdArray<bdClansRemovedMembershipProposal> *param_1)
+          bdArray<bdClansRemovedMembershipProposal> *a)
 
 {
   bdClansRemovedMembershipProposal *pbVar1;
   bdClansRemovedMembershipProposal *pbVar2;
+  uint n;
   uint uVar3;
   uint uVar4;
-  uint uVar5;
-  bdClansRemovedMembershipProposal *pbVar6;
+  bdClansRemovedMembershipProposal *pbVar5;
   
-  if (this != param_1) {
-    uVar4 = this->m_size;
-    uVar3 = param_1->m_size;
-    if (this->m_capacity < uVar3) {
-      destruct(this,this->m_data,uVar4);
+  if (this != a) {
+    uVar3 = this->m_size;
+    n = a->m_size;
+    if (this->m_capacity < n) {
+      destruct(this,this->m_data,uVar3);
       bdMemory::deallocate(this->m_data);
       this->m_data = (bdClansRemovedMembershipProposal *)0x0;
       this->m_capacity = 0;
       this->m_size = 0;
-      pbVar1 = uninitializedCopy(this,param_1);
+      pbVar1 = uninitializedCopy(this,a);
       this->m_data = pbVar1;
-      uVar4 = param_1->m_capacity;
-      this->m_size = uVar3;
-      this->m_capacity = uVar4;
+      uVar3 = a->m_capacity;
+      this->m_size = n;
+      this->m_capacity = uVar3;
       return;
     }
     pbVar1 = (bdClansRemovedMembershipProposal *)0x0;
-    if (uVar4 < uVar3) {
-      uVar5 = 0;
-      if (uVar4 != 0) {
+    if (uVar3 < n) {
+      uVar4 = 0;
+      if (uVar3 != 0) {
         do {
-          bdHandleAssert((uint)pbVar1 < param_1->m_size,"rangeCheck(i)",
+          bdHandleAssert((uint)pbVar1 < a->m_size,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<class bdClansRemovedMembershipProposal>::operator []",0x70,
                          "bdArray<T>::operator[], rangecheck failed");
           bdClansRemovedMembershipProposal::operator=
-                    (this->m_data + (longlong)pbVar1,param_1->m_data + (longlong)pbVar1);
-          uVar5 = this->m_size;
-          uVar4 = (uint)pbVar1 + 1;
-          pbVar1 = (bdClansRemovedMembershipProposal *)(ulonglong)uVar4;
-        } while (uVar4 < uVar5);
+                    (this->m_data + (longlong)pbVar1,a->m_data + (longlong)pbVar1);
+          uVar4 = this->m_size;
+          uVar3 = (uint)pbVar1 + 1;
+          pbVar1 = (bdClansRemovedMembershipProposal *)(ulonglong)uVar3;
+        } while (uVar3 < uVar4);
       }
-      copyConstructArrayArray(this,this->m_data + uVar5,param_1->m_data + uVar5,uVar3 - uVar5);
-      this->m_size = uVar3;
+      copyConstructArrayArray(this,this->m_data + uVar4,a->m_data + uVar4,n - uVar4);
+      this->m_size = n;
     }
     else {
       pbVar2 = pbVar1;
-      pbVar6 = pbVar1;
-      if (uVar3 != 0) {
+      pbVar5 = pbVar1;
+      if (n != 0) {
         do {
-          bdHandleAssert((uint)pbVar2 < param_1->m_size,"rangeCheck(i)",
+          bdHandleAssert((uint)pbVar2 < a->m_size,"rangeCheck(i)",
                          "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                          ,"bdArray<class bdClansRemovedMembershipProposal>::operator []",0x70,
                          "bdArray<T>::operator[], rangecheck failed");
           bdClansRemovedMembershipProposal::operator=
                     ((bdClansRemovedMembershipProposal *)
-                     (&pbVar6->field_0x0 + (longlong)this->m_data),
-                     (bdClansRemovedMembershipProposal *)
-                     (&pbVar6->field_0x0 + (longlong)param_1->m_data));
-          uVar4 = (uint)pbVar2 + 1;
-          pbVar2 = (bdClansRemovedMembershipProposal *)(ulonglong)uVar4;
-          pbVar6 = pbVar6 + 1;
-        } while (uVar4 < uVar3);
-        uVar4 = this->m_size;
+                     (&pbVar5->field_0x0 + (longlong)this->m_data),
+                     (bdClansRemovedMembershipProposal *)(&pbVar5->field_0x0 + (longlong)a->m_data))
+          ;
+          uVar3 = (uint)pbVar2 + 1;
+          pbVar2 = (bdClansRemovedMembershipProposal *)(ulonglong)uVar3;
+          pbVar5 = pbVar5 + 1;
+        } while (uVar3 < n);
+        uVar3 = this->m_size;
       }
-      destruct(this,this->m_data + uVar3,uVar4 - uVar3);
-      uVar4 = this->m_capacity;
-      this->m_size = uVar3;
-      if (uVar3 * 4 < uVar4) {
-        uVar4 = uVar4 - (uVar4 >> 1);
-        this->m_capacity = uVar4;
-        if (uVar4 != 0) {
-          pbVar1 = bdMemory::allocate((ulonglong)uVar4 * 0x110);
+      destruct(this,this->m_data + n,uVar3 - n);
+      uVar3 = this->m_capacity;
+      this->m_size = n;
+      if (n * 4 < uVar3) {
+        uVar3 = uVar3 - (uVar3 >> 1);
+        this->m_capacity = uVar3;
+        if (uVar3 != 0) {
+          pbVar1 = bdMemory::allocate((ulonglong)uVar3 * 0x110);
           copyConstructArrayArray(this,pbVar1,this->m_data,this->m_size);
-          uVar3 = this->m_size;
+          n = this->m_size;
         }
-        destruct(this,this->m_data,uVar3);
+        destruct(this,this->m_data,n);
         bdMemory::deallocate(this->m_data);
         this->m_data = pbVar1;
       }
@@ -227,15 +227,15 @@ bdArray<bdClansRemovedMembershipProposal>::operator=
 bdClansRemovedMembershipProposal * __thiscall
 bdArray<bdClansRemovedMembershipProposal>::uninitializedCopy
           (bdArray<bdClansRemovedMembershipProposal> *this,
-          bdArray<bdClansRemovedMembershipProposal> *param_1)
+          bdArray<bdClansRemovedMembershipProposal> *a)
 
 {
-  bdClansRemovedMembershipProposal *pbVar1;
+  bdClansRemovedMembershipProposal *dest;
   
-  if (param_1->m_capacity != 0) {
-    pbVar1 = bdMemory::allocate((ulonglong)param_1->m_capacity * 0x110);
-    copyConstructArrayArray(this,pbVar1,param_1->m_data,param_1->m_size);
-    return pbVar1;
+  if (a->m_capacity != 0) {
+    dest = bdMemory::allocate((ulonglong)a->m_capacity * 0x110);
+    copyConstructArrayArray(this,dest,a->m_data,a->m_size);
+    return dest;
   }
   return (bdClansRemovedMembershipProposal *)0x0;
 }
@@ -245,7 +245,7 @@ bdArray<bdClansRemovedMembershipProposal>::uninitializedCopy
 
 bdClansRemovedMembershipProposal * __thiscall
 bdClansRemovedMembershipProposal::operator=
-          (bdClansRemovedMembershipProposal *this,bdClansRemovedMembershipProposal *param_1)
+          (bdClansRemovedMembershipProposal *this,bdClansRemovedMembershipProposal *__that)
 
 {
   bdStructOptionalObject<bdStructUserDetails> *pbVar1;
@@ -253,34 +253,34 @@ bdClansRemovedMembershipProposal::operator=
   
   bdReferencable::operator=
             ((bdReferencable *)(&this->field_0x8 + *(int *)(*(longlong *)&this->field_0x8 + 4)),
-             (bdReferencable *)
-             (&param_1->field_0x8 + *(int *)(*(longlong *)&param_1->field_0x8 + 4)));
-  pbVar1 = &param_1->m_targetUser;
+             (bdReferencable *)(&__that->field_0x8 + *(int *)(*(longlong *)&__that->field_0x8 + 4)))
+  ;
+  pbVar1 = &__that->m_targetUser;
   pbVar2 = &this->m_targetUser;
   if (pbVar2 != pbVar1) {
     pbVar2->m_hasValue = pbVar1->m_hasValue;
     bdUserDetails::operator=
               ((bdUserDetails *)&(this->m_targetUser).m_value,
-               (bdUserDetails *)&(param_1->m_targetUser).m_value);
+               (bdUserDetails *)&(__that->m_targetUser).m_value);
     bdReferencable::operator=
               ((bdReferencable *)
                (&(pbVar2->m_value).field_0x88 +
                *(int *)(*(longlong *)&(this->m_targetUser).m_value.field_0x88 + 4)),
                (bdReferencable *)
                (&(pbVar1->m_value).field_0x88 +
-               *(int *)(*(longlong *)&(param_1->m_targetUser).m_value.field_0x88 + 4)));
+               *(int *)(*(longlong *)&(__that->m_targetUser).m_value.field_0x88 + 4)));
   }
   bdReferencable::operator=
             ((bdReferencable *)
              (&(this->m_group).field_0x8 + *(int *)(*(longlong *)&(this->m_group).field_0x8 + 4)),
              (bdReferencable *)
-             (&(param_1->m_group).field_0x8 +
-             *(int *)(*(longlong *)&(param_1->m_group).field_0x8 + 4)));
-  (this->m_group).m_kind = (param_1->m_group).m_kind;
-  (this->m_group).m_id = (param_1->m_group).m_id;
-  (this->m_group).m_rootKind = (param_1->m_group).m_rootKind;
-  (this->m_group).m_rootID = (param_1->m_group).m_rootID;
-  this->m_cooldown = param_1->m_cooldown;
+             (&(__that->m_group).field_0x8 + *(int *)(*(longlong *)&(__that->m_group).field_0x8 + 4)
+             ));
+  (this->m_group).m_kind = (__that->m_group).m_kind;
+  (this->m_group).m_id = (__that->m_group).m_id;
+  (this->m_group).m_rootKind = (__that->m_group).m_rootKind;
+  (this->m_group).m_rootID = (__that->m_group).m_rootID;
+  this->m_cooldown = __that->m_cooldown;
   return this;
 }
 

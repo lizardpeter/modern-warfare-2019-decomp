@@ -128,10 +128,10 @@ HavokPhysicsThreadPool::HavokPhysicsThreadPoolUsageData::HavokPhysicsThreadPoolU
 // 141BA58A0  setUsage  (physics/private/havok/havokphysicsthreadpool.cpp:68)
 
 void __thiscall
-HavokPhysicsThreadPool::setUsage(HavokPhysicsThreadPool *this,HavokPhysicsThreadPoolUsage param_1)
+HavokPhysicsThreadPool::setUsage(HavokPhysicsThreadPool *this,HavokPhysicsThreadPoolUsage usage)
 
 {
-  this->m_usage = param_1;
+  this->m_usage = usage;
   return;
 }
 
@@ -143,7 +143,7 @@ HavokPhysicsThreadPool::setUsage(HavokPhysicsThreadPool *this,HavokPhysicsThread
 
 void __thiscall
 HavokPhysicsThreadPool::startWorkerCommands
-          (HavokPhysicsThreadPool *this,Physics_WorldId param_1,int param_2)
+          (HavokPhysicsThreadPool *this,Physics_WorldId worldId,int numRequestedThreads)
 
 {
   long *plVar1;
@@ -168,12 +168,12 @@ HavokPhysicsThreadPool::startWorkerCommands
   this->m_usageData[(int)HVar2].m_stopwatch.m_ticks_at_start = uVar5;
   this->m_usageData[(int)HVar2].m_stopwatch.m_ticks_at_split = uVar5;
   iVar4 = (**(code **)(this->_padding_ + 0x48))(this);
-  if (iVar4 < param_2) {
-    param_2 = iVar4;
+  if (iVar4 < numRequestedThreads) {
+    numRequestedThreads = iVar4;
   }
   iVar4 = 0;
-  this->m_numThreadsUsed = param_2;
-  if (0 < param_2) {
+  this->m_numThreadsUsed = numRequestedThreads;
+  if (0 < numRequestedThreads) {
     plVar1 = &this->m_numThreadsInFlight;
     pfVar6 = &this->m_workerThreads[0].m_utilizationProportion;
     do {
@@ -188,7 +188,7 @@ HavokPhysicsThreadPool::startWorkerCommands
       *plVar1 = *plVar1 + 1;
       UNLOCK();
       *pfVar6 = 1.0;
-      local_res8 = param_1;
+      local_res8 = worldId;
       local_resc = iVar4;
       Sys_AddWorkerCmd(WRKCMD_PHYSICS_TASK,&local_res8);
       iVar4 = iVar4 + 1;
@@ -203,30 +203,30 @@ HavokPhysicsThreadPool::startWorkerCommands
 // global hkMonitorStream__m_instance 1564ac34c HighGlobal hkThreadLocalData<hkMonitorStream_*> (4)
 
 void __thiscall
-HavokPhysicsThreadPool::onWorkerCommandStart(HavokPhysicsThreadPool *this,int param_1)
+HavokPhysicsThreadPool::onWorkerCommandStart(HavokPhysicsThreadPool *this,int workerIndex)
 
 {
   undefined1 *puVar1;
   char *pcVar2;
   LPVOID pvVar3;
-  hkMemoryAllocator *phVar4;
-  uint uVar5;
+  hkMemoryAllocator *mem;
+  uint uVar4;
   
   EnterCriticalSection((LPCRITICAL_SECTION)&s_havokPhysics_PoolDebugCritSection);
   pvVar3 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
-  phVar4 = hkMemHeapAllocator();
-  uVar5 = *(uint *)&(this->m_streams).field_0x8;
-  if (uVar5 == (*(uint *)&(this->m_streams).field_0xc & 0x3fffffff)) {
-    hkArrayUtil::_reserveMore(phVar4,&this->m_streams,8);
-    uVar5 = *(uint *)&(this->m_streams).field_0x8;
+  mem = hkMemHeapAllocator();
+  uVar4 = *(uint *)&(this->m_streams).field_0x8;
+  if (uVar4 == (*(uint *)&(this->m_streams).field_0xc & 0x3fffffff)) {
+    hkArrayUtil::_reserveMore(mem,&this->m_streams,8);
+    uVar4 = *(uint *)&(this->m_streams).field_0x8;
   }
-  *(LPVOID *)(*(longlong *)&this->m_streams + (longlong)(int)uVar5 * 8) = pvVar3;
+  *(LPVOID *)(*(longlong *)&this->m_streams + (longlong)(int)uVar4 * 8) = pvVar3;
   puVar1 = &(this->m_streams).field_0x8;
   *(int *)puVar1 = *(int *)puVar1 + 1;
   pvVar3 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   pcVar2 = *(char **)((longlong)pvVar3 + 8);
-  this->m_workerThreads[param_1].m_monitorStreamBegin = pcVar2;
-  this->m_workerThreads[param_1].m_monitorStreamEnd = pcVar2;
+  this->m_workerThreads[workerIndex].m_monitorStreamBegin = pcVar2;
+  this->m_workerThreads[workerIndex].m_monitorStreamEnd = pcVar2;
                     /* WARNING: Could not recover jumptable at 0x000141ba5771. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   LeaveCriticalSection((LPCRITICAL_SECTION)&s_havokPhysics_PoolDebugCritSection);
@@ -239,7 +239,7 @@ HavokPhysicsThreadPool::onWorkerCommandStart(HavokPhysicsThreadPool *this,int pa
 
 void __thiscall
 HavokPhysicsThreadPool::onWorkerCommandEnd
-          (HavokPhysicsThreadPool *this,int param_1,float param_2,float param_3)
+          (HavokPhysicsThreadPool *this,int workerIndex,float timeTaken,float timeWaiting)
 
 {
   LPVOID pvVar1;
@@ -248,11 +248,11 @@ HavokPhysicsThreadPool::onWorkerCommandEnd
   
   pvVar1 = TlsGetValue(hkMonitorStream__m_instance.m_slotID);
   fVar3 = 1.0;
-  this->m_workerThreads[param_1].m_monitorStreamEnd = *(char **)((longlong)pvVar1 + 8);
-  if (0.0 < param_2) {
-    fVar3 = 1.0 - param_3 / param_2;
+  this->m_workerThreads[workerIndex].m_monitorStreamEnd = *(char **)((longlong)pvVar1 + 8);
+  if (0.0 < timeTaken) {
+    fVar3 = 1.0 - timeWaiting / timeTaken;
   }
-  this->m_workerThreads[param_1].m_utilizationProportion = fVar3;
+  this->m_workerThreads[workerIndex].m_utilizationProportion = fVar3;
   plVar2 = &this->m_numThreadsInFlight;
   if (((ulonglong)plVar2 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
@@ -273,7 +273,7 @@ HavokPhysicsThreadPool::onWorkerCommandEnd
 
 void __thiscall
 HavokPhysicsThreadPool::processJobQueue
-          (HavokPhysicsThreadPool *this,hkJobQueue *param_1,hkJobType param_2)
+          (HavokPhysicsThreadPool *this,hkJobQueue *jobQueue,hkJobType firstJobType)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -286,7 +286,7 @@ HavokPhysicsThreadPool::processJobQueue
 // 141BA5800  processTaskQueue  (physics/private/havok/havokphysicsthreadpool.cpp:157)
 
 void __thiscall
-HavokPhysicsThreadPool::processTaskQueue(HavokPhysicsThreadPool *this,hkDefaultTaskQueue *param_1)
+HavokPhysicsThreadPool::processTaskQueue(HavokPhysicsThreadPool *this,hkDefaultTaskQueue *taskQueue)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -340,13 +340,13 @@ void __thiscall HavokPhysicsThreadPool::waitForCompletion(HavokPhysicsThreadPool
 
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-bool __cdecl HavokPhysicsThreadPoolTimeoutFunc(void *param_1)
+bool __cdecl HavokPhysicsThreadPoolTimeoutFunc(void *taskQueuePtr)
 
 {
   bool bVar1;
   
-  if (param_1 != (void *)0x0) {
-    hkDefaultTaskQueue::wakeAllThreads(param_1);
+  if (taskQueuePtr != (void *)0x0) {
+    hkDefaultTaskQueue::wakeAllThreads(taskQueuePtr);
   }
   bVar1 = Sys_IsWorkerCmdOfTypeAvailableForProcess(WRKCMD_PHYSICS_TASK);
   return !bVar1;
@@ -358,7 +358,8 @@ bool __cdecl HavokPhysicsThreadPoolTimeoutFunc(void *param_1)
 // global g_checkServerThread 14fa5c804 HighGlobal bool (1)
 
 void __thiscall
-HavokPhysicsThreadPool::waitForCompletion(HavokPhysicsThreadPool *this,hkDefaultTaskQueue *param_1)
+HavokPhysicsThreadPool::waitForCompletion
+          (HavokPhysicsThreadPool *this,hkDefaultTaskQueue *taskQueue)
 
 {
   ulong64 *puVar1;
@@ -382,8 +383,8 @@ HavokPhysicsThreadPool::waitForCompletion(HavokPhysicsThreadPool *this,hkDefault
   iVar9 = Sys_Milliseconds();
   cVar7 = (**(code **)(this->_padding_ + 0x28))(this);
   while ((cVar7 != '\0' && (iVar10 = Sys_Milliseconds(), iVar10 < iVar9 + 0x14))) {
-    if (param_1 != (hkDefaultTaskQueue *)0x0) {
-      hkDefaultTaskQueue::wakeAllThreads(param_1);
+    if (taskQueue != (hkDefaultTaskQueue *)0x0) {
+      hkDefaultTaskQueue::wakeAllThreads(taskQueue);
     }
     cVar7 = (**(code **)(this->_padding_ + 0x28))(this);
   }
@@ -406,7 +407,7 @@ HavokPhysicsThreadPool::waitForCompletion(HavokPhysicsThreadPool *this,hkDefault
                         );
     }
     if ((pdVar6->current).enabled != false) {
-      Sys_ProcessWorkerCmdsWithTimeout(HavokPhysicsThreadPoolTimeoutFunc,param_1);
+      Sys_ProcessWorkerCmdsWithTimeout(HavokPhysicsThreadPoolTimeoutFunc,taskQueue);
     }
   }
   iVar9 = Sys_Milliseconds();
@@ -416,8 +417,8 @@ HavokPhysicsThreadPool::waitForCompletion(HavokPhysicsThreadPool *this,hkDefault
     if (iVar9 + 30000 < iVar10) {
       CrashReport_TriggerNow();
     }
-    if (param_1 != (hkDefaultTaskQueue *)0x0) {
-      hkDefaultTaskQueue::wakeAllThreads(param_1);
+    if (taskQueue != (hkDefaultTaskQueue *)0x0) {
+      hkDefaultTaskQueue::wakeAllThreads(taskQueue);
     }
     DVar11 = GetCurrentProcessorNumber();
     if (DVar11 == 1) {
@@ -593,7 +594,7 @@ int __thiscall HavokPhysicsThreadPool::getNumThreads(HavokPhysicsThreadPool *thi
 
 // 141BA5850  setNumThreads  (physics/private/havok/havokphysicsthreadpool.cpp:373)
 
-void __thiscall HavokPhysicsThreadPool::setNumThreads(HavokPhysicsThreadPool *this,int param_1)
+void __thiscall HavokPhysicsThreadPool::setNumThreads(HavokPhysicsThreadPool *this,int numThreads)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -607,37 +608,37 @@ void __thiscall HavokPhysicsThreadPool::setNumThreads(HavokPhysicsThreadPool *th
 
 void __thiscall
 HavokPhysicsThreadPool::appendTimerData
-          (HavokPhysicsThreadPool *this,hkArray<hkTimerData,hkContainerHeapAllocator> *param_1)
+          (HavokPhysicsThreadPool *this,hkArray<hkTimerData,hkContainerHeapAllocator> *timerDataOut)
 
 {
   char *pcVar1;
   int iVar2;
   uint uVar3;
-  hkMemoryAllocator *phVar4;
-  undefined8 *puVar5;
-  int iVar6;
-  char **ppcVar7;
+  hkMemoryAllocator *mem;
+  undefined8 *puVar4;
+  int iVar5;
+  char **ppcVar6;
   
-  iVar6 = 0;
+  iVar5 = 0;
   iVar2 = (**(code **)(this->_padding_ + 0x48))();
   if (0 < iVar2) {
-    ppcVar7 = &this->m_workerThreads[0].m_monitorStreamEnd;
+    ppcVar6 = &this->m_workerThreads[0].m_monitorStreamEnd;
     do {
-      phVar4 = hkMemHeapAllocator();
-      uVar3 = *(uint *)&param_1->field_0x8;
-      if (uVar3 == (*(uint *)&param_1->field_0xc & 0x3fffffff)) {
-        hkArrayUtil::_reserveMore(phVar4,param_1,0x10);
-        uVar3 = *(uint *)&param_1->field_0x8;
+      mem = hkMemHeapAllocator();
+      uVar3 = *(uint *)&timerDataOut->field_0x8;
+      if (uVar3 == (*(uint *)&timerDataOut->field_0xc & 0x3fffffff)) {
+        hkArrayUtil::_reserveMore(mem,timerDataOut,0x10);
+        uVar3 = *(uint *)&timerDataOut->field_0x8;
       }
-      iVar6 = iVar6 + 1;
-      puVar5 = (undefined8 *)((longlong)(int)uVar3 * 0x10 + *(longlong *)param_1);
-      *(uint *)&param_1->field_0x8 = uVar3 + 1;
-      *puVar5 = ((ThreadData *)(ppcVar7 + -1))->m_monitorStreamBegin;
-      pcVar1 = *ppcVar7;
-      ppcVar7 = ppcVar7 + 3;
-      puVar5[1] = pcVar1;
+      iVar5 = iVar5 + 1;
+      puVar4 = (undefined8 *)((longlong)(int)uVar3 * 0x10 + *(longlong *)timerDataOut);
+      *(uint *)&timerDataOut->field_0x8 = uVar3 + 1;
+      *puVar4 = ((ThreadData *)(ppcVar6 + -1))->m_monitorStreamBegin;
+      pcVar1 = *ppcVar6;
+      ppcVar6 = ppcVar6 + 3;
+      puVar4[1] = pcVar1;
       iVar2 = (**(code **)(this->_padding_ + 0x48))(this);
-    } while (iVar6 < iVar2);
+    } while (iVar5 < iVar2);
   }
   return;
 }
@@ -686,79 +687,79 @@ void __thiscall HavokPhysicsThreadPool::gcThreadMemoryOnNextCompletion(HavokPhys
 
 void __thiscall
 HavokPhysicsThreadPool::DrawDebug
-          (HavokPhysicsThreadPool *this,ScreenPlacement *param_1,float *param_2,float *param_3,
-          float param_4,float param_5)
+          (HavokPhysicsThreadPool *this,ScreenPlacement *scrPlace,float *x,float *y,float tabWidth,
+          float charHeight)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
-  float fVar3;
-  float fVar4;
-  float fVar5;
-  float fVar6;
-  float fVar7;
-  float fVar8;
+  float max;
+  float max_00;
+  float max_01;
+  float min;
+  float width;
+  float height;
   
   Physics_DrawDebugString
-            (param_1,*param_2,*param_3,"Thread Pool Data - Time:Green Usage:Red NumThreads:Blue",
-             &colorWhite,0,1,param_5,0);
-  *param_3 = param_5 + *param_3;
-  fVar1 = *param_2;
-  *param_2 = param_4 + fVar1;
+            (scrPlace,*x,*y,"Thread Pool Data - Time:Green Usage:Red NumThreads:Blue",&colorWhite,0,
+             1,charHeight,0);
+  *y = charHeight + *y;
+  fVar1 = *x;
+  *x = tabWidth + fVar1;
   Physics_DrawDebugString
-            (param_1,param_4 + fVar1,*param_3,"Client Auth Collide Job",&colorWhite,0,1,param_5,0);
-  fVar1 = *param_3;
-  fVar7 = 600.0;
-  fVar8 = 100.0;
-  *param_3 = param_5 + fVar1;
-  CG_DebugGraphs_DrawAxes(param_1,*param_2,param_5 + fVar1,600.0,100.0,&colorWhite);
-  fVar5 = 3.0;
-  fVar6 = 0.0;
+            (scrPlace,tabWidth + fVar1,*y,"Client Auth Collide Job",&colorWhite,0,1,charHeight,0);
+  fVar1 = *y;
+  width = 600.0;
+  height = 100.0;
+  *y = charHeight + fVar1;
+  CG_DebugGraphs_DrawAxes(scrPlace,*x,charHeight + fVar1,600.0,100.0,&colorWhite);
+  max_01 = 3.0;
+  min = 0.0;
   CG_DebugGraphs_DrawGraphData
-            (param_1,*param_2,*param_3,fVar7,fVar8,0.0,3.0,this->m_debugLastTimesMS[0],0x3c,
+            (scrPlace,*x,*y,width,height,0.0,3.0,this->m_debugLastTimesMS[0],0x3c,
              this->m_debugDataHead[0],&colorGreen);
-  fVar3 = 1.0;
+  max = 1.0;
   CG_DebugGraphs_DrawGraphData
-            (param_1,*param_2,*param_3,fVar7,fVar8,fVar6,1.0,this->m_debugHelperUtilizations[0],0x3c
-             ,this->m_debugDataHead[0],&colorRed);
+            (scrPlace,*x,*y,width,height,min,1.0,this->m_debugHelperUtilizations[0],0x3c,
+             this->m_debugDataHead[0],&colorRed);
   auVar2 = vpminsd_avx(ZEXT416(3),ZEXT416(3));
-  fVar4 = (float)auVar2._0_4_;
+  max_00 = (float)auVar2._0_4_;
   CG_DebugGraphs_DrawGraphData
-            (param_1,*param_2,*param_3,fVar7,fVar8,fVar6,fVar4,this->m_debugNumThreads[0],0x3c,
+            (scrPlace,*x,*y,width,height,min,max_00,this->m_debugNumThreads[0],0x3c,
              this->m_debugDataHead[0],&colorBlue);
-  fVar1 = *param_3;
-  *param_3 = fVar8 + fVar1;
+  fVar1 = *y;
+  *y = height + fVar1;
   Physics_DrawDebugString
-            (param_1,*param_2,fVar8 + fVar1,"Client Auth Solve Job",&colorWhite,0,1,param_5,0);
-  fVar1 = *param_3;
-  *param_3 = param_5 + fVar1;
-  CG_DebugGraphs_DrawAxes(param_1,*param_2,param_5 + fVar1,fVar7,fVar8,&colorWhite);
+            (scrPlace,*x,height + fVar1,"Client Auth Solve Job",&colorWhite,0,1,charHeight,0);
+  fVar1 = *y;
+  *y = charHeight + fVar1;
+  CG_DebugGraphs_DrawAxes(scrPlace,*x,charHeight + fVar1,width,height,&colorWhite);
   CG_DebugGraphs_DrawGraphData
-            (param_1,*param_2,*param_3,fVar7,fVar8,fVar6,fVar5,this->m_debugLastTimesMS[1],0x3c,
+            (scrPlace,*x,*y,width,height,min,max_01,this->m_debugLastTimesMS[1],0x3c,
              this->m_debugDataHead[1],&colorGreen);
   CG_DebugGraphs_DrawGraphData
-            (param_1,*param_2,*param_3,fVar7,fVar8,fVar6,fVar3,this->m_debugHelperUtilizations[1],
-             0x3c,this->m_debugDataHead[1],&colorRed);
+            (scrPlace,*x,*y,width,height,min,max,this->m_debugHelperUtilizations[1],0x3c,
+             this->m_debugDataHead[1],&colorRed);
   CG_DebugGraphs_DrawGraphData
-            (param_1,*param_2,*param_3,fVar7,fVar8,fVar6,fVar4,this->m_debugNumThreads[1],0x3c,
+            (scrPlace,*x,*y,width,height,min,max_00,this->m_debugNumThreads[1],0x3c,
              this->m_debugDataHead[1],&colorBlue);
-  fVar1 = *param_3;
-  *param_3 = fVar8 + fVar1;
-  Physics_DrawDebugString(param_1,*param_2,fVar8 + fVar1,"FX Job",&colorWhite,0,1,param_5,0);
-  fVar1 = *param_3;
-  *param_3 = param_5 + fVar1;
-  CG_DebugGraphs_DrawAxes(param_1,*param_2,param_5 + fVar1,fVar7,fVar8,&colorWhite);
+  fVar1 = *y;
+  *y = height + fVar1;
+  Physics_DrawDebugString(scrPlace,*x,height + fVar1,"FX Job",&colorWhite,0,1,charHeight,0);
+  fVar1 = *y;
+  *y = charHeight + fVar1;
+  CG_DebugGraphs_DrawAxes(scrPlace,*x,charHeight + fVar1,width,height,&colorWhite);
   CG_DebugGraphs_DrawGraphData
-            (param_1,*param_2,*param_3,fVar7,fVar8,fVar6,fVar5,this->m_debugLastTimesMS[2],0x3c,
+            (scrPlace,*x,*y,width,height,min,max_01,this->m_debugLastTimesMS[2],0x3c,
              this->m_debugDataHead[2],&colorGreen);
   CG_DebugGraphs_DrawGraphData
-            (param_1,*param_2,*param_3,fVar7,fVar8,fVar6,fVar3,this->m_debugHelperUtilizations[2],
-             0x3c,this->m_debugDataHead[2],&colorRed);
+            (scrPlace,*x,*y,width,height,min,max,this->m_debugHelperUtilizations[2],0x3c,
+             this->m_debugDataHead[2],&colorRed);
   CG_DebugGraphs_DrawGraphData
-            (param_1,*param_2,*param_3,fVar7,fVar8,fVar6,fVar4,this->m_debugNumThreads[2],0x3c,
+            (scrPlace,*x,*y,width,height,min,max_00,this->m_debugNumThreads[2],0x3c,
              this->m_debugDataHead[2],&colorBlue);
-  *param_3 = fVar8 + *param_3;
-  *param_2 = *param_2 - param_4;
+  *y = height + *y;
+  *x = *x - tabWidth;
   return;
 }
 

@@ -28,7 +28,7 @@ void __cdecl bfx::_dynamic_initializer_for__g_memAllocationIDsRestore__(void)
 
 void __thiscall
 bfx::MemoryManager::EnableThreadSafeAllocations
-          (MemoryManager *this,bool param_1,ThreadSafetyClientId param_2)
+          (MemoryManager *this,bool enableIn,ThreadSafetyClientId clientId)
 
 {
   MemoryManager *this_00;
@@ -36,8 +36,8 @@ bfx::MemoryManager::EnableThreadSafeAllocations
   LPCRITICAL_SECTION p_Var2;
   
   if (this->m_hasThreadSafeCustomAllocator == false) {
-    uVar1 = 1 << ((byte)param_2 & 0x1f);
-    if (param_1) {
+    uVar1 = 1 << ((byte)clientId & 0x1f);
+    if (enableIn) {
       uVar1 = this->m_threadSafetyClientVotes | uVar1;
     }
     else {
@@ -81,7 +81,7 @@ bfx::MemoryManager::EnableThreadSafeAllocations
 
 void * __thiscall
 bfx::MemoryManager::bfxMemDefaultMalloc
-          (MemoryManager *this,ulong64 param_1,bfxMemTag param_2,ulong64 param_3)
+          (MemoryManager *this,ulong64 size,bfxMemTag tag,ulong64 alignment)
 
 {
   ulong64 *puVar1;
@@ -95,8 +95,8 @@ bfx::MemoryManager::bfxMemDefaultMalloc
   void *_Dst_00;
   
   uVar7 = 8;
-  if (7 < param_3) {
-    uVar7 = param_3;
+  if (7 < alignment) {
+    uVar7 = alignment;
   }
   _Dst = (bfxMemTag *)(**(code **)*this->m_pCustomAllocator)();
   _Dst_00 = (void *)(this->m_debugHeadSize + uVar7 + 3 + (longlong)_Dst & -uVar7);
@@ -106,8 +106,8 @@ bfx::MemoryManager::bfxMemDefaultMalloc
     if ((uVar6 & 2) != 0) {
       *_Dst = 0x3291975;
       _Dst = _Dst + 1;
-      memset(_Dst_00,0xcd,param_1);
-      *(undefined4 *)((longlong)_Dst_00 + param_1) = 0xfdfdfdfd;
+      memset(_Dst_00,0xcd,size);
+      *(undefined4 *)((longlong)_Dst_00 + size) = 0xfdfdfdfd;
       uVar6 = this->m_debugFlags;
     }
     if ((uVar6 & 1) != 0) {
@@ -116,14 +116,14 @@ bfx::MemoryManager::bfxMemDefaultMalloc
       uVar6 = this->m_debugFlags;
     }
     if ((uVar6 & 4) != 0) {
-      *_Dst = param_2 & 0x7fffffff;
+      *_Dst = tag & 0x7fffffff;
       _Dst = _Dst + 1;
       bVar4 = 0xfe;
-      if ((int)param_2 < 0xff) {
-        bVar4 = param_2;
+      if ((int)tag < 0xff) {
+        bVar4 = tag;
       }
       puVar1 = &this->m_memTagInfo[(int)bVar4].m_bytesUsed;
-      *puVar1 = *puVar1 + param_1;
+      *puVar1 = *puVar1 + size;
       uVar3 = this->m_memTagInfo[(int)bVar4].m_bytesUsed;
       this->m_memTagInfo[(int)bVar4].m_countActive =
            this->m_memTagInfo[(int)bVar4].m_countActive + 1;
@@ -135,7 +135,7 @@ bfx::MemoryManager::bfxMemDefaultMalloc
     }
     this->m_allocID = this->m_allocID + 1;
     if ((this->m_debugFlags & 8) != 0) {
-      *_Dst = (bfxMemTag)param_1;
+      *_Dst = (bfxMemTag)size;
       _Dst = _Dst + 1;
     }
     uVar6 = ((int)_Dst_00 - (int)_Dst) - 4;
@@ -150,22 +150,22 @@ bfx::MemoryManager::bfxMemDefaultMalloc
 // 1429E1590  GetAllocatorPtrFromUserDataPtr  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:227)
 
 void * __thiscall
-bfx::MemoryManager::GetAllocatorPtrFromUserDataPtr(MemoryManager *this,void *param_1)
+bfx::MemoryManager::GetAllocatorPtrFromUserDataPtr(MemoryManager *this,void *pUserDataPointer)
 
 {
   if (this->m_debugHeadSize != 0) {
-    return (void *)((longlong)param_1 +
+    return (void *)((longlong)pUserDataPointer +
                    (-this->m_debugHeadSize -
-                   (ulonglong)(*(uint *)((longlong)param_1 + -4) & 0x7fffffff)) + -4);
+                   (ulonglong)(*(uint *)((longlong)pUserDataPointer + -4) & 0x7fffffff)) + -4);
   }
-  return param_1;
+  return pUserDataPointer;
 }
 
 
 // 1429E16E0  GetUserDataPtrFromAllocatorPtr  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:243)
 
 void * __thiscall
-bfx::MemoryManager::GetUserDataPtrFromAllocatorPtr(MemoryManager *this,void *param_1)
+bfx::MemoryManager::GetUserDataPtrFromAllocatorPtr(MemoryManager *this,void *pAllocatorPointer)
 
 {
   uint *puVar1;
@@ -175,22 +175,22 @@ bfx::MemoryManager::GetUserDataPtrFromAllocatorPtr(MemoryManager *this,void *par
   
   uVar4 = this->m_debugHeadSize;
   if (uVar4 != 0) {
-    uVar3 = *(uint *)(uVar4 + (longlong)param_1);
-    lVar2 = uVar4 + (longlong)param_1;
+    uVar3 = *(uint *)(uVar4 + (longlong)pAllocatorPointer);
+    lVar2 = uVar4 + (longlong)pAllocatorPointer;
     while (-1 < (int)uVar3) {
       puVar1 = (uint *)(lVar2 + 4);
       lVar2 = lVar2 + 4;
       uVar3 = *puVar1;
     }
-    return (void *)(uVar4 + (longlong)param_1 + 4 + (ulonglong)(uVar3 & 0x7fffffff));
+    return (void *)(uVar4 + (longlong)pAllocatorPointer + 4 + (ulonglong)(uVar3 & 0x7fffffff));
   }
-  return param_1;
+  return pAllocatorPointer;
 }
 
 
 // 1429E2130  ReportCorruption  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:267)
 
-void __thiscall bfx::MemoryManager::ReportCorruption(MemoryManager *this,void *param_1)
+void __thiscall bfx::MemoryManager::ReportCorruption(MemoryManager *this,void *pAllocatorPointer)
 
 {
   return;
@@ -199,19 +199,19 @@ void __thiscall bfx::MemoryManager::ReportCorruption(MemoryManager *this,void *p
 
 // 1429E1730  GetUserDataSize  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:292)
 
-uint __thiscall bfx::MemoryManager::GetUserDataSize(MemoryManager *this,uchar *param_1)
+uint __thiscall bfx::MemoryManager::GetUserDataSize(MemoryManager *this,uchar *pAllocatorPointer)
 
 {
   uint uVar1;
   
   uVar1 = this->m_debugFlags;
-  return *(uint *)(param_1 + ((uVar1 & 2) * 2 + (uVar1 & 1) * 4 + (uVar1 & 4)));
+  return *(uint *)(pAllocatorPointer + ((uVar1 & 2) * 2 + (uVar1 & 1) * 4 + (uVar1 & 4)));
 }
 
 
 // 1429E2540  bfxMemDefaultFree  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:304)
 
-void __thiscall bfx::MemoryManager::bfxMemDefaultFree(MemoryManager *this,void *param_1)
+void __thiscall bfx::MemoryManager::bfxMemDefaultFree(MemoryManager *this,void *ptr)
 
 {
   ulong64 *puVar1;
@@ -219,29 +219,29 @@ void __thiscall bfx::MemoryManager::bfxMemDefaultFree(MemoryManager *this,void *
   uint uVar3;
   uint uVar4;
   
-  if (param_1 != (void *)0x0) {
+  if (ptr != (void *)0x0) {
     if (this->m_debugHeadSize != 0) {
-      param_1 = (void *)((longlong)param_1 +
-                        (-this->m_debugHeadSize -
-                        (ulonglong)(*(uint *)((longlong)param_1 + -4) & 0x7fffffff)) + -4);
+      ptr = (void *)((longlong)ptr +
+                    (-this->m_debugHeadSize -
+                    (ulonglong)(*(uint *)((longlong)ptr + -4) & 0x7fffffff)) + -4);
     }
     uVar4 = this->m_debugFlags;
     uVar3 = 0;
     iVar2 = (uVar4 & 1) * 4;
     if ((uVar4 & 8) != 0) {
-      uVar3 = *(uint *)((ulonglong)((uVar4 & 4) + iVar2 + (uVar4 & 2) * 2) + (longlong)param_1);
+      uVar3 = *(uint *)((ulonglong)((uVar4 & 4) + iVar2 + (uVar4 & 2) * 2) + (longlong)ptr);
     }
     if ((uVar4 & 4) != 0) {
-      iVar2 = *(int *)((ulonglong)(iVar2 + (uVar4 & 2) * 2) + (longlong)param_1);
+      iVar2 = *(int *)((ulonglong)(iVar2 + (uVar4 & 2) * 2) + (longlong)ptr);
       this->m_memTagInfo[iVar2].m_countActive = this->m_memTagInfo[iVar2].m_countActive - 1;
       puVar1 = &this->m_memTagInfo[iVar2].m_bytesUsed;
       *puVar1 = *puVar1 - (ulonglong)uVar3;
       uVar4 = this->m_debugFlags;
     }
     if ((uVar4 & 2) != 0) {
-      memset(param_1,0xdd,this->m_debugTailSize + this->m_debugHeadSize + (ulonglong)uVar3);
+      memset(ptr,0xdd,this->m_debugTailSize + this->m_debugHeadSize + (ulonglong)uVar3);
     }
-    (**(code **)((longlong)*this->m_pCustomAllocator + 0x10))(this->m_pCustomAllocator,param_1);
+    (**(code **)((longlong)*this->m_pCustomAllocator + 0x10))(this->m_pCustomAllocator,ptr);
     this->m_freeID = this->m_freeID + 1;
   }
   return;
@@ -252,7 +252,7 @@ void __thiscall bfx::MemoryManager::bfxMemDefaultFree(MemoryManager *this,void *
 // global g_initialMemoryTagsOveride 1564a3c44 HighGlobal uint (4)
 // global g_memAllocationIDs 1564a3c40 HighGlobal bool (1)
 
-uint __cdecl bfx::GetMemDebugFlags(bool param_1)
+uint __cdecl bfx::GetMemDebugFlags(bool enableMemoryTags)
 
 {
   uint uVar1;
@@ -263,7 +263,7 @@ uint __cdecl bfx::GetMemDebugFlags(bool param_1)
     uVar2 = g_initialMemoryTagsOveride | 1;
   }
   uVar1 = uVar2 | 4;
-  if (!param_1) {
+  if (!enableMemoryTags) {
     uVar1 = uVar2;
   }
   uVar2 = uVar1 | 8;
@@ -276,19 +276,20 @@ uint __cdecl bfx::GetMemDebugFlags(bool param_1)
 
 // 1429E15C0  GetDebugAllocIDOffset  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:384)
 
-ulong64 __cdecl bfx::GetDebugAllocIDOffset(uint param_1)
+ulong64 __cdecl bfx::GetDebugAllocIDOffset(uint debugFlags)
 
 {
-  return (ulonglong)(param_1 & 2) * 2;
+  return (ulonglong)(debugFlags & 2) * 2;
 }
 
 
 // 1429E15D0  GetDebugHeadSize  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:393)
 
-ulong64 __cdecl bfx::GetDebugHeadSize(uint param_1)
+ulong64 __cdecl bfx::GetDebugHeadSize(uint debugFlags)
 
 {
-  return (ulonglong)((param_1 >> 1 & 4) + ((param_1 & 2) + (param_1 & 1) * 2) * 2 + (param_1 & 4));
+  return (ulonglong)
+         ((debugFlags >> 1 & 4) + ((debugFlags & 2) + (debugFlags & 1) * 2) * 2 + (debugFlags & 4));
 }
 
 
@@ -316,7 +317,8 @@ void __thiscall bfx::CustomAllocator::~CustomAllocator(CustomAllocator *this)
 // global g_memAllocationIDs 1564a3c40 HighGlobal bool (1)
 
 MemoryManager * __thiscall
-bfx::MemoryManager::MemoryManager(MemoryManager *this,CustomAllocator *param_1,bool param_2)
+bfx::MemoryManager::MemoryManager
+          (MemoryManager *this,CustomAllocator *pCustomAllocator,bool enableMemoryTags)
 
 {
   uint uVar1;
@@ -324,12 +326,12 @@ bfx::MemoryManager::MemoryManager(MemoryManager *this,CustomAllocator *param_1,b
   uint uVar3;
   ulonglong uVar4;
   
-  this->m_pCustomAllocator = param_1;
-  if (param_1 == (CustomAllocator *)0x0) {
+  this->m_pCustomAllocator = pCustomAllocator;
+  if (pCustomAllocator == (CustomAllocator *)0x0) {
     uVar2 = false;
   }
   else {
-    uVar2 = (**(code **)((longlong)*param_1 + 0x18))(param_1);
+    uVar2 = (**(code **)((longlong)*pCustomAllocator + 0x18))(pCustomAllocator);
   }
   this->m_hasThreadSafeCustomAllocator = (bool)uVar2;
   this->m_pOutOfMemCB = (_func___cdecl_void *)0x0;
@@ -342,7 +344,7 @@ bfx::MemoryManager::MemoryManager(MemoryManager *this,CustomAllocator *param_1,b
     uVar3 = g_initialMemoryTagsOveride | 1;
   }
   uVar1 = uVar3 | 4;
-  if (!param_2) {
+  if (!enableMemoryTags) {
     uVar1 = uVar3;
   }
   uVar3 = uVar1 | 8;
@@ -397,23 +399,23 @@ void __thiscall bfx::MemoryManager::~MemoryManager(MemoryManager *this)
 
 // 1429E0700  CreateMSpace  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:456)
 
-void * __cdecl bfx::CreateMSpace(void *param_1,ulong64 param_2)
+void * __cdecl bfx::CreateMSpace(void *heapBase,ulong64 heapSize)
 
 {
   void *pvVar1;
   
-  if (param_1 != (void *)0x0) {
-    pvVar1 = create_mspace_with_base(param_1,param_2,1);
+  if (heapBase != (void *)0x0) {
+    pvVar1 = create_mspace_with_base(heapBase,heapSize,1);
     return pvVar1;
   }
-  pvVar1 = create_mspace(param_2);
+  pvVar1 = create_mspace(heapSize);
   return pvVar1;
 }
 
 
 // 1429E0E90  DestroyMSpace  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:472)
 
-void __cdecl bfx::DestroyMSpace(void *param_1)
+void __cdecl bfx::DestroyMSpace(void *pMSpace)
 
 {
   undefined8 *puVar1;
@@ -424,7 +426,7 @@ void __cdecl bfx::DestroyMSpace(void *param_1)
   ulonglong uVar5;
   _MEMORY_BASIC_INFORMATION _Stack_38;
   
-  puVar2 = (undefined8 *)((longlong)param_1 + 0x368);
+  puVar2 = (undefined8 *)((longlong)pMSpace + 0x368);
   while (puVar2 != (undefined8 *)0x0) {
     puVar1 = puVar2 + 3;
     lpAddress = (LPCVOID)*puVar2;
@@ -447,23 +449,23 @@ void __cdecl bfx::DestroyMSpace(void *param_1)
 
 // 1429DF260  Min<unsigned___int64>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmath.h:474)
 
-ulong64 __cdecl bfx::Min<unsigned___int64>(ulong64 param_1,ulong64 param_2)
+ulong64 __cdecl bfx::Min<unsigned___int64>(ulong64 a,ulong64 b)
 
 {
-  if (param_1 < param_2) {
-    param_2 = param_1;
+  if (a < b) {
+    b = a;
   }
-  return param_2;
+  return b;
 }
 
 
 // 1429E2190  SetOutOfMemCallback  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:478)
 
 void __thiscall
-bfx::MemoryManager::SetOutOfMemCallback(MemoryManager *this,_func___cdecl_void *param_1)
+bfx::MemoryManager::SetOutOfMemCallback(MemoryManager *this,_func___cdecl_void *outOfMemCB)
 
 {
-  this->m_pOutOfMemCB = param_1;
+  this->m_pOutOfMemCB = outOfMemCB;
   return;
 }
 
@@ -479,7 +481,7 @@ void __thiscall bfx::MemoryManager::CheckCorruption(MemoryManager *this)
 
 // 1429E2140  ReportMemoryLeak  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:491)
 
-void __thiscall bfx::MemoryManager::ReportMemoryLeak(MemoryManager *this,void *param_1)
+void __thiscall bfx::MemoryManager::ReportMemoryLeak(MemoryManager *this,void *p)
 
 {
   return;
@@ -489,7 +491,8 @@ void __thiscall bfx::MemoryManager::ReportMemoryLeak(MemoryManager *this,void *p
 // 1429E1690  GetStats  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:497)
 
 bool __thiscall
-bfx::MemoryManager::GetStats(MemoryManager *this,ulong64 *param_1,ulong64 *param_2,ulong64 *param_3)
+bfx::MemoryManager::GetStats
+          (MemoryManager *this,ulong64 *allocatedBytes,ulong64 *freeBytes,ulong64 *totalBytes)
 
 {
   return false;
@@ -511,7 +514,7 @@ void __cdecl bfx::ImproperlyAlignedMemoryCrash(void)
 // 1429E1F40  Malloc  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:520)
 
 void * __thiscall
-bfx::MemoryManager::Malloc(MemoryManager *this,ulong64 param_1,bfxMemTag param_2,ulong64 param_3)
+bfx::MemoryManager::Malloc(MemoryManager *this,ulong64 size,bfxMemTag tag,ulong64 alignment)
 
 {
   CustomAllocator *pCVar1;
@@ -522,13 +525,13 @@ bfx::MemoryManager::Malloc(MemoryManager *this,ulong64 param_1,bfxMemTag param_2
   if (this->m_debugFlags == 0x10) {
     EnterCriticalSection(p_Var3);
     pCVar1 = this->m_pCustomAllocator;
-    if (param_3 < 9) {
-      pvVar2 = (void *)(**(code **)*pCVar1)(pCVar1,param_1 & 0xffffffff);
+    if (alignment < 9) {
+      pvVar2 = (void *)(**(code **)*pCVar1)(pCVar1,size & 0xffffffff);
       p_Var3 = (LPCRITICAL_SECTION)this->m_pMemCS;
     }
     else {
       pvVar2 = (void *)(**(code **)((longlong)*pCVar1 + 8))
-                                 (pCVar1,param_3 & 0xffffffff,param_1 & 0xffffffff);
+                                 (pCVar1,alignment & 0xffffffff,size & 0xffffffff);
       p_Var3 = (LPCRITICAL_SECTION)this->m_pMemCS;
     }
   }
@@ -536,13 +539,13 @@ bfx::MemoryManager::Malloc(MemoryManager *this,ulong64 param_1,bfxMemTag param_2
     if (p_Var3 != (LPCRITICAL_SECTION)0x0) {
       EnterCriticalSection(p_Var3);
     }
-    pvVar2 = bfxMemDefaultMalloc(this,param_1,param_2,param_3);
+    pvVar2 = bfxMemDefaultMalloc(this,size,tag,alignment);
     p_Var3 = (LPCRITICAL_SECTION)this->m_pMemCS;
     if (p_Var3 == (LPCRITICAL_SECTION)0x0) goto LAB_1429e1fc9;
   }
   LeaveCriticalSection(p_Var3);
 LAB_1429e1fc9:
-  if ((param_1 != 0) && (pvVar2 == (void *)0x0)) {
+  if ((size != 0) && (pvVar2 == (void *)0x0)) {
     if (this->m_pOutOfMemCB == (_func___cdecl_void *)0x0) {
       OutOfMemoryCrash();
     }
@@ -556,7 +559,7 @@ LAB_1429e1fc9:
 
 // 1429E1440  Free  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:552)
 
-void __thiscall bfx::MemoryManager::Free(MemoryManager *this,void *param_1)
+void __thiscall bfx::MemoryManager::Free(MemoryManager *this,void *ptr)
 
 {
   ulong64 *puVar1;
@@ -568,7 +571,7 @@ void __thiscall bfx::MemoryManager::Free(MemoryManager *this,void *param_1)
   lpCriticalSection = (LPCRITICAL_SECTION)this->m_pMemCS;
   if (this->m_debugFlags == 0x10) {
     EnterCriticalSection(lpCriticalSection);
-    (**(code **)((longlong)*this->m_pCustomAllocator + 0x10))(this->m_pCustomAllocator,param_1);
+    (**(code **)((longlong)*this->m_pCustomAllocator + 0x10))(this->m_pCustomAllocator,ptr);
                     /* WARNING: Could not recover jumptable at 0x0001429e147b. Too many branches */
                     /* WARNING: Treating indirect jump as call */
     LeaveCriticalSection((LPCRITICAL_SECTION)this->m_pMemCS);
@@ -577,29 +580,29 @@ void __thiscall bfx::MemoryManager::Free(MemoryManager *this,void *param_1)
   if (lpCriticalSection != (LPCRITICAL_SECTION)0x0) {
     EnterCriticalSection(lpCriticalSection);
   }
-  if (param_1 != (void *)0x0) {
+  if (ptr != (void *)0x0) {
     if (this->m_debugHeadSize != 0) {
-      param_1 = (void *)((longlong)param_1 +
-                        (-this->m_debugHeadSize -
-                        (ulonglong)(*(uint *)((longlong)param_1 + -4) & 0x7fffffff)) + -4);
+      ptr = (void *)((longlong)ptr +
+                    (-this->m_debugHeadSize -
+                    (ulonglong)(*(uint *)((longlong)ptr + -4) & 0x7fffffff)) + -4);
     }
     uVar4 = this->m_debugFlags;
     uVar3 = 0;
     iVar2 = (uVar4 & 1) * 4;
     if ((uVar4 & 8) != 0) {
-      uVar3 = *(uint *)((ulonglong)((uVar4 & 4) + iVar2 + (uVar4 & 2) * 2) + (longlong)param_1);
+      uVar3 = *(uint *)((ulonglong)((uVar4 & 4) + iVar2 + (uVar4 & 2) * 2) + (longlong)ptr);
     }
     if ((uVar4 & 4) != 0) {
-      iVar2 = *(int *)((ulonglong)(iVar2 + (uVar4 & 2) * 2) + (longlong)param_1);
+      iVar2 = *(int *)((ulonglong)(iVar2 + (uVar4 & 2) * 2) + (longlong)ptr);
       this->m_memTagInfo[iVar2].m_countActive = this->m_memTagInfo[iVar2].m_countActive - 1;
       puVar1 = &this->m_memTagInfo[iVar2].m_bytesUsed;
       *puVar1 = *puVar1 - (ulonglong)uVar3;
       uVar4 = this->m_debugFlags;
     }
     if ((uVar4 & 2) != 0) {
-      memset(param_1,0xdd,this->m_debugTailSize + (ulonglong)uVar3 + this->m_debugHeadSize);
+      memset(ptr,0xdd,this->m_debugTailSize + (ulonglong)uVar3 + this->m_debugHeadSize);
     }
-    (**(code **)((longlong)*this->m_pCustomAllocator + 0x10))(this->m_pCustomAllocator,param_1);
+    (**(code **)((longlong)*this->m_pCustomAllocator + 0x10))(this->m_pCustomAllocator,ptr);
     this->m_freeID = this->m_freeID + 1;
   }
   if ((LPCRITICAL_SECTION)this->m_pMemCS != (LPCRITICAL_SECTION)0x0) {
@@ -612,14 +615,14 @@ void __thiscall bfx::MemoryManager::Free(MemoryManager *this,void *param_1)
 // 1429E2100  RegisterMemTag  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:570)
 // global s_lastTag 1486d4100 HighGlobal uchar (1)
 
-bfxMemTag __cdecl bfx::RegisterMemTag(char *param_1)
+bfxMemTag __cdecl bfx::RegisterMemTag(char *tagName)
 
 {
   byte bVar1;
   
   bVar1 = s_lastTag + 1;
   s_lastTag = bVar1;
-  s_memTag[bVar1] = param_1;
+  s_memTag[bVar1] = tagName;
   return (bfxMemTag)bVar1;
 }
 
@@ -628,16 +631,16 @@ bfxMemTag __cdecl bfx::RegisterMemTag(char *param_1)
 // global s_lastTag 1486d4100 HighGlobal uchar (1)
 
 uint __thiscall
-bfx::MemoryManager::GetTagStats(MemoryManager *this,char ***param_1,TagInfo **param_2)
+bfx::MemoryManager::GetTagStats(MemoryManager *this,char ***tagLabels,TagInfo **tagInfo)
 
 {
   if ((this->m_debugFlags & 4) != 0) {
-    *param_1 = s_memTag;
-    *param_2 = this->m_memTagInfo;
+    *tagLabels = s_memTag;
+    *tagInfo = this->m_memTagInfo;
     return s_lastTag + 1;
   }
-  *param_1 = (char **)0x0;
-  *param_2 = (TagInfo *)0x0;
+  *tagLabels = (char **)0x0;
+  *tagInfo = (TagInfo *)0x0;
   return 0;
 }
 
@@ -663,18 +666,18 @@ char * __thiscall bfx::DLMallocAllocator::GetName(DLMallocAllocator *this)
 // 1429DF270  DLMallocAllocator  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:615)
 
 DLMallocAllocator * __thiscall
-bfx::DLMallocAllocator::DLMallocAllocator(DLMallocAllocator *this,void *param_1,uint param_2)
+bfx::DLMallocAllocator::DLMallocAllocator(DLMallocAllocator *this,void *heapBase,uint heapSize)
 
 {
   void *pvVar1;
   
   this->_padding_ = (longlong)vftable;
-  if (param_1 != (void *)0x0) {
-    pvVar1 = create_mspace_with_base(param_1,(ulonglong)param_2,1);
+  if (heapBase != (void *)0x0) {
+    pvVar1 = create_mspace_with_base(heapBase,(ulonglong)heapSize,1);
     this->m_pMSpace = pvVar1;
     return this;
   }
-  pvVar1 = create_mspace((ulonglong)param_2);
+  pvVar1 = create_mspace((ulonglong)heapSize);
   this->m_pMSpace = pvVar1;
   return this;
 }
@@ -683,7 +686,7 @@ bfx::DLMallocAllocator::DLMallocAllocator(DLMallocAllocator *this,void *param_1,
 // 1429E2150  ReportMemoryLeak_DLMallocAllocator  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:624)
 // global s_printAllocIDsOnAllocatorShutdown 1564a3ea0 HighGlobal bool (1)
 
-void __cdecl bfx::ReportMemoryLeak_DLMallocAllocator(void *param_1,void *param_2)
+void __cdecl bfx::ReportMemoryLeak_DLMallocAllocator(void *__formal,void *pLeakedMem)
 
 {
   if (s_printAllocIDsOnAllocatorShutdown) {
@@ -712,12 +715,12 @@ void __thiscall bfx::DLMallocAllocator::~DLMallocAllocator(DLMallocAllocator *th
 
 // 1429E0D60  CustomMalloc  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:652)
 
-void * __thiscall bfx::DLMallocAllocator::CustomMalloc(DLMallocAllocator *this,uint param_1)
+void * __thiscall bfx::DLMallocAllocator::CustomMalloc(DLMallocAllocator *this,uint size)
 
 {
   void *pvVar1;
   
-  pvVar1 = mspace_malloc(this->m_pMSpace,(ulonglong)param_1);
+  pvVar1 = mspace_malloc(this->m_pMSpace,(ulonglong)size);
   return pvVar1;
 }
 
@@ -725,29 +728,29 @@ void * __thiscall bfx::DLMallocAllocator::CustomMalloc(DLMallocAllocator *this,u
 // 1429E09A0  CustomAlignedMalloc  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:658)
 
 void * __thiscall
-bfx::DLMallocAllocator::CustomAlignedMalloc(DLMallocAllocator *this,uint param_1,uint param_2)
+bfx::DLMallocAllocator::CustomAlignedMalloc(DLMallocAllocator *this,uint alignment,uint size)
 
 {
   void *pvVar1;
   
-  pvVar1 = mspace_memalign(this->m_pMSpace,(ulonglong)param_1,(ulonglong)param_2);
+  pvVar1 = mspace_memalign(this->m_pMSpace,(ulonglong)alignment,(ulonglong)size);
   return pvVar1;
 }
 
 
 // 1429E0B20  CustomFree  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:664)
 
-void __thiscall bfx::DLMallocAllocator::CustomFree(DLMallocAllocator *this,void *param_1)
+void __thiscall bfx::DLMallocAllocator::CustomFree(DLMallocAllocator *this,void *ptr)
 
 {
-  mspace_free(this->m_pMSpace,param_1);
+  mspace_free(this->m_pMSpace,ptr);
   return;
 }
 
 
 // 1429E0650  CreateDLMallocAllocator  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:670)
 
-CustomAllocator * __cdecl bfx::CreateDLMallocAllocator(void *param_1,uint param_2)
+CustomAllocator * __cdecl bfx::CreateDLMallocAllocator(void *heapBase,uint heapSize)
 
 {
   CustomAllocator *pCVar1;
@@ -758,12 +761,12 @@ CustomAllocator * __cdecl bfx::CreateDLMallocAllocator(void *param_1,uint param_
     return (CustomAllocator *)0x0;
   }
   *pCVar1 = (CustomAllocator)DLMallocAllocator::vftable;
-  if (param_1 != (void *)0x0) {
-    CVar2 = (CustomAllocator)create_mspace_with_base(param_1,(ulonglong)param_2,1);
+  if (heapBase != (void *)0x0) {
+    CVar2 = (CustomAllocator)create_mspace_with_base(heapBase,(ulonglong)heapSize,1);
     pCVar1[1] = CVar2;
     return pCVar1;
   }
-  CVar2 = (CustomAllocator)create_mspace((ulonglong)param_2);
+  CVar2 = (CustomAllocator)create_mspace((ulonglong)heapSize);
   pCVar1[1] = CVar2;
   return pCVar1;
 }
@@ -791,21 +794,21 @@ char * __thiscall bfx::ThreadSafeDLMallocAllocator::GetName(ThreadSafeDLMallocAl
 
 ThreadSafeDLMallocAllocator * __thiscall
 bfx::ThreadSafeDLMallocAllocator::ThreadSafeDLMallocAllocator
-          (ThreadSafeDLMallocAllocator *this,void *param_1,uint param_2)
+          (ThreadSafeDLMallocAllocator *this,void *heapBase,uint heapSize)
 
 {
-  void *pvVar1;
+  void *msp;
   LPCRITICAL_SECTION lpCriticalSection;
   
   this->_padding_ = (longlong)vftable;
-  if (param_1 == (void *)0x0) {
-    pvVar1 = create_mspace((ulonglong)param_2);
+  if (heapBase == (void *)0x0) {
+    msp = create_mspace((ulonglong)heapSize);
   }
   else {
-    pvVar1 = create_mspace_with_base(param_1,(ulonglong)param_2,1);
+    msp = create_mspace_with_base(heapBase,(ulonglong)heapSize,1);
   }
-  this->m_pMSpace = pvVar1;
-  lpCriticalSection = mspace_malloc(pvVar1,0x28);
+  this->m_pMSpace = msp;
+  lpCriticalSection = mspace_malloc(msp,0x28);
   if (lpCriticalSection != (LPCRITICAL_SECTION)0x0) {
     InitializeCriticalSection(lpCriticalSection);
     this->m_pThreadSafetyCS = (CriticalSection *)lpCriticalSection;
@@ -835,13 +838,13 @@ bfx::ThreadSafeDLMallocAllocator::~ThreadSafeDLMallocAllocator(ThreadSafeDLMallo
 // 1429E0DF0  CustomMalloc  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:719)
 
 void * __thiscall
-bfx::ThreadSafeDLMallocAllocator::CustomMalloc(ThreadSafeDLMallocAllocator *this,uint param_1)
+bfx::ThreadSafeDLMallocAllocator::CustomMalloc(ThreadSafeDLMallocAllocator *this,uint size)
 
 {
   void *pvVar1;
   
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_pThreadSafetyCS);
-  pvVar1 = mspace_malloc(this->m_pMSpace,(ulonglong)param_1);
+  pvVar1 = mspace_malloc(this->m_pMSpace,(ulonglong)size);
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_pThreadSafetyCS);
   return pvVar1;
 }
@@ -851,13 +854,13 @@ bfx::ThreadSafeDLMallocAllocator::CustomMalloc(ThreadSafeDLMallocAllocator *this
 
 void * __thiscall
 bfx::ThreadSafeDLMallocAllocator::CustomAlignedMalloc
-          (ThreadSafeDLMallocAllocator *this,uint param_1,uint param_2)
+          (ThreadSafeDLMallocAllocator *this,uint alignment,uint size)
 
 {
   void *pvVar1;
   
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_pThreadSafetyCS);
-  pvVar1 = mspace_memalign(this->m_pMSpace,(ulonglong)param_1,(ulonglong)param_2);
+  pvVar1 = mspace_memalign(this->m_pMSpace,(ulonglong)alignment,(ulonglong)size);
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_pThreadSafetyCS);
   return pvVar1;
 }
@@ -866,11 +869,11 @@ bfx::ThreadSafeDLMallocAllocator::CustomAlignedMalloc
 // 1429E0D10  CustomFree  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:737)
 
 void __thiscall
-bfx::ThreadSafeDLMallocAllocator::CustomFree(ThreadSafeDLMallocAllocator *this,void *param_1)
+bfx::ThreadSafeDLMallocAllocator::CustomFree(ThreadSafeDLMallocAllocator *this,void *ptr)
 
 {
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_pThreadSafetyCS);
-  mspace_free(this->m_pMSpace,param_1);
+  mspace_free(this->m_pMSpace,ptr);
                     /* WARNING: Could not recover jumptable at 0x0001429e0d44. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_pThreadSafetyCS);
@@ -880,7 +883,7 @@ bfx::ThreadSafeDLMallocAllocator::CustomFree(ThreadSafeDLMallocAllocator *this,v
 
 // 1429E08C0  CreateThreadSafeDLMallocAllocator  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:745)
 
-CustomAllocator * __cdecl bfx::CreateThreadSafeDLMallocAllocator(void *param_1,uint param_2)
+CustomAllocator * __cdecl bfx::CreateThreadSafeDLMallocAllocator(void *heapBase,uint heapSize)
 
 {
   CustomAllocator *pCVar1;
@@ -891,11 +894,11 @@ CustomAllocator * __cdecl bfx::CreateThreadSafeDLMallocAllocator(void *param_1,u
     return (CustomAllocator *)0x0;
   }
   *pCVar1 = (CustomAllocator)ThreadSafeDLMallocAllocator::vftable;
-  if (param_1 == (void *)0x0) {
-    CVar2 = (CustomAllocator)create_mspace((ulonglong)param_2);
+  if (heapBase == (void *)0x0) {
+    CVar2 = (CustomAllocator)create_mspace((ulonglong)heapSize);
   }
   else {
-    CVar2 = (CustomAllocator)create_mspace_with_base(param_1,(ulonglong)param_2,1);
+    CVar2 = (CustomAllocator)create_mspace_with_base(heapBase,(ulonglong)heapSize,1);
   }
   pCVar1[1] = CVar2;
   CVar2 = (CustomAllocator)mspace_malloc((void *)CVar2,0x28);
@@ -925,12 +928,13 @@ bfx::MemCacheBucketElement::MemCacheBucketElement(MemCacheBucketElement *this)
 
 // 1429DF2D0  MemCache  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:823)
 
-MemCache * __thiscall bfx::MemCache::MemCache(MemCache *this,void *param_1,CriticalSection *param_2)
+MemCache * __thiscall
+bfx::MemCache::MemCache(MemCache *this,void *pMSpace,CriticalSection *pMemCacheHeapAccessSafetyCS)
 
 {
-  this->m_pMSpace = param_1;
+  this->m_pMSpace = pMSpace;
   this->m_totalSize = 0;
-  this->m_pMemCacheHeapAccessSafetyCS = param_2;
+  this->m_pMemCacheHeapAccessSafetyCS = pMemCacheHeapAccessSafetyCS;
   this->m_initialized = false;
   this->m_buckets[0].m_size = 0;
   this->m_buckets[0].m_pListHead = (RawBlockHeader *)0x0;
@@ -1197,50 +1201,50 @@ MemCache * __thiscall bfx::MemCache::MemCache(MemCache *this,void *param_1,Criti
 // 1429E0350  CalculateBucketIndex  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:867)
 // global g_memCacheCapacityRunningTotals 1564a3c48 HighGlobal ulong64 (8)
 
-int __cdecl bfx::CalculateBucketIndex(ulong64 param_1)
+int __cdecl bfx::CalculateBucketIndex(ulong64 memBlockSize)
 
 {
   sbyte sVar1;
   int iVar2;
   
-  if (0xf00 < param_1) {
+  if (0xf00 < memBlockSize) {
     return -1;
   }
-  if (param_1 < 0x101) {
+  if (memBlockSize < 0x101) {
     sVar1 = 4;
     iVar2 = -1;
   }
-  else if (param_1 < 0x301) {
-    param_1 = param_1 - g_memCacheCapacityRunningTotals[0];
+  else if (memBlockSize < 0x301) {
+    memBlockSize = memBlockSize - g_memCacheCapacityRunningTotals[0];
     sVar1 = 5;
     iVar2 = 0xf;
   }
-  else if (param_1 < 0x701) {
-    param_1 = param_1 - g_memCacheCapacityRunningTotals[1];
+  else if (memBlockSize < 0x701) {
+    memBlockSize = memBlockSize - g_memCacheCapacityRunningTotals[1];
     sVar1 = 6;
     iVar2 = 0x1f;
   }
   else {
-    param_1 = param_1 - g_memCacheCapacityRunningTotals[2];
+    memBlockSize = memBlockSize - g_memCacheCapacityRunningTotals[2];
     sVar1 = 7;
     iVar2 = 0x2f;
   }
-  return (int)((longlong)((1 << sVar1) + -1) + param_1 >> sVar1) + iVar2;
+  return (int)((longlong)((1 << sVar1) + -1) + memBlockSize >> sVar1) + iVar2;
 }
 
 
 // 1429E1680  GetSquirreledMemSize  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:908)
 
-ulong64 __cdecl bfx::GetSquirreledMemSize(void *param_1)
+ulong64 __cdecl bfx::GetSquirreledMemSize(void *ptrFromClient)
 
 {
-  return (ulonglong)*(uint *)((longlong)param_1 + -8);
+  return (ulonglong)*(uint *)((longlong)ptrFromClient + -8);
 }
 
 
 // 1429E1E40  Malloc  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:917)
 
-void * __thiscall bfx::MemCache::Malloc(MemCache *this,ulong64 param_1)
+void * __thiscall bfx::MemCache::Malloc(MemCache *this,ulong64 origSize)
 
 {
   int *piVar1;
@@ -1249,9 +1253,9 @@ void * __thiscall bfx::MemCache::Malloc(MemCache *this,ulong64 param_1)
   int iVar4;
   undefined4 *puVar5;
   
-  iVar4 = CalculateBucketIndex(param_1);
+  iVar4 = CalculateBucketIndex(origSize);
   if (-1 < iVar4) {
-    param_1 = g_bucketSizes[iVar4];
+    origSize = g_bucketSizes[iVar4];
     pRVar3 = this->m_buckets[iVar4].m_pListHead;
     if (pRVar3 != (RawBlockHeader *)0x0) {
       this->m_buckets[iVar4].m_pListHead = pRVar3->m_pNextBlock;
@@ -1266,10 +1270,10 @@ void * __thiscall bfx::MemCache::Malloc(MemCache *this,ulong64 param_1)
     }
   }
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_pMemCacheHeapAccessSafetyCS);
-  puVar5 = mspace_malloc(this->m_pMSpace,param_1 + 8);
+  puVar5 = mspace_malloc(this->m_pMSpace,origSize + 8);
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_pMemCacheHeapAccessSafetyCS);
   if (puVar5 != (undefined4 *)0x0) {
-    *puVar5 = (int)param_1;
+    *puVar5 = (int)origSize;
     puVar5[1] = 8;
     return puVar5 + 2;
   }
@@ -1279,30 +1283,30 @@ void * __thiscall bfx::MemCache::Malloc(MemCache *this,ulong64 param_1)
 
 // 1429E02A0  AlignedAlloc  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:969)
 
-void * __thiscall bfx::MemCache::AlignedAlloc(MemCache *this,uint param_1,ulong64 param_2)
+void * __thiscall bfx::MemCache::AlignedAlloc(MemCache *this,uint alignment,ulong64 origSize)
 
 {
   void *pvVar1;
-  ulonglong uVar2;
+  ulonglong alignment_00;
   
-  uVar2 = (ulonglong)param_1;
-  if (param_1 < 9) {
-    pvVar1 = Malloc(this,param_2);
+  alignment_00 = (ulonglong)alignment;
+  if (alignment < 9) {
+    pvVar1 = Malloc(this,origSize);
     return pvVar1;
   }
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_pMemCacheHeapAccessSafetyCS);
-  pvVar1 = mspace_memalign(this->m_pMSpace,uVar2,uVar2 + param_2);
+  pvVar1 = mspace_memalign(this->m_pMSpace,alignment_00,alignment_00 + origSize);
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_pMemCacheHeapAccessSafetyCS);
-  pvVar1 = (void *)(uVar2 + (longlong)pvVar1);
-  *(int *)((longlong)pvVar1 + -8) = (int)param_2;
-  *(uint *)((longlong)pvVar1 + -4) = param_1;
+  pvVar1 = (void *)(alignment_00 + (longlong)pvVar1);
+  *(int *)((longlong)pvVar1 + -8) = (int)origSize;
+  *(uint *)((longlong)pvVar1 + -4) = alignment;
   return pvVar1;
 }
 
 
 // 1429E1290  Free  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:988)
 
-void __thiscall bfx::MemCache::Free(MemCache *this,void *param_1,ulong64 param_2)
+void __thiscall bfx::MemCache::Free(MemCache *this,void *ptr,ulong64 maxMemCacheSize)
 
 {
   int *piVar1;
@@ -1310,25 +1314,25 @@ void __thiscall bfx::MemCache::Free(MemCache *this,void *param_1,ulong64 param_2
   RawBlockHeader *pRVar3;
   MemCacheBucketElement *pMVar4;
   int iVar5;
-  ulonglong uVar6;
-  longlong lVar7;
-  RawBlockHeader *pRVar8;
+  ulonglong memBlockSize;
+  longlong lVar6;
+  RawBlockHeader *mem;
   
-  if (param_1 != (void *)0x0) {
-    pRVar8 = (RawBlockHeader *)((longlong)param_1 - (ulonglong)*(uint *)((longlong)param_1 + -4));
-    if (8 < *(uint *)((longlong)param_1 + -4)) {
+  if (ptr != (void *)0x0) {
+    mem = (RawBlockHeader *)((longlong)ptr - (ulonglong)*(uint *)((longlong)ptr + -4));
+    if (8 < *(uint *)((longlong)ptr + -4)) {
       EnterCriticalSection((LPCRITICAL_SECTION)this->m_pMemCacheHeapAccessSafetyCS);
-      mspace_free(this->m_pMSpace,pRVar8);
+      mspace_free(this->m_pMSpace,mem);
                     /* WARNING: Could not recover jumptable at 0x0001429e12d1. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       LeaveCriticalSection((LPCRITICAL_SECTION)this->m_pMemCacheHeapAccessSafetyCS);
       return;
     }
-    uVar6 = (ulonglong)*(uint *)((longlong)param_1 + -8);
-    if ((param_2 < this->m_totalSize + uVar6) && (this->m_totalSize != 0)) {
+    memBlockSize = (ulonglong)*(uint *)((longlong)ptr + -8);
+    if ((maxMemCacheSize < this->m_totalSize + memBlockSize) && (this->m_totalSize != 0)) {
       EnterCriticalSection((LPCRITICAL_SECTION)this->m_pMemCacheHeapAccessSafetyCS);
       pMVar4 = this->m_buckets;
-      lVar7 = 0x40;
+      lVar6 = 0x40;
       do {
         iVar5 = pMVar4->m_lowWaterMark + 1 >> 1;
         while ((iVar5 != 0 && (pRVar2 = pMVar4->m_pListHead, pRVar2 != (RawBlockHeader *)0x0))) {
@@ -1341,22 +1345,22 @@ void __thiscall bfx::MemCache::Free(MemCache *this,void *param_1,ulong64 param_2
         }
         pMVar4->m_lowWaterMark = pMVar4->m_itemCount;
         pMVar4 = pMVar4 + 1;
-        lVar7 = lVar7 + -1;
-      } while (lVar7 != 0);
+        lVar6 = lVar6 + -1;
+      } while (lVar6 != 0);
       LeaveCriticalSection((LPCRITICAL_SECTION)this->m_pMemCacheHeapAccessSafetyCS);
     }
-    iVar5 = CalculateBucketIndex(uVar6);
+    iVar5 = CalculateBucketIndex(memBlockSize);
     if (-1 < iVar5) {
       pRVar2 = this->m_buckets[iVar5].m_pListHead;
-      this->m_buckets[iVar5].m_pListHead = pRVar8;
-      pRVar8->m_pNextBlock = pRVar2;
-      this->m_totalSize = this->m_totalSize + uVar6;
+      this->m_buckets[iVar5].m_pListHead = mem;
+      mem->m_pNextBlock = pRVar2;
+      this->m_totalSize = this->m_totalSize + memBlockSize;
       piVar1 = &this->m_buckets[iVar5].m_itemCount;
       *piVar1 = *piVar1 + 1;
       return;
     }
     EnterCriticalSection((LPCRITICAL_SECTION)this->m_pMemCacheHeapAccessSafetyCS);
-    mspace_free(this->m_pMSpace,pRVar8);
+    mspace_free(this->m_pMSpace,mem);
     LeaveCriticalSection((LPCRITICAL_SECTION)this->m_pMemCacheHeapAccessSafetyCS);
   }
   return;
@@ -1401,7 +1405,7 @@ void __cdecl bfx::SetupBucketSizes(void)
 // 1429E1780  Initialize  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:1053)
 // global g_bucketSizes 1564a3c70 HighGlobal ulong64 (8)
 
-void __thiscall bfx::MemCache::Initialize(MemCache *this,MemCache *param_1)
+void __thiscall bfx::MemCache::Initialize(MemCache *this,MemCache *pNextMemCache)
 
 {
   this->m_buckets[0].m_pListHead = (RawBlockHeader *)0x0;
@@ -1533,7 +1537,7 @@ void __thiscall bfx::MemCache::Initialize(MemCache *this,MemCache *param_1)
   this->m_buckets[0x3f].m_pListHead = (RawBlockHeader *)0x0;
   this->m_buckets[0x3f].m_size = g_bucketSizes[0x3f];
   this->m_initialized = true;
-  this->m_pNextMemCache = param_1;
+  this->m_pNextMemCache = pNextMemCache;
   return;
 }
 
@@ -1543,30 +1547,30 @@ void __thiscall bfx::MemCache::Initialize(MemCache *this,MemCache *param_1)
 void __thiscall bfx::MemCache::PartialClear(MemCache *this)
 
 {
+  RawBlockHeader *mem;
   RawBlockHeader *pRVar1;
-  RawBlockHeader *pRVar2;
-  MemCacheBucketElement *pMVar3;
-  longlong lVar4;
-  int iVar5;
+  MemCacheBucketElement *pMVar2;
+  longlong lVar3;
+  int iVar4;
   
   if (this->m_totalSize != 0) {
     EnterCriticalSection((LPCRITICAL_SECTION)this->m_pMemCacheHeapAccessSafetyCS);
-    pMVar3 = this->m_buckets;
-    lVar4 = 0x40;
+    pMVar2 = this->m_buckets;
+    lVar3 = 0x40;
     do {
-      iVar5 = pMVar3->m_lowWaterMark + 1 >> 1;
-      while ((iVar5 != 0 && (pRVar1 = pMVar3->m_pListHead, pRVar1 != (RawBlockHeader *)0x0))) {
-        pRVar2 = pRVar1->m_pNextBlock;
-        mspace_free(this->m_pMSpace,pRVar1);
-        pMVar3->m_itemCount = pMVar3->m_itemCount + -1;
-        pMVar3->m_pListHead = pRVar2;
-        this->m_totalSize = this->m_totalSize - pMVar3->m_size;
-        iVar5 = iVar5 + -1;
+      iVar4 = pMVar2->m_lowWaterMark + 1 >> 1;
+      while ((iVar4 != 0 && (mem = pMVar2->m_pListHead, mem != (RawBlockHeader *)0x0))) {
+        pRVar1 = mem->m_pNextBlock;
+        mspace_free(this->m_pMSpace,mem);
+        pMVar2->m_itemCount = pMVar2->m_itemCount + -1;
+        pMVar2->m_pListHead = pRVar1;
+        this->m_totalSize = this->m_totalSize - pMVar2->m_size;
+        iVar4 = iVar4 + -1;
       }
-      pMVar3->m_lowWaterMark = pMVar3->m_itemCount;
-      pMVar3 = pMVar3 + 1;
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
+      pMVar2->m_lowWaterMark = pMVar2->m_itemCount;
+      pMVar2 = pMVar2 + 1;
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
     LeaveCriticalSection((LPCRITICAL_SECTION)this->m_pMemCacheHeapAccessSafetyCS);
   }
   return;
@@ -1688,63 +1692,63 @@ char * __thiscall bfx::ThreadCachingAllocator::GetName(ThreadCachingAllocator *t
 
 ThreadCachingAllocator * __thiscall
 bfx::ThreadCachingAllocator::ThreadCachingAllocator
-          (ThreadCachingAllocator *this,void *param_1,uint param_2)
+          (ThreadCachingAllocator *this,void *heapBase,uint heapSize)
 
 {
   byte bVar1;
-  void *pvVar2;
+  void *msp;
   LPCRITICAL_SECTION lpCriticalSection;
-  LPCRITICAL_SECTION p_Var3;
-  ulonglong uVar4;
-  LPCRITICAL_SECTION p_Var5;
-  ulong64 *puVar6;
-  MemBucketDistributionCategory *pMVar7;
+  LPCRITICAL_SECTION p_Var2;
+  ulonglong uVar3;
+  LPCRITICAL_SECTION p_Var4;
+  ulong64 *puVar5;
+  MemBucketDistributionCategory *pMVar6;
   
-  p_Var3 = (LPCRITICAL_SECTION)0x0;
+  p_Var2 = (LPCRITICAL_SECTION)0x0;
   this->_padding_ = (longlong)vftable;
   this->m_initializedFirst = false;
   this->m_numMemCaches = 0;
   this->m_pMemCacheListHead = (MemCache *)0x0;
   this->m_maxMemCacheSize = 0xc800;
   this->m_maxCapacityForAllMemCaches = 0;
-  if (param_1 == (void *)0x0) {
-    pvVar2 = create_mspace((ulonglong)param_2);
+  if (heapBase == (void *)0x0) {
+    msp = create_mspace((ulonglong)heapSize);
   }
   else {
-    pvVar2 = create_mspace_with_base(param_1,(ulonglong)param_2,1);
+    msp = create_mspace_with_base(heapBase,(ulonglong)heapSize,1);
   }
-  this->m_pMSpace = pvVar2;
-  lpCriticalSection = mspace_malloc(pvVar2,0x28);
-  p_Var5 = p_Var3;
+  this->m_pMSpace = msp;
+  lpCriticalSection = mspace_malloc(msp,0x28);
+  p_Var4 = p_Var2;
   if (lpCriticalSection != (LPCRITICAL_SECTION)0x0) {
     InitializeCriticalSection(lpCriticalSection);
-    p_Var5 = lpCriticalSection;
+    p_Var4 = lpCriticalSection;
   }
-  this->m_pTCAThreadSafetyCS = (CriticalSection *)p_Var5;
-  pMVar7 = g_memBucketCategories;
-  puVar6 = g_memCacheCapacityRunningTotals;
-  p_Var5 = p_Var3;
+  this->m_pTCAThreadSafetyCS = (CriticalSection *)p_Var4;
+  pMVar6 = g_memBucketCategories;
+  puVar5 = g_memCacheCapacityRunningTotals;
+  p_Var4 = p_Var2;
   do {
-    if (0 < pMVar7->m_numBuckets) {
-      bVar1 = (byte)pMVar7->m_powerOTwoSizeBytes & 0x3f;
-      uVar4 = (ulonglong)(uint)pMVar7->m_numBuckets;
+    if (0 < pMVar6->m_numBuckets) {
+      bVar1 = (byte)pMVar6->m_powerOTwoSizeBytes & 0x3f;
+      uVar3 = (ulonglong)(uint)pMVar6->m_numBuckets;
       do {
-        p_Var5 = (LPCRITICAL_SECTION)
-                 ((longlong)&p_Var5->DebugInfo + (1L << bVar1 | 1UL >> 0x40 - bVar1));
-        g_bucketSizes[(longlong)p_Var3] = (ulong64)p_Var5;
-        p_Var3 = (LPCRITICAL_SECTION)((longlong)&p_Var3->DebugInfo + 1);
-        uVar4 = uVar4 - 1;
-      } while (uVar4 != 0);
+        p_Var4 = (LPCRITICAL_SECTION)
+                 ((longlong)&p_Var4->DebugInfo + (1L << bVar1 | 1UL >> 0x40 - bVar1));
+        g_bucketSizes[(longlong)p_Var2] = (ulong64)p_Var4;
+        p_Var2 = (LPCRITICAL_SECTION)((longlong)&p_Var2->DebugInfo + 1);
+        uVar3 = uVar3 - 1;
+      } while (uVar3 != 0);
     }
-    *puVar6 = (ulong64)p_Var5;
-    pMVar7 = pMVar7 + 1;
-    puVar6 = puVar6 + 1;
-  } while ((longlong)puVar6 < 0x1564a3c68);
-  if (param_2 == 0) {
+    *puVar5 = (ulong64)p_Var4;
+    pMVar6 = pMVar6 + 1;
+    puVar5 = puVar5 + 1;
+  } while ((longlong)puVar5 < 0x1564a3c68);
+  if (heapSize == 0) {
     this->m_maxCapacityForAllMemCaches = 0x64000;
   }
   else {
-    this->m_maxCapacityForAllMemCaches = (ulonglong)param_2 / 5;
+    this->m_maxCapacityForAllMemCaches = (ulonglong)heapSize / 5;
   }
   return this;
 }
@@ -1799,8 +1803,7 @@ void __thiscall bfx::ThreadCachingAllocator::~ThreadCachingAllocator(ThreadCachi
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 
-void * __thiscall
-bfx::ThreadCachingAllocator::CustomMalloc(ThreadCachingAllocator *this,uint param_1)
+void * __thiscall bfx::ThreadCachingAllocator::CustomMalloc(ThreadCachingAllocator *this,uint size)
 
 {
   ulonglong uVar1;
@@ -1812,7 +1815,7 @@ bfx::ThreadCachingAllocator::CustomMalloc(ThreadCachingAllocator *this,uint para
   }
   pvVar2 = MemCache::Malloc(*(MemCache **)
                              (*(longlong *)((longlong)ThreadLocalStoragePointer + uVar1 * 8) + 0x6c8
-                             ),(ulonglong)param_1);
+                             ),(ulonglong)size);
   return pvVar2;
 }
 
@@ -1823,30 +1826,30 @@ bfx::ThreadCachingAllocator::CustomMalloc(ThreadCachingAllocator *this,uint para
 
 void * __thiscall
 bfx::ThreadCachingAllocator::CustomAlignedMalloc
-          (ThreadCachingAllocator *this,uint param_1,uint param_2)
+          (ThreadCachingAllocator *this,uint alignment,uint size)
 
 {
   MemCache *this_00;
   ulonglong uVar1;
   void *pvVar2;
-  ulonglong uVar3;
+  ulonglong alignment_00;
   
   uVar1 = (ulonglong)_tls_index;
-  uVar3 = (ulonglong)param_1;
+  alignment_00 = (ulonglong)alignment;
   if (*(longlong *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar1 * 8) + 0x6c8) == 0) {
     SetupMemCache(this);
   }
   this_00 = *(MemCache **)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar1 * 8) + 0x6c8);
-  if (param_1 < 9) {
-    pvVar2 = MemCache::Malloc(this_00,(ulonglong)param_2);
+  if (alignment < 9) {
+    pvVar2 = MemCache::Malloc(this_00,(ulonglong)size);
   }
   else {
     EnterCriticalSection((LPCRITICAL_SECTION)this_00->m_pMemCacheHeapAccessSafetyCS);
-    pvVar2 = mspace_memalign(this_00->m_pMSpace,uVar3,uVar3 + param_2);
+    pvVar2 = mspace_memalign(this_00->m_pMSpace,alignment_00,alignment_00 + size);
     LeaveCriticalSection((LPCRITICAL_SECTION)this_00->m_pMemCacheHeapAccessSafetyCS);
-    pvVar2 = (void *)(uVar3 + (longlong)pvVar2);
-    *(uint *)((longlong)pvVar2 + -8) = param_2;
-    *(uint *)((longlong)pvVar2 + -4) = param_1;
+    pvVar2 = (void *)(alignment_00 + (longlong)pvVar2);
+    *(uint *)((longlong)pvVar2 + -8) = size;
+    *(uint *)((longlong)pvVar2 + -4) = alignment;
   }
   return pvVar2;
 }
@@ -1856,68 +1859,68 @@ bfx::ThreadCachingAllocator::CustomAlignedMalloc
 // global _tls_index 1567827dc HighGlobal ulong (4)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 
-void __thiscall bfx::ThreadCachingAllocator::CustomFree(ThreadCachingAllocator *this,void *param_1)
+void __thiscall bfx::ThreadCachingAllocator::CustomFree(ThreadCachingAllocator *this,void *ptr)
 
 {
   undefined8 *puVar1;
-  void *pvVar2;
-  longlong lVar3;
-  undefined8 uVar4;
-  ulonglong uVar5;
-  longlong *plVar6;
-  int iVar7;
-  longlong lVar8;
-  void *pvVar9;
+  void *mem;
+  longlong lVar2;
+  undefined8 uVar3;
+  ulonglong uVar4;
+  longlong *plVar5;
+  int iVar6;
+  longlong lVar7;
+  void *mem_00;
   
-  uVar5 = (ulonglong)_tls_index;
-  if (*(longlong *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar5 * 8) + 0x6c8) == 0) {
+  uVar4 = (ulonglong)_tls_index;
+  if (*(longlong *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar4 * 8) + 0x6c8) == 0) {
     SetupMemCache(this);
   }
-  puVar1 = *(undefined8 **)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar5 * 8) + 0x6c8);
-  if (param_1 != (void *)0x0) {
-    pvVar9 = (void *)((longlong)param_1 - (ulonglong)*(uint *)((longlong)param_1 + -4));
-    if (8 < *(uint *)((longlong)param_1 + -4)) {
+  puVar1 = *(undefined8 **)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar4 * 8) + 0x6c8);
+  if (ptr != (void *)0x0) {
+    mem_00 = (void *)((longlong)ptr - (ulonglong)*(uint *)((longlong)ptr + -4));
+    if (8 < *(uint *)((longlong)ptr + -4)) {
       EnterCriticalSection((LPCRITICAL_SECTION)puVar1[1]);
-      mspace_free((void *)*puVar1,pvVar9);
+      mspace_free((void *)*puVar1,mem_00);
                     /* WARNING: Could not recover jumptable at 0x0001429e0bbf. Too many branches */
                     /* WARNING: Treating indirect jump as call */
       LeaveCriticalSection((LPCRITICAL_SECTION)puVar1[1]);
       return;
     }
-    uVar5 = (ulonglong)*(uint *)((longlong)param_1 + -8);
-    if ((this->m_maxMemCacheSize < puVar1[3] + uVar5) && (puVar1[3] != 0)) {
+    uVar4 = (ulonglong)*(uint *)((longlong)ptr + -8);
+    if ((this->m_maxMemCacheSize < puVar1[3] + uVar4) && (puVar1[3] != 0)) {
       EnterCriticalSection((LPCRITICAL_SECTION)puVar1[1]);
-      plVar6 = puVar1 + 4;
-      lVar8 = 0x40;
+      plVar5 = puVar1 + 4;
+      lVar7 = 0x40;
       do {
-        iVar7 = *(int *)((longlong)plVar6 + 0x14) + 1 >> 1;
-        while ((iVar7 != 0 && (pvVar2 = (void *)plVar6[1], pvVar2 != (void *)0x0))) {
-          lVar3 = *(longlong *)((longlong)pvVar2 + 8);
-          mspace_free((void *)*puVar1,pvVar2);
-          *(int *)(plVar6 + 2) = (int)plVar6[2] + -1;
-          plVar6[1] = lVar3;
-          puVar1[3] = puVar1[3] - *plVar6;
-          iVar7 = iVar7 + -1;
+        iVar6 = *(int *)((longlong)plVar5 + 0x14) + 1 >> 1;
+        while ((iVar6 != 0 && (mem = (void *)plVar5[1], mem != (void *)0x0))) {
+          lVar2 = *(longlong *)((longlong)mem + 8);
+          mspace_free((void *)*puVar1,mem);
+          *(int *)(plVar5 + 2) = (int)plVar5[2] + -1;
+          plVar5[1] = lVar2;
+          puVar1[3] = puVar1[3] - *plVar5;
+          iVar6 = iVar6 + -1;
         }
-        *(int *)((longlong)plVar6 + 0x14) = (int)plVar6[2];
-        plVar6 = plVar6 + 3;
-        lVar8 = lVar8 + -1;
-      } while (lVar8 != 0);
+        *(int *)((longlong)plVar5 + 0x14) = (int)plVar5[2];
+        plVar5 = plVar5 + 3;
+        lVar7 = lVar7 + -1;
+      } while (lVar7 != 0);
       LeaveCriticalSection((LPCRITICAL_SECTION)puVar1[1]);
     }
-    iVar7 = CalculateBucketIndex(uVar5);
-    if (iVar7 < 0) {
+    iVar6 = CalculateBucketIndex(uVar4);
+    if (iVar6 < 0) {
       EnterCriticalSection((LPCRITICAL_SECTION)puVar1[1]);
-      mspace_free((void *)*puVar1,pvVar9);
+      mspace_free((void *)*puVar1,mem_00);
       LeaveCriticalSection((LPCRITICAL_SECTION)puVar1[1]);
     }
     else {
-      lVar8 = (longlong)iVar7;
-      uVar4 = puVar1[lVar8 * 3 + 5];
-      puVar1[lVar8 * 3 + 5] = pvVar9;
-      *(undefined8 *)((longlong)pvVar9 + 8) = uVar4;
-      puVar1[3] = puVar1[3] + uVar5;
-      *(int *)(puVar1 + lVar8 * 3 + 6) = *(int *)(puVar1 + lVar8 * 3 + 6) + 1;
+      lVar7 = (longlong)iVar6;
+      uVar3 = puVar1[lVar7 * 3 + 5];
+      puVar1[lVar7 * 3 + 5] = mem_00;
+      *(undefined8 *)((longlong)mem_00 + 8) = uVar3;
+      puVar1[3] = puVar1[3] + uVar4;
+      *(int *)(puVar1 + lVar7 * 3 + 6) = *(int *)(puVar1 + lVar7 * 3 + 6) + 1;
     }
   }
   return;
@@ -1931,49 +1934,49 @@ void __thiscall bfx::ThreadCachingAllocator::CustomFree(ThreadCachingAllocator *
 void __thiscall bfx::ThreadCachingAllocator::SetupMemCache(ThreadCachingAllocator *this)
 
 {
-  MemCache *pMVar1;
-  int iVar2;
-  MemCache *pMVar3;
+  MemCache *pNextMemCache;
+  int iVar1;
+  MemCache *pMVar2;
+  ulonglong uVar3;
   ulonglong uVar4;
-  ulonglong uVar5;
   
   this->m_initializedFirst = true;
   EnterCriticalSection((LPCRITICAL_SECTION)this->m_pTCAThreadSafetyCS);
-  pMVar3 = mspace_malloc(this->m_pMSpace,0x630);
-  if (pMVar3 == (MemCache *)0x0) {
+  pMVar2 = mspace_malloc(this->m_pMSpace,0x630);
+  if (pMVar2 == (MemCache *)0x0) {
     LeaveCriticalSection((LPCRITICAL_SECTION)this->m_pTCAThreadSafetyCS);
     OutOfMemoryCrash();
     EnterCriticalSection((LPCRITICAL_SECTION)this->m_pTCAThreadSafetyCS);
   }
   this->m_numMemCaches = this->m_numMemCaches + 1;
-  pMVar1 = this->m_pMemCacheListHead;
-  iVar2 = this->m_numMemCaches;
-  if (pMVar1 != (MemCache *)0x0) {
-    pMVar1->m_pPrevMemCache = pMVar3;
-    iVar2 = this->m_numMemCaches;
+  pNextMemCache = this->m_pMemCacheListHead;
+  iVar1 = this->m_numMemCaches;
+  if (pNextMemCache != (MemCache *)0x0) {
+    pNextMemCache->m_pPrevMemCache = pMVar2;
+    iVar1 = this->m_numMemCaches;
   }
-  this->m_pMemCacheListHead = pMVar3;
-  if (iVar2 < 1) {
-    uVar5 = 0xc800;
+  this->m_pMemCacheListHead = pMVar2;
+  if (iVar1 < 1) {
+    uVar4 = 0xc800;
   }
   else {
-    uVar4 = this->m_maxCapacityForAllMemCaches / (ulonglong)(longlong)iVar2;
-    uVar5 = 0xc800;
-    if (uVar4 < 0xc800) {
-      uVar5 = uVar4;
+    uVar3 = this->m_maxCapacityForAllMemCaches / (ulonglong)(longlong)iVar1;
+    uVar4 = 0xc800;
+    if (uVar3 < 0xc800) {
+      uVar4 = uVar3;
     }
   }
-  this->m_maxMemCacheSize = uVar5;
-  if (pMVar3 == (MemCache *)0x0) {
-    pMVar3 = (MemCache *)0x0;
+  this->m_maxMemCacheSize = uVar4;
+  if (pMVar2 == (MemCache *)0x0) {
+    pMVar2 = (MemCache *)0x0;
   }
   else {
-    pMVar3 = MemCache::MemCache(pMVar3,this->m_pMSpace,this->m_pTCAThreadSafetyCS);
+    pMVar2 = MemCache::MemCache(pMVar2,this->m_pMSpace,this->m_pTCAThreadSafetyCS);
   }
   *(MemCache **)
-   (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x6c8) = pMVar3
+   (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x6c8) = pMVar2
   ;
-  MemCache::Initialize(pMVar3,pMVar1);
+  MemCache::Initialize(pMVar2,pNextMemCache);
                     /* WARNING: Could not recover jumptable at 0x0001429e231a. Too many branches */
                     /* WARNING: Treating indirect jump as call */
   LeaveCriticalSection((LPCRITICAL_SECTION)this->m_pTCAThreadSafetyCS);
@@ -1986,7 +1989,7 @@ void __thiscall bfx::ThreadCachingAllocator::SetupMemCache(ThreadCachingAllocato
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 
 void __thiscall
-bfx::ThreadCachingAllocator::ShutdownMemCache(ThreadCachingAllocator *this,bool param_1)
+bfx::ThreadCachingAllocator::ShutdownMemCache(ThreadCachingAllocator *this,bool bDumpStats)
 
 {
   longlong lVar1;
@@ -2000,12 +2003,12 @@ bfx::ThreadCachingAllocator::ShutdownMemCache(ThreadCachingAllocator *this,bool 
   lVar1 = (ulonglong)_tls_index * 8;
   pMVar2 = *(MemCache **)(*(longlong *)((longlong)ThreadLocalStoragePointer + lVar1) + 0x6c8);
   if (pMVar2 != (MemCache *)0x0) {
-    if (param_1) {
+    if (bDumpStats) {
       MemCache::DumpStats(pMVar2);
     }
     MemCache::Clear(*(MemCache **)
                      (*(longlong *)((longlong)ThreadLocalStoragePointer + lVar1) + 0x6c8));
-    if (param_1) {
+    if (bDumpStats) {
       MemCache::DumpStats(*(MemCache **)
                            (*(longlong *)((longlong)ThreadLocalStoragePointer + lVar1) + 0x6c8));
     }
@@ -2048,7 +2051,7 @@ bfx::ThreadCachingAllocator::ShutdownMemCache(ThreadCachingAllocator *this,bool 
 // 1429E0720  CreateThreadCachingAllocator  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:1403)
 // global g_pThreadCachingAllocator 1564a3c68 HighGlobal CustomAllocator * (8)
 
-CustomAllocator * __cdecl bfx::CreateThreadCachingAllocator(void *param_1,uint param_2)
+CustomAllocator * __cdecl bfx::CreateThreadCachingAllocator(void *heapBase,uint heapSize)
 
 {
   byte bVar1;
@@ -2057,11 +2060,11 @@ CustomAllocator * __cdecl bfx::CreateThreadCachingAllocator(void *param_1,uint p
   CustomAllocator lpCriticalSection;
   CustomAllocator CVar4;
   ulonglong uVar5;
-  ulonglong uVar6;
-  ulong64 *puVar7;
-  MemBucketDistributionCategory *pMVar8;
+  ulonglong capacity;
+  ulong64 *puVar6;
+  MemBucketDistributionCategory *pMVar7;
   
-  uVar6 = (ulonglong)param_2;
+  capacity = (ulonglong)heapSize;
   if (g_pThreadCachingAllocator == (CustomAllocator *)0x0) {
     pCVar2 = malloc(0x38);
     CVar4 = (CustomAllocator)0x0;
@@ -2075,11 +2078,11 @@ CustomAllocator * __cdecl bfx::CreateThreadCachingAllocator(void *param_1,uint p
       pCVar2[4] = (CustomAllocator)0x0;
       pCVar2[5] = (CustomAllocator)0xc800;
       pCVar2[6] = (CustomAllocator)0x0;
-      if (param_1 == (void *)0x0) {
-        CVar3 = (CustomAllocator)create_mspace(uVar6);
+      if (heapBase == (void *)0x0) {
+        CVar3 = (CustomAllocator)create_mspace(capacity);
       }
       else {
-        CVar3 = (CustomAllocator)create_mspace_with_base(param_1,uVar6,1);
+        CVar3 = (CustomAllocator)create_mspace_with_base(heapBase,capacity,1);
       }
       pCVar2[1] = CVar3;
       lpCriticalSection = (CustomAllocator)mspace_malloc((void *)CVar3,0x28);
@@ -2089,13 +2092,13 @@ CustomAllocator * __cdecl bfx::CreateThreadCachingAllocator(void *param_1,uint p
         CVar3 = lpCriticalSection;
       }
       pCVar2[2] = CVar3;
-      pMVar8 = g_memBucketCategories;
-      puVar7 = g_memCacheCapacityRunningTotals;
+      pMVar7 = g_memBucketCategories;
+      puVar6 = g_memCacheCapacityRunningTotals;
       CVar3 = CVar4;
       do {
-        if (0 < pMVar8->m_numBuckets) {
-          bVar1 = (byte)pMVar8->m_powerOTwoSizeBytes & 0x3f;
-          uVar5 = (ulonglong)(uint)pMVar8->m_numBuckets;
+        if (0 < pMVar7->m_numBuckets) {
+          bVar1 = (byte)pMVar7->m_powerOTwoSizeBytes & 0x3f;
+          uVar5 = (ulonglong)(uint)pMVar7->m_numBuckets;
           do {
             CVar3 = (CustomAllocator)((longlong)CVar3 + (1L << bVar1 | 1UL >> 0x40 - bVar1));
             *(CustomAllocator *)(g_bucketSizes + (longlong)CVar4) = CVar3;
@@ -2103,15 +2106,15 @@ CustomAllocator * __cdecl bfx::CreateThreadCachingAllocator(void *param_1,uint p
             uVar5 = uVar5 - 1;
           } while (uVar5 != 0);
         }
-        *puVar7 = (ulong64)CVar3;
-        pMVar8 = pMVar8 + 1;
-        puVar7 = puVar7 + 1;
-      } while ((longlong)puVar7 < 0x1564a3c68);
-      if (param_2 == 0) {
+        *puVar6 = (ulong64)CVar3;
+        pMVar7 = pMVar7 + 1;
+        puVar6 = puVar6 + 1;
+      } while ((longlong)puVar6 < 0x1564a3c68);
+      if (heapSize == 0) {
         pCVar2[6] = (CustomAllocator)0x64000;
       }
       else {
-        pCVar2[6] = (CustomAllocator)(uVar6 / 5);
+        pCVar2[6] = (CustomAllocator)(capacity / 5);
       }
     }
     g_pThreadCachingAllocator = pCVar2;
@@ -2124,15 +2127,15 @@ CustomAllocator * __cdecl bfx::CreateThreadCachingAllocator(void *param_1,uint p
 // 1429E0E40  DestroyAllocator  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxmem.cpp:1416)
 // global g_pThreadCachingAllocator 1564a3c68 HighGlobal CustomAllocator * (8)
 
-void __cdecl bfx::DestroyAllocator(CustomAllocator *param_1)
+void __cdecl bfx::DestroyAllocator(CustomAllocator *pAllocator)
 
 {
-  if (param_1 != (CustomAllocator *)0x0) {
-    if (param_1 == g_pThreadCachingAllocator) {
+  if (pAllocator != (CustomAllocator *)0x0) {
+    if (pAllocator == g_pThreadCachingAllocator) {
       g_pThreadCachingAllocator = (CustomAllocator *)0x0;
     }
-    (**(code **)((longlong)*param_1 + 0x28))(param_1,0);
-    free(param_1);
+    (**(code **)((longlong)*pAllocator + 0x28))(pAllocator,0);
+    free(pAllocator);
   }
   return;
 }
@@ -2203,12 +2206,12 @@ void __cdecl bfx::ClearThreadLocalMemoryCacheIfApplicable(void)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void * __cdecl operator_new(ulong64 param_1,bfxMemHeap param_2,bfxMemTag param_3)
+void * __cdecl operator_new(ulong64 size,bfxMemHeap __formal,bfxMemTag tag)
 
 {
   void *pvVar1;
   
-  pvVar1 = bfx::MemoryManager::MallocWrapper(bfx::g_pCurInstance->m_pMemoryManager,param_1,param_3);
+  pvVar1 = bfx::MemoryManager::MallocWrapper(bfx::g_pCurInstance->m_pMemoryManager,size,tag);
   return pvVar1;
 }
 
@@ -2217,7 +2220,7 @@ void * __cdecl operator_new(ulong64 param_1,bfxMemHeap param_2,bfxMemTag param_3
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl operator_delete(void *param_1,bfxMemHeap param_2,bfxMemTag param_3)
+void __cdecl operator_delete(void *ptr,bfxMemHeap __formal,bfxMemTag __formal_2)
 
 {
   MemoryManager *this;
@@ -2229,7 +2232,7 @@ void __cdecl operator_delete(void *param_1,bfxMemHeap param_2,bfxMemTag param_3)
     (**(code **)((longlong)*this->m_pCustomAllocator + 0x10))();
     return;
   }
-  bfx::MemoryManager::Free(this,param_1);
+  bfx::MemoryManager::Free(this,ptr);
   return;
 }
 
@@ -2238,12 +2241,12 @@ void __cdecl operator_delete(void *param_1,bfxMemHeap param_2,bfxMemTag param_3)
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void * __cdecl operator_new__(ulong64 param_1,bfxMemHeap param_2,bfxMemTag param_3)
+void * __cdecl operator_new__(ulong64 size,bfxMemHeap __formal,bfxMemTag tag)
 
 {
   void *pvVar1;
   
-  pvVar1 = bfx::MemoryManager::MallocWrapper(bfx::g_pCurInstance->m_pMemoryManager,param_1,param_3);
+  pvVar1 = bfx::MemoryManager::MallocWrapper(bfx::g_pCurInstance->m_pMemoryManager,size,tag);
   return pvVar1;
 }
 
@@ -2252,7 +2255,7 @@ void * __cdecl operator_new__(ulong64 param_1,bfxMemHeap param_2,bfxMemTag param
 // global g_pCurInstance 1564a4080 HighGlobal SystemInstance * (8)
 // ptradd PTRSUB 1564a4080 8 1
 
-void __cdecl operator_delete__(void *param_1,bfxMemHeap param_2,bfxMemTag param_3)
+void __cdecl operator_delete__(void *ptr,bfxMemHeap __formal,bfxMemTag __formal_2)
 
 {
   MemoryManager *this;
@@ -2264,7 +2267,7 @@ void __cdecl operator_delete__(void *param_1,bfxMemHeap param_2,bfxMemTag param_
     (**(code **)((longlong)*this->m_pCustomAllocator + 0x10))();
     return;
   }
-  bfx::MemoryManager::Free(this,param_1);
+  bfx::MemoryManager::Free(this,ptr);
   return;
 }
 

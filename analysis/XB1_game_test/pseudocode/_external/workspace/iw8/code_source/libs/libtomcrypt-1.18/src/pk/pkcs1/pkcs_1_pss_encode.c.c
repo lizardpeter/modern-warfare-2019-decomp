@@ -8,155 +8,154 @@
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __cdecl
-pkcs_1_pss_encode(uchar *param_1,ulong param_2,ulong param_3,prng_state *param_4,int param_5,
-                 int param_6,ulong param_7,uchar *param_8,ulong *param_9)
+pkcs_1_pss_encode(uchar *msghash,ulong msghashlen,ulong saltlen,prng_state *prng,int prng_idx,
+                 int hash_idx,ulong modulus_bitlen,uchar *out,ulong *outlen)
 
 {
-  uint uVar1;
+  uint seedlen;
+  ulonglong uVar1;
   ulonglong uVar2;
-  ulonglong uVar3;
-  ulong64 uVar4;
-  int iVar5;
-  uint uVar6;
-  ulong uVar7;
-  uint uVar8;
-  uchar *_Dst;
-  uchar *puVar9;
+  ulong64 uVar3;
+  int iVar4;
+  uint uVar5;
+  ulong uVar6;
+  uint uVar7;
+  uchar *out_00;
+  uchar *mask;
   void *_Src;
-  uchar *_Src_00;
-  byte *pbVar10;
+  uchar *seed;
+  byte *pbVar8;
+  uint uVar9;
+  ulonglong uVar10;
   uint uVar11;
-  ulonglong uVar12;
-  uint uVar13;
+  uint uVar12;
+  longlong lVar13;
   uint uVar14;
-  longlong lVar15;
-  uint uVar16;
   undefined1 auStackY_248 [32];
   undefined1 local_1e8 [400];
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_248;
-  iVar5 = hash_is_valid(param_6);
-  if ((iVar5 == 0) && (iVar5 = prng_is_valid(param_5), iVar5 == 0)) {
-    lVar15 = (longlong)param_6 * 0x80;
-    uVar1 = *(uint *)(&DAT_15667482c + lVar15);
-    uVar6 = param_7 - 1;
-    uVar13 = (uint)((uVar6 & 7) != 0) + (uVar6 >> 3);
-    if ((uVar13 < param_3) || (uVar13 < param_3 + 2 + uVar1)) {
-      iVar5 = 0x16;
+  iVar4 = hash_is_valid(hash_idx);
+  if ((iVar4 == 0) && (iVar4 = prng_is_valid(prng_idx), iVar4 == 0)) {
+    lVar13 = (longlong)hash_idx * 0x80;
+    seedlen = *(uint *)(&DAT_15667482c + lVar13);
+    uVar5 = modulus_bitlen - 1;
+    uVar11 = (uint)((uVar5 & 7) != 0) + (uVar5 >> 3);
+    if ((uVar11 < saltlen) || (uVar11 < saltlen + 2 + seedlen)) {
+      iVar4 = 0x16;
     }
     else {
-      uVar4 = (ulong64)uVar13;
-      _Dst = (*ltc_malloc)(uVar4);
-      puVar9 = (*ltc_malloc)(uVar4);
-      _Src = (*ltc_malloc)(uVar4);
-      _Src_00 = (*ltc_malloc)(uVar4);
-      if (_Dst != (uchar *)0x0) {
-        if (((puVar9 != (uchar *)0x0) && (_Src != (void *)0x0)) && (_Src_00 != (uchar *)0x0)) {
-          if ((param_3 == 0) ||
-             (uVar7 = (**(code **)(&DAT_156677858 + (longlong)param_5 * 0x50))(_Src,param_3,param_4)
-             , uVar7 == param_3)) {
-            iVar5 = (**(code **)(&DAT_156674878 + lVar15))(local_1e8);
-            if (iVar5 == 0) {
-              zeromem(_Dst,8);
-              iVar5 = (**(code **)(&DAT_156674880 + lVar15))(local_1e8,_Dst,8);
-              if (((iVar5 == 0) &&
-                  (iVar5 = (**(code **)(&DAT_156674880 + lVar15))(local_1e8,param_1,param_2),
-                  iVar5 == 0)) &&
-                 ((iVar5 = (**(code **)(&DAT_156674880 + lVar15))(local_1e8,_Src,(ulonglong)param_3)
-                  , iVar5 == 0 &&
-                  (iVar5 = (**(code **)(lVar15 + 0x156674888))(local_1e8), iVar5 == 0)))) {
-                memset(_Dst,0,(ulonglong)(((uVar13 - param_3) - uVar1) - 2));
-                iVar5 = (uVar13 - param_3) - uVar1;
-                _Dst[iVar5 - 2] = '\x01';
-                memcpy(_Dst + (iVar5 - 1),_Src,(ulonglong)param_3);
-                uVar16 = (uVar13 - uVar1) - 1;
-                iVar5 = pkcs_1_mgf1(param_6,_Src_00,uVar1,puVar9,uVar16);
-                if (iVar5 == 0) {
-                  uVar12 = 0;
-                  if (uVar16 != 0) {
-                    if ((0x3f < uVar16) &&
-                       ((uVar14 = (uVar13 - uVar1) - 2, puVar9 + uVar14 < _Dst ||
-                        (_Dst + uVar14 < puVar9)))) {
-                      uVar14 = 0x20;
+      uVar3 = (ulong64)uVar11;
+      out_00 = (*ltc_malloc)(uVar3);
+      mask = (*ltc_malloc)(uVar3);
+      _Src = (*ltc_malloc)(uVar3);
+      seed = (*ltc_malloc)(uVar3);
+      if (out_00 != (uchar *)0x0) {
+        if (((mask != (uchar *)0x0) && (_Src != (void *)0x0)) && (seed != (uchar *)0x0)) {
+          if ((saltlen == 0) ||
+             (uVar6 = (**(code **)(&DAT_156677858 + (longlong)prng_idx * 0x50))(_Src,saltlen,prng),
+             uVar6 == saltlen)) {
+            iVar4 = (**(code **)(&DAT_156674878 + lVar13))(local_1e8);
+            if (iVar4 == 0) {
+              zeromem(out_00,8);
+              iVar4 = (**(code **)(&DAT_156674880 + lVar13))(local_1e8,out_00,8);
+              if (((iVar4 == 0) &&
+                  (iVar4 = (**(code **)(&DAT_156674880 + lVar13))(local_1e8,msghash,msghashlen),
+                  iVar4 == 0)) &&
+                 ((iVar4 = (**(code **)(&DAT_156674880 + lVar13))(local_1e8,_Src,(ulonglong)saltlen)
+                  , iVar4 == 0 &&
+                  (iVar4 = (**(code **)(lVar13 + 0x156674888))(local_1e8), iVar4 == 0)))) {
+                memset(out_00,0,(ulonglong)(((uVar11 - saltlen) - seedlen) - 2));
+                iVar4 = (uVar11 - saltlen) - seedlen;
+                out_00[iVar4 - 2] = '\x01';
+                memcpy(out_00 + (iVar4 - 1),_Src,(ulonglong)saltlen);
+                uVar14 = (uVar11 - seedlen) - 1;
+                iVar4 = pkcs_1_mgf1(hash_idx,seed,seedlen,mask,uVar14);
+                if (iVar4 == 0) {
+                  uVar10 = 0;
+                  if (uVar14 != 0) {
+                    if ((0x3f < uVar14) &&
+                       ((uVar12 = (uVar11 - seedlen) - 2, mask + uVar12 < out_00 ||
+                        (out_00 + uVar12 < mask)))) {
+                      uVar12 = 0x20;
                       do {
-                        uVar2 = *(ulonglong *)((longlong)(puVar9 + uVar12) + 8);
-                        uVar3 = *(ulonglong *)((longlong)(_Dst + uVar12) + 8);
-                        *(ulonglong *)(_Dst + uVar12) =
-                             *(ulonglong *)(puVar9 + uVar12) ^ *(ulonglong *)(_Dst + uVar12);
-                        *(ulonglong *)((longlong)(_Dst + uVar12) + 8) = uVar2 ^ uVar3;
-                        uVar8 = uVar14 - 0x10;
-                        uVar11 = (int)uVar12 + 0x40;
-                        uVar12 = (ulonglong)uVar11;
-                        uVar2 = *(ulonglong *)((longlong)(puVar9 + uVar8) + 8);
-                        uVar3 = *(ulonglong *)((longlong)(_Dst + uVar8) + 8);
-                        *(ulonglong *)(_Dst + uVar8) =
-                             *(ulonglong *)(puVar9 + uVar8) ^ *(ulonglong *)(_Dst + uVar8);
-                        *(ulonglong *)((longlong)(_Dst + uVar8) + 8) = uVar2 ^ uVar3;
-                        uVar2 = *(ulonglong *)((longlong)(puVar9 + uVar14) + 8);
-                        uVar3 = *(ulonglong *)((longlong)(_Dst + uVar14) + 8);
-                        *(ulonglong *)(_Dst + uVar14) =
-                             *(ulonglong *)(puVar9 + uVar14) ^ *(ulonglong *)(_Dst + uVar14);
-                        *(ulonglong *)((longlong)(_Dst + uVar14) + 8) = uVar2 ^ uVar3;
-                        uVar8 = uVar14 + 0x10;
-                        uVar14 = uVar14 + 0x40;
-                        uVar2 = *(ulonglong *)((longlong)(puVar9 + uVar8) + 8);
-                        uVar3 = *(ulonglong *)((longlong)(_Dst + uVar8) + 8);
-                        *(ulonglong *)(_Dst + uVar8) =
-                             *(ulonglong *)(puVar9 + uVar8) ^ *(ulonglong *)(_Dst + uVar8);
-                        *(ulonglong *)((longlong)(_Dst + uVar8) + 8) = uVar2 ^ uVar3;
-                      } while (uVar11 < (uVar16 & 0xffffffc0));
+                        uVar1 = *(ulonglong *)((longlong)(mask + uVar10) + 8);
+                        uVar2 = *(ulonglong *)((longlong)(out_00 + uVar10) + 8);
+                        *(ulonglong *)(out_00 + uVar10) =
+                             *(ulonglong *)(mask + uVar10) ^ *(ulonglong *)(out_00 + uVar10);
+                        *(ulonglong *)((longlong)(out_00 + uVar10) + 8) = uVar1 ^ uVar2;
+                        uVar7 = uVar12 - 0x10;
+                        uVar9 = (int)uVar10 + 0x40;
+                        uVar10 = (ulonglong)uVar9;
+                        uVar1 = *(ulonglong *)((longlong)(mask + uVar7) + 8);
+                        uVar2 = *(ulonglong *)((longlong)(out_00 + uVar7) + 8);
+                        *(ulonglong *)(out_00 + uVar7) =
+                             *(ulonglong *)(mask + uVar7) ^ *(ulonglong *)(out_00 + uVar7);
+                        *(ulonglong *)((longlong)(out_00 + uVar7) + 8) = uVar1 ^ uVar2;
+                        uVar1 = *(ulonglong *)((longlong)(mask + uVar12) + 8);
+                        uVar2 = *(ulonglong *)((longlong)(out_00 + uVar12) + 8);
+                        *(ulonglong *)(out_00 + uVar12) =
+                             *(ulonglong *)(mask + uVar12) ^ *(ulonglong *)(out_00 + uVar12);
+                        *(ulonglong *)((longlong)(out_00 + uVar12) + 8) = uVar1 ^ uVar2;
+                        uVar7 = uVar12 + 0x10;
+                        uVar12 = uVar12 + 0x40;
+                        uVar1 = *(ulonglong *)((longlong)(mask + uVar7) + 8);
+                        uVar2 = *(ulonglong *)((longlong)(out_00 + uVar7) + 8);
+                        *(ulonglong *)(out_00 + uVar7) =
+                             *(ulonglong *)(mask + uVar7) ^ *(ulonglong *)(out_00 + uVar7);
+                        *(ulonglong *)((longlong)(out_00 + uVar7) + 8) = uVar1 ^ uVar2;
+                      } while (uVar9 < (uVar14 & 0xffffffc0));
                     }
-                    if ((uint)uVar12 < uVar16) {
-                      pbVar10 = _Dst + uVar12;
-                      uVar12 = (ulonglong)(uVar16 - (uint)uVar12);
+                    if ((uint)uVar10 < uVar14) {
+                      pbVar8 = out_00 + uVar10;
+                      uVar10 = (ulonglong)(uVar14 - (uint)uVar10);
                       do {
-                        *pbVar10 = *pbVar10 ^ pbVar10[(longlong)puVar9 - (longlong)_Dst];
-                        pbVar10 = pbVar10 + 1;
-                        uVar12 = uVar12 - 1;
-                      } while (uVar12 != 0);
+                        *pbVar8 = *pbVar8 ^ pbVar8[(longlong)mask - (longlong)out_00];
+                        pbVar8 = pbVar8 + 1;
+                        uVar10 = uVar10 - 1;
+                      } while (uVar10 != 0);
                     }
                   }
-                  if (*param_9 < uVar13) {
-                    iVar5 = 6;
+                  if (*outlen < uVar11) {
+                    iVar4 = 6;
                   }
                   else {
-                    memcpy(param_8,_Dst,(ulonglong)uVar16);
-                    uVar16 = (uVar13 - uVar1) - 1;
-                    memcpy(param_8 + uVar16,_Src_00,(ulonglong)uVar1);
-                    param_8[uVar16 + uVar1] = 0xbc;
-                    *param_8 = *param_8 &
-                               (byte)(0xff >> ((char)uVar13 * '\b' - (char)uVar6 & 0x1fU));
-                    iVar5 = 0;
+                    memcpy(out,out_00,(ulonglong)uVar14);
+                    uVar14 = (uVar11 - seedlen) - 1;
+                    memcpy(out + uVar14,seed,(ulonglong)seedlen);
+                    out[uVar14 + seedlen] = 0xbc;
+                    *out = *out & (byte)(0xff >> ((char)uVar11 * '\b' - (char)uVar5 & 0x1fU));
+                    iVar4 = 0;
                   }
-                  *param_9 = uVar13;
+                  *outlen = uVar11;
                 }
               }
             }
           }
           else {
-            iVar5 = 9;
+            iVar4 = 9;
           }
-          (*ltc_free)(_Src_00);
+          (*ltc_free)(seed);
           (*ltc_free)(_Src);
-          (*ltc_free)(puVar9);
-          (*ltc_free)(_Dst);
-          return iVar5;
+          (*ltc_free)(mask);
+          (*ltc_free)(out_00);
+          return iVar4;
         }
-        (*ltc_free)(_Dst);
+        (*ltc_free)(out_00);
       }
-      if (puVar9 != (uchar *)0x0) {
-        (*ltc_free)(puVar9);
+      if (mask != (uchar *)0x0) {
+        (*ltc_free)(mask);
       }
       if (_Src != (void *)0x0) {
         (*ltc_free)(_Src);
       }
-      if (_Src_00 != (uchar *)0x0) {
-        (*ltc_free)(_Src_00);
+      if (seed != (uchar *)0x0) {
+        (*ltc_free)(seed);
       }
-      iVar5 = 0xd;
+      iVar4 = 0xd;
     }
   }
-  return iVar5;
+  return iVar4;
 }
 

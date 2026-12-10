@@ -4,10 +4,11 @@
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-bdProfiles * __thiscall bdProfiles::bdProfiles(bdProfiles *this,bdRemoteTaskManager *param_1)
+bdProfiles * __thiscall
+bdProfiles::bdProfiles(bdProfiles *this,bdRemoteTaskManager *remoteTaskManager)
 
 {
-  this->m_remoteTaskManager = param_1;
+  this->m_remoteTaskManager = remoteTaskManager;
   return this;
 }
 
@@ -29,7 +30,7 @@ void __thiscall bdProfiles::~bdProfiles(bdProfiles *this)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdProfiles::setPublicInfo(bdProfiles *this,bdProfileInfo *param_1)
+bdProfiles::setPublicInfo(bdProfiles *this,bdProfileInfo *profileInfo)
 
 {
   longlong *plVar1;
@@ -43,8 +44,8 @@ bdProfiles::setPublicInfo(bdProfiles *this,bdProfileInfo *param_1)
   bdTaskByteBuffer *local_res18;
   
   pbVar5 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)profileInfo = 0;
+  local_res10 = profileInfo;
   iVar3 = (**(code **)(*in_R8 + 8))();
   local_res18 = bdMemory::allocate(0x58);
   if (local_res18 != (bdTaskByteBuffer *)0x0) {
@@ -59,7 +60,8 @@ bdProfiles::setPublicInfo(bdProfiles *this,bdProfileInfo *param_1)
   bdRemoteTaskManager::initTaskBuffer(&local_res8,'\b','\x03');
   (**(code **)in_R8[2])(in_R8 + 2,local_res8.m_ptr);
   bVar4 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_res8);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)profileInfo,&local_res8)
+  ;
   if (bVar4 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","profiles",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdprofiles\\bdprofiles.cpp"
@@ -75,7 +77,7 @@ bdProfiles::setPublicInfo(bdProfiles *this,bdProfileInfo *param_1)
       (**(code **)(local_res8.m_ptr)->_padding_)(local_res8.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)profileInfo;
 }
 
 
@@ -84,7 +86,7 @@ bdProfiles::setPublicInfo(bdProfiles *this,bdProfileInfo *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdProfiles::setPrivateInfo(bdProfiles *this,bdProfileInfo *param_1)
+bdProfiles::setPrivateInfo(bdProfiles *this,bdProfileInfo *profileInfo)
 
 {
   longlong *plVar1;
@@ -98,8 +100,8 @@ bdProfiles::setPrivateInfo(bdProfiles *this,bdProfileInfo *param_1)
   bdTaskByteBuffer *local_res18;
   
   pbVar5 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)profileInfo = 0;
+  local_res10 = profileInfo;
   iVar3 = (**(code **)(*in_R8 + 8))();
   local_res18 = bdMemory::allocate(0x58);
   if (local_res18 != (bdTaskByteBuffer *)0x0) {
@@ -114,7 +116,8 @@ bdProfiles::setPrivateInfo(bdProfiles *this,bdProfileInfo *param_1)
   bdRemoteTaskManager::initTaskBuffer(&local_res8,'\b','\x04');
   (**(code **)in_R8[2])(in_R8 + 2,local_res8.m_ptr);
   bVar4 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_res8);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)profileInfo,&local_res8)
+  ;
   if (bVar4 != BD_NO_ERROR) {
     bdLogMessage(BD_LOG_WARNING,"warn/","profiles",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdprofiles\\bdprofiles.cpp"
@@ -130,7 +133,7 @@ bdProfiles::setPrivateInfo(bdProfiles *this,bdProfileInfo *param_1)
       (**(code **)(local_res8.m_ptr)->_padding_)(local_res8.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)profileInfo;
 }
 
 
@@ -139,7 +142,7 @@ bdProfiles::setPrivateInfo(bdProfiles *this,bdProfileInfo *param_1)
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdProfiles::setPrivateInfoByUserID(bdProfiles *this,ulong64 param_1,bdProfileInfo *param_2)
+bdProfiles::setPrivateInfoByUserID(bdProfiles *this,ulong64 userID,bdProfileInfo *profileInfo)
 
 {
   longlong *plVar1;
@@ -153,7 +156,7 @@ bdProfiles::setPrivateInfoByUserID(bdProfiles *this,ulong64 param_1,bdProfileInf
   bdReference<bdTaskByteBuffer> local_res20;
   
   pbVar6 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)userID = 0;
   iVar4 = (**(code **)(*in_R9 + 8))();
   this_00 = bdMemory::allocate(0x58);
   if (this_00 != (bdTaskByteBuffer *)0x0) {
@@ -166,11 +169,11 @@ bdProfiles::setPrivateInfoByUserID(bdProfiles *this,ulong64 param_1,bdProfileInf
   }
   local_res20.m_ptr = pbVar6;
   bdRemoteTaskManager::initTaskBuffer(&local_res20,'\b','\x06');
-  bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_res20.m_ptr,(ulong64)param_2);
+  bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_res20.m_ptr,(ulong64)profileInfo);
   (**(code **)in_R9[2])(in_R9 + 2,local_res20.m_ptr);
   if (bVar3) {
     bVar5 = bdRemoteTaskManager::startTask
-                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_res20);
+                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)userID,&local_res20);
     if (bVar5 != BD_NO_ERROR) {
       bdLogMessage(BD_LOG_WARNING,"warn/","profiles",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdprofiles\\bdprofiles.cpp"
@@ -187,7 +190,7 @@ bdProfiles::setPrivateInfoByUserID(bdProfiles *this,ulong64 param_1,bdProfileInf
       (**(code **)(local_res20.m_ptr)->_padding_)(local_res20.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userID;
 }
 
 
@@ -196,7 +199,7 @@ bdProfiles::setPrivateInfoByUserID(bdProfiles *this,ulong64 param_1,bdProfileInf
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdProfiles::setPublicInfoByUserID(bdProfiles *this,ulong64 param_1,bdProfileInfo *param_2)
+bdProfiles::setPublicInfoByUserID(bdProfiles *this,ulong64 userID,bdProfileInfo *profileInfo)
 
 {
   longlong *plVar1;
@@ -210,7 +213,7 @@ bdProfiles::setPublicInfoByUserID(bdProfiles *this,ulong64 param_1,bdProfileInfo
   bdReference<bdTaskByteBuffer> local_res20;
   
   pbVar6 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)userID = 0;
   iVar4 = (**(code **)(*in_R9 + 8))();
   this_00 = bdMemory::allocate(0x58);
   if (this_00 != (bdTaskByteBuffer *)0x0) {
@@ -223,11 +226,11 @@ bdProfiles::setPublicInfoByUserID(bdProfiles *this,ulong64 param_1,bdProfileInfo
   }
   local_res20.m_ptr = pbVar6;
   bdRemoteTaskManager::initTaskBuffer(&local_res20,'\b','\b');
-  bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_res20.m_ptr,(ulong64)param_2);
+  bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_res20.m_ptr,(ulong64)profileInfo);
   (**(code **)in_R9[2])(in_R9 + 2,local_res20.m_ptr);
   if (bVar3) {
     bVar5 = bdRemoteTaskManager::startTask
-                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_res20);
+                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)userID,&local_res20);
     if (bVar5 != BD_NO_ERROR) {
       bdLogMessage(BD_LOG_WARNING,"warn/","profiles",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdprofiles\\bdprofiles.cpp"
@@ -244,7 +247,7 @@ bdProfiles::setPublicInfoByUserID(bdProfiles *this,ulong64 param_1,bdProfileInfo
       (**(code **)(local_res20.m_ptr)->_padding_)(local_res20.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userID;
 }
 
 
@@ -253,7 +256,7 @@ bdProfiles::setPublicInfoByUserID(bdProfiles *this,ulong64 param_1,bdProfileInfo
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdProfiles::getPrivateInfoByUserID(bdProfiles *this,ulong64 param_1,bdProfileInfo *param_2)
+bdProfiles::getPrivateInfoByUserID(bdProfiles *this,ulong64 userID,bdProfileInfo *profileInfo)
 
 {
   longlong *plVar1;
@@ -268,7 +271,7 @@ bdProfiles::getPrivateInfoByUserID(bdProfiles *this,ulong64 param_1,bdProfileInf
   
   local_28 = 0xfffffffffffffffe;
   pbVar5 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
+  *(undefined8 *)userID = 0;
   local_20 = bdMemory::allocate(0x58);
   if (local_20 != (bdTaskByteBuffer *)0x0) {
     pbVar5 = bdTaskByteBuffer::bdTaskByteBuffer(local_20,0x52,true);
@@ -280,12 +283,12 @@ bdProfiles::getPrivateInfoByUserID(bdProfiles *this,ulong64 param_1,bdProfileInf
   }
   local_30.m_ptr = pbVar5;
   bdRemoteTaskManager::initTaskBuffer(&local_30,'\b','\a');
-  bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_30.m_ptr,(ulong64)param_2);
+  bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_30.m_ptr,(ulong64)profileInfo);
   if (bVar3) {
     bVar4 = bdRemoteTaskManager::startTask
-                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_30);
+                      (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)userID,&local_30);
     if (bVar4 == BD_NO_ERROR) {
-      bdRemoteTask::setTaskResult(*(bdRemoteTask **)param_1,in_R9,1);
+      bdRemoteTask::setTaskResult(*(bdRemoteTask **)userID,in_R9,1);
     }
     else {
       bdLogMessage(BD_LOG_WARNING,"warn/","profiles",
@@ -308,7 +311,7 @@ bdProfiles::getPrivateInfoByUserID(bdProfiles *this,ulong64 param_1,bdProfileInf
       (**(code **)(local_30.m_ptr)->_padding_)(local_30.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userID;
 }
 
 
@@ -317,7 +320,8 @@ bdProfiles::getPrivateInfoByUserID(bdProfiles *this,ulong64 param_1,bdProfileInf
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdProfiles::getPublicInfos(bdProfiles *this,ulong64 *param_1,bdProfileInfo *param_2,uint param_3)
+bdProfiles::getPublicInfos
+          (bdProfiles *this,ulong64 *userIDs,bdProfileInfo *publicProfiles,uint numProfiles)
 
 {
   longlong *plVar1;
@@ -334,7 +338,7 @@ bdProfiles::getPublicInfos(bdProfiles *this,ulong64 *param_1,bdProfileInfo *para
   
   local_38 = 0xfffffffffffffffe;
   pbVar5 = (bdTaskByteBuffer *)0x0;
-  *param_1 = 0;
+  *userIDs = 0;
   uVar6 = (ulonglong)in_stack_00000028;
   local_30 = bdMemory::allocate(0x58);
   if (local_30 != (bdTaskByteBuffer *)0x0) {
@@ -351,14 +355,14 @@ bdProfiles::getPublicInfos(bdProfiles *this,ulong64 *param_1,bdProfileInfo *para
   if (in_stack_00000028 != 0) {
     do {
       if ((bVar3) &&
-         (bVar3 = bdByteBuffer::writeUInt64((bdByteBuffer *)local_40.m_ptr,*(ulong64 *)param_2),
-         bVar3)) {
+         (bVar3 = bdByteBuffer::writeUInt64
+                            ((bdByteBuffer *)local_40.m_ptr,*(ulong64 *)publicProfiles), bVar3)) {
         bVar3 = true;
       }
       else {
         bVar3 = false;
       }
-      param_2 = (bdProfileInfo *)&param_2->field_0x8;
+      publicProfiles = (bdProfileInfo *)&publicProfiles->field_0x8;
       uVar6 = uVar6 - 1;
     } while (uVar6 != 0);
     if (!bVar3) {
@@ -369,10 +373,10 @@ bdProfiles::getPublicInfos(bdProfiles *this,ulong64 *param_1,bdProfileInfo *para
     }
   }
   bVar4 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_40);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)userIDs,&local_40);
   if (bVar4 == BD_NO_ERROR) {
     bdRemoteTask::setTaskResult
-              ((bdRemoteTask *)*param_1,(bdTaskResult *)CONCAT44(in_register_0000008c,param_3),
+              ((bdRemoteTask *)*userIDs,(bdTaskResult *)CONCAT44(in_register_0000008c,numProfiles),
                in_stack_00000028);
   }
   else {
@@ -391,7 +395,7 @@ LAB_1436679fb:
       (**(code **)(local_40.m_ptr)->_padding_)(local_40.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)userIDs;
 }
 
 
@@ -400,7 +404,7 @@ LAB_1436679fb:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
 bdReference<bdRemoteTask> __thiscall
-bdProfiles::getPrivateInfo(bdProfiles *this,bdProfileInfo *param_1)
+bdProfiles::getPrivateInfo(bdProfiles *this,bdProfileInfo *privateProfile)
 
 {
   longlong *plVar1;
@@ -413,8 +417,8 @@ bdProfiles::getPrivateInfo(bdProfiles *this,bdProfileInfo *param_1)
   bdProfileInfo *local_res10;
   
   pbVar4 = (bdTaskByteBuffer *)0x0;
-  *(undefined8 *)param_1 = 0;
-  local_res10 = param_1;
+  *(undefined8 *)privateProfile = 0;
+  local_res10 = privateProfile;
   this_00 = bdMemory::allocate(0x58);
   if (this_00 != (bdTaskByteBuffer *)0x0) {
     pbVar4 = bdTaskByteBuffer::bdTaskByteBuffer(this_00,0x48,true);
@@ -427,9 +431,10 @@ bdProfiles::getPrivateInfo(bdProfiles *this,bdProfileInfo *param_1)
   local_res8.m_ptr = pbVar4;
   bdRemoteTaskManager::initTaskBuffer(&local_res8,'\b','\x02');
   bVar3 = bdRemoteTaskManager::startTask
-                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)param_1,&local_res8);
+                    (this->m_remoteTaskManager,(bdReference<bdRemoteTask> *)privateProfile,
+                     &local_res8);
   if (bVar3 == BD_NO_ERROR) {
-    bdRemoteTask::setTaskResult(*(bdRemoteTask **)param_1,in_R8,1);
+    bdRemoteTask::setTaskResult(*(bdRemoteTask **)privateProfile,in_R8,1);
   }
   else {
     bdLogMessage(BD_LOG_WARNING,"warn/","profiles",
@@ -446,7 +451,7 @@ bdProfiles::getPrivateInfo(bdProfiles *this,bdProfileInfo *param_1)
       (**(code **)(local_res8.m_ptr)->_padding_)(local_res8.m_ptr,1);
     }
   }
-  return (bdReference<bdRemoteTask>)(bdRemoteTask *)param_1;
+  return (bdReference<bdRemoteTask>)(bdRemoteTask *)privateProfile;
 }
 
 

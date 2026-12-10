@@ -9,8 +9,8 @@
 
 void __cdecl
 hkInternalConstraintUtils_calcRelativeAngle
-          (hkVector4f *param_1,hkVector4f *param_2,hkVector4f *param_3,hkVector4f *param_4,
-          hkVector4f *param_5,float *param_6)
+          (hkVector4f *twistAxisAinWorld,hkVector4f *twistAxisBinWorld,hkVector4f *planeAxisAinWorld
+          ,hkVector4f *planeAxisBinWorld,hkVector4f *axisOut,float *angleOut)
 
 {
   float fVar1;
@@ -36,11 +36,11 @@ hkInternalConstraintUtils_calcRelativeAngle
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_98;
-  auVar15 = *(undefined1 (*) [16])(param_2->m_quad).m128_f32;
-  auVar17._0_4_ = auVar15._0_4_ + (param_1->m_quad).m128_f32[0];
-  auVar17._4_4_ = auVar15._4_4_ + (param_1->m_quad).m128_f32[1];
-  auVar17._8_4_ = auVar15._8_4_ + (param_1->m_quad).m128_f32[2];
-  auVar17._12_4_ = auVar15._12_4_ + (param_1->m_quad).m128_f32[3];
+  auVar15 = *(undefined1 (*) [16])(twistAxisBinWorld->m_quad).m128_f32;
+  auVar17._0_4_ = auVar15._0_4_ + (twistAxisAinWorld->m_quad).m128_f32[0];
+  auVar17._4_4_ = auVar15._4_4_ + (twistAxisAinWorld->m_quad).m128_f32[1];
+  auVar17._8_4_ = auVar15._8_4_ + (twistAxisAinWorld->m_quad).m128_f32[2];
+  auVar17._12_4_ = auVar15._12_4_ + (twistAxisAinWorld->m_quad).m128_f32[3];
   auVar8 = vdpps_avx(auVar17,auVar17,0x7f);
   auVar5 = vrsqrtps_avx(auVar8);
   auVar6._0_12_ = ZEXT812(0);
@@ -76,7 +76,7 @@ hkInternalConstraintUtils_calcRelativeAngle
     auVar15._12_4_ = auVar8._12_4_ * auVar5._12_4_ * auVar17._12_4_;
   }
   auVar16 = ZEXT1664(auVar15);
-  auVar5 = *(undefined1 (*) [16])(param_4->m_quad).m128_f32;
+  auVar5 = *(undefined1 (*) [16])(planeAxisBinWorld->m_quad).m128_f32;
   auVar8 = vshufps_avx(auVar5,auVar5,0xc9);
   auVar12._0_4_ = auVar8._0_4_ * auVar15._0_4_;
   auVar12._4_4_ = auVar8._4_4_ * auVar15._4_4_;
@@ -98,14 +98,14 @@ hkInternalConstraintUtils_calcRelativeAngle
   auVar13._4_4_ = auVar6._4_4_ * auVar15._4_4_;
   auVar13._8_4_ = auVar6._8_4_ * auVar15._8_4_;
   auVar13._12_4_ = auVar6._12_4_ * auVar15._12_4_;
-  local_58.m128_f32 = (float  [4])vdpps_avx(auVar5,param_3->m_quad,0x7f);
+  local_58.m128_f32 = (float  [4])vdpps_avx(auVar5,planeAxisAinWorld->m_quad,0x7f);
   auVar7 = ZEXT1664((undefined1  [16])local_58);
   auVar15 = vsubps_avx(auVar10,auVar13);
   auVar15 = vshufps_avx(auVar15,auVar15,0xc9);
-  local_68.m128_f32 = (float  [4])vdpps_avx(auVar15,param_3->m_quad,0x7f);
-  hkMath::quadAtan2(&local_58,&local_68,&param_3->m_quad);
-  *param_6 = auVar7._0_4_;
-  param_5->m_quad = auVar16._0_16_;
+  local_68.m128_f32 = (float  [4])vdpps_avx(auVar15,planeAxisAinWorld->m_quad,0x7f);
+  hkMath::quadAtan2(&local_58,&local_68,&planeAxisAinWorld->m_quad);
+  *angleOut = auVar7._0_4_;
+  axisOut->m_quad = auVar16._0_16_;
   return;
 }
 

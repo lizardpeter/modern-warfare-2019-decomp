@@ -9,16 +9,16 @@
 // ptradd PTRSUB 14ff0ed60 8 1
 // ptradd PTRSUB 14ff12d70 40 1
 
-void __cdecl ProfMem_PrintTree(bool param_1)
+void __cdecl ProfMem_PrintTree(bool error)
 
 {
   profilemem_t *ppVar1;
   ulong64 uVar2;
-  char *pcVar3;
-  profilemem_t *ppVar4;
-  uint uVar5;
-  ulonglong uVar6;
-  uint uVar7;
+  char *fmt;
+  profilemem_t *ppVar3;
+  uint uVar4;
+  ulonglong uVar5;
+  uint uVar6;
   
   if (((savegame_profile != (dvar_t *)0x0) && ((savegame_profile->current).integer != 0)) &&
      (s_profmemTreeGlob.treeSize != 0)) {
@@ -33,88 +33,88 @@ void __cdecl ProfMem_PrintTree(bool param_1)
       Com_PrintError(10,"\n");
     }
     uVar2 = s_profmemTreeGlob.nodePool[0].totalSize;
-    uVar7 = 0;
+    uVar6 = 0;
     Com_Printf(0xc,"\n%-40.40s %12s %8s %6s %5s %8s\n");
     Com_Printf(0xc,
                "-----------------------------------------------------------------------------------\n"
               );
-    ppVar4 = s_profmemTreeGlob.nodePool;
+    ppVar3 = s_profmemTreeGlob.nodePool;
 LAB_1418924b6:
     do {
-      if (((param_1) || (savegame_profile == (dvar_t *)0x0)) ||
-         (((savegame_profile->current).integer != 2 || ((int)uVar7 < 3)))) {
-        uVar5 = uVar7;
-        if (0x1e < (int)uVar7) {
-          uVar5 = 0x1e;
+      if (((error) || (savegame_profile == (dvar_t *)0x0)) ||
+         (((savegame_profile->current).integer != 2 || ((int)uVar6 < 3)))) {
+        uVar4 = uVar6;
+        if (0x1e < (int)uVar6) {
+          uVar4 = 0x1e;
         }
-        if (0 < (int)uVar5) {
-          uVar6 = (ulonglong)uVar5;
+        if (0 < (int)uVar4) {
+          uVar5 = (ulonglong)uVar4;
           do {
             Com_Printf(0xc," ");
-            uVar6 = uVar6 - 1;
-          } while (uVar6 != 0);
+            uVar5 = uVar5 - 1;
+          } while (uVar5 != 0);
         }
         if (uVar2 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_mem.cpp",0xab
                              ,ASSERT_TYPE_ASSERT,"(total > 0)","%s");
         }
-        for (ppVar1 = ppVar4->child; ppVar1 != (profilemem_t *)0x0; ppVar1 = ppVar1->nextSibling) {
+        for (ppVar1 = ppVar3->child; ppVar1 != (profilemem_t *)0x0; ppVar1 = ppVar1->nextSibling) {
         }
-        if (ppVar4->hits == 0) {
+        if (ppVar3->hits == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_mem.cpp",0xae
                              ,ASSERT_TYPE_ASSERT,"(iter.node->hits > 0)","%s");
         }
-        pcVar3 = va("%%-%i.%is %%12i %%8u %%5.1f%%%% %%5i %%8.2f\n");
-        if (0xffffffff < ppVar4->totalSize) {
+        fmt = va("%%-%i.%is %%12i %%8u %%5.1f%%%% %%5i %%8.2f\n");
+        if (0xffffffff < ppVar3->totalSize) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        Com_Printf(0xc,pcVar3);
+        Com_Printf(0xc,fmt);
       }
-      if (ppVar4 == (profilemem_t *)0x0) {
+      if (ppVar3 == (profilemem_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_mem.cpp",0x34,
                            ASSERT_TYPE_ASSERT,"(iter->node)","%s");
       }
-      ppVar1 = ppVar4->child;
+      ppVar1 = ppVar3->child;
       if (ppVar1 == (profilemem_t *)0x0) {
-        ppVar1 = ppVar4->prevSibling;
-        if (ppVar4->prevSibling == (profilemem_t *)0x0) {
-          ppVar1 = ppVar4->parent;
+        ppVar1 = ppVar3->prevSibling;
+        if (ppVar3->prevSibling == (profilemem_t *)0x0) {
+          ppVar1 = ppVar3->parent;
           while( true ) {
             if (ppVar1 == (profilemem_t *)0x0) {
-              if (uVar7 != 0) {
+              if (uVar6 != 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_mem.cpp"
                                    ,0x58,ASSERT_TYPE_ASSERT,"(iter->nesting == 0)","%s");
               }
               goto LAB_1418927af;
             }
-            uVar7 = uVar7 - 1;
-            if ((int)uVar7 < 0) {
+            uVar6 = uVar6 - 1;
+            if ((int)uVar6 < 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_mem.cpp",
                                  0x4e,ASSERT_TYPE_ASSERT,"(iter->nesting >= 0)","%s");
             }
-            ppVar4 = ppVar1->prevSibling;
-            if (ppVar4 != (profilemem_t *)0x0) break;
+            ppVar3 = ppVar1->prevSibling;
+            if (ppVar3 != (profilemem_t *)0x0) break;
             ppVar1 = ppVar1->parent;
           }
           goto LAB_1418924b6;
         }
       }
       else {
-        uVar7 = uVar7 + 1;
-        for (ppVar4 = ppVar1->nextSibling; ppVar4 != (profilemem_t *)0x0;
-            ppVar4 = ppVar4->nextSibling) {
-          ppVar1 = ppVar4;
+        uVar6 = uVar6 + 1;
+        for (ppVar3 = ppVar1->nextSibling; ppVar3 != (profilemem_t *)0x0;
+            ppVar3 = ppVar3->nextSibling) {
+          ppVar1 = ppVar3;
         }
       }
-      ppVar4 = ppVar1;
-    } while (ppVar4 != (profilemem_t *)0x0);
+      ppVar3 = ppVar1;
+    } while (ppVar3 != (profilemem_t *)0x0);
 LAB_1418927af:
     Com_Printf(0xc,
                "-----------------------------------------------------------------------------------\n"
@@ -133,7 +133,7 @@ LAB_1418927af:
 // ptradd PTRSUB 14ff0ed60 0 1
 // ptradd PTRSUB 14ff0ed60 0 1
 
-void __cdecl ProfMem_Begin(char *param_1,ulong64 param_2)
+void __cdecl ProfMem_Begin(char *label,ulong64 bytesUsed)
 
 {
   char *pcVar1;
@@ -153,14 +153,14 @@ void __cdecl ProfMem_Begin(char *param_1,ulong64 param_2)
       for (ppVar3 = (s_profmemTreeGlob.currentNode)->child; ppVar3 != (profilemem_t *)0x0;
           ppVar3 = ppVar3->nextSibling) {
         pcVar6 = ppVar3->name;
-        if (param_1 == pcVar6) {
+        if (label == pcVar6) {
 LAB_141891f9f:
           ppVar3->hits = ppVar3->hits + 1;
-          ppVar3->startSize = param_2;
+          ppVar3->startSize = bytesUsed;
           s_profmemTreeGlob.currentNode = ppVar3;
           return;
         }
-        if (param_1 == (char *)0x0) {
+        if (label == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -170,7 +170,7 @@ LAB_141891f9f:
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                              ASSERT_TYPE_SANITY,"( s1 )","%s");
         }
-        lVar8 = (longlong)param_1 - (longlong)pcVar6;
+        lVar8 = (longlong)label - (longlong)pcVar6;
         lVar7 = 0x7fffffff;
         while( true ) {
           pcVar1 = pcVar6 + lVar8;
@@ -214,8 +214,8 @@ LAB_141891f9f:
       }
     }
     s_profmemTreeGlob.nodePool[uVar4].hits = 1;
-    s_profmemTreeGlob.nodePool[uVar4].name = param_1;
-    s_profmemTreeGlob.nodePool[uVar4].startSize = param_2;
+    s_profmemTreeGlob.nodePool[uVar4].name = label;
+    s_profmemTreeGlob.nodePool[uVar4].startSize = bytesUsed;
     s_profmemTreeGlob.currentNode = ppVar5;
   }
   return;
@@ -231,7 +231,7 @@ LAB_141891f9f:
 // ptradd PTRSUB 14ff0ed60 40 1
 // ptradd PTRSUB 14ff0ed60 8 1
 
-void __cdecl ProfMem_End(ulong64 param_1)
+void __cdecl ProfMem_End(ulong64 bytesUsed)
 
 {
   if ((savegame_profile != (dvar_t *)0x0) && ((savegame_profile->current).integer != 0)) {
@@ -241,14 +241,14 @@ void __cdecl ProfMem_End(ulong64 param_1)
                     );
       return;
     }
-    if (param_1 < (s_profmemTreeGlob.currentNode)->startSize) {
+    if (bytesUsed < (s_profmemTreeGlob.currentNode)->startSize) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_mem.cpp",0xfe,
                          ASSERT_TYPE_ASSERT,"(bytesUsed >= tree->currentNode->startSize)","%s");
     }
     (s_profmemTreeGlob.currentNode)->totalSize =
          (s_profmemTreeGlob.currentNode)->totalSize +
-         (param_1 - (s_profmemTreeGlob.currentNode)->startSize);
+         (bytesUsed - (s_profmemTreeGlob.currentNode)->startSize);
     s_profmemTreeGlob.currentNode = (s_profmemTreeGlob.currentNode)->parent;
   }
   return;
@@ -261,7 +261,7 @@ void __cdecl ProfMem_End(ulong64 param_1)
 // ptradd PTRSUB 14ff12d70 40 1
 // ptradd PTRSUB 14ff0ed60 8 1
 
-void __cdecl ProfMem_EndAllForError(ulong64 param_1)
+void __cdecl ProfMem_EndAllForError(ulong64 bytesUsed)
 
 {
   profilemem_t *ppVar1;
@@ -277,13 +277,13 @@ void __cdecl ProfMem_EndAllForError(ulong64 param_1)
           ppVar1 = s_profmemTreeGlob.currentNode;
         }
         else {
-          if (param_1 < ppVar1->startSize) {
+          if (bytesUsed < ppVar1->startSize) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile_mem.cpp",
                                0xfe,ASSERT_TYPE_ASSERT,"(bytesUsed >= tree->currentNode->startSize)"
                                ,"%s");
           }
-          ppVar1->totalSize = ppVar1->totalSize + (param_1 - ppVar1->startSize);
+          ppVar1->totalSize = ppVar1->totalSize + (bytesUsed - ppVar1->startSize);
           ppVar1 = (s_profmemTreeGlob.currentNode)->parent;
           s_profmemTreeGlob.currentNode = ppVar1;
         }

@@ -3259,7 +3259,7 @@ void __cdecl G_Main_DeRegisterDvars(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_Main_AllocateEntities(HunkUser *param_1)
+void __cdecl G_Main_AllocateEntities(HunkUser *hunkUser)
 
 {
   if (g_entities != (gentity_s *)0x0) {
@@ -3267,10 +3267,10 @@ void __cdecl G_Main_AllocateEntities(HunkUser *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_main.cpp",0xb9,
                        ASSERT_TYPE_ASSERT,"( g_entities == nullptr )","%s");
   }
-  g_entities = Mem_HunkUser_AllocInternal(param_1,0x2d8000,8,"G_Main_AllocateEntities");
-  g_entityIsInUse = Mem_HunkUser_AllocInternal(param_1,0x800,8,"G_Main_AllocateEntities");
-  s_entitiesCopy = Mem_HunkUser_AllocInternal(param_1,0x2d8000,8,"G_Main_AllocateEntities");
-  s_entitiesInUseCopy = Mem_HunkUser_AllocInternal(param_1,0x800,8,"G_Main_AllocateEntities");
+  g_entities = Mem_HunkUser_AllocInternal(hunkUser,0x2d8000,8,"G_Main_AllocateEntities");
+  g_entityIsInUse = Mem_HunkUser_AllocInternal(hunkUser,0x800,8,"G_Main_AllocateEntities");
+  s_entitiesCopy = Mem_HunkUser_AllocInternal(hunkUser,0x2d8000,8,"G_Main_AllocateEntities");
+  s_entitiesInUseCopy = Mem_HunkUser_AllocInternal(hunkUser,0x800,8,"G_Main_AllocateEntities");
   return;
 }
 
@@ -3430,7 +3430,7 @@ void __cdecl G_Main_InitClients(void)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl G_Main_VerifySuitDef(uint param_1,char *param_2)
+void __cdecl G_Main_VerifySuitDef(uint suitIndex,char *suitName)
 
 {
   byte bVar1;
@@ -3442,15 +3442,15 @@ void __cdecl G_Main_VerifySuitDef(uint param_1,char *param_2)
   longlong lVar7;
   longlong lVar8;
   
-  pSVar3 = BG_GetSuitDef(param_1);
+  pSVar3 = BG_GetSuitDef(suitIndex);
   pbVar6 = (byte *)pSVar3->name;
-  if (param_2 == (char *)0x0) {
+  if (suitName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
   if (pbVar6 != (byte *)0x0) {
-    lVar7 = (longlong)param_2 - (longlong)pbVar6;
+    lVar7 = (longlong)suitName - (longlong)pbVar6;
     lVar8 = 0x7fffffff;
     do {
       bVar1 = pbVar6[lVar7];
@@ -3489,16 +3489,16 @@ void __cdecl G_Main_VerifySuitDef(uint param_1,char *param_2)
 
 // 140CD1890  G_Main_InitSuits  (game/g_main.cpp:257)
 
-void __cdecl G_Main_InitSuits(bool param_1)
+void __cdecl G_Main_InitSuits(bool isFullInit)
 
 {
-  code *pcVar1;
+  code *callback;
   
-  pcVar1 = BG_LoadSuit;
-  if (!param_1) {
-    pcVar1 = G_Main_VerifySuitDef;
+  callback = BG_LoadSuit;
+  if (!isFullInit) {
+    callback = G_Main_VerifySuitDef;
   }
-  NetConstStrings_CallForAllSuitStrings(pcVar1);
+  NetConstStrings_CallForAllSuitStrings(callback);
   return;
 }
 
@@ -3539,19 +3539,19 @@ void __cdecl G_Main_InitSuits(bool param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Main_InitCommon(GEntityHandlerList *param_1,bool param_2)
+void __cdecl G_Main_InitCommon(GEntityHandlerList *entityHandlerList,bool registerDvars)
 
 {
   longlong lVar1;
   uint uVar2;
   
-  if (param_1 == (GEntityHandlerList *)0x0) {
+  if (entityHandlerList == (GEntityHandlerList *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_main.cpp",0x11c,
                        ASSERT_TYPE_ASSERT,"( entityHandlerList )","%s");
   }
-  s_activeEntityHandlers = param_1;
-  if (param_2) {
+  s_activeEntityHandlers = entityHandlerList;
+  if (registerDvars) {
     G_Main_RegisterDvars();
   }
   SV_Demo_ResetDemo();
@@ -3616,13 +3616,13 @@ void __cdecl G_Main_InitCommon(GEntityHandlerList *param_1,bool param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl G_Main_ShutdownCommon(bool param_1,bool param_2)
+void __cdecl G_Main_ShutdownCommon(bool clearScripts,bool clearDvars)
 
 {
   bool bVar1;
   
   ShutdownSpeedThresholds();
-  if (param_1) {
+  if (clearScripts) {
     XAnimIKShutdown();
     BG_Camera_Clear();
     BG_Execution_ClearAssets();
@@ -3642,7 +3642,7 @@ void __cdecl G_Main_ShutdownCommon(bool param_1,bool param_2)
     Rumble_Shutdown();
     BG_LookAt_Shutdown();
   }
-  if (param_2) {
+  if (clearDvars) {
     G_Main_DeRegisterDvars();
   }
   G_MinimizedUsePrompts_Shutdown();
@@ -3677,16 +3677,16 @@ void __cdecl G_Main_ShutdownCommon(bool param_1,bool param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl G_Main_PhysicsSetGravity(Physics_WorldId param_1)
+void __cdecl G_Main_PhysicsSetGravity(Physics_WorldId worldId)
 
 {
-  uint uVar1;
-  uint uVar2;
-  uint uVar3;
-  OmnvarData *pOVar4;
-  OmnvarData *pOVar5;
-  OmnvarData *pOVar6;
-  HavokPhysicsWorld *pHVar7;
+  uint omnIdx;
+  uint omnIdx_00;
+  uint omnIdx_01;
+  OmnvarData *pOVar1;
+  OmnvarData *pOVar2;
+  OmnvarData *pOVar3;
+  HavokPhysicsWorld *pHVar4;
   undefined1 auStackY_98 [32];
   float local_58;
   float local_54;
@@ -3695,46 +3695,46 @@ void __cdecl G_Main_PhysicsSetGravity(Physics_WorldId param_1)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
-  uVar1 = BG_Omnvar_GetIndexByName("physics_gravity_x");
-  uVar2 = BG_Omnvar_GetIndexByName("physics_gravity_y");
-  uVar3 = BG_Omnvar_GetIndexByName("physics_gravity_z");
-  if (((uVar1 == 0xffffffff) || (uVar2 == 0xffffffff)) || (uVar3 == 0xffffffff)) {
+  omnIdx = BG_Omnvar_GetIndexByName("physics_gravity_x");
+  omnIdx_00 = BG_Omnvar_GetIndexByName("physics_gravity_y");
+  omnIdx_01 = BG_Omnvar_GetIndexByName("physics_gravity_z");
+  if (((omnIdx == 0xffffffff) || (omnIdx_00 == 0xffffffff)) || (omnIdx_01 == 0xffffffff)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_main.cpp",0x186,
                        ASSERT_TYPE_ASSERT,"",
                        "G_PhysicsSetGravity can\'t find omnvars - check omnvar.csv");
   }
-  pOVar4 = G_Omnvar_GetData(uVar1,-1,(playerState_s *)0x0);
-  pOVar5 = G_Omnvar_GetData(uVar2,-1,(playerState_s *)0x0);
-  pOVar6 = G_Omnvar_GetData(uVar3,-1,(playerState_s *)0x0);
-  if (((pOVar4 != (OmnvarData *)0x0) && (pOVar5 != (OmnvarData *)0x0)) &&
-     (pOVar6 != (OmnvarData *)0x0)) {
+  pOVar1 = G_Omnvar_GetData(omnIdx,-1,(playerState_s *)0x0);
+  pOVar2 = G_Omnvar_GetData(omnIdx_00,-1,(playerState_s *)0x0);
+  pOVar3 = G_Omnvar_GetData(omnIdx_01,-1,(playerState_s *)0x0);
+  if (((pOVar1 != (OmnvarData *)0x0) && (pOVar2 != (OmnvarData *)0x0)) &&
+     (pOVar3 != (OmnvarData *)0x0)) {
     if (g_physicsInitialized == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                          ,0x1b,ASSERT_TYPE_ASSERT,"(g_physicsInitialized)",
                          "%s\n\tPhysics: Trying to Set Gravity when system is not initialized");
     }
-    if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+    if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\public\\physicsimplementationinterface.inl"
                          ,0x1c,ASSERT_TYPE_ASSERT,
                          "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                          "%s\n\tPhysics: Trying to Set Gravity with invalid world index %i");
     }
-    local_58 = (pOVar4->current).value * 0.03125;
-    local_54 = (pOVar5->current).value * 0.03125;
-    local_50 = (pOVar6->current).value * 0.03125;
+    local_58 = (pOVar1->current).value * 0.03125;
+    local_54 = (pOVar2->current).value * 0.03125;
+    local_50 = (pOVar3->current).value * 0.03125;
     local_4c = 0;
-    if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < param_1) {
+    if (PHYSICS_WORLD_ID_CLIENT1_DETAIL < worldId) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\physics\\private\\havok\\havokphysicsimplementationinterface.inl"
                          ,0x51,ASSERT_TYPE_ASSERT,
                          "(worldId >= PHYSICS_WORLD_ID_FIRST && worldId <= PHYSICS_WORLD_ID_LAST)",
                          "%s\n\tHavok Physics: Trying to Set Gravity with invalid world index %i");
     }
-    pHVar7 = HavokPhysics_GetMutableWorld(param_1);
-    (*(code *)**(undefined8 **)&pHVar7->world->field_0x18)(&pHVar7->world->field_0x18,&local_58);
+    pHVar4 = HavokPhysics_GetMutableWorld(worldId);
+    (*(code *)**(undefined8 **)&pHVar4->world->field_0x18)(&pHVar4->world->field_0x18,&local_58);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -3782,14 +3782,14 @@ void __cdecl G_Main_RunPreThinkForEntities(void)
   undefined8 uVar3;
   undefined1 auVar4 [16];
   bool bVar5;
-  ThreadContext TVar6;
-  void *pvVar7;
-  ulonglong uVar8;
-  uint uVar9;
-  uint uVar10;
-  float fVar11;
-  float fVar13;
-  undefined1 auVar12 [64];
+  ThreadContext threadContext;
+  void *pvVar6;
+  ulonglong uVar7;
+  uint numSteps;
+  uint stepIndex;
+  float fVar8;
+  float timeStep;
+  undefined1 auVar9 [64];
   
   Sys_ProfBeginNamedEvent(0xfff08080,"prethink entities");
   Profile_Begin(0x251);
@@ -3807,14 +3807,14 @@ void __cdecl G_Main_RunPreThinkForEntities(void)
   }
   auVar4 = vroundss_avx(ZEXT816(0) << 0x40,ZEXT416((uint)((float)level.frameDuration * 0.06 + 0.5)),
                         1);
-  uVar9 = (uint)auVar4._0_4_;
-  if (uVar9 == 0) {
+  numSteps = (uint)auVar4._0_4_;
+  if (numSteps == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_main.cpp",0x1af,
                        ASSERT_TYPE_ASSERT,"(physicsNumSteps > 0)",
                        "%s\n\tTime frame too small for the desired physics step, please review");
   }
-  if (6 < uVar9) {
+  if (6 < numSteps) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_main.cpp",0x1b0,
                        ASSERT_TYPE_ASSERT,"(physicsNumSteps <= PHYSICS_MAX_STEPS_PER_FRAME)",
@@ -3826,23 +3826,23 @@ void __cdecl G_Main_RunPreThinkForEntities(void)
                        ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                        "%s\n\tAccessing frame duration before it\'s been set");
   }
-  fVar11 = 1.0 / (float)uVar9;
-  auVar12 = ZEXT464((uint)fVar11);
-  fVar13 = (float)level.frameDuration * 0.001 * fVar11;
+  fVar8 = 1.0 / (float)numSteps;
+  auVar9 = ZEXT464((uint)fVar8);
+  timeStep = (float)level.frameDuration * 0.001 * fVar8;
   if (level.frameDuration == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_level_locals.h",0x15d,
                        ASSERT_TYPE_ASSERT,"(level.frameDuration)",
                        "%s\n\tAccessing frame duration before it\'s been set");
   }
-  fVar11 = (float)level.frameDuration * 0.001 * fVar11;
+  fVar8 = (float)level.frameDuration * 0.001 * fVar8;
   Profile_Begin(0x253);
-  if (uVar9 != 0) {
-    uVar8 = (ulonglong)uVar9;
+  if (numSteps != 0) {
+    uVar7 = (ulonglong)numSteps;
     do {
-      G_Vehicle_CollideAllVehicles(fVar11);
-      uVar8 = uVar8 - 1;
-    } while (uVar8 != 0);
+      G_Vehicle_CollideAllVehicles(fVar8);
+      uVar7 = uVar7 - 1;
+    } while (uVar7 != 0);
   }
   Profile_EndInternal((double *)0x0);
   Profile_Begin(0x254);
@@ -3851,26 +3851,26 @@ void __cdecl G_Main_RunPreThinkForEntities(void)
   Physics_CheckWorldReplayDeterminism(PHYSICS_WORLD_ID_FIRST);
   G_Main_PhysicsSetGravity(PHYSICS_WORLD_ID_FIRST);
   Profile_Begin(0x255);
-  Physics_PreStepWorld(PHYSICS_WORLD_ID_FIRST,fVar13);
+  Physics_PreStepWorld(PHYSICS_WORLD_ID_FIRST,timeStep);
   Profile_EndInternal((double *)0x0);
   Physics_CheckWorldReplayDeterminism(PHYSICS_WORLD_ID_FIRST);
   Profile_Begin(0x256);
-  G_PhysicsObject_PreStepWorld(PHYSICS_WORLD_ID_FIRST,uVar9);
+  G_PhysicsObject_PreStepWorld(PHYSICS_WORLD_ID_FIRST,numSteps);
   Profile_EndInternal((double *)0x0);
-  if (uVar9 == 0) {
+  if (numSteps == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_main.cpp",0x1d8,
                        ASSERT_TYPE_ASSERT,"( physicsNumSteps > 0 )","%s");
   }
-  G_PhysicsCharacterProxy_Update(auVar12._0_4_);
-  Physics_ProcessDeferredKeyframe(PHYSICS_WORLD_ID_FIRST,auVar12._0_4_);
+  G_PhysicsCharacterProxy_Update(auVar9._0_4_);
+  Physics_ProcessDeferredKeyframe(PHYSICS_WORLD_ID_FIRST,auVar9._0_4_);
   PhysPerfTrack_ServerWorldsPreStop();
   PhysPerfTrack_ServerWorldsMainStepStart();
-  uVar10 = 0;
-  if (uVar9 != 0) {
+  stepIndex = 0;
+  if (numSteps != 0) {
     do {
-      pvVar7 = Sys_GetValue(0);
-      puVar1 = (uint *)((longlong)pvVar7 + 0x65c8);
+      pvVar6 = Sys_GetValue(0);
+      puVar1 = (uint *)((longlong)pvVar6 + 0x65c8);
       if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -3890,8 +3890,8 @@ void __cdecl G_Main_RunPreThinkForEntities(void)
                            "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                           );
       }
-      puVar2 = (ulonglong *)((longlong)pvVar7 + 0x828);
-      if (*puVar2 < (longlong)pvVar7 + 0x28U) {
+      puVar2 = (ulonglong *)((longlong)pvVar6 + 0x828);
+      if (*puVar2 < (longlong)pvVar6 + 0x28U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                            ASSERT_TYPE_ASSERT,
@@ -3905,27 +3905,27 @@ void __cdecl G_Main_RunPreThinkForEntities(void)
                            "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
       }
       *(uint **)*puVar2 = puVar1;
-      if (*puVar2 <= (longlong)pvVar7 + 0x28U) {
+      if (*puVar2 <= (longlong)pvVar6 + 0x28U) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                            ASSERT_TYPE_ASSERT,
                            "( prof_stack->prof_ppStack > prof_stack->prof_pStack )","%s");
       }
       uVar3 = rdtsc();
-      *(int *)((longlong)pvVar7 + (longlong)(int)*puVar1 * 4 + 0x65d0) = (int)uVar3;
+      *(int *)((longlong)pvVar6 + (longlong)(int)*puVar1 * 4 + 0x65d0) = (int)uVar3;
       bVar5 = Sys_HasValidCurrentThreadContext();
       if (bVar5) {
-        TVar6 = Sys_GetCurrentThreadContext();
+        threadContext = Sys_GetCurrentThreadContext();
       }
       else {
-        TVar6 = THREAD_CONTEXT_COUNT;
+        threadContext = THREAD_CONTEXT_COUNT;
       }
-      CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar6,599,(char *)0x0,0);
-      Physics_StepWorld(PHYSICS_WORLD_ID_FIRST,uVar10,uVar9,0.0);
+      CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,599,(char *)0x0,0);
+      Physics_StepWorld(PHYSICS_WORLD_ID_FIRST,stepIndex,numSteps,0.0);
       Profile_EndInternal((double *)0x0);
       Physics_CheckWorldReplayDeterminism(PHYSICS_WORLD_ID_FIRST);
-      uVar10 = uVar10 + 1;
-    } while (uVar10 < uVar9);
+      stepIndex = stepIndex + 1;
+    } while (stepIndex < numSteps);
   }
   PhysPerfTrack_ServerWorldsMainStepStop();
   Profile_Begin(600);
@@ -3935,11 +3935,11 @@ void __cdecl G_Main_RunPreThinkForEntities(void)
   Profile_EndInternal((double *)0x0);
   Profile_Begin(0x259);
   PhysPerfTrack_ServerWorldsDetailUpdateStart();
-  Physics_PreStepWorld(PHYSICS_WORLD_ID_SERVER_DETAIL,fVar13);
+  Physics_PreStepWorld(PHYSICS_WORLD_ID_SERVER_DETAIL,timeStep);
   Physics_UpdateWorld(PHYSICS_WORLD_ID_SERVER_DETAIL,false);
   PhysPerfTrack_ServerWorldsDetailUpdateStop();
   Profile_EndInternal((double *)0x0);
-  Physics_CheckForGarbageCollectionServer(fVar13);
+  Physics_CheckForGarbageCollectionServer(timeStep);
   PhysPerfTrack_ServerWorldsStop();
   Profile_EndInternal((double *)0x0);
   Sys_ProfEndNamedEvent();
@@ -3979,31 +3979,31 @@ void __cdecl G_Main_RunPreThinkForEntities(void)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-void __cdecl G_Main_RunThink(gentity_s *param_1)
+void __cdecl G_Main_RunThink(gentity_s *ent)
 
 {
   GEntityHandlerList *pGVar1;
   
-  if ((0 < param_1->nextthink) && (param_1->nextthink <= level.time)) {
-    param_1->nextthink = 0;
+  if ((0 < ent->nextthink) && (ent->nextthink <= level.time)) {
+    ent->nextthink = 0;
     if (s_activeEntityHandlers == (GEntityHandlerList *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_main.cpp",0x24c,
                          ASSERT_TYPE_ASSERT,"( s_activeEntityHandlers )","%s");
     }
-    if (0x1e < param_1->handler) {
+    if (0x1e < ent->handler) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_main.cpp",0x24d,
                          ASSERT_TYPE_ASSERT,
                          "(unsigned)( ent->handler ) < (unsigned)( ENT_HANDLER_COUNT )",
                          "ent->handler doesn\'t index ENT_HANDLER_COUNT\n\t%i not in [0, %i)");
     }
-    pGVar1 = s_activeEntityHandlers + param_1->handler;
+    pGVar1 = s_activeEntityHandlers + ent->handler;
     if (pGVar1->think == (_func___cdecl_void_gentity_s_ptr *)0x0) {
       Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e28ed0);
     }
     Profile_Begin(0x153);
-    (*pGVar1->think)(param_1);
+    (*pGVar1->think)(ent);
     Profile_EndInternal((double *)0x0);
   }
   return;
@@ -4027,19 +4027,19 @@ void __cdecl G_Main_RunThink(gentity_s *param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_Main_IsEventValid(gentity_s *param_1)
+bool __cdecl G_Main_IsEventValid(gentity_s *ent)
 
 {
   entityType_s eVar1;
   
-  if ((short)(param_1->s).eType < 0x1d) {
+  if ((short)(ent->s).eType < 0x1d) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_main.cpp",0x22c,
                        ASSERT_TYPE_ASSERT,"( ent->s.eType >= ET_EVENTS )","%s");
   }
-  eVar1 = (param_1->s).eType;
+  eVar1 = (ent->s).eType;
   if ((((ushort)(eVar1 - 0x7a) < 6) || ((ushort)(eVar1 - 0xf0) < 4)) &&
-     ((param_1->s).otherEntityNum == 0x7ff)) {
+     ((ent->s).otherEntityNum == 0x7ff)) {
     return false;
   }
   return true;
@@ -4066,10 +4066,10 @@ bool __cdecl G_Main_IsEventValid(gentity_s *param_1)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "hitLocation_t": Some values do not have unique names */
 
-GEntityHandlerList * __cdecl G_Main_GetEntHandlerList(gentity_s *param_1)
+GEntityHandlerList * __cdecl G_Main_GetEntHandlerList(gentity_s *ent)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_main.cpp",0x24b,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
@@ -4079,14 +4079,14 @@ GEntityHandlerList * __cdecl G_Main_GetEntHandlerList(gentity_s *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_main.cpp",0x24c,
                        ASSERT_TYPE_ASSERT,"( s_activeEntityHandlers )","%s");
   }
-  if (0x1e < param_1->handler) {
+  if (0x1e < ent->handler) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_main.cpp",0x24d,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( ent->handler ) < (unsigned)( ENT_HANDLER_COUNT )",
                        "ent->handler doesn\'t index ENT_HANDLER_COUNT\n\t%i not in [0, %i)");
   }
-  return s_activeEntityHandlers + param_1->handler;
+  return s_activeEntityHandlers + ent->handler;
 }
 
 
@@ -4096,13 +4096,13 @@ GEntityHandlerList * __cdecl G_Main_GetEntHandlerList(gentity_s *param_1)
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-G_Main_TraceCapsule(trace_t *param_1,vec3_t *param_2,vec3_t *param_3,Bounds *param_4,int param_5,
-                   int param_6)
+G_Main_TraceCapsule(trace_t *results,vec3_t *start,vec3_t *end,Bounds *bounds,int passEntityNum,
+                   int contentmask)
 
 {
   PhysicsQuery_LegacyTrace
-            (PHYSICS_WORLD_ID_FIRST,param_1,param_2,param_3,param_4,param_5,1,param_6,0,(uchar *)0x0
-             ,All);
+            (PHYSICS_WORLD_ID_FIRST,results,start,end,bounds,passEntityNum,1,contentmask,0,
+             (uchar *)0x0,All);
   return;
 }
 
@@ -4113,13 +4113,13 @@ G_Main_TraceCapsule(trace_t *param_1,vec3_t *param_2,vec3_t *param_3,Bounds *par
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
 void __cdecl
-G_Main_TraceCapsule(trace_t *param_1,vec3_t *param_2,vec3_t *param_3,Bounds *param_4,int *param_5,
-                   int param_6,int param_7)
+G_Main_TraceCapsule(trace_t *results,vec3_t *start,vec3_t *end,Bounds *bounds,int *passEntityNumList
+                   ,int passEntityCount,int contentmask)
 
 {
   PhysicsQuery_LegacyTrace
-            (PHYSICS_WORLD_ID_FIRST,param_1,param_2,param_3,param_4,param_5,param_6,1,param_7,0,
-             (uchar *)0x0,All);
+            (PHYSICS_WORLD_ID_FIRST,results,start,end,bounds,passEntityNumList,passEntityCount,1,
+             contentmask,0,(uchar *)0x0,All);
   return;
 }
 
@@ -4131,12 +4131,12 @@ G_Main_TraceCapsule(trace_t *param_1,vec3_t *param_2,vec3_t *param_3,Bounds *par
 
 void __cdecl
 G_Main_TraceCapsuleRotated
-          (trace_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,Bounds *param_5,
-          int param_6,int param_7)
+          (trace_t *results,vec3_t *start,vec3_t *end,vec3_t *angles,Bounds *bounds,
+          int passEntityNum,int contentmask)
 
 {
   PhysicsQuery_LegacyTraceRotated
-            (PHYSICS_WORLD_ID_FIRST,param_1,param_2,param_3,param_4,param_5,param_6,1,param_7,0,
+            (PHYSICS_WORLD_ID_FIRST,results,start,end,angles,bounds,passEntityNum,1,contentmask,0,
              (uchar *)0x0,All);
   return;
 }
@@ -4148,14 +4148,15 @@ G_Main_TraceCapsuleRotated
 
 int __cdecl
 G_Main_TraceCapsuleComplete
-          (vec3_t *param_1,vec3_t *param_2,Bounds *param_3,int param_4,int param_5,int param_6)
+          (vec3_t *start,vec3_t *end,Bounds *bounds,int passEntityNum,int passEntityNum1,
+          int contentmask)
 
 {
   int iVar1;
   
   iVar1 = PhysicsQuery_LegacyTracePassed
-                    (PHYSICS_WORLD_ID_FIRST,param_1,param_2,param_3,param_4,param_5,param_6,0,
-                     (uchar *)0x0,false);
+                    (PHYSICS_WORLD_ID_FIRST,start,end,bounds,passEntityNum,passEntityNum1,
+                     contentmask,0,(uchar *)0x0,false);
   return iVar1;
 }
 
@@ -4167,12 +4168,13 @@ G_Main_TraceCapsuleComplete
 
 void __cdecl
 G_Main_LocationalTrace
-          (trace_t *param_1,vec3_t *param_2,vec3_t *param_3,int param_4,int param_5,uchar *param_6)
+          (trace_t *results,vec3_t *start,vec3_t *end,int passEntityNum,int contentmask,
+          uchar *priorityMap)
 
 {
   PhysicsQuery_LegacyTrace
-            (PHYSICS_WORLD_ID_FIRST,param_1,param_2,param_3,&bounds_origin,param_4,1,param_5,1,
-             param_6,All);
+            (PHYSICS_WORLD_ID_FIRST,results,start,end,&bounds_origin,passEntityNum,1,contentmask,1,
+             priorityMap,All);
   return;
 }
 
@@ -4184,13 +4186,13 @@ G_Main_LocationalTrace
 
 void __cdecl
 G_Main_LocationalTraceAllowChildren
-          (trace_t *param_1,vec3_t *param_2,vec3_t *param_3,int param_4,int param_5,uchar *param_6,
-          Physics_QueryPhaseSelection param_7)
+          (trace_t *results,vec3_t *start,vec3_t *end,int passEntityNum,int contentmask,
+          uchar *priorityMap,Physics_QueryPhaseSelection phaseSelection)
 
 {
   PhysicsQuery_LegacyTrace
-            (PHYSICS_WORLD_ID_FIRST,param_1,param_2,param_3,&bounds_origin,param_4,0,param_5,1,
-             param_6,param_7);
+            (PHYSICS_WORLD_ID_FIRST,results,start,end,&bounds_origin,passEntityNum,0,contentmask,1,
+             priorityMap,phaseSelection);
   return;
 }
 
@@ -4202,13 +4204,13 @@ G_Main_LocationalTraceAllowChildren
 
 void __cdecl
 G_Main_LocationalTraceAllowChildren
-          (trace_t *param_1,vec3_t *param_2,vec3_t *param_3,int *param_4,int param_5,int param_6,
-          uchar *param_7,Physics_QueryPhaseSelection param_8)
+          (trace_t *results,vec3_t *start,vec3_t *end,int *passEntityNumList,int passEntityCount,
+          int contentmask,uchar *priorityMap,Physics_QueryPhaseSelection phaseSelection)
 
 {
   PhysicsQuery_LegacyTraceSkipEntities
-            (PHYSICS_WORLD_ID_FIRST,param_1,param_2,param_3,&bounds_origin,param_4,param_5,0,param_6
-             ,1,param_7,param_8);
+            (PHYSICS_WORLD_ID_FIRST,results,start,end,&bounds_origin,passEntityNumList,
+             passEntityCount,0,contentmask,1,priorityMap,phaseSelection);
   return;
 }
 
@@ -4232,21 +4234,21 @@ G_Main_LocationalTraceAllowChildren
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl G_Main_RadiusDamageTracePassed_IsCharacterEntity(int param_1)
+bool __cdecl G_Main_RadiusDamageTracePassed_IsCharacterEntity(int entNum)
 
 {
   entityType_s eVar1;
   int iVar2;
   
-  if ((param_1 < 0x800) && (param_1 != 0x7ff)) {
-    iVar2 = G_IsEntityInUse(param_1);
+  if ((entNum < 0x800) && (entNum != 0x7ff)) {
+    iVar2 = G_IsEntityInUse(entNum);
     if (iVar2 != 0) {
-      if (g_entities + param_1 == (gentity_s *)0x0) {
+      if (g_entities + entNum == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_public.h",0x781,
                            ASSERT_TYPE_ASSERT,"(es)","%s");
       }
-      eVar1 = g_entities[param_1].s.eType;
+      eVar1 = g_entities[entNum].s.eType;
       if (((eVar1 - ET_PLAYER & 0xffed) == 0) && (eVar1 != ET_ITEM)) {
         return true;
       }
@@ -4262,20 +4264,22 @@ bool __cdecl G_Main_RadiusDamageTracePassed_IsCharacterEntity(int param_1)
 
 int __cdecl
 G_Main_RadiusDamageTracePassed
-          (vec3_t *param_1,vec3_t *param_2,int param_3,int param_4,int param_5,uchar *param_6)
+          (vec3_t *start,vec3_t *end,int passEntityNum,int passEntityNum1,int contentmask,
+          uchar *priorityMap)
 
 {
   bool bVar1;
   bool bVar2;
   int iVar3;
-  bool bVar4;
+  bool skipEntity0Siblings;
   
-  bVar1 = G_Main_RadiusDamageTracePassed_IsCharacterEntity(param_3);
-  bVar2 = G_Main_RadiusDamageTracePassed_IsCharacterEntity(param_4);
-  bVar4 = !bVar2 && !bVar1;
+  bVar1 = G_Main_RadiusDamageTracePassed_IsCharacterEntity(passEntityNum);
+  bVar2 = G_Main_RadiusDamageTracePassed_IsCharacterEntity(passEntityNum1);
+  skipEntity0Siblings = !bVar2 && !bVar1;
   iVar3 = PhysicsQuery_LegacyTracePassedWithSkipParams
-                    (PHYSICS_WORLD_ID_FIRST,param_1,param_2,&bounds_origin,param_3,!bVar1,bVar4,
-                     param_4,!bVar2,bVar4,param_5,1,param_6,true);
+                    (PHYSICS_WORLD_ID_FIRST,start,end,&bounds_origin,passEntityNum,!bVar1,
+                     skipEntity0Siblings,passEntityNum1,!bVar2,skipEntity0Siblings,contentmask,1,
+                     priorityMap,true);
   return iVar3;
 }
 
@@ -4284,13 +4288,15 @@ G_Main_RadiusDamageTracePassed
 
 /* WARNING: Enum "Physics_WorldId": Some values do not have unique names */
 
-bool __cdecl G_Main_SightTrace(vec3_t *param_1,vec3_t *param_2,int param_3,int param_4,int param_5)
+bool __cdecl
+G_Main_SightTrace(vec3_t *start,vec3_t *end,int passEntityNum,int passEntityNum1,int contentmask)
 
 {
   int iVar1;
   
   iVar1 = PhysicsQuery_LegacySightTrace
-                    (PHYSICS_WORLD_ID_FIRST,param_1,param_2,&bounds_origin,param_3,param_4,param_5);
+                    (PHYSICS_WORLD_ID_FIRST,start,end,&bounds_origin,passEntityNum,passEntityNum1,
+                     contentmask);
   return iVar1 == 0;
 }
 
@@ -4318,7 +4324,8 @@ int __cdecl G_Main_IsScriptPlaceRecorded(void)
 
 bool __cdecl
 G_Main_WorldPointToScreenPos
-          (vec3_t *param_1,tmat33_t<vec3_t> *param_2,float param_3,vec3_t *param_4,vec2_t *param_5)
+          (vec3_t *viewOrigin,tmat33_t<vec3_t> *cameraMtx,float viewFOV,vec3_t *targetPoint,
+          vec2_t *outScreenPos)
 
 {
   float fVar1;
@@ -4330,22 +4337,22 @@ G_Main_WorldPointToScreenPos
   float fVar7;
   
   fVar5 = 0.0;
-  if (param_3 <= 0.0) {
+  if (viewFOV <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_main.cpp",0x2c3,
                        ASSERT_TYPE_ASSERT,"(viewFOV > 0)","%s");
   }
-  fVar4 = param_4->v[0] - param_1->v[0];
-  fVar1 = param_4->v[1] - param_1->v[1];
-  fVar2 = param_4->v[2] - param_1->v[2];
-  fVar6 = fVar1 * (param_2->_s_1).row0.v[1] + fVar4 * *(float *)param_2 +
-          fVar2 * (param_2->_s_1).row0.v[2];
+  fVar4 = targetPoint->v[0] - viewOrigin->v[0];
+  fVar1 = targetPoint->v[1] - viewOrigin->v[1];
+  fVar2 = targetPoint->v[2] - viewOrigin->v[2];
+  fVar6 = fVar1 * (cameraMtx->_s_1).row0.v[1] + fVar4 * *(float *)cameraMtx +
+          fVar2 * (cameraMtx->_s_1).row0.v[2];
   if (0.0 < fVar6) {
-    fVar7 = (fVar4 * param_2->m[1].v[0] + fVar1 * (param_2->_s_1).row1.v[1] +
-            fVar2 * (param_2->_s_1).row1.v[2]) / fVar6;
-    fVar6 = (fVar4 * param_2->m[2].v[0] + fVar1 * (param_2->_s_1).row2.v[1] +
-            fVar2 * (param_2->_s_1).row2.v[2]) / fVar6;
-    fVar4 = tanf(param_3 * 0.008726646);
+    fVar7 = (fVar4 * cameraMtx->m[1].v[0] + fVar1 * (cameraMtx->_s_1).row1.v[1] +
+            fVar2 * (cameraMtx->_s_1).row1.v[2]) / fVar6;
+    fVar6 = (fVar4 * cameraMtx->m[2].v[0] + fVar1 * (cameraMtx->_s_1).row2.v[1] +
+            fVar2 * (cameraMtx->_s_1).row2.v[2]) / fVar6;
+    fVar4 = tanf(viewFOV * 0.008726646);
     if (fVar4 <= fVar5) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_main.cpp",0x2ce,
@@ -4356,8 +4363,8 @@ G_Main_WorldPointToScreenPos
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_main.cpp",0x2cf,
                          ASSERT_TYPE_SANITY,"( tanHalfFovY > 0 )","%s");
     }
-    param_5->v[1] = (fVar6 * -240.0) / (fVar4 * 0.75);
-    param_5->v[0] = (fVar7 * -320.0) / fVar4;
+    outScreenPos->v[1] = (fVar6 * -240.0) / (fVar4 * 0.75);
+    outScreenPos->v[0] = (fVar7 * -320.0) / fVar4;
     bVar3 = true;
   }
   else {
@@ -4378,21 +4385,20 @@ bool __cdecl G_Main_ExitAfterToolComplete(void)
 
 // 140CCE400  G_Main_AddDebugString  (game/g_main.cpp:756)
 
-void __cdecl G_Main_AddDebugString(vec3_t *param_1,vec4_t *param_2,float param_3,char *param_4)
+void __cdecl G_Main_AddDebugString(vec3_t *xyz,vec4_t *color,float scale,char *text)
 
 {
-  CL_AddDebugString(param_1,param_2,param_3,param_4,1,1);
+  CL_AddDebugString(xyz,color,scale,text,1,1);
   return;
 }
 
 
 // 140CCE3C0  G_Main_AddDebugString2D  (game/g_main.cpp:764)
 
-void __cdecl
-G_Main_AddDebugString2D(float param_1,float param_2,vec4_t *param_3,float param_4,char *param_5)
+void __cdecl G_Main_AddDebugString2D(float x,float y,vec4_t *color,float scale,char *text)
 
 {
-  CL_AddDebugString2D(param_1,param_2,param_3,param_4,param_5,1,1);
+  CL_AddDebugString2D(x,y,color,scale,text,1,1);
   return;
 }
 
@@ -4400,11 +4406,10 @@ G_Main_AddDebugString2D(float param_1,float param_2,vec4_t *param_3,float param_
 // 140CCE430  G_Main_AddDebugStringWithDuration  (game/g_main.cpp:772)
 
 void __cdecl
-G_Main_AddDebugStringWithDuration
-          (vec3_t *param_1,vec4_t *param_2,float param_3,char *param_4,int param_5)
+G_Main_AddDebugStringWithDuration(vec3_t *xyz,vec4_t *color,float scale,char *text,int duration)
 
 {
-  CL_AddDebugString(param_1,param_2,param_3,param_4,1,param_5);
+  CL_AddDebugString(xyz,color,scale,text,1,duration);
   return;
 }
 
@@ -4413,10 +4418,10 @@ G_Main_AddDebugStringWithDuration
 
 void __cdecl
 G_Main_AddDebugStringWithDurationCentered
-          (vec3_t *param_1,vec4_t *param_2,float param_3,char *param_4,int param_5)
+          (vec3_t *xyz,vec4_t *color,float scale,char *text,int duration)
 
 {
-  CL_AddDebugStringCentered(param_1,param_2,param_3,param_4,1,param_5);
+  CL_AddDebugStringCentered(xyz,color,scale,text,1,duration);
   return;
 }
 
@@ -4434,9 +4439,9 @@ G_Main_AddDebugStringWithDurationCentered
 void __cdecl G_Main_ClearLowHunk(void)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  psVar1 = ScriptContext_Server();
+  scrContext = ScriptContext_Server();
   if (s_gameXAnimMemory == (HunkUser *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_main.cpp",0x339,
@@ -4446,8 +4451,8 @@ void __cdecl G_Main_ClearLowHunk(void)
   Com_Printf(0xf,"G_Main_ResetXAnimMemory: %zu bytes used\n");
   Mem_HunkUser_Reset(s_gameXAnimMemory);
   GScr_FreeScripts();
-  Scr_FreeScripts(psVar1,'\x01');
-  Scr_CheckProgramHunkUsersClear(psVar1);
+  Scr_FreeScripts(scrContext,'\x01');
+  Scr_CheckProgramHunkUsersClear(scrContext);
   return;
 }
 
@@ -4536,7 +4541,7 @@ void __cdecl G_Main_ShutdownXAnimHunkUser(void)
 // 140CD19F0  G_Main_IsPtrInAnimHunk  (game/g_main.cpp:842)
 // global s_gameXAnimMemory 14a69f3e0 HighGlobal HunkUser * (8)
 
-bool __cdecl G_Main_IsPtrInAnimHunk(char *param_1)
+bool __cdecl G_Main_IsPtrInAnimHunk(char *pos)
 
 {
   HunkUser *pHVar1;
@@ -4546,7 +4551,7 @@ bool __cdecl G_Main_IsPtrInAnimHunk(char *param_1)
     return false;
   }
   Mem_HunkUser_CheckIsValid(s_gameXAnimMemory);
-  if ((pHVar1->buf <= param_1) && (param_1 < (char *)pHVar1->reserveEnd)) {
+  if ((pHVar1->buf <= pos) && (pos < (char *)pHVar1->reserveEnd)) {
     return true;
   }
   return false;
@@ -4556,12 +4561,12 @@ bool __cdecl G_Main_IsPtrInAnimHunk(char *param_1)
 // 140CD13B0  G_Main_HunkAllocXAnimServer  (game/g_main.cpp:855)
 // global s_gameXAnimMemory 14a69f3e0 HighGlobal HunkUser * (8)
 
-void * __cdecl G_Main_HunkAllocXAnimServer(ulong64 param_1)
+void * __cdecl G_Main_HunkAllocXAnimServer(ulong64 size)
 
 {
   void *pvVar1;
   
-  pvVar1 = Mem_HunkUser_AllocInternal(s_gameXAnimMemory,param_1,0x20,"G_Main_HunkAllocXAnimServer");
+  pvVar1 = Mem_HunkUser_AllocInternal(s_gameXAnimMemory,size,0x20,"G_Main_HunkAllocXAnimServer");
   return pvVar1;
 }
 
@@ -4583,26 +4588,25 @@ void * __cdecl G_Main_HunkAllocXAnimServer(ulong64 param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_Util_FlushInvalidOtherEnt(gentity_s *param_1)
+void __cdecl G_Util_FlushInvalidOtherEnt(gentity_s *ent)
 
 {
   short sVar1;
   bool bVar2;
   int iVar3;
   
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_main.cpp",0x35e,
                        ASSERT_TYPE_ASSERT,"(ent)","%s");
   }
-  sVar1 = (param_1->s).otherEntityNum;
+  sVar1 = (ent->s).otherEntityNum;
   if (sVar1 != 0x7ff) {
     iVar3 = G_IsEntityInUse((int)sVar1);
-    if ((iVar3 == 0) && ((param_1->s).otherEntityNum = 0x7ff, (param_1->s).eType == ET_SCRIPTMOVER))
-    {
-      bVar2 = G_IsAffector(&(param_1->s).lerp.eFlags);
+    if ((iVar3 == 0) && ((ent->s).otherEntityNum = 0x7ff, (ent->s).eType == ET_SCRIPTMOVER)) {
+      bVar2 = G_IsAffector(&(ent->s).lerp.eFlags);
       if (bVar2) {
-        G_ClearAffector(param_1,&(param_1->s).lerp.eFlags);
+        G_ClearAffector(ent,&(ent->s).lerp.eFlags);
       }
     }
   }
@@ -4612,23 +4616,23 @@ void __cdecl G_Util_FlushInvalidOtherEnt(gentity_s *param_1)
 
 // 140CD1F80  G_Main_PrecacheServerShellshock  (game/g_main.cpp:878)
 
-void __cdecl G_Main_PrecacheServerShellshock(uint param_1,char *param_2)
+void __cdecl G_Main_PrecacheServerShellshock(uint shockIndex,char *name)
 
 {
   int iVar1;
-  shellshock_parms_t *psVar2;
+  shellshock_parms_t *parms;
   
-  if (param_1 == 0) {
+  if (shockIndex == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_main.cpp",0x36f,
                        ASSERT_TYPE_ASSERT,"( shockIndex != 0 )","%s");
   }
-  iVar1 = BG_LoadShellShockDvars(param_2);
+  iVar1 = BG_LoadShellShockDvars(name);
   if (iVar1 == 0) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143e291f0);
   }
-  psVar2 = BG_GetShellshockParms(param_1);
-  BG_SetShellShockParmsFromDvars(psVar2);
+  parms = BG_GetShellshockParms(shockIndex);
+  BG_SetShellShockParmsFromDvars(parms);
   return;
 }
 
@@ -4799,12 +4803,12 @@ void __cdecl G_Main_UserMoveWorkerFinish(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl G_Main_ProcessEntityNotifies(int param_1)
+void __cdecl G_Main_ProcessEntityNotifies(int entityIndex)
 
 {
-  entityType_s eVar1;
+  entityType_s eType;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entityIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_main.cpp",0x3e9,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -4815,19 +4819,19 @@ void __cdecl G_Main_ProcessEntityNotifies(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[param_1].r.isInUse != g_entityIsInUse[param_1]) {
+  if (g_entities[entityIndex].r.isInUse != g_entityIsInUse[entityIndex]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[param_1] == '\0') {
+  if (g_entityIsInUse[entityIndex] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_main.cpp",0x3ea,
                        ASSERT_TYPE_ASSERT,"( G_IsEntityInUse( entityIndex ) )","%s");
   }
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entityIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbc,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -4838,15 +4842,15 @@ void __cdecl G_Main_ProcessEntityNotifies(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xbd,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  eVar1 = g_entities[param_1].s.eType;
-  if (eVar1 != ET_MISSILE) {
-    BG_GetEntityTypeName(eVar1);
+  eType = g_entities[entityIndex].s.eType;
+  if (eType != ET_MISSILE) {
+    BG_GetEntityTypeName(eType);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_main.cpp",0x3f4,
                        ASSERT_TYPE_ASSERT,"",
                        "Invalid entity being processed for notifies: type is %s\n");
   }
-  G_Missile_NotifyEntities(g_entities + param_1);
+  G_Missile_NotifyEntities(g_entities + entityIndex);
   return;
 }
 
@@ -4880,10 +4884,10 @@ void __cdecl G_Main_ProcessEntityNotifies(int param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl G_Main_SetupGameTypeQuick(char *param_1)
+void __cdecl G_Main_SetupGameTypeQuick(char *gameType)
 
 {
-  level.gameTypeQuick = BG_GetGameTypeQuickForName(param_1);
+  level.gameTypeQuick = BG_GetGameTypeQuickForName(gameType);
   return;
 }
 

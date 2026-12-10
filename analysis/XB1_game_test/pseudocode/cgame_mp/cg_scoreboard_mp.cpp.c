@@ -34,7 +34,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl CG_ScoreboardMP_GetClientScoreRanking(LocalClientNum_t param_1,team_t param_2)
+int __cdecl CG_ScoreboardMP_GetClientScoreRanking(LocalClientNum_t localClientNum,team_t team)
 
 {
   bool bVar1;
@@ -46,20 +46,20 @@ int __cdecl CG_ScoreboardMP_GetClientScoreRanking(LocalClientNum_t param_1,team_
   int iVar5;
   int iVar6;
   int iVar7;
-  int iVar8;
+  int characterIndex;
   
-  iVar6 = (int)CONCAT71(in_register_00000011,param_2);
-  bVar1 = CL_IsLocalClientConnectionActiveForAnyServer(param_1);
+  iVar6 = (int)CONCAT71(in_register_00000011,team);
+  bVar1 = CL_IsLocalClientConnectionActiveForAnyServer(localClientNum);
   if (bVar1) {
     iVar7 = 0;
-    pCVar2 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-    this = CgStatic::GetLocalClientStatics(param_1);
+    pCVar2 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+    this = CgStatic::GetLocalClientStatics(localClientNum);
     if (iVar6 - 0xc9U < 2) {
-      iVar8 = *(int *)((longlong)&pCVar2->_padding_ + 4);
-      if (iVar8 == (int)pCVar2->_padding_) {
+      characterIndex = *(int *)((longlong)&pCVar2->_padding_ + 4);
+      if (characterIndex == (int)pCVar2->_padding_) {
         return 0;
       }
-      pcVar3 = CgStatic::GetCharacterInfo(this,iVar8);
+      pcVar3 = CgStatic::GetCharacterInfo(this,characterIndex);
       if (pcVar3 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_scoreboard_mp.cpp",
@@ -70,7 +70,7 @@ int __cdecl CG_ScoreboardMP_GetClientScoreRanking(LocalClientNum_t param_1,team_
       iVar6._2_2_ = pcVar3->_padding_;
     }
     else {
-      iVar8 = (int)pCVar2->_padding_;
+      characterIndex = (int)pCVar2->_padding_;
     }
     iVar5 = 0;
     if (0 < (int)pCVar2->_padding_) {
@@ -89,7 +89,7 @@ int __cdecl CG_ScoreboardMP_GetClientScoreRanking(LocalClientNum_t param_1,team_
                                ,0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
           }
           if ((((int)*plVar4 < (int)ComCharacterLimits::ms_gameData.m_characterCount) &&
-              (pcVar3->infoValid != 0)) && (iVar7 = iVar7 + 1, (int)*plVar4 == iVar8)) {
+              (pcVar3->infoValid != 0)) && (iVar7 = iVar7 + 1, (int)*plVar4 == characterIndex)) {
             return iVar7;
           }
         }
@@ -135,42 +135,42 @@ int __cdecl CG_ScoreboardMP_GetClientScoreRanking(LocalClientNum_t param_1,team_
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-score_t * __cdecl CG_ScoreboardMP_GetClientScore(LocalClientNum_t param_1,int param_2)
+score_t * __cdecl CG_ScoreboardMP_GetClientScore(LocalClientNum_t localClientNum,int clientNum)
 
 {
-  uint uVar1;
-  int iVar2;
-  bool bVar3;
-  char cVar4;
-  CgGlobalsMP *pCVar5;
-  CgStatic *pCVar6;
+  uint characterIndex;
+  int iVar1;
+  bool bVar2;
+  char cVar3;
+  CgGlobalsMP *pCVar4;
+  CgStatic *pCVar5;
   CgGlobalsSP *this;
-  characterInfo_t *pcVar7;
-  int iVar8;
-  score_t *psVar9;
+  characterInfo_t *pcVar6;
+  int iVar7;
+  score_t *psVar8;
   
-  bVar3 = CL_IsLocalClientConnectionActiveForAnyServer(param_1);
-  if (bVar3) {
-    pCVar5 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-    pCVar6 = CgStatic::GetLocalClientStatics(param_1);
-    iVar8 = 0;
-    if (0 < (int)pCVar5->_padding_) {
-      psVar9 = (score_t *)&pCVar5->_padding_;
+  bVar2 = CL_IsLocalClientConnectionActiveForAnyServer(localClientNum);
+  if (bVar2) {
+    pCVar4 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+    pCVar5 = CgStatic::GetLocalClientStatics(localClientNum);
+    iVar7 = 0;
+    if (0 < (int)pCVar4->_padding_) {
+      psVar8 = (score_t *)&pCVar4->_padding_;
       do {
-        uVar1 = (uint)*(longlong *)&psVar9->client;
-        this = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar6->m_localClientNum);
+        characterIndex = (uint)*(longlong *)&psVar8->client;
+        this = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar5->m_localClientNum);
         if (this == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x21,
                              ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
         }
-        cVar4 = (**(code **)(*(longlong *)this + 0x50))(this);
-        if (cVar4 == '\0') {
-          pcVar7 = CgGlobalsSP::GetCharacterInfo(this,uVar1);
+        cVar3 = (**(code **)(*(longlong *)this + 0x50))(this);
+        if (cVar3 == '\0') {
+          pcVar6 = CgGlobalsSP::GetCharacterInfo(this,characterIndex);
         }
         else {
           if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
-              uVar1) {
+              characterIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                                ,0x13,ASSERT_TYPE_ASSERT,
@@ -179,12 +179,12 @@ score_t * __cdecl CG_ScoreboardMP_GetClientScore(LocalClientNum_t param_1,int pa
                                "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                               );
           }
-          pcVar7 = (characterInfo_t *)
-                   ((longlong)(int)uVar1 * 0x39c8 +
+          pcVar6 = (characterInfo_t *)
+                   ((longlong)(int)characterIndex * 0x39c8 +
                    *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc)
                    );
         }
-        if (pcVar7 == (characterInfo_t *)0x0) {
+        if (pcVar6 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_scoreboard_mp.cpp",
                              0x6a,ASSERT_TYPE_ASSERT,"(ci)","%s");
@@ -194,14 +194,14 @@ score_t * __cdecl CG_ScoreboardMP_GetClientScore(LocalClientNum_t param_1,int pa
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                              ,0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
         }
-        iVar2 = (int)*(longlong *)&psVar9->client;
-        if (((iVar2 < (int)ComCharacterLimits::ms_gameData.m_characterCount) &&
-            (pcVar7->infoValid != 0)) && (iVar2 == param_2)) {
-          return psVar9;
+        iVar1 = (int)*(longlong *)&psVar8->client;
+        if (((iVar1 < (int)ComCharacterLimits::ms_gameData.m_characterCount) &&
+            (pcVar6->infoValid != 0)) && (iVar1 == clientNum)) {
+          return psVar8;
         }
-        iVar8 = iVar8 + 1;
-        psVar9 = psVar9 + 1;
-      } while (iVar8 < (int)pCVar5->_padding_);
+        iVar7 = iVar7 + 1;
+        psVar8 = psVar8 + 1;
+      } while (iVar7 < (int)pCVar4->_padding_);
     }
   }
   return (score_t *)0x0;
@@ -235,19 +235,19 @@ score_t * __cdecl CG_ScoreboardMP_GetClientScore(LocalClientNum_t param_1,int pa
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-score_t * __cdecl CG_ScoreboardMP_GetOurClientScore(LocalClientNum_t param_1)
+score_t * __cdecl CG_ScoreboardMP_GetOurClientScore(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   score_t *psVar3;
   
-  bVar1 = CL_IsLocalClientConnectionActiveForAnyServer(param_1);
+  bVar1 = CL_IsLocalClientConnectionActiveForAnyServer(localClientNum);
   if (!bVar1) {
     return (score_t *)0x0;
   }
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
-  psVar3 = CG_ScoreboardMP_GetClientScore(param_1,pcVar2->clientNum);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
+  psVar3 = CG_ScoreboardMP_GetClientScore(localClientNum,pcVar2->clientNum);
   return psVar3;
 }
 
@@ -282,39 +282,39 @@ score_t * __cdecl CG_ScoreboardMP_GetOurClientScore(LocalClientNum_t param_1)
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "Flags": Some values do not have unique names */
 
-score_t * __cdecl CG_ScoreboardMP_GetScoreAtRank(LocalClientNum_t param_1,int param_2)
+score_t * __cdecl CG_ScoreboardMP_GetScoreAtRank(LocalClientNum_t localClientNum,int rank)
 
 {
   score_t *psVar1;
-  uint uVar2;
-  bool bVar3;
-  char cVar4;
-  int iVar5;
-  CgGlobalsMP *pCVar6;
-  CgStatic *pCVar7;
+  uint characterIndex;
+  bool bVar2;
+  char cVar3;
+  int iVar4;
+  CgGlobalsMP *pCVar5;
+  CgStatic *pCVar6;
   CgGlobalsSP *this;
-  characterInfo_t *pcVar8;
+  characterInfo_t *pcVar7;
   
-  bVar3 = CL_IsLocalClientConnectionActiveForAnyServer(param_1);
-  if (bVar3) {
-    pCVar6 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-    if ((0 < param_2) && (param_2 <= (int)pCVar6->_padding_)) {
-      pCVar7 = CgStatic::GetLocalClientStatics(param_1);
-      psVar1 = (score_t *)(&pCVar6->_padding_ + (longlong)param_2 * 0xe);
-      uVar2 = (uint)*(longlong *)&psVar1->client;
-      this = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar7->m_localClientNum);
+  bVar2 = CL_IsLocalClientConnectionActiveForAnyServer(localClientNum);
+  if (bVar2) {
+    pCVar5 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+    if ((0 < rank) && (rank <= (int)pCVar5->_padding_)) {
+      pCVar6 = CgStatic::GetLocalClientStatics(localClientNum);
+      psVar1 = (score_t *)(&pCVar5->_padding_ + (longlong)rank * 0xe);
+      characterIndex = (uint)*(longlong *)&psVar1->client;
+      this = (CgGlobalsSP *)CG_GetLocalClientGlobals(pCVar6->m_localClientNum);
       if (this == (CgGlobalsSP *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_static_inline.h",0x19,
                            ASSERT_TYPE_ASSERT,"(cgameGlob)","%s");
       }
-      cVar4 = (**(code **)(*(longlong *)this + 0x50))(this);
-      if (cVar4 == '\0') {
-        pcVar8 = CgGlobalsSP::GetCharacterInfo(this,uVar2);
+      cVar3 = (**(code **)(*(longlong *)this + 0x50))(this);
+      if (cVar3 == '\0') {
+        pcVar7 = CgGlobalsSP::GetCharacterInfo(this,characterIndex);
       }
       else {
-        if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <= uVar2)
-        {
+        if (*(uint *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0x1c) <=
+            characterIndex) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_globals_mp_inline.h"
                              ,0xc,ASSERT_TYPE_ASSERT,
@@ -323,17 +323,17 @@ score_t * __cdecl CG_ScoreboardMP_GetScoreAtRank(LocalClientNum_t param_1,int pa
                              "characterIndex doesn\'t index static_cast<int>( m_characterInfoCount )\n\t%i not in [0, %i)"
                             );
         }
-        pcVar8 = (characterInfo_t *)
-                 ((longlong)(int)uVar2 * 0x39c8 +
+        pcVar7 = (characterInfo_t *)
+                 ((longlong)(int)characterIndex * 0x39c8 +
                  *(longlong *)(this->pipViews[0].pipRefDef.radiantLiveLightsRaw[2].lightDef + 0xc));
       }
-      if (pcVar8 == (characterInfo_t *)0x0) {
+      if (pcVar7 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_scoreboard_mp.cpp",
                            0x99,ASSERT_TYPE_ASSERT,"(ci)","%s");
       }
-      iVar5 = ComCharacterLimits::GetCharacterMaxCount();
-      if (((int)*(longlong *)&psVar1->client < iVar5) && (pcVar8->infoValid != 0)) {
+      iVar4 = ComCharacterLimits::GetCharacterMaxCount();
+      if (((int)*(longlong *)&psVar1->client < iVar4) && (pcVar7->infoValid != 0)) {
         return psVar1;
       }
     }
@@ -364,7 +364,7 @@ score_t * __cdecl CG_ScoreboardMP_GetScoreAtRank(LocalClientNum_t param_1,int pa
 
 score_t * __cdecl
 CG_ScoreboardMP_GetScoreAtRankForTeamInternal
-          (score_t *param_1,LocalClientNum_t param_2,team_t param_3,int param_4)
+          (score_t *sortedScores,LocalClientNum_t localClientNum,team_t team,int rank)
 
 {
   bool bVar1;
@@ -377,10 +377,10 @@ CG_ScoreboardMP_GetScoreAtRankForTeamInternal
   int iVar6;
   
   iVar5 = 0;
-  iVar6 = (int)CONCAT71(in_register_00000081,param_3);
-  if ((0 < param_4) && (bVar1 = CL_IsLocalClientConnectionActiveForAnyServer(param_2), bVar1)) {
-    pCVar2 = CgGlobalsMP::GetLocalClientGlobals(param_2);
-    this = CgStatic::GetLocalClientStatics(param_2);
+  iVar6 = (int)CONCAT71(in_register_00000081,team);
+  if ((0 < rank) && (bVar1 = CL_IsLocalClientConnectionActiveForAnyServer(localClientNum), bVar1)) {
+    pCVar2 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+    this = CgStatic::GetLocalClientStatics(localClientNum);
     if (iVar6 - 0xc9U < 2) {
       pcVar3 = CgStatic::GetCharacterInfo(this,*(int *)((longlong)&pCVar2->_padding_ + 4));
       if (pcVar3 == (characterInfo_t *)0x0) {
@@ -395,8 +395,8 @@ CG_ScoreboardMP_GetScoreAtRankForTeamInternal
     iVar4 = 0;
     if (0 < (int)pCVar2->_padding_) {
       do {
-        if (param_1->team == iVar6) {
-          pcVar3 = CgStatic::GetCharacterInfo(this,param_1->client);
+        if (sortedScores->team == iVar6) {
+          pcVar3 = CgStatic::GetCharacterInfo(this,sortedScores->client);
           if (pcVar3 == (characterInfo_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame_mp\\cg_scoreboard_mp.cpp"
@@ -407,13 +407,13 @@ CG_ScoreboardMP_GetScoreAtRankForTeamInternal
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_character_limits.h"
                                ,0x7b,ASSERT_TYPE_ASSERT,"(ms_isGameDataValid)","%s");
           }
-          if (((param_1->client < (int)ComCharacterLimits::ms_gameData.m_characterCount) &&
-              (pcVar3->infoValid != 0)) && (iVar5 = iVar5 + 1, param_4 == iVar5)) {
-            return param_1;
+          if (((sortedScores->client < (int)ComCharacterLimits::ms_gameData.m_characterCount) &&
+              (pcVar3->infoValid != 0)) && (iVar5 = iVar5 + 1, rank == iVar5)) {
+            return sortedScores;
           }
         }
         iVar4 = iVar4 + 1;
-        param_1 = param_1 + 1;
+        sortedScores = sortedScores + 1;
       } while (iVar4 < (int)pCVar2->_padding_);
     }
   }
@@ -432,12 +432,12 @@ CG_ScoreboardMP_GetScoreAtRankForTeamInternal
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 score_t * __cdecl
-CG_ScoreboardMP_GetScoreAtRankForTeam(LocalClientNum_t param_1,team_t param_2,int param_3)
+CG_ScoreboardMP_GetScoreAtRankForTeam(LocalClientNum_t localClientNum,team_t team,int rank)
 
 {
   score_t *psVar1;
   
-  psVar1 = CG_ScoreboardMP_GetScoreAtSortedRankForTeam(param_1,param_2,param_3,false);
+  psVar1 = CG_ScoreboardMP_GetScoreAtSortedRankForTeam(localClientNum,team,rank,false);
   return psVar1;
 }
 
@@ -465,7 +465,7 @@ CG_ScoreboardMP_GetScoreAtRankForTeam(LocalClientNum_t param_1,team_t param_2,in
 
 score_t * __cdecl
 CG_ScoreboardMP_GetScoreAtSortedRankForTeam
-          (LocalClientNum_t param_1,team_t param_2,int param_3,bool param_4)
+          (LocalClientNum_t localClientNum,team_t team,int rank,bool needSorting)
 
 {
   int iVar1;
@@ -482,10 +482,10 @@ CG_ScoreboardMP_GetScoreAtSortedRankForTeam
   
   uStack_30 = 0x141efb7d2;
   local_38 = __security_cookie ^ (ulonglong)auStack_57e8;
-  pCVar2 = CgGlobalsMP::GetLocalClientGlobals(param_1);
-  if ((*(char *)((longlong)&pCVar2->_padding_ + 7) == '\0') || (!param_4)) {
+  pCVar2 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
+  if ((*(char *)((longlong)&pCVar2->_padding_ + 7) == '\0') || (!needSorting)) {
     psVar4 = CG_ScoreboardMP_GetScoreAtRankForTeamInternal
-                       ((score_t *)&pCVar2->_padding_,param_1,param_2,param_3);
+                       ((score_t *)&pCVar2->_padding_,localClientNum,team,rank);
   }
   else {
     lVar5 = (longlong)(int)pCVar2->_padding_;
@@ -494,7 +494,7 @@ CG_ScoreboardMP_GetScoreAtSortedRankForTeam
     memcpy(local_57b8,psVar4,_Size);
     std::_Sort_unchecked<score_t_*,CgScoreBoardCompare>
               (local_57b8,local_57b8 + lVar5,(longlong)_Size / 0x70,local_57c8);
-    psVar3 = CG_ScoreboardMP_GetScoreAtRankForTeamInternal(local_57b8,param_1,param_2,param_3);
+    psVar3 = CG_ScoreboardMP_GetScoreAtRankForTeamInternal(local_57b8,localClientNum,team,rank);
     if ((psVar3 != (score_t *)0x0) && (iVar1 = (int)pCVar2->_padding_, 0 < iVar1)) {
       lVar5 = 0;
       do {
@@ -529,7 +529,7 @@ CG_ScoreboardMP_GetScoreAtSortedRankForTeam
 /* WARNING: Enum "animScriptVehicleSeat_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-uint __cdecl CG_ScoreBoardMP_GetAveragePing(LocalClientNum_t param_1)
+uint __cdecl CG_ScoreBoardMP_GetAveragePing(LocalClientNum_t localClientNum)
 
 {
   CgGlobalsMP *pCVar1;
@@ -538,7 +538,7 @@ uint __cdecl CG_ScoreBoardMP_GetAveragePing(LocalClientNum_t param_1)
   longlong lVar4;
   uint uVar5;
   
-  pCVar1 = CgGlobalsMP::GetLocalClientGlobals(param_1);
+  pCVar1 = CgGlobalsMP::GetLocalClientGlobals(localClientNum);
   uVar3 = 0;
   uVar5 = 0;
   lVar4 = (longlong)(int)pCVar1->_padding_;
@@ -568,10 +568,10 @@ uint __cdecl CG_ScoreBoardMP_GetAveragePing(LocalClientNum_t param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl CG_ScoreboardMP_IsPlayerDead(score_t *param_1)
+bool __cdecl CG_ScoreboardMP_IsPlayerDead(score_t *score)
 
 {
-  return param_1->hStatusIcon != (Material *)0x0;
+  return score->hStatusIcon != (Material *)0x0;
 }
 
 
@@ -583,13 +583,13 @@ bool __cdecl CG_ScoreboardMP_IsPlayerDead(score_t *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-bool __cdecl CG_ScoreboardMP_IsPlayerDogtagAvailable(score_t *param_1)
+bool __cdecl CG_ScoreboardMP_IsPlayerDogtagAvailable(score_t *score)
 
 {
   int iVar1;
   
-  if (param_1->hStatusIcon != (Material *)0x0) {
-    iVar1 = strcmp(param_1->hStatusIcon->name,"hud_status_dogtag");
+  if (score->hStatusIcon != (Material *)0x0) {
+    iVar1 = strcmp(score->hStatusIcon->name,"hud_status_dogtag");
     if (iVar1 == 0) {
       return true;
     }
@@ -608,8 +608,7 @@ bool __cdecl CG_ScoreboardMP_IsPlayerDogtagAvailable(score_t *param_1)
 
 void __cdecl
 std::_Pop_heap_hole_by_index<score_t_*,score_t,CgScoreBoardCompare>
-          (score_t *param_1,long64 param_2,long64 param_3,score_t *param_4,
-          CgScoreBoardCompare param_5)
+          (score_t *_First,long64 _Hole,long64 _Bottom,score_t *_Val,CgScoreBoardCompare _Pred)
 
 {
   score_t *psVar1;
@@ -632,18 +631,18 @@ std::_Pop_heap_hole_by_index<score_t_*,score_t,CgScoreBoardCompare>
   longlong lVar18;
   longlong lVar19;
   
-  lVar18 = param_3 + -1 >> 1;
-  lVar19 = param_2;
+  lVar18 = _Bottom + -1 >> 1;
+  lVar19 = _Hole;
   while (lVar19 < lVar18) {
     lVar17 = lVar19 * 2 + 2;
-    psVar16 = param_1 + lVar17;
+    psVar16 = _First + lVar17;
     bVar15 = CG_ServerCmdMP_CompareScores
                        (psVar16->client,psVar16[-1].client,psVar16->team,psVar16[-1].team,
                         psVar16->score,psVar16[-1].score,psVar16->deaths,psVar16[-1].deaths);
     if (bVar15) {
       lVar17 = lVar19 * 2 + 1;
     }
-    psVar16 = param_1 + lVar17;
+    psVar16 = _First + lVar17;
     iVar8 = psVar16->status;
     iVar9 = psVar16->score;
     iVar10 = psVar16->ping;
@@ -652,7 +651,7 @@ std::_Pop_heap_hole_by_index<score_t_*,score_t,CgScoreBoardCompare>
     bVar15 = psVar16->isBot;
     uVar13 = *(undefined3 *)&psVar16->field_0x19;
     iVar14 = psVar16->kills;
-    psVar1 = param_1 + lVar19;
+    psVar1 = _First + lVar19;
     psVar1->client = psVar16->client;
     psVar1->status = iVar8;
     psVar1->score = iVar9;
@@ -662,40 +661,40 @@ std::_Pop_heap_hole_by_index<score_t_*,score_t,CgScoreBoardCompare>
     psVar1->isBot = bVar15;
     *(undefined3 *)&psVar1->field_0x19 = uVar13;
     psVar1->kills = iVar14;
-    psVar16 = param_1 + lVar17;
+    psVar16 = _First + lVar17;
     piVar2 = &psVar16->rank_mp;
     iVar8 = psVar16->prestige_mp;
     pcVar4 = *(char **)(piVar2 + 2);
     uVar5 = *(undefined8 *)(piVar2 + 4);
     uVar6 = *(undefined8 *)(piVar2 + 6);
-    psVar1 = param_1 + lVar19;
+    psVar1 = _First + lVar19;
     piVar2 = &psVar1->rank_mp;
     psVar1->rank_mp = psVar16->rank_mp;
     psVar1->prestige_mp = iVar8;
     *(char **)(piVar2 + 2) = pcVar4;
     *(undefined8 *)(piVar2 + 4) = uVar5;
     *(undefined8 *)(piVar2 + 6) = uVar6;
-    psVar16 = param_1 + lVar17;
+    psVar16 = _First + lVar17;
     piVar2 = &psVar16->extrascore3;
     iVar8 = psVar16->extrascore4;
     uVar5 = *(undefined8 *)(piVar2 + 2);
     uVar6 = *(undefined8 *)(piVar2 + 4);
     pMVar7 = *(Material **)(piVar2 + 6);
-    psVar1 = param_1 + lVar19;
+    psVar1 = _First + lVar19;
     piVar2 = &psVar1->extrascore3;
     psVar1->extrascore3 = psVar16->extrascore3;
     psVar1->extrascore4 = iVar8;
     *(undefined8 *)(piVar2 + 2) = uVar5;
     *(undefined8 *)(piVar2 + 4) = uVar6;
     *(Material **)(piVar2 + 6) = pMVar7;
-    pGVar3 = (GfxImage *)(&param_1[lVar17].hStatusIcon)[1];
-    param_1[lVar19].hStatusIcon = param_1[lVar17].hStatusIcon;
-    (&param_1[lVar19].hStatusIcon)[1] = (Material *)pGVar3;
+    pGVar3 = (GfxImage *)(&_First[lVar17].hStatusIcon)[1];
+    _First[lVar19].hStatusIcon = _First[lVar17].hStatusIcon;
+    (&_First[lVar19].hStatusIcon)[1] = (Material *)pGVar3;
     lVar19 = lVar17;
   }
   lVar17 = lVar19;
-  if ((lVar19 == lVar18) && ((param_3 & 1U) == 0)) {
-    psVar1 = param_1 + param_3 + -1;
+  if ((lVar19 == lVar18) && ((_Bottom & 1U) == 0)) {
+    psVar1 = _First + _Bottom + -1;
     iVar8 = psVar1->status;
     iVar9 = psVar1->score;
     iVar10 = psVar1->ping;
@@ -704,8 +703,8 @@ std::_Pop_heap_hole_by_index<score_t_*,score_t,CgScoreBoardCompare>
     bVar15 = psVar1->isBot;
     uVar13 = *(undefined3 *)&psVar1->field_0x19;
     iVar14 = psVar1->kills;
-    lVar17 = param_3 + -1;
-    psVar16 = param_1 + lVar19;
+    lVar17 = _Bottom + -1;
+    psVar16 = _First + lVar19;
     psVar16->client = psVar1->client;
     psVar16->status = iVar8;
     psVar16->score = iVar9;
@@ -715,42 +714,42 @@ std::_Pop_heap_hole_by_index<score_t_*,score_t,CgScoreBoardCompare>
     psVar16->isBot = bVar15;
     *(undefined3 *)&psVar16->field_0x19 = uVar13;
     psVar16->kills = iVar14;
-    psVar16 = param_1 + param_3 + -1;
+    psVar16 = _First + _Bottom + -1;
     piVar2 = &psVar16->rank_mp;
     iVar8 = psVar16->prestige_mp;
     pcVar4 = *(char **)(piVar2 + 2);
     uVar5 = *(undefined8 *)(piVar2 + 4);
     uVar6 = *(undefined8 *)(piVar2 + 6);
-    psVar1 = param_1 + lVar19;
+    psVar1 = _First + lVar19;
     piVar2 = &psVar1->rank_mp;
     psVar1->rank_mp = psVar16->rank_mp;
     psVar1->prestige_mp = iVar8;
     *(char **)(piVar2 + 2) = pcVar4;
     *(undefined8 *)(piVar2 + 4) = uVar5;
     *(undefined8 *)(piVar2 + 6) = uVar6;
-    psVar16 = param_1 + param_3 + -1;
+    psVar16 = _First + _Bottom + -1;
     piVar2 = &psVar16->extrascore3;
     iVar8 = psVar16->extrascore4;
     uVar5 = *(undefined8 *)(piVar2 + 2);
     uVar6 = *(undefined8 *)(piVar2 + 4);
     pMVar7 = *(Material **)(piVar2 + 6);
-    psVar1 = param_1 + lVar19;
+    psVar1 = _First + lVar19;
     piVar2 = &psVar1->extrascore3;
     psVar1->extrascore3 = psVar16->extrascore3;
     psVar1->extrascore4 = iVar8;
     *(undefined8 *)(piVar2 + 2) = uVar5;
     *(undefined8 *)(piVar2 + 4) = uVar6;
     *(Material **)(piVar2 + 6) = pMVar7;
-    pGVar3 = (GfxImage *)(&param_1[param_3 + -1].hStatusIcon)[1];
-    param_1[lVar19].hStatusIcon = param_1[param_3 + -1].hStatusIcon;
-    (&param_1[lVar19].hStatusIcon)[1] = (Material *)pGVar3;
+    pGVar3 = (GfxImage *)(&_First[_Bottom + -1].hStatusIcon)[1];
+    _First[lVar19].hStatusIcon = _First[_Bottom + -1].hStatusIcon;
+    (&_First[lVar19].hStatusIcon)[1] = (Material *)pGVar3;
   }
-  while (param_2 < lVar17) {
+  while (_Hole < lVar17) {
     lVar19 = lVar17 + -1 >> 1;
-    psVar16 = param_1 + lVar19;
+    psVar16 = _First + lVar19;
     bVar15 = CG_ServerCmdMP_CompareScores
-                       (psVar16->client,param_4->client,psVar16->team,param_4->team,psVar16->score,
-                        param_4->score,psVar16->deaths,param_4->deaths);
+                       (psVar16->client,_Val->client,psVar16->team,_Val->team,psVar16->score,
+                        _Val->score,psVar16->deaths,_Val->deaths);
     if (!bVar15) break;
     iVar8 = psVar16->status;
     iVar9 = psVar16->score;
@@ -760,7 +759,7 @@ std::_Pop_heap_hole_by_index<score_t_*,score_t,CgScoreBoardCompare>
     bVar15 = psVar16->isBot;
     uVar13 = *(undefined3 *)&psVar16->field_0x19;
     iVar14 = psVar16->kills;
-    psVar1 = param_1 + lVar17;
+    psVar1 = _First + lVar17;
     psVar1->client = psVar16->client;
     psVar1->status = iVar8;
     psVar1->score = iVar9;
@@ -774,7 +773,7 @@ std::_Pop_heap_hole_by_index<score_t_*,score_t,CgScoreBoardCompare>
     pcVar4 = psVar16->rankDisplayLevel;
     uVar5 = *(undefined8 *)&psVar16->assists;
     uVar6 = *(undefined8 *)&psVar16->extrascore1;
-    psVar1 = param_1 + lVar17;
+    psVar1 = _First + lVar17;
     piVar2 = &psVar1->rank_mp;
     psVar1->rank_mp = psVar16->rank_mp;
     psVar1->prestige_mp = iVar8;
@@ -785,7 +784,7 @@ std::_Pop_heap_hole_by_index<score_t_*,score_t,CgScoreBoardCompare>
     uVar5 = *(undefined8 *)&psVar16->extrascore5;
     uVar6 = *(undefined8 *)&psVar16->adrenaline;
     pMVar7 = psVar16->hPartyIcon;
-    psVar1 = param_1 + lVar17;
+    psVar1 = _First + lVar17;
     piVar2 = &psVar1->extrascore3;
     psVar1->extrascore3 = psVar16->extrascore3;
     psVar1->extrascore4 = iVar8;
@@ -793,20 +792,20 @@ std::_Pop_heap_hole_by_index<score_t_*,score_t,CgScoreBoardCompare>
     *(undefined8 *)(piVar2 + 4) = uVar6;
     *(Material **)(piVar2 + 6) = pMVar7;
     pGVar3 = psVar16->hRankIcon;
-    param_1[lVar17].hStatusIcon = psVar16->hStatusIcon;
-    (&param_1[lVar17].hStatusIcon)[1] = (Material *)pGVar3;
+    _First[lVar17].hStatusIcon = psVar16->hStatusIcon;
+    (&_First[lVar17].hStatusIcon)[1] = (Material *)pGVar3;
     lVar17 = lVar19;
   }
-  iVar8 = param_4->status;
-  iVar9 = param_4->score;
-  iVar10 = param_4->ping;
-  iVar11 = param_4->deaths;
-  iVar12 = param_4->team;
-  bVar15 = param_4->isBot;
-  uVar13 = *(undefined3 *)&param_4->field_0x19;
-  iVar14 = param_4->kills;
-  psVar16 = param_1 + lVar17;
-  psVar16->client = param_4->client;
+  iVar8 = _Val->status;
+  iVar9 = _Val->score;
+  iVar10 = _Val->ping;
+  iVar11 = _Val->deaths;
+  iVar12 = _Val->team;
+  bVar15 = _Val->isBot;
+  uVar13 = *(undefined3 *)&_Val->field_0x19;
+  iVar14 = _Val->kills;
+  psVar16 = _First + lVar17;
+  psVar16->client = _Val->client;
   psVar16->status = iVar8;
   psVar16->score = iVar9;
   psVar16->ping = iVar10;
@@ -815,31 +814,31 @@ std::_Pop_heap_hole_by_index<score_t_*,score_t,CgScoreBoardCompare>
   psVar16->isBot = bVar15;
   *(undefined3 *)&psVar16->field_0x19 = uVar13;
   psVar16->kills = iVar14;
-  iVar8 = param_4->prestige_mp;
-  pcVar4 = param_4->rankDisplayLevel;
-  uVar5 = *(undefined8 *)&param_4->assists;
-  uVar6 = *(undefined8 *)&param_4->extrascore1;
-  psVar16 = param_1 + lVar17;
+  iVar8 = _Val->prestige_mp;
+  pcVar4 = _Val->rankDisplayLevel;
+  uVar5 = *(undefined8 *)&_Val->assists;
+  uVar6 = *(undefined8 *)&_Val->extrascore1;
+  psVar16 = _First + lVar17;
   piVar2 = &psVar16->rank_mp;
-  psVar16->rank_mp = param_4->rank_mp;
+  psVar16->rank_mp = _Val->rank_mp;
   psVar16->prestige_mp = iVar8;
   *(char **)(piVar2 + 2) = pcVar4;
   *(undefined8 *)(piVar2 + 4) = uVar5;
   *(undefined8 *)(piVar2 + 6) = uVar6;
-  iVar8 = param_4->extrascore4;
-  uVar5 = *(undefined8 *)&param_4->extrascore5;
-  uVar6 = *(undefined8 *)&param_4->adrenaline;
-  pMVar7 = param_4->hPartyIcon;
-  psVar16 = param_1 + lVar17;
+  iVar8 = _Val->extrascore4;
+  uVar5 = *(undefined8 *)&_Val->extrascore5;
+  uVar6 = *(undefined8 *)&_Val->adrenaline;
+  pMVar7 = _Val->hPartyIcon;
+  psVar16 = _First + lVar17;
   piVar2 = &psVar16->extrascore3;
-  psVar16->extrascore3 = param_4->extrascore3;
+  psVar16->extrascore3 = _Val->extrascore3;
   psVar16->extrascore4 = iVar8;
   *(undefined8 *)(piVar2 + 2) = uVar5;
   *(undefined8 *)(piVar2 + 4) = uVar6;
   *(Material **)(piVar2 + 6) = pMVar7;
-  pGVar3 = param_4->hRankIcon;
-  param_1[lVar17].hStatusIcon = param_4->hStatusIcon;
-  (&param_1[lVar17].hStatusIcon)[1] = (Material *)pGVar3;
+  pGVar3 = _Val->hRankIcon;
+  _First[lVar17].hStatusIcon = _Val->hStatusIcon;
+  (&_First[lVar17].hStatusIcon)[1] = (Material *)pGVar3;
   return;
 }
 
@@ -854,7 +853,7 @@ std::_Pop_heap_hole_by_index<score_t_*,score_t,CgScoreBoardCompare>
 
 void __cdecl
 std::_Med3_unchecked<score_t_*,CgScoreBoardCompare>
-          (score_t *param_1,score_t *param_2,score_t *param_3,CgScoreBoardCompare param_4)
+          (score_t *_First,score_t *_Mid,score_t *_Last,CgScoreBoardCompare _Pred)
 
 {
   Material *pMVar1;
@@ -898,318 +897,318 @@ std::_Med3_unchecked<score_t_*,CgScoreBoardCompare>
   bool bVar39;
   
   bVar39 = CG_ServerCmdMP_CompareScores
-                     (param_2->client,param_1->client,param_2->team,param_1->team,param_2->score,
-                      param_1->score,param_2->deaths,param_1->deaths);
+                     (_Mid->client,_First->client,_Mid->team,_First->team,_Mid->score,_First->score,
+                      _Mid->deaths,_First->deaths);
   if (bVar39) {
-    iVar8 = param_1->status;
-    iVar9 = param_1->score;
-    iVar10 = param_1->ping;
-    iVar11 = param_1->deaths;
-    iVar12 = param_1->team;
-    bVar39 = param_1->isBot;
-    uVar13 = *(undefined3 *)&param_1->field_0x19;
-    iVar14 = param_1->kills;
-    iVar17 = param_2->client;
-    iVar18 = param_2->status;
-    iVar19 = param_2->score;
-    iVar20 = param_2->ping;
-    iVar21 = param_2->deaths;
-    iVar22 = param_2->team;
-    bVar23 = param_2->isBot;
-    uVar24 = *(undefined3 *)&param_2->field_0x19;
-    iVar25 = param_2->kills;
-    iVar26 = param_2->rank_mp;
-    iVar27 = param_2->prestige_mp;
-    pcVar4 = param_2->rankDisplayLevel;
-    iVar28 = param_2->assists;
-    iVar29 = param_2->extrascore0;
-    iVar30 = param_2->extrascore1;
-    iVar31 = param_2->extrascore2;
-    iVar32 = param_2->extrascore3;
-    iVar33 = param_2->extrascore4;
-    iVar34 = param_2->extrascore5;
-    sVar35 = param_2->placement;
-    uVar36 = *(undefined2 *)&param_2->field_0x4e;
-    iVar37 = param_2->adrenaline;
-    iVar38 = param_2->deathTimerLength;
-    pMVar5 = param_2->hPartyIcon;
-    pMVar1 = param_2->hStatusIcon;
-    pGVar2 = param_2->hRankIcon;
-    param_2->client = param_1->client;
-    param_2->status = iVar8;
-    param_2->score = iVar9;
-    param_2->ping = iVar10;
-    param_2->deaths = iVar11;
-    param_2->team = iVar12;
-    param_2->isBot = bVar39;
-    *(undefined3 *)&param_2->field_0x19 = uVar13;
-    param_2->kills = iVar14;
-    iVar8 = param_1->prestige_mp;
-    pcVar6 = param_1->rankDisplayLevel;
-    iVar9 = param_1->assists;
-    iVar10 = param_1->extrascore0;
-    iVar11 = param_1->extrascore1;
-    iVar12 = param_1->extrascore2;
-    param_2->rank_mp = param_1->rank_mp;
-    param_2->prestige_mp = iVar8;
-    param_2->rankDisplayLevel = pcVar6;
-    param_2->assists = iVar9;
-    param_2->extrascore0 = iVar10;
-    param_2->extrascore1 = iVar11;
-    param_2->extrascore2 = iVar12;
-    iVar8 = param_1->extrascore4;
-    iVar9 = param_1->extrascore5;
-    sVar15 = param_1->placement;
-    uVar16 = *(undefined2 *)&param_1->field_0x4e;
-    iVar10 = param_1->adrenaline;
-    iVar11 = param_1->deathTimerLength;
-    pMVar7 = param_1->hPartyIcon;
-    param_2->extrascore3 = param_1->extrascore3;
-    param_2->extrascore4 = iVar8;
-    param_2->extrascore5 = iVar9;
-    param_2->placement = sVar15;
-    *(undefined2 *)&param_2->field_0x4e = uVar16;
-    param_2->adrenaline = iVar10;
-    param_2->deathTimerLength = iVar11;
-    param_2->hPartyIcon = pMVar7;
-    pGVar3 = param_1->hRankIcon;
-    param_2->hStatusIcon = param_1->hStatusIcon;
-    param_2->hRankIcon = pGVar3;
-    param_1->client = iVar17;
-    param_1->status = iVar18;
-    param_1->score = iVar19;
-    param_1->ping = iVar20;
-    param_1->deaths = iVar21;
-    param_1->team = iVar22;
-    param_1->isBot = bVar23;
-    *(undefined3 *)&param_1->field_0x19 = uVar24;
-    param_1->kills = iVar25;
-    param_1->rank_mp = iVar26;
-    param_1->prestige_mp = iVar27;
-    param_1->rankDisplayLevel = pcVar4;
-    param_1->assists = iVar28;
-    param_1->extrascore0 = iVar29;
-    param_1->extrascore1 = iVar30;
-    param_1->extrascore2 = iVar31;
-    param_1->extrascore3 = iVar32;
-    param_1->extrascore4 = iVar33;
-    param_1->extrascore5 = iVar34;
-    param_1->placement = sVar35;
-    *(undefined2 *)&param_1->field_0x4e = uVar36;
-    param_1->adrenaline = iVar37;
-    param_1->deathTimerLength = iVar38;
-    param_1->hPartyIcon = pMVar5;
-    param_1->hStatusIcon = pMVar1;
-    param_1->hRankIcon = pGVar2;
+    iVar8 = _First->status;
+    iVar9 = _First->score;
+    iVar10 = _First->ping;
+    iVar11 = _First->deaths;
+    iVar12 = _First->team;
+    bVar39 = _First->isBot;
+    uVar13 = *(undefined3 *)&_First->field_0x19;
+    iVar14 = _First->kills;
+    iVar17 = _Mid->client;
+    iVar18 = _Mid->status;
+    iVar19 = _Mid->score;
+    iVar20 = _Mid->ping;
+    iVar21 = _Mid->deaths;
+    iVar22 = _Mid->team;
+    bVar23 = _Mid->isBot;
+    uVar24 = *(undefined3 *)&_Mid->field_0x19;
+    iVar25 = _Mid->kills;
+    iVar26 = _Mid->rank_mp;
+    iVar27 = _Mid->prestige_mp;
+    pcVar4 = _Mid->rankDisplayLevel;
+    iVar28 = _Mid->assists;
+    iVar29 = _Mid->extrascore0;
+    iVar30 = _Mid->extrascore1;
+    iVar31 = _Mid->extrascore2;
+    iVar32 = _Mid->extrascore3;
+    iVar33 = _Mid->extrascore4;
+    iVar34 = _Mid->extrascore5;
+    sVar35 = _Mid->placement;
+    uVar36 = *(undefined2 *)&_Mid->field_0x4e;
+    iVar37 = _Mid->adrenaline;
+    iVar38 = _Mid->deathTimerLength;
+    pMVar5 = _Mid->hPartyIcon;
+    pMVar1 = _Mid->hStatusIcon;
+    pGVar2 = _Mid->hRankIcon;
+    _Mid->client = _First->client;
+    _Mid->status = iVar8;
+    _Mid->score = iVar9;
+    _Mid->ping = iVar10;
+    _Mid->deaths = iVar11;
+    _Mid->team = iVar12;
+    _Mid->isBot = bVar39;
+    *(undefined3 *)&_Mid->field_0x19 = uVar13;
+    _Mid->kills = iVar14;
+    iVar8 = _First->prestige_mp;
+    pcVar6 = _First->rankDisplayLevel;
+    iVar9 = _First->assists;
+    iVar10 = _First->extrascore0;
+    iVar11 = _First->extrascore1;
+    iVar12 = _First->extrascore2;
+    _Mid->rank_mp = _First->rank_mp;
+    _Mid->prestige_mp = iVar8;
+    _Mid->rankDisplayLevel = pcVar6;
+    _Mid->assists = iVar9;
+    _Mid->extrascore0 = iVar10;
+    _Mid->extrascore1 = iVar11;
+    _Mid->extrascore2 = iVar12;
+    iVar8 = _First->extrascore4;
+    iVar9 = _First->extrascore5;
+    sVar15 = _First->placement;
+    uVar16 = *(undefined2 *)&_First->field_0x4e;
+    iVar10 = _First->adrenaline;
+    iVar11 = _First->deathTimerLength;
+    pMVar7 = _First->hPartyIcon;
+    _Mid->extrascore3 = _First->extrascore3;
+    _Mid->extrascore4 = iVar8;
+    _Mid->extrascore5 = iVar9;
+    _Mid->placement = sVar15;
+    *(undefined2 *)&_Mid->field_0x4e = uVar16;
+    _Mid->adrenaline = iVar10;
+    _Mid->deathTimerLength = iVar11;
+    _Mid->hPartyIcon = pMVar7;
+    pGVar3 = _First->hRankIcon;
+    _Mid->hStatusIcon = _First->hStatusIcon;
+    _Mid->hRankIcon = pGVar3;
+    _First->client = iVar17;
+    _First->status = iVar18;
+    _First->score = iVar19;
+    _First->ping = iVar20;
+    _First->deaths = iVar21;
+    _First->team = iVar22;
+    _First->isBot = bVar23;
+    *(undefined3 *)&_First->field_0x19 = uVar24;
+    _First->kills = iVar25;
+    _First->rank_mp = iVar26;
+    _First->prestige_mp = iVar27;
+    _First->rankDisplayLevel = pcVar4;
+    _First->assists = iVar28;
+    _First->extrascore0 = iVar29;
+    _First->extrascore1 = iVar30;
+    _First->extrascore2 = iVar31;
+    _First->extrascore3 = iVar32;
+    _First->extrascore4 = iVar33;
+    _First->extrascore5 = iVar34;
+    _First->placement = sVar35;
+    *(undefined2 *)&_First->field_0x4e = uVar36;
+    _First->adrenaline = iVar37;
+    _First->deathTimerLength = iVar38;
+    _First->hPartyIcon = pMVar5;
+    _First->hStatusIcon = pMVar1;
+    _First->hRankIcon = pGVar2;
   }
   bVar39 = CG_ServerCmdMP_CompareScores
-                     (param_3->client,param_2->client,param_3->team,param_2->team,param_3->score,
-                      param_2->score,param_3->deaths,param_2->deaths);
+                     (_Last->client,_Mid->client,_Last->team,_Mid->team,_Last->score,_Mid->score,
+                      _Last->deaths,_Mid->deaths);
   if (bVar39) {
-    iVar8 = param_2->status;
-    iVar9 = param_2->score;
-    iVar10 = param_2->ping;
-    iVar11 = param_2->deaths;
-    iVar12 = param_2->team;
-    bVar39 = param_2->isBot;
-    uVar13 = *(undefined3 *)&param_2->field_0x19;
-    iVar14 = param_2->kills;
-    iVar17 = param_3->client;
-    iVar18 = param_3->status;
-    iVar19 = param_3->score;
-    iVar20 = param_3->ping;
-    iVar21 = param_3->deaths;
-    iVar22 = param_3->team;
-    bVar23 = param_3->isBot;
-    uVar24 = *(undefined3 *)&param_3->field_0x19;
-    iVar25 = param_3->kills;
-    iVar26 = param_3->rank_mp;
-    iVar27 = param_3->prestige_mp;
-    pcVar4 = param_3->rankDisplayLevel;
-    iVar28 = param_3->assists;
-    iVar29 = param_3->extrascore0;
-    iVar30 = param_3->extrascore1;
-    iVar31 = param_3->extrascore2;
-    iVar32 = param_3->extrascore3;
-    iVar33 = param_3->extrascore4;
-    iVar34 = param_3->extrascore5;
-    sVar35 = param_3->placement;
-    uVar36 = *(undefined2 *)&param_3->field_0x4e;
-    iVar37 = param_3->adrenaline;
-    iVar38 = param_3->deathTimerLength;
-    pMVar5 = param_3->hPartyIcon;
-    pMVar1 = param_3->hStatusIcon;
-    pGVar2 = param_3->hRankIcon;
-    param_3->client = param_2->client;
-    param_3->status = iVar8;
-    param_3->score = iVar9;
-    param_3->ping = iVar10;
-    param_3->deaths = iVar11;
-    param_3->team = iVar12;
-    param_3->isBot = bVar39;
-    *(undefined3 *)&param_3->field_0x19 = uVar13;
-    param_3->kills = iVar14;
-    iVar8 = param_2->prestige_mp;
-    pcVar6 = param_2->rankDisplayLevel;
-    iVar9 = param_2->assists;
-    iVar10 = param_2->extrascore0;
-    iVar11 = param_2->extrascore1;
-    iVar12 = param_2->extrascore2;
-    param_3->rank_mp = param_2->rank_mp;
-    param_3->prestige_mp = iVar8;
-    param_3->rankDisplayLevel = pcVar6;
-    param_3->assists = iVar9;
-    param_3->extrascore0 = iVar10;
-    param_3->extrascore1 = iVar11;
-    param_3->extrascore2 = iVar12;
-    iVar8 = param_2->extrascore4;
-    iVar9 = param_2->extrascore5;
-    sVar15 = param_2->placement;
-    uVar16 = *(undefined2 *)&param_2->field_0x4e;
-    iVar10 = param_2->adrenaline;
-    iVar11 = param_2->deathTimerLength;
-    pMVar7 = param_2->hPartyIcon;
-    param_3->extrascore3 = param_2->extrascore3;
-    param_3->extrascore4 = iVar8;
-    param_3->extrascore5 = iVar9;
-    param_3->placement = sVar15;
-    *(undefined2 *)&param_3->field_0x4e = uVar16;
-    param_3->adrenaline = iVar10;
-    param_3->deathTimerLength = iVar11;
-    param_3->hPartyIcon = pMVar7;
-    pGVar3 = param_2->hRankIcon;
-    param_3->hStatusIcon = param_2->hStatusIcon;
-    param_3->hRankIcon = pGVar3;
-    param_2->client = iVar17;
-    param_2->status = iVar18;
-    param_2->score = iVar19;
-    param_2->ping = iVar20;
-    param_2->deaths = iVar21;
-    param_2->team = iVar22;
-    param_2->isBot = bVar23;
-    *(undefined3 *)&param_2->field_0x19 = uVar24;
-    param_2->kills = iVar25;
-    param_2->rank_mp = iVar26;
-    param_2->prestige_mp = iVar27;
-    param_2->rankDisplayLevel = pcVar4;
-    param_2->assists = iVar28;
-    param_2->extrascore0 = iVar29;
-    param_2->extrascore1 = iVar30;
-    param_2->extrascore2 = iVar31;
-    param_2->extrascore3 = iVar32;
-    param_2->extrascore4 = iVar33;
-    param_2->extrascore5 = iVar34;
-    param_2->placement = sVar35;
-    *(undefined2 *)&param_2->field_0x4e = uVar36;
-    param_2->adrenaline = iVar37;
-    param_2->deathTimerLength = iVar38;
-    param_2->hPartyIcon = pMVar5;
-    param_2->hStatusIcon = pMVar1;
-    param_2->hRankIcon = pGVar2;
+    iVar8 = _Mid->status;
+    iVar9 = _Mid->score;
+    iVar10 = _Mid->ping;
+    iVar11 = _Mid->deaths;
+    iVar12 = _Mid->team;
+    bVar39 = _Mid->isBot;
+    uVar13 = *(undefined3 *)&_Mid->field_0x19;
+    iVar14 = _Mid->kills;
+    iVar17 = _Last->client;
+    iVar18 = _Last->status;
+    iVar19 = _Last->score;
+    iVar20 = _Last->ping;
+    iVar21 = _Last->deaths;
+    iVar22 = _Last->team;
+    bVar23 = _Last->isBot;
+    uVar24 = *(undefined3 *)&_Last->field_0x19;
+    iVar25 = _Last->kills;
+    iVar26 = _Last->rank_mp;
+    iVar27 = _Last->prestige_mp;
+    pcVar4 = _Last->rankDisplayLevel;
+    iVar28 = _Last->assists;
+    iVar29 = _Last->extrascore0;
+    iVar30 = _Last->extrascore1;
+    iVar31 = _Last->extrascore2;
+    iVar32 = _Last->extrascore3;
+    iVar33 = _Last->extrascore4;
+    iVar34 = _Last->extrascore5;
+    sVar35 = _Last->placement;
+    uVar36 = *(undefined2 *)&_Last->field_0x4e;
+    iVar37 = _Last->adrenaline;
+    iVar38 = _Last->deathTimerLength;
+    pMVar5 = _Last->hPartyIcon;
+    pMVar1 = _Last->hStatusIcon;
+    pGVar2 = _Last->hRankIcon;
+    _Last->client = _Mid->client;
+    _Last->status = iVar8;
+    _Last->score = iVar9;
+    _Last->ping = iVar10;
+    _Last->deaths = iVar11;
+    _Last->team = iVar12;
+    _Last->isBot = bVar39;
+    *(undefined3 *)&_Last->field_0x19 = uVar13;
+    _Last->kills = iVar14;
+    iVar8 = _Mid->prestige_mp;
+    pcVar6 = _Mid->rankDisplayLevel;
+    iVar9 = _Mid->assists;
+    iVar10 = _Mid->extrascore0;
+    iVar11 = _Mid->extrascore1;
+    iVar12 = _Mid->extrascore2;
+    _Last->rank_mp = _Mid->rank_mp;
+    _Last->prestige_mp = iVar8;
+    _Last->rankDisplayLevel = pcVar6;
+    _Last->assists = iVar9;
+    _Last->extrascore0 = iVar10;
+    _Last->extrascore1 = iVar11;
+    _Last->extrascore2 = iVar12;
+    iVar8 = _Mid->extrascore4;
+    iVar9 = _Mid->extrascore5;
+    sVar15 = _Mid->placement;
+    uVar16 = *(undefined2 *)&_Mid->field_0x4e;
+    iVar10 = _Mid->adrenaline;
+    iVar11 = _Mid->deathTimerLength;
+    pMVar7 = _Mid->hPartyIcon;
+    _Last->extrascore3 = _Mid->extrascore3;
+    _Last->extrascore4 = iVar8;
+    _Last->extrascore5 = iVar9;
+    _Last->placement = sVar15;
+    *(undefined2 *)&_Last->field_0x4e = uVar16;
+    _Last->adrenaline = iVar10;
+    _Last->deathTimerLength = iVar11;
+    _Last->hPartyIcon = pMVar7;
+    pGVar3 = _Mid->hRankIcon;
+    _Last->hStatusIcon = _Mid->hStatusIcon;
+    _Last->hRankIcon = pGVar3;
+    _Mid->client = iVar17;
+    _Mid->status = iVar18;
+    _Mid->score = iVar19;
+    _Mid->ping = iVar20;
+    _Mid->deaths = iVar21;
+    _Mid->team = iVar22;
+    _Mid->isBot = bVar23;
+    *(undefined3 *)&_Mid->field_0x19 = uVar24;
+    _Mid->kills = iVar25;
+    _Mid->rank_mp = iVar26;
+    _Mid->prestige_mp = iVar27;
+    _Mid->rankDisplayLevel = pcVar4;
+    _Mid->assists = iVar28;
+    _Mid->extrascore0 = iVar29;
+    _Mid->extrascore1 = iVar30;
+    _Mid->extrascore2 = iVar31;
+    _Mid->extrascore3 = iVar32;
+    _Mid->extrascore4 = iVar33;
+    _Mid->extrascore5 = iVar34;
+    _Mid->placement = sVar35;
+    *(undefined2 *)&_Mid->field_0x4e = uVar36;
+    _Mid->adrenaline = iVar37;
+    _Mid->deathTimerLength = iVar38;
+    _Mid->hPartyIcon = pMVar5;
+    _Mid->hStatusIcon = pMVar1;
+    _Mid->hRankIcon = pGVar2;
     bVar39 = CG_ServerCmdMP_CompareScores
-                       (param_2->client,param_1->client,param_2->team,param_1->team,param_2->score,
-                        param_1->score,param_2->deaths,param_1->deaths);
+                       (_Mid->client,_First->client,_Mid->team,_First->team,_Mid->score,
+                        _First->score,_Mid->deaths,_First->deaths);
     if (bVar39) {
-      iVar8 = param_1->status;
-      iVar9 = param_1->score;
-      iVar10 = param_1->ping;
-      iVar11 = param_1->deaths;
-      iVar12 = param_1->team;
-      bVar39 = param_1->isBot;
-      uVar13 = *(undefined3 *)&param_1->field_0x19;
-      iVar14 = param_1->kills;
-      iVar17 = param_2->client;
-      iVar18 = param_2->status;
-      iVar19 = param_2->score;
-      iVar20 = param_2->ping;
-      iVar21 = param_2->deaths;
-      iVar22 = param_2->team;
-      bVar23 = param_2->isBot;
-      uVar24 = *(undefined3 *)&param_2->field_0x19;
-      iVar25 = param_2->kills;
-      iVar26 = param_2->rank_mp;
-      iVar27 = param_2->prestige_mp;
-      pcVar4 = param_2->rankDisplayLevel;
-      iVar28 = param_2->assists;
-      iVar29 = param_2->extrascore0;
-      iVar30 = param_2->extrascore1;
-      iVar31 = param_2->extrascore2;
-      iVar32 = param_2->extrascore3;
-      iVar33 = param_2->extrascore4;
-      iVar34 = param_2->extrascore5;
-      sVar35 = param_2->placement;
-      uVar36 = *(undefined2 *)&param_2->field_0x4e;
-      iVar37 = param_2->adrenaline;
-      iVar38 = param_2->deathTimerLength;
-      pMVar5 = param_2->hPartyIcon;
-      pMVar1 = param_2->hStatusIcon;
-      pGVar2 = param_2->hRankIcon;
-      param_2->client = param_1->client;
-      param_2->status = iVar8;
-      param_2->score = iVar9;
-      param_2->ping = iVar10;
-      param_2->deaths = iVar11;
-      param_2->team = iVar12;
-      param_2->isBot = bVar39;
-      *(undefined3 *)&param_2->field_0x19 = uVar13;
-      param_2->kills = iVar14;
-      iVar8 = param_1->prestige_mp;
-      pcVar6 = param_1->rankDisplayLevel;
-      iVar9 = param_1->assists;
-      iVar10 = param_1->extrascore0;
-      iVar11 = param_1->extrascore1;
-      iVar12 = param_1->extrascore2;
-      param_2->rank_mp = param_1->rank_mp;
-      param_2->prestige_mp = iVar8;
-      param_2->rankDisplayLevel = pcVar6;
-      param_2->assists = iVar9;
-      param_2->extrascore0 = iVar10;
-      param_2->extrascore1 = iVar11;
-      param_2->extrascore2 = iVar12;
-      iVar8 = param_1->extrascore4;
-      iVar9 = param_1->extrascore5;
-      sVar15 = param_1->placement;
-      uVar16 = *(undefined2 *)&param_1->field_0x4e;
-      iVar10 = param_1->adrenaline;
-      iVar11 = param_1->deathTimerLength;
-      pMVar7 = param_1->hPartyIcon;
-      param_2->extrascore3 = param_1->extrascore3;
-      param_2->extrascore4 = iVar8;
-      param_2->extrascore5 = iVar9;
-      param_2->placement = sVar15;
-      *(undefined2 *)&param_2->field_0x4e = uVar16;
-      param_2->adrenaline = iVar10;
-      param_2->deathTimerLength = iVar11;
-      param_2->hPartyIcon = pMVar7;
-      pGVar3 = param_1->hRankIcon;
-      param_2->hStatusIcon = param_1->hStatusIcon;
-      param_2->hRankIcon = pGVar3;
-      param_1->client = iVar17;
-      param_1->status = iVar18;
-      param_1->score = iVar19;
-      param_1->ping = iVar20;
-      param_1->deaths = iVar21;
-      param_1->team = iVar22;
-      param_1->isBot = bVar23;
-      *(undefined3 *)&param_1->field_0x19 = uVar24;
-      param_1->kills = iVar25;
-      param_1->rank_mp = iVar26;
-      param_1->prestige_mp = iVar27;
-      param_1->rankDisplayLevel = pcVar4;
-      param_1->assists = iVar28;
-      param_1->extrascore0 = iVar29;
-      param_1->extrascore1 = iVar30;
-      param_1->extrascore2 = iVar31;
-      param_1->extrascore3 = iVar32;
-      param_1->extrascore4 = iVar33;
-      param_1->extrascore5 = iVar34;
-      param_1->placement = sVar35;
-      *(undefined2 *)&param_1->field_0x4e = uVar36;
-      param_1->adrenaline = iVar37;
-      param_1->deathTimerLength = iVar38;
-      param_1->hPartyIcon = pMVar5;
-      param_1->hStatusIcon = pMVar1;
-      param_1->hRankIcon = pGVar2;
+      iVar8 = _First->status;
+      iVar9 = _First->score;
+      iVar10 = _First->ping;
+      iVar11 = _First->deaths;
+      iVar12 = _First->team;
+      bVar39 = _First->isBot;
+      uVar13 = *(undefined3 *)&_First->field_0x19;
+      iVar14 = _First->kills;
+      iVar17 = _Mid->client;
+      iVar18 = _Mid->status;
+      iVar19 = _Mid->score;
+      iVar20 = _Mid->ping;
+      iVar21 = _Mid->deaths;
+      iVar22 = _Mid->team;
+      bVar23 = _Mid->isBot;
+      uVar24 = *(undefined3 *)&_Mid->field_0x19;
+      iVar25 = _Mid->kills;
+      iVar26 = _Mid->rank_mp;
+      iVar27 = _Mid->prestige_mp;
+      pcVar4 = _Mid->rankDisplayLevel;
+      iVar28 = _Mid->assists;
+      iVar29 = _Mid->extrascore0;
+      iVar30 = _Mid->extrascore1;
+      iVar31 = _Mid->extrascore2;
+      iVar32 = _Mid->extrascore3;
+      iVar33 = _Mid->extrascore4;
+      iVar34 = _Mid->extrascore5;
+      sVar35 = _Mid->placement;
+      uVar36 = *(undefined2 *)&_Mid->field_0x4e;
+      iVar37 = _Mid->adrenaline;
+      iVar38 = _Mid->deathTimerLength;
+      pMVar5 = _Mid->hPartyIcon;
+      pMVar1 = _Mid->hStatusIcon;
+      pGVar2 = _Mid->hRankIcon;
+      _Mid->client = _First->client;
+      _Mid->status = iVar8;
+      _Mid->score = iVar9;
+      _Mid->ping = iVar10;
+      _Mid->deaths = iVar11;
+      _Mid->team = iVar12;
+      _Mid->isBot = bVar39;
+      *(undefined3 *)&_Mid->field_0x19 = uVar13;
+      _Mid->kills = iVar14;
+      iVar8 = _First->prestige_mp;
+      pcVar6 = _First->rankDisplayLevel;
+      iVar9 = _First->assists;
+      iVar10 = _First->extrascore0;
+      iVar11 = _First->extrascore1;
+      iVar12 = _First->extrascore2;
+      _Mid->rank_mp = _First->rank_mp;
+      _Mid->prestige_mp = iVar8;
+      _Mid->rankDisplayLevel = pcVar6;
+      _Mid->assists = iVar9;
+      _Mid->extrascore0 = iVar10;
+      _Mid->extrascore1 = iVar11;
+      _Mid->extrascore2 = iVar12;
+      iVar8 = _First->extrascore4;
+      iVar9 = _First->extrascore5;
+      sVar15 = _First->placement;
+      uVar16 = *(undefined2 *)&_First->field_0x4e;
+      iVar10 = _First->adrenaline;
+      iVar11 = _First->deathTimerLength;
+      pMVar7 = _First->hPartyIcon;
+      _Mid->extrascore3 = _First->extrascore3;
+      _Mid->extrascore4 = iVar8;
+      _Mid->extrascore5 = iVar9;
+      _Mid->placement = sVar15;
+      *(undefined2 *)&_Mid->field_0x4e = uVar16;
+      _Mid->adrenaline = iVar10;
+      _Mid->deathTimerLength = iVar11;
+      _Mid->hPartyIcon = pMVar7;
+      pGVar3 = _First->hRankIcon;
+      _Mid->hStatusIcon = _First->hStatusIcon;
+      _Mid->hRankIcon = pGVar3;
+      _First->client = iVar17;
+      _First->status = iVar18;
+      _First->score = iVar19;
+      _First->ping = iVar20;
+      _First->deaths = iVar21;
+      _First->team = iVar22;
+      _First->isBot = bVar23;
+      *(undefined3 *)&_First->field_0x19 = uVar24;
+      _First->kills = iVar25;
+      _First->rank_mp = iVar26;
+      _First->prestige_mp = iVar27;
+      _First->rankDisplayLevel = pcVar4;
+      _First->assists = iVar28;
+      _First->extrascore0 = iVar29;
+      _First->extrascore1 = iVar30;
+      _First->extrascore2 = iVar31;
+      _First->extrascore3 = iVar32;
+      _First->extrascore4 = iVar33;
+      _First->extrascore5 = iVar34;
+      _First->placement = sVar35;
+      *(undefined2 *)&_First->field_0x4e = uVar36;
+      _First->adrenaline = iVar37;
+      _First->deathTimerLength = iVar38;
+      _First->hPartyIcon = pMVar5;
+      _First->hStatusIcon = pMVar1;
+      _First->hRankIcon = pGVar2;
     }
   }
   return;
@@ -2071,7 +2070,7 @@ LAB_141ef9f5c:
 
 void __cdecl
 std::_Sort_unchecked<score_t_*,CgScoreBoardCompare>
-          (score_t *param_1,score_t *param_2,long64 param_3,CgScoreBoardCompare param_4)
+          (score_t *_First,score_t *_Last,long64 _Ideal,CgScoreBoardCompare _Pred)
 
 {
   size_t _Size;
@@ -2131,15 +2130,15 @@ std::_Sort_unchecked<score_t_*,CgScoreBoardCompare>
   score_t local_a8;
   undefined4 uVar9;
   
-  lVar28 = (longlong)param_2 - (longlong)param_1;
-  local_res10 = param_2;
+  lVar28 = (longlong)_Last - (longlong)_First;
+  local_res10 = _Last;
   do {
     lVar28 = lVar28 / 0x70;
     if (lVar28 < 0x21) {
 LAB_141efa760:
-      if (((1 < lVar28) && (param_1 != param_2)) && (psVar30 = param_1 + 1, psVar30 != param_2)) {
-        piVar36 = &param_1->score;
-        psVar29 = (score_t *)(0x68 - (longlong)param_1);
+      if (((1 < lVar28) && (_First != _Last)) && (psVar30 = _First + 1, psVar30 != _Last)) {
+        piVar36 = &_First->score;
+        psVar29 = (score_t *)(0x68 - (longlong)_First);
         local_128.first = psVar29;
         do {
           iVar1 = psVar30->client;
@@ -2171,38 +2170,38 @@ LAB_141efa760:
           iStack_100 = iVar2;
           iStack_f8 = iVar3;
           bVar27 = CG_ServerCmdMP_CompareScores
-                             (iVar1,param_1->client,iStack_f4,param_1->team,iVar2,param_1->score,
-                              iVar3,param_1->deaths);
+                             (iVar1,_First->client,iStack_f4,_First->team,iVar2,_First->score,iVar3,
+                              _First->deaths);
           iVar17 = iStack_104;
           if (bVar27) {
             _Size = (longlong)&psVar29->client + (longlong)piVar36;
-            memmove((void *)((longlong)piVar36 + (0xd8 - _Size)),param_1,_Size);
-            param_1->client = local_108;
-            param_1->status = iStack_104;
-            param_1->score = iStack_100;
-            param_1->ping = iStack_fc;
-            param_1->deaths = iStack_f8;
-            param_1->team = iStack_f4;
-            param_1->isBot = (bool)(char)uStack_f0;
-            *(int3 *)&param_1->field_0x19 = (int3)((uint)uStack_f0 >> 8);
-            param_1->kills = iStack_ec;
-            param_1->rank_mp = (undefined4)local_e8;
-            param_1->prestige_mp = local_e8._4_4_;
-            param_1->rankDisplayLevel = pcStack_e0;
-            param_1->assists = (undefined4)uStack_d8;
-            param_1->extrascore0 = uStack_d8._4_4_;
-            param_1->extrascore1 = (undefined4)uStack_d0;
-            param_1->extrascore2 = uStack_d0._4_4_;
-            param_1->extrascore3 = local_c8._0_4_;
-            param_1->extrascore4 = local_c8._4_4_;
-            param_1->extrascore5 = local_c8._8_4_;
-            param_1->placement = local_c8._12_2_;
-            *(undefined2 *)&param_1->field_0x4e = local_c8._14_2_;
-            param_1->adrenaline = local_c8._16_4_;
-            param_1->deathTimerLength = local_c8._20_4_;
-            param_1->hPartyIcon = (Material *)local_c8._24_8_;
-            param_1->hStatusIcon = local_118;
-            param_1->hRankIcon = pGStack_110;
+            memmove((void *)((longlong)piVar36 + (0xd8 - _Size)),_First,_Size);
+            _First->client = local_108;
+            _First->status = iStack_104;
+            _First->score = iStack_100;
+            _First->ping = iStack_fc;
+            _First->deaths = iStack_f8;
+            _First->team = iStack_f4;
+            _First->isBot = (bool)(char)uStack_f0;
+            *(int3 *)&_First->field_0x19 = (int3)((uint)uStack_f0 >> 8);
+            _First->kills = iStack_ec;
+            _First->rank_mp = (undefined4)local_e8;
+            _First->prestige_mp = local_e8._4_4_;
+            _First->rankDisplayLevel = pcStack_e0;
+            _First->assists = (undefined4)uStack_d8;
+            _First->extrascore0 = uStack_d8._4_4_;
+            _First->extrascore1 = (undefined4)uStack_d0;
+            _First->extrascore2 = uStack_d0._4_4_;
+            _First->extrascore3 = local_c8._0_4_;
+            _First->extrascore4 = local_c8._4_4_;
+            _First->extrascore5 = local_c8._8_4_;
+            _First->placement = local_c8._12_2_;
+            *(undefined2 *)&_First->field_0x4e = local_c8._14_2_;
+            _First->adrenaline = local_c8._16_4_;
+            _First->deathTimerLength = local_c8._20_4_;
+            _First->hPartyIcon = (Material *)local_c8._24_8_;
+            _First->hStatusIcon = local_118;
+            _First->hRankIcon = pGStack_110;
           }
           else {
             bVar27 = CG_ServerCmdMP_CompareScores
@@ -2267,7 +2266,7 @@ LAB_141efa760:
                                     psVar34[-1].score,iVar3,psVar34[-1].deaths);
                 psVar29 = psVar34 + -1;
                 psVar33 = psVar34;
-                param_2 = local_res10;
+                _Last = local_res10;
               } while (bVar27);
             }
             psVar34->client = local_108;
@@ -2300,17 +2299,17 @@ LAB_141efa760:
           }
           psVar30 = psVar30 + 1;
           piVar36 = piVar36 + 0x1c;
-        } while (psVar30 != param_2);
+        } while (psVar30 != _Last);
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar28) {
-        uVar35 = ((longlong)param_2 - (longlong)param_1) / 0x70;
+        uVar35 = ((longlong)_Last - (longlong)_First) / 0x70;
         lVar28 = (longlong)uVar35 >> 1;
         if (0 < lVar28) {
           lVar31 = (longlong)(uVar35 - 1) >> 1;
-          psVar30 = param_1 + lVar28;
+          psVar30 = _First + lVar28;
           do {
             local_c8._0_4_ = psVar30[-1].client;
             local_c8._4_4_ = psVar30[-1].status;
@@ -2354,7 +2353,7 @@ LAB_141efa760:
             iStack_f4 = uVar12;
             while (lVar37 < lVar31) {
               lVar32 = lVar37 * 2 + 2;
-              psVar29 = param_1 + lVar32;
+              psVar29 = _First + lVar32;
               bVar27 = CG_ServerCmdMP_CompareScores
                                  (psVar29->client,psVar29[-1].client,psVar29->team,psVar29[-1].team,
                                   psVar29->score,psVar29[-1].score,psVar29->deaths,
@@ -2362,7 +2361,7 @@ LAB_141efa760:
               if (bVar27) {
                 lVar32 = lVar37 * 2 + 1;
               }
-              psVar29 = param_1 + lVar32;
+              psVar29 = _First + lVar32;
               iVar1 = psVar29->status;
               iVar2 = psVar29->score;
               iVar3 = psVar29->ping;
@@ -2371,7 +2370,7 @@ LAB_141efa760:
               bVar27 = psVar29->isBot;
               uVar19 = *(undefined3 *)&psVar29->field_0x19;
               iVar20 = psVar29->kills;
-              psVar33 = param_1 + lVar37;
+              psVar33 = _First + lVar37;
               psVar33->client = psVar29->client;
               psVar33->status = iVar1;
               psVar33->score = iVar2;
@@ -2381,39 +2380,39 @@ LAB_141efa760:
               psVar33->isBot = bVar27;
               *(undefined3 *)&psVar33->field_0x19 = uVar19;
               psVar33->kills = iVar20;
-              psVar29 = param_1 + lVar32;
+              psVar29 = _First + lVar32;
               piVar36 = &psVar29->rank_mp;
               iVar1 = psVar29->prestige_mp;
               pcVar13 = *(char **)(piVar36 + 2);
               uVar14 = *(undefined8 *)(piVar36 + 4);
               uVar15 = *(undefined8 *)(piVar36 + 6);
-              psVar33 = param_1 + lVar37;
+              psVar33 = _First + lVar37;
               piVar36 = &psVar33->rank_mp;
               psVar33->rank_mp = psVar29->rank_mp;
               psVar33->prestige_mp = iVar1;
               *(char **)(piVar36 + 2) = pcVar13;
               *(undefined8 *)(piVar36 + 4) = uVar14;
               *(undefined8 *)(piVar36 + 6) = uVar15;
-              psVar29 = param_1 + lVar32;
+              psVar29 = _First + lVar32;
               piVar36 = &psVar29->extrascore3;
               iVar1 = psVar29->extrascore4;
               uVar14 = *(undefined8 *)(piVar36 + 2);
               uVar15 = *(undefined8 *)(piVar36 + 4);
               pMVar16 = *(Material **)(piVar36 + 6);
-              psVar33 = param_1 + lVar37;
+              psVar33 = _First + lVar37;
               piVar36 = &psVar33->extrascore3;
               psVar33->extrascore3 = psVar29->extrascore3;
               psVar33->extrascore4 = iVar1;
               *(undefined8 *)(piVar36 + 2) = uVar14;
               *(undefined8 *)(piVar36 + 4) = uVar15;
               *(Material **)(piVar36 + 6) = pMVar16;
-              pGVar4 = (GfxImage *)(&param_1[lVar32].hStatusIcon)[1];
-              param_1[lVar37].hStatusIcon = param_1[lVar32].hStatusIcon;
-              (&param_1[lVar37].hStatusIcon)[1] = (Material *)pGVar4;
+              pGVar4 = (GfxImage *)(&_First[lVar32].hStatusIcon)[1];
+              _First[lVar37].hStatusIcon = _First[lVar32].hStatusIcon;
+              (&_First[lVar37].hStatusIcon)[1] = (Material *)pGVar4;
               lVar37 = lVar32;
             }
             if ((lVar37 == lVar31) && ((uVar35 & 1) == 0)) {
-              psVar33 = param_1 + (uVar35 - 1);
+              psVar33 = _First + (uVar35 - 1);
               iVar1 = psVar33->status;
               iVar2 = psVar33->score;
               iVar3 = psVar33->ping;
@@ -2422,7 +2421,7 @@ LAB_141efa760:
               bVar27 = psVar33->isBot;
               uVar19 = *(undefined3 *)&psVar33->field_0x19;
               iVar20 = psVar33->kills;
-              psVar29 = param_1 + lVar37;
+              psVar29 = _First + lVar37;
               psVar29->client = psVar33->client;
               psVar29->status = iVar1;
               psVar29->score = iVar2;
@@ -2432,35 +2431,35 @@ LAB_141efa760:
               psVar29->isBot = bVar27;
               *(undefined3 *)&psVar29->field_0x19 = uVar19;
               psVar29->kills = iVar20;
-              psVar29 = param_1 + (uVar35 - 1);
+              psVar29 = _First + (uVar35 - 1);
               piVar36 = &psVar29->rank_mp;
               iVar1 = psVar29->prestige_mp;
               pcVar13 = *(char **)(piVar36 + 2);
               uVar14 = *(undefined8 *)(piVar36 + 4);
               uVar15 = *(undefined8 *)(piVar36 + 6);
-              psVar33 = param_1 + lVar37;
+              psVar33 = _First + lVar37;
               piVar36 = &psVar33->rank_mp;
               psVar33->rank_mp = psVar29->rank_mp;
               psVar33->prestige_mp = iVar1;
               *(char **)(piVar36 + 2) = pcVar13;
               *(undefined8 *)(piVar36 + 4) = uVar14;
               *(undefined8 *)(piVar36 + 6) = uVar15;
-              psVar29 = param_1 + (uVar35 - 1);
+              psVar29 = _First + (uVar35 - 1);
               piVar36 = &psVar29->extrascore3;
               iVar1 = psVar29->extrascore4;
               uVar14 = *(undefined8 *)(piVar36 + 2);
               uVar15 = *(undefined8 *)(piVar36 + 4);
               pMVar16 = *(Material **)(piVar36 + 6);
-              psVar33 = param_1 + lVar37;
+              psVar33 = _First + lVar37;
               piVar36 = &psVar33->extrascore3;
               psVar33->extrascore3 = psVar29->extrascore3;
               psVar33->extrascore4 = iVar1;
               *(undefined8 *)(piVar36 + 2) = uVar14;
               *(undefined8 *)(piVar36 + 4) = uVar15;
               *(Material **)(piVar36 + 6) = pMVar16;
-              pGVar4 = (GfxImage *)(&param_1[uVar35 - 1].hStatusIcon)[1];
-              param_1[lVar37].hStatusIcon = param_1[uVar35 - 1].hStatusIcon;
-              (&param_1[lVar37].hStatusIcon)[1] = (Material *)pGVar4;
+              pGVar4 = (GfxImage *)(&_First[uVar35 - 1].hStatusIcon)[1];
+              _First[lVar37].hStatusIcon = _First[uVar35 - 1].hStatusIcon;
+              (&_First[lVar37].hStatusIcon)[1] = (Material *)pGVar4;
               lVar37 = uVar35 - 1;
             }
             if (lVar28 < lVar37) {
@@ -2468,7 +2467,7 @@ LAB_141efa760:
               iVar1 = local_a8.score;
               do {
                 lVar32 = lVar37 + -1 >> 1;
-                psVar29 = param_1 + lVar32;
+                psVar29 = _First + lVar32;
                 bVar27 = CG_ServerCmdMP_CompareScores
                                    (psVar29->client,local_a8.client,psVar29->team,local_a8.team,
                                     psVar29->score,iVar1,psVar29->deaths,iVar2);
@@ -2481,7 +2480,7 @@ LAB_141efa760:
                 bVar27 = psVar29->isBot;
                 uVar19 = *(undefined3 *)&psVar29->field_0x19;
                 iVar22 = psVar29->kills;
-                psVar33 = param_1 + lVar37;
+                psVar33 = _First + lVar37;
                 psVar33->client = psVar29->client;
                 psVar33->status = iVar3;
                 psVar33->score = iVar17;
@@ -2495,7 +2494,7 @@ LAB_141efa760:
                 pcVar13 = psVar29->rankDisplayLevel;
                 uVar14 = *(undefined8 *)&psVar29->assists;
                 uVar15 = *(undefined8 *)&psVar29->extrascore1;
-                psVar33 = param_1 + lVar37;
+                psVar33 = _First + lVar37;
                 piVar36 = &psVar33->rank_mp;
                 psVar33->rank_mp = psVar29->rank_mp;
                 psVar33->prestige_mp = iVar3;
@@ -2506,7 +2505,7 @@ LAB_141efa760:
                 uVar14 = *(undefined8 *)&psVar29->extrascore5;
                 uVar15 = *(undefined8 *)&psVar29->adrenaline;
                 pMVar16 = psVar29->hPartyIcon;
-                psVar33 = param_1 + lVar37;
+                psVar33 = _First + lVar37;
                 piVar36 = &psVar33->extrascore3;
                 psVar33->extrascore3 = psVar29->extrascore3;
                 psVar33->extrascore4 = iVar3;
@@ -2514,12 +2513,12 @@ LAB_141efa760:
                 *(undefined8 *)(piVar36 + 4) = uVar15;
                 *(Material **)(piVar36 + 6) = pMVar16;
                 pGVar4 = psVar29->hRankIcon;
-                param_1[lVar37].hStatusIcon = psVar29->hStatusIcon;
-                (&param_1[lVar37].hStatusIcon)[1] = (Material *)pGVar4;
+                _First[lVar37].hStatusIcon = psVar29->hStatusIcon;
+                (&_First[lVar37].hStatusIcon)[1] = (Material *)pGVar4;
                 lVar37 = lVar32;
               } while (lVar28 < lVar32);
             }
-            psVar29 = param_1 + lVar37;
+            psVar29 = _First + lVar37;
             psVar29->client = local_c8._0_4_;
             psVar29->status = local_c8._4_4_;
             psVar29->score = local_c8._8_4_;
@@ -2529,30 +2528,30 @@ LAB_141efa760:
             psVar29->isBot = (bool)local_c8[0x18];
             *(undefined3 *)&psVar29->field_0x19 = local_c8._25_3_;
             psVar29->kills = local_c8._28_4_;
-            psVar29 = param_1 + lVar37;
+            psVar29 = _First + lVar37;
             piVar36 = &psVar29->rank_mp;
             psVar29->rank_mp = (undefined4)local_e8;
             psVar29->prestige_mp = local_e8._4_4_;
             *(char **)(piVar36 + 2) = pcStack_e0;
             *(undefined8 *)(piVar36 + 4) = uStack_d8;
             *(undefined8 *)(piVar36 + 6) = uStack_d0;
-            psVar29 = param_1 + lVar37;
+            psVar29 = _First + lVar37;
             piVar36 = &psVar29->extrascore3;
             psVar29->extrascore3 = local_108;
             psVar29->extrascore4 = iStack_104;
             *(ulonglong *)(piVar36 + 2) = CONCAT44(iStack_fc,iStack_100);
             *(ulonglong *)(piVar36 + 4) = CONCAT44(iStack_f4,iStack_f8);
             *(Material **)(piVar36 + 6) = (Material *)CONCAT44(iStack_ec,uStack_f0);
-            param_1[lVar37].hStatusIcon = local_118;
-            (&param_1[lVar37].hStatusIcon)[1] = (Material *)pGStack_110;
+            _First[lVar37].hStatusIcon = local_118;
+            (&_First[lVar37].hStatusIcon)[1] = (Material *)pGStack_110;
             psVar30 = psVar30 + -1;
-            param_2 = local_res10;
+            _Last = local_res10;
           } while (0 < lVar28);
         }
         if ((longlong)uVar35 < 2) {
           return;
         }
-        psVar30 = param_2 + -1;
+        psVar30 = _Last + -1;
         do {
           if (1 < (longlong)uVar35) {
             local_a8.rank_mp = psVar30->rank_mp;
@@ -2581,15 +2580,15 @@ LAB_141efa760:
             local_a8.hPartyIcon = psVar30->hPartyIcon;
             local_a8.hStatusIcon = psVar30->hStatusIcon;
             local_a8.hRankIcon = psVar30->hRankIcon;
-            iVar1 = param_1->status;
-            iVar2 = param_1->score;
-            iVar3 = param_1->ping;
-            iVar17 = param_1->deaths;
-            iVar18 = param_1->team;
-            bVar27 = param_1->isBot;
-            uVar19 = *(undefined3 *)&param_1->field_0x19;
-            iVar20 = param_1->kills;
-            psVar30->client = param_1->client;
+            iVar1 = _First->status;
+            iVar2 = _First->score;
+            iVar3 = _First->ping;
+            iVar17 = _First->deaths;
+            iVar18 = _First->team;
+            bVar27 = _First->isBot;
+            uVar19 = *(undefined3 *)&_First->field_0x19;
+            iVar20 = _First->kills;
+            psVar30->client = _First->client;
             psVar30->status = iVar1;
             psVar30->score = iVar2;
             psVar30->ping = iVar3;
@@ -2598,27 +2597,27 @@ LAB_141efa760:
             psVar30->isBot = bVar27;
             *(undefined3 *)&psVar30->field_0x19 = uVar19;
             psVar30->kills = iVar20;
-            iVar1 = param_1->prestige_mp;
-            pcVar13 = param_1->rankDisplayLevel;
-            iVar2 = param_1->assists;
-            iVar3 = param_1->extrascore0;
-            iVar17 = param_1->extrascore1;
-            iVar18 = param_1->extrascore2;
-            psVar30->rank_mp = param_1->rank_mp;
+            iVar1 = _First->prestige_mp;
+            pcVar13 = _First->rankDisplayLevel;
+            iVar2 = _First->assists;
+            iVar3 = _First->extrascore0;
+            iVar17 = _First->extrascore1;
+            iVar18 = _First->extrascore2;
+            psVar30->rank_mp = _First->rank_mp;
             psVar30->prestige_mp = iVar1;
             psVar30->rankDisplayLevel = pcVar13;
             psVar30->assists = iVar2;
             psVar30->extrascore0 = iVar3;
             psVar30->extrascore1 = iVar17;
             psVar30->extrascore2 = iVar18;
-            iVar1 = param_1->extrascore4;
-            iVar2 = param_1->extrascore5;
-            sVar23 = param_1->placement;
-            uVar24 = *(undefined2 *)&param_1->field_0x4e;
-            iVar3 = param_1->adrenaline;
-            iVar17 = param_1->deathTimerLength;
-            pMVar16 = param_1->hPartyIcon;
-            psVar30->extrascore3 = param_1->extrascore3;
+            iVar1 = _First->extrascore4;
+            iVar2 = _First->extrascore5;
+            sVar23 = _First->placement;
+            uVar24 = *(undefined2 *)&_First->field_0x4e;
+            iVar3 = _First->adrenaline;
+            iVar17 = _First->deathTimerLength;
+            pMVar16 = _First->hPartyIcon;
+            psVar30->extrascore3 = _First->extrascore3;
             psVar30->extrascore4 = iVar1;
             psVar30->extrascore5 = iVar2;
             psVar30->placement = sVar23;
@@ -2626,36 +2625,36 @@ LAB_141efa760:
             psVar30->adrenaline = iVar3;
             psVar30->deathTimerLength = iVar17;
             psVar30->hPartyIcon = pMVar16;
-            pGVar4 = param_1->hRankIcon;
-            psVar30->hStatusIcon = param_1->hStatusIcon;
+            pGVar4 = _First->hRankIcon;
+            psVar30->hStatusIcon = _First->hStatusIcon;
             psVar30->hRankIcon = pGVar4;
             _Pop_heap_hole_by_index<score_t_*,score_t,CgScoreBoardCompare>
-                      (param_1,0,((longlong)psVar30 - (longlong)param_1) / 0x70,&local_a8,param_4);
+                      (_First,0,((longlong)psVar30 - (longlong)_First) / 0x70,&local_a8,_Pred);
           }
           psVar30 = psVar30 + -1;
-          uVar35 = ((longlong)psVar30 + (0x70 - (longlong)param_1)) / 0x70;
+          uVar35 = ((longlong)psVar30 + (0x70 - (longlong)_First)) / 0x70;
         } while (1 < (longlong)uVar35);
         return;
       }
       goto LAB_141efa760;
     }
     _Partition_by_median_guess_unchecked<score_t_*,CgScoreBoardCompare>
-              (&local_128,param_1,param_2,param_4);
+              (&local_128,_First,_Last,_Pred);
     psVar29 = local_128.second;
     psVar30 = local_128.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if (((longlong)local_128.first - (longlong)param_1) / 0x70 <
-        ((longlong)param_2 - (longlong)local_128.second) / 0x70) {
-      _Sort_unchecked<score_t_*,CgScoreBoardCompare>(param_1,local_128.first,param_3,param_4);
-      param_1 = psVar29;
-      psVar30 = param_2;
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if (((longlong)local_128.first - (longlong)_First) / 0x70 <
+        ((longlong)_Last - (longlong)local_128.second) / 0x70) {
+      _Sort_unchecked<score_t_*,CgScoreBoardCompare>(_First,local_128.first,_Ideal,_Pred);
+      _First = psVar29;
+      psVar30 = _Last;
     }
     else {
-      _Sort_unchecked<score_t_*,CgScoreBoardCompare>(local_128.second,param_2,param_3,param_4);
+      _Sort_unchecked<score_t_*,CgScoreBoardCompare>(local_128.second,_Last,_Ideal,_Pred);
       local_res10 = psVar30;
     }
-    lVar28 = (longlong)psVar30 - (longlong)param_1;
-    param_2 = psVar30;
+    lVar28 = (longlong)psVar30 - (longlong)_First;
+    _Last = psVar30;
   } while( true );
 }
 

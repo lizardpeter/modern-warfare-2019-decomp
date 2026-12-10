@@ -16,25 +16,25 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1411ED320  Path_UpdateBadPlaceCount  (game/ai_badplace.cpp:60)
 
-void __cdecl Path_UpdateBadPlaceCount(badplace_t *param_1,int param_2)
+void __cdecl Path_UpdateBadPlaceCount(badplace_t *place,int delta)
 
 {
-  if (param_1 == (badplace_t *)0x0) {
+  if (place == (badplace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x3d,
                        ASSERT_TYPE_ASSERT,"(place)","%s");
   }
-  if ((param_2 + 1U & 0xfffffffd) != 0) {
+  if ((delta + 1U & 0xfffffffd) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x3e,
                        ASSERT_TYPE_ASSERT,"( ( delta == -1 || delta == +1 ) )","( delta ) = %i");
   }
-  if (param_1->type != '\x01') {
+  if (place->type != '\x01') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x47,
                        ASSERT_TYPE_ASSERT,"","unhandled bad place type %i");
   }
-  Path_UpdateGlobalBadPlaceCount(&param_1->teamflags,(uint)param_1->flags,param_2);
+  Path_UpdateGlobalBadPlaceCount(&place->teamflags,(uint)place->flags,delta);
   return;
 }
 
@@ -56,7 +56,8 @@ void __cdecl Path_UpdateBadPlaceCount(badplace_t *param_1,int param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-int __thiscall AICommonInterface::BadPlaceExists(AICommonInterface *this,int param_1,uchar param_2)
+int __thiscall
+AICommonInterface::BadPlaceExists(AICommonInterface *this,int badPlaceType,uchar badPlaceFlags)
 
 {
   uint uVar1;
@@ -68,7 +69,7 @@ int __thiscall AICommonInterface::BadPlaceExists(AICommonInterface *this,int par
   puVar4 = &g_badplaces[0].type;
   iVar5 = 0;
   do {
-    if ((uint)*puVar4 == param_1) {
+    if ((uint)*puVar4 == badPlaceType) {
       uVar1 = *(uint *)&this->m_pAI->sentient->eTeam;
       if (0xdf < uVar1) {
                     /* WARNING: Subroutine does not return */
@@ -81,8 +82,8 @@ int __thiscall AICommonInterface::BadPlaceExists(AICommonInterface *this,int par
          (((bVar2 = Com_GameMode_SupportsFeature(BOTS), !bVar2 ||
            (iVar3 = SV_BotIsBotEnt(this->m_pAI->sentient->ent), iVar3 == 0)) ||
           (iVar3 = SV_BadPlaceExistsToBot(this->m_pAI,*puVar4), iVar3 != 0)))) {
-        if (param_2 != '\0') {
-          return (uint)(g_badplaces[iVar5].flags & param_2);
+        if (badPlaceFlags != '\0') {
+          return (uint)(g_badplaces[iVar5].flags & badPlaceFlags);
         }
         return 1;
       }
@@ -98,15 +99,15 @@ int __thiscall AICommonInterface::BadPlaceExists(AICommonInterface *this,int par
 
 // 1411ECE10  Path_RefChangeBadPlacesByFlags  (game/ai_badplace.cpp:111)
 
-void __cdecl Path_RefChangeBadPlacesByFlags(int param_1,int param_2)
+void __cdecl Path_RefChangeBadPlacesByFlags(int badPlaceFlags,int delta)
 
 {
   uchar *puVar1;
   
   puVar1 = &g_badplaces[0].flags;
   do {
-    if ((puVar1[-0x20] != 0) && ((*puVar1 & (byte)param_1) != 0)) {
-      if ((param_2 + 1U & 0xfffffffd) != 0) {
+    if ((puVar1[-0x20] != 0) && ((*puVar1 & (byte)badPlaceFlags) != 0)) {
+      if ((delta + 1U & 0xfffffffd) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x3e,
                            ASSERT_TYPE_ASSERT,"( ( delta == -1 || delta == +1 ) )","( delta ) = %i")
@@ -117,7 +118,7 @@ void __cdecl Path_RefChangeBadPlacesByFlags(int param_1,int param_2)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x47,
                            ASSERT_TYPE_ASSERT,"","unhandled bad place type %i");
       }
-      Path_UpdateGlobalBadPlaceCount((bitarray<224> *)(puVar1 + -0x1c),(uint)*puVar1,param_2);
+      Path_UpdateGlobalBadPlaceCount((bitarray<224> *)(puVar1 + -0x1c),(uint)*puVar1,delta);
     }
     puVar1 = puVar1 + 0x30;
     if (0x14c8a4a4b < (longlong)puVar1) {
@@ -129,13 +130,13 @@ void __cdecl Path_RefChangeBadPlacesByFlags(int param_1,int param_2)
 
 // 1411ECFE0  Path_RemoveBadPlaceAtIndex  (game/ai_badplace.cpp:220)
 
-void __cdecl Path_RemoveBadPlaceAtIndex(int param_1)
+void __cdecl Path_RemoveBadPlaceAtIndex(int index)
 
 {
-  if (-1 < param_1) {
-    Path_UpdateBadPlaceCount(g_badplaces + param_1,-1);
-    g_badplaces[param_1].type = '\0';
-    Scr_SetString(&g_badplaces[param_1].name,0);
+  if (-1 < index) {
+    Path_UpdateBadPlaceCount(g_badplaces + index,-1);
+    g_badplaces[index].type = '\0';
+    Scr_SetString(&g_badplaces[index].name,0);
   }
   AI_BadPlace_UpdateFleeingSentients();
   return;
@@ -144,7 +145,7 @@ void __cdecl Path_RemoveBadPlaceAtIndex(int param_1)
 
 // 1411ECF30  Path_RemoveBadPlace  (game/ai_badplace.cpp:232)
 
-void __cdecl Path_RemoveBadPlace(scr_string_t param_1)
+void __cdecl Path_RemoveBadPlace(scr_string_t name)
 
 {
   scr_string_t *psVar1;
@@ -153,7 +154,7 @@ void __cdecl Path_RemoveBadPlace(scr_string_t param_1)
   iVar2 = 0;
   psVar1 = &g_badplaces[0].name;
   do {
-    if (*psVar1 == param_1) {
+    if (*psVar1 == name) {
       if (-1 < iVar2) {
         Path_UpdateBadPlaceCount(g_badplaces + iVar2,-1);
         g_badplaces[iVar2].type = '\0';
@@ -202,7 +203,7 @@ void __cdecl Path_RemoveBadPlace(scr_string_t param_1)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 int __cdecl
-Path_MakeBadPlace(scr_string_t param_1,int param_2,bitarray<224> *param_3,int param_4,int param_5)
+Path_MakeBadPlace(scr_string_t name,int duration,bitarray<224> *teamflags,int flags,int type)
 
 {
   bool bVar1;
@@ -225,12 +226,12 @@ Path_MakeBadPlace(scr_string_t param_1,int param_2,bitarray<224> *param_3,int pa
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_d8;
-  uVar6 = param_3->array[0];
-  uVar10 = param_3->array[1];
-  uVar11 = param_3->array[2];
-  uVar12 = param_3->array[3];
-  uVar13 = *(undefined8 *)(param_3->array + 4);
-  uVar7 = param_3->array[6];
+  uVar6 = teamflags->array[0];
+  uVar10 = teamflags->array[1];
+  uVar11 = teamflags->array[2];
+  uVar12 = teamflags->array[3];
+  uVar13 = *(undefined8 *)(teamflags->array + 4);
+  uVar7 = teamflags->array[6];
   local_88[0] = uVar6;
   local_88[1] = uVar10;
   local_88[2] = uVar11;
@@ -251,12 +252,12 @@ Path_MakeBadPlace(scr_string_t param_1,int param_2,bitarray<224> *param_3,int pa
     local_88[2] = uVar11;
     local_88[3] = uVar12;
   }
-  param_3->array[0] = uVar6;
-  param_3->array[1] = uVar10;
-  param_3->array[2] = uVar11;
-  param_3->array[3] = uVar12;
-  *(undefined8 *)(param_3->array + 4) = uVar13;
-  param_3->array[6] = uVar7;
+  teamflags->array[0] = uVar6;
+  teamflags->array[1] = uVar10;
+  teamflags->array[2] = uVar11;
+  teamflags->array[3] = uVar12;
+  *(undefined8 *)(teamflags->array + 4) = uVar13;
+  teamflags->array[6] = uVar7;
   bVar1 = Com_GameMode_SupportsFeature(TEAMS_SINGLEPLAYER);
   if (bVar1) {
     pbVar2 = Com_TeamsSP_GetAllTeamFlags();
@@ -264,13 +265,13 @@ Path_MakeBadPlace(scr_string_t param_1,int param_2,bitarray<224> *param_3,int pa
   else {
     pbVar2 = Com_TeamsMP_GetAllTeamFlags();
   }
-  local_88[0] = ~pbVar2->array[0] & param_3->array[0];
-  local_88[1] = param_3->array[1] & ~pbVar2->array[1];
-  local_88[2] = param_3->array[2] & ~pbVar2->array[2];
+  local_88[0] = ~pbVar2->array[0] & teamflags->array[0];
+  local_88[1] = teamflags->array[1] & ~pbVar2->array[1];
+  local_88[2] = teamflags->array[2] & ~pbVar2->array[2];
   local_78._0_4_ = (uint)*(undefined8 *)(pbVar2->array + 4);
-  local_88[3] = param_3->array[3] & ~pbVar2->array[3];
+  local_88[3] = teamflags->array[3] & ~pbVar2->array[3];
   local_78._4_4_ = (uint)((ulonglong)*(undefined8 *)(pbVar2->array + 4) >> 0x20);
-  local_78 = CONCAT44(param_3->array[5] & ~local_78._4_4_,param_3->array[4] & ~(uint)local_78);
+  local_78 = CONCAT44(teamflags->array[5] & ~local_78._4_4_,teamflags->array[4] & ~(uint)local_78);
   uVar8 = 0;
   local_70 = uVar7 & ~pbVar2->array[6];
   puVar3 = local_88;
@@ -284,12 +285,12 @@ Path_MakeBadPlace(scr_string_t param_1,int param_2,bitarray<224> *param_3,int pa
     uVar7 = uVar7 + 1;
     puVar3 = puVar3 + 1;
   } while (uVar7 < 7);
-  if (param_5 != (param_5 & 0xffU)) {
+  if (type != (type & 0xffU)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0xfa,
                        ASSERT_TYPE_ASSERT,"( ( type == (byte) type ) )","( type ) = %i");
   }
-  if (param_5 == 1) {
+  if (type == 1) {
     bVar1 = Com_GameMode_SupportsFeature(BOTS);
     if (!bVar1) {
                     /* WARNING: Subroutine does not return */
@@ -308,18 +309,18 @@ Path_MakeBadPlace(scr_string_t param_1,int param_2,bitarray<224> *param_3,int pa
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x101,
                          ASSERT_TYPE_ASSERT,"( Path_UsePathExtraData() )","%s");
     }
-    if ((param_4 & 1U) == 0) {
+    if ((flags & 1U) == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x102,
                          ASSERT_TYPE_ASSERT,"((flags & ( 1 << 0 ) ) != 0)",
                          "%s\n\tGlobal Badplace needs limiting type (like only_sky, etc)");
     }
   }
-  if (param_1 != 0) {
+  if (name != 0) {
     psVar4 = &g_badplaces[0].name;
     uVar7 = uVar8;
     do {
-      if (*psVar4 == param_1) {
+      if (*psVar4 == name) {
         if (-1 < (int)uVar7) {
           Path_UpdateBadPlaceCount(g_badplaces + (int)uVar7,-1);
           g_badplaces[(int)uVar7].type = '\0';
@@ -331,37 +332,37 @@ Path_MakeBadPlace(scr_string_t param_1,int param_2,bitarray<224> *param_3,int pa
       psVar4 = psVar4 + 0xc;
     } while ((longlong)psVar4 < 0x14c8a4a28);
   }
-  if (param_2 < 1) {
-    if (param_1 == 0) {
+  if (duration < 1) {
+    if (name == 0) {
       Com_PrintError(0x12,"Anonymous bad places must have a duration.\n");
       return 0;
     }
     iVar9 = 0x7fffffff;
   }
   else {
-    if (param_2 < 0xfa) {
+    if (duration < 0xfa) {
       Com_PrintWarning(0x12,
                        "WARNING: A badplace was created with duration [%.2f second], which is less than the ping time [%.2f second]\n"
                       );
     }
-    iVar9 = level.time + param_2;
+    iVar9 = level.time + duration;
   }
   puVar5 = &g_badplaces[0].type;
   do {
     if (*puVar5 == '\0') {
-      Scr_SetString(&g_badplaces[(int)uVar8].name,param_1);
+      Scr_SetString(&g_badplaces[(int)uVar8].name,name);
       g_badplaces[(int)uVar8].endtime = iVar9;
       if (uVar8 < 0x10) {
-        uVar7 = param_3->array[6];
+        uVar7 = teamflags->array[6];
         g_badplaces[(int)uVar8].teamflags.array[0] = uVar6;
         g_badplaces[(int)uVar8].teamflags.array[1] = uVar10;
         g_badplaces[(int)uVar8].teamflags.array[2] = uVar11;
         g_badplaces[(int)uVar8].teamflags.array[3] = uVar12;
         *(undefined8 *)(g_badplaces[(int)uVar8].teamflags.array + 4) = uVar13;
         g_badplaces[(int)uVar8].teamflags.array[6] = uVar7;
-        g_badplaces[(int)uVar8].flags = (uchar)param_4;
+        g_badplaces[(int)uVar8].flags = (uchar)flags;
         g_badplaces[(int)uVar8].pingTime = level.time;
-        g_badplaces[(int)uVar8].type = (uchar)param_5;
+        g_badplaces[(int)uVar8].type = (uchar)type;
         Path_UpdateBadPlaceCount(g_badplaces + (int)uVar8,1);
         return 1;
       }
@@ -384,7 +385,7 @@ Path_MakeBadPlace(scr_string_t param_1,int param_2,bitarray<224> *param_3,int pa
 // 1411ECD30  Path_MakeGlobalBadPlace  (game/ai_badplace.cpp:282)
 
 int __cdecl
-Path_MakeGlobalBadPlace(scr_string_t param_1,int param_2,bitarray<224> *param_3,int param_4)
+Path_MakeGlobalBadPlace(scr_string_t name,int duration,bitarray<224> *teamflags,int flags)
 
 {
   bool bVar1;
@@ -397,11 +398,11 @@ Path_MakeGlobalBadPlace(scr_string_t param_1,int param_2,bitarray<224> *param_3,
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x11b,
                        ASSERT_TYPE_ASSERT,"( G_Bot_UseGlobalBadPlace() )","%s");
   }
-  local_28.array._0_8_ = *(undefined8 *)param_3->array;
-  local_28.array._8_8_ = *(undefined8 *)(param_3->array + 2);
-  local_28.array._16_8_ = *(undefined8 *)(param_3->array + 4);
-  local_28.array[6] = param_3->array[6];
-  iVar2 = Path_MakeBadPlace(param_1,param_2,&local_28,param_4,1);
+  local_28.array._0_8_ = *(undefined8 *)teamflags->array;
+  local_28.array._8_8_ = *(undefined8 *)(teamflags->array + 2);
+  local_28.array._16_8_ = *(undefined8 *)(teamflags->array + 4);
+  local_28.array[6] = teamflags->array[6];
+  iVar2 = Path_MakeBadPlace(name,duration,&local_28,flags,1);
   return iVar2;
 }
 
@@ -421,16 +422,16 @@ void __cdecl Path_InitBadPlaces(void)
 void __cdecl Path_ShutdownBadPlaces(void)
 
 {
-  scr_string_t *psVar1;
-  longlong lVar2;
+  scr_string_t *to;
+  longlong lVar1;
   
-  psVar1 = &g_badplaces[0].name;
-  lVar2 = 0x10;
+  to = &g_badplaces[0].name;
+  lVar1 = 0x10;
   do {
-    Scr_SetString(psVar1,0);
-    psVar1 = psVar1 + 0xc;
-    lVar2 = lVar2 + -1;
-  } while (lVar2 != 0);
+    Scr_SetString(to,0);
+    to = to + 0xc;
+    lVar1 = lVar1 + -1;
+  } while (lVar1 != 0);
   memset(g_badplaces,0,0x300);
   return;
 }
@@ -582,12 +583,12 @@ void __thiscall AICommonInterface::Badplace_Ping(AICommonInterface *this)
 
 // 1411EC5F0  Path_BadPlaceAppliesViaFlags  (game/ai_badplace.cpp:395)
 
-int __cdecl Path_BadPlaceAppliesViaFlags(int param_1,pathnode_t *param_2)
+int __cdecl Path_BadPlaceAppliesViaFlags(int badPlaceFlags,pathnode_t *node)
 
 {
   bool bVar1;
   
-  if (param_2 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x18d,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
@@ -600,8 +601,8 @@ int __cdecl Path_BadPlaceAppliesViaFlags(int param_1,pathnode_t *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x192,
                          ASSERT_TYPE_ASSERT,"( Path_UsePathExtraData() )","%s");
     }
-    if ((param_1 & 1U) != 0) {
-      bVar1 = Path_IsExposedSky(param_2);
+    if ((badPlaceFlags & 1U) != 0) {
+      bVar1 = Path_IsExposedSky(node);
       if (!bVar1) {
         return 0;
       }
@@ -628,15 +629,15 @@ int __cdecl Path_BadPlaceAppliesViaFlags(int param_1,pathnode_t *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-int __thiscall AICommonInterface::BadPlaceApplies(AICommonInterface *this,badplace_t *param_1)
+int __thiscall AICommonInterface::BadPlaceApplies(AICommonInterface *this,badplace_t *badPlace)
 
 {
   byte bVar1;
   bool bVar2;
   int iVar3;
-  pathnode_t *ppVar4;
+  pathnode_t *node;
   
-  if (param_1 == (badplace_t *)0x0) {
+  if (badPlace == (badplace_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x19c,
                        ASSERT_TYPE_ASSERT,"( badPlace )","%s");
@@ -662,8 +663,8 @@ int __thiscall AICommonInterface::BadPlaceApplies(AICommonInterface *this,badpla
                        ASSERT_TYPE_ASSERT,"( G_Bot_UseGlobalBadPlace() )","%s");
   }
   iVar3 = SV_BotIsBotEnt(this->m_pAI->sentient->ent);
-  if ((iVar3 == 0) || (iVar3 = SV_BadPlaceExistsToBot(this->m_pAI,param_1->type), iVar3 != 0)) {
-    bVar1 = param_1->flags;
+  if ((iVar3 == 0) || (iVar3 = SV_BadPlaceExistsToBot(this->m_pAI,badPlace->type), iVar3 != 0)) {
+    bVar1 = badPlace->flags;
     if (this->m_pAI == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x1b1,
@@ -678,11 +679,11 @@ int __thiscall AICommonInterface::BadPlaceApplies(AICommonInterface *this,badpla
     if (!bVar2) {
       return 1;
     }
-    ppVar4 = Sentient_NearestNode(this->m_pAI->sentient);
-    if (ppVar4 == (pathnode_t *)0x0) {
+    node = Sentient_NearestNode(this->m_pAI->sentient);
+    if (node == (pathnode_t *)0x0) {
       return 1;
     }
-    iVar3 = Path_BadPlaceAppliesViaFlags((uint)bVar1,ppVar4);
+    iVar3 = Path_BadPlaceAppliesViaFlags((uint)bVar1,node);
     if (iVar3 != 0) {
       return 1;
     }
@@ -708,12 +709,12 @@ int __thiscall AICommonInterface::BadPlaceApplies(AICommonInterface *this,badpla
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-int __thiscall AICommonInterface::BadPlaceAppliesViaFlags(AICommonInterface *this,int param_1)
+int __thiscall AICommonInterface::BadPlaceAppliesViaFlags(AICommonInterface *this,int badPlaceFlags)
 
 {
   bool bVar1;
   int iVar2;
-  pathnode_t *ppVar3;
+  pathnode_t *node;
   
   if (this->m_pAI == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -727,9 +728,9 @@ int __thiscall AICommonInterface::BadPlaceAppliesViaFlags(AICommonInterface *thi
   }
   bVar1 = Com_GameMode_SupportsFeature(BOTS);
   if (bVar1) {
-    ppVar3 = Sentient_NearestNode(this->m_pAI->sentient);
-    if (ppVar3 != (pathnode_t *)0x0) {
-      iVar2 = Path_BadPlaceAppliesViaFlags(param_1,ppVar3);
+    node = Sentient_NearestNode(this->m_pAI->sentient);
+    if (node != (pathnode_t *)0x0) {
+      iVar2 = Path_BadPlaceAppliesViaFlags(badPlaceFlags,node);
       if (iVar2 == 0) {
         return 0;
       }
@@ -769,9 +770,9 @@ bool __thiscall AICommonInterface::IsInAnyBadPlace(AICommonInterface *this)
   char cVar5;
   byte bVar6;
   bool bVar7;
-  int iVar8;
-  float fVar9;
-  undefined1 auVar10 [64];
+  int usageFlags;
+  float fVar8;
+  undefined1 auVar9 [64];
   undefined1 auStackY_b8 [32];
   vec3_t vStack_80;
   vec3_t vStack_70;
@@ -800,12 +801,12 @@ bool __thiscall AICommonInterface::IsInAnyBadPlace(AICommonInterface *this)
   psVar1 = this->m_pAI->sentient;
   if (cVar5 == '\0') {
     Com_Teams_GetTeamFlag(&bStack_40,(team_t)*(undefined4 *)&psVar1->eTeam);
-    iVar8 = Nav_TranslateTeamFlagsToRepulsorUsageFlags(&bStack_40);
+    usageFlags = Nav_TranslateTeamFlagsToRepulsorUsageFlags(&bStack_40);
     bVar7 = Use3DPathing(this);
     if (!bVar7) {
       pgVar3 = this->m_pAI->ent;
       bVar7 = Nav_IsPointInRepulsorBadplace
-                        (&(pgVar3->r).currentOrigin,iVar8,(int)(pgVar3->s).number,0x7ff);
+                        (&(pgVar3->r).currentOrigin,usageFlags,(int)(pgVar3->s).number,0x7ff);
       if (bVar7) goto LAB_1411ec1dd;
     }
 LAB_1411ec229:
@@ -820,18 +821,18 @@ LAB_1411ec229:
       pAVar2 = this->m_pAI->pNavigator;
       (**(code **)(pAVar2->_padding_ + 0x10))(pAVar2,&vStack_60);
       AINavigator::GetUpVector(this->m_pAI->pNavigator,&vStack_80);
-      auVar10 = ZEXT464(0x42100000);
+      auVar9 = ZEXT464(0x42100000);
       bVar6 = (**(code **)(this->_padding_ + 0x1a0))();
       pAVar2 = this->m_pAI->pNavigator;
       auVar4 = vpcmpeqd_avx(ZEXT116(bVar6),ZEXT416(0));
-      auVar4 = vblendvps_avx(SUB6416(ZEXT464(0x43800000),0),auVar10._0_16_,auVar4);
+      auVar4 = vblendvps_avx(SUB6416(ZEXT464(0x43800000),0),auVar9._0_16_,auVar4);
       cVar5 = (**(code **)(pAVar2->_padding_ + 0x240))(pAVar2,this->m_pAI->sentient->pClaimedNode);
       if (cVar5 != '\0') {
-        fVar9 = Nav_Get2DDistanceSqWithUp(&vStack_60,&vStack_70,&vStack_80);
-        if (fVar9 < 1024.0) goto LAB_1411ec229;
+        fVar8 = Nav_Get2DDistanceSqWithUp(&vStack_60,&vStack_70,&vStack_80);
+        if (fVar8 < 1024.0) goto LAB_1411ec229;
       }
-      fVar9 = Nav_Get2DDistanceSqWithUp(&vStack_70,&vStack_50,&vStack_80);
-      if (fVar9 < auVar4._0_4_) goto LAB_1411ec229;
+      fVar8 = Nav_Get2DDistanceSqWithUp(&vStack_70,&vStack_50,&vStack_80);
+      if (fVar8 < auVar4._0_4_) goto LAB_1411ec229;
     }
 LAB_1411ec1dd:
     bVar7 = true;
@@ -857,7 +858,7 @@ LAB_1411ec1dd:
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-int __thiscall AICommonInterface::IsInGlobalBadplace(AICommonInterface *this,uchar param_1)
+int __thiscall AICommonInterface::IsInGlobalBadplace(AICommonInterface *this,uchar badPlaceFlags)
 
 {
   bool bVar1;
@@ -880,7 +881,7 @@ int __thiscall AICommonInterface::IsInGlobalBadplace(AICommonInterface *this,uch
   uVar5 = 0;
   puVar3 = &g_badplaces[0].type;
   do {
-    if ((*puVar3 != '\0') && ((param_1 == '\0' || ((puVar3[0x20] & param_1) != 0)))) {
+    if ((*puVar3 != '\0') && ((badPlaceFlags == '\0' || ((puVar3[0x20] & badPlaceFlags) != 0)))) {
       uVar4 = *(uint *)&this->m_pAI->sentient->eTeam;
       if (0xdf < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -990,7 +991,7 @@ void __cdecl AI_BadPlace_UpdateFleeingSentients(void)
   AICommonInterface *pAVar2;
   bool bVar3;
   bitarray<224> *pbVar4;
-  sentient_s *psVar5;
+  sentient_s *pPrevSentient;
   undefined1 auStackY_108 [32];
   undefined1 local_d8 [32];
   AIAgentInterface local_b8;
@@ -1012,15 +1013,15 @@ void __cdecl AI_BadPlace_UpdateFleeingSentients(void)
   local_58.array._8_8_ = *(undefined8 *)(pbVar4->array + 2);
   local_58.array._16_8_ = *(undefined8 *)(pbVar4->array + 4);
   local_58.array[6] = pbVar4->array[6];
-  psVar5 = Sentient_FirstSentient(&local_58);
+  pPrevSentient = Sentient_FirstSentient(&local_58);
   while( true ) {
-    if (psVar5 == (sentient_s *)0x0) {
+    if (pPrevSentient == (sentient_s *)0x0) {
       return;
     }
-    if (psVar5->ent == (gentity_s *)0x0) break;
-    paVar1 = psVar5->ai;
+    if (pPrevSentient->ent == (gentity_s *)0x0) break;
+    paVar1 = pPrevSentient->ai;
     if (((paVar1 != (ai_common_t *)0x0) && ((paVar1->navigation).isInBadPlace != false)) &&
-       (0 < psVar5->ent->health)) {
+       (0 < pPrevSentient->ent->health)) {
       AIActorInterface::AIActorInterface((AIActorInterface *)local_d8);
       AIAgentInterface::AIAgentInterface(&local_b8);
       local_b8._padding_ = (longlong)&AINewAgentInterface::_vftable_;
@@ -1048,7 +1049,7 @@ void __cdecl AI_BadPlace_UpdateFleeingSentients(void)
         (pAVar2->m_pAI->navigation).isInBadPlace = false;
       }
     }
-    psVar5 = Sentient_NextSentient(psVar5,&local_58);
+    pPrevSentient = Sentient_NextSentient(pPrevSentient,&local_58);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x205,
@@ -1102,23 +1103,23 @@ float __cdecl AI_BadPlace_GetMaximumFleeRadius(void)
 
 bool __thiscall
 AICommonInterface::BadPlace_IsNodeInAnyBadPlace
-          (AICommonInterface *this,pathnode_t *param_1,int param_2,bitarray<224> *param_3)
+          (AICommonInterface *this,pathnode_t *node,int traceMask,bitarray<224> *teamFlags)
 
 {
   bool bVar1;
-  int iVar2;
+  int excludeFlags;
   undefined1 auStackY_b8 [32];
   bitarray<224> local_78;
   vec3_t local_58;
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x24f,
                        ASSERT_TYPE_ASSERT,"( node )","%s");
   }
-  iVar2 = 0;
+  excludeFlags = 0;
   bVar1 = Com_GameMode_SupportsFeature(BOTS);
   if (bVar1) {
     bVar1 = Path_UsePathExtraData();
@@ -1127,18 +1128,19 @@ AICommonInterface::BadPlace_IsNodeInAnyBadPlace
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x255,
                          ASSERT_TYPE_ASSERT,"( Path_UsePathExtraData() )","%s");
     }
-    bVar1 = Path_IsExposedSky(param_1);
-    iVar2 = 0;
+    bVar1 = Path_IsExposedSky(node);
+    excludeFlags = 0;
     if (!bVar1) {
-      iVar2 = 1;
+      excludeFlags = 1;
     }
   }
-  pathnode_t::GetPos(param_1,&local_58);
-  local_78.array[6] = param_3->array[6];
-  local_78.array._0_8_ = *(undefined8 *)param_3->array;
-  local_78.array._8_8_ = *(undefined8 *)(param_3->array + 2);
-  local_78.array._16_8_ = *(undefined8 *)(param_3->array + 4);
-  bVar1 = BadPlace_IsNodeOriginInAnyBadPlace(this,&local_58,param_1,param_2,&local_78,0,iVar2);
+  pathnode_t::GetPos(node,&local_58);
+  local_78.array[6] = teamFlags->array[6];
+  local_78.array._0_8_ = *(undefined8 *)teamFlags->array;
+  local_78.array._8_8_ = *(undefined8 *)(teamFlags->array + 2);
+  local_78.array._16_8_ = *(undefined8 *)(teamFlags->array + 4);
+  bVar1 = BadPlace_IsNodeOriginInAnyBadPlace(this,&local_58,node,traceMask,&local_78,0,excludeFlags)
+  ;
   return bVar1;
 }
 
@@ -1164,8 +1166,8 @@ AICommonInterface::BadPlace_IsNodeInAnyBadPlace
 
 bool __thiscall
 AICommonInterface::BadPlace_IsNodeOriginInAnyBadPlace
-          (AICommonInterface *this,vec3_t *param_1,pathnode_t *param_2,int param_3,
-          bitarray<224> *param_4,int param_5,int param_6)
+          (AICommonInterface *this,vec3_t *nodeOrigin,pathnode_t *node,int traceMask,
+          bitarray<224> *teamFlags,int requireFlags,int excludeFlags)
 
 {
   AINavigator *pAVar1;
@@ -1200,7 +1202,7 @@ AICommonInterface::BadPlace_IsNodeOriginInAnyBadPlace
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_2 == (pathnode_t *)0x0) {
+  if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x261,
                        ASSERT_TYPE_ASSERT,"(node)","%s");
@@ -1216,10 +1218,10 @@ AICommonInterface::BadPlace_IsNodeOriginInAnyBadPlace
                        ASSERT_TYPE_ASSERT,"( m_pAI->pNavigator )","%s");
   }
   pAVar1 = this->m_pAI->pNavigator;
-  cVar4 = (**(code **)(pAVar1->_padding_ + 0x138))(pAVar1,param_2);
+  cVar4 = (**(code **)(pAVar1->_padding_ + 0x138))(pAVar1,node);
   if (cVar4 != '\0') {
-    iVar6 = Nav_TranslateTeamFlagsToRepulsorUsageFlags(param_4);
-    bVar5 = Nav_IsPointInRepulsorBadplace(param_1,iVar6,0x7ff,0x7ff);
+    iVar6 = Nav_TranslateTeamFlagsToRepulsorUsageFlags(teamFlags);
+    bVar5 = Nav_IsPointInRepulsorBadplace(nodeOrigin,iVar6,0x7ff,0x7ff);
     if (!bVar5) {
       bVar5 = Com_GameMode_SupportsFeature(BOTS);
       ppVar11 = (pathnode_t *)0x0;
@@ -1230,10 +1232,10 @@ AICommonInterface::BadPlace_IsNodeOriginInAnyBadPlace
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x272,
                              ASSERT_TYPE_ASSERT,"( G_Bot_UseGlobalBadPlace() )","%s");
         }
-        uVar2 = *(undefined8 *)param_4->array;
-        uVar3 = *(undefined8 *)(param_4->array + 2);
-        local_c8 = param_4->array[6];
-        uVar13 = *(undefined8 *)(param_4->array + 4);
+        uVar2 = *(undefined8 *)teamFlags->array;
+        uVar3 = *(undefined8 *)(teamFlags->array + 2);
+        local_c8 = teamFlags->array[6];
+        uVar13 = *(undefined8 *)(teamFlags->array + 4);
         local_78 = uVar2;
         uStack_70 = uVar3;
         local_68 = uVar13;
@@ -1271,7 +1273,7 @@ AICommonInterface::BadPlace_IsNodeOriginInAnyBadPlace
         local_b4 = 0;
         local_a8 = 0;
         local_c8 = 0;
-        param_2 = ppVar11;
+        node = ppVar11;
       }
       puVar10 = &g_badplaces[0].type;
       puVar12 = g_badplaces[0].teamflags.array + 2;
@@ -1288,8 +1290,9 @@ AICommonInterface::BadPlace_IsNodeOriginInAnyBadPlace
             piVar8 = (int *)&local_78;
             do {
               if (*piVar8 != 0) {
-                if (((param_5 == 0) || (((uint)puVar10[0x20] & param_5) == param_5)) &&
-                   ((param_6 == 0 || ((puVar10[0x20] & (byte)param_6) == 0)))) goto LAB_1411eb183;
+                if (((requireFlags == 0) || (((uint)puVar10[0x20] & requireFlags) == requireFlags))
+                   && ((excludeFlags == 0 || ((puVar10[0x20] & (byte)excludeFlags) == 0))))
+                goto LAB_1411eb183;
                 break;
               }
               uVar9 = uVar9 + 1;
@@ -1303,8 +1306,8 @@ LAB_1411eb183:
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x2a8
                                  ,ASSERT_TYPE_ASSERT,"","unhandled bad place type %i");
             }
-            if (param_2 == (pathnode_t *)0x0) {
-              param_2 = Path_NearestNode(param_1,param_3,(PathBlockPlanes *)0x0);
+            if (node == (pathnode_t *)0x0) {
+              node = Path_NearestNode(nodeOrigin,traceMask,(PathBlockPlanes *)0x0);
             }
             bVar5 = Com_GameMode_SupportsFeature(BOTS);
             if (bVar5) {
@@ -1322,7 +1325,7 @@ LAB_1411eb183:
               if ((iVar6 != 0) && (iVar6 = SV_BadPlaceExistsToBot(this->m_pAI,*puVar10), iVar6 == 0)
                  ) goto LAB_1411eb2f2;
             }
-            if (param_2 != (pathnode_t *)0x0) {
+            if (node != (pathnode_t *)0x0) {
               if (puVar10 == &DAT_0000000c) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",
@@ -1332,7 +1335,7 @@ LAB_1411eb183:
               if (!bVar5) {
                 return true;
               }
-              iVar6 = Path_BadPlaceAppliesViaFlags((uint)puVar10[0x20],param_2);
+              iVar6 = Path_BadPlaceAppliesViaFlags((uint)puVar10[0x20],node);
               if (iVar6 != 0) {
                 return true;
               }
@@ -1377,35 +1380,35 @@ LAB_1411eb2f2:
 
 int __thiscall
 AICommonInterface::BadPlace_FindSafeNodeOutsideBadPlace
-          (AICommonInterface *this,pathsort_s *param_1,float param_2)
+          (AICommonInterface *this,pathsort_s *potentialNodes,float maxFleeDist)
 
 {
   uint *puVar1;
   ulonglong *puVar2;
   uint uVar3;
-  int iVar4;
-  gentity_s *pgVar5;
-  pathnode_t *this_00;
+  int traceMask;
+  gentity_s *pgVar4;
+  pathnode_t *node;
+  float fVar5;
   float fVar6;
-  float fVar7;
-  bool bVar8;
-  char cVar9;
-  ThreadContext TVar10;
-  int iVar11;
-  void *pvVar12;
-  pathsort_s *ppVar13;
-  longlong lVar14;
-  ulonglong uVar15;
-  ulonglong uVar16;
-  int iVar17;
-  pathsort_s *ppVar18;
-  pathsort_s *ppVar19;
+  bool bVar7;
+  char cVar8;
+  ThreadContext threadContext;
+  int iVar9;
+  void *pvVar10;
+  pathsort_s *ppVar11;
+  longlong lVar12;
+  ulonglong uVar13;
+  ulonglong uVar14;
+  int iVar15;
+  pathsort_s *ppVar16;
+  pathsort_s *ppVar17;
+  float fVar18;
+  undefined8 uVar19;
   float fVar20;
   undefined8 uVar21;
-  float fVar22;
+  undefined8 uVar22;
   undefined8 uVar23;
-  undefined8 uVar24;
-  undefined8 uVar25;
   undefined1 auStackY_1148 [32];
   longlong local_10f0;
   bitarray<224> local_10e8;
@@ -1416,8 +1419,8 @@ AICommonInterface::BadPlace_FindSafeNodeOutsideBadPlace
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_1148;
-  pvVar12 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar12 + 0x5420);
+  pvVar10 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar10 + 0x5420);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -1438,8 +1441,8 @@ AICommonInterface::BadPlace_FindSafeNodeOutsideBadPlace
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar12 + 0x828);
-  if (*puVar2 < (longlong)pvVar12 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar10 + 0x828);
+  if (*puVar2 < (longlong)pvVar10 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -1453,24 +1456,24 @@ AICommonInterface::BadPlace_FindSafeNodeOutsideBadPlace
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar12 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar10 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
-  uVar21 = rdtsc();
-  *(int *)((longlong)pvVar12 + (longlong)(int)*puVar1 * 4 + 0x5428) = (int)uVar21;
-  bVar8 = Sys_HasValidCurrentThreadContext();
-  if (bVar8) {
-    TVar10 = Sys_GetCurrentThreadContext();
+  uVar19 = rdtsc();
+  *(int *)((longlong)pvVar10 + (longlong)(int)*puVar1 * 4 + 0x5428) = (int)uVar19;
+  bVar7 = Sys_HasValidCurrentThreadContext();
+  if (bVar7) {
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar10 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  uVar15 = 0;
-  iVar17 = 0;
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar10,0x1e6,(char *)0x0,0);
+  uVar13 = 0;
+  iVar15 = 0;
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x1e6,(char *)0x0,0);
   if (this->m_pAI == (ai_common_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x2c2,
@@ -1486,12 +1489,12 @@ AICommonInterface::BadPlace_FindSafeNodeOutsideBadPlace
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x2c4,
                        ASSERT_TYPE_ASSERT,"( m_pAI->ent )","%s");
   }
-  if (param_1 == (pathsort_s *)0x0) {
+  if (potentialNodes == (pathsort_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x2c5,
                        ASSERT_TYPE_ASSERT,"( potentialNodes )","%s");
   }
-  if (param_2 <= 0.0) {
+  if (maxFleeDist <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x2c6,
                        ASSERT_TYPE_ASSERT,"( maxFleeDist > 0.0f )","%s");
@@ -1511,97 +1514,98 @@ AICommonInterface::BadPlace_FindSafeNodeOutsideBadPlace
     ;
   }
   local_10c8[uVar3 >> 5] = local_10c8[uVar3 >> 5] | 0x80000000U >> ((byte)uVar3 & 0x1f);
-  pgVar5 = this->m_pAI->ent;
-  iVar4 = pgVar5->clipmask;
-  iVar11 = Path_NodesInCylinder
-                     (&(pgVar5->r).currentOrigin,(vec3_t *)0x0,param_2,80.0,local_1088,0x100,-2);
-  local_10f0 = (longlong)iVar11;
-  if (0 < iVar11) {
-    ppVar18 = local_1088;
-    fVar22 = 0.9;
-    uVar16 = uVar15;
-    ppVar19 = param_1;
-    uVar21 = local_10c8._16_8_;
-    uVar24 = local_10c8._0_8_;
-    uVar25 = local_10c8._8_8_;
+  pgVar4 = this->m_pAI->ent;
+  traceMask = pgVar4->clipmask;
+  iVar9 = Path_NodesInCylinder
+                    (&(pgVar4->r).currentOrigin,(vec3_t *)0x0,maxFleeDist,80.0,local_1088,0x100,-2);
+  local_10f0 = (longlong)iVar9;
+  if (0 < iVar9) {
+    ppVar16 = local_1088;
+    fVar20 = 0.9;
+    uVar14 = uVar13;
+    ppVar17 = potentialNodes;
+    uVar19 = local_10c8._16_8_;
+    uVar22 = local_10c8._0_8_;
+    uVar23 = local_10c8._8_8_;
     do {
-      iVar17 = 0;
-      this_00 = ppVar18->node;
-      if (this_00 == (pathnode_t *)0x0) {
+      iVar15 = 0;
+      node = ppVar16->node;
+      if (node == (pathnode_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x24f,
                            ASSERT_TYPE_ASSERT,"( node )","%s");
       }
-      uVar23 = uVar21;
-      bVar8 = Com_GameMode_SupportsFeature(BOTS);
-      if (bVar8) {
-        bVar8 = Path_UsePathExtraData();
-        if (!bVar8) {
+      uVar21 = uVar19;
+      bVar7 = Com_GameMode_SupportsFeature(BOTS);
+      if (bVar7) {
+        bVar7 = Path_UsePathExtraData();
+        if (!bVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x255,
                              ASSERT_TYPE_ASSERT,"( Path_UsePathExtraData() )","%s");
         }
-        bVar8 = Path_IsExposedSky(this_00);
-        if (!bVar8) {
-          iVar17 = 1;
+        bVar7 = Path_IsExposedSky(node);
+        if (!bVar7) {
+          iVar15 = 1;
         }
       }
-      pathnode_t::GetPos(this_00,&local_1098);
+      pathnode_t::GetPos(node,&local_1098);
       local_10e8.array[6] = local_10c8[6];
-      lVar14 = 0;
-      local_10e8.array._0_8_ = uVar24;
-      local_10e8.array._8_8_ = uVar25;
-      local_10e8.array._16_8_ = uVar21;
-      bVar8 = BadPlace_IsNodeOriginInAnyBadPlace
-                        (this,&local_1098,this_00,iVar4,&local_10e8,0,iVar17);
-      uVar21 = uVar23;
-      if (((!bVar8) &&
-          (bVar8 = Path_CanClaimNode(this_00,this->m_pAI->sentient), uVar21 = uVar23, bVar8)) &&
-         (((1 << ((byte)(this_00->constant).type & 0x1f) & 0x82641efcU) == 0 ||
-          (cVar9 = (**(code **)(this->_padding_ + 0xb8))(this,this_00), uVar21 = uVar23,
-          cVar9 != '\0')))) {
-        if (param_1 == (pathsort_s *)0x0) {
+      lVar12 = 0;
+      local_10e8.array._0_8_ = uVar22;
+      local_10e8.array._8_8_ = uVar23;
+      local_10e8.array._16_8_ = uVar19;
+      bVar7 = BadPlace_IsNodeOriginInAnyBadPlace
+                        (this,&local_1098,node,traceMask,&local_10e8,0,iVar15);
+      uVar19 = uVar21;
+      if (((!bVar7) &&
+          (bVar7 = Path_CanClaimNode(node,this->m_pAI->sentient), uVar19 = uVar21, bVar7)) &&
+         (((1 << ((byte)(node->constant).type & 0x1f) & 0x82641efcU) == 0 ||
+          (cVar8 = (**(code **)(this->_padding_ + 0xb8))(this,node), uVar19 = uVar21, cVar8 != '\0')
+          ))) {
+        if (potentialNodes == (pathsort_s *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x23b,
                              ASSERT_TYPE_ASSERT,"(potentialNodes)","%s");
         }
-        ppVar13 = param_1;
-        if (0 < (longlong)uVar16) {
+        ppVar11 = potentialNodes;
+        if (0 < (longlong)uVar14) {
           do {
-            uVar21 = uVar23;
-            if (ppVar13->node == this_00) goto LAB_1411eaa7b;
-            lVar14 = lVar14 + 1;
-            ppVar13 = ppVar13 + 1;
-          } while (lVar14 < (longlong)uVar16);
+            uVar19 = uVar21;
+            if (ppVar11->node == node) goto LAB_1411eaa7b;
+            lVar12 = lVar12 + 1;
+            ppVar11 = ppVar11 + 1;
+          } while (lVar12 < (longlong)uVar14);
         }
-        pathnode_t::GetPos(this_00,&local_10a8);
-        pgVar5 = this->m_pAI->ent;
-        fVar20 = local_10a8.v[0] - (pgVar5->r).currentOrigin.v[0];
-        fVar6 = local_10a8.v[1] - (pgVar5->r).currentOrigin.v[1];
-        fVar7 = local_10a8.v[2] - (pgVar5->r).currentOrigin.v[2];
-        fVar20 = fVar6 * fVar6 + fVar20 * fVar20 + fVar7 * fVar7;
-        if ((1 << ((byte)(this_00->constant).type & 0x1f) & 0x82641efcU) != 0) {
-          fVar20 = fVar20 * fVar22;
+        pathnode_t::GetPos(node,&local_10a8);
+        pgVar4 = this->m_pAI->ent;
+        fVar18 = local_10a8.v[0] - (pgVar4->r).currentOrigin.v[0];
+        fVar5 = local_10a8.v[1] - (pgVar4->r).currentOrigin.v[1];
+        fVar6 = local_10a8.v[2] - (pgVar4->r).currentOrigin.v[2];
+        fVar18 = fVar5 * fVar5 + fVar18 * fVar18 + fVar6 * fVar6;
+        if ((1 << ((byte)(node->constant).type & 0x1f) & 0x82641efcU) != 0) {
+          fVar18 = fVar18 * fVar20;
         }
-        uVar15 = (ulonglong)((int)uVar15 + 1);
-        ppVar19->node = this_00;
-        uVar16 = uVar16 + 1;
-        ppVar19->metric = fVar20;
-        ppVar19 = ppVar19 + 1;
-        uVar21 = uVar23;
+        uVar13 = (ulonglong)((int)uVar13 + 1);
+        ppVar17->node = node;
+        uVar14 = uVar14 + 1;
+        ppVar17->metric = fVar18;
+        ppVar17 = ppVar17 + 1;
+        uVar19 = uVar21;
       }
 LAB_1411eaa7b:
-      iVar17 = (int)uVar15;
-      ppVar18 = ppVar18 + 1;
+      iVar15 = (int)uVar13;
+      ppVar16 = ppVar16 + 1;
       local_10f0 = local_10f0 + -1;
     } while (local_10f0 != 0);
-    if (1 < iVar17) {
+    if (1 < iVar15) {
       std::_Sort_unchecked<pathsort_s_*,bool_(__cdecl*)(pathsort_s_const_&,pathsort_s_const_&)>
-                (param_1,param_1 + iVar17,(longlong)iVar17,Path_CompareNodesIncreasing);
+                (potentialNodes,potentialNodes + iVar15,(longlong)iVar15,Path_CompareNodesIncreasing
+                );
     }
   }
   Profile_EndInternal((double *)0x0);
-  return iVar17;
+  return iVar15;
 }
 
 
@@ -1691,7 +1695,8 @@ pathnode_t * __thiscall AIScriptedInterface::FindSafeNodeAlongPath(AIScriptedInt
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
-void __thiscall AICommonInterface::BadPlace_StartEscape(AICommonInterface *this,pathnode_t *param_1)
+void __thiscall
+AICommonInterface::BadPlace_StartEscape(AICommonInterface *this,pathnode_t *safeNode)
 
 {
   bool bVar1;
@@ -1702,9 +1707,9 @@ void __thiscall AICommonInterface::BadPlace_StartEscape(AICommonInterface *this,
                        ASSERT_TYPE_ASSERT,"(m_pAI->ent)","%s");
   }
   (**(code **)(this->_padding_ + 0x1b0))(this);
-  bVar1 = Path_CanClaimNode(param_1,this->m_pAI->sentient);
+  bVar1 = Path_CanClaimNode(safeNode,this->m_pAI->sentient);
   if (bVar1) {
-    Sentient_ClaimNode(this->m_pAI->sentient,param_1);
+    Sentient_ClaimNode(this->m_pAI->sentient,safeNode);
   }
   GScr_Notify(this->m_pAI->ent,scr_const.goal_changed,0);
                     /* WARNING: Could not recover jumptable at 0x0001411eb519. Too many branches */
@@ -1744,9 +1749,9 @@ bool __thiscall AICommonInterface::IsInBadplace(AICommonInterface *this)
   char cVar5;
   byte bVar6;
   bool bVar7;
-  int iVar8;
-  float fVar9;
-  undefined1 auVar10 [64];
+  int usageFlags;
+  float fVar8;
+  undefined1 auVar9 [64];
   undefined1 auStackY_b8 [32];
   vec3_t local_80;
   vec3_t local_70;
@@ -1775,12 +1780,12 @@ bool __thiscall AICommonInterface::IsInBadplace(AICommonInterface *this)
   psVar1 = this->m_pAI->sentient;
   if (cVar5 == '\0') {
     Com_Teams_GetTeamFlag(&local_40,(team_t)*(undefined4 *)&psVar1->eTeam);
-    iVar8 = Nav_TranslateTeamFlagsToRepulsorUsageFlags(&local_40);
+    usageFlags = Nav_TranslateTeamFlagsToRepulsorUsageFlags(&local_40);
     bVar7 = Use3DPathing(this);
     if (!bVar7) {
       pgVar3 = this->m_pAI->ent;
       bVar7 = Nav_IsPointInRepulsorBadplace
-                        (&(pgVar3->r).currentOrigin,iVar8,(int)(pgVar3->s).number,0x7ff);
+                        (&(pgVar3->r).currentOrigin,usageFlags,(int)(pgVar3->s).number,0x7ff);
       if (bVar7) goto LAB_1411ec1dd;
     }
 LAB_1411ec229:
@@ -1795,18 +1800,18 @@ LAB_1411ec229:
       pAVar2 = this->m_pAI->pNavigator;
       (**(code **)(pAVar2->_padding_ + 0x10))(pAVar2,&local_60);
       AINavigator::GetUpVector(this->m_pAI->pNavigator,&local_80);
-      auVar10 = ZEXT464(0x42100000);
+      auVar9 = ZEXT464(0x42100000);
       bVar6 = (**(code **)(this->_padding_ + 0x1a0))();
       pAVar2 = this->m_pAI->pNavigator;
       auVar4 = vpcmpeqd_avx(ZEXT116(bVar6),ZEXT416(0));
-      auVar4 = vblendvps_avx(SUB6416(ZEXT464(0x43800000),0),auVar10._0_16_,auVar4);
+      auVar4 = vblendvps_avx(SUB6416(ZEXT464(0x43800000),0),auVar9._0_16_,auVar4);
       cVar5 = (**(code **)(pAVar2->_padding_ + 0x240))(pAVar2,this->m_pAI->sentient->pClaimedNode);
       if (cVar5 != '\0') {
-        fVar9 = Nav_Get2DDistanceSqWithUp(&local_60,&local_70,&local_80);
-        if (fVar9 < 1024.0) goto LAB_1411ec229;
+        fVar8 = Nav_Get2DDistanceSqWithUp(&local_60,&local_70,&local_80);
+        if (fVar8 < 1024.0) goto LAB_1411ec229;
       }
-      fVar9 = Nav_Get2DDistanceSqWithUp(&local_70,&local_50,&local_80);
-      if (fVar9 < auVar4._0_4_) goto LAB_1411ec229;
+      fVar8 = Nav_Get2DDistanceSqWithUp(&local_70,&local_50,&local_80);
+      if (fVar8 < auVar4._0_4_) goto LAB_1411ec229;
     }
 LAB_1411ec1dd:
     bVar7 = true;
@@ -1835,35 +1840,35 @@ LAB_1411ec1dd:
 /* WARNING: Enum "AINavLayer": Some values do not have unique names */
 
 bool __thiscall
-AICommonInterface::FindSafePosOutsideBadplace(AICommonInterface *this,float param_1,vec3_t *param_2)
+AICommonInterface::FindSafePosOutsideBadplace(AICommonInterface *this,float safeDist,vec3_t *outPos)
 
 {
-  nav_space_s *pnVar1;
-  gentity_s *pgVar2;
-  undefined1 auVar3 [16];
+  nav_space_s *pSpace;
+  gentity_s *pgVar1;
+  undefined1 auVar2 [16];
+  undefined4 uVar3;
   undefined4 uVar4;
   undefined4 uVar5;
   undefined4 uVar6;
   undefined4 uVar7;
-  undefined4 uVar8;
-  undefined1 uVar9;
-  undefined3 uVar11;
-  char cVar12;
-  bool bVar13;
-  AINavLayer AVar14;
-  uint uVar15;
-  int iVar16;
+  undefined1 uVar8;
+  undefined3 uVar10;
+  char cVar11;
+  bool bVar12;
+  AINavLayer layer;
+  uint uVar13;
+  int iVar14;
   AINavigator2D *this_00;
-  PathSpec *pPVar17;
-  AreaHandle *pAVar18;
-  nav_repulsor_s *pnVar19;
+  PathSpec *pPVar15;
+  AreaHandle *rhs;
+  nav_repulsor_s *pRepulsor;
+  float fVar16;
+  float fVar17;
+  float fVar18;
+  float fVar19;
   float fVar20;
-  float fVar21;
-  float fVar22;
+  undefined1 auVar21 [16];
   float fVar23;
-  float fVar24;
-  undefined1 auVar25 [16];
-  float fVar27;
   undefined1 auStackY_268 [32];
   AreaHandle local_220;
   AreaHandle local_210;
@@ -1876,8 +1881,8 @@ AICommonInterface::FindSafePosOutsideBadplace(AICommonInterface *this,float para
   vec3_t local_128 [4];
   AreaHandle local_f0;
   ulonglong local_d8;
-  undefined4 uVar10;
-  undefined1 auVar26 [64];
+  undefined4 uVar9;
+  undefined1 auVar22 [64];
   
   local_200 = 0xfffffffffffffffe;
   local_d8 = __security_cookie ^ (ulonglong)auStackY_268;
@@ -1887,20 +1892,20 @@ AICommonInterface::FindSafePosOutsideBadplace(AICommonInterface *this,float para
   local_1c8.m_areaPenaltyFlags = 0xffffffff;
   local_1c8.m_linkUsageFlags = 0xffffffff;
   local_1c8._20_4_ = local_1c8._20_4_ & 0xffffff00;
-  fVar22 = 0.0;
+  fVar18 = 0.0;
   local_1c8.m_pathSharingPenalty = 0.0;
   local_1c8.m_maxPathSharingPenalty = 0.0;
   local_1c8._32_8_ = local_1c8._32_8_ & 0xffffffff00000000;
   bfx::PenaltyTable::PenaltyTable(&local_1c8.m_penaltyTable);
   local_1c8.m_snapMode = SNAP_CLOSEST;
-  AVar14 = Nav_GetLayer(this->m_pAI->pNavigator);
+  layer = Nav_GetLayer(this->m_pAI->pNavigator);
   if (this->m_pAI->pNavigator == (AINavigator *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x36b,
                        ASSERT_TYPE_ASSERT,"( m_pAI->pNavigator )","%s");
   }
-  pnVar1 = this->m_pAI->pNavigator->m_pSpace;
-  if (pnVar1 == (nav_space_s *)0x0) {
+  pSpace = this->m_pAI->pNavigator->m_pSpace;
+  if (pSpace == (nav_space_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai_badplace.cpp",0x36d,
                        ASSERT_TYPE_ASSERT,"( pSpace )","%s");
@@ -1913,127 +1918,127 @@ AICommonInterface::FindSafePosOutsideBadplace(AICommonInterface *this,float para
                        "%s\n\tAI_FindSafePosOutsideBadplace called on a 3d AI.  This only supports 2d AI."
                       );
   }
-  pPVar17 = AINavigator2D::GetPathSpec(this_00);
-  uVar4 = pPVar17->m_obstacleMode;
-  uVar5 = pPVar17->m_obstacleBlockageFlags;
-  uVar6 = pPVar17->m_areaUsageFlags;
-  uVar7 = pPVar17->m_areaPenaltyFlags;
-  uVar8 = pPVar17->m_linkUsageFlags;
-  uVar9 = pPVar17->m_usePathSharingPenalty;
-  uVar11 = *(undefined3 *)&pPVar17->field_0x15;
-  uVar10 = CONCAT31(uVar11,uVar9);
-  local_1c8.m_pathSharingPenalty = pPVar17->m_pathSharingPenalty;
-  local_1c8.m_maxPathSharingPenalty = pPVar17->m_maxPathSharingPenalty;
-  local_1c8.m_maxSearchDist = pPVar17->m_maxSearchDist;
-  local_1c8.m_penaltyTable.m_mode = (pPVar17->m_penaltyTable).m_mode;
+  pPVar15 = AINavigator2D::GetPathSpec(this_00);
+  uVar3 = pPVar15->m_obstacleMode;
+  uVar4 = pPVar15->m_obstacleBlockageFlags;
+  uVar5 = pPVar15->m_areaUsageFlags;
+  uVar6 = pPVar15->m_areaPenaltyFlags;
+  uVar7 = pPVar15->m_linkUsageFlags;
+  uVar8 = pPVar15->m_usePathSharingPenalty;
+  uVar10 = *(undefined3 *)&pPVar15->field_0x15;
+  uVar9 = CONCAT31(uVar10,uVar8);
+  local_1c8.m_pathSharingPenalty = pPVar15->m_pathSharingPenalty;
+  local_1c8.m_maxPathSharingPenalty = pPVar15->m_maxPathSharingPenalty;
+  local_1c8.m_maxSearchDist = pPVar15->m_maxSearchDist;
+  local_1c8.m_penaltyTable.m_mode = (pPVar15->m_penaltyTable).m_mode;
   local_1c8.m_penaltyTable.m_perFlagPenalties._0_8_ =
-       *(undefined8 *)(pPVar17->m_penaltyTable).m_perFlagPenalties;
+       *(undefined8 *)(pPVar15->m_penaltyTable).m_perFlagPenalties;
   local_1c8.m_penaltyTable.m_perFlagPenalties._8_8_ =
-       *(undefined8 *)((pPVar17->m_penaltyTable).m_perFlagPenalties + 8);
+       *(undefined8 *)((pPVar15->m_penaltyTable).m_perFlagPenalties + 8);
   local_1c8.m_penaltyTable.m_perFlagPenalties._16_8_ =
-       *(undefined8 *)((pPVar17->m_penaltyTable).m_perFlagPenalties + 0x10);
+       *(undefined8 *)((pPVar15->m_penaltyTable).m_perFlagPenalties + 0x10);
   local_1c8.m_penaltyTable.m_perFlagPenalties._24_8_ =
-       *(undefined8 *)((pPVar17->m_penaltyTable).m_perFlagPenalties + 0x18);
-  local_1c8._72_8_ = *(undefined8 *)&(pPVar17->m_penaltyTable).m_fixedPointDenominator;
-  local_1c8.m_obstacleMode = uVar4;
-  local_1c8.m_obstacleBlockageFlags = uVar5;
-  local_1c8.m_areaUsageFlags = uVar6;
-  local_1c8.m_areaPenaltyFlags = uVar7;
-  local_1c8.m_linkUsageFlags = uVar8;
-  local_1c8._20_4_ = uVar10;
+       *(undefined8 *)((pPVar15->m_penaltyTable).m_perFlagPenalties + 0x18);
+  local_1c8._72_8_ = *(undefined8 *)&(pPVar15->m_penaltyTable).m_fixedPointDenominator;
+  local_1c8.m_obstacleMode = uVar3;
+  local_1c8.m_obstacleBlockageFlags = uVar4;
+  local_1c8.m_areaUsageFlags = uVar5;
+  local_1c8.m_areaPenaltyFlags = uVar6;
+  local_1c8.m_linkUsageFlags = uVar7;
+  local_1c8._20_4_ = uVar9;
   bfx::AreaHandle::AreaHandle(&local_210);
-  Nav_GetSpaceUp(pnVar1,&local_1d8);
-  cVar12 = (**(code **)(this->m_pAI->pNavigator->_padding_ + 0x230))();
-  if (cVar12 == '\0') {
-    pnVar19 = Nav_GetFirstRepulsor();
-    if (pnVar19 != (nav_repulsor_s *)0x0) {
-      uVar15 = 0x7fffffff;
-      fVar21 = 80.0;
+  Nav_GetSpaceUp(pSpace,&local_1d8);
+  cVar11 = (**(code **)(this->m_pAI->pNavigator->_padding_ + 0x230))();
+  if (cVar11 == '\0') {
+    pRepulsor = Nav_GetFirstRepulsor();
+    if (pRepulsor != (nav_repulsor_s *)0x0) {
+      uVar13 = 0x7fffffff;
+      fVar17 = 80.0;
       do {
-        if (((pnVar19->bBadplace != false) &&
-            (pgVar2 = this->m_pAI->ent,
-            (float)((uint)((pnVar19->origin).v[2] - (pgVar2->r).currentOrigin.v[2]) & uVar15) <=
-            fVar21)) &&
-           (fVar24 = (pgVar2->r).currentOrigin.v[0] - (pnVar19->origin).v[0],
-           fVar27 = (pgVar2->r).currentOrigin.v[1] - (pnVar19->origin).v[1],
-           fVar27 * fVar27 + fVar24 * fVar24 < pnVar19->radius * pnVar19->radius)) {
+        if (((pRepulsor->bBadplace != false) &&
+            (pgVar1 = this->m_pAI->ent,
+            (float)((uint)((pRepulsor->origin).v[2] - (pgVar1->r).currentOrigin.v[2]) & uVar13) <=
+            fVar17)) &&
+           (fVar20 = (pgVar1->r).currentOrigin.v[0] - (pRepulsor->origin).v[0],
+           fVar23 = (pgVar1->r).currentOrigin.v[1] - (pRepulsor->origin).v[1],
+           fVar23 * fVar23 + fVar20 * fVar20 < pRepulsor->radius * pRepulsor->radius)) {
           (**(code **)(*(longlong *)this_00 + 0x10))(this_00,&local_1f8);
-          fVar21 = local_1f8.v[0] - (pnVar19->origin).v[0];
-          fVar24 = local_1f8.v[1] - (pnVar19->origin).v[1];
-          fVar27 = local_1f8.v[2] - (pnVar19->origin).v[2];
-          auVar26 = ZEXT464(0x3f800000);
-          auVar25 = auVar26._0_16_;
-          if ((fVar21 == fVar22) && (fVar24 == fVar22)) {
-            fVar21 = G_flrand(-1.0,1.0);
-            fVar24 = auVar26._0_4_ - (float)((uint)fVar21 & uVar15);
-            fVar27 = fVar22;
-            iVar16 = G_irand(0,1);
-            auVar25 = auVar26._0_16_;
-            if (iVar16 == 0) {
-              fVar24 = -fVar24;
+          fVar17 = local_1f8.v[0] - (pRepulsor->origin).v[0];
+          fVar20 = local_1f8.v[1] - (pRepulsor->origin).v[1];
+          fVar23 = local_1f8.v[2] - (pRepulsor->origin).v[2];
+          auVar22 = ZEXT464(0x3f800000);
+          auVar21 = auVar22._0_16_;
+          if ((fVar17 == fVar18) && (fVar20 == fVar18)) {
+            fVar17 = G_flrand(-1.0,1.0);
+            fVar20 = auVar22._0_4_ - (float)((uint)fVar17 & uVar13);
+            fVar23 = fVar18;
+            iVar14 = G_irand(0,1);
+            auVar21 = auVar22._0_16_;
+            if (iVar14 == 0) {
+              fVar20 = -fVar20;
             }
           }
-          fVar22 = SQRT(fVar21 * fVar21 + fVar24 * fVar24 + fVar27 * fVar27);
-          auVar3 = vcmpss_avx(ZEXT416((uint)fVar22),ZEXT416(0x80000000),2);
-          auVar3 = vblendvps_avx(ZEXT416((uint)fVar22),auVar25,auVar3);
-          fVar23 = auVar25._0_4_ / auVar3._0_4_;
-          fVar22 = (pnVar19->radius - fVar22) + param_1;
-          local_1e8.v[0] = fVar21 * fVar23 * fVar22 + local_1f8.v[0];
-          local_1e8.v[1] = fVar24 * fVar23 * fVar22 + local_1f8.v[1];
-          local_1e8.v[2] = fVar27 * fVar23 * fVar22 + local_1f8.v[2];
+          fVar18 = SQRT(fVar17 * fVar17 + fVar20 * fVar20 + fVar23 * fVar23);
+          auVar2 = vcmpss_avx(ZEXT416((uint)fVar18),ZEXT416(0x80000000),2);
+          auVar2 = vblendvps_avx(ZEXT416((uint)fVar18),auVar21,auVar2);
+          fVar19 = auVar21._0_4_ / auVar2._0_4_;
+          fVar18 = (pRepulsor->radius - fVar18) + safeDist;
+          local_1e8.v[0] = fVar17 * fVar19 * fVar18 + local_1f8.v[0];
+          local_1e8.v[1] = fVar20 * fVar19 * fVar18 + local_1f8.v[1];
+          local_1e8.v[2] = fVar23 * fVar19 * fVar18 + local_1f8.v[2];
           Nav_GetClosestVerticalPos
-                    (&local_1e8,&local_1d8,AVar14,&pnVar1->hSpace,&local_1c8,param_2,
-                     (AreaHandle *)0x0);
-          bVar13 = true;
+                    (&local_1e8,&local_1d8,layer,&pSpace->hSpace,&local_1c8,outPos,(AreaHandle *)0x0
+                    );
+          bVar12 = true;
           goto LAB_1411ebafc;
         }
-        pnVar19 = Nav_GetNextRepulsor(pnVar19);
-      } while (pnVar19 != (nav_repulsor_s *)0x0);
+        pRepulsor = Nav_GetNextRepulsor(pRepulsor);
+      } while (pRepulsor != (nav_repulsor_s *)0x0);
     }
   }
   else {
-    bVar13 = Nav_GetClosestVerticalPos
-                       (&(this->m_pAI->ent->r).currentOrigin,&local_1d8,AVar14,&pnVar1->hSpace,
+    bVar12 = Nav_GetClosestVerticalPos
+                       (&(this->m_pAI->ent->r).currentOrigin,&local_1d8,layer,&pSpace->hSpace,
                         &local_1c8,&local_1f8,&local_210);
-    if (bVar13) {
+    if (bVar12) {
       local_178.m_obstacleMode = BLOCKED_IF_ANY_MATCH;
       local_178.m_obstacleBlockageFlags = 0xffffffff;
       local_178.m_areaUsageFlags = 0xffffffff;
       local_178.m_areaPenaltyFlags = 0xffffffff;
       local_178.m_linkUsageFlags = 0xffffffff;
       local_178.m_usePathSharingPenalty = false;
-      local_178.m_pathSharingPenalty = fVar22;
-      local_178.m_maxPathSharingPenalty = fVar22;
-      local_178.m_maxSearchDist = fVar22;
+      local_178.m_pathSharingPenalty = fVar18;
+      local_178.m_maxPathSharingPenalty = fVar18;
+      local_178.m_maxSearchDist = fVar18;
       bfx::PenaltyTable::PenaltyTable(&local_178.m_penaltyTable);
       local_178.m_snapMode = SNAP_CLOSEST;
       local_178.m_obstacleBlockageFlags = 1;
-      pAVar18 = AINavigator2D::GetCurArea(this_00);
-      bfx::AreaHandle::AreaHandle(&local_220,pAVar18);
-      uVar15 = bfx::AreaHandle::GetObstacleBlockageFlags(&local_220);
-      if (((uVar15 & 1) != 0) ||
-         (bVar13 = bfx::IsAreaReachableFromArea(&local_220,&local_210,&local_178), bVar13)) {
+      rhs = AINavigator2D::GetCurArea(this_00);
+      bfx::AreaHandle::AreaHandle(&local_220,rhs);
+      uVar13 = bfx::AreaHandle::GetObstacleBlockageFlags(&local_220);
+      if (((uVar13 & 1) != 0) ||
+         (bVar12 = bfx::IsAreaReachableFromArea(&local_220,&local_210,&local_178), bVar12)) {
         bfx::AreaHandle::AreaHandle(&local_f0);
-        pgVar2 = this->m_pAI->ent;
-        fVar22 = (pgVar2->r).currentOrigin.v[0];
-        fVar24 = local_1f8.v[0] - fVar22;
-        fVar27 = local_1f8.v[1] - (pgVar2->r).currentOrigin.v[1];
-        fVar23 = local_1f8.v[2] - (pgVar2->r).currentOrigin.v[2];
-        fVar21 = SQRT(fVar27 * fVar27 + fVar24 * fVar24 + fVar23 * fVar23);
-        auVar25 = vcmpss_avx(ZEXT416((uint)fVar21),ZEXT416(0x80000000),2);
-        auVar25 = vblendvps_avx(ZEXT416((uint)fVar21),SUB6416(ZEXT464(0x3f800000),0),auVar25);
-        fVar20 = 1.0 / auVar25._0_4_;
-        bVar13 = 0.001 <= fVar21;
-        if (bVar13) {
-          fVar21 = fVar21 + param_1;
-          local_1e8.v[0] = fVar21 * fVar24 * fVar20 + fVar22;
-          local_1e8.v[1] = fVar27 * fVar20 * fVar21 + (pgVar2->r).currentOrigin.v[1];
-          local_1e8.v[2] = fVar21 * fVar23 * fVar20 + (pgVar2->r).currentOrigin.v[2];
+        pgVar1 = this->m_pAI->ent;
+        fVar18 = (pgVar1->r).currentOrigin.v[0];
+        fVar20 = local_1f8.v[0] - fVar18;
+        fVar23 = local_1f8.v[1] - (pgVar1->r).currentOrigin.v[1];
+        fVar19 = local_1f8.v[2] - (pgVar1->r).currentOrigin.v[2];
+        fVar17 = SQRT(fVar23 * fVar23 + fVar20 * fVar20 + fVar19 * fVar19);
+        auVar21 = vcmpss_avx(ZEXT416((uint)fVar17),ZEXT416(0x80000000),2);
+        auVar21 = vblendvps_avx(ZEXT416((uint)fVar17),SUB6416(ZEXT464(0x3f800000),0),auVar21);
+        fVar16 = 1.0 / auVar21._0_4_;
+        bVar12 = 0.001 <= fVar17;
+        if (bVar12) {
+          fVar17 = fVar17 + safeDist;
+          local_1e8.v[0] = fVar17 * fVar20 * fVar16 + fVar18;
+          local_1e8.v[1] = fVar23 * fVar16 * fVar17 + (pgVar1->r).currentOrigin.v[1];
+          local_1e8.v[2] = fVar17 * fVar19 * fVar16 + (pgVar1->r).currentOrigin.v[2];
           Nav_Trace(&local_1f8,&local_210,&local_1e8,&local_1c8,
                     (nav_probe_results_s *)&local_128[0]._s_1);
-          param_2->v[0] = (float)local_128[0]._0_4_;
-          param_2->v[1] = (float)local_128[0]._4_4_;
-          param_2->v[2] = (float)local_128[0]._8_4_;
+          outPos->v[0] = (float)local_128[0]._0_4_;
+          outPos->v[1] = (float)local_128[0]._4_4_;
+          outPos->v[2] = (float)local_128[0]._8_4_;
         }
         bfx::AreaHandle::~AreaHandle(&local_f0);
         bfx::AreaHandle::~AreaHandle(&local_220);
@@ -2042,10 +2047,10 @@ AICommonInterface::FindSafePosOutsideBadplace(AICommonInterface *this,float para
       bfx::AreaHandle::~AreaHandle(&local_220);
     }
   }
-  bVar13 = false;
+  bVar12 = false;
 LAB_1411ebafc:
   bfx::AreaHandle::~AreaHandle(&local_210);
-  return bVar13;
+  return bVar12;
 }
 
 
@@ -2054,8 +2059,8 @@ LAB_1411ebafc:
 void __cdecl
 std::
 _Pop_heap_hole_by_index<pathsort_s_*,pathsort_s,bool_(__cdecl*)(pathsort_s_const_&,pathsort_s_const_&)>
-          (pathsort_s *param_1,long64 param_2,long64 param_3,pathsort_s *param_4,
-          _func___cdecl_bool_pathsort_s_ptr_pathsort_s_ptr *param_5)
+          (pathsort_s *_First,long64 _Hole,long64 _Bottom,pathsort_s *_Val,
+          _func___cdecl_bool_pathsort_s_ptr_pathsort_s_ptr *_Pred)
 
 {
   pathsort_s *ppVar1;
@@ -2067,50 +2072,50 @@ _Pop_heap_hole_by_index<pathsort_s_*,pathsort_s,bool_(__cdecl*)(pathsort_s_const
   pathsort_s *ppVar7;
   longlong lVar8;
   
-  lVar6 = param_3 + -1 >> 1;
-  lVar2 = param_2;
+  lVar6 = _Bottom + -1 >> 1;
+  lVar2 = _Hole;
   while (lVar2 < lVar6) {
     lVar8 = lVar2 * 2 + 2;
-    bVar5 = (*param_5)(param_1 + lVar8,param_1 + lVar8 + -1);
+    bVar5 = (*_Pred)(_First + lVar8,_First + lVar8 + -1);
     if (bVar5) {
       lVar8 = lVar2 * 2 + 1;
     }
-    ppVar7 = param_1 + lVar8;
+    ppVar7 = _First + lVar8;
     fVar3 = ppVar7->metric;
     uVar4 = *(undefined4 *)&ppVar7->field_0xc;
-    ppVar1 = param_1 + lVar2;
+    ppVar1 = _First + lVar2;
     ppVar1->node = ppVar7->node;
     ppVar1->metric = fVar3;
     *(undefined4 *)&ppVar1->field_0xc = uVar4;
     lVar2 = lVar8;
   }
-  if ((lVar2 == lVar6) && ((param_3 & 1U) == 0)) {
-    ppVar1 = param_1 + param_3 + -1;
+  if ((lVar2 == lVar6) && ((_Bottom & 1U) == 0)) {
+    ppVar1 = _First + _Bottom + -1;
     fVar3 = ppVar1->metric;
     uVar4 = *(undefined4 *)&ppVar1->field_0xc;
-    ppVar7 = param_1 + lVar2;
+    ppVar7 = _First + lVar2;
     ppVar7->node = ppVar1->node;
     ppVar7->metric = fVar3;
     *(undefined4 *)&ppVar7->field_0xc = uVar4;
-    lVar2 = param_3 + -1;
+    lVar2 = _Bottom + -1;
   }
-  while (param_2 < lVar2) {
+  while (_Hole < lVar2) {
     lVar6 = lVar2 + -1 >> 1;
-    ppVar7 = param_1 + lVar6;
-    bVar5 = (*param_5)(ppVar7,param_4);
+    ppVar7 = _First + lVar6;
+    bVar5 = (*_Pred)(ppVar7,_Val);
     if (!bVar5) break;
     fVar3 = ppVar7->metric;
     uVar4 = *(undefined4 *)&ppVar7->field_0xc;
-    ppVar1 = param_1 + lVar2;
+    ppVar1 = _First + lVar2;
     ppVar1->node = ppVar7->node;
     ppVar1->metric = fVar3;
     *(undefined4 *)&ppVar1->field_0xc = uVar4;
     lVar2 = lVar6;
   }
-  fVar3 = param_4->metric;
-  uVar4 = *(undefined4 *)&param_4->field_0xc;
-  ppVar7 = param_1 + lVar2;
-  ppVar7->node = param_4->node;
+  fVar3 = _Val->metric;
+  uVar4 = *(undefined4 *)&_Val->field_0xc;
+  ppVar7 = _First + lVar2;
+  ppVar7->node = _Val->node;
   ppVar7->metric = fVar3;
   *(undefined4 *)&ppVar7->field_0xc = uVar4;
   return;
@@ -2121,8 +2126,8 @@ _Pop_heap_hole_by_index<pathsort_s_*,pathsort_s,bool_(__cdecl*)(pathsort_s_const
 
 void __cdecl
 std::_Med3_unchecked<pathsort_s_*,bool_(__cdecl*)(pathsort_s_const_&,pathsort_s_const_&)>
-          (pathsort_s *param_1,pathsort_s *param_2,pathsort_s *param_3,
-          _func___cdecl_bool_pathsort_s_ptr_pathsort_s_ptr *param_4)
+          (pathsort_s *_First,pathsort_s *_Mid,pathsort_s *_Last,
+          _func___cdecl_bool_pathsort_s_ptr_pathsort_s_ptr *_Pred)
 
 {
   pathnode_t *ppVar1;
@@ -2132,46 +2137,46 @@ std::_Med3_unchecked<pathsort_s_*,bool_(__cdecl*)(pathsort_s_const_&,pathsort_s_
   undefined4 uVar5;
   bool bVar6;
   
-  bVar6 = (*param_4)(param_2,param_1);
+  bVar6 = (*_Pred)(_Mid,_First);
   if (bVar6) {
-    fVar2 = param_1->metric;
-    uVar3 = *(undefined4 *)&param_1->field_0xc;
-    ppVar1 = param_2->node;
-    fVar4 = param_2->metric;
-    uVar5 = *(undefined4 *)&param_2->field_0xc;
-    param_2->node = param_1->node;
-    param_2->metric = fVar2;
-    *(undefined4 *)&param_2->field_0xc = uVar3;
-    param_1->node = ppVar1;
-    param_1->metric = fVar4;
-    *(undefined4 *)&param_1->field_0xc = uVar5;
+    fVar2 = _First->metric;
+    uVar3 = *(undefined4 *)&_First->field_0xc;
+    ppVar1 = _Mid->node;
+    fVar4 = _Mid->metric;
+    uVar5 = *(undefined4 *)&_Mid->field_0xc;
+    _Mid->node = _First->node;
+    _Mid->metric = fVar2;
+    *(undefined4 *)&_Mid->field_0xc = uVar3;
+    _First->node = ppVar1;
+    _First->metric = fVar4;
+    *(undefined4 *)&_First->field_0xc = uVar5;
   }
-  bVar6 = (*param_4)(param_3,param_2);
+  bVar6 = (*_Pred)(_Last,_Mid);
   if (bVar6) {
-    fVar2 = param_2->metric;
-    uVar3 = *(undefined4 *)&param_2->field_0xc;
-    ppVar1 = param_3->node;
-    fVar4 = param_3->metric;
-    uVar5 = *(undefined4 *)&param_3->field_0xc;
-    param_3->node = param_2->node;
-    param_3->metric = fVar2;
-    *(undefined4 *)&param_3->field_0xc = uVar3;
-    param_2->node = ppVar1;
-    param_2->metric = fVar4;
-    *(undefined4 *)&param_2->field_0xc = uVar5;
-    bVar6 = (*param_4)(param_2,param_1);
+    fVar2 = _Mid->metric;
+    uVar3 = *(undefined4 *)&_Mid->field_0xc;
+    ppVar1 = _Last->node;
+    fVar4 = _Last->metric;
+    uVar5 = *(undefined4 *)&_Last->field_0xc;
+    _Last->node = _Mid->node;
+    _Last->metric = fVar2;
+    *(undefined4 *)&_Last->field_0xc = uVar3;
+    _Mid->node = ppVar1;
+    _Mid->metric = fVar4;
+    *(undefined4 *)&_Mid->field_0xc = uVar5;
+    bVar6 = (*_Pred)(_Mid,_First);
     if (bVar6) {
-      fVar2 = param_1->metric;
-      uVar3 = *(undefined4 *)&param_1->field_0xc;
-      ppVar1 = param_2->node;
-      fVar4 = param_2->metric;
-      uVar5 = *(undefined4 *)&param_2->field_0xc;
-      param_2->node = param_1->node;
-      param_2->metric = fVar2;
-      *(undefined4 *)&param_2->field_0xc = uVar3;
-      param_1->node = ppVar1;
-      param_1->metric = fVar4;
-      *(undefined4 *)&param_1->field_0xc = uVar5;
+      fVar2 = _First->metric;
+      uVar3 = *(undefined4 *)&_First->field_0xc;
+      ppVar1 = _Mid->node;
+      fVar4 = _Mid->metric;
+      uVar5 = *(undefined4 *)&_Mid->field_0xc;
+      _Mid->node = _First->node;
+      _Mid->metric = fVar2;
+      *(undefined4 *)&_Mid->field_0xc = uVar3;
+      _First->node = ppVar1;
+      _First->metric = fVar4;
+      *(undefined4 *)&_First->field_0xc = uVar5;
     }
   }
   return;
@@ -2197,15 +2202,15 @@ _Partition_by_median_guess_unchecked<pathsort_s_*,bool_(__cdecl*)(pathsort_s_con
   pathsort_s *ppVar8;
   longlong lVar9;
   pathsort_s *ppVar10;
+  pathsort_s *_Mid;
   pathsort_s *ppVar11;
   pathsort_s *ppVar12;
   pathsort_s *ppVar13;
-  pathsort_s *ppVar14;
   
-  ppVar11 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 5);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 5);
   lVar9 = (longlong)param_2 + (-0x10 - (longlong)param_1) >> 4;
   if (lVar9 < 0x29) {
-    ppVar14 = param_2 + -1;
+    ppVar13 = param_2 + -1;
     ppVar8 = param_1;
   }
   else {
@@ -2213,160 +2218,160 @@ _Partition_by_median_guess_unchecked<pathsort_s_*,bool_(__cdecl*)(pathsort_s_con
     _Med3_unchecked<pathsort_s_*,bool_(__cdecl*)(pathsort_s_const_&,pathsort_s_const_&)>
               (param_1,param_1 + lVar9,param_1 + lVar9 * 2,param_3);
     _Med3_unchecked<pathsort_s_*,bool_(__cdecl*)(pathsort_s_const_&,pathsort_s_const_&)>
-              (ppVar11 + -lVar9,ppVar11,ppVar11 + lVar9,param_3);
-    ppVar14 = param_2 + (-1 - lVar9);
+              (_Mid + -lVar9,_Mid,_Mid + lVar9,param_3);
+    ppVar13 = param_2 + (-1 - lVar9);
     _Med3_unchecked<pathsort_s_*,bool_(__cdecl*)(pathsort_s_const_&,pathsort_s_const_&)>
-              (param_2 + lVar9 * -2 + -1,ppVar14,param_2 + -1,param_3);
+              (param_2 + lVar9 * -2 + -1,ppVar13,param_2 + -1,param_3);
     ppVar8 = param_1 + lVar9;
   }
   _Med3_unchecked<pathsort_s_*,bool_(__cdecl*)(pathsort_s_const_&,pathsort_s_const_&)>
-            (ppVar8,ppVar11,ppVar14,param_3);
-  ppVar14 = ppVar11;
-  while (ppVar8 = ppVar14, param_1 < ppVar8) {
-    ppVar14 = ppVar8 + -1;
-    bVar7 = (*param_3)(ppVar14,ppVar8);
-    if ((bVar7) || (bVar7 = (*param_3)(ppVar8,ppVar14), bVar7)) break;
+            (ppVar8,_Mid,ppVar13,param_3);
+  ppVar13 = _Mid;
+  while (ppVar8 = ppVar13, param_1 < ppVar8) {
+    ppVar13 = ppVar8 + -1;
+    bVar7 = (*param_3)(ppVar13,ppVar8);
+    if ((bVar7) || (bVar7 = (*param_3)(ppVar8,ppVar13), bVar7)) break;
   }
   do {
-    ppVar11 = ppVar11 + 1;
-    ppVar14 = ppVar11;
-    ppVar12 = ppVar8;
-    if (param_2 <= ppVar11) break;
-    bVar7 = (*param_3)(ppVar11,ppVar8);
-    if ((bVar7) || (bVar7 = (*param_3)(ppVar8,ppVar11), bVar7)) break;
+    _Mid = _Mid + 1;
+    ppVar13 = _Mid;
+    ppVar11 = ppVar8;
+    if (param_2 <= _Mid) break;
+    bVar7 = (*param_3)(_Mid,ppVar8);
+    if ((bVar7) || (bVar7 = (*param_3)(ppVar8,_Mid), bVar7)) break;
   } while( true );
 joined_r0x0001411e93ec:
   ppVar2 = ppVar8;
-  if (param_2 <= ppVar11) {
+  if (param_2 <= _Mid) {
 joined_r0x0001411e942d:
     for (; param_1 < ppVar2; ppVar2 = ppVar2 + -1) {
       ppVar10 = ppVar8 + -1;
-      bVar7 = (*param_3)(ppVar10,ppVar12);
-      ppVar13 = ppVar12;
+      bVar7 = (*param_3)(ppVar10,ppVar11);
+      ppVar12 = ppVar11;
       if (!bVar7) {
-        bVar7 = (*param_3)(ppVar12,ppVar10);
+        bVar7 = (*param_3)(ppVar11,ppVar10);
         if (bVar7) break;
-        ppVar13 = ppVar12 + -1;
-        if (ppVar13 != ppVar10) {
+        ppVar12 = ppVar11 + -1;
+        if (ppVar12 != ppVar10) {
           fVar3 = ppVar8[-1].metric;
           uVar4 = *(undefined4 *)&ppVar8[-1].field_0xc;
-          ppVar1 = ppVar13->node;
-          fVar5 = ppVar12[-1].metric;
-          uVar6 = *(undefined4 *)&ppVar12[-1].field_0xc;
-          ppVar13->node = ppVar10->node;
-          ppVar12[-1].metric = fVar3;
-          *(undefined4 *)&ppVar12[-1].field_0xc = uVar4;
+          ppVar1 = ppVar12->node;
+          fVar5 = ppVar11[-1].metric;
+          uVar6 = *(undefined4 *)&ppVar11[-1].field_0xc;
+          ppVar12->node = ppVar10->node;
+          ppVar11[-1].metric = fVar3;
+          *(undefined4 *)&ppVar11[-1].field_0xc = uVar4;
           ppVar10->node = ppVar1;
           ppVar8[-1].metric = fVar5;
           *(undefined4 *)&ppVar8[-1].field_0xc = uVar6;
         }
       }
       ppVar8 = ppVar10;
-      ppVar12 = ppVar13;
+      ppVar11 = ppVar12;
     }
     if (ppVar2 == param_1) {
-      if (ppVar11 == param_2) {
-        __return_storage_ptr__->first = ppVar12;
-        __return_storage_ptr__->second = ppVar14;
+      if (_Mid == param_2) {
+        __return_storage_ptr__->first = ppVar11;
+        __return_storage_ptr__->second = ppVar13;
         return __return_storage_ptr__;
       }
-      if (ppVar14 != ppVar11) {
-        fVar3 = ppVar14->metric;
-        uVar4 = *(undefined4 *)&ppVar14->field_0xc;
-        ppVar1 = ppVar12->node;
-        fVar5 = ppVar12->metric;
-        uVar6 = *(undefined4 *)&ppVar12->field_0xc;
-        ppVar12->node = ppVar14->node;
-        ppVar12->metric = fVar3;
-        *(undefined4 *)&ppVar12->field_0xc = uVar4;
-        ppVar14->node = ppVar1;
-        ppVar14->metric = fVar5;
-        *(undefined4 *)&ppVar14->field_0xc = uVar6;
-      }
-      fVar3 = ppVar11->metric;
-      uVar4 = *(undefined4 *)&ppVar11->field_0xc;
-      ppVar1 = ppVar12->node;
-      fVar5 = ppVar12->metric;
-      uVar6 = *(undefined4 *)&ppVar12->field_0xc;
-      ppVar12->node = ppVar11->node;
-      ppVar12->metric = fVar3;
-      *(undefined4 *)&ppVar12->field_0xc = uVar4;
-      ppVar11->node = ppVar1;
-      ppVar11->metric = fVar5;
-      *(undefined4 *)&ppVar11->field_0xc = uVar6;
-      ppVar11 = ppVar11 + 1;
-      ppVar14 = ppVar14 + 1;
-      ppVar8 = ppVar2;
-      ppVar12 = ppVar12 + 1;
-    }
-    else {
-      ppVar8 = ppVar2 + -1;
-      if (ppVar11 == param_2) {
-        ppVar13 = ppVar12 + -1;
-        if (ppVar8 != ppVar13) {
-          fVar3 = ppVar12[-1].metric;
-          uVar4 = *(undefined4 *)&ppVar12[-1].field_0xc;
-          ppVar1 = ppVar8->node;
-          fVar5 = ppVar2[-1].metric;
-          uVar6 = *(undefined4 *)&ppVar2[-1].field_0xc;
-          ppVar8->node = ppVar13->node;
-          ppVar2[-1].metric = fVar3;
-          *(undefined4 *)&ppVar2[-1].field_0xc = uVar4;
-          ppVar13->node = ppVar1;
-          ppVar12[-1].metric = fVar5;
-          *(undefined4 *)&ppVar12[-1].field_0xc = uVar6;
-        }
-        fVar3 = ppVar14[-1].metric;
-        uVar4 = *(undefined4 *)&ppVar14[-1].field_0xc;
-        ppVar1 = ppVar13->node;
-        fVar5 = ppVar12[-1].metric;
-        uVar6 = *(undefined4 *)&ppVar12[-1].field_0xc;
-        ppVar13->node = ppVar14[-1].node;
-        ppVar12[-1].metric = fVar3;
-        *(undefined4 *)&ppVar12[-1].field_0xc = uVar4;
-        ppVar14[-1].node = ppVar1;
-        ppVar14[-1].metric = fVar5;
-        *(undefined4 *)&ppVar14[-1].field_0xc = uVar6;
-        ppVar14 = ppVar14 + -1;
-        ppVar12 = ppVar13;
-      }
-      else {
+      if (ppVar13 != _Mid) {
+        fVar3 = ppVar13->metric;
+        uVar4 = *(undefined4 *)&ppVar13->field_0xc;
         ppVar1 = ppVar11->node;
         fVar5 = ppVar11->metric;
         uVar6 = *(undefined4 *)&ppVar11->field_0xc;
-        fVar3 = ppVar2[-1].metric;
-        uVar4 = *(undefined4 *)&ppVar2[-1].field_0xc;
-        ppVar11->node = ppVar8->node;
+        ppVar11->node = ppVar13->node;
         ppVar11->metric = fVar3;
         *(undefined4 *)&ppVar11->field_0xc = uVar4;
+        ppVar13->node = ppVar1;
+        ppVar13->metric = fVar5;
+        *(undefined4 *)&ppVar13->field_0xc = uVar6;
+      }
+      fVar3 = _Mid->metric;
+      uVar4 = *(undefined4 *)&_Mid->field_0xc;
+      ppVar1 = ppVar11->node;
+      fVar5 = ppVar11->metric;
+      uVar6 = *(undefined4 *)&ppVar11->field_0xc;
+      ppVar11->node = _Mid->node;
+      ppVar11->metric = fVar3;
+      *(undefined4 *)&ppVar11->field_0xc = uVar4;
+      _Mid->node = ppVar1;
+      _Mid->metric = fVar5;
+      *(undefined4 *)&_Mid->field_0xc = uVar6;
+      _Mid = _Mid + 1;
+      ppVar13 = ppVar13 + 1;
+      ppVar8 = ppVar2;
+      ppVar11 = ppVar11 + 1;
+    }
+    else {
+      ppVar8 = ppVar2 + -1;
+      if (_Mid == param_2) {
+        ppVar12 = ppVar11 + -1;
+        if (ppVar8 != ppVar12) {
+          fVar3 = ppVar11[-1].metric;
+          uVar4 = *(undefined4 *)&ppVar11[-1].field_0xc;
+          ppVar1 = ppVar8->node;
+          fVar5 = ppVar2[-1].metric;
+          uVar6 = *(undefined4 *)&ppVar2[-1].field_0xc;
+          ppVar8->node = ppVar12->node;
+          ppVar2[-1].metric = fVar3;
+          *(undefined4 *)&ppVar2[-1].field_0xc = uVar4;
+          ppVar12->node = ppVar1;
+          ppVar11[-1].metric = fVar5;
+          *(undefined4 *)&ppVar11[-1].field_0xc = uVar6;
+        }
+        fVar3 = ppVar13[-1].metric;
+        uVar4 = *(undefined4 *)&ppVar13[-1].field_0xc;
+        ppVar1 = ppVar12->node;
+        fVar5 = ppVar11[-1].metric;
+        uVar6 = *(undefined4 *)&ppVar11[-1].field_0xc;
+        ppVar12->node = ppVar13[-1].node;
+        ppVar11[-1].metric = fVar3;
+        *(undefined4 *)&ppVar11[-1].field_0xc = uVar4;
+        ppVar13[-1].node = ppVar1;
+        ppVar13[-1].metric = fVar5;
+        *(undefined4 *)&ppVar13[-1].field_0xc = uVar6;
+        ppVar13 = ppVar13 + -1;
+        ppVar11 = ppVar12;
+      }
+      else {
+        ppVar1 = _Mid->node;
+        fVar5 = _Mid->metric;
+        uVar6 = *(undefined4 *)&_Mid->field_0xc;
+        fVar3 = ppVar2[-1].metric;
+        uVar4 = *(undefined4 *)&ppVar2[-1].field_0xc;
+        _Mid->node = ppVar8->node;
+        _Mid->metric = fVar3;
+        *(undefined4 *)&_Mid->field_0xc = uVar4;
         ppVar8->node = ppVar1;
         ppVar2[-1].metric = fVar5;
         *(undefined4 *)&ppVar2[-1].field_0xc = uVar6;
-        ppVar11 = ppVar11 + 1;
+        _Mid = _Mid + 1;
       }
     }
     goto joined_r0x0001411e93ec;
   }
-  bVar7 = (*param_3)(ppVar12,ppVar11);
+  bVar7 = (*param_3)(ppVar11,_Mid);
   if (!bVar7) {
-    bVar7 = (*param_3)(ppVar11,ppVar12);
+    bVar7 = (*param_3)(_Mid,ppVar11);
     if (bVar7) goto joined_r0x0001411e942d;
-    if (ppVar14 != ppVar11) {
-      fVar3 = ppVar11->metric;
-      uVar4 = *(undefined4 *)&ppVar11->field_0xc;
-      ppVar1 = ppVar14->node;
-      fVar5 = ppVar14->metric;
-      uVar6 = *(undefined4 *)&ppVar14->field_0xc;
-      ppVar14->node = ppVar11->node;
-      ppVar14->metric = fVar3;
-      *(undefined4 *)&ppVar14->field_0xc = uVar4;
-      ppVar11->node = ppVar1;
-      ppVar11->metric = fVar5;
-      *(undefined4 *)&ppVar11->field_0xc = uVar6;
+    if (ppVar13 != _Mid) {
+      fVar3 = _Mid->metric;
+      uVar4 = *(undefined4 *)&_Mid->field_0xc;
+      ppVar1 = ppVar13->node;
+      fVar5 = ppVar13->metric;
+      uVar6 = *(undefined4 *)&ppVar13->field_0xc;
+      ppVar13->node = _Mid->node;
+      ppVar13->metric = fVar3;
+      *(undefined4 *)&ppVar13->field_0xc = uVar4;
+      _Mid->node = ppVar1;
+      _Mid->metric = fVar5;
+      *(undefined4 *)&_Mid->field_0xc = uVar6;
     }
-    ppVar14 = ppVar14 + 1;
+    ppVar13 = ppVar13 + 1;
   }
-  ppVar11 = ppVar11 + 1;
+  _Mid = _Mid + 1;
   goto joined_r0x0001411e93ec;
 }
 
@@ -2375,8 +2380,8 @@ joined_r0x0001411e942d:
 
 void __cdecl
 std::_Sort_unchecked<pathsort_s_*,bool_(__cdecl*)(pathsort_s_const_&,pathsort_s_const_&)>
-          (pathsort_s *param_1,pathsort_s *param_2,long64 param_3,
-          _func___cdecl_bool_pathsort_s_ptr_pathsort_s_ptr *param_4)
+          (pathsort_s *_First,pathsort_s *_Last,long64 _Ideal,
+          _func___cdecl_bool_pathsort_s_ptr_pathsort_s_ptr *_Pred)
 
 {
   pathsort_s *ppVar1;
@@ -2395,25 +2400,25 @@ std::_Sort_unchecked<pathsort_s_*,bool_(__cdecl*)(pathsort_s_const_&,pathsort_s_
   pathsort_s *local_res10;
   pair<pathsort_s_*,pathsort_s_*> local_48;
   
-  lVar6 = (longlong)param_2 - (longlong)param_1;
-  local_res10 = param_2;
+  lVar6 = (longlong)_Last - (longlong)_First;
+  local_res10 = _Last;
   do {
     lVar6 = lVar6 >> 4;
     if (lVar6 < 0x21) {
 LAB_1411e97e5:
-      if ((1 < lVar6) && (ppVar7 = param_1, ppVar13 = param_1, param_1 != param_2)) {
-        while (ppVar1 = ppVar13 + 1, ppVar1 != param_2) {
+      if ((1 < lVar6) && (ppVar7 = _First, ppVar13 = _First, _First != _Last)) {
+        while (ppVar1 = ppVar13 + 1, ppVar1 != _Last) {
           local_48.first = (pathsort_s *)ppVar1->node;
           local_48.second = *(pathsort_s **)&ppVar13[1].metric;
-          bVar5 = (*param_4)((pathsort_s *)&local_48,param_1);
+          bVar5 = (*_Pred)((pathsort_s *)&local_48,_First);
           if (bVar5) {
-            memmove((void *)((longlong)ppVar7 + (0x20 - ((longlong)ppVar1 - (longlong)param_1))),
-                    param_1,(longlong)ppVar1 - (longlong)param_1);
-            param_1->node = (pathnode_t *)local_48.first;
-            *(pathsort_s **)&param_1->metric = local_48.second;
+            memmove((void *)((longlong)ppVar7 + (0x20 - ((longlong)ppVar1 - (longlong)_First))),
+                    _First,(longlong)ppVar1 - (longlong)_First);
+            _First->node = (pathnode_t *)local_48.first;
+            *(pathsort_s **)&_First->metric = local_48.second;
           }
           else {
-            bVar5 = (*param_4)((pathsort_s *)&local_48,ppVar7);
+            bVar5 = (*_Pred)((pathsort_s *)&local_48,ppVar7);
             ppVar13 = ppVar7;
             ppVar8 = ppVar1;
             ppVar9 = ppVar1;
@@ -2425,7 +2430,7 @@ LAB_1411e97e5:
                 ppVar8->node = ppVar9->node;
                 ppVar8->metric = fVar3;
                 *(undefined4 *)&ppVar8->field_0xc = uVar4;
-                bVar5 = (*param_4)((pathsort_s *)&local_48,ppVar9 + -1);
+                bVar5 = (*_Pred)((pathsort_s *)&local_48,ppVar9 + -1);
                 ppVar13 = ppVar9 + -1;
                 ppVar8 = ppVar9;
               } while (bVar5);
@@ -2439,13 +2444,13 @@ LAB_1411e97e5:
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar6) {
-        uVar11 = (longlong)param_2 - (longlong)param_1 >> 4;
-        lVar6 = (longlong)param_2 - (longlong)param_1 >> 5;
+        uVar11 = (longlong)_Last - (longlong)_First >> 4;
+        lVar6 = (longlong)_Last - (longlong)_First >> 5;
         if (0 < lVar6) {
           lVar12 = (longlong)(uVar11 - 1) >> 1;
-          ppVar7 = param_1 + lVar6;
+          ppVar7 = _First + lVar6;
           do {
             lVar6 = lVar6 + -1;
             local_48.first = (pathsort_s *)ppVar7[-1].node;
@@ -2453,24 +2458,24 @@ LAB_1411e97e5:
             lVar2 = lVar6;
             while (lVar2 < lVar12) {
               lVar10 = lVar2 * 2 + 2;
-              bVar5 = (*param_4)(param_1 + lVar2 * 2 + 2,param_1 + lVar2 * 2 + 2 + -1);
+              bVar5 = (*_Pred)(_First + lVar2 * 2 + 2,_First + lVar2 * 2 + 2 + -1);
               if (bVar5) {
                 lVar10 = lVar2 * 2 + 1;
               }
-              ppVar13 = param_1 + lVar10;
+              ppVar13 = _First + lVar10;
               fVar3 = ppVar13->metric;
               uVar4 = *(undefined4 *)&ppVar13->field_0xc;
-              ppVar1 = param_1 + lVar2;
+              ppVar1 = _First + lVar2;
               ppVar1->node = ppVar13->node;
               ppVar1->metric = fVar3;
               *(undefined4 *)&ppVar1->field_0xc = uVar4;
               lVar2 = lVar10;
             }
             if ((lVar2 == lVar12) && ((uVar11 & 1) == 0)) {
-              ppVar1 = param_1 + (uVar11 - 1);
+              ppVar1 = _First + (uVar11 - 1);
               fVar3 = ppVar1->metric;
               uVar4 = *(undefined4 *)&ppVar1->field_0xc;
-              ppVar13 = param_1 + lVar2;
+              ppVar13 = _First + lVar2;
               ppVar13->node = ppVar1->node;
               ppVar13->metric = fVar3;
               *(undefined4 *)&ppVar13->field_0xc = uVar4;
@@ -2478,66 +2483,66 @@ LAB_1411e97e5:
             }
             while (lVar6 < lVar2) {
               lVar10 = lVar2 + -1 >> 1;
-              ppVar13 = param_1 + lVar10;
-              bVar5 = (*param_4)(ppVar13,(pathsort_s *)&local_48);
+              ppVar13 = _First + lVar10;
+              bVar5 = (*_Pred)(ppVar13,(pathsort_s *)&local_48);
               if (!bVar5) break;
               fVar3 = ppVar13->metric;
               uVar4 = *(undefined4 *)&ppVar13->field_0xc;
-              ppVar1 = param_1 + lVar2;
+              ppVar1 = _First + lVar2;
               ppVar1->node = ppVar13->node;
               ppVar1->metric = fVar3;
               *(undefined4 *)&ppVar1->field_0xc = uVar4;
               lVar2 = lVar10;
             }
-            param_1[lVar2].node = (pathnode_t *)local_48.first;
-            *(pathsort_s **)&param_1[lVar2].metric = local_48.second;
-            param_2 = local_res10;
+            _First[lVar2].node = (pathnode_t *)local_48.first;
+            *(pathsort_s **)&_First[lVar2].metric = local_48.second;
+            _Last = local_res10;
             ppVar7 = ppVar7 + -1;
           } while (0 < lVar6);
         }
         if ((longlong)uVar11 < 2) {
           return;
         }
-        ppVar7 = param_2 + -1;
+        ppVar7 = _Last + -1;
         do {
           if (1 < (longlong)uVar11) {
             local_48.first = (pathsort_s *)ppVar7->node;
             local_48.second = *(pathsort_s **)&ppVar7->metric;
-            fVar3 = param_1->metric;
-            uVar4 = *(undefined4 *)&param_1->field_0xc;
-            ppVar7->node = param_1->node;
+            fVar3 = _First->metric;
+            uVar4 = *(undefined4 *)&_First->field_0xc;
+            ppVar7->node = _First->node;
             ppVar7->metric = fVar3;
             *(undefined4 *)&ppVar7->field_0xc = uVar4;
             _Pop_heap_hole_by_index<pathsort_s_*,pathsort_s,bool_(__cdecl*)(pathsort_s_const_&,pathsort_s_const_&)>
-                      (param_1,0,(longlong)ppVar7 - (longlong)param_1 >> 4,(pathsort_s *)&local_48,
-                       param_4);
+                      (_First,0,(longlong)ppVar7 - (longlong)_First >> 4,(pathsort_s *)&local_48,
+                       _Pred);
           }
           ppVar7 = ppVar7 + -1;
-          uVar11 = (longlong)ppVar7 + (0x10 - (longlong)param_1) >> 4;
+          uVar11 = (longlong)ppVar7 + (0x10 - (longlong)_First) >> 4;
         } while (1 < (longlong)uVar11);
         return;
       }
       goto LAB_1411e97e5;
     }
     _Partition_by_median_guess_unchecked<pathsort_s_*,bool_(__cdecl*)(pathsort_s_const_&,pathsort_s_const_&)>
-              (&local_48,param_1,param_2,param_4);
+              (&local_48,_First,_Last,_Pred);
     ppVar13 = local_48.second;
     ppVar7 = local_48.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_48.first - (longlong)param_1 & 0xfffffffffffffff0U) <
-        (longlong)((longlong)param_2 - (longlong)local_48.second & 0xfffffffffffffff0U)) {
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_48.first - (longlong)_First & 0xfffffffffffffff0U) <
+        (longlong)((longlong)_Last - (longlong)local_48.second & 0xfffffffffffffff0U)) {
       _Sort_unchecked<pathsort_s_*,bool_(__cdecl*)(pathsort_s_const_&,pathsort_s_const_&)>
-                (param_1,local_48.first,param_3,param_4);
-      param_1 = ppVar13;
-      ppVar7 = param_2;
+                (_First,local_48.first,_Ideal,_Pred);
+      _First = ppVar13;
+      ppVar7 = _Last;
     }
     else {
       _Sort_unchecked<pathsort_s_*,bool_(__cdecl*)(pathsort_s_const_&,pathsort_s_const_&)>
-                (local_48.second,param_2,param_3,param_4);
+                (local_48.second,_Last,_Ideal,_Pred);
       local_res10 = ppVar7;
     }
-    lVar6 = (longlong)ppVar7 - (longlong)param_1;
-    param_2 = ppVar7;
+    lVar6 = (longlong)ppVar7 - (longlong)_First;
+    _Last = ppVar7;
   } while( true );
 }
 

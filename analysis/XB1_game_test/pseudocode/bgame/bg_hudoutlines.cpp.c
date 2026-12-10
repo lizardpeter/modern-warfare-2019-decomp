@@ -8,19 +8,19 @@
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-entityState_t * __cdecl BG_GetEntityState(BgHandler *param_1,int param_2)
+entityState_t * __cdecl BG_GetEntityState(BgHandler *bgHandler,int entIndex)
 
 {
   char cVar1;
   centity_t *pcVar2;
   entityState_t *peVar3;
   
-  cVar1 = (**(code **)((longlong)*param_1 + 0x1b8))();
+  cVar1 = (**(code **)((longlong)*bgHandler + 0x1b8))();
   if (cVar1 == '\0') {
-    peVar3 = GHandler::GetEntityState((GHandler *)param_1,param_2);
+    peVar3 = GHandler::GetEntityState((GHandler *)bgHandler,entIndex);
     return peVar3;
   }
-  pcVar2 = CG_GetEntity(*(LocalClientNum_t *)(param_1 + 1),param_2);
+  pcVar2 = CG_GetEntity(*(LocalClientNum_t *)(bgHandler + 1),entIndex);
   if (pcVar2 != (centity_t *)0x0) {
     return &pcVar2->nextState;
   }
@@ -30,7 +30,7 @@ entityState_t * __cdecl BG_GetEntityState(BgHandler *param_1,int param_2)
 
 // 1402BE9B0  BG_HudOutline_Validate_Callback  (bgame/bg_hudoutlines.cpp:24)
 
-void __cdecl BG_HudOutline_Validate_Callback(uint param_1,char *param_2)
+void __cdecl BG_HudOutline_Validate_Callback(uint hudOutlineIndex,char *hudOutlineName)
 
 {
   byte bVar1;
@@ -40,12 +40,12 @@ void __cdecl BG_HudOutline_Validate_Callback(uint param_1,char *param_2)
   longlong lVar5;
   longlong lVar6;
   
-  if (param_2 == (char *)0x0) {
+  if (hudOutlineName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_hudoutlines.cpp",0x19,
                        ASSERT_TYPE_ASSERT,"(hudOutlineName)","%s");
   }
-  if (0x3e < param_1) {
+  if (0x3e < hudOutlineIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_hudoutlines.cpp",0x1a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( hudOutlineIndex ) < (unsigned)( ((1<<6)-1) )"
@@ -53,24 +53,24 @@ void __cdecl BG_HudOutline_Validate_Callback(uint param_1,char *param_2)
                        "hudOutlineIndex doesn\'t index INVALID_CARRYOBJECT_DEF\n\t%i not in [0, %i)"
                       );
   }
-  if (s_hudOutlineDefs[param_1] == (HudOutlineDef *)0x0) {
+  if (s_hudOutlineDefs[hudOutlineIndex] == (HudOutlineDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_hudoutlines.cpp",0x1c,
                        ASSERT_TYPE_ASSERT,"(s_hudOutlineDefs[hudOutlineIndex])","%s");
   }
-  if (s_hudOutlineDefs[param_1]->name != (char *)0x0) {
-    if (param_2 == (char *)0x0) {
+  if (s_hudOutlineDefs[hudOutlineIndex]->name != (char *)0x0) {
+    if (hudOutlineName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                          ASSERT_TYPE_SANITY,"( s1 )","%s");
     }
-    lVar5 = (longlong)s_hudOutlineDefs[param_1]->name - (longlong)param_2;
+    lVar5 = (longlong)s_hudOutlineDefs[hudOutlineIndex]->name - (longlong)hudOutlineName;
     lVar6 = 0x7fffffff;
     do {
-      bVar1 = param_2[lVar5];
+      bVar1 = hudOutlineName[lVar5];
       uVar4 = (uint)bVar1;
-      bVar2 = *param_2;
-      param_2 = param_2 + 1;
+      bVar2 = *hudOutlineName;
+      hudOutlineName = hudOutlineName + 1;
       if (lVar6 == 0) {
         return;
       }
@@ -119,24 +119,24 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1402BE680  BG_HudOutline_LoadCache_Callback  (bgame/bg_hudoutlines.cpp:35)
 
-void __cdecl BG_HudOutline_LoadCache_Callback(uint param_1,char *param_2)
+void __cdecl BG_HudOutline_LoadCache_Callback(uint hudOutlineIndex,char *hudOutlineName)
 
 {
   HudOutlineDef *pHVar1;
   
   pHVar1 = (HudOutlineDef *)0x0;
-  if (param_2 == (char *)0x0) {
+  if (hudOutlineName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_hudoutlines.cpp",0x25,
                        ASSERT_TYPE_ASSERT,"(hudOutlineName)","%s");
   }
-  if (0x3e < param_1) {
+  if (0x3e < hudOutlineIndex) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143cba3d0);
   }
-  if (*param_2 != '\0') {
-    pHVar1 = HudOutline_Register(param_2);
+  if (*hudOutlineName != '\0') {
+    pHVar1 = HudOutline_Register(hudOutlineName);
   }
-  s_hudOutlineDefs[param_1] = pHVar1;
+  s_hudOutlineDefs[hudOutlineIndex] = pHVar1;
   return;
 }
 
@@ -144,10 +144,10 @@ void __cdecl BG_HudOutline_LoadCache_Callback(uint param_1,char *param_2)
 // 1402BE5F0  BG_HudOutline_InitDefs  (bgame/bg_hudoutlines.cpp:54)
 // global s_hudOutlinesInitialized 148a8edc0 HighGlobal bool (1)
 
-void __cdecl BG_HudOutline_InitDefs(bool param_1)
+void __cdecl BG_HudOutline_InitDefs(bool isFullInit)
 
 {
-  if (param_1) {
+  if (isFullInit) {
     NetConstStrings_CallForAllHudOutlineStrings(BG_HudOutline_LoadCache_Callback);
     s_hudOutlinesInitialized = true;
     return;
@@ -177,10 +177,10 @@ void __cdecl BG_HudOutline_ClearDefs(void)
 // 1402BD960  BG_GetHudOutlineDef  (bgame/bg_hudoutlines.cpp:87)
 // global s_hudOutlinesInitialized 148a8edc0 HighGlobal bool (1)
 
-HudOutlineDef * __cdecl BG_GetHudOutlineDef(int param_1)
+HudOutlineDef * __cdecl BG_GetHudOutlineDef(int hudOutlineIndex)
 
 {
-  if (0x3f < param_1 - 1U) {
+  if (0x3f < hudOutlineIndex - 1U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_hudoutlines.cpp",0x5a,
                        ASSERT_TYPE_ASSERT,
@@ -194,12 +194,12 @@ HudOutlineDef * __cdecl BG_GetHudOutlineDef(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_hudoutlines.cpp",0x5b,
                        ASSERT_TYPE_ASSERT,"(s_hudOutlinesInitialized)","%s");
   }
-  if (*(longlong *)(&DAT_148a8edc8 + (longlong)param_1 * 8) == 0) {
+  if (*(longlong *)(&DAT_148a8edc8 + (longlong)hudOutlineIndex * 8) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_hudoutlines.cpp",0x5c,
                        ASSERT_TYPE_ASSERT,"(s_hudOutlineDefs[hudOutlineIndex])","%s");
   }
-  return *(HudOutlineDef **)(&DAT_148a8edc8 + (longlong)param_1 * 8);
+  return *(HudOutlineDef **)(&DAT_148a8edc8 + (longlong)hudOutlineIndex * 8);
 }
 
 
@@ -213,7 +213,7 @@ HudOutlineDef * __cdecl BG_GetHudOutlineDef(int param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "TargetMarkerGroupFlags": Some values do not have unique names */
 
-HudOutlineDef * __cdecl BG_GetHudOutlineDefFromPlayerState(playerState_s *param_1,uint param_2)
+HudOutlineDef * __cdecl BG_GetHudOutlineDefFromPlayerState(playerState_s *ps,uint outlineIndex)
 
 {
   longlong lVar1;
@@ -226,18 +226,18 @@ HudOutlineDef * __cdecl BG_GetHudOutlineDefFromPlayerState(playerState_s *param_
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (playerState_s *)0x0) {
+  if (ps == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_hudoutlines.cpp",0x65,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
   lVar5 = 0;
-  uVar4 = param_2 * 6;
+  uVar4 = outlineIndex * 6;
   do {
-    if (&param_1->outlineData == (ClientOutlineData *)0x0) {
+    if (&ps->outlineData == (ClientOutlineData *)0x0) {
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",
-                         (int)param_1 + 0x528c,(int)param_1 + 0x5281,"( array )","%s");
+      CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",(int)ps + 0x528c
+                         ,(int)ps + 0x5281,"( array )","%s");
     }
     if (0x17f < uVar4) {
                     /* WARNING: Subroutine does not return */
@@ -248,7 +248,7 @@ HudOutlineDef * __cdecl BG_GetHudOutlineDefFromPlayerState(playerState_s *param_
     lVar1 = (longlong)(int)uVar4;
     uVar3 = uVar4 & 0x1f;
     uVar4 = uVar4 + 1;
-    local_38[lVar5] = (uint)(((param_1->outlineData).bits[lVar1 >> 5] >> uVar3 & 1) != 0);
+    local_38[lVar5] = (uint)(((ps->outlineData).bits[lVar1 >> 5] >> uVar3 & 1) != 0);
     lVar5 = lVar5 + 1;
   } while (lVar5 < 6);
   uVar4 = ((((local_38[5] * 2 | local_38[4]) * 2 | local_38[3]) * 2 | local_38[2]) * 2 | local_38[1]
@@ -286,7 +286,7 @@ HudOutlineDef * __cdecl BG_GetHudOutlineDefFromPlayerState(playerState_s *param_
 
 /* WARNING: Enum "NetConstStringType": Some values do not have unique names */
 
-bool __cdecl BG_HudOutline_GetDefIndex(char *param_1,uint *param_2)
+bool __cdecl BG_HudOutline_GetDefIndex(char *hudOutlineAssetName,uint *outIndex)
 
 {
   char *pcVar1;
@@ -296,31 +296,32 @@ bool __cdecl BG_HudOutline_GetDefIndex(char *param_1,uint *param_2)
   longlong lVar5;
   longlong lVar6;
   
-  if ((param_1 == (char *)0x0) || (*param_1 == '\0')) {
+  if ((hudOutlineAssetName == (char *)0x0) || (*hudOutlineAssetName == '\0')) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_hudoutlines.cpp",0x7f,
                        ASSERT_TYPE_ASSERT,"(hudOutlineAssetName && *hudOutlineAssetName)","%s");
   }
-  bVar3 = NetConstStrings_GetIndexFromName(NETCONSTSTRINGTYPE_HUDOUTLINE,param_1,param_2);
+  bVar3 = NetConstStrings_GetIndexFromName
+                    (NETCONSTSTRINGTYPE_HUDOUTLINE,hudOutlineAssetName,outIndex);
   if (!bVar3) {
     Com_PrintError(1,"BG_HudOutline_GetDefIndex: Unknown Hud Outline definition \'%s\'\n");
-    *param_2 = 0;
+    *outIndex = 0;
     return false;
   }
-  if (0x3f < *param_2) {
+  if (0x3f < *outIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_hudoutlines.cpp",0x83,
                        ASSERT_TYPE_ASSERT,"( outIndex < (1<<6) )",
                        "Max. no. of Hud Outline defs reached. We allow for max %d");
   }
-  if (s_hudOutlineDefs[*param_2] == (HudOutlineDef *)0x0) {
+  if (s_hudOutlineDefs[*outIndex] == (HudOutlineDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_hudoutlines.cpp",0x84,
                        ASSERT_TYPE_ASSERT,"( s_hudOutlineDefs[outIndex] != nullptr )",
                        "Hud Outline def is null");
   }
-  pcVar4 = s_hudOutlineDefs[*param_2]->name;
-  if (param_1 == (char *)0x0) {
+  pcVar4 = s_hudOutlineDefs[*outIndex]->name;
+  if (hudOutlineAssetName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -330,20 +331,20 @@ bool __cdecl BG_HudOutline_GetDefIndex(char *param_1,uint *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar5 = (longlong)param_1 - (longlong)pcVar4;
+  lVar5 = (longlong)hudOutlineAssetName - (longlong)pcVar4;
   lVar6 = 0x7fffffff;
   while( true ) {
     pcVar1 = pcVar4 + lVar5;
     cVar2 = *pcVar4;
     pcVar4 = pcVar4 + 1;
     if (lVar6 == 0) {
-      *param_2 = *param_2 + 1;
+      *outIndex = *outIndex + 1;
       return true;
     }
     if (*pcVar1 != cVar2) break;
     lVar6 = lVar6 + -1;
     if (*pcVar1 == '\0') {
-      *param_2 = *param_2 + 1;
+      *outIndex = *outIndex + 1;
       return true;
     }
   }
@@ -375,15 +376,15 @@ bool __cdecl BG_HudOutline_GetDefIndex(char *param_1,uint *param_2)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl GetLinkedVehicle(BgHandler *param_1,int param_2)
+int __cdecl GetLinkedVehicle(BgHandler *handler,int entNumber)
 
 {
   CgStatic *this;
   char cVar1;
   bool bVar2;
-  characterInfo_t *pcVar3;
-  entityState_t *peVar4;
-  uint uVar5;
+  characterInfo_t *ci;
+  entityState_t *peVar3;
+  uint uVar4;
   
   if (*(longlong *)
        (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x110) == 0
@@ -396,20 +397,20 @@ int __cdecl GetLinkedVehicle(BgHandler *param_1,int param_2)
           (*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x110);
   cVar1 = (**(code **)(this->_padding_ + 0xa0))(this);
   if (cVar1 == '\0') {
-    pcVar3 = (characterInfo_t *)(**(code **)(this->_padding_ + 0xd8))();
+    ci = (characterInfo_t *)(**(code **)(this->_padding_ + 0xd8))();
   }
   else {
-    pcVar3 = CgStatic::GetCharacterInfo(this,param_2);
+    ci = CgStatic::GetCharacterInfo(this,entNumber);
   }
-  if (pcVar3 != (characterInfo_t *)0x0) {
-    bVar2 = BG_IsPlayingVehicleOccupancyAnims(pcVar3);
-    if ((bVar2) && (0 < pcVar3->linkedEntNum)) {
-      peVar4 = BG_GetEntityState(param_1,pcVar3->linkedEntNum + -1);
-      uVar5 = (peVar4->clientLinkInfo).parentId;
-      if (uVar5 != 0) {
-        peVar4 = BG_GetEntityState(param_1,uVar5 - 1);
-        if (peVar4->eType == ET_VEHICLE) {
-          return uVar5 - 1;
+  if (ci != (characterInfo_t *)0x0) {
+    bVar2 = BG_IsPlayingVehicleOccupancyAnims(ci);
+    if ((bVar2) && (0 < ci->linkedEntNum)) {
+      peVar3 = BG_GetEntityState(handler,ci->linkedEntNum + -1);
+      uVar4 = (peVar3->clientLinkInfo).parentId;
+      if (uVar4 != 0) {
+        peVar3 = BG_GetEntityState(handler,uVar4 - 1);
+        if (peVar3->eType == ET_VEHICLE) {
+          return uVar4 - 1;
         }
       }
     }
@@ -432,47 +433,48 @@ int __cdecl GetLinkedVehicle(BgHandler *param_1,int param_2)
 
 bool __cdecl
 BG_HudOutline_ShouldDrawOnEnt
-          (HudOutlineDef *param_1,BgHandler *param_2,playerState_s *param_3,entityState_t *param_4)
+          (HudOutlineDef *hudOutlineDef,BgHandler *handler,playerState_s *localClientPs,
+          entityState_t *outlinedEnt)
 
 {
   int iVar1;
   int iVar2;
   bool bVar3;
   
-  if (param_1 == (HudOutlineDef *)0x0) {
+  if (hudOutlineDef == (HudOutlineDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_hudoutlines.cpp",0xb7,
                        ASSERT_TYPE_ASSERT,"(hudOutlineDef)","%s");
   }
-  if (param_2 == (BgHandler *)0x0) {
+  if (handler == (BgHandler *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_hudoutlines.cpp",0xb8,
                        ASSERT_TYPE_ASSERT,"(handler)","%s");
   }
-  if (param_3 == (playerState_s *)0x0) {
+  if (localClientPs == (playerState_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_hudoutlines.cpp",0xb9,
                        ASSERT_TYPE_ASSERT,"(localClientPs)","%s");
   }
-  if (param_4 == (entityState_t *)0x0) {
+  if (outlinedEnt == (entityState_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_hudoutlines.cpp",0xba,
                        ASSERT_TYPE_ASSERT,"(outlinedEnt)","%s");
   }
-  if ((param_4->eType - ET_PLAYER & 0xffef) == 0) {
-    if ((param_1->drawOnLocalPlayerCharacter != false) ||
-       ((int)param_4->number != param_3->clientNum)) {
+  if ((outlinedEnt->eType - ET_PLAYER & 0xffef) == 0) {
+    if ((hudOutlineDef->drawOnLocalPlayerCharacter != false) ||
+       ((int)outlinedEnt->number != localClientPs->clientNum)) {
       iVar1 = 0x7ff;
-      if ((param_1->drawOnVehicleOccupants == false) ||
-         (iVar2 = 0x7ff, param_1->drawOnLocalPlayerVehicleOccupants == false)) {
-        iVar1 = GetLinkedVehicle(param_2,param_4->clientNum);
+      if ((hudOutlineDef->drawOnVehicleOccupants == false) ||
+         (iVar2 = 0x7ff, hudOutlineDef->drawOnLocalPlayerVehicleOccupants == false)) {
+        iVar1 = GetLinkedVehicle(handler,outlinedEnt->clientNum);
         iVar2 = 0x7ff;
-        if (param_1->drawOnLocalPlayerVehicleOccupants == false) {
-          iVar2 = GetLinkedVehicle(param_2,param_3->clientNum);
+        if (hudOutlineDef->drawOnLocalPlayerVehicleOccupants == false) {
+          iVar2 = GetLinkedVehicle(handler,localClientPs->clientNum);
         }
       }
-      if ((param_1->drawOnVehicleOccupants != false) || (iVar1 == 0x7ff)) {
-        if ((param_1->drawOnLocalPlayerVehicleOccupants == false) &&
+      if ((hudOutlineDef->drawOnVehicleOccupants != false) || (iVar1 == 0x7ff)) {
+        if ((hudOutlineDef->drawOnLocalPlayerVehicleOccupants == false) &&
            ((iVar2 != 0x7ff && (iVar1 != 0x7ff)))) {
           bVar3 = iVar2 == iVar1;
           goto LAB_1402be90c;
@@ -484,10 +486,10 @@ LAB_1402be90e:
     bVar3 = false;
   }
   else {
-    if (param_1->drawOnLocalPlayerVehicle == false) {
-      iVar1 = GetLinkedVehicle(param_2,param_3->clientNum);
-      if ((param_1->drawOnLocalPlayerVehicle == false) && (iVar1 != 0x7ff)) {
-        bVar3 = iVar1 == param_4->number;
+    if (hudOutlineDef->drawOnLocalPlayerVehicle == false) {
+      iVar1 = GetLinkedVehicle(handler,localClientPs->clientNum);
+      if ((hudOutlineDef->drawOnLocalPlayerVehicle == false) && (iVar1 != 0x7ff)) {
+        bVar3 = iVar1 == outlinedEnt->number;
 LAB_1402be90c:
         if (bVar3) goto LAB_1402be90e;
       }
@@ -506,7 +508,8 @@ LAB_1402be912:
 
 uint __cdecl
 BG_HudOutline_GetColor
-          (HudOutlineDef *param_1,int param_2,int param_3,vec3_t *param_4,vec3_t *param_5)
+          (HudOutlineDef *hudOutlineDef,int outlineStartTime,int currentTime,
+          vec3_t *playerViewOrigin,vec3_t *outlinedEntityOrigin)
 
 {
   uint uVar1;
@@ -537,16 +540,17 @@ BG_HudOutline_GetColor
   ulonglong local_a8;
   
   local_a8 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_1 == (HudOutlineDef *)0x0) {
+  if (hudOutlineDef == (HudOutlineDef *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_hudoutlines.cpp",0x115,
                        ASSERT_TYPE_ASSERT,"(hudOutlineDef)","%s");
   }
-  if ((param_1->fadeOverTimeEnable == false) && (param_1->distanceFadeEnable == false)) {
-    return param_1->outlineColor;
+  if ((hudOutlineDef->fadeOverTimeEnable == false) && (hudOutlineDef->distanceFadeEnable == false))
+  {
+    return hudOutlineDef->outlineColor;
   }
   auVar14 = ZEXT464(0x3f800000);
-  auVar11 = vpmovzxbd_avx(ZEXT416(param_1->outlineColor));
+  auVar11 = vpmovzxbd_avx(ZEXT416(hudOutlineDef->outlineColor));
   auVar11 = vcvtdq2ps_avx(auVar11);
   local_c0._0_4_ = auVar11._0_4_ * 0.003921569;
   local_c0._4_4_ = auVar11._4_4_ * 0.003921569;
@@ -557,13 +561,16 @@ BG_HudOutline_GetColor
   fVar9 = auVar16._0_4_;
   auVar11 = auVar16;
   auVar19 = auVar14._0_16_;
-  if (param_1->distanceFadeEnable != false) {
-    fVar12 = param_1->distanceFadeStartDistance;
-    fVar21 = param_1->distanceFadeEndDistance;
-    fVar13 = param_1->distanceFadeMinAlpha;
-    fVar10 = SQRT((param_5->v[1] - param_4->v[1]) * (param_5->v[1] - param_4->v[1]) +
-                  (param_5->v[0] - param_4->v[0]) * (param_5->v[0] - param_4->v[0]) +
-                  (param_5->v[2] - param_4->v[2]) * (param_5->v[2] - param_4->v[2]));
+  if (hudOutlineDef->distanceFadeEnable != false) {
+    fVar12 = hudOutlineDef->distanceFadeStartDistance;
+    fVar21 = hudOutlineDef->distanceFadeEndDistance;
+    fVar13 = hudOutlineDef->distanceFadeMinAlpha;
+    fVar10 = SQRT((outlinedEntityOrigin->v[1] - playerViewOrigin->v[1]) *
+                  (outlinedEntityOrigin->v[1] - playerViewOrigin->v[1]) +
+                  (outlinedEntityOrigin->v[0] - playerViewOrigin->v[0]) *
+                  (outlinedEntityOrigin->v[0] - playerViewOrigin->v[0]) +
+                  (outlinedEntityOrigin->v[2] - playerViewOrigin->v[2]) *
+                  (outlinedEntityOrigin->v[2] - playerViewOrigin->v[2]));
     if ((fVar10 <= fVar12) || (fVar21 <= fVar10)) {
       auVar11 = vcmpss_avx(ZEXT416((uint)fVar21),ZEXT416((uint)fVar10),2);
       auVar11 = vblendvps_avx(auVar16,ZEXT416((uint)fVar13),auVar11);
@@ -578,14 +585,15 @@ BG_HudOutline_GetColor
   }
   auVar20 = ZEXT1664(auVar19);
   auVar18 = ZEXT1664(auVar11);
-  if (param_1->fadeOverTimeEnable == false) goto LAB_1402be0e5;
-  iVar6 = param_3 - param_2;
-  iVar8 = (int)(param_1->fadeOverTimeOutTime * 1000.0);
-  iVar7 = (int)(param_1->fadeOverTimeMaxAlphaTime * 1000.0);
-  iVar5 = (int)(param_1->fadeOverTimeInTime * 1000.0);
+  if (hudOutlineDef->fadeOverTimeEnable == false) goto LAB_1402be0e5;
+  iVar6 = currentTime - outlineStartTime;
+  iVar8 = (int)(hudOutlineDef->fadeOverTimeOutTime * 1000.0);
+  iVar7 = (int)(hudOutlineDef->fadeOverTimeMaxAlphaTime * 1000.0);
+  iVar5 = (int)(hudOutlineDef->fadeOverTimeInTime * 1000.0);
   iVar4 = iVar7 + iVar8 + iVar5;
-  if (param_1->fadeOverTimeLooping != false) {
-    fVar12 = (float)((iVar7 - (int)(param_1->fadeOverTimeMinAlphaTime * -1000.0)) + iVar8 + iVar5);
+  if (hudOutlineDef->fadeOverTimeLooping != false) {
+    fVar12 = (float)((iVar7 - (int)(hudOutlineDef->fadeOverTimeMinAlphaTime * -1000.0)) + iVar8 +
+                    iVar5);
     fVar9 = modff((float)iVar6 / fVar12,local_c8);
     auVar16 = auVar17._0_16_;
     iVar6 = (int)(fVar9 * fVar12);
@@ -619,9 +627,9 @@ LAB_1402bdfe7:
   fVar21 = auVar17._0_4_;
   fVar9 = fVar21;
   if (fVar12 != fVar13) {
-    fVar15 = param_1->fadeOverTimeMinAlpha;
+    fVar15 = hudOutlineDef->fadeOverTimeMinAlpha;
     fVar21 = fVar21 - fVar15;
-    switch(param_1->fadeOverTimeCurveType) {
+    switch(hudOutlineDef->fadeOverTimeCurveType) {
     case '\x01':
       fVar12 = fVar12 * fVar12 * fVar12;
       break;
@@ -655,7 +663,7 @@ LAB_1402bdfe7:
   auVar18 = ZEXT1664(auVar11);
 LAB_1402be0e5:
   if (auVar18._0_4_ == fVar9) {
-    uVar1 = param_1->outlineColor;
+    uVar1 = hudOutlineDef->outlineColor;
   }
   else {
     fVar12 = 255.0;
@@ -683,20 +691,20 @@ LAB_1402be0e5:
 
 // 1402BEDB0  I_clamp  (<external>/workspace/iw8/shared/codware/core/core_vector.h:798)
 
-int __cdecl I_clamp(int param_1,int param_2,int param_3)
+int __cdecl I_clamp(int val,int min,int max)
 
 {
-  if (param_3 < param_2) {
+  if (max < min) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",799,
                        ASSERT_TYPE_SANITY,"( min ) <= ( max )","min <= max\n\t%i, %i");
   }
-  if (param_3 < param_1) {
-    param_1 = param_3;
+  if (max < val) {
+    val = max;
   }
-  if (param_1 < param_2) {
-    param_1 = param_2;
+  if (val < min) {
+    val = min;
   }
-  return param_1;
+  return val;
 }
 

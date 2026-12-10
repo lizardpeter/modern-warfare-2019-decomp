@@ -27,10 +27,10 @@ bdGetUserStateResponse::bdGetUserStateResponse(bdGetUserStateResponse *this)
 
 bdStructFixedSizeString<4096> * __thiscall
 bdStructFixedSizeString<4096>::bdStructFixedSizeString<4096>
-          (bdStructFixedSizeString<4096> *this,char *param_1)
+          (bdStructFixedSizeString<4096> *this,char *s)
 
 {
-  copy(this,param_1);
+  copy(this,s);
   return this;
 }
 
@@ -38,12 +38,12 @@ bdStructFixedSizeString<4096>::bdStructFixedSizeString<4096>
 // 14368FD90  operator==  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdgetuserstateresponse.cpp:17)
 
 bool __thiscall
-bdGetUserStateResponse::operator==(bdGetUserStateResponse *this,bdGetUserStateResponse *param_1)
+bdGetUserStateResponse::operator==(bdGetUserStateResponse *this,bdGetUserStateResponse *rhs)
 
 {
   int iVar1;
   
-  iVar1 = strncmp((this->m_userState).m_buffer,(param_1->m_userState).m_buffer,0x1000);
+  iVar1 = strncmp((this->m_userState).m_buffer,(rhs->m_userState).m_buffer,0x1000);
   return iVar1 == 0;
 }
 
@@ -51,12 +51,12 @@ bdGetUserStateResponse::operator==(bdGetUserStateResponse *this,bdGetUserStateRe
 // 14368FDC0  operator!=  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdgetuserstateresponse.cpp:22)
 
 bool __thiscall
-bdGetUserStateResponse::operator!=(bdGetUserStateResponse *this,bdGetUserStateResponse *param_1)
+bdGetUserStateResponse::operator!=(bdGetUserStateResponse *this,bdGetUserStateResponse *rhs)
 
 {
   int iVar1;
   
-  iVar1 = strncmp((this->m_userState).m_buffer,(param_1->m_userState).m_buffer,0x1000);
+  iVar1 = strncmp((this->m_userState).m_buffer,(rhs->m_userState).m_buffer,0x1000);
   return iVar1 != 0;
 }
 
@@ -64,10 +64,10 @@ bdGetUserStateResponse::operator!=(bdGetUserStateResponse *this,bdGetUserStateRe
 // 14368FF90  setUserState  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdgetuserstateresponse.cpp:28)
 
 bdGetUserStateResponse * __thiscall
-bdGetUserStateResponse::setUserState(bdGetUserStateResponse *this,char *param_1)
+bdGetUserStateResponse::setUserState(bdGetUserStateResponse *this,char *userState)
 
 {
-  bdStructFixedSizeString<4096>::copy(&this->m_userState,param_1);
+  bdStructFixedSizeString<4096>::copy(&this->m_userState,userState);
   return this;
 }
 
@@ -94,7 +94,7 @@ void __thiscall bdGetUserStateResponse::reset(bdGetUserStateResponse *this)
 // 14368FF40  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdachievementsengine/bdgetuserstateresponse.cpp:44)
 
 bool __thiscall
-bdGetUserStateResponse::serialize(bdGetUserStateResponse *this,bdStructBufferSerializer *param_1)
+bdGetUserStateResponse::serialize(bdGetUserStateResponse *this,bdStructBufferSerializer *__formal)
 
 {
   bdHandleAssert(false,"false",
@@ -108,12 +108,13 @@ bdGetUserStateResponse::serialize(bdGetUserStateResponse *this,bdStructBufferSer
 
 bool __thiscall
 bdGetUserStateResponse::deserialize
-          (bdGetUserStateResponse *this,bdStructBufferDeserializer *param_1)
+          (bdGetUserStateResponse *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferDeserializer::readString(param_1,1,(this->m_userState).m_buffer,0x1001);
+  bVar1 = bdStructBufferDeserializer::readString(deserializer,1,(this->m_userState).m_buffer,0x1001)
+  ;
   return bVar1;
 }
 
@@ -140,12 +141,12 @@ ulong64 __thiscall bdStructFixedSizeString<4096>::getBufferSize(bdStructFixedSiz
 
 bool __thiscall
 bdStructBufferDeserializer::readString<4096>
-          (bdStructBufferDeserializer *this,uint param_1,bdStructFixedSizeString<4096> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,bdStructFixedSizeString<4096> *string)
 
 {
   bool bVar1;
   
-  bVar1 = readString(this,param_1,param_2->m_buffer,0x1001);
+  bVar1 = readString(this,tag,string->m_buffer,0x1001);
   return bVar1;
 }
 

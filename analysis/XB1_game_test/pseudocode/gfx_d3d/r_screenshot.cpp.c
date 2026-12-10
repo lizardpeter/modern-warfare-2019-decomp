@@ -143,7 +143,7 @@ void __cdecl R_Screenshot_DestroyDeferredQueue(void)
 // global s_R_Screenshot 1540eb458 HighGlobal bool (1)
 
 R_Screenshot_DeferredQueueEntry * __cdecl
-R_Screenshot_GetDeferredScreenshotEntryFromIndex(ushort param_1)
+R_Screenshot_GetDeferredScreenshotEntryFromIndex(ushort index)
 
 {
   if (!s_R_Screenshot.m_deferredQueueCreated) {
@@ -151,7 +151,7 @@ R_Screenshot_GetDeferredScreenshotEntryFromIndex(ushort param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_screenshot.cpp",0x51,
                        ASSERT_TYPE_ASSERT,"(s_R_Screenshot.m_deferredQueueCreated)","%s");
   }
-  if (3 < param_1) {
+  if (3 < index) {
     return (R_Screenshot_DeferredQueueEntry *)0x0;
   }
   if (!s_R_Screenshot.m_deferredQueue.cleared) {
@@ -159,7 +159,7 @@ R_Screenshot_GetDeferredScreenshotEntryFromIndex(ushort param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\circular_queue.h",0x22,
                        ASSERT_TYPE_ASSERT,"(this->cleared)","%s");
   }
-  return s_R_Screenshot.m_deferredQueue.entries + param_1;
+  return s_R_Screenshot.m_deferredQueue.entries + index;
 }
 
 
@@ -167,7 +167,7 @@ R_Screenshot_GetDeferredScreenshotEntryFromIndex(ushort param_1)
 // global s_R_Screenshot 1540eaf70 HighGlobal bool (1)
 
 ushort __cdecl
-R_Screenshot_GetDeferredScreenshotIndexFromEntry(R_Screenshot_DeferredQueueEntry *param_1)
+R_Screenshot_GetDeferredScreenshotIndexFromEntry(R_Screenshot_DeferredQueueEntry *entry)
 
 {
   ulonglong uVar1;
@@ -178,7 +178,7 @@ R_Screenshot_GetDeferredScreenshotIndexFromEntry(R_Screenshot_DeferredQueueEntry
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\containers\\circular_queue.h",0x22,
                        ASSERT_TYPE_ASSERT,"(this->cleared)","%s");
   }
-  uVar1 = (longlong)(param_1[-0x117057d].m_screenshotInfo.m_desc.m_filename + 0xcc) / 0x138;
+  uVar1 = (longlong)(entry[-0x117057d].m_screenshotInfo.m_desc.m_filename + 0xcc) / 0x138;
   uVar2 = 0xffff;
   if (uVar1 < 4) {
     if (0xffff < uVar1) {
@@ -200,7 +200,7 @@ R_Screenshot_GetDeferredScreenshotIndexFromEntry(R_Screenshot_DeferredQueueEntry
 /* WARNING: Type propagation algorithm not settling */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl R_Screenshot_RequestDeferredScreenshot(GfxScreenshotRequest *param_1)
+void __cdecl R_Screenshot_RequestDeferredScreenshot(GfxScreenshotRequest *request)
 
 {
   undefined8 uVar1;
@@ -268,7 +268,7 @@ void __cdecl R_Screenshot_RequestDeferredScreenshot(GfxScreenshotRequest *param_
     lVar12 = 2;
     pGVar9 = &s_R_Screenshot.m_deferredQueue.entries[uVar10].m_screenshotInfo;
     do {
-      pGVar13 = param_1;
+      pGVar13 = request;
       pGVar11 = pGVar9;
       GVar2 = (pGVar13->m_desc).m_fileFormat;
       bVar3 = (pGVar13->m_desc).m_useFS;
@@ -313,12 +313,12 @@ void __cdecl R_Screenshot_RequestDeferredScreenshot(GfxScreenshotRequest *param_
       *(undefined8 *)((pGVar11->m_desc).m_filename + 0x60) =
            *(undefined8 *)((pGVar13->m_desc).m_filename + 0x60);
       *(undefined8 *)((pGVar11->m_desc).m_filename + 0x68) = uVar1;
-      param_1 = (GfxScreenshotRequest *)((pGVar13->m_desc).m_filename + 0x70);
+      request = (GfxScreenshotRequest *)((pGVar13->m_desc).m_filename + 0x70);
       lVar12 = lVar12 + -1;
     } while (lVar12 != 0);
-    GVar2 = (param_1->m_desc).m_fileFormat;
+    GVar2 = (request->m_desc).m_fileFormat;
     uVar1 = *(undefined8 *)((pGVar13->m_desc).m_filename + 0x78);
-    pGVar9->m_pipelineStage = param_1->m_pipelineStage;
+    pGVar9->m_pipelineStage = request->m_pipelineStage;
     (pGVar9->m_desc).m_fileFormat = GVar2;
     *(undefined8 *)((pGVar11->m_desc).m_filename + 0x78) = uVar1;
   }
@@ -662,12 +662,12 @@ void __cdecl R_Screenshot_ClearPending(void)
 
 // 14237CC30  R_Screenshot_GetDeferredScreenshotPipelineStage  (gfx_d3d/r_screenshot.cpp:196)
 
-GfxScreenshotPipelineStage __cdecl R_Screenshot_GetDeferredScreenshotPipelineStage(ushort param_1)
+GfxScreenshotPipelineStage __cdecl R_Screenshot_GetDeferredScreenshotPipelineStage(ushort index)
 
 {
   R_Screenshot_DeferredQueueEntry *pRVar1;
   
-  pRVar1 = R_Screenshot_GetDeferredScreenshotEntryFromIndex(param_1);
+  pRVar1 = R_Screenshot_GetDeferredScreenshotEntryFromIndex(index);
   if (pRVar1 != (R_Screenshot_DeferredQueueEntry *)0x0) {
     return (pRVar1->m_screenshotInfo).m_pipelineStage;
   }
@@ -888,8 +888,7 @@ ushort __cdecl R_Screenshot_ConsumeDeferredRequest(void)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-R_TakeScreenshot(GfxScreenshotDesc *param_1,R_RT_ColorHandle *param_2,int param_3,int param_4,
-                int param_5,int param_6)
+R_TakeScreenshot(GfxScreenshotDesc *desc,R_RT_ColorHandle *colorRt,int x,int y,int width,int height)
 
 {
   uint *puVar1;
@@ -899,13 +898,13 @@ R_TakeScreenshot(GfxScreenshotDesc *param_1,R_RT_ColorHandle *param_2,int param_
   undefined8 uVar5;
   bool bVar6;
   bool bVar7;
-  ThreadContext TVar8;
-  void *pvVar9;
-  R_RT_Surface *pRVar10;
+  ThreadContext threadContext;
+  void *pvVar8;
+  R_RT_Surface *pRVar9;
   R_RT_ColorHandle local_48;
   
-  pvVar9 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar9 + 0x2ef0);
+  pvVar8 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar8 + 0x2ef0);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -926,8 +925,8 @@ R_TakeScreenshot(GfxScreenshotDesc *param_1,R_RT_ColorHandle *param_2,int param_
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar9 + 0x828);
-  if (*puVar2 < (longlong)pvVar9 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar8 + 0x828);
+  if (*puVar2 < (longlong)pvVar8 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -941,29 +940,29 @@ R_TakeScreenshot(GfxScreenshotDesc *param_1,R_RT_ColorHandle *param_2,int param_
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar9 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar8 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
   uVar5 = rdtsc();
-  *(int *)((longlong)pvVar9 + (longlong)(int)*puVar1 * 4 + 0x2ef8) = (int)uVar5;
+  *(int *)((longlong)pvVar8 + (longlong)(int)*puVar1 * 4 + 0x2ef8) = (int)uVar5;
   bVar6 = Sys_HasValidCurrentThreadContext();
   if (bVar6) {
-    TVar8 = Sys_GetCurrentThreadContext();
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar8 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar8,0xf8,(char *)0x0,0);
-  if (param_5 == -1) {
-    pRVar10 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
-    param_5 = (int)(pRVar10->m_image).m_base.width;
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0xf8,(char *)0x0,0);
+  if (width == -1) {
+    pRVar9 = R_RT_Handle::GetSurface((R_RT_Handle *)colorRt);
+    width = (int)(pRVar9->m_image).m_base.width;
   }
-  if (param_6 == -1) {
-    pRVar10 = R_RT_Handle::GetSurface((R_RT_Handle *)param_2);
-    param_6 = (int)(pRVar10->m_image).m_base.height;
+  if (height == -1) {
+    pRVar9 = R_RT_Handle::GetSurface((R_RT_Handle *)colorRt);
+    height = (int)(pRVar9->m_image).m_base.height;
   }
   bVar6 = R_IsLockedGfxImmediateContext();
   if (bVar6) {
@@ -975,22 +974,22 @@ R_TakeScreenshot(GfxScreenshotDesc *param_1,R_RT_ColorHandle *param_2,int param_
                          ,0x17,ASSERT_TYPE_ASSERT,"(!R_IsLockedGfxImmediateContext())","%s");
     }
   }
-  GVar4 = param_1->m_fileFormat;
-  bVar7 = param_1->m_useFS;
+  GVar4 = desc->m_fileFormat;
+  bVar7 = desc->m_useFS;
   if (GVar4 == JPG) {
-    local_48._0_8_ = *(undefined8 *)param_2;
-    local_48._8_8_ = *(undefined8 *)&param_2->field_0x8;
-    local_48._16_8_ = *(undefined8 *)&param_2->field_0x10;
-    local_48._24_8_ = *(undefined8 *)&param_2->field_0x18;
-    R_TakeScreenshotJpg(param_1->m_filename,(uint)bVar7,&local_48,param_3,param_4,param_5,param_6);
+    local_48._0_8_ = *(undefined8 *)colorRt;
+    local_48._8_8_ = *(undefined8 *)&colorRt->field_0x8;
+    local_48._16_8_ = *(undefined8 *)&colorRt->field_0x10;
+    local_48._24_8_ = *(undefined8 *)&colorRt->field_0x18;
+    R_TakeScreenshotJpg(desc->m_filename,(uint)bVar7,&local_48,x,y,width,height);
   }
   else if (GVar4 == TGA) {
-    local_48._0_8_ = *(undefined8 *)param_2;
-    local_48._8_8_ = *(undefined8 *)&param_2->field_0x8;
-    local_48._16_8_ = *(undefined8 *)&param_2->field_0x10;
-    local_48._24_8_ = *(undefined8 *)&param_2->field_0x18;
-    R_TakeScreenshotTga(param_1->m_filename,(uint)bVar7,&local_48,param_3,param_4,param_5,param_6,
-                        (uint)param_1->m_addClut);
+    local_48._0_8_ = *(undefined8 *)colorRt;
+    local_48._8_8_ = *(undefined8 *)&colorRt->field_0x8;
+    local_48._16_8_ = *(undefined8 *)&colorRt->field_0x10;
+    local_48._24_8_ = *(undefined8 *)&colorRt->field_0x18;
+    R_TakeScreenshotTga(desc->m_filename,(uint)bVar7,&local_48,x,y,width,height,
+                        (uint)desc->m_addClut);
   }
   else {
     if (1 < GVar4 - EXR) {
@@ -998,15 +997,15 @@ R_TakeScreenshot(GfxScreenshotDesc *param_1,R_RT_ColorHandle *param_2,int param_
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_screenshot.cpp",0x13d,
                          ASSERT_TYPE_ASSERT,"(( 0, ( 0 ) ))","%s");
     }
-    local_48._0_8_ = *(undefined8 *)param_2;
-    local_48._8_8_ = *(undefined8 *)&param_2->field_0x8;
-    local_48._16_8_ = *(undefined8 *)&param_2->field_0x10;
-    local_48._24_8_ = *(undefined8 *)&param_2->field_0x18;
-    R_TakeScreenshotExr(param_1->m_filename,(uint)bVar7,&local_48,param_3,param_4,param_5,param_6,
-                        (uint)param_1->m_addClut,param_1->m_clutInputColorimetry,param_1->m_exrTmp,
-                        param_1->m_colorimetry);
+    local_48._0_8_ = *(undefined8 *)colorRt;
+    local_48._8_8_ = *(undefined8 *)&colorRt->field_0x8;
+    local_48._16_8_ = *(undefined8 *)&colorRt->field_0x10;
+    local_48._24_8_ = *(undefined8 *)&colorRt->field_0x18;
+    R_TakeScreenshotExr(desc->m_filename,(uint)bVar7,&local_48,x,y,width,height,
+                        (uint)desc->m_addClut,desc->m_clutInputColorimetry,desc->m_exrTmp,
+                        desc->m_colorimetry);
   }
-  if (param_1->m_silent == false) {
+  if (desc->m_silent == false) {
     Com_Printf(8,"Wrote %s\n");
   }
   if (bVar6) {
@@ -1026,34 +1025,33 @@ R_TakeScreenshot(GfxScreenshotDesc *param_1,R_RT_ColorHandle *param_2,int param_
 // 14237B390  RB_TakeScreenshot  (gfx_d3d/r_screenshot.cpp:336)
 
 void __cdecl
-RB_TakeScreenshot(GfxScreenshotDesc *param_1,R_RT_ColorHandle *param_2,int param_3,int param_4,
-                 int param_5,int param_6)
+RB_TakeScreenshot(GfxScreenshotDesc *desc,R_RT_ColorHandle *colorRt,int x,int y,int width,int height
+                 )
 
 {
   R_RT_ColorHandle local_28;
   
-  local_28._0_8_ = *(undefined8 *)param_2;
-  local_28._8_8_ = *(undefined8 *)&param_2->field_0x8;
-  local_28._16_8_ = *(undefined8 *)&param_2->field_0x10;
-  local_28._24_8_ = *(undefined8 *)&param_2->field_0x18;
-  R_TakeScreenshot(param_1,&local_28,param_3,param_4,param_5,param_6);
+  local_28._0_8_ = *(undefined8 *)colorRt;
+  local_28._8_8_ = *(undefined8 *)&colorRt->field_0x8;
+  local_28._16_8_ = *(undefined8 *)&colorRt->field_0x10;
+  local_28._24_8_ = *(undefined8 *)&colorRt->field_0x18;
+  R_TakeScreenshot(desc,&local_28,x,y,width,height);
   return;
 }
 
 
 // 14237B3D0  RB_TakeScreenshot  (gfx_d3d/r_screenshot.cpp:341)
 
-void __cdecl
-RB_TakeScreenshot(R_RT_ColorHandle *param_1,int param_2,int param_3,int param_4,int param_5)
+void __cdecl RB_TakeScreenshot(R_RT_ColorHandle *colorRt,int x,int y,int width,int height)
 
 {
   R_RT_ColorHandle local_28;
   
-  local_28._0_8_ = *(undefined8 *)param_1;
-  local_28._8_8_ = *(undefined8 *)&param_1->field_0x8;
-  local_28._16_8_ = *(undefined8 *)&param_1->field_0x10;
-  local_28._24_8_ = *(undefined8 *)&param_1->field_0x18;
-  R_TakeScreenshot(&s_screenshotRequest.m_desc,&local_28,param_2,param_3,param_4,param_5);
+  local_28._0_8_ = *(undefined8 *)colorRt;
+  local_28._8_8_ = *(undefined8 *)&colorRt->field_0x8;
+  local_28._16_8_ = *(undefined8 *)&colorRt->field_0x10;
+  local_28._24_8_ = *(undefined8 *)&colorRt->field_0x18;
+  R_TakeScreenshot(&s_screenshotRequest.m_desc,&local_28,x,y,width,height);
   return;
 }
 
@@ -1061,7 +1059,7 @@ RB_TakeScreenshot(R_RT_ColorHandle *param_1,int param_2,int param_3,int param_4,
 // 14237B860  R_ScreenshotCommand_ParseArgs  (gfx_d3d/r_screenshot.cpp:397)
 // global vidConfig 152ad51e0 HighGlobal uint (4)
 
-bool __cdecl R_ScreenshotCommand_ParseArgs(ScreenshotCommandArguments *param_1)
+bool __cdecl R_ScreenshotCommand_ParseArgs(ScreenshotCommandArguments *options)
 
 {
   byte bVar1;
@@ -1070,34 +1068,34 @@ bool __cdecl R_ScreenshotCommand_ParseArgs(ScreenshotCommandArguments *param_1)
   bool bVar4;
   int iVar5;
   int iVar6;
-  char *pcVar7;
-  uint uVar8;
-  char *pcVar9;
-  longlong lVar10;
-  int iVar11;
-  float fVar12;
+  char *s0;
+  uint uVar7;
+  char *pcVar8;
+  longlong lVar9;
+  int argIndex;
+  float fVar10;
   
-  if (param_1 == (ScreenshotCommandArguments *)0x0) {
+  if (options == (ScreenshotCommandArguments *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_screenshot.cpp",0x18e,
                        ASSERT_TYPE_ASSERT,"(options)","%s");
   }
-  param_1->m_type = SCREENSHOT;
-  param_1->m_hires = 0;
-  param_1->m_viewsCount = 0.0;
-  param_1->m_viewID = 0.0;
-  param_1->m_silent = false;
-  param_1->m_clut = false;
-  param_1->m_clutInputPrimaries = BT2020;
-  param_1->m_useFS = true;
-  param_1->m_exrTmp = false;
-  param_1->m_transfer = LINEAR;
-  param_1->m_name = (char *)0x0;
+  options->m_type = SCREENSHOT;
+  options->m_hires = 0;
+  options->m_viewsCount = 0.0;
+  options->m_viewID = 0.0;
+  options->m_silent = false;
+  options->m_clut = false;
+  options->m_clutInputPrimaries = BT2020;
+  options->m_useFS = true;
+  options->m_exrTmp = false;
+  options->m_transfer = LINEAR;
+  options->m_name = (char *)0x0;
   iVar5 = Cmd_Argc();
-  iVar11 = 1;
+  argIndex = 1;
   if (iVar5 < 2) {
 LAB_14237b99c:
-    if ((param_1->m_type == SAVEGAME) && (param_1->m_name == (char *)0x0)) {
+    if ((options->m_type == SAVEGAME) && (options->m_name == (char *)0x0)) {
       Com_Printf(0,"screenshot savegame option must specify a name\n");
       bVar4 = false;
     }
@@ -1107,116 +1105,116 @@ LAB_14237b99c:
     return bVar4;
   }
 LAB_14237b8f6:
-  pcVar9 = "silent";
-  pcVar7 = Cmd_Argv(iVar11);
-  if (pcVar7 == (char *)0x0) {
+  pcVar8 = "silent";
+  s0 = Cmd_Argv(argIndex);
+  if (s0 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  lVar10 = 0x7fffffff;
+  lVar9 = 0x7fffffff;
   do {
-    bVar1 = (pcVar7 + -0x1444390c4)[(longlong)pcVar9];
-    uVar8 = (uint)bVar1;
-    bVar2 = *pcVar9;
-    pcVar9 = pcVar9 + 1;
-    if (lVar10 == 0) break;
+    bVar1 = (s0 + -0x1444390c4)[(longlong)pcVar8];
+    uVar7 = (uint)bVar1;
+    bVar2 = *pcVar8;
+    pcVar8 = pcVar8 + 1;
+    if (lVar9 == 0) break;
     if ((uint)bVar1 != (uint)bVar2) {
-      uVar8 = bVar1 + 0x20;
+      uVar7 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
-        uVar8 = (uint)bVar1;
+        uVar7 = (uint)bVar1;
       }
       uVar3 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
         uVar3 = (uint)bVar2;
       }
-      if (uVar8 != uVar3) {
-        pcVar9 = "levelshot";
-        if (pcVar7 == (char *)0x0) {
+      if (uVar7 != uVar3) {
+        pcVar8 = "levelshot";
+        if (s0 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        lVar10 = 0x7fffffff;
+        lVar9 = 0x7fffffff;
         goto LAB_14237ba0e;
       }
     }
-    lVar10 = lVar10 + -1;
-  } while (uVar8 != 0);
-  param_1->m_silent = true;
+    lVar9 = lVar9 + -1;
+  } while (uVar7 != 0);
+  options->m_silent = true;
   goto LAB_14237b990;
   while( true ) {
     if ((uint)bVar1 != (uint)bVar2) {
-      uVar8 = bVar1 + 0x20;
+      uVar7 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
-        uVar8 = (uint)bVar1;
+        uVar7 = (uint)bVar1;
       }
       uVar3 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
         uVar3 = (uint)bVar2;
       }
-      if (uVar8 != uVar3) {
-        pcVar9 = "savegame";
-        if (pcVar7 == (char *)0x0) {
+      if (uVar7 != uVar3) {
+        pcVar8 = "savegame";
+        if (s0 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                              ASSERT_TYPE_SANITY,"( s0 )","%s");
         }
-        lVar10 = 0x7fffffff;
+        lVar9 = 0x7fffffff;
         goto LAB_14237baad;
       }
     }
-    lVar10 = lVar10 + -1;
-    if (uVar8 == 0) break;
+    lVar9 = lVar9 + -1;
+    if (uVar7 == 0) break;
 LAB_14237ba0e:
-    bVar1 = (pcVar7 + -0x1442ecb08)[(longlong)pcVar9];
-    uVar8 = (uint)bVar1;
-    bVar2 = *pcVar9;
-    pcVar9 = pcVar9 + 1;
-    if (lVar10 == 0) break;
+    bVar1 = (s0 + -0x1442ecb08)[(longlong)pcVar8];
+    uVar7 = (uint)bVar1;
+    bVar2 = *pcVar8;
+    pcVar8 = pcVar8 + 1;
+    if (lVar9 == 0) break;
   }
-  if (param_1->m_type == SCREENSHOT) {
-    param_1->m_type = LEVELSHOT;
+  if (options->m_type == SCREENSHOT) {
+    options->m_type = LEVELSHOT;
     goto LAB_14237b990;
   }
   goto LAB_14237bc68;
   while( true ) {
     if ((uint)bVar1 != (uint)bVar2) {
-      uVar8 = bVar1 + 0x20;
+      uVar7 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
-        uVar8 = (uint)bVar1;
+        uVar7 = (uint)bVar1;
       }
       uVar3 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
         uVar3 = (uint)bVar2;
       }
-      if (uVar8 != uVar3) {
-        iVar6 = I_stricmp(pcVar7,"noFS");
+      if (uVar7 != uVar3) {
+        iVar6 = I_stricmp(s0,"noFS");
         if (iVar6 == 0) {
-          param_1->m_useFS = false;
+          options->m_useFS = false;
           goto LAB_14237b990;
         }
-        iVar6 = I_stricmp(pcVar7,"pq");
+        iVar6 = I_stricmp(s0,"pq");
         if (iVar6 == 0) {
-          param_1->m_transfer = PQ;
+          options->m_transfer = PQ;
           goto LAB_14237b990;
         }
-        iVar6 = I_stricmp(pcVar7,"bt709");
+        iVar6 = I_stricmp(s0,"bt709");
         if (iVar6 == 0) {
-          param_1->m_clutInputPrimaries = BT709;
+          options->m_clutInputPrimaries = BT709;
           goto LAB_14237b990;
         }
-        iVar6 = I_stricmp(pcVar7,"bt2020");
+        iVar6 = I_stricmp(s0,"bt2020");
         if (iVar6 == 0) {
-          param_1->m_clutInputPrimaries = BT2020;
+          options->m_clutInputPrimaries = BT2020;
           goto LAB_14237b990;
         }
-        iVar6 = I_stricmp(pcVar7,"exrtmp");
+        iVar6 = I_stricmp(s0,"exrtmp");
         if (iVar6 == 0) {
-          param_1->m_exrTmp = true;
+          options->m_exrTmp = true;
           goto LAB_14237b990;
         }
-        iVar6 = I_stricmp(pcVar7,"clut");
+        iVar6 = I_stricmp(s0,"clut");
         if (iVar6 == 0) {
           if (vidConfig.displayWidth < 0x400) {
             Com_Printf(0,
@@ -1224,43 +1222,43 @@ LAB_14237ba0e:
                       );
           }
           else {
-            param_1->m_clut = true;
+            options->m_clut = true;
           }
           goto LAB_14237b990;
         }
-        iVar6 = I_stricmp(pcVar7,"hires");
+        iVar6 = I_stricmp(s0,"hires");
         if (iVar6 == 0) {
-          iVar11 = iVar11 + 1;
-          if (iVar11 < iVar5) {
-            iVar6 = Cmd_ArgInt(iVar11);
-            param_1->m_hires = iVar6;
+          argIndex = argIndex + 1;
+          if (argIndex < iVar5) {
+            iVar6 = Cmd_ArgInt(argIndex);
+            options->m_hires = iVar6;
             goto LAB_14237b990;
           }
         }
         else {
-          iVar6 = I_stricmp(pcVar7,"views");
+          iVar6 = I_stricmp(s0,"views");
           if (iVar6 == 0) {
-            iVar11 = iVar11 + 1;
-            if (iVar11 < iVar5) {
-              fVar12 = Cmd_ArgFloat(iVar11);
-              param_1->m_viewsCount = fVar12;
+            argIndex = argIndex + 1;
+            if (argIndex < iVar5) {
+              fVar10 = Cmd_ArgFloat(argIndex);
+              options->m_viewsCount = fVar10;
               goto LAB_14237b990;
             }
           }
           else {
-            iVar6 = I_stricmp(pcVar7,"viewID");
+            iVar6 = I_stricmp(s0,"viewID");
             if (iVar6 != 0) {
-              if (param_1->m_name != (char *)0x0) {
+              if (options->m_name != (char *)0x0) {
                 Com_Printf(0,"Unexpected screenshot argument \'%s\'\n");
                 return false;
               }
-              param_1->m_name = pcVar7;
+              options->m_name = s0;
               goto LAB_14237b990;
             }
-            iVar11 = iVar11 + 1;
-            if (iVar11 < iVar5) {
-              fVar12 = Cmd_ArgFloat(iVar11);
-              param_1->m_viewID = fVar12;
+            argIndex = argIndex + 1;
+            if (argIndex < iVar5) {
+              fVar10 = Cmd_ArgFloat(argIndex);
+              options->m_viewID = fVar10;
               goto LAB_14237b990;
             }
           }
@@ -1269,24 +1267,24 @@ LAB_14237ba0e:
         return false;
       }
     }
-    lVar10 = lVar10 + -1;
-    if (uVar8 == 0) break;
+    lVar9 = lVar9 + -1;
+    if (uVar7 == 0) break;
 LAB_14237baad:
-    bVar1 = (pcVar7 + -0x144053518)[(longlong)pcVar9];
-    uVar8 = (uint)bVar1;
-    bVar2 = *pcVar9;
-    pcVar9 = pcVar9 + 1;
-    if (lVar10 == 0) break;
+    bVar1 = (s0 + -0x144053518)[(longlong)pcVar8];
+    uVar7 = (uint)bVar1;
+    bVar2 = *pcVar8;
+    pcVar8 = pcVar8 + 1;
+    if (lVar9 == 0) break;
   }
-  if (param_1->m_type == SCREENSHOT) {
-    param_1->m_type = SAVEGAME;
+  if (options->m_type == SCREENSHOT) {
+    options->m_type = SAVEGAME;
     goto LAB_14237b990;
   }
 LAB_14237bc68:
   Com_Printf(0,"Invalid arg \"%s\", Screenshot type already set\n");
 LAB_14237b990:
-  iVar11 = iVar11 + 1;
-  if (iVar5 <= iVar11) goto LAB_14237b99c;
+  argIndex = argIndex + 1;
+  if (iVar5 <= argIndex) goto LAB_14237b99c;
   goto LAB_14237b8f6;
 }
 
@@ -1351,14 +1349,15 @@ vec2_t __cdecl R_Screenshot_GetInterleavedInfo(void)
 // global s_screenshotInfo 1540eaf60 HighGlobal uint (4)
 // global s_R_Screenshot_saveFrameDelay 148003d50 HighGlobal uint (4)
 
-void __cdecl R_ScreenshotCommand(GfxScreenshotFormat param_1,GfxScreenshotPipelineStage param_2)
+void __cdecl
+R_ScreenshotCommand(GfxScreenshotFormat fileFormat,GfxScreenshotPipelineStage pipelineStage)
 
 {
   bool bVar1;
   uint uVar2;
-  char *pcVar4;
-  char *pcVar5;
-  char *pcVar6;
+  char *nameBase;
+  char *extension;
+  char *namePostfix;
   ScreenshotCommandArguments local_38;
   char *pcVar3;
   
@@ -1375,19 +1374,19 @@ void __cdecl R_ScreenshotCommand(GfxScreenshotFormat param_1,GfxScreenshotPipeli
       R_SaveGameShot(local_38.m_name);
       return;
     }
-    if (param_1 == JPG) {
+    if (fileFormat == JPG) {
       Com_Printf(0,"JPG format does not support CLUT option\n");
       s_screenshotRequest.m_desc.m_addClut = (bool)'\0';
     }
     else {
       s_screenshotRequest.m_desc.m_addClut = local_38.m_clut;
     }
-    if ((param_2 == DEFAULT) && (s_screenshotRequest.m_desc.m_addClut != false)) {
-      param_2 = POST_TONEMAP_SCENE;
+    if ((pipelineStage == DEFAULT) && (s_screenshotRequest.m_desc.m_addClut != false)) {
+      pipelineStage = POST_TONEMAP_SCENE;
     }
     if (local_38.m_exrTmp != false) {
-      param_1 = EXRTMP;
-      param_2 = HDR_EXPOSED_SCENE;
+      fileFormat = EXRTMP;
+      pipelineStage = HDR_EXPOSED_SCENE;
     }
     pcVar3 = (char *)0x0;
     s_screenshotRequest.m_desc.m_useFS = local_38.m_useFS;
@@ -1397,18 +1396,18 @@ void __cdecl R_ScreenshotCommand(GfxScreenshotFormat param_1,GfxScreenshotPipeli
     s_screenshotRequest.m_desc.m_clutInputColorimetry.transfer = SRGB;
     s_screenshotRequest.m_desc.m_colorimetry.primaries = BT709;
     s_screenshotRequest.m_desc.m_colorimetry.transfer = SRGB;
-    pcVar4 = pcVar3;
-    if (param_1 - EXR < 2) {
-      pcVar4 = "hdr_scene";
-      if (param_2 != HDR_SCENE) {
-        pcVar4 = pcVar3;
+    nameBase = pcVar3;
+    if (fileFormat - EXR < 2) {
+      nameBase = "hdr_scene";
+      if (pipelineStage != HDR_SCENE) {
+        nameBase = pcVar3;
       }
-      s_screenshotRequest.m_desc.m_colorimetry.transfer = param_2 != HDR_SCENE;
+      s_screenshotRequest.m_desc.m_colorimetry.transfer = pipelineStage != HDR_SCENE;
       s_screenshotRequest.m_desc.m_colorimetry.primaries = BT709;
-      if (param_2 == HDR_EXPOSED_SCENE) {
-        pcVar4 = "hdr_exposed_clut";
+      if (pipelineStage == HDR_EXPOSED_SCENE) {
+        nameBase = "hdr_exposed_clut";
         if (s_screenshotRequest.m_desc.m_addClut == false) {
-          pcVar4 = "hdr_exposed";
+          nameBase = "hdr_exposed";
         }
         s_screenshotRequest.m_desc.m_colorimetry.transfer = local_38.m_transfer;
         s_screenshotRequest.m_desc.m_colorimetry.primaries = BT2020;
@@ -1416,33 +1415,33 @@ void __cdecl R_ScreenshotCommand(GfxScreenshotFormat param_1,GfxScreenshotPipeli
         s_screenshotRequest.m_desc.m_clutInputColorimetry.primaries = local_38.m_clutInputPrimaries;
       }
     }
-    pcVar6 = pcVar3;
+    namePostfix = pcVar3;
     if ((s_screenshotRequest.m_desc.m_addClut != false) &&
-       (pcVar6 = "", param_2 != HDR_EXPOSED_SCENE)) {
-      pcVar6 = "_clut32";
+       (namePostfix = "", pipelineStage != HDR_EXPOSED_SCENE)) {
+      namePostfix = "_clut32";
     }
-    s_screenshotRequest.m_pipelineStage = param_2;
-    s_screenshotRequest.m_desc.m_fileFormat = param_1;
-    if (param_1 == JPG) {
-      pcVar5 = "jpg";
+    s_screenshotRequest.m_pipelineStage = pipelineStage;
+    s_screenshotRequest.m_desc.m_fileFormat = fileFormat;
+    if (fileFormat == JPG) {
+      extension = "jpg";
     }
-    else if (param_1 == TGA) {
-      pcVar5 = "tga";
+    else if (fileFormat == TGA) {
+      extension = "tga";
     }
-    else if (param_1 == EXR) {
-      pcVar5 = "exr";
+    else if (fileFormat == EXR) {
+      extension = "exr";
     }
     else {
-      if (param_1 != EXRTMP) {
+      if (fileFormat != EXRTMP) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_screenshot.cpp",0x239,
                            ASSERT_TYPE_SANITY,"","unhandled case");
       }
-      pcVar5 = "exrtmp";
+      extension = "exrtmp";
     }
     if (local_38.m_name == (char *)0x0) {
       bVar1 = R_Screenshot_ScanForFreeFilename
-                        (pcVar4,pcVar6,pcVar5,&s_screenshotRequest.m_desc.m_filename);
+                        (nameBase,namePostfix,extension,&s_screenshotRequest.m_desc.m_filename);
       if (!bVar1) {
         Com_Printf(8,"ScreenShot: Couldn\'t create a file\n");
         return;
@@ -1455,7 +1454,7 @@ void __cdecl R_ScreenshotCommand(GfxScreenshotFormat param_1,GfxScreenshotPipeli
     s_screenshotInfo.screenshotViewID = local_38.m_viewID;
     Com_Printf(8,"ScreenShot: File \'%s\'\n");
     if (local_38.m_hires == 0) {
-      if (param_2 == DEFAULT) {
+      if (pipelineStage == DEFAULT) {
         R_RT_GetGlobalColor((R_RT_ColorHandle *)&local_38,R_RENDERTARGET_DISPLAY_BUFFER);
         R_TakeScreenshot(&s_screenshotRequest.m_desc,(R_RT_ColorHandle *)&local_38,0,0,-1,-1);
       }

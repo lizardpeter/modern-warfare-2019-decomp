@@ -25,17 +25,17 @@
 
 int __cdecl
 BT_ShouldGrenadeReturnThrow
-          (BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+          (BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   AIWrapper local_58;
   
-  pgVar2 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar2);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
   if (local_58.m_pAI != (AIScriptedInterface *)0x0) {
-    if (pgVar2->sentient == (sentient_s *)0x0) {
+    if (ent->sentient == (sentient_s *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp"
                          ,0x1c,ASSERT_TYPE_ASSERT,"(pEnt->sentient)","%s");
@@ -88,15 +88,15 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-BT_GrenadeDefined(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_GrenadeDefined(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   AIWrapper local_58;
   
-  pgVar2 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar2);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
   if (local_58.m_pAI != (AIScriptedInterface *)0x0) {
     bVar1 = AIScriptedInterface::HasGrenadeValid(local_58.m_pAI);
     if (bVar1) {
@@ -131,15 +131,16 @@ BT_GrenadeDefined(BehaviorTree *param_1,int param_2,int param_3,int param_4,ucha
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-BT_AttemptGrenadeReturn(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_AttemptGrenadeReturn
+          (BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   AIWrapper local_58;
   
-  pgVar2 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar2);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
@@ -186,51 +187,52 @@ BT_AttemptGrenadeReturn(BehaviorTree *param_1,int param_2,int param_3,int param_
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-BT_GrenadeAcquire_Init(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_GrenadeAcquire_Init
+          (BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   int iVar1;
   ai_bt_instance_data *paVar2;
-  gentity_s *pgVar3;
-  longlong lVar4;
+  gentity_s *ent;
+  longlong lVar3;
   AIWrapper local_58;
   
-  if (param_5 == (uchar *)0x0) {
+  if (pInOutInstIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
                        0x48,ASSERT_TYPE_ASSERT,"(pInOutInstIndex)","%s");
   }
-  paVar2 = BT_AllocInstanceData(param_5);
+  paVar2 = BT_AllocInstanceData(pInOutInstIndex);
   if (paVar2 == (ai_bt_instance_data *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
                        0x4b,ASSERT_TYPE_ASSERT,"(pData)","%s");
   }
   paVar2->m_TimeStarted = level.time;
-  pgVar3 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar3);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
                        0x50,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  lVar4 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
-  if (lVar4 == 0) {
+  lVar3 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
+  if (lVar3 == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
                        0x52,ASSERT_TYPE_ASSERT,"(pScripted)","%s");
   }
-  iVar1 = EntHandle::isDefined((EntHandle *)(lVar4 + 0x4a8));
+  iVar1 = EntHandle::isDefined((EntHandle *)(lVar3 + 0x4a8));
   if (iVar1 != 0) {
-    *(undefined4 *)(lVar4 + 0x330) = *(undefined4 *)(lVar4 + 0x4dc);
-    *(undefined4 *)(lVar4 + 0x334) = *(undefined4 *)(lVar4 + 0x4e0);
-    *(undefined4 *)(lVar4 + 0x338) = *(undefined4 *)(lVar4 + 0x4e4);
-    *(undefined8 *)(lVar4 + 0x348) = 0;
-    EntHandle::setEnt((EntHandle *)(lVar4 + 0x358),(gentity_s *)0x0);
-    EntHandle::setEnt((EntHandle *)(lVar4 + 0x350),(gentity_s *)0x0);
-    *(undefined1 *)(lVar4 + 0x360) = 1;
-    (paVar2->u).grenadeReturn.m_bOldBlocking = *(bool *)(lVar4 + 0xba7);
-    *(undefined1 *)(lVar4 + 0xba7) = 0;
+    *(undefined4 *)(lVar3 + 0x330) = *(undefined4 *)(lVar3 + 0x4dc);
+    *(undefined4 *)(lVar3 + 0x334) = *(undefined4 *)(lVar3 + 0x4e0);
+    *(undefined4 *)(lVar3 + 0x338) = *(undefined4 *)(lVar3 + 0x4e4);
+    *(undefined8 *)(lVar3 + 0x348) = 0;
+    EntHandle::setEnt((EntHandle *)(lVar3 + 0x358),(gentity_s *)0x0);
+    EntHandle::setEnt((EntHandle *)(lVar3 + 0x350),(gentity_s *)0x0);
+    *(undefined1 *)(lVar3 + 0x360) = 1;
+    (paVar2->u).grenadeReturn.m_bOldBlocking = *(bool *)(lVar3 + 0xba7);
+    *(undefined1 *)(lVar3 + 0xba7) = 0;
     AIScriptedInterface::ClearBlockingEntity(local_58.m_pAI);
   }
   return (uint)(iVar1 != 0);
@@ -284,19 +286,19 @@ BT_GrenadeAcquire_Init(BehaviorTree *param_1,int param_2,int param_3,int param_4
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-int __thiscall AIScriptedInterface::Grenade_Acquire(AIScriptedInterface *this,int param_1)
+int __thiscall AIScriptedInterface::Grenade_Acquire(AIScriptedInterface *this,int timeStarted)
 
 {
   int *piVar1;
-  gentity_s *pgVar2;
-  ushort uVar3;
-  ai_scripted_t *paVar4;
+  gentity_s *ent;
+  ushort uVar2;
+  ai_scripted_t *paVar3;
+  float fVar4;
   float fVar5;
-  float fVar6;
-  bool bVar7;
+  bool bVar6;
   AINavigator2D *this_00;
-  PathSpec *pPVar8;
-  longlong lVar9;
+  PathSpec *pPVar7;
+  longlong lVar8;
   undefined1 auStackY_e8 [32];
   vec3_t local_a8;
   vec3_t local_98;
@@ -309,14 +311,14 @@ int __thiscall AIScriptedInterface::Grenade_Acquire(AIScriptedInterface *this,in
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
                        0x6f,ASSERT_TYPE_ASSERT,"(m_pAI)","%s");
   }
-  uVar3 = (this->m_pAI->grenade).pGrenade.number;
-  if (uVar3 == 0) {
+  uVar2 = (this->m_pAI->grenade).pGrenade.number;
+  if (uVar2 == 0) {
 LAB_1409f0040:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
                        0x70,ASSERT_TYPE_ASSERT,"(m_pAI->grenade.pGrenade.isDefined())","%s");
   }
-  if (0x7ff < uVar3 - 1) {
+  if (0x7ff < uVar2 - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -327,35 +329,35 @@ LAB_1409f0040:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  lVar9 = (ulonglong)uVar3 - 1;
-  if (g_entities[lVar9].r.isInUse != g_entityIsInUse[lVar9]) {
+  lVar8 = (ulonglong)uVar2 - 1;
+  if (g_entities[lVar8].r.isInUse != g_entityIsInUse[lVar8]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[lVar9] == '\0') {
+  if (g_entityIsInUse[lVar8] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd8,
                        ASSERT_TYPE_ASSERT,"( ( !number || G_IsEntityInUse( number - 1 ) ) )",
                        "%s\n\t( number - 1 ) = %i");
   }
   if ((this->m_pAI->grenade).pGrenade.number == 0) goto LAB_1409f0040;
-  if (((level.time - param_1 < 0xfb) &&
-      (bVar7 = AICommonInterface::HasPath((AICommonInterface *)this), !bVar7)) &&
-     (bVar7 = PathPending(this), !bVar7)) {
+  if (((::level.time - timeStarted < 0xfb) &&
+      (bVar6 = AICommonInterface::HasPath((AICommonInterface *)this), !bVar6)) &&
+     (bVar6 = PathPending(this), !bVar6)) {
     return 2;
   }
-  paVar4 = this->m_pAI;
-  if (0x7fe < (paVar4->grenade).pGrenade.number - 1) {
+  paVar3 = this->m_pAI;
+  if (0x7fe < (paVar3->grenade).pGrenade.number - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xdf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( number - 1 ) < (unsigned)( ENTITYNUM_NONE )",
                        "number - 1 doesn\'t index ENTITYNUM_NONE\n\t%i not in [0, %i)");
   }
-  uVar3 = (paVar4->grenade).pGrenade.number;
-  if (0x7ff < uVar3 - 1) {
+  uVar2 = (paVar3->grenade).pGrenade.number;
+  if (0x7ff < uVar2 - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xcf,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entityIndex ) < (unsigned)( ( 2048 ) )",
@@ -366,93 +368,93 @@ LAB_1409f0040:
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  lVar9 = (ulonglong)uVar3 - 1;
-  if (g_entities[lVar9].r.isInUse != g_entityIsInUse[lVar9]) {
+  lVar8 = (ulonglong)uVar2 - 1;
+  if (g_entities[lVar8].r.isInUse != g_entityIsInUse[lVar8]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[lVar9] == '\0') {
+  if (g_entityIsInUse[lVar8] == '\0') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xe0,
                        ASSERT_TYPE_ASSERT,"( ( G_IsEntityInUse( number - 1 ) ) )",
                        "%s\n\t( number - 1 ) = %i");
   }
-  pgVar2 = g_entities + ((ulonglong)(paVar4->grenade).pGrenade.number - 1);
-  lVar9 = this->m_pAI->_padding_;
-  fVar5 = (pgVar2->r).currentOrigin.v[1] - *(float *)(lVar9 + 0x134);
-  fVar6 = (pgVar2->r).currentOrigin.v[0] - *(float *)(lVar9 + 0x130);
-  fVar5 = fVar5 * fVar5 + fVar6 * fVar6;
-  if ((((this->m_pAI->combat).damageShield != false) && (pgVar2->nextthink - level.time < 2000)) &&
-     (fVar5 < AI_GRENADE_RETURN_SANITY_DIST_SQ)) {
-    pgVar2->nextthink = level.time + 2000;
+  ent = g_entities + ((ulonglong)(paVar3->grenade).pGrenade.number - 1);
+  lVar8 = this->m_pAI->_padding_;
+  fVar4 = (ent->r).currentOrigin.v[1] - *(float *)(lVar8 + 0x134);
+  fVar5 = (ent->r).currentOrigin.v[0] - *(float *)(lVar8 + 0x130);
+  fVar4 = fVar4 * fVar4 + fVar5 * fVar5;
+  if ((((this->m_pAI->combat).damageShield != false) && (ent->nextthink - ::level.time < 2000)) &&
+     (fVar4 < AI_GRENADE_RETURN_SANITY_DIST_SQ)) {
+    ent->nextthink = ::level.time + 2000;
   }
-  if ((fVar5 < AI_GRENADE_PICKUP_DIST_SQ) ||
-     (paVar4 = this->m_pAI,
-     fVar5 = (paVar4->grenade).pickupPos.v[1] - *(float *)(paVar4->_padding_ + 0x134),
-     fVar6 = (paVar4->grenade).pickupPos.v[0] - *(float *)(paVar4->_padding_ + 0x130),
-     fVar5 * fVar5 + fVar6 * fVar6 < AI_GRENADE_PICKUP_DIST_SQ)) {
-    bVar7 = AICommonInterface::HasPath((AICommonInterface *)this);
-    if (bVar7) {
+  if ((fVar4 < AI_GRENADE_PICKUP_DIST_SQ) ||
+     (paVar3 = this->m_pAI,
+     fVar4 = (paVar3->grenade).pickupPos.v[1] - *(float *)(paVar3->_padding_ + 0x134),
+     fVar5 = (paVar3->grenade).pickupPos.v[0] - *(float *)(paVar3->_padding_ + 0x130),
+     fVar4 * fVar4 + fVar5 * fVar5 < AI_GRENADE_PICKUP_DIST_SQ)) {
+    bVar6 = AICommonInterface::HasPath((AICommonInterface *)this);
+    if (bVar6) {
       if (this->m_pAI->_padding_ == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp"
                            ,0x82,ASSERT_TYPE_ASSERT,"( m_pAI->pNavigator )","%s");
       }
-      bVar7 = AICommonInterface::Use3DPathing((AICommonInterface *)this);
-      if (!bVar7) {
+      bVar6 = AICommonInterface::Use3DPathing((AICommonInterface *)this);
+      if (!bVar6) {
         this_00 = (AINavigator2D *)(**(code **)(*(longlong *)this->m_pAI->_padding_ + 0x250))();
-        pPVar8 = AINavigator2D::GetPathSpec(this_00);
-        local_88.m_obstacleMode = pPVar8->m_obstacleMode;
-        local_88.m_obstacleBlockageFlags = pPVar8->m_obstacleBlockageFlags;
-        local_88.m_areaUsageFlags = pPVar8->m_areaUsageFlags;
-        local_88.m_areaPenaltyFlags = pPVar8->m_areaPenaltyFlags;
-        local_88.m_linkUsageFlags = pPVar8->m_linkUsageFlags;
-        local_88.m_usePathSharingPenalty = pPVar8->m_usePathSharingPenalty;
-        local_88._21_3_ = *(undefined3 *)&pPVar8->field_0x15;
-        local_88.m_pathSharingPenalty = pPVar8->m_pathSharingPenalty;
-        local_88.m_maxPathSharingPenalty = pPVar8->m_maxPathSharingPenalty;
-        local_88.m_maxSearchDist = pPVar8->m_maxSearchDist;
-        local_88.m_penaltyTable.m_mode = (pPVar8->m_penaltyTable).m_mode;
+        pPVar7 = AINavigator2D::GetPathSpec(this_00);
+        local_88.m_obstacleMode = pPVar7->m_obstacleMode;
+        local_88.m_obstacleBlockageFlags = pPVar7->m_obstacleBlockageFlags;
+        local_88.m_areaUsageFlags = pPVar7->m_areaUsageFlags;
+        local_88.m_areaPenaltyFlags = pPVar7->m_areaPenaltyFlags;
+        local_88.m_linkUsageFlags = pPVar7->m_linkUsageFlags;
+        local_88.m_usePathSharingPenalty = pPVar7->m_usePathSharingPenalty;
+        local_88._21_3_ = *(undefined3 *)&pPVar7->field_0x15;
+        local_88.m_pathSharingPenalty = pPVar7->m_pathSharingPenalty;
+        local_88.m_maxPathSharingPenalty = pPVar7->m_maxPathSharingPenalty;
+        local_88.m_maxSearchDist = pPVar7->m_maxSearchDist;
+        local_88.m_penaltyTable.m_mode = (pPVar7->m_penaltyTable).m_mode;
         local_88.m_penaltyTable.m_perFlagPenalties._0_8_ =
-             *(undefined8 *)(pPVar8->m_penaltyTable).m_perFlagPenalties;
+             *(undefined8 *)(pPVar7->m_penaltyTable).m_perFlagPenalties;
         local_88.m_penaltyTable.m_perFlagPenalties._8_8_ =
-             *(undefined8 *)((pPVar8->m_penaltyTable).m_perFlagPenalties + 8);
+             *(undefined8 *)((pPVar7->m_penaltyTable).m_perFlagPenalties + 8);
         local_88.m_penaltyTable.m_perFlagPenalties._16_8_ =
-             *(undefined8 *)((pPVar8->m_penaltyTable).m_perFlagPenalties + 0x10);
+             *(undefined8 *)((pPVar7->m_penaltyTable).m_perFlagPenalties + 0x10);
         local_88.m_penaltyTable.m_perFlagPenalties._24_8_ =
-             *(undefined8 *)((pPVar8->m_penaltyTable).m_perFlagPenalties + 0x18);
-        local_88._72_8_ = *(undefined8 *)&(pPVar8->m_penaltyTable).m_fixedPointDenominator;
+             *(undefined8 *)((pPVar7->m_penaltyTable).m_perFlagPenalties + 0x18);
+        local_88._72_8_ = *(undefined8 *)&(pPVar7->m_penaltyTable).m_fixedPointDenominator;
         AINavigator::GetUpVector((AINavigator *)this_00,&local_98);
         Nav_GetClosestVerticalPos
                   (&(this->m_pAI->grenade).pickupPos,&local_98,*(uint *)&this_00->field_0x70,
                    *(SpaceHandle **)&this_00->field_0x10,&local_88,&local_a8,(AreaHandle *)0x0);
-        bVar7 = AINavigator::IsStraightLineReachable
+        bVar6 = AINavigator::IsStraightLineReachable
                           ((AINavigator *)this->m_pAI->_padding_,&local_a8);
-        if (!bVar7) goto LAB_1409f03de;
+        if (!bVar6) goto LAB_1409f03de;
       }
     }
-    bVar7 = AICommonInterface::HasPath((AICommonInterface *)this);
-    if ((!bVar7) ||
+    bVar6 = AICommonInterface::HasPath((AICommonInterface *)this);
+    if ((!bVar6) ||
        (AICommonInterface::GetPathFinalGoal((AICommonInterface *)this,&local_a8),
        ABS(*(float *)(this->m_pAI->_padding_ + 0x138) - local_a8.v[2]) <= 32.0)) {
-      bVar7 = G_Missile_IsGrenade(pgVar2);
-      if (!bVar7) {
+      bVar6 = G_Missile_IsGrenade(ent);
+      if (!bVar6) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp"
                            ,0xa7,ASSERT_TYPE_ASSERT,"(G_Missile_IsGrenade( grenade ))","%s");
       }
-      piVar1 = &(pgVar2->c).missile.flags;
+      piVar1 = &(ent->c).missile.flags;
       *piVar1 = *piVar1 | 0x800;
       return 1;
     }
   }
   else {
 LAB_1409f03de:
-    bVar7 = AICommonInterface::HasPath((AICommonInterface *)this);
-    if (bVar7) {
+    bVar6 = AICommonInterface::HasPath((AICommonInterface *)this);
+    if (bVar6) {
       return 2;
     }
   }
@@ -484,17 +486,17 @@ LAB_1409f03de:
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-BT_GrenadeAcquire(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_GrenadeAcquire(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   bool bVar1;
   int iVar2;
-  gentity_s *pgVar3;
-  ai_bt_instance_data *paVar4;
+  gentity_s *ent;
+  ai_bt_instance_data *paVar3;
   AIWrapper local_58;
   
-  pgVar3 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar3);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
@@ -504,13 +506,13 @@ BT_GrenadeAcquire(BehaviorTree *param_1,int param_2,int param_3,int param_4,ucha
   if (!bVar1) {
     return 0;
   }
-  paVar4 = BT_GetInstanceData(*param_5);
-  if (paVar4 == (ai_bt_instance_data *)0x0) {
+  paVar3 = BT_GetInstanceData(*pInOutInstIndex);
+  if (paVar3 == (ai_bt_instance_data *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
                        0xbb,ASSERT_TYPE_ASSERT,"(pData)","%s");
   }
-  iVar2 = AIScriptedInterface::Grenade_Acquire(local_58.m_pAI,paVar4->m_TimeStarted);
+  iVar2 = AIScriptedInterface::Grenade_Acquire(local_58.m_pAI,paVar3->m_TimeStarted);
   return iVar2;
 }
 
@@ -540,30 +542,30 @@ BT_GrenadeAcquire(BehaviorTree *param_1,int param_2,int param_3,int param_4,ucha
 
 int __cdecl
 BT_GrenadeAcquire_Terminate
-          (BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+          (BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
-  gentity_s *pgVar1;
-  longlong lVar2;
-  ai_bt_instance_data *paVar3;
+  gentity_s *ent;
+  longlong lVar1;
+  ai_bt_instance_data *paVar2;
   AIWrapper local_58;
   
-  pgVar1 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar1);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
                        0xc3,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  lVar2 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
-  if (param_5 == (uchar *)0x0) {
+  lVar1 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
+  if (pInOutInstIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
                        0xc6,ASSERT_TYPE_ASSERT,"(pInOutInstIndex)","%s");
   }
-  paVar3 = BT_GetInstanceData(*param_5);
-  *(bool *)(lVar2 + 0xba7) = (paVar3->u).grenadeReturn.m_bOldBlocking;
-  BT_FreeInstanceData(param_5);
+  paVar2 = BT_GetInstanceData(*pInOutInstIndex);
+  *(bool *)(lVar1 + 0xba7) = (paVar2->u).grenadeReturn.m_bOldBlocking;
+  BT_FreeInstanceData(pInOutInstIndex);
   AIScriptedInterface::ClearBTGoal(local_58.m_pAI,AI_BT_GOAL_PRIORITY_CRITICAL);
   return 1;
 }
@@ -593,15 +595,16 @@ BT_GrenadeAcquire_Terminate
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-BT_GrenadeAttemptEscape(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_GrenadeAttemptEscape
+          (BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   bool bVar1;
-  gentity_s *pgVar2;
+  gentity_s *ent;
   AIWrapper local_58;
   
-  pgVar2 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar2);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
@@ -652,37 +655,37 @@ BT_GrenadeAttemptEscape(BehaviorTree *param_1,int param_2,int param_3,int param_
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 int __cdecl
-BT_GrenadeEscape_Init(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_GrenadeEscape_Init(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
-  gentity_s *pgVar1;
-  longlong lVar2;
-  ai_bt_instance_data *paVar3;
+  gentity_s *ent;
+  longlong lVar1;
+  ai_bt_instance_data *paVar2;
   AIWrapper local_58;
   
-  pgVar1 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar1);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
                        0xe0,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  lVar2 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
-  if (param_5 == (uchar *)0x0) {
+  lVar1 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
+  if (pInOutInstIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
                        0xe3,ASSERT_TYPE_ASSERT,"(pInOutInstIndex)","%s");
   }
-  paVar3 = BT_AllocInstanceData(param_5);
-  if (paVar3 == (ai_bt_instance_data *)0x0) {
+  paVar2 = BT_AllocInstanceData(pInOutInstIndex);
+  if (paVar2 == (ai_bt_instance_data *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
                        0xe6,ASSERT_TYPE_ASSERT,"(pData)","%s");
   }
-  paVar3->m_TimeStarted = level.time;
-  (paVar3->u).grenadeReturn.m_bOldBlocking = *(bool *)(lVar2 + 0xba7);
-  *(undefined1 *)(lVar2 + 0xba7) = 0;
-  *(undefined1 *)(lVar2 + 0x4b7) = 1;
+  paVar2->m_TimeStarted = level.time;
+  (paVar2->u).grenadeReturn.m_bOldBlocking = *(bool *)(lVar1 + 0xba7);
+  *(undefined1 *)(lVar1 + 0xba7) = 0;
+  *(undefined1 *)(lVar1 + 0x4b7) = 1;
   AIScriptedInterface::ClearBlockingEntity(local_58.m_pAI);
   return 1;
 }
@@ -726,14 +729,14 @@ BT_GrenadeEscape_Init(BehaviorTree *param_1,int param_2,int param_3,int param_4,
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
 int __cdecl
-BT_GrenadeEscape(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_GrenadeEscape(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   bool bVar1;
   bool bVar2;
   int iVar3;
-  gentity_s *pgVar4;
-  ai_bt_instance_data *paVar5;
+  gentity_s *ent;
+  ai_bt_instance_data *paVar4;
   undefined1 auStackY_a8 [32];
   AIWrapper local_78;
   float local_28;
@@ -742,21 +745,21 @@ BT_GrenadeEscape(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_a8;
-  pgVar4 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_78,pgVar4);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_78,ent);
   if (local_78.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
                        0xf7,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  paVar5 = BT_GetInstanceData(*param_5);
-  if (paVar5 == (ai_bt_instance_data *)0x0) {
+  paVar4 = BT_GetInstanceData(*pInOutInstIndex);
+  if (paVar4 == (ai_bt_instance_data *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
                        0xfa,ASSERT_TYPE_ASSERT,"(pData)","%s");
   }
   (**(code **)((local_78.m_pAI)->_padding_ + 0x10))(local_78.m_pAI,&local_28);
-  if (paVar5->m_TimeStarted < level.time) {
+  if (paVar4->m_TimeStarted < level.time) {
     bVar1 = AICommonInterface::HasPath((AICommonInterface *)local_78.m_pAI);
     if (!bVar1) {
       bVar1 = AIScriptedInterface::PathPending(local_78.m_pAI);
@@ -804,32 +807,33 @@ LAB_1409ef77b:
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-BT_GrenadeEscape_Terminate(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_GrenadeEscape_Terminate
+          (BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
-  gentity_s *pgVar1;
-  longlong lVar2;
-  ai_bt_instance_data *paVar3;
+  gentity_s *ent;
+  longlong lVar1;
+  ai_bt_instance_data *paVar2;
   AIWrapper local_58;
   
-  pgVar1 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_58,pgVar1);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_58,ent);
   if (local_58.m_pAI == (AIScriptedInterface *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
                        0x108,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
-  lVar2 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
+  lVar1 = (**(code **)(local_58.m_pAI)->_padding_)(local_58.m_pAI);
   AIScriptedInterface::ClearBTGoal(local_58.m_pAI,AI_BT_GOAL_PRIORITY_CRITICAL);
-  if (param_5 == (uchar *)0x0) {
+  if (pInOutInstIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
                        0x10d,ASSERT_TYPE_ASSERT,"(pInOutInstIndex)","%s");
   }
-  paVar3 = BT_GetInstanceData(*param_5);
-  *(bool *)(lVar2 + 0xba7) = (paVar3->u).grenadeReturn.m_bOldBlocking;
-  *(undefined1 *)(lVar2 + 0x4b7) = 0;
-  BT_FreeInstanceData(param_5);
+  paVar2 = BT_GetInstanceData(*pInOutInstIndex);
+  *(bool *)(lVar1 + 0xba7) = (paVar2->u).grenadeReturn.m_bOldBlocking;
+  *(undefined1 *)(lVar1 + 0x4b7) = 0;
+  BT_FreeInstanceData(pInOutInstIndex);
   return 1;
 }
 
@@ -875,7 +879,7 @@ BT_GrenadeEscape_Terminate(BehaviorTree *param_1,int param_2,int param_3,int par
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 int __cdecl
-BT_GrenadeAvoid(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_GrenadeAvoid(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   scr_string_t sVar1;
@@ -886,38 +890,38 @@ BT_GrenadeAvoid(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar 
   int iVar6;
   int iVar7;
   ai_bt_instance_data *paVar8;
-  gentity_s *pgVar9;
-  Ai_Asm *pAVar10;
-  ASM_Instance *pAVar11;
+  gentity_s *ent;
+  Ai_Asm *pAVar9;
+  ASM_Instance *pInst;
   AIWrapper local_68;
   
-  if (param_5 == (uchar *)0x0) {
+  if (pInOutInstIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
                        0x118,ASSERT_TYPE_ASSERT,"(pInOutInstIndex)","%s");
   }
-  paVar8 = BT_GetInstanceData(*param_5);
-  pgVar9 = BT_GetEnt(param_2);
-  AIWrapper::AIWrapper(&local_68,pgVar9);
+  paVar8 = BT_GetInstanceData(*pInOutInstIndex);
+  ent = BT_GetEnt(entNum);
+  AIWrapper::AIWrapper(&local_68,ent);
   if (local_68.m_pAI != (AIScriptedInterface *)0x0) {
     bVar3 = AIScriptedInterface::HasGrenadeValid(local_68.m_pAI);
     if ((!bVar3) && ((paVar8->u).grenadeAvoid.m_GrenadeExplodeTime < 0)) {
       (paVar8->u).grenadeAvoid.m_GrenadeExplodeTime = level.time;
     }
-    pAVar10 = Ai_Asm::Singleton();
-    pAVar11 = Ai_Asm::GetInstance(pAVar10,(ASM_Context *)0x0,param_2);
+    pAVar9 = Ai_Asm::Singleton();
+    pInst = Ai_Asm::GetInstance(pAVar9,(ASM_Context *)0x0,entNum);
     sVar2 = scr_const.end;
     sVar1 = scr_const.grenade_dive;
-    if (pAVar11 != (ASM_Instance *)0x0) {
-      pAVar10 = Ai_Asm::Singleton();
-      bVar4 = Common_Asm::EphemeralEventFired((Common_Asm *)pAVar10,pAVar11,sVar1,sVar2);
+    if (pInst != (ASM_Instance *)0x0) {
+      pAVar9 = Ai_Asm::Singleton();
+      bVar4 = Common_Asm::EphemeralEventFired((Common_Asm *)pAVar9,pInst,sVar1,sVar2);
       sVar2 = scr_const.end;
       sVar1 = scr_const.grenade_cower;
       if (bVar4) {
         return 1;
       }
-      pAVar10 = Ai_Asm::Singleton();
-      bVar4 = Common_Asm::EphemeralEventFired((Common_Asm *)pAVar10,pAVar11,sVar1,sVar2);
+      pAVar9 = Ai_Asm::Singleton();
+      bVar4 = Common_Asm::EphemeralEventFired((Common_Asm *)pAVar9,pInst,sVar1,sVar2);
       if (bVar4) {
         (paVar8->u).grenadeAvoid.m_bCowerLooping = true;
         if ((paVar8->u).grenadeAvoid.m_GrenadeExplodeTime < 0) {
@@ -995,19 +999,19 @@ BT_GrenadeAvoid(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar 
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-BT_GrenadeAvoid_Init(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_GrenadeAvoid_Init(BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   int iVar1;
   ai_bt_instance_data *paVar2;
   ai_scripted_t *paVar3;
   
-  if (param_5 == (uchar *)0x0) {
+  if (pInOutInstIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
                        0x14a,ASSERT_TYPE_ASSERT,"(pInOutInstIndex)","%s");
   }
-  paVar2 = BT_AllocInstanceData(param_5);
+  paVar2 = BT_AllocInstanceData(pInOutInstIndex);
   if (paVar2 == (ai_bt_instance_data *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
@@ -1018,13 +1022,13 @@ BT_GrenadeAvoid_Init(BehaviorTree *param_1,int param_2,int param_3,int param_4,u
   (paVar2->u).grenadeAvoid.m_GrenadeExplodeTime = -1;
   (paVar2->u).grenadeAvoid.m_EndTime = iVar1;
   (paVar2->u).grenadeAvoid.m_bCowerLooping = false;
-  if (0x7ff < (uint)param_2) {
+  if (0x7ff < (uint)entNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
                        0x153,ASSERT_TYPE_ASSERT,"(unsigned)( entNum ) < (unsigned)( ( 2048 ) )",
                        "entNum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  paVar3 = AI_GetAIScripted(g_entities + param_2);
+  paVar3 = AI_GetAIScripted(g_entities + entNum);
   if (paVar3 == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
@@ -1061,24 +1065,25 @@ BT_GrenadeAvoid_Init(BehaviorTree *param_1,int param_2,int param_3,int param_4,u
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
 int __cdecl
-BT_GrenadeAvoid_Terminate(BehaviorTree *param_1,int param_2,int param_3,int param_4,uchar *param_5)
+BT_GrenadeAvoid_Terminate
+          (BehaviorTree *pTree,int entNum,int taskID,int paramsID,uchar *pInOutInstIndex)
 
 {
   ai_scripted_t *paVar1;
   
-  paVar1 = AI_GetAIScripted(g_entities + param_2);
+  paVar1 = AI_GetAIScripted(g_entities + entNum);
   if (paVar1 == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
                        0x15e,ASSERT_TYPE_ASSERT,"(pAI)","%s");
   }
   (paVar1->blackboard).m_bGrenadeAvoid = false;
-  if (param_5 == (uchar *)0x0) {
+  if (pInOutInstIndex == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_bt_builtin_grenade.cpp",
                        0x161,ASSERT_TYPE_ASSERT,"(pInOutInstIndex)","%s");
   }
-  BT_FreeInstanceData(param_5);
+  BT_FreeInstanceData(pInOutInstIndex);
   return 1;
 }
 

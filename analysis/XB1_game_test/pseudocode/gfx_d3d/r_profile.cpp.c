@@ -3,10 +3,10 @@
 // 1421D6FD0  R_ProfEnable  (gfx_d3d/r_profile.cpp:16)
 // global s_gpuProfEnabled 147ffb8b8 HighGlobal bool (1)
 
-void __cdecl R_ProfEnable(bool param_1)
+void __cdecl R_ProfEnable(bool enable)
 
 {
-  s_gpuProfEnabled = param_1;
+  s_gpuProfEnabled = enable;
   return;
 }
 
@@ -29,7 +29,7 @@ bool __cdecl R_ProfIsEnabled(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_ProfBeginNamedEventInternal(GfxDevice *param_1,char *param_2)
+void __cdecl R_ProfBeginNamedEventInternal(GfxDevice *device,char *str)
 
 {
   ulong64 *puVar1;
@@ -37,7 +37,7 @@ void __cdecl R_ProfBeginNamedEventInternal(GfxDevice *param_1,char *param_2)
   void *pvVar3;
   bool bVar4;
   undefined4 extraout_var;
-  ulonglong uVar5;
+  ulonglong color;
   undefined1 auStackY_268 [32];
   ulong64 *local_238;
   ulong64 *local_230;
@@ -48,7 +48,7 @@ void __cdecl R_ProfBeginNamedEventInternal(GfxDevice *param_1,char *param_2)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_268;
-  bVar4 = R_IsLockedIfGfxImmediateContext(param_1);
+  bVar4 = R_IsLockedIfGfxImmediateContext(device);
   pvVar3 = SystemReserved1[0x33];
   if (!bVar4) {
                     /* WARNING: Subroutine does not return */
@@ -56,33 +56,33 @@ void __cdecl R_ProfBeginNamedEventInternal(GfxDevice *param_1,char *param_2)
                        0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))","%s");
   }
   if (s_gpuProfEnabled != false) {
-    if (param_1 == (GfxDevice *)0x0) {
+    if (device == (GfxDevice *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_profile.cpp",0x54,
                          ASSERT_TYPE_ASSERT,"(device)","%s");
     }
-    uVar5 = (ulonglong)PIX_COLOR_DEFAULT;
+    color = (ulonglong)PIX_COLOR_DEFAULT;
     if (SystemReserved1[0x33] < SystemReserved1[0x32]) {
       uVar2 = rdtsc();
       puVar1 = (ulong64 *)((longlong)SystemReserved1[0x32] + 0x1f0);
       *(ulonglong *)SystemReserved1[0x33] =
            (CONCAT44(extraout_var,(int)uVar2) | uVar2 & 0xffffffff00000000) << 0x14 | 0x800;
       local_238 = (ulong64 *)((longlong)pvVar3 + 0x10);
-      *(ulonglong *)((longlong)pvVar3 + 8) = uVar5;
-      PIXCopyEventArgument<char_const_*>(&local_238,puVar1,param_2);
+      *(ulonglong *)((longlong)pvVar3 + 8) = color;
+      PIXCopyEventArgument<char_const_*>(&local_238,puVar1,str);
       *local_238 = 0xfff80;
       SystemReserved1[0x33] = local_238;
     }
     else if (SystemReserved1[0x32] != (void *)0x0) {
-      PIXBeginEventAllocate(uVar5,param_2);
+      PIXBeginEventAllocate(color,str);
     }
     local_230 = local_218;
     local_228 = 0x800;
-    local_220 = uVar5;
-    PIXCopyEventArgument<char_const_*>(&local_230,local_38,param_2);
+    local_220 = color;
+    PIXCopyEventArgument<char_const_*>(&local_230,local_38,str);
     puVar1 = local_230;
     *local_230 = 0;
-    (**(code **)(*(longlong *)param_1 + 0x1c8))(param_1,0,&local_228,(int)puVar1 - (int)&local_228);
+    (**(code **)(*(longlong *)device + 0x1c8))(device,0,&local_228,(int)puVar1 - (int)&local_228);
   }
   return;
 }
@@ -92,20 +92,20 @@ void __cdecl R_ProfBeginNamedEventInternal(GfxDevice *param_1,char *param_2)
 // global s_gpuProfEnabled 147ffb8b8 HighGlobal bool (1)
 // global SystemReserved1 ff000002a8 HighGlobal void * (8)
 
-void __cdecl R_ProfEndNamedEventInternal(GfxDevice *param_1)
+void __cdecl R_ProfEndNamedEventInternal(GfxDevice *device)
 
 {
   ulonglong uVar1;
   bool bVar2;
   
-  bVar2 = R_IsLockedIfGfxImmediateContext(param_1);
+  bVar2 = R_IsLockedIfGfxImmediateContext(device);
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_immediate_context_lock.h",
                        0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))","%s");
   }
   if (s_gpuProfEnabled != false) {
-    if (param_1 == (GfxDevice *)0x0) {
+    if (device == (GfxDevice *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_profile.cpp",0x79,
                          ASSERT_TYPE_ASSERT,"(device)","%s");
@@ -121,7 +121,7 @@ void __cdecl R_ProfEndNamedEventInternal(GfxDevice *param_1)
     else if (SystemReserved1[0x32] != (void *)0x0) {
       PIXEndEventAllocate();
     }
-    (**(code **)(*(longlong *)param_1 + 0x1d0))(param_1);
+    (**(code **)(*(longlong *)device + 0x1d0))(device);
   }
   return;
 }
@@ -135,7 +135,7 @@ void __cdecl R_ProfEndNamedEventInternal(GfxDevice *param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl R_ProfSetMarkerInternal(GfxDevice *param_1,char *param_2)
+void __cdecl R_ProfSetMarkerInternal(GfxDevice *device,char *str)
 
 {
   ulong64 *puVar1;
@@ -143,7 +143,7 @@ void __cdecl R_ProfSetMarkerInternal(GfxDevice *param_1,char *param_2)
   void *pvVar3;
   bool bVar4;
   undefined4 extraout_var;
-  ulonglong uVar5;
+  ulonglong color;
   undefined1 auStackY_268 [32];
   ulong64 *local_238;
   ulong64 *local_230;
@@ -154,7 +154,7 @@ void __cdecl R_ProfSetMarkerInternal(GfxDevice *param_1,char *param_2)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_268;
-  bVar4 = R_IsLockedIfGfxImmediateContext(param_1);
+  bVar4 = R_IsLockedIfGfxImmediateContext(device);
   pvVar3 = SystemReserved1[0x33];
   if (!bVar4) {
                     /* WARNING: Subroutine does not return */
@@ -162,33 +162,33 @@ void __cdecl R_ProfSetMarkerInternal(GfxDevice *param_1,char *param_2)
                        0x1d,ASSERT_TYPE_ASSERT,"(R_IsLockedIfGfxImmediateContext( device ))","%s");
   }
   if (s_gpuProfEnabled != false) {
-    if (param_1 == (GfxDevice *)0x0) {
+    if (device == (GfxDevice *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_profile.cpp",0x9a,
                          ASSERT_TYPE_ASSERT,"(device)","%s");
     }
-    uVar5 = (ulonglong)PIX_COLOR_DEFAULT;
+    color = (ulonglong)PIX_COLOR_DEFAULT;
     if (SystemReserved1[0x33] < SystemReserved1[0x32]) {
       uVar2 = rdtsc();
       puVar1 = (ulong64 *)((longlong)SystemReserved1[0x32] + 0x1f0);
       *(ulonglong *)SystemReserved1[0x33] =
            (CONCAT44(extraout_var,(int)uVar2) | uVar2 & 0xffffffff00000000) << 0x14 | 0x2000;
       local_238 = (ulong64 *)((longlong)pvVar3 + 0x10);
-      *(ulonglong *)((longlong)pvVar3 + 8) = uVar5;
-      PIXCopyEventArgument<char_const_*>(&local_238,puVar1,param_2);
+      *(ulonglong *)((longlong)pvVar3 + 8) = color;
+      PIXCopyEventArgument<char_const_*>(&local_238,puVar1,str);
       *local_238 = 0xfff80;
       SystemReserved1[0x33] = local_238;
     }
     else if (SystemReserved1[0x32] != (void *)0x0) {
-      PIXSetMarkerAllocate(uVar5,param_2);
+      PIXSetMarkerAllocate(color,str);
     }
     local_230 = local_218;
     local_228 = 0x2000;
-    local_220 = uVar5;
-    PIXCopyEventArgument<char_const_*>(&local_230,local_38,param_2);
+    local_220 = color;
+    PIXCopyEventArgument<char_const_*>(&local_230,local_38,str);
     puVar1 = local_230;
     *local_230 = 0;
-    (**(code **)(*(longlong *)param_1 + 0x1c0))(param_1,0,&local_228,(int)puVar1 - (int)&local_228);
+    (**(code **)(*(longlong *)device + 0x1c0))(device,0,&local_228,(int)puVar1 - (int)&local_228);
   }
   return;
 }
@@ -212,12 +212,12 @@ bool __cdecl R_ProfIsCapturing(void)
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-void __cdecl R_ProfBeginNamedEvent(CmdBufState *param_1,char *param_2)
+void __cdecl R_ProfBeginNamedEvent(CmdBufState *state,char *str)
 
 {
-  R_LockIfGfxImmediateContext(param_1->device);
-  R_ProfBeginNamedEventInternal(param_1->device,param_2);
-  R_UnlockIfGfxImmediateContext(param_1->device);
+  R_LockIfGfxImmediateContext(state->device);
+  R_ProfBeginNamedEventInternal(state->device,str);
+  R_UnlockIfGfxImmediateContext(state->device);
   return;
 }
 
@@ -229,11 +229,11 @@ void __cdecl R_ProfBeginNamedEvent(CmdBufState *param_1,char *param_2)
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl R_ProfBeginNamedEventImmediateContext(char *param_1)
+void __cdecl R_ProfBeginNamedEventImmediateContext(char *str)
 
 {
   R_LockGfxImmediateContext();
-  R_ProfBeginNamedEventInternal(g_dx.immediateContext,param_1);
+  R_ProfBeginNamedEventInternal(g_dx.immediateContext,str);
   R_UnlockGfxImmediateContext();
   return;
 }
@@ -245,12 +245,12 @@ void __cdecl R_ProfBeginNamedEventImmediateContext(char *param_1)
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-void __cdecl R_ProfEndNamedEvent(CmdBufState *param_1)
+void __cdecl R_ProfEndNamedEvent(CmdBufState *state)
 
 {
-  R_LockIfGfxImmediateContext(param_1->device);
-  R_ProfEndNamedEventInternal(param_1->device);
-  R_UnlockIfGfxImmediateContext(param_1->device);
+  R_LockIfGfxImmediateContext(state->device);
+  R_ProfEndNamedEventInternal(state->device);
+  R_UnlockIfGfxImmediateContext(state->device);
   return;
 }
 
@@ -278,12 +278,12 @@ void __cdecl R_ProfEndNamedEventImmediateContext(void)
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-void __cdecl R_ProfSetMarker(CmdBufState *param_1,char *param_2)
+void __cdecl R_ProfSetMarker(CmdBufState *state,char *str)
 
 {
-  R_LockIfGfxImmediateContext(param_1->device);
-  R_ProfSetMarkerInternal(param_1->device,param_2);
-  R_UnlockIfGfxImmediateContext(param_1->device);
+  R_LockIfGfxImmediateContext(state->device);
+  R_ProfSetMarkerInternal(state->device,str);
+  R_UnlockIfGfxImmediateContext(state->device);
   return;
 }
 
@@ -295,11 +295,11 @@ void __cdecl R_ProfSetMarker(CmdBufState *param_1,char *param_2)
 /* WARNING: Enum "D3D11X_NUMBER_FORMAT": Some values do not have unique names */
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 
-void __cdecl R_ProfSetMarkerImmediateContext(char *param_1)
+void __cdecl R_ProfSetMarkerImmediateContext(char *str)
 
 {
   R_LockGfxImmediateContext();
-  R_ProfSetMarkerInternal(g_dx.immediateContext,param_1);
+  R_ProfSetMarkerInternal(g_dx.immediateContext,str);
   R_UnlockGfxImmediateContext();
   return;
 }
@@ -317,7 +317,7 @@ void __cdecl R_ProfSetMarkerImmediateContext(char *param_1)
 /* WARNING: Enum "GfxRootSignatureType": Some values do not have unique names */
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-void __cdecl R_ProfBeginMaterial(GfxCmdBufState *param_1)
+void __cdecl R_ProfBeginMaterial(GfxCmdBufState *state)
 
 {
   MaterialTechniqueSet *pMVar1;
@@ -325,68 +325,68 @@ void __cdecl R_ProfBeginMaterial(GfxCmdBufState *param_1)
   MaterialTechniqueSet *pMVar3;
   
   pMVar3 = (MaterialTechniqueSet *)0x0;
-  if ((2 < rg.profMaterial) && (param_1->pixTechnique != param_1->technique)) {
-    if (param_1->pixMaterial != (Material *)0x0) {
-      R_LockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-      R_ProfEndNamedEventInternal(*(GfxDevice **)&param_1->field_0x550);
-      R_UnlockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-      param_1->pixMaterial = (Material *)0x0;
+  if ((2 < rg.profMaterial) && (state->pixTechnique != state->technique)) {
+    if (state->pixMaterial != (Material *)0x0) {
+      R_LockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+      R_ProfEndNamedEventInternal(*(GfxDevice **)&state->field_0x550);
+      R_UnlockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+      state->pixMaterial = (Material *)0x0;
     }
-    if (param_1->pixTechniqueSet != (MaterialTechniqueSet *)0x0) {
-      R_LockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-      R_ProfEndNamedEventInternal(*(GfxDevice **)&param_1->field_0x550);
-      R_UnlockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-      param_1->pixTechniqueSet = (MaterialTechniqueSet *)0x0;
+    if (state->pixTechniqueSet != (MaterialTechniqueSet *)0x0) {
+      R_LockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+      R_ProfEndNamedEventInternal(*(GfxDevice **)&state->field_0x550);
+      R_UnlockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+      state->pixTechniqueSet = (MaterialTechniqueSet *)0x0;
     }
-    if (param_1->pixTechnique != (MaterialTechnique *)0x0) {
-      R_LockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-      R_ProfEndNamedEventInternal(*(GfxDevice **)&param_1->field_0x550);
-      R_UnlockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-      param_1->pixTechnique = (MaterialTechnique *)0x0;
+    if (state->pixTechnique != (MaterialTechnique *)0x0) {
+      R_LockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+      R_ProfEndNamedEventInternal(*(GfxDevice **)&state->field_0x550);
+      R_UnlockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+      state->pixTechnique = (MaterialTechnique *)0x0;
     }
-    if (param_1->technique != (MaterialTechnique *)0x0) {
-      R_ProfBeginNamedEvent((CmdBufState *)param_1,param_1->technique->name);
-      param_1->pixTechnique = param_1->technique;
+    if (state->technique != (MaterialTechnique *)0x0) {
+      R_ProfBeginNamedEvent((CmdBufState *)state,state->technique->name);
+      state->pixTechnique = state->technique;
     }
   }
   if (1 < rg.profMaterial) {
-    if (param_1->material != (Material *)0x0) {
-      pMVar3 = param_1->material->techniqueSet;
+    if (state->material != (Material *)0x0) {
+      pMVar3 = state->material->techniqueSet;
     }
-    pMVar1 = param_1->pixTechniqueSet;
+    pMVar1 = state->pixTechniqueSet;
     if (pMVar1 != pMVar3) {
-      if (param_1->pixMaterial != (Material *)0x0) {
-        R_LockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-        R_ProfEndNamedEventInternal(*(GfxDevice **)&param_1->field_0x550);
-        R_UnlockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-        pMVar1 = param_1->pixTechniqueSet;
-        param_1->pixMaterial = (Material *)0x0;
+      if (state->pixMaterial != (Material *)0x0) {
+        R_LockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+        R_ProfEndNamedEventInternal(*(GfxDevice **)&state->field_0x550);
+        R_UnlockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+        pMVar1 = state->pixTechniqueSet;
+        state->pixMaterial = (Material *)0x0;
       }
       if (pMVar1 != (MaterialTechniqueSet *)0x0) {
-        R_LockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-        R_ProfEndNamedEventInternal(*(GfxDevice **)&param_1->field_0x550);
-        R_UnlockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-        param_1->pixTechniqueSet = (MaterialTechniqueSet *)0x0;
+        R_LockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+        R_ProfEndNamedEventInternal(*(GfxDevice **)&state->field_0x550);
+        R_UnlockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+        state->pixTechniqueSet = (MaterialTechniqueSet *)0x0;
       }
       if (pMVar3 != (MaterialTechniqueSet *)0x0) {
-        R_ProfBeginNamedEvent((CmdBufState *)param_1,pMVar3->name);
-        param_1->pixTechniqueSet = pMVar3;
+        R_ProfBeginNamedEvent((CmdBufState *)state,pMVar3->name);
+        state->pixTechniqueSet = pMVar3;
       }
     }
   }
   if (rg.profMaterial != 0) {
-    pMVar2 = param_1->material;
-    if (param_1->pixMaterial != pMVar2) {
-      if (param_1->pixMaterial != (Material *)0x0) {
-        R_LockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-        R_ProfEndNamedEventInternal(*(GfxDevice **)&param_1->field_0x550);
-        R_UnlockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-        pMVar2 = param_1->material;
-        param_1->pixMaterial = (Material *)0x0;
+    pMVar2 = state->material;
+    if (state->pixMaterial != pMVar2) {
+      if (state->pixMaterial != (Material *)0x0) {
+        R_LockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+        R_ProfEndNamedEventInternal(*(GfxDevice **)&state->field_0x550);
+        R_UnlockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+        pMVar2 = state->material;
+        state->pixMaterial = (Material *)0x0;
       }
       if (pMVar2 != (Material *)0x0) {
-        R_ProfBeginNamedEvent((CmdBufState *)param_1,pMVar2->name);
-        param_1->pixMaterial = param_1->material;
+        R_ProfBeginNamedEvent((CmdBufState *)state,pMVar2->name);
+        state->pixMaterial = state->material;
       }
     }
   }
@@ -402,26 +402,26 @@ void __cdecl R_ProfBeginMaterial(GfxCmdBufState *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_ProfEndMaterialInternal(GfxCmdBufState *param_1)
+void __cdecl R_ProfEndMaterialInternal(GfxCmdBufState *state)
 
 {
-  if (param_1->pixMaterial != (Material *)0x0) {
-    R_LockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-    R_ProfEndNamedEventInternal(*(GfxDevice **)&param_1->field_0x550);
-    R_UnlockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-    param_1->pixMaterial = (Material *)0x0;
+  if (state->pixMaterial != (Material *)0x0) {
+    R_LockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+    R_ProfEndNamedEventInternal(*(GfxDevice **)&state->field_0x550);
+    R_UnlockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+    state->pixMaterial = (Material *)0x0;
   }
-  if (param_1->pixTechniqueSet != (MaterialTechniqueSet *)0x0) {
-    R_LockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-    R_ProfEndNamedEventInternal(*(GfxDevice **)&param_1->field_0x550);
-    R_UnlockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-    param_1->pixTechniqueSet = (MaterialTechniqueSet *)0x0;
+  if (state->pixTechniqueSet != (MaterialTechniqueSet *)0x0) {
+    R_LockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+    R_ProfEndNamedEventInternal(*(GfxDevice **)&state->field_0x550);
+    R_UnlockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+    state->pixTechniqueSet = (MaterialTechniqueSet *)0x0;
   }
-  if (param_1->pixTechnique != (MaterialTechnique *)0x0) {
-    R_LockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-    R_ProfEndNamedEventInternal(*(GfxDevice **)&param_1->field_0x550);
-    R_UnlockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-    param_1->pixTechnique = (MaterialTechnique *)0x0;
+  if (state->pixTechnique != (MaterialTechnique *)0x0) {
+    R_LockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+    R_ProfEndNamedEventInternal(*(GfxDevice **)&state->field_0x550);
+    R_UnlockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+    state->pixTechnique = (MaterialTechnique *)0x0;
   }
   return;
 }
@@ -435,29 +435,29 @@ void __cdecl R_ProfEndMaterialInternal(GfxCmdBufState *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_ProfEndMaterial(GfxCmdBufState *param_1)
+void __cdecl R_ProfEndMaterial(GfxCmdBufState *state)
 
 {
-  if (param_1->pixCombine != 0) {
+  if (state->pixCombine != 0) {
     return;
   }
-  if (param_1->pixMaterial != (Material *)0x0) {
-    R_LockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-    R_ProfEndNamedEventInternal(*(GfxDevice **)&param_1->field_0x550);
-    R_UnlockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-    param_1->pixMaterial = (Material *)0x0;
+  if (state->pixMaterial != (Material *)0x0) {
+    R_LockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+    R_ProfEndNamedEventInternal(*(GfxDevice **)&state->field_0x550);
+    R_UnlockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+    state->pixMaterial = (Material *)0x0;
   }
-  if (param_1->pixTechniqueSet != (MaterialTechniqueSet *)0x0) {
-    R_LockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-    R_ProfEndNamedEventInternal(*(GfxDevice **)&param_1->field_0x550);
-    R_UnlockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-    param_1->pixTechniqueSet = (MaterialTechniqueSet *)0x0;
+  if (state->pixTechniqueSet != (MaterialTechniqueSet *)0x0) {
+    R_LockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+    R_ProfEndNamedEventInternal(*(GfxDevice **)&state->field_0x550);
+    R_UnlockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+    state->pixTechniqueSet = (MaterialTechniqueSet *)0x0;
   }
-  if (param_1->pixTechnique != (MaterialTechnique *)0x0) {
-    R_LockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-    R_ProfEndNamedEventInternal(*(GfxDevice **)&param_1->field_0x550);
-    R_UnlockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-    param_1->pixTechnique = (MaterialTechnique *)0x0;
+  if (state->pixTechnique != (MaterialTechnique *)0x0) {
+    R_LockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+    R_ProfEndNamedEventInternal(*(GfxDevice **)&state->field_0x550);
+    R_UnlockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+    state->pixTechnique = (MaterialTechnique *)0x0;
   }
   return;
 }
@@ -471,17 +471,17 @@ void __cdecl R_ProfEndMaterial(GfxCmdBufState *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_ProfSetPrimarySortKey(GfxCmdBufState *param_1,uint param_2)
+void __cdecl R_ProfSetPrimarySortKey(GfxCmdBufState *state,uint primarySortKey)
 
 {
-  char *pcVar1;
+  char *str;
   
-  if (param_1->pixPrimarySortKey != param_2) {
-    pcVar1 = va("key: %d");
-    R_LockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-    R_ProfSetMarkerInternal(*(GfxDevice **)&param_1->field_0x550,pcVar1);
-    R_UnlockIfGfxImmediateContext(*(GfxDevice **)&param_1->field_0x550);
-    param_1->pixPrimarySortKey = param_2;
+  if (state->pixPrimarySortKey != primarySortKey) {
+    str = va("key: %d");
+    R_LockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+    R_ProfSetMarkerInternal(*(GfxDevice **)&state->field_0x550,str);
+    R_UnlockIfGfxImmediateContext(*(GfxDevice **)&state->field_0x550);
+    state->pixPrimarySortKey = primarySortKey;
   }
   return;
 }
@@ -495,31 +495,31 @@ void __cdecl R_ProfSetPrimarySortKey(GfxCmdBufState *param_1,uint param_2)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_ProfBeginMaterials(GfxCmdBufState *param_1)
+void __cdecl R_ProfBeginMaterials(GfxCmdBufState *state)
 
 {
-  if (param_1->pixCombine != 0) {
+  if (state->pixCombine != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_profile.cpp",0x1d2,
                        ASSERT_TYPE_ASSERT,"(!state->pixCombine)","%s");
   }
-  if (param_1->pixMaterial != (Material *)0x0) {
+  if (state->pixMaterial != (Material *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_profile.cpp",0x1d3,
                        ASSERT_TYPE_ASSERT,"(!state->pixMaterial)","%s");
   }
-  if (param_1->pixTechniqueSet != (MaterialTechniqueSet *)0x0) {
+  if (state->pixTechniqueSet != (MaterialTechniqueSet *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_profile.cpp",0x1d4,
                        ASSERT_TYPE_ASSERT,"(!state->pixTechniqueSet)","%s");
   }
-  if (param_1->pixTechnique != (MaterialTechnique *)0x0) {
+  if (state->pixTechnique != (MaterialTechnique *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_profile.cpp",0x1d5,
                        ASSERT_TYPE_ASSERT,"(!state->pixTechnique)","%s");
   }
-  param_1->pixCombine = 1;
-  param_1->pixPrimarySortKey = 0xffffffff;
+  state->pixCombine = 1;
+  state->pixPrimarySortKey = 0xffffffff;
   return;
 }
 
@@ -532,16 +532,16 @@ void __cdecl R_ProfBeginMaterials(GfxCmdBufState *param_1)
 /* WARNING: Enum "GfxImageFlags": Some values do not have unique names */
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
-void __cdecl R_ProfEndMaterials(GfxCmdBufState *param_1)
+void __cdecl R_ProfEndMaterials(GfxCmdBufState *state)
 
 {
-  if (param_1->pixCombine == 0) {
+  if (state->pixCombine == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_profile.cpp",0x1de,
                        ASSERT_TYPE_ASSERT,"(state->pixCombine)","%s");
   }
-  R_ProfEndMaterialInternal(param_1);
-  param_1->pixCombine = 0;
+  R_ProfEndMaterialInternal(state);
+  state->pixCombine = 0;
   return;
 }
 

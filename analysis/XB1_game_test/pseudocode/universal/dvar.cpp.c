@@ -16,10 +16,10 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 // 1418659B0  Core_strcpy<2024>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<2024>(char (*param_1) [2024],char *param_2)
+void __cdecl Core_strcpy<2024>(char (*dest) [2024],char *src)
 
 {
-  Core_strcpy(*param_1,0x7e8,param_2);
+  Core_strcpy(*dest,0x7e8,src);
   return;
 }
 
@@ -32,8 +32,8 @@ void __cdecl Core_strcpy<2024>(char (*param_1) [2024],char *param_2)
 
 bool __cdecl
 DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4,char *param_5,char *param_6,
-          char *param_7,char *param_8,char *param_9,char *param_10)
+          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,char *<args_3>,
+          char *<args_4>,char *<args_5>,char *<args_6>,char *<args_7>)
 
 {
   bool bVar1;
@@ -47,17 +47,17 @@ DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,char_const_*,char_c
   
   uStack_48 = 0x141865b77;
   local_58 = __security_cookie ^ (ulonglong)auStack_11e8;
-  local_11c8 = param_4;
-  local_11c0 = param_3;
+  local_11c8 = <args_1>;
+  local_11c0 = <args_0>;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
     if ((((bVar1) && (bVar1 = DLog_String(&local_11b8,local_11c0,local_11c8,false), bVar1)) &&
-        ((bVar1 = DLog_String(&local_11b8,param_5,param_6,false), bVar1 &&
-         ((bVar1 = DLog_String(&local_11b8,param_7,param_8,false), bVar1 &&
-          (bVar1 = DLog_String(&local_11b8,param_9,param_10,false), bVar1)))))) &&
+        ((bVar1 = DLog_String(&local_11b8,<args_2>,<args_3>,false), bVar1 &&
+         ((bVar1 = DLog_String(&local_11b8,<args_4>,<args_5>,false), bVar1 &&
+          (bVar1 = DLog_String(&local_11b8,<args_6>,<args_7>,false), bVar1)))))) &&
        (bVar1 = DLog_RecordContext(&local_11b8), bVar1)) {
       return true;
     }
@@ -74,8 +74,8 @@ DLog_RecordEvent<4096,char_const_*,char_const_*,char_const_*,char_const_*,char_c
 
 bool __cdecl
 DLog_RecordEvent<char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (ulong64 param_1,char *param_2,char *param_3,char *param_4,char *param_5,char *param_6,
-          char *param_7,char *param_8,char *param_9,char *param_10)
+          (ulong64 userId,char *name,char *<args_0>,char *<args_1>,char *<args_2>,char *<args_3>,
+          char *<args_4>,char *<args_5>,char *<args_6>,char *<args_7>)
 
 {
   bool bVar1;
@@ -89,17 +89,17 @@ DLog_RecordEvent<char_const_*,char_const_*,char_const_*,char_const_*,char_const_
   
   uStack_48 = 0x141865d27;
   local_58 = __security_cookie ^ (ulonglong)auStack_11e8;
-  local_11c8 = param_4;
-  local_11c0 = param_3;
+  local_11c8 = <args_1>;
+  local_11c0 = <args_0>;
   bVar1 = DLog_IsActive();
-  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,param_1,local_1058,0x1000), bVar1)) &&
+  if (((bVar1) && (bVar1 = DLog_CreateContext(&local_11b8,userId,local_1058,0x1000), bVar1)) &&
      (bVar1 = DLog_IsActive(), bVar1)) {
-    bVar1 = DLog_BeginEvent(&local_11b8,param_2);
+    bVar1 = DLog_BeginEvent(&local_11b8,name);
     local_11b8.autoEndEvent = true;
     if ((((bVar1) && (bVar1 = DLog_String(&local_11b8,local_11c0,local_11c8,false), bVar1)) &&
-        ((bVar1 = DLog_String(&local_11b8,param_5,param_6,false), bVar1 &&
-         ((bVar1 = DLog_String(&local_11b8,param_7,param_8,false), bVar1 &&
-          (bVar1 = DLog_String(&local_11b8,param_9,param_10,false), bVar1)))))) &&
+        ((bVar1 = DLog_String(&local_11b8,<args_2>,<args_3>,false), bVar1 &&
+         ((bVar1 = DLog_String(&local_11b8,<args_4>,<args_5>,false), bVar1 &&
+          (bVar1 = DLog_String(&local_11b8,<args_6>,<args_7>,false), bVar1)))))) &&
        (bVar1 = DLog_RecordContext(&local_11b8), bVar1)) {
       return true;
     }
@@ -112,19 +112,19 @@ DLog_RecordEvent<char_const_*,char_const_*,char_const_*,char_const_*,char_const_
 
 bool __cdecl
 DLog_Columns<char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,char *param_7,char *param_8,char *param_9)
+          (DLogContext *context,char *name,char *value,char *<args_0>,char *<args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,char *<args_5>)
 
 {
   bool bVar1;
   
-  bVar1 = DLog_String(param_1,param_2,param_3,false);
+  bVar1 = DLog_String(context,name,value,false);
   if (bVar1) {
-    bVar1 = DLog_String(param_1,param_4,param_5,false);
+    bVar1 = DLog_String(context,<args_0>,<args_1>,false);
     if (bVar1) {
-      bVar1 = DLog_String(param_1,param_6,param_7,false);
+      bVar1 = DLog_String(context,<args_2>,<args_3>,false);
       if (bVar1) {
-        bVar1 = DLog_String(param_1,param_8,param_9,false);
+        bVar1 = DLog_String(context,<args_4>,<args_5>,false);
         if (bVar1) {
           return true;
         }
@@ -139,25 +139,25 @@ DLog_Columns<char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,ch
 
 bool __cdecl
 DLog_Event<char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char_const_*>
-          (DLogContext *param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-          char *param_6,char *param_7,char *param_8,char *param_9,char *param_10)
+          (DLogContext *context,char *name,char *<args_0>,char *<args_1>,char *<args_2>,
+          char *<args_3>,char *<args_4>,char *<args_5>,char *<args_6>,char *<args_7>)
 
 {
   bool bVar1;
   
   bVar1 = DLog_IsActive();
   if (bVar1) {
-    bVar1 = DLog_BeginEvent(param_1,param_2);
-    param_1->autoEndEvent = true;
-    if ((((bVar1) && (bVar1 = DLog_String(param_1,param_3,param_4,false), bVar1)) &&
-        (bVar1 = DLog_String(param_1,param_5,param_6,false), bVar1)) &&
-       ((bVar1 = DLog_String(param_1,param_7,param_8,false), bVar1 &&
-        (bVar1 = DLog_String(param_1,param_9,param_10,false), bVar1)))) {
+    bVar1 = DLog_BeginEvent(context,name);
+    context->autoEndEvent = true;
+    if ((((bVar1) && (bVar1 = DLog_String(context,<args_0>,<args_1>,false), bVar1)) &&
+        (bVar1 = DLog_String(context,<args_2>,<args_3>,false), bVar1)) &&
+       ((bVar1 = DLog_String(context,<args_4>,<args_5>,false), bVar1 &&
+        (bVar1 = DLog_String(context,<args_6>,<args_7>,false), bVar1)))) {
       return true;
     }
   }
   else {
-    param_1->error = DLOG_ERROR_NOT_ACTIVE;
+    context->error = DLOG_ERROR_NOT_ACTIVE;
   }
   return false;
 }
@@ -165,26 +165,26 @@ DLog_Event<char_const_*,char_const_*,char_const_*,char_const_*,char_const_*,char
 
 // 141867B70  Dvar_CompareNames  (universal/dvar.cpp:652)
 
-bool __cdecl Dvar_CompareNames(dvar_t *param_1,dvar_t *param_2)
+bool __cdecl Dvar_CompareNames(dvar_t *dvar0,dvar_t *dvar1)
 
 {
   int iVar1;
-  char *pcVar2;
-  char *pcVar3;
+  char *s0;
+  char *s1;
   
-  pcVar2 = Dvar_DevGetUnobfuscatedName(param_1->name);
-  pcVar3 = Dvar_DevGetUnobfuscatedName(param_2->name);
-  iVar1 = I_strnicmp(pcVar2,pcVar3,0x7fffffff);
+  s0 = Dvar_DevGetUnobfuscatedName(dvar0->name);
+  s1 = Dvar_DevGetUnobfuscatedName(dvar1->name);
+  iVar1 = I_strnicmp(s0,s1,0x7fffffff);
   return iVar1 < 0;
 }
 
 
 // 141867B60  Dvar_CompareHash  (universal/dvar.cpp:664)
 
-bool __cdecl Dvar_CompareHash(dvar_t *param_1,dvar_t *param_2)
+bool __cdecl Dvar_CompareHash(dvar_t *dvar0,dvar_t *dvar1)
 
 {
-  return param_1->checksum < param_2->checksum;
+  return dvar0->checksum < dvar1->checksum;
 }
 
 
@@ -265,7 +265,7 @@ void __cdecl Dvar_SortChecksum(void)
 /* WARNING: Removing unreachable block (ram,0x0001418696c9) */
 /* WARNING: Removing unreachable block (ram,0x0001418695c0) */
 
-void __cdecl Dvar_ForEach(_func___cdecl_void_dvar_t_ptr_void_ptr *param_1,void *param_2)
+void __cdecl Dvar_ForEach(_func___cdecl_void_dvar_t_ptr_void_ptr *callback,void *userData)
 
 {
   threadId_t tVar1;
@@ -293,7 +293,7 @@ void __cdecl Dvar_ForEach(_func___cdecl_void_dvar_t_ptr_void_ptr *param_1,void *
   if (0 < dvarCount) {
     ppdVar2 = sortedDvars;
     do {
-      (*param_1)(*ppdVar2,param_2);
+      (*callback)(*ppdVar2,userData);
       iVar3 = iVar3 + 1;
       ppdVar2 = ppdVar2 + 1;
     } while (iVar3 < dvarCount);
@@ -319,7 +319,7 @@ void __cdecl Dvar_ForEach(_func___cdecl_void_dvar_t_ptr_void_ptr *param_1,void *
 /* WARNING: Removing unreachable block (ram,0x0001418713d5) */
 /* WARNING: Removing unreachable block (ram,0x0001418712cf) */
 
-void __cdecl Dvar_ReverseForEach(_func___cdecl_void_dvar_t_ptr_void_ptr *param_1,void *param_2)
+void __cdecl Dvar_ReverseForEach(_func___cdecl_void_dvar_t_ptr_void_ptr *callback,void *userData)
 
 {
   threadId_t tVar1;
@@ -345,7 +345,7 @@ void __cdecl Dvar_ReverseForEach(_func___cdecl_void_dvar_t_ptr_void_ptr *param_1
   lVar2 = (longlong)(dvarCount + -1);
   if (-1 < dvarCount + -1) {
     do {
-      (*param_1)(sortedDvars[lVar2],param_2);
+      (*callback)(sortedDvars[lVar2],userData);
       lVar2 = lVar2 + -1;
     } while (-1 < lVar2);
   }
@@ -370,7 +370,7 @@ void __cdecl Dvar_ReverseForEach(_func___cdecl_void_dvar_t_ptr_void_ptr *param_1
 /* WARNING: Removing unreachable block (ram,0x0001418698e4) */
 /* WARNING: Removing unreachable block (ram,0x0001418697db) */
 
-void __cdecl Dvar_ForEachName(_func___cdecl_void_char_ptr *param_1)
+void __cdecl Dvar_ForEachName(_func___cdecl_void_char_ptr *callback)
 
 {
   threadId_t tVar1;
@@ -400,7 +400,7 @@ void __cdecl Dvar_ForEachName(_func___cdecl_void_char_ptr *param_1)
     ppdVar3 = sortedDvars;
     do {
       pcVar2 = Dvar_DevGetUnobfuscatedName((*ppdVar3)->name);
-      (*param_1)(pcVar2);
+      (*callback)(pcVar2);
       iVar4 = iVar4 + 1;
       ppdVar3 = ppdVar3 + 1;
     } while (iVar4 < dvarCount);
@@ -427,7 +427,7 @@ void __cdecl Dvar_ForEachName(_func___cdecl_void_char_ptr *param_1)
 /* WARNING: Removing unreachable block (ram,0x000141869a00) */
 
 void __cdecl
-Dvar_ForEachNameWithUserData(_func___cdecl_void_dvar_t_ptr_void_ptr *param_1,void *param_2)
+Dvar_ForEachNameWithUserData(_func___cdecl_void_dvar_t_ptr_void_ptr *callback,void *userData)
 
 {
   threadId_t tVar1;
@@ -455,7 +455,7 @@ Dvar_ForEachNameWithUserData(_func___cdecl_void_dvar_t_ptr_void_ptr *param_1,voi
   if (0 < dvarCount) {
     ppdVar2 = sortedDvars;
     do {
-      (*param_1)(*ppdVar2,param_2);
+      (*callback)(*ppdVar2,userData);
       iVar3 = iVar3 + 1;
       ppdVar2 = ppdVar2 + 1;
     } while (iVar3 < dvarCount);
@@ -505,7 +505,7 @@ void __cdecl Dvar_ForEachName_UNSAFE_LockBegin(void)
 // global areDvarsSortedName 14fa5c80c HighGlobal bool (1)
 // global dvarCount 14fa5c800 HighGlobal int (4)
 
-void __cdecl Dvar_ForEachName_UNSAFE(_func___cdecl_void_char_ptr *param_1)
+void __cdecl Dvar_ForEachName_UNSAFE(_func___cdecl_void_char_ptr *callback)
 
 {
   char *pcVar1;
@@ -520,7 +520,7 @@ void __cdecl Dvar_ForEachName_UNSAFE(_func___cdecl_void_char_ptr *param_1)
     ppdVar3 = sortedDvars;
     do {
       pcVar1 = Dvar_DevGetUnobfuscatedName((*ppdVar3)->name);
-      (*param_1)(pcVar1);
+      (*callback)(pcVar1);
       iVar2 = iVar2 + 1;
       ppdVar3 = ppdVar3 + 1;
     } while (iVar2 < dvarCount);
@@ -590,10 +590,10 @@ void __cdecl Dvar_ErrorCleanup(void)
 // 141873050  Dvar_SetInAutoExec  (universal/dvar.cpp:848)
 // global s_isLoadingAutoExecGlobalFlag 14fa5c80f HighGlobal bool (1)
 
-void __cdecl Dvar_SetInAutoExec(bool param_1)
+void __cdecl Dvar_SetInAutoExec(bool inAutoExec)
 
 {
-  s_isLoadingAutoExecGlobalFlag = param_1;
+  s_isLoadingAutoExecGlobalFlag = inAutoExec;
   return;
 }
 
@@ -613,7 +613,7 @@ bool __cdecl Dvar_IsSystemActive(void)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-uint __cdecl Dvar_GenerateChecksum(char *param_1)
+uint __cdecl Dvar_GenerateChecksum(char *dvarName)
 
 {
   byte *pbVar1;
@@ -630,7 +630,7 @@ uint __cdecl Dvar_GenerateChecksum(char *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_448;
-  pcVar5 = Dvar_DevGetObfuscatedName(param_1);
+  pcVar5 = Dvar_DevGetObfuscatedName(dvarName);
   if (pcVar5 == (char *)0x0) {
     Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x1441721b0);
   }
@@ -669,16 +669,16 @@ uint __cdecl Dvar_GenerateChecksum(char *param_1)
 
 // 141869F40  Dvar_GenerateChecksumStringFromChecksum  (universal/dvar.cpp:916)
 
-void __cdecl Dvar_GenerateChecksumStringFromChecksum(char *param_1,int param_2,uint param_3)
+void __cdecl Dvar_GenerateChecksumStringFromChecksum(char *dest,int size,uint checksum)
 
 {
   uint uVar1;
   
-  memset(param_1,0,(longlong)param_2);
-  Com_sprintf(param_1,(longlong)param_2,"%d");
-  uVar1 = atoi(param_1);
-  if (uVar1 != param_3) {
-    atoi(param_1);
+  memset(dest,0,(longlong)size);
+  Com_sprintf(dest,(longlong)size,"%d");
+  uVar1 = atoi(dest);
+  if (uVar1 != checksum) {
+    atoi(dest);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x397,
                        ASSERT_TYPE_ASSERT,"( static_cast<uint>( atoi( dest ) ) ) == ( checksum )",
@@ -690,18 +690,18 @@ void __cdecl Dvar_GenerateChecksumStringFromChecksum(char *param_1,int param_2,u
 
 // 14186A020  Dvar_GenerateChecksumStringFromName  (universal/dvar.cpp:924)
 
-void __cdecl Dvar_GenerateChecksumStringFromName(char *param_1,int param_2,char *param_3)
+void __cdecl Dvar_GenerateChecksumStringFromName(char *dest,int size,char *dvarName)
 
 {
   uint uVar1;
   uint uVar2;
   
-  uVar1 = Dvar_GenerateChecksum(param_3);
-  memset(param_1,0,(longlong)param_2);
-  Com_sprintf(param_1,(longlong)param_2,"%d");
-  uVar2 = atoi(param_1);
+  uVar1 = Dvar_GenerateChecksum(dvarName);
+  memset(dest,0,(longlong)size);
+  Com_sprintf(dest,(longlong)size,"%d");
+  uVar2 = atoi(dest);
   if (uVar2 != uVar1) {
-    atoi(param_1);
+    atoi(dest);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x397,
                        ASSERT_TYPE_ASSERT,"( static_cast<uint>( atoi( dest ) ) ) == ( checksum )",
@@ -716,7 +716,7 @@ void __cdecl Dvar_GenerateChecksumStringFromName(char *param_1,int param_2,char 
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl Dvar_InfoValueForKey(char *param_1,char *param_2)
+char * __cdecl Dvar_InfoValueForKey(char *s,char *key)
 
 {
   uint uVar1;
@@ -727,7 +727,7 @@ char * __cdecl Dvar_InfoValueForKey(char *param_1,char *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  uVar1 = Dvar_GenerateChecksum(param_2);
+  uVar1 = Dvar_GenerateChecksum(key);
   local_28[0] = '\0';
   local_28[1] = '\0';
   local_28[2] = '\0';
@@ -749,7 +749,7 @@ char * __cdecl Dvar_InfoValueForKey(char *param_1,char *param_2)
                        ASSERT_TYPE_ASSERT,"( static_cast<uint>( atoi( dest ) ) ) == ( checksum )",
                        "%s == %s\n\t%i, %i");
   }
-  pcVar3 = Info_ValueForKey(param_1,local_28);
+  pcVar3 = Info_ValueForKey(s,local_28);
   return pcVar3;
 }
 
@@ -759,7 +759,7 @@ char * __cdecl Dvar_InfoValueForKey(char *param_1,char *param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Dvar_InfoPrint(char *param_1)
+void __cdecl Dvar_InfoPrint(char *s)
 
 {
   char cVar1;
@@ -773,10 +773,10 @@ void __cdecl Dvar_InfoPrint(char *param_1)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_488;
-  cVar1 = *param_1;
+  cVar1 = *s;
   if (cVar1 == '\\') {
-    cVar1 = param_1[1];
-    param_1 = param_1 + 1;
+    cVar1 = s[1];
+    s = s + 1;
   }
   while( true ) {
     if (cVar1 == '\0') {
@@ -784,10 +784,10 @@ void __cdecl Dvar_InfoPrint(char *param_1)
     }
     pcVar4 = local_438;
     while ((cVar1 != '\0' && (cVar1 != '\\'))) {
-      param_1 = param_1 + 1;
+      s = s + 1;
       *pcVar4 = cVar1;
       pcVar4 = pcVar4 + 1;
-      cVar1 = *param_1;
+      cVar1 = *s;
     }
     iVar3 = (int)((longlong)pcVar4 - (longlong)local_438);
     if (0xffffffff < ((longlong)pcVar4 - (longlong)local_438) + 0x80000000U) break;
@@ -799,26 +799,26 @@ void __cdecl Dvar_InfoPrint(char *param_1)
       *pcVar4 = '\0';
     }
     Com_Printf(0xf,"%s");
-    if (*param_1 == '\0') {
+    if (*s == '\0') {
       Com_Printf(0xf,"MISSING VALUE\n");
       return;
     }
     pcVar4 = local_238;
-    cVar1 = param_1[1];
-    while ((param_1 = param_1 + 1, cVar1 != '\0' && (cVar1 != '\\'))) {
-      cVar2 = param_1[1];
+    cVar1 = s[1];
+    while ((s = s + 1, cVar1 != '\0' && (cVar1 != '\\'))) {
+      cVar2 = s[1];
       *pcVar4 = cVar1;
       pcVar4 = pcVar4 + 1;
       cVar1 = cVar2;
     }
     *pcVar4 = '\0';
-    pcVar4 = param_1 + 1;
+    pcVar4 = s + 1;
     if (cVar1 == '\0') {
-      pcVar4 = param_1;
+      pcVar4 = s;
     }
     Com_Printf(0xf,"%s\n");
     cVar1 = *pcVar4;
-    param_1 = pcVar4;
+    s = pcVar4;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
@@ -828,21 +828,21 @@ void __cdecl Dvar_InfoPrint(char *param_1)
 
 // 14186B7E0  Dvar_IsValidName  (universal/dvar.cpp:985)
 
-bool __cdecl Dvar_IsValidName(char *param_1)
+bool __cdecl Dvar_IsValidName(char *dvarName)
 
 {
   char cVar1;
   
-  if (param_1 != (char *)0x0) {
-    cVar1 = *param_1;
+  if (dvarName != (char *)0x0) {
+    cVar1 = *dvarName;
     while( true ) {
       if (cVar1 == '\0') {
         return true;
       }
       if ((((0x19 < (byte)(cVar1 + 0x9fU)) && (0x19 < (byte)(cVar1 + 0xbfU))) &&
           (9 < (byte)(cVar1 - 0x30U))) && (cVar1 != '_')) break;
-      cVar1 = param_1[1];
-      param_1 = param_1 + 1;
+      cVar1 = dvarName[1];
+      dvarName = dvarName + 1;
     }
   }
   return false;
@@ -851,173 +851,173 @@ bool __cdecl Dvar_IsValidName(char *param_1)
 
 // 141867C70  Dvar_CopyString  (universal/dvar.cpp:1033)
 
-void __cdecl Dvar_CopyString(char *param_1,DvarValue *param_2)
+void __cdecl Dvar_CopyString(char *string,DvarValue *value)
 
 {
   char *pcVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x40a,
                        ASSERT_TYPE_ASSERT,"(string)","%s");
   }
-  if (*param_1 == '\0') {
-    param_2->string = "";
+  if (*string == '\0') {
+    value->string = "";
     return;
   }
-  pcVar1 = SL_AllocString_Copy(param_1);
-  param_2->string = pcVar1;
+  pcVar1 = SL_AllocString_Copy(string);
+  value->string = pcVar1;
   return;
 }
 
 
 // 141878FE0  Dvar_WeakCopyString  (universal/dvar.cpp:1040)
 
-void __cdecl Dvar_WeakCopyString(char *param_1,DvarValue *param_2)
+void __cdecl Dvar_WeakCopyString(char *string,DvarValue *value)
 
 {
-  if (param_1 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x411,
                        ASSERT_TYPE_ASSERT,"(string)","%s");
   }
-  param_2->string = param_1;
+  value->string = string;
   return;
 }
 
 
 // 1418670A0  Dvar_AssignCurrentStringValue  (universal/dvar.cpp:1072)
 
-void __cdecl Dvar_AssignCurrentStringValue(dvar_t *param_1,DvarValue *param_2,char *param_3)
+void __cdecl Dvar_AssignCurrentStringValue(dvar_t *dvar,DvarValue *dest,char *string)
 
 {
   char cVar1;
   char cVar2;
   char *pcVar3;
-  char *pcVar4;
+  char *string_00;
   
-  if (param_3 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x431,
                        ASSERT_TYPE_ASSERT,"(string)","%s");
   }
-  pcVar4 = (param_1->latched).string;
-  if (pcVar4 != (char *)0x0) {
-    if (param_3 == pcVar4) goto LAB_14186715a;
-    pcVar3 = param_3;
+  string_00 = (dvar->latched).string;
+  if (string_00 != (char *)0x0) {
+    if (string == string_00) goto LAB_14186715a;
+    pcVar3 = string;
     do {
       cVar1 = *pcVar3;
-      cVar2 = pcVar3[(longlong)pcVar4 - (longlong)param_3];
+      cVar2 = pcVar3[(longlong)string_00 - (longlong)string];
       if (cVar1 != cVar2) break;
       pcVar3 = pcVar3 + 1;
     } while (cVar2 != '\0');
     if (cVar1 == cVar2) goto LAB_14186715a;
   }
-  pcVar4 = (param_1->reset).string;
-  if (pcVar4 != (char *)0x0) {
-    if (param_3 != pcVar4) {
-      pcVar3 = param_3;
+  string_00 = (dvar->reset).string;
+  if (string_00 != (char *)0x0) {
+    if (string != string_00) {
+      pcVar3 = string;
       do {
         cVar1 = *pcVar3;
-        cVar2 = pcVar3[(longlong)pcVar4 - (longlong)param_3];
+        cVar2 = pcVar3[(longlong)string_00 - (longlong)string];
         if (cVar1 != cVar2) break;
         pcVar3 = pcVar3 + 1;
       } while (cVar2 != '\0');
       if (cVar1 != cVar2) goto LAB_141867171;
     }
 LAB_14186715a:
-    Dvar_WeakCopyString(pcVar4,param_2);
+    Dvar_WeakCopyString(string_00,dest);
     return;
   }
 LAB_141867171:
-  Dvar_CopyString(param_3,param_2);
+  Dvar_CopyString(string,dest);
   return;
 }
 
 
 // 1418671E0  Dvar_AssignResetStringValue  (universal/dvar.cpp:1096)
 
-void __cdecl Dvar_AssignResetStringValue(dvar_t *param_1,DvarValue *param_2,char *param_3)
+void __cdecl Dvar_AssignResetStringValue(dvar_t *dvar,DvarValue *dest,char *string)
 
 {
   char cVar1;
   char cVar2;
   char *pcVar3;
-  char *pcVar4;
+  char *string_00;
   
-  if (param_3 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x449,
                        ASSERT_TYPE_ASSERT,"(string)","%s");
   }
-  pcVar4 = (param_1->current).string;
-  if (pcVar4 != (char *)0x0) {
-    if (param_3 == pcVar4) goto LAB_14186729a;
-    pcVar3 = param_3;
+  string_00 = (dvar->current).string;
+  if (string_00 != (char *)0x0) {
+    if (string == string_00) goto LAB_14186729a;
+    pcVar3 = string;
     do {
       cVar1 = *pcVar3;
-      cVar2 = pcVar3[(longlong)pcVar4 - (longlong)param_3];
+      cVar2 = pcVar3[(longlong)string_00 - (longlong)string];
       if (cVar1 != cVar2) break;
       pcVar3 = pcVar3 + 1;
     } while (cVar2 != '\0');
     if (cVar1 == cVar2) goto LAB_14186729a;
   }
-  pcVar4 = (param_1->latched).string;
-  if (pcVar4 != (char *)0x0) {
-    if (param_3 != pcVar4) {
-      pcVar3 = param_3;
+  string_00 = (dvar->latched).string;
+  if (string_00 != (char *)0x0) {
+    if (string != string_00) {
+      pcVar3 = string;
       do {
         cVar1 = *pcVar3;
-        cVar2 = pcVar3[(longlong)pcVar4 - (longlong)param_3];
+        cVar2 = pcVar3[(longlong)string_00 - (longlong)string];
         if (cVar1 != cVar2) break;
         pcVar3 = pcVar3 + 1;
       } while (cVar2 != '\0');
       if (cVar1 != cVar2) goto LAB_1418672b1;
     }
 LAB_14186729a:
-    Dvar_WeakCopyString(pcVar4,param_2);
+    Dvar_WeakCopyString(string_00,dest);
     return;
   }
 LAB_1418672b1:
-  Dvar_CopyString(param_3,param_2);
+  Dvar_CopyString(string,dest);
   return;
 }
 
 
 // 141868D90  Dvar_EnumToString  (universal/dvar.cpp:1108)
 
-char * __cdecl Dvar_EnumToString(dvar_t *param_1)
+char * __cdecl Dvar_EnumToString(dvar_t *dvar)
 
 {
   int iVar1;
   
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x455,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name == (char *)0x0) {
+  if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x457,
                        ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
   }
-  if (param_1->type != '\b') {
+  if (dvar->type != '\b') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x459,
                        ASSERT_TYPE_ASSERT,"( ( dvar->type == DVAR_TYPE_ENUM ) )",
                        "( dvar->name ) = %s");
   }
-  if ((param_1->domain).enumeration.strings != (char **)0x0) {
-    iVar1 = (param_1->current).integer;
-    if (((iVar1 < 0) || ((param_1->domain).enumeration.stringCount <= iVar1)) && (iVar1 != 0)) {
+  if ((dvar->domain).enumeration.strings != (char **)0x0) {
+    iVar1 = (dvar->current).integer;
+    if (((iVar1 < 0) || ((dvar->domain).enumeration.stringCount <= iVar1)) && (iVar1 != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x45b,
                          ASSERT_TYPE_ASSERT,
                          "( ( dvar->current.integer >= 0 && dvar->current.integer < dvar->domain.enumeration.stringCount || dvar->current.integer == 0 ) )"
                          ,"( dvar->current.integer ) = %i");
     }
-    if ((param_1->domain).enumeration.stringCount != 0) {
-      return (param_1->domain).enumeration.strings[(param_1->current).integer];
+    if ((dvar->domain).enumeration.stringCount != 0) {
+      return (dvar->domain).enumeration.strings[(dvar->current).integer];
     }
     return "";
   }
@@ -1030,52 +1030,52 @@ char * __cdecl Dvar_EnumToString(dvar_t *param_1)
 
 // 14186AD40  Dvar_IndexStringToEnumString  (universal/dvar.cpp:1123)
 
-char * __cdecl Dvar_IndexStringToEnumString(dvar_t *param_1,char *param_2)
+char * __cdecl Dvar_IndexStringToEnumString(dvar_t *dvar,char *indexString)
 
 {
   int iVar1;
   ulonglong uVar2;
   ulonglong uVar3;
   
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x466,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name == (char *)0x0) {
+  if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x468,
                        ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
   }
-  if (param_1->type != '\b') {
+  if (dvar->type != '\b') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x46a,
                        ASSERT_TYPE_ASSERT,"( ( dvar->type == DVAR_TYPE_ENUM ) )",
                        "( dvar->name ) = %s");
   }
-  if ((param_1->domain).enumeration.strings != (char **)0x0) {
-    if (param_2 == (char *)0x0) {
+  if ((dvar->domain).enumeration.strings != (char **)0x0) {
+    if (indexString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x46c,
                          ASSERT_TYPE_ASSERT,"( ( indexString ) )","( dvar->name ) = %s");
     }
-    if ((param_1->domain).enumeration.stringCount != 0) {
+    if ((dvar->domain).enumeration.stringCount != 0) {
       uVar3 = 0xffffffffffffffff;
       do {
         uVar3 = uVar3 + 1;
-      } while (param_2[uVar3] != '\0');
+      } while (indexString[uVar3] != '\0');
       uVar2 = 0;
       if (uVar3 != 0) {
         do {
-          if (9 < (byte)(param_2[uVar2] - 0x30U)) {
+          if (9 < (byte)(indexString[uVar2] - 0x30U)) {
             return "";
           }
           uVar2 = uVar2 + 1;
         } while (uVar2 < uVar3);
       }
-      iVar1 = atoi(param_2);
-      if ((-1 < iVar1) && (iVar1 < (param_1->domain).enumeration.stringCount)) {
-        return (param_1->domain).enumeration.strings[iVar1];
+      iVar1 = atoi(indexString);
+      if ((-1 < iVar1) && (iVar1 < (dvar->domain).enumeration.stringCount)) {
+        return (dvar->domain).enumeration.strings[iVar1];
       }
     }
     return "";
@@ -1089,54 +1089,54 @@ char * __cdecl Dvar_IndexStringToEnumString(dvar_t *param_1,char *param_2)
 
 // 141868BA0  Dvar_EnumStringToIndex  (universal/dvar.cpp:1153)
 
-int __cdecl Dvar_EnumStringToIndex(dvar_t *param_1,char *param_2)
+int __cdecl Dvar_EnumStringToIndex(dvar_t *dvar,char *enumString)
 
 {
-  char *pcVar1;
+  char *s1;
+  int iVar1;
   int iVar2;
-  int iVar3;
-  longlong lVar4;
+  longlong lVar3;
   
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x484,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name == (char *)0x0) {
+  if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x486,
                        ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
   }
-  if (param_1->type != '\b') {
+  if (dvar->type != '\b') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x488,
                        ASSERT_TYPE_ASSERT,"( ( dvar->type == DVAR_TYPE_ENUM ) )",
                        "( dvar->name ) = %s");
   }
-  if ((param_1->domain).enumeration.strings != (char **)0x0) {
-    if (param_2 == (char *)0x0) {
+  if ((dvar->domain).enumeration.strings != (char **)0x0) {
+    if (enumString == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x48a,
                          ASSERT_TYPE_ASSERT,"( ( enumString ) )","( dvar->name ) = %s");
     }
-    iVar3 = 0;
-    if (0 < (param_1->domain).enumeration.stringCount) {
-      lVar4 = 0;
+    iVar2 = 0;
+    if (0 < (dvar->domain).enumeration.stringCount) {
+      lVar3 = 0;
       do {
-        pcVar1 = *(char **)(lVar4 + (longlong)(param_1->domain).enumeration.strings);
-        if (pcVar1 == (char *)0x0) {
+        s1 = *(char **)(lVar3 + (longlong)(dvar->domain).enumeration.strings);
+        if (s1 == (char *)0x0) {
           return -1;
         }
-        if (*pcVar1 == '\0') {
+        if (*s1 == '\0') {
           return -1;
         }
-        iVar2 = I_strnicmp(param_2,pcVar1,0x7fffffff);
-        if (iVar2 == 0) {
-          return iVar3;
+        iVar1 = I_strnicmp(enumString,s1,0x7fffffff);
+        if (iVar1 == 0) {
+          return iVar2;
         }
-        iVar3 = iVar3 + 1;
-        lVar4 = lVar4 + 8;
-      } while (iVar3 < (param_1->domain).enumeration.stringCount);
+        iVar2 = iVar2 + 1;
+        lVar3 = lVar3 + 8;
+      } while (iVar2 < (dvar->domain).enumeration.stringCount);
     }
     return -1;
   }
@@ -1149,56 +1149,56 @@ int __cdecl Dvar_EnumStringToIndex(dvar_t *param_1,char *param_2)
 
 // 14186A1B0  Dvar_GetCurrentValueAsInt64  (universal/dvar.cpp:1179)
 
-long64 __cdecl Dvar_GetCurrentValueAsInt64(char *param_1)
+long64 __cdecl Dvar_GetCurrentValueAsInt64(char *dvarname_in)
 
 {
   byte bVar1;
   uchar uVar2;
-  uint uVar3;
-  dvar_t *pdVar4;
-  long64 lVar5;
+  uint checksum;
+  dvar_t *pdVar3;
+  long64 lVar4;
   
-  uVar3 = Dvar_GenerateChecksum(param_1);
-  pdVar4 = Dvar_FindMalleableVar(uVar3);
-  if (pdVar4 == (dvar_t *)0x0) {
+  checksum = Dvar_GenerateChecksum(dvarname_in);
+  pdVar3 = Dvar_FindMalleableVar(checksum);
+  if (pdVar3 == (dvar_t *)0x0) {
     return 0;
   }
-  bVar1 = pdVar4->type;
+  bVar1 = pdVar3->type;
   if (((8 < bVar1) || ((0x123U >> (bVar1 & 0x1f) & 1) == 0)) &&
-     ((bVar1 != 9 || ((pdVar4->flags & 0x100) == 0)))) {
+     ((bVar1 != 9 || ((pdVar3->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x4a6,
                        ASSERT_TYPE_ASSERT,
                        "( ( ( dvar->type == DVAR_TYPE_BOOL ) || ( dvar->type == DVAR_TYPE_INT ) || ( dvar->type == DVAR_TYPE_FLOAT ) || ( dvar->type == DVAR_TYPE_ENUM ) || ( ( dvar->type == DVAR_TYPE_STRING ) && ( dvar->flags & (1 << 8) ) ) ) )"
                        ,"( dvar->type ) = %i");
   }
-  uVar2 = pdVar4->type;
+  uVar2 = pdVar3->type;
   if ((uVar2 == '\x05') || (uVar2 == '\b')) {
-    return (longlong)(pdVar4->current).integer;
+    return (longlong)(pdVar3->current).integer;
   }
   if (uVar2 == '\0') {
-    return (ulonglong)((pdVar4->current).enabled != false);
+    return (ulonglong)((pdVar3->current).enabled != false);
   }
   if (uVar2 == '\x01') {
-    return (longlong)(int)(pdVar4->current).value;
+    return (longlong)(int)(pdVar3->current).value;
   }
-  lVar5 = I_atoi64((pdVar4->current).string);
-  return lVar5;
+  lVar4 = I_atoi64((pdVar3->current).string);
+  return lVar4;
 }
 
 
 // 141878390  Dvar_ValueToString  (universal/dvar.cpp:1212)
 
-char * __cdecl Dvar_ValueToString(dvar_t *param_1,DvarValue *param_2)
+char * __cdecl Dvar_ValueToString(dvar_t *dvar,DvarValue *value)
 
 {
   int iVar1;
   char *pcVar2;
   
-  switch(param_1->type) {
+  switch(dvar->type) {
   case '\0':
     pcVar2 = "0";
-    if (param_2->enabled != false) {
+    if (value->enabled != false) {
       pcVar2 = "1";
     }
     return pcVar2;
@@ -1224,20 +1224,20 @@ char * __cdecl Dvar_ValueToString(dvar_t *param_1,DvarValue *param_2)
     pcVar2 = va("%llu");
     return pcVar2;
   case '\b':
-    iVar1 = param_2->integer;
-    if (((iVar1 < 0) || ((param_1->domain).enumeration.stringCount <= iVar1)) && (iVar1 != 0)) {
+    iVar1 = value->integer;
+    if (((iVar1 < 0) || ((dvar->domain).enumeration.stringCount <= iVar1)) && (iVar1 != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x4dc,
                          ASSERT_TYPE_ASSERT,
                          "( ( value.integer >= 0 && value.integer < dvar->domain.enumeration.stringCount || value.integer == 0 ) )"
                          ,"( value.integer ) = %i");
     }
-    if ((param_1->domain).enumeration.stringCount == 0) {
+    if ((dvar->domain).enumeration.stringCount == 0) {
       return "";
     }
-    return (param_1->domain).enumeration.strings[param_2->integer];
+    return (dvar->domain).enumeration.strings[value->integer];
   case '\t':
-    if (param_2->integer64 != 0) {
+    if (value->integer64 != 0) {
       pcVar2 = va("%s");
       return pcVar2;
     }
@@ -1258,7 +1258,7 @@ char * __cdecl Dvar_ValueToString(dvar_t *param_1,DvarValue *param_2)
 
 // 141869440  Dvar_FlagsToString  (universal/dvar.cpp:1263)
 
-bool __cdecl Dvar_FlagsToString(dvar_t *param_1,char *param_2,ulong64 param_3)
+bool __cdecl Dvar_FlagsToString(dvar_t *dvar,char *outBuffer,ulong64 outBufferLen)
 
 {
   char cVar1;
@@ -1267,21 +1267,21 @@ bool __cdecl Dvar_FlagsToString(dvar_t *param_1,char *param_2,ulong64 param_3)
   int local_res8 [2];
   uint uVar2;
   
-  uVar2 = param_1->flags;
+  uVar2 = dvar->flags;
   local_res8[0] = 0;
   bVar3 = (uVar2 & 0x40) != 0;
   if (bVar3) {
-    Com_sprintfPos(param_2,param_3,local_res8,"%ssaved");
-    uVar2 = param_1->flags;
+    Com_sprintfPos(outBuffer,outBufferLen,local_res8,"%ssaved");
+    uVar2 = dvar->flags;
   }
   cVar1 = (char)uVar2;
   bVar4 = (uVar2 & 4) != 0;
   if (bVar4) {
-    Com_sprintfPos(param_2,param_3,local_res8,"%scheat");
-    cVar1 = (char)param_1->flags;
+    Com_sprintfPos(outBuffer,outBufferLen,local_res8,"%scheat");
+    cVar1 = (char)dvar->flags;
   }
   if (cVar1 < '\0') {
-    Com_sprintfPos(param_2,param_3,local_res8,"%sdemo");
+    Com_sprintfPos(outBuffer,outBufferLen,local_res8,"%sdemo");
   }
   return cVar1 < '\0' || (bVar4 || bVar3);
 }
@@ -1290,62 +1290,62 @@ bool __cdecl Dvar_FlagsToString(dvar_t *param_1,char *param_2,ulong64 param_3)
 // 141878770  Dvar_ValueToStringBuffer  (universal/dvar.cpp:1306)
 
 void __cdecl
-Dvar_ValueToStringBuffer(dvar_t *param_1,DvarValue *param_2,char *param_3,ulong64 param_4)
+Dvar_ValueToStringBuffer(dvar_t *dvar,DvarValue *value,char *outBuffer,ulong64 outBufferLen)
 
 {
   int iVar1;
   
-  if (param_3 == (char *)0x0) {
+  if (outBuffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x51b,
                        ASSERT_TYPE_ASSERT,"(outBuffer)","%s");
   }
-  if (param_4 == 0) {
+  if (outBufferLen == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x51c,
                        ASSERT_TYPE_ASSERT,"(outBufferLen)","%s");
   }
-  switch(param_1->type) {
+  switch(dvar->type) {
   case '\0':
     break;
   case '\x01':
-    Com_sprintf(param_3,param_4,"%g");
+    Com_sprintf(outBuffer,outBufferLen,"%g");
     return;
   case '\x02':
-    Com_sprintf(param_3,param_4,"%g %g");
+    Com_sprintf(outBuffer,outBufferLen,"%g %g");
     return;
   case '\x03':
   case '\v':
-    Com_sprintf(param_3,param_4,"%g %g %g");
+    Com_sprintf(outBuffer,outBufferLen,"%g %g %g");
     return;
   case '\x04':
     goto LAB_141878956;
   case '\x05':
     break;
   case '\x06':
-    Com_sprintf(param_3,param_4,"%lli");
+    Com_sprintf(outBuffer,outBufferLen,"%lli");
     return;
   case '\a':
-    Com_sprintf(param_3,param_4,"%llu");
+    Com_sprintf(outBuffer,outBufferLen,"%llu");
     return;
   case '\b':
-    iVar1 = param_2->integer;
-    if (((iVar1 < 0) || ((param_1->domain).enumeration.stringCount <= iVar1)) && (iVar1 != 0)) {
+    iVar1 = value->integer;
+    if (((iVar1 < 0) || ((dvar->domain).enumeration.stringCount <= iVar1)) && (iVar1 != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x546,
                          ASSERT_TYPE_ASSERT,
                          "( ( value.integer >= 0 && value.integer < dvar->domain.enumeration.stringCount || value.integer == 0 ) )"
                          ,"( value.integer ) = %i");
     }
-    if ((param_1->domain).enumeration.stringCount == 0) {
-      *param_3 = '\0';
+    if ((dvar->domain).enumeration.stringCount == 0) {
+      *outBuffer = '\0';
       return;
     }
-    Core_strcpy_truncate(param_3,param_4,(param_1->domain).enumeration.strings[param_2->integer]);
+    Core_strcpy_truncate(outBuffer,outBufferLen,(dvar->domain).enumeration.strings[value->integer]);
     return;
   case '\t':
-    if (param_2->string != (char *)0x0) {
-      Core_strcpy_truncate(param_3,param_4,param_2->string);
+    if (value->string != (char *)0x0) {
+      Core_strcpy_truncate(outBuffer,outBufferLen,value->string);
       return;
     }
                     /* WARNING: Subroutine does not return */
@@ -1353,91 +1353,91 @@ Dvar_ValueToStringBuffer(dvar_t *param_1,DvarValue *param_2,char *param_3,ulong6
                        ASSERT_TYPE_ASSERT,"( ( value.string ) )","( dvar->name ) = %s");
   case '\n':
 LAB_141878956:
-    Com_sprintf(param_3,param_4,"%g %g %g %g");
+    Com_sprintf(outBuffer,outBufferLen,"%g %g %g %g");
     return;
   default:
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x554,
                        ASSERT_TYPE_SANITY,"","unhandled dvar type \'%i\'");
   }
-  Com_sprintf(param_3,param_4,"%i");
+  Com_sprintf(outBuffer,outBufferLen,"%i");
   return;
 }
 
 
 // 141876CA0  Dvar_StringToBool  (universal/dvar.cpp:1372)
 
-bool __cdecl Dvar_StringToBool(char *param_1)
+bool __cdecl Dvar_StringToBool(char *string)
 
 {
   int iVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x55d,
                        ASSERT_TYPE_ASSERT,"(string)","%s");
   }
-  iVar1 = atoi(param_1);
+  iVar1 = atoi(string);
   return iVar1 != 0;
 }
 
 
 // 141877210  Dvar_StringToInt  (universal/dvar.cpp:1379)
 
-int __cdecl Dvar_StringToInt(char *param_1)
+int __cdecl Dvar_StringToInt(char *string)
 
 {
   int iVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x564,
                        ASSERT_TYPE_ASSERT,"(string)","%s");
   }
                     /* WARNING: Could not recover jumptable at 0x00014187725e. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  iVar1 = atoi(param_1);
+  iVar1 = atoi(string);
   return iVar1;
 }
 
 
 // 1418771A0  Dvar_StringToInt64  (universal/dvar.cpp:1386)
 
-long64 __cdecl Dvar_StringToInt64(char *param_1)
+long64 __cdecl Dvar_StringToInt64(char *string)
 
 {
   long64 lVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x56b,
                        ASSERT_TYPE_ASSERT,"(string)","%s");
   }
-  lVar1 = I_atoi64(param_1);
+  lVar1 = I_atoi64(string);
   return lVar1;
 }
 
 
 // 141877130  Dvar_StringToFloat  (universal/dvar.cpp:1400)
 
-float __cdecl Dvar_StringToFloat(char *param_1)
+float __cdecl Dvar_StringToFloat(char *string)
 
 {
   double dVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x579,
                        ASSERT_TYPE_ASSERT,"(string)","%s");
   }
-  dVar1 = atof(param_1);
+  dVar1 = atof(string);
   return (float)dVar1;
 }
 
 
 // 141876EA0  Dvar_StringToEnum  (universal/dvar.cpp:1437)
 
-int __cdecl Dvar_StringToEnum(DvarLimits *param_1,char *param_2)
+int __cdecl Dvar_StringToEnum(DvarLimits *domain,char *string)
 
 {
   byte bVar1;
@@ -1455,12 +1455,12 @@ int __cdecl Dvar_StringToEnum(DvarLimits *param_1,char *param_2)
   ulonglong uVar13;
   uint uVar14;
   
-  if (param_1 == (DvarLimits *)0x0) {
+  if (domain == (DvarLimits *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x5a1,
                        ASSERT_TYPE_ASSERT,"(domain)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x5a2,
                        ASSERT_TYPE_ASSERT,"(string)","%s");
@@ -1469,9 +1469,9 @@ int __cdecl Dvar_StringToEnum(DvarLimits *param_1,char *param_2)
   uVar14 = 0;
   uVar4 = uVar13;
   uVar9 = uVar13;
-  if (0 < (param_1->enumeration).stringCount) {
+  if (0 < (domain->enumeration).stringCount) {
     do {
-      iVar3 = I_strnicmp(param_2,*(char **)(uVar9 + (longlong)(param_1->enumeration).strings),
+      iVar3 = I_strnicmp(string,*(char **)(uVar9 + (longlong)(domain->enumeration).strings),
                          0x7fffffff);
       if (iVar3 == 0) {
         return (int)uVar4;
@@ -1479,11 +1479,11 @@ int __cdecl Dvar_StringToEnum(DvarLimits *param_1,char *param_2)
       uVar6 = (int)uVar4 + 1;
       uVar4 = (ulonglong)uVar6;
       uVar9 = uVar9 + 8;
-    } while ((int)uVar6 < (param_1->enumeration).stringCount);
+    } while ((int)uVar6 < (domain->enumeration).stringCount);
   }
-  cVar5 = *param_2;
+  cVar5 = *string;
   uVar4 = uVar13;
-  pcVar11 = param_2;
+  pcVar11 = string;
   if (cVar5 != '\0') {
     do {
       if (9 < (byte)(cVar5 - 0x30U)) {
@@ -1497,26 +1497,26 @@ int __cdecl Dvar_StringToEnum(DvarLimits *param_1,char *param_2)
     } while (cVar5 != '\0');
     if ((int)uVar14 < 0) goto LAB_141876fc1;
   }
-  if ((int)uVar14 < (param_1->enumeration).stringCount) {
+  if ((int)uVar14 < (domain->enumeration).stringCount) {
     return uVar14;
   }
 LAB_141876fc1:
   lVar8 = -1;
   do {
     lVar8 = lVar8 + 1;
-  } while (param_2[lVar8] != '\0');
+  } while (string[lVar8] != '\0');
   uVar4 = uVar13;
-  if ((param_1->enumeration).stringCount < 1) {
+  if ((domain->enumeration).stringCount < 1) {
     return -0x539;
   }
 LAB_141876fe4:
-  pbVar7 = *(byte **)(uVar13 + (longlong)(param_1->enumeration).strings);
+  pbVar7 = *(byte **)(uVar13 + (longlong)(domain->enumeration).strings);
   if (pbVar7 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar12 = (longlong)param_2 - (longlong)pbVar7;
+  lVar12 = (longlong)string - (longlong)pbVar7;
   lVar10 = lVar8;
   do {
     bVar1 = pbVar7[lVar12];
@@ -1545,7 +1545,7 @@ LAB_141876fe4:
   } while( true );
   uVar13 = uVar13 + 8;
   uVar4 = (ulonglong)(iVar3 + 1U);
-  if ((param_1->enumeration).stringCount <= (int)(iVar3 + 1U)) {
+  if ((domain->enumeration).stringCount <= (int)(iVar3 + 1U)) {
     return -0x539;
   }
   goto LAB_141876fe4;
@@ -1557,7 +1557,7 @@ LAB_141876fe4:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Dvar_StringToColor(char *param_1,uchar *param_2)
+void __cdecl Dvar_StringToColor(char *string,uchar *color)
 
 {
   undefined1 auVar1 [16];
@@ -1577,7 +1577,7 @@ void __cdecl Dvar_StringToColor(char *param_1,uchar *param_2)
   local_68 = local_58 + 8;
   local_58._0_12_ = ZEXT812(0);
   local_58._12_4_ = 0;
-  sscanf(param_1,"%g %g %g %g");
+  sscanf(string,"%g %g %g %g");
   auVar5 = SUB6416(ZEXT464(0x3f800000),0);
   auVar1 = vminss_avx(ZEXT416((uint)local_58._0_4_),auVar5);
   auVar4._0_12_ = ZEXT812(0);
@@ -1589,16 +1589,16 @@ void __cdecl Dvar_StringToColor(char *param_1,uchar *param_2)
   auVar6._12_4_ = 0;
   auVar1 = vroundss_avx(auVar6,ZEXT416((uint)(auVar1._0_4_ * 255.0 + 0.5)),1);
   auVar2 = vroundss_avx(auVar6,ZEXT416((uint)(auVar2._0_4_ * 255.0 + 0.5)),1);
-  *param_2 = (uchar)(int)auVar1._0_4_;
+  *color = (uchar)(int)auVar1._0_4_;
   auVar1 = vminss_avx(ZEXT416((uint)local_58._8_4_),auVar5);
   auVar1 = vmaxss_avx(auVar1,auVar4);
   auVar3 = vroundss_avx(auVar6,ZEXT416((uint)(auVar1._0_4_ * 255.0 + 0.5)),1);
-  param_2[1] = (uchar)(int)auVar2._0_4_;
+  color[1] = (uchar)(int)auVar2._0_4_;
   auVar1 = vminss_avx(ZEXT416((uint)local_58._12_4_),auVar5);
   auVar1 = vmaxss_avx(auVar1,auVar4);
   auVar1 = vroundss_avx(auVar6,ZEXT416((uint)(auVar1._0_4_ * 255.0 + 0.5)),1);
-  param_2[2] = (uchar)(int)auVar3._0_4_;
-  param_2[3] = (uchar)(int)auVar1._0_4_;
+  color[2] = (uchar)(int)auVar3._0_4_;
+  color[3] = (uchar)(int)auVar1._0_4_;
   return;
 }
 
@@ -1614,8 +1614,8 @@ Dvar_StringToValue(DvarValue *__return_storage_ptr__,uchar param_1,DvarLimits *p
   int iVar2;
   long64 lVar3;
   ulong64 uVar4;
-  char *pcVar5;
-  float fVar6;
+  char *_Format;
+  float fVar5;
   
   if (param_3 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1628,8 +1628,8 @@ Dvar_StringToValue(DvarValue *__return_storage_ptr__,uchar param_1,DvarLimits *p
     __return_storage_ptr__->enabled = bVar1;
     break;
   case '\x01':
-    fVar6 = Dvar_StringToFloat(param_3);
-    __return_storage_ptr__->value = fVar6;
+    fVar5 = Dvar_StringToFloat(param_3);
+    __return_storage_ptr__->value = fVar5;
     break;
   case '\x02':
     if (param_3 == (char *)0x0) {
@@ -1660,11 +1660,11 @@ Dvar_StringToValue(DvarValue *__return_storage_ptr__,uchar param_1,DvarLimits *p
     *(uchar *)((longlong)__return_storage_ptr__ + 9) = '\0';
     *(uchar *)((longlong)__return_storage_ptr__ + 10) = '\0';
     *(uchar *)((longlong)__return_storage_ptr__ + 0xb) = '\0';
-    pcVar5 = "%g %g %g";
+    _Format = "%g %g %g";
     if (*param_3 == '(') {
-      pcVar5 = "( %g, %g, %g )";
+      _Format = "( %g, %g, %g )";
     }
-    sscanf(param_3,pcVar5);
+    sscanf(param_3,_Format);
     break;
   case '\x04':
     if (param_3 == (char *)0x0) {
@@ -1725,60 +1725,60 @@ Dvar_StringToValue(DvarValue *__return_storage_ptr__,uchar param_1,DvarLimits *p
 
 // 141868320  Dvar_DisplayableValue  (universal/dvar.cpp:1548)
 
-char * __cdecl Dvar_DisplayableValue(dvar_t *param_1)
+char * __cdecl Dvar_DisplayableValue(dvar_t *dvar)
 
 {
   char *pcVar1;
   DvarValue local_18;
   
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x60d,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  local_18.integer64 = (param_1->current).integer64;
-  local_18._8_8_ = *(undefined8 *)((longlong)&param_1->current + 8);
-  pcVar1 = Dvar_ValueToString(param_1,&local_18);
+  local_18.integer64 = (dvar->current).integer64;
+  local_18._8_8_ = *(undefined8 *)((longlong)&dvar->current + 8);
+  pcVar1 = Dvar_ValueToString(dvar,&local_18);
   return pcVar1;
 }
 
 
 // 1418682A0  Dvar_DisplayableResetValue  (universal/dvar.cpp:1556)
 
-char * __cdecl Dvar_DisplayableResetValue(dvar_t *param_1)
+char * __cdecl Dvar_DisplayableResetValue(dvar_t *dvar)
 
 {
   char *pcVar1;
   DvarValue local_18;
   
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x615,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  local_18.integer64 = (param_1->reset).integer64;
-  local_18._8_8_ = *(undefined8 *)((longlong)&param_1->reset + 8);
-  pcVar1 = Dvar_ValueToString(param_1,&local_18);
+  local_18.integer64 = (dvar->reset).integer64;
+  local_18._8_8_ = *(undefined8 *)((longlong)&dvar->reset + 8);
+  pcVar1 = Dvar_ValueToString(dvar,&local_18);
   return pcVar1;
 }
 
 
 // 141868220  Dvar_DisplayableLatchedValue  (universal/dvar.cpp:1564)
 
-char * __cdecl Dvar_DisplayableLatchedValue(dvar_t *param_1)
+char * __cdecl Dvar_DisplayableLatchedValue(dvar_t *dvar)
 
 {
   char *pcVar1;
   DvarValue local_18;
   
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x61d,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  local_18.integer64 = (param_1->latched).integer64;
-  local_18._8_8_ = *(undefined8 *)((longlong)&param_1->latched + 8);
-  pcVar1 = Dvar_ValueToString(param_1,&local_18);
+  local_18.integer64 = (dvar->latched).integer64;
+  local_18._8_8_ = *(undefined8 *)((longlong)&dvar->latched + 8);
+  pcVar1 = Dvar_ValueToString(dvar,&local_18);
   return pcVar1;
 }
 
@@ -2031,14 +2031,14 @@ Dvar_ClampValueToDomain
 
 // 141877E80  Dvar_ValueInDomain  (universal/dvar.cpp:1670)
 
-bool __cdecl Dvar_ValueInDomain(uchar param_1,DvarValue *param_2,DvarLimits *param_3)
+bool __cdecl Dvar_ValueInDomain(uchar type,DvarValue *value,DvarLimits *domain)
 
 {
   int iVar1;
   
-  switch(param_1) {
+  switch(type) {
   case '\0':
-    if (1 < param_2->color[0]) {
+    if (1 < value->color[0]) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x68a,
                          ASSERT_TYPE_ASSERT,"(value.enabled == true || value.enabled == false)","%s"
@@ -2046,35 +2046,35 @@ bool __cdecl Dvar_ValueInDomain(uchar param_1,DvarValue *param_2,DvarLimits *par
     }
     break;
   case '\x01':
-    if (param_2->value < (param_3->value).min) {
+    if (value->value < (domain->value).min) {
       return false;
     }
-    if ((param_3->value).max < param_2->value) {
+    if ((domain->value).max < value->value) {
       return false;
     }
     break;
   case '\x02':
     iVar1 = 0;
     do {
-      if (param_2->value < (param_3->value).min) {
+      if (value->value < (domain->value).min) {
         return false;
       }
-      if ((param_3->value).max < param_2->value) {
+      if ((domain->value).max < value->value) {
         return false;
       }
       iVar1 = iVar1 + 1;
-      param_2 = (DvarValue *)(param_2->color + 4);
+      value = (DvarValue *)(value->color + 4);
     } while (iVar1 < 2);
     break;
   case '\x03':
     iVar1 = 0;
     while( true ) {
-      if (param_2->value < (param_3->value).min) {
+      if (value->value < (domain->value).min) {
         return false;
       }
-      if ((param_3->value).max < param_2->value) break;
+      if ((domain->value).max < value->value) break;
       iVar1 = iVar1 + 1;
-      param_2 = (DvarValue *)(param_2->color + 4);
+      value = (DvarValue *)(value->color + 4);
       if (2 < iVar1) {
         return true;
       }
@@ -2082,57 +2082,57 @@ bool __cdecl Dvar_ValueInDomain(uchar param_1,DvarValue *param_2,DvarLimits *par
     return false;
   case '\x04':
     iVar1 = 0;
-    while (((param_3->value).min <= param_2->value && (param_2->value <= (param_3->value).max))) {
+    while (((domain->value).min <= value->value && (value->value <= (domain->value).max))) {
       iVar1 = iVar1 + 1;
-      param_2 = (DvarValue *)(param_2->color + 4);
+      value = (DvarValue *)(value->color + 4);
       if (3 < iVar1) {
         return true;
       }
     }
     return false;
   case '\x05':
-    if ((param_3->integer).max < (param_3->enumeration).stringCount) {
+    if ((domain->integer).max < (domain->enumeration).stringCount) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x68e,
                          ASSERT_TYPE_ASSERT,"(domain.integer.min <= domain.integer.max)","%s");
     }
-    if (param_2->integer < (param_3->enumeration).stringCount) {
+    if (value->integer < (domain->enumeration).stringCount) {
       return false;
     }
-    if ((param_3->integer).max < param_2->integer) {
+    if ((domain->integer).max < value->integer) {
       return false;
     }
     break;
   case '\x06':
-    if ((param_3->integer64).max < (param_3->integer64).min) {
+    if ((domain->integer64).max < (domain->integer64).min) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x696,
                          ASSERT_TYPE_ASSERT,"(domain.integer64.min <= domain.integer64.max)","%s");
     }
-    if (param_2->integer64 < (param_3->integer64).min) {
+    if (value->integer64 < (domain->integer64).min) {
       return false;
     }
-    if ((param_3->integer64).max < param_2->integer64) {
+    if ((domain->integer64).max < value->integer64) {
       return false;
     }
     break;
   case '\a':
-    if ((param_3->enumeration).strings < (char **)(param_3->unsignedInt64).min) {
+    if ((domain->enumeration).strings < (char **)(domain->unsignedInt64).min) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x69e,
                          ASSERT_TYPE_ASSERT,"(domain.unsignedInt64.min <= domain.unsignedInt64.max)"
                          ,"%s");
     }
-    if ((char **)param_2->unsignedInt64 < (char **)(param_3->unsignedInt64).min) {
+    if ((char **)value->unsignedInt64 < (char **)(domain->unsignedInt64).min) {
       return false;
     }
-    if ((param_3->enumeration).strings < (char **)param_2->unsignedInt64) {
+    if ((domain->enumeration).strings < (char **)value->unsignedInt64) {
       return false;
     }
     break;
   case '\b':
-    iVar1 = param_2->integer;
-    if (((iVar1 < 0) || ((param_3->enumeration).stringCount <= iVar1)) && (iVar1 != 0)) {
+    iVar1 = value->integer;
+    if (((iVar1 < 0) || ((domain->enumeration).stringCount <= iVar1)) && (iVar1 != 0)) {
       return false;
     }
     break;
@@ -2140,22 +2140,22 @@ bool __cdecl Dvar_ValueInDomain(uchar param_1,DvarValue *param_2,DvarLimits *par
   case '\n':
     break;
   case '\v':
-    if ((param_3->value).min != 0.0) {
+    if ((domain->value).min != 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x6b6,
                          ASSERT_TYPE_ASSERT,"( ( domain.vector.min == 0.0f ) )",
                          "( domain.vector.min ) = %g");
     }
-    if ((param_3->value).max <= 0.0) {
+    if ((domain->value).max <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x6b7,
                          ASSERT_TYPE_ASSERT,"( ( domain.vector.max > 0.0f ) )",
                          "( domain.vector.max ) = %g");
     }
     iVar1 = 0;
-    while ((0.0 <= param_2->value && (param_2->value <= (param_3->value).max))) {
+    while ((0.0 <= value->value && (value->value <= (domain->value).max))) {
       iVar1 = iVar1 + 1;
-      param_2 = (DvarValue *)(param_2->color + 4);
+      value = (DvarValue *)(value->color + 4);
       if (2 < iVar1) {
         return true;
       }
@@ -2173,23 +2173,25 @@ bool __cdecl Dvar_ValueInDomain(uchar param_1,DvarValue *param_2,DvarLimits *par
 // 141878F10  Dvar_VectorDomainToString  (universal/dvar.cpp:1742)
 
 void __cdecl
-Dvar_VectorDomainToString(int param_1,DvarLimits *param_2,char *param_3,ulong64 param_4)
+Dvar_VectorDomainToString(int components,DvarLimits *domain,char *outBuffer,ulong64 outBufferLen)
 
 {
-  if ((param_2->value).min == -3.4028235e+38) {
-    if ((param_2->value).max != 3.4028235e+38) {
-      Com_sprintf_truncate(param_3,param_4,"Domain is any %iD vector with components %g or smaller")
-      ;
+  if ((domain->value).min == -3.4028235e+38) {
+    if ((domain->value).max != 3.4028235e+38) {
+      Com_sprintf_truncate
+                (outBuffer,outBufferLen,"Domain is any %iD vector with components %g or smaller");
       return;
     }
-    Com_sprintf_truncate(param_3,param_4,"Domain is any %iD vector");
+    Com_sprintf_truncate(outBuffer,outBufferLen,"Domain is any %iD vector");
     return;
   }
-  if ((param_2->value).max != 3.4028235e+38) {
-    Com_sprintf_truncate(param_3,param_4,"Domain is any %iD vector with components from %g to %g");
+  if ((domain->value).max != 3.4028235e+38) {
+    Com_sprintf_truncate
+              (outBuffer,outBufferLen,"Domain is any %iD vector with components from %g to %g");
     return;
   }
-  Com_sprintf_truncate(param_3,param_4,"Domain is any %iD vector with components %g or bigger");
+  Com_sprintf_truncate
+            (outBuffer,outBufferLen,"Domain is any %iD vector with components %g or bigger");
   return;
 }
 
@@ -2198,24 +2200,24 @@ Dvar_VectorDomainToString(int param_1,DvarLimits *param_2,char *param_3,ulong64 
 // global s_customDvarDomainCallbackTable 14fbee250 HighGlobal uint (4)
 
 void __cdecl
-Dvar_RegisterCustomDomainCallback(dvar_t *param_1,_func___cdecl_char_ptr_int_ptr *param_2)
+Dvar_RegisterCustomDomainCallback(dvar_t *dvar,_func___cdecl_char_ptr_int_ptr *callback)
 
 {
   uint uVar1;
   ulonglong uVar2;
   undefined4 uStack_14;
   
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x718,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_2 == (_func___cdecl_char_ptr_int_ptr *)0x0) {
+  if (callback == (_func___cdecl_char_ptr_int_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x719,
                        ASSERT_TYPE_ASSERT,"(callback)","%s");
   }
-  if (param_1->type != '\t') {
+  if (dvar->type != '\t') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x6e6,
                        ASSERT_TYPE_ASSERT,"(dvar->type == DVAR_TYPE_STRING)","%s");
@@ -2223,8 +2225,8 @@ Dvar_RegisterCustomDomainCallback(dvar_t *param_1,_func___cdecl_char_ptr_int_ptr
   uVar1 = 0;
   if (s_customDvarDomainCallbackTable.m_entryCount != 0) {
     do {
-      if (s_customDvarDomainCallbackTable.m_table[uVar1].dvarChecksum == param_1->checksum) {
-        s_customDvarDomainCallbackTable.m_table[uVar1].callback = param_2;
+      if (s_customDvarDomainCallbackTable.m_table[uVar1].dvarChecksum == dvar->checksum) {
+        s_customDvarDomainCallbackTable.m_table[uVar1].callback = callback;
         return;
       }
       uVar1 = uVar1 + 1;
@@ -2241,8 +2243,8 @@ Dvar_RegisterCustomDomainCallback(dvar_t *param_1,_func___cdecl_char_ptr_int_ptr
   }
   uVar2 = (ulonglong)s_customDvarDomainCallbackTable.m_entryCount;
   *(ulonglong *)(s_customDvarDomainCallbackTable.m_table + uVar2) =
-       CONCAT44(uStack_14,param_1->checksum);
-  s_customDvarDomainCallbackTable.m_table[uVar2].callback = param_2;
+       CONCAT44(uStack_14,dvar->checksum);
+  s_customDvarDomainCallbackTable.m_table[uVar2].callback = callback;
   s_customDvarDomainCallbackTable.m_entryCount = s_customDvarDomainCallbackTable.m_entryCount + 1;
   return;
 }
@@ -2252,7 +2254,7 @@ Dvar_RegisterCustomDomainCallback(dvar_t *param_1,_func___cdecl_char_ptr_int_ptr
 // global s_customDvarDomainCallbackTable 14fbee250 HighGlobal uint (4)
 
 char * __cdecl
-Dvar_DomainToString_Internal(dvar_t *param_1,char *param_2,ulong64 param_3,int *param_4)
+Dvar_DomainToString_Internal(dvar_t *dvar,char *outBuffer,ulong64 outBufferLen,int *outLineCount)
 
 {
   char *pcVar1;
@@ -2261,156 +2263,158 @@ Dvar_DomainToString_Internal(dvar_t *param_1,char *param_2,ulong64 param_3,int *
   longlong lVar4;
   undefined4 uVar5;
   int iVar6;
-  char *pcVar7;
-  uint uVar8;
+  char *dest;
+  uint uVar7;
   DvarLimits local_48 [2];
   
-  <Var3 = (param_1->domain).integer;
-  lVar4 = (param_1->domain).integer64.max;
+  <Var3 = (dvar->domain).integer;
+  lVar4 = (dvar->domain).integer64.max;
   local_48[0].enumeration.stringCount = <Var3.min;
   local_48[0].integer.max = <Var3.max;
   local_48[0].value.devguiStep = (undefined4)lVar4;
   local_48[0].integer64.max._4_4_ = (undefined4)((ulonglong)lVar4 >> 0x20);
-  if (param_3 == 0) {
+  if (outBufferLen == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x725,
                        ASSERT_TYPE_ASSERT,"(outBufferLen > 0)","%s");
   }
-  uVar8 = 0;
-  pcVar1 = param_2 + param_3;
-  if (param_4 != (int *)0x0) {
-    *param_4 = 0;
+  uVar7 = 0;
+  pcVar1 = outBuffer + outBufferLen;
+  if (outLineCount != (int *)0x0) {
+    *outLineCount = 0;
   }
-  switch(param_1->type) {
+  switch(dvar->type) {
   case '\0':
-    Com_sprintf_truncate(param_2,param_3,"Domain is 0 or 1");
+    Com_sprintf_truncate(outBuffer,outBufferLen,"Domain is 0 or 1");
     break;
   case '\x01':
     if ((float)local_48[0]._0_4_ == -3.4028235e+38) {
       if ((float)local_48[0]._4_4_ == 3.4028235e+38) {
-        Com_sprintf_truncate(param_2,param_3,"Domain is any number");
+        Com_sprintf_truncate(outBuffer,outBufferLen,"Domain is any number");
       }
       else {
-        Com_sprintf_truncate(param_2,param_3,"Domain is any number %g or smaller");
+        Com_sprintf_truncate(outBuffer,outBufferLen,"Domain is any number %g or smaller");
       }
     }
     else if ((float)local_48[0]._4_4_ == 3.4028235e+38) {
-      Com_sprintf_truncate(param_2,param_3,"Domain is any number %g or bigger");
+      Com_sprintf_truncate(outBuffer,outBufferLen,"Domain is any number %g or bigger");
     }
     else {
-      Com_sprintf_truncate(param_2,param_3,"Domain is any number from %g to %g");
+      Com_sprintf_truncate(outBuffer,outBufferLen,"Domain is any number from %g to %g");
     }
     break;
   case '\x02':
-    Dvar_VectorDomainToString(2,local_48,param_2,param_3);
+    Dvar_VectorDomainToString(2,local_48,outBuffer,outBufferLen);
     break;
   case '\x03':
   case '\v':
-    Dvar_VectorDomainToString(3,local_48,param_2,param_3);
+    Dvar_VectorDomainToString(3,local_48,outBuffer,outBufferLen);
     break;
   case '\x04':
-    Dvar_VectorDomainToString(4,local_48,param_2,param_3);
+    Dvar_VectorDomainToString(4,local_48,outBuffer,outBufferLen);
     break;
   case '\x05':
     if ((float)local_48[0]._0_4_ != -0.0) {
       if ((float)local_48[0]._4_4_ == NAN) {
-        Com_sprintf_truncate(param_2,param_3,"Domain is any integer %i or bigger");
+        Com_sprintf_truncate(outBuffer,outBufferLen,"Domain is any integer %i or bigger");
       }
       else {
-        Com_sprintf_truncate(param_2,param_3,"Domain is any integer from %i to %i");
+        Com_sprintf_truncate(outBuffer,outBufferLen,"Domain is any integer from %i to %i");
       }
       break;
     }
     if ((float)local_48[0]._4_4_ != NAN) {
-      Com_sprintf_truncate(param_2,param_3,"Domain is any integer %i or smaller");
+      Com_sprintf_truncate(outBuffer,outBufferLen,"Domain is any integer %i or smaller");
       break;
     }
     goto LAB_14186858a;
   case '\x06':
     if (<Var3 != (<unnamed_type_integer>)0xffffffff80000000) {
       if (lVar4 == 0x7fffffff) {
-        Com_sprintf_truncate(param_2,param_3,"Domain is any integer %lli or bigger");
+        Com_sprintf_truncate(outBuffer,outBufferLen,"Domain is any integer %lli or bigger");
       }
       else {
-        Com_sprintf_truncate(param_2,param_3,"Domain is any integer from %lli to %lli");
+        Com_sprintf_truncate(outBuffer,outBufferLen,"Domain is any integer from %lli to %lli");
       }
       break;
     }
     if (lVar4 != 0x7fffffffffffffff) {
-      Com_sprintf_truncate(param_2,param_3,"Domain is any integer %lli or smaller");
+      Com_sprintf_truncate(outBuffer,outBufferLen,"Domain is any integer %lli or smaller");
       break;
     }
 LAB_14186858a:
-    Com_sprintf_truncate(param_2,param_3,"Domain is any integer");
+    Com_sprintf_truncate(outBuffer,outBufferLen,"Domain is any integer");
     break;
   case '\a':
     if (<Var3 == (<unnamed_type_integer>)0xffffffff80000000) {
       if (lVar4 == -1) {
-        Com_sprintf_truncate(param_2,param_3,"Domain is any unsigned integer");
+        Com_sprintf_truncate(outBuffer,outBufferLen,"Domain is any unsigned integer");
       }
       else {
-        Com_sprintf_truncate(param_2,param_3,"Domain is any unsigned integer %llu or smaller");
+        Com_sprintf_truncate
+                  (outBuffer,outBufferLen,"Domain is any unsigned integer %llu or smaller");
       }
     }
     else if (lVar4 == 0x7fffffff) {
-      Com_sprintf_truncate(param_2,param_3,"Domain is any unsigned integer %llu or bigger");
+      Com_sprintf_truncate(outBuffer,outBufferLen,"Domain is any unsigned integer %llu or bigger");
     }
     else {
-      Com_sprintf_truncate(param_2,param_3,"Domain is any unsigned integer from %llu to %llu");
+      Com_sprintf_truncate
+                (outBuffer,outBufferLen,"Domain is any unsigned integer from %llu to %llu");
     }
     break;
   case '\b':
     iVar6 = Com_sprintf_truncate
-                      (param_2,(longlong)pcVar1 - (longlong)param_2,
+                      (outBuffer,(longlong)pcVar1 - (longlong)outBuffer,
                        "Domain is one of the following:");
     uVar5 = local_48[0].value.min;
-    if ((-1 < iVar6) && (pcVar7 = param_2 + iVar6, 0 < (int)local_48[0]._0_4_)) {
-      while (iVar6 = Com_sprintf_truncate(pcVar7,(longlong)pcVar1 - (longlong)pcVar7,"\n  %2i: %s"),
+    if ((-1 < iVar6) && (dest = outBuffer + iVar6, 0 < (int)local_48[0]._0_4_)) {
+      while (iVar6 = Com_sprintf_truncate(dest,(longlong)pcVar1 - (longlong)dest,"\n  %2i: %s"),
             -1 < iVar6) {
-        if (param_4 != (int *)0x0) {
-          *param_4 = *param_4 + 1;
+        if (outLineCount != (int *)0x0) {
+          *outLineCount = *outLineCount + 1;
         }
-        pcVar7 = pcVar7 + iVar6;
-        if ((pcVar1 <= pcVar7) || (uVar8 = uVar8 + 1, (int)uVar5 <= (int)uVar8)) break;
+        dest = dest + iVar6;
+        if ((pcVar1 <= dest) || (uVar7 = uVar7 + 1, (int)uVar5 <= (int)uVar7)) break;
       }
     }
     break;
   case '\t':
-    if (param_1->type != '\t') {
+    if (dvar->type != '\t') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x6fb,
                          ASSERT_TYPE_ASSERT,"(dvar->type == DVAR_TYPE_STRING)","%s");
     }
     if (s_customDvarDomainCallbackTable.m_entryCount != 0) {
       do {
-        p_Var2 = s_customDvarDomainCallbackTable.m_table[uVar8].callback;
+        p_Var2 = s_customDvarDomainCallbackTable.m_table[uVar7].callback;
         local_48[0]._0_4_ =
-             (undefined4)*(undefined8 *)(s_customDvarDomainCallbackTable.m_table + uVar8);
+             (undefined4)*(undefined8 *)(s_customDvarDomainCallbackTable.m_table + uVar7);
         local_48[0].integer.max =
              (undefined4)
-             ((ulonglong)*(undefined8 *)(s_customDvarDomainCallbackTable.m_table + uVar8) >> 0x20);
+             ((ulonglong)*(undefined8 *)(s_customDvarDomainCallbackTable.m_table + uVar7) >> 0x20);
         local_48[0].value.devguiStep = SUB84(p_Var2,0);
         local_48[0].integer64.max._4_4_ = (undefined4)((ulonglong)p_Var2 >> 0x20);
-        if (local_48[0]._0_4_ == param_1->checksum) {
+        if (local_48[0]._0_4_ == dvar->checksum) {
           if (p_Var2 == (_func___cdecl_char_ptr_int_ptr *)0x0) {
-            Dvar_DevGetUnobfuscatedName(param_1->name);
+            Dvar_DevGetUnobfuscatedName(dvar->name);
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x701,
                                ASSERT_TYPE_ASSERT,"(entry.callback)",
                                "%s\n\tDvar %s had an entry in the dvar custom domain callback table, but callback was NULL."
                               );
           }
-          (*p_Var2)(param_4);
-          Com_sprintf_truncate(param_2,param_3,"%s");
+          (*p_Var2)(outLineCount);
+          Com_sprintf_truncate(outBuffer,outBufferLen,"%s");
           goto LAB_14186891a;
         }
-        uVar8 = uVar8 + 1;
-      } while (uVar8 < s_customDvarDomainCallbackTable.m_entryCount);
+        uVar7 = uVar7 + 1;
+      } while (uVar7 < s_customDvarDomainCallbackTable.m_entryCount);
     }
-    Com_sprintf_truncate(param_2,param_3,"Domain is any text");
+    Com_sprintf_truncate(outBuffer,outBufferLen,"Domain is any text");
     break;
   case '\n':
-    Com_sprintf_truncate(param_2,param_3,"Domain is any 4-component color, in RGBA format");
+    Com_sprintf_truncate(outBuffer,outBufferLen,"Domain is any 4-component color, in RGBA format");
     break;
   default:
                     /* WARNING: Subroutine does not return */
@@ -2419,18 +2423,18 @@ LAB_14186858a:
   }
 LAB_14186891a:
   pcVar1[-1] = '\0';
-  return param_2;
+  return outBuffer;
 }
 
 
 // 1418683A0  Dvar_DomainToString  (universal/dvar.cpp:1973)
 
-char * __cdecl Dvar_DomainToString(dvar_t *param_1,char *param_2,ulong64 param_3)
+char * __cdecl Dvar_DomainToString(dvar_t *dvar,char *outBuffer,ulong64 outBufferLen)
 
 {
   char *pcVar1;
   
-  pcVar1 = Dvar_DomainToString_Internal(param_1,param_2,param_3,(int *)0x0);
+  pcVar1 = Dvar_DomainToString_Internal(dvar,outBuffer,outBufferLen,(int *)0x0);
   return pcVar1;
 }
 
@@ -2438,17 +2442,17 @@ char * __cdecl Dvar_DomainToString(dvar_t *param_1,char *param_2,ulong64 param_3
 // 1418683B0  Dvar_DomainToString_GetLines  (universal/dvar.cpp:1979)
 
 char * __cdecl
-Dvar_DomainToString_GetLines(dvar_t *param_1,char *param_2,ulong64 param_3,int *param_4)
+Dvar_DomainToString_GetLines(dvar_t *dvar,char *outBuffer,ulong64 outBufferLen,int *outLineCount)
 
 {
   char *pcVar1;
   
-  if (param_4 == (int *)0x0) {
+  if (outLineCount == (int *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x7bc,
                        ASSERT_TYPE_ASSERT,"(outLineCount)","%s");
   }
-  pcVar1 = Dvar_DomainToString_Internal(param_1,param_2,param_3,param_4);
+  pcVar1 = Dvar_DomainToString_Internal(dvar,outBuffer,outBufferLen,outLineCount);
   return pcVar1;
 }
 
@@ -2459,7 +2463,7 @@ Dvar_DomainToString_GetLines(dvar_t *param_1,char *param_2,ulong64 param_3,int *
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl Dvar_Printf(dvar_t *param_1,int param_2,char *param_3)
+bool __cdecl Dvar_Printf(dvar_t *dvar,int channel,char *fmt)
 
 {
   char local_res20 [8];
@@ -2470,13 +2474,13 @@ bool __cdecl Dvar_Printf(dvar_t *param_1,int param_2,char *param_3)
   
   uStack_10 = 0x14186c715;
   local_18 = __security_cookie ^ (ulonglong)auStackY_1048;
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x7c7,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  Com_vsprintf_truncate(local_1018,0x1000,0x1000,param_3,local_res20);
-  Com_PrintMessage(param_2,local_1018,0);
+  Com_vsprintf_truncate(local_1018,0x1000,0x1000,fmt,local_res20);
+  Com_PrintMessage(channel,local_1018,0);
   return true;
 }
 
@@ -2486,7 +2490,7 @@ bool __cdecl Dvar_Printf(dvar_t *param_1,int param_2,char *param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Dvar_PrintDomain(dvar_t *param_1)
+void __cdecl Dvar_PrintDomain(dvar_t *dvar)
 
 {
   undefined1 auStack_438 [32];
@@ -2494,7 +2498,7 @@ void __cdecl Dvar_PrintDomain(dvar_t *param_1)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_438;
-  Dvar_DomainToString_Internal(param_1,local_418,0x400,(int *)0x0);
+  Dvar_DomainToString_Internal(dvar,local_418,0x400,(int *)0x0);
   Com_Printf(0x10,"  %s\n");
   return;
 }
@@ -2502,7 +2506,7 @@ void __cdecl Dvar_PrintDomain(dvar_t *param_1)
 
 // 141878C20  Dvar_ValuesEqual  (universal/dvar.cpp:2020)
 
-int __cdecl Dvar_ValuesEqual(uchar param_1,DvarValue *param_2,DvarValue *param_3)
+int __cdecl Dvar_ValuesEqual(uchar type,DvarValue *val0,DvarValue *val1)
 
 {
   char cVar1;
@@ -2510,56 +2514,56 @@ int __cdecl Dvar_ValuesEqual(uchar param_1,DvarValue *param_2,DvarValue *param_3
   char *pcVar3;
   longlong lVar4;
   
-  switch(param_1) {
+  switch(type) {
   case '\0':
-    return (int)(param_2->enabled == param_3->enabled);
+    return (int)(val0->enabled == val1->enabled);
   case '\x01':
-    if (param_3->value == param_2->value) {
+    if (val1->value == val0->value) {
       return 1;
     }
     break;
   case '\x02':
-    if ((param_3->value == param_2->value) &&
-       (*(float *)(param_3->color + 4) == *(float *)(param_2->color + 4))) {
+    if ((val1->value == val0->value) && (*(float *)(val1->color + 4) == *(float *)(val0->color + 4))
+       ) {
       return 1;
     }
     break;
   case '\x03':
   case '\v':
-    if (((param_3->value == param_2->value) &&
-        (*(float *)(param_3->color + 4) == *(float *)(param_2->color + 4))) &&
-       (*(float *)(param_3->color + 8) == *(float *)(param_2->color + 8))) {
+    if (((val1->value == val0->value) &&
+        (*(float *)(val1->color + 4) == *(float *)(val0->color + 4))) &&
+       (*(float *)(val1->color + 8) == *(float *)(val0->color + 8))) {
       return 1;
     }
     break;
   case '\x04':
-    if ((((param_3->value == param_2->value) &&
-         (*(float *)(param_3->color + 4) == *(float *)(param_2->color + 4))) &&
-        (*(float *)(param_3->color + 8) == *(float *)(param_2->color + 8))) &&
-       (*(float *)(param_3->color + 0xc) == *(float *)(param_2->color + 0xc))) {
+    if ((((val1->value == val0->value) &&
+         (*(float *)(val1->color + 4) == *(float *)(val0->color + 4))) &&
+        (*(float *)(val1->color + 8) == *(float *)(val0->color + 8))) &&
+       (*(float *)(val1->color + 0xc) == *(float *)(val0->color + 0xc))) {
       return 1;
     }
     break;
   case '\x05':
   case '\b':
   case '\n':
-    return (int)(param_2->integer == param_3->integer);
+    return (int)(val0->integer == val1->integer);
   case '\x06':
   case '\a':
-    return (int)(param_2->integer64 == param_3->integer64);
+    return (int)(val0->integer64 == val1->integer64);
   case '\t':
-    if (param_2->integer64 == 0) {
+    if (val0->integer64 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x807,
                          ASSERT_TYPE_ASSERT,"(val0.string)","%s");
     }
-    if (param_3->string == (char *)0x0) {
+    if (val1->string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x808,
                          ASSERT_TYPE_ASSERT,"(val1.string)","%s");
     }
-    pcVar3 = param_2->string;
-    lVar4 = (longlong)param_3->string - (longlong)pcVar3;
+    pcVar3 = val0->string;
+    lVar4 = (longlong)val1->string - (longlong)pcVar3;
     do {
       cVar1 = *pcVar3;
       cVar2 = pcVar3[lVar4];
@@ -2578,104 +2582,104 @@ int __cdecl Dvar_ValuesEqual(uchar param_1,DvarValue *param_2,DvarValue *param_3
 
 // 141873C20  Dvar_SetLatchedValue  (universal/dvar.cpp:2068)
 
-void __cdecl Dvar_SetLatchedValue(dvar_t *param_1,DvarValue *param_2)
+void __cdecl Dvar_SetLatchedValue(dvar_t *dvar,DvarValue *value)
 
 {
   uchar uVar1;
   char cVar2;
   char cVar3;
-  char *pcVar4;
-  char *pcVar5;
-  undefined8 uVar6;
-  bool bVar7;
-  char *pcVar8;
-  char *pcVar9;
+  char *str;
+  char *in;
+  undefined8 uVar4;
+  bool bVar5;
+  char *pcVar6;
+  char *pcVar7;
   
-  uVar1 = param_1->type;
+  uVar1 = dvar->type;
   if (uVar1 == '\x02') {
-    (param_1->latched).integer = param_2->integer;
-    *(undefined4 *)((longlong)&param_1->latched + 4) = *(undefined4 *)(param_2->color + 4);
+    (dvar->latched).integer = value->integer;
+    *(undefined4 *)((longlong)&dvar->latched + 4) = *(undefined4 *)(value->color + 4);
     return;
   }
   if (uVar1 == '\x03') {
 LAB_141873df1:
-    (param_1->latched).integer = param_2->integer;
-    *(undefined4 *)((longlong)&param_1->latched + 4) = *(undefined4 *)(param_2->color + 4);
-    *(undefined4 *)((longlong)&param_1->latched + 8) = *(undefined4 *)(param_2->color + 8);
+    (dvar->latched).integer = value->integer;
+    *(undefined4 *)((longlong)&dvar->latched + 4) = *(undefined4 *)(value->color + 4);
+    *(undefined4 *)((longlong)&dvar->latched + 8) = *(undefined4 *)(value->color + 8);
     return;
   }
   if (uVar1 == '\x04') {
-    (param_1->latched).integer = param_2->integer;
-    *(undefined4 *)((longlong)&param_1->latched + 4) = *(undefined4 *)(param_2->color + 4);
-    *(undefined4 *)((longlong)&param_1->latched + 8) = *(undefined4 *)(param_2->color + 8);
-    *(undefined4 *)((longlong)&param_1->latched + 0xc) = *(undefined4 *)(param_2->color + 0xc);
+    (dvar->latched).integer = value->integer;
+    *(undefined4 *)((longlong)&dvar->latched + 4) = *(undefined4 *)(value->color + 4);
+    *(undefined4 *)((longlong)&dvar->latched + 8) = *(undefined4 *)(value->color + 8);
+    *(undefined4 *)((longlong)&dvar->latched + 0xc) = *(undefined4 *)(value->color + 0xc);
     return;
   }
   if (uVar1 != '\t') {
     if (uVar1 != '\v') {
-      uVar6 = *(undefined8 *)(param_2->color + 8);
-      (param_1->latched).integer64 = param_2->integer64;
-      *(undefined8 *)((longlong)&param_1->latched + 8) = uVar6;
+      uVar4 = *(undefined8 *)(value->color + 8);
+      (dvar->latched).integer64 = value->integer64;
+      *(undefined8 *)((longlong)&dvar->latched + 8) = uVar4;
       return;
     }
     goto LAB_141873df1;
   }
-  pcVar4 = (param_1->latched).string;
-  pcVar5 = param_2->string;
-  if (pcVar4 == pcVar5) {
+  str = (dvar->latched).string;
+  in = value->string;
+  if (str == in) {
     return;
   }
-  if (((pcVar4 == (char *)0x0) || (pcVar4 == (char *)(param_1->current).integer64)) ||
-     (pcVar4 == (char *)(param_1->reset).integer64)) {
-    bVar7 = false;
+  if (((str == (char *)0x0) || (str == (char *)(dvar->current).integer64)) ||
+     (str == (char *)(dvar->reset).integer64)) {
+    bVar5 = false;
   }
   else {
-    bVar7 = true;
+    bVar5 = true;
   }
-  if (pcVar5 == (char *)0x0) {
+  if (in == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x43d,
                        ASSERT_TYPE_ASSERT,"(string)","%s");
   }
-  pcVar9 = (param_1->current).string;
-  if (pcVar9 != (char *)0x0) {
-    if (pcVar5 == pcVar9) goto LAB_141873d9f;
-    pcVar8 = pcVar5;
+  pcVar7 = (dvar->current).string;
+  if (pcVar7 != (char *)0x0) {
+    if (in == pcVar7) goto LAB_141873d9f;
+    pcVar6 = in;
     do {
-      cVar2 = *pcVar8;
-      cVar3 = pcVar8[(longlong)pcVar9 - (longlong)pcVar5];
+      cVar2 = *pcVar6;
+      cVar3 = pcVar6[(longlong)pcVar7 - (longlong)in];
       if (cVar2 != cVar3) break;
-      pcVar8 = pcVar8 + 1;
+      pcVar6 = pcVar6 + 1;
     } while (cVar3 != '\0');
     if (cVar2 == cVar3) goto LAB_141873d9f;
   }
-  pcVar9 = (param_1->reset).string;
-  if (pcVar9 != (char *)0x0) {
-    if (pcVar5 == pcVar9) goto LAB_141873d9f;
-    pcVar8 = pcVar5;
+  pcVar7 = (dvar->reset).string;
+  if (pcVar7 != (char *)0x0) {
+    if (in == pcVar7) goto LAB_141873d9f;
+    pcVar6 = in;
     do {
-      cVar2 = *pcVar8;
-      cVar3 = pcVar8[(longlong)pcVar9 - (longlong)pcVar5];
+      cVar2 = *pcVar6;
+      cVar3 = pcVar6[(longlong)pcVar7 - (longlong)in];
       if (cVar2 != cVar3) break;
-      pcVar8 = pcVar8 + 1;
+      pcVar6 = pcVar6 + 1;
     } while (cVar3 != '\0');
     if (cVar2 == cVar3) goto LAB_141873d9f;
   }
-  if (pcVar5 == (char *)0x0) {
+  if (in == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x40a,
                        ASSERT_TYPE_ASSERT,"(string)","%s");
   }
-  if (*pcVar5 == '\0') {
-    pcVar9 = "";
+  if (*in == '\0') {
+    pcVar7 = "";
   }
   else {
-    pcVar9 = SL_AllocString_Copy(pcVar5);
+    pcVar7 = SL_AllocString_Copy(in);
   }
 LAB_141873d9f:
-  (param_1->latched).string = pcVar9;
-  if ((bVar7) && (*pcVar4 != '\0')) {
-    SL_AllocString_Free(pcVar4);
+  (dvar->latched).string = pcVar7;
+  if ((bVar5) && (*str != '\0')) {
+    SL_AllocString_Free(str);
   }
   return;
 }
@@ -2683,18 +2687,18 @@ LAB_141873d9f:
 
 // 14186ACF0  Dvar_HasLatchedValue  (universal/dvar.cpp:2122)
 
-bool __cdecl Dvar_HasLatchedValue(dvar_t *param_1)
+bool __cdecl Dvar_HasLatchedValue(dvar_t *dvar)
 
 {
   int iVar1;
   DvarValue local_28;
   DvarValue local_18;
   
-  local_28.integer64 = (param_1->latched).integer64;
-  local_28._8_8_ = *(undefined8 *)((longlong)&param_1->latched + 8);
-  local_18.integer64 = (param_1->current).integer64;
-  local_18._8_8_ = *(undefined8 *)((longlong)&param_1->current + 8);
-  iVar1 = Dvar_ValuesEqual(param_1->type,&local_18,&local_28);
+  local_28.integer64 = (dvar->latched).integer64;
+  local_28._8_8_ = *(undefined8 *)((longlong)&dvar->latched + 8);
+  local_18.integer64 = (dvar->current).integer64;
+  local_18._8_8_ = *(undefined8 *)((longlong)&dvar->current + 8);
+  iVar1 = Dvar_ValuesEqual(dvar->type,&local_18,&local_28);
   return iVar1 == 0;
 }
 
@@ -2708,7 +2712,7 @@ bool __cdecl Dvar_HasLatchedValue(dvar_t *param_1)
 
 /* WARNING: Removing unreachable block (ram,0x000141875076) */
 
-void __cdecl Dvar_SetVariant(dvar_t *param_1,DvarValue *param_2,DvarSetSource param_3)
+void __cdecl Dvar_SetVariant(dvar_t *dvar,DvarValue *value,DvarSetSource source)
 
 {
   uint *puVar1;
@@ -2718,13 +2722,13 @@ void __cdecl Dvar_SetVariant(dvar_t *param_1,DvarValue *param_2,DvarSetSource pa
   uchar uVar5;
   uint uVar6;
   longlong lVar7;
-  char *pcVar8;
-  undefined8 uVar9;
-  long64 lVar10;
-  bool bVar11;
-  int iVar12;
-  char *pcVar13;
-  ulonglong uVar14;
+  char *str;
+  undefined8 uVar8;
+  long64 lVar9;
+  bool bVar10;
+  int iVar11;
+  char *pcVar12;
+  ulonglong uVar13;
   DvarValue local_168;
   DvarLimits local_158;
   DvarValue local_148;
@@ -2745,275 +2749,274 @@ void __cdecl Dvar_SetVariant(dvar_t *param_1,DvarValue *param_2,DvarSetSource pa
   DvarValue local_58;
   DvarValue local_48;
   
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x85a,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name == (char *)0x0) {
+  if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x85c,
                        ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
   }
-  bVar11 = Com_LogFileOpen();
-  if (((bVar11) && ((s_writeChangeToLog->current).enabled != false)) && ((param_1->flags & 1) == 0))
-  {
-    local_168.integer64 = param_2->integer64;
-    local_168._8_8_ = *(undefined8 *)(param_2->color + 8);
-    Dvar_ValueToString(param_1,&local_168);
-    Dvar_DevGetUnobfuscatedName(param_1->name);
-    Dvar_Printf(param_1,6,"      dvar set %s %s\n");
+  bVar10 = Com_LogFileOpen();
+  if (((bVar10) && ((s_writeChangeToLog->current).enabled != false)) && ((dvar->flags & 1) == 0)) {
+    local_168.integer64 = value->integer64;
+    local_168._8_8_ = *(undefined8 *)(value->color + 8);
+    Dvar_ValueToString(dvar,&local_168);
+    Dvar_DevGetUnobfuscatedName(dvar->name);
+    Dvar_Printf(dvar,6,"      dvar set %s %s\n");
   }
-  local_158.integer = (param_1->domain).integer;
-  local_158.enumeration.strings = (param_1->domain).enumeration.strings;
-  local_148.integer64 = param_2->integer64;
-  local_148._8_8_ = *(undefined8 *)(param_2->color + 8);
-  bVar11 = Dvar_ValueInDomain(param_1->type,&local_148,&local_158);
-  if (!bVar11) {
-    Dvar_DevGetUnobfuscatedName(param_1->name);
-    local_138.integer64 = param_2->integer64;
-    local_138._8_8_ = *(undefined8 *)(param_2->color + 8);
-    Dvar_ValueToString(param_1,&local_138);
-    bVar11 = Dvar_Printf(param_1,0x10,"\'%s\' is not a valid value for dvar \'%s\'\n");
-    if (bVar11) {
-      Dvar_PrintDomain(param_1);
+  local_158.integer = (dvar->domain).integer;
+  local_158.enumeration.strings = (dvar->domain).enumeration.strings;
+  local_148.integer64 = value->integer64;
+  local_148._8_8_ = *(undefined8 *)(value->color + 8);
+  bVar10 = Dvar_ValueInDomain(dvar->type,&local_148,&local_158);
+  if (!bVar10) {
+    Dvar_DevGetUnobfuscatedName(dvar->name);
+    local_138.integer64 = value->integer64;
+    local_138._8_8_ = *(undefined8 *)(value->color + 8);
+    Dvar_ValueToString(dvar,&local_138);
+    bVar10 = Dvar_Printf(dvar,0x10,"\'%s\' is not a valid value for dvar \'%s\'\n");
+    if (bVar10) {
+      Dvar_PrintDomain(dvar);
     }
-    if (param_1->type != '\b') {
+    if (dvar->type != '\b') {
       return;
     }
-    local_128.integer = (param_1->domain).integer;
-    local_128.enumeration.strings = (param_1->domain).enumeration.strings;
-    local_118.integer64 = (param_1->reset).integer64;
-    local_118._8_8_ = *(undefined8 *)((longlong)&param_1->reset + 8);
-    bVar11 = Dvar_ValueInDomain('\b',&local_118,&local_128);
-    if (!bVar11) {
-      Dvar_DevGetUnobfuscatedName(param_1->name);
+    local_128.integer = (dvar->domain).integer;
+    local_128.enumeration.strings = (dvar->domain).enumeration.strings;
+    local_118.integer64 = (dvar->reset).integer64;
+    local_118._8_8_ = *(undefined8 *)((longlong)&dvar->reset + 8);
+    bVar10 = Dvar_ValueInDomain('\b',&local_118,&local_128);
+    if (!bVar10) {
+      Dvar_DevGetUnobfuscatedName(dvar->name);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x873,
                          ASSERT_TYPE_ASSERT,
                          "( ( Dvar_ValueInDomain( dvar->type, dvar->reset, dvar->domain ) ) )",
                          "( Dvar_DevGetUnobfuscatedName( dvar->name ) ) = %s");
     }
-    uVar9 = *(undefined8 *)((longlong)&param_1->reset + 8);
-    param_2->integer64 = (param_1->reset).integer64;
-    *(undefined8 *)(param_2->color + 8) = uVar9;
+    uVar8 = *(undefined8 *)((longlong)&dvar->reset + 8);
+    value->integer64 = (dvar->reset).integer64;
+    *(undefined8 *)(value->color + 8) = uVar8;
   }
-  if (param_3 == DVAR_SOURCE_SERVERCMD) {
-    if ((param_1->flags & 0x18) == 0) {
-      Dvar_DevGetUnobfuscatedName(param_1->name);
-      Dvar_Printf(param_1,0x10,"%s is not allowed to be set from server command source.\n");
+  if (source == DVAR_SOURCE_SERVERCMD) {
+    if ((dvar->flags & 0x18) == 0) {
+      Dvar_DevGetUnobfuscatedName(dvar->name);
+      Dvar_Printf(dvar,0x10,"%s is not allowed to be set from server command source.\n");
       return;
     }
 LAB_141874ef4:
-    uVar6 = param_1->flags;
+    uVar6 = dvar->flags;
     if ((uVar6 >> 0xd & 1) != 0) {
-      local_f8.integer64 = param_2->integer64;
-      local_f8._8_8_ = *(undefined8 *)(param_2->color + 8);
-      local_e8.integer64 = (param_1->current).integer64;
-      local_e8._8_8_ = *(undefined8 *)((longlong)&param_1->current + 8);
-      iVar12 = Dvar_ValuesEqual(param_1->type,&local_e8,&local_f8);
-      if (iVar12 != 0) {
+      local_f8.integer64 = value->integer64;
+      local_f8._8_8_ = *(undefined8 *)(value->color + 8);
+      local_e8.integer64 = (dvar->current).integer64;
+      local_e8._8_8_ = *(undefined8 *)((longlong)&dvar->current + 8);
+      iVar11 = Dvar_ValuesEqual(dvar->type,&local_e8,&local_f8);
+      if (iVar11 != 0) {
         return;
       }
-      Dvar_DevGetUnobfuscatedName(param_1->name);
-      Dvar_Printf(param_1,0x10,"%s is read only.\n");
+      Dvar_DevGetUnobfuscatedName(dvar->name);
+      Dvar_Printf(dvar,0x10,"%s is read only.\n");
       return;
     }
     if ((uVar6 >> 0xb & 1) != 0) {
-      local_d8.integer64 = param_2->integer64;
-      local_d8._8_8_ = *(undefined8 *)(param_2->color + 8);
-      local_c8.integer64 = (param_1->current).integer64;
-      local_c8._8_8_ = *(undefined8 *)((longlong)&param_1->current + 8);
-      iVar12 = Dvar_ValuesEqual(param_1->type,&local_c8,&local_d8);
-      if (iVar12 != 0) {
+      local_d8.integer64 = value->integer64;
+      local_d8._8_8_ = *(undefined8 *)(value->color + 8);
+      local_c8.integer64 = (dvar->current).integer64;
+      local_c8._8_8_ = *(undefined8 *)((longlong)&dvar->current + 8);
+      iVar11 = Dvar_ValuesEqual(dvar->type,&local_c8,&local_d8);
+      if (iVar11 != 0) {
         return;
       }
-      Dvar_DevGetUnobfuscatedName(param_1->name);
-      Dvar_Printf(param_1,0x10,"%s is write protected.\n");
+      Dvar_DevGetUnobfuscatedName(dvar->name);
+      Dvar_Printf(dvar,0x10,"%s is write protected.\n");
       return;
     }
-    if ((param_3 != DVAR_SOURCE_UISCRIPT) && ((uVar6 & 2) != 0)) {
-      local_b8.integer64 = param_2->integer64;
-      local_b8._8_8_ = *(undefined8 *)(param_2->color + 8);
-      Dvar_SetLatchedValue(param_1,&local_b8);
-      local_a8.integer64 = (param_1->current).integer64;
-      local_a8._8_8_ = *(undefined8 *)((longlong)&param_1->current + 8);
-      local_98.integer64 = (param_1->latched).integer64;
-      local_98._8_8_ = *(undefined8 *)((longlong)&param_1->latched + 8);
-      iVar12 = Dvar_ValuesEqual(param_1->type,&local_98,&local_a8);
-      if (iVar12 != 0) {
+    if ((source != DVAR_SOURCE_UISCRIPT) && ((uVar6 & 2) != 0)) {
+      local_b8.integer64 = value->integer64;
+      local_b8._8_8_ = *(undefined8 *)(value->color + 8);
+      Dvar_SetLatchedValue(dvar,&local_b8);
+      local_a8.integer64 = (dvar->current).integer64;
+      local_a8._8_8_ = *(undefined8 *)((longlong)&dvar->current + 8);
+      local_98.integer64 = (dvar->latched).integer64;
+      local_98._8_8_ = *(undefined8 *)((longlong)&dvar->latched + 8);
+      iVar11 = Dvar_ValuesEqual(dvar->type,&local_98,&local_a8);
+      if (iVar11 != 0) {
         return;
       }
-      Dvar_DevGetUnobfuscatedName(param_1->name);
-      Dvar_Printf(param_1,0x10,"%s will be changed upon restarting.\n");
+      Dvar_DevGetUnobfuscatedName(dvar->name);
+      Dvar_Printf(dvar,0x10,"%s will be changed upon restarting.\n");
       return;
     }
   }
-  else if (param_3 == DVAR_SOURCE_DEVGUI) {
-    if ((param_1->flags & 0x20) != 0) {
-      local_108.integer64 = param_2->integer64;
-      local_108._8_8_ = *(undefined8 *)(param_2->color + 8);
-      Dvar_SetLatchedValue(param_1,&local_108);
+  else if (source == DVAR_SOURCE_DEVGUI) {
+    if ((dvar->flags & 0x20) != 0) {
+      local_108.integer64 = value->integer64;
+      local_108._8_8_ = *(undefined8 *)(value->color + 8);
+      Dvar_SetLatchedValue(dvar,&local_108);
       return;
     }
   }
-  else if (param_3 != DVAR_SOURCE_INTERNAL) goto LAB_141874ef4;
-  uVar14 = (ulonglong)_tls_index;
-  lVar7 = *(longlong *)((longlong)ThreadLocalStoragePointer + uVar14 * 8);
-  if ((param_1->flags & ~*(uint *)(lVar7 + 0x41c)) == 0) {
+  else if (source != DVAR_SOURCE_INTERNAL) goto LAB_141874ef4;
+  uVar13 = (ulonglong)_tls_index;
+  lVar7 = *(longlong *)((longlong)ThreadLocalStoragePointer + uVar13 * 8);
+  if ((dvar->flags & ~*(uint *)(lVar7 + 0x41c)) == 0) {
     puVar1 = (uint *)(lVar7 + 0x418);
-    *puVar1 = *puVar1 | param_1->flags;
+    *puVar1 = *puVar1 | dvar->flags;
   }
   else {
-    bVar11 = Sys_IsMainThread();
-    if ((!bVar11) || ((param_1->flags & 0x1200) != 0)) {
-      bVar11 = Sys_IsMainThread();
-      if (bVar11) {
-        Dvar_DevGetUnobfuscatedName(param_1->name);
-        Dvar_Printf(param_1,0x10,
+    bVar10 = Sys_IsMainThread();
+    if ((!bVar10) || ((dvar->flags & 0x1200) != 0)) {
+      bVar10 = Sys_IsMainThread();
+      if (bVar10) {
+        Dvar_DevGetUnobfuscatedName(dvar->name);
+        Dvar_Printf(dvar,0x10,
                     "Dvar Error: \'%s\' cannot be changed from the main thread due to its flags (%i).\n"
                    );
         return;
       }
-      Dvar_DevGetUnobfuscatedName(param_1->name);
-      Dvar_Printf(param_1,0x10,"Dvar Error: \'%s\' cannot be changed from the server.\n");
+      Dvar_DevGetUnobfuscatedName(dvar->name);
+      Dvar_Printf(dvar,0x10,"Dvar Error: \'%s\' cannot be changed from the server.\n");
       return;
     }
     SV_WaitServer();
     Com_CheckError();
     LOCK();
-    iVar12 = g_serverThreadOwnership;
+    iVar11 = g_serverThreadOwnership;
     if (g_serverThreadOwnership == 1) {
       g_serverThreadOwnership = 0;
-      iVar12 = 1;
+      iVar11 = 1;
     }
     UNLOCK();
-    if (iVar12 != 0) {
+    if (iVar11 != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x8c1,
                          ASSERT_TYPE_ASSERT,
                          "( ( Sys_InterlockedCompareExchange( (volatile_int32 *)&g_serverThreadOwnership, 0, 1 ) == 0 ) )"
                          ,"( g_serverThreadOwnership ) = %i");
     }
-    if (param_3 == DVAR_SOURCE_SCRIPT) {
-      Dvar_DevGetUnobfuscatedName(param_1->name);
+    if (source == DVAR_SOURCE_SCRIPT) {
+      Dvar_DevGetUnobfuscatedName(dvar->name);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x8c5,
                          ASSERT_TYPE_ASSERT,"((source != DVAR_SOURCE_SCRIPT))",
                          "%s\n\tdvar %s source %i");
     }
-    Dvar_DevGetUnobfuscatedName(param_1->name);
+    Dvar_DevGetUnobfuscatedName(dvar->name);
     Com_PrintWarning(0,
                      "Server dvar \'%s\' set from main thread.  This causes a hitch and should only be done for development.\n"
                     );
-    local_88.integer64 = param_2->integer64;
-    local_88._8_8_ = *(undefined8 *)(param_2->color + 8);
-    pcVar13 = Dvar_ValueToString(param_1,&local_88);
-    bVar11 = SV_Demo_SetDvar(param_1->checksum,pcVar13);
-    if (!bVar11) {
-      Dvar_DevGetUnobfuscatedName(param_1->name);
+    local_88.integer64 = value->integer64;
+    local_88._8_8_ = *(undefined8 *)(value->color + 8);
+    pcVar12 = Dvar_ValueToString(dvar,&local_88);
+    bVar10 = SV_Demo_SetDvar(dvar->checksum,pcVar12);
+    if (!bVar10) {
+      Dvar_DevGetUnobfuscatedName(dvar->name);
       Com_Printf(0x10,"\"%s\" is read only during demo playback.\n");
       return;
     }
-    puVar1 = (uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar14 * 8) + 0x418);
-    *puVar1 = *puVar1 | param_1->flags;
+    puVar1 = (uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar13 * 8) + 0x418);
+    *puVar1 = *puVar1 | dvar->flags;
   }
-  local_78.integer64 = param_2->integer64;
-  local_78._8_8_ = *(undefined8 *)(param_2->color + 8);
-  local_68.integer64 = (param_1->current).integer64;
-  local_68._8_8_ = *(undefined8 *)((longlong)&param_1->current + 8);
-  iVar12 = Dvar_ValuesEqual(param_1->type,&local_68,&local_78);
-  if (iVar12 != 0) {
-    local_58.integer64 = (param_1->current).integer64;
-    local_58._8_8_ = *(undefined8 *)((longlong)&param_1->current + 8);
-    Dvar_SetLatchedValue(param_1,&local_58);
+  local_78.integer64 = value->integer64;
+  local_78._8_8_ = *(undefined8 *)(value->color + 8);
+  local_68.integer64 = (dvar->current).integer64;
+  local_68._8_8_ = *(undefined8 *)((longlong)&dvar->current + 8);
+  iVar11 = Dvar_ValuesEqual(dvar->type,&local_68,&local_78);
+  if (iVar11 != 0) {
+    local_58.integer64 = (dvar->current).integer64;
+    local_58._8_8_ = *(undefined8 *)((longlong)&dvar->current + 8);
+    Dvar_SetLatchedValue(dvar,&local_58);
     return;
   }
-  uVar5 = param_1->type;
+  uVar5 = dvar->type;
   if (uVar5 == '\x02') {
-    iVar12 = param_2->integer;
-    uVar3 = *(undefined4 *)(param_2->color + 4);
-    (param_1->current).integer = iVar12;
-    *(undefined4 *)((longlong)&param_1->current + 4) = uVar3;
-    (param_1->latched).integer = iVar12;
-    *(undefined4 *)((longlong)&param_1->latched + 4) = uVar3;
+    iVar11 = value->integer;
+    uVar3 = *(undefined4 *)(value->color + 4);
+    (dvar->current).integer = iVar11;
+    *(undefined4 *)((longlong)&dvar->current + 4) = uVar3;
+    (dvar->latched).integer = iVar11;
+    *(undefined4 *)((longlong)&dvar->latched + 4) = uVar3;
     goto LAB_14187541e;
   }
   if (uVar5 != '\x03') {
     if (uVar5 == '\x04') {
-      iVar12 = param_2->integer;
-      uVar3 = *(undefined4 *)(param_2->color + 4);
-      uVar4 = *(undefined4 *)(param_2->color + 8);
-      uVar2 = *(undefined4 *)(param_2->color + 0xc);
-      (param_1->current).integer = iVar12;
-      *(undefined4 *)((longlong)&param_1->current + 4) = uVar3;
-      *(undefined4 *)((longlong)&param_1->current + 8) = uVar4;
-      *(undefined4 *)((longlong)&param_1->current + 0xc) = uVar2;
-      (param_1->latched).integer = iVar12;
-      *(undefined4 *)((longlong)&param_1->latched + 4) = uVar3;
-      *(undefined4 *)((longlong)&param_1->latched + 8) = uVar4;
-      *(undefined4 *)((longlong)&param_1->latched + 0xc) = uVar2;
+      iVar11 = value->integer;
+      uVar3 = *(undefined4 *)(value->color + 4);
+      uVar4 = *(undefined4 *)(value->color + 8);
+      uVar2 = *(undefined4 *)(value->color + 0xc);
+      (dvar->current).integer = iVar11;
+      *(undefined4 *)((longlong)&dvar->current + 4) = uVar3;
+      *(undefined4 *)((longlong)&dvar->current + 8) = uVar4;
+      *(undefined4 *)((longlong)&dvar->current + 0xc) = uVar2;
+      (dvar->latched).integer = iVar11;
+      *(undefined4 *)((longlong)&dvar->latched + 4) = uVar3;
+      *(undefined4 *)((longlong)&dvar->latched + 8) = uVar4;
+      *(undefined4 *)((longlong)&dvar->latched + 0xc) = uVar2;
       goto LAB_14187541e;
     }
     if (uVar5 == '\t') {
-      if (param_1->name == (char *)0x0) {
+      if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x8fa,
                            ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
       }
-      pcVar13 = param_2->string;
-      if (((pcVar13 == (char *)(param_1->current).integer64) &&
-          (pcVar13 != (char *)(param_1->latched).integer64)) &&
-         (pcVar13 != (char *)(param_1->reset).integer64)) {
+      pcVar12 = value->string;
+      if (((pcVar12 == (char *)(dvar->current).integer64) &&
+          (pcVar12 != (char *)(dvar->latched).integer64)) &&
+         (pcVar12 != (char *)(dvar->reset).integer64)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x8fc,
                            ASSERT_TYPE_ASSERT,
                            "( ( value.string != dvar->current.string || value.string == dvar->latched.string || value.string == dvar->reset.string ) )"
                            ,"( dvar->name ) = %s");
       }
-      pcVar8 = (param_1->current).string;
-      if (((pcVar8 == (char *)0x0) || (pcVar8 == (char *)(param_1->latched).integer64)) ||
-         (pcVar8 == (char *)(param_1->reset).integer64)) {
-        bVar11 = false;
+      str = (dvar->current).string;
+      if (((str == (char *)0x0) || (str == (char *)(dvar->latched).integer64)) ||
+         (str == (char *)(dvar->reset).integer64)) {
+        bVar10 = false;
       }
       else {
-        bVar11 = true;
+        bVar10 = true;
       }
-      Dvar_AssignCurrentStringValue(param_1,&local_48,pcVar13);
-      pcVar13 = (param_1->latched).string;
-      (param_1->current).integer64 = local_48.integer64;
-      if (((pcVar13 != (char *)0x0) && (pcVar13 != local_48._0_8_)) &&
-         ((pcVar13 != (char *)(param_1->reset).integer64 && (*pcVar13 != '\0')))) {
-        SL_AllocString_Free(pcVar13);
+      Dvar_AssignCurrentStringValue(dvar,&local_48,pcVar12);
+      pcVar12 = (dvar->latched).string;
+      (dvar->current).integer64 = local_48.integer64;
+      if (((pcVar12 != (char *)0x0) && (pcVar12 != local_48._0_8_)) &&
+         ((pcVar12 != (char *)(dvar->reset).integer64 && (*pcVar12 != '\0')))) {
+        SL_AllocString_Free(pcVar12);
       }
-      (param_1->latched).integer64 = 0;
-      Dvar_WeakCopyString((param_1->current).string,&param_1->latched);
-      if ((bVar11) && (*pcVar8 != '\0')) {
-        SL_AllocString_Free(pcVar8);
+      (dvar->latched).integer64 = 0;
+      Dvar_WeakCopyString((dvar->current).string,&dvar->latched);
+      if ((bVar10) && (*str != '\0')) {
+        SL_AllocString_Free(str);
       }
       goto LAB_14187541e;
     }
     if (uVar5 != '\v') {
-      lVar10 = param_2->integer64;
-      uVar9 = *(undefined8 *)(param_2->color + 8);
-      (param_1->current).integer64 = lVar10;
-      *(undefined8 *)((longlong)&param_1->current + 8) = uVar9;
-      (param_1->latched).integer64 = lVar10;
-      *(undefined8 *)((longlong)&param_1->latched + 8) = uVar9;
+      lVar9 = value->integer64;
+      uVar8 = *(undefined8 *)(value->color + 8);
+      (dvar->current).integer64 = lVar9;
+      *(undefined8 *)((longlong)&dvar->current + 8) = uVar8;
+      (dvar->latched).integer64 = lVar9;
+      *(undefined8 *)((longlong)&dvar->latched + 8) = uVar8;
       goto LAB_14187541e;
     }
   }
-  iVar12 = param_2->integer;
-  uVar3 = *(undefined4 *)(param_2->color + 4);
-  uVar4 = *(undefined4 *)(param_2->color + 8);
-  (param_1->current).integer = iVar12;
-  *(undefined4 *)((longlong)&param_1->current + 4) = uVar3;
-  *(undefined4 *)((longlong)&param_1->current + 8) = uVar4;
-  (param_1->latched).integer = iVar12;
-  *(undefined4 *)((longlong)&param_1->latched + 4) = uVar3;
-  *(undefined4 *)((longlong)&param_1->latched + 8) = uVar4;
+  iVar11 = value->integer;
+  uVar3 = *(undefined4 *)(value->color + 4);
+  uVar4 = *(undefined4 *)(value->color + 8);
+  (dvar->current).integer = iVar11;
+  *(undefined4 *)((longlong)&dvar->current + 4) = uVar3;
+  *(undefined4 *)((longlong)&dvar->current + 8) = uVar4;
+  (dvar->latched).integer = iVar11;
+  *(undefined4 *)((longlong)&dvar->latched + 4) = uVar3;
+  *(undefined4 *)((longlong)&dvar->latched + 8) = uVar4;
 LAB_14187541e:
-  param_1->modified = true;
+  dvar->modified = true;
   return;
 }
 
@@ -3026,7 +3029,7 @@ LAB_14187541e:
 /* WARNING: Removing unreachable block (ram,0x000141869261) */
 /* WARNING: Removing unreachable block (ram,0x000141869145) */
 
-dvar_t * __cdecl Dvar_FindMalleableVar(uint param_1)
+dvar_t * __cdecl Dvar_FindMalleableVar(uint checksum)
 
 {
   ushort uVar1;
@@ -3047,7 +3050,7 @@ dvar_t * __cdecl Dvar_FindMalleableVar(uint param_1)
   while (g_dvarCritSect.writeCount != 0) {
     Sys_Sleep(0);
   }
-  uVar1 = dvarHashTable[(ulonglong)param_1 % 0x1979];
+  uVar1 = dvarHashTable[(ulonglong)checksum % 0x1979];
   do {
     if (uVar1 == 0xffff) {
       if (g_dvarCritSect.readCount < 1) {
@@ -3064,7 +3067,7 @@ LAB_141869293:
       return pdVar3;
     }
     pdVar3 = dvarPool + uVar1;
-    if (param_1 == dvarPool[uVar1].checksum) {
+    if (checksum == dvarPool[uVar1].checksum) {
       if (g_dvarCritSect.readCount < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0x5a
@@ -3082,15 +3085,15 @@ LAB_141869293:
 
 // 141869420  Dvar_FindVarByName  (universal/dvar.cpp:2397)
 
-dvar_t * __cdecl Dvar_FindVarByName(char *param_1)
+dvar_t * __cdecl Dvar_FindVarByName(char *dvarName)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
+  uint checksum;
+  dvar_t *pdVar1;
   
-  uVar1 = Dvar_GenerateChecksum(param_1);
-  pdVar2 = Dvar_FindMalleableVar(uVar1);
-  return pdVar2;
+  checksum = Dvar_GenerateChecksum(dvarName);
+  pdVar1 = Dvar_FindMalleableVar(checksum);
+  return pdVar1;
 }
 
 
@@ -3102,7 +3105,7 @@ dvar_t * __cdecl Dvar_FindVarByName(char *param_1)
 /* WARNING: Removing unreachable block (ram,0x000141869261) */
 /* WARNING: Removing unreachable block (ram,0x000141869145) */
 
-dvar_t * __cdecl Dvar_FindVarByChecksum(uint param_1)
+dvar_t * __cdecl Dvar_FindVarByChecksum(uint checksum)
 
 {
   ushort uVar1;
@@ -3123,7 +3126,7 @@ dvar_t * __cdecl Dvar_FindVarByChecksum(uint param_1)
   while (g_dvarCritSect.writeCount != 0) {
     Sys_Sleep(0);
   }
-  uVar1 = dvarHashTable[(ulonglong)param_1 % 0x1979];
+  uVar1 = dvarHashTable[(ulonglong)checksum % 0x1979];
   do {
     if (uVar1 == 0xffff) {
       if (g_dvarCritSect.readCount < 1) {
@@ -3140,7 +3143,7 @@ LAB_141869293:
       return pdVar3;
     }
     pdVar3 = dvarPool + uVar1;
-    if (param_1 == dvarPool[uVar1].checksum) {
+    if (checksum == dvarPool[uVar1].checksum) {
       if (g_dvarCritSect.readCount < 1) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0x5a
@@ -3158,61 +3161,61 @@ LAB_141869293:
 
 // 141869400  Dvar_FindVarByChecksumString  (universal/dvar.cpp:2410)
 
-dvar_t * __cdecl Dvar_FindVarByChecksumString(char *param_1)
+dvar_t * __cdecl Dvar_FindVarByChecksumString(char *dvarName)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
+  uint checksum;
+  dvar_t *pdVar1;
   
-  uVar1 = atoi(param_1);
-  pdVar2 = Dvar_FindMalleableVar(uVar1);
-  return pdVar2;
+  checksum = atoi(dvarName);
+  pdVar1 = Dvar_FindMalleableVar(checksum);
+  return pdVar1;
 }
 
 
 // 141867AF0  Dvar_ClearModified  (universal/dvar.cpp:2416)
 
-void __cdecl Dvar_ClearModified(dvar_t *param_1)
+void __cdecl Dvar_ClearModified(dvar_t *dvar)
 
 {
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x971,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  param_1->modified = false;
+  dvar->modified = false;
   return;
 }
 
 
 // 141873EA0  Dvar_SetModified  (universal/dvar.cpp:2434)
 
-void __cdecl Dvar_SetModified(dvar_t *param_1)
+void __cdecl Dvar_SetModified(dvar_t *dvar)
 
 {
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x983,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  param_1->modified = true;
+  dvar->modified = true;
   return;
 }
 
 
 // 1418724A0  Dvar_SetFlags  (universal/dvar.cpp:2452)
 
-void __cdecl Dvar_SetFlags(dvar_t *param_1,uint param_2)
+void __cdecl Dvar_SetFlags(dvar_t *dvar,uint flags)
 
 {
-  param_1->flags = param_2;
+  dvar->flags = flags;
   return;
 }
 
 
 // 1418776A0  Dvar_UpdateEnumDomain  (universal/dvar.cpp:2468)
 
-void __cdecl Dvar_UpdateEnumDomain(dvar_t *param_1,char **param_2)
+void __cdecl Dvar_UpdateEnumDomain(dvar_t *dvar,char **stringTable)
 
 {
   char **ppcVar1;
@@ -3228,58 +3231,58 @@ void __cdecl Dvar_UpdateEnumDomain(dvar_t *param_1,char **param_2)
   DvarValue local_28;
   DvarValue local_18;
   
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x9a8,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name == (char *)0x0) {
+  if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x9aa,
                        ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
   }
-  if (param_2 == (char **)0x0) {
+  if (stringTable == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x9ac,
                        ASSERT_TYPE_ASSERT,"( ( stringTable ) )","( dvar->name ) = %s");
   }
-  if (param_1->type == '\b') {
+  if (dvar->type == '\b') {
     iVar8 = 0;
-    pcVar4 = *param_2;
-    ppcVar1 = param_2;
+    pcVar4 = *stringTable;
+    ppcVar1 = stringTable;
     while (pcVar4 != (char *)0x0) {
       iVar8 = iVar8 + 1;
       ppcVar1 = ppcVar1 + 1;
       pcVar4 = *ppcVar1;
     }
-    iVar3 = (param_1->reset).integer;
+    iVar3 = (dvar->reset).integer;
     if ((-1 < iVar3) && ((iVar3 < iVar8 || (iVar3 == 0)))) {
-      local_38.integer64 = (param_1->reset).integer64;
-      local_38._8_8_ = *(undefined8 *)((longlong)&param_1->reset + 8);
-      uVar2 = param_1->type;
-      (param_1->domain).enumeration.stringCount = iVar8;
-      (param_1->domain).enumeration.strings = param_2;
-      local_48.integer = (param_1->domain).integer;
-      local_48.enumeration.strings = (param_1->domain).enumeration.strings;
-      local_28.integer64 = (param_1->current).integer64;
-      local_28._8_8_ = *(undefined8 *)((longlong)&param_1->current + 8);
+      local_38.integer64 = (dvar->reset).integer64;
+      local_38._8_8_ = *(undefined8 *)((longlong)&dvar->reset + 8);
+      uVar2 = dvar->type;
+      (dvar->domain).enumeration.stringCount = iVar8;
+      (dvar->domain).enumeration.strings = stringTable;
+      local_48.integer = (dvar->domain).integer;
+      local_48.enumeration.strings = (dvar->domain).enumeration.strings;
+      local_28.integer64 = (dvar->current).integer64;
+      local_28._8_8_ = *(undefined8 *)((longlong)&dvar->current + 8);
       pDVar7 = Dvar_ClampValueToDomain(&local_18,uVar2,&local_28,&local_38,&local_48);
       lVar5 = pDVar7->integer64;
       uVar6 = *(undefined8 *)(pDVar7->color + 8);
-      (param_1->current).integer64 = lVar5;
-      *(undefined8 *)((longlong)&param_1->current + 8) = uVar6;
-      (param_1->latched).integer64 = lVar5;
-      *(undefined8 *)((longlong)&param_1->latched + 8) = uVar6;
+      (dvar->current).integer64 = lVar5;
+      *(undefined8 *)((longlong)&dvar->current + 8) = uVar6;
+      (dvar->latched).integer64 = lVar5;
+      *(undefined8 *)((longlong)&dvar->latched + 8) = uVar6;
       return;
     }
-    Dvar_DevGetUnobfuscatedName(param_1->name);
+    Dvar_DevGetUnobfuscatedName(dvar->name);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x9b7,
                        ASSERT_TYPE_ASSERT,
                        "(dvar->reset.integer >= 0 && (dvar->reset.integer < stringCount || dvar->reset.integer == 0))"
                        ,"%s\n\tname %s reset %i count %i");
   }
-  Dvar_DevGetUnobfuscatedName(param_1->name);
+  Dvar_DevGetUnobfuscatedName(dvar->name);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x9ad,
                      ASSERT_TYPE_ASSERT,"(dvar->type == DVAR_TYPE_ENUM)","%s\n\tdvar %s type %i");
@@ -3288,273 +3291,273 @@ void __cdecl Dvar_UpdateEnumDomain(dvar_t *param_1,char **param_2)
 
 // 141877600  Dvar_UpdateDevGuiStep  (universal/dvar.cpp:2505)
 
-void __cdecl Dvar_UpdateDevGuiStep(dvar_t *param_1,float param_2)
+void __cdecl Dvar_UpdateDevGuiStep(dvar_t *dvar,float step)
 
 {
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x9cc,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  (param_1->domain).value.devguiStep = param_2;
+  (dvar->domain).value.devguiStep = step;
   return;
 }
 
 
 // 14186A100  Dvar_GetBoolSafe  (universal/dvar.cpp:2529)
 
-bool __cdecl Dvar_GetBoolSafe(char *param_1)
+bool __cdecl Dvar_GetBoolSafe(char *dvarName)
 
 {
   bool bVar1;
-  uint uVar2;
-  dvar_t *pdVar3;
+  uint checksum;
+  dvar_t *pdVar2;
   
-  uVar2 = Dvar_GenerateChecksum(param_1);
-  pdVar3 = Dvar_FindMalleableVar(uVar2);
-  if (pdVar3 == (dvar_t *)0x0) {
+  checksum = Dvar_GenerateChecksum(dvarName);
+  pdVar2 = Dvar_FindMalleableVar(checksum);
+  if (pdVar2 == (dvar_t *)0x0) {
     return false;
   }
-  if ((pdVar3->type != '\0') && ((pdVar3->type != '\t' || ((pdVar3->flags & 0x100) == 0)))) {
+  if ((pdVar2->type != '\0') && ((pdVar2->type != '\t' || ((pdVar2->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x9e8,
                        ASSERT_TYPE_ASSERT,
                        "( ( dvar->type == DVAR_TYPE_BOOL || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                        ,"( dvar->type ) = %i");
   }
-  if (pdVar3->type == '\0') {
-    return (pdVar3->current).enabled;
+  if (pdVar2->type == '\0') {
+    return (pdVar2->current).enabled;
   }
-  bVar1 = Dvar_StringToBool((pdVar3->current).string);
+  bVar1 = Dvar_StringToBool((pdVar2->current).string);
   return bVar1;
 }
 
 
 // 14186A440  Dvar_GetIntSafe  (universal/dvar.cpp:2545)
 
-int __cdecl Dvar_GetIntSafe(char *param_1)
+int __cdecl Dvar_GetIntSafe(char *dvarName)
 
 {
   byte bVar1;
   uchar uVar2;
-  uint uVar3;
-  int iVar4;
-  dvar_t *pdVar5;
+  uint checksum;
+  int iVar3;
+  dvar_t *pdVar4;
   
-  uVar3 = Dvar_GenerateChecksum(param_1);
-  pdVar5 = Dvar_FindMalleableVar(uVar3);
-  if (pdVar5 == (dvar_t *)0x0) {
+  checksum = Dvar_GenerateChecksum(dvarName);
+  pdVar4 = Dvar_FindMalleableVar(checksum);
+  if (pdVar4 == (dvar_t *)0x0) {
     return 0;
   }
-  bVar1 = pdVar5->type;
+  bVar1 = pdVar4->type;
   if (((8 < bVar1) || ((0x121U >> (bVar1 & 0x1f) & 1) == 0)) &&
-     ((bVar1 != 9 || ((pdVar5->flags & 0x100) == 0)))) {
+     ((bVar1 != 9 || ((pdVar4->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x9f8,
                        ASSERT_TYPE_ASSERT,
                        "( ( dvar->type == DVAR_TYPE_INT || dvar->type == DVAR_TYPE_BOOL || dvar->type == DVAR_TYPE_ENUM || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                        ,"( dvar->type ) = %i");
   }
-  uVar2 = pdVar5->type;
+  uVar2 = pdVar4->type;
   if ((uVar2 != '\x05') && (uVar2 != '\b')) {
     if (uVar2 == '\0') {
-      return (int)(pdVar5->current).color[0];
+      return (int)(pdVar4->current).color[0];
     }
-    iVar4 = Dvar_StringToInt((pdVar5->current).string);
-    return iVar4;
+    iVar3 = Dvar_StringToInt((pdVar4->current).string);
+    return iVar3;
   }
-  return (pdVar5->current).integer;
+  return (pdVar4->current).integer;
 }
 
 
 // 14186A350  Dvar_GetInt64Safe  (universal/dvar.cpp:2563)
 
-long64 __cdecl Dvar_GetInt64Safe(char *param_1)
+long64 __cdecl Dvar_GetInt64Safe(char *dvarName)
 
 {
   byte bVar1;
   uchar uVar2;
-  uint uVar3;
-  dvar_t *pdVar4;
-  long64 lVar5;
+  uint checksum;
+  dvar_t *pdVar3;
+  long64 lVar4;
   
-  uVar3 = Dvar_GenerateChecksum(param_1);
-  pdVar4 = Dvar_FindMalleableVar(uVar3);
-  if (pdVar4 == (dvar_t *)0x0) {
+  checksum = Dvar_GenerateChecksum(dvarName);
+  pdVar3 = Dvar_FindMalleableVar(checksum);
+  if (pdVar3 == (dvar_t *)0x0) {
     return 0;
   }
-  bVar1 = pdVar4->type;
+  bVar1 = pdVar3->type;
   if (((8 < bVar1) || ((0x161U >> (bVar1 & 0x1f) & 1) == 0)) &&
-     ((bVar1 != 9 || ((pdVar4->flags & 0x100) == 0)))) {
+     ((bVar1 != 9 || ((pdVar3->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xa0a,
                        ASSERT_TYPE_ASSERT,
                        "( ( dvar->type == DVAR_TYPE_INT64 || dvar->type == DVAR_TYPE_INT || dvar->type == DVAR_TYPE_BOOL || dvar->type == DVAR_TYPE_ENUM || ( dvar->type == DVAR_TYPE_STRING && ( dvar->flags & (1 << 8) ) ) ) )"
                        ,"( dvar->type ) = %i");
   }
-  uVar2 = pdVar4->type;
+  uVar2 = pdVar3->type;
   if (uVar2 == '\x06') {
-    return (pdVar4->current).integer64;
+    return (pdVar3->current).integer64;
   }
   if ((uVar2 != '\x05') && (uVar2 != '\b')) {
     if (uVar2 == '\0') {
-      return (ulonglong)(pdVar4->current).color[0];
+      return (ulonglong)(pdVar3->current).color[0];
     }
-    lVar5 = Dvar_StringToInt64((pdVar4->current).string);
-    return lVar5;
+    lVar4 = Dvar_StringToInt64((pdVar3->current).string);
+    return lVar4;
   }
-  return (longlong)(pdVar4->current).integer;
+  return (longlong)(pdVar3->current).integer;
 }
 
 
 // 14186A710  Dvar_GetUInt64Safe  (universal/dvar.cpp:2583)
 
-ulong64 __cdecl Dvar_GetUInt64Safe(char *param_1)
+ulong64 __cdecl Dvar_GetUInt64Safe(char *dvarName)
 
 {
   byte bVar1;
   uchar uVar2;
-  uint uVar3;
-  dvar_t *pdVar4;
-  ulong64 uVar5;
+  uint checksum;
+  dvar_t *pdVar3;
+  ulong64 uVar4;
   
-  uVar3 = Dvar_GenerateChecksum(param_1);
-  pdVar4 = Dvar_FindMalleableVar(uVar3);
-  if (pdVar4 == (dvar_t *)0x0) {
+  checksum = Dvar_GenerateChecksum(dvarName);
+  pdVar3 = Dvar_FindMalleableVar(checksum);
+  if (pdVar3 == (dvar_t *)0x0) {
     return 0;
   }
-  bVar1 = pdVar4->type;
+  bVar1 = pdVar3->type;
   if (((8 < bVar1) || ((0x1a1U >> (bVar1 & 0x1f) & 1) == 0)) &&
-     ((bVar1 != 9 || ((pdVar4->flags & 0x100) == 0)))) {
+     ((bVar1 != 9 || ((pdVar3->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xa1e,
                        ASSERT_TYPE_ASSERT,
                        "( ( dvar->type == DVAR_TYPE_UINT64 || dvar->type == DVAR_TYPE_INT || dvar->type == DVAR_TYPE_BOOL || dvar->type == DVAR_TYPE_ENUM || ( dvar->type == DVAR_TYPE_STRING && ( dvar->flags & (1 << 8) ) ) ) )"
                        ,"( dvar->type ) = %i");
   }
-  uVar2 = pdVar4->type;
+  uVar2 = pdVar3->type;
   if (uVar2 == '\a') {
-    return (pdVar4->current).integer64;
+    return (pdVar3->current).integer64;
   }
   if ((uVar2 != '\x05') && (uVar2 != '\b')) {
     if (uVar2 == '\0') {
-      return (ulonglong)(pdVar4->current).color[0];
+      return (ulonglong)(pdVar3->current).color[0];
     }
-    uVar5 = Dvar_StringToInt64((pdVar4->current).string);
-    return uVar5;
+    uVar4 = Dvar_StringToInt64((pdVar3->current).string);
+    return uVar4;
   }
-  return (longlong)(pdVar4->current).integer;
+  return (longlong)(pdVar3->current).integer;
 }
 
 
 // 14186A2A0  Dvar_GetFloatSafe  (universal/dvar.cpp:2603)
 
-float __cdecl Dvar_GetFloatSafe(char *param_1)
+float __cdecl Dvar_GetFloatSafe(char *dvarName)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
-  float fVar3;
+  uint checksum;
+  dvar_t *pdVar1;
+  float fVar2;
   
-  uVar1 = Dvar_GenerateChecksum(param_1);
-  pdVar2 = Dvar_FindMalleableVar(uVar1);
-  if (pdVar2 == (dvar_t *)0x0) {
+  checksum = Dvar_GenerateChecksum(dvarName);
+  pdVar1 = Dvar_FindMalleableVar(checksum);
+  if (pdVar1 == (dvar_t *)0x0) {
     return 0.0;
   }
-  if ((pdVar2->type != '\x01') && ((pdVar2->type != '\t' || ((pdVar2->flags & 0x100) == 0)))) {
+  if ((pdVar1->type != '\x01') && ((pdVar1->type != '\t' || ((pdVar1->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xa32,
                        ASSERT_TYPE_ASSERT,
                        "( ( dvar->type == DVAR_TYPE_FLOAT || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                        ,"( dvar->type ) = %i");
   }
-  if (pdVar2->type == '\x01') {
-    return (pdVar2->current).value;
+  if (pdVar1->type == '\x01') {
+    return (pdVar1->current).value;
   }
-  fVar3 = Dvar_StringToFloat((pdVar2->current).string);
-  return fVar3;
+  fVar2 = Dvar_StringToFloat((pdVar1->current).string);
+  return fVar2;
 }
 
 
 // 14186AC10  Dvar_GetVec3Safe  (universal/dvar.cpp:2619)
 
-void __cdecl Dvar_GetVec3Safe(char *param_1,vec3_t *param_2)
+void __cdecl Dvar_GetVec3Safe(char *dvarName,vec3_t *result)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
+  uint checksum;
+  dvar_t *pdVar1;
   
-  uVar1 = Dvar_GenerateChecksum(param_1);
-  pdVar2 = Dvar_FindMalleableVar(uVar1);
-  if (pdVar2 == (dvar_t *)0x0) {
-    param_2->v[0] = 0.0;
-    param_2->v[1] = 0.0;
-    param_2->v[2] = 0.0;
+  checksum = Dvar_GenerateChecksum(dvarName);
+  pdVar1 = Dvar_FindMalleableVar(checksum);
+  if (pdVar1 == (dvar_t *)0x0) {
+    result->v[0] = 0.0;
+    result->v[1] = 0.0;
+    result->v[2] = 0.0;
     return;
   }
-  if ((pdVar2->type - 3 & 0xf7) != 0) {
+  if ((pdVar1->type - 3 & 0xf7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xa45,
                        ASSERT_TYPE_ASSERT,
                        "(dvar->type == DVAR_TYPE_FLOAT_3 || dvar->type == DVAR_TYPE_FLOAT_3_COLOR)",
                        "%s");
   }
-  param_2->v[0] = (float)(pdVar2->current).integer;
-  param_2->v[1] = *(float *)((longlong)&pdVar2->current + 4);
-  param_2->v[2] = *(float *)((longlong)&pdVar2->current + 8);
+  result->v[0] = (float)(pdVar1->current).integer;
+  result->v[1] = *(float *)((longlong)&pdVar1->current + 4);
+  result->v[2] = *(float *)((longlong)&pdVar1->current + 8);
   return;
 }
 
 
 // 14186A520  Dvar_GetStringSafe  (universal/dvar.cpp:2635)
 
-char * __cdecl Dvar_GetStringSafe(char *param_1)
+char * __cdecl Dvar_GetStringSafe(char *dvarName)
 
 {
   int iVar1;
-  uint uVar2;
-  dvar_t *pdVar3;
+  uint checksum;
+  dvar_t *pdVar2;
   
-  uVar2 = Dvar_GenerateChecksum(param_1);
-  pdVar3 = Dvar_FindMalleableVar(uVar2);
-  if (pdVar3 != (dvar_t *)0x0) {
-    if (1 < (byte)(pdVar3->type - 8)) {
+  checksum = Dvar_GenerateChecksum(dvarName);
+  pdVar2 = Dvar_FindMalleableVar(checksum);
+  if (pdVar2 != (dvar_t *)0x0) {
+    if (1 < (byte)(pdVar2->type - 8)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xa52,
                          ASSERT_TYPE_ASSERT,
                          "( ( dvar->type == DVAR_TYPE_STRING || dvar->type == DVAR_TYPE_ENUM ) )",
                          "( dvar->type ) = %i");
     }
-    if (pdVar3->type != '\b') {
-      return (char *)(pdVar3->current).integer64;
+    if (pdVar2->type != '\b') {
+      return (char *)(pdVar2->current).integer64;
     }
-    if (pdVar3->name == (char *)0x0) {
+    if (pdVar2->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x457,
                          ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
     }
-    if (pdVar3->type != '\b') {
+    if (pdVar2->type != '\b') {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x459,
                          ASSERT_TYPE_ASSERT,"( ( dvar->type == DVAR_TYPE_ENUM ) )",
                          "( dvar->name ) = %s");
     }
-    if ((pdVar3->domain).enumeration.strings == (char **)0x0) {
+    if ((pdVar2->domain).enumeration.strings == (char **)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x45a,
                          ASSERT_TYPE_ASSERT,"( ( dvar->domain.enumeration.strings ) )",
                          "( dvar->name ) = %s");
     }
-    iVar1 = (pdVar3->current).integer;
-    if (((iVar1 < 0) || ((pdVar3->domain).enumeration.stringCount <= iVar1)) && (iVar1 != 0)) {
+    iVar1 = (pdVar2->current).integer;
+    if (((iVar1 < 0) || ((pdVar2->domain).enumeration.stringCount <= iVar1)) && (iVar1 != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x45b,
                          ASSERT_TYPE_ASSERT,
                          "( ( dvar->current.integer >= 0 && dvar->current.integer < dvar->domain.enumeration.stringCount || dvar->current.integer == 0 ) )"
                          ,"( dvar->current.integer ) = %i");
     }
-    if ((pdVar3->domain).enumeration.stringCount != 0) {
-      return (pdVar3->domain).enumeration.strings[(pdVar3->current).integer];
+    if ((pdVar2->domain).enumeration.stringCount != 0) {
+      return (pdVar2->domain).enumeration.strings[(pdVar2->current).integer];
     }
   }
   return "";
@@ -3563,54 +3566,54 @@ char * __cdecl Dvar_GetStringSafe(char *param_1)
 
 // 14186AA40  Dvar_GetVariantString  (universal/dvar.cpp:2650)
 
-char * __cdecl Dvar_GetVariantString(char *param_1)
+char * __cdecl Dvar_GetVariantString(char *dvarName)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
-  char *pcVar3;
+  uint checksum;
+  dvar_t *dvar;
+  char *pcVar1;
   DvarValue local_18;
   
-  uVar1 = Dvar_GenerateChecksum(param_1);
-  pdVar2 = Dvar_FindMalleableVar(uVar1);
-  if (pdVar2 == (dvar_t *)0x0) {
+  checksum = Dvar_GenerateChecksum(dvarName);
+  dvar = Dvar_FindMalleableVar(checksum);
+  if (dvar == (dvar_t *)0x0) {
     return "";
   }
-  local_18.integer64 = (pdVar2->current).integer64;
-  local_18._8_8_ = *(undefined8 *)((longlong)&pdVar2->current + 8);
-  pcVar3 = Dvar_ValueToString(pdVar2,&local_18);
-  return pcVar3;
+  local_18.integer64 = (dvar->current).integer64;
+  local_18._8_8_ = *(undefined8 *)((longlong)&dvar->current + 8);
+  pcVar1 = Dvar_ValueToString(dvar,&local_18);
+  return pcVar1;
 }
 
 
 // 14186AA90  Dvar_GetVariantStringToBuffer  (universal/dvar.cpp:2662)
 
-void __cdecl Dvar_GetVariantStringToBuffer(char *param_1,char *param_2,ulong64 param_3)
+void __cdecl Dvar_GetVariantStringToBuffer(char *dvarName,char *outBuffer,ulong64 outBufferLen)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
+  uint checksum;
+  dvar_t *dvar;
   DvarValue local_18;
   
-  if (param_2 == (char *)0x0) {
+  if (outBuffer == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xa69,
                        ASSERT_TYPE_ASSERT,"(outBuffer)","%s");
   }
-  if (param_3 == 0) {
+  if (outBufferLen == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xa6a,
                        ASSERT_TYPE_ASSERT,"(outBufferLen)","%s");
   }
-  uVar1 = Dvar_GenerateChecksum(param_1);
-  pdVar2 = Dvar_FindMalleableVar(uVar1);
-  if (pdVar2 == (dvar_t *)0x0) {
-    *param_2 = '\0';
+  checksum = Dvar_GenerateChecksum(dvarName);
+  dvar = Dvar_FindMalleableVar(checksum);
+  if (dvar == (dvar_t *)0x0) {
+    *outBuffer = '\0';
   }
   else {
-    local_18.integer64 = (pdVar2->current).integer64;
-    local_18._8_8_ = *(undefined8 *)((longlong)&pdVar2->current + 8);
-    Dvar_ValueToStringBuffer(pdVar2,&local_18,param_2,param_3);
+    local_18.integer64 = (dvar->current).integer64;
+    local_18._8_8_ = *(undefined8 *)((longlong)&dvar->current + 8);
+    Dvar_ValueToStringBuffer(dvar,&local_18,outBuffer,outBufferLen);
   }
   return;
 }
@@ -3618,35 +3621,35 @@ void __cdecl Dvar_GetVariantStringToBuffer(char *param_1,char *param_2,ulong64 p
 
 // 14186ABB0  Dvar_GetVariantStringWithDefault  (universal/dvar.cpp:2680)
 
-char * __cdecl Dvar_GetVariantStringWithDefault(char *param_1,char *param_2)
+char * __cdecl Dvar_GetVariantStringWithDefault(char *dvarName,char *defaultValue)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
-  char *pcVar3;
+  uint checksum;
+  dvar_t *dvar;
+  char *pcVar1;
   DvarValue local_18;
   
-  uVar1 = Dvar_GenerateChecksum(param_1);
-  pdVar2 = Dvar_FindMalleableVar(uVar1);
-  if (pdVar2 == (dvar_t *)0x0) {
-    return param_2;
+  checksum = Dvar_GenerateChecksum(dvarName);
+  dvar = Dvar_FindMalleableVar(checksum);
+  if (dvar == (dvar_t *)0x0) {
+    return defaultValue;
   }
-  local_18.integer64 = (pdVar2->current).integer64;
-  local_18._8_8_ = *(undefined8 *)((longlong)&pdVar2->current + 8);
-  pcVar3 = Dvar_ValueToString(pdVar2,&local_18);
-  return pcVar3;
+  local_18.integer64 = (dvar->current).integer64;
+  local_18._8_8_ = *(undefined8 *)((longlong)&dvar->current + 8);
+  pcVar1 = Dvar_ValueToString(dvar,&local_18);
+  return pcVar1;
 }
 
 
 // 141867BD0  Dvar_ConvertStringToVec3  (universal/dvar.cpp:2693)
 
-bool __cdecl Dvar_ConvertStringToVec3(char *param_1,vec3_t *param_2)
+bool __cdecl Dvar_ConvertStringToVec3(char *stringValue,vec3_t *vec3Value)
 
 {
   int iVar1;
   
-  iVar1 = sscanf(param_1,"(%f, %f, %f)");
-  if ((iVar1 != 3) && (iVar1 = sscanf(param_1,"%f %f %f"), iVar1 != 3)) {
+  iVar1 = sscanf(stringValue,"(%f, %f, %f)");
+  if ((iVar1 != 3) && (iVar1 = sscanf(stringValue,"%f %f %f"), iVar1 != 3)) {
     return false;
   }
   return true;
@@ -3655,78 +3658,78 @@ bool __cdecl Dvar_ConvertStringToVec3(char *param_1,vec3_t *param_2)
 
 // 14186A800  Dvar_GetUnpackedColor  (universal/dvar.cpp:2711)
 
-void __cdecl Dvar_GetUnpackedColor(dvar_t *param_1,vec4_t *param_2)
+void __cdecl Dvar_GetUnpackedColor(dvar_t *dvar,vec4_t *expandedColor)
 
 {
   undefined1 auVar1 [16];
   uint local_res8 [2];
   
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xa9a,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if ((param_1->type != '\n') && ((param_1->type != '\t' || ((param_1->flags & 0x100) == 0)))) {
+  if ((dvar->type != '\n') && ((dvar->type != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xa9b,
                        ASSERT_TYPE_ASSERT,
                        "( ( dvar->type == DVAR_TYPE_COLOR || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                        ,"( dvar->type ) = %i");
   }
-  if (param_1->type == '\n') {
-    local_res8[0] = (param_1->current).unsignedInt;
+  if (dvar->type == '\n') {
+    local_res8[0] = (dvar->current).unsignedInt;
   }
   else {
-    Dvar_StringToColor((param_1->current).string,(uchar *)local_res8);
+    Dvar_StringToColor((dvar->current).string,(uchar *)local_res8);
   }
   auVar1 = vpmovzxbd_avx(ZEXT416(local_res8[0]));
   auVar1 = vcvtdq2ps_avx(auVar1);
-  param_2->v[0] = auVar1._0_4_ * 0.003921569;
-  param_2->v[1] = auVar1._4_4_ * 0.003921569;
-  param_2->v[2] = auVar1._8_4_ * 0.003921569;
-  param_2->v[3] = auVar1._12_4_ * 0.003921569;
+  expandedColor->v[0] = auVar1._0_4_ * 0.003921569;
+  expandedColor->v[1] = auVar1._4_4_ * 0.003921569;
+  expandedColor->v[2] = auVar1._8_4_ * 0.003921569;
+  expandedColor->v[3] = auVar1._12_4_ * 0.003921569;
   return;
 }
 
 
 // 14186A910  Dvar_GetUnpackedColorByName  (universal/dvar.cpp:2729)
 
-void __cdecl Dvar_GetUnpackedColorByName(char *param_1,vec4_t *param_2)
+void __cdecl Dvar_GetUnpackedColorByName(char *dvarName,vec4_t *expandedColor)
 
 {
   undefined1 auVar1 [16];
-  uint uVar2;
-  dvar_t *pdVar3;
+  uint checksum;
+  dvar_t *pdVar2;
   uint local_res18 [4];
   
-  uVar2 = Dvar_GenerateChecksum(param_1);
-  pdVar3 = Dvar_FindMalleableVar(uVar2);
-  if (pdVar3 == (dvar_t *)0x0) {
-    param_2->v[0] = 1.0;
-    param_2->v[1] = 1.0;
-    param_2->v[2] = 1.0;
-    param_2->v[3] = 1.0;
+  checksum = Dvar_GenerateChecksum(dvarName);
+  pdVar2 = Dvar_FindMalleableVar(checksum);
+  if (pdVar2 == (dvar_t *)0x0) {
+    expandedColor->v[0] = 1.0;
+    expandedColor->v[1] = 1.0;
+    expandedColor->v[2] = 1.0;
+    expandedColor->v[3] = 1.0;
     return;
   }
-  if ((pdVar3->type != '\n') && ((pdVar3->type != '\t' || ((pdVar3->flags & 0x100) == 0)))) {
+  if ((pdVar2->type != '\n') && ((pdVar2->type != '\t' || ((pdVar2->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xa9b,
                        ASSERT_TYPE_ASSERT,
                        "( ( dvar->type == DVAR_TYPE_COLOR || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                        ,"( dvar->type ) = %i");
   }
-  if (pdVar3->type == '\n') {
-    local_res18[0] = (pdVar3->current).unsignedInt;
+  if (pdVar2->type == '\n') {
+    local_res18[0] = (pdVar2->current).unsignedInt;
   }
   else {
-    Dvar_StringToColor((pdVar3->current).string,(uchar *)local_res18);
+    Dvar_StringToColor((pdVar2->current).string,(uchar *)local_res18);
   }
   auVar1 = vpmovzxbd_avx(ZEXT416(local_res18[0]));
   auVar1 = vcvtdq2ps_avx(auVar1);
-  param_2->v[0] = auVar1._0_4_ * 0.003921569;
-  param_2->v[1] = auVar1._4_4_ * 0.003921569;
-  param_2->v[2] = auVar1._8_4_ * 0.003921569;
-  param_2->v[3] = auVar1._12_4_ * 0.003921569;
+  expandedColor->v[0] = auVar1._0_4_ * 0.003921569;
+  expandedColor->v[1] = auVar1._4_4_ * 0.003921569;
+  expandedColor->v[2] = auVar1._8_4_ * 0.003921569;
+  expandedColor->v[3] = auVar1._12_4_ * 0.003921569;
   return;
 }
 
@@ -3794,91 +3797,91 @@ void __cdecl Dvar_Shutdown(void)
 
 // 141877930  Dvar_UpdateResetValue  (universal/dvar.cpp:2835)
 
-void __cdecl Dvar_UpdateResetValue(dvar_t *param_1,DvarValue *param_2)
+void __cdecl Dvar_UpdateResetValue(dvar_t *dvar,DvarValue *value)
 
 {
   uchar uVar1;
-  char *pcVar2;
-  undefined8 uVar3;
-  bool bVar4;
+  char *str;
+  undefined8 uVar2;
+  bool bVar3;
   DvarValue local_18;
   
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xb18,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  uVar1 = param_1->type;
+  uVar1 = dvar->type;
   if (uVar1 == '\x02') {
-    (param_1->reset).integer = param_2->integer;
-    *(undefined4 *)((longlong)&param_1->reset + 4) = *(undefined4 *)(param_2->color + 4);
+    (dvar->reset).integer = value->integer;
+    *(undefined4 *)((longlong)&dvar->reset + 4) = *(undefined4 *)(value->color + 4);
     return;
   }
   if (uVar1 != '\x03') {
     if (uVar1 == '\x04') {
-      (param_1->reset).integer = param_2->integer;
-      *(undefined4 *)((longlong)&param_1->reset + 4) = *(undefined4 *)(param_2->color + 4);
-      *(undefined4 *)((longlong)&param_1->reset + 8) = *(undefined4 *)(param_2->color + 8);
-      *(undefined4 *)((longlong)&param_1->reset + 0xc) = *(undefined4 *)(param_2->color + 0xc);
+      (dvar->reset).integer = value->integer;
+      *(undefined4 *)((longlong)&dvar->reset + 4) = *(undefined4 *)(value->color + 4);
+      *(undefined4 *)((longlong)&dvar->reset + 8) = *(undefined4 *)(value->color + 8);
+      *(undefined4 *)((longlong)&dvar->reset + 0xc) = *(undefined4 *)(value->color + 0xc);
       return;
     }
     if (uVar1 == '\t') {
-      pcVar2 = (param_1->reset).string;
-      if (pcVar2 != param_2->string) {
-        if (((pcVar2 == (char *)0x0) || (pcVar2 == (char *)(param_1->current).integer64)) ||
-           (pcVar2 == (char *)(param_1->latched).integer64)) {
-          bVar4 = false;
+      str = (dvar->reset).string;
+      if (str != value->string) {
+        if (((str == (char *)0x0) || (str == (char *)(dvar->current).integer64)) ||
+           (str == (char *)(dvar->latched).integer64)) {
+          bVar3 = false;
         }
         else {
-          bVar4 = true;
+          bVar3 = true;
         }
-        Dvar_AssignResetStringValue(param_1,&local_18,param_2->string);
-        (param_1->reset).integer64 = local_18.integer64;
-        if ((bVar4) && (*pcVar2 != '\0')) {
-          SL_AllocString_Free(pcVar2);
+        Dvar_AssignResetStringValue(dvar,&local_18,value->string);
+        (dvar->reset).integer64 = local_18.integer64;
+        if ((bVar3) && (*str != '\0')) {
+          SL_AllocString_Free(str);
         }
       }
       return;
     }
     if (uVar1 != '\v') {
-      uVar3 = *(undefined8 *)(param_2->color + 8);
-      (param_1->reset).integer64 = param_2->integer64;
-      *(undefined8 *)((longlong)&param_1->reset + 8) = uVar3;
+      uVar2 = *(undefined8 *)(value->color + 8);
+      (dvar->reset).integer64 = value->integer64;
+      *(undefined8 *)((longlong)&dvar->reset + 8) = uVar2;
       return;
     }
   }
-  (param_1->reset).integer = param_2->integer;
-  *(undefined4 *)((longlong)&param_1->reset + 4) = *(undefined4 *)(param_2->color + 4);
-  *(undefined4 *)((longlong)&param_1->reset + 8) = *(undefined4 *)(param_2->color + 8);
+  (dvar->reset).integer = value->integer;
+  *(undefined4 *)((longlong)&dvar->reset + 4) = *(undefined4 *)(value->color + 4);
+  *(undefined4 *)((longlong)&dvar->reset + 8) = *(undefined4 *)(value->color + 8);
   return;
 }
 
 
 // 141867390  Dvar_ChangeResetValue  (universal/dvar.cpp:2880)
 
-void __cdecl Dvar_ChangeResetValue(dvar_t *param_1,DvarValue *param_2)
+void __cdecl Dvar_ChangeResetValue(dvar_t *dvar,DvarValue *value)
 
 {
   DvarValue local_18;
   
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xb41,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name == (char *)0x0) {
+  if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xb43,
                        ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
   }
-  if ((param_1->flags & 0x4000) == 0) {
+  if ((dvar->flags & 0x4000) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xb45,
                        ASSERT_TYPE_ASSERT,"( ( dvar->flags & (1 << 14) ) )","( dvar->name ) = %s");
   }
-  local_18.integer64 = param_2->integer64;
-  local_18._8_8_ = *(undefined8 *)(param_2->color + 8);
-  Dvar_UpdateResetValue(param_1,&local_18);
+  local_18.integer64 = value->integer64;
+  local_18._8_8_ = *(undefined8 *)(value->color + 8);
+  Dvar_UpdateResetValue(dvar,&local_18);
   return;
 }
 
@@ -3888,7 +3891,7 @@ void __cdecl Dvar_ChangeResetValue(dvar_t *param_1,DvarValue *param_2)
 // global areDvarsSortedName 14fa5c80c HighGlobal bool (1)
 // global areDvarsSortedChecksum 14fa5c80d HighGlobal bool (1)
 
-void __cdecl Dvar_Deregister_Internal(dvar_t *param_1)
+void __cdecl Dvar_Deregister_Internal(dvar_t *dvar)
 
 {
   int iVar1;
@@ -3901,68 +3904,68 @@ void __cdecl Dvar_Deregister_Internal(dvar_t *param_1)
   ulonglong uVar8;
   int iVar9;
   
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xb5a,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->level < GAMEMODE) {
+  if (dvar->level < GAMEMODE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xb5c,
                        ASSERT_TYPE_ASSERT,"(dvar->level > DvarLevel::PERMANENT)",
                        "%s\n\tDe-registering dvar that should be premanent");
   }
-  uVar8 = (ulonglong)param_1->checksum % 0x1979;
+  uVar8 = (ulonglong)dvar->checksum % 0x1979;
   uVar3 = dvarHashTable[uVar8];
   puVar2 = dvarHashTable + uVar8;
   uVar4 = dvarPool[uVar3].checksum;
   uVar8 = (ulonglong)uVar3;
-  while (uVar4 != param_1->checksum) {
+  while (uVar4 != dvar->checksum) {
     if (uVar3 == 0xffff) goto LAB_141867f73;
     uVar3 = dvarPool[uVar8].hashNext;
     puVar2 = &dvarPool[uVar8].hashNext;
     uVar8 = (ulonglong)uVar3;
     uVar4 = dvarPool[uVar3].checksum;
   }
-  *puVar2 = param_1->hashNext;
+  *puVar2 = dvar->hashNext;
 LAB_141867f73:
   iVar6 = dvarCount;
   iVar9 = 0;
   if (0 < dvarCount) {
     ppdVar7 = sortedDvars;
     do {
-      if (*ppdVar7 == param_1) {
+      if (*ppdVar7 == dvar) {
         iVar1 = dvarCount + -1;
         sortedDvars[iVar9] = sortedDvars[iVar1];
-        sortedDvars[iVar1] = param_1;
+        sortedDvars[iVar1] = dvar;
         if (iVar9 < iVar6) {
           dvarCount = iVar6 + -1;
           areDvarsSortedName = false;
           areDvarsSortedChecksum = false;
-          if (param_1->type == '\t') {
-            pcVar5 = (param_1->current).string;
-            if ((((pcVar5 != (char *)0x0) && (pcVar5 != (char *)(param_1->latched).integer64)) &&
-                (pcVar5 != (char *)(param_1->reset).integer64)) && (*pcVar5 != '\0')) {
+          if (dvar->type == '\t') {
+            pcVar5 = (dvar->current).string;
+            if ((((pcVar5 != (char *)0x0) && (pcVar5 != (char *)(dvar->latched).integer64)) &&
+                (pcVar5 != (char *)(dvar->reset).integer64)) && (*pcVar5 != '\0')) {
               SL_AllocString_Free(pcVar5);
             }
-            pcVar5 = (param_1->reset).string;
-            (param_1->current).integer64 = 0;
-            if (((pcVar5 != (char *)0x0) && (pcVar5 != (char *)(param_1->latched).integer64)) &&
+            pcVar5 = (dvar->reset).string;
+            (dvar->current).integer64 = 0;
+            if (((pcVar5 != (char *)0x0) && (pcVar5 != (char *)(dvar->latched).integer64)) &&
                (*pcVar5 != '\0')) {
               SL_AllocString_Free(pcVar5);
             }
-            pcVar5 = (param_1->latched).string;
-            (param_1->reset).integer64 = 0;
-            if (((pcVar5 != (char *)0x0) && (pcVar5 != (char *)(param_1->current).integer64)) &&
+            pcVar5 = (dvar->latched).string;
+            (dvar->reset).integer64 = 0;
+            if (((pcVar5 != (char *)0x0) && (pcVar5 != (char *)(dvar->current).integer64)) &&
                (*pcVar5 != '\0')) {
               SL_AllocString_Free(pcVar5);
             }
-            (param_1->latched).integer64 = 0;
+            (dvar->latched).integer64 = 0;
           }
-          if (((param_1->flags & 0x100) != 0) && (*param_1->name != '\0')) {
-            SL_AllocString_Free(param_1->name);
+          if (((dvar->flags & 0x100) != 0) && (*dvar->name != '\0')) {
+            SL_AllocString_Free(dvar->name);
           }
-          memset(param_1,0,0x80);
+          memset(dvar,0,0x80);
           return;
         }
         break;
@@ -3981,8 +3984,8 @@ LAB_141867f73:
 
 void __cdecl
 std::_Pop_heap_hole_by_index<dvar_t_*_*,dvar_t_*,bool_(__cdecl*)(dvar_t_const_*,dvar_t_const_*)>
-          (dvar_t **param_1,long64 param_2,long64 param_3,dvar_t **param_4,
-          _func___cdecl_bool_dvar_t_ptr_dvar_t_ptr *param_5)
+          (dvar_t **_First,long64 _Hole,long64 _Bottom,dvar_t **_Val,
+          _func___cdecl_bool_dvar_t_ptr_dvar_t_ptr *_Pred)
 
 {
   longlong lVar1;
@@ -3991,35 +3994,35 @@ std::_Pop_heap_hole_by_index<dvar_t_*_*,dvar_t_*,bool_(__cdecl*)(dvar_t_const_*,
   longlong lVar4;
   longlong lVar5;
   
-  lVar4 = param_3 + -1 >> 1;
-  lVar3 = param_2;
+  lVar4 = _Bottom + -1 >> 1;
+  lVar3 = _Hole;
   while (lVar3 < lVar4) {
     lVar1 = lVar3 * 2;
     lVar5 = lVar1 + 2;
-    bVar2 = (*param_5)(param_1[lVar5],param_1[lVar1 + 1]);
+    bVar2 = (*_Pred)(_First[lVar5],_First[lVar1 + 1]);
     if (bVar2) {
       lVar5 = lVar1 + 1;
     }
-    param_1[lVar3] = param_1[lVar5];
+    _First[lVar3] = _First[lVar5];
     lVar3 = lVar5;
   }
-  if ((lVar3 == lVar4) && ((param_3 & 1U) == 0)) {
-    param_1[lVar3] = param_1[param_3 + -1];
-    lVar3 = param_3 + -1;
+  if ((lVar3 == lVar4) && ((_Bottom & 1U) == 0)) {
+    _First[lVar3] = _First[_Bottom + -1];
+    lVar3 = _Bottom + -1;
   }
-  if (param_2 < lVar3) {
+  if (_Hole < lVar3) {
     do {
       lVar4 = lVar3 + -1 >> 1;
-      bVar2 = (*param_5)(param_1[lVar4],*param_4);
+      bVar2 = (*_Pred)(_First[lVar4],*_Val);
       if (!bVar2) goto LAB_1418662e8;
-      param_1[lVar3] = param_1[lVar4];
+      _First[lVar3] = _First[lVar4];
       lVar3 = lVar4;
-    } while (param_2 < lVar4);
-    param_1[lVar4] = *param_4;
+    } while (_Hole < lVar4);
+    _First[lVar4] = *_Val;
   }
   else {
 LAB_1418662e8:
-    param_1[lVar3] = *param_4;
+    _First[lVar3] = *_Val;
   }
   return;
 }
@@ -4027,17 +4030,17 @@ LAB_1418662e8:
 
 // 141867D10  Dvar_Deregister  (universal/dvar.cpp:3003)
 
-dvar_t * __cdecl Dvar_Deregister(dvar_t *param_1)
+dvar_t * __cdecl Dvar_Deregister(dvar_t *dvar)
 
 {
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xbbc,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (PERMANENT < param_1->level) {
+  if (PERMANENT < dvar->level) {
     Sys_LockWrite(&g_dvarCritSect);
-    Dvar_Deregister_Internal(param_1);
+    Dvar_Deregister_Internal(dvar);
     Sys_UnlockWrite(&g_dvarCritSect);
   }
   return (dvar_t *)0x0;
@@ -4076,7 +4079,7 @@ void __cdecl Dvar_DeregisterGamemodeDvars(void)
 
 // 141877AD0  Dvar_UpdateValue  (universal/dvar.cpp:3059)
 
-void __cdecl Dvar_UpdateValue(dvar_t *param_1,DvarValue *param_2)
+void __cdecl Dvar_UpdateValue(dvar_t *dvar,DvarValue *value)
 
 {
   undefined4 uVar1;
@@ -4084,93 +4087,93 @@ void __cdecl Dvar_UpdateValue(dvar_t *param_1,DvarValue *param_2)
   undefined4 uVar3;
   undefined4 uVar4;
   uchar uVar5;
-  char *pcVar6;
-  char *pcVar7;
-  long64 lVar8;
-  undefined8 uVar9;
-  bool bVar10;
+  char *str;
+  char *str_00;
+  long64 lVar6;
+  undefined8 uVar7;
+  bool bVar8;
   DvarValue local_28;
   
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xbf8,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  uVar5 = param_1->type;
+  uVar5 = dvar->type;
   if (uVar5 == '\x02') {
-    iVar2 = param_2->integer;
-    uVar3 = *(undefined4 *)(param_2->color + 4);
-    (param_1->current).integer = iVar2;
-    *(undefined4 *)((longlong)&param_1->current + 4) = uVar3;
-    (param_1->latched).integer = iVar2;
-    *(undefined4 *)((longlong)&param_1->latched + 4) = uVar3;
+    iVar2 = value->integer;
+    uVar3 = *(undefined4 *)(value->color + 4);
+    (dvar->current).integer = iVar2;
+    *(undefined4 *)((longlong)&dvar->current + 4) = uVar3;
+    (dvar->latched).integer = iVar2;
+    *(undefined4 *)((longlong)&dvar->latched + 4) = uVar3;
     return;
   }
   if (uVar5 != '\x03') {
     if (uVar5 == '\x04') {
-      iVar2 = param_2->integer;
-      uVar3 = *(undefined4 *)(param_2->color + 4);
-      uVar4 = *(undefined4 *)(param_2->color + 8);
-      uVar1 = *(undefined4 *)(param_2->color + 0xc);
-      (param_1->current).integer = iVar2;
-      *(undefined4 *)((longlong)&param_1->current + 4) = uVar3;
-      *(undefined4 *)((longlong)&param_1->current + 8) = uVar4;
-      *(undefined4 *)((longlong)&param_1->current + 0xc) = uVar1;
-      (param_1->latched).integer = iVar2;
-      *(undefined4 *)((longlong)&param_1->latched + 4) = uVar3;
-      *(undefined4 *)((longlong)&param_1->latched + 8) = uVar4;
-      *(undefined4 *)((longlong)&param_1->latched + 0xc) = uVar1;
+      iVar2 = value->integer;
+      uVar3 = *(undefined4 *)(value->color + 4);
+      uVar4 = *(undefined4 *)(value->color + 8);
+      uVar1 = *(undefined4 *)(value->color + 0xc);
+      (dvar->current).integer = iVar2;
+      *(undefined4 *)((longlong)&dvar->current + 4) = uVar3;
+      *(undefined4 *)((longlong)&dvar->current + 8) = uVar4;
+      *(undefined4 *)((longlong)&dvar->current + 0xc) = uVar1;
+      (dvar->latched).integer = iVar2;
+      *(undefined4 *)((longlong)&dvar->latched + 4) = uVar3;
+      *(undefined4 *)((longlong)&dvar->latched + 8) = uVar4;
+      *(undefined4 *)((longlong)&dvar->latched + 0xc) = uVar1;
       return;
     }
     if (uVar5 == '\t') {
-      pcVar6 = (param_1->current).string;
-      if (param_2->string == pcVar6) {
+      str = (dvar->current).string;
+      if (value->string == str) {
         return;
       }
-      if (((pcVar6 == (char *)0x0) || (pcVar6 == (char *)(param_1->latched).integer64)) ||
-         (pcVar6 == (char *)(param_1->reset).integer64)) {
-        bVar10 = false;
+      if (((str == (char *)0x0) || (str == (char *)(dvar->latched).integer64)) ||
+         (str == (char *)(dvar->reset).integer64)) {
+        bVar8 = false;
       }
       else {
-        bVar10 = true;
+        bVar8 = true;
       }
-      Dvar_AssignCurrentStringValue(param_1,&local_28,param_2->string);
-      pcVar7 = (param_1->latched).string;
-      (param_1->current).integer64 = local_28.integer64;
-      if (((pcVar7 != (char *)0x0) && (pcVar7 != local_28._0_8_)) &&
-         ((pcVar7 != (char *)(param_1->reset).integer64 && (*pcVar7 != '\0')))) {
-        SL_AllocString_Free(pcVar7);
+      Dvar_AssignCurrentStringValue(dvar,&local_28,value->string);
+      str_00 = (dvar->latched).string;
+      (dvar->current).integer64 = local_28.integer64;
+      if (((str_00 != (char *)0x0) && (str_00 != local_28._0_8_)) &&
+         ((str_00 != (char *)(dvar->reset).integer64 && (*str_00 != '\0')))) {
+        SL_AllocString_Free(str_00);
       }
-      (param_1->latched).integer64 = 0;
-      Dvar_WeakCopyString((param_1->current).string,&param_1->latched);
-      if (!bVar10) {
+      (dvar->latched).integer64 = 0;
+      Dvar_WeakCopyString((dvar->current).string,&dvar->latched);
+      if (!bVar8) {
         return;
       }
-      if (*pcVar6 == '\0') {
+      if (*str == '\0') {
         return;
       }
-      SL_AllocString_Free(pcVar6);
+      SL_AllocString_Free(str);
       return;
     }
     if (uVar5 != '\v') {
-      lVar8 = param_2->integer64;
-      uVar9 = *(undefined8 *)(param_2->color + 8);
-      (param_1->current).integer64 = lVar8;
-      *(undefined8 *)((longlong)&param_1->current + 8) = uVar9;
-      (param_1->latched).integer64 = lVar8;
-      *(undefined8 *)((longlong)&param_1->latched + 8) = uVar9;
+      lVar6 = value->integer64;
+      uVar7 = *(undefined8 *)(value->color + 8);
+      (dvar->current).integer64 = lVar6;
+      *(undefined8 *)((longlong)&dvar->current + 8) = uVar7;
+      (dvar->latched).integer64 = lVar6;
+      *(undefined8 *)((longlong)&dvar->latched + 8) = uVar7;
       return;
     }
   }
-  iVar2 = param_2->integer;
-  uVar3 = *(undefined4 *)(param_2->color + 4);
-  uVar4 = *(undefined4 *)(param_2->color + 8);
-  (param_1->current).integer = iVar2;
-  *(undefined4 *)((longlong)&param_1->current + 4) = uVar3;
-  *(undefined4 *)((longlong)&param_1->current + 8) = uVar4;
-  (param_1->latched).integer = iVar2;
-  *(undefined4 *)((longlong)&param_1->latched + 4) = uVar3;
-  *(undefined4 *)((longlong)&param_1->latched + 8) = uVar4;
+  iVar2 = value->integer;
+  uVar3 = *(undefined4 *)(value->color + 4);
+  uVar4 = *(undefined4 *)(value->color + 8);
+  (dvar->current).integer = iVar2;
+  *(undefined4 *)((longlong)&dvar->current + 4) = uVar3;
+  *(undefined4 *)((longlong)&dvar->current + 8) = uVar4;
+  (dvar->latched).integer = iVar2;
+  *(undefined4 *)((longlong)&dvar->latched + 4) = uVar3;
+  *(undefined4 *)((longlong)&dvar->latched + 8) = uVar4;
   return;
 }
 
@@ -4181,8 +4184,8 @@ void __cdecl Dvar_UpdateValue(dvar_t *param_1,DvarValue *param_2)
 
 void __cdecl
 Dvar_MakeExplicitType
-          (dvar_t *param_1,char *param_2,uchar param_3,uint param_4,DvarValue *param_5,
-          DvarLimits *param_6)
+          (dvar_t *dvar,char *dvarName,uchar type,uint flags,DvarValue *resetValue,
+          DvarLimits *domain)
 
 {
   uint *puVar1;
@@ -4202,19 +4205,19 @@ Dvar_MakeExplicitType
   DvarLimits local_58;
   DvarValue DStack_48;
   
-  if (param_1->type != '\t') {
+  if (dvar->type != '\t') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xc2e,
                        ASSERT_TYPE_ASSERT,"( ( dvar->type == DVAR_TYPE_STRING ) )",
                        "( dvar->type ) = %i");
   }
-  param_1->type = param_3;
-  <Var2 = param_6->integer;
-  ppcVar3 = (param_6->enumeration).strings;
-  (param_1->domain).integer = <Var2;
-  (param_1->domain).enumeration.strings = ppcVar3;
-  if ((param_4 >> 0xd & 1) == 0) {
-    pcVar11 = (param_1->current).string;
+  dvar->type = type;
+  <Var2 = domain->integer;
+  ppcVar3 = (domain->enumeration).strings;
+  (dvar->domain).integer = <Var2;
+  (dvar->domain).enumeration.strings = ppcVar3;
+  if ((flags >> 0xd & 1) == 0) {
+    pcVar11 = (dvar->current).string;
     local_58.integer = <Var2;
     local_58.enumeration.strings = ppcVar3;
     if (pcVar11 == (char *)0x0) {
@@ -4222,7 +4225,7 @@ Dvar_MakeExplicitType
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x5cf,
                          ASSERT_TYPE_ASSERT,"(string)","%s");
     }
-    switch(param_3) {
+    switch(type) {
     case '\0':
       bVar5 = Dvar_StringToBool(pcVar11);
       local_78.enabled = bVar5;
@@ -4297,21 +4300,21 @@ Dvar_MakeExplicitType
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x602,
                          ASSERT_TYPE_SANITY,"","unhandled dvar type \'%i\'");
     }
-    local_58.integer = param_6->integer;
-    local_58.enumeration.strings = (param_6->enumeration).strings;
+    local_58.integer = domain->integer;
+    local_58.enumeration.strings = (domain->enumeration).strings;
     local_68.integer64 = local_78.integer64;
     local_68._8_8_ = local_78._8_8_;
-    local_78 = *param_5;
-    pDVar9 = Dvar_ClampValueToDomain(&DStack_48,param_3,&local_68,&local_78,&local_58);
-    param_3 = param_1->type;
+    local_78 = *resetValue;
+    pDVar9 = Dvar_ClampValueToDomain(&DStack_48,type,&local_68,&local_78,&local_58);
+    type = dvar->type;
     local_78.integer64 = (long64)pDVar9->string;
     local_78._8_8_ = *(undefined8 *)(pDVar9->color + 8);
   }
   else {
-    local_78.integer64 = (long64)param_5->string;
-    local_78._8_8_ = *(undefined8 *)(param_5->color + 8);
+    local_78.integer64 = (long64)resetValue->string;
+    local_78._8_8_ = *(undefined8 *)(resetValue->color + 8);
   }
-  if ((param_3 == '\t') && (local_78._0_8_ != (char *)0x0)) {
+  if ((type == '\t') && (local_78._0_8_ != (char *)0x0)) {
     bVar5 = true;
     if (*local_78.string == '\0') {
       pcVar11 = "";
@@ -4319,44 +4322,44 @@ Dvar_MakeExplicitType
       goto LAB_14186c1ad;
     }
     local_78.string = SL_AllocString_Copy(local_78.string);
-    param_3 = param_1->type;
+    type = dvar->type;
     bVar5 = true;
   }
   else {
     bVar5 = false;
   }
   pcVar11 = local_78.string;
-  if ((((param_3 != '\t') && (pcVar10 = (param_1->current).string, pcVar10 != (char *)0x0)) &&
-      (pcVar10 != (char *)(param_1->latched).integer64)) &&
-     ((pcVar10 != (char *)(param_1->reset).integer64 && (*pcVar10 != '\0')))) {
+  if ((((type != '\t') && (pcVar10 = (dvar->current).string, pcVar10 != (char *)0x0)) &&
+      (pcVar10 != (char *)(dvar->latched).integer64)) &&
+     ((pcVar10 != (char *)(dvar->reset).integer64 && (*pcVar10 != '\0')))) {
     SL_AllocString_Free(pcVar10);
   }
 LAB_14186c1ad:
-  pcVar10 = (param_1->latched).string;
-  (param_1->current).integer64 = 0;
-  if (((pcVar10 != (char *)0x0) && (pcVar10 != (char *)(param_1->reset).integer64)) &&
+  pcVar10 = (dvar->latched).string;
+  (dvar->current).integer64 = 0;
+  if (((pcVar10 != (char *)0x0) && (pcVar10 != (char *)(dvar->reset).integer64)) &&
      (*pcVar10 != '\0')) {
     SL_AllocString_Free(pcVar10);
   }
-  pcVar10 = (param_1->reset).string;
-  (param_1->latched).integer64 = 0;
-  if (((pcVar10 != (char *)0x0) && (pcVar10 != (char *)(param_1->current).integer64)) &&
+  pcVar10 = (dvar->reset).string;
+  (dvar->latched).integer64 = 0;
+  if (((pcVar10 != (char *)0x0) && (pcVar10 != (char *)(dvar->current).integer64)) &&
      (*pcVar10 != '\0')) {
     SL_AllocString_Free(pcVar10);
   }
-  local_68.integer64 = param_5->integer64;
-  local_68._8_8_ = *(undefined8 *)(param_5->color + 8);
-  (param_1->reset).integer64 = 0;
-  Dvar_UpdateResetValue(param_1,&local_68);
+  local_68.integer64 = resetValue->integer64;
+  local_68._8_8_ = *(undefined8 *)(resetValue->color + 8);
+  (dvar->reset).integer64 = 0;
+  Dvar_UpdateResetValue(dvar,&local_68);
   local_68.integer64 = local_78.integer64;
   local_68._8_8_ = local_78._8_8_;
-  Dvar_UpdateValue(param_1,&local_68);
-  if ((param_4 &
-      ~*(uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
-                0x41c)) == 0) {
+  Dvar_UpdateValue(dvar,&local_68);
+  if ((flags & ~*(uint *)(*(longlong *)
+                           ((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x41c
+                         )) == 0) {
     puVar1 = (uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8)
                      + 0x418);
-    *puVar1 = *puVar1 | param_4;
+    *puVar1 = *puVar1 | flags;
     if ((bVar5) && (*pcVar11 != '\0')) {
       SL_AllocString_Free(pcVar11);
     }
@@ -4372,8 +4375,7 @@ LAB_14186c1ad:
 
 void __cdecl
 Dvar_ReinterpretDvar
-          (dvar_t *param_1,char *param_2,uchar param_3,uint param_4,DvarValue *param_5,
-          DvarLimits *param_6)
+          (dvar_t *dvar,char *dvarName,uchar type,uint flags,DvarValue *value,DvarLimits *domain)
 
 {
   uint uVar1;
@@ -4384,61 +4386,61 @@ Dvar_ReinterpretDvar
   DvarValue local_48;
   DvarValue local_38 [2];
   
-  uVar1 = param_1->flags;
-  if (((uVar1 >> 8 & 1) != 0) && ((param_4 >> 8 & 1) == 0)) {
-    lVar4 = param_5->integer64;
-    uVar5 = *(undefined8 *)(param_5->color + 8);
-    if (((uVar1 >> 0xf & 1) != 0) && (((param_4 & 0x40) != 0 && ((uVar1 & 0x2804) == 0)))) {
-      local_48.integer64 = (long64)param_6->integer;
-      local_48._8_8_ = (param_6->enumeration).strings;
-      pDVar2 = Dvar_StringToValue(local_38,param_3,(DvarLimits *)&local_48,(param_1->reset).string);
+  uVar1 = dvar->flags;
+  if (((uVar1 >> 8 & 1) != 0) && ((flags >> 8 & 1) == 0)) {
+    lVar4 = value->integer64;
+    uVar5 = *(undefined8 *)(value->color + 8);
+    if (((uVar1 >> 0xf & 1) != 0) && (((flags & 0x40) != 0 && ((uVar1 & 0x2804) == 0)))) {
+      local_48.integer64 = (long64)domain->integer;
+      local_48._8_8_ = (domain->enumeration).strings;
+      pDVar2 = Dvar_StringToValue(local_38,type,(DvarLimits *)&local_48,(dvar->reset).string);
       lVar4 = pDVar2->integer64;
       uVar5 = *(undefined8 *)(pDVar2->color + 8);
-      uVar1 = param_1->flags;
+      uVar1 = dvar->flags;
     }
     if ((uVar1 >> 8 & 1) == 0) {
-      param_1->flags = uVar1 | 0x100;
-      if (*param_1->name == '\0') {
+      dvar->flags = uVar1 | 0x100;
+      if (*dvar->name == '\0') {
         pcVar3 = "";
       }
       else {
-        pcVar3 = SL_AllocString_Copy(param_1->name);
+        pcVar3 = SL_AllocString_Copy(dvar->name);
       }
-      param_1->name = pcVar3;
+      dvar->name = pcVar3;
     }
-    if (param_1->type != '\t') {
-      local_48.integer64 = (param_1->latched).integer64;
-      local_48._8_8_ = *(undefined8 *)((longlong)&param_1->latched + 8);
-      pcVar3 = Dvar_ValueToString(param_1,&local_48);
-      Dvar_CopyString(pcVar3,&param_1->current);
-      pcVar3 = (param_1->latched).string;
-      if ((((pcVar3 != (char *)0x0) && (pcVar3 != (char *)(param_1->current).integer64)) &&
-          (pcVar3 != (char *)(param_1->reset).integer64)) && (*pcVar3 != '\0')) {
+    if (dvar->type != '\t') {
+      local_48.integer64 = (dvar->latched).integer64;
+      local_48._8_8_ = *(undefined8 *)((longlong)&dvar->latched + 8);
+      pcVar3 = Dvar_ValueToString(dvar,&local_48);
+      Dvar_CopyString(pcVar3,&dvar->current);
+      pcVar3 = (dvar->latched).string;
+      if ((((pcVar3 != (char *)0x0) && (pcVar3 != (char *)(dvar->current).integer64)) &&
+          (pcVar3 != (char *)(dvar->reset).integer64)) && (*pcVar3 != '\0')) {
         SL_AllocString_Free(pcVar3);
       }
-      (param_1->latched).integer64 = 0;
-      Dvar_WeakCopyString((param_1->current).string,&param_1->latched);
-      pcVar3 = (param_1->reset).string;
-      if (((pcVar3 != (char *)0x0) && (pcVar3 != (char *)(param_1->current).integer64)) &&
-         ((pcVar3 != (char *)(param_1->latched).integer64 && (*pcVar3 != '\0')))) {
+      (dvar->latched).integer64 = 0;
+      Dvar_WeakCopyString((dvar->current).string,&dvar->latched);
+      pcVar3 = (dvar->reset).string;
+      if (((pcVar3 != (char *)0x0) && (pcVar3 != (char *)(dvar->current).integer64)) &&
+         ((pcVar3 != (char *)(dvar->latched).integer64 && (*pcVar3 != '\0')))) {
         SL_AllocString_Free(pcVar3);
       }
-      (param_1->reset).integer64 = 0;
-      pcVar3 = Dvar_DisplayableResetValue(param_1);
-      Dvar_AssignResetStringValue(param_1,&local_48,pcVar3);
-      (param_1->reset).integer64 = local_48.integer64;
-      param_1->type = '\t';
+      (dvar->reset).integer64 = 0;
+      pcVar3 = Dvar_DisplayableResetValue(dvar);
+      Dvar_AssignResetStringValue(dvar,&local_48,pcVar3);
+      (dvar->reset).integer64 = local_48.integer64;
+      dvar->type = '\t';
     }
-    if (*param_1->name != '\0') {
-      SL_AllocString_Free(param_1->name);
+    if (*dvar->name != '\0') {
+      SL_AllocString_Free(dvar->name);
     }
-    local_48.integer64 = (long64)param_6->integer;
-    local_48._8_8_ = (param_6->enumeration).strings;
-    param_1->flags = param_1->flags & 0xfff7feff;
-    param_1->name = param_2;
+    local_48.integer64 = (long64)domain->integer;
+    local_48._8_8_ = (domain->enumeration).strings;
+    dvar->flags = dvar->flags & 0xfff7feff;
+    dvar->name = dvarName;
     local_38[0]._0_8_ = lVar4;
     local_38[0]._8_8_ = uVar5;
-    Dvar_MakeExplicitType(param_1,param_2,param_3,param_4,local_38,(DvarLimits *)&local_48);
+    Dvar_MakeExplicitType(dvar,dvarName,type,flags,local_38,(DvarLimits *)&local_48);
   }
   return;
 }
@@ -4446,36 +4448,36 @@ Dvar_ReinterpretDvar
 
 // 14186C450  Dvar_MakeLatchedValueCurrent  (universal/dvar.cpp:3206)
 
-void __cdecl Dvar_MakeLatchedValueCurrent(dvar_t *param_1)
+void __cdecl Dvar_MakeLatchedValueCurrent(dvar_t *dvar)
 
 {
   DvarValue local_18;
   
-  local_18.integer64 = (param_1->latched).integer64;
-  local_18._8_8_ = *(undefined8 *)((longlong)&param_1->latched + 8);
-  Dvar_SetVariant(param_1,&local_18,DVAR_SOURCE_INTERNAL);
+  local_18.integer64 = (dvar->latched).integer64;
+  local_18._8_8_ = *(undefined8 *)((longlong)&dvar->latched + 8);
+  Dvar_SetVariant(dvar,&local_18,DVAR_SOURCE_INTERNAL);
   return;
 }
 
 
 // 141867A80  Dvar_ClearLatchedValue  (universal/dvar.cpp:3212)
 
-void __cdecl Dvar_ClearLatchedValue(dvar_t *param_1)
+void __cdecl Dvar_ClearLatchedValue(dvar_t *dvar)
 
 {
   int iVar1;
   DvarValue local_28;
   DvarValue local_18;
   
-  local_28.integer64 = (param_1->latched).integer64;
-  local_28._8_8_ = *(undefined8 *)((longlong)&param_1->latched + 8);
-  local_18.integer64 = (param_1->current).integer64;
-  local_18._8_8_ = *(undefined8 *)((longlong)&param_1->current + 8);
-  iVar1 = Dvar_ValuesEqual(param_1->type,&local_18,&local_28);
+  local_28.integer64 = (dvar->latched).integer64;
+  local_28._8_8_ = *(undefined8 *)((longlong)&dvar->latched + 8);
+  local_18.integer64 = (dvar->current).integer64;
+  local_18._8_8_ = *(undefined8 *)((longlong)&dvar->current + 8);
+  iVar1 = Dvar_ValuesEqual(dvar->type,&local_18,&local_28);
   if (iVar1 == 0) {
-    local_18.integer64 = (param_1->current).integer64;
-    local_18._8_8_ = *(undefined8 *)((longlong)&param_1->current + 8);
-    Dvar_SetLatchedValue(param_1,&local_18);
+    local_18.integer64 = (dvar->current).integer64;
+    local_18._8_8_ = *(undefined8 *)((longlong)&dvar->current + 8);
+    Dvar_SetLatchedValue(dvar,&local_18);
   }
   return;
 }
@@ -4484,8 +4486,8 @@ void __cdecl Dvar_ClearLatchedValue(dvar_t *param_1)
 // 141870AB0  Dvar_Reregister  (universal/dvar.cpp:3221)
 
 void __cdecl
-Dvar_Reregister(dvar_t *param_1,char *param_2,uchar param_3,uint param_4,DvarValue *param_5,
-               DvarLimits *param_6,DvarLevel param_7,char *param_8)
+Dvar_Reregister(dvar_t *dvar,char *dvarName,uchar type,uint flags,DvarValue *resetValue,
+               DvarLimits *domain,DvarLevel level,char *description)
 
 {
   DvarLevel DVar1;
@@ -4495,64 +4497,64 @@ Dvar_Reregister(dvar_t *param_1,char *param_2,uchar param_3,uint param_4,DvarVal
   DvarValue local_38;
   DvarValue local_28;
   
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xc9a,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (dvarName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xc9b,
                        ASSERT_TYPE_ASSERT,"(dvarName)","%s");
   }
-  if ((param_1->type != param_3) && ((param_1->flags & 0x100) == 0)) {
+  if ((dvar->type != type) && ((dvar->flags & 0x100) == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xc9c,
                        ASSERT_TYPE_ASSERT,"(dvar->type == type || (dvar->flags & (1 << 8)))",
                        "%s\n\t%s: %i != %i");
   }
-  uVar4 = param_1->flags;
-  if (((uVar4 ^ param_4) >> 8 & 1) != 0) {
-    local_38.integer64 = (long64)param_6->integer;
-    local_38._8_8_ = (param_6->enumeration).strings;
-    local_28.integer64 = param_5->integer64;
-    local_28._8_8_ = *(undefined8 *)(param_5->color + 8);
-    Dvar_ReinterpretDvar(param_1,param_2,param_3,param_4,&local_28,(DvarLimits *)&local_38);
-    uVar4 = param_1->flags;
+  uVar4 = dvar->flags;
+  if (((uVar4 ^ flags) >> 8 & 1) != 0) {
+    local_38.integer64 = (long64)domain->integer;
+    local_38._8_8_ = (domain->enumeration).strings;
+    local_28.integer64 = resetValue->integer64;
+    local_28._8_8_ = *(undefined8 *)(resetValue->color + 8);
+    Dvar_ReinterpretDvar(dvar,dvarName,type,flags,&local_28,(DvarLimits *)&local_38);
+    uVar4 = dvar->flags;
   }
-  if (((uVar4 ^ param_4) & 0x10) != 0) {
-    Dvar_DevGetUnobfuscatedName(param_1->name);
+  if (((uVar4 ^ flags) & 0x10) != 0) {
+    Dvar_DevGetUnobfuscatedName(dvar->name);
     Com_Error_impl(ERR_FATAL,(ObfuscateErrorText)0x144173ec0);
-    uVar4 = param_1->flags;
+    uVar4 = dvar->flags;
   }
-  if (((uVar4 >> 8 & 1) != 0) && (param_1->type != param_3)) {
-    if (param_1->type != '\t') {
-      Dvar_DevGetUnobfuscatedName(param_1->name);
+  if (((uVar4 >> 8 & 1) != 0) && (dvar->type != type)) {
+    if (dvar->type != '\t') {
+      Dvar_DevGetUnobfuscatedName(dvar->name);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xcd5,
                          ASSERT_TYPE_ASSERT,"(dvar->type == DVAR_TYPE_STRING)",
                          "%s\n\tdvar %s, type %i");
     }
-    local_28.integer64 = (long64)param_6->integer;
-    local_28._8_8_ = (param_6->enumeration).strings;
-    local_38.integer64 = param_5->integer64;
-    local_38._8_8_ = *(undefined8 *)(param_5->color + 8);
-    Dvar_MakeExplicitType(param_1,param_2,param_3,param_4,&local_38,(DvarLimits *)&local_28);
+    local_28.integer64 = (long64)domain->integer;
+    local_28._8_8_ = (domain->enumeration).strings;
+    local_38.integer64 = resetValue->integer64;
+    local_38._8_8_ = *(undefined8 *)(resetValue->color + 8);
+    Dvar_MakeExplicitType(dvar,dvarName,type,flags,&local_38,(DvarLimits *)&local_28);
   }
-  if (param_1->type == param_3) {
-    if ((param_1->flags & 0xc040) == 0) {
-      local_28.integer64 = param_5->integer64;
-      local_28._8_8_ = *(undefined8 *)(param_5->color + 8);
-      local_38.integer64 = (param_1->reset).integer64;
-      local_38._8_8_ = *(undefined8 *)((longlong)&param_1->reset + 8);
-      iVar3 = Dvar_ValuesEqual(param_3,&local_38,&local_28);
+  if (dvar->type == type) {
+    if ((dvar->flags & 0xc040) == 0) {
+      local_28.integer64 = resetValue->integer64;
+      local_28._8_8_ = *(undefined8 *)(resetValue->color + 8);
+      local_38.integer64 = (dvar->reset).integer64;
+      local_38._8_8_ = *(undefined8 *)((longlong)&dvar->reset + 8);
+      iVar3 = Dvar_ValuesEqual(type,&local_38,&local_28);
       if (iVar3 == 0) {
-        local_28.integer64 = param_5->integer64;
-        local_28._8_8_ = *(undefined8 *)(param_5->color + 8);
-        Dvar_ValueToString(param_1,&local_28);
-        local_28.integer64 = (param_1->reset).integer64;
-        local_28._8_8_ = *(undefined8 *)((longlong)&param_1->reset + 8);
-        Dvar_ValueToString(param_1,&local_28);
+        local_28.integer64 = resetValue->integer64;
+        local_28._8_8_ = *(undefined8 *)(resetValue->color + 8);
+        Dvar_ValueToString(dvar,&local_28);
+        local_28.integer64 = (dvar->reset).integer64;
+        local_28._8_8_ = *(undefined8 *)((longlong)&dvar->reset + 8);
+        Dvar_ValueToString(dvar,&local_28);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xcda,
                            ASSERT_TYPE_ASSERT,
@@ -4560,32 +4562,32 @@ Dvar_Reregister(dvar_t *param_1,char *param_2,uchar param_3,uint param_4,DvarVal
                            ,"%s\n\tdvar %s, %s != %s");
       }
     }
-    param_1->flags = param_1->flags | param_4;
-    DVar1 = param_1->level;
-    if (param_7 < param_1->level) {
-      DVar1 = param_7;
+    dvar->flags = dvar->flags | flags;
+    DVar1 = dvar->level;
+    if (level < dvar->level) {
+      DVar1 = level;
     }
-    param_1->level = DVar1;
-    if (param_8 != (char *)0x0) {
-      param_1->description = param_8;
+    dvar->level = DVar1;
+    if (description != (char *)0x0) {
+      dvar->description = description;
     }
-    if ((param_1->BbConstUsageFlags).initialized == false) {
-      local_28.integer64 = (param_1->current).integer64;
-      local_28._8_8_ = *(undefined8 *)((longlong)&param_1->current + 8);
-      local_38.integer64 = param_5->integer64;
-      local_38._8_8_ = *(undefined8 *)(param_5->color + 8);
-      iVar3 = Dvar_ValuesEqual(param_1->type,&local_38,&local_28);
-      if ((iVar3 == 0) && ((param_1->flags & 0x40000) != 0)) {
-        uVar2 = *(undefined8 *)(param_5->color + 8);
-        (param_1->BbConstUsageFlags).codeValue.integer64 = param_5->integer64;
-        *(undefined8 *)((longlong)&(param_1->BbConstUsageFlags).codeValue + 8) = uVar2;
-        (param_1->BbConstUsageFlags).initialized = true;
+    if ((dvar->BbConstUsageFlags).initialized == false) {
+      local_28.integer64 = (dvar->current).integer64;
+      local_28._8_8_ = *(undefined8 *)((longlong)&dvar->current + 8);
+      local_38.integer64 = resetValue->integer64;
+      local_38._8_8_ = *(undefined8 *)(resetValue->color + 8);
+      iVar3 = Dvar_ValuesEqual(dvar->type,&local_38,&local_28);
+      if ((iVar3 == 0) && ((dvar->flags & 0x40000) != 0)) {
+        uVar2 = *(undefined8 *)(resetValue->color + 8);
+        (dvar->BbConstUsageFlags).codeValue.integer64 = resetValue->integer64;
+        *(undefined8 *)((longlong)&(dvar->BbConstUsageFlags).codeValue + 8) = uVar2;
+        (dvar->BbConstUsageFlags).initialized = true;
       }
     }
-    if ((param_1->flags & 2) != 0) {
-      local_28.integer64 = (param_1->latched).integer64;
-      local_28._8_8_ = *(undefined8 *)((longlong)&param_1->latched + 8);
-      Dvar_SetVariant(param_1,&local_28,DVAR_SOURCE_INTERNAL);
+    if ((dvar->flags & 2) != 0) {
+      local_28.integer64 = (dvar->latched).integer64;
+      local_28._8_8_ = *(undefined8 *)((longlong)&dvar->latched + 8);
+      Dvar_SetVariant(dvar,&local_28,DVAR_SOURCE_INTERNAL);
     }
     return;
   }
@@ -4597,23 +4599,23 @@ Dvar_Reregister(dvar_t *param_1,char *param_2,uchar param_3,uint param_4,DvarVal
 
 // 141873F10  Dvar_SetName  (universal/dvar.cpp:3357)
 
-void __cdecl Dvar_SetName(dvar_t *param_1,char *param_2)
+void __cdecl Dvar_SetName(dvar_t *dvar,char *dvarName)
 
 {
   char cVar1;
   char *pcVar2;
   
-  if (((((param_1->flags & 0x100) != 0) && (pcVar2 = param_1->name, pcVar2 != (char *)0x0)) &&
+  if (((((dvar->flags & 0x100) != 0) && (pcVar2 = dvar->name, pcVar2 != (char *)0x0)) &&
       (cVar1 = *pcVar2, 0x19 < (byte)(cVar1 + 0x9fU))) && (0x19 < (byte)(cVar1 + 0xbfU))) {
     if (cVar1 != '\0') {
       SL_AllocString_Free(pcVar2);
     }
-    if (*param_2 == '\0') {
-      param_1->name = "";
+    if (*dvarName == '\0') {
+      dvar->name = "";
       return;
     }
-    pcVar2 = SL_AllocString_Copy(param_2);
-    param_1->name = pcVar2;
+    pcVar2 = SL_AllocString_Copy(dvarName);
+    dvar->name = pcVar2;
   }
   return;
 }
@@ -4621,18 +4623,18 @@ void __cdecl Dvar_SetName(dvar_t *param_1,char *param_2)
 
 // 141868160  Dvar_DevOverrideRegistrationLevel  (universal/dvar.cpp:3372)
 
-void __cdecl Dvar_DevOverrideRegistrationLevel(dvar_t *param_1)
+void __cdecl Dvar_DevOverrideRegistrationLevel(dvar_t *dvar)
 
 {
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xd2d,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (DEV_PERMANENT < param_1->level) {
-    Dvar_DevGetUnobfuscatedName(param_1->name);
+  if (DEV_PERMANENT < dvar->level) {
+    Dvar_DevGetUnobfuscatedName(dvar->name);
     Com_Printf(0x10,"Dvar \'%s\' is now developer-permanent.\n");
-    param_1->level = DEV_PERMANENT;
+    dvar->level = DEV_PERMANENT;
   }
   return;
 }
@@ -4641,8 +4643,8 @@ void __cdecl Dvar_DevOverrideRegistrationLevel(dvar_t *param_1)
 // 14186B5A0  Dvar_InitNew  (universal/dvar.cpp:3401)
 
 void __cdecl
-Dvar_InitNew(dvar_t *param_1,char *param_2,uint param_3,uchar param_4,uint param_5,
-            DvarValue *param_6,DvarLimits *param_7,DvarLevel param_8,char *param_9)
+Dvar_InitNew(dvar_t *dvar,char *dvarName,uint checksum,uchar type,uint flags,DvarValue *value,
+            DvarLimits *domain,DvarLevel level,char *description)
 
 {
   undefined4 uVar1;
@@ -4654,88 +4656,88 @@ Dvar_InitNew(dvar_t *param_1,char *param_2,uint param_3,uchar param_4,uint param
   long64 lVar7;
   undefined8 uVar8;
   
-  memset(param_1,0,0x80);
-  param_1->level = param_8;
-  param_1->checksum = param_3;
-  param_1->type = param_4;
-  param_1->flags = param_5;
-  if ((param_5 >> 8 & 1) != 0) {
-    if (*param_2 == '\0') {
-      param_2 = "";
+  memset(dvar,0,0x80);
+  dvar->level = level;
+  dvar->checksum = checksum;
+  dvar->type = type;
+  dvar->flags = flags;
+  if ((flags >> 8 & 1) != 0) {
+    if (*dvarName == '\0') {
+      dvarName = "";
     }
     else {
-      param_2 = SL_AllocString_Copy(param_2);
+      dvarName = SL_AllocString_Copy(dvarName);
     }
   }
-  param_1->name = param_2;
-  if (param_4 == '\x02') {
-    iVar2 = param_6->integer;
-    uVar3 = *(undefined4 *)(param_6->color + 4);
-    (param_1->current).integer = iVar2;
-    *(undefined4 *)((longlong)&param_1->current + 4) = uVar3;
-    (param_1->latched).integer = iVar2;
-    *(undefined4 *)((longlong)&param_1->latched + 4) = uVar3;
-    (param_1->reset).integer = iVar2;
-    *(undefined4 *)((longlong)&param_1->reset + 4) = uVar3;
+  dvar->name = dvarName;
+  if (type == '\x02') {
+    iVar2 = value->integer;
+    uVar3 = *(undefined4 *)(value->color + 4);
+    (dvar->current).integer = iVar2;
+    *(undefined4 *)((longlong)&dvar->current + 4) = uVar3;
+    (dvar->latched).integer = iVar2;
+    *(undefined4 *)((longlong)&dvar->latched + 4) = uVar3;
+    (dvar->reset).integer = iVar2;
+    *(undefined4 *)((longlong)&dvar->reset + 4) = uVar3;
     goto LAB_14186b72c;
   }
-  if (param_4 != '\x03') {
-    if (param_4 == '\x04') {
-      iVar2 = param_6->integer;
-      uVar3 = *(undefined4 *)(param_6->color + 4);
-      uVar4 = *(undefined4 *)(param_6->color + 8);
-      uVar1 = *(undefined4 *)(param_6->color + 0xc);
-      (param_1->current).integer = iVar2;
-      *(undefined4 *)((longlong)&param_1->current + 4) = uVar3;
-      *(undefined4 *)((longlong)&param_1->current + 8) = uVar4;
-      *(undefined4 *)((longlong)&param_1->current + 0xc) = uVar1;
-      (param_1->latched).integer = iVar2;
-      *(undefined4 *)((longlong)&param_1->latched + 4) = uVar3;
-      *(undefined4 *)((longlong)&param_1->latched + 8) = uVar4;
-      *(undefined4 *)((longlong)&param_1->latched + 0xc) = uVar1;
-      (param_1->reset).integer = iVar2;
-      *(undefined4 *)((longlong)&param_1->reset + 4) = uVar3;
-      *(undefined4 *)((longlong)&param_1->reset + 8) = uVar4;
-      *(undefined4 *)((longlong)&param_1->reset + 0xc) = uVar1;
+  if (type != '\x03') {
+    if (type == '\x04') {
+      iVar2 = value->integer;
+      uVar3 = *(undefined4 *)(value->color + 4);
+      uVar4 = *(undefined4 *)(value->color + 8);
+      uVar1 = *(undefined4 *)(value->color + 0xc);
+      (dvar->current).integer = iVar2;
+      *(undefined4 *)((longlong)&dvar->current + 4) = uVar3;
+      *(undefined4 *)((longlong)&dvar->current + 8) = uVar4;
+      *(undefined4 *)((longlong)&dvar->current + 0xc) = uVar1;
+      (dvar->latched).integer = iVar2;
+      *(undefined4 *)((longlong)&dvar->latched + 4) = uVar3;
+      *(undefined4 *)((longlong)&dvar->latched + 8) = uVar4;
+      *(undefined4 *)((longlong)&dvar->latched + 0xc) = uVar1;
+      (dvar->reset).integer = iVar2;
+      *(undefined4 *)((longlong)&dvar->reset + 4) = uVar3;
+      *(undefined4 *)((longlong)&dvar->reset + 8) = uVar4;
+      *(undefined4 *)((longlong)&dvar->reset + 0xc) = uVar1;
       goto LAB_14186b72c;
     }
-    if (param_4 == '\t') {
-      Dvar_CopyString(param_6->string,&param_1->current);
-      Dvar_WeakCopyString((param_1->current).string,&param_1->latched);
-      Dvar_WeakCopyString((param_1->current).string,&param_1->reset);
+    if (type == '\t') {
+      Dvar_CopyString(value->string,&dvar->current);
+      Dvar_WeakCopyString((dvar->current).string,&dvar->latched);
+      Dvar_WeakCopyString((dvar->current).string,&dvar->reset);
       goto LAB_14186b72c;
     }
-    if (param_4 != '\v') {
-      lVar7 = param_6->integer64;
-      uVar8 = *(undefined8 *)(param_6->color + 8);
-      (param_1->current).integer64 = lVar7;
-      *(undefined8 *)((longlong)&param_1->current + 8) = uVar8;
-      (param_1->latched).integer64 = lVar7;
-      *(undefined8 *)((longlong)&param_1->latched + 8) = uVar8;
-      (param_1->reset).integer64 = lVar7;
-      *(undefined8 *)((longlong)&param_1->reset + 8) = uVar8;
+    if (type != '\v') {
+      lVar7 = value->integer64;
+      uVar8 = *(undefined8 *)(value->color + 8);
+      (dvar->current).integer64 = lVar7;
+      *(undefined8 *)((longlong)&dvar->current + 8) = uVar8;
+      (dvar->latched).integer64 = lVar7;
+      *(undefined8 *)((longlong)&dvar->latched + 8) = uVar8;
+      (dvar->reset).integer64 = lVar7;
+      *(undefined8 *)((longlong)&dvar->reset + 8) = uVar8;
       goto LAB_14186b72c;
     }
   }
-  iVar2 = param_6->integer;
-  uVar3 = *(undefined4 *)(param_6->color + 4);
-  uVar4 = *(undefined4 *)(param_6->color + 8);
-  (param_1->current).integer = iVar2;
-  *(undefined4 *)((longlong)&param_1->current + 4) = uVar3;
-  *(undefined4 *)((longlong)&param_1->current + 8) = uVar4;
-  (param_1->latched).integer = iVar2;
-  *(undefined4 *)((longlong)&param_1->latched + 4) = uVar3;
-  *(undefined4 *)((longlong)&param_1->latched + 8) = uVar4;
-  (param_1->reset).integer = iVar2;
-  *(undefined4 *)((longlong)&param_1->reset + 4) = uVar3;
-  *(undefined4 *)((longlong)&param_1->reset + 8) = uVar4;
+  iVar2 = value->integer;
+  uVar3 = *(undefined4 *)(value->color + 4);
+  uVar4 = *(undefined4 *)(value->color + 8);
+  (dvar->current).integer = iVar2;
+  *(undefined4 *)((longlong)&dvar->current + 4) = uVar3;
+  *(undefined4 *)((longlong)&dvar->current + 8) = uVar4;
+  (dvar->latched).integer = iVar2;
+  *(undefined4 *)((longlong)&dvar->latched + 4) = uVar3;
+  *(undefined4 *)((longlong)&dvar->latched + 8) = uVar4;
+  (dvar->reset).integer = iVar2;
+  *(undefined4 *)((longlong)&dvar->reset + 4) = uVar3;
+  *(undefined4 *)((longlong)&dvar->reset + 8) = uVar4;
 LAB_14186b72c:
-  param_1->modified = false;
-  <Var5 = param_7->integer;
-  ppcVar6 = (param_7->enumeration).strings;
-  param_1->description = param_9;
-  (param_1->domain).integer = <Var5;
-  (param_1->domain).enumeration.strings = ppcVar6;
+  dvar->modified = false;
+  <Var5 = domain->integer;
+  ppcVar6 = (domain->enumeration).strings;
+  dvar->description = description;
+  (dvar->domain).integer = <Var5;
+  (dvar->domain).enumeration.strings = ppcVar6;
   return;
 }
 
@@ -4750,8 +4752,8 @@ LAB_14186b72c:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 dvar_t * __cdecl
-Dvar_RegisterNew(char *param_1,uint param_2,uchar param_3,uint param_4,DvarValue *param_5,
-                DvarLimits *param_6,DvarLevel param_7,char *param_8)
+Dvar_RegisterNew(char *dvarName,uint checksum,uchar type,uint flags,DvarValue *value,
+                DvarLimits *domain,DvarLevel level,char *description)
 
 {
   dvar_t *pdVar1;
@@ -4765,17 +4767,17 @@ Dvar_RegisterNew(char *param_1,uint param_2,uchar param_3,uint param_4,DvarValue
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_138;
-  if (((param_4 & 0x40) != 0) && (!g_canRegisterSavedDvars)) {
+  if (((flags & 0x40) != 0) && (!g_canRegisterSavedDvars)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xd93,
                        ASSERT_TYPE_ASSERT,"( ( !(flags & (1 << 6)) || g_canRegisterSavedDvars ) )",
                        "( dvarName ) = %s");
   }
-  local_d8.integer64 = param_5->integer64;
-  local_d8._8_8_ = *(undefined8 *)(param_5->color + 8);
-  local_e8.integer = param_6->integer;
-  local_e8.enumeration.strings = (param_6->enumeration).strings;
-  Dvar_InitNew(&local_c8,param_1,param_2,param_3,param_4,&local_d8,&local_e8,param_7,param_8);
+  local_d8.integer64 = value->integer64;
+  local_d8._8_8_ = *(undefined8 *)(value->color + 8);
+  local_e8.integer = domain->integer;
+  local_e8.enumeration.strings = (domain->enumeration).strings;
+  Dvar_InitNew(&local_c8,dvarName,checksum,type,flags,&local_d8,&local_e8,level,description);
   Sys_LockWrite(&g_dvarCritSect);
   if (11999 < dvarCount) {
     Sys_UnlockWrite(&g_dvarCritSect);
@@ -4812,7 +4814,7 @@ Dvar_RegisterNew(char *param_1,uint param_2,uchar param_3,uint param_4,DvarValue
     ;
     *(undefined8 *)((longlong)&(pdVar1->BbConstUsageFlags).codeValue + 8) =
          local_c8.BbConstUsageFlags.codeValue._8_8_;
-    pdVar1->hashNext = dvarHashTable[(ulonglong)param_2 % 0x1979];
+    pdVar1->hashNext = dvarHashTable[(ulonglong)checksum % 0x1979];
     uVar4 = (longlong)((longlong)&pdVar1[-0x29f4e7f].current + 8) >> 7;
     if ((-1 < (longlong)uVar4) && (uVar4 < 0x10000)) {
       if (11999 < (ushort)uVar4) {
@@ -4822,11 +4824,11 @@ Dvar_RegisterNew(char *param_1,uint param_2,uchar param_3,uint param_4,DvarValue
                            "(unsigned)( dvarPoolIndex ) < (unsigned)( (6500 + 0 + 5500) )",
                            "dvarPoolIndex doesn\'t index DVAR_CAP\n\t%i not in [0, %i)");
       }
-      dvarHashTable[(ulonglong)param_2 % 0x1979] = (ushort)uVar4;
+      dvarHashTable[(ulonglong)checksum % 0x1979] = (ushort)uVar4;
       if ((((pdVar1->BbConstUsageFlags).initialized == false) && ((pdVar1->flags >> 8 & 1) == 0)) &&
          ((pdVar1->flags >> 0x12 & 1) != 0)) {
-        uVar2 = *(undefined8 *)(param_5->color + 8);
-        (pdVar1->BbConstUsageFlags).codeValue.integer64 = param_5->integer64;
+        uVar2 = *(undefined8 *)(value->color + 8);
+        (pdVar1->BbConstUsageFlags).codeValue.integer64 = value->integer64;
         *(undefined8 *)((longlong)&(pdVar1->BbConstUsageFlags).codeValue + 8) = uVar2;
         (pdVar1->BbConstUsageFlags).initialized = true;
       }
@@ -4849,162 +4851,162 @@ Dvar_RegisterNew(char *param_1,uint param_2,uchar param_3,uint param_4,DvarValue
 
 dvar_t * __cdecl
 Dvar_RegisterVariant
-          (char *param_1,uint param_2,uchar param_3,uint param_4,DvarValue *param_5,
-          DvarLimits *param_6,char *param_7)
+          (char *dvarName,uint checksum,uchar type,uint flags,DvarValue *value,DvarLimits *domain,
+          char *description)
 
 {
   uint *puVar1;
   char cVar2;
   int iVar3;
-  dvar_t *pdVar4;
+  dvar_t *dvar;
+  char *pcVar4;
   char *pcVar5;
-  char *pcVar6;
-  DvarLevel DVar7;
-  ulonglong uVar8;
-  longlong lVar9;
-  longlong lVar10;
+  DvarLevel level;
+  ulonglong uVar6;
+  longlong lVar7;
+  longlong lVar8;
   DvarValue local_48;
   DvarValue local_38;
   
-  if (((param_4 >> 8 & 1) == 0) && (iVar3 = CanKeepStringPointer(param_1), iVar3 == 0)) {
+  if (((flags >> 8 & 1) == 0) && (iVar3 = CanKeepStringPointer(dvarName), iVar3 == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xdd3,
                        ASSERT_TYPE_ASSERT,
                        "( ( (flags & (1 << 8)) || CanKeepStringPointer( dvarName ) ) )",
                        "( dvarName ) = %s");
   }
-  if ((param_4 & 0x3800) == 0x1000) {
+  if ((flags & 0x3800) == 0x1000) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xdd4,
                        ASSERT_TYPE_ASSERT,
                        "( ( !(flags & (1 << 12)) || (flags & ((1 << 11) | (1 << 13))) ) )",
                        "( dvarName ) = %s");
   }
-  uVar8 = (ulonglong)_tls_index;
-  if (((param_4 & 0x18) != 0) &&
-     (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar8 * 8) + 0x424) == 0)) {
+  uVar6 = (ulonglong)_tls_index;
+  if (((flags & 0x18) != 0) &&
+     (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar6 * 8) + 0x424) == 0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xddc,
                        ASSERT_TYPE_ASSERT,
                        "( ( !(flags & ((1 << 3) | (1 << 4))) || s_allowReplicationFlags ) )",
                        "( dvarName ) = %s");
   }
-  DVar7 = (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar8 * 8) + 0x420) == 0) +
+  level = (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar6 * 8) + 0x420) == 0) +
           PERMANENT;
-  pdVar4 = Dvar_FindMalleableVar(param_2);
-  if ((param_4 & ~*(uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar8 * 8) + 0x41c))
+  dvar = Dvar_FindMalleableVar(checksum);
+  if ((flags & ~*(uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar6 * 8) + 0x41c))
       != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xdf0,
                        ASSERT_TYPE_ASSERT,"( ( !(flags & ~dvar_allowedModifiedFlags) ) )",
                        "( dvarName ) = %s");
   }
-  puVar1 = (uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar8 * 8) + 0x418);
-  *puVar1 = *puVar1 | param_4;
-  pcVar5 = Dvar_DevGetObfuscatedName(param_1);
-  if (pdVar4 == (dvar_t *)0x0) {
-    local_48.integer64 = (long64)param_6->integer;
-    local_48._8_8_ = (param_6->enumeration).strings;
-    local_38.integer64 = param_5->integer64;
-    local_38._8_8_ = *(undefined8 *)(param_5->color + 8);
-    pdVar4 = Dvar_RegisterNew(pcVar5,param_2,param_3,param_4,&local_38,(DvarLimits *)&local_48,DVar7
-                              ,param_7);
+  puVar1 = (uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar6 * 8) + 0x418);
+  *puVar1 = *puVar1 | flags;
+  pcVar4 = Dvar_DevGetObfuscatedName(dvarName);
+  if (dvar == (dvar_t *)0x0) {
+    local_48.integer64 = (long64)domain->integer;
+    local_48._8_8_ = (domain->enumeration).strings;
+    local_38.integer64 = value->integer64;
+    local_38._8_8_ = *(undefined8 *)(value->color + 8);
+    dvar = Dvar_RegisterNew(pcVar4,checksum,type,flags,&local_38,(DvarLimits *)&local_48,level,
+                            description);
   }
   else {
-    local_38.integer64 = (long64)param_6->integer;
-    local_38._8_8_ = (param_6->enumeration).strings;
-    local_48.integer64 = param_5->integer64;
-    local_48._8_8_ = *(undefined8 *)(param_5->color + 8);
-    Dvar_Reregister(pdVar4,pcVar5,param_3,param_4,&local_48,(DvarLimits *)&local_38,DVar7,param_7);
-    if (((byte)(*param_1 + 0x9fU) < 0x1a) || ((byte)(*param_1 + 0xbfU) < 0x1a)) {
-      pcVar5 = pdVar4->name;
-      pcVar6 = Dvar_DevGetObfuscatedName(param_1);
-      if (pcVar6 == (char *)0x0) {
+    local_38.integer64 = (long64)domain->integer;
+    local_38._8_8_ = (domain->enumeration).strings;
+    local_48.integer64 = value->integer64;
+    local_48._8_8_ = *(undefined8 *)(value->color + 8);
+    Dvar_Reregister(dvar,pcVar4,type,flags,&local_48,(DvarLimits *)&local_38,level,description);
+    if (((byte)(*dvarName + 0x9fU) < 0x1a) || ((byte)(*dvarName + 0xbfU) < 0x1a)) {
+      pcVar4 = dvar->name;
+      pcVar5 = Dvar_DevGetObfuscatedName(dvarName);
+      if (pcVar5 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      if (pcVar5 == (char *)0x0) {
+      if (pcVar4 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                            ASSERT_TYPE_SANITY,"( s1 )","%s");
       }
-      lVar9 = (longlong)pcVar6 - (longlong)pcVar5;
-      lVar10 = 0x7fffffff;
+      lVar7 = (longlong)pcVar5 - (longlong)pcVar4;
+      lVar8 = 0x7fffffff;
       do {
-        pcVar6 = pcVar5 + lVar9;
-        cVar2 = *pcVar5;
-        pcVar5 = pcVar5 + 1;
-        if (lVar10 == 0) break;
-        if (*pcVar6 != cVar2) {
-          Dvar_DevGetUnobfuscatedName(pdVar4->name);
+        pcVar5 = pcVar4 + lVar7;
+        cVar2 = *pcVar4;
+        pcVar4 = pcVar4 + 1;
+        if (lVar8 == 0) break;
+        if (*pcVar5 != cVar2) {
+          Dvar_DevGetUnobfuscatedName(dvar->name);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xe03,
                              ASSERT_TYPE_ASSERT,
                              "(!I_isalpha(dvarName[0]) || !I_strcmp( Dvar_DevGetObfuscatedName( dvarName ), dvar->name ))"
                              ,"%s\n\tDvar %s appears to have a checksum collision with dvar %s");
         }
-        lVar10 = lVar10 + -1;
-      } while (*pcVar6 != '\0');
+        lVar8 = lVar8 + -1;
+      } while (*pcVar5 != '\0');
     }
-    pcVar5 = Dvar_DevGetObfuscatedName(param_1);
-    Dvar_SetName(pdVar4,pcVar5);
+    pcVar4 = Dvar_DevGetObfuscatedName(dvarName);
+    Dvar_SetName(dvar,pcVar4);
   }
-  return pdVar4;
+  return dvar;
 }
 
 
 // 14186C7F0  Dvar_RegisterBool  (universal/dvar.cpp:3604)
 
-dvar_t * __cdecl Dvar_RegisterBool(char *param_1,bool param_2,uint param_3,char *param_4)
+dvar_t * __cdecl Dvar_RegisterBool(char *dvarName,bool value,uint flags,char *description)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
+  uint checksum;
+  dvar_t *pdVar1;
   DvarLimits local_28;
   DvarValue local_18;
   
   local_18.unsignedInt64 =
-       CONCAT71((int7)((ulonglong)local_18._0_8_ >> 8),param_2) & 0xffffffff000000ff;
+       CONCAT71((int7)((ulonglong)local_18._0_8_ >> 8),value) & 0xffffffff000000ff;
   local_28.integer64.min = 0;
   local_28.enumeration.strings = (char **)0x0;
-  uVar1 = Dvar_GenerateChecksum(param_1);
-  pdVar2 = Dvar_RegisterVariant(param_1,uVar1,'\0',param_3,&local_18,&local_28,param_4);
-  return pdVar2;
+  checksum = Dvar_GenerateChecksum(dvarName);
+  pdVar1 = Dvar_RegisterVariant(dvarName,checksum,'\0',flags,&local_18,&local_28,description);
+  return pdVar1;
 }
 
 
 // 14186DB80  Dvar_RegisterSuperUserBool  (universal/dvar.cpp:3617)
 
-dvar_t * __cdecl Dvar_RegisterSuperUserBool(char *param_1,bool param_2,uint param_3,char *param_4)
+dvar_t * __cdecl Dvar_RegisterSuperUserBool(char *dvarName,bool value,uint flags,char *description)
 
 {
-  dvar_t *pdVar1;
+  dvar_t *dvar;
   
-  pdVar1 = Dvar_RegisterBool(param_1,param_2,param_3,param_4);
-  Dvar_DevOverrideRegistrationLevel(pdVar1);
-  return pdVar1;
+  dvar = Dvar_RegisterBool(dvarName,value,flags,description);
+  Dvar_DevOverrideRegistrationLevel(dvar);
+  return dvar;
 }
 
 
 // 14186D280  Dvar_RegisterInt  (universal/dvar.cpp:3628)
 
 dvar_t * __cdecl
-Dvar_RegisterInt(char *param_1,int param_2,int param_3,int param_4,uint param_5,char *param_6)
+Dvar_RegisterInt(char *dvarName,int value,int min,int max,uint flags,char *description)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
+  uint checksum;
+  dvar_t *pdVar1;
   DvarLimits local_28;
   DvarValue local_18;
   
-  if ((param_3 <= param_2) && (param_2 <= param_4)) {
-    local_18.integer = param_2;
-    local_28.integer.max = param_4;
-    local_28.enumeration.stringCount = param_3;
-    uVar1 = Dvar_GenerateChecksum(param_1);
-    pdVar2 = Dvar_RegisterVariant(param_1,uVar1,'\x05',param_5,&local_18,&local_28,param_6);
-    return pdVar2;
+  if ((min <= value) && (value <= max)) {
+    local_18.integer = value;
+    local_28.integer.max = max;
+    local_28.enumeration.stringCount = min;
+    checksum = Dvar_GenerateChecksum(dvarName);
+    pdVar1 = Dvar_RegisterVariant(dvarName,checksum,'\x05',flags,&local_18,&local_28,description);
+    return pdVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xe30,
@@ -5016,23 +5018,22 @@ Dvar_RegisterInt(char *param_1,int param_2,int param_3,int param_4,uint param_5,
 // 14186DD40  Dvar_RegisterSuperUserInt  (universal/dvar.cpp:3642)
 
 dvar_t * __cdecl
-Dvar_RegisterSuperUserInt
-          (char *param_1,int param_2,int param_3,int param_4,uint param_5,char *param_6)
+Dvar_RegisterSuperUserInt(char *dvarName,int value,int min,int max,uint flags,char *description)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
+  uint checksum;
+  dvar_t *dvar;
   DvarLimits local_28;
   DvarValue local_18;
   
-  if ((param_3 <= param_2) && (param_2 <= param_4)) {
-    local_18.integer = param_2;
-    local_28.integer.max = param_4;
-    local_28.enumeration.stringCount = param_3;
-    uVar1 = Dvar_GenerateChecksum(param_1);
-    pdVar2 = Dvar_RegisterVariant(param_1,uVar1,'\x05',param_5,&local_18,&local_28,param_6);
-    Dvar_DevOverrideRegistrationLevel(pdVar2);
-    return pdVar2;
+  if ((min <= value) && (value <= max)) {
+    local_18.integer = value;
+    local_28.integer.max = max;
+    local_28.enumeration.stringCount = min;
+    checksum = Dvar_GenerateChecksum(dvarName);
+    dvar = Dvar_RegisterVariant(dvarName,checksum,'\x05',flags,&local_18,&local_28,description);
+    Dvar_DevOverrideRegistrationLevel(dvar);
+    return dvar;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xe30,
@@ -5044,22 +5045,21 @@ Dvar_RegisterSuperUserInt
 // 14186D160  Dvar_RegisterInt64  (universal/dvar.cpp:3653)
 
 dvar_t * __cdecl
-Dvar_RegisterInt64(char *param_1,long64 param_2,long64 param_3,long64 param_4,uint param_5,
-                  char *param_6)
+Dvar_RegisterInt64(char *dvarName,long64 value,long64 min,long64 max,uint flags,char *description)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
+  uint checksum;
+  dvar_t *pdVar1;
   DvarLimits local_28;
   DvarValue local_18;
   
-  if ((param_3 <= param_2) && (param_2 <= param_4)) {
-    local_28.integer64.min = param_3;
-    local_28.integer64.max = param_4;
-    local_18.integer64 = param_2;
-    uVar1 = Dvar_GenerateChecksum(param_1);
-    pdVar2 = Dvar_RegisterVariant(param_1,uVar1,'\x06',param_5,&local_18,&local_28,param_6);
-    return pdVar2;
+  if ((min <= value) && (value <= max)) {
+    local_28.integer64.min = min;
+    local_28.integer64.max = max;
+    local_18.integer64 = value;
+    checksum = Dvar_GenerateChecksum(dvarName);
+    pdVar1 = Dvar_RegisterVariant(dvarName,checksum,'\x06',flags,&local_18,&local_28,description);
+    return pdVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xe49,
@@ -5071,22 +5071,22 @@ Dvar_RegisterInt64(char *param_1,long64 param_2,long64 param_3,long64 param_4,ui
 // 14186E1E0  Dvar_RegisterUInt64  (universal/dvar.cpp:3666)
 
 dvar_t * __cdecl
-Dvar_RegisterUInt64(char *param_1,ulong64 param_2,ulong64 param_3,ulong64 param_4,uint param_5,
-                   char *param_6)
+Dvar_RegisterUInt64(char *dvarName,ulong64 value,ulong64 min,ulong64 max,uint flags,
+                   char *description)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
+  uint checksum;
+  dvar_t *pdVar1;
   DvarLimits local_28;
   DvarValue local_18;
   
-  if ((param_3 <= param_2) && (param_2 <= param_4)) {
-    local_28.unsignedInt64.min = param_3;
-    local_28.unsignedInt64.max = param_4;
-    local_18.unsignedInt64 = param_2;
-    uVar1 = Dvar_GenerateChecksum(param_1);
-    pdVar2 = Dvar_RegisterVariant(param_1,uVar1,'\a',param_5,&local_18,&local_28,param_6);
-    return pdVar2;
+  if ((min <= value) && (value <= max)) {
+    local_28.unsignedInt64.min = min;
+    local_28.unsignedInt64.max = max;
+    local_18.unsignedInt64 = value;
+    checksum = Dvar_GenerateChecksum(dvarName);
+    pdVar1 = Dvar_RegisterVariant(dvarName,checksum,'\a',flags,&local_18,&local_28,description);
+    return pdVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xe56,
@@ -5098,23 +5098,22 @@ Dvar_RegisterUInt64(char *param_1,ulong64 param_2,ulong64 param_3,ulong64 param_
 // 14186CE60  Dvar_RegisterFloat  (universal/dvar.cpp:3679)
 
 dvar_t * __cdecl
-Dvar_RegisterFloat(char *param_1,float param_2,float param_3,float param_4,uint param_5,
-                  char *param_6)
+Dvar_RegisterFloat(char *dvarName,float value,float min,float max,uint flags,char *description)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
+  uint checksum;
+  dvar_t *pdVar1;
   DvarLimits local_58;
   DvarValue local_48 [4];
   
-  if ((param_3 <= param_2) && (param_2 <= param_4)) {
+  if ((min <= value) && (value <= max)) {
     local_58.value.devguiStep = 0.0;
-    local_58.value.min = param_3;
-    local_58.value.max = param_4;
-    local_48[0]._0_4_ = param_2;
-    uVar1 = Dvar_GenerateChecksum(param_1);
-    pdVar2 = Dvar_RegisterVariant(param_1,uVar1,'\x01',param_5,local_48,&local_58,param_6);
-    return pdVar2;
+    local_58.value.min = min;
+    local_58.value.max = max;
+    local_48[0]._0_4_ = value;
+    checksum = Dvar_GenerateChecksum(dvarName);
+    pdVar1 = Dvar_RegisterVariant(dvarName,checksum,'\x01',flags,local_48,&local_58,description);
+    return pdVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xe63,
@@ -5127,23 +5126,23 @@ Dvar_RegisterFloat(char *param_1,float param_2,float param_3,float param_4,uint 
 
 dvar_t * __cdecl
 Dvar_RegisterSuperUserFloat
-          (char *param_1,float param_2,float param_3,float param_4,uint param_5,char *param_6)
+          (char *dvarName,float value,float min,float max,uint flags,char *description)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
+  uint checksum;
+  dvar_t *dvar;
   DvarLimits local_58;
   DvarValue local_48 [4];
   
-  if ((param_3 <= param_2) && (param_2 <= param_4)) {
+  if ((min <= value) && (value <= max)) {
     local_58.value.devguiStep = 0.0;
-    local_58.value.min = param_3;
-    local_58.value.max = param_4;
-    local_48[0]._0_4_ = param_2;
-    uVar1 = Dvar_GenerateChecksum(param_1);
-    pdVar2 = Dvar_RegisterVariant(param_1,uVar1,'\x01',param_5,local_48,&local_58,param_6);
-    Dvar_DevOverrideRegistrationLevel(pdVar2);
-    return pdVar2;
+    local_58.value.min = min;
+    local_58.value.max = max;
+    local_48[0]._0_4_ = value;
+    checksum = Dvar_GenerateChecksum(dvarName);
+    dvar = Dvar_RegisterVariant(dvarName,checksum,'\x01',flags,local_48,&local_58,description);
+    Dvar_DevOverrideRegistrationLevel(dvar);
+    return dvar;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xe63,
@@ -5158,42 +5157,41 @@ Dvar_RegisterSuperUserFloat
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 dvar_t * __cdecl
-Dvar_RegisterVec2(char *param_1,float param_2,float param_3,float param_4,float param_5,uint param_6
-                 ,char *param_7)
+Dvar_RegisterVec2(char *dvarName,float x,float y,float min,float max,uint flags,char *description)
 
 {
   DvarValue DVar1;
-  uint uVar2;
-  dvar_t *pdVar3;
-  undefined1 auVar4 [16];
+  uint checksum;
+  dvar_t *pdVar2;
+  undefined1 auVar3 [16];
   undefined1 in_register_00001284 [60];
-  undefined1 auVar5 [64];
+  undefined1 auVar4 [64];
   undefined1 auStackY_c8 [32];
   DvarLimits local_88;
   DvarValue local_78;
   ulonglong local_68;
   
-  auVar5._4_60_ = in_register_00001284;
-  auVar5._0_4_ = param_3;
+  auVar4._4_60_ = in_register_00001284;
+  auVar4._0_4_ = y;
   local_68 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if ((param_2 < param_4) || (param_5 < param_2)) {
+  if ((x < min) || (max < x)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xe7f,
                        ASSERT_TYPE_ASSERT,"( min ) <= ( x ) && ( x ) <= ( max )",
                        "x not in [min, max]\n\t%g not in [%g, %g]");
   }
-  if ((param_4 <= param_3) && (param_3 <= param_5)) {
+  if ((min <= y) && (y <= max)) {
     local_88.value.devguiStep = 0.0;
-    auVar4._4_12_ = local_78._4_12_;
-    auVar4._0_4_ = param_2;
-    DVar1 = (DvarValue)vinsertps_avx(auVar4,auVar5._0_16_,0x10);
-    local_88.value.max = param_5;
+    auVar3._4_12_ = local_78._4_12_;
+    auVar3._0_4_ = x;
+    DVar1 = (DvarValue)vinsertps_avx(auVar3,auVar4._0_16_,0x10);
+    local_88.value.max = max;
     local_88.integer64.max._4_4_ = local_78._12_4_;
-    local_88.value.min = param_4;
+    local_88.value.min = min;
     local_78 = DVar1;
-    uVar2 = Dvar_GenerateChecksum(param_1);
-    pdVar3 = Dvar_RegisterVariant(param_1,uVar2,'\x02',param_6,&local_78,&local_88,param_7);
-    return pdVar3;
+    checksum = Dvar_GenerateChecksum(dvarName);
+    pdVar2 = Dvar_RegisterVariant(dvarName,checksum,'\x02',flags,&local_78,&local_88,description);
+    return pdVar2;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xe80,
@@ -5208,42 +5206,41 @@ Dvar_RegisterVec2(char *param_1,float param_2,float param_3,float param_4,float 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 dvar_t * __cdecl
-Dvar_RegisterVec2(char *param_1,vec2_t *param_2,float param_3,float param_4,uint param_5,
-                 char *param_6)
+Dvar_RegisterVec2(char *dvarName,vec2_t *value,float min,float max,uint flags,char *description)
 
 {
   float fVar1;
   float fVar2;
   DvarValue DVar3;
-  uint uVar4;
-  dvar_t *pdVar5;
-  undefined1 auVar6 [16];
+  uint checksum;
+  dvar_t *pdVar4;
+  undefined1 auVar5 [16];
   undefined1 auStackY_c8 [32];
   DvarLimits local_88;
   DvarValue local_78;
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_c8;
-  fVar1 = param_2->v[0];
-  fVar2 = param_2->v[1];
-  if ((fVar1 < param_3) || (param_4 < fVar1)) {
+  fVar1 = value->v[0];
+  fVar2 = value->v[1];
+  if ((fVar1 < min) || (max < fVar1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xe7f,
                        ASSERT_TYPE_ASSERT,"( min ) <= ( x ) && ( x ) <= ( max )",
                        "x not in [min, max]\n\t%g not in [%g, %g]");
   }
-  if ((param_3 <= fVar2) && (fVar2 <= param_4)) {
+  if ((min <= fVar2) && (fVar2 <= max)) {
     local_88.value.devguiStep = 0.0;
-    auVar6._4_12_ = local_78._4_12_;
-    auVar6._0_4_ = fVar1;
-    DVar3 = (DvarValue)vinsertps_avx(auVar6,ZEXT416((uint)fVar2),0x10);
+    auVar5._4_12_ = local_78._4_12_;
+    auVar5._0_4_ = fVar1;
+    DVar3 = (DvarValue)vinsertps_avx(auVar5,ZEXT416((uint)fVar2),0x10);
     local_88.integer64.max._4_4_ = local_78._12_4_;
-    local_88.value.min = param_3;
-    local_88.value.max = param_4;
+    local_88.value.min = min;
+    local_88.value.max = max;
     local_78 = DVar3;
-    uVar4 = Dvar_GenerateChecksum(param_1);
-    pdVar5 = Dvar_RegisterVariant(param_1,uVar4,'\x02',param_5,&local_78,&local_88,param_6);
-    return pdVar5;
+    checksum = Dvar_GenerateChecksum(dvarName);
+    pdVar4 = Dvar_RegisterVariant(dvarName,checksum,'\x02',flags,&local_78,&local_88,description);
+    return pdVar4;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xe80,
@@ -5258,48 +5255,48 @@ Dvar_RegisterVec2(char *param_1,vec2_t *param_2,float param_3,float param_4,uint
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 dvar_t * __cdecl
-Dvar_RegisterVec3(char *param_1,float param_2,float param_3,float param_4,float param_5,
-                 float param_6,uint param_7,char *param_8)
+Dvar_RegisterVec3(char *dvarName,float x,float y,float z,float min,float max,uint flags,
+                 char *description)
 
 {
   DvarValue DVar1;
   undefined1 auVar2 [16];
-  uint uVar3;
-  dvar_t *pdVar4;
-  undefined1 auVar5 [16];
+  uint checksum;
+  dvar_t *pdVar3;
+  undefined1 auVar4 [16];
   undefined1 in_register_00001284 [60];
-  undefined1 auVar6 [64];
+  undefined1 auVar5 [64];
   undefined1 in_register_000012c4 [12];
   undefined1 auStackY_d8 [32];
   DvarLimits local_98;
   DvarValue local_88;
   ulonglong local_78;
   
-  auVar6._4_60_ = in_register_00001284;
-  auVar6._0_4_ = param_3;
+  auVar5._4_60_ = in_register_00001284;
+  auVar5._0_4_ = y;
   local_78 = __security_cookie ^ (ulonglong)auStackY_d8;
   auVar2._4_12_ = in_register_000012c4;
-  auVar2._0_4_ = param_4;
-  if ((param_2 < param_5) || (param_6 < param_2)) {
+  auVar2._0_4_ = z;
+  if ((x < min) || (max < x)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xe97,
                        ASSERT_TYPE_ASSERT,"( min ) <= ( x ) && ( x ) <= ( max )",
                        "x not in [min, max]\n\t%g not in [%g, %g]");
   }
-  if ((param_5 <= param_3) && (param_3 <= param_6)) {
-    if ((param_5 <= param_4) && (param_4 <= param_6)) {
+  if ((min <= y) && (y <= max)) {
+    if ((min <= z) && (z <= max)) {
       local_98.value.devguiStep = 0.0;
-      auVar5._4_12_ = local_88._4_12_;
-      auVar5._0_4_ = param_2;
-      auVar5 = vinsertps_avx(auVar5,auVar6._0_16_,0x10);
-      DVar1 = (DvarValue)vinsertps_avx(auVar5,auVar2,0x20);
-      local_98.value.min = param_5;
-      local_98.value.max = param_6;
+      auVar4._4_12_ = local_88._4_12_;
+      auVar4._0_4_ = x;
+      auVar4 = vinsertps_avx(auVar4,auVar5._0_16_,0x10);
+      DVar1 = (DvarValue)vinsertps_avx(auVar4,auVar2,0x20);
+      local_98.value.min = min;
+      local_98.value.max = max;
       local_98.integer64.max._4_4_ = local_88._12_4_;
       local_88 = DVar1;
-      uVar3 = Dvar_GenerateChecksum(param_1);
-      pdVar4 = Dvar_RegisterVariant(param_1,uVar3,'\x03',param_7,&local_88,&local_98,param_8);
-      return pdVar4;
+      checksum = Dvar_GenerateChecksum(dvarName);
+      pdVar3 = Dvar_RegisterVariant(dvarName,checksum,'\x03',flags,&local_88,&local_98,description);
+      return pdVar3;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xe99,
@@ -5316,14 +5313,13 @@ Dvar_RegisterVec3(char *param_1,float param_2,float param_3,float param_4,float 
 // 14186EFE0  Dvar_RegisterVec3  (universal/dvar.cpp:3750)
 
 dvar_t * __cdecl
-Dvar_RegisterVec3(char *param_1,vec3_t *param_2,float param_3,float param_4,uint param_5,
-                 char *param_6)
+Dvar_RegisterVec3(char *dvarName,vec3_t *value,float min,float max,uint flags,char *description)
 
 {
   dvar_t *pdVar1;
   
-  pdVar1 = Dvar_RegisterVec3(param_1,param_2->v[0],param_2->v[1],param_2->v[2],param_3,param_4,
-                             param_5,param_6);
+  pdVar1 = Dvar_RegisterVec3(dvarName,value->v[0],value->v[1],value->v[2],min,max,flags,description)
+  ;
   return pdVar1;
 }
 
@@ -5332,15 +5328,14 @@ Dvar_RegisterVec3(char *param_1,vec3_t *param_2,float param_3,float param_4,uint
 
 dvar_t * __cdecl
 Dvar_RegisterSuperUserVec3
-          (char *param_1,float param_2,float param_3,float param_4,float param_5,float param_6,
-          uint param_7,char *param_8)
+          (char *dvarName,float x,float y,float z,float min,float max,uint flags,char *description)
 
 {
-  dvar_t *pdVar1;
+  dvar_t *dvar;
   
-  pdVar1 = Dvar_RegisterVec3(param_1,param_2,param_3,param_4,param_5,param_6,param_7,param_8);
-  Dvar_DevOverrideRegistrationLevel(pdVar1);
-  return pdVar1;
+  dvar = Dvar_RegisterVec3(dvarName,x,y,z,min,max,flags,description);
+  Dvar_DevOverrideRegistrationLevel(dvar);
+  return dvar;
 }
 
 
@@ -5351,16 +5346,15 @@ Dvar_RegisterSuperUserVec3
 
 dvar_t * __cdecl
 Dvar_RegisterVec3Color
-          (char *param_1,float param_2,float param_3,float param_4,float param_5,uint param_6,
-          char *param_7)
+          (char *dvarName,float x,float y,float z,float max,uint flags,char *description)
 
 {
   undefined1 auVar1 [16];
   DvarValue DVar2;
   undefined1 auVar3 [16];
-  uint uVar4;
-  dvar_t *pdVar5;
-  undefined1 auVar6 [16];
+  uint checksum;
+  dvar_t *pdVar4;
+  undefined1 auVar5 [16];
   undefined1 in_register_00001284 [12];
   undefined1 in_register_000012c4 [12];
   undefined1 auStackY_e8 [32];
@@ -5370,29 +5364,29 @@ Dvar_RegisterVec3Color
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_e8;
   auVar3._4_12_ = in_register_000012c4;
-  auVar3._0_4_ = param_4;
+  auVar3._0_4_ = z;
   auVar1._4_12_ = in_register_00001284;
-  auVar1._0_4_ = param_3;
-  if (param_5 <= 0.0) {
+  auVar1._0_4_ = y;
+  if (max <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xebc,
                        ASSERT_TYPE_ASSERT,"(max > 0.0f)","%s");
   }
-  if ((0.0 <= param_2) && (param_2 <= param_5)) {
-    if ((0.0 <= param_3) && (param_3 <= param_5)) {
-      if ((0.0 <= param_4) && (param_4 <= param_5)) {
-        auVar6._4_12_ = local_98._4_12_;
-        auVar6._0_4_ = param_2;
-        auVar1 = vinsertps_avx(auVar6,auVar1,0x10);
+  if ((0.0 <= x) && (x <= max)) {
+    if ((0.0 <= y) && (y <= max)) {
+      if ((0.0 <= z) && (z <= max)) {
+        auVar5._4_12_ = local_98._4_12_;
+        auVar5._0_4_ = x;
+        auVar1 = vinsertps_avx(auVar5,auVar1,0x10);
         DVar2 = (DvarValue)vinsertps_avx(auVar1,auVar3,0x20);
         local_a8.enumeration.stringCount = 0;
-        local_a8.value.max = param_5;
+        local_a8.value.max = max;
         local_a8.value.devguiStep = 0.0;
         local_a8.integer64.max._4_4_ = local_98._12_4_;
         local_98 = DVar2;
-        uVar4 = Dvar_GenerateChecksum(param_1);
-        pdVar5 = Dvar_RegisterVariant(param_1,uVar4,'\v',param_6,&local_98,&local_a8,param_7);
-        return pdVar5;
+        checksum = Dvar_GenerateChecksum(dvarName);
+        pdVar4 = Dvar_RegisterVariant(dvarName,checksum,'\v',flags,&local_98,&local_a8,description);
+        return pdVar4;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xebf,
@@ -5418,16 +5412,15 @@ Dvar_RegisterVec3Color
 
 dvar_t * __cdecl
 Dvar_RegisterSuperUserVec3Color
-          (char *param_1,float param_2,float param_3,float param_4,float param_5,uint param_6,
-          char *param_7)
+          (char *dvarName,float x,float y,float z,float max,uint flags,char *description)
 
 {
   undefined1 auVar1 [16];
   DvarValue DVar2;
   undefined1 auVar3 [16];
-  uint uVar4;
-  dvar_t *pdVar5;
-  undefined1 auVar6 [16];
+  uint checksum;
+  dvar_t *dvar;
+  undefined1 auVar4 [16];
   undefined1 in_register_00001284 [12];
   undefined1 in_register_000012c4 [12];
   undefined1 auStackY_e8 [32];
@@ -5437,30 +5430,30 @@ Dvar_RegisterSuperUserVec3Color
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_e8;
   auVar3._4_12_ = in_register_000012c4;
-  auVar3._0_4_ = param_4;
+  auVar3._0_4_ = z;
   auVar1._4_12_ = in_register_00001284;
-  auVar1._0_4_ = param_3;
-  if (param_5 <= 0.0) {
+  auVar1._0_4_ = y;
+  if (max <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xebc,
                        ASSERT_TYPE_ASSERT,"(max > 0.0f)","%s");
   }
-  if ((0.0 <= param_2) && (param_2 <= param_5)) {
-    if ((0.0 <= param_3) && (param_3 <= param_5)) {
-      if ((0.0 <= param_4) && (param_4 <= param_5)) {
-        auVar6._4_12_ = local_98._4_12_;
-        auVar6._0_4_ = param_2;
-        auVar1 = vinsertps_avx(auVar6,auVar1,0x10);
+  if ((0.0 <= x) && (x <= max)) {
+    if ((0.0 <= y) && (y <= max)) {
+      if ((0.0 <= z) && (z <= max)) {
+        auVar4._4_12_ = local_98._4_12_;
+        auVar4._0_4_ = x;
+        auVar1 = vinsertps_avx(auVar4,auVar1,0x10);
         DVar2 = (DvarValue)vinsertps_avx(auVar1,auVar3,0x20);
         local_a8.enumeration.stringCount = 0;
-        local_a8.value.max = param_5;
+        local_a8.value.max = max;
         local_a8.value.devguiStep = 0.0;
         local_a8.integer64.max._4_4_ = local_98._12_4_;
         local_98 = DVar2;
-        uVar4 = Dvar_GenerateChecksum(param_1);
-        pdVar5 = Dvar_RegisterVariant(param_1,uVar4,'\v',param_6,&local_98,&local_a8,param_7);
-        Dvar_DevOverrideRegistrationLevel(pdVar5);
-        return pdVar5;
+        checksum = Dvar_GenerateChecksum(dvarName);
+        dvar = Dvar_RegisterVariant(dvarName,checksum,'\v',flags,&local_98,&local_a8,description);
+        Dvar_DevOverrideRegistrationLevel(dvar);
+        return dvar;
       }
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xebf,
@@ -5485,62 +5478,62 @@ Dvar_RegisterSuperUserVec3Color
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 dvar_t * __cdecl
-Dvar_RegisterVec4(char *param_1,float param_2,float param_3,float param_4,float param_5,
-                 float param_6,float param_7,uint param_8,char *param_9)
+Dvar_RegisterVec4(char *dvarName,float x,float y,float z,float w,float min,float max,uint flags,
+                 char *description)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   DvarValue DVar3;
-  uint uVar4;
-  dvar_t *pdVar5;
+  uint checksum;
+  dvar_t *pdVar4;
   undefined1 in_register_00001244 [60];
-  undefined1 auVar6 [64];
+  undefined1 auVar5 [64];
   undefined1 in_register_00001284 [60];
-  undefined1 auVar7 [64];
+  undefined1 auVar6 [64];
   undefined1 in_register_000012c4 [12];
   undefined1 auStackY_e8 [32];
   DvarLimits local_a8;
   DvarValue local_98;
   ulonglong local_88;
   
-  auVar7._4_60_ = in_register_00001284;
-  auVar7._0_4_ = param_3;
-  auVar6._4_60_ = in_register_00001244;
-  auVar6._0_4_ = param_2;
+  auVar6._4_60_ = in_register_00001284;
+  auVar6._0_4_ = y;
+  auVar5._4_60_ = in_register_00001244;
+  auVar5._0_4_ = x;
   local_88 = __security_cookie ^ (ulonglong)auStackY_e8;
   auVar2._4_12_ = in_register_000012c4;
-  auVar2._0_4_ = param_4;
-  if ((param_2 < param_6) || (param_7 < param_2)) {
+  auVar2._0_4_ = z;
+  if ((x < min) || (max < x)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xedc,
                        ASSERT_TYPE_ASSERT,"( min ) <= ( x ) && ( x ) <= ( max )",
                        "x not in [min, max]\n\t%g not in [%g, %g]");
   }
-  if ((param_3 < param_6) || (param_7 < param_3)) {
+  if ((y < min) || (max < y)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xedd,
                        ASSERT_TYPE_ASSERT,"( min ) <= ( y ) && ( y ) <= ( max )",
                        "y not in [min, max]\n\t%g not in [%g, %g]");
   }
-  if ((param_4 < param_6) || (param_7 < param_4)) {
+  if ((z < min) || (max < z)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xede,
                        ASSERT_TYPE_ASSERT,"( min ) <= ( z ) && ( z ) <= ( max )",
                        "z not in [min, max]\n\t%g not in [%g, %g]");
   }
-  if ((param_6 <= param_5) && (param_5 <= param_7)) {
-    auVar1 = vinsertps_avx(auVar6._0_16_,auVar7._0_16_,0x10);
+  if ((min <= w) && (w <= max)) {
+    auVar1 = vinsertps_avx(auVar5._0_16_,auVar6._0_16_,0x10);
     auVar2 = vinsertps_avx(auVar1,auVar2,0x20);
-    DVar3 = (DvarValue)vinsertps_avx(auVar2,ZEXT416((uint)param_5),0x30);
-    local_a8.value.min = param_6;
-    local_a8.value.max = param_7;
+    DVar3 = (DvarValue)vinsertps_avx(auVar2,ZEXT416((uint)w),0x30);
+    local_a8.value.min = min;
+    local_a8.value.max = max;
     local_a8.value.devguiStep = 0.0;
     local_a8.integer64.max._4_4_ = local_98._12_4_;
     local_98 = DVar3;
-    uVar4 = Dvar_GenerateChecksum(param_1);
-    pdVar5 = Dvar_RegisterVariant(param_1,uVar4,'\x04',param_8,&local_98,&local_a8,param_9);
-    return pdVar5;
+    checksum = Dvar_GenerateChecksum(dvarName);
+    pdVar4 = Dvar_RegisterVariant(dvarName,checksum,'\x04',flags,&local_98,&local_a8,description);
+    return pdVar4;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xedf,
@@ -5552,14 +5545,13 @@ Dvar_RegisterVec4(char *param_1,float param_2,float param_3,float param_4,float 
 // 14186FB30  Dvar_RegisterVec4  (universal/dvar.cpp:3820)
 
 dvar_t * __cdecl
-Dvar_RegisterVec4(char *param_1,vec4_t *param_2,float param_3,float param_4,uint param_5,
-                 char *param_6)
+Dvar_RegisterVec4(char *dvarName,vec4_t *value,float min,float max,uint flags,char *description)
 
 {
   dvar_t *pdVar1;
   
-  pdVar1 = Dvar_RegisterVec4(param_1,param_2->v[0],param_2->v[1],param_2->v[2],param_2->v[3],param_3
-                             ,param_4,param_5,param_6);
+  pdVar1 = Dvar_RegisterVec4(dvarName,value->v[0],value->v[1],value->v[2],value->v[3],min,max,flags,
+                             description);
   return pdVar1;
 }
 
@@ -5567,23 +5559,23 @@ Dvar_RegisterVec4(char *param_1,vec4_t *param_2,float param_3,float param_4,uint
 // 14186CFE0  Dvar_RegisterFloat  (universal/dvar.cpp:3828)
 
 dvar_t * __cdecl
-Dvar_RegisterFloat(char *param_1,float param_2,float param_3,float param_4,float param_5,
-                  uint param_6,char *param_7)
+Dvar_RegisterFloat(char *dvarName,float value,float min,float max,float devguistep,uint flags,
+                  char *description)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
+  uint checksum;
+  dvar_t *pdVar1;
   DvarLimits local_58;
   DvarValue local_48 [4];
   
-  if ((param_3 <= param_2) && (param_2 <= param_4)) {
-    local_58.value.devguiStep = param_5;
-    local_58.value.min = param_3;
-    local_58.value.max = param_4;
-    local_48[0]._0_4_ = param_2;
-    uVar1 = Dvar_GenerateChecksum(param_1);
-    pdVar2 = Dvar_RegisterVariant(param_1,uVar1,'\x01',param_6,local_48,&local_58,param_7);
-    return pdVar2;
+  if ((min <= value) && (value <= max)) {
+    local_58.value.devguiStep = devguistep;
+    local_58.value.min = min;
+    local_58.value.max = max;
+    local_48[0]._0_4_ = value;
+    checksum = Dvar_GenerateChecksum(dvarName);
+    pdVar1 = Dvar_RegisterVariant(dvarName,checksum,'\x01',flags,local_48,&local_58,description);
+    return pdVar1;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xef8,
@@ -5598,42 +5590,42 @@ Dvar_RegisterFloat(char *param_1,float param_2,float param_3,float param_4,float
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 dvar_t * __cdecl
-Dvar_RegisterVec2(char *param_1,float param_2,float param_3,float param_4,float param_5,
-                 float param_6,uint param_7,char *param_8)
+Dvar_RegisterVec2(char *dvarName,float x,float y,float min,float max,float devguistep,uint flags,
+                 char *description)
 
 {
   DvarValue DVar1;
-  uint uVar2;
-  dvar_t *pdVar3;
-  undefined1 auVar4 [16];
+  uint checksum;
+  dvar_t *pdVar2;
+  undefined1 auVar3 [16];
   undefined1 in_register_00001284 [60];
-  undefined1 auVar5 [64];
+  undefined1 auVar4 [64];
   undefined1 auStackY_c8 [32];
   DvarLimits local_88;
   DvarValue local_78;
   ulonglong local_68;
   
-  auVar5._4_60_ = in_register_00001284;
-  auVar5._0_4_ = param_3;
+  auVar4._4_60_ = in_register_00001284;
+  auVar4._0_4_ = y;
   local_68 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if ((param_2 < param_4) || (param_5 < param_2)) {
+  if ((x < min) || (max < x)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf06,
                        ASSERT_TYPE_ASSERT,"( min ) <= ( x ) && ( x ) <= ( max )",
                        "x not in [min, max]\n\t%g not in [%g, %g]");
   }
-  if ((param_4 <= param_3) && (param_3 <= param_5)) {
-    local_88.value.devguiStep = param_6;
-    auVar4._4_12_ = local_78._4_12_;
-    auVar4._0_4_ = param_2;
-    DVar1 = (DvarValue)vinsertps_avx(auVar4,auVar5._0_16_,0x10);
-    local_88.value.max = param_5;
+  if ((min <= y) && (y <= max)) {
+    local_88.value.devguiStep = devguistep;
+    auVar3._4_12_ = local_78._4_12_;
+    auVar3._0_4_ = x;
+    DVar1 = (DvarValue)vinsertps_avx(auVar3,auVar4._0_16_,0x10);
+    local_88.value.max = max;
     local_88.integer64.max._4_4_ = local_78._12_4_;
-    local_88.value.min = param_4;
+    local_88.value.min = min;
     local_78 = DVar1;
-    uVar2 = Dvar_GenerateChecksum(param_1);
-    pdVar3 = Dvar_RegisterVariant(param_1,uVar2,'\x02',param_7,&local_78,&local_88,param_8);
-    return pdVar3;
+    checksum = Dvar_GenerateChecksum(dvarName);
+    pdVar2 = Dvar_RegisterVariant(dvarName,checksum,'\x02',flags,&local_78,&local_88,description);
+    return pdVar2;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf07,
@@ -5646,29 +5638,29 @@ Dvar_RegisterVec2(char *param_1,float param_2,float param_3,float param_4,float 
 
 void __cdecl
 std::_Med3_unchecked<dvar_t_*_*,bool_(__cdecl*)(dvar_t_const_*,dvar_t_const_*)>
-          (dvar_t **param_1,dvar_t **param_2,dvar_t **param_3,
-          _func___cdecl_bool_dvar_t_ptr_dvar_t_ptr *param_4)
+          (dvar_t **_First,dvar_t **_Mid,dvar_t **_Last,
+          _func___cdecl_bool_dvar_t_ptr_dvar_t_ptr *_Pred)
 
 {
   dvar_t *pdVar1;
   bool bVar2;
   
-  bVar2 = (*param_4)(*param_2,*param_1);
+  bVar2 = (*_Pred)(*_Mid,*_First);
   if (bVar2) {
-    pdVar1 = *param_2;
-    *param_2 = *param_1;
-    *param_1 = pdVar1;
+    pdVar1 = *_Mid;
+    *_Mid = *_First;
+    *_First = pdVar1;
   }
-  bVar2 = (*param_4)(*param_3,*param_2);
+  bVar2 = (*_Pred)(*_Last,*_Mid);
   if (bVar2) {
-    pdVar1 = *param_3;
-    *param_3 = *param_2;
-    *param_2 = pdVar1;
-    bVar2 = (*param_4)(pdVar1,*param_1);
+    pdVar1 = *_Last;
+    *_Last = *_Mid;
+    *_Mid = pdVar1;
+    bVar2 = (*_Pred)(pdVar1,*_First);
     if (bVar2) {
-      pdVar1 = *param_2;
-      *param_2 = *param_1;
-      *param_1 = pdVar1;
+      pdVar1 = *_Mid;
+      *_Mid = *_First;
+      *_First = pdVar1;
     }
   }
   return;
@@ -5681,42 +5673,42 @@ std::_Med3_unchecked<dvar_t_*_*,bool_(__cdecl*)(dvar_t_const_*,dvar_t_const_*)>
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 dvar_t * __cdecl
-Dvar_RegisterVec2(char *param_1,vec2_t *param_2,float param_3,float param_4,float param_5,
-                 uint param_6,char *param_7)
+Dvar_RegisterVec2(char *dvarName,vec2_t *value,float min,float max,float devguistep,uint flags,
+                 char *description)
 
 {
   float fVar1;
   float fVar2;
   DvarValue DVar3;
-  uint uVar4;
-  dvar_t *pdVar5;
-  undefined1 auVar6 [16];
+  uint checksum;
+  dvar_t *pdVar4;
+  undefined1 auVar5 [16];
   undefined1 auStackY_d8 [32];
   DvarLimits local_98;
   DvarValue local_88;
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_d8;
-  fVar1 = param_2->v[0];
-  fVar2 = param_2->v[1];
-  if ((fVar1 < param_3) || (param_4 < fVar1)) {
+  fVar1 = value->v[0];
+  fVar2 = value->v[1];
+  if ((fVar1 < min) || (max < fVar1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf06,
                        ASSERT_TYPE_ASSERT,"( min ) <= ( x ) && ( x ) <= ( max )",
                        "x not in [min, max]\n\t%g not in [%g, %g]");
   }
-  if ((param_3 <= fVar2) && (fVar2 <= param_4)) {
-    auVar6._4_12_ = local_88._4_12_;
-    auVar6._0_4_ = fVar1;
-    DVar3 = (DvarValue)vinsertps_avx(auVar6,ZEXT416((uint)fVar2),0x10);
-    local_98.value.devguiStep = param_5;
+  if ((min <= fVar2) && (fVar2 <= max)) {
+    auVar5._4_12_ = local_88._4_12_;
+    auVar5._0_4_ = fVar1;
+    DVar3 = (DvarValue)vinsertps_avx(auVar5,ZEXT416((uint)fVar2),0x10);
+    local_98.value.devguiStep = devguistep;
     local_98.integer64.max._4_4_ = local_88._12_4_;
-    local_98.value.min = param_3;
-    local_98.value.max = param_4;
+    local_98.value.min = min;
+    local_98.value.max = max;
     local_88 = DVar3;
-    uVar4 = Dvar_GenerateChecksum(param_1);
-    pdVar5 = Dvar_RegisterVariant(param_1,uVar4,'\x02',param_6,&local_88,&local_98,param_7);
-    return pdVar5;
+    checksum = Dvar_GenerateChecksum(dvarName);
+    pdVar4 = Dvar_RegisterVariant(dvarName,checksum,'\x02',flags,&local_88,&local_98,description);
+    return pdVar4;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf07,
@@ -5731,48 +5723,48 @@ Dvar_RegisterVec2(char *param_1,vec2_t *param_2,float param_3,float param_4,floa
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 dvar_t * __cdecl
-Dvar_RegisterVec3(char *param_1,float param_2,float param_3,float param_4,float param_5,
-                 float param_6,float param_7,uint param_8,char *param_9)
+Dvar_RegisterVec3(char *dvarName,float x,float y,float z,float min,float max,float devguistep,
+                 uint flags,char *description)
 
 {
   DvarValue DVar1;
   undefined1 auVar2 [16];
-  uint uVar3;
-  dvar_t *pdVar4;
-  undefined1 auVar5 [16];
+  uint checksum;
+  dvar_t *pdVar3;
+  undefined1 auVar4 [16];
   undefined1 in_register_00001284 [60];
-  undefined1 auVar6 [64];
+  undefined1 auVar5 [64];
   undefined1 in_register_000012c4 [12];
   undefined1 auStackY_d8 [32];
   DvarLimits local_98;
   DvarValue local_88;
   ulonglong local_78;
   
-  auVar6._4_60_ = in_register_00001284;
-  auVar6._0_4_ = param_3;
+  auVar5._4_60_ = in_register_00001284;
+  auVar5._0_4_ = y;
   local_78 = __security_cookie ^ (ulonglong)auStackY_d8;
   auVar2._4_12_ = in_register_000012c4;
-  auVar2._0_4_ = param_4;
-  if ((param_2 < param_5) || (param_6 < param_2)) {
+  auVar2._0_4_ = z;
+  if ((x < min) || (max < x)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf1c,
                        ASSERT_TYPE_ASSERT,"( min ) <= ( x ) && ( x ) <= ( max )",
                        "x not in [min, max]\n\t%g not in [%g, %g]");
   }
-  if ((param_5 <= param_3) && (param_3 <= param_6)) {
-    if ((param_5 <= param_4) && (param_4 <= param_6)) {
-      local_98.value.devguiStep = param_7;
-      auVar5._4_12_ = local_88._4_12_;
-      auVar5._0_4_ = param_2;
-      auVar5 = vinsertps_avx(auVar5,auVar6._0_16_,0x10);
-      DVar1 = (DvarValue)vinsertps_avx(auVar5,auVar2,0x20);
-      local_98.value.min = param_5;
-      local_98.value.max = param_6;
+  if ((min <= y) && (y <= max)) {
+    if ((min <= z) && (z <= max)) {
+      local_98.value.devguiStep = devguistep;
+      auVar4._4_12_ = local_88._4_12_;
+      auVar4._0_4_ = x;
+      auVar4 = vinsertps_avx(auVar4,auVar5._0_16_,0x10);
+      DVar1 = (DvarValue)vinsertps_avx(auVar4,auVar2,0x20);
+      local_98.value.min = min;
+      local_98.value.max = max;
       local_98.integer64.max._4_4_ = local_88._12_4_;
       local_88 = DVar1;
-      uVar3 = Dvar_GenerateChecksum(param_1);
-      pdVar4 = Dvar_RegisterVariant(param_1,uVar3,'\x03',param_8,&local_88,&local_98,param_9);
-      return pdVar4;
+      checksum = Dvar_GenerateChecksum(dvarName);
+      pdVar3 = Dvar_RegisterVariant(dvarName,checksum,'\x03',flags,&local_88,&local_98,description);
+      return pdVar3;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf1e,
@@ -5792,46 +5784,46 @@ Dvar_RegisterVec3(char *param_1,float param_2,float param_3,float param_4,float 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 dvar_t * __cdecl
-Dvar_RegisterVec3(char *param_1,vec3_t *param_2,float param_3,float param_4,float param_5,
-                 uint param_6,char *param_7)
+Dvar_RegisterVec3(char *dvarName,vec3_t *value,float min,float max,float devguistep,uint flags,
+                 char *description)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   DvarValue DVar4;
-  uint uVar5;
-  dvar_t *pdVar6;
-  undefined1 auVar7 [16];
+  uint checksum;
+  dvar_t *pdVar5;
+  undefined1 auVar6 [16];
   undefined1 auStackY_e8 [32];
   DvarLimits local_a8;
   DvarValue local_98;
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_e8;
-  fVar1 = param_2->v[0];
-  fVar2 = param_2->v[2];
-  fVar3 = param_2->v[1];
-  if ((fVar1 < param_3) || (param_4 < fVar1)) {
+  fVar1 = value->v[0];
+  fVar2 = value->v[2];
+  fVar3 = value->v[1];
+  if ((fVar1 < min) || (max < fVar1)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf1c,
                        ASSERT_TYPE_ASSERT,"( min ) <= ( x ) && ( x ) <= ( max )",
                        "x not in [min, max]\n\t%g not in [%g, %g]");
   }
-  if ((param_3 <= fVar3) && (fVar3 <= param_4)) {
-    if ((param_3 <= fVar2) && (fVar2 <= param_4)) {
-      auVar7._4_12_ = local_98._4_12_;
-      auVar7._0_4_ = fVar1;
-      auVar7 = vinsertps_avx(auVar7,ZEXT416((uint)fVar3),0x10);
-      DVar4 = (DvarValue)vinsertps_avx(auVar7,ZEXT416((uint)fVar2),0x20);
-      local_a8.value.devguiStep = param_5;
+  if ((min <= fVar3) && (fVar3 <= max)) {
+    if ((min <= fVar2) && (fVar2 <= max)) {
+      auVar6._4_12_ = local_98._4_12_;
+      auVar6._0_4_ = fVar1;
+      auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)fVar3),0x10);
+      DVar4 = (DvarValue)vinsertps_avx(auVar6,ZEXT416((uint)fVar2),0x20);
+      local_a8.value.devguiStep = devguistep;
       local_a8.integer64.max._4_4_ = local_98._12_4_;
-      local_a8.value.min = param_3;
-      local_a8.value.max = param_4;
+      local_a8.value.min = min;
+      local_a8.value.max = max;
       local_98 = DVar4;
-      uVar5 = Dvar_GenerateChecksum(param_1);
-      pdVar6 = Dvar_RegisterVariant(param_1,uVar5,'\x03',param_6,&local_98,&local_a8,param_7);
-      return pdVar6;
+      checksum = Dvar_GenerateChecksum(dvarName);
+      pdVar5 = Dvar_RegisterVariant(dvarName,checksum,'\x03',flags,&local_98,&local_a8,description);
+      return pdVar5;
     }
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf1e,
@@ -5851,62 +5843,62 @@ Dvar_RegisterVec3(char *param_1,vec3_t *param_2,float param_3,float param_4,floa
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 dvar_t * __cdecl
-Dvar_RegisterVec4(char *param_1,float param_2,float param_3,float param_4,float param_5,
-                 float param_6,float param_7,float param_8,uint param_9,char *param_10)
+Dvar_RegisterVec4(char *dvarName,float x,float y,float z,float w,float min,float max,
+                 float devguistep,uint flags,char *description)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   DvarValue DVar3;
-  uint uVar4;
-  dvar_t *pdVar5;
+  uint checksum;
+  dvar_t *pdVar4;
   undefined1 in_register_00001244 [60];
-  undefined1 auVar6 [64];
+  undefined1 auVar5 [64];
   undefined1 in_register_00001284 [60];
-  undefined1 auVar7 [64];
+  undefined1 auVar6 [64];
   undefined1 in_register_000012c4 [12];
   undefined1 auStackY_e8 [32];
   DvarLimits local_a8;
   DvarValue local_98;
   ulonglong local_88;
   
-  auVar7._4_60_ = in_register_00001284;
-  auVar7._0_4_ = param_3;
-  auVar6._4_60_ = in_register_00001244;
-  auVar6._0_4_ = param_2;
+  auVar6._4_60_ = in_register_00001284;
+  auVar6._0_4_ = y;
+  auVar5._4_60_ = in_register_00001244;
+  auVar5._0_4_ = x;
   local_88 = __security_cookie ^ (ulonglong)auStackY_e8;
   auVar2._4_12_ = in_register_000012c4;
-  auVar2._0_4_ = param_4;
-  if ((param_2 < param_6) || (param_7 < param_2)) {
+  auVar2._0_4_ = z;
+  if ((x < min) || (max < x)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf33,
                        ASSERT_TYPE_ASSERT,"( min ) <= ( x ) && ( x ) <= ( max )",
                        "x not in [min, max]\n\t%g not in [%g, %g]");
   }
-  if ((param_3 < param_6) || (param_7 < param_3)) {
+  if ((y < min) || (max < y)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf34,
                        ASSERT_TYPE_ASSERT,"( min ) <= ( y ) && ( y ) <= ( max )",
                        "y not in [min, max]\n\t%g not in [%g, %g]");
   }
-  if ((param_4 < param_6) || (param_7 < param_4)) {
+  if ((z < min) || (max < z)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf35,
                        ASSERT_TYPE_ASSERT,"( min ) <= ( z ) && ( z ) <= ( max )",
                        "z not in [min, max]\n\t%g not in [%g, %g]");
   }
-  if ((param_6 <= param_5) && (param_5 <= param_7)) {
-    auVar1 = vinsertps_avx(auVar6._0_16_,auVar7._0_16_,0x10);
+  if ((min <= w) && (w <= max)) {
+    auVar1 = vinsertps_avx(auVar5._0_16_,auVar6._0_16_,0x10);
     auVar2 = vinsertps_avx(auVar1,auVar2,0x20);
-    DVar3 = (DvarValue)vinsertps_avx(auVar2,ZEXT416((uint)param_5),0x30);
-    local_a8.value.min = param_6;
-    local_a8.value.max = param_7;
-    local_a8.value.devguiStep = param_8;
+    DVar3 = (DvarValue)vinsertps_avx(auVar2,ZEXT416((uint)w),0x30);
+    local_a8.value.min = min;
+    local_a8.value.max = max;
+    local_a8.value.devguiStep = devguistep;
     local_a8.integer64.max._4_4_ = local_98._12_4_;
     local_98 = DVar3;
-    uVar4 = Dvar_GenerateChecksum(param_1);
-    pdVar5 = Dvar_RegisterVariant(param_1,uVar4,'\x04',param_9,&local_98,&local_a8,param_10);
-    return pdVar5;
+    checksum = Dvar_GenerateChecksum(dvarName);
+    pdVar4 = Dvar_RegisterVariant(dvarName,checksum,'\x04',flags,&local_98,&local_a8,description);
+    return pdVar4;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf36,
@@ -5927,15 +5919,15 @@ std::_Partition_by_median_guess_unchecked<dvar_t_*_*,bool_(__cdecl*)(dvar_t_cons
   bool bVar2;
   longlong lVar3;
   dvar_t **ppdVar4;
+  dvar_t **_Mid;
   dvar_t **ppdVar5;
   dvar_t **ppdVar6;
   dvar_t **ppdVar7;
-  dvar_t **ppdVar8;
   
-  ppdVar5 = param_1 + ((longlong)param_2 - (longlong)param_1 >> 4);
+  _Mid = param_1 + ((longlong)param_2 - (longlong)param_1 >> 4);
   lVar3 = (longlong)param_2 + (-8 - (longlong)param_1) >> 3;
   if (lVar3 < 0x29) {
-    ppdVar8 = param_2 + -1;
+    ppdVar7 = param_2 + -1;
     ppdVar4 = param_1;
   }
   else {
@@ -5943,98 +5935,98 @@ std::_Partition_by_median_guess_unchecked<dvar_t_*_*,bool_(__cdecl*)(dvar_t_cons
     _Med3_unchecked<dvar_t_*_*,bool_(__cdecl*)(dvar_t_const_*,dvar_t_const_*)>
               (param_1,param_1 + lVar3,param_1 + lVar3 * 2,param_3);
     _Med3_unchecked<dvar_t_*_*,bool_(__cdecl*)(dvar_t_const_*,dvar_t_const_*)>
-              (ppdVar5 + -lVar3,ppdVar5,ppdVar5 + lVar3,param_3);
-    ppdVar8 = param_2 + (-1 - lVar3);
+              (_Mid + -lVar3,_Mid,_Mid + lVar3,param_3);
+    ppdVar7 = param_2 + (-1 - lVar3);
     _Med3_unchecked<dvar_t_*_*,bool_(__cdecl*)(dvar_t_const_*,dvar_t_const_*)>
-              (param_2 + lVar3 * -2 + -1,ppdVar8,param_2 + -1,param_3);
+              (param_2 + lVar3 * -2 + -1,ppdVar7,param_2 + -1,param_3);
     ppdVar4 = param_1 + lVar3;
   }
   _Med3_unchecked<dvar_t_*_*,bool_(__cdecl*)(dvar_t_const_*,dvar_t_const_*)>
-            (ppdVar4,ppdVar5,ppdVar8,param_3);
-  ppdVar8 = ppdVar5;
-  while (((param_1 < ppdVar8 && (bVar2 = (*param_3)(ppdVar8[-1],*ppdVar8), !bVar2)) &&
-         (bVar2 = (*param_3)(*ppdVar8,ppdVar8[-1]), !bVar2))) {
-    ppdVar8 = ppdVar8 + -1;
+            (ppdVar4,_Mid,ppdVar7,param_3);
+  ppdVar7 = _Mid;
+  while (((param_1 < ppdVar7 && (bVar2 = (*param_3)(ppdVar7[-1],*ppdVar7), !bVar2)) &&
+         (bVar2 = (*param_3)(*ppdVar7,ppdVar7[-1]), !bVar2))) {
+    ppdVar7 = ppdVar7 + -1;
   }
   do {
-    ppdVar5 = ppdVar5 + 1;
-    ppdVar4 = ppdVar5;
-    ppdVar6 = ppdVar8;
-    if ((param_2 <= ppdVar5) || (bVar2 = (*param_3)(*ppdVar5,*ppdVar8), bVar2)) break;
-    bVar2 = (*param_3)(*ppdVar8,*ppdVar5);
+    _Mid = _Mid + 1;
+    ppdVar4 = _Mid;
+    ppdVar5 = ppdVar7;
+    if ((param_2 <= _Mid) || (bVar2 = (*param_3)(*_Mid,*ppdVar7), bVar2)) break;
+    bVar2 = (*param_3)(*ppdVar7,*_Mid);
   } while (!bVar2);
 joined_r0x00014186607b:
   do {
-    ppdVar7 = ppdVar8;
-    if (param_2 <= ppdVar5) {
+    ppdVar6 = ppdVar7;
+    if (param_2 <= _Mid) {
 joined_r0x0001418660b6:
-      for (; param_1 < ppdVar8; ppdVar8 = ppdVar8 + -1) {
-        ppdVar7 = ppdVar7 + -1;
-        bVar2 = (*param_3)(*ppdVar7,*ppdVar6);
+      for (; param_1 < ppdVar7; ppdVar7 = ppdVar7 + -1) {
+        ppdVar6 = ppdVar6 + -1;
+        bVar2 = (*param_3)(*ppdVar6,*ppdVar5);
         if (!bVar2) {
-          bVar2 = (*param_3)(*ppdVar6,*ppdVar7);
+          bVar2 = (*param_3)(*ppdVar5,*ppdVar6);
           if (bVar2) break;
-          ppdVar6 = ppdVar6 + -1;
-          if (ppdVar6 != ppdVar7) {
-            pdVar1 = *ppdVar6;
-            *ppdVar6 = *ppdVar7;
-            *ppdVar7 = pdVar1;
+          ppdVar5 = ppdVar5 + -1;
+          if (ppdVar5 != ppdVar6) {
+            pdVar1 = *ppdVar5;
+            *ppdVar5 = *ppdVar6;
+            *ppdVar6 = pdVar1;
           }
         }
       }
-      if (ppdVar8 == param_1) {
-        if (ppdVar5 == param_2) {
-          __return_storage_ptr__->first = ppdVar6;
+      if (ppdVar7 == param_1) {
+        if (_Mid == param_2) {
+          __return_storage_ptr__->first = ppdVar5;
           __return_storage_ptr__->second = ppdVar4;
           return __return_storage_ptr__;
         }
-        if (ppdVar4 != ppdVar5) {
-          pdVar1 = *ppdVar6;
-          *ppdVar6 = *ppdVar4;
+        if (ppdVar4 != _Mid) {
+          pdVar1 = *ppdVar5;
+          *ppdVar5 = *ppdVar4;
           *ppdVar4 = pdVar1;
         }
-        pdVar1 = *ppdVar6;
-        *ppdVar6 = *ppdVar5;
-        *ppdVar5 = pdVar1;
-        ppdVar5 = ppdVar5 + 1;
+        pdVar1 = *ppdVar5;
+        *ppdVar5 = *_Mid;
+        *_Mid = pdVar1;
+        _Mid = _Mid + 1;
         ppdVar4 = ppdVar4 + 1;
-        ppdVar6 = ppdVar6 + 1;
+        ppdVar5 = ppdVar5 + 1;
       }
       else {
-        ppdVar8 = ppdVar8 + -1;
-        if (ppdVar5 == param_2) {
-          ppdVar6 = ppdVar6 + -1;
-          if (ppdVar8 != ppdVar6) {
-            pdVar1 = *ppdVar8;
-            *ppdVar8 = *ppdVar6;
-            *ppdVar6 = pdVar1;
+        ppdVar7 = ppdVar7 + -1;
+        if (_Mid == param_2) {
+          ppdVar5 = ppdVar5 + -1;
+          if (ppdVar7 != ppdVar5) {
+            pdVar1 = *ppdVar7;
+            *ppdVar7 = *ppdVar5;
+            *ppdVar5 = pdVar1;
           }
-          pdVar1 = *ppdVar6;
-          *ppdVar6 = ppdVar4[-1];
+          pdVar1 = *ppdVar5;
+          *ppdVar5 = ppdVar4[-1];
           ppdVar4[-1] = pdVar1;
           ppdVar4 = ppdVar4 + -1;
         }
         else {
-          pdVar1 = *ppdVar5;
-          *ppdVar5 = *ppdVar8;
-          ppdVar5 = ppdVar5 + 1;
-          *ppdVar8 = pdVar1;
+          pdVar1 = *_Mid;
+          *_Mid = *ppdVar7;
+          _Mid = _Mid + 1;
+          *ppdVar7 = pdVar1;
         }
       }
       goto joined_r0x00014186607b;
     }
-    bVar2 = (*param_3)(*ppdVar6,*ppdVar5);
+    bVar2 = (*param_3)(*ppdVar5,*_Mid);
     if (!bVar2) {
-      bVar2 = (*param_3)(*ppdVar5,*ppdVar6);
+      bVar2 = (*param_3)(*_Mid,*ppdVar5);
       if (bVar2) goto joined_r0x0001418660b6;
-      if (ppdVar4 != ppdVar5) {
+      if (ppdVar4 != _Mid) {
         pdVar1 = *ppdVar4;
-        *ppdVar4 = *ppdVar5;
-        *ppdVar5 = pdVar1;
+        *ppdVar4 = *_Mid;
+        *_Mid = pdVar1;
       }
       ppdVar4 = ppdVar4 + 1;
     }
-    ppdVar5 = ppdVar5 + 1;
+    _Mid = _Mid + 1;
   } while( true );
 }
 
@@ -6042,41 +6034,41 @@ joined_r0x0001418660b6:
 // 14186FB90  Dvar_RegisterVec4  (universal/dvar.cpp:3905)
 
 dvar_t * __cdecl
-Dvar_RegisterVec4(char *param_1,vec4_t *param_2,float param_3,float param_4,float param_5,
-                 uint param_6,char *param_7)
+Dvar_RegisterVec4(char *dvarName,vec4_t *value,float min,float max,float devguistep,uint flags,
+                 char *description)
 
 {
   dvar_t *pdVar1;
   
-  pdVar1 = Dvar_RegisterVec4(param_1,param_2->v[0],param_2->v[1],param_2->v[2],param_2->v[3],param_3
-                             ,param_4,param_5,param_6,param_7);
+  pdVar1 = Dvar_RegisterVec4(dvarName,value->v[0],value->v[1],value->v[2],value->v[3],min,max,
+                             devguistep,flags,description);
   return pdVar1;
 }
 
 
 // 14186D7A0  Dvar_RegisterString  (universal/dvar.cpp:3912)
 
-dvar_t * __cdecl Dvar_RegisterString(char *param_1,char *param_2,uint param_3,char *param_4)
+dvar_t * __cdecl Dvar_RegisterString(char *dvarName,char *value,uint flags,char *description)
 
 {
   int iVar1;
-  uint uVar2;
-  dvar_t *pdVar3;
+  uint checksum;
+  dvar_t *pdVar2;
   DvarLimits local_28;
   DvarValue local_18;
   
-  if (param_1 == (char *)0x0) {
+  if (dvarName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf4c,
                        ASSERT_TYPE_ASSERT,"(dvarName)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf4f,
                        ASSERT_TYPE_ASSERT,"","Dvar_RegisterString null value for \'%s\'\n");
   }
-  if ((param_3 >> 8 & 1) == 0) {
-    iVar1 = CanKeepStringPointer(param_2);
+  if ((flags >> 8 & 1) == 0) {
+    iVar1 = CanKeepStringPointer(value);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf52,
@@ -6087,37 +6079,38 @@ dvar_t * __cdecl Dvar_RegisterString(char *param_1,char *param_2,uint param_3,ch
   }
   local_28.integer64.min = 0;
   local_28.enumeration.strings = (char **)0x0;
-  local_18.string = param_2;
-  uVar2 = Dvar_GenerateChecksum(param_1);
-  pdVar3 = Dvar_RegisterVariant(param_1,uVar2,'\t',param_3,&local_18,&local_28,param_4);
-  return pdVar3;
+  local_18.string = value;
+  checksum = Dvar_GenerateChecksum(dvarName);
+  pdVar2 = Dvar_RegisterVariant(dvarName,checksum,'\t',flags,&local_18,&local_28,description);
+  return pdVar2;
 }
 
 
 // 14186D990  Dvar_RegisterStringChecksum  (universal/dvar.cpp:3931)
 
-dvar_t * __cdecl Dvar_RegisterStringChecksum(char *param_1,char *param_2,uint param_3,char *param_4)
+dvar_t * __cdecl
+Dvar_RegisterStringChecksum(char *dvarName,char *value,uint flags,char *description)
 
 {
   int iVar1;
-  uint uVar2;
-  dvar_t *pdVar3;
+  uint checksum;
+  dvar_t *pdVar2;
   DvarLimits local_28;
   DvarValue local_18;
   
-  if (param_1 == (char *)0x0) {
+  if (dvarName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf5f,
                        ASSERT_TYPE_ASSERT,"(dvarName)","%s");
   }
-  if (param_2 == (char *)0x0) {
+  if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf62,
                        ASSERT_TYPE_ASSERT,""," Dvar_RegisterStringChecksum null value for \'%s\'\n")
     ;
   }
-  if ((param_3 >> 8 & 1) == 0) {
-    iVar1 = CanKeepStringPointer(param_2);
+  if ((flags >> 8 & 1) == 0) {
+    iVar1 = CanKeepStringPointer(value);
     if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf65,
@@ -6128,10 +6121,10 @@ dvar_t * __cdecl Dvar_RegisterStringChecksum(char *param_1,char *param_2,uint pa
   }
   local_28.integer64.min = 0;
   local_28.enumeration.strings = (char **)0x0;
-  local_18.string = param_2;
-  uVar2 = atoi(param_1);
-  pdVar3 = Dvar_RegisterVariant(param_1,uVar2,'\t',param_3,&local_18,&local_28,param_4);
-  return pdVar3;
+  local_18.string = value;
+  checksum = atoi(dvarName);
+  pdVar2 = Dvar_RegisterVariant(dvarName,checksum,'\t',flags,&local_18,&local_28,description);
+  return pdVar2;
 }
 
 
@@ -6139,55 +6132,55 @@ dvar_t * __cdecl Dvar_RegisterStringChecksum(char *param_1,char *param_2,uint pa
 // global doNotOptimize register:00000088 HighGlobal ulong64 (8)
 
 dvar_t * __cdecl
-Dvar_RegisterEnum(char *param_1,char **param_2,int param_3,uint param_4,char *param_5)
+Dvar_RegisterEnum(char *dvarName,char **valueList,int defaultIndex,uint flags,char *description)
 
 {
   int iVar1;
-  uint uVar2;
-  ulonglong uVar3;
-  dvar_t *pdVar4;
+  uint checksum;
+  ulonglong uVar2;
+  dvar_t *pdVar3;
+  int iVar4;
   int iVar5;
-  int iVar6;
-  longlong lVar7;
+  longlong lVar6;
   DvarLimits local_28;
   DvarValue local_18;
   
-  if (param_1 == (char *)0x0) {
+  if (dvarName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf72,
                        ASSERT_TYPE_ASSERT,"(dvarName)","%s");
   }
-  if (param_2 != (char **)0x0) {
+  if (valueList != (char **)0x0) {
+    iVar4 = 0;
+    local_18.integer = defaultIndex;
     iVar5 = 0;
-    local_18.integer = param_3;
-    iVar6 = 0;
     iVar1 = local_28.integer.max;
     local_28.unsignedInt64.min = local_28.unsignedInt64.min & 0xffffffff00000000;
-    if (*param_2 != (char *)0x0) {
+    if (*valueList != (char *)0x0) {
       do {
-        uVar3 = 0xffffffffffffffff;
+        uVar2 = 0xffffffffffffffff;
         do {
-          uVar3 = uVar3 + 1;
-        } while (param_2[iVar5][uVar3] != '\0');
-        iVar6 = iVar5 + 1;
-        doNotOptimize = doNotOptimize + (uVar3 & 0xffffffff);
-        lVar7 = (longlong)iVar5;
-        iVar5 = iVar6;
-      } while (param_2[lVar7 + 1] != (char *)0x0);
+          uVar2 = uVar2 + 1;
+        } while (valueList[iVar4][uVar2] != '\0');
+        iVar5 = iVar4 + 1;
+        doNotOptimize = doNotOptimize + (uVar2 & 0xffffffff);
+        lVar6 = (longlong)iVar4;
+        iVar4 = iVar5;
+      } while (valueList[lVar6 + 1] != (char *)0x0);
       local_28._4_4_ = iVar1;
-      local_28._0_4_ = iVar6;
+      local_28._0_4_ = iVar5;
     }
-    local_28.enumeration.strings = param_2;
-    if (((param_3 < 0) || (iVar6 <= param_3)) && (param_3 != 0)) {
+    local_28.enumeration.strings = valueList;
+    if (((defaultIndex < 0) || (iVar5 <= defaultIndex)) && (defaultIndex != 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf81,
                          ASSERT_TYPE_ASSERT,
                          "( ( defaultIndex >= 0 && defaultIndex < dvarDomain.enumeration.stringCount || defaultIndex == 0 ) )"
                          ,"( dvarName ) = %s");
     }
-    uVar2 = Dvar_GenerateChecksum(param_1);
-    pdVar4 = Dvar_RegisterVariant(param_1,uVar2,'\b',param_4,&local_18,&local_28,param_5);
-    return pdVar4;
+    checksum = Dvar_GenerateChecksum(dvarName);
+    pdVar3 = Dvar_RegisterVariant(dvarName,checksum,'\b',flags,&local_18,&local_28,description);
+    return pdVar3;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf73,
@@ -6198,94 +6191,93 @@ Dvar_RegisterEnum(char *param_1,char **param_2,int param_3,uint param_4,char *pa
 // 14186C8A0  Dvar_RegisterColor  (universal/dvar.cpp:3975)
 
 dvar_t * __cdecl
-Dvar_RegisterColor(char *param_1,float param_2,float param_3,float param_4,float param_5,
-                  uint param_6,char *param_7)
+Dvar_RegisterColor(char *dvarName,float r,float g,float b,float a,uint flags,char *description)
 
 {
   undefined1 auVar1 [16];
   undefined1 auVar2 [16];
   undefined8 uVar3;
-  uint uVar4;
-  dvar_t *pdVar5;
+  uint checksum;
+  dvar_t *pdVar4;
   undefined1 in_register_00001244 [60];
-  undefined1 auVar6 [64];
+  undefined1 auVar5 [64];
   undefined1 in_register_00001284 [60];
-  undefined1 auVar7 [64];
+  undefined1 auVar6 [64];
   undefined1 in_register_000012c4 [60];
-  undefined1 auVar8 [64];
+  undefined1 auVar7 [64];
+  undefined1 auVar8 [16];
   undefined1 auVar9 [16];
   undefined1 auVar10 [16];
-  undefined1 auVar11 [16];
   DvarValue local_78;
   DvarLimits local_68 [6];
   
   uVar3 = local_78.integer64;
-  auVar8._4_60_ = in_register_000012c4;
-  auVar8._0_4_ = param_4;
-  auVar7._4_60_ = in_register_00001284;
-  auVar7._0_4_ = param_3;
-  auVar6._4_60_ = in_register_00001244;
-  auVar6._0_4_ = param_2;
-  auVar9 = SUB6416(ZEXT464(0x3f800000),0);
-  auVar1 = vminss_avx(auVar6._0_16_,auVar9);
+  auVar7._4_60_ = in_register_000012c4;
+  auVar7._0_4_ = b;
+  auVar6._4_60_ = in_register_00001284;
+  auVar6._0_4_ = g;
+  auVar5._4_60_ = in_register_00001244;
+  auVar5._0_4_ = r;
+  auVar8 = SUB6416(ZEXT464(0x3f800000),0);
+  auVar1 = vminss_avx(auVar5._0_16_,auVar8);
+  auVar9._0_12_ = ZEXT812(0);
+  auVar9._12_4_ = 0;
+  auVar1 = vmaxss_avx(auVar1,auVar9);
   auVar10._0_12_ = ZEXT812(0);
   auVar10._12_4_ = 0;
-  auVar1 = vmaxss_avx(auVar1,auVar10);
-  auVar11._0_12_ = ZEXT812(0);
-  auVar11._12_4_ = 0;
-  auVar2 = vroundss_avx(auVar11,ZEXT416((uint)(auVar1._0_4_ * 255.0 + 0.501)),1);
-  auVar1 = vminss_avx(auVar7._0_16_,auVar9);
-  auVar1 = vmaxss_avx(auVar1,auVar10);
-  auVar1 = vroundss_avx(auVar11,ZEXT416((uint)(auVar1._0_4_ * 255.0 + 0.501)),1);
+  auVar2 = vroundss_avx(auVar10,ZEXT416((uint)(auVar1._0_4_ * 255.0 + 0.501)),1);
+  auVar1 = vminss_avx(auVar6._0_16_,auVar8);
+  auVar1 = vmaxss_avx(auVar1,auVar9);
+  auVar1 = vroundss_avx(auVar10,ZEXT416((uint)(auVar1._0_4_ * 255.0 + 0.501)),1);
   local_78.color[1] = (char)(int)auVar1._0_4_;
   local_78.enabled = (bool)(char)(int)auVar2._0_4_;
-  auVar1 = vminss_avx(auVar8._0_16_,auVar9);
-  auVar1 = vmaxss_avx(auVar1,auVar10);
-  auVar2 = vroundss_avx(auVar11,ZEXT416((uint)(auVar1._0_4_ * 255.0 + 0.501)),1);
-  auVar1 = vminss_avx(ZEXT416((uint)param_5),auVar9);
+  auVar1 = vminss_avx(auVar7._0_16_,auVar8);
+  auVar1 = vmaxss_avx(auVar1,auVar9);
+  auVar2 = vroundss_avx(auVar10,ZEXT416((uint)(auVar1._0_4_ * 255.0 + 0.501)),1);
+  auVar1 = vminss_avx(ZEXT416((uint)a),auVar8);
   local_78.color[2] = (char)(int)auVar2._0_4_;
-  auVar1 = vmaxss_avx(auVar1,auVar10);
-  auVar1 = vroundss_avx(auVar11,ZEXT416((uint)(auVar1._0_4_ * 255.0 + 0.501)),1);
+  auVar1 = vmaxss_avx(auVar1,auVar9);
+  auVar1 = vroundss_avx(auVar10,ZEXT416((uint)(auVar1._0_4_ * 255.0 + 0.501)),1);
   local_78.integer64._4_4_ = SUB84(uVar3,4);
   local_78.color[3] = (char)(int)auVar1._0_4_;
   local_68[0].integer64.min = 0;
   local_68[0].enumeration.strings = (char **)0x0;
-  uVar4 = Dvar_GenerateChecksum(param_1);
-  pdVar5 = Dvar_RegisterVariant(param_1,uVar4,'\n',param_6,&local_78,local_68,param_7);
-  return pdVar5;
+  checksum = Dvar_GenerateChecksum(dvarName);
+  pdVar4 = Dvar_RegisterVariant(dvarName,checksum,'\n',flags,&local_78,local_68,description);
+  return pdVar4;
 }
 
 
 // 141871A80  Dvar_SetBoolFromSource  (universal/dvar.cpp:3991)
 
-void __cdecl Dvar_SetBoolFromSource(dvar_t *param_1,bool param_2,DvarSetSource param_3)
+void __cdecl Dvar_SetBoolFromSource(dvar_t *dvar,bool value,DvarSetSource source)
 
 {
   bool local_18 [16];
   
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf9a,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name != (char *)0x0) {
-    if ((param_1->type != '\0') && ((param_1->type != '\t' || ((param_1->flags & 0x100) == 0)))) {
+  if (dvar->name != (char *)0x0) {
+    if ((dvar->type != '\0') && ((dvar->type != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf9e,
                          ASSERT_TYPE_ASSERT,
                          "( ( dvar->type == DVAR_TYPE_BOOL || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                          ,"( dvar->name ) = %s");
     }
-    if (param_1->type == '\0') {
-      local_18[0] = param_2;
+    if (dvar->type == '\0') {
+      local_18[0] = value;
     }
     else {
       local_18._0_8_ = "0";
-      if (param_2) {
+      if (value) {
         local_18._0_8_ = "1";
       }
     }
-    Dvar_SetVariant(param_1,(DvarValue *)local_18,param_3);
+    Dvar_SetVariant(dvar,(DvarValue *)local_18,source);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -6300,8 +6292,8 @@ void __cdecl Dvar_SetBoolFromSource(dvar_t *param_1,bool param_2,DvarSetSource p
 
 void __cdecl
 std::_Sort_unchecked<dvar_t_*_*,bool_(__cdecl*)(dvar_t_const_*,dvar_t_const_*)>
-          (dvar_t **param_1,dvar_t **param_2,long64 param_3,
-          _func___cdecl_bool_dvar_t_ptr_dvar_t_ptr *param_4)
+          (dvar_t **_First,dvar_t **_Last,long64 _Ideal,
+          _func___cdecl_bool_dvar_t_ptr_dvar_t_ptr *_Pred)
 
 {
   dvar_t *pdVar1;
@@ -6318,25 +6310,25 @@ std::_Sort_unchecked<dvar_t_*_*,bool_(__cdecl*)(dvar_t_const_*,dvar_t_const_*)>
   dvar_t *local_res10;
   pair<dvar_t_*_*,dvar_t_*_*> local_48;
   
-  lVar5 = (longlong)param_2 - (longlong)param_1;
-  pdVar9 = (dvar_t *)param_2;
+  lVar5 = (longlong)_Last - (longlong)_First;
+  pdVar9 = (dvar_t *)_Last;
   do {
     lVar5 = lVar5 >> 3;
-    local_res10 = (dvar_t *)param_2;
+    local_res10 = (dvar_t *)_Last;
     if (lVar5 < 0x21) {
 LAB_14186640f:
-      if ((1 < lVar5) && (pdVar6 = (dvar_t *)param_1, (dvar_t *)param_1 != pdVar9)) {
+      if ((1 < lVar5) && (pdVar6 = (dvar_t *)_First, (dvar_t *)_First != pdVar9)) {
         while (puVar2 = &pdVar6->checksum, (dvar_t *)puVar2 != pdVar9) {
           pdVar1 = *(dvar_t **)puVar2;
-          bVar4 = (*param_4)(pdVar1,(dvar_t *)((dvar_t *)param_1)->name);
+          bVar4 = (*_Pred)(pdVar1,(dvar_t *)((dvar_t *)_First)->name);
           if (bVar4) {
-            memmove((void *)((longlong)puVar2 + (8 - ((longlong)puVar2 - (longlong)param_1))),
-                    param_1,(longlong)puVar2 - (longlong)param_1);
-            ((dvar_t *)param_1)->name = (char *)pdVar1;
+            memmove((void *)((longlong)puVar2 + (8 - ((longlong)puVar2 - (longlong)_First))),_First,
+                    (longlong)puVar2 - (longlong)_First);
+            ((dvar_t *)_First)->name = (char *)pdVar1;
             pdVar6 = (dvar_t *)puVar2;
           }
           else {
-            bVar4 = (*param_4)(pdVar1,(dvar_t *)pdVar6->name);
+            bVar4 = (*_Pred)(pdVar1,(dvar_t *)pdVar6->name);
             pdVar11 = (dvar_t *)puVar2;
             pdVar6 = (dvar_t *)puVar2;
             if (bVar4) {
@@ -6345,9 +6337,9 @@ LAB_14186640f:
                          ((longlong)pdVar11[0xffffffffffffffff].BbConstUsageFlags.codeValue.color +
                          8);
                 pdVar11->name = pdVar6->name;
-                bVar4 = (*param_4)(pdVar1,(dvar_t *)
-                                          pdVar11[0xffffffffffffffff].BbConstUsageFlags.codeValue.
-                                          string);
+                bVar4 = (*_Pred)(pdVar1,(dvar_t *)
+                                        pdVar11[0xffffffffffffffff].BbConstUsageFlags.codeValue.
+                                        string);
                 pdVar11 = pdVar6;
               } while (bVar4);
             }
@@ -6358,47 +6350,46 @@ LAB_14186640f:
       }
       return;
     }
-    if (param_3 < 1) {
+    if (_Ideal < 1) {
       if (0x20 < lVar5) {
-        uVar10 = (longlong)pdVar9 - (longlong)param_1 >> 3;
-        pdVar6 = (dvar_t *)((longlong)pdVar9 - (longlong)param_1 >> 4);
+        uVar10 = (longlong)pdVar9 - (longlong)_First >> 3;
+        pdVar6 = (dvar_t *)((longlong)pdVar9 - (longlong)_First >> 4);
         local_res10 = pdVar9;
         if (0 < (longlong)pdVar6) {
           pdVar9 = (dvar_t *)((longlong)(uVar10 - 1) >> 1);
-          local_res10 = (dvar_t *)param_2;
+          local_res10 = (dvar_t *)_Last;
           local_48.first = (dvar_t **)pdVar9;
           do {
-            pdVar11 = *(dvar_t **)((longlong)param_1 + (longlong)pdVar6 * 8 + -8);
+            pdVar11 = *(dvar_t **)((longlong)_First + (longlong)pdVar6 * 8 + -8);
             pdVar6 = (dvar_t *)(&pdVar6[-1].BbConstUsageFlags.codeValue.enabled + 0xf);
             pdVar1 = pdVar6;
             while ((longlong)pdVar1 < (longlong)pdVar9) {
               pdVar7 = (dvar_t *)((longlong)pdVar1 * 2 + 2);
-              bVar4 = (*param_4)((dvar_t *)(&((dvar_t *)param_1)->description)[(longlong)pdVar1 * 2]
-                                 ,*(dvar_t **)
-                                   (&((dvar_t *)param_1)->checksum + (longlong)pdVar1 * 4));
+              bVar4 = (*_Pred)((dvar_t *)(&((dvar_t *)_First)->description)[(longlong)pdVar1 * 2],
+                               *(dvar_t **)(&((dvar_t *)_First)->checksum + (longlong)pdVar1 * 4));
               if (bVar4) {
                 pdVar7 = (dvar_t *)((longlong)pdVar1 * 2 + 1);
               }
-              (&((dvar_t *)param_1)->name)[(longlong)pdVar1] =
-                   (char *)(&((dvar_t *)param_1)->name)[(longlong)pdVar7];
+              (&((dvar_t *)_First)->name)[(longlong)pdVar1] =
+                   (char *)(&((dvar_t *)_First)->name)[(longlong)pdVar7];
               pdVar1 = pdVar7;
             }
             if ((pdVar1 == pdVar9) && ((uVar10 & 1) == 0)) {
-              (&((dvar_t *)param_1)->name)[(longlong)pdVar1] =
-                   (char *)*(dvar_t **)((longlong)param_1 + uVar10 * 8 + -8);
+              (&((dvar_t *)_First)->name)[(longlong)pdVar1] =
+                   (char *)*(dvar_t **)((longlong)_First + uVar10 * 8 + -8);
               pdVar1 = (dvar_t *)(uVar10 - 1);
             }
             while ((longlong)pdVar6 < (longlong)pdVar1) {
               pdVar7 = (dvar_t *)
                        ((longlong)((longlong)&pdVar1[-1].BbConstUsageFlags.codeValue + 0xf) >> 1);
-              bVar4 = (*param_4)((dvar_t *)(&((dvar_t *)param_1)->name)[(longlong)pdVar7],pdVar11);
+              bVar4 = (*_Pred)((dvar_t *)(&((dvar_t *)_First)->name)[(longlong)pdVar7],pdVar11);
               pdVar9 = (dvar_t *)local_48.first;
               if (!bVar4) break;
-              (&((dvar_t *)param_1)->name)[(longlong)pdVar1] =
-                   (char *)(&((dvar_t *)param_1)->name)[(longlong)pdVar7];
+              (&((dvar_t *)_First)->name)[(longlong)pdVar1] =
+                   (char *)(&((dvar_t *)_First)->name)[(longlong)pdVar7];
               pdVar1 = pdVar7;
             }
-            (&((dvar_t *)param_1)->name)[(longlong)pdVar1] = (char *)pdVar11;
+            (&((dvar_t *)_First)->name)[(longlong)pdVar1] = (char *)pdVar11;
           } while (0 < (longlong)pdVar6);
         }
         if ((longlong)uVar10 < 2) {
@@ -6408,37 +6399,37 @@ LAB_14186640f:
         do {
           if (1 < (longlong)uVar10) {
             local_res10 = (dvar_t *)*puVar8;
-            *puVar8 = (dvar_t *)((dvar_t *)param_1)->name;
+            *puVar8 = (dvar_t *)((dvar_t *)_First)->name;
             _Pop_heap_hole_by_index<dvar_t_*_*,dvar_t_*,bool_(__cdecl*)(dvar_t_const_*,dvar_t_const_*)>
-                      (param_1,0,(longlong)puVar8 - (longlong)param_1 >> 3,&local_res10,param_4);
+                      (_First,0,(longlong)puVar8 - (longlong)_First >> 3,&local_res10,_Pred);
           }
           puVar8 = puVar8 + -1;
-          uVar10 = (8 - (longlong)param_1) + (longlong)puVar8 >> 3;
+          uVar10 = (8 - (longlong)_First) + (longlong)puVar8 >> 3;
         } while (1 < (longlong)uVar10);
         return;
       }
       goto LAB_14186640f;
     }
     _Partition_by_median_guess_unchecked<dvar_t_*_*,bool_(__cdecl*)(dvar_t_const_*,dvar_t_const_*)>
-              (&local_48,param_1,(dvar_t **)pdVar9,param_4);
+              (&local_48,_First,(dvar_t **)pdVar9,_Pred);
     ppdVar3 = local_48.second;
     pdVar6 = (dvar_t *)local_48.first;
-    param_3 = (param_3 >> 1) + (param_3 >> 2);
-    if ((longlong)((longlong)local_48.first - (longlong)param_1 & 0xfffffffffffffff8U) <
+    _Ideal = (_Ideal >> 1) + (_Ideal >> 2);
+    if ((longlong)((longlong)local_48.first - (longlong)_First & 0xfffffffffffffff8U) <
         (longlong)((longlong)pdVar9 - (longlong)local_48.second & 0xfffffffffffffff8U)) {
       _Sort_unchecked<dvar_t_*_*,bool_(__cdecl*)(dvar_t_const_*,dvar_t_const_*)>
-                (param_1,local_48.first,param_3,param_4);
-      param_1 = ppdVar3;
+                (_First,local_48.first,_Ideal,_Pred);
+      _First = ppdVar3;
       pdVar6 = pdVar9;
     }
     else {
       _Sort_unchecked<dvar_t_*_*,bool_(__cdecl*)(dvar_t_const_*,dvar_t_const_*)>
-                (local_48.second,(dvar_t **)pdVar9,param_3,param_4);
+                (local_48.second,(dvar_t **)pdVar9,_Ideal,_Pred);
       local_res10 = pdVar6;
     }
-    lVar5 = (longlong)pdVar6 - (longlong)param_1;
+    lVar5 = (longlong)pdVar6 - (longlong)_First;
     pdVar9 = pdVar6;
-    param_2 = (dvar_t **)local_res10;
+    _Last = (dvar_t **)local_res10;
   } while( true );
 }
 
@@ -6448,7 +6439,7 @@ LAB_14186640f:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Dvar_SetIntFromSource(dvar_t *param_1,int param_2,DvarSetSource param_3)
+void __cdecl Dvar_SetIntFromSource(dvar_t *dvar,int value,DvarSetSource source)
 
 {
   uchar uVar1;
@@ -6458,33 +6449,32 @@ void __cdecl Dvar_SetIntFromSource(dvar_t *param_1,int param_2,DvarSetSource par
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xfae,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name == (char *)0x0) {
+  if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xfb0,
                        ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
   }
-  uVar1 = param_1->type;
-  if (((uVar1 != '\x05') && (uVar1 != '\b')) && ((uVar1 != '\t' || ((param_1->flags & 0x100) == 0)))
-     ) {
+  uVar1 = dvar->type;
+  if (((uVar1 != '\x05') && (uVar1 != '\b')) && ((uVar1 != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xfb2,
                        ASSERT_TYPE_ASSERT,
                        "( ( dvar->type == DVAR_TYPE_INT || dvar->type == DVAR_TYPE_ENUM || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                        ,"( dvar->name ) = %s");
   }
-  if ((param_1->type == '\x05') || (param_1->type == '\b')) {
-    local_58.integer = param_2;
+  if ((dvar->type == '\x05') || (dvar->type == '\b')) {
+    local_58.integer = value;
   }
   else {
     Com_sprintf(local_48,0x20,"%i");
     local_58.string = local_48;
   }
-  Dvar_SetVariant(param_1,&local_58,param_3);
+  Dvar_SetVariant(dvar,&local_58,source);
   return;
 }
 
@@ -6494,7 +6484,7 @@ void __cdecl Dvar_SetIntFromSource(dvar_t *param_1,int param_2,DvarSetSource par
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Dvar_SetInt64FromSource(dvar_t *param_1,long64 param_2,DvarSetSource param_3)
+void __cdecl Dvar_SetInt64FromSource(dvar_t *dvar,long64 value,DvarSetSource source)
 
 {
   undefined1 auStackY_88 [32];
@@ -6503,25 +6493,25 @@ void __cdecl Dvar_SetInt64FromSource(dvar_t *param_1,long64 param_2,DvarSetSourc
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xfc7,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name != (char *)0x0) {
-    if ((param_1->type != '\x06') && ((param_1->type != '\t' || ((param_1->flags & 0x100) == 0)))) {
+  if (dvar->name != (char *)0x0) {
+    if ((dvar->type != '\x06') && ((dvar->type != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xfcb,
                          ASSERT_TYPE_ASSERT,
                          "( ( dvar->type == DVAR_TYPE_INT64 || ( dvar->type == DVAR_TYPE_STRING && ( dvar->flags & (1 << 8) ) ) ) )"
                          ,"( dvar->name ) = %s");
     }
-    local_58.integer64 = param_2;
-    if (param_1->type != '\x06') {
+    local_58.integer64 = value;
+    if (dvar->type != '\x06') {
       Com_sprintf(local_48,0x20,"%lli");
       local_58.string = local_48;
     }
-    Dvar_SetVariant(param_1,&local_58,param_3);
+    Dvar_SetVariant(dvar,&local_58,source);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -6535,7 +6525,7 @@ void __cdecl Dvar_SetInt64FromSource(dvar_t *param_1,long64 param_2,DvarSetSourc
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Dvar_SetUInt64FromSource(dvar_t *param_1,ulong64 param_2,DvarSetSource param_3)
+void __cdecl Dvar_SetUInt64FromSource(dvar_t *dvar,ulong64 value,DvarSetSource source)
 
 {
   undefined1 auStackY_88 [32];
@@ -6544,25 +6534,25 @@ void __cdecl Dvar_SetUInt64FromSource(dvar_t *param_1,ulong64 param_2,DvarSetSou
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xfe0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name != (char *)0x0) {
-    if ((param_1->type != '\a') && ((param_1->type != '\t' || ((param_1->flags & 0x100) == 0)))) {
+  if (dvar->name != (char *)0x0) {
+    if ((dvar->type != '\a') && ((dvar->type != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xfe4,
                          ASSERT_TYPE_ASSERT,
                          "( ( dvar->type == DVAR_TYPE_UINT64 || ( dvar->type == DVAR_TYPE_STRING && ( dvar->flags & (1 << 8) ) ) ) )"
                          ,"( dvar->name ) = %s");
     }
-    local_58.unsignedInt64 = param_2;
-    if (param_1->type != '\a') {
+    local_58.unsignedInt64 = value;
+    if (dvar->type != '\a') {
       Com_sprintf(local_48,0x20,"%llu");
       local_58.string = local_48;
     }
-    Dvar_SetVariant(param_1,&local_58,param_3);
+    Dvar_SetVariant(dvar,&local_58,source);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -6576,7 +6566,7 @@ void __cdecl Dvar_SetUInt64FromSource(dvar_t *param_1,ulong64 param_2,DvarSetSou
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Dvar_SetFloatFromSource(dvar_t *param_1,float param_2,DvarSetSource param_3)
+void __cdecl Dvar_SetFloatFromSource(dvar_t *dvar,float value,DvarSetSource source)
 
 {
   undefined1 auStackY_88 [32];
@@ -6585,31 +6575,31 @@ void __cdecl Dvar_SetFloatFromSource(dvar_t *param_1,float param_2,DvarSetSource
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xff9,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name == (char *)0x0) {
+  if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xffb,
                        ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
   }
-  if ((param_1->type != '\x01') && ((param_1->type != '\t' || ((param_1->flags & 0x100) == 0)))) {
+  if ((dvar->type != '\x01') && ((dvar->type != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xffd,
                        ASSERT_TYPE_ASSERT,
                        "( ( dvar->type == DVAR_TYPE_FLOAT || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                        ,"( dvar->name ) = %s");
   }
-  if (param_1->type == '\x01') {
-    local_58[0] = param_2;
+  if (dvar->type == '\x01') {
+    local_58[0] = value;
   }
   else {
     Com_sprintf(local_48,0x20,"%g");
     local_58._0_8_ = local_48;
   }
-  Dvar_SetVariant(param_1,(DvarValue *)local_58,param_3);
+  Dvar_SetVariant(dvar,(DvarValue *)local_58,source);
   return;
 }
 
@@ -6619,8 +6609,7 @@ void __cdecl Dvar_SetFloatFromSource(dvar_t *param_1,float param_2,DvarSetSource
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-Dvar_SetVec2FromSource(dvar_t *param_1,float param_2,float param_3,DvarSetSource param_4)
+void __cdecl Dvar_SetVec2FromSource(dvar_t *dvar,float x,float y,DvarSetSource source)
 
 {
   undefined1 auStackY_c8 [32];
@@ -6630,32 +6619,32 @@ Dvar_SetVec2FromSource(dvar_t *param_1,float param_2,float param_3,DvarSetSource
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_c8;
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1012,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name == (char *)0x0) {
+  if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1014,
                        ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
   }
-  if ((param_1->type != '\x02') && ((param_1->type != '\t' || ((param_1->flags & 0x100) == 0)))) {
+  if ((dvar->type != '\x02') && ((dvar->type != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1016,
                        ASSERT_TYPE_ASSERT,
                        "( ( dvar->type == DVAR_TYPE_FLOAT_2 || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                        ,"( dvar->name ) = %s");
   }
-  if (param_1->type == '\x02') {
-    fStack_94 = param_3;
-    local_98 = param_2;
+  if (dvar->type == '\x02') {
+    fStack_94 = y;
+    local_98 = x;
   }
   else {
     Com_sprintf(local_88,0x40,"%g %g");
     _local_98 = local_88;
   }
-  Dvar_SetVariant(param_1,(DvarValue *)&local_98,param_4);
+  Dvar_SetVariant(dvar,(DvarValue *)&local_98,source);
   return;
 }
 
@@ -6665,9 +6654,7 @@ Dvar_SetVec2FromSource(dvar_t *param_1,float param_2,float param_3,DvarSetSource
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-Dvar_SetVec3FromSource
-          (dvar_t *param_1,float param_2,float param_3,float param_4,DvarSetSource param_5)
+void __cdecl Dvar_SetVec3FromSource(dvar_t *dvar,float x,float y,float z,DvarSetSource source)
 
 {
   undefined1 auStackY_f8 [32];
@@ -6679,34 +6666,33 @@ Dvar_SetVec3FromSource
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x102b,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name == (char *)0x0) {
+  if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x102d,
                        ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
   }
-  if (((param_1->type - 3 & 0xf7) != 0) &&
-     ((param_1->type != '\t' || ((param_1->flags & 0x100) == 0)))) {
+  if (((dvar->type - 3 & 0xf7) != 0) && ((dvar->type != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x102f,
                        ASSERT_TYPE_ASSERT,
                        "( ( dvar->type == DVAR_TYPE_FLOAT_3 || dvar->type == DVAR_TYPE_FLOAT_3_COLOR || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                        ,"( dvar->name ) = %s");
   }
-  if ((param_1->type - 3 & 0xf7) == 0) {
-    fStack_c4 = param_3;
-    local_c8 = param_2;
-    fStack_c0 = param_4;
+  if ((dvar->type - 3 & 0xf7) == 0) {
+    fStack_c4 = y;
+    local_c8 = x;
+    fStack_c0 = z;
   }
   else {
     Com_sprintf(local_b8,0x60,"%g %g %g");
     _local_c8 = local_b8;
   }
-  Dvar_SetVariant(param_1,(DvarValue *)&local_c8,param_5);
+  Dvar_SetVariant(dvar,(DvarValue *)&local_c8,source);
   return;
 }
 
@@ -6717,9 +6703,7 @@ Dvar_SetVec3FromSource
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-Dvar_SetVec4FromSource
-          (dvar_t *param_1,float param_2,float param_3,float param_4,float param_5,
-          DvarSetSource param_6)
+Dvar_SetVec4FromSource(dvar_t *dvar,float x,float y,float z,float w,DvarSetSource source)
 
 {
   undefined1 auStackY_128 [32];
@@ -6731,34 +6715,34 @@ Dvar_SetVec4FromSource
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1044,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name == (char *)0x0) {
+  if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1046,
                        ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
   }
-  if ((param_1->type != '\x04') && ((param_1->type != '\t' || ((param_1->flags & 0x100) == 0)))) {
+  if ((dvar->type != '\x04') && ((dvar->type != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1048,
                        ASSERT_TYPE_ASSERT,
                        "( ( dvar->type == DVAR_TYPE_FLOAT_4 || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                        ,"( dvar->name ) = %s");
   }
-  if (param_1->type == '\x04') {
-    fStack_e4 = param_3;
-    local_e8 = param_2;
-    fStack_dc = param_5;
-    fStack_e0 = param_4;
+  if (dvar->type == '\x04') {
+    fStack_e4 = y;
+    local_e8 = x;
+    fStack_dc = w;
+    fStack_e0 = z;
   }
   else {
     Com_sprintf(local_d8,0x80,"%g %g %g %g");
     _local_e8 = local_d8;
   }
-  Dvar_SetVariant(param_1,(DvarValue *)&local_e8,param_6);
+  Dvar_SetVariant(dvar,(DvarValue *)&local_e8,source);
   return;
 }
 
@@ -6768,7 +6752,7 @@ Dvar_SetVec4FromSource
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Dvar_SetStringFromSource(dvar_t *param_1,char *param_2,DvarSetSource param_3)
+void __cdecl Dvar_SetStringFromSource(dvar_t *dvar,char *string,DvarSetSource source)
 
 {
   undefined1 auStackY_868 [32];
@@ -6777,43 +6761,43 @@ void __cdecl Dvar_SetStringFromSource(dvar_t *param_1,char *param_2,DvarSetSourc
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_868;
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x105c,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name == (char *)0x0) {
+  if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x105e,
                        ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
   }
-  if (1 < (byte)(param_1->type - 8)) {
+  if (1 < (byte)(dvar->type - 8)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1060,
                        ASSERT_TYPE_ASSERT,
                        "( ( dvar->type == DVAR_TYPE_STRING || dvar->type == DVAR_TYPE_ENUM ) )",
                        "( dvar->name ) = %s");
   }
-  if (param_2 == (char *)0x0) {
+  if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1061,
                        ASSERT_TYPE_ASSERT,"(string)","%s");
   }
-  if (param_1->type == '\t') {
-    Core_strcpy(local_818,0x7e8,param_2);
+  if (dvar->type == '\t') {
+    Core_strcpy(local_818,0x7e8,string);
     local_828.string = local_818;
   }
   else {
-    local_828.integer = Dvar_StringToEnum(&param_1->domain,param_2);
+    local_828.integer = Dvar_StringToEnum(&dvar->domain,string);
     if (local_828.integer == -0x539) {
-      Dvar_DevGetUnobfuscatedName(param_1->name);
+      Dvar_DevGetUnobfuscatedName(dvar->name);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x106e,
                          ASSERT_TYPE_ASSERT,"(newValue.integer != (-1337))",
                          "%s\n\t%s doesn\'t include %s");
     }
   }
-  Dvar_SetVariant(param_1,&local_828,param_3);
+  Dvar_SetVariant(dvar,&local_828,source);
   return;
 }
 
@@ -6824,9 +6808,7 @@ void __cdecl Dvar_SetStringFromSource(dvar_t *param_1,char *param_2,DvarSetSourc
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-Dvar_SetColorFromSource
-          (dvar_t *param_1,float param_2,float param_3,float param_4,float param_5,
-          DvarSetSource param_6)
+Dvar_SetColorFromSource(dvar_t *dvar,float r,float g,float b,float a,DvarSetSource source)
 
 {
   undefined1 auVar1 [16];
@@ -6852,30 +6834,30 @@ Dvar_SetColorFromSource
   
   uVar4 = local_108.integer64;
   auVar10._4_60_ = in_register_000012c4;
-  auVar10._0_4_ = param_4;
+  auVar10._0_4_ = b;
   auVar8._4_60_ = in_register_00001284;
-  auVar8._0_4_ = param_3;
+  auVar8._0_4_ = g;
   auVar7._4_60_ = in_register_00001244;
-  auVar7._0_4_ = param_2;
+  auVar7._0_4_ = r;
   local_78 = __security_cookie ^ (ulonglong)auStackY_148;
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x107a,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name == (char *)0x0) {
+  if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x107c,
                        ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
   }
-  if ((param_1->type != '\n') && ((param_1->type != '\t' || ((param_1->flags & 0x100) == 0)))) {
+  if ((dvar->type != '\n') && ((dvar->type != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x107e,
                        ASSERT_TYPE_ASSERT,
                        "( ( dvar->type == DVAR_TYPE_COLOR || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                        ,"( dvar->name ) = %s");
   }
-  if (param_1->type == '\n') {
+  if (dvar->type == '\n') {
     auVar11 = SUB6416(ZEXT464(0x3f800000),0);
     auVar1 = vminss_avx(auVar7._0_16_,auVar11);
     auVar12 = ZEXT416(0);
@@ -6898,7 +6880,7 @@ Dvar_SetColorFromSource
     auVar5 = vroundss_avx(auVar13,auVar6,1);
     local_108.color[1] = (char)(int)auVar2._0_4_;
     local_108.enabled = (bool)(char)(int)auVar3._0_4_;
-    auVar1 = vminss_avx(ZEXT416((uint)param_5),auVar11);
+    auVar1 = vminss_avx(ZEXT416((uint)a),auVar11);
     auVar1 = vmaxss_avx(auVar1,auVar12);
     auVar1 = vroundss_avx(auVar13,ZEXT416((uint)(auVar1._0_4_ * 255.0 + 0.5)),1);
     local_108.color[2] = (char)(int)auVar5._0_4_;
@@ -6909,41 +6891,41 @@ Dvar_SetColorFromSource
     Com_sprintf(local_f8,0x80,"%g %g %g %g");
     local_108.string = local_f8;
   }
-  Dvar_SetVariant(param_1,&local_108,param_6);
+  Dvar_SetVariant(dvar,&local_108,source);
   return;
 }
 
 
 // 141871C00  Dvar_SetBool_Internal  (universal/dvar.cpp:4243)
 
-void __cdecl Dvar_SetBool_Internal(dvar_t *param_1,bool param_2)
+void __cdecl Dvar_SetBool_Internal(dvar_t *dvar,bool value)
 
 {
   bool local_18 [16];
   
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf9a,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name != (char *)0x0) {
-    if ((param_1->type != '\0') && ((param_1->type != '\t' || ((param_1->flags & 0x100) == 0)))) {
+  if (dvar->name != (char *)0x0) {
+    if ((dvar->type != '\0') && ((dvar->type != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf9e,
                          ASSERT_TYPE_ASSERT,
                          "( ( dvar->type == DVAR_TYPE_BOOL || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                          ,"( dvar->name ) = %s");
     }
-    if (param_1->type == '\0') {
-      local_18[0] = param_2;
+    if (dvar->type == '\0') {
+      local_18[0] = value;
     }
     else {
       local_18._0_8_ = "0";
-      if (param_2) {
+      if (value) {
         local_18._0_8_ = "1";
       }
     }
-    Dvar_SetVariant(param_1,(DvarValue *)local_18,DVAR_SOURCE_INTERNAL);
+    Dvar_SetVariant(dvar,(DvarValue *)local_18,DVAR_SOURCE_INTERNAL);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -6957,7 +6939,7 @@ void __cdecl Dvar_SetBool_Internal(dvar_t *param_1,bool param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Dvar_SetInt_Internal(dvar_t *param_1,int param_2)
+void __cdecl Dvar_SetInt_Internal(dvar_t *dvar,int value)
 
 {
   uchar uVar1;
@@ -6967,33 +6949,32 @@ void __cdecl Dvar_SetInt_Internal(dvar_t *param_1,int param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xfae,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name == (char *)0x0) {
+  if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xfb0,
                        ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
   }
-  uVar1 = param_1->type;
-  if (((uVar1 != '\x05') && (uVar1 != '\b')) && ((uVar1 != '\t' || ((param_1->flags & 0x100) == 0)))
-     ) {
+  uVar1 = dvar->type;
+  if (((uVar1 != '\x05') && (uVar1 != '\b')) && ((uVar1 != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xfb2,
                        ASSERT_TYPE_ASSERT,
                        "( ( dvar->type == DVAR_TYPE_INT || dvar->type == DVAR_TYPE_ENUM || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                        ,"( dvar->name ) = %s");
   }
-  if ((param_1->type == '\x05') || (param_1->type == '\b')) {
-    local_48.integer = param_2;
+  if ((dvar->type == '\x05') || (dvar->type == '\b')) {
+    local_48.integer = value;
   }
   else {
     Com_sprintf(local_38,0x20,"%i");
     local_48.string = local_38;
   }
-  Dvar_SetVariant(param_1,&local_48,DVAR_SOURCE_INTERNAL);
+  Dvar_SetVariant(dvar,&local_48,DVAR_SOURCE_INTERNAL);
   return;
 }
 
@@ -7003,7 +6984,7 @@ void __cdecl Dvar_SetInt_Internal(dvar_t *param_1,int param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Dvar_SetInt64_Internal(dvar_t *param_1,long64 param_2)
+void __cdecl Dvar_SetInt64_Internal(dvar_t *dvar,long64 value)
 
 {
   undefined1 auStackY_78 [32];
@@ -7012,25 +6993,25 @@ void __cdecl Dvar_SetInt64_Internal(dvar_t *param_1,long64 param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xfc7,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name != (char *)0x0) {
-    if ((param_1->type != '\x06') && ((param_1->type != '\t' || ((param_1->flags & 0x100) == 0)))) {
+  if (dvar->name != (char *)0x0) {
+    if ((dvar->type != '\x06') && ((dvar->type != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xfcb,
                          ASSERT_TYPE_ASSERT,
                          "( ( dvar->type == DVAR_TYPE_INT64 || ( dvar->type == DVAR_TYPE_STRING && ( dvar->flags & (1 << 8) ) ) ) )"
                          ,"( dvar->name ) = %s");
     }
-    local_48.integer64 = param_2;
-    if (param_1->type != '\x06') {
+    local_48.integer64 = value;
+    if (dvar->type != '\x06') {
       Com_sprintf(local_38,0x20,"%lli");
       local_48.string = local_38;
     }
-    Dvar_SetVariant(param_1,&local_48,DVAR_SOURCE_INTERNAL);
+    Dvar_SetVariant(dvar,&local_48,DVAR_SOURCE_INTERNAL);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -7044,7 +7025,7 @@ void __cdecl Dvar_SetInt64_Internal(dvar_t *param_1,long64 param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Dvar_SetUInt64_Internal(dvar_t *param_1,ulong64 param_2)
+void __cdecl Dvar_SetUInt64_Internal(dvar_t *dvar,ulong64 value)
 
 {
   undefined1 auStackY_78 [32];
@@ -7053,25 +7034,25 @@ void __cdecl Dvar_SetUInt64_Internal(dvar_t *param_1,ulong64 param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_78;
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xfe0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name != (char *)0x0) {
-    if ((param_1->type != '\a') && ((param_1->type != '\t' || ((param_1->flags & 0x100) == 0)))) {
+  if (dvar->name != (char *)0x0) {
+    if ((dvar->type != '\a') && ((dvar->type != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xfe4,
                          ASSERT_TYPE_ASSERT,
                          "( ( dvar->type == DVAR_TYPE_UINT64 || ( dvar->type == DVAR_TYPE_STRING && ( dvar->flags & (1 << 8) ) ) ) )"
                          ,"( dvar->name ) = %s");
     }
-    local_48.unsignedInt64 = param_2;
-    if (param_1->type != '\a') {
+    local_48.unsignedInt64 = value;
+    if (dvar->type != '\a') {
       Com_sprintf(local_38,0x20,"%llu");
       local_48.string = local_38;
     }
-    Dvar_SetVariant(param_1,&local_48,DVAR_SOURCE_INTERNAL);
+    Dvar_SetVariant(dvar,&local_48,DVAR_SOURCE_INTERNAL);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -7085,7 +7066,7 @@ void __cdecl Dvar_SetUInt64_Internal(dvar_t *param_1,ulong64 param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Dvar_SetFloat_Internal(dvar_t *param_1,float param_2)
+void __cdecl Dvar_SetFloat_Internal(dvar_t *dvar,float value)
 
 {
   undefined1 auStackY_88 [32];
@@ -7094,31 +7075,31 @@ void __cdecl Dvar_SetFloat_Internal(dvar_t *param_1,float param_2)
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xff9,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name == (char *)0x0) {
+  if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xffb,
                        ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
   }
-  if ((param_1->type != '\x01') && ((param_1->type != '\t' || ((param_1->flags & 0x100) == 0)))) {
+  if ((dvar->type != '\x01') && ((dvar->type != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xffd,
                        ASSERT_TYPE_ASSERT,
                        "( ( dvar->type == DVAR_TYPE_FLOAT || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                        ,"( dvar->name ) = %s");
   }
-  if (param_1->type == '\x01') {
-    local_58[0] = param_2;
+  if (dvar->type == '\x01') {
+    local_58[0] = value;
   }
   else {
     Com_sprintf(local_48,0x20,"%g");
     local_58._0_8_ = local_48;
   }
-  Dvar_SetVariant(param_1,(DvarValue *)local_58,DVAR_SOURCE_INTERNAL);
+  Dvar_SetVariant(dvar,(DvarValue *)local_58,DVAR_SOURCE_INTERNAL);
   return;
 }
 
@@ -7128,7 +7109,7 @@ void __cdecl Dvar_SetFloat_Internal(dvar_t *param_1,float param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Dvar_SetVec2_Internal(dvar_t *param_1,float param_2,float param_3)
+void __cdecl Dvar_SetVec2_Internal(dvar_t *dvar,float x,float y)
 
 {
   undefined1 auStackY_b8 [32];
@@ -7138,32 +7119,32 @@ void __cdecl Dvar_SetVec2_Internal(dvar_t *param_1,float param_2,float param_3)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_b8;
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1012,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name == (char *)0x0) {
+  if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1014,
                        ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
   }
-  if ((param_1->type != '\x02') && ((param_1->type != '\t' || ((param_1->flags & 0x100) == 0)))) {
+  if ((dvar->type != '\x02') && ((dvar->type != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1016,
                        ASSERT_TYPE_ASSERT,
                        "( ( dvar->type == DVAR_TYPE_FLOAT_2 || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                        ,"( dvar->name ) = %s");
   }
-  if (param_1->type == '\x02') {
-    fStack_84 = param_3;
-    local_88 = param_2;
+  if (dvar->type == '\x02') {
+    fStack_84 = y;
+    local_88 = x;
   }
   else {
     Com_sprintf(local_78,0x40,"%g %g");
     _local_88 = local_78;
   }
-  Dvar_SetVariant(param_1,(DvarValue *)&local_88,DVAR_SOURCE_INTERNAL);
+  Dvar_SetVariant(dvar,(DvarValue *)&local_88,DVAR_SOURCE_INTERNAL);
   return;
 }
 
@@ -7173,7 +7154,7 @@ void __cdecl Dvar_SetVec2_Internal(dvar_t *param_1,float param_2,float param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Dvar_SetVec3_Internal(dvar_t *param_1,float param_2,float param_3,float param_4)
+void __cdecl Dvar_SetVec3_Internal(dvar_t *dvar,float x,float y,float z)
 
 {
   undefined1 auStackY_f8 [32];
@@ -7185,34 +7166,33 @@ void __cdecl Dvar_SetVec3_Internal(dvar_t *param_1,float param_2,float param_3,f
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_f8;
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x102b,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name == (char *)0x0) {
+  if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x102d,
                        ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
   }
-  if (((param_1->type - 3 & 0xf7) != 0) &&
-     ((param_1->type != '\t' || ((param_1->flags & 0x100) == 0)))) {
+  if (((dvar->type - 3 & 0xf7) != 0) && ((dvar->type != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x102f,
                        ASSERT_TYPE_ASSERT,
                        "( ( dvar->type == DVAR_TYPE_FLOAT_3 || dvar->type == DVAR_TYPE_FLOAT_3_COLOR || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                        ,"( dvar->name ) = %s");
   }
-  if ((param_1->type - 3 & 0xf7) == 0) {
-    fStack_c4 = param_3;
-    local_c8 = param_2;
-    fStack_c0 = param_4;
+  if ((dvar->type - 3 & 0xf7) == 0) {
+    fStack_c4 = y;
+    local_c8 = x;
+    fStack_c0 = z;
   }
   else {
     Com_sprintf(local_b8,0x60,"%g %g %g");
     _local_c8 = local_b8;
   }
-  Dvar_SetVariant(param_1,(DvarValue *)&local_c8,DVAR_SOURCE_INTERNAL);
+  Dvar_SetVariant(dvar,(DvarValue *)&local_c8,DVAR_SOURCE_INTERNAL);
   return;
 }
 
@@ -7222,8 +7202,7 @@ void __cdecl Dvar_SetVec3_Internal(dvar_t *param_1,float param_2,float param_3,f
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-Dvar_SetVec4_Internal(dvar_t *param_1,float param_2,float param_3,float param_4,float param_5)
+void __cdecl Dvar_SetVec4_Internal(dvar_t *dvar,float x,float y,float z,float w)
 
 {
   undefined1 auStackY_128 [32];
@@ -7235,34 +7214,34 @@ Dvar_SetVec4_Internal(dvar_t *param_1,float param_2,float param_3,float param_4,
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_128;
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1044,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name == (char *)0x0) {
+  if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1046,
                        ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
   }
-  if ((param_1->type != '\x04') && ((param_1->type != '\t' || ((param_1->flags & 0x100) == 0)))) {
+  if ((dvar->type != '\x04') && ((dvar->type != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1048,
                        ASSERT_TYPE_ASSERT,
                        "( ( dvar->type == DVAR_TYPE_FLOAT_4 || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                        ,"( dvar->name ) = %s");
   }
-  if (param_1->type == '\x04') {
-    fStack_e4 = param_3;
-    local_e8 = param_2;
-    fStack_dc = param_5;
-    fStack_e0 = param_4;
+  if (dvar->type == '\x04') {
+    fStack_e4 = y;
+    local_e8 = x;
+    fStack_dc = w;
+    fStack_e0 = z;
   }
   else {
     Com_sprintf(local_d8,0x80,"%g %g %g %g");
     _local_e8 = local_d8;
   }
-  Dvar_SetVariant(param_1,(DvarValue *)&local_e8,DVAR_SOURCE_INTERNAL);
+  Dvar_SetVariant(dvar,(DvarValue *)&local_e8,DVAR_SOURCE_INTERNAL);
   return;
 }
 
@@ -7272,7 +7251,7 @@ Dvar_SetVec4_Internal(dvar_t *param_1,float param_2,float param_3,float param_4,
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Dvar_SetString_Internal(dvar_t *param_1,char *param_2)
+void __cdecl Dvar_SetString_Internal(dvar_t *dvar,char *value)
 
 {
   undefined1 auStackY_858 [32];
@@ -7281,54 +7260,53 @@ void __cdecl Dvar_SetString_Internal(dvar_t *param_1,char *param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_858;
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x105c,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if (param_1->name == (char *)0x0) {
+  if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x105e,
                        ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
   }
-  if (1 < (byte)(param_1->type - 8)) {
+  if (1 < (byte)(dvar->type - 8)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1060,
                        ASSERT_TYPE_ASSERT,
                        "( ( dvar->type == DVAR_TYPE_STRING || dvar->type == DVAR_TYPE_ENUM ) )",
                        "( dvar->name ) = %s");
   }
-  if (param_2 == (char *)0x0) {
+  if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1061,
                        ASSERT_TYPE_ASSERT,"(string)","%s");
   }
-  if (param_1->type == '\t') {
-    Core_strcpy(local_808,0x7e8,param_2);
+  if (dvar->type == '\t') {
+    Core_strcpy(local_808,0x7e8,value);
     local_818.string = local_808;
   }
   else {
-    local_818.integer = Dvar_StringToEnum(&param_1->domain,param_2);
+    local_818.integer = Dvar_StringToEnum(&dvar->domain,value);
     if (local_818.integer == -0x539) {
-      Dvar_DevGetUnobfuscatedName(param_1->name);
+      Dvar_DevGetUnobfuscatedName(dvar->name);
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x106e,
                          ASSERT_TYPE_ASSERT,"(newValue.integer != (-1337))",
                          "%s\n\t%s doesn\'t include %s");
     }
   }
-  Dvar_SetVariant(param_1,&local_818,DVAR_SOURCE_INTERNAL);
+  Dvar_SetVariant(dvar,&local_818,DVAR_SOURCE_INTERNAL);
   return;
 }
 
 
 // 1418721B0  Dvar_SetColor_Internal  (universal/dvar.cpp:4297)
 
-void __cdecl
-Dvar_SetColor_Internal(dvar_t *param_1,float param_2,float param_3,float param_4,float param_5)
+void __cdecl Dvar_SetColor_Internal(dvar_t *dvar,float r,float g,float b,float a)
 
 {
-  Dvar_SetColorFromSource(param_1,param_2,param_3,param_4,param_5,DVAR_SOURCE_INTERNAL);
+  Dvar_SetColorFromSource(dvar,r,g,b,a,DVAR_SOURCE_INTERNAL);
   return;
 }
 
@@ -7338,7 +7316,7 @@ Dvar_SetColor_Internal(dvar_t *param_1,float param_2,float param_3,float param_4
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Dvar_SetFromStringFromSource(dvar_t *param_1,char *param_2,DvarSetSource param_3)
+void __cdecl Dvar_SetFromStringFromSource(dvar_t *dvar,char *string,DvarSetSource source)
 
 {
   undefined1 auVar1 [16];
@@ -7346,11 +7324,11 @@ void __cdecl Dvar_SetFromStringFromSource(dvar_t *param_1,char *param_2,DvarSetS
   int iVar3;
   long64 lVar4;
   ulong64 uVar5;
-  char *pcVar6;
-  float fVar7;
+  char *_Format;
+  float fVar6;
+  undefined4 uVar7;
   undefined4 uVar8;
   undefined4 uVar9;
-  undefined4 uVar10;
   undefined1 auStackY_478 [32];
   undefined1 auStack_448 [16];
   DvarValue local_438;
@@ -7358,18 +7336,18 @@ void __cdecl Dvar_SetFromStringFromSource(dvar_t *param_1,char *param_2,DvarSetS
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_478;
-  if (param_1 != (dvar_t *)0x0) {
-    Core_strcpy(local_428,0x400,param_2);
-    local_438.integer64 = (long64)(param_1->domain).integer;
-    local_438._8_8_ = (param_1->domain).enumeration.strings;
-    switch(param_1->type) {
+  if (dvar != (dvar_t *)0x0) {
+    Core_strcpy(local_428,0x400,string);
+    local_438.integer64 = (long64)(dvar->domain).integer;
+    local_438._8_8_ = (dvar->domain).enumeration.strings;
+    switch(dvar->type) {
     case '\0':
       bVar2 = Dvar_StringToBool(local_428);
       auStack_448[0] = bVar2;
       break;
     case '\x01':
-      fVar7 = Dvar_StringToFloat(local_428);
-      auStack_448._0_4_ = fVar7;
+      fVar6 = Dvar_StringToFloat(local_428);
+      auStack_448._0_4_ = fVar6;
       break;
     case '\x02':
       auVar1._8_8_ = 0;
@@ -7379,12 +7357,12 @@ void __cdecl Dvar_SetFromStringFromSource(dvar_t *param_1,char *param_2,DvarSetS
       break;
     case '\x03':
     case '\v':
-      pcVar6 = "%g %g %g";
+      _Format = "%g %g %g";
       if (local_428[0] == '(') {
-        pcVar6 = "( %g, %g, %g )";
+        _Format = "( %g, %g, %g )";
       }
       auStack_448._0_12_ = ZEXT812(0);
-      sscanf(local_428,pcVar6);
+      sscanf(local_428,_Format);
       break;
     case '\x04':
       auStack_448 = ZEXT816(0) << 0x20;
@@ -7418,25 +7396,25 @@ void __cdecl Dvar_SetFromStringFromSource(dvar_t *param_1,char *param_2,DvarSetS
                          ASSERT_TYPE_SANITY,"","unhandled dvar type \'%i\'");
     }
     iVar3 = auStack_448._0_4_;
-    uVar8 = auStack_448._4_4_;
-    uVar9 = auStack_448._8_4_;
-    uVar10 = auStack_448._12_4_;
-    if ((param_1->type == '\b') && (auStack_448._0_4_ == -0x539)) {
-      Dvar_DevGetUnobfuscatedName(param_1->name);
-      bVar2 = Dvar_Printf(param_1,0x10,"\'%s\' is not a valid value for dvar \'%s\'\n");
+    uVar7 = auStack_448._4_4_;
+    uVar8 = auStack_448._8_4_;
+    uVar9 = auStack_448._12_4_;
+    if ((dvar->type == '\b') && (auStack_448._0_4_ == -0x539)) {
+      Dvar_DevGetUnobfuscatedName(dvar->name);
+      bVar2 = Dvar_Printf(dvar,0x10,"\'%s\' is not a valid value for dvar \'%s\'\n");
       if (bVar2) {
-        Dvar_PrintDomain(param_1);
+        Dvar_PrintDomain(dvar);
       }
-      iVar3 = (param_1->reset).integer;
-      uVar8 = *(undefined4 *)((longlong)&param_1->reset + 4);
-      uVar9 = *(undefined4 *)((longlong)&param_1->reset + 8);
-      uVar10 = *(undefined4 *)((longlong)&param_1->reset + 0xc);
+      iVar3 = (dvar->reset).integer;
+      uVar7 = *(undefined4 *)((longlong)&dvar->reset + 4);
+      uVar8 = *(undefined4 *)((longlong)&dvar->reset + 8);
+      uVar9 = *(undefined4 *)((longlong)&dvar->reset + 0xc);
     }
-    local_438.integer64._4_4_ = uVar8;
+    local_438.integer64._4_4_ = uVar7;
     local_438.integer = iVar3;
-    local_438._12_4_ = uVar10;
-    local_438._8_4_ = uVar9;
-    Dvar_SetVariant(param_1,&local_438,param_3);
+    local_438._12_4_ = uVar9;
+    local_438._8_4_ = uVar8;
+    Dvar_SetVariant(dvar,&local_438,source);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -7447,52 +7425,52 @@ void __cdecl Dvar_SetFromStringFromSource(dvar_t *param_1,char *param_2,DvarSetS
 
 // 141872A10  Dvar_SetFromString  (universal/dvar.cpp:4326)
 
-void __cdecl Dvar_SetFromString(dvar_t *param_1,char *param_2)
+void __cdecl Dvar_SetFromString(dvar_t *dvar,char *string)
 
 {
-  Dvar_SetFromStringFromSource(param_1,param_2,DVAR_SOURCE_INTERNAL);
+  Dvar_SetFromStringFromSource(dvar,string,DVAR_SOURCE_INTERNAL);
   return;
 }
 
 
 // 1418718F0  Dvar_SetBoolByName  (universal/dvar.cpp:4332)
 
-void __cdecl Dvar_SetBoolByName(char *param_1,bool param_2)
+void __cdecl Dvar_SetBoolByName(char *dvarName,bool value)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
-  char *pcVar3;
+  uint checksum;
+  dvar_t *dvar;
+  char *value_00;
   bool local_18 [16];
   
-  uVar1 = Dvar_GenerateChecksum(param_1);
-  pdVar2 = Dvar_FindMalleableVar(uVar1);
-  if (pdVar2 == (dvar_t *)0x0) {
-    pcVar3 = "0";
-    if (param_2) {
-      pcVar3 = "1";
+  checksum = Dvar_GenerateChecksum(dvarName);
+  dvar = Dvar_FindMalleableVar(checksum);
+  if (dvar == (dvar_t *)0x0) {
+    value_00 = "0";
+    if (value) {
+      value_00 = "1";
     }
-    Dvar_RegisterString(param_1,pcVar3,0x100,"External Dvar");
+    Dvar_RegisterString(dvarName,value_00,0x100,"External Dvar");
     return;
   }
-  if (pdVar2->name != (char *)0x0) {
-    if ((pdVar2->type != '\0') && ((pdVar2->type != '\t' || ((pdVar2->flags & 0x100) == 0)))) {
+  if (dvar->name != (char *)0x0) {
+    if ((dvar->type != '\0') && ((dvar->type != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf9e,
                          ASSERT_TYPE_ASSERT,
                          "( ( dvar->type == DVAR_TYPE_BOOL || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                          ,"( dvar->name ) = %s");
     }
-    if (pdVar2->type == '\0') {
-      local_18[0] = param_2;
+    if (dvar->type == '\0') {
+      local_18[0] = value;
     }
     else {
       local_18._0_8_ = "0";
-      if (param_2) {
+      if (value) {
         local_18._0_8_ = "1";
       }
     }
-    Dvar_SetVariant(pdVar2,(DvarValue *)local_18,DVAR_SOURCE_INTERNAL);
+    Dvar_SetVariant(dvar,(DvarValue *)local_18,DVAR_SOURCE_INTERNAL);
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -7506,12 +7484,12 @@ void __cdecl Dvar_SetBoolByName(char *param_1,bool param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Dvar_SetIntByName(char *param_1,int param_2)
+void __cdecl Dvar_SetIntByName(char *dvarName,int value)
 
 {
   uchar uVar1;
   uint uVar2;
-  dvar_t *pdVar3;
+  dvar_t *dvar;
   undefined1 auStackY_a8 [32];
   DvarValue local_68;
   DvarValue local_58 [2];
@@ -7519,11 +7497,11 @@ void __cdecl Dvar_SetIntByName(char *param_1,int param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_a8;
-  uVar2 = Dvar_GenerateChecksum(param_1);
-  pdVar3 = Dvar_FindMalleableVar(uVar2);
-  if (pdVar3 == (dvar_t *)0x0) {
+  uVar2 = Dvar_GenerateChecksum(dvarName);
+  dvar = Dvar_FindMalleableVar(uVar2);
+  if (dvar == (dvar_t *)0x0) {
     Com_sprintf(local_38,0x20,"%i");
-    if (param_1 == (char *)0x0) {
+    if (dvarName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf4c,
                          ASSERT_TYPE_ASSERT,"(dvarName)","%s");
@@ -7531,32 +7509,33 @@ void __cdecl Dvar_SetIntByName(char *param_1,int param_2)
     local_58[0]._0_8_ = local_38;
     local_68.integer64 = 0;
     local_68._8_8_ = 0;
-    uVar2 = Dvar_GenerateChecksum(param_1);
-    Dvar_RegisterVariant(param_1,uVar2,'\t',0x100,local_58,(DvarLimits *)&local_68,"External Dvar");
+    uVar2 = Dvar_GenerateChecksum(dvarName);
+    Dvar_RegisterVariant(dvarName,uVar2,'\t',0x100,local_58,(DvarLimits *)&local_68,"External Dvar")
+    ;
   }
   else {
-    if (pdVar3->name == (char *)0x0) {
+    if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xfb0,
                          ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
     }
-    uVar1 = pdVar3->type;
-    if (((uVar1 != '\x05') && (uVar1 != '\b')) &&
-       ((uVar1 != '\t' || ((pdVar3->flags & 0x100) == 0)))) {
+    uVar1 = dvar->type;
+    if (((uVar1 != '\x05') && (uVar1 != '\b')) && ((uVar1 != '\t' || ((dvar->flags & 0x100) == 0))))
+    {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xfb2,
                          ASSERT_TYPE_ASSERT,
                          "( ( dvar->type == DVAR_TYPE_INT || dvar->type == DVAR_TYPE_ENUM || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                          ,"( dvar->name ) = %s");
     }
-    if ((pdVar3->type == '\x05') || (pdVar3->type == '\b')) {
-      local_68.integer = param_2;
+    if ((dvar->type == '\x05') || (dvar->type == '\b')) {
+      local_68.integer = value;
     }
     else {
       Com_sprintf((char *)&local_58[0].integer,0x20,"%i");
       local_68.string = (char *)local_58;
     }
-    Dvar_SetVariant(pdVar3,&local_68,DVAR_SOURCE_INTERNAL);
+    Dvar_SetVariant(dvar,&local_68,DVAR_SOURCE_INTERNAL);
   }
   return;
 }
@@ -7567,11 +7546,11 @@ void __cdecl Dvar_SetIntByName(char *param_1,int param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Dvar_SetInt64ByName(char *param_1,long64 param_2)
+void __cdecl Dvar_SetInt64ByName(char *dvarName,long64 value)
 
 {
   uint uVar1;
-  dvar_t *pdVar2;
+  dvar_t *dvar;
   undefined1 auStackY_a8 [32];
   DvarValue local_68;
   DvarValue local_58 [2];
@@ -7579,11 +7558,11 @@ void __cdecl Dvar_SetInt64ByName(char *param_1,long64 param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_a8;
-  uVar1 = Dvar_GenerateChecksum(param_1);
-  pdVar2 = Dvar_FindMalleableVar(uVar1);
-  if (pdVar2 == (dvar_t *)0x0) {
+  uVar1 = Dvar_GenerateChecksum(dvarName);
+  dvar = Dvar_FindMalleableVar(uVar1);
+  if (dvar == (dvar_t *)0x0) {
     Com_sprintf(local_38,0x20,"%lli");
-    if (param_1 == (char *)0x0) {
+    if (dvarName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf4c,
                          ASSERT_TYPE_ASSERT,"(dvarName)","%s");
@@ -7591,28 +7570,29 @@ void __cdecl Dvar_SetInt64ByName(char *param_1,long64 param_2)
     local_58[0]._0_8_ = local_38;
     local_68.integer64 = 0;
     local_68._8_8_ = 0;
-    uVar1 = Dvar_GenerateChecksum(param_1);
-    Dvar_RegisterVariant(param_1,uVar1,'\t',0x100,local_58,(DvarLimits *)&local_68,"External Dvar");
+    uVar1 = Dvar_GenerateChecksum(dvarName);
+    Dvar_RegisterVariant(dvarName,uVar1,'\t',0x100,local_58,(DvarLimits *)&local_68,"External Dvar")
+    ;
   }
   else {
-    if (pdVar2->name == (char *)0x0) {
+    if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xfc9,
                          ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
     }
-    if ((pdVar2->type != '\x06') && ((pdVar2->type != '\t' || ((pdVar2->flags & 0x100) == 0)))) {
+    if ((dvar->type != '\x06') && ((dvar->type != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xfcb,
                          ASSERT_TYPE_ASSERT,
                          "( ( dvar->type == DVAR_TYPE_INT64 || ( dvar->type == DVAR_TYPE_STRING && ( dvar->flags & (1 << 8) ) ) ) )"
                          ,"( dvar->name ) = %s");
     }
-    local_68.integer64 = param_2;
-    if (pdVar2->type != '\x06') {
+    local_68.integer64 = value;
+    if (dvar->type != '\x06') {
       Com_sprintf((char *)&local_58[0].integer,0x20,"%lli");
       local_68.string = (char *)local_58;
     }
-    Dvar_SetVariant(pdVar2,&local_68,DVAR_SOURCE_INTERNAL);
+    Dvar_SetVariant(dvar,&local_68,DVAR_SOURCE_INTERNAL);
   }
   return;
 }
@@ -7623,11 +7603,11 @@ void __cdecl Dvar_SetInt64ByName(char *param_1,long64 param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Dvar_SetUInt64ByName(char *param_1,ulong64 param_2)
+void __cdecl Dvar_SetUInt64ByName(char *dvarName,ulong64 value)
 
 {
   uint uVar1;
-  dvar_t *pdVar2;
+  dvar_t *dvar;
   undefined1 auStackY_a8 [32];
   DvarValue local_68;
   DvarValue local_58 [2];
@@ -7635,11 +7615,11 @@ void __cdecl Dvar_SetUInt64ByName(char *param_1,ulong64 param_2)
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_a8;
-  uVar1 = Dvar_GenerateChecksum(param_1);
-  pdVar2 = Dvar_FindMalleableVar(uVar1);
-  if (pdVar2 == (dvar_t *)0x0) {
+  uVar1 = Dvar_GenerateChecksum(dvarName);
+  dvar = Dvar_FindMalleableVar(uVar1);
+  if (dvar == (dvar_t *)0x0) {
     Com_sprintf(local_38,0x20,"%llu");
-    if (param_1 == (char *)0x0) {
+    if (dvarName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf4c,
                          ASSERT_TYPE_ASSERT,"(dvarName)","%s");
@@ -7647,28 +7627,29 @@ void __cdecl Dvar_SetUInt64ByName(char *param_1,ulong64 param_2)
     local_58[0]._0_8_ = local_38;
     local_68.integer64 = 0;
     local_68._8_8_ = 0;
-    uVar1 = Dvar_GenerateChecksum(param_1);
-    Dvar_RegisterVariant(param_1,uVar1,'\t',0x100,local_58,(DvarLimits *)&local_68,"External Dvar");
+    uVar1 = Dvar_GenerateChecksum(dvarName);
+    Dvar_RegisterVariant(dvarName,uVar1,'\t',0x100,local_58,(DvarLimits *)&local_68,"External Dvar")
+    ;
   }
   else {
-    if (pdVar2->name == (char *)0x0) {
+    if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xfe2,
                          ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
     }
-    if ((pdVar2->type != '\a') && ((pdVar2->type != '\t' || ((pdVar2->flags & 0x100) == 0)))) {
+    if ((dvar->type != '\a') && ((dvar->type != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xfe4,
                          ASSERT_TYPE_ASSERT,
                          "( ( dvar->type == DVAR_TYPE_UINT64 || ( dvar->type == DVAR_TYPE_STRING && ( dvar->flags & (1 << 8) ) ) ) )"
                          ,"( dvar->name ) = %s");
     }
-    local_68.unsignedInt64 = param_2;
-    if (pdVar2->type != '\a') {
+    local_68.unsignedInt64 = value;
+    if (dvar->type != '\a') {
       Com_sprintf((char *)&local_58[0].integer,0x20,"%llu");
       local_68.string = (char *)local_58;
     }
-    Dvar_SetVariant(pdVar2,&local_68,DVAR_SOURCE_INTERNAL);
+    Dvar_SetVariant(dvar,&local_68,DVAR_SOURCE_INTERNAL);
   }
   return;
 }
@@ -7679,45 +7660,45 @@ void __cdecl Dvar_SetUInt64ByName(char *param_1,ulong64 param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Dvar_SetFloatByName(char *param_1,float param_2)
+void __cdecl Dvar_SetFloatByName(char *dvarName,float value)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
-  char *pcVar3;
+  uint checksum;
+  dvar_t *dvar;
+  char *value_00;
   undefined1 auStackY_88 [32];
   float local_58 [4];
   char local_48 [32];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_88;
-  uVar1 = Dvar_GenerateChecksum(param_1);
-  pdVar2 = Dvar_FindMalleableVar(uVar1);
-  if (pdVar2 == (dvar_t *)0x0) {
-    pcVar3 = va("%g");
-    Dvar_RegisterString(param_1,pcVar3,0x100,"External Dvar");
+  checksum = Dvar_GenerateChecksum(dvarName);
+  dvar = Dvar_FindMalleableVar(checksum);
+  if (dvar == (dvar_t *)0x0) {
+    value_00 = va("%g");
+    Dvar_RegisterString(dvarName,value_00,0x100,"External Dvar");
   }
   else {
-    if (pdVar2->name == (char *)0x0) {
+    if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xffb,
                          ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
     }
-    if ((pdVar2->type != '\x01') && ((pdVar2->type != '\t' || ((pdVar2->flags & 0x100) == 0)))) {
+    if ((dvar->type != '\x01') && ((dvar->type != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xffd,
                          ASSERT_TYPE_ASSERT,
                          "( ( dvar->type == DVAR_TYPE_FLOAT || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                          ,"( dvar->name ) = %s");
     }
-    if (pdVar2->type == '\x01') {
-      local_58[0] = param_2;
+    if (dvar->type == '\x01') {
+      local_58[0] = value;
     }
     else {
       Com_sprintf(local_48,0x20,"%g");
       local_58._0_8_ = local_48;
     }
-    Dvar_SetVariant(pdVar2,(DvarValue *)local_58,DVAR_SOURCE_INTERNAL);
+    Dvar_SetVariant(dvar,(DvarValue *)local_58,DVAR_SOURCE_INTERNAL);
   }
   return;
 }
@@ -7728,12 +7709,12 @@ void __cdecl Dvar_SetFloatByName(char *param_1,float param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Dvar_SetVec2ByName(char *param_1,float param_2,float param_3)
+void __cdecl Dvar_SetVec2ByName(char *dvarName,float x,float y)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
-  char *pcVar3;
+  uint checksum;
+  dvar_t *dvar;
+  char *value;
   undefined1 auStackY_b8 [32];
   float local_88;
   float fStack_84;
@@ -7741,34 +7722,34 @@ void __cdecl Dvar_SetVec2ByName(char *param_1,float param_2,float param_3)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_b8;
-  uVar1 = Dvar_GenerateChecksum(param_1);
-  pdVar2 = Dvar_FindMalleableVar(uVar1);
-  if (pdVar2 == (dvar_t *)0x0) {
-    pcVar3 = va("%g %g");
-    Dvar_RegisterString(param_1,pcVar3,0x100,"External Dvar");
+  checksum = Dvar_GenerateChecksum(dvarName);
+  dvar = Dvar_FindMalleableVar(checksum);
+  if (dvar == (dvar_t *)0x0) {
+    value = va("%g %g");
+    Dvar_RegisterString(dvarName,value,0x100,"External Dvar");
   }
   else {
-    if (pdVar2->name == (char *)0x0) {
+    if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1014,
                          ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
     }
-    if ((pdVar2->type != '\x02') && ((pdVar2->type != '\t' || ((pdVar2->flags & 0x100) == 0)))) {
+    if ((dvar->type != '\x02') && ((dvar->type != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1016,
                          ASSERT_TYPE_ASSERT,
                          "( ( dvar->type == DVAR_TYPE_FLOAT_2 || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                          ,"( dvar->name ) = %s");
     }
-    if (pdVar2->type == '\x02') {
-      fStack_84 = param_3;
-      local_88 = param_2;
+    if (dvar->type == '\x02') {
+      fStack_84 = y;
+      local_88 = x;
     }
     else {
       Com_sprintf(local_78,0x40,"%g %g");
       _local_88 = local_78;
     }
-    Dvar_SetVariant(pdVar2,(DvarValue *)&local_88,DVAR_SOURCE_INTERNAL);
+    Dvar_SetVariant(dvar,(DvarValue *)&local_88,DVAR_SOURCE_INTERNAL);
   }
   return;
 }
@@ -7779,12 +7760,12 @@ void __cdecl Dvar_SetVec2ByName(char *param_1,float param_2,float param_3)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Dvar_SetVec3ByName(char *param_1,float param_2,float param_3,float param_4)
+void __cdecl Dvar_SetVec3ByName(char *dvarName,float x,float y,float z)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
-  char *pcVar3;
+  uint checksum;
+  dvar_t *dvar;
+  char *value;
   undefined1 auStackY_f8 [32];
   float local_c8;
   float fStack_c4;
@@ -7794,36 +7775,35 @@ void __cdecl Dvar_SetVec3ByName(char *param_1,float param_2,float param_3,float 
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_f8;
-  uVar1 = Dvar_GenerateChecksum(param_1);
-  pdVar2 = Dvar_FindMalleableVar(uVar1);
-  if (pdVar2 == (dvar_t *)0x0) {
-    pcVar3 = va("%g %g %g");
-    Dvar_RegisterString(param_1,pcVar3,0x100,"External Dvar");
+  checksum = Dvar_GenerateChecksum(dvarName);
+  dvar = Dvar_FindMalleableVar(checksum);
+  if (dvar == (dvar_t *)0x0) {
+    value = va("%g %g %g");
+    Dvar_RegisterString(dvarName,value,0x100,"External Dvar");
   }
   else {
-    if (pdVar2->name == (char *)0x0) {
+    if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x102d,
                          ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
     }
-    if (((pdVar2->type - 3 & 0xf7) != 0) &&
-       ((pdVar2->type != '\t' || ((pdVar2->flags & 0x100) == 0)))) {
+    if (((dvar->type - 3 & 0xf7) != 0) && ((dvar->type != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x102f,
                          ASSERT_TYPE_ASSERT,
                          "( ( dvar->type == DVAR_TYPE_FLOAT_3 || dvar->type == DVAR_TYPE_FLOAT_3_COLOR || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                          ,"( dvar->name ) = %s");
     }
-    if ((pdVar2->type - 3 & 0xf7) == 0) {
-      fStack_c4 = param_3;
-      local_c8 = param_2;
-      fStack_c0 = param_4;
+    if ((dvar->type - 3 & 0xf7) == 0) {
+      fStack_c4 = y;
+      local_c8 = x;
+      fStack_c0 = z;
     }
     else {
       Com_sprintf(local_b8,0x60,"%g %g %g");
       _local_c8 = local_b8;
     }
-    Dvar_SetVariant(pdVar2,(DvarValue *)&local_c8,DVAR_SOURCE_INTERNAL);
+    Dvar_SetVariant(dvar,(DvarValue *)&local_c8,DVAR_SOURCE_INTERNAL);
   }
   return;
 }
@@ -7834,13 +7814,12 @@ void __cdecl Dvar_SetVec3ByName(char *param_1,float param_2,float param_3,float 
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl
-Dvar_SetVec4ByName(char *param_1,float param_2,float param_3,float param_4,float param_5)
+void __cdecl Dvar_SetVec4ByName(char *dvarName,float x,float y,float z,float w)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
-  char *pcVar3;
+  uint checksum;
+  dvar_t *dvar;
+  char *value;
   undefined1 auStackY_138 [32];
   float local_f8;
   float fStack_f4;
@@ -7850,36 +7829,36 @@ Dvar_SetVec4ByName(char *param_1,float param_2,float param_3,float param_4,float
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_138;
-  uVar1 = Dvar_GenerateChecksum(param_1);
-  pdVar2 = Dvar_FindMalleableVar(uVar1);
-  if (pdVar2 == (dvar_t *)0x0) {
-    pcVar3 = va("%g %g %g %g");
-    Dvar_RegisterString(param_1,pcVar3,0x100,"External Dvar");
+  checksum = Dvar_GenerateChecksum(dvarName);
+  dvar = Dvar_FindMalleableVar(checksum);
+  if (dvar == (dvar_t *)0x0) {
+    value = va("%g %g %g %g");
+    Dvar_RegisterString(dvarName,value,0x100,"External Dvar");
   }
   else {
-    if (pdVar2->name == (char *)0x0) {
+    if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1046,
                          ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
     }
-    if ((pdVar2->type != '\x04') && ((pdVar2->type != '\t' || ((pdVar2->flags & 0x100) == 0)))) {
+    if ((dvar->type != '\x04') && ((dvar->type != '\t' || ((dvar->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1048,
                          ASSERT_TYPE_ASSERT,
                          "( ( dvar->type == DVAR_TYPE_FLOAT_4 || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                          ,"( dvar->name ) = %s");
     }
-    if (pdVar2->type == '\x04') {
-      fStack_f4 = param_3;
-      local_f8 = param_2;
-      fStack_ec = param_5;
-      fStack_f0 = param_4;
+    if (dvar->type == '\x04') {
+      fStack_f4 = y;
+      local_f8 = x;
+      fStack_ec = w;
+      fStack_f0 = z;
     }
     else {
       Com_sprintf(local_e8,0x80,"%g %g %g %g");
       _local_f8 = local_e8;
     }
-    Dvar_SetVariant(pdVar2,(DvarValue *)&local_f8,DVAR_SOURCE_INTERNAL);
+    Dvar_SetVariant(dvar,(DvarValue *)&local_f8,DVAR_SOURCE_INTERNAL);
   }
   return;
 }
@@ -7890,55 +7869,55 @@ Dvar_SetVec4ByName(char *param_1,float param_2,float param_3,float param_4,float
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Dvar_SetStringByName(char *param_1,char *param_2)
+void __cdecl Dvar_SetStringByName(char *dvarName,char *value)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
+  uint checksum;
+  dvar_t *dvar;
   undefined1 auStackY_858 [32];
   DvarValue local_818;
   char local_808 [2032];
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_858;
-  uVar1 = Dvar_GenerateChecksum(param_1);
-  pdVar2 = Dvar_FindMalleableVar(uVar1);
-  if (pdVar2 == (dvar_t *)0x0) {
-    Dvar_RegisterString(param_1,param_2,0x100,"External Dvar");
+  checksum = Dvar_GenerateChecksum(dvarName);
+  dvar = Dvar_FindMalleableVar(checksum);
+  if (dvar == (dvar_t *)0x0) {
+    Dvar_RegisterString(dvarName,value,0x100,"External Dvar");
   }
   else {
-    if (pdVar2->name == (char *)0x0) {
+    if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x105e,
                          ASSERT_TYPE_ASSERT,"(dvar->name)","%s");
     }
-    if (1 < (byte)(pdVar2->type - 8)) {
+    if (1 < (byte)(dvar->type - 8)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1060,
                          ASSERT_TYPE_ASSERT,
                          "( ( dvar->type == DVAR_TYPE_STRING || dvar->type == DVAR_TYPE_ENUM ) )",
                          "( dvar->name ) = %s");
     }
-    if (param_2 == (char *)0x0) {
+    if (value == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1061,
                          ASSERT_TYPE_ASSERT,"(string)","%s");
     }
-    if (pdVar2->type == '\t') {
-      Core_strcpy(local_808,0x7e8,param_2);
+    if (dvar->type == '\t') {
+      Core_strcpy(local_808,0x7e8,value);
       local_818.string = local_808;
-      Dvar_SetVariant(pdVar2,&local_818,DVAR_SOURCE_INTERNAL);
+      Dvar_SetVariant(dvar,&local_818,DVAR_SOURCE_INTERNAL);
     }
     else {
-      local_818.integer = Dvar_StringToEnum(&pdVar2->domain,param_2);
+      local_818.integer = Dvar_StringToEnum(&dvar->domain,value);
       if (local_818.integer == -0x539) {
-        Dvar_DevGetUnobfuscatedName(pdVar2->name);
+        Dvar_DevGetUnobfuscatedName(dvar->name);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x106e,
                            ASSERT_TYPE_ASSERT,"(newValue.integer != (-1337))",
                            "%s\n\t%s doesn\'t include %s");
       }
-      Dvar_SetVariant(pdVar2,&local_818,DVAR_SOURCE_INTERNAL);
+      Dvar_SetVariant(dvar,&local_818,DVAR_SOURCE_INTERNAL);
     }
   }
   return;
@@ -7947,22 +7926,21 @@ void __cdecl Dvar_SetStringByName(char *param_1,char *param_2)
 
 // 141871D70  Dvar_SetColorByName  (universal/dvar.cpp:4459)
 
-void __cdecl
-Dvar_SetColorByName(char *param_1,float param_2,float param_3,float param_4,float param_5)
+void __cdecl Dvar_SetColorByName(char *dvarName,float r,float g,float b,float a)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
-  char *pcVar3;
+  uint checksum;
+  dvar_t *dvar;
+  char *value;
   
-  uVar1 = Dvar_GenerateChecksum(param_1);
-  pdVar2 = Dvar_FindMalleableVar(uVar1);
-  if (pdVar2 == (dvar_t *)0x0) {
-    pcVar3 = va("%g %g %g %g");
-    Dvar_RegisterString(param_1,pcVar3,0x100,"External Dvar");
+  checksum = Dvar_GenerateChecksum(dvarName);
+  dvar = Dvar_FindMalleableVar(checksum);
+  if (dvar == (dvar_t *)0x0) {
+    value = va("%g %g %g %g");
+    Dvar_RegisterString(dvarName,value,0x100,"External Dvar");
   }
   else {
-    Dvar_SetColorFromSource(pdVar2,param_2,param_3,param_4,param_5,DVAR_SOURCE_INTERNAL);
+    Dvar_SetColorFromSource(dvar,r,g,b,a,DVAR_SOURCE_INTERNAL);
   }
   return;
 }
@@ -7973,76 +7951,76 @@ Dvar_SetColorByName(char *param_1,float param_2,float param_3,float param_4,floa
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
 dvar_t * __cdecl
-Dvar_SetFromStringByNameFromScript(ScriptInstanceType param_1,char *param_2,char *param_3)
+Dvar_SetFromStringByNameFromScript(ScriptInstanceType instanceType,char *dvarName,char *string)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
+  uint checksum;
+  dvar_t *pdVar1;
   
   if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
               0x420) != 0) {
-    Dvar_DevGetUnobfuscatedName(param_2);
+    Dvar_DevGetUnobfuscatedName(dvarName);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1179,
                        ASSERT_TYPE_ASSERT,"(!s_allowPermanentDvars)",
                        "%s\n\tShould not register permanent script dvars (%s)");
   }
-  uVar1 = Dvar_GenerateChecksum(param_2);
-  pdVar2 = Dvar_FindMalleableVar(uVar1);
-  if (pdVar2 == (dvar_t *)0x0) {
-    pdVar2 = Dvar_RegisterString(param_2,param_3,0x80100,"External Dvar (Script)");
-    return pdVar2;
+  checksum = Dvar_GenerateChecksum(dvarName);
+  pdVar1 = Dvar_FindMalleableVar(checksum);
+  if (pdVar1 == (dvar_t *)0x0) {
+    pdVar1 = Dvar_RegisterString(dvarName,string,0x80100,"External Dvar (Script)");
+    return pdVar1;
   }
-  Dvar_SetFromStringFromSource(pdVar2,param_3,DVAR_SOURCE_SCRIPT);
-  return pdVar2;
+  Dvar_SetFromStringFromSource(pdVar1,string,DVAR_SOURCE_SCRIPT);
+  return pdVar1;
 }
 
 
 // 141872BC0  Dvar_SetFromStringByNameFromSource  (universal/dvar.cpp:4496)
 
 dvar_t * __cdecl
-Dvar_SetFromStringByNameFromSource(char *param_1,char *param_2,DvarSetSource param_3)
+Dvar_SetFromStringByNameFromSource(char *dvarName,char *string,DvarSetSource source)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
+  uint checksum;
+  dvar_t *dvar;
   
-  if (param_3 == DVAR_SOURCE_SCRIPT) {
+  if (source == DVAR_SOURCE_SCRIPT) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1193,
                        ASSERT_TYPE_ASSERT,"(source != DVAR_SOURCE_SCRIPT)",
                        "%s\n\tUse Dvar_SetFromStringByNameFromScript");
   }
-  uVar1 = Dvar_GenerateChecksum(param_1);
-  pdVar2 = Dvar_FindMalleableVar(uVar1);
-  if (pdVar2 == (dvar_t *)0x0) {
-    pdVar2 = Dvar_RegisterString(param_1,param_2,0x100,"External Dvar");
+  checksum = Dvar_GenerateChecksum(dvarName);
+  dvar = Dvar_FindMalleableVar(checksum);
+  if (dvar == (dvar_t *)0x0) {
+    dvar = Dvar_RegisterString(dvarName,string,0x100,"External Dvar");
   }
   else {
-    Dvar_SetFromStringFromSource(pdVar2,param_2,param_3);
+    Dvar_SetFromStringFromSource(dvar,string,source);
   }
-  return pdVar2;
+  return dvar;
 }
 
 
 // 141872A20  Dvar_SetFromStringByChecksumFromSource  (universal/dvar.cpp:4512)
 
 dvar_t * __cdecl
-Dvar_SetFromStringByChecksumFromSource(char *param_1,char *param_2,DvarSetSource param_3)
+Dvar_SetFromStringByChecksumFromSource(char *dvarName,char *string,DvarSetSource source)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
+  uint checksum;
+  dvar_t *dvar;
   
-  uVar1 = atoi(param_1);
-  pdVar2 = Dvar_FindMalleableVar(uVar1);
-  if (pdVar2 == (dvar_t *)0x0) {
-    pdVar2 = Dvar_RegisterString(param_1,param_2,0x100,"External Dvar");
+  checksum = atoi(dvarName);
+  dvar = Dvar_FindMalleableVar(checksum);
+  if (dvar == (dvar_t *)0x0) {
+    dvar = Dvar_RegisterString(dvarName,string,0x100,"External Dvar");
   }
   else {
-    Dvar_SetFromStringFromSource(pdVar2,param_2,param_3);
+    Dvar_SetFromStringFromSource(dvar,string,source);
   }
-  return pdVar2;
+  return dvar;
 }
 
 
@@ -8051,19 +8029,19 @@ Dvar_SetFromStringByChecksumFromSource(char *param_1,char *param_2,DvarSetSource
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
-void __cdecl Dvar_OverrideAutoexecSetting(dvar_t *param_1)
+void __cdecl Dvar_OverrideAutoexecSetting(dvar_t *dvar)
 
 {
   uint *puVar1;
   DvarValue local_18;
   
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x11af,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
   if (s_isLoadingAutoExecGlobalFlag) {
-    if (param_1 == (dvar_t *)0x0) {
+    if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1247,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s");
@@ -8078,10 +8056,10 @@ void __cdecl Dvar_OverrideAutoexecSetting(dvar_t *param_1)
     puVar1 = (uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8)
                      + 0x418);
     *puVar1 = *puVar1 | 0x8000;
-    local_18.integer64 = (param_1->current).integer64;
-    local_18._8_8_ = *(undefined8 *)((longlong)&param_1->current + 8);
-    param_1->flags = param_1->flags | 0x8000;
-    Dvar_UpdateResetValue(param_1,&local_18);
+    local_18.integer64 = (dvar->current).integer64;
+    local_18._8_8_ = *(undefined8 *)((longlong)&dvar->current + 8);
+    dvar->flags = dvar->flags | 0x8000;
+    Dvar_UpdateResetValue(dvar,&local_18);
   }
   return;
 }
@@ -8089,26 +8067,26 @@ void __cdecl Dvar_OverrideAutoexecSetting(dvar_t *param_1)
 
 // 1418723E0  Dvar_SetCommandByName  (universal/dvar.cpp:4552)
 
-void __cdecl Dvar_SetCommandByName(char *param_1,char *param_2,bool param_3)
+void __cdecl Dvar_SetCommandByName(char *dvarName,char *string,bool isSuperUser)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
+  uint checksum;
+  dvar_t *dvar;
   
-  uVar1 = Dvar_GenerateChecksum(param_1);
-  pdVar2 = Dvar_FindMalleableVar(uVar1);
-  if (pdVar2 == (dvar_t *)0x0) {
-    pdVar2 = Dvar_RegisterString(param_1,param_2,0x100,"External Dvar");
+  checksum = Dvar_GenerateChecksum(dvarName);
+  dvar = Dvar_FindMalleableVar(checksum);
+  if (dvar == (dvar_t *)0x0) {
+    dvar = Dvar_RegisterString(dvarName,string,0x100,"External Dvar");
   }
   else {
-    Dvar_SetFromStringFromSource(pdVar2,param_2,DVAR_SOURCE_EXTERNAL);
-    Dvar_SetName(pdVar2,param_1);
+    Dvar_SetFromStringFromSource(dvar,string,DVAR_SOURCE_EXTERNAL);
+    Dvar_SetName(dvar,dvarName);
   }
-  if (pdVar2 != (dvar_t *)0x0) {
-    if (param_3) {
-      Dvar_DevOverrideRegistrationLevel(pdVar2);
+  if (dvar != (dvar_t *)0x0) {
+    if (isSuperUser) {
+      Dvar_DevOverrideRegistrationLevel(dvar);
     }
-    Dvar_OverrideAutoexecSetting(pdVar2);
+    Dvar_OverrideAutoexecSetting(dvar);
   }
   return;
 }
@@ -8116,24 +8094,24 @@ void __cdecl Dvar_SetCommandByName(char *param_1,char *param_2,bool param_3)
 
 // 1418721E0  Dvar_SetCommandByChecksum  (universal/dvar.cpp:4585)
 
-void __cdecl Dvar_SetCommandByChecksum(uint param_1,char *param_2,bool param_3)
+void __cdecl Dvar_SetCommandByChecksum(uint checksum,char *string,bool isSuperUser)
 
 {
-  uint uVar1;
-  dvar_t *pdVar2;
+  uint checksum_00;
+  dvar_t *dvar;
   char *_Str;
   DvarLimits local_28;
   DvarValue local_18;
   
-  pdVar2 = Dvar_FindMalleableVar(param_1);
-  if (pdVar2 == (dvar_t *)0x0) {
+  dvar = Dvar_FindMalleableVar(checksum);
+  if (dvar == (dvar_t *)0x0) {
     _Str = va("%d");
     if (_Str == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf5f,
                          ASSERT_TYPE_ASSERT,"(dvarName)","%s");
     }
-    if (param_2 == (char *)0x0) {
+    if (string == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf62,
                          ASSERT_TYPE_ASSERT,"",
@@ -8142,19 +8120,19 @@ void __cdecl Dvar_SetCommandByChecksum(uint param_1,char *param_2,bool param_3)
     local_28.enumeration.stringCount = 0;
     local_28.integer.max = 0;
     local_28.enumeration.strings = (char **)0x0;
-    local_18.string = param_2;
-    uVar1 = atoi(_Str);
-    pdVar2 = Dvar_RegisterVariant
-                       (_Str,uVar1,'\t',0x100,&local_18,&local_28,"External Dvar (setChk)");
+    local_18.string = string;
+    checksum_00 = atoi(_Str);
+    dvar = Dvar_RegisterVariant
+                     (_Str,checksum_00,'\t',0x100,&local_18,&local_28,"External Dvar (setChk)");
   }
   else {
-    Dvar_SetFromStringFromSource(pdVar2,param_2,DVAR_SOURCE_EXTERNAL);
+    Dvar_SetFromStringFromSource(dvar,string,DVAR_SOURCE_EXTERNAL);
   }
-  if (pdVar2 != (dvar_t *)0x0) {
-    if (param_3) {
-      Dvar_DevOverrideRegistrationLevel(pdVar2);
+  if (dvar != (dvar_t *)0x0) {
+    if (isSuperUser) {
+      Dvar_DevOverrideRegistrationLevel(dvar);
     }
-    Dvar_OverrideAutoexecSetting(pdVar2);
+    Dvar_OverrideAutoexecSetting(dvar);
   }
   return;
 }
@@ -8174,16 +8152,16 @@ void __cdecl Dvar_SetCommandByChecksum(uint param_1,char *param_2,bool param_3)
 void __cdecl Dvar_ReportDvarConstUsage_Frame(void)
 
 {
-  char *pcVar1;
-  GameModeType GVar2;
-  bool bVar3;
-  threadId_t tVar4;
-  int iVar5;
-  char *pcVar6;
-  char *pcVar7;
-  BbConstUsageFlags *pBVar8;
-  int iVar9;
-  char *pcVar10;
+  char *value;
+  GameModeType GVar1;
+  bool bVar2;
+  threadId_t tVar3;
+  int iVar4;
+  char *value_00;
+  char *value_01;
+  BbConstUsageFlags *pBVar5;
+  int iVar6;
+  char *value_02;
   undefined1 auStackY_1238 [32];
   DvarValue local_11d8;
   DvarValue local_11c8;
@@ -8194,8 +8172,8 @@ void __cdecl Dvar_ReportDvarConstUsage_Frame(void)
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_1238;
-  tVar4 = Sys_GetCurrentThreadId();
-  if (g_dvarCritSect.writeThreadId == tVar4) {
+  tVar3 = Sys_GetCurrentThreadId();
+  if (g_dvarCritSect.writeThreadId == tVar3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0x3e,
                        ASSERT_TYPE_ASSERT,"( critSect->writeThreadId != Sys_GetCurrentThreadId() )",
@@ -8213,51 +8191,51 @@ void __cdecl Dvar_ReportDvarConstUsage_Frame(void)
   Com_Printf(0x10,"==============================================================\n");
   Com_Printf(0x10," dconst name -- coded value, override value -- game mode\n");
   Com_Printf(0x10,"--------------------------------------------------------------\n");
-  iVar9 = 0;
+  iVar6 = 0;
   if (0 < dvarCount) {
-    pBVar8 = &dvarPool[0].BbConstUsageFlags;
+    pBVar5 = &dvarPool[0].BbConstUsageFlags;
     do {
-      if (pBVar8->initialized != false) {
-        local_11d8.integer64 = ((DvarValue *)((longlong)(pBVar8 + -3) + 8))->integer64;
-        local_11d8._8_8_ = *(undefined8 *)((longlong)(pBVar8 + -3) + 0x10);
-        local_11c8.integer64 = (pBVar8->codeValue).integer64;
-        local_11c8._8_8_ = *(undefined8 *)((longlong)&pBVar8->codeValue + 8);
-        iVar5 = Dvar_ValuesEqual(*(uchar *)((longlong)(pBVar8 + -4) + 0x15),&local_11c8,&local_11d8)
+      if (pBVar5->initialized != false) {
+        local_11d8.integer64 = ((DvarValue *)((longlong)(pBVar5 + -3) + 8))->integer64;
+        local_11d8._8_8_ = *(undefined8 *)((longlong)(pBVar5 + -3) + 0x10);
+        local_11c8.integer64 = (pBVar5->codeValue).integer64;
+        local_11c8._8_8_ = *(undefined8 *)((longlong)&pBVar5->codeValue + 8);
+        iVar4 = Dvar_ValuesEqual(*(uchar *)((longlong)(pBVar5 + -4) + 0x15),&local_11c8,&local_11d8)
         ;
-        if (iVar5 == 0) {
-          local_11b8.integer64 = (pBVar8->codeValue).integer64;
-          local_11b8._8_8_ = *(undefined8 *)((longlong)&pBVar8->codeValue + 8);
-          pcVar1 = *(char **)((longlong)(pBVar8 + -5) + 0x10);
-          pcVar6 = Dvar_ValueToString(dvarPool + iVar9,&local_11b8);
-          if ((dvar_t *)((longlong)(pBVar8 + -5) + 0x10) == (dvar_t *)0x0) {
+        if (iVar4 == 0) {
+          local_11b8.integer64 = (pBVar5->codeValue).integer64;
+          local_11b8._8_8_ = *(undefined8 *)((longlong)&pBVar5->codeValue + 8);
+          value = *(char **)((longlong)(pBVar5 + -5) + 0x10);
+          value_00 = Dvar_ValueToString(dvarPool + iVar6,&local_11b8);
+          if ((dvar_t *)((longlong)(pBVar5 + -5) + 0x10) == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x60d,
                                ASSERT_TYPE_ASSERT,"(dvar)","%s");
           }
-          local_11a8.integer64 = ((DvarValue *)((longlong)(pBVar8 + -3) + 8))->integer64;
-          local_11a8._8_8_ = *(undefined8 *)((longlong)(pBVar8 + -3) + 0x10);
-          pcVar7 = Dvar_ValueToString((dvar_t *)((longlong)(pBVar8 + -5) + 0x10),&local_11a8);
-          GVar2 = Com_GameMode_GetActiveGameMode();
-          if (GVar2 == SP) {
-            pcVar10 = "SP";
+          local_11a8.integer64 = ((DvarValue *)((longlong)(pBVar5 + -3) + 8))->integer64;
+          local_11a8._8_8_ = *(undefined8 *)((longlong)(pBVar5 + -3) + 0x10);
+          value_01 = Dvar_ValueToString((dvar_t *)((longlong)(pBVar5 + -5) + 0x10),&local_11a8);
+          GVar1 = Com_GameMode_GetActiveGameMode();
+          if (GVar1 == SP) {
+            value_02 = "SP";
           }
           else {
-            GVar2 = Com_GameMode_GetActiveGameMode();
-            pcVar10 = "MP";
-            if (GVar2 == CP) {
-              pcVar10 = "CP";
+            GVar1 = Com_GameMode_GetActiveGameMode();
+            value_02 = "MP";
+            if (GVar1 == CP) {
+              value_02 = "CP";
             }
           }
-          bVar3 = DLog_IsActive();
-          if ((bVar3) && (bVar3 = DLog_CreateContext(&local_1198,0,local_1038,0x1000), bVar3)) {
-            bVar3 = DLog_IsActive();
-            if (bVar3) {
-              bVar3 = DLog_BeginEvent(&local_1198,"const_dvar_tracking");
+          bVar2 = DLog_IsActive();
+          if ((bVar2) && (bVar2 = DLog_CreateContext(&local_1198,0,local_1038,0x1000), bVar2)) {
+            bVar2 = DLog_IsActive();
+            if (bVar2) {
+              bVar2 = DLog_BeginEvent(&local_1198,"const_dvar_tracking");
               local_1198.autoEndEvent = true;
-              if ((((bVar3) && (bVar3 = DLog_String(&local_1198,"dvar",pcVar1,false), bVar3)) &&
-                  (bVar3 = DLog_String(&local_1198,"code_value",pcVar6,false), bVar3)) &&
-                 ((bVar3 = DLog_String(&local_1198,"override_value",pcVar7,false), bVar3 &&
-                  (bVar3 = DLog_String(&local_1198,"game_mode",pcVar10,false), bVar3)))) {
+              if ((((bVar2) && (bVar2 = DLog_String(&local_1198,"dvar",value,false), bVar2)) &&
+                  (bVar2 = DLog_String(&local_1198,"code_value",value_00,false), bVar2)) &&
+                 ((bVar2 = DLog_String(&local_1198,"override_value",value_01,false), bVar2 &&
+                  (bVar2 = DLog_String(&local_1198,"game_mode",value_02,false), bVar2)))) {
                 DLog_RecordContext(&local_1198);
               }
             }
@@ -8268,9 +8246,9 @@ void __cdecl Dvar_ReportDvarConstUsage_Frame(void)
           Com_Printf(0x10," %s -- %s, %s -- %s\n");
         }
       }
-      iVar9 = iVar9 + 1;
-      pBVar8 = (BbConstUsageFlags *)((longlong)(pBVar8 + 5) + 8);
-    } while (iVar9 < dvarCount);
+      iVar6 = iVar6 + 1;
+      pBVar5 = (BbConstUsageFlags *)((longlong)(pBVar5 + 5) + 8);
+    } while (iVar6 < dvarCount);
   }
   Com_Printf(0x10,"--------------------------------------------------------------\n");
   Com_Printf(0x10," End Dconst Usage Report\n");
@@ -8291,26 +8269,26 @@ void __cdecl Dvar_ReportDvarConstUsage_Frame(void)
 // global ThreadLocalStoragePointer ff00000058 HighGlobal void * (8)
 // global _tls_index 1567827dc HighGlobal ulong (4)
 
-void __cdecl Dvar_AddFlags(dvar_t *param_1,int param_2)
+void __cdecl Dvar_AddFlags(dvar_t *dvar,int flags)
 
 {
   uint *puVar1;
   
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1247,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  if ((param_2 & 0x291eU) != 0) {
+  if ((flags & 0x291eU) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1248,
                        ASSERT_TYPE_ASSERT,
                        "( ( (flags & ((1 << 2) | (1 << 11) | (1 << 13) | (1 << 8) | (1 << 1) | (1 << 4) | (1 << 3))) == 0 ) )"
                        ,"( flags ) = %i");
   }
-  if ((param_2 &
-      ~*(uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
-                0x41c)) != 0) {
+  if ((flags & ~*(uint *)(*(longlong *)
+                           ((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) + 0x41c
+                         )) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1251,
                        ASSERT_TYPE_ASSERT,"( ( !(flags & ~dvar_allowedModifiedFlags) ) )",
@@ -8318,27 +8296,27 @@ void __cdecl Dvar_AddFlags(dvar_t *param_1,int param_2)
   }
   puVar1 = (uint *)(*(longlong *)((longlong)ThreadLocalStoragePointer + (ulonglong)_tls_index * 8) +
                    0x418);
-  *puVar1 = *puVar1 | param_2;
-  param_1->flags = param_1->flags | param_2;
+  *puVar1 = *puVar1 | flags;
+  dvar->flags = dvar->flags | flags;
   return;
 }
 
 
 // 141870F90  Dvar_Reset  (universal/dvar.cpp:4706)
 
-void __cdecl Dvar_Reset(dvar_t *param_1,DvarSetSource param_2)
+void __cdecl Dvar_Reset(dvar_t *dvar,DvarSetSource setSource)
 
 {
   DvarValue local_18;
   
-  if (param_1 == (dvar_t *)0x0) {
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1263,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s");
   }
-  local_18.integer64 = (param_1->reset).integer64;
-  local_18._8_8_ = *(undefined8 *)((longlong)&param_1->reset + 8);
-  Dvar_SetVariant(param_1,&local_18,param_2);
+  local_18.integer64 = (dvar->reset).integer64;
+  local_18._8_8_ = *(undefined8 *)((longlong)&dvar->reset + 8);
+  Dvar_SetVariant(dvar,&local_18,setSource);
   return;
 }
 
@@ -8354,12 +8332,12 @@ void __cdecl Dvar_Init(void)
 {
   int *piVar1;
   bool bVar2;
-  uint uVar3;
-  dvar_t **ppdVar4;
-  ulonglong uVar5;
-  longlong lVar6;
-  dvar_t *pdVar7;
-  longlong lVar8;
+  uint checksum;
+  dvar_t **ppdVar3;
+  ulonglong uVar4;
+  longlong lVar5;
+  dvar_t *pdVar6;
+  longlong lVar7;
   DvarLimits local_28;
   DvarValue local_18;
   
@@ -8371,22 +8349,22 @@ void __cdecl Dvar_Init(void)
        0xffffffff;
   Dvar_AddCommands();
   memset(dvarHashTable,0xffff,0x32f2);
-  pdVar7 = dvarPool;
+  pdVar6 = dvarPool;
   memset(dvarPool,0,0x177000);
-  lVar8 = 12000;
-  ppdVar4 = sortedDvars;
-  lVar6 = 12000;
+  lVar7 = 12000;
+  ppdVar3 = sortedDvars;
+  lVar5 = 12000;
   do {
-    *ppdVar4 = pdVar7;
-    ppdVar4 = ppdVar4 + 1;
-    pdVar7 = pdVar7 + 1;
-    lVar6 = lVar6 + -1;
-  } while (lVar6 != 0);
+    *ppdVar3 = pdVar6;
+    ppdVar3 = ppdVar3 + 1;
+    pdVar6 = pdVar6 + 1;
+    lVar5 = lVar5 + -1;
+  } while (lVar5 != 0);
   do {
     I_irand(0,11999);
     I_irand(0,11999);
-    lVar8 = lVar8 + -1;
-  } while (lVar8 != 0);
+    lVar7 = lVar7 + -1;
+  } while (lVar7 != 0);
   bVar2 = Sys_IsMainThread();
   if (!bVar2) {
                     /* WARNING: Subroutine does not return */
@@ -8394,19 +8372,19 @@ void __cdecl Dvar_Init(void)
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())",
                        "%s\n\tCannot register permanent dvars from other threads");
   }
-  uVar5 = (ulonglong)_tls_index;
+  uVar4 = (ulonglong)_tls_index;
   local_18.unsignedInt64 = (ulonglong)(uint)local_18.unsignedInt64._4_4_ << 0x20;
   local_18.enabled = (bool)1;
-  piVar1 = (int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar5 * 8) + 0x420);
+  piVar1 = (int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar4 * 8) + 0x420);
   *piVar1 = *piVar1 + 1;
   local_28.integer64.min = 0;
   local_28.enumeration.strings = (char **)0x0;
-  uVar3 = Dvar_GenerateChecksum("MTOQLKRRSN");
+  checksum = Dvar_GenerateChecksum("MTOQLKRRSN");
   s_writeChangeToLog =
        Dvar_RegisterVariant
-                 ("MTOQLKRRSN",uVar3,'\0',0,&local_18,&local_28,
+                 ("MTOQLKRRSN",checksum,'\0',0,&local_18,&local_28,
                   "Dev-only flag to enable/disable writing every dvar change to the log");
-  if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar5 * 8) + 0x420) == 0) {
+  if (*(int *)(*(longlong *)((longlong)ThreadLocalStoragePointer + uVar4 * 8) + 0x420) == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x140b,
                        ASSERT_TYPE_ASSERT,"(s_allowPermanentDvars)",
@@ -8501,16 +8479,16 @@ LAB_141866f30:
 
 /* WARNING: Removing unreachable block (ram,0x0001418714f0) */
 
-void __cdecl Dvar_SaveDvars(MemoryFile *param_1,uint param_2)
+void __cdecl Dvar_SaveDvars(MemoryFile *memFile,uint filter)
 
 {
   ushort uVar1;
   ushort uVar2;
   ulonglong uVar3;
   threadId_t tVar4;
-  char *pcVar5;
-  longlong lVar6;
-  dvar_t *pdVar7;
+  char *p;
+  longlong lVar5;
+  dvar_t *dvar;
   int local_res18 [2];
   int local_res20 [2];
   uint local_68 [2];
@@ -8540,46 +8518,46 @@ void __cdecl Dvar_SaveDvars(MemoryFile *param_1,uint param_2)
   do {
     uVar1 = *local_60;
     while (uVar2 = uVar1, uVar2 != 0xffff) {
-      pdVar7 = dvarPool + uVar2;
+      dvar = dvarPool + uVar2;
       uVar1 = dvarPool[uVar2].hashNext;
-      if ((dvarPool[uVar2].flags & param_2) != 0) {
-        if (pdVar7->name == (char *)0x0) {
+      if ((dvarPool[uVar2].flags & filter) != 0) {
+        if (dvar->name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x12e2,
                              ASSERT_TYPE_ASSERT,"(var->name)","%s");
         }
-        lVar6 = -1;
+        lVar5 = -1;
         do {
-          lVar6 = lVar6 + 1;
-        } while (pdVar7->name[lVar6] != '\0');
-        if (0x3ff < (int)lVar6) {
+          lVar5 = lVar5 + 1;
+        } while (dvar->name[lVar5] != '\0');
+        if (0x3ff < (int)lVar5) {
           Com_PrintError(0x10,"ERROR: Truncating dvar name \'%s\' in save game\n");
-          lVar6 = 0x3ff;
+          lVar5 = 0x3ff;
         }
-        local_res18[0] = (int)lVar6;
-        MemFile_WriteData(param_1,4,local_res18);
-        MemFile_WriteData(param_1,(longlong)(int)lVar6,pdVar7->name);
+        local_res18[0] = (int)lVar5;
+        MemFile_WriteData(memFile,4,local_res18);
+        MemFile_WriteData(memFile,(longlong)(int)lVar5,dvar->name);
         local_48.integer64 = dvarPool[uVar2].current.integer64;
         local_48._8_8_ = *(undefined8 *)((longlong)&dvarPool[uVar2].current + 8);
-        pcVar5 = Dvar_ValueToString(pdVar7,&local_48);
-        if (pcVar5 == (char *)0x0) {
+        p = Dvar_ValueToString(dvar,&local_48);
+        if (p == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x12ed,
                              ASSERT_TYPE_ASSERT,"( ( stringValue ) )","( var->name ) = %s");
         }
-        lVar6 = -1;
+        lVar5 = -1;
         do {
-          lVar6 = lVar6 + 1;
-        } while (pcVar5[lVar6] != '\0');
-        if (0x3ff < (int)lVar6) {
+          lVar5 = lVar5 + 1;
+        } while (p[lVar5] != '\0');
+        if (0x3ff < (int)lVar5) {
           Com_PrintError(0x10,"ERROR: Truncating dvar value \'%s\' for dvar \'%s\' in save game\n");
-          lVar6 = 0x3ff;
+          lVar5 = 0x3ff;
         }
-        local_res20[0] = (int)lVar6;
-        MemFile_WriteData(param_1,4,local_res20);
-        MemFile_WriteData(param_1,(longlong)(int)lVar6,pcVar5);
+        local_res20[0] = (int)lVar5;
+        MemFile_WriteData(memFile,4,local_res20);
+        MemFile_WriteData(memFile,(longlong)(int)lVar5,p);
         local_68[0] = dvarPool[uVar2].checksum;
-        MemFile_WriteData(param_1,4,local_68);
+        MemFile_WriteData(memFile,4,local_68);
       }
     }
     local_60 = local_60 + 1;
@@ -8587,7 +8565,7 @@ void __cdecl Dvar_SaveDvars(MemoryFile *param_1,uint param_2)
   } while (local_58 != 0);
   uVar3 = (ulonglong)local_60 >> 0x20;
   local_60 = (ushort *)CONCAT44((int)uVar3,0xffffffff);
-  MemFile_WriteData(param_1,4,&local_60);
+  MemFile_WriteData(memFile,4,&local_60);
   if (g_dvarCritSect.readCount < 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0x5a,
@@ -8611,20 +8589,20 @@ void __cdecl Dvar_SaveDvars(MemoryFile *param_1,uint param_2)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl Dvar_LoadDvars(MemoryFile *param_1)
+void __cdecl Dvar_LoadDvars(MemoryFile *memFile)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
   int iVar3;
-  uint uVar4;
-  dvar_t *pdVar5;
-  long64 lVar6;
-  ulong64 uVar7;
-  char *pcVar8;
-  ulonglong uVar9;
-  float fVar10;
-  undefined4 uVar11;
+  uint checksum;
+  dvar_t *dvar;
+  long64 lVar4;
+  ulong64 uVar5;
+  char *pcVar6;
+  ulonglong uVar7;
+  float fVar8;
+  undefined4 uVar9;
   undefined1 auStackY_8e8 [32];
   undefined1 auStack_8a8 [16];
   int local_898;
@@ -8641,44 +8619,44 @@ void __cdecl Dvar_LoadDvars(MemoryFile *param_1)
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_8e8;
-  if (param_1 == (MemoryFile *)0x0) {
+  if (memFile == (MemoryFile *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x130d,
                        ASSERT_TYPE_ASSERT,"(memFile)","%s");
   }
-  MemFile_ReadData(param_1,4,&local_898);
+  MemFile_ReadData(memFile,4,&local_898);
   if (-1 < local_898) {
-    uVar11 = 0;
+    uVar9 = 0;
     do {
       iVar3 = local_898;
       if (0x3ff < local_898) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144175130);
       }
-      uVar9 = (ulonglong)iVar3;
-      MemFile_ReadData(param_1,uVar9,local_448);
-      if (0x3ff < uVar9) {
+      uVar7 = (ulonglong)iVar3;
+      MemFile_ReadData(memFile,uVar7,local_448);
+      if (0x3ff < uVar7) {
 LAB_14186bc83:
                     /* WARNING: Subroutine does not return */
         __report_rangecheckfailure();
       }
-      local_448[uVar9] = '\0';
-      MemFile_ReadData(param_1,4,&local_894);
-      uVar9 = (ulonglong)local_894;
+      local_448[uVar7] = '\0';
+      MemFile_ReadData(memFile,4,&local_894);
+      uVar7 = (ulonglong)local_894;
       if (local_894 < 0) {
         return;
       }
       if (0x3ff < local_894) {
         Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x144175180);
       }
-      MemFile_ReadData(param_1,uVar9,local_848);
-      if (0x3ff < uVar9) goto LAB_14186bc83;
-      local_848[uVar9] = '\0';
-      MemFile_ReadData(param_1,4,local_890);
-      pdVar5 = Dvar_FindMalleableVar(local_890[0]);
+      MemFile_ReadData(memFile,uVar7,local_848);
+      if (0x3ff < uVar7) goto LAB_14186bc83;
+      local_848[uVar7] = '\0';
+      MemFile_ReadData(memFile,4,local_890);
+      dvar = Dvar_FindMalleableVar(local_890[0]);
       auVar1 = auStack_8a8;
-      if (pdVar5 == (dvar_t *)0x0) {
-        pcVar8 = Dvar_DevGetObfuscatedName(local_448);
-        if (pcVar8 == (char *)0x0) {
+      if (dvar == (dvar_t *)0x0) {
+        pcVar6 = Dvar_DevGetObfuscatedName(local_448);
+        if (pcVar6 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0xf4c,
                              ASSERT_TYPE_ASSERT,"(dvarName)","%s");
@@ -8690,38 +8668,38 @@ LAB_14186bc83:
         local_888._8_8_ = 0;
         local_858._8_8_ = uStack_860;
         local_858.string = local_868;
-        uVar4 = Dvar_GenerateChecksum(pcVar8);
+        checksum = Dvar_GenerateChecksum(pcVar6);
         Dvar_RegisterVariant
-                  (pcVar8,uVar4,'\t',0x100,&local_858,(DvarLimits *)&local_888,"External Dvar");
+                  (pcVar6,checksum,'\t',0x100,&local_858,(DvarLimits *)&local_888,"External Dvar");
       }
       else {
-        local_888.integer64 = (long64)(pdVar5->domain).integer;
-        local_888._8_8_ = (pdVar5->domain).enumeration.strings;
-        switch(pdVar5->type) {
+        local_888.integer64 = (long64)(dvar->domain).integer;
+        local_888._8_8_ = (dvar->domain).enumeration.strings;
+        switch(dvar->type) {
         case '\0':
           bVar2 = Dvar_StringToBool(local_848);
           auStack_8a8[0] = bVar2;
           break;
         case '\x01':
-          fVar10 = Dvar_StringToFloat(local_848);
-          auStack_8a8._0_4_ = fVar10;
+          fVar8 = Dvar_StringToFloat(local_848);
+          auStack_8a8._0_4_ = fVar8;
           break;
         case '\x02':
-          auStack_8a8._4_4_ = uVar11;
-          auStack_8a8._0_4_ = uVar11;
+          auStack_8a8._4_4_ = uVar9;
+          auStack_8a8._0_4_ = uVar9;
           sscanf(local_848,"%g %g");
           break;
         case '\x03':
         case '\v':
-          pcVar8 = "%g %g %g";
+          pcVar6 = "%g %g %g";
           if (local_848[0] == '(') {
-            pcVar8 = "( %g, %g, %g )";
+            pcVar6 = "( %g, %g, %g )";
           }
-          auStack_8a8._4_4_ = uVar11;
-          auStack_8a8._0_4_ = uVar11;
+          auStack_8a8._4_4_ = uVar9;
+          auStack_8a8._0_4_ = uVar9;
           auStack_8a8._12_4_ = auVar1._12_4_;
-          auStack_8a8._8_4_ = uVar11;
-          sscanf(local_848,pcVar8);
+          auStack_8a8._8_4_ = uVar9;
+          sscanf(local_848,pcVar6);
           break;
         case '\x04':
           auStack_8a8 = ZEXT816(0) << 0x20;
@@ -8732,12 +8710,12 @@ LAB_14186bc83:
           auStack_8a8._0_4_ = iVar3;
           break;
         case '\x06':
-          lVar6 = Dvar_StringToInt64(local_848);
-          auStack_8a8._0_8_ = lVar6;
+          lVar4 = Dvar_StringToInt64(local_848);
+          auStack_8a8._0_8_ = lVar4;
           break;
         case '\a':
-          uVar7 = I_atoui64(local_848);
-          auStack_8a8._0_8_ = uVar7;
+          uVar5 = I_atoui64(local_848);
+          auStack_8a8._0_8_ = uVar5;
           break;
         case '\b':
           iVar3 = Dvar_StringToEnum((DvarLimits *)&local_888,local_848);
@@ -8756,9 +8734,9 @@ LAB_14186bc83:
         }
         local_888.integer64 = auStack_8a8._0_8_;
         local_888._8_8_ = auStack_8a8._8_8_;
-        Dvar_SetVariant(pdVar5,&local_888,DVAR_SOURCE_INTERNAL);
+        Dvar_SetVariant(dvar,&local_888,DVAR_SOURCE_INTERNAL);
       }
-      MemFile_ReadData(param_1,4,&local_898);
+      MemFile_ReadData(memFile,4,&local_898);
     } while (-1 < local_898);
   }
   return;
@@ -8773,18 +8751,18 @@ LAB_14186bc83:
 /* WARNING: Removing unreachable block (ram,0x0001418711ae) */
 /* WARNING: Removing unreachable block (ram,0x00014187108e) */
 
-void __cdecl Dvar_ResetDvars(uint param_1,DvarSetSource param_2)
+void __cdecl Dvar_ResetDvars(uint filter,DvarSetSource setSource)
 
 {
-  dvar_t *pdVar1;
-  threadId_t tVar2;
+  dvar_t *dvar;
+  threadId_t tVar1;
+  int iVar2;
   int iVar3;
-  int iVar4;
-  dvar_t **ppdVar5;
+  dvar_t **ppdVar4;
   DvarValue local_28;
   
-  tVar2 = Sys_GetCurrentThreadId();
-  if (g_dvarCritSect.writeThreadId == tVar2) {
+  tVar1 = Sys_GetCurrentThreadId();
+  if (g_dvarCritSect.writeThreadId == tVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock.h",0x3e,
                        ASSERT_TYPE_ASSERT,"( critSect->writeThreadId != Sys_GetCurrentThreadId() )",
@@ -8794,26 +8772,26 @@ void __cdecl Dvar_ResetDvars(uint param_1,DvarSetSource param_2)
   LOCK();
   g_dvarCritSect.readCount = g_dvarCritSect.readCount + 1;
   UNLOCK();
-  iVar3 = dvarCount;
-  while (dvarCount = iVar3, g_dvarCritSect.writeCount != 0) {
+  iVar2 = dvarCount;
+  while (dvarCount = iVar2, g_dvarCritSect.writeCount != 0) {
     Sys_Sleep(0);
-    iVar3 = dvarCount;
+    iVar2 = dvarCount;
   }
-  iVar4 = 0;
+  iVar3 = 0;
   g_dvarCritSect.writeCount = 0;
-  if (0 < iVar3) {
-    ppdVar5 = sortedDvars;
+  if (0 < iVar2) {
+    ppdVar4 = sortedDvars;
     do {
-      pdVar1 = *ppdVar5;
-      if ((pdVar1->flags & param_1) != 0) {
-        local_28.integer64 = (pdVar1->reset).integer64;
-        local_28._8_8_ = *(undefined8 *)((longlong)&pdVar1->reset + 8);
-        Dvar_SetVariant(pdVar1,&local_28,param_2);
-        iVar3 = dvarCount;
+      dvar = *ppdVar4;
+      if ((dvar->flags & filter) != 0) {
+        local_28.integer64 = (dvar->reset).integer64;
+        local_28._8_8_ = *(undefined8 *)((longlong)&dvar->reset + 8);
+        Dvar_SetVariant(dvar,&local_28,setSource);
+        iVar2 = dvarCount;
       }
-      iVar4 = iVar4 + 1;
-      ppdVar5 = ppdVar5 + 1;
-    } while (iVar4 < iVar3);
+      iVar3 = iVar3 + 1;
+      ppdVar4 = ppdVar4 + 1;
+    } while (iVar3 < iVar2);
   }
   if (0 < g_dvarCritSect.readCount) {
     LOCK();
@@ -8829,37 +8807,37 @@ void __cdecl Dvar_ResetDvars(uint param_1,DvarSetSource param_2)
 
 // 141866AD0  Com_SaveDvarsToBuffer  (universal/dvar.cpp:4951)
 
-bool __cdecl Com_SaveDvarsToBuffer(char **param_1,uint param_2,char *param_3,ulong64 param_4)
+bool __cdecl Com_SaveDvarsToBuffer(char **dvarnames,uint numDvars,char *buffer,ulong64 bufsize)
 
 {
-  uint uVar1;
-  int iVar2;
-  dvar_t *pdVar3;
-  uint uVar4;
+  uint checksum;
+  int iVar1;
+  dvar_t *dvar;
+  uint uVar2;
   DvarValue local_38;
   
-  uVar4 = 0;
-  if (param_2 != 0) {
+  uVar2 = 0;
+  if (numDvars != 0) {
     do {
-      uVar1 = Dvar_GenerateChecksum(*param_1);
-      pdVar3 = Dvar_FindMalleableVar(uVar1);
-      if (pdVar3 == (dvar_t *)0x0) {
+      checksum = Dvar_GenerateChecksum(*dvarnames);
+      dvar = Dvar_FindMalleableVar(checksum);
+      if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x1364,
                            ASSERT_TYPE_ASSERT,"(dvar)","%s");
       }
-      local_38.integer64 = (pdVar3->current).integer64;
-      local_38._8_8_ = *(undefined8 *)((longlong)&pdVar3->current + 8);
-      Dvar_ValueToString(pdVar3,&local_38);
-      iVar2 = Com_sprintf_truncate(param_3,param_4,"%d \"%s\"\n");
-      if (iVar2 < 0) {
+      local_38.integer64 = (dvar->current).integer64;
+      local_38._8_8_ = *(undefined8 *)((longlong)&dvar->current + 8);
+      Dvar_ValueToString(dvar,&local_38);
+      iVar1 = Com_sprintf_truncate(buffer,bufsize,"%d \"%s\"\n");
+      if (iVar1 < 0) {
         return false;
       }
-      uVar4 = uVar4 + 1;
-      param_3 = param_3 + iVar2;
-      param_4 = param_4 - (longlong)iVar2;
-      param_1 = param_1 + 1;
-    } while (uVar4 < param_2);
+      uVar2 = uVar2 + 1;
+      buffer = buffer + iVar1;
+      bufsize = bufsize - (longlong)iVar1;
+      dvarnames = dvarnames + 1;
+    } while (uVar2 < numDvars);
   }
   return true;
 }
@@ -8871,20 +8849,20 @@ bool __cdecl Com_SaveDvarsToBuffer(char **param_1,uint param_2,char *param_3,ulo
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl Com_LoadDvarsFromBuffer(char **param_1,uint param_2,char *param_3,char *param_4)
+bool __cdecl Com_LoadDvarsFromBuffer(char **dvarnames,uint numDvars,char *buffer,char *filename)
 
 {
   char cVar1;
-  char *pcVar2;
-  bool bVar3;
-  uint uVar4;
-  int iVar5;
-  dvar_t *pdVar6;
-  char *pcVar7;
-  uint uVar8;
-  ulonglong uVar9;
+  char *s1;
+  bool bVar2;
+  uint uVar3;
+  int iVar4;
+  dvar_t *pdVar5;
+  char *pcVar6;
+  uint uVar7;
+  ulonglong uVar8;
+  char **ppcVar9;
   char **ppcVar10;
-  char **ppcVar11;
   undefined1 auStackY_40c8 [32];
   char *local_4088;
   uint local_407c;
@@ -8895,96 +8873,96 @@ bool __cdecl Com_LoadDvarsFromBuffer(char **param_1,uint param_2,char *param_3,c
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_40c8;
-  uVar9 = (ulonglong)param_2;
-  local_4088 = param_3;
-  local_4078 = param_4;
-  local_4070 = param_1;
-  if (0x3fff < param_2) {
+  uVar8 = (ulonglong)numDvars;
+  local_4088 = buffer;
+  local_4078 = filename;
+  local_4070 = dvarnames;
+  if (0x3fff < numDvars) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x139b,
                        ASSERT_TYPE_ASSERT,"(numDvars < ( sizeof( *array_counter( wasRead ) ) + 0 ))"
                        ,"%s");
   }
-  memset(local_4058,0,uVar9);
+  memset(local_4058,0,uVar8);
   local_407c = 0;
-  ppcVar11 = param_1;
-  if (param_2 != 0) {
+  ppcVar10 = dvarnames;
+  if (numDvars != 0) {
     do {
-      uVar4 = Dvar_GenerateChecksum(*param_1);
-      pdVar6 = Dvar_FindMalleableVar(uVar4);
-      if (pdVar6 == (dvar_t *)0x0) {
+      uVar3 = Dvar_GenerateChecksum(*dvarnames);
+      pdVar5 = Dvar_FindMalleableVar(uVar3);
+      if (pdVar5 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x13a3,
                            ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tUnable to find dvar \'%s\'");
       }
-      local_4068.integer64 = (pdVar6->reset).integer64;
-      local_4068._8_8_ = *(undefined8 *)((longlong)&pdVar6->reset + 8);
-      Dvar_SetVariant(pdVar6,&local_4068,DVAR_SOURCE_INTERNAL);
-      param_1 = param_1 + 1;
-      uVar9 = uVar9 - 1;
-      param_4 = local_4078;
-      ppcVar11 = local_4070;
-    } while (uVar9 != 0);
+      local_4068.integer64 = (pdVar5->reset).integer64;
+      local_4068._8_8_ = *(undefined8 *)((longlong)&pdVar5->reset + 8);
+      Dvar_SetVariant(pdVar5,&local_4068,DVAR_SOURCE_INTERNAL);
+      dvarnames = dvarnames + 1;
+      uVar8 = uVar8 - 1;
+      filename = local_4078;
+      ppcVar10 = local_4070;
+    } while (uVar8 != 0);
   }
-  uVar4 = local_407c;
-  Com_BeginParseSession(param_4);
-  pcVar7 = Com_Parse(&local_4088);
-  cVar1 = *pcVar7;
+  uVar3 = local_407c;
+  Com_BeginParseSession(filename);
+  pcVar6 = Com_Parse(&local_4088);
+  cVar1 = *pcVar6;
   do {
     if (cVar1 == '\0') {
-      uVar9 = (ulonglong)param_2;
+      uVar8 = (ulonglong)numDvars;
       Com_EndParseSession();
-      if (uVar4 == param_2) {
-        bVar3 = true;
+      if (uVar3 == numDvars) {
+        bVar2 = true;
       }
       else {
         Com_PrintError(0x10,"ERROR: the following dvars were not specified in file \'%s\'\n");
-        if (param_2 != 0) {
-          pcVar7 = local_4058;
+        if (numDvars != 0) {
+          pcVar6 = local_4058;
           do {
-            if (*pcVar7 == '\0') {
+            if (*pcVar6 == '\0') {
               Com_PrintError(0x10,"  %s\n");
             }
-            pcVar7 = pcVar7 + 1;
-            uVar9 = uVar9 - 1;
-          } while (uVar9 != 0);
+            pcVar6 = pcVar6 + 1;
+            uVar8 = uVar8 - 1;
+          } while (uVar8 != 0);
         }
-        bVar3 = false;
+        bVar2 = false;
       }
-      return bVar3;
+      return bVar2;
     }
-    uVar9 = 0;
-    ppcVar10 = ppcVar11;
-    if (param_2 != 0) {
+    uVar8 = 0;
+    ppcVar9 = ppcVar10;
+    if (numDvars != 0) {
       do {
-        pcVar2 = *ppcVar10;
-        iVar5 = I_strnicmp(pcVar7,pcVar2,0x7fffffff);
-        if (iVar5 == 0) {
-          uVar8 = Dvar_GenerateChecksum(pcVar2);
-          pdVar6 = Dvar_FindMalleableVar(uVar8);
-          if (pdVar6 == (dvar_t *)0x0) {
+        s1 = *ppcVar9;
+        iVar4 = I_strnicmp(pcVar6,s1,0x7fffffff);
+        if (iVar4 == 0) {
+          uVar7 = Dvar_GenerateChecksum(s1);
+          pdVar5 = Dvar_FindMalleableVar(uVar7);
+          if (pdVar5 == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x13b4,
                                ASSERT_TYPE_ASSERT,"(dvar)","%s");
           }
-          pcVar7 = Com_ParseOnLine(&local_4088);
-          Dvar_SetFromStringFromSource(pdVar6,pcVar7,DVAR_SOURCE_INTERNAL);
-          if (local_4058[uVar9] == '\0') {
-            local_4058[uVar9] = '\x01';
-            uVar4 = uVar4 + 1;
+          pcVar6 = Com_ParseOnLine(&local_4088);
+          Dvar_SetFromStringFromSource(pdVar5,pcVar6,DVAR_SOURCE_INTERNAL);
+          if (local_4058[uVar8] == '\0') {
+            local_4058[uVar8] = '\x01';
+            uVar3 = uVar3 + 1;
           }
           goto LAB_1418668be;
         }
-        uVar8 = (int)uVar9 + 1;
-        uVar9 = (ulonglong)uVar8;
-        ppcVar10 = ppcVar10 + 1;
-      } while (uVar8 < param_2);
+        uVar7 = (int)uVar8 + 1;
+        uVar8 = (ulonglong)uVar7;
+        ppcVar9 = ppcVar9 + 1;
+      } while (uVar7 < numDvars);
     }
     Com_PrintWarning(0x10,"WARNING: unknown dvar \'%s\' in file \'%s\'\n");
 LAB_1418668be:
     Com_SkipRestOfLine(&local_4088);
-    pcVar7 = Com_Parse(&local_4088);
-    cVar1 = *pcVar7;
+    pcVar6 = Com_Parse(&local_4088);
+    cVar1 = *pcVar6;
   } while( true );
 }
 
@@ -8992,12 +8970,12 @@ LAB_1418668be:
 // 14186C670  Dvar_PrintServerDemoDvars  (universal/dvar.cpp:5084)
 // global s_serverDemoCount 14fa5c848 HighGlobal int (4)
 
-void __cdecl Dvar_PrintServerDemoDvars(dvar_t *param_1,void *param_2)
+void __cdecl Dvar_PrintServerDemoDvars(dvar_t *dvar,void *userData)
 
 {
-  if ((param_1->flags & 0x80) != 0) {
+  if ((dvar->flags & 0x80) != 0) {
     s_serverDemoCount = s_serverDemoCount + 1;
-    Dvar_DevGetUnobfuscatedName(param_1->name);
+    Dvar_DevGetUnobfuscatedName(dvar->name);
     Com_Printf(0x10,"  %04i. %s\n");
     return;
   }
@@ -9093,12 +9071,12 @@ void __cdecl Dvar_EndPermanentRegistration(void)
 
 // 141877E30  Dvar_ValidatePermanentDvars_Callback  (universal/dvar.cpp:5138)
 
-void __cdecl Dvar_ValidatePermanentDvars_Callback(dvar_t *param_1,void *param_2)
+void __cdecl Dvar_ValidatePermanentDvars_Callback(dvar_t *dvar,void *userData)
 
 {
-  if (PERMANENT < param_1->level) {
-    *(int *)param_2 = *(int *)param_2 + 1;
-    Dvar_DevGetUnobfuscatedName(param_1->name);
+  if (PERMANENT < dvar->level) {
+    *(int *)userData = *(int *)userData + 1;
+    Dvar_DevGetUnobfuscatedName(dvar->name);
     Com_Printf(0x10," \'%s\'\n");
     return;
   }
@@ -9112,8 +9090,8 @@ bool __cdecl Dvar_ValidatePermanentDvars(void)
 
 {
   char cVar1;
-  uint uVar2;
-  dvar_t *pdVar3;
+  uint checksum;
+  dvar_t *pdVar2;
   int local_res8 [8];
   
   Com_Printf(0x10,"Dvar_ValidatePermanentDvars Starting ....\n");
@@ -9123,21 +9101,21 @@ bool __cdecl Dvar_ValidatePermanentDvars(void)
   if (local_res8[0] == 0) {
     return true;
   }
-  uVar2 = Dvar_GenerateChecksum("LRQQRSOPNL");
-  pdVar3 = Dvar_FindMalleableVar(uVar2);
-  if (pdVar3 != (dvar_t *)0x0) {
-    if ((pdVar3->type != '\0') && ((pdVar3->type != '\t' || ((pdVar3->flags & 0x100) == 0)))) {
+  checksum = Dvar_GenerateChecksum("LRQQRSOPNL");
+  pdVar2 = Dvar_FindMalleableVar(checksum);
+  if (pdVar2 != (dvar_t *)0x0) {
+    if ((pdVar2->type != '\0') && ((pdVar2->type != '\t' || ((pdVar2->flags & 0x100) == 0)))) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.cpp",0x9e8,
                          ASSERT_TYPE_ASSERT,
                          "( ( dvar->type == DVAR_TYPE_BOOL || (dvar->type == DVAR_TYPE_STRING && (dvar->flags & (1 << 8))) ) )"
                          ,"( dvar->type ) = %i");
     }
-    if (pdVar3->type == '\0') {
-      cVar1 = (pdVar3->current).enabled;
+    if (pdVar2->type == '\0') {
+      cVar1 = (pdVar2->current).enabled;
     }
     else {
-      cVar1 = Dvar_StringToBool((pdVar3->current).string);
+      cVar1 = Dvar_StringToBool((pdVar2->current).string);
     }
     if (cVar1 != '\0') {
       return true;
@@ -9150,11 +9128,11 @@ bool __cdecl Dvar_ValidatePermanentDvars(void)
 // 141873FA0  Dvar_SetServerThreadCheckEnabled  (universal/dvar.cpp:5172)
 // global g_checkServerThread 14fa5c804 HighGlobal bool (1)
 
-void __cdecl Dvar_SetServerThreadCheckEnabled(bool param_1)
+void __cdecl Dvar_SetServerThreadCheckEnabled(bool isEnabled)
 
 {
   Com_Printf(0x10,"Dvar_SetServerThreadCheckEnabled set to %i\n");
-  g_checkServerThread = param_1;
+  g_checkServerThread = isEnabled;
   return;
 }
 

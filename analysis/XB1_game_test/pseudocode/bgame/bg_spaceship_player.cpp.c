@@ -18,58 +18,58 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 void __cdecl
 BgSpaceshipPlayer::BuildAxisFromForward
-          (vec3_t *param_1,tmat33_t<vec3_t> *param_2,tmat33_t<vec3_t> *param_3)
+          (vec3_t *forward,tmat33_t<vec3_t> *refAxis,tmat33_t<vec3_t> *outAxis)
 
 {
   float fVar1;
   float fVar2;
   undefined1 auVar3 [16];
-  tmat33_t<vec3_t> *ptVar4;
-  tmat33_t<vec3_t> *ptVar5;
-  tmat33_t<vec3_t> *ptVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
+  tmat33_t<vec3_t> *v1;
+  tmat33_t<vec3_t> *cross;
+  tmat33_t<vec3_t> *cross_00;
+  float fVar4;
+  undefined1 auVar5 [16];
   
-  fVar1 = param_1->v[0];
-  *(float *)param_3 = fVar1;
-  fVar7 = param_1->v[1];
-  (param_3->_s_1).row0.v[1] = fVar7;
-  fVar2 = param_1->v[2];
-  (param_3->_s_1).row0.v[2] = fVar2;
-  ptVar6 = (tmat33_t<vec3_t> *)(param_3->m + 1);
-  if (0.999 <= ABS(fVar7 * (param_2->_s_1).row2.v[1] + fVar1 * param_2->m[2].v[0] +
-                   fVar2 * (param_2->_s_1).row2.v[2])) {
-    ptVar5 = (tmat33_t<vec3_t> *)(param_3->m + 2);
-    Vec3Cross(param_3->m,param_2->m + 1,ptVar5->m);
-    fVar1 = *(float *)ptVar5;
-    auVar8 = ZEXT416((uint)SQRT(fVar1 * fVar1 +
-                                (param_3->_s_1).row2.v[1] * (param_3->_s_1).row2.v[1] +
-                                (param_3->_s_1).row2.v[2] * (param_3->_s_1).row2.v[2]));
-    auVar3 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
-    auVar3 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar3);
-    fVar7 = 1.0 / auVar3._0_4_;
-    *(float *)ptVar5 = fVar1 * fVar7;
-    (param_3->_s_1).row2.v[1] = fVar7 * (param_3->_s_1).row2.v[1];
-    (param_3->_s_1).row2.v[2] = fVar7 * (param_3->_s_1).row2.v[2];
-    ptVar4 = param_3;
+  fVar1 = forward->v[0];
+  *(float *)outAxis = fVar1;
+  fVar4 = forward->v[1];
+  (outAxis->_s_1).row0.v[1] = fVar4;
+  fVar2 = forward->v[2];
+  (outAxis->_s_1).row0.v[2] = fVar2;
+  cross_00 = (tmat33_t<vec3_t> *)(outAxis->m + 1);
+  if (0.999 <= ABS(fVar4 * (refAxis->_s_1).row2.v[1] + fVar1 * refAxis->m[2].v[0] +
+                   fVar2 * (refAxis->_s_1).row2.v[2])) {
+    cross = (tmat33_t<vec3_t> *)(outAxis->m + 2);
+    Vec3Cross(outAxis->m,refAxis->m + 1,cross->m);
+    fVar1 = *(float *)cross;
+    auVar5 = ZEXT416((uint)SQRT(fVar1 * fVar1 +
+                                (outAxis->_s_1).row2.v[1] * (outAxis->_s_1).row2.v[1] +
+                                (outAxis->_s_1).row2.v[2] * (outAxis->_s_1).row2.v[2]));
+    auVar3 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
+    auVar3 = vblendvps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),auVar3);
+    fVar4 = 1.0 / auVar3._0_4_;
+    *(float *)cross = fVar1 * fVar4;
+    (outAxis->_s_1).row2.v[1] = fVar4 * (outAxis->_s_1).row2.v[1];
+    (outAxis->_s_1).row2.v[2] = fVar4 * (outAxis->_s_1).row2.v[2];
+    v1 = outAxis;
   }
   else {
-    Vec3Cross(param_2->m + 2,param_3->m,ptVar6->m);
-    fVar1 = *(float *)ptVar6;
-    auVar8 = ZEXT416((uint)SQRT(fVar1 * fVar1 +
-                                (param_3->_s_1).row1.v[1] * (param_3->_s_1).row1.v[1] +
-                                (param_3->_s_1).row1.v[2] * (param_3->_s_1).row1.v[2]));
-    auVar3 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
-    auVar3 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar3);
-    fVar7 = 1.0 / auVar3._0_4_;
-    *(float *)ptVar6 = fVar1 * fVar7;
-    (param_3->_s_1).row1.v[1] = fVar7 * (param_3->_s_1).row1.v[1];
-    (param_3->_s_1).row1.v[2] = fVar7 * (param_3->_s_1).row1.v[2];
-    ptVar4 = ptVar6;
-    ptVar5 = param_3;
-    ptVar6 = (tmat33_t<vec3_t> *)(param_3->m + 2);
+    Vec3Cross(refAxis->m + 2,outAxis->m,cross_00->m);
+    fVar1 = *(float *)cross_00;
+    auVar5 = ZEXT416((uint)SQRT(fVar1 * fVar1 +
+                                (outAxis->_s_1).row1.v[1] * (outAxis->_s_1).row1.v[1] +
+                                (outAxis->_s_1).row1.v[2] * (outAxis->_s_1).row1.v[2]));
+    auVar3 = vcmpss_avx(auVar5,ZEXT416(0x80000000),2);
+    auVar3 = vblendvps_avx(auVar5,SUB6416(ZEXT464(0x3f800000),0),auVar3);
+    fVar4 = 1.0 / auVar3._0_4_;
+    *(float *)cross_00 = fVar1 * fVar4;
+    (outAxis->_s_1).row1.v[1] = fVar4 * (outAxis->_s_1).row1.v[1];
+    (outAxis->_s_1).row1.v[2] = fVar4 * (outAxis->_s_1).row1.v[2];
+    v1 = cross_00;
+    cross = outAxis;
+    cross_00 = (tmat33_t<vec3_t> *)(outAxis->m + 2);
   }
-  Vec3Cross(ptVar5->m,ptVar4->m,ptVar6->m);
+  Vec3Cross(cross->m,v1->m,cross_00->m);
   return;
 }
 

@@ -4,7 +4,7 @@
 
 GeneralChannelRequest * __thiscall
 GeneralChannelRequest::GeneralChannelRequest
-          (GeneralChannelRequest *this,char *param_1,ulong64 param_2,ulong64 param_3)
+          (GeneralChannelRequest *this,char *category,ulong64 channelID,ulong64 password)
 
 {
   int in_stack_00000028;
@@ -18,16 +18,16 @@ GeneralChannelRequest::GeneralChannelRequest
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(this->m_category + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  this->m_channelID = param_2;
-  this->m_password = param_3;
-  bdStrlcpy(this->m_category,param_1,0x10);
+  this->m_channelID = channelID;
+  this->m_password = password;
+  bdStrlcpy(this->m_category,category,0x10);
   return this;
 }
 
 
 // 1436EBA90  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmessaging/bdchannelrequest.h:22)
 
-void __cdecl GeneralChannelRequest::operator_delete(void *param_1,void *param_2)
+void __cdecl GeneralChannelRequest::operator_delete(void *__formal,void *__formal_2)
 
 {
   return;
@@ -37,16 +37,16 @@ void __cdecl GeneralChannelRequest::operator_delete(void *param_1,void *param_2)
 // 1436EC370  serialize  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdmessaging/bdchannelrequest.cpp:22)
 
 bool __thiscall
-GeneralChannelRequest::serialize(GeneralChannelRequest *this,bdStructBufferSerializer *param_1)
+GeneralChannelRequest::serialize(GeneralChannelRequest *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,this->m_category,0x10);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,this->m_category,0x10);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeUInt64(param_1,2,this->m_channelID);
+    bVar1 = bdStructBufferSerializer::writeUInt64(serializer,2,this->m_channelID);
     if (bVar1) {
-      bVar1 = bdStructBufferSerializer::writeUInt64(param_1,3,this->m_password);
+      bVar1 = bdStructBufferSerializer::writeUInt64(serializer,3,this->m_password);
       if (bVar1) {
         return true;
       }
@@ -60,8 +60,8 @@ GeneralChannelRequest::serialize(GeneralChannelRequest *this,bdStructBufferSeria
 
 bool __thiscall
 bdStructBufferSerializer::writeObjectArray<bdArray<GeneralChannelRequest>_>
-          (bdStructBufferSerializer *this,uint param_1,uint param_2,
-          bdArray<GeneralChannelRequest> *param_3)
+          (bdStructBufferSerializer *this,uint tag,uint numObjects,
+          bdArray<GeneralChannelRequest> *objects)
 
 {
   bool bVar1;
@@ -69,23 +69,23 @@ bdStructBufferSerializer::writeObjectArray<bdArray<GeneralChannelRequest>_>
   
   uVar2 = 0;
   bVar1 = true;
-  if (param_2 != 0) {
+  if (numObjects != 0) {
     do {
       if (bVar1 == false) {
 LAB_1436eb172:
         bVar1 = false;
       }
       else {
-        bdHandleAssert(uVar2 < param_3->m_size,"rangeCheck(i)",
+        bdHandleAssert(uVar2 < objects->m_size,"rangeCheck(i)",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdcore\\bdcontainers\\bdarray.inl"
                        ,"bdArray<class GeneralChannelRequest>::operator []",0x70,
                        "bdArray<T>::operator[], rangecheck failed");
-        bVar1 = writeObject(this,param_1,(bdStructBufferSerializable *)(param_3->m_data + uVar2));
+        bVar1 = writeObject(this,tag,(bdStructBufferSerializable *)(objects->m_data + uVar2));
         if (!bVar1) goto LAB_1436eb172;
         bVar1 = true;
       }
       uVar2 = uVar2 + 1;
-    } while (uVar2 < param_2);
+    } while (uVar2 < numObjects);
   }
   return bVar1;
 }
@@ -95,7 +95,8 @@ LAB_1436eb172:
 
 bdChannelGetChannelMembersRequest * __thiscall
 bdChannelGetChannelMembersRequest::bdChannelGetChannelMembersRequest
-          (bdChannelGetChannelMembersRequest *this,char *param_1,ulong64 param_2,uint param_3)
+          (bdChannelGetChannelMembersRequest *this,char *category,ulong64 channelID,
+          uint maxNumResult)
 
 {
   int in_stack_00000028;
@@ -109,9 +110,9 @@ bdChannelGetChannelMembersRequest::bdChannelGetChannelMembersRequest
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(this->m_category + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  this->m_channelID = param_2;
-  this->m_maxNumResult = param_3;
-  bdStrlcpy(this->m_category,param_1,0x10);
+  this->m_channelID = channelID;
+  this->m_maxNumResult = maxNumResult;
+  bdStrlcpy(this->m_category,category,0x10);
   return this;
 }
 
@@ -120,16 +121,16 @@ bdChannelGetChannelMembersRequest::bdChannelGetChannelMembersRequest
 
 bool __thiscall
 bdChannelGetChannelMembersRequest::serialize
-          (bdChannelGetChannelMembersRequest *this,bdStructBufferSerializer *param_1)
+          (bdChannelGetChannelMembersRequest *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,this->m_category,0x10);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,this->m_category,0x10);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeUInt64(param_1,2,this->m_channelID);
+    bVar1 = bdStructBufferSerializer::writeUInt64(serializer,2,this->m_channelID);
     if (bVar1) {
-      bVar1 = bdStructBufferSerializer::writeUInt32(param_1,3,this->m_maxNumResult);
+      bVar1 = bdStructBufferSerializer::writeUInt32(serializer,3,this->m_maxNumResult);
       if (bVar1) {
         return true;
       }
@@ -143,7 +144,7 @@ bdChannelGetChannelMembersRequest::serialize
 
 bdChannelPromoteUserRequest * __thiscall
 bdChannelPromoteUserRequest::bdChannelPromoteUserRequest
-          (bdChannelPromoteUserRequest *this,char *param_1,ulong64 param_2,ulong64 param_3)
+          (bdChannelPromoteUserRequest *this,char *category,ulong64 channelID,ulong64 userID)
 
 {
   int in_stack_00000028;
@@ -157,9 +158,9 @@ bdChannelPromoteUserRequest::bdChannelPromoteUserRequest
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(this->m_category + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  this->m_channelID = param_2;
-  this->m_newAdmin = param_3;
-  bdStrlcpy(this->m_category,param_1,0x10);
+  this->m_channelID = channelID;
+  this->m_newAdmin = userID;
+  bdStrlcpy(this->m_category,category,0x10);
   return this;
 }
 
@@ -168,16 +169,16 @@ bdChannelPromoteUserRequest::bdChannelPromoteUserRequest
 
 bool __thiscall
 bdChannelPromoteUserRequest::serialize
-          (bdChannelPromoteUserRequest *this,bdStructBufferSerializer *param_1)
+          (bdChannelPromoteUserRequest *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,this->m_category,0x10);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,this->m_category,0x10);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeUInt64(param_1,2,this->m_channelID);
+    bVar1 = bdStructBufferSerializer::writeUInt64(serializer,2,this->m_channelID);
     if (bVar1) {
-      bVar1 = bdStructBufferSerializer::writeUInt64(param_1,3,this->m_newAdmin);
+      bVar1 = bdStructBufferSerializer::writeUInt64(serializer,3,this->m_newAdmin);
       if (bVar1) {
         return true;
       }
@@ -191,8 +192,8 @@ bdChannelPromoteUserRequest::serialize
 
 bdChannelKickUserRequest * __thiscall
 bdChannelKickUserRequest::bdChannelKickUserRequest
-          (bdChannelKickUserRequest *this,char *param_1,ulong64 param_2,ulong64 param_3,uint param_4
-          ,bool param_5)
+          (bdChannelKickUserRequest *this,char *category,ulong64 channelID,ulong64 userID,
+          uint kickReason,bool alsoBan)
 
 {
   int in_stack_00000038;
@@ -206,11 +207,11 @@ bdChannelKickUserRequest::bdChannelKickUserRequest
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(this->m_category + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  this->m_channelID = param_2;
-  this->m_kickedUser = param_3;
-  this->m_kickReason = param_4;
-  this->m_alsoBan = param_5;
-  bdStrlcpy(this->m_category,param_1,0x10);
+  this->m_channelID = channelID;
+  this->m_kickedUser = userID;
+  this->m_kickReason = kickReason;
+  this->m_alsoBan = alsoBan;
+  bdStrlcpy(this->m_category,category,0x10);
   return this;
 }
 
@@ -219,20 +220,20 @@ bdChannelKickUserRequest::bdChannelKickUserRequest
 
 bool __thiscall
 bdChannelKickUserRequest::serialize
-          (bdChannelKickUserRequest *this,bdStructBufferSerializer *param_1)
+          (bdChannelKickUserRequest *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,this->m_category,0x10);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,this->m_category,0x10);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeUInt64(param_1,2,this->m_channelID);
+    bVar1 = bdStructBufferSerializer::writeUInt64(serializer,2,this->m_channelID);
     if (bVar1) {
-      bVar1 = bdStructBufferSerializer::writeUInt64(param_1,3,this->m_kickedUser);
+      bVar1 = bdStructBufferSerializer::writeUInt64(serializer,3,this->m_kickedUser);
       if (bVar1) {
-        bVar1 = bdStructBufferSerializer::writeUInt32(param_1,4,this->m_kickReason);
+        bVar1 = bdStructBufferSerializer::writeUInt32(serializer,4,this->m_kickReason);
         if (bVar1) {
-          bVar1 = bdStructBufferSerializer::writeBool(param_1,5,this->m_alsoBan);
+          bVar1 = bdStructBufferSerializer::writeBool(serializer,5,this->m_alsoBan);
           if (bVar1) {
             return true;
           }
@@ -248,7 +249,7 @@ bdChannelKickUserRequest::serialize
 
 bool __thiscall
 bdChannelGetChannelInfosRequest::serialize
-          (bdChannelGetChannelInfosRequest *this,bdStructBufferSerializer *param_1)
+          (bdChannelGetChannelInfosRequest *this,bdStructBufferSerializer *serializer)
 
 {
   uint uVar1;
@@ -266,7 +267,7 @@ bdChannelGetChannelInfosRequest::serialize
                        ,"bdArray<class GeneralChannelRequest>::operator []",0x70,
                        "bdArray<T>::operator[], rangecheck failed");
         bVar2 = bdStructBufferSerializer::writeObject
-                          (param_1,1,
+                          (serializer,1,
                            (bdStructBufferSerializable *)((this->m_channels).m_data + uVar3));
         if (!bVar2) goto LAB_1436ec485;
         bVar2 = true;
@@ -292,7 +293,7 @@ LAB_1436ec485:
 
 bdChannelGetChannelInfosRequest * __thiscall
 bdChannelGetChannelInfosRequest::addChannel
-          (bdChannelGetChannelInfosRequest *this,char *param_1,ulong64 param_2)
+          (bdChannelGetChannelInfosRequest *this,char *category,ulong64 channelID)
 
 {
   undefined1 auStack_98 [32];
@@ -315,8 +316,8 @@ bdChannelGetChannelInfosRequest::addChannel
   *(undefined ***)((longlong)&local_60 + (longlong)*(int *)(local_60 + 4)) =
        &GeneralChannelRequest::_vftable__for__bdReferencable__;
   local_58._24_8_ = 0;
-  local_58._16_8_ = param_2;
-  bdStrlcpy((char *)&local_58,param_1,0x10);
+  local_58._16_8_ = channelID;
+  bdStrlcpy((char *)&local_58,category,0x10);
   bdArray<GeneralChannelRequest>::pushBack(&this->m_channels,(GeneralChannelRequest *)local_68);
   bdStructBufferSerializable::~bdStructBufferSerializable(&local_58);
   bdReferencable::~bdReferencable(&local_38);
@@ -329,8 +330,8 @@ bdChannelGetChannelInfosRequest::addChannel
 
 bdChannelSendMessageRequest * __thiscall
 bdChannelSendMessageRequest::bdChannelSendMessageRequest
-          (bdChannelSendMessageRequest *this,char *param_1,ulong64 param_2,void *param_3,
-          uint param_4,uint param_5)
+          (bdChannelSendMessageRequest *this,char *category,ulong64 channelID,void *message,
+          uint messageSize,uint messageType)
 
 {
   uchar *_Dst;
@@ -345,13 +346,13 @@ bdChannelSendMessageRequest::bdChannelSendMessageRequest
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(this->m_category + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  this->m_channelID = param_2;
-  this->m_messageType = param_5;
-  bdStrlcpy(this->m_category,param_1,0x10);
-  this->m_messageSize = param_4;
-  _Dst = bdMemory::allocate((ulonglong)param_4);
+  this->m_channelID = channelID;
+  this->m_messageType = messageType;
+  bdStrlcpy(this->m_category,category,0x10);
+  this->m_messageSize = messageSize;
+  _Dst = bdMemory::allocate((ulonglong)messageSize);
   this->m_message = _Dst;
-  memcpy(_Dst,param_3,(ulonglong)this->m_messageSize);
+  memcpy(_Dst,message,(ulonglong)this->m_messageSize);
   return this;
 }
 
@@ -379,18 +380,18 @@ bdChannelSendMessageRequest::~bdChannelSendMessageRequest(bdChannelSendMessageRe
 
 bool __thiscall
 bdChannelSendMessageRequest::serialize
-          (bdChannelSendMessageRequest *this,bdStructBufferSerializer *param_1)
+          (bdChannelSendMessageRequest *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,this->m_category,0x10);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,this->m_category,0x10);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeUInt64(param_1,2,this->m_channelID);
+    bVar1 = bdStructBufferSerializer::writeUInt64(serializer,2,this->m_channelID);
     if (bVar1) {
-      bVar1 = bdStructBufferSerializer::writeBlob(param_1,3,this->m_message,this->m_messageSize);
+      bVar1 = bdStructBufferSerializer::writeBlob(serializer,3,this->m_message,this->m_messageSize);
       if (bVar1) {
-        bVar1 = bdStructBufferSerializer::writeUInt32(param_1,4,this->m_messageType);
+        bVar1 = bdStructBufferSerializer::writeUInt32(serializer,4,this->m_messageType);
         if (bVar1) {
           return true;
         }
@@ -405,8 +406,8 @@ bdChannelSendMessageRequest::serialize
 
 bdChannelWisperMessageRequest * __thiscall
 bdChannelWisperMessageRequest::bdChannelWisperMessageRequest
-          (bdChannelWisperMessageRequest *this,char *param_1,ulong64 param_2,ulong64 param_3,
-          void *param_4,uint param_5,uint param_6)
+          (bdChannelWisperMessageRequest *this,char *category,ulong64 channelID,ulong64 userID,
+          void *message,uint messageSize,uint messageType)
 
 {
   uchar *_Dst;
@@ -421,14 +422,14 @@ bdChannelWisperMessageRequest::bdChannelWisperMessageRequest
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(this->m_category + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  this->m_channelID = param_2;
-  this->m_userID = param_3;
-  this->m_messageType = param_6;
-  bdStrlcpy(this->m_category,param_1,0x10);
-  this->m_messageSize = param_5;
-  _Dst = bdMemory::allocate((ulonglong)param_5);
+  this->m_channelID = channelID;
+  this->m_userID = userID;
+  this->m_messageType = messageType;
+  bdStrlcpy(this->m_category,category,0x10);
+  this->m_messageSize = messageSize;
+  _Dst = bdMemory::allocate((ulonglong)messageSize);
   this->m_message = _Dst;
-  memcpy(_Dst,param_4,(ulonglong)this->m_messageSize);
+  memcpy(_Dst,message,(ulonglong)this->m_messageSize);
   return this;
 }
 
@@ -456,20 +457,21 @@ bdChannelWisperMessageRequest::~bdChannelWisperMessageRequest(bdChannelWisperMes
 
 bool __thiscall
 bdChannelWisperMessageRequest::serialize
-          (bdChannelWisperMessageRequest *this,bdStructBufferSerializer *param_1)
+          (bdChannelWisperMessageRequest *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,this->m_category,0x10);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,this->m_category,0x10);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeUInt64(param_1,2,this->m_channelID);
+    bVar1 = bdStructBufferSerializer::writeUInt64(serializer,2,this->m_channelID);
     if (bVar1) {
-      bVar1 = bdStructBufferSerializer::writeUInt64(param_1,3,this->m_userID);
+      bVar1 = bdStructBufferSerializer::writeUInt64(serializer,3,this->m_userID);
       if (bVar1) {
-        bVar1 = bdStructBufferSerializer::writeBlob(param_1,4,this->m_message,this->m_messageSize);
+        bVar1 = bdStructBufferSerializer::writeBlob
+                          (serializer,4,this->m_message,this->m_messageSize);
         if (bVar1) {
-          bVar1 = bdStructBufferSerializer::writeUInt32(param_1,5,this->m_messageType);
+          bVar1 = bdStructBufferSerializer::writeUInt32(serializer,5,this->m_messageType);
           if (bVar1) {
             return true;
           }
@@ -485,7 +487,8 @@ bdChannelWisperMessageRequest::serialize
 
 bdChannelSetChannelPasswordRequest * __thiscall
 bdChannelSetChannelPasswordRequest::bdChannelSetChannelPasswordRequest
-          (bdChannelSetChannelPasswordRequest *this,char *param_1,ulong64 param_2,ulong64 param_3)
+          (bdChannelSetChannelPasswordRequest *this,char *category,ulong64 channelID,
+          ulong64 newPassword)
 
 {
   int in_stack_00000028;
@@ -499,9 +502,9 @@ bdChannelSetChannelPasswordRequest::bdChannelSetChannelPasswordRequest
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(this->m_category + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  this->m_channelID = param_2;
-  this->m_password = param_3;
-  bdStrlcpy(this->m_category,param_1,0x10);
+  this->m_channelID = channelID;
+  this->m_password = newPassword;
+  bdStrlcpy(this->m_category,category,0x10);
   return this;
 }
 
@@ -510,16 +513,16 @@ bdChannelSetChannelPasswordRequest::bdChannelSetChannelPasswordRequest
 
 bool __thiscall
 bdChannelSetChannelPasswordRequest::serialize
-          (bdChannelSetChannelPasswordRequest *this,bdStructBufferSerializer *param_1)
+          (bdChannelSetChannelPasswordRequest *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,this->m_category,0x10);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,this->m_category,0x10);
   if (bVar1) {
-    bVar1 = bdStructBufferSerializer::writeUInt64(param_1,2,this->m_channelID);
+    bVar1 = bdStructBufferSerializer::writeUInt64(serializer,2,this->m_channelID);
     if (bVar1) {
-      bVar1 = bdStructBufferSerializer::writeUInt64(param_1,3,this->m_password);
+      bVar1 = bdStructBufferSerializer::writeUInt64(serializer,3,this->m_password);
       if (bVar1) {
         return true;
       }
@@ -533,7 +536,7 @@ bdChannelSetChannelPasswordRequest::serialize
 
 bdChannelUnsubscribeFromCategoryRequest * __thiscall
 bdChannelUnsubscribeFromCategoryRequest::bdChannelUnsubscribeFromCategoryRequest
-          (bdChannelUnsubscribeFromCategoryRequest *this,char *param_1)
+          (bdChannelUnsubscribeFromCategoryRequest *this,char *category)
 
 {
   int in_R8D;
@@ -547,7 +550,7 @@ bdChannelUnsubscribeFromCategoryRequest::bdChannelUnsubscribeFromCategoryRequest
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(this->m_category + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  bdStrlcpy(this->m_category,param_1,0x10);
+  bdStrlcpy(this->m_category,category,0x10);
   return this;
 }
 
@@ -556,12 +559,12 @@ bdChannelUnsubscribeFromCategoryRequest::bdChannelUnsubscribeFromCategoryRequest
 
 bool __thiscall
 bdChannelUnsubscribeFromCategoryRequest::serialize
-          (bdChannelUnsubscribeFromCategoryRequest *this,bdStructBufferSerializer *param_1)
+          (bdChannelUnsubscribeFromCategoryRequest *this,bdStructBufferSerializer *serializer)
 
 {
   bool bVar1;
   
-  bVar1 = bdStructBufferSerializer::writeString(param_1,1,this->m_category,0x10);
+  bVar1 = bdStructBufferSerializer::writeString(serializer,1,this->m_category,0x10);
   return bVar1;
 }
 
@@ -570,82 +573,82 @@ bdChannelUnsubscribeFromCategoryRequest::serialize
 
 void __thiscall
 bdArray<GeneralChannelRequest>::pushBack
-          (bdArray<GeneralChannelRequest> *this,GeneralChannelRequest *param_1)
+          (bdArray<GeneralChannelRequest> *this,GeneralChannelRequest *value)
 
 {
   bdStructBufferSerializable *this_00;
-  bdStructBufferSerializable *pbVar1;
-  longlong *plVar2;
-  uint uVar3;
-  GeneralChannelRequest *pGVar4;
-  longlong lVar5;
-  uint uVar6;
-  GeneralChannelRequest *pGVar7;
-  longlong *plVar8;
-  ulonglong uVar9;
-  uint uVar10;
-  longlong lVar11;
+  bdStructBufferSerializable *__formal;
+  longlong *plVar1;
+  uint uVar2;
+  GeneralChannelRequest *pGVar3;
+  longlong lVar4;
+  uint uVar5;
+  GeneralChannelRequest *pGVar6;
+  longlong *plVar7;
+  ulonglong uVar8;
+  uint n;
+  longlong lVar9;
   
-  uVar10 = this->m_size;
-  uVar3 = this->m_capacity;
-  if (uVar10 == uVar3) {
-    uVar6 = uVar3;
-    if (uVar3 == 0) {
-      uVar6 = 1;
+  n = this->m_size;
+  uVar2 = this->m_capacity;
+  if (n == uVar2) {
+    uVar5 = uVar2;
+    if (uVar2 == 0) {
+      uVar5 = 1;
     }
-    uVar6 = uVar6 + uVar3;
-    pGVar7 = (GeneralChannelRequest *)0x0;
-    if (uVar6 != 0) {
-      pGVar7 = bdMemory::allocate((ulonglong)uVar6 << 6);
-      pGVar4 = this->m_data;
-      uVar10 = 0;
+    uVar5 = uVar5 + uVar2;
+    pGVar6 = (GeneralChannelRequest *)0x0;
+    if (uVar5 != 0) {
+      pGVar6 = bdMemory::allocate((ulonglong)uVar5 << 6);
+      pGVar3 = this->m_data;
+      n = 0;
       if (this->m_size != 0) {
-        plVar8 = (longlong *)&pGVar7->field_0x8;
-        lVar11 = (longlong)pGVar4 - (longlong)pGVar7;
-        uVar9 = (ulonglong)this->m_size;
+        plVar7 = (longlong *)&pGVar6->field_0x8;
+        lVar9 = (longlong)pGVar3 - (longlong)pGVar6;
+        uVar8 = (ulonglong)this->m_size;
         do {
-          this_00 = (bdStructBufferSerializable *)(plVar8 + -1);
+          this_00 = (bdStructBufferSerializable *)(plVar7 + -1);
           if (this_00 != (bdStructBufferSerializable *)0x0) {
-            *plVar8 = (longlong)&GeneralChannelRequest::_vbtable_;
-            pbVar1 = (bdStructBufferSerializable *)(lVar11 + -8 + (longlong)plVar8);
+            *plVar7 = (longlong)&GeneralChannelRequest::_vbtable_;
+            __formal = (bdStructBufferSerializable *)(lVar9 + -8 + (longlong)plVar7);
             bdReferencable::bdReferencable
                       ((bdReferencable *)
-                       (lVar11 + (longlong)plVar8 + (longlong)pGVar7 + (0x28 - (longlong)pGVar4)),
+                       (lVar9 + (longlong)plVar7 + (longlong)pGVar6 + (0x28 - (longlong)pGVar3)),
                        (bdReferencable *)
-                       (&pbVar1->field_0x8 + *(int *)(*(longlong *)(lVar11 + (longlong)plVar8) + 4))
-                      );
-            bdStructBufferSerializable::bdStructBufferSerializable(this_00,pbVar1);
+                       (&__formal->field_0x8 + *(int *)(*(longlong *)(lVar9 + (longlong)plVar7) + 4)
+                       ));
+            bdStructBufferSerializable::bdStructBufferSerializable(this_00,__formal);
             *(undefined ***)this_00 =
                  &GeneralChannelRequest::_vftable__for__bdStructBufferSerializable__;
-            *(undefined ***)(&this_00->field_0x8 + *(int *)(*plVar8 + 4)) =
+            *(undefined ***)(&this_00->field_0x8 + *(int *)(*plVar7 + 4)) =
                  &GeneralChannelRequest::_vftable__for__bdReferencable__;
-            plVar2 = (longlong *)(lVar11 + 8 + (longlong)plVar8);
-            lVar5 = plVar2[1];
-            plVar8[1] = *plVar2;
-            plVar8[2] = lVar5;
-            plVar8[3] = *(longlong *)(lVar11 + 0x18 + (longlong)plVar8);
-            plVar8[4] = *(longlong *)(lVar11 + 0x20 + (longlong)plVar8);
+            plVar1 = (longlong *)(lVar9 + 8 + (longlong)plVar7);
+            lVar4 = plVar1[1];
+            plVar7[1] = *plVar1;
+            plVar7[2] = lVar4;
+            plVar7[3] = *(longlong *)(lVar9 + 0x18 + (longlong)plVar7);
+            plVar7[4] = *(longlong *)(lVar9 + 0x20 + (longlong)plVar7);
           }
-          plVar8 = plVar8 + 8;
-          uVar9 = uVar9 - 1;
-        } while (uVar9 != 0);
-        uVar10 = this->m_size;
+          plVar7 = plVar7 + 8;
+          uVar8 = uVar8 - 1;
+        } while (uVar8 != 0);
+        n = this->m_size;
       }
     }
-    destruct(this,this->m_data,uVar10);
+    destruct(this,this->m_data,n);
     bdMemory::deallocate(this->m_data);
-    this->m_data = pGVar7;
-    this->m_capacity = uVar6;
-    uVar10 = this->m_size;
+    this->m_data = pGVar6;
+    this->m_capacity = uVar5;
+    n = this->m_size;
   }
   else {
-    pGVar7 = this->m_data;
+    pGVar6 = this->m_data;
   }
-  if (pGVar7 + uVar10 != (GeneralChannelRequest *)0x0) {
-    GeneralChannelRequest::GeneralChannelRequest(pGVar7 + uVar10,param_1);
-    uVar10 = this->m_size;
+  if (pGVar6 + n != (GeneralChannelRequest *)0x0) {
+    GeneralChannelRequest::GeneralChannelRequest(pGVar6 + n,value);
+    n = this->m_size;
   }
-  this->m_size = uVar10 + 1;
+  this->m_size = n + 1;
   return;
 }
 
@@ -654,7 +657,7 @@ bdArray<GeneralChannelRequest>::pushBack
 
 void __thiscall
 bdArray<GeneralChannelRequest>::destruct
-          (bdArray<GeneralChannelRequest> *this,GeneralChannelRequest *param_1,uint param_2)
+          (bdArray<GeneralChannelRequest> *this,GeneralChannelRequest *src,uint n)
 
 {
   longlong lVar1;
@@ -662,14 +665,14 @@ bdArray<GeneralChannelRequest>::destruct
   ulonglong uVar3;
   longlong lVar4;
   
-  if (param_2 != 0) {
+  if (n != 0) {
     lVar2 = 0;
-    uVar3 = (ulonglong)param_2;
+    uVar3 = (ulonglong)n;
     lVar4 = lVar2;
     do {
-      lVar1 = (longlong)*(int *)(*(longlong *)(param_1->m_category + lVar2 + -8) + 4);
-      (*(code *)**(undefined8 **)(param_1->m_category + lVar1 + lVar2 + -8))
-                (param_1->m_category + lVar1 + lVar4 + -8,0);
+      lVar1 = (longlong)*(int *)(*(longlong *)(src->m_category + lVar2 + -8) + 4);
+      (*(code *)**(undefined8 **)(src->m_category + lVar1 + lVar2 + -8))
+                (src->m_category + lVar1 + lVar4 + -8,0);
       lVar4 = lVar4 + 0x40;
       lVar2 = lVar2 + 0x40;
       uVar3 = uVar3 - 1;
@@ -683,7 +686,7 @@ bdArray<GeneralChannelRequest>::destruct
 
 GeneralChannelRequest * __thiscall
 GeneralChannelRequest::GeneralChannelRequest
-          (GeneralChannelRequest *this,GeneralChannelRequest *param_1)
+          (GeneralChannelRequest *this,GeneralChannelRequest *__that)
 
 {
   undefined8 uVar1;
@@ -694,19 +697,18 @@ GeneralChannelRequest::GeneralChannelRequest
     bdReferencable::bdReferencable
               ((bdReferencable *)&this->field_0x30,
                (bdReferencable *)
-               (param_1->m_category + (longlong)*(int *)(*(longlong *)&param_1->field_0x8 + 4) + -8)
-              );
+               (__that->m_category + (longlong)*(int *)(*(longlong *)&__that->field_0x8 + 4) + -8));
   }
   bdStructBufferSerializable::bdStructBufferSerializable
-            ((bdStructBufferSerializable *)this,(bdStructBufferSerializable *)param_1);
+            ((bdStructBufferSerializable *)this,(bdStructBufferSerializable *)__that);
   *(undefined ***)this = &_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)(this->m_category + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -8) =
        &_vftable__for__bdReferencable__;
-  uVar1 = *(undefined8 *)(param_1->m_category + 8);
-  *(undefined8 *)this->m_category = *(undefined8 *)param_1->m_category;
+  uVar1 = *(undefined8 *)(__that->m_category + 8);
+  *(undefined8 *)this->m_category = *(undefined8 *)__that->m_category;
   *(undefined8 *)(this->m_category + 8) = uVar1;
-  this->m_channelID = param_1->m_channelID;
-  this->m_password = param_1->m_password;
+  this->m_channelID = __that->m_channelID;
+  this->m_password = __that->m_password;
   return this;
 }
 

@@ -168,7 +168,7 @@ bool __cdecl SEH_LanguageHasAssets(void)
 
 {
   bool bVar1;
-  char *pcVar2;
+  char *filename;
   undefined1 auStackY_148 [32];
   char local_118 [256];
   ulonglong local_18;
@@ -179,11 +179,11 @@ bool __cdecl SEH_LanguageHasAssets(void)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stringed\\stringed_hooks.cpp",0xb8,
                        ASSERT_TYPE_ASSERT,"(loc_language)","%s");
   }
-  pcVar2 = va("%s_%s.ff");
-  Sys_BuildAbsPath(local_118,0x100,SF_ZONE_LOC,pcVar2,"");
+  filename = va("%s_%s.ff");
+  Sys_BuildAbsPath(local_118,0x100,SF_ZONE_LOC,filename,"");
   bVar1 = Sys_FileExists(local_118);
   if (!bVar1) {
-    Sys_BuildAbsPath(local_118,0x100,SF_ZONE_LOC,pcVar2,"m");
+    Sys_BuildAbsPath(local_118,0x100,SF_ZONE_LOC,filename,"m");
     bVar1 = Sys_FileExists(local_118);
     if (!bVar1) {
       return bVar1;
@@ -195,16 +195,16 @@ bool __cdecl SEH_LanguageHasAssets(void)
 
 // 1417DD620  SEH_IsLanguagePresent  (stringed/stringed_hooks.cpp:286)
 
-bool __cdecl SEH_IsLanguagePresent(int param_1)
+bool __cdecl SEH_IsLanguagePresent(int iLanguage)
 
 {
-  if (0x14 < (uint)param_1) {
+  if (0x14 < (uint)iLanguage) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stringed\\stringed_hooks.cpp",0x11f,
                        ASSERT_TYPE_ASSERT,"(unsigned)( iLanguage ) < (unsigned)( MAX_LANGUAGES )",
                        "iLanguage doesn\'t index MAX_LANGUAGES\n\t%i not in [0, %i)");
   }
-  return g_languages[param_1].bPresent == 1;
+  return g_languages[iLanguage].bPresent == 1;
 }
 
 
@@ -216,111 +216,111 @@ bool __cdecl SEH_IsLanguagePresent(int param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SEH_InitFolders(bool param_1)
+void __cdecl SEH_InitFolders(bool forceNoZoneDirectory)
 
 {
   bool bVar1;
-  char *pcVar2;
-  int *piVar3;
-  uint uVar4;
-  int iVar5;
-  int iVar6;
-  int iVar7;
+  char *filename;
+  int *piVar2;
+  uint uVar3;
+  int iVar4;
+  int value;
+  int value_00;
   undefined1 auStackY_178 [32];
   char local_138 [256];
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_178;
-  piVar3 = &g_languages[0].bPresent;
-  iVar5 = 0;
-  iVar6 = (loc_language->current).integer;
-  iVar7 = iVar5;
+  piVar2 = &g_languages[0].bPresent;
+  iVar4 = 0;
+  value = (loc_language->current).integer;
+  value_00 = iVar4;
   do {
-    Dvar_SetInt_Internal(loc_language,iVar7);
+    Dvar_SetInt_Internal(loc_language,value_00);
     SEH_UpdateCurrentLanguage();
-    Sys_InitFolders(param_1);
+    Sys_InitFolders(forceNoZoneDirectory);
     if (loc_language == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stringed\\stringed_hooks.cpp",0xb8,
                          ASSERT_TYPE_ASSERT,"(loc_language)","%s");
     }
-    pcVar2 = va("%s_%s.ff");
-    Sys_BuildAbsPath(local_138,0x100,SF_ZONE_LOC,pcVar2,"");
+    filename = va("%s_%s.ff");
+    Sys_BuildAbsPath(local_138,0x100,SF_ZONE_LOC,filename,"");
     bVar1 = Sys_FileExists(local_138);
     if (bVar1) {
-      uVar4 = 1;
+      uVar3 = 1;
     }
     else {
-      Sys_BuildAbsPath(local_138,0x100,SF_ZONE_LOC,pcVar2,"m");
+      Sys_BuildAbsPath(local_138,0x100,SF_ZONE_LOC,filename,"m");
       bVar1 = Sys_FileExists(local_138);
-      uVar4 = (uint)bVar1;
+      uVar3 = (uint)bVar1;
     }
-    *piVar3 = uVar4;
-    iVar7 = iVar7 + 1;
-    piVar3 = piVar3 + 6;
-  } while (iVar7 < 0x15);
-  if (g_languages[iVar6].bPresent == 0) {
-    if ((iVar6 == 5) && (g_languages[0x13].bPresent != 0)) {
-      iVar6 = 0x13;
+    *piVar2 = uVar3;
+    value_00 = value_00 + 1;
+    piVar2 = piVar2 + 6;
+  } while (value_00 < 0x15);
+  if (g_languages[value].bPresent == 0) {
+    if ((value == 5) && (g_languages[0x13].bPresent != 0)) {
+      value = 0x13;
     }
     else {
       Com_PrintError(0x10,"Could not find language %d, determining fallback\n");
-      piVar3 = g_languagePriorityOrder;
+      piVar2 = g_languagePriorityOrder;
       do {
-        if (g_languages[*piVar3].bPresent != 0) {
+        if (g_languages[*piVar2].bPresent != 0) {
           Com_PrintError(0x10,"Falling back to found language \'%d\'\n");
-          iVar6 = g_languagePriorityOrder[iVar5];
+          value = g_languagePriorityOrder[iVar4];
           break;
         }
-        iVar5 = iVar5 + 1;
-        piVar3 = piVar3 + 1;
-        iVar6 = 0;
-      } while ((longlong)piVar3 < 0x147f85ed4);
+        iVar4 = iVar4 + 1;
+        piVar2 = piVar2 + 1;
+        value = 0;
+      } while ((longlong)piVar2 < 0x147f85ed4);
     }
   }
-  Dvar_SetInt_Internal(loc_language,iVar6);
+  Dvar_SetInt_Internal(loc_language,value);
   SEH_UpdateCurrentLanguage();
-  Sys_InitFolders(param_1);
+  Sys_InitFolders(forceNoZoneDirectory);
   return;
 }
 
 
 // 1417DCD20  I_strcat_truncate<1024>  (<external>/workspace/iw8/shared/codware/core/core_string.h:303)
 
-bool __cdecl I_strcat_truncate<1024>(char (*param_1) [1024],char *param_2)
+bool __cdecl I_strcat_truncate<1024>(char (*dest) [1024],char *src)
 
 {
   bool bVar1;
   
-  bVar1 = I_strcat_truncate(*param_1,0x400,param_2);
+  bVar1 = I_strcat_truncate(*dest,0x400,src);
   return bVar1;
 }
 
 
 // 1417DCD00  Core_strncpy<1024>  (<external>/workspace/iw8/shared/codware/core/core_string.h:357)
 
-void __cdecl Core_strncpy<1024>(char (*param_1) [1024],char *param_2,ulong64 param_3)
+void __cdecl Core_strncpy<1024>(char (*dest) [1024],char *src,ulong64 count)
 
 {
-  Core_strncpy(*param_1,0x400,param_2,param_3);
+  Core_strncpy(*dest,0x400,src,count);
   return;
 }
 
 
 // 1417DE430  SEH_VerifyLanguageSelection  (stringed/stringed_hooks.cpp:431)
 
-int __cdecl SEH_VerifyLanguageSelection(int param_1)
+int __cdecl SEH_VerifyLanguageSelection(int iLanguageSelection)
 
 {
   int iVar1;
   int iVar2;
   
-  if (g_languages[param_1].bPresent != 0) {
-    return param_1;
+  if (g_languages[iLanguageSelection].bPresent != 0) {
+    return iLanguageSelection;
   }
   iVar1 = 0;
   do {
-    iVar2 = (iVar1 + param_1) % 0x15;
+    iVar2 = (iVar1 + iLanguageSelection) % 0x15;
     if (g_languages[iVar2].bPresent != 0) {
       return iVar2;
     }
@@ -359,12 +359,12 @@ int __cdecl SEH_VerifyLanguageSelection(int param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-char * __cdecl SE_GetString(char *param_1)
+char * __cdecl SE_GetString(char *psPackageAndStringReference)
 
 {
   XAssetHeader XVar1;
   
-  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_LOCALIZE_ENTRY,param_1,0);
+  XVar1 = DB_FindXAssetHeader(ASSET_TYPE_LOCALIZE_ENTRY,psPackageAndStringReference,0);
   if (XVar1.physicsLibrary != (PhysicsLibrary *)0x0) {
     return (XVar1.physicsAsset)->havokData;
   }
@@ -403,16 +403,16 @@ char * __cdecl SE_GetString(char *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-char * __cdecl SEH_StringEd_GetString(char *param_1)
+char * __cdecl SEH_StringEd_GetString(char *pszReference)
 
 {
   char cVar1;
   XAssetHeader XVar2;
   
   if (((loc_translate != (dvar_t *)0x0) && ((loc_translate->current).enabled != false)) &&
-     (cVar1 = *param_1, cVar1 != '\0')) {
-    if (param_1[1] != '\0') {
-      XVar2 = DB_FindXAssetHeader(ASSET_TYPE_LOCALIZE_ENTRY,param_1,0);
+     (cVar1 = *pszReference, cVar1 != '\0')) {
+    if (pszReference[1] != '\0') {
+      XVar2 = DB_FindXAssetHeader(ASSET_TYPE_LOCALIZE_ENTRY,pszReference,0);
       if (XVar2.physicsLibrary != (PhysicsLibrary *)0x0) {
         return (XVar2.physicsAsset)->havokData;
       }
@@ -422,7 +422,7 @@ char * __cdecl SEH_StringEd_GetString(char *param_1)
       return s_singleCharUTF8Rep[(int)cVar1 & 0x7f];
     }
   }
-  return param_1;
+  return pszReference;
 }
 
 
@@ -430,13 +430,13 @@ char * __cdecl SEH_StringEd_GetString(char *param_1)
 // global DCONST_DVARBOOL_loc_warnings 14cdc9ed8 HighGlobal dvar_t * (8)
 // global DCONST_DVARBOOL_loc_warningsAsErrors 14cdc9ee8 HighGlobal dvar_t * (8)
 
-char * __cdecl SEH_SafeTranslateString(char *param_1)
+char * __cdecl SEH_SafeTranslateString(char *pszReference)
 
 {
   bool bVar1;
   char *pcVar2;
   
-  pcVar2 = SEH_StringEd_GetString(param_1);
+  pcVar2 = SEH_StringEd_GetString(pszReference);
   if (pcVar2 == (char *)0x0) {
     bVar1 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_loc_warnings,"loc_warnings");
     if (bVar1) {
@@ -449,11 +449,11 @@ char * __cdecl SEH_SafeTranslateString(char *param_1)
         Com_PrintWarning(0x10,"WARNING: Could not translate exe string \"%s\"\n");
       }
       Core_strcpy_truncate(szErrorString,0x400,"^1UNLOCALIZED(^7");
-      I_strcat_truncate(szErrorString,0x400,param_1);
+      I_strcat_truncate(szErrorString,0x400,pszReference);
       I_strcat_truncate(szErrorString,0x400,"^1)^7");
       return szErrorString;
     }
-    Core_strcpy_truncate(szErrorString,0x400,param_1);
+    Core_strcpy_truncate(szErrorString,0x400,pszReference);
     pcVar2 = szErrorString;
   }
   return pcVar2;
@@ -496,7 +496,8 @@ char * __cdecl SEH_SafeTranslateString(char *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-char * __cdecl SEH_LocalizeTextMessage(char *param_1,char *param_2,msgLocErrType_t param_3)
+char * __cdecl
+SEH_LocalizeTextMessage(char *pszInputBuffer,char *pszMessageType,msgLocErrType_t errType)
 
 {
   char cVar1;
@@ -508,19 +509,19 @@ char * __cdecl SEH_LocalizeTextMessage(char *param_1,char *param_2,msgLocErrType
   bool bVar7;
   int iVar8;
   XAssetHeader XVar9;
-  char (*pacVar10) [3];
-  ulonglong uVar11;
-  char *pcVar12;
-  int iVar13;
+  char (*src) [3];
+  ulonglong uVar10;
+  char *pcVar11;
+  int iVar12;
   char *_Dst;
-  char *pcVar14;
-  longlong lVar15;
-  uint uVar16;
-  ulonglong uVar17;
-  int iVar18;
-  longlong lVar19;
-  byte *pbVar20;
-  bool bVar21;
+  char *pcVar13;
+  longlong lVar14;
+  uint uVar15;
+  ulonglong uVar16;
+  int iVar17;
+  longlong lVar18;
+  byte *pbVar19;
+  bool bVar20;
   undefined1 auStackY_8d8 [32];
   int local_888;
   int local_884;
@@ -534,52 +535,52 @@ char * __cdecl SEH_LocalizeTextMessage(char *param_1,char *param_2,msgLocErrType
   _Dst = szStrings[iCurrString];
   memset(_Dst,0,0x400);
   bVar4 = true;
-  iVar13 = 0;
+  iVar12 = 0;
   bVar5 = false;
-  bVar6 = *param_1;
-  iVar18 = 0;
+  bVar6 = *pszInputBuffer;
+  iVar17 = 0;
   local_888 = 0;
-  bVar21 = true;
+  bVar20 = true;
   local_884 = 0;
   local_874 = 1;
-  pbVar20 = (byte *)param_1;
+  pbVar19 = (byte *)pszInputBuffer;
   if (bVar6 == 0) {
     return _Dst;
   }
   do {
     if ((bVar6 < 0x20) && ((0xc0400001U >> ((int)(char)bVar6 & 0x1fU) & 1) != 0)) {
-      if (param_1 < pbVar20) {
-        uVar17 = (longlong)pbVar20 - (longlong)param_1;
-        uVar16 = (uint)uVar17;
-        if (0xffffffff < uVar17 + 0x80000000) {
+      if (pszInputBuffer < pbVar19) {
+        uVar16 = (longlong)pbVar19 - (longlong)pszInputBuffer;
+        uVar15 = (uint)uVar16;
+        if (0xffffffff < uVar16 + 0x80000000) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                              ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
         }
-        if (0x400 - local_888 <= (int)uVar16) {
+        if (0x400 - local_888 <= (int)uVar15) {
           return (char *)0x0;
         }
-        Core_strncpy(local_848,0x400,param_1,(longlong)(int)uVar16);
+        Core_strncpy(local_848,0x400,pszInputBuffer,(longlong)(int)uVar15);
         if (bVar4) {
-          if (0xff < uVar16) {
+          if (0xff < uVar15) {
             return (char *)0x0;
           }
           if (((loc_translate == (dvar_t *)0x0) || ((loc_translate->current).enabled == false)) ||
              (local_848[0] == '\0')) {
 LAB_1417ddace:
-            pacVar10 = (char (*) [3])local_848;
+            src = (char (*) [3])local_848;
           }
           else {
             if (local_848[1] == '\0') {
               if (-1 < local_848[0]) goto LAB_1417ddace;
-              pacVar10 = s_singleCharUTF8Rep + ((int)local_848[0] & 0x7f);
+              src = s_singleCharUTF8Rep + ((int)local_848[0] & 0x7f);
 LAB_1417dda15:
-              if (pacVar10 != (char (*) [3])0x0) goto LAB_1417ddad6;
+              if (src != (char (*) [3])0x0) goto LAB_1417ddad6;
             }
             else {
               XVar9 = DB_FindXAssetHeader(ASSET_TYPE_LOCALIZE_ENTRY,local_848,0);
               if (XVar9.physicsLibrary != (PhysicsLibrary *)0x0) {
-                pacVar10 = (char (*) [3])(XVar9.physicsAsset)->havokData;
+                src = (char (*) [3])(XVar9.physicsAsset)->havokData;
                 goto LAB_1417dda15;
               }
             }
@@ -587,185 +588,185 @@ LAB_1417dda15:
             if (bVar7) {
               bVar7 = Dvar_GetBool_Internal_DebugName
                                 (DCONST_DVARBOOL_loc_warningsAsErrors,"loc_warningsAsErrors");
-              if ((bVar7) && (param_3 != LOCMSG_NOERR)) {
+              if ((bVar7) && (errType != LOCMSG_NOERR)) {
                 Com_Error_impl(ERR_LOCALIZATION,(ObfuscateErrorText)0x14415d720);
-                pcVar12 = "^1UNLOCALIZED(^7%s^1)^7";
+                pcVar11 = "^1UNLOCALIZED(^7%s^1)^7";
               }
               else {
                 Com_PrintWarning(0x10,"WARNING: Could not translate part of %s: \"%s\"\n");
-                pcVar12 = "^1UNLOCALIZED(^7%s^1)^7";
+                pcVar11 = "^1UNLOCALIZED(^7%s^1)^7";
               }
             }
             else {
-              pcVar12 = "%s";
+              pcVar11 = "%s";
             }
-            pacVar10 = (char (*) [3])va(pcVar12);
-            if (param_3 == LOCMSG_NOERR) {
+            src = (char (*) [3])va(pcVar11);
+            if (errType == LOCMSG_NOERR) {
               return (char *)0x0;
             }
           }
 LAB_1417ddad6:
-          Core_strcpy(local_848,0x400,*pacVar10);
-          uVar11 = 0xffffffffffffffff;
+          Core_strcpy(local_848,0x400,*src);
+          uVar10 = 0xffffffffffffffff;
           do {
-            uVar17 = uVar11 + 1;
-            lVar19 = uVar11 + 1;
-            uVar11 = uVar17;
-          } while (local_848[lVar19] != '\0');
-          uVar17 = uVar17 & 0xffffffff;
+            uVar16 = uVar10 + 1;
+            lVar18 = uVar10 + 1;
+            uVar10 = uVar16;
+          } while (local_848[lVar18] != '\0');
+          uVar16 = uVar16 & 0xffffffff;
         }
-        iVar3 = (int)uVar17;
-        iVar13 = iVar3 + local_888;
-        if (0x3ff < iVar13) {
+        iVar3 = (int)uVar16;
+        iVar12 = iVar3 + local_888;
+        if (0x3ff < iVar12) {
           bVar7 = Dvar_GetBool_Internal_DebugName(DCONST_DVARBOOL_loc_warnings,"loc_warnings");
           if (((bVar7) &&
               (bVar7 = Dvar_GetBool_Internal_DebugName
                                  (DCONST_DVARBOOL_loc_warningsAsErrors,"loc_warningsAsErrors"),
-              bVar7)) && (param_3 != LOCMSG_NOERR)) {
+              bVar7)) && (errType != LOCMSG_NOERR)) {
             Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x14415d7b8);
           }
           Com_Printf(0x10,"%s too long when translated: \"%s\"\n");
         }
         if (0 < (int)(iVar3 - 2U)) {
-          pcVar12 = local_848;
-          uVar17 = (ulonglong)(iVar3 - 2U);
-          pcVar14 = local_848;
+          pcVar11 = local_848;
+          uVar16 = (ulonglong)(iVar3 - 2U);
+          pcVar13 = local_848;
           do {
-            iVar8 = strncmp(pcVar14,"&&",2);
-            if ((iVar8 == 0) && ((byte)(pcVar12[2] - 0x30U) < 10)) {
-              if (bVar21) {
-                iVar18 = iVar18 + 1;
+            iVar8 = strncmp(pcVar13,"&&",2);
+            if ((iVar8 == 0) && ((byte)(pcVar11[2] - 0x30U) < 10)) {
+              if (bVar20) {
+                iVar17 = iVar17 + 1;
               }
               else {
-                *pcVar12 = '\x16';
+                *pcVar11 = '\x16';
                 bVar5 = true;
               }
             }
-            pcVar14 = pcVar14 + 1;
-            pcVar12 = pcVar12 + 1;
-            uVar17 = uVar17 - 1;
-            local_884 = iVar18;
-          } while (uVar17 != 0);
+            pcVar13 = pcVar13 + 1;
+            pcVar11 = pcVar11 + 1;
+            uVar16 = uVar16 - 1;
+            local_884 = iVar17;
+          } while (uVar16 != 0);
         }
-        if ((iVar18 < 1) || (local_888 < 1)) {
+        if ((iVar17 < 1) || (local_888 < 1)) {
           Core_strcpy(_Dst + local_888,(longlong)(0x400 - local_888),local_848);
-          local_888 = iVar13;
+          local_888 = iVar12;
         }
         else {
-          bVar21 = false;
-          iVar18 = 0;
-          lVar19 = 0;
+          bVar20 = false;
+          iVar17 = 0;
+          lVar18 = 0;
           if (0 < local_888 + -2) {
             do {
-              pcVar14 = "&&";
-              pcVar12 = _Dst + iVar18;
-              lVar15 = 2;
-              if (pcVar12 == (char *)0x0) {
+              pcVar13 = "&&";
+              pcVar11 = _Dst + iVar17;
+              lVar14 = 2;
+              if (pcVar11 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                                    ASSERT_TYPE_SANITY,"( s0 )","%s");
               }
               do {
-                cVar1 = *pcVar12;
-                pcVar12 = pcVar12 + 1;
-                cVar2 = *pcVar14;
-                pcVar14 = pcVar14 + 1;
-                if (lVar15 == 0) break;
+                cVar1 = *pcVar11;
+                pcVar11 = pcVar11 + 1;
+                cVar2 = *pcVar13;
+                pcVar13 = pcVar13 + 1;
+                if (lVar14 == 0) break;
                 if (cVar1 != cVar2) goto LAB_1417ddce5;
-                lVar15 = lVar15 + -1;
+                lVar14 = lVar14 + -1;
               } while (cVar1 != '\0');
-              cVar1 = _Dst[lVar19 + 2];
+              cVar1 = _Dst[lVar18 + 2];
               if ((byte)(cVar1 - 0x30U) < 10) {
                 if (cVar1 == 0x30) {
                   Com_Printf(0x10,"%s cannot have &&0 as conversion format: \"%s\"\n");
                 }
                 if (cVar1 + -0x30 == local_874) {
-                  Core_strcpy(local_448,0x400,_Dst + (iVar18 + 3));
-                  bVar21 = true;
-                  _Dst[lVar19] = '\0';
+                  Core_strcpy(local_448,0x400,_Dst + (iVar17 + 3));
+                  bVar20 = true;
+                  _Dst[lVar18] = '\0';
                   break;
                 }
               }
 LAB_1417ddce5:
-              iVar18 = iVar18 + 1;
-              lVar19 = lVar19 + 1;
-            } while (iVar18 < local_888 + -2);
-            if (iVar18 < 0) {
+              iVar17 = iVar17 + 1;
+              lVar18 = lVar18 + 1;
+            } while (iVar17 < local_888 + -2);
+            if (iVar17 < 0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\stringed\\stringed_hooks.cpp"
                                  ,0x314,ASSERT_TYPE_ASSERT,"(i >= 0)","%s");
             }
-            if (bVar21) {
-              Core_strcpy(_Dst + iVar18,(longlong)(0x400 - iVar18),local_848);
-              Core_strcpy(_Dst + (iVar18 + iVar3),(longlong)((0x400 - iVar18) - iVar3),local_448);
+            if (bVar20) {
+              Core_strcpy(_Dst + iVar17,(longlong)(0x400 - iVar17),local_848);
+              Core_strcpy(_Dst + (iVar17 + iVar3),(longlong)((0x400 - iVar17) - iVar3),local_448);
               local_884 = local_884 + -1;
               local_874 = local_874 + 1;
-              iVar13 = iVar13 + -3;
-              iVar18 = local_884;
-              local_888 = iVar13;
+              iVar12 = iVar12 + -3;
+              iVar17 = local_884;
+              local_888 = iVar12;
               goto LAB_1417dde2b;
             }
           }
           local_874 = local_874 + 1;
-          iVar18 = local_884;
-          iVar13 = local_888;
+          iVar17 = local_884;
+          iVar12 = local_888;
         }
       }
 LAB_1417dde2b:
-      bVar6 = *pbVar20;
+      bVar6 = *pbVar19;
       if (bVar6 == 0x1e) {
         bVar4 = true;
 LAB_1417dde49:
-        bVar6 = pbVar20[1];
-        pbVar20 = pbVar20 + 1;
+        bVar6 = pbVar19[1];
+        pbVar19 = pbVar19 + 1;
       }
       else if (bVar6 == 0x1f) {
         bVar4 = false;
         goto LAB_1417dde49;
       }
-      param_1 = (char *)(pbVar20 + 1);
+      pszInputBuffer = (char *)(pbVar19 + 1);
       if (bVar6 != 0x16) {
-        param_1 = (char *)pbVar20;
+        pszInputBuffer = (char *)pbVar19;
       }
-      bVar21 = bVar6 != 0x16;
-      pbVar20 = (byte *)param_1;
+      bVar20 = bVar6 != 0x16;
+      pbVar19 = (byte *)pszInputBuffer;
     }
     else {
-      pbVar20 = pbVar20 + 1;
+      pbVar19 = pbVar19 + 1;
     }
-    if (*param_1 == 0) {
+    if (*pszInputBuffer == 0) {
       if (!bVar5) {
         return _Dst;
       }
-      lVar19 = (longlong)iVar13;
-      pcVar12 = _Dst;
-      if (0 < iVar13) {
+      lVar18 = (longlong)iVar12;
+      pcVar11 = _Dst;
+      if (0 < iVar12) {
         do {
-          if (*pcVar12 == '\x16') {
-            *pcVar12 = '%';
+          if (*pcVar11 == '\x16') {
+            *pcVar11 = '%';
           }
-          lVar19 = lVar19 + -1;
-          pcVar12 = pcVar12 + 1;
-        } while (lVar19 != 0);
+          lVar18 = lVar18 + -1;
+          pcVar11 = pcVar11 + 1;
+        } while (lVar18 != 0);
         return _Dst;
       }
       return _Dst;
     }
-    bVar6 = *pbVar20;
+    bVar6 = *pbVar19;
   } while( true );
 }
 
 
 // 1417DCD60  SEH_DecodeLetter  (stringed/stringed_hooks.cpp:854)
 
-uint __cdecl SEH_DecodeLetter(char *param_1,int *param_2)
+uint __cdecl SEH_DecodeLetter(char *psText,int *usedCount)
 
 {
   uint uVar1;
   
-  uVar1 = GetGlyphFromUTF8((uchar *)param_1,param_2);
+  uVar1 = GetGlyphFromUTF8((uchar *)psText,usedCount);
   if (uVar1 == 0xffffffff) {
-    *param_2 = 1;
+    *usedCount = 1;
     uVar1 = 0;
   }
   return uVar1;
@@ -774,18 +775,18 @@ uint __cdecl SEH_DecodeLetter(char *param_1,int *param_2)
 
 // 1417DE150  SEH_ReadCharFromString  (stringed/stringed_hooks.cpp:865)
 
-uint __cdecl SEH_ReadCharFromString(char **param_1)
+uint __cdecl SEH_ReadCharFromString(char **text)
 
 {
   uint uVar1;
   int local_res8 [8];
   
-  uVar1 = GetGlyphFromUTF8((uchar *)*param_1,local_res8);
+  uVar1 = GetGlyphFromUTF8((uchar *)*text,local_res8);
   if (uVar1 == 0xffffffff) {
-    *param_1 = *param_1 + 1;
+    *text = *text + 1;
     return 0;
   }
-  *param_1 = *param_1 + local_res8[0];
+  *text = *text + local_res8[0];
   return uVar1;
 }
 
@@ -822,7 +823,7 @@ int __cdecl Language_IsRightToLeft(void)
 
 // 1417DE0A0  SEH_PrintStrlen  (stringed/stringed_hooks.cpp:896)
 
-int __cdecl SEH_PrintStrlen(char *param_1)
+int __cdecl SEH_PrintStrlen(char *string)
 
 {
   uchar uVar1;
@@ -830,33 +831,33 @@ int __cdecl SEH_PrintStrlen(char *param_1)
   int iVar3;
   int local_res8 [2];
   
-  if (param_1 == (char *)0x0) {
+  if (string == (char *)0x0) {
     return 0;
   }
   iVar3 = 0;
-  uVar1 = *param_1;
+  uVar1 = *string;
   do {
     if (uVar1 == '\0') {
       return iVar3;
     }
-    iVar2 = GetGlyphFromUTF8((uchar *)param_1,local_res8);
+    iVar2 = GetGlyphFromUTF8((uchar *)string,local_res8);
     if (iVar2 == -1) {
       iVar2 = 0;
       local_res8[0] = 1;
     }
-    param_1 = param_1 + local_res8[0];
+    string = string + local_res8[0];
     if (iVar2 == 0x5e) {
-      if (((uchar *)param_1 == (uchar *)0x0) ||
-         ((*param_1 == '^' || (0x17 < (byte)(*param_1 - 0x27U))))) {
+      if (((uchar *)string == (uchar *)0x0) ||
+         ((*string == '^' || (0x17 < (byte)(*string - 0x27U))))) {
 LAB_1417de112:
         iVar3 = iVar3 + 1;
       }
       else {
-        param_1 = param_1 + 1;
+        string = string + 1;
       }
     }
     else if ((iVar2 != 10) && (iVar2 != 0xd)) goto LAB_1417de112;
-    uVar1 = *param_1;
+    uVar1 = *string;
   } while( true );
 }
 
@@ -864,11 +865,11 @@ LAB_1417de112:
 // 1417DD270  SEH_GetLanguageName  (stringed/stringed_hooks.cpp:941)
 // global g_languages 147f85c80 HighGlobal char * (8)
 
-char * __cdecl SEH_GetLanguageName(int param_1)
+char * __cdecl SEH_GetLanguageName(int iLanguage)
 
 {
-  if ((uint)param_1 < 0x15) {
-    return g_languages[param_1].pszName;
+  if ((uint)iLanguage < 0x15) {
+    return g_languages[iLanguage].pszName;
   }
   return g_languages[0].pszName;
 }
@@ -877,11 +878,11 @@ char * __cdecl SEH_GetLanguageName(int param_1)
 // 1417DD0A0  SEH_GetLanguageCode  (stringed/stringed_hooks.cpp:957)
 // global g_languages 147f85c88 HighGlobal char * (8)
 
-char * __cdecl SEH_GetLanguageCode(int param_1)
+char * __cdecl SEH_GetLanguageCode(int iLanguage)
 
 {
-  if ((uint)param_1 < 0x15) {
-    return g_languages[param_1].pszCode;
+  if ((uint)iLanguage < 0x15) {
+    return g_languages[iLanguage].pszCode;
   }
   return g_languages[0].pszCode;
 }
@@ -889,7 +890,7 @@ char * __cdecl SEH_GetLanguageCode(int param_1)
 
 // 1417DD0D0  SEH_GetLanguageIndexForName  (stringed/stringed_hooks.cpp:973)
 
-int __cdecl SEH_GetLanguageIndexForName(char *param_1,int *param_2)
+int __cdecl SEH_GetLanguageIndexForName(char *pszLanguageName,int *piLanguageIndex)
 
 {
   byte bVar1;
@@ -906,7 +907,7 @@ int __cdecl SEH_GetLanguageIndexForName(char *param_1,int *param_2)
   iVar6 = 0;
 LAB_1417dd117:
   pbVar5 = (byte *)plVar7->pszName;
-  if (param_1 == (char *)0x0) {
+  if (pszLanguageName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -916,7 +917,7 @@ LAB_1417dd117:
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar9 = (longlong)param_1 - (longlong)pbVar5;
+  lVar9 = (longlong)pszLanguageName - (longlong)pbVar5;
   lVar8 = 0x7fffffff;
   do {
     bVar1 = pbVar5[lVar9];
@@ -938,14 +939,14 @@ LAB_1417dd117:
     lVar8 = lVar8 + -1;
     if (uVar3 == 0) {
 LAB_1417dd1ce:
-      *param_2 = iVar6;
+      *piLanguageIndex = iVar6;
       return 1;
     }
   } while( true );
   iVar6 = iVar6 + 1;
   plVar7 = plVar7 + 1;
   if (0x147f85e77 < (longlong)plVar7) {
-    *param_2 = 0;
+    *piLanguageIndex = 0;
     return 0;
   }
   goto LAB_1417dd117;

@@ -4,19 +4,19 @@
 
 /* void __cdecl indyfs_condition_variable_init(struct IndyFsConditionVariable * __ptr64) */
 
-void __cdecl indyfs_condition_variable_init(IndyFsConditionVariable *param_1)
+void __cdecl indyfs_condition_variable_init(IndyFsConditionVariable *cv)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000143886b10. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  InitializeConditionVariable((PCONDITION_VARIABLE)param_1);
+  InitializeConditionVariable((PCONDITION_VARIABLE)cv);
   return;
 }
 
 
 // 143886B40  indyfs_condition_variable_term  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_condition_variable.cpp:26)
 
-void __cdecl indyfs_condition_variable_term(IndyFsConditionVariable *param_1)
+void __cdecl indyfs_condition_variable_term(IndyFsConditionVariable *cv)
 
 {
   return;
@@ -25,12 +25,12 @@ void __cdecl indyfs_condition_variable_term(IndyFsConditionVariable *param_1)
 
 // 143886B50  indyfs_condition_variable_wait  (<external>/workspace/iw8/shared/cpp/indyfs/src/indyfs_condition_variable.cpp:32)
 
-void __cdecl indyfs_condition_variable_wait(IndyFsConditionVariable *param_1,IndyFsMutex *param_2)
+void __cdecl indyfs_condition_variable_wait(IndyFsConditionVariable *cv,IndyFsMutex *mutex)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000143886b56. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  SleepConditionVariableCS((PCONDITION_VARIABLE)param_1,(PCRITICAL_SECTION)param_2,0xffffffff);
+  SleepConditionVariableCS((PCONDITION_VARIABLE)cv,(PCRITICAL_SECTION)mutex,0xffffffff);
   return;
 }
 
@@ -39,25 +39,25 @@ void __cdecl indyfs_condition_variable_wait(IndyFsConditionVariable *param_1,Ind
 
 int __cdecl
 indyfs_condition_variable_wait_timeout
-          (IndyFsConditionVariable *param_1,IndyFsMutex *param_2,uint param_3,bool *param_4)
+          (IndyFsConditionVariable *cv,IndyFsMutex *mutex,uint milliseconds,bool *timedOut)
 
 {
   BOOL BVar1;
   DWORD DVar2;
   
-  BVar1 = SleepConditionVariableCS((PCONDITION_VARIABLE)param_1,(PCRITICAL_SECTION)param_2,param_3);
+  BVar1 = SleepConditionVariableCS((PCONDITION_VARIABLE)cv,(PCRITICAL_SECTION)mutex,milliseconds);
   if (BVar1 == 0) {
     DVar2 = GetLastError();
     if (DVar2 != 0x5b4) {
       indyfs_log_message(Error,"Failed to wait for condition variable - Err: %ul");
       return -1;
     }
-    if (param_4 != (bool *)0x0) {
-      *param_4 = true;
+    if (timedOut != (bool *)0x0) {
+      *timedOut = true;
     }
   }
-  else if (param_4 != (bool *)0x0) {
-    *param_4 = false;
+  else if (timedOut != (bool *)0x0) {
+    *timedOut = false;
     return 0;
   }
   return 0;
@@ -68,12 +68,12 @@ indyfs_condition_variable_wait_timeout
 
 /* void __cdecl indyfs_condition_variable_signal_one(struct IndyFsConditionVariable * __ptr64) */
 
-void __cdecl indyfs_condition_variable_signal_one(IndyFsConditionVariable *param_1)
+void __cdecl indyfs_condition_variable_signal_one(IndyFsConditionVariable *cv)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000143886b30. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  WakeConditionVariable((PCONDITION_VARIABLE)param_1);
+  WakeConditionVariable((PCONDITION_VARIABLE)cv);
   return;
 }
 
@@ -82,12 +82,12 @@ void __cdecl indyfs_condition_variable_signal_one(IndyFsConditionVariable *param
 
 /* void __cdecl indyfs_condition_variable_signal_all(struct IndyFsConditionVariable * __ptr64) */
 
-void __cdecl indyfs_condition_variable_signal_all(IndyFsConditionVariable *param_1)
+void __cdecl indyfs_condition_variable_signal_all(IndyFsConditionVariable *cv)
 
 {
                     /* WARNING: Could not recover jumptable at 0x000143886b20. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  WakeAllConditionVariable((PCONDITION_VARIABLE)param_1);
+  WakeAllConditionVariable((PCONDITION_VARIABLE)cv);
   return;
 }
 

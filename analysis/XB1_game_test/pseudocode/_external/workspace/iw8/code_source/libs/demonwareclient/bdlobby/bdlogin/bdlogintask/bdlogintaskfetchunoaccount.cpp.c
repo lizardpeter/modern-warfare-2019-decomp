@@ -6,13 +6,13 @@
 
 bdLoginTaskFetchUnoAccount * __thiscall
 bdLoginTaskFetchUnoAccount::bdLoginTaskFetchUnoAccount
-          (bdLoginTaskFetchUnoAccount *this,bdLoginConfig *param_1,bdLoginResult *param_2)
+          (bdLoginTaskFetchUnoAccount *this,bdLoginConfig *loginConfig,bdLoginResult *loginResult)
 
 {
   this->_padding_ = (longlong)&bdLoginTask::_vftable_;
   bdStopwatch::bdStopwatch((bdStopwatch *)&this->_padding_);
-  this->_padding_ = (longlong)param_1;
-  this->_padding_ = (longlong)param_2;
+  this->_padding_ = (longlong)loginConfig;
+  this->_padding_ = (longlong)loginResult;
   *(undefined4 *)&this->_padding_ = 1;
   this->_padding_ = (longlong)&_vftable_;
   this->m_httpInterface = (bdHTTP *)0x0;
@@ -66,13 +66,13 @@ bdLoginTaskFetchUnoAccount::~bdLoginTaskFetchUnoAccount(bdLoginTaskFetchUnoAccou
 void __thiscall bdLoginTaskFetchUnoAccount::processUnoReply(bdLoginTaskFetchUnoAccount *this)
 
 {
-  char *pcVar1;
-  bool bVar2;
-  int iVar3;
-  uint uVar4;
+  char *buf;
+  bool bVar1;
+  int iVar2;
+  uint uVar3;
   bdJSONDeserializer *this_00;
-  uint uVar5;
-  undefined4 uVar6;
+  uint index;
+  undefined4 uVar4;
   FetchUnoAccountStatusCode local_res8 [2];
   bdJSONDeserializer local_b8;
   bdJSONDeserializer local_98;
@@ -85,107 +85,107 @@ void __thiscall bdLoginTaskFetchUnoAccount::processUnoReply(bdLoginTaskFetchUnoA
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskfetchunoaccount.cpp"
                ,"bdLoginTaskFetchUnoAccount::processUnoReply",0x20,
                "Processing bdLogin Uno Account Creation task reply");
-  iVar3 = (**(code **)(this->m_httpInterface->_padding_ + 0x68))();
-  if (iVar3 != 200) {
+  iVar2 = (**(code **)(this->m_httpInterface->_padding_ + 0x68))();
+  if (iVar2 != 200) {
     bdLogMessage(BD_LOG_WARNING,"warn/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskfetchunoaccount.cpp"
                  ,"bdLoginTaskFetchUnoAccount::processUnoReply",0x35,
                  "Uno task failed with HTTP code [%u]");
     bdJSONDeserializer::bdJSONDeserializer(&local_58);
-    bVar2 = bdJSONDeserializer::parse(&local_58,this->m_httpUnoResponse);
-    uVar6 = 0;
+    bVar1 = bdJSONDeserializer::parse(&local_58,this->m_httpUnoResponse);
     uVar4 = 0;
-    if (bVar2) {
-      bVar2 = bdJSONDeserializer::isObject(&local_58);
-      if (!bVar2) goto LAB_14371c4c9;
+    uVar3 = 0;
+    if (bVar1) {
+      bVar1 = bdJSONDeserializer::isObject(&local_58);
+      if (!bVar1) goto LAB_14371c4c9;
       bdJSONDeserializer::bdJSONDeserializer(&local_98);
-      bVar2 = bdJSONDeserializer::getObject(&local_58,"error",&local_98);
+      bVar1 = bdJSONDeserializer::getObject(&local_58,"error",&local_98);
       bdHandleAssert(true,"errCode != BD_NULL",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\helpers\\bdloginutils.h"
                      ,"bdLoginUtils::parseErrorJSON",0x1df,"No errcode provided to parseErrorJson");
-      if ((bVar2) && (local_98.m_type == BD_JSON_OBJECT)) {
-        uVar4 = bdLoginUtils::parseSingleError(&local_98);
-        bVar2 = bdJSONDeserializer::hasKey(&local_98,"context");
-        if (bVar2) {
+      if ((bVar1) && (local_98.m_type == BD_JSON_OBJECT)) {
+        uVar3 = bdLoginUtils::parseSingleError(&local_98);
+        bVar1 = bdJSONDeserializer::hasKey(&local_98,"context");
+        if (bVar1) {
           bdJSONDeserializer::bdJSONDeserializer(&local_b8);
           bdJSONDeserializer::getArray(&local_98,"context",&local_b8);
-          bVar2 = bdJSONDeserializer::isArray(&local_b8);
-          if (bVar2) {
-            uVar5 = 0;
+          bVar1 = bdJSONDeserializer::isArray(&local_b8);
+          if (bVar1) {
+            index = 0;
             if (local_b8.m_count != 0) {
               do {
                 bdJSONDeserializer::bdJSONDeserializer(&local_78);
-                bdJSONDeserializer::getObject(&local_b8,uVar5,&local_78);
+                bdJSONDeserializer::getObject(&local_b8,index,&local_78);
                 if (local_78.m_type == BD_JSON_OBJECT) {
-                  uVar4 = bdLoginUtils::parseSingleError(&local_78);
+                  uVar3 = bdLoginUtils::parseSingleError(&local_78);
                 }
                 bdJSONDeserializer::~bdJSONDeserializer(&local_78);
-                uVar5 = uVar5 + 1;
-              } while (uVar5 < local_b8.m_count);
+                index = index + 1;
+              } while (index < local_b8.m_count);
             }
           }
           bdJSONDeserializer::~bdJSONDeserializer(&local_b8);
         }
       }
       bdJSONDeserializer::~bdJSONDeserializer(&local_98);
-      if (uVar4 == 0) goto LAB_14371c4c9;
-      if (uVar4 < 0x346ad) {
-        if (uVar4 == 0x346ac) {
-          uVar6 = 0x3716;
+      if (uVar3 == 0) goto LAB_14371c4c9;
+      if (uVar3 < 0x346ad) {
+        if (uVar3 == 0x346ac) {
+          uVar4 = 0x3716;
         }
-        else if (uVar4 < 0x34009) {
-          if (uVar4 == 0x34008) {
-            uVar6 = 0x3715;
+        else if (uVar3 < 0x34009) {
+          if (uVar3 == 0x34008) {
+            uVar4 = 0x3715;
           }
-          else if (uVar4 != 0) {
-            if (uVar4 == 1) goto LAB_14371c67f;
-            if (uVar4 != 0x21340) {
-              if (uVar4 != 200000) goto LAB_14371c63c;
+          else if (uVar3 != 0) {
+            if (uVar3 == 1) goto LAB_14371c67f;
+            if (uVar3 != 0x21340) {
+              if (uVar3 != 200000) goto LAB_14371c63c;
               goto LAB_14371c4c9;
             }
-            uVar6 = 0x3727;
+            uVar4 = 0x3727;
           }
         }
-        else if (uVar4 == 0x343f0) {
-          uVar6 = 0x3720;
+        else if (uVar3 == 0x343f0) {
+          uVar4 = 0x3720;
         }
-        else if (uVar4 == 0x34454) {
-          uVar6 = 0x371e;
+        else if (uVar3 == 0x34454) {
+          uVar4 = 0x371e;
         }
-        else if (uVar4 == 0x345e4) {
-          uVar6 = 0x3721;
-        }
-        else {
-          if (uVar4 != 0x34648) goto LAB_14371c63c;
-          uVar6 = 0x3722;
-        }
-      }
-      else if (uVar4 < 0x38e8d) {
-        if (uVar4 == 0x38e8c) {
-          uVar6 = 0x371c;
-        }
-        else if (uVar4 == 220000) {
-          uVar6 = 0x3717;
-        }
-        else if (uVar4 == 0x36330) {
-          uVar6 = 0x3718;
-        }
-        else if (uVar4 == 0x36394) {
-          uVar6 = 0x3719;
+        else if (uVar3 == 0x345e4) {
+          uVar4 = 0x3721;
         }
         else {
-          if (uVar4 != 0x38e28) goto LAB_14371c63c;
-          uVar6 = 0x371b;
+          if (uVar3 != 0x34648) goto LAB_14371c63c;
+          uVar4 = 0x3722;
         }
       }
-      else if (uVar4 == 0x3ad68) {
-        uVar6 = 0x371d;
+      else if (uVar3 < 0x38e8d) {
+        if (uVar3 == 0x38e8c) {
+          uVar4 = 0x371c;
+        }
+        else if (uVar3 == 220000) {
+          uVar4 = 0x3717;
+        }
+        else if (uVar3 == 0x36330) {
+          uVar4 = 0x3718;
+        }
+        else if (uVar3 == 0x36394) {
+          uVar4 = 0x3719;
+        }
+        else {
+          if (uVar3 != 0x38e28) goto LAB_14371c63c;
+          uVar4 = 0x371b;
+        }
       }
-      else if (uVar4 == 0x3b920) {
-        uVar6 = 0x3723;
+      else if (uVar3 == 0x3ad68) {
+        uVar4 = 0x371d;
       }
-      else if (uVar4 == 0x3d860) {
-        uVar6 = 0x3726;
+      else if (uVar3 == 0x3b920) {
+        uVar4 = 0x3723;
+      }
+      else if (uVar3 == 0x3d860) {
+        uVar4 = 0x3726;
       }
       else {
 LAB_14371c63c:
@@ -195,29 +195,29 @@ LAB_14371c63c:
                      "Got unexpected code: [%u] during mapping of login error code to lobbyErrorCode in bdLoginUtils."
                     );
 LAB_14371c67f:
-        uVar6 = 0x7724;
+        uVar4 = 0x7724;
       }
     }
     else {
 LAB_14371c4c9:
-      uVar6 = 0x3714;
+      uVar4 = 0x3714;
     }
-    *(undefined4 *)(this->_padding_ + 0xab5c) = uVar6;
-    pcVar1 = this->m_unoStatusMessage;
-    bdSnprintf(pcVar1,0x400,"Uno fetch account task failed with HTTP code [%u]");
+    *(undefined4 *)(this->_padding_ + 0xab5c) = uVar4;
+    buf = this->m_unoStatusMessage;
+    bdSnprintf(buf,0x400,"Uno fetch account task failed with HTTP code [%u]");
     bdLogMessage(BD_LOG_ERROR,"err/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskfetchunoaccount.cpp"
-                 ,"bdLoginTaskFetchUnoAccount::processUnoReply",0x4d,pcVar1);
+                 ,"bdLoginTaskFetchUnoAccount::processUnoReply",0x4d,buf);
     local_res8[0] = FAILED;
-    updateUnoStatus(this,pcVar1,local_res8);
+    updateUnoStatus(this,buf,local_res8);
     this_00 = &local_58;
     goto LAB_14371c542;
   }
   bdJSONDeserializer::bdJSONDeserializer(&local_b8);
-  bVar2 = bdJSONDeserializer::parse(&local_b8,this->m_httpUnoResponse);
-  if (bVar2) {
-    bVar2 = bdJSONDeserializer::isObject(&local_b8);
-    if (!bVar2) goto LAB_14371c225;
+  bVar1 = bdJSONDeserializer::parse(&local_b8,this->m_httpUnoResponse);
+  if (bVar1) {
+    bVar1 = bdJSONDeserializer::isObject(&local_b8);
+    if (!bVar1) goto LAB_14371c225;
     bdCrossPlatformAccountInfo::deserializeFromJSON(&this->m_unoAccount,&local_b8);
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskfetchunoaccount.cpp"
@@ -286,7 +286,7 @@ void __thiscall bdLoginTaskFetchUnoAccount::fetchAccount(bdLoginTaskFetchUnoAcco
   longlong lVar11;
   int iVar12;
   undefined1 auStackY_3a98 [32];
-  char *pcVar13;
+  char *format;
   bdJSONSerializer local_3a48;
   char local_3928 [512];
   char local_3728 [512];
@@ -373,7 +373,7 @@ void __thiscall bdLoginTaskFetchUnoAccount::fetchAccount(bdLoginTaskFetchUnoAcco
     this->m_unoStatusCode = FAILED;
     bdStrlcpy(this->m_unoStatusMessage,"Failed to create task buffer",0x400);
     bdStopwatch::getElapsedTimeInSeconds((bdStopwatch *)&this->_padding_);
-    pcVar13 = "Task finished after %2.1f seconds";
+    format = "Task finished after %2.1f seconds";
     uVar5 = 0xa3;
     pcVar6 = "bdLoginTaskFetchUnoAccount::updateUnoStatus";
   }
@@ -403,13 +403,13 @@ void __thiscall bdLoginTaskFetchUnoAccount::fetchAccount(bdLoginTaskFetchUnoAcco
     this->m_unoStatusCode = FETCHING_UNO_ACCOUNT;
     bdStrlcpy(this->m_unoStatusMessage,"Fetching Uno account",0x400);
     bdLoginResult::getTransactionID((bdLoginResult *)this->_padding_);
-    pcVar13 = "Started call to bdLoginTaskFetchUnoAccount::fetchAccount. TransactionID: (%I64u)";
+    format = "Started call to bdLoginTaskFetchUnoAccount::fetchAccount. TransactionID: (%I64u)";
     uVar5 = 0x77;
     pcVar6 = "bdLoginTaskFetchUnoAccount::fetchAccount";
   }
   bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskfetchunoaccount.cpp"
-               ,pcVar6,uVar5,pcVar13);
+               ,pcVar6,uVar5,format);
   bdJSONSerializer::~bdJSONSerializer(&local_3a48);
   return;
 }
@@ -421,10 +421,10 @@ void __thiscall bdLoginTaskFetchUnoAccount::fetchAccount(bdLoginTaskFetchUnoAcco
 
 void __thiscall
 bdLoginTaskFetchUnoAccount::processUnoJSON
-          (bdLoginTaskFetchUnoAccount *this,bdJSONDeserializer *param_1)
+          (bdLoginTaskFetchUnoAccount *this,bdJSONDeserializer *responseJSON)
 
 {
-  bdCrossPlatformAccountInfo::deserializeFromJSON(&this->m_unoAccount,param_1);
+  bdCrossPlatformAccountInfo::deserializeFromJSON(&this->m_unoAccount,responseJSON);
   bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskfetchunoaccount.cpp"
                ,"bdLoginTaskFetchUnoAccount::processUnoJSON",0x83,
@@ -513,16 +513,16 @@ void __thiscall bdLoginTaskFetchUnoAccount::reset(bdLoginTaskFetchUnoAccount *th
 
 void __thiscall
 bdLoginTaskFetchUnoAccount::updateUnoStatus
-          (bdLoginTaskFetchUnoAccount *this,char *param_1,FetchUnoAccountStatusCode *param_2)
+          (bdLoginTaskFetchUnoAccount *this,char *messageInfo,FetchUnoAccountStatusCode *code)
 
 {
-  bdHandleAssert(param_1 != (char *)0x0,"(messageInfo != BD_NULL)",
+  bdHandleAssert(messageInfo != (char *)0x0,"(messageInfo != BD_NULL)",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskfetchunoaccount.cpp"
                  ,"bdLoginTaskFetchUnoAccount::updateUnoStatus",0x9b,
                  "Must provide valid message to update uno task status!");
-  this->m_unoStatusCode = *param_2;
-  bdStrlcpy(this->m_unoStatusMessage,param_1,0x400);
-  if (*param_2 - FAILED < 2) {
+  this->m_unoStatusCode = *code;
+  bdStrlcpy(this->m_unoStatusMessage,messageInfo,0x400);
+  if (*code - FAILED < 2) {
     bdStopwatch::getElapsedTimeInSeconds((bdStopwatch *)&this->_padding_);
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskfetchunoaccount.cpp"
@@ -569,7 +569,7 @@ void __thiscall bdLoginTaskFetchUnoAccount::releaseTaskBuff(bdLoginTaskFetchUnoA
 // 14371B7C0  createTaskBuff  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlogin/bdlogintask/bdlogintaskfetchunoaccount.cpp:188)
 
 bool __thiscall
-bdLoginTaskFetchUnoAccount::createTaskBuff(bdLoginTaskFetchUnoAccount *this,uint param_1)
+bdLoginTaskFetchUnoAccount::createTaskBuff(bdLoginTaskFetchUnoAccount *this,uint size)
 
 {
   char *pcVar1;
@@ -578,8 +578,8 @@ bdLoginTaskFetchUnoAccount::createTaskBuff(bdLoginTaskFetchUnoAccount *this,uint
     bdMemory::deallocate(this->m_httpUnoRequest);
     this->m_httpUnoRequest = (char *)0x0;
   }
-  this->m_httpUnoRequestLength = param_1 + 1;
-  pcVar1 = bdMemory::allocate((ulonglong)(param_1 + 1));
+  this->m_httpUnoRequestLength = size + 1;
+  pcVar1 = bdMemory::allocate((ulonglong)(size + 1));
   this->m_httpUnoRequest = pcVar1;
   return pcVar1 != (char *)0x0;
 }
@@ -592,10 +592,10 @@ void __thiscall bdLoginTaskFetchUnoAccount::pump(bdLoginTaskFetchUnoAccount *thi
 {
   FetchUnoAccountStatusCode FVar1;
   bdStatus bVar2;
-  char *pcVar3;
+  char *messageInfo;
   FetchUnoAccountStatusCode local_res8 [2];
-  uint uVar4;
-  char *pcVar5;
+  uint line;
+  char *format;
   
   FVar1 = this->m_unoStatusCode;
   if (FVar1 == UNINITIALIZED) {
@@ -617,9 +617,9 @@ void __thiscall bdLoginTaskFetchUnoAccount::pump(bdLoginTaskFetchUnoAccount *thi
       bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskfetchunoaccount.cpp"
                    ,"bdLoginTaskFetchUnoAccount::pump",0xde,"Setting state to RECEIVED_REPLY");
-      pcVar3 = "Got successful reply from request to Uno";
-      pcVar5 = "Got successful reply from request to Uno";
-      uVar4 = 0xdf;
+      messageInfo = "Got successful reply from request to Uno";
+      format = "Got successful reply from request to Uno";
+      line = 0xdf;
     }
     else {
       if (bVar2 != BD_FAILED) {
@@ -628,15 +628,15 @@ void __thiscall bdLoginTaskFetchUnoAccount::pump(bdLoginTaskFetchUnoAccount *thi
       bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskfetchunoaccount.cpp"
                    ,"bdLoginTaskFetchUnoAccount::pump",0xd9,"Setting state to RECEIVED_REPLY");
-      pcVar3 = "Something went wrong with Uno request";
-      pcVar5 = "Something went wrong with Uno request";
-      uVar4 = 0xda;
+      messageInfo = "Something went wrong with Uno request";
+      format = "Something went wrong with Uno request";
+      line = 0xda;
     }
     bdLogMessage(BD_LOG_INFO,"info/","bdLogin",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlogin\\bdlogintask\\bdlogintaskfetchunoaccount.cpp"
-                 ,"bdLoginTaskFetchUnoAccount::pump",uVar4,pcVar5);
+                 ,"bdLoginTaskFetchUnoAccount::pump",line,format);
     local_res8[0] = RECEIVED_REPLY;
-    updateUnoStatus(this,pcVar3,local_res8);
+    updateUnoStatus(this,messageInfo,local_res8);
   }
   else {
     if (FVar1 == RECEIVED_REPLY) {

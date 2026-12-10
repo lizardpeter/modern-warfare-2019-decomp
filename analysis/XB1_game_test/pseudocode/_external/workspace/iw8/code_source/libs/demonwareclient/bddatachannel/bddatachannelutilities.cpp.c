@@ -2,18 +2,18 @@
 
 // 143563F50  makeFormattedString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdlobbycommon/bdstringformatting.inl:11)
 
-bdString __cdecl makeFormattedString(char *param_1)
+bdString __cdecl makeFormattedString(char *format)
 
 {
-  char *pcVar1;
+  char *buf;
   char *in_RDX;
   char local_res18 [16];
   
-  pcVar1 = operator_new__(0x1000);
-  bdVsnprintf(pcVar1,0x1000,in_RDX,local_res18);
-  bdString::bdString((bdString *)param_1,pcVar1);
-  operator_delete__(pcVar1);
-  return (bdString)param_1;
+  buf = operator_new__(0x1000);
+  bdVsnprintf(buf,0x1000,in_RDX,local_res18);
+  bdString::bdString((bdString *)format,buf);
+  operator_delete__(buf);
+  return (bdString)format;
 }
 
 
@@ -21,29 +21,29 @@ bdString __cdecl makeFormattedString(char *param_1)
 
 bool __cdecl
 bdDataChannelUtilities::buildEndpointURLV2
-          (char *param_1,char *param_2,char *param_3,ulong64 param_4,ulong64 param_5,char *param_6,
-          char *param_7,char *param_8)
+          (char *result,char *endpoint,char *client,ulong64 userId,ulong64 titleId,
+          char *userAcctType,char *msgName,char *streamName)
 
 {
   bool bVar1;
   int iVar2;
   
-  bdHandleAssert(param_1 != (char *)0x0,"result != BD_NULL",
+  bdHandleAssert(result != (char *)0x0,"result != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelutilities.cpp"
                  ,"bdDataChannelUtilities::buildEndpointURLV2",0x21,
                  "Cannot populate the result if it\'s null.");
-  bdHandleAssert(param_2 != (char *)0x0,"endpoint != BD_NULL",
+  bdHandleAssert(endpoint != (char *)0x0,"endpoint != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelutilities.cpp"
                  ,"bdDataChannelUtilities::buildEndpointURLV2",0x22,"The endpoint cannot be null.");
-  bdHandleAssert(param_3 != (char *)0x0,"client != BD_NULL",
+  bdHandleAssert(client != (char *)0x0,"client != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelutilities.cpp"
                  ,"bdDataChannelUtilities::buildEndpointURLV2",0x23,"The client cannot be null.");
-  bdHandleAssert(param_7 != (char *)0x0,"msgName != BD_NULL",
+  bdHandleAssert(msgName != (char *)0x0,"msgName != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelutilities.cpp"
                  ,"bdDataChannelUtilities::buildEndpointURLV2",0x24,"The msgName cannot be null.");
-  if (param_4 == 0) {
-    if ((param_1 == (char *)0x0) ||
-       (iVar2 = bdSnprintf(param_1,0x400,"%s/messages/%s/%s?client=%s&messageName=%s&title=%llu"),
+  if (userId == 0) {
+    if ((result == (char *)0x0) ||
+       (iVar2 = bdSnprintf(result,0x400,"%s/messages/%s/%s?client=%s&messageName=%s&title=%llu"),
        iVar2 == 0)) {
       bVar1 = false;
     }
@@ -52,12 +52,12 @@ bdDataChannelUtilities::buildEndpointURLV2
     }
   }
   else {
-    bdHandleAssert(param_6 != (char *)0x0,"userAcctType != BD_NULL",
+    bdHandleAssert(userAcctType != (char *)0x0,"userAcctType != BD_NULL",
                    "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelutilities.cpp"
                    ,"bdDataChannelUtilities::buildEndpointURLV2",0x35,"The acctType cannot be null."
                   );
-    if ((param_1 == (char *)0x0) ||
-       (iVar2 = bdSnprintf(param_1,0x400,
+    if ((result == (char *)0x0) ||
+       (iVar2 = bdSnprintf(result,0x400,
                            "%s/messages/%s/%s?client=%s&user=%llu&accountType=%s&messageName=%s&title=%llu"
                           ), iVar2 == 0)) {
       bVar1 = false;
@@ -72,35 +72,35 @@ bdDataChannelUtilities::buildEndpointURLV2
 
 // 143563EE0  getDecoratedAuthTokenLength  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachannelutilities.cpp:70)
 
-uint __cdecl bdDataChannelUtilities::getDecoratedAuthTokenLength(char *param_1)
+uint __cdecl bdDataChannelUtilities::getDecoratedAuthTokenLength(char *token)
 
 {
   longlong lVar1;
   
-  bdHandleAssert(param_1 != (char *)0x0,"s != BD_NULL",
+  bdHandleAssert(token != (char *)0x0,"s != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformstring\\bdplatformstring.inl"
                  ,"bdStrlen",0x110,"null ptr in bdStrlen");
   lVar1 = -1;
   do {
     lVar1 = lVar1 + 1;
-  } while (param_1[lVar1] != '\0');
+  } while (token[lVar1] != '\0');
   return (int)lVar1 + 8;
 }
 
 
 // 1435636F0  buildAuthToken  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachannelutilities.cpp:77)
 
-bool __cdecl bdDataChannelUtilities::buildAuthToken(char *param_1,char *param_2,uint param_3)
+bool __cdecl bdDataChannelUtilities::buildAuthToken(char *result,char *token,uint bufferLength)
 
 {
   int iVar1;
   
-  bdHandleAssert(param_1 != (char *)0x0,"result != BD_NULL",
+  bdHandleAssert(result != (char *)0x0,"result != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelutilities.cpp"
                  ,"bdDataChannelUtilities::buildAuthToken",0x4e,
                  "Cannot populate the result if it\'s null.");
-  if (param_1 != (char *)0x0) {
-    iVar1 = bdSnprintf(param_1,(ulonglong)param_3,"Bearer %s");
+  if (result != (char *)0x0) {
+    iVar1 = bdSnprintf(result,(ulonglong)bufferLength,"Bearer %s");
     if (iVar1 != 0) {
       return true;
     }
@@ -111,48 +111,48 @@ bool __cdecl bdDataChannelUtilities::buildAuthToken(char *param_1,char *param_2,
 
 // 143563C10  generateInsecureHeaders  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachannelutilities.cpp:89)
 
-bool __cdecl bdDataChannelUtilities::generateInsecureHeaders(bdHTTP *param_1,char *param_2)
+bool __cdecl bdDataChannelUtilities::generateInsecureHeaders(bdHTTP *httpInterface,char *accept)
 
 {
-  bool bVar1;
+  bool expr;
   
-  bdHandleAssert(param_2 != (char *)0x0,"accept != BD_NULL",
+  bdHandleAssert(accept != (char *)0x0,"accept != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelutilities.cpp"
                  ,"bdDataChannelUtilities::generateInsecureHeaders",0x5a,
                  "Accept string must not be NULL");
-  bVar1 = (bool)(**(code **)(param_1->_padding_ + 0x18))(param_1,"Accept",param_2);
-  bdHandleAssert(bVar1,"ok",
+  expr = (bool)(**(code **)(httpInterface->_padding_ + 0x18))(httpInterface,"Accept",accept);
+  bdHandleAssert(expr,"ok",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelutilities.cpp"
                  ,"bdDataChannelUtilities::generateInsecureHeaders",0x5e,
                  "Unable to set the insecure part of the HTTP header.");
-  return bVar1;
+  return expr;
 }
 
 
 // 143563CE0  generateSecureHeaders  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachannelutilities.cpp:102)
 
 bool __cdecl
-bdDataChannelUtilities::generateSecureHeaders(bdHTTP *param_1,char *param_2,char *param_3)
+bdDataChannelUtilities::generateSecureHeaders(bdHTTP *httpInterface,char *accept,char *authToken)
 
 {
   bool bVar1;
   char cVar2;
   
-  bdHandleAssert(param_3 != (char *)0x0,"authToken != BD_NULL",
+  bdHandleAssert(authToken != (char *)0x0,"authToken != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelutilities.cpp"
                  ,"bdDataChannelUtilities::generateSecureHeaders",0x67,
                  "Authentication Token must not be NULL");
-  bdHandleAssert(param_2 != (char *)0x0,"accept != BD_NULL",
+  bdHandleAssert(accept != (char *)0x0,"accept != BD_NULL",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelutilities.cpp"
                  ,"bdDataChannelUtilities::generateInsecureHeaders",0x5a,
                  "Accept string must not be NULL");
-  bVar1 = (bool)(**(code **)(param_1->_padding_ + 0x18))(param_1,"Accept",param_2);
+  bVar1 = (bool)(**(code **)(httpInterface->_padding_ + 0x18))(httpInterface,"Accept",accept);
   bdHandleAssert(bVar1,"ok",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelutilities.cpp"
                  ,"bdDataChannelUtilities::generateInsecureHeaders",0x5e,
                  "Unable to set the insecure part of the HTTP header.");
   if (bVar1 != false) {
-    cVar2 = (**(code **)(param_1->_padding_ + 0x18))(param_1,"Authorization",param_3);
+    cVar2 = (**(code **)(httpInterface->_padding_ + 0x18))(httpInterface,"Authorization",authToken);
     if (cVar2 != '\0') {
       bVar1 = true;
       goto LAB_143563dcd;
@@ -174,7 +174,8 @@ LAB_143563dcd:
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 bool __cdecl
-bdDataChannelUtilities::convertDDLGuidToHexDecBytes(schar *param_1,uint *param_2,ulong64 param_3)
+bdDataChannelUtilities::convertDDLGuidToHexDecBytes
+          (schar *guidInBytes,uint *outputGuidSize,ulong64 ddlGuid)
 
 {
   int iVar1;
@@ -184,15 +185,15 @@ bdDataChannelUtilities::convertDDLGuidToHexDecBytes(schar *param_1,uint *param_2
   ulonglong local_20;
   
   local_20 = __security_cookie ^ (ulonglong)auStackY_68;
-  bdHandleAssert(param_3 != 0,"ddlGuid != 0",
+  bdHandleAssert(ddlGuid != 0,"ddlGuid != 0",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bddatachannel\\bddatachannelutilities.cpp"
                  ,"bdDataChannelUtilities::convertDDLGuidToHexDecBytes",0x72,
                  "Cannot convert a DDL with GUID = 0.");
   iVar1 = bdSnprintf((char *)&local_38,0x11,"%016llx");
   if (iVar1 == 0x10) {
-    *(undefined8 *)param_1 = local_38;
-    *(undefined8 *)(param_1 + 8) = uStack_30;
-    *param_2 = 0x10;
+    *(undefined8 *)guidInBytes = local_38;
+    *(undefined8 *)(guidInBytes + 8) = uStack_30;
+    *outputGuidSize = 0x10;
   }
   return iVar1 == 0x10;
 }
@@ -200,15 +201,15 @@ bdDataChannelUtilities::convertDDLGuidToHexDecBytes(schar *param_1,uint *param_2
 
 // 143563620  bdVsnprintf  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformstring/bdplatformstring-win32.inl:138)
 
-int __cdecl bdVsnprintf(char *param_1,ulong64 param_2,char *param_3,char *param_4)
+int __cdecl bdVsnprintf(char *buf,ulong64 maxlen,char *format,char *argPtr)
 
 {
   int iVar1;
   ulong64 *puVar2;
   
   puVar2 = __local_stdio_printf_options();
-  iVar1 = __stdio_common_vsprintf(*puVar2 | 2,0,0,param_3,0,param_4);
-  __stdio_common_vsnprintf_s(*puVar2,param_1,param_2,0xffffffffffffffff,param_3,0,param_4);
+  iVar1 = __stdio_common_vsprintf(*puVar2 | 2,0,0,format,0,argPtr);
+  __stdio_common_vsnprintf_s(*puVar2,buf,maxlen,0xffffffffffffffff,format,0,argPtr);
   if (iVar1 < 0) {
     iVar1 = -1;
   }
@@ -219,15 +220,15 @@ int __cdecl bdVsnprintf(char *param_1,ulong64 param_2,char *param_3,char *param_
 // 1435637B0  buildEndpointURL  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachannelutilities.cpp:138)
 
 void __cdecl
-buildEndpointURL(char *param_1,bool param_2,char *param_3,char *param_4,char *param_5,char *param_6,
-                ulong64 param_7)
+buildEndpointURL(char *result,bool secure,char *endpoint,char *bucket,char *category,char *client,
+                ulong64 userid)
 
 {
-  if (param_7 == 0) {
-    bdSnprintf(param_1,0x400,"%s/%s/%s/%s/?client=%s");
+  if (userid == 0) {
+    bdSnprintf(result,0x400,"%s/%s/%s/%s/?client=%s");
     return;
   }
-  bdSnprintf(param_1,0x400,"%s/%s/%s/%s/?client=%s&user=%llu");
+  bdSnprintf(result,0x400,"%s/%s/%s/%s/?client=%s&user=%llu");
   return;
 }
 
@@ -290,42 +291,42 @@ void __thiscall bdUUIDGenerator::~bdUUIDGenerator(bdUUIDGenerator *this)
 
 // 143563E60  generateV1  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachannelutilities.cpp:192)
 
-void __thiscall bdUUIDGenerator::generateV1(bdUUIDGenerator *this,uchar *param_1,ulong64 param_2)
+void __thiscall bdUUIDGenerator::generateV1(bdUUIDGenerator *this,uchar *uuid,ulong64 userID)
 
 {
   this->m_monotonic = this->m_monotonic + 1;
-  *(ulong64 *)param_1 = this->m_monotonic;
-  *(short *)(param_1 + 8) = (short)param_2;
-  *(int *)(param_1 + 10) = (int)this->m_generatorID;
-  *(undefined2 *)(param_1 + 0xe) = *(undefined2 *)((longlong)&this->m_generatorID + 4);
-  param_1[7] = param_1[7] & 0xf1;
-  param_1[7] = param_1[7] | 1;
-  param_1[8] = param_1[8] | 7;
+  *(ulong64 *)uuid = this->m_monotonic;
+  *(short *)(uuid + 8) = (short)userID;
+  *(int *)(uuid + 10) = (int)this->m_generatorID;
+  *(undefined2 *)(uuid + 0xe) = *(undefined2 *)((longlong)&this->m_generatorID + 4);
+  uuid[7] = uuid[7] & 0xf1;
+  uuid[7] = uuid[7] | 1;
+  uuid[8] = uuid[8] | 7;
   return;
 }
 
 
 // 143563EA0  generateV4  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachannelutilities.cpp:214)
 
-void __thiscall bdUUIDGenerator::generateV4(bdUUIDGenerator *this,uchar *param_1)
+void __thiscall bdUUIDGenerator::generateV4(bdUUIDGenerator *this,uchar *uuid)
 
 {
-  bdRandom::nextUBytes(&this->m_randGenerator,param_1,0x10);
-  param_1[7] = param_1[7] & 0xf4;
-  param_1[7] = param_1[7] | 4;
-  param_1[8] = param_1[8] & 0xfd;
-  param_1[8] = param_1[8] | 1;
+  bdRandom::nextUBytes(&this->m_randGenerator,uuid,0x10);
+  uuid[7] = uuid[7] & 0xf4;
+  uuid[7] = uuid[7] | 4;
+  uuid[8] = uuid[8] & 0xfd;
+  uuid[8] = uuid[8] | 1;
   return;
 }
 
 
 // 143563FC0  uuidToString  (<external>/workspace/iw8/code_source/libs/demonwareclient/bddatachannel/bddatachannelutilities.cpp:227)
 
-bdString __cdecl bdUUIDGenerator::uuidToString(uchar *param_1)
+bdString __cdecl bdUUIDGenerator::uuidToString(uchar *uuid)
 
 {
-  makeFormattedString((char *)param_1);
-  return (bdString)(char *)param_1;
+  makeFormattedString((char *)uuid);
+  return (bdString)(char *)uuid;
 }
 
 

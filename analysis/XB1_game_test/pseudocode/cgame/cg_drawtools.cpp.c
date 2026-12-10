@@ -13,8 +13,8 @@
 
 void __cdecl
 CG_DrawRotatedPicPhysical
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          float param_6,vec4_t *param_7,Material *param_8)
+          (ScreenPlacement *scrPlace,float x,float y,float width,float height,float angle,
+          vec4_t *color,Material *material)
 
 {
   float fVar1;
@@ -41,16 +41,16 @@ CG_DrawRotatedPicPhysical
   ulonglong local_b0;
   
   local_b0 = __security_cookie ^ (ulonglong)auStackY_128;
-  FastSinCos(param_6 * 0.017453292,&local_e4,&local_e8);
-  local_b8 = (param_1->scaleVirtualToReal).v[0];
-  local_b4 = (param_1->scaleVirtualToReal).v[1];
+  FastSinCos(angle * 0.017453292,&local_e4,&local_e8);
+  local_b8 = (scrPlace->scaleVirtualToReal).v[0];
+  local_b4 = (scrPlace->scaleVirtualToReal).v[1];
   fVar7 = 1.0 / cg_hudSplitscreenScale;
-  fVar2 = param_4 * 0.5 * fVar7 * (param_1->scaleRealToVirtual).v[0];
-  fVar3 = param_5 * 0.5 * fVar7 * (param_1->scaleRealToVirtual).v[1];
+  fVar2 = width * 0.5 * fVar7 * (scrPlace->scaleRealToVirtual).v[0];
+  fVar3 = height * 0.5 * fVar7 * (scrPlace->scaleRealToVirtual).v[1];
   fVar4 = fVar3 * local_e4;
   fVar5 = fVar3 * local_e8;
-  fVar1 = fVar7 * param_2 * (param_1->scaleRealToVirtual).v[0] + fVar2;
-  fVar3 = fVar7 * param_3 * (param_1->scaleRealToVirtual).v[1] + fVar3;
+  fVar1 = fVar7 * x * (scrPlace->scaleRealToVirtual).v[0] + fVar2;
+  fVar3 = fVar7 * y * (scrPlace->scaleRealToVirtual).v[1] + fVar3;
   fVar6 = fVar1 - fVar2 * local_e8;
   local_d0.v[0] = (fVar6 - -fVar4) * cg_hudSplitscreenScale * local_b8;
   fVar1 = fVar1 + fVar2 * local_e8;
@@ -63,8 +63,8 @@ CG_DrawRotatedPicPhysical
   local_bc = (fVar5 + fVar7) * cg_hudSplitscreenScale * local_b4;
   local_b8 = (fVar6 - fVar4) * cg_hudSplitscreenScale * local_b8;
   local_b4 = (fVar5 + fVar3) * cg_hudSplitscreenScale * local_b4;
-  Material_GetDefault2DTextureCoordsForAtlasing(param_8,&local_d4,&local_dc,&local_d8,&local_e0);
-  R_AddCmdDrawQuadPicST(&local_d0,local_d4,local_d8,local_dc,local_e0,param_7,param_8);
+  Material_GetDefault2DTextureCoordsForAtlasing(material,&local_d4,&local_dc,&local_d8,&local_e0);
+  R_AddCmdDrawQuadPicST(&local_d0,local_d4,local_d8,local_dc,local_e0,color,material);
   return;
 }
 
@@ -92,20 +92,20 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-CG_DrawRotatedPic(ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-                 int param_6,int param_7,float param_8,vec4_t *param_9,Material *param_10)
+CG_DrawRotatedPic(ScreenPlacement *scrPlace,float x,float y,float width,float height,int horzAlign,
+                 int vertAlign,float angle,vec4_t *color,Material *material)
 
 {
   float local_res10 [2];
   float local_res18 [2];
   float local_res20 [2];
   
-  local_res10[0] = param_2;
-  local_res18[0] = param_3;
-  local_res20[0] = param_4;
-  ScrPlace_ApplyRect(param_1,local_res10,local_res18,local_res20,&param_5,param_6,param_7);
+  local_res10[0] = x;
+  local_res18[0] = y;
+  local_res20[0] = width;
+  ScrPlace_ApplyRect(scrPlace,local_res10,local_res18,local_res20,&height,horzAlign,vertAlign);
   CG_DrawRotatedPicPhysical
-            (param_1,local_res10[0],local_res18[0],local_res20[0],param_5,param_8,param_9,param_10);
+            (scrPlace,local_res10[0],local_res18[0],local_res20[0],height,angle,color,material);
   return;
 }
 
@@ -120,21 +120,21 @@ CG_DrawRotatedPic(ScreenPlacement *param_1,float param_2,float param_3,float par
 
 void __cdecl
 CG_DrawRotatedPicWithoutSplitScreenScaling
-          (ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-          int param_6,int param_7,float param_8,vec4_t *param_9,Material *param_10)
+          (ScreenPlacement *scrPlace,float x,float y,float width,float height,int horzAlign,
+          int vertAlign,float angle,vec4_t *color,Material *material)
 
 {
   float local_res10 [2];
   float local_res18 [2];
   float local_res20 [2];
   
-  local_res10[0] = param_2;
-  local_res18[0] = param_3;
-  local_res20[0] = param_4;
+  local_res10[0] = x;
+  local_res18[0] = y;
+  local_res20[0] = width;
   ScrPlace_ApplyRectWithoutSplitScreenScaling
-            (param_1,local_res10,local_res18,local_res20,&param_5,param_6,param_7);
+            (scrPlace,local_res10,local_res18,local_res20,&height,horzAlign,vertAlign);
   CG_DrawRotatedPicPhysical
-            (param_1,local_res10[0],local_res18[0],local_res20[0],param_5,param_8,param_9,param_10);
+            (scrPlace,local_res10[0],local_res18[0],local_res20[0],height,angle,color,material);
   return;
 }
 
@@ -152,8 +152,8 @@ CG_DrawRotatedPicWithoutSplitScreenScaling
 
 void __cdecl
 CG_DrawRotatedQuadPic
-          (ScreenPlacement *param_1,float param_2,float param_3,vec2_t *param_4,float param_5,
-          vec4_t *param_6,Material *param_7)
+          (ScreenPlacement *scrPlace,float x,float y,vec2_t *verts,float angle,vec4_t *color,
+          Material *material)
 
 {
   float fVar1;
@@ -181,33 +181,33 @@ CG_DrawRotatedQuadPic
   ulonglong local_b0;
   
   local_b0 = __security_cookie ^ (ulonglong)auStackY_128;
-  FastSinCos(param_5 * 0.017453292,&local_e4,&local_e8);
-  fVar1 = (param_1->scaleRealToVirtual).v[0];
-  fVar2 = (param_1->scaleRealToVirtual).v[1];
-  local_b8 = (param_1->scaleVirtualToReal).v[0];
-  local_b4 = (param_1->scaleVirtualToReal).v[1];
+  FastSinCos(angle * 0.017453292,&local_e4,&local_e8);
+  fVar1 = (scrPlace->scaleRealToVirtual).v[0];
+  fVar2 = (scrPlace->scaleRealToVirtual).v[1];
+  local_b8 = (scrPlace->scaleVirtualToReal).v[0];
+  local_b4 = (scrPlace->scaleVirtualToReal).v[1];
   fVar8 = 1.0 / cg_hudSplitscreenScale;
-  fVar3 = fVar8 * param_2 * fVar1;
-  fVar4 = fVar8 * param_4->v[0] * fVar1;
-  fVar5 = fVar8 * param_3 * fVar2;
-  fVar6 = fVar8 * param_4->v[1] * fVar2;
+  fVar3 = fVar8 * x * fVar1;
+  fVar4 = fVar8 * verts->v[0] * fVar1;
+  fVar5 = fVar8 * y * fVar2;
+  fVar6 = fVar8 * verts->v[1] * fVar2;
   local_d0.v[0] =
        ((fVar4 * local_e8 + fVar3) - local_e4 * fVar6) * cg_hudSplitscreenScale * local_b8;
   local_d0.v[1] = (fVar4 * local_e4 + fVar5 + local_e8 * fVar6) * cg_hudSplitscreenScale * local_b4;
-  fVar4 = fVar8 * param_4[1].v[0] * fVar1;
-  fVar6 = fVar8 * *(float *)((longlong)param_4 + 0xc) * fVar2;
+  fVar4 = fVar8 * verts[1].v[0] * fVar1;
+  fVar6 = fVar8 * *(float *)((longlong)verts + 0xc) * fVar2;
   local_c8 = ((fVar4 * local_e8 + fVar3) - fVar6 * local_e4) * cg_hudSplitscreenScale * local_b8;
-  fVar7 = fVar8 * param_4[2].v[0] * fVar1;
+  fVar7 = fVar8 * verts[2].v[0] * fVar1;
   local_c4 = (fVar4 * local_e4 + fVar5 + fVar6 * local_e8) * cg_hudSplitscreenScale * local_b4;
-  fVar4 = fVar8 * *(float *)((longlong)param_4 + 0x14) * fVar2;
+  fVar4 = fVar8 * *(float *)((longlong)verts + 0x14) * fVar2;
   local_c0 = ((fVar7 * local_e8 + fVar3) - fVar4 * local_e4) * cg_hudSplitscreenScale * local_b8;
   local_bc = (fVar7 * local_e4 + fVar5 + fVar4 * local_e8) * cg_hudSplitscreenScale * local_b4;
-  fVar1 = fVar8 * param_4[3].v[0] * fVar1;
-  fVar2 = fVar8 * *(float *)((longlong)param_4 + 0x1c) * fVar2;
+  fVar1 = fVar8 * verts[3].v[0] * fVar1;
+  fVar2 = fVar8 * *(float *)((longlong)verts + 0x1c) * fVar2;
   local_b8 = ((fVar1 * local_e8 + fVar3) - fVar2 * local_e4) * cg_hudSplitscreenScale * local_b8;
   local_b4 = (fVar1 * local_e4 + fVar5 + fVar2 * local_e8) * cg_hudSplitscreenScale * local_b4;
-  Material_GetDefault2DTextureCoordsForAtlasing(param_7,&local_d4,&local_dc,&local_d8,&local_e0);
-  R_AddCmdDrawQuadPicST(&local_d0,local_d4,local_d8,local_dc,local_e0,param_6,param_7);
+  Material_GetDefault2DTextureCoordsForAtlasing(material,&local_d4,&local_dc,&local_d8,&local_e0);
+  R_AddCmdDrawQuadPicST(&local_d0,local_d4,local_d8,local_dc,local_e0,color,material);
   return;
 }
 
@@ -223,12 +223,12 @@ CG_DrawRotatedQuadPic
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-CG_DrawVLine(ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-            int param_6,int param_7,vec4_t *param_8,Material *param_9)
+CG_DrawVLine(ScreenPlacement *scrPlace,float x,float top,float lineWidth,float height,int horzAlign,
+            int vertAlign,vec4_t *color,Material *material)
 
 {
-  vec4_t *pvVar1;
-  Material *pMVar2;
+  vec4_t *color_00;
+  Material *material_00;
   undefined1 auStackY_98 [32];
   float local_58 [2];
   float local_50 [2];
@@ -242,14 +242,14 @@ CG_DrawVLine(ScreenPlacement *param_1,float param_2,float param_3,float param_4,
   float local_24;
   ulonglong local_20;
   
-  pMVar2 = param_9;
-  pvVar1 = param_8;
+  material_00 = material;
+  color_00 = color;
   local_20 = __security_cookie ^ (ulonglong)auStackY_98;
-  local_58[0] = param_4;
-  local_50[0] = param_3;
-  local_48[0] = param_2;
-  ScrPlace_ApplyRect(param_1,local_48,local_50,local_58,&param_5,param_6,param_7);
-  local_34 = param_5 * 0.5;
+  local_58[0] = lineWidth;
+  local_50[0] = top;
+  local_48[0] = x;
+  ScrPlace_ApplyRect(scrPlace,local_48,local_50,local_58,&height,horzAlign,vertAlign);
+  local_34 = height * 0.5;
   local_40.v[0] = local_58[0] * 0.5 + local_48[0];
   local_40.v[1] = (local_34 + local_50[0]) - local_34;
   local_34 = local_34 + local_50[0] + local_34;
@@ -258,7 +258,7 @@ CG_DrawVLine(ScreenPlacement *param_1,float param_2,float param_3,float param_4,
   local_2c = local_34;
   local_28 = local_30;
   local_24 = local_40.v[1];
-  R_AddCmdDrawQuadPic(&local_40,pvVar1,pMVar2);
+  R_AddCmdDrawQuadPic(&local_40,color_00,material_00);
   return;
 }
 
@@ -274,8 +274,8 @@ CG_DrawVLine(ScreenPlacement *param_1,float param_2,float param_3,float param_4,
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-CG_Draw2DLine(ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-             float param_6,int param_7,int param_8,vec4_t *param_9,Material *param_10)
+CG_Draw2DLine(ScreenPlacement *scrPlace,float p1x,float p1y,float p2x,float p2y,float lineWidth,
+             int horzAlign,int vertAlign,vec4_t *color,Material *material)
 
 {
   undefined1 auVar1 [16];
@@ -297,19 +297,19 @@ CG_Draw2DLine(ScreenPlacement *param_1,float param_2,float param_3,float param_4
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStack_b8;
-  if ((param_2 != param_4) || (param_3 != param_5)) {
-    fVar4 = ScrPlace_ApplyXWithoutSplitScreenScaling(param_1,param_2,param_7);
-    fVar5 = ScrPlace_ApplyXWithoutSplitScreenScaling(param_1,param_4,param_7);
-    fVar6 = ScrPlace_ApplyYWithoutSplitScreenScaling(param_1,param_3,param_8);
-    local_84 = ScrPlace_ApplyYWithoutSplitScreenScaling(param_1,param_5,param_8);
+  if ((p1x != p2x) || (p1y != p2y)) {
+    fVar4 = ScrPlace_ApplyXWithoutSplitScreenScaling(scrPlace,p1x,horzAlign);
+    fVar5 = ScrPlace_ApplyXWithoutSplitScreenScaling(scrPlace,p2x,horzAlign);
+    fVar6 = ScrPlace_ApplyYWithoutSplitScreenScaling(scrPlace,p1y,vertAlign);
+    local_84 = ScrPlace_ApplyYWithoutSplitScreenScaling(scrPlace,p2y,vertAlign);
     fVar2 = local_84 - fVar6;
     fVar3 = fVar5 - fVar4;
     auVar7 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar3 * fVar3));
     auVar1 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
     auVar1 = vblendvps_avx(auVar7,SUB6416(ZEXT464(0x3f800000),0),auVar1);
     fVar8 = 1.0 / auVar1._0_4_;
-    local_80 = -(fVar8 * fVar2) * param_6 * 0.5;
-    local_7c = fVar8 * fVar3 * param_6 * 0.5;
+    local_80 = -(fVar8 * fVar2) * lineWidth * 0.5;
+    local_7c = fVar8 * fVar3 * lineWidth * 0.5;
     local_98.v[1] = fVar6 - local_7c;
     local_98.v[0] = fVar4 - local_80;
     local_8c = local_84 - local_7c;
@@ -318,7 +318,7 @@ CG_Draw2DLine(ScreenPlacement *param_1,float param_2,float param_3,float param_4
     local_88 = fVar5 + local_80;
     local_7c = fVar6 + local_7c;
     local_80 = fVar4 + local_80;
-    R_AddCmdDrawQuadPic(&local_98,param_9,param_10);
+    R_AddCmdDrawQuadPic(&local_98,color,material);
   }
   return;
 }
@@ -335,8 +335,8 @@ CG_Draw2DLine(ScreenPlacement *param_1,float param_2,float param_3,float param_4
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-CG_Draw2DTri(ScreenPlacement *param_1,vec2_t *param_2,vec2_t *param_3,vec2_t *param_4,int param_5,
-            int param_6,vec4_t *param_7,Material *param_8)
+CG_Draw2DTri(ScreenPlacement *scrPlace,vec2_t *p0,vec2_t *p1,vec2_t *p2,int horzAlign,int vertAlign,
+            vec4_t *color,Material *material)
 
 {
   undefined1 auStack_88 [32];
@@ -350,15 +350,15 @@ CG_Draw2DTri(ScreenPlacement *param_1,vec2_t *param_2,vec2_t *param_3,vec2_t *pa
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStack_88;
-  local_68.v[0] = ScrPlace_ApplyX(param_1,param_2->v[0],param_5);
-  local_68.v[1] = ScrPlace_ApplyY(param_1,param_2->v[1],param_6);
-  local_60 = ScrPlace_ApplyX(param_1,param_3->v[0],param_5);
-  local_5c = ScrPlace_ApplyY(param_1,param_3->v[1],param_6);
-  local_58 = ScrPlace_ApplyX(param_1,param_4->v[0],param_5);
-  local_54 = ScrPlace_ApplyY(param_1,param_4->v[1],param_6);
+  local_68.v[0] = ScrPlace_ApplyX(scrPlace,p0->v[0],horzAlign);
+  local_68.v[1] = ScrPlace_ApplyY(scrPlace,p0->v[1],vertAlign);
+  local_60 = ScrPlace_ApplyX(scrPlace,p1->v[0],horzAlign);
+  local_5c = ScrPlace_ApplyY(scrPlace,p1->v[1],vertAlign);
+  local_58 = ScrPlace_ApplyX(scrPlace,p2->v[0],horzAlign);
+  local_54 = ScrPlace_ApplyY(scrPlace,p2->v[1],vertAlign);
   local_50 = local_68.v[0];
   local_4c = local_68.v[1];
-  R_AddCmdDrawQuadPic(&local_68,param_7,param_8);
+  R_AddCmdDrawQuadPic(&local_68,color,material);
   return;
 }
 
@@ -374,8 +374,8 @@ CG_Draw2DTri(ScreenPlacement *param_1,vec2_t *param_2,vec2_t *param_3,vec2_t *pa
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 
 void __cdecl
-CG_Draw2DRect(ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-             int param_6,int param_7,vec4_t *param_8,Material *param_9)
+CG_Draw2DRect(ScreenPlacement *scrPlace,float x,float y,float width,float height,int horzAlign,
+             int vertAlign,vec4_t *color,Material *material)
 
 {
   float fVar1;
@@ -390,17 +390,17 @@ CG_Draw2DRect(ScreenPlacement *param_1,float param_2,float param_3,float param_4
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_a8;
-  local_88.v[0] = ScrPlace_ApplyX(param_1,param_2,param_6);
-  local_88.v[1] = ScrPlace_ApplyY(param_1,param_3,param_7);
-  fVar1 = param_4 + param_2;
-  local_80 = ScrPlace_ApplyX(param_1,fVar1,param_6);
-  local_7c = ScrPlace_ApplyY(param_1,param_3,param_7);
-  local_78 = ScrPlace_ApplyX(param_1,fVar1,param_6);
-  fVar1 = param_3 + param_5;
-  local_74 = ScrPlace_ApplyY(param_1,fVar1,param_7);
-  local_70 = ScrPlace_ApplyX(param_1,param_2,param_6);
-  local_6c = ScrPlace_ApplyY(param_1,fVar1,param_7);
-  R_AddCmdDrawQuadPic(&local_88,param_8,param_9);
+  local_88.v[0] = ScrPlace_ApplyX(scrPlace,x,horzAlign);
+  local_88.v[1] = ScrPlace_ApplyY(scrPlace,y,vertAlign);
+  fVar1 = width + x;
+  local_80 = ScrPlace_ApplyX(scrPlace,fVar1,horzAlign);
+  local_7c = ScrPlace_ApplyY(scrPlace,y,vertAlign);
+  local_78 = ScrPlace_ApplyX(scrPlace,fVar1,horzAlign);
+  fVar1 = y + height;
+  local_74 = ScrPlace_ApplyY(scrPlace,fVar1,vertAlign);
+  local_70 = ScrPlace_ApplyX(scrPlace,x,horzAlign);
+  local_6c = ScrPlace_ApplyY(scrPlace,fVar1,vertAlign);
+  R_AddCmdDrawQuadPic(&local_88,color,material);
   return;
 }
 
@@ -424,23 +424,23 @@ CG_Draw2DRect(ScreenPlacement *param_1,float param_2,float param_3,float param_4
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __cdecl
-CG_DrawStringExt(ScreenPlacement *param_1,float param_2,float param_3,char *param_4,vec4_t *param_5,
-                int param_6,int param_7,float param_8,int param_9)
+CG_DrawStringExt(ScreenPlacement *scrPlace,float x,float y,char *string,vec4_t *setColor,
+                int forceColor,int shadow,float charHeight,int adjust)
 
 {
-  GfxFont *pGVar1;
+  GfxFont *font;
   float local_res10 [2];
   float local_res18 [4];
   float local_18 [4];
   
-  pGVar1 = cls.smallDevFont;
-  local_res18[0] = param_3 + param_8;
-  param_8 = param_8 / (float)(cls.smallDevFont)->pixelHeight;
+  font = cls.smallDevFont;
+  local_res18[0] = y + charHeight;
+  charHeight = charHeight / (float)(cls.smallDevFont)->pixelHeight;
   local_18[0] = 1.0;
-  local_res10[0] = param_2;
-  ScrPlace_ApplyRect(param_1,local_res10,local_res18,local_18,&param_8,1,1);
-  CL_DrawTextPhysical(param_4,0x7fffffff,pGVar1,local_res10[0],local_res18[0],param_8,param_8,
-                      param_5,-(uint)(param_7 != 0) & 3);
+  local_res10[0] = x;
+  ScrPlace_ApplyRect(scrPlace,local_res10,local_res18,local_18,&charHeight,1,1);
+  CL_DrawTextPhysical(string,0x7fffffff,font,local_res10[0],local_res18[0],charHeight,charHeight,
+                      setColor,-(uint)(shadow != 0) & 3);
   return;
 }
 
@@ -449,15 +449,15 @@ CG_DrawStringExt(ScreenPlacement *param_1,float param_2,float param_3,char *para
 // global DCONST_DVARFLT_cg_small_dev_string_fontscale 150ad8e28 HighGlobal dvar_t * (8)
 
 int __cdecl
-CG_DrawDevString(ScreenPlacement *param_1,float param_2,float param_3,float param_4,float param_5,
-                char *param_6,vec4_t *param_7,int param_8,GfxFont *param_9)
+CG_DrawDevString(ScreenPlacement *scrPlace,float x,float y,float xScale,float yScale,char *s,
+                vec4_t *color,int align,GfxFont *font)
 
 {
   dvar_t *pdVar1;
   int iVar2;
   uint uVar3;
-  float fVar4;
-  float fVar5;
+  float yScale_00;
+  float xScale_00;
   
   pdVar1 = DCONST_DVARFLT_cg_small_dev_string_fontscale;
   if (DCONST_DVARFLT_cg_small_dev_string_fontscale == (dvar_t *)0x0) {
@@ -466,15 +466,15 @@ CG_DrawDevString(ScreenPlacement *param_1,float param_2,float param_3,float para
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cg_small_dev_string_fontscale);
-  fVar4 = (pdVar1->current).value * param_5;
-  uVar3 = param_8 & 3;
-  fVar5 = param_4 * (pdVar1->current).value;
+  yScale_00 = (pdVar1->current).value * yScale;
+  uVar3 = align & 3;
+  xScale_00 = xScale * (pdVar1->current).value;
   if (uVar3 == 1) {
 LAB_141c44ea4:
     if (uVar3 != 2) {
       if (uVar3 == 3) {
-        iVar2 = R_TextWidth(param_6,0,param_9);
-        param_2 = param_2 + (float)iVar2 * fVar5 * -0.5;
+        iVar2 = R_TextWidth(s,0,font);
+        x = x + (float)iVar2 * xScale_00 * -0.5;
       }
       goto LAB_141c44efe;
     }
@@ -489,20 +489,20 @@ LAB_141c44ea4:
     }
     goto LAB_141c44ea4;
   }
-  iVar2 = R_TextWidth(param_6,0,param_9);
-  param_2 = param_2 - (float)iVar2 * fVar5;
+  iVar2 = R_TextWidth(s,0,font);
+  x = x - (float)iVar2 * xScale_00;
 LAB_141c44efe:
-  uVar3 = param_8 & 0xc;
+  uVar3 = align & 0xc;
   if (((uVar3 - 4 & 0xfffffff3) == 0) && (uVar3 != 0x10)) {
-    iVar2 = R_TextHeight(param_9);
+    iVar2 = R_TextHeight(font);
     if (uVar3 == 4) {
-      param_3 = param_3 + (float)iVar2 * fVar4;
+      y = y + (float)iVar2 * yScale_00;
     }
     else if (uVar3 == 0xc) {
-      param_3 = param_3 + (float)iVar2 * fVar4 * 0.5;
+      y = y + (float)iVar2 * yScale_00 * 0.5;
     }
-    CL_DrawText(param_1,param_6,0x7fffffff,param_9,param_2,param_3,1,1,fVar5,fVar4,param_7,7);
-    return (int)((float)iVar2 * fVar4);
+    CL_DrawText(scrPlace,s,0x7fffffff,font,x,y,1,1,xScale_00,yScale_00,color,7);
+    return (int)((float)iVar2 * yScale_00);
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_drawtools.cpp",0x11d,
@@ -532,8 +532,7 @@ LAB_141c44efe:
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-CG_DrawBigDevString(ScreenPlacement *param_1,float param_2,float param_3,char *param_4,float param_5
-                   ,int param_6)
+CG_DrawBigDevString(ScreenPlacement *scrPlace,float x,float y,char *s,float alpha,int align)
 
 {
   int iVar1;
@@ -545,9 +544,8 @@ CG_DrawBigDevString(ScreenPlacement *param_1,float param_2,float param_3,char *p
   local_28.v[0] = 1.0;
   local_28.v[1] = 1.0;
   local_28.v[2] = 1.0;
-  local_28.v[3] = param_5;
-  iVar1 = CG_DrawDevString(param_1,param_2,param_3,1.0,1.0,param_4,&local_28,param_6,cls.bigDevFont)
-  ;
+  local_28.v[3] = alpha;
+  iVar1 = CG_DrawDevString(scrPlace,x,y,1.0,1.0,s,&local_28,align,cls.bigDevFont);
   return iVar1;
 }
 
@@ -570,14 +568,12 @@ CG_DrawBigDevString(ScreenPlacement *param_1,float param_2,float param_3,char *p
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-CG_DrawBigDevStringColor
-          (ScreenPlacement *param_1,float param_2,float param_3,char *param_4,vec4_t *param_5,
-          int param_6)
+CG_DrawBigDevStringColor(ScreenPlacement *scrPlace,float x,float y,char *s,vec4_t *color,int align)
 
 {
   int iVar1;
   
-  iVar1 = CG_DrawDevString(param_1,param_2,param_3,1.0,1.0,param_4,param_5,param_6,cls.bigDevFont);
+  iVar1 = CG_DrawDevString(scrPlace,x,y,1.0,1.0,s,color,align,cls.bigDevFont);
   return iVar1;
 }
 
@@ -602,9 +598,7 @@ CG_DrawBigDevStringColor
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 int __cdecl
-CG_DrawSmallDevString
-          (ScreenPlacement *param_1,float param_2,float param_3,char *param_4,float param_5,
-          int param_6)
+CG_DrawSmallDevString(ScreenPlacement *scrPlace,float x,float y,char *s,float alpha,int align)
 
 {
   int iVar1;
@@ -616,9 +610,8 @@ CG_DrawSmallDevString
   local_28.v[0] = 1.0;
   local_28.v[1] = 1.0;
   local_28.v[2] = 1.0;
-  local_28.v[3] = param_5;
-  iVar1 = CG_DrawDevString(param_1,param_2,param_3,1.0,1.0,param_4,&local_28,param_6,
-                           cls.smallDevFont);
+  local_28.v[3] = alpha;
+  iVar1 = CG_DrawDevString(scrPlace,x,y,1.0,1.0,s,&local_28,align,cls.smallDevFont);
   return iVar1;
 }
 
@@ -642,27 +635,25 @@ CG_DrawSmallDevString
 
 int __cdecl
 CG_DrawSmallDevStringColor
-          (ScreenPlacement *param_1,float param_2,float param_3,char *param_4,vec4_t *param_5,
-          int param_6)
+          (ScreenPlacement *scrPlace,float x,float y,char *s,vec4_t *color,int align)
 
 {
   int iVar1;
   
-  iVar1 = CG_DrawDevString(param_1,param_2,param_3,1.0,1.0,param_4,param_5,param_6,cls.smallDevFont)
-  ;
+  iVar1 = CG_DrawDevString(scrPlace,x,y,1.0,1.0,s,color,align,cls.smallDevFont);
   return iVar1;
 }
 
 
 // 141C45B80  CG_DrawTools_FadeAlpha  (cgame/cg_drawtools.cpp:336)
 
-float __cdecl CG_DrawTools_FadeAlpha(int param_1,int param_2,int param_3,int param_4)
+float __cdecl CG_DrawTools_FadeAlpha(int timeNow,int startMsec,int totalMsec,int fadeMsec)
 
 {
   int iVar1;
   
-  if ((0 < param_4) && (iVar1 = (param_2 - param_1) + param_3, iVar1 < param_4)) {
-    return (float)iVar1 / (float)param_4;
+  if ((0 < fadeMsec) && (iVar1 = (startMsec - timeNow) + totalMsec, iVar1 < fadeMsec)) {
+    return (float)iVar1 / (float)fadeMsec;
   }
   return 1.0;
 }
@@ -670,23 +661,24 @@ float __cdecl CG_DrawTools_FadeAlpha(int param_1,int param_2,int param_3,int par
 
 // 141C45BC0  CG_DrawTools_FadeColor  (cgame/cg_drawtools.cpp:350)
 
-bool __cdecl CG_DrawTools_FadeColor(int param_1,int param_2,int param_3,int param_4,vec4_t *param_5)
+bool __cdecl
+CG_DrawTools_FadeColor(int timeNow,int startMsec,int totalMsec,int fadeMsec,vec4_t *outColor)
 
 {
   int iVar1;
   float fVar2;
   
-  if ((param_2 != 0) && (param_1 - param_2 < param_3)) {
-    if ((param_4 < 1) || (iVar1 = param_3 - (param_1 - param_2), param_4 <= iVar1)) {
+  if ((startMsec != 0) && (timeNow - startMsec < totalMsec)) {
+    if ((fadeMsec < 1) || (iVar1 = totalMsec - (timeNow - startMsec), fadeMsec <= iVar1)) {
       fVar2 = 1.0;
     }
     else {
-      fVar2 = (float)iVar1 / (float)param_4;
+      fVar2 = (float)iVar1 / (float)fadeMsec;
     }
-    param_5->v[3] = fVar2;
-    param_5->v[2] = 1.0;
-    param_5->v[1] = 1.0;
-    param_5->v[0] = 1.0;
+    outColor->v[3] = fVar2;
+    outColor->v[2] = 1.0;
+    outColor->v[1] = 1.0;
+    outColor->v[0] = 1.0;
     return true;
   }
   return false;
@@ -722,7 +714,7 @@ bool __cdecl CG_DrawTools_FadeColor(int param_1,int param_2,int param_3,int para
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DrawTools_MiniMapChanged(LocalClientNum_t param_1)
+void __cdecl CG_DrawTools_MiniMapChanged(LocalClientNum_t localClientNum)
 
 {
   float fVar1;
@@ -745,7 +737,7 @@ void __cdecl CG_DrawTools_MiniMapChanged(LocalClientNum_t param_1)
   undefined1 extraout_var_00 [56];
   
   local_48 = __security_cookie ^ (ulonglong)auStack_b8;
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
+  pcVar5 = CG_GetLocalClientGlobals(localClientNum);
   local_98[0] = CL_GetConfigString(9);
   dVar8 = atof(local_98[0]);
   pcVar5->compassNorthYaw = (float)dVar8;
@@ -834,23 +826,23 @@ void __cdecl CG_DrawTools_MiniMapChanged(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DrawTools_ThermalBodyMaterialChanged(LocalClientNum_t param_1)
+void __cdecl CG_DrawTools_ThermalBodyMaterialChanged(LocalClientNum_t localClientNum)
 
 {
   cg_t *pcVar1;
-  char *pcVar2;
-  Material *pMVar3;
+  char *name;
+  Material *pMVar2;
   char *local_res10 [3];
   
-  pcVar1 = CG_GetLocalClientGlobals(param_1);
+  pcVar1 = CG_GetLocalClientGlobals(localClientNum);
   local_res10[0] = CL_GetConfigString(0xb);
-  pcVar2 = Com_Parse(local_res10);
-  if (*pcVar2 == '\0') {
+  name = Com_Parse(local_res10);
+  if (*name == '\0') {
     pcVar1->thermalBodyMaterial = (Material *)0x0;
     return;
   }
-  pMVar3 = Material_RegisterHandle(pcVar2,IMAGE_TRACK_MODEL);
-  pcVar1->thermalBodyMaterial = pMVar3;
+  pMVar2 = Material_RegisterHandle(name,IMAGE_TRACK_MODEL);
+  pcVar1->thermalBodyMaterial = pMVar2;
   return;
 }
 
@@ -882,7 +874,7 @@ void __cdecl CG_DrawTools_ThermalBodyMaterialChanged(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_DrawTools_LaserMaterialChanged(LocalClientNum_t param_1)
+void __cdecl CG_DrawTools_LaserMaterialChanged(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -900,7 +892,7 @@ void __cdecl CG_DrawTools_LaserMaterialChanged(LocalClientNum_t param_1)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::WEAPON_CUSTOMIZED_LASER ))"
                        ,"%s");
   }
-  pcVar2 = CG_GetLocalClientGlobals(param_1);
+  pcVar2 = CG_GetLocalClientGlobals(localClientNum);
   local_res10[0] = CL_GetConfigString(0xc);
   pcVar3 = Com_Parse(local_res10);
   pcVar5 = "gfx_laser_hdr";
@@ -932,20 +924,20 @@ void __cdecl CG_DrawTools_LaserMaterialChanged(LocalClientNum_t param_1)
 
 // 141C43890  CG_DebugLine  (cgame/cg_drawtools.cpp:518)
 
-void __cdecl CG_DebugLine(vec3_t *param_1,vec3_t *param_2,vec4_t *param_3,int param_4,int param_5)
+void __cdecl CG_DebugLine(vec3_t *start,vec3_t *end,vec4_t *color,int depthTest,int duration)
 
 {
-  CL_AddDebugLine(param_1,param_2,param_3,param_4,param_5,0);
+  CL_AddDebugLine(start,end,color,depthTest,duration,0);
   return;
 }
 
 
 // 141C446F0  CG_DebugStar  (cgame/cg_drawtools.cpp:524)
 
-void __cdecl CG_DebugStar(vec3_t *param_1,vec4_t *param_2,int param_3,int param_4)
+void __cdecl CG_DebugStar(vec3_t *point,vec4_t *color,int depthTest,int duration)
 
 {
-  CL_AddDebugStar(param_1,param_2,param_3,param_4,0);
+  CL_AddDebugStar(point,color,depthTest,duration,0);
   return;
 }
 
@@ -954,10 +946,11 @@ void __cdecl CG_DebugStar(vec3_t *param_1,vec4_t *param_2,int param_3,int param_
 
 void __cdecl
 CG_DebugStarWithText
-          (vec3_t *param_1,vec4_t *param_2,vec4_t *param_3,char *param_4,float param_5,int param_6)
+          (vec3_t *point,vec4_t *starColor,vec4_t *textColor,char *string,float fontsize,
+          int duration)
 
 {
-  CL_AddDebugStarWithText(param_1,param_2,param_3,param_4,param_5,0,param_6,0);
+  CL_AddDebugStarWithText(point,starColor,textColor,string,fontsize,0,duration,0);
   return;
 }
 
@@ -980,20 +973,20 @@ CG_DebugStarWithText
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
 void __cdecl
-CG_DebugString(vec3_t *param_1,vec4_t *param_2,float param_3,char *param_4,int param_5,int param_6)
+CG_DebugString(vec3_t *point,vec4_t *color,float scale,char *text,int fromServer,int duration)
 
 {
   bool bVar1;
-  ClDebugStringInfo *pCVar2;
+  ClDebugStringInfo *info;
   
   if (cls.rendererStarted != 0) {
     bVar1 = CL_CreateDebugStringsIfNeeded();
     if (bVar1) {
-      pCVar2 = &cls.debug.svStrings;
-      if (param_5 == 0) {
-        pCVar2 = &cls.debug.clStrings;
+      info = &cls.debug.svStrings;
+      if (fromServer == 0) {
+        info = &cls.debug.clStrings;
       }
-      AddDebugStringInternal(param_1,param_2,param_3,param_4,param_6,0,pCVar2,0);
+      AddDebugStringInternal(point,color,scale,text,duration,0,info,0);
     }
   }
   return;
@@ -1006,7 +999,7 @@ CG_DebugString(vec3_t *param_1,vec4_t *param_2,float param_3,char *param_4,int p
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-CG_DebugBox(vec3_t *param_1,Bounds *param_2,float param_3,vec4_t *param_4,int param_5,int param_6)
+CG_DebugBox(vec3_t *origin,Bounds *bounds,float yaw,vec4_t *color,int depthTest,int duration)
 
 {
   float fVar1;
@@ -1046,29 +1039,29 @@ CG_DebugBox(vec3_t *param_1,Bounds *param_2,float param_3,vec4_t *param_4,int pa
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_178;
-  FastSinCos(param_3 * 0.017453292,&local_148,local_144);
-  local_110 = param_1->v[1];
-  fVar4 = (param_2->midPoint).v[0] - (param_2->halfSize).v[0];
-  fVar2 = (param_2->midPoint).v[0] + (param_2->halfSize).v[0];
-  local_10c = (param_2->midPoint).v[2] - (param_2->halfSize).v[2];
-  local_e4 = param_1->v[0];
-  fVar5 = (param_2->midPoint).v[1] - (param_2->halfSize).v[1];
-  fVar3 = (param_2->midPoint).v[1] + (param_2->halfSize).v[1];
-  local_138 = (fVar4 * local_144[0] - fVar5 * local_148) + param_1->v[0];
-  local_134 = fVar4 * local_148 + fVar5 * local_144[0] + param_1->v[1];
-  local_130 = local_10c + param_1->v[2];
-  local_12c = (fVar2 * local_144[0] - fVar5 * local_148) + param_1->v[0];
-  local_124 = local_10c + param_1->v[2];
+  FastSinCos(yaw * 0.017453292,&local_148,local_144);
+  local_110 = origin->v[1];
+  fVar4 = (bounds->midPoint).v[0] - (bounds->halfSize).v[0];
+  fVar2 = (bounds->midPoint).v[0] + (bounds->halfSize).v[0];
+  local_10c = (bounds->midPoint).v[2] - (bounds->halfSize).v[2];
+  local_e4 = origin->v[0];
+  fVar5 = (bounds->midPoint).v[1] - (bounds->halfSize).v[1];
+  fVar3 = (bounds->midPoint).v[1] + (bounds->halfSize).v[1];
+  local_138 = (fVar4 * local_144[0] - fVar5 * local_148) + origin->v[0];
+  local_134 = fVar4 * local_148 + fVar5 * local_144[0] + origin->v[1];
+  local_130 = local_10c + origin->v[2];
+  local_12c = (fVar2 * local_144[0] - fVar5 * local_148) + origin->v[0];
+  local_124 = local_10c + origin->v[2];
   local_128 = local_110 + fVar2 * local_148 + fVar5 * local_144[0];
   local_120 = local_e4 + (fVar4 * local_144[0] - fVar3 * local_148);
-  local_118 = local_10c + param_1->v[2];
+  local_118 = local_10c + origin->v[2];
   local_11c = local_110 + fVar4 * local_148 + fVar3 * local_144[0];
   local_114 = local_e4 + (fVar2 * local_144[0] - fVar3 * local_148);
-  local_10c = local_10c + param_1->v[2];
-  local_e0 = param_1->v[1];
+  local_10c = local_10c + origin->v[2];
+  local_e0 = origin->v[1];
   local_110 = local_110 + fVar2 * local_148 + fVar3 * local_144[0];
-  local_dc = (param_2->midPoint).v[2] + (param_2->halfSize).v[2];
-  fVar1 = param_1->v[2];
+  local_dc = (bounds->midPoint).v[2] + (bounds->halfSize).v[2];
+  fVar1 = origin->v[2];
   local_108 = local_e4 + (fVar4 * local_144[0] - fVar5 * local_148);
   local_104 = local_e0 + fVar4 * local_148 + fVar5 * local_144[0];
   local_100 = local_dc + fVar1;
@@ -1085,7 +1078,8 @@ CG_DebugBox(vec3_t *param_1,Bounds *param_2,float param_3,vec4_t *param_4,int pa
   local_dc = local_dc + fVar1;
   do {
     CL_AddDebugLine((vec3_t *)(&local_138 + (longlong)(*paiVar6)[0] * 3),
-                    (vec3_t *)(&local_138 + (longlong)(*paiVar6)[1] * 3),param_4,param_5,param_6,0);
+                    (vec3_t *)(&local_138 + (longlong)(*paiVar6)[1] * 3),color,depthTest,duration,0)
+    ;
     paiVar6 = paiVar6 + 1;
     lVar7 = lVar7 + -1;
   } while (lVar7 != 0);
@@ -1099,8 +1093,8 @@ CG_DebugBox(vec3_t *param_1,Bounds *param_2,float param_3,vec4_t *param_4,int pa
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-CG_DebugBoxOriented(vec3_t *param_1,Bounds *param_2,tmat33_t<vec3_t> *param_3,vec4_t *param_4,
-                   int param_5,int param_6)
+CG_DebugBoxOriented(vec3_t *origin,Bounds *bounds,tmat33_t<vec3_t> *rotation,vec4_t *color,
+                   int depthTest,int duration)
 
 {
   float *pfVar1;
@@ -1131,17 +1125,17 @@ CG_DebugBoxOriented(vec3_t *param_1,Bounds *param_2,tmat33_t<vec3_t> *param_3,ve
   do {
     pfVar1 = pfVar14 + -2;
     auVar13 = vpcmpeqd_avx(ZEXT416(uVar16 & 1),SUB6416(ZEXT464(0),0));
-    auVar13 = vblendvps_avx(ZEXT416(*(uint *)&param_2->halfSize),
-                            ZEXT416(*(uint *)&param_2->halfSize ^ 0x80000000),auVar13);
-    uVar2 = *(uint *)((longlong)&param_2->halfSize + 4);
-    *pfVar1 = auVar13._0_4_ + (param_2->midPoint).v[0];
+    auVar13 = vblendvps_avx(ZEXT416(*(uint *)&bounds->halfSize),
+                            ZEXT416(*(uint *)&bounds->halfSize ^ 0x80000000),auVar13);
+    uVar2 = *(uint *)((longlong)&bounds->halfSize + 4);
+    *pfVar1 = auVar13._0_4_ + (bounds->midPoint).v[0];
     auVar13 = vpcmpeqd_avx(ZEXT416(uVar16 & 2),ZEXT416(0));
     auVar13 = vblendvps_avx(ZEXT416(uVar2),ZEXT416(uVar2 ^ 0x80000000),auVar13);
-    uVar2 = *(uint *)((longlong)&param_2->halfSize + 8);
-    pfVar14[-1] = auVar13._0_4_ + (param_2->midPoint).v[1];
+    uVar2 = *(uint *)((longlong)&bounds->halfSize + 8);
+    pfVar14[-1] = auVar13._0_4_ + (bounds->midPoint).v[1];
     auVar13 = vpcmpeqd_avx(ZEXT416(uVar16 & 4),ZEXT416(0));
     auVar13 = vblendvps_avx(ZEXT416(uVar2),ZEXT416(uVar2 ^ 0x80000000),auVar13);
-    *pfVar14 = auVar13._0_4_ + (param_2->midPoint).v[2];
+    *pfVar14 = auVar13._0_4_ + (bounds->midPoint).v[2];
     if (pfVar1 == local_f0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_math.h",0x1d6,
@@ -1150,19 +1144,19 @@ CG_DebugBoxOriented(vec3_t *param_1,Bounds *param_2,tmat33_t<vec3_t> *param_3,ve
     fVar3 = pfVar14[-1];
     fVar4 = *pfVar1;
     fVar5 = *pfVar14;
-    fVar6 = *(float *)param_3;
-    fVar7 = param_3->m[1].v[0];
-    fVar8 = param_3->m[2].v[0];
-    fVar9 = (param_3->_s_1).row0.v[2];
-    fVar10 = (param_3->_s_1).row1.v[2];
-    fVar11 = (param_3->_s_1).row2.v[2];
-    pfVar14[-1] = fVar3 * (param_3->_s_1).row1.v[1] + fVar4 * (param_3->_s_1).row0.v[1] +
-                  fVar5 * (param_3->_s_1).row2.v[1];
-    fVar12 = param_1->v[0];
+    fVar6 = *(float *)rotation;
+    fVar7 = rotation->m[1].v[0];
+    fVar8 = rotation->m[2].v[0];
+    fVar9 = (rotation->_s_1).row0.v[2];
+    fVar10 = (rotation->_s_1).row1.v[2];
+    fVar11 = (rotation->_s_1).row2.v[2];
+    pfVar14[-1] = fVar3 * (rotation->_s_1).row1.v[1] + fVar4 * (rotation->_s_1).row0.v[1] +
+                  fVar5 * (rotation->_s_1).row2.v[1];
+    fVar12 = origin->v[0];
     *pfVar14 = fVar4 * fVar9 + fVar3 * fVar10 + fVar5 * fVar11;
     *pfVar1 = fVar4 * fVar6 + fVar3 * fVar7 + fVar5 * fVar8 + fVar12;
-    fVar3 = param_1->v[2];
-    pfVar14[-1] = pfVar14[-1] + param_1->v[1];
+    fVar3 = origin->v[2];
+    pfVar14[-1] = pfVar14[-1] + origin->v[1];
     *pfVar14 = fVar3 + *pfVar14;
     pfVar14 = pfVar14 + 3;
     uVar16 = uVar16 + 1;
@@ -1171,8 +1165,8 @@ CG_DebugBoxOriented(vec3_t *param_1,Bounds *param_2,tmat33_t<vec3_t> *param_3,ve
   lVar17 = 0xc;
   do {
     CL_AddDebugLine((vec3_t *)(local_d8 + (longlong)(*paiVar15)[0] * 0xc),
-                    (vec3_t *)(local_d8 + (longlong)(*paiVar15)[1] * 0xc),param_4,param_5,param_6,0)
-    ;
+                    (vec3_t *)(local_d8 + (longlong)(*paiVar15)[1] * 0xc),color,depthTest,duration,0
+                   );
     paiVar15 = paiVar15 + 1;
     lVar17 = lVar17 + -1;
   } while (lVar17 != 0);
@@ -1186,8 +1180,7 @@ CG_DebugBoxOriented(vec3_t *param_1,Bounds *param_2,tmat33_t<vec3_t> *param_3,ve
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-CG_DebugCircle(vec3_t *param_1,float param_2,vec3_t *param_3,vec4_t *param_4,int param_5,int param_6
-              )
+CG_DebugCircle(vec3_t *center,float radius,vec3_t *dir,vec4_t *color,int depthTest,int duration)
 
 {
   float fVar1;
@@ -1195,12 +1188,12 @@ CG_DebugCircle(vec3_t *param_1,float param_2,vec3_t *param_3,vec4_t *param_4,int
   float *pfVar3;
   longlong lVar4;
   uint uVar5;
-  vec3_t *pvVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
+  vec3_t *start;
+  float fVar6;
+  undefined1 auVar7 [16];
+  float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
   undefined1 auStackY_1a8 [32];
   float local_178;
   float local_174;
@@ -1210,42 +1203,42 @@ CG_DebugCircle(vec3_t *param_1,float param_2,vec3_t *param_3,vec4_t *param_4,int
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  fVar10 = param_3->v[1];
-  fVar11 = param_3->v[0];
-  fVar9 = param_3->v[2];
-  auVar8 = ZEXT416((uint)SQRT(fVar11 * fVar11 + fVar10 * fVar10 + fVar9 * fVar9));
-  auVar2 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
-  auVar2 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-  fVar7 = 1.0 / auVar2._0_4_;
-  local_170.v[0] = fVar11 * fVar7;
-  local_170.v[2] = fVar9 * fVar7;
-  local_170.v[1] = fVar10 * fVar7;
+  fVar9 = dir->v[1];
+  fVar10 = dir->v[0];
+  fVar8 = dir->v[2];
+  auVar7 = ZEXT416((uint)SQRT(fVar10 * fVar10 + fVar9 * fVar9 + fVar8 * fVar8));
+  auVar2 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
+  auVar2 = vblendvps_avx(auVar7,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+  fVar6 = 1.0 / auVar2._0_4_;
+  local_170.v[0] = fVar10 * fVar6;
+  local_170.v[2] = fVar8 * fVar6;
+  local_170.v[1] = fVar9 * fVar6;
   PerpendicularVector(&local_170,local_160);
-  fVar7 = 0.3926991;
-  fVar10 = local_170.v[1] * (float)local_160[0]._8_4_ - local_170.v[2] * (float)local_160[0]._4_4_;
-  fVar11 = local_170.v[2] * (float)local_160[0]._0_4_ - (float)local_160[0]._8_4_ * local_170.v[0];
+  fVar6 = 0.3926991;
+  fVar9 = local_170.v[1] * (float)local_160[0]._8_4_ - local_170.v[2] * (float)local_160[0]._4_4_;
+  fVar10 = local_170.v[2] * (float)local_160[0]._0_4_ - (float)local_160[0]._8_4_ * local_170.v[0];
   pfVar3 = (float *)(local_148 + 8);
-  fVar9 = (float)local_160[0]._4_4_ * local_170.v[0] - local_170.v[1] * (float)local_160[0]._0_4_;
+  fVar8 = (float)local_160[0]._4_4_ * local_170.v[0] - local_170.v[1] * (float)local_160[0]._0_4_;
   uVar5 = 0;
   do {
-    FastSinCos((float)uVar5 * fVar7,&local_178,&local_174);
-    local_178 = param_2 * local_178;
-    local_174 = param_2 * local_174;
-    pfVar3[-2] = fVar10 * local_178 + param_1->v[0] + local_174 * (float)local_160[0]._0_4_;
-    fVar1 = param_1->v[1];
+    FastSinCos((float)uVar5 * fVar6,&local_178,&local_174);
+    local_178 = radius * local_178;
+    local_174 = radius * local_174;
+    pfVar3[-2] = fVar9 * local_178 + center->v[0] + local_174 * (float)local_160[0]._0_4_;
+    fVar1 = center->v[1];
     uVar5 = uVar5 + 1;
-    *pfVar3 = fVar9 * local_178 + param_1->v[2] + local_174 * (float)local_160[0]._8_4_;
-    pfVar3[-1] = fVar11 * local_178 + fVar1 + local_174 * (float)local_160[0]._4_4_;
+    *pfVar3 = fVar8 * local_178 + center->v[2] + local_174 * (float)local_160[0]._8_4_;
+    pfVar3[-1] = fVar10 * local_178 + fVar1 + local_174 * (float)local_160[0]._4_4_;
     pfVar3 = pfVar3 + 3;
   } while (uVar5 < 0x10);
-  pvVar6 = (vec3_t *)local_148;
+  start = (vec3_t *)local_148;
   uVar5 = 1;
   lVar4 = 0x10;
   do {
-    CL_AddDebugLine(pvVar6,(vec3_t *)(local_148 + (ulonglong)(uVar5 & 0xf) * 0xc),param_4,param_5,
-                    param_6,0);
+    CL_AddDebugLine(start,(vec3_t *)(local_148 + (ulonglong)(uVar5 & 0xf) * 0xc),color,depthTest,
+                    duration,0);
     uVar5 = uVar5 + 1;
-    pvVar6 = pvVar6 + 1;
+    start = start + 1;
     lVar4 = lVar4 + -1;
   } while (lVar4 != 0);
   return;
@@ -1258,8 +1251,8 @@ CG_DebugCircle(vec3_t *param_1,float param_2,vec3_t *param_3,vec4_t *param_4,int
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-CG_DebugSemiCircle(vec3_t *param_1,float param_2,vec3_t *param_3,vec3_t *param_4,vec4_t *param_5,
-                  int param_6,int param_7)
+CG_DebugSemiCircle(vec3_t *center,float radius,vec3_t *right,vec3_t *up,vec4_t *color,int depthTest,
+                  int duration)
 
 {
   float fVar1;
@@ -1269,8 +1262,8 @@ CG_DebugSemiCircle(vec3_t *param_1,float param_2,vec3_t *param_3,vec3_t *param_4
   float *pfVar5;
   longlong lVar6;
   uint uVar7;
-  vec3_t *pvVar8;
-  float fVar9;
+  vec3_t *start;
+  float fVar8;
   undefined1 auStackY_148 [32];
   float local_118;
   float local_114 [3];
@@ -1279,30 +1272,30 @@ CG_DebugSemiCircle(vec3_t *param_1,float param_2,vec3_t *param_3,vec3_t *param_4
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_148;
   pfVar5 = (float *)(local_108 + 8);
-  fVar9 = 0.3926991;
+  fVar8 = 0.3926991;
   uVar7 = 0;
   do {
-    FastSinCos((float)uVar7 * fVar9,&local_118,local_114);
-    local_118 = param_2 * local_118;
-    local_114[0] = param_2 * local_114[0];
-    fVar1 = param_4->v[1];
-    fVar2 = param_1->v[1];
-    fVar3 = param_4->v[2];
-    pfVar5[-2] = local_118 * param_4->v[0] + param_1->v[0] + local_114[0] * param_3->v[0];
-    fVar4 = param_3->v[1];
+    FastSinCos((float)uVar7 * fVar8,&local_118,local_114);
+    local_118 = radius * local_118;
+    local_114[0] = radius * local_114[0];
+    fVar1 = up->v[1];
+    fVar2 = center->v[1];
+    fVar3 = up->v[2];
+    pfVar5[-2] = local_118 * up->v[0] + center->v[0] + local_114[0] * right->v[0];
+    fVar4 = right->v[1];
     uVar7 = uVar7 + 1;
-    *pfVar5 = local_118 * fVar3 + param_1->v[2] + local_114[0] * param_3->v[2];
+    *pfVar5 = local_118 * fVar3 + center->v[2] + local_114[0] * right->v[2];
     pfVar5[-1] = local_118 * fVar1 + fVar2 + local_114[0] * fVar4;
     pfVar5 = pfVar5 + 3;
   } while (uVar7 < 9);
-  pvVar8 = (vec3_t *)local_108;
+  start = (vec3_t *)local_108;
   uVar7 = 1;
   lVar6 = 8;
   do {
-    CL_AddDebugLine(pvVar8,(vec3_t *)(local_108 + (ulonglong)(uVar7 & 0xf) * 0xc),param_5,param_6,
-                    param_7,0);
+    CL_AddDebugLine(start,(vec3_t *)(local_108 + (ulonglong)(uVar7 & 0xf) * 0xc),color,depthTest,
+                    duration,0);
     uVar7 = uVar7 + 1;
-    pvVar8 = pvVar8 + 1;
+    start = start + 1;
     lVar6 = lVar6 + -1;
   } while (lVar6 != 0);
   return;
@@ -1315,8 +1308,8 @@ CG_DebugSemiCircle(vec3_t *param_1,float param_2,vec3_t *param_3,vec3_t *param_4
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-CG_DebugEllipse(vec3_t *param_1,float param_2,float param_3,vec3_t *param_4,vec3_t *param_5,
-               vec4_t *param_6,int param_7,int param_8)
+CG_DebugEllipse(vec3_t *center,float radiusA,float radiusB,vec3_t *right,vec3_t *up,vec4_t *color,
+               int depthTest,int duration)
 
 {
   float fVar1;
@@ -1327,10 +1320,10 @@ CG_DebugEllipse(vec3_t *param_1,float param_2,float param_3,vec3_t *param_4,vec3
   float *pfVar6;
   longlong lVar7;
   uint uVar8;
-  vec3_t *pvVar9;
+  vec3_t *start;
+  float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
   undefined1 auStackY_178 [32];
   float local_148;
   float local_144 [3];
@@ -1339,33 +1332,33 @@ CG_DebugEllipse(vec3_t *param_1,float param_2,float param_3,vec3_t *param_4,vec3
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_178;
   pfVar6 = (float *)(local_138 + 8);
-  fVar12 = 0.3926991;
+  fVar11 = 0.3926991;
   uVar8 = 0;
-  fVar11 = param_2 * param_3;
+  fVar10 = radiusA * radiusB;
   do {
-    FastSinCos((float)uVar8 * fVar12,&local_148,local_144);
-    fVar10 = fVar11 / SQRT(param_3 * local_144[0] * param_3 * local_144[0] +
-                           param_2 * local_148 * param_2 * local_148);
-    fVar5 = fVar10 * local_148;
-    fVar10 = fVar10 * local_144[0];
-    fVar1 = param_5->v[1];
-    fVar2 = param_1->v[1];
-    pfVar6[-2] = fVar5 * param_5->v[0] + param_1->v[0] + fVar10 * param_4->v[0];
-    fVar3 = param_5->v[2];
-    fVar4 = param_1->v[2];
-    pfVar6[-1] = fVar5 * fVar1 + fVar2 + fVar10 * param_4->v[1];
+    FastSinCos((float)uVar8 * fVar11,&local_148,local_144);
+    fVar9 = fVar10 / SQRT(radiusB * local_144[0] * radiusB * local_144[0] +
+                          radiusA * local_148 * radiusA * local_148);
+    fVar5 = fVar9 * local_148;
+    fVar9 = fVar9 * local_144[0];
+    fVar1 = up->v[1];
+    fVar2 = center->v[1];
+    pfVar6[-2] = fVar5 * up->v[0] + center->v[0] + fVar9 * right->v[0];
+    fVar3 = up->v[2];
+    fVar4 = center->v[2];
+    pfVar6[-1] = fVar5 * fVar1 + fVar2 + fVar9 * right->v[1];
     uVar8 = uVar8 + 1;
-    *pfVar6 = fVar5 * fVar3 + fVar4 + fVar10 * param_4->v[2];
+    *pfVar6 = fVar5 * fVar3 + fVar4 + fVar9 * right->v[2];
     pfVar6 = pfVar6 + 3;
   } while (uVar8 < 0x10);
-  pvVar9 = (vec3_t *)local_138;
+  start = (vec3_t *)local_138;
   uVar8 = 1;
   lVar7 = 0x10;
   do {
-    CL_AddDebugLine(pvVar9,(vec3_t *)(local_138 + (ulonglong)(uVar8 & 0xf) * 0xc),param_6,param_7,
-                    param_8,0);
+    CL_AddDebugLine(start,(vec3_t *)(local_138 + (ulonglong)(uVar8 & 0xf) * 0xc),color,depthTest,
+                    duration,0);
     uVar8 = uVar8 + 1;
-    pvVar9 = pvVar9 + 1;
+    start = start + 1;
     lVar7 = lVar7 + -1;
   } while (lVar7 != 0);
   return;
@@ -1378,21 +1371,21 @@ CG_DebugEllipse(vec3_t *param_1,float param_2,float param_3,vec3_t *param_4,vec3
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-CG_DebugCone(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,vec4_t *param_5,int param_6
-            ,int param_7)
+CG_DebugCone(vec3_t *origin,vec3_t *direction,float radius,float length,vec4_t *color,int depthTest,
+            int duration)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
   float *pfVar3;
-  vec3_t *pvVar4;
-  longlong lVar5;
-  uint uVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
+  vec3_t *start;
+  longlong lVar4;
+  uint uVar5;
+  float fVar6;
+  undefined1 auVar7 [16];
+  float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
   undefined1 auStackY_1b8 [32];
   float local_188;
   float local_184;
@@ -1403,48 +1396,48 @@ CG_DebugCone(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,vec4_t 
   ulonglong local_88;
   
   local_88 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  fVar10 = param_2->v[1];
-  fVar11 = param_2->v[0];
-  fVar9 = param_2->v[2];
-  auVar8 = ZEXT416((uint)SQRT(fVar11 * fVar11 + fVar10 * fVar10 + fVar9 * fVar9));
-  auVar2 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
-  auVar2 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-  fVar7 = 1.0 / auVar2._0_4_;
-  local_180.v[0] = fVar11 * fVar7;
-  local_180.v[2] = fVar9 * fVar7;
-  local_180.v[1] = fVar10 * fVar7;
+  fVar9 = direction->v[1];
+  fVar10 = direction->v[0];
+  fVar8 = direction->v[2];
+  auVar7 = ZEXT416((uint)SQRT(fVar10 * fVar10 + fVar9 * fVar9 + fVar8 * fVar8));
+  auVar2 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
+  auVar2 = vblendvps_avx(auVar7,SUB6416(ZEXT464(0x3f800000),0),auVar2);
+  fVar6 = 1.0 / auVar2._0_4_;
+  local_180.v[0] = fVar10 * fVar6;
+  local_180.v[2] = fVar8 * fVar6;
+  local_180.v[1] = fVar9 * fVar6;
   PerpendicularVector(&local_180,&local_170);
-  local_160[0]._0_4_ = local_180.v[0] * param_4 + param_1->v[0];
-  local_160[0]._4_4_ = local_180.v[1] * param_4 + param_1->v[1];
-  local_160[0]._8_4_ = local_180.v[2] * param_4 + param_1->v[2];
-  fVar10 = local_180.v[1] * local_170.v[2] - local_180.v[2] * local_170.v[1];
-  fVar7 = 0.3926991;
-  fVar11 = local_180.v[2] * local_170.v[0] - local_180.v[0] * local_170.v[2];
+  local_160[0]._0_4_ = local_180.v[0] * length + origin->v[0];
+  local_160[0]._4_4_ = local_180.v[1] * length + origin->v[1];
+  local_160[0]._8_4_ = local_180.v[2] * length + origin->v[2];
+  fVar9 = local_180.v[1] * local_170.v[2] - local_180.v[2] * local_170.v[1];
+  fVar6 = 0.3926991;
+  fVar10 = local_180.v[2] * local_170.v[0] - local_180.v[0] * local_170.v[2];
   pfVar3 = (float *)(local_148 + 8);
-  fVar9 = local_180.v[0] * local_170.v[1] - local_180.v[1] * local_170.v[0];
-  uVar6 = 0;
+  fVar8 = local_180.v[0] * local_170.v[1] - local_180.v[1] * local_170.v[0];
+  uVar5 = 0;
   do {
-    FastSinCos((float)uVar6 * fVar7,&local_188,&local_184);
-    local_188 = param_3 * local_188;
-    local_184 = param_3 * local_184;
-    pfVar3[-2] = fVar10 * local_188 + param_1->v[0] + local_184 * local_170.v[0];
-    fVar1 = param_1->v[1];
-    uVar6 = uVar6 + 1;
-    *pfVar3 = fVar9 * local_188 + param_1->v[2] + local_184 * local_170.v[2];
-    pfVar3[-1] = fVar11 * local_188 + fVar1 + local_184 * local_170.v[1];
+    FastSinCos((float)uVar5 * fVar6,&local_188,&local_184);
+    local_188 = radius * local_188;
+    local_184 = radius * local_184;
+    pfVar3[-2] = fVar9 * local_188 + origin->v[0] + local_184 * local_170.v[0];
+    fVar1 = origin->v[1];
+    uVar5 = uVar5 + 1;
+    *pfVar3 = fVar8 * local_188 + origin->v[2] + local_184 * local_170.v[2];
+    pfVar3[-1] = fVar10 * local_188 + fVar1 + local_184 * local_170.v[1];
     pfVar3 = pfVar3 + 3;
-  } while (uVar6 < 0x10);
-  pvVar4 = (vec3_t *)local_148;
-  uVar6 = 1;
-  lVar5 = 0x10;
+  } while (uVar5 < 0x10);
+  start = (vec3_t *)local_148;
+  uVar5 = 1;
+  lVar4 = 0x10;
   do {
-    CL_AddDebugLine(pvVar4,(vec3_t *)(local_148 + (ulonglong)(uVar6 & 0xf) * 0xc),param_5,param_6,
-                    param_7,0);
-    CL_AddDebugLine(pvVar4,local_160,param_5,param_6,param_7,0);
-    uVar6 = uVar6 + 1;
-    pvVar4 = pvVar4 + 1;
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
+    CL_AddDebugLine(start,(vec3_t *)(local_148 + (ulonglong)(uVar5 & 0xf) * 0xc),color,depthTest,
+                    duration,0);
+    CL_AddDebugLine(start,local_160,color,depthTest,duration,0);
+    uVar5 = uVar5 + 1;
+    start = start + 1;
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
   return;
 }
 
@@ -1455,8 +1448,8 @@ CG_DebugCone(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,vec4_t 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-CG_DebugConeFrustum(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,float param_5,
-                   vec4_t *param_6,int param_7,int param_8)
+CG_DebugConeFrustum(vec3_t *origin,vec3_t *direction,float radiusNear,float radiusFar,float length,
+                   vec4_t *color,int depthTest,int duration)
 
 {
   undefined1 auVar1 [16];
@@ -1482,9 +1475,9 @@ CG_DebugConeFrustum(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStackY_2a8;
-  fVar12 = param_2->v[1];
-  fVar13 = param_2->v[0];
-  fVar9 = param_2->v[2];
+  fVar12 = direction->v[1];
+  fVar13 = direction->v[0];
+  fVar9 = direction->v[2];
   auVar7 = ZEXT416((uint)SQRT(fVar13 * fVar13 + fVar12 * fVar12 + fVar9 * fVar9));
   auVar1 = vcmpss_avx(auVar7,ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(auVar7,SUB6416(ZEXT464(0x3f800000),0),auVar1);
@@ -1496,16 +1489,16 @@ CG_DebugConeFrustum(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,
   fVar6 = local_258.v[1] * local_268.v[2] - local_258.v[2] * local_268.v[1];
   fVar10 = local_258.v[2] * local_268.v[0] - local_258.v[0] * local_268.v[2];
   fVar11 = local_258.v[0] * local_268.v[1] - local_258.v[1] * local_268.v[0];
-  fVar12 = local_258.v[0] * param_5 + param_1->v[0];
-  fVar13 = local_258.v[1] * param_5 + param_1->v[1];
+  fVar12 = local_258.v[0] * length + origin->v[0];
+  fVar13 = local_258.v[1] * length + origin->v[1];
   fVar8 = 0.3926991;
-  fVar9 = local_258.v[2] * param_5 + param_1->v[2];
+  fVar9 = local_258.v[2] * length + origin->v[2];
   uVar5 = 0;
   pfVar3 = (float *)(local_248 + 8);
   do {
     FastSinCos((float)uVar5 * fVar8,local_278,(float *)&local_270);
-    local_278[0] = param_3 * local_278[0];
-    fVar2 = param_3 * (float)local_270;
+    local_278[0] = radiusNear * local_278[0];
+    fVar2 = radiusNear * (float)local_270;
     pfVar3[-2] = fVar6 * local_278[0] + fVar12 + fVar2 * local_268.v[0];
     uVar5 = uVar5 + 1;
     *pfVar3 = fVar11 * local_278[0] + fVar9 + fVar2 * local_268.v[2];
@@ -1517,12 +1510,12 @@ CG_DebugConeFrustum(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,
   pfVar3 = (float *)(local_188 + 8);
   do {
     FastSinCos((float)uVar5 * fVar8,(float *)&local_270,local_278);
-    fVar13 = param_4 * (float)local_270;
-    local_278[0] = param_4 * local_278[0];
-    pfVar3[-2] = fVar6 * fVar13 + param_1->v[0] + local_278[0] * local_268.v[0];
-    fVar12 = param_1->v[1];
+    fVar13 = radiusFar * (float)local_270;
+    local_278[0] = radiusFar * local_278[0];
+    pfVar3[-2] = fVar6 * fVar13 + origin->v[0] + local_278[0] * local_268.v[0];
+    fVar12 = origin->v[1];
     uVar5 = uVar5 + 1;
-    *pfVar3 = fVar11 * fVar13 + param_1->v[2] + local_278[0] * local_268.v[2];
+    *pfVar3 = fVar11 * fVar13 + origin->v[2] + local_278[0] * local_268.v[2];
     pfVar3[-1] = fVar10 * fVar13 + fVar12 + local_278[0] * local_268.v[1];
     pfVar3 = pfVar3 + 3;
     local_270 = CONCAT44(local_270._4_4_,fVar13);
@@ -1532,14 +1525,14 @@ CG_DebugConeFrustum(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,
   local_270 = 0x10;
   do {
     CL_AddDebugLine((vec3_t *)(local_248 + lVar4),
-                    (vec3_t *)(local_248 + (ulonglong)(uVar5 & 0xf) * 0xc),param_6,param_7,param_8,0
-                   );
+                    (vec3_t *)(local_248 + (ulonglong)(uVar5 & 0xf) * 0xc),color,depthTest,duration,
+                    0);
     CL_AddDebugLine((vec3_t *)(local_188 + lVar4),
-                    (vec3_t *)(local_188 + (ulonglong)(uVar5 & 0xf) * 0xc),param_6,param_7,param_8,0
-                   );
+                    (vec3_t *)(local_188 + (ulonglong)(uVar5 & 0xf) * 0xc),color,depthTest,duration,
+                    0);
     CL_AddDebugLine((vec3_t *)(local_248 + lVar4),
-                    (vec3_t *)(local_188 + (ulonglong)(uVar5 & 0xf) * 0xc),param_6,param_7,param_8,0
-                   );
+                    (vec3_t *)(local_188 + (ulonglong)(uVar5 & 0xf) * 0xc),color,depthTest,duration,
+                    0);
     uVar5 = uVar5 + 1;
     lVar4 = lVar4 + 0xc;
     local_270 = local_270 + -1;
@@ -1555,23 +1548,23 @@ CG_DebugConeFrustum(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,
 
 void __cdecl
 CG_DebugSphericalSector
-          (vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,vec4_t *param_5,int param_6,
-          int param_7)
+          (vec3_t *origin,vec3_t *direction,float radius,float length,vec4_t *color,int depthTest,
+          int duration)
 
 {
   float fVar1;
   undefined1 auVar2 [16];
-  vec3_t *pvVar3;
-  uint uVar4;
-  longlong lVar5;
-  float *pfVar6;
-  float fVar7;
-  undefined1 auVar8 [16];
+  vec3_t *start;
+  uint uVar3;
+  longlong lVar4;
+  float *pfVar5;
+  float fVar6;
+  undefined1 auVar7 [16];
+  float fVar8;
   float fVar9;
-  float fVar10;
+  undefined1 auVar10 [64];
   undefined1 auVar11 [64];
-  undefined1 auVar12 [64];
-  float fVar13;
+  float fVar12;
   undefined1 auStackY_208 [32];
   float local_1d8;
   float local_1d4;
@@ -1584,57 +1577,57 @@ CG_DebugSphericalSector
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_208;
-  fVar13 = param_2->v[1];
-  fVar1 = param_2->v[0];
-  fVar10 = param_2->v[2];
-  auVar11 = ZEXT464(0x3f800000);
-  auVar12 = ZEXT464(0x80000000);
-  auVar8 = ZEXT416((uint)SQRT(fVar1 * fVar1 + fVar13 * fVar13 + fVar10 * fVar10));
-  auVar2 = vcmpss_avx(auVar8,auVar12._0_16_,2);
-  auVar2 = vblendvps_avx(auVar8,auVar11._0_16_,auVar2);
-  fVar7 = 1.0 / auVar2._0_4_;
-  local_1c8.v[0] = fVar1 * fVar7;
-  local_1c8.v[2] = fVar10 * fVar7;
-  local_1c8.v[1] = fVar13 * fVar7;
+  fVar12 = direction->v[1];
+  fVar1 = direction->v[0];
+  fVar9 = direction->v[2];
+  auVar10 = ZEXT464(0x3f800000);
+  auVar11 = ZEXT464(0x80000000);
+  auVar7 = ZEXT416((uint)SQRT(fVar1 * fVar1 + fVar12 * fVar12 + fVar9 * fVar9));
+  auVar2 = vcmpss_avx(auVar7,auVar11._0_16_,2);
+  auVar2 = vblendvps_avx(auVar7,auVar10._0_16_,auVar2);
+  fVar6 = 1.0 / auVar2._0_4_;
+  local_1c8.v[0] = fVar1 * fVar6;
+  local_1c8.v[2] = fVar9 * fVar6;
+  local_1c8.v[1] = fVar12 * fVar6;
   PerpendicularVector(&local_1c8,&local_1b8);
-  local_1a8.v[0] = local_1c8.v[0] * param_4 + param_1->v[0];
-  local_1a8.v[1] = local_1c8.v[1] * param_4 + param_1->v[1];
-  local_1a8.v[2] = local_1c8.v[2] * param_4 + param_1->v[2];
-  fVar13 = local_1c8.v[1] * local_1b8.v[2] - local_1c8.v[2] * local_1b8.v[1];
+  local_1a8.v[0] = local_1c8.v[0] * length + origin->v[0];
+  local_1a8.v[1] = local_1c8.v[1] * length + origin->v[1];
+  local_1a8.v[2] = local_1c8.v[2] * length + origin->v[2];
+  fVar12 = local_1c8.v[1] * local_1b8.v[2] - local_1c8.v[2] * local_1b8.v[1];
   local_1d0 = local_1c8.v[2] * local_1b8.v[0] - local_1c8.v[0] * local_1b8.v[2];
   local_1cc = local_1c8.v[0] * local_1b8.v[1] - local_1c8.v[1] * local_1b8.v[0];
-  pfVar6 = (float *)(local_198 + 4);
-  uVar4 = 0;
+  pfVar5 = (float *)(local_198 + 4);
+  uVar3 = 0;
   do {
-    fVar7 = local_1cc;
-    fVar10 = local_1d0;
-    FastSinCos((float)uVar4 * 0.3926991,&local_1d8,&local_1d4);
-    local_1d8 = param_3 * local_1d8;
-    local_1d4 = param_3 * local_1d4;
-    fVar1 = (fVar13 * local_1d8 + param_1->v[0] + local_1d4 * local_1b8.v[0]) - local_1a8.v[0];
-    fVar10 = (fVar10 * local_1d8 + param_1->v[1] + local_1d4 * local_1b8.v[1]) - local_1a8.v[1];
-    fVar7 = (fVar7 * local_1d8 + param_1->v[2] + local_1d4 * local_1b8.v[2]) - local_1a8.v[2];
-    auVar8 = ZEXT416((uint)SQRT(fVar1 * fVar1 + fVar10 * fVar10 + fVar7 * fVar7));
-    auVar2 = vcmpss_avx(auVar8,auVar12._0_16_,2);
-    auVar2 = vblendvps_avx(auVar8,auVar11._0_16_,auVar2);
-    fVar9 = auVar11._0_4_ / auVar2._0_4_;
-    pfVar6[-1] = fVar9 * fVar1 * param_4 + local_1a8.v[0];
-    *pfVar6 = fVar10 * fVar9 * param_4 + local_1a8.v[1];
-    uVar4 = uVar4 + 1;
-    pfVar6[1] = fVar7 * fVar9 * param_4 + local_1a8.v[2];
-    pfVar6 = pfVar6 + 3;
-  } while (uVar4 < 0x10);
-  pvVar3 = (vec3_t *)local_198;
-  uVar4 = 1;
-  lVar5 = 0x10;
+    fVar6 = local_1cc;
+    fVar9 = local_1d0;
+    FastSinCos((float)uVar3 * 0.3926991,&local_1d8,&local_1d4);
+    local_1d8 = radius * local_1d8;
+    local_1d4 = radius * local_1d4;
+    fVar1 = (fVar12 * local_1d8 + origin->v[0] + local_1d4 * local_1b8.v[0]) - local_1a8.v[0];
+    fVar9 = (fVar9 * local_1d8 + origin->v[1] + local_1d4 * local_1b8.v[1]) - local_1a8.v[1];
+    fVar6 = (fVar6 * local_1d8 + origin->v[2] + local_1d4 * local_1b8.v[2]) - local_1a8.v[2];
+    auVar7 = ZEXT416((uint)SQRT(fVar1 * fVar1 + fVar9 * fVar9 + fVar6 * fVar6));
+    auVar2 = vcmpss_avx(auVar7,auVar11._0_16_,2);
+    auVar2 = vblendvps_avx(auVar7,auVar10._0_16_,auVar2);
+    fVar8 = auVar10._0_4_ / auVar2._0_4_;
+    pfVar5[-1] = fVar8 * fVar1 * length + local_1a8.v[0];
+    *pfVar5 = fVar9 * fVar8 * length + local_1a8.v[1];
+    uVar3 = uVar3 + 1;
+    pfVar5[1] = fVar6 * fVar8 * length + local_1a8.v[2];
+    pfVar5 = pfVar5 + 3;
+  } while (uVar3 < 0x10);
+  start = (vec3_t *)local_198;
+  uVar3 = 1;
+  lVar4 = 0x10;
   do {
-    CL_AddDebugLine(pvVar3,(vec3_t *)(local_198 + (ulonglong)(uVar4 & 0xf) * 0xc),param_5,param_6,
-                    param_7,0);
-    CL_AddDebugLine(pvVar3,&local_1a8,param_5,param_6,param_7,0);
-    uVar4 = uVar4 + 1;
-    pvVar3 = pvVar3 + 1;
-    lVar5 = lVar5 + -1;
-  } while (lVar5 != 0);
+    CL_AddDebugLine(start,(vec3_t *)(local_198 + (ulonglong)(uVar3 & 0xf) * 0xc),color,depthTest,
+                    duration,0);
+    CL_AddDebugLine(start,&local_1a8,color,depthTest,duration,0);
+    uVar3 = uVar3 + 1;
+    start = start + 1;
+    lVar4 = lVar4 + -1;
+  } while (lVar4 != 0);
   return;
 }
 
@@ -1646,29 +1639,29 @@ CG_DebugSphericalSector
 
 void __cdecl
 CG_DebugSphericalSectorFrustum
-          (vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,float param_5,vec4_t *param_6
-          ,int param_7,int param_8)
+          (vec3_t *origin,vec3_t *direction,float radiusNear,float radiusFar,float length,
+          vec4_t *color,int depthTest,int duration)
 
 {
-  vec3_t *pvVar1;
-  undefined1 auVar2 [16];
+  vec3_t *start;
+  undefined1 auVar1 [16];
+  float fVar2;
   float fVar3;
-  float fVar4;
-  ulonglong uVar5;
-  float *pfVar6;
-  longlong lVar7;
-  uint uVar8;
+  ulonglong uVar4;
+  float *pfVar5;
+  longlong lVar6;
+  uint uVar7;
+  float fVar8;
   float fVar9;
   float fVar10;
-  float fVar11;
-  undefined1 auVar12 [16];
+  undefined1 auVar11 [16];
+  float fVar12;
   float fVar13;
   float fVar14;
   float fVar15;
   float fVar16;
   float fVar17;
-  float fVar18;
-  undefined1 auVar19 [64];
+  undefined1 auVar18 [64];
   undefined1 auStackY_388 [32];
   float local_358 [2];
   longlong local_350;
@@ -1685,102 +1678,100 @@ CG_DebugSphericalSectorFrustum
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_388;
-  fVar15 = param_2->v[1];
-  fVar14 = param_2->v[0];
-  fVar13 = param_2->v[2];
-  auVar19 = ZEXT464(0x3f800000);
-  auVar12 = ZEXT416((uint)SQRT(fVar14 * fVar14 + fVar15 * fVar15 + fVar13 * fVar13));
-  auVar2 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
-  auVar2 = vblendvps_avx(auVar12,auVar19._0_16_,auVar2);
-  fVar9 = 1.0 / auVar2._0_4_;
-  local_328.v[0] = fVar14 * fVar9;
-  local_328.v[2] = fVar13 * fVar9;
-  local_328.v[1] = fVar15 * fVar9;
-  local_340 = param_1;
-  local_348._0_4_ = param_4;
+  fVar14 = direction->v[1];
+  fVar13 = direction->v[0];
+  fVar12 = direction->v[2];
+  auVar18 = ZEXT464(0x3f800000);
+  auVar11 = ZEXT416((uint)SQRT(fVar13 * fVar13 + fVar14 * fVar14 + fVar12 * fVar12));
+  auVar1 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+  auVar1 = vblendvps_avx(auVar11,auVar18._0_16_,auVar1);
+  fVar8 = 1.0 / auVar1._0_4_;
+  local_328.v[0] = fVar13 * fVar8;
+  local_328.v[2] = fVar12 * fVar8;
+  local_328.v[1] = fVar14 * fVar8;
+  local_340 = origin;
+  local_348._0_4_ = radiusFar;
   PerpendicularVector(&local_328,&local_338);
-  fVar18 = 0.3926991;
-  fVar9 = local_328.v[1] * local_338.v[2] - local_328.v[2] * local_338.v[1];
-  fVar16 = local_328.v[2] * local_338.v[0] - local_328.v[0] * local_338.v[2];
-  fVar17 = local_328.v[0] * local_338.v[1] - local_328.v[1] * local_338.v[0];
-  fVar15 = local_328.v[0] * param_5 + param_1->v[0];
-  fVar14 = local_328.v[2] * param_5 + param_1->v[2];
-  fVar13 = local_328.v[1] * param_5 + param_1->v[1];
-  uVar8 = 0;
-  pfVar6 = local_190;
+  fVar17 = 0.3926991;
+  fVar8 = local_328.v[1] * local_338.v[2] - local_328.v[2] * local_338.v[1];
+  fVar15 = local_328.v[2] * local_338.v[0] - local_328.v[0] * local_338.v[2];
+  fVar16 = local_328.v[0] * local_338.v[1] - local_328.v[1] * local_338.v[0];
+  fVar14 = local_328.v[0] * length + origin->v[0];
+  fVar13 = local_328.v[2] * length + origin->v[2];
+  fVar12 = local_328.v[1] * length + origin->v[1];
+  uVar7 = 0;
+  pfVar5 = local_190;
   do {
-    FastSinCos((float)uVar8 * fVar18,local_358,(float *)&local_350);
-    local_358[0] = param_3 * local_358[0];
-    fVar3 = param_3 * (float)local_350;
-    pfVar6[-2] = fVar9 * local_358[0] + fVar15 + fVar3 * local_338.v[0];
-    uVar8 = uVar8 + 1;
-    *pfVar6 = fVar17 * local_358[0] + fVar14 + fVar3 * local_338.v[2];
-    pfVar6[-1] = fVar16 * local_358[0] + fVar13 + fVar3 * local_338.v[1];
-    pfVar6 = pfVar6 + 3;
-    local_350 = CONCAT44(local_350._4_4_,fVar3);
-  } while (uVar8 < 0x10);
-  uVar8 = 0;
-  lVar7 = 0;
+    FastSinCos((float)uVar7 * fVar17,local_358,(float *)&local_350);
+    local_358[0] = radiusNear * local_358[0];
+    fVar2 = radiusNear * (float)local_350;
+    pfVar5[-2] = fVar8 * local_358[0] + fVar14 + fVar2 * local_338.v[0];
+    uVar7 = uVar7 + 1;
+    *pfVar5 = fVar16 * local_358[0] + fVar13 + fVar2 * local_338.v[2];
+    pfVar5[-1] = fVar15 * local_358[0] + fVar12 + fVar2 * local_338.v[1];
+    pfVar5 = pfVar5 + 3;
+    local_350 = CONCAT44(local_350._4_4_,fVar2);
+  } while (uVar7 < 0x10);
+  uVar7 = 0;
+  lVar6 = 0;
   do {
-    FastSinCos((float)uVar8 * fVar18,(float *)&local_350,local_358);
-    fVar13 = (float)local_348 * (float)local_350;
+    FastSinCos((float)uVar7 * fVar17,(float *)&local_350,local_358);
+    fVar12 = (float)local_348 * (float)local_350;
     local_358[0] = (float)local_348 * local_358[0];
-    fVar15 = *(float *)(local_198 + lVar7);
-    local_350 = CONCAT44(local_350._4_4_,fVar13);
-    fVar3 = (local_358[0] * local_338.v[1] + fVar16 * fVar13 + param_1->v[1]) -
-            *(float *)(local_198 + lVar7 + 4);
-    fVar4 = (fVar9 * fVar13 + param_1->v[0] + local_358[0] * local_338.v[0]) - fVar15;
-    fVar14 = *(float *)((longlong)local_190 + lVar7);
-    fVar13 = (local_358[0] * local_338.v[2] + fVar17 * fVar13 + param_1->v[2]) - fVar14;
-    auVar12 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar4 * fVar4 + fVar13 * fVar13));
-    auVar2 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
-    auVar2 = vblendvps_avx(auVar12,auVar19._0_16_,auVar2);
-    fVar10 = auVar19._0_4_ / auVar2._0_4_;
-    *(float *)(local_318 + lVar7 + 4) = *(float *)(local_198 + lVar7 + 4) + fVar3 * fVar10 * param_5
-    ;
-    uVar8 = uVar8 + 1;
-    *(float *)((longlong)afStack_310 + lVar7) = fVar14 + fVar13 * fVar10 * param_5;
-    *(float *)(local_318 + lVar7) = fVar4 * fVar10 * param_5 + fVar15;
-    lVar7 = lVar7 + 0xc;
-  } while (uVar8 < 0x10);
-  fVar15 = (float)local_348 * 0.5;
-  uVar8 = 0;
-  lVar7 = 0;
+    fVar14 = *(float *)(local_198 + lVar6);
+    local_350 = CONCAT44(local_350._4_4_,fVar12);
+    fVar2 = (local_358[0] * local_338.v[1] + fVar15 * fVar12 + origin->v[1]) -
+            *(float *)(local_198 + lVar6 + 4);
+    fVar3 = (fVar8 * fVar12 + origin->v[0] + local_358[0] * local_338.v[0]) - fVar14;
+    fVar13 = *(float *)((longlong)local_190 + lVar6);
+    fVar12 = (local_358[0] * local_338.v[2] + fVar16 * fVar12 + origin->v[2]) - fVar13;
+    auVar11 = ZEXT416((uint)SQRT(fVar2 * fVar2 + fVar3 * fVar3 + fVar12 * fVar12));
+    auVar1 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+    auVar1 = vblendvps_avx(auVar11,auVar18._0_16_,auVar1);
+    fVar9 = auVar18._0_4_ / auVar1._0_4_;
+    *(float *)(local_318 + lVar6 + 4) = *(float *)(local_198 + lVar6 + 4) + fVar2 * fVar9 * length;
+    uVar7 = uVar7 + 1;
+    *(float *)((longlong)afStack_310 + lVar6) = fVar13 + fVar12 * fVar9 * length;
+    *(float *)(local_318 + lVar6) = fVar3 * fVar9 * length + fVar14;
+    lVar6 = lVar6 + 0xc;
+  } while (uVar7 < 0x10);
+  fVar14 = (float)local_348 * 0.5;
+  uVar7 = 0;
+  lVar6 = 0;
   do {
-    FastSinCos((float)uVar8 * fVar18,(float *)&local_348,(float *)&local_350);
-    local_348._0_4_ = fVar15 * (float)local_348;
-    fVar3 = fVar15 * (float)local_350;
-    fVar14 = *(float *)(local_198 + lVar7);
-    fVar4 = (fVar3 * local_338.v[1] + fVar16 * (float)local_348 + param_1->v[1]) -
-            *(float *)(local_198 + lVar7 + 4);
-    fVar10 = (fVar9 * (float)local_348 + param_1->v[0] + fVar3 * local_338.v[0]) - fVar14;
-    local_350 = CONCAT44(local_350._4_4_,fVar3);
-    fVar13 = *(float *)((longlong)local_190 + lVar7);
-    fVar3 = (fVar3 * local_338.v[2] + fVar17 * (float)local_348 + param_1->v[2]) - fVar13;
-    auVar12 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar10 * fVar10 + fVar3 * fVar3));
-    auVar2 = vcmpss_avx(auVar12,ZEXT416(0x80000000),2);
-    auVar2 = vblendvps_avx(auVar12,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-    fVar11 = 1.0 / auVar2._0_4_;
-    *(float *)(local_258 + lVar7 + 4) = *(float *)(local_198 + lVar7 + 4) + fVar11 * fVar4 * param_5
-    ;
-    uVar8 = uVar8 + 1;
-    *(float *)((longlong)afStack_250 + lVar7) = fVar13 + fVar11 * fVar3 * param_5;
-    *(float *)(local_258 + lVar7) = fVar11 * fVar10 * param_5 + fVar14;
-    lVar7 = lVar7 + 0xc;
-  } while (uVar8 < 0x10);
-  lVar7 = 0;
+    FastSinCos((float)uVar7 * fVar17,(float *)&local_348,(float *)&local_350);
+    local_348._0_4_ = fVar14 * (float)local_348;
+    fVar2 = fVar14 * (float)local_350;
+    fVar13 = *(float *)(local_198 + lVar6);
+    fVar3 = (fVar2 * local_338.v[1] + fVar15 * (float)local_348 + origin->v[1]) -
+            *(float *)(local_198 + lVar6 + 4);
+    fVar9 = (fVar8 * (float)local_348 + origin->v[0] + fVar2 * local_338.v[0]) - fVar13;
+    local_350 = CONCAT44(local_350._4_4_,fVar2);
+    fVar12 = *(float *)((longlong)local_190 + lVar6);
+    fVar2 = (fVar2 * local_338.v[2] + fVar16 * (float)local_348 + origin->v[2]) - fVar12;
+    auVar11 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar9 * fVar9 + fVar2 * fVar2));
+    auVar1 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
+    auVar1 = vblendvps_avx(auVar11,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+    fVar10 = 1.0 / auVar1._0_4_;
+    *(float *)(local_258 + lVar6 + 4) = *(float *)(local_198 + lVar6 + 4) + fVar10 * fVar3 * length;
+    uVar7 = uVar7 + 1;
+    *(float *)((longlong)afStack_250 + lVar6) = fVar12 + fVar10 * fVar2 * length;
+    *(float *)(local_258 + lVar6) = fVar10 * fVar9 * length + fVar13;
+    lVar6 = lVar6 + 0xc;
+  } while (uVar7 < 0x10);
+  lVar6 = 0;
   local_348 = 1;
   local_350 = 0x10;
   do {
-    uVar5 = (ulonglong)((uint)local_348 & 0xf);
-    CL_AddDebugLine((vec3_t *)(local_198 + lVar7),(vec3_t *)(local_198 + uVar5 * 0xc),param_6,
-                    param_7,param_8,0);
-    pvVar1 = (vec3_t *)(local_318 + lVar7);
-    CL_AddDebugLine(pvVar1,(vec3_t *)(local_318 + uVar5 * 0xc),param_6,param_7,param_8,0);
-    CL_AddDebugLine((vec3_t *)(local_198 + lVar7),pvVar1,param_6,param_7,param_8,0);
-    CL_AddDebugLine(pvVar1,(vec3_t *)(local_258 + lVar7),param_6,param_7,param_8,0);
-    CL_AddDebugLine((vec3_t *)(local_258 + lVar7),local_340,param_6,param_7,param_8,0);
-    lVar7 = lVar7 + 0xc;
+    uVar4 = (ulonglong)((uint)local_348 & 0xf);
+    CL_AddDebugLine((vec3_t *)(local_198 + lVar6),(vec3_t *)(local_198 + uVar4 * 0xc),color,
+                    depthTest,duration,0);
+    start = (vec3_t *)(local_318 + lVar6);
+    CL_AddDebugLine(start,(vec3_t *)(local_318 + uVar4 * 0xc),color,depthTest,duration,0);
+    CL_AddDebugLine((vec3_t *)(local_198 + lVar6),start,color,depthTest,duration,0);
+    CL_AddDebugLine(start,(vec3_t *)(local_258 + lVar6),color,depthTest,duration,0);
+    CL_AddDebugLine((vec3_t *)(local_258 + lVar6),local_340,color,depthTest,duration,0);
+    lVar6 = lVar6 + 0xc;
     local_348 = local_348 + 1;
     local_350 = local_350 + -1;
   } while (local_350 != 0);
@@ -1793,7 +1784,7 @@ CG_DebugSphericalSectorFrustum
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CG_DebugSphere(vec3_t *param_1,float param_2,vec4_t *param_3,int param_4,int param_5)
+void __cdecl CG_DebugSphere(vec3_t *center,float radius,vec4_t *color,int depthTest,int duration)
 
 {
   undefined1 auStackY_88 [32];
@@ -1808,9 +1799,9 @@ void __cdecl CG_DebugSphere(vec3_t *param_1,float param_2,vec4_t *param_3,int pa
   stack0xffffffffffffffb0 = 0;
   vStack_4c._4_8_ = 0x3f800000;
   vStack_40._0_8_ = 0;
-  CG_DebugCircle(param_1,param_2,(vec3_t *)local_58,param_3,param_4,param_5);
-  CG_DebugCircle(param_1,param_2,&vStack_4c,param_3,param_4,param_5);
-  CG_DebugCircle(param_1,param_2,&vStack_40,param_3,param_4,param_5);
+  CG_DebugCircle(center,radius,(vec3_t *)local_58,color,depthTest,duration);
+  CG_DebugCircle(center,radius,&vStack_4c,color,depthTest,duration);
+  CG_DebugCircle(center,radius,&vStack_40,color,depthTest,duration);
   return;
 }
 
@@ -1821,8 +1812,8 @@ void __cdecl CG_DebugSphere(vec3_t *param_1,float param_2,vec4_t *param_3,int pa
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-CG_DebugEllipsoid(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4,float param_5,
-                 float param_6,vec4_t *param_7,int param_8,int param_9)
+CG_DebugEllipsoid(vec3_t *center,vec3_t *right,vec3_t *up,float radiusA,float radiusB,float radiusC,
+                 vec4_t *color,int depthTest,int duration)
 
 {
   undefined1 auStackY_98 [32];
@@ -1830,10 +1821,10 @@ CG_DebugEllipsoid(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4,
   ulonglong local_48;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_98;
-  Vec3Cross(param_2,param_3,&local_58);
-  CG_DebugEllipse(param_1,param_4,param_5,param_2,param_3,param_7,param_8,param_9);
-  CG_DebugEllipse(param_1,param_6,param_5,&local_58,param_3,param_7,param_8,param_9);
-  CG_DebugEllipse(param_1,param_4,param_6,param_2,&local_58,param_7,param_8,param_9);
+  Vec3Cross(right,up,&local_58);
+  CG_DebugEllipse(center,radiusA,radiusB,right,up,color,depthTest,duration);
+  CG_DebugEllipse(center,radiusC,radiusB,&local_58,up,color,depthTest,duration);
+  CG_DebugEllipse(center,radiusA,radiusC,right,&local_58,color,depthTest,duration);
   return;
 }
 
@@ -1844,17 +1835,17 @@ CG_DebugEllipsoid(vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,float param_4,
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-CG_DebugArc(vec3_t *param_1,float param_2,float param_3,float param_4,vec4_t *param_5,int param_6,
-           int param_7)
+CG_DebugArc(vec3_t *center,float radius,float angle0,float angle1,vec4_t *color,int depthTest,
+           int duration)
 
 {
   float fVar1;
-  vec3_t *pvVar2;
-  float *pfVar3;
-  uint uVar4;
-  longlong lVar5;
+  vec3_t *start;
+  float *pfVar2;
+  uint uVar3;
+  longlong lVar4;
+  float fVar5;
   float fVar6;
-  float fVar7;
   undefined1 auStackY_178 [32];
   float local_148;
   float local_144 [3];
@@ -1862,30 +1853,30 @@ CG_DebugArc(vec3_t *param_1,float param_2,float param_3,float param_4,vec4_t *pa
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_178;
-  fVar6 = (param_4 - param_3) * 0.06666667;
-  if (fVar6 < 0.0) {
-    param_3 = param_3 + -360.0;
-    fVar6 = (param_4 - param_3) * 0.06666667;
+  fVar5 = (angle1 - angle0) * 0.06666667;
+  if (fVar5 < 0.0) {
+    angle0 = angle0 + -360.0;
+    fVar5 = (angle1 - angle0) * 0.06666667;
   }
-  fVar7 = 0.017453292;
-  uVar4 = 0;
-  pfVar3 = (float *)(local_138 + 4);
+  fVar6 = 0.017453292;
+  uVar3 = 0;
+  pfVar2 = (float *)(local_138 + 4);
   do {
-    FastSinCos(((float)uVar4 * fVar6 + param_3) * fVar7,local_144,&local_148);
-    fVar1 = param_1->v[2];
-    uVar4 = uVar4 + 1;
-    pfVar3[-1] = param_2 * local_148 + param_1->v[0];
-    *pfVar3 = param_2 * local_144[0] + param_1->v[1];
-    pfVar3[1] = fVar1;
-    pfVar3 = pfVar3 + 3;
-  } while (uVar4 < 0x10);
-  lVar5 = 0xf;
-  pvVar2 = (vec3_t *)local_138;
+    FastSinCos(((float)uVar3 * fVar5 + angle0) * fVar6,local_144,&local_148);
+    fVar1 = center->v[2];
+    uVar3 = uVar3 + 1;
+    pfVar2[-1] = radius * local_148 + center->v[0];
+    *pfVar2 = radius * local_144[0] + center->v[1];
+    pfVar2[1] = fVar1;
+    pfVar2 = pfVar2 + 3;
+  } while (uVar3 < 0x10);
+  lVar4 = 0xf;
+  start = (vec3_t *)local_138;
   do {
-    CL_AddDebugLine(pvVar2,pvVar2 + 1,param_5,param_6,param_7,0);
-    lVar5 = lVar5 + -1;
-    pvVar2 = pvVar2 + 1;
-  } while (lVar5 != 0);
+    CL_AddDebugLine(start,start + 1,color,depthTest,duration,0);
+    lVar4 = lVar4 + -1;
+    start = start + 1;
+  } while (lVar4 != 0);
   return;
 }
 
@@ -1896,7 +1887,7 @@ CG_DebugArc(vec3_t *param_1,float param_2,float param_3,float param_4,vec4_t *pa
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-CG_DebugAxis(tmat33_t<vec3_t> *param_1,vec3_t *param_2,float param_3,int param_4,int param_5)
+CG_DebugAxis(tmat33_t<vec3_t> *axes,vec3_t *pos,float length,int depthTest,int duration)
 
 {
   undefined1 auStackY_78 [32];
@@ -1904,18 +1895,18 @@ CG_DebugAxis(tmat33_t<vec3_t> *param_1,vec3_t *param_2,float param_3,int param_4
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_78;
-  local_48.v[0] = param_3 * *(float *)param_1 + param_2->v[0];
-  local_48.v[1] = param_3 * (param_1->_s_1).row0.v[1] + param_2->v[1];
-  local_48.v[2] = param_3 * (param_1->_s_1).row0.v[2] + param_2->v[2];
-  CL_AddDebugLine(param_2,&local_48,&colorRed,param_4,param_5,0);
-  local_48.v[0] = param_3 * param_1->m[1].v[0] + param_2->v[0];
-  local_48.v[1] = param_3 * (param_1->_s_1).row1.v[1] + param_2->v[1];
-  local_48.v[2] = param_3 * (param_1->_s_1).row1.v[2] + param_2->v[2];
-  CL_AddDebugLine(param_2,&local_48,&colorGreen,param_4,param_5,0);
-  local_48.v[0] = param_3 * param_1->m[2].v[0] + param_2->v[0];
-  local_48.v[1] = param_3 * (param_1->_s_1).row2.v[1] + param_2->v[1];
-  local_48.v[2] = param_3 * (param_1->_s_1).row2.v[2] + param_2->v[2];
-  CL_AddDebugLine(param_2,&local_48,&colorBlue,param_4,param_5,0);
+  local_48.v[0] = length * *(float *)axes + pos->v[0];
+  local_48.v[1] = length * (axes->_s_1).row0.v[1] + pos->v[1];
+  local_48.v[2] = length * (axes->_s_1).row0.v[2] + pos->v[2];
+  CL_AddDebugLine(pos,&local_48,&colorRed,depthTest,duration,0);
+  local_48.v[0] = length * axes->m[1].v[0] + pos->v[0];
+  local_48.v[1] = length * (axes->_s_1).row1.v[1] + pos->v[1];
+  local_48.v[2] = length * (axes->_s_1).row1.v[2] + pos->v[2];
+  CL_AddDebugLine(pos,&local_48,&colorGreen,depthTest,duration,0);
+  local_48.v[0] = length * axes->m[2].v[0] + pos->v[0];
+  local_48.v[1] = length * (axes->_s_1).row2.v[1] + pos->v[1];
+  local_48.v[2] = length * (axes->_s_1).row2.v[2] + pos->v[2];
+  CL_AddDebugLine(pos,&local_48,&colorBlue,depthTest,duration,0);
   return;
 }
 
@@ -1926,8 +1917,7 @@ CG_DebugAxis(tmat33_t<vec3_t> *param_1,vec3_t *param_2,float param_3,int param_4
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-CG_DebugCylinder(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,int param_5,
-                int param_6)
+CG_DebugCylinder(vec3_t *start,vec3_t *end,float radius,vec4_t *color,int depthTest,int duration)
 
 {
   float fVar1;
@@ -1953,9 +1943,9 @@ CG_DebugCylinder(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,i
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_198;
-  fVar3 = param_2->v[0] - param_1->v[0];
-  fVar4 = param_2->v[1] - param_1->v[1];
-  fVar5 = param_2->v[2] - param_1->v[2];
+  fVar3 = end->v[0] - start->v[0];
+  fVar4 = end->v[1] - start->v[1];
+  fVar5 = end->v[2] - start->v[2];
   auVar8 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5));
   auVar2 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
   auVar2 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar2);
@@ -1965,43 +1955,43 @@ CG_DebugCylinder(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,i
   local_148.v[1] = fVar4 * fVar6;
   PerpendicularVector(&local_148,&local_160);
   Vec3Cross(&local_148,&local_160,&local_154);
-  CG_DebugCircle(param_1,param_3,&local_148,param_4,param_5,param_6);
-  CG_DebugCircle(param_2,param_3,&local_148,param_4,param_5,param_6);
-  fVar7 = -param_3;
-  fVar3 = param_1->v[0];
-  fVar4 = param_1->v[1];
-  fVar5 = param_1->v[2];
-  local_108.v[0] = param_3 * local_160.v[0] + fVar3;
-  local_108.v[1] = param_3 * local_160.v[1] + fVar4;
-  local_108.v[2] = param_3 * local_160.v[2] + fVar5;
+  CG_DebugCircle(start,radius,&local_148,color,depthTest,duration);
+  CG_DebugCircle(end,radius,&local_148,color,depthTest,duration);
+  fVar7 = -radius;
+  fVar3 = start->v[0];
+  fVar4 = start->v[1];
+  fVar5 = start->v[2];
+  local_108.v[0] = radius * local_160.v[0] + fVar3;
+  local_108.v[1] = radius * local_160.v[1] + fVar4;
+  local_108.v[2] = radius * local_160.v[2] + fVar5;
   local_fc.v[0] = fVar7 * local_160.v[0] + fVar3;
   local_fc.v[2] = fVar7 * local_160.v[2] + fVar5;
-  local_f0.v[0] = param_3 * local_154.v[0] + fVar3;
-  local_f0.v[1] = param_3 * local_154.v[1] + fVar4;
+  local_f0.v[0] = radius * local_154.v[0] + fVar3;
+  local_f0.v[1] = radius * local_154.v[1] + fVar4;
   local_fc.v[1] = fVar7 * local_160.v[1] + fVar4;
-  local_f0.v[2] = param_3 * local_154.v[2] + fVar5;
-  fVar6 = param_2->v[1];
-  fVar1 = param_2->v[2];
+  local_f0.v[2] = radius * local_154.v[2] + fVar5;
+  fVar6 = end->v[1];
+  fVar1 = end->v[2];
   local_e4.v[0] = fVar7 * local_154.v[0] + fVar3;
   local_e4.v[1] = fVar7 * local_154.v[1] + fVar4;
-  fVar3 = param_2->v[0];
-  local_138.v[0] = fVar3 + param_3 * local_160.v[0];
+  fVar3 = end->v[0];
+  local_138.v[0] = fVar3 + radius * local_160.v[0];
   local_e4.v[2] = fVar7 * local_154.v[2] + fVar5;
-  local_138.v[1] = fVar6 + param_3 * local_160.v[1];
+  local_138.v[1] = fVar6 + radius * local_160.v[1];
   local_12c.v[0] = fVar7 * local_160.v[0] + fVar3;
-  local_138.v[2] = param_3 * local_160.v[2] + fVar1;
+  local_138.v[2] = radius * local_160.v[2] + fVar1;
   local_12c.v[2] = fVar7 * local_160.v[2] + fVar1;
   local_12c.v[1] = fVar7 * local_160.v[1] + fVar6;
-  local_120.v[1] = param_3 * local_154.v[1] + fVar6;
-  local_120.v[0] = param_3 * local_154.v[0] + fVar3;
+  local_120.v[1] = radius * local_154.v[1] + fVar6;
+  local_120.v[0] = radius * local_154.v[0] + fVar3;
   local_114.v[0] = fVar7 * local_154.v[0] + fVar3;
-  local_120.v[2] = param_3 * local_154.v[2] + fVar1;
+  local_120.v[2] = radius * local_154.v[2] + fVar1;
   local_114.v[2] = fVar7 * local_154.v[2] + fVar1;
   local_114.v[1] = fVar7 * local_154.v[1] + fVar6;
-  CL_AddDebugLine(&local_108,&local_138,param_4,param_5,param_6,0);
-  CL_AddDebugLine(&local_fc,&local_12c,param_4,param_5,param_6,0);
-  CL_AddDebugLine(&local_f0,&local_120,param_4,param_5,param_6,0);
-  CL_AddDebugLine(&local_e4,&local_114,param_4,param_5,param_6,0);
+  CL_AddDebugLine(&local_108,&local_138,color,depthTest,duration,0);
+  CL_AddDebugLine(&local_fc,&local_12c,color,depthTest,duration,0);
+  CL_AddDebugLine(&local_f0,&local_120,color,depthTest,duration,0);
+  CL_AddDebugLine(&local_e4,&local_114,color,depthTest,duration,0);
   return;
 }
 
@@ -2012,8 +2002,7 @@ CG_DebugCylinder(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,i
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-CG_DebugCapsule(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,int param_5,
-               int param_6)
+CG_DebugCapsule(vec3_t *start,vec3_t *end,float radius,vec4_t *color,int depthTest,int duration)
 
 {
   undefined1 auVar1 [16];
@@ -2030,9 +2019,9 @@ CG_DebugCapsule(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,in
   ulonglong local_60;
   
   local_60 = __security_cookie ^ (ulonglong)auStackY_d8;
-  fVar2 = param_2->v[0] - param_1->v[0];
-  fVar3 = param_2->v[1] - param_1->v[1];
-  fVar4 = param_2->v[2] - param_1->v[2];
+  fVar2 = end->v[0] - start->v[0];
+  fVar3 = end->v[1] - start->v[1];
+  fVar4 = end->v[2] - start->v[2];
   auVar6 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4));
   auVar1 = vcmpss_avx(auVar6,ZEXT416(0x80000000),2);
   auVar1 = vblendvps_avx(auVar6,SUB6416(ZEXT464(0x3f800000),0),auVar1);
@@ -2045,11 +2034,11 @@ CG_DebugCapsule(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,in
   local_70.v[0] = -local_80.v[0];
   local_70.v[1] = -local_80.v[1];
   local_70.v[2] = -local_80.v[2];
-  CG_DebugCylinder(param_1,param_2,param_3,param_4,param_5,param_6);
-  CG_DebugSemiCircle(param_1,param_3,&local_98,&local_70,param_4,param_5,param_6);
-  CG_DebugSemiCircle(param_1,param_3,&local_8c,&local_70,param_4,param_5,param_6);
-  CG_DebugSemiCircle(param_2,param_3,&local_98,&local_80,param_4,param_5,param_6);
-  CG_DebugSemiCircle(param_2,param_3,&local_8c,&local_80,param_4,param_5,param_6);
+  CG_DebugCylinder(start,end,radius,color,depthTest,duration);
+  CG_DebugSemiCircle(start,radius,&local_98,&local_70,color,depthTest,duration);
+  CG_DebugSemiCircle(start,radius,&local_8c,&local_70,color,depthTest,duration);
+  CG_DebugSemiCircle(end,radius,&local_98,&local_80,color,depthTest,duration);
+  CG_DebugSemiCircle(end,radius,&local_8c,&local_80,color,depthTest,duration);
   return;
 }
 
@@ -2060,8 +2049,8 @@ CG_DebugCapsule(vec3_t *param_1,vec3_t *param_2,float param_3,vec4_t *param_4,in
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-CG_DebugBar(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,float param_5,
-           vec4_t *param_6,int param_7,int param_8)
+CG_DebugBar(vec3_t *origin,vec3_t *dir,float fraction,float width,float height,vec4_t *color,
+           int depthTest,int duration)
 
 {
   float fVar1;
@@ -2083,53 +2072,53 @@ CG_DebugBar(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,float pa
   ulonglong local_90;
   
   local_90 = __security_cookie ^ (ulonglong)auStackY_108;
-  fVar8 = param_2->v[0];
-  fVar9 = param_1->v[0];
-  fVar6 = param_2->v[1];
-  fVar7 = param_1->v[1];
-  fVar4 = param_2->v[2];
-  fVar5 = param_1->v[2];
-  fVar3 = param_5 * 0.5;
-  fVar1 = param_3 * param_4 * -0.5;
+  fVar8 = dir->v[0];
+  fVar9 = origin->v[0];
+  fVar6 = dir->v[1];
+  fVar7 = origin->v[1];
+  fVar4 = dir->v[2];
+  fVar5 = origin->v[2];
+  fVar3 = height * 0.5;
+  fVar1 = fraction * width * -0.5;
   local_b0.v[0] = fVar8 * fVar1 + fVar9;
   local_b0.v[1] = fVar6 * fVar1 + fVar7;
-  fVar2 = param_3 * param_4 * 0.5;
+  fVar2 = fraction * width * 0.5;
   local_a0.v[0] = fVar8 * fVar2 + fVar9;
   local_a0.v[1] = fVar6 * fVar2 + fVar7;
   local_b0.v[2] = (fVar4 * fVar1 + fVar5) - fVar3;
   local_a0.v[2] = (fVar4 * fVar2 + fVar5) - fVar3;
-  CL_AddDebugLine(&local_b0,&local_a0,param_6,param_7,param_8,0);
-  local_b0.v[2] = param_5 + local_b0.v[2];
-  local_a0.v[2] = param_5 + local_a0.v[2];
-  CL_AddDebugLine(&local_b0,&local_a0,param_6,param_7,param_8,0);
+  CL_AddDebugLine(&local_b0,&local_a0,color,depthTest,duration,0);
+  local_b0.v[2] = height + local_b0.v[2];
+  local_a0.v[2] = height + local_a0.v[2];
+  CL_AddDebugLine(&local_b0,&local_a0,color,depthTest,duration,0);
   _local_c0 = CONCAT44(local_b0.v[1],local_b0.v[0]);
   local_d0.v[0] = local_b0.v[0];
-  local_d0.v[2] = local_b0.v[2] - param_5;
+  local_d0.v[2] = local_b0.v[2] - height;
   local_b8 = local_b0.v[2];
   local_d0.v[1] = local_b0.v[1];
-  CL_AddDebugLine((vec3_t *)&local_c0,&local_d0,param_6,param_7,param_8,0);
+  CL_AddDebugLine((vec3_t *)&local_c0,&local_d0,color,depthTest,duration,0);
   _local_c0 = CONCAT44(local_a0.v[1],local_a0.v[0]);
   local_d0.v[0] = local_a0.v[0];
   local_d0.v[1] = local_a0.v[1];
   local_b8 = local_a0.v[2];
-  local_d0.v[2] = local_a0.v[2] - param_5;
-  CL_AddDebugLine((vec3_t *)&local_c0,&local_d0,param_6,param_7,param_8,0);
-  fVar1 = param_4 * -0.5;
+  local_d0.v[2] = local_a0.v[2] - height;
+  CL_AddDebugLine((vec3_t *)&local_c0,&local_d0,color,depthTest,duration,0);
+  fVar1 = width * -0.5;
   local_d0.v[0] = fVar8 * fVar1 + fVar9;
   local_d0.v[1] = fVar6 * fVar1 + fVar7;
   local_b8 = (fVar4 * fVar1 + fVar5) - fVar3;
-  local_d0.v[2] = (float)local_b8 + param_5;
+  local_d0.v[2] = (float)local_b8 + height;
   fStack_bc = local_d0.v[1];
   local_c0 = local_d0.v[0];
-  CL_AddDebugLine((vec3_t *)&local_c0,&local_d0,param_6,param_7,param_8,0);
-  fVar1 = param_4 * 0.5;
+  CL_AddDebugLine((vec3_t *)&local_c0,&local_d0,color,depthTest,duration,0);
+  fVar1 = width * 0.5;
   local_d0.v[0] = fVar8 * fVar1 + fVar9;
   local_d0.v[1] = fVar6 * fVar1 + fVar7;
   local_b8 = (fVar4 * fVar1 + fVar5) - fVar3;
-  local_d0.v[2] = (float)local_b8 + param_5;
+  local_d0.v[2] = (float)local_b8 + height;
   fStack_bc = local_d0.v[1];
   local_c0 = local_d0.v[0];
-  CL_AddDebugLine((vec3_t *)&local_c0,&local_d0,param_6,param_7,param_8,0);
+  CL_AddDebugLine((vec3_t *)&local_c0,&local_d0,color,depthTest,duration,0);
   return;
 }
 
@@ -2165,8 +2154,8 @@ CG_DebugBar(vec3_t *param_1,vec3_t *param_2,float param_3,float param_4,float pa
 
 bool __cdecl
 CG_WorldDirToScreenPosReal
-          (LocalClientNum_t param_1,ScreenPlacement *param_2,vec3_t *param_3,float param_4,
-          float param_5,vec2_t *param_6)
+          (LocalClientNum_t localClientNum,ScreenPlacement *scrPlace,vec3_t *worldDir,
+          float tanHalfFOVX,float tanHalfFOVY,vec2_t *outScreenPos)
 
 {
   float fVar1;
@@ -2182,15 +2171,15 @@ CG_WorldDirToScreenPosReal
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStackY_a8;
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
-  if (param_3 == &local_78) {
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  if (worldDir == &local_78) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x44f,
                        ASSERT_TYPE_ASSERT,"(&in1 != &out)","%s");
   }
-  fVar6 = param_3->v[2];
-  fVar7 = param_3->v[1];
-  fVar1 = param_3->v[0];
+  fVar6 = worldDir->v[2];
+  fVar7 = worldDir->v[1];
+  fVar1 = worldDir->v[0];
   fVar5 = fVar7 * *(float *)((longlong)&(pcVar4->refdef).view.axis + 4) +
           fVar1 * *(float *)&(pcVar4->refdef).view.axis +
           fVar6 * *(float *)((longlong)&(pcVar4->refdef).view.axis + 8);
@@ -2204,44 +2193,45 @@ CG_WorldDirToScreenPosReal
           fVar6 * *(float *)((longlong)&(pcVar4->refdef).view.axis + 0x20);
   if (0.0 < fVar5) {
     fVar5 = 1.0 / fVar5;
-    param_6->v[0] = (1.0 - (fVar2 / param_4) * fVar5) * (param_2->realViewportSize).v[0] * 0.5;
-    fVar6 = (1.0 - (fVar6 / param_5) * fVar5) * (param_2->realViewportSize).v[1];
+    outScreenPos->v[0] =
+         (1.0 - (fVar2 / tanHalfFOVX) * fVar5) * (scrPlace->realViewportSize).v[0] * 0.5;
+    fVar6 = (1.0 - (fVar6 / tanHalfFOVY) * fVar5) * (scrPlace->realViewportSize).v[1];
     bVar3 = true;
   }
   else {
     fVar6 = -fVar6;
     bVar3 = false;
     fVar7 = -fVar2;
-    param_6->v[0] = fVar7;
-    param_6->v[1] = fVar6;
+    outScreenPos->v[0] = fVar7;
+    outScreenPos->v[1] = fVar6;
     if (fVar2 == -0.0) {
-      param_6->v[0] = (param_2->realViewportSize).v[0] * 0.5;
+      outScreenPos->v[0] = (scrPlace->realViewportSize).v[0] * 0.5;
       auVar8 = vcmpss_avx(auVar8,ZEXT416((uint)fVar6),2);
-      auVar8 = vblendvps_avx(ZEXT416((uint)-(param_2->realViewportSize).v[1]),
-                             ZEXT416((uint)((param_2->realViewportSize).v[1] * 2.0)),auVar8);
-      param_6->v[1] = auVar8._0_4_;
+      auVar8 = vblendvps_avx(ZEXT416((uint)-(scrPlace->realViewportSize).v[1]),
+                             ZEXT416((uint)((scrPlace->realViewportSize).v[1] * 2.0)),auVar8);
+      outScreenPos->v[1] = auVar8._0_4_;
       return false;
     }
     if (fVar6 != 0.0) {
       fVar6 = ABS(fVar6);
-      param_6->v[1] = fVar6;
-      auVar8 = vmaxss_avx(ZEXT416((uint)ABS((param_2->realViewportSize).v[0] / fVar7)),
-                          ZEXT416((uint)ABS((param_2->realViewportSize).v[1] / fVar6)));
+      outScreenPos->v[1] = fVar6;
+      auVar8 = vmaxss_avx(ZEXT416((uint)ABS((scrPlace->realViewportSize).v[0] / fVar7)),
+                          ZEXT416((uint)ABS((scrPlace->realViewportSize).v[1] / fVar6)));
       fVar7 = fVar7 * auVar8._0_4_;
-      param_6->v[0] = fVar7;
+      outScreenPos->v[0] = fVar7;
       fVar6 = fVar6 * auVar8._0_4_;
-      param_6->v[1] = fVar6;
-      param_6->v[0] = (param_2->realViewportSize).v[0] * 0.5 + fVar7;
-      param_6->v[1] = (param_2->realViewportSize).v[1] * 0.5 + fVar6;
+      outScreenPos->v[1] = fVar6;
+      outScreenPos->v[0] = (scrPlace->realViewportSize).v[0] * 0.5 + fVar7;
+      outScreenPos->v[1] = (scrPlace->realViewportSize).v[1] * 0.5 + fVar6;
       return false;
     }
     auVar8 = vcmpss_avx(ZEXT416((uint)fVar2),SUB6416(ZEXT464(0x80000000),0),2);
-    auVar8 = vblendvps_avx(ZEXT416((uint)-(param_2->realViewportSize).v[0]),
-                           ZEXT416((uint)((param_2->realViewportSize).v[0] * 2.0)),auVar8);
-    param_6->v[0] = auVar8._0_4_;
-    fVar6 = (param_2->realViewportSize).v[1];
+    auVar8 = vblendvps_avx(ZEXT416((uint)-(scrPlace->realViewportSize).v[0]),
+                           ZEXT416((uint)((scrPlace->realViewportSize).v[0] * 2.0)),auVar8);
+    outScreenPos->v[0] = auVar8._0_4_;
+    fVar6 = (scrPlace->realViewportSize).v[1];
   }
-  param_6->v[1] = fVar6 * 0.5;
+  outScreenPos->v[1] = fVar6 * 0.5;
   return bVar3;
 }
 
@@ -2275,8 +2265,8 @@ CG_WorldDirToScreenPosReal
 
 bool __cdecl
 CG_WorldDirToScreenPosRealPrecise
-          (LocalClientNum_t param_1,ScreenPlacement *param_2,dvec3_t *param_3,float param_4,
-          float param_5,vec2_t *param_6)
+          (LocalClientNum_t localClientNum,ScreenPlacement *scrPlace,dvec3_t *worldDir,
+          float tanHalfFOVX,float tanHalfFOVY,vec2_t *outScreenPos)
 
 {
   float fVar1;
@@ -2290,10 +2280,10 @@ CG_WorldDirToScreenPosRealPrecise
   float fVar9;
   double dVar10;
   
-  pcVar8 = CG_GetLocalClientGlobals(param_1);
-  dVar2 = (param_3->_s_0).z;
-  dVar3 = (param_3->_s_0).x;
-  dVar4 = (param_3->_s_0).y;
+  pcVar8 = CG_GetLocalClientGlobals(localClientNum);
+  dVar2 = (worldDir->_s_0).z;
+  dVar3 = (worldDir->_s_0).x;
+  dVar4 = (worldDir->_s_0).y;
   dVar10 = (double)*(float *)&(pcVar8->refdef).view.axis * dVar3 +
            (double)*(float *)((longlong)&(pcVar8->refdef).view.axis + 4) * dVar4 +
            (double)*(float *)((longlong)&(pcVar8->refdef).view.axis + 8) * dVar2;
@@ -2305,45 +2295,45 @@ CG_WorldDirToScreenPosRealPrecise
           (double)*(float *)((longlong)&(pcVar8->refdef).view.axis + 0x20) * dVar2;
   if (0.0 < dVar10) {
     dVar10 = 1.0 / dVar10;
-    param_6->v[0] =
-         (float)((1.0 - (dVar5 / (double)param_4) * dVar10) *
-                (double)((param_2->realViewportSize).v[0] * 0.5));
-    param_6->v[1] =
-         (float)((1.0 - (dVar2 / (double)param_5) * dVar10) *
-                (double)((param_2->realViewportSize).v[1] * 0.5));
+    outScreenPos->v[0] =
+         (float)((1.0 - (dVar5 / (double)tanHalfFOVX) * dVar10) *
+                (double)((scrPlace->realViewportSize).v[0] * 0.5));
+    outScreenPos->v[1] =
+         (float)((1.0 - (dVar2 / (double)tanHalfFOVY) * dVar10) *
+                (double)((scrPlace->realViewportSize).v[1] * 0.5));
     bVar7 = true;
   }
   else {
-    param_6->v[0] = -(float)dVar5;
+    outScreenPos->v[0] = -(float)dVar5;
     fVar9 = -(float)dVar2;
-    param_6->v[1] = fVar9;
-    fVar1 = param_6->v[0];
+    outScreenPos->v[1] = fVar9;
+    fVar1 = outScreenPos->v[0];
     bVar7 = false;
     if (fVar1 == 0.0) {
-      auVar6 = vcmpss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)param_6->v[1]),2);
-      param_6->v[0] = (param_2->realViewportSize).v[0] * 0.5;
-      auVar6 = vblendvps_avx(ZEXT416((uint)-(param_2->realViewportSize).v[1]),
-                             ZEXT416((uint)((param_2->realViewportSize).v[1] * 2.0)),auVar6);
-      param_6->v[1] = auVar6._0_4_;
+      auVar6 = vcmpss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)outScreenPos->v[1]),2);
+      outScreenPos->v[0] = (scrPlace->realViewportSize).v[0] * 0.5;
+      auVar6 = vblendvps_avx(ZEXT416((uint)-(scrPlace->realViewportSize).v[1]),
+                             ZEXT416((uint)((scrPlace->realViewportSize).v[1] * 2.0)),auVar6);
+      outScreenPos->v[1] = auVar6._0_4_;
     }
     else if (fVar9 == 0.0) {
       auVar6 = vcmpss_avx(ZEXT816(0) << 0x20,ZEXT416((uint)fVar1),2);
-      auVar6 = vblendvps_avx(ZEXT416((uint)-(param_2->realViewportSize).v[0]),
-                             ZEXT416((uint)((param_2->realViewportSize).v[0] * 2.0)),auVar6);
-      param_6->v[0] = auVar6._0_4_;
-      param_6->v[1] = (param_2->realViewportSize).v[1] * 0.5;
+      auVar6 = vblendvps_avx(ZEXT416((uint)-(scrPlace->realViewportSize).v[0]),
+                             ZEXT416((uint)((scrPlace->realViewportSize).v[0] * 2.0)),auVar6);
+      outScreenPos->v[0] = auVar6._0_4_;
+      outScreenPos->v[1] = (scrPlace->realViewportSize).v[1] * 0.5;
     }
     else {
       fVar9 = ABS(fVar9);
-      param_6->v[1] = fVar9;
-      auVar6 = vmaxss_avx(ZEXT416((uint)ABS((param_2->realViewportSize).v[1] / fVar9)),
-                          ZEXT416((uint)ABS((param_2->realViewportSize).v[0] / fVar1)));
+      outScreenPos->v[1] = fVar9;
+      auVar6 = vmaxss_avx(ZEXT416((uint)ABS((scrPlace->realViewportSize).v[1] / fVar9)),
+                          ZEXT416((uint)ABS((scrPlace->realViewportSize).v[0] / fVar1)));
       fVar1 = fVar1 * auVar6._0_4_;
-      param_6->v[0] = fVar1;
+      outScreenPos->v[0] = fVar1;
       fVar9 = fVar9 * auVar6._0_4_;
-      param_6->v[1] = fVar9;
-      param_6->v[0] = (param_2->realViewportSize).v[0] * 0.5 + fVar1;
-      param_6->v[1] = (param_2->realViewportSize).v[1] * 0.5 + fVar9;
+      outScreenPos->v[1] = fVar9;
+      outScreenPos->v[0] = (scrPlace->realViewportSize).v[0] * 0.5 + fVar1;
+      outScreenPos->v[1] = (scrPlace->realViewportSize).v[1] * 0.5 + fVar9;
     }
   }
   return bVar7;
@@ -2381,20 +2371,21 @@ CG_WorldDirToScreenPosRealPrecise
 
 bool __cdecl
 CG_WorldPosToScreenPosRealPrecise
-          (LocalClientNum_t param_1,ScreenPlacement *param_2,dvec3_t *param_3,vec2_t *param_4)
+          (LocalClientNum_t localClientNum,ScreenPlacement *scrPlace,dvec3_t *worldPos,
+          vec2_t *outScreenPos)
 
 {
-  RefdefView *pRVar1;
-  undefined1 auVar2 [16];
+  RefdefView *refdefView;
+  undefined1 auVar1 [16];
+  double dVar2;
   double dVar3;
   double dVar4;
-  double dVar5;
-  bool bVar6;
-  cg_t *pcVar7;
-  longlong lVar8;
-  vec3_t *pvVar9;
-  double dVar10;
-  undefined1 auVar11 [16];
+  bool bVar5;
+  cg_t *pcVar6;
+  longlong lVar7;
+  vec3_t *pvVar8;
+  double dVar9;
+  undefined1 auVar10 [16];
   undefined1 auStackY_b8 [32];
   vec3_t local_88;
   undefined8 local_78;
@@ -2403,29 +2394,29 @@ CG_WorldPosToScreenPosRealPrecise
   
   local_78 = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStackY_b8;
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
-  pRVar1 = &(pcVar7->refdef).view;
-  RefdefView_GetOrg(pRVar1,&local_88);
-  dVar3 = (param_3->_s_0).x - (double)local_88.v[0];
-  dVar4 = (param_3->_s_0).y - (double)local_88.v[1];
-  dVar5 = (param_3->_s_0).z - (double)local_88.v[2];
-  auVar11._0_8_ = SQRT(dVar4 * dVar4 + dVar3 * dVar3 + dVar5 * dVar5);
-  auVar11._8_8_ = 0;
-  auVar2 = vcmpsd_avx(auVar11,ZEXT816(0),0);
-  auVar2 = vblendvpd_avx(auVar11,ZEXT816(0x3ff0000000000000),auVar2);
-  dVar10 = 1.0 / auVar2._0_8_;
-  local_68._s_0.x = dVar3 * dVar10;
-  local_68._s_0.y = dVar4 * dVar10;
-  local_68._s_0.z = dVar5 * dVar10;
-  bVar6 = CG_WorldDirToScreenPosRealPrecise
-                    (param_1,param_2,&local_68,(pRVar1->field0_0x0).fov.tanHalfFovX,
-                     (pcVar7->refdef).view.field0_0x0.fov.tanHalfFovY,param_4);
-  pvVar9 = &local_88;
-  for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-    *(undefined1 *)pvVar9 = 0;
-    pvVar9 = (vec3_t *)((longlong)&(pvVar9->_s_1).x + 1);
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+  refdefView = &(pcVar6->refdef).view;
+  RefdefView_GetOrg(refdefView,&local_88);
+  dVar2 = (worldPos->_s_0).x - (double)local_88.v[0];
+  dVar3 = (worldPos->_s_0).y - (double)local_88.v[1];
+  dVar4 = (worldPos->_s_0).z - (double)local_88.v[2];
+  auVar10._0_8_ = SQRT(dVar3 * dVar3 + dVar2 * dVar2 + dVar4 * dVar4);
+  auVar10._8_8_ = 0;
+  auVar1 = vcmpsd_avx(auVar10,ZEXT816(0),0);
+  auVar1 = vblendvpd_avx(auVar10,ZEXT816(0x3ff0000000000000),auVar1);
+  dVar9 = 1.0 / auVar1._0_8_;
+  local_68._s_0.x = dVar2 * dVar9;
+  local_68._s_0.y = dVar3 * dVar9;
+  local_68._s_0.z = dVar4 * dVar9;
+  bVar5 = CG_WorldDirToScreenPosRealPrecise
+                    (localClientNum,scrPlace,&local_68,(refdefView->field0_0x0).fov.tanHalfFovX,
+                     (pcVar6->refdef).view.field0_0x0.fov.tanHalfFovY,outScreenPos);
+  pvVar8 = &local_88;
+  for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+    *(undefined1 *)pvVar8 = 0;
+    pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
   }
-  return bVar6;
+  return bVar5;
 }
 
 
@@ -2460,23 +2451,23 @@ CG_WorldPosToScreenPosRealPrecise
 
 bool __cdecl
 CG_WorldPosToScreenPosRealForScenePrecise
-          (LocalClientNum_t param_1,ScreenPlacement *param_2,dvec3_t *param_3,int param_4,
-          vec2_t *param_5)
+          (LocalClientNum_t localClientNum,ScreenPlacement *scrPlace,dvec3_t *worldPos,int space,
+          vec2_t *outScreenPos)
 
 {
-  RefdefView *pRVar1;
-  undefined1 auVar2 [16];
+  RefdefView *refdefView;
+  undefined1 auVar1 [16];
+  double dVar2;
   double dVar3;
   double dVar4;
-  double dVar5;
-  bool bVar6;
-  cg_t *pcVar7;
-  longlong lVar8;
-  vec3_t *pvVar9;
-  float fVar10;
-  double dVar11;
-  float fVar12;
-  undefined1 auVar13 [16];
+  bool bVar5;
+  cg_t *pcVar6;
+  longlong lVar7;
+  vec3_t *pvVar8;
+  float tanHalfFOVY;
+  double dVar9;
+  float tanHalfFOVX;
+  undefined1 auVar10 [16];
   undefined1 auStackY_b8 [32];
   vec3_t local_88;
   undefined8 local_78;
@@ -2485,35 +2476,36 @@ CG_WorldPosToScreenPosRealForScenePrecise
   
   local_78 = 0xfffffffffffffffe;
   local_50 = __security_cookie ^ (ulonglong)auStackY_b8;
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
-  pRVar1 = &(pcVar7->refdef).view;
-  RefdefView_GetOrg(pRVar1,&local_88);
-  dVar3 = (param_3->_s_0).x - (double)local_88.v[0];
-  dVar4 = (param_3->_s_0).y - (double)local_88.v[1];
-  dVar5 = (param_3->_s_0).z - (double)local_88.v[2];
-  auVar13._0_8_ = SQRT(dVar4 * dVar4 + dVar3 * dVar3 + dVar5 * dVar5);
-  auVar13._8_8_ = 0;
-  auVar2 = vcmpsd_avx(auVar13,ZEXT816(0),0);
-  auVar2 = vblendvpd_avx(auVar13,ZEXT816(0x3ff0000000000000),auVar2);
-  dVar11 = 1.0 / auVar2._0_8_;
-  local_68._s_0.x = dVar3 * dVar11;
-  local_68._s_0.y = dVar4 * dVar11;
-  local_68._s_0.z = dVar5 * dVar11;
-  if (param_4 == 1) {
-    fVar10 = (pcVar7->refdef).view.depthHackFov.tanHalfFovY;
-    fVar12 = (pcVar7->refdef).view.depthHackFov.tanHalfFovX;
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+  refdefView = &(pcVar6->refdef).view;
+  RefdefView_GetOrg(refdefView,&local_88);
+  dVar2 = (worldPos->_s_0).x - (double)local_88.v[0];
+  dVar3 = (worldPos->_s_0).y - (double)local_88.v[1];
+  dVar4 = (worldPos->_s_0).z - (double)local_88.v[2];
+  auVar10._0_8_ = SQRT(dVar3 * dVar3 + dVar2 * dVar2 + dVar4 * dVar4);
+  auVar10._8_8_ = 0;
+  auVar1 = vcmpsd_avx(auVar10,ZEXT816(0),0);
+  auVar1 = vblendvpd_avx(auVar10,ZEXT816(0x3ff0000000000000),auVar1);
+  dVar9 = 1.0 / auVar1._0_8_;
+  local_68._s_0.x = dVar2 * dVar9;
+  local_68._s_0.y = dVar3 * dVar9;
+  local_68._s_0.z = dVar4 * dVar9;
+  if (space == 1) {
+    tanHalfFOVY = (pcVar6->refdef).view.depthHackFov.tanHalfFovY;
+    tanHalfFOVX = (pcVar6->refdef).view.depthHackFov.tanHalfFovX;
   }
   else {
-    fVar10 = (pcVar7->refdef).view.field0_0x0.fov.tanHalfFovY;
-    fVar12 = (pRVar1->field0_0x0).fov.tanHalfFovX;
+    tanHalfFOVY = (pcVar6->refdef).view.field0_0x0.fov.tanHalfFovY;
+    tanHalfFOVX = (refdefView->field0_0x0).fov.tanHalfFovX;
   }
-  bVar6 = CG_WorldDirToScreenPosRealPrecise(param_1,param_2,&local_68,fVar12,fVar10,param_5);
-  pvVar9 = &local_88;
-  for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-    *(undefined1 *)pvVar9 = 0;
-    pvVar9 = (vec3_t *)((longlong)&(pvVar9->_s_1).x + 1);
+  bVar5 = CG_WorldDirToScreenPosRealPrecise
+                    (localClientNum,scrPlace,&local_68,tanHalfFOVX,tanHalfFOVY,outScreenPos);
+  pvVar8 = &local_88;
+  for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+    *(undefined1 *)pvVar8 = 0;
+    pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
   }
-  return bVar6;
+  return bVar5;
 }
 
 
@@ -2548,20 +2540,21 @@ CG_WorldPosToScreenPosRealForScenePrecise
 
 bool __cdecl
 CG_WorldPosToScreenPosReal
-          (LocalClientNum_t param_1,ScreenPlacement *param_2,vec3_t *param_3,vec2_t *param_4)
+          (LocalClientNum_t localClientNum,ScreenPlacement *scrPlace,vec3_t *worldPos,
+          vec2_t *outScreenPos)
 
 {
-  RefdefView *pRVar1;
-  undefined1 auVar2 [16];
+  RefdefView *refdefView;
+  undefined1 auVar1 [16];
+  float fVar2;
   float fVar3;
   float fVar4;
-  float fVar5;
-  bool bVar6;
-  cg_t *pcVar7;
-  longlong lVar8;
-  vec3_t *pvVar9;
-  undefined1 auVar10 [16];
-  float fVar11;
+  bool bVar5;
+  cg_t *pcVar6;
+  longlong lVar7;
+  vec3_t *pvVar8;
+  undefined1 auVar9 [16];
+  float fVar10;
   undefined1 auStackY_a8 [32];
   vec3_t local_78 [2];
   undefined8 local_60;
@@ -2570,28 +2563,28 @@ CG_WorldPosToScreenPosReal
   
   local_60 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
-  pcVar7 = CG_GetLocalClientGlobals(param_1);
-  pRVar1 = &(pcVar7->refdef).view;
-  RefdefView_GetOrg(pRVar1,local_78);
-  fVar3 = param_3->v[0] - (float)local_78[0]._0_4_;
-  fVar4 = param_3->v[1] - (float)local_78[0]._4_4_;
-  fVar5 = param_3->v[2] - (float)local_78[0]._8_4_;
-  auVar10 = ZEXT416((uint)SQRT(fVar4 * fVar4 + fVar3 * fVar3 + fVar5 * fVar5));
-  auVar2 = vcmpss_avx(auVar10,ZEXT416(0x80000000),2);
-  auVar2 = vblendvps_avx(auVar10,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-  fVar11 = 1.0 / auVar2._0_4_;
-  local_58.v[0] = fVar3 * fVar11;
-  local_58.v[1] = fVar4 * fVar11;
-  local_58.v[2] = fVar5 * fVar11;
-  bVar6 = CG_WorldDirToScreenPosReal
-                    (param_1,param_2,&local_58,(pRVar1->field0_0x0).fov.tanHalfFovX,
-                     (pcVar7->refdef).view.field0_0x0.fov.tanHalfFovY,param_4);
-  pvVar9 = local_78;
-  for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-    *(undefined1 *)pvVar9 = 0;
-    pvVar9 = (vec3_t *)((longlong)&(pvVar9->_s_1).x + 1);
+  pcVar6 = CG_GetLocalClientGlobals(localClientNum);
+  refdefView = &(pcVar6->refdef).view;
+  RefdefView_GetOrg(refdefView,local_78);
+  fVar2 = worldPos->v[0] - (float)local_78[0]._0_4_;
+  fVar3 = worldPos->v[1] - (float)local_78[0]._4_4_;
+  fVar4 = worldPos->v[2] - (float)local_78[0]._8_4_;
+  auVar9 = ZEXT416((uint)SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4));
+  auVar1 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
+  auVar1 = vblendvps_avx(auVar9,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+  fVar10 = 1.0 / auVar1._0_4_;
+  local_58.v[0] = fVar2 * fVar10;
+  local_58.v[1] = fVar3 * fVar10;
+  local_58.v[2] = fVar4 * fVar10;
+  bVar5 = CG_WorldDirToScreenPosReal
+                    (localClientNum,scrPlace,&local_58,(refdefView->field0_0x0).fov.tanHalfFovX,
+                     (pcVar6->refdef).view.field0_0x0.fov.tanHalfFovY,outScreenPos);
+  pvVar8 = local_78;
+  for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+    *(undefined1 *)pvVar8 = 0;
+    pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
   }
-  return bVar6;
+  return bVar5;
 }
 
 
@@ -2626,21 +2619,21 @@ CG_WorldPosToScreenPosReal
 
 bool __cdecl
 CG_WorldPosToScreenPosRealForScene
-          (LocalClientNum_t param_1,ScreenPlacement *param_2,vec3_t *param_3,int param_4,
-          vec2_t *param_5)
+          (LocalClientNum_t localClientNum,ScreenPlacement *scrPlace,vec3_t *worldPos,int space,
+          vec2_t *outScreenPos)
 
 {
-  RefdefView *pRVar1;
-  undefined1 auVar2 [16];
-  float fVar3;
-  bool bVar4;
-  cg_t *pcVar5;
-  longlong lVar6;
-  vec3_t *pvVar7;
-  float fVar8;
-  undefined1 auVar9 [16];
+  RefdefView *refdefView;
+  undefined1 auVar1 [16];
+  float fVar2;
+  bool bVar3;
+  cg_t *pcVar4;
+  longlong lVar5;
+  vec3_t *pvVar6;
+  float fVar7;
+  undefined1 auVar8 [16];
+  float fVar9;
   float fVar10;
-  float fVar11;
   undefined1 auStackY_a8 [32];
   vec3_t local_78 [2];
   undefined8 local_60;
@@ -2649,34 +2642,34 @@ CG_WorldPosToScreenPosRealForScene
   
   local_60 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_a8;
-  pcVar5 = CG_GetLocalClientGlobals(param_1);
-  pRVar1 = &(pcVar5->refdef).view;
-  RefdefView_GetOrg(pRVar1,local_78);
-  fVar8 = param_3->v[0] - (float)local_78[0]._0_4_;
-  fVar11 = param_3->v[1] - (float)local_78[0]._4_4_;
-  fVar3 = param_3->v[2] - (float)local_78[0]._8_4_;
-  auVar9 = ZEXT416((uint)SQRT(fVar11 * fVar11 + fVar8 * fVar8 + fVar3 * fVar3));
-  auVar2 = vcmpss_avx(auVar9,ZEXT416(0x80000000),2);
-  auVar2 = vblendvps_avx(auVar9,SUB6416(ZEXT464(0x3f800000),0),auVar2);
-  fVar10 = 1.0 / auVar2._0_4_;
-  local_58.v[0] = fVar8 * fVar10;
-  local_58.v[1] = fVar11 * fVar10;
-  local_58.v[2] = fVar3 * fVar10;
-  if (param_4 == 1) {
-    fVar8 = (pcVar5->refdef).view.depthHackFov.tanHalfFovY;
-    fVar11 = (pcVar5->refdef).view.depthHackFov.tanHalfFovX;
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
+  refdefView = &(pcVar4->refdef).view;
+  RefdefView_GetOrg(refdefView,local_78);
+  fVar7 = worldPos->v[0] - (float)local_78[0]._0_4_;
+  fVar10 = worldPos->v[1] - (float)local_78[0]._4_4_;
+  fVar2 = worldPos->v[2] - (float)local_78[0]._8_4_;
+  auVar8 = ZEXT416((uint)SQRT(fVar10 * fVar10 + fVar7 * fVar7 + fVar2 * fVar2));
+  auVar1 = vcmpss_avx(auVar8,ZEXT416(0x80000000),2);
+  auVar1 = vblendvps_avx(auVar8,SUB6416(ZEXT464(0x3f800000),0),auVar1);
+  fVar9 = 1.0 / auVar1._0_4_;
+  local_58.v[0] = fVar7 * fVar9;
+  local_58.v[1] = fVar10 * fVar9;
+  local_58.v[2] = fVar2 * fVar9;
+  if (space == 1) {
+    fVar7 = (pcVar4->refdef).view.depthHackFov.tanHalfFovY;
+    fVar10 = (pcVar4->refdef).view.depthHackFov.tanHalfFovX;
   }
   else {
-    fVar8 = (pcVar5->refdef).view.field0_0x0.fov.tanHalfFovY;
-    fVar11 = (pRVar1->field0_0x0).fov.tanHalfFovX;
+    fVar7 = (pcVar4->refdef).view.field0_0x0.fov.tanHalfFovY;
+    fVar10 = (refdefView->field0_0x0).fov.tanHalfFovX;
   }
-  bVar4 = CG_WorldDirToScreenPosReal(param_1,param_2,&local_58,fVar11,fVar8,param_5);
-  pvVar7 = local_78;
-  for (lVar6 = 0xc; lVar6 != 0; lVar6 = lVar6 + -1) {
-    *(undefined1 *)pvVar7 = 0;
-    pvVar7 = (vec3_t *)((longlong)&(pvVar7->_s_1).x + 1);
+  bVar3 = CG_WorldDirToScreenPosReal(localClientNum,scrPlace,&local_58,fVar10,fVar7,outScreenPos);
+  pvVar6 = local_78;
+  for (lVar5 = 0xc; lVar5 != 0; lVar5 = lVar5 + -1) {
+    *(undefined1 *)pvVar6 = 0;
+    pvVar6 = (vec3_t *)((longlong)&(pvVar6->_s_1).x + 1);
   }
-  return bVar4;
+  return bVar3;
 }
 
 
@@ -2709,46 +2702,48 @@ CG_WorldPosToScreenPosRealForScene
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
 bool __cdecl
-CG_WorldDirToScreenPosVirtualCentered(LocalClientNum_t param_1,vec3_t *param_2,vec2_t *param_3)
+CG_WorldDirToScreenPosVirtualCentered
+          (LocalClientNum_t localClientNum,vec3_t *worldDir,vec2_t *outScreenPos)
 
 {
   float fVar1;
   float fVar2;
   bool bVar3;
   cg_t *pcVar4;
-  int iVar5;
-  ScreenPlacement *pSVar6;
-  char *pcVar7;
+  int line;
+  ScreenPlacement *scrPlace;
+  char *fmt;
   
-  pcVar4 = CG_GetLocalClientGlobals(param_1);
+  pcVar4 = CG_GetLocalClientGlobals(localClientNum);
   if (activeScreenPlacementMode == SCRMODE_FULL) {
-    pSVar6 = &scrPlaceFull;
+    scrPlace = &scrPlaceFull;
   }
   else {
     if (activeScreenPlacementMode != SCRMODE_DISPLAY) {
       if (activeScreenPlacementMode == SCRMODE_INVALID) {
-        iVar5 = 0x7f;
-        pcVar7 = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
+        line = 0x7f;
+        fmt = "ScrPlace_GetActivePlacement() called when outside of a valid render loop.";
       }
       else {
-        iVar5 = 0x82;
-        pcVar7 = "Unsupported activeScreenPlacementMode";
+        line = 0x82;
+        fmt = "Unsupported activeScreenPlacementMode";
       }
                     /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",iVar5,
-                         ASSERT_TYPE_ASSERT,"",pcVar7);
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\screen_placement.h",line,
+                         ASSERT_TYPE_ASSERT,"",fmt);
     }
-    pSVar6 = scrPlaceViewDisplay + (int)param_1;
+    scrPlace = scrPlaceViewDisplay + (int)localClientNum;
   }
   bVar3 = CG_WorldDirToScreenPosReal
-                    (param_1,pSVar6,param_2,(pcVar4->refdef).view.field0_0x0.fov.tanHalfFovX,
-                     (pcVar4->refdef).view.field0_0x0.fov.tanHalfFovY,param_3);
-  fVar1 = param_3->v[0] - (pSVar6->realViewportSize).v[0] * 0.5;
-  param_3->v[0] = fVar1;
-  fVar2 = param_3->v[1] - (pSVar6->realViewportSize).v[1] * 0.5;
-  param_3->v[1] = fVar2;
-  param_3->v[0] = fVar1 * (pSVar6->scaleRealToVirtual).v[0];
-  param_3->v[1] = fVar2 * (pSVar6->scaleRealToVirtual).v[1];
+                    (localClientNum,scrPlace,worldDir,
+                     (pcVar4->refdef).view.field0_0x0.fov.tanHalfFovX,
+                     (pcVar4->refdef).view.field0_0x0.fov.tanHalfFovY,outScreenPos);
+  fVar1 = outScreenPos->v[0] - (scrPlace->realViewportSize).v[0] * 0.5;
+  outScreenPos->v[0] = fVar1;
+  fVar2 = outScreenPos->v[1] - (scrPlace->realViewportSize).v[1] * 0.5;
+  outScreenPos->v[1] = fVar2;
+  outScreenPos->v[0] = fVar1 * (scrPlace->scaleRealToVirtual).v[0];
+  outScreenPos->v[1] = fVar2 * (scrPlace->scaleRealToVirtual).v[1];
   return bVar3;
 }
 
@@ -2783,7 +2778,7 @@ CG_WorldDirToScreenPosVirtualCentered(LocalClientNum_t param_1,vec3_t *param_2,v
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-void __cdecl CG_UpdateSSR(LocalClientNum_t param_1)
+void __cdecl CG_UpdateSSR(LocalClientNum_t localClientNum)
 
 {
   undefined1 auVar1 [16];
@@ -2793,7 +2788,7 @@ void __cdecl CG_UpdateSSR(LocalClientNum_t param_1)
   undefined1 local_res10 [24];
   
   if (cg_t::ms_allocatedType != GLOB_TYPE_UNKNOWN) {
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
     auVar1 = vminss_avx(ZEXT416((uint)(((float)pcVar2->frametime * 0.001) /
                                        (r_ssrFadeInDuration->current).value + (pcVar2->ssr).fade)),
                         ZEXT416(0x3f800000));

@@ -63,13 +63,13 @@ bdMarketplaceBalanceUpdatePushMessage::reset(bdMarketplaceBalanceUpdatePushMessa
 
 bool __thiscall
 bdMarketplaceBalanceUpdatePushMessage::deserialize
-          (bdMarketplaceBalanceUpdatePushMessage *this,bdStructBufferDeserializer *param_1)
+          (bdMarketplaceBalanceUpdatePushMessage *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
   
   bVar1 = bdStructBufferDeserializer::readObjectArray<bdMarketplacePlayerCurrencyV2,6>
-                    (param_1,1,&this->m_balances);
+                    (deserializer,1,&this->m_balances);
   return bVar1;
 }
 
@@ -92,7 +92,7 @@ bdMarketplaceBalanceUpdatePushMessage::getPlayerBalance
           bdMarketplacePlayerCurrencyV2 *__return_storage_ptr__,uint param_1)
 
 {
-  bdStructBufferSerializable *pbVar1;
+  bdStructBufferSerializable *__formal;
   
   bdHandleAssert(param_1 < (this->m_balances).m_size,"index < m_balances.getSize()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdmarketplace\\marketplacestructclasses\\bdbalanceupdatepushmessage.cpp"
@@ -102,14 +102,14 @@ bdMarketplaceBalanceUpdatePushMessage::getPlayerBalance
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<class bdMarketplacePlayerCurrencyV2,6>::operator []",0x54,
                  "i is out of range");
-  pbVar1 = (bdStructBufferSerializable *)((this->m_balances).m_elements + param_1);
+  __formal = (bdStructBufferSerializable *)((this->m_balances).m_elements + param_1);
   *(undefined1 **)&__return_storage_ptr__->field_0x8 = &bdMarketplacePlayerCurrencyV2::_vbtable_;
   bdReferencable::bdReferencable
             ((bdReferencable *)&__return_storage_ptr__->field_0x80,
-             (bdReferencable *)(&pbVar1->field_0x8 + *(int *)(*(longlong *)&pbVar1->field_0x8 + 4)))
-  ;
+             (bdReferencable *)
+             (&__formal->field_0x8 + *(int *)(*(longlong *)&__formal->field_0x8 + 4)));
   bdStructBufferSerializable::bdStructBufferSerializable
-            ((bdStructBufferSerializable *)__return_storage_ptr__,pbVar1);
+            ((bdStructBufferSerializable *)__return_storage_ptr__,__formal);
   *(undefined ***)__return_storage_ptr__ =
        &bdMarketplacePlayerCurrencyV2::_vftable__for__bdStructBufferSerializable__;
   *(undefined ***)
@@ -117,11 +117,11 @@ bdMarketplaceBalanceUpdatePushMessage::getPlayerBalance
    *(int *)(*(longlong *)&__return_storage_ptr__->field_0x8 + 4)) =
        &bdMarketplacePlayerCurrencyV2::_vftable__for__bdReferencable__;
   bdStructUserAccountID::bdStructUserAccountID
-            (&__return_storage_ptr__->m_playerId,(bdStructUserAccountID *)&pbVar1->field_0x10);
-  __return_storage_ptr__->m_currencyId = pbVar1[3].field_0x8;
-  __return_storage_ptr__->m_value = *(uint *)&pbVar1[3].field_0xc;
-  __return_storage_ptr__->m_collisionField = *(ushort *)&pbVar1[3].field_0x10;
-  __return_storage_ptr__->m_signedBalance = *(long64 *)&pbVar1[3].field_0x18;
+            (&__return_storage_ptr__->m_playerId,(bdStructUserAccountID *)&__formal->field_0x10);
+  __return_storage_ptr__->m_currencyId = __formal[3].field_0x8;
+  __return_storage_ptr__->m_value = *(uint *)&__formal[3].field_0xc;
+  __return_storage_ptr__->m_collisionField = *(ushort *)&__formal[3].field_0x10;
+  __return_storage_ptr__->m_signedBalance = *(long64 *)&__formal[3].field_0x18;
   return __return_storage_ptr__;
 }
 
@@ -133,8 +133,8 @@ bdMarketplaceBalanceUpdatePushMessage::getPlayerBalance
 
 bool __thiscall
 bdStructBufferDeserializer::readObjectArray<bdMarketplacePlayerCurrencyV2,6>
-          (bdStructBufferDeserializer *this,uint param_1,
-          bdStructFixedSizeArray<bdMarketplacePlayerCurrencyV2,6> *param_2)
+          (bdStructBufferDeserializer *this,uint tag,
+          bdStructFixedSizeArray<bdMarketplacePlayerCurrencyV2,6> *objects)
 
 {
   uint uVar1;
@@ -152,7 +152,7 @@ bdStructBufferDeserializer::readObjectArray<bdMarketplacePlayerCurrencyV2,6>
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_138;
   bVar3 = true;
-  param_2->m_size = 0;
+  objects->m_size = 0;
   bVar2 = false;
   do {
     if (bVar2) {
@@ -160,15 +160,14 @@ bdStructBufferDeserializer::readObjectArray<bdMarketplacePlayerCurrencyV2,6>
     }
     bdMarketplacePlayerCurrencyV2::bdMarketplacePlayerCurrencyV2
               ((bdMarketplacePlayerCurrencyV2 *)local_d8);
-    if ((bVar3) && (bVar3 = readObject(this,param_1,(bdStructBufferSerializable *)local_d8), bVar3))
-    {
+    if ((bVar3) && (bVar3 = readObject(this,tag,(bdStructBufferSerializable *)local_d8), bVar3)) {
       bVar3 = true;
       bVar4 = getLastReadResult(this);
       if (bVar4 == BD_READ_SUCCESS_TAG_NOT_FOUND) {
         bVar2 = true;
       }
       else {
-        if (5 < param_2->m_size) {
+        if (5 < objects->m_size) {
           bdLogMessage(BD_LOG_ERROR,"err/","lobby/common/structbufferdeserializer",
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructbufferdeserializer.inl"
                        ,"bdStructBufferDeserializer::readObjectArray",0x61,
@@ -179,26 +178,26 @@ bdStructBufferDeserializer::readObjectArray<bdMarketplacePlayerCurrencyV2,6>
                        "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                        ,"bdStructFixedSizeArray<class bdMarketplacePlayerCurrencyV2,6>::pushBack",
                        0x40,"No more capacity for pushBack");
-        uVar1 = param_2->m_size;
+        uVar1 = objects->m_size;
         if (uVar1 < 6) {
-          param_2->m_size = uVar1 + 1;
+          objects->m_size = uVar1 + 1;
           bdReferencable::operator=
                     ((bdReferencable *)
-                     (&param_2->m_elements[uVar1].field_0x8 +
-                     *(int *)(*(longlong *)&param_2->m_elements[uVar1].field_0x8 + 4)),
+                     (&objects->m_elements[uVar1].field_0x8 +
+                     *(int *)(*(longlong *)&objects->m_elements[uVar1].field_0x8 + 4)),
                      (bdReferencable *)(local_c8 + (longlong)*(int *)(local_d8._8_8_ + 4) + -8));
           bdUserAccountID::operator=
-                    ((bdUserAccountID *)&param_2->m_elements[uVar1].m_playerId,
+                    ((bdUserAccountID *)&objects->m_elements[uVar1].m_playerId,
                      (bdUserAccountID *)local_c8);
           bdReferencable::operator=
                     ((bdReferencable *)
-                     (&param_2->m_elements[uVar1].m_playerId.field_0x40 +
-                     *(int *)(*(longlong *)&param_2->m_elements[uVar1].m_playerId.field_0x40 + 4)),
+                     (&objects->m_elements[uVar1].m_playerId.field_0x40 +
+                     *(int *)(*(longlong *)&objects->m_elements[uVar1].m_playerId.field_0x40 + 4)),
                      (bdReferencable *)(local_88 + *(int *)((longlong)local_88 + 4)));
-          param_2->m_elements[uVar1].m_currencyId = local_80._16_1_;
-          param_2->m_elements[uVar1].m_value = local_80._20_4_;
-          param_2->m_elements[uVar1].m_collisionField = local_80._24_2_;
-          param_2->m_elements[uVar1].m_signedBalance = local_60;
+          objects->m_elements[uVar1].m_currencyId = local_80._16_1_;
+          objects->m_elements[uVar1].m_value = local_80._20_4_;
+          objects->m_elements[uVar1].m_collisionField = local_80._24_2_;
+          objects->m_elements[uVar1].m_signedBalance = local_60;
         }
       }
     }

@@ -8,7 +8,7 @@
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
 ScopedThreadCheck * __thiscall
-ScopedThreadCheck::ScopedThreadCheck(ScopedThreadCheck *this,char *param_1)
+ScopedThreadCheck::ScopedThreadCheck(ScopedThreadCheck *this,char *function)
 
 {
   ThreadContext TVar1;
@@ -28,7 +28,7 @@ ScopedThreadCheck::ScopedThreadCheck(ScopedThreadCheck *this,char *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_loadingbar.cpp",0x68,
                        ASSERT_TYPE_ASSERT,"","Loadingbar - ScopedThreadCheck - %s - Last func: %s");
   }
-  s_lastFunction = param_1;
+  s_lastFunction = function;
   return this;
 }
 
@@ -82,22 +82,22 @@ void __cdecl AbortLoadBar(void)
 
 // 140FB3240  ShouldConsiderForLoadBar  (database/db_loadingbar.cpp:142)
 
-int __cdecl ShouldConsiderForLoadBar(char *param_1)
+int __cdecl ShouldConsiderForLoadBar(char *name)
 
 {
   bool bVar1;
   char *pcVar2;
   
-  pcVar2 = I_stristr(param_1,"dev_");
-  if (pcVar2 != param_1) {
-    pcVar2 = I_stristr(param_1,"dbgshd_");
-    if (pcVar2 != param_1) {
-      bVar1 = DB_Zones_IsLocalizedZoneName(param_1);
+  pcVar2 = I_stristr(name,"dev_");
+  if (pcVar2 != name) {
+    pcVar2 = I_stristr(name,"dbgshd_");
+    if (pcVar2 != name) {
+      bVar1 = DB_Zones_IsLocalizedZoneName(name);
       if (!bVar1) {
-        bVar1 = DB_Zones_IsRegionalZoneName(param_1);
+        bVar1 = DB_Zones_IsRegionalZoneName(name);
         if (!bVar1) {
-          pcVar2 = I_stristr(param_1,"srv_");
-          if (pcVar2 != param_1) {
+          pcVar2 = I_stristr(name,"srv_");
+          if (pcVar2 != name) {
             return 1;
           }
         }
@@ -111,7 +111,7 @@ int __cdecl ShouldConsiderForLoadBar(char *param_1)
 // 140FB13C0  AddNewJob  (database/db_loadingbar.cpp:165)
 // global s_loadBar 14ba63680 HighGlobal uint (4)
 
-void __cdecl AddNewJob(LoadJobType param_1,ulong64 param_2,char *param_3)
+void __cdecl AddNewJob(LoadJobType type,ulong64 estimate,char *name)
 
 {
   byte bVar1;
@@ -120,21 +120,21 @@ void __cdecl AddNewJob(LoadJobType param_1,ulong64 param_2,char *param_3)
   float fVar4;
   
   if (s_loadBar.numJobs < 0x20) {
-    iVar2 = ShouldConsiderForLoadBar(param_3);
+    iVar2 = ShouldConsiderForLoadBar(name);
     if (iVar2 != 0) {
-      fVar4 = (float)(longlong)param_2;
-      s_loadBar.jobs[s_loadBar.numJobs].type = param_1;
-      if ((longlong)param_2 < 0) {
+      fVar4 = (float)(longlong)estimate;
+      s_loadBar.jobs[s_loadBar.numJobs].type = type;
+      if ((longlong)estimate < 0) {
         fVar4 = fVar4 + 1.8446744e+19;
       }
       uVar3 = 0;
       s_loadBar.jobs[s_loadBar.numJobs].barSize = fVar4;
       s_loadBar.jobs[s_loadBar.numJobs].byteSize = 0;
-      bVar1 = *param_3;
+      bVar1 = *name;
       while (bVar1 != 0) {
-        param_3 = param_3 + 1;
+        name = name + 1;
         uVar3 = uVar3 * 0x1000193 ^ (uint)bVar1;
-        bVar1 = *param_3;
+        bVar1 = *name;
       }
       s_loadBar.jobs[s_loadBar.numJobs].hashName = uVar3;
       s_loadBar.numJobs = s_loadBar.numJobs + 1;
@@ -153,17 +153,17 @@ void __cdecl AddNewJob(LoadJobType param_1,ulong64 param_2,char *param_3)
 // global s_loadBar 14ba63684 HighGlobal uint (4)
 // global s_loadBar unique:001a2f00 HighGlobal float (4)
 
-void __cdecl NextLoadJob(LoadingBarJob *param_1)
+void __cdecl NextLoadJob(LoadingBarJob *currentJob)
 
 {
-  if (param_1 == (LoadingBarJob *)0x0) {
+  if (currentJob == (LoadingBarJob *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_loadingbar.cpp",0xff,
                        ASSERT_TYPE_ASSERT,"(currentJob)","%s");
   }
   if (s_loadBar.currentJob < s_loadBar.numJobs) {
     if (s_loadBar.jobs + s_loadBar.currentJob != (LoadingBarJob *)0x0) {
-      if (s_loadBar.jobs[s_loadBar.currentJob].type != param_1->type) {
+      if (s_loadBar.jobs[s_loadBar.currentJob].type != currentJob->type) {
         AbortLoadBar();
         return;
       }
@@ -364,7 +364,8 @@ void __cdecl LoadBar_CheckForDBStart(void)
 
 void __cdecl
 LoadBar_EstimateFastfiles
-          (DB_FastfileInfo *param_1,ulong64 *param_2,uint param_3,ulong64 param_4,ulong64 param_5)
+          (DB_FastfileInfo *zones,ulong64 *estimates,uint numZones,ulong64 transientEst,
+          ulong64 streamSyncEst)
 
 {
   undefined1 auVar1 [16];
@@ -390,7 +391,7 @@ LoadBar_EstimateFastfiles
   ulonglong local_30;
   
   local_30 = __security_cookie ^ (ulonglong)auStackY_c8;
-  uVar6 = (ulonglong)param_3;
+  uVar6 = (ulonglong)numZones;
   TVar2 = Sys_GetCurrentThreadContext();
   LOCK();
   bVar8 = s_threadCheck != 0x1c;
@@ -413,13 +414,13 @@ LoadBar_EstimateFastfiles
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   memset(&s_loadBar,0,0x338);
-  if (param_3 != 0) {
+  if (numZones != 0) {
     do {
       Com_sprintf<64>((char (*) [64])local_78,"%s%s");
       AddNewJob(LOADJOB_FF_RESIDENT,0xa00000,local_78);
-      AddNewJob(LOADJOB_FF_RESIDENT,*param_2,param_1->name);
-      param_1 = param_1 + 1;
-      param_2 = param_2 + 1;
+      AddNewJob(LOADJOB_FF_RESIDENT,*estimates,zones->name);
+      zones = zones + 1;
+      estimates = estimates + 1;
       uVar6 = uVar6 - 1;
     } while (uVar6 != 0);
   }
@@ -428,13 +429,13 @@ LoadBar_EstimateFastfiles
   if (bVar8) {
     AddNewJob(LOADJOB_FF_ALWAYSLOADED,0,"");
   }
-  if (param_4 != 0) {
-    AddNewJob(LOADJOB_FF_RESIDENT,param_4,"transient");
+  if (transientEst != 0) {
+    AddNewJob(LOADJOB_FF_RESIDENT,transientEst,"transient");
     AddNewJob(LOADJOB_FF_ALWAYSLOADED,0,"");
   }
   uVar7 = 2;
-  if (param_5 != 0) {
-    AddNewJob(LOADJOB_STREAMSYNC,param_5,"");
+  if (streamSyncEst != 0) {
+    AddNewJob(LOADJOB_STREAMSYNC,streamSyncEst,"");
   }
   uVar6 = 0;
   uVar5 = 0;
@@ -526,7 +527,7 @@ LoadBar_EstimateFastfiles
 /* WARNING: Removing unreachable block (ram,0x000140fb1547) */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl LoadBar_BeginFastfile(char *param_1,uint param_2)
+void __cdecl LoadBar_BeginFastfile(char *name,uint flags)
 
 {
   byte bVar1;
@@ -557,18 +558,18 @@ void __cdecl LoadBar_BeginFastfile(char *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_loadingbar.cpp",0x1bb,
                        ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  if (((((param_2 & 0x80100) == 0x100) && ((param_2 >> 10 & 1) == 0)) &&
-      (iVar3 = ShouldConsiderForLoadBar(param_1), iVar3 != 0)) &&
+  if (((((flags & 0x80100) == 0x100) && ((flags >> 10 & 1) == 0)) &&
+      (iVar3 = ShouldConsiderForLoadBar(name), iVar3 != 0)) &&
      (s_loadBar.currentJob < s_loadBar.numJobs)) {
     if (s_loadBar.jobs + s_loadBar.currentJob != (LoadingBarJob *)0x0) {
       if (s_loadBar.jobs[s_loadBar.currentJob].type == LOADJOB_FF_RESIDENT) {
-        if ((param_2 & 0x5000) != 0) {
+        if ((flags & 0x5000) != 0) {
           s_loadBar.loadingTransient = 1;
         }
         uVar4 = 0;
         pbVar5 = (byte *)"transient";
-        if ((param_2 & 0x5000) == 0) {
-          pbVar5 = (byte *)param_1;
+        if ((flags & 0x5000) == 0) {
+          pbVar5 = (byte *)name;
         }
         bVar1 = *pbVar5;
         while (bVar1 != 0) {
@@ -616,7 +617,7 @@ void __cdecl LoadBar_BeginFastfile(char *param_1,uint param_2)
 /* WARNING: Removing unreachable block (ram,0x000140fb2568) */
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 
-void __cdecl LoadBar_LoadingFastfile(ulong64 param_1,ulong64 param_2)
+void __cdecl LoadBar_LoadingFastfile(ulong64 residentBytes,ulong64 estimatedAlwaysLoaded)
 
 {
   ulong64 *puVar1;
@@ -669,22 +670,22 @@ void __cdecl LoadBar_LoadingFastfile(ulong64 param_1,ulong64 param_2)
           if (LVar3 == LOADJOB_FF_ALWAYSLOADED) {
 LAB_140fb26ec:
             if (s_loadBar.loadingTransient != 0) {
-              if (param_2 != 0) {
+              if (estimatedAlwaysLoaded != 0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_loadingbar.cpp"
                                    ,0x216,ASSERT_TYPE_ASSERT,"(estimatedAlwaysLoaded == 0)","%s");
               }
-              param_2 = param_1 >> 2;
+              estimatedAlwaysLoaded = residentBytes >> 2;
             }
-            s_loadBar.jobs[uVar7].byteSize = param_1;
+            s_loadBar.jobs[uVar7].byteSize = residentBytes;
             puVar1 = &s_loadBar.jobs[uVar6].byteSize;
-            *puVar1 = *puVar1 + param_2;
-            fVar9 = (float)(longlong)param_1;
-            if ((longlong)param_1 < 0) {
+            *puVar1 = *puVar1 + estimatedAlwaysLoaded;
+            fVar9 = (float)(longlong)residentBytes;
+            if ((longlong)residentBytes < 0) {
               fVar9 = fVar9 + 1.8446744e+19;
             }
-            fVar11 = (float)(longlong)param_2;
-            if ((longlong)param_2 < 0) {
+            fVar11 = (float)(longlong)estimatedAlwaysLoaded;
+            if ((longlong)estimatedAlwaysLoaded < 0) {
               fVar11 = fVar11 + 1.8446744e+19;
             }
             if (0.0 < fVar11 + fVar9) {
@@ -736,35 +737,35 @@ LAB_140fb27ab:
 void __cdecl LoadBar_FinishFastfile(void)
 
 {
-  LoadingBarJob *pLVar1;
-  ThreadContext TVar2;
-  bool bVar3;
+  LoadingBarJob *currentJob;
+  ThreadContext TVar1;
+  bool bVar2;
   
-  TVar2 = Sys_GetCurrentThreadContext();
+  TVar1 = Sys_GetCurrentThreadContext();
   LOCK();
-  bVar3 = s_threadCheck != 0x1c;
-  if (bVar3) {
-    TVar2 = s_threadCheck;
+  bVar2 = s_threadCheck != 0x1c;
+  if (bVar2) {
+    TVar1 = s_threadCheck;
   }
-  s_threadCheck = TVar2;
+  s_threadCheck = TVar1;
   UNLOCK();
-  if (bVar3) {
+  if (bVar2) {
     Sys_GetThreadContextName(s_threadCheck);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_loadingbar.cpp",0x68,
                        ASSERT_TYPE_ASSERT,"","Loadingbar - ScopedThreadCheck - %s - Last func: %s");
   }
   s_lastFunction = "LoadBar_FinishFastfile";
-  bVar3 = Sys_IsDatabaseThread();
-  if (!bVar3) {
+  bVar2 = Sys_IsDatabaseThread();
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_loadingbar.cpp",0x235,
                        ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
   if (((s_loadBar.loadingFastfile != 0) && (s_loadBar.currentJob < s_loadBar.numJobs)) &&
-     (pLVar1 = s_loadBar.jobs + s_loadBar.currentJob, pLVar1 != (LoadingBarJob *)0x0)) {
-    if (pLVar1->type == LOADJOB_FF_RESIDENT) {
-      NextLoadJob(pLVar1);
+     (currentJob = s_loadBar.jobs + s_loadBar.currentJob, currentJob != (LoadingBarJob *)0x0)) {
+    if (currentJob->type == LOADJOB_FF_RESIDENT) {
+      NextLoadJob(currentJob);
       s_loadBar.loadingFastfile = 0;
       s_loadBar.loadingTransient = 0;
     }
@@ -772,14 +773,14 @@ void __cdecl LoadBar_FinishFastfile(void)
       AbortLoadBar();
     }
   }
-  TVar2 = Sys_GetCurrentThreadContext();
+  TVar1 = Sys_GetCurrentThreadContext();
   LOCK();
-  bVar3 = TVar2 == s_threadCheck;
-  if (bVar3) {
+  bVar2 = TVar1 == s_threadCheck;
+  if (bVar2) {
     s_threadCheck = 0x1c;
   }
   UNLOCK();
-  if (!bVar3) {
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_loadingbar.cpp",0x71,
                        ASSERT_TYPE_ASSERT,"","Loadingbar - ScopedThreadCheck - destructor failure");
@@ -793,7 +794,7 @@ void __cdecl LoadBar_FinishFastfile(void)
 // global s_loadBar 14ba63684 HighGlobal uint (4)
 // global s_loadBar 14ba636a8 HighGlobal long (4)
 
-void __cdecl LoadBar_StartAlwaysLoaded(ulong64 param_1)
+void __cdecl LoadBar_StartAlwaysLoaded(ulong64 alwaysLoadedSize)
 
 {
   bool bVar1;
@@ -812,7 +813,7 @@ void __cdecl LoadBar_StartAlwaysLoaded(ulong64 param_1)
       if ((s_loadBar.jobs + s_loadBar.currentJob != (LoadingBarJob *)0x0) &&
          (s_loadBar.jobs[s_loadBar.currentJob].type == LOADJOB_FF_ALWAYSLOADED)) {
         s_loadBar.loadCountAlwaysLoaded = 0;
-        s_loadBar.jobs[s_loadBar.currentJob].byteSize = param_1;
+        s_loadBar.jobs[s_loadBar.currentJob].byteSize = alwaysLoadedSize;
       }
     }
     ScopedThreadCheck::~ScopedThreadCheck(local_res10);
@@ -829,23 +830,23 @@ void __cdecl LoadBar_StartAlwaysLoaded(ulong64 param_1)
 void __cdecl LoadBar_FinishAlwaysLoaded(void)
 
 {
-  LoadingBarJob *pLVar1;
-  bool bVar2;
+  LoadingBarJob *currentJob;
+  bool bVar1;
   ScopedThreadCheck local_res8 [32];
   
-  bVar2 = Sys_IsMainThread();
-  if ((!bVar2) && (s_loadBar.dbLoadStarted != 0)) {
+  bVar1 = Sys_IsMainThread();
+  if ((!bVar1) && (s_loadBar.dbLoadStarted != 0)) {
     ScopedThreadCheck::ScopedThreadCheck(local_res8,"LoadBar_FinishAlwaysLoaded");
-    bVar2 = Sys_IsDatabaseThread();
-    if (!bVar2) {
+    bVar1 = Sys_IsDatabaseThread();
+    if (!bVar1) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_loadingbar.cpp",0x26a,
                          ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
     }
     if (((s_loadBar.currentJob < s_loadBar.numJobs) &&
-        (pLVar1 = s_loadBar.jobs + s_loadBar.currentJob, pLVar1 != (LoadingBarJob *)0x0)) &&
-       (pLVar1->type == LOADJOB_FF_ALWAYSLOADED)) {
-      NextLoadJob(pLVar1);
+        (currentJob = s_loadBar.jobs + s_loadBar.currentJob, currentJob != (LoadingBarJob *)0x0)) &&
+       (currentJob->type == LOADJOB_FF_ALWAYSLOADED)) {
+      NextLoadJob(currentJob);
     }
     ScopedThreadCheck::~ScopedThreadCheck(local_res8);
     return;
@@ -930,48 +931,48 @@ void __cdecl LoadBar_StartStreamSync(void)
 void __cdecl LoadBar_FinishStreamSync(void)
 
 {
-  LoadingBarJob *pLVar1;
-  ThreadContext TVar2;
-  bool bVar3;
+  LoadingBarJob *currentJob;
+  ThreadContext TVar1;
+  bool bVar2;
   
-  TVar2 = Sys_GetCurrentThreadContext();
+  TVar1 = Sys_GetCurrentThreadContext();
   LOCK();
-  bVar3 = s_threadCheck != 0x1c;
-  if (bVar3) {
-    TVar2 = s_threadCheck;
+  bVar2 = s_threadCheck != 0x1c;
+  if (bVar2) {
+    TVar1 = s_threadCheck;
   }
-  s_threadCheck = TVar2;
+  s_threadCheck = TVar1;
   UNLOCK();
-  if (bVar3) {
+  if (bVar2) {
     Sys_GetThreadContextName(s_threadCheck);
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_loadingbar.cpp",0x68,
                        ASSERT_TYPE_ASSERT,"","Loadingbar - ScopedThreadCheck - %s - Last func: %s");
   }
   s_lastFunction = "LoadBar_FinishStreamSync";
-  bVar3 = Sys_IsMainThread();
-  if (!bVar3) {
+  bVar2 = Sys_IsMainThread();
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_loadingbar.cpp",0x28b,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
   if ((s_loadBar.currentJob < s_loadBar.numJobs) &&
-     (pLVar1 = s_loadBar.jobs + s_loadBar.currentJob, pLVar1 != (LoadingBarJob *)0x0)) {
-    if (pLVar1->type == LOADJOB_STREAMSYNC) {
-      NextLoadJob(pLVar1);
+     (currentJob = s_loadBar.jobs + s_loadBar.currentJob, currentJob != (LoadingBarJob *)0x0)) {
+    if (currentJob->type == LOADJOB_STREAMSYNC) {
+      NextLoadJob(currentJob);
     }
     else {
       AbortLoadBar();
     }
   }
-  TVar2 = Sys_GetCurrentThreadContext();
+  TVar1 = Sys_GetCurrentThreadContext();
   LOCK();
-  bVar3 = TVar2 == s_threadCheck;
-  if (bVar3) {
+  bVar2 = TVar1 == s_threadCheck;
+  if (bVar2) {
     s_threadCheck = 0x1c;
   }
   UNLOCK();
-  if (!bVar3) {
+  if (!bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_loadingbar.cpp",0x71,
                        ASSERT_TYPE_ASSERT,"","Loadingbar - ScopedThreadCheck - destructor failure");
@@ -986,7 +987,7 @@ void __cdecl LoadBar_FinishStreamSync(void)
 
 /* WARNING: Removing unreachable block (ram,0x000140fb29f2) */
 
-void __cdecl LoadBar_ReadAlwaysLoaded(ulong64 param_1)
+void __cdecl LoadBar_ReadAlwaysLoaded(ulong64 size)
 
 {
   bool bVar1;
@@ -999,13 +1000,13 @@ void __cdecl LoadBar_ReadAlwaysLoaded(ulong64 param_1)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_loadingbar.cpp",0x29d,
                          ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
     }
-    if ((0x7fffffffffffffff < param_1) || (0xffffffff < param_1 + 0x80000000)) {
+    if ((0x7fffffffffffffff < size) || (0xffffffff < size + 0x80000000)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                          ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
     }
     LOCK();
-    s_loadBar.loadCountAlwaysLoaded = s_loadBar.loadCountAlwaysLoaded + (int)param_1;
+    s_loadBar.loadCountAlwaysLoaded = s_loadBar.loadCountAlwaysLoaded + (int)size;
     UNLOCK();
     if (s_loadBar.loadCountAlwaysLoaded < 0) {
                     /* WARNING: Subroutine does not return */
@@ -1021,7 +1022,7 @@ void __cdecl LoadBar_ReadAlwaysLoaded(ulong64 param_1)
 // global s_loadBar 14ba63694 HighGlobal int (4)
 // global s_loadBar unique:100000a0 HighGlobal ulong64 (8)
 
-void __cdecl LoadBar_ReadStreamSyncSP(ulong64 param_1)
+void __cdecl LoadBar_ReadStreamSyncSP(ulong64 loadPercent)
 
 {
   bool bVar1;
@@ -1032,14 +1033,14 @@ void __cdecl LoadBar_ReadStreamSyncSP(ulong64 param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_loadingbar.cpp",0x2a6,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  if (10000 < param_1) {
+  if (10000 < loadPercent) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_loadingbar.cpp",0x2a7,
                        ASSERT_TYPE_ASSERT,"( loadPercent ) <= ( 100 * 100 )","%s <= %s\n\t%zu, %zu")
     ;
   }
   if (s_loadBar.dbLoadStarted != 0) {
-    s_loadBar.loadPercentStreamSyncSP = param_1;
+    s_loadBar.loadPercentStreamSyncSP = loadPercent;
   }
   return;
 }
@@ -1048,7 +1049,7 @@ void __cdecl LoadBar_ReadStreamSyncSP(ulong64 param_1)
 // 140FB2AD0  LoadBar_ReadResident  (database/db_loadingbar.cpp:691)
 // global s_loadBar 14ba636a0 HighGlobal ulong64 (8)
 
-void __cdecl LoadBar_ReadResident(ulong64 param_1)
+void __cdecl LoadBar_ReadResident(ulong64 size)
 
 {
   bool bVar1;
@@ -1059,7 +1060,7 @@ void __cdecl LoadBar_ReadResident(ulong64 param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_loadingbar.cpp",0x2b4,
                        ASSERT_TYPE_ASSERT,"(Sys_IsDatabaseThread())","%s");
   }
-  s_loadBar.loadCountResident = s_loadBar.loadCountResident + param_1;
+  s_loadBar.loadCountResident = s_loadBar.loadCountResident + size;
   return;
 }
 

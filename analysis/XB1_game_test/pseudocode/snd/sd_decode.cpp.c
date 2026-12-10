@@ -128,7 +128,7 @@ void __cdecl SD_DecoderPostFrame(void)
 /* WARNING: Removing unreachable block (ram,0x0001426eb84c) */
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-sd_decoder * __cdecl SD_DecoderAllocate(sd_source *param_1)
+sd_decoder * __cdecl SD_DecoderAllocate(sd_source *source)
 
 {
   byte bVar1;
@@ -140,7 +140,7 @@ sd_decoder * __cdecl SD_DecoderAllocate(sd_source *param_1)
   ulonglong uVar7;
   bool bVar8;
   
-  pSVar2 = param_1->entry;
+  pSVar2 = source->entry;
   if (pSVar2 == (SndAssetBankEntry *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode.cpp",0xb5,
@@ -183,7 +183,7 @@ sd_decoder * __cdecl SD_DecoderAllocate(sd_source *param_1)
         (psVar3->output).starving = 0;
         psVar3->pitchFraction = 0.0;
         psVar3->done = false;
-        psVar3->source = param_1;
+        psVar3->source = source;
         psVar3->eos = false;
         psVar3->error = false;
         psVar3->format = (uint)bVar1;
@@ -199,8 +199,8 @@ sd_decoder * __cdecl SD_DecoderAllocate(sd_source *param_1)
         (*g_sd.decoderInterfaces[(int)psVar3->format].Create)(psVar3,pSVar2);
         LOCK();
         UNLOCK();
-        if (param_1->stream == (sd_stream *)0x0) {
-          SD_SourceUpdate(param_1,psVar3);
+        if (source->stream == (sd_stream *)0x0) {
+          SD_SourceUpdate(source,psVar3);
         }
         psVar3->state = SD_DECODER_RUNNING;
         goto LAB_1426eb898;
@@ -223,25 +223,25 @@ LAB_1426eb898:
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SD_DecoderFree(sd_decoder *param_1)
+void __cdecl SD_DecoderFree(sd_decoder *decoder)
 
 {
   sd_decoder_state sVar1;
   
   Sys_ProfBeginNamedEvent(0xffff00,"SD_DecoderFree");
-  if (g_sd.decoderInterfaces[(int)param_1->format].Free ==
+  if (g_sd.decoderInterfaces[(int)decoder->format].Free ==
       (_func___cdecl_sd_decoder_state_sd_decoder_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode.cpp",0x101,
                        ASSERT_TYPE_ASSERT,"(g_sd.decoderInterfaces[decoder->format].Free)","%s");
   }
-  sVar1 = (*g_sd.decoderInterfaces[(int)param_1->format].Free)(param_1);
-  param_1->state = sVar1;
+  sVar1 = (*g_sd.decoderInterfaces[(int)decoder->format].Free)(decoder);
+  decoder->state = sVar1;
   LOCK();
   UNLOCK();
-  param_1->eos = true;
-  param_1->source = (sd_source *)0x0;
-  param_1->lastBuffer = (void *)0x0;
+  decoder->eos = true;
+  decoder->source = (sd_source *)0x0;
+  decoder->lastBuffer = (void *)0x0;
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -251,17 +251,17 @@ void __cdecl SD_DecoderFree(sd_decoder *param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SD_DecoderLock(sd_decoder *param_1)
+void __cdecl SD_DecoderLock(sd_decoder *decoder)
 
 {
   Sys_ProfBeginNamedEvent(0xffff00,"SD_DecoderLock");
-  if (g_sd.decoderInterfaces[(int)param_1->format].Lock == (_func___cdecl_void_sd_decoder_ptr *)0x0)
+  if (g_sd.decoderInterfaces[(int)decoder->format].Lock == (_func___cdecl_void_sd_decoder_ptr *)0x0)
   {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode.cpp",0x111,
                        ASSERT_TYPE_ASSERT,"(g_sd.decoderInterfaces[decoder->format].Lock)","%s");
   }
-  (*g_sd.decoderInterfaces[(int)param_1->format].Lock)(param_1);
+  (*g_sd.decoderInterfaces[(int)decoder->format].Lock)(decoder);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -271,10 +271,10 @@ void __cdecl SD_DecoderLock(sd_decoder *param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SD_DecoderUnlock(sd_decoder *param_1)
+void __cdecl SD_DecoderUnlock(sd_decoder *decoder)
 
 {
-  if (g_sd.decoderInterfaces[(int)param_1->format].Unlock ==
+  if (g_sd.decoderInterfaces[(int)decoder->format].Unlock ==
       (_func___cdecl_void_sd_decoder_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode.cpp",0x118,
@@ -282,7 +282,7 @@ void __cdecl SD_DecoderUnlock(sd_decoder *param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x0001426ed07c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*g_sd.decoderInterfaces[(int)param_1->format].Unlock)(param_1);
+  (*g_sd.decoderInterfaces[(int)decoder->format].Unlock)(decoder);
   return;
 }
 
@@ -291,12 +291,12 @@ void __cdecl SD_DecoderUnlock(sd_decoder *param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-uint __cdecl SD_DecoderQueryAvailableData(sd_decoder *param_1,uint param_2)
+uint __cdecl SD_DecoderQueryAvailableData(sd_decoder *decoder,uint desired)
 
 {
   uint uVar1;
   
-  if (g_sd.decoderInterfaces[(int)param_1->format].QueryAvailableData ==
+  if (g_sd.decoderInterfaces[(int)decoder->format].QueryAvailableData ==
       (_func___cdecl_uint_sd_decoder_ptr_uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode.cpp",0x11e,
@@ -305,7 +305,7 @@ uint __cdecl SD_DecoderQueryAvailableData(sd_decoder *param_1,uint param_2)
   }
                     /* WARNING: Could not recover jumptable at 0x0001426ece2a. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = (*g_sd.decoderInterfaces[(int)param_1->format].QueryAvailableData)(param_1,param_2);
+  uVar1 = (*g_sd.decoderInterfaces[(int)decoder->format].QueryAvailableData)(decoder,desired);
   return uVar1;
 }
 
@@ -314,12 +314,12 @@ uint __cdecl SD_DecoderQueryAvailableData(sd_decoder *param_1,uint param_2)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SD_DecoderBufferComplete(sd_decoder *param_1,void *param_2)
+bool __cdecl SD_DecoderBufferComplete(sd_decoder *decoder,void *pData)
 
 {
   bool bVar1;
   
-  if (g_sd.decoderInterfaces[(int)param_1->format].BufferComplete ==
+  if (g_sd.decoderInterfaces[(int)decoder->format].BufferComplete ==
       (_func___cdecl_bool_sd_decoder_ptr_void_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode.cpp",0x124,
@@ -328,7 +328,7 @@ bool __cdecl SD_DecoderBufferComplete(sd_decoder *param_1,void *param_2)
   }
                     /* WARNING: Could not recover jumptable at 0x0001426ebabc. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  bVar1 = (*g_sd.decoderInterfaces[(int)param_1->format].BufferComplete)(param_1,param_2);
+  bVar1 = (*g_sd.decoderInterfaces[(int)decoder->format].BufferComplete)(decoder,pData);
   return bVar1;
 }
 
@@ -337,12 +337,12 @@ bool __cdecl SD_DecoderBufferComplete(sd_decoder *param_1,void *param_2)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SD_DecoderBufferReady(sd_decoder *param_1)
+bool __cdecl SD_DecoderBufferReady(sd_decoder *decoder)
 
 {
   bool bVar1;
   
-  if (g_sd.decoderInterfaces[(int)param_1->format].BufferReady ==
+  if (g_sd.decoderInterfaces[(int)decoder->format].BufferReady ==
       (_func___cdecl_bool_sd_decoder_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode.cpp",0x12a,
@@ -351,7 +351,7 @@ bool __cdecl SD_DecoderBufferReady(sd_decoder *param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x0001426ebb6c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  bVar1 = (*g_sd.decoderInterfaces[(int)param_1->format].BufferReady)(param_1);
+  bVar1 = (*g_sd.decoderInterfaces[(int)decoder->format].BufferReady)(decoder);
   return bVar1;
 }
 
@@ -362,11 +362,11 @@ bool __cdecl SD_DecoderBufferReady(sd_decoder *param_1)
 
 void __cdecl
 SD_DecoderBufferSubmit
-          (sd_decoder *param_1,uchar *param_2,long64 param_3,bool param_4,long64 param_5,
-          long64 param_6,long64 param_7)
+          (sd_decoder *decoder,uchar *data,long64 size,bool eos,long64 decodePos,long64 frameSkip,
+          long64 filePos)
 
 {
-  if (g_sd.decoderInterfaces[(int)param_1->format].BufferSubmit ==
+  if (g_sd.decoderInterfaces[(int)decoder->format].BufferSubmit ==
       (_func___cdecl_void_sd_decoder_ptr_uchar_ptr_long64_bool_long64_long64_long64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode.cpp",0x130,
@@ -375,8 +375,8 @@ SD_DecoderBufferSubmit
   }
                     /* WARNING: Could not recover jumptable at 0x0001426ebc40. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*g_sd.decoderInterfaces[(int)param_1->format].BufferSubmit)
-            (param_1,param_2,param_3,param_4,param_5,param_6,param_7);
+  (*g_sd.decoderInterfaces[(int)decoder->format].BufferSubmit)
+            (decoder,data,size,eos,decodePos,frameSkip,filePos);
   return;
 }
 
@@ -385,15 +385,15 @@ SD_DecoderBufferSubmit
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SD_DecoderConsume(sd_decoder *param_1,uint param_2,uint param_3,float *param_4)
+void __cdecl SD_DecoderConsume(sd_decoder *decoder,uint channelCount,uint count,float *frames)
 
 {
-  if ((param_3 & 7) != 0) {
+  if ((count & 7) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode.cpp",0x136,
                        ASSERT_TYPE_ASSERT,"(count%8 == 0)","%s");
   }
-  if (g_sd.decoderInterfaces[(int)param_1->format].Consume ==
+  if (g_sd.decoderInterfaces[(int)decoder->format].Consume ==
       (_func___cdecl_void_sd_decoder_ptr_uint_uint_float_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode.cpp",0x137,
@@ -401,7 +401,7 @@ void __cdecl SD_DecoderConsume(sd_decoder *param_1,uint param_2,uint param_3,flo
   }
                     /* WARNING: Could not recover jumptable at 0x0001426ebd4f. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*g_sd.decoderInterfaces[(int)param_1->format].Consume)(param_1,param_2,param_3,param_4);
+  (*g_sd.decoderInterfaces[(int)decoder->format].Consume)(decoder,channelCount,count,frames);
   return;
 }
 
@@ -410,10 +410,10 @@ void __cdecl SD_DecoderConsume(sd_decoder *param_1,uint param_2,uint param_3,flo
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SD_DecoderCreate(sd_decoder *param_1,SndAssetBankEntry *param_2)
+void __cdecl SD_DecoderCreate(sd_decoder *decoder,SndAssetBankEntry *entry)
 
 {
-  if (g_sd.decoderInterfaces[(int)param_1->format].Create ==
+  if (g_sd.decoderInterfaces[(int)decoder->format].Create ==
       (_func___cdecl_void_sd_decoder_ptr_SndAssetBankEntry_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode.cpp",0x13d,
@@ -421,7 +421,7 @@ void __cdecl SD_DecoderCreate(sd_decoder *param_1,SndAssetBankEntry *param_2)
   }
                     /* WARNING: Could not recover jumptable at 0x0001426ebf0c. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  (*g_sd.decoderInterfaces[(int)param_1->format].Create)(param_1,param_2);
+  (*g_sd.decoderInterfaces[(int)decoder->format].Create)(decoder,entry);
   return;
 }
 
@@ -430,17 +430,17 @@ void __cdecl SD_DecoderCreate(sd_decoder *param_1,SndAssetBankEntry *param_2)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SD_DecoderMixThreadInit(sd_decoder *param_1)
+bool __cdecl SD_DecoderMixThreadInit(sd_decoder *decoder)
 
 {
   _func___cdecl_bool_sd_decoder_ptr *UNRECOVERED_JUMPTABLE;
   bool bVar1;
   
-  UNRECOVERED_JUMPTABLE = g_sd.decoderInterfaces[(int)param_1->format].MixThreadInit;
+  UNRECOVERED_JUMPTABLE = g_sd.decoderInterfaces[(int)decoder->format].MixThreadInit;
   if (UNRECOVERED_JUMPTABLE != (_func___cdecl_bool_sd_decoder_ptr *)0x0) {
                     /* WARNING: Could not recover jumptable at 0x0001426ec6b8. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    bVar1 = (*UNRECOVERED_JUMPTABLE)(param_1);
+    bVar1 = (*UNRECOVERED_JUMPTABLE)(decoder);
     return bVar1;
   }
   return false;
@@ -452,20 +452,21 @@ bool __cdecl SD_DecoderMixThreadInit(sd_decoder *param_1)
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
 void __cdecl
-SD_DecoderSeek(sd_decoder *param_1,uchar *param_2,long64 param_3,long64 param_4,long64 param_5,
-              long64 *param_6,long64 *param_7)
+SD_DecoderSeek(sd_decoder *decoder,uchar *seekTable,long64 seekTableSize,long64 frameCount,
+              long64 startFrame,long64 *outDecodePos,long64 *outFrameSkip)
 
 {
   _func___cdecl_void_sd_decoder_ptr_uchar_ptr_long64_long64_long64_long64_ptr_long64_ptr
   *UNRECOVERED_JUMPTABLE;
   
-  UNRECOVERED_JUMPTABLE = g_sd.decoderInterfaces[(int)param_1->format].Seek;
+  UNRECOVERED_JUMPTABLE = g_sd.decoderInterfaces[(int)decoder->format].Seek;
   if (UNRECOVERED_JUMPTABLE !=
       (_func___cdecl_void_sd_decoder_ptr_uchar_ptr_long64_long64_long64_long64_ptr_long64_ptr *)0x0)
   {
                     /* WARNING: Could not recover jumptable at 0x0001426ece68. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (*UNRECOVERED_JUMPTABLE)(param_1,param_2,param_3,param_4,param_5,param_6,param_7);
+    (*UNRECOVERED_JUMPTABLE)
+              (decoder,seekTable,seekTableSize,frameCount,startFrame,outDecodePos,outFrameSkip);
     return;
   }
   return;
@@ -476,12 +477,12 @@ SD_DecoderSeek(sd_decoder *param_1,uchar *param_2,long64 param_3,long64 param_4,
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-int __cdecl SD_DecoderDecodeFrameCount(sd_decoder *param_1)
+int __cdecl SD_DecoderDecodeFrameCount(sd_decoder *decoder)
 
 {
   uint uVar1;
   
-  if (g_sd.decoderInterfaces[(int)param_1->format].DecodeFrameCount ==
+  if (g_sd.decoderInterfaces[(int)decoder->format].DecodeFrameCount ==
       (_func___cdecl_uint_sd_decoder_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode.cpp",0x15c,
@@ -490,7 +491,7 @@ int __cdecl SD_DecoderDecodeFrameCount(sd_decoder *param_1)
   }
                     /* WARNING: Could not recover jumptable at 0x0001426ebfbc. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-  uVar1 = (*g_sd.decoderInterfaces[(int)param_1->format].DecodeFrameCount)(param_1);
+  uVar1 = (*g_sd.decoderInterfaces[(int)decoder->format].DecodeFrameCount)(decoder);
   return uVar1;
 }
 
@@ -499,7 +500,7 @@ int __cdecl SD_DecoderDecodeFrameCount(sd_decoder *param_1)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-bool __cdecl SD_DecoderOutputPump(sd_decoder *param_1,sd_source *param_2,sd_decoder_output *param_3)
+bool __cdecl SD_DecoderOutputPump(sd_decoder *decoder,sd_source *source,sd_decoder_output *output)
 
 {
   uint uVar1;
@@ -513,64 +514,64 @@ bool __cdecl SD_DecoderOutputPump(sd_decoder *param_1,sd_source *param_2,sd_deco
   
   bVar7 = false;
   local_res8 = false;
-  uVar3 = SD_SourceGetChannelCount(param_2);
+  uVar3 = SD_SourceGetChannelCount(source);
   if (1 < uVar3 - 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode.cpp",0x168,
                        ASSERT_TYPE_ASSERT,"( ( channelCount == 1 || channelCount == 2 ) )",
                        "( channelCount ) = %i");
   }
-  if (param_1 == (sd_decoder *)0x0) {
+  if (decoder == (sd_decoder *)0x0) {
     return false;
   }
-  if (0x3ff < param_3->head) {
+  if (0x3ff < output->head) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode.cpp",0x16e,
                        ASSERT_TYPE_ASSERT,"(output->head < ((( 256 )*( 2 ))*( 2 )))","%s");
   }
-  if (0x400 < param_3->count) {
+  if (0x400 < output->count) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode.cpp",0x16f,
                        ASSERT_TYPE_ASSERT,"(output->count <= ((( 256 )*( 2 ))*( 2 )))","%s");
   }
-  if (0x1ff < param_3->count) {
+  if (0x1ff < output->count) {
     return false;
   }
   Sys_ProfBeginNamedEvent(0xffff00,"SD_DecoderLock");
-  if (g_sd.decoderInterfaces[(int)param_1->format].Lock == (_func___cdecl_void_sd_decoder_ptr *)0x0)
+  if (g_sd.decoderInterfaces[(int)decoder->format].Lock == (_func___cdecl_void_sd_decoder_ptr *)0x0)
   {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode.cpp",0x111,
                        ASSERT_TYPE_ASSERT,"(g_sd.decoderInterfaces[decoder->format].Lock)","%s");
   }
-  (*g_sd.decoderInterfaces[(int)param_1->format].Lock)(param_1);
+  (*g_sd.decoderInterfaces[(int)decoder->format].Lock)(decoder);
   Sys_ProfEndNamedEvent();
   uVar4 = (uint)(0x400 / (ulonglong)uVar3);
-  uVar6 = uVar4 - param_3->count;
-  if (param_1->lastBuffer != (void *)0x0) {
-    if (g_sd.decoderInterfaces[(int)param_1->format].BufferComplete ==
+  uVar6 = uVar4 - output->count;
+  if (decoder->lastBuffer != (void *)0x0) {
+    if (g_sd.decoderInterfaces[(int)decoder->format].BufferComplete ==
         (_func___cdecl_bool_sd_decoder_ptr_void_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode.cpp",0x124,
                          ASSERT_TYPE_ASSERT,
                          "(g_sd.decoderInterfaces[decoder->format].BufferComplete)","%s");
     }
-    bVar2 = (*g_sd.decoderInterfaces[(int)param_1->format].BufferComplete)
-                      (param_1,param_1->lastBuffer);
-    if ((((bVar2) && (param_1->eos != false)) &&
-        (uVar5 = SD_DecoderQueryAvailableData(param_1,0), uVar5 < 8)) &&
-       (param_2->entry->looping == '\0')) {
+    bVar2 = (*g_sd.decoderInterfaces[(int)decoder->format].BufferComplete)
+                      (decoder,decoder->lastBuffer);
+    if ((((bVar2) && (decoder->eos != false)) &&
+        (uVar5 = SD_DecoderQueryAvailableData(decoder,0), uVar5 < 8)) &&
+       (source->entry->looping == '\0')) {
       bVar7 = true;
       goto LAB_1426ec92b;
     }
   }
-  uVar5 = SD_DecoderQueryAvailableData(param_1,uVar6);
+  uVar5 = SD_DecoderQueryAvailableData(decoder,uVar6);
   if (uVar5 < uVar6) {
     uVar6 = uVar5;
   }
   uVar6 = uVar6 & 0xfffffff8;
   if (uVar6 != 0) {
-    uVar5 = param_3->head;
+    uVar5 = output->head;
     do {
       uVar1 = uVar6;
       if (uVar4 - uVar5 <= uVar6) {
@@ -581,32 +582,32 @@ bool __cdecl SD_DecoderOutputPump(sd_decoder *param_1,sd_source *param_2,sd_deco
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode.cpp",0x136,
                            ASSERT_TYPE_ASSERT,"(count%8 == 0)","%s");
       }
-      if (g_sd.decoderInterfaces[(int)param_1->format].Consume ==
+      if (g_sd.decoderInterfaces[(int)decoder->format].Consume ==
           (_func___cdecl_void_sd_decoder_ptr_uint_uint_float_ptr *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode.cpp",0x137,
                            ASSERT_TYPE_ASSERT,"(g_sd.decoderInterfaces[decoder->format].Consume)",
                            "%s");
       }
-      (*g_sd.decoderInterfaces[(int)param_1->format].Consume)
-                (param_1,uVar3,uVar1,param_3->buffer + uVar5 * uVar3);
-      param_3->count = param_3->count + uVar1;
-      uVar5 = (uint)((ulonglong)(param_3->head + uVar1) % (0x400 / (ulonglong)uVar3));
-      param_3->head = uVar5;
+      (*g_sd.decoderInterfaces[(int)decoder->format].Consume)
+                (decoder,uVar3,uVar1,output->buffer + uVar5 * uVar3);
+      output->count = output->count + uVar1;
+      uVar5 = (uint)((ulonglong)(output->head + uVar1) % (0x400 / (ulonglong)uVar3));
+      output->head = uVar5;
       uVar6 = uVar6 - uVar1;
       bVar7 = local_res8;
     } while (uVar6 != 0);
   }
 LAB_1426ec92b:
-  if (uVar4 < param_3->count) {
+  if (uVar4 < output->count) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\sd_decode.cpp",0x1a6,
                        ASSERT_TYPE_ASSERT,"(output->count <= totalFrameCount)","%s");
   }
-  if (param_3->head < uVar4) {
-    if (g_sd.decoderInterfaces[(int)param_1->format].Unlock !=
+  if (output->head < uVar4) {
+    if (g_sd.decoderInterfaces[(int)decoder->format].Unlock !=
         (_func___cdecl_void_sd_decoder_ptr *)0x0) {
-      (*g_sd.decoderInterfaces[(int)param_1->format].Unlock)(param_1);
+      (*g_sd.decoderInterfaces[(int)decoder->format].Unlock)(decoder);
       return bVar7;
     }
                     /* WARNING: Subroutine does not return */
@@ -621,31 +622,31 @@ LAB_1426ec92b:
 
 // 1426EC430  SD_DecoderEos  (snd/sd_decode.cpp:433)
 
-bool __cdecl SD_DecoderEos(sd_decoder *param_1)
+bool __cdecl SD_DecoderEos(sd_decoder *decoder)
 
 {
-  return param_1->eos != false;
+  return decoder->eos != false;
 }
 
 
 // 1426EBFE0  SD_DecoderDump  (snd/sd_decode.cpp:438)
 
-void __cdecl SD_DecoderDump(sd_decoder *param_1)
+void __cdecl SD_DecoderDump(sd_decoder *decoder)
 
 {
   sd_source *psVar1;
-  char *pcVar2;
+  char *fmt;
+  sd_stream *psVar2;
   sd_stream *psVar3;
-  sd_stream *psVar4;
   
-  psVar1 = param_1->source;
+  psVar1 = decoder->source;
   if (psVar1 == (sd_source *)0x0) {
-    psVar3 = (sd_stream *)0x0;
-    psVar4 = psVar3;
+    psVar2 = (sd_stream *)0x0;
+    psVar3 = psVar2;
   }
   else {
-    psVar3 = (sd_stream *)psVar1->entry;
-    psVar4 = psVar1->stream;
+    psVar2 = (sd_stream *)psVar1->entry;
+    psVar3 = psVar1->stream;
   }
   Com_Printf(9,"decoder state  : %d\n");
   Com_Printf(9,"decoder source : %p\n");
@@ -662,7 +663,7 @@ void __cdecl SD_DecoderDump(sd_decoder *param_1)
     Com_Printf(9,"source error   : %d\n");
     Com_Printf(9,"source eos     : %d\n");
     Com_Printf(9,"source startFra: %zu\n");
-    if (psVar3 != (sd_stream *)0x0) {
+    if (psVar2 != (sd_stream *)0x0) {
       Com_Printf(9,"entry id         : %u\n");
       Com_Printf(9,"entry size       : %d\n");
       Com_Printf(9,"entry seek size  : %d\n");
@@ -673,8 +674,8 @@ void __cdecl SD_DecoderDump(sd_decoder *param_1)
       Com_Printf(9,"entry looping    : %x\n");
       Com_Printf(9,"entry format     : %x\n");
     }
-    if (psVar4 == (sd_stream *)0x0) {
-      pcVar2 = "loaded size      : %d\n";
+    if (psVar3 == (sd_stream *)0x0) {
+      fmt = "loaded size      : %d\n";
     }
     else {
       Com_Printf(9,"stream used      : %d\n");
@@ -688,9 +689,9 @@ void __cdecl SD_DecoderDump(sd_decoder *param_1)
       Com_Printf(9,"stream read ofs  : %zd\n");
       Com_Printf(9,"stream prime data: %p\n");
       Com_Printf(9,"stream prime size: %d\n");
-      pcVar2 = "stream handle    : %d\n";
+      fmt = "stream handle    : %d\n";
     }
-    Com_Printf(9,pcVar2);
+    Com_Printf(9,fmt);
   }
   return;
 }
@@ -699,7 +700,7 @@ void __cdecl SD_DecoderDump(sd_decoder *param_1)
 // 1426ED0A0  SND_DspShort8ToFloat4  (snd/snd_dsp.h:497)
 // global s_recipRange 1444dbd30 HighGlobal __m128 (16)
 
-void __cdecl SND_DspShort8ToFloat4(uint param_1,short *param_2,float *param_3)
+void __cdecl SND_DspShort8ToFloat4(uint count,short *in,float *out)
 
 {
   short sVar1;
@@ -721,17 +722,17 @@ void __cdecl SND_DspShort8ToFloat4(uint param_1,short *param_2,float *param_3)
   _Var6.m128_f32 =
        `void___cdecl_SND_DspShort8ToFloat4(unsigned_int,short_const*___ptr64___restrict,float*___ptr64___restrict)'
        ::__l2::s_recipRange.m128_f32;
-  if (((ulonglong)param_2 & 0xf) != 0) {
+  if (((ulonglong)in & 0xf) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\snd\\snd_dsp.h",0x1f2,
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( in ) ) & 15 ) == 0 ) )",
                        "( ( ( uintptr_t )in ) ) = 0x%llx");
   }
-  if (((ulonglong)param_3 & 0xf) == 0) {
-    uVar10 = param_1 >> 3;
+  if (((ulonglong)out & 0xf) == 0) {
+    uVar10 = count >> 3;
     uVar11 = (ulonglong)uVar10;
-    pfVar8 = param_3;
-    pauVar9 = (undefined1 (*) [16])param_2;
+    pfVar8 = out;
+    pauVar9 = (undefined1 (*) [16])in;
     uVar7 = 0;
     if (uVar10 != 0) {
       do {
@@ -758,15 +759,15 @@ void __cdecl SND_DspShort8ToFloat4(uint param_1,short *param_2,float *param_3)
     }
     uVar10 = uVar7 * 8;
     uVar11 = (ulonglong)uVar10;
-    if (uVar10 < param_1) {
-      if (3 < param_1 + uVar7 * -8) {
+    if (uVar10 < count) {
+      if (3 < count + uVar7 * -8) {
         lVar4 = uVar11 + 2;
         lVar5 = uVar11 + 2;
-        uVar7 = ((param_1 + uVar7 * -8) - 4 >> 2) + 1;
+        uVar7 = ((count + uVar7 * -8) - 4 >> 2) + 1;
         uVar13 = (ulonglong)uVar7;
         uVar11 = (ulonglong)(uVar10 + uVar7 * 4);
-        pfVar8 = param_3 + lVar4;
-        psVar12 = param_2 + lVar5;
+        pfVar8 = out + lVar4;
+        psVar12 = in + lVar5;
         do {
           sVar1 = psVar12[-1];
           sVar2 = *psVar12;
@@ -780,10 +781,10 @@ void __cdecl SND_DspShort8ToFloat4(uint param_1,short *param_2,float *param_3)
           psVar12 = psVar12 + 4;
         } while (uVar13 != 0);
       }
-      if ((uint)uVar11 < param_1) {
-        psVar12 = param_2 + uVar11;
-        uVar13 = (ulonglong)(param_1 - (uint)uVar11);
-        pfVar8 = param_3 + uVar11;
+      if ((uint)uVar11 < count) {
+        psVar12 = in + uVar11;
+        uVar13 = (ulonglong)(count - (uint)uVar11);
+        pfVar8 = out + uVar11;
         do {
           sVar1 = *psVar12;
           psVar12 = psVar12 + 1;
@@ -808,7 +809,7 @@ void __cdecl SND_DspShort8ToFloat4(uint param_1,short *param_2,float *param_3)
 
 /* WARNING: Enum "SND_EQTYPE": Some values do not have unique names */
 
-void __cdecl SD_DecoderThreadMain(uint param_1)
+void __cdecl SD_DecoderThreadMain(uint threadContext)
 
 {
   ulong64 uVar1;
@@ -850,7 +851,7 @@ void __cdecl SD_DecoderThreadMain(uint param_1)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl SD_DecoderConsumeHybridPCM(sd_source *param_1,float *param_2)
+void __cdecl SD_DecoderConsumeHybridPCM(sd_source *source,float *output)
 
 {
   byte bVar1;
@@ -866,10 +867,10 @@ void __cdecl SD_DecoderConsumeHybridPCM(sd_source *param_1,float *param_2)
                        ASSERT_TYPE_ASSERT,"( ( ( ( ( uintptr_t )( tmpInput ) ) & 15 ) == 0 ) )",
                        "( ( ( uintptr_t )tmpInput ) ) = 0x%llx");
   }
-  uVar2 = SD_SourceGetHybridPCMFrameCount(param_1);
-  bVar1 = param_1->entry->channelCount;
-  memcpy(local_828,(param_1->loaded).pcmData,(ulonglong)(param_1->loaded).pcmDataSize);
-  SND_DspShort8ToFloat4(bVar1 * uVar2,local_828,param_2);
+  uVar2 = SD_SourceGetHybridPCMFrameCount(source);
+  bVar1 = source->entry->channelCount;
+  memcpy(local_828,(source->loaded).pcmData,(ulonglong)(source->loaded).pcmDataSize);
+  SND_DspShort8ToFloat4(bVar1 * uVar2,local_828,output);
   return;
 }
 

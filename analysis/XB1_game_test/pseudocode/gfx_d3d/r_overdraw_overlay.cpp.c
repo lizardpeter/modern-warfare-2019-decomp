@@ -29,69 +29,70 @@
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-R_ShowOverdrawOverlay(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_Handle *param_3)
+R_ShowOverdrawOverlay
+          (GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo,R_RT_Handle *sceneOverdrawRt)
 
 {
-  GfxCmdBufSourceState *pGVar1;
-  materialCommands_t *pmVar2;
-  R_RT_Surface *pRVar3;
-  float fVar4;
-  float fVar5;
+  GfxCmdBufSourceState *source;
+  materialCommands_t *pmVar1;
+  R_RT_Surface *pRVar2;
+  float w;
+  float h;
   GfxCmdBufContext local_38 [3];
   
-  if (param_2 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_overdraw_overlay.cpp",0x11,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
-  pGVar1 = param_1->source;
-  if (pGVar1 == (GfxCmdBufSourceState *)0x0) {
+  source = gfxContext->source;
+  if (source == (GfxCmdBufSourceState *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_overdraw_overlay.cpp",0x12,
                        ASSERT_TYPE_ASSERT,"(gfxContext.source)","%s");
   }
-  local_38[0].source = param_1->source;
-  local_38[0].state = param_1->state;
-  fVar4 = (float)pGVar1->renderTargetWidth;
-  fVar5 = (float)pGVar1->renderTargetHeight;
-  pmVar2 = R_GetTess(local_38);
-  if (pmVar2->vertexCount == 0) {
-    if (pmVar2->indexCount != 0) {
+  local_38[0].source = gfxContext->source;
+  local_38[0].state = gfxContext->state;
+  w = (float)source->renderTargetWidth;
+  h = (float)source->renderTargetHeight;
+  pmVar1 = R_GetTess(local_38);
+  if (pmVar1->vertexCount == 0) {
+    if (pmVar1->indexCount != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_backend.h",0xa6,
                          ASSERT_TYPE_ASSERT,"(tess.indexCount == 0)","%s");
     }
-    pmVar2->viewStatsTarget = GFX_VIEW_STATS_INVALID;
-    pmVar2->primStatsTarget = GFX_PRIM_STATS_INVALID;
+    pmVar1->viewStatsTarget = GFX_VIEW_STATS_INVALID;
+    pmVar1->primStatsTarget = GFX_PRIM_STATS_INVALID;
   }
   else {
-    local_38[0].source = param_1->source;
-    local_38[0].state = param_1->state;
+    local_38[0].source = gfxContext->source;
+    local_38[0].state = gfxContext->state;
     RB_EndTessSurfaceInternal
               (local_38,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\rb_backend.h(162)");
   }
-  R_Set2D(pGVar1);
-  pRVar3 = R_RT_Handle::GetSurface(param_3);
-  if (pGVar1 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+  R_Set2D(source);
+  pRVar2 = R_RT_Handle::GetSurface(sceneOverdrawRt);
+  if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  local_38[0].source = param_1->source;
-  local_38[0].state = param_1->state;
-  (pGVar1->input).codeImages[4] = &(pRVar3->m_image).m_base;
-  RB_DrawStretchPic(local_38,rgp.overdrawOverlayMaterial,0.0,0.0,fVar4,fVar5,0.0,0.0,1.0,1.0,
-                    0xffffffff,GFX_PRIM_STATS_CODE);
-  local_38[0].source = param_1->source;
-  local_38[0].state = param_1->state;
+  local_38[0].source = gfxContext->source;
+  local_38[0].state = gfxContext->state;
+  (source->input).codeImages[4] = &(pRVar2->m_image).m_base;
+  RB_DrawStretchPic(local_38,rgp.overdrawOverlayMaterial,0.0,0.0,w,h,0.0,0.0,1.0,1.0,0xffffffff,
+                    GFX_PRIM_STATS_CODE);
+  local_38[0].source = gfxContext->source;
+  local_38[0].state = gfxContext->state;
   RB_EndTessSurfaceInternal
             (local_38,"c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_overdraw_overlay.cpp(32)");
-  if (pGVar1 == (GfxCmdBufSourceState *)0xfffffffffffff900) {
+  if (source == (GfxCmdBufSourceState *)0xfffffffffffff900) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_state.h",0x5be,
                        ASSERT_TYPE_ASSERT,"(input)","%s");
   }
-  (pGVar1->input).codeImages[4] = (GfxImage *)0x0;
+  (source->input).codeImages[4] = (GfxImage *)0x0;
   return;
 }
 
@@ -113,32 +114,32 @@ R_ShowOverdrawOverlay(GfxCmdBufContext *param_1,GfxViewInfo *param_2,R_RT_Handle
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxCommandSignatureType": Some values do not have unique names */
 
-void __cdecl RB_ShowOverdrawOverlay(GfxCmdBufContext *param_1,GfxViewInfo *param_2)
+void __cdecl RB_ShowOverdrawOverlay(GfxCmdBufContext *gfxContext,GfxViewInfo *viewInfo)
 
 {
   undefined1 local_48 [32];
   R_RT_Handle local_28;
   
-  local_48._0_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneOverdrawRt;
-  local_48._8_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneOverdrawRt.field_0x8;
-  local_48._16_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneOverdrawRt.field_0x10;
-  local_48._24_8_ = *(undefined8 *)&(param_2->sceneRtInput).m_mainSceneOverdrawRt.field_0x18;
+  local_48._0_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneOverdrawRt;
+  local_48._8_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneOverdrawRt.field_0x8;
+  local_48._16_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneOverdrawRt.field_0x10;
+  local_48._24_8_ = *(undefined8 *)&(viewInfo->sceneRtInput).m_mainSceneOverdrawRt.field_0x18;
   R_AddRenderTargetTransition
-            (param_1->state,(R_RT_ColorHandle *)local_48,RENDERTARGET_TRANSITION_MODE_READ,
+            (gfxContext->state,(R_RT_ColorHandle *)local_48,RENDERTARGET_TRANSITION_MODE_READ,
              D3D12_RESOURCE_BARRIER_FLAG_NONE);
-  R_FlushResourceTransitions((CmdBufState *)param_1->state);
-  local_28.m_surfaceID = *(ushort *)&(param_2->sceneRtInput).m_mainSceneOverdrawRt.field_0x0;
-  local_28._2_6_ = *(undefined6 *)&(param_2->sceneRtInput).m_mainSceneOverdrawRt.field_0x2;
+  R_FlushResourceTransitions((CmdBufState *)gfxContext->state);
+  local_28.m_surfaceID = *(ushort *)&(viewInfo->sceneRtInput).m_mainSceneOverdrawRt.field_0x0;
+  local_28._2_6_ = *(undefined6 *)&(viewInfo->sceneRtInput).m_mainSceneOverdrawRt.field_0x2;
   local_28.m_tracking.m_allocCounter =
-       *(uint *)&(param_2->sceneRtInput).m_mainSceneOverdrawRt.field_0x8;
+       *(uint *)&(viewInfo->sceneRtInput).m_mainSceneOverdrawRt.field_0x8;
   local_28.m_tracking._4_4_ =
-       *(undefined4 *)&(param_2->sceneRtInput).m_mainSceneOverdrawRt.field_0xc;
-  local_28.m_tracking.m_name = *(char **)&(param_2->sceneRtInput).m_mainSceneOverdrawRt.field_0x10;
+       *(undefined4 *)&(viewInfo->sceneRtInput).m_mainSceneOverdrawRt.field_0xc;
+  local_28.m_tracking.m_name = *(char **)&(viewInfo->sceneRtInput).m_mainSceneOverdrawRt.field_0x10;
   local_28.m_tracking.m_location =
-       *(char **)&(param_2->sceneRtInput).m_mainSceneOverdrawRt.field_0x18;
-  local_48._0_8_ = param_1->source;
-  local_48._8_8_ = param_1->state;
-  R_ShowOverdrawOverlay((GfxCmdBufContext *)local_48,param_2,&local_28);
+       *(char **)&(viewInfo->sceneRtInput).m_mainSceneOverdrawRt.field_0x18;
+  local_48._0_8_ = gfxContext->source;
+  local_48._8_8_ = gfxContext->state;
+  R_ShowOverdrawOverlay((GfxCmdBufContext *)local_48,viewInfo,&local_28);
   return;
 }
 

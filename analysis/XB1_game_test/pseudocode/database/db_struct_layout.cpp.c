@@ -5,33 +5,33 @@
 // global s_structDataPos 148db01e0 HighGlobal ulong64 (8)
 // global s_structDataSize unique:10000100 HighGlobal ulong64 (8)
 
-void __cdecl DB_StructLayout_Test(RawFile *param_1)
+void __cdecl DB_StructLayout_Test(RawFile *rawFile)
 
 {
-  int iVar1;
-  char *pcVar2;
-  ulonglong uVar3;
+  int size;
+  char *buf;
+  ulonglong uVar1;
   
-  if (param_1 != (RawFile *)0x0) {
-    iVar1 = DB_GetRawFileLen(param_1);
-    uVar3 = (longlong)(iVar1 + 7) & 0xfffffffffffffff8;
-    pcVar2 = Mem_Virtual_Alloc(uVar3 + 0x2ffff & 0xffffffffffff0000,"StructLayout",TRACK_MISC);
-    if (pcVar2 == (char *)0x0) {
+  if (rawFile != (RawFile *)0x0) {
+    size = DB_GetRawFileLen(rawFile);
+    uVar1 = (longlong)(size + 7) & 0xfffffffffffffff8;
+    buf = Mem_Virtual_Alloc(uVar1 + 0x2ffff & 0xffffffffffff0000,"StructLayout",TRACK_MISC);
+    if (buf == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_struct_layout.cpp",0xf7
                          ,ASSERT_TYPE_ASSERT,"(allocBuf)","%s");
     }
-    DB_GetRawBufferInflate(param_1,pcVar2,iVar1,(DBZlibInflateBuf *)(pcVar2 + uVar3));
+    DB_GetRawBufferInflate(rawFile,buf,size,(DBZlibInflateBuf *)(buf + uVar1));
     if (s_structData != (char *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\database\\db_struct_layout.cpp",0xfd
                          ,ASSERT_TYPE_ASSERT,"(s_structData == nullptr)","%s");
     }
     s_structDataPos = 0;
-    s_structData = pcVar2;
-    s_structDataSize = (longlong)iVar1;
+    s_structData = buf;
+    s_structDataSize = (longlong)size;
     Load_ProcessStructLayout_XAssetList();
-    Mem_Virtual_Free(pcVar2);
+    Mem_Virtual_Free(buf);
     s_structData = (char *)0x0;
     s_structDataSize = 0;
     s_structDataPos = 0;
@@ -98,7 +98,8 @@ uint __cdecl DB_StructLayout_ReadUInt32(void)
 
 // 140497490  Load_RegisterStructSize  (database/db_struct_layout.cpp:294)
 
-bool __cdecl Load_RegisterStructSize(char *param_1,uint param_2,ulong64 param_3,ulong64 param_4)
+bool __cdecl
+Load_RegisterStructSize(char *structName,uint structHash,ulong64 structSize,ulong64 alignment)
 
 {
   uchar uVar1;
@@ -120,7 +121,7 @@ bool __cdecl Load_RegisterStructSize(char *param_1,uint param_2,ulong64 param_3,
   uVar2 = DB_StructLayout_ReadUInt32();
   uVar3 = DB_StructLayout_ReadUInt32();
   uVar4 = DB_StructLayout_ReadUInt32();
-  if (((uVar3 == param_3) && (uVar2 == param_2)) && (uVar4 == param_4)) {
+  if (((uVar3 == structSize) && (uVar2 == structHash)) && (uVar4 == alignment)) {
     return true;
   }
   Com_PrintError(0,"Load_RegisterStructSize mismatch. Struct name=%s\n");
@@ -140,8 +141,9 @@ bool __cdecl Load_RegisterStructSize(char *param_1,uint param_2,ulong64 param_3,
 
 void __cdecl
 Load_RegisterStructMemberSize
-          (char *param_1,uint param_2,char *param_3,uint param_4,char *param_5,uint param_6,
-          ulong64 param_7,ulong64 param_8,ulong64 param_9,bool param_10,bool param_11)
+          (char *structName,uint structHash,char *memberType,uint memberTypeHash,char *memberName,
+          uint memberHash,ulong64 memberOffset,ulong64 memberSize,ulong64 arraySize,bool pointer,
+          bool dynamic)
 
 {
   uchar uVar1;
@@ -166,8 +168,8 @@ Load_RegisterStructMemberSize
   uVar5 = DB_StructLayout_ReadUInt32();
   uVar6 = DB_StructLayout_ReadUInt32();
   uVar7 = DB_StructLayout_ReadUInt32();
-  if ((((uVar2 == param_2) && (uVar3 == param_6)) && (uVar4 == param_4)) &&
-     (((uVar5 == param_7 && (uVar6 == param_8)) && (uVar7 == param_9)))) {
+  if ((((uVar2 == structHash) && (uVar3 == memberHash)) && (uVar4 == memberTypeHash)) &&
+     (((uVar5 == memberOffset && (uVar6 == memberSize)) && (uVar7 == arraySize)))) {
     return;
   }
   Com_PrintError(0,"Load_RegisterStructSize mismatch. Member=%s %s::%s\n");

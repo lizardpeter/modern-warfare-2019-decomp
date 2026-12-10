@@ -16,12 +16,12 @@ bdUserListEntity * __thiscall bdUserListEntity::bdUserListEntity(bdUserListEntit
 // 143675770  bdUserListEntity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformuserlists/userlists/bduserlistentity.cpp:22)
 
 bdUserListEntity * __thiscall
-bdUserListEntity::bdUserListEntity(bdUserListEntity *this,bdUserAccountID *param_1)
+bdUserListEntity::bdUserListEntity(bdUserListEntity *this,bdUserAccountID *user)
 
 {
   this->m_score = 0;
   bdUserListEntityData::bdUserListEntityData(&this->m_userData);
-  bdUserDetails::bdUserDetails(&this->m_userDetails,param_1);
+  bdUserDetails::bdUserDetails(&this->m_userDetails,user);
   bdUserPresenceInfo::bdUserPresenceInfo(&this->m_presence);
   return this;
 }
@@ -30,12 +30,12 @@ bdUserListEntity::bdUserListEntity(bdUserListEntity *this,bdUserAccountID *param
 // 1436757F0  bdUserListEntity  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformuserlists/userlists/bduserlistentity.cpp:29)
 
 bdUserListEntity * __thiscall
-bdUserListEntity::bdUserListEntity(bdUserListEntity *this,bdUserAccountID *param_1,ulong64 param_2)
+bdUserListEntity::bdUserListEntity(bdUserListEntity *this,bdUserAccountID *user,ulong64 score)
 
 {
-  this->m_score = param_2;
+  this->m_score = score;
   bdUserListEntityData::bdUserListEntityData(&this->m_userData);
-  bdUserDetails::bdUserDetails(&this->m_userDetails,param_1);
+  bdUserDetails::bdUserDetails(&this->m_userDetails,user);
   bdUserPresenceInfo::bdUserPresenceInfo(&this->m_presence);
   return this;
 }
@@ -45,13 +45,13 @@ bdUserListEntity::bdUserListEntity(bdUserListEntity *this,bdUserAccountID *param
 
 bdUserListEntity * __thiscall
 bdUserListEntity::bdUserListEntity
-          (bdUserListEntity *this,bdUserAccountID *param_1,ulong64 param_2,
-          bdUserListEntityData *param_3)
+          (bdUserListEntity *this,bdUserAccountID *user,ulong64 score,bdUserListEntityData *userData
+          )
 
 {
-  this->m_score = param_2;
-  bdUserListEntityData::bdUserListEntityData(&this->m_userData,param_3);
-  bdUserDetails::bdUserDetails(&this->m_userDetails,param_1);
+  this->m_score = score;
+  bdUserListEntityData::bdUserListEntityData(&this->m_userData,userData);
+  bdUserDetails::bdUserDetails(&this->m_userDetails,user);
   bdUserPresenceInfo::bdUserPresenceInfo(&this->m_presence);
   return this;
 }
@@ -61,13 +61,13 @@ bdUserListEntity::bdUserListEntity
 
 bdUserListEntity * __thiscall
 bdUserListEntity::bdUserListEntity
-          (bdUserListEntity *this,bdUserDetails *param_1,ulong64 param_2,
-          bdUserListEntityData *param_3)
+          (bdUserListEntity *this,bdUserDetails *userDetails,ulong64 score,
+          bdUserListEntityData *userData)
 
 {
-  this->m_score = param_2;
-  bdUserListEntityData::bdUserListEntityData(&this->m_userData,param_3);
-  bdUserDetails::bdUserDetails(&this->m_userDetails,param_1);
+  this->m_score = score;
+  bdUserListEntityData::bdUserListEntityData(&this->m_userData,userData);
+  bdUserDetails::bdUserDetails(&this->m_userDetails,userDetails);
   bdUserPresenceInfo::bdUserPresenceInfo(&this->m_presence);
   return this;
 }
@@ -77,14 +77,14 @@ bdUserListEntity::bdUserListEntity
 
 bdUserListEntity * __thiscall
 bdUserListEntity::bdUserListEntity
-          (bdUserListEntity *this,bdUserDetails *param_1,ulong64 param_2,
-          bdUserListEntityData *param_3,bdUserPresenceInfo *param_4)
+          (bdUserListEntity *this,bdUserDetails *userDetails,ulong64 score,
+          bdUserListEntityData *userData,bdUserPresenceInfo *presence)
 
 {
-  this->m_score = param_2;
-  bdUserListEntityData::bdUserListEntityData(&this->m_userData,param_3);
-  bdUserDetails::bdUserDetails(&this->m_userDetails,param_1);
-  bdUserPresenceInfo::bdUserPresenceInfo(&this->m_presence,param_4);
+  this->m_score = score;
+  bdUserListEntityData::bdUserListEntityData(&this->m_userData,userData);
+  bdUserDetails::bdUserDetails(&this->m_userDetails,userDetails);
+  bdUserPresenceInfo::bdUserPresenceInfo(&this->m_presence,presence);
   return this;
 }
 
@@ -107,10 +107,10 @@ void __thiscall bdUserListEntity::~bdUserListEntity(bdUserListEntity *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall bdUserListEntity::setUser(bdUserListEntity *this,bdUserAccountID *param_1)
+void __thiscall bdUserListEntity::setUser(bdUserListEntity *this,bdUserAccountID *user)
 
 {
-  bdUserDetails *pbVar1;
+  bdUserDetails *other;
   undefined1 auStack_d8 [32];
   undefined8 local_b8;
   undefined1 local_a8 [128];
@@ -118,8 +118,8 @@ void __thiscall bdUserListEntity::setUser(bdUserListEntity *this,bdUserAccountID
   
   local_b8 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_d8;
-  pbVar1 = bdUserDetails::bdUserDetails((bdUserDetails *)local_a8,param_1);
-  bdUserDetails::operator=(&this->m_userDetails,pbVar1);
+  other = bdUserDetails::bdUserDetails((bdUserDetails *)local_a8,user);
+  bdUserDetails::operator=(&this->m_userDetails,other);
   bdUserDetails::~bdUserDetails((bdUserDetails *)&stack0xffffffffffffffd8);
   bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffd8);
   return;
@@ -128,42 +128,42 @@ void __thiscall bdUserListEntity::setUser(bdUserListEntity *this,bdUserAccountID
 
 // 143675C90  setUserDetails  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformuserlists/userlists/bduserlistentity.cpp:67)
 
-void __thiscall bdUserListEntity::setUserDetails(bdUserListEntity *this,bdUserDetails *param_1)
+void __thiscall bdUserListEntity::setUserDetails(bdUserListEntity *this,bdUserDetails *userDetails)
 
 {
-  bdUserDetails::operator=(&this->m_userDetails,param_1);
+  bdUserDetails::operator=(&this->m_userDetails,userDetails);
   return;
 }
 
 
 // 143675BD0  setScore  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformuserlists/userlists/bduserlistentity.cpp:72)
 
-void __thiscall bdUserListEntity::setScore(bdUserListEntity *this,ulong64 param_1)
+void __thiscall bdUserListEntity::setScore(bdUserListEntity *this,ulong64 score)
 
 {
-  this->m_score = param_1;
+  this->m_score = score;
   return;
 }
 
 
 // 143675C80  setUserData  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformuserlists/userlists/bduserlistentity.cpp:77)
 
-void __thiscall bdUserListEntity::setUserData(bdUserListEntity *this,bdUserListEntityData *param_1)
+void __thiscall bdUserListEntity::setUserData(bdUserListEntity *this,bdUserListEntityData *userData)
 
 {
   bdCrossPlatformUserMetadata::operator=
-            ((bdCrossPlatformUserMetadata *)&this->m_userData,(bdCrossPlatformUserMetadata *)param_1
-            );
+            ((bdCrossPlatformUserMetadata *)&this->m_userData,
+             (bdCrossPlatformUserMetadata *)userData);
   return;
 }
 
 
 // 143675BC0  setPresence  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformuserlists/userlists/bduserlistentity.cpp:82)
 
-void __thiscall bdUserListEntity::setPresence(bdUserListEntity *this,bdUserPresenceInfo *param_1)
+void __thiscall bdUserListEntity::setPresence(bdUserListEntity *this,bdUserPresenceInfo *presence)
 
 {
-  bdUserPresenceInfo::operator=(&this->m_presence,param_1);
+  bdUserPresenceInfo::operator=(&this->m_presence,presence);
   return;
 }
 
@@ -174,13 +174,13 @@ bdUserAccountID * __thiscall
 bdUserListEntity::getUser(bdUserListEntity *this,bdUserAccountID *__return_storage_ptr__)
 
 {
-  char *pcVar1;
+  char *accountType;
   bdUserAccountID *local_res10;
   
   local_res10 = __return_storage_ptr__;
-  pcVar1 = bdUserDetails::getAccountType(&this->m_userDetails);
+  accountType = bdUserDetails::getAccountType(&this->m_userDetails);
   local_res10 = (bdUserAccountID *)bdUserDetails::getUserID(&this->m_userDetails);
-  bdUserAccountID::bdUserAccountID(__return_storage_ptr__,(ulong64 *)&local_res10,pcVar1);
+  bdUserAccountID::bdUserAccountID(__return_storage_ptr__,(ulong64 *)&local_res10,accountType);
   return __return_storage_ptr__;
 }
 

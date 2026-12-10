@@ -2,7 +2,7 @@
 
 // 143536F80  silk_resampler_down2  (<external>/trees/iw8/code_source/external/opus/1.3/silk/resampler_down2.c:42)
 
-void __cdecl silk_resampler_down2(int *param_1,short *param_2,short *param_3,int param_4)
+void __cdecl silk_resampler_down2(int *S,short *out,short *in,int inLen)
 
 {
   int iVar1;
@@ -12,17 +12,16 @@ void __cdecl silk_resampler_down2(int *param_1,short *param_2,short *param_3,int
   int iVar5;
   longlong lVar6;
   
-  if (0 < (longlong)param_4 >> 1) {
+  if (0 < (longlong)inLen >> 1) {
     lVar6 = 0;
     do {
-      iVar4 = *param_1;
-      iVar5 = param_3[lVar6 * 2] * 0x400 - iVar4;
+      iVar4 = *S;
+      iVar5 = in[lVar6 * 2] * 0x400 - iVar4;
       iVar5 = (int)((ulonglong)((longlong)iVar5 * -0x647f) >> 0x10) + iVar5;
-      iVar1 = param_1[1];
-      *param_1 = iVar5 + param_3[lVar6 * 2] * 0x400;
-      iVar2 = (int)((ulonglong)((longlong)(param_3[lVar6 * 2 + 1] * 0x400 - iVar1) * 0x2690) >> 0x10
-                   );
-      param_1[1] = iVar2 + param_3[lVar6 * 2 + 1] * 0x400;
+      iVar1 = S[1];
+      *S = iVar5 + in[lVar6 * 2] * 0x400;
+      iVar2 = (int)((ulonglong)((longlong)(in[lVar6 * 2 + 1] * 0x400 - iVar1) * 0x2690) >> 0x10);
+      S[1] = iVar2 + in[lVar6 * 2 + 1] * 0x400;
       iVar4 = (iVar1 + iVar4 + iVar5 + iVar2 >> 10) + 1 >> 1;
       if (iVar4 < 0x8000) {
         sVar3 = (short)iVar4;
@@ -33,9 +32,9 @@ void __cdecl silk_resampler_down2(int *param_1,short *param_2,short *param_3,int
       else {
         sVar3 = 0x7fff;
       }
-      param_2[lVar6] = sVar3;
+      out[lVar6] = sVar3;
       lVar6 = lVar6 + 1;
-    } while (lVar6 < (longlong)param_4 >> 1);
+    } while (lVar6 < (longlong)inLen >> 1);
   }
   return;
 }

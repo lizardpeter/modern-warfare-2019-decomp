@@ -32,7 +32,7 @@ int __thiscall hkSignal::getNumSubscriptions(hkSignal *this)
 
 // 142B17510  unsubscribeAll  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/hksignalslots.cpp:81)
 
-void __thiscall hkSignal::unsubscribeAll(hkSignal *this,void *param_1)
+void __thiscall hkSignal::unsubscribeAll(hkSignal *this,void *object)
 
 {
   hkSignal *phVar1;
@@ -47,7 +47,7 @@ joined_r0x000142b1752f:
       return;
     }
     puVar3 = (undefined8 *)(puVar2[1] & 0xfffffffffffffffc);
-    if ((void *)puVar2[2] == param_1) {
+    if ((void *)puVar2[2] == object) {
       if (((ulonglong)(this->m_slots).m_ptrAndInt & 3) == 0) {
         (phVar1->m_slots).m_ptrAndInt = (hkSlot *)((ulonglong)(phVar1->m_slots).m_ptrAndInt & 3);
         (phVar1->m_slots).m_ptrAndInt =
@@ -66,8 +66,7 @@ joined_r0x000142b1752f:
 
 // 142B175B0  unsubscribeInternal  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/hksignalslots.cpp:110)
 
-hkBool __thiscall
-hkSignal::unsubscribeInternal(hkSignal *this,void *param_1,void *param_2,int param_3)
+hkBool __thiscall hkSignal::unsubscribeInternal(hkSignal *this,void *object,void *method,int length)
 
 {
   hkSignal *phVar1;
@@ -82,13 +81,13 @@ hkSignal::unsubscribeInternal(hkSignal *this,void *param_1,void *param_2,int par
   do {
     plVar3 = (longlong *)((ulonglong)phVar2 & 0xfffffffffffffffc);
     if (plVar3 == (longlong *)0x0) {
-      *(undefined1 *)param_1 = 0;
+      *(undefined1 *)object = 0;
 LAB_142b17615:
-      return (hkBool)(char)param_1;
+      return (hkBool)(char)object;
     }
-    if (((void *)plVar3[2] == param_2) &&
+    if (((void *)plVar3[2] == method) &&
        (iVar4 = (**(code **)(*plVar3 + 8))
-                          (plVar3,CONCAT44(in_register_0000008c,param_3),in_stack_00000028),
+                          (plVar3,CONCAT44(in_register_0000008c,length),in_stack_00000028),
        iVar4 != 0)) {
       if (((ulonglong)(this->m_slots).m_ptrAndInt & 3) == 0) {
         (phVar1->m_slots).m_ptrAndInt =
@@ -96,12 +95,12 @@ LAB_142b17615:
              ((ulonglong)((*(uint *)&(phVar1->m_slots).m_ptrAndInt ^ *(uint *)(plVar3 + 1)) & 3) ^
              plVar3[1]);
         (**(code **)*plVar3)(plVar3,1);
-        *(undefined1 *)param_1 = 1;
+        *(undefined1 *)object = 1;
       }
       else {
         plVar3[1] = plVar3[1] & 0xfffffffffffffffd;
         plVar3[1] = plVar3[1] | 1;
-        *(undefined1 *)param_1 = 1;
+        *(undefined1 *)object = 1;
       }
       goto LAB_142b17615;
     }
@@ -113,19 +112,19 @@ LAB_142b17615:
 
 // 142B174E0  unsubscribe  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/hksignalslots.cpp:135)
 
-hkBool __thiscall hkSignal::unsubscribe(hkSignal *this,void *param_1)
+hkBool __thiscall hkSignal::unsubscribe(hkSignal *this,void *id)
 
 {
   void *in_R8;
   
-  unsubscribeInternal(this,param_1,in_R8,0);
-  return (hkBool)(char)param_1;
+  unsubscribeInternal(this,id,in_R8,0);
+  return (hkBool)(char)id;
 }
 
 
 // 142B171B0  find  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/types/hksignalslots.cpp:142)
 
-hkSlot * __thiscall hkSignal::find(hkSignal *this,void *param_1,void *param_2,int param_3)
+hkSlot * __thiscall hkSignal::find(hkSignal *this,void *object,void *method,int length)
 
 {
   hkSlot *phVar1;
@@ -137,8 +136,8 @@ hkSlot * __thiscall hkSignal::find(hkSignal *this,void *param_1,void *param_2,in
     if (phVar1 == (hkSlot *)0x0) {
       return (hkSlot *)0x0;
     }
-    if (((phVar1->m_object == param_1) && (((ulonglong)(phVar1->m_next).m_ptrAndInt & 3) == 0)) &&
-       (iVar2 = (**(code **)(phVar1->_padding_ + 8))(phVar1,param_2,param_3), iVar2 != 0)) break;
+    if (((phVar1->m_object == object) && (((ulonglong)(phVar1->m_next).m_ptrAndInt & 3) == 0)) &&
+       (iVar2 = (**(code **)(phVar1->_padding_ + 8))(phVar1,method,length), iVar2 != 0)) break;
     phVar1 = (phVar1->m_next).m_ptrAndInt;
   }
   return phVar1;

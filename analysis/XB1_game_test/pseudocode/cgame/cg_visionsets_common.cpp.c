@@ -2,34 +2,34 @@
 
 // 141DC17C0  GammaToLinearColor_Srgb  (<external>/workspace/iw8/shared/codware/core/core_gamma.h:16)
 
-void __cdecl GammaToLinearColor_Srgb(vec3_t *param_1)
+void __cdecl GammaToLinearColor_Srgb(vec3_t *color)
 
 {
   float fVar1;
   
-  fVar1 = param_1->v[0];
+  fVar1 = color->v[0];
   if (0.03928 < fVar1) {
     fVar1 = powf(fVar1 * 0.94786733 + 0.052132703,2.4);
   }
   else {
     fVar1 = fVar1 * 0.07739938;
   }
-  param_1->v[0] = fVar1;
-  fVar1 = param_1->v[1];
+  color->v[0] = fVar1;
+  fVar1 = color->v[1];
   if (0.03928 < fVar1) {
     fVar1 = powf(fVar1 * 0.94786733 + 0.052132703,2.4);
   }
   else {
     fVar1 = fVar1 * 0.07739938;
   }
-  param_1->v[1] = fVar1;
-  fVar1 = param_1->v[2];
+  color->v[1] = fVar1;
+  fVar1 = color->v[2];
   if (fVar1 <= 0.03928) {
-    param_1->v[2] = fVar1 * 0.07739938;
+    color->v[2] = fVar1 * 0.07739938;
     return;
   }
   fVar1 = powf(fVar1 * 0.94786733 + 0.052132703,2.4);
-  param_1->v[2] = fVar1;
+  color->v[2] = fVar1;
   return;
 }
 
@@ -72,14 +72,14 @@ void __cdecl _dynamic_initializer_for__g_CG_VisionSet__(void)
 
 /* WARNING: Enum "XAssetType": Some values do not have unique names */
 
-XAssetType __cdecl CG_VisionSetGetXAssetType(VisionSetAssetType param_1)
+XAssetType __cdecl CG_VisionSetGetXAssetType(VisionSetAssetType visionSetAssetType)
 
 {
-  if (param_1 == VISION_SET_ASSET_TYPE_IMAGE) {
+  if (visionSetAssetType == VISION_SET_ASSET_TYPE_IMAGE) {
     return ASSET_TYPE_IMAGE;
   }
-  if (param_1 != VISION_SET_ASSET_TYPE_GRADING_CLUT) {
-    if (param_1 != VISION_SET_ASSET_TYPE_FOG_SPLINE) {
+  if (visionSetAssetType != VISION_SET_ASSET_TYPE_GRADING_CLUT) {
+    if (visionSetAssetType != VISION_SET_ASSET_TYPE_FOG_SPLINE) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",
                          0x72,ASSERT_TYPE_ASSERT,"","Invalid vision set asset type\n");
@@ -92,15 +92,15 @@ XAssetType __cdecl CG_VisionSetGetXAssetType(VisionSetAssetType param_1)
 
 // 141DC02C0  CG_VisionSetGetAssetHash  (cgame/cg_visionsets_common.cpp:122)
 
-uint __cdecl CG_VisionSetGetAssetHash(VisionSetAssetKey *param_1)
+uint __cdecl CG_VisionSetGetAssetHash(VisionSetAssetKey *key)
 
 {
   char cVar1;
   char *pcVar2;
   uint uVar3;
   
-  pcVar2 = param_1->m_name;
-  uVar3 = (uint)param_1->m_type;
+  pcVar2 = key->m_name;
+  uVar3 = (uint)key->m_type;
   cVar1 = *pcVar2;
   while (cVar1 != '\0') {
     pcVar2 = pcVar2 + 1;
@@ -139,29 +139,29 @@ uint __cdecl CG_VisionSetGetAssetHash(VisionSetAssetKey *param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-char * __cdecl CG_VisionSetGetAssetName(CG_VisionSet_Asset *param_1)
+char * __cdecl CG_VisionSetGetAssetName(CG_VisionSet_Asset *asset)
 
 {
   VisionSetAssetType VVar1;
   
-  if (param_1 == (CG_VisionSet_Asset *)0x0) {
+  if (asset == (CG_VisionSet_Asset *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",0x81,
                        ASSERT_TYPE_ASSERT,"(asset)","%s");
   }
-  VVar1 = param_1->m_type;
+  VVar1 = asset->m_type;
   if (VVar1 == VISION_SET_ASSET_TYPE_IDENTITY) {
     return "(identity)";
   }
   if (VVar1 == VISION_SET_ASSET_TYPE_IMAGE) {
-    if ((param_1->m_header).physicsLibrary == (PhysicsLibrary *)0x0) {
+    if ((asset->m_header).physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",
                          0x8b,ASSERT_TYPE_ASSERT,"(asset->m_header.image)","%s");
     }
   }
   else if (VVar1 == VISION_SET_ASSET_TYPE_GRADING_CLUT) {
-    if ((param_1->m_header).physicsLibrary == (PhysicsLibrary *)0x0) {
+    if ((asset->m_header).physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",
                          0x90,ASSERT_TYPE_ASSERT,"(asset->m_header.gradingClut)","%s");
@@ -171,13 +171,13 @@ char * __cdecl CG_VisionSetGetAssetName(CG_VisionSet_Asset *param_1)
     if (VVar1 != VISION_SET_ASSET_TYPE_FOG_SPLINE) {
       return (char *)0x0;
     }
-    if ((param_1->m_header).physicsLibrary == (PhysicsLibrary *)0x0) {
+    if ((asset->m_header).physicsLibrary == (PhysicsLibrary *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",
                          0x96,ASSERT_TYPE_ASSERT,"(asset->m_header.fogSpline)","%s");
     }
   }
-  return ((param_1->m_header).physicsLibrary)->name;
+  return ((asset->m_header).physicsLibrary)->name;
 }
 
 
@@ -214,8 +214,8 @@ uchar __thiscall
 IWHashTable_Base<CG_VisionSet_AssetHashNode,CG_VisionSet_AssetHashNode::Hasher>::
 BaseFind<VisionSetAssetKey_*>
           (IWHashTable_Base<CG_VisionSet_AssetHashNode,CG_VisionSet_AssetHashNode::Hasher> *this,
-          VisionSetAssetKey **param_1,uint param_2,IWHashTable_Bucket<unsigned_char> *param_3,
-          uint param_4,CG_VisionSet_AssetHashNode *param_5)
+          VisionSetAssetKey **key,uint hash,IWHashTable_Bucket<unsigned_char> *buckets,
+          uint bucketMask,CG_VisionSet_AssetHashNode *nodes)
 
 {
   char *pcVar1;
@@ -229,13 +229,13 @@ BaseFind<VisionSetAssetKey_*>
   char *pcVar9;
   CG_VisionSet_AssetHashNode *pCVar10;
   
-  bVar2 = param_3[param_2 & param_4].headNodeIndex;
+  bVar2 = buckets[hash & bucketMask].headNodeIndex;
   do {
     if (bVar2 == 0xff) {
       return 0xff;
     }
-    pVVar4 = *param_1;
-    pCVar10 = param_5 + bVar2;
+    pVVar4 = *key;
+    pCVar10 = nodes + bVar2;
     if (pCVar10 == (CG_VisionSet_AssetHashNode *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_local.h",0x85,
@@ -331,7 +331,7 @@ LAB_141dbd92c:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-char * __cdecl RawBufferOpen(char *param_1,char *param_2,char *param_3,int param_4)
+char * __cdecl RawBufferOpen(char *name,char *formatFullPath,char *buf,int size)
 
 {
   char *pcVar1;
@@ -340,11 +340,11 @@ char * __cdecl RawBufferOpen(char *param_1,char *param_2,char *param_3,int param
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStack_88;
-  Com_sprintf(local_68,0x40,param_2);
-  pcVar1 = Com_LoadRawTextFile(local_68,param_3,param_4);
+  Com_sprintf(local_68,0x40,formatFullPath);
+  pcVar1 = Com_LoadRawTextFile(local_68,buf,size);
   if (pcVar1 == (char *)0x0) {
     Com_PrintError(0x11,"couldn\'t open \'%s\'.\n");
-    pcVar1 = Com_LoadRawTextFile("vision/default.vision",param_3,param_4);
+    pcVar1 = Com_LoadRawTextFile("vision/default.vision",buf,size);
     if (pcVar1 == (char *)0x0) {
       Com_PrintError(0x11,"couldn\'t open \'%s\'. This is a default file that you should have.\n");
       pcVar1 = (char *)0x0;
@@ -504,58 +504,58 @@ void __cdecl CG_VisionSet_ResetAssets(void)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-uchar __cdecl CG_VisionSet_LoadAssetIndex(VisionSetAssetType param_1,char *param_2)
+uchar __cdecl CG_VisionSet_LoadAssetIndex(VisionSetAssetType assetType,char *assetName)
 
 {
   char *pcVar1;
   char cVar2;
   uchar uVar3;
   uchar uVar4;
-  XAssetType XVar5;
-  ulonglong uVar6;
-  uint uVar7;
+  XAssetType type;
+  ulonglong uVar5;
+  uint hash;
   VisionSetAssetKey *local_res10;
   VisionSetAssetKey local_38;
   VisionSetAssetType local_28;
   undefined7 uStack_27;
   XAssetHeader XStack_20;
   
-  cVar2 = *param_2;
+  cVar2 = *assetName;
   if (cVar2 == '\0') {
     return '\0';
   }
-  uVar7 = (uint)param_1;
-  pcVar1 = param_2;
+  hash = (uint)assetType;
+  pcVar1 = assetName;
   while (cVar2 != '\0') {
     pcVar1 = pcVar1 + 1;
-    uVar7 = uVar7 * 0x21 + (int)cVar2;
+    hash = hash * 0x21 + (int)cVar2;
     cVar2 = *pcVar1;
   }
   local_res10 = &local_38;
-  local_38.m_type = param_1;
-  local_38.m_name = param_2;
+  local_38.m_type = assetType;
+  local_38.m_name = assetName;
   uVar3 = IWHashTable_Base<CG_VisionSet_AssetHashNode,CG_VisionSet_AssetHashNode::Hasher>::
           BaseFind<VisionSetAssetKey_*>
                     ((IWHashTable_Base<CG_VisionSet_AssetHashNode,CG_VisionSet_AssetHashNode::Hasher>
-                      *)&s_CG_VisionSet.m_assetMap,&local_res10,uVar7,
+                      *)&s_CG_VisionSet.m_assetMap,&local_res10,hash,
                      s_CG_VisionSet.m_assetMap.buckets,0x3ff,s_CG_VisionSet.m_assetNodes);
   if (uVar3 == 0xff) {
-    local_28 = param_1;
-    if (param_1 == VISION_SET_ASSET_TYPE_IMAGE) {
-      XVar5 = ASSET_TYPE_IMAGE;
+    local_28 = assetType;
+    if (assetType == VISION_SET_ASSET_TYPE_IMAGE) {
+      type = ASSET_TYPE_IMAGE;
     }
-    else if (param_1 == VISION_SET_ASSET_TYPE_GRADING_CLUT) {
-      XVar5 = ASSET_TYPE_GRADING_CLUT;
+    else if (assetType == VISION_SET_ASSET_TYPE_GRADING_CLUT) {
+      type = ASSET_TYPE_GRADING_CLUT;
     }
     else {
-      if (param_1 != VISION_SET_ASSET_TYPE_FOG_SPLINE) {
+      if (assetType != VISION_SET_ASSET_TYPE_FOG_SPLINE) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",
                            0x72,ASSERT_TYPE_ASSERT,"","Invalid vision set asset type\n");
       }
-      XVar5 = ASSET_TYPE_FOG_SPLINE;
+      type = ASSET_TYPE_FOG_SPLINE;
     }
-    XStack_20 = DB_FindXAssetHeader(XVar5,param_2,0);
+    XStack_20 = DB_FindXAssetHeader(type,assetName,0);
     uVar3 = s_CG_VisionSet.m_assetCount;
     if (XStack_20.physicsLibrary == (PhysicsLibrary *)0x0) {
       uVar3 = 0xff;
@@ -573,7 +573,7 @@ uchar __cdecl CG_VisionSet_LoadAssetIndex(VisionSetAssetType param_1,char *param
       uVar4 = IWHashTable_Base<CG_VisionSet_AssetHashNode,CG_VisionSet_AssetHashNode::Hasher>::
               BaseFind<VisionSetAssetKey_*>
                         ((IWHashTable_Base<CG_VisionSet_AssetHashNode,CG_VisionSet_AssetHashNode::Hasher>
-                          *)&s_CG_VisionSet.m_assetMap,&local_res10,uVar7,
+                          *)&s_CG_VisionSet.m_assetMap,&local_res10,hash,
                          s_CG_VisionSet.m_assetMap.buckets,0x3ff,s_CG_VisionSet.m_assetNodes);
       if (uVar4 != 0xff) {
                     /* WARNING: Subroutine does not return */
@@ -581,12 +581,12 @@ uchar __cdecl CG_VisionSet_LoadAssetIndex(VisionSetAssetType param_1,char *param
                            ASSERT_TYPE_ASSERT,
                            "(this->Find( key, hash, nodes ) == Base::s_nullNodeIndex)","%s");
       }
-      uVar4 = s_CG_VisionSet.m_assetMap.buckets[uVar7 & 0x3ff].headNodeIndex;
-      s_CG_VisionSet.m_assetMap.buckets[uVar7 & 0x3ff].headNodeIndex = uVar3;
-      uVar6 = (ulonglong)uVar3;
-      s_CG_VisionSet.m_assetNodes[uVar6].m_nextAssetIndex = uVar4;
-      *(ulonglong *)(s_CG_VisionSet.m_assetArray + uVar6) = CONCAT71(uStack_27,local_28);
-      s_CG_VisionSet.m_assetArray[uVar6].m_header = XStack_20;
+      uVar4 = s_CG_VisionSet.m_assetMap.buckets[hash & 0x3ff].headNodeIndex;
+      s_CG_VisionSet.m_assetMap.buckets[hash & 0x3ff].headNodeIndex = uVar3;
+      uVar5 = (ulonglong)uVar3;
+      s_CG_VisionSet.m_assetNodes[uVar5].m_nextAssetIndex = uVar4;
+      *(ulonglong *)(s_CG_VisionSet.m_assetArray + uVar5) = CONCAT71(uStack_27,local_28);
+      s_CG_VisionSet.m_assetArray[uVar5].m_header = XStack_20;
     }
   }
   return uVar3;
@@ -624,13 +624,13 @@ uchar __cdecl CG_VisionSet_LoadAssetIndex(VisionSetAssetType param_1,char *param
 
 bool __cdecl
 CG_VisionSet_AssetBlendSet_Load
-          (CG_VisionSet_AssetBlendSet *param_1,VisionSetAssetType param_2,char *param_3,
-          char *param_4,char *param_5)
+          (CG_VisionSet_AssetBlendSet *outAssetBlendSet,VisionSetAssetType assetType,char *assetName
+          ,char *visionsetName,char *fieldName)
 
 {
   uchar uVar1;
   
-  if (param_3 == (char *)0x0) {
+  if (assetName == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",0x112
                        ,ASSERT_TYPE_ASSERT,"(assetName)","%s");
@@ -640,14 +640,14 @@ CG_VisionSet_AssetBlendSet_Load
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",0x113
                        ,ASSERT_TYPE_ASSERT,"(s_CG_VisionSet.m_wasReset)","%s");
   }
-  uVar1 = CG_VisionSet_LoadAssetIndex(param_2,param_3);
+  uVar1 = CG_VisionSet_LoadAssetIndex(assetType,assetName);
   if (uVar1 != 0xff) {
-    param_1->m_assets[0].m_assetIndex = uVar1;
-    param_1->m_assets[0].m_weight = 0xff;
-    param_1->m_assets[1].m_weight = '\0';
+    outAssetBlendSet->m_assets[0].m_assetIndex = uVar1;
+    outAssetBlendSet->m_assets[0].m_weight = 0xff;
+    outAssetBlendSet->m_assets[1].m_weight = '\0';
   }
   else {
-    Dvar_DevGetUnobfuscatedName(param_5);
+    Dvar_DevGetUnobfuscatedName(fieldName);
     Com_PrintError(1,"Vision file \'%s\' references missing \'%s\' asset: %s\n");
   }
   return uVar1 != 0xff;
@@ -682,7 +682,7 @@ CG_VisionSet_AssetBlendSet_Load
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CG_VisionSetApplyTokenToField(uint param_1,char *param_2,visionSetVars_t *param_3)
+bool __cdecl CG_VisionSetApplyTokenToField(uint fieldNum,char *token,visionSetVars_t *settings)
 
 {
   float fVar1;
@@ -691,95 +691,96 @@ bool __cdecl CG_VisionSetApplyTokenToField(uint param_1,char *param_2,visionSetV
   uint uVar4;
   int iVar5;
   cg_t *pcVar6;
-  VisionSetAssetType VVar7;
-  CG_VisionSet_AssetBlendSet *pCVar8;
+  VisionSetAssetType assetType;
+  CG_VisionSet_AssetBlendSet *outAssetBlendSet;
   int iStack_a8;
   float fStack_a4;
   float fStack_a0;
   float fStack_9c;
   float fStack_98;
   
-  if (0xda < param_1) {
+  if (0xda < fieldNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",0x13e
                        ,ASSERT_TYPE_ASSERT,
                        "( fieldNum ) <= ( ( sizeof( *array_counter( visionDefFields ) ) + 0 ) )",
                        "fieldNum not in [0, ARRAY_COUNT( visionDefFields )]\n\t%u not in [0, %u]");
   }
-  if (param_2 == (char *)0x0) {
+  if (token == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",0x13f
                        ,ASSERT_TYPE_ASSERT,"(token)","%s");
   }
-  if (param_3 == (visionSetVars_t *)0x0) {
+  if (settings == (visionSetVars_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",0x140
                        ,ASSERT_TYPE_ASSERT,"(settings)","%s");
   }
-  pCVar8 = (CG_VisionSet_AssetBlendSet *)(&param_3->field_0x0 + visionDefFields[param_1].offset);
+  outAssetBlendSet =
+       (CG_VisionSet_AssetBlendSet *)(&settings->field_0x0 + visionDefFields[fieldNum].offset);
   bitarray_base<bitarray<224>_>::resetBit
-            ((bitarray_base<bitarray<224>_> *)&param_3->field_0x478,param_1);
-  switch(visionDefFields[param_1].fieldType) {
+            ((bitarray_base<bitarray<224>_> *)&settings->field_0x478,fieldNum);
+  switch(visionDefFields[fieldNum].fieldType) {
   case FTYPE_BOOL:
-    uVar4 = sscanf(param_2,"%i");
+    uVar4 = sscanf(token,"%i");
     if (1 < uVar4) {
-      Dvar_DevGetUnobfuscatedName(visionDefFields[param_1].name);
+      Dvar_DevGetUnobfuscatedName(visionDefFields[fieldNum].name);
       Com_PrintError(1,"Vision file %s has value for %s of %d outside of the range [%d, %d]\n");
-      uVar4 = (uint)visionDefFields[param_1].def.enabled;
+      uVar4 = (uint)visionDefFields[fieldNum].def.enabled;
     }
     if (uVar4 != 1) goto LAB_141dc00e3;
-    pCVar8->m_assets[0].m_assetIndex = iStack_a8 != 0;
+    outAssetBlendSet->m_assets[0].m_assetIndex = iStack_a8 != 0;
     goto LAB_141dc0113;
   case FTYPE_FLOAT:
-    iVar5 = sscanf(param_2,"%f");
+    iVar5 = sscanf(token,"%f");
     if (iVar5 == 1) {
-      if ((fStack_a4 < visionDefFields[param_1].min.value) ||
-         (visionDefFields[param_1].max.value < fStack_a4)) {
-        Dvar_DevGetUnobfuscatedName(visionDefFields[param_1].name);
+      if ((fStack_a4 < visionDefFields[fieldNum].min.value) ||
+         (visionDefFields[fieldNum].max.value < fStack_a4)) {
+        Dvar_DevGetUnobfuscatedName(visionDefFields[fieldNum].name);
         Com_PrintError(1,"Vision file %s has value for %s of %f outside of the range [%f, %f]\n");
-        fStack_a4 = visionDefFields[param_1].def.value;
+        fStack_a4 = visionDefFields[fieldNum].def.value;
       }
-      *(float *)pCVar8->m_assets = fStack_a4;
+      *(float *)outAssetBlendSet->m_assets = fStack_a4;
       goto LAB_141dc0113;
     }
     goto LAB_141dc00e3;
   case FTYPE_VEC3:
-    iVar5 = sscanf(param_2,"%f %f %f");
+    iVar5 = sscanf(token,"%f %f %f");
     if (iVar5 == 3) {
-      fVar1 = visionDefFields[param_1].min.value;
-      if ((((fStack_a0 < fVar1) || (fVar2 = visionDefFields[param_1].max.value, fVar2 < fStack_a0))
+      fVar1 = visionDefFields[fieldNum].min.value;
+      if ((((fStack_a0 < fVar1) || (fVar2 = visionDefFields[fieldNum].max.value, fVar2 < fStack_a0))
           || ((fStack_9c < fVar1 || ((fVar2 < fStack_9c || (fStack_98 < fVar1)))))) ||
          (fVar2 < fStack_98)) {
-        Dvar_DevGetUnobfuscatedName(visionDefFields[param_1].name);
+        Dvar_DevGetUnobfuscatedName(visionDefFields[fieldNum].name);
         Com_PrintError(1,
                        "Vision file %s has value for %s of { %f, %f, %f } outside of the range [%f, %f]\n"
                       );
-        fStack_a0 = visionDefFields[param_1].def.value;
-        fStack_9c = *(float *)((longlong)&visionDefFields[param_1].def + 4);
-        fStack_98 = *(float *)((longlong)&visionDefFields[param_1].def + 8);
+        fStack_a0 = visionDefFields[fieldNum].def.value;
+        fStack_9c = *(float *)((longlong)&visionDefFields[fieldNum].def + 4);
+        fStack_98 = *(float *)((longlong)&visionDefFields[fieldNum].def + 8);
       }
-      *(float *)pCVar8->m_assets = fStack_a0;
-      *(float *)(pCVar8->m_assets + 2) = fStack_9c;
-      *(float *)(pCVar8->m_assets + 4) = fStack_98;
+      *(float *)outAssetBlendSet->m_assets = fStack_a0;
+      *(float *)(outAssetBlendSet->m_assets + 2) = fStack_9c;
+      *(float *)(outAssetBlendSet->m_assets + 4) = fStack_98;
       goto LAB_141dc0113;
     }
     goto LAB_141dc00e3;
   case FTYPE_IMAGESET:
-    VVar7 = VISION_SET_ASSET_TYPE_IMAGE;
+    assetType = VISION_SET_ASSET_TYPE_IMAGE;
     break;
   case FTYPE_CLUTSET:
-    VVar7 = VISION_SET_ASSET_TYPE_GRADING_CLUT;
+    assetType = VISION_SET_ASSET_TYPE_GRADING_CLUT;
     break;
   case FTYPE_FOGSPLINESET:
     pcVar6 = CG_GetLocalClientGlobals(LOCAL_CLIENT_0);
-    if (((pcVar6 == (cg_t *)0x0) || (param_3 != (pcVar6->cvsData).archived.visionLeaves + 1)) ||
-       (bVar3 = R_FogSplineLive_ProcessToken(param_2), !bVar3)) {
-      param_2 = &param_3->field_0x438;
-      VVar7 = VISION_SET_ASSET_TYPE_FOG_SPLINE;
+    if (((pcVar6 == (cg_t *)0x0) || (settings != (pcVar6->cvsData).archived.visionLeaves + 1)) ||
+       (bVar3 = R_FogSplineLive_ProcessToken(token), !bVar3)) {
+      token = &settings->field_0x438;
+      assetType = VISION_SET_ASSET_TYPE_FOG_SPLINE;
     }
     else {
-      VVar7 = VISION_SET_ASSET_TYPE_FOG_SPLINE;
-      param_2 = "";
+      assetType = VISION_SET_ASSET_TYPE_FOG_SPLINE;
+      token = "";
     }
     break;
   default:
@@ -788,11 +789,12 @@ bool __cdecl CG_VisionSetApplyTokenToField(uint param_1,char *param_2,visionSetV
                        ,ASSERT_TYPE_ASSERT,"","Unsupported token type");
   }
   bVar3 = CG_VisionSet_AssetBlendSet_Load
-                    (pCVar8,VVar7,param_2,&param_3->field_0x438,visionDefFields[param_1].name);
+                    (outAssetBlendSet,assetType,token,&settings->field_0x438,
+                     visionDefFields[fieldNum].name);
   if (bVar3) {
 LAB_141dc0113:
     bitarray_base<bitarray<224>_>::setBit
-              ((bitarray_base<bitarray<224>_> *)&param_3->field_0x478,param_1);
+              ((bitarray_base<bitarray<224>_> *)&settings->field_0x478,fieldNum);
     bVar3 = true;
   }
   else {
@@ -805,53 +807,53 @@ LAB_141dc00e3:
 
 // 141DBDAD0  truncate_store<unsigned_char,unsigned_int>  (<external>/workspace/iw8/shared/codware/core/core_assert.h:404)
 
-void __cdecl truncate_store<unsigned_char,unsigned_int>(uchar *param_1,uint param_2)
+void __cdecl truncate_store<unsigned_char,unsigned_int>(uchar *outValue,uint inValue)
 
 {
-  if (0xff < param_2) {
+  if (0xff < inValue) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x181,
                        ASSERT_TYPE_ASSERT,"","%s (SmallType) %s 0x%jx == (BigType) %s 0x%jx");
   }
-  *param_1 = (uchar)param_2;
+  *outValue = (uchar)inValue;
   return;
 }
 
 
 // 141DBDD60  CG_VisionSetApplyDefaultToField  (cgame/cg_visionsets_common.cpp:425)
 
-bool __cdecl CG_VisionSetApplyDefaultToField(uint param_1,visionSetVars_t *param_2)
+bool __cdecl CG_VisionSetApplyDefaultToField(uint fieldNum,visionSetVars_t *settings)
 
 {
   VisionFieldType VVar1;
   float *pfVar2;
   
-  if (0xda < param_1) {
+  if (0xda < fieldNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",0x1b0
                        ,ASSERT_TYPE_ASSERT,
                        "( fieldNum ) <= ( ( sizeof( *array_counter( visionDefFields ) ) + 0 ) )",
                        "fieldNum not in [0, ARRAY_COUNT( visionDefFields )]\n\t%u not in [0, %u]");
   }
-  if (param_2 == (visionSetVars_t *)0x0) {
+  if (settings == (visionSetVars_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",0x1b1
                        ,ASSERT_TYPE_ASSERT,"(settings)","%s");
   }
-  pfVar2 = (float *)(&param_2->field_0x0 + visionDefFields[param_1].offset);
+  pfVar2 = (float *)(&settings->field_0x0 + visionDefFields[fieldNum].offset);
   bitarray_base<bitarray<224>_>::resetBit
-            ((bitarray_base<bitarray<224>_> *)&param_2->field_0x478,param_1);
-  VVar1 = visionDefFields[param_1].fieldType;
+            ((bitarray_base<bitarray<224>_> *)&settings->field_0x478,fieldNum);
+  VVar1 = visionDefFields[fieldNum].fieldType;
   if (VVar1 == FTYPE_BOOL) {
-    *(bool *)pfVar2 = visionDefFields[param_1].def.enabled;
+    *(bool *)pfVar2 = visionDefFields[fieldNum].def.enabled;
   }
   else if (VVar1 == FTYPE_FLOAT) {
-    *pfVar2 = visionDefFields[param_1].def.value;
+    *pfVar2 = visionDefFields[fieldNum].def.value;
   }
   else if (VVar1 == FTYPE_VEC3) {
-    *pfVar2 = visionDefFields[param_1].def.value;
-    pfVar2[1] = *(float *)((longlong)&visionDefFields[param_1].def + 4);
-    pfVar2[2] = *(float *)((longlong)&visionDefFields[param_1].def + 8);
+    *pfVar2 = visionDefFields[fieldNum].def.value;
+    pfVar2[1] = *(float *)((longlong)&visionDefFields[fieldNum].def + 4);
+    pfVar2[2] = *(float *)((longlong)&visionDefFields[fieldNum].def + 8);
   }
   else {
     if (2 < VVar1 - FTYPE_IMAGESET) {
@@ -863,7 +865,7 @@ bool __cdecl CG_VisionSetApplyDefaultToField(uint param_1,visionSetVars_t *param
     *(undefined1 *)((longlong)pfVar2 + 3) = 0;
   }
   bitarray_base<bitarray<224>_>::setBit
-            ((bitarray_base<bitarray<224>_> *)&param_2->field_0x478,param_1);
+            ((bitarray_base<bitarray<224>_> *)&settings->field_0x478,fieldNum);
   return true;
 }
 
@@ -902,7 +904,7 @@ bool __cdecl CG_VisionSetApplyDefaultToField(uint param_1,visionSetVars_t *param
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 bool __cdecl
-CG_VisionSetLoadVisionSettingsFromBuffer(char *param_1,char *param_2,visionSetVars_t *param_3)
+CG_VisionSetLoadVisionSettingsFromBuffer(char *buffer,char *filename,visionSetVars_t *settings)
 
 {
   char cVar1;
@@ -928,10 +930,10 @@ CG_VisionSetLoadVisionSettingsFromBuffer(char *param_1,char *param_2,visionSetVa
   ulonglong uVar12;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_168;
-  local_138 = param_1;
-  local_130 = param_3;
-  iVar5 = I_stricmp(param_2,"Rembrandt");
-  if (param_3 == (visionSetVars_t *)0x0) {
+  local_138 = buffer;
+  local_130 = settings;
+  iVar5 = I_stricmp(filename,"Rembrandt");
+  if (settings == (visionSetVars_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",0x1e4
                        ,ASSERT_TYPE_ASSERT,"(settings)","%s");
@@ -941,14 +943,14 @@ CG_VisionSetLoadVisionSettingsFromBuffer(char *param_1,char *param_2,visionSetVa
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",0x1e6
                        ,ASSERT_TYPE_ASSERT,"(s_CG_VisionSet.m_wasReset)","%s");
   }
-  *(uint *)&param_3->field_0x124 = s_CG_VisionSet.m_resetCounter;
+  *(uint *)&settings->field_0x124 = s_CG_VisionSet.m_resetCounter;
   memset(local_128,0,0xda);
-  Core_strcpy(&param_3->field_0x438,0x40,param_2);
-  *(undefined8 *)&param_3->field_0x478 = 0;
-  *(undefined8 *)&param_3->field_0x480 = 0;
-  *(undefined8 *)&param_3->field_0x488 = 0;
-  *(undefined4 *)&param_3->field_0x490 = 0;
-  Com_BeginParseSession(param_2);
+  Core_strcpy(&settings->field_0x438,0x40,filename);
+  *(undefined8 *)&settings->field_0x478 = 0;
+  *(undefined8 *)&settings->field_0x480 = 0;
+  *(undefined8 *)&settings->field_0x488 = 0;
+  *(undefined4 *)&settings->field_0x490 = 0;
+  Com_BeginParseSession(filename);
   pcVar6 = Com_Parse(&local_138);
   cVar1 = *pcVar6;
   do {
@@ -1096,7 +1098,7 @@ LAB_141dc0cec:
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-bool __cdecl CG_VisionSetLoadVisionFile(char *param_1,visionSetVars_t *param_2)
+bool __cdecl CG_VisionSetLoadVisionFile(char *name,visionSetVars_t *resultSettings)
 
 {
   char *pcVar1;
@@ -1112,18 +1114,18 @@ bool __cdecl CG_VisionSetLoadVisionFile(char *param_1,visionSetVars_t *param_2)
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_c8;
   Mem_LargeLocal::Mem_LargeLocal(&local_90,0x18000,"max_raw_buf buf");
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",0x22d
                        ,ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (param_2 == (visionSetVars_t *)0x0) {
+  if (resultSettings == (visionSetVars_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",0x22e
                        ,ASSERT_TYPE_ASSERT,"(resultSettings)","%s");
   }
-  pcVar4 = &param_2->field_0x438;
-  if (param_1 == (char *)0x0) {
+  pcVar4 = &resultSettings->field_0x438;
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
@@ -1133,7 +1135,7 @@ bool __cdecl CG_VisionSetLoadVisionFile(char *param_1,visionSetVars_t *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  lVar6 = (longlong)param_1 - (longlong)pcVar4;
+  lVar6 = (longlong)name - (longlong)pcVar4;
   lVar5 = 0x7fffffff;
   do {
     pcVar1 = pcVar4 + lVar6;
@@ -1154,7 +1156,7 @@ bool __cdecl CG_VisionSetLoadVisionFile(char *param_1,visionSetVars_t *param_2)
         }
       }
       Profile_Begin(0x8d);
-      bVar3 = CG_VisionSetLoadVisionSettingsFromBuffer(pcVar4,param_1,param_2);
+      bVar3 = CG_VisionSetLoadVisionSettingsFromBuffer(pcVar4,name,resultSettings);
       Profile_EndInternal((double *)0x0);
       goto LAB_141dc07c0;
     }
@@ -1169,25 +1171,25 @@ LAB_141dc07c0:
 
 // 141DC04C0  CG_VisionSetGetVisionSet  (cgame/cg_visionsets_common.cpp:576)
 
-bool __cdecl CG_VisionSetGetVisionSet(char *param_1,visionSetVars_t *param_2)
+bool __cdecl CG_VisionSetGetVisionSet(char *name,visionSetVars_t *resultSettings)
 
 {
   bool bVar1;
   
-  if (param_1 == (char *)0x0) {
+  if (name == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",0x241
                        ,ASSERT_TYPE_ASSERT,"(name)","%s");
   }
-  if (*param_1 == '\0') {
+  if (*name == '\0') {
     return false;
   }
-  if (param_2 == (visionSetVars_t *)0x0) {
+  if (resultSettings == (visionSetVars_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",0x245
                        ,ASSERT_TYPE_ASSERT,"(resultSettings)","%s");
   }
-  bVar1 = CG_VisionSetLoadVisionFile(param_1,param_2);
+  bVar1 = CG_VisionSetLoadVisionFile(name,resultSettings);
   return bVar1;
 }
 
@@ -1223,7 +1225,8 @@ bool __cdecl CG_VisionSetGetVisionSet(char *param_1,visionSetVars_t *param_2)
 
 void __cdecl
 CG_VisionSet_GetColorGradingClutSet
-          (GfxColorGradingClutSet *param_1,CG_VisionSet_AssetBlendSet *param_2)
+          (GfxColorGradingClutSet *outColorGradingClutSet,
+          CG_VisionSet_AssetBlendSet *visionsetAssetBlendSet)
 
 {
   byte bVar1;
@@ -1248,9 +1251,9 @@ CG_VisionSet_GetColorGradingClutSet
   uVar10 = uVar6;
   do {
     uVar9 = (uint)uVar10;
-    bVar1 = param_2->m_assets[uVar6].m_weight;
+    bVar1 = visionsetAssetBlendSet->m_assets[uVar6].m_weight;
     if (bVar1 == 0) break;
-    bVar2 = param_2->m_assets[uVar6].m_assetIndex;
+    bVar2 = visionsetAssetBlendSet->m_assets[uVar6].m_assetIndex;
     bVar3 = false;
     uVar9 = uVar9 + bVar1;
     uVar10 = (ulonglong)uVar9;
@@ -1264,9 +1267,9 @@ CG_VisionSet_GetColorGradingClutSet
       }
       if (s_CG_VisionSet.m_assetArray[bVar2].m_type == VISION_SET_ASSET_TYPE_GRADING_CLUT) {
         bVar3 = true;
-        *(XAssetHeader *)(param_1->m_clutArray + uVar7) =
+        *(XAssetHeader *)(outColorGradingClutSet->m_clutArray + uVar7) =
              s_CG_VisionSet.m_assetArray[bVar2].m_header;
-        param_1->m_weights[uVar7] = bVar1;
+        outColorGradingClutSet->m_weights[uVar7] = bVar1;
         uVar7 = (ulonglong)((uint)uVar7 + 1);
       }
     }
@@ -1278,9 +1281,9 @@ CG_VisionSet_GetColorGradingClutSet
     }
     uVar8 = uVar4;
   } while (uVar5 != 9);
-  truncate_store<unsigned_char,unsigned_int>(&param_1->m_clutCount,(uint)uVar7);
+  truncate_store<unsigned_char,unsigned_int>(&outColorGradingClutSet->m_clutCount,(uint)uVar7);
   if ((uint)uVar7 == 0) {
-    param_1->m_identityWeight = 0xff;
+    outColorGradingClutSet->m_identityWeight = 0xff;
     return;
   }
   if (uVar9 != 0xff) {
@@ -1288,7 +1291,7 @@ CG_VisionSet_GetColorGradingClutSet
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",0x278
                        ,ASSERT_TYPE_ASSERT,"(weightTotal == VISIONSET_ASSET_WEIGHT_ONE)","%s");
   }
-  param_1->m_identityWeight = uVar8;
+  outColorGradingClutSet->m_identityWeight = uVar8;
   return;
 }
 
@@ -1335,7 +1338,7 @@ CG_VisionSet_GetColorGradingClutSet
 
 void __cdecl
 CG_VisionSetApplyToRefdef_InternalFogSpline
-          (refdef_t *param_1,visionSetVarsBase_t *param_2,float *param_3)
+          (refdef_t *refDef,visionSetVarsBase_t *set,float *density)
 
 {
   byte bVar1;
@@ -1356,16 +1359,16 @@ CG_VisionSetApplyToRefdef_InternalFogSpline
   float fVar16;
   float fVar17;
   
-  pcVar7 = CG_GetLocalClientGlobals(param_1->localClientNum);
+  pcVar7 = CG_GetLocalClientGlobals(refDef->localClientNum);
   if ((pcVar7 != (cg_t *)0x0) &&
      ((pcVar7->cvsData).archived.visionBlends[0].lerpInfo.type == VISIONSETBLENDTYPE_OFF)) {
-    (param_1->fog).fogSplineBlendEntry[0].weight = 0xff;
-    (param_1->fog).fogSplineBlendEntry[0].data.fogStartDist = param_2->fogStartDist;
-    (param_1->fog).fogSplineBlendEntry[0].data.fogHalfPlaneDistance = param_2->fogHalfPlaneDistance;
-    (param_1->fog).fogSplineBlendEntry[0].data.fogMaxDistance = param_2->fogMaxDistance;
+    (refDef->fog).fogSplineBlendEntry[0].weight = 0xff;
+    (refDef->fog).fogSplineBlendEntry[0].data.fogStartDist = set->fogStartDist;
+    (refDef->fog).fogSplineBlendEntry[0].data.fogHalfPlaneDistance = set->fogHalfPlaneDistance;
+    (refDef->fog).fogSplineBlendEntry[0].data.fogMaxDistance = set->fogMaxDistance;
     pGVar8 = R_FogSplineLive_GetImage();
-    (param_1->fog).fogSplineBlendEntry[0].image = pGVar8;
-    (param_1->fog).fogSplineBlendCount = '\x01';
+    (refDef->fog).fogSplineBlendEntry[0].image = pGVar8;
+    (refDef->fog).fogSplineBlendCount = '\x01';
     return;
   }
   if (s_CG_VisionSet.m_wasReset == false) {
@@ -1380,9 +1383,9 @@ CG_VisionSetApplyToRefdef_InternalFogSpline
   fVar17 = 0.0;
   uVar10 = 0;
   do {
-    bVar1 = (param_2->fogSpline).m_assets[uVar10].m_weight;
+    bVar1 = (set->fogSpline).m_assets[uVar10].m_weight;
     if (bVar1 == 0) break;
-    bVar2 = (param_2->fogSpline).m_assets[uVar10].m_assetIndex;
+    bVar2 = (set->fogSpline).m_assets[uVar10].m_assetIndex;
     if (7 < (uint)uVar10) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",
@@ -1390,29 +1393,29 @@ CG_VisionSetApplyToRefdef_InternalFogSpline
                          "(fogSplineBlendCount < ( sizeof( *array_counter( refDef->fog.fogSplineBlendEntry ) ) + 0 ))"
                          ,"%s");
     }
-    (param_1->fog).fogSplineBlendEntry[uVar10].weight = bVar1;
+    (refDef->fog).fogSplineBlendEntry[uVar10].weight = bVar1;
     if (s_CG_VisionSet.m_assetArray[bVar2].m_type == VISION_SET_ASSET_TYPE_FOG_SPLINE) {
       pPVar3 = s_CG_VisionSet.m_assetArray[bVar2].m_header.physicsSFXEventAsset;
       uVar6 = *(undefined4 *)&(pPVar3->rules).field_0x4;
-      pGVar5 = (param_1->fog).fogSplineBlendEntry + uVar10;
+      pGVar5 = (refDef->fog).fogSplineBlendEntry + uVar10;
       (pGVar5->data).fogStartDist = (float)(pPVar3->rules).numrules;
       (pGVar5->data).fogHalfPlaneDistance = (float)uVar6;
-      (param_1->fog).fogSplineBlendEntry[uVar10].data.fogMaxDistance =
+      (refDef->fog).fogSplineBlendEntry[uVar10].data.fogMaxDistance =
            *(float *)&(pPVar3->rules).rules;
-      fVar11 = (param_1->fog).fogSplineBlendEntry[uVar10].data.fogStartDist;
-      fVar12 = (param_1->fog).fogSplineBlendEntry[uVar10].data.fogHalfPlaneDistance;
-      fVar13 = (param_1->fog).fogSplineBlendEntry[uVar10].data.fogMaxDistance;
-      (param_1->fog).fogSplineBlendEntry[uVar10].image =
+      fVar11 = (refDef->fog).fogSplineBlendEntry[uVar10].data.fogStartDist;
+      fVar12 = (refDef->fog).fogSplineBlendEntry[uVar10].data.fogHalfPlaneDistance;
+      fVar13 = (refDef->fog).fogSplineBlendEntry[uVar10].data.fogMaxDistance;
+      (refDef->fog).fogSplineBlendEntry[uVar10].image =
            (GfxImage *)(s_CG_VisionSet.m_assetArray[bVar2].m_header.physicsAsset)->havokData;
     }
     else {
-      fVar11 = param_2->fogStartDist;
-      (param_1->fog).fogSplineBlendEntry[uVar10].data.fogStartDist = fVar11;
-      fVar12 = param_2->fogHalfPlaneDistance;
-      (param_1->fog).fogSplineBlendEntry[uVar10].data.fogHalfPlaneDistance = fVar12;
-      fVar13 = param_2->fogMaxDistance;
-      (param_1->fog).fogSplineBlendEntry[uVar10].data.fogMaxDistance = fVar13;
-      (param_1->fog).fogSplineBlendEntry[uVar10].image = rgp.zero1DImage;
+      fVar11 = set->fogStartDist;
+      (refDef->fog).fogSplineBlendEntry[uVar10].data.fogStartDist = fVar11;
+      fVar12 = set->fogHalfPlaneDistance;
+      (refDef->fog).fogSplineBlendEntry[uVar10].data.fogHalfPlaneDistance = fVar12;
+      fVar13 = set->fogMaxDistance;
+      (refDef->fog).fogSplineBlendEntry[uVar10].data.fogMaxDistance = fVar13;
+      (refDef->fog).fogSplineBlendEntry[uVar10].image = rgp.zero1DImage;
     }
     uVar9 = (uint)uVar10 + 1;
     uVar10 = (ulonglong)uVar9;
@@ -1421,13 +1424,13 @@ CG_VisionSetApplyToRefdef_InternalFogSpline
     fVar17 = fVar17 + fVar13 * fVar4;
     fVar15 = fVar15 + fVar12 * fVar4;
   } while (uVar9 != 9);
-  (param_1->fog).startDist = fVar16;
-  (param_1->fog).maxDistance = fVar17;
+  (refDef->fog).startDist = fVar16;
+  (refDef->fog).maxDistance = fVar17;
   if (fVar15 != 0.0) {
     auVar14 = vmaxss_avx(ZEXT416((uint)(0.6931472 / fVar15)),auVar14);
   }
-  *param_3 = auVar14._0_4_;
-  truncate_store<unsigned_char,unsigned_int>(&(param_1->fog).fogSplineBlendCount,(uint)uVar10);
+  *density = auVar14._0_4_;
+  truncate_store<unsigned_char,unsigned_int>(&(refDef->fog).fogSplineBlendCount,(uint)uVar10);
   return;
 }
 
@@ -1438,7 +1441,7 @@ CG_VisionSetApplyToRefdef_InternalFogSpline
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_VisionSetApplyToRefdef_InternalFog(refdef_t *param_1,visionSetVarsBase_t *param_2)
+void __cdecl CG_VisionSetApplyToRefdef_InternalFog(refdef_t *refDef,visionSetVarsBase_t *set)
 
 {
   bool bVar1;
@@ -1461,144 +1464,144 @@ void __cdecl CG_VisionSetApplyToRefdef_InternalFog(refdef_t *param_1,visionSetVa
   float local_b8 [40];
   undefined1 auVar17 [64];
   
-  fVar5 = powf(2.0,param_2->fogInscatteringEv - 2.84);
+  fVar5 = powf(2.0,set->fogInscatteringEv - 2.84);
   fVar5 = fVar5 * 0.001;
   fVar7 = 0.6931472;
   auVar16._0_12_ = ZEXT812(0);
   auVar16._12_4_ = 0;
   auVar17 = ZEXT1664(auVar16);
-  if (param_2->fogHalfPlaneDistance == 0.0) {
+  if (set->fogHalfPlaneDistance == 0.0) {
     local_b8[0] = 0.0;
   }
   else {
-    auVar16 = vmaxss_avx(ZEXT416((uint)(0.6931472 / param_2->fogHalfPlaneDistance)),auVar16);
+    auVar16 = vmaxss_avx(ZEXT416((uint)(0.6931472 / set->fogHalfPlaneDistance)),auVar16);
     local_b8[0] = auVar16._0_4_;
   }
-  (param_1->fog).startDist = param_2->fogStartDist;
-  (param_1->fog).skyDistance = param_2->fogSkyDistance;
-  (param_1->fog).maxDistance = param_2->fogMaxDistance;
-  CG_VisionSetApplyToRefdef_InternalFogSpline(param_1,param_2,local_b8);
-  (param_1->fog).rayleighCoeffs.v[0] = (param_2->fogRayleighAlbedo).v[0];
-  (param_1->fog).rayleighCoeffs.v[1] = (param_2->fogRayleighAlbedo).v[1];
-  (param_1->fog).rayleighCoeffs.v[2] = (param_2->fogRayleighAlbedo).v[2];
-  GammaToLinearColor_Srgb(&(param_1->fog).rayleighCoeffs);
+  (refDef->fog).startDist = set->fogStartDist;
+  (refDef->fog).skyDistance = set->fogSkyDistance;
+  (refDef->fog).maxDistance = set->fogMaxDistance;
+  CG_VisionSetApplyToRefdef_InternalFogSpline(refDef,set,local_b8);
+  (refDef->fog).rayleighCoeffs.v[0] = (set->fogRayleighAlbedo).v[0];
+  (refDef->fog).rayleighCoeffs.v[1] = (set->fogRayleighAlbedo).v[1];
+  (refDef->fog).rayleighCoeffs.v[2] = (set->fogRayleighAlbedo).v[2];
+  GammaToLinearColor_Srgb(&(refDef->fog).rayleighCoeffs);
   auVar18 = ZEXT464(0x3f800000);
-  fVar8 = (1.0 - param_2->fogMieBlendStrength) * local_b8[0];
-  (param_1->fog).rayleighCoeffs.v[0] = fVar8 * (param_1->fog).rayleighCoeffs.v[0];
-  (param_1->fog).rayleighCoeffs.v[1] = fVar8 * (param_1->fog).rayleighCoeffs.v[1];
-  (param_1->fog).rayleighCoeffs.v[2] = fVar8 * (param_1->fog).rayleighCoeffs.v[2];
-  (param_1->fog).mieCoeffs.v[0] = (param_2->fogMieAlbedo).v[0];
-  (param_1->fog).mieCoeffs.v[1] = (param_2->fogMieAlbedo).v[1];
-  (param_1->fog).mieCoeffs.v[2] = (param_2->fogMieAlbedo).v[2];
+  fVar8 = (1.0 - set->fogMieBlendStrength) * local_b8[0];
+  (refDef->fog).rayleighCoeffs.v[0] = fVar8 * (refDef->fog).rayleighCoeffs.v[0];
+  (refDef->fog).rayleighCoeffs.v[1] = fVar8 * (refDef->fog).rayleighCoeffs.v[1];
+  (refDef->fog).rayleighCoeffs.v[2] = fVar8 * (refDef->fog).rayleighCoeffs.v[2];
+  (refDef->fog).mieCoeffs.v[0] = (set->fogMieAlbedo).v[0];
+  (refDef->fog).mieCoeffs.v[1] = (set->fogMieAlbedo).v[1];
+  (refDef->fog).mieCoeffs.v[2] = (set->fogMieAlbedo).v[2];
   fVar13 = local_b8[0];
-  GammaToLinearColor_Srgb(&(param_1->fog).mieCoeffs);
-  fVar3 = fVar13 * param_2->fogMieBlendStrength;
-  fVar9 = fVar3 * (param_1->fog).mieCoeffs.v[0];
-  (param_1->fog).mieCoeffs.v[0] = fVar9;
-  fVar10 = fVar3 * (param_1->fog).mieCoeffs.v[1];
-  (param_1->fog).mieCoeffs.v[1] = fVar10;
-  fVar3 = fVar3 * (param_1->fog).mieCoeffs.v[2];
-  (param_1->fog).mieCoeffs.v[2] = fVar3;
-  fVar13 = param_2->fogExtinctionDesaturation * fVar13;
+  GammaToLinearColor_Srgb(&(refDef->fog).mieCoeffs);
+  fVar3 = fVar13 * set->fogMieBlendStrength;
+  fVar9 = fVar3 * (refDef->fog).mieCoeffs.v[0];
+  (refDef->fog).mieCoeffs.v[0] = fVar9;
+  fVar10 = fVar3 * (refDef->fog).mieCoeffs.v[1];
+  (refDef->fog).mieCoeffs.v[1] = fVar10;
+  fVar3 = fVar3 * (refDef->fog).mieCoeffs.v[2];
+  (refDef->fog).mieCoeffs.v[2] = fVar3;
+  fVar13 = set->fogExtinctionDesaturation * fVar13;
   fVar6 = auVar18._0_4_;
-  fVar4 = fVar6 - param_2->fogExtinctionDesaturation;
-  fVar8 = (param_1->fog).rayleighCoeffs.v[2];
+  fVar4 = fVar6 - set->fogExtinctionDesaturation;
+  fVar8 = (refDef->fog).rayleighCoeffs.v[2];
   fVar12 = 1.442695;
   auVar15 = SUB6416(ZEXT464(0x34000000),0);
-  auVar16 = vmaxss_avx(ZEXT416((uint)((fVar9 + (param_1->fog).rayleighCoeffs.v[0]) * fVar4 + fVar13)
+  auVar16 = vmaxss_avx(ZEXT416((uint)((fVar9 + (refDef->fog).rayleighCoeffs.v[0]) * fVar4 + fVar13))
+                       ,auVar15);
+  auVar11 = vmaxss_avx(ZEXT416((uint)((fVar10 + (refDef->fog).rayleighCoeffs.v[1]) * fVar4 + fVar13)
                               ),auVar15);
-  auVar11 = vmaxss_avx(ZEXT416((uint)((fVar10 + (param_1->fog).rayleighCoeffs.v[1]) * fVar4 + fVar13
-                                     )),auVar15);
   fVar9 = fVar5 / auVar16._0_4_;
-  (param_1->fog).rayleighCoeffs.v[0] = fVar9 * (param_1->fog).rayleighCoeffs.v[0];
+  (refDef->fog).rayleighCoeffs.v[0] = fVar9 * (refDef->fog).rayleighCoeffs.v[0];
   fVar10 = fVar5 / auVar11._0_4_;
-  (param_1->fog).rayleighCoeffs.v[1] = fVar10 * (param_1->fog).rayleighCoeffs.v[1];
+  (refDef->fog).rayleighCoeffs.v[1] = fVar10 * (refDef->fog).rayleighCoeffs.v[1];
   auVar2 = vmaxss_avx(ZEXT416((uint)((fVar3 + fVar8) * fVar4 + fVar13)),auVar15);
   fVar5 = fVar5 / auVar2._0_4_;
-  (param_1->fog).rayleighCoeffs.v[2] = fVar5 * (param_1->fog).rayleighCoeffs.v[2];
-  (param_1->fog).mieCoeffs.v[0] = fVar9 * (param_1->fog).mieCoeffs.v[0];
-  (param_1->fog).mieCoeffs.v[1] = fVar10 * (param_1->fog).mieCoeffs.v[1];
-  (param_1->fog).mieCoeffs.v[2] = fVar5 * (param_1->fog).mieCoeffs.v[2];
-  fVar5 = (param_1->fog).maxDistance * 1.442695;
-  (param_1->fog).maxOpticalDepth.v[0] = fVar5 * auVar16._0_4_;
-  (param_1->fog).maxOpticalDepth.v[1] = auVar11._0_4_ * fVar5;
+  (refDef->fog).rayleighCoeffs.v[2] = fVar5 * (refDef->fog).rayleighCoeffs.v[2];
+  (refDef->fog).mieCoeffs.v[0] = fVar9 * (refDef->fog).mieCoeffs.v[0];
+  (refDef->fog).mieCoeffs.v[1] = fVar10 * (refDef->fog).mieCoeffs.v[1];
+  (refDef->fog).mieCoeffs.v[2] = fVar5 * (refDef->fog).mieCoeffs.v[2];
+  fVar5 = (refDef->fog).maxDistance * 1.442695;
+  (refDef->fog).maxOpticalDepth.v[0] = fVar5 * auVar16._0_4_;
+  (refDef->fog).maxOpticalDepth.v[1] = auVar11._0_4_ * fVar5;
   fVar9 = 0.017453292;
   uVar14 = 0x80000000;
-  (param_1->fog).maxOpticalDepth.v[2] = auVar2._0_4_ * fVar5;
-  (param_1->fog).mieAnisotropy = param_2->fogMieAnisotropy;
-  fVar5 = (param_2->fogSunDir).v[0];
-  auVar11 = ZEXT416((uint)SQRT(fVar5 * fVar5 + (param_2->fogSunDir).v[1] * (param_2->fogSunDir).v[1]
-                               + (param_2->fogSunDir).v[2] * (param_2->fogSunDir).v[2]));
+  (refDef->fog).maxOpticalDepth.v[2] = auVar2._0_4_ * fVar5;
+  (refDef->fog).mieAnisotropy = set->fogMieAnisotropy;
+  fVar5 = (set->fogSunDir).v[0];
+  auVar11 = ZEXT416((uint)SQRT(fVar5 * fVar5 + (set->fogSunDir).v[1] * (set->fogSunDir).v[1] +
+                               (set->fogSunDir).v[2] * (set->fogSunDir).v[2]));
   auVar16 = vcmpss_avx(auVar11,ZEXT416(0x80000000),2);
   auVar16 = vblendvps_avx(auVar11,auVar18._0_16_,auVar16);
   fVar8 = fVar6 / auVar16._0_4_;
-  (param_1->fog).sunDir.v[0] = fVar5 * fVar8;
-  (param_1->fog).sunDir.v[1] = fVar8 * (param_2->fogSunDir).v[1];
-  (param_1->fog).sunDir.v[2] = fVar8 * (param_2->fogSunDir).v[2];
-  fVar5 = param_2->fogSkyMinAngle * 0.017453292;
-  auVar16 = vmaxss_avx(ZEXT416((uint)(param_2->fogSkyMaxAngle * 0.017453292 - fVar5)),auVar15);
+  (refDef->fog).sunDir.v[0] = fVar5 * fVar8;
+  (refDef->fog).sunDir.v[1] = fVar8 * (set->fogSunDir).v[1];
+  (refDef->fog).sunDir.v[2] = fVar8 * (set->fogSunDir).v[2];
+  fVar5 = set->fogSkyMinAngle * 0.017453292;
+  auVar16 = vmaxss_avx(ZEXT416((uint)(set->fogSkyMaxAngle * 0.017453292 - fVar5)),auVar15);
   fVar6 = fVar6 / auVar16._0_4_;
   fVar8 = fVar6 * -1.5707964;
-  (param_1->fog).skyFalloffScale = fVar8;
-  (param_1->fog).skyFalloffBias = -(fVar6 * fVar5 + fVar8);
-  (param_1->fog).heightFogBaseHeight = param_2->fogHeightFogBaseHeight;
+  (refDef->fog).skyFalloffScale = fVar8;
+  (refDef->fog).skyFalloffBias = -(fVar6 * fVar5 + fVar8);
+  (refDef->fog).heightFogBaseHeight = set->fogHeightFogBaseHeight;
   fVar5 = auVar17._0_4_;
-  if (param_2->fogHeightFogHalfPlaneDistance <= fVar5) {
+  if (set->fogHeightFogHalfPlaneDistance <= fVar5) {
     fVar8 = 0.0;
   }
   else {
-    fVar8 = fVar7 / param_2->fogHeightFogHalfPlaneDistance;
+    fVar8 = fVar7 / set->fogHeightFogHalfPlaneDistance;
   }
-  (param_1->fog).heightFogDenstiy = fVar8;
-  (param_1->fog).heightFogMaximumOffset = param_2->fogHeightFogMaximumOffset;
-  (param_1->fog).heightFogAdditionalFog = param_2->fogHeightFogAdditionalFog;
-  bVar1 = fVar5 < param_2->fogAtmosphericScattering;
-  (param_1->fog).useAtmosphericScattering = bVar1;
+  (refDef->fog).heightFogDenstiy = fVar8;
+  (refDef->fog).heightFogMaximumOffset = set->fogHeightFogMaximumOffset;
+  (refDef->fog).heightFogAdditionalFog = set->fogHeightFogAdditionalFog;
+  bVar1 = fVar5 < set->fogAtmosphericScattering;
+  (refDef->fog).useAtmosphericScattering = bVar1;
   if (!bVar1) {
-    (param_1->fog).rayleighCoeffs.v[0] = (param_2->fogColor).v[0];
-    (param_1->fog).rayleighCoeffs.v[1] = (param_2->fogColor).v[1];
-    (param_1->fog).rayleighCoeffs.v[2] = (param_2->fogColor).v[2];
-    GammaToLinearColor_Srgb(&(param_1->fog).rayleighCoeffs);
-    fVar5 = param_2->fogColorIntensity;
-    (param_1->fog).rayleighCoeffs.v[0] = fVar5 * (param_1->fog).rayleighCoeffs.v[0];
-    (param_1->fog).rayleighCoeffs.v[1] = fVar5 * (param_1->fog).rayleighCoeffs.v[1];
-    (param_1->fog).rayleighCoeffs.v[2] = fVar5 * (param_1->fog).rayleighCoeffs.v[2];
-    (param_1->fog).mieCoeffs.v[0] = (param_2->fogSunColor).v[0];
-    (param_1->fog).mieCoeffs.v[1] = (param_2->fogSunColor).v[1];
-    (param_1->fog).mieCoeffs.v[2] = (param_2->fogSunColor).v[2];
-    GammaToLinearColor_Srgb(&(param_1->fog).mieCoeffs);
-    fVar5 = param_2->fogSunColorIntensity;
-    (param_1->fog).mieCoeffs.v[0] = fVar5 * (param_1->fog).mieCoeffs.v[0];
-    (param_1->fog).mieCoeffs.v[1] = fVar5 * (param_1->fog).mieCoeffs.v[1];
-    (param_1->fog).mieCoeffs.v[2] = fVar5 * (param_1->fog).mieCoeffs.v[2];
-    (param_1->fog).maxDistance = param_2->fogMaxOpacity;
-    (param_1->fog).skyDistance = param_2->fogSkyIntensity * param_2->fogMaxOpacity;
-    if (param_2->fogDensity == auVar17._0_4_) {
+    (refDef->fog).rayleighCoeffs.v[0] = (set->fogColor).v[0];
+    (refDef->fog).rayleighCoeffs.v[1] = (set->fogColor).v[1];
+    (refDef->fog).rayleighCoeffs.v[2] = (set->fogColor).v[2];
+    GammaToLinearColor_Srgb(&(refDef->fog).rayleighCoeffs);
+    fVar5 = set->fogColorIntensity;
+    (refDef->fog).rayleighCoeffs.v[0] = fVar5 * (refDef->fog).rayleighCoeffs.v[0];
+    (refDef->fog).rayleighCoeffs.v[1] = fVar5 * (refDef->fog).rayleighCoeffs.v[1];
+    (refDef->fog).rayleighCoeffs.v[2] = fVar5 * (refDef->fog).rayleighCoeffs.v[2];
+    (refDef->fog).mieCoeffs.v[0] = (set->fogSunColor).v[0];
+    (refDef->fog).mieCoeffs.v[1] = (set->fogSunColor).v[1];
+    (refDef->fog).mieCoeffs.v[2] = (set->fogSunColor).v[2];
+    GammaToLinearColor_Srgb(&(refDef->fog).mieCoeffs);
+    fVar5 = set->fogSunColorIntensity;
+    (refDef->fog).mieCoeffs.v[0] = fVar5 * (refDef->fog).mieCoeffs.v[0];
+    (refDef->fog).mieCoeffs.v[1] = fVar5 * (refDef->fog).mieCoeffs.v[1];
+    (refDef->fog).mieCoeffs.v[2] = fVar5 * (refDef->fog).mieCoeffs.v[2];
+    (refDef->fog).maxDistance = set->fogMaxOpacity;
+    (refDef->fog).skyDistance = set->fogSkyIntensity * set->fogMaxOpacity;
+    if (set->fogDensity == auVar17._0_4_) {
       fVar5 = 0.0;
     }
     else {
-      auVar16 = vmaxss_avx(ZEXT416((uint)(fVar7 / param_2->fogDensity - 1e-05)),auVar17._0_16_);
+      auVar16 = vmaxss_avx(ZEXT416((uint)(fVar7 / set->fogDensity - 1e-05)),auVar17._0_16_);
       fVar5 = auVar16._0_4_ * fVar12;
     }
-    (param_1->fog).maxOpticalDepth.v[0] = fVar5;
-    if (param_2->fogSunDensity != auVar17._0_4_) {
-      auVar16 = vmaxss_avx(ZEXT416((uint)(fVar7 / param_2->fogSunDensity - 1e-05)),auVar17._0_16_);
+    (refDef->fog).maxOpticalDepth.v[0] = fVar5;
+    if (set->fogSunDensity != auVar17._0_4_) {
+      auVar16 = vmaxss_avx(ZEXT416((uint)(fVar7 / set->fogSunDensity - 1e-05)),auVar17._0_16_);
       auVar17 = ZEXT464((uint)(auVar16._0_4_ * fVar12));
     }
-    (param_1->fog).maxOpticalDepth.v[1] = auVar17._0_4_;
-    (param_1->fog).maxOpticalDepth.v[2] = 0.0;
-    (param_1->fog).heightFogDenstiy = 0.0;
-    (param_1->fog).mieAnisotropy = auVar18._0_4_ - param_2->fogMaxOpacity;
-    fVar5 = cosf(fVar9 * param_2->fogSunBeginFadeAngle);
-    fVar7 = cosf(fVar9 * param_2->fogSunEndFadeAngle);
+    (refDef->fog).maxOpticalDepth.v[1] = auVar17._0_4_;
+    (refDef->fog).maxOpticalDepth.v[2] = 0.0;
+    (refDef->fog).heightFogDenstiy = 0.0;
+    (refDef->fog).mieAnisotropy = auVar18._0_4_ - set->fogMaxOpacity;
+    fVar5 = cosf(fVar9 * set->fogSunBeginFadeAngle);
+    fVar7 = cosf(fVar9 * set->fogSunEndFadeAngle);
     if (fVar5 <= fVar7) {
       fVar5 = 100.0;
     }
     else {
       fVar5 = auVar18._0_4_ / (fVar5 - fVar7);
     }
-    (param_1->fog).sunFalloffBias = (float)((uint)(fVar5 * fVar7) ^ uVar14);
-    (param_1->fog).sunFalloffScale = fVar5;
+    (refDef->fog).sunFalloffBias = (float)((uint)(fVar5 * fVar7) ^ uVar14);
+    (refDef->fog).sunFalloffScale = fVar5;
   }
   return;
 }
@@ -1606,11 +1609,11 @@ void __cdecl CG_VisionSetApplyToRefdef_InternalFog(refdef_t *param_1,visionSetVa
 
 // 141DC1710  FastSinBetweenMinusPiAndPi  (universal/com_math.h:788)
 
-float __cdecl FastSinBetweenMinusPiAndPi(float param_1)
+float __cdecl FastSinBetweenMinusPiAndPi(float radians)
 
 {
-  if ((-3.1415927 <= param_1) && (param_1 <= 3.1415927)) {
-    return param_1 * 1.2732395 - ABS(param_1) * param_1 * 0.4052847;
+  if ((-3.1415927 <= radians) && (radians <= 3.1415927)) {
+    return radians * 1.2732395 - ABS(radians) * radians * 0.4052847;
   }
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\com_math.h",0x315,
@@ -1662,8 +1665,7 @@ float __cdecl FastSinBetweenMinusPiAndPi(float param_1)
 /* WARNING: Enum "PlayerFingerPoseSlot": Some values do not have unique names */
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
-void __cdecl
-CG_VisionSetApplyToRefdef_Internal(refdef_t *param_1,visionSetVarsBase_t *param_2,int param_3)
+void __cdecl CG_VisionSetApplyToRefdef_Internal(refdef_t *refDef,visionSetVarsBase_t *set,int full)
 
 {
   byte bVar1;
@@ -1700,25 +1702,24 @@ CG_VisionSetApplyToRefdef_Internal(refdef_t *param_1,visionSetVarsBase_t *param_
   local_78 = __security_cookie ^ (ulonglong)auStackY_1e8;
   XVar8.physicsLibrary = (PhysicsLibrary *)0x0;
   fVar11 = 0.0;
-  if (param_3 != 0) {
-    (param_1->chromaticAberration).radius = param_2->chromaRadius;
-    (param_1->chromaticAberration).strength = param_2->chromaStrength;
-    (param_1->chromaticAberration).aberration = param_2->chromaAberration;
+  if (full != 0) {
+    (refDef->chromaticAberration).radius = set->chromaRadius;
+    (refDef->chromaticAberration).strength = set->chromaStrength;
+    (refDef->chromaticAberration).aberration = set->chromaAberration;
     if (s_CG_VisionSet.m_wasReset == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",
                          0x282,ASSERT_TYPE_ASSERT,"(s_CG_VisionSet.m_wasReset)","%s");
     }
-    if (param_2->assetTableResetCounter != s_CG_VisionSet.m_resetCounter) {
+    if (set->assetTableResetCounter != s_CG_VisionSet.m_resetCounter) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",
                          0x283,ASSERT_TYPE_ASSERT,
                          "(set->assetTableResetCounter == s_CG_VisionSet.m_resetCounter)","%s");
     }
-    CG_VisionSet_GetColorGradingClutSet(&local_138,&param_2->clutSet);
+    CG_VisionSet_GetColorGradingClutSet(&local_138,&set->clutSet);
     pGVar6 = GfxColorGradingAnalytical_Construct
-                       (&local_1a8,(GfxColorGradingAnalytical_Config *)&param_2->hdrColorizeKeyA_Pos
-                       );
+                       (&local_1a8,(GfxColorGradingAnalytical_Config *)&set->hdrColorizeKeyA_Pos);
     local_c8 = *(undefined8 *)&pGVar6->key[0].saturation;
     uStack_c0 = *(undefined8 *)((longlong)&pGVar6->key[1].gain + 4);
     uStack_b8 = *(undefined8 *)&pGVar6->key[1].saturation;
@@ -1733,195 +1734,188 @@ CG_VisionSetApplyToRefdef_Internal(refdef_t *param_1,visionSetVarsBase_t *param_
     uStack_90 = *(undefined8 *)((longlong)&pGVar6->gamma + 4);
     local_88 = *(undefined8 *)&pGVar6->gain;
     local_80 = (pGVar6->gain).v[2];
-    (param_1->colorGrading).clutSet.m_clutCount = local_138.m_clutCount;
-    (param_1->colorGrading).clutSet.m_identityWeight = local_138.m_identityWeight;
-    (param_1->colorGrading).clutSet.m_weights[0] = local_138.m_weights[0];
-    (param_1->colorGrading).clutSet.m_weights[1] = local_138.m_weights[1];
-    (param_1->colorGrading).clutSet.m_weights[2] = local_138.m_weights[2];
-    (param_1->colorGrading).clutSet.m_weights[3] = local_138.m_weights[3];
-    (param_1->colorGrading).clutSet.m_weights[4] = local_138.m_weights[4];
-    (param_1->colorGrading).clutSet.m_weights[5] = local_138.m_weights[5];
-    *(undefined8 *)((param_1->colorGrading).clutSet.m_weights + 6) = local_138._8_8_;
-    (param_1->colorGrading).clutSet.m_clutArray[0] = local_138.m_clutArray[0];
-    (param_1->colorGrading).clutSet.m_clutArray[1] = local_138.m_clutArray[1];
-    (param_1->colorGrading).clutSet.m_clutArray[2] = local_138.m_clutArray[2];
-    (param_1->colorGrading).clutSet.m_clutArray[3] = local_138.m_clutArray[3];
-    (param_1->colorGrading).clutSet.m_clutArray[4] = local_138.m_clutArray[4];
-    (param_1->colorGrading).clutSet.m_clutArray[5] = local_138.m_clutArray[5];
-    (param_1->colorGrading).clutSet.m_clutArray[6] = local_138.m_clutArray[6];
-    (param_1->colorGrading).clutSet.m_clutArray[7] = local_138.m_clutArray[7];
-    *(undefined8 *)(param_1->colorGrading).colorGradingAnalytical.keyPositions = local_e8;
-    *(undefined8 *)((param_1->colorGrading).colorGradingAnalytical.keyPositions + 2) = uStack_e0;
-    *(undefined8 *)((param_1->colorGrading).colorGradingAnalytical.keyMidpoints + 1) = uStack_d8;
-    *(undefined8 *)((longlong)&(param_1->colorGrading).colorGradingAnalytical.key[0].gain + 4) =
+    (refDef->colorGrading).clutSet.m_clutCount = local_138.m_clutCount;
+    (refDef->colorGrading).clutSet.m_identityWeight = local_138.m_identityWeight;
+    (refDef->colorGrading).clutSet.m_weights[0] = local_138.m_weights[0];
+    (refDef->colorGrading).clutSet.m_weights[1] = local_138.m_weights[1];
+    (refDef->colorGrading).clutSet.m_weights[2] = local_138.m_weights[2];
+    (refDef->colorGrading).clutSet.m_weights[3] = local_138.m_weights[3];
+    (refDef->colorGrading).clutSet.m_weights[4] = local_138.m_weights[4];
+    (refDef->colorGrading).clutSet.m_weights[5] = local_138.m_weights[5];
+    *(undefined8 *)((refDef->colorGrading).clutSet.m_weights + 6) = local_138._8_8_;
+    (refDef->colorGrading).clutSet.m_clutArray[0] = local_138.m_clutArray[0];
+    (refDef->colorGrading).clutSet.m_clutArray[1] = local_138.m_clutArray[1];
+    (refDef->colorGrading).clutSet.m_clutArray[2] = local_138.m_clutArray[2];
+    (refDef->colorGrading).clutSet.m_clutArray[3] = local_138.m_clutArray[3];
+    (refDef->colorGrading).clutSet.m_clutArray[4] = local_138.m_clutArray[4];
+    (refDef->colorGrading).clutSet.m_clutArray[5] = local_138.m_clutArray[5];
+    (refDef->colorGrading).clutSet.m_clutArray[6] = local_138.m_clutArray[6];
+    (refDef->colorGrading).clutSet.m_clutArray[7] = local_138.m_clutArray[7];
+    *(undefined8 *)(refDef->colorGrading).colorGradingAnalytical.keyPositions = local_e8;
+    *(undefined8 *)((refDef->colorGrading).colorGradingAnalytical.keyPositions + 2) = uStack_e0;
+    *(undefined8 *)((refDef->colorGrading).colorGradingAnalytical.keyMidpoints + 1) = uStack_d8;
+    *(undefined8 *)((longlong)&(refDef->colorGrading).colorGradingAnalytical.key[0].gain + 4) =
          uStack_d0;
-    *(undefined8 *)&(param_1->colorGrading).colorGradingAnalytical.key[0].saturation = local_c8;
-    *(undefined8 *)((longlong)&(param_1->colorGrading).colorGradingAnalytical.key[1].gain + 4) =
+    *(undefined8 *)&(refDef->colorGrading).colorGradingAnalytical.key[0].saturation = local_c8;
+    *(undefined8 *)((longlong)&(refDef->colorGrading).colorGradingAnalytical.key[1].gain + 4) =
          uStack_c0;
-    *(undefined8 *)&(param_1->colorGrading).colorGradingAnalytical.key[1].saturation = uStack_b8;
-    *(undefined8 *)((longlong)&(param_1->colorGrading).colorGradingAnalytical.key[2].gain + 4) =
+    *(undefined8 *)&(refDef->colorGrading).colorGradingAnalytical.key[1].saturation = uStack_b8;
+    *(undefined8 *)((longlong)&(refDef->colorGrading).colorGradingAnalytical.key[2].gain + 4) =
          uStack_b0;
-    *(undefined8 *)&(param_1->colorGrading).colorGradingAnalytical.key[2].saturation = local_a8;
-    *(undefined8 *)&(param_1->colorGrading).colorGradingAnalytical.lift = uStack_a0;
-    *(undefined8 *)((longlong)&(param_1->colorGrading).colorGradingAnalytical.lift + 8) = uStack_98;
-    *(undefined8 *)((longlong)&(param_1->colorGrading).colorGradingAnalytical.gamma + 4) = uStack_90
-    ;
-    *(undefined8 *)&(param_1->colorGrading).colorGradingAnalytical.gain = local_88;
-    *(ulonglong *)((longlong)&(param_1->colorGrading).colorGradingAnalytical.gain + 8) =
+    *(undefined8 *)&(refDef->colorGrading).colorGradingAnalytical.key[2].saturation = local_a8;
+    *(undefined8 *)&(refDef->colorGrading).colorGradingAnalytical.lift = uStack_a0;
+    *(undefined8 *)((longlong)&(refDef->colorGrading).colorGradingAnalytical.lift + 8) = uStack_98;
+    *(undefined8 *)((longlong)&(refDef->colorGrading).colorGradingAnalytical.gamma + 4) = uStack_90;
+    *(undefined8 *)&(refDef->colorGrading).colorGradingAnalytical.gain = local_88;
+    *(ulonglong *)((longlong)&(refDef->colorGrading).colorGradingAnalytical.gain + 8) =
          CONCAT44(uStack_7c,local_80);
     if (s_CG_VisionSet.m_wasReset == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",
                          0x291,ASSERT_TYPE_ASSERT,"(s_CG_VisionSet.m_wasReset)","%s");
     }
-    if (param_2->assetTableResetCounter != s_CG_VisionSet.m_resetCounter) {
+    if (set->assetTableResetCounter != s_CG_VisionSet.m_resetCounter) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",
                          0x292,ASSERT_TYPE_ASSERT,
                          "(set->assetTableResetCounter == s_CG_VisionSet.m_resetCounter)","%s");
     }
-    CG_VisionSet_GetColorGradingClutSet(&local_138,&param_2->nvgCLutSet);
+    CG_VisionSet_GetColorGradingClutSet(&local_138,&set->nvgCLutSet);
     GfxColorGradingAnalytical_Construct
-              (&local_1a8,(GfxColorGradingAnalytical_Config *)&param_2->hdrColorizeKeyA_Pos);
+              (&local_1a8,(GfxColorGradingAnalytical_Config *)&set->hdrColorizeKeyA_Pos);
     XVar7.physicsLibrary = XVar8.physicsLibrary;
     if (local_138.m_clutCount != '\0') {
       XVar7.gradingClut = local_138.m_clutArray[0];
     }
-    param_1->nvgColorGrading = (GfxGradingClut *)XVar7;
-    param_1->lightTweakUVIntensityScale = param_2->r_lightTweakUVIntensityScale;
-    (param_1->rimLighting).rimLightScale = param_2->r_rimLightScale;
-    (param_1->rimLighting).rimLightStartDistance = param_2->r_rimLightStartDistance;
-    (param_1->rimLighting).rimLightDistance = param_2->r_rimLightDistance;
-    (param_1->rimLighting).rimLightFill = param_2->r_rimLightFill;
-    (param_1->rimLighting).EVCompBounds = param_2->r_EVCompBounds;
-    (param_1->rimLighting).EVCompGrayReference = param_2->r_EVCompGrayReference;
-    param_1->skyBlendAmount = param_2->r_skyBlendAmount;
-    param_1->skyBlendFeather = param_2->r_skyBlendFeather;
-    (param_1->tonemap).enabled = true;
-    fVar9 = param_2->tonemapAuto;
-    (param_1->tonemap).blendExposure = true;
-    (param_1->tonemap).autoExposure = 0.5 < fVar9;
-    (param_1->tonemap).lockAutoExposureAdjust = param_2->tonemapAutoExposureAdjustCurve < 0.5;
-    (param_1->tonemap).userMaxExposure = param_2->tonemapMaxExposure;
-    (param_1->tonemap).userExposure = param_2->tonemapExposure;
-    (param_1->tonemap).userExposureAdjust = param_2->tonemapExposureAdjust;
-    (param_1->tonemap).userAutoExposureAdjust = param_2->tonemapAutoExposureAdjust;
-    (param_1->tonemap).adaptSpeed = param_2->tonemapAdaptSpeed;
-    (param_1->tonemap).darkEv = param_2->tonemapDarkEv;
-    (param_1->tonemap).midEv = param_2->tonemapMidEv;
-    (param_1->tonemap).lightEv = param_2->tonemapLightEv;
-    (param_1->tonemap).darkExposureAdjust = param_2->tonemapDarkExposureAdjust;
-    (param_1->tonemap).midExposureAdjust = param_2->tonemapMidExposureAdjust;
-    (param_1->tonemap).lightExposureAdjust = param_2->tonemapLightExposureAdjust;
-    (param_1->tonemap).maxExposureAdjust = param_2->tonemapMaxExposureAdjust;
-    (param_1->tonemap).minExposureAdjust = param_2->tonemapMinExposureAdjust;
-    (param_1->tonemap).grainStrength = param_2->tonemapGrainStrength;
-    (param_1->tonemap).localStrength = param_2->tonemapLocalStrength;
-    (param_1->tonemap).localEvBounds = param_2->tonemapLocalEvBounds;
-    (param_1->perceptual).veilStrength = param_2->veilStrength;
-    (param_1->tonemap).whitePoint.v[0] = (param_2->toneWhitePoint).v[0];
-    (param_1->tonemap).whitePoint.v[1] = (param_2->toneWhitePoint).v[1];
-    (param_1->tonemap).whitePoint.v[2] = (param_2->toneWhitePoint).v[2];
-    (param_1->thermalParams).useNightAndThermalVisionCombo =
-         param_2->nightAndThermalVisionCombo == 1.0;
-    (param_1->thermalParams).useScopedNVG = param_2->scopedNVG == 1.0;
-    (param_1->thermalParams).nightVisionExposureAdjustment = param_2->nightVisionExposureAdjustment;
-    (param_1->thermalParams).nightVisionMinExposureBias = param_2->nightVisionMinExposureBias;
-    (param_1->thermalParams).thermalAmbientTemperature = param_2->thermalAmbientTemperature;
-    (param_1->thermalParams).thermalAmbientReflection = param_2->thermalAmbientReflection;
-    (param_1->thermalParams).thermalColdColor.v[0] = (param_2->thermalColdColor).v[0];
-    (param_1->thermalParams).thermalColdColor.v[1] = (param_2->thermalColdColor).v[1];
-    (param_1->thermalParams).thermalColdColor.v[2] = (param_2->thermalColdColor).v[2];
-    (param_1->thermalParams).thermalHotColor.v[0] = (param_2->thermalHotColor).v[0];
-    (param_1->thermalParams).thermalHotColor.v[1] = (param_2->thermalHotColor).v[1];
-    (param_1->thermalParams).thermalHotColor.v[2] = (param_2->thermalHotColor).v[2];
-    (param_1->thermalParams).thermalColorScale = param_2->thermalColorScale;
-    (param_1->thermalParams).thermalRadiationMin = param_2->thermalRadiationMin;
-    (param_1->thermalParams).thermalRadiationMax = param_2->thermalRadiationMax;
-    (param_1->thermalParams).lightIntensityScreen = param_2->lightIntensityScopeScreen;
-    (param_1->thermalParams).thermalFogExtinctionWeight = param_2->thermalFogExtinctionWeight;
-    (param_1->thermalParams).thermalSurfaceNormalStrength = param_2->thermalSurfaceNormalStrength;
-    (param_1->thermalParams).thermalAOStrength = param_2->thermalAOStrength;
-    (param_1->thermalParams).thermalCutoff = param_2->thermalCutoff;
-    (param_1->thermalParams).thermalFog = param_2->thermalFog;
-    (param_1->thermalParams).thermalRadiationLut = (GfxImage *)0x0;
-    bVar1 = (param_2->thermalRadiationLut).m_assets[0].m_assetIndex;
+    refDef->nvgColorGrading = (GfxGradingClut *)XVar7;
+    refDef->lightTweakUVIntensityScale = set->r_lightTweakUVIntensityScale;
+    (refDef->rimLighting).rimLightScale = set->r_rimLightScale;
+    (refDef->rimLighting).rimLightStartDistance = set->r_rimLightStartDistance;
+    (refDef->rimLighting).rimLightDistance = set->r_rimLightDistance;
+    (refDef->rimLighting).rimLightFill = set->r_rimLightFill;
+    (refDef->rimLighting).EVCompBounds = set->r_EVCompBounds;
+    (refDef->rimLighting).EVCompGrayReference = set->r_EVCompGrayReference;
+    refDef->skyBlendAmount = set->r_skyBlendAmount;
+    refDef->skyBlendFeather = set->r_skyBlendFeather;
+    (refDef->tonemap).enabled = true;
+    fVar9 = set->tonemapAuto;
+    (refDef->tonemap).blendExposure = true;
+    (refDef->tonemap).autoExposure = 0.5 < fVar9;
+    (refDef->tonemap).lockAutoExposureAdjust = set->tonemapAutoExposureAdjustCurve < 0.5;
+    (refDef->tonemap).userMaxExposure = set->tonemapMaxExposure;
+    (refDef->tonemap).userExposure = set->tonemapExposure;
+    (refDef->tonemap).userExposureAdjust = set->tonemapExposureAdjust;
+    (refDef->tonemap).userAutoExposureAdjust = set->tonemapAutoExposureAdjust;
+    (refDef->tonemap).adaptSpeed = set->tonemapAdaptSpeed;
+    (refDef->tonemap).darkEv = set->tonemapDarkEv;
+    (refDef->tonemap).midEv = set->tonemapMidEv;
+    (refDef->tonemap).lightEv = set->tonemapLightEv;
+    (refDef->tonemap).darkExposureAdjust = set->tonemapDarkExposureAdjust;
+    (refDef->tonemap).midExposureAdjust = set->tonemapMidExposureAdjust;
+    (refDef->tonemap).lightExposureAdjust = set->tonemapLightExposureAdjust;
+    (refDef->tonemap).maxExposureAdjust = set->tonemapMaxExposureAdjust;
+    (refDef->tonemap).minExposureAdjust = set->tonemapMinExposureAdjust;
+    (refDef->tonemap).grainStrength = set->tonemapGrainStrength;
+    (refDef->tonemap).localStrength = set->tonemapLocalStrength;
+    (refDef->tonemap).localEvBounds = set->tonemapLocalEvBounds;
+    (refDef->perceptual).veilStrength = set->veilStrength;
+    (refDef->tonemap).whitePoint.v[0] = (set->toneWhitePoint).v[0];
+    (refDef->tonemap).whitePoint.v[1] = (set->toneWhitePoint).v[1];
+    (refDef->tonemap).whitePoint.v[2] = (set->toneWhitePoint).v[2];
+    (refDef->thermalParams).useNightAndThermalVisionCombo = set->nightAndThermalVisionCombo == 1.0;
+    (refDef->thermalParams).useScopedNVG = set->scopedNVG == 1.0;
+    (refDef->thermalParams).nightVisionExposureAdjustment = set->nightVisionExposureAdjustment;
+    (refDef->thermalParams).nightVisionMinExposureBias = set->nightVisionMinExposureBias;
+    (refDef->thermalParams).thermalAmbientTemperature = set->thermalAmbientTemperature;
+    (refDef->thermalParams).thermalAmbientReflection = set->thermalAmbientReflection;
+    (refDef->thermalParams).thermalColdColor.v[0] = (set->thermalColdColor).v[0];
+    (refDef->thermalParams).thermalColdColor.v[1] = (set->thermalColdColor).v[1];
+    (refDef->thermalParams).thermalColdColor.v[2] = (set->thermalColdColor).v[2];
+    (refDef->thermalParams).thermalHotColor.v[0] = (set->thermalHotColor).v[0];
+    (refDef->thermalParams).thermalHotColor.v[1] = (set->thermalHotColor).v[1];
+    (refDef->thermalParams).thermalHotColor.v[2] = (set->thermalHotColor).v[2];
+    (refDef->thermalParams).thermalColorScale = set->thermalColorScale;
+    (refDef->thermalParams).thermalRadiationMin = set->thermalRadiationMin;
+    (refDef->thermalParams).thermalRadiationMax = set->thermalRadiationMax;
+    (refDef->thermalParams).lightIntensityScreen = set->lightIntensityScopeScreen;
+    (refDef->thermalParams).thermalFogExtinctionWeight = set->thermalFogExtinctionWeight;
+    (refDef->thermalParams).thermalSurfaceNormalStrength = set->thermalSurfaceNormalStrength;
+    (refDef->thermalParams).thermalAOStrength = set->thermalAOStrength;
+    (refDef->thermalParams).thermalCutoff = set->thermalCutoff;
+    (refDef->thermalParams).thermalFog = set->thermalFog;
+    (refDef->thermalParams).thermalRadiationLut = (GfxImage *)0x0;
+    bVar1 = (set->thermalRadiationLut).m_assets[0].m_assetIndex;
     if ((bVar1 != 0) && (s_CG_VisionSet.m_assetArray[bVar1].m_type == VISION_SET_ASSET_TYPE_IMAGE))
     {
-      (param_1->thermalParams).thermalRadiationLut =
+      (refDef->thermalParams).thermalRadiationLut =
            (GfxImage *)s_CG_VisionSet.m_assetArray[bVar1].m_header;
     }
-    (param_1->whiteBalance).method = (int)param_2->whiteBalanceMethod;
-    (param_1->whiteBalance).illuminant = (int)param_2->whiteBalanceIlluminant;
-    (param_1->whiteBalance).colorTempK = param_2->whiteBalanceColorTempK;
-    (param_1->whiteBalance).colorGreenMagentaShift = param_2->whiteBalanceGreenMagentaShift;
-    (param_1->droneCameraEffects).enabled = fVar11 != param_2->droneCameraEnabled;
-    (param_1->droneCameraEffects).downsampleScale = (uchar)(int)param_2->droneCameraDownsampleScale;
-    (param_1->droneCameraEffects).pixelSize = param_2->droneCameraPixelSize;
-    (param_1->droneCameraEffects).filterMultiplier =
-         (uchar)(int)param_2->droneCameraFilterMultiplier;
-    (param_1->droneCameraEffects).filterType = (uchar)(int)param_2->droneCameraFilterType;
-    (param_1->droneCameraEffects).filterShakeStrength = param_2->droneCameraFilterShakeStrength;
-    (param_1->droneCameraEffects).levelsOnOff = fVar11 != param_2->droneCameraLevelsOnOff;
-    (param_1->droneCameraEffects).levelsMin = param_2->droneCameraLevelsMin * 0.003921569;
-    (param_1->droneCameraEffects).levelsMax = param_2->droneCameraLevelsMax * 0.003921569;
-    (param_1->droneCameraEffects).levelsGamma = param_2->droneCameraLevelsGamma;
-    (param_1->droneCameraEffects).posterizationOnOff =
-         fVar11 != param_2->droneCameraPosterizationOnOff;
-    (param_1->droneCameraEffects).posterizationGamma = param_2->droneCameraPosterizationGamma;
-    (param_1->droneCameraEffects).posterizationPower = param_2->droneCameraPosterizationPower;
-    (param_1->droneCameraEffects).saturation = param_2->droneCameraSaturation;
-    (param_1->droneCameraEffects).deformScreenOnOff =
-         fVar11 != param_2->droneCameraDeformScreenOnOff;
-    (param_1->droneCameraEffects).deformScreenThreshold = param_2->droneCameraDeformScreenThreshold;
-    (param_1->droneCameraEffects).deformScreenScale = param_2->droneCameraDeformScreenScale;
-    (param_1->droneCameraEffects).deformScreenSeed = param_2->droneCameraDeformScreenSeed;
-    (param_1->droneCameraEffects).deformScreenProbability =
-         param_2->droneCameraDeformScreenProbability;
-    (param_1->droneCameraEffects).shakeCameraOnOff = fVar11 != param_2->droneCameraShakeCameraOnOff;
-    (param_1->droneCameraEffects).shakeCameraVal1 = param_2->droneCameraShakeCameraVal1;
-    (param_1->droneCameraEffects).shakeCameraVal2 = param_2->droneCameraShakeCameraVal2;
-    (param_1->droneCameraEffects).shakeCameraVal3 = param_2->droneCameraShakeCameraVal3;
-    (param_1->droneCameraEffects).scanlinesOnOff = fVar11 != param_2->droneCameraScanlinesOnOff;
-    (param_1->droneCameraEffects).scanline1_InterpolationPower =
-         param_2->droneCameraScanline1_InterpolationPower;
-    (param_1->droneCameraEffects).scanline2_InterpolationPower =
-         param_2->droneCameraScanline2_InterpolationPower;
-    (param_1->droneCameraEffects).scanline1_Size = param_2->droneCameraScanline1_Size;
-    (param_1->droneCameraEffects).scanline1_Speed = param_2->droneCameraScanline1_Speed;
-    (param_1->droneCameraEffects).scanline2_Size = param_2->droneCameraScanline2_Size;
-    (param_1->droneCameraEffects).scanline2_Speed = param_2->droneCameraScanline2_Speed;
-    (param_1->droneCameraEffects).vignetteOnOff = fVar11 != param_2->droneCameraVignetteOnOff;
-    (param_1->droneCameraEffects).vignetteSize = param_2->droneCameraVignetteSize;
-    (param_1->droneCameraEffects).vignetteSmoothness = param_2->droneCameraVignetteSmoothness;
-    (param_1->droneCameraEffects).vignetteEdges = param_2->droneCameraVignetteEdges;
-    (param_1->droneCameraEffects).zoomUV = param_2->droneCameraZoomUV;
-    (param_1->analogEffects).analogCrtEffectAmount = param_2->analogCrtEffectAmount;
-    (param_1->analogEffects).analogInterferenceAmount = param_2->analogInterferenceAmount;
-    (param_1->analogEffects).analogRewindAmount = param_2->analogRewindAmount;
-    (param_1->analogEffects).analogRollEffectAmount = param_2->analogRollEffectAmount;
-    (param_1->analogEffects).analogChromaSeparationEffectAmount =
-         param_2->analogChromaSeparationEffectAmount;
+    (refDef->whiteBalance).method = (int)set->whiteBalanceMethod;
+    (refDef->whiteBalance).illuminant = (int)set->whiteBalanceIlluminant;
+    (refDef->whiteBalance).colorTempK = set->whiteBalanceColorTempK;
+    (refDef->whiteBalance).colorGreenMagentaShift = set->whiteBalanceGreenMagentaShift;
+    (refDef->droneCameraEffects).enabled = fVar11 != set->droneCameraEnabled;
+    (refDef->droneCameraEffects).downsampleScale = (uchar)(int)set->droneCameraDownsampleScale;
+    (refDef->droneCameraEffects).pixelSize = set->droneCameraPixelSize;
+    (refDef->droneCameraEffects).filterMultiplier = (uchar)(int)set->droneCameraFilterMultiplier;
+    (refDef->droneCameraEffects).filterType = (uchar)(int)set->droneCameraFilterType;
+    (refDef->droneCameraEffects).filterShakeStrength = set->droneCameraFilterShakeStrength;
+    (refDef->droneCameraEffects).levelsOnOff = fVar11 != set->droneCameraLevelsOnOff;
+    (refDef->droneCameraEffects).levelsMin = set->droneCameraLevelsMin * 0.003921569;
+    (refDef->droneCameraEffects).levelsMax = set->droneCameraLevelsMax * 0.003921569;
+    (refDef->droneCameraEffects).levelsGamma = set->droneCameraLevelsGamma;
+    (refDef->droneCameraEffects).posterizationOnOff = fVar11 != set->droneCameraPosterizationOnOff;
+    (refDef->droneCameraEffects).posterizationGamma = set->droneCameraPosterizationGamma;
+    (refDef->droneCameraEffects).posterizationPower = set->droneCameraPosterizationPower;
+    (refDef->droneCameraEffects).saturation = set->droneCameraSaturation;
+    (refDef->droneCameraEffects).deformScreenOnOff = fVar11 != set->droneCameraDeformScreenOnOff;
+    (refDef->droneCameraEffects).deformScreenThreshold = set->droneCameraDeformScreenThreshold;
+    (refDef->droneCameraEffects).deformScreenScale = set->droneCameraDeformScreenScale;
+    (refDef->droneCameraEffects).deformScreenSeed = set->droneCameraDeformScreenSeed;
+    (refDef->droneCameraEffects).deformScreenProbability = set->droneCameraDeformScreenProbability;
+    (refDef->droneCameraEffects).shakeCameraOnOff = fVar11 != set->droneCameraShakeCameraOnOff;
+    (refDef->droneCameraEffects).shakeCameraVal1 = set->droneCameraShakeCameraVal1;
+    (refDef->droneCameraEffects).shakeCameraVal2 = set->droneCameraShakeCameraVal2;
+    (refDef->droneCameraEffects).shakeCameraVal3 = set->droneCameraShakeCameraVal3;
+    (refDef->droneCameraEffects).scanlinesOnOff = fVar11 != set->droneCameraScanlinesOnOff;
+    (refDef->droneCameraEffects).scanline1_InterpolationPower =
+         set->droneCameraScanline1_InterpolationPower;
+    (refDef->droneCameraEffects).scanline2_InterpolationPower =
+         set->droneCameraScanline2_InterpolationPower;
+    (refDef->droneCameraEffects).scanline1_Size = set->droneCameraScanline1_Size;
+    (refDef->droneCameraEffects).scanline1_Speed = set->droneCameraScanline1_Speed;
+    (refDef->droneCameraEffects).scanline2_Size = set->droneCameraScanline2_Size;
+    (refDef->droneCameraEffects).scanline2_Speed = set->droneCameraScanline2_Speed;
+    (refDef->droneCameraEffects).vignetteOnOff = fVar11 != set->droneCameraVignetteOnOff;
+    (refDef->droneCameraEffects).vignetteSize = set->droneCameraVignetteSize;
+    (refDef->droneCameraEffects).vignetteSmoothness = set->droneCameraVignetteSmoothness;
+    (refDef->droneCameraEffects).vignetteEdges = set->droneCameraVignetteEdges;
+    (refDef->droneCameraEffects).zoomUV = set->droneCameraZoomUV;
+    (refDef->analogEffects).analogCrtEffectAmount = set->analogCrtEffectAmount;
+    (refDef->analogEffects).analogInterferenceAmount = set->analogInterferenceAmount;
+    (refDef->analogEffects).analogRewindAmount = set->analogRewindAmount;
+    (refDef->analogEffects).analogRollEffectAmount = set->analogRollEffectAmount;
+    (refDef->analogEffects).analogChromaSeparationEffectAmount =
+         set->analogChromaSeparationEffectAmount;
   }
-  (param_1->dust).dustHeading = param_2->r_dustHeading;
-  (param_1->dust).dustPitch = param_2->r_dustPitch;
-  (param_1->dust).dustTiling = param_2->r_dustTiling;
-  (param_1->dust).dustIntensity = param_2->r_dustIntensity;
-  (param_1->dust).dustPowerCurve = param_2->r_dustPowerCurv;
-  (param_1->dust).dustSmoothMin = param_2->r_dustSmoothMin;
-  (param_1->dust).dustSmoothMax = param_2->r_dustSmoothMax;
-  (param_1->volumeLightScatter).enabled = fVar11 < param_2->r_volumeLightScatter;
-  (param_1->volumeLightScatter).attenuation.v[0] = param_2->r_volumeLightScatterLinearAtten;
-  (param_1->volumeLightScatter).attenuation.v[1] = param_2->r_volumeLightScatterQuadraticAtten;
-  (param_1->volumeLightScatter).attenuation.v[2] = param_2->r_volumeLightScatterAngularAtten;
-  (param_1->volumeLightScatter).depthAttenuation.v[0] = param_2->r_volumeLightScatterDepthAttenNear;
-  (param_1->volumeLightScatter).depthAttenuation.v[1] = param_2->r_volumeLightScatterDepthAttenFar;
-  (param_1->volumeLightScatter).backgroundDistance = param_2->r_volumeLightScatterBackgroundDistance
-  ;
-  fVar9 = param_2->r_volumeLightScatter;
-  (param_1->volumeLightScatter).lightColor.v[0] = fVar9 * (param_2->r_volumeLightScatterColor).v[0];
-  (param_1->volumeLightScatter).lightColor.v[1] = fVar9 * (param_2->r_volumeLightScatterColor).v[1];
-  (param_1->volumeLightScatter).lightColor.v[2] = fVar9 * (param_2->r_volumeLightScatterColor).v[2];
+  (refDef->dust).dustHeading = set->r_dustHeading;
+  (refDef->dust).dustPitch = set->r_dustPitch;
+  (refDef->dust).dustTiling = set->r_dustTiling;
+  (refDef->dust).dustIntensity = set->r_dustIntensity;
+  (refDef->dust).dustPowerCurve = set->r_dustPowerCurv;
+  (refDef->dust).dustSmoothMin = set->r_dustSmoothMin;
+  (refDef->dust).dustSmoothMax = set->r_dustSmoothMax;
+  (refDef->volumeLightScatter).enabled = fVar11 < set->r_volumeLightScatter;
+  (refDef->volumeLightScatter).attenuation.v[0] = set->r_volumeLightScatterLinearAtten;
+  (refDef->volumeLightScatter).attenuation.v[1] = set->r_volumeLightScatterQuadraticAtten;
+  (refDef->volumeLightScatter).attenuation.v[2] = set->r_volumeLightScatterAngularAtten;
+  (refDef->volumeLightScatter).depthAttenuation.v[0] = set->r_volumeLightScatterDepthAttenNear;
+  (refDef->volumeLightScatter).depthAttenuation.v[1] = set->r_volumeLightScatterDepthAttenFar;
+  (refDef->volumeLightScatter).backgroundDistance = set->r_volumeLightScatterBackgroundDistance;
+  fVar9 = set->r_volumeLightScatter;
+  (refDef->volumeLightScatter).lightColor.v[0] = fVar9 * (set->r_volumeLightScatterColor).v[0];
+  (refDef->volumeLightScatter).lightColor.v[1] = fVar9 * (set->r_volumeLightScatterColor).v[1];
+  (refDef->volumeLightScatter).lightColor.v[2] = fVar9 * (set->r_volumeLightScatterColor).v[2];
   pdVar3 = DVARBOOL_r_volumetrics;
   if ((DVARBOOL_r_volumetrics != (dvar_t *)0x0) &&
      (Dvar_CheckFrontendServerThread(DVARBOOL_r_volumetrics),
@@ -1940,27 +1934,27 @@ CG_VisionSetApplyToRefdef_Internal(refdef_t *param_1,visionSetVarsBase_t *param_
   }
   bVar5 = false;
 LAB_141dbe9ba:
-  (param_1->volumetrics).enabled = bVar5;
-  (param_1->volumetrics).airDensity = param_2->volumetricAirDensity;
-  if (param_2->volumetricAirDensity <= fVar11) {
+  (refDef->volumetrics).enabled = bVar5;
+  (refDef->volumetrics).airDensity = set->volumetricAirDensity;
+  if (set->volumetricAirDensity <= fVar11) {
     fVar9 = 0.0;
   }
   else {
-    fVar9 = param_2->volumetricAbsorption;
+    fVar9 = set->volumetricAbsorption;
   }
-  (param_1->volumetrics).absorption = fVar9;
-  (param_1->volumetrics).albedo.v[0] = (param_2->volumetricAlbedo).v[0];
-  (param_1->volumetrics).albedo.v[1] = (param_2->volumetricAlbedo).v[1];
-  (param_1->volumetrics).albedo.v[2] = (param_2->volumetricAlbedo).v[2];
-  (param_1->volumetrics).sunBrightness = param_2->volumetricSunBrightness;
-  (param_1->volumetrics).spotBrightness = param_2->volumetricSpotBrightness;
-  (param_1->volumetrics).omniBrightness = param_2->volumetricOmniBrightness;
-  (param_1->volumetrics).ambientBrightness = param_2->volumetricAmbientBrightness;
-  (param_1->volumetrics).sunAnisotropy = param_2->volumetricSunAnisotropy;
-  (param_1->volumetrics).attenuationClamp = (float)(r_volumetricsAttenuationClamp->current).integer;
-  (param_1->volumetrics).bulbAttenClamp = (float)(r_volumetricsBulbAttenClamp->current).integer;
-  (param_1->volumetrics).heightFogBaseHeight = param_2->volumetricHeightFogBaseHeight;
-  (param_1->volumetrics).heightFogHalfPlaneDistance = param_2->volumetricHeightFogHalfPlaneDistance;
+  (refDef->volumetrics).absorption = fVar9;
+  (refDef->volumetrics).albedo.v[0] = (set->volumetricAlbedo).v[0];
+  (refDef->volumetrics).albedo.v[1] = (set->volumetricAlbedo).v[1];
+  (refDef->volumetrics).albedo.v[2] = (set->volumetricAlbedo).v[2];
+  (refDef->volumetrics).sunBrightness = set->volumetricSunBrightness;
+  (refDef->volumetrics).spotBrightness = set->volumetricSpotBrightness;
+  (refDef->volumetrics).omniBrightness = set->volumetricOmniBrightness;
+  (refDef->volumetrics).ambientBrightness = set->volumetricAmbientBrightness;
+  (refDef->volumetrics).sunAnisotropy = set->volumetricSunAnisotropy;
+  (refDef->volumetrics).attenuationClamp = (float)(r_volumetricsAttenuationClamp->current).integer;
+  (refDef->volumetrics).bulbAttenClamp = (float)(r_volumetricsBulbAttenClamp->current).integer;
+  (refDef->volumetrics).heightFogBaseHeight = set->volumetricHeightFogBaseHeight;
+  (refDef->volumetrics).heightFogHalfPlaneDistance = set->volumetricHeightFogHalfPlaneDistance;
   pdVar3 = r_volumetricsDensityTemporalFactor;
   if (r_volumetricsDensityTemporalFactor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1968,7 +1962,7 @@ LAB_141dbe9ba:
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(r_volumetricsDensityTemporalFactor);
-  (param_1->volumetrics).densityTemporalFactor = (float)(pdVar3->current).integer;
+  (refDef->volumetrics).densityTemporalFactor = (float)(pdVar3->current).integer;
   pdVar3 = r_volumetricsScatterTemporalFactor;
   if (r_volumetricsScatterTemporalFactor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1976,7 +1970,7 @@ LAB_141dbe9ba:
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(r_volumetricsScatterTemporalFactor);
-  (param_1->volumetrics).scatterTemporalFactor = (float)(pdVar3->current).integer;
+  (refDef->volumetrics).scatterTemporalFactor = (float)(pdVar3->current).integer;
   pdVar3 = r_volumetricsAmbientTemporalFactor;
   if (r_volumetricsAmbientTemporalFactor == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1984,79 +1978,78 @@ LAB_141dbe9ba:
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(r_volumetricsAmbientTemporalFactor);
-  (param_1->volumetrics).ambientTemporalFactor = (float)(pdVar3->current).integer;
-  param_1->sunshadowSoftness = param_2->sunshadowSoftness;
-  param_1->sunshadowSampleSizeNear = param_2->sunshadowSampleSizeNear;
-  fVar9 = I_fclamp(param_2->cloudShadowScrollHeading * 0.017453292,-3.1415925,3.1415925);
-  (param_1->cloudShadow).scale = param_2->cloudShadowScale;
+  (refDef->volumetrics).ambientTemporalFactor = (float)(pdVar3->current).integer;
+  refDef->sunshadowSoftness = set->sunshadowSoftness;
+  refDef->sunshadowSampleSizeNear = set->sunshadowSampleSizeNear;
+  fVar9 = I_fclamp(set->cloudShadowScrollHeading * 0.017453292,-3.1415925,3.1415925);
+  (refDef->cloudShadow).scale = set->cloudShadowScale;
   fVar10 = FastSinBetweenMinusPiAndPi(fVar9);
-  (param_1->cloudShadow).scroll.v[1] = fVar10;
+  (refDef->cloudShadow).scroll.v[1] = fVar10;
   if ((-3.1415927 <= fVar9) && (fVar9 <= 3.1415927)) {
     fVar9 = fVar9 + 1.5707964;
     auVar2 = vcmpss_avx(SUB6416(ZEXT464(0x40490fdb),0),ZEXT416((uint)fVar9),2);
     auVar2 = vblendvps_avx(ZEXT416((uint)fVar9),ZEXT416((uint)(fVar9 - 6.2831855)),auVar2);
     fVar10 = FastSinBetweenMinusPiAndPi(auVar2._0_4_);
-    (param_1->cloudShadow).scroll.v[0] = fVar10;
-    fVar9 = param_2->cloudShadowScrollRate;
-    (param_1->cloudShadow).scroll.v[0] = fVar9 * fVar10;
-    (param_1->cloudShadow).scroll.v[1] = fVar9 * (param_1->cloudShadow).scroll.v[1];
-    (param_1->cloudShadow).opacity = param_2->cloudShadowOpacity;
-    (param_1->cloudShadow).min = param_2->cloudShadowLowThreshold;
-    auVar2 = vmaxss_avx(ZEXT416((uint)(param_2->cloudShadowLowThreshold + 1.1920929e-07)),
-                        ZEXT416((uint)param_2->cloudShadowHighThreshold));
-    (param_1->cloudShadow).max = auVar2._0_4_;
+    (refDef->cloudShadow).scroll.v[0] = fVar10;
+    fVar9 = set->cloudShadowScrollRate;
+    (refDef->cloudShadow).scroll.v[0] = fVar9 * fVar10;
+    (refDef->cloudShadow).scroll.v[1] = fVar9 * (refDef->cloudShadow).scroll.v[1];
+    (refDef->cloudShadow).opacity = set->cloudShadowOpacity;
+    (refDef->cloudShadow).min = set->cloudShadowLowThreshold;
+    auVar2 = vmaxss_avx(ZEXT416((uint)(set->cloudShadowLowThreshold + 1.1920929e-07)),
+                        ZEXT416((uint)set->cloudShadowHighThreshold));
+    (refDef->cloudShadow).max = auVar2._0_4_;
     bVar5 = CL_IsRenderingSplitScreen();
     if (!bVar5) {
-      fVar11 = param_2->r_ssaoStrength;
+      fVar11 = set->r_ssaoStrength;
     }
-    (param_1->ssao).strength = fVar11;
-    param_1->mdaoCullDistance = param_2->r_mdaoCullDistance;
-    param_1->mdaoFadeoutDistance = param_2->r_mdaoFadeoutDistance;
-    param_1->mdaoBoneSizeThreshold = param_2->r_mdaoBoneSizeThreshold;
-    CG_VisionSetApplyToRefdef_InternalFog(param_1,param_2);
-    (param_1->screenSpaceShadows).spotOmniScreenSpaceShadowsSamplesPerLight =
-         param_2->screenSpaceShadowsSamplesPerLight;
-    (param_1->screenSpaceShadows).spotOmniScreenSpaceshadowSamplesTotal =
-         param_2->screenSpaceShadowsSamplesTotal;
-    (param_1->screenSpaceShadows).spotOmniScreenSpaceShadowsTraceDistance =
-         param_2->screenSpaceShadowsTraceDistance;
-    (param_1->screenSpaceShadows).sunSceneScreenSpaceShadowTraceDistance =
-         param_2->sunSceneScreenSpaceShadowTraceDistance;
-    (param_1->screenSpaceShadows).sunSceneScreenSpaceShadowTraceDelta =
-         param_2->sunSceneScreenSpaceShadowTraceDelta;
-    (param_1->screenSpaceShadows).sunViewmodelScreenSpaceshadowTraceDistance =
-         param_2->sunViewmodelScreenSpaceshadowTraceDistance;
-    (param_1->screenSpaceShadows).sunViewmodelScreenSpaceshadowTraceDelta =
-         param_2->sunViewmodelScreenSpaceshadowTraceDelta;
-    param_1->skyIlluminationRadialDistanceBias = param_2->skyIlluminationRadialDistanceBias;
-    (param_1->eyeVirtualHighlight).eyeHighlightBulbRadius = param_2->eyeHighlightBulbRadius;
-    *(undefined8 *)&(param_1->eyeVirtualHighlight).eyeHighlightColor =
-         *(undefined8 *)&param_2->eyeHighlightColor;
-    (param_1->eyeVirtualHighlight).eyeHighlightColor.v[2] = (param_2->eyeHighlightColor).v[2];
-    (param_1->eyeVirtualHighlight).eyeHighlightHeading = param_2->eyeHighlightHeading;
-    (param_1->eyeVirtualHighlight).eyeHighlightIntensity = param_2->eyeHighlightIntensity;
-    (param_1->eyeVirtualHighlight).eyeHighlightPitch = param_2->eyeHighlightPitch;
-    (param_1->vignetteFromVisionSet).intensity = param_2->vignetteIntensity;
-    (param_1->vignetteFromVisionSet).squareAspectRatioWeight =
-         param_2->vignetteSquareAspectRatioWeight;
-    (param_1->vignetteFromVisionSet).size.v[0] = param_2->vignetteSizeX;
-    (param_1->vignetteFromVisionSet).size.v[1] = param_2->vignetteSizeY;
-    (param_1->vignetteFromVisionSet).falloff = param_2->vignetteFalloff;
-    (param_1->vignetteFromVisionSet).falloffStart = param_2->vignetteFalloffStart;
-    (param_1->vignetteFromVisionSet).boxSize.v[0] = param_2->vignetteBoxSizeX;
-    (param_1->vignetteFromVisionSet).boxSize.v[1] = param_2->vignetteBoxSizeY;
-    (param_1->vignetteFromVisionSet).offset.v[0] = param_2->vignetteOffsetX;
-    (param_1->vignetteFromVisionSet).offset.v[1] = param_2->vignetteOffsetY;
-    (param_1->vignetteFromVisionSet).vignetteImage = (GfxImage *)0x0;
-    bVar1 = (param_2->vignetteImage).m_assets[0].m_assetIndex;
+    (refDef->ssao).strength = fVar11;
+    refDef->mdaoCullDistance = set->r_mdaoCullDistance;
+    refDef->mdaoFadeoutDistance = set->r_mdaoFadeoutDistance;
+    refDef->mdaoBoneSizeThreshold = set->r_mdaoBoneSizeThreshold;
+    CG_VisionSetApplyToRefdef_InternalFog(refDef,set);
+    (refDef->screenSpaceShadows).spotOmniScreenSpaceShadowsSamplesPerLight =
+         set->screenSpaceShadowsSamplesPerLight;
+    (refDef->screenSpaceShadows).spotOmniScreenSpaceshadowSamplesTotal =
+         set->screenSpaceShadowsSamplesTotal;
+    (refDef->screenSpaceShadows).spotOmniScreenSpaceShadowsTraceDistance =
+         set->screenSpaceShadowsTraceDistance;
+    (refDef->screenSpaceShadows).sunSceneScreenSpaceShadowTraceDistance =
+         set->sunSceneScreenSpaceShadowTraceDistance;
+    (refDef->screenSpaceShadows).sunSceneScreenSpaceShadowTraceDelta =
+         set->sunSceneScreenSpaceShadowTraceDelta;
+    (refDef->screenSpaceShadows).sunViewmodelScreenSpaceshadowTraceDistance =
+         set->sunViewmodelScreenSpaceshadowTraceDistance;
+    (refDef->screenSpaceShadows).sunViewmodelScreenSpaceshadowTraceDelta =
+         set->sunViewmodelScreenSpaceshadowTraceDelta;
+    refDef->skyIlluminationRadialDistanceBias = set->skyIlluminationRadialDistanceBias;
+    (refDef->eyeVirtualHighlight).eyeHighlightBulbRadius = set->eyeHighlightBulbRadius;
+    *(undefined8 *)&(refDef->eyeVirtualHighlight).eyeHighlightColor =
+         *(undefined8 *)&set->eyeHighlightColor;
+    (refDef->eyeVirtualHighlight).eyeHighlightColor.v[2] = (set->eyeHighlightColor).v[2];
+    (refDef->eyeVirtualHighlight).eyeHighlightHeading = set->eyeHighlightHeading;
+    (refDef->eyeVirtualHighlight).eyeHighlightIntensity = set->eyeHighlightIntensity;
+    (refDef->eyeVirtualHighlight).eyeHighlightPitch = set->eyeHighlightPitch;
+    (refDef->vignetteFromVisionSet).intensity = set->vignetteIntensity;
+    (refDef->vignetteFromVisionSet).squareAspectRatioWeight = set->vignetteSquareAspectRatioWeight;
+    (refDef->vignetteFromVisionSet).size.v[0] = set->vignetteSizeX;
+    (refDef->vignetteFromVisionSet).size.v[1] = set->vignetteSizeY;
+    (refDef->vignetteFromVisionSet).falloff = set->vignetteFalloff;
+    (refDef->vignetteFromVisionSet).falloffStart = set->vignetteFalloffStart;
+    (refDef->vignetteFromVisionSet).boxSize.v[0] = set->vignetteBoxSizeX;
+    (refDef->vignetteFromVisionSet).boxSize.v[1] = set->vignetteBoxSizeY;
+    (refDef->vignetteFromVisionSet).offset.v[0] = set->vignetteOffsetX;
+    (refDef->vignetteFromVisionSet).offset.v[1] = set->vignetteOffsetY;
+    (refDef->vignetteFromVisionSet).vignetteImage = (GfxImage *)0x0;
+    bVar1 = (set->vignetteImage).m_assets[0].m_assetIndex;
     if ((bVar1 != 0) && (s_CG_VisionSet.m_assetArray[bVar1].m_type == VISION_SET_ASSET_TYPE_IMAGE))
     {
       XVar8 = s_CG_VisionSet.m_assetArray[bVar1].m_header;
-      (param_1->vignetteFromVisionSet).vignetteImage = (GfxImage *)XVar8;
+      (refDef->vignetteFromVisionSet).vignetteImage = (GfxImage *)XVar8;
     }
-    (param_1->vignette).vignetteImage = (GfxImage *)XVar8;
-    (param_1->decalVolumes).drawDistance = param_2->decalVolumeDrawDistance;
-    (param_1->lightingFraction).bias = param_2->lightingFractionBias;
+    (refDef->vignette).vignetteImage = (GfxImage *)XVar8;
+    (refDef->decalVolumes).drawDistance = set->decalVolumeDrawDistance;
+    (refDef->lightingFraction).bias = set->lightingFractionBias;
     return;
   }
                     /* WARNING: Subroutine does not return */
@@ -2071,10 +2064,10 @@ LAB_141dbe9ba:
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_VisionSetApplySingleToRefDef(refdef_t *param_1,visionSetVarsBase_t *param_2)
+void __cdecl CG_VisionSetApplySingleToRefDef(refdef_t *refDef,visionSetVarsBase_t *visionSet)
 
 {
-  CG_VisionSetApplyToRefdef_Internal(param_1,param_2,1);
+  CG_VisionSetApplyToRefdef_Internal(refDef,visionSet,1);
   return;
 }
 
@@ -2083,36 +2076,36 @@ void __cdecl CG_VisionSetApplySingleToRefDef(refdef_t *param_1,visionSetVarsBase
 
 /* WARNING: Removing unreachable block (ram,0x000141dbdbcc) */
 
-void __cdecl CG_VisionSetApplyDefault(visionSetVars_t *param_1)
+void __cdecl CG_VisionSetApplyDefault(visionSetVars_t *visionSet)
 
 {
   VisionFieldType VVar1;
   float *pfVar2;
-  uint uVar3;
-  VisionFieldType *pVVar4;
+  uint pos;
+  VisionFieldType *pVVar3;
   
-  uVar3 = 0;
-  pVVar4 = &visionDefFields[0].fieldType;
+  pos = 0;
+  pVVar3 = &visionDefFields[0].fieldType;
   do {
-    if (param_1 == (visionSetVars_t *)0x0) {
+    if (visionSet == (visionSetVars_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",
                          0x1b1,ASSERT_TYPE_ASSERT,"(settings)","%s");
     }
-    pfVar2 = (float *)(&param_1->field_0x0 + *(ushort *)(pVVar4 + -1));
+    pfVar2 = (float *)(&visionSet->field_0x0 + *(ushort *)(pVVar3 + -1));
     bitarray_base<bitarray<224>_>::resetBit
-              ((bitarray_base<bitarray<224>_> *)&param_1->field_0x478,uVar3);
-    VVar1 = *pVVar4;
+              ((bitarray_base<bitarray<224>_> *)&visionSet->field_0x478,pos);
+    VVar1 = *pVVar3;
     if (VVar1 == FTYPE_BOOL) {
-      *(bool *)pfVar2 = ((<unnamed_type_def> *)(pVVar4 + 3))->enabled;
+      *(bool *)pfVar2 = ((<unnamed_type_def> *)(pVVar3 + 3))->enabled;
     }
     else if (VVar1 == FTYPE_FLOAT) {
-      *pfVar2 = ((<unnamed_type_def> *)(pVVar4 + 3))->value;
+      *pfVar2 = ((<unnamed_type_def> *)(pVVar3 + 3))->value;
     }
     else if (VVar1 == FTYPE_VEC3) {
-      *pfVar2 = ((<unnamed_type_def> *)(pVVar4 + 3))->value;
-      pfVar2[1] = (float)pVVar4[4];
-      pfVar2[2] = (float)pVVar4[5];
+      *pfVar2 = ((<unnamed_type_def> *)(pVVar3 + 3))->value;
+      pfVar2[1] = (float)pVVar3[4];
+      pfVar2[2] = (float)pVVar3[5];
     }
     else {
       if (2 < VVar1 - FTYPE_IMAGESET) {
@@ -2124,10 +2117,10 @@ void __cdecl CG_VisionSetApplyDefault(visionSetVars_t *param_1)
       *(undefined1 *)((longlong)pfVar2 + 3) = 0;
     }
     bitarray_base<bitarray<224>_>::setBit
-              ((bitarray_base<bitarray<224>_> *)&param_1->field_0x478,uVar3);
-    uVar3 = uVar3 + 1;
-    pVVar4 = pVVar4 + 10;
-  } while (uVar3 < 0xda);
+              ((bitarray_base<bitarray<224>_> *)&visionSet->field_0x478,pos);
+    pos = pos + 1;
+    pVVar3 = pVVar3 + 10;
+  } while (pos < 0xda);
   return;
 }
 
@@ -2140,20 +2133,20 @@ void __cdecl CG_VisionSetApplyDefault(visionSetVars_t *param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_VisionSetApplyNamedVisionSetToRefdef(char *param_1,refdef_t *param_2)
+void __cdecl CG_VisionSetApplyNamedVisionSetToRefdef(char *name,refdef_t *refDef)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint fieldNum;
+  ulonglong uVar2;
   ulonglong uVar3;
-  ulonglong uVar4;
   undefined1 auStackY_558 [32];
   visionSetVarsBase_t local_518;
   char local_68 [64];
   ulonglong local_28;
   
   local_28 = __security_cookie ^ (ulonglong)auStackY_558;
-  uVar3 = 0;
+  uVar2 = 0;
   local_518.inUse.array[0] = 0;
   local_518.inUse.array[1] = 0;
   local_518.inUse.array[2] = 0;
@@ -2163,23 +2156,23 @@ void __cdecl CG_VisionSetApplyNamedVisionSetToRefdef(char *param_1,refdef_t *par
   local_518.inUse.array[6] = 0;
   Com_sprintf(local_68,0x40,"vision/%s.vision");
   if ((local_68[0] != '\0') &&
-     (bVar1 = CG_VisionSetLoadVisionFile(local_68,(visionSetVars_t *)&local_518), uVar4 = uVar3,
+     (bVar1 = CG_VisionSetLoadVisionFile(local_68,(visionSetVars_t *)&local_518), uVar3 = uVar2,
      bVar1)) {
     do {
-      uVar2 = (uint)uVar3;
-      if (0xdf < uVar2) {
+      fieldNum = (uint)uVar2;
+      if (0xdf < fieldNum) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\bitarray.h",0x101,
                            ASSERT_TYPE_ASSERT,"( pos ) < ( impl()->getBitCount() )",
                            "pos < impl()->getBitCount()\n\t%i, %i");
       }
-      if ((local_518.inUse.array[uVar4 >> 5] & 0x80000000U >> ((byte)uVar3 & 0x1f)) == 0) {
-        CG_VisionSetApplyDefaultToField(uVar2,(visionSetVars_t *)&local_518);
+      if ((local_518.inUse.array[uVar3 >> 5] & 0x80000000U >> ((byte)uVar2 & 0x1f)) == 0) {
+        CG_VisionSetApplyDefaultToField(fieldNum,(visionSetVars_t *)&local_518);
       }
-      uVar3 = (ulonglong)(uVar2 + 1);
-      uVar4 = uVar4 + 1;
-    } while (uVar2 + 1 < 0xda);
-    CG_VisionSetApplyToRefdef_Internal(param_2,&local_518,1);
+      uVar2 = (ulonglong)(fieldNum + 1);
+      uVar3 = uVar3 + 1;
+    } while (fieldNum + 1 < 0xda);
+    CG_VisionSetApplyToRefdef_Internal(refDef,&local_518,1);
   }
   return;
 }
@@ -2215,7 +2208,8 @@ void __cdecl CG_VisionSetApplyNamedVisionSetToRefdef(char *param_1,refdef_t *par
 /* WARNING: Enum "BehaviorTreeDecoratorType": Some values do not have unique names */
 
 void __cdecl
-CG_VisionSet_FixupAssetIndices(visionSetVarsBase_t *param_1,uchar *param_2,uint param_3)
+CG_VisionSet_FixupAssetIndices
+          (visionSetVarsBase_t *vision,uchar *oldToNewAssetIndexMap,uint oldAssetCount)
 
 {
   CG_VisionSet_AssetBlend *pCVar1;
@@ -2225,37 +2219,37 @@ CG_VisionSet_FixupAssetIndices(visionSetVarsBase_t *param_1,uchar *param_2,uint 
   
   uVar3 = 0;
   do {
-    pCVar1 = (param_1->clutSet).m_assets + uVar3;
+    pCVar1 = (vision->clutSet).m_assets + uVar3;
     if (pCVar1->m_weight == '\0') break;
-    if (param_3 <= pCVar1->m_assetIndex) {
+    if (oldAssetCount <= pCVar1->m_assetIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",
                          0x47a,ASSERT_TYPE_ASSERT,"(oldAssetIndex < oldAssetCount)","%s");
     }
     uVar3 = uVar3 + 1;
-    pCVar1->m_assetIndex = param_2[pCVar1->m_assetIndex];
+    pCVar1->m_assetIndex = oldToNewAssetIndexMap[pCVar1->m_assetIndex];
   } while (uVar3 != 9);
-  bVar2 = (param_1->thermalRadiationLut).m_assets[0].m_assetIndex;
+  bVar2 = (vision->thermalRadiationLut).m_assets[0].m_assetIndex;
   uVar4 = 0;
-  if (param_3 <= bVar2) {
+  if (oldAssetCount <= bVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",0x483
                        ,ASSERT_TYPE_ASSERT,"(oldAssetIndex < oldAssetCount)","%s");
   }
-  (param_1->thermalRadiationLut).m_assets[0].m_assetIndex = param_2[bVar2];
+  (vision->thermalRadiationLut).m_assets[0].m_assetIndex = oldToNewAssetIndexMap[bVar2];
   do {
-    pCVar1 = (param_1->fogSpline).m_assets + uVar4;
+    pCVar1 = (vision->fogSpline).m_assets + uVar4;
     if (pCVar1->m_weight == '\0') break;
-    if (param_3 <= pCVar1->m_assetIndex) {
+    if (oldAssetCount <= pCVar1->m_assetIndex) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_visionsets_common.cpp",
                          0x491,ASSERT_TYPE_ASSERT,"(oldAssetIndex < oldAssetCount)","%s");
     }
     uVar3 = (int)uVar4 + 1;
     uVar4 = (ulonglong)uVar3;
-    pCVar1->m_assetIndex = param_2[pCVar1->m_assetIndex];
+    pCVar1->m_assetIndex = oldToNewAssetIndexMap[pCVar1->m_assetIndex];
   } while (uVar3 != 9);
-  param_1->assetTableResetCounter = s_CG_VisionSet.m_resetCounter;
+  vision->assetTableResetCounter = s_CG_VisionSet.m_resetCounter;
   return;
 }
 

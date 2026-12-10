@@ -40,7 +40,7 @@ void __cdecl simplehttp_term(void)
 
 // 143A94A10  simplehttp_open_connection  (<external>/workspace/iw8/shared/cpp/simplehttp/src/simplehttp.cpp:160)
 
-int __cdecl simplehttp_open_connection(SimpleHttpConnection *param_1,char *param_2,int param_3)
+int __cdecl simplehttp_open_connection(SimpleHttpConnection *connection,char *host,int port)
 
 {
   undefined2 uVar1;
@@ -61,7 +61,7 @@ int __cdecl simplehttp_open_connection(SimpleHttpConnection *param_1,char *param
   
   uVar4 = Ordinal_23(2,1,6);
   local_48 = 0;
-  *(undefined8 *)param_1->impl = uVar4;
+  *(undefined8 *)connection->impl = uVar4;
   local_44 = 2;
   local_40 = 1;
   local_38 = 0;
@@ -69,7 +69,7 @@ int __cdecl simplehttp_open_connection(SimpleHttpConnection *param_1,char *param
   uStack_28 = 0;
   uStack_20 = 0;
   local_3c = 6;
-  iVar2 = getaddrinfo(param_2,0,&local_48,&local_res20);
+  iVar2 = getaddrinfo(host,0,&local_48,&local_res20);
   if (iVar2 != 0) {
     Ordinal_111();
     simplehttp_log_message(Error,"Failed to resolve domain name to ip address - Err: %d");
@@ -77,7 +77,7 @@ int __cdecl simplehttp_open_connection(SimpleHttpConnection *param_1,char *param
   }
   if (*(int *)(local_res20 + 4) == 2) {
     lVar5 = *(longlong *)(local_res20 + 0x20);
-    uVar1 = Ordinal_9(param_3 & 0xffff);
+    uVar1 = Ordinal_9(port & 0xffff);
     uVar4 = 0x10;
   }
   else {
@@ -86,56 +86,56 @@ int __cdecl simplehttp_open_connection(SimpleHttpConnection *param_1,char *param
       return -1;
     }
     lVar5 = *(longlong *)(local_res20 + 0x20);
-    uVar1 = Ordinal_9(param_3 & 0xffff);
+    uVar1 = Ordinal_9(port & 0xffff);
     uVar4 = 0x1c;
   }
   *(undefined2 *)(lVar5 + 2) = uVar1;
-  iVar2 = Ordinal_4(*(undefined8 *)param_1->impl,lVar5,uVar4);
+  iVar2 = Ordinal_4(*(undefined8 *)connection->impl,lVar5,uVar4);
   if (iVar2 != 0) {
     Ordinal_111();
     simplehttp_log_message(Error,"Failed to connect - Err: %d");
     return -1;
   }
   local_res8[0] = 30000;
-  iVar2 = Ordinal_21(*(undefined8 *)param_1->impl,0xffff,0x1006,local_res8,4);
+  iVar2 = Ordinal_21(*(undefined8 *)connection->impl,0xffff,0x1006,local_res8,4);
   if (iVar2 != 0) {
     Ordinal_111();
     simplehttp_log_message(Error,"Failed to set socket recieve timeout - Err: %d");
     return -1;
   }
-  iVar2 = Ordinal_21(*(undefined8 *)param_1->impl,0xffff,0x1005,local_res8,4);
+  iVar2 = Ordinal_21(*(undefined8 *)connection->impl,0xffff,0x1005,local_res8,4);
   if (iVar2 != 0) {
     Ordinal_111();
     simplehttp_log_message(Error,"Failed to set socket send timeout - Err: %d");
     return -1;
   }
-  uVar3 = snprintf(param_1->impl + 8,0x400,"%s:%d");
+  uVar3 = snprintf(connection->impl + 8,0x400,"%s:%d");
   if (0x3ff < uVar3) {
     simplehttp_log_message
               (Error,
                "Failed to store the host Url - Too long. We have space for %zu chars. Given %zu");
     return -1;
   }
-  param_1->impl[0x2408] = '\0';
-  param_1->impl[0x2409] = '\0';
-  param_1->impl[0x240a] = '\0';
-  param_1->impl[0x240b] = '\0';
-  param_1->impl[0x240c] = '\0';
-  param_1->impl[0x240d] = '\0';
-  param_1->impl[0x240e] = '\0';
-  param_1->impl[0x240f] = '\0';
+  connection->impl[0x2408] = '\0';
+  connection->impl[0x2409] = '\0';
+  connection->impl[0x240a] = '\0';
+  connection->impl[0x240b] = '\0';
+  connection->impl[0x240c] = '\0';
+  connection->impl[0x240d] = '\0';
+  connection->impl[0x240e] = '\0';
+  connection->impl[0x240f] = '\0';
   return 0;
 }
 
 
 // 143A94770  simplehttp_close_connection  (<external>/workspace/iw8/shared/cpp/simplehttp/src/simplehttp.cpp:264)
 
-int __cdecl simplehttp_close_connection(SimpleHttpConnection *param_1)
+int __cdecl simplehttp_close_connection(SimpleHttpConnection *connection)
 
 {
   int iVar1;
   
-  iVar1 = Ordinal_3(*(undefined8 *)param_1->impl);
+  iVar1 = Ordinal_3(*(undefined8 *)connection->impl);
   if (iVar1 != 0) {
     Ordinal_111();
     simplehttp_log_message(Error,"Failed to close socket - Err: %d");
@@ -147,7 +147,7 @@ int __cdecl simplehttp_close_connection(SimpleHttpConnection *param_1)
 
 // 143A95D50  simplehttp_socket_send_all  (<external>/workspace/iw8/shared/cpp/simplehttp/src/simplehttp.cpp:277)
 
-int __cdecl simplehttp_socket_send_all(ulong64 param_1,char *param_2,ulong64 param_3)
+int __cdecl simplehttp_socket_send_all(ulong64 sock,char *data,ulong64 dataLen)
 
 {
   undefined4 uVar1;
@@ -155,20 +155,20 @@ int __cdecl simplehttp_socket_send_all(ulong64 param_1,char *param_2,ulong64 par
   ulonglong uVar3;
   
   uVar3 = 0;
-  if (param_3 != 0) {
+  if (dataLen != 0) {
     do {
-      uVar1 = (undefined4)(param_3 - uVar3);
-      if (0x7fffffff < param_3 - uVar3) {
+      uVar1 = (undefined4)(dataLen - uVar3);
+      if (0x7fffffff < dataLen - uVar3) {
         uVar1 = 0x7fffffff;
       }
-      iVar2 = Ordinal_19(param_1,param_2 + uVar3,uVar1,0);
+      iVar2 = Ordinal_19(sock,data + uVar3,uVar1,0);
       if (iVar2 < 0) {
         Ordinal_111();
         simplehttp_log_message(Error,"Failed to send - Err: %d");
         return -1;
       }
       uVar3 = uVar3 + (longlong)iVar2;
-    } while (uVar3 < param_3);
+    } while (uVar3 < dataLen);
   }
   return 0;
 }
@@ -180,14 +180,14 @@ int __cdecl simplehttp_socket_send_all(ulong64 param_1,char *param_2,ulong64 par
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl simplehttp_send_request(SimpleHttpConnectionImpl *param_1,SimpleHttpRequest *param_2)
+int __cdecl simplehttp_send_request(SimpleHttpConnectionImpl *connection,SimpleHttpRequest *request)
 
 {
-  ulong64 uVar1;
-  int iVar2;
-  ulonglong uVar3;
-  longlong lVar4;
-  ulonglong uVar5;
+  ulong64 sock;
+  int iVar1;
+  ulonglong uVar2;
+  longlong lVar3;
+  ulonglong uVar4;
   undefined1 auStack_2058 [32];
   char *local_2038;
   char *local_2030;
@@ -197,52 +197,52 @@ int __cdecl simplehttp_send_request(SimpleHttpConnectionImpl *param_1,SimpleHttp
   
   uStack_20 = 0x143a95a7f;
   local_28 = __security_cookie ^ (ulonglong)auStack_2058;
-  local_2030 = param_1->hostUrl;
-  local_2038 = param_2->path;
-  iVar2 = snprintf(local_2028,0x2000,"%s %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: IndyFs/1.0.0\r\n");
-  uVar3 = (ulonglong)iVar2;
-  if (uVar3 < 0x2000) {
-    if ((param_2->body == (void *)0x0) || (param_2->bodySize == 0)) {
-      iVar2 = snprintf(local_2028 + uVar3,0x2000 - uVar3,"Content-Length: 0\r\n");
+  local_2030 = connection->hostUrl;
+  local_2038 = request->path;
+  iVar1 = snprintf(local_2028,0x2000,"%s %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: IndyFs/1.0.0\r\n");
+  uVar2 = (ulonglong)iVar1;
+  if (uVar2 < 0x2000) {
+    if ((request->body == (void *)0x0) || (request->bodySize == 0)) {
+      iVar1 = snprintf(local_2028 + uVar2,0x2000 - uVar2,"Content-Length: 0\r\n");
     }
     else {
-      iVar2 = snprintf(local_2028 + uVar3,0x2000 - uVar3,"Content-Length: %zu\r\n");
+      iVar1 = snprintf(local_2028 + uVar2,0x2000 - uVar2,"Content-Length: %zu\r\n");
     }
-    uVar3 = uVar3 + (longlong)iVar2;
-    if (uVar3 < 0x2000) {
-      if ((param_2->headers != (SimpleHttpRequestHeader *)0x0) &&
-         (uVar5 = 0, param_2->headersLen != 0)) {
-        lVar4 = 0;
+    uVar2 = uVar2 + (longlong)iVar1;
+    if (uVar2 < 0x2000) {
+      if ((request->headers != (SimpleHttpRequestHeader *)0x0) &&
+         (uVar4 = 0, request->headersLen != 0)) {
+        lVar3 = 0;
         do {
-          local_2038 = *(char **)((longlong)&param_2->headers->value + lVar4);
-          iVar2 = snprintf(local_2028 + uVar3,0x2000 - uVar3,"%s: %s\r\n");
-          uVar3 = uVar3 + (longlong)iVar2;
-          if (0x1fff < uVar3) goto LAB_143a95bca;
-          uVar5 = uVar5 + 1;
-          lVar4 = lVar4 + 0x10;
-        } while (uVar5 < param_2->headersLen);
+          local_2038 = *(char **)((longlong)&request->headers->value + lVar3);
+          iVar1 = snprintf(local_2028 + uVar2,0x2000 - uVar2,"%s: %s\r\n");
+          uVar2 = uVar2 + (longlong)iVar1;
+          if (0x1fff < uVar2) goto LAB_143a95bca;
+          uVar4 = uVar4 + 1;
+          lVar3 = lVar3 + 0x10;
+        } while (uVar4 < request->headersLen);
       }
-      uVar5 = uVar3 + 2;
-      if (uVar5 < 0x2000) {
-        (local_2028 + uVar3)[0] = '\r';
-        (local_2028 + uVar3)[1] = '\n';
-        if (0x1fff < uVar5) {
+      uVar4 = uVar2 + 2;
+      if (uVar4 < 0x2000) {
+        (local_2028 + uVar2)[0] = '\r';
+        (local_2028 + uVar2)[1] = '\n';
+        if (0x1fff < uVar4) {
                     /* WARNING: Subroutine does not return */
           __report_rangecheckfailure();
         }
-        uVar1 = param_1->sock;
-        local_2028[uVar3 + 2] = '\0';
-        iVar2 = simplehttp_socket_send_all(uVar1,local_2028,uVar5);
-        if ((iVar2 == 0) &&
-           (((param_2->body == (char *)0x0 || (param_2->bodySize == 0)) ||
-            (iVar2 = simplehttp_socket_send_all(param_1->sock,param_2->body,param_2->bodySize),
-            iVar2 == 0)))) {
-          (param_1->responseState).stage = ResponseInit;
-          (param_1->responseState).contentLength = 0xffffffffffffffff;
-          (param_1->responseState).chunkedTransfer = false;
-          (param_1->responseState).consumedBytes = 0;
-          iVar2 = _stricmp(param_2->verb,"HEAD");
-          (param_1->responseState).skipBody = iVar2 == 0;
+        sock = connection->sock;
+        local_2028[uVar2 + 2] = '\0';
+        iVar1 = simplehttp_socket_send_all(sock,local_2028,uVar4);
+        if ((iVar1 == 0) &&
+           (((request->body == (char *)0x0 || (request->bodySize == 0)) ||
+            (iVar1 = simplehttp_socket_send_all(connection->sock,request->body,request->bodySize),
+            iVar1 == 0)))) {
+          (connection->responseState).stage = ResponseInit;
+          (connection->responseState).contentLength = 0xffffffffffffffff;
+          (connection->responseState).chunkedTransfer = false;
+          (connection->responseState).consumedBytes = 0;
+          iVar1 = _stricmp(request->verb,"HEAD");
+          (connection->responseState).skipBody = iVar1 == 0;
           return 0;
         }
       }
@@ -268,13 +268,14 @@ LAB_143a95bca:
 
 // 143A95830  simplehttp_receive_more_bytes  (<external>/workspace/iw8/shared/cpp/simplehttp/src/simplehttp.cpp:389)
 
-int __cdecl simplehttp_receive_more_bytes(SimpleHttpConnectionImpl *param_1)
+int __cdecl simplehttp_receive_more_bytes(SimpleHttpConnectionImpl *connection)
 
 {
   int iVar1;
   
-  iVar1 = Ordinal_16(param_1->sock,param_1->internalBuffer + param_1->internalBufferCurrenLen,
-                     0x2000 - (int)param_1->internalBufferCurrenLen,0);
+  iVar1 = Ordinal_16(connection->sock,
+                     connection->internalBuffer + connection->internalBufferCurrenLen,
+                     0x2000 - (int)connection->internalBufferCurrenLen,0);
   if (iVar1 < 0) {
     Ordinal_111();
     simplehttp_log_message
@@ -283,12 +284,12 @@ int __cdecl simplehttp_receive_more_bytes(SimpleHttpConnectionImpl *param_1)
   }
   if (iVar1 == 0) {
     iVar1 = -0x2ee00ff;
-    if ((param_1->responseState).stage == ResponseInit) {
+    if ((connection->responseState).stage == ResponseInit) {
       iVar1 = -0x1ee00ff;
     }
     return iVar1;
   }
-  param_1->internalBufferCurrenLen = param_1->internalBufferCurrenLen + (longlong)iVar1;
+  connection->internalBufferCurrenLen = connection->internalBufferCurrenLen + (longlong)iVar1;
   return iVar1;
 }
 
@@ -296,11 +297,12 @@ int __cdecl simplehttp_receive_more_bytes(SimpleHttpConnectionImpl *param_1)
 // 143A94F00  simplehttp_read_first_response_line  (<external>/workspace/iw8/shared/cpp/simplehttp/src/simplehttp.cpp:432)
 
 int __cdecl
-simplehttp_read_first_response_line(SimpleHttpConnectionImpl *param_1,SimpleHttpResponse *param_2)
+simplehttp_read_first_response_line
+          (SimpleHttpConnectionImpl *connection,SimpleHttpResponse *response)
 
 {
   SimpleHttpResponseState *pSVar1;
-  char *_Dst;
+  char *_Buffer;
   ulong64 *puVar2;
   ulong64 uVar3;
   int iVar4;
@@ -308,15 +310,15 @@ simplehttp_read_first_response_line(SimpleHttpConnectionImpl *param_1,SimpleHttp
   ulonglong uVar6;
   char *pcVar7;
   
-  pSVar1 = &param_1->responseState;
+  pSVar1 = &connection->responseState;
   if (pSVar1->stage == ResponseInit) {
-    if ((param_2->headers != (SimpleHttpResponseHeader *)0x0) &&
-       (uVar5 = 0, uVar6 = uVar5, param_2->headersLen != 0)) {
+    if ((response->headers != (SimpleHttpResponseHeader *)0x0) &&
+       (uVar5 = 0, uVar6 = uVar5, response->headersLen != 0)) {
       do {
         uVar6 = uVar6 + 1;
-        *(undefined8 *)((longlong)&param_2->headers->valueLen + uVar5) = 0;
+        *(undefined8 *)((longlong)&response->headers->valueLen + uVar5) = 0;
         uVar5 = uVar5 + 0x20;
-      } while (uVar6 < param_2->headersLen);
+      } while (uVar6 < response->headersLen);
     }
     pSVar1->stage = FirstLine;
   }
@@ -327,19 +329,19 @@ simplehttp_read_first_response_line(SimpleHttpConnectionImpl *param_1,SimpleHttp
               );
     return -1;
   }
-  _Dst = param_1->internalBuffer;
-  puVar2 = &param_1->internalBufferCurrenLen;
+  _Buffer = connection->internalBuffer;
+  puVar2 = &connection->internalBufferCurrenLen;
   uVar3 = *puVar2;
-  if ((uVar3 != 0) && (pcVar7 = _Dst, uVar3 != 1)) {
+  if ((uVar3 != 0) && (pcVar7 = _Buffer, uVar3 != 1)) {
     do {
       if ((*pcVar7 == '\r') && (pcVar7[1] == '\n')) {
         if (pcVar7 != (char *)0x0) {
           *pcVar7 = '\0';
-          iVar4 = sscanf(_Dst,"HTTP/%*d.%*d %d %*s");
+          iVar4 = sscanf(_Buffer,"HTTP/%*d.%*d %d %*s");
           if (iVar4 == 1) {
-            memmove(_Dst,pcVar7 + 2,(longlong)param_1 + *puVar2 + (0x406 - (longlong)pcVar7));
+            memmove(_Buffer,pcVar7 + 2,(longlong)connection + *puVar2 + (0x406 - (longlong)pcVar7));
             pSVar1->stage = Headers;
-            *puVar2 = (longlong)param_1 + *puVar2 + (0x406 - (longlong)pcVar7);
+            *puVar2 = (longlong)connection + *puVar2 + (0x406 - (longlong)pcVar7);
             return 0;
           }
           goto LAB_143a94ff3;
@@ -347,7 +349,7 @@ simplehttp_read_first_response_line(SimpleHttpConnectionImpl *param_1,SimpleHttp
         break;
       }
       pcVar7 = pcVar7 + 1;
-    } while ((ulonglong)((longlong)pcVar7 - (longlong)_Dst) < uVar3 - 1);
+    } while ((ulonglong)((longlong)pcVar7 - (longlong)_Buffer) < uVar3 - 1);
   }
   if (uVar3 == 0x2000) {
     simplehttp_log_message
@@ -366,7 +368,7 @@ LAB_143a94ff3:
 
 // 143A95E30  trim_whitespace  (<external>/workspace/iw8/shared/cpp/simplehttp/src/simplehttp.cpp:497)
 
-char * __cdecl trim_whitespace(char *param_1)
+char * __cdecl trim_whitespace(char *str)
 
 {
   longlong lVar1;
@@ -374,31 +376,32 @@ char * __cdecl trim_whitespace(char *param_1)
   longlong lVar3;
   byte *pbVar4;
   
-  iVar2 = isspace((uint)(byte)*param_1);
+  iVar2 = isspace((uint)(byte)*str);
   while (iVar2 != 0) {
-    pbVar4 = (byte *)(param_1 + 1);
-    param_1 = param_1 + 1;
+    pbVar4 = (byte *)(str + 1);
+    str = str + 1;
     iVar2 = isspace((uint)*pbVar4);
   }
-  if (*param_1 != 0) {
+  if (*str != 0) {
     lVar1 = -1;
     do {
       lVar3 = lVar1;
       lVar1 = lVar3 + 1;
-    } while (param_1[lVar3 + 1] != 0);
-    pbVar4 = (byte *)(param_1 + lVar3);
-    while ((param_1 < pbVar4 && (iVar2 = isspace((uint)*pbVar4), iVar2 != 0))) {
+    } while (str[lVar3 + 1] != 0);
+    pbVar4 = (byte *)(str + lVar3);
+    while ((str < pbVar4 && (iVar2 = isspace((uint)*pbVar4), iVar2 != 0))) {
       pbVar4 = pbVar4 + -1;
     }
     pbVar4[1] = 0;
   }
-  return (char *)(byte *)param_1;
+  return (char *)(byte *)str;
 }
 
 
 // 143A950D0  simplehttp_read_headers  (<external>/workspace/iw8/shared/cpp/simplehttp/src/simplehttp.cpp:526)
 
-int __cdecl simplehttp_read_headers(SimpleHttpConnectionImpl *param_1,SimpleHttpResponse *param_2)
+int __cdecl
+simplehttp_read_headers(SimpleHttpConnectionImpl *connection,SimpleHttpResponse *response)
 
 {
   char *_Str;
@@ -414,15 +417,15 @@ int __cdecl simplehttp_read_headers(SimpleHttpConnectionImpl *param_1,SimpleHttp
   ulonglong _Size;
   char *local_res8;
   
-  if ((param_1->responseState).stage != Headers) {
+  if ((connection->responseState).stage != Headers) {
     simplehttp_log_message
               (Error,
                "Failed to parse headers - Request isn\'t in Headers state. Possibly called simplehttp_read_first_response_line() twice?"
               );
     return -1;
   }
-  _Str = param_1->internalBuffer;
-  uVar4 = param_1->internalBufferCurrenLen;
+  _Str = connection->internalBuffer;
+  uVar4 = connection->internalBufferCurrenLen;
   while ((uVar4 != 0 && (pcVar5 = _Str, uVar4 != 1))) {
     while ((*pcVar5 != '\r' || (pcVar5[1] != '\n'))) {
       pcVar5 = pcVar5 + 1;
@@ -430,10 +433,10 @@ int __cdecl simplehttp_read_headers(SimpleHttpConnectionImpl *param_1,SimpleHttp
     }
     if (pcVar5 == (char *)0x0) break;
     *pcVar5 = '\0';
-    if (pcVar5 + (-0x408 - (longlong)param_1) == (char *)0x0) {
-      memmove(_Str,param_1->internalBuffer + 2,param_1->internalBufferCurrenLen - 2);
-      param_1->internalBufferCurrenLen = param_1->internalBufferCurrenLen - 2;
-      (param_1->responseState).stage = Body;
+    if (pcVar5 + (-0x408 - (longlong)connection) == (char *)0x0) {
+      memmove(_Str,connection->internalBuffer + 2,connection->internalBufferCurrenLen - 2);
+      connection->internalBufferCurrenLen = connection->internalBufferCurrenLen - 2;
+      (connection->responseState).stage = Body;
       return 0;
     }
     pcVar2 = strchr(_Str,0x3a);
@@ -454,19 +457,19 @@ int __cdecl simplehttp_read_headers(SimpleHttpConnectionImpl *param_1,SimpleHttp
       piVar3 = _errno();
       *piVar3 = 0;
       uVar4 = strtoull(pcVar2,&local_res8,10);
-      (param_1->responseState).contentLength = uVar4;
+      (connection->responseState).contentLength = uVar4;
       if (local_res8 == pcVar2) {
         simplehttp_log_message(Error,"Failed to parse content-length value `%s` - No digits found");
         return -1;
       }
       piVar3 = _errno();
-      if ((*piVar3 == 0x22) && ((param_1->responseState).contentLength == 0xffffffffffffffff)) {
+      if ((*piVar3 == 0x22) && ((connection->responseState).contentLength == 0xffffffffffffffff)) {
         simplehttp_log_message(Error,"Failed to parse content-length value `%s` - Integer overflow")
         ;
         return -1;
       }
       piVar3 = _errno();
-      if ((*piVar3 != 0) && ((param_1->responseState).contentLength == 0)) {
+      if ((*piVar3 != 0) && ((connection->responseState).contentLength == 0)) {
         _errno();
         simplehttp_log_message
                   (Error,"Failed to parse content-length value `%s` - Unspecified error: %d");
@@ -476,36 +479,36 @@ int __cdecl simplehttp_read_headers(SimpleHttpConnectionImpl *param_1,SimpleHttp
     else {
       iVar1 = _stricmp(_Str1,"transfer-encoding");
       if ((iVar1 == 0) && (iVar1 = _stricmp(pcVar2,"chunked"), iVar1 == 0)) {
-        (param_1->responseState).chunkedTransfer = true;
+        (connection->responseState).chunkedTransfer = true;
       }
     }
-    if ((param_2->headers != (SimpleHttpResponseHeader *)0x0) &&
-       (uVar6 = 0, param_2->headersLen != 0)) {
+    if ((response->headers != (SimpleHttpResponseHeader *)0x0) &&
+       (uVar6 = 0, response->headersLen != 0)) {
       lVar7 = 0;
 LAB_143a952c9:
-      iVar1 = _stricmp(_Str1,*(char **)((longlong)&param_2->headers->key + lVar7));
+      iVar1 = _stricmp(_Str1,*(char **)((longlong)&response->headers->key + lVar7));
       if (iVar1 != 0) goto code_r0x000143a952de;
       uVar8 = 0xffffffffffffffff;
       do {
         uVar8 = uVar8 + 1;
       } while (pcVar2[uVar8] != '\0');
-      _Size = param_2->headers[uVar6].valueSize;
+      _Size = response->headers[uVar6].valueSize;
       if (uVar8 <= _Size) {
         _Size = uVar8;
       }
-      memcpy(param_2->headers[uVar6].value,pcVar2,_Size);
-      param_2->headers[uVar6].valueLen = uVar8;
+      memcpy(response->headers[uVar6].value,pcVar2,_Size);
+      response->headers[uVar6].valueLen = uVar8;
     }
 LAB_143a95327:
     memmove(_Str,pcVar5 + 2,
-            (param_1->internalBufferCurrenLen - (longlong)(pcVar5 + (-0x408 - (longlong)param_1))) -
-            2);
-    param_1->internalBufferCurrenLen =
-         (longlong)param_1 + param_1->internalBufferCurrenLen + (0x406 - (longlong)pcVar5);
-    uVar4 = param_1->internalBufferCurrenLen;
+            (connection->internalBufferCurrenLen -
+            (longlong)(pcVar5 + (-0x408 - (longlong)connection))) - 2);
+    connection->internalBufferCurrenLen =
+         (longlong)connection + connection->internalBufferCurrenLen + (0x406 - (longlong)pcVar5);
+    uVar4 = connection->internalBufferCurrenLen;
   }
 LAB_143a95159:
-  if (param_1->internalBufferCurrenLen == 0x2000) {
+  if (connection->internalBufferCurrenLen == 0x2000) {
     simplehttp_log_message
               (Error,
                "Failed to parse first response line - Failed to find a newline. Response is malformed or kSimpleHttpConnectionBufferSize is too small"
@@ -519,14 +522,15 @@ LAB_143a95159:
 code_r0x000143a952de:
   uVar6 = uVar6 + 1;
   lVar7 = lVar7 + 0x20;
-  if (param_2->headersLen <= uVar6) goto LAB_143a95327;
+  if (response->headersLen <= uVar6) goto LAB_143a95327;
   goto LAB_143a952c9;
 }
 
 
 // 143A95510  simplehttp_read_to_end  (<external>/workspace/iw8/shared/cpp/simplehttp/src/simplehttp.cpp:639)
 
-int __cdecl simplehttp_read_to_end(SimpleHttpConnectionImpl *param_1,SimpleHttpResponse *param_2)
+int __cdecl
+simplehttp_read_to_end(SimpleHttpConnectionImpl *connection,SimpleHttpResponse *response)
 
 {
   ulong64 *puVar1;
@@ -538,55 +542,55 @@ int __cdecl simplehttp_read_to_end(SimpleHttpConnectionImpl *param_1,SimpleHttpR
   ulonglong uVar7;
   ulong64 uVar8;
   
-  if ((param_1->responseState).stage != Body) {
+  if ((connection->responseState).stage != Body) {
     simplehttp_log_message
               (Error,"Failed to read body - Request isn\'t in Body stage. Current stage: %d");
     return -1;
   }
-  if ((param_1->responseState).skipBody == false) {
-    if ((param_1->responseState).chunkedTransfer != false) {
+  if ((connection->responseState).skipBody == false) {
+    if ((connection->responseState).chunkedTransfer != false) {
       simplehttp_log_message
                 (Error,"Failed to read body - Chunked transfer encoding is unimplemented");
       return -1;
     }
-    uVar8 = (param_1->responseState).contentLength;
+    uVar8 = (connection->responseState).contentLength;
     if (uVar8 == 0xffffffffffffffff) {
       simplehttp_log_message
                 (Error,"Failed to read body - Response didn\'t include a Content-Length header");
       return -1;
     }
-    pvVar2 = param_2->destBuffer;
-    if (((pvVar2 != (void *)0x0) && (param_2->destSize != 0)) ||
-       (param_2->callback != (_func___cdecl_int_void_ptr_ulong64_int_void_ptr *)0x0)) {
-      if ((pvVar2 == (void *)0x0) || (param_2->destSize == 0)) {
-        if (param_2->callback == (_func___cdecl_int_void_ptr_ulong64_int_void_ptr *)0x0) {
+    pvVar2 = response->destBuffer;
+    if (((pvVar2 != (void *)0x0) && (response->destSize != 0)) ||
+       (response->callback != (_func___cdecl_int_void_ptr_ulong64_int_void_ptr *)0x0)) {
+      if ((pvVar2 == (void *)0x0) || (response->destSize == 0)) {
+        if (response->callback == (_func___cdecl_int_void_ptr_ulong64_int_void_ptr *)0x0) {
           simplehttp_log_message
                     (Error,
                      "Got to invalid code path in simplehttp_read_to_end() - No response dest buffer or callback was set"
                     );
           return -1;
         }
-        uVar6 = uVar8 - (param_1->responseState).consumedBytes;
-        uVar7 = param_1->internalBufferCurrenLen;
-        if (uVar6 <= param_1->internalBufferCurrenLen) {
+        uVar6 = uVar8 - (connection->responseState).consumedBytes;
+        uVar7 = connection->internalBufferCurrenLen;
+        if (uVar6 <= connection->internalBufferCurrenLen) {
           uVar7 = uVar6;
         }
-        iVar5 = (*param_2->callback)
-                          (param_1->internalBuffer,uVar7,param_2->statusCode,
-                           param_2->callbackUserData);
+        iVar5 = (*response->callback)
+                          (connection->internalBuffer,uVar7,response->statusCode,
+                           response->callbackUserData);
         if (iVar5 != 0) {
-          (param_1->responseState).stage = BodyDiscardCallbackError;
+          (connection->responseState).stage = BodyDiscardCallbackError;
           return 0;
         }
-        memmove(param_1->internalBuffer,param_1->internalBuffer + uVar7,
-                param_1->internalBufferCurrenLen - uVar7);
-        uVar8 = param_1->internalBufferCurrenLen;
-        puVar1 = &(param_1->responseState).consumedBytes;
+        memmove(connection->internalBuffer,connection->internalBuffer + uVar7,
+                connection->internalBufferCurrenLen - uVar7);
+        uVar8 = connection->internalBufferCurrenLen;
+        puVar1 = &(connection->responseState).consumedBytes;
         *puVar1 = *puVar1 + uVar7;
         uVar8 = uVar8 - uVar7;
-        uVar3 = (param_1->responseState).consumedBytes;
-        uVar4 = (param_1->responseState).contentLength;
-        param_1->internalBufferCurrenLen = uVar8;
+        uVar3 = (connection->responseState).consumedBytes;
+        uVar4 = (connection->responseState).contentLength;
+        connection->internalBufferCurrenLen = uVar8;
         if (uVar3 != uVar4) {
           if (uVar8 == 0) {
             return -0x3ee00ff;
@@ -600,38 +604,38 @@ LAB_143a95732:
         }
         goto LAB_143a9576e;
       }
-      uVar3 = (param_1->responseState).consumedBytes;
-      uVar7 = param_2->destSize - uVar3;
+      uVar3 = (connection->responseState).consumedBytes;
+      uVar7 = response->destSize - uVar3;
       if (0 < (longlong)uVar7) {
-        uVar6 = param_1->internalBufferCurrenLen;
-        if (uVar8 - uVar3 <= param_1->internalBufferCurrenLen) {
+        uVar6 = connection->internalBufferCurrenLen;
+        if (uVar8 - uVar3 <= connection->internalBufferCurrenLen) {
           uVar6 = uVar8 - uVar3;
         }
         if (uVar6 < uVar7) {
           uVar7 = uVar6;
         }
-        memcpy((void *)(uVar3 + (longlong)pvVar2),param_1->internalBuffer,uVar7);
-        memmove(param_1->internalBuffer,param_1->internalBuffer + uVar7,
-                param_1->internalBufferCurrenLen - uVar7);
-        uVar8 = param_1->internalBufferCurrenLen;
-        puVar1 = &(param_1->responseState).consumedBytes;
+        memcpy((void *)(uVar3 + (longlong)pvVar2),connection->internalBuffer,uVar7);
+        memmove(connection->internalBuffer,connection->internalBuffer + uVar7,
+                connection->internalBufferCurrenLen - uVar7);
+        uVar8 = connection->internalBufferCurrenLen;
+        puVar1 = &(connection->responseState).consumedBytes;
         *puVar1 = *puVar1 + uVar7;
         uVar8 = uVar8 - uVar7;
-        uVar3 = (param_1->responseState).consumedBytes;
-        uVar4 = (param_1->responseState).contentLength;
-        param_1->internalBufferCurrenLen = uVar8;
+        uVar3 = (connection->responseState).consumedBytes;
+        uVar4 = (connection->responseState).contentLength;
+        connection->internalBufferCurrenLen = uVar8;
         if (uVar3 == uVar4) goto LAB_143a9576e;
         if (uVar8 == 0) {
           return -0x3ee00ff;
         }
-        if (0 < (longlong)(param_2->destSize - uVar3)) goto LAB_143a95732;
+        if (0 < (longlong)(response->destSize - uVar3)) goto LAB_143a95732;
       }
     }
-    (param_1->responseState).stage = BodyDiscard;
+    (connection->responseState).stage = BodyDiscard;
   }
   else {
 LAB_143a9576e:
-    (param_1->responseState).stage = Finished;
+    (connection->responseState).stage = Finished;
   }
   return 0;
 }
@@ -639,7 +643,7 @@ LAB_143a9576e:
 
 // 143A947C0  simplehttp_discard_body  (<external>/workspace/iw8/shared/cpp/simplehttp/src/simplehttp.cpp:762)
 
-int __cdecl simplehttp_discard_body(SimpleHttpConnectionImpl *param_1)
+int __cdecl simplehttp_discard_body(SimpleHttpConnectionImpl *connection)
 
 {
   ulong64 *puVar1;
@@ -652,44 +656,44 @@ int __cdecl simplehttp_discard_body(SimpleHttpConnectionImpl *param_1)
   ulonglong uVar8;
   ulong64 uVar9;
   
-  if (1 < (param_1->responseState).stage - BodyDiscard) {
+  if (1 < (connection->responseState).stage - BodyDiscard) {
     simplehttp_log_message
               (Error,"Failed to read body - Request isn\'t in BodyDiscard state. Current stage: %d")
     ;
     return -1;
   }
-  if ((param_1->responseState).skipBody != false) {
-    (param_1->responseState).stage = Finished;
+  if ((connection->responseState).skipBody != false) {
+    (connection->responseState).stage = Finished;
     return 0;
   }
-  if ((param_1->responseState).chunkedTransfer != false) {
+  if ((connection->responseState).chunkedTransfer != false) {
     simplehttp_log_message(Error,"Failed to read body - Chunked transfer encoding is unimplemented")
     ;
     return -1;
   }
-  uVar3 = (param_1->responseState).contentLength;
+  uVar3 = (connection->responseState).contentLength;
   if (uVar3 == 0xffffffffffffffff) {
     simplehttp_log_message
               (Error,"Failed to read body - Response didn\'t include a Content-Length header");
     return -1;
   }
-  uVar4 = param_1->internalBufferCurrenLen;
-  uVar7 = uVar3 - (param_1->responseState).consumedBytes;
+  uVar4 = connection->internalBufferCurrenLen;
+  uVar7 = uVar3 - (connection->responseState).consumedBytes;
   uVar8 = uVar4;
   if (uVar7 <= uVar4) {
     uVar8 = uVar7;
   }
-  memmove(param_1->internalBuffer,param_1->internalBuffer + uVar8,uVar4 - uVar8);
-  puVar1 = &(param_1->responseState).consumedBytes;
+  memmove(connection->internalBuffer,connection->internalBuffer + uVar8,uVar4 - uVar8);
+  puVar1 = &(connection->responseState).consumedBytes;
   *puVar1 = *puVar1 + uVar8;
-  uVar3 = (param_1->responseState).consumedBytes;
-  uVar9 = param_1->internalBufferCurrenLen - uVar8;
-  uVar5 = (param_1->responseState).contentLength;
-  param_1->internalBufferCurrenLen = uVar9;
+  uVar3 = (connection->responseState).consumedBytes;
+  uVar9 = connection->internalBufferCurrenLen - uVar8;
+  uVar5 = (connection->responseState).contentLength;
+  connection->internalBufferCurrenLen = uVar9;
   if (uVar3 == uVar5) {
-    SVar2 = (param_1->responseState).stage;
+    SVar2 = (connection->responseState).stage;
     iVar6 = 0;
-    (param_1->responseState).stage = Finished;
+    (connection->responseState).stage = Finished;
     if (SVar2 == BodyDiscardCallbackError) {
       iVar6 = -0xee00ff;
     }
@@ -710,41 +714,41 @@ int __cdecl simplehttp_discard_body(SimpleHttpConnectionImpl *param_1)
 
 int __cdecl
 simplehttp_request_do
-          (SimpleHttpConnection *param_1,SimpleHttpRequest *param_2,SimpleHttpResponse *param_3)
+          (SimpleHttpConnection *connection,SimpleHttpRequest *request,SimpleHttpResponse *response)
 
 {
   int iVar1;
   
-  iVar1 = simplehttp_send_request((SimpleHttpConnectionImpl *)param_1,param_2);
+  iVar1 = simplehttp_send_request((SimpleHttpConnectionImpl *)connection,request);
   if (iVar1 != 0) {
     return -1;
   }
 switchD_143a95956_default:
-  switch(*(undefined4 *)(param_1->impl + 0x2410)) {
+  switch(*(undefined4 *)(connection->impl + 0x2410)) {
   case 0:
     goto switchD_143a95956_caseD_0;
   case 1:
   case 2:
-    iVar1 = simplehttp_read_first_response_line((SimpleHttpConnectionImpl *)param_1,param_3);
+    iVar1 = simplehttp_read_first_response_line((SimpleHttpConnectionImpl *)connection,response);
     break;
   case 3:
-    iVar1 = simplehttp_read_headers((SimpleHttpConnectionImpl *)param_1,param_3);
+    iVar1 = simplehttp_read_headers((SimpleHttpConnectionImpl *)connection,response);
     break;
   case 4:
-    iVar1 = simplehttp_read_to_end((SimpleHttpConnectionImpl *)param_1,param_3);
+    iVar1 = simplehttp_read_to_end((SimpleHttpConnectionImpl *)connection,response);
     break;
   case 5:
   case 6:
-    iVar1 = simplehttp_discard_body((SimpleHttpConnectionImpl *)param_1);
+    iVar1 = simplehttp_discard_body((SimpleHttpConnectionImpl *)connection);
     break;
   case 7:
-    param_3->contentLength = *(ulong64 *)(param_1->impl + 0x2418);
+    response->contentLength = *(ulong64 *)(connection->impl + 0x2418);
     return 0;
   default:
     goto switchD_143a95956_default;
   }
   if (iVar1 == -0x3ee00ff) {
-    iVar1 = simplehttp_receive_more_bytes((SimpleHttpConnectionImpl *)param_1);
+    iVar1 = simplehttp_receive_more_bytes((SimpleHttpConnectionImpl *)connection);
     if (iVar1 < 0) {
       return iVar1;
     }
@@ -765,14 +769,15 @@ switchD_143a95956_caseD_0:
 /* WARNING: Function: __chkstk replaced with injection: alloca_probe */
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl simplehttp_batch_send_request(SimpleHttpConnection *param_1,SimpleHttpRequest *param_2)
+int __cdecl
+simplehttp_batch_send_request(SimpleHttpConnection *connection,SimpleHttpRequest *request)
 
 {
-  ulong64 uVar1;
-  int iVar2;
-  ulonglong uVar3;
-  longlong lVar4;
-  ulonglong uVar5;
+  ulong64 sock;
+  int iVar1;
+  ulonglong uVar2;
+  longlong lVar3;
+  ulonglong uVar4;
   undefined1 auStack_2058 [32];
   char *pcStack_2038;
   char *pcStack_2030;
@@ -782,71 +787,71 @@ int __cdecl simplehttp_batch_send_request(SimpleHttpConnection *param_1,SimpleHt
   
   uStack_20 = 0x143a95a7f;
   uStack_28 = __security_cookie ^ (ulonglong)auStack_2058;
-  pcStack_2030 = param_1->impl + 8;
-  pcStack_2038 = param_2->path;
-  iVar2 = snprintf(acStack_2028,0x2000,"%s %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: IndyFs/1.0.0\r\n")
+  pcStack_2030 = connection->impl + 8;
+  pcStack_2038 = request->path;
+  iVar1 = snprintf(acStack_2028,0x2000,"%s %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: IndyFs/1.0.0\r\n")
   ;
-  uVar3 = (ulonglong)iVar2;
-  if (uVar3 < 0x2000) {
-    if ((param_2->body == (void *)0x0) || (param_2->bodySize == 0)) {
-      iVar2 = snprintf(acStack_2028 + uVar3,0x2000 - uVar3,"Content-Length: 0\r\n");
+  uVar2 = (ulonglong)iVar1;
+  if (uVar2 < 0x2000) {
+    if ((request->body == (void *)0x0) || (request->bodySize == 0)) {
+      iVar1 = snprintf(acStack_2028 + uVar2,0x2000 - uVar2,"Content-Length: 0\r\n");
     }
     else {
-      iVar2 = snprintf(acStack_2028 + uVar3,0x2000 - uVar3,"Content-Length: %zu\r\n");
+      iVar1 = snprintf(acStack_2028 + uVar2,0x2000 - uVar2,"Content-Length: %zu\r\n");
     }
-    uVar3 = uVar3 + (longlong)iVar2;
-    if (uVar3 < 0x2000) {
-      if ((param_2->headers != (SimpleHttpRequestHeader *)0x0) &&
-         (uVar5 = 0, param_2->headersLen != 0)) {
-        lVar4 = 0;
+    uVar2 = uVar2 + (longlong)iVar1;
+    if (uVar2 < 0x2000) {
+      if ((request->headers != (SimpleHttpRequestHeader *)0x0) &&
+         (uVar4 = 0, request->headersLen != 0)) {
+        lVar3 = 0;
         do {
-          pcStack_2038 = *(char **)((longlong)&param_2->headers->value + lVar4);
-          iVar2 = snprintf(acStack_2028 + uVar3,0x2000 - uVar3,"%s: %s\r\n");
-          uVar3 = uVar3 + (longlong)iVar2;
-          if (0x1fff < uVar3) goto LAB_143a95bca;
-          uVar5 = uVar5 + 1;
-          lVar4 = lVar4 + 0x10;
-        } while (uVar5 < param_2->headersLen);
+          pcStack_2038 = *(char **)((longlong)&request->headers->value + lVar3);
+          iVar1 = snprintf(acStack_2028 + uVar2,0x2000 - uVar2,"%s: %s\r\n");
+          uVar2 = uVar2 + (longlong)iVar1;
+          if (0x1fff < uVar2) goto LAB_143a95bca;
+          uVar4 = uVar4 + 1;
+          lVar3 = lVar3 + 0x10;
+        } while (uVar4 < request->headersLen);
       }
-      uVar5 = uVar3 + 2;
-      if (uVar5 < 0x2000) {
-        (acStack_2028 + uVar3)[0] = '\r';
-        (acStack_2028 + uVar3)[1] = '\n';
-        if (0x1fff < uVar5) {
+      uVar4 = uVar2 + 2;
+      if (uVar4 < 0x2000) {
+        (acStack_2028 + uVar2)[0] = '\r';
+        (acStack_2028 + uVar2)[1] = '\n';
+        if (0x1fff < uVar4) {
                     /* WARNING: Subroutine does not return */
           __report_rangecheckfailure();
         }
-        uVar1 = *(ulong64 *)param_1->impl;
-        acStack_2028[uVar3 + 2] = '\0';
-        iVar2 = simplehttp_socket_send_all(uVar1,acStack_2028,uVar5);
-        if ((iVar2 == 0) &&
-           (((param_2->body == (char *)0x0 || (param_2->bodySize == 0)) ||
-            (iVar2 = simplehttp_socket_send_all
-                               (*(ulong64 *)param_1->impl,param_2->body,param_2->bodySize),
-            iVar2 == 0)))) {
-          param_1->impl[0x2410] = '\x01';
-          param_1->impl[0x2411] = '\0';
-          param_1->impl[0x2412] = '\0';
-          param_1->impl[0x2413] = '\0';
-          param_1->impl[0x2418] = -1;
-          param_1->impl[0x2419] = -1;
-          param_1->impl[0x241a] = -1;
-          param_1->impl[0x241b] = -1;
-          param_1->impl[0x241c] = -1;
-          param_1->impl[0x241d] = -1;
-          param_1->impl[0x241e] = -1;
-          param_1->impl[0x241f] = -1;
-          param_1->impl[0x2420] = '\0';
-          param_1->impl[0x2428] = '\0';
-          param_1->impl[0x2429] = '\0';
-          param_1->impl[0x242a] = '\0';
-          param_1->impl[0x242b] = '\0';
-          param_1->impl[0x242c] = '\0';
-          param_1->impl[0x242d] = '\0';
-          param_1->impl[0x242e] = '\0';
-          param_1->impl[0x242f] = '\0';
-          iVar2 = _stricmp(param_2->verb,"HEAD");
-          param_1->impl[0x2421] = iVar2 == 0;
+        sock = *(ulong64 *)connection->impl;
+        acStack_2028[uVar2 + 2] = '\0';
+        iVar1 = simplehttp_socket_send_all(sock,acStack_2028,uVar4);
+        if ((iVar1 == 0) &&
+           (((request->body == (char *)0x0 || (request->bodySize == 0)) ||
+            (iVar1 = simplehttp_socket_send_all
+                               (*(ulong64 *)connection->impl,request->body,request->bodySize),
+            iVar1 == 0)))) {
+          connection->impl[0x2410] = '\x01';
+          connection->impl[0x2411] = '\0';
+          connection->impl[0x2412] = '\0';
+          connection->impl[0x2413] = '\0';
+          connection->impl[0x2418] = -1;
+          connection->impl[0x2419] = -1;
+          connection->impl[0x241a] = -1;
+          connection->impl[0x241b] = -1;
+          connection->impl[0x241c] = -1;
+          connection->impl[0x241d] = -1;
+          connection->impl[0x241e] = -1;
+          connection->impl[0x241f] = -1;
+          connection->impl[0x2420] = '\0';
+          connection->impl[0x2428] = '\0';
+          connection->impl[0x2429] = '\0';
+          connection->impl[0x242a] = '\0';
+          connection->impl[0x242b] = '\0';
+          connection->impl[0x242c] = '\0';
+          connection->impl[0x242d] = '\0';
+          connection->impl[0x242e] = '\0';
+          connection->impl[0x242f] = '\0';
+          iVar1 = _stricmp(request->verb,"HEAD");
+          connection->impl[0x2421] = iVar1 == 0;
           return 0;
         }
       }
@@ -872,17 +877,17 @@ LAB_143a95bca:
 
 // 143A943B0  simplehttp_batch_init  (<external>/workspace/iw8/shared/cpp/simplehttp/src/simplehttp.cpp:1106)
 
-void __cdecl simplehttp_batch_init(ulong64 param_1,int *param_2)
+void __cdecl simplehttp_batch_init(ulong64 count,int *handle)
 
 {
-  *param_2 = -1;
+  *handle = -1;
   return;
 }
 
 
 // 143A94760  simplehttp_batch_term  (<external>/workspace/iw8/shared/cpp/simplehttp/src/simplehttp.cpp:1112)
 
-void __cdecl simplehttp_batch_term(int param_1)
+void __cdecl simplehttp_batch_term(int handle)
 
 {
   return;
@@ -891,7 +896,7 @@ void __cdecl simplehttp_batch_term(int param_1)
 
 // 143A943A0  simplehttp_batch_add_connection  (<external>/workspace/iw8/shared/cpp/simplehttp/src/simplehttp.cpp:1118)
 
-int __cdecl simplehttp_batch_add_connection(int param_1,SimpleHttpConnection *param_2)
+int __cdecl simplehttp_batch_add_connection(int handle,SimpleHttpConnection *connection)
 
 {
   return 0;
@@ -900,7 +905,7 @@ int __cdecl simplehttp_batch_add_connection(int param_1,SimpleHttpConnection *pa
 
 // 143A943C0  simplehttp_batch_remove_connection  (<external>/workspace/iw8/shared/cpp/simplehttp/src/simplehttp.cpp:1126)
 
-int __cdecl simplehttp_batch_remove_connection(int param_1,SimpleHttpConnection *param_2)
+int __cdecl simplehttp_batch_remove_connection(int handle,SimpleHttpConnection *connection)
 
 {
   return 0;
@@ -911,74 +916,76 @@ int __cdecl simplehttp_batch_remove_connection(int param_1,SimpleHttpConnection 
 
 int __cdecl
 simplehttp_batch_run
-          (int param_1,ulong64 param_2,SimpleHttpConnection **param_3,SimpleHttpResponse **param_4,
-          SimpleHttpBatchScratchPad *param_5,SimpleHttpConnectionState *param_6)
+          (int batchHandle,ulong64 count,SimpleHttpConnection **connections_,
+          SimpleHttpResponse **responses,SimpleHttpBatchScratchPad *scratchPads,
+          SimpleHttpConnectionState *connectionStates)
 
 {
-  SimpleHttpResponse *pSVar1;
-  SimpleHttpConnectionImpl *pSVar2;
-  bool bVar3;
-  bool bVar4;
-  int iVar5;
-  SimpleHttpConnection **ppSVar6;
-  uint uVar7;
-  ulong64 uVar8;
+  SimpleHttpResponse *response;
+  SimpleHttpConnectionImpl *connection;
+  bool bVar1;
+  bool bVar2;
+  int iVar3;
+  SimpleHttpConnection **ppSVar4;
+  uint uVar5;
+  ulong64 uVar6;
+  ulonglong uVar7;
+  char *pcVar8;
   ulonglong uVar9;
-  char *pcVar10;
-  ulonglong uVar11;
-  SimpleHttpConnectionState *pSVar12;
+  SimpleHttpConnectionState *pSVar10;
   
-  uVar8 = param_2;
-  pSVar12 = param_6;
-  if (param_2 != 0) {
-    for (; uVar8 != 0; uVar8 = uVar8 - 1) {
-      *pSVar12 = NotInUse;
-      pSVar12 = pSVar12 + 1;
+  uVar6 = count;
+  pSVar10 = connectionStates;
+  if (count != 0) {
+    for (; uVar6 != 0; uVar6 = uVar6 - 1) {
+      *pSVar10 = NotInUse;
+      pSVar10 = pSVar10 + 1;
     }
   }
 LAB_143a94430:
-  bVar3 = false;
-  if (param_2 != 0) {
-    uVar8 = param_2;
-    ppSVar6 = param_3;
-    pSVar12 = param_6;
+  bVar1 = false;
+  if (count != 0) {
+    uVar6 = count;
+    ppSVar4 = connections_;
+    pSVar10 = connectionStates;
 LAB_143a94448:
-    pSVar1 = *(SimpleHttpResponse **)(((longlong)param_4 - (longlong)param_3) + (longlong)ppSVar6);
-    pSVar2 = (SimpleHttpConnectionImpl *)*ppSVar6;
+    response = *(SimpleHttpResponse **)
+                (((longlong)responses - (longlong)connections_) + (longlong)ppSVar4);
+    connection = (SimpleHttpConnectionImpl *)*ppSVar4;
 switchD_143a94465_default:
-    switch((pSVar2->responseState).stage) {
+    switch((connection->responseState).stage) {
     case None:
       goto switchD_143a94465_caseD_0;
     case ResponseInit:
     case FirstLine:
-      iVar5 = simplehttp_read_first_response_line(pSVar2,pSVar1);
+      iVar3 = simplehttp_read_first_response_line(connection,response);
       break;
     case Headers:
-      iVar5 = simplehttp_read_headers(pSVar2,pSVar1);
+      iVar3 = simplehttp_read_headers(connection,response);
       break;
     case Body:
-      iVar5 = simplehttp_read_to_end(pSVar2,pSVar1);
+      iVar3 = simplehttp_read_to_end(connection,response);
       break;
     case BodyDiscard:
     case BodyDiscardCallbackError:
-      iVar5 = simplehttp_discard_body(pSVar2);
+      iVar3 = simplehttp_discard_body(connection);
       break;
     case Finished:
-      pSVar1->contentLength = (pSVar2->responseState).contentLength;
-      bVar4 = true;
-      *pSVar12 = Finished;
+      response->contentLength = (connection->responseState).contentLength;
+      bVar2 = true;
+      *pSVar10 = Finished;
       goto LAB_143a944fc;
     default:
       goto switchD_143a94465_default;
     }
-    if (iVar5 != 0) {
-      if (iVar5 == -0x3ee00ff) {
-        *pSVar12 = WaitingForData;
-        bVar4 = false;
+    if (iVar3 != 0) {
+      if (iVar3 == -0x3ee00ff) {
+        *pSVar10 = WaitingForData;
+        bVar2 = false;
         goto LAB_143a944fc;
       }
-      if (iVar5 != -0xee00ff) goto LAB_143a944ec;
-      *pSVar12 = CallbackError;
+      if (iVar3 != -0xee00ff) goto LAB_143a944ec;
+      *pSVar10 = CallbackError;
       goto LAB_143a944f3;
     }
     goto switchD_143a94465_default;
@@ -987,82 +994,82 @@ switchD_143a94465_default:
 switchD_143a94465_caseD_0:
   simplehttp_log_message(Error,"Connection is in an invalid response stage: %d");
 LAB_143a944ec:
-  *pSVar12 = GeneralError;
+  *pSVar10 = GeneralError;
 LAB_143a944f3:
-  bVar4 = true;
+  bVar2 = true;
 LAB_143a944fc:
-  if ((bVar3) || (bVar4)) {
-    bVar3 = true;
+  if ((bVar1) || (bVar2)) {
+    bVar1 = true;
   }
-  pSVar12 = pSVar12 + 1;
-  ppSVar6 = ppSVar6 + 1;
-  uVar8 = uVar8 - 1;
-  if (uVar8 == 0) goto code_r0x000143a9451a;
+  pSVar10 = pSVar10 + 1;
+  ppSVar4 = ppSVar4 + 1;
+  uVar6 = uVar6 - 1;
+  if (uVar6 == 0) goto code_r0x000143a9451a;
   goto LAB_143a94448;
 code_r0x000143a9451a:
-  if (bVar3) {
+  if (bVar1) {
     return 0;
   }
 LAB_143a94536:
-  bVar3 = false;
-  uVar9 = 0;
-  if (param_2 != 0) {
-    pcVar10 = param_5->impl + 10;
-    uVar11 = uVar9;
+  bVar1 = false;
+  uVar7 = 0;
+  if (count != 0) {
+    pcVar8 = scratchPads->impl + 10;
+    uVar9 = uVar7;
     do {
-      ppSVar6 = param_3 + uVar11;
-      uVar11 = uVar11 + 1;
-      *(undefined8 *)((SimpleHttpBatchScratchPad *)(pcVar10 + -10))->impl =
-           *(undefined8 *)(*ppSVar6)->impl;
-      pcVar10[-2] = '\0';
-      pcVar10[-1] = '\x03';
-      pcVar10[0] = '\0';
-      pcVar10[1] = '\0';
-      pcVar10 = pcVar10 + 0x10;
-    } while (uVar11 < param_2);
+      ppSVar4 = connections_ + uVar9;
+      uVar9 = uVar9 + 1;
+      *(undefined8 *)((SimpleHttpBatchScratchPad *)(pcVar8 + -10))->impl =
+           *(undefined8 *)(*ppSVar4)->impl;
+      pcVar8[-2] = '\0';
+      pcVar8[-1] = '\x03';
+      pcVar8[0] = '\0';
+      pcVar8[1] = '\0';
+      pcVar8 = pcVar8 + 0x10;
+    } while (uVar9 < count);
   }
-  iVar5 = WSAPoll(param_5,param_2 & 0xffffffff);
-  if (iVar5 < 0) {
+  iVar3 = WSAPoll(scratchPads,count & 0xffffffff);
+  if (iVar3 < 0) {
     Ordinal_111();
     simplehttp_log_message(Error,"poll failed - Err: %d");
     return -1;
   }
-  if (param_2 != 0) {
-    pcVar10 = param_5->impl + 10;
-    ppSVar6 = param_3;
-    pSVar12 = param_6;
+  if (count != 0) {
+    pcVar8 = scratchPads->impl + 10;
+    ppSVar4 = connections_;
+    pSVar10 = connectionStates;
     do {
-      if ((*(ushort *)pcVar10 & 0x300) == 0) {
-        if ((*(ushort *)pcVar10 & 1) != 0) {
+      if ((*(ushort *)pcVar8 & 0x300) == 0) {
+        if ((*(ushort *)pcVar8 & 1) != 0) {
           simplehttp_log_message(Error,"Socket error occured while polling for fd: %d");
 LAB_143a94604:
-          *pSVar12 = GeneralError;
+          *pSVar10 = GeneralError;
           goto LAB_143a9460a;
         }
       }
       else {
-        iVar5 = simplehttp_receive_more_bytes((SimpleHttpConnectionImpl *)*ppSVar6);
-        if (iVar5 == -0x1ee00ff) {
-          *pSVar12 = ServerEOF;
+        iVar3 = simplehttp_receive_more_bytes((SimpleHttpConnectionImpl *)*ppSVar4);
+        if (iVar3 == -0x1ee00ff) {
+          *pSVar10 = ServerEOF;
         }
         else {
-          if (iVar5 != -0x2ee00ff) {
-            if (iVar5 < 0) goto LAB_143a94604;
+          if (iVar3 != -0x2ee00ff) {
+            if (iVar3 < 0) goto LAB_143a94604;
             goto LAB_143a9460d;
           }
-          *pSVar12 = UnexpectedEOF;
+          *pSVar10 = UnexpectedEOF;
         }
 LAB_143a9460a:
-        bVar3 = true;
+        bVar1 = true;
       }
 LAB_143a9460d:
-      uVar7 = (int)uVar9 + 1;
-      uVar9 = (ulonglong)uVar7;
-      pcVar10 = pcVar10 + 0x10;
-      ppSVar6 = ppSVar6 + 1;
-      pSVar12 = pSVar12 + 1;
-    } while ((ulonglong)(longlong)(int)uVar7 < param_2);
-    if (bVar3) {
+      uVar5 = (int)uVar7 + 1;
+      uVar7 = (ulonglong)uVar5;
+      pcVar8 = pcVar8 + 0x10;
+      ppSVar4 = ppSVar4 + 1;
+      pSVar10 = pSVar10 + 1;
+    } while ((ulonglong)(longlong)(int)uVar5 < count);
+    if (bVar1) {
       return 0;
     }
   }
@@ -1072,7 +1079,7 @@ LAB_143a9460d:
 
 // 143A94D20  simplehttp_parse_url  (<external>/workspace/iw8/shared/cpp/simplehttp/src/simplehttp.cpp:1221)
 
-void __cdecl simplehttp_parse_url(char *param_1,SimpleHttpUrlParts *param_2)
+void __cdecl simplehttp_parse_url(char *name,SimpleHttpUrlParts *parts)
 
 {
   byte bVar1;
@@ -1083,50 +1090,50 @@ void __cdecl simplehttp_parse_url(char *param_1,SimpleHttpUrlParts *param_2)
   byte *pbVar6;
   byte *pbVar7;
   
-  param_2->scheme = (char *)0x0;
-  param_2->host = (char *)0x0;
-  param_2->absolute = (char *)0x0;
-  param_2->relative = (char *)0x0;
-  param_2->fragment = (char *)0x0;
-  pcVar3 = strchr(param_1,0x23);
+  parts->scheme = (char *)0x0;
+  parts->host = (char *)0x0;
+  parts->absolute = (char *)0x0;
+  parts->relative = (char *)0x0;
+  parts->fragment = (char *)0x0;
+  pcVar3 = strchr(name,0x23);
   if (pcVar3 != (char *)0x0) {
     *pcVar3 = '\0';
-    param_2->fragment = pcVar3 + 1;
+    parts->fragment = pcVar3 + 1;
   }
-  pcVar3 = strchr(param_1,0x20);
+  pcVar3 = strchr(name,0x20);
   if (pcVar3 != (char *)0x0) {
     *pcVar3 = '\0';
   }
-  bVar1 = *param_1;
-  pbVar7 = (byte *)param_1;
+  bVar1 = *name;
+  pbVar7 = (byte *)name;
   while (pbVar6 = pbVar7, bVar1 != 0) {
     iVar2 = isspace((int)(char)bVar1);
-    pbVar4 = (byte *)param_1;
+    pbVar4 = (byte *)name;
     if (iVar2 != 0) {
       do {
         pbVar5 = pbVar4 + 1;
         *pbVar4 = *pbVar5;
         pbVar4 = pbVar4 + 1;
       } while (*pbVar5 != 0);
-      param_1 = param_1 + -1;
+      name = name + -1;
     }
-    bVar1 = *param_1;
+    bVar1 = *name;
     if ((bVar1 < 0x40) && ((0x8000800800000000U >> ((longlong)(char)bVar1 & 0x3fU) & 1) != 0))
     break;
     if (bVar1 == 0x3a) {
-      *param_1 = 0;
-      param_2->scheme = (char *)pbVar7;
-      pbVar6 = (byte *)(param_1 + 1);
+      *name = 0;
+      parts->scheme = (char *)pbVar7;
+      pbVar6 = (byte *)(name + 1);
       pbVar4 = (byte *)0x0;
       do {
         pbVar5 = pbVar4 + 1;
         if (pbVar4[0x144a05b18] != pbVar4[(longlong)pbVar7]) goto LAB_143a94e31;
         pbVar4 = pbVar5;
       } while (pbVar5 != &DAT_00000004);
-      param_2->scheme = (char *)0x0;
+      parts->scheme = (char *)0x0;
     }
-    pbVar7 = (byte *)(param_1 + 1);
-    param_1 = param_1 + 1;
+    pbVar7 = (byte *)(name + 1);
+    name = name + 1;
     bVar1 = *pbVar7;
     pbVar7 = pbVar6;
   }
@@ -1136,19 +1143,19 @@ LAB_143a94e31:
     if (*pbVar6 != 0) {
       pbVar7 = pbVar6;
     }
-    param_2->relative = (char *)pbVar7;
+    parts->relative = (char *)pbVar7;
     return;
   }
   if (pbVar6[1] == 0x2f) {
-    param_2->host = (char *)(pbVar6 + 2);
+    parts->host = (char *)(pbVar6 + 2);
     *pbVar6 = 0;
-    pbVar6 = (byte *)strchr(param_2->host,0x2f);
+    pbVar6 = (byte *)strchr(parts->host,0x2f);
     if (pbVar6 == (byte *)0x0) {
       return;
     }
     *pbVar6 = 0;
   }
-  param_2->absolute = (char *)(pbVar6 + 1);
+  parts->absolute = (char *)(pbVar6 + 1);
   return;
 }
 

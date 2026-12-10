@@ -9,36 +9,36 @@
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl AI_BB_Set_Clamp_Byte(AIBlackboard *param_1,ai_blackboard_field_t *param_2,int param_3)
+void __cdecl AI_BB_Set_Clamp_Byte(AIBlackboard *pBB,ai_blackboard_field_t *pField,int offset)
 
 {
   VariableType VVar1;
-  scrContext_t *psVar2;
-  undefined1 uVar3;
-  int iVar4;
-  float fVar5;
+  scrContext_t *scrContext;
+  undefined1 uVar2;
+  int iVar3;
+  float fVar4;
   
-  psVar2 = ScriptContext_Server();
-  VVar1 = Scr_GetType(psVar2,0);
-  iVar4 = 0;
+  scrContext = ScriptContext_Server();
+  VVar1 = Scr_GetType(scrContext,0);
+  iVar3 = 0;
   if (VVar1 == VAR_END_REF) {
-    fVar5 = Scr_GetFloat(psVar2,0);
-    iVar4 = (int)fVar5;
+    fVar4 = Scr_GetFloat(scrContext,0);
+    iVar3 = (int)fVar4;
   }
   else if (VVar1 == VAR_INTEGER) {
-    iVar4 = Scr_GetInt(psVar2,0);
+    iVar3 = Scr_GetInt(scrContext,0);
   }
   else {
-    Scr_Error(COM_ERR_1767,psVar2,"Number value expected");
+    Scr_Error(COM_ERR_1767,scrContext,"Number value expected");
   }
-  if (0xff < iVar4) {
-    iVar4 = 0xff;
+  if (0xff < iVar3) {
+    iVar3 = 0xff;
   }
-  uVar3 = (undefined1)iVar4;
-  if (iVar4 < 0) {
-    uVar3 = 0;
+  uVar2 = (undefined1)iVar3;
+  if (iVar3 < 0) {
+    uVar2 = 0;
   }
-  *(undefined1 *)((longlong)&param_1->m_MoveType + param_2->m_Ofs) = uVar3;
+  *(undefined1 *)((longlong)&pBB->m_MoveType + pField->m_Ofs) = uVar2;
   return;
 }
 
@@ -67,23 +67,23 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-AI_BB_SetString_AllowUndefined(AIBlackboard *param_1,ai_blackboard_field_t *param_2,int param_3)
+AI_BB_SetString_AllowUndefined(AIBlackboard *pBB,ai_blackboard_field_t *pField,int offset)
 
 {
   VariableType VVar1;
-  scr_string_t sVar2;
-  scrContext_t *psVar3;
+  scr_string_t from;
+  scrContext_t *scrContext;
   
-  psVar3 = ScriptContext_Server();
-  sVar2 = 0;
-  VVar1 = Scr_GetType(psVar3,0);
+  scrContext = ScriptContext_Server();
+  from = 0;
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 == VAR_STRING) {
-    sVar2 = Scr_GetConstString(psVar3,0);
+    from = Scr_GetConstString(scrContext,0);
   }
   else if (VVar1 != VAR_UNDEFINED) {
-    Scr_Error(COM_ERR_6177,psVar3,"String or undefined expected.");
+    Scr_Error(COM_ERR_6177,scrContext,"String or undefined expected.");
   }
-  Scr_SetString((scr_string_t *)((longlong)&param_1->m_MoveType + param_2->m_Ofs),sVar2);
+  Scr_SetString((scr_string_t *)((longlong)&pBB->m_MoveType + pField->m_Ofs),from);
   return;
 }
 
@@ -98,19 +98,19 @@ AI_BB_SetString_AllowUndefined(AIBlackboard *param_1,ai_blackboard_field_t *para
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-AI_BB_GetString_AllowUndefined(AIBlackboard *param_1,ai_blackboard_field_t *param_2,int param_3)
+AI_BB_GetString_AllowUndefined(AIBlackboard *pBB,ai_blackboard_field_t *pField,int offset)
 
 {
-  scr_string_t sVar1;
-  scrContext_t *psVar2;
+  scr_string_t value;
+  scrContext_t *scrContext;
   
-  psVar2 = ScriptContext_Server();
-  sVar1 = *(scr_string_t *)((longlong)&param_1->m_MoveType + param_2->m_Ofs);
-  if (sVar1 == 0) {
-    Scr_AddUndefined(psVar2);
+  scrContext = ScriptContext_Server();
+  value = *(scr_string_t *)((longlong)&pBB->m_MoveType + pField->m_Ofs);
+  if (value == 0) {
+    Scr_AddUndefined(scrContext);
     return;
   }
-  Scr_AddConstString(psVar2,sVar1);
+  Scr_AddConstString(scrContext,value);
   return;
 }
 
@@ -124,24 +124,23 @@ AI_BB_GetString_AllowUndefined(AIBlackboard *param_1,ai_blackboard_field_t *para
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl
-AI_BB_SetDesiredStance(AIBlackboard *param_1,ai_blackboard_field_t *param_2,int param_3)
+void __cdecl AI_BB_SetDesiredStance(AIBlackboard *pBB,ai_blackboard_field_t *pField,int offset)
 
 {
-  scr_string_t sVar1;
-  ai_stance_e aVar2;
-  scrContext_t *psVar3;
-  char *pcVar4;
+  scr_string_t stance;
+  ai_stance_e aVar1;
+  scrContext_t *scrContext;
+  char *error;
   
-  psVar3 = ScriptContext_Server();
-  sVar1 = Scr_GetConstString(psVar3,0);
-  aVar2 = AI_StringToStance(sVar1);
-  param_1->m_DesiredStance = aVar2;
-  if (aVar2 == STANCE_BAD) {
-    SL_ConvertToString(sVar1);
-    pcVar4 = va("Invalid stance %s");
-    Scr_Error(COM_ERR_1768,psVar3,pcVar4);
-    param_1->m_DesiredStance = STANCE_STAND;
+  scrContext = ScriptContext_Server();
+  stance = Scr_GetConstString(scrContext,0);
+  aVar1 = AI_StringToStance(stance);
+  pBB->m_DesiredStance = aVar1;
+  if (aVar1 == STANCE_BAD) {
+    SL_ConvertToString(stance);
+    error = va("Invalid stance %s");
+    Scr_Error(COM_ERR_1768,scrContext,error);
+    pBB->m_DesiredStance = STANCE_STAND;
   }
   return;
 }
@@ -156,16 +155,15 @@ AI_BB_SetDesiredStance(AIBlackboard *param_1,ai_blackboard_field_t *param_2,int 
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl
-AI_BB_GetDesiredStance(AIBlackboard *param_1,ai_blackboard_field_t *param_2,int param_3)
+void __cdecl AI_BB_GetDesiredStance(AIBlackboard *pBB,ai_blackboard_field_t *pField,int offset)
 
 {
-  scr_string_t sVar1;
-  scrContext_t *psVar2;
+  scr_string_t value;
+  scrContext_t *scrContext;
   
-  psVar2 = ScriptContext_Server();
-  sVar1 = AI_StanceToString(param_1->m_DesiredStance);
-  Scr_AddConstString(psVar2,sVar1);
+  scrContext = ScriptContext_Server();
+  value = AI_StanceToString(pBB->m_DesiredStance);
+  Scr_AddConstString(scrContext,value);
   return;
 }
 
@@ -180,20 +178,20 @@ AI_BB_GetDesiredStance(AIBlackboard *param_1,ai_blackboard_field_t *param_2,int 
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-AI_BB_SetForceStrafeFacingPos(AIBlackboard *param_1,ai_blackboard_field_t *param_2,int param_3)
+AI_BB_SetForceStrafeFacingPos(AIBlackboard *pBB,ai_blackboard_field_t *pField,int offset)
 
 {
   VariableType VVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   
-  psVar2 = ScriptContext_Server();
-  VVar1 = Scr_GetType(psVar2,0);
+  scrContext = ScriptContext_Server();
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 == VAR_UNDEFINED) {
-    param_1->m_bStrafeFacingPosValid = false;
+    pBB->m_bStrafeFacingPosValid = false;
     return;
   }
-  Scr_GetVector(psVar2,0,&param_1->m_forceStrafeFacingPos);
-  param_1->m_bStrafeFacingPosValid = true;
+  Scr_GetVector(scrContext,0,&pBB->m_forceStrafeFacingPos);
+  pBB->m_bStrafeFacingPosValid = true;
   return;
 }
 
@@ -208,17 +206,17 @@ AI_BB_SetForceStrafeFacingPos(AIBlackboard *param_1,ai_blackboard_field_t *param
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-AI_BB_GetForceStrafeFacingPos(AIBlackboard *param_1,ai_blackboard_field_t *param_2,int param_3)
+AI_BB_GetForceStrafeFacingPos(AIBlackboard *pBB,ai_blackboard_field_t *pField,int offset)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  psVar1 = ScriptContext_Server();
-  if (param_1->m_bStrafeFacingPosValid != false) {
-    Scr_AddVector(psVar1,(param_1->m_forceStrafeFacingPos).v);
+  scrContext = ScriptContext_Server();
+  if (pBB->m_bStrafeFacingPosValid != false) {
+    Scr_AddVector(scrContext,(pBB->m_forceStrafeFacingPos).v);
     return;
   }
-  Scr_AddUndefined(psVar1);
+  Scr_AddUndefined(scrContext);
   return;
 }
 
@@ -233,27 +231,27 @@ AI_BB_GetForceStrafeFacingPos(AIBlackboard *param_1,ai_blackboard_field_t *param
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-AI_BB_SetShootParamsObjective(AIBlackboard *param_1,ai_blackboard_field_t *param_2,int param_3)
+AI_BB_SetShootParamsObjective(AIBlackboard *pBB,ai_blackboard_field_t *pField,int offset)
 
 {
   scr_string_t sVar1;
-  scrContext_t *psVar2;
-  char *pcVar3;
-  int iVar4;
+  scrContext_t *scrContext;
+  char *error;
+  int iVar2;
   
-  psVar2 = ScriptContext_Server();
-  sVar1 = Scr_GetConstString(psVar2,0);
-  iVar4 = 0;
+  scrContext = ScriptContext_Server();
+  sVar1 = Scr_GetConstString(scrContext,0);
+  iVar2 = 0;
   do {
-    if (*shootObjectiveStrs[iVar4] == sVar1) {
-      (param_1->m_ShootParams).m_Objective = (ShootObjective)iVar4;
+    if (*shootObjectiveStrs[iVar2] == sVar1) {
+      (pBB->m_ShootParams).m_Objective = (ShootObjective)iVar2;
       return;
     }
-    iVar4 = iVar4 + 1;
-  } while (iVar4 < 3);
-  Scr_GetString(psVar2,0);
-  pcVar3 = va("Invalid shootparams objective %s");
-  Scr_Error(COM_ERR_1769,psVar2,pcVar3);
+    iVar2 = iVar2 + 1;
+  } while (iVar2 < 3);
+  Scr_GetString(scrContext,0);
+  error = va("Invalid shootparams objective %s");
+  Scr_Error(COM_ERR_1769,scrContext,error);
   return;
 }
 
@@ -268,13 +266,13 @@ AI_BB_SetShootParamsObjective(AIBlackboard *param_1,ai_blackboard_field_t *param
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
 void __cdecl
-AI_BB_GetShootParamsObjective(AIBlackboard *param_1,ai_blackboard_field_t *param_2,int param_3)
+AI_BB_GetShootParamsObjective(AIBlackboard *pBB,ai_blackboard_field_t *pField,int offset)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  psVar1 = ScriptContext_Server();
-  Scr_AddConstString(psVar1,*shootObjectiveStrs[(param_1->m_ShootParams).m_Objective]);
+  scrContext = ScriptContext_Server();
+  Scr_AddConstString(scrContext,*shootObjectiveStrs[(pBB->m_ShootParams).m_Objective]);
   return;
 }
 
@@ -288,28 +286,27 @@ AI_BB_GetShootParamsObjective(AIBlackboard *param_1,ai_blackboard_field_t *param
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl
-AI_BB_SetShootParamsStyle(AIBlackboard *param_1,ai_blackboard_field_t *param_2,int param_3)
+void __cdecl AI_BB_SetShootParamsStyle(AIBlackboard *pBB,ai_blackboard_field_t *pField,int offset)
 
 {
   scr_string_t sVar1;
-  scrContext_t *psVar2;
-  char *pcVar3;
-  int iVar4;
+  scrContext_t *scrContext;
+  char *error;
+  int iVar2;
   
-  psVar2 = ScriptContext_Server();
-  sVar1 = Scr_GetConstString(psVar2,0);
-  iVar4 = 0;
+  scrContext = ScriptContext_Server();
+  sVar1 = Scr_GetConstString(scrContext,0);
+  iVar2 = 0;
   do {
-    if (*shootStyleStrs[iVar4] == sVar1) {
-      (param_1->m_ShootParams).m_Style = (ShootStyle)iVar4;
+    if (*shootStyleStrs[iVar2] == sVar1) {
+      (pBB->m_ShootParams).m_Style = (ShootStyle)iVar2;
       return;
     }
-    iVar4 = iVar4 + 1;
-  } while (iVar4 < 7);
-  Scr_GetString(psVar2,0);
-  pcVar3 = va("Invalid shootparams style %s");
-  Scr_Error(COM_ERR_1770,psVar2,pcVar3);
+    iVar2 = iVar2 + 1;
+  } while (iVar2 < 7);
+  Scr_GetString(scrContext,0);
+  error = va("Invalid shootparams style %s");
+  Scr_Error(COM_ERR_1770,scrContext,error);
   return;
 }
 
@@ -323,14 +320,13 @@ AI_BB_SetShootParamsStyle(AIBlackboard *param_1,ai_blackboard_field_t *param_2,i
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl
-AI_BB_GetShootParamsStyle(AIBlackboard *param_1,ai_blackboard_field_t *param_2,int param_3)
+void __cdecl AI_BB_GetShootParamsStyle(AIBlackboard *pBB,ai_blackboard_field_t *pField,int offset)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  psVar1 = ScriptContext_Server();
-  Scr_AddConstString(psVar1,*shootStyleStrs[(param_1->m_ShootParams).m_Style]);
+  scrContext = ScriptContext_Server();
+  Scr_AddConstString(scrContext,*shootStyleStrs[(pBB->m_ShootParams).m_Style]);
   return;
 }
 
@@ -344,21 +340,20 @@ AI_BB_GetShootParamsStyle(AIBlackboard *param_1,ai_blackboard_field_t *param_2,i
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl
-AI_BB_SetShootParamsPos(AIBlackboard *param_1,ai_blackboard_field_t *param_2,int param_3)
+void __cdecl AI_BB_SetShootParamsPos(AIBlackboard *pBB,ai_blackboard_field_t *pField,int offset)
 
 {
   VariableType VVar1;
-  scrContext_t *psVar2;
+  scrContext_t *scrContext;
   
-  psVar2 = ScriptContext_Server();
-  VVar1 = Scr_GetType(psVar2,0);
+  scrContext = ScriptContext_Server();
+  VVar1 = Scr_GetType(scrContext,0);
   if (VVar1 == VAR_UNDEFINED) {
-    (param_1->m_ShootParams).m_bPosValid = false;
+    (pBB->m_ShootParams).m_bPosValid = false;
     return;
   }
-  Scr_GetVector(psVar2,0,&(param_1->m_ShootParams).m_Pos);
-  (param_1->m_ShootParams).m_bPosValid = true;
+  Scr_GetVector(scrContext,0,&(pBB->m_ShootParams).m_Pos);
+  (pBB->m_ShootParams).m_bPosValid = true;
   return;
 }
 
@@ -372,15 +367,14 @@ AI_BB_SetShootParamsPos(AIBlackboard *param_1,ai_blackboard_field_t *param_2,int
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl
-AI_BB_GetShootParamsPos(AIBlackboard *param_1,ai_blackboard_field_t *param_2,int param_3)
+void __cdecl AI_BB_GetShootParamsPos(AIBlackboard *pBB,ai_blackboard_field_t *pField,int offset)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  psVar1 = ScriptContext_Server();
-  if ((param_1->m_ShootParams).m_bPosValid != false) {
-    Scr_AddVector(psVar1,(float *)&param_1->m_ShootParams);
+  scrContext = ScriptContext_Server();
+  if ((pBB->m_ShootParams).m_bPosValid != false) {
+    Scr_AddVector(scrContext,(float *)&pBB->m_ShootParams);
     return;
   }
   return;
@@ -396,64 +390,63 @@ AI_BB_GetShootParamsPos(AIBlackboard *param_1,ai_blackboard_field_t *param_2,int
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl
-AI_BB_SetWeaponRequest(AIBlackboard *param_1,ai_blackboard_field_t *param_2,int param_3)
+void __cdecl AI_BB_SetWeaponRequest(AIBlackboard *pBB,ai_blackboard_field_t *pField,int offset)
 
 {
   byte bVar1;
   byte bVar2;
   uint uVar3;
-  scrContext_t *psVar4;
-  byte *pbVar5;
-  char *pcVar6;
-  uint uVar7;
-  byte *pbVar8;
-  weapClass_t wVar9;
-  longlong lVar10;
+  scrContext_t *scrContext;
+  byte *pbVar4;
+  char *pcVar5;
+  uint uVar6;
+  byte *pbVar7;
+  weapClass_t type;
+  longlong lVar8;
   
-  psVar4 = ScriptContext_Server();
-  pbVar5 = (byte *)Scr_GetString(psVar4,0);
-  wVar9 = WEAPCLASS_RIFLE;
+  scrContext = ScriptContext_Server();
+  pbVar4 = (byte *)Scr_GetString(scrContext,0);
+  type = WEAPCLASS_RIFLE;
 LAB_1409e9c91:
-  pcVar6 = BG_GetWeaponClassName(wVar9);
-  if (pcVar6 == (char *)0x0) {
+  pcVar5 = BG_GetWeaponClassName(type);
+  if (pcVar5 == (char *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd4,
                        ASSERT_TYPE_SANITY,"( s0 )","%s");
   }
-  if (pbVar5 == (byte *)0x0) {
+  if (pbVar4 == (byte *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xd5,
                        ASSERT_TYPE_SANITY,"( s1 )","%s");
   }
-  pbVar8 = pbVar5;
-  lVar10 = 0x7fffffff;
+  pbVar7 = pbVar4;
+  lVar8 = 0x7fffffff;
   do {
-    bVar1 = pbVar8[(longlong)pcVar6 - (longlong)pbVar5];
+    bVar1 = pbVar7[(longlong)pcVar5 - (longlong)pbVar4];
     uVar3 = (uint)bVar1;
-    bVar2 = *pbVar8;
-    pbVar8 = pbVar8 + 1;
-    if (lVar10 == 0) goto LAB_1409e9d4e;
+    bVar2 = *pbVar7;
+    pbVar7 = pbVar7 + 1;
+    if (lVar8 == 0) goto LAB_1409e9d4e;
     if ((uint)bVar1 != (uint)bVar2) {
       uVar3 = bVar1 + 0x20;
       if (0x19 < bVar1 - 0x41) {
         uVar3 = (uint)bVar1;
       }
-      uVar7 = bVar2 + 0x20;
+      uVar6 = bVar2 + 0x20;
       if (0x19 < bVar2 - 0x41) {
-        uVar7 = (uint)bVar2;
+        uVar6 = (uint)bVar2;
       }
-      if (uVar3 != uVar7) break;
+      if (uVar3 != uVar6) break;
     }
-    lVar10 = lVar10 + -1;
+    lVar8 = lVar8 + -1;
     if (uVar3 == 0) {
 LAB_1409e9d4e:
-      param_1->m_WeaponRequest = wVar9;
+      pBB->m_WeaponRequest = type;
       return;
     }
   } while( true );
-  wVar9 = wVar9 + WEAPCLASS_SNIPER;
-  if (0xe < (int)wVar9) {
+  type = type + WEAPCLASS_SNIPER;
+  if (0xe < (int)type) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_blackboard.cpp",0xde,
                        ASSERT_TYPE_ASSERT,"","Invalid weapon class requested: %s");
@@ -471,23 +464,22 @@ LAB_1409e9d4e:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl
-AI_BB_GetWeaponRequest(AIBlackboard *param_1,ai_blackboard_field_t *param_2,int param_3)
+void __cdecl AI_BB_GetWeaponRequest(AIBlackboard *pBB,ai_blackboard_field_t *pField,int offset)
 
 {
-  scrContext_t *psVar1;
-  char *pcVar2;
+  scrContext_t *scrContext;
+  char *value;
   
-  psVar1 = ScriptContext_Server();
-  if (WEAPCLASS_NONE < param_1->m_WeaponRequest) {
+  scrContext = ScriptContext_Server();
+  if (WEAPCLASS_NONE < pBB->m_WeaponRequest) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_blackboard.cpp",0xe4,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( pBB->m_WeaponRequest ) < (unsigned)( WEAPCLASS_NUM )",
                        "pBB->m_WeaponRequest doesn\'t index WEAPCLASS_NUM\n\t%i not in [0, %i)");
   }
-  pcVar2 = BG_GetWeaponClassName(param_1->m_WeaponRequest);
-  Scr_AddString(psVar1,pcVar2);
+  value = BG_GetWeaponClassName(pBB->m_WeaponRequest);
+  Scr_AddString(scrContext,value);
   return;
 }
 
@@ -515,41 +507,41 @@ void __cdecl Scr_AddFieldsForBlackboard(void)
 
 {
   bool bVar1;
-  scrContext_t *psVar2;
-  ai_blackboard_field_t *paVar3;
-  ulonglong uVar4;
+  scrContext_t *scrContext;
+  ai_blackboard_field_t *paVar2;
+  ulonglong uVar3;
   
-  psVar2 = ScriptContext_Server();
-  paVar3 = s_aiBlackboardFields;
+  scrContext = ScriptContext_Server();
+  paVar2 = s_aiBlackboardFields;
   do {
-    uVar4 = (longlong)(paVar3 + -0x6bf26e9) / 0x30 & 0xffff;
-    if ((longlong)(paVar3 + -0x6bf26e9) / 0x30 != uVar4) {
+    uVar3 = (longlong)(paVar2 + -0x6bf26e9) / 0x30 & 0xffff;
+    if ((longlong)(paVar2 + -0x6bf26e9) / 0x30 != uVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_blackboard.cpp",0x132,
                          ASSERT_TYPE_ASSERT,
                          "((f - s_aiBlackboardFields) == (unsigned short)(f - s_aiBlackboardFields))"
                          ,"%s");
     }
-    Scr_AddClassField(psVar2,ENTITY_CLASS_BLACKBOARD,*paVar3->m_Name,paVar3->m_CanonicalString,
-                      (uint)uVar4);
-    paVar3 = paVar3 + 1;
-  } while (paVar3->m_Name != (scr_string_t *)0x0);
+    Scr_AddClassField(scrContext,ENTITY_CLASS_BLACKBOARD,*paVar2->m_Name,paVar2->m_CanonicalString,
+                      (uint)uVar3);
+    paVar2 = paVar2 + 1;
+  } while (paVar2->m_Name != (scr_string_t *)0x0);
   bVar1 = Com_GameMode_SupportsFeature(EXPANDED_AI_SCRIPTED_FIELDS);
   if (bVar1) {
-    paVar3 = s_aiBlackboardFieldsExpanded;
+    paVar2 = s_aiBlackboardFieldsExpanded;
     do {
-      uVar4 = (longlong)(paVar3 + -0x6bf2711) / 0x30;
-      if (uVar4 != (uVar4 & 0xffff)) {
+      uVar3 = (longlong)(paVar2 + -0x6bf2711) / 0x30;
+      if (uVar3 != (uVar3 & 0xffff)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_blackboard.cpp",0x13b
                            ,ASSERT_TYPE_ASSERT,
                            "((f - s_aiBlackboardFieldsExpanded) == (unsigned short)(f - s_aiBlackboardFieldsExpanded))"
                            ,"%s");
       }
-      Scr_AddClassField(psVar2,ENTITY_CLASS_BLACKBOARD,*paVar3->m_Name,paVar3->m_CanonicalString,
-                        (uint)(ushort)((short)uVar4 + 0x27));
-      paVar3 = paVar3 + 1;
-    } while (paVar3->m_Name != (scr_string_t *)0x0);
+      Scr_AddClassField(scrContext,ENTITY_CLASS_BLACKBOARD,*paVar2->m_Name,paVar2->m_CanonicalString
+                        ,(uint)(ushort)((short)uVar3 + 0x27));
+      paVar2 = paVar2 + 1;
+    } while (paVar2->m_Name != (scr_string_t *)0x0);
   }
   return;
 }
@@ -580,7 +572,7 @@ void __cdecl Scr_AddFieldsForBlackboard(void)
 /* WARNING: Enum "AIUnitType": Some values do not have unique names */
 /* WARNING: Enum "AILookAtType": Some values do not have unique names */
 
-bool __cdecl Scr_IsBlackboardFieldTrue(int param_1,scr_string_t param_2)
+bool __cdecl Scr_IsBlackboardFieldTrue(int entnum,scr_string_t fieldName)
 
 {
   bool bVar1;
@@ -591,13 +583,13 @@ bool __cdecl Scr_IsBlackboardFieldTrue(int param_1,scr_string_t param_2)
   ai_blackboard_field_t *paVar6;
   int iVar7;
   
-  if (param_2 == 0) {
+  if (fieldName == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_blackboard.cpp",0x143,
                        ASSERT_TYPE_ASSERT,"(fieldName != ( static_cast< scr_string_t >( 0 ) ))","%s"
                       );
   }
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_blackboard.cpp",0x144,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entnum ) < (unsigned)( ( 2048 ) )",
@@ -608,16 +600,16 @@ bool __cdecl Scr_IsBlackboardFieldTrue(int param_1,scr_string_t param_2)
   iVar5 = 0;
   paVar4 = s_aiBlackboardFields;
   do {
-    if (*paVar4->m_Name == param_2) {
+    if (*paVar4->m_Name == fieldName) {
       lVar2 = (longlong)iVar5;
       if (s_aiBlackboardFields[lVar2].m_Type != F_BYTE) {
-        SL_ConvertToString(param_2);
+        SL_ConvertToString(fieldName);
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_blackboard.cpp",0x14b
                            ,ASSERT_TYPE_ASSERT,"(s_aiBlackboardFields[ iField ].m_Type == F_BYTE)",
                            "%s\n\tIsBlackboardTrue called on non-bool var %s");
       }
-      paVar3 = AI_GetAIScripted(g_entities + param_1);
+      paVar3 = AI_GetAIScripted(g_entities + entnum);
       if (paVar3 != (ai_scripted_t *)0x0) goto LAB_1409ea6f2;
       iVar5 = 0x14e;
       goto LAB_1409ea6c6;
@@ -630,17 +622,17 @@ bool __cdecl Scr_IsBlackboardFieldTrue(int param_1,scr_string_t param_2)
     paVar6 = s_aiBlackboardFieldsExpanded;
     paVar4 = s_aiBlackboardFieldsExpanded;
     do {
-      if (*paVar4->m_Name == param_2) {
+      if (*paVar4->m_Name == fieldName) {
         lVar2 = (longlong)iVar7;
         if (s_aiBlackboardFieldsExpanded[lVar2].m_Type != F_BYTE) {
-          SL_ConvertToString(param_2);
+          SL_ConvertToString(fieldName);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_blackboard.cpp",
                              0x15a,ASSERT_TYPE_ASSERT,
                              "(s_aiBlackboardFieldsExpanded[ iField ].m_Type == F_BYTE)",
                              "%s\n\tIsBlackboardTrue called on non-bool var %s");
         }
-        paVar3 = AI_GetAIScripted(g_entities + param_1);
+        paVar3 = AI_GetAIScripted(g_entities + entnum);
         if (paVar3 != (ai_scripted_t *)0x0) {
 LAB_1409ea6f2:
           return *(char *)((longlong)&(paVar3->blackboard).m_MoveType + paVar6[lVar2].m_Ofs) != '\0'
@@ -656,7 +648,7 @@ LAB_1409ea6c6:
       paVar4 = paVar4 + 1;
     } while ((longlong)paVar4 < 0x143d75360);
   }
-  SL_ConvertToString(param_2);
+  SL_ConvertToString(fieldName);
                     /* WARNING: Subroutine does not return */
   CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_blackboard.cpp",0x163,
                      ASSERT_TYPE_ASSERT,"","IsBlackboardTrue called on non-existent field %s");
@@ -695,16 +687,16 @@ LAB_1409ea6c6:
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_SetBlackboardField(int param_1,int param_2)
+void __cdecl Scr_SetBlackboardField(int entnum,int offset)
 
 {
   int iVar1;
   bool bVar2;
   ai_scripted_t *paVar3;
   ai_blackboard_field_t *paVar4;
-  scrContext_t *psVar5;
+  scrContext_t *scrContext;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_blackboard.cpp",0x169,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entnum ) < (unsigned)( ( 2048 ) )",
@@ -715,23 +707,23 @@ void __cdecl Scr_SetBlackboardField(int param_1,int param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[param_1].r.isInUse != g_entityIsInUse[param_1]) {
+  if (g_entities[entnum].r.isInUse != g_entityIsInUse[entnum]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[param_1] != '\0') {
-    paVar3 = AI_GetAIScripted(g_entities + param_1);
+  if (g_entityIsInUse[entnum] != '\0') {
+    paVar3 = AI_GetAIScripted(g_entities + entnum);
     if (paVar3 == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_blackboard.cpp",0x16e,
                          ASSERT_TYPE_ASSERT,"(pAI)","%s");
     }
     bVar2 = Com_GameMode_SupportsFeature(EXPANDED_AI_SCRIPTED_FIELDS);
-    if ((bVar2) && (0x26 < param_2)) {
-      if (0x27 < (uint)param_2) {
+    if ((bVar2) && (0x26 < offset)) {
+      if (0x27 < (uint)offset) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_blackboard.cpp",0x175
                            ,ASSERT_TYPE_ASSERT,
@@ -740,26 +732,26 @@ void __cdecl Scr_SetBlackboardField(int param_1,int param_2)
                           );
       }
       paVar4 = s_aiBlackboardFieldsExpanded;
-      iVar1 = param_2 + -0x27;
+      iVar1 = offset + -0x27;
     }
     else {
-      if (0x26 < (uint)param_2) {
+      if (0x26 < (uint)offset) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_blackboard.cpp",0x17f
                            ,ASSERT_TYPE_ASSERT,"(unsigned)( offset ) < (unsigned)( numBaseFields )",
                            "offset doesn\'t index numBaseFields\n\t%i not in [0, %i)");
       }
       paVar4 = s_aiBlackboardFields;
-      iVar1 = param_2;
+      iVar1 = offset;
     }
     paVar4 = paVar4 + iVar1;
     if (paVar4->m_Setter == (_func___cdecl_void_AIBlackboard_ptr_ai_blackboard_field_t_ptr_int *)0x0
        ) {
-      psVar5 = ScriptContext_Server();
-      Scr_SetGenericField(psVar5,(uchar *)&paVar3->blackboard,paVar4->m_Type,paVar4->m_Ofs);
+      scrContext = ScriptContext_Server();
+      Scr_SetGenericField(scrContext,(uchar *)&paVar3->blackboard,paVar4->m_Type,paVar4->m_Ofs);
     }
     else {
-      (*paVar4->m_Setter)(&paVar3->blackboard,paVar4,param_2);
+      (*paVar4->m_Setter)(&paVar3->blackboard,paVar4,offset);
     }
     return;
   }
@@ -801,16 +793,16 @@ void __cdecl Scr_SetBlackboardField(int param_1,int param_2)
 /* WARNING: Enum "ThreadContext": Some values do not have unique names */
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 
-void __cdecl Scr_GetBlackboardField(int param_1,int param_2)
+void __cdecl Scr_GetBlackboardField(int entnum,int offset)
 
 {
   int iVar1;
   bool bVar2;
   ai_scripted_t *paVar3;
   ai_blackboard_field_t *paVar4;
-  scrContext_t *psVar5;
+  scrContext_t *scrContext;
   
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_blackboard.cpp",0x18e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entnum ) < (unsigned)( ( 2048 ) )",
@@ -821,23 +813,23 @@ void __cdecl Scr_GetBlackboardField(int param_1,int param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd0,
                        ASSERT_TYPE_ASSERT,"( g_entities != nullptr )","%s");
   }
-  if (g_entities[param_1].r.isInUse != g_entityIsInUse[param_1]) {
+  if (g_entities[entnum].r.isInUse != g_entityIsInUse[entnum]) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\g_public.h",0xd1,
                        ASSERT_TYPE_ASSERT,
                        "( g_entities[entityIndex].r.isInUse == g_entityIsInUse[entityIndex] )","%s")
     ;
   }
-  if (g_entityIsInUse[param_1] != '\0') {
-    paVar3 = AI_GetAIScripted(g_entities + param_1);
+  if (g_entityIsInUse[entnum] != '\0') {
+    paVar3 = AI_GetAIScripted(g_entities + entnum);
     if (paVar3 == (ai_scripted_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_blackboard.cpp",0x193,
                          ASSERT_TYPE_ASSERT,"(pAI)","%s");
     }
     bVar2 = Com_GameMode_SupportsFeature(EXPANDED_AI_SCRIPTED_FIELDS);
-    if ((bVar2) && (0x26 < param_2)) {
-      if (0x27 < (uint)param_2) {
+    if ((bVar2) && (0x26 < offset)) {
+      if (0x27 < (uint)offset) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_blackboard.cpp",0x19a
                            ,ASSERT_TYPE_ASSERT,
@@ -846,26 +838,26 @@ void __cdecl Scr_GetBlackboardField(int param_1,int param_2)
                           );
       }
       paVar4 = s_aiBlackboardFieldsExpanded;
-      iVar1 = param_2 + -0x27;
+      iVar1 = offset + -0x27;
     }
     else {
-      if (0x26 < (uint)param_2) {
+      if (0x26 < (uint)offset) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\game\\ai\\ai_blackboard.cpp",0x1a4
                            ,ASSERT_TYPE_ASSERT,"(unsigned)( offset ) < (unsigned)( numBaseFields )",
                            "offset doesn\'t index numBaseFields\n\t%i not in [0, %i)");
       }
       paVar4 = s_aiBlackboardFields;
-      iVar1 = param_2;
+      iVar1 = offset;
     }
     paVar4 = paVar4 + iVar1;
     if (paVar4->m_Getter == (_func___cdecl_void_AIBlackboard_ptr_ai_blackboard_field_t_ptr_int *)0x0
        ) {
-      psVar5 = ScriptContext_Server();
-      Scr_GetGenericField(psVar5,(uchar *)&paVar3->blackboard,paVar4->m_Type,paVar4->m_Ofs);
+      scrContext = ScriptContext_Server();
+      Scr_GetGenericField(scrContext,(uchar *)&paVar3->blackboard,paVar4->m_Type,paVar4->m_Ofs);
     }
     else {
-      (*paVar4->m_Getter)(&paVar3->blackboard,paVar4,param_2);
+      (*paVar4->m_Getter)(&paVar3->blackboard,paVar4,offset);
     }
     return;
   }
@@ -885,13 +877,13 @@ void __cdecl Scr_GetBlackboardField(int param_1,int param_2)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_ClearBlackboard(int param_1)
+void __cdecl Scr_ClearBlackboard(int entnum)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  psVar1 = ScriptContext_Server();
-  Scr_ClearEntityNum(psVar1,param_1,ENTITY_CLASS_BLACKBOARD);
+  scrContext = ScriptContext_Server();
+  Scr_ClearEntityNum(scrContext,entnum,ENTITY_CLASS_BLACKBOARD);
   return;
 }
 
@@ -906,13 +898,13 @@ void __cdecl Scr_ClearBlackboard(int param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_FreeBlackboard(int param_1)
+void __cdecl Scr_FreeBlackboard(int entnum)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  psVar1 = ScriptContext_Server();
-  Scr_FreeEntityNum(psVar1,param_1,ENTITY_CLASS_BLACKBOARD);
+  scrContext = ScriptContext_Server();
+  Scr_FreeEntityNum(scrContext,entnum,ENTITY_CLASS_BLACKBOARD);
   return;
 }
 
@@ -927,13 +919,13 @@ void __cdecl Scr_FreeBlackboard(int param_1)
 /* WARNING: Enum "CriticalSection": Some values do not have unique names */
 /* WARNING: Enum "EntityClass": Some values do not have unique names */
 
-void __cdecl Scr_AddBlackboard(int param_1)
+void __cdecl Scr_AddBlackboard(int entnum)
 
 {
-  scrContext_t *psVar1;
+  scrContext_t *scrContext;
   
-  psVar1 = ScriptContext_Server();
-  Scr_AddEntityNum(psVar1,param_1,ENTITY_CLASS_BLACKBOARD);
+  scrContext = ScriptContext_Server();
+  Scr_AddEntityNum(scrContext,entnum,ENTITY_CLASS_BLACKBOARD);
   return;
 }
 

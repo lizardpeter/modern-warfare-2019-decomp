@@ -53,18 +53,17 @@ uint __thiscall bdGetUserListResponse::getNumUsers(bdGetUserListResponse *this)
 
 // 14369C270  getUser  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformuserlists/userlists/bdgetuserlistresponse.cpp:26)
 
-bdUserListEntity * __thiscall
-bdGetUserListResponse::getUser(bdGetUserListResponse *this,uint param_1)
+bdUserListEntity * __thiscall bdGetUserListResponse::getUser(bdGetUserListResponse *this,uint index)
 
 {
-  bdHandleAssert(param_1 < (this->m_userList).m_size,"index < m_userList.getSize()",
+  bdHandleAssert(index < (this->m_userList).m_size,"index < m_userList.getSize()",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdcrossplatformuserlists\\userlists\\bdgetuserlistresponse.cpp"
                  ,"bdGetUserListResponse::getUser",0x1b,"getUser index out of range");
-  bdHandleAssert(param_1 < (this->m_userList).m_size,"i < m_size",
+  bdHandleAssert(index < (this->m_userList).m_size,"i < m_size",
                  "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdlobby\\bdlobbycommon\\bdstructfixedsizearray.inl"
                  ,"bdStructFixedSizeArray<class bdUserListEntity,200>::operator []",0x4d,
                  "i is out of range");
-  return (this->m_userList).m_elements + param_1;
+  return (this->m_userList).m_elements + index;
 }
 
 
@@ -95,8 +94,7 @@ void __thiscall bdGetUserListResponse::reset(bdGetUserListResponse *this)
 /* WARNING: Enum "bdMimeType": Some values do not have unique names */
 
 bdHandleStatus __thiscall
-bdGetUserListResponse::handleReplySuccess
-          (bdGetUserListResponse *this,bdRESTResponseMessage *param_1)
+bdGetUserListResponse::handleReplySuccess(bdGetUserListResponse *this,bdRESTResponseMessage *reply)
 
 {
   bdStructFixedSizeString<1024> *_Dst;
@@ -108,7 +106,7 @@ bdGetUserListResponse::handleReplySuccess
   size_t _Size;
   bdUserListEntity *pbVar6;
   ulonglong uVar7;
-  uint uVar9;
+  uint index;
   undefined1 auStackY_778 [32];
   ulong64 local_738;
   ulong64 local_730;
@@ -132,7 +130,7 @@ bdGetUserListResponse::handleReplySuccess
   local_6b0 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_778;
   bdJSONDeserializer::bdJSONDeserializer(&local_6d0);
-  bdRESTResponseMessage::getBodyAsJSON(param_1,&local_6d0);
+  bdRESTResponseMessage::getBodyAsJSON(reply,&local_6d0);
   bVar3 = bdJSONDeserializer::getString(&local_6d0,"pageToken",local_448,0x400);
   if (bVar3) {
     bVar3 = true;
@@ -169,12 +167,12 @@ bdGetUserListResponse::handleReplySuccess
     bVar3 = false;
   }
   bdJSONDeserializer::bdJSONDeserializer(&local_6f0);
-  uVar9 = 0;
+  index = 0;
   if ((bVar3) && (bVar3 = bdJSONDeserializer::getArray(&local_6d0,"userList",&local_6f0), bVar3)) {
     bVar3 = true;
     if (local_6f0.m_count != 0) {
       do {
-        if (199 < uVar9) break;
+        if (199 < index) break;
         bdJSONDeserializer::bdJSONDeserializer(&local_728);
         local_738 = 0;
         local_4c8[0] = '\0';
@@ -190,7 +188,7 @@ bdGetUserListResponse::handleReplySuccess
         memset(local_4b8,0,0x61);
         local_730 = 0;
         if ((((bVar3 == false) ||
-             (bVar3 = bdJSONDeserializer::getObject(&local_6f0,uVar9,&local_728), !bVar3)) ||
+             (bVar3 = bdJSONDeserializer::getObject(&local_6f0,index,&local_728), !bVar3)) ||
             (bVar3 = bdJSONDeserializer::getUInt64(&local_728,"userID",&local_738), !bVar3)) ||
            ((bVar3 = bdJSONDeserializer::getString(&local_728,"accountType",local_4c8,10), !bVar3 ||
             (bVar3 = bdJSONDeserializer::getUInt64(&local_728,"score",&local_730), !bVar3)))) {
@@ -248,8 +246,8 @@ bdGetUserListResponse::handleReplySuccess
         bdUserListEntityData::~bdUserListEntityData(&local_708);
         bdUserPresenceInfo::~bdUserPresenceInfo(&local_6a8);
         bdJSONDeserializer::~bdJSONDeserializer(&local_728);
-        uVar9 = uVar9 + 1;
-      } while (uVar9 < local_6f0.m_count);
+        index = index + 1;
+      } while (index < local_6f0.m_count);
     }
   }
   else {

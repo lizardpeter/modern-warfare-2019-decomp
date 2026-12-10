@@ -3,7 +3,7 @@
 // 142D4CEF0  Var<hclHeatMapViewer::Options_const_>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
 Var * __thiscall
-hkReflect::Var::Var<hclHeatMapViewer::Options_const_>(Var *this,Options *param_1,UnusedType param_2)
+hkReflect::Var::Var<hclHeatMapViewer::Options_const_>(Var *this,Options *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -15,13 +15,13 @@ hkReflect::Var::Var<hclHeatMapViewer::Options_const_>(Var *this,Options *param_1
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (Options *)0x0) {
+  if (addr == (Options *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hclHeatMapViewer::Options::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hclHeatMapViewer::Options::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -44,7 +44,7 @@ hkReflect::Var::Var<hclHeatMapViewer::Options_const_>(Var *this,Options *param_1
 // 142D4CFB0  Var<hclHeatMapViewer::Options>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectvar.inl:16)
 
 Var * __thiscall
-hkReflect::Var::Var<hclHeatMapViewer::Options>(Var *this,Options *param_1,UnusedType param_2)
+hkReflect::Var::Var<hclHeatMapViewer::Options>(Var *this,Options *addr,UnusedType __formal)
 
 {
   void *pvVar1;
@@ -56,13 +56,13 @@ hkReflect::Var::Var<hclHeatMapViewer::Options>(Var *this,Options *param_1,Unused
   IVar3 = (ImplPtr)0x0;
   (this->m_type).m_type = (Type *)0x0;
   this->m_impl = (ImplPtr)0x0;
-  if (param_1 == (Options *)0x0) {
+  if (addr == (Options *)0x0) {
     local_18.m_addr = (void *)0x0;
     local_18.m_type = (Type *)0x0;
     pAVar2 = &local_18;
   }
   else {
-    pAVar2 = exactObj(&local_18,param_1,(Type *)&hclHeatMapViewer::Options::typeData);
+    pAVar2 = exactObj(&local_18,addr,(Type *)&hclHeatMapViewer::Options::typeData);
   }
   pvVar1 = pAVar2->m_addr;
   this_00 = pAVar2->m_type;
@@ -88,19 +88,20 @@ hkReflect::Var::Var<hclHeatMapViewer::Options>(Var *this,Options *param_1,Unused
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl hclHeatMapViewerEx::applyOptions(hclWorld *param_1,Options *param_2,Options *param_3)
+void __cdecl
+hclHeatMapViewerEx::applyOptions(hclWorld *world,Options *oldOptions,Options *newOptions)
 
 {
   undefined1 *puVar1;
   hclTimerVolumeTags **pphVar2;
   int iVar3;
   hclTimerVolumeTags *phVar4;
-  hkMemoryAllocator *phVar5;
-  longlong lVar6;
-  int *piVar7;
-  uint uVar8;
-  int iVar9;
-  hclTimerVolumeTags **pphVar10;
+  hkMemoryAllocator *mem;
+  longlong lVar5;
+  int *piVar6;
+  uint uVar7;
+  int iVar8;
+  hclTimerVolumeTags **pphVar9;
   undefined1 auStack_88 [32];
   char local_68 [8];
   hclTimerVolumeTags *local_60;
@@ -119,63 +120,63 @@ void __cdecl hclHeatMapViewerEx::applyOptions(hclWorld *param_1,Options *param_2
   hclTimerVolumeTags *local_18 [2];
   
   local_18[0] = (hclTimerVolumeTags *)(__security_cookie ^ (ulonglong)auStack_88);
-  local_68[0] = param_2->m_executeOperators;
-  local_68[1] = param_3->m_executeOperators;
-  local_60 = &param_1->m_timerVolumeTags;
-  local_58 = param_2->m_simulateOperators;
-  local_57 = param_3->m_simulateOperators;
-  local_50 = &(param_1->m_timerVolumeTags).m_simulateOperators;
-  local_48 = param_2->m_collideAndSolve;
-  local_47 = param_3->m_collideAndSolve;
-  local_40 = &(param_1->m_timerVolumeTags).m_collideAndSolve;
-  local_38 = param_2->m_updateClothSensors;
-  local_37 = param_3->m_updateClothSensors;
-  local_30 = &(param_1->m_timerVolumeTags).m_updateClothSensors;
-  local_28 = param_2->m_computeContactPlanes;
-  local_27 = param_3->m_computeContactPlanes;
-  local_20 = &(param_1->m_timerVolumeTags).m_computeContactPlanes;
-  pphVar10 = &local_60;
+  local_68[0] = oldOptions->m_executeOperators;
+  local_68[1] = newOptions->m_executeOperators;
+  local_60 = &world->m_timerVolumeTags;
+  local_58 = oldOptions->m_simulateOperators;
+  local_57 = newOptions->m_simulateOperators;
+  local_50 = &(world->m_timerVolumeTags).m_simulateOperators;
+  local_48 = oldOptions->m_collideAndSolve;
+  local_47 = newOptions->m_collideAndSolve;
+  local_40 = &(world->m_timerVolumeTags).m_collideAndSolve;
+  local_38 = oldOptions->m_updateClothSensors;
+  local_37 = newOptions->m_updateClothSensors;
+  local_30 = &(world->m_timerVolumeTags).m_updateClothSensors;
+  local_28 = oldOptions->m_computeContactPlanes;
+  local_27 = newOptions->m_computeContactPlanes;
+  local_20 = &(world->m_timerVolumeTags).m_computeContactPlanes;
+  pphVar9 = &local_60;
   do {
-    if (*(char *)(pphVar10 + -1) == '\0') {
-      if (*(char *)((longlong)pphVar10 + -7) != '\0') {
-        phVar4 = *pphVar10;
-        phVar5 = hkMemHeapAllocator();
-        uVar8 = *(uint *)&(phVar4->m_executeOperators).field_0x8;
-        if (uVar8 == (*(uint *)&(phVar4->m_executeOperators).field_0xc & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar5,phVar4,4);
-          uVar8 = *(uint *)&(phVar4->m_executeOperators).field_0x8;
+    if (*(char *)(pphVar9 + -1) == '\0') {
+      if (*(char *)((longlong)pphVar9 + -7) != '\0') {
+        phVar4 = *pphVar9;
+        mem = hkMemHeapAllocator();
+        uVar7 = *(uint *)&(phVar4->m_executeOperators).field_0x8;
+        if (uVar7 == (*(uint *)&(phVar4->m_executeOperators).field_0xc & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(mem,phVar4,4);
+          uVar7 = *(uint *)&(phVar4->m_executeOperators).field_0x8;
         }
-        *(int *)(*(longlong *)&phVar4->m_executeOperators + (longlong)(int)uVar8 * 4) =
+        *(int *)(*(longlong *)&phVar4->m_executeOperators + (longlong)(int)uVar7 * 4) =
              hclHeatMapViewer::s_tag;
         puVar1 = &(phVar4->m_executeOperators).field_0x8;
         *(int *)puVar1 = *(int *)puVar1 + 1;
       }
     }
-    else if (*(char *)((longlong)pphVar10 + -7) == '\0') {
-      phVar4 = *pphVar10;
-      iVar9 = 0;
-      lVar6 = 0;
+    else if (*(char *)((longlong)pphVar9 + -7) == '\0') {
+      phVar4 = *pphVar9;
+      iVar8 = 0;
+      lVar5 = 0;
       iVar3 = *(int *)&(phVar4->m_executeOperators).field_0x8;
       if (0 < iVar3) {
-        piVar7 = *(int **)&phVar4->m_executeOperators;
+        piVar6 = *(int **)&phVar4->m_executeOperators;
         do {
-          if (*piVar7 == hclHeatMapViewer::s_tag) goto LAB_142d4d2ff;
-          iVar9 = iVar9 + 1;
-          lVar6 = lVar6 + 1;
-          piVar7 = piVar7 + 1;
-        } while (lVar6 < iVar3);
+          if (*piVar6 == hclHeatMapViewer::s_tag) goto LAB_142d4d2ff;
+          iVar8 = iVar8 + 1;
+          lVar5 = lVar5 + 1;
+          piVar6 = piVar6 + 1;
+        } while (lVar5 < iVar3);
       }
-      iVar9 = -1;
-      lVar6 = -1;
+      iVar8 = -1;
+      lVar5 = -1;
 LAB_142d4d2ff:
       *(int *)&(phVar4->m_executeOperators).field_0x8 = iVar3 + -1;
-      if (iVar3 + -1 != iVar9) {
-        *(undefined4 *)(*(longlong *)&phVar4->m_executeOperators + lVar6 * 4) =
+      if (iVar3 + -1 != iVar8) {
+        *(undefined4 *)(*(longlong *)&phVar4->m_executeOperators + lVar5 * 4) =
              *(undefined4 *)(*(longlong *)&phVar4->m_executeOperators + -4 + (longlong)iVar3 * 4);
       }
     }
-    pphVar2 = pphVar10 + 1;
-    pphVar10 = pphVar10 + 2;
+    pphVar2 = pphVar9 + 1;
+    pphVar9 = pphVar9 + 2;
     if (pphVar2 == local_18) {
       return;
     }
@@ -196,10 +197,10 @@ int __thiscall hclHeatMapViewer::getProcessTag(hclHeatMapViewer *this)
 // 142D4D500  registerViewer  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/heatmap/hclheatmapviewer.cpp:60)
 // global s_tag register:00000000 HighGlobal int (4)
 
-void __cdecl hclHeatMapViewer::registerViewer(hkProcessFactory *param_1)
+void __cdecl hclHeatMapViewer::registerViewer(hkProcessFactory *factory)
 
 {
-  Var *pVVar1;
+  Var *options;
   Options local_res10 [4];
   Var local_28;
   
@@ -208,9 +209,9 @@ void __cdecl hclHeatMapViewer::registerViewer(hkProcessFactory *param_1)
   local_res10[0].m_collideAndSolve = false;
   local_res10[0].m_updateClothSensors = false;
   local_res10[0].m_computeContactPlanes = false;
-  pVVar1 = hkReflect::Var::Var<hclHeatMapViewer::Options>(&local_28,local_res10,(UnusedType)0x1);
+  options = hkReflect::Var::Var<hclHeatMapViewer::Options>(&local_28,local_res10,(UnusedType)0x1);
   s_tag = hkProcessFactory::registerProcess
-                    (param_1,"Cloth/Heat Map",create,pVVar1,(hkProcessRegisterFlags)0x0);
+                    (factory,"Cloth/Heat Map",create,options,(hkProcessRegisterFlags)0x0);
   return;
 }
 
@@ -220,12 +221,13 @@ void __cdecl hclHeatMapViewer::registerViewer(hkProcessFactory *param_1)
 // global s_fallbackRouter 1564a5720 HighGlobal hkMemoryRouter * (8)
 
 hkProcess * __cdecl
-hclHeatMapViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *param_1,Var *param_2)
+hclHeatMapViewer::create
+          (hkArray<hkProcessContext_*,hkContainerHeapAllocator> *contexts,Var *initialOptions)
 
 {
   hkMemoryRouter *phVar1;
   hclHeatMapViewer *phVar2;
-  Options *pOVar3;
+  Options *options;
   hclHeatMapViewer *this;
   
   phVar1 = TlsGetValue(hkMemoryRouter::s_memoryRouter.m_slotID);
@@ -235,7 +237,7 @@ hclHeatMapViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *p
   phVar2 = (hclHeatMapViewer *)(**(code **)((longlong)*phVar1->m_heap + 8))(phVar1->m_heap,0x70);
   this = (hclHeatMapViewer *)0x0;
   if (phVar2 != (hclHeatMapViewer *)0x0) {
-    hclViewer::hclViewer((hclViewer *)phVar2,param_1);
+    hclViewer::hclViewer((hclViewer *)phVar2,contexts);
     phVar2->_padding_ = (longlong)vftable_for_hkReferencedObject_;
     phVar2->_padding_ = (longlong)vftable_for_hkProcess_;
     (phVar2->m_options).m_executeOperators = true;
@@ -245,18 +247,19 @@ hclHeatMapViewer::create(hkArray<hkProcessContext_*,hkContainerHeapAllocator> *p
     (phVar2->m_options).m_computeContactPlanes = false;
     this = phVar2;
   }
-  if ((param_2->m_addr != (void *)0x0) &&
-     (pOVar3 = hkReflect::upCast<hclHeatMapViewer::Options,void>
-                         (param_2->m_addr,(param_2->m_type).m_type), pOVar3 != (Options *)0x0)) {
-    setOptions(this,pOVar3);
+  if ((initialOptions->m_addr != (void *)0x0) &&
+     (options = hkReflect::upCast<hclHeatMapViewer::Options,void>
+                          (initialOptions->m_addr,(initialOptions->m_type).m_type),
+     options != (Options *)0x0)) {
+    setOptions(this,options);
   }
   phVar2 = (hclHeatMapViewer *)&this->_padding_;
   if (this == (hclHeatMapViewer *)0x0) {
     phVar2 = (hclHeatMapViewer *)0x0;
   }
-  if ((*(byte *)&param_2->m_impl & 1) != 0) {
+  if ((*(byte *)&initialOptions->m_impl & 1) != 0) {
     hkReflect::Detail::Impl::removeReference
-              ((Impl *)((ulonglong)param_2->m_impl & 0xfffffffffffffffe));
+              ((Impl *)((ulonglong)initialOptions->m_impl & 0xfffffffffffffffe));
   }
   return (hkProcess *)phVar2;
 }
@@ -281,7 +284,7 @@ void __thiscall hclHeatMapViewer::~hclHeatMapViewer(hclHeatMapViewer *this)
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __thiscall hclHeatMapViewer::setOptions(hclHeatMapViewer *this,Options *param_1)
+void __thiscall hclHeatMapViewer::setOptions(hclHeatMapViewer *this,Options *options)
 
 {
   ulonglong *puVar1;
@@ -291,13 +294,13 @@ void __thiscall hclHeatMapViewer::setOptions(hclHeatMapViewer *this,Options *par
   bool bVar5;
   bool bVar6;
   bool bVar7;
-  hkMemoryAllocator *phVar8;
-  longlong lVar9;
-  int *piVar10;
-  uint uVar11;
+  hkMemoryAllocator *mem;
+  longlong lVar8;
+  int *piVar9;
+  uint uVar10;
+  int iVar11;
   int iVar12;
-  int iVar13;
-  longlong *plVar14;
+  longlong *plVar13;
   undefined1 auStack_98 [32];
   char local_78 [8];
   longlong local_70;
@@ -317,99 +320,99 @@ void __thiscall hclHeatMapViewer::setOptions(hclHeatMapViewer *this,Options *par
   
   local_28[0] = __security_cookie ^ (ulonglong)auStack_98;
   lVar3 = this->_padding_;
-  iVar13 = 0;
+  iVar12 = 0;
   if (0 < *(int *)(lVar3 + 400)) {
-    lVar9 = *(longlong *)(lVar3 + 0x188);
+    lVar8 = *(longlong *)(lVar3 + 0x188);
     do {
-      if (*(longlong *)(lVar9 + (longlong)iVar13 * 8) != 0) {
-        if (iVar13 != -1) goto LAB_142d4d5f5;
+      if (*(longlong *)(lVar8 + (longlong)iVar12 * 8) != 0) {
+        if (iVar12 != -1) goto LAB_142d4d5f5;
         break;
       }
-      iVar13 = iVar13 + 1;
-    } while (iVar13 < *(int *)(lVar3 + 400));
+      iVar12 = iVar12 + 1;
+    } while (iVar12 < *(int *)(lVar3 + 400));
   }
 LAB_142d4d793:
-  bVar5 = param_1->m_simulateOperators;
-  bVar6 = param_1->m_collideAndSolve;
-  bVar7 = param_1->m_updateClothSensors;
-  (this->m_options).m_executeOperators = param_1->m_executeOperators;
+  bVar5 = options->m_simulateOperators;
+  bVar6 = options->m_collideAndSolve;
+  bVar7 = options->m_updateClothSensors;
+  (this->m_options).m_executeOperators = options->m_executeOperators;
   (this->m_options).m_simulateOperators = bVar5;
   (this->m_options).m_collideAndSolve = bVar6;
   (this->m_options).m_updateClothSensors = bVar7;
-  (this->m_options).m_computeContactPlanes = param_1->m_computeContactPlanes;
+  (this->m_options).m_computeContactPlanes = options->m_computeContactPlanes;
   return;
 LAB_142d4d5f5:
-  lVar9 = *(longlong *)(lVar9 + (longlong)iVar13 * 8);
+  lVar8 = *(longlong *)(lVar8 + (longlong)iVar12 * 8);
   local_78[0] = (this->m_options).m_executeOperators;
-  local_78[1] = param_1->m_executeOperators;
-  local_70 = lVar9 + 0x50;
+  local_78[1] = options->m_executeOperators;
+  local_70 = lVar8 + 0x50;
   local_68 = (this->m_options).m_simulateOperators;
-  local_67 = param_1->m_simulateOperators;
-  local_60 = lVar9 + 0x60;
+  local_67 = options->m_simulateOperators;
+  local_60 = lVar8 + 0x60;
   local_58 = (this->m_options).m_collideAndSolve;
-  local_57 = param_1->m_collideAndSolve;
-  local_50 = lVar9 + 0x70;
+  local_57 = options->m_collideAndSolve;
+  local_50 = lVar8 + 0x70;
   local_48 = (this->m_options).m_updateClothSensors;
-  local_47 = param_1->m_updateClothSensors;
-  local_40 = lVar9 + 0x80;
+  local_47 = options->m_updateClothSensors;
+  local_40 = lVar8 + 0x80;
   local_38 = (this->m_options).m_computeContactPlanes;
-  local_37 = param_1->m_computeContactPlanes;
-  local_30 = lVar9 + 0x90;
-  plVar14 = &local_70;
+  local_37 = options->m_computeContactPlanes;
+  local_30 = lVar8 + 0x90;
+  plVar13 = &local_70;
   do {
-    if ((char)plVar14[-1] == '\0') {
-      if (*(char *)((longlong)plVar14 + -7) != '\0') {
-        plVar4 = (longlong *)*plVar14;
-        phVar8 = hkMemHeapAllocator();
-        uVar11 = *(uint *)(plVar4 + 1);
-        if (uVar11 == (*(uint *)((longlong)plVar4 + 0xc) & 0x3fffffff)) {
-          hkArrayUtil::_reserveMore(phVar8,plVar4,4);
-          uVar11 = *(uint *)(plVar4 + 1);
+    if ((char)plVar13[-1] == '\0') {
+      if (*(char *)((longlong)plVar13 + -7) != '\0') {
+        plVar4 = (longlong *)*plVar13;
+        mem = hkMemHeapAllocator();
+        uVar10 = *(uint *)(plVar4 + 1);
+        if (uVar10 == (*(uint *)((longlong)plVar4 + 0xc) & 0x3fffffff)) {
+          hkArrayUtil::_reserveMore(mem,plVar4,4);
+          uVar10 = *(uint *)(plVar4 + 1);
         }
-        *(int *)(*plVar4 + (longlong)(int)uVar11 * 4) = s_tag;
+        *(int *)(*plVar4 + (longlong)(int)uVar10 * 4) = s_tag;
         *(int *)(plVar4 + 1) = (int)plVar4[1] + 1;
       }
     }
-    else if (*(char *)((longlong)plVar14 + -7) == '\0') {
-      plVar4 = (longlong *)*plVar14;
-      iVar12 = 0;
-      lVar9 = 0;
+    else if (*(char *)((longlong)plVar13 + -7) == '\0') {
+      plVar4 = (longlong *)*plVar13;
+      iVar11 = 0;
+      lVar8 = 0;
       iVar2 = (int)plVar4[1];
       if (0 < iVar2) {
-        piVar10 = (int *)*plVar4;
+        piVar9 = (int *)*plVar4;
         do {
-          if (*piVar10 == s_tag) goto LAB_142d4d71f;
-          iVar12 = iVar12 + 1;
-          lVar9 = lVar9 + 1;
-          piVar10 = piVar10 + 1;
-        } while (lVar9 < iVar2);
+          if (*piVar9 == s_tag) goto LAB_142d4d71f;
+          iVar11 = iVar11 + 1;
+          lVar8 = lVar8 + 1;
+          piVar9 = piVar9 + 1;
+        } while (lVar8 < iVar2);
       }
-      iVar12 = -1;
-      lVar9 = -1;
+      iVar11 = -1;
+      lVar8 = -1;
 LAB_142d4d71f:
       *(int *)(plVar4 + 1) = iVar2 + -1;
-      if (iVar2 + -1 != iVar12) {
-        *(undefined4 *)(*plVar4 + lVar9 * 4) = *(undefined4 *)(*plVar4 + -4 + (longlong)iVar2 * 4);
+      if (iVar2 + -1 != iVar11) {
+        *(undefined4 *)(*plVar4 + lVar8 * 4) = *(undefined4 *)(*plVar4 + -4 + (longlong)iVar2 * 4);
       }
     }
-    puVar1 = (ulonglong *)(plVar14 + 1);
-    plVar14 = plVar14 + 2;
+    puVar1 = (ulonglong *)(plVar13 + 1);
+    plVar13 = plVar13 + 2;
   } while (puVar1 != local_28);
-  iVar13 = iVar13 + 1;
-  if (*(int *)(lVar3 + 400) <= iVar13) goto LAB_142d4d793;
-  lVar9 = *(longlong *)(lVar3 + 0x188);
-  while (*(longlong *)(lVar9 + (longlong)iVar13 * 8) == 0) {
-    iVar13 = iVar13 + 1;
-    if (*(int *)(lVar3 + 400) <= iVar13) goto LAB_142d4d793;
+  iVar12 = iVar12 + 1;
+  if (*(int *)(lVar3 + 400) <= iVar12) goto LAB_142d4d793;
+  lVar8 = *(longlong *)(lVar3 + 0x188);
+  while (*(longlong *)(lVar8 + (longlong)iVar12 * 8) == 0) {
+    iVar12 = iVar12 + 1;
+    if (*(int *)(lVar3 + 400) <= iVar12) goto LAB_142d4d793;
   }
-  if (iVar13 == -1) goto LAB_142d4d793;
+  if (iVar12 == -1) goto LAB_142d4d793;
   goto LAB_142d4d5f5;
 }
 
 
 // 142D4D910  worldAddedCallback  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/heatmap/hclheatmapviewer.cpp:90)
 
-void __thiscall hclHeatMapViewer::worldAddedCallback(hclHeatMapViewer *this,hclWorld *param_1)
+void __thiscall hclHeatMapViewer::worldAddedCallback(hclHeatMapViewer *this,hclWorld *world)
 
 {
   Options local_res8 [6];
@@ -419,14 +422,14 @@ void __thiscall hclHeatMapViewer::worldAddedCallback(hclHeatMapViewer *this,hclW
   local_res8[0].m_collideAndSolve = false;
   local_res8[0].m_updateClothSensors = false;
   local_res8[0].m_computeContactPlanes = false;
-  hclHeatMapViewerEx::applyOptions(param_1,local_res8,&this->m_options);
+  hclHeatMapViewerEx::applyOptions(world,local_res8,&this->m_options);
   return;
 }
 
 
 // 142D4D950  worldRemovedCallback  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/cloth/cloth/utilities/viewers/heatmap/hclheatmapviewer.cpp:95)
 
-void __thiscall hclHeatMapViewer::worldRemovedCallback(hclHeatMapViewer *this,hclWorld *param_1)
+void __thiscall hclHeatMapViewer::worldRemovedCallback(hclHeatMapViewer *this,hclWorld *world)
 
 {
   Options local_res8 [6];
@@ -436,19 +439,19 @@ void __thiscall hclHeatMapViewer::worldRemovedCallback(hclHeatMapViewer *this,hc
   local_res8[0].m_collideAndSolve = false;
   local_res8[0].m_updateClothSensors = false;
   local_res8[0].m_computeContactPlanes = false;
-  hclHeatMapViewerEx::applyOptions(param_1,&this->m_options,local_res8);
+  hclHeatMapViewerEx::applyOptions(world,&this->m_options,local_res8);
   return;
 }
 
 
 // 142D4D090  upCast<hclHeatMapViewer::Options,void>  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/common/base/reflect/core/hkreflectfuncs.inl:97)
 
-Options * __cdecl hkReflect::upCast<hclHeatMapViewer::Options,void>(void *param_1,Type *param_2)
+Options * __cdecl hkReflect::upCast<hclHeatMapViewer::Options,void>(void *object,Type *srcType)
 
 {
   Options *pOVar1;
   
-  pOVar1 = upCast<void>(param_1,param_2,(Type *)&hclHeatMapViewer::Options::typeData);
+  pOVar1 = upCast<void>(object,srcType,(Type *)&hclHeatMapViewer::Options::typeData);
   return pOVar1;
 }
 
@@ -471,27 +474,27 @@ hclHeatMapViewer::getProcessOptions(hclHeatMapViewer *this,Var *__return_storage
 
 hkResult __thiscall
 hclHeatMapViewer::tweakProcessOptions
-          (hclHeatMapViewer *this,hkHashMap<hkStringPtr,hkReflect::Var> *param_1)
+          (hclHeatMapViewer *this,hkHashMap<hkStringPtr,hkReflect::Var> *tweakedValues)
 
 {
   hkResult hVar1;
-  Var *pVVar2;
+  Var *object;
   hkHashMap<hkStringPtr,hkReflect::Var> *in_R8;
   Options local_res8;
   Var local_28;
   
   local_res8._0_4_ = *(undefined4 *)&this->_padding_;
   local_res8.m_computeContactPlanes = *(bool *)((longlong)&this->_padding_ + 4);
-  pVVar2 = hkReflect::Var::Var<hclHeatMapViewer::Options>
+  object = hkReflect::Var::Var<hclHeatMapViewer::Options>
                      (&local_28,&local_res8,(UnusedType)local_res8.m_executeOperators);
-  hVar1 = hkVdbSerialize::applyObjectTweaks(pVVar2,in_R8);
+  hVar1 = hkVdbSerialize::applyObjectTweaks(object,in_R8);
   if (-1 < hVar1.m_code) {
     setOptions((hclHeatMapViewer *)&this[-1]._padding_,&local_res8);
-    *(undefined4 *)param_1 = 0;
-    return (hkResult)(int)param_1;
+    *(undefined4 *)tweakedValues = 0;
+    return (hkResult)(int)tweakedValues;
   }
-  *(undefined4 *)param_1 = 0x80040200;
-  return (hkResult)(int)param_1;
+  *(undefined4 *)tweakedValues = 0x80040200;
+  return (hkResult)(int)tweakedValues;
 }
 
 

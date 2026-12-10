@@ -2,14 +2,14 @@
 
 // 1437B7FB0  mp_cmp_d  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_cmp_d.c:20)
 
-int __cdecl mp_cmp_d(mp_int *param_1,uint param_2)
+int __cdecl mp_cmp_d(mp_int *a,uint b)
 
 {
-  if (param_1->sign != 1) {
-    if ((1 < param_1->used) || (param_2 < *param_1->dp)) {
+  if (a->sign != 1) {
+    if ((1 < a->used) || (b < *a->dp)) {
       return 1;
     }
-    if (param_2 <= *param_1->dp) {
+    if (b <= *a->dp) {
       return 0;
     }
   }

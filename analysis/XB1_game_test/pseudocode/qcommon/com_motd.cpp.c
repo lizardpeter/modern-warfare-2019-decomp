@@ -26,17 +26,17 @@ void __thiscall dwMultiFileTask::Initialize(dwMultiFileTask *this)
 {
   bdContextUserStorageFileInfo *this_00;
   bdValidatedContextUserStorageFileInfo *pbVar1;
-  bdContextUserStorageFileInfo *pbVar2;
-  bdFileInfo *pbVar3;
-  bdFileData *pbVar4;
-  bdFileQueryResult *pbVar5;
-  bdUserAccountID *pbVar6;
-  bdValidatedContextUserStorageFileInfo *pbVar7;
-  longlong lVar8;
-  void **ppvVar9;
-  void **ppvVar10;
-  uint *puVar11;
-  longlong lVar12;
+  bdContextUserStorageFileInfo *__that;
+  bdFileInfo *__that_00;
+  bdFileData *pbVar2;
+  bdFileQueryResult *__that_01;
+  bdUserAccountID *other;
+  bdValidatedContextUserStorageFileInfo *__that_02;
+  longlong lVar3;
+  void **ppvVar4;
+  void **ppvVar5;
+  uint *puVar6;
+  longlong lVar7;
   undefined1 auStack_29c8 [32];
   bdContextUserStorageFileInfo *local_29a8;
   bdValidatedContextUserStorageFileInfo *local_29a0;
@@ -56,69 +56,69 @@ void __thiscall dwMultiFileTask::Initialize(dwMultiFileTask *this)
   uStack_2c = 1;
   local_2990 = 0xfffffffffffffffe;
   local_38 = __security_cookie ^ (ulonglong)auStack_29c8;
-  lVar8 = 0;
+  lVar3 = 0;
   this->m_fileCount = 0;
   this->m_taskInUse = false;
-  ppvVar10 = this->m_buffer;
-  puVar11 = this->m_fileSize;
+  ppvVar5 = this->m_buffer;
+  puVar6 = this->m_fileSize;
   local_29a0 = this->m_validatedFileInfo;
-  ppvVar9 = &this->m_dataResult[0].m_fileData;
+  ppvVar4 = &this->m_dataResult[0].m_fileData;
   local_29a8 = this->m_infoResult;
   local_2998 = 0x18;
-  lVar12 = lVar8;
+  lVar7 = lVar3;
   do {
     this_00 = local_29a8;
-    ppvVar10[-0x849c] = (char *)0x0;
-    puVar11[-0x18] = BD_NO_ERROR;
-    *puVar11 = 0;
-    pbVar2 = bdContextUserStorageFileInfo::bdContextUserStorageFileInfo
+    ppvVar5[-0x849c] = (char *)0x0;
+    puVar6[-0x18] = BD_NO_ERROR;
+    *puVar6 = 0;
+    __that = bdContextUserStorageFileInfo::bdContextUserStorageFileInfo
                        ((bdContextUserStorageFileInfo *)local_2938);
-    bdContextUserStorageFileInfo::operator=(this_00,pbVar2);
+    bdContextUserStorageFileInfo::operator=(this_00,__that);
     bdContextUserStorageFileInfo::~bdContextUserStorageFileInfo
               ((bdContextUserStorageFileInfo *)(local_2850 + 8));
     bdReferencable::~bdReferencable((bdReferencable *)(local_2850 + 8));
-    pbVar3 = bdFileInfo::bdFileInfo((bdFileInfo *)local_2938);
+    __that_00 = bdFileInfo::bdFileInfo((bdFileInfo *)local_2938);
     bdFileInfo::operator=
-              ((bdFileInfo *)(this->m_infoPublisherResult[0].m_fileName + lVar12 + -0x30),pbVar3);
+              ((bdFileInfo *)(this->m_infoPublisherResult[0].m_fileName + lVar7 + -0x30),__that_00);
     bdFileInfo::~bdFileInfo((bdFileInfo *)local_2850);
     bdReferencable::~bdReferencable((bdReferencable *)local_2850);
-    pbVar4 = bdFileData::bdFileData((bdFileData *)local_2988);
+    pbVar2 = bdFileData::bdFileData((bdFileData *)local_2988);
     bdReferencable::operator=
               ((bdReferencable *)
-               ((longlong)*(int *)((longlong)ppvVar9[-1] + 4) + -8 + (longlong)ppvVar9),
+               ((longlong)*(int *)((longlong)ppvVar4[-1] + 4) + -8 + (longlong)ppvVar4),
                (bdReferencable *)
-               (&pbVar4->field_0x8 + *(int *)(*(longlong *)&pbVar4->field_0x8 + 4)));
-    *ppvVar9 = pbVar4->m_fileData;
-    *(uint *)(ppvVar9 + 1) = pbVar4->m_fileSize;
+               (&pbVar2->field_0x8 + *(int *)(*(longlong *)&pbVar2->field_0x8 + 4)));
+    *ppvVar4 = pbVar2->m_fileData;
+    *(uint *)(ppvVar4 + 1) = pbVar2->m_fileSize;
     bdFileData::~bdFileData((bdFileData *)local_2968);
     bdReferencable::~bdReferencable((bdReferencable *)local_2968);
-    pbVar5 = bdFileQueryResult::bdFileQueryResult((bdFileQueryResult *)local_2938);
+    __that_01 = bdFileQueryResult::bdFileQueryResult((bdFileQueryResult *)local_2938);
     bdFileQueryResult::operator=
-              ((bdFileQueryResult *)
-               (this->m_queryResult[0].m_ownerID.m_accountType + lVar12 + -0x30),pbVar5);
+              ((bdFileQueryResult *)(this->m_queryResult[0].m_ownerID.m_accountType + lVar7 + -0x30)
+               ,__that_01);
     bdFileQueryResult::~bdFileQueryResult((bdFileQueryResult *)local_2850);
     bdReferencable::~bdReferencable((bdReferencable *)local_2850);
-    puVar11[0x108d8] = 0;
-    *ppvVar10 = (void *)0x0;
-    pbVar6 = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_2988);
+    puVar6[0x108d8] = 0;
+    *ppvVar5 = (void *)0x0;
+    other = bdUserAccountID::bdUserAccountID((bdUserAccountID *)local_2988);
     bdUserAccountID::operator=
-              ((bdUserAccountID *)(this->m_userAccountID[0].m_accountType + lVar8 + -0x20),pbVar6);
+              ((bdUserAccountID *)(this->m_userAccountID[0].m_accountType + lVar3 + -0x20),other);
     bdUserAccountID::~bdUserAccountID((bdUserAccountID *)local_2950);
     bdReferencable::~bdReferencable((bdReferencable *)local_2950);
-    pbVar7 = bdValidatedContextUserStorageFileInfo::bdValidatedContextUserStorageFileInfo
-                       ((bdValidatedContextUserStorageFileInfo *)local_2938);
+    __that_02 = bdValidatedContextUserStorageFileInfo::bdValidatedContextUserStorageFileInfo
+                          ((bdValidatedContextUserStorageFileInfo *)local_2938);
     pbVar1 = local_29a0;
-    bdValidatedContextUserStorageFileInfo::operator=(local_29a0,pbVar7);
+    bdValidatedContextUserStorageFileInfo::operator=(local_29a0,__that_02);
     bdValidatedContextUserStorageFileInfo::~bdValidatedContextUserStorageFileInfo
               ((bdValidatedContextUserStorageFileInfo *)&stack0xffffffffffffffb8);
     bdReferencable::~bdReferencable((bdReferencable *)&stack0xffffffffffffffb8);
     local_29a8 = local_29a8 + 1;
-    lVar12 = lVar12 + 0xf8;
-    lVar8 = lVar8 + 0x48;
+    lVar7 = lVar7 + 0xf8;
+    lVar3 = lVar3 + 0x48;
     local_29a0 = pbVar1 + 1;
-    puVar11 = puVar11 + 1;
-    ppvVar10 = ppvVar10 + 1;
-    ppvVar9 = ppvVar9 + 6;
+    puVar6 = puVar6 + 1;
+    ppvVar5 = ppvVar5 + 1;
+    ppvVar4 = ppvVar4 + 6;
     local_2998 = local_2998 + -1;
   } while (local_2998 != 0);
   SetContext(this,"unknown");
@@ -193,7 +193,7 @@ bool __cdecl LiveStorage_DoWeHaveMotd(void)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl LiveStorage_FetchMotd(int param_1)
+void __cdecl LiveStorage_FetchMotd(int controllerIndex)
 
 {
   bool bVar1;
@@ -201,11 +201,11 @@ void __cdecl LiveStorage_FetchMotd(int param_1)
   int iVar3;
   MarketingCommsManager *pMVar4;
   
-  bVar1 = Live_IsUserSignedInToLive(param_1);
+  bVar1 = Live_IsUserSignedInToLive(controllerIndex);
   if ((((bVar1) && (g_motdFetched == false)) &&
       (bVar1 = TaskManager_TaskIsInProgress(&storageTasks,1), !bVar1)) &&
-     ((bVar1 = Live_IsUserSignedInToDemonware(param_1), bVar1 &&
-      (DVar2 = dwGetLogOnStatus(param_1), DVar2 == DW_LIVE_CONNECTED)))) {
+     ((bVar1 = Live_IsUserSignedInToDemonware(controllerIndex), bVar1 &&
+      (DVar2 = dwGetLogOnStatus(controllerIndex), DVar2 == DW_LIVE_CONNECTED)))) {
     pMVar4 = MarketingCommsManager::GetInstance();
     bVar1 = MarketingCommsManager::IsGettingMOTD(pMVar4);
     if (!bVar1) {
@@ -217,7 +217,7 @@ void __cdecl LiveStorage_FetchMotd(int param_1)
         g_NumFetchMotdAttempts = g_NumFetchMotdAttempts + 1;
         g_LastFetchMotdAttemptTime = iVar3;
         pMVar4 = MarketingCommsManager::GetInstance();
-        MarketingCommsManager::FetchMessagesFromBackendAsync(pMVar4,param_1);
+        MarketingCommsManager::FetchMessagesFromBackendAsync(pMVar4,controllerIndex);
       }
     }
   }
@@ -232,42 +232,42 @@ void __cdecl LiveStorage_FetchMotd(int param_1)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-taskCompleteResults __cdecl LiveStorage_MotdFetchComplete(int param_1)
+taskCompleteResults __cdecl LiveStorage_MotdFetchComplete(int slot)
 
 {
   uint uVar1;
   uchar *puVar2;
   uchar uVar3;
   bdRemoteTask *this;
-  dvar_t *pdVar4;
-  bool bVar5;
-  taskCompleteResults tVar6;
-  bdLobbyErrorCode bVar7;
+  dvar_t *dvar;
+  bool bVar4;
+  taskCompleteResults tVar5;
+  bdLobbyErrorCode bVar6;
   DWServicesAccess *this_00;
-  uchar *puVar8;
-  longlong lVar9;
+  uchar *puVar7;
+  longlong lVar8;
   
-  if (storageTasks.tasks[param_1].active == false) {
+  if (storageTasks.tasks[slot].active == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_motd.cpp",0xa2,
                        ASSERT_TYPE_ASSERT,"(storageTasks.tasks[slot].active)","%s");
   }
-  if (storageTasks.tasks[param_1].type != 1) {
+  if (storageTasks.tasks[slot].type != 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_motd.cpp",0xa3,
                        ASSERT_TYPE_ASSERT,"(storageTasks.tasks[slot].type == TASK_GETTINGMOTD)","%s"
                       );
   }
   this_00 = DWServicesAccess::GetInstance();
-  bVar5 = DWServicesAccess::isReady(this_00,(uint)storageTasks.tasks[param_1].controllerIndex);
-  if (!bVar5) {
+  bVar4 = DWServicesAccess::isReady(this_00,(uint)storageTasks.tasks[slot].controllerIndex);
+  if (!bVar4) {
     return TASK_NOTCOMPLETE;
   }
-  tVar6 = dwFetchFileComplete(storageTasks.tasks + param_1,&g_fetchMessageOfTheDayFileTask);
-  if (tVar6 == TASK_COMPLETE) {
+  tVar5 = dwFetchFileComplete(storageTasks.tasks + slot,&g_fetchMessageOfTheDayFileTask);
+  if (tVar5 == TASK_COMPLETE) {
     if (g_fetchMessageOfTheDayFileTask.m_fileSize[0] < 0x401) {
       Com_Printf(0x10,"Motd[0] was %u bytes\n");
-      pdVar4 = DVARSTR_motd;
+      dvar = DVARSTR_motd;
       uVar1 = g_fetchMessageOfTheDayFileTask.m_fileSize[0];
       do {
         g_fetchMessageOfTheDayFileTask.m_fileSize[0] = uVar1;
@@ -279,25 +279,25 @@ taskCompleteResults __cdecl LiveStorage_MotdFetchComplete(int param_1)
         __report_rangecheckfailure();
       }
       s_motdBuffer[g_fetchMessageOfTheDayFileTask.m_fileSize[0]] = '\0';
-      if (pdVar4 == (dvar_t *)0x0) {
+      if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2ec,
                            ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration"
                           );
       }
-      Dvar_CheckFrontendServerThread(pdVar4);
-      puVar8 = s_motdBuffer;
-      if ((pdVar4->current).integer64 == 0) {
+      Dvar_CheckFrontendServerThread(dvar);
+      puVar7 = s_motdBuffer;
+      if ((dvar->current).integer64 == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb5,
                            ASSERT_TYPE_SANITY,"( s0 )","%s");
       }
-      lVar9 = 0x7fffffff;
+      lVar8 = 0x7fffffff;
       do {
-        puVar2 = puVar8 + (pdVar4->current).integer64 + -0x14cac1800;
-        uVar3 = *puVar8;
-        puVar8 = puVar8 + 1;
-        if (lVar9 == 0) {
+        puVar2 = puVar7 + (dvar->current).integer64 + -0x14cac1800;
+        uVar3 = *puVar7;
+        puVar7 = puVar7 + 1;
+        if (lVar8 == 0) {
 LAB_1413a471b:
           g_motdFetched = true;
           goto LAB_1413a4750;
@@ -306,27 +306,27 @@ LAB_1413a471b:
           Dvar_SetString_Internal(DVARSTR_motd,(char *)s_motdBuffer);
           goto LAB_1413a471b;
         }
-        lVar9 = lVar9 + -1;
+        lVar8 = lVar8 + -1;
       } while (*puVar2 != '\0');
       g_motdFetched = true;
     }
     else {
-      tVar6 = TASK_ERROR;
+      tVar5 = TASK_ERROR;
     }
   }
-  else if (tVar6 == TASK_ERROR) {
-    this = storageTasks.tasks[param_1].u.remoteTask.m_ptr;
+  else if (tVar5 == TASK_ERROR) {
+    this = storageTasks.tasks[slot].u.remoteTask.m_ptr;
     if ((this != (bdRemoteTask *)0x0) &&
-       (bVar7 = bdRemoteTask::getErrorCode(this), bVar7 == BD_NO_FILE)) {
+       (bVar6 = bdRemoteTask::getErrorCode(this), bVar6 == BD_NO_FILE)) {
       g_motdFetched = true;
     }
   }
-  else if (tVar6 == TASK_NOTCOMPLETE) {
+  else if (tVar5 == TASK_NOTCOMPLETE) {
     return TASK_NOTCOMPLETE;
   }
 LAB_1413a4750:
-  TaskManager_ClearTask(storageTasks.tasks + param_1);
-  if (tVar6 == TASK_ERROR) {
+  TaskManager_ClearTask(storageTasks.tasks + slot);
+  if (tVar5 == TASK_ERROR) {
     if (g_motdFetched == false) {
       Com_PrintError(0x20010,"Unable to retrieve MOTD\n");
     }
@@ -334,7 +334,7 @@ LAB_1413a4750:
       Com_Printf(0x10,"No MOTD file found with name [%s]\n");
     }
   }
-  return tVar6;
+  return tVar5;
 }
 
 
@@ -342,7 +342,7 @@ LAB_1413a4750:
 
 bdContextUserStorageFileInfo * __thiscall
 bdContextUserStorageFileInfo::operator=
-          (bdContextUserStorageFileInfo *this,bdContextUserStorageFileInfo *param_1)
+          (bdContextUserStorageFileInfo *this,bdContextUserStorageFileInfo *__that)
 
 {
   bdReferencable::operator=
@@ -350,340 +350,340 @@ bdContextUserStorageFileInfo::operator=
              ((this->m_ownerID).m_accountType +
              (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x38),
              (bdReferencable *)
-             ((param_1->m_ownerID).m_accountType +
-             (longlong)*(int *)(*(longlong *)&param_1->field_0x8 + 4) + -0x38));
-  this->m_createTime = param_1->m_createTime;
-  this->m_modifedTime = param_1->m_modifedTime;
-  this->m_visibility = param_1->m_visibility;
-  bdUserAccountID::operator=(&this->m_ownerID,&param_1->m_ownerID);
-  this->m_fileName[0] = param_1->m_fileName[0];
-  this->m_fileName[1] = param_1->m_fileName[1];
-  this->m_fileName[2] = param_1->m_fileName[2];
-  this->m_fileName[3] = param_1->m_fileName[3];
-  this->m_fileName[4] = param_1->m_fileName[4];
-  this->m_fileName[5] = param_1->m_fileName[5];
-  this->m_fileName[6] = param_1->m_fileName[6];
-  this->m_fileName[7] = param_1->m_fileName[7];
-  this->m_fileName[8] = param_1->m_fileName[8];
-  this->m_fileName[9] = param_1->m_fileName[9];
-  this->m_fileName[10] = param_1->m_fileName[10];
-  this->m_fileName[0xb] = param_1->m_fileName[0xb];
-  this->m_fileName[0xc] = param_1->m_fileName[0xc];
-  this->m_fileName[0xd] = param_1->m_fileName[0xd];
-  this->m_fileName[0xe] = param_1->m_fileName[0xe];
-  this->m_fileName[0xf] = param_1->m_fileName[0xf];
-  this->m_fileName[0x10] = param_1->m_fileName[0x10];
-  this->m_fileName[0x11] = param_1->m_fileName[0x11];
-  this->m_fileName[0x12] = param_1->m_fileName[0x12];
-  this->m_fileName[0x13] = param_1->m_fileName[0x13];
-  this->m_fileName[0x14] = param_1->m_fileName[0x14];
-  this->m_fileName[0x15] = param_1->m_fileName[0x15];
-  this->m_fileName[0x16] = param_1->m_fileName[0x16];
-  this->m_fileName[0x17] = param_1->m_fileName[0x17];
-  this->m_fileName[0x18] = param_1->m_fileName[0x18];
-  this->m_fileName[0x19] = param_1->m_fileName[0x19];
-  this->m_fileName[0x1a] = param_1->m_fileName[0x1a];
-  this->m_fileName[0x1b] = param_1->m_fileName[0x1b];
-  this->m_fileName[0x1c] = param_1->m_fileName[0x1c];
-  this->m_fileName[0x1d] = param_1->m_fileName[0x1d];
-  this->m_fileName[0x1e] = param_1->m_fileName[0x1e];
-  this->m_fileName[0x1f] = param_1->m_fileName[0x1f];
-  this->m_fileName[0x20] = param_1->m_fileName[0x20];
-  this->m_fileName[0x21] = param_1->m_fileName[0x21];
-  this->m_fileName[0x22] = param_1->m_fileName[0x22];
-  this->m_fileName[0x23] = param_1->m_fileName[0x23];
-  this->m_fileName[0x24] = param_1->m_fileName[0x24];
-  this->m_fileName[0x25] = param_1->m_fileName[0x25];
-  this->m_fileName[0x26] = param_1->m_fileName[0x26];
-  this->m_fileName[0x27] = param_1->m_fileName[0x27];
-  this->m_fileName[0x28] = param_1->m_fileName[0x28];
-  this->m_fileName[0x29] = param_1->m_fileName[0x29];
-  this->m_fileName[0x2a] = param_1->m_fileName[0x2a];
-  this->m_fileName[0x2b] = param_1->m_fileName[0x2b];
-  this->m_fileName[0x2c] = param_1->m_fileName[0x2c];
-  this->m_fileName[0x2d] = param_1->m_fileName[0x2d];
-  this->m_fileName[0x2e] = param_1->m_fileName[0x2e];
-  this->m_fileName[0x2f] = param_1->m_fileName[0x2f];
-  this->m_fileName[0x30] = param_1->m_fileName[0x30];
-  this->m_fileName[0x31] = param_1->m_fileName[0x31];
-  this->m_fileName[0x32] = param_1->m_fileName[0x32];
-  this->m_fileName[0x33] = param_1->m_fileName[0x33];
-  this->m_fileName[0x34] = param_1->m_fileName[0x34];
-  this->m_fileName[0x35] = param_1->m_fileName[0x35];
-  this->m_fileName[0x36] = param_1->m_fileName[0x36];
-  this->m_fileName[0x37] = param_1->m_fileName[0x37];
-  this->m_fileName[0x38] = param_1->m_fileName[0x38];
-  this->m_fileName[0x39] = param_1->m_fileName[0x39];
-  this->m_fileName[0x3a] = param_1->m_fileName[0x3a];
-  this->m_fileName[0x3b] = param_1->m_fileName[0x3b];
-  this->m_fileName[0x3c] = param_1->m_fileName[0x3c];
-  this->m_fileName[0x3d] = param_1->m_fileName[0x3d];
-  this->m_fileName[0x3e] = param_1->m_fileName[0x3e];
-  this->m_fileName[0x3f] = param_1->m_fileName[0x3f];
-  this->m_fileName[0x40] = param_1->m_fileName[0x40];
-  this->m_fileName[0x41] = param_1->m_fileName[0x41];
-  this->m_fileName[0x42] = param_1->m_fileName[0x42];
-  this->m_fileName[0x43] = param_1->m_fileName[0x43];
-  this->m_fileName[0x44] = param_1->m_fileName[0x44];
-  this->m_fileName[0x45] = param_1->m_fileName[0x45];
-  this->m_fileName[0x46] = param_1->m_fileName[0x46];
-  this->m_fileName[0x47] = param_1->m_fileName[0x47];
-  this->m_fileName[0x48] = param_1->m_fileName[0x48];
-  this->m_fileName[0x49] = param_1->m_fileName[0x49];
-  this->m_fileName[0x4a] = param_1->m_fileName[0x4a];
-  this->m_fileName[0x4b] = param_1->m_fileName[0x4b];
-  this->m_fileName[0x4c] = param_1->m_fileName[0x4c];
-  this->m_fileName[0x4d] = param_1->m_fileName[0x4d];
-  this->m_fileName[0x4e] = param_1->m_fileName[0x4e];
-  this->m_fileName[0x4f] = param_1->m_fileName[0x4f];
-  this->m_fileName[0x50] = param_1->m_fileName[0x50];
-  this->m_fileName[0x51] = param_1->m_fileName[0x51];
-  this->m_fileName[0x52] = param_1->m_fileName[0x52];
-  this->m_fileName[0x53] = param_1->m_fileName[0x53];
-  this->m_fileName[0x54] = param_1->m_fileName[0x54];
-  this->m_fileName[0x55] = param_1->m_fileName[0x55];
-  this->m_fileName[0x56] = param_1->m_fileName[0x56];
-  this->m_fileName[0x57] = param_1->m_fileName[0x57];
-  this->m_fileName[0x58] = param_1->m_fileName[0x58];
-  this->m_fileName[0x59] = param_1->m_fileName[0x59];
-  this->m_fileName[0x5a] = param_1->m_fileName[0x5a];
-  this->m_fileName[0x5b] = param_1->m_fileName[0x5b];
-  this->m_fileName[0x5c] = param_1->m_fileName[0x5c];
-  this->m_fileName[0x5d] = param_1->m_fileName[0x5d];
-  this->m_fileName[0x5e] = param_1->m_fileName[0x5e];
-  this->m_fileName[0x5f] = param_1->m_fileName[0x5f];
-  this->m_fileName[0x60] = param_1->m_fileName[0x60];
-  this->m_fileName[0x61] = param_1->m_fileName[0x61];
-  this->m_fileName[0x62] = param_1->m_fileName[0x62];
-  this->m_fileName[99] = param_1->m_fileName[99];
-  this->m_fileName[100] = param_1->m_fileName[100];
-  this->m_fileName[0x65] = param_1->m_fileName[0x65];
-  this->m_fileName[0x66] = param_1->m_fileName[0x66];
-  this->m_fileName[0x67] = param_1->m_fileName[0x67];
-  this->m_fileName[0x68] = param_1->m_fileName[0x68];
-  this->m_fileName[0x69] = param_1->m_fileName[0x69];
-  this->m_fileName[0x6a] = param_1->m_fileName[0x6a];
-  this->m_fileName[0x6b] = param_1->m_fileName[0x6b];
-  this->m_fileName[0x6c] = param_1->m_fileName[0x6c];
-  this->m_fileName[0x6d] = param_1->m_fileName[0x6d];
-  this->m_fileName[0x6e] = param_1->m_fileName[0x6e];
-  this->m_fileName[0x6f] = param_1->m_fileName[0x6f];
-  this->m_fileName[0x70] = param_1->m_fileName[0x70];
-  this->m_fileName[0x71] = param_1->m_fileName[0x71];
-  this->m_fileName[0x72] = param_1->m_fileName[0x72];
-  this->m_fileName[0x73] = param_1->m_fileName[0x73];
-  this->m_fileName[0x74] = param_1->m_fileName[0x74];
-  this->m_fileName[0x75] = param_1->m_fileName[0x75];
-  this->m_fileName[0x76] = param_1->m_fileName[0x76];
-  this->m_fileName[0x77] = param_1->m_fileName[0x77];
-  this->m_fileName[0x78] = param_1->m_fileName[0x78];
-  this->m_fileName[0x79] = param_1->m_fileName[0x79];
-  this->m_fileName[0x7a] = param_1->m_fileName[0x7a];
-  this->m_fileName[0x7b] = param_1->m_fileName[0x7b];
-  this->m_fileName[0x7c] = param_1->m_fileName[0x7c];
-  this->m_fileName[0x7d] = param_1->m_fileName[0x7d];
-  this->m_fileName[0x7e] = param_1->m_fileName[0x7e];
-  this->m_fileName[0x7f] = param_1->m_fileName[0x7f];
-  this->m_fileSize = param_1->m_fileSize;
+             ((__that->m_ownerID).m_accountType +
+             (longlong)*(int *)(*(longlong *)&__that->field_0x8 + 4) + -0x38));
+  this->m_createTime = __that->m_createTime;
+  this->m_modifedTime = __that->m_modifedTime;
+  this->m_visibility = __that->m_visibility;
+  bdUserAccountID::operator=(&this->m_ownerID,&__that->m_ownerID);
+  this->m_fileName[0] = __that->m_fileName[0];
+  this->m_fileName[1] = __that->m_fileName[1];
+  this->m_fileName[2] = __that->m_fileName[2];
+  this->m_fileName[3] = __that->m_fileName[3];
+  this->m_fileName[4] = __that->m_fileName[4];
+  this->m_fileName[5] = __that->m_fileName[5];
+  this->m_fileName[6] = __that->m_fileName[6];
+  this->m_fileName[7] = __that->m_fileName[7];
+  this->m_fileName[8] = __that->m_fileName[8];
+  this->m_fileName[9] = __that->m_fileName[9];
+  this->m_fileName[10] = __that->m_fileName[10];
+  this->m_fileName[0xb] = __that->m_fileName[0xb];
+  this->m_fileName[0xc] = __that->m_fileName[0xc];
+  this->m_fileName[0xd] = __that->m_fileName[0xd];
+  this->m_fileName[0xe] = __that->m_fileName[0xe];
+  this->m_fileName[0xf] = __that->m_fileName[0xf];
+  this->m_fileName[0x10] = __that->m_fileName[0x10];
+  this->m_fileName[0x11] = __that->m_fileName[0x11];
+  this->m_fileName[0x12] = __that->m_fileName[0x12];
+  this->m_fileName[0x13] = __that->m_fileName[0x13];
+  this->m_fileName[0x14] = __that->m_fileName[0x14];
+  this->m_fileName[0x15] = __that->m_fileName[0x15];
+  this->m_fileName[0x16] = __that->m_fileName[0x16];
+  this->m_fileName[0x17] = __that->m_fileName[0x17];
+  this->m_fileName[0x18] = __that->m_fileName[0x18];
+  this->m_fileName[0x19] = __that->m_fileName[0x19];
+  this->m_fileName[0x1a] = __that->m_fileName[0x1a];
+  this->m_fileName[0x1b] = __that->m_fileName[0x1b];
+  this->m_fileName[0x1c] = __that->m_fileName[0x1c];
+  this->m_fileName[0x1d] = __that->m_fileName[0x1d];
+  this->m_fileName[0x1e] = __that->m_fileName[0x1e];
+  this->m_fileName[0x1f] = __that->m_fileName[0x1f];
+  this->m_fileName[0x20] = __that->m_fileName[0x20];
+  this->m_fileName[0x21] = __that->m_fileName[0x21];
+  this->m_fileName[0x22] = __that->m_fileName[0x22];
+  this->m_fileName[0x23] = __that->m_fileName[0x23];
+  this->m_fileName[0x24] = __that->m_fileName[0x24];
+  this->m_fileName[0x25] = __that->m_fileName[0x25];
+  this->m_fileName[0x26] = __that->m_fileName[0x26];
+  this->m_fileName[0x27] = __that->m_fileName[0x27];
+  this->m_fileName[0x28] = __that->m_fileName[0x28];
+  this->m_fileName[0x29] = __that->m_fileName[0x29];
+  this->m_fileName[0x2a] = __that->m_fileName[0x2a];
+  this->m_fileName[0x2b] = __that->m_fileName[0x2b];
+  this->m_fileName[0x2c] = __that->m_fileName[0x2c];
+  this->m_fileName[0x2d] = __that->m_fileName[0x2d];
+  this->m_fileName[0x2e] = __that->m_fileName[0x2e];
+  this->m_fileName[0x2f] = __that->m_fileName[0x2f];
+  this->m_fileName[0x30] = __that->m_fileName[0x30];
+  this->m_fileName[0x31] = __that->m_fileName[0x31];
+  this->m_fileName[0x32] = __that->m_fileName[0x32];
+  this->m_fileName[0x33] = __that->m_fileName[0x33];
+  this->m_fileName[0x34] = __that->m_fileName[0x34];
+  this->m_fileName[0x35] = __that->m_fileName[0x35];
+  this->m_fileName[0x36] = __that->m_fileName[0x36];
+  this->m_fileName[0x37] = __that->m_fileName[0x37];
+  this->m_fileName[0x38] = __that->m_fileName[0x38];
+  this->m_fileName[0x39] = __that->m_fileName[0x39];
+  this->m_fileName[0x3a] = __that->m_fileName[0x3a];
+  this->m_fileName[0x3b] = __that->m_fileName[0x3b];
+  this->m_fileName[0x3c] = __that->m_fileName[0x3c];
+  this->m_fileName[0x3d] = __that->m_fileName[0x3d];
+  this->m_fileName[0x3e] = __that->m_fileName[0x3e];
+  this->m_fileName[0x3f] = __that->m_fileName[0x3f];
+  this->m_fileName[0x40] = __that->m_fileName[0x40];
+  this->m_fileName[0x41] = __that->m_fileName[0x41];
+  this->m_fileName[0x42] = __that->m_fileName[0x42];
+  this->m_fileName[0x43] = __that->m_fileName[0x43];
+  this->m_fileName[0x44] = __that->m_fileName[0x44];
+  this->m_fileName[0x45] = __that->m_fileName[0x45];
+  this->m_fileName[0x46] = __that->m_fileName[0x46];
+  this->m_fileName[0x47] = __that->m_fileName[0x47];
+  this->m_fileName[0x48] = __that->m_fileName[0x48];
+  this->m_fileName[0x49] = __that->m_fileName[0x49];
+  this->m_fileName[0x4a] = __that->m_fileName[0x4a];
+  this->m_fileName[0x4b] = __that->m_fileName[0x4b];
+  this->m_fileName[0x4c] = __that->m_fileName[0x4c];
+  this->m_fileName[0x4d] = __that->m_fileName[0x4d];
+  this->m_fileName[0x4e] = __that->m_fileName[0x4e];
+  this->m_fileName[0x4f] = __that->m_fileName[0x4f];
+  this->m_fileName[0x50] = __that->m_fileName[0x50];
+  this->m_fileName[0x51] = __that->m_fileName[0x51];
+  this->m_fileName[0x52] = __that->m_fileName[0x52];
+  this->m_fileName[0x53] = __that->m_fileName[0x53];
+  this->m_fileName[0x54] = __that->m_fileName[0x54];
+  this->m_fileName[0x55] = __that->m_fileName[0x55];
+  this->m_fileName[0x56] = __that->m_fileName[0x56];
+  this->m_fileName[0x57] = __that->m_fileName[0x57];
+  this->m_fileName[0x58] = __that->m_fileName[0x58];
+  this->m_fileName[0x59] = __that->m_fileName[0x59];
+  this->m_fileName[0x5a] = __that->m_fileName[0x5a];
+  this->m_fileName[0x5b] = __that->m_fileName[0x5b];
+  this->m_fileName[0x5c] = __that->m_fileName[0x5c];
+  this->m_fileName[0x5d] = __that->m_fileName[0x5d];
+  this->m_fileName[0x5e] = __that->m_fileName[0x5e];
+  this->m_fileName[0x5f] = __that->m_fileName[0x5f];
+  this->m_fileName[0x60] = __that->m_fileName[0x60];
+  this->m_fileName[0x61] = __that->m_fileName[0x61];
+  this->m_fileName[0x62] = __that->m_fileName[0x62];
+  this->m_fileName[99] = __that->m_fileName[99];
+  this->m_fileName[100] = __that->m_fileName[100];
+  this->m_fileName[0x65] = __that->m_fileName[0x65];
+  this->m_fileName[0x66] = __that->m_fileName[0x66];
+  this->m_fileName[0x67] = __that->m_fileName[0x67];
+  this->m_fileName[0x68] = __that->m_fileName[0x68];
+  this->m_fileName[0x69] = __that->m_fileName[0x69];
+  this->m_fileName[0x6a] = __that->m_fileName[0x6a];
+  this->m_fileName[0x6b] = __that->m_fileName[0x6b];
+  this->m_fileName[0x6c] = __that->m_fileName[0x6c];
+  this->m_fileName[0x6d] = __that->m_fileName[0x6d];
+  this->m_fileName[0x6e] = __that->m_fileName[0x6e];
+  this->m_fileName[0x6f] = __that->m_fileName[0x6f];
+  this->m_fileName[0x70] = __that->m_fileName[0x70];
+  this->m_fileName[0x71] = __that->m_fileName[0x71];
+  this->m_fileName[0x72] = __that->m_fileName[0x72];
+  this->m_fileName[0x73] = __that->m_fileName[0x73];
+  this->m_fileName[0x74] = __that->m_fileName[0x74];
+  this->m_fileName[0x75] = __that->m_fileName[0x75];
+  this->m_fileName[0x76] = __that->m_fileName[0x76];
+  this->m_fileName[0x77] = __that->m_fileName[0x77];
+  this->m_fileName[0x78] = __that->m_fileName[0x78];
+  this->m_fileName[0x79] = __that->m_fileName[0x79];
+  this->m_fileName[0x7a] = __that->m_fileName[0x7a];
+  this->m_fileName[0x7b] = __that->m_fileName[0x7b];
+  this->m_fileName[0x7c] = __that->m_fileName[0x7c];
+  this->m_fileName[0x7d] = __that->m_fileName[0x7d];
+  this->m_fileName[0x7e] = __that->m_fileName[0x7e];
+  this->m_fileName[0x7f] = __that->m_fileName[0x7f];
+  this->m_fileSize = __that->m_fileSize;
   return this;
 }
 
 
 // 1413A2640  operator=  (line unknown)
 
-bdFileInfo * __thiscall bdFileInfo::operator=(bdFileInfo *this,bdFileInfo *param_1)
+bdFileInfo * __thiscall bdFileInfo::operator=(bdFileInfo *this,bdFileInfo *__that)
 
 {
   bdReferencable::operator=
             ((bdReferencable *)
              (this->m_fileName + (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x28),
              (bdReferencable *)
-             (param_1->m_fileName + (longlong)*(int *)(*(longlong *)&param_1->field_0x8 + 4) + -0x28
-             ));
-  this->m_fileID = param_1->m_fileID;
-  this->m_createTime = param_1->m_createTime;
-  this->m_modifedTime = param_1->m_modifedTime;
-  this->m_visibility = param_1->m_visibility;
-  this->m_ownerID = param_1->m_ownerID;
-  this->m_fileName[0] = param_1->m_fileName[0];
-  this->m_fileName[1] = param_1->m_fileName[1];
-  this->m_fileName[2] = param_1->m_fileName[2];
-  this->m_fileName[3] = param_1->m_fileName[3];
-  this->m_fileName[4] = param_1->m_fileName[4];
-  this->m_fileName[5] = param_1->m_fileName[5];
-  this->m_fileName[6] = param_1->m_fileName[6];
-  this->m_fileName[7] = param_1->m_fileName[7];
-  this->m_fileName[8] = param_1->m_fileName[8];
-  this->m_fileName[9] = param_1->m_fileName[9];
-  this->m_fileName[10] = param_1->m_fileName[10];
-  this->m_fileName[0xb] = param_1->m_fileName[0xb];
-  this->m_fileName[0xc] = param_1->m_fileName[0xc];
-  this->m_fileName[0xd] = param_1->m_fileName[0xd];
-  this->m_fileName[0xe] = param_1->m_fileName[0xe];
-  this->m_fileName[0xf] = param_1->m_fileName[0xf];
-  this->m_fileName[0x10] = param_1->m_fileName[0x10];
-  this->m_fileName[0x11] = param_1->m_fileName[0x11];
-  this->m_fileName[0x12] = param_1->m_fileName[0x12];
-  this->m_fileName[0x13] = param_1->m_fileName[0x13];
-  this->m_fileName[0x14] = param_1->m_fileName[0x14];
-  this->m_fileName[0x15] = param_1->m_fileName[0x15];
-  this->m_fileName[0x16] = param_1->m_fileName[0x16];
-  this->m_fileName[0x17] = param_1->m_fileName[0x17];
-  this->m_fileName[0x18] = param_1->m_fileName[0x18];
-  this->m_fileName[0x19] = param_1->m_fileName[0x19];
-  this->m_fileName[0x1a] = param_1->m_fileName[0x1a];
-  this->m_fileName[0x1b] = param_1->m_fileName[0x1b];
-  this->m_fileName[0x1c] = param_1->m_fileName[0x1c];
-  this->m_fileName[0x1d] = param_1->m_fileName[0x1d];
-  this->m_fileName[0x1e] = param_1->m_fileName[0x1e];
-  this->m_fileName[0x1f] = param_1->m_fileName[0x1f];
-  this->m_fileName[0x20] = param_1->m_fileName[0x20];
-  this->m_fileName[0x21] = param_1->m_fileName[0x21];
-  this->m_fileName[0x22] = param_1->m_fileName[0x22];
-  this->m_fileName[0x23] = param_1->m_fileName[0x23];
-  this->m_fileName[0x24] = param_1->m_fileName[0x24];
-  this->m_fileName[0x25] = param_1->m_fileName[0x25];
-  this->m_fileName[0x26] = param_1->m_fileName[0x26];
-  this->m_fileName[0x27] = param_1->m_fileName[0x27];
-  this->m_fileName[0x28] = param_1->m_fileName[0x28];
-  this->m_fileName[0x29] = param_1->m_fileName[0x29];
-  this->m_fileName[0x2a] = param_1->m_fileName[0x2a];
-  this->m_fileName[0x2b] = param_1->m_fileName[0x2b];
-  this->m_fileName[0x2c] = param_1->m_fileName[0x2c];
-  this->m_fileName[0x2d] = param_1->m_fileName[0x2d];
-  this->m_fileName[0x2e] = param_1->m_fileName[0x2e];
-  this->m_fileName[0x2f] = param_1->m_fileName[0x2f];
-  this->m_fileName[0x30] = param_1->m_fileName[0x30];
-  this->m_fileName[0x31] = param_1->m_fileName[0x31];
-  this->m_fileName[0x32] = param_1->m_fileName[0x32];
-  this->m_fileName[0x33] = param_1->m_fileName[0x33];
-  this->m_fileName[0x34] = param_1->m_fileName[0x34];
-  this->m_fileName[0x35] = param_1->m_fileName[0x35];
-  this->m_fileName[0x36] = param_1->m_fileName[0x36];
-  this->m_fileName[0x37] = param_1->m_fileName[0x37];
-  this->m_fileName[0x38] = param_1->m_fileName[0x38];
-  this->m_fileName[0x39] = param_1->m_fileName[0x39];
-  this->m_fileName[0x3a] = param_1->m_fileName[0x3a];
-  this->m_fileName[0x3b] = param_1->m_fileName[0x3b];
-  this->m_fileName[0x3c] = param_1->m_fileName[0x3c];
-  this->m_fileName[0x3d] = param_1->m_fileName[0x3d];
-  this->m_fileName[0x3e] = param_1->m_fileName[0x3e];
-  this->m_fileName[0x3f] = param_1->m_fileName[0x3f];
-  this->m_fileName[0x40] = param_1->m_fileName[0x40];
-  this->m_fileName[0x41] = param_1->m_fileName[0x41];
-  this->m_fileName[0x42] = param_1->m_fileName[0x42];
-  this->m_fileName[0x43] = param_1->m_fileName[0x43];
-  this->m_fileName[0x44] = param_1->m_fileName[0x44];
-  this->m_fileName[0x45] = param_1->m_fileName[0x45];
-  this->m_fileName[0x46] = param_1->m_fileName[0x46];
-  this->m_fileName[0x47] = param_1->m_fileName[0x47];
-  this->m_fileName[0x48] = param_1->m_fileName[0x48];
-  this->m_fileName[0x49] = param_1->m_fileName[0x49];
-  this->m_fileName[0x4a] = param_1->m_fileName[0x4a];
-  this->m_fileName[0x4b] = param_1->m_fileName[0x4b];
-  this->m_fileName[0x4c] = param_1->m_fileName[0x4c];
-  this->m_fileName[0x4d] = param_1->m_fileName[0x4d];
-  this->m_fileName[0x4e] = param_1->m_fileName[0x4e];
-  this->m_fileName[0x4f] = param_1->m_fileName[0x4f];
-  this->m_fileName[0x50] = param_1->m_fileName[0x50];
-  this->m_fileName[0x51] = param_1->m_fileName[0x51];
-  this->m_fileName[0x52] = param_1->m_fileName[0x52];
-  this->m_fileName[0x53] = param_1->m_fileName[0x53];
-  this->m_fileName[0x54] = param_1->m_fileName[0x54];
-  this->m_fileName[0x55] = param_1->m_fileName[0x55];
-  this->m_fileName[0x56] = param_1->m_fileName[0x56];
-  this->m_fileName[0x57] = param_1->m_fileName[0x57];
-  this->m_fileName[0x58] = param_1->m_fileName[0x58];
-  this->m_fileName[0x59] = param_1->m_fileName[0x59];
-  this->m_fileName[0x5a] = param_1->m_fileName[0x5a];
-  this->m_fileName[0x5b] = param_1->m_fileName[0x5b];
-  this->m_fileName[0x5c] = param_1->m_fileName[0x5c];
-  this->m_fileName[0x5d] = param_1->m_fileName[0x5d];
-  this->m_fileName[0x5e] = param_1->m_fileName[0x5e];
-  this->m_fileName[0x5f] = param_1->m_fileName[0x5f];
-  this->m_fileName[0x60] = param_1->m_fileName[0x60];
-  this->m_fileName[0x61] = param_1->m_fileName[0x61];
-  this->m_fileName[0x62] = param_1->m_fileName[0x62];
-  this->m_fileName[99] = param_1->m_fileName[99];
-  this->m_fileName[100] = param_1->m_fileName[100];
-  this->m_fileName[0x65] = param_1->m_fileName[0x65];
-  this->m_fileName[0x66] = param_1->m_fileName[0x66];
-  this->m_fileName[0x67] = param_1->m_fileName[0x67];
-  this->m_fileName[0x68] = param_1->m_fileName[0x68];
-  this->m_fileName[0x69] = param_1->m_fileName[0x69];
-  this->m_fileName[0x6a] = param_1->m_fileName[0x6a];
-  this->m_fileName[0x6b] = param_1->m_fileName[0x6b];
-  this->m_fileName[0x6c] = param_1->m_fileName[0x6c];
-  this->m_fileName[0x6d] = param_1->m_fileName[0x6d];
-  this->m_fileName[0x6e] = param_1->m_fileName[0x6e];
-  this->m_fileName[0x6f] = param_1->m_fileName[0x6f];
-  this->m_fileName[0x70] = param_1->m_fileName[0x70];
-  this->m_fileName[0x71] = param_1->m_fileName[0x71];
-  this->m_fileName[0x72] = param_1->m_fileName[0x72];
-  this->m_fileName[0x73] = param_1->m_fileName[0x73];
-  this->m_fileName[0x74] = param_1->m_fileName[0x74];
-  this->m_fileName[0x75] = param_1->m_fileName[0x75];
-  this->m_fileName[0x76] = param_1->m_fileName[0x76];
-  this->m_fileName[0x77] = param_1->m_fileName[0x77];
-  this->m_fileName[0x78] = param_1->m_fileName[0x78];
-  this->m_fileName[0x79] = param_1->m_fileName[0x79];
-  this->m_fileName[0x7a] = param_1->m_fileName[0x7a];
-  this->m_fileName[0x7b] = param_1->m_fileName[0x7b];
-  this->m_fileName[0x7c] = param_1->m_fileName[0x7c];
-  this->m_fileName[0x7d] = param_1->m_fileName[0x7d];
-  this->m_fileName[0x7e] = param_1->m_fileName[0x7e];
-  this->m_fileName[0x7f] = param_1->m_fileName[0x7f];
-  this->m_fileSize = param_1->m_fileSize;
-  this->m_fileChecksum[0] = param_1->m_fileChecksum[0];
-  this->m_fileChecksum[1] = param_1->m_fileChecksum[1];
-  this->m_fileChecksum[2] = param_1->m_fileChecksum[2];
-  this->m_fileChecksum[3] = param_1->m_fileChecksum[3];
-  this->m_fileChecksum[4] = param_1->m_fileChecksum[4];
-  this->m_fileChecksum[5] = param_1->m_fileChecksum[5];
-  this->m_fileChecksum[6] = param_1->m_fileChecksum[6];
-  this->m_fileChecksum[7] = param_1->m_fileChecksum[7];
-  this->m_fileChecksum[8] = param_1->m_fileChecksum[8];
-  this->m_fileChecksum[9] = param_1->m_fileChecksum[9];
-  this->m_fileChecksum[10] = param_1->m_fileChecksum[10];
-  this->m_fileChecksum[0xb] = param_1->m_fileChecksum[0xb];
-  this->m_fileChecksum[0xc] = param_1->m_fileChecksum[0xc];
-  this->m_fileChecksum[0xd] = param_1->m_fileChecksum[0xd];
-  this->m_fileChecksum[0xe] = param_1->m_fileChecksum[0xe];
-  this->m_fileChecksum[0xf] = param_1->m_fileChecksum[0xf];
-  this->m_fileChecksum[0x10] = param_1->m_fileChecksum[0x10];
-  this->m_fileChecksum[0x11] = param_1->m_fileChecksum[0x11];
-  this->m_fileChecksum[0x12] = param_1->m_fileChecksum[0x12];
-  this->m_fileChecksum[0x13] = param_1->m_fileChecksum[0x13];
-  this->m_fileChecksum[0x14] = param_1->m_fileChecksum[0x14];
-  this->m_fileChecksum[0x15] = param_1->m_fileChecksum[0x15];
-  this->m_fileChecksum[0x16] = param_1->m_fileChecksum[0x16];
-  this->m_fileChecksum[0x17] = param_1->m_fileChecksum[0x17];
-  this->m_fileChecksum[0x18] = param_1->m_fileChecksum[0x18];
-  this->m_fileChecksum[0x19] = param_1->m_fileChecksum[0x19];
-  this->m_fileChecksum[0x1a] = param_1->m_fileChecksum[0x1a];
-  this->m_fileChecksum[0x1b] = param_1->m_fileChecksum[0x1b];
-  this->m_fileChecksum[0x1c] = param_1->m_fileChecksum[0x1c];
-  this->m_fileChecksum[0x1d] = param_1->m_fileChecksum[0x1d];
-  this->m_fileChecksum[0x1e] = param_1->m_fileChecksum[0x1e];
-  this->m_fileChecksum[0x1f] = param_1->m_fileChecksum[0x1f];
-  this->m_fileChecksum[0x20] = param_1->m_fileChecksum[0x20];
-  this->m_fileChecksum[0x21] = param_1->m_fileChecksum[0x21];
-  this->m_fileChecksum[0x22] = param_1->m_fileChecksum[0x22];
-  this->m_fileChecksum[0x23] = param_1->m_fileChecksum[0x23];
-  this->m_fileChecksum[0x24] = param_1->m_fileChecksum[0x24];
-  this->m_fileChecksum[0x25] = param_1->m_fileChecksum[0x25];
-  this->m_fileChecksum[0x26] = param_1->m_fileChecksum[0x26];
-  this->m_fileChecksum[0x27] = param_1->m_fileChecksum[0x27];
-  this->m_fileChecksum[0x28] = param_1->m_fileChecksum[0x28];
-  this->m_fileChecksum[0x29] = param_1->m_fileChecksum[0x29];
-  this->m_fileChecksum[0x2a] = param_1->m_fileChecksum[0x2a];
-  this->m_fileChecksum[0x2b] = param_1->m_fileChecksum[0x2b];
-  this->m_fileChecksum[0x2c] = param_1->m_fileChecksum[0x2c];
-  this->m_fileChecksum[0x2d] = param_1->m_fileChecksum[0x2d];
-  this->m_fileChecksum[0x2e] = param_1->m_fileChecksum[0x2e];
-  this->m_fileChecksum[0x2f] = param_1->m_fileChecksum[0x2f];
-  this->m_fileChecksum[0x30] = param_1->m_fileChecksum[0x30];
-  this->m_fileChecksum[0x31] = param_1->m_fileChecksum[0x31];
+             (__that->m_fileName + (longlong)*(int *)(*(longlong *)&__that->field_0x8 + 4) + -0x28))
+  ;
+  this->m_fileID = __that->m_fileID;
+  this->m_createTime = __that->m_createTime;
+  this->m_modifedTime = __that->m_modifedTime;
+  this->m_visibility = __that->m_visibility;
+  this->m_ownerID = __that->m_ownerID;
+  this->m_fileName[0] = __that->m_fileName[0];
+  this->m_fileName[1] = __that->m_fileName[1];
+  this->m_fileName[2] = __that->m_fileName[2];
+  this->m_fileName[3] = __that->m_fileName[3];
+  this->m_fileName[4] = __that->m_fileName[4];
+  this->m_fileName[5] = __that->m_fileName[5];
+  this->m_fileName[6] = __that->m_fileName[6];
+  this->m_fileName[7] = __that->m_fileName[7];
+  this->m_fileName[8] = __that->m_fileName[8];
+  this->m_fileName[9] = __that->m_fileName[9];
+  this->m_fileName[10] = __that->m_fileName[10];
+  this->m_fileName[0xb] = __that->m_fileName[0xb];
+  this->m_fileName[0xc] = __that->m_fileName[0xc];
+  this->m_fileName[0xd] = __that->m_fileName[0xd];
+  this->m_fileName[0xe] = __that->m_fileName[0xe];
+  this->m_fileName[0xf] = __that->m_fileName[0xf];
+  this->m_fileName[0x10] = __that->m_fileName[0x10];
+  this->m_fileName[0x11] = __that->m_fileName[0x11];
+  this->m_fileName[0x12] = __that->m_fileName[0x12];
+  this->m_fileName[0x13] = __that->m_fileName[0x13];
+  this->m_fileName[0x14] = __that->m_fileName[0x14];
+  this->m_fileName[0x15] = __that->m_fileName[0x15];
+  this->m_fileName[0x16] = __that->m_fileName[0x16];
+  this->m_fileName[0x17] = __that->m_fileName[0x17];
+  this->m_fileName[0x18] = __that->m_fileName[0x18];
+  this->m_fileName[0x19] = __that->m_fileName[0x19];
+  this->m_fileName[0x1a] = __that->m_fileName[0x1a];
+  this->m_fileName[0x1b] = __that->m_fileName[0x1b];
+  this->m_fileName[0x1c] = __that->m_fileName[0x1c];
+  this->m_fileName[0x1d] = __that->m_fileName[0x1d];
+  this->m_fileName[0x1e] = __that->m_fileName[0x1e];
+  this->m_fileName[0x1f] = __that->m_fileName[0x1f];
+  this->m_fileName[0x20] = __that->m_fileName[0x20];
+  this->m_fileName[0x21] = __that->m_fileName[0x21];
+  this->m_fileName[0x22] = __that->m_fileName[0x22];
+  this->m_fileName[0x23] = __that->m_fileName[0x23];
+  this->m_fileName[0x24] = __that->m_fileName[0x24];
+  this->m_fileName[0x25] = __that->m_fileName[0x25];
+  this->m_fileName[0x26] = __that->m_fileName[0x26];
+  this->m_fileName[0x27] = __that->m_fileName[0x27];
+  this->m_fileName[0x28] = __that->m_fileName[0x28];
+  this->m_fileName[0x29] = __that->m_fileName[0x29];
+  this->m_fileName[0x2a] = __that->m_fileName[0x2a];
+  this->m_fileName[0x2b] = __that->m_fileName[0x2b];
+  this->m_fileName[0x2c] = __that->m_fileName[0x2c];
+  this->m_fileName[0x2d] = __that->m_fileName[0x2d];
+  this->m_fileName[0x2e] = __that->m_fileName[0x2e];
+  this->m_fileName[0x2f] = __that->m_fileName[0x2f];
+  this->m_fileName[0x30] = __that->m_fileName[0x30];
+  this->m_fileName[0x31] = __that->m_fileName[0x31];
+  this->m_fileName[0x32] = __that->m_fileName[0x32];
+  this->m_fileName[0x33] = __that->m_fileName[0x33];
+  this->m_fileName[0x34] = __that->m_fileName[0x34];
+  this->m_fileName[0x35] = __that->m_fileName[0x35];
+  this->m_fileName[0x36] = __that->m_fileName[0x36];
+  this->m_fileName[0x37] = __that->m_fileName[0x37];
+  this->m_fileName[0x38] = __that->m_fileName[0x38];
+  this->m_fileName[0x39] = __that->m_fileName[0x39];
+  this->m_fileName[0x3a] = __that->m_fileName[0x3a];
+  this->m_fileName[0x3b] = __that->m_fileName[0x3b];
+  this->m_fileName[0x3c] = __that->m_fileName[0x3c];
+  this->m_fileName[0x3d] = __that->m_fileName[0x3d];
+  this->m_fileName[0x3e] = __that->m_fileName[0x3e];
+  this->m_fileName[0x3f] = __that->m_fileName[0x3f];
+  this->m_fileName[0x40] = __that->m_fileName[0x40];
+  this->m_fileName[0x41] = __that->m_fileName[0x41];
+  this->m_fileName[0x42] = __that->m_fileName[0x42];
+  this->m_fileName[0x43] = __that->m_fileName[0x43];
+  this->m_fileName[0x44] = __that->m_fileName[0x44];
+  this->m_fileName[0x45] = __that->m_fileName[0x45];
+  this->m_fileName[0x46] = __that->m_fileName[0x46];
+  this->m_fileName[0x47] = __that->m_fileName[0x47];
+  this->m_fileName[0x48] = __that->m_fileName[0x48];
+  this->m_fileName[0x49] = __that->m_fileName[0x49];
+  this->m_fileName[0x4a] = __that->m_fileName[0x4a];
+  this->m_fileName[0x4b] = __that->m_fileName[0x4b];
+  this->m_fileName[0x4c] = __that->m_fileName[0x4c];
+  this->m_fileName[0x4d] = __that->m_fileName[0x4d];
+  this->m_fileName[0x4e] = __that->m_fileName[0x4e];
+  this->m_fileName[0x4f] = __that->m_fileName[0x4f];
+  this->m_fileName[0x50] = __that->m_fileName[0x50];
+  this->m_fileName[0x51] = __that->m_fileName[0x51];
+  this->m_fileName[0x52] = __that->m_fileName[0x52];
+  this->m_fileName[0x53] = __that->m_fileName[0x53];
+  this->m_fileName[0x54] = __that->m_fileName[0x54];
+  this->m_fileName[0x55] = __that->m_fileName[0x55];
+  this->m_fileName[0x56] = __that->m_fileName[0x56];
+  this->m_fileName[0x57] = __that->m_fileName[0x57];
+  this->m_fileName[0x58] = __that->m_fileName[0x58];
+  this->m_fileName[0x59] = __that->m_fileName[0x59];
+  this->m_fileName[0x5a] = __that->m_fileName[0x5a];
+  this->m_fileName[0x5b] = __that->m_fileName[0x5b];
+  this->m_fileName[0x5c] = __that->m_fileName[0x5c];
+  this->m_fileName[0x5d] = __that->m_fileName[0x5d];
+  this->m_fileName[0x5e] = __that->m_fileName[0x5e];
+  this->m_fileName[0x5f] = __that->m_fileName[0x5f];
+  this->m_fileName[0x60] = __that->m_fileName[0x60];
+  this->m_fileName[0x61] = __that->m_fileName[0x61];
+  this->m_fileName[0x62] = __that->m_fileName[0x62];
+  this->m_fileName[99] = __that->m_fileName[99];
+  this->m_fileName[100] = __that->m_fileName[100];
+  this->m_fileName[0x65] = __that->m_fileName[0x65];
+  this->m_fileName[0x66] = __that->m_fileName[0x66];
+  this->m_fileName[0x67] = __that->m_fileName[0x67];
+  this->m_fileName[0x68] = __that->m_fileName[0x68];
+  this->m_fileName[0x69] = __that->m_fileName[0x69];
+  this->m_fileName[0x6a] = __that->m_fileName[0x6a];
+  this->m_fileName[0x6b] = __that->m_fileName[0x6b];
+  this->m_fileName[0x6c] = __that->m_fileName[0x6c];
+  this->m_fileName[0x6d] = __that->m_fileName[0x6d];
+  this->m_fileName[0x6e] = __that->m_fileName[0x6e];
+  this->m_fileName[0x6f] = __that->m_fileName[0x6f];
+  this->m_fileName[0x70] = __that->m_fileName[0x70];
+  this->m_fileName[0x71] = __that->m_fileName[0x71];
+  this->m_fileName[0x72] = __that->m_fileName[0x72];
+  this->m_fileName[0x73] = __that->m_fileName[0x73];
+  this->m_fileName[0x74] = __that->m_fileName[0x74];
+  this->m_fileName[0x75] = __that->m_fileName[0x75];
+  this->m_fileName[0x76] = __that->m_fileName[0x76];
+  this->m_fileName[0x77] = __that->m_fileName[0x77];
+  this->m_fileName[0x78] = __that->m_fileName[0x78];
+  this->m_fileName[0x79] = __that->m_fileName[0x79];
+  this->m_fileName[0x7a] = __that->m_fileName[0x7a];
+  this->m_fileName[0x7b] = __that->m_fileName[0x7b];
+  this->m_fileName[0x7c] = __that->m_fileName[0x7c];
+  this->m_fileName[0x7d] = __that->m_fileName[0x7d];
+  this->m_fileName[0x7e] = __that->m_fileName[0x7e];
+  this->m_fileName[0x7f] = __that->m_fileName[0x7f];
+  this->m_fileSize = __that->m_fileSize;
+  this->m_fileChecksum[0] = __that->m_fileChecksum[0];
+  this->m_fileChecksum[1] = __that->m_fileChecksum[1];
+  this->m_fileChecksum[2] = __that->m_fileChecksum[2];
+  this->m_fileChecksum[3] = __that->m_fileChecksum[3];
+  this->m_fileChecksum[4] = __that->m_fileChecksum[4];
+  this->m_fileChecksum[5] = __that->m_fileChecksum[5];
+  this->m_fileChecksum[6] = __that->m_fileChecksum[6];
+  this->m_fileChecksum[7] = __that->m_fileChecksum[7];
+  this->m_fileChecksum[8] = __that->m_fileChecksum[8];
+  this->m_fileChecksum[9] = __that->m_fileChecksum[9];
+  this->m_fileChecksum[10] = __that->m_fileChecksum[10];
+  this->m_fileChecksum[0xb] = __that->m_fileChecksum[0xb];
+  this->m_fileChecksum[0xc] = __that->m_fileChecksum[0xc];
+  this->m_fileChecksum[0xd] = __that->m_fileChecksum[0xd];
+  this->m_fileChecksum[0xe] = __that->m_fileChecksum[0xe];
+  this->m_fileChecksum[0xf] = __that->m_fileChecksum[0xf];
+  this->m_fileChecksum[0x10] = __that->m_fileChecksum[0x10];
+  this->m_fileChecksum[0x11] = __that->m_fileChecksum[0x11];
+  this->m_fileChecksum[0x12] = __that->m_fileChecksum[0x12];
+  this->m_fileChecksum[0x13] = __that->m_fileChecksum[0x13];
+  this->m_fileChecksum[0x14] = __that->m_fileChecksum[0x14];
+  this->m_fileChecksum[0x15] = __that->m_fileChecksum[0x15];
+  this->m_fileChecksum[0x16] = __that->m_fileChecksum[0x16];
+  this->m_fileChecksum[0x17] = __that->m_fileChecksum[0x17];
+  this->m_fileChecksum[0x18] = __that->m_fileChecksum[0x18];
+  this->m_fileChecksum[0x19] = __that->m_fileChecksum[0x19];
+  this->m_fileChecksum[0x1a] = __that->m_fileChecksum[0x1a];
+  this->m_fileChecksum[0x1b] = __that->m_fileChecksum[0x1b];
+  this->m_fileChecksum[0x1c] = __that->m_fileChecksum[0x1c];
+  this->m_fileChecksum[0x1d] = __that->m_fileChecksum[0x1d];
+  this->m_fileChecksum[0x1e] = __that->m_fileChecksum[0x1e];
+  this->m_fileChecksum[0x1f] = __that->m_fileChecksum[0x1f];
+  this->m_fileChecksum[0x20] = __that->m_fileChecksum[0x20];
+  this->m_fileChecksum[0x21] = __that->m_fileChecksum[0x21];
+  this->m_fileChecksum[0x22] = __that->m_fileChecksum[0x22];
+  this->m_fileChecksum[0x23] = __that->m_fileChecksum[0x23];
+  this->m_fileChecksum[0x24] = __that->m_fileChecksum[0x24];
+  this->m_fileChecksum[0x25] = __that->m_fileChecksum[0x25];
+  this->m_fileChecksum[0x26] = __that->m_fileChecksum[0x26];
+  this->m_fileChecksum[0x27] = __that->m_fileChecksum[0x27];
+  this->m_fileChecksum[0x28] = __that->m_fileChecksum[0x28];
+  this->m_fileChecksum[0x29] = __that->m_fileChecksum[0x29];
+  this->m_fileChecksum[0x2a] = __that->m_fileChecksum[0x2a];
+  this->m_fileChecksum[0x2b] = __that->m_fileChecksum[0x2b];
+  this->m_fileChecksum[0x2c] = __that->m_fileChecksum[0x2c];
+  this->m_fileChecksum[0x2d] = __that->m_fileChecksum[0x2d];
+  this->m_fileChecksum[0x2e] = __that->m_fileChecksum[0x2e];
+  this->m_fileChecksum[0x2f] = __that->m_fileChecksum[0x2f];
+  this->m_fileChecksum[0x30] = __that->m_fileChecksum[0x30];
+  this->m_fileChecksum[0x31] = __that->m_fileChecksum[0x31];
   return this;
 }
 
@@ -691,7 +691,7 @@ bdFileInfo * __thiscall bdFileInfo::operator=(bdFileInfo *this,bdFileInfo *param
 // 1413A2FC0  operator=  (line unknown)
 
 bdFileQueryResult * __thiscall
-bdFileQueryResult::operator=(bdFileQueryResult *this,bdFileQueryResult *param_1)
+bdFileQueryResult::operator=(bdFileQueryResult *this,bdFileQueryResult *__that)
 
 {
   bdReferencable::operator=
@@ -699,140 +699,140 @@ bdFileQueryResult::operator=(bdFileQueryResult *this,bdFileQueryResult *param_1)
              ((this->m_ownerID).m_accountType +
              (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x28),
              (bdReferencable *)
-             ((param_1->m_ownerID).m_accountType +
-             (longlong)*(int *)(*(longlong *)&param_1->field_0x8 + 4) + -0x28));
-  bdUserAccountID::operator=(&this->m_ownerID,&param_1->m_ownerID);
-  this->m_fileName[0] = param_1->m_fileName[0];
-  this->m_fileName[1] = param_1->m_fileName[1];
-  this->m_fileName[2] = param_1->m_fileName[2];
-  this->m_fileName[3] = param_1->m_fileName[3];
-  this->m_fileName[4] = param_1->m_fileName[4];
-  this->m_fileName[5] = param_1->m_fileName[5];
-  this->m_fileName[6] = param_1->m_fileName[6];
-  this->m_fileName[7] = param_1->m_fileName[7];
-  this->m_fileName[8] = param_1->m_fileName[8];
-  this->m_fileName[9] = param_1->m_fileName[9];
-  this->m_fileName[10] = param_1->m_fileName[10];
-  this->m_fileName[0xb] = param_1->m_fileName[0xb];
-  this->m_fileName[0xc] = param_1->m_fileName[0xc];
-  this->m_fileName[0xd] = param_1->m_fileName[0xd];
-  this->m_fileName[0xe] = param_1->m_fileName[0xe];
-  this->m_fileName[0xf] = param_1->m_fileName[0xf];
-  this->m_fileName[0x10] = param_1->m_fileName[0x10];
-  this->m_fileName[0x11] = param_1->m_fileName[0x11];
-  this->m_fileName[0x12] = param_1->m_fileName[0x12];
-  this->m_fileName[0x13] = param_1->m_fileName[0x13];
-  this->m_fileName[0x14] = param_1->m_fileName[0x14];
-  this->m_fileName[0x15] = param_1->m_fileName[0x15];
-  this->m_fileName[0x16] = param_1->m_fileName[0x16];
-  this->m_fileName[0x17] = param_1->m_fileName[0x17];
-  this->m_fileName[0x18] = param_1->m_fileName[0x18];
-  this->m_fileName[0x19] = param_1->m_fileName[0x19];
-  this->m_fileName[0x1a] = param_1->m_fileName[0x1a];
-  this->m_fileName[0x1b] = param_1->m_fileName[0x1b];
-  this->m_fileName[0x1c] = param_1->m_fileName[0x1c];
-  this->m_fileName[0x1d] = param_1->m_fileName[0x1d];
-  this->m_fileName[0x1e] = param_1->m_fileName[0x1e];
-  this->m_fileName[0x1f] = param_1->m_fileName[0x1f];
-  this->m_fileName[0x20] = param_1->m_fileName[0x20];
-  this->m_fileName[0x21] = param_1->m_fileName[0x21];
-  this->m_fileName[0x22] = param_1->m_fileName[0x22];
-  this->m_fileName[0x23] = param_1->m_fileName[0x23];
-  this->m_fileName[0x24] = param_1->m_fileName[0x24];
-  this->m_fileName[0x25] = param_1->m_fileName[0x25];
-  this->m_fileName[0x26] = param_1->m_fileName[0x26];
-  this->m_fileName[0x27] = param_1->m_fileName[0x27];
-  this->m_fileName[0x28] = param_1->m_fileName[0x28];
-  this->m_fileName[0x29] = param_1->m_fileName[0x29];
-  this->m_fileName[0x2a] = param_1->m_fileName[0x2a];
-  this->m_fileName[0x2b] = param_1->m_fileName[0x2b];
-  this->m_fileName[0x2c] = param_1->m_fileName[0x2c];
-  this->m_fileName[0x2d] = param_1->m_fileName[0x2d];
-  this->m_fileName[0x2e] = param_1->m_fileName[0x2e];
-  this->m_fileName[0x2f] = param_1->m_fileName[0x2f];
-  this->m_fileName[0x30] = param_1->m_fileName[0x30];
-  this->m_fileName[0x31] = param_1->m_fileName[0x31];
-  this->m_fileName[0x32] = param_1->m_fileName[0x32];
-  this->m_fileName[0x33] = param_1->m_fileName[0x33];
-  this->m_fileName[0x34] = param_1->m_fileName[0x34];
-  this->m_fileName[0x35] = param_1->m_fileName[0x35];
-  this->m_fileName[0x36] = param_1->m_fileName[0x36];
-  this->m_fileName[0x37] = param_1->m_fileName[0x37];
-  this->m_fileName[0x38] = param_1->m_fileName[0x38];
-  this->m_fileName[0x39] = param_1->m_fileName[0x39];
-  this->m_fileName[0x3a] = param_1->m_fileName[0x3a];
-  this->m_fileName[0x3b] = param_1->m_fileName[0x3b];
-  this->m_fileName[0x3c] = param_1->m_fileName[0x3c];
-  this->m_fileName[0x3d] = param_1->m_fileName[0x3d];
-  this->m_fileName[0x3e] = param_1->m_fileName[0x3e];
-  this->m_fileName[0x3f] = param_1->m_fileName[0x3f];
-  this->m_fileName[0x40] = param_1->m_fileName[0x40];
-  this->m_fileName[0x41] = param_1->m_fileName[0x41];
-  this->m_fileName[0x42] = param_1->m_fileName[0x42];
-  this->m_fileName[0x43] = param_1->m_fileName[0x43];
-  this->m_fileName[0x44] = param_1->m_fileName[0x44];
-  this->m_fileName[0x45] = param_1->m_fileName[0x45];
-  this->m_fileName[0x46] = param_1->m_fileName[0x46];
-  this->m_fileName[0x47] = param_1->m_fileName[0x47];
-  this->m_fileName[0x48] = param_1->m_fileName[0x48];
-  this->m_fileName[0x49] = param_1->m_fileName[0x49];
-  this->m_fileName[0x4a] = param_1->m_fileName[0x4a];
-  this->m_fileName[0x4b] = param_1->m_fileName[0x4b];
-  this->m_fileName[0x4c] = param_1->m_fileName[0x4c];
-  this->m_fileName[0x4d] = param_1->m_fileName[0x4d];
-  this->m_fileName[0x4e] = param_1->m_fileName[0x4e];
-  this->m_fileName[0x4f] = param_1->m_fileName[0x4f];
-  this->m_fileName[0x50] = param_1->m_fileName[0x50];
-  this->m_fileName[0x51] = param_1->m_fileName[0x51];
-  this->m_fileName[0x52] = param_1->m_fileName[0x52];
-  this->m_fileName[0x53] = param_1->m_fileName[0x53];
-  this->m_fileName[0x54] = param_1->m_fileName[0x54];
-  this->m_fileName[0x55] = param_1->m_fileName[0x55];
-  this->m_fileName[0x56] = param_1->m_fileName[0x56];
-  this->m_fileName[0x57] = param_1->m_fileName[0x57];
-  this->m_fileName[0x58] = param_1->m_fileName[0x58];
-  this->m_fileName[0x59] = param_1->m_fileName[0x59];
-  this->m_fileName[0x5a] = param_1->m_fileName[0x5a];
-  this->m_fileName[0x5b] = param_1->m_fileName[0x5b];
-  this->m_fileName[0x5c] = param_1->m_fileName[0x5c];
-  this->m_fileName[0x5d] = param_1->m_fileName[0x5d];
-  this->m_fileName[0x5e] = param_1->m_fileName[0x5e];
-  this->m_fileName[0x5f] = param_1->m_fileName[0x5f];
-  this->m_fileName[0x60] = param_1->m_fileName[0x60];
-  this->m_fileName[0x61] = param_1->m_fileName[0x61];
-  this->m_fileName[0x62] = param_1->m_fileName[0x62];
-  this->m_fileName[99] = param_1->m_fileName[99];
-  this->m_fileName[100] = param_1->m_fileName[100];
-  this->m_fileName[0x65] = param_1->m_fileName[0x65];
-  this->m_fileName[0x66] = param_1->m_fileName[0x66];
-  this->m_fileName[0x67] = param_1->m_fileName[0x67];
-  this->m_fileName[0x68] = param_1->m_fileName[0x68];
-  this->m_fileName[0x69] = param_1->m_fileName[0x69];
-  this->m_fileName[0x6a] = param_1->m_fileName[0x6a];
-  this->m_fileName[0x6b] = param_1->m_fileName[0x6b];
-  this->m_fileName[0x6c] = param_1->m_fileName[0x6c];
-  this->m_fileName[0x6d] = param_1->m_fileName[0x6d];
-  this->m_fileName[0x6e] = param_1->m_fileName[0x6e];
-  this->m_fileName[0x6f] = param_1->m_fileName[0x6f];
-  this->m_fileName[0x70] = param_1->m_fileName[0x70];
-  this->m_fileName[0x71] = param_1->m_fileName[0x71];
-  this->m_fileName[0x72] = param_1->m_fileName[0x72];
-  this->m_fileName[0x73] = param_1->m_fileName[0x73];
-  this->m_fileName[0x74] = param_1->m_fileName[0x74];
-  this->m_fileName[0x75] = param_1->m_fileName[0x75];
-  this->m_fileName[0x76] = param_1->m_fileName[0x76];
-  this->m_fileName[0x77] = param_1->m_fileName[0x77];
-  this->m_fileName[0x78] = param_1->m_fileName[0x78];
-  this->m_fileName[0x79] = param_1->m_fileName[0x79];
-  this->m_fileName[0x7a] = param_1->m_fileName[0x7a];
-  this->m_fileName[0x7b] = param_1->m_fileName[0x7b];
-  this->m_fileName[0x7c] = param_1->m_fileName[0x7c];
-  this->m_fileName[0x7d] = param_1->m_fileName[0x7d];
-  this->m_fileName[0x7e] = param_1->m_fileName[0x7e];
-  this->m_fileName[0x7f] = param_1->m_fileName[0x7f];
-  this->m_fileData = param_1->m_fileData;
-  this->m_fileSize = param_1->m_fileSize;
-  this->m_errorCode = param_1->m_errorCode;
+             ((__that->m_ownerID).m_accountType +
+             (longlong)*(int *)(*(longlong *)&__that->field_0x8 + 4) + -0x28));
+  bdUserAccountID::operator=(&this->m_ownerID,&__that->m_ownerID);
+  this->m_fileName[0] = __that->m_fileName[0];
+  this->m_fileName[1] = __that->m_fileName[1];
+  this->m_fileName[2] = __that->m_fileName[2];
+  this->m_fileName[3] = __that->m_fileName[3];
+  this->m_fileName[4] = __that->m_fileName[4];
+  this->m_fileName[5] = __that->m_fileName[5];
+  this->m_fileName[6] = __that->m_fileName[6];
+  this->m_fileName[7] = __that->m_fileName[7];
+  this->m_fileName[8] = __that->m_fileName[8];
+  this->m_fileName[9] = __that->m_fileName[9];
+  this->m_fileName[10] = __that->m_fileName[10];
+  this->m_fileName[0xb] = __that->m_fileName[0xb];
+  this->m_fileName[0xc] = __that->m_fileName[0xc];
+  this->m_fileName[0xd] = __that->m_fileName[0xd];
+  this->m_fileName[0xe] = __that->m_fileName[0xe];
+  this->m_fileName[0xf] = __that->m_fileName[0xf];
+  this->m_fileName[0x10] = __that->m_fileName[0x10];
+  this->m_fileName[0x11] = __that->m_fileName[0x11];
+  this->m_fileName[0x12] = __that->m_fileName[0x12];
+  this->m_fileName[0x13] = __that->m_fileName[0x13];
+  this->m_fileName[0x14] = __that->m_fileName[0x14];
+  this->m_fileName[0x15] = __that->m_fileName[0x15];
+  this->m_fileName[0x16] = __that->m_fileName[0x16];
+  this->m_fileName[0x17] = __that->m_fileName[0x17];
+  this->m_fileName[0x18] = __that->m_fileName[0x18];
+  this->m_fileName[0x19] = __that->m_fileName[0x19];
+  this->m_fileName[0x1a] = __that->m_fileName[0x1a];
+  this->m_fileName[0x1b] = __that->m_fileName[0x1b];
+  this->m_fileName[0x1c] = __that->m_fileName[0x1c];
+  this->m_fileName[0x1d] = __that->m_fileName[0x1d];
+  this->m_fileName[0x1e] = __that->m_fileName[0x1e];
+  this->m_fileName[0x1f] = __that->m_fileName[0x1f];
+  this->m_fileName[0x20] = __that->m_fileName[0x20];
+  this->m_fileName[0x21] = __that->m_fileName[0x21];
+  this->m_fileName[0x22] = __that->m_fileName[0x22];
+  this->m_fileName[0x23] = __that->m_fileName[0x23];
+  this->m_fileName[0x24] = __that->m_fileName[0x24];
+  this->m_fileName[0x25] = __that->m_fileName[0x25];
+  this->m_fileName[0x26] = __that->m_fileName[0x26];
+  this->m_fileName[0x27] = __that->m_fileName[0x27];
+  this->m_fileName[0x28] = __that->m_fileName[0x28];
+  this->m_fileName[0x29] = __that->m_fileName[0x29];
+  this->m_fileName[0x2a] = __that->m_fileName[0x2a];
+  this->m_fileName[0x2b] = __that->m_fileName[0x2b];
+  this->m_fileName[0x2c] = __that->m_fileName[0x2c];
+  this->m_fileName[0x2d] = __that->m_fileName[0x2d];
+  this->m_fileName[0x2e] = __that->m_fileName[0x2e];
+  this->m_fileName[0x2f] = __that->m_fileName[0x2f];
+  this->m_fileName[0x30] = __that->m_fileName[0x30];
+  this->m_fileName[0x31] = __that->m_fileName[0x31];
+  this->m_fileName[0x32] = __that->m_fileName[0x32];
+  this->m_fileName[0x33] = __that->m_fileName[0x33];
+  this->m_fileName[0x34] = __that->m_fileName[0x34];
+  this->m_fileName[0x35] = __that->m_fileName[0x35];
+  this->m_fileName[0x36] = __that->m_fileName[0x36];
+  this->m_fileName[0x37] = __that->m_fileName[0x37];
+  this->m_fileName[0x38] = __that->m_fileName[0x38];
+  this->m_fileName[0x39] = __that->m_fileName[0x39];
+  this->m_fileName[0x3a] = __that->m_fileName[0x3a];
+  this->m_fileName[0x3b] = __that->m_fileName[0x3b];
+  this->m_fileName[0x3c] = __that->m_fileName[0x3c];
+  this->m_fileName[0x3d] = __that->m_fileName[0x3d];
+  this->m_fileName[0x3e] = __that->m_fileName[0x3e];
+  this->m_fileName[0x3f] = __that->m_fileName[0x3f];
+  this->m_fileName[0x40] = __that->m_fileName[0x40];
+  this->m_fileName[0x41] = __that->m_fileName[0x41];
+  this->m_fileName[0x42] = __that->m_fileName[0x42];
+  this->m_fileName[0x43] = __that->m_fileName[0x43];
+  this->m_fileName[0x44] = __that->m_fileName[0x44];
+  this->m_fileName[0x45] = __that->m_fileName[0x45];
+  this->m_fileName[0x46] = __that->m_fileName[0x46];
+  this->m_fileName[0x47] = __that->m_fileName[0x47];
+  this->m_fileName[0x48] = __that->m_fileName[0x48];
+  this->m_fileName[0x49] = __that->m_fileName[0x49];
+  this->m_fileName[0x4a] = __that->m_fileName[0x4a];
+  this->m_fileName[0x4b] = __that->m_fileName[0x4b];
+  this->m_fileName[0x4c] = __that->m_fileName[0x4c];
+  this->m_fileName[0x4d] = __that->m_fileName[0x4d];
+  this->m_fileName[0x4e] = __that->m_fileName[0x4e];
+  this->m_fileName[0x4f] = __that->m_fileName[0x4f];
+  this->m_fileName[0x50] = __that->m_fileName[0x50];
+  this->m_fileName[0x51] = __that->m_fileName[0x51];
+  this->m_fileName[0x52] = __that->m_fileName[0x52];
+  this->m_fileName[0x53] = __that->m_fileName[0x53];
+  this->m_fileName[0x54] = __that->m_fileName[0x54];
+  this->m_fileName[0x55] = __that->m_fileName[0x55];
+  this->m_fileName[0x56] = __that->m_fileName[0x56];
+  this->m_fileName[0x57] = __that->m_fileName[0x57];
+  this->m_fileName[0x58] = __that->m_fileName[0x58];
+  this->m_fileName[0x59] = __that->m_fileName[0x59];
+  this->m_fileName[0x5a] = __that->m_fileName[0x5a];
+  this->m_fileName[0x5b] = __that->m_fileName[0x5b];
+  this->m_fileName[0x5c] = __that->m_fileName[0x5c];
+  this->m_fileName[0x5d] = __that->m_fileName[0x5d];
+  this->m_fileName[0x5e] = __that->m_fileName[0x5e];
+  this->m_fileName[0x5f] = __that->m_fileName[0x5f];
+  this->m_fileName[0x60] = __that->m_fileName[0x60];
+  this->m_fileName[0x61] = __that->m_fileName[0x61];
+  this->m_fileName[0x62] = __that->m_fileName[0x62];
+  this->m_fileName[99] = __that->m_fileName[99];
+  this->m_fileName[100] = __that->m_fileName[100];
+  this->m_fileName[0x65] = __that->m_fileName[0x65];
+  this->m_fileName[0x66] = __that->m_fileName[0x66];
+  this->m_fileName[0x67] = __that->m_fileName[0x67];
+  this->m_fileName[0x68] = __that->m_fileName[0x68];
+  this->m_fileName[0x69] = __that->m_fileName[0x69];
+  this->m_fileName[0x6a] = __that->m_fileName[0x6a];
+  this->m_fileName[0x6b] = __that->m_fileName[0x6b];
+  this->m_fileName[0x6c] = __that->m_fileName[0x6c];
+  this->m_fileName[0x6d] = __that->m_fileName[0x6d];
+  this->m_fileName[0x6e] = __that->m_fileName[0x6e];
+  this->m_fileName[0x6f] = __that->m_fileName[0x6f];
+  this->m_fileName[0x70] = __that->m_fileName[0x70];
+  this->m_fileName[0x71] = __that->m_fileName[0x71];
+  this->m_fileName[0x72] = __that->m_fileName[0x72];
+  this->m_fileName[0x73] = __that->m_fileName[0x73];
+  this->m_fileName[0x74] = __that->m_fileName[0x74];
+  this->m_fileName[0x75] = __that->m_fileName[0x75];
+  this->m_fileName[0x76] = __that->m_fileName[0x76];
+  this->m_fileName[0x77] = __that->m_fileName[0x77];
+  this->m_fileName[0x78] = __that->m_fileName[0x78];
+  this->m_fileName[0x79] = __that->m_fileName[0x79];
+  this->m_fileName[0x7a] = __that->m_fileName[0x7a];
+  this->m_fileName[0x7b] = __that->m_fileName[0x7b];
+  this->m_fileName[0x7c] = __that->m_fileName[0x7c];
+  this->m_fileName[0x7d] = __that->m_fileName[0x7d];
+  this->m_fileName[0x7e] = __that->m_fileName[0x7e];
+  this->m_fileName[0x7f] = __that->m_fileName[0x7f];
+  this->m_fileData = __that->m_fileData;
+  this->m_fileSize = __that->m_fileSize;
+  this->m_errorCode = __that->m_errorCode;
   return this;
 }
 
@@ -841,8 +841,8 @@ bdFileQueryResult::operator=(bdFileQueryResult *this,bdFileQueryResult *param_1)
 
 bdValidatedContextUserStorageFileInfo * __thiscall
 bdValidatedContextUserStorageFileInfo::operator=
-          (bdValidatedContextUserStorageFileInfo *this,
-          bdValidatedContextUserStorageFileInfo *param_1)
+          (bdValidatedContextUserStorageFileInfo *this,bdValidatedContextUserStorageFileInfo *__that
+          )
 
 {
   uchar *puVar1;
@@ -853,150 +853,150 @@ bdValidatedContextUserStorageFileInfo::operator=
              ((this->m_ownerID).m_accountType +
              (longlong)*(int *)(*(longlong *)&this->field_0x8 + 4) + -0x38),
              (bdReferencable *)
-             ((param_1->m_ownerID).m_accountType +
-             (longlong)*(int *)(*(longlong *)&param_1->field_0x8 + 4) + -0x38));
-  this->m_createTime = param_1->m_createTime;
-  this->m_modifedTime = param_1->m_modifedTime;
-  this->m_visibility = param_1->m_visibility;
-  bdUserAccountID::operator=(&this->m_ownerID,&param_1->m_ownerID);
-  this->m_fileName[0] = param_1->m_fileName[0];
-  this->m_fileName[1] = param_1->m_fileName[1];
-  this->m_fileName[2] = param_1->m_fileName[2];
-  this->m_fileName[3] = param_1->m_fileName[3];
-  this->m_fileName[4] = param_1->m_fileName[4];
-  this->m_fileName[5] = param_1->m_fileName[5];
-  this->m_fileName[6] = param_1->m_fileName[6];
-  this->m_fileName[7] = param_1->m_fileName[7];
-  this->m_fileName[8] = param_1->m_fileName[8];
-  this->m_fileName[9] = param_1->m_fileName[9];
-  this->m_fileName[10] = param_1->m_fileName[10];
-  this->m_fileName[0xb] = param_1->m_fileName[0xb];
-  this->m_fileName[0xc] = param_1->m_fileName[0xc];
-  this->m_fileName[0xd] = param_1->m_fileName[0xd];
-  this->m_fileName[0xe] = param_1->m_fileName[0xe];
-  this->m_fileName[0xf] = param_1->m_fileName[0xf];
-  this->m_fileName[0x10] = param_1->m_fileName[0x10];
-  this->m_fileName[0x11] = param_1->m_fileName[0x11];
-  this->m_fileName[0x12] = param_1->m_fileName[0x12];
-  this->m_fileName[0x13] = param_1->m_fileName[0x13];
-  this->m_fileName[0x14] = param_1->m_fileName[0x14];
-  this->m_fileName[0x15] = param_1->m_fileName[0x15];
-  this->m_fileName[0x16] = param_1->m_fileName[0x16];
-  this->m_fileName[0x17] = param_1->m_fileName[0x17];
-  this->m_fileName[0x18] = param_1->m_fileName[0x18];
-  this->m_fileName[0x19] = param_1->m_fileName[0x19];
-  this->m_fileName[0x1a] = param_1->m_fileName[0x1a];
-  this->m_fileName[0x1b] = param_1->m_fileName[0x1b];
-  this->m_fileName[0x1c] = param_1->m_fileName[0x1c];
-  this->m_fileName[0x1d] = param_1->m_fileName[0x1d];
-  this->m_fileName[0x1e] = param_1->m_fileName[0x1e];
-  this->m_fileName[0x1f] = param_1->m_fileName[0x1f];
-  this->m_fileName[0x20] = param_1->m_fileName[0x20];
-  this->m_fileName[0x21] = param_1->m_fileName[0x21];
-  this->m_fileName[0x22] = param_1->m_fileName[0x22];
-  this->m_fileName[0x23] = param_1->m_fileName[0x23];
-  this->m_fileName[0x24] = param_1->m_fileName[0x24];
-  this->m_fileName[0x25] = param_1->m_fileName[0x25];
-  this->m_fileName[0x26] = param_1->m_fileName[0x26];
-  this->m_fileName[0x27] = param_1->m_fileName[0x27];
-  this->m_fileName[0x28] = param_1->m_fileName[0x28];
-  this->m_fileName[0x29] = param_1->m_fileName[0x29];
-  this->m_fileName[0x2a] = param_1->m_fileName[0x2a];
-  this->m_fileName[0x2b] = param_1->m_fileName[0x2b];
-  this->m_fileName[0x2c] = param_1->m_fileName[0x2c];
-  this->m_fileName[0x2d] = param_1->m_fileName[0x2d];
-  this->m_fileName[0x2e] = param_1->m_fileName[0x2e];
-  this->m_fileName[0x2f] = param_1->m_fileName[0x2f];
-  this->m_fileName[0x30] = param_1->m_fileName[0x30];
-  this->m_fileName[0x31] = param_1->m_fileName[0x31];
-  this->m_fileName[0x32] = param_1->m_fileName[0x32];
-  this->m_fileName[0x33] = param_1->m_fileName[0x33];
-  this->m_fileName[0x34] = param_1->m_fileName[0x34];
-  this->m_fileName[0x35] = param_1->m_fileName[0x35];
-  this->m_fileName[0x36] = param_1->m_fileName[0x36];
-  this->m_fileName[0x37] = param_1->m_fileName[0x37];
-  this->m_fileName[0x38] = param_1->m_fileName[0x38];
-  this->m_fileName[0x39] = param_1->m_fileName[0x39];
-  this->m_fileName[0x3a] = param_1->m_fileName[0x3a];
-  this->m_fileName[0x3b] = param_1->m_fileName[0x3b];
-  this->m_fileName[0x3c] = param_1->m_fileName[0x3c];
-  this->m_fileName[0x3d] = param_1->m_fileName[0x3d];
-  this->m_fileName[0x3e] = param_1->m_fileName[0x3e];
-  this->m_fileName[0x3f] = param_1->m_fileName[0x3f];
-  this->m_fileName[0x40] = param_1->m_fileName[0x40];
-  this->m_fileName[0x41] = param_1->m_fileName[0x41];
-  this->m_fileName[0x42] = param_1->m_fileName[0x42];
-  this->m_fileName[0x43] = param_1->m_fileName[0x43];
-  this->m_fileName[0x44] = param_1->m_fileName[0x44];
-  this->m_fileName[0x45] = param_1->m_fileName[0x45];
-  this->m_fileName[0x46] = param_1->m_fileName[0x46];
-  this->m_fileName[0x47] = param_1->m_fileName[0x47];
-  this->m_fileName[0x48] = param_1->m_fileName[0x48];
-  this->m_fileName[0x49] = param_1->m_fileName[0x49];
-  this->m_fileName[0x4a] = param_1->m_fileName[0x4a];
-  this->m_fileName[0x4b] = param_1->m_fileName[0x4b];
-  this->m_fileName[0x4c] = param_1->m_fileName[0x4c];
-  this->m_fileName[0x4d] = param_1->m_fileName[0x4d];
-  this->m_fileName[0x4e] = param_1->m_fileName[0x4e];
-  this->m_fileName[0x4f] = param_1->m_fileName[0x4f];
-  this->m_fileName[0x50] = param_1->m_fileName[0x50];
-  this->m_fileName[0x51] = param_1->m_fileName[0x51];
-  this->m_fileName[0x52] = param_1->m_fileName[0x52];
-  this->m_fileName[0x53] = param_1->m_fileName[0x53];
-  this->m_fileName[0x54] = param_1->m_fileName[0x54];
-  this->m_fileName[0x55] = param_1->m_fileName[0x55];
-  this->m_fileName[0x56] = param_1->m_fileName[0x56];
-  this->m_fileName[0x57] = param_1->m_fileName[0x57];
-  this->m_fileName[0x58] = param_1->m_fileName[0x58];
-  this->m_fileName[0x59] = param_1->m_fileName[0x59];
-  this->m_fileName[0x5a] = param_1->m_fileName[0x5a];
-  this->m_fileName[0x5b] = param_1->m_fileName[0x5b];
-  this->m_fileName[0x5c] = param_1->m_fileName[0x5c];
-  this->m_fileName[0x5d] = param_1->m_fileName[0x5d];
-  this->m_fileName[0x5e] = param_1->m_fileName[0x5e];
-  this->m_fileName[0x5f] = param_1->m_fileName[0x5f];
-  this->m_fileName[0x60] = param_1->m_fileName[0x60];
-  this->m_fileName[0x61] = param_1->m_fileName[0x61];
-  this->m_fileName[0x62] = param_1->m_fileName[0x62];
-  this->m_fileName[99] = param_1->m_fileName[99];
-  this->m_fileName[100] = param_1->m_fileName[100];
-  this->m_fileName[0x65] = param_1->m_fileName[0x65];
-  this->m_fileName[0x66] = param_1->m_fileName[0x66];
-  this->m_fileName[0x67] = param_1->m_fileName[0x67];
-  this->m_fileName[0x68] = param_1->m_fileName[0x68];
-  this->m_fileName[0x69] = param_1->m_fileName[0x69];
-  this->m_fileName[0x6a] = param_1->m_fileName[0x6a];
-  this->m_fileName[0x6b] = param_1->m_fileName[0x6b];
-  this->m_fileName[0x6c] = param_1->m_fileName[0x6c];
-  this->m_fileName[0x6d] = param_1->m_fileName[0x6d];
-  this->m_fileName[0x6e] = param_1->m_fileName[0x6e];
-  this->m_fileName[0x6f] = param_1->m_fileName[0x6f];
-  this->m_fileName[0x70] = param_1->m_fileName[0x70];
-  this->m_fileName[0x71] = param_1->m_fileName[0x71];
+             ((__that->m_ownerID).m_accountType +
+             (longlong)*(int *)(*(longlong *)&__that->field_0x8 + 4) + -0x38));
+  this->m_createTime = __that->m_createTime;
+  this->m_modifedTime = __that->m_modifedTime;
+  this->m_visibility = __that->m_visibility;
+  bdUserAccountID::operator=(&this->m_ownerID,&__that->m_ownerID);
+  this->m_fileName[0] = __that->m_fileName[0];
+  this->m_fileName[1] = __that->m_fileName[1];
+  this->m_fileName[2] = __that->m_fileName[2];
+  this->m_fileName[3] = __that->m_fileName[3];
+  this->m_fileName[4] = __that->m_fileName[4];
+  this->m_fileName[5] = __that->m_fileName[5];
+  this->m_fileName[6] = __that->m_fileName[6];
+  this->m_fileName[7] = __that->m_fileName[7];
+  this->m_fileName[8] = __that->m_fileName[8];
+  this->m_fileName[9] = __that->m_fileName[9];
+  this->m_fileName[10] = __that->m_fileName[10];
+  this->m_fileName[0xb] = __that->m_fileName[0xb];
+  this->m_fileName[0xc] = __that->m_fileName[0xc];
+  this->m_fileName[0xd] = __that->m_fileName[0xd];
+  this->m_fileName[0xe] = __that->m_fileName[0xe];
+  this->m_fileName[0xf] = __that->m_fileName[0xf];
+  this->m_fileName[0x10] = __that->m_fileName[0x10];
+  this->m_fileName[0x11] = __that->m_fileName[0x11];
+  this->m_fileName[0x12] = __that->m_fileName[0x12];
+  this->m_fileName[0x13] = __that->m_fileName[0x13];
+  this->m_fileName[0x14] = __that->m_fileName[0x14];
+  this->m_fileName[0x15] = __that->m_fileName[0x15];
+  this->m_fileName[0x16] = __that->m_fileName[0x16];
+  this->m_fileName[0x17] = __that->m_fileName[0x17];
+  this->m_fileName[0x18] = __that->m_fileName[0x18];
+  this->m_fileName[0x19] = __that->m_fileName[0x19];
+  this->m_fileName[0x1a] = __that->m_fileName[0x1a];
+  this->m_fileName[0x1b] = __that->m_fileName[0x1b];
+  this->m_fileName[0x1c] = __that->m_fileName[0x1c];
+  this->m_fileName[0x1d] = __that->m_fileName[0x1d];
+  this->m_fileName[0x1e] = __that->m_fileName[0x1e];
+  this->m_fileName[0x1f] = __that->m_fileName[0x1f];
+  this->m_fileName[0x20] = __that->m_fileName[0x20];
+  this->m_fileName[0x21] = __that->m_fileName[0x21];
+  this->m_fileName[0x22] = __that->m_fileName[0x22];
+  this->m_fileName[0x23] = __that->m_fileName[0x23];
+  this->m_fileName[0x24] = __that->m_fileName[0x24];
+  this->m_fileName[0x25] = __that->m_fileName[0x25];
+  this->m_fileName[0x26] = __that->m_fileName[0x26];
+  this->m_fileName[0x27] = __that->m_fileName[0x27];
+  this->m_fileName[0x28] = __that->m_fileName[0x28];
+  this->m_fileName[0x29] = __that->m_fileName[0x29];
+  this->m_fileName[0x2a] = __that->m_fileName[0x2a];
+  this->m_fileName[0x2b] = __that->m_fileName[0x2b];
+  this->m_fileName[0x2c] = __that->m_fileName[0x2c];
+  this->m_fileName[0x2d] = __that->m_fileName[0x2d];
+  this->m_fileName[0x2e] = __that->m_fileName[0x2e];
+  this->m_fileName[0x2f] = __that->m_fileName[0x2f];
+  this->m_fileName[0x30] = __that->m_fileName[0x30];
+  this->m_fileName[0x31] = __that->m_fileName[0x31];
+  this->m_fileName[0x32] = __that->m_fileName[0x32];
+  this->m_fileName[0x33] = __that->m_fileName[0x33];
+  this->m_fileName[0x34] = __that->m_fileName[0x34];
+  this->m_fileName[0x35] = __that->m_fileName[0x35];
+  this->m_fileName[0x36] = __that->m_fileName[0x36];
+  this->m_fileName[0x37] = __that->m_fileName[0x37];
+  this->m_fileName[0x38] = __that->m_fileName[0x38];
+  this->m_fileName[0x39] = __that->m_fileName[0x39];
+  this->m_fileName[0x3a] = __that->m_fileName[0x3a];
+  this->m_fileName[0x3b] = __that->m_fileName[0x3b];
+  this->m_fileName[0x3c] = __that->m_fileName[0x3c];
+  this->m_fileName[0x3d] = __that->m_fileName[0x3d];
+  this->m_fileName[0x3e] = __that->m_fileName[0x3e];
+  this->m_fileName[0x3f] = __that->m_fileName[0x3f];
+  this->m_fileName[0x40] = __that->m_fileName[0x40];
+  this->m_fileName[0x41] = __that->m_fileName[0x41];
+  this->m_fileName[0x42] = __that->m_fileName[0x42];
+  this->m_fileName[0x43] = __that->m_fileName[0x43];
+  this->m_fileName[0x44] = __that->m_fileName[0x44];
+  this->m_fileName[0x45] = __that->m_fileName[0x45];
+  this->m_fileName[0x46] = __that->m_fileName[0x46];
+  this->m_fileName[0x47] = __that->m_fileName[0x47];
+  this->m_fileName[0x48] = __that->m_fileName[0x48];
+  this->m_fileName[0x49] = __that->m_fileName[0x49];
+  this->m_fileName[0x4a] = __that->m_fileName[0x4a];
+  this->m_fileName[0x4b] = __that->m_fileName[0x4b];
+  this->m_fileName[0x4c] = __that->m_fileName[0x4c];
+  this->m_fileName[0x4d] = __that->m_fileName[0x4d];
+  this->m_fileName[0x4e] = __that->m_fileName[0x4e];
+  this->m_fileName[0x4f] = __that->m_fileName[0x4f];
+  this->m_fileName[0x50] = __that->m_fileName[0x50];
+  this->m_fileName[0x51] = __that->m_fileName[0x51];
+  this->m_fileName[0x52] = __that->m_fileName[0x52];
+  this->m_fileName[0x53] = __that->m_fileName[0x53];
+  this->m_fileName[0x54] = __that->m_fileName[0x54];
+  this->m_fileName[0x55] = __that->m_fileName[0x55];
+  this->m_fileName[0x56] = __that->m_fileName[0x56];
+  this->m_fileName[0x57] = __that->m_fileName[0x57];
+  this->m_fileName[0x58] = __that->m_fileName[0x58];
+  this->m_fileName[0x59] = __that->m_fileName[0x59];
+  this->m_fileName[0x5a] = __that->m_fileName[0x5a];
+  this->m_fileName[0x5b] = __that->m_fileName[0x5b];
+  this->m_fileName[0x5c] = __that->m_fileName[0x5c];
+  this->m_fileName[0x5d] = __that->m_fileName[0x5d];
+  this->m_fileName[0x5e] = __that->m_fileName[0x5e];
+  this->m_fileName[0x5f] = __that->m_fileName[0x5f];
+  this->m_fileName[0x60] = __that->m_fileName[0x60];
+  this->m_fileName[0x61] = __that->m_fileName[0x61];
+  this->m_fileName[0x62] = __that->m_fileName[0x62];
+  this->m_fileName[99] = __that->m_fileName[99];
+  this->m_fileName[100] = __that->m_fileName[100];
+  this->m_fileName[0x65] = __that->m_fileName[0x65];
+  this->m_fileName[0x66] = __that->m_fileName[0x66];
+  this->m_fileName[0x67] = __that->m_fileName[0x67];
+  this->m_fileName[0x68] = __that->m_fileName[0x68];
+  this->m_fileName[0x69] = __that->m_fileName[0x69];
+  this->m_fileName[0x6a] = __that->m_fileName[0x6a];
+  this->m_fileName[0x6b] = __that->m_fileName[0x6b];
+  this->m_fileName[0x6c] = __that->m_fileName[0x6c];
+  this->m_fileName[0x6d] = __that->m_fileName[0x6d];
+  this->m_fileName[0x6e] = __that->m_fileName[0x6e];
+  this->m_fileName[0x6f] = __that->m_fileName[0x6f];
+  this->m_fileName[0x70] = __that->m_fileName[0x70];
+  this->m_fileName[0x71] = __that->m_fileName[0x71];
   lVar2 = 0x1400;
-  this->m_fileName[0x72] = param_1->m_fileName[0x72];
-  this->m_fileName[0x73] = param_1->m_fileName[0x73];
-  this->m_fileName[0x74] = param_1->m_fileName[0x74];
-  this->m_fileName[0x75] = param_1->m_fileName[0x75];
-  this->m_fileName[0x76] = param_1->m_fileName[0x76];
-  this->m_fileName[0x77] = param_1->m_fileName[0x77];
-  this->m_fileName[0x78] = param_1->m_fileName[0x78];
-  this->m_fileName[0x79] = param_1->m_fileName[0x79];
-  this->m_fileName[0x7a] = param_1->m_fileName[0x7a];
-  this->m_fileName[0x7b] = param_1->m_fileName[0x7b];
-  this->m_fileName[0x7c] = param_1->m_fileName[0x7c];
-  this->m_fileName[0x7d] = param_1->m_fileName[0x7d];
-  this->m_fileName[0x7e] = param_1->m_fileName[0x7e];
-  this->m_fileName[0x7f] = param_1->m_fileName[0x7f];
-  this->m_fileSize = param_1->m_fileSize;
+  this->m_fileName[0x72] = __that->m_fileName[0x72];
+  this->m_fileName[0x73] = __that->m_fileName[0x73];
+  this->m_fileName[0x74] = __that->m_fileName[0x74];
+  this->m_fileName[0x75] = __that->m_fileName[0x75];
+  this->m_fileName[0x76] = __that->m_fileName[0x76];
+  this->m_fileName[0x77] = __that->m_fileName[0x77];
+  this->m_fileName[0x78] = __that->m_fileName[0x78];
+  this->m_fileName[0x79] = __that->m_fileName[0x79];
+  this->m_fileName[0x7a] = __that->m_fileName[0x7a];
+  this->m_fileName[0x7b] = __that->m_fileName[0x7b];
+  this->m_fileName[0x7c] = __that->m_fileName[0x7c];
+  this->m_fileName[0x7d] = __that->m_fileName[0x7d];
+  this->m_fileName[0x7e] = __that->m_fileName[0x7e];
+  this->m_fileName[0x7f] = __that->m_fileName[0x7f];
+  this->m_fileSize = __that->m_fileSize;
   puVar1 = this->m_validationToken;
   do {
-    *puVar1 = puVar1[(longlong)param_1 - (longlong)this];
-    puVar1[1] = puVar1[((longlong)param_1 - (longlong)this) + 1];
+    *puVar1 = puVar1[(longlong)__that - (longlong)this];
+    puVar1[1] = puVar1[((longlong)__that - (longlong)this) + 1];
     puVar1 = puVar1 + 2;
     lVar2 = lVar2 + -1;
   } while (lVar2 != 0);
-  this->m_validationTokenSize = param_1->m_validationTokenSize;
+  this->m_validationTokenSize = __that->m_validationTokenSize;
   return this;
 }
 

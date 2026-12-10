@@ -91,7 +91,7 @@ Online_Commerce * __cdecl Online_Commerce::GetInstance(void)
 
 // 1426629B0  OutputCurrentState  (online/online_commerce.cpp:64)
 
-void __thiscall Online_Commerce::OutputCurrentState(Online_Commerce *this,int param_1)
+void __thiscall Online_Commerce::OutputCurrentState(Online_Commerce *this,int controllerIndex)
 
 {
   bdMarketplaceCurrencyAmount *this_00;
@@ -99,9 +99,9 @@ void __thiscall Online_Commerce::OutputCurrentState(Online_Commerce *this,int pa
   int iVar2;
   
   iVar2 = 0;
-  if (0 < this->m_playerBalancesFound[param_1]) {
+  if (0 < this->m_playerBalancesFound[controllerIndex]) {
     do {
-      this_00 = this->m_playerBalances[param_1] + iVar2;
+      this_00 = this->m_playerBalances[controllerIndex] + iVar2;
       lVar1 = bdMarketplaceCurrencyAmount::getAmount(this_00);
       if (0xffffffff < lVar1 + 0x80000000U) {
                     /* WARNING: Subroutine does not return */
@@ -111,7 +111,7 @@ void __thiscall Online_Commerce::OutputCurrentState(Online_Commerce *this,int pa
       bdMarketplaceCurrencyAmount::getCurrencyID(this_00);
       Com_Printf(0x19,"CurrencyID: %d = %d\n");
       iVar2 = iVar2 + 1;
-    } while (iVar2 < this->m_playerBalancesFound[param_1]);
+    } while (iVar2 < this->m_playerBalancesFound[controllerIndex]);
   }
   return;
 }
@@ -145,7 +145,7 @@ bool __thiscall Online_Commerce::Init(Online_Commerce *this)
 
 {
   DWServicesAccess *this_00;
-  char *pcVar1;
+  char *src;
   undefined1 auStack_f8 [32];
   InGameStoreConfig local_d8;
   char local_38 [32];
@@ -155,8 +155,8 @@ bool __thiscall Online_Commerce::Init(Online_Commerce *this)
   this_00 = DWServicesAccess::GetInstance();
   DWServicesAccess::GetTitleID(this_00);
   Com_sprintf<32>(&local_38,"%d");
-  pcVar1 = MarketingCommsManager::GetLanguageString();
-  Core_strcpy(local_d8.languageCode,8,pcVar1);
+  src = MarketingCommsManager::GetLanguageString();
+  Core_strcpy(local_d8.languageCode,8,src);
   Core_strcpy(local_d8.ps4TitleId,0x10,"");
   Core_strcpy(local_d8.objectStorePublisher,0x20,"infinityward");
   Core_strcpy(local_d8.objectStoreClient,0x40,"iw-cod-iw8-xone");
@@ -232,62 +232,62 @@ void __thiscall Online_Commerce::Uninit(Online_Commerce *this)
 void __thiscall Online_Commerce::Frame(Online_Commerce *this)
 
 {
+  ulonglong handle;
   ulonglong uVar1;
-  ulonglong uVar2;
-  int iVar3;
-  longlong lVar4;
-  Coroutine *pCVar5;
-  longlong lVar6;
-  ulonglong *puVar7;
+  int iVar2;
+  longlong lVar3;
+  Coroutine *pCVar4;
+  longlong lVar5;
+  ulonglong *puVar6;
   undefined1 auStack_248 [32];
   ulonglong auStack_228 [64];
   ulonglong uStack_28;
   
-  iVar3 = co_scheduledCount;
+  iVar2 = co_scheduledCount;
   if (!s_initialized) {
     return;
   }
   uStack_28 = __security_cookie ^ (ulonglong)auStack_248;
-  lVar4 = (longlong)co_scheduledCount;
-  memcpy(auStack_228,co_scheduled,lVar4 << 4);
-  lVar6 = 0;
+  lVar3 = (longlong)co_scheduledCount;
+  memcpy(auStack_228,co_scheduled,lVar3 << 4);
+  lVar5 = 0;
   co_scheduledCount = 0;
-  if (0 < iVar3) {
-    puVar7 = auStack_228;
+  if (0 < iVar2) {
+    puVar6 = auStack_228;
     do {
-      uVar1 = *puVar7;
-      uVar2 = puVar7[1];
-      if (uVar1 == 0xffffffffffffffff) {
-        pCVar5 = &co_main;
+      handle = *puVar6;
+      uVar1 = puVar6[1];
+      if (handle == 0xffffffffffffffff) {
+        pCVar4 = &co_main;
 LAB_143841d6d:
-        if (pCVar5->state != CO_STATE_NONE) {
-          pCVar5->parent = co_self;
-          pCVar5->state = CO_STATE_EXECUTING;
-          co_self = uVar1;
-          co_resumeValue = uVar2;
-          SwitchToFiber(pCVar5->fiber);
-          co_self = pCVar5->parent;
-          if (pCVar5->state == CO_STATE_NONE) {
-            DeleteFiber(pCVar5->fiber);
-            Co_Free(uVar1);
+        if (pCVar4->state != CO_STATE_NONE) {
+          pCVar4->parent = co_self;
+          pCVar4->state = CO_STATE_EXECUTING;
+          co_self = handle;
+          co_resumeValue = uVar1;
+          SwitchToFiber(pCVar4->fiber);
+          co_self = pCVar4->parent;
+          if (pCVar4->state == CO_STATE_NONE) {
+            DeleteFiber(pCVar4->fiber);
+            Co_Free(handle);
           }
         }
       }
-      else if ((((uint)uVar1 < 0x20) &&
-               (co_coroutines[uVar1 & 0xffffffff].generation == (uint)(uVar1 >> 0x20))) &&
-              (pCVar5 = co_coroutines + (uVar1 & 0xffffffff), pCVar5 != (Coroutine *)0x0))
+      else if ((((uint)handle < 0x20) &&
+               (co_coroutines[handle & 0xffffffff].generation == (uint)(handle >> 0x20))) &&
+              (pCVar4 = co_coroutines + (handle & 0xffffffff), pCVar4 != (Coroutine *)0x0))
       goto LAB_143841d6d;
-      puVar7 = puVar7 + 2;
-      lVar4 = lVar4 + -1;
-    } while (lVar4 != 0);
+      puVar6 = puVar6 + 2;
+      lVar3 = lVar3 + -1;
+    } while (lVar3 != 0);
   }
-  lVar4 = (longlong)co_awaitCount;
-  memcpy(auStack_228,co_awaits,lVar4 * 8);
-  if (0 < lVar4) {
+  lVar3 = (longlong)co_awaitCount;
+  memcpy(auStack_228,co_awaits,lVar3 * 8);
+  if (0 < lVar3) {
     do {
-      Co_Resume(auStack_228[lVar6],1);
-      lVar6 = lVar6 + 1;
-    } while (lVar6 < lVar4);
+      Co_Resume(auStack_228[lVar5],1);
+      lVar5 = lVar5 + 1;
+    } while (lVar5 < lVar3);
   }
   return;
 }
@@ -297,22 +297,22 @@ LAB_143841d6d:
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl OnStartExchangeTransactionComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnStartExchangeTransactionComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
-  char *pcVar1;
+  char *context;
   
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     Com_Printf(0x19,"startExchangeTransaction complete\n");
-    Online_Commerce::StartProcessProduct(&Online_Commerce::s_instance,param_1->m_controllerIndex);
+    Online_Commerce::StartProcessProduct(&Online_Commerce::s_instance,pTask->m_controllerIndex);
     return;
   }
   Com_PrintWarning(0x19,"Error: startExchangeTransaction \n");
-  bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-  pcVar1 = va("%d");
+  bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
+  context = va("%d");
   Online_Commerce::ExchangeFailed
-            (&Online_Commerce::s_instance,param_1->m_controllerIndex,
-             COMMERCE_EXCHANGE_TRANSACTION_COMPLETE,pcVar1);
+            (&Online_Commerce::s_instance,pTask->m_controllerIndex,
+             COMMERCE_EXCHANGE_TRANSACTION_COMPLETE,context);
   return;
 }
 
@@ -321,7 +321,7 @@ void __cdecl OnStartExchangeTransactionComplete(GenericTask *param_1,eTaskManage
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Commerce::StartExchangeTransaction(Online_Commerce *this,int param_1)
+void __thiscall Online_Commerce::StartExchangeTransaction(Online_Commerce *this,int controllerIndex)
 
 {
   longlong *plVar1;
@@ -333,7 +333,7 @@ void __thiscall Online_Commerce::StartExchangeTransaction(Online_Commerce *this,
   DWMarketplace *this_01;
   bdReference<bdRemoteTask> bVar6;
   TaskManager *this_02;
-  char *pcVar7;
+  char *fmt;
   undefined8 *local_res8;
   TaskCreateResult local_70;
   undefined1 local_58 [40];
@@ -357,7 +357,7 @@ void __thiscall Online_Commerce::StartExchangeTransaction(Online_Commerce *this,
   (this->m_exchangeTransactionId).m_result = this->m_exchangeTransactionString;
   (this->m_exchangeTransactionId).m_length = 0x80;
   this_00 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetMarketPlace(this_00,param_1);
+  this_01 = DWServicesAccess::GetMarketPlace(this_00,controllerIndex);
   bVar6 = DWMarketplace::startExchangeTransaction(this_01,(bdStringResult *)&local_res8);
   if (bVar6.m_ptr != (bdRemoteTask *)(local_58 + 0x20)) {
     if ((bdRemoteTask *)local_58._32_8_ != (bdRemoteTask *)0x0) {
@@ -389,11 +389,11 @@ void __thiscall Online_Commerce::StartExchangeTransaction(Online_Commerce *this,
     }
   }
   if ((bdRemoteTask *)local_58._32_8_ == (bdRemoteTask *)0x0) {
-    ExchangeFailed(this,param_1,COMMERCE_EXCHANGE_TRANSACTION_COMPLETE,"call_failed");
-    pcVar7 = "startExchangeTransaction() - Call failed for controllerIndex %d!\n";
+    ExchangeFailed(this,controllerIndex,COMMERCE_EXCHANGE_TRANSACTION_COMPLETE,"call_failed");
+    fmt = "startExchangeTransaction() - Call failed for controllerIndex %d!\n";
   }
   else {
-    local_58._0_4_ = param_1;
+    local_58._0_4_ = controllerIndex;
     local_30 = OnStartExchangeTransactionComplete;
     this_02 = TaskManager::GetInstance();
     bVar5 = TaskManager::CreateTask(this_02,(TaskCreateRequest *)local_58,&local_70);
@@ -403,10 +403,10 @@ void __thiscall Online_Commerce::StartExchangeTransaction(Online_Commerce *this,
       ;
       goto LAB_142663d52;
     }
-    ExchangeFailed(this,param_1,COMMERCE_EXCHANGE_TRANSACTION_COMPLETE,"task_failed");
-    pcVar7 = "startExchangeTransaction() - CreateTask failed for controllerIndex %d!\n";
+    ExchangeFailed(this,controllerIndex,COMMERCE_EXCHANGE_TRANSACTION_COMPLETE,"task_failed");
+    fmt = "startExchangeTransaction() - CreateTask failed for controllerIndex %d!\n";
   }
-  Com_PrintError(0x19,pcVar7);
+  Com_PrintError(0x19,fmt);
 LAB_142663d52:
   local_30 = (_func___cdecl_void_GenericTask_ptr_eTaskManagerTaskState *)0x0;
   local_28 = (_func___cdecl_void_GenericTask_ptr *)0x0;
@@ -443,65 +443,65 @@ LAB_142663d52:
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl OnGetCurrencyComplete(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl OnGetCurrencyComplete(GenericTask *pTask,eTaskManagerTaskState taskState)
 
 {
   int iVar1;
-  lua_State *plVar2;
-  bool bVar3;
-  uint uVar4;
-  LocalClientNum_t LVar5;
-  bdMarketplaceCurrencyAmount *pbVar6;
+  lua_State *luaVM;
+  bool bVar2;
+  uint uVar3;
+  LocalClientNum_t localClient;
+  bdMarketplaceCurrencyAmount *pbVar4;
   Online_ErrorReporting *this;
-  char *pcVar7;
-  uint uVar8;
-  uchar *puVar9;
+  char *contextString;
+  uint uVar5;
+  uchar *puVar6;
   undefined1 local_50 [40];
   bdReferencable local_28;
   
-  if (param_2 == TASKSTATE_SUCCESS) {
-    bdRemoteTask::getNumResults((param_1->m_remoteDemonwareTask).m_ptr);
+  if (taskState == TASKSTATE_SUCCESS) {
+    bdRemoteTask::getNumResults((pTask->m_remoteDemonwareTask).m_ptr);
     Com_Printf(0x19,"Found %d Currencies\n");
-    iVar1 = param_1->m_controllerIndex;
-    uVar4 = bdGetPlayerBalancesResponse::getNumBalances
+    iVar1 = pTask->m_controllerIndex;
+    uVar3 = bdGetPlayerBalancesResponse::getNumBalances
                       (Online_Commerce::s_instance.m_playerCurrencyResponses + iVar1);
-    Online_Commerce::s_instance.m_playerBalancesFound[iVar1] = uVar4;
-    uVar8 = 0;
-    if (0 < (int)uVar4) {
-      puVar9 = &Online_Commerce::s_instance.m_playerBalances[iVar1][0].m_currencyId;
+    Online_Commerce::s_instance.m_playerBalancesFound[iVar1] = uVar3;
+    uVar5 = 0;
+    if (0 < (int)uVar3) {
+      puVar6 = &Online_Commerce::s_instance.m_playerBalances[iVar1][0].m_currencyId;
       do {
-        pbVar6 = bdGetPlayerBalancesResponse::getBalance
+        pbVar4 = bdGetPlayerBalancesResponse::getBalance
                            (Online_Commerce::s_instance.m_playerCurrencyResponses + iVar1,
-                            (bdMarketplaceCurrencyAmount *)local_50,uVar8);
+                            (bdMarketplaceCurrencyAmount *)local_50,uVar5);
         bdReferencable::operator=
                   ((bdReferencable *)
-                   (puVar9 + (longlong)*(int *)(*(longlong *)(puVar9 + -8) + 4) + -8),
+                   (puVar6 + (longlong)*(int *)(*(longlong *)(puVar6 + -8) + 4) + -8),
                    (bdReferencable *)
-                   (&pbVar6->field_0x8 + *(int *)(*(longlong *)&pbVar6->field_0x8 + 4)));
-        *puVar9 = pbVar6->m_currencyId;
-        *(long64 *)(puVar9 + 8) = pbVar6->m_amount;
-        *(ushort *)(puVar9 + 0x10) = pbVar6->m_collisionField;
+                   (&pbVar4->field_0x8 + *(int *)(*(longlong *)&pbVar4->field_0x8 + 4)));
+        *puVar6 = pbVar4->m_currencyId;
+        *(long64 *)(puVar6 + 8) = pbVar4->m_amount;
+        *(ushort *)(puVar6 + 0x10) = pbVar4->m_collisionField;
         bdStructBufferSerializable::~bdStructBufferSerializable
                   ((bdStructBufferSerializable *)(local_50 + 0x10));
         bdReferencable::~bdReferencable(&local_28);
-        uVar8 = uVar8 + 1;
-        puVar9 = puVar9 + 0x38;
-      } while ((int)uVar8 < Online_Commerce::s_instance.m_playerBalancesFound[iVar1]);
+        uVar5 = uVar5 + 1;
+        puVar6 = puVar6 + 0x38;
+      } while ((int)uVar5 < Online_Commerce::s_instance.m_playerBalancesFound[iVar1]);
     }
     (**(code **)(Online_Commerce::s_instance._padding_ + 0x78))
-              (&Online_Commerce::s_instance,param_1->m_controllerIndex);
-    plVar2 = LUI_luaVM;
-    LVar5 = CL_Mgr_GetClientFromController(param_1->m_controllerIndex);
-    bVar3 = LUI_BeginEvent(LVar5,"update_currency",plVar2);
-    if (bVar3) {
+              (&Online_Commerce::s_instance,pTask->m_controllerIndex);
+    luaVM = LUI_luaVM;
+    localClient = CL_Mgr_GetClientFromController(pTask->m_controllerIndex);
+    bVar2 = LUI_BeginEvent(localClient,"update_currency",luaVM);
+    if (bVar2) {
       LUI_EndEvent(LUI_luaVM);
     }
   }
   else {
     this = Online_ErrorReporting::GetInstancePtr();
-    bdRemoteTask::getErrorCode((param_1->m_remoteDemonwareTask).m_ptr);
-    pcVar7 = va("%d");
-    Online_ErrorReporting::ReportError(this,COMMERCE_GET_CURRENCY_COMPLETE,pcVar7);
+    bdRemoteTask::getErrorCode((pTask->m_remoteDemonwareTask).m_ptr);
+    contextString = va("%d");
+    Online_ErrorReporting::ReportError(this,COMMERCE_GET_CURRENCY_COMPLETE,contextString);
     Com_PrintWarning(0x19,"Error: Found 0 Currencies\n");
   }
   return;
@@ -512,7 +512,7 @@ void __cdecl OnGetCurrencyComplete(GenericTask *param_1,eTaskManagerTaskState pa
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __thiscall Online_Commerce::GetCurrency(Online_Commerce *this,int param_1)
+void __thiscall Online_Commerce::GetCurrency(Online_Commerce *this,int controllerIndex)
 
 {
   longlong *plVar1;
@@ -545,10 +545,11 @@ void __thiscall Online_Commerce::GetCurrency(Online_Commerce *this,int param_1)
   local_70.m_localTaskId = 0;
   local_70.m_task = (GenericTask *)0x0;
   this_00 = DWServicesAccess::GetInstance();
-  this_01 = DWServicesAccess::GetMarketPlace(this_00,param_1);
+  this_01 = DWServicesAccess::GetMarketPlace(this_00,controllerIndex);
   bVar6 = DWMarketplace::getBalance
                     (this_01,(bdGetPlayerBalancesRequest *)&local_res8,
-                     (bdGetPlayerBalancesResponse *)(this->m_playerCurrencyRequests + param_1));
+                     (bdGetPlayerBalancesResponse *)
+                     (this->m_playerCurrencyRequests + controllerIndex));
   if (bVar6.m_ptr != (bdRemoteTask *)(local_58 + 0x20)) {
     if ((bdRemoteTask *)local_58._32_8_ != (bdRemoteTask *)0x0) {
       LOCK();
@@ -579,7 +580,7 @@ void __thiscall Online_Commerce::GetCurrency(Online_Commerce *this,int param_1)
     }
   }
   if ((bdRemoteTask *)local_58._32_8_ != (bdRemoteTask *)0x0) {
-    local_58._0_4_ = param_1;
+    local_58._0_4_ = controllerIndex;
     local_30 = OnGetCurrencyComplete;
     this_02 = TaskManager::GetInstance();
     bVar5 = TaskManager::CreateTask(this_02,(TaskCreateRequest *)local_58,&local_70);
@@ -622,7 +623,7 @@ void __thiscall Online_Commerce::GetCurrency(Online_Commerce *this,int param_1)
 
 void __thiscall
 Online_Commerce::UpdateCurrency
-          (Online_Commerce *this,int param_1,int param_2,long64 param_3,bool param_4)
+          (Online_Commerce *this,int controllerIndex,int currencyID,long64 amount,bool set)
 
 {
   byte bVar1;
@@ -634,22 +635,22 @@ Online_Commerce::UpdateCurrency
   bdReferencable local_28;
   
   iVar5 = 0;
-  iVar2 = this->m_playerBalancesFound[param_1];
+  iVar2 = this->m_playerBalancesFound[controllerIndex];
   if (0 < iVar2) {
     do {
-      pbVar3 = this->m_playerBalances[param_1] + iVar5;
+      pbVar3 = this->m_playerBalances[controllerIndex] + iVar5;
       bVar1 = bdMarketplaceCurrencyAmount::getCurrencyID(pbVar3);
-      if ((uint)bVar1 == param_2) {
-        if (!param_4) {
+      if ((uint)bVar1 == currencyID) {
+        if (!set) {
           lVar4 = bdMarketplaceCurrencyAmount::getAmount(pbVar3);
-          bdMarketplaceCurrencyAmount::setAmount(pbVar3,param_3 + lVar4);
+          bdMarketplaceCurrencyAmount::setAmount(pbVar3,amount + lVar4);
           return;
         }
-        bdMarketplaceCurrencyAmount::setAmount(pbVar3,param_3);
+        bdMarketplaceCurrencyAmount::setAmount(pbVar3,amount);
         return;
       }
       iVar5 = iVar5 + 1;
-      iVar2 = this->m_playerBalancesFound[param_1];
+      iVar2 = this->m_playerBalancesFound[controllerIndex];
     } while (iVar5 < iVar2);
   }
   if (0x13 < iVar2) {
@@ -659,21 +660,21 @@ Online_Commerce::UpdateCurrency
                       );
   }
   pbVar3 = bdMarketplaceCurrencyAmount::bdMarketplaceCurrencyAmount
-                     ((bdMarketplaceCurrencyAmount *)local_50,(uchar)param_2,param_3,0);
-  iVar2 = this->m_playerBalancesFound[param_1];
+                     ((bdMarketplaceCurrencyAmount *)local_50,(uchar)currencyID,amount,0);
+  iVar2 = this->m_playerBalancesFound[controllerIndex];
   bdReferencable::operator=
             ((bdReferencable *)
-             (&this->m_playerBalances[param_1][iVar2].field_0x8 +
-             *(int *)(*(longlong *)&this->m_playerBalances[param_1][iVar2].field_0x8 + 4)),
+             (&this->m_playerBalances[controllerIndex][iVar2].field_0x8 +
+             *(int *)(*(longlong *)&this->m_playerBalances[controllerIndex][iVar2].field_0x8 + 4)),
              (bdReferencable *)(&pbVar3->field_0x8 + *(int *)(*(longlong *)&pbVar3->field_0x8 + 4)))
   ;
-  this->m_playerBalances[param_1][iVar2].m_currencyId = pbVar3->m_currencyId;
-  this->m_playerBalances[param_1][iVar2].m_amount = pbVar3->m_amount;
-  this->m_playerBalances[param_1][iVar2].m_collisionField = pbVar3->m_collisionField;
+  this->m_playerBalances[controllerIndex][iVar2].m_currencyId = pbVar3->m_currencyId;
+  this->m_playerBalances[controllerIndex][iVar2].m_amount = pbVar3->m_amount;
+  this->m_playerBalances[controllerIndex][iVar2].m_collisionField = pbVar3->m_collisionField;
   bdStructBufferSerializable::~bdStructBufferSerializable
             ((bdStructBufferSerializable *)(local_50 + 0x10));
   bdReferencable::~bdReferencable(&local_28);
-  this->m_playerBalancesFound[param_1] = this->m_playerBalancesFound[param_1] + 1;
+  this->m_playerBalancesFound[controllerIndex] = this->m_playerBalancesFound[controllerIndex] + 1;
   return;
 }
 
@@ -682,15 +683,16 @@ Online_Commerce::UpdateCurrency
 // global s_instance 1484e6fe4 HighGlobal INVENTORY_STATE (4)
 
 void __thiscall
-Online_Commerce::OnSignedIn(Online_Commerce *this,int param_1,GenericSignInState param_2)
+Online_Commerce::OnSignedIn
+          (Online_Commerce *this,int controllerIndex,GenericSignInState signinState)
 
 {
-  if (param_2 == SignedInToDemonWare) {
+  if (signinState == SignedInToDemonWare) {
     s_instance.m_inventoryState = INVENTORY_STATE_CONSUMABLE;
-    s_instance.m_storeEntitlements[param_1].numItems = 0;
-    s_instance.m_storeEntitlements[param_1].taskState = ENTITLEMENT_STATE_IDLE;
-    s_instance.m_storeEntitlements[param_1].fromSignIn = true;
-    GetEntitlements(&s_instance,param_1);
+    s_instance.m_storeEntitlements[controllerIndex].numItems = 0;
+    s_instance.m_storeEntitlements[controllerIndex].taskState = ENTITLEMENT_STATE_IDLE;
+    s_instance.m_storeEntitlements[controllerIndex].fromSignIn = true;
+    GetEntitlements(&s_instance,controllerIndex);
     return;
   }
   return;
@@ -700,7 +702,8 @@ Online_Commerce::OnSignedIn(Online_Commerce *this,int param_1,GenericSignInState
 // 142662930  OnSignedOut  (online/online_commerce.cpp:295)
 
 void __thiscall
-Online_Commerce::OnSignedOut(Online_Commerce *this,int param_1,GenericSignOutState param_2)
+Online_Commerce::OnSignedOut
+          (Online_Commerce *this,int controllerIndex,GenericSignOutState signOutState)
 
 {
   return;
@@ -709,7 +712,7 @@ Online_Commerce::OnSignedOut(Online_Commerce *this,int param_1,GenericSignOutSta
 
 // 142662940  OnDisconnect  (online/online_commerce.cpp:301)
 
-void __thiscall Online_Commerce::OnDisconnect(Online_Commerce *this,ONLINE_DISCONNECT param_1)
+void __thiscall Online_Commerce::OnDisconnect(Online_Commerce *this,ONLINE_DISCONNECT reason)
 
 {
   return;
@@ -718,7 +721,8 @@ void __thiscall Online_Commerce::OnDisconnect(Online_Commerce *this,ONLINE_DISCO
 
 // 1426633B0  GetCurrencyAmount  (online/online_commerce.cpp:307)
 
-long64 __thiscall Online_Commerce::GetCurrencyAmount(Online_Commerce *this,int param_1,int param_2)
+long64 __thiscall
+Online_Commerce::GetCurrencyAmount(Online_Commerce *this,int controllerIndex,int currencyid)
 
 {
   bdMarketplaceCurrencyAmount *this_00;
@@ -727,16 +731,16 @@ long64 __thiscall Online_Commerce::GetCurrencyAmount(Online_Commerce *this,int p
   int iVar3;
   
   iVar3 = 0;
-  if (0 < this->m_playerBalancesFound[param_1]) {
+  if (0 < this->m_playerBalancesFound[controllerIndex]) {
     do {
-      this_00 = this->m_playerBalances[param_1] + iVar3;
+      this_00 = this->m_playerBalances[controllerIndex] + iVar3;
       bVar1 = bdMarketplaceCurrencyAmount::getCurrencyID(this_00);
-      if ((uint)bVar1 == param_2) {
+      if ((uint)bVar1 == currencyid) {
         lVar2 = bdMarketplaceCurrencyAmount::getAmount(this_00);
         return lVar2;
       }
       iVar3 = iVar3 + 1;
-    } while (iVar3 < this->m_playerBalancesFound[param_1]);
+    } while (iVar3 < this->m_playerBalancesFound[controllerIndex]);
   }
   return 0;
 }
@@ -745,23 +749,23 @@ long64 __thiscall Online_Commerce::GetCurrencyAmount(Online_Commerce *this,int p
 // 142663B30  ResetStoreEntitlements  (online/online_commerce.cpp:321)
 
 void __thiscall
-Online_Commerce::ResetStoreEntitlements(Online_Commerce *this,int param_1,bool param_2)
+Online_Commerce::ResetStoreEntitlements(Online_Commerce *this,int controllerIndex,bool fromSignin)
 
 {
   this->m_inventoryState = INVENTORY_STATE_CONSUMABLE;
-  this->m_storeEntitlements[param_1].numItems = 0;
-  this->m_storeEntitlements[param_1].taskState = ENTITLEMENT_STATE_IDLE;
-  this->m_storeEntitlements[param_1].fromSignIn = param_2;
+  this->m_storeEntitlements[controllerIndex].numItems = 0;
+  this->m_storeEntitlements[controllerIndex].taskState = ENTITLEMENT_STATE_IDLE;
+  this->m_storeEntitlements[controllerIndex].fromSignIn = fromSignin;
   return;
 }
 
 
 // 142662C00  Core_strcpy<33>  (<external>/workspace/iw8/shared/codware/core/core_string.h:324)
 
-void __cdecl Core_strcpy<33>(char (*param_1) [33],char *param_2)
+void __cdecl Core_strcpy<33>(char (*dest) [33],char *src)
 
 {
-  Core_strcpy(*param_1,0x21,param_2);
+  Core_strcpy(*dest,0x21,src);
   return;
 }
 
@@ -770,10 +774,10 @@ void __cdecl Core_strcpy<33>(char (*param_1) [33],char *param_2)
 
 void __thiscall
 Online_Commerce::SetEntitlementTaskState
-          (Online_Commerce *this,int param_1,ENTITLEMENT_STATE param_2)
+          (Online_Commerce *this,int controllerIndex,ENTITLEMENT_STATE state)
 
 {
-  this->m_storeEntitlements[param_1].taskState = param_2;
+  this->m_storeEntitlements[controllerIndex].taskState = state;
   return;
 }
 
@@ -782,10 +786,10 @@ Online_Commerce::SetEntitlementTaskState
 
 void __thiscall
 Online_Commerce::SetPaidEntitlementTaskState
-          (Online_Commerce *this,int param_1,ENTITLEMENT_STATE param_2)
+          (Online_Commerce *this,int controllerIndex,ENTITLEMENT_STATE state)
 
 {
-  this->m_paidEntitlementTaskState[param_1] = param_2;
+  this->m_paidEntitlementTaskState[controllerIndex] = state;
   return;
 }
 
@@ -793,76 +797,78 @@ Online_Commerce::SetPaidEntitlementTaskState
 // 1426636B0  GetPaidEntitlementTaskState  (online/online_commerce.cpp:442)
 
 ENTITLEMENT_STATE __thiscall
-Online_Commerce::GetPaidEntitlementTaskState(Online_Commerce *this,int param_1)
+Online_Commerce::GetPaidEntitlementTaskState(Online_Commerce *this,int controllerIndex)
 
 {
-  return this->m_paidEntitlementTaskState[param_1];
+  return this->m_paidEntitlementTaskState[controllerIndex];
 }
 
 
 // 142663B90  SetHavePaidEntitlement  (online/online_commerce.cpp:448)
 
 void __thiscall
-Online_Commerce::SetHavePaidEntitlement(Online_Commerce *this,int param_1,bool param_2)
+Online_Commerce::SetHavePaidEntitlement
+          (Online_Commerce *this,int controllerIndex,bool havePaidEntitlement)
 
 {
-  this->m_havePaidEntitlement[param_1] = param_2;
+  this->m_havePaidEntitlement[controllerIndex] = havePaidEntitlement;
   return;
 }
 
 
 // 142663880  HavePaidEntitlement  (online/online_commerce.cpp:454)
 
-bool __thiscall Online_Commerce::HavePaidEntitlement(Online_Commerce *this,int param_1)
+bool __thiscall Online_Commerce::HavePaidEntitlement(Online_Commerce *this,int controllerIndex)
 
 {
-  return this->m_havePaidEntitlement[param_1];
+  return this->m_havePaidEntitlement[controllerIndex];
 }
 
 
 // 142663110  ExchangeItemsError  (online/online_commerce.cpp:460)
 
-void __thiscall Online_Commerce::ExchangeItemsError(Online_Commerce *this,int param_1)
+void __thiscall Online_Commerce::ExchangeItemsError(Online_Commerce *this,int controllerIndex)
 
 {
-  if (this->m_storeEntitlements[param_1].fromSignIn != false) {
-    this->m_signInExchangeState[param_1] = 3;
-    this->m_storeEntitlements[param_1].fromSignIn = false;
+  if (this->m_storeEntitlements[controllerIndex].fromSignIn != false) {
+    this->m_signInExchangeState[controllerIndex] = 3;
+    this->m_storeEntitlements[controllerIndex].fromSignIn = false;
   }
-  this->m_storeEntitlements[param_1].taskState = ENTITLEMENT_STATE_COMPLETE;
-  GetCurrency(this,param_1);
+  this->m_storeEntitlements[controllerIndex].taskState = ENTITLEMENT_STATE_COMPLETE;
+  GetCurrency(this,controllerIndex);
   return;
 }
 
 
 // 142663610  GetNumStoreEntitlements  (online/online_commerce.cpp:473)
 
-int __thiscall Online_Commerce::GetNumStoreEntitlements(Online_Commerce *this,int param_1)
+int __thiscall Online_Commerce::GetNumStoreEntitlements(Online_Commerce *this,int controllerIndex)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_commerce.cpp",0x1da,
                        ASSERT_TYPE_ASSERT,"(controllerIndex >= 0 && controllerIndex < 8)","%s");
   }
-  return this->m_storeEntitlements[param_1].numItems;
+  return this->m_storeEntitlements[controllerIndex].numItems;
 }
 
 
 // 142663520  GetDurableStoreEntitlementIdByIndex  (online/online_commerce.cpp:487)
 
 int __thiscall
-Online_Commerce::GetDurableStoreEntitlementIdByIndex(Online_Commerce *this,int param_1,int param_2)
+Online_Commerce::GetDurableStoreEntitlementIdByIndex
+          (Online_Commerce *this,int controllerIndex,int index)
 
 {
-  if (7 < (uint)param_1) {
+  if (7 < (uint)controllerIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_commerce.cpp",0x1ea,
                        ASSERT_TYPE_ASSERT,"(controllerIndex >= 0 && controllerIndex < 8)","%s");
   }
-  if ((param_2 < 0x3c) && (this->m_storeEntitlements[param_1].entitlement[param_2].consumable == 0))
-  {
-    return this->m_storeEntitlements[param_1].entitlement[param_2].itemId;
+  if ((index < 0x3c) &&
+     (this->m_storeEntitlements[controllerIndex].entitlement[index].consumable == 0)) {
+    return this->m_storeEntitlements[controllerIndex].entitlement[index].itemId;
   }
   return -1;
 }
@@ -874,7 +880,7 @@ Online_Commerce::GetDurableStoreEntitlementIdByIndex(Online_Commerce *this,int p
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 int __thiscall
-Online_Commerce::GetDurableStoreEntitlementIdByBnetLicense(Online_Commerce *this,int param_1)
+Online_Commerce::GetDurableStoreEntitlementIdByBnetLicense(Online_Commerce *this,int license)
 
 {
   int iVar1;
@@ -898,7 +904,8 @@ Online_Commerce::GetDurableStoreEntitlementIdByBnetLicense(Online_Commerce *this
 
 // 1426637E0  HasStoreEntitlement  (online/online_commerce.cpp:521)
 
-int __thiscall Online_Commerce::HasStoreEntitlement(Online_Commerce *this,int param_1,int param_2)
+int __thiscall
+Online_Commerce::HasStoreEntitlement(Online_Commerce *this,int controllerIndex,int id)
 
 {
   StoreEntitlement *pSVar1;
@@ -907,13 +914,13 @@ int __thiscall Online_Commerce::HasStoreEntitlement(Online_Commerce *this,int pa
   longlong lVar4;
   
   uVar2 = 0;
-  lVar4 = (longlong)this->m_storeEntitlements[param_1].numItems;
+  lVar4 = (longlong)this->m_storeEntitlements[controllerIndex].numItems;
   if (0 < lVar4) {
-    pSVar1 = this->m_storeEntitlements[param_1].entitlement;
+    pSVar1 = this->m_storeEntitlements[controllerIndex].entitlement;
     uVar3 = uVar2;
     do {
-      if (pSVar1->itemId == param_2) {
-        return this->m_storeEntitlements[param_1].entitlement[(int)uVar3].itemAmount;
+      if (pSVar1->itemId == id) {
+        return this->m_storeEntitlements[controllerIndex].entitlement[(int)uVar3].itemAmount;
       }
       uVar3 = (ulonglong)((int)uVar3 + 1);
       uVar2 = uVar2 + 1;
@@ -928,7 +935,7 @@ int __thiscall Online_Commerce::HasStoreEntitlement(Online_Commerce *this,int pa
 
 void __thiscall
 Online_Commerce::AddStoreEntitlements
-          (Online_Commerce *this,int param_1,char *param_2,int param_3,bool param_4)
+          (Online_Commerce *this,int controllerIndex,char *id,int count,bool consumable)
 
 {
   int *piVar1;
@@ -937,22 +944,22 @@ Online_Commerce::AddStoreEntitlements
   char *_Str;
   StringTable *local_res8;
   
-  if (0x3b < this->m_storeEntitlements[param_1].numItems) {
+  if (0x3b < this->m_storeEntitlements[controllerIndex].numItems) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_commerce.cpp",0x21a,
                        ASSERT_TYPE_ASSERT,"(m_storeEntitlements[controllerIndex].numItems < 60)",
                        "%s");
   }
   StringTable_GetAsset("loot/dlc_ids.csv",&local_res8);
-  _Str = StringTable_Lookup(local_res8,4,param_2,0);
+  _Str = StringTable_Lookup(local_res8,4,id,0);
   if ((_Str != (char *)0x0) && (*_Str != '\0')) {
-    iVar2 = this->m_storeEntitlements[param_1].numItems;
+    iVar2 = this->m_storeEntitlements[controllerIndex].numItems;
     iVar3 = atoi(_Str);
-    this->m_storeEntitlements[param_1].entitlement[iVar2].itemId = iVar3;
-    this->m_storeEntitlements[param_1].entitlement[iVar2].itemAmount = param_3;
-    this->m_storeEntitlements[param_1].entitlement[iVar2].consumable = (uint)param_4;
-    Core_strcpy(this->m_storeEntitlements[param_1].entitlement[iVar2].productLabel,0x21,param_2);
-    piVar1 = &this->m_storeEntitlements[param_1].numItems;
+    this->m_storeEntitlements[controllerIndex].entitlement[iVar2].itemId = iVar3;
+    this->m_storeEntitlements[controllerIndex].entitlement[iVar2].itemAmount = count;
+    this->m_storeEntitlements[controllerIndex].entitlement[iVar2].consumable = (uint)consumable;
+    Core_strcpy(this->m_storeEntitlements[controllerIndex].entitlement[iVar2].productLabel,0x21,id);
+    piVar1 = &this->m_storeEntitlements[controllerIndex].numItems;
     *piVar1 = *piVar1 + 1;
   }
   return;
@@ -965,17 +972,18 @@ Online_Commerce::AddStoreEntitlements
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __thiscall
-Online_Commerce::UpdateInventory(Online_Commerce *this,int param_1,char *param_2,int param_3)
+Online_Commerce::UpdateInventory
+          (Online_Commerce *this,int controllerIndex,char *commerce_item_id,int column)
 
 {
   lua_State *plVar1;
   bool bVar2;
   int iVar3;
-  LocalClientNum_t LVar4;
-  int iVar5;
-  uint uVar6;
-  char *pcVar7;
-  Online_Loot *pOVar8;
+  LocalClientNum_t localClient;
+  int id;
+  uint uVar4;
+  char *pcVar5;
+  Online_Loot *pOVar6;
   StringTable *local_28 [2];
   
   StringTable_GetAsset("loot/dlc_ids.csv",local_28);
@@ -984,41 +992,41 @@ Online_Commerce::UpdateInventory(Online_Commerce *this,int param_1,char *param_2
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\online\\online_commerce.cpp",0x232,
                        ASSERT_TYPE_ASSERT,"(dlcTable)","%s");
   }
-  pcVar7 = StringTable_Lookup(local_28[0],param_3,param_2,0);
-  pOVar8 = Online_Loot::GetInstance();
-  iVar3 = atoi(pcVar7);
-  Online_Loot::UpdateItemInInventory(pOVar8,param_1,iVar3 + 1000,1,false);
+  pcVar5 = StringTable_Lookup(local_28[0],column,commerce_item_id,0);
+  pOVar6 = Online_Loot::GetInstance();
+  iVar3 = atoi(pcVar5);
+  Online_Loot::UpdateItemInInventory(pOVar6,controllerIndex,iVar3 + 1000,1,false);
   plVar1 = LUI_luaVM;
-  LVar4 = CL_Mgr_GetClientFromController(param_1);
-  bVar2 = LUI_BeginEvent(LVar4,"exchanged_item",plVar1);
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar2 = LUI_BeginEvent(localClient,"exchanged_item",plVar1);
   plVar1 = LUI_luaVM;
   if (bVar2) {
-    iVar3 = atoi(pcVar7);
+    iVar3 = atoi(pcVar5);
     LUI_SetTableInt("exchangeID",(longlong)iVar3,plVar1);
     LUI_EndEvent(LUI_luaVM);
   }
   iVar3 = 0xc;
   while( true ) {
-    pcVar7 = StringTable_Lookup(local_28[0],param_3,param_2,iVar3);
-    if ((pcVar7 == (char *)0x0) || (*pcVar7 == '\0')) break;
-    iVar5 = atoi(pcVar7);
-    pOVar8 = Online_Loot::GetInstance();
-    if (iVar5 - 400000U < 9999) {
+    pcVar5 = StringTable_Lookup(local_28[0],column,commerce_item_id,iVar3);
+    if ((pcVar5 == (char *)0x0) || (*pcVar5 == '\0')) break;
+    id = atoi(pcVar5);
+    pOVar6 = Online_Loot::GetInstance();
+    if (id - 400000U < 9999) {
       Online_Loot::UpdateInventoryFromBundle
-                (pOVar8,param_1,iVar5,"loot/bundle_ids.csv",0xd,0xe,true,1);
+                (pOVar6,controllerIndex,id,"loot/bundle_ids.csv",0xd,0xe,true,1);
       iVar3 = iVar3 + 1;
     }
     else {
-      uVar6 = atoi(pcVar7);
-      uVar6 = Online_Loot::GetItemQuantity(pOVar8,param_1,uVar6);
-      if (uVar6 == 0) {
-        pOVar8 = Online_Loot::GetInstance();
-        uVar6 = atoi(pcVar7);
-        Online_Loot::AddToLastLootDrops(pOVar8,param_1,uVar6);
+      uVar4 = atoi(pcVar5);
+      uVar4 = Online_Loot::GetItemQuantity(pOVar6,controllerIndex,uVar4);
+      if (uVar4 == 0) {
+        pOVar6 = Online_Loot::GetInstance();
+        uVar4 = atoi(pcVar5);
+        Online_Loot::AddToLastLootDrops(pOVar6,controllerIndex,uVar4);
       }
-      pOVar8 = Online_Loot::GetInstance();
-      uVar6 = atoi(pcVar7);
-      Online_Loot::UpdateItemInInventory(pOVar8,param_1,uVar6,1,false);
+      pOVar6 = Online_Loot::GetInstance();
+      uVar4 = atoi(pcVar5);
+      Online_Loot::UpdateItemInInventory(pOVar6,controllerIndex,uVar4,1,false);
       iVar3 = iVar3 + 1;
     }
   }
@@ -1034,30 +1042,31 @@ Online_Commerce::UpdateInventory(Online_Commerce *this,int param_1,char *param_2
 
 void __thiscall
 Online_Commerce::ExchangeFailed
-          (Online_Commerce *this,int param_1,Online_Error_CAT_COMMERCE_t param_2,char *param_3)
+          (Online_Commerce *this,int controllerIndex,Online_Error_CAT_COMMERCE_t error_code,
+          char *context)
 
 {
-  lua_State *plVar1;
-  bool bVar2;
-  LocalClientNum_t LVar3;
+  lua_State *luaVM;
+  bool bVar1;
+  LocalClientNum_t localClient;
   
   Com_PrintError(0x19,"Exchange Failed %zu %s\n");
-  OnlineErrorManager::SetLastRecordedErrorCode(&g_onlineMgr.m_errorManager,param_2,param_3);
-  plVar1 = LUI_luaVM;
-  LVar3 = CL_Mgr_GetClientFromController(param_1);
-  bVar2 = LUI_BeginEvent(LVar3,"exchanged_item_failed",plVar1);
-  if (bVar2) {
-    LUI_SetTableBool("fromSignIn",this->m_storeEntitlements[param_1].fromSignIn,LUI_luaVM);
+  OnlineErrorManager::SetLastRecordedErrorCode(&g_onlineMgr.m_errorManager,error_code,context);
+  luaVM = LUI_luaVM;
+  localClient = CL_Mgr_GetClientFromController(controllerIndex);
+  bVar1 = LUI_BeginEvent(localClient,"exchanged_item_failed",luaVM);
+  if (bVar1) {
+    LUI_SetTableBool("fromSignIn",this->m_storeEntitlements[controllerIndex].fromSignIn,LUI_luaVM);
     LUI_EndEvent(LUI_luaVM);
   }
-  if (this->m_storeEntitlements[param_1].taskState == ENTITLEMENT_STATE_EXCHANGING) {
+  if (this->m_storeEntitlements[controllerIndex].taskState == ENTITLEMENT_STATE_EXCHANGING) {
     Com_PrintError(0x19,"Exchanging Items Failed\n");
-    if (this->m_storeEntitlements[param_1].fromSignIn != false) {
-      this->m_signInExchangeState[param_1] = 3;
-      this->m_storeEntitlements[param_1].fromSignIn = false;
+    if (this->m_storeEntitlements[controllerIndex].fromSignIn != false) {
+      this->m_signInExchangeState[controllerIndex] = 3;
+      this->m_storeEntitlements[controllerIndex].fromSignIn = false;
     }
-    this->m_storeEntitlements[param_1].taskState = ENTITLEMENT_STATE_COMPLETE;
-    GetCurrency(this,param_1);
+    this->m_storeEntitlements[controllerIndex].taskState = ENTITLEMENT_STATE_COMPLETE;
+    GetCurrency(this,controllerIndex);
   }
   return;
 }
@@ -1065,7 +1074,8 @@ Online_Commerce::ExchangeFailed
 
 // 1426636C0  HandleGetCurrencyComplete  (online/online_commerce.cpp:701)
 
-void __thiscall Online_Commerce::HandleGetCurrencyComplete(Online_Commerce *this,int param_1)
+void __thiscall
+Online_Commerce::HandleGetCurrencyComplete(Online_Commerce *this,int controllerIndex)
 
 {
   uint uVar1;
@@ -1075,14 +1085,15 @@ void __thiscall Online_Commerce::HandleGetCurrencyComplete(Online_Commerce *this
   undefined1 local_40 [40];
   bdReferencable local_18;
   
-  uVar1 = bdGetPlayerBalancesResponse::getNumBalances(this->m_playerCurrencyResponses + param_1);
-  this->m_playerBalancesFound[param_1] = uVar1;
+  uVar1 = bdGetPlayerBalancesResponse::getNumBalances
+                    (this->m_playerCurrencyResponses + controllerIndex);
+  this->m_playerBalancesFound[controllerIndex] = uVar1;
   uVar4 = 0;
   if (0 < (int)uVar1) {
-    puVar3 = &this->m_playerBalances[param_1][0].m_currencyId;
+    puVar3 = &this->m_playerBalances[controllerIndex][0].m_currencyId;
     do {
       pbVar2 = bdGetPlayerBalancesResponse::getBalance
-                         (this->m_playerCurrencyResponses + param_1,
+                         (this->m_playerCurrencyResponses + controllerIndex,
                           (bdMarketplaceCurrencyAmount *)local_40,uVar4);
       bdReferencable::operator=
                 ((bdReferencable *)
@@ -1097,7 +1108,7 @@ void __thiscall Online_Commerce::HandleGetCurrencyComplete(Online_Commerce *this
       bdReferencable::~bdReferencable(&local_18);
       uVar4 = uVar4 + 1;
       puVar3 = puVar3 + 0x38;
-    } while ((int)uVar4 < this->m_playerBalancesFound[param_1]);
+    } while ((int)uVar4 < this->m_playerBalancesFound[controllerIndex]);
   }
   return;
 }
@@ -1105,56 +1116,56 @@ void __thiscall Online_Commerce::HandleGetCurrencyComplete(Online_Commerce *this
 
 // 142661F90  LUI_CoD_LuaCall_GetCurrency  (online/online_commerce.cpp:721)
 
-int __cdecl LUI_CoD_LuaCall_GetCurrency(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetCurrency(lua_State *luaVM)
 
 {
   byte bVar1;
   int iVar2;
-  ulonglong uVar3;
-  int iVar4;
-  double dVar6;
-  ulonglong uVar5;
+  ulonglong val;
+  int iVar3;
+  double dVar5;
+  ulonglong uVar4;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Commerce.GetCurrency( <controller><id> )\n");
+    luaL_error(luaVM,"USAGE: Commerce.GetCurrency( <controller><id> )\n");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Commerce.GetCurrency( <controller><id> )\n");
+    luaL_error(luaVM,"USAGE: Commerce.GetCurrency( <controller><id> )\n");
   }
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Commerce.GetCurrency( <controller><id> )\n");
+    luaL_error(luaVM,"USAGE: Commerce.GetCurrency( <controller><id> )\n");
   }
-  dVar6 = lua_tonumber(param_1,1);
-  iVar2 = (int)dVar6;
-  dVar6 = lua_tonumber(param_1,2);
-  uVar3 = 0;
-  uVar5 = uVar3;
+  dVar5 = lua_tonumber(luaVM,1);
+  iVar2 = (int)dVar5;
+  dVar5 = lua_tonumber(luaVM,2);
+  val = 0;
+  uVar4 = val;
   if (0 < Online_Commerce::s_instance.m_playerBalancesFound[iVar2]) {
     do {
-      iVar4 = (int)uVar5;
+      iVar3 = (int)uVar4;
       bVar1 = bdMarketplaceCurrencyAmount::getCurrencyID
-                        (Online_Commerce::s_instance.m_playerBalances[iVar2] + iVar4);
-      if ((uint)bVar1 == (int)dVar6) {
-        uVar3 = bdMarketplaceCurrencyAmount::getAmount
-                          (Online_Commerce::s_instance.m_playerBalances[iVar2] + iVar4);
+                        (Online_Commerce::s_instance.m_playerBalances[iVar2] + iVar3);
+      if ((uint)bVar1 == (int)dVar5) {
+        val = bdMarketplaceCurrencyAmount::getAmount
+                        (Online_Commerce::s_instance.m_playerBalances[iVar2] + iVar3);
         break;
       }
-      uVar5 = (ulonglong)(iVar4 + 1U);
-    } while ((int)(iVar4 + 1U) < Online_Commerce::s_instance.m_playerBalancesFound[iVar2]);
+      uVar4 = (ulonglong)(iVar3 + 1U);
+    } while ((int)(iVar3 + 1U) < Online_Commerce::s_instance.m_playerBalancesFound[iVar2]);
   }
-  iVar2 = truncate_cast<int,__int64>(uVar3);
-  lua_pushinteger(param_1,(longlong)iVar2);
-  iVar2 = lua_gettop(param_1);
+  iVar2 = truncate_cast<int,__int64>(val);
+  lua_pushinteger(luaVM,(longlong)iVar2);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1165,17 +1176,17 @@ int __cdecl LUI_CoD_LuaCall_GetCurrency(lua_State *param_1)
 // 142662170  LUI_CoD_LuaCall_HasError  (online/online_commerce.cpp:749)
 // global s_instance 1484e1560 HighGlobal bool (1)
 
-int __cdecl LUI_CoD_LuaCall_HasError(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_HasError(lua_State *luaVM)
 
 {
   int iVar1;
   
-  lua_pushboolean(param_1,(uint)Online_Commerce::s_instance.m_hasError);
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)Online_Commerce::s_instance.m_hasError);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1186,17 +1197,17 @@ int __cdecl LUI_CoD_LuaCall_HasError(lua_State *param_1)
 // 1426621D0  LUI_CoD_LuaCall_HasEmptyStore  (online/online_commerce.cpp:765)
 // global s_instance 1484e1561 HighGlobal bool (1)
 
-int __cdecl LUI_CoD_LuaCall_HasEmptyStore(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_HasEmptyStore(lua_State *luaVM)
 
 {
   int iVar1;
   
-  lua_pushboolean(param_1,(uint)Online_Commerce::s_instance.m_hasEmptyStore);
-  iVar1 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,(uint)Online_Commerce::s_instance.m_hasEmptyStore);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1206,29 +1217,29 @@ int __cdecl LUI_CoD_LuaCall_HasEmptyStore(lua_State *param_1)
 
 // 142662230  LUI_CoD_LuaCall_GetSignInExchangeState  (online/online_commerce.cpp:781)
 
-int __cdecl LUI_CoD_LuaCall_GetSignInExchangeState(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetSignInExchangeState(lua_State *luaVM)
 
 {
   int iVar1;
   double dVar2;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 1) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Commerce.GetSignInExchangeState( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Commerce.GetSignInExchangeState( <controller> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Commerce.GetSignInExchangeState( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Commerce.GetSignInExchangeState( <controller> )\n");
   }
-  dVar2 = lua_tonumber(param_1,1);
-  lua_pushnumber(param_1,(double)Online_Commerce::s_instance.m_signInExchangeState[(int)dVar2]);
-  iVar1 = lua_gettop(param_1);
+  dVar2 = lua_tonumber(luaVM,1);
+  lua_pushnumber(luaVM,(double)Online_Commerce::s_instance.m_signInExchangeState[(int)dVar2]);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1238,36 +1249,36 @@ int __cdecl LUI_CoD_LuaCall_GetSignInExchangeState(lua_State *param_1)
 
 // 142662300  LUI_CoD_LuaCall_SetSignInExchangeState  (online/online_commerce.cpp:803)
 
-int __cdecl LUI_CoD_LuaCall_SetSignInExchangeState(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_SetSignInExchangeState(lua_State *luaVM)
 
 {
   int iVar1;
   double dVar2;
   double dVar3;
   
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Commerce.SetSignInExchangeState( <controller><state> )\n");
+    luaL_error(luaVM,"USAGE: Commerce.SetSignInExchangeState( <controller><state> )\n");
   }
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Commerce.SetSignInExchangeState( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Commerce.SetSignInExchangeState( <controller> )\n");
   }
-  iVar1 = lua_isnumber(param_1,2);
+  iVar1 = lua_isnumber(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Commerce.SetSignInExchangeState( <state> )\n");
+    luaL_error(luaVM,"USAGE: Commerce.SetSignInExchangeState( <state> )\n");
   }
-  dVar2 = lua_tonumber(param_1,1);
-  dVar3 = lua_tonumber(param_1,2);
+  dVar2 = lua_tonumber(luaVM,1);
+  dVar3 = lua_tonumber(luaVM,2);
   Online_Commerce::s_instance.m_signInExchangeState[(int)dVar2] = (int)dVar3;
-  iVar1 = lua_gettop(param_1);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1278,29 +1289,29 @@ int __cdecl LUI_CoD_LuaCall_SetSignInExchangeState(lua_State *param_1)
 // 142662400  LUI_CoD_LuaCall_HasLaunchItem  (online/online_commerce.cpp:826)
 // global DVARBOOL_online_terminal_for_everyone 150a51288 HighGlobal dvar_t * (8)
 
-int __cdecl LUI_CoD_LuaCall_HasLaunchItem(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_HasLaunchItem(lua_State *luaVM)
 
 {
   dvar_t *pdVar1;
   int iVar2;
   double dVar3;
   
-  iVar2 = lua_gettop(param_1);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 != 2) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Commerce.HasLaunchItem( <controller><id> )\n");
+    luaL_error(luaVM,"USAGE: Commerce.HasLaunchItem( <controller><id> )\n");
   }
-  iVar2 = lua_isnumber(param_1,1);
+  iVar2 = lua_isnumber(luaVM,1);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Commerce.HasLaunchItem( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Commerce.HasLaunchItem( <controller> )\n");
   }
-  iVar2 = lua_isnumber(param_1,2);
+  iVar2 = lua_isnumber(luaVM,2);
   if (iVar2 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Commerce.HasLaunchItem( <id> )\n");
+    luaL_error(luaVM,"USAGE: Commerce.HasLaunchItem( <id> )\n");
   }
-  dVar3 = lua_tonumber(param_1,2);
+  dVar3 = lua_tonumber(luaVM,2);
   pdVar1 = DVARBOOL_online_terminal_for_everyone;
   if ((int)dVar3 == 0) {
     if (DVARBOOL_online_terminal_for_everyone == (dvar_t *)0x0) {
@@ -1316,12 +1327,12 @@ int __cdecl LUI_CoD_LuaCall_HasLaunchItem(lua_State *param_1)
   }
   iVar2 = 0;
 LAB_1426624e8:
-  lua_pushboolean(param_1,iVar2);
-  iVar2 = lua_gettop(param_1);
+  lua_pushboolean(luaVM,iVar2);
+  iVar2 = lua_gettop(luaVM);
   if (iVar2 < 1) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1331,7 +1342,7 @@ LAB_1426624e8:
 
 // 142662580  LUI_CoD_LuaCall_GetPS4Region  (online/online_commerce.cpp:870)
 
-int __cdecl LUI_CoD_LuaCall_GetPS4Region(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_GetPS4Region(lua_State *luaVM)
 
 {
                     /* WARNING: Subroutine does not return */
@@ -1342,31 +1353,31 @@ int __cdecl LUI_CoD_LuaCall_GetPS4Region(lua_State *param_1)
 
 // 142662620  LUI_CoD_LuaCall_ShowFirstPartyStore  (online/online_commerce.cpp:892)
 
-int __cdecl LUI_CoD_LuaCall_ShowFirstPartyStore(lua_State *param_1)
+int __cdecl LUI_CoD_LuaCall_ShowFirstPartyStore(lua_State *luaVM)
 
 {
   int iVar1;
-  char *pcVar2;
-  double dVar3;
+  char *data;
+  double dVar2;
   
-  iVar1 = lua_isnumber(param_1,1);
+  iVar1 = lua_isnumber(luaVM,1);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Commerce.ShowFirstPartyStore( <controller> )\n");
+    luaL_error(luaVM,"USAGE: Commerce.ShowFirstPartyStore( <controller> )\n");
   }
-  dVar3 = lua_tonumber(param_1,1);
-  iVar1 = lua_isstring(param_1,2);
+  dVar2 = lua_tonumber(luaVM,1);
+  iVar1 = lua_isstring(luaVM,2);
   if (iVar1 == 0) {
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,"USAGE: Commerce.ShowFirstPartyStore( <controller><productID> )\n");
+    luaL_error(luaVM,"USAGE: Commerce.ShowFirstPartyStore( <controller><productID> )\n");
   }
-  pcVar2 = lua_tolstring(param_1,2,(ulong64 *)0x0);
-  Online_Commerce::ShowFirstPartyStore(&Online_Commerce::s_instance,(int)dVar3,pcVar2);
-  iVar1 = lua_gettop(param_1);
+  data = lua_tolstring(luaVM,2,(ulong64 *)0x0);
+  Online_Commerce::ShowFirstPartyStore(&Online_Commerce::s_instance,(int)dVar2,data);
+  iVar1 = lua_gettop(luaVM);
   if (iVar1 < 0) {
-    lua_gettop(param_1);
+    lua_gettop(luaVM);
                     /* WARNING: Subroutine does not return */
-    luaL_error(param_1,
+    luaL_error(luaVM,
                "lua c binding return mismatch. claiming to be returning %d items, but there are only %d in the stack"
               );
   }
@@ -1376,13 +1387,13 @@ int __cdecl LUI_CoD_LuaCall_ShowFirstPartyStore(lua_State *param_1)
 
 // 142662950  RegisterLuaFunctions  (online/online_commerce.cpp:924)
 
-void __thiscall Online_Commerce::RegisterLuaFunctions(Online_Commerce *this,lua_State *param_1)
+void __thiscall Online_Commerce::RegisterLuaFunctions(Online_Commerce *this,lua_State *luaVM)
 
 {
-  luaL_register(param_1,"Commerce",Loot_methods);
-  lua_settop(param_1,-2);
-  InGameStore_RegisterLua(param_1);
-  lua_settop(param_1,-2);
+  luaL_register(luaVM,"Commerce",Loot_methods);
+  lua_settop(luaVM,-2);
+  InGameStore_RegisterLua(luaVM);
+  lua_settop(luaVM,-2);
   return;
 }
 

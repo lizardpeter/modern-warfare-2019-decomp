@@ -18,12 +18,12 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_InputMP_ClearButtonsPressed(LocalClientNum_t param_1,ButtonSet *param_2)
+void __cdecl CL_InputMP_ClearButtonsPressed(LocalClientNum_t localClientNum,ButtonSet *clearButtons)
 
 {
-  CL_Input_ClearButtonsPressed(param_1,param_2);
-  if (param_2->spectatorButton != false) {
-    SetSpectatorPersoness(param_1,(uint)param_2->spectatorThirdPersonButton);
+  CL_Input_ClearButtonsPressed(localClientNum,clearButtons);
+  if (clearButtons->spectatorButton != false) {
+    SetSpectatorPersoness(localClientNum,(uint)clearButtons->spectatorThirdPersonButton);
   }
   return;
 }
@@ -33,12 +33,12 @@ void __cdecl CL_InputMP_ClearButtonsPressed(LocalClientNum_t param_1,ButtonSet *
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_InputMP_UseReload(LocalClientNum_t param_1,int param_2)
+void __cdecl CL_InputMP_UseReload(LocalClientNum_t localClientNum,int key)
 
 {
-  CL_MainMP_CheckNotify(param_1,0xb,0);
-  CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x1c,param_2,0);
-  CL_Input_KeyUp(g_playersKb[(int)param_1] + 0x1c,param_2,0);
+  CL_MainMP_CheckNotify(localClientNum,0xb,0);
+  CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x1c,key,0);
+  CL_Input_KeyUp(g_playersKb[(int)localClientNum] + 0x1c,key,0);
   return;
 }
 
@@ -47,11 +47,11 @@ void __cdecl CL_InputMP_UseReload(LocalClientNum_t param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_InputMP_SpecPrev(LocalClientNum_t param_1,int param_2)
+void __cdecl CL_InputMP_SpecPrev(LocalClientNum_t localClientNum,int key)
 
 {
-  CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x12,param_2,0);
-  CL_Input_KeyUp(g_playersKb[(int)param_1] + 0x12,param_2,0);
+  CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x12,key,0);
+  CL_Input_KeyUp(g_playersKb[(int)localClientNum] + 0x12,key,0);
   return;
 }
 
@@ -60,11 +60,11 @@ void __cdecl CL_InputMP_SpecPrev(LocalClientNum_t param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_InputMP_SpecNext(LocalClientNum_t param_1,int param_2)
+void __cdecl CL_InputMP_SpecNext(LocalClientNum_t localClientNum,int key)
 
 {
-  CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x11,param_2,0);
-  CL_Input_KeyUp(g_playersKb[(int)param_1] + 0x11,param_2,0);
+  CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x11,key,0);
+  CL_Input_KeyUp(g_playersKb[(int)localClientNum] + 0x11,key,0);
   return;
 }
 
@@ -73,11 +73,11 @@ void __cdecl CL_InputMP_SpecNext(LocalClientNum_t param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_InputMP_ToggleSpec(LocalClientNum_t param_1,int param_2)
+void __cdecl CL_InputMP_ToggleSpec(LocalClientNum_t localClientNum,int key)
 
 {
-  CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x10,param_2,0);
-  CL_Input_KeyUp(g_playersKb[(int)param_1] + 0x10,param_2,0);
+  CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x10,key,0);
+  CL_Input_KeyUp(g_playersKb[(int)localClientNum] + 0x10,key,0);
   return;
 }
 
@@ -118,7 +118,7 @@ ClConnectionDataMP * __thiscall ClConnectionMP::GetConnectionDataMP(ClConnection
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __thiscall
-ClConnectionMP::GetPacketBackup(ClConnectionMP *this,int param_1,ClOutPacketMP *param_2)
+ClConnectionMP::GetPacketBackup(ClConnectionMP *this,int sequence,ClOutPacketMP *outPacket)
 
 {
   int iVar1;
@@ -127,23 +127,23 @@ ClConnectionMP::GetPacketBackup(ClConnectionMP *this,int param_1,ClOutPacketMP *
   ClOutPacketMP *pCVar4;
   bool bVar5;
   
-  if (param_1 < 0) {
+  if (sequence < 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_connection_mp.h",0xb2,
                        ASSERT_TYPE_ASSERT,"( sequence ) >= ( 0 )","%s >= %s\n\t%i, %i");
   }
   if (0 < this->m_packetBackupCount) {
     if (this->m_packetBackupData != (ClOutPacketMP *)0x0) {
-      pCVar4 = this->m_packetBackupData + param_1 % this->m_packetBackupCount;
-      bVar5 = pCVar4->p_packetSeq == param_1;
+      pCVar4 = this->m_packetBackupData + sequence % this->m_packetBackupCount;
+      bVar5 = pCVar4->p_packetSeq == sequence;
       if (bVar5) {
         iVar1 = pCVar4->p_cmdNumber;
         iVar2 = pCVar4->p_commandTime;
         iVar3 = pCVar4->p_realtime;
-        param_2->p_packetSeq = pCVar4->p_packetSeq;
-        param_2->p_cmdNumber = iVar1;
-        param_2->p_commandTime = iVar2;
-        param_2->p_realtime = iVar3;
+        outPacket->p_packetSeq = pCVar4->p_packetSeq;
+        outPacket->p_cmdNumber = iVar1;
+        outPacket->p_commandTime = iVar2;
+        outPacket->p_realtime = iVar3;
       }
       return bVar5;
     }
@@ -161,19 +161,19 @@ ClConnectionMP::GetPacketBackup(ClConnectionMP *this,int param_1,ClOutPacketMP *
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_InputMP_DisableFrontEndMovement(LocalClientNum_t param_1)
+bool __cdecl CL_InputMP_DisableFrontEndMovement(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xa5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].frontEndSceneState == INACTIVE) {
+  if (clientUIActives[(int)localClientNum].frontEndSceneState == INACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_input_mp.cpp",0xba,
                        ASSERT_TYPE_ASSERT,
@@ -207,7 +207,7 @@ bool __cdecl CL_InputMP_DisableFrontEndMovement(LocalClientNum_t param_1)
 /* WARNING: Enum "GfxImageCategory": Some values do not have unique names */
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-void __cdecl CL_InputMP_AdjustViewanglesForKeyboard(LocalClientNum_t param_1)
+void __cdecl CL_InputMP_AdjustViewanglesForKeyboard(LocalClientNum_t localClientNum)
 
 {
   undefined1 auVar1 [16];
@@ -215,40 +215,41 @@ void __cdecl CL_InputMP_AdjustViewanglesForKeyboard(LocalClientNum_t param_1)
   int iVar3;
   bool bVar4;
   ClFrontEndSceneState CVar5;
+  ClActiveClientMP *activeClient;
   ClActiveClientMP *pCVar6;
-  ClActiveClientMP *pCVar7;
-  longlong lVar8;
-  vec3_t *pvVar9;
+  longlong lVar7;
+  vec3_t *pvVar8;
+  float fVar9;
   float fVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
+  undefined1 auVar13 [64];
   undefined1 auVar14 [64];
-  undefined1 auVar15 [64];
-  float fVar16;
-  undefined1 auVar17 [64];
+  float fVar15;
+  undefined1 auVar16 [64];
   vec3_t local_70 [7];
   undefined1 extraout_var_01 [60];
   
-  pCVar6 = ClActiveClientMP::GetClientMP(param_1);
-  pCVar7 = ClActiveClientMP::GetClientMP(param_1);
+  activeClient = ClActiveClientMP::GetClientMP(localClientNum);
+  pCVar6 = ClActiveClientMP::GetClientMP(localClientNum);
   bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&(pCVar7->snap).ps.pm_flags,ACTIVE,0x10);
+          TestFlagInternal(&(pCVar6->snap).ps.pm_flags,ACTIVE,0x10);
   if (!bVar4) {
-    CVar5 = CL_GetLocalClientFrontEntState(param_1);
-    if ((CVar5 != INACTIVE) && (bVar4 = CL_InputMP_DisableFrontEndMovement(param_1), bVar4)) {
+    CVar5 = CL_GetLocalClientFrontEntState(localClientNum);
+    if ((CVar5 != INACTIVE) && (bVar4 = CL_InputMP_DisableFrontEndMovement(localClientNum), bVar4))
+    {
       return;
     }
-    pCVar7 = ClActiveClientMP::GetClientMP(param_1);
+    pCVar6 = ClActiveClientMP::GetClientMP(localClientNum);
     bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-            TestFlagInternal(&(pCVar7->snap).ps.pm_flags,ACTIVE,0x11);
+            TestFlagInternal(&(pCVar6->snap).ps.pm_flags,ACTIVE,0x11);
     iVar3 = cls.frametime;
     pdVar2 = DVARFLT_cl_anglespeedkey;
     if (!bVar4) {
-      if (g_playersKb[(int)param_1][9].active == false) {
-        fVar12 = (float)cls.frametime * 0.001;
+      if (g_playersKb[(int)localClientNum][9].active == false) {
+        fVar11 = (float)cls.frametime * 0.001;
       }
       else {
         if (DVARFLT_cl_anglespeedkey == (dvar_t *)0x0) {
@@ -258,32 +259,32 @@ void __cdecl CL_InputMP_AdjustViewanglesForKeyboard(LocalClientNum_t param_1)
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARFLT_cl_anglespeedkey);
-        fVar12 = (float)iVar3 * 0.001 * (pdVar2->current).value;
+        fVar11 = (float)iVar3 * 0.001 * (pdVar2->current).value;
       }
-      ClActiveClient_GetCLViewangles((ClActiveClient *)pCVar6,local_70);
-      fVar16 = 0.0;
-      if (g_playersKb[(int)param_1][8].active == false) {
-        auVar17._0_4_ = CL_GetMaxYawSpeed(param_1);
-        auVar17._4_60_ = extraout_var;
-        auVar17 = ZEXT1664(auVar17._0_16_);
-        auVar14._0_4_ = Dvar_GetFloat_Internal_DebugName(DVARFLT_cl_yawspeed,"cl_yawspeed");
-        auVar14._4_60_ = extraout_var_00;
-        if (fVar16 < auVar17._0_4_) {
-          auVar1 = vminss_avx(auVar14._0_16_,auVar17._0_16_);
-          auVar14 = ZEXT1664(auVar1);
+      ClActiveClient_GetCLViewangles((ClActiveClient *)activeClient,local_70);
+      fVar15 = 0.0;
+      if (g_playersKb[(int)localClientNum][8].active == false) {
+        auVar16._0_4_ = CL_GetMaxYawSpeed(localClientNum);
+        auVar16._4_60_ = extraout_var;
+        auVar16 = ZEXT1664(auVar16._0_16_);
+        auVar13._0_4_ = Dvar_GetFloat_Internal_DebugName(DVARFLT_cl_yawspeed,"cl_yawspeed");
+        auVar13._4_60_ = extraout_var_00;
+        if (fVar15 < auVar16._0_4_) {
+          auVar1 = vminss_avx(auVar13._0_16_,auVar16._0_16_);
+          auVar13 = ZEXT1664(auVar1);
         }
-        fVar13 = auVar14._0_4_ * fVar12;
-        fVar10 = CL_Input_KeyState(g_playersKb[(int)param_1] + 1);
-        fVar10 = (float)local_70[0]._4_4_ - fVar10 * fVar13;
-        local_70[0]._4_4_ = fVar10;
-        fVar11 = CL_Input_KeyState(g_playersKb[(int)param_1]);
-        local_70[0]._4_4_ = fVar11 * fVar13 + fVar10;
+        fVar12 = auVar13._0_4_ * fVar11;
+        fVar9 = CL_Input_KeyState(g_playersKb[(int)localClientNum] + 1);
+        fVar9 = (float)local_70[0]._4_4_ - fVar9 * fVar12;
+        local_70[0]._4_4_ = fVar9;
+        fVar10 = CL_Input_KeyState(g_playersKb[(int)localClientNum]);
+        local_70[0]._4_4_ = fVar10 * fVar12 + fVar9;
       }
-      auVar15._0_4_ = CL_GetMaxPitchSpeed(param_1);
+      auVar14._0_4_ = CL_GetMaxPitchSpeed(localClientNum);
       pdVar2 = DVARFLT_cl_pitchspeed;
-      auVar15._4_60_ = extraout_var_01;
-      auVar17 = ZEXT1664(auVar15._0_16_);
-      if (auVar15._0_4_ <= fVar16) {
+      auVar14._4_60_ = extraout_var_01;
+      auVar16 = ZEXT1664(auVar14._0_16_);
+      if (auVar14._0_4_ <= fVar15) {
         if (DVARFLT_cl_pitchspeed == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -291,7 +292,7 @@ void __cdecl CL_InputMP_AdjustViewanglesForKeyboard(LocalClientNum_t param_1)
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARFLT_cl_pitchspeed);
-        fVar16 = (pdVar2->current).value;
+        fVar15 = (pdVar2->current).value;
       }
       else {
         if (DVARFLT_cl_pitchspeed == (dvar_t *)0x0) {
@@ -301,20 +302,20 @@ void __cdecl CL_InputMP_AdjustViewanglesForKeyboard(LocalClientNum_t param_1)
                              "%s\n\tDvar %s accessed after deregistration");
         }
         Dvar_CheckFrontendServerThread(DVARFLT_cl_pitchspeed);
-        auVar1 = vminss_avx(ZEXT416((pdVar2->current).unsignedInt),auVar17._0_16_);
-        fVar16 = auVar1._0_4_;
+        auVar1 = vminss_avx(ZEXT416((pdVar2->current).unsignedInt),auVar16._0_16_);
+        fVar15 = auVar1._0_4_;
       }
-      fVar16 = fVar16 * fVar12;
-      fVar12 = CL_Input_KeyState(g_playersKb[(int)param_1] + 4);
-      fVar12 = (float)local_70[0]._0_4_ - fVar12 * fVar16;
-      local_70[0]._0_4_ = fVar12;
-      fVar13 = CL_Input_KeyState(g_playersKb[(int)param_1] + 5);
-      local_70[0]._0_4_ = fVar13 * fVar16 + fVar12;
-      ClActiveClient_SetCLViewangles((ClActiveClient *)pCVar6,local_70);
-      pvVar9 = local_70;
-      for (lVar8 = 0xc; lVar8 != 0; lVar8 = lVar8 + -1) {
-        *(undefined1 *)pvVar9 = 0;
-        pvVar9 = (vec3_t *)((longlong)&(pvVar9->_s_1).x + 1);
+      fVar15 = fVar15 * fVar11;
+      fVar11 = CL_Input_KeyState(g_playersKb[(int)localClientNum] + 4);
+      fVar11 = (float)local_70[0]._0_4_ - fVar11 * fVar15;
+      local_70[0]._0_4_ = fVar11;
+      fVar12 = CL_Input_KeyState(g_playersKb[(int)localClientNum] + 5);
+      local_70[0]._0_4_ = fVar12 * fVar15 + fVar11;
+      ClActiveClient_SetCLViewangles((ClActiveClient *)activeClient,local_70);
+      pvVar8 = local_70;
+      for (lVar7 = 0xc; lVar7 != 0; lVar7 = lVar7 + -1) {
+        *(undefined1 *)pvVar8 = 0;
+        pvVar8 = (vec3_t *)((longlong)&(pvVar8->_s_1).x + 1);
       }
     }
   }
@@ -326,48 +327,50 @@ void __cdecl CL_InputMP_AdjustViewanglesForKeyboard(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl ClActiveClient_SetCLViewangle(ClActiveClient *param_1,int param_2,float param_3)
+void __cdecl
+ClActiveClient_SetCLViewangle(ClActiveClient *activeClient,int inAngle,float inAngleValue)
 
 {
   uint uVar1;
   
-  if (param_1 == (ClActiveClient *)0x0) {
+  if (activeClient == (ClActiveClient *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_active_client.h",0xf5,
                        ASSERT_TYPE_ASSERT,"(activeClient)","%s");
   }
-  if (2 < (uint)param_2) {
+  if (2 < (uint)inAngle) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                        ASSERT_TYPE_SANITY,
                        "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                        "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
   }
-  uVar1 = param_1->clviewangles_aab ^
-          (uint)(bool *)((longlong)(param_1->cmdSequenceAxisKeys + 5) + (longlong)param_2 * 4 + 4);
-  *(uint *)((longlong)(param_1->cmdSequenceAxisKeys + 5) + (longlong)param_2 * 4 + 4) =
-       (uVar1 + 2) * uVar1 ^ (uint)param_3;
+  uVar1 = activeClient->clviewangles_aab ^
+          (uint)(bool *)((longlong)(activeClient->cmdSequenceAxisKeys + 5) +
+                        (longlong)inAngle * 4 + 4);
+  *(uint *)((longlong)(activeClient->cmdSequenceAxisKeys + 5) + (longlong)inAngle * 4 + 4) =
+       (uVar1 + 2) * uVar1 ^ (uint)inAngleValue;
   return;
 }
 
 
 // 141A8AEB0  CL_InputMP_ValidateZeroCmds  (client_mp/cl_input_mp.cpp:279)
 
-void __cdecl CL_InputMP_ValidateZeroCmds(usercmd_s *param_1)
+void __cdecl CL_InputMP_ValidateZeroCmds(usercmd_s *cmd)
 
 {
   bool bVar1;
   
-  if ((param_1->upmove != '\0') || (param_1->downmove != '\0')) {
+  if ((cmd->upmove != '\0') || (cmd->downmove != '\0')) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_input_mp.cpp",0x118,
                        ASSERT_TYPE_ASSERT,"((cmd->upmove == 0) && (cmd->downmove == 0))",
                        "%s\n\tMP does not use upmove or downmmove");
   }
-  if (((param_1->gunPitch == 0.0) &&
-      (((param_1->gunYaw == 0.0 && (param_1->gunXOfs == 0.0)) && (param_1->gunYOfs == 0.0)))) &&
-     (param_1->gunZOfs == 0.0)) {
-    if (param_1->rollSensitivity != 0.0) {
+  if (((cmd->gunPitch == 0.0) &&
+      (((cmd->gunYaw == 0.0 && (cmd->gunXOfs == 0.0)) && (cmd->gunYOfs == 0.0)))) &&
+     (cmd->gunZOfs == 0.0)) {
+    if (cmd->rollSensitivity != 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_input_mp.cpp",0x11d,
                          ASSERT_TYPE_ASSERT,"((cmd->rollSensitivity == 0))",
@@ -381,7 +384,7 @@ void __cdecl CL_InputMP_ValidateZeroCmds(usercmd_s *param_1)
                          "(!Com_GameMode_SupportsFeature( Com_GameMode_Feature::SCRIPTED_MELEE ))",
                          "%s");
     }
-    if (param_1->scriptedMeleeTarget != 0) {
+    if (cmd->scriptedMeleeTarget != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_input_mp.cpp",0x120,
                          ASSERT_TYPE_ASSERT,"((cmd->scriptedMeleeTarget == 0))",
@@ -409,37 +412,38 @@ void __cdecl CL_InputMP_ValidateZeroCmds(usercmd_s *param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CL_InputMP_KeyMove(LocalClientNum_t param_1,usercmd_s *param_2,ButtonSet *param_3)
+void __cdecl
+CL_InputMP_KeyMove(LocalClientNum_t localClientNum,usercmd_s *cmd,ButtonSet *outClearButtons)
 
 {
   bool bVar1;
-  ClActiveClientMP *pCVar2;
+  ClActiveClientMP *cl;
   
-  if (param_2 == (usercmd_s *)0x0) {
+  if (cmd == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_input_mp.cpp",0x127,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
   }
-  bVar1 = CL_Input_IgnoreStance(param_1);
+  bVar1 = CL_Input_IgnoreStance(localClientNum);
   if (!bVar1) {
-    bVar1 = CL_HasHeldStance(param_1);
+    bVar1 = CL_HasHeldStance(localClientNum);
     if (bVar1) {
-      CL_Input_AddTempStanceToCmd(param_1,param_2);
+      CL_Input_AddTempStanceToCmd(localClientNum,cmd);
     }
     else {
-      pCVar2 = ClActiveClientMP::GetClientMP(param_1);
-      CL_Input_StanceUpdate(param_1,(ClActiveClient *)pCVar2);
-      CL_Input_AddCurrentStanceToCmd(param_1,param_2);
+      cl = ClActiveClientMP::GetClientMP(localClientNum);
+      CL_Input_StanceUpdate(localClientNum,(ClActiveClient *)cl);
+      CL_Input_AddCurrentStanceToCmd(localClientNum,cmd);
     }
   }
-  CL_Input_AdjustSpeedForAds(param_1,param_2);
-  CL_Input_GamepadAccessibility(param_1,param_2);
-  CL_Input_AddLateralMoveToCmd(param_1,param_2);
-  CL_Input_AddPitchYawMoveToCmd(param_1,param_2);
-  CL_InputMP_ValidateZeroCmds(param_2);
-  bVar1 = CL_Input_IsGamepadEnabled(param_1);
+  CL_Input_AdjustSpeedForAds(localClientNum,cmd);
+  CL_Input_GamepadAccessibility(localClientNum,cmd);
+  CL_Input_AddLateralMoveToCmd(localClientNum,cmd);
+  CL_Input_AddPitchYawMoveToCmd(localClientNum,cmd);
+  CL_InputMP_ValidateZeroCmds(cmd);
+  bVar1 = CL_Input_IsGamepadEnabled(localClientNum);
   if (!bVar1) {
-    CG_HandleSpecialStateInput(param_1,&param_2->buttons,param_3);
+    CG_HandleSpecialStateInput(localClientNum,&cmd->buttons,outClearButtons);
   }
   return;
 }
@@ -482,36 +486,38 @@ void __cdecl CL_InputMP_KeyMove(LocalClientNum_t param_1,usercmd_s *param_2,Butt
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __cdecl
-CL_InputMP_GamepadMove(LocalClientNum_t param_1,float param_2,usercmd_s *param_3,ButtonSet *param_4)
+CL_InputMP_GamepadMove
+          (LocalClientNum_t localClientNum,float frametime_base,usercmd_s *cmd,
+          ButtonSet *outClearButtons)
 
 {
-  playerState_s *ppVar1;
-  undefined1 auVar2 [16];
-  dvar_t *pdVar3;
-  bool bVar4;
-  ClFrontEndSceneState CVar5;
-  schar sVar6;
-  bool bVar7;
-  int iVar8;
+  playerState_s *ps;
+  undefined1 auVar1 [16];
+  dvar_t *pdVar2;
+  bool bVar3;
+  ClFrontEndSceneState CVar4;
+  schar sVar5;
+  bool bVar6;
+  int iVar7;
+  ClActiveClientMP *pCVar8;
   ClActiveClientMP *pCVar9;
-  ClActiveClientMP *pCVar10;
-  BgWeaponMap *pBVar11;
-  cg_t *pcVar12;
-  Weapon *pWVar13;
-  longlong lVar14;
-  int iVar15;
-  undefined1 *puVar16;
-  int iVar17;
-  int iVar18;
-  float fVar19;
-  float fVar20;
-  float fVar21;
-  float fVar22;
-  float fVar23;
+  BgWeaponMap *weaponMap;
+  cg_t *pcVar10;
+  Weapon *r_weapon;
+  longlong lVar11;
+  int i;
+  undefined1 *puVar12;
+  int i_00;
+  int i_01;
+  float fVar13;
+  float fVar14;
+  float fVar15;
+  float side;
+  float fVar16;
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
-  undefined1 auVar24 [64];
-  undefined1 auVar25 [16];
+  undefined1 auVar17 [64];
+  undefined1 auVar18 [16];
   undefined1 auStackY_178 [32];
   undefined1 local_130 [16];
   float local_120;
@@ -520,186 +526,186 @@ CL_InputMP_GamepadMove(LocalClientNum_t param_1,float param_2,usercmd_s *param_3
   AimOutput local_110;
   AimInput local_100;
   ulonglong local_c8;
-  undefined1 auVar26 [64];
+  undefined1 auVar19 [64];
   
   local_118 = 0xfffffffffffffffe;
   local_c8 = __security_cookie ^ (ulonglong)auStackY_178;
-  local_130._0_8_ = param_4;
-  bVar4 = CL_Input_IsGamepadEnabled(param_1);
-  if (!bVar4) {
+  local_130._0_8_ = outClearButtons;
+  bVar3 = CL_Input_IsGamepadEnabled(localClientNum);
+  if (!bVar3) {
     return;
   }
-  param_3->inputFromGamepad = true;
-  pCVar9 = ClActiveClientMP::GetClientMP(param_1);
-  bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&(pCVar9->snap).ps.pm_flags,ACTIVE,0x10);
-  if ((bVar4) ||
-     ((CVar5 = CL_GetLocalClientFrontEntState(param_1), CVar5 != INACTIVE &&
-      (bVar4 = CL_InputMP_DisableFrontEndMovement(param_1), bVar4)))) {
+  cmd->inputFromGamepad = true;
+  pCVar8 = ClActiveClientMP::GetClientMP(localClientNum);
+  bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&(pCVar8->snap).ps.pm_flags,ACTIVE,0x10);
+  if ((bVar3) ||
+     ((CVar4 = CL_GetLocalClientFrontEntState(localClientNum), CVar4 != INACTIVE &&
+      (bVar3 = CL_InputMP_DisableFrontEndMovement(localClientNum), bVar3)))) {
     g_lastInputTimeForAnyLocalPlayer = com_frameTime;
     return;
   }
-  bVar4 = CL_Cameraman_isActive();
-  if (bVar4) {
+  bVar3 = CL_Cameraman_isActive();
+  if (bVar3) {
     return;
   }
-  pCVar9 = ClActiveClientMP::GetClientMP(param_1);
-  local_11c = CL_Mgr_GetControllerFromClient(param_1);
-  fVar19 = CL_GamepadAxisValue(param_1,3);
-  fVar20 = CL_Input_GetClientLookInversion(param_1);
-  auVar24 = ZEXT464((uint)(fVar19 * fVar20));
-  bVar4 = PM_AllowCameraInputForAxis(&(pCVar9->snap).ps,0,fVar19 * fVar20);
-  auVar2 = vpcmpeqd_avx(ZEXT116(bVar4),ZEXT416(0));
-  auVar25._0_12_ = ZEXT812(0);
-  auVar25._12_4_ = 0;
-  auVar26 = ZEXT1664(auVar25);
-  auVar2 = vblendvps_avx(auVar24._0_16_,auVar25,auVar2);
-  local_120 = auVar2._0_4_;
-  fVar19 = CL_GamepadAxisValue(param_1,2);
-  auVar24 = ZEXT1664(CONCAT412(extraout_var._8_4_ ^ 0x80000000,
+  pCVar8 = ClActiveClientMP::GetClientMP(localClientNum);
+  local_11c = CL_Mgr_GetControllerFromClient(localClientNum);
+  fVar13 = CL_GamepadAxisValue(localClientNum,3);
+  fVar14 = CL_Input_GetClientLookInversion(localClientNum);
+  auVar17 = ZEXT464((uint)(fVar13 * fVar14));
+  bVar3 = PM_AllowCameraInputForAxis(&(pCVar8->snap).ps,0,fVar13 * fVar14);
+  auVar1 = vpcmpeqd_avx(ZEXT116(bVar3),ZEXT416(0));
+  auVar18._0_12_ = ZEXT812(0);
+  auVar18._12_4_ = 0;
+  auVar19 = ZEXT1664(auVar18);
+  auVar1 = vblendvps_avx(auVar17._0_16_,auVar18,auVar1);
+  local_120 = auVar1._0_4_;
+  fVar13 = CL_GamepadAxisValue(localClientNum,2);
+  auVar17 = ZEXT1664(CONCAT412(extraout_var._8_4_ ^ 0x80000000,
                                CONCAT48(extraout_var._4_4_ ^ 0x80000000,
-                                        CONCAT44(extraout_var._0_4_,fVar19) ^ 0x8000000080000000)));
-  bVar4 = PM_AllowCameraInputForAxis(&(pCVar9->snap).ps,1,-fVar19);
-  auVar2 = vpcmpeqd_avx(ZEXT116(bVar4),SUB6416(ZEXT464(0),0));
-  auVar2 = vblendvps_avx(auVar24._0_16_,auVar26._0_16_,auVar2);
-  fVar20 = auVar2._0_4_;
-  pCVar10 = ClActiveClientMP::GetClientMP(param_1);
-  bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&(pCVar10->snap).ps.pm_flags,ACTIVE,0x11);
-  fVar19 = local_120;
-  if (bVar4) {
+                                        CONCAT44(extraout_var._0_4_,fVar13) ^ 0x8000000080000000)));
+  bVar3 = PM_AllowCameraInputForAxis(&(pCVar8->snap).ps,1,-fVar13);
+  auVar1 = vpcmpeqd_avx(ZEXT116(bVar3),SUB6416(ZEXT464(0),0));
+  auVar1 = vblendvps_avx(auVar17._0_16_,auVar19._0_16_,auVar1);
+  fVar14 = auVar1._0_4_;
+  pCVar9 = ClActiveClientMP::GetClientMP(localClientNum);
+  bVar3 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
+          TestFlagInternal(&(pCVar9->snap).ps.pm_flags,ACTIVE,0x11);
+  fVar13 = local_120;
+  if (bVar3) {
     g_lastInputTimeForAnyLocalPlayer = com_frameTime;
-    fVar20 = 0.0;
-    fVar19 = 0.0;
+    fVar14 = 0.0;
+    fVar13 = 0.0;
   }
-  auVar24._0_4_ = CL_GamepadAxisValue(param_1,1);
-  auVar24._4_60_ = extraout_var_00;
-  auVar24 = ZEXT1664(auVar24._0_16_);
-  fVar21 = CL_GamepadAxisValue(param_1,4);
-  fVar22 = CL_GamepadAxisValue(param_1,0);
-  bVar4 = CL_Keys_IsCatcherActive(param_1,0x400);
-  if (bVar4) {
-    iVar8 = CL_GamepadGetPhysicalAxisFromVirtualAxis(param_1,3);
-    if (iVar8 == 1) {
-      fVar19 = 0.0;
+  auVar17._0_4_ = CL_GamepadAxisValue(localClientNum,1);
+  auVar17._4_60_ = extraout_var_00;
+  auVar17 = ZEXT1664(auVar17._0_16_);
+  fVar15 = CL_GamepadAxisValue(localClientNum,4);
+  side = CL_GamepadAxisValue(localClientNum,0);
+  bVar3 = CL_Keys_IsCatcherActive(localClientNum,0x400);
+  if (bVar3) {
+    iVar7 = CL_GamepadGetPhysicalAxisFromVirtualAxis(localClientNum,3);
+    if (iVar7 == 1) {
+      fVar13 = 0.0;
     }
     else {
-      auVar24 = ZEXT1264(ZEXT812(0));
+      auVar17 = ZEXT1264(ZEXT812(0));
     }
-    iVar8 = CL_GamepadGetPhysicalAxisFromVirtualAxis(param_1,2);
-    if (iVar8 == 0) {
-      fVar20 = 0.0;
+    iVar7 = CL_GamepadGetPhysicalAxisFromVirtualAxis(localClientNum,2);
+    if (iVar7 == 0) {
+      fVar14 = 0.0;
     }
     else {
-      fVar22 = 0.0;
+      side = 0.0;
     }
   }
-  pdVar3 = DCONST_DVARFLT_cl_autoForwardCancelMinBackwardDeflection;
+  pdVar2 = DCONST_DVARFLT_cl_autoForwardCancelMinBackwardDeflection;
   if (DCONST_DVARFLT_cl_autoForwardCancelMinBackwardDeflection == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_cl_autoForwardCancelMinBackwardDeflection);
-  if ((pdVar3->current).value <= auVar24._0_4_) {
-    auVar2 = vpcmpeqd_avx(ZEXT116(*(byte *)((longlong)&pCVar9->_padding_ + 4)),ZEXT416(0));
-    auVar2 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),auVar24._0_16_,auVar2);
-    auVar24 = ZEXT1664(auVar2);
+  if ((pdVar2->current).value <= auVar17._0_4_) {
+    auVar1 = vpcmpeqd_avx(ZEXT116(*(byte *)((longlong)&pCVar8->_padding_ + 4)),ZEXT416(0));
+    auVar1 = vblendvps_avx(SUB6416(ZEXT464(0x3f800000),0),auVar17._0_16_,auVar1);
+    auVar17 = ZEXT1664(auVar1);
   }
   else {
-    *(undefined1 *)((longlong)&pCVar9->_padding_ + 4) = 0;
+    *(undefined1 *)((longlong)&pCVar8->_padding_ + 4) = 0;
   }
-  fVar23 = auVar26._0_4_;
-  if ((((fVar19 != fVar23) || (fVar20 != fVar23)) || (auVar24._0_4_ != fVar23)) ||
-     ((fVar21 != fVar23 || (fVar22 != fVar23)))) {
+  fVar16 = auVar19._0_4_;
+  if ((((fVar13 != fVar16) || (fVar14 != fVar16)) || (auVar17._0_4_ != fVar16)) ||
+     ((fVar15 != fVar16 || (side != fVar16)))) {
     g_lastInputTimeForAnyLocalPlayer = com_frameTime;
   }
-  fVar23 = BG_CmdScale_CalcInputScale(auVar24._0_4_,fVar22);
-  iVar15 = (int)(fVar23 * auVar24._0_4_ * 127.0);
-  iVar8 = (int)(fVar23 * fVar22 * 127.0);
-  iVar17 = (int)(fVar19 * 127.0);
-  iVar18 = (int)(fVar20 * 127.0);
-  if (iVar8 == 0) {
-    iVar8 = (int)param_3->rightmove;
+  fVar16 = BG_CmdScale_CalcInputScale(auVar17._0_4_,side);
+  i = (int)(fVar16 * auVar17._0_4_ * 127.0);
+  iVar7 = (int)(fVar16 * side * 127.0);
+  i_00 = (int)(fVar13 * 127.0);
+  i_01 = (int)(fVar14 * 127.0);
+  if (iVar7 == 0) {
+    iVar7 = (int)cmd->rightmove;
   }
-  sVar6 = CL_Input_ClampInputChar(iVar8);
-  param_3->rightmove = sVar6;
-  if (iVar15 == 0) {
-    iVar15 = (int)param_3->forwardmove;
+  sVar5 = CL_Input_ClampInputChar(iVar7);
+  cmd->rightmove = sVar5;
+  if (i == 0) {
+    i = (int)cmd->forwardmove;
   }
-  sVar6 = CL_Input_ClampInputChar(iVar15);
-  param_3->forwardmove = sVar6;
-  if (iVar17 == 0) {
-    iVar17 = (int)param_3->pitchmove;
+  sVar5 = CL_Input_ClampInputChar(i);
+  cmd->forwardmove = sVar5;
+  if (i_00 == 0) {
+    i_00 = (int)cmd->pitchmove;
   }
-  sVar6 = CL_Input_ClampInputChar(iVar17);
-  param_3->pitchmove = sVar6;
-  if (iVar18 == 0) {
-    iVar18 = (int)param_3->yawmove;
+  sVar5 = CL_Input_ClampInputChar(i_00);
+  cmd->pitchmove = sVar5;
+  if (i_01 == 0) {
+    i_01 = (int)cmd->yawmove;
   }
-  sVar6 = CL_Input_ClampInputChar(iVar18);
-  param_3->yawmove = sVar6;
-  CL_InputMP_ValidateZeroCmds(param_3);
-  if ((g_playersKb[(int)param_1][0x20].active == false) &&
-     (g_playersKb[(int)param_1][0x20].wasPressed == false)) {
-    param_3->buttons = param_3->buttons & 0xfffffffffffffffd;
+  sVar5 = CL_Input_ClampInputChar(i_01);
+  cmd->yawmove = sVar5;
+  CL_InputMP_ValidateZeroCmds(cmd);
+  if ((g_playersKb[(int)localClientNum][0x20].active == false) &&
+     (g_playersKb[(int)localClientNum][0x20].wasPressed == false)) {
+    cmd->buttons = cmd->buttons & 0xfffffffffffffffd;
   }
   else {
-    param_3->buttons = param_3->buttons | 2;
-    g_playersKb[(int)param_1][0x20].wasPressed = false;
+    cmd->buttons = cmd->buttons | 2;
+    g_playersKb[(int)localClientNum][0x20].wasPressed = false;
   }
-  pdVar3 = DVARFLT_cl_analog_attack_threshold;
+  pdVar2 = DVARFLT_cl_analog_attack_threshold;
   if (DVARFLT_cl_analog_attack_threshold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARFLT_cl_analog_attack_threshold);
-  if ((pdVar3->current).value <= fVar21) {
-    param_3->buttons = param_3->buttons | 1;
+  if ((pdVar2->current).value <= fVar15) {
+    cmd->buttons = cmd->buttons | 1;
   }
-  pBVar11 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-  pcVar12 = CG_GetLocalClientGlobals(param_1);
-  ppVar1 = &pcVar12->predictedPlayerState;
-  bVar4 = BG_IsUsingOffhandGestureWeaponADSSupport(pBVar11,ppVar1);
-  if (bVar4) {
-    pWVar13 = BG_GetOffhandGestureWeapon(pBVar11,ppVar1);
-  }
-  else {
-    pWVar13 = BG_GetCurrentWeaponForPlayer(pBVar11,ppVar1);
-  }
-  bVar7 = BG_UsingAlternate(ppVar1);
-  if ((!bVar7) || (bVar4)) {
-    bVar4 = false;
+  weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+  pcVar10 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar10->predictedPlayerState;
+  bVar3 = BG_IsUsingOffhandGestureWeaponADSSupport(weaponMap,ps);
+  if (bVar3) {
+    r_weapon = BG_GetOffhandGestureWeapon(weaponMap,ps);
   }
   else {
-    bVar4 = true;
+    r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
   }
-  if (((param_3->buttons & 1) != 0) &&
-     (((bVar7 = BG_IsMeleeOnlyWeapon(pWVar13,bVar4), bVar7 &&
-       (bVar7 = BG_IsWeaponMeleeOverride(pBVar11,ppVar1,pWVar13), !bVar7)) ||
-      ((bVar7 = BG_IsThrowingAxe(pWVar13), bVar7 &&
-       (bVar7 = BG_IsFauxFists(ppVar1,pWVar13,bVar4), !bVar7)))))) {
-    param_3->buttons = param_3->buttons | 4;
-  }
-  if (((((uint)param_3->buttons >> 9 & 1) != 0) && (bVar7 = BG_WeaponIsDualWield(pWVar13), bVar7))
-     && (bVar4 = BG_IsMeleeOnlyWeapon(pWVar13,bVar4), bVar4)) {
-    param_3->buttons = param_3->buttons | 4;
-  }
-  bVar4 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
-          ::TestFlagInternal(&(pCVar9->snap).ps.eFlags,ACTIVE,0xb);
-  if ((bVar4) && (fVar21 = GPad_GetButton(local_11c,GPAD_R_TRIG), fVar21 != auVar26._0_4_)) {
-    param_3->buttons = param_3->buttons | 0x1000000;
-  }
-  CG_HandleSpecialStateInput(param_1,&param_3->buttons,(ButtonSet *)local_130._0_8_);
-  CVar5 = CL_GetLocalClientFrontEntState(param_1);
-  if (CVar5 == INACTIVE) {
-    bVar4 = CG_ShouldUpdateViewAngles(param_1);
-    if (!bVar4) goto LAB_141a88c10;
+  bVar6 = BG_UsingAlternate(ps);
+  if ((!bVar6) || (bVar3)) {
+    bVar3 = false;
   }
   else {
-    bVar4 = CL_InputMP_DisableFrontEndMovement(param_1);
-    if (bVar4) {
+    bVar3 = true;
+  }
+  if (((cmd->buttons & 1) != 0) &&
+     (((bVar6 = BG_IsMeleeOnlyWeapon(r_weapon,bVar3), bVar6 &&
+       (bVar6 = BG_IsWeaponMeleeOverride(weaponMap,ps,r_weapon), !bVar6)) ||
+      ((bVar6 = BG_IsThrowingAxe(r_weapon), bVar6 &&
+       (bVar6 = BG_IsFauxFists(ps,r_weapon,bVar3), !bVar6)))))) {
+    cmd->buttons = cmd->buttons | 4;
+  }
+  if (((((uint)cmd->buttons >> 9 & 1) != 0) && (bVar6 = BG_WeaponIsDualWield(r_weapon), bVar6)) &&
+     (bVar3 = BG_IsMeleeOnlyWeapon(r_weapon,bVar3), bVar3)) {
+    cmd->buttons = cmd->buttons | 4;
+  }
+  bVar3 = GameModeFlagContainer<enum_EntityStateFlagsCommon,enum_EntityStateFlagsSP,enum_EntityStateFlagsMP,32>
+          ::TestFlagInternal(&(pCVar8->snap).ps.eFlags,ACTIVE,0xb);
+  if ((bVar3) && (fVar15 = GPad_GetButton(local_11c,GPAD_R_TRIG), fVar15 != auVar19._0_4_)) {
+    cmd->buttons = cmd->buttons | 0x1000000;
+  }
+  CG_HandleSpecialStateInput(localClientNum,&cmd->buttons,(ButtonSet *)local_130._0_8_);
+  CVar4 = CL_GetLocalClientFrontEntState(localClientNum);
+  if (CVar4 == INACTIVE) {
+    bVar3 = CG_ShouldUpdateViewAngles(localClientNum);
+    if (!bVar3) goto LAB_141a88c10;
+  }
+  else {
+    bVar3 = CL_InputMP_DisableFrontEndMovement(localClientNum);
+    if (bVar3) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_input_mp.cpp",0x20d,
                          ASSERT_TYPE_ASSERT,
@@ -707,41 +713,41 @@ CL_InputMP_GamepadMove(LocalClientNum_t param_1,float param_2,usercmd_s *param_3
                          "%s\n\tShould not proceed with gamepad input when controls are frozen");
     }
   }
-  pcVar12 = CG_GetLocalClientGlobals(param_1);
-  fVar20 = Mantle_SlowInputTurnRate(&pcVar12->predictedPlayerState,fVar20);
-  ClActiveClient_GetCLViewangles((ClActiveClient *)pCVar9,(vec3_t *)local_130);
+  pcVar10 = CG_GetLocalClientGlobals(localClientNum);
+  fVar14 = Mantle_SlowInputTurnRate(&pcVar10->predictedPlayerState,fVar14);
+  ClActiveClient_GetCLViewangles((ClActiveClient *)pCVar8,(vec3_t *)local_130);
   local_100.deltaTimeScaled = (float)cls.frametime * 0.001;
   local_100.pitch = (float)local_130._0_4_;
-  local_100.deltaTime = param_2;
-  local_100.pitchAxis = fVar19;
-  local_100.pitchMax = CL_GetMaxPitchSpeed(param_1);
+  local_100.deltaTime = frametime_base;
+  local_100.pitchAxis = fVar13;
+  local_100.pitchMax = CL_GetMaxPitchSpeed(localClientNum);
   local_100.yaw = (float)local_130._4_4_;
-  local_100.yawAxis = fVar20;
-  local_100.yawMax = CL_GetMaxYawSpeed(param_1);
-  local_100.forwardAxis = auVar24._0_4_;
-  local_100.buttons = param_3->buttons;
-  local_100.meleeChargeEnt = param_3->meleeChargeEnt;
-  local_100.rightAxis = fVar22;
-  local_100.localClientNum = param_1;
+  local_100.yawAxis = fVar14;
+  local_100.yawMax = CL_GetMaxYawSpeed(localClientNum);
+  local_100.forwardAxis = auVar17._0_4_;
+  local_100.buttons = cmd->buttons;
+  local_100.meleeChargeEnt = cmd->meleeChargeEnt;
+  local_100.rightAxis = side;
+  local_100.localClientNum = localClientNum;
   AimAssist_UpdateGamePadInput(&local_100,&local_110);
   local_130._4_4_ = local_110.yaw;
   local_130._0_4_ = local_110.pitch;
-  ClActiveClient_SetCLViewangles((ClActiveClient *)pCVar9,(vec3_t *)local_130);
-  BG_SetMeleeChargeCmd(&local_110,param_3);
-  puVar16 = local_130;
-  for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
-    *puVar16 = 0;
-    puVar16 = puVar16 + 1;
+  ClActiveClient_SetCLViewangles((ClActiveClient *)pCVar8,(vec3_t *)local_130);
+  BG_SetMeleeChargeCmd(&local_110,cmd);
+  puVar12 = local_130;
+  for (lVar11 = 0xc; lVar11 != 0; lVar11 = lVar11 + -1) {
+    *puVar12 = 0;
+    puVar12 = puVar12 + 1;
   }
 LAB_141a88c10:
-  bVar4 = CollAvoid_ShouldUpdateMoveCmd(param_1);
-  if (bVar4) {
-    pcVar12 = CG_GetLocalClientGlobals(param_1);
-    CollAvoid_UpdateMoveCmd(param_1,&pcVar12->predictedPlayerState,param_2,param_3);
+  bVar3 = CollAvoid_ShouldUpdateMoveCmd(localClientNum);
+  if (bVar3) {
+    pcVar10 = CG_GetLocalClientGlobals(localClientNum);
+    CollAvoid_UpdateMoveCmd(localClientNum,&pcVar10->predictedPlayerState,frametime_base,cmd);
   }
-  CG_GetLocalClientGlobals(param_1);
-  CG_ModelPreviewerHandleGamepadEvents(param_1,auVar24._0_4_,fVar22,fVar19,fVar20);
-  CG_CreateFx_HandleGamepadEvents(param_1,auVar24._0_4_,fVar22,fVar19,fVar20);
+  CG_GetLocalClientGlobals(localClientNum);
+  CG_ModelPreviewerHandleGamepadEvents(localClientNum,auVar17._0_4_,side,fVar13,fVar14);
+  CG_CreateFx_HandleGamepadEvents(localClientNum,auVar17._0_4_,side,fVar13,fVar14);
   return;
 }
 
@@ -784,7 +790,8 @@ LAB_141a88c10:
 
 void __cdecl
 CL_InputMP_MouseMove
-          (LocalClientNum_t param_1,usercmd_s *param_2,float param_3,float param_4,float param_5)
+          (LocalClientNum_t localClientNum,usercmd_s *cmd,float frametime_base,float rawMx,
+          float rawMy)
 
 {
   bool bVar1;
@@ -799,42 +806,42 @@ CL_InputMP_MouseMove
   char cVar10;
   int iVar11;
   int iVar12;
-  CameraType CVar13;
-  ClActiveClient *pCVar14;
-  longlong lVar15;
-  ClActiveClientMP *pCVar16;
-  shellshock_parms_t *psVar17;
-  CameraDef *pCVar18;
-  uint uVar19;
-  byte bVar20;
-  vec3_t *pvVar21;
+  CameraType cameraIndex;
+  ClActiveClient *cl;
+  longlong lVar13;
+  ClActiveClientMP *pCVar14;
+  shellshock_parms_t *psVar15;
+  CameraDef *pCVar16;
+  uint uVar17;
+  byte bVar18;
+  vec3_t *pvVar19;
+  uint uVar20;
+  ulonglong uVar21;
   uint uVar22;
-  ulonglong uVar23;
-  uint uVar24;
-  uint uVar25;
-  longlong lVar26;
+  uint uVar23;
+  longlong lVar24;
+  float fVar25;
+  float fVar26;
   float fVar27;
   float fVar28;
   float fVar29;
   float fVar30;
   float fVar31;
-  float fVar32;
-  float fVar33;
-  undefined1 auVar34 [16];
-  undefined1 auVar35 [16];
+  undefined1 auVar32 [16];
+  undefined1 auVar33 [16];
   undefined1 extraout_var [60];
   undefined1 extraout_var_00 [60];
+  undefined1 auVar34 [16];
+  undefined1 auVar35 [16];
   undefined1 auVar36 [16];
   undefined1 auVar37 [16];
-  undefined1 auVar38 [16];
-  undefined1 auVar39 [16];
+  undefined1 auVar38 [64];
+  undefined1 auVar39 [64];
   undefined1 auVar40 [64];
   undefined1 auVar41 [64];
-  undefined1 auVar42 [64];
-  undefined1 auVar43 [64];
-  uint uVar44;
-  float fVar45;
-  undefined1 auVar46 [64];
+  uint uVar42;
+  float fVar43;
+  undefined1 auVar44 [64];
   undefined1 auStackY_1c8 [32];
   float local_188;
   char local_184;
@@ -853,11 +860,11 @@ CL_InputMP_MouseMove
   
   local_148 = 0xfffffffffffffffe;
   local_f8 = __security_cookie ^ (ulonglong)auStackY_1c8;
-  lVar26 = (longlong)(int)param_1;
-  local_174 = param_3;
-  local_170 = param_4;
-  local_168._0_8_ = param_2;
-  if (param_2 == (usercmd_s *)0x0) {
+  lVar24 = (longlong)(int)localClientNum;
+  local_174 = frametime_base;
+  local_170 = rawMx;
+  local_168._0_8_ = cmd;
+  if (cmd == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_input_mp.cpp",0x25f,
                        ASSERT_TYPE_ASSERT,"(cmd)","%s");
@@ -865,21 +872,21 @@ CL_InputMP_MouseMove
   if (frame_msec == 0) {
     return;
   }
-  pCVar14 = ClActiveClient::GetClient(param_1);
-  lVar15 = (**(code **)(pCVar14->_padding_ + 0x10))(pCVar14);
-  local_180 = param_5;
-  fVar27 = param_5;
-  local_188 = param_4;
-  local_158 = lVar15;
-  CL_Input_ApplyMouseSensitivity(param_1,&local_188,&local_180);
-  *(undefined8 *)&pCVar14->mouseViewDelta = 0;
-  (pCVar14->mouseViewDelta).v[2] = 0.0;
-  pCVar16 = ClActiveClientMP::GetClientMP(param_1);
+  cl = ClActiveClient::GetClient(localClientNum);
+  lVar13 = (**(code **)(cl->_padding_ + 0x10))(cl);
+  local_180 = rawMy;
+  fVar25 = rawMy;
+  local_188 = rawMx;
+  local_158 = lVar13;
+  CL_Input_ApplyMouseSensitivity(localClientNum,&local_188,&local_180);
+  *(undefined8 *)&cl->mouseViewDelta = 0;
+  (cl->mouseViewDelta).v[2] = 0.0;
+  pCVar14 = ClActiveClientMP::GetClientMP(localClientNum);
   bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&(pCVar16->snap).ps.pm_flags,ACTIVE,0x10);
+          TestFlagInternal(&(pCVar14->snap).ps.pm_flags,ACTIVE,0x10);
   if ((bVar4) ||
-     ((CVar5 = CL_GetLocalClientFrontEntState(param_1), CVar5 != INACTIVE &&
-      (bVar4 = CL_InputMP_DisableFrontEndMovement(param_1), bVar4)))) {
+     ((CVar5 = CL_GetLocalClientFrontEntState(localClientNum), CVar5 != INACTIVE &&
+      (bVar4 = CL_InputMP_DisableFrontEndMovement(localClientNum), bVar4)))) {
     g_lastInputTimeForAnyLocalPlayer = com_frameTime;
     return;
   }
@@ -891,46 +898,45 @@ CL_InputMP_MouseMove
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_cl_accumulateShellshockedMouseInput);
   pdVar3 = DCONST_DVARINT_cl_accumulatedInputExpirationTime;
-  bVar20 = (pdVar2->current).color[0];
+  bVar18 = (pdVar2->current).color[0];
   if (DCONST_DVARINT_cl_accumulatedInputExpirationTime == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",699,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARINT_cl_accumulatedInputExpirationTime);
-  bVar20 = pCVar14->accumulatedInputTimer < (pdVar3->current).integer & bVar20;
-  auVar43 = ZEXT1264(ZEXT812(0));
-  if (((pCVar14->accumulatedMouseDelta).v[1] == 0.0) &&
-     ((pCVar14->accumulatedMouseDelta).v[0] == 0.0)) {
-    bVar20 = 0;
+  bVar18 = cl->accumulatedInputTimer < (pdVar3->current).integer & bVar18;
+  auVar41 = ZEXT1264(ZEXT812(0));
+  if (((cl->accumulatedMouseDelta).v[1] == 0.0) && ((cl->accumulatedMouseDelta).v[0] == 0.0)) {
+    bVar18 = 0;
   }
   bVar4 = true;
   bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal((void *)(lVar15 + 0x14),ACTIVE,0x15);
+          TestFlagInternal((void *)(lVar13 + 0x14),ACTIVE,0x15);
   if ((bVar6) &&
-     (psVar17 = BG_GetShellshockParms(*(int *)(lVar15 + 0x113c)),
-     (psVar17->lookControl).affect != false)) {
+     (psVar15 = BG_GetShellshockParms(*(int *)(lVar13 + 0x113c)),
+     (psVar15->lookControl).affect != false)) {
     bVar7 = 1;
   }
   else {
     bVar7 = 0;
   }
-  if ((bVar20 & bVar7) == 0) {
-    *(undefined8 *)((longlong)&pCVar14->accumulatedMouseDelta + 4) = 0;
-    (pCVar14->accumulatedMouseDelta).v[0] = 0.0;
+  if ((bVar18 & bVar7) == 0) {
+    *(undefined8 *)((longlong)&cl->accumulatedMouseDelta + 4) = 0;
+    (cl->accumulatedMouseDelta).v[0] = 0.0;
   }
-  bVar6 = AimAssist_IsMeleeLockOnActive(param_1);
-  fVar28 = 0.001;
+  bVar6 = AimAssist_IsMeleeLockOnActive(localClientNum);
+  fVar26 = 0.001;
   if ((bVar6) ||
-     (((param_4 == auVar43._0_4_ && (fVar27 == auVar43._0_4_)) && ((bVar20 & bVar7) == 0))))
+     (((rawMx == auVar41._0_4_ && (fVar25 == auVar41._0_4_)) && ((bVar18 & bVar7) == 0))))
   goto LAB_141a8a10e;
-  fVar27 = Dvar_GetFloat_Internal_DebugName
+  fVar25 = Dvar_GetFloat_Internal_DebugName
                      (DCONST_DVARFLT_cl_maxShellshockCatchUpSpeed,"cl_maxShellshockCatchUpSpeed");
-  fVar28 = Dvar_GetFloat_Internal_DebugName
+  fVar26 = Dvar_GetFloat_Internal_DebugName
                      (DCONST_DVARFLT_cl_shortMovementThreshold,"cl_shortMovementThreshold");
-  fVar29 = Dvar_GetFloat_Internal_DebugName
+  fVar27 = Dvar_GetFloat_Internal_DebugName
                      (DCONST_DVARFLT_cl_longMovementThreshold,"cl_longMovementThreshold");
-  if (fVar29 <= fVar28) {
+  if (fVar27 <= fVar26) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_input_mp.cpp",0x298,
                        ASSERT_TYPE_ASSERT,"(shortMovementThreshold < longMovementThreshold)","%s");
@@ -938,177 +944,176 @@ CL_InputMP_MouseMove
   local_17c = local_17c & 0xffffff00;
   g_lastInputTimeForAnyLocalPlayer = com_frameTime;
   local_178 = 0;
-  local_150 = lVar26 * 0x660;
-  pCVar16 = ClActiveClientMP::GetClientMP(param_1);
+  local_150 = lVar24 * 0x660;
+  pCVar14 = ClActiveClientMP::GetClientMP(localClientNum);
   bVar6 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>::
-          TestFlagInternal(&(pCVar16->snap).ps.pm_flags,ACTIVE,0x11);
+          TestFlagInternal(&(pCVar14->snap).ps.pm_flags,ACTIVE,0x11);
   local_184 = bVar6;
-  iVar11 = CL_Mgr_GetControllerFromClient(param_1);
+  iVar11 = CL_Mgr_GetControllerFromClient(localClientNum);
   bVar8 = GamerProfile_GetFreeLook(iVar11);
-  if ((g_playersKb[lVar26][0xe].active == false) && (!bVar8)) {
+  if ((g_playersKb[lVar24][0xe].active == false) && (!bVar8)) {
     bVar4 = false;
   }
-  bVar8 = g_playersKb[lVar26][8].active;
-  fVar31 = 0.5;
+  bVar8 = g_playersKb[lVar24][8].active;
+  fVar29 = 0.5;
   if ((bVar8 == false) && (bVar4)) {
     bVar1 = false;
   }
   else {
     bVar1 = true;
     if (bVar8 != false) {
-      fVar30 = Dvar_GetFloat_Internal_DebugName(DVARFLT_m_side,"m_side");
-      auVar36._4_8_ = SUB128(ZEXT812(0),4);
-      auVar36._0_4_ = fVar30 * local_188 + fVar31;
-      auVar36._12_4_ = 0;
-      auVar34._0_12_ = ZEXT412(0);
+      fVar28 = Dvar_GetFloat_Internal_DebugName(DVARFLT_m_side,"m_side");
+      auVar34._4_8_ = SUB128(ZEXT812(0),4);
+      auVar34._0_4_ = fVar28 * local_188 + fVar29;
       auVar34._12_4_ = 0;
-      auVar34 = vroundss_avx(auVar34,auVar36,1);
-      sVar9 = CL_Input_ClampInputChar((int)auVar34._0_4_ + (int)param_2->rightmove);
-      param_2->rightmove = sVar9;
+      auVar32._0_12_ = ZEXT412(0);
+      auVar32._12_4_ = 0;
+      auVar32 = vroundss_avx(auVar32,auVar34,1);
+      sVar9 = CL_Input_ClampInputChar((int)auVar32._0_4_ + (int)cmd->rightmove);
+      cmd->rightmove = sVar9;
     }
   }
   if (!bVar4) {
-    fVar30 = Dvar_GetFloat_Internal_DebugName(DVARFLT_m_forward,"m_forward");
-    auVar39._4_8_ = SUB128(ZEXT812(0),4);
-    auVar39._0_4_ = fVar30 * local_180 + fVar31;
-    auVar39._12_4_ = 0;
-    auVar35._0_12_ = ZEXT412(0);
-    auVar35._12_4_ = 0;
-    auVar34 = vroundss_avx(auVar35,auVar39,1);
-    sVar9 = CL_Input_ClampInputChar((int)param_2->forwardmove - (int)auVar34._0_4_);
-    param_2->forwardmove = sVar9;
+    fVar28 = Dvar_GetFloat_Internal_DebugName(DVARFLT_m_forward,"m_forward");
+    auVar37._4_8_ = SUB128(ZEXT812(0),4);
+    auVar37._0_4_ = fVar28 * local_180 + fVar29;
+    auVar37._12_4_ = 0;
+    auVar33._0_12_ = ZEXT412(0);
+    auVar33._12_4_ = 0;
+    auVar32 = vroundss_avx(auVar33,auVar37,1);
+    sVar9 = CL_Input_ClampInputChar((int)cmd->forwardmove - (int)auVar32._0_4_);
+    cmd->forwardmove = sVar9;
   }
-  uVar44 = 0x7fffffff;
+  uVar42 = 0x7fffffff;
   if (bVar6) {
 LAB_141a89ef5:
-    fVar28 = 0.001;
-    auVar46 = ZEXT464(0x3f800000);
-    uVar24 = local_178;
-    uVar19 = 0;
+    fVar26 = 0.001;
+    auVar44 = ZEXT464(0x3f800000);
+    uVar22 = local_178;
+    uVar17 = 0;
 LAB_141a89f12:
-    bVar20 = (byte)local_17c;
+    bVar18 = (byte)local_17c;
   }
   else {
-    fVar31 = CL_GetMaxYawSpeed(param_1);
-    fVar30 = CL_GetMaxPitchSpeed(param_1);
+    fVar29 = CL_GetMaxYawSpeed(localClientNum);
+    fVar28 = CL_GetMaxPitchSpeed(localClientNum);
     bVar6 = Dvar_GetBool_Internal_DebugName
                       (DVARBOOL_cl_combinedCameraRotationSpeed,"cl_combinedCameraRotationSpeed");
-    if (((!bVar6) || (fVar31 != fVar30)) || (fVar31 <= auVar43._0_4_)) {
+    if (((!bVar6) || (fVar29 != fVar28)) || (fVar29 <= auVar41._0_4_)) {
       bVar6 = false;
     }
     else {
       bVar6 = true;
     }
-    fVar32 = Dvar_GetFloat_Internal_DebugName(DVARFLT_m_yaw,"m_yaw");
-    (pCVar14->accumulatedMouseDelta).v[1] =
-         fVar32 * local_188 + (pCVar14->accumulatedMouseDelta).v[1];
-    fVar32 = Dvar_GetFloat_Internal_DebugName(DVARFLT_m_pitch,"m_pitch");
-    fVar33 = CL_Input_GetClientLookInversion(param_1);
-    fVar33 = fVar33 * fVar32;
-    fVar45 = -fVar33;
-    fVar32 = fVar45 * local_180 + (pCVar14->accumulatedMouseDelta).v[0];
-    (pCVar14->accumulatedMouseDelta).v[0] = fVar32;
+    fVar30 = Dvar_GetFloat_Internal_DebugName(DVARFLT_m_yaw,"m_yaw");
+    (cl->accumulatedMouseDelta).v[1] = fVar30 * local_188 + (cl->accumulatedMouseDelta).v[1];
+    fVar30 = Dvar_GetFloat_Internal_DebugName(DVARFLT_m_pitch,"m_pitch");
+    fVar31 = CL_Input_GetClientLookInversion(localClientNum);
+    fVar31 = fVar31 * fVar30;
+    fVar43 = -fVar31;
+    fVar30 = fVar43 * local_180 + (cl->accumulatedMouseDelta).v[0];
+    (cl->accumulatedMouseDelta).v[0] = fVar30;
     if ((bVar6 != false) && (!bVar1)) {
-      fVar27 = (pCVar14->accumulatedMouseDelta).v[1];
-      auVar36 = ZEXT416((uint)SQRT(fVar27 * fVar27 + fVar32 * fVar32));
-      auVar34 = vcmpss_avx(auVar36,ZEXT416(0x80000000),2);
-      auVar46 = ZEXT464(0x3f800000);
-      auVar34 = vblendvps_avx(auVar36,auVar46._0_16_,auVar34);
-      fVar33 = 1.0 / auVar34._0_4_;
-      fVar28 = 0.001;
-      fVar31 = (float)frame_msec * fVar31 * 0.001;
-      fVar30 = fVar32 * fVar33 * fVar31;
-      fVar27 = CL_Input_UpdateViewAnglesAxis
-                         (pCVar14,YAW,0.0,bVar6,(float)((uint)(fVar33 * fVar27 * fVar31) & uVar44));
-      if ((float)((uint)(pCVar14->accumulatedMouseDelta).v[1] & uVar44) < fVar28) {
-        (pCVar14->accumulatedMouseDelta).v[1] = 0.0;
+      fVar25 = (cl->accumulatedMouseDelta).v[1];
+      auVar34 = ZEXT416((uint)SQRT(fVar25 * fVar25 + fVar30 * fVar30));
+      auVar32 = vcmpss_avx(auVar34,ZEXT416(0x80000000),2);
+      auVar44 = ZEXT464(0x3f800000);
+      auVar32 = vblendvps_avx(auVar34,auVar44._0_16_,auVar32);
+      fVar31 = 1.0 / auVar32._0_4_;
+      fVar26 = 0.001;
+      fVar29 = (float)frame_msec * fVar29 * 0.001;
+      fVar28 = fVar30 * fVar31 * fVar29;
+      fVar25 = CL_Input_UpdateViewAnglesAxis
+                         (cl,YAW,0.0,bVar6,(float)((uint)(fVar31 * fVar25 * fVar29) & uVar42));
+      if ((float)((uint)(cl->accumulatedMouseDelta).v[1] & uVar42) < fVar26) {
+        (cl->accumulatedMouseDelta).v[1] = 0.0;
       }
       iVar11 = (int)local_188;
       CL_Input_LogMouseInputVelocity
-                (local_174,local_188,fVar27,
-                 (pCVar14->mouseViewDelta).v[1] - *(float *)(local_158 + 0xb8));
-      CL_Input_UpdateViewAnglesAxis(pCVar14,PITCH,0.0,bVar6,(float)((uint)fVar30 & uVar44));
-      if ((float)((uint)(pCVar14->accumulatedMouseDelta).v[0] & uVar44) < fVar28) {
-        (pCVar14->accumulatedMouseDelta).v[0] = 0.0;
+                (local_174,local_188,fVar25,(cl->mouseViewDelta).v[1] - *(float *)(local_158 + 0xb8)
+                );
+      CL_Input_UpdateViewAnglesAxis(cl,PITCH,0.0,bVar6,(float)((uint)fVar28 & uVar42));
+      if ((float)((uint)(cl->accumulatedMouseDelta).v[0] & uVar42) < fVar26) {
+        (cl->accumulatedMouseDelta).v[0] = 0.0;
       }
       iVar12 = -1;
-      if (auVar43._0_4_ < fVar45) {
+      if (auVar41._0_4_ < fVar43) {
         iVar12 = 1;
       }
-      uVar24 = -iVar11;
-      uVar19 = (int)((float)iVar12 * local_180);
+      uVar22 = -iVar11;
+      uVar17 = (int)((float)iVar12 * local_180);
       goto LAB_141a89f12;
     }
     if (*(char *)((longlong)g_playersKb[0][8].down + local_150 + 0x10) == '\0') {
-      if (((float)((uint)local_188 & uVar44) <= fVar28) ||
-         (auVar43._0_4_ <= local_188 * (pCVar14->accumulatedMouseDelta).v[1])) {
+      if (((float)((uint)local_188 & uVar42) <= fVar26) ||
+         (auVar41._0_4_ <= local_188 * (cl->accumulatedMouseDelta).v[1])) {
         bVar8 = false;
       }
       else {
         bVar8 = true;
       }
-      uVar23 = CONCAT71((int7)((ulonglong)param_2 >> 8),(float)((uint)local_188 & uVar44) < fVar28);
-      local_17c = (uint)uVar23;
-      fVar32 = CL_Input_UpdateViewAnglesAxis(pCVar14,YAW,fVar31,bVar6,auVar43._0_4_);
-      if (((((float)((uint)(pCVar14->accumulatedMouseDelta).v[1] & uVar44) < 0.001) || (bVar8)) ||
-          (fVar31 <= auVar43._0_4_)) || (fVar27 < fVar31)) {
-        (pCVar14->accumulatedMouseDelta).v[1] = 0.0;
+      uVar21 = CONCAT71((int7)((ulonglong)cmd >> 8),(float)((uint)local_188 & uVar42) < fVar26);
+      local_17c = (uint)uVar21;
+      fVar30 = CL_Input_UpdateViewAnglesAxis(cl,YAW,fVar29,bVar6,auVar41._0_4_);
+      if (((((float)((uint)(cl->accumulatedMouseDelta).v[1] & uVar42) < 0.001) || (bVar8)) ||
+          (fVar29 <= auVar41._0_4_)) || (fVar25 < fVar29)) {
+        (cl->accumulatedMouseDelta).v[1] = 0.0;
       }
       local_178 = -(int)local_188;
       CL_Input_LogMouseInputVelocity
-                (local_174,local_188,fVar32,
-                 (pCVar14->mouseViewDelta).v[1] - *(float *)(local_158 + 0xb8));
+                (local_174,local_188,fVar30,(cl->mouseViewDelta).v[1] - *(float *)(local_158 + 0xb8)
+                );
     }
     else {
-      uVar23 = (ulonglong)local_17c;
+      uVar21 = (ulonglong)local_17c;
     }
     if (!bVar4) goto LAB_141a89ef5;
-    if (((float)((uint)local_180 & uVar44) <= fVar28) ||
-       (auVar43._0_4_ <= fVar45 * local_180 * (pCVar14->accumulatedMouseDelta).v[0])) {
+    if (((float)((uint)local_180 & uVar42) <= fVar26) ||
+       (auVar41._0_4_ <= fVar43 * local_180 * (cl->accumulatedMouseDelta).v[0])) {
       bVar4 = false;
     }
     else {
       bVar4 = true;
     }
-    bVar20 = (byte)uVar23;
-    if ((float)((uint)local_188 & uVar44) < fVar28) {
-      bVar20 = 1;
+    bVar18 = (byte)uVar21;
+    if ((float)((uint)local_188 & uVar42) < fVar26) {
+      bVar18 = 1;
     }
-    CL_Input_UpdateViewAnglesAxis(pCVar14,PITCH,fVar30,bVar6,auVar43._0_4_);
-    fVar28 = 0.001;
-    if ((((float)((uint)(pCVar14->accumulatedMouseDelta).v[0] & uVar44) < 0.001) || (bVar4)) ||
-       ((fVar30 <= auVar43._0_4_ || (fVar27 < fVar30)))) {
-      (pCVar14->accumulatedMouseDelta).v[0] = 0.0;
+    CL_Input_UpdateViewAnglesAxis(cl,PITCH,fVar28,bVar6,auVar41._0_4_);
+    fVar26 = 0.001;
+    if ((((float)((uint)(cl->accumulatedMouseDelta).v[0] & uVar42) < 0.001) || (bVar4)) ||
+       ((fVar28 <= auVar41._0_4_ || (fVar25 < fVar28)))) {
+      (cl->accumulatedMouseDelta).v[0] = 0.0;
     }
     iVar11 = -1;
-    if (fVar33 < -0.0) {
+    if (fVar31 < -0.0) {
       iVar11 = 1;
     }
-    uVar19 = (uint)((float)iVar11 * local_180);
-    auVar46 = ZEXT464(0x3f800000);
-    uVar24 = local_178;
+    uVar17 = (uint)((float)iVar11 * local_180);
+    auVar44 = ZEXT464(0x3f800000);
+    uVar22 = local_178;
   }
-  if ((fVar29 < (float)((uint)local_188 & uVar44)) || (fVar29 < (float)((uint)local_180 & uVar44)))
+  if ((fVar27 < (float)((uint)local_188 & uVar42)) || (fVar27 < (float)((uint)local_180 & uVar42)))
   {
-    pCVar14->accumulatedInputTimer = 0;
+    cl->accumulatedInputTimer = 0;
   }
   else {
-    if ((local_170 == auVar43._0_4_) && (param_5 == auVar43._0_4_)) {
+    if ((local_170 == auVar41._0_4_) && (rawMy == auVar41._0_4_)) {
       bVar7 = 0;
     }
     else {
       bVar7 = 1;
     }
-    if ((bVar20 & bVar7) != 0) {
-      pCVar14->accumulatedInputTimer = pCVar14->accumulatedInputTimer + frame_msec;
+    if ((bVar18 & bVar7) != 0) {
+      cl->accumulatedInputTimer = cl->accumulatedInputTimer + frame_msec;
     }
   }
   pdVar2 = DVARBOOL_scaledOrbitKbmControlsEnabled;
-  uVar25 = 0;
-  uVar22 = 0;
+  uVar23 = 0;
+  uVar20 = 0;
   if (local_184 == '\0') {
-    uVar25 = uVar24;
-    uVar22 = uVar19;
+    uVar23 = uVar22;
+    uVar20 = uVar17;
   }
   if (DVARBOOL_scaledOrbitKbmControlsEnabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
@@ -1117,45 +1122,45 @@ LAB_141a89f12:
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_scaledOrbitKbmControlsEnabled);
   if ((pdVar2->current).enabled != false) {
-    CVar13 = CG_Camera_Active_Get(param_1);
-    pCVar18 = BG_Camera_GetDef(CVar13);
-    if ((((CVar13 == CAMERA_INVALID) || (0xff < (int)CVar13)) || (0xf9 < CVar13 + ~CAMERA_INVALID))
-       || (pCVar18->profile != CAMERAPROFILE_ORBIT)) {
+    cameraIndex = CG_Camera_Active_Get(localClientNum);
+    pCVar16 = BG_Camera_GetDef(cameraIndex);
+    if ((((cameraIndex == CAMERA_INVALID) || (0xff < (int)cameraIndex)) ||
+        (0xf9 < cameraIndex + ~CAMERA_INVALID)) || (pCVar16->profile != CAMERAPROFILE_ORBIT)) {
       bVar4 = false;
     }
     else {
       bVar4 = true;
     }
-    bVar6 = CL_Input_IsGamepadEnabled(param_1);
+    bVar6 = CL_Input_IsGamepadEnabled(localClientNum);
     if ((!bVar6) && (bVar4)) {
-      auVar34 = vcvtdq2ps_avx(ZEXT416(uVar22));
-      fVar27 = auVar34._0_4_ * 0.007874016;
-      auVar40 = ZEXT464((uint)fVar27);
-      auVar34 = vcvtdq2ps_avx(ZEXT416(uVar25));
-      auVar42 = ZEXT464((uint)(auVar34._0_4_ * 0.007874016));
-      auVar41._0_4_ = log10f((float)((uint)fVar27 & uVar44) + auVar46._0_4_);
-      auVar41._4_60_ = extraout_var;
-      auVar37._0_8_ = CONCAT44(extraout_var._0_4_,auVar41._0_4_) ^ 0x8000000080000000;
-      auVar37._8_4_ = extraout_var._4_4_ ^ 0x80000000;
-      auVar37._12_4_ = extraout_var._8_4_ ^ 0x80000000;
-      auVar34 = vcmpss_avx(auVar43._0_16_,auVar40._0_16_,2);
-      auVar34 = vblendvps_avx(auVar37,auVar41._0_16_,auVar34);
-      auVar41 = ZEXT1664(auVar34);
-      auVar46._0_4_ = log10f((float)(auVar42._0_4_ & uVar44) + auVar46._0_4_);
-      auVar46._4_60_ = extraout_var_00;
-      auVar38._0_8_ = CONCAT44(extraout_var_00._0_4_,auVar46._0_4_) ^ 0x8000000080000000;
-      auVar38._8_4_ = extraout_var_00._4_4_ ^ 0x80000000;
-      auVar38._12_4_ = extraout_var_00._8_4_ ^ 0x80000000;
-      auVar34 = vcmpss_avx(auVar43._0_16_,auVar42._0_16_,2);
-      auVar34 = vblendvps_avx(auVar38,auVar46._0_16_,auVar34);
-      auVar46 = ZEXT1664(auVar34);
-      cVar10 = CL_Input_AxisValueToChar(auVar41._0_4_);
-      uVar22 = (uint)cVar10;
-      cVar10 = CL_Input_AxisValueToChar(auVar46._0_4_);
-      uVar25 = (uint)cVar10;
+      auVar32 = vcvtdq2ps_avx(ZEXT416(uVar20));
+      fVar25 = auVar32._0_4_ * 0.007874016;
+      auVar38 = ZEXT464((uint)fVar25);
+      auVar32 = vcvtdq2ps_avx(ZEXT416(uVar23));
+      auVar40 = ZEXT464((uint)(auVar32._0_4_ * 0.007874016));
+      auVar39._0_4_ = log10f((float)((uint)fVar25 & uVar42) + auVar44._0_4_);
+      auVar39._4_60_ = extraout_var;
+      auVar35._0_8_ = CONCAT44(extraout_var._0_4_,auVar39._0_4_) ^ 0x8000000080000000;
+      auVar35._8_4_ = extraout_var._4_4_ ^ 0x80000000;
+      auVar35._12_4_ = extraout_var._8_4_ ^ 0x80000000;
+      auVar32 = vcmpss_avx(auVar41._0_16_,auVar38._0_16_,2);
+      auVar32 = vblendvps_avx(auVar35,auVar39._0_16_,auVar32);
+      auVar39 = ZEXT1664(auVar32);
+      auVar44._0_4_ = log10f((float)(auVar40._0_4_ & uVar42) + auVar44._0_4_);
+      auVar44._4_60_ = extraout_var_00;
+      auVar36._0_8_ = CONCAT44(extraout_var_00._0_4_,auVar44._0_4_) ^ 0x8000000080000000;
+      auVar36._8_4_ = extraout_var_00._4_4_ ^ 0x80000000;
+      auVar36._12_4_ = extraout_var_00._8_4_ ^ 0x80000000;
+      auVar32 = vcmpss_avx(auVar41._0_16_,auVar40._0_16_,2);
+      auVar32 = vblendvps_avx(auVar36,auVar44._0_16_,auVar32);
+      auVar44 = ZEXT1664(auVar32);
+      cVar10 = CL_Input_AxisValueToChar(auVar39._0_4_);
+      uVar20 = (uint)cVar10;
+      cVar10 = CL_Input_AxisValueToChar(auVar44._0_4_);
+      uVar23 = (uint)cVar10;
     }
   }
-  iVar11 = (int)*(schar *)(local_168._0_8_ + 0x9e) + uVar22;
+  iVar11 = (int)*(schar *)(local_168._0_8_ + 0x9e) + uVar20;
   if (0x7f < iVar11) {
     iVar11 = 0x7f;
   }
@@ -1164,7 +1169,7 @@ LAB_141a89f12:
     sVar9 = -0x80;
   }
   *(schar *)(local_168._0_8_ + 0x9e) = sVar9;
-  iVar11 = (int)*(schar *)(local_168._0_8_ + 0x9f) + uVar25;
+  iVar11 = (int)*(schar *)(local_168._0_8_ + 0x9f) + uVar23;
   if (0x7f < iVar11) {
     iVar11 = 0x7f;
   }
@@ -1173,30 +1178,30 @@ LAB_141a89f12:
     sVar9 = -0x80;
   }
   *(schar *)(local_168._0_8_ + 0x9f) = sVar9;
-  param_2 = (usercmd_s *)local_168._0_8_;
+  cmd = (usercmd_s *)local_168._0_8_;
 LAB_141a8a10e:
-  CL_InputMP_ValidateZeroCmds(param_2);
-  ClActiveClient_GetCLViewangles(pCVar14,&local_168);
+  CL_InputMP_ValidateZeroCmds(cmd);
+  ClActiveClient_GetCLViewangles(cl,&local_168);
   local_130.deltaTime = local_174;
-  local_130.deltaTimeScaled = (float)cls.frametime * fVar28;
+  local_130.deltaTimeScaled = (float)cls.frametime * fVar26;
   local_130.pitch = local_168.v[0];
-  local_130.pitchAxis = auVar43._0_4_;
+  local_130.pitchAxis = auVar41._0_4_;
   local_130.yaw = local_168.v[1];
   local_130.yawAxis = 0.0;
   local_130.yawMax = 0.0;
   local_130.forwardAxis = 0.0;
   local_130.rightAxis = 0.0;
-  local_130.buttons = param_2->buttons;
-  local_130.meleeChargeEnt = param_2->meleeChargeEnt;
+  local_130.buttons = cmd->buttons;
+  local_130.meleeChargeEnt = cmd->meleeChargeEnt;
   local_130.pitchMax = local_130.pitchAxis;
-  local_130.localClientNum = param_1;
+  local_130.localClientNum = localClientNum;
   AimAssist_UpdateMouseInput(&local_130,&local_140);
-  ClActiveClient_SetCLViewangles(pCVar14,&local_168);
-  BG_SetMeleeChargeCmd(&local_140,param_2);
-  pvVar21 = &local_168;
-  for (lVar26 = 0xc; lVar26 != 0; lVar26 = lVar26 + -1) {
-    *(undefined1 *)pvVar21 = 0;
-    pvVar21 = (vec3_t *)((longlong)&(pvVar21->_s_1).x + 1);
+  ClActiveClient_SetCLViewangles(cl,&local_168);
+  BG_SetMeleeChargeCmd(&local_140,cmd);
+  pvVar19 = &local_168;
+  for (lVar24 = 0xc; lVar24 != 0; lVar24 = lVar24 + -1) {
+    *(undefined1 *)pvVar19 = 0;
+    pvVar19 = (vec3_t *)((longlong)&(pvVar19->_s_1).x + 1);
   }
   return;
 }
@@ -1206,17 +1211,17 @@ LAB_141a8a10e:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_InputMP_KeyActiveOrPressed(LocalClientNum_t param_1,int param_2)
+bool __cdecl CL_InputMP_KeyActiveOrPressed(LocalClientNum_t localClientNum,int kbButton)
 
 {
-  if (0x43 < (uint)param_2) {
+  if (0x43 < (uint)kbButton) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_input_mp.cpp",0x37d,
                        ASSERT_TYPE_ASSERT,"(unsigned)( kbButton ) < (unsigned)( NUM_BUTTONS )",
                        "kbButton doesn\'t index NUM_BUTTONS\n\t%i not in [0, %i)");
   }
-  if ((g_playersKb[(int)param_1][param_2].active == false) &&
-     (g_playersKb[(int)param_1][param_2].wasPressed == false)) {
+  if ((g_playersKb[(int)localClientNum][kbButton].active == false) &&
+     (g_playersKb[(int)localClientNum][kbButton].wasPressed == false)) {
     return false;
   }
   return true;
@@ -1227,16 +1232,16 @@ bool __cdecl CL_InputMP_KeyActiveOrPressed(LocalClientNum_t param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_InputMP_KeyActive(LocalClientNum_t param_1,int param_2)
+bool __cdecl CL_InputMP_KeyActive(LocalClientNum_t localClientNum,int kbButton)
 
 {
-  if (0x43 < (uint)param_2) {
+  if (0x43 < (uint)kbButton) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_input_mp.cpp",0x388,
                        ASSERT_TYPE_ASSERT,"(unsigned)( kbButton ) < (unsigned)( NUM_BUTTONS )",
                        "kbButton doesn\'t index NUM_BUTTONS\n\t%i not in [0, %i)");
   }
-  return g_playersKb[(int)param_1][param_2].active;
+  return g_playersKb[(int)localClientNum][kbButton].active;
 }
 
 
@@ -1244,20 +1249,20 @@ bool __cdecl CL_InputMP_KeyActive(LocalClientNum_t param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_InputMP_ProcessFrontendCommand(LocalClientNum_t param_1)
+bool __cdecl CL_InputMP_ProcessFrontendCommand(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xa5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].frontEndSceneState != INACTIVE) {
-    bVar1 = CL_InputMP_DisableFrontEndMovement(param_1);
+  if (clientUIActives[(int)localClientNum].frontEndSceneState != INACTIVE) {
+    bVar1 = CL_InputMP_DisableFrontEndMovement(localClientNum);
     if (bVar1) {
       return true;
     }
@@ -1278,85 +1283,86 @@ bool __cdecl CL_InputMP_ProcessFrontendCommand(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CL_InputMP_CmdButtons(LocalClientNum_t param_1,usercmd_s *param_2,ButtonSet *param_3)
+void __cdecl
+CL_InputMP_CmdButtons(LocalClientNum_t localClientNum,usercmd_s *cmd,ButtonSet *outClearButtons)
 
 {
   int iVar1;
   bool bVar2;
   ClActiveClientMP *pCVar3;
   uint uVar4;
-  ClSnapshot *pCVar5;
+  ClSnapshot *ps;
   
-  CL_Input_CmdButtons(param_1,param_2,param_3);
-  if (LOCAL_CLIENT_1 < param_1) {
+  CL_Input_CmdButtons(localClientNum,cmd,outClearButtons);
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xa5,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (clientUIActives[(int)param_1].frontEndSceneState != INACTIVE) {
-    bVar2 = CL_InputMP_DisableFrontEndMovement(param_1);
+  if (clientUIActives[(int)localClientNum].frontEndSceneState != INACTIVE) {
+    bVar2 = CL_InputMP_DisableFrontEndMovement(localClientNum);
     if (!bVar2) goto LAB_141a86e46;
   }
-  bVar2 = CL_Input_IsGamepadEnabled(param_1);
+  bVar2 = CL_Input_IsGamepadEnabled(localClientNum);
   uVar4 = 0xd18;
   if (!bVar2) {
     uVar4 = 0xf18;
   }
-  if ((clientUIActives[(int)param_1].keyCatchers & ~uVar4) != 0) {
-    param_2->buttons = param_2->buttons | 0x800000;
+  if ((clientUIActives[(int)localClientNum].keyCatchers & ~uVar4) != 0) {
+    cmd->buttons = cmd->buttons | 0x800000;
   }
 LAB_141a86e46:
-  pCVar3 = ClActiveClientMP::GetClientMP(param_1);
+  pCVar3 = ClActiveClientMP::GetClientMP(localClientNum);
   bVar2 = GameModeFlagContainer<enum_PWeaponFlagsCommon,enum_PWeaponFlagsSP,enum_PWeaponFlagsMP,64>
           ::TestFlagInternal(&(pCVar3->snap).ps.weapCommon.weapFlags,ACTIVE,0);
   if (bVar2) {
-    param_2->buttons = param_2->buttons | 0x10;
+    cmd->buttons = cmd->buttons | 0x10;
   }
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if (((clientUIActives[(int)param_1].connectionState == CA_ACTIVE) &&
+  if (((clientUIActives[(int)localClientNum].connectionState == CA_ACTIVE) &&
       (iVar1 = (pCVar3->snap).ps.pm_type, (iVar1 - 2U & 0xfffffffc) == 0)) && (iVar1 != 4)) {
-    CL_Input_UpdateCmdButton(param_1,&param_2->buttons,0xc,0x100,param_3);
+    CL_Input_UpdateCmdButton(localClientNum,&cmd->buttons,0xc,0x100,outClearButtons);
   }
-  if ((g_playersKb[(int)param_1][0x26].active != false) ||
-     (g_playersKb[(int)param_1][0x26].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 0x200;
+  if ((g_playersKb[(int)localClientNum][0x26].active != false) ||
+     (g_playersKb[(int)localClientNum][0x26].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 0x200;
   }
-  if ((g_playersKb[(int)param_1][0x25].active != false) ||
-     (g_playersKb[(int)param_1][0x25].wasPressed != false)) {
-    param_2->buttons = param_2->buttons | 1;
+  if ((g_playersKb[(int)localClientNum][0x25].active != false) ||
+     (g_playersKb[(int)localClientNum][0x25].wasPressed != false)) {
+    cmd->buttons = cmd->buttons | 1;
   }
-  pCVar5 = &pCVar3->snap;
-  if (pCVar5 == (ClSnapshot *)0x0) {
+  ps = &pCVar3->snap;
+  if (ps == (ClSnapshot *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons_util.h",0x556,
                        ASSERT_TYPE_ASSERT,"(ps)","%s");
   }
-  bVar2 = BG_Skydive_IsSkydiving(&pCVar5->ps);
+  bVar2 = BG_Skydive_IsSkydiving(&ps->ps);
   if (!bVar2) {
-    bVar2 = BG_Ladder_IsDualWieldingAllowed(&pCVar5->ps);
+    bVar2 = BG_Ladder_IsDualWieldingAllowed(&ps->ps);
     if (((bVar2) && ((pCVar3->snap).ps.weapCommon.lastWeaponHand == WEAPON_HAND_LEFT)) &&
-       ((g_playersKb[(int)param_1][0x25].active != false ||
-        (g_playersKb[(int)param_1][0x25].wasPressed != false)))) {
-      param_2->buttons = param_2->buttons | 0x20000;
+       ((g_playersKb[(int)localClientNum][0x25].active != false ||
+        (g_playersKb[(int)localClientNum][0x25].wasPressed != false)))) {
+      cmd->buttons = cmd->buttons | 0x20000;
     }
   }
-  g_playersKb[(int)param_1][0x25].wasPressed = false;
-  CL_Input_ValidateCmdButtons(param_1,param_2);
+  g_playersKb[(int)localClientNum][0x25].wasPressed = false;
+  CL_Input_ValidateCmdButtons(localClientNum,cmd);
   return;
 }
 
@@ -1373,114 +1379,115 @@ LAB_141a86e46:
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CL_InputMP_FinishMove(LocalClientNum_t param_1,usercmd_s *param_2,ButtonSet *param_3)
+void __cdecl
+CL_InputMP_FinishMove(LocalClientNum_t localClientNum,usercmd_s *cmd,ButtonSet *outClearButtons)
 
 {
-  Weapon *pWVar1;
-  undefined4 uVar2;
-  float fVar3;
-  undefined1 auVar4 [16];
-  undefined8 uVar5;
+  Weapon *r_weapon;
+  undefined4 uVar1;
+  float fVar2;
+  undefined1 auVar3 [16];
+  undefined8 uVar4;
+  longlong lVar5;
   longlong lVar6;
-  longlong lVar7;
+  undefined8 uVar7;
   undefined8 uVar8;
   undefined8 uVar9;
-  undefined8 uVar10;
+  undefined2 uVar10;
   undefined2 uVar11;
   undefined2 uVar12;
-  undefined2 uVar13;
-  int iVar14;
-  ClActiveClientMP *pCVar15;
-  longlong lVar16;
-  vec3_t *pvVar17;
-  uint uVar18;
-  undefined1 auVar19 [64];
+  int iVar13;
+  ClActiveClientMP *activeClient;
+  longlong lVar14;
+  vec3_t *pvVar15;
+  uint uVar16;
+  undefined1 auVar17 [64];
+  float fVar18;
+  float fVar19;
   float fVar20;
-  float fVar21;
-  float fVar22;
-  float fVar23;
+  float maxAbsValueSize;
   vec3_t local_90 [8];
   
-  pCVar15 = ClActiveClientMP::GetClientMP(param_1);
-  uVar11 = *(undefined2 *)((longlong)&pCVar15->_padding_ + 2);
-  uVar12 = *(undefined2 *)((longlong)&pCVar15->_padding_ + 4);
-  uVar13 = *(undefined2 *)((longlong)&pCVar15->_padding_ + 6);
-  lVar16 = pCVar15->_padding_;
-  lVar6 = pCVar15->_padding_;
-  lVar7 = pCVar15->_padding_;
-  (param_2->weapon).weaponIdx = *(undefined2 *)&pCVar15->_padding_;
-  (param_2->weapon).stickerIndices[0] = uVar11;
-  (param_2->weapon).stickerIndices[1] = uVar12;
-  (param_2->weapon).stickerIndices[2] = uVar13;
-  *(longlong *)((param_2->weapon).stickerIndices + 3) = lVar16;
-  *(longlong *)((param_2->weapon).weaponAttachments + 2) = lVar6;
-  *(longlong *)((param_2->weapon).weaponAttachments + 10) = lVar7;
-  lVar16 = pCVar15->_padding_;
-  *(longlong *)((param_2->weapon).attachmentVariationIndices + 5) = pCVar15->_padding_;
-  *(longlong *)((param_2->weapon).attachmentVariationIndices + 0xd) = lVar16;
-  *(longlong *)((param_2->weapon).attachmentVariationIndices + 0x15) = pCVar15->_padding_;
-  uVar2 = (undefined4)pCVar15->_padding_;
-  (param_2->weapon).weaponCamo = (char)uVar2;
-  (param_2->weapon).weaponLootId = (char)((uint)uVar2 >> 8);
-  (param_2->weapon).scopeVariation = (char)((uint)uVar2 >> 0x10);
-  (param_2->weapon).visualAttachmentHighAddr = (char)((uint)uVar2 >> 0x18);
-  pWVar1 = &param_2->offHand;
-  uVar5 = *(undefined8 *)((longlong)&pCVar15->_padding_ + 4);
-  uVar8 = *(undefined8 *)((longlong)&pCVar15->_padding_ + 4);
-  uVar9 = *(undefined8 *)((longlong)&pCVar15->_padding_ + 4);
-  uVar10 = *(undefined8 *)((longlong)&pCVar15->_padding_ + 4);
-  pWVar1->weaponIdx = (short)uVar5;
-  pWVar1->stickerIndices[0] = (short)((ulonglong)uVar5 >> 0x10);
-  pWVar1->stickerIndices[1] = (short)((ulonglong)uVar5 >> 0x20);
-  pWVar1->stickerIndices[2] = (short)((ulonglong)uVar5 >> 0x30);
-  *(undefined8 *)((param_2->offHand).stickerIndices + 3) = uVar8;
-  *(undefined8 *)((param_2->offHand).weaponAttachments + 2) = uVar9;
-  *(undefined8 *)((param_2->offHand).weaponAttachments + 10) = uVar10;
-  uVar5 = *(undefined8 *)((longlong)&pCVar15->_padding_ + 4);
-  *(undefined8 *)((param_2->offHand).attachmentVariationIndices + 5) =
-       *(undefined8 *)((longlong)&pCVar15->_padding_ + 4);
-  *(undefined8 *)((param_2->offHand).attachmentVariationIndices + 0xd) = uVar5;
-  *(undefined8 *)((param_2->offHand).attachmentVariationIndices + 0x15) =
-       *(undefined8 *)((longlong)&pCVar15->_padding_ + 4);
-  uVar2 = *(undefined4 *)((longlong)&pCVar15->_padding_ + 4);
-  (param_2->offHand).weaponCamo = (char)uVar2;
-  (param_2->offHand).weaponLootId = (char)((uint)uVar2 >> 8);
-  (param_2->offHand).scopeVariation = (char)((uint)uVar2 >> 0x10);
-  (param_2->offHand).visualAttachmentHighAddr = (char)((uint)uVar2 >> 0x18);
-  param_2->isAlternate = (int)pCVar15->_padding_ != 0;
-  BG_AssertOffhandIndexOrNone(pWVar1);
-  param_2->serverTime = pCVar15->serverTime;
-  param_2->inputTime = (int)pCVar15->_padding_;
-  ClActiveClient_GetCLViewangles((ClActiveClient *)pCVar15,local_90);
-  uVar18 = 0;
-  auVar19 = ZEXT1264(ZEXT812(0));
-  pvVar17 = local_90;
-  fVar20 = 0.0027777778;
-  fVar21 = 0.5;
-  fVar22 = 360.0;
-  fVar23 = 180.0;
+  activeClient = ClActiveClientMP::GetClientMP(localClientNum);
+  uVar10 = *(undefined2 *)((longlong)&activeClient->_padding_ + 2);
+  uVar11 = *(undefined2 *)((longlong)&activeClient->_padding_ + 4);
+  uVar12 = *(undefined2 *)((longlong)&activeClient->_padding_ + 6);
+  lVar14 = activeClient->_padding_;
+  lVar5 = activeClient->_padding_;
+  lVar6 = activeClient->_padding_;
+  (cmd->weapon).weaponIdx = *(undefined2 *)&activeClient->_padding_;
+  (cmd->weapon).stickerIndices[0] = uVar10;
+  (cmd->weapon).stickerIndices[1] = uVar11;
+  (cmd->weapon).stickerIndices[2] = uVar12;
+  *(longlong *)((cmd->weapon).stickerIndices + 3) = lVar14;
+  *(longlong *)((cmd->weapon).weaponAttachments + 2) = lVar5;
+  *(longlong *)((cmd->weapon).weaponAttachments + 10) = lVar6;
+  lVar14 = activeClient->_padding_;
+  *(longlong *)((cmd->weapon).attachmentVariationIndices + 5) = activeClient->_padding_;
+  *(longlong *)((cmd->weapon).attachmentVariationIndices + 0xd) = lVar14;
+  *(longlong *)((cmd->weapon).attachmentVariationIndices + 0x15) = activeClient->_padding_;
+  uVar1 = (undefined4)activeClient->_padding_;
+  (cmd->weapon).weaponCamo = (char)uVar1;
+  (cmd->weapon).weaponLootId = (char)((uint)uVar1 >> 8);
+  (cmd->weapon).scopeVariation = (char)((uint)uVar1 >> 0x10);
+  (cmd->weapon).visualAttachmentHighAddr = (char)((uint)uVar1 >> 0x18);
+  r_weapon = &cmd->offHand;
+  uVar4 = *(undefined8 *)((longlong)&activeClient->_padding_ + 4);
+  uVar7 = *(undefined8 *)((longlong)&activeClient->_padding_ + 4);
+  uVar8 = *(undefined8 *)((longlong)&activeClient->_padding_ + 4);
+  uVar9 = *(undefined8 *)((longlong)&activeClient->_padding_ + 4);
+  r_weapon->weaponIdx = (short)uVar4;
+  r_weapon->stickerIndices[0] = (short)((ulonglong)uVar4 >> 0x10);
+  r_weapon->stickerIndices[1] = (short)((ulonglong)uVar4 >> 0x20);
+  r_weapon->stickerIndices[2] = (short)((ulonglong)uVar4 >> 0x30);
+  *(undefined8 *)((cmd->offHand).stickerIndices + 3) = uVar7;
+  *(undefined8 *)((cmd->offHand).weaponAttachments + 2) = uVar8;
+  *(undefined8 *)((cmd->offHand).weaponAttachments + 10) = uVar9;
+  uVar4 = *(undefined8 *)((longlong)&activeClient->_padding_ + 4);
+  *(undefined8 *)((cmd->offHand).attachmentVariationIndices + 5) =
+       *(undefined8 *)((longlong)&activeClient->_padding_ + 4);
+  *(undefined8 *)((cmd->offHand).attachmentVariationIndices + 0xd) = uVar4;
+  *(undefined8 *)((cmd->offHand).attachmentVariationIndices + 0x15) =
+       *(undefined8 *)((longlong)&activeClient->_padding_ + 4);
+  uVar1 = *(undefined4 *)((longlong)&activeClient->_padding_ + 4);
+  (cmd->offHand).weaponCamo = (char)uVar1;
+  (cmd->offHand).weaponLootId = (char)((uint)uVar1 >> 8);
+  (cmd->offHand).scopeVariation = (char)((uint)uVar1 >> 0x10);
+  (cmd->offHand).visualAttachmentHighAddr = (char)((uint)uVar1 >> 0x18);
+  cmd->isAlternate = (int)activeClient->_padding_ != 0;
+  BG_AssertOffhandIndexOrNone(r_weapon);
+  cmd->serverTime = activeClient->serverTime;
+  cmd->inputTime = (int)activeClient->_padding_;
+  ClActiveClient_GetCLViewangles((ClActiveClient *)activeClient,local_90);
+  uVar16 = 0;
+  auVar17 = ZEXT1264(ZEXT812(0));
+  pvVar15 = local_90;
+  fVar18 = 0.0027777778;
+  fVar19 = 0.5;
+  fVar20 = 360.0;
+  maxAbsValueSize = 180.0;
   while( true ) {
-    if (2 < uVar18) {
+    if (2 < uVar16) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x35,
                          ASSERT_TYPE_SANITY,
                          "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )",
                          "idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
     }
-    fVar3 = (*(float *)((longlong)pCVar15 + (0x1fa00 - (longlong)local_90) + (longlong)pvVar17) +
-            pvVar17->v[0]) * fVar20;
-    auVar4 = vroundss_avx(auVar19._0_16_,ZEXT416((uint)(fVar3 + fVar21)),1);
-    iVar14 = MSG_PackSignedFloat((fVar3 - auVar4._0_4_) * fVar22,fVar23,0x14);
-    if (2 < uVar18) break;
-    *(int *)((longlong)param_2 + (0x18 - (longlong)local_90) + (longlong)pvVar17) = iVar14;
-    uVar18 = uVar18 + 1;
-    pvVar17 = (vec3_t *)(pvVar17->v + 1);
-    if (2 < (int)uVar18) {
-      CL_Input_FinishCmdButtons(param_1,param_2,param_3);
-      pvVar17 = local_90;
-      for (lVar16 = 0xc; lVar16 != 0; lVar16 = lVar16 + -1) {
-        *(undefined1 *)pvVar17 = 0;
-        pvVar17 = (vec3_t *)((longlong)&(pvVar17->_s_1).x + 1);
+    fVar2 = (*(float *)((longlong)activeClient + (0x1fa00 - (longlong)local_90) + (longlong)pvVar15)
+            + pvVar15->v[0]) * fVar18;
+    auVar3 = vroundss_avx(auVar17._0_16_,ZEXT416((uint)(fVar2 + fVar19)),1);
+    iVar13 = MSG_PackSignedFloat((fVar2 - auVar3._0_4_) * fVar20,maxAbsValueSize,0x14);
+    if (2 < uVar16) break;
+    *(int *)((longlong)cmd + (0x18 - (longlong)local_90) + (longlong)pvVar15) = iVar13;
+    uVar16 = uVar16 + 1;
+    pvVar15 = (vec3_t *)(pvVar15->v + 1);
+    if (2 < (int)uVar16) {
+      CL_Input_FinishCmdButtons(localClientNum,cmd,outClearButtons);
+      pvVar15 = local_90;
+      for (lVar14 = 0xc; lVar14 != 0; lVar14 = lVar14 + -1) {
+        *(undefined1 *)pvVar15 = 0;
+        pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
       }
       return;
     }
@@ -1499,11 +1506,11 @@ void __cdecl CL_InputMP_FinishMove(LocalClientNum_t param_1,usercmd_s *param_2,B
 
 void __cdecl
 CL_InputMP_RemoteControlMove
-          (LocalClientNum_t param_1,usercmd_s *param_2,ButtonSet *param_3,float param_4,
-          float param_5)
+          (LocalClientNum_t localClientNum,usercmd_s *cmd,ButtonSet *outClearButtons,float mx,
+          float my)
 
 {
-  CL_Input_RemoteControlMove(param_1,param_2,false,param_3,param_4,param_5);
+  CL_Input_RemoteControlMove(localClientNum,cmd,false,outClearButtons,mx,my);
   return;
 }
 
@@ -1514,12 +1521,12 @@ CL_InputMP_RemoteControlMove
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_InputMP_FrontEndMove(LocalClientNum_t param_1,usercmd_s *param_2)
+void __cdecl CL_InputMP_FrontEndMove(LocalClientNum_t localClientNum,usercmd_s *cmd)
 
 {
   g_lastInputTimeForAnyLocalPlayer = com_frameTime;
-  param_2->buttons = param_2->buttons | 0x800000;
-  CL_Input_AddCurrentStanceToCmd(param_1,param_2);
+  cmd->buttons = cmd->buttons | 0x800000;
+  CL_Input_AddCurrentStanceToCmd(localClientNum,cmd);
   return;
 }
 
@@ -1536,7 +1543,7 @@ void __cdecl CL_InputMP_FrontEndMove(LocalClientNum_t param_1,usercmd_s *param_2
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CL_InputMP_UpdateCmdDemoInput(LocalClientNum_t param_1,ClActiveClientMP *param_2)
+void __cdecl CL_InputMP_UpdateCmdDemoInput(LocalClientNum_t localClientNum,ClActiveClientMP *cl)
 
 {
   return;
@@ -1554,7 +1561,7 @@ void __cdecl CL_InputMP_UpdateCmdDemoInput(LocalClientNum_t param_1,ClActiveClie
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CL_InputMP_UpdateAngleWrap(ClActiveClientMP *param_1,vec3_t *param_2)
+void __cdecl CL_InputMP_UpdateAngleWrap(ClActiveClientMP *cl,vec3_t *oldAngles)
 
 {
   uint *puVar1;
@@ -1563,14 +1570,14 @@ void __cdecl CL_InputMP_UpdateAngleWrap(ClActiveClientMP *param_1,vec3_t *param_
   uint uVar4;
   float fVar5;
   
-  if (param_1 == (ClActiveClientMP *)0x0) {
+  if (cl == (ClActiveClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_input_mp.cpp",0x425,
                        ASSERT_TYPE_ASSERT,"(cl)","%s");
   }
-  uVar4 = *(uint *)((longlong)&param_1->_padding_ + 4);
-  puVar1 = (uint *)((longlong)&param_1->_padding_ + 4);
-  fVar5 = param_2->v[0];
+  uVar4 = *(uint *)((longlong)&cl->_padding_ + 4);
+  puVar1 = (uint *)((longlong)&cl->_padding_ + 4);
+  fVar5 = oldAngles->v[0];
   uVar2 = uVar4 ^ (uint)puVar1;
   fVar3 = (float)((uVar2 + 2) * uVar2 ^ *puVar1);
   if (fVar3 - fVar5 <= 90.0) {
@@ -1592,17 +1599,17 @@ void __cdecl CL_InputMP_UpdateAngleWrap(ClActiveClientMP *param_1,vec3_t *param_
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_InputMP_IsReadyForUserCommand(LocalClientNum_t param_1)
+bool __cdecl CL_InputMP_IsReadyForUserCommand(LocalClientNum_t localClientNum)
 
 {
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  return 7 < (int)clientUIActives[(int)param_1].connectionState;
+  return 7 < (int)clientUIActives[(int)localClientNum].connectionState;
 }
 
 
@@ -1628,7 +1635,7 @@ bool __cdecl CL_InputMP_IsReadyForUserCommand(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-int __cdecl CL_InputMP_ReadyToSendPacket(LocalClientNum_t param_1)
+int __cdecl CL_InputMP_ReadyToSendPacket(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
@@ -1638,18 +1645,19 @@ int __cdecl CL_InputMP_ReadyToSendPacket(LocalClientNum_t param_1)
   int iVar5;
   ClConnectionMP *this;
   ClConnectionDataMP *pCVar6;
-  char *pcVar7;
-  ClActiveClientMP *pCVar8;
-  char *pcVar9;
+  char *fmt;
+  ClActiveClientMP *activeClient;
+  char *expr;
   ClOutPacketMP local_28;
   
-  bVar1 = CL_Demo_IsPlayingAny(param_1);
+  bVar1 = CL_Demo_IsPlayingAny(localClientNum);
   if (!bVar1) {
-    cVar2 = CL_GetLocalClientAnyConnectionState(param_1);
-    cVar3 = CL_GetLocalClientMigrationState(param_1);
-    if (((cVar3 != CMSTATE_LIMBO) && (bVar1 = CL_CGameMP_IsServerSavingReplay(param_1), !bVar1)) &&
+    cVar2 = CL_GetLocalClientAnyConnectionState(localClientNum);
+    cVar3 = CL_GetLocalClientMigrationState(localClientNum);
+    if (((cVar3 != CMSTATE_LIMBO) &&
+        (bVar1 = CL_CGameMP_IsServerSavingReplay(localClientNum), !bVar1)) &&
        (bVar1 = Com_IsLocalServerRestarting(), !bVar1)) {
-      this = ClConnectionMP::GetClientConnectionMP(param_1);
+      this = ClConnectionMP::GetClientConnectionMP(localClientNum);
       pCVar6 = ClConnectionMP::GetConnectionDataMP(this);
       bVar1 = NetConnection::IsConnected(&pCVar6->serverConnection);
       if (bVar1) {
@@ -1671,8 +1679,8 @@ int __cdecl CL_InputMP_ReadyToSendPacket(LocalClientNum_t param_1)
         }
         if (cVar2 == CA_SENDINGSTATS) {
           iVar5 = 0x4b0;
-          pcVar9 = "(connstate != CA_SENDINGSTATS)";
-          pcVar7 = 
+          expr = "(connstate != CA_SENDINGSTATS)";
+          fmt = 
           "%s\n\tThe retry timeout should prevent us from sending game packets in sendingStats";
         }
         else {
@@ -1683,8 +1691,8 @@ int __cdecl CL_InputMP_ReadyToSendPacket(LocalClientNum_t param_1)
             }
             bVar1 = NetConnection::IsLoopback(&pCVar6->serverConnection);
             if ((!bVar1) && (0 < (pCVar6->netchan).outgoingSequence)) {
-              pCVar8 = ClActiveClientMP::GetClientMP(param_1);
-              if (pCVar8 == (ClActiveClientMP *)0x0) {
+              activeClient = ClActiveClientMP::GetClientMP(localClientNum);
+              if (activeClient == (ClActiveClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_input_mp.cpp"
                                    ,0x4d1,ASSERT_TYPE_ASSERT,"(cl)","%s");
@@ -1701,7 +1709,7 @@ int __cdecl CL_InputMP_ReadyToSendPacket(LocalClientNum_t param_1)
               if (bVar1) {
                 iVar4 = Dvar_GetInt_Internal_DebugName(DVARINT_cl_maxpackets,"cl_maxpackets");
                 if (iVar4 == 0) {
-                  iVar4 = ClActiveClient_GetCmdNumber((ClActiveClient *)pCVar8);
+                  iVar4 = ClActiveClient_GetCmdNumber((ClActiveClient *)activeClient);
                   if ((iVar4 <= local_28.p_cmdNumber) &&
                      ((int)pCVar6->_padding_ <= (int)pCVar6->_padding_)) {
                     return iVar5;
@@ -1719,13 +1727,12 @@ int __cdecl CL_InputMP_ReadyToSendPacket(LocalClientNum_t param_1)
             return 1;
           }
           iVar5 = 0x4b2;
-          pcVar9 = "(connstate != CA_STARTING)";
-          pcVar7 = "%s\n\tThe retry timeout should prevent us from sending game packets in starting"
-          ;
+          expr = "(connstate != CA_STARTING)";
+          fmt = "%s\n\tThe retry timeout should prevent us from sending game packets in starting";
         }
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_input_mp.cpp",iVar5,
-                           ASSERT_TYPE_ASSERT,pcVar9,pcVar7);
+                           ASSERT_TYPE_ASSERT,expr,fmt);
       }
     }
   }
@@ -1749,8 +1756,8 @@ int __cdecl CL_InputMP_ReadyToSendPacket(LocalClientNum_t param_1)
 
 bool __cdecl
 CL_InputMP_GetCommandDelta
-          (LocalClientNum_t param_1,ClActiveClientMP *param_2,ClConnectionMP *param_3,uchar *param_4
-          ,usercmd_s *param_5,CmdPredict *param_6)
+          (LocalClientNum_t localClientNum,ClActiveClientMP *cl,ClConnectionMP *clc,
+          uchar *outCmdDelta,usercmd_s *outCmd,CmdPredict *outPredict)
 
 {
   netchan_t *pnVar1;
@@ -1769,31 +1776,31 @@ CL_InputMP_GetCommandDelta
   ushort uVar14;
   bool bVar15;
   int iVar16;
-  ClActiveClient *pCVar17;
-  longlong lVar18;
+  ClActiveClient *activeClient;
+  longlong lVar17;
+  usercmd_s *puVar18;
   usercmd_s *puVar19;
-  usercmd_s *puVar20;
-  usercmd_s **ppuVar21;
-  uint uVar22;
+  usercmd_s **ppuVar20;
+  uint uVar21;
   ClOutPacketMP local_40;
   
-  puVar20 = param_5;
-  if (param_2 == (ClActiveClientMP *)0x0) {
+  puVar19 = outCmd;
+  if (cl == (ClActiveClientMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_input_mp.cpp",0x4fd,
                        ASSERT_TYPE_ASSERT,"(cl)","%s");
   }
-  if (param_3 == (ClConnectionMP *)0x0) {
+  if (clc == (ClConnectionMP *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_input_mp.cpp",0x4fe,
                        ASSERT_TYPE_ASSERT,"(clc)","%s");
   }
-  if (param_4 == (uchar *)0x0) {
+  if (outCmdDelta == (uchar *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_input_mp.cpp",0x4ff,
                        ASSERT_TYPE_ASSERT,"(outCmdDelta != nullptr)","%s");
   }
-  if (param_5 != (usercmd_s *)0x0) {
+  if (outCmd != (usercmd_s *)0x0) {
     bVar15 = BG_GameInterface_GameModeIsMP(ClConnection::ms_activeConnectionType);
     if (!bVar15) {
                     /* WARNING: Subroutine does not return */
@@ -1801,9 +1808,9 @@ CL_InputMP_GetCommandDelta
                          ASSERT_TYPE_ASSERT,
                          "(BG_GameInterface_GameModeIsMP( ms_activeConnectionType ))","%s");
     }
-    iVar16 = *(int *)((longlong)&(param_3->m_connectionData)._padding_ + 4);
-    if ((iVar16 != 0) && (((param_2->snap).info.snapFlags & 0x200U) == 0)) {
-      pnVar1 = &(param_3->m_connectionData).netchan;
+    iVar16 = *(int *)((longlong)&(clc->m_connectionData)._padding_ + 4);
+    if ((iVar16 != 0) && (((cl->snap).info.snapFlags & 0x200U) == 0)) {
+      pnVar1 = &(clc->m_connectionData).netchan;
       if ((iVar16 < 0) || (pnVar1->outgoingSequence < iVar16)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_input_mp.cpp",0x50f,
@@ -1813,93 +1820,93 @@ CL_InputMP_GetCommandDelta
                            "clcData->messageAcknowledge not in [0, clcData->netchan.outgoingSequence]\n\t%i not in [%i, %i]"
                           );
       }
-      iVar16 = *(int *)((longlong)&(param_3->m_connectionData)._padding_ + 4);
-      uVar22 = pnVar1->outgoingSequence - iVar16;
-      if (uVar22 < 0x100) {
-        bVar15 = ClConnectionMP::GetPacketBackup(param_3,iVar16,&local_40);
+      iVar16 = *(int *)((longlong)&(clc->m_connectionData)._padding_ + 4);
+      uVar21 = pnVar1->outgoingSequence - iVar16;
+      if (uVar21 < 0x100) {
+        bVar15 = ClConnectionMP::GetPacketBackup(clc,iVar16,&local_40);
         if (bVar15) {
-          iVar16 = ClActiveClient_GetCmdNumber((ClActiveClient *)param_2);
+          iVar16 = ClActiveClient_GetCmdNumber((ClActiveClient *)cl);
           if (local_40.p_cmdNumber <= iVar16) {
-            pCVar17 = ClActiveClient::GetClient(param_1);
-            iVar16 = ClActiveClient_GetCmdNumber(pCVar17);
-            param_5._0_4_ = iVar16;
+            activeClient = ClActiveClient::GetClient(localClientNum);
+            iVar16 = ClActiveClient_GetCmdNumber(activeClient);
+            outCmd._0_4_ = iVar16;
             if (iVar16 < local_40.p_cmdNumber) {
               Com_Error_impl(ERR_DROP,(ObfuscateErrorText)0x143cee128);
             }
             if ((iVar16 + -0x80 < local_40.p_cmdNumber) && (0 < local_40.p_cmdNumber)) {
-              puVar19 = pCVar17->cmds + (local_40.p_cmdNumber & 0x7f);
-              ppuVar21 = &param_5;
-              for (lVar18 = 4; lVar18 != 0; lVar18 = lVar18 + -1) {
-                *(undefined1 *)ppuVar21 = 0;
-                ppuVar21 = (usercmd_s **)((longlong)ppuVar21 + 1);
+              puVar18 = activeClient->cmds + (local_40.p_cmdNumber & 0x7f);
+              ppuVar20 = &outCmd;
+              for (lVar17 = 4; lVar17 != 0; lVar17 = lVar17 + -1) {
+                *(undefined1 *)ppuVar20 = 0;
+                ppuVar20 = (usercmd_s **)((longlong)ppuVar20 + 1);
               }
-              if (puVar19 == (usercmd_s *)0x0) {
+              if (puVar18 == (usercmd_s *)0x0) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_active_client.h"
                                    ,0x181,ASSERT_TYPE_ASSERT,"(requestedCmd)","%s");
               }
-              lVar18 = 2;
+              lVar17 = 2;
               do {
-                UVar5 = puVar19->stateFlags;
-                iVar16 = puVar19->serverTime;
-                puVar20->buttons = puVar19->buttons;
-                puVar20->stateFlags = UVar5;
-                puVar20->serverTime = iVar16;
-                iVar16 = puVar19->inputTime;
-                bVar3 = (puVar19->angles).xy;
-                puVar20->commandTime = puVar19->commandTime;
-                puVar20->inputTime = iVar16;
-                (puVar20->angles).xy = bVar3;
-                uVar4 = *(undefined8 *)((puVar19->weapon).stickerIndices + 1);
-                *(undefined8 *)((longlong)&puVar20->angles + 8) =
-                     *(undefined8 *)((longlong)&puVar19->angles + 8);
-                *(undefined8 *)((puVar20->weapon).stickerIndices + 1) = uVar4;
-                uVar6 = (puVar19->weapon).weaponAttachments[0];
-                uVar7 = (puVar19->weapon).weaponAttachments[1];
-                uVar8 = (puVar19->weapon).weaponAttachments[2];
-                uVar9 = (puVar19->weapon).weaponAttachments[3];
-                uVar10 = (puVar19->weapon).weaponAttachments[4];
-                uVar11 = (puVar19->weapon).weaponAttachments[5];
-                uVar4 = *(undefined8 *)((puVar19->weapon).weaponAttachments + 6);
-                (puVar20->weapon).weaponOthers = (puVar19->weapon).weaponOthers;
-                (puVar20->weapon).weaponAttachments[0] = uVar6;
-                (puVar20->weapon).weaponAttachments[1] = uVar7;
-                (puVar20->weapon).weaponAttachments[2] = uVar8;
-                (puVar20->weapon).weaponAttachments[3] = uVar9;
-                (puVar20->weapon).weaponAttachments[4] = uVar10;
-                (puVar20->weapon).weaponAttachments[5] = uVar11;
-                *(undefined8 *)((puVar20->weapon).weaponAttachments + 6) = uVar4;
-                uVar4 = *(undefined8 *)((puVar19->weapon).attachmentVariationIndices + 9);
-                *(undefined8 *)((puVar20->weapon).attachmentVariationIndices + 1) =
-                     *(undefined8 *)((puVar19->weapon).attachmentVariationIndices + 1);
-                *(undefined8 *)((puVar20->weapon).attachmentVariationIndices + 9) = uVar4;
-                uVar4 = *(undefined8 *)((puVar19->weapon).attachmentVariationIndices + 0x19);
-                *(undefined8 *)((puVar20->weapon).attachmentVariationIndices + 0x11) =
-                     *(undefined8 *)((puVar19->weapon).attachmentVariationIndices + 0x11);
-                *(undefined8 *)((puVar20->weapon).attachmentVariationIndices + 0x19) = uVar4;
-                uVar12 = (puVar19->offHand).stickerIndices[0];
-                uVar13 = (puVar19->offHand).stickerIndices[1];
-                uVar14 = (puVar19->offHand).stickerIndices[2];
-                uVar4 = *(undefined8 *)((puVar19->offHand).stickerIndices + 3);
-                (puVar20->offHand).weaponIdx = (puVar19->offHand).weaponIdx;
-                (puVar20->offHand).stickerIndices[0] = uVar12;
-                (puVar20->offHand).stickerIndices[1] = uVar13;
-                (puVar20->offHand).stickerIndices[2] = uVar14;
-                *(undefined8 *)((puVar20->offHand).stickerIndices + 3) = uVar4;
-                puVar2 = (usercmd_s *)((puVar20->offHand).attachmentVariationIndices + 5);
-                uVar4 = *(undefined8 *)((puVar19->offHand).weaponAttachments + 10);
-                *(undefined8 *)((puVar20->offHand).weaponAttachments + 2) =
-                     *(undefined8 *)((puVar19->offHand).weaponAttachments + 2);
-                *(undefined8 *)((puVar20->offHand).weaponAttachments + 10) = uVar4;
-                puVar19 = (usercmd_s *)((puVar19->offHand).attachmentVariationIndices + 5);
-                lVar18 = lVar18 + -1;
-                puVar20 = puVar2;
-              } while (lVar18 != 0);
-              puVar2->buttons = puVar19->buttons;
-              bVar15 = ClActiveClientMP::GetPredictedData(param_2,local_40.p_cmdNumber,param_6);
+                UVar5 = puVar18->stateFlags;
+                iVar16 = puVar18->serverTime;
+                puVar19->buttons = puVar18->buttons;
+                puVar19->stateFlags = UVar5;
+                puVar19->serverTime = iVar16;
+                iVar16 = puVar18->inputTime;
+                bVar3 = (puVar18->angles).xy;
+                puVar19->commandTime = puVar18->commandTime;
+                puVar19->inputTime = iVar16;
+                (puVar19->angles).xy = bVar3;
+                uVar4 = *(undefined8 *)((puVar18->weapon).stickerIndices + 1);
+                *(undefined8 *)((longlong)&puVar19->angles + 8) =
+                     *(undefined8 *)((longlong)&puVar18->angles + 8);
+                *(undefined8 *)((puVar19->weapon).stickerIndices + 1) = uVar4;
+                uVar6 = (puVar18->weapon).weaponAttachments[0];
+                uVar7 = (puVar18->weapon).weaponAttachments[1];
+                uVar8 = (puVar18->weapon).weaponAttachments[2];
+                uVar9 = (puVar18->weapon).weaponAttachments[3];
+                uVar10 = (puVar18->weapon).weaponAttachments[4];
+                uVar11 = (puVar18->weapon).weaponAttachments[5];
+                uVar4 = *(undefined8 *)((puVar18->weapon).weaponAttachments + 6);
+                (puVar19->weapon).weaponOthers = (puVar18->weapon).weaponOthers;
+                (puVar19->weapon).weaponAttachments[0] = uVar6;
+                (puVar19->weapon).weaponAttachments[1] = uVar7;
+                (puVar19->weapon).weaponAttachments[2] = uVar8;
+                (puVar19->weapon).weaponAttachments[3] = uVar9;
+                (puVar19->weapon).weaponAttachments[4] = uVar10;
+                (puVar19->weapon).weaponAttachments[5] = uVar11;
+                *(undefined8 *)((puVar19->weapon).weaponAttachments + 6) = uVar4;
+                uVar4 = *(undefined8 *)((puVar18->weapon).attachmentVariationIndices + 9);
+                *(undefined8 *)((puVar19->weapon).attachmentVariationIndices + 1) =
+                     *(undefined8 *)((puVar18->weapon).attachmentVariationIndices + 1);
+                *(undefined8 *)((puVar19->weapon).attachmentVariationIndices + 9) = uVar4;
+                uVar4 = *(undefined8 *)((puVar18->weapon).attachmentVariationIndices + 0x19);
+                *(undefined8 *)((puVar19->weapon).attachmentVariationIndices + 0x11) =
+                     *(undefined8 *)((puVar18->weapon).attachmentVariationIndices + 0x11);
+                *(undefined8 *)((puVar19->weapon).attachmentVariationIndices + 0x19) = uVar4;
+                uVar12 = (puVar18->offHand).stickerIndices[0];
+                uVar13 = (puVar18->offHand).stickerIndices[1];
+                uVar14 = (puVar18->offHand).stickerIndices[2];
+                uVar4 = *(undefined8 *)((puVar18->offHand).stickerIndices + 3);
+                (puVar19->offHand).weaponIdx = (puVar18->offHand).weaponIdx;
+                (puVar19->offHand).stickerIndices[0] = uVar12;
+                (puVar19->offHand).stickerIndices[1] = uVar13;
+                (puVar19->offHand).stickerIndices[2] = uVar14;
+                *(undefined8 *)((puVar19->offHand).stickerIndices + 3) = uVar4;
+                puVar2 = (usercmd_s *)((puVar19->offHand).attachmentVariationIndices + 5);
+                uVar4 = *(undefined8 *)((puVar18->offHand).weaponAttachments + 10);
+                *(undefined8 *)((puVar19->offHand).weaponAttachments + 2) =
+                     *(undefined8 *)((puVar18->offHand).weaponAttachments + 2);
+                *(undefined8 *)((puVar19->offHand).weaponAttachments + 10) = uVar4;
+                puVar18 = (usercmd_s *)((puVar18->offHand).attachmentVariationIndices + 5);
+                lVar17 = lVar17 + -1;
+                puVar19 = puVar2;
+              } while (lVar17 != 0);
+              puVar2->buttons = puVar18->buttons;
+              bVar15 = ClActiveClientMP::GetPredictedData(cl,local_40.p_cmdNumber,outPredict);
               if (bVar15) {
-                if (uVar22 < 0x100) {
-                  *param_4 = (uchar)uVar22;
+                if (uVar21 < 0x100) {
+                  *outCmdDelta = (uchar)uVar21;
                   return true;
                 }
                     /* WARNING: Subroutine does not return */
@@ -1909,10 +1916,10 @@ CL_InputMP_GetCommandDelta
               }
             }
             else {
-              ppuVar21 = &param_5;
-              for (lVar18 = 4; lVar18 != 0; lVar18 = lVar18 + -1) {
-                *(undefined1 *)ppuVar21 = 0;
-                ppuVar21 = (usercmd_s **)((longlong)ppuVar21 + 1);
+              ppuVar20 = &outCmd;
+              for (lVar17 = 4; lVar17 != 0; lVar17 = lVar17 + -1) {
+                *(undefined1 *)ppuVar20 = 0;
+                ppuVar20 = (usercmd_s **)((longlong)ppuVar20 + 1);
               }
             }
           }
@@ -1939,12 +1946,12 @@ CL_InputMP_GetCommandDelta
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CL_InputMP_SavePredictedData(LocalClientNum_t param_1)
+void __cdecl CL_InputMP_SavePredictedData(LocalClientNum_t localClientNum)
 
 {
   ClActiveClientMP *this;
   
-  this = ClActiveClientMP::GetClientMP(param_1);
+  this = ClActiveClientMP::GetClientMP(localClientNum);
   ClActiveClientMP::SavePredictedData(this);
   return;
 }
@@ -1977,15 +1984,15 @@ void __cdecl CL_InputMP_SavePredictedData(LocalClientNum_t param_1)
 /* WARNING: Enum "Flags": Some values do not have unique names */
 /* WARNING: Enum "team_t": Some values do not have unique names */
 
-bool __cdecl CL_InputMP_CanRunSpecKeyboardCommand(LocalClientNum_t param_1)
+bool __cdecl CL_InputMP_CanRunSpecKeyboardCommand(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   cg_t *pcVar2;
   
-  bVar1 = CL_Input_IsGamepadEnabled(param_1);
+  bVar1 = CL_Input_IsGamepadEnabled(localClientNum);
   if (!bVar1) {
-    pcVar2 = CG_GetLocalClientGlobals(param_1);
+    pcVar2 = CG_GetLocalClientGlobals(localClientNum);
     if (pcVar2 == (cg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_input_mp.cpp",0x548,
@@ -2008,15 +2015,15 @@ bool __cdecl CL_InputMP_CanRunSpecKeyboardCommand(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_InputMP_ToggleSpecKeyboard(LocalClientNum_t param_1,int param_2)
+void __cdecl CL_InputMP_ToggleSpecKeyboard(LocalClientNum_t localClientNum,int key)
 
 {
   bool bVar1;
   
-  bVar1 = CL_InputMP_CanRunSpecKeyboardCommand(param_1);
+  bVar1 = CL_InputMP_CanRunSpecKeyboardCommand(localClientNum);
   if (bVar1) {
-    CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x10,param_2,0);
-    CL_Input_KeyUp(g_playersKb[(int)param_1] + 0x10,param_2,0);
+    CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x10,key,0);
+    CL_Input_KeyUp(g_playersKb[(int)localClientNum] + 0x10,key,0);
   }
   return;
 }
@@ -2026,15 +2033,15 @@ void __cdecl CL_InputMP_ToggleSpecKeyboard(LocalClientNum_t param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_InputMP_SpecNextKeyboard(LocalClientNum_t param_1,int param_2)
+void __cdecl CL_InputMP_SpecNextKeyboard(LocalClientNum_t localClientNum,int key)
 
 {
   bool bVar1;
   
-  bVar1 = CL_InputMP_CanRunSpecKeyboardCommand(param_1);
+  bVar1 = CL_InputMP_CanRunSpecKeyboardCommand(localClientNum);
   if (bVar1) {
-    CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x11,param_2,0);
-    CL_Input_KeyUp(g_playersKb[(int)param_1] + 0x11,param_2,0);
+    CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x11,key,0);
+    CL_Input_KeyUp(g_playersKb[(int)localClientNum] + 0x11,key,0);
   }
   return;
 }
@@ -2044,15 +2051,15 @@ void __cdecl CL_InputMP_SpecNextKeyboard(LocalClientNum_t param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_InputMP_SpecPrevKeyboard(LocalClientNum_t param_1,int param_2)
+void __cdecl CL_InputMP_SpecPrevKeyboard(LocalClientNum_t localClientNum,int key)
 
 {
   bool bVar1;
   
-  bVar1 = CL_InputMP_CanRunSpecKeyboardCommand(param_1);
+  bVar1 = CL_InputMP_CanRunSpecKeyboardCommand(localClientNum);
   if (bVar1) {
-    CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x12,param_2,0);
-    CL_Input_KeyUp(g_playersKb[(int)param_1] + 0x12,param_2,0);
+    CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x12,key,0);
+    CL_Input_KeyUp(g_playersKb[(int)localClientNum] + 0x12,key,0);
   }
   return;
 }
@@ -2062,22 +2069,22 @@ void __cdecl CL_InputMP_SpecPrevKeyboard(LocalClientNum_t param_1,int param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_InputMP_ExecuteMarkNotify(LocalClientNum_t param_1)
+void __cdecl CL_InputMP_ExecuteMarkNotify(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
-  uint uVar2;
+  uint notifyData;
   
   bVar1 = CG_CalloutMarkerPing_SystemActive();
   if (!bVar1) {
     return;
   }
-  uVar2 = ScriptableCl_GetLootPingPopupIndex(param_1);
-  if (uVar2 != 0xffffffff) {
-    CG_ServerCmd_NotifyServer(param_1,"dpad_mark_scriptable",uVar2);
+  notifyData = ScriptableCl_GetLootPingPopupIndex(localClientNum);
+  if (notifyData != 0xffffffff) {
+    CG_ServerCmd_NotifyServer(localClientNum,"dpad_mark_scriptable",notifyData);
     return;
   }
-  CG_ServerCmd_NotifyServer(param_1,"dpad_mark_location",1);
+  CG_ServerCmd_NotifyServer(localClientNum,"dpad_mark_location",1);
   return;
 }
 
@@ -2087,7 +2094,7 @@ void __cdecl CL_InputMP_ExecuteMarkNotify(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_InputMP_ExecuteMark(LocalClientNum_t param_1,bool param_2)
+void __cdecl CL_InputMP_ExecuteMark(LocalClientNum_t localClientNum,bool nextFrame)
 
 {
   dvar_t *pdVar1;
@@ -2103,10 +2110,10 @@ void __cdecl CL_InputMP_ExecuteMark(LocalClientNum_t param_1,bool param_2)
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_calloutmarkerping_use_prediction);
     if ((pdVar1->current).enabled != false) {
-      CG_CalloutMarkerPing_QueueMarkAction(param_1,false,param_2);
+      CG_CalloutMarkerPing_QueueMarkAction(localClientNum,false,nextFrame);
       return;
     }
-    CL_InputMP_ExecuteMarkNotify(param_1);
+    CL_InputMP_ExecuteMarkNotify(localClientNum);
   }
   return;
 }
@@ -2117,7 +2124,7 @@ void __cdecl CL_InputMP_ExecuteMark(LocalClientNum_t param_1,bool param_2)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_InputMP_ExecuteMarkCommit(LocalClientNum_t param_1)
+void __cdecl CL_InputMP_ExecuteMarkCommit(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -2135,10 +2142,10 @@ void __cdecl CL_InputMP_ExecuteMarkCommit(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_calloutmarkerping_use_prediction);
   if ((pdVar1->current).enabled != false) {
-    CG_CalloutMarkerPing_Predicted_Commit(param_1);
+    CG_CalloutMarkerPing_Predicted_Commit(localClientNum);
     return;
   }
-  CL_InputMP_ExecuteMarkNotify(param_1);
+  CL_InputMP_ExecuteMarkNotify(localClientNum);
   return;
 }
 
@@ -2148,7 +2155,7 @@ void __cdecl CL_InputMP_ExecuteMarkCommit(LocalClientNum_t param_1)
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CL_InputMP_ExecuteMarkCancel(LocalClientNum_t param_1)
+void __cdecl CL_InputMP_ExecuteMarkCancel(LocalClientNum_t localClientNum)
 
 {
   dvar_t *pdVar1;
@@ -2161,7 +2168,7 @@ void __cdecl CL_InputMP_ExecuteMarkCancel(LocalClientNum_t param_1)
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_calloutmarkerping_use_prediction);
   if ((pdVar1->current).enabled != false) {
-    CG_CalloutMarkerPing_Predicted_Cancel(param_1);
+    CG_CalloutMarkerPing_Predicted_Cancel(localClientNum);
   }
   return;
 }
@@ -2200,259 +2207,259 @@ void __cdecl CL_InputMP_ExecuteMarkCancel(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CL_InputMP_ExecBinding(LocalClientNum_t param_1,int param_2,int param_3,int param_4)
+void __cdecl CL_InputMP_ExecBinding(LocalClientNum_t localClientNum,int kb,int key,int forceNotify)
 
 {
-  playerState_s *ppVar1;
+  playerState_s *ps;
   GameModeFlagContainer<PMoveFlagsCommon,PMoveFlagsSP,PMoveFlagsMP,64> *this;
-  PlayerEquippedWeaponState *pPVar2;
-  short sVar3;
-  connstate_t cVar4;
+  PlayerEquippedWeaponState *pPVar1;
+  short sVar2;
+  connstate_t cVar3;
+  bool bVar4;
   bool bVar5;
-  bool bVar6;
-  GameModeType GVar7;
-  uint uVar8;
+  GameModeType GVar6;
+  uint uVar7;
+  int iVar8;
   int iVar9;
-  int iVar10;
-  uint uVar11;
-  cg_t *pcVar12;
-  ClActiveClient *pCVar13;
-  BgWeaponMap *pBVar14;
-  Weapon *pWVar15;
-  ClActiveClientMP *pCVar16;
+  uint uVar10;
+  cg_t *pcVar11;
+  ClActiveClient *pCVar12;
+  BgWeaponMap *weaponMap;
+  Weapon *r_weapon;
+  ClActiveClientMP *pCVar13;
   char *_Str;
   Online_Loot *this_00;
   StringTable *apSStack_38 [2];
   
-  if (LOCAL_CLIENT_1 < param_1) {
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0x9e,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  if ((clientUIActives[(int)param_1].frontEndSceneState != INACTIVE) ||
-     (clientUIActives[(int)param_1].cgameInitialized == false)) {
+  if ((clientUIActives[(int)localClientNum].frontEndSceneState != INACTIVE) ||
+     (clientUIActives[(int)localClientNum].cgameInitialized == false)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_input_mp.cpp",0x5c9,
                        ASSERT_TYPE_ASSERT,"(CL_IsGameClientActive( localClientNum ))","%s");
   }
-  bVar5 = CG_IsFullyInitialized(param_1);
-  if (!bVar5) {
+  bVar4 = CG_IsFullyInitialized(localClientNum);
+  if (!bVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_input_mp.cpp",0x5cc,
                        ASSERT_TYPE_ASSERT,"(CG_IsFullyInitialized( localClientNum ))","%s");
   }
-  if (param_2 != 0) {
-    CL_MainMP_CheckNotify(param_1,param_2,param_4);
+  if (kb != 0) {
+    CL_MainMP_CheckNotify(localClientNum,kb,forceNotify);
   }
-  iVar10 = com_frameTime;
-  if (LOCAL_CLIENT_1 < param_1) {
+  iVar9 = com_frameTime;
+  if (LOCAL_CLIENT_1 < localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client\\cl_ui_active_client.h",0xae,
                        ASSERT_TYPE_ASSERT,"(unsigned)( localClientNum ) < (unsigned)( 2 )",
                        "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                       );
   }
-  cVar4 = clientUIActives[(int)param_1].connectionState;
-  pcVar12 = CG_GetLocalClientGlobals(param_1);
-  ppVar1 = &pcVar12->predictedPlayerState;
-  sVar3 = (pcVar12->predictedPlayerState).cursorHintBinding;
-  if (sVar3 != 0) {
-    uVar8 = (uint)sVar3;
-    if (((((uVar8 & 1) == 0) || (uVar8 - 0x75 < 0x84)) || (0xfe < (int)uVar8)) || (sVar3 == 0)) {
+  cVar3 = clientUIActives[(int)localClientNum].connectionState;
+  pcVar11 = CG_GetLocalClientGlobals(localClientNum);
+  ps = &pcVar11->predictedPlayerState;
+  sVar2 = (pcVar11->predictedPlayerState).cursorHintBinding;
+  if (sVar2 != 0) {
+    uVar7 = (uint)sVar2;
+    if (((((uVar7 & 1) == 0) || (uVar7 - 0x75 < 0x84)) || (0xfe < (int)uVar7)) || (sVar2 == 0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_input_mp.cpp",0x5db,
                          ASSERT_TYPE_ASSERT,"(Com_Keys_IsUseCmd( ps->cursorHintBinding ))","%s");
     }
-    iVar9 = (int)(pcVar12->predictedPlayerState).cursorHintBinding;
-    if ((iVar9 == param_2) && ((pcVar12->predictedPlayerState).cursorHint != HINT_NONE)) {
-      CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x29,param_3,iVar10);
+    iVar8 = (int)(pcVar11->predictedPlayerState).cursorHintBinding;
+    if ((iVar8 == kb) && ((pcVar11->predictedPlayerState).cursorHint != HINT_NONE)) {
+      CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x29,key,iVar9);
     }
-    else if (iVar9 + 1 == param_2) {
-      CL_Input_KeyUp(g_playersKb[(int)param_1] + 0x29,param_3,iVar10);
+    else if (iVar8 + 1 == kb) {
+      CL_Input_KeyUp(g_playersKb[(int)localClientNum] + 0x29,key,iVar9);
     }
   }
-  switch(param_2) {
+  switch(kb) {
   default:
-    CL_Input_ExecBindingCommon(param_1,param_2,param_3,param_4);
+    CL_Input_ExecBindingCommon(localClientNum,kb,key,forceNotify);
     break;
   case 7:
-    bVar5 = CL_Input_IsGamepadEnabled(param_1);
-    if (bVar5) {
-      CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x34,param_3,iVar10);
+    bVar4 = CL_Input_IsGamepadEnabled(localClientNum);
+    if (bVar4) {
+      CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x34,key,iVar9);
     }
-    CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x18,param_3,iVar10);
-    CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x2e,param_3,iVar10);
-    CG_OnOffhandKeyDown(param_1,0x2000);
+    CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x18,key,iVar9);
+    CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x2e,key,iVar9);
+    CG_OnOffhandKeyDown(localClientNum,0x2000);
     break;
   case 0x1f:
-    if ((int)cVar4 < 3) {
-      pCVar16 = (ClActiveClientMP *)0x0;
+    if ((int)cVar3 < 3) {
+      pCVar13 = (ClActiveClientMP *)0x0;
 LAB_141a87542:
-      bVar5 = false;
+      bVar4 = false;
     }
     else {
-      pCVar16 = ClActiveClientMP::GetClientMP(param_1);
-      if (pCVar16 == (ClActiveClientMP *)0x0) goto LAB_141a87542;
-      bVar5 = true;
+      pCVar13 = ClActiveClientMP::GetClientMP(localClientNum);
+      if (pCVar13 == (ClActiveClientMP *)0x0) goto LAB_141a87542;
+      bVar4 = true;
     }
-    bVar6 = CL_Input_IgnoreStance(param_1);
-    CL_Input_OnStanceDown(param_1,(ClActiveClient *)pCVar16,param_3,bVar6,bVar5);
-    bVar5 = CL_Input_CanKeybindTriggerCopyLoadout(param_1,param_2,param_3,iVar10);
-    if (bVar5) {
-      CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x37,param_3,iVar10);
+    bVar5 = CL_Input_IgnoreStance(localClientNum);
+    CL_Input_OnStanceDown(localClientNum,(ClActiveClient *)pCVar13,key,bVar5,bVar4);
+    bVar4 = CL_Input_CanKeybindTriggerCopyLoadout(localClientNum,kb,key,iVar9);
+    if (bVar4) {
+      CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x37,key,iVar9);
     }
-    bVar5 = CL_Input_CanKeybindTriggerCutParachute(param_1,param_2);
-    if (bVar5) {
-      CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x38,param_3,iVar10);
+    bVar4 = CL_Input_CanKeybindTriggerCutParachute(localClientNum,kb);
+    if (bVar4) {
+      CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x38,key,iVar9);
     }
-    bVar5 = CL_Input_CanKeybindTriggerSwitchSeat(param_1,param_2);
-    if (bVar5) {
-      CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x32,param_3,iVar10);
+    bVar4 = CL_Input_CanKeybindTriggerSwitchSeat(localClientNum,kb);
+    if (bVar4) {
+      CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x32,key,iVar9);
     }
     break;
   case 0x20:
-    if ((int)cVar4 < 3) {
-      pCVar16 = (ClActiveClientMP *)0x0;
+    if ((int)cVar3 < 3) {
+      pCVar13 = (ClActiveClientMP *)0x0;
     }
     else {
-      pCVar16 = ClActiveClientMP::GetClientMP(param_1);
+      pCVar13 = ClActiveClientMP::GetClientMP(localClientNum);
     }
-    bVar5 = CL_Input_IgnoreStance(param_1);
-    CL_Input_OnStanceUp(param_1,(ClActiveClient *)pCVar16,param_3,bVar5,2 < (int)cVar4);
-    CL_Input_KeyUp(g_playersKb[(int)param_1] + 0x37,param_3,iVar10);
-    CL_Input_KeyUp(g_playersKb[(int)param_1] + 0x38,param_3,iVar10);
-    CL_Input_KeyUp(g_playersKb[(int)param_1] + 0x32,param_3,iVar10);
+    bVar4 = CL_Input_IgnoreStance(localClientNum);
+    CL_Input_OnStanceUp(localClientNum,(ClActiveClient *)pCVar13,key,bVar4,2 < (int)cVar3);
+    CL_Input_KeyUp(g_playersKb[(int)localClientNum] + 0x37,key,iVar9);
+    CL_Input_KeyUp(g_playersKb[(int)localClientNum] + 0x38,key,iVar9);
+    CL_Input_KeyUp(g_playersKb[(int)localClientNum] + 0x32,key,iVar9);
     break;
   case 0x21:
-    bVar5 = CL_Input_CanKeybindTriggerSwitchSeat(param_1,param_2);
-    if (bVar5) {
-      CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x32,param_3,iVar10);
+    bVar4 = CL_Input_CanKeybindTriggerSwitchSeat(localClientNum,kb);
+    if (bVar4) {
+      CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x32,key,iVar9);
     }
-    bVar5 = CL_Input_IsGamepadEnabled(param_1);
-    if (!bVar5) {
-      CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x33,param_3,iVar10);
+    bVar4 = CL_Input_IsGamepadEnabled(localClientNum);
+    if (!bVar4) {
+      CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x33,key,iVar9);
     }
-    if (2 < (int)cVar4) {
-      CL_Input_KeyDown(g_playersKb[(int)param_1] + 0xc,param_3,iVar10);
-      bVar5 = CL_Input_IgnoreStance(param_1);
-      if (!bVar5) {
-        bVar5 = BG_GameInterface_IsTakedownPending(ppVar1);
-        if (bVar5) {
+    if (2 < (int)cVar3) {
+      CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0xc,key,iVar9);
+      bVar4 = CL_Input_IgnoreStance(localClientNum);
+      if (!bVar4) {
+        bVar4 = BG_GameInterface_IsTakedownPending(ps);
+        if (bVar4) {
           return;
         }
-        this = &(pcVar12->predictedPlayerState).pm_flags;
-        bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+        this = &(pcVar11->predictedPlayerState).pm_flags;
+        bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
                 ::TestFlagInternal(this,ACTIVE,5);
-        if (bVar5) {
+        if (bVar4) {
           return;
         }
-        bVar5 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
+        bVar4 = GameModeFlagContainer<enum_PMoveFlagsCommon,enum_PMoveFlagsSP,enum_PMoveFlagsMP,64>
                 ::TestFlagInternal(this,ACTIVE,0x1d);
-        if (!bVar5) {
-          pCVar16 = ClActiveClientMP::GetClientMP(param_1);
-          iVar9 = *(int *)((longlong)&pCVar16->_padding_ + 4);
-          if (iVar9 - 3U < 2) {
-            CL_SetStance(param_1,CL_STANCE_STAND,5);
+        if (!bVar4) {
+          pCVar13 = ClActiveClientMP::GetClientMP(localClientNum);
+          iVar8 = *(int *)((longlong)&pCVar13->_padding_ + 4);
+          if (iVar8 - 3U < 2) {
+            CL_SetStance(localClientNum,CL_STANCE_STAND,5);
           }
-          else if (iVar9 != 0) {
-            CL_SetStance(param_1,CL_STANCE_STAND,0);
+          else if (iVar8 != 0) {
+            CL_SetStance(localClientNum,CL_STANCE_STAND,0);
             return;
           }
         }
       }
-      CL_Input_KeyDown(g_playersKb[(int)param_1] + 10,param_3,iVar10);
+      CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 10,key,iVar9);
     }
     break;
   case 0x27:
-    if (2 < (int)cVar4) {
-      pCVar16 = ClActiveClientMP::GetClientMP(param_1);
-      pBVar14 = (BgWeaponMap *)CgWeaponMap::GetInstance(param_1);
-      pWVar15 = BG_GetCurrentWeaponForPlayer(pBVar14,ppVar1);
-      bVar5 = BG_UsingAlternate(ppVar1);
-      bVar5 = BG_IsAimDownSight(pWVar15,bVar5);
-      if (bVar5) {
-        if (pBVar14 == (BgWeaponMap *)0x0) {
+    if (2 < (int)cVar3) {
+      pCVar13 = ClActiveClientMP::GetClientMP(localClientNum);
+      weaponMap = (BgWeaponMap *)CgWeaponMap::GetInstance(localClientNum);
+      r_weapon = BG_GetCurrentWeaponForPlayer(weaponMap,ps);
+      bVar4 = BG_UsingAlternate(ps);
+      bVar4 = BG_IsAimDownSight(r_weapon,bVar4);
+      if (bVar4) {
+        if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x46f,
                              ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
         }
-        bVar5 = BG_Skydive_IsSkydiving(ppVar1);
-        if ((!bVar5) && (bVar5 = BG_Ladder_IsDualWieldingAllowed(ppVar1), bVar5)) {
-          if (pBVar14 == (BgWeaponMap *)0x0) {
+        bVar4 = BG_Skydive_IsSkydiving(ps);
+        if ((!bVar4) && (bVar4 = BG_Ladder_IsDualWieldingAllowed(ps), bVar4)) {
+          if (weaponMap == (BgWeaponMap *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapons.h",0x441,
                                ASSERT_TYPE_ASSERT,"(weaponMap)","%s");
           }
-          if (((pWVar15->weaponIdx != 0) &&
-              (iVar9 = BG_GetEquippedWeaponIndex(pBVar14,ppVar1,pWVar15), -1 < iVar9)) &&
-             ((pPVar2 = (pcVar12->predictedPlayerState).weapEquippedData + iVar9,
-              pPVar2 != (PlayerEquippedWeaponState *)0x0 && (pPVar2->dualWielding == true))))
+          if (((r_weapon->weaponIdx != 0) &&
+              (iVar8 = BG_GetEquippedWeaponIndex(weaponMap,ps,r_weapon), -1 < iVar8)) &&
+             ((pPVar1 = (pcVar11->predictedPlayerState).weapEquippedData + iVar8,
+              pPVar1 != (PlayerEquippedWeaponState *)0x0 && (pPVar1->dualWielding == true))))
           goto LAB_141a87876;
         }
-        *(bool *)&pCVar16->_padding_ = (char)pCVar16->_padding_ == '\0';
+        *(bool *)&pCVar13->_padding_ = (char)pCVar13->_padding_ == '\0';
       }
       else {
 LAB_141a87876:
-        *(undefined1 *)&pCVar16->_padding_ = 0;
-        CL_Input_KeyDown(g_playersKb[(int)param_1] + 9,param_3,iVar10);
-        CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x1f,param_3,iVar10);
+        *(undefined1 *)&pCVar13->_padding_ = 0;
+        CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 9,key,iVar9);
+        CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x1f,key,iVar9);
       }
     }
-    CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x26,param_3,iVar10);
+    CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x26,key,iVar9);
     break;
   case 0x4c:
-    if (2 < (int)cVar4) {
-      g_playersKb[(int)param_1][0xe].active = false;
-      iVar10 = CL_Mgr_GetControllerFromClient(param_1);
-      bVar5 = GamerProfile_GetFreeLook(iVar10);
-      if (!bVar5) {
-        pCVar16 = ClActiveClientMP::GetClientMP(param_1);
+    if (2 < (int)cVar3) {
+      g_playersKb[(int)localClientNum][0xe].active = false;
+      iVar9 = CL_Mgr_GetControllerFromClient(localClientNum);
+      bVar4 = GamerProfile_GetFreeLook(iVar9);
+      if (!bVar4) {
+        pCVar13 = ClActiveClientMP::GetClientMP(localClientNum);
         ClActiveClient_SetCLViewangle
-                  ((ClActiveClient *)pCVar16,0,-(pCVar16->snap).ps.delta_angles.v[0]);
+                  ((ClActiveClient *)pCVar13,0,-(pCVar13->snap).ps.delta_angles.v[0]);
       }
     }
     break;
   case 0x75:
   case 0x76:
-    if (2 < (int)cVar4) {
-      pCVar16 = ClActiveClientMP::GetClientMP(param_1);
-      (**(code **)(pCVar16->_padding_ + 0x18))(pCVar16);
+    if (2 < (int)cVar3) {
+      pCVar13 = ClActiveClientMP::GetClientMP(localClientNum);
+      (**(code **)(pCVar13->_padding_ + 0x18))(pCVar13);
     }
     break;
   case 0x77:
-    bVar5 = Dvar_GetBool_Internal_DebugName(DVARBOOL_cl_textChatEnabled,"cl_textChatEnabled");
-    if (bVar5) {
-      iVar10 = CL_Mgr_GetControllerFromClient(param_1);
-      bVar5 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(iVar10);
-      if (bVar5) {
-        Cbuf_AddText(param_1,"chatmodepublic\n");
+    bVar4 = Dvar_GetBool_Internal_DebugName(DVARBOOL_cl_textChatEnabled,"cl_textChatEnabled");
+    if (bVar4) {
+      iVar9 = CL_Mgr_GetControllerFromClient(localClientNum);
+      bVar4 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(iVar9);
+      if (bVar4) {
+        Cbuf_AddText(localClientNum,"chatmodepublic\n");
       }
     }
     break;
   case 0x78:
-    bVar5 = Dvar_GetBool_Internal_DebugName(DVARBOOL_cl_textChatEnabled,"cl_textChatEnabled");
-    if (bVar5) {
-      iVar10 = CL_Mgr_GetControllerFromClient(param_1);
-      bVar5 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(iVar10);
-      if (bVar5) {
-        Cbuf_AddText(param_1,"chatmodeteam\n");
+    bVar4 = Dvar_GetBool_Internal_DebugName(DVARBOOL_cl_textChatEnabled,"cl_textChatEnabled");
+    if (bVar4) {
+      iVar9 = CL_Mgr_GetControllerFromClient(localClientNum);
+      bVar4 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(iVar9);
+      if (bVar4) {
+        Cbuf_AddText(localClientNum,"chatmodeteam\n");
       }
     }
     break;
   case 0x79:
-    bVar5 = Dvar_GetBool_Internal_DebugName(DVARBOOL_cl_textChatEnabled,"cl_textChatEnabled");
-    if (bVar5) {
-      iVar10 = CL_Mgr_GetControllerFromClient(param_1);
-      bVar5 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(iVar10);
-      if (bVar5) {
-        Cbuf_AddText(param_1,"chatmodelastused\n");
+    bVar4 = Dvar_GetBool_Internal_DebugName(DVARBOOL_cl_textChatEnabled,"cl_textChatEnabled");
+    if (bVar4) {
+      iVar9 = CL_Mgr_GetControllerFromClient(localClientNum);
+      bVar4 = Live_GetDoesUserHaveOnlineCommunicationsPrivilege(iVar9);
+      if (bVar4) {
+        Cbuf_AddText(localClientNum,"chatmodelastused\n");
       }
     }
     break;
   case 0x7b:
-    CG_View_ToggleCenterView(param_1);
+    CG_View_ToggleCenterView(localClientNum);
     break;
   case 0x81:
   case 0x82:
@@ -2481,59 +2488,59 @@ LAB_141a87876:
         return;
       }
     }
-    uVar8 = 0xffffffff;
-    iVar10 = CL_Mgr_GetControllerFromClient(param_1);
+    uVar7 = 0xffffffff;
+    iVar9 = CL_Mgr_GetControllerFromClient(localClientNum);
     this_00 = Online_Loot::GetInstance();
-    uVar11 = Online_Loot::GetItemUnlockQuantity(this_00,iVar10,createAClassFeatureID);
-    if (((uVar11 != 0) ||
-        (bVar5 = Dvar_GetBool_Internal_DebugName(DVARBOOL_xblive_privatematch,"xblive_privatematch")
-        , bVar5)) && (GVar7 = Com_GameMode_GetActiveGameMode(), GVar7 != CP)) {
-      uVar11 = param_2 - 0x93;
-      if (uVar11 < 5) {
-        CG_ServerCmd_NotifyServer(param_1,"class_select",uVar11);
-        uVar8 = uVar11;
+    uVar10 = Online_Loot::GetItemUnlockQuantity(this_00,iVar9,createAClassFeatureID);
+    if (((uVar10 != 0) ||
+        (bVar4 = Dvar_GetBool_Internal_DebugName(DVARBOOL_xblive_privatematch,"xblive_privatematch")
+        , bVar4)) && (GVar6 = Com_GameMode_GetActiveGameMode(), GVar6 != CP)) {
+      uVar10 = kb - 0x93;
+      if (uVar10 < 5) {
+        CG_ServerCmd_NotifyServer(localClientNum,"class_select",uVar10);
+        uVar7 = uVar10;
       }
-      else if (param_2 - 0xf0U < 5) {
-        uVar8 = param_2 - 0xeb;
-        CG_ServerCmd_NotifyServer(param_1,"class_select",uVar8);
+      else if (kb - 0xf0U < 5) {
+        uVar7 = kb - 0xeb;
+        CG_ServerCmd_NotifyServer(localClientNum,"class_select",uVar7);
       }
-      LUI_BeginEvent(param_1,"lui_fastloadout_keybind_used",LUI_luaVM);
+      LUI_BeginEvent(localClientNum,"lui_fastloadout_keybind_used",LUI_luaVM);
       if (LUI_luaVM != (lua_State *)0x0) {
-        if (uVar8 < 10) {
-          LUI_SetTableInt("index",(longlong)(int)uVar8,LUI_luaVM);
+        if (uVar7 < 10) {
+          LUI_SetTableInt("index",(longlong)(int)uVar7,LUI_luaVM);
         }
         LUI_EndEvent(LUI_luaVM);
       }
     }
     break;
   case 0xfb:
-    CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x41,param_3,iVar10);
+    CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x41,key,iVar9);
   case 5:
-    bVar5 = CL_Input_IsGamepadEnabled(param_1);
-    if (bVar5) {
-      CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x33,param_3,iVar10);
+    bVar4 = CL_Input_IsGamepadEnabled(localClientNum);
+    if (bVar4) {
+      CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x33,key,iVar9);
     }
-    CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x17,param_3,iVar10);
-    CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x2e,param_3,iVar10);
-    CG_OnOffhandKeyDown(param_1,0x1000);
+    CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x17,key,iVar9);
+    CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x2e,key,iVar9);
+    CG_OnOffhandKeyDown(localClientNum,0x1000);
     break;
   case 0xfd:
-    bVar5 = CL_InputMP_IsPlayerUsingBumperPingLayout(param_1);
-    if (!bVar5) {
-      bVar5 = CL_Input_IsGamepadEnabled(param_1);
-      CL_InputMP_ExecuteMark(param_1,!bVar5);
+    bVar4 = CL_InputMP_IsPlayerUsingBumperPingLayout(localClientNum);
+    if (!bVar4) {
+      bVar4 = CL_Input_IsGamepadEnabled(localClientNum);
+      CL_InputMP_ExecuteMark(localClientNum,!bVar4);
     }
-    CL_Input_KeyDown(g_playersKb[(int)param_1] + 0x42,param_3,iVar10);
+    CL_Input_KeyDown(g_playersKb[(int)localClientNum] + 0x42,key,iVar9);
     break;
   case 0xfe:
-    pCVar13 = ClActiveClient::GetClient(param_1);
-    bVar5 = pCVar13->mustNotActivatePing;
-    bVar6 = CL_InputMP_IsPlayerUsingBumperPingLayout(param_1);
-    if ((bVar6) && (bVar5 == false)) {
-      CL_InputMP_ExecuteMark(param_1,false);
+    pCVar12 = ClActiveClient::GetClient(localClientNum);
+    bVar4 = pCVar12->mustNotActivatePing;
+    bVar5 = CL_InputMP_IsPlayerUsingBumperPingLayout(localClientNum);
+    if ((bVar5) && (bVar4 == false)) {
+      CL_InputMP_ExecuteMark(localClientNum,false);
     }
-    pCVar13->mustNotActivatePing = false;
-    CL_Input_KeyUp(g_playersKb[(int)param_1] + 0x42,param_3,iVar10);
+    pCVar12->mustNotActivatePing = false;
+    CL_Input_KeyUp(g_playersKb[(int)localClientNum] + 0x42,key,iVar9);
   }
   return;
 }
@@ -2543,15 +2550,15 @@ LAB_141a87876:
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl CL_InputMP_IsPlayerUsingBumperPingLayout(LocalClientNum_t param_1)
+bool __cdecl CL_InputMP_IsPlayerUsingBumperPingLayout(LocalClientNum_t localClientNum)
 
 {
   bool bVar1;
   char *pcVar2;
   
-  pcVar2 = GamerProfile_GetCurrentButtonLayout(param_1);
+  pcVar2 = GamerProfile_GetCurrentButtonLayout(localClientNum);
   pcVar2 = I_strstr(pcVar2,"buttons_br_ping_lb");
-  bVar1 = CL_Input_IsGamepadEnabled(param_1);
+  bVar1 = CL_Input_IsGamepadEnabled(localClientNum);
   if ((bVar1) && (pcVar2 != (char *)0x0)) {
     return true;
   }
@@ -2572,20 +2579,20 @@ bool __cdecl CL_InputMP_IsPlayerUsingBumperPingLayout(LocalClientNum_t param_1)
 /* WARNING: Enum "team_t": Some values do not have unique names */
 /* WARNING: Enum "FootstepMoveType_t": Some values do not have unique names */
 
-void __cdecl CL_InputMP_SetCommandDurationMsg(LocalClientNum_t param_1,msg_t *param_2)
+void __cdecl CL_InputMP_SetCommandDurationMsg(LocalClientNum_t localClientNum,msg_t *msg)
 
 {
   uint uVar1;
   uint uVar2;
   ClActiveClientMP *pCVar3;
   
-  if (param_2 == (msg_t *)0x0) {
+  if (msg == (msg_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\client_mp\\cl_input_mp.cpp",0x745,
                        ASSERT_TYPE_ASSERT,"(msg)","%s");
   }
-  pCVar3 = ClActiveClientMP::GetClientMP(param_1);
-  uVar1 = MSG_ReadByte(param_2);
+  pCVar3 = ClActiveClientMP::GetClientMP(localClientNum);
+  uVar1 = MSG_ReadByte(msg);
   uVar2 = Com_GetUserCommandConstantMsec();
   if ((int)uVar2 < (int)uVar1) {
     uVar2 = uVar1;

@@ -43,7 +43,7 @@ bdLootGenerationOpenLootDropResponse::reset(bdLootGenerationOpenLootDropResponse
 
 bool __thiscall
 bdLootGenerationOpenLootDropResponse::deserialize
-          (bdLootGenerationOpenLootDropResponse *this,bdStructBufferDeserializer *param_1)
+          (bdLootGenerationOpenLootDropResponse *this,bdStructBufferDeserializer *deserializer)
 
 {
   bool bVar1;
@@ -59,11 +59,11 @@ bdLootGenerationOpenLootDropResponse::deserialize
   local_3ea0 = 0xfffffffffffffffe;
   local_18 = __security_cookie ^ (ulonglong)auStack_3ee8;
   local_3ec8[0] = 0;
-  bVar1 = bdHTTPProxyResponse::deserializeStatusCode((bdHTTPProxyResponse *)this,param_1,local_3ec8)
-  ;
+  bVar1 = bdHTTPProxyResponse::deserializeStatusCode
+                    ((bdHTTPProxyResponse *)this,deserializer,local_3ec8);
   if (bVar1) {
     bVar1 = bdHTTPProxyResponse::deserializeBody
-                      ((bdHTTPProxyResponse *)this,param_1,local_3e98,16000);
+                      ((bdHTTPProxyResponse *)this,deserializer,local_3e98,16000);
     if (!bVar1) goto LAB_143688f8c;
     bVar1 = true;
   }
@@ -97,7 +97,7 @@ LAB_143688fe3:
 
 bool __thiscall
 bdLootGenerationOpenLootDropResponse::serialize
-          (bdLootGenerationOpenLootDropResponse *this,bdStructBufferSerializer *param_1)
+          (bdLootGenerationOpenLootDropResponse *this,bdStructBufferSerializer *serializer)
 
 {
   bdHandleAssert(false,"false",

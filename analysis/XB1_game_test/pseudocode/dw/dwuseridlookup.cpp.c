@@ -4,20 +4,20 @@
 
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-char * __cdecl dwPlatformTypes_GetAccountTypeString(ClientPlatform param_1)
+char * __cdecl dwPlatformTypes_GetAccountTypeString(ClientPlatform platform)
 
 {
-  if (param_1 == PLATFORM_START) {
+  if (platform == PLATFORM_START) {
     return "steam";
   }
-  if (param_1 == PLATFORM_BATTLENET) {
+  if (platform == PLATFORM_BATTLENET) {
     return "bnet";
   }
-  if (param_1 == PLATFORM_XB3) {
+  if (platform == PLATFORM_XB3) {
     return "xbl";
   }
-  if (param_1 != PLATFORM_PS4) {
-    if (param_1 != PLATFORM_WEGAME) {
+  if (platform != PLATFORM_PS4) {
+    if (platform != PLATFORM_WEGAME) {
       return (char *)0x0;
     }
     return "wecn";
@@ -41,20 +41,20 @@ ResolveUniversalIdsRequest::ResolveUniversalIdsRequest(ResolveUniversalIdsReques
 
 // 1409B40A0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdgetcrossplatformuseridsresponse.h:19)
 
-void __cdecl bdGetCrossPlatformUserIDsResponse::operator_delete(void *param_1)
+void __cdecl bdGetCrossPlatformUserIDsResponse::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
 
 // 1409B40C0  operator_delete  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdlobby/bdcrossplatformidentity/bdgetplatformuseridsresponse.h:19)
 
-void __cdecl bdGetPlatformUserIDsResponse::operator_delete(void *param_1)
+void __cdecl bdGetPlatformUserIDsResponse::operator_delete(void *p)
 
 {
-  bdMemory::deallocate(param_1);
+  bdMemory::deallocate(p);
   return;
 }
 
@@ -138,7 +138,7 @@ void __cdecl _dynamic_initializer_for__s_platformIdRequests__(void)
 
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 
-void __cdecl ResolveUniversalIdsCallback(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl ResolveUniversalIdsCallback(GenericTask *task,eTaskManagerTaskState taskState)
 
 {
   char cVar1;
@@ -152,14 +152,14 @@ void __cdecl ResolveUniversalIdsCallback(GenericTask *param_1,eTaskManagerTaskSt
   char *pcVar6;
   XUID XVar7;
   longlong lVar8;
-  uint uVar9;
-  longlong lVar10;
+  uint index;
+  longlong lVar9;
   XUID *this_02;
   ResolveUniversalIdsRequest *local_res18;
   undefined1 local_58 [24];
   
   local_res18 = s_universalIdRequests;
-  while (local_res18->taskId != param_1->m_localTaskId) {
+  while (local_res18->taskId != task->m_localTaskId) {
     local_res18 = local_res18 + 1;
     if (0x14908f777 < (longlong)local_res18) {
                     /* WARNING: Subroutine does not return */
@@ -168,19 +168,19 @@ void __cdecl ResolveUniversalIdsCallback(GenericTask *param_1,eTaskManagerTaskSt
                          "Received DW Resolve Universal Id result with no matching request.");
     }
   }
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     pbVar2 = local_res18->response;
     this_02 = local_res18->resultXuids;
     uVar4 = bdGetCrossPlatformUserIDsResponse::getNumUsers(pbVar2);
-    uVar9 = 0;
+    index = 0;
     *local_res18->numResults = uVar4;
     if (uVar4 != 0) {
       do {
-        this = bdGetCrossPlatformUserIDsResponse::getMappedUser(pbVar2,uVar9);
+        this = bdGetCrossPlatformUserIDsResponse::getMappedUser(pbVar2,index);
         bVar3 = bdCrossPlatformIdentityMappedUser::isValid(this);
         if (bVar3) {
           this_00 = DWServicesAccess::GetInstance();
-          this_01 = DWServicesAccess::getLoginResult(this_00,param_1->m_controllerIndex);
+          this_01 = DWServicesAccess::getLoginResult(this_00,task->m_controllerIndex);
           pcVar5 = bdLoginResult::getAccountType(this_01);
           pcVar6 = bdCrossPlatformIdentityMappedUser::getAccountType(this);
           if (pcVar6 == (char *)0x0) {
@@ -193,10 +193,10 @@ void __cdecl ResolveUniversalIdsCallback(GenericTask *param_1,eTaskManagerTaskSt
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                                ASSERT_TYPE_SANITY,"( s1 )","%s");
           }
-          lVar10 = (longlong)pcVar6 - (longlong)pcVar5;
+          lVar9 = (longlong)pcVar6 - (longlong)pcVar5;
           lVar8 = 0x7fffffff;
           do {
-            pcVar6 = pcVar5 + lVar10;
+            pcVar6 = pcVar5 + lVar9;
             cVar1 = *pcVar5;
             pcVar5 = pcVar5 + 1;
             if (lVar8 == 0) break;
@@ -217,12 +217,12 @@ void __cdecl ResolveUniversalIdsCallback(GenericTask *param_1,eTaskManagerTaskSt
           XVar7 = XUID::NullXUID();
           XUID::operator=(this_02,(XUID *)XVar7.m_id);
         }
-        uVar9 = uVar9 + 1;
+        index = index + 1;
         this_02 = this_02 + 1;
-      } while (uVar9 < uVar4);
+      } while (index < uVar4);
     }
   }
-  (*local_res18->callback)(param_1,param_2);
+  (*local_res18->callback)(task,taskState);
   pbVar2 = local_res18->response;
   if (pbVar2 != (bdGetCrossPlatformUserIDsResponse *)0x0) {
     lVar8 = (longlong)*(int *)(*(longlong *)&pbVar2->field_0x8 + 4);
@@ -240,7 +240,7 @@ void __cdecl ResolveUniversalIdsCallback(GenericTask *param_1,eTaskManagerTaskSt
 /* WARNING: Enum "bdLobbyErrorCode": Some values do not have unique names */
 /* WARNING: Enum "ClientPlatform": Some values do not have unique names */
 
-void __cdecl ResolvePlatformIdsCallback(GenericTask *param_1,eTaskManagerTaskState param_2)
+void __cdecl ResolvePlatformIdsCallback(GenericTask *task,eTaskManagerTaskState taskState)
 
 {
   char cVar1;
@@ -253,14 +253,14 @@ void __cdecl ResolvePlatformIdsCallback(GenericTask *param_1,eTaskManagerTaskSta
   char *pcVar7;
   ulong64 uVar8;
   char *pcVar9;
-  uint uVar10;
+  uint index;
+  longlong lVar10;
   longlong lVar11;
   longlong lVar12;
-  longlong lVar13;
   ResolvePlatformIdsRequest *local_res18;
   
   local_res18 = s_platformIdRequests;
-  while (local_res18->taskId != param_1->m_localTaskId) {
+  while (local_res18->taskId != task->m_localTaskId) {
     local_res18 = local_res18 + 1;
     if (0x14908f79f < (longlong)local_res18) {
                     /* WARNING: Subroutine does not return */
@@ -269,16 +269,16 @@ void __cdecl ResolvePlatformIdsCallback(GenericTask *param_1,eTaskManagerTaskSta
                          "Received DW Resolve Platform Id result with no matching request.");
     }
   }
-  if (param_2 == TASKSTATE_SUCCESS) {
+  if (taskState == TASKSTATE_SUCCESS) {
     puVar2 = local_res18->resultPlatformIds;
     pbVar3 = local_res18->response;
     uVar6 = bdGetPlatformUserIDsResponse::getNumUsers(pbVar3);
-    uVar10 = 0;
+    index = 0;
     *local_res18->numResults = uVar6;
     if (uVar6 != 0) {
-      lVar12 = 0;
+      lVar11 = 0;
       do {
-        this = bdGetPlatformUserIDsResponse::getMappedUser(pbVar3,uVar10);
+        this = bdGetPlatformUserIDsResponse::getMappedUser(pbVar3,index);
         bVar4 = bdCrossPlatformIdentityMappedUser::isValid(this);
         if (bVar4) {
           CVar5 = GetClientPlatform();
@@ -311,13 +311,13 @@ void __cdecl ResolvePlatformIdsCallback(GenericTask *param_1,eTaskManagerTaskSta
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_string.h",0xb6,
                                ASSERT_TYPE_SANITY,"( s1 )","%s");
           }
-          lVar13 = (longlong)pcVar7 - (longlong)pcVar9;
-          lVar11 = 0x7fffffff;
+          lVar12 = (longlong)pcVar7 - (longlong)pcVar9;
+          lVar10 = 0x7fffffff;
           do {
-            pcVar7 = pcVar9 + lVar13;
+            pcVar7 = pcVar9 + lVar12;
             cVar1 = *pcVar9;
             pcVar9 = pcVar9 + 1;
-            if (lVar11 == 0) {
+            if (lVar10 == 0) {
               uVar8 = bdCrossPlatformIdentityMappedUser::getUserID(this);
               goto LAB_1409b445a;
             }
@@ -328,7 +328,7 @@ void __cdecl ResolvePlatformIdsCallback(GenericTask *param_1,eTaskManagerTaskSta
                                  "( I_streq( mappedUser.getAccountType(), dwPlatformTypes_GetLocalAccountTypeString() ) )"
                                  ,"%s");
             }
-            lVar11 = lVar11 + -1;
+            lVar10 = lVar10 + -1;
           } while (*pcVar7 != '\0');
           uVar8 = bdCrossPlatformIdentityMappedUser::getUserID(this);
         }
@@ -336,18 +336,18 @@ void __cdecl ResolvePlatformIdsCallback(GenericTask *param_1,eTaskManagerTaskSta
           uVar8 = 0;
         }
 LAB_1409b445a:
-        *(ulong64 *)(lVar12 + (longlong)puVar2) = uVar8;
-        uVar10 = uVar10 + 1;
-        lVar12 = lVar12 + 8;
-      } while (uVar10 < uVar6);
+        *(ulong64 *)(lVar11 + (longlong)puVar2) = uVar8;
+        index = index + 1;
+        lVar11 = lVar11 + 8;
+      } while (index < uVar6);
     }
   }
-  (*local_res18->callback)(param_1,param_2);
+  (*local_res18->callback)(task,taskState);
   pbVar3 = local_res18->response;
   if (pbVar3 != (bdGetPlatformUserIDsResponse *)0x0) {
-    lVar12 = (longlong)*(int *)(*(longlong *)&pbVar3->field_0x8 + 4);
-    (*(code *)**(undefined8 **)((longlong)(pbVar3->m_users).m_elements + lVar12 + -8))
-              ((longlong)(pbVar3->m_users).m_elements + lVar12 + -8,1);
+    lVar11 = (longlong)*(int *)(*(longlong *)&pbVar3->field_0x8 + 4);
+    (*(code *)**(undefined8 **)((longlong)(pbVar3->m_users).m_elements + lVar11 + -8))
+              ((longlong)(pbVar3->m_users).m_elements + lVar11 + -8,1);
     local_res18->response = (bdGetPlatformUserIDsResponse *)0x0;
   }
   local_res18->taskId = 0;
@@ -364,25 +364,25 @@ LAB_1409b445a:
 
 bool __cdecl
 dwUserIdMap_ResolveUniversalIds
-          (TaskCreateRequest *param_1,TaskCreateResult *param_2,ulong64 *param_3,uint param_4,
-          XUID *param_5,uint *param_6)
+          (TaskCreateRequest *request,TaskCreateResult *result,ulong64 *platformIds,
+          uint numPlatformIds,XUID *resultXuids,uint *numResults)
 
 {
   undefined1 *puVar1;
   undefined8 *puVar2;
   int iVar3;
   bool bVar4;
-  char *pcVar5;
-  int *piVar6;
-  bdGetCrossPlatformUserIDsResponse *pbVar7;
+  char *src;
+  int *piVar5;
+  bdGetCrossPlatformUserIDsResponse *pbVar6;
   DWServicesAccess *this;
   DWCrossPlatformIdentity *this_00;
-  bdReference<bdRemoteTask> bVar8;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_01;
-  uint uVar9;
-  ulonglong uVar11;
-  char *pcVar12;
-  ulong64 *puVar13;
+  uint uVar7;
+  ulonglong uVar9;
+  char *dest;
+  ulong64 *puVar10;
   undefined1 auStackY_7db8 [32];
   bdGetCrossPlatformUserIDsResponse *local_7d88;
   undefined8 local_7d80;
@@ -391,95 +391,95 @@ dwUserIdMap_ResolveUniversalIds
   bdUserAccountID local_3888 [200];
   ulonglong local_48;
   undefined8 uStack_40;
-  bdGetCrossPlatformUserIDsResponse *pbVar10;
+  bdGetCrossPlatformUserIDsResponse *pbVar8;
   
   uStack_40 = 0x1409b4ff6;
   local_7d80 = 0xfffffffffffffffe;
   local_48 = __security_cookie ^ (ulonglong)auStackY_7db8;
-  uVar11 = (ulonglong)param_4;
-  if (param_1 == (TaskCreateRequest *)0x0) {
+  uVar9 = (ulonglong)numPlatformIds;
+  if (request == (TaskCreateRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwuseridlookup.cpp",0x9c,
                        ASSERT_TYPE_SANITY,"( request )","%s");
   }
-  if (param_2 == (TaskCreateResult *)0x0) {
+  if (result == (TaskCreateResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwuseridlookup.cpp",0x9d,
                        ASSERT_TYPE_SANITY,"( result )","%s");
   }
-  if (param_3 == (ulong64 *)0x0) {
+  if (platformIds == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwuseridlookup.cpp",0x9e,
                        ASSERT_TYPE_SANITY,"( platformIds )","%s");
   }
-  if (param_5 == (XUID *)0x0) {
+  if (resultXuids == (XUID *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwuseridlookup.cpp",0x9f,
                        ASSERT_TYPE_SANITY,"( resultXuids )","%s");
   }
-  if (param_6 == (uint *)0x0) {
+  if (numResults == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwuseridlookup.cpp",0xa0,
                        ASSERT_TYPE_SANITY,"( numResults )","%s");
   }
-  if (200 < param_4) {
+  if (200 < numPlatformIds) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwuseridlookup.cpp",0xa1,
                        ASSERT_TYPE_SANITY,"( numPlatformIds <= (200u) )","%s");
   }
-  pcVar5 = dwPlatformTypes_GetLocalAccountTypeString();
+  src = dwPlatformTypes_GetLocalAccountTypeString();
   _eh_vector_vbase_constructor_iterator_
             (local_3888,0x48,200,bdUserAccountID::bdUserAccountID,
              bdUserAccountID::_vbase_destructor_);
-  if (param_4 != 0) {
-    puVar13 = &local_3888[0].m_userID;
-    pcVar12 = local_3888[0].m_accountType;
+  if (numPlatformIds != 0) {
+    puVar10 = &local_3888[0].m_userID;
+    dest = local_3888[0].m_accountType;
     do {
-      *puVar13 = *param_3;
-      Core_strcpy(pcVar12,10,pcVar5);
-      pcVar12 = pcVar12 + 0x48;
-      param_3 = param_3 + 1;
-      puVar13 = puVar13 + 9;
-      uVar11 = uVar11 - 1;
-    } while (uVar11 != 0);
+      *puVar10 = *platformIds;
+      Core_strcpy(dest,10,src);
+      dest = dest + 0x48;
+      platformIds = platformIds + 1;
+      puVar10 = puVar10 + 9;
+      uVar9 = uVar9 - 1;
+    } while (uVar9 != 0);
   }
-  pbVar7 = (bdGetCrossPlatformUserIDsResponse *)0x0;
-  piVar6 = &s_universalIdRequests[0].taskId;
-  pbVar10 = pbVar7;
+  pbVar6 = (bdGetCrossPlatformUserIDsResponse *)0x0;
+  piVar5 = &s_universalIdRequests[0].taskId;
+  pbVar8 = pbVar6;
   do {
-    uVar9 = (uint)pbVar10;
-    if (*piVar6 == 0) break;
-    uVar9 = uVar9 + 1;
-    pbVar10 = (bdGetCrossPlatformUserIDsResponse *)(ulonglong)uVar9;
-    piVar6 = piVar6 + 10;
-  } while ((longlong)piVar6 < 0x14908f790);
-  if (2 < (int)uVar9) {
+    uVar7 = (uint)pbVar8;
+    if (*piVar5 == 0) break;
+    uVar7 = uVar7 + 1;
+    pbVar8 = (bdGetCrossPlatformUserIDsResponse *)(ulonglong)uVar7;
+    piVar5 = piVar5 + 10;
+  } while ((longlong)piVar5 < 0x14908f790);
+  if (2 < (int)uVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwuseridlookup.cpp",0xb7,
                        ASSERT_TYPE_SANITY,"",
                        "Not enough concurrent DW Resolve Universal Id tasks available, max(%u).");
   }
-  s_universalIdRequests[(int)uVar9].callback = param_1->m_onCompletionCallback;
-  param_1->m_onCompletionCallback = ResolveUniversalIdsCallback;
-  if (s_universalIdRequests[(int)uVar9].response != (bdGetCrossPlatformUserIDsResponse *)0x0) {
+  s_universalIdRequests[(int)uVar7].callback = request->m_onCompletionCallback;
+  request->m_onCompletionCallback = ResolveUniversalIdsCallback;
+  if (s_universalIdRequests[(int)uVar7].response != (bdGetCrossPlatformUserIDsResponse *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwuseridlookup.cpp",0xc0,
                        ASSERT_TYPE_SANITY,"( requestStruct->response == nullptr )","%s");
   }
   local_7d88 = bdMemory::allocate(0x44e8);
   if (local_7d88 != (bdGetCrossPlatformUserIDsResponse *)0x0) {
-    pbVar7 = bdGetCrossPlatformUserIDsResponse::bdGetCrossPlatformUserIDsResponse(local_7d88);
+    pbVar6 = bdGetCrossPlatformUserIDsResponse::bdGetCrossPlatformUserIDsResponse(local_7d88);
   }
-  s_universalIdRequests[(int)uVar9].response = pbVar7;
+  s_universalIdRequests[(int)uVar7].response = pbVar6;
   bdGetCrossPlatformUserIDsRequest::bdGetCrossPlatformUserIDsRequest
-            ((bdGetCrossPlatformUserIDsRequest *)local_7d78,param_4,local_3888);
+            ((bdGetCrossPlatformUserIDsRequest *)local_7d78,numPlatformIds,local_3888);
   this = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetCrossPlatformIdentity(this,param_1->m_controllerIndex);
-  bVar8 = DWCrossPlatformIdentity::getCrossPlatformUserIDs
+  this_00 = DWServicesAccess::GetCrossPlatformIdentity(this,request->m_controllerIndex);
+  other = DWCrossPlatformIdentity::getCrossPlatformUserIDs
                     (this_00,(bdGetCrossPlatformUserIDsRequest *)&local_7d88,
                      (bdGetCrossPlatformUserIDsResponse *)local_7d78);
   bdReference<bdRemoteTask>::operator=
-            (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar8.m_ptr);
+            (&request->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
   if (local_7d88 != (bdGetCrossPlatformUserIDsResponse *)0x0) {
     LOCK();
     puVar1 = &local_7d88->field_0x8;
@@ -490,28 +490,28 @@ dwUserIdMap_ResolveUniversalIds
       (*(code *)**(undefined8 **)local_7d88)(local_7d88,1);
     }
   }
-  if ((param_1->m_remoteDemonwareTask).m_ptr != (bdRemoteTask *)0x0) {
+  if ((request->m_remoteDemonwareTask).m_ptr != (bdRemoteTask *)0x0) {
     this_01 = TaskManager::GetInstance();
-    bVar4 = TaskManager::CreateTask(this_01,param_1,param_2);
+    bVar4 = TaskManager::CreateTask(this_01,request,result);
     if (bVar4) {
       Com_Printf(0x19,"Starting DW Resolve Universal Id\'s task with %u ids.\n");
-      s_universalIdRequests[(int)uVar9].taskId = param_2->m_localTaskId;
-      s_universalIdRequests[(int)uVar9].resultXuids = param_5;
-      s_universalIdRequests[(int)uVar9].numResults = param_6;
+      s_universalIdRequests[(int)uVar7].taskId = result->m_localTaskId;
+      s_universalIdRequests[(int)uVar7].resultXuids = resultXuids;
+      s_universalIdRequests[(int)uVar7].numResults = numResults;
       bVar4 = true;
       goto LAB_1409b540b;
     }
   }
   Com_PrintError(0x19,"Failed to start DW Resolve Universal Id\'s task.\n");
-  pbVar10 = s_universalIdRequests[(int)uVar9].response;
-  if (pbVar10 != (bdGetCrossPlatformUserIDsResponse *)0x0) {
+  pbVar8 = s_universalIdRequests[(int)uVar7].response;
+  if (pbVar8 != (bdGetCrossPlatformUserIDsResponse *)0x0) {
     puVar2 = (undefined8 *)
-             ((longlong)(pbVar10->m_users).m_elements +
-             (longlong)*(int *)(*(longlong *)&pbVar10->field_0x8 + 4) + -8);
+             ((longlong)(pbVar8->m_users).m_elements +
+             (longlong)*(int *)(*(longlong *)&pbVar8->field_0x8 + 4) + -8);
     (**(code **)*puVar2)(puVar2,1);
-    s_universalIdRequests[(int)uVar9].response = (bdGetCrossPlatformUserIDsResponse *)0x0;
+    s_universalIdRequests[(int)uVar7].response = (bdGetCrossPlatformUserIDsResponse *)0x0;
   }
-  s_universalIdRequests[(int)uVar9].taskId = 0;
+  s_universalIdRequests[(int)uVar7].taskId = 0;
   bVar4 = false;
 LAB_1409b540b:
   _eh_vector_destructor_iterator_
@@ -533,8 +533,8 @@ LAB_1409b540b:
 
 bool __cdecl
 dwUserIdMap_ResolvePlatformIds
-          (TaskCreateRequest *param_1,TaskCreateResult *param_2,XUID *param_3,uint param_4,
-          ulong64 *param_5,uint *param_6)
+          (TaskCreateRequest *request,TaskCreateResult *result,XUID *xuids,uint numXuids,
+          ulong64 *resultPlatformIds,uint *numResults)
 
 {
   undefined1 *puVar1;
@@ -543,17 +543,17 @@ dwUserIdMap_ResolvePlatformIds
   bool bVar4;
   DWServicesAccess *pDVar5;
   bdLoginResult *this;
-  char *pcVar6;
-  ulong64 uVar7;
-  int *piVar8;
-  bdGetPlatformUserIDsResponse *pbVar9;
+  char *src;
+  ulong64 uVar6;
+  int *piVar7;
+  bdGetPlatformUserIDsResponse *pbVar8;
   DWCrossPlatformIdentity *this_00;
-  bdReference<bdRemoteTask> bVar10;
+  bdReference<bdRemoteTask> other;
   TaskManager *this_01;
-  uint uVar11;
-  ulonglong uVar13;
-  char *pcVar14;
-  ulong64 *puVar15;
+  uint uVar9;
+  ulonglong uVar11;
+  char *dest;
+  ulong64 *puVar12;
   undefined1 auStackY_7dc8 [32];
   bdGetPlatformUserIDsResponse *local_7d98;
   undefined8 local_7d90;
@@ -562,38 +562,38 @@ dwUserIdMap_ResolvePlatformIds
   bdUserAccountID local_3898 [200];
   ulonglong local_58;
   undefined8 uStack_48;
-  bdGetPlatformUserIDsResponse *pbVar12;
+  bdGetPlatformUserIDsResponse *pbVar10;
   
   uStack_48 = 0x1409b4a17;
   local_7d90 = 0xfffffffffffffffe;
   local_58 = __security_cookie ^ (ulonglong)auStackY_7dc8;
-  uVar13 = (ulonglong)param_4;
-  if (param_1 == (TaskCreateRequest *)0x0) {
+  uVar11 = (ulonglong)numXuids;
+  if (request == (TaskCreateRequest *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwuseridlookup.cpp",0xdb,
                        ASSERT_TYPE_SANITY,"( request )","%s");
   }
-  if (param_2 == (TaskCreateResult *)0x0) {
+  if (result == (TaskCreateResult *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwuseridlookup.cpp",0xdc,
                        ASSERT_TYPE_SANITY,"( result )","%s");
   }
-  if (param_3 == (XUID *)0x0) {
+  if (xuids == (XUID *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwuseridlookup.cpp",0xdd,
                        ASSERT_TYPE_SANITY,"( xuids )","%s");
   }
-  if (param_5 == (ulong64 *)0x0) {
+  if (resultPlatformIds == (ulong64 *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwuseridlookup.cpp",0xde,
                        ASSERT_TYPE_SANITY,"( resultPlatformIds )","%s");
   }
-  if (param_6 == (uint *)0x0) {
+  if (numResults == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwuseridlookup.cpp",0xdf,
                        ASSERT_TYPE_SANITY,"( numResults )","%s");
   }
-  if (200 < param_4) {
+  if (200 < numXuids) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwuseridlookup.cpp",0xe0,
                        ASSERT_TYPE_SANITY,"( numXuids <= (200u) )","%s");
@@ -602,58 +602,58 @@ dwUserIdMap_ResolvePlatformIds
             (local_3898,0x48,200,bdUserAccountID::bdUserAccountID,
              bdUserAccountID::_vbase_destructor_);
   pDVar5 = DWServicesAccess::GetInstance();
-  this = DWServicesAccess::getLoginResult(pDVar5,param_1->m_controllerIndex);
-  pcVar6 = bdLoginResult::getAccountType(this);
-  if (param_4 != 0) {
-    puVar15 = &local_3898[0].m_userID;
-    pcVar14 = local_3898[0].m_accountType;
+  this = DWServicesAccess::getLoginResult(pDVar5,request->m_controllerIndex);
+  src = bdLoginResult::getAccountType(this);
+  if (numXuids != 0) {
+    puVar12 = &local_3898[0].m_userID;
+    dest = local_3898[0].m_accountType;
     do {
-      uVar7 = XUID::GetUniversalId(param_3);
-      *puVar15 = uVar7;
-      Core_strcpy(pcVar14,10,pcVar6);
-      param_3 = param_3 + 1;
-      pcVar14 = pcVar14 + 0x48;
-      puVar15 = puVar15 + 9;
-      uVar13 = uVar13 - 1;
-    } while (uVar13 != 0);
+      uVar6 = XUID::GetUniversalId(xuids);
+      *puVar12 = uVar6;
+      Core_strcpy(dest,10,src);
+      xuids = xuids + 1;
+      dest = dest + 0x48;
+      puVar12 = puVar12 + 9;
+      uVar11 = uVar11 - 1;
+    } while (uVar11 != 0);
   }
-  pbVar9 = (bdGetPlatformUserIDsResponse *)0x0;
-  piVar8 = &s_platformIdRequests[0].taskId;
-  pbVar12 = pbVar9;
+  pbVar8 = (bdGetPlatformUserIDsResponse *)0x0;
+  piVar7 = &s_platformIdRequests[0].taskId;
+  pbVar10 = pbVar8;
   do {
-    uVar11 = (uint)pbVar12;
-    if (*piVar8 == 0) break;
-    uVar11 = uVar11 + 1;
-    pbVar12 = (bdGetPlatformUserIDsResponse *)(ulonglong)uVar11;
-    piVar8 = piVar8 + 10;
-  } while ((longlong)piVar8 < 0x14908f7b8);
-  if (0 < (int)uVar11) {
+    uVar9 = (uint)pbVar10;
+    if (*piVar7 == 0) break;
+    uVar9 = uVar9 + 1;
+    pbVar10 = (bdGetPlatformUserIDsResponse *)(ulonglong)uVar9;
+    piVar7 = piVar7 + 10;
+  } while ((longlong)piVar7 < 0x14908f7b8);
+  if (0 < (int)uVar9) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwuseridlookup.cpp",0xf5,
                        ASSERT_TYPE_SANITY,"",
                        "Not enough concurrent DW Resolve Platform Id tasks available, max(%u).");
   }
-  s_platformIdRequests[(int)uVar11].callback = param_1->m_onCompletionCallback;
-  param_1->m_onCompletionCallback = ResolvePlatformIdsCallback;
-  if (s_platformIdRequests[(int)uVar11].response != (bdGetPlatformUserIDsResponse *)0x0) {
+  s_platformIdRequests[(int)uVar9].callback = request->m_onCompletionCallback;
+  request->m_onCompletionCallback = ResolvePlatformIdsCallback;
+  if (s_platformIdRequests[(int)uVar9].response != (bdGetPlatformUserIDsResponse *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dw\\dwuseridlookup.cpp",0xfe,
                        ASSERT_TYPE_SANITY,"( requestStruct->response == nullptr )","%s");
   }
   local_7d98 = bdMemory::allocate(0x44e8);
   if (local_7d98 != (bdGetPlatformUserIDsResponse *)0x0) {
-    pbVar9 = bdGetPlatformUserIDsResponse::bdGetPlatformUserIDsResponse(local_7d98);
+    pbVar8 = bdGetPlatformUserIDsResponse::bdGetPlatformUserIDsResponse(local_7d98);
   }
-  s_platformIdRequests[(int)uVar11].response = pbVar9;
+  s_platformIdRequests[(int)uVar9].response = pbVar8;
   bdGetPlatformUserIDsRequest::bdGetPlatformUserIDsRequest
-            ((bdGetPlatformUserIDsRequest *)local_7d88,param_4,local_3898);
+            ((bdGetPlatformUserIDsRequest *)local_7d88,numXuids,local_3898);
   pDVar5 = DWServicesAccess::GetInstance();
-  this_00 = DWServicesAccess::GetCrossPlatformIdentity(pDVar5,param_1->m_controllerIndex);
-  bVar10 = DWCrossPlatformIdentity::getPlatformUserIDs
-                     (this_00,(bdGetPlatformUserIDsRequest *)&local_7d98,
-                      (bdGetPlatformUserIDsResponse *)local_7d88);
+  this_00 = DWServicesAccess::GetCrossPlatformIdentity(pDVar5,request->m_controllerIndex);
+  other = DWCrossPlatformIdentity::getPlatformUserIDs
+                    (this_00,(bdGetPlatformUserIDsRequest *)&local_7d98,
+                     (bdGetPlatformUserIDsResponse *)local_7d88);
   bdReference<bdRemoteTask>::operator=
-            (&param_1->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)bVar10.m_ptr);
+            (&request->m_remoteDemonwareTask,(bdReference<bdRemoteTask> *)other.m_ptr);
   if (local_7d98 != (bdGetPlatformUserIDsResponse *)0x0) {
     LOCK();
     puVar1 = &local_7d98->field_0x8;
@@ -664,28 +664,28 @@ dwUserIdMap_ResolvePlatformIds
       (*(code *)**(undefined8 **)local_7d98)(local_7d98,1);
     }
   }
-  if ((param_1->m_remoteDemonwareTask).m_ptr != (bdRemoteTask *)0x0) {
+  if ((request->m_remoteDemonwareTask).m_ptr != (bdRemoteTask *)0x0) {
     this_01 = TaskManager::GetInstance();
-    bVar4 = TaskManager::CreateTask(this_01,param_1,param_2);
+    bVar4 = TaskManager::CreateTask(this_01,request,result);
     if (bVar4) {
       Com_Printf(0x19,"Starting DW Resolve Platform Id\'s task with %u ids.\n");
-      s_platformIdRequests[(int)uVar11].taskId = param_2->m_localTaskId;
-      s_platformIdRequests[(int)uVar11].resultPlatformIds = param_5;
-      s_platformIdRequests[(int)uVar11].numResults = param_6;
+      s_platformIdRequests[(int)uVar9].taskId = result->m_localTaskId;
+      s_platformIdRequests[(int)uVar9].resultPlatformIds = resultPlatformIds;
+      s_platformIdRequests[(int)uVar9].numResults = numResults;
       bVar4 = true;
       goto LAB_1409b4e38;
     }
   }
   Com_PrintError(0x19,"Failed to start DW Resolve Platform Id\'s task.\n");
-  pbVar12 = s_platformIdRequests[(int)uVar11].response;
-  if (pbVar12 != (bdGetPlatformUserIDsResponse *)0x0) {
+  pbVar10 = s_platformIdRequests[(int)uVar9].response;
+  if (pbVar10 != (bdGetPlatformUserIDsResponse *)0x0) {
     puVar2 = (undefined8 *)
-             ((longlong)(pbVar12->m_users).m_elements +
-             (longlong)*(int *)(*(longlong *)&pbVar12->field_0x8 + 4) + -8);
+             ((longlong)(pbVar10->m_users).m_elements +
+             (longlong)*(int *)(*(longlong *)&pbVar10->field_0x8 + 4) + -8);
     (**(code **)*puVar2)(puVar2,1);
-    s_platformIdRequests[(int)uVar11].response = (bdGetPlatformUserIDsResponse *)0x0;
+    s_platformIdRequests[(int)uVar9].response = (bdGetPlatformUserIDsResponse *)0x0;
   }
-  s_platformIdRequests[(int)uVar11].taskId = 0;
+  s_platformIdRequests[(int)uVar9].taskId = 0;
   bVar4 = false;
 LAB_1409b4e38:
   _eh_vector_destructor_iterator_

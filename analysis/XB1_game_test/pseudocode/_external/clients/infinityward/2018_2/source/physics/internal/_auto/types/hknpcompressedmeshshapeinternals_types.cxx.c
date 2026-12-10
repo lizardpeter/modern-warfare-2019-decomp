@@ -47,24 +47,24 @@ hknpCompressedMeshShapeTree::hknpCompressedMeshShapeTree(hknpCompressedMeshShape
 
 // 142E68BF0  isValidPtr  (<external>/clients/infinityward/2018_2/source/physics/internal/_auto/types/hknpcompressedmeshshapeinternals_types.cxx:53)
 
-bool __cdecl hknpCompressedMeshShapeTree::_Auto::isValidPtr(void *param_1)
+bool __cdecl hknpCompressedMeshShapeTree::_Auto::isValidPtr(void *valuePtr)
 
 {
   bool bVar1;
   
-  bVar1 = hkcdStaticMeshTree::Base::reflectValidate(param_1);
+  bVar1 = hkcdStaticMeshTree::Base::reflectValidate(valuePtr);
   if (bVar1) {
     bVar1 = hkArray<unsigned_int,hkContainerHeapAllocator>::reflectValidate
-                      ((hkArray<unsigned_int,hkContainerHeapAllocator> *)((longlong)param_1 + 0x70))
-    ;
+                      ((hkArray<unsigned_int,hkContainerHeapAllocator> *)((longlong)valuePtr + 0x70)
+                      );
     if (bVar1) {
       bVar1 = hkArray<unsigned___int64,hkContainerHeapAllocator>::reflectValidate
                         ((hkArray<unsigned___int64,hkContainerHeapAllocator> *)
-                         ((longlong)param_1 + 0x80));
+                         ((longlong)valuePtr + 0x80));
       if (bVar1) {
         bVar1 = hkArray<hkcdDefaultStaticMeshTree::PrimitiveDataRun,hkContainerHeapAllocator>::
                 reflectValidate((hkArray<hkcdDefaultStaticMeshTree::PrimitiveDataRun,hkContainerHeapAllocator>
-                                 *)((longlong)param_1 + 0x90));
+                                 *)((longlong)valuePtr + 0x90));
         if (bVar1) {
           return true;
         }
@@ -77,24 +77,24 @@ bool __cdecl hknpCompressedMeshShapeTree::_Auto::isValidPtr(void *param_1)
 
 // 142E68C00  isValid_m_meshTree  (<external>/clients/infinityward/2018_2/source/physics/internal/_auto/types/hknpcompressedmeshshapeinternals_types.cxx:59)
 
-bool __cdecl hknpCompressedMeshShapeData::_Auto::isValid_m_meshTree(void *param_1)
+bool __cdecl hknpCompressedMeshShapeData::_Auto::isValid_m_meshTree(void *valuePtr)
 
 {
   bool bVar1;
   
-  bVar1 = hkcdStaticMeshTree::Base::reflectValidate(param_1);
+  bVar1 = hkcdStaticMeshTree::Base::reflectValidate(valuePtr);
   if (bVar1) {
     bVar1 = hkArray<unsigned_int,hkContainerHeapAllocator>::reflectValidate
-                      ((hkArray<unsigned_int,hkContainerHeapAllocator> *)((longlong)param_1 + 0x70))
-    ;
+                      ((hkArray<unsigned_int,hkContainerHeapAllocator> *)((longlong)valuePtr + 0x70)
+                      );
     if (bVar1) {
       bVar1 = hkArray<unsigned___int64,hkContainerHeapAllocator>::reflectValidate
                         ((hkArray<unsigned___int64,hkContainerHeapAllocator> *)
-                         ((longlong)param_1 + 0x80));
+                         ((longlong)valuePtr + 0x80));
       if (bVar1) {
         bVar1 = hkArray<hkcdDefaultStaticMeshTree::PrimitiveDataRun,hkContainerHeapAllocator>::
                 reflectValidate((hkArray<hkcdDefaultStaticMeshTree::PrimitiveDataRun,hkContainerHeapAllocator>
-                                 *)((longlong)param_1 + 0x90));
+                                 *)((longlong)valuePtr + 0x90));
         if (bVar1) {
           return true;
         }
@@ -108,34 +108,34 @@ bool __cdecl hknpCompressedMeshShapeData::_Auto::isValid_m_meshTree(void *param_
 // 142E68C10  afterReflectNew  (<external>/clients/infinityward/2018_2/source/physics/internal/_auto/types/hknpcompressedmeshshapeinternals_types.cxx:67)
 // global g_vectorfConstants 1486ed0c0 HighGlobal __m128 (16)
 
-void __cdecl hknpCompressedMeshShapeData::_Auto::afterReflectNew(void *param_1)
+void __cdecl hknpCompressedMeshShapeData::_Auto::afterReflectNew(void *thisPtr)
 
 {
   __m128 *p_Var1;
   longlong lVar2;
   undefined1 auVar3 [16];
   int iVar4;
-  hkMemoryAllocator *phVar5;
-  uint uVar6;
-  uint uVar7;
+  hkMemoryAllocator *mem;
+  uint uVar5;
+  uint numElem;
   
-  if (*(char *)((longlong)param_1 + 0x108) != '\0') {
-    auVar3 = vcmpps_avx(*(undefined1 (*) [16])(*(longlong *)((longlong)param_1 + 0xc0) + 0x80),
-                        *(undefined1 (*) [16])(*(longlong *)((longlong)param_1 + 0xc0) + 0x90),2);
+  if (*(char *)((longlong)thisPtr + 0x108) != '\0') {
+    auVar3 = vcmpps_avx(*(undefined1 (*) [16])(*(longlong *)((longlong)thisPtr + 0xc0) + 0x80),
+                        *(undefined1 (*) [16])(*(longlong *)((longlong)thisPtr + 0xc0) + 0x90),2);
     iVar4 = vmovmskps_avx(auVar3);
     if (iVar4 == 0) {
-      phVar5 = hkMemHeapAllocator();
-      uVar6 = *(uint *)((longlong)param_1 + 0xcc) & 0x3fffffff;
-      if (uVar6 < 2) {
-        uVar6 = uVar6 * 2;
-        uVar7 = 2;
-        if (2 < uVar6) {
-          uVar7 = uVar6;
+      mem = hkMemHeapAllocator();
+      uVar5 = *(uint *)((longlong)thisPtr + 0xcc) & 0x3fffffff;
+      if (uVar5 < 2) {
+        uVar5 = uVar5 * 2;
+        numElem = 2;
+        if (2 < uVar5) {
+          numElem = uVar5;
         }
-        hkArrayUtil::_reserve(phVar5,(void *)((longlong)param_1 + 0xc0),uVar7,0x80);
+        hkArrayUtil::_reserve(mem,(void *)((longlong)thisPtr + 0xc0),numElem,0x80);
       }
-      *(undefined4 *)((longlong)param_1 + 200) = 2;
-      p_Var1 = *(__m128 **)((longlong)param_1 + 0xc0);
+      *(undefined4 *)((longlong)thisPtr + 200) = 2;
+      p_Var1 = *(__m128 **)((longlong)thisPtr + 0xc0);
       *p_Var1 = g_vectorfConstants[0x24];
       p_Var1[2] = g_vectorfConstants[0x24];
       p_Var1[4] = g_vectorfConstants[0x24];
@@ -144,7 +144,7 @@ void __cdecl hknpCompressedMeshShapeData::_Auto::afterReflectNew(void *param_1)
       p_Var1[5] = g_vectorfConstants[0x29];
       p_Var1[6] = (__m128)0x0;
       p_Var1[7].m128_i16[0] = 0;
-      lVar2 = *(longlong *)((longlong)param_1 + 0xc0);
+      lVar2 = *(longlong *)((longlong)thisPtr + 0xc0);
       *(__m128 *)(lVar2 + 0x80) = g_vectorfConstants[0x24];
       *(__m128 *)(lVar2 + 0xa0) = g_vectorfConstants[0x24];
       *(__m128 *)(lVar2 + 0xc0) = g_vectorfConstants[0x24];
@@ -154,8 +154,8 @@ void __cdecl hknpCompressedMeshShapeData::_Auto::afterReflectNew(void *param_1)
       *(undefined1 (*) [16])(lVar2 + 0xe0) = (undefined1  [16])0x0;
       *(undefined2 *)(lVar2 + 0xf0) = 0;
       hkcdStaticMeshTree::Builder<hkcdDefaultStaticMeshTree>::buildSimdTree
-                ((hkcdDefaultStaticMeshTree *)((longlong)param_1 + 0x20),
-                 (hkcdSimdTree *)((longlong)param_1 + 0xc0));
+                ((hkcdDefaultStaticMeshTree *)((longlong)thisPtr + 0x20),
+                 (hkcdSimdTree *)((longlong)thisPtr + 0xc0));
     }
   }
   return;
@@ -164,33 +164,33 @@ void __cdecl hknpCompressedMeshShapeData::_Auto::afterReflectNew(void *param_1)
 
 // 142E68C20  isValidPtr  (<external>/clients/infinityward/2018_2/source/physics/internal/_auto/types/hknpcompressedmeshshapeinternals_types.cxx:72)
 
-bool __cdecl hknpCompressedMeshShapeData::_Auto::isValidPtr(void *param_1)
+bool __cdecl hknpCompressedMeshShapeData::_Auto::isValidPtr(void *valuePtr)
 
 {
   bool bVar1;
   
   bVar1 = hknpCompressedMeshShapeTree::reflectValidate
-                    ((hknpCompressedMeshShapeTree *)((longlong)param_1 + 0x20));
+                    ((hknpCompressedMeshShapeTree *)((longlong)valuePtr + 0x20));
   return bVar1;
 }
 
 
 // 142E68C30  isValid_m_filter  (<external>/clients/infinityward/2018_2/source/physics/internal/_auto/types/hknpcompressedmeshshapeinternals_types.cxx:79)
 
-bool __cdecl hknpCompressedMeshShapeInternals::KeyMask::_Auto::isValid_m_filter(void *param_1)
+bool __cdecl hknpCompressedMeshShapeInternals::KeyMask::_Auto::isValid_m_filter(void *valuePtr)
 
 {
   uint uVar1;
   bool bVar2;
   
-  if ((-1 < *(int *)((longlong)param_1 + 8)) &&
-     (uVar1 = *(uint *)((longlong)param_1 + 0xc) & 0x3fffffff,
-     *(int *)((longlong)param_1 + 8) <= (int)uVar1)) {
+  if ((-1 < *(int *)((longlong)valuePtr + 8)) &&
+     (uVar1 = *(uint *)((longlong)valuePtr + 0xc) & 0x3fffffff,
+     *(int *)((longlong)valuePtr + 8) <= (int)uVar1)) {
     if (uVar1 == 0) {
-      bVar2 = *(longlong *)param_1 == 0;
+      bVar2 = *(longlong *)valuePtr == 0;
     }
     else {
-      bVar2 = *(longlong *)param_1 != 0;
+      bVar2 = *(longlong *)valuePtr != 0;
     }
     if (bVar2) {
       return true;
@@ -202,13 +202,13 @@ bool __cdecl hknpCompressedMeshShapeInternals::KeyMask::_Auto::isValid_m_filter(
 
 // 142E68C40  isValidPtr  (<external>/clients/infinityward/2018_2/source/physics/internal/_auto/types/hknpcompressedmeshshapeinternals_types.cxx:83)
 
-bool __cdecl hknpCompressedMeshShapeInternals::KeyMask::_Auto::isValidPtr(void *param_1)
+bool __cdecl hknpCompressedMeshShapeInternals::KeyMask::_Auto::isValidPtr(void *valuePtr)
 
 {
   bool bVar1;
   
   bVar1 = hkArray<unsigned_int,hkContainerHeapAllocator>::reflectValidate
-                    ((hkArray<unsigned_int,hkContainerHeapAllocator> *)((longlong)param_1 + 0x10));
+                    ((hkArray<unsigned_int,hkContainerHeapAllocator> *)((longlong)valuePtr + 0x10));
   return bVar1;
 }
 
@@ -217,10 +217,10 @@ bool __cdecl hknpCompressedMeshShapeInternals::KeyMask::_Auto::isValidPtr(void *
 
 hknpCompressedMeshShapeTree * __thiscall
 hknpCompressedMeshShapeTree::hknpCompressedMeshShapeTree
-          (hknpCompressedMeshShapeTree *this,BypassCtorFlag param_1)
+          (hknpCompressedMeshShapeTree *this,BypassCtorFlag f)
 
 {
-  hkcdDefaultStaticMeshTree::hkcdDefaultStaticMeshTree((hkcdDefaultStaticMeshTree *)this,param_1);
+  hkcdDefaultStaticMeshTree::hkcdDefaultStaticMeshTree((hkcdDefaultStaticMeshTree *)this,f);
   return this;
 }
 
@@ -317,13 +317,13 @@ ReflectionOf<hkArray<hkReflect::Typedef::hkUint32_Tag,hkContainerHeapAllocator>_
 
 hknpCompressedMeshShapeData * __thiscall
 hknpCompressedMeshShapeData::hknpCompressedMeshShapeData
-          (hknpCompressedMeshShapeData *this,BypassCtorFlag param_1)
+          (hknpCompressedMeshShapeData *this,BypassCtorFlag f)
 
 {
   this->_padding_ = 0;
   *(undefined4 *)&this->_padding_ = 0x1ffff;
   this->_padding_ = (longlong)vftable;
-  hknpCompressedMeshShapeTree::hknpCompressedMeshShapeTree(&this->m_meshTree,param_1);
+  hknpCompressedMeshShapeTree::hknpCompressedMeshShapeTree(&this->m_meshTree,f);
   *(undefined8 *)&(this->m_simdTree).m_nodes = 0;
   *(undefined4 *)&(this->m_simdTree).m_nodes.field_0x8 = 0;
   *(undefined4 *)&(this->m_simdTree).m_nodes.field_0xc = 0x80000000;
@@ -380,7 +380,7 @@ bool __thiscall hknpCompressedMeshShapeData::reflectValidate(hknpCompressedMeshS
 // 142E68C50  KeyMask  (<external>/clients/infinityward/2018_2/source/physics/internal/_auto/types/hknpcompressedmeshshapeinternals_types.cxx:226)
 
 KeyMask * __thiscall
-hknpCompressedMeshShapeInternals::KeyMask::KeyMask(KeyMask *this,BypassCtorFlag param_1)
+hknpCompressedMeshShapeInternals::KeyMask::KeyMask(KeyMask *this,BypassCtorFlag f)
 
 {
   this->_padding_ = (longlong)vftable;
@@ -434,7 +434,7 @@ bool __thiscall hknpCompressedMeshShapeInternals::KeyMask::reflectValidate(KeyMa
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<64,hknpCompressedMeshShapeTree>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   undefined1 auVar1 [16];
@@ -443,9 +443,9 @@ hkReflect::Detail::ExplicitWrapper<64,hknpCompressedMeshShapeTree>::func
   longlong lVar4;
   undefined1 auVar5 [16];
   
-  lVar4 = (longlong)param_3;
-  if (0 < param_3) {
-    puVar3 = (undefined4 *)((longlong)param_1 + 0x48);
+  lVar4 = (longlong)num;
+  if (0 < num) {
+    puVar3 = (undefined4 *)((longlong)p + 0x48);
     do {
       if ((undefined8 *)(puVar3 + -0x12) != (undefined8 *)0x0) {
         *(undefined8 *)(puVar3 + -0x12) = 0;
@@ -494,41 +494,41 @@ hkReflect::Detail::ExplicitWrapper<64,hknpCompressedMeshShapeTree>::func
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<64,hknpCompressedMeshShapeData>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   __m128 *p_Var1;
   longlong lVar2;
   uint uVar3;
-  hkMemoryAllocator *phVar4;
-  undefined4 *puVar5;
-  longlong lVar6;
-  uint uVar7;
+  hkMemoryAllocator *mem;
+  undefined4 *puVar4;
+  longlong lVar5;
+  uint numElem;
   
-  if (0 < param_3) {
-    puVar5 = (undefined4 *)((longlong)param_1 + 0xf4);
-    lVar6 = (longlong)param_3;
+  if (0 < num) {
+    puVar4 = (undefined4 *)((longlong)p + 0xf4);
+    lVar5 = (longlong)num;
     do {
-      if ((undefined8 *)(puVar5 + -0x3d) != (undefined8 *)0x0) {
-        *(undefined8 *)(puVar5 + -0x3b) = 0;
-        puVar5[-0x39] = 0x1ffff;
-        *(undefined ***)(puVar5 + -0x3d) = hknpCompressedMeshShapeData::vftable;
+      if ((undefined8 *)(puVar4 + -0x3d) != (undefined8 *)0x0) {
+        *(undefined8 *)(puVar4 + -0x3b) = 0;
+        puVar4[-0x39] = 0x1ffff;
+        *(undefined ***)(puVar4 + -0x3d) = hknpCompressedMeshShapeData::vftable;
         hknpCompressedMeshShapeTree::hknpCompressedMeshShapeTree
-                  ((hknpCompressedMeshShapeTree *)(puVar5 + -0x35));
-        *(undefined8 *)(puVar5 + -0xd) = 0;
-        puVar5[-0xb] = 0;
-        puVar5[-10] = 0x80000000;
-        phVar4 = hkMemHeapAllocator();
-        if ((puVar5[-10] & 0x3fffffff) < 2) {
-          uVar3 = (puVar5[-10] & 0x3fffffff) * 2;
-          uVar7 = 2;
+                  ((hknpCompressedMeshShapeTree *)(puVar4 + -0x35));
+        *(undefined8 *)(puVar4 + -0xd) = 0;
+        puVar4[-0xb] = 0;
+        puVar4[-10] = 0x80000000;
+        mem = hkMemHeapAllocator();
+        if ((puVar4[-10] & 0x3fffffff) < 2) {
+          uVar3 = (puVar4[-10] & 0x3fffffff) * 2;
+          numElem = 2;
           if (2 < uVar3) {
-            uVar7 = uVar3;
+            numElem = uVar3;
           }
-          hkArrayUtil::_reserve(phVar4,puVar5 + -0xd,uVar7,0x80);
+          hkArrayUtil::_reserve(mem,puVar4 + -0xd,numElem,0x80);
         }
-        puVar5[-0xb] = 2;
-        p_Var1 = *(__m128 **)(puVar5 + -0xd);
+        puVar4[-0xb] = 2;
+        p_Var1 = *(__m128 **)(puVar4 + -0xd);
         *p_Var1 = g_vectorfConstants[0x24];
         p_Var1[2] = g_vectorfConstants[0x24];
         p_Var1[4] = g_vectorfConstants[0x24];
@@ -537,7 +537,7 @@ hkReflect::Detail::ExplicitWrapper<64,hknpCompressedMeshShapeData>::func
         p_Var1[5] = g_vectorfConstants[0x29];
         p_Var1[6] = (__m128)0x0;
         p_Var1[7].m128_i16[0] = 0;
-        lVar2 = *(longlong *)(puVar5 + -0xd);
+        lVar2 = *(longlong *)(puVar4 + -0xd);
         *(__m128 *)(lVar2 + 0x80) = g_vectorfConstants[0x24];
         *(__m128 *)(lVar2 + 0xa0) = g_vectorfConstants[0x24];
         *(__m128 *)(lVar2 + 0xc0) = g_vectorfConstants[0x24];
@@ -546,20 +546,20 @@ hkReflect::Detail::ExplicitWrapper<64,hknpCompressedMeshShapeData>::func
         *(__m128 *)(lVar2 + 0xd0) = g_vectorfConstants[0x29];
         *(undefined1 (*) [16])(lVar2 + 0xe0) = (undefined1  [16])0x0;
         *(undefined2 *)(lVar2 + 0xf0) = 0;
-        *(undefined8 *)(puVar5 + -7) = 0;
-        puVar5[-5] = 0;
-        puVar5[-4] = 0x80000000;
-        *(undefined8 *)(puVar5 + -3) = 0;
-        puVar5[-1] = 0;
-        *puVar5 = 0x80000000;
-        *(undefined8 *)(puVar5 + 1) = 0;
-        puVar5[3] = 0;
-        puVar5[4] = 0x80000000;
-        *(undefined1 *)(puVar5 + 5) = 0;
+        *(undefined8 *)(puVar4 + -7) = 0;
+        puVar4[-5] = 0;
+        puVar4[-4] = 0x80000000;
+        *(undefined8 *)(puVar4 + -3) = 0;
+        puVar4[-1] = 0;
+        *puVar4 = 0x80000000;
+        *(undefined8 *)(puVar4 + 1) = 0;
+        puVar4[3] = 0;
+        puVar4[4] = 0x80000000;
+        *(undefined1 *)(puVar4 + 5) = 0;
       }
-      puVar5 = puVar5 + 0x44;
-      lVar6 = lVar6 + -1;
-    } while (lVar6 != 0);
+      puVar4 = puVar4 + 0x44;
+      lVar5 = lVar5 + -1;
+    } while (lVar5 != 0);
   }
   return;
 }
@@ -569,18 +569,18 @@ hkReflect::Detail::ExplicitWrapper<64,hknpCompressedMeshShapeData>::func
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<64,hkViewPtr<hknpCompressedMeshShape_const_>_>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   longlong lVar1;
   
-  lVar1 = (longlong)param_3;
-  if (0 < param_3) {
+  lVar1 = (longlong)num;
+  if (0 < num) {
     do {
-      if (param_1 != (undefined8 *)0x0) {
-        *(undefined8 *)param_1 = 0;
+      if (p != (undefined8 *)0x0) {
+        *(undefined8 *)p = 0;
       }
-      param_1 = (void *)((longlong)param_1 + 8);
+      p = (void *)((longlong)p + 8);
       lVar1 = lVar1 + -1;
     } while (lVar1 != 0);
   }
@@ -592,7 +592,7 @@ hkReflect::Detail::ExplicitWrapper<64,hkViewPtr<hknpCompressedMeshShape_const_>_
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<128,hknpCompressedMeshShapeInternals::KeyMask>::func
-          (void *param_1,void *param_2,Type *param_3,int param_4)
+          (void *target,void *source,Type *__formal,int num)
 
 {
   int iVar1;
@@ -606,10 +606,10 @@ hkReflect::Detail::ExplicitWrapper<128,hknpCompressedMeshShapeInternals::KeyMask
   longlong lVar8;
   int local_res20 [2];
   
-  if (0 < param_4) {
-    piVar4 = (int *)((longlong)param_1 + 0x18);
-    lVar8 = (longlong)param_2 - (longlong)param_1;
-    lVar6 = (longlong)param_4;
+  if (0 < num) {
+    piVar4 = (int *)((longlong)target + 0x18);
+    lVar8 = (longlong)source - (longlong)target;
+    lVar6 = (longlong)num;
     do {
       if (piVar4 + -6 != (int *)0x0) {
         *(undefined ***)(piVar4 + -6) = hknpCompressedMeshShapeInternals::KeyMask::vftable;
@@ -655,19 +655,19 @@ hkReflect::Detail::ExplicitWrapper<128,hknpCompressedMeshShapeInternals::KeyMask
 
 void __cdecl
 hkReflect::Detail::ReflectConstructionWrapper<hknpCompressedMeshShapeTree>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   ulonglong uVar1;
   BypassCtorFlag local_res18;
   
-  if (0 < param_3) {
-    uVar1 = (ulonglong)(uint)param_3;
+  if (0 < num) {
+    uVar1 = (ulonglong)(uint)num;
     do {
-      if (param_1 != (hknpCompressedMeshShapeTree *)0x0) {
-        hknpCompressedMeshShapeTree::hknpCompressedMeshShapeTree(param_1,local_res18);
+      if (p != (hknpCompressedMeshShapeTree *)0x0) {
+        hknpCompressedMeshShapeTree::hknpCompressedMeshShapeTree(p,local_res18);
       }
-      param_1 = (void *)((longlong)param_1 + 0xa0);
+      p = (void *)((longlong)p + 0xa0);
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
@@ -679,19 +679,19 @@ hkReflect::Detail::ReflectConstructionWrapper<hknpCompressedMeshShapeTree>::func
 
 void __cdecl
 hkReflect::Detail::ReflectConstructionWrapper<hknpCompressedMeshShapeData>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   ulonglong uVar1;
   BypassCtorFlag local_res18;
   
-  if (0 < param_3) {
-    uVar1 = (ulonglong)(uint)param_3;
+  if (0 < num) {
+    uVar1 = (ulonglong)(uint)num;
     do {
-      if (param_1 != (hknpCompressedMeshShapeData *)0x0) {
-        hknpCompressedMeshShapeData::hknpCompressedMeshShapeData(param_1,local_res18);
+      if (p != (hknpCompressedMeshShapeData *)0x0) {
+        hknpCompressedMeshShapeData::hknpCompressedMeshShapeData(p,local_res18);
       }
-      param_1 = (void *)((longlong)param_1 + 0x110);
+      p = (void *)((longlong)p + 0x110);
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
@@ -703,19 +703,19 @@ hkReflect::Detail::ReflectConstructionWrapper<hknpCompressedMeshShapeData>::func
 
 void __cdecl
 hkReflect::Detail::ReflectConstructionWrapper<hknpCompressedMeshShapeInternals::KeyMask>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   ulonglong uVar1;
   BypassCtorFlag local_res18;
   
-  if (0 < param_3) {
-    uVar1 = (ulonglong)(uint)param_3;
+  if (0 < num) {
+    uVar1 = (ulonglong)(uint)num;
     do {
-      if (param_1 != (KeyMask *)0x0) {
-        hknpCompressedMeshShapeInternals::KeyMask::KeyMask(param_1,local_res18);
+      if (p != (KeyMask *)0x0) {
+        hknpCompressedMeshShapeInternals::KeyMask::KeyMask(p,local_res18);
       }
-      param_1 = (void *)((longlong)param_1 + 0x20);
+      p = (void *)((longlong)p + 0x20);
       uVar1 = uVar1 - 1;
     } while (uVar1 != 0);
   }
@@ -727,16 +727,16 @@ hkReflect::Detail::ReflectConstructionWrapper<hknpCompressedMeshShapeInternals::
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<512,hknpCompressedMeshShapeData>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   int iVar1;
   longlong *plVar2;
   longlong *plVar3;
   
-  iVar1 = param_3 + -1;
+  iVar1 = num + -1;
   if (-1 < iVar1) {
-    plVar2 = (longlong *)((longlong)iVar1 * 0x110 + (longlong)param_1);
+    plVar2 = (longlong *)((longlong)iVar1 * 0x110 + (longlong)p);
     plVar3 = plVar2;
     do {
       (**(code **)(*plVar3 + 8))(plVar2,0);
@@ -753,16 +753,16 @@ hkReflect::Detail::ExplicitWrapper<512,hknpCompressedMeshShapeData>::func
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<512,hknpCompressedMeshShapeInternals::KeyMask>::func
-          (void *param_1,Type *param_2,int param_3)
+          (void *p,Type *__formal,int num)
 
 {
   int iVar1;
   longlong *plVar2;
   longlong *plVar3;
   
-  iVar1 = param_3 + -1;
+  iVar1 = num + -1;
   if (-1 < iVar1) {
-    plVar2 = (longlong *)((longlong)iVar1 * 0x20 + (longlong)param_1);
+    plVar2 = (longlong *)((longlong)iVar1 * 0x20 + (longlong)p);
     plVar3 = plVar2;
     do {
       (**(code **)(*plVar3 + 8))(plVar2,0);
@@ -779,18 +779,18 @@ hkReflect::Detail::ExplicitWrapper<512,hknpCompressedMeshShapeInternals::KeyMask
 
 void __cdecl
 hkReflect::Detail::ExplicitWrapper<1024,hkViewPtr<hknpCompressedMeshShape_const_>_>::func
-          (void *param_1,void *param_2,Type *param_3,int param_4)
+          (void *target,void *source,Type *__formal,int num)
 
 {
   longlong lVar1;
   longlong lVar2;
   
-  lVar2 = (longlong)param_4;
-  if (0 < param_4) {
-    lVar1 = (longlong)param_2 - (longlong)param_1;
+  lVar2 = (longlong)num;
+  if (0 < num) {
+    lVar1 = (longlong)source - (longlong)target;
     do {
-      *(undefined8 *)param_1 = *(undefined8 *)(lVar1 + (longlong)param_1);
-      param_1 = (void *)((longlong)param_1 + 8);
+      *(undefined8 *)target = *(undefined8 *)(lVar1 + (longlong)target);
+      target = (void *)((longlong)target + 8);
       lVar2 = lVar2 + -1;
     } while (lVar2 != 0);
   }

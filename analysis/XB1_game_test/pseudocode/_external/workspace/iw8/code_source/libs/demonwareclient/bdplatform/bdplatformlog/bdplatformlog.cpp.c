@@ -30,7 +30,7 @@ void __thiscall bdLogSubscriber::~bdLogSubscriber(bdLogSubscriber *this)
 // 14372A7A0  addChannel  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformlog/bdplatformlog.cpp:45)
 // global g_logSubscriberList 1564c5bf0 HighGlobal bdLogSubscriber * (8)
 
-bool __thiscall bdLogSubscriber::addChannel(bdLogSubscriber *this,char *param_1)
+bool __thiscall bdLogSubscriber::addChannel(bdLogSubscriber *this,char *channel)
 
 {
   bool bVar1;
@@ -48,7 +48,7 @@ bool __thiscall bdLogSubscriber::addChannel(bdLogSubscriber *this,char *param_1)
     }
     if (this->m_channels[uVar3] == (char *)0x0) {
       bVar2 = true;
-      this->m_channels[uVar3] = param_1;
+      this->m_channels[uVar3] = channel;
     }
     uVar3 = (ulonglong)((uint)uVar3 + 1);
   } while (bVar2 == false);
@@ -62,7 +62,7 @@ bool __thiscall bdLogSubscriber::addChannel(bdLogSubscriber *this,char *param_1)
 
 // 14372AE20  removeChannel  (<external>/workspace/iw8/code_source/libs/demonwareclient/bdplatform/bdplatformlog/bdplatformlog.cpp:65)
 
-bool __thiscall bdLogSubscriber::removeChannel(bdLogSubscriber *this,char *param_1)
+bool __thiscall bdLogSubscriber::removeChannel(bdLogSubscriber *this,char *channel)
 
 {
   int iVar1;
@@ -78,7 +78,7 @@ bool __thiscall bdLogSubscriber::removeChannel(bdLogSubscriber *this,char *param
   do {
     if (*ppcVar2 != (char *)0x0) {
       if (bVar5 == false) {
-        iVar1 = _stricmp(*ppcVar2,param_1);
+        iVar1 = _stricmp(*ppcVar2,channel);
         if (iVar1 == 0) {
           bVar5 = true;
           *ppcVar2 = (char *)0x0;
@@ -122,8 +122,8 @@ void __thiscall bdLogSubscriber::removeAllChannels(bdLogSubscriber *this)
 
 void __thiscall
 bdLogSubscriber::publish
-          (bdLogSubscriber *this,bdLogMessageType param_1,char *param_2,char *param_3,char *param_4,
-          uint param_5,char *param_6)
+          (bdLogSubscriber *this,bdLogMessageType type,char *__formal,char *file,char *__formal_2,
+          uint line,char *msg)
 
 {
   uint uVar1;
@@ -134,11 +134,11 @@ bdLogSubscriber::publish
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_8d8;
-  pcVar2 = strrchr(param_3,0x5c);
-  if ((pcVar2 != (char *)0x0) || (pcVar2 = strrchr(param_3,0x2f), pcVar2 != (char *)0x0)) {
-    param_3 = pcVar2 + 1;
+  pcVar2 = strrchr(file,0x5c);
+  if ((pcVar2 != (char *)0x0) || (pcVar2 = strrchr(file,0x2f), pcVar2 != (char *)0x0)) {
+    file = pcVar2 + 1;
   }
-  strrchr(param_3,0x2f);
+  strrchr(file,0x2f);
   bdSnprintf(local_898,0x80,"%s(%u):");
   uVar1 = bdSnprintf(local_818,0x800,"%-30s [%s] %s\n");
   if (0x7ff < uVar1) {
@@ -155,8 +155,8 @@ bdLogSubscriber::publish
 
 void __thiscall
 bdLogSubscriber::logMessage
-          (bdLogSubscriber *this,bdLogMessageType param_1,char *param_2,char *param_3,char *param_4,
-          uint param_5,char *param_6)
+          (bdLogSubscriber *this,bdLogMessageType type,char *channelName,char *file,char *function,
+          uint line,char *msg)
 
 {
   bool bVar1;
@@ -167,9 +167,9 @@ bdLogSubscriber::logMessage
   lVar3 = 5;
   do {
     if (*ppcVar2 != (char *)0x0) {
-      bVar1 = bdDelimSubstr(param_2,*ppcVar2,"\\/");
+      bVar1 = bdDelimSubstr(channelName,*ppcVar2,"\\/");
       if (bVar1) {
-        (**(code **)(this->_padding_ + 8))(this,param_1,param_2,param_3,param_4,param_5,param_6);
+        (**(code **)(this->_padding_ + 8))(this,type,channelName,file,function,line,msg);
       }
     }
     ppcVar2 = ppcVar2 + 1;
@@ -186,8 +186,8 @@ bdLogSubscriber::logMessage
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
 void __cdecl
-bdLogMessage(bdLogMessageType param_1,char *param_2,char *param_3,char *param_4,char *param_5,
-            uint param_6,char *param_7)
+bdLogMessage(bdLogMessageType type,char *baseChannel,char *channel,char *file,char *function,
+            uint line,char *format)
 
 {
   bool bVar1;
@@ -206,7 +206,7 @@ bdLogMessage(bdLogMessageType param_1,char *param_2,char *param_3,char *param_4,
   if (g_logSubscriberList != (bdLogSubscriber *)0x0) {
     memset(local_458,0,0x400);
     puVar4 = __local_stdio_printf_options();
-    uVar2 = __stdio_common_vsprintf(*puVar4 | 2,0,0,param_7);
+    uVar2 = __stdio_common_vsprintf(*puVar4 | 2,0,0,format);
     __stdio_common_vsnprintf_s(*puVar4,local_458,0x400,0xffffffffffffffff);
     if ((int)uVar2 < 0) {
       uVar2 = 0xffffffff;
@@ -217,14 +217,14 @@ bdLogMessage(bdLogMessageType param_1,char *param_2,char *param_3,char *param_4,
                    ,"bdLogMessage",0x107,"Message truncated.");
     }
     this = g_logSubscriberList;
-    if ((param_2 != (char *)0x0) && (param_3 != (char *)0x0)) {
+    if ((baseChannel != (char *)0x0) && (channel != (char *)0x0)) {
       iVar3 = bdSnprintf(local_558,0x100,"%s%s");
       if (0xff < iVar3) {
         bdLogMessage(BD_LOG_WARNING,"warn/","bdPlatformLog",
                      "c:\\workspace\\iw8\\code_source\\libs\\demonwareclient\\bdplatform\\bdplatformlog\\bdplatformlog.cpp"
                      ,"bdLogMessage",0x115,"Channel name truncated: %s%s");
       }
-      param_2 = local_558;
+      baseChannel = local_558;
       this = g_logSubscriberList;
     }
     for (; this != (bdLogSubscriber *)0x0;
@@ -232,8 +232,9 @@ bdLogMessage(bdLogMessageType param_1,char *param_2,char *param_3,char *param_4,
       ppcVar5 = this->m_channels;
       lVar6 = 5;
       do {
-        if ((*ppcVar5 != (char *)0x0) && (bVar1 = bdDelimSubstr(param_2,*ppcVar5,"\\/"), bVar1)) {
-          (**(code **)(this->_padding_ + 8))(this,param_1,param_2,param_4);
+        if ((*ppcVar5 != (char *)0x0) && (bVar1 = bdDelimSubstr(baseChannel,*ppcVar5,"\\/"), bVar1))
+        {
+          (**(code **)(this->_padding_ + 8))(this,type,baseChannel,file);
         }
         ppcVar5 = ppcVar5 + 1;
         lVar6 = lVar6 + -1;

@@ -7,8 +7,8 @@
 
 bool __cdecl
 CM_RayTriangleIntersect
-          (vec3_t *param_1,vec3_t *param_2,vec3_t *param_3,vec3_t *param_4,vec3_t *param_5,
-          float *param_6,float *param_7,float *param_8)
+          (vec3_t *orig,vec3_t *dir,vec3_t *vert1,vec3_t *vert2,vec3_t *vert3,float *pt,float *pu,
+          float *pv)
 
 {
   float fVar1;
@@ -29,35 +29,35 @@ CM_RayTriangleIntersect
   ulonglong local_c8;
   
   local_c8 = __security_cookie ^ (ulonglong)auStack_108;
-  fVar7 = param_4->v[0] - param_3->v[0];
-  fVar8 = param_4->v[1] - param_3->v[1];
-  fVar9 = param_4->v[2] - param_3->v[2];
-  fVar10 = param_5->v[0] - param_3->v[0];
-  fVar11 = param_5->v[1] - param_3->v[1];
-  fVar12 = param_5->v[2] - param_3->v[2];
+  fVar7 = vert2->v[0] - vert1->v[0];
+  fVar8 = vert2->v[1] - vert1->v[1];
+  fVar9 = vert2->v[2] - vert1->v[2];
+  fVar10 = vert3->v[0] - vert1->v[0];
+  fVar11 = vert3->v[1] - vert1->v[1];
+  fVar12 = vert3->v[2] - vert1->v[2];
   local_e8.v[0] = fVar10;
   local_e8.v[1] = fVar11;
   local_e8.v[2] = fVar12;
-  Vec3Cross(param_2,&local_e8,&local_d8);
+  Vec3Cross(dir,&local_e8,&local_d8);
   fVar6 = local_d8.v[1] * fVar8 + local_d8.v[0] * fVar7 + local_d8.v[2] * fVar9;
   if (0.001 <= fVar6) {
-    fVar2 = param_1->v[0] - param_3->v[0];
-    fVar3 = param_1->v[1] - param_3->v[1];
-    fVar4 = param_1->v[2] - param_3->v[2];
+    fVar2 = orig->v[0] - vert1->v[0];
+    fVar3 = orig->v[1] - vert1->v[1];
+    fVar4 = orig->v[2] - vert1->v[2];
     fVar1 = local_d8.v[1] * fVar3 + local_d8.v[0] * fVar2 + local_d8.v[2] * fVar4;
     if ((0.0 <= fVar1) && (fVar1 <= fVar6)) {
       fVar5 = fVar3 * fVar9 - fVar4 * fVar8;
       fVar9 = fVar4 * fVar7 - fVar9 * fVar2;
       fVar8 = fVar8 * fVar2 - fVar3 * fVar7;
-      fVar7 = fVar9 * param_2->v[1] + fVar5 * param_2->v[0] + fVar8 * param_2->v[2];
+      fVar7 = fVar9 * dir->v[1] + fVar5 * dir->v[0] + fVar8 * dir->v[2];
       if ((0.0 <= fVar7) && (fVar7 + fVar1 <= fVar6)) {
         fVar6 = 1.0 / fVar6;
-        *param_6 = (fVar11 * fVar9 + fVar10 * fVar5 + fVar8 * fVar12) * fVar6;
-        if (param_7 != (float *)0x0) {
-          *param_7 = fVar6 * fVar1;
+        *pt = (fVar11 * fVar9 + fVar10 * fVar5 + fVar8 * fVar12) * fVar6;
+        if (pu != (float *)0x0) {
+          *pu = fVar6 * fVar1;
         }
-        if (param_8 != (float *)0x0) {
-          *param_8 = fVar6 * fVar7;
+        if (pv != (float *)0x0) {
+          *pv = fVar6 * fVar7;
         }
         return true;
       }

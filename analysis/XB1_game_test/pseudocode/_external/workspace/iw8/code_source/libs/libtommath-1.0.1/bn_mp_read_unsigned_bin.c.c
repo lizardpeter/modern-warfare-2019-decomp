@@ -2,26 +2,26 @@
 
 // 1437B9100  mp_read_unsigned_bin  (<external>/workspace/iw8/code_source/libs/libtommath-1.0.1/bn_mp_read_unsigned_bin.c:20)
 
-int __cdecl mp_read_unsigned_bin(mp_int *param_1,uchar *param_2,int param_3)
+int __cdecl mp_read_unsigned_bin(mp_int *a,uchar *b,int c)
 
 {
   byte bVar1;
   int iVar2;
   
-  if ((1 < param_1->alloc) || (iVar2 = mp_grow(param_1,2), iVar2 == 0)) {
-    mp_zero(param_1);
-    while (0 < param_3) {
-      param_3 = param_3 + -1;
-      iVar2 = mp_mul_2d(param_1,8,param_1);
+  if ((1 < a->alloc) || (iVar2 = mp_grow(a,2), iVar2 == 0)) {
+    mp_zero(a);
+    while (0 < c) {
+      c = c + -1;
+      iVar2 = mp_mul_2d(a,8,a);
       if (iVar2 != 0) {
         return iVar2;
       }
-      bVar1 = *param_2;
-      param_2 = param_2 + 1;
-      *param_1->dp = *param_1->dp | (uint)bVar1;
-      param_1->used = param_1->used + 1;
+      bVar1 = *b;
+      b = b + 1;
+      *a->dp = *a->dp | (uint)bVar1;
+      a->used = a->used + 1;
     }
-    mp_clamp(param_1);
+    mp_clamp(a);
     iVar2 = 0;
   }
   return iVar2;

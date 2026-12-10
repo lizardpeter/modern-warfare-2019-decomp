@@ -3,37 +3,38 @@
 // 142AB96C0  Path3D  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxpath3d.cpp:54)
 
 Path3D * __thiscall
-bfx::Path3D::Path3D(Path3D *this,Space *param_1,Path3DSpec *param_2,Array<bfx::Path3DPoint> *param_3
-                   ,Volume *param_4,Vec3 *param_5,uint param_6)
+bfx::Path3D::Path3D(Path3D *this,Space *pSpace,Path3DSpec *pathSpec,
+                   Array<bfx::Path3DPoint> *portalPoints,Volume *pFinalVolume,Vec3 *finalPos,
+                   uint volumeUsageFlags)
 
 {
   float fVar1;
   Planner3D *pPVar2;
   int iVar3;
   
-  this->m_pSpace = param_1;
+  this->m_pSpace = pSpace;
   iVar3 = 0;
-  this->m_pathSpec = param_2;
+  this->m_pathSpec = pathSpec;
   (this->m_portalPoints).m_data = (Path3DPoint *)0x0;
   (this->m_portalPoints).m_size = 0;
   (this->m_portalPoints).m_cap = 0;
-  (this->m_portalPoints).m_flags = (uint)(byte)param_3->m_flags;
-  if (0 < param_3->m_size) {
-    Array<bfx::Path3DPoint>::expand_cap(&this->m_portalPoints,param_3->m_size);
-    if (0 < param_3->m_size) {
+  (this->m_portalPoints).m_flags = (uint)(byte)portalPoints->m_flags;
+  if (0 < portalPoints->m_size) {
+    Array<bfx::Path3DPoint>::expand_cap(&this->m_portalPoints,portalPoints->m_size);
+    if (0 < portalPoints->m_size) {
       do {
-        Array<bfx::Path3DPoint>::push_back(&this->m_portalPoints,param_3->m_data + iVar3);
+        Array<bfx::Path3DPoint>::push_back(&this->m_portalPoints,portalPoints->m_data + iVar3);
         iVar3 = iVar3 + 1;
-      } while (iVar3 < param_3->m_size);
+      } while (iVar3 < portalPoints->m_size);
     }
   }
-  this->m_pFinalVolume = param_4;
-  fVar1 = param_5->m_y;
-  (this->m_finalPos).m_x = param_5->m_x;
+  this->m_pFinalVolume = pFinalVolume;
+  fVar1 = finalPos->m_y;
+  (this->m_finalPos).m_x = finalPos->m_x;
   (this->m_finalPos).m_y = fVar1;
-  (this->m_finalPos).m_z = param_5->m_z;
-  this->m_volumeUsageFlags = param_6;
-  pPVar2 = GetPlanner3D(param_1);
+  (this->m_finalPos).m_z = finalPos->m_z;
+  this->m_volumeUsageFlags = volumeUsageFlags;
+  pPVar2 = GetPlanner3D(pSpace);
   pPVar2->m_numberOfPaths = pPVar2->m_numberOfPaths + 1;
   return this;
 }
@@ -69,26 +70,26 @@ void __cdecl bfx::_dynamic_initializer_for__COLORIZE_TABLE__(void)
 // global MEM_BFXPLANNER3D 1564a52ec HighGlobal bfxMemTag (4)
 
 Path3D * __thiscall
-bfx::Path3D::Path3D(Path3D *this,Space *param_1,Path3DSpec *param_2,Volume *param_3,Vec3 *param_4,
-                   uint param_5)
+bfx::Path3D::Path3D(Path3D *this,Space *pSpace,Path3DSpec *pathSpec,Volume *pFinalVolume,
+                   Vec3 *finalPos,uint volumeUsageFlags)
 
 {
   float fVar1;
   Planner3D *pPVar2;
   
-  this->m_pSpace = param_1;
-  this->m_pathSpec = param_2;
+  this->m_pSpace = pSpace;
+  this->m_pathSpec = pathSpec;
   (this->m_portalPoints).m_flags = MEM_BFXPLANNER3D & __MEM_TAG_MAX;
   (this->m_portalPoints).m_data = (Path3DPoint *)0x0;
   (this->m_portalPoints).m_size = 0;
   (this->m_portalPoints).m_cap = 0;
-  this->m_pFinalVolume = param_3;
-  fVar1 = param_4->m_y;
-  (this->m_finalPos).m_x = param_4->m_x;
+  this->m_pFinalVolume = pFinalVolume;
+  fVar1 = finalPos->m_y;
+  (this->m_finalPos).m_x = finalPos->m_x;
   (this->m_finalPos).m_y = fVar1;
-  (this->m_finalPos).m_z = param_4->m_z;
-  this->m_volumeUsageFlags = param_5;
-  pPVar2 = GetPlanner3D(param_1);
+  (this->m_finalPos).m_z = finalPos->m_z;
+  this->m_volumeUsageFlags = volumeUsageFlags;
+  pPVar2 = GetPlanner3D(pSpace);
   pPVar2->m_numberOfPaths = pPVar2->m_numberOfPaths + 1;
   return this;
 }
@@ -110,7 +111,7 @@ void __thiscall bfx::Path3D::~Path3D(Path3D *this)
 
 // 142ABD900  MeasurePolylineLength  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxpath3d.cpp:81)
 
-float __thiscall bfx::Path3D::MeasurePolylineLength(Path3D *this,Vec3 *param_1,uint param_2)
+float __thiscall bfx::Path3D::MeasurePolylineLength(Path3D *this,Vec3 *startPos,uint nextPointIdx)
 
 {
   float fVar1;
@@ -138,10 +139,10 @@ float __thiscall bfx::Path3D::MeasurePolylineLength(Path3D *this,Vec3 *param_1,u
   float local_c0;
   float fStack_bc;
   
-  fVar1 = param_1->m_x;
-  fVar3 = param_1->m_y;
-  fVar20 = param_1->m_z;
-  lVar16 = (longlong)(int)param_2;
+  fVar1 = startPos->m_x;
+  fVar3 = startPos->m_y;
+  fVar20 = startPos->m_z;
+  lVar16 = (longlong)(int)nextPointIdx;
   lVar15 = (longlong)(this->m_portalPoints).m_size;
   fVar21 = 0.0;
   local_res8 = 0.0;
@@ -215,7 +216,7 @@ float __thiscall bfx::Path3D::MeasurePolylineLength(Path3D *this,Vec3 *param_1,u
 
 // 142ABD460  IntersectLineAndPlane  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxpath3d.cpp:96)
 
-bool __cdecl bfx::IntersectLineAndPlane(Vec3 *param_1,Vec3 *param_2,Plane *param_3,float *param_4)
+bool __cdecl bfx::IntersectLineAndPlane(Vec3 *startPos,Vec3 *endPos,Plane *P,float *t)
 
 {
   float fVar1;
@@ -227,25 +228,25 @@ bool __cdecl bfx::IntersectLineAndPlane(Vec3 *param_1,Vec3 *param_2,Plane *param
   bool bVar7;
   float fVar8;
   
-  fVar4 = param_2->m_x - param_1->m_x;
-  fVar1 = (param_3->m_normal).m_y;
-  fVar5 = param_2->m_y - param_1->m_y;
-  fVar2 = (param_3->m_normal).m_x;
-  fVar6 = param_2->m_z - param_1->m_z;
-  fVar3 = (param_3->m_normal).m_z;
+  fVar4 = endPos->m_x - startPos->m_x;
+  fVar1 = (P->m_normal).m_y;
+  fVar5 = endPos->m_y - startPos->m_y;
+  fVar2 = (P->m_normal).m_x;
+  fVar6 = endPos->m_z - startPos->m_z;
+  fVar3 = (P->m_normal).m_z;
   fVar8 = fVar2 * fVar4 + fVar1 * fVar5 + fVar3 * fVar6;
   if (((ABS(fVar8) <= 1.0842022e-19) ||
-      (fVar8 = (param_3->m_d - (fVar1 * param_1->m_y + fVar2 * param_1->m_x + fVar3 * param_1->m_z))
-               / fVar8, fVar8 < 0.0)) || (1.0 < fVar8)) {
+      (fVar8 = (P->m_d - (fVar1 * startPos->m_y + fVar2 * startPos->m_x + fVar3 * startPos->m_z)) /
+               fVar8, fVar8 < 0.0)) || (1.0 < fVar8)) {
     bVar7 = false;
   }
   else {
-    *param_4 = fVar8;
-    fVar1 = param_1->m_y;
-    fVar2 = param_1->m_z;
-    param_2->m_x = fVar4 * fVar8 + param_1->m_x;
-    param_2->m_z = fVar6 * fVar8 + fVar2;
-    param_2->m_y = fVar5 * fVar8 + fVar1;
+    *t = fVar8;
+    fVar1 = startPos->m_y;
+    fVar2 = startPos->m_z;
+    endPos->m_x = fVar4 * fVar8 + startPos->m_x;
+    endPos->m_z = fVar6 * fVar8 + fVar2;
+    endPos->m_y = fVar5 * fVar8 + fVar1;
     bVar7 = true;
   }
   return bVar7;
@@ -513,28 +514,28 @@ bfx::GetClosestPosInPortal(Vec3 *__return_storage_ptr__,Portal *param_1,Vec3 *pa
 
 // 142AB9540  Swap<bfx::Path3DPoint_*>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:153)
 
-void __cdecl bfx::Swap<bfx::Path3DPoint_*>(Path3DPoint **param_1,Path3DPoint **param_2)
+void __cdecl bfx::Swap<bfx::Path3DPoint_*>(Path3DPoint **a,Path3DPoint **b)
 
 {
   Path3DPoint *pPVar1;
   
-  pPVar1 = *param_1;
-  *param_1 = *param_2;
-  *param_2 = pPVar1;
+  pPVar1 = *a;
+  *a = *b;
+  *b = pPVar1;
   return;
 }
 
 
 // 142AB9550  Swap<bfx::WindowEdge_*>  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:153)
 
-void __cdecl bfx::Swap<bfx::WindowEdge_*>(WindowEdge **param_1,WindowEdge **param_2)
+void __cdecl bfx::Swap<bfx::WindowEdge_*>(WindowEdge **a,WindowEdge **b)
 
 {
   WindowEdge *pWVar1;
   
-  pWVar1 = *param_1;
-  *param_1 = *param_2;
-  *param_2 = pWVar1;
+  pWVar1 = *a;
+  *a = *b;
+  *b = pWVar1;
   return;
 }
 
@@ -672,7 +673,7 @@ LAB_142abcf94:
 
 // 142ABF5B0  UpdatePortalPos  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxpath3d.cpp:219)
 
-void __cdecl bfx::UpdatePortalPos(Vec3 *param_1,Vec3 *param_2,Path3DPoint *param_3)
+void __cdecl bfx::UpdatePortalPos(Vec3 *prevPos,Vec3 *nextPos,Path3DPoint *portalPoint)
 
 {
   ulonglong uVar1;
@@ -689,8 +690,8 @@ void __cdecl bfx::UpdatePortalPos(Vec3 *param_1,Vec3 *param_2,Path3DPoint *param
   Vec3 local_88;
   Vec3 local_78 [9];
   
-  this = param_3->m_pPortal;
-  GetClosestPosInPortalToLine(&local_88,this,param_1,param_2,local_res18);
+  this = portalPoint->m_pPortal;
+  GetClosestPosInPortalToLine(&local_88,this,prevPos,nextPos,local_res18);
   fVar9 = 0.0;
   if (local_res18[0] == -1) {
     Portal::GetClosestPosOnPortalPerimeter(this,local_78,&local_88);
@@ -720,23 +721,23 @@ void __cdecl bfx::UpdatePortalPos(Vec3 *param_1,Vec3 *param_2,Path3DPoint *param
       fVar5 = auVar8._0_4_;
     }
     if (fVar7 <= 1.0842022e-19) {
-      (param_3->m_pos).m_x = local_88.m_x;
-      (param_3->m_pos).m_y = local_88.m_y;
-      (param_3->m_pos).m_z = local_88.m_z;
+      (portalPoint->m_pos).m_x = local_88.m_x;
+      (portalPoint->m_pos).m_y = local_88.m_y;
+      (portalPoint->m_pos).m_z = local_88.m_z;
     }
     else {
       fVar5 = fVar5 / fVar7;
-      (param_3->m_pos).m_x = fVar5 * fVar3 + local_88.m_x;
-      (param_3->m_pos).m_z = fVar5 * fVar4 + local_88.m_z;
-      (param_3->m_pos).m_y = fVar5 * fVar2 + local_88.m_y;
+      (portalPoint->m_pos).m_x = fVar5 * fVar3 + local_88.m_x;
+      (portalPoint->m_pos).m_z = fVar5 * fVar4 + local_88.m_z;
+      (portalPoint->m_pos).m_y = fVar5 * fVar2 + local_88.m_y;
     }
-    param_3->m_posIsOnPortalPerimeter = true;
+    portalPoint->m_posIsOnPortalPerimeter = true;
   }
   else {
-    param_3->m_posIsOnPortalPerimeter = false;
-    (param_3->m_pos).m_x = local_88.m_x;
-    (param_3->m_pos).m_z = local_88.m_z;
-    (param_3->m_pos).m_y = local_88.m_y;
+    portalPoint->m_posIsOnPortalPerimeter = false;
+    (portalPoint->m_pos).m_x = local_88.m_x;
+    (portalPoint->m_pos).m_z = local_88.m_z;
+    (portalPoint->m_pos).m_y = local_88.m_y;
   }
   return;
 }
@@ -744,7 +745,7 @@ void __cdecl bfx::UpdatePortalPos(Vec3 *param_1,Vec3 *param_2,Path3DPoint *param
 
 // 142ABDF70  RefineNextPointOnce  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxpath3d.cpp:272)
 
-void __thiscall bfx::Path3D::RefineNextPointOnce(Path3D *this,Vec3 *param_1,uint param_2)
+void __thiscall bfx::Path3D::RefineNextPointOnce(Path3D *this,Vec3 *startPos,uint nextPointIdx)
 
 {
   int iVar1;
@@ -753,18 +754,18 @@ void __thiscall bfx::Path3D::RefineNextPointOnce(Path3D *this,Vec3 *param_1,uint
   Vec3 local_18;
   
   iVar1 = (this->m_portalPoints).m_size;
-  if ((int)param_2 < iVar1) {
+  if ((int)nextPointIdx < iVar1) {
     pPVar2 = (this->m_portalPoints).m_data;
-    if (param_2 == iVar1 - 1U) {
+    if (nextPointIdx == iVar1 - 1U) {
       pVVar3 = &this->m_finalPos;
     }
     else {
-      pVVar3 = &pPVar2[(int)(param_2 + 1)].m_pos;
+      pVVar3 = &pPVar2[(int)(nextPointIdx + 1)].m_pos;
     }
     local_18.m_x = pVVar3->m_x;
     local_18.m_y = pVVar3->m_y;
     local_18.m_z = pVVar3->m_z;
-    UpdatePortalPos(param_1,&local_18,pPVar2 + (int)param_2);
+    UpdatePortalPos(startPos,&local_18,pPVar2 + (int)nextPointIdx);
   }
   return;
 }
@@ -772,36 +773,36 @@ void __thiscall bfx::Path3D::RefineNextPointOnce(Path3D *this,Vec3 *param_1,uint
 
 // 142ABB2A0  DrawPathBetweenPortalCenters  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxpath3d.cpp:286)
 
-void __cdecl bfx::DrawPathBetweenPortalCenters(Array<bfx::Path3DPoint> *param_1,Color *param_2)
+void __cdecl bfx::DrawPathBetweenPortalCenters(Array<bfx::Path3DPoint> *pathPoints,Color *color)
 
 {
   Portal *this;
   longlong lVar1;
-  Space *pSVar2;
-  int iVar3;
-  longlong lVar4;
+  Space *pSpace;
+  int iVar2;
+  longlong lVar3;
   Vec3 local_38;
   undefined4 local_2c;
   undefined4 local_28;
   undefined4 local_24;
   
-  iVar3 = 0;
-  if (0 < param_1->m_size + -1) {
-    lVar4 = 0;
+  iVar2 = 0;
+  if (0 < pathPoints->m_size + -1) {
+    lVar3 = 0;
     do {
-      this = *(Portal **)((longlong)&param_1->m_data->m_pPortal + lVar4);
-      lVar1 = *(longlong *)((longlong)&param_1->m_data[1].m_pPortal + lVar4);
-      pSVar2 = Portal::GetSpace(this);
+      this = *(Portal **)((longlong)&pathPoints->m_data->m_pPortal + lVar3);
+      lVar1 = *(longlong *)((longlong)&pathPoints->m_data[1].m_pPortal + lVar3);
+      pSpace = Portal::GetSpace(this);
       local_38.m_x = (this->m_centroid).m_x;
       local_38.m_y = (this->m_centroid).m_y;
       local_38.m_z = (this->m_centroid).m_z;
       local_2c = *(undefined4 *)(lVar1 + 0x20);
       local_28 = *(undefined4 *)(lVar1 + 0x24);
       local_24 = *(undefined4 *)(lVar1 + 0x28);
-      DrawLineList(pSVar2,&local_38,2,param_2);
-      lVar4 = lVar4 + 0x28;
-      iVar3 = iVar3 + 1;
-    } while (iVar3 < param_1->m_size + -1);
+      DrawLineList(pSpace,&local_38,2,color);
+      lVar3 = lVar3 + 0x28;
+      iVar2 = iVar2 + 1;
+    } while (iVar2 < pathPoints->m_size + -1);
   }
   return;
 }
@@ -809,20 +810,20 @@ void __cdecl bfx::DrawPathBetweenPortalCenters(Array<bfx::Path3DPoint> *param_1,
 
 // 142ABB710  DrawPortals  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxpath3d.cpp:297)
 
-void __cdecl bfx::DrawPortals(Array<bfx::Path3DPoint> *param_1,Color *param_2)
+void __cdecl bfx::DrawPortals(Array<bfx::Path3DPoint> *pathPoints,Color *color)
 
 {
   int iVar1;
   longlong lVar2;
   
   iVar1 = 0;
-  if (0 < param_1->m_size) {
+  if (0 < pathPoints->m_size) {
     lVar2 = 0;
     do {
-      Portal::Draw(*(Portal **)((longlong)&param_1->m_data->m_pPortal + lVar2),param_2);
+      Portal::Draw(*(Portal **)((longlong)&pathPoints->m_data->m_pPortal + lVar2),color);
       iVar1 = iVar1 + 1;
       lVar2 = lVar2 + 0x28;
-    } while (iVar1 < param_1->m_size);
+    } while (iVar1 < pathPoints->m_size);
   }
   return;
 }
@@ -830,20 +831,20 @@ void __cdecl bfx::DrawPortals(Array<bfx::Path3DPoint> *param_1,Color *param_2)
 
 // 142ABB780  DrawPortalsSolid  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxpath3d.cpp:307)
 
-void __cdecl bfx::DrawPortalsSolid(Array<bfx::Path3DPoint> *param_1,Color *param_2)
+void __cdecl bfx::DrawPortalsSolid(Array<bfx::Path3DPoint> *pathPoints,Color *color)
 
 {
   int iVar1;
   longlong lVar2;
   
   iVar1 = 0;
-  if (0 < param_1->m_size) {
+  if (0 < pathPoints->m_size) {
     lVar2 = 0;
     do {
-      Portal::DrawSolid(*(Portal **)((longlong)&param_1->m_data->m_pPortal + lVar2),param_2);
+      Portal::DrawSolid(*(Portal **)((longlong)&pathPoints->m_data->m_pPortal + lVar2),color);
       iVar1 = iVar1 + 1;
       lVar2 = lVar2 + 0x28;
-    } while (iVar1 < param_1->m_size);
+    } while (iVar1 < pathPoints->m_size);
   }
   return;
 }
@@ -851,20 +852,20 @@ void __cdecl bfx::DrawPortalsSolid(Array<bfx::Path3DPoint> *param_1,Color *param
 
 // 142ABB7F0  DrawPortalsStarburst  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxpath3d.cpp:317)
 
-void __cdecl bfx::DrawPortalsStarburst(Array<bfx::Path3DPoint> *param_1,Color *param_2)
+void __cdecl bfx::DrawPortalsStarburst(Array<bfx::Path3DPoint> *pathPoints,Color *color)
 
 {
   int iVar1;
   longlong lVar2;
   
   iVar1 = 0;
-  if (0 < param_1->m_size) {
+  if (0 < pathPoints->m_size) {
     lVar2 = 0;
     do {
-      Portal::DrawStarburst(*(Portal **)((longlong)&param_1->m_data->m_pPortal + lVar2),param_2);
+      Portal::DrawStarburst(*(Portal **)((longlong)&pathPoints->m_data->m_pPortal + lVar2),color);
       iVar1 = iVar1 + 1;
       lVar2 = lVar2 + 0x28;
-    } while (iVar1 < param_1->m_size);
+    } while (iVar1 < pathPoints->m_size);
   }
   return;
 }
@@ -872,7 +873,7 @@ void __cdecl bfx::DrawPortalsStarburst(Array<bfx::Path3DPoint> *param_1,Color *p
 
 // 142ABBC70  DrawVolumes  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxpath3d.cpp:327)
 
-void __cdecl bfx::DrawVolumes(Array<bfx::Path3DPoint> *param_1,Color *param_2)
+void __cdecl bfx::DrawVolumes(Array<bfx::Path3DPoint> *pathPoints,Color *color)
 
 {
   int iVar1;
@@ -881,22 +882,22 @@ void __cdecl bfx::DrawVolumes(Array<bfx::Path3DPoint> *param_1,Color *param_2)
   longlong lVar4;
   
   iVar1 = 0;
-  if (param_1->m_size != 0) {
-    pVVar2 = Portal::GetVolumeFrom(param_1->m_data->m_pPortal,param_1->m_data->m_dir);
-    Volume::Draw(pVVar2,param_2,1);
-    iVar1 = param_1->m_size;
+  if (pathPoints->m_size != 0) {
+    pVVar2 = Portal::GetVolumeFrom(pathPoints->m_data->m_pPortal,pathPoints->m_data->m_dir);
+    Volume::Draw(pVVar2,color,1);
+    iVar1 = pathPoints->m_size;
   }
   iVar3 = 0;
   if (0 < iVar1) {
     lVar4 = 0;
     do {
       pVVar2 = Portal::GetVolumeFrom
-                         (*(Portal **)((longlong)&param_1->m_data->m_pPortal + lVar4),
-                          *(PortalDirection *)((longlong)&param_1->m_data->m_dir + lVar4));
-      Volume::Draw(pVVar2,param_2,1);
+                         (*(Portal **)((longlong)&pathPoints->m_data->m_pPortal + lVar4),
+                          *(PortalDirection *)((longlong)&pathPoints->m_data->m_dir + lVar4));
+      Volume::Draw(pVVar2,color,1);
       iVar3 = iVar3 + 1;
       lVar4 = lVar4 + 0x28;
-    } while (iVar3 < param_1->m_size);
+    } while (iVar3 < pathPoints->m_size);
   }
   return;
 }
@@ -906,7 +907,7 @@ void __cdecl bfx::DrawVolumes(Array<bfx::Path3DPoint> *param_1,Color *param_2)
 
 Array<bfx::Path3DPoint> * __thiscall
 bfx::Array<bfx::Path3DPoint>::Array<bfx::Path3DPoint>
-          (Array<bfx::Path3DPoint> *this,Array<bfx::Path3DPoint> *param_1)
+          (Array<bfx::Path3DPoint> *this,Array<bfx::Path3DPoint> *rhs)
 
 {
   int iVar1;
@@ -915,14 +916,14 @@ bfx::Array<bfx::Path3DPoint>::Array<bfx::Path3DPoint>
   this->m_data = (Path3DPoint *)0x0;
   this->m_size = 0;
   this->m_cap = 0;
-  this->m_flags = (uint)(byte)param_1->m_flags;
-  if (0 < param_1->m_size) {
-    expand_cap(this,param_1->m_size);
-    if (0 < param_1->m_size) {
+  this->m_flags = (uint)(byte)rhs->m_flags;
+  if (0 < rhs->m_size) {
+    expand_cap(this,rhs->m_size);
+    if (0 < rhs->m_size) {
       do {
-        push_back(this,param_1->m_data + iVar1);
+        push_back(this,rhs->m_data + iVar1);
         iVar1 = iVar1 + 1;
-      } while (iVar1 < param_1->m_size);
+      } while (iVar1 < rhs->m_size);
     }
   }
   return this;
@@ -931,47 +932,47 @@ bfx::Array<bfx::Path3DPoint>::Array<bfx::Path3DPoint>
 
 // 142ABB520  DrawPathPoints  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxpath3d.cpp:344)
 
-void __cdecl bfx::DrawPathPoints(Array<bfx::Path3DPoint> *param_1,Color *param_2)
+void __cdecl bfx::DrawPathPoints(Array<bfx::Path3DPoint> *pathPoints,Color *color)
 
 {
-  Vec3 *pVVar1;
-  Path3DPoint *pPVar2;
+  Vec3 *pos;
+  Path3DPoint *pPVar1;
   Portal *this;
-  Space *pSVar3;
-  longlong lVar4;
-  int iVar5;
+  Space *pSVar2;
+  longlong lVar3;
+  int iVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
   Sphere local_58 [4];
   
-  iVar5 = 0;
-  if (0 < param_1->m_size) {
-    lVar4 = 0;
-    fVar7 = 0.5;
-    fVar8 = 0.1;
+  iVar4 = 0;
+  if (0 < pathPoints->m_size) {
+    lVar3 = 0;
+    fVar6 = 0.5;
+    fVar7 = 0.1;
     do {
-      pPVar2 = param_1->m_data;
-      this = *(Portal **)((longlong)&pPVar2->m_pPortal + lVar4);
-      pVVar1 = (Vec3 *)((longlong)&(pPVar2->m_pos).m_x + lVar4);
-      fVar6 = GetScale();
-      fVar6 = fVar6 * fVar7;
-      pSVar3 = Portal::GetSpace(this);
-      DrawCross(pSVar3,pVVar1,fVar6,param_2);
-      if ((&pPVar2->m_posIsOnPortalPerimeter)[lVar4] != false) {
+      pPVar1 = pathPoints->m_data;
+      this = *(Portal **)((longlong)&pPVar1->m_pPortal + lVar3);
+      pos = (Vec3 *)((longlong)&(pPVar1->m_pos).m_x + lVar3);
+      fVar5 = GetScale();
+      fVar5 = fVar5 * fVar6;
+      pSVar2 = Portal::GetSpace(this);
+      DrawCross(pSVar2,pos,fVar5,color);
+      if ((&pPVar1->m_posIsOnPortalPerimeter)[lVar3] != false) {
         local_58[0].m_radius = GetScale();
-        local_58[0].m_pos.m_x = pVVar1->m_x;
-        local_58[0].m_pos.m_y = pVVar1->m_y;
-        local_58[0].m_pos.m_z = pVVar1->m_z;
-        local_58[0].m_radius = local_58[0].m_radius * fVar8;
-        pSVar3 = Portal::GetSpace(this);
-        DrawSphere(pSVar3,local_58,&ColorYellow);
-        pSVar3 = Portal::GetSpace(this);
-        DrawString(pSVar3,pVVar1,"%d");
+        local_58[0].m_pos.m_x = pos->m_x;
+        local_58[0].m_pos.m_y = pos->m_y;
+        local_58[0].m_pos.m_z = pos->m_z;
+        local_58[0].m_radius = local_58[0].m_radius * fVar7;
+        pSVar2 = Portal::GetSpace(this);
+        DrawSphere(pSVar2,local_58,&ColorYellow);
+        pSVar2 = Portal::GetSpace(this);
+        DrawString(pSVar2,pos,"%d");
       }
-      iVar5 = iVar5 + 1;
-      lVar4 = lVar4 + 0x28;
-    } while (iVar5 < param_1->m_size);
+      iVar4 = iVar4 + 1;
+      lVar3 = lVar3 + 0x28;
+    } while (iVar4 < pathPoints->m_size);
   }
   return;
 }
@@ -982,7 +983,7 @@ void __cdecl bfx::DrawPathPoints(Array<bfx::Path3DPoint> *param_1,Color *param_2
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::WindowEdge>::expand_cap(Array<bfx::WindowEdge> *this,int param_1)
+void __thiscall bfx::Array<bfx::WindowEdge>::expand_cap(Array<bfx::WindowEdge> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -995,7 +996,7 @@ void __thiscall bfx::Array<bfx::WindowEdge>::expand_cap(Array<bfx::WindowEdge> *
   int iVar7;
   
   pWVar4 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0x14,
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size * 0x14,
                       (uint)(byte)this->m_flags);
   iVar7 = 0;
   pWVar6 = pWVar4;
@@ -1029,7 +1030,7 @@ void __thiscall bfx::Array<bfx::WindowEdge>::expand_cap(Array<bfx::WindowEdge> *
       this->m_flags = this->m_flags & 0xfffffeff;
     }
   }
-  this->m_cap = param_1;
+  this->m_cap = size;
   this->m_data = pWVar4;
   return;
 }
@@ -1040,7 +1041,7 @@ void __thiscall bfx::Array<bfx::WindowEdge>::expand_cap(Array<bfx::WindowEdge> *
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<enum_bfx::PortalDirection>::expand_cap(void *this,int param_1)
+void __thiscall bfx::Array<enum_bfx::PortalDirection>::expand_cap(void *this,int size)
 
 {
   MemoryManager *this_00;
@@ -1049,7 +1050,7 @@ void __thiscall bfx::Array<enum_bfx::PortalDirection>::expand_cap(void *this,int
   int iVar3;
   
   puVar1 = MemoryManager::MallocWrapper
-                     (g_pCurInstance->m_pMemoryManager,(longlong)param_1 << 2,
+                     (g_pCurInstance->m_pMemoryManager,(longlong)size << 2,
                       (uint)*(byte *)((longlong)this + 0x10));
   iVar3 = 0;
   puVar2 = puVar1;
@@ -1076,7 +1077,7 @@ void __thiscall bfx::Array<enum_bfx::PortalDirection>::expand_cap(void *this,int
       *(uint *)((longlong)this + 0x10) = *(uint *)((longlong)this + 0x10) & 0xfffffeff;
     }
   }
-  *(int *)((longlong)this + 0xc) = param_1;
+  *(int *)((longlong)this + 0xc) = size;
   *(undefined4 **)this = puVar1;
   return;
 }
@@ -1084,7 +1085,7 @@ void __thiscall bfx::Array<enum_bfx::PortalDirection>::expand_cap(void *this,int
 
 // 142ABB6A0  DrawPortals  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxpath3d.cpp:362)
 
-void __thiscall bfx::Path3D::DrawPortals(Path3D *this,Color *param_1)
+void __thiscall bfx::Path3D::DrawPortals(Path3D *this,Color *color)
 
 {
   int iVar1;
@@ -1094,8 +1095,8 @@ void __thiscall bfx::Path3D::DrawPortals(Path3D *this,Color *param_1)
   if (0 < (this->m_portalPoints).m_size) {
     lVar2 = 0;
     do {
-      Portal::Draw(*(Portal **)((longlong)&((this->m_portalPoints).m_data)->m_pPortal + lVar2),
-                   param_1);
+      Portal::Draw(*(Portal **)((longlong)&((this->m_portalPoints).m_data)->m_pPortal + lVar2),color
+                  );
       iVar1 = iVar1 + 1;
       lVar2 = lVar2 + 0x28;
     } while (iVar1 < (this->m_portalPoints).m_size);
@@ -1106,7 +1107,7 @@ void __thiscall bfx::Path3D::DrawPortals(Path3D *this,Color *param_1)
 
 // 142ABBBB0  DrawVolumes  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxpath3d.cpp:372)
 
-void __thiscall bfx::Path3D::DrawVolumes(Path3D *this,Color *param_1)
+void __thiscall bfx::Path3D::DrawVolumes(Path3D *this,Color *color)
 
 {
   Path3DPoint *pPVar1;
@@ -1119,7 +1120,7 @@ void __thiscall bfx::Path3D::DrawVolumes(Path3D *this,Color *param_1)
   if ((this->m_portalPoints).m_size != 0) {
     pPVar1 = (this->m_portalPoints).m_data;
     pVVar3 = Portal::GetVolumeFrom(pPVar1->m_pPortal,pPVar1->m_dir);
-    Volume::Draw(pVVar3,param_1,1);
+    Volume::Draw(pVVar3,color,1);
     iVar2 = (this->m_portalPoints).m_size;
   }
   iVar4 = 0;
@@ -1130,7 +1131,7 @@ void __thiscall bfx::Path3D::DrawVolumes(Path3D *this,Color *param_1)
       pVVar3 = Portal::GetVolumeFrom
                          (*(Portal **)((longlong)&pPVar1->m_pPortal + lVar5),
                           *(PortalDirection *)((longlong)&pPVar1->m_dir + lVar5));
-      Volume::Draw(pVVar3,param_1,1);
+      Volume::Draw(pVVar3,color,1);
       iVar4 = iVar4 + 1;
       lVar5 = lVar5 + 0x28;
     } while (iVar4 < (this->m_portalPoints).m_size);
@@ -1141,67 +1142,67 @@ void __thiscall bfx::Path3D::DrawVolumes(Path3D *this,Color *param_1)
 
 // 142ABFD50  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<bfx::WindowEdge>::shrink(Array<bfx::WindowEdge> *this,int param_1)
+void __thiscall bfx::Array<bfx::WindowEdge>::shrink(Array<bfx::WindowEdge> *this,int size)
 
 {
-  this->m_size = param_1;
+  this->m_size = size;
   return;
 }
 
 
 // 142ABFD60  shrink  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:375)
 
-void __thiscall bfx::Array<enum_bfx::PortalDirection>::shrink(void *this,int param_1)
+void __thiscall bfx::Array<enum_bfx::PortalDirection>::shrink(void *this,int size)
 
 {
-  *(int *)((longlong)this + 8) = param_1;
+  *(int *)((longlong)this + 8) = size;
   return;
 }
 
 
 // 142ABB3A0  DrawPathPoints  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxpath3d.cpp:381)
 
-void __thiscall bfx::Path3D::DrawPathPoints(Path3D *this,Color *param_1)
+void __thiscall bfx::Path3D::DrawPathPoints(Path3D *this,Color *color)
 
 {
-  Vec3 *pVVar1;
-  Path3DPoint *pPVar2;
+  Vec3 *pos;
+  Path3DPoint *pPVar1;
   Portal *this_00;
-  Space *pSVar3;
-  longlong lVar4;
-  int iVar5;
+  Space *pSVar2;
+  longlong lVar3;
+  int iVar4;
+  float fVar5;
   float fVar6;
   float fVar7;
-  float fVar8;
   Sphere local_58 [4];
   
-  iVar5 = 0;
+  iVar4 = 0;
   if (0 < (this->m_portalPoints).m_size) {
-    lVar4 = 0;
-    fVar7 = 0.5;
-    fVar8 = 0.1;
+    lVar3 = 0;
+    fVar6 = 0.5;
+    fVar7 = 0.1;
     do {
-      pPVar2 = (this->m_portalPoints).m_data;
-      this_00 = *(Portal **)((longlong)&pPVar2->m_pPortal + lVar4);
-      pVVar1 = (Vec3 *)((longlong)&(pPVar2->m_pos).m_x + lVar4);
-      fVar6 = GetScale();
-      fVar6 = fVar6 * fVar7;
-      pSVar3 = Portal::GetSpace(this_00);
-      DrawCross(pSVar3,pVVar1,fVar6,param_1);
-      if ((&pPVar2->m_posIsOnPortalPerimeter)[lVar4] != false) {
+      pPVar1 = (this->m_portalPoints).m_data;
+      this_00 = *(Portal **)((longlong)&pPVar1->m_pPortal + lVar3);
+      pos = (Vec3 *)((longlong)&(pPVar1->m_pos).m_x + lVar3);
+      fVar5 = GetScale();
+      fVar5 = fVar5 * fVar6;
+      pSVar2 = Portal::GetSpace(this_00);
+      DrawCross(pSVar2,pos,fVar5,color);
+      if ((&pPVar1->m_posIsOnPortalPerimeter)[lVar3] != false) {
         local_58[0].m_radius = GetScale();
-        local_58[0].m_pos.m_x = pVVar1->m_x;
-        local_58[0].m_pos.m_y = pVVar1->m_y;
-        local_58[0].m_pos.m_z = pVVar1->m_z;
-        local_58[0].m_radius = local_58[0].m_radius * fVar8;
-        pSVar3 = Portal::GetSpace(this_00);
-        DrawSphere(pSVar3,local_58,&bfx::ColorYellow);
-        pSVar3 = Portal::GetSpace(this_00);
-        DrawString(pSVar3,pVVar1,"%d");
+        local_58[0].m_pos.m_x = pos->m_x;
+        local_58[0].m_pos.m_y = pos->m_y;
+        local_58[0].m_pos.m_z = pos->m_z;
+        local_58[0].m_radius = local_58[0].m_radius * fVar7;
+        pSVar2 = Portal::GetSpace(this_00);
+        DrawSphere(pSVar2,local_58,&bfx::ColorYellow);
+        pSVar2 = Portal::GetSpace(this_00);
+        DrawString(pSVar2,pos,"%d");
       }
-      iVar5 = iVar5 + 1;
-      lVar4 = lVar4 + 0x28;
-    } while (iVar5 < (this->m_portalPoints).m_size);
+      iVar4 = iVar4 + 1;
+      lVar3 = lVar3 + 0x28;
+    } while (iVar4 < (this->m_portalPoints).m_size);
   }
   return;
 }
@@ -1218,49 +1219,49 @@ void __thiscall bfx::Path3D::Validate(Path3D *this)
 
 // 142ABDFF0  RefineOnce  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxpath3d.cpp:433)
 
-float __thiscall bfx::Path3D::RefineOnce(Path3D *this,Vec3 *param_1,uint param_2)
+float __thiscall bfx::Path3D::RefineOnce(Path3D *this,Vec3 *startPos,uint nextPointIdx)
 
 {
+  Path3DPoint *portalPoint;
   Path3DPoint *pPVar1;
-  Path3DPoint *pPVar2;
-  Vec3 *pVVar3;
-  int iVar4;
-  longlong lVar5;
-  uint uVar6;
-  float fVar7;
+  Vec3 *pVVar2;
+  int iVar3;
+  longlong lVar4;
+  uint uVar5;
+  float fVar6;
   Vec3 local_38;
   Vec3 local_28;
   
-  local_38.m_x = param_1->m_x;
-  local_38.m_y = param_1->m_y;
-  local_38.m_z = param_1->m_z;
-  iVar4 = (this->m_portalPoints).m_size;
-  if ((int)param_2 < iVar4) {
-    lVar5 = (longlong)(int)param_2 * 0x28;
-    uVar6 = param_2;
+  local_38.m_x = startPos->m_x;
+  local_38.m_y = startPos->m_y;
+  local_38.m_z = startPos->m_z;
+  iVar3 = (this->m_portalPoints).m_size;
+  if ((int)nextPointIdx < iVar3) {
+    lVar4 = (longlong)(int)nextPointIdx * 0x28;
+    uVar5 = nextPointIdx;
     do {
-      pPVar2 = (this->m_portalPoints).m_data;
-      pPVar1 = (Path3DPoint *)((longlong)&pPVar2->m_pPortal + lVar5);
-      if (uVar6 == iVar4 - 1U) {
-        pVVar3 = &this->m_finalPos;
+      pPVar1 = (this->m_portalPoints).m_data;
+      portalPoint = (Path3DPoint *)((longlong)&pPVar1->m_pPortal + lVar4);
+      if (uVar5 == iVar3 - 1U) {
+        pVVar2 = &this->m_finalPos;
       }
       else {
-        pVVar3 = &pPVar2[(int)(uVar6 + 1)].m_pos;
+        pVVar2 = &pPVar1[(int)(uVar5 + 1)].m_pos;
       }
-      local_28.m_x = pVVar3->m_x;
-      local_28.m_y = pVVar3->m_y;
-      local_28.m_z = pVVar3->m_z;
-      UpdatePortalPos(&local_38,&local_28,pPVar1);
-      iVar4 = (this->m_portalPoints).m_size;
-      uVar6 = uVar6 + 1;
-      local_38.m_x = (pPVar1->m_pos).m_x;
-      local_38.m_y = (pPVar1->m_pos).m_y;
-      local_38.m_z = (pPVar1->m_pos).m_z;
-      lVar5 = lVar5 + 0x28;
-    } while ((int)uVar6 < iVar4);
+      local_28.m_x = pVVar2->m_x;
+      local_28.m_y = pVVar2->m_y;
+      local_28.m_z = pVVar2->m_z;
+      UpdatePortalPos(&local_38,&local_28,portalPoint);
+      iVar3 = (this->m_portalPoints).m_size;
+      uVar5 = uVar5 + 1;
+      local_38.m_x = (portalPoint->m_pos).m_x;
+      local_38.m_y = (portalPoint->m_pos).m_y;
+      local_38.m_z = (portalPoint->m_pos).m_z;
+      lVar4 = lVar4 + 0x28;
+    } while ((int)uVar5 < iVar3);
   }
-  fVar7 = MeasurePolylineLength(this,param_1,param_2);
-  return fVar7;
+  fVar6 = MeasurePolylineLength(this,startPos,nextPointIdx);
+  return fVar6;
 }
 
 
@@ -1379,21 +1380,21 @@ FunnelScratchpad * __thiscall bfx::FunnelScratchpad::FunnelScratchpad(FunnelScra
 // 142ABFD70  swap  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:477)
 
 void __thiscall
-bfx::Array<bfx::Path3DPoint>::swap(Array<bfx::Path3DPoint> *this,Array<bfx::Path3DPoint> *param_1)
+bfx::Array<bfx::Path3DPoint>::swap(Array<bfx::Path3DPoint> *this,Array<bfx::Path3DPoint> *rhs)
 
 {
   int iVar1;
   Path3DPoint *pPVar2;
   
   pPVar2 = this->m_data;
-  this->m_data = param_1->m_data;
-  param_1->m_data = pPVar2;
+  this->m_data = rhs->m_data;
+  rhs->m_data = pPVar2;
   iVar1 = this->m_size;
-  this->m_size = param_1->m_size;
-  param_1->m_size = iVar1;
+  this->m_size = rhs->m_size;
+  rhs->m_size = iVar1;
   iVar1 = this->m_cap;
-  this->m_cap = param_1->m_cap;
-  param_1->m_cap = iVar1;
+  this->m_cap = rhs->m_cap;
+  rhs->m_cap = iVar1;
   return;
 }
 
@@ -1401,21 +1402,21 @@ bfx::Array<bfx::Path3DPoint>::swap(Array<bfx::Path3DPoint> *this,Array<bfx::Path
 // 142ABFDB0  swap  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:477)
 
 void __thiscall
-bfx::Array<bfx::WindowEdge>::swap(Array<bfx::WindowEdge> *this,Array<bfx::WindowEdge> *param_1)
+bfx::Array<bfx::WindowEdge>::swap(Array<bfx::WindowEdge> *this,Array<bfx::WindowEdge> *rhs)
 
 {
   int iVar1;
   WindowEdge *pWVar2;
   
   pWVar2 = this->m_data;
-  this->m_data = param_1->m_data;
-  param_1->m_data = pWVar2;
+  this->m_data = rhs->m_data;
+  rhs->m_data = pWVar2;
   iVar1 = this->m_size;
-  this->m_size = param_1->m_size;
-  param_1->m_size = iVar1;
+  this->m_size = rhs->m_size;
+  rhs->m_size = iVar1;
   iVar1 = this->m_cap;
-  this->m_cap = param_1->m_cap;
-  param_1->m_cap = iVar1;
+  this->m_cap = rhs->m_cap;
+  rhs->m_cap = iVar1;
   return;
 }
 
@@ -1424,8 +1425,8 @@ bfx::Array<bfx::WindowEdge>::swap(Array<bfx::WindowEdge> *this,Array<bfx::Window
 
 void __cdecl
 bfx::ClipWindowEdgesAgainstPlane
-          (Vec3 *param_1,Vec3 *param_2,int param_3,int param_4,Array<bfx::WindowEdge> *param_5,
-          FunnelScratchpad *param_6)
+          (Vec3 *planePerpVec,Vec3 *posOnPlane,int portalIdx,int edgeIndex,
+          Array<bfx::WindowEdge> *edges,FunnelScratchpad *scratchpad)
 
 {
   int *piVar1;
@@ -1457,33 +1458,34 @@ bfx::ClipWindowEdgesAgainstPlane
   float fStack_98;
   undefined4 uStack_94;
   
-  fVar25 = param_2->m_y;
-  fVar23 = param_1->m_x;
-  fVar3 = param_2->m_x;
-  fVar4 = param_1->m_y;
-  fVar24 = param_2->m_z;
-  fVar22 = param_1->m_z;
+  fVar25 = posOnPlane->m_y;
+  fVar23 = planePerpVec->m_x;
+  fVar3 = posOnPlane->m_x;
+  fVar4 = planePerpVec->m_y;
+  fVar24 = posOnPlane->m_z;
+  fVar22 = planePerpVec->m_z;
   uVar17 = 0;
-  (param_6->m_clippingOut).m_size = 0;
-  uVar5 = param_5->m_size;
+  (scratchpad->m_clippingOut).m_size = 0;
+  uVar5 = edges->m_size;
   uVar18 = (ulonglong)(int)uVar5;
   fVar25 = fVar25 * fVar4 + fVar23 * fVar3 + fVar24 * fVar22;
   if (uVar5 != 0) {
-    pWVar13 = param_5->m_data;
-    fVar23 = pWVar13[uVar18 - 1].m_edgeEndPos.m_y * param_1->m_y +
-             param_1->m_x * pWVar13[uVar18 - 1].m_edgeEndPos.m_x +
-             pWVar13[uVar18 - 1].m_edgeEndPos.m_z * param_1->m_z;
+    pWVar13 = edges->m_data;
+    fVar23 = pWVar13[uVar18 - 1].m_edgeEndPos.m_y * planePerpVec->m_y +
+             planePerpVec->m_x * pWVar13[uVar18 - 1].m_edgeEndPos.m_x +
+             pWVar13[uVar18 - 1].m_edgeEndPos.m_z * planePerpVec->m_z;
     bVar6 = fVar25 <= fVar23;
     uVar19 = uVar18;
     uVar21 = uVar17;
     bVar9 = bVar6;
     if (0 < (int)uVar5) {
       do {
-        pWVar13 = param_5->m_data;
+        pWVar13 = edges->m_data;
         fVar3 = *(float *)((longlong)&(pWVar13->m_edgeEndPos).m_y + uVar17);
         fVar4 = *(float *)((longlong)&(pWVar13->m_edgeEndPos).m_x + uVar17);
         fStack_98 = *(float *)((longlong)&(pWVar13->m_edgeEndPos).m_z + uVar17);
-        fVar24 = fVar4 * param_1->m_x + fVar3 * param_1->m_y + fStack_98 * param_1->m_z;
+        fVar24 = fVar4 * planePerpVec->m_x + fVar3 * planePerpVec->m_y +
+                 fStack_98 * planePerpVec->m_z;
         iVar20 = (int)uVar21;
         bVar8 = bVar6;
         if (iVar20 != uVar5 - 1) {
@@ -1494,20 +1496,20 @@ bfx::ClipWindowEdgesAgainstPlane
           if (bVar9) {
             fStack_98 = *(float *)((longlong)&(pWVar13->m_edgeEndPos).m_z + uVar17);
             local_a0 = *(undefined8 *)((longlong)&(pWVar13->m_edgeEndPos).m_x + uVar17);
-            iVar16 = (param_6->m_clippingOut).m_size;
+            iVar16 = (scratchpad->m_clippingOut).m_size;
             uStack_94 = *(undefined4 *)((longlong)&pWVar13->m_portalIdx + uVar17);
             iVar15 = *(int *)((longlong)&pWVar13->m_edgeIndex + uVar17);
-            iVar14 = (param_6->m_clippingOut).m_cap;
+            iVar14 = (scratchpad->m_clippingOut).m_cap;
             if (iVar14 == iVar16) {
               iVar16 = iVar14 * 2;
               if (iVar14 == 0) {
                 iVar16 = 1;
               }
-              Array<bfx::WindowEdge>::expand_cap(&param_6->m_clippingOut,iVar16);
-              iVar16 = (param_6->m_clippingOut).m_size;
+              Array<bfx::WindowEdge>::expand_cap(&scratchpad->m_clippingOut,iVar16);
+              iVar16 = (scratchpad->m_clippingOut).m_size;
             }
 LAB_142abb0d4:
-            pWVar13 = (param_6->m_clippingOut).m_data + iVar16;
+            pWVar13 = (scratchpad->m_clippingOut).m_data + iVar16;
             if (pWVar13 != (WindowEdge *)0x0) {
               (pWVar13->m_edgeEndPos).m_x = (float)(undefined4)local_a0;
               (pWVar13->m_edgeEndPos).m_y = (float)local_a0._4_4_;
@@ -1517,10 +1519,10 @@ LAB_142abb0d4:
           }
           else {
             iVar14 = (iVar20 + -1 + iVar14) % iVar14;
-            iVar15 = (param_6->m_clippingOut).m_cap;
+            iVar15 = (scratchpad->m_clippingOut).m_cap;
             fVar22 = (fVar24 - fVar25) / (fVar24 - fVar23);
             fVar23 = pWVar13[iVar14].m_edgeEndPos.m_z;
-            iVar16 = (param_6->m_clippingOut).m_size;
+            iVar16 = (scratchpad->m_clippingOut).m_size;
             auVar7 = vunpcklps_avx(ZEXT416((uint)(fVar4 - (fVar4 - pWVar13[iVar14].m_edgeEndPos.m_x)
                                                           * fVar22)),
                                    ZEXT416((uint)(fVar3 - (fVar3 - pWVar13[iVar14].m_edgeEndPos.m_y)
@@ -1532,27 +1534,27 @@ LAB_142abb0d4:
               else {
                 iVar15 = iVar15 * 2;
               }
-              Array<bfx::WindowEdge>::expand_cap(&param_6->m_clippingOut,iVar15);
-              pWVar10 = (param_6->m_clippingOut).m_data + (param_6->m_clippingOut).m_size;
+              Array<bfx::WindowEdge>::expand_cap(&scratchpad->m_clippingOut,iVar15);
+              pWVar10 = (scratchpad->m_clippingOut).m_data + (scratchpad->m_clippingOut).m_size;
             }
             else {
-              pWVar10 = (param_6->m_clippingOut).m_data + iVar16;
+              pWVar10 = (scratchpad->m_clippingOut).m_data + iVar16;
             }
             if (pWVar10 != (WindowEdge *)0x0) {
               (pWVar10->m_edgeEndPos).m_x = (float)(int)auVar7._0_8_;
               (pWVar10->m_edgeEndPos).m_y = (float)(int)((ulonglong)auVar7._0_8_ >> 0x20);
               *(ulonglong *)&(pWVar10->m_edgeEndPos).m_z =
-                   CONCAT44(param_3,fStack_98 - (fStack_98 - fVar23) * fVar22);
-              pWVar10->m_edgeIndex = param_4;
+                   CONCAT44(portalIdx,fStack_98 - (fStack_98 - fVar23) * fVar22);
+              pWVar10->m_edgeIndex = edgeIndex;
             }
-            iVar14 = (param_6->m_clippingOut).m_size;
+            iVar14 = (scratchpad->m_clippingOut).m_size;
             iVar11 = iVar14 + 1;
-            (param_6->m_clippingOut).m_size = iVar11;
+            (scratchpad->m_clippingOut).m_size = iVar11;
             fStack_98 = *(float *)((longlong)&(pWVar13->m_edgeEndPos).m_z + uVar17);
             local_a0 = *(undefined8 *)((longlong)&(pWVar13->m_edgeEndPos).m_x + uVar17);
             uStack_94 = *(undefined4 *)((longlong)&pWVar13->m_portalIdx + uVar17);
             iVar15 = *(int *)((longlong)&pWVar13->m_edgeIndex + uVar17);
-            iVar16 = (param_6->m_clippingOut).m_cap;
+            iVar16 = (scratchpad->m_clippingOut).m_cap;
             if (iVar16 == iVar11) {
               iVar11 = iVar16 * 2;
               if (iVar16 == 0) {
@@ -1560,30 +1562,30 @@ LAB_142abafa4:
                 iVar11 = 1;
               }
 LAB_142abafa9:
-              Array<bfx::WindowEdge>::expand_cap(&param_6->m_clippingOut,iVar11);
-              lVar12 = (longlong)(param_6->m_clippingOut).m_size * 5;
+              Array<bfx::WindowEdge>::expand_cap(&scratchpad->m_clippingOut,iVar11);
+              lVar12 = (longlong)(scratchpad->m_clippingOut).m_size * 5;
             }
             else {
               lVar12 = (longlong)iVar14 * 5 + 5;
             }
-            pfVar2 = &(((param_6->m_clippingOut).m_data)->m_edgeEndPos).m_x + lVar12;
+            pfVar2 = &(((scratchpad->m_clippingOut).m_data)->m_edgeEndPos).m_x + lVar12;
             if (pfVar2 != (float *)0x0) {
               *(undefined8 *)pfVar2 = local_a0;
               *(ulonglong *)(pfVar2 + 2) = CONCAT44(uStack_94,fStack_98);
               pfVar2[4] = (float)iVar15;
             }
           }
-          piVar1 = &(param_6->m_clippingOut).m_size;
+          piVar1 = &(scratchpad->m_clippingOut).m_size;
           *piVar1 = *piVar1 + 1;
         }
         else if (bVar9) {
           iVar14 = (iVar20 + -1 + iVar14) % iVar14;
-          iVar11 = (param_6->m_clippingOut).m_cap;
+          iVar11 = (scratchpad->m_clippingOut).m_cap;
           fVar23 = (fVar24 - fVar25) / (fVar24 - fVar23);
           fStack_98 = fStack_98 - (fStack_98 - pWVar13[iVar14].m_edgeEndPos.m_z) * fVar23;
           uStack_94 = *(undefined4 *)((longlong)&pWVar13->m_portalIdx + uVar17);
           iVar15 = *(int *)((longlong)&pWVar13->m_edgeIndex + uVar17);
-          iVar16 = (param_6->m_clippingOut).m_size;
+          iVar16 = (scratchpad->m_clippingOut).m_size;
           auVar7 = vunpcklps_avx(ZEXT416((uint)(fVar4 - (fVar4 - pWVar13[iVar14].m_edgeEndPos.m_x) *
                                                         fVar23)),
                                  ZEXT416((uint)(fVar3 - (fVar3 - pWVar13[iVar14].m_edgeEndPos.m_y) *
@@ -1603,16 +1605,16 @@ LAB_142abafa9:
         uVar21 = (ulonglong)(iVar20 + 1);
         bVar9 = bVar8;
       } while (uVar18 != 0);
-      pWVar13 = param_5->m_data;
+      pWVar13 = edges->m_data;
     }
-    param_5->m_data = (param_6->m_clippingOut).m_data;
-    (param_6->m_clippingOut).m_data = pWVar13;
-    iVar20 = param_5->m_size;
-    param_5->m_size = (param_6->m_clippingOut).m_size;
-    (param_6->m_clippingOut).m_size = iVar20;
-    iVar20 = param_5->m_cap;
-    param_5->m_cap = (param_6->m_clippingOut).m_cap;
-    (param_6->m_clippingOut).m_cap = iVar20;
+    edges->m_data = (scratchpad->m_clippingOut).m_data;
+    (scratchpad->m_clippingOut).m_data = pWVar13;
+    iVar20 = edges->m_size;
+    edges->m_size = (scratchpad->m_clippingOut).m_size;
+    (scratchpad->m_clippingOut).m_size = iVar20;
+    iVar20 = edges->m_cap;
+    edges->m_cap = (scratchpad->m_clippingOut).m_cap;
+    (scratchpad->m_clippingOut).m_cap = iVar20;
   }
   return;
 }
@@ -1620,7 +1622,7 @@ LAB_142abafa9:
 
 // 142ABA620  CalculateWindowSurfaceArea  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxpath3d.cpp:534)
 
-float __cdecl bfx::CalculateWindowSurfaceArea(Array<bfx::WindowEdge> *param_1)
+float __cdecl bfx::CalculateWindowSurfaceArea(Array<bfx::WindowEdge> *windowEdges)
 
 {
   float fVar1;
@@ -1649,9 +1651,9 @@ float __cdecl bfx::CalculateWindowSurfaceArea(Array<bfx::WindowEdge> *param_1)
   float fVar24;
   float local_res18;
   
-  lVar17 = (longlong)param_1->m_size;
-  if (2 < param_1->m_size) {
-    pWVar4 = param_1->m_data;
+  lVar17 = (longlong)windowEdges->m_size;
+  if (2 < windowEdges->m_size) {
+    pWVar4 = windowEdges->m_data;
     fVar1 = (pWVar4->m_edgeEndPos).m_x;
     fVar2 = (pWVar4->m_edgeEndPos).m_y;
     fVar3 = (pWVar4->m_edgeEndPos).m_z;
@@ -1732,7 +1734,8 @@ float __cdecl bfx::CalculateWindowSurfaceArea(Array<bfx::WindowEdge> *param_1)
 
 // 142ABF830  WindowHasRequiredSurfaceArea  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxpath3d.cpp:552)
 
-bool __cdecl bfx::WindowHasRequiredSurfaceArea(Array<bfx::WindowEdge> *param_1,float param_2)
+bool __cdecl
+bfx::WindowHasRequiredSurfaceArea(Array<bfx::WindowEdge> *windowEdges,float minWindowSurfaceArea)
 
 {
   float fVar1;
@@ -1751,9 +1754,9 @@ bool __cdecl bfx::WindowHasRequiredSurfaceArea(Array<bfx::WindowEdge> *param_1,f
   float fVar14;
   float fVar15;
   
-  iVar4 = param_1->m_size;
+  iVar4 = windowEdges->m_size;
   if (2 < iVar4) {
-    pWVar5 = param_1->m_data;
+    pWVar5 = windowEdges->m_data;
     fVar15 = 0.0;
     fVar1 = (pWVar5->m_edgeEndPos).m_x;
     fVar2 = (pWVar5->m_edgeEndPos).m_y;
@@ -1772,7 +1775,7 @@ bool __cdecl bfx::WindowHasRequiredSurfaceArea(Array<bfx::WindowEdge> *param_1,f
         fVar13 = fVar6 * fVar13 - fVar7 * fVar14;
         fVar10 = fVar8 * fVar14 - fVar6 * fVar10;
         fVar15 = fVar15 + SQRT(fVar13 * fVar13 + fVar9 * fVar9 + fVar10 * fVar10);
-        if (param_2 * 2.0 < fVar15) {
+        if (minWindowSurfaceArea * 2.0 < fVar15) {
           return true;
         }
         lVar11 = lVar11 + 1;
@@ -1789,8 +1792,7 @@ bool __cdecl bfx::WindowHasRequiredSurfaceArea(Array<bfx::WindowEdge> *param_1,f
 
 // 142ABFBE0  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
-void __thiscall
-bfx::Array<bfx::WindowEdge>::push_back(Array<bfx::WindowEdge> *this,WindowEdge *param_1)
+void __thiscall bfx::Array<bfx::WindowEdge>::push_back(Array<bfx::WindowEdge> *this,WindowEdge *val)
 
 {
   WindowEdge *pWVar1;
@@ -1799,19 +1801,19 @@ bfx::Array<bfx::WindowEdge>::push_back(Array<bfx::WindowEdge> *this,WindowEdge *
   undefined8 uVar4;
   float fVar5;
   float fVar6;
-  int iVar7;
+  int size;
   
   iVar2 = this->m_cap;
   if (iVar2 == this->m_size) {
-    iVar3 = param_1->m_edgeIndex;
-    fVar5 = (param_1->m_edgeEndPos).m_x;
-    fVar6 = (param_1->m_edgeEndPos).m_y;
-    uVar4 = *(undefined8 *)&(param_1->m_edgeEndPos).m_z;
-    iVar7 = iVar2 * 2;
+    iVar3 = val->m_edgeIndex;
+    fVar5 = (val->m_edgeEndPos).m_x;
+    fVar6 = (val->m_edgeEndPos).m_y;
+    uVar4 = *(undefined8 *)&(val->m_edgeEndPos).m_z;
+    size = iVar2 * 2;
     if (iVar2 == 0) {
-      iVar7 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar7);
+    expand_cap(this,size);
     pWVar1 = this->m_data + this->m_size;
     if (pWVar1 != (WindowEdge *)0x0) {
       (pWVar1->m_edgeEndPos).m_x = fVar5;
@@ -1824,12 +1826,12 @@ bfx::Array<bfx::WindowEdge>::push_back(Array<bfx::WindowEdge> *this,WindowEdge *
   }
   pWVar1 = this->m_data + this->m_size;
   if (pWVar1 != (WindowEdge *)0x0) {
-    fVar5 = (param_1->m_edgeEndPos).m_y;
-    uVar4 = *(undefined8 *)&(param_1->m_edgeEndPos).m_z;
-    (pWVar1->m_edgeEndPos).m_x = (param_1->m_edgeEndPos).m_x;
+    fVar5 = (val->m_edgeEndPos).m_y;
+    uVar4 = *(undefined8 *)&(val->m_edgeEndPos).m_z;
+    (pWVar1->m_edgeEndPos).m_x = (val->m_edgeEndPos).m_x;
     (pWVar1->m_edgeEndPos).m_y = fVar5;
     *(undefined8 *)&(pWVar1->m_edgeEndPos).m_z = uVar4;
-    pWVar1->m_edgeIndex = param_1->m_edgeIndex;
+    pWVar1->m_edgeIndex = val->m_edgeIndex;
   }
   this->m_size = this->m_size + 1;
   return;
@@ -1838,23 +1840,22 @@ bfx::Array<bfx::WindowEdge>::push_back(Array<bfx::WindowEdge> *this,WindowEdge *
 
 // 142ABFCA0  push_back  (<external>/trees/iw8/code_source/libs/navpower/src/bfxsystem/bfxsys.h:568)
 
-void __thiscall
-bfx::Array<enum_bfx::PortalDirection>::push_back(void *this,PortalDirection *param_1)
+void __thiscall bfx::Array<enum_bfx::PortalDirection>::push_back(void *this,PortalDirection *val)
 
 {
   PortalDirection *pPVar1;
   int iVar2;
   PortalDirection PVar3;
-  int iVar4;
+  int size;
   
   iVar2 = *(int *)((longlong)this + 0xc);
   if (iVar2 == *(int *)((longlong)this + 8)) {
-    PVar3 = *param_1;
-    iVar4 = iVar2 * 2;
+    PVar3 = *val;
+    size = iVar2 * 2;
     if (iVar2 == 0) {
-      iVar4 = 1;
+      size = 1;
     }
-    expand_cap(this,iVar4);
+    expand_cap(this,size);
     pPVar1 = (PortalDirection *)(*(longlong *)this + (longlong)*(int *)((longlong)this + 8) * 4);
     if (pPVar1 != (PortalDirection *)0x0) {
       *pPVar1 = PVar3;
@@ -1864,7 +1865,7 @@ bfx::Array<enum_bfx::PortalDirection>::push_back(void *this,PortalDirection *par
   }
   pPVar1 = (PortalDirection *)(*(longlong *)this + (longlong)*(int *)((longlong)this + 8) * 4);
   if (pPVar1 != (PortalDirection *)0x0) {
-    *pPVar1 = *param_1;
+    *pPVar1 = *val;
   }
   *(int *)((longlong)this + 8) = *(int *)((longlong)this + 8) + 1;
   return;
@@ -1875,8 +1876,8 @@ bfx::Array<enum_bfx::PortalDirection>::push_back(void *this,PortalDirection *par
 
 bool __thiscall
 bfx::Path3D::ClipWindowAgainstNewPortal
-          (Path3D *this,Vec3 *param_1,Array<bfx::WindowEdge> *param_2,FunnelScratchpad *param_3,
-          int param_4,float param_5)
+          (Path3D *this,Vec3 *startPos,Array<bfx::WindowEdge> *windowEdges,
+          FunnelScratchpad *scratchpad,int portalIdx,float minWindowSurfaceArea)
 
 {
   int iVar1;
@@ -1895,29 +1896,29 @@ bfx::Path3D::ClipWindowAgainstNewPortal
   bool bVar14;
   ulonglong uVar15;
   longlong lVar16;
-  int iVar17;
+  int edgeIndex;
   Vec3 local_80 [7];
   
   pPVar6 = (this->m_portalPoints).m_data;
-  pPVar7 = pPVar6[param_4].m_pPortal;
+  pPVar7 = pPVar6[portalIdx].m_pPortal;
   uVar5 = pPVar7->m_pRes->m_numVerts;
   if (0 < (int)uVar5) {
     lVar16 = 0x18;
-    iVar17 = 0;
+    edgeIndex = 0;
     do {
       pPVar8 = pPVar7->m_pRes;
-      iVar1 = iVar17 + 1;
+      iVar1 = edgeIndex + 1;
       uVar15 = (longlong)iVar1 % (longlong)(int)uVar5 & 0xffffffff;
       fVar2 = *(float *)((longlong)&((PortalResource *)(pPVar8->m_verts + -2))->m_volIndex0 + lVar16
                         );
-      fVar11 = fVar2 - param_1->m_x;
+      fVar11 = fVar2 - startPos->m_x;
       fVar3 = *(float *)((longlong)pPVar8->m_verts + lVar16 + -0x14);
       fVar4 = *(float *)((longlong)pPVar8->m_verts + lVar16 + -0x10);
       fVar2 = pPVar8->m_verts[uVar15].m_x - fVar2;
-      fVar12 = fVar3 - param_1->m_y;
+      fVar12 = fVar3 - startPos->m_y;
       fVar13 = pPVar8->m_verts[uVar15].m_z - fVar4;
       fVar3 = pPVar8->m_verts[uVar15].m_y - fVar3;
-      fVar4 = fVar4 - param_1->m_z;
+      fVar4 = fVar4 - startPos->m_z;
       fVar9 = fVar12 * fVar13;
       fVar10 = fVar4 * fVar3;
       local_80[0].m_x = fVar10 - fVar9;
@@ -1927,18 +1928,18 @@ bfx::Path3D::ClipWindowAgainstNewPortal
       fVar12 = fVar12 * fVar2;
       fVar11 = fVar11 * fVar3;
       local_80[0].m_z = fVar12 - fVar11;
-      if (pPVar6[param_4].m_dir == PORTAL_DIR_FORWARD) {
+      if (pPVar6[portalIdx].m_dir == PORTAL_DIR_FORWARD) {
         local_80[0].m_x = fVar9 - fVar10;
         local_80[0].m_z = fVar11 - fVar12;
         local_80[0].m_y = fVar4 - fVar13;
       }
-      ClipWindowEdgesAgainstPlane(local_80,param_1,param_4,iVar17,param_2,param_3);
-      if ((param_2->m_size == 0) ||
-         (bVar14 = WindowHasRequiredSurfaceArea(param_2,param_5), !bVar14)) {
+      ClipWindowEdgesAgainstPlane(local_80,startPos,portalIdx,edgeIndex,windowEdges,scratchpad);
+      if ((windowEdges->m_size == 0) ||
+         (bVar14 = WindowHasRequiredSurfaceArea(windowEdges,minWindowSurfaceArea), !bVar14)) {
         return false;
       }
       lVar16 = lVar16 + 0xc;
-      iVar17 = iVar1;
+      edgeIndex = iVar1;
     } while (iVar1 < (int)uVar5);
   }
   return true;
@@ -1950,7 +1951,7 @@ bfx::Path3D::ClipWindowAgainstNewPortal
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::Path3DPoint>::reserve(Array<bfx::Path3DPoint> *this,int param_1)
+void __thiscall bfx::Array<bfx::Path3DPoint>::reserve(Array<bfx::Path3DPoint> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -1963,9 +1964,9 @@ void __thiscall bfx::Array<bfx::Path3DPoint>::reserve(Array<bfx::Path3DPoint> *t
   Path3DPoint *pPVar7;
   int iVar8;
   
-  if (this->m_cap < param_1) {
+  if (this->m_cap < size) {
     pPVar5 = MemoryManager::MallocWrapper
-                       (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0x28,
+                       (g_pCurInstance->m_pMemoryManager,(longlong)size * 0x28,
                         (uint)(byte)this->m_flags);
     iVar8 = 0;
     pPVar7 = pPVar5;
@@ -2004,7 +2005,7 @@ void __thiscall bfx::Array<bfx::Path3DPoint>::reserve(Array<bfx::Path3DPoint> *t
         this->m_flags = this->m_flags & 0xfffffeff;
       }
     }
-    this->m_cap = param_1;
+    this->m_cap = size;
     this->m_data = pPVar5;
     return;
   }
@@ -2017,7 +2018,7 @@ void __thiscall bfx::Array<bfx::Path3DPoint>::reserve(Array<bfx::Path3DPoint> *t
 // ptradd PTRSUB 1564a4080 8 1
 // ptradd PTRSUB 1564a4080 8 1
 
-void __thiscall bfx::Array<bfx::WindowEdge>::reserve(Array<bfx::WindowEdge> *this,int param_1)
+void __thiscall bfx::Array<bfx::WindowEdge>::reserve(Array<bfx::WindowEdge> *this,int size)
 
 {
   undefined8 *puVar1;
@@ -2029,9 +2030,9 @@ void __thiscall bfx::Array<bfx::WindowEdge>::reserve(Array<bfx::WindowEdge> *thi
   WindowEdge *pWVar6;
   int iVar7;
   
-  if (this->m_cap < param_1) {
+  if (this->m_cap < size) {
     pWVar4 = MemoryManager::MallocWrapper
-                       (g_pCurInstance->m_pMemoryManager,(longlong)param_1 * 0x14,
+                       (g_pCurInstance->m_pMemoryManager,(longlong)size * 0x14,
                         (uint)(byte)this->m_flags);
     iVar7 = 0;
     pWVar6 = pWVar4;
@@ -2065,7 +2066,7 @@ void __thiscall bfx::Array<bfx::WindowEdge>::reserve(Array<bfx::WindowEdge> *thi
         this->m_flags = this->m_flags & 0xfffffeff;
       }
     }
-    this->m_cap = param_1;
+    this->m_cap = size;
     this->m_data = pWVar4;
     return;
   }
@@ -2077,7 +2078,7 @@ void __thiscall bfx::Array<bfx::WindowEdge>::reserve(Array<bfx::WindowEdge> *thi
 
 bool __thiscall
 bfx::Path3D::IsPosInsideWindow
-          (Path3D *this,Vec3 *param_1,Vec3 *param_2,Array<bfx::WindowEdge> *param_3)
+          (Path3D *this,Vec3 *startPos,Vec3 *testPos,Array<bfx::WindowEdge> *windowEdges)
 
 {
   float fVar1;
@@ -2103,14 +2104,14 @@ bfx::Path3D::IsPosInsideWindow
   undefined1 auVar21 [16];
   float fVar22;
   
-  iVar6 = param_3->m_size;
+  iVar6 = windowEdges->m_size;
   bVar13 = true;
-  fVar18 = param_1->m_x;
-  fVar1 = param_1->m_y;
-  fVar2 = param_1->m_z;
+  fVar18 = startPos->m_x;
+  fVar1 = startPos->m_y;
+  fVar2 = startPos->m_z;
   fVar22 = (fVar18 * fVar18 + fVar1 * fVar1 + fVar2 * fVar2) * 3.5521603e-11;
   if (0 < iVar6) {
-    pWVar7 = param_3->m_data;
+    pWVar7 = windowEdges->m_data;
     lVar16 = 0;
     iVar17 = 1;
     pWVar14 = pWVar7;
@@ -2151,8 +2152,8 @@ bfx::Path3D::IsPosInsideWindow
         else {
           fVar20 = 1.0 / fVar20;
         }
-        if (fVar3 * fVar20 * param_2->m_y + fVar12 * fVar20 * param_2->m_x +
-            fVar8 * fVar20 * param_2->m_z <
+        if (fVar3 * fVar20 * testPos->m_y + fVar12 * fVar20 * testPos->m_x +
+            fVar8 * fVar20 * testPos->m_z <
             fVar3 * fVar20 * fVar1 + fVar18 * fVar12 * fVar20 + fVar2 * fVar8 * fVar20) {
           return false;
         }
@@ -2165,7 +2166,7 @@ bfx::Path3D::IsPosInsideWindow
       return true;
     }
   }
-  fVar18 = GetDistSqPtToLineSeg(&param_3->m_data->m_edgeEndPos,param_1,param_2);
+  fVar18 = GetDistSqPtToLineSeg(&windowEdges->m_data->m_edgeEndPos,startPos,testPos);
   if (fVar18 <= fVar22) {
     return true;
   }
@@ -2177,8 +2178,8 @@ bfx::Path3D::IsPosInsideWindow
 
 void __thiscall
 bfx::Path3D::CalcWindowLookingFromStartingPos
-          (Path3D *this,Vec3 *param_1,int param_2,Array<bfx::WindowEdge> *param_3,int *param_4,
-          FunnelScratchpad *param_5)
+          (Path3D *this,Vec3 *lookPos,int lookPortalIdx,Array<bfx::WindowEdge> *windowEdgesOut,
+          int *firstPortalCompletelyObscuredIndexOut,FunnelScratchpad *scratchpad)
 
 {
   WindowEdge *pWVar1;
@@ -2209,48 +2210,48 @@ bfx::Path3D::CalcWindowLookingFromStartingPos
   Vec3 local_90;
   int iStack_84;
   
-  *param_4 = -1;
+  *firstPortalCompletelyObscuredIndexOut = -1;
   pPVar6 = (this->m_portalPoints).m_data;
-  pPVar7 = pPVar6[param_2].m_pPortal;
+  pPVar7 = pPVar6[lookPortalIdx].m_pPortal;
   uVar5 = pPVar7->m_pRes->m_numVerts;
-  if (pPVar6[param_2].m_dir == PORTAL_DIR_FORWARD) {
+  if (pPVar6[lookPortalIdx].m_dir == PORTAL_DIR_FORWARD) {
     iVar19 = uVar5 - 1;
     if (-1 < iVar19) {
-      iVar16 = param_3->m_size;
+      iVar16 = windowEdgesOut->m_size;
       lVar18 = ((longlong)iVar19 * 3 + 6) * 4;
       do {
         local_90._0_8_ =
              *(undefined8 *)
               ((longlong)&((PortalResource *)(pPVar7->m_pRes->m_verts + -2))->m_volIndex0 + lVar18);
         local_90.m_z = *(float *)((longlong)pPVar7->m_pRes->m_verts + lVar18 + -0x10);
-        iVar22 = param_3->m_cap;
-        iStack_84 = param_2;
+        iVar22 = windowEdgesOut->m_cap;
+        iStack_84 = lookPortalIdx;
         if (iVar22 == iVar16) {
           iVar16 = iVar22 * 2;
           if (iVar22 == 0) {
             iVar16 = 1;
           }
-          Array<bfx::WindowEdge>::expand_cap(param_3,iVar16);
-          iVar16 = param_3->m_size;
+          Array<bfx::WindowEdge>::expand_cap(windowEdgesOut,iVar16);
+          iVar16 = windowEdgesOut->m_size;
         }
-        pWVar1 = param_3->m_data + iVar16;
+        pWVar1 = windowEdgesOut->m_data + iVar16;
         if (pWVar1 != (WindowEdge *)0x0) {
           (pWVar1->m_edgeEndPos).m_x = local_90.m_x;
           (pWVar1->m_edgeEndPos).m_y = local_90.m_y;
           *(ulonglong *)&(pWVar1->m_edgeEndPos).m_z = CONCAT44(iStack_84,local_90.m_z);
           pWVar1->m_edgeIndex = iVar19;
         }
-        param_3->m_size = param_3->m_size + 1;
+        windowEdgesOut->m_size = windowEdgesOut->m_size + 1;
         lVar18 = lVar18 + -0xc;
         iVar19 = iVar19 + -1;
-        iVar16 = param_3->m_size;
+        iVar16 = windowEdgesOut->m_size;
       } while (-1 < iVar19);
     }
   }
   else {
     uVar17 = 0;
     if (0 < (int)uVar5) {
-      iVar19 = param_3->m_size;
+      iVar19 = windowEdgesOut->m_size;
       lVar24 = 0;
       lVar18 = 0x18;
       do {
@@ -2262,38 +2263,38 @@ bfx::Path3D::CalcWindowLookingFromStartingPos
              *(undefined8 *)
               ((longlong)&((PortalResource *)(pPVar7->m_pRes->m_verts + -2))->m_volIndex0 + lVar18);
         local_90.m_z = *(float *)((longlong)pPVar7->m_pRes->m_verts + lVar18 + -0x10);
-        iVar16 = param_3->m_cap;
-        iStack_84 = param_2;
+        iVar16 = windowEdgesOut->m_cap;
+        iStack_84 = lookPortalIdx;
         if (iVar16 == iVar19) {
           iVar19 = iVar16 * 2;
           if (iVar16 == 0) {
             iVar19 = 1;
           }
-          Array<bfx::WindowEdge>::expand_cap(param_3,iVar19);
-          iVar19 = param_3->m_size;
+          Array<bfx::WindowEdge>::expand_cap(windowEdgesOut,iVar19);
+          iVar19 = windowEdgesOut->m_size;
         }
-        pWVar1 = param_3->m_data + iVar19;
+        pWVar1 = windowEdgesOut->m_data + iVar19;
         if (pWVar1 != (WindowEdge *)0x0) {
           (pWVar1->m_edgeEndPos).m_x = local_90.m_x;
           (pWVar1->m_edgeEndPos).m_y = local_90.m_y;
           *(ulonglong *)&(pWVar1->m_edgeEndPos).m_z = CONCAT44(iStack_84,local_90.m_z);
           pWVar1->m_edgeIndex = uVar20 - 1;
         }
-        param_3->m_size = param_3->m_size + 1;
+        windowEdgesOut->m_size = windowEdgesOut->m_size + 1;
         uVar17 = uVar17 + 1;
-        iVar19 = param_3->m_size;
+        iVar19 = windowEdgesOut->m_size;
         lVar24 = lVar24 + 1;
         lVar18 = lVar18 + 0xc;
       } while ((int)uVar17 < (int)uVar5);
     }
   }
-  fVar25 = CalculateWindowSurfaceArea(param_3);
+  fVar25 = CalculateWindowSurfaceArea(windowEdgesOut);
   fVar25 = fVar25 * 0.0001;
-  iVar19 = param_2 + 1;
+  iVar19 = lookPortalIdx + 1;
   if (iVar19 < (this->m_portalPoints).m_size) {
     lVar18 = (longlong)iVar19 * 0x28;
     do {
-      Array<bfx::WindowEdge>::operator=(&param_5->m_windowEdgesBackupCopy,param_3);
+      Array<bfx::WindowEdge>::operator=(&scratchpad->m_windowEdgesBackupCopy,windowEdgesOut);
       pPVar6 = (this->m_portalPoints).m_data;
       lVar24 = *(longlong *)((longlong)&pPVar6->m_pPortal + lVar18);
       iVar16 = *(int *)(*(longlong *)(lVar24 + 0x18) + 0x14);
@@ -2303,15 +2304,15 @@ bfx::Path3D::CalcWindowLookingFromStartingPos
         do {
           lVar8 = *(longlong *)(lVar24 + 0x18);
           iVar23 = iVar22 + 1;
-          fVar11 = *(float *)(lVar8 + lVar21) - param_1->m_x;
+          fVar11 = *(float *)(lVar8 + lVar21) - lookPos->m_x;
           fVar3 = *(float *)(lVar8 + 4 + lVar21);
           fVar4 = *(float *)(lVar8 + 8 + lVar21);
           lVar2 = ((longlong)iVar23 % (longlong)iVar16 & 0xffffffffU) * 3 + 6;
           fVar12 = *(float *)(lVar8 + lVar2 * 4) - *(float *)(lVar8 + lVar21);
-          fVar13 = fVar3 - param_1->m_y;
+          fVar13 = fVar3 - lookPos->m_y;
           fVar14 = *(float *)(lVar8 + 8 + lVar2 * 4) - fVar4;
           fVar3 = *(float *)(lVar8 + 4 + lVar2 * 4) - fVar3;
-          fVar4 = fVar4 - param_1->m_z;
+          fVar4 = fVar4 - lookPos->m_z;
           fVar9 = fVar13 * fVar14;
           fVar10 = fVar4 * fVar3;
           fVar14 = fVar11 * fVar14;
@@ -2326,11 +2327,11 @@ bfx::Path3D::CalcWindowLookingFromStartingPos
             local_90.m_y = fVar4 - fVar14;
             local_90.m_x = fVar9 - fVar10;
           }
-          ClipWindowEdgesAgainstPlane(&local_90,param_1,iVar19,iVar22,param_3,param_5);
-          if ((param_3->m_size == 0) ||
-             (bVar15 = WindowHasRequiredSurfaceArea(param_3,fVar25), !bVar15)) {
-            *param_4 = iVar19;
-            Array<bfx::WindowEdge>::operator=(param_3,&param_5->m_windowEdgesBackupCopy);
+          ClipWindowEdgesAgainstPlane(&local_90,lookPos,iVar19,iVar22,windowEdgesOut,scratchpad);
+          if ((windowEdgesOut->m_size == 0) ||
+             (bVar15 = WindowHasRequiredSurfaceArea(windowEdgesOut,fVar25), !bVar15)) {
+            *firstPortalCompletelyObscuredIndexOut = iVar19;
+            Array<bfx::WindowEdge>::operator=(windowEdgesOut,&scratchpad->m_windowEdgesBackupCopy);
             return;
           }
           lVar21 = lVar21 + 0xc;
@@ -2351,7 +2352,7 @@ bfx::Path3D::CalcWindowLookingFromStartingPos
 // ptradd PTRSUB 1564a4080 8 1
 
 void __thiscall
-bfx::Array<bfx::WindowEdge>::operator=(Array<bfx::WindowEdge> *this,Array<bfx::WindowEdge> *param_1)
+bfx::Array<bfx::WindowEdge>::operator=(Array<bfx::WindowEdge> *this,Array<bfx::WindowEdge> *rhs)
 
 {
   undefined8 *puVar1;
@@ -2367,8 +2368,8 @@ bfx::Array<bfx::WindowEdge>::operator=(Array<bfx::WindowEdge> *this,Array<bfx::W
   ulonglong uVar10;
   uint uVar11;
   
-  if (param_1 != this) {
-    iVar9 = param_1->m_size;
+  if (rhs != this) {
+    iVar9 = rhs->m_size;
     uVar6 = 0;
     if (this->m_cap < iVar9) {
       pWVar5 = MemoryManager::MallocWrapper
@@ -2410,7 +2411,7 @@ bfx::Array<bfx::WindowEdge>::operator=(Array<bfx::WindowEdge> *this,Array<bfx::W
       }
       this->m_data = pWVar5;
       this->m_cap = iVar9;
-      iVar9 = param_1->m_size;
+      iVar9 = rhs->m_size;
     }
     this->m_size = iVar9;
     uVar10 = uVar6;
@@ -2418,7 +2419,7 @@ bfx::Array<bfx::WindowEdge>::operator=(Array<bfx::WindowEdge> *this,Array<bfx::W
       do {
         puVar8 = (undefined8 *)((longlong)&(this->m_data->m_edgeEndPos).m_x + uVar6);
         if (puVar8 != (undefined8 *)0x0) {
-          pWVar7 = param_1->m_data;
+          pWVar7 = rhs->m_data;
           puVar1 = (undefined8 *)((longlong)&(pWVar7->m_edgeEndPos).m_x + uVar6);
           uVar3 = puVar1[1];
           *puVar8 = *puVar1;
@@ -2452,106 +2453,106 @@ bfx::Path3D::CalcNextCorner3D
   float fVar7;
   float fVar8;
   float fVar9;
-  FunnelScratchpad *pFVar10;
-  bool bVar11;
-  float fVar12;
-  Vec3 *pVVar13;
-  Path3DPoint *pPVar14;
-  ulonglong uVar15;
-  uint uVar16;
-  ulonglong uVar17;
-  WindowEdge *pWVar18;
-  float fVar19;
+  FunnelScratchpad *windowEdges;
+  bool bVar10;
+  float fVar11;
+  Vec3 *pVVar12;
+  Path3DPoint *pPVar13;
+  ulonglong uVar14;
+  uint uVar15;
+  ulonglong uVar16;
+  WindowEdge *pWVar17;
+  float fVar18;
   Vec3 local_148;
   Vec3 local_138;
   Vec3 local_128;
   LineSeg local_118;
   Vec3 local_100 [18];
   
-  pFVar10 = param_5;
-  uVar15 = 0;
+  windowEdges = param_5;
+  uVar14 = 0;
   (param_5->m_windowEdges).m_size = 0;
   CalcWindowLookingFromStartingPos
             (this,param_1,param_2,&param_5->m_windowEdges,(int *)&param_5,param_5);
   if ((int)param_5 == -1) {
-    bVar11 = IsPosInsideWindow(this,param_1,&this->m_finalPos,&pFVar10->m_windowEdges);
-    if (bVar11) {
+    bVar10 = IsPosInsideWindow(this,param_1,&this->m_finalPos,&windowEdges->m_windowEdges);
+    if (bVar10) {
       *param_3 = -1;
       fVar1 = (this->m_finalPos).m_y;
-      fVar12 = (this->m_finalPos).m_z;
+      fVar11 = (this->m_finalPos).m_z;
       __return_storage_ptr__->m_x = (this->m_finalPos).m_x;
       __return_storage_ptr__->m_y = fVar1;
       goto LAB_142aba076;
     }
     local_148.m_x = (this->m_finalPos).m_x;
     local_148.m_y = (this->m_finalPos).m_y;
-    pPVar14 = (this->m_portalPoints).m_data;
+    pPVar13 = (this->m_portalPoints).m_data;
     local_148.m_z = (this->m_finalPos).m_z;
   }
   else {
-    pPVar14 = (this->m_portalPoints).m_data;
-    pPVar5 = pPVar14[(int)param_5].m_pPortal;
+    pPVar13 = (this->m_portalPoints).m_data;
+    pPVar5 = pPVar13[(int)param_5].m_pPortal;
     local_148.m_x = (pPVar5->m_centroid).m_x;
     local_148.m_y = (pPVar5->m_centroid).m_y;
     local_148.m_z = (pPVar5->m_centroid).m_z;
   }
   Portal::CollideLineSegTraversingPortalWithPortal
-            (pPVar14[param_2].m_pPortal,&local_128,param_1,&local_148);
-  uVar16 = 0xffffffff;
-  fVar12 = 1.7014117e+38;
+            (pPVar13[param_2].m_pPortal,&local_128,param_1,&local_148);
+  uVar15 = 0xffffffff;
+  fVar11 = 1.7014117e+38;
   *param_3 = -1;
   *param_4 = -1;
-  iVar4 = (pFVar10->m_windowEdges).m_size;
-  pWVar18 = (pFVar10->m_windowEdges).m_data + (longlong)iVar4 + -1;
-  uVar17 = uVar15;
+  iVar4 = (windowEdges->m_windowEdges).m_size;
+  pWVar17 = (windowEdges->m_windowEdges).m_data + (longlong)iVar4 + -1;
+  uVar16 = uVar14;
   if (0 < iVar4) {
     do {
-      fVar1 = (pWVar18->m_edgeEndPos).m_x;
-      fVar2 = (pWVar18->m_edgeEndPos).m_z;
-      fVar3 = (pWVar18->m_edgeEndPos).m_y;
-      pWVar18 = (WindowEdge *)
-                ((longlong)&(((pFVar10->m_windowEdges).m_data)->m_edgeEndPos).m_x + uVar15);
-      fVar7 = (pWVar18->m_edgeEndPos).m_x - fVar1;
-      fVar8 = (pWVar18->m_edgeEndPos).m_z - fVar2;
-      fVar9 = (pWVar18->m_edgeEndPos).m_y - fVar3;
+      fVar1 = (pWVar17->m_edgeEndPos).m_x;
+      fVar2 = (pWVar17->m_edgeEndPos).m_z;
+      fVar3 = (pWVar17->m_edgeEndPos).m_y;
+      pWVar17 = (WindowEdge *)
+                ((longlong)&(((windowEdges->m_windowEdges).m_data)->m_edgeEndPos).m_x + uVar14);
+      fVar7 = (pWVar17->m_edgeEndPos).m_x - fVar1;
+      fVar8 = (pWVar17->m_edgeEndPos).m_z - fVar2;
+      fVar9 = (pWVar17->m_edgeEndPos).m_y - fVar3;
       auVar6 = vmaxss_avx(ZEXT416((uint)(((local_128.m_y - fVar3) * fVar9 +
                                           (local_128.m_x - fVar1) * fVar7 +
                                          (local_128.m_z - fVar2) * fVar8) /
                                         (fVar9 * fVar9 + fVar7 * fVar7 + fVar8 * fVar8 +
                                         1.0842022e-19))),ZEXT816(0));
       auVar6 = vminss_avx(auVar6,ZEXT416(0x3f800000));
-      fVar19 = auVar6._0_4_;
-      fVar1 = fVar19 * fVar7 + fVar1;
+      fVar18 = auVar6._0_4_;
+      fVar1 = fVar18 * fVar7 + fVar1;
       fVar7 = fVar1 - local_128.m_x;
-      fVar3 = fVar19 * fVar9 + fVar3;
-      fVar2 = fVar19 * fVar8 + fVar2;
+      fVar3 = fVar18 * fVar9 + fVar3;
+      fVar2 = fVar18 * fVar8 + fVar2;
       fVar8 = fVar3 - local_128.m_y;
       fVar9 = fVar2 - local_128.m_z;
       fVar7 = fVar8 * fVar8 + fVar7 * fVar7 + fVar9 * fVar9;
-      if ((fVar7 < fVar12 * 1.01) &&
-         (((fVar7 < fVar12 * 0.99 || (*param_3 == -1)) || (pWVar18->m_portalIdx < *param_3)))) {
-        *param_3 = pWVar18->m_portalIdx;
-        *param_4 = pWVar18->m_edgeIndex;
-        fVar12 = fVar7;
+      if ((fVar7 < fVar11 * 1.01) &&
+         (((fVar7 < fVar11 * 0.99 || (*param_3 == -1)) || (pWVar17->m_portalIdx < *param_3)))) {
+        *param_3 = pWVar17->m_portalIdx;
+        *param_4 = pWVar17->m_edgeIndex;
+        fVar11 = fVar7;
         local_138.m_x = fVar1;
         local_138.m_y = fVar3;
         local_138.m_z = fVar2;
       }
-      uVar16 = (int)uVar17 + 1;
-      uVar15 = uVar15 + 0x14;
-      uVar17 = (ulonglong)uVar16;
-    } while ((int)uVar16 < (pFVar10->m_windowEdges).m_size);
-    uVar16 = *param_4;
+      uVar15 = (int)uVar16 + 1;
+      uVar14 = uVar14 + 0x14;
+      uVar16 = (ulonglong)uVar15;
+    } while ((int)uVar15 < (windowEdges->m_windowEdges).m_size);
+    uVar15 = *param_4;
   }
-  Portal::GetEdge((this->m_portalPoints).m_data[*param_3].m_pPortal,uVar16,&local_118);
-  pVVar13 = GetClosestPtOnLineSegAToLineB
+  Portal::GetEdge((this->m_portalPoints).m_data[*param_3].m_pPortal,uVar15,&local_118);
+  pVVar12 = GetClosestPtOnLineSegAToLineB
                       (local_100,&local_118.m_v0,&local_118.m_v1,param_1,&local_138);
-  fVar12 = pVVar13->m_z;
-  auVar6 = vunpcklps_avx(ZEXT416((uint)pVVar13->m_x),ZEXT416((uint)pVVar13->m_y));
+  fVar11 = pVVar12->m_z;
+  auVar6 = vunpcklps_avx(ZEXT416((uint)pVVar12->m_x),ZEXT416((uint)pVVar12->m_y));
   __return_storage_ptr__->m_x = (float)(int)auVar6._0_8_;
   __return_storage_ptr__->m_y = (float)(int)((ulonglong)auVar6._0_8_ >> 0x20);
 LAB_142aba076:
-  __return_storage_ptr__->m_z = fVar12;
+  __return_storage_ptr__->m_z = fVar11;
   return __return_storage_ptr__;
 }
 
@@ -2608,7 +2609,7 @@ void __thiscall bfx::Array<enum_bfx::PortalDirection>::FreeData(void *this)
 
 // 142ABEA80  SkipToLastPortalInFan  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxpath3d.cpp:837)
 
-int __thiscall bfx::Path3D::SkipToLastPortalInFan(Path3D *this,int param_1,Vec3 *param_2)
+int __thiscall bfx::Path3D::SkipToLastPortalInFan(Path3D *this,int startIndex,Vec3 *testPos)
 
 {
   int iVar1;
@@ -2621,18 +2622,18 @@ int __thiscall bfx::Path3D::SkipToLastPortalInFan(Path3D *this,int param_1,Vec3 
   Vec3 local_28 [2];
   
   iVar1 = (this->m_portalPoints).m_size;
-  iVar5 = param_1 + 1;
-  fVar7 = (param_2->m_x * param_2->m_x + param_2->m_y * param_2->m_y + param_2->m_z * param_2->m_z)
+  iVar5 = startIndex + 1;
+  fVar7 = (testPos->m_x * testPos->m_x + testPos->m_y * testPos->m_y + testPos->m_z * testPos->m_z)
           * 3.5521603e-11;
   if (iVar5 < iVar1) {
     lVar6 = (longlong)iVar5 * 0x28;
     do {
       GetClosestPosInPortal
                 (local_28,*(Portal **)
-                           ((longlong)&((this->m_portalPoints).m_data)->m_pPortal + lVar6),param_2);
-      fVar2 = local_28[0].m_x - param_2->m_x;
-      fVar3 = local_28[0].m_y - param_2->m_y;
-      fVar4 = local_28[0].m_z - param_2->m_z;
+                           ((longlong)&((this->m_portalPoints).m_data)->m_pPortal + lVar6),testPos);
+      fVar2 = local_28[0].m_x - testPos->m_x;
+      fVar3 = local_28[0].m_y - testPos->m_y;
+      fVar4 = local_28[0].m_z - testPos->m_z;
       iVar1 = iVar5;
       if (fVar7 < fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4) break;
       iVar1 = (this->m_portalPoints).m_size;
@@ -2648,7 +2649,7 @@ int __thiscall bfx::Path3D::SkipToLastPortalInFan(Path3D *this,int param_1,Vec3 
 
 void __thiscall
 bfx::Path3D::SkipPastInitialPortalsVeryCloseToStartPos
-          (Path3D *this,Vec3 *param_1,float param_2,int *param_3)
+          (Path3D *this,Vec3 *startPos,float thresholdDistance,int *lookPortalIdxOut)
 
 {
   float fVar1;
@@ -2666,7 +2667,7 @@ bfx::Path3D::SkipPastInitialPortalsVeryCloseToStartPos
   Vec3 local_b8;
   Plane local_a8 [9];
   
-  iVar7 = *param_3;
+  iVar7 = *lookPortalIdxOut;
   if (iVar7 < (this->m_portalPoints).m_size) {
     uVar10 = 0x80000000;
     uVar11 = 0x7fffffff;
@@ -2674,23 +2675,24 @@ bfx::Path3D::SkipPastInitialPortalsVeryCloseToStartPos
       pPVar2 = (this->m_portalPoints).m_data;
       this_00 = pPVar2[iVar7].m_pPortal;
       Portal::GetPlane(this_00,local_a8,pPVar2[iVar7].m_dir);
-      fVar9 = (local_a8[0].m_normal.m_x * param_1->m_x + local_a8[0].m_normal.m_y * param_1->m_y +
-              local_a8[0].m_normal.m_z * param_1->m_z) - local_a8[0].m_d;
-      if (param_2 <= (float)((uint)fVar9 & uVar11)) {
+      fVar9 = (local_a8[0].m_normal.m_x * startPos->m_x + local_a8[0].m_normal.m_y * startPos->m_y +
+              local_a8[0].m_normal.m_z * startPos->m_z) - local_a8[0].m_d;
+      if (thresholdDistance <= (float)((uint)fVar9 & uVar11)) {
         return;
       }
-      bVar6 = Portal::IsFacePointInPortal(this_00,param_1,(float)((uint)param_2 ^ uVar10));
+      bVar6 = Portal::IsFacePointInPortal
+                        (this_00,startPos,(float)((uint)thresholdDistance ^ uVar10));
       if (!bVar6) {
         return;
       }
-      Portal::GetClosestPosOnPortalPerimeter(this_00,&local_b8,param_1);
-      fVar1 = param_1->m_y;
-      fVar8 = param_1->m_x;
+      Portal::GetClosestPosOnPortalPerimeter(this_00,&local_b8,startPos);
+      fVar1 = startPos->m_y;
+      fVar8 = startPos->m_x;
       fVar3 = fVar1 - local_b8.m_y;
       fVar4 = fVar8 - local_b8.m_x;
-      fVar5 = param_1->m_z - local_b8.m_z;
-      if (param_2 <= SQRT(fVar3 * fVar3 + fVar4 * fVar4 + fVar5 * fVar5)) {
-        pPVar2[iVar7].m_pos.m_z = param_1->m_z - fVar9 * local_a8[0].m_normal.m_z;
+      fVar5 = startPos->m_z - local_b8.m_z;
+      if (thresholdDistance <= SQRT(fVar3 * fVar3 + fVar4 * fVar4 + fVar5 * fVar5)) {
+        pPVar2[iVar7].m_pos.m_z = startPos->m_z - fVar9 * local_a8[0].m_normal.m_z;
         pPVar2[iVar7].m_pos.m_y = fVar1 - fVar9 * local_a8[0].m_normal.m_y;
         fVar8 = fVar8 - fVar9 * local_a8[0].m_normal.m_x;
       }
@@ -2700,8 +2702,8 @@ bfx::Path3D::SkipPastInitialPortalsVeryCloseToStartPos
         fVar8 = local_b8.m_x;
       }
       pPVar2[iVar7].m_pos.m_x = fVar8;
-      *param_3 = *param_3 + 1;
-      iVar7 = *param_3;
+      *lookPortalIdxOut = *lookPortalIdxOut + 1;
+      iVar7 = *lookPortalIdxOut;
     } while (iVar7 < (this->m_portalPoints).m_size);
   }
   return;
@@ -2712,7 +2714,8 @@ bfx::Path3D::SkipPastInitialPortalsVeryCloseToStartPos
 
 void __cdecl
 bfx::SetPortalPointsAlongStraightLine
-          (int param_1,int param_2,Vec3 *param_3,Vec3 *param_4,Array<bfx::Path3DPoint> *param_5)
+          (int firstPortalIdx,int lastPortalIdx,Vec3 *lineStartPos,Vec3 *lineEndPos,
+          Array<bfx::Path3DPoint> *portalPoints)
 
 {
   Path3DPoint *pPVar1;
@@ -2721,15 +2724,15 @@ bfx::SetPortalPointsAlongStraightLine
   longlong lVar4;
   Vec3 local_28;
   
-  lVar2 = (longlong)param_1;
-  if (lVar2 <= param_2) {
-    lVar4 = (param_2 - lVar2) + 1;
+  lVar2 = (longlong)firstPortalIdx;
+  if (lVar2 <= lastPortalIdx) {
+    lVar4 = (lastPortalIdx - lVar2) + 1;
     lVar2 = lVar2 * 0x28;
     do {
-      pPVar1 = param_5->m_data;
+      pPVar1 = portalPoints->m_data;
       pVVar3 = Portal::CollideLineSegTraversingPortalWithPortal
-                         (*(Portal **)((longlong)&pPVar1->m_pPortal + lVar2),&local_28,param_3,
-                          param_4);
+                         (*(Portal **)((longlong)&pPVar1->m_pPortal + lVar2),&local_28,lineStartPos,
+                          lineEndPos);
       *(float *)((longlong)&(pPVar1->m_pos).m_x + lVar2) = pVVar3->m_x;
       *(float *)((longlong)&(pPVar1->m_pos).m_y + lVar2) = pVVar3->m_y;
       *(float *)((longlong)&(pPVar1->m_pos).m_z + lVar2) = pVVar3->m_z;
@@ -2744,7 +2747,7 @@ bfx::SetPortalPointsAlongStraightLine
 
 // 142ABBDC0  FunnelRefineToNextCorner  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxpath3d.cpp:913)
 
-void __thiscall bfx::Path3D::FunnelRefineToNextCorner(Path3D *this,Vec3 *param_1,int param_2)
+void __thiscall bfx::Path3D::FunnelRefineToNextCorner(Path3D *this,Vec3 *lookPos,int lookPortalIdx)
 
 {
   int iVar1;
@@ -2758,16 +2761,16 @@ void __thiscall bfx::Path3D::FunnelRefineToNextCorner(Path3D *this,Vec3 *param_1
   Vec3 local_78;
   FunnelScratchpad local_68;
   
-  local_res18[0] = param_2;
+  local_res18[0] = lookPortalIdx;
   SkipPastInitialPortalsVeryCloseToStartPos
-            (this,param_1,
-             SQRT(param_1->m_x * param_1->m_x + param_1->m_y * param_1->m_y +
-                  param_1->m_z * param_1->m_z) * 5.96e-06,local_res18);
+            (this,lookPos,
+             SQRT(lookPos->m_x * lookPos->m_x + lookPos->m_y * lookPos->m_y +
+                  lookPos->m_z * lookPos->m_z) * 5.96e-06,local_res18);
   iVar1 = local_res18[0];
   lVar4 = (longlong)local_res18[0];
   if (local_res18[0] != (this->m_portalPoints).m_size) {
     FunnelScratchpad::FunnelScratchpad(&local_68);
-    CalcNextCorner3D(this,&local_88,param_1,iVar1,local_res18,local_res8,&local_68);
+    CalcNextCorner3D(this,&local_88,lookPos,iVar1,local_res18,local_res8,&local_68);
     iVar1 = local_res18[0];
     if (local_res18[0] == -1) {
       iVar1 = (this->m_portalPoints).m_size;
@@ -2778,7 +2781,7 @@ void __thiscall bfx::Path3D::FunnelRefineToNextCorner(Path3D *this,Vec3 *param_1
       do {
         pPVar2 = (this->m_portalPoints).m_data;
         pVVar3 = Portal::CollideLineSegTraversingPortalWithPortal
-                           (*(Portal **)((longlong)&pPVar2->m_pPortal + lVar4),&local_78,param_1,
+                           (*(Portal **)((longlong)&pPVar2->m_pPortal + lVar4),&local_78,lookPos,
                             &local_88);
         *(float *)((longlong)&(pPVar2->m_pos).m_x + lVar4) = pVVar3->m_x;
         *(float *)((longlong)&(pPVar2->m_pos).m_y + lVar4) = pVVar3->m_y;
@@ -2798,7 +2801,9 @@ void __thiscall bfx::Path3D::FunnelRefineToNextCorner(Path3D *this,Vec3 *param_1
 
 // 142AB9B30  AdvanceToNextPortalAroundFan  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxpath3d.cpp:941)
 
-Portal * __cdecl bfx::AdvanceToNextPortalAroundFan(Portal *param_1,LineSeg *param_2,Volume *param_3)
+Portal * __cdecl
+bfx::AdvanceToNextPortalAroundFan
+          (Portal *pStartingPortal,LineSeg *centerEdge,Volume *pInitialVolumeTo)
 
 {
   float fVar1;
@@ -2813,34 +2818,34 @@ Portal * __cdecl bfx::AdvanceToNextPortalAroundFan(Portal *param_1,LineSeg *para
   uint uVar10;
   ulonglong uVar11;
   
-  iVar3 = (param_3->m_portals).m_size;
+  iVar3 = (pInitialVolumeTo->m_portals).m_size;
   if (0 < iVar3) {
-    pPVar8 = (param_3->m_portals).m_data;
+    pPVar8 = (pInitialVolumeTo->m_portals).m_data;
     lVar9 = 0;
     do {
       pPVar5 = pPVar8->m_pPortal;
-      if (pPVar5 != param_1) {
+      if (pPVar5 != pStartingPortal) {
         pPVar6 = pPVar5->m_pRes;
         uVar11 = 0;
         uVar4 = pPVar6->m_numVerts;
         if (0 < (int)uVar4) {
-          fVar1 = (param_2->m_v0).m_x;
+          fVar1 = (centerEdge->m_v0).m_x;
           do {
             fVar2 = pPVar6->m_verts[uVar11].m_x;
-            if ((((fVar2 == fVar1) && ((param_2->m_v0).m_y == pPVar6->m_verts[uVar11].m_y)) &&
-                ((param_2->m_v0).m_z == pPVar6->m_verts[uVar11].m_z)) ||
-               (((fVar2 == (param_2->m_v1).m_x &&
-                 ((param_2->m_v1).m_y == pPVar6->m_verts[uVar11].m_y)) &&
-                ((param_2->m_v1).m_z == pPVar6->m_verts[uVar11].m_z)))) {
+            if ((((fVar2 == fVar1) && ((centerEdge->m_v0).m_y == pPVar6->m_verts[uVar11].m_y)) &&
+                ((centerEdge->m_v0).m_z == pPVar6->m_verts[uVar11].m_z)) ||
+               (((fVar2 == (centerEdge->m_v1).m_x &&
+                 ((centerEdge->m_v1).m_y == pPVar6->m_verts[uVar11].m_y)) &&
+                ((centerEdge->m_v1).m_z == pPVar6->m_verts[uVar11].m_z)))) {
               uVar7 = (ulonglong)((int)uVar11 + 1) % (ulonglong)uVar4;
               fVar2 = pPVar6->m_verts[uVar7].m_x;
-              if (((fVar2 == fVar1) && ((param_2->m_v0).m_y == pPVar6->m_verts[uVar7].m_y)) &&
-                 ((param_2->m_v0).m_z == pPVar6->m_verts[uVar7].m_z)) {
+              if (((fVar2 == fVar1) && ((centerEdge->m_v0).m_y == pPVar6->m_verts[uVar7].m_y)) &&
+                 ((centerEdge->m_v0).m_z == pPVar6->m_verts[uVar7].m_z)) {
                 return pPVar5;
               }
-              if (((fVar2 == (param_2->m_v1).m_x) &&
-                  ((param_2->m_v1).m_y == pPVar6->m_verts[uVar7].m_y)) &&
-                 ((param_2->m_v1).m_z == pPVar6->m_verts[uVar7].m_z)) {
+              if (((fVar2 == (centerEdge->m_v1).m_x) &&
+                  ((centerEdge->m_v1).m_y == pPVar6->m_verts[uVar7].m_y)) &&
+                 ((centerEdge->m_v1).m_z == pPVar6->m_verts[uVar7].m_z)) {
                 return pPVar5;
               }
             }
@@ -2861,8 +2866,8 @@ Portal * __cdecl bfx::AdvanceToNextPortalAroundFan(Portal *param_1,LineSeg *para
 
 void __cdecl
 bfx::GetPortalsAroundFan
-          (Path3DPoint *param_1,int param_2,Array<bfx::Portal_*> *param_3,
-          Array<bfx::PortalDirection> *param_4)
+          (Path3DPoint *startingPathPoint,int startingEdgeIndex,Array<bfx::Portal_*> *portalsOut,
+          Array<bfx::PortalDirection> *portalDirsOut)
 
 {
   float fVar1;
@@ -2872,83 +2877,83 @@ bfx::GetPortalsAroundFan
   ulonglong uVar5;
   Portal **ppPVar6;
   Volume *pVVar7;
+  Volume *vol;
   Volume *pVVar8;
-  Volume *pVVar9;
+  int iVar9;
   int iVar10;
-  int iVar11;
-  PortalRecord *pPVar12;
+  PortalRecord *pPVar11;
   Portal *this;
   Portal *this_00;
-  longlong lVar13;
-  uint uVar14;
-  ulonglong uVar15;
-  int iVar16;
+  longlong lVar12;
+  uint uVar13;
+  ulonglong uVar14;
+  int iVar15;
   LineSeg local_58 [2];
   
-  this = param_1->m_pPortal;
-  iVar10 = param_3->m_size;
-  iVar16 = param_3->m_cap;
-  if (iVar16 == iVar10) {
-    iVar10 = iVar16 * 2;
-    if (iVar16 == 0) {
-      iVar10 = 1;
+  this = startingPathPoint->m_pPortal;
+  iVar9 = portalsOut->m_size;
+  iVar15 = portalsOut->m_cap;
+  if (iVar15 == iVar9) {
+    iVar9 = iVar15 * 2;
+    if (iVar15 == 0) {
+      iVar9 = 1;
     }
-    Array<bfx::Portal_*>::expand_cap(param_3,iVar10);
-    iVar10 = param_3->m_size;
-    ppPVar6 = param_3->m_data;
+    Array<bfx::Portal_*>::expand_cap(portalsOut,iVar9);
+    iVar9 = portalsOut->m_size;
+    ppPVar6 = portalsOut->m_data;
   }
   else {
-    ppPVar6 = param_3->m_data;
+    ppPVar6 = portalsOut->m_data;
   }
-  if (ppPVar6 + iVar10 != (Portal **)0x0) {
-    ppPVar6[iVar10] = this;
+  if (ppPVar6 + iVar9 != (Portal **)0x0) {
+    ppPVar6[iVar9] = this;
   }
-  param_3->m_size = param_3->m_size + 1;
-  iVar16 = param_4->m_cap;
-  if (iVar16 == param_4->m_size) {
-    PVar2 = param_1->m_dir;
-    iVar10 = iVar16 * 2;
-    if (iVar16 == 0) {
-      iVar10 = 1;
+  portalsOut->m_size = portalsOut->m_size + 1;
+  iVar15 = portalDirsOut->m_cap;
+  if (iVar15 == portalDirsOut->m_size) {
+    PVar2 = startingPathPoint->m_dir;
+    iVar9 = iVar15 * 2;
+    if (iVar15 == 0) {
+      iVar9 = 1;
     }
-    Array<enum_bfx::PortalDirection>::expand_cap(param_4,iVar10);
-    if (param_4->m_data + param_4->m_size != (PortalDirection *)0x0) {
-      param_4->m_data[param_4->m_size] = PVar2;
+    Array<enum_bfx::PortalDirection>::expand_cap(portalDirsOut,iVar9);
+    if (portalDirsOut->m_data + portalDirsOut->m_size != (PortalDirection *)0x0) {
+      portalDirsOut->m_data[portalDirsOut->m_size] = PVar2;
     }
   }
-  else if (param_4->m_data + param_4->m_size != (PortalDirection *)0x0) {
-    param_4->m_data[param_4->m_size] = param_1->m_dir;
+  else if (portalDirsOut->m_data + portalDirsOut->m_size != (PortalDirection *)0x0) {
+    portalDirsOut->m_data[portalDirsOut->m_size] = startingPathPoint->m_dir;
   }
-  param_4->m_size = param_4->m_size + 1;
-  pVVar7 = Portal::GetVolumeFrom(this,param_1->m_dir);
-  Portal::GetEdge(this,param_2,local_58);
-  iVar16 = 0;
-  pVVar8 = pVVar7;
+  portalDirsOut->m_size = portalDirsOut->m_size + 1;
+  pVVar7 = Portal::GetVolumeFrom(this,startingPathPoint->m_dir);
+  Portal::GetEdge(this,startingEdgeIndex,local_58);
+  iVar15 = 0;
+  vol = pVVar7;
   do {
-    pVVar8 = Portal::GetOtherVolume(this,pVVar8);
-    if (pVVar8 == pVVar7) {
+    vol = Portal::GetOtherVolume(this,vol);
+    if (vol == pVVar7) {
       return;
     }
-    iVar10 = (pVVar8->m_portals).m_size;
-    lVar13 = 0;
-    if (0 < iVar10) {
-      pPVar12 = (pVVar8->m_portals).m_data;
+    iVar9 = (vol->m_portals).m_size;
+    lVar12 = 0;
+    if (0 < iVar9) {
+      pPVar11 = (vol->m_portals).m_data;
       do {
-        this_00 = pPVar12->m_pPortal;
+        this_00 = pPVar11->m_pPortal;
         if (this_00 != this) {
           pPVar4 = this_00->m_pRes;
-          uVar15 = 0;
+          uVar14 = 0;
           uVar3 = pPVar4->m_numVerts;
           if (0 < (int)uVar3) {
             do {
-              fVar1 = pPVar4->m_verts[uVar15].m_x;
+              fVar1 = pPVar4->m_verts[uVar14].m_x;
               if ((((fVar1 == local_58[0].m_v0.m_x) &&
-                   (local_58[0].m_v0.m_y == pPVar4->m_verts[uVar15].m_y)) &&
-                  (local_58[0].m_v0.m_z == pPVar4->m_verts[uVar15].m_z)) ||
+                   (local_58[0].m_v0.m_y == pPVar4->m_verts[uVar14].m_y)) &&
+                  (local_58[0].m_v0.m_z == pPVar4->m_verts[uVar14].m_z)) ||
                  (((fVar1 == local_58[0].m_v1.m_x &&
-                   (local_58[0].m_v1.m_y == pPVar4->m_verts[uVar15].m_y)) &&
-                  (local_58[0].m_v1.m_z == pPVar4->m_verts[uVar15].m_z)))) {
-                uVar5 = (ulonglong)((int)uVar15 + 1) % (ulonglong)uVar3;
+                   (local_58[0].m_v1.m_y == pPVar4->m_verts[uVar14].m_y)) &&
+                  (local_58[0].m_v1.m_z == pPVar4->m_verts[uVar14].m_z)))) {
+                uVar5 = (ulonglong)((int)uVar14 + 1) % (ulonglong)uVar3;
                 fVar1 = pPVar4->m_verts[uVar5].m_x;
                 if ((((fVar1 == local_58[0].m_v0.m_x) &&
                      (local_58[0].m_v0.m_y == pPVar4->m_verts[uVar5].m_y)) &&
@@ -2957,50 +2962,50 @@ bfx::GetPortalsAroundFan
                      (local_58[0].m_v1.m_y == pPVar4->m_verts[uVar5].m_y)) &&
                     (local_58[0].m_v1.m_z == pPVar4->m_verts[uVar5].m_z)))) goto LAB_142abd2e8;
               }
-              uVar14 = (int)uVar15 + 1;
-              uVar15 = (ulonglong)uVar14;
-            } while ((int)uVar14 < (int)uVar3);
+              uVar13 = (int)uVar14 + 1;
+              uVar14 = (ulonglong)uVar13;
+            } while ((int)uVar13 < (int)uVar3);
           }
         }
-        lVar13 = lVar13 + 1;
-        pPVar12 = pPVar12 + 1;
-      } while (lVar13 < iVar10);
+        lVar12 = lVar12 + 1;
+        pPVar11 = pPVar11 + 1;
+      } while (lVar12 < iVar9);
     }
     this_00 = (Portal *)0x0;
 LAB_142abd2e8:
-    iVar11 = param_3->m_size;
-    iVar10 = param_3->m_cap;
-    if (iVar10 == iVar11) {
-      iVar11 = iVar10 * 2;
-      if (iVar10 == 0) {
-        iVar11 = 1;
+    iVar10 = portalsOut->m_size;
+    iVar9 = portalsOut->m_cap;
+    if (iVar9 == iVar10) {
+      iVar10 = iVar9 * 2;
+      if (iVar9 == 0) {
+        iVar10 = 1;
       }
-      Array<bfx::Portal_*>::expand_cap(param_3,iVar11);
-      iVar11 = param_3->m_size;
+      Array<bfx::Portal_*>::expand_cap(portalsOut,iVar10);
+      iVar10 = portalsOut->m_size;
     }
-    if (param_3->m_data + iVar11 != (Portal **)0x0) {
-      param_3->m_data[iVar11] = this_00;
-      iVar11 = param_3->m_size;
+    if (portalsOut->m_data + iVar10 != (Portal **)0x0) {
+      portalsOut->m_data[iVar10] = this_00;
+      iVar10 = portalsOut->m_size;
     }
-    param_3->m_size = iVar11 + 1;
-    pVVar9 = Portal::GetVolumeFrom(this_00,PORTAL_DIR_FORWARD);
-    iVar11 = param_4->m_size;
-    iVar10 = param_4->m_cap;
-    if (iVar10 == iVar11) {
-      iVar11 = iVar10 * 2;
-      if (iVar10 == 0) {
-        iVar11 = 1;
+    portalsOut->m_size = iVar10 + 1;
+    pVVar8 = Portal::GetVolumeFrom(this_00,PORTAL_DIR_FORWARD);
+    iVar10 = portalDirsOut->m_size;
+    iVar9 = portalDirsOut->m_cap;
+    if (iVar9 == iVar10) {
+      iVar10 = iVar9 * 2;
+      if (iVar9 == 0) {
+        iVar10 = 1;
       }
-      Array<enum_bfx::PortalDirection>::expand_cap(param_4,iVar11);
-      iVar11 = param_4->m_size;
+      Array<enum_bfx::PortalDirection>::expand_cap(portalDirsOut,iVar10);
+      iVar10 = portalDirsOut->m_size;
     }
-    if (param_4->m_data + iVar11 != (PortalDirection *)0x0) {
-      param_4->m_data[iVar11] = (uint)(pVVar8 != pVVar9);
+    if (portalDirsOut->m_data + iVar10 != (PortalDirection *)0x0) {
+      portalDirsOut->m_data[iVar10] = (uint)(vol != pVVar8);
     }
-    param_4->m_size = param_4->m_size + 1;
-    iVar16 = iVar16 + 1;
+    portalDirsOut->m_size = portalDirsOut->m_size + 1;
+    iVar15 = iVar15 + 1;
     this = this_00;
-    if (99 < iVar16) {
+    if (99 < iVar15) {
       return;
     }
   } while( true );
@@ -3033,7 +3038,7 @@ LAB_142abd2e8:
 
 bool __cdecl
 bfx::SwitchPathToGoAroundOppositeSideOfInteriorEdge
-          (Array<bfx::Path3DPoint> *param_1,int param_2,int param_3)
+          (Array<bfx::Path3DPoint> *pathPoints,int startPathIndex,int edgeIndex)
 
 {
   undefined8 *puVar1;
@@ -3046,24 +3051,24 @@ bfx::SwitchPathToGoAroundOppositeSideOfInteriorEdge
   undefined8 uVar8;
   undefined8 uVar9;
   int iVar10;
+  Path3DPoint *ptr;
   Path3DPoint *pPVar11;
   Path3DPoint *pPVar12;
-  Path3DPoint *pPVar13;
-  int iVar14;
-  longlong *plVar15;
-  ulonglong uVar16;
-  bool bVar17;
+  int iVar13;
+  longlong *plVar14;
+  ulonglong uVar15;
+  bool bVar16;
+  int iVar17;
   int iVar18;
-  int iVar19;
-  uint uVar20;
+  uint uVar19;
+  longlong lVar20;
   longlong lVar21;
-  longlong lVar22;
-  int iVar23;
-  Portal **ppPVar24;
+  int iVar22;
+  Portal **ppPVar23;
+  uint uVar24;
+  bfxMemTag tag;
   uint uVar25;
-  bfxMemTag bVar26;
-  uint uVar27;
-  longlong lVar28;
+  longlong lVar26;
   int local_res10;
   int local_res20;
   int local_a8;
@@ -3078,447 +3083,438 @@ bfx::SwitchPathToGoAroundOppositeSideOfInteriorEdge
   longlong local_40;
   
   local_98.m_flags = (uint)(byte)(undefined1)MEM_BFXPLANNER3D;
-  iVar14 = 0;
-  lVar28 = (longlong)param_2;
+  iVar13 = 0;
+  lVar26 = (longlong)startPathIndex;
   local_98.m_data = (Portal **)0x0;
   local_98.m_size = 0;
   local_98.m_cap = 0;
-  lVar21 = lVar28 * 0x28;
+  lVar20 = lVar26 * 0x28;
   local_58.m_data = (PortalDirection *)0x0;
   local_58.m_size = 0;
   local_58.m_cap = 0;
   local_58.m_flags = local_98.m_flags;
-  local_40 = lVar21;
-  GetPortalsAroundFan(param_1->m_data + lVar28,param_3,&local_98,&local_58);
-  iVar18 = -1;
+  local_40 = lVar20;
+  GetPortalsAroundFan(pathPoints->m_data + lVar26,edgeIndex,&local_98,&local_58);
+  iVar17 = -1;
   local_res10 = -1;
   local_res20 = -1;
-  iVar2 = param_1->m_size;
-  ppPVar24 = local_98.m_data;
-  iVar23 = param_2;
-  iVar19 = local_res10;
+  iVar2 = pathPoints->m_size;
+  ppPVar23 = local_98.m_data;
+  iVar22 = startPathIndex;
+  iVar18 = local_res10;
   iVar10 = local_res20;
-  if (param_2 < iVar2) {
+  if (startPathIndex < iVar2) {
     do {
-      iVar19 = local_res10;
+      iVar18 = local_res10;
       iVar10 = local_res20;
-      if ((local_98.m_size <= iVar14) ||
-         (iVar19 = iVar23, iVar10 = iVar14,
-         *(Portal **)((longlong)&param_1->m_data->m_pPortal + lVar21) != *ppPVar24)) break;
-      if (iVar23 == iVar2 + -1) {
+      if ((local_98.m_size <= iVar13) ||
+         (iVar18 = iVar22, iVar10 = iVar13,
+         *(Portal **)((longlong)&pathPoints->m_data->m_pPortal + lVar20) != *ppPVar23)) break;
+      if (iVar22 == iVar2 + -1) {
         local_res10 = -1;
-        iVar19 = local_res10;
+        iVar18 = local_res10;
         break;
       }
-      lVar28 = lVar28 + 1;
-      lVar21 = lVar21 + 0x28;
-      iVar14 = iVar14 + 1;
-      ppPVar24 = ppPVar24 + 1;
-      iVar23 = iVar23 + 1;
-      iVar19 = local_res10;
+      lVar26 = lVar26 + 1;
+      lVar20 = lVar20 + 0x28;
+      iVar13 = iVar13 + 1;
+      ppPVar23 = ppPVar23 + 1;
+      iVar22 = iVar22 + 1;
+      iVar18 = local_res10;
       iVar10 = local_res20;
-    } while (lVar28 < iVar2);
+    } while (lVar26 < iVar2);
   }
   local_res20 = iVar10;
-  local_res10 = iVar19;
-  iVar14 = param_2 + -1;
+  local_res10 = iVar18;
+  iVar13 = startPathIndex + -1;
   local_a8 = -1;
-  iVar23 = local_98.m_size + -1;
-  iVar19 = iVar18;
+  iVar22 = local_98.m_size + -1;
+  iVar18 = iVar17;
   iVar10 = local_a8;
-  if (-1 < iVar14) {
-    lVar21 = (longlong)iVar14;
-    lVar28 = (longlong)iVar23;
-    lVar22 = lVar21 * 0x28;
+  if (-1 < iVar13) {
+    lVar20 = (longlong)iVar13;
+    lVar26 = (longlong)iVar22;
+    lVar21 = lVar20 * 0x28;
     do {
-      iVar19 = iVar18;
+      iVar18 = iVar17;
       iVar10 = local_a8;
-      if (((lVar28 < 0) ||
-          (iVar19 = iVar14, iVar10 = iVar23,
-          *(Portal **)((longlong)&param_1->m_data->m_pPortal + lVar22) != local_98.m_data[lVar28]))
-         || (iVar19 = -1, lVar21 == 0)) break;
-      iVar14 = iVar14 + -1;
-      lVar22 = lVar22 + -0x28;
-      iVar23 = iVar23 + -1;
-      lVar28 = lVar28 + -1;
-      lVar21 = lVar21 + -1;
-      iVar19 = iVar18;
+      if (((lVar26 < 0) ||
+          (iVar18 = iVar13, iVar10 = iVar22,
+          *(Portal **)((longlong)&pathPoints->m_data->m_pPortal + lVar21) != local_98.m_data[lVar26]
+          )) || (iVar18 = -1, lVar20 == 0)) break;
+      iVar13 = iVar13 + -1;
+      lVar21 = lVar21 + -0x28;
+      iVar22 = iVar22 + -1;
+      lVar26 = lVar26 + -1;
+      lVar20 = lVar20 + -1;
+      iVar18 = iVar17;
       iVar10 = local_a8;
-    } while (-1 < lVar21);
+    } while (-1 < lVar20);
   }
   local_a8 = iVar10;
   if ((local_res20 == -1) || (local_a8 == -1)) {
-    bVar17 = false;
+    bVar16 = false;
   }
   else {
-    bVar26 = (bfxMemTag)(byte)(undefined1)MEM_BFXPLANNER3D;
-    pPVar11 = (Path3DPoint *)0x0;
-    uVar27 = 0;
-    uVar20 = iVar2 + local_98.m_size;
+    tag = (bfxMemTag)(byte)(undefined1)MEM_BFXPLANNER3D;
+    ptr = (Path3DPoint *)0x0;
     uVar25 = 0;
-    if (0 < (int)uVar20) {
-      pPVar11 = MemoryManager::MallocWrapper
-                          (g_pCurInstance->m_pMemoryManager,(longlong)(int)uVar20 * 0x28,bVar26);
-      uVar25 = uVar20;
+    uVar19 = iVar2 + local_98.m_size;
+    uVar24 = 0;
+    if (0 < (int)uVar19) {
+      ptr = MemoryManager::MallocWrapper
+                      (g_pCurInstance->m_pMemoryManager,(longlong)(int)uVar19 * 0x28,tag);
+      uVar24 = uVar19;
     }
-    if (-1 < iVar19) {
-      lVar28 = 0;
-      lVar21 = (longlong)iVar19 + 1;
+    if (-1 < iVar18) {
+      lVar26 = 0;
+      lVar20 = (longlong)iVar18 + 1;
       do {
-        plVar15 = (longlong *)((longlong)&param_1->m_data->m_pPortal + lVar28);
-        if (uVar25 == uVar27) {
-          local_80 = (Portal *)*plVar15;
-          lStack_78 = plVar15[1];
-          uStack_70 = plVar15[2];
-          lStack_68 = plVar15[3];
-          lVar22 = plVar15[4];
-          if (uVar25 == 0) {
-            pPVar12 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,0x28,bVar26);
-            if (0 < (int)uVar27) {
-              uVar16 = (ulonglong)uVar27;
-              pPVar13 = pPVar12;
+        plVar14 = (longlong *)((longlong)&pathPoints->m_data->m_pPortal + lVar26);
+        if (uVar24 == uVar25) {
+          local_80 = (Portal *)*plVar14;
+          lStack_78 = plVar14[1];
+          uStack_70 = plVar14[2];
+          lStack_68 = plVar14[3];
+          lVar21 = plVar14[4];
+          if (uVar24 == 0) {
+            pPVar11 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,0x28,tag);
+            if (0 < (int)uVar25) {
+              uVar15 = (ulonglong)uVar25;
+              pPVar12 = pPVar11;
               do {
-                if (pPVar13 != (Path3DPoint *)0x0) {
-                  puVar1 = (undefined8 *)
-                           (((longlong)pPVar11 - (longlong)pPVar12) + (longlong)pPVar13);
+                if (pPVar12 != (Path3DPoint *)0x0) {
+                  puVar1 = (undefined8 *)(((longlong)ptr - (longlong)pPVar11) + (longlong)pPVar12);
                   uVar7 = puVar1[1];
                   uVar8 = puVar1[2];
                   uVar9 = puVar1[3];
-                  pPVar13->m_pPortal = (Portal *)*puVar1;
-                  (pPVar13->m_pos).m_x = (float)(int)uVar7;
-                  (pPVar13->m_pos).m_y = (float)(int)((ulonglong)uVar7 >> 0x20);
-                  *(undefined8 *)&(pPVar13->m_pos).m_z = uVar8;
-                  (pPVar13->m_origPos).m_x = (float)(int)uVar9;
-                  (pPVar13->m_origPos).m_y = (float)(int)((ulonglong)uVar9 >> 0x20);
-                  *(undefined8 *)&(pPVar13->m_origPos).m_z =
+                  pPVar12->m_pPortal = (Portal *)*puVar1;
+                  (pPVar12->m_pos).m_x = (float)(int)uVar7;
+                  (pPVar12->m_pos).m_y = (float)(int)((ulonglong)uVar7 >> 0x20);
+                  *(undefined8 *)&(pPVar12->m_pos).m_z = uVar8;
+                  (pPVar12->m_origPos).m_x = (float)(int)uVar9;
+                  (pPVar12->m_origPos).m_y = (float)(int)((ulonglong)uVar9 >> 0x20);
+                  *(undefined8 *)&(pPVar12->m_origPos).m_z =
                        *(undefined8 *)
-                        (((longlong)pPVar11 - (longlong)pPVar12) + 0x20 + (longlong)pPVar13);
+                        (((longlong)ptr - (longlong)pPVar11) + 0x20 + (longlong)pPVar12);
                 }
-                pPVar13 = pPVar13 + 1;
-                uVar16 = uVar16 - 1;
-              } while (uVar16 != 0);
+                pPVar12 = pPVar12 + 1;
+                uVar15 = uVar15 - 1;
+              } while (uVar15 != 0);
             }
-            if (pPVar11 != (Path3DPoint *)0x0) {
+            if (ptr != (Path3DPoint *)0x0) {
               pMVar4 = g_pCurInstance->m_pMemoryManager;
               if (pMVar4->m_debugFlags == 0) {
                 (**(code **)((longlong)*pMVar4->m_pCustomAllocator + 0x10))();
               }
               else {
-                MemoryManager::Free(pMVar4,pPVar11);
+                MemoryManager::Free(pMVar4,ptr);
               }
             }
-            uVar25 = 1;
+            uVar24 = 1;
           }
           else {
-            uVar25 = uVar25 * 2;
-            pPVar12 = MemoryManager::MallocWrapper
-                                (g_pCurInstance->m_pMemoryManager,(longlong)(int)uVar25 * 0x28,
-                                 bVar26);
-            if (0 < (int)uVar27) {
-              uVar16 = (ulonglong)uVar27;
-              pPVar13 = pPVar12;
+            uVar24 = uVar24 * 2;
+            pPVar11 = MemoryManager::MallocWrapper
+                                (g_pCurInstance->m_pMemoryManager,(longlong)(int)uVar24 * 0x28,tag);
+            if (0 < (int)uVar25) {
+              uVar15 = (ulonglong)uVar25;
+              pPVar12 = pPVar11;
               do {
-                if (pPVar13 != (Path3DPoint *)0x0) {
-                  puVar1 = (undefined8 *)
-                           (((longlong)pPVar11 - (longlong)pPVar12) + (longlong)pPVar13);
+                if (pPVar12 != (Path3DPoint *)0x0) {
+                  puVar1 = (undefined8 *)(((longlong)ptr - (longlong)pPVar11) + (longlong)pPVar12);
                   uVar7 = puVar1[1];
                   uVar8 = puVar1[2];
                   uVar9 = puVar1[3];
-                  pPVar13->m_pPortal = (Portal *)*puVar1;
-                  (pPVar13->m_pos).m_x = (float)(int)uVar7;
-                  (pPVar13->m_pos).m_y = (float)(int)((ulonglong)uVar7 >> 0x20);
-                  *(undefined8 *)&(pPVar13->m_pos).m_z = uVar8;
-                  (pPVar13->m_origPos).m_x = (float)(int)uVar9;
-                  (pPVar13->m_origPos).m_y = (float)(int)((ulonglong)uVar9 >> 0x20);
-                  *(undefined8 *)&(pPVar13->m_origPos).m_z =
+                  pPVar12->m_pPortal = (Portal *)*puVar1;
+                  (pPVar12->m_pos).m_x = (float)(int)uVar7;
+                  (pPVar12->m_pos).m_y = (float)(int)((ulonglong)uVar7 >> 0x20);
+                  *(undefined8 *)&(pPVar12->m_pos).m_z = uVar8;
+                  (pPVar12->m_origPos).m_x = (float)(int)uVar9;
+                  (pPVar12->m_origPos).m_y = (float)(int)((ulonglong)uVar9 >> 0x20);
+                  *(undefined8 *)&(pPVar12->m_origPos).m_z =
                        *(undefined8 *)
-                        (((longlong)pPVar11 - (longlong)pPVar12) + 0x20 + (longlong)pPVar13);
+                        (((longlong)ptr - (longlong)pPVar11) + 0x20 + (longlong)pPVar12);
                 }
-                pPVar13 = pPVar13 + 1;
-                uVar16 = uVar16 - 1;
-              } while (uVar16 != 0);
+                pPVar12 = pPVar12 + 1;
+                uVar15 = uVar15 - 1;
+              } while (uVar15 != 0);
             }
-            if (pPVar11 != (Path3DPoint *)0x0) {
+            if (ptr != (Path3DPoint *)0x0) {
               pMVar4 = g_pCurInstance->m_pMemoryManager;
               if (pMVar4->m_debugFlags == 0) {
                 (**(code **)((longlong)*pMVar4->m_pCustomAllocator + 0x10))();
               }
               else {
-                MemoryManager::Free(pMVar4,pPVar11);
+                MemoryManager::Free(pMVar4,ptr);
               }
             }
           }
-          pPVar11 = pPVar12;
-          pPVar12 = pPVar11 + (int)uVar27;
-          if (pPVar12 != (Path3DPoint *)0x0) {
-            pPVar12->m_pPortal = local_80;
-            (pPVar12->m_pos).m_x = (float)(undefined4)lStack_78;
-            (pPVar12->m_pos).m_y = (float)lStack_78._4_4_;
-            *(ulonglong *)&(pPVar12->m_pos).m_z = uStack_70;
-            (pPVar12->m_origPos).m_x = (float)(undefined4)lStack_68;
-            (pPVar12->m_origPos).m_y = (float)lStack_68._4_4_;
-            *(longlong *)&(pPVar12->m_origPos).m_z = lVar22;
+          ptr = pPVar11;
+          pPVar11 = ptr + (int)uVar25;
+          if (pPVar11 != (Path3DPoint *)0x0) {
+            pPVar11->m_pPortal = local_80;
+            (pPVar11->m_pos).m_x = (float)(undefined4)lStack_78;
+            (pPVar11->m_pos).m_y = (float)lStack_78._4_4_;
+            *(ulonglong *)&(pPVar11->m_pos).m_z = uStack_70;
+            (pPVar11->m_origPos).m_x = (float)(undefined4)lStack_68;
+            (pPVar11->m_origPos).m_y = (float)lStack_68._4_4_;
+            *(longlong *)&(pPVar11->m_origPos).m_z = lVar21;
           }
         }
         else {
-          pPVar12 = pPVar11 + (int)uVar27;
-          if (pPVar12 != (Path3DPoint *)0x0) {
-            lVar22 = plVar15[1];
-            lVar5 = plVar15[2];
-            lVar6 = plVar15[3];
-            pPVar12->m_pPortal = (Portal *)*plVar15;
-            (pPVar12->m_pos).m_x = (float)(int)lVar22;
-            (pPVar12->m_pos).m_y = (float)(int)((ulonglong)lVar22 >> 0x20);
-            *(longlong *)&(pPVar12->m_pos).m_z = lVar5;
-            (pPVar12->m_origPos).m_x = (float)(int)lVar6;
-            (pPVar12->m_origPos).m_y = (float)(int)((ulonglong)lVar6 >> 0x20);
-            *(longlong *)&(pPVar12->m_origPos).m_z = plVar15[4];
+          pPVar11 = ptr + (int)uVar25;
+          if (pPVar11 != (Path3DPoint *)0x0) {
+            lVar21 = plVar14[1];
+            lVar5 = plVar14[2];
+            lVar6 = plVar14[3];
+            pPVar11->m_pPortal = (Portal *)*plVar14;
+            (pPVar11->m_pos).m_x = (float)(int)lVar21;
+            (pPVar11->m_pos).m_y = (float)(int)((ulonglong)lVar21 >> 0x20);
+            *(longlong *)&(pPVar11->m_pos).m_z = lVar5;
+            (pPVar11->m_origPos).m_x = (float)(int)lVar6;
+            (pPVar11->m_origPos).m_y = (float)(int)((ulonglong)lVar6 >> 0x20);
+            *(longlong *)&(pPVar11->m_origPos).m_z = plVar14[4];
           }
         }
-        uVar27 = uVar27 + 1;
-        lVar28 = lVar28 + 0x28;
-        lVar21 = lVar21 + -1;
-      } while (lVar21 != 0);
+        uVar25 = uVar25 + 1;
+        lVar26 = lVar26 + 0x28;
+        lVar20 = lVar20 + -1;
+      } while (lVar20 != 0);
     }
-    lVar28 = (longlong)local_a8;
-    pPVar12 = param_1->m_data;
-    lVar21 = *(longlong *)((longlong)&(pPVar12->m_pos).m_x + local_40);
-    uVar3 = *(undefined4 *)((longlong)&(pPVar12->m_pos).m_z + local_40);
-    if (local_res20 <= lVar28) {
+    lVar26 = (longlong)local_a8;
+    pPVar11 = pathPoints->m_data;
+    lVar20 = *(longlong *)((longlong)&(pPVar11->m_pos).m_x + local_40);
+    uVar3 = *(undefined4 *)((longlong)&(pPVar11->m_pos).m_z + local_40);
+    if (local_res20 <= lVar26) {
       do {
-        local_80 = local_98.m_data[lVar28];
-        uStack_70 = (ulonglong)CONCAT14(local_58.m_data[lVar28] == PORTAL_DIR_FORWARD,uVar3);
+        local_80 = local_98.m_data[lVar26];
+        uStack_70 = (ulonglong)CONCAT14(local_58.m_data[lVar26] == PORTAL_DIR_FORWARD,uVar3);
         uStack_5c = uStack_5c & 0xffffff00;
-        lStack_78 = lVar21;
-        lStack_68 = lVar21;
+        lStack_78 = lVar20;
+        lStack_68 = lVar20;
         local_60 = uVar3;
-        if (uVar25 == uVar27) {
-          if (uVar25 == 0) {
-            pPVar13 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,0x28,bVar26);
-            if (0 < (int)uVar27) {
-              uVar16 = (ulonglong)uVar27;
-              pPVar12 = pPVar13;
+        if (uVar24 == uVar25) {
+          if (uVar24 == 0) {
+            pPVar12 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,0x28,tag);
+            if (0 < (int)uVar25) {
+              uVar15 = (ulonglong)uVar25;
+              pPVar11 = pPVar12;
               do {
-                if (pPVar12 != (Path3DPoint *)0x0) {
-                  puVar1 = (undefined8 *)
-                           (((longlong)pPVar11 - (longlong)pPVar13) + (longlong)pPVar12);
+                if (pPVar11 != (Path3DPoint *)0x0) {
+                  puVar1 = (undefined8 *)(((longlong)ptr - (longlong)pPVar12) + (longlong)pPVar11);
                   uVar7 = puVar1[1];
                   uVar8 = puVar1[2];
                   uVar9 = puVar1[3];
-                  pPVar12->m_pPortal = (Portal *)*puVar1;
-                  (pPVar12->m_pos).m_x = (float)(int)uVar7;
-                  (pPVar12->m_pos).m_y = (float)(int)((ulonglong)uVar7 >> 0x20);
-                  *(undefined8 *)&(pPVar12->m_pos).m_z = uVar8;
-                  (pPVar12->m_origPos).m_x = (float)(int)uVar9;
-                  (pPVar12->m_origPos).m_y = (float)(int)((ulonglong)uVar9 >> 0x20);
-                  *(undefined8 *)&(pPVar12->m_origPos).m_z =
+                  pPVar11->m_pPortal = (Portal *)*puVar1;
+                  (pPVar11->m_pos).m_x = (float)(int)uVar7;
+                  (pPVar11->m_pos).m_y = (float)(int)((ulonglong)uVar7 >> 0x20);
+                  *(undefined8 *)&(pPVar11->m_pos).m_z = uVar8;
+                  (pPVar11->m_origPos).m_x = (float)(int)uVar9;
+                  (pPVar11->m_origPos).m_y = (float)(int)((ulonglong)uVar9 >> 0x20);
+                  *(undefined8 *)&(pPVar11->m_origPos).m_z =
                        *(undefined8 *)
-                        (((longlong)pPVar11 - (longlong)pPVar13) + 0x20 + (longlong)pPVar12);
+                        (((longlong)ptr - (longlong)pPVar12) + 0x20 + (longlong)pPVar11);
                 }
-                pPVar12 = pPVar12 + 1;
-                uVar16 = uVar16 - 1;
-              } while (uVar16 != 0);
+                pPVar11 = pPVar11 + 1;
+                uVar15 = uVar15 - 1;
+              } while (uVar15 != 0);
             }
-            if (pPVar11 != (Path3DPoint *)0x0) {
+            if (ptr != (Path3DPoint *)0x0) {
               pMVar4 = g_pCurInstance->m_pMemoryManager;
               if (pMVar4->m_debugFlags == 0) {
                 (**(code **)((longlong)*pMVar4->m_pCustomAllocator + 0x10))();
               }
               else {
-                MemoryManager::Free(pMVar4,pPVar11);
+                MemoryManager::Free(pMVar4,ptr);
               }
             }
-            uVar25 = 1;
+            uVar24 = 1;
           }
           else {
-            uVar25 = uVar25 * 2;
-            pPVar13 = MemoryManager::MallocWrapper
-                                (g_pCurInstance->m_pMemoryManager,(longlong)(int)uVar25 * 0x28,
-                                 bVar26);
-            if (0 < (int)uVar27) {
-              uVar16 = (ulonglong)uVar27;
-              pPVar12 = pPVar13;
-              do {
-                if (pPVar12 != (Path3DPoint *)0x0) {
-                  puVar1 = (undefined8 *)
-                           (((longlong)pPVar11 - (longlong)pPVar13) + (longlong)pPVar12);
-                  uVar7 = puVar1[1];
-                  uVar8 = puVar1[2];
-                  uVar9 = puVar1[3];
-                  pPVar12->m_pPortal = (Portal *)*puVar1;
-                  (pPVar12->m_pos).m_x = (float)(int)uVar7;
-                  (pPVar12->m_pos).m_y = (float)(int)((ulonglong)uVar7 >> 0x20);
-                  *(undefined8 *)&(pPVar12->m_pos).m_z = uVar8;
-                  (pPVar12->m_origPos).m_x = (float)(int)uVar9;
-                  (pPVar12->m_origPos).m_y = (float)(int)((ulonglong)uVar9 >> 0x20);
-                  *(undefined8 *)&(pPVar12->m_origPos).m_z =
-                       *(undefined8 *)
-                        (((longlong)pPVar11 - (longlong)pPVar13) + 0x20 + (longlong)pPVar12);
-                }
-                pPVar12 = pPVar12 + 1;
-                uVar16 = uVar16 - 1;
-              } while (uVar16 != 0);
-            }
-            if (pPVar11 != (Path3DPoint *)0x0) {
-              pMVar4 = g_pCurInstance->m_pMemoryManager;
-              if (pMVar4->m_debugFlags == 0) {
-                (**(code **)((longlong)*pMVar4->m_pCustomAllocator + 0x10))();
-              }
-              else {
-                MemoryManager::Free(pMVar4,pPVar11);
-              }
-            }
-          }
-          pPVar12 = pPVar13 + (int)uVar27;
-          pPVar11 = pPVar13;
-        }
-        else {
-          pPVar12 = pPVar11 + (int)uVar27;
-        }
-        if (pPVar12 != (Path3DPoint *)0x0) {
-          pPVar12->m_pPortal = local_80;
-          (pPVar12->m_pos).m_x = (float)(int)lStack_78;
-          (pPVar12->m_pos).m_y = (float)(int)((ulonglong)lStack_78 >> 0x20);
-          *(ulonglong *)&(pPVar12->m_pos).m_z = uStack_70;
-          (pPVar12->m_origPos).m_x = (float)(int)lStack_68;
-          (pPVar12->m_origPos).m_y = (float)(int)((ulonglong)lStack_68 >> 0x20);
-          *(ulonglong *)&(pPVar12->m_origPos).m_z = CONCAT44(uStack_5c,local_60);
-        }
-        uVar27 = uVar27 + 1;
-        lVar28 = lVar28 + -1;
-      } while (local_res20 <= lVar28);
-      pPVar12 = param_1->m_data;
-    }
-    if ((local_res10 != -1) && (local_res10 < param_1->m_size)) {
-      lVar21 = (longlong)local_res10 * 0x28;
-      do {
-        plVar15 = (longlong *)((longlong)&param_1->m_data->m_pPortal + lVar21);
-        if (uVar25 == uVar27) {
-          local_80 = (Portal *)*plVar15;
-          lStack_78 = plVar15[1];
-          uStack_70 = plVar15[2];
-          lStack_68 = plVar15[3];
-          lVar28 = plVar15[4];
-          if (uVar25 == 0) {
-            pPVar12 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,0x28,bVar26);
-            if (0 < (int)uVar27) {
-              uVar16 = (ulonglong)uVar27;
-              pPVar13 = pPVar12;
-              do {
-                if (pPVar13 != (Path3DPoint *)0x0) {
-                  puVar1 = (undefined8 *)
-                           (((longlong)pPVar11 - (longlong)pPVar12) + (longlong)pPVar13);
-                  uVar7 = puVar1[1];
-                  uVar8 = puVar1[2];
-                  uVar9 = puVar1[3];
-                  pPVar13->m_pPortal = (Portal *)*puVar1;
-                  (pPVar13->m_pos).m_x = (float)(int)uVar7;
-                  (pPVar13->m_pos).m_y = (float)(int)((ulonglong)uVar7 >> 0x20);
-                  *(undefined8 *)&(pPVar13->m_pos).m_z = uVar8;
-                  (pPVar13->m_origPos).m_x = (float)(int)uVar9;
-                  (pPVar13->m_origPos).m_y = (float)(int)((ulonglong)uVar9 >> 0x20);
-                  *(undefined8 *)&(pPVar13->m_origPos).m_z =
-                       *(undefined8 *)
-                        (((longlong)pPVar11 - (longlong)pPVar12) + 0x20 + (longlong)pPVar13);
-                }
-                pPVar13 = pPVar13 + 1;
-                uVar16 = uVar16 - 1;
-              } while (uVar16 != 0);
-            }
-            if (pPVar11 != (Path3DPoint *)0x0) {
-              pMVar4 = g_pCurInstance->m_pMemoryManager;
-              if (pMVar4->m_debugFlags == 0) {
-                (**(code **)((longlong)*pMVar4->m_pCustomAllocator + 0x10))();
-              }
-              else {
-                MemoryManager::Free(pMVar4,pPVar11);
-              }
-            }
-            uVar25 = 1;
-          }
-          else {
-            uVar25 = uVar25 * 2;
+            uVar24 = uVar24 * 2;
             pPVar12 = MemoryManager::MallocWrapper
-                                (g_pCurInstance->m_pMemoryManager,(longlong)(int)uVar25 * 0x28,
-                                 bVar26);
-            if (0 < (int)uVar27) {
-              uVar16 = (ulonglong)uVar27;
-              pPVar13 = pPVar12;
+                                (g_pCurInstance->m_pMemoryManager,(longlong)(int)uVar24 * 0x28,tag);
+            if (0 < (int)uVar25) {
+              uVar15 = (ulonglong)uVar25;
+              pPVar11 = pPVar12;
               do {
-                if (pPVar13 != (Path3DPoint *)0x0) {
-                  puVar1 = (undefined8 *)
-                           (((longlong)pPVar11 - (longlong)pPVar12) + (longlong)pPVar13);
+                if (pPVar11 != (Path3DPoint *)0x0) {
+                  puVar1 = (undefined8 *)(((longlong)ptr - (longlong)pPVar12) + (longlong)pPVar11);
                   uVar7 = puVar1[1];
                   uVar8 = puVar1[2];
                   uVar9 = puVar1[3];
-                  pPVar13->m_pPortal = (Portal *)*puVar1;
-                  (pPVar13->m_pos).m_x = (float)(int)uVar7;
-                  (pPVar13->m_pos).m_y = (float)(int)((ulonglong)uVar7 >> 0x20);
-                  *(undefined8 *)&(pPVar13->m_pos).m_z = uVar8;
-                  (pPVar13->m_origPos).m_x = (float)(int)uVar9;
-                  (pPVar13->m_origPos).m_y = (float)(int)((ulonglong)uVar9 >> 0x20);
-                  *(undefined8 *)&(pPVar13->m_origPos).m_z =
+                  pPVar11->m_pPortal = (Portal *)*puVar1;
+                  (pPVar11->m_pos).m_x = (float)(int)uVar7;
+                  (pPVar11->m_pos).m_y = (float)(int)((ulonglong)uVar7 >> 0x20);
+                  *(undefined8 *)&(pPVar11->m_pos).m_z = uVar8;
+                  (pPVar11->m_origPos).m_x = (float)(int)uVar9;
+                  (pPVar11->m_origPos).m_y = (float)(int)((ulonglong)uVar9 >> 0x20);
+                  *(undefined8 *)&(pPVar11->m_origPos).m_z =
                        *(undefined8 *)
-                        (((longlong)pPVar11 - (longlong)pPVar12) + 0x20 + (longlong)pPVar13);
+                        (((longlong)ptr - (longlong)pPVar12) + 0x20 + (longlong)pPVar11);
                 }
-                pPVar13 = pPVar13 + 1;
-                uVar16 = uVar16 - 1;
-              } while (uVar16 != 0);
+                pPVar11 = pPVar11 + 1;
+                uVar15 = uVar15 - 1;
+              } while (uVar15 != 0);
             }
-            if (pPVar11 != (Path3DPoint *)0x0) {
+            if (ptr != (Path3DPoint *)0x0) {
               pMVar4 = g_pCurInstance->m_pMemoryManager;
               if (pMVar4->m_debugFlags == 0) {
                 (**(code **)((longlong)*pMVar4->m_pCustomAllocator + 0x10))();
               }
               else {
-                MemoryManager::Free(pMVar4,pPVar11);
+                MemoryManager::Free(pMVar4,ptr);
               }
             }
           }
-          pPVar11 = pPVar12;
-          pPVar12 = pPVar11 + (int)uVar27;
-          if (pPVar12 != (Path3DPoint *)0x0) {
-            pPVar12->m_pPortal = local_80;
-            (pPVar12->m_pos).m_x = (float)(undefined4)lStack_78;
-            (pPVar12->m_pos).m_y = (float)lStack_78._4_4_;
-            *(ulonglong *)&(pPVar12->m_pos).m_z = uStack_70;
-            (pPVar12->m_origPos).m_x = (float)(undefined4)lStack_68;
-            (pPVar12->m_origPos).m_y = (float)lStack_68._4_4_;
-            *(longlong *)&(pPVar12->m_origPos).m_z = lVar28;
+          pPVar11 = pPVar12 + (int)uVar25;
+          ptr = pPVar12;
+        }
+        else {
+          pPVar11 = ptr + (int)uVar25;
+        }
+        if (pPVar11 != (Path3DPoint *)0x0) {
+          pPVar11->m_pPortal = local_80;
+          (pPVar11->m_pos).m_x = (float)(int)lStack_78;
+          (pPVar11->m_pos).m_y = (float)(int)((ulonglong)lStack_78 >> 0x20);
+          *(ulonglong *)&(pPVar11->m_pos).m_z = uStack_70;
+          (pPVar11->m_origPos).m_x = (float)(int)lStack_68;
+          (pPVar11->m_origPos).m_y = (float)(int)((ulonglong)lStack_68 >> 0x20);
+          *(ulonglong *)&(pPVar11->m_origPos).m_z = CONCAT44(uStack_5c,local_60);
+        }
+        uVar25 = uVar25 + 1;
+        lVar26 = lVar26 + -1;
+      } while (local_res20 <= lVar26);
+      pPVar11 = pathPoints->m_data;
+    }
+    if ((local_res10 != -1) && (local_res10 < pathPoints->m_size)) {
+      lVar20 = (longlong)local_res10 * 0x28;
+      do {
+        plVar14 = (longlong *)((longlong)&pathPoints->m_data->m_pPortal + lVar20);
+        if (uVar24 == uVar25) {
+          local_80 = (Portal *)*plVar14;
+          lStack_78 = plVar14[1];
+          uStack_70 = plVar14[2];
+          lStack_68 = plVar14[3];
+          lVar26 = plVar14[4];
+          if (uVar24 == 0) {
+            pPVar11 = MemoryManager::MallocWrapper(g_pCurInstance->m_pMemoryManager,0x28,tag);
+            if (0 < (int)uVar25) {
+              uVar15 = (ulonglong)uVar25;
+              pPVar12 = pPVar11;
+              do {
+                if (pPVar12 != (Path3DPoint *)0x0) {
+                  puVar1 = (undefined8 *)(((longlong)ptr - (longlong)pPVar11) + (longlong)pPVar12);
+                  uVar7 = puVar1[1];
+                  uVar8 = puVar1[2];
+                  uVar9 = puVar1[3];
+                  pPVar12->m_pPortal = (Portal *)*puVar1;
+                  (pPVar12->m_pos).m_x = (float)(int)uVar7;
+                  (pPVar12->m_pos).m_y = (float)(int)((ulonglong)uVar7 >> 0x20);
+                  *(undefined8 *)&(pPVar12->m_pos).m_z = uVar8;
+                  (pPVar12->m_origPos).m_x = (float)(int)uVar9;
+                  (pPVar12->m_origPos).m_y = (float)(int)((ulonglong)uVar9 >> 0x20);
+                  *(undefined8 *)&(pPVar12->m_origPos).m_z =
+                       *(undefined8 *)
+                        (((longlong)ptr - (longlong)pPVar11) + 0x20 + (longlong)pPVar12);
+                }
+                pPVar12 = pPVar12 + 1;
+                uVar15 = uVar15 - 1;
+              } while (uVar15 != 0);
+            }
+            if (ptr != (Path3DPoint *)0x0) {
+              pMVar4 = g_pCurInstance->m_pMemoryManager;
+              if (pMVar4->m_debugFlags == 0) {
+                (**(code **)((longlong)*pMVar4->m_pCustomAllocator + 0x10))();
+              }
+              else {
+                MemoryManager::Free(pMVar4,ptr);
+              }
+            }
+            uVar24 = 1;
+          }
+          else {
+            uVar24 = uVar24 * 2;
+            pPVar11 = MemoryManager::MallocWrapper
+                                (g_pCurInstance->m_pMemoryManager,(longlong)(int)uVar24 * 0x28,tag);
+            if (0 < (int)uVar25) {
+              uVar15 = (ulonglong)uVar25;
+              pPVar12 = pPVar11;
+              do {
+                if (pPVar12 != (Path3DPoint *)0x0) {
+                  puVar1 = (undefined8 *)(((longlong)ptr - (longlong)pPVar11) + (longlong)pPVar12);
+                  uVar7 = puVar1[1];
+                  uVar8 = puVar1[2];
+                  uVar9 = puVar1[3];
+                  pPVar12->m_pPortal = (Portal *)*puVar1;
+                  (pPVar12->m_pos).m_x = (float)(int)uVar7;
+                  (pPVar12->m_pos).m_y = (float)(int)((ulonglong)uVar7 >> 0x20);
+                  *(undefined8 *)&(pPVar12->m_pos).m_z = uVar8;
+                  (pPVar12->m_origPos).m_x = (float)(int)uVar9;
+                  (pPVar12->m_origPos).m_y = (float)(int)((ulonglong)uVar9 >> 0x20);
+                  *(undefined8 *)&(pPVar12->m_origPos).m_z =
+                       *(undefined8 *)
+                        (((longlong)ptr - (longlong)pPVar11) + 0x20 + (longlong)pPVar12);
+                }
+                pPVar12 = pPVar12 + 1;
+                uVar15 = uVar15 - 1;
+              } while (uVar15 != 0);
+            }
+            if (ptr != (Path3DPoint *)0x0) {
+              pMVar4 = g_pCurInstance->m_pMemoryManager;
+              if (pMVar4->m_debugFlags == 0) {
+                (**(code **)((longlong)*pMVar4->m_pCustomAllocator + 0x10))();
+              }
+              else {
+                MemoryManager::Free(pMVar4,ptr);
+              }
+            }
+          }
+          ptr = pPVar11;
+          pPVar11 = ptr + (int)uVar25;
+          if (pPVar11 != (Path3DPoint *)0x0) {
+            pPVar11->m_pPortal = local_80;
+            (pPVar11->m_pos).m_x = (float)(undefined4)lStack_78;
+            (pPVar11->m_pos).m_y = (float)lStack_78._4_4_;
+            *(ulonglong *)&(pPVar11->m_pos).m_z = uStack_70;
+            (pPVar11->m_origPos).m_x = (float)(undefined4)lStack_68;
+            (pPVar11->m_origPos).m_y = (float)lStack_68._4_4_;
+            *(longlong *)&(pPVar11->m_origPos).m_z = lVar26;
           }
         }
         else {
-          pPVar12 = pPVar11 + (int)uVar27;
-          if (pPVar12 != (Path3DPoint *)0x0) {
-            lVar28 = plVar15[1];
-            lVar22 = plVar15[2];
-            lVar5 = plVar15[3];
-            pPVar12->m_pPortal = (Portal *)*plVar15;
-            (pPVar12->m_pos).m_x = (float)(int)lVar28;
-            (pPVar12->m_pos).m_y = (float)(int)((ulonglong)lVar28 >> 0x20);
-            *(longlong *)&(pPVar12->m_pos).m_z = lVar22;
-            (pPVar12->m_origPos).m_x = (float)(int)lVar5;
-            (pPVar12->m_origPos).m_y = (float)(int)((ulonglong)lVar5 >> 0x20);
-            *(longlong *)&(pPVar12->m_origPos).m_z = plVar15[4];
+          pPVar11 = ptr + (int)uVar25;
+          if (pPVar11 != (Path3DPoint *)0x0) {
+            lVar26 = plVar14[1];
+            lVar21 = plVar14[2];
+            lVar5 = plVar14[3];
+            pPVar11->m_pPortal = (Portal *)*plVar14;
+            (pPVar11->m_pos).m_x = (float)(int)lVar26;
+            (pPVar11->m_pos).m_y = (float)(int)((ulonglong)lVar26 >> 0x20);
+            *(longlong *)&(pPVar11->m_pos).m_z = lVar21;
+            (pPVar11->m_origPos).m_x = (float)(int)lVar5;
+            (pPVar11->m_origPos).m_y = (float)(int)((ulonglong)lVar5 >> 0x20);
+            *(longlong *)&(pPVar11->m_origPos).m_z = plVar14[4];
           }
         }
-        uVar27 = uVar27 + 1;
+        uVar25 = uVar25 + 1;
         local_res10 = local_res10 + 1;
-        lVar21 = lVar21 + 0x28;
-      } while (local_res10 < param_1->m_size);
-      pPVar12 = param_1->m_data;
+        lVar20 = lVar20 + 0x28;
+      } while (local_res10 < pathPoints->m_size);
+      pPVar11 = pathPoints->m_data;
     }
-    param_1->m_data = pPVar11;
-    bVar17 = true;
-    param_1->m_size = uVar27;
-    param_1->m_cap = uVar25;
-    if (pPVar12 != (Path3DPoint *)0x0) {
+    pathPoints->m_data = ptr;
+    bVar16 = true;
+    pathPoints->m_size = uVar25;
+    pathPoints->m_cap = uVar24;
+    if (pPVar11 != (Path3DPoint *)0x0) {
       pMVar4 = g_pCurInstance->m_pMemoryManager;
       if (pMVar4->m_debugFlags == 0) {
         (**(code **)((longlong)*pMVar4->m_pCustomAllocator + 0x10))();
       }
       else {
-        MemoryManager::Free(pMVar4,pPVar12);
+        MemoryManager::Free(pMVar4,pPVar11);
       }
     }
   }
@@ -3540,7 +3536,7 @@ bfx::SwitchPathToGoAroundOppositeSideOfInteriorEdge
       MemoryManager::Free(pMVar4,local_98.m_data);
     }
   }
-  return bVar17;
+  return bVar16;
 }
 
 
@@ -3548,23 +3544,23 @@ bfx::SwitchPathToGoAroundOppositeSideOfInteriorEdge
 
 bool __thiscall
 bfx::Path3D::RefineWithFunnelCheckingForShortcuts
-          (Path3D *this,Vec3 *param_1,int param_2,ShortcutInfo3D *param_3)
+          (Path3D *this,Vec3 *lookPos,int lookPortalIdx,ShortcutInfo3D *pShortcutInfo)
 
 {
   int iVar1;
   Portal *this_00;
   Path3DPoint *pPVar2;
-  int iVar3;
-  bool bVar4;
-  longlong lVar5;
-  Vec3 *pVVar6;
+  int startPathIndex;
+  bool bVar3;
+  longlong lVar4;
+  Vec3 *pVVar5;
+  longlong lVar6;
   longlong lVar7;
-  longlong lVar8;
+  uint uVar8;
   uint uVar9;
-  uint uVar10;
-  longlong lVar11;
+  longlong lVar10;
+  float fVar11;
   float fVar12;
-  float fVar13;
   int local_res8 [2];
   uint local_res18 [2];
   ShortcutInfo3D *local_res20;
@@ -3575,27 +3571,27 @@ bfx::Path3D::RefineWithFunnelCheckingForShortcuts
   FunnelScratchpad local_c8;
   LineSeg local_78 [2];
   
-  local_res18[0] = param_2;
-  local_res20 = param_3;
+  local_res18[0] = lookPortalIdx;
+  local_res20 = pShortcutInfo;
   SkipPastInitialPortalsVeryCloseToStartPos
-            (this,param_1,
-             SQRT(param_1->m_x * param_1->m_x + param_1->m_y * param_1->m_y +
-                  param_1->m_z * param_1->m_z) * 5.96e-06,(int *)local_res18);
-  uVar10 = local_res18[0];
+            (this,lookPos,
+             SQRT(lookPos->m_x * lookPos->m_x + lookPos->m_y * lookPos->m_y +
+                  lookPos->m_z * lookPos->m_z) * 5.96e-06,(int *)local_res18);
+  uVar9 = local_res18[0];
   if (local_res18[0] == (this->m_portalPoints).m_size) {
     return false;
   }
   FunnelScratchpad::FunnelScratchpad(&local_c8);
-  local_f8.m_x = param_1->m_x;
-  local_f8.m_y = param_1->m_y;
-  local_f8.m_z = param_1->m_z;
-  fVar13 = 3.5521603e-11;
+  local_f8.m_x = lookPos->m_x;
+  local_f8.m_y = lookPos->m_y;
+  local_f8.m_z = lookPos->m_z;
+  fVar12 = 3.5521603e-11;
 LAB_142abe260:
   local_res18[0] = 0xffffffff;
-  CalcNextCorner3D(this,&local_108,&local_f8,uVar10,local_res8,(int *)local_res18,&local_c8);
-  uVar9 = local_res18[0];
-  iVar3 = local_res8[0];
-  if (((param_3 != (ShortcutInfo3D *)0x0) && (param_3->m_checkforShortcuts != false)) &&
+  CalcNextCorner3D(this,&local_108,&local_f8,uVar9,local_res8,(int *)local_res18,&local_c8);
+  uVar8 = local_res18[0];
+  startPathIndex = local_res8[0];
+  if (((pShortcutInfo != (ShortcutInfo3D *)0x0) && (pShortcutInfo->m_checkforShortcuts != false)) &&
      (local_res18[0] != 0xffffffff)) {
     if (local_res8[0] == -1) {
 LAB_142abe2f9:
@@ -3603,121 +3599,122 @@ LAB_142abe2f9:
       goto LAB_142abe306;
     }
     this_00 = (this->m_portalPoints).m_data[local_res8[0]].m_pPortal;
-    bVar4 = Portal::IsInterior(this_00,local_res18[0]);
-    if (!bVar4) goto LAB_142abe2f3;
-    Portal::GetEdge(this_00,uVar9,local_78);
-    bVar4 = SwitchPathToGoAroundOppositeSideOfInteriorEdge(&this->m_portalPoints,iVar3,uVar9);
-    if (bVar4) {
-      bVar4 = true;
+    bVar3 = Portal::IsInterior(this_00,local_res18[0]);
+    if (!bVar3) goto LAB_142abe2f3;
+    Portal::GetEdge(this_00,uVar8,local_78);
+    bVar3 = SwitchPathToGoAroundOppositeSideOfInteriorEdge
+                      (&this->m_portalPoints,startPathIndex,uVar8);
+    if (bVar3) {
+      bVar3 = true;
       goto LAB_142abe5d4;
     }
   }
 LAB_142abe2f3:
-  iVar1 = iVar3;
-  if (iVar3 == -1) goto LAB_142abe2f9;
+  iVar1 = startPathIndex;
+  if (startPathIndex == -1) goto LAB_142abe2f9;
 LAB_142abe306:
-  lVar5 = (longlong)(int)uVar10;
-  if (lVar5 <= iVar1 + -1) {
-    lVar11 = ((iVar1 + -1) - lVar5) + 1;
-    lVar5 = lVar5 * 0x28;
+  lVar4 = (longlong)(int)uVar9;
+  if (lVar4 <= iVar1 + -1) {
+    lVar10 = ((iVar1 + -1) - lVar4) + 1;
+    lVar4 = lVar4 * 0x28;
     do {
       pPVar2 = (this->m_portalPoints).m_data;
-      pVVar6 = Portal::CollideLineSegTraversingPortalWithPortal
-                         (*(Portal **)((longlong)&pPVar2->m_pPortal + lVar5),&local_d8,&local_f8,
+      pVVar5 = Portal::CollideLineSegTraversingPortalWithPortal
+                         (*(Portal **)((longlong)&pPVar2->m_pPortal + lVar4),&local_d8,&local_f8,
                           &local_108);
-      *(float *)((longlong)&(pPVar2->m_pos).m_x + lVar5) = pVVar6->m_x;
-      *(float *)((longlong)&(pPVar2->m_pos).m_y + lVar5) = pVVar6->m_y;
-      *(float *)((longlong)&(pPVar2->m_pos).m_z + lVar5) = pVVar6->m_z;
-      (&pPVar2->m_posIsOnPortalPerimeter)[lVar5] = false;
-      lVar11 = lVar11 + -1;
-      lVar5 = lVar5 + 0x28;
-    } while (lVar11 != 0);
+      *(float *)((longlong)&(pPVar2->m_pos).m_x + lVar4) = pVVar5->m_x;
+      *(float *)((longlong)&(pPVar2->m_pos).m_y + lVar4) = pVVar5->m_y;
+      *(float *)((longlong)&(pPVar2->m_pos).m_z + lVar4) = pVVar5->m_z;
+      (&pPVar2->m_posIsOnPortalPerimeter)[lVar4] = false;
+      lVar10 = lVar10 + -1;
+      lVar4 = lVar4 + 0x28;
+    } while (lVar10 != 0);
   }
-  uVar10 = (this->m_portalPoints).m_size;
-  uVar9 = iVar3 + 1;
-  fVar12 = (local_108.m_x * local_108.m_x + local_108.m_y * local_108.m_y +
-           local_108.m_z * local_108.m_z) * fVar13;
-  if ((int)uVar9 < (int)uVar10) {
-    lVar5 = (longlong)(int)uVar9 * 0x28;
+  uVar9 = (this->m_portalPoints).m_size;
+  uVar8 = startPathIndex + 1;
+  fVar11 = (local_108.m_x * local_108.m_x + local_108.m_y * local_108.m_y +
+           local_108.m_z * local_108.m_z) * fVar12;
+  if ((int)uVar8 < (int)uVar9) {
+    lVar4 = (longlong)(int)uVar8 * 0x28;
     do {
       GetClosestPosInPortal
                 (&local_e8,
-                 *(Portal **)((longlong)&((this->m_portalPoints).m_data)->m_pPortal + lVar5),
+                 *(Portal **)((longlong)&((this->m_portalPoints).m_data)->m_pPortal + lVar4),
                  &local_108);
-      uVar10 = uVar9;
-      if (fVar12 < (local_e8.m_y - local_108.m_y) * (local_e8.m_y - local_108.m_y) +
+      uVar9 = uVar8;
+      if (fVar11 < (local_e8.m_y - local_108.m_y) * (local_e8.m_y - local_108.m_y) +
                    (local_e8.m_x - local_108.m_x) * (local_e8.m_x - local_108.m_x) +
                    (local_e8.m_z - local_108.m_z) * (local_e8.m_z - local_108.m_z)) break;
-      uVar10 = (this->m_portalPoints).m_size;
-      uVar9 = uVar9 + 1;
-      lVar5 = lVar5 + 0x28;
-    } while ((int)uVar9 < (int)uVar10);
+      uVar9 = (this->m_portalPoints).m_size;
+      uVar8 = uVar8 + 1;
+      lVar4 = lVar4 + 0x28;
+    } while ((int)uVar8 < (int)uVar9);
   }
-  local_res8[0] = uVar10 - 1;
-  lVar11 = (longlong)local_res8[0];
-  lVar5 = (longlong)iVar1;
-  if (lVar5 <= lVar11) {
-    if (3 < (lVar11 - lVar5) + 1) {
-      lVar7 = lVar5 * 0x28;
-      lVar8 = ((lVar11 - lVar5) - 3U >> 2) + 1;
-      lVar5 = lVar5 + lVar8 * 4;
+  local_res8[0] = uVar9 - 1;
+  lVar10 = (longlong)local_res8[0];
+  lVar4 = (longlong)iVar1;
+  if (lVar4 <= lVar10) {
+    if (3 < (lVar10 - lVar4) + 1) {
+      lVar6 = lVar4 * 0x28;
+      lVar7 = ((lVar10 - lVar4) - 3U >> 2) + 1;
+      lVar4 = lVar4 + lVar7 * 4;
       do {
         pPVar2 = (this->m_portalPoints).m_data;
-        *(float *)((longlong)&(pPVar2->m_pos).m_x + lVar7) = local_108.m_x;
-        *(float *)((longlong)&(pPVar2->m_pos).m_y + lVar7) = local_108.m_y;
-        *(float *)((longlong)&(pPVar2->m_pos).m_z + lVar7) = local_108.m_z;
-        (&pPVar2->m_posIsOnPortalPerimeter)[lVar7] = true;
+        *(float *)((longlong)&(pPVar2->m_pos).m_x + lVar6) = local_108.m_x;
+        *(float *)((longlong)&(pPVar2->m_pos).m_y + lVar6) = local_108.m_y;
+        *(float *)((longlong)&(pPVar2->m_pos).m_z + lVar6) = local_108.m_z;
+        (&pPVar2->m_posIsOnPortalPerimeter)[lVar6] = true;
         pPVar2 = (this->m_portalPoints).m_data;
-        *(float *)((longlong)&pPVar2[1].m_pos.m_x + lVar7) = local_108.m_x;
-        *(float *)((longlong)&pPVar2[1].m_pos.m_y + lVar7) = local_108.m_y;
-        *(float *)((longlong)&pPVar2[1].m_pos.m_z + lVar7) = local_108.m_z;
-        (&pPVar2[1].m_posIsOnPortalPerimeter)[lVar7] = true;
+        *(float *)((longlong)&pPVar2[1].m_pos.m_x + lVar6) = local_108.m_x;
+        *(float *)((longlong)&pPVar2[1].m_pos.m_y + lVar6) = local_108.m_y;
+        *(float *)((longlong)&pPVar2[1].m_pos.m_z + lVar6) = local_108.m_z;
+        (&pPVar2[1].m_posIsOnPortalPerimeter)[lVar6] = true;
         pPVar2 = (this->m_portalPoints).m_data;
-        *(float *)((longlong)&pPVar2[2].m_pos.m_x + lVar7) = local_108.m_x;
-        *(float *)((longlong)&pPVar2[2].m_pos.m_y + lVar7) = local_108.m_y;
-        *(float *)((longlong)&pPVar2[2].m_pos.m_z + lVar7) = local_108.m_z;
-        (&pPVar2[2].m_posIsOnPortalPerimeter)[lVar7] = true;
+        *(float *)((longlong)&pPVar2[2].m_pos.m_x + lVar6) = local_108.m_x;
+        *(float *)((longlong)&pPVar2[2].m_pos.m_y + lVar6) = local_108.m_y;
+        *(float *)((longlong)&pPVar2[2].m_pos.m_z + lVar6) = local_108.m_z;
+        (&pPVar2[2].m_posIsOnPortalPerimeter)[lVar6] = true;
         pPVar2 = (this->m_portalPoints).m_data;
-        *(float *)((longlong)&pPVar2[3].m_pos.m_x + lVar7) = local_108.m_x;
-        *(float *)((longlong)&pPVar2[3].m_pos.m_y + lVar7) = local_108.m_y;
-        *(float *)((longlong)&pPVar2[3].m_pos.m_z + lVar7) = local_108.m_z;
-        (&pPVar2[3].m_posIsOnPortalPerimeter)[lVar7] = true;
-        lVar8 = lVar8 + -1;
-        lVar7 = lVar7 + 0xa0;
-      } while (lVar8 != 0);
-    }
-    if (lVar5 <= lVar11) {
-      lVar7 = (lVar11 - lVar5) + 1;
-      lVar5 = lVar5 * 0x28;
-      do {
-        pPVar2 = (this->m_portalPoints).m_data;
-        *(float *)((longlong)&(pPVar2->m_pos).m_x + lVar5) = local_108.m_x;
-        *(float *)((longlong)&(pPVar2->m_pos).m_y + lVar5) = local_108.m_y;
-        *(float *)((longlong)&(pPVar2->m_pos).m_z + lVar5) = local_108.m_z;
-        (&pPVar2->m_posIsOnPortalPerimeter)[lVar5] = true;
+        *(float *)((longlong)&pPVar2[3].m_pos.m_x + lVar6) = local_108.m_x;
+        *(float *)((longlong)&pPVar2[3].m_pos.m_y + lVar6) = local_108.m_y;
+        *(float *)((longlong)&pPVar2[3].m_pos.m_z + lVar6) = local_108.m_z;
+        (&pPVar2[3].m_posIsOnPortalPerimeter)[lVar6] = true;
         lVar7 = lVar7 + -1;
-        lVar5 = lVar5 + 0x28;
+        lVar6 = lVar6 + 0xa0;
       } while (lVar7 != 0);
+    }
+    if (lVar4 <= lVar10) {
+      lVar6 = (lVar10 - lVar4) + 1;
+      lVar4 = lVar4 * 0x28;
+      do {
+        pPVar2 = (this->m_portalPoints).m_data;
+        *(float *)((longlong)&(pPVar2->m_pos).m_x + lVar4) = local_108.m_x;
+        *(float *)((longlong)&(pPVar2->m_pos).m_y + lVar4) = local_108.m_y;
+        *(float *)((longlong)&(pPVar2->m_pos).m_z + lVar4) = local_108.m_z;
+        (&pPVar2->m_posIsOnPortalPerimeter)[lVar4] = true;
+        lVar6 = lVar6 + -1;
+        lVar4 = lVar4 + 0x28;
+      } while (lVar6 != 0);
     }
   }
   if (local_res8[0] == -1) goto LAB_142abe5d2;
   pPVar2 = (this->m_portalPoints).m_data;
-  pPVar2[lVar11].m_pos.m_x = local_108.m_x;
-  pPVar2[lVar11].m_pos.m_y = local_108.m_y;
-  pPVar2[lVar11].m_pos.m_z = local_108.m_z;
-  pPVar2[lVar11].m_posIsOnPortalPerimeter = true;
+  pPVar2[lVar10].m_pos.m_x = local_108.m_x;
+  pPVar2[lVar10].m_pos.m_y = local_108.m_y;
+  pPVar2[lVar10].m_pos.m_z = local_108.m_z;
+  pPVar2[lVar10].m_posIsOnPortalPerimeter = true;
   local_f8.m_z = local_108.m_z;
   local_f8.m_y = local_108.m_y;
   local_f8.m_x = local_108.m_x;
-  param_3 = local_res20;
-  if ((this->m_portalPoints).m_size <= (int)uVar10) {
+  pShortcutInfo = local_res20;
+  if ((this->m_portalPoints).m_size <= (int)uVar9) {
 LAB_142abe5d2:
-    bVar4 = false;
+    bVar3 = false;
 LAB_142abe5d4:
     Array<bfx::WindowEdge>::~Array<bfx::WindowEdge>(&local_c8.m_clippingOut);
     Array<bfx::WindowEdge>::~Array<bfx::WindowEdge>(&local_c8.m_windowEdgesBackupCopy);
     Array<bfx::WindowEdge>::~Array<bfx::WindowEdge>(&local_c8.m_windowEdges);
-    return bVar4;
+    return bVar3;
   }
   goto LAB_142abe260;
 }
@@ -3725,7 +3722,7 @@ LAB_142abe5d4:
 
 // 142ABE110  RefineWithFunnel  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxpath3d.cpp:1247)
 
-void __thiscall bfx::Path3D::RefineWithFunnel(Path3D *this,Vec3 *param_1,int param_2)
+void __thiscall bfx::Path3D::RefineWithFunnel(Path3D *this,Vec3 *lookPos,int lookPortalIdx)
 
 {
   bool bVar1;
@@ -3735,70 +3732,70 @@ void __thiscall bfx::Path3D::RefineWithFunnel(Path3D *this,Vec3 *param_1,int par
   local_res20[0].m_checkforShortcuts = true;
   iVar2 = 0;
   do {
-    bVar1 = RefineWithFunnelCheckingForShortcuts(this,param_1,param_2,local_res20);
+    bVar1 = RefineWithFunnelCheckingForShortcuts(this,lookPos,lookPortalIdx,local_res20);
     if (!bVar1) {
       return;
     }
     iVar2 = iVar2 + 1;
   } while (iVar2 < 0x14);
-  RefineWithFunnelCheckingForShortcuts(this,param_1,param_2,(ShortcutInfo3D *)0x0);
+  RefineWithFunnelCheckingForShortcuts(this,lookPos,lookPortalIdx,(ShortcutInfo3D *)0x0);
   return;
 }
 
 
 // 142ABDDA0  RefineIteratively  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxpath3d.cpp:1277)
 
-void __thiscall bfx::Path3D::RefineIteratively(Path3D *this,Vec3 *param_1,uint param_2)
+void __thiscall bfx::Path3D::RefineIteratively(Path3D *this,Vec3 *startPos,uint nextPointIdx)
 
 {
+  Path3DPoint *portalPoint;
   Path3DPoint *pPVar1;
-  Path3DPoint *pPVar2;
-  Vec3 *pVVar3;
-  uint uVar4;
+  Vec3 *pVVar2;
+  uint uVar3;
+  int iVar4;
   int iVar5;
-  int iVar6;
-  longlong lVar7;
+  longlong lVar6;
+  float fVar7;
   float fVar8;
   float fVar9;
-  float fVar10;
   Vec3 local_68;
   Vec3 local_58 [4];
   
-  fVar8 = MeasurePolylineLength(this,param_1,param_2);
-  if (1.0842022e-19 <= fVar8) {
-    iVar5 = (this->m_portalPoints).m_size;
-    iVar6 = 8;
-    fVar10 = 0.99;
+  fVar7 = MeasurePolylineLength(this,startPos,nextPointIdx);
+  if (1.0842022e-19 <= fVar7) {
+    iVar4 = (this->m_portalPoints).m_size;
+    iVar5 = 8;
+    fVar9 = 0.99;
     do {
-      local_68.m_z = param_1->m_z;
-      local_68.m_x = param_1->m_x;
-      local_68.m_y = param_1->m_y;
-      if ((int)param_2 < iVar5) {
-        lVar7 = (longlong)(int)param_2 * 0x28;
-        uVar4 = param_2;
+      local_68.m_z = startPos->m_z;
+      local_68.m_x = startPos->m_x;
+      local_68.m_y = startPos->m_y;
+      if ((int)nextPointIdx < iVar4) {
+        lVar6 = (longlong)(int)nextPointIdx * 0x28;
+        uVar3 = nextPointIdx;
         do {
-          pPVar2 = (this->m_portalPoints).m_data;
-          pPVar1 = (Path3DPoint *)((longlong)&pPVar2->m_pPortal + lVar7);
-          if (uVar4 == iVar5 - 1U) {
-            pVVar3 = &this->m_finalPos;
+          pPVar1 = (this->m_portalPoints).m_data;
+          portalPoint = (Path3DPoint *)((longlong)&pPVar1->m_pPortal + lVar6);
+          if (uVar3 == iVar4 - 1U) {
+            pVVar2 = &this->m_finalPos;
           }
           else {
-            pVVar3 = &pPVar2[(int)(uVar4 + 1)].m_pos;
+            pVVar2 = &pPVar1[(int)(uVar3 + 1)].m_pos;
           }
-          local_58[0].m_x = pVVar3->m_x;
-          local_58[0].m_y = pVVar3->m_y;
-          local_58[0].m_z = pVVar3->m_z;
-          UpdatePortalPos(&local_68,local_58,pPVar1);
-          iVar5 = (this->m_portalPoints).m_size;
-          uVar4 = uVar4 + 1;
-          local_68.m_x = (pPVar1->m_pos).m_x;
-          local_68.m_y = (pPVar1->m_pos).m_y;
-          local_68.m_z = (pPVar1->m_pos).m_z;
-          lVar7 = lVar7 + 0x28;
-        } while ((int)uVar4 < iVar5);
+          local_58[0].m_x = pVVar2->m_x;
+          local_58[0].m_y = pVVar2->m_y;
+          local_58[0].m_z = pVVar2->m_z;
+          UpdatePortalPos(&local_68,local_58,portalPoint);
+          iVar4 = (this->m_portalPoints).m_size;
+          uVar3 = uVar3 + 1;
+          local_68.m_x = (portalPoint->m_pos).m_x;
+          local_68.m_y = (portalPoint->m_pos).m_y;
+          local_68.m_z = (portalPoint->m_pos).m_z;
+          lVar6 = lVar6 + 0x28;
+        } while ((int)uVar3 < iVar4);
       }
-      fVar9 = MeasurePolylineLength(this,param_1,param_2);
-    } while ((fVar9 / fVar8 <= fVar10) && (iVar6 = iVar6 + -1, fVar8 = fVar9, iVar6 != 0));
+      fVar8 = MeasurePolylineLength(this,startPos,nextPointIdx);
+    } while ((fVar8 / fVar7 <= fVar9) && (iVar5 = iVar5 + -1, fVar7 = fVar8, iVar5 != 0));
   }
   return;
 }
@@ -3806,7 +3803,7 @@ void __thiscall bfx::Path3D::RefineIteratively(Path3D *this,Vec3 *param_1,uint p
 
 // 142ABDD10  Refine  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxpath3d.cpp:1295)
 
-void __thiscall bfx::Path3D::Refine(Path3D *this,Vec3 *param_1,uint param_2)
+void __thiscall bfx::Path3D::Refine(Path3D *this,Vec3 *startPos,uint nextPointIdx)
 
 {
   bool bVar1;
@@ -3816,20 +3813,20 @@ void __thiscall bfx::Path3D::Refine(Path3D *this,Vec3 *param_1,uint param_2)
   local_res20[0].m_checkforShortcuts = true;
   iVar2 = 0;
   do {
-    bVar1 = RefineWithFunnelCheckingForShortcuts(this,param_1,param_2,local_res20);
+    bVar1 = RefineWithFunnelCheckingForShortcuts(this,startPos,nextPointIdx,local_res20);
     if (!bVar1) {
       return;
     }
     iVar2 = iVar2 + 1;
   } while (iVar2 < 0x14);
-  RefineWithFunnelCheckingForShortcuts(this,param_1,param_2,(ShortcutInfo3D *)0x0);
+  RefineWithFunnelCheckingForShortcuts(this,startPos,nextPointIdx,(ShortcutInfo3D *)0x0);
   return;
 }
 
 
 // 142ABB860  DrawToEnd  (<external>/trees/iw8/code_source/libs/navpower/src/bfxplanner3d/bfxpath3d.cpp:1305)
 
-void __thiscall bfx::Path3D::Cursor::DrawToEnd(Cursor *this,Space *param_1,Vec3 *param_2)
+void __thiscall bfx::Path3D::Cursor::DrawToEnd(Cursor *this,Space *pSpace,Vec3 *curPos)
 
 {
   undefined8 uVar1;
@@ -3847,9 +3844,9 @@ void __thiscall bfx::Path3D::Cursor::DrawToEnd(Cursor *this,Space *param_1,Vec3 
   float local_88;
   float local_84;
   
-  uVar1._0_4_ = param_2->m_x;
-  uVar1._4_4_ = param_2->m_y;
-  fVar6 = param_2->m_z;
+  uVar1._0_4_ = curPos->m_x;
+  uVar1._4_4_ = curPos->m_y;
+  fVar6 = curPos->m_z;
   pPVar3 = this->m_pPath;
   uVar4 = this->m_idx;
   fVar5 = uVar1._4_4_;
@@ -3871,9 +3868,9 @@ void __thiscall bfx::Path3D::Cursor::DrawToEnd(Cursor *this,Space *param_1,Vec3 
       local_98.m_y = uVar1._4_4_;
       local_98.m_z = fVar6;
       local_84 = local_b8.m_z;
-      DrawLineList(param_1,&local_98,2,&bfx::ColorBlue);
+      DrawLineList(pSpace,&local_98,2,&bfx::ColorBlue);
       uVar1._0_4_ = GetScale();
-      DrawCross(param_1,&local_b8,(float)uVar1,&bfx::ColorBlue);
+      DrawCross(pSpace,&local_b8,(float)uVar1,&bfx::ColorBlue);
       local_a8.m_x = pPVar2[(int)uVar4].m_pos.m_x;
       local_a8.m_y = pPVar2[(int)uVar4].m_pos.m_y;
       local_a8.m_z = pPVar2[(int)uVar4].m_pos.m_z;
@@ -3886,9 +3883,9 @@ void __thiscall bfx::Path3D::Cursor::DrawToEnd(Cursor *this,Space *param_1,Vec3 
       local_98.m_y = fVar5;
       local_98.m_z = fVar7;
       local_84 = local_a8.m_z;
-      DrawLineList(param_1,&local_98,2,&bfx::ColorYellow);
+      DrawLineList(pSpace,&local_98,2,&bfx::ColorYellow);
       fVar5 = GetScale();
-      DrawCross(param_1,&local_a8,fVar5,&bfx::ColorYellow);
+      DrawCross(pSpace,&local_a8,fVar5,&bfx::ColorYellow);
       pPVar3 = this->m_pPath;
       uVar4 = uVar4 + 1;
       fVar5 = local_a8.m_y;
@@ -3902,7 +3899,7 @@ void __thiscall bfx::Path3D::Cursor::DrawToEnd(Cursor *this,Space *param_1,Vec3 
   local_98.m_x = (float)uVar1;
   local_98.m_y = uVar1._4_4_;
   local_98.m_z = fVar6;
-  DrawLineList(param_1,&local_98,2,&bfx::ColorBlue);
+  DrawLineList(pSpace,&local_98,2,&bfx::ColorBlue);
   pPVar3 = this->m_pPath;
   local_8c = (pPVar3->m_finalPos).m_x;
   local_88 = (pPVar3->m_finalPos).m_y;
@@ -3910,10 +3907,10 @@ void __thiscall bfx::Path3D::Cursor::DrawToEnd(Cursor *this,Space *param_1,Vec3 
   local_98.m_x = fVar8;
   local_98.m_y = fVar5;
   local_98.m_z = fVar7;
-  DrawLineList(param_1,&local_98,2,&bfx::ColorYellow);
+  DrawLineList(pSpace,&local_98,2,&bfx::ColorYellow);
   pPVar3 = this->m_pPath;
   uVar1._0_4_ = GetScale();
-  DrawCross(param_1,&pPVar3->m_finalPos,(float)uVar1,&bfx::ColorYellow);
+  DrawCross(pSpace,&pPVar3->m_finalPos,(float)uVar1,&bfx::ColorYellow);
   return;
 }
 

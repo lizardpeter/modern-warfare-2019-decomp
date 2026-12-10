@@ -70,7 +70,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 NetEndpoint * __thiscall
 NetEndpointBuffer::Register
-          (NetEndpointBuffer *this,bdReference<bdAddrHandle> *param_1,NetSession *param_2)
+          (NetEndpointBuffer *this,bdReference<bdAddrHandle> *addrHandle,NetSession *session)
 
 {
   bool bVar1;
@@ -79,7 +79,7 @@ NetEndpointBuffer::Register
   int iVar3;
   NetEndpoint *this_01;
   
-  if (param_1->m_ptr == (bdAddrHandle *)0x0) {
+  if (addrHandle->m_ptr == (bdAddrHandle *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_endpoint_buffer.cpp",0x27
                        ,ASSERT_TYPE_ASSERT,"(addrHandle.notNull())",
@@ -96,7 +96,7 @@ NetEndpointBuffer::Register
   do {
     this_00 = NetEndpoint::GetAddress(this->m_endpoints + iVar3);
     pbVar2 = NetAddress::GetHandle(this_00);
-    if ((pbVar2->m_ptr == param_1->m_ptr) &&
+    if ((pbVar2->m_ptr == addrHandle->m_ptr) &&
        (bVar1 = NetEndpoint::IsBound(this->m_endpoints + iVar3), bVar1)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_endpoint_buffer.cpp",
@@ -111,7 +111,7 @@ NetEndpointBuffer::Register
     bVar1 = NetEndpoint::IsOpened(this_01);
     if (!bVar1) {
       if (iVar3 != -1) {
-        NetEndpoint::Open(this_01,param_1,param_2);
+        NetEndpoint::Open(this_01,addrHandle,session);
         return this_01;
       }
       break;
@@ -129,7 +129,7 @@ NetEndpointBuffer::Register
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 void __thiscall
-NetEndpointBuffer::Unregister(NetEndpointBuffer *this,bdReference<bdAddrHandle> *param_1)
+NetEndpointBuffer::Unregister(NetEndpointBuffer *this,bdReference<bdAddrHandle> *addrHandle)
 
 {
   bool bVar1;
@@ -147,7 +147,7 @@ NetEndpointBuffer::Unregister(NetEndpointBuffer *this,bdReference<bdAddrHandle> 
   do {
     this_00 = NetEndpoint::GetAddress(this->m_endpoints + iVar3);
     pbVar2 = NetAddress::GetHandle(this_00);
-    if (pbVar2->m_ptr == param_1->m_ptr) {
+    if (pbVar2->m_ptr == addrHandle->m_ptr) {
       NetEndpoint::Close(this->m_endpoints + iVar3);
       return;
     }
@@ -161,17 +161,17 @@ NetEndpointBuffer::Unregister(NetEndpointBuffer *this,bdReference<bdAddrHandle> 
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-NetEndpoint * __thiscall NetEndpointBuffer::Get(NetEndpointBuffer *this,int param_1)
+NetEndpoint * __thiscall NetEndpointBuffer::Get(NetEndpointBuffer *this,int index)
 
 {
-  if (0x290 < (uint)param_1) {
+  if (0x290 < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_endpoint_buffer.cpp",0x56
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( ( ( 2 * 200 + 1 ) + 256 ) )",
                        "index doesn\'t index NET_ENDPOINT_BUFFER_SIZE\n\t%i not in [0, %i)");
   }
-  return this->m_endpoints + param_1;
+  return this->m_endpoints + index;
 }
 
 
@@ -179,17 +179,17 @@ NetEndpoint * __thiscall NetEndpointBuffer::Get(NetEndpointBuffer *this,int para
 
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
-NetEndpoint * __thiscall NetEndpointBuffer::Get(NetEndpointBuffer *this,int param_1)
+NetEndpoint * __thiscall NetEndpointBuffer::Get(NetEndpointBuffer *this,int index)
 
 {
-  if (0x290 < (uint)param_1) {
+  if (0x290 < (uint)index) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\net_endpoint_buffer.cpp",0x5d
                        ,ASSERT_TYPE_ASSERT,
                        "(unsigned)( index ) < (unsigned)( ( ( 2 * 200 + 1 ) + 256 ) )",
                        "index doesn\'t index NET_ENDPOINT_BUFFER_SIZE\n\t%i not in [0, %i)");
   }
-  return this->m_endpoints + param_1;
+  return this->m_endpoints + index;
 }
 
 
@@ -198,7 +198,7 @@ NetEndpoint * __thiscall NetEndpointBuffer::Get(NetEndpointBuffer *this,int para
 /* WARNING: Enum "netsrc_t": Some values do not have unique names */
 
 bool __thiscall
-NetEndpointBuffer::Exists(NetEndpointBuffer *this,bdReference<bdAddrHandle> *param_1)
+NetEndpointBuffer::Exists(NetEndpointBuffer *this,bdReference<bdAddrHandle> *addrHandle)
 
 {
   bool bVar1;
@@ -210,7 +210,7 @@ NetEndpointBuffer::Exists(NetEndpointBuffer *this,bdReference<bdAddrHandle> *par
   while( true ) {
     this_00 = NetEndpoint::GetAddress(this->m_endpoints + iVar3);
     pbVar2 = NetAddress::GetHandle(this_00);
-    if ((pbVar2->m_ptr == param_1->m_ptr) &&
+    if ((pbVar2->m_ptr == addrHandle->m_ptr) &&
        (bVar1 = NetEndpoint::IsBound(this->m_endpoints + iVar3), bVar1)) break;
     iVar3 = iVar3 + 1;
     if (0x290 < iVar3) {

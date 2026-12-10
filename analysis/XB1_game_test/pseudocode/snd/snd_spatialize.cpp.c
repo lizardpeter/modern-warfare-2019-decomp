@@ -2,7 +2,7 @@
 
 // 142766FF0  SND_InitDolbyPanner  (snd/snd_spatialize.cpp:136)
 
-void __cdecl SND_InitDolbyPanner(SpeakerInfo *param_1,uint param_2)
+void __cdecl SND_InitDolbyPanner(SpeakerInfo *spkInfos,uint numSpkInfos)
 
 {
   float fVar1;
@@ -17,18 +17,18 @@ void __cdecl SND_InitDolbyPanner(SpeakerInfo *param_1,uint param_2)
   ulonglong uVar10;
   ulonglong uVar11;
   
-  if (param_2 != 0) {
+  if (numSpkInfos != 0) {
     uVar7 = 0;
-    pSVar8 = param_1;
+    pSVar8 = spkInfos;
     do {
       fVar1 = (pSVar8->pos).v[0];
       fVar2 = (pSVar8->pos).v[2];
       uVar11 = 0;
       uVar3 = 0;
       uVar10 = 0;
-      if (3 < param_2) {
+      if (3 < numSpkInfos) {
         uVar6 = 2;
-        pfVar4 = param_1[2].pos.v + 2;
+        pfVar4 = spkInfos[2].pos.v + 2;
         do {
           if (((uint)uVar10 != uVar7) && (ABS(pfVar4[-0x90] - fVar2) < 0.001)) {
             pSVar5 = (SpeakerInfo *)(pfVar4 + -0x92);
@@ -70,10 +70,10 @@ void __cdecl SND_InitDolbyPanner(SpeakerInfo *param_1,uint param_2)
           uVar9 = (uint)uVar10 + 4;
           uVar10 = (ulonglong)uVar9;
           uVar6 = uVar6 + 4;
-        } while (uVar9 < param_2 - 3);
+        } while (uVar9 < numSpkInfos - 3);
       }
-      if ((uint)uVar10 < param_2) {
-        pSVar5 = param_1 + uVar10;
+      if ((uint)uVar10 < numSpkInfos) {
+        pSVar5 = spkInfos + uVar10;
         do {
           if (((uint)uVar10 != uVar7) && (ABS((pSVar5->pos).v[2] - fVar2) < 0.001)) {
             pSVar8->speakersInPlane[uVar11] = pSVar5;
@@ -86,13 +86,13 @@ void __cdecl SND_InitDolbyPanner(SpeakerInfo *param_1,uint param_2)
           pSVar5 = pSVar5 + 1;
           uVar6 = (uint)uVar10 + 1;
           uVar10 = (ulonglong)uVar6;
-        } while (uVar6 < param_2);
+        } while (uVar6 < numSpkInfos);
       }
       pSVar8->numSpeakersInPlane = (uint)uVar11;
       uVar7 = uVar7 + 1;
       pSVar8->numSpeakersInRow = (uint)uVar3;
       pSVar8 = pSVar8 + 1;
-    } while (uVar7 < param_2);
+    } while (uVar7 < numSpkInfos);
   }
   return;
 }
@@ -155,7 +155,7 @@ void __cdecl SND_InitDolbyPanners(void)
 
 // 142765FC0  SND_GetPannerVolsX  (snd/snd_spatialize.cpp:186)
 
-void __cdecl SND_GetPannerVolsX(SpeakerInfo *param_1,uint param_2,vec3_t *param_3,float *param_4)
+void __cdecl SND_GetPannerVolsX(SpeakerInfo *spkInfos,uint numSpkInfos,vec3_t *objPos,float *volsX)
 
 {
   float fVar1;
@@ -177,33 +177,33 @@ void __cdecl SND_GetPannerVolsX(SpeakerInfo *param_1,uint param_2,vec3_t *param_
   uint uVar17;
   undefined1 auVar18 [64];
   
-  param_4[0] = 0.0;
-  param_4[1] = 0.0;
-  param_4[2] = 0.0;
-  param_4[3] = 0.0;
-  param_4[4] = 0.0;
-  param_4[5] = 0.0;
-  param_4[6] = 0.0;
-  param_4[7] = 0.0;
-  param_4[8] = 0.0;
-  param_4[9] = 0.0;
-  param_4[10] = 0.0;
-  param_4[0xb] = 0.0;
-  param_4[0xc] = 0.0;
-  param_4[0xd] = 0.0;
-  param_4[0xe] = 0.0;
-  param_4[0xf] = 0.0;
-  if (param_2 != 0) {
-    psVar9 = &param_1->channel;
+  volsX[0] = 0.0;
+  volsX[1] = 0.0;
+  volsX[2] = 0.0;
+  volsX[3] = 0.0;
+  volsX[4] = 0.0;
+  volsX[5] = 0.0;
+  volsX[6] = 0.0;
+  volsX[7] = 0.0;
+  volsX[8] = 0.0;
+  volsX[9] = 0.0;
+  volsX[10] = 0.0;
+  volsX[0xb] = 0.0;
+  volsX[0xc] = 0.0;
+  volsX[0xd] = 0.0;
+  volsX[0xe] = 0.0;
+  volsX[0xf] = 0.0;
+  if (numSpkInfos != 0) {
+    psVar9 = &spkInfos->channel;
     auVar15 = ZEXT464(0x40000000);
     fVar16 = 1.5707964;
     uVar17 = 0x7fffffff;
     auVar18 = ZEXT464(0xc0000000);
-    uVar10 = (ulonglong)param_2;
+    uVar10 = (ulonglong)numSpkInfos;
     fVar14 = 0.0;
     do {
       fVar11 = (((SpeakerInfo *)(psVar9 + -3))->pos).v[0];
-      fVar1 = param_3->v[0];
+      fVar1 = objPos->v[0];
       uVar2 = psVar9[0x21];
       uVar5 = 0;
       if (fVar11 < fVar1) {
@@ -297,7 +297,7 @@ void __cdecl SND_GetPannerVolsX(SpeakerInfo *param_1,uint param_2,vec3_t *param_
       if ((float)((uint)fVar12 & uVar17) < auVar15._0_4_) {
         if ((((fVar14 < fVar1) && (fVar14 < fVar4)) || ((fVar1 < fVar14 && (fVar4 < fVar14)))) ||
            (fVar1 == fVar14)) {
-          param_4[(int)*psVar9] = 0.0;
+          volsX[(int)*psVar9] = 0.0;
         }
         else {
           if (fVar12 - fVar11 == fVar14) {
@@ -306,11 +306,11 @@ void __cdecl SND_GetPannerVolsX(SpeakerInfo *param_1,uint param_2,vec3_t *param_
                                ASSERT_TYPE_ASSERT,"(( adjacentX - speakerX ) != 0.0f)","%s");
           }
           fVar11 = cosf((fVar4 / (fVar12 - fVar11)) * fVar16);
-          param_4[(int)*psVar9] = fVar11;
+          volsX[(int)*psVar9] = fVar11;
         }
       }
       else {
-        param_4[(int)*psVar9] = 1.0;
+        volsX[(int)*psVar9] = 1.0;
       }
       psVar9 = psVar9 + 0x48;
       uVar10 = uVar10 - 1;
@@ -322,7 +322,7 @@ void __cdecl SND_GetPannerVolsX(SpeakerInfo *param_1,uint param_2,vec3_t *param_
 
 // 1427663C0  SND_GetPannerVolsY  (snd/snd_spatialize.cpp:251)
 
-void __cdecl SND_GetPannerVolsY(SpeakerInfo *param_1,uint param_2,vec3_t *param_3,float *param_4)
+void __cdecl SND_GetPannerVolsY(SpeakerInfo *spkInfos,uint numSpkInfos,vec3_t *objPos,float *volsY)
 
 {
   float fVar1;
@@ -344,33 +344,33 @@ void __cdecl SND_GetPannerVolsY(SpeakerInfo *param_1,uint param_2,vec3_t *param_
   uint uVar17;
   undefined1 auVar18 [64];
   
-  param_4[0] = 0.0;
-  param_4[1] = 0.0;
-  param_4[2] = 0.0;
-  param_4[3] = 0.0;
-  param_4[4] = 0.0;
-  param_4[5] = 0.0;
-  param_4[6] = 0.0;
-  param_4[7] = 0.0;
-  param_4[8] = 0.0;
-  param_4[9] = 0.0;
-  param_4[10] = 0.0;
-  param_4[0xb] = 0.0;
-  param_4[0xc] = 0.0;
-  param_4[0xd] = 0.0;
-  param_4[0xe] = 0.0;
-  param_4[0xf] = 0.0;
-  if (param_2 != 0) {
-    psVar9 = &param_1->channel;
+  volsY[0] = 0.0;
+  volsY[1] = 0.0;
+  volsY[2] = 0.0;
+  volsY[3] = 0.0;
+  volsY[4] = 0.0;
+  volsY[5] = 0.0;
+  volsY[6] = 0.0;
+  volsY[7] = 0.0;
+  volsY[8] = 0.0;
+  volsY[9] = 0.0;
+  volsY[10] = 0.0;
+  volsY[0xb] = 0.0;
+  volsY[0xc] = 0.0;
+  volsY[0xd] = 0.0;
+  volsY[0xe] = 0.0;
+  volsY[0xf] = 0.0;
+  if (numSpkInfos != 0) {
+    psVar9 = &spkInfos->channel;
     auVar15 = ZEXT464(0x40000000);
     fVar16 = 1.5707964;
     uVar17 = 0x7fffffff;
     auVar18 = ZEXT464(0xc0000000);
-    uVar10 = (ulonglong)param_2;
+    uVar10 = (ulonglong)numSpkInfos;
     fVar14 = 0.0;
     do {
       fVar11 = (float)psVar9[-2];
-      fVar1 = param_3->v[1];
+      fVar1 = objPos->v[1];
       uVar2 = psVar9[0x43];
       uVar5 = 0;
       if (fVar11 < fVar1) {
@@ -466,7 +466,7 @@ void __cdecl SND_GetPannerVolsY(SpeakerInfo *param_1,uint param_2,vec3_t *param_
       if ((float)((uint)fVar12 & uVar17) < auVar15._0_4_) {
         if ((((fVar14 < fVar1) && (fVar14 < fVar4)) || ((fVar1 < fVar14 && (fVar4 < fVar14)))) ||
            (fVar1 == fVar14)) {
-          param_4[(int)*psVar9] = 0.0;
+          volsY[(int)*psVar9] = 0.0;
         }
         else {
           if (fVar12 - fVar11 == fVar14) {
@@ -475,11 +475,11 @@ void __cdecl SND_GetPannerVolsY(SpeakerInfo *param_1,uint param_2,vec3_t *param_
                                ,ASSERT_TYPE_ASSERT,"(( adjacentY - speakerY ) != 0.0f)","%s");
           }
           fVar11 = cosf((fVar4 / (fVar12 - fVar11)) * fVar16);
-          param_4[(int)*psVar9] = fVar11;
+          volsY[(int)*psVar9] = fVar11;
         }
       }
       else {
-        param_4[(int)*psVar9] = 1.0;
+        volsY[(int)*psVar9] = 1.0;
       }
       psVar9 = psVar9 + 0x48;
       uVar10 = uVar10 - 1;
@@ -496,7 +496,7 @@ void __cdecl SND_GetPannerVolsY(SpeakerInfo *param_1,uint param_2,vec3_t *param_
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __cdecl SND_GetPannerVolsZ(SpeakerInfo *param_1,uint param_2,vec3_t *param_3,float *param_4)
+void __cdecl SND_GetPannerVolsZ(SpeakerInfo *spkInfos,uint numSpkInfos,vec3_t *objPos,float *volsZ)
 
 {
   float fVar1;
@@ -540,37 +540,37 @@ void __cdecl SND_GetPannerVolsZ(SpeakerInfo *param_1,uint param_2,vec3_t *param_
   undefined1 auVar39 [64];
   
   uVar10 = 0;
-  param_4[0] = 0.0;
-  param_4[1] = 0.0;
-  param_4[2] = 0.0;
-  param_4[3] = 0.0;
-  param_4[4] = 0.0;
-  param_4[5] = 0.0;
-  param_4[6] = 0.0;
-  param_4[7] = 0.0;
-  param_4[8] = 0.0;
-  param_4[9] = 0.0;
-  param_4[10] = 0.0;
-  param_4[0xb] = 0.0;
-  param_4[0xc] = 0.0;
-  param_4[0xd] = 0.0;
-  param_4[0xe] = 0.0;
-  param_4[0xf] = 0.0;
-  if (param_2 != 0) {
-    psVar15 = &param_1->channel;
+  volsZ[0] = 0.0;
+  volsZ[1] = 0.0;
+  volsZ[2] = 0.0;
+  volsZ[3] = 0.0;
+  volsZ[4] = 0.0;
+  volsZ[5] = 0.0;
+  volsZ[6] = 0.0;
+  volsZ[7] = 0.0;
+  volsZ[8] = 0.0;
+  volsZ[9] = 0.0;
+  volsZ[10] = 0.0;
+  volsZ[0xb] = 0.0;
+  volsZ[0xc] = 0.0;
+  volsZ[0xd] = 0.0;
+  volsZ[0xe] = 0.0;
+  volsZ[0xf] = 0.0;
+  if (numSpkInfos != 0) {
+    psVar15 = &spkInfos->channel;
     auVar38 = ZEXT1664(___xmm_ffffffffffffffffffffffffffffffff);
     auVar39 = ZEXT464(0x40000000);
     fVar36 = 0.0;
     do {
       fVar16 = (float)psVar15[-1];
-      fVar1 = param_3->v[2];
+      fVar1 = objPos->v[2];
       uVar13 = 0;
       auVar7 = vshufps_avx(ZEXT416((uint)fVar16),ZEXT416((uint)fVar16),0);
       auVar5 = vpshufd_avx(ZEXT416(uVar10),0);
       auVar37 = auVar38._0_16_;
       if (fVar16 < fVar1) {
         auVar34 = auVar39._0_16_;
-        if (7 < param_2) {
+        if (7 < numSpkInfos) {
           uVar11 = 2;
           uVar14 = uVar13;
           auVar34 = ___xmm_40000000400000004000000040000000;
@@ -585,10 +585,10 @@ void __cdecl SND_GetPannerVolsZ(SpeakerInfo *param_1,uint param_2,vec3_t *param_
             auVar4 = vpandn_avx(auVar6,auVar37);
             uVar12 = (uint)uVar14 + 8;
             uVar13 = (ulonglong)uVar12;
-            auVar6 = vinsertps_avx(ZEXT416((uint)param_1[uVar14].pos.v[2]),
-                                   ZEXT416((uint)param_1[uVar11 - 1].pos.v[2]),0x10);
-            auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)param_1[uVar11].pos.v[2]),0x20);
-            auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)param_1[uVar11 + 1].pos.v[2]),0x30);
+            auVar6 = vinsertps_avx(ZEXT416((uint)spkInfos[uVar14].pos.v[2]),
+                                   ZEXT416((uint)spkInfos[uVar11 - 1].pos.v[2]),0x10);
+            auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)spkInfos[uVar11].pos.v[2]),0x20);
+            auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)spkInfos[uVar11 + 1].pos.v[2]),0x30);
             auVar19 = vminps_avx(auVar34,auVar6);
             auVar6 = vcmpps_avx(auVar7,auVar6,1);
             uVar27 = auVar4._0_4_ & auVar6._0_4_;
@@ -610,10 +610,10 @@ void __cdecl SND_GetPannerVolsZ(SpeakerInfo *param_1,uint param_2,vec3_t *param_
             uVar27 = uVar11 + 3;
             uVar11 = uVar11 + 8;
             auVar20 = vpshufd_avx(ZEXT416(uVar32),0);
-            auVar6 = vinsertps_avx(ZEXT416((uint)param_1[uVar32].pos.v[2]),
-                                   ZEXT416((uint)param_1[uVar27].pos.v[2]),0x10);
-            auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)param_1[uVar30].pos.v[2]),0x20);
-            auVar19 = vinsertps_avx(auVar6,ZEXT416((uint)param_1[uVar28].pos.v[2]),0x30);
+            auVar6 = vinsertps_avx(ZEXT416((uint)spkInfos[uVar32].pos.v[2]),
+                                   ZEXT416((uint)spkInfos[uVar27].pos.v[2]),0x10);
+            auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)spkInfos[uVar30].pos.v[2]),0x20);
+            auVar19 = vinsertps_avx(auVar6,ZEXT416((uint)spkInfos[uVar28].pos.v[2]),0x30);
             auVar4._4_4_ = auVar20._4_4_ + 1;
             auVar4._0_4_ = auVar20._0_4_;
             auVar4._8_4_ = auVar20._8_4_ + 2;
@@ -636,7 +636,7 @@ void __cdecl SND_GetPannerVolsZ(SpeakerInfo *param_1,uint param_2,vec3_t *param_
             auVar20._12_4_ = ~uVar27 & auVar35._12_4_;
             auVar35 = auVar25 | auVar20;
             uVar14 = uVar13;
-          } while (uVar12 < (param_2 & 0xfffffff8));
+          } while (uVar12 < (numSpkInfos & 0xfffffff8));
           auVar5 = vminps_avx(auVar34,auVar35);
           auVar7 = vmovhlps_avx(auVar5,auVar5);
           auVar5 = vminps_avx(auVar7,auVar5);
@@ -645,10 +645,10 @@ void __cdecl SND_GetPannerVolsZ(SpeakerInfo *param_1,uint param_2,vec3_t *param_
         }
         auVar26 = ZEXT1664(auVar34);
         uVar11 = (uint)uVar13;
-        if (uVar11 < param_2) {
-          if (3 < param_2 - uVar11) {
+        if (uVar11 < numSpkInfos) {
+          if (3 < numSpkInfos - uVar11) {
             uVar11 = uVar11 + 2;
-            pfVar9 = param_1[uVar13 + 1].pos.v + 2;
+            pfVar9 = spkInfos[uVar13 + 1].pos.v + 2;
             do {
               if (((uint)uVar13 != uVar10) && (fVar16 < pfVar9[-0x48])) {
                 auVar5 = vminss_avx(ZEXT416((uint)pfVar9[-0x48]),auVar26._0_16_);
@@ -670,11 +670,11 @@ void __cdecl SND_GetPannerVolsZ(SpeakerInfo *param_1,uint param_2,vec3_t *param_
               uVar28 = (uint)uVar13 + 4;
               uVar13 = (ulonglong)uVar28;
               uVar11 = uVar11 + 4;
-            } while (uVar28 < param_2 - 3);
+            } while (uVar28 < numSpkInfos - 3);
           }
           auVar34 = auVar26._0_16_;
-          if ((uint)uVar13 < param_2) {
-            pfVar9 = param_1[uVar13].pos.v + 2;
+          if ((uint)uVar13 < numSpkInfos) {
+            pfVar9 = spkInfos[uVar13].pos.v + 2;
             do {
               if (((uint)uVar13 != uVar10) && (fVar16 < *pfVar9)) {
                 auVar5 = vminss_avx(ZEXT416((uint)*pfVar9),auVar26._0_16_);
@@ -684,13 +684,13 @@ void __cdecl SND_GetPannerVolsZ(SpeakerInfo *param_1,uint param_2,vec3_t *param_
               pfVar9 = pfVar9 + 0x48;
               uVar11 = (uint)uVar13 + 1;
               uVar13 = (ulonglong)uVar11;
-            } while (uVar11 < param_2);
+            } while (uVar11 < numSpkInfos);
           }
         }
       }
       else {
         auVar26 = ZEXT464(0xc0000000);
-        if (7 < param_2) {
+        if (7 < numSpkInfos) {
           uVar11 = 2;
           uVar14 = uVar13;
           auVar34 = ___xmm_c0000000c0000000c0000000c0000000;
@@ -705,10 +705,10 @@ void __cdecl SND_GetPannerVolsZ(SpeakerInfo *param_1,uint param_2,vec3_t *param_
             auVar4 = vpandn_avx(auVar6,auVar37);
             uVar12 = (uint)uVar14 + 8;
             uVar13 = (ulonglong)uVar12;
-            auVar6 = vinsertps_avx(ZEXT416((uint)param_1[uVar14].pos.v[2]),
-                                   ZEXT416((uint)param_1[uVar11 - 1].pos.v[2]),0x10);
-            auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)param_1[uVar11].pos.v[2]),0x20);
-            auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)param_1[uVar11 + 1].pos.v[2]),0x30);
+            auVar6 = vinsertps_avx(ZEXT416((uint)spkInfos[uVar14].pos.v[2]),
+                                   ZEXT416((uint)spkInfos[uVar11 - 1].pos.v[2]),0x10);
+            auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)spkInfos[uVar11].pos.v[2]),0x20);
+            auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)spkInfos[uVar11 + 1].pos.v[2]),0x30);
             auVar19 = vmaxps_avx(auVar34,auVar6);
             auVar6 = vcmpps_avx(auVar6,auVar7,1);
             uVar27 = auVar4._0_4_ & auVar6._0_4_;
@@ -730,10 +730,10 @@ void __cdecl SND_GetPannerVolsZ(SpeakerInfo *param_1,uint param_2,vec3_t *param_
             uVar27 = uVar11 + 3;
             uVar11 = uVar11 + 8;
             auVar4 = vpshufd_avx(ZEXT416(uVar32),0);
-            auVar6 = vinsertps_avx(ZEXT416((uint)param_1[uVar32].pos.v[2]),
-                                   ZEXT416((uint)param_1[uVar27].pos.v[2]),0x10);
-            auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)param_1[uVar30].pos.v[2]),0x20);
-            auVar19 = vinsertps_avx(auVar6,ZEXT416((uint)param_1[uVar28].pos.v[2]),0x30);
+            auVar6 = vinsertps_avx(ZEXT416((uint)spkInfos[uVar32].pos.v[2]),
+                                   ZEXT416((uint)spkInfos[uVar27].pos.v[2]),0x10);
+            auVar6 = vinsertps_avx(auVar6,ZEXT416((uint)spkInfos[uVar30].pos.v[2]),0x20);
+            auVar19 = vinsertps_avx(auVar6,ZEXT416((uint)spkInfos[uVar28].pos.v[2]),0x30);
             auVar3._4_4_ = auVar4._4_4_ + 1;
             auVar3._0_4_ = auVar4._0_4_;
             auVar3._8_4_ = auVar4._8_4_ + 2;
@@ -756,7 +756,7 @@ void __cdecl SND_GetPannerVolsZ(SpeakerInfo *param_1,uint param_2,vec3_t *param_
             auVar18._12_4_ = ~uVar27 & auVar35._12_4_;
             auVar35 = auVar23 | auVar18;
             uVar14 = uVar13;
-          } while (uVar12 < (param_2 & 0xfffffff8));
+          } while (uVar12 < (numSpkInfos & 0xfffffff8));
           auVar5 = vmaxps_avx(auVar34,auVar35);
           auVar7 = vmovhlps_avx(auVar5,auVar5);
           auVar5 = vmaxps_avx(auVar7,auVar5);
@@ -766,10 +766,10 @@ void __cdecl SND_GetPannerVolsZ(SpeakerInfo *param_1,uint param_2,vec3_t *param_
         }
         auVar34 = auVar26._0_16_;
         uVar11 = (uint)uVar13;
-        if (uVar11 < param_2) {
-          if (3 < param_2 - uVar11) {
+        if (uVar11 < numSpkInfos) {
+          if (3 < numSpkInfos - uVar11) {
             uVar11 = uVar11 + 2;
-            pfVar9 = param_1[uVar13 + 1].pos.v + 2;
+            pfVar9 = spkInfos[uVar13 + 1].pos.v + 2;
             do {
               if (((uint)uVar13 != uVar10) && (pfVar9[-0x48] < fVar16)) {
                 auVar5 = vmaxss_avx(ZEXT416((uint)pfVar9[-0x48]),auVar26._0_16_);
@@ -791,11 +791,11 @@ void __cdecl SND_GetPannerVolsZ(SpeakerInfo *param_1,uint param_2,vec3_t *param_
               uVar28 = (uint)uVar13 + 4;
               uVar13 = (ulonglong)uVar28;
               uVar11 = uVar11 + 4;
-            } while (uVar28 < param_2 - 3);
+            } while (uVar28 < numSpkInfos - 3);
           }
           auVar34 = auVar26._0_16_;
-          if ((uint)uVar13 < param_2) {
-            pfVar9 = param_1[uVar13].pos.v + 2;
+          if ((uint)uVar13 < numSpkInfos) {
+            pfVar9 = spkInfos[uVar13].pos.v + 2;
             do {
               if (((uint)uVar13 != uVar10) && (*pfVar9 < fVar16)) {
                 auVar5 = vmaxss_avx(ZEXT416((uint)*pfVar9),auVar26._0_16_);
@@ -805,7 +805,7 @@ void __cdecl SND_GetPannerVolsZ(SpeakerInfo *param_1,uint param_2,vec3_t *param_
               pfVar9 = pfVar9 + 0x48;
               uVar11 = (uint)uVar13 + 1;
               uVar13 = (ulonglong)uVar11;
-            } while (uVar11 < param_2);
+            } while (uVar11 < numSpkInfos);
           }
         }
       }
@@ -815,7 +815,7 @@ void __cdecl SND_GetPannerVolsZ(SpeakerInfo *param_1,uint param_2,vec3_t *param_
       if (ABS(fVar21) < auVar39._0_4_) {
         if ((((fVar36 < fVar1) && (fVar36 < fVar8)) || ((fVar1 < fVar36 && (fVar8 < fVar36)))) ||
            (fVar1 == fVar36)) {
-          param_4[(int)*psVar15] = 0.0;
+          volsZ[(int)*psVar15] = 0.0;
         }
         else {
           if (fVar21 - fVar16 == fVar36) {
@@ -824,15 +824,15 @@ void __cdecl SND_GetPannerVolsZ(SpeakerInfo *param_1,uint param_2,vec3_t *param_
                                ,ASSERT_TYPE_ASSERT,"(( adjacentZ - speakerZ ) != 0.0f)","%s");
           }
           fVar16 = cosf((fVar8 / (fVar21 - fVar16)) * 1.5707964);
-          param_4[(int)*psVar15] = fVar16;
+          volsZ[(int)*psVar15] = fVar16;
         }
       }
       else {
-        param_4[(int)*psVar15] = 1.0;
+        volsZ[(int)*psVar15] = 1.0;
       }
       uVar10 = uVar10 + 1;
       psVar15 = psVar15 + 0x48;
-    } while (uVar10 < param_2);
+    } while (uVar10 < numSpkInfos);
   }
   return;
 }
@@ -845,9 +845,10 @@ void __cdecl SND_GetPannerVolsZ(SpeakerInfo *param_1,uint param_2,vec3_t *param_
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-SND_SpatializeDolby(SpeakerInfo *param_1,uint param_2,float *param_3,vec3_t *param_4,
-                   snd_listener *param_5,float param_6,int param_7,bool param_8,float param_9,
-                   float param_10,float param_11,float param_12)
+SND_SpatializeDolby(SpeakerInfo *spkInfos,uint numSpkInfos,float *volumes,vec3_t *delta,
+                   snd_listener *listener,float dist,int srcChannelCount,bool includeCenterChannel,
+                   float spreadMinDist,float spreadMaxDist,float spreadMidPoint,
+                   float stereoSpreadMaxAngle)
 
 {
   float fVar1;
@@ -885,38 +886,40 @@ SND_SpatializeDolby(SpeakerInfo *param_1,uint param_2,float *param_3,vec3_t *par
   fVar16 = 0.0;
   iVar13 = 1;
   auVar17 = ZEXT1264(ZEXT812(0));
-  if (param_10 <= 0.0) goto LAB_142768252;
-  fVar18 = param_12 * 0.5;
+  if (spreadMaxDist <= 0.0) goto LAB_142768252;
+  fVar18 = stereoSpreadMaxAngle * 0.5;
   auVar17 = ZEXT464((uint)fVar18);
   iVar13 = 2;
-  if (param_11 == param_10) {
-    if (param_10 <= param_6) {
+  if (spreadMidPoint == spreadMaxDist) {
+    if (spreadMaxDist <= dist) {
       auVar17 = ZEXT864(0);
       goto LAB_142768252;
     }
-    if (param_6 < param_9) goto LAB_142768252;
+    if (dist < spreadMinDist) goto LAB_142768252;
   }
   else {
-    if ((param_11 <= param_6) && (param_6 < param_10)) {
-      auVar17 = ZEXT464((uint)(fVar18 * ((param_6 - param_11) / (param_10 - param_11))));
+    if ((spreadMidPoint <= dist) && (dist < spreadMaxDist)) {
+      auVar17 = ZEXT464((uint)(fVar18 * ((dist - spreadMidPoint) / (spreadMaxDist - spreadMidPoint))
+                              ));
       goto LAB_142768252;
     }
-    if ((param_6 < param_9) || (param_11 <= param_6)) goto LAB_142768252;
+    if ((dist < spreadMinDist) || (spreadMidPoint <= dist)) goto LAB_142768252;
   }
-  auVar17 = ZEXT464((uint)(fVar18 * (1.0 - (param_6 - param_9) / (param_11 - param_9))));
+  auVar17 = ZEXT464((uint)(fVar18 * (1.0 - (dist - spreadMinDist) / (spreadMidPoint - spreadMinDist)
+                                    )));
 LAB_142768252:
   auVar19 = ZEXT1664(CONCAT412(auVar17._12_4_ ^ 0x80000000,
                                CONCAT48(auVar17._8_4_ ^ 0x80000000,
                                         CONCAT44(0x80000000,auVar17._0_4_ ^ 0x80000000))));
   fVar18 = 0.001;
   uVar12 = 0;
-  pfVar11 = param_3;
+  pfVar11 = volumes;
   do {
-    pfVar9 = param_3;
-    if (param_7 != 1) {
+    pfVar9 = volumes;
+    if (srcChannelCount != 1) {
       pfVar9 = pfVar11;
     }
-    pvVar7 = OrientationDirToWorldDir(&local_228,&param_5->inverse,param_4);
+    pvVar7 = OrientationDirToWorldDir(&local_228,&listener->inverse,delta);
     local_218._0_8_ = *(undefined8 *)pvVar7;
     local_218._8_4_ = pvVar7->v[2];
     local_208 = fVar16;
@@ -941,10 +944,10 @@ LAB_142768252:
     auVar15 = vpcmpeqd_avx(ZEXT416(uVar12),ZEXT416(0));
     auVar15 = vblendvps_avx(auVar19._0_16_,auVar17._0_16_,auVar15);
     RotatePointAroundVector
-              (&local_1f8,(param_5->orient).axis.m + 2,(vec3_t *)local_218,auVar15._0_4_);
-    SND_GetPannerVolsX(param_1,param_2,&local_1f8,afStack_188 + 2);
-    SND_GetPannerVolsY(param_1,param_2,&local_1f8,afStack_1e8 + 2);
-    SND_GetPannerVolsZ(param_1,param_2,&local_1f8,afStack_128 + 2);
+              (&local_1f8,(listener->orient).axis.m + 2,(vec3_t *)local_218,auVar15._0_4_);
+    SND_GetPannerVolsX(spkInfos,numSpkInfos,&local_1f8,afStack_188 + 2);
+    SND_GetPannerVolsY(spkInfos,numSpkInfos,&local_1f8,afStack_1e8 + 2);
+    SND_GetPannerVolsZ(spkInfos,numSpkInfos,&local_1f8,afStack_128 + 2);
     pfVar8 = pfVar9 + 0xf;
     if ((((afStack_128 + 0x11 < pfVar9) || (pfVar8 < afStack_128 + 2)) &&
         ((afStack_188 + 0x11 < pfVar9 || (pfVar8 < afStack_188 + 2)))) &&
@@ -1014,12 +1017,14 @@ LAB_142768252:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-SND_Spatialize7144(float *param_1,vec3_t *param_2,snd_listener *param_3,float param_4,int param_5,
-                  bool param_6,float param_7,float param_8,float param_9,float param_10)
+SND_Spatialize7144(float *volumes,vec3_t *delta,snd_listener *listener,float dist,
+                  int srcChannelCount,bool includeCenterChannel,float spreadMinDist,
+                  float spreadMaxDist,float spreadMidPoint,float stereoSpreadMaxAngle)
 
 {
-  SND_SpatializeDolby(s_speakerInfo7144,0xf,param_1,param_2,param_3,param_4,param_5,param_6,param_7,
-                      param_8,param_9,param_10);
+  SND_SpatializeDolby(s_speakerInfo7144,0xf,volumes,delta,listener,dist,srcChannelCount,
+                      includeCenterChannel,spreadMinDist,spreadMaxDist,spreadMidPoint,
+                      stereoSpreadMaxAngle);
   return;
 }
 
@@ -1030,184 +1035,186 @@ SND_Spatialize7144(float *param_1,vec3_t *param_2,snd_listener *param_3,float pa
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-SND_Spatialize71(float *param_1,vec3_t *param_2,snd_listener *param_3,float param_4,int param_5,
-                bool param_6,float param_7,float param_8,float param_9,float param_10)
+SND_Spatialize71(float *volumes,vec3_t *delta,snd_listener *listener,float dist,int srcChannelCount,
+                bool includeCenterChannel,float spreadMinDist,float spreadMaxDist,
+                float spreadMidPoint,float stereoSpreadMaxAngle)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
   ulonglong uVar3;
-  SpeakerInfo *pSVar4;
-  longlong lVar5;
-  float *pfVar6;
-  int iVar7;
-  uint uVar8;
-  float *pfVar10;
+  SpeakerInfo *spkInfos;
+  longlong lVar4;
+  float *pfVar5;
+  int iVar6;
+  uint uVar7;
+  float *pfVar9;
   float _Y;
+  float fVar10;
   float fVar11;
   float fVar12;
-  float fVar13;
+  undefined1 auVar13 [16];
   undefined1 auVar14 [16];
-  undefined1 auVar15 [16];
-  undefined1 auVar16 [64];
-  float fVar17;
-  undefined1 auVar18 [64];
-  ulonglong uVar9;
+  undefined1 auVar15 [64];
+  float fVar16;
+  undefined1 auVar17 [64];
+  ulonglong uVar8;
   
   bVar2 = Dvar_GetBool_Internal_DebugName
                     (DCONST_DVARBOOL_snd_dolby_panning_disable,"snd_dolby_panning_disable");
   if (!bVar2) {
-    pSVar4 = s_speakerInfo71;
-    if (!param_6) {
-      pSVar4 = s_speakerInfo61;
+    spkInfos = s_speakerInfo71;
+    if (!includeCenterChannel) {
+      spkInfos = s_speakerInfo61;
     }
-    SND_SpatializeDolby(pSVar4,param_6 + 6,param_1,param_2,param_3,param_4,param_5,param_6,param_7,
-                        param_8,param_9,param_10);
+    SND_SpatializeDolby(spkInfos,includeCenterChannel + 6,volumes,delta,listener,dist,
+                        srcChannelCount,includeCenterChannel,spreadMinDist,spreadMaxDist,
+                        spreadMidPoint,stereoSpreadMaxAngle);
     return;
   }
-  iVar7 = 1;
+  iVar6 = 1;
   bVar2 = false;
-  auVar16 = ZEXT1264(ZEXT812(0));
-  auVar18 = ZEXT464(0x3f800000);
-  fVar17 = 0.0;
-  if (param_8 <= 0.0) goto LAB_142767c93;
-  bVar2 = param_5 == 1;
-  iVar7 = 2;
-  fVar17 = param_10 * 0.5;
-  if (param_9 == param_8) {
-    if (param_8 <= param_4) {
-      fVar17 = 0.0;
+  auVar15 = ZEXT1264(ZEXT812(0));
+  auVar17 = ZEXT464(0x3f800000);
+  fVar16 = 0.0;
+  if (spreadMaxDist <= 0.0) goto LAB_142767c93;
+  bVar2 = srcChannelCount == 1;
+  iVar6 = 2;
+  fVar16 = stereoSpreadMaxAngle * 0.5;
+  if (spreadMidPoint == spreadMaxDist) {
+    if (spreadMaxDist <= dist) {
+      fVar16 = 0.0;
       goto LAB_142767c93;
     }
-    if (param_4 < param_7) goto LAB_142767c93;
+    if (dist < spreadMinDist) goto LAB_142767c93;
 LAB_142767c7f:
-    fVar13 = 1.0 - (param_4 - param_7) / (param_9 - param_7);
+    fVar12 = 1.0 - (dist - spreadMinDist) / (spreadMidPoint - spreadMinDist);
   }
   else {
-    if ((param_4 < param_9) || (param_8 <= param_4)) {
-      if ((param_4 < param_7) || (param_9 <= param_4)) goto LAB_142767c93;
+    if ((dist < spreadMidPoint) || (spreadMaxDist <= dist)) {
+      if ((dist < spreadMinDist) || (spreadMidPoint <= dist)) goto LAB_142767c93;
       goto LAB_142767c7f;
     }
-    fVar13 = (param_4 - param_9) / (param_8 - param_9);
+    fVar12 = (dist - spreadMidPoint) / (spreadMaxDist - spreadMidPoint);
   }
-  fVar17 = fVar17 * fVar13;
+  fVar16 = fVar16 * fVar12;
 LAB_142767c93:
-  fVar13 = param_2->v[1] * *(float *)((longlong)&(param_3->orient).axis + 4) +
-           param_2->v[0] * *(float *)&(param_3->orient).axis +
-           param_2->v[2] * *(float *)((longlong)&(param_3->orient).axis + 8);
-  _Y = -(param_2->v[1] * *(float *)((longlong)&(param_3->orient).axis + 0x10) +
-         param_2->v[0] * *(float *)((longlong)&(param_3->orient).axis + 0xc) +
-        param_2->v[2] * *(float *)((longlong)&(param_3->orient).axis + 0x14));
-  fVar11 = atan2f(_Y,fVar13);
-  uVar9 = 0;
-  pfVar10 = param_1;
+  fVar12 = delta->v[1] * *(float *)((longlong)&(listener->orient).axis + 4) +
+           delta->v[0] * *(float *)&(listener->orient).axis +
+           delta->v[2] * *(float *)((longlong)&(listener->orient).axis + 8);
+  _Y = -(delta->v[1] * *(float *)((longlong)&(listener->orient).axis + 0x10) +
+         delta->v[0] * *(float *)((longlong)&(listener->orient).axis + 0xc) +
+        delta->v[2] * *(float *)((longlong)&(listener->orient).axis + 0x14));
+  fVar10 = atan2f(_Y,fVar12);
+  uVar8 = 0;
+  pfVar9 = volumes;
   do {
-    pfVar6 = pfVar10;
+    pfVar5 = pfVar9;
     if (bVar2) {
-      pfVar6 = param_1;
+      pfVar5 = volumes;
     }
-    if ((fVar13 == auVar16._0_4_) && (_Y == auVar16._0_4_)) {
-      if (param_6) {
-        fVar12 = 0.20179108;
-        pfVar6[2] = 0.20179108;
+    if ((fVar12 == auVar15._0_4_) && (_Y == auVar15._0_4_)) {
+      if (includeCenterChannel) {
+        fVar11 = 0.20179108;
+        pfVar5[2] = 0.20179108;
       }
       else {
-        fVar12 = 0.23542292;
+        fVar11 = 0.23542292;
       }
-      *pfVar6 = fVar12;
-      pfVar6[1] = fVar12;
-      pfVar6[4] = fVar12;
-      pfVar6[5] = fVar12;
+      *pfVar5 = fVar11;
+      pfVar5[1] = fVar11;
+      pfVar5[4] = fVar11;
+      pfVar5[5] = fVar11;
     }
     else {
-      auVar14 = vpcmpeqd_avx(ZEXT416((uint)uVar9),ZEXT416(0));
-      auVar14 = vblendvps_avx(ZEXT416((uint)(fVar11 * 57.295776 + fVar17)),
-                              ZEXT416((uint)(fVar11 * 57.295776 - fVar17)),auVar14);
-      auVar15 = auVar16._0_16_;
-      auVar1 = vcmpss_avx(auVar14,auVar15,1);
-      auVar14 = vblendvps_avx(auVar14,ZEXT416((uint)(auVar14._0_4_ + 360.0)),auVar1);
-      auVar1 = vcmpss_avx(SUB6416(ZEXT464(0x43b40000),0),auVar14,2);
-      auVar14 = vblendvps_avx(auVar14,ZEXT416((uint)(auVar14._0_4_ - 360.0)),auVar1);
-      fVar12 = auVar14._0_4_;
-      if (param_6) {
-        if (315.0 < fVar12) {
-          fVar12 = (fVar12 - 315.0) * 0.022222223;
-          lVar5 = 2;
+      auVar13 = vpcmpeqd_avx(ZEXT416((uint)uVar8),ZEXT416(0));
+      auVar13 = vblendvps_avx(ZEXT416((uint)(fVar10 * 57.295776 + fVar16)),
+                              ZEXT416((uint)(fVar10 * 57.295776 - fVar16)),auVar13);
+      auVar14 = auVar15._0_16_;
+      auVar1 = vcmpss_avx(auVar13,auVar14,1);
+      auVar13 = vblendvps_avx(auVar13,ZEXT416((uint)(auVar13._0_4_ + 360.0)),auVar1);
+      auVar1 = vcmpss_avx(SUB6416(ZEXT464(0x43b40000),0),auVar13,2);
+      auVar13 = vblendvps_avx(auVar13,ZEXT416((uint)(auVar13._0_4_ - 360.0)),auVar1);
+      fVar11 = auVar13._0_4_;
+      if (includeCenterChannel) {
+        if (315.0 < fVar11) {
+          fVar11 = (fVar11 - 315.0) * 0.022222223;
+          lVar4 = 2;
           goto LAB_142767f19;
         }
-        if (270.0 < fVar12) {
+        if (270.0 < fVar11) {
 LAB_142767e8b:
-          auVar14 = ZEXT416((uint)((fVar12 - 270.0) * 0.022222223));
+          auVar13 = ZEXT416((uint)((fVar11 - 270.0) * 0.022222223));
           uVar3 = 4;
-          lVar5 = 0;
+          lVar4 = 0;
         }
-        else if (225.0 < fVar12) {
+        else if (225.0 < fVar11) {
 LAB_142767ea5:
           uVar3 = 6;
-          auVar14 = ZEXT416((uint)((fVar12 - 225.0) * 0.022222223));
-          lVar5 = 4;
+          auVar13 = ZEXT416((uint)((fVar11 - 225.0) * 0.022222223));
+          lVar4 = 4;
         }
-        else if (fVar12 <= 135.0) {
-          if (90.0 < fVar12) {
+        else if (fVar11 <= 135.0) {
+          if (90.0 < fVar11) {
 LAB_142767eda:
             uVar3 = 5;
-            auVar14 = ZEXT416((uint)((fVar12 - 90.0) * 0.022222223));
-            lVar5 = 7;
+            auVar13 = ZEXT416((uint)((fVar11 - 90.0) * 0.022222223));
+            lVar4 = 7;
           }
-          else if (45.0 < fVar12) {
+          else if (45.0 < fVar11) {
 LAB_142767ef4:
             uVar3 = 1;
-            auVar14 = ZEXT416((uint)((fVar12 - 45.0) * 0.022222223));
-            lVar5 = 5;
+            auVar13 = ZEXT416((uint)((fVar11 - 45.0) * 0.022222223));
+            lVar4 = 5;
           }
           else {
             uVar3 = 2;
-            auVar14 = ZEXT416((uint)(fVar12 * 0.022222223));
-            lVar5 = 1;
+            auVar13 = ZEXT416((uint)(fVar11 * 0.022222223));
+            lVar4 = 1;
           }
         }
         else {
           uVar3 = 7;
-          auVar14 = ZEXT416((uint)((fVar12 - 135.0) * 0.011111111));
-          lVar5 = 6;
+          auVar13 = ZEXT416((uint)((fVar11 - 135.0) * 0.011111111));
+          lVar4 = 6;
         }
       }
       else {
-        if (fVar12 <= 315.0) {
-          if (270.0 < fVar12) goto LAB_142767e8b;
-          if (225.0 < fVar12) goto LAB_142767ea5;
-          if (135.0 < fVar12) {
+        if (fVar11 <= 315.0) {
+          if (270.0 < fVar11) goto LAB_142767e8b;
+          if (225.0 < fVar11) goto LAB_142767ea5;
+          if (135.0 < fVar11) {
             uVar3 = 7;
-            auVar14 = ZEXT416((uint)((fVar12 - 135.0) * 0.011111111));
-            lVar5 = 6;
+            auVar13 = ZEXT416((uint)((fVar11 - 135.0) * 0.011111111));
+            lVar4 = 6;
             goto LAB_142767f1c;
           }
-          if (90.0 < fVar12) goto LAB_142767eda;
-          if (45.0 < fVar12) goto LAB_142767ef4;
-          fVar12 = fVar12 * 0.011111111 + 0.5;
+          if (90.0 < fVar11) goto LAB_142767eda;
+          if (45.0 < fVar11) goto LAB_142767ef4;
+          fVar11 = fVar11 * 0.011111111 + 0.5;
         }
         else {
-          fVar12 = (fVar12 - 315.0) * 0.011111111;
+          fVar11 = (fVar11 - 315.0) * 0.011111111;
         }
-        lVar5 = 1;
+        lVar4 = 1;
 LAB_142767f19:
-        auVar14 = ZEXT416((uint)fVar12);
+        auVar13 = ZEXT416((uint)fVar11);
         uVar3 = 0;
       }
 LAB_142767f1c:
-      auVar1 = vmaxss_avx(ZEXT416((uint)(auVar18._0_4_ - auVar14._0_4_)),auVar15);
-      auVar1 = vminss_avx(auVar1,auVar18._0_16_);
-      auVar1 = vmaxss_avx(ZEXT416((uint)pfVar6[uVar3]),auVar1);
-      pfVar6[uVar3] = auVar1._0_4_;
-      auVar14 = vmaxss_avx(auVar14,auVar15);
-      auVar14 = vminss_avx(auVar14,auVar18._0_16_);
-      auVar14 = vmaxss_avx(auVar14,ZEXT416((uint)pfVar6[lVar5]));
-      pfVar6[lVar5] = auVar14._0_4_;
+      auVar1 = vmaxss_avx(ZEXT416((uint)(auVar17._0_4_ - auVar13._0_4_)),auVar14);
+      auVar1 = vminss_avx(auVar1,auVar17._0_16_);
+      auVar1 = vmaxss_avx(ZEXT416((uint)pfVar5[uVar3]),auVar1);
+      pfVar5[uVar3] = auVar1._0_4_;
+      auVar13 = vmaxss_avx(auVar13,auVar14);
+      auVar13 = vminss_avx(auVar13,auVar17._0_16_);
+      auVar13 = vmaxss_avx(auVar13,ZEXT416((uint)pfVar5[lVar4]));
+      pfVar5[lVar4] = auVar13._0_4_;
     }
-    uVar8 = (uint)uVar9 + 1;
-    uVar9 = (ulonglong)uVar8;
-    pfVar10 = pfVar10 + 0x10;
-    if (iVar7 <= (int)uVar8) {
+    uVar7 = (uint)uVar8 + 1;
+    uVar8 = (ulonglong)uVar7;
+    pfVar9 = pfVar9 + 0x10;
+    if (iVar6 <= (int)uVar7) {
       return;
     }
   } while( true );
@@ -1220,164 +1227,166 @@ LAB_142767f1c:
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
 void __cdecl
-SND_Spatialize51(float *param_1,vec3_t *param_2,snd_listener *param_3,float param_4,int param_5,
-                bool param_6,float param_7,float param_8,float param_9,float param_10)
+SND_Spatialize51(float *volumes,vec3_t *delta,snd_listener *listener,float dist,int srcChannelCount,
+                bool includeCenterChannel,float spreadMinDist,float spreadMaxDist,
+                float spreadMidPoint,float stereoSpreadMaxAngle)
 
 {
   undefined1 auVar1 [16];
   bool bVar2;
   ulonglong uVar3;
-  SpeakerInfo *pSVar4;
-  longlong lVar5;
-  float *pfVar6;
-  uint uVar7;
-  ulonglong uVar8;
-  float *pfVar9;
+  SpeakerInfo *spkInfos;
+  longlong lVar4;
+  float *pfVar5;
+  uint uVar6;
+  ulonglong uVar7;
+  float *pfVar8;
+  float fVar9;
   float fVar10;
   float fVar11;
-  float fVar12;
+  undefined1 auVar12 [16];
   undefined1 auVar13 [16];
-  undefined1 auVar14 [16];
-  undefined1 auVar15 [64];
-  float fVar16;
-  undefined1 auVar17 [64];
-  float fVar18;
+  undefined1 auVar14 [64];
+  float fVar15;
+  undefined1 auVar16 [64];
+  float fVar17;
   float _Y;
   
   bVar2 = Dvar_GetBool_Internal_DebugName
                     (DCONST_DVARBOOL_snd_dolby_panning_disable,"snd_dolby_panning_disable");
   if (!bVar2) {
-    pSVar4 = s_speakerInfo51;
-    if (!param_6) {
-      pSVar4 = s_speakerInfoQuad;
+    spkInfos = s_speakerInfo51;
+    if (!includeCenterChannel) {
+      spkInfos = s_speakerInfoQuad;
     }
-    SND_SpatializeDolby(pSVar4,param_6 + 4,param_1,param_2,param_3,param_4,param_5,param_6,param_7,
-                        param_8,param_9,param_10);
+    SND_SpatializeDolby(spkInfos,includeCenterChannel + 4,volumes,delta,listener,dist,
+                        srcChannelCount,includeCenterChannel,spreadMinDist,spreadMaxDist,
+                        spreadMidPoint,stereoSpreadMaxAngle);
     return;
   }
   bVar2 = false;
-  auVar17 = ZEXT464(0x3f800000);
-  fVar18 = 0.5;
-  auVar15 = ZEXT1264(ZEXT812(0));
-  fVar16 = 0.0;
-  if (param_8 <= 0.0) goto LAB_1427675f2;
-  bVar2 = param_5 == 1;
-  param_5 = 2;
-  fVar16 = param_10 * 0.5;
-  if (param_9 == param_8) {
-    if (param_8 <= param_4) {
-      fVar16 = 0.0;
+  auVar16 = ZEXT464(0x3f800000);
+  fVar17 = 0.5;
+  auVar14 = ZEXT1264(ZEXT812(0));
+  fVar15 = 0.0;
+  if (spreadMaxDist <= 0.0) goto LAB_1427675f2;
+  bVar2 = srcChannelCount == 1;
+  srcChannelCount = 2;
+  fVar15 = stereoSpreadMaxAngle * 0.5;
+  if (spreadMidPoint == spreadMaxDist) {
+    if (spreadMaxDist <= dist) {
+      fVar15 = 0.0;
       goto LAB_1427675f2;
     }
-    if (param_4 < param_7) goto LAB_1427675f2;
+    if (dist < spreadMinDist) goto LAB_1427675f2;
 LAB_1427675de:
-    fVar12 = 1.0 - (param_4 - param_7) / (param_9 - param_7);
+    fVar11 = 1.0 - (dist - spreadMinDist) / (spreadMidPoint - spreadMinDist);
   }
   else {
-    if ((param_4 < param_9) || (param_8 <= param_4)) {
-      if ((param_4 < param_7) || (param_9 <= param_4)) goto LAB_1427675f2;
+    if ((dist < spreadMidPoint) || (spreadMaxDist <= dist)) {
+      if ((dist < spreadMinDist) || (spreadMidPoint <= dist)) goto LAB_1427675f2;
       goto LAB_1427675de;
     }
-    fVar12 = (param_4 - param_9) / (param_8 - param_9);
+    fVar11 = (dist - spreadMidPoint) / (spreadMaxDist - spreadMidPoint);
   }
-  fVar16 = fVar16 * fVar12;
+  fVar15 = fVar15 * fVar11;
 LAB_1427675f2:
-  fVar12 = param_2->v[1] * *(float *)((longlong)&(param_3->orient).axis + 4) +
-           param_2->v[0] * *(float *)&(param_3->orient).axis +
-           param_2->v[2] * *(float *)((longlong)&(param_3->orient).axis + 8);
-  _Y = -(param_2->v[1] * *(float *)((longlong)&(param_3->orient).axis + 0x10) +
-         param_2->v[0] * *(float *)((longlong)&(param_3->orient).axis + 0xc) +
-        param_2->v[2] * *(float *)((longlong)&(param_3->orient).axis + 0x14));
-  fVar10 = atan2f(_Y,fVar12);
-  uVar8 = 0;
-  pfVar9 = param_1;
-  if (0 < param_5) {
+  fVar11 = delta->v[1] * *(float *)((longlong)&(listener->orient).axis + 4) +
+           delta->v[0] * *(float *)&(listener->orient).axis +
+           delta->v[2] * *(float *)((longlong)&(listener->orient).axis + 8);
+  _Y = -(delta->v[1] * *(float *)((longlong)&(listener->orient).axis + 0x10) +
+         delta->v[0] * *(float *)((longlong)&(listener->orient).axis + 0xc) +
+        delta->v[2] * *(float *)((longlong)&(listener->orient).axis + 0x14));
+  fVar9 = atan2f(_Y,fVar11);
+  uVar7 = 0;
+  pfVar8 = volumes;
+  if (0 < srcChannelCount) {
     do {
-      pfVar6 = pfVar9;
+      pfVar5 = pfVar8;
       if (bVar2) {
-        pfVar6 = param_1;
+        pfVar5 = volumes;
       }
-      if ((fVar12 == auVar15._0_4_) && (_Y == auVar15._0_4_)) {
-        if (param_6) {
-          fVar11 = 0.2825075;
-          pfVar6[2] = 0.2825075;
+      if ((fVar11 == auVar14._0_4_) && (_Y == auVar14._0_4_)) {
+        if (includeCenterChannel) {
+          fVar10 = 0.2825075;
+          pfVar5[2] = 0.2825075;
         }
         else {
-          fVar11 = 0.3531344;
+          fVar10 = 0.3531344;
         }
-        *pfVar6 = fVar11;
-        pfVar6[1] = fVar11;
-        pfVar6[4] = fVar11;
-        pfVar6[5] = fVar11;
+        *pfVar5 = fVar10;
+        pfVar5[1] = fVar10;
+        pfVar5[4] = fVar10;
+        pfVar5[5] = fVar10;
       }
       else {
-        auVar13 = vpcmpeqd_avx(ZEXT416((uint)uVar8),ZEXT416(0));
-        auVar13 = vblendvps_avx(ZEXT416((uint)(fVar10 * 57.295776 + fVar16)),
-                                ZEXT416((uint)(fVar10 * 57.295776 - fVar16)),auVar13);
-        auVar14 = auVar15._0_16_;
-        auVar1 = vcmpss_avx(auVar13,auVar14,1);
-        auVar13 = vblendvps_avx(auVar13,ZEXT416((uint)(auVar13._0_4_ + 360.0)),auVar1);
-        auVar1 = vcmpss_avx(SUB6416(ZEXT464(0x43b40000),0),auVar13,2);
-        auVar13 = vblendvps_avx(auVar13,ZEXT416((uint)(auVar13._0_4_ - 360.0)),auVar1);
-        fVar11 = auVar13._0_4_;
-        if (param_6) {
-          if (315.0 < fVar11) {
-            fVar11 = (fVar11 - 315.0) * 0.022222223;
-            lVar5 = 2;
+        auVar12 = vpcmpeqd_avx(ZEXT416((uint)uVar7),ZEXT416(0));
+        auVar12 = vblendvps_avx(ZEXT416((uint)(fVar9 * 57.295776 + fVar15)),
+                                ZEXT416((uint)(fVar9 * 57.295776 - fVar15)),auVar12);
+        auVar13 = auVar14._0_16_;
+        auVar1 = vcmpss_avx(auVar12,auVar13,1);
+        auVar12 = vblendvps_avx(auVar12,ZEXT416((uint)(auVar12._0_4_ + 360.0)),auVar1);
+        auVar1 = vcmpss_avx(SUB6416(ZEXT464(0x43b40000),0),auVar12,2);
+        auVar12 = vblendvps_avx(auVar12,ZEXT416((uint)(auVar12._0_4_ - 360.0)),auVar1);
+        fVar10 = auVar12._0_4_;
+        if (includeCenterChannel) {
+          if (315.0 < fVar10) {
+            fVar10 = (fVar10 - 315.0) * 0.022222223;
+            lVar4 = 2;
             goto LAB_142767822;
           }
-          if (225.0 < fVar11) {
+          if (225.0 < fVar10) {
 LAB_1427677cd:
-            auVar13 = ZEXT416((uint)((fVar11 - 225.0) * 0.011111111));
+            auVar12 = ZEXT416((uint)((fVar10 - 225.0) * 0.011111111));
             uVar3 = 4;
-            lVar5 = 0;
+            lVar4 = 0;
           }
-          else if (135.0 < fVar11) {
+          else if (135.0 < fVar10) {
 LAB_1427677e7:
             uVar3 = 5;
-            auVar13 = ZEXT416((uint)((fVar11 - 135.0) * 0.011111111));
-            lVar5 = 4;
+            auVar12 = ZEXT416((uint)((fVar10 - 135.0) * 0.011111111));
+            lVar4 = 4;
           }
-          else if (45.0 < fVar11) {
+          else if (45.0 < fVar10) {
 LAB_142767801:
             uVar3 = 1;
-            auVar13 = ZEXT416((uint)((fVar11 - 45.0) * 0.011111111));
-            lVar5 = 5;
+            auVar12 = ZEXT416((uint)((fVar10 - 45.0) * 0.011111111));
+            lVar4 = 5;
           }
           else {
             uVar3 = 2;
-            auVar13 = ZEXT416((uint)(fVar11 * 0.022222223));
-            lVar5 = 1;
+            auVar12 = ZEXT416((uint)(fVar10 * 0.022222223));
+            lVar4 = 1;
           }
         }
         else {
-          if (fVar11 <= 315.0) {
-            if (225.0 < fVar11) goto LAB_1427677cd;
-            if (135.0 < fVar11) goto LAB_1427677e7;
-            if (45.0 < fVar11) goto LAB_142767801;
-            fVar11 = fVar11 * 0.011111111 + fVar18;
+          if (fVar10 <= 315.0) {
+            if (225.0 < fVar10) goto LAB_1427677cd;
+            if (135.0 < fVar10) goto LAB_1427677e7;
+            if (45.0 < fVar10) goto LAB_142767801;
+            fVar10 = fVar10 * 0.011111111 + fVar17;
           }
           else {
-            fVar11 = (fVar11 - 315.0) * 0.011111111;
+            fVar10 = (fVar10 - 315.0) * 0.011111111;
           }
-          lVar5 = 1;
+          lVar4 = 1;
 LAB_142767822:
-          auVar13 = ZEXT416((uint)fVar11);
+          auVar12 = ZEXT416((uint)fVar10);
           uVar3 = 0;
         }
-        auVar1 = vmaxss_avx(ZEXT416((uint)(auVar17._0_4_ - auVar13._0_4_)),auVar14);
-        auVar1 = vminss_avx(auVar1,auVar17._0_16_);
-        auVar1 = vmaxss_avx(auVar1,ZEXT416((uint)pfVar6[uVar3]));
-        pfVar6[uVar3] = auVar1._0_4_;
-        auVar13 = vmaxss_avx(auVar13,auVar14);
-        auVar13 = vminss_avx(auVar13,auVar17._0_16_);
-        auVar13 = vmaxss_avx(auVar13,ZEXT416((uint)pfVar6[lVar5]));
-        pfVar6[lVar5] = auVar13._0_4_;
+        auVar1 = vmaxss_avx(ZEXT416((uint)(auVar16._0_4_ - auVar12._0_4_)),auVar13);
+        auVar1 = vminss_avx(auVar1,auVar16._0_16_);
+        auVar1 = vmaxss_avx(auVar1,ZEXT416((uint)pfVar5[uVar3]));
+        pfVar5[uVar3] = auVar1._0_4_;
+        auVar12 = vmaxss_avx(auVar12,auVar13);
+        auVar12 = vminss_avx(auVar12,auVar16._0_16_);
+        auVar12 = vmaxss_avx(auVar12,ZEXT416((uint)pfVar5[lVar4]));
+        pfVar5[lVar4] = auVar12._0_4_;
       }
-      uVar7 = (uint)uVar8 + 1;
-      uVar8 = (ulonglong)uVar7;
-      pfVar9 = pfVar9 + 0x10;
-    } while ((int)uVar7 < param_5);
+      uVar6 = (uint)uVar7 + 1;
+      uVar7 = (ulonglong)uVar6;
+      pfVar8 = pfVar8 + 0x10;
+    } while ((int)uVar6 < srcChannelCount);
   }
   return;
 }
@@ -1389,12 +1398,14 @@ LAB_142767822:
 
 void __cdecl
 SND_SpatializeStereo
-          (float *param_1,vec3_t *param_2,snd_listener *param_3,float param_4,int param_5,
-          bool param_6,float param_7,float param_8,float param_9,float param_10)
+          (float *volumes,vec3_t *delta,snd_listener *listener,float dist,int srcChannelCount,
+          bool includeCenterChannel,float spreadMinDist,float spreadMaxDist,float spreadMidPoint,
+          float stereoSpreadMaxAngle)
 
 {
-  SND_SpatializeDolby(s_speakerInfoStereo,2,param_1,param_2,param_3,param_4,param_5,param_6,param_7,
-                      param_8,param_9,param_10);
+  SND_SpatializeDolby(s_speakerInfoStereo,2,volumes,delta,listener,dist,srcChannelCount,
+                      includeCenterChannel,spreadMinDist,spreadMaxDist,spreadMidPoint,
+                      stereoSpreadMaxAngle);
   return;
 }
 
@@ -1403,8 +1414,7 @@ SND_SpatializeStereo
 
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl
-SND_SpatializeReverb(float *param_1,vec3_t *param_2,snd_listener *param_3,float param_4)
+void __cdecl SND_SpatializeReverb(float *volumes,vec3_t *delta,snd_listener *listener,float minVol)
 
 {
   undefined1 auVar1 [16];
@@ -1420,18 +1430,18 @@ SND_SpatializeReverb(float *param_1,vec3_t *param_2,snd_listener *param_3,float 
   float _Y;
   ulonglong uVar5;
   
-  _X = -param_2->v[1] * *(float *)((longlong)&(param_3->orient).axis + 4) +
-       -param_2->v[0] * *(float *)&(param_3->orient).axis +
-       -param_2->v[2] * *(float *)((longlong)&(param_3->orient).axis + 8);
-  _Y = -(-param_2->v[1] * *(float *)((longlong)&(param_3->orient).axis + 0x10) +
-         -param_2->v[0] * *(float *)((longlong)&(param_3->orient).axis + 0xc) +
-        -param_2->v[2] * *(float *)((longlong)&(param_3->orient).axis + 0x14));
+  _X = -delta->v[1] * *(float *)((longlong)&(listener->orient).axis + 4) +
+       -delta->v[0] * *(float *)&(listener->orient).axis +
+       -delta->v[2] * *(float *)((longlong)&(listener->orient).axis + 8);
+  _Y = -(-delta->v[1] * *(float *)((longlong)&(listener->orient).axis + 0x10) +
+         -delta->v[0] * *(float *)((longlong)&(listener->orient).axis + 0xc) +
+        -delta->v[2] * *(float *)((longlong)&(listener->orient).axis + 0x14));
   fVar7 = atan2f(_Y,_X);
   uVar6 = 0;
-  *param_1 = 1.0;
-  param_1[0x11] = 1.0;
-  param_1[0x24] = 1.0;
-  param_1[0x35] = 1.0;
+  *volumes = 1.0;
+  volumes[0x11] = 1.0;
+  volumes[0x24] = 1.0;
+  volumes[0x35] = 1.0;
   auVar10._0_12_ = ZEXT812(0);
   auVar10._12_4_ = 0;
   uVar5 = uVar6;
@@ -1477,14 +1487,12 @@ LAB_142768844:
       }
       auVar9 = vmaxss_avx(ZEXT416((uint)(fVar8 * 0.011111111)),auVar10);
       auVar9 = vminss_avx(auVar9,SUB6416(ZEXT464(0x3f800000),0));
-      *(float *)(uVar3 + (longlong)param_1) =
-           *(float *)(uVar3 + (longlong)param_1) -
-           (1.0 - ((1.0 - param_4) * auVar9._0_4_ + param_4));
+      *(float *)(uVar3 + (longlong)volumes) =
+           *(float *)(uVar3 + (longlong)volumes) - (1.0 - ((1.0 - minVol) * auVar9._0_4_ + minVol));
       auVar9 = vmaxss_avx(ZEXT416((uint)(1.0 - fVar8 * 0.011111111)),auVar10);
       auVar9 = vminss_avx(auVar9,SUB6416(ZEXT464(0x3f800000),0));
-      *(float *)(uVar2 + (longlong)param_1) =
-           *(float *)(uVar2 + (longlong)param_1) -
-           (1.0 - (auVar9._0_4_ * (1.0 - param_4) + param_4));
+      *(float *)(uVar2 + (longlong)volumes) =
+           *(float *)(uVar2 + (longlong)volumes) - (1.0 - (auVar9._0_4_ * (1.0 - minVol) + minVol));
     }
     uVar4 = (uint)uVar5 + 1;
     uVar5 = (ulonglong)uVar4;

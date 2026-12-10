@@ -5,7 +5,7 @@
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl CM_CalcTraceExtents(TraceExtents *param_1)
+void __cdecl CM_CalcTraceExtents(TraceExtents *extents)
 
 {
   float fVar1;
@@ -19,22 +19,22 @@ void __cdecl CM_CalcTraceExtents(TraceExtents *param_1)
   ulonglong local_58;
   
   local_58 = __security_cookie ^ (ulonglong)auStackY_a8;
-  fVar1 = (param_1->end).v[0] - (param_1->start).v[0];
-  fVar2 = (param_1->end).v[1] - (param_1->start).v[1];
-  fVar3 = (param_1->end).v[2] - (param_1->start).v[2];
-  (param_1->midPoint).v[0] = ((param_1->end).v[0] + (param_1->start).v[0]) * 0.5;
-  (param_1->midPoint).v[1] = ((param_1->end).v[1] + (param_1->start).v[1]) * 0.5;
-  (param_1->midPoint).v[2] = ((param_1->end).v[2] + (param_1->start).v[2]) * 0.5;
-  (param_1->halfDelta).v[2] = fVar3 * 0.5;
+  fVar1 = (extents->end).v[0] - (extents->start).v[0];
+  fVar2 = (extents->end).v[1] - (extents->start).v[1];
+  fVar3 = (extents->end).v[2] - (extents->start).v[2];
+  (extents->midPoint).v[0] = ((extents->end).v[0] + (extents->start).v[0]) * 0.5;
+  (extents->midPoint).v[1] = ((extents->end).v[1] + (extents->start).v[1]) * 0.5;
+  (extents->midPoint).v[2] = ((extents->end).v[2] + (extents->start).v[2]) * 0.5;
+  (extents->halfDelta).v[2] = fVar3 * 0.5;
   fVar6 = fVar1 * 0.5;
-  (param_1->halfDelta).v[0] = fVar6;
-  (param_1->halfDelta).v[1] = fVar2 * 0.5;
-  (param_1->halfDeltaAbs).v[0] = ABS(fVar6);
-  (param_1->halfDeltaAbs).v[1] = ABS((param_1->halfDelta).v[1]);
+  (extents->halfDelta).v[0] = fVar6;
+  (extents->halfDelta).v[1] = fVar2 * 0.5;
+  (extents->halfDeltaAbs).v[0] = ABS(fVar6);
+  (extents->halfDeltaAbs).v[1] = ABS((extents->halfDelta).v[1]);
   uVar4 = 0;
   pfVar5 = local_68;
   local_68[2] = ABS(fVar3);
-  (param_1->halfDeltaAbs).v[2] = ABS((param_1->halfDelta).v[2]);
+  (extents->halfDeltaAbs).v[2] = ABS((extents->halfDelta).v[2]);
   local_68[0] = ABS(fVar1);
   local_68[1] = ABS(fVar2);
   while( true ) {
@@ -59,15 +59,15 @@ void __cdecl CM_CalcTraceExtents(TraceExtents *param_1)
       fVar6 = 0.0;
     }
     if (2 < uVar4) break;
-    *(float *)((longlong)pfVar5 + (longlong)param_1 + (0x30 - (longlong)local_68)) = fVar6;
+    *(float *)((longlong)pfVar5 + (longlong)extents + (0x30 - (longlong)local_68)) = fVar6;
     pfVar5 = pfVar5 + 1;
     uVar4 = uVar4 + 1;
     if (2 < (int)uVar4) {
-      param_1->midPointPad = 0.0;
-      param_1->halfDeltaPad = 0.0;
-      param_1->halfDeltaAbsPad = 0.0;
-      param_1->startPad = 0.0;
-      param_1->endPad = 0.0;
+      extents->midPointPad = 0.0;
+      extents->halfDeltaPad = 0.0;
+      extents->halfDeltaAbsPad = 0.0;
+      extents->startPad = 0.0;
+      extents->endPad = 0.0;
       return;
     }
   }
@@ -97,7 +97,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl CM_TraceBox_Float4(TraceExtents *param_1,Bounds *param_2,float param_3)
+int __cdecl CM_TraceBox_Float4(TraceExtents *extents,Bounds *bounds,float fraction)
 
 {
   uint uVar1;
@@ -118,32 +118,32 @@ int __cdecl CM_TraceBox_Float4(TraceExtents *param_1,Bounds *param_2,float param
   undefined1 local_78 [16];
   
   auVar8._4_60_ = in_register_00001284;
-  auVar8._0_4_ = param_3;
+  auVar8._0_4_ = fraction;
   auVar11._4_8_ = local_78._4_8_;
-  auVar11._0_4_ = (param_1->start).v[0];
+  auVar11._0_4_ = (extents->start).v[0];
   auVar11._12_4_ = 0;
-  auVar4 = vinsertps_avx(auVar11,ZEXT416((uint)(param_1->start).v[1]),0x10);
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(param_1->start).v[2]),0x20);
+  auVar4 = vinsertps_avx(auVar11,ZEXT416((uint)(extents->start).v[1]),0x10);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(extents->start).v[2]),0x20);
   auVar12._4_8_ = auVar4._4_8_;
-  auVar12._0_4_ = (param_1->halfDelta).v[0];
+  auVar12._0_4_ = (extents->halfDelta).v[0];
   auVar12._12_4_ = 0;
-  auVar11 = vinsertps_avx(auVar12,ZEXT416((uint)(param_1->halfDelta).v[1]),0x10);
-  auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)(param_1->halfDelta).v[2]),0x20);
+  auVar11 = vinsertps_avx(auVar12,ZEXT416((uint)(extents->halfDelta).v[1]),0x10);
+  auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)(extents->halfDelta).v[2]),0x20);
   auVar13._4_8_ = auVar11._4_8_;
-  auVar13._0_4_ = (param_1->halfDeltaAbs).v[0];
+  auVar13._0_4_ = (extents->halfDeltaAbs).v[0];
   auVar13._12_4_ = 0;
-  auVar12 = vinsertps_avx(auVar13,ZEXT416((uint)(param_1->halfDeltaAbs).v[1]),0x10);
-  auVar12 = vinsertps_avx(auVar12,ZEXT416((uint)(param_1->halfDeltaAbs).v[2]),0x20);
+  auVar12 = vinsertps_avx(auVar13,ZEXT416((uint)(extents->halfDeltaAbs).v[1]),0x10);
+  auVar12 = vinsertps_avx(auVar12,ZEXT416((uint)(extents->halfDeltaAbs).v[2]),0x20);
   auVar10._4_8_ = auVar12._4_8_;
-  auVar10._0_4_ = (param_2->midPoint).v[0];
+  auVar10._0_4_ = (bounds->midPoint).v[0];
   auVar10._12_4_ = 0;
-  auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)(param_2->midPoint).v[1]),0x10);
-  auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)(param_2->midPoint).v[2]),0x20);
+  auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)(bounds->midPoint).v[1]),0x10);
+  auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)(bounds->midPoint).v[2]),0x20);
   auVar14._4_8_ = auVar10._4_8_;
-  auVar14._0_4_ = (param_2->halfSize).v[0];
+  auVar14._0_4_ = (bounds->halfSize).v[0];
   auVar14._12_4_ = 0;
-  auVar13 = vinsertps_avx(auVar14,ZEXT416((uint)(param_2->halfSize).v[1]),0x10);
-  auVar13 = vinsertps_avx(auVar13,ZEXT416((uint)(param_2->halfSize).v[2]),0x20);
+  auVar13 = vinsertps_avx(auVar14,ZEXT416((uint)(bounds->halfSize).v[1]),0x10);
+  auVar13 = vinsertps_avx(auVar13,ZEXT416((uint)(bounds->halfSize).v[2]),0x20);
   auVar14 = vshufps_avx(auVar8._0_16_,auVar8._0_16_,0);
   auVar3._0_4_ = auVar14._0_4_ * auVar11._0_4_ + auVar4._0_4_;
   auVar3._4_4_ = auVar14._4_4_ * auVar11._4_4_ + auVar4._4_4_;
@@ -199,7 +199,7 @@ int __cdecl CM_TraceBox_Float4(TraceExtents *param_1,Bounds *param_2,float param
 
 // 141390E40  CM_TraceBox_NoFloat4  (qcommon/cm_tracebox.cpp:98)
 
-int __cdecl CM_TraceBox_NoFloat4(TraceExtents *param_1,Bounds *param_2,float param_3)
+int __cdecl CM_TraceBox_NoFloat4(TraceExtents *extents,Bounds *bounds,float fraction)
 
 {
   float fVar1;
@@ -213,23 +213,23 @@ int __cdecl CM_TraceBox_NoFloat4(TraceExtents *param_1,Bounds *param_2,float par
   float fVar9;
   float fVar10;
   
-  fVar1 = (param_1->halfDelta).v[0];
-  fVar2 = (param_1->halfDeltaAbs).v[0];
-  fVar3 = (param_2->halfSize).v[0];
-  fVar8 = (fVar1 * param_3 + (param_1->start).v[0]) - (param_2->midPoint).v[0];
-  if (ABS(fVar8) <= fVar2 * param_3 + fVar3) {
-    fVar4 = (param_1->halfDelta).v[1];
-    fVar5 = (param_1->halfDeltaAbs).v[1];
-    fVar6 = (param_2->halfSize).v[1];
-    fVar9 = (fVar4 * param_3 + (param_1->start).v[1]) - (param_2->midPoint).v[1];
-    if (ABS(fVar9) <= fVar5 * param_3 + fVar6) {
-      fVar7 = (param_1->halfDelta).v[2];
-      fVar10 = (fVar7 * param_3 + (param_1->start).v[2]) - (param_2->midPoint).v[2];
-      if ((((ABS(fVar10) <= param_3 * (param_1->halfDeltaAbs).v[2] + (param_2->halfSize).v[2]) &&
+  fVar1 = (extents->halfDelta).v[0];
+  fVar2 = (extents->halfDeltaAbs).v[0];
+  fVar3 = (bounds->halfSize).v[0];
+  fVar8 = (fVar1 * fraction + (extents->start).v[0]) - (bounds->midPoint).v[0];
+  if (ABS(fVar8) <= fVar2 * fraction + fVar3) {
+    fVar4 = (extents->halfDelta).v[1];
+    fVar5 = (extents->halfDeltaAbs).v[1];
+    fVar6 = (bounds->halfSize).v[1];
+    fVar9 = (fVar4 * fraction + (extents->start).v[1]) - (bounds->midPoint).v[1];
+    if (ABS(fVar9) <= fVar5 * fraction + fVar6) {
+      fVar7 = (extents->halfDelta).v[2];
+      fVar10 = (fVar7 * fraction + (extents->start).v[2]) - (bounds->midPoint).v[2];
+      if ((((ABS(fVar10) <= fraction * (extents->halfDeltaAbs).v[2] + (bounds->halfSize).v[2]) &&
            (ABS(fVar10 * fVar4 - fVar9 * fVar7) <=
-            (param_1->halfDeltaAbs).v[2] * fVar6 + fVar5 * (param_2->halfSize).v[2])) &&
+            (extents->halfDeltaAbs).v[2] * fVar6 + fVar5 * (bounds->halfSize).v[2])) &&
           (ABS(fVar8 * fVar7 - fVar10 * fVar1) <=
-           (param_1->halfDeltaAbs).v[2] * fVar3 + fVar2 * (param_2->halfSize).v[2])) &&
+           (extents->halfDeltaAbs).v[2] * fVar3 + fVar2 * (bounds->halfSize).v[2])) &&
          (ABS(fVar9 * fVar1 - fVar8 * fVar4) <= fVar5 * fVar3 + fVar6 * fVar2)) {
         return 0;
       }
@@ -243,7 +243,7 @@ int __cdecl CM_TraceBox_NoFloat4(TraceExtents *param_1,Bounds *param_2,float par
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-int __cdecl CM_TraceBox(TraceExtents *param_1,Bounds *param_2,float param_3)
+int __cdecl CM_TraceBox(TraceExtents *extents,Bounds *bounds,float fraction)
 
 {
   uint uVar1;
@@ -264,32 +264,32 @@ int __cdecl CM_TraceBox(TraceExtents *param_1,Bounds *param_2,float param_3)
   undefined1 auStack_78 [16];
   
   auVar8._4_60_ = in_register_00001284;
-  auVar8._0_4_ = param_3;
+  auVar8._0_4_ = fraction;
   auVar11._4_8_ = auStack_78._4_8_;
-  auVar11._0_4_ = (param_1->start).v[0];
+  auVar11._0_4_ = (extents->start).v[0];
   auVar11._12_4_ = 0;
-  auVar4 = vinsertps_avx(auVar11,ZEXT416((uint)(param_1->start).v[1]),0x10);
-  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(param_1->start).v[2]),0x20);
+  auVar4 = vinsertps_avx(auVar11,ZEXT416((uint)(extents->start).v[1]),0x10);
+  auVar4 = vinsertps_avx(auVar4,ZEXT416((uint)(extents->start).v[2]),0x20);
   auVar12._4_8_ = auVar4._4_8_;
-  auVar12._0_4_ = (param_1->halfDelta).v[0];
+  auVar12._0_4_ = (extents->halfDelta).v[0];
   auVar12._12_4_ = 0;
-  auVar11 = vinsertps_avx(auVar12,ZEXT416((uint)(param_1->halfDelta).v[1]),0x10);
-  auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)(param_1->halfDelta).v[2]),0x20);
+  auVar11 = vinsertps_avx(auVar12,ZEXT416((uint)(extents->halfDelta).v[1]),0x10);
+  auVar11 = vinsertps_avx(auVar11,ZEXT416((uint)(extents->halfDelta).v[2]),0x20);
   auVar13._4_8_ = auVar11._4_8_;
-  auVar13._0_4_ = (param_1->halfDeltaAbs).v[0];
+  auVar13._0_4_ = (extents->halfDeltaAbs).v[0];
   auVar13._12_4_ = 0;
-  auVar12 = vinsertps_avx(auVar13,ZEXT416((uint)(param_1->halfDeltaAbs).v[1]),0x10);
-  auVar12 = vinsertps_avx(auVar12,ZEXT416((uint)(param_1->halfDeltaAbs).v[2]),0x20);
+  auVar12 = vinsertps_avx(auVar13,ZEXT416((uint)(extents->halfDeltaAbs).v[1]),0x10);
+  auVar12 = vinsertps_avx(auVar12,ZEXT416((uint)(extents->halfDeltaAbs).v[2]),0x20);
   auVar10._4_8_ = auVar12._4_8_;
-  auVar10._0_4_ = (param_2->midPoint).v[0];
+  auVar10._0_4_ = (bounds->midPoint).v[0];
   auVar10._12_4_ = 0;
-  auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)(param_2->midPoint).v[1]),0x10);
-  auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)(param_2->midPoint).v[2]),0x20);
+  auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)(bounds->midPoint).v[1]),0x10);
+  auVar10 = vinsertps_avx(auVar10,ZEXT416((uint)(bounds->midPoint).v[2]),0x20);
   auVar14._4_8_ = auVar10._4_8_;
-  auVar14._0_4_ = (param_2->halfSize).v[0];
+  auVar14._0_4_ = (bounds->halfSize).v[0];
   auVar14._12_4_ = 0;
-  auVar13 = vinsertps_avx(auVar14,ZEXT416((uint)(param_2->halfSize).v[1]),0x10);
-  auVar13 = vinsertps_avx(auVar13,ZEXT416((uint)(param_2->halfSize).v[2]),0x20);
+  auVar13 = vinsertps_avx(auVar14,ZEXT416((uint)(bounds->halfSize).v[1]),0x10);
+  auVar13 = vinsertps_avx(auVar13,ZEXT416((uint)(bounds->halfSize).v[2]),0x20);
   auVar14 = vshufps_avx(auVar8._0_16_,auVar8._0_16_,0);
   auVar3._0_4_ = auVar14._0_4_ * auVar11._0_4_ + auVar4._0_4_;
   auVar3._4_4_ = auVar14._4_4_ * auVar11._4_4_ + auVar4._4_4_;

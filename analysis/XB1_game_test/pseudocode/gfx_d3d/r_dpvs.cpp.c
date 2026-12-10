@@ -33,20 +33,21 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 bool __cdecl
-R_IsCellTransientZoneLoaded(GfxWorld *param_1,GfxWorldTransientDrawContext *param_2,uint param_3)
+R_IsCellTransientZoneLoaded
+          (GfxWorld *world,GfxWorldTransientDrawContext *worldTransientContext,uint cellIndex)
 
 {
   ushort uVar1;
   
-  if ((param_1->dpvsPlanes).cellCount <= param_3) {
+  if ((world->dpvsPlanes).cellCount <= cellIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.h",0x41,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cellIndex ) < (unsigned)( world->dpvsPlanes.cellCount )",
                        "cellIndex doesn\'t index world->dpvsPlanes.cellCount\n\t%i not in [0, %i)");
   }
-  uVar1 = param_1->cellTransientInfos[param_3].transientZone;
-  if (param_2->zoneCount <= (uint)uVar1) {
+  uVar1 = world->cellTransientInfos[cellIndex].transientZone;
+  if (worldTransientContext->zoneCount <= (uint)uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.h",0x44,
                        ASSERT_TYPE_ASSERT,
@@ -55,7 +56,7 @@ R_IsCellTransientZoneLoaded(GfxWorld *param_1,GfxWorldTransientDrawContext *para
                        "transientZoneIndex doesn\'t index worldTransientContext.zoneCount\n\t%i not in [0, %i)"
                       );
   }
-  return param_2->drawCellsPtrs[uVar1] != (GfxWorldDrawCells *)0x0;
+  return worldTransientContext->drawCellsPtrs[uVar1] != (GfxWorldDrawCells *)0x0;
 }
 
 
@@ -76,16 +77,16 @@ R_IsCellTransientZoneLoaded(GfxWorld *param_1,GfxWorldTransientDrawContext *para
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-float __cdecl XModelGetBaseLODDistance<0>(XModel *param_1,GfxPlacement *param_2,vec3_t *param_3)
+float __cdecl XModelGetBaseLODDistance<0>(XModel *model,GfxPlacement *placement,vec3_t *lodOrigin)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar1 = param_3->v[0] - (param_2->origin).v[0];
-  fVar2 = param_3->v[1] - (param_2->origin).v[1];
-  fVar3 = param_3->v[2] - (param_2->origin).v[2];
+  fVar1 = lodOrigin->v[0] - (placement->origin).v[0];
+  fVar2 = lodOrigin->v[1] - (placement->origin).v[1];
+  fVar3 = lodOrigin->v[2] - (placement->origin).v[2];
   return SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3);
 }
 
@@ -109,22 +110,22 @@ float __cdecl XModelGetBaseLODDistance<0>(XModel *param_1,GfxPlacement *param_2,
 
 float __cdecl
 XModelGetBaseLODDistanceScaled<0>
-          (XModel *param_1,GfxPlacement *param_2,float param_3,vec3_t *param_4)
+          (XModel *model,GfxPlacement *placement,float scale,vec3_t *lodOrigin)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
   
-  fVar1 = param_4->v[0] - (param_2->origin).v[0];
-  fVar2 = param_4->v[1] - (param_2->origin).v[1];
-  fVar3 = param_4->v[2] - (param_2->origin).v[2];
-  if (param_3 == 0.0) {
+  fVar1 = lodOrigin->v[0] - (placement->origin).v[0];
+  fVar2 = lodOrigin->v[1] - (placement->origin).v[1];
+  fVar3 = lodOrigin->v[2] - (placement->origin).v[2];
+  if (scale == 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x28c,
                        ASSERT_TYPE_SANITY,"( val != 0.0f )","%s");
   }
-  return SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3) / param_3;
+  return SQRT(fVar2 * fVar2 + fVar1 * fVar1 + fVar3 * fVar3) / scale;
 }
 
 
@@ -147,26 +148,27 @@ XModelGetBaseLODDistanceScaled<0>
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 GfxAabbTree * __cdecl
-R_GetCellAabbTreeFromContext(GfxWorld *param_1,GfxWorldTransientDrawContext *param_2,uint param_3)
+R_GetCellAabbTreeFromContext
+          (GfxWorld *world,GfxWorldTransientDrawContext *worldTransientContext,uint cellIndex)
 
 {
   ushort uVar1;
   GfxWorldDrawCells *pGVar2;
   
-  if (param_1 == (GfxWorld *)0x0) {
+  if (world == (GfxWorld *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.h",0x6f,
                        ASSERT_TYPE_ASSERT,"(world)","%s");
   }
-  if ((param_1->dpvsPlanes).cellCount <= param_3) {
+  if ((world->dpvsPlanes).cellCount <= cellIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.h",0x70,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cellIndex ) < (unsigned)( world->dpvsPlanes.cellCount )",
                        "cellIndex doesn\'t index world->dpvsPlanes.cellCount\n\t%i not in [0, %i)");
   }
-  uVar1 = param_1->cellTransientInfos[param_3].transientZone;
-  if (param_2->zoneCount <= (uint)uVar1) {
+  uVar1 = world->cellTransientInfos[cellIndex].transientZone;
+  if (worldTransientContext->zoneCount <= (uint)uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.h",0x75,
                        ASSERT_TYPE_ASSERT,
@@ -175,11 +177,11 @@ R_GetCellAabbTreeFromContext(GfxWorld *param_1,GfxWorldTransientDrawContext *par
                        "transientZoneIndex doesn\'t index worldTransientContext.zoneCount\n\t%i not in [0, %i)"
                       );
   }
-  pGVar2 = param_2->drawCellsPtrs[uVar1];
+  pGVar2 = worldTransientContext->drawCellsPtrs[uVar1];
   if (pGVar2 == (GfxWorldDrawCells *)0x0) {
     return (GfxAabbTree *)0x0;
   }
-  uVar1 = param_1->cellTransientInfos[param_3].aabbTreeIndex;
+  uVar1 = world->cellTransientInfos[cellIndex].aabbTreeIndex;
   if (pGVar2->cellCount <= (uint)uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.h",0x4e,
@@ -193,31 +195,31 @@ R_GetCellAabbTreeFromContext(GfxWorld *param_1,GfxWorldTransientDrawContext *par
 
 // 142241260  R_GetDpvsView  (gfx_d3d/r_dpvs.cpp:195)
 
-DpvsView * __cdecl R_GetDpvsView(uint param_1,uint param_2)
+DpvsView * __cdecl R_GetDpvsView(uint viewInfoIndex,uint sceneViewType)
 
 {
-  if (5 < param_1) {
+  if (5 < viewInfoIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xc4,
                        ASSERT_TYPE_ASSERT,"(unsigned)( viewInfoIndex ) < (unsigned)( 6 )",
                        "viewInfoIndex doesn\'t index GFX_MAX_CLIENT_VIEWINFOS\n\t%i not in [0, %i)")
     ;
   }
-  if (0x20 < param_2) {
+  if (0x20 < sceneViewType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xc5,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( sceneViewType ) < (unsigned)( SCENE_VIEW_COUNT )",
                        "sceneViewType doesn\'t index SCENE_VIEW_COUNT\n\t%i not in [0, %i)");
   }
-  return dpvsGlob.views[param_1] + param_2;
+  return dpvsGlob.views[viewInfoIndex] + sceneViewType;
 }
 
 
 // 142241180  R_GetDpvsView  (gfx_d3d/r_dpvs.cpp:202)
 // global dpvsGlob 1526489f8 HighGlobal int (4)
 
-DpvsView * __cdecl R_GetDpvsView(uint param_1)
+DpvsView * __cdecl R_GetDpvsView(uint sceneViewType)
 
 {
   if (5 < (uint)dpvsGlob.viewOrgViewInfoIndex) {
@@ -228,14 +230,14 @@ DpvsView * __cdecl R_GetDpvsView(uint param_1)
                        "dpvsGlob.viewOrgViewInfoIndex doesn\'t index GFX_MAX_CLIENT_VIEWINFOS\n\t%i not in [0, %i)"
                       );
   }
-  if (0x20 < param_1) {
+  if (0x20 < sceneViewType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xcc,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( sceneViewType ) < (unsigned)( SCENE_VIEW_COUNT )",
                        "sceneViewType doesn\'t index SCENE_VIEW_COUNT\n\t%i not in [0, %i)");
   }
-  return dpvsGlob.views[dpvsGlob.viewOrgViewInfoIndex] + param_1;
+  return dpvsGlob.views[dpvsGlob.viewOrgViewInfoIndex] + sceneViewType;
 }
 
 
@@ -252,10 +254,10 @@ int __cdecl R_Dpvs_GetWiewOrgCell(void)
 // 142244070  R_Umbra_UseForStatics  (gfx_d3d/r_umbra_dpvs.h:344)
 // global rg 152ad50ac HighGlobal bool (1)
 
-bool __cdecl R_Umbra_UseForStatics(uint param_1)
+bool __cdecl R_Umbra_UseForStatics(uint sceneViewType)
 
 {
-  switch(param_1) {
+  switch(sceneViewType) {
   case 0:
     return true;
   case 1:
@@ -303,7 +305,9 @@ bool __cdecl R_Umbra_UseForStatics(uint param_1)
 
 // 1422402E0  R_FrustumClipPlanes  (gfx_d3d/r_dpvs.cpp:373)
 
-void __cdecl R_FrustumClipPlanes(GfxMatrix *param_1,vec4_t *param_2,int param_3,DpvsPlane *param_4)
+void __cdecl
+R_FrustumClipPlanes(GfxMatrix *viewProjMtx,vec4_t *sidePlanes,int sidePlaneCount,
+                   DpvsPlane *frustumPlanes)
 
 {
   float fVar1;
@@ -317,14 +321,14 @@ void __cdecl R_FrustumClipPlanes(GfxMatrix *param_1,vec4_t *param_2,int param_3,
   undefined1 auVar9 [16];
   float fVar10;
   
-  if (0 < param_3) {
-    lVar8 = (longlong)param_2 - (longlong)param_4;
-    pfVar4 = &(param_4->coeffs)._s_1.y;
-    lVar7 = (longlong)param_3;
+  if (0 < sidePlaneCount) {
+    lVar8 = (longlong)sidePlanes - (longlong)frustumPlanes;
+    pfVar4 = &(frustumPlanes->coeffs)._s_1.y;
+    lVar7 = (longlong)sidePlaneCount;
     do {
       uVar3 = 0;
       pvVar5 = (vec4_t_s_1 *)(pfVar4 + -1);
-      pfVar6 = (float *)((longlong)&param_1->m + 8);
+      pfVar6 = (float *)((longlong)&viewProjMtx->m + 8);
       do {
         if (3 < uVar3) {
                     /* WARNING: Subroutine does not return */
@@ -392,10 +396,10 @@ char * __cdecl R_PortalAssertMsg(void)
 // 142243FA0  R_Umbra_UseForDynamics  (gfx_d3d/r_umbra_dpvs.h:406)
 // global rg 152ad50ac HighGlobal bool (1)
 
-bool __cdecl R_Umbra_UseForDynamics(uint param_1)
+bool __cdecl R_Umbra_UseForDynamics(uint sceneViewType)
 
 {
-  switch(param_1) {
+  switch(sceneViewType) {
   case 0:
     return true;
   case 1:
@@ -463,7 +467,7 @@ bool __cdecl R_Umbra_UseForDynamics(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-int __cdecl R_CellForPoint(vec3_t *param_1)
+int __cdecl R_CellForPoint(vec3_t *origin)
 
 {
   GfxWorldDpvsPlane *pGVar1;
@@ -484,8 +488,8 @@ int __cdecl R_CellForPoint(vec3_t *param_1)
     pGVar1 = ((rgp.world)->dpvsPlanes).planes;
     do {
       uVar2 = 0;
-      if ((param_1->v[1] * pGVar1[iVar3].normal.v[1] + param_1->v[0] * pGVar1[iVar3].normal.v[0] +
-          param_1->v[2] * pGVar1[iVar3].normal.v[2]) - pGVar1[iVar3].dist <= 0.0) {
+      if ((origin->v[1] * pGVar1[iVar3].normal.v[1] + origin->v[0] * pGVar1[iVar3].normal.v[0] +
+          origin->v[2] * pGVar1[iVar3].normal.v[2]) - pGVar1[iVar3].dist <= 0.0) {
         uVar2 = (ulonglong)(puVar4[1] - 2);
       }
       puVar4 = puVar4 + uVar2 + 2;
@@ -522,14 +526,14 @@ int __cdecl R_CellForPoint(vec3_t *param_1)
 /* WARNING: Enum "edgeQueryBucket_t": Some values do not have unique names */
 /* WARNING: Enum "VariableType": Some values do not have unique names */
 
-uint __cdecl R_GetDynEntMapLookup(DynEntityDef *param_1)
+uint __cdecl R_GetDynEntMapLookup(DynEntityDef *dynEntDef)
 
 {
   ScriptableInstance *pSVar1;
   uint uVar2;
   uint uVar3;
   
-  if (param_1->type != DYNENT_TYPE_SCRIPTABLEINST) {
+  if (dynEntDef->type != DYNENT_TYPE_SCRIPTABLEINST) {
     return 0;
   }
   if (cm.mapEnts == (MapEnts *)0x0) {
@@ -537,7 +541,7 @@ uint __cdecl R_GetDynEntMapLookup(DynEntityDef *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\scriptable\\scriptable_common_utility.h"
                        ,0x71,ASSERT_TYPE_ASSERT,"( cm.mapEnts != nullptr )","%s");
   }
-  if (((cm.mapEnts)->scriptableMapEnts).mapInstanceCount <= param_1->scriptableMapIndex) {
+  if (((cm.mapEnts)->scriptableMapEnts).mapInstanceCount <= dynEntDef->scriptableMapIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x348,
                        ASSERT_TYPE_ASSERT,
@@ -547,7 +551,7 @@ uint __cdecl R_GetDynEntMapLookup(DynEntityDef *param_1)
                       );
   }
   uVar2 = ScriptableCommon_GetMapInstanceStartOffset();
-  uVar2 = uVar2 + param_1->scriptableMapIndex;
+  uVar2 = uVar2 + dynEntDef->scriptableMapIndex;
   ScriptableCommon_AssertCountsInitialized();
   if (g_scriptableWorldCounts.totalInstanceCount <= uVar2) {
     ScriptableCommon_AssertCountsInitialized();
@@ -639,7 +643,7 @@ uint __cdecl R_GetDynEntMapLookup(DynEntityDef *param_1)
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl R_AddAllSceneEntSurfacesCameraCmd(void *param_1)
+void __cdecl R_AddAllSceneEntSurfacesCameraCmd(void *cmd)
 
 {
   XModel **ppXVar1;
@@ -648,33 +652,33 @@ void __cdecl R_AddAllSceneEntSurfacesCameraCmd(void *param_1)
   uint uVar4;
   undefined4 uVar5;
   uint uVar6;
-  GfxViewInfo *pGVar7;
-  bool bVar8;
-  int iVar9;
-  int iVar10;
-  GfxDrawSurf *pGVar11;
-  LightGridVolumeModifier *pLVar12;
-  GpuLightGridRequestRecord *pGVar13;
-  DynEntityList *pDVar14;
-  GfxBrushModel *pGVar15;
-  ulonglong uVar16;
-  uint uVar17;
-  longlong lVar18;
-  DObj **ppDVar19;
-  GfxSceneModel *pGVar20;
-  uint *puVar21;
-  GfxSceneDynModel *pGVar22;
-  uint uVar23;
-  DynEntityClient *pDVar24;
-  GfxDrawSurf **ppGVar25;
-  longlong lVar26;
-  uchar *puVar27;
-  GfxDrawSurf *pGVar28;
-  ulonglong uVar29;
-  uint uVar30;
-  ulonglong uVar31;
-  DynEntityPose *pDVar32;
-  BModelDrawInfo *pBVar33;
+  GfxViewInfo *viewInfo;
+  bool bVar7;
+  int iVar8;
+  int surfCount;
+  GfxDrawSurf *pGVar9;
+  LightGridVolumeModifier *pLVar10;
+  GpuLightGridRequestRecord *pGVar11;
+  DynEntityList *pDVar12;
+  GfxBrushModel *pGVar13;
+  ulonglong uVar14;
+  uint uVar15;
+  longlong lVar16;
+  DObj **ppDVar17;
+  GfxSceneModel *sceneModel;
+  uint *puVar18;
+  GfxSceneDynModel *sceneDynEnt;
+  uint uVar19;
+  DynEntityClient *pDVar20;
+  GfxDrawSurf **ppGVar21;
+  longlong lVar22;
+  uchar *puVar23;
+  GfxDrawSurf *pGVar24;
+  ulonglong uVar25;
+  uint uVar26;
+  ulonglong uVar27;
+  DynEntityPose *pDVar28;
+  BModelDrawInfo *bmodelInfo;
   undefined1 auStackY_4a8 [32];
   ulonglong local_420;
   GfxModelDecalVolumeGridInfo local_408;
@@ -697,153 +701,155 @@ void __cdecl R_AddAllSceneEntSurfacesCameraCmd(void *param_1)
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_4a8;
   Profile_Begin(0x228);
-  lVar26 = 0;
-  puVar27 = "";
-  lVar18 = 0xd;
+  lVar22 = 0;
+  puVar23 = "";
+  lVar16 = 0xd;
   local_3f8 = 0xd;
   do {
-    pGVar11 = (GfxDrawSurf *)0x0;
-    bVar2 = *puVar27;
-    pGVar28 = pGVar11;
+    pGVar9 = (GfxDrawSurf *)0x0;
+    bVar2 = *puVar23;
+    pGVar24 = pGVar9;
     if (bVar2 < 0x1a) {
-      pGVar11 = scene.drawSurfs[bVar2] + scene.drawSurfLimit[bVar2];
-      pGVar28 = scene.drawSurfs[bVar2] + scene.drawSurfCount[bVar2];
+      pGVar9 = scene.drawSurfs[bVar2] + scene.drawSurfLimit[bVar2];
+      pGVar24 = scene.drawSurfs[bVar2] + scene.drawSurfCount[bVar2];
     }
-    *(GfxDrawSurf **)((longlong)local_318 + lVar26) = pGVar28;
-    puVar27 = puVar27 + 1;
-    *(GfxDrawSurf **)((longlong)local_2a8 + lVar26) = pGVar11;
-    lVar26 = lVar26 + 8;
-    lVar18 = lVar18 + -1;
-  } while (lVar18 != 0);
-  pGVar7 = *(GfxViewInfo **)param_1;
+    *(GfxDrawSurf **)((longlong)local_318 + lVar22) = pGVar24;
+    puVar23 = puVar23 + 1;
+    *(GfxDrawSurf **)((longlong)local_2a8 + lVar22) = pGVar9;
+    lVar22 = lVar22 + 8;
+    lVar16 = lVar16 + -1;
+  } while (lVar16 != 0);
+  viewInfo = *(GfxViewInfo **)cmd;
   R_EyeSensor_Reset();
-  uVar31 = (ulonglong)*(uint *)((longlong)param_1 + 0xc);
-  uVar4 = *(uint *)((longlong)param_1 + 0x10);
-  if (*(uint *)((longlong)param_1 + 0xc) < uVar4) {
-    ppDVar19 = &scene.sceneDObj[uVar31].obj;
-    puVar27 = scene.sceneDObjVisData[0] + uVar31;
+  uVar27 = (ulonglong)*(uint *)((longlong)cmd + 0xc);
+  uVar4 = *(uint *)((longlong)cmd + 0x10);
+  if (*(uint *)((longlong)cmd + 0xc) < uVar4) {
+    ppDVar17 = &scene.sceneDObj[uVar27].obj;
+    puVar23 = scene.sceneDObjVisData[0] + uVar27;
     do {
-      if (*puVar27 == '\x01') {
-        if (*ppDVar19 == (DObj *)0x0) {
+      if (*puVar23 == '\x01') {
+        if (*ppDVar17 == (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x394,
                              ASSERT_TYPE_ASSERT,"(sceneEnt->obj)","%s");
         }
-        if (((GfxSceneEntityCull *)(ppDVar19 + -0xa5))->state < 5) {
-          DObjGetName(*ppDVar19);
+        if (((GfxSceneEntityCull *)(ppDVar17 + -0xa5))->state < 5) {
+          DObjGetName(*ppDVar17);
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x395,
                              ASSERT_TYPE_ASSERT,"(sceneEnt->cull.state > CULL_STATE_DONE)",
                              "%s\n\t%d %d \'%s\'");
         }
         if (rg.useLightGridVolumes != false) {
-          pLVar12 = R_LGV_CalcModifier(&local_380,*(uint *)((longlong)ppDVar19 + -4) & 0xfffff,
-                                       pGVar7,(uint)*(ushort *)((longlong)ppDVar19 + 0x14),
-                                       *(uint *)(ppDVar19 + -1) >> 10 & 0xfff,(*ppDVar19)->models,
-                                       (uint)(*ppDVar19)->numModels);
-          local_3e0._0_8_ = *(undefined8 *)pLVar12;
-          local_3e0.field1_0x4._4_8_ = *(undefined8 *)((longlong)&pLVar12->field1_0x4 + 4);
-          local_3e0.dimension = pLVar12->dimension;
-          local_3e0.thinShrink = pLVar12->thinShrink;
-          local_3e0.thinPush = pLVar12->thinPush;
-          local_3e0.density = pLVar12->density;
-          bVar8 = CL_IsRenderingSplitScreen();
-          pGVar13 = (GpuLightGridRequestRecord *)ppDVar19[3];
-          if (bVar8) {
-            pGVar13 = (GpuLightGridRequestRecord *)0x0;
+          pLVar10 = R_LGV_CalcModifier(&local_380,*(uint *)((longlong)ppDVar17 + -4) & 0xfffff,
+                                       viewInfo,(uint)*(ushort *)((longlong)ppDVar17 + 0x14),
+                                       *(uint *)(ppDVar17 + -1) >> 10 & 0xfff,(*ppDVar17)->models,
+                                       (uint)(*ppDVar17)->numModels);
+          local_3e0._0_8_ = *(undefined8 *)pLVar10;
+          local_3e0.field1_0x4._4_8_ = *(undefined8 *)((longlong)&pLVar10->field1_0x4 + 4);
+          local_3e0.dimension = pLVar10->dimension;
+          local_3e0.thinShrink = pLVar10->thinShrink;
+          local_3e0.thinPush = pLVar10->thinPush;
+          local_3e0.density = pLVar10->density;
+          bVar7 = CL_IsRenderingSplitScreen();
+          pGVar11 = (GpuLightGridRequestRecord *)ppDVar17[3];
+          if (bVar7) {
+            pGVar11 = (GpuLightGridRequestRecord *)0x0;
           }
           R_LGV_PrepareVolumeInfo_SceneEnt
-                    (&local_3e0,(GfxSceneEntity *)(ppDVar19 + -0xae),local_238,
-                     (GpuLightGridRequestRecord *)ppDVar19[3],pGVar13);
+                    (&local_3e0,(GfxSceneEntity *)(ppDVar17 + -0xae),local_238,
+                     (GpuLightGridRequestRecord *)ppDVar17[3],pGVar11);
         }
-        scene.hudOutlineDObj = scene.hudOutlineDObj | *(uint *)((longlong)ppDVar19 + -4) >> 1 & 1;
-        iVar9 = R_AddDObjSurfacesCamera
-                          (pGVar7,(GfxSceneEntity *)(ppDVar19 + -0xae),(uint)uVar31,local_238,
+        scene.hudOutlineDObj = scene.hudOutlineDObj | *(uint *)((longlong)ppDVar17 + -4) >> 1 & 1;
+        iVar8 = R_AddDObjSurfacesCamera
+                          (viewInfo,(GfxSceneEntity *)(ppDVar17 + -0xae),(uint)uVar27,local_238,
                            local_318,local_2a8);
-        if (iVar9 != 0) {
-          R_MDAO_AddEntityOccluders(pGVar7,(GfxSceneEntity *)(ppDVar19 + -0xae));
-          R_EyeSensor_AddLightSensors(pGVar7,(GfxSceneEntity *)(ppDVar19 + -0xae));
+        if (iVar8 != 0) {
+          R_MDAO_AddEntityOccluders(viewInfo,(GfxSceneEntity *)(ppDVar17 + -0xae));
+          R_EyeSensor_AddLightSensors(viewInfo,(GfxSceneEntity *)(ppDVar17 + -0xae));
         }
       }
-      uVar23 = (uint)uVar31 + 1;
-      uVar31 = (ulonglong)uVar23;
-      puVar27 = puVar27 + 1;
-      ppDVar19 = ppDVar19 + 0xb2;
-    } while (uVar23 < uVar4);
+      uVar19 = (uint)uVar27 + 1;
+      uVar27 = (ulonglong)uVar19;
+      puVar23 = puVar23 + 1;
+      ppDVar17 = ppDVar17 + 0xb2;
+    } while (uVar19 < uVar4);
   }
-  uVar31 = (ulonglong)*(uint *)((longlong)param_1 + 0x14);
-  uVar4 = *(uint *)((longlong)param_1 + 0x18);
-  if (*(uint *)((longlong)param_1 + 0x14) < uVar4) {
-    puVar27 = scene.sceneModelVisData[0] + uVar31;
-    pGVar20 = scene.sceneModel + uVar31;
+  uVar27 = (ulonglong)*(uint *)((longlong)cmd + 0x14);
+  uVar4 = *(uint *)((longlong)cmd + 0x18);
+  if (*(uint *)((longlong)cmd + 0x14) < uVar4) {
+    puVar23 = scene.sceneModelVisData[0] + uVar27;
+    sceneModel = scene.sceneModel + uVar27;
     do {
-      if (*puVar27 == '\x01') {
-        ppXVar1 = &pGVar20->model;
-        if (pGVar20->model == (XModel *)0x0) {
+      if (*puVar23 == '\x01') {
+        ppXVar1 = &sceneModel->model;
+        if (sceneModel->model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x3bf,
                              ASSERT_TYPE_ASSERT,"(sceneModel->model)","%s");
         }
         if (rg.useLightGridVolumes != false) {
-          bVar8 = CL_IsRenderingSplitScreen();
-          if (bVar8) {
-            pGVar13 = (GpuLightGridRequestRecord *)0x0;
+          bVar7 = CL_IsRenderingSplitScreen();
+          if (bVar7) {
+            pGVar11 = (GpuLightGridRequestRecord *)0x0;
           }
           else {
-            pGVar13 = pGVar20->lastGpuLightGridRequest;
+            pGVar11 = sceneModel->lastGpuLightGridRequest;
           }
-          pLVar12 = R_LGV_CalcModifier(&local_360,pGVar20->renderFlags,pGVar7,
-                                       (uint)pGVar20->mapEntLookup,pGVar20->entnum,ppXVar1,1);
-          local_3c0._0_8_ = *(undefined8 *)pLVar12;
-          local_3c0.field1_0x4._4_8_ = *(undefined8 *)((longlong)&pLVar12->field1_0x4 + 4);
-          local_3c0.dimension = pLVar12->dimension;
-          local_3c0.thinShrink = pLVar12->thinShrink;
-          local_3c0.thinPush = pLVar12->thinPush;
-          local_3c0.density = pLVar12->density;
+          pLVar10 = R_LGV_CalcModifier(&local_360,sceneModel->renderFlags,viewInfo,
+                                       (uint)sceneModel->mapEntLookup,sceneModel->entnum,ppXVar1,1);
+          local_3c0._0_8_ = *(undefined8 *)pLVar10;
+          local_3c0.field1_0x4._4_8_ = *(undefined8 *)((longlong)&pLVar10->field1_0x4 + 4);
+          local_3c0.dimension = pLVar10->dimension;
+          local_3c0.thinShrink = pLVar10->thinShrink;
+          local_3c0.thinPush = pLVar10->thinPush;
+          local_3c0.density = pLVar10->density;
           R_LGV_PrepareVolumeInfo_SceneModel
-                    (&local_3c0,pGVar20,local_238,pGVar20->lastGpuLightGridRequest,pGVar13);
+                    (&local_3c0,sceneModel,local_238,sceneModel->lastGpuLightGridRequest,pGVar11);
         }
-        R_DecalVolumesGrid_PrepareVolumeInfo_SceneModel(pGVar7,(uint)uVar31,pGVar20,&local_408);
-        uVar5 = *(undefined4 *)&pGVar20->field_0x7c;
+        R_DecalVolumesGrid_PrepareVolumeInfo_SceneModel(viewInfo,(uint)uVar27,sceneModel,&local_408)
+        ;
+        uVar5 = *(undefined4 *)&sceneModel->field_0x7c;
         scene.hudOutlineDObj = scene.hudOutlineDObj | ZPULL(uVar5,0,0x14) >> 1 & 1;
-        iVar9 = R_AddXModelSurfacesCamera
-                          (pGVar7,&pGVar20->info,*ppXVar1,pGVar20->obj,
-                           &(pGVar20->placement).base.origin,local_238,uVar5 & 1,local_318,local_2a8
-                           ,pGVar20->mapEntLookup,pGVar20->renderFlags >> 10 & THERMAL_TECH_ONLY,
-                           pGVar20->renderFlags,pGVar20->gfxPackedEntityIndexBase,&local_408);
-        if (iVar9 != 0) {
-          R_MDAO_AddModelOccluders(pGVar7,pGVar20);
-          R_EyeSensor_AddLightSensors(pGVar7,pGVar20);
+        iVar8 = R_AddXModelSurfacesCamera
+                          (viewInfo,&sceneModel->info,*ppXVar1,sceneModel->obj,
+                           &(sceneModel->placement).base.origin,local_238,uVar5 & 1,local_318,
+                           local_2a8,sceneModel->mapEntLookup,
+                           sceneModel->renderFlags >> 10 & THERMAL_TECH_ONLY,sceneModel->renderFlags
+                           ,sceneModel->gfxPackedEntityIndexBase,&local_408);
+        if (iVar8 != 0) {
+          R_MDAO_AddModelOccluders(viewInfo,sceneModel);
+          R_EyeSensor_AddLightSensors(viewInfo,sceneModel);
         }
-        if ((pGVar20->field_0x7c & 9) == 0) {
+        if ((sceneModel->field_0x7c & 9) == 0) {
           CG_DrawHits_OnDrawModelScaled
-                    (pGVar7->clientIndex,pGVar20->entnum,&pGVar20->placement,*ppXVar1,
-                     (pGVar20->info).lod);
+                    (viewInfo->clientIndex,sceneModel->entnum,&sceneModel->placement,*ppXVar1,
+                     (sceneModel->info).lod);
         }
       }
-      uVar23 = (uint)uVar31 + 1;
-      uVar31 = (ulonglong)uVar23;
-      puVar27 = puVar27 + 1;
-      pGVar20 = pGVar20 + 1;
-    } while (uVar23 < uVar4);
+      uVar19 = (uint)uVar27 + 1;
+      uVar27 = (ulonglong)uVar19;
+      puVar23 = puVar23 + 1;
+      sceneModel = sceneModel + 1;
+    } while (uVar19 < uVar4);
   }
   uVar4 = frontEndDataOut->localClientNum;
-  uVar31 = (ulonglong)(int)uVar4;
-  puVar27 = ((rgp.world)->dpvsDyn).dynEntVisData[0][0] +
+  uVar27 = (ulonglong)(int)uVar4;
+  puVar23 = ((rgp.world)->dpvsDyn).dynEntVisData[0][0] +
             ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar4;
-  uVar23 = *(uint *)((longlong)param_1 + 0x24);
-  uVar30 = uVar4;
-  local_3e8 = puVar27;
-  if (uVar23 < *(uint *)((longlong)param_1 + 0x28)) {
-    lVar26 = (ulonglong)uVar23 * 0xc;
-    uVar16 = (ulonglong)(*(uint *)((longlong)param_1 + 0x28) - uVar23);
-    uVar29 = uVar31;
+  uVar19 = *(uint *)((longlong)cmd + 0x24);
+  uVar26 = uVar4;
+  local_3e8 = puVar23;
+  if (uVar19 < *(uint *)((longlong)cmd + 0x28)) {
+    lVar22 = (ulonglong)uVar19 * 0xc;
+    uVar14 = (ulonglong)(*(uint *)((longlong)cmd + 0x28) - uVar19);
+    uVar25 = uVar27;
     do {
-      pGVar22 = (GfxSceneDynModel *)(&((rgp.world)->sceneDynModel->info).field_0x0 + lVar26);
-      uVar3 = pGVar22->dynEntClientId;
-      if (puVar27[uVar3] == '\x01') {
-        local_400 = lVar26;
-        if (1 < (uint)uVar29) {
+      sceneDynEnt = (GfxSceneDynModel *)(&((rgp.world)->sceneDynModel->info).field_0x0 + lVar22);
+      uVar3 = sceneDynEnt->dynEntClientId;
+      if (puVar23[uVar3] == '\x01') {
+        local_400 = lVar22;
+        if (1 < (uint)uVar25) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0xb8,ASSERT_TYPE_ASSERT,
@@ -851,13 +857,13 @@ void __cdecl R_AddAllSceneEntSurfacesCameraCmd(void *param_1)
                              "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        if (g_dynEntPoseLists[uVar31][0] == (DynEntityPose *)0x0) {
+        if (g_dynEntPoseLists[uVar27][0] == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0xba,ASSERT_TYPE_ASSERT,"(g_dynEntPoseLists[localClientNum][basis])",
                              "%s");
         }
-        if (g_dynEntClientEntsAllocCount[(int)(uint)uVar29][0] <= uVar3) {
+        if (g_dynEntClientEntsAllocCount[(int)(uint)uVar25][0] <= uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0xbb,ASSERT_TYPE_ASSERT,
@@ -866,7 +872,7 @@ void __cdecl R_AddAllSceneEntSurfacesCameraCmd(void *param_1)
                              "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                             );
         }
-        pDVar32 = g_dynEntPoseLists[uVar31][0] + uVar3;
+        pDVar28 = g_dynEntPoseLists[uVar27][0] + uVar3;
         if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
@@ -875,7 +881,7 @@ void __cdecl R_AddAllSceneEntSurfacesCameraCmd(void *param_1)
                              "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        if (g_dynEntClientEntsAllocCount[uVar31][0] <= uVar3) {
+        if (g_dynEntClientEntsAllocCount[uVar27][0] <= uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0x144,ASSERT_TYPE_ASSERT,
@@ -884,40 +890,40 @@ void __cdecl R_AddAllSceneEntSurfacesCameraCmd(void *param_1)
                              "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                             );
         }
-        if (g_dynEntClientLists[uVar31][0] == (DynEntityClient *)0x0) {
+        if (g_dynEntClientLists[uVar27][0] == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0x145,ASSERT_TYPE_ASSERT,"(g_dynEntClientLists[localClientNum][basis])"
                              ,"%s");
         }
-        pDVar24 = g_dynEntClientLists[uVar31][0] + uVar3;
-        if (pDVar32 == (DynEntityPose *)0x0) {
+        pDVar20 = g_dynEntClientLists[uVar27][0] + uVar3;
+        if (pDVar28 == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x402,
                              ASSERT_TYPE_ASSERT,"(dynEntPose)","%s");
         }
-        if (pDVar24 == (DynEntityClient *)0x0) {
+        if (pDVar20 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x403,
                              ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
         }
         if (rg.useLightGridVolumes != false) {
-          bVar8 = CL_IsRenderingSplitScreen();
-          if (bVar8) {
-            pGVar13 = (GpuLightGridRequestRecord *)0x0;
+          bVar7 = CL_IsRenderingSplitScreen();
+          if (bVar7) {
+            pGVar11 = (GpuLightGridRequestRecord *)0x0;
           }
           else {
-            pGVar13 = &pDVar32->lastGpuLightGridRequest;
+            pGVar11 = &pDVar28->lastGpuLightGridRequest;
           }
-          uVar23 = pDVar24->dynEntDefId & 0x7ffff;
-          local_3f0 = uVar23;
-          pDVar14 = DynEnt_GetDynEntityList((DynEntityListId)(pDVar24->dynEntDefId >> 0x13));
-          if (pDVar14 == (DynEntityList *)0x0) {
+          uVar19 = pDVar20->dynEntDefId & 0x7ffff;
+          local_3f0 = uVar19;
+          pDVar12 = DynEnt_GetDynEntityList((DynEntityListId)(pDVar20->dynEntDefId >> 0x13));
+          if (pDVar12 == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xee,
                                ASSERT_TYPE_ASSERT,"(dynEntList)","%s");
           }
-          if (pDVar14->dynEntCount[0] <= uVar23) {
+          if (pDVar12->dynEntCount[0] <= uVar19) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xef,
                                ASSERT_TYPE_ASSERT,
@@ -926,83 +932,84 @@ void __cdecl R_AddAllSceneEntSurfacesCameraCmd(void *param_1)
                                "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)"
                               );
           }
-          uVar23 = R_GetDynEntMapLookup(pDVar14->dynEntDefList[0] + uVar23);
-          if (pDVar24->activeModel == (XModel *)0x0) {
+          uVar19 = R_GetDynEntMapLookup(pDVar12->dynEntDefList[0] + uVar19);
+          if (pDVar20->activeModel == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x412,
                                ASSERT_TYPE_ASSERT,"(dynEntClient->activeModel)","%s");
           }
-          pLVar12 = R_LGV_CalcModifier(&local_340,0,pGVar7,uVar23,uVar3 + 0x7ff,
-                                       &pDVar24->activeModel,1);
-          local_3a0._0_8_ = *(undefined8 *)pLVar12;
-          local_3a0.field1_0x4._4_8_ = *(undefined8 *)((longlong)&pLVar12->field1_0x4 + 4);
-          local_3a0.dimension = pLVar12->dimension;
-          local_3a0.thinShrink = pLVar12->thinShrink;
-          local_3a0.thinPush = pLVar12->thinPush;
-          local_3a0.density = pLVar12->density;
+          pLVar10 = R_LGV_CalcModifier(&local_340,0,viewInfo,uVar19,uVar3 + 0x7ff,
+                                       &pDVar20->activeModel,1);
+          local_3a0._0_8_ = *(undefined8 *)pLVar10;
+          local_3a0.field1_0x4._4_8_ = *(undefined8 *)((longlong)&pLVar10->field1_0x4 + 4);
+          local_3a0.dimension = pLVar10->dimension;
+          local_3a0.thinShrink = pLVar10->thinShrink;
+          local_3a0.thinPush = pLVar10->thinPush;
+          local_3a0.density = pLVar10->density;
           R_LGV_PrepareVolumeInfo_DynModel
-                    (&local_3a0,uVar23,pDVar24->activeModel,(pGVar22->info).materialLod,
-                     &pDVar32->pose,local_238,&pDVar32->lastGpuLightGridRequest,pGVar13);
+                    (&local_3a0,uVar19,pDVar20->activeModel,(sceneDynEnt->info).materialLod,
+                     &pDVar28->pose,local_238,&pDVar28->lastGpuLightGridRequest,pGVar11);
         }
-        lVar26 = local_400;
-        R_DecalVolumesGrid_PrepareVolumeInfo_SceneDynEnt(pGVar7,pGVar22,&local_404);
-        iVar9 = R_AddXModelSurfacesCamera
-                          (pGVar7,(XModelDrawInfo *)pGVar22,pDVar24->activeModel,(DObj *)0x0,
-                           &(pDVar32->pose).origin,local_238,0,local_318,local_2a8,0,
+        lVar22 = local_400;
+        R_DecalVolumesGrid_PrepareVolumeInfo_SceneDynEnt(viewInfo,sceneDynEnt,&local_404);
+        iVar8 = R_AddXModelSurfacesCamera
+                          (viewInfo,(XModelDrawInfo *)sceneDynEnt,pDVar20->activeModel,(DObj *)0x0,
+                           &(pDVar28->pose).origin,local_238,0,local_318,local_2a8,0,
                            THERMAL_TECH_ONLY,0,0,&local_404);
-        if (iVar9 != 0) {
-          R_MDAO_AddDynModelEntityOccluders(pGVar7,pDVar32,pDVar24->activeModel);
+        if (iVar8 != 0) {
+          R_MDAO_AddDynModelEntityOccluders(viewInfo,pDVar28,pDVar20->activeModel);
         }
         CG_DrawHits_OnDrawModel
-                  (pGVar7->clientIndex,(uint)uVar3,&pDVar32->pose,pDVar24->activeModel,
-                   (pGVar22->info).lod);
-        uVar29 = (ulonglong)uVar4;
-        puVar27 = local_3e8;
+                  (viewInfo->clientIndex,(uint)uVar3,&pDVar28->pose,pDVar20->activeModel,
+                   (sceneDynEnt->info).lod);
+        uVar25 = (ulonglong)uVar4;
+        puVar23 = local_3e8;
       }
-      uVar30 = (uint)uVar29;
-      lVar26 = lVar26 + 0xc;
-      uVar16 = uVar16 - 1;
-      local_400 = lVar26;
-    } while (uVar16 != 0);
+      uVar26 = (uint)uVar25;
+      lVar22 = lVar22 + 0xc;
+      uVar14 = uVar14 - 1;
+      local_400 = lVar22;
+    } while (uVar14 != 0);
   }
-  uVar23 = *(uint *)((longlong)param_1 + 0x1c);
-  if (uVar23 < *(uint *)((longlong)param_1 + 0x20)) {
-    puVar21 = &scene.sceneBrush[uVar23].renderFlags;
-    puVar27 = scene.sceneBrushVisData[0] + uVar23;
-    uVar29 = (ulonglong)(*(uint *)((longlong)param_1 + 0x20) - uVar23);
+  uVar19 = *(uint *)((longlong)cmd + 0x1c);
+  if (uVar19 < *(uint *)((longlong)cmd + 0x20)) {
+    puVar18 = &scene.sceneBrush[uVar19].renderFlags;
+    puVar23 = scene.sceneBrushVisData[0] + uVar19;
+    uVar25 = (ulonglong)(*(uint *)((longlong)cmd + 0x20) - uVar19);
     do {
-      if (*puVar27 == '\x01') {
-        pGVar15 = *(GfxBrushModel **)(puVar21 + -0x10);
-        iVar9 = R_AddBModelSurfacesCamera
-                          (pGVar7,(BModelDrawInfo *)(puVar21 + -0x14),pGVar15,local_318,local_2a8,
-                           *puVar21);
-        if ((iVar9 != 0) && (pGVar15->mdaoVolumeIndex != 0xffffffff)) {
-          if ((rgp.world)->mdaoVolumeCount <= (uint)pGVar15->mdaoVolumeIndex) {
+      if (*puVar23 == '\x01') {
+        pGVar13 = *(GfxBrushModel **)(puVar18 + -0x10);
+        iVar8 = R_AddBModelSurfacesCamera
+                          (viewInfo,(BModelDrawInfo *)(puVar18 + -0x14),pGVar13,local_318,local_2a8,
+                           *puVar18);
+        if ((iVar8 != 0) && (pGVar13->mdaoVolumeIndex != 0xffffffff)) {
+          if ((rgp.world)->mdaoVolumeCount <= (uint)pGVar13->mdaoVolumeIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x446,
                                ASSERT_TYPE_ASSERT,
                                "((uint)bmodel->mdaoVolumeIndex < rgp.world->mdaoVolumeCount)","%s");
           }
           R_MDAO_AddBrushOccluder
-                    (pGVar7,pGVar15,(rgp.world)->mdaoVolumes + pGVar15->mdaoVolumeIndex);
+                    (viewInfo,pGVar13,(rgp.world)->mdaoVolumes + pGVar13->mdaoVolumeIndex);
         }
       }
-      puVar27 = puVar27 + 1;
-      puVar21 = puVar21 + 0x16;
-      uVar29 = uVar29 - 1;
-      uVar30 = uVar4;
-    } while (uVar29 != 0);
+      puVar23 = puVar23 + 1;
+      puVar18 = puVar18 + 0x16;
+      uVar25 = uVar25 - 1;
+      uVar26 = uVar4;
+    } while (uVar25 != 0);
   }
-  uVar23 = ((rgp.world)->dpvsDyn).dynEntClientCount[1];
-  puVar27 = ((rgp.world)->dpvsDyn).dynEntVisData[1][0];
-  uVar6 = *(uint *)((longlong)param_1 + 0x2c);
-  if (uVar6 < *(uint *)((longlong)param_1 + 0x30)) {
-    lVar26 = (ulonglong)uVar6 * 0xc;
-    local_420 = (ulonglong)(*(uint *)((longlong)param_1 + 0x30) - uVar6);
+  uVar19 = ((rgp.world)->dpvsDyn).dynEntClientCount[1];
+  puVar23 = ((rgp.world)->dpvsDyn).dynEntVisData[1][0];
+  uVar6 = *(uint *)((longlong)cmd + 0x2c);
+  if (uVar6 < *(uint *)((longlong)cmd + 0x30)) {
+    lVar22 = (ulonglong)uVar6 * 0xc;
+    local_420 = (ulonglong)(*(uint *)((longlong)cmd + 0x30) - uVar6);
     do {
-      pBVar33 = (BModelDrawInfo *)((longlong)&((rgp.world)->sceneDynBrush->info).surfId + lVar26);
-      uVar3 = (ushort)pBVar33[1].surfId;
-      if (puVar27[(ulonglong)uVar3 + (ulonglong)(uVar23 * uVar30)] == '\x01') {
+      bmodelInfo = (BModelDrawInfo *)((longlong)&((rgp.world)->sceneDynBrush->info).surfId + lVar22)
+      ;
+      uVar3 = (ushort)bmodelInfo[1].surfId;
+      if (puVar23[(ulonglong)uVar3 + (ulonglong)(uVar19 * uVar26)] == '\x01') {
         if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
@@ -1011,13 +1018,13 @@ void __cdecl R_AddAllSceneEntSurfacesCameraCmd(void *param_1)
                              "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        if (g_dynEntPoseLists[uVar31][1] == (DynEntityPose *)0x0) {
+        if (g_dynEntPoseLists[uVar27][1] == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0xba,ASSERT_TYPE_ASSERT,"(g_dynEntPoseLists[localClientNum][basis])",
                              "%s");
         }
-        if (g_dynEntClientEntsAllocCount[uVar31][1] <= uVar3) {
+        if (g_dynEntClientEntsAllocCount[uVar27][1] <= uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0xbb,ASSERT_TYPE_ASSERT,
@@ -1026,7 +1033,7 @@ void __cdecl R_AddAllSceneEntSurfacesCameraCmd(void *param_1)
                              "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                             );
         }
-        pDVar32 = g_dynEntPoseLists[uVar31][1];
+        pDVar28 = g_dynEntPoseLists[uVar27][1];
         if (1 < uVar4) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
@@ -1035,7 +1042,7 @@ void __cdecl R_AddAllSceneEntSurfacesCameraCmd(void *param_1)
                              "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        if (g_dynEntClientEntsAllocCount[uVar31][1] <= uVar3) {
+        if (g_dynEntClientEntsAllocCount[uVar27][1] <= uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0x144,ASSERT_TYPE_ASSERT,
@@ -1044,32 +1051,32 @@ void __cdecl R_AddAllSceneEntSurfacesCameraCmd(void *param_1)
                              "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                             );
         }
-        if (g_dynEntClientLists[uVar31][1] == (DynEntityClient *)0x0) {
+        if (g_dynEntClientLists[uVar27][1] == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0x145,ASSERT_TYPE_ASSERT,"(g_dynEntClientLists[localClientNum][basis])"
                              ,"%s");
         }
-        if (pDVar32 + uVar3 == (DynEntityPose *)0x0) {
+        if (pDVar28 + uVar3 == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x45d,
                              ASSERT_TYPE_ASSERT,"(dynEntPose)","%s");
         }
-        if (g_dynEntClientLists[uVar31][1] + uVar3 == (DynEntityClient *)0x0) {
+        if (g_dynEntClientLists[uVar27][1] + uVar3 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x45e,
                              ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
         }
-        uVar6 = g_dynEntClientLists[uVar31][1][uVar3].dynEntDefId;
-        uVar17 = uVar6 & 0x7ffff;
-        local_3ec = uVar17;
-        pDVar14 = DynEnt_GetDynEntityList((DynEntityListId)(uVar6 >> 0x13));
-        if (pDVar14 == (DynEntityList *)0x0) {
+        uVar6 = g_dynEntClientLists[uVar27][1][uVar3].dynEntDefId;
+        uVar15 = uVar6 & 0x7ffff;
+        local_3ec = uVar15;
+        pDVar12 = DynEnt_GetDynEntityList((DynEntityListId)(uVar6 >> 0x13));
+        if (pDVar12 == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xee,
                              ASSERT_TYPE_ASSERT,"(dynEntList)","%s");
         }
-        if (pDVar14->dynEntCount[1] <= uVar17) {
+        if (pDVar12->dynEntCount[1] <= uVar15) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xef,
                              ASSERT_TYPE_ASSERT,
@@ -1077,48 +1084,48 @@ void __cdecl R_AddAllSceneEntSurfacesCameraCmd(void *param_1)
                              "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)"
                             );
         }
-        if (pDVar14->dynEntDefList[1] + uVar17 == (DynEntityDef *)0x0) {
+        if (pDVar12->dynEntDefList[1] + uVar15 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x460,
                              ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
         }
-        pGVar15 = R_GetBrushModel((uint)pDVar14->dynEntDefList[1][uVar17].brushModel);
-        iVar9 = R_AddBModelSurfacesCamera(pGVar7,pBVar33,pGVar15,local_318,local_2a8,0);
-        if ((iVar9 != 0) && (pGVar15->mdaoVolumeIndex != 0xffffffff)) {
-          if ((rgp.world)->mdaoVolumeCount <= (uint)pGVar15->mdaoVolumeIndex) {
+        pGVar13 = R_GetBrushModel((uint)pDVar12->dynEntDefList[1][uVar15].brushModel);
+        iVar8 = R_AddBModelSurfacesCamera(viewInfo,bmodelInfo,pGVar13,local_318,local_2a8,0);
+        if ((iVar8 != 0) && (pGVar13->mdaoVolumeIndex != 0xffffffff)) {
+          if ((rgp.world)->mdaoVolumeCount <= (uint)pGVar13->mdaoVolumeIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x468,
                                ASSERT_TYPE_ASSERT,
                                "((uint)bmodel->mdaoVolumeIndex < rgp.world->mdaoVolumeCount)","%s");
           }
           R_MDAO_AddDynBrushEntityOccluder
-                    (pGVar7,pDVar32 + uVar3,pGVar15,
-                     (rgp.world)->mdaoVolumes + pGVar15->mdaoVolumeIndex);
+                    (viewInfo,pDVar28 + uVar3,pGVar13,
+                     (rgp.world)->mdaoVolumes + pGVar13->mdaoVolumeIndex);
         }
       }
-      lVar26 = lVar26 + 0xc;
+      lVar22 = lVar22 + 0xc;
       local_420 = local_420 - 1;
     } while (local_420 != 0);
   }
   Profile_EndInternal((double *)0x0);
   Profile_Begin(0x229);
-  iVar9 = *(int *)((longlong)param_1 + 8);
-  ppGVar25 = local_318;
-  puVar27 = "";
+  iVar8 = *(int *)((longlong)cmd + 8);
+  ppGVar21 = local_318;
+  puVar23 = "";
   do {
-    bVar2 = *puVar27;
+    bVar2 = *puVar23;
     if (bVar2 < 0x1a) {
-      iVar10 = truncate_cast<int,__int64>
-                         ((longlong)*ppGVar25 - (longlong)scene.drawSurfs[bVar2] >> 4);
-      scene.drawSurfCount[bVar2] = iVar10;
-      if (iVar9 != 0) {
+      surfCount = truncate_cast<int,__int64>
+                            ((longlong)*ppGVar21 - (longlong)scene.drawSurfs[bVar2] >> 4);
+      scene.drawSurfCount[bVar2] = surfCount;
+      if (iVar8 != 0) {
         Sys_ProfBeginNamedEvent(0xff708090,"sort surfs");
-        R_SortDrawSurfs(scene.drawSurfs[bVar2],iVar10);
+        R_SortDrawSurfs(scene.drawSurfs[bVar2],surfCount);
         Sys_ProfEndNamedEvent();
       }
     }
-    puVar27 = puVar27 + 1;
-    ppGVar25 = ppGVar25 + 1;
+    puVar23 = puVar23 + 1;
+    ppGVar21 = ppGVar21 + 1;
     local_3f8 = local_3f8 + -1;
   } while (local_3f8 != 0);
   Profile_EndInternal((double *)0x0);
@@ -1167,7 +1174,7 @@ void __cdecl R_AddAllSceneEntSurfacesCameraCmd(void *param_1)
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl R_AddAllSceneEntSurfacesRangeSunShadow(uint param_1)
+void __cdecl R_AddAllSceneEntSurfacesRangeSunShadow(uint partitionIndex)
 
 {
   GfxDrawSurf **ppGVar1;
@@ -1175,82 +1182,82 @@ void __cdecl R_AddAllSceneEntSurfacesRangeSunShadow(uint param_1)
   uint uVar3;
   uint uVar4;
   uint uVar5;
-  XModel *pXVar6;
-  uchar *puVar7;
-  uint uVar8;
-  int iVar9;
-  GfxDrawSurf *pGVar10;
-  GfxDrawSurf *pGVar11;
-  DynEntityList *pDVar12;
-  GfxBrushModel *pGVar13;
-  uint uVar14;
-  GfxWorld *pGVar15;
-  uint uVar16;
-  GfxSceneEntity *pGVar17;
-  XModel **ppXVar18;
-  DynEntityClient *pDVar19;
-  GfxBrushModel **ppGVar20;
-  BModelDrawInfo *pBVar21;
-  ulonglong uVar22;
-  uchar (*pauVar23) [1024];
-  ulonglong uVar24;
-  uchar (*pauVar25) [512];
-  XModelDrawInfo *pXVar26;
-  GfxSceneViewType GVar27;
-  longlong lVar28;
-  ulonglong uVar29;
+  XModel *model;
+  uchar *puVar6;
+  uint uVar7;
+  int iVar8;
+  GfxDrawSurf *lastDrawSurf;
+  GfxDrawSurf *lastDrawSurf_00;
+  DynEntityList *pDVar9;
+  GfxBrushModel *bmodel;
+  uint uVar10;
+  GfxWorld *pGVar11;
+  uint uVar12;
+  GfxSceneEntity *sceneEnt;
+  XModel **ppXVar13;
+  DynEntityClient *pDVar14;
+  GfxBrushModel **ppGVar15;
+  BModelDrawInfo *bmodelInfo;
+  ulonglong uVar16;
+  uchar (*pauVar17) [1024];
+  ulonglong uVar18;
+  uchar (*pauVar19) [512];
+  XModelDrawInfo *modelInfo;
+  GfxSceneViewType sceneViewType;
+  longlong lVar20;
+  ulonglong uVar21;
   GfxDrawSurf *local_b8;
   GfxDrawSurf *local_b0;
   longlong local_80;
   
   Profile_Begin(0x22a);
-  uVar8 = param_1 + 0xd;
-  uVar14 = param_1 + 0x11;
-  ppGVar1 = scene.drawSurfs + uVar8;
+  uVar7 = partitionIndex + 0xd;
+  uVar10 = partitionIndex + 0x11;
+  ppGVar1 = scene.drawSurfs + uVar7;
   local_b8 = *ppGVar1;
-  pGVar10 = local_b8 + scene.drawSurfLimit[uVar8];
-  pGVar11 = (GfxDrawSurf *)0x0;
+  lastDrawSurf = local_b8 + scene.drawSurfLimit[uVar7];
+  lastDrawSurf_00 = (GfxDrawSurf *)0x0;
   local_80 = 0;
-  if (param_1 == 0) {
+  if (partitionIndex == 0) {
     local_b0 = scene.drawSurfs[0x11];
-    pGVar11 = scene.drawSurfs[0x11] + scene.drawSurfLimit[0x11];
+    lastDrawSurf_00 = scene.drawSurfs[0x11] + scene.drawSurfLimit[0x11];
   }
   else {
     local_b0 = (GfxDrawSurf *)0x0;
   }
-  GVar27 = param_1 + SCENE_VIEW_SUNSHADOW_FIRST;
-  pauVar25 = scene.sceneDObjVisData + (longlong)(int)param_1 + 1;
+  sceneViewType = partitionIndex + SCENE_VIEW_SUNSHADOW_FIRST;
+  pauVar19 = scene.sceneDObjVisData + (longlong)(int)partitionIndex + 1;
   if (scene.sceneDObjCount != 0) {
-    pGVar17 = scene.sceneDObj;
-    uVar22 = (ulonglong)(uint)scene.sceneDObjCount;
+    sceneEnt = scene.sceneDObj;
+    uVar16 = (ulonglong)(uint)scene.sceneDObjCount;
     do {
-      if ((*pauVar25)[0] == '\x01') {
-        if ((local_b0 == (GfxDrawSurf *)0x0) || ((pGVar17->field_0x56c & 4) == 0)) {
-          local_b8 = R_AddDObjSurfaces(pGVar17,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,local_b8,pGVar10,
-                                       GVar27);
+      if ((*pauVar19)[0] == '\x01') {
+        if ((local_b0 == (GfxDrawSurf *)0x0) || ((sceneEnt->field_0x56c & 4) == 0)) {
+          local_b8 = R_AddDObjSurfaces(sceneEnt,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,local_b8,
+                                       lastDrawSurf,sceneViewType);
         }
         else {
-          local_b0 = R_AddDObjSurfaces(pGVar17,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,local_b0,pGVar11,
-                                       GVar27);
+          local_b0 = R_AddDObjSurfaces(sceneEnt,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,local_b0,
+                                       lastDrawSurf_00,sceneViewType);
         }
       }
-      pauVar25 = (uchar (*) [512])(*pauVar25 + 1);
-      pGVar17 = pGVar17 + 1;
-      uVar22 = uVar22 - 1;
-    } while (uVar22 != 0);
+      pauVar19 = (uchar (*) [512])(*pauVar19 + 1);
+      sceneEnt = sceneEnt + 1;
+      uVar16 = uVar16 - 1;
+    } while (uVar16 != 0);
   }
   if (scene.sceneModelCountValidRead == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x4b8,
                        ASSERT_TYPE_ASSERT,"(scene.sceneModelCountValidRead)","%s");
   }
-  pauVar23 = scene.sceneModelVisData + (longlong)(int)param_1 + 1;
+  pauVar17 = scene.sceneModelVisData + (longlong)(int)partitionIndex + 1;
   if (scene.sceneModelCount != 0) {
-    ppXVar18 = &scene.sceneModel[0].model;
-    uVar22 = (ulonglong)(uint)scene.sceneModelCount;
+    ppXVar13 = &scene.sceneModel[0].model;
+    uVar16 = (ulonglong)(uint)scene.sceneModelCount;
     do {
-      if ((*pauVar23)[0] == '\x01') {
-        if ((uint)(*ppXVar18)->numLods <= (((GfxSceneModel *)(ppXVar18 + -1))->info).lod) {
+      if ((*pauVar17)[0] == '\x01') {
+        if ((uint)(*ppXVar13)->numLods <= (((GfxSceneModel *)(ppXVar13 + -1))->info).lod) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x4c5,
                              ASSERT_TYPE_ASSERT,
@@ -1259,40 +1266,40 @@ void __cdecl R_AddAllSceneEntSurfacesRangeSunShadow(uint param_1)
                              "sceneModel->info.lod doesn\'t index sceneModel->model->numLods\n\t%i not in [0, %i)"
                             );
         }
-        pXVar6 = *ppXVar18;
-        if ((((GfxSceneModel *)(ppXVar18 + -1))->info).lod < (uint)pXVar6->shadowCutoffLod) {
-          if ((local_b0 == (GfxDrawSurf *)0x0) || ((*(byte *)((longlong)ppXVar18 + 0x74) & 4) == 0))
+        model = *ppXVar13;
+        if ((((GfxSceneModel *)(ppXVar13 + -1))->info).lod < (uint)model->shadowCutoffLod) {
+          if ((local_b0 == (GfxDrawSurf *)0x0) || ((*(byte *)((longlong)ppXVar13 + 0x74) & 4) == 0))
           {
-            local_b8 = R_AddXModelSurfaces((XModelDrawInfo *)(ppXVar18 + -1),pXVar6,
-                                           TECHNIQUE_BUILD_SHADOWMAP_DEPTH,local_b8,pGVar10,
-                                           (vec3_t *)(ppXVar18 + 8),GVar27);
+            local_b8 = R_AddXModelSurfaces((XModelDrawInfo *)(ppXVar13 + -1),model,
+                                           TECHNIQUE_BUILD_SHADOWMAP_DEPTH,local_b8,lastDrawSurf,
+                                           (vec3_t *)(ppXVar13 + 8),sceneViewType);
           }
           else {
-            local_b0 = R_AddXModelSurfaces((XModelDrawInfo *)(ppXVar18 + -1),pXVar6,
-                                           TECHNIQUE_BUILD_SHADOWMAP_DEPTH,local_b0,pGVar11,
-                                           (vec3_t *)(ppXVar18 + 8),GVar27);
+            local_b0 = R_AddXModelSurfaces((XModelDrawInfo *)(ppXVar13 + -1),model,
+                                           TECHNIQUE_BUILD_SHADOWMAP_DEPTH,local_b0,lastDrawSurf_00,
+                                           (vec3_t *)(ppXVar13 + 8),sceneViewType);
           }
         }
       }
-      pauVar23 = (uchar (*) [1024])(*pauVar23 + 1);
-      ppXVar18 = ppXVar18 + 0x13;
-      uVar22 = uVar22 - 1;
-    } while (uVar22 != 0);
+      pauVar17 = (uchar (*) [1024])(*pauVar17 + 1);
+      ppXVar13 = ppXVar13 + 0x13;
+      uVar16 = uVar16 - 1;
+    } while (uVar16 != 0);
   }
   uVar3 = frontEndDataOut->localClientNum;
-  uVar22 = (ulonglong)(int)uVar3;
-  if ((param_1 != 2) &&
+  uVar16 = (ulonglong)(int)uVar3;
+  if ((partitionIndex != 2) &&
      (uVar4 = ((rgp.world)->dpvsDyn).dynEntClientCount[0],
-     puVar7 = ((GfxWorldDpvsDynamic *)(&(rgp.world)->dpvs + 1))->dynEntVisData[0]
-              [(longlong)(int)param_1 + 1], scene.sceneDynModelCount != 0)) {
-    lVar28 = 0;
-    uVar29 = (ulonglong)(uint)scene.sceneDynModelCount;
-    uVar24 = uVar22;
+     puVar6 = ((GfxWorldDpvsDynamic *)(&(rgp.world)->dpvs + 1))->dynEntVisData[0]
+              [(longlong)(int)partitionIndex + 1], scene.sceneDynModelCount != 0)) {
+    lVar20 = 0;
+    uVar21 = (ulonglong)(uint)scene.sceneDynModelCount;
+    uVar18 = uVar16;
     do {
-      pXVar26 = (XModelDrawInfo *)(&((rgp.world)->sceneDynModel->info).field_0x0 + lVar28);
-      uVar2 = *(ushort *)(pXVar26 + 1);
-      if (puVar7[(ulonglong)uVar2 + (ulonglong)(uVar4 * uVar3)] == '\x01') {
-        if (1 < (uint)uVar24) {
+      modelInfo = (XModelDrawInfo *)(&((rgp.world)->sceneDynModel->info).field_0x0 + lVar20);
+      uVar2 = *(ushort *)(modelInfo + 1);
+      if (puVar6[(ulonglong)uVar2 + (ulonglong)(uVar4 * uVar3)] == '\x01') {
+        if (1 < (uint)uVar18) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0x142,ASSERT_TYPE_ASSERT,
@@ -1300,7 +1307,7 @@ void __cdecl R_AddAllSceneEntSurfacesRangeSunShadow(uint param_1)
                              "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        if (g_dynEntClientEntsAllocCount[uVar22][0] <= uVar2) {
+        if (g_dynEntClientEntsAllocCount[uVar16][0] <= uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0x144,ASSERT_TYPE_ASSERT,
@@ -1309,25 +1316,25 @@ void __cdecl R_AddAllSceneEntSurfacesRangeSunShadow(uint param_1)
                              "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                             );
         }
-        if (g_dynEntClientLists[uVar22][0] == (DynEntityClient *)0x0) {
+        if (g_dynEntClientLists[uVar16][0] == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0x145,ASSERT_TYPE_ASSERT,"(g_dynEntClientLists[localClientNum][basis])"
                              ,"%s");
         }
-        pDVar19 = g_dynEntClientLists[uVar22][0] + uVar2;
-        if (pDVar19 == (DynEntityClient *)0x0) {
+        pDVar14 = g_dynEntClientLists[uVar16][0] + uVar2;
+        if (pDVar14 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x4e8,
                              ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
         }
-        if ((pDVar19->flags & 8) == 0) {
-          if (pDVar19->activeModel == (XModel *)0x0) {
+        if ((pDVar14->flags & 8) == 0) {
+          if (pDVar14->activeModel == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x4ee,
                                ASSERT_TYPE_ASSERT,"(dynEntClient->activeModel)","%s");
           }
-          if (pXVar26->lod < (uint)pDVar19->activeModel->shadowCutoffLod) {
+          if (modelInfo->lod < (uint)pDVar14->activeModel->shadowCutoffLod) {
             if (1 < uVar3) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
@@ -1336,13 +1343,13 @@ void __cdecl R_AddAllSceneEntSurfacesRangeSunShadow(uint param_1)
                                  "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                                 );
             }
-            if (g_dynEntPoseLists[uVar22][0] == (DynEntityPose *)0x0) {
+            if (g_dynEntPoseLists[uVar16][0] == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                  ,0xba,ASSERT_TYPE_ASSERT,
                                  "(g_dynEntPoseLists[localClientNum][basis])","%s");
             }
-            if (g_dynEntClientEntsAllocCount[uVar22][0] <= uVar2) {
+            if (g_dynEntClientEntsAllocCount[uVar16][0] <= uVar2) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                  ,0xbb,ASSERT_TYPE_ASSERT,
@@ -1351,47 +1358,48 @@ void __cdecl R_AddAllSceneEntSurfacesRangeSunShadow(uint param_1)
                                  "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                                 );
             }
-            local_b8 = R_AddXModelSurfaces(pXVar26,pDVar19->activeModel,
-                                           TECHNIQUE_BUILD_SHADOWMAP_DEPTH,local_b8,pGVar10,
-                                           &g_dynEntPoseLists[uVar22][0][uVar2].pose.origin,GVar27);
+            local_b8 = R_AddXModelSurfaces(modelInfo,pDVar14->activeModel,
+                                           TECHNIQUE_BUILD_SHADOWMAP_DEPTH,local_b8,lastDrawSurf,
+                                           &g_dynEntPoseLists[uVar16][0][uVar2].pose.origin,
+                                           sceneViewType);
           }
         }
-        uVar24 = (ulonglong)uVar3;
+        uVar18 = (ulonglong)uVar3;
       }
-      lVar28 = lVar28 + 0xc;
-      uVar29 = uVar29 - 1;
-    } while (uVar29 != 0);
+      lVar20 = lVar20 + 0xc;
+      uVar21 = uVar21 - 1;
+    } while (uVar21 != 0);
   }
-  pauVar25 = scene.sceneBrushVisData + (longlong)(int)param_1 + 1;
+  pauVar19 = scene.sceneBrushVisData + (longlong)(int)partitionIndex + 1;
   if (scene.sceneBrushCount != 0) {
-    ppGVar20 = &scene.sceneBrush[0].bmodel;
-    uVar24 = (ulonglong)(uint)scene.sceneBrushCount;
+    ppGVar15 = &scene.sceneBrush[0].bmodel;
+    uVar18 = (ulonglong)(uint)scene.sceneBrushCount;
     do {
-      if ((*pauVar25)[0] == '\x01') {
-        if ((local_b0 == (GfxDrawSurf *)0x0) || ((*(uint *)(ppGVar20 + 8) & 4) == 0)) {
-          local_b8 = R_AddBModelSurfaces((BModelDrawInfo *)(ppGVar20 + -2),*ppGVar20,GVar27,
-                                         TECHNIQUE_BUILD_SHADOWMAP_DEPTH,local_b8,pGVar10);
+      if ((*pauVar19)[0] == '\x01') {
+        if ((local_b0 == (GfxDrawSurf *)0x0) || ((*(uint *)(ppGVar15 + 8) & 4) == 0)) {
+          local_b8 = R_AddBModelSurfaces((BModelDrawInfo *)(ppGVar15 + -2),*ppGVar15,sceneViewType,
+                                         TECHNIQUE_BUILD_SHADOWMAP_DEPTH,local_b8,lastDrawSurf);
         }
         else {
-          local_b0 = R_AddBModelSurfaces((BModelDrawInfo *)(ppGVar20 + -2),*ppGVar20,GVar27,
-                                         TECHNIQUE_BUILD_SHADOWMAP_DEPTH,local_b0,pGVar11);
+          local_b0 = R_AddBModelSurfaces((BModelDrawInfo *)(ppGVar15 + -2),*ppGVar15,sceneViewType,
+                                         TECHNIQUE_BUILD_SHADOWMAP_DEPTH,local_b0,lastDrawSurf_00);
         }
       }
-      pauVar25 = (uchar (*) [512])(*pauVar25 + 1);
-      ppGVar20 = ppGVar20 + 0xb;
-      uVar24 = uVar24 - 1;
-    } while (uVar24 != 0);
+      pauVar19 = (uchar (*) [512])(*pauVar19 + 1);
+      ppGVar15 = ppGVar15 + 0xb;
+      uVar18 = uVar18 - 1;
+    } while (uVar18 != 0);
   }
-  if ((param_1 != 2) &&
+  if ((partitionIndex != 2) &&
      (uVar4 = ((rgp.world)->dpvsDyn).dynEntClientCount[1],
-     puVar7 = ((rgp.world)->dpvsDyn).dynEntVisData[1][(longlong)(int)param_1 + 1],
+     puVar6 = ((rgp.world)->dpvsDyn).dynEntVisData[1][(longlong)(int)partitionIndex + 1],
      scene.sceneDynBrushCount != 0)) {
-    uVar24 = (ulonglong)(uint)scene.sceneDynBrushCount;
-    pGVar15 = rgp.world;
+    uVar18 = (ulonglong)(uint)scene.sceneDynBrushCount;
+    pGVar11 = rgp.world;
     do {
-      pBVar21 = (BModelDrawInfo *)((longlong)&(pGVar15->sceneDynBrush->info).surfId + local_80);
-      uVar2 = (ushort)pBVar21[1].surfId;
-      if (puVar7[(ulonglong)uVar2 + (ulonglong)(uVar4 * uVar3)] == '\x01') {
+      bmodelInfo = (BModelDrawInfo *)((longlong)&(pGVar11->sceneDynBrush->info).surfId + local_80);
+      uVar2 = (ushort)bmodelInfo[1].surfId;
+      if (puVar6[(ulonglong)uVar2 + (ulonglong)(uVar4 * uVar3)] == '\x01') {
         if (1 < uVar3) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
@@ -1400,7 +1408,7 @@ void __cdecl R_AddAllSceneEntSurfacesRangeSunShadow(uint param_1)
                              "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        if (g_dynEntClientEntsAllocCount[uVar22][1] <= uVar2) {
+        if (g_dynEntClientEntsAllocCount[uVar16][1] <= uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0x144,ASSERT_TYPE_ASSERT,
@@ -1409,26 +1417,26 @@ void __cdecl R_AddAllSceneEntSurfacesRangeSunShadow(uint param_1)
                              "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                             );
         }
-        if (g_dynEntClientLists[uVar22][1] == (DynEntityClient *)0x0) {
+        if (g_dynEntClientLists[uVar16][1] == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0x145,ASSERT_TYPE_ASSERT,"(g_dynEntClientLists[localClientNum][basis])"
                              ,"%s");
         }
-        if (g_dynEntClientLists[uVar22][1] + uVar2 == (DynEntityClient *)0x0) {
+        if (g_dynEntClientLists[uVar16][1] + uVar2 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x51e,
                              ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
         }
-        uVar5 = g_dynEntClientLists[uVar22][1][uVar2].dynEntDefId;
-        uVar16 = uVar5 & 0x7ffff;
-        pDVar12 = DynEnt_GetDynEntityList((DynEntityListId)(uVar5 >> 0x13));
-        if (pDVar12 == (DynEntityList *)0x0) {
+        uVar5 = g_dynEntClientLists[uVar16][1][uVar2].dynEntDefId;
+        uVar12 = uVar5 & 0x7ffff;
+        pDVar9 = DynEnt_GetDynEntityList((DynEntityListId)(uVar5 >> 0x13));
+        if (pDVar9 == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xee,
                              ASSERT_TYPE_ASSERT,"(dynEntList)","%s");
         }
-        if (pDVar12->dynEntCount[1] <= uVar16) {
+        if (pDVar9->dynEntCount[1] <= uVar12) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xef,
                              ASSERT_TYPE_ASSERT,
@@ -1436,25 +1444,25 @@ void __cdecl R_AddAllSceneEntSurfacesRangeSunShadow(uint param_1)
                              "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)"
                             );
         }
-        pGVar13 = R_GetBrushModel((uint)pDVar12->dynEntDefList[1][uVar16].brushModel);
-        local_b8 = R_AddBModelSurfaces(pBVar21,pGVar13,GVar27,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,
-                                       local_b8,pGVar10);
-        pGVar15 = rgp.world;
+        bmodel = R_GetBrushModel((uint)pDVar9->dynEntDefList[1][uVar12].brushModel);
+        local_b8 = R_AddBModelSurfaces(bmodelInfo,bmodel,sceneViewType,
+                                       TECHNIQUE_BUILD_SHADOWMAP_DEPTH,local_b8,lastDrawSurf);
+        pGVar11 = rgp.world;
       }
       local_80 = local_80 + 0xc;
-      uVar24 = uVar24 - 1;
-    } while (uVar24 != 0);
+      uVar18 = uVar18 - 1;
+    } while (uVar18 != 0);
   }
-  iVar9 = truncate_cast<int,__int64>((longlong)local_b8 - (longlong)*ppGVar1 >> 4);
-  scene.drawSurfCount[uVar8] = iVar9;
+  iVar8 = truncate_cast<int,__int64>((longlong)local_b8 - (longlong)*ppGVar1 >> 4);
+  scene.drawSurfCount[uVar7] = iVar8;
   Sys_ProfBeginNamedEvent(0xff708090,"sort surfs");
-  R_SortDrawSurfs(*ppGVar1,iVar9);
+  R_SortDrawSurfs(*ppGVar1,iVar8);
   Sys_ProfEndNamedEvent();
   if (local_b0 != (GfxDrawSurf *)0x0) {
-    iVar9 = truncate_cast<int,__int64>((longlong)local_b0 - (longlong)scene.drawSurfs[uVar14] >> 4);
-    scene.drawSurfCount[uVar14] = iVar9;
+    iVar8 = truncate_cast<int,__int64>((longlong)local_b0 - (longlong)scene.drawSurfs[uVar10] >> 4);
+    scene.drawSurfCount[uVar10] = iVar8;
     Sys_ProfBeginNamedEvent(0xff708090,"sort surfs");
-    R_SortDrawSurfs(scene.drawSurfs[uVar14],iVar9);
+    R_SortDrawSurfs(scene.drawSurfs[uVar10],iVar8);
     Sys_ProfEndNamedEvent();
   }
   Profile_EndInternal((double *)0x0);
@@ -1467,13 +1475,13 @@ void __cdecl R_AddAllSceneEntSurfacesRangeSunShadow(uint param_1)
 void __cdecl R_AddAllSceneEntSurfacesSunShadow(void)
 
 {
-  uint uVar1;
+  uint partitionIndex;
   
-  uVar1 = 0;
+  partitionIndex = 0;
   do {
-    R_AddAllSceneEntSurfacesRangeSunShadow(uVar1);
-    uVar1 = uVar1 + 1;
-  } while (uVar1 < 3);
+    R_AddAllSceneEntSurfacesRangeSunShadow(partitionIndex);
+    partitionIndex = partitionIndex + 1;
+  } while (partitionIndex < 3);
   return;
 }
 
@@ -1519,32 +1527,32 @@ void __cdecl R_AddAllSceneEntSurfacesSunShadow(void)
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl R_AddAllSceneEntSurfacesSpotShadow(uint param_1)
+void __cdecl R_AddAllSceneEntSurfacesSpotShadow(uint spotShadowIndex)
 
 {
   ushort uVar1;
   uint uVar2;
   uint uVar3;
   uint uVar4;
-  int iVar5;
-  GfxDrawSurf *pGVar6;
-  DynEntityList *pDVar7;
-  GfxBrushModel *pGVar8;
-  GfxWorld *pGVar9;
-  uint uVar10;
-  GfxSceneEntity *pGVar11;
-  XModelDrawInfo *pXVar12;
-  uint *puVar13;
-  DynEntityClient *pDVar14;
-  uchar (*pauVar15) [512];
-  BModelDrawInfo *pBVar16;
-  ulonglong uVar17;
-  uchar *puVar18;
-  uchar (*pauVar19) [1024];
-  GfxSceneViewType GVar20;
-  GfxDrawSurf *pGVar21;
-  longlong lVar22;
-  float fVar23;
+  int surfCount;
+  GfxDrawSurf *drawSurf;
+  DynEntityList *pDVar5;
+  GfxBrushModel *bmodel;
+  GfxWorld *pGVar6;
+  uint uVar7;
+  GfxSceneEntity *sceneEnt;
+  XModelDrawInfo *pXVar8;
+  uint *puVar9;
+  DynEntityClient *pDVar10;
+  uchar (*pauVar11) [512];
+  BModelDrawInfo *bmodelInfo;
+  ulonglong uVar12;
+  uchar *puVar13;
+  uchar (*pauVar14) [1024];
+  GfxSceneViewType sceneViewType;
+  GfxDrawSurf *lastDrawSurf;
+  longlong lVar15;
+  float fVar16;
   undefined1 auStackY_c8 [32];
   vec3_t local_60;
   vec3_t local_50;
@@ -1556,53 +1564,54 @@ void __cdecl R_AddAllSceneEntSurfacesSpotShadow(uint param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x54f,
                        ASSERT_TYPE_ASSERT,"(frontEndDataOut)","%s");
   }
-  GVar20 = param_1 + SCENE_VIEW_COUNT_PRIMARY;
-  if (SCENE_VIEW_SPOTSHADOW_7 < GVar20) {
+  sceneViewType = spotShadowIndex + SCENE_VIEW_COUNT_PRIMARY;
+  if (SCENE_VIEW_SPOTSHADOW_7 < sceneViewType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x550,
                        ASSERT_TYPE_ASSERT,
                        "(SCENE_VIEW_SPOTSHADOW_0 + spotShadowIndex < SCENE_VIEW_COUNT_ENTVIS)","%s")
     ;
   }
-  uVar4 = param_1 + 0x12;
-  pGVar6 = scene.drawSurfs[uVar4];
-  pGVar21 = pGVar6 + scene.drawSurfLimit[uVar4];
-  pauVar15 = scene.sceneDObjVisData + (longlong)(int)param_1 + 4;
+  uVar4 = spotShadowIndex + 0x12;
+  drawSurf = scene.drawSurfs[uVar4];
+  lastDrawSurf = drawSurf + scene.drawSurfLimit[uVar4];
+  pauVar11 = scene.sceneDObjVisData + (longlong)(int)spotShadowIndex + 4;
   if (scene.sceneDObjCount != 0) {
-    pGVar11 = scene.sceneDObj;
-    uVar17 = (ulonglong)(uint)scene.sceneDObjCount;
+    sceneEnt = scene.sceneDObj;
+    uVar12 = (ulonglong)(uint)scene.sceneDObjCount;
     do {
-      if ((*pauVar15)[0] == '\x01') {
-        if ((pGVar11->renderFlags & 0x20000) != 0) {
+      if ((*pauVar11)[0] == '\x01') {
+        if ((sceneEnt->renderFlags & 0x20000) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x562,
                              ASSERT_TYPE_ASSERT,"(!(sceneEnt->renderFlags & (1 << 17)))","%s");
         }
-        pGVar6 = R_AddDObjSurfaces(pGVar11,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,pGVar6,pGVar21,GVar20);
+        drawSurf = R_AddDObjSurfaces(sceneEnt,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,drawSurf,lastDrawSurf,
+                                     sceneViewType);
       }
-      pauVar15 = (uchar (*) [512])(*pauVar15 + 1);
-      pGVar11 = pGVar11 + 1;
-      uVar17 = uVar17 - 1;
-    } while (uVar17 != 0);
+      pauVar11 = (uchar (*) [512])(*pauVar11 + 1);
+      sceneEnt = sceneEnt + 1;
+      uVar12 = uVar12 - 1;
+    } while (uVar12 != 0);
   }
   if (scene.sceneDObjModelCountValidRead == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x567,
                        ASSERT_TYPE_ASSERT,"(scene.sceneDObjModelCountValidRead)","%s");
   }
-  pauVar19 = scene.sceneModelVisData + (longlong)(int)param_1 + 4;
-  fVar23 = 0.0;
+  pauVar14 = scene.sceneModelVisData + (longlong)(int)spotShadowIndex + 4;
+  fVar16 = 0.0;
   if (scene.sceneDObjModelCount != 0) {
-    pXVar12 = &scene.sceneModel[0].info;
-    uVar17 = (ulonglong)(uint)scene.sceneDObjModelCount;
+    pXVar8 = &scene.sceneModel[0].info;
+    uVar12 = (ulonglong)(uint)scene.sceneDObjModelCount;
     do {
-      if ((*pauVar19)[0] == '\x01') {
-        if ((*(uint *)&pXVar12[0xf].surfId & 0x20000) != 0) {
+      if ((*pauVar14)[0] == '\x01') {
+        if ((*(uint *)&pXVar8[0xf].surfId & 0x20000) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x577,
                              ASSERT_TYPE_ASSERT,"(!(sceneModel->renderFlags & (1 << 17)))","%s");
         }
-        if ((uint)*(byte *)((longlong)pXVar12[1] + 10) <= pXVar12->lod) {
+        if ((uint)*(byte *)((longlong)pXVar8[1] + 10) <= pXVar8->lod) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x579,
                              ASSERT_TYPE_ASSERT,
@@ -1611,31 +1620,31 @@ void __cdecl R_AddAllSceneEntSurfacesSpotShadow(uint param_1)
                              "sceneModel->info.lod doesn\'t index sceneModel->model->numLods\n\t%i not in [0, %i)"
                             );
         }
-        if (pXVar12->lod < (uint)*(uchar *)((longlong)pXVar12[1] + 0xe)) {
-          local_60.v[0] = fVar23;
-          local_60.v[1] = fVar23;
-          local_60.v[2] = fVar23;
-          pGVar6 = R_AddXModelSurfaces(pXVar12,(XModel *)pXVar12[1],TECHNIQUE_BUILD_SHADOWMAP_DEPTH,
-                                       pGVar6,pGVar21,&local_60,GVar20);
+        if (pXVar8->lod < (uint)*(uchar *)((longlong)pXVar8[1] + 0xe)) {
+          local_60.v[0] = fVar16;
+          local_60.v[1] = fVar16;
+          local_60.v[2] = fVar16;
+          drawSurf = R_AddXModelSurfaces(pXVar8,(XModel *)pXVar8[1],TECHNIQUE_BUILD_SHADOWMAP_DEPTH,
+                                         drawSurf,lastDrawSurf,&local_60,sceneViewType);
         }
       }
-      pauVar19 = (uchar (*) [1024])(*pauVar19 + 1);
-      pXVar12 = pXVar12 + 0x13;
-      uVar17 = uVar17 - 1;
-    } while (uVar17 != 0);
+      pauVar14 = (uchar (*) [1024])(*pauVar14 + 1);
+      pXVar8 = pXVar8 + 0x13;
+      uVar12 = uVar12 - 1;
+    } while (uVar12 != 0);
   }
-  pauVar15 = scene.sceneBrushVisData + (longlong)(int)param_1 + 4;
+  pauVar11 = scene.sceneBrushVisData + (longlong)(int)spotShadowIndex + 4;
   if (scene.sceneBrushCount != 0) {
-    uVar17 = (ulonglong)(uint)scene.sceneBrushCount;
-    puVar13 = &scene.sceneBrush[0].info.surfBufSize;
+    uVar12 = (ulonglong)(uint)scene.sceneBrushCount;
+    puVar9 = &scene.sceneBrush[0].info.surfBufSize;
     do {
-      if ((*pauVar15)[0] == '\x01') {
-        if ((puVar13[0x13] & 0x20000) != 0) {
+      if ((*pauVar11)[0] == '\x01') {
+        if ((puVar9[0x13] & 0x20000) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x58e,
                              ASSERT_TYPE_ASSERT,"(!(sceneBrush->renderFlags & (1 << 17)))","%s");
         }
-        if (*puVar13 == 0) {
+        if (*puVar9 == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x58f,
                              ASSERT_TYPE_ASSERT,"(sceneBrush->info.surfBufSize)","%s");
@@ -1645,32 +1654,32 @@ void __cdecl R_AddAllSceneEntSurfacesSpotShadow(uint param_1)
           CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0xc,
                              ASSERT_TYPE_SANITY,"( array )","%s");
         }
-        if ((scene.entOverflowedDrawBuf[*(ushort *)(puVar13 + 1) >> 5] >>
-             (*(ushort *)(puVar13 + 1) & 0x1f) & 1) != 0) {
+        if ((scene.entOverflowedDrawBuf[*(ushort *)(puVar9 + 1) >> 5] >>
+             (*(ushort *)(puVar9 + 1) & 0x1f) & 1) != 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x590,
                              ASSERT_TYPE_ASSERT,
                              "(!Com_BitCheckAssert( scene.entOverflowedDrawBuf, sceneBrush->entnum, std::extent<decltype( scene.entOverflowedDrawBuf )>::value ? sizeof( decltype( scene.entOverflowedDrawBuf ) ) : 0 ))"
                              ,"%s");
         }
-        pGVar6 = R_AddBModelSurfaces((BModelDrawInfo *)(puVar13 + -1),
-                                     *(GfxBrushModel **)(puVar13 + 3),GVar20,
-                                     TECHNIQUE_BUILD_SHADOWMAP_DEPTH,pGVar6,pGVar21);
+        drawSurf = R_AddBModelSurfaces((BModelDrawInfo *)(puVar9 + -1),
+                                       *(GfxBrushModel **)(puVar9 + 3),sceneViewType,
+                                       TECHNIQUE_BUILD_SHADOWMAP_DEPTH,drawSurf,lastDrawSurf);
       }
-      pauVar15 = (uchar (*) [512])(*pauVar15 + 1);
-      puVar13 = puVar13 + 0x16;
-      uVar17 = uVar17 - 1;
-    } while (uVar17 != 0);
+      pauVar11 = (uchar (*) [512])(*pauVar11 + 1);
+      puVar9 = puVar9 + 0x16;
+      uVar12 = uVar12 - 1;
+    } while (uVar12 != 0);
   }
-  lVar22 = 0;
+  lVar15 = 0;
   uVar2 = frontEndDataOut->localClientNum;
-  puVar18 = ((rgp.world)->dpvsDyn).dynEntVisData[0][(longlong)(int)param_1 + 4] +
+  puVar13 = ((rgp.world)->dpvsDyn).dynEntVisData[0][(longlong)(int)spotShadowIndex + 4] +
             ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar2;
   if (scene.sceneDynModelCount != 0) {
-    uVar17 = (ulonglong)(uint)scene.sceneDynModelCount;
+    uVar12 = (ulonglong)(uint)scene.sceneDynModelCount;
     do {
-      if (*puVar18 == '\x01') {
-        pXVar12 = (XModelDrawInfo *)(&((rgp.world)->sceneDynModel->info).field_0x0 + lVar22);
+      if (*puVar13 == '\x01') {
+        pXVar8 = (XModelDrawInfo *)(&((rgp.world)->sceneDynModel->info).field_0x0 + lVar15);
         if (1 < uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
@@ -1679,7 +1688,7 @@ void __cdecl R_AddAllSceneEntSurfacesSpotShadow(uint param_1)
                              "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                             );
         }
-        if (g_dynEntClientEntsAllocCount[(int)uVar2][0] <= *(ushort *)(pXVar12 + 1)) {
+        if (g_dynEntClientEntsAllocCount[(int)uVar2][0] <= *(ushort *)(pXVar8 + 1)) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0x144,ASSERT_TYPE_ASSERT,
@@ -1694,35 +1703,35 @@ void __cdecl R_AddAllSceneEntSurfacesSpotShadow(uint param_1)
                              0x145,ASSERT_TYPE_ASSERT,"(g_dynEntClientLists[localClientNum][basis])"
                              ,"%s");
         }
-        pDVar14 = g_dynEntClientLists[(int)uVar2][0] + *(ushort *)(pXVar12 + 1);
-        if (pDVar14->activeModel == (XModel *)0x0) {
+        pDVar10 = g_dynEntClientLists[(int)uVar2][0] + *(ushort *)(pXVar8 + 1);
+        if (pDVar10->activeModel == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x5aa,
                              ASSERT_TYPE_ASSERT,"(dynEntClient->activeModel)","%s");
         }
-        if (pXVar12->lod < (uint)pDVar14->activeModel->shadowCutoffLod) {
-          local_50.v[0] = fVar23;
-          local_50.v[1] = fVar23;
-          local_50.v[2] = fVar23;
-          pGVar6 = R_AddXModelSurfaces(pXVar12,pDVar14->activeModel,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,
-                                       pGVar6,pGVar21,&local_50,GVar20);
+        if (pXVar8->lod < (uint)pDVar10->activeModel->shadowCutoffLod) {
+          local_50.v[0] = fVar16;
+          local_50.v[1] = fVar16;
+          local_50.v[2] = fVar16;
+          drawSurf = R_AddXModelSurfaces(pXVar8,pDVar10->activeModel,TECHNIQUE_BUILD_SHADOWMAP_DEPTH
+                                         ,drawSurf,lastDrawSurf,&local_50,sceneViewType);
         }
       }
-      puVar18 = puVar18 + 1;
-      lVar22 = lVar22 + 0xc;
-      uVar17 = uVar17 - 1;
-    } while (uVar17 != 0);
+      puVar13 = puVar13 + 1;
+      lVar15 = lVar15 + 0xc;
+      uVar12 = uVar12 - 1;
+    } while (uVar12 != 0);
   }
-  lVar22 = 0;
-  puVar18 = ((rgp.world)->dpvsDyn).dynEntVisData[1][(longlong)(int)param_1 + 4] +
+  lVar15 = 0;
+  puVar13 = ((rgp.world)->dpvsDyn).dynEntVisData[1][(longlong)(int)spotShadowIndex + 4] +
             ((rgp.world)->dpvsDyn).dynEntClientCount[1] * uVar2;
   if (scene.sceneDynBrushCount != 0) {
-    uVar17 = (ulonglong)(uint)scene.sceneDynBrushCount;
-    pGVar9 = rgp.world;
+    uVar12 = (ulonglong)(uint)scene.sceneDynBrushCount;
+    pGVar6 = rgp.world;
     do {
-      if (*puVar18 == '\x01') {
-        pBVar16 = (BModelDrawInfo *)((longlong)&(pGVar9->sceneDynBrush->info).surfId + lVar22);
-        uVar1 = (ushort)pBVar16[1].surfId;
+      if (*puVar13 == '\x01') {
+        bmodelInfo = (BModelDrawInfo *)((longlong)&(pGVar6->sceneDynBrush->info).surfId + lVar15);
+        uVar1 = (ushort)bmodelInfo[1].surfId;
         if (1 < uVar2) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
@@ -1752,14 +1761,14 @@ void __cdecl R_AddAllSceneEntSurfacesSpotShadow(uint param_1)
                              ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
         }
         uVar3 = g_dynEntClientLists[(int)uVar2][1][uVar1].dynEntDefId;
-        uVar10 = uVar3 & 0x7ffff;
-        pDVar7 = DynEnt_GetDynEntityList((DynEntityListId)(uVar3 >> 0x13));
-        if (pDVar7 == (DynEntityList *)0x0) {
+        uVar7 = uVar3 & 0x7ffff;
+        pDVar5 = DynEnt_GetDynEntityList((DynEntityListId)(uVar3 >> 0x13));
+        if (pDVar5 == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xee,
                              ASSERT_TYPE_ASSERT,"(dynEntList)","%s");
         }
-        if (pDVar7->dynEntCount[1] <= uVar10) {
+        if (pDVar5->dynEntCount[1] <= uVar7) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xef,
                              ASSERT_TYPE_ASSERT,
@@ -1767,20 +1776,21 @@ void __cdecl R_AddAllSceneEntSurfacesSpotShadow(uint param_1)
                              "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)"
                             );
         }
-        pGVar8 = R_GetBrushModel((uint)pDVar7->dynEntDefList[1][uVar10].brushModel);
-        pGVar6 = R_AddBModelSurfaces(pBVar16,pGVar8,GVar20,TECHNIQUE_BUILD_SHADOWMAP_DEPTH,pGVar6,
-                                     pGVar21);
-        pGVar9 = rgp.world;
+        bmodel = R_GetBrushModel((uint)pDVar5->dynEntDefList[1][uVar7].brushModel);
+        drawSurf = R_AddBModelSurfaces(bmodelInfo,bmodel,sceneViewType,
+                                       TECHNIQUE_BUILD_SHADOWMAP_DEPTH,drawSurf,lastDrawSurf);
+        pGVar6 = rgp.world;
       }
-      puVar18 = puVar18 + 1;
-      lVar22 = lVar22 + 0xc;
-      uVar17 = uVar17 - 1;
-    } while (uVar17 != 0);
+      puVar13 = puVar13 + 1;
+      lVar15 = lVar15 + 0xc;
+      uVar12 = uVar12 - 1;
+    } while (uVar12 != 0);
   }
-  iVar5 = truncate_cast<int,__int64>((longlong)pGVar6 - (longlong)scene.drawSurfs[uVar4] >> 4);
-  scene.drawSurfCount[uVar4] = iVar5;
+  surfCount = truncate_cast<int,__int64>((longlong)drawSurf - (longlong)scene.drawSurfs[uVar4] >> 4)
+  ;
+  scene.drawSurfCount[uVar4] = surfCount;
   Sys_ProfBeginNamedEvent(0xff708090,"sort surfs");
-  R_SortDrawSurfs(scene.drawSurfs[uVar4],iVar5);
+  R_SortDrawSurfs(scene.drawSurfs[uVar4],surfCount);
   Sys_ProfEndNamedEvent();
   return;
 }
@@ -1805,15 +1815,15 @@ void __cdecl R_AddAllSceneEntSurfacesSpotShadow(uint param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_AddSceneDObj(uint param_1,uint param_2)
+void __cdecl R_AddSceneDObj(uint entnum,uint viewIndex)
 
 {
-  if (param_1 == gfxCfg.entnumNone) {
+  if (entnum == gfxCfg.entnumNone) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x5d8,
                        ASSERT_TYPE_ASSERT,"(entnum != gfxCfg.entnumNone)","%s");
   }
-  scene.dpvs.entVisData[param_2][param_1] = '\x01';
+  scene.dpvs.entVisData[viewIndex][entnum] = '\x01';
   return;
 }
 
@@ -1852,8 +1862,8 @@ void __cdecl R_AddSceneDObj(uint param_1,uint param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 int __cdecl
-R_DrawBModel(BModelDrawInfo *param_1,GfxBrushModel *param_2,GfxPlacement *param_3,
-            GfxPlacement *param_4)
+R_DrawBModel(BModelDrawInfo *bmodelInfo,GfxBrushModel *bmodel,GfxPlacement *placement,
+            GfxPlacement *prevPlacement)
 
 {
   uchar *puVar1;
@@ -1867,13 +1877,13 @@ R_DrawBModel(BModelDrawInfo *param_1,GfxBrushModel *param_2,GfxPlacement *param_
   uchar *puVar9;
   uint uVar10;
   
-  if (param_2->surfaceCount == 0) {
+  if (bmodel->surfaceCount == 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x603,
                        ASSERT_TYPE_ASSERT,"(visibleSurfaceCount)","%s");
   }
   plVar7 = &frontEndDataOut->surfPos;
-  uVar10 = param_2->surfaceCount * 0x18 + 0x1c;
+  uVar10 = bmodel->surfaceCount * 0x18 + 0x1c;
   if (((ulonglong)plVar7 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",0x4f,
@@ -1890,22 +1900,22 @@ R_DrawBModel(BModelDrawInfo *param_1,GfxBrushModel *param_2,GfxPlacement *param_
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x60e,
                          ASSERT_TYPE_ASSERT,"(!(startSurfPos & 3))","%s");
     }
-    if (0.002 <= ABS(((param_3->quat).v[0] * (param_3->quat).v[0] +
-                      (param_3->quat).v[1] * (param_3->quat).v[1] +
-                      (param_3->quat).v[2] * (param_3->quat).v[2] +
-                     (param_3->quat).v[3] * (param_3->quat).v[3]) - 1.0)) {
+    if (0.002 <= ABS(((placement->quat).v[0] * (placement->quat).v[0] +
+                      (placement->quat).v[1] * (placement->quat).v[1] +
+                      (placement->quat).v[2] * (placement->quat).v[2] +
+                     (placement->quat).v[3] * (placement->quat).v[3]) - 1.0)) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x610,
                          ASSERT_TYPE_ASSERT,"( Vec4IsNormalized( placement->quat ) )",
                          "(%g, %g, %g, %g) len: %g");
     }
-    uVar2 = *(undefined8 *)((longlong)&param_3->quat + 8);
+    uVar2 = *(undefined8 *)((longlong)&placement->quat + 8);
     puVar1 = frontEndDataOut->surfsBuffer + uVar3;
-    *(undefined8 *)puVar1 = *(undefined8 *)&param_3->quat;
+    *(undefined8 *)puVar1 = *(undefined8 *)&placement->quat;
     *(undefined8 *)(puVar1 + 8) = uVar2;
-    *(undefined8 *)(puVar1 + 0x10) = *(undefined8 *)&param_3->origin;
+    *(undefined8 *)(puVar1 + 0x10) = *(undefined8 *)&placement->origin;
     puVar6 = puVar1 + 0x1c;
-    *(float *)(puVar1 + 0x18) = (param_3->origin).v[2];
+    *(float *)(puVar1 + 0x18) = (placement->origin).v[2];
     uVar3 = truncate_cast<unsigned_int,__int64>
                       ((long64)(puVar6 + (-0x1b4e00 - (longlong)frontEndDataOut)));
     if ((uVar3 & 3) != 0) {
@@ -1913,20 +1923,21 @@ R_DrawBModel(BModelDrawInfo *param_1,GfxBrushModel *param_2,GfxPlacement *param_
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x616,
                          ASSERT_TYPE_ASSERT,"(!(surfId & 3))","%s");
     }
-    param_1->surfId = uVar3 >> 2;
+    bmodelInfo->surfId = uVar3 >> 2;
     puVar8 = (uchar *)0x0;
-    param_1->surfBufSize = uVar10;
+    bmodelInfo->surfBufSize = uVar10;
     puVar9 = puVar8;
-    if ((param_4 != (GfxPlacement *)0x0) && (iVar4 = R_AllocMotionBlurSurfs(0x1c), -1 < iVar4)) {
-      uVar2 = *(undefined8 *)((longlong)&param_4->quat + 8);
+    if ((prevPlacement != (GfxPlacement *)0x0) && (iVar4 = R_AllocMotionBlurSurfs(0x1c), -1 < iVar4)
+       ) {
+      uVar2 = *(undefined8 *)((longlong)&prevPlacement->quat + 8);
       puVar9 = frontEndDataOut->motionblurSurfsBuffer + iVar4;
-      *(undefined8 *)puVar9 = *(undefined8 *)&param_4->quat;
+      *(undefined8 *)puVar9 = *(undefined8 *)&prevPlacement->quat;
       *(undefined8 *)(puVar9 + 8) = uVar2;
-      *(undefined8 *)(puVar9 + 0x10) = *(undefined8 *)&param_4->origin;
-      *(float *)(puVar9 + 0x18) = (param_4->origin).v[2];
+      *(undefined8 *)(puVar9 + 0x10) = *(undefined8 *)&prevPlacement->origin;
+      *(float *)(puVar9 + 0x18) = (prevPlacement->origin).v[2];
     }
-    pGVar5 = ((rgp.world)->surfaces).surfaces + param_2->startSurfIndex;
-    if (param_2->surfaceCount != 0) {
+    pGVar5 = ((rgp.world)->surfaces).surfaces + bmodel->startSurfIndex;
+    if (bmodel->surfaceCount != 0) {
       do {
         *(GfxSurface **)(puVar6 + 8) = pGVar5;
         pGVar5 = pGVar5 + 1;
@@ -1935,7 +1946,7 @@ R_DrawBModel(BModelDrawInfo *param_1,GfxBrushModel *param_2,GfxPlacement *param_
         puVar8 = (uchar *)(ulonglong)uVar10;
         *(uchar **)(puVar6 + 0x10) = puVar9;
         puVar6 = puVar6 + 0x18;
-      } while (uVar10 < param_2->surfaceCount);
+      } while (uVar10 < bmodel->surfaceCount);
     }
     iVar4 = 1;
   }
@@ -1976,8 +1987,8 @@ R_DrawBModel(BModelDrawInfo *param_1,GfxBrushModel *param_2,GfxPlacement *param_
 
 void __cdecl
 R_CullDynBrushInCell
-          (GfxSceneViewType param_1,LocalClientNum_t param_2,uint param_3,DpvsPlane *param_4,
-          uint param_5)
+          (GfxSceneViewType sceneViewType,LocalClientNum_t localClientNum,uint cellIndex,
+          DpvsPlane *planes,uint planeCount)
 
 {
   uint uVar1;
@@ -1996,7 +2007,7 @@ R_CullDynBrushInCell
   float fVar14;
   uint local_res10;
   
-  if (((rgp.world)->dpvsPlanes).cellCount <= param_3) {
+  if (((rgp.world)->dpvsPlanes).cellCount <= cellIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x63d,
                        ASSERT_TYPE_ASSERT,
@@ -2006,12 +2017,12 @@ R_CullDynBrushInCell
   }
   uVar6 = ((rgp.world)->dpvsDyn).dynEntClientCount[1];
   uVar13 = uVar6 + 0x1f;
-  uVar6 = uVar6 * param_2;
+  uVar6 = uVar6 * localClientNum;
   uVar9 = uVar13 >> 5;
-  puVar2 = ((rgp.world)->dpvsDyn).dynEntVisData[1][(int)param_1];
+  puVar2 = ((rgp.world)->dpvsDyn).dynEntVisData[1][(int)sceneViewType];
   puVar8 = ((rgp.world)->dpvsDyn).dynEntCellBits[1] +
-           (ulonglong)(((rgp.world)->dpvsDyn).dynEntClientWordCount[1] * param_3) +
-           (ulonglong)(uVar9 * param_2);
+           (ulonglong)(((rgp.world)->dpvsDyn).dynEntClientWordCount[1] * cellIndex) +
+           (ulonglong)(uVar9 * localClientNum);
   local_res10 = 0;
   if (uVar13 >> 5 != 0) {
     uVar13 = 0x7fffffff;
@@ -2064,8 +2075,8 @@ R_CullDynBrushInCell
             }
             pGVar4 = R_GetBrushModel((uint)pDVar11->brushModel);
             iVar7 = 0;
-            if (0 < (int)param_5) {
-              pfVar5 = (param_4->coeffs).v + 3;
+            if (0 < (int)planeCount) {
+              pfVar5 = (planes->coeffs).v + 3;
               do {
                 if ((float)((uint)pfVar5[-3] & uVar13) * (pGVar4->writable).bounds.halfSize.v[0] +
                     (pGVar4->writable).bounds.midPoint.v[0] * pfVar5[-3] + *pfVar5 +
@@ -2076,7 +2087,7 @@ R_CullDynBrushInCell
                     fVar14) goto LAB_142239d33;
                 iVar7 = iVar7 + 1;
                 pfVar5 = pfVar5 + 4;
-              } while (iVar7 < (int)param_5);
+              } while (iVar7 < (int)planeCount);
             }
             puVar2[(ulonglong)uVar1 + (ulonglong)uVar6] = '\x01';
           }
@@ -2220,7 +2231,7 @@ void __cdecl R_DrawViewModelSceneEnt(void)
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 
-void __cdecl R_DrawAllSceneEnt(SceneEntCmd *param_1)
+void __cdecl R_DrawAllSceneEnt(SceneEntCmd *sceneEntCmd)
 
 {
   uchar *puVar1;
@@ -2258,11 +2269,11 @@ void __cdecl R_DrawAllSceneEnt(SceneEntCmd *param_1)
   uint *puVar33;
   uint uVar34;
   longlong lVar35;
-  GfxPlacement *pGVar36;
-  uint uVar37;
-  DpvsView (*paDVar38) [33];
-  uint uVar39;
-  byte bVar40;
+  GfxPlacement *prevPlacement;
+  uint uVar36;
+  DpvsView (*paDVar37) [33];
+  uint uVar38;
+  byte bVar39;
   undefined1 auStackY_1a8 [32];
   uint local_120;
   ulonglong local_118;
@@ -2280,15 +2291,15 @@ void __cdecl R_DrawAllSceneEnt(SceneEntCmd *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x68c,
                        ASSERT_TYPE_ASSERT,"(rg.correctedLodParms.valid)","%s");
   }
-  local_120 = param_1->sceneDObjBegin;
+  local_120 = sceneEntCmd->sceneDObjBegin;
   uVar32 = (ulonglong)local_120;
   puVar6 = scene.dpvs.entVisBits[(int)scene.dpvs.localClientNum];
-  iVar5 = param_1->viewInfo->viewInfoIndex;
-  paDVar38 = dpvsGlob.views + iVar5;
+  iVar5 = sceneEntCmd->viewInfo->viewInfoIndex;
+  paDVar37 = dpvsGlob.views + iVar5;
   local_98[0] = 0x153fbf480;
   local_98[1] = 0x153fbf680;
-  uVar3 = (((param_1->viewInfo->input).data)->sunShadow).opaqueCascadeCount;
-  uVar37 = param_1->sceneDObjEnd;
+  uVar3 = (((sceneEntCmd->viewInfo->input).data)->sunShadow).opaqueCascadeCount;
+  uVar36 = sceneEntCmd->sceneDObjEnd;
   local_98[2] = 0x153fbf880;
   local_98[3] = 0x153fbfa80;
   local_98[4] = 0x153fbfc80;
@@ -2299,7 +2310,7 @@ void __cdecl R_DrawAllSceneEnt(SceneEntCmd *param_1)
   local_98[9] = 0x153fc0680;
   local_98[10] = 0x153fc0880;
   local_98[0xb] = 0x153fc0a80;
-  if (local_120 < uVar37) {
+  if (local_120 < uVar36) {
     puVar33 = (uint *)&scene.sceneDObj[uVar32].field_0x56c;
     do {
       lVar16 = local_98[0xb];
@@ -2322,52 +2333,52 @@ void __cdecl R_DrawAllSceneEnt(SceneEntCmd *param_1)
                              ASSERT_TYPE_ASSERT,"(state >= CULL_STATE_BOUNDED)","%s\n\t%d %d \'%s\'"
                             );
         }
-        uVar39 = puVar33[-1];
-        uVar21 = uVar39 >> 10 & 0xfff;
+        uVar38 = puVar33[-1];
+        uVar21 = uVar38 >> 10 & 0xfff;
         if ((2 < uVar3) && ((*(byte *)(local_98[3] + uVar32) & 1) == 0)) {
           *(byte *)(local_98[2] + uVar32) = *(byte *)(local_98[3] + uVar32);
         }
         if ((1 < uVar3) && ((*(byte *)(local_98[2] + uVar32) & 1) == 0)) {
           *(byte *)(local_98[1] + uVar32) = *(byte *)(local_98[2] + uVar32);
         }
-        if ((puVar6[uVar21 >> 5] & 0x80000000U >> ((byte)(uVar39 >> 10) & 0x1f)) == 0) {
-          bVar40 = scene.dpvs.entVisData[0][uVar21];
-          if (bVar40 == 0) {
-            bVar40 = 1;
+        if ((puVar6[uVar21 >> 5] & 0x80000000U >> ((byte)(uVar38 >> 10) & 0x1f)) == 0) {
+          bVar39 = scene.dpvs.entVisData[0][uVar21];
+          if (bVar39 == 0) {
+            bVar39 = 1;
           }
-          if (((*puVar33 & 0xfffff ^ (*paDVar38)[0].sceneEntRenderFlagsMask) &
+          if (((*puVar33 & 0xfffff ^ (*paDVar37)[0].sceneEntRenderFlagsMask) &
               dpvsGlob.views[iVar5][0].sceneEntRenderFlags) !=
               dpvsGlob.views[iVar5][0].sceneEntRenderFlags) {
-            bVar40 = 0;
+            bVar39 = 0;
           }
-          *(byte *)(local_98[0] + uVar32) = bVar40;
-          uVar39 = dpvsGlob.views[iVar5][1].sceneEntRenderFlags;
+          *(byte *)(local_98[0] + uVar32) = bVar39;
+          uVar38 = dpvsGlob.views[iVar5][1].sceneEntRenderFlags;
           bVar18 = scene.dpvs.entVisData[1][uVar21];
           if (bVar18 == 0) {
             bVar18 = 1;
           }
-          if (((*puVar33 & 0xfffff ^ dpvsGlob.views[iVar5][1].sceneEntRenderFlagsMask) & uVar39) !=
-              uVar39) {
+          if (((*puVar33 & 0xfffff ^ dpvsGlob.views[iVar5][1].sceneEntRenderFlagsMask) & uVar38) !=
+              uVar38) {
             bVar18 = 0;
           }
           *(byte *)(local_98[1] + uVar32) = bVar18;
-          uVar39 = dpvsGlob.views[iVar5][2].sceneEntRenderFlags;
+          uVar38 = dpvsGlob.views[iVar5][2].sceneEntRenderFlags;
           bVar19 = scene.dpvs.entVisData[2][uVar21];
           if (bVar19 == 0) {
             bVar19 = 1;
           }
-          if (((*puVar33 & 0xfffff ^ dpvsGlob.views[iVar5][2].sceneEntRenderFlagsMask) & uVar39) !=
-              uVar39) {
+          if (((*puVar33 & 0xfffff ^ dpvsGlob.views[iVar5][2].sceneEntRenderFlagsMask) & uVar38) !=
+              uVar38) {
             bVar19 = 0;
           }
           *(byte *)(local_98[2] + uVar32) = bVar19;
-          uVar39 = dpvsGlob.views[iVar5][3].sceneEntRenderFlags;
+          uVar38 = dpvsGlob.views[iVar5][3].sceneEntRenderFlags;
           bVar20 = scene.dpvs.entVisData[3][uVar21];
           if (bVar20 == 0) {
             bVar20 = 1;
           }
-          if (((*puVar33 & 0xfffff ^ dpvsGlob.views[iVar5][3].sceneEntRenderFlagsMask) & uVar39) !=
-              uVar39) {
+          if (((*puVar33 & 0xfffff ^ dpvsGlob.views[iVar5][3].sceneEntRenderFlagsMask) & uVar38) !=
+              uVar38) {
             bVar20 = 0;
           }
           *(byte *)(local_98[3] + uVar32) = bVar20;
@@ -2387,7 +2398,7 @@ void __cdecl R_DrawAllSceneEnt(SceneEntCmd *param_1)
           *(byte *)(local_98[10] + uVar32) = bVar29;
           bVar30 = scene.dpvs.entVisData[0xb][uVar21];
           *(byte *)(local_98[0xb] + uVar32) = bVar30;
-          if ((((bVar40 | bVar18 | bVar19 |
+          if ((((bVar39 | bVar18 | bVar19 |
                 bVar30 | bVar29 | bVar28 | bVar27 | bVar26 | bVar25 | bVar24 | bVar23 | bVar20) & 1)
                != 0) &&
              (R_SkinAndBoundSceneEnt((GfxSceneEntity *)(puVar33 + -0x15b),GfxViewDomain_World),
@@ -2407,36 +2418,36 @@ void __cdecl R_DrawAllSceneEnt(SceneEntCmd *param_1)
           }
         }
         else {
-          if (((*puVar33 & 0xfffff ^ (*paDVar38)[0].sceneEntRenderFlagsMask) &
+          if (((*puVar33 & 0xfffff ^ (*paDVar37)[0].sceneEntRenderFlagsMask) &
               dpvsGlob.views[iVar5][0].sceneEntRenderFlags) ==
               dpvsGlob.views[iVar5][0].sceneEntRenderFlags) {
-            bVar40 = scene.dpvs.entVisData[0][uVar21];
+            bVar39 = scene.dpvs.entVisData[0][uVar21];
           }
           else {
-            bVar40 = 0;
+            bVar39 = 0;
           }
-          *(byte *)(local_98[0] + uVar32) = bVar40;
-          uVar39 = dpvsGlob.views[iVar5][1].sceneEntRenderFlags;
-          if (((*puVar33 & 0xfffff ^ dpvsGlob.views[iVar5][1].sceneEntRenderFlagsMask) & uVar39) ==
-              uVar39) {
+          *(byte *)(local_98[0] + uVar32) = bVar39;
+          uVar38 = dpvsGlob.views[iVar5][1].sceneEntRenderFlags;
+          if (((*puVar33 & 0xfffff ^ dpvsGlob.views[iVar5][1].sceneEntRenderFlagsMask) & uVar38) ==
+              uVar38) {
             bVar18 = scene.dpvs.entVisData[1][uVar21];
           }
           else {
             bVar18 = 0;
           }
           *(byte *)(local_98[1] + uVar32) = bVar18;
-          uVar39 = dpvsGlob.views[iVar5][2].sceneEntRenderFlags;
-          if (((*puVar33 & 0xfffff ^ dpvsGlob.views[iVar5][2].sceneEntRenderFlagsMask) & uVar39) ==
-              uVar39) {
+          uVar38 = dpvsGlob.views[iVar5][2].sceneEntRenderFlags;
+          if (((*puVar33 & 0xfffff ^ dpvsGlob.views[iVar5][2].sceneEntRenderFlagsMask) & uVar38) ==
+              uVar38) {
             bVar19 = scene.dpvs.entVisData[2][uVar21];
           }
           else {
             bVar19 = 0;
           }
           *(byte *)(local_98[2] + uVar32) = bVar19;
-          uVar39 = dpvsGlob.views[iVar5][3].sceneEntRenderFlags;
-          if (((*puVar33 & 0xfffff ^ dpvsGlob.views[iVar5][3].sceneEntRenderFlagsMask) & uVar39) ==
-              uVar39) {
+          uVar38 = dpvsGlob.views[iVar5][3].sceneEntRenderFlags;
+          if (((*puVar33 & 0xfffff ^ dpvsGlob.views[iVar5][3].sceneEntRenderFlagsMask) & uVar38) ==
+              uVar38) {
             bVar20 = scene.dpvs.entVisData[3][uVar21];
           }
           else {
@@ -2459,7 +2470,7 @@ void __cdecl R_DrawAllSceneEnt(SceneEntCmd *param_1)
           *(byte *)(local_98[10] + uVar32) = bVar29;
           bVar30 = scene.dpvs.entVisData[0xb][uVar21];
           *(byte *)(local_98[0xb] + uVar32) = bVar30;
-          if (((bVar40 | bVar18 | bVar19 |
+          if (((bVar39 | bVar18 | bVar19 |
                bVar30 | bVar29 | bVar28 | bVar27 | bVar26 | bVar25 | bVar24 | bVar23 | bVar20) & 1)
               != 0) {
             if (local_120 - scene.sceneDObjFirstViewmodelIndex < scene.sceneDObjViewmodelCount) {
@@ -2503,9 +2514,9 @@ void __cdecl R_DrawAllSceneEnt(SceneEntCmd *param_1)
       local_120 = (int)uVar32 + 1;
       uVar32 = (ulonglong)local_120;
       puVar33 = puVar33 + 0x164;
-    } while (local_120 < uVar37);
+    } while (local_120 < uVar36);
   }
-  uVar37 = param_1->sceneModelBegin;
+  uVar36 = sceneEntCmd->sceneModelBegin;
   local_98[0] = 0x153fe6c98;
   local_98[2] = 0x153fe7498;
   local_98[3] = 0x153fe7898;
@@ -2518,55 +2529,55 @@ void __cdecl R_DrawAllSceneEnt(SceneEntCmd *param_1)
   local_98[10] = 0x153fe9498;
   local_98[0xb] = 0x153fe9898;
   local_98[1] = 0x153fe7098;
-  if (uVar37 < (uint)param_1->sceneModelEnd) {
-    uVar32 = (ulonglong)uVar37;
-    puVar33 = (uint *)&scene.sceneModel[uVar37].field_0x7c;
-    local_118 = (ulonglong)(param_1->sceneModelEnd - uVar37);
+  if (uVar36 < (uint)sceneEntCmd->sceneModelEnd) {
+    uVar32 = (ulonglong)uVar36;
+    puVar33 = (uint *)&scene.sceneModel[uVar36].field_0x7c;
+    local_118 = (ulonglong)(sceneEntCmd->sceneModelEnd - uVar36);
     do {
       bVar18 = 0;
-      bVar40 = 0;
-      uVar37 = puVar33[-1] >> 10 & 0xfff;
+      bVar39 = 0;
+      uVar36 = puVar33[-1] >> 10 & 0xfff;
       if ((2 < uVar3) && (bVar19 = scene.sceneModelVisData[3][uVar32], (bVar19 & 1) == 0)) {
         scene.sceneModelVisData[2][uVar32] = bVar19;
       }
       if ((1 < uVar3) && (bVar19 = scene.sceneModelVisData[2][uVar32], (bVar19 & 1) == 0)) {
         scene.sceneModelVisData[1][uVar32] = bVar19;
       }
-      if (uVar37 == gfxCfg.entnumNone) {
-        uVar39 = *puVar33;
+      if (uVar36 == gfxCfg.entnumNone) {
+        uVar38 = *puVar33;
         puVar2 = scene.sceneModelVisData[1] + uVar32;
         puVar1 = scene.sceneModelVisData[0] + uVar32;
-        if (((uVar39 & 0xfffff ^ (*paDVar38)[0].sceneEntRenderFlagsMask) &
+        if (((uVar38 & 0xfffff ^ (*paDVar37)[0].sceneEntRenderFlagsMask) &
             dpvsGlob.views[iVar5][0].sceneEntRenderFlags) ==
             dpvsGlob.views[iVar5][0].sceneEntRenderFlags) {
           bVar18 = *puVar1;
         }
         else {
           *puVar1 = '\0';
-          uVar39 = *puVar33;
+          uVar38 = *puVar33;
         }
         uVar21 = dpvsGlob.views[iVar5][1].sceneEntRenderFlags;
-        if (((uVar39 & 0xfffff ^ dpvsGlob.views[iVar5][1].sceneEntRenderFlagsMask) & uVar21) ==
+        if (((uVar38 & 0xfffff ^ dpvsGlob.views[iVar5][1].sceneEntRenderFlagsMask) & uVar21) ==
             uVar21) {
           bVar18 = bVar18 | *puVar2;
         }
         else {
           *puVar2 = 0;
-          uVar39 = *puVar33;
+          uVar38 = *puVar33;
         }
         uVar21 = dpvsGlob.views[iVar5][2].sceneEntRenderFlags;
         puVar1 = scene.sceneModelVisData[2] + uVar32;
-        if (((uVar39 & 0xfffff ^ dpvsGlob.views[iVar5][2].sceneEntRenderFlagsMask) & uVar21) ==
+        if (((uVar38 & 0xfffff ^ dpvsGlob.views[iVar5][2].sceneEntRenderFlagsMask) & uVar21) ==
             uVar21) {
           bVar18 = bVar18 | *puVar1;
         }
         else {
           *puVar1 = 0;
-          uVar39 = *puVar33;
+          uVar38 = *puVar33;
         }
         uVar21 = dpvsGlob.views[iVar5][3].sceneEntRenderFlags;
         puVar1 = scene.sceneModelVisData[3] + uVar32;
-        if (((uVar39 & 0xfffff ^ dpvsGlob.views[iVar5][3].sceneEntRenderFlagsMask) & uVar21) ==
+        if (((uVar38 & 0xfffff ^ dpvsGlob.views[iVar5][3].sceneEntRenderFlagsMask) & uVar21) ==
             uVar21) {
           bVar18 = bVar18 | *puVar1;
         }
@@ -2574,80 +2585,80 @@ void __cdecl R_DrawAllSceneEnt(SceneEntCmd *param_1)
           *puVar1 = 0;
         }
       }
-      else if ((puVar6[uVar37 >> 5] & 0x80000000U >> ((byte)uVar37 & 0x1f)) == 0) {
-        bVar40 = scene.dpvs.entVisData[0][uVar37];
-        if (bVar40 == 0) {
-          bVar40 = 1;
+      else if ((puVar6[uVar36 >> 5] & 0x80000000U >> ((byte)uVar36 & 0x1f)) == 0) {
+        bVar39 = scene.dpvs.entVisData[0][uVar36];
+        if (bVar39 == 0) {
+          bVar39 = 1;
         }
-        if (((*puVar33 & 0xfffff ^ (*paDVar38)[0].sceneEntRenderFlagsMask) &
+        if (((*puVar33 & 0xfffff ^ (*paDVar37)[0].sceneEntRenderFlagsMask) &
             dpvsGlob.views[iVar5][0].sceneEntRenderFlags) !=
             dpvsGlob.views[iVar5][0].sceneEntRenderFlags) {
-          bVar40 = 0;
+          bVar39 = 0;
         }
-        scene.sceneModelVisData[0][uVar32] = bVar40;
-        uVar39 = dpvsGlob.views[iVar5][1].sceneEntRenderFlags;
-        bVar18 = scene.dpvs.entVisData[1][uVar37];
+        scene.sceneModelVisData[0][uVar32] = bVar39;
+        uVar38 = dpvsGlob.views[iVar5][1].sceneEntRenderFlags;
+        bVar18 = scene.dpvs.entVisData[1][uVar36];
         if (bVar18 == 0) {
           bVar18 = 1;
         }
-        if (((*puVar33 & 0xfffff ^ dpvsGlob.views[iVar5][1].sceneEntRenderFlagsMask) & uVar39) !=
-            uVar39) {
+        if (((*puVar33 & 0xfffff ^ dpvsGlob.views[iVar5][1].sceneEntRenderFlagsMask) & uVar38) !=
+            uVar38) {
           bVar18 = 0;
         }
         scene.sceneModelVisData[1][uVar32] = bVar18;
-        uVar39 = dpvsGlob.views[iVar5][2].sceneEntRenderFlags;
-        bVar19 = scene.dpvs.entVisData[2][uVar37];
+        uVar38 = dpvsGlob.views[iVar5][2].sceneEntRenderFlags;
+        bVar19 = scene.dpvs.entVisData[2][uVar36];
         if (bVar19 == 0) {
           bVar19 = 1;
         }
-        if (((*puVar33 & 0xfffff ^ dpvsGlob.views[iVar5][2].sceneEntRenderFlagsMask) & uVar39) !=
-            uVar39) {
+        if (((*puVar33 & 0xfffff ^ dpvsGlob.views[iVar5][2].sceneEntRenderFlagsMask) & uVar38) !=
+            uVar38) {
           bVar19 = 0;
         }
         scene.sceneModelVisData[2][uVar32] = bVar19;
-        uVar39 = dpvsGlob.views[iVar5][3].sceneEntRenderFlags;
-        bVar20 = scene.dpvs.entVisData[3][uVar37];
+        uVar38 = dpvsGlob.views[iVar5][3].sceneEntRenderFlags;
+        bVar20 = scene.dpvs.entVisData[3][uVar36];
         if (bVar20 == 0) {
           bVar20 = 1;
         }
-        if (((*puVar33 & 0xfffff ^ dpvsGlob.views[iVar5][3].sceneEntRenderFlagsMask) & uVar39) !=
-            uVar39) {
+        if (((*puVar33 & 0xfffff ^ dpvsGlob.views[iVar5][3].sceneEntRenderFlagsMask) & uVar38) !=
+            uVar38) {
           bVar20 = 0;
         }
-        bVar18 = bVar40 | bVar18 | bVar19 | bVar20;
+        bVar18 = bVar39 | bVar18 | bVar19 | bVar20;
         scene.sceneModelVisData[3][uVar32] = bVar20;
       }
       else {
-        if (((*puVar33 & 0xfffff ^ (*paDVar38)[0].sceneEntRenderFlagsMask) &
+        if (((*puVar33 & 0xfffff ^ (*paDVar37)[0].sceneEntRenderFlagsMask) &
             dpvsGlob.views[iVar5][0].sceneEntRenderFlags) ==
             dpvsGlob.views[iVar5][0].sceneEntRenderFlags) {
-          bVar40 = scene.dpvs.entVisData[0][uVar37];
+          bVar39 = scene.dpvs.entVisData[0][uVar36];
         }
-        scene.sceneModelVisData[0][uVar32] = bVar40;
-        uVar39 = dpvsGlob.views[iVar5][1].sceneEntRenderFlags;
-        if (((*puVar33 & 0xfffff ^ dpvsGlob.views[iVar5][1].sceneEntRenderFlagsMask) & uVar39) ==
-            uVar39) {
-          bVar18 = scene.dpvs.entVisData[1][uVar37];
+        scene.sceneModelVisData[0][uVar32] = bVar39;
+        uVar38 = dpvsGlob.views[iVar5][1].sceneEntRenderFlags;
+        if (((*puVar33 & 0xfffff ^ dpvsGlob.views[iVar5][1].sceneEntRenderFlagsMask) & uVar38) ==
+            uVar38) {
+          bVar18 = scene.dpvs.entVisData[1][uVar36];
         }
         else {
           bVar18 = 0;
         }
         scene.sceneModelVisData[1][uVar32] = bVar18;
-        uVar39 = dpvsGlob.views[iVar5][2].sceneEntRenderFlags;
-        if (((*puVar33 & 0xfffff ^ dpvsGlob.views[iVar5][2].sceneEntRenderFlagsMask) & uVar39) ==
-            uVar39) {
-          bVar19 = scene.dpvs.entVisData[2][uVar37];
+        uVar38 = dpvsGlob.views[iVar5][2].sceneEntRenderFlags;
+        if (((*puVar33 & 0xfffff ^ dpvsGlob.views[iVar5][2].sceneEntRenderFlagsMask) & uVar38) ==
+            uVar38) {
+          bVar19 = scene.dpvs.entVisData[2][uVar36];
         }
         else {
           bVar19 = 0;
         }
-        bVar18 = bVar40 | bVar18 | bVar19;
+        bVar18 = bVar39 | bVar18 | bVar19;
         scene.sceneModelVisData[2][uVar32] = bVar19;
-        uVar39 = dpvsGlob.views[iVar5][3].sceneEntRenderFlags;
-        if (((*puVar33 & 0xfffff ^ dpvsGlob.views[iVar5][3].sceneEntRenderFlagsMask) & uVar39) ==
-            uVar39) {
-          bVar18 = bVar18 | scene.dpvs.entVisData[3][uVar37];
-          scene.sceneModelVisData[3][uVar32] = scene.dpvs.entVisData[3][uVar37];
+        uVar38 = dpvsGlob.views[iVar5][3].sceneEntRenderFlags;
+        if (((*puVar33 & 0xfffff ^ dpvsGlob.views[iVar5][3].sceneEntRenderFlagsMask) & uVar38) ==
+            uVar38) {
+          bVar18 = bVar18 | scene.dpvs.entVisData[3][uVar36];
+          scene.sceneModelVisData[3][uVar32] = scene.dpvs.entVisData[3][uVar36];
         }
         else {
           scene.sceneModelVisData[3][uVar32] = '\0';
@@ -2656,10 +2667,10 @@ void __cdecl R_DrawAllSceneEnt(SceneEntCmd *param_1)
       lVar35 = 8;
       lVar31 = 0x20;
       do {
-        bVar40 = *(byte *)((ulonglong)uVar37 +
+        bVar39 = *(byte *)((ulonglong)uVar36 +
                           *(longlong *)((longlong)scene.dpvs.entVisData + lVar31));
-        bVar18 = bVar18 | bVar40;
-        *(byte *)(uVar32 + *(longlong *)((longlong)local_98 + lVar31)) = bVar40;
+        bVar18 = bVar18 | bVar39;
+        *(byte *)(uVar32 + *(longlong *)((longlong)local_98 + lVar31)) = bVar39;
         lVar35 = lVar35 + -1;
         lVar31 = lVar31 + 8;
       } while (lVar35 != 0);
@@ -2689,10 +2700,10 @@ void __cdecl R_DrawAllSceneEnt(SceneEntCmd *param_1)
       local_118 = local_118 - 1;
     } while (local_118 != 0);
   }
-  uVar37 = param_1->sceneBrushEnd;
-  uVar39 = param_1->sceneBrushBegin;
-  if (uVar39 < uVar37) {
-    uVar32 = (ulonglong)uVar39;
+  uVar36 = sceneEntCmd->sceneBrushEnd;
+  uVar38 = sceneEntCmd->sceneBrushBegin;
+  if (uVar38 < uVar36) {
+    uVar32 = (ulonglong)uVar38;
     do {
       uVar4 = scene.sceneBrush[uVar32].entnum;
       if (uVar4 == gfxCfg.entnumNone) {
@@ -2700,198 +2711,198 @@ void __cdecl R_DrawAllSceneEnt(SceneEntCmd *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x75e,
                            ASSERT_TYPE_ASSERT,"(entnum != gfxCfg.entnumNone)","%s");
       }
-      if ((2 < uVar3) && (bVar40 = scene.sceneBrushVisData[3][uVar39], (bVar40 & 1) == 0)) {
-        scene.sceneBrushVisData[2][uVar39] = bVar40;
+      if ((2 < uVar3) && (bVar39 = scene.sceneBrushVisData[3][uVar38], (bVar39 & 1) == 0)) {
+        scene.sceneBrushVisData[2][uVar38] = bVar39;
       }
-      if ((1 < uVar3) && (bVar40 = scene.sceneBrushVisData[2][uVar39], (bVar40 & 1) == 0)) {
-        scene.sceneBrushVisData[1][uVar39] = bVar40;
+      if ((1 < uVar3) && (bVar39 = scene.sceneBrushVisData[2][uVar38], (bVar39 & 1) == 0)) {
+        scene.sceneBrushVisData[1][uVar38] = bVar39;
       }
       uVar21 = dpvsGlob.views[iVar5][0].sceneEntRenderFlags;
-      uVar34 = ((*paDVar38)[0].sceneEntRenderFlagsMask ^ scene.sceneBrush[uVar32].renderFlags) &
+      uVar34 = ((*paDVar37)[0].sceneEntRenderFlagsMask ^ scene.sceneBrush[uVar32].renderFlags) &
                uVar21;
       if ((puVar6[uVar4 >> 5] & 0x80000000U >> ((byte)uVar4 & 0x1f)) == 0) {
-        if ((uVar34 != uVar21) || (bVar40 = scene.dpvs.entVisData[0][uVar4], bVar40 == 0)) {
-          bVar40 = 1;
+        if ((uVar34 != uVar21) || (bVar39 = scene.dpvs.entVisData[0][uVar4], bVar39 == 0)) {
+          bVar39 = 1;
         }
-        scene.sceneBrushVisData[0][uVar39] = bVar40;
+        scene.sceneBrushVisData[0][uVar38] = bVar39;
         uVar21 = dpvsGlob.views[iVar5][1].sceneEntRenderFlags;
         if ((((dpvsGlob.views[iVar5][1].sceneEntRenderFlagsMask ^
               scene.sceneBrush[uVar32].renderFlags) & uVar21) != uVar21) ||
            (bVar18 = scene.dpvs.entVisData[1][uVar4], bVar18 == 0)) {
           bVar18 = 1;
         }
-        scene.sceneBrushVisData[1][uVar39] = bVar18;
+        scene.sceneBrushVisData[1][uVar38] = bVar18;
         uVar21 = dpvsGlob.views[iVar5][2].sceneEntRenderFlags;
         if ((((dpvsGlob.views[iVar5][2].sceneEntRenderFlagsMask ^
               scene.sceneBrush[uVar32].renderFlags) & uVar21) != uVar21) ||
            (bVar19 = scene.dpvs.entVisData[2][uVar4], bVar19 == 0)) {
           bVar19 = 1;
         }
-        scene.sceneBrushVisData[2][uVar39] = bVar19;
+        scene.sceneBrushVisData[2][uVar38] = bVar19;
         uVar21 = dpvsGlob.views[iVar5][3].sceneEntRenderFlags;
         if ((((scene.sceneBrush[uVar32].renderFlags ^
               dpvsGlob.views[iVar5][3].sceneEntRenderFlagsMask) & uVar21) != uVar21) ||
            (bVar20 = scene.dpvs.entVisData[3][uVar4], bVar20 == 0)) {
           bVar20 = 1;
         }
-        scene.sceneBrushVisData[3][uVar39] = bVar20;
+        scene.sceneBrushVisData[3][uVar38] = bVar20;
         uVar21 = dpvsGlob.views[iVar5][4].sceneEntRenderFlags;
         if ((((dpvsGlob.views[iVar5][4].sceneEntRenderFlagsMask ^
               scene.sceneBrush[uVar32].renderFlags) & uVar21) != uVar21) ||
            (bVar23 = scene.dpvs.entVisData[4][uVar4], bVar23 == 0)) {
           bVar23 = 1;
         }
-        scene.sceneBrushVisData[4][uVar39] = bVar23;
+        scene.sceneBrushVisData[4][uVar38] = bVar23;
         uVar21 = dpvsGlob.views[iVar5][5].sceneEntRenderFlags;
         if ((((scene.sceneBrush[uVar32].renderFlags ^
               dpvsGlob.views[iVar5][5].sceneEntRenderFlagsMask) & uVar21) != uVar21) ||
            (bVar24 = scene.dpvs.entVisData[5][uVar4], bVar24 == 0)) {
           bVar24 = 1;
         }
-        scene.sceneBrushVisData[5][uVar39] = bVar24;
+        scene.sceneBrushVisData[5][uVar38] = bVar24;
         uVar21 = dpvsGlob.views[iVar5][6].sceneEntRenderFlags;
         if ((((dpvsGlob.views[iVar5][6].sceneEntRenderFlagsMask ^
               scene.sceneBrush[uVar32].renderFlags) & uVar21) != uVar21) ||
            (bVar25 = scene.dpvs.entVisData[6][uVar4], bVar25 == 0)) {
           bVar25 = 1;
         }
-        scene.sceneBrushVisData[6][uVar39] = bVar25;
+        scene.sceneBrushVisData[6][uVar38] = bVar25;
         uVar21 = dpvsGlob.views[iVar5][7].sceneEntRenderFlags;
         if ((((dpvsGlob.views[iVar5][7].sceneEntRenderFlagsMask ^
               scene.sceneBrush[uVar32].renderFlags) & uVar21) != uVar21) ||
            (bVar26 = scene.dpvs.entVisData[7][uVar4], bVar26 == 0)) {
           bVar26 = 1;
         }
-        scene.sceneBrushVisData[7][uVar39] = bVar26;
+        scene.sceneBrushVisData[7][uVar38] = bVar26;
         uVar21 = dpvsGlob.views[iVar5][8].sceneEntRenderFlags;
         if ((((dpvsGlob.views[iVar5][8].sceneEntRenderFlagsMask ^
               scene.sceneBrush[uVar32].renderFlags) & uVar21) != uVar21) ||
            (bVar27 = scene.dpvs.entVisData[8][uVar4], bVar27 == 0)) {
           bVar27 = 1;
         }
-        scene.sceneBrushVisData[8][uVar39] = bVar27;
+        scene.sceneBrushVisData[8][uVar38] = bVar27;
         uVar21 = dpvsGlob.views[iVar5][9].sceneEntRenderFlags;
         if ((((scene.sceneBrush[uVar32].renderFlags ^
               dpvsGlob.views[iVar5][9].sceneEntRenderFlagsMask) & uVar21) != uVar21) ||
            (bVar28 = scene.dpvs.entVisData[9][uVar4], bVar28 == 0)) {
           bVar28 = 1;
         }
-        scene.sceneBrushVisData[9][uVar39] = bVar28;
+        scene.sceneBrushVisData[9][uVar38] = bVar28;
         uVar21 = dpvsGlob.views[iVar5][10].sceneEntRenderFlags;
         if ((((dpvsGlob.views[iVar5][10].sceneEntRenderFlagsMask ^
               scene.sceneBrush[uVar32].renderFlags) & uVar21) != uVar21) ||
            (bVar29 = scene.dpvs.entVisData[10][uVar4], bVar29 == 0)) {
           bVar29 = 1;
         }
-        scene.sceneBrushVisData[10][uVar39] = bVar29;
+        scene.sceneBrushVisData[10][uVar38] = bVar29;
         uVar21 = dpvsGlob.views[iVar5][0xb].sceneEntRenderFlags;
         if ((((dpvsGlob.views[iVar5][0xb].sceneEntRenderFlagsMask ^
               scene.sceneBrush[uVar32].renderFlags) & uVar21) != uVar21) ||
            (bVar30 = scene.dpvs.entVisData[0xb][uVar4], bVar30 == 0)) {
           bVar30 = 1;
         }
-        bVar40 = bVar40 | bVar18 | bVar19 | bVar20 | bVar23 | bVar24 | bVar25 | bVar26 | bVar27 |
+        bVar39 = bVar39 | bVar18 | bVar19 | bVar20 | bVar23 | bVar24 | bVar25 | bVar26 | bVar27 |
                  bVar28 | bVar29 | bVar30;
-        scene.sceneBrushVisData[0xb][uVar39] = bVar30;
+        scene.sceneBrushVisData[0xb][uVar38] = bVar30;
       }
       else {
         if (uVar34 == uVar21) {
-          bVar40 = scene.dpvs.entVisData[0][uVar4];
+          bVar39 = scene.dpvs.entVisData[0][uVar4];
         }
         else {
-          bVar40 = 0;
+          bVar39 = 0;
         }
         bVar18 = 0;
-        scene.sceneBrushVisData[0][uVar39] = bVar40;
+        scene.sceneBrushVisData[0][uVar38] = bVar39;
         uVar21 = dpvsGlob.views[iVar5][1].sceneEntRenderFlags;
         bVar19 = bVar18;
         if (((dpvsGlob.views[iVar5][1].sceneEntRenderFlagsMask ^
              scene.sceneBrush[uVar32].renderFlags) & uVar21) == uVar21) {
           bVar19 = scene.dpvs.entVisData[1][uVar4];
         }
-        scene.sceneBrushVisData[1][uVar39] = bVar19;
+        scene.sceneBrushVisData[1][uVar38] = bVar19;
         uVar21 = dpvsGlob.views[iVar5][2].sceneEntRenderFlags;
         bVar20 = bVar18;
         if (((dpvsGlob.views[iVar5][2].sceneEntRenderFlagsMask ^
              scene.sceneBrush[uVar32].renderFlags) & uVar21) == uVar21) {
           bVar20 = scene.dpvs.entVisData[2][uVar4];
         }
-        scene.sceneBrushVisData[2][uVar39] = bVar20;
+        scene.sceneBrushVisData[2][uVar38] = bVar20;
         uVar21 = dpvsGlob.views[iVar5][3].sceneEntRenderFlags;
         bVar23 = bVar18;
         if (((scene.sceneBrush[uVar32].renderFlags ^
              dpvsGlob.views[iVar5][3].sceneEntRenderFlagsMask) & uVar21) == uVar21) {
           bVar23 = scene.dpvs.entVisData[3][uVar4];
         }
-        scene.sceneBrushVisData[3][uVar39] = bVar23;
+        scene.sceneBrushVisData[3][uVar38] = bVar23;
         uVar21 = dpvsGlob.views[iVar5][4].sceneEntRenderFlags;
         bVar24 = bVar18;
         if (((dpvsGlob.views[iVar5][4].sceneEntRenderFlagsMask ^
              scene.sceneBrush[uVar32].renderFlags) & uVar21) == uVar21) {
           bVar24 = scene.dpvs.entVisData[4][uVar4];
         }
-        scene.sceneBrushVisData[4][uVar39] = bVar24;
+        scene.sceneBrushVisData[4][uVar38] = bVar24;
         uVar21 = dpvsGlob.views[iVar5][5].sceneEntRenderFlags;
         bVar25 = bVar18;
         if (((scene.sceneBrush[uVar32].renderFlags ^
              dpvsGlob.views[iVar5][5].sceneEntRenderFlagsMask) & uVar21) == uVar21) {
           bVar25 = scene.dpvs.entVisData[5][uVar4];
         }
-        scene.sceneBrushVisData[5][uVar39] = bVar25;
+        scene.sceneBrushVisData[5][uVar38] = bVar25;
         uVar21 = dpvsGlob.views[iVar5][6].sceneEntRenderFlags;
         bVar26 = bVar18;
         if (((dpvsGlob.views[iVar5][6].sceneEntRenderFlagsMask ^
              scene.sceneBrush[uVar32].renderFlags) & uVar21) == uVar21) {
           bVar26 = scene.dpvs.entVisData[6][uVar4];
         }
-        scene.sceneBrushVisData[6][uVar39] = bVar26;
+        scene.sceneBrushVisData[6][uVar38] = bVar26;
         uVar21 = dpvsGlob.views[iVar5][7].sceneEntRenderFlags;
         bVar27 = bVar18;
         if (((dpvsGlob.views[iVar5][7].sceneEntRenderFlagsMask ^
              scene.sceneBrush[uVar32].renderFlags) & uVar21) == uVar21) {
           bVar27 = scene.dpvs.entVisData[7][uVar4];
         }
-        scene.sceneBrushVisData[7][uVar39] = bVar27;
+        scene.sceneBrushVisData[7][uVar38] = bVar27;
         uVar21 = dpvsGlob.views[iVar5][8].sceneEntRenderFlags;
         bVar28 = bVar18;
         if (((dpvsGlob.views[iVar5][8].sceneEntRenderFlagsMask ^
              scene.sceneBrush[uVar32].renderFlags) & uVar21) == uVar21) {
           bVar28 = scene.dpvs.entVisData[8][uVar4];
         }
-        scene.sceneBrushVisData[8][uVar39] = bVar28;
+        scene.sceneBrushVisData[8][uVar38] = bVar28;
         uVar21 = dpvsGlob.views[iVar5][9].sceneEntRenderFlags;
         bVar29 = bVar18;
         if (((scene.sceneBrush[uVar32].renderFlags ^
              dpvsGlob.views[iVar5][9].sceneEntRenderFlagsMask) & uVar21) == uVar21) {
           bVar29 = scene.dpvs.entVisData[9][uVar4];
         }
-        scene.sceneBrushVisData[9][uVar39] = bVar29;
+        scene.sceneBrushVisData[9][uVar38] = bVar29;
         uVar21 = dpvsGlob.views[iVar5][10].sceneEntRenderFlags;
         if (((dpvsGlob.views[iVar5][10].sceneEntRenderFlagsMask ^
              scene.sceneBrush[uVar32].renderFlags) & uVar21) == uVar21) {
           bVar18 = scene.dpvs.entVisData[10][uVar4];
         }
-        bVar40 = bVar40 | bVar19 | bVar20 | bVar23 | bVar24 | bVar25 | bVar26 | bVar27 | bVar28 |
+        bVar39 = bVar39 | bVar19 | bVar20 | bVar23 | bVar24 | bVar25 | bVar26 | bVar27 | bVar28 |
                  bVar29 | bVar18;
-        scene.sceneBrushVisData[10][uVar39] = bVar18;
+        scene.sceneBrushVisData[10][uVar38] = bVar18;
         uVar21 = dpvsGlob.views[iVar5][0xb].sceneEntRenderFlags;
         if (((dpvsGlob.views[iVar5][0xb].sceneEntRenderFlagsMask ^
              scene.sceneBrush[uVar32].renderFlags) & uVar21) == uVar21) {
           bVar18 = scene.dpvs.entVisData[0xb][uVar4];
-          scene.sceneBrushVisData[0xb][uVar39] = bVar18;
-          bVar40 = bVar40 | bVar18;
+          scene.sceneBrushVisData[0xb][uVar38] = bVar18;
+          bVar39 = bVar39 | bVar18;
         }
         else {
-          scene.sceneBrushVisData[0xb][uVar39] = '\0';
+          scene.sceneBrushVisData[0xb][uVar38] = '\0';
         }
       }
-      if ((bVar40 & 1) != 0) {
-        pGVar36 = &scene.sceneBrush[uVar32].prevPlacement;
+      if ((bVar39 & 1) != 0) {
+        prevPlacement = &scene.sceneBrush[uVar32].prevPlacement;
         if ((scene.sceneBrush[uVar32].renderFlags & 0x200) == 0) {
-          pGVar36 = (GfxPlacement *)0x0;
+          prevPlacement = (GfxPlacement *)0x0;
         }
         iVar22 = R_DrawBModel(&scene.sceneBrush[uVar32].info,scene.sceneBrush[uVar32].bmodel,
-                              &scene.sceneBrush[uVar32].placement,pGVar36);
+                              &scene.sceneBrush[uVar32].placement,prevPlacement);
         if (iVar22 == 0) {
           uVar4 = scene.sceneBrush[uVar32].entnum;
           if (scene.entOverflowedDrawBuf == (uint *)0x0) {
@@ -2901,18 +2912,18 @@ void __cdecl R_DrawAllSceneEnt(SceneEntCmd *param_1)
           }
           scene.entOverflowedDrawBuf[uVar4 >> 5] =
                scene.entOverflowedDrawBuf[uVar4 >> 5] | 1 << ((byte)uVar4 & 0x1f);
-          scene.sceneBrushVisData[0][uVar39] = '\0';
-          scene.sceneBrushVisData[1][uVar39] = '\0';
-          scene.sceneBrushVisData[2][uVar39] = '\0';
-          scene.sceneBrushVisData[3][uVar39] = '\0';
-          scene.sceneBrushVisData[4][uVar39] = '\0';
-          scene.sceneBrushVisData[5][uVar39] = '\0';
-          scene.sceneBrushVisData[6][uVar39] = '\0';
-          scene.sceneBrushVisData[7][uVar39] = '\0';
-          scene.sceneBrushVisData[8][uVar39] = '\0';
-          scene.sceneBrushVisData[9][uVar39] = '\0';
-          scene.sceneBrushVisData[10][uVar39] = '\0';
-          scene.sceneBrushVisData[0xb][uVar39] = '\0';
+          scene.sceneBrushVisData[0][uVar38] = '\0';
+          scene.sceneBrushVisData[1][uVar38] = '\0';
+          scene.sceneBrushVisData[2][uVar38] = '\0';
+          scene.sceneBrushVisData[3][uVar38] = '\0';
+          scene.sceneBrushVisData[4][uVar38] = '\0';
+          scene.sceneBrushVisData[5][uVar38] = '\0';
+          scene.sceneBrushVisData[6][uVar38] = '\0';
+          scene.sceneBrushVisData[7][uVar38] = '\0';
+          scene.sceneBrushVisData[8][uVar38] = '\0';
+          scene.sceneBrushVisData[9][uVar38] = '\0';
+          scene.sceneBrushVisData[10][uVar38] = '\0';
+          scene.sceneBrushVisData[0xb][uVar38] = '\0';
         }
         else if (scene.sceneBrush[uVar32].info.surfBufSize == 0) {
                     /* WARNING: Subroutine does not return */
@@ -2920,9 +2931,9 @@ void __cdecl R_DrawAllSceneEnt(SceneEntCmd *param_1)
                              ASSERT_TYPE_ASSERT,"(sceneBrush->info.surfBufSize)","%s");
         }
       }
-      uVar39 = uVar39 + 1;
+      uVar38 = uVar38 + 1;
       uVar32 = uVar32 + 1;
-    } while (uVar39 < uVar37);
+    } while (uVar38 < uVar36);
   }
   return;
 }
@@ -2991,47 +3002,47 @@ void __cdecl R_DrawAllSceneEnt(SceneEntCmd *param_1)
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_DrawDynEntModelsCmd(void *param_1)
+void __cdecl R_DrawDynEntModelsCmd(void *cmd)
 
 {
   bool bVar1;
-  ushort uVar2;
+  ushort dynEntClientId;
+  uint uVar2;
   uint uVar3;
-  uint uVar4;
-  int iVar5;
-  uchar *puVar6;
-  DynEntityClient *pDVar7;
-  XModel *pXVar8;
-  GfxSceneDynModel *pGVar9;
-  undefined1 auVar10 [16];
-  float fVar11;
-  float fVar12;
-  bool bVar13;
-  bool bVar14;
-  dvar_t *pdVar15;
-  byte bVar16;
-  int iVar17;
-  char *pcVar18;
-  DynEntityList *pDVar19;
-  ulonglong uVar20;
-  GfxPlacement *pGVar21;
-  byte bVar22;
-  uint uVar23;
-  uint uVar24;
-  byte bVar25;
-  DynEntityDef *pDVar26;
-  DynEntityPose *pDVar27;
-  ulonglong uVar28;
-  ulonglong uVar29;
-  ulonglong uVar30;
+  int iVar4;
+  uchar *puVar5;
+  DynEntityClient *pDVar6;
+  XModel *model;
+  GfxSceneDynModel *pGVar7;
+  undefined1 auVar8 [16];
+  float fVar9;
+  float fVar10;
+  bool bVar11;
+  bool bVar12;
+  dvar_t *pdVar13;
+  byte bVar14;
+  int iVar15;
+  char *str;
+  DynEntityList *pDVar16;
+  ulonglong uVar17;
+  GfxPlacement *extraPartPlacements;
+  byte bVar18;
+  uint uVar19;
+  uint uVar20;
+  byte bVar21;
+  DynEntityDef *dynEntDef;
+  DynEntityPose *part0Placement;
+  ulonglong uVar22;
+  ulonglong uVar23;
+  ulonglong uVar24;
+  float fVar25;
+  float fVar26;
+  float scale;
+  float fVar27;
+  float fVar28;
+  float fVar29;
+  float fVar30;
   float fVar31;
-  float fVar32;
-  float fVar33;
-  float fVar34;
-  float fVar35;
-  float fVar36;
-  float fVar37;
-  float fVar38;
   undefined1 auStackY_258 [32];
   uint local_1cc;
   uchar *local_1c8;
@@ -3065,97 +3076,97 @@ void __cdecl R_DrawDynEntModelsCmd(void *param_1)
   
   local_b0 = __security_cookie ^ (ulonglong)auStackY_258;
   memset(&local_118,0,0x60);
-  pdVar15 = DVARBOOL_sm_spotUpdateMoreDynEnt;
+  pdVar13 = DVARBOOL_sm_spotUpdateMoreDynEnt;
   if (DVARBOOL_sm_spotUpdateMoreDynEnt == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_sm_spotUpdateMoreDynEnt);
-  bVar1 = (pdVar15->current).enabled;
-  uVar3 = *(uint *)param_1;
-  uVar29 = (ulonglong)(int)uVar3;
-  uVar4 = *(uint *)((longlong)param_1 + 0x14);
-  pcVar18 = va("DynEnt batch %u");
-  Sys_ProfBeginNamedEvent(0xffff0000,pcVar18);
+  bVar1 = (pdVar13->current).enabled;
+  uVar2 = *(uint *)cmd;
+  uVar23 = (ulonglong)(int)uVar2;
+  uVar3 = *(uint *)((longlong)cmd + 0x14);
+  str = va("DynEnt batch %u");
+  Sys_ProfBeginNamedEvent(0xffff0000,str);
   if (rg.correctedLodParms.valid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x7bc,
                        ASSERT_TYPE_ASSERT,"(rg.correctedLodParms.valid)","%s");
   }
-  iVar5 = *(int *)(*(longlong *)((longlong)param_1 + 8) + 0x2dc0);
+  iVar4 = *(int *)(*(longlong *)((longlong)cmd + 8) + 0x2dc0);
   if (rg.correctedLodParms.valid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x7c0,
                        ASSERT_TYPE_ASSERT,"(rg.correctedLodParms.valid)","%s");
   }
-  puVar6 = ((rgp.world)->dpvsDyn).dynEntVisData[0][0];
-  if (puVar6 != (uchar *)0x0) {
-    local_118 = puVar6 + ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar3;
+  puVar5 = ((rgp.world)->dpvsDyn).dynEntVisData[0][0];
+  if (puVar5 != (uchar *)0x0) {
+    local_118 = puVar5 + ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar2;
   }
-  puVar6 = ((rgp.world)->dpvsDyn).dynEntVisData[0][1];
-  if (puVar6 != (uchar *)0x0) {
-    local_110 = puVar6 + ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar3;
+  puVar5 = ((rgp.world)->dpvsDyn).dynEntVisData[0][1];
+  if (puVar5 != (uchar *)0x0) {
+    local_110 = puVar5 + ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar2;
   }
-  puVar6 = ((rgp.world)->dpvsDyn).dynEntVisData[0][2];
-  if (puVar6 != (uchar *)0x0) {
-    local_108 = puVar6 + ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar3;
+  puVar5 = ((rgp.world)->dpvsDyn).dynEntVisData[0][2];
+  if (puVar5 != (uchar *)0x0) {
+    local_108 = puVar5 + ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar2;
   }
-  puVar6 = ((rgp.world)->dpvsDyn).dynEntVisData[0][3];
-  if (puVar6 != (uchar *)0x0) {
-    local_100 = puVar6 + ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar3;
+  puVar5 = ((rgp.world)->dpvsDyn).dynEntVisData[0][3];
+  if (puVar5 != (uchar *)0x0) {
+    local_100 = puVar5 + ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar2;
   }
-  puVar6 = ((rgp.world)->dpvsDyn).dynEntVisData[0][4];
-  if (puVar6 != (uchar *)0x0) {
-    local_f8 = puVar6 + ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar3;
+  puVar5 = ((rgp.world)->dpvsDyn).dynEntVisData[0][4];
+  if (puVar5 != (uchar *)0x0) {
+    local_f8 = puVar5 + ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar2;
   }
-  puVar6 = ((rgp.world)->dpvsDyn).dynEntVisData[0][5];
-  if (puVar6 != (uchar *)0x0) {
-    local_f0 = puVar6 + ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar3;
+  puVar5 = ((rgp.world)->dpvsDyn).dynEntVisData[0][5];
+  if (puVar5 != (uchar *)0x0) {
+    local_f0 = puVar5 + ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar2;
   }
-  puVar6 = ((rgp.world)->dpvsDyn).dynEntVisData[0][6];
-  if (puVar6 != (uchar *)0x0) {
-    local_e8 = puVar6 + ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar3;
+  puVar5 = ((rgp.world)->dpvsDyn).dynEntVisData[0][6];
+  if (puVar5 != (uchar *)0x0) {
+    local_e8 = puVar5 + ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar2;
   }
-  puVar6 = ((rgp.world)->dpvsDyn).dynEntVisData[0][7];
-  if (puVar6 != (uchar *)0x0) {
-    local_e0 = puVar6 + ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar3;
+  puVar5 = ((rgp.world)->dpvsDyn).dynEntVisData[0][7];
+  if (puVar5 != (uchar *)0x0) {
+    local_e0 = puVar5 + ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar2;
   }
-  puVar6 = ((rgp.world)->dpvsDyn).dynEntVisData[0][8];
-  if (puVar6 != (uchar *)0x0) {
-    local_d8 = puVar6 + ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar3;
+  puVar5 = ((rgp.world)->dpvsDyn).dynEntVisData[0][8];
+  if (puVar5 != (uchar *)0x0) {
+    local_d8 = puVar5 + ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar2;
   }
-  puVar6 = ((rgp.world)->dpvsDyn).dynEntVisData[0][9];
-  if (puVar6 != (uchar *)0x0) {
-    local_d0 = puVar6 + ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar3;
+  puVar5 = ((rgp.world)->dpvsDyn).dynEntVisData[0][9];
+  if (puVar5 != (uchar *)0x0) {
+    local_d0 = puVar5 + ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar2;
   }
-  puVar6 = ((rgp.world)->dpvsDyn).dynEntVisData[0][10];
-  if (puVar6 != (uchar *)0x0) {
-    local_c8 = puVar6 + ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar3;
+  puVar5 = ((rgp.world)->dpvsDyn).dynEntVisData[0][10];
+  if (puVar5 != (uchar *)0x0) {
+    local_c8 = puVar5 + ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar2;
   }
-  puVar6 = ((rgp.world)->dpvsDyn).dynEntVisData[0][0xb];
-  if (puVar6 != (uchar *)0x0) {
-    local_c0 = puVar6 + ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar3;
+  puVar5 = ((rgp.world)->dpvsDyn).dynEntVisData[0][0xb];
+  if (puVar5 != (uchar *)0x0) {
+    local_c0 = puVar5 + ((rgp.world)->dpvsDyn).dynEntClientCount[0] * uVar2;
   }
-  if (0x80 < *(uint *)((longlong)param_1 + 0x10)) {
+  if (0x80 < *(uint *)((longlong)cmd + 0x10)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x7d4,
                        ASSERT_TYPE_ASSERT,
                        "(data->count <= ( sizeof( *array_counter( s_dynEntModelsCmdEntityBuffer[batchIndex] ) ) + 0 ))"
                        ,"%s");
   }
-  uVar20 = 0;
+  uVar17 = 0;
   local_1cc = 0;
-  if (*(int *)((longlong)param_1 + 0x10) != 0) {
-    fVar32 = 0.0;
-    fVar34 = 16777216.0;
-    fVar35 = 4.2949673e+09;
-    fVar33 = 1.0;
-    uVar28 = uVar29;
-    uVar30 = uVar29;
-    fVar36 = rg.correctedLodParms.ramp.scale;
-    fVar37 = rg.correctedLodParms.ramp.bias;
-    fVar38 = rg.correctedLodParms.cappedLodScale;
+  if (*(int *)((longlong)cmd + 0x10) != 0) {
+    fVar26 = 0.0;
+    fVar27 = 16777216.0;
+    fVar28 = 4.2949673e+09;
+    scale = 1.0;
+    uVar22 = uVar23;
+    uVar24 = uVar23;
+    fVar29 = rg.correctedLodParms.ramp.scale;
+    fVar30 = rg.correctedLodParms.ramp.bias;
+    fVar31 = rg.correctedLodParms.cappedLodScale;
     local_1c8 = local_110;
     local_1c0 = local_108;
     local_1b8 = local_118;
@@ -3169,20 +3180,20 @@ void __cdecl R_DrawDynEntModelsCmd(void *param_1)
     local_178 = local_c8;
     local_170 = local_c0;
     do {
-      pDVar7 = s_dynEntModelsCmdEntityBuffer[uVar4][uVar20];
-      if (pDVar7 == (DynEntityClient *)0x0) {
+      pDVar6 = s_dynEntModelsCmdEntityBuffer[uVar3][uVar17];
+      if (pDVar6 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x7d9,
                            ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
       }
-      uVar23 = pDVar7->dynEntDefId & 0x7ffff;
-      pDVar19 = DynEnt_GetDynEntityList((DynEntityListId)(pDVar7->dynEntDefId >> 0x13));
-      if (pDVar19 == (DynEntityList *)0x0) {
+      uVar19 = pDVar6->dynEntDefId & 0x7ffff;
+      pDVar16 = DynEnt_GetDynEntityList((DynEntityListId)(pDVar6->dynEntDefId >> 0x13));
+      if (pDVar16 == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xee,
                            ASSERT_TYPE_ASSERT,"(dynEntList)","%s");
       }
-      if (pDVar19->dynEntCount[0] <= uVar23) {
+      if (pDVar16->dynEntCount[0] <= uVar19) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xef,
                            ASSERT_TYPE_ASSERT,
@@ -3190,149 +3201,149 @@ void __cdecl R_DrawDynEntModelsCmd(void *param_1)
                            "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)"
                           );
       }
-      pDVar26 = pDVar19->dynEntDefList[0] + uVar23;
-      if (pDVar26 == (DynEntityDef *)0x0) {
+      dynEntDef = pDVar16->dynEntDefList[0] + uVar19;
+      if (dynEntDef == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x7dc,
                            ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
       }
-      uVar2 = pDVar26->clientId[uVar28];
-      if ((local_1c0[uVar2] & 1) == 0) {
-        local_1c8[uVar2] = local_1c0[uVar2];
+      dynEntClientId = dynEntDef->clientId[uVar22];
+      if ((local_1c0[dynEntClientId] & 1) == 0) {
+        local_1c8[dynEntClientId] = local_1c0[dynEntClientId];
       }
-      bVar22 = 0;
-      bVar25 = 0;
+      bVar18 = 0;
+      bVar21 = 0;
       if (local_1b8 != (uchar *)0x0) {
-        uVar23 = dpvsGlob.views[iVar5][0].dynEntRenderFlags;
-        if (((dpvsGlob.views[iVar5][0].dynEntRenderFlagsMask ^ (uint)pDVar7->flags) & uVar23) ==
-            uVar23) {
-          bVar22 = local_1b8[uVar2];
+        uVar19 = dpvsGlob.views[iVar4][0].dynEntRenderFlags;
+        if (((dpvsGlob.views[iVar4][0].dynEntRenderFlagsMask ^ (uint)pDVar6->flags) & uVar19) ==
+            uVar19) {
+          bVar18 = local_1b8[dynEntClientId];
         }
-        local_1b8[uVar2] = bVar22;
+        local_1b8[dynEntClientId] = bVar18;
       }
       if (local_1c8 != (uchar *)0x0) {
-        uVar23 = dpvsGlob.views[iVar5][1].dynEntRenderFlags;
-        bVar16 = bVar25;
-        if ((((uint)pDVar7->flags ^ dpvsGlob.views[iVar5][1].dynEntRenderFlagsMask) & uVar23) ==
-            uVar23) {
-          bVar16 = local_1c8[uVar2];
+        uVar19 = dpvsGlob.views[iVar4][1].dynEntRenderFlags;
+        bVar14 = bVar21;
+        if ((((uint)pDVar6->flags ^ dpvsGlob.views[iVar4][1].dynEntRenderFlagsMask) & uVar19) ==
+            uVar19) {
+          bVar14 = local_1c8[dynEntClientId];
         }
-        local_1c8[uVar2] = bVar16;
-        bVar22 = bVar22 | bVar16;
+        local_1c8[dynEntClientId] = bVar14;
+        bVar18 = bVar18 | bVar14;
       }
       if (local_1c0 != (uchar *)0x0) {
-        uVar23 = dpvsGlob.views[iVar5][2].dynEntRenderFlags;
-        bVar16 = bVar25;
-        if ((((uint)pDVar7->flags ^ dpvsGlob.views[iVar5][2].dynEntRenderFlagsMask) & uVar23) ==
-            uVar23) {
-          bVar16 = local_1c0[uVar2];
+        uVar19 = dpvsGlob.views[iVar4][2].dynEntRenderFlags;
+        bVar14 = bVar21;
+        if ((((uint)pDVar6->flags ^ dpvsGlob.views[iVar4][2].dynEntRenderFlagsMask) & uVar19) ==
+            uVar19) {
+          bVar14 = local_1c0[dynEntClientId];
         }
-        local_1c0[uVar2] = bVar16;
-        bVar22 = bVar22 | bVar16;
+        local_1c0[dynEntClientId] = bVar14;
+        bVar18 = bVar18 | bVar14;
       }
       if (local_1b0 != (uchar *)0x0) {
-        uVar23 = dpvsGlob.views[iVar5][3].dynEntRenderFlags;
-        bVar16 = bVar25;
-        if ((((uint)pDVar7->flags ^ dpvsGlob.views[iVar5][3].dynEntRenderFlagsMask) & uVar23) ==
-            uVar23) {
-          bVar16 = local_1b0[uVar2];
+        uVar19 = dpvsGlob.views[iVar4][3].dynEntRenderFlags;
+        bVar14 = bVar21;
+        if ((((uint)pDVar6->flags ^ dpvsGlob.views[iVar4][3].dynEntRenderFlagsMask) & uVar19) ==
+            uVar19) {
+          bVar14 = local_1b0[dynEntClientId];
         }
-        local_1b0[uVar2] = bVar16;
-        bVar22 = bVar22 | bVar16;
+        local_1b0[dynEntClientId] = bVar14;
+        bVar18 = bVar18 | bVar14;
       }
       if (local_1a8 != (uchar *)0x0) {
-        uVar23 = dpvsGlob.views[iVar5][4].dynEntRenderFlags;
-        bVar16 = bVar25;
-        if ((((uint)pDVar7->flags ^ dpvsGlob.views[iVar5][4].dynEntRenderFlagsMask) & uVar23) ==
-            uVar23) {
-          bVar16 = local_1a8[uVar2];
+        uVar19 = dpvsGlob.views[iVar4][4].dynEntRenderFlags;
+        bVar14 = bVar21;
+        if ((((uint)pDVar6->flags ^ dpvsGlob.views[iVar4][4].dynEntRenderFlagsMask) & uVar19) ==
+            uVar19) {
+          bVar14 = local_1a8[dynEntClientId];
         }
-        local_1a8[uVar2] = bVar16;
-        bVar22 = bVar22 | bVar16;
+        local_1a8[dynEntClientId] = bVar14;
+        bVar18 = bVar18 | bVar14;
       }
       if (local_1a0 != (uchar *)0x0) {
-        uVar23 = dpvsGlob.views[iVar5][5].dynEntRenderFlags;
-        if ((((uint)pDVar7->flags ^ dpvsGlob.views[iVar5][5].dynEntRenderFlagsMask) & uVar23) ==
-            uVar23) {
-          bVar25 = local_1a0[uVar2];
+        uVar19 = dpvsGlob.views[iVar4][5].dynEntRenderFlags;
+        if ((((uint)pDVar6->flags ^ dpvsGlob.views[iVar4][5].dynEntRenderFlagsMask) & uVar19) ==
+            uVar19) {
+          bVar21 = local_1a0[dynEntClientId];
         }
-        local_1a0[uVar2] = bVar25;
-        bVar22 = bVar22 | bVar25;
+        local_1a0[dynEntClientId] = bVar21;
+        bVar18 = bVar18 | bVar21;
       }
-      bVar25 = 0;
+      bVar21 = 0;
       if (local_198 != (uchar *)0x0) {
-        uVar23 = dpvsGlob.views[iVar5][6].dynEntRenderFlags;
-        bVar16 = bVar25;
-        if ((((uint)pDVar7->flags ^ dpvsGlob.views[iVar5][6].dynEntRenderFlagsMask) & uVar23) ==
-            uVar23) {
-          bVar16 = local_198[uVar2];
+        uVar19 = dpvsGlob.views[iVar4][6].dynEntRenderFlags;
+        bVar14 = bVar21;
+        if ((((uint)pDVar6->flags ^ dpvsGlob.views[iVar4][6].dynEntRenderFlagsMask) & uVar19) ==
+            uVar19) {
+          bVar14 = local_198[dynEntClientId];
         }
-        local_198[uVar2] = bVar16;
-        bVar22 = bVar22 | bVar16;
+        local_198[dynEntClientId] = bVar14;
+        bVar18 = bVar18 | bVar14;
       }
       if (local_190 != (uchar *)0x0) {
-        uVar23 = dpvsGlob.views[iVar5][7].dynEntRenderFlags;
-        bVar16 = bVar25;
-        if ((((uint)pDVar7->flags ^ dpvsGlob.views[iVar5][7].dynEntRenderFlagsMask) & uVar23) ==
-            uVar23) {
-          bVar16 = local_190[uVar2];
+        uVar19 = dpvsGlob.views[iVar4][7].dynEntRenderFlags;
+        bVar14 = bVar21;
+        if ((((uint)pDVar6->flags ^ dpvsGlob.views[iVar4][7].dynEntRenderFlagsMask) & uVar19) ==
+            uVar19) {
+          bVar14 = local_190[dynEntClientId];
         }
-        local_190[uVar2] = bVar16;
-        bVar22 = bVar22 | bVar16;
+        local_190[dynEntClientId] = bVar14;
+        bVar18 = bVar18 | bVar14;
       }
       if (local_188 != (uchar *)0x0) {
-        uVar23 = dpvsGlob.views[iVar5][8].dynEntRenderFlags;
-        bVar16 = bVar25;
-        if ((((uint)pDVar7->flags ^ dpvsGlob.views[iVar5][8].dynEntRenderFlagsMask) & uVar23) ==
-            uVar23) {
-          bVar16 = local_188[uVar2];
+        uVar19 = dpvsGlob.views[iVar4][8].dynEntRenderFlags;
+        bVar14 = bVar21;
+        if ((((uint)pDVar6->flags ^ dpvsGlob.views[iVar4][8].dynEntRenderFlagsMask) & uVar19) ==
+            uVar19) {
+          bVar14 = local_188[dynEntClientId];
         }
-        local_188[uVar2] = bVar16;
-        bVar22 = bVar22 | bVar16;
+        local_188[dynEntClientId] = bVar14;
+        bVar18 = bVar18 | bVar14;
       }
       if (local_180 != (uchar *)0x0) {
-        uVar23 = dpvsGlob.views[iVar5][9].dynEntRenderFlags;
-        bVar16 = bVar25;
-        if ((((uint)pDVar7->flags ^ dpvsGlob.views[iVar5][9].dynEntRenderFlagsMask) & uVar23) ==
-            uVar23) {
-          bVar16 = local_180[uVar2];
+        uVar19 = dpvsGlob.views[iVar4][9].dynEntRenderFlags;
+        bVar14 = bVar21;
+        if ((((uint)pDVar6->flags ^ dpvsGlob.views[iVar4][9].dynEntRenderFlagsMask) & uVar19) ==
+            uVar19) {
+          bVar14 = local_180[dynEntClientId];
         }
-        local_180[uVar2] = bVar16;
-        bVar22 = bVar22 | bVar16;
+        local_180[dynEntClientId] = bVar14;
+        bVar18 = bVar18 | bVar14;
       }
       if (local_178 != (uchar *)0x0) {
-        uVar23 = dpvsGlob.views[iVar5][10].dynEntRenderFlags;
-        bVar16 = bVar25;
-        if ((((uint)pDVar7->flags ^ dpvsGlob.views[iVar5][10].dynEntRenderFlagsMask) & uVar23) ==
-            uVar23) {
-          bVar16 = local_178[uVar2];
+        uVar19 = dpvsGlob.views[iVar4][10].dynEntRenderFlags;
+        bVar14 = bVar21;
+        if ((((uint)pDVar6->flags ^ dpvsGlob.views[iVar4][10].dynEntRenderFlagsMask) & uVar19) ==
+            uVar19) {
+          bVar14 = local_178[dynEntClientId];
         }
-        local_178[uVar2] = bVar16;
-        bVar22 = bVar22 | bVar16;
+        local_178[dynEntClientId] = bVar14;
+        bVar18 = bVar18 | bVar14;
       }
       if (local_170 != (uchar *)0x0) {
-        uVar23 = dpvsGlob.views[iVar5][0xb].dynEntRenderFlags;
-        if ((((uint)pDVar7->flags ^ dpvsGlob.views[iVar5][0xb].dynEntRenderFlagsMask) & uVar23) ==
-            uVar23) {
-          bVar25 = local_170[uVar2];
+        uVar19 = dpvsGlob.views[iVar4][0xb].dynEntRenderFlags;
+        if ((((uint)pDVar6->flags ^ dpvsGlob.views[iVar4][0xb].dynEntRenderFlagsMask) & uVar19) ==
+            uVar19) {
+          bVar21 = local_170[dynEntClientId];
         }
-        local_170[uVar2] = bVar25;
-        bVar22 = bVar22 | bVar25;
+        local_170[dynEntClientId] = bVar21;
+        bVar18 = bVar18 | bVar21;
       }
       if ((bVar1 != false) &&
-         (iVar17 = R_IsDynEntClientVisibleToAnyShadowedPrimaryLight
-                             ((LocalClientNum_t)uVar30,frontEndDataOut,uVar2,DYNENT_BASIS_MODEL),
-         iVar17 != 0)) {
-        bVar22 = bVar22 | 1;
+         (iVar15 = R_IsDynEntClientVisibleToAnyShadowedPrimaryLight
+                             ((LocalClientNum_t)uVar24,frontEndDataOut,dynEntClientId,
+                              DYNENT_BASIS_MODEL), iVar15 != 0)) {
+        bVar18 = bVar18 | 1;
       }
-      if ((bVar22 & 1) != 0) {
-        pXVar8 = pDVar7->activeModel;
-        if (pXVar8 == (XModel *)0x0) {
+      if ((bVar18 & 1) != 0) {
+        model = pDVar6->activeModel;
+        if (model == (XModel *)0x0) {
 LAB_14223e1ac:
-          uVar30 = (ulonglong)uVar3;
+          uVar24 = (ulonglong)uVar2;
         }
         else {
-          if (1 < uVar3) {
+          if (1 < uVar2) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                ,0xb8,ASSERT_TYPE_ASSERT,
@@ -3340,13 +3351,13 @@ LAB_14223e1ac:
                                "localClientNum doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)"
                               );
           }
-          if (g_dynEntPoseLists[uVar29][0] == (DynEntityPose *)0x0) {
+          if (g_dynEntPoseLists[uVar23][0] == (DynEntityPose *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                ,0xba,ASSERT_TYPE_ASSERT,"(g_dynEntPoseLists[localClientNum][basis])"
                                ,"%s");
           }
-          if (g_dynEntClientEntsAllocCount[uVar29][0] <= uVar2) {
+          if (g_dynEntClientEntsAllocCount[uVar23][0] <= dynEntClientId) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                ,0xbb,ASSERT_TYPE_ASSERT,
@@ -3355,19 +3366,19 @@ LAB_14223e1ac:
                                "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                               );
           }
-          pDVar27 = g_dynEntPoseLists[uVar29][0] + uVar2;
+          part0Placement = g_dynEntPoseLists[uVar23][0] + dynEntClientId;
           local_138 = (XModelDrawInfo)0x0;
           local_130 = 0;
-          fVar31 = rg.correctedLodParms.origin.v[0] - (pDVar27->pose).origin.v[0];
-          fVar11 = rg.correctedLodParms.origin.v[1] - (pDVar27->pose).origin.v[1];
-          fVar12 = rg.correctedLodParms.origin.v[2] - (pDVar27->pose).origin.v[2];
-          fVar31 = SQRT(fVar11 * fVar11 + fVar31 * fVar31 + fVar12 * fVar12);
-          uVar23 = XModelGetUsableLodForDist(pXVar8,fVar31 * fVar36 + fVar37,fVar31 * fVar38);
-          if (uVar23 == 6) {
-            uVar30 = (ulonglong)uVar3;
+          fVar25 = rg.correctedLodParms.origin.v[0] - (part0Placement->pose).origin.v[0];
+          fVar9 = rg.correctedLodParms.origin.v[1] - (part0Placement->pose).origin.v[1];
+          fVar10 = rg.correctedLodParms.origin.v[2] - (part0Placement->pose).origin.v[2];
+          fVar25 = SQRT(fVar9 * fVar9 + fVar25 * fVar25 + fVar10 * fVar10);
+          uVar19 = XModelGetUsableLodForDist(model,fVar25 * fVar29 + fVar30,fVar25 * fVar31);
+          if (uVar19 == 6) {
+            uVar24 = (ulonglong)uVar2;
           }
           else {
-            if (pXVar8->numLods <= uVar23) {
+            if (model->numLods <= uVar19) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x812,
                                  ASSERT_TYPE_ASSERT,
@@ -3375,57 +3386,57 @@ LAB_14223e1ac:
                                  "lod doesn\'t index model->numLods\n\t%i not in [0, %i)");
             }
             R_SetMaterialLodSettings(&local_128);
-            auVar10 = vmaxss_avx(ZEXT416((uint)(pDVar27->bounds).halfSize.v[1]),
-                                 ZEXT416((uint)(pDVar27->bounds).halfSize.v[0]));
-            auVar10 = vmaxss_avx(auVar10,ZEXT416((uint)(pDVar27->bounds).halfSize.v[2]));
-            fVar31 = XModelGetMaterialLodForDist(auVar10._0_4_,fVar31,&local_128);
-            if (0x10 < uVar23) {
+            auVar8 = vmaxss_avx(ZEXT416((uint)(part0Placement->bounds).halfSize.v[1]),
+                                ZEXT416((uint)(part0Placement->bounds).halfSize.v[0]));
+            auVar8 = vmaxss_avx(auVar8,ZEXT416((uint)(part0Placement->bounds).halfSize.v[2]));
+            fVar25 = XModelGetMaterialLodForDist(auVar8._0_4_,fVar25,&local_128);
+            if (0x10 < uVar19) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x81b,
                                  ASSERT_TYPE_ASSERT,"( lod ) <= ( (1 << 4) )",
                                  "lod not in [0, XMODELDRAWINFO_LOD_LIMIT]\n\t%u not in [0, %u]");
             }
-            uVar23 = local_138._0_4_ ^ (uVar23 * 2 ^ local_138._0_4_) & 0x1e;
-            local_138._0_4_ = uVar23;
-            if ((fVar31 < fVar32) || (fVar34 < fVar31)) {
-              bVar13 = false;
+            uVar19 = local_138._0_4_ ^ (uVar19 * 2 ^ local_138._0_4_) & 0x1e;
+            local_138._0_4_ = uVar19;
+            if ((fVar25 < fVar26) || (fVar27 < fVar25)) {
+              bVar11 = false;
             }
             else {
-              bVar13 = true;
+              bVar11 = true;
             }
-            if ((fVar31 < fVar32) || (fVar35 < fVar31)) {
-              bVar14 = false;
+            if ((fVar25 < fVar26) || (fVar28 < fVar25)) {
+              bVar12 = false;
             }
             else {
-              bVar14 = true;
+              bVar12 = true;
             }
-            uVar24 = (uint)(longlong)fVar31;
-            if ((!bVar13) || (!bVar14)) {
+            uVar20 = (uint)(longlong)fVar25;
+            if ((!bVar11) || (!bVar12)) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_assert.h",0x1b5,
                                  ASSERT_TYPE_ASSERT,"","%s (IntegralType) 0x%jx == (FloatType) %f");
             }
-            if (1 < uVar24) {
+            if (1 < uVar20) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\xanim\\xmodel_utils.h",0xc9,
                                  ASSERT_TYPE_ASSERT,"( retVal ) <= ( MAX_MATERIAL_LOD )",
                                  "%s <= %s\n\t%u, %u");
             }
-            if (2 < uVar24) {
+            if (2 < uVar20) {
                     /* WARNING: Subroutine does not return */
               CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x81f,
                                  ASSERT_TYPE_ASSERT,"( integerMaterialLod ) <= ( (1 << 1) )",
                                  "integerMaterialLod not in [0, XMODELDRAWINFO_MATERIAL_LOD_LIMIT]\n\t%u not in [0, %u]"
                                 );
             }
-            local_138._0_4_ = (uVar24 & 1) << 5 | uVar23 & 0xffffffde;
-            uVar23 = R_GetDynEntMapLookup(pDVar26);
-            bVar22 = pDVar27->numParts;
-            if (bVar22 < 2) {
-              pGVar21 = (GfxPlacement *)0x0;
+            local_138._0_4_ = (uVar20 & 1) << 5 | uVar19 & 0xffffffde;
+            uVar19 = R_GetDynEntMapLookup(dynEntDef);
+            bVar18 = part0Placement->numParts;
+            if (bVar18 < 2) {
+              extraPartPlacements = (GfxPlacement *)0x0;
             }
             else {
-              if (g_dynEntExtraPosePartsAllocCount[uVar29] <= pDVar27->posePart1FirstIndex) {
+              if (g_dynEntExtraPosePartsAllocCount[uVar23] <= part0Placement->posePart1FirstIndex) {
                     /* WARNING: Subroutine does not return */
                 CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h"
                                    ,0xf2,ASSERT_TYPE_ASSERT,
@@ -3434,22 +3445,23 @@ LAB_14223e1ac:
                                    "pose->posePart1FirstIndex + localPoseIdx - 1 doesn\'t index g_dynEntExtraPosePartsAllocCount[localClientNum]\n\t%i not in [0, %i)"
                                   );
               }
-              pGVar21 = (GfxPlacement *)
-                        (g_dynEntPoseExtraParts[uVar29] + pDVar27->posePart1FirstIndex);
-              bVar22 = pDVar27->numParts;
+              extraPartPlacements =
+                   (GfxPlacement *)
+                   (g_dynEntPoseExtraParts[uVar23] + part0Placement->posePart1FirstIndex);
+              bVar18 = part0Placement->numParts;
             }
-            iVar17 = R_SkinXModel(&local_138,pXVar8,(DObj *)0x0,&pDVar27->pose,fVar33,&pDVar27->pose
-                                  ,fVar33,&pDVar27->posePart0,pGVar21,(uint)bVar22,false,0,0,uVar23,
-                                  fVar31);
-            if (iVar17 != 0) {
-              local_130 = CONCAT22(local_130._2_2_,uVar2);
+            iVar15 = R_SkinXModel(&local_138,model,(DObj *)0x0,&part0Placement->pose,scale,
+                                  &part0Placement->pose,scale,&part0Placement->posePart0,
+                                  extraPartPlacements,(uint)bVar18,false,0,0,uVar19,fVar25);
+            if (iVar15 != 0) {
+              local_130 = CONCAT22(local_130._2_2_,dynEntClientId);
               LOCK();
               UNLOCK();
-              uVar20 = (ulonglong)(uint)scene.sceneDynModelCount;
-              pGVar9 = (rgp.world)->sceneDynModel;
+              uVar17 = (ulonglong)(uint)scene.sceneDynModelCount;
+              pGVar7 = (rgp.world)->sceneDynModel;
               scene.sceneDynModelCount = scene.sceneDynModelCount + 1;
-              pGVar9[uVar20].info = local_138;
-              *(undefined4 *)&pGVar9[uVar20].dynEntClientId = local_130;
+              pGVar7[uVar17].info = local_138;
+              *(undefined4 *)&pGVar7[uVar17].dynEntClientId = local_130;
               local_170 = local_c0;
               local_178 = local_c8;
               local_180 = local_d0;
@@ -3465,52 +3477,52 @@ LAB_14223e1ac:
               goto LAB_14223e1ac;
             }
             if (local_1b8 != (uchar *)0x0) {
-              local_1b8[uVar2] = '\0';
+              local_1b8[dynEntClientId] = '\0';
             }
             if (local_1c8 != (uchar *)0x0) {
-              local_1c8[uVar2] = '\0';
+              local_1c8[dynEntClientId] = '\0';
             }
             if (local_1c0 != (uchar *)0x0) {
-              local_1c0[uVar2] = '\0';
+              local_1c0[dynEntClientId] = '\0';
             }
             if (local_1b0 != (uchar *)0x0) {
-              local_1b0[uVar2] = '\0';
+              local_1b0[dynEntClientId] = '\0';
             }
             if (local_1a8 != (uchar *)0x0) {
-              local_1a8[uVar2] = '\0';
+              local_1a8[dynEntClientId] = '\0';
             }
             if (local_1a0 != (uchar *)0x0) {
-              local_1a0[uVar2] = '\0';
+              local_1a0[dynEntClientId] = '\0';
             }
             if (local_198 != (uchar *)0x0) {
-              local_198[uVar2] = '\0';
+              local_198[dynEntClientId] = '\0';
             }
             if (local_190 != (uchar *)0x0) {
-              local_190[uVar2] = '\0';
+              local_190[dynEntClientId] = '\0';
             }
             if (local_188 != (uchar *)0x0) {
-              local_188[uVar2] = '\0';
+              local_188[dynEntClientId] = '\0';
             }
             if (local_180 != (uchar *)0x0) {
-              local_180[uVar2] = '\0';
+              local_180[dynEntClientId] = '\0';
             }
             if (local_178 != (uchar *)0x0) {
-              local_178[uVar2] = '\0';
+              local_178[dynEntClientId] = '\0';
             }
-            uVar30 = (ulonglong)uVar3;
+            uVar24 = (ulonglong)uVar2;
             if (local_170 != (uchar *)0x0) {
-              local_170[uVar2] = '\0';
+              local_170[dynEntClientId] = '\0';
             }
           }
         }
       }
       local_1cc = local_1cc + 1;
-      uVar20 = (ulonglong)local_1cc;
-      uVar28 = (ulonglong)(int)uVar30;
-    } while (local_1cc < *(uint *)((longlong)param_1 + 0x10));
+      uVar17 = (ulonglong)local_1cc;
+      uVar22 = (ulonglong)(int)uVar24;
+    } while (local_1cc < *(uint *)((longlong)cmd + 0x10));
   }
   LOCK();
-  s_dynEntModelsCmdBatchAvailable[uVar4] = s_dynEntModelsCmdBatchAvailable[uVar4] + 1;
+  s_dynEntModelsCmdBatchAvailable[uVar3] = s_dynEntModelsCmdBatchAvailable[uVar3] + 1;
   UNLOCK();
   Sys_ProfEndNamedEvent();
   return;
@@ -3521,7 +3533,7 @@ LAB_14223e1ac:
 
 /* WARNING: Removing unreachable block (ram,0x00014223e72c) */
 
-bool __cdecl R_DrawDynEntModelsCmdTimeout(void *param_1)
+bool __cdecl R_DrawDynEntModelsCmdTimeout(void *data)
 
 {
   long *plVar1;
@@ -3531,7 +3543,7 @@ bool __cdecl R_DrawDynEntModelsCmdTimeout(void *param_1)
   uVar2 = 0;
   do {
     if (*plVar1 != 0) {
-      *(uint *)param_1 = uVar2;
+      *(uint *)data = uVar2;
       return true;
     }
     uVar2 = uVar2 + 1;
@@ -3593,30 +3605,30 @@ bool __cdecl R_DrawDynEntModelsCmdTimeout(void *param_1)
 /* WARNING: Enum "BspVersion": Some values do not have unique names */
 /* WARNING: Enum "DynEntityListId": Some values do not have unique names */
 
-void __cdecl R_DrawAllDynEnt(LocalClientNum_t param_1,GfxViewInfo *param_2)
+void __cdecl R_DrawAllDynEnt(LocalClientNum_t localClientNum,GfxViewInfo *viewInfo)
 
 {
   bool bVar1;
-  ushort uVar2;
-  DynEntityPose *pDVar3;
-  GfxSceneDynBrush *pGVar4;
-  dvar_t *pdVar5;
-  LocalClientNum_t LVar6;
-  longlong lVar7;
+  ushort dynEntClientId;
+  DynEntityPose *pDVar2;
+  GfxSceneDynBrush *pGVar3;
+  dvar_t *pdVar4;
+  LocalClientNum_t LVar5;
+  longlong lVar6;
+  bool bVar7;
   bool bVar8;
-  bool bVar9;
-  byte bVar10;
-  int iVar11;
-  char *pcVar12;
-  DynEntityList *pDVar13;
-  GfxBrushModel *pGVar14;
-  ulonglong uVar15;
-  byte bVar16;
-  uint uVar17;
-  long *plVar18;
-  uchar *puVar20;
-  uchar *puVar21;
-  DynEntityDef *pDVar22;
+  byte bVar9;
+  int iVar10;
+  char *pcVar11;
+  DynEntityList *pDVar12;
+  GfxBrushModel *bmodel;
+  ulonglong uVar13;
+  byte bVar14;
+  uint uVar15;
+  long *plVar16;
+  uchar *puVar18;
+  uchar *puVar19;
+  DynEntityDef *pDVar20;
   undefined1 auStackY_1d8 [32];
   uint local_194;
   LocalClientNum_t local_190;
@@ -3664,86 +3676,87 @@ void __cdecl R_DrawAllDynEnt(LocalClientNum_t param_1,GfxViewInfo *param_2)
   uchar *local_58;
   uchar *local_50;
   ulonglong local_48;
-  ulonglong uVar19;
+  ulonglong uVar17;
   
   local_48 = __security_cookie ^ (ulonglong)auStackY_1d8;
-  local_190 = param_1;
-  local_138 = param_2;
+  local_190 = localClientNum;
+  local_138 = viewInfo;
   memset(&local_a8,0,0x60);
-  pdVar5 = DVARBOOL_sm_spotUpdateMoreDynEnt;
+  pdVar4 = DVARBOOL_sm_spotUpdateMoreDynEnt;
   if (DVARBOOL_sm_spotUpdateMoreDynEnt == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DVARBOOL_sm_spotUpdateMoreDynEnt);
-  bVar1 = (pdVar5->current).enabled;
+  bVar1 = (pdVar4->current).enabled;
   Profile_Begin(0x220);
   if (rg.correctedLodParms.valid == false) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x870,
                        ASSERT_TYPE_ASSERT,"(rg.correctedLodParms.valid)","%s");
   }
-  local_170 = (longlong)param_2->viewInfoIndex * 0x1f74;
+  local_170 = (longlong)viewInfo->viewInfoIndex * 0x1f74;
   local_168._4_8_ = &DAT_00000008;
-  plVar18 = s_dynEntModelsCmdBatchAvailable;
+  plVar16 = s_dynEntModelsCmdBatchAvailable;
   do {
     LOCK();
-    *plVar18 = 1;
+    *plVar16 = 1;
     UNLOCK();
-    plVar18 = plVar18 + 1;
+    plVar16 = plVar16 + 1;
     local_168._4_8_ = ((DynEntityClient *)(local_168._4_8_ + -0x38))->_padding2 + 1;
   } while ((DynEntityClient *)local_168._4_8_ != (DynEntityClient *)0x0);
   local_194 = 0;
   local_15c._0_2_ = 0xffff;
   local_15c._2_2_ = 0xffff;
-  bVar9 = false;
+  bVar8 = false;
   local_158 = (DynEntityClient *)local_168._4_8_;
-  DynEntCL_Active_Iterator::Init((DynEntCL_Active_Iterator *)local_168,param_1,DYNENT_BASIS_MODEL);
-  bVar8 = DynEntCL_Active_Iterator::Advance((DynEntCL_Active_Iterator *)local_168);
-  uVar15 = 0;
-  if (bVar8) {
+  DynEntCL_Active_Iterator::Init
+            ((DynEntCL_Active_Iterator *)local_168,localClientNum,DYNENT_BASIS_MODEL);
+  bVar7 = DynEntCL_Active_Iterator::Advance((DynEntCL_Active_Iterator *)local_168);
+  uVar13 = 0;
+  if (bVar7) {
     do {
       if (local_158 == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x883,
                            ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
       }
-      uVar17 = (int)uVar15 + 1;
-      uVar19 = (ulonglong)uVar17;
-      s_dynEntModelsCmdEntityBuffer[local_194][uVar15] = local_158;
-      if (uVar17 == 0x80) {
-        pcVar12 = va("Kick %u dyn ents in batch %u");
-        Sys_ProfBeginNamedEvent(0xffff0000,pcVar12);
+      uVar15 = (int)uVar13 + 1;
+      uVar17 = (ulonglong)uVar15;
+      s_dynEntModelsCmdEntityBuffer[local_194][uVar13] = local_158;
+      if (uVar15 == 0x80) {
+        pcVar11 = va("Kick %u dyn ents in batch %u");
+        Sys_ProfBeginNamedEvent(0xffff0000,pcVar11);
         local_11c = local_194;
-        uVar19 = 0;
+        uVar17 = 0;
         LOCK();
         s_dynEntModelsCmdBatchAvailable[local_194] = 0;
         UNLOCK();
-        local_130[0] = param_1;
-        local_128 = param_2;
-        local_120 = uVar17;
+        local_130[0] = localClientNum;
+        local_128 = viewInfo;
+        local_120 = uVar15;
         Sys_AddWorkerCmd(WRKCMD_DRAW_DYNENTS,local_130);
-        bVar9 = true;
+        bVar8 = true;
         Sys_ProcessWorkerCmdsOnlyOfTypeWithTimeout
                   (WRKCMD_DRAW_DYNENTS,R_DrawDynEntModelsCmdTimeout,&local_194);
         Sys_ProfEndNamedEvent();
       }
-      bVar8 = DynEntCL_Active_Iterator::Advance((DynEntCL_Active_Iterator *)local_168);
-      uVar15 = uVar19;
-    } while (bVar8);
-    iVar11 = (int)uVar19;
-    if (iVar11 != 0) {
-      if (bVar9) {
-        pcVar12 = va("Kick remaining %u dyn ents in batch %u");
-        Sys_ProfBeginNamedEvent(0xffff0000,pcVar12);
+      bVar7 = DynEntCL_Active_Iterator::Advance((DynEntCL_Active_Iterator *)local_168);
+      uVar13 = uVar17;
+    } while (bVar7);
+    iVar10 = (int)uVar17;
+    if (iVar10 != 0) {
+      if (bVar8) {
+        pcVar11 = va("Kick remaining %u dyn ents in batch %u");
+        Sys_ProfBeginNamedEvent(0xffff0000,pcVar11);
         local_104 = local_194;
         LOCK();
         s_dynEntModelsCmdBatchAvailable[local_194] = 0;
         UNLOCK();
-        local_118[0] = param_1;
-        local_110 = param_2;
-        local_108 = iVar11;
+        local_118[0] = localClientNum;
+        local_110 = viewInfo;
+        local_108 = iVar10;
         Sys_AddWorkerCmd(WRKCMD_DRAW_DYNENTS,local_118);
         Sys_ProfEndNamedEvent();
       }
@@ -3754,56 +3767,56 @@ void __cdecl R_DrawAllDynEnt(LocalClientNum_t param_1,GfxViewInfo *param_2)
                              ASSERT_TYPE_ASSERT,"(batchIndex == 0)","%s");
         }
         local_ec = local_194;
-        local_100[0] = param_1;
-        local_f8 = param_2;
-        local_f0 = iVar11;
+        local_100[0] = localClientNum;
+        local_f8 = viewInfo;
+        local_f0 = iVar10;
         R_DrawDynEntModelsCmd(local_100);
       }
     }
   }
   local_188.m_curNode = (DynEntityClient *)0x0;
-  uVar17 = ((rgp.world)->dpvsDyn).dynEntClientCount[1] * param_1;
-  local_a8 = ((rgp.world)->dpvsDyn).dynEntVisData[1][0] + uVar17;
-  puVar21 = ((rgp.world)->dpvsDyn).dynEntVisData[1][10] + uVar17;
-  puVar20 = ((rgp.world)->dpvsDyn).dynEntVisData[1][0xb] + uVar17;
-  local_a0 = ((rgp.world)->dpvsDyn).dynEntVisData[1][1] + uVar17;
-  local_98 = ((rgp.world)->dpvsDyn).dynEntVisData[1][2] + uVar17;
-  local_90 = ((rgp.world)->dpvsDyn).dynEntVisData[1][3] + uVar17;
-  local_88 = ((rgp.world)->dpvsDyn).dynEntVisData[1][4] + uVar17;
-  local_80 = ((rgp.world)->dpvsDyn).dynEntVisData[1][5] + uVar17;
-  local_78 = ((rgp.world)->dpvsDyn).dynEntVisData[1][6] + uVar17;
-  local_70 = ((rgp.world)->dpvsDyn).dynEntVisData[1][7] + uVar17;
-  local_68 = ((rgp.world)->dpvsDyn).dynEntVisData[1][8] + uVar17;
-  local_60 = ((rgp.world)->dpvsDyn).dynEntVisData[1][9] + uVar17;
+  uVar15 = ((rgp.world)->dpvsDyn).dynEntClientCount[1] * localClientNum;
+  local_a8 = ((rgp.world)->dpvsDyn).dynEntVisData[1][0] + uVar15;
+  puVar19 = ((rgp.world)->dpvsDyn).dynEntVisData[1][10] + uVar15;
+  puVar18 = ((rgp.world)->dpvsDyn).dynEntVisData[1][0xb] + uVar15;
+  local_a0 = ((rgp.world)->dpvsDyn).dynEntVisData[1][1] + uVar15;
+  local_98 = ((rgp.world)->dpvsDyn).dynEntVisData[1][2] + uVar15;
+  local_90 = ((rgp.world)->dpvsDyn).dynEntVisData[1][3] + uVar15;
+  local_88 = ((rgp.world)->dpvsDyn).dynEntVisData[1][4] + uVar15;
+  local_80 = ((rgp.world)->dpvsDyn).dynEntVisData[1][5] + uVar15;
+  local_78 = ((rgp.world)->dpvsDyn).dynEntVisData[1][6] + uVar15;
+  local_70 = ((rgp.world)->dpvsDyn).dynEntVisData[1][7] + uVar15;
+  local_68 = ((rgp.world)->dpvsDyn).dynEntVisData[1][8] + uVar15;
+  local_60 = ((rgp.world)->dpvsDyn).dynEntVisData[1][9] + uVar15;
   local_188.m_curBasis = 0;
   local_188.m_curBasisIterLimit = 0;
   local_188.m_nextIndex = 0xffff;
   local_188.m_curIndex = 0xffff;
-  local_58 = puVar21;
-  local_50 = puVar20;
-  DynEntCL_Active_Iterator::Init(&local_188,param_1,DYNENT_BASIS_BRUSH);
-  bVar9 = DynEntCL_Active_Iterator::Advance(&local_188);
-  if (bVar9) {
-    local_140 = (longlong)(int)param_1 * 2 + 0x38;
-    local_148 = (longlong)(int)param_1;
+  local_58 = puVar19;
+  local_50 = puVar18;
+  DynEntCL_Active_Iterator::Init(&local_188,localClientNum,DYNENT_BASIS_BRUSH);
+  bVar8 = DynEntCL_Active_Iterator::Advance(&local_188);
+  if (bVar8) {
+    local_140 = (longlong)(int)localClientNum * 2 + 0x38;
+    local_148 = (longlong)(int)localClientNum;
     do {
-      lVar7 = local_140;
+      lVar6 = local_140;
       if (local_188.m_curNode == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                            0x8e,ASSERT_TYPE_ASSERT,"(m_curNode)","%s");
       }
-      uVar17 = (local_188.m_curNode)->dynEntDefId & 0x7ffff;
+      uVar15 = (local_188.m_curNode)->dynEntDefId & 0x7ffff;
       local_18c = (DynEntityListId)((local_188.m_curNode)->dynEntDefId >> 0x13);
-      local_150 = uVar17;
-      pDVar13 = DynEnt_GetDynEntityList(local_18c);
-      LVar6 = local_190;
-      if (pDVar13 == (DynEntityList *)0x0) {
+      local_150 = uVar15;
+      pDVar12 = DynEnt_GetDynEntityList(local_18c);
+      LVar5 = local_190;
+      if (pDVar12 == (DynEntityList *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xee,
                            ASSERT_TYPE_ASSERT,"(dynEntList)","%s");
       }
-      if (pDVar13->dynEntCount[1] <= uVar17) {
+      if (pDVar12->dynEntCount[1] <= uVar15) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity.h",0xef,
                            ASSERT_TYPE_ASSERT,
@@ -3811,180 +3824,181 @@ void __cdecl R_DrawAllDynEnt(LocalClientNum_t param_1,GfxViewInfo *param_2)
                            "localId doesn\'t index dynEntList->dynEntCount[basis]\n\t%i not in [0, %i)"
                           );
       }
-      pDVar22 = pDVar13->dynEntDefList[1] + uVar17;
-      if (pDVar22 == (DynEntityDef *)0x0) {
+      pDVar20 = pDVar12->dynEntDefList[1] + uVar15;
+      if (pDVar20 == (DynEntityDef *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x8ce,
                            ASSERT_TYPE_ASSERT,"(dynEntDef)","%s");
       }
-      uVar2 = *(ushort *)((longlong)pDVar22->clientId + lVar7 + -0x38);
+      dynEntClientId = *(ushort *)((longlong)pDVar20->clientId + lVar6 + -0x38);
       if (local_188.m_curNode == (DynEntityClient *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x8d1,
                            ASSERT_TYPE_ASSERT,"(dynEntClient)","%s");
       }
-      if ((local_98[uVar2] & 1) == 0) {
-        local_a0[uVar2] = local_98[uVar2];
+      if ((local_98[dynEntClientId] & 1) == 0) {
+        local_a0[dynEntClientId] = local_98[dynEntClientId];
       }
-      bVar16 = 0;
+      bVar14 = 0;
       if (local_a8 != (uchar *)0x0) {
-        uVar17 = *(uint *)((longlong)dpvsGlob.views[0][0].frustumPlanes + local_170 + -4);
+        uVar15 = *(uint *)((longlong)dpvsGlob.views[0][0].frustumPlanes + local_170 + -4);
         if (((*(uint *)((longlong)dpvsGlob.views[0][0].frustumPlanes + local_170 + -8) ^
-             (uint)(local_188.m_curNode)->flags) & uVar17) == uVar17) {
-          bVar16 = local_a8[uVar2];
+             (uint)(local_188.m_curNode)->flags) & uVar15) == uVar15) {
+          bVar14 = local_a8[dynEntClientId];
         }
-        local_a8[uVar2] = bVar16;
+        local_a8[dynEntClientId] = bVar14;
       }
       if (local_a0 != (uchar *)0x0) {
-        uVar17 = *(uint *)((longlong)dpvsGlob.views[0][1].frustumPlanes + local_170 + -4);
+        uVar15 = *(uint *)((longlong)dpvsGlob.views[0][1].frustumPlanes + local_170 + -4);
         if ((((uint)(local_188.m_curNode)->flags ^
-             *(uint *)((longlong)dpvsGlob.views[0][1].frustumPlanes + local_170 + -8)) & uVar17) ==
-            uVar17) {
-          bVar10 = local_a0[uVar2];
+             *(uint *)((longlong)dpvsGlob.views[0][1].frustumPlanes + local_170 + -8)) & uVar15) ==
+            uVar15) {
+          bVar9 = local_a0[dynEntClientId];
         }
         else {
-          bVar10 = 0;
+          bVar9 = 0;
         }
-        local_a0[uVar2] = bVar10;
-        bVar16 = bVar16 | bVar10;
+        local_a0[dynEntClientId] = bVar9;
+        bVar14 = bVar14 | bVar9;
       }
       if (local_98 != (uchar *)0x0) {
-        uVar17 = *(uint *)((longlong)dpvsGlob.views[0][2].frustumPlanes + local_170 + -4);
+        uVar15 = *(uint *)((longlong)dpvsGlob.views[0][2].frustumPlanes + local_170 + -4);
         if ((((uint)(local_188.m_curNode)->flags ^
-             *(uint *)((longlong)dpvsGlob.views[0][2].frustumPlanes + local_170 + -8)) & uVar17) ==
-            uVar17) {
-          bVar10 = local_98[uVar2];
+             *(uint *)((longlong)dpvsGlob.views[0][2].frustumPlanes + local_170 + -8)) & uVar15) ==
+            uVar15) {
+          bVar9 = local_98[dynEntClientId];
         }
         else {
-          bVar10 = 0;
+          bVar9 = 0;
         }
-        local_98[uVar2] = bVar10;
-        bVar16 = bVar16 | bVar10;
+        local_98[dynEntClientId] = bVar9;
+        bVar14 = bVar14 | bVar9;
       }
       if (local_90 != (uchar *)0x0) {
-        uVar17 = *(uint *)((longlong)dpvsGlob.views[0][3].frustumPlanes + local_170 + -4);
+        uVar15 = *(uint *)((longlong)dpvsGlob.views[0][3].frustumPlanes + local_170 + -4);
         if ((((uint)(local_188.m_curNode)->flags ^
-             *(uint *)((longlong)dpvsGlob.views[0][3].frustumPlanes + local_170 + -8)) & uVar17) ==
-            uVar17) {
-          bVar10 = local_90[uVar2];
+             *(uint *)((longlong)dpvsGlob.views[0][3].frustumPlanes + local_170 + -8)) & uVar15) ==
+            uVar15) {
+          bVar9 = local_90[dynEntClientId];
         }
         else {
-          bVar10 = 0;
+          bVar9 = 0;
         }
-        local_90[uVar2] = bVar10;
-        bVar16 = bVar16 | bVar10;
+        local_90[dynEntClientId] = bVar9;
+        bVar14 = bVar14 | bVar9;
       }
       if (local_88 != (uchar *)0x0) {
-        uVar17 = *(uint *)((longlong)dpvsGlob.views[0][4].frustumPlanes + local_170 + -4);
+        uVar15 = *(uint *)((longlong)dpvsGlob.views[0][4].frustumPlanes + local_170 + -4);
         if ((((uint)(local_188.m_curNode)->flags ^
-             *(uint *)((longlong)dpvsGlob.views[0][4].frustumPlanes + local_170 + -8)) & uVar17) ==
-            uVar17) {
-          bVar10 = local_88[uVar2];
+             *(uint *)((longlong)dpvsGlob.views[0][4].frustumPlanes + local_170 + -8)) & uVar15) ==
+            uVar15) {
+          bVar9 = local_88[dynEntClientId];
         }
         else {
-          bVar10 = 0;
+          bVar9 = 0;
         }
-        local_88[uVar2] = bVar10;
-        bVar16 = bVar16 | bVar10;
+        local_88[dynEntClientId] = bVar9;
+        bVar14 = bVar14 | bVar9;
       }
       if (local_80 != (uchar *)0x0) {
-        uVar17 = *(uint *)((longlong)dpvsGlob.views[0][5].frustumPlanes + local_170 + -4);
+        uVar15 = *(uint *)((longlong)dpvsGlob.views[0][5].frustumPlanes + local_170 + -4);
         if ((((uint)(local_188.m_curNode)->flags ^
-             *(uint *)((longlong)dpvsGlob.views[0][5].frustumPlanes + local_170 + -8)) & uVar17) ==
-            uVar17) {
-          bVar10 = local_80[uVar2];
+             *(uint *)((longlong)dpvsGlob.views[0][5].frustumPlanes + local_170 + -8)) & uVar15) ==
+            uVar15) {
+          bVar9 = local_80[dynEntClientId];
         }
         else {
-          bVar10 = 0;
+          bVar9 = 0;
         }
-        local_80[uVar2] = bVar10;
-        bVar16 = bVar16 | bVar10;
+        local_80[dynEntClientId] = bVar9;
+        bVar14 = bVar14 | bVar9;
       }
       if (local_78 != (uchar *)0x0) {
-        uVar17 = *(uint *)((longlong)dpvsGlob.views[0][6].frustumPlanes + local_170 + -4);
+        uVar15 = *(uint *)((longlong)dpvsGlob.views[0][6].frustumPlanes + local_170 + -4);
         if ((((uint)(local_188.m_curNode)->flags ^
-             *(uint *)((longlong)dpvsGlob.views[0][6].frustumPlanes + local_170 + -8)) & uVar17) ==
-            uVar17) {
-          bVar10 = local_78[uVar2];
+             *(uint *)((longlong)dpvsGlob.views[0][6].frustumPlanes + local_170 + -8)) & uVar15) ==
+            uVar15) {
+          bVar9 = local_78[dynEntClientId];
         }
         else {
-          bVar10 = 0;
+          bVar9 = 0;
         }
-        local_78[uVar2] = bVar10;
-        bVar16 = bVar16 | bVar10;
+        local_78[dynEntClientId] = bVar9;
+        bVar14 = bVar14 | bVar9;
       }
       if (local_70 != (uchar *)0x0) {
-        uVar17 = *(uint *)((longlong)dpvsGlob.views[0][7].frustumPlanes + local_170 + -4);
+        uVar15 = *(uint *)((longlong)dpvsGlob.views[0][7].frustumPlanes + local_170 + -4);
         if ((((uint)(local_188.m_curNode)->flags ^
-             *(uint *)((longlong)dpvsGlob.views[0][7].frustumPlanes + local_170 + -8)) & uVar17) ==
-            uVar17) {
-          bVar10 = local_70[uVar2];
+             *(uint *)((longlong)dpvsGlob.views[0][7].frustumPlanes + local_170 + -8)) & uVar15) ==
+            uVar15) {
+          bVar9 = local_70[dynEntClientId];
         }
         else {
-          bVar10 = 0;
+          bVar9 = 0;
         }
-        local_70[uVar2] = bVar10;
-        bVar16 = bVar16 | bVar10;
+        local_70[dynEntClientId] = bVar9;
+        bVar14 = bVar14 | bVar9;
       }
       if (local_68 != (uchar *)0x0) {
-        uVar17 = *(uint *)((longlong)dpvsGlob.views[0][8].frustumPlanes + local_170 + -4);
+        uVar15 = *(uint *)((longlong)dpvsGlob.views[0][8].frustumPlanes + local_170 + -4);
         if ((((uint)(local_188.m_curNode)->flags ^
-             *(uint *)((longlong)dpvsGlob.views[0][8].frustumPlanes + local_170 + -8)) & uVar17) ==
-            uVar17) {
-          bVar10 = local_68[uVar2];
+             *(uint *)((longlong)dpvsGlob.views[0][8].frustumPlanes + local_170 + -8)) & uVar15) ==
+            uVar15) {
+          bVar9 = local_68[dynEntClientId];
         }
         else {
-          bVar10 = 0;
+          bVar9 = 0;
         }
-        local_68[uVar2] = bVar10;
-        bVar16 = bVar16 | bVar10;
+        local_68[dynEntClientId] = bVar9;
+        bVar14 = bVar14 | bVar9;
       }
       if (local_60 != (uchar *)0x0) {
-        uVar17 = *(uint *)((longlong)dpvsGlob.views[0][9].frustumPlanes + local_170 + -4);
+        uVar15 = *(uint *)((longlong)dpvsGlob.views[0][9].frustumPlanes + local_170 + -4);
         if ((((uint)(local_188.m_curNode)->flags ^
-             *(uint *)((longlong)dpvsGlob.views[0][9].frustumPlanes + local_170 + -8)) & uVar17) ==
-            uVar17) {
-          bVar10 = local_60[uVar2];
+             *(uint *)((longlong)dpvsGlob.views[0][9].frustumPlanes + local_170 + -8)) & uVar15) ==
+            uVar15) {
+          bVar9 = local_60[dynEntClientId];
         }
         else {
-          bVar10 = 0;
+          bVar9 = 0;
         }
-        local_60[uVar2] = bVar10;
-        bVar16 = bVar16 | bVar10;
+        local_60[dynEntClientId] = bVar9;
+        bVar14 = bVar14 | bVar9;
       }
-      if (puVar21 != (uchar *)0x0) {
-        uVar17 = *(uint *)((longlong)dpvsGlob.views[0][10].frustumPlanes + local_170 + -4);
+      if (puVar19 != (uchar *)0x0) {
+        uVar15 = *(uint *)((longlong)dpvsGlob.views[0][10].frustumPlanes + local_170 + -4);
         if ((((uint)(local_188.m_curNode)->flags ^
-             *(uint *)((longlong)dpvsGlob.views[0][10].frustumPlanes + local_170 + -8)) & uVar17) ==
-            uVar17) {
-          bVar10 = puVar21[uVar2];
+             *(uint *)((longlong)dpvsGlob.views[0][10].frustumPlanes + local_170 + -8)) & uVar15) ==
+            uVar15) {
+          bVar9 = puVar19[dynEntClientId];
         }
         else {
-          bVar10 = 0;
+          bVar9 = 0;
         }
-        puVar21[uVar2] = bVar10;
-        bVar16 = bVar16 | bVar10;
+        puVar19[dynEntClientId] = bVar9;
+        bVar14 = bVar14 | bVar9;
       }
-      if (puVar20 != (uchar *)0x0) {
-        uVar17 = *(uint *)((longlong)dpvsGlob.views[0][0xb].frustumPlanes + local_170 + -4);
+      if (puVar18 != (uchar *)0x0) {
+        uVar15 = *(uint *)((longlong)dpvsGlob.views[0][0xb].frustumPlanes + local_170 + -4);
         if ((((uint)(local_188.m_curNode)->flags ^
-             *(uint *)((longlong)dpvsGlob.views[0][0xb].frustumPlanes + local_170 + -8)) & uVar17)
-            == uVar17) {
-          bVar10 = puVar20[uVar2];
+             *(uint *)((longlong)dpvsGlob.views[0][0xb].frustumPlanes + local_170 + -8)) & uVar15)
+            == uVar15) {
+          bVar9 = puVar18[dynEntClientId];
         }
         else {
-          bVar10 = 0;
+          bVar9 = 0;
         }
-        puVar20[uVar2] = bVar10;
-        bVar16 = bVar16 | bVar10;
+        puVar18[dynEntClientId] = bVar9;
+        bVar14 = bVar14 | bVar9;
       }
       if ((bVar1 != false) &&
-         (iVar11 = R_IsDynEntClientVisibleToAnyShadowedPrimaryLight
-                             (local_190,frontEndDataOut,uVar2,DYNENT_BASIS_BRUSH), iVar11 != 0)) {
-        bVar16 = 1;
+         (iVar10 = R_IsDynEntClientVisibleToAnyShadowedPrimaryLight
+                             (local_190,frontEndDataOut,dynEntClientId,DYNENT_BASIS_BRUSH),
+         iVar10 != 0)) {
+        bVar14 = 1;
       }
-      if ((bVar16 & 1) != 0) {
-        if (LOCAL_CLIENT_1 < LVar6) {
+      if ((bVar14 & 1) != 0) {
+        if (LOCAL_CLIENT_1 < LVar5) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0xb8,ASSERT_TYPE_ASSERT,
@@ -3998,7 +4012,7 @@ void __cdecl R_DrawAllDynEnt(LocalClientNum_t param_1,GfxViewInfo *param_2)
                              0xba,ASSERT_TYPE_ASSERT,"(g_dynEntPoseLists[localClientNum][basis])",
                              "%s");
         }
-        if (g_dynEntClientEntsAllocCount[local_148][1] <= uVar2) {
+        if (g_dynEntClientEntsAllocCount[local_148][1] <= dynEntClientId) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\dynentity\\dynentity_client.h",
                              0xbb,ASSERT_TYPE_ASSERT,
@@ -4007,72 +4021,72 @@ void __cdecl R_DrawAllDynEnt(LocalClientNum_t param_1,GfxViewInfo *param_2)
                              "clientId doesn\'t index g_dynEntClientEntsAllocCount[localClientNum][basis]\n\t%i not in [0, %i)"
                             );
         }
-        pDVar3 = g_dynEntPoseLists[local_148][1];
-        if (pDVar22->baseModel != (XModel *)0x0) {
+        pDVar2 = g_dynEntPoseLists[local_148][1];
+        if (pDVar20->baseModel != (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x8eb,
                              ASSERT_TYPE_ASSERT,"(!dynEntDef->baseModel)","%s");
         }
-        if (pDVar22->brushModel == 0) {
+        if (pDVar20->brushModel == 0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x8ee,
                              ASSERT_TYPE_ASSERT,"(brushModel)","%s");
         }
-        pGVar14 = R_GetBrushModel((uint)pDVar22->brushModel);
-        if (pGVar14->surfaceCount != 0) {
-          uVar15 = (ulonglong)(uint)scene.sceneDynBrushCount;
-          pGVar4 = (rgp.world)->sceneDynBrush;
-          iVar11 = R_DrawBModel(&pGVar4[uVar15].info,pGVar14,&pDVar3[uVar2].pose,(GfxPlacement *)0x0
-                               );
-          puVar20 = local_50;
-          puVar21 = local_58;
-          if (iVar11 == 0) {
+        bmodel = R_GetBrushModel((uint)pDVar20->brushModel);
+        if (bmodel->surfaceCount != 0) {
+          uVar13 = (ulonglong)(uint)scene.sceneDynBrushCount;
+          pGVar3 = (rgp.world)->sceneDynBrush;
+          iVar10 = R_DrawBModel(&pGVar3[uVar13].info,bmodel,&pDVar2[dynEntClientId].pose,
+                                (GfxPlacement *)0x0);
+          puVar18 = local_50;
+          puVar19 = local_58;
+          if (iVar10 == 0) {
             if (local_a8 != (uchar *)0x0) {
-              local_a8[uVar2] = '\0';
+              local_a8[dynEntClientId] = '\0';
             }
             if (local_a0 != (uchar *)0x0) {
-              local_a0[uVar2] = '\0';
+              local_a0[dynEntClientId] = '\0';
             }
             if (local_98 != (uchar *)0x0) {
-              local_98[uVar2] = '\0';
+              local_98[dynEntClientId] = '\0';
             }
             if (local_90 != (uchar *)0x0) {
-              local_90[uVar2] = '\0';
+              local_90[dynEntClientId] = '\0';
             }
             if (local_88 != (uchar *)0x0) {
-              local_88[uVar2] = '\0';
+              local_88[dynEntClientId] = '\0';
             }
             if (local_80 != (uchar *)0x0) {
-              local_80[uVar2] = '\0';
+              local_80[dynEntClientId] = '\0';
             }
             if (local_78 != (uchar *)0x0) {
-              local_78[uVar2] = '\0';
+              local_78[dynEntClientId] = '\0';
             }
             if (local_70 != (uchar *)0x0) {
-              local_70[uVar2] = '\0';
+              local_70[dynEntClientId] = '\0';
             }
             if (local_68 != (uchar *)0x0) {
-              local_68[uVar2] = '\0';
+              local_68[dynEntClientId] = '\0';
             }
             if (local_60 != (uchar *)0x0) {
-              local_60[uVar2] = '\0';
+              local_60[dynEntClientId] = '\0';
             }
             if (local_58 != (uchar *)0x0) {
-              local_58[uVar2] = '\0';
+              local_58[dynEntClientId] = '\0';
             }
             if (local_50 != (uchar *)0x0) {
-              local_50[uVar2] = '\0';
+              local_50[dynEntClientId] = '\0';
             }
           }
           else {
-            pGVar4[uVar15].dynEntClientId = uVar2;
+            pGVar3[uVar13].dynEntClientId = dynEntClientId;
             scene.sceneDynBrushCount = scene.sceneDynBrushCount + 1;
           }
         }
       }
-      bVar9 = DynEntCL_Active_Iterator::Advance(&local_188);
-      param_2 = local_138;
-    } while (bVar9);
+      bVar8 = DynEntCL_Active_Iterator::Advance(&local_188);
+      viewInfo = local_138;
+    } while (bVar8);
   }
   Sys_WaitWorkerCmdsOnlyOfType(WRKCMD_DRAW_DYNENTS);
   local_bc = 0;
@@ -4086,7 +4100,7 @@ void __cdecl R_DrawAllDynEnt(LocalClientNum_t param_1,GfxViewInfo *param_2)
   uStack_d8 = 0;
   uStack_d0 = 0;
   uStack_c8 = 0;
-  local_e8 = param_2;
+  local_e8 = viewInfo;
   local_b4 = local_bc;
   Sys_AddWorkerCmd(WRKCMD_ADD_SCENE_ENT,&local_e8);
   Profile_EndInternal((double *)0x0);
@@ -4117,7 +4131,7 @@ void __cdecl R_DrawAllDynEnt(LocalClientNum_t param_1,GfxViewInfo *param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_UnfilterEntFromCells(uint param_1,uint param_2)
+void __cdecl R_UnfilterEntFromCells(uint localClientNum,uint entnum)
 
 {
   uint *puVar1;
@@ -4140,7 +4154,7 @@ void __cdecl R_UnfilterEntFromCells(uint param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x92a,
                        ASSERT_TYPE_ASSERT,"(rgp.world)","%s");
   }
-  if (param_2 == gfxCfg.entnumNone) {
+  if (entnum == gfxCfg.entnumNone) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x92b,
                        ASSERT_TYPE_ASSERT,"(entnum != gfxCfg.entnumNone)","%s");
@@ -4158,17 +4172,17 @@ void __cdecl R_UnfilterEntFromCells(uint param_1,uint param_2)
                        ASSERT_TYPE_ASSERT,"( ( !(gfxCfg.entCount & 31) ) )",
                        "( gfxCfg.entCount ) = %i");
   }
-  uVar7 = (gfxCfg.entCount >> 5) * param_1;
+  uVar7 = (gfxCfg.entCount >> 5) * localClientNum;
   if (0xff < uVar7) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x932,
                        ASSERT_TYPE_ASSERT,"(unsigned)( offset ) < (unsigned)( (4 * 2048) >> 5 )",
                        "offset doesn\'t index MAX_TOTAL_ENT_COUNT >> 5\n\t%i not in [0, %i)");
   }
-  uVar6 = (ulonglong)(param_2 >> 5);
+  uVar6 = (ulonglong)(entnum >> 5);
   puVar3 = ((rgp.world)->dpvsPlanes).sceneEntCellBits;
-  uVar8 = ~(0x80000000U >> ((byte)param_2 & 0x1f));
-  puVar1 = scene.dpvs.entVisBits[param_1] + uVar6;
+  uVar8 = ~(0x80000000U >> ((byte)entnum & 0x1f));
+  puVar1 = scene.dpvs.entVisBits[localClientNum] + uVar6;
   *puVar1 = *puVar1 & uVar8;
   uVar2 = uVar2 * 2;
   if (uVar2 != 0) {
@@ -4204,7 +4218,7 @@ void __cdecl R_UnfilterEntFromCells(uint param_1,uint param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_UnfilterThingFromCells(uint param_1,uint *param_2,uint param_3)
+void __cdecl R_UnfilterThingFromCells(uint thingIndex,uint *cellBits,uint wordCount)
 
 {
   uint *puVar1;
@@ -4212,12 +4226,12 @@ void __cdecl R_UnfilterThingFromCells(uint param_1,uint *param_2,uint param_3)
   ulonglong uVar3;
   uint uVar4;
   
-  uVar4 = param_1 >> 5;
+  uVar4 = thingIndex >> 5;
   uVar2 = ((rgp.world)->dpvsPlanes).cellCount;
   if (uVar2 != 0) {
     uVar3 = (ulonglong)uVar2;
     do {
-      puVar1 = param_2 + uVar4;
+      puVar1 = cellBits + uVar4;
       if (((ulonglong)puVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -4226,9 +4240,9 @@ void __cdecl R_UnfilterThingFromCells(uint param_1,uint *param_2,uint param_3)
                           );
       }
       LOCK();
-      *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)param_1 & 0x1f));
+      *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)thingIndex & 0x1f));
       UNLOCK();
-      uVar4 = uVar4 + param_3;
+      uVar4 = uVar4 + wordCount;
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
@@ -4258,7 +4272,7 @@ void __cdecl R_UnfilterThingFromCells(uint param_1,uint *param_2,uint param_3)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_AddEntToCell(FilterEntInfo *param_1,uint param_2)
+void __cdecl R_AddEntToCell(FilterEntInfo *entInfo,uint cellIndex)
 
 {
   uint *puVar1;
@@ -4274,7 +4288,7 @@ void __cdecl R_AddEntToCell(FilterEntInfo *param_1,uint param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x964,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  uVar2 = param_1->localClientNum;
+  uVar2 = entInfo->localClientNum;
   if (gfxCfg.maxClientViews <= uVar2) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x967,
@@ -4282,7 +4296,7 @@ void __cdecl R_AddEntToCell(FilterEntInfo *param_1,uint param_2)
                        "(unsigned)( localClientNum ) < (unsigned)( gfxCfg.maxClientViews )",
                        "localClientNum doesn\'t index gfxCfg.maxClientViews\n\t%i not in [0, %i)");
   }
-  uVar3 = param_1->entnum;
+  uVar3 = entInfo->entnum;
   if (0x2000 < gfxCfg.entCount * gfxCfg.maxClientViews) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x96b,
@@ -4305,11 +4319,11 @@ void __cdecl R_AddEntToCell(FilterEntInfo *param_1,uint param_2)
   uVar6 = 0x80000000 >> ((byte)uVar3 & 0x1f);
   puVar1 = ((rgp.world)->dpvsPlanes).sceneEntCellBits +
            (ulonglong)uVar5 +
-           (ulonglong)((param_1->cellOffset + param_2) * 0x100) + (ulonglong)(uVar3 >> 5);
+           (ulonglong)((entInfo->cellOffset + cellIndex) * 0x100) + (ulonglong)(uVar3 >> 5);
   *puVar1 = *puVar1 | uVar6;
   puVar1 = scene.dpvs.entVisBits[uVar2] + (uVar3 >> 5);
   *puVar1 = *puVar1 | uVar6;
-  scene.dpvs.entInfo[uVar2][uVar3] = param_1->info;
+  scene.dpvs.entInfo[uVar2][uVar3] = entInfo->info;
   return;
 }
 
@@ -4337,7 +4351,7 @@ void __cdecl R_AddEntToCell(FilterEntInfo *param_1,uint param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_FilterEntIntoAllCells_r(FilterEntInfo *param_1,mnode_t *param_2)
+void __cdecl R_FilterEntIntoAllCells_r(FilterEntInfo *entInfo,mnode_t *node)
 
 {
   uint *puVar1;
@@ -4351,14 +4365,14 @@ void __cdecl R_FilterEntIntoAllCells_r(FilterEntInfo *param_1,mnode_t *param_2)
   uint uVar9;
   uint uVar10;
   
-  uVar2 = param_2->planeOrCellIndex;
+  uVar2 = node->planeOrCellIndex;
   iVar8 = ((rgp.world)->dpvsPlanes).cellCount + 1;
   iVar6 = (uint)uVar2 - iVar8;
   while (-1 < iVar6) {
-    uVar3 = param_2->rightChildOffset;
-    R_FilterEntIntoAllCells_r(param_1,param_2 + 1);
-    uVar2 = ((mnode_t *)(&param_2->planeOrCellIndex + uVar3))->planeOrCellIndex;
-    param_2 = (mnode_t *)(&param_2->planeOrCellIndex + uVar3);
+    uVar3 = node->rightChildOffset;
+    R_FilterEntIntoAllCells_r(entInfo,node + 1);
+    uVar2 = ((mnode_t *)(&node->planeOrCellIndex + uVar3))->planeOrCellIndex;
+    node = (mnode_t *)(&node->planeOrCellIndex + uVar3);
     iVar6 = (uint)uVar2 - iVar8;
   }
   if (uVar2 != 0) {
@@ -4368,7 +4382,7 @@ void __cdecl R_FilterEntIntoAllCells_r(FilterEntInfo *param_1,mnode_t *param_2)
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x964,
                          ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
     }
-    uVar4 = param_1->localClientNum;
+    uVar4 = entInfo->localClientNum;
     if (gfxCfg.maxClientViews <= uVar4) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x967,
@@ -4377,7 +4391,7 @@ void __cdecl R_FilterEntIntoAllCells_r(FilterEntInfo *param_1,mnode_t *param_2)
                          "localClientNum doesn\'t index gfxCfg.maxClientViews\n\t%i not in [0, %i)")
       ;
     }
-    uVar5 = param_1->entnum;
+    uVar5 = entInfo->entnum;
     if (0x2000 < gfxCfg.entCount * gfxCfg.maxClientViews) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x96b,
@@ -4400,12 +4414,12 @@ void __cdecl R_FilterEntIntoAllCells_r(FilterEntInfo *param_1,mnode_t *param_2)
     uVar10 = 0x80000000 >> ((byte)uVar5 & 0x1f);
     puVar1 = ((rgp.world)->dpvsPlanes).sceneEntCellBits +
              (ulonglong)uVar9 +
-             (ulonglong)(((param_1->cellOffset - 1) + (uint)uVar2) * 0x100) +
+             (ulonglong)(((entInfo->cellOffset - 1) + (uint)uVar2) * 0x100) +
              (ulonglong)(uVar5 >> 5);
     *puVar1 = *puVar1 | uVar10;
     puVar1 = scene.dpvs.entVisBits[uVar4] + (uVar5 >> 5);
     *puVar1 = *puVar1 | uVar10;
-    scene.dpvs.entInfo[uVar4][uVar5] = param_1->info;
+    scene.dpvs.entInfo[uVar4][uVar5] = entInfo->info;
   }
   return;
 }
@@ -4435,7 +4449,7 @@ void __cdecl R_FilterEntIntoAllCells_r(FilterEntInfo *param_1,mnode_t *param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_FilterEntIntoCells_r(FilterEntInfo *param_1,mnode_t *param_2,Bounds *param_3)
+void __cdecl R_FilterEntIntoCells_r(FilterEntInfo *entInfo,mnode_t *node,Bounds *bounds)
 
 {
   GfxWorldDpvsPlane *pGVar1;
@@ -4457,10 +4471,10 @@ void __cdecl R_FilterEntIntoCells_r(FilterEntInfo *param_1,mnode_t *param_2,Boun
   ulonglong local_90;
   
   local_90 = __security_cookie ^ (ulonglong)auStack_c8;
-  local_a8._0_8_ = *(undefined8 *)&param_3->midPoint;
-  stack0xffffffffffffff60 = *(undefined8 *)((longlong)&param_3->midPoint + 8);
-  vStack_9c._4_8_ = *(undefined8 *)((longlong)&param_3->halfSize + 4);
-  uVar4 = (uint)param_2->planeOrCellIndex;
+  local_a8._0_8_ = *(undefined8 *)&bounds->midPoint;
+  stack0xffffffffffffff60 = *(undefined8 *)((longlong)&bounds->midPoint + 8);
+  vStack_9c._4_8_ = *(undefined8 *)((longlong)&bounds->halfSize + 4);
+  uVar4 = (uint)node->planeOrCellIndex;
   iVar7 = ((rgp.world)->dpvsPlanes).cellCount + 1;
   iVar3 = uVar4 - iVar7;
   if (-1 < iVar3) {
@@ -4478,7 +4492,7 @@ void __cdecl R_FilterEntIntoCells_r(FilterEntInfo *param_1,mnode_t *param_2,Boun
                (float)((uint)pGVar1[iVar3].normal.v[2] & uVar12) * vStack_9c.v[2]) - fVar13;
       if (fVar2 <= fVar10) {
         if ((float)((uint)fVar10 ^ uVar11) <= fVar2) {
-          uVar6 = (ulonglong)param_2->rightChildOffset;
+          uVar6 = (ulonglong)node->rightChildOffset;
           if (pGVar1[iVar3].type < 3) {
             uVar5 = (ulonglong)pGVar1[iVar3].type;
             fVar2 = *(float *)((longlong)&local_a8 + uVar5 * 4) + vStack_9c.v[uVar5];
@@ -4486,29 +4500,29 @@ void __cdecl R_FilterEntIntoCells_r(FilterEntInfo *param_1,mnode_t *param_2,Boun
             *(float *)((longlong)&local_a8 + uVar5 * 4) = (fVar2 + fVar8) * fVar9;
             vStack_9c.v[uVar5] = (fVar2 - fVar8) * fVar9;
             if (fVar8 < fVar2) {
-              R_FilterEntIntoCells_r(param_1,param_2 + 1,(Bounds *)&local_a8);
+              R_FilterEntIntoCells_r(entInfo,node + 1,(Bounds *)&local_a8);
             }
             *(float *)((longlong)&local_a8 + uVar5 * 4) = (fVar10 + fVar8) * fVar9;
             vStack_9c.v[uVar5] = (fVar8 - fVar10) * fVar9;
           }
           else {
-            R_FilterEntIntoCells_r(param_1,param_2 + 1,(Bounds *)&local_a8);
+            R_FilterEntIntoCells_r(entInfo,node + 1,(Bounds *)&local_a8);
           }
         }
         else {
-          uVar6 = (ulonglong)(param_2->rightChildOffset - 2) + 2;
+          uVar6 = (ulonglong)(node->rightChildOffset - 2) + 2;
         }
       }
       else {
         uVar6 = 2;
       }
-      uVar4 = (uint)(&param_2->planeOrCellIndex)[uVar6];
-      param_2 = (mnode_t *)(&param_2->planeOrCellIndex + uVar6);
+      uVar4 = (uint)(&node->planeOrCellIndex)[uVar6];
+      node = (mnode_t *)(&node->planeOrCellIndex + uVar6);
       iVar3 = uVar4 - iVar7;
     } while (-1 < iVar3);
   }
   if (uVar4 != 0) {
-    R_AddEntToCell(param_1,uVar4 - 1);
+    R_AddEntToCell(entInfo,uVar4 - 1);
   }
   return;
 }
@@ -4539,7 +4553,8 @@ void __cdecl R_FilterEntIntoCells_r(FilterEntInfo *param_1,mnode_t *param_2,Boun
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
 void __cdecl
-R_FilterThingIntoCells_r(mnode_t *param_1,uint param_2,Bounds *param_3,uint *param_4,uint param_5)
+R_FilterThingIntoCells_r
+          (mnode_t *node,uint dynEntIndex,Bounds *bounds,uint *cellBits,uint wordCount)
 
 {
   uint *puVar1;
@@ -4562,10 +4577,10 @@ R_FilterThingIntoCells_r(mnode_t *param_1,uint param_2,Bounds *param_3,uint *par
   ulonglong local_a0;
   
   local_a0 = __security_cookie ^ (ulonglong)auStackY_e8;
-  local_b8._0_8_ = *(undefined8 *)&param_3->midPoint;
-  stack0xffffffffffffff50 = *(undefined8 *)((longlong)&param_3->midPoint + 8);
-  vStack_ac._4_8_ = *(undefined8 *)((longlong)&param_3->halfSize + 4);
-  uVar5 = (uint)param_1->planeOrCellIndex;
+  local_b8._0_8_ = *(undefined8 *)&bounds->midPoint;
+  stack0xffffffffffffff50 = *(undefined8 *)((longlong)&bounds->midPoint + 8);
+  vStack_ac._4_8_ = *(undefined8 *)((longlong)&bounds->halfSize + 4);
+  uVar5 = (uint)node->planeOrCellIndex;
   iVar8 = ((rgp.world)->dpvsPlanes).cellCount + 1;
   iVar4 = uVar5 - iVar8;
   if (-1 < iVar4) {
@@ -4583,7 +4598,7 @@ R_FilterThingIntoCells_r(mnode_t *param_1,uint param_2,Bounds *param_3,uint *par
                (float)((uint)pGVar2[iVar4].normal.v[2] & uVar13) * vStack_ac.v[2]) - fVar14;
       if (fVar3 <= fVar11) {
         if ((float)((uint)fVar11 ^ uVar12) <= fVar3) {
-          uVar7 = (ulonglong)param_1->rightChildOffset;
+          uVar7 = (ulonglong)node->rightChildOffset;
           if (pGVar2[iVar4].type < 3) {
             uVar6 = (ulonglong)pGVar2[iVar4].type;
             fVar3 = *(float *)((longlong)&local_b8 + uVar6 * 4) + vStack_ac.v[uVar6];
@@ -4591,29 +4606,29 @@ R_FilterThingIntoCells_r(mnode_t *param_1,uint param_2,Bounds *param_3,uint *par
             *(float *)((longlong)&local_b8 + uVar6 * 4) = (fVar3 + fVar9) * fVar10;
             vStack_ac.v[uVar6] = (fVar3 - fVar9) * fVar10;
             if (fVar9 < fVar3) {
-              R_FilterThingIntoCells_r(param_1 + 1,param_2,(Bounds *)&local_b8,param_4,param_5);
+              R_FilterThingIntoCells_r(node + 1,dynEntIndex,(Bounds *)&local_b8,cellBits,wordCount);
             }
             *(float *)((longlong)&local_b8 + uVar6 * 4) = (fVar11 + fVar9) * fVar10;
             vStack_ac.v[uVar6] = (fVar9 - fVar11) * fVar10;
           }
           else {
-            R_FilterThingIntoCells_r(param_1 + 1,param_2,(Bounds *)&local_b8,param_4,param_5);
+            R_FilterThingIntoCells_r(node + 1,dynEntIndex,(Bounds *)&local_b8,cellBits,wordCount);
           }
         }
         else {
-          uVar7 = (ulonglong)(param_1->rightChildOffset - 2) + 2;
+          uVar7 = (ulonglong)(node->rightChildOffset - 2) + 2;
         }
       }
       else {
         uVar7 = 2;
       }
-      uVar5 = (uint)(&param_1->planeOrCellIndex)[uVar7];
-      param_1 = (mnode_t *)(&param_1->planeOrCellIndex + uVar7);
+      uVar5 = (uint)(&node->planeOrCellIndex)[uVar7];
+      node = (mnode_t *)(&node->planeOrCellIndex + uVar7);
       iVar4 = uVar5 - iVar8;
     } while (-1 < iVar4);
   }
   if (uVar5 != 0) {
-    puVar1 = param_4 + ((uVar5 - 1) * param_5 + (param_2 >> 5));
+    puVar1 = cellBits + ((uVar5 - 1) * wordCount + (dynEntIndex >> 5));
     if (((ulonglong)puVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -4621,7 +4636,7 @@ R_FilterThingIntoCells_r(mnode_t *param_1,uint param_2,Bounds *param_3,uint *par
                          "( ( IsAligned( target, sizeof( volatile_int32 ) ) ) )","( target ) = %p");
     }
     LOCK();
-    *puVar1 = *puVar1 | 0x80000000U >> ((byte)param_2 & 0x1f);
+    *puVar1 = *puVar1 | 0x80000000U >> ((byte)dynEntIndex & 0x1f);
     UNLOCK();
   }
   return;
@@ -4661,8 +4676,9 @@ R_FilterThingIntoCells_r(mnode_t *param_1,uint param_2,Bounds *param_3,uint *par
 
 bool __cdecl
 R_FilterXModelIntoScene
-          (XModel *param_1,GfxScaledPlacement *param_2,uint param_3,
-          base_vec4_t<unsigned_int> *param_4,bool param_5,LocalClientNum_t param_6)
+          (XModel *model,GfxScaledPlacement *placement,uint renderFlags,
+          base_vec4_t<unsigned_int> *scriptablePackedColorEmissive,bool addGfxEntity,
+          LocalClientNum_t localClientNum)
 
 {
   undefined1 *puVar1;
@@ -4709,21 +4725,21 @@ R_FilterXModelIntoScene
   ulonglong local_e0;
   
   local_e0 = __security_cookie ^ (ulonglong)auStackY_1b8;
-  if (param_1 == (XModel *)0x0) {
+  if (model == (XModel *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xa5f,
                        ASSERT_TYPE_ASSERT,"(model)","%s");
   }
   fVar26 = 0.0;
-  if (param_2->scale <= 0.0) {
+  if (placement->scale <= 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xa60,
                        ASSERT_TYPE_ASSERT,"(placement->scale > 0)","%s");
   }
-  fVar2 = (param_2->base).quat.v[1];
-  fVar3 = (param_2->base).quat.v[0];
-  fVar4 = (param_2->base).quat.v[2];
-  fVar5 = (param_2->base).quat.v[3];
+  fVar2 = (placement->base).quat.v[1];
+  fVar3 = (placement->base).quat.v[0];
+  fVar4 = (placement->base).quat.v[2];
+  fVar5 = (placement->base).quat.v[3];
   uVar25 = 0x7fffffff;
   if (0.002 <= ABS((fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4 + fVar5 * fVar5) - 1.0)) {
                     /* WARNING: Subroutine does not return */
@@ -4737,20 +4753,20 @@ R_FilterXModelIntoScene
                        ASSERT_TYPE_ASSERT,"(!scene.allowAddDObj)","%s");
   }
   if (rg.needVelocity) {
-    param_3 = param_3 | 0x200;
+    renderFlags = renderFlags | 0x200;
   }
-  XModelGetBounds(param_1,(Bounds *)&local_130._s_1);
-  fVar2 = param_2->scale;
+  XModelGetBounds(model,(Bounds *)&local_130._s_1);
+  fVar2 = placement->scale;
   local_124 = fVar2 * local_124;
   local_120 = fVar2 * local_120;
   local_11c = fVar2 * local_11c;
   local_130.v[0] = fVar2 * local_130.v[0];
   local_130.v[1] = fVar2 * local_130.v[1];
   local_130.v[2] = fVar2 * local_130.v[2];
-  QuatToAxis((vec4_t *)param_2,&local_108);
-  Bounds_Transform((Bounds *)&local_130._s_1,&(param_2->base).origin,&local_108,
+  QuatToAxis((vec4_t *)placement,&local_108);
+  Bounds_Transform((Bounds *)&local_130._s_1,&(placement->base).origin,&local_108,
                    (Bounds *)&local_148._s_1);
-  lVar18 = (longlong)(int)param_6;
+  lVar18 = (longlong)(int)localClientNum;
   auVar27 = ZEXT464((uint)local_134);
   auVar28 = ZEXT464((uint)local_138);
   auVar29 = ZEXT464((uint)local_13c);
@@ -4851,28 +4867,28 @@ LAB_14223fa33:
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xa88,
                          ASSERT_TYPE_ASSERT,"(rg.lodParms.valid)","%s");
     }
-    fVar2 = rg.correctedLodParms.origin.v[0] - (param_2->base).origin.v[0];
-    fVar3 = rg.correctedLodParms.origin.v[1] - (param_2->base).origin.v[1];
-    fVar4 = rg.correctedLodParms.origin.v[2] - (param_2->base).origin.v[2];
-    if (param_2->scale == fVar26) {
+    fVar2 = rg.correctedLodParms.origin.v[0] - (placement->base).origin.v[0];
+    fVar3 = rg.correctedLodParms.origin.v[1] - (placement->base).origin.v[1];
+    fVar4 = rg.correctedLodParms.origin.v[2] - (placement->base).origin.v[2];
+    if (placement->scale == fVar26) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vector.h",0x28c,
                          ASSERT_TYPE_SANITY,"( val != 0.0f )","%s");
     }
-    fVar26 = SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4) / param_2->scale;
+    fVar26 = SQRT(fVar3 * fVar3 + fVar2 * fVar2 + fVar4 * fVar4) / placement->scale;
     uVar30 = local_148.v[2];
     uVar16 = XModelGetUsableLodForDist
-                       (param_1,fVar26 * rg.lodParms.ramp.scale + rg.lodParms.ramp.bias,
+                       (model,fVar26 * rg.lodParms.ramp.scale + rg.lodParms.ramp.bias,
                         fVar26 * rg.lodParms.cappedLodScale);
     uVar25 = scene.gfxEntCount;
     if (uVar16 != 6) {
-      if (param_1->numLods <= uVar16) {
+      if (model->numLods <= uVar16) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xaa6,
                            ASSERT_TYPE_ASSERT,"(unsigned)( lod ) < (unsigned)( model->numLods )",
                            "lod doesn\'t index model->numLods\n\t%i not in [0, %i)");
       }
-      if (((param_3 & 3) != 0) || (param_5)) {
+      if (((renderFlags & 3) != 0) || (addGfxEntity)) {
         LOCK();
         UNLOCK();
         if (0x3ff < (uint)scene.gfxEntCount) {
@@ -4886,10 +4902,10 @@ LAB_14223fa33:
         uVar20 = (ulonglong)(uint)scene.gfxEntCount;
         scene.gfxEntCount = scene.gfxEntCount + 1;
         scene.gfxEnts[uVar20].materialTime = 0.0;
-        scene.gfxEnts[uVar20].renderFlags = param_3 & 3;
-        uVar8 = *(undefined8 *)(param_4->v + 2);
-        *(undefined8 *)&scene.gfxEnts[uVar20].scriptablePackedColorEmissive = *(undefined8 *)param_4
-        ;
+        scene.gfxEnts[uVar20].renderFlags = renderFlags & 3;
+        uVar8 = *(undefined8 *)(scriptablePackedColorEmissive->v + 2);
+        *(undefined8 *)&scene.gfxEnts[uVar20].scriptablePackedColorEmissive =
+             *(undefined8 *)scriptablePackedColorEmissive;
         *(undefined8 *)((longlong)&scene.gfxEnts[uVar20].scriptablePackedColorEmissive + 8) = uVar8;
         scene.gfxEnts[uVar20].eyeSensorPupilSize = 0.0;
         uVar30 = local_148.v[2];
@@ -4901,7 +4917,7 @@ LAB_14223fa33:
       if (uVar17 < 0x400) {
         pGVar24 = scene.sceneModel + uVar17;
         pDVar6 = scene.sceneModel[uVar17].obj;
-        scene.sceneModel[uVar17].model = param_1;
+        scene.sceneModel[uVar17].model = model;
         if (pDVar6 != (DObj *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xac5,
@@ -4923,7 +4939,7 @@ LAB_14223fa33:
                              "gfxCfg.entnumNone doesn\'t index SCENE_ENTNUM_LIMIT\n\t%i not in [0, %i)"
                             );
         }
-        if (0xfffff < param_3) {
+        if (0xfffff < renderFlags) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xac9,
                              ASSERT_TYPE_ASSERT,
@@ -4935,24 +4951,24 @@ LAB_14223fa33:
         scene.sceneModel[uVar17].entnum = 0;
         scene.sceneModel[uVar17].renderFlags = 0;
         puVar1 = &scene.sceneModel[uVar17].field_0x7c;
-        *(uint *)puVar1 = *(uint *)puVar1 | param_3 & 0xfffff;
+        *(uint *)puVar1 = *(uint *)puVar1 | renderFlags & 0xfffff;
         uVar15 = gfxCfg.entnumNone;
         scene.sceneModel[uVar17].mapEntLookup = 0;
         puVar1 = &scene.sceneModel[uVar17].field_0x78;
         *(uint *)puVar1 = *(uint *)puVar1 | (uVar15 & 0xfff) << 10 | uVar25 & 0x3ff;
-        uVar8 = *(undefined8 *)((longlong)&(param_2->base).quat + 8);
-        uVar9 = *(undefined8 *)&(param_2->base).origin;
-        uVar10 = *(undefined8 *)((longlong)&(param_2->base).origin + 8);
+        uVar8 = *(undefined8 *)((longlong)&(placement->base).quat + 8);
+        uVar9 = *(undefined8 *)&(placement->base).origin;
+        uVar10 = *(undefined8 *)((longlong)&(placement->base).origin + 8);
         *(undefined8 *)&scene.sceneModel[uVar17].placement.base.quat =
-             *(undefined8 *)&(param_2->base).quat;
+             *(undefined8 *)&(placement->base).quat;
         *(undefined8 *)((longlong)&scene.sceneModel[uVar17].placement.base.quat + 8) = uVar8;
         *(undefined8 *)&scene.sceneModel[uVar17].placement.base.origin = uVar9;
         *(undefined8 *)((longlong)&scene.sceneModel[uVar17].placement.base.origin + 8) = uVar10;
-        uVar8 = *(undefined8 *)((longlong)&param_2[1].base.quat + 8);
-        uVar9 = *(undefined8 *)&param_2[1].base.origin;
-        uVar10 = *(undefined8 *)((longlong)&param_2[1].base.origin + 8);
+        uVar8 = *(undefined8 *)((longlong)&placement[1].base.quat + 8);
+        uVar9 = *(undefined8 *)&placement[1].base.origin;
+        uVar10 = *(undefined8 *)((longlong)&placement[1].base.origin + 8);
         *(undefined8 *)&scene.sceneModel[uVar17].prevPlacement.base.quat =
-             *(undefined8 *)&param_2[1].base.quat;
+             *(undefined8 *)&placement[1].base.quat;
         *(undefined8 *)((longlong)&scene.sceneModel[uVar17].prevPlacement.base.quat + 8) = uVar8;
         *(undefined8 *)&scene.sceneModel[uVar17].prevPlacement.base.origin = uVar9;
         *(undefined8 *)((longlong)&scene.sceneModel[uVar17].prevPlacement.base.origin + 8) = uVar10;
@@ -5033,10 +5049,10 @@ LAB_14223fa33:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_FilterDObjIntoCells(uint param_1,uint param_2,vec3_t *param_3,float param_4)
+void __cdecl R_FilterDObjIntoCells(uint localClientNum,uint entnum,vec3_t *origin,float radius)
 
 {
-  mnode_t *pmVar1;
+  mnode_t *node;
   undefined1 auStackY_a8 [32];
   FilterEntInfo local_68;
   vec3_t local_50;
@@ -5046,35 +5062,35 @@ void __cdecl R_FilterDObjIntoCells(uint param_1,uint param_2,vec3_t *param_3,flo
   ulonglong local_38;
   
   local_38 = __security_cookie ^ (ulonglong)auStackY_a8;
-  if (param_2 == gfxCfg.entnumNone) {
+  if (entnum == gfxCfg.entnumNone) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xb01,
                        ASSERT_TYPE_ASSERT,"(entnum != gfxCfg.entnumNone)","%s");
   }
-  if (gfxCfg.maxClientViews <= param_1) {
+  if (gfxCfg.maxClientViews <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xb02,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( gfxCfg.maxClientViews )",
                        "localClientNum doesn\'t index gfxCfg.maxClientViews\n\t%i not in [0, %i)");
   }
-  R_UnfilterEntFromCells(param_1,param_2);
-  local_50.v[0] = param_3->v[0];
-  local_50.v[1] = param_3->v[1];
+  R_UnfilterEntFromCells(localClientNum,entnum);
+  local_50.v[0] = origin->v[0];
+  local_50.v[1] = origin->v[1];
   local_68.cellOffset = 0;
-  pmVar1 = (mnode_t *)((rgp.world)->dpvsPlanes).nodes;
-  local_50.v[2] = param_3->v[2];
-  local_68.localClientNum = param_1;
-  local_68.entnum = param_2;
-  local_68.info.radius = param_4;
-  local_44 = param_4;
-  local_40 = param_4;
-  local_3c = param_4;
+  node = (mnode_t *)((rgp.world)->dpvsPlanes).nodes;
+  local_50.v[2] = origin->v[2];
+  local_68.localClientNum = localClientNum;
+  local_68.entnum = entnum;
+  local_68.info.radius = radius;
+  local_44 = radius;
+  local_40 = radius;
+  local_3c = radius;
   if ((r_dpvsFilterDebug->current).enabled == false) {
-    R_FilterEntIntoCells_r(&local_68,pmVar1,(Bounds *)&local_50._s_1);
+    R_FilterEntIntoCells_r(&local_68,node,(Bounds *)&local_50._s_1);
   }
   else {
-    R_FilterEntIntoAllCells_r(&local_68,pmVar1);
+    R_FilterEntIntoAllCells_r(&local_68,node);
   }
   return;
 }
@@ -5104,35 +5120,35 @@ void __cdecl R_FilterDObjIntoCells(uint param_1,uint param_2,vec3_t *param_3,flo
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_FilterBModelIntoCells(uint param_1,uint param_2,GfxBrushModel *param_3)
+void __cdecl R_FilterBModelIntoCells(uint localClientNum,uint entnum,GfxBrushModel *bmodel)
 
 {
-  mnode_t *pmVar1;
+  mnode_t *node;
   FilterEntInfo local_28;
   
-  if (param_2 == gfxCfg.entnumNone) {
+  if (entnum == gfxCfg.entnumNone) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xb1e,
                        ASSERT_TYPE_ASSERT,"(entnum != gfxCfg.entnumNone)","%s");
   }
-  if (gfxCfg.maxClientViews <= param_1) {
+  if (gfxCfg.maxClientViews <= localClientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xb1f,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( localClientNum ) < (unsigned)( gfxCfg.maxClientViews )",
                        "localClientNum doesn\'t index gfxCfg.maxClientViews\n\t%i not in [0, %i)");
   }
-  R_UnfilterEntFromCells(param_1,param_2);
+  R_UnfilterEntFromCells(localClientNum,entnum);
   local_28.cellOffset = ((rgp.world)->dpvsPlanes).cellCount;
-  pmVar1 = (mnode_t *)((rgp.world)->dpvsPlanes).nodes;
-  local_28.localClientNum = param_1;
-  local_28.entnum = param_2;
-  local_28.info.bmodel = param_3;
+  node = (mnode_t *)((rgp.world)->dpvsPlanes).nodes;
+  local_28.localClientNum = localClientNum;
+  local_28.entnum = entnum;
+  local_28.info.bmodel = bmodel;
   if ((r_dpvsFilterDebug->current).enabled != false) {
-    R_FilterEntIntoAllCells_r(&local_28,pmVar1);
+    R_FilterEntIntoAllCells_r(&local_28,node);
     return;
   }
-  R_FilterEntIntoCells_r(&local_28,pmVar1,(Bounds *)param_3);
+  R_FilterEntIntoCells_r(&local_28,node,(Bounds *)bmodel);
   return;
 }
 
@@ -5158,7 +5174,7 @@ void __cdecl R_FilterBModelIntoCells(uint param_1,uint param_2,GfxBrushModel *pa
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_FilterThingIntoCells(uint param_1,Bounds *param_2,uint *param_3,uint param_4)
+void __cdecl R_FilterThingIntoCells(uint thingIndex,Bounds *bounds,uint *cellBits,uint wordCount)
 
 {
   uint *puVar1;
@@ -5166,12 +5182,12 @@ void __cdecl R_FilterThingIntoCells(uint param_1,Bounds *param_2,uint *param_3,u
   ulonglong uVar3;
   uint uVar4;
   
-  uVar4 = param_1 >> 5;
+  uVar4 = thingIndex >> 5;
   uVar2 = ((rgp.world)->dpvsPlanes).cellCount;
   if (uVar2 != 0) {
     uVar3 = (ulonglong)uVar2;
     do {
-      puVar1 = param_3 + uVar4;
+      puVar1 = cellBits + uVar4;
       if (((ulonglong)puVar1 & 3) != 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\threads_interlock_pc.h",
@@ -5180,14 +5196,14 @@ void __cdecl R_FilterThingIntoCells(uint param_1,Bounds *param_2,uint *param_3,u
                           );
       }
       LOCK();
-      *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)param_1 & 0x1f));
+      *puVar1 = *puVar1 & ~(0x80000000U >> ((byte)thingIndex & 0x1f));
       UNLOCK();
-      uVar4 = uVar4 + param_4;
+      uVar4 = uVar4 + wordCount;
       uVar3 = uVar3 - 1;
     } while (uVar3 != 0);
   }
   R_FilterThingIntoCells_r
-            ((mnode_t *)((rgp.world)->dpvsPlanes).nodes,param_1,param_2,param_3,param_4);
+            ((mnode_t *)((rgp.world)->dpvsPlanes).nodes,thingIndex,bounds,cellBits,wordCount);
   return;
 }
 
@@ -5213,7 +5229,7 @@ void __cdecl R_FilterThingIntoCells(uint param_1,Bounds *param_2,uint *param_3,u
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_InitSceneEntity(GfxSceneEntity *param_1)
+void __cdecl R_InitSceneEntity(GfxSceneEntity *sceneEnt)
 
 {
   longlong lVar1;
@@ -5228,12 +5244,12 @@ void __cdecl R_InitSceneEntity(GfxSceneEntity *param_1)
   local_28 = 0xfffffffffffffffe;
   local_10 = __security_cookie ^ (ulonglong)auStackY_68;
   R_SetMaterialLodSettings(&local_20);
-  GfxSceneEntity_GetLightingOrigin(param_1,&local_38);
-  DObjGetSurfaceData(param_1->obj,&local_38,&param_1->lods,&param_1->materialLods,&local_20);
-  uVar2 = param_1->entnum;
+  GfxSceneEntity_GetLightingOrigin(sceneEnt,&local_38);
+  DObjGetSurfaceData(sceneEnt->obj,&local_38,&sceneEnt->lods,&sceneEnt->materialLods,&local_20);
+  uVar2 = sceneEnt->entnum;
   CG_Entity_PredictiveSkinCEntity
-            (param_1,(uint)((scene.dpvs.entVisBits[(int)scene.dpvs.localClientNum][uVar2 >> 5] &
-                            0x80000000U >> ((byte)uVar2 & 0x1f)) == 0));
+            (sceneEnt,(uint)((scene.dpvs.entVisBits[(int)scene.dpvs.localClientNum][uVar2 >> 5] &
+                             0x80000000U >> ((byte)uVar2 & 0x1f)) == 0));
   pvVar3 = &local_38;
   for (lVar1 = 0xc; lVar1 != 0; lVar1 = lVar1 + -1) {
     *(undefined1 *)pvVar3 = 0;
@@ -5265,7 +5281,7 @@ void __cdecl R_InitSceneEntity(GfxSceneEntity *param_1)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_FrustumCullEntities(uint param_1,int param_2)
+void __cdecl R_FrustumCullEntities(uint maxSceneViewType,int viewInfoIndex)
 
 {
   ushort uVar1;
@@ -5285,11 +5301,11 @@ void __cdecl R_FrustumCullEntities(uint param_1,int param_2)
   vec3_t *pvVar15;
   ulonglong uVar16;
   ulonglong uVar17;
-  GfxSceneEntityCull *pGVar18;
-  uint uVar19;
+  GfxSceneEntityCull *sceneEntCull;
+  uint uVar18;
   undefined1 in_ZMM7 [64];
-  uint uVar20;
-  float fVar21;
+  uint uVar19;
+  float fVar20;
   undefined1 auStackY_148 [32];
   vec3_t local_e8;
   vec3_t local_dc;
@@ -5298,7 +5314,7 @@ void __cdecl R_FrustumCullEntities(uint param_1,int param_2)
   
   local_48 = in_ZMM7._0_16_;
   local_d0 = __security_cookie ^ (ulonglong)auStackY_148;
-  uVar17 = (ulonglong)param_1;
+  uVar17 = (ulonglong)maxSceneViewType;
   bVar5 = Sys_IsMainThread();
   iVar8 = scene.sceneDObjCount;
   if (!bVar5) {
@@ -5306,39 +5322,39 @@ void __cdecl R_FrustumCullEntities(uint param_1,int param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xb7a,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  uVar19 = 0;
-  uVar20 = 0x7fffffff;
-  fVar21 = 0.0;
+  uVar18 = 0;
+  uVar19 = 0x7fffffff;
+  fVar20 = 0.0;
   if (scene.sceneDObjCount != 0) {
-    pGVar18 = &scene.sceneDObj[0].cull;
-    uVar20 = 0x7fffffff;
-    fVar21 = 0.0;
+    sceneEntCull = &scene.sceneDObj[0].cull;
+    uVar19 = 0x7fffffff;
+    fVar20 = 0.0;
     do {
-      if ((pGVar18->state & 0xfffffffb) != 0) {
-        if (pGVar18->state < 2) {
-          DObjGetName(*(DObj **)(pGVar18 + 0x21));
+      if ((sceneEntCull->state & 0xfffffffb) != 0) {
+        if (sceneEntCull->state < 2) {
+          DObjGetName(*(DObj **)(sceneEntCull + 0x21));
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xb86,
                              ASSERT_TYPE_ASSERT,"(state >= CULL_STATE_BOUNDED)","%s\n\t%d %d \'%s\'"
                             );
         }
-        uVar2 = *(uint *)&pGVar18[0x20].skinnedSurfs.firstSurf;
-        if (param_1 != 0) {
+        uVar2 = *(uint *)&sceneEntCull[0x20].skinnedSurfs.firstSurf;
+        if (maxSceneViewType != 0) {
           ppuVar11 = scene.dpvs.entVisData;
-          pDVar14 = dpvsGlob.views[param_2][0].frustumPlanes;
+          pDVar14 = dpvsGlob.views[viewInfoIndex][0].frustumPlanes;
           uVar13 = uVar17;
           do {
-            GfxSceneEntity_GetBounds(pGVar18,(Bounds *)&local_e8._s_1);
+            GfxSceneEntity_GetBounds(sceneEntCull,(Bounds *)&local_e8._s_1);
             iVar6 = 0;
             pDVar7 = pDVar14;
             if (0 < (int)*(uint *)(pDVar14 + 0xe)) {
               do {
                 if (local_e8.v[0] * (pDVar7->coeffs).v[0] + (pDVar7->coeffs).v[3] +
-                    local_dc.v[0] * (float)((uint)(pDVar7->coeffs).v[0] & uVar20) +
+                    local_dc.v[0] * (float)((uint)(pDVar7->coeffs).v[0] & uVar19) +
                     local_e8.v[1] * (pDVar7->coeffs).v[1] +
-                    local_dc.v[1] * (float)((uint)(pDVar7->coeffs).v[1] & uVar20) +
+                    local_dc.v[1] * (float)((uint)(pDVar7->coeffs).v[1] & uVar19) +
                     local_e8.v[2] * (pDVar7->coeffs).v[2] +
-                    local_dc.v[2] * (float)((uint)(pDVar7->coeffs).v[2] & uVar20) <= fVar21) {
+                    local_dc.v[2] * (float)((uint)(pDVar7->coeffs).v[2] & uVar19) <= fVar20) {
                   (*ppuVar11)[uVar2 >> 10 & 0xfff] = '\x02';
                   break;
                 }
@@ -5362,9 +5378,10 @@ void __cdecl R_FrustumCullEntities(uint param_1,int param_2)
           pvVar15 = (vec3_t *)((longlong)&(pvVar15->_s_1).x + 1);
         }
       }
-      uVar19 = uVar19 + 1;
-      pGVar18 = (GfxSceneEntityCull *)((longlong)&pGVar18[0x23].bounds.bounds.halfSize + 8);
-    } while (uVar19 < (uint)iVar8);
+      uVar18 = uVar18 + 1;
+      sceneEntCull = (GfxSceneEntityCull *)
+                     ((longlong)&sceneEntCull[0x23].bounds.bounds.halfSize + 8);
+    } while (uVar18 < (uint)iVar8);
   }
   if (scene.sceneDObjModelCountValidRead == 0) {
                     /* WARNING: Subroutine does not return */
@@ -5376,21 +5393,21 @@ void __cdecl R_FrustumCullEntities(uint param_1,int param_2)
     uVar13 = (ulonglong)(uint)scene.sceneDObjModelCount;
     do {
       fVar3 = pBVar10[3].midPoint.v[4];
-      if (param_1 != 0) {
+      if (maxSceneViewType != 0) {
         ppuVar11 = scene.dpvs.entVisData;
-        pDVar14 = dpvsGlob.views[param_2][0].frustumPlanes;
+        pDVar14 = dpvsGlob.views[viewInfoIndex][0].frustumPlanes;
         uVar16 = uVar17;
         do {
           iVar8 = 0;
           if (0 < (int)*(uint *)(pDVar14 + 0xe)) {
             pDVar7 = pDVar14;
             do {
-              if ((float)((uint)(pDVar7->coeffs).v[0] & uVar20) * (pBVar10->halfSize).v[0] +
+              if ((float)((uint)(pDVar7->coeffs).v[0] & uVar19) * (pBVar10->halfSize).v[0] +
                   (pBVar10->midPoint).v[0] * (pDVar7->coeffs).v[0] + (pDVar7->coeffs).v[3] +
                   (pBVar10->midPoint).v[1] * (pDVar7->coeffs).v[1] +
-                  (float)((uint)(pDVar7->coeffs).v[1] & uVar20) * (pBVar10->halfSize).v[1] +
+                  (float)((uint)(pDVar7->coeffs).v[1] & uVar19) * (pBVar10->halfSize).v[1] +
                   (pBVar10->midPoint).v[2] * (pDVar7->coeffs).v[2] +
-                  (float)((uint)(pDVar7->coeffs).v[2] & uVar20) * (pBVar10->halfSize).v[2] <= fVar21
+                  (float)((uint)(pDVar7->coeffs).v[2] & uVar19) * (pBVar10->halfSize).v[2] <= fVar20
                  ) {
                 (*ppuVar11)[(uint)fVar3 >> 10 & 0xfff] = '\x02';
                 break;
@@ -5414,25 +5431,25 @@ void __cdecl R_FrustumCullEntities(uint param_1,int param_2)
     do {
       uVar1 = *(ushort *)(ppGVar12 + -1);
       pGVar4 = *ppGVar12;
-      if (param_1 != 0) {
+      if (maxSceneViewType != 0) {
         ppuVar11 = scene.dpvs.entVisData;
-        pDVar14 = dpvsGlob.views[param_2][0].frustumPlanes;
+        pDVar14 = dpvsGlob.views[viewInfoIndex][0].frustumPlanes;
         uVar16 = uVar17;
         do {
           iVar8 = 0;
           if (0 < (int)*(uint *)(pDVar14 + 0xe)) {
             pDVar7 = pDVar14;
             do {
-              if ((float)((uint)(pDVar7->coeffs).v[0] & uVar20) *
+              if ((float)((uint)(pDVar7->coeffs).v[0] & uVar19) *
                   (pGVar4->writable).bounds.halfSize.v[0] +
                   (pGVar4->writable).bounds.midPoint.v[0] * (pDVar7->coeffs).v[0] +
                   (pDVar7->coeffs).v[3] +
                   (pGVar4->writable).bounds.midPoint.v[1] * (pDVar7->coeffs).v[1] +
-                  (float)((uint)(pDVar7->coeffs).v[1] & uVar20) *
+                  (float)((uint)(pDVar7->coeffs).v[1] & uVar19) *
                   (pGVar4->writable).bounds.halfSize.v[1] +
                   (pGVar4->writable).bounds.midPoint.v[2] * (pDVar7->coeffs).v[2] +
-                  (float)((uint)(pDVar7->coeffs).v[2] & uVar20) *
-                  (pGVar4->writable).bounds.halfSize.v[2] <= fVar21) {
+                  (float)((uint)(pDVar7->coeffs).v[2] & uVar19) *
+                  (pGVar4->writable).bounds.halfSize.v[2] <= fVar20) {
                 (*ppuVar11)[uVar1] = '\x02';
                 break;
               }
@@ -5488,7 +5505,7 @@ void __cdecl R_FrustumCullEntities(uint param_1,int param_2)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_AddCellDynBrushSurfacesInFrustumCmd(void *param_1)
+void __cdecl R_AddCellDynBrushSurfacesInFrustumCmd(void *data)
 
 {
   ushort uVar1;
@@ -5498,20 +5515,20 @@ void __cdecl R_AddCellDynBrushSurfacesInFrustumCmd(void *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xbbe,
                        ASSERT_TYPE_ASSERT,"(frontEndDataOut)","%s");
   }
-  if (frontEndDataOut->localClientNum != *(LocalClientNum_t *)((longlong)param_1 + 0x10)) {
+  if (frontEndDataOut->localClientNum != *(LocalClientNum_t *)((longlong)data + 0x10)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xbc0,
                        ASSERT_TYPE_ASSERT,"( localClientNum ) == ( dpvsCell->localClientNum )",
                        "%s == %s\n\t%i, %i");
   }
-  if (((rgp.world)->dpvsPlanes).cellCount <= *(uint *)((longlong)param_1 + 8)) {
+  if (((rgp.world)->dpvsPlanes).cellCount <= *(uint *)((longlong)data + 8)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.h",0x41,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( cellIndex ) < (unsigned)( world->dpvsPlanes.cellCount )",
                        "cellIndex doesn\'t index world->dpvsPlanes.cellCount\n\t%i not in [0, %i)");
   }
-  uVar1 = (rgp.world)->cellTransientInfos[*(uint *)((longlong)param_1 + 8)].transientZone;
+  uVar1 = (rgp.world)->cellTransientInfos[*(uint *)((longlong)data + 8)].transientZone;
   if ((frontEndDataOut->transientDrawContext).zoneCount <= (uint)uVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_bsp.h",0x44,
@@ -5530,9 +5547,9 @@ void __cdecl R_AddCellDynBrushSurfacesInFrustumCmd(void *param_1)
   }
   if ((r_drawDynEnts->current).enabled != false) {
     R_CullDynBrushInCell
-              ((uint)*(ushort *)((longlong)param_1 + 0xe),frontEndDataOut->localClientNum,
-               *(uint *)((longlong)param_1 + 8),*(DpvsPlane **)param_1,
-               (uint)*(byte *)((longlong)param_1 + 0xc));
+              ((uint)*(ushort *)((longlong)data + 0xe),frontEndDataOut->localClientNum,
+               *(uint *)((longlong)data + 8),*(DpvsPlane **)data,
+               (uint)*(byte *)((longlong)data + 0xc));
   }
   return;
 }
@@ -5575,7 +5592,8 @@ void __cdecl R_AddCellDynBrushSurfacesInFrustumCmd(void *param_1)
 
 void __cdecl
 R_AddCellSurfacesAndCullGroupsInFrustumDelayed
-          (GfxSceneViewType param_1,uint param_2,DpvsPlane *param_3,uint param_4,uint param_5)
+          (GfxSceneViewType sceneViewType,uint cellIndex,DpvsPlane *planes,uint planeCount,
+          uint frustumPlaneCount)
 
 {
   bool bVar1;
@@ -5607,41 +5625,41 @@ R_AddCellSurfacesAndCullGroupsInFrustumDelayed
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xbd7,
                        ASSERT_TYPE_ASSERT,"(frontEndDataOut)","%s");
   }
-  bVar1 = R_IsCellTransientZoneLoaded(rgp.world,&frontEndDataOut->transientDrawContext,param_2);
+  bVar1 = R_IsCellTransientZoneLoaded(rgp.world,&frontEndDataOut->transientDrawContext,cellIndex);
   if (bVar1) {
     local_78 = R_GetCellAabbTreeFromContext
-                         (rgp.world,&frontEndDataOut->transientDrawContext,param_2);
+                         (rgp.world,&frontEndDataOut->transientDrawContext,cellIndex);
     if (local_78 == (GfxAabbTree *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xbe4,
                          ASSERT_TYPE_ASSERT,"(dpvsStaticCell.tree)","%s");
     }
-    local_6f = (undefined1)param_5;
-    local_80 = param_3;
-    local_70 = (char)param_4;
-    local_6e = (ushort)param_1;
-    bVar1 = R_Umbra_UseForStatics(param_1);
+    local_6f = (undefined1)frustumPlaneCount;
+    local_80 = planes;
+    local_70 = (char)planeCount;
+    local_6e = (ushort)sceneViewType;
+    bVar1 = R_Umbra_UseForStatics(sceneViewType);
     if (!bVar1) {
       Sys_AddWorkerCmd(WRKCMD_DPVS_CELL_STATIC,&local_80);
     }
-    local_8b = (undefined1)param_5;
+    local_8b = (undefined1)frustumPlaneCount;
     local_88 = frontEndDataOut->localClientNum;
-    local_98 = param_3;
-    local_90 = param_2;
-    local_8c = (char)param_4;
-    local_8a = (ushort)param_1;
-    bVar1 = R_Umbra_UseForDynamics(param_1);
+    local_98 = planes;
+    local_90 = cellIndex;
+    local_8c = (char)planeCount;
+    local_8a = (ushort)sceneViewType;
+    bVar1 = R_Umbra_UseForDynamics(sceneViewType);
     if (!bVar1) {
       Sys_AddWorkerCmd(WRKCMD_DPVS_CELL_SCENE_ENT,&local_98);
-      if (param_1 != SCENE_VIEW_SUNSHADOW_DISTANT) {
+      if (sceneViewType != SCENE_VIEW_SUNSHADOW_DISTANT) {
         Sys_AddWorkerCmd(WRKCMD_DPVS_CELL_DYN_MODEL,&local_98);
         Sys_AddWorkerCmd(WRKCMD_DPVS_CELL_DYN_BRUSH,&local_98);
       }
-      if (param_1 == SCENE_VIEW_CAMERA) {
+      if (sceneViewType == SCENE_VIEW_CAMERA) {
         local_60 = (uint)local_6e;
-        local_5c = (undefined2)param_4;
-        local_68 = param_3;
-        local_5a = truncate_cast<unsigned_short,unsigned_int>(param_2);
+        local_5c = (undefined2)planeCount;
+        local_68 = planes;
+        local_5a = truncate_cast<unsigned_short,unsigned_int>(cellIndex);
         local_58 = dpvsGlob.viewOrg.v[0];
         local_50 = dpvsGlob.viewOrg.v[2];
         local_54 = dpvsGlob.viewOrg.v[1];
@@ -5678,7 +5696,7 @@ R_AddCellSurfacesAndCullGroupsInFrustumDelayed
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_ConnectCells(uint param_1)
+void __cdecl R_ConnectCells(uint cellIndex)
 
 {
   ushort uVar1;
@@ -5688,21 +5706,21 @@ void __cdecl R_ConnectCells(uint param_1)
   longlong lVar5;
   GfxWorld *pGVar6;
   
-  uVar3 = 0x80000000 >> ((byte)param_1 & 0x1f);
-  if ((dpvsGlob.cellBits[param_1 >> 5] & uVar3) == 0) {
+  uVar3 = 0x80000000 >> ((byte)cellIndex & 0x1f);
+  if ((dpvsGlob.cellBits[cellIndex >> 5] & uVar3) == 0) {
     if (dpvsGlob.cellBits == (uint *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xd0d,
                          ASSERT_TYPE_ASSERT,"(dpvsGlob.cellBits)","%s");
     }
-    dpvsGlob.cellBits[param_1 >> 5] = dpvsGlob.cellBits[param_1 >> 5] | uVar3;
+    dpvsGlob.cellBits[cellIndex >> 5] = dpvsGlob.cellBits[cellIndex >> 5] | uVar3;
     iVar4 = 0;
     pGVar2 = (rgp.world)->cells;
-    if (pGVar2[param_1].portalCount != 0) {
+    if (pGVar2[cellIndex].portalCount != 0) {
       lVar5 = 0;
       pGVar6 = rgp.world;
       do {
-        uVar1 = *(ushort *)((longlong)(pGVar2[param_1].portals)->hullAxis + lVar5 + -8);
+        uVar1 = *(ushort *)((longlong)(pGVar2[cellIndex].portals)->hullAxis + lVar5 + -8);
         if (((uint)uVar1 < (pGVar6->dpvsPlanes).cellCount) &&
            ((dpvsGlob.cellBits[uVar1 >> 5] & 0x80000000U >> ((byte)uVar1 & 0x1f)) == 0)) {
           R_ConnectCells((uint)uVar1);
@@ -5710,7 +5728,7 @@ void __cdecl R_ConnectCells(uint param_1)
         }
         iVar4 = iVar4 + 1;
         lVar5 = lVar5 + 0x50;
-      } while (iVar4 < (int)(uint)pGVar2[param_1].portalCount);
+      } while (iVar4 < (int)(uint)pGVar2[cellIndex].portalCount);
     }
   }
   return;
@@ -5754,27 +5772,27 @@ void __cdecl R_ConnectCells(uint param_1)
 void __cdecl R_GenerateShadowMapCasterCells(void)
 
 {
-  uint uVar1;
-  ComPrimaryLight *pCVar2;
+  uint cellIndex;
+  ComPrimaryLight *pCVar1;
+  uint uVar2;
   uint uVar3;
   uint uVar4;
-  uint uVar5;
-  float fVar6;
+  float fVar5;
   
-  uVar4 = ((rgp.world)->dpvsPlanes).cellCount;
-  uVar3 = uVar4 + 0x1f >> 5;
-  memset((rgp.world)->cellCasterBits,0,(ulonglong)(uVar4 * uVar3) << 2);
-  uVar4 = 1;
+  uVar3 = ((rgp.world)->dpvsPlanes).cellCount;
+  uVar2 = uVar3 + 0x1f >> 5;
+  memset((rgp.world)->cellCasterBits,0,(ulonglong)(uVar3 * uVar2) << 2);
+  uVar3 = 1;
   if ((rgp.world)->lastSunPrimaryLightIndex != 0) {
-    uVar5 = 0x80000000;
-    fVar6 = 0.0;
+    uVar4 = 0x80000000;
+    fVar5 = 0.0;
     do {
       if (comWorld.isInUse == 0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_bsp_api.h",0x31,
                            ASSERT_TYPE_ASSERT,"(comWorld.isInUse)","%s");
       }
-      if (comWorld.primaryLightCount <= uVar4) {
+      if (comWorld.primaryLightCount <= uVar3) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\qcommon\\com_bsp_api.h",0x32,
                            ASSERT_TYPE_ASSERT,
@@ -5783,40 +5801,40 @@ void __cdecl R_GenerateShadowMapCasterCells(void)
                            "primaryLightIndex doesn\'t index comWorld.primaryLightCount\n\t%i not in [0, %i)"
                           );
       }
-      pCVar2 = comWorld.primaryLights + uVar4;
-      if (pCVar2 == (ComPrimaryLight *)0x0) {
+      pCVar1 = comWorld.primaryLights + uVar3;
+      if (pCVar1 == (ComPrimaryLight *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xefa,
                            ASSERT_TYPE_ASSERT,"(primaryLight)","%s");
       }
-      if (pCVar2->type != '\x01') {
+      if (pCVar1->type != '\x01') {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xefb,
                            ASSERT_TYPE_ASSERT,"(primaryLight->type == 1)","%s");
       }
-      if ((pCVar2->dir).v[0] * (pCVar2->dir).v[0] + (pCVar2->dir).v[1] * (pCVar2->dir).v[1] +
-          (pCVar2->dir).v[2] * (pCVar2->dir).v[2] == fVar6) {
+      if ((pCVar1->dir).v[0] * (pCVar1->dir).v[0] + (pCVar1->dir).v[1] * (pCVar1->dir).v[1] +
+          (pCVar1->dir).v[2] * (pCVar1->dir).v[2] == fVar5) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xefc,
                            ASSERT_TYPE_ASSERT,"(Vec3LengthSq( primaryLight->dir ))","%s");
       }
-      dpvsGlob.viewOrg.v[0] = (float)((uint)(pCVar2->dir).v[0] ^ uVar5);
-      dpvsGlob.viewOrg.v[1] = (float)((uint)(pCVar2->dir).v[1] ^ uVar5);
-      dpvsGlob.viewOrg.v[2] = (float)((uint)(pCVar2->dir).v[2] ^ uVar5);
+      dpvsGlob.viewOrg.v[0] = (float)((uint)(pCVar1->dir).v[0] ^ uVar4);
+      dpvsGlob.viewOrg.v[1] = (float)((uint)(pCVar1->dir).v[1] ^ uVar4);
+      dpvsGlob.viewOrg.v[2] = (float)((uint)(pCVar1->dir).v[2] ^ uVar4);
       dpvsGlob.viewOrgIsDir = 1;
       dpvsGlob.farPlane = (DpvsPlane *)0x0;
       dpvsGlob.nearPlane = (DpvsPlane *)0x0;
-      uVar1 = 0;
-      dpvsGlob.viewOrg.v[3] = fVar6;
+      cellIndex = 0;
+      dpvsGlob.viewOrg.v[3] = fVar5;
       if (((rgp.world)->dpvsPlanes).cellCount != 0) {
         do {
-          dpvsGlob.cellBits = (rgp.world)->cellCasterBits + uVar1 * uVar3;
-          R_ConnectCells(uVar1);
-          uVar1 = uVar1 + 1;
-        } while (uVar1 < ((rgp.world)->dpvsPlanes).cellCount);
+          dpvsGlob.cellBits = (rgp.world)->cellCasterBits + cellIndex * uVar2;
+          R_ConnectCells(cellIndex);
+          cellIndex = cellIndex + 1;
+        } while (cellIndex < ((rgp.world)->dpvsPlanes).cellCount);
       }
-      uVar4 = uVar4 + 1;
-    } while (uVar4 <= (rgp.world)->lastSunPrimaryLightIndex);
+      uVar3 = uVar3 + 1;
+    } while (uVar3 <= (rgp.world)->lastSunPrimaryLightIndex);
   }
   return;
 }
@@ -5851,7 +5869,7 @@ void __cdecl R_GenerateShadowMapCasterCells(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_SetupDpvsForPoint(GfxViewParms *param_1)
+void __cdecl R_SetupDpvsForPoint(GfxViewParms *viewParms)
 
 {
   GfxWorldDpvsPlane *pGVar1;
@@ -5869,9 +5887,9 @@ void __cdecl R_SetupDpvsForPoint(GfxViewParms *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xf1f,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
   }
-  dpvsGlob.viewOrg.v[0] = (param_1->camera).origin.v[0];
-  dpvsGlob.viewOrg.v[1] = (param_1->camera).origin.v[1];
-  dpvsGlob.viewOrg.v[2] = (param_1->camera).origin.v[2];
+  dpvsGlob.viewOrg.v[0] = (viewParms->camera).origin.v[0];
+  dpvsGlob.viewOrg.v[1] = (viewParms->camera).origin.v[1];
+  dpvsGlob.viewOrg.v[2] = (viewParms->camera).origin.v[2];
   dpvsGlob.viewOrgIsDir = 0;
   dpvsGlob.viewOrg.v[3] = 1.0;
   if (rgp.world == (GfxWorld *)0x0) {
@@ -5903,9 +5921,9 @@ void __cdecl R_SetupDpvsForPoint(GfxViewParms *param_1)
   if ((uVar5 == 0) || ((int)((rgp.world)->dpvsPlanes).cellCount < (int)uVar5)) {
     dpvsGlob.viewOrgCell = 0;
   }
-  dpvsGlob.viewPlane.coeffs.v[0] = (float)*(undefined4 *)&(param_1->camera).axis;
-  dpvsGlob.viewPlane.coeffs.v[1] = *(float *)((longlong)&(param_1->camera).axis + 4);
-  dpvsGlob.viewPlane.coeffs.v[2] = *(float *)((longlong)&(param_1->camera).axis + 8);
+  dpvsGlob.viewPlane.coeffs.v[0] = (float)*(undefined4 *)&(viewParms->camera).axis;
+  dpvsGlob.viewPlane.coeffs.v[1] = *(float *)((longlong)&(viewParms->camera).axis + 4);
+  dpvsGlob.viewPlane.coeffs.v[2] = *(float *)((longlong)&(viewParms->camera).axis + 8);
   dpvsGlob.nearPlane = &dpvsGlob.viewPlane;
   dpvsGlob.viewPlane.coeffs.v[3] =
        0.1 - (dpvsGlob.viewOrg.v[1] * dpvsGlob.viewPlane.coeffs.v[1] +
@@ -5915,9 +5933,9 @@ void __cdecl R_SetupDpvsForPoint(GfxViewParms *param_1)
   auVar8 = vblendvps_avx(ZEXT416((uint)dpvsGlob.cullDist),ZEXT416((r_zfar->current).unsignedInt),
                          auVar8);
   if (0.0 < auVar8._0_4_) {
-    dpvsGlob.fogPlane.coeffs.v[0] = -*(float *)&(param_1->camera).axis;
-    dpvsGlob.fogPlane.coeffs.v[1] = -*(float *)((longlong)&(param_1->camera).axis + 4);
-    dpvsGlob.fogPlane.coeffs.v[2] = -*(float *)((longlong)&(param_1->camera).axis + 8);
+    dpvsGlob.fogPlane.coeffs.v[0] = -*(float *)&(viewParms->camera).axis;
+    dpvsGlob.fogPlane.coeffs.v[1] = -*(float *)((longlong)&(viewParms->camera).axis + 4);
+    dpvsGlob.fogPlane.coeffs.v[2] = -*(float *)((longlong)&(viewParms->camera).axis + 8);
     dpvsGlob.fogPlane.coeffs.v[3] =
          auVar8._0_4_ -
          (dpvsGlob.fogPlane.coeffs.v[0] * dpvsGlob.viewOrg.v[0] +
@@ -5973,7 +5991,7 @@ void __cdecl R_SetupDpvsForPoint(GfxViewParms *param_1)
 /* WARNING: Enum "GfxPrimStatsTarget": Some values do not have unique names */
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 
-void __cdecl R_AddSunShadowSurfacesFrustumOnly(GfxSceneViewType param_1,int param_2)
+void __cdecl R_AddSunShadowSurfacesFrustumOnly(GfxSceneViewType sceneViewType,int viewInfoIndex)
 
 {
   uint *puVar1;
@@ -6002,8 +6020,8 @@ void __cdecl R_AddSunShadowSurfacesFrustumOnly(GfxSceneViewType param_1,int para
   ulonglong local_d8;
   
   local_d8 = __security_cookie ^ (ulonglong)auStackY_1a8;
-  lVar14 = (longlong)param_2;
-  uVar18 = (ulonglong)(int)param_1;
+  lVar14 = (longlong)viewInfoIndex;
+  uVar18 = (ulonglong)(int)sceneViewType;
   lVar15 = lVar14 * 0x80 + 0x15265c6e0;
   puVar1 = (uint *)(lVar15 + ((longlong)dpvsGlob.viewOrgCell >> 5) * 4);
   *puVar1 = *puVar1 | 0x80000000U >> ((byte)dpvsGlob.viewOrgCell & 0x1f);
@@ -6048,7 +6066,7 @@ void __cdecl R_AddSunShadowSurfacesFrustumOnly(GfxSceneViewType param_1,int para
         R_AddCellSurfacesAndCullGroupsInFrustumDelayed
                   ((GfxSceneViewType)uVar16,uVar13,pDVar2,uVar19,uVar19);
 LAB_142237a42:
-        uVar16 = (ulonglong)param_1;
+        uVar16 = (ulonglong)sceneViewType;
         uVar13 = uVar13 + 1;
         lVar15 = lVar15 + 0x28;
       } while (uVar13 < uVar4);
@@ -6158,7 +6176,8 @@ LAB_142237a42:
                 pDVar8 = pDVar8 + 1;
               } while (iVar9 < (int)uVar19);
             }
-            R_AddCellSurfacesAndCullGroupsInFrustumDelayed(param_1,uVar13,pDVar2,uVar19,uVar19);
+            R_AddCellSurfacesAndCullGroupsInFrustumDelayed
+                      (sceneViewType,uVar13,pDVar2,uVar19,uVar19);
           }
         }
 LAB_142237935:
@@ -6197,7 +6216,8 @@ LAB_142237935:
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
 void __cdecl
-R_AddTranslucentSunShadowSurfacesFrustumOnly(GfxSunShadow *param_1,int param_2,uint param_3)
+R_AddTranslucentSunShadowSurfacesFrustumOnly
+          (GfxSunShadow *sunShadow,int viewInfoIndex,uint partitionIndex)
 
 {
   undefined1 auStackY_168 [32];
@@ -6241,12 +6261,12 @@ R_AddTranslucentSunShadowSurfacesFrustumOnly(GfxSunShadow *param_1,int param_2,u
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStackY_168;
-  if (param_1 == (GfxSunShadow *)0x0) {
+  if (sunShadow == (GfxSunShadow *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xf98,
                        ASSERT_TYPE_ASSERT,"(sunShadow)","%s");
   }
-  if (param_3 != 3) {
+  if (partitionIndex != 3) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xf99,
                        ASSERT_TYPE_ASSERT,
@@ -6268,30 +6288,30 @@ R_AddTranslucentSunShadowSurfacesFrustumOnly(GfxSunShadow *param_1,int param_2,u
   local_fc = 1;
   local_64 = 4;
   local_62 = 0;
-  local_f8 = param_1->partition[3].viewParms.camera.origin.v[0];
-  local_f4 = param_1->partition[3].viewParms.camera.origin.v[1];
-  local_f0 = param_1->partition[3].viewParms.camera.origin.v[2];
-  local_88 = *(undefined8 *)&param_1->partition[3].viewParms.camera.axis;
-  uStack_80 = *(undefined8 *)((longlong)&param_1->partition[3].viewParms.camera.axis + 8);
-  uStack_78 = *(undefined8 *)((longlong)&param_1->partition[3].viewParms.camera.axis + 0x10);
-  uStack_70 = *(undefined8 *)((longlong)&param_1->partition[3].viewParms.camera.axis + 0x18);
-  local_68 = *(undefined4 *)((longlong)&param_1->partition[3].viewParms.camera.axis + 0x20);
-  local_e8 = param_1->partition[3].frustumSidePlanes[0].coeffs.v[0] * 1.0;
-  fStack_e4 = param_1->partition[3].frustumSidePlanes[0].coeffs.v[1] * 1.0;
-  fStack_e0 = param_1->partition[3].frustumSidePlanes[0].coeffs.v[2] * 1.0;
-  fStack_dc = param_1->partition[3].frustumSidePlanes[0].coeffs.v[3] * -1.0;
-  local_d8 = param_1->partition[3].frustumSidePlanes[1].coeffs.v[0] * 1.0;
-  fStack_d4 = param_1->partition[3].frustumSidePlanes[1].coeffs.v[1] * 1.0;
-  fStack_d0 = param_1->partition[3].frustumSidePlanes[1].coeffs.v[2] * 1.0;
-  fStack_cc = param_1->partition[3].frustumSidePlanes[1].coeffs.v[3] * -1.0;
-  local_c8 = param_1->partition[3].frustumSidePlanes[2].coeffs.v[0] * 1.0;
-  fStack_c4 = param_1->partition[3].frustumSidePlanes[2].coeffs.v[1] * 1.0;
-  fStack_c0 = param_1->partition[3].frustumSidePlanes[2].coeffs.v[2] * 1.0;
-  fStack_bc = param_1->partition[3].frustumSidePlanes[2].coeffs.v[3] * -1.0;
-  local_b8 = param_1->partition[3].frustumSidePlanes[3].coeffs.v[0] * 1.0;
-  fStack_b4 = param_1->partition[3].frustumSidePlanes[3].coeffs.v[1] * 1.0;
-  fStack_b0 = param_1->partition[3].frustumSidePlanes[3].coeffs.v[2] * 1.0;
-  fStack_ac = param_1->partition[3].frustumSidePlanes[3].coeffs.v[3] * -1.0;
+  local_f8 = sunShadow->partition[3].viewParms.camera.origin.v[0];
+  local_f4 = sunShadow->partition[3].viewParms.camera.origin.v[1];
+  local_f0 = sunShadow->partition[3].viewParms.camera.origin.v[2];
+  local_88 = *(undefined8 *)&sunShadow->partition[3].viewParms.camera.axis;
+  uStack_80 = *(undefined8 *)((longlong)&sunShadow->partition[3].viewParms.camera.axis + 8);
+  uStack_78 = *(undefined8 *)((longlong)&sunShadow->partition[3].viewParms.camera.axis + 0x10);
+  uStack_70 = *(undefined8 *)((longlong)&sunShadow->partition[3].viewParms.camera.axis + 0x18);
+  local_68 = *(undefined4 *)((longlong)&sunShadow->partition[3].viewParms.camera.axis + 0x20);
+  local_e8 = sunShadow->partition[3].frustumSidePlanes[0].coeffs.v[0] * 1.0;
+  fStack_e4 = sunShadow->partition[3].frustumSidePlanes[0].coeffs.v[1] * 1.0;
+  fStack_e0 = sunShadow->partition[3].frustumSidePlanes[0].coeffs.v[2] * 1.0;
+  fStack_dc = sunShadow->partition[3].frustumSidePlanes[0].coeffs.v[3] * -1.0;
+  local_d8 = sunShadow->partition[3].frustumSidePlanes[1].coeffs.v[0] * 1.0;
+  fStack_d4 = sunShadow->partition[3].frustumSidePlanes[1].coeffs.v[1] * 1.0;
+  fStack_d0 = sunShadow->partition[3].frustumSidePlanes[1].coeffs.v[2] * 1.0;
+  fStack_cc = sunShadow->partition[3].frustumSidePlanes[1].coeffs.v[3] * -1.0;
+  local_c8 = sunShadow->partition[3].frustumSidePlanes[2].coeffs.v[0] * 1.0;
+  fStack_c4 = sunShadow->partition[3].frustumSidePlanes[2].coeffs.v[1] * 1.0;
+  fStack_c0 = sunShadow->partition[3].frustumSidePlanes[2].coeffs.v[2] * 1.0;
+  fStack_bc = sunShadow->partition[3].frustumSidePlanes[2].coeffs.v[3] * -1.0;
+  local_b8 = sunShadow->partition[3].frustumSidePlanes[3].coeffs.v[0] * 1.0;
+  fStack_b4 = sunShadow->partition[3].frustumSidePlanes[3].coeffs.v[1] * 1.0;
+  fStack_b0 = sunShadow->partition[3].frustumSidePlanes[3].coeffs.v[2] * 1.0;
+  fStack_ac = sunShadow->partition[3].frustumSidePlanes[3].coeffs.v[3] * -1.0;
   local_60 = ZEXT816(0) << 0x20;
   local_38 = 0x3f800000;
   local_50 = 0;
@@ -6354,7 +6374,8 @@ R_AddTranslucentSunShadowSurfacesFrustumOnly(GfxSunShadow *param_1,int param_2,u
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
 void __cdecl
-R_AddCachedSunShadowSurfacesFrustumOnly(DpvsPlane *param_1,uint param_2,GfxViewInfo *param_3)
+R_AddCachedSunShadowSurfacesFrustumOnly
+          (DpvsPlane *frustumPlanes,uint sceneViewType,GfxViewInfo *viewInfo)
 
 {
   uint *puVar1;
@@ -6396,7 +6417,7 @@ R_AddCachedSunShadowSurfacesFrustumOnly(DpvsPlane *param_1,uint param_2,GfxViewI
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xfd0,
                        ASSERT_TYPE_ASSERT,"(cellCount)","%s");
   }
-  lVar14 = (longlong)param_3->viewInfoIndex * 0x80 + 0x15265c6e0;
+  lVar14 = (longlong)viewInfo->viewInfoIndex * 0x80 + 0x15265c6e0;
   puVar1 = (uint *)(lVar14 + ((longlong)dpvsGlob.viewOrgCell >> 5) * 4);
   *puVar1 = *puVar1 | 0x80000000U >> ((byte)dpvsGlob.viewOrgCell & 0x1f);
   if ((sm_strictCull->current).enabled == false) {
@@ -6429,7 +6450,7 @@ R_AddCachedSunShadowSurfacesFrustumOnly(DpvsPlane *param_1,uint param_2,GfxViewI
            ) {
           iVar8 = 0;
           pGVar4 = (rgp.world)->cells;
-          pfVar9 = (param_1->coeffs).v + 3;
+          pfVar9 = (frustumPlanes->coeffs).v + 3;
           do {
             if ((float)((uint)pfVar9[-3] & uVar16) *
                 *(float *)((longlong)&(pGVar4->bounds).halfSize + lVar14) +
@@ -6447,8 +6468,8 @@ R_AddCachedSunShadowSurfacesFrustumOnly(DpvsPlane *param_1,uint param_2,GfxViewI
           local_170 = R_GetCellAabbTreeFromContext
                                 (rgp.world,&frontEndDataOut->transientDrawContext,uVar13);
           local_168 = 0x404;
-          local_178 = param_1;
-          local_166 = (short)param_2;
+          local_178 = frustumPlanes;
+          local_166 = (short)sceneViewType;
           Sys_AddWorkerCmd(WRKCMD_DPVS_CELL_STATIC,&local_178);
         }
 LAB_142236a99:
@@ -6540,7 +6561,7 @@ LAB_142236a99:
               (GfxWorldDrawCells *)0x0) {
             pGVar4 = (rgp.world)->cells;
             iVar8 = 0;
-            pfVar9 = (param_1->coeffs).v + 3;
+            pfVar9 = (frustumPlanes->coeffs).v + 3;
             do {
               if ((float)((uint)pfVar9[-3] & uVar16) *
                   *(float *)((longlong)&(pGVar4->bounds).halfSize + lVar14) +
@@ -6598,8 +6619,8 @@ LAB_142236a99:
               local_170 = pGVar5->aabbTrees[uVar2].aabbTree;
             }
             local_168 = 0x404;
-            local_178 = param_1;
-            local_166 = (short)param_2;
+            local_178 = frustumPlanes;
+            local_166 = (short)sceneViewType;
             Sys_AddWorkerCmd(WRKCMD_DPVS_CELL_STATIC,&local_178);
           }
         }
@@ -7098,7 +7119,7 @@ LAB_14224345b:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_InitSceneData(LocalClientNum_t param_1)
+void __cdecl R_InitSceneData(LocalClientNum_t localClientNum)
 
 {
   uint uVar1;
@@ -7129,7 +7150,7 @@ void __cdecl R_InitSceneData(LocalClientNum_t param_1)
                        ASSERT_TYPE_ASSERT,"( ( !(gfxCfg.entCount & 31) ) )",
                        "( gfxCfg.entCount ) = %i");
   }
-  uVar4 = (gfxCfg.entCount >> 5) * param_1;
+  uVar4 = (gfxCfg.entCount >> 5) * localClientNum;
   if (0xff < uVar4) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x111a,
@@ -7145,8 +7166,8 @@ void __cdecl R_InitSceneData(LocalClientNum_t param_1)
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  memset(scene.dpvs.entVisBits[(int)param_1],0,(ulonglong)(gfxCfg.entCount >> 5) << 2);
-  memset(scene.dpvs.entInfo[(int)param_1],0,(ulonglong)gfxCfg.entCount << 3);
+  memset(scene.dpvs.entVisBits[(int)localClientNum],0,(ulonglong)(gfxCfg.entCount >> 5) << 2);
+  memset(scene.dpvs.entInfo[(int)localClientNum],0,(ulonglong)gfxCfg.entCount << 3);
   return;
 }
 
@@ -7663,7 +7684,7 @@ void __cdecl R_ClearDpvsSceneView(void)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_CullDynamicSpotLightInCameraView(int param_1)
+void __cdecl R_CullDynamicSpotLightInCameraView(int viewInfoIndex)
 
 {
   uint uVar1;
@@ -7681,7 +7702,7 @@ void __cdecl R_CullDynamicSpotLightInCameraView(int param_1)
   
   scene.isDynamicSpotLightCulled[0] = 0;
   scene.isDynamicSpotLightCulled[1] = 0;
-  uVar1 = dpvsGlob.views[param_1][0].frustumPlaneCount;
+  uVar1 = dpvsGlob.views[viewInfoIndex][0].frustumPlaneCount;
   if ((r_umbraCullDynLights->current).integer == 0) {
     uVar6 = 0;
     if (0 < scene.dynamicSpotLightCount) {
@@ -7696,7 +7717,7 @@ void __cdecl R_CullDynamicSpotLightInCameraView(int param_1)
                    &scene.dynamicSpotLight[lVar7].bounds);
         iVar4 = 0;
         if (0 < (int)uVar1) {
-          pfVar5 = dpvsGlob.views[param_1][0].frustumPlanes[0].coeffs.v + 3;
+          pfVar5 = dpvsGlob.views[viewInfoIndex][0].frustumPlanes[0].coeffs.v + 3;
           do {
             if ((float)((uint)pfVar5[-3] & uVar9) * pfVar8[-2] + pfVar8[-5] * pfVar5[-3] + *pfVar5 +
                 pfVar8[-4] * pfVar5[-2] + (float)((uint)pfVar5[-2] & uVar9) * pfVar8[-1] +
@@ -7735,7 +7756,7 @@ void __cdecl R_CullDynamicSpotLightInCameraView(int param_1)
         R_CalcSpotLightPlanesAndBoundingBox
                   (&scene.dynamicSpotLight[lVar7].lightCommon,&scene.dynamicSpotLight[lVar7].planes,
                    &scene.dynamicSpotLight[lVar7].bounds);
-        iVar4 = R_Umbra_IsBoxVisible(&scene.dynamicSpotLight[lVar7].bounds,0,param_1,false);
+        iVar4 = R_Umbra_IsBoxVisible(&scene.dynamicSpotLight[lVar7].bounds,0,viewInfoIndex,false);
         uVar3 = uVar6;
         if (iVar4 == 0) {
           if (0x3f < uVar10) {
@@ -7748,7 +7769,7 @@ void __cdecl R_CullDynamicSpotLightInCameraView(int param_1)
           scene.isDynamicSpotLightCulled[lVar7 >> 5] =
                scene.isDynamicSpotLightCulled[lVar7 >> 5] | uVar9;
           if (0 < (int)uVar1) {
-            pfVar5 = dpvsGlob.views[param_1][0].frustumPlanes[0].coeffs.v + 3;
+            pfVar5 = dpvsGlob.views[viewInfoIndex][0].frustumPlanes[0].coeffs.v + 3;
             do {
               if ((float)((uint)pfVar5[-3] & uVar11) * pfVar8[-2] +
                   pfVar8[-5] * pfVar5[-3] + *pfVar5 + pfVar8[-4] * pfVar5[-2] +
@@ -7809,17 +7830,17 @@ LAB_14223a41e:
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl R_CullDynamicPointLightsInCameraView(int param_1)
+void __cdecl R_CullDynamicPointLightsInCameraView(int viewInfoIndex)
 
 {
-  DpvsPlane *pDVar1;
-  uint uVar2;
-  bool bVar3;
-  int iVar4;
-  uint uVar5;
+  DpvsPlane *clipPlanes;
+  uint clipPlaneCount;
+  bool bVar1;
+  int iVar2;
+  uint uVar3;
+  uint uVar4;
+  vec3_t *pvVar5;
   uint uVar6;
-  vec3_t *pvVar7;
-  uint uVar8;
   undefined1 auStackY_98 [32];
   vec3_t local_50;
   float local_44;
@@ -7830,65 +7851,65 @@ void __cdecl R_CullDynamicPointLightsInCameraView(int param_1)
   local_38 = __security_cookie ^ (ulonglong)auStackY_98;
   scene.isDynamicOmniLightCulled[0] = 0;
   scene.isDynamicOmniLightCulled[1] = 0;
-  uVar5 = 0;
-  uVar2 = dpvsGlob.views[param_1][0].frustumPlaneCount;
-  pDVar1 = dpvsGlob.views[param_1][0].frustumPlanes;
+  uVar3 = 0;
+  clipPlaneCount = dpvsGlob.views[viewInfoIndex][0].frustumPlaneCount;
+  clipPlanes = dpvsGlob.views[viewInfoIndex][0].frustumPlanes;
   if ((r_umbraCullDynLights->current).integer == 0) {
     if (0 < scene.dynamicOmniLightCount) {
-      uVar6 = 1;
-      pvVar7 = &scene.dynamicOmniLight[0].lightCommon.origin;
+      uVar4 = 1;
+      pvVar5 = &scene.dynamicOmniLight[0].lightCommon.origin;
       do {
-        bVar3 = R_CullPointAndRadius(pvVar7,pvVar7[1].v[0],pDVar1,uVar2);
-        if (bVar3) {
-          if (0x3f < uVar5) {
+        bVar1 = R_CullPointAndRadius(pvVar5,pvVar5[1].v[0],clipPlanes,clipPlaneCount);
+        if (bVar1) {
+          if (0x3f < uVar3) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x16,
                                ASSERT_TYPE_ASSERT,"(unsigned)( bitNum ) < (unsigned)( size * 8 )",
                                "bitNum doesn\'t index size * 8\n\t%i not in [0, %i)");
           }
-          scene.isDynamicOmniLightCulled[(longlong)(int)uVar5 >> 5] =
-               scene.isDynamicOmniLightCulled[(longlong)(int)uVar5 >> 5] | uVar6;
+          scene.isDynamicOmniLightCulled[(longlong)(int)uVar3 >> 5] =
+               scene.isDynamicOmniLightCulled[(longlong)(int)uVar3 >> 5] | uVar4;
         }
-        uVar5 = uVar5 + 1;
-        pvVar7 = (vec3_t *)((longlong)pvVar7 + 0x130);
-        uVar6 = uVar6 << 1 | (uint)((int)uVar6 < 0);
-      } while ((int)uVar5 < scene.dynamicOmniLightCount);
+        uVar3 = uVar3 + 1;
+        pvVar5 = (vec3_t *)((longlong)pvVar5 + 0x130);
+        uVar4 = uVar4 << 1 | (uint)((int)uVar4 < 0);
+      } while ((int)uVar3 < scene.dynamicOmniLightCount);
     }
   }
   else {
-    uVar6 = 0;
+    uVar4 = 0;
     if (0 < scene.dynamicOmniLightCount) {
-      uVar8 = 1;
-      pvVar7 = &scene.dynamicOmniLight[0].lightCommon.origin;
+      uVar6 = 1;
+      pvVar5 = &scene.dynamicOmniLight[0].lightCommon.origin;
       do {
-        local_44 = pvVar7[1].v[0];
-        local_50.v[0] = pvVar7->v[0];
-        local_50.v[1] = pvVar7->v[1];
-        local_50.v[2] = pvVar7->v[2];
+        local_44 = pvVar5[1].v[0];
+        local_50.v[0] = pvVar5->v[0];
+        local_50.v[1] = pvVar5->v[1];
+        local_50.v[2] = pvVar5->v[2];
         local_40 = local_44;
         local_3c = local_44;
-        iVar4 = R_Umbra_IsBoxVisible((Bounds *)&local_50._s_1,0,param_1,false);
-        if (iVar4 == 0) {
-          if (0x3f < uVar6) {
+        iVar2 = R_Umbra_IsBoxVisible((Bounds *)&local_50._s_1,0,viewInfoIndex,false);
+        if (iVar2 == 0) {
+          if (0x3f < uVar4) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_bitset.h",0x16,
                                ASSERT_TYPE_ASSERT,"(unsigned)( bitNum ) < (unsigned)( size * 8 )",
                                "bitNum doesn\'t index size * 8\n\t%i not in [0, %i)");
           }
-          scene.isDynamicOmniLightCulled[(longlong)(int)uVar6 >> 5] =
-               scene.isDynamicOmniLightCulled[(longlong)(int)uVar6 >> 5] | uVar8;
-          bVar3 = R_CullPointAndRadius(pvVar7,pvVar7[1].v[0],pDVar1,uVar2);
-          if (!bVar3) {
-            uVar5 = uVar5 + 1;
+          scene.isDynamicOmniLightCulled[(longlong)(int)uVar4 >> 5] =
+               scene.isDynamicOmniLightCulled[(longlong)(int)uVar4 >> 5] | uVar6;
+          bVar1 = R_CullPointAndRadius(pvVar5,pvVar5[1].v[0],clipPlanes,clipPlaneCount);
+          if (!bVar1) {
+            uVar3 = uVar3 + 1;
           }
         }
-        uVar6 = uVar6 + 1;
-        uVar8 = uVar8 << 1 | (uint)((int)uVar8 < 0);
-        pvVar7 = (vec3_t *)((longlong)pvVar7 + 0x130);
-      } while ((int)uVar6 < scene.dynamicOmniLightCount);
+        uVar4 = uVar4 + 1;
+        uVar6 = uVar6 << 1 | (uint)((int)uVar6 < 0);
+        pvVar5 = (vec3_t *)((longlong)pvVar5 + 0x130);
+      } while ((int)uVar4 < scene.dynamicOmniLightCount);
     }
-    if (((r_umbraCullDynLights->current).integer == 2) && (uVar5 != s_killedByUmbraPrev)) {
-      s_killedByUmbraPrev = uVar5;
+    if (((r_umbraCullDynLights->current).integer == 2) && (uVar3 != s_killedByUmbraPrev)) {
+      s_killedByUmbraPrev = uVar3;
       Com_Printf(8,"Umbra killed %d more dynamic omni lights. Total omni light count = %d\n");
     }
   }
@@ -7935,7 +7956,7 @@ void __cdecl R_CullDynamicPointLightsInCameraView(int param_1)
 /* WARNING: Enum "GfxDrawListType": Some values do not have unique names */
 /* WARNING: Enum "GfxSceneViewType": Some values do not have unique names */
 
-void __cdecl R_SetupWorldSurfacesDpvs(GfxViewParms *param_1,int param_2)
+void __cdecl R_SetupWorldSurfacesDpvs(GfxViewParms *viewParms,int viewInfoIndex)
 
 {
   DpvsPlane *pDVar1;
@@ -7943,23 +7964,23 @@ void __cdecl R_SetupWorldSurfacesDpvs(GfxViewParms *param_1,int param_2)
   float fVar3;
   float fVar4;
   undefined8 uVar5;
-  dvar_t *pdVar6;
-  bool bVar7;
-  uint uVar8;
-  vec4_t_s_1 *pvVar9;
+  dvar_t *dvar;
+  bool bVar6;
+  uint uVar7;
+  vec4_t_s_1 *pvVar8;
+  float *pfVar9;
   float *pfVar10;
-  float *pfVar11;
-  undefined1 auVar12 [16];
-  float fVar13;
-  undefined1 auVar14 [64];
+  undefined1 auVar11 [16];
+  float fVar12;
+  undefined1 auVar13 [64];
   undefined1 auStackY_f8 [32];
   longlong local_b0;
   vec4_t local_88;
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_f8;
-  bVar7 = Sys_IsMainThread();
-  if (!bVar7) {
+  bVar6 = Sys_IsMainThread();
+  if (!bVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x1246,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
@@ -7969,114 +7990,115 @@ void __cdecl R_SetupWorldSurfacesDpvs(GfxViewParms *param_1,int param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x1247,
                        ASSERT_TYPE_ASSERT,"(rgp.world)","%s");
   }
-  if (param_1 == (GfxViewParms *)0x0) {
+  if (viewParms == (GfxViewParms *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x1248,
                        ASSERT_TYPE_ASSERT,"(viewParms)","%s");
   }
-  auVar14 = ZEXT464(0x3f800000);
+  auVar13 = ZEXT464(0x3f800000);
   local_88.v[3] = 1.0;
-  dpvsGlob.views[param_2][0].sceneEntRenderFlags = 0x8000;
-  dpvsGlob.views[param_2][0].sceneEntRenderFlagsMask = 0x8000;
-  ((DpvsView *)((longlong)(dpvsGlob.views + param_2) + 0))->dynEntRenderFlagsMask = 0;
-  ((DpvsView *)((longlong)(dpvsGlob.views + param_2) + 0))->dynEntRenderFlags = 0;
-  dpvsGlob.viewProjMtx.m._0_8_ = *(undefined8 *)&(param_1->viewProjectionMatrix).m;
-  dpvsGlob.viewProjMtx.m._8_8_ = *(undefined8 *)((longlong)&(param_1->viewProjectionMatrix).m + 8);
+  dpvsGlob.views[viewInfoIndex][0].sceneEntRenderFlags = 0x8000;
+  dpvsGlob.views[viewInfoIndex][0].sceneEntRenderFlagsMask = 0x8000;
+  ((DpvsView *)((longlong)(dpvsGlob.views + viewInfoIndex) + 0))->dynEntRenderFlagsMask = 0;
+  ((DpvsView *)((longlong)(dpvsGlob.views + viewInfoIndex) + 0))->dynEntRenderFlags = 0;
+  dpvsGlob.viewProjMtx.m._0_8_ = *(undefined8 *)&(viewParms->viewProjectionMatrix).m;
+  dpvsGlob.viewProjMtx.m._8_8_ = *(undefined8 *)((longlong)&(viewParms->viewProjectionMatrix).m + 8)
+  ;
   dpvsGlob.viewProjMtx.m._16_8_ =
-       *(undefined8 *)((longlong)&(param_1->viewProjectionMatrix).m + 0x10);
+       *(undefined8 *)((longlong)&(viewParms->viewProjectionMatrix).m + 0x10);
   dpvsGlob.viewProjMtx.m._24_8_ =
-       *(undefined8 *)((longlong)&(param_1->viewProjectionMatrix).m + 0x18);
+       *(undefined8 *)((longlong)&(viewParms->viewProjectionMatrix).m + 0x18);
   dpvsGlob.viewProjMtx.m._32_8_ =
-       *(undefined8 *)((longlong)&(param_1->viewProjectionMatrix).m + 0x20);
+       *(undefined8 *)((longlong)&(viewParms->viewProjectionMatrix).m + 0x20);
   dpvsGlob.viewProjMtx.m._40_8_ =
-       *(undefined8 *)((longlong)&(param_1->viewProjectionMatrix).m + 0x28);
+       *(undefined8 *)((longlong)&(viewParms->viewProjectionMatrix).m + 0x28);
   dpvsGlob.viewProjMtx.m._48_8_ =
-       *(undefined8 *)((longlong)&(param_1->viewProjectionMatrix).m + 0x30);
+       *(undefined8 *)((longlong)&(viewParms->viewProjectionMatrix).m + 0x30);
   dpvsGlob.viewProjMtx.m._56_8_ =
-       *(undefined8 *)((longlong)&(param_1->viewProjectionMatrix).m + 0x38);
-  local_88.v[0] = -(param_1->camera).origin.v[0];
-  local_88.v[1] = -(param_1->camera).origin.v[1];
-  local_88.v[2] = -(param_1->camera).origin.v[2];
+       *(undefined8 *)((longlong)&(viewParms->viewProjectionMatrix).m + 0x38);
+  local_88.v[0] = -(viewParms->camera).origin.v[0];
+  local_88.v[1] = -(viewParms->camera).origin.v[1];
+  local_88.v[2] = -(viewParms->camera).origin.v[2];
   MatrixTransformVector44Aligned
-            (&local_88,&(param_1->viewProjectionMatrix).m,dpvsGlob.viewProjMtx.m.m + 3);
-  dpvsGlob.invViewProjMtx.m._0_8_ = *(undefined8 *)&(param_1->inverseViewProjectionMatrix).m;
+            (&local_88,&(viewParms->viewProjectionMatrix).m,dpvsGlob.viewProjMtx.m.m + 3);
+  dpvsGlob.invViewProjMtx.m._0_8_ = *(undefined8 *)&(viewParms->inverseViewProjectionMatrix).m;
   dpvsGlob.invViewProjMtx.m._8_8_ =
-       *(undefined8 *)((longlong)&(param_1->inverseViewProjectionMatrix).m + 8);
+       *(undefined8 *)((longlong)&(viewParms->inverseViewProjectionMatrix).m + 8);
   dpvsGlob.invViewProjMtx.m._16_8_ =
-       *(undefined8 *)((longlong)&(param_1->inverseViewProjectionMatrix).m + 0x10);
+       *(undefined8 *)((longlong)&(viewParms->inverseViewProjectionMatrix).m + 0x10);
   dpvsGlob.invViewProjMtx.m._24_8_ =
-       *(undefined8 *)((longlong)&(param_1->inverseViewProjectionMatrix).m + 0x18);
-  pDVar1 = dpvsGlob.views[param_2][0].frustumPlanes;
+       *(undefined8 *)((longlong)&(viewParms->inverseViewProjectionMatrix).m + 0x18);
+  pDVar1 = dpvsGlob.views[viewInfoIndex][0].frustumPlanes;
   local_b0 = 4;
   dpvsGlob.invViewProjMtx.m._32_8_ =
-       *(undefined8 *)((longlong)&(param_1->inverseViewProjectionMatrix).m + 0x20);
+       *(undefined8 *)((longlong)&(viewParms->inverseViewProjectionMatrix).m + 0x20);
   dpvsGlob.invViewProjMtx.m._40_8_ =
-       *(undefined8 *)((longlong)&(param_1->inverseViewProjectionMatrix).m + 0x28);
+       *(undefined8 *)((longlong)&(viewParms->inverseViewProjectionMatrix).m + 0x28);
   dpvsGlob.invViewProjMtx.m._48_8_ =
-       *(undefined8 *)((longlong)&(param_1->inverseViewProjectionMatrix).m + 0x30);
+       *(undefined8 *)((longlong)&(viewParms->inverseViewProjectionMatrix).m + 0x30);
   dpvsGlob.invViewProjMtx.m._56_8_ =
-       *(undefined8 *)((longlong)&(param_1->inverseViewProjectionMatrix).m + 0x38);
+       *(undefined8 *)((longlong)&(viewParms->inverseViewProjectionMatrix).m + 0x38);
   lVar2 = -(longlong)pDVar1;
-  pfVar10 = &dpvsGlob.views[param_2][0].frustumPlanes[0].coeffs._s_1.y;
+  pfVar9 = &dpvsGlob.views[viewInfoIndex][0].frustumPlanes[0].coeffs._s_1.y;
   do {
-    uVar8 = 0;
-    pvVar9 = (vec4_t_s_1 *)(pfVar10 + -1);
-    pfVar11 = (float *)((longlong)&dpvsGlob.viewProjMtx.m + 8);
+    uVar7 = 0;
+    pvVar8 = (vec4_t_s_1 *)(pfVar9 + -1);
+    pfVar10 = (float *)((longlong)&dpvsGlob.viewProjMtx.m + 8);
     do {
-      if (3 < uVar8) {
+      if (3 < uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x172,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( m ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( m )\n\t%i not in [0, %i)");
       }
-      if (3 < uVar8) {
+      if (3 < uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\shared\\codware\\core\\core_vec_types.h",0x62,
                            ASSERT_TYPE_SANITY,
                            "(unsigned)( idx ) < (unsigned)( ( sizeof( *array_counter( v ) ) + 0 ) )"
                            ,"idx doesn\'t index ARRAY_COUNT( v )\n\t%i not in [0, %i)");
       }
-      pvVar9->x = *(float *)((longlong)pfVar10 + ((longlong)&__real_c5800000 - (longlong)pDVar1)) *
-                  pfVar11[-2] +
-                  pfVar11[-1] *
-                  *(float *)((longlong)standardFrustumSidePlanes + lVar2 + (longlong)pfVar10) +
-                  *pfVar11 * *(float *)(lVar2 + 0x1443dd974 + (longlong)pfVar10) +
-                  pfVar11[1] * *(float *)(lVar2 + 0x1443dd978 + (longlong)pfVar10);
-      pvVar9 = (vec4_t_s_1 *)&pvVar9->y;
-      uVar8 = uVar8 + 1;
-      pfVar11 = pfVar11 + 4;
-    } while ((int)uVar8 < 4);
-    fVar13 = SQRT(((vec4_t_s_1 *)(pfVar10 + -1))->x * ((vec4_t_s_1 *)(pfVar10 + -1))->x +
-                  *pfVar10 * *pfVar10 + pfVar10[1] * pfVar10[1]);
-    if (fVar13 <= 0.0) {
+      pvVar8->x = *(float *)((longlong)pfVar9 + ((longlong)&__real_c5800000 - (longlong)pDVar1)) *
+                  pfVar10[-2] +
+                  pfVar10[-1] *
+                  *(float *)((longlong)standardFrustumSidePlanes + lVar2 + (longlong)pfVar9) +
+                  *pfVar10 * *(float *)(lVar2 + 0x1443dd974 + (longlong)pfVar9) +
+                  pfVar10[1] * *(float *)(lVar2 + 0x1443dd978 + (longlong)pfVar9);
+      pvVar8 = (vec4_t_s_1 *)&pvVar8->y;
+      uVar7 = uVar7 + 1;
+      pfVar10 = pfVar10 + 4;
+    } while ((int)uVar7 < 4);
+    fVar12 = SQRT(((vec4_t_s_1 *)(pfVar9 + -1))->x * ((vec4_t_s_1 *)(pfVar9 + -1))->x +
+                  *pfVar9 * *pfVar9 + pfVar9[1] * pfVar9[1]);
+    if (fVar12 <= 0.0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x181,
                          ASSERT_TYPE_ASSERT,"(length > 0)","%s");
     }
-    auVar12._0_4_ = auVar14._0_4_ / fVar13;
-    auVar12._4_12_ = auVar14._4_12_;
-    auVar12 = vshufps_avx(auVar12,auVar12,0);
-    fVar13 = *pfVar10;
-    fVar3 = pfVar10[1];
-    fVar4 = pfVar10[2];
-    ((vec4_t_s_1 *)(pfVar10 + -1))->x = auVar12._0_4_ * ((vec4_t_s_1 *)(pfVar10 + -1))->x;
-    *pfVar10 = auVar12._4_4_ * fVar13;
-    pfVar10[1] = auVar12._8_4_ * fVar3;
-    pfVar10[2] = auVar12._12_4_ * fVar4;
-    pfVar10 = pfVar10 + 4;
+    auVar11._0_4_ = auVar13._0_4_ / fVar12;
+    auVar11._4_12_ = auVar13._4_12_;
+    auVar11 = vshufps_avx(auVar11,auVar11,0);
+    fVar12 = *pfVar9;
+    fVar3 = pfVar9[1];
+    fVar4 = pfVar9[2];
+    ((vec4_t_s_1 *)(pfVar9 + -1))->x = auVar11._0_4_ * ((vec4_t_s_1 *)(pfVar9 + -1))->x;
+    *pfVar9 = auVar11._4_4_ * fVar12;
+    pfVar9[1] = auVar11._8_4_ * fVar3;
+    pfVar9[2] = auVar11._12_4_ * fVar4;
+    pfVar9 = pfVar9 + 4;
     local_b0 = local_b0 + -1;
   } while (local_b0 != 0);
-  if (*(float *)((longlong)&(param_1->projectionMatrix).m + 0x3c) != 0.0) {
+  if (*(float *)((longlong)&(viewParms->projectionMatrix).m + 0x3c) != 0.0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x125c,
                        ASSERT_TYPE_ASSERT,"(viewParms->projectionMatrix.m[3][3] == 0)","%s");
   }
-  R_SetupDpvsForPoint(param_1);
-  dpvsGlob.viewOrgViewInfoIndex = param_2;
+  R_SetupDpvsForPoint(viewParms);
+  dpvsGlob.viewOrgViewInfoIndex = viewInfoIndex;
   dpvsGlob.sideFrustumPlanes = pDVar1;
-  bVar7 = Sys_IsMainThread();
-  if (!bVar7) {
+  bVar6 = Sys_IsMainThread();
+  if (!bVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0xff,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
@@ -8087,27 +8109,28 @@ void __cdecl R_SetupWorldSurfacesDpvs(GfxViewParms *param_1,int param_2)
                        ASSERT_TYPE_ASSERT,"(dpvsGlob.nearPlane)","%s");
   }
   uVar5 = *(undefined8 *)((longlong)&(dpvsGlob.nearPlane)->coeffs + 8);
-  *(undefined8 *)&dpvsGlob.views[param_2][0].frustumPlanes[4].coeffs =
+  *(undefined8 *)&dpvsGlob.views[viewInfoIndex][0].frustumPlanes[4].coeffs =
        *(undefined8 *)&(dpvsGlob.nearPlane)->coeffs;
-  *(undefined8 *)((longlong)&dpvsGlob.views[param_2][0].frustumPlanes[4].coeffs + 8) = uVar5;
-  uVar8 = 5;
+  *(undefined8 *)((longlong)&dpvsGlob.views[viewInfoIndex][0].frustumPlanes[4].coeffs + 8) = uVar5;
+  uVar7 = 5;
   if (dpvsGlob.farPlane != (DpvsPlane *)0x0) {
     uVar5 = *(undefined8 *)((longlong)&(dpvsGlob.farPlane)->coeffs + 8);
-    *(undefined8 *)&dpvsGlob.views[param_2][0].frustumPlanes[5].coeffs =
+    *(undefined8 *)&dpvsGlob.views[viewInfoIndex][0].frustumPlanes[5].coeffs =
          *(undefined8 *)&(dpvsGlob.farPlane)->coeffs;
-    *(undefined8 *)((longlong)&dpvsGlob.views[param_2][0].frustumPlanes[5].coeffs + 8) = uVar5;
-    uVar8 = 6;
+    *(undefined8 *)((longlong)&dpvsGlob.views[viewInfoIndex][0].frustumPlanes[5].coeffs + 8) = uVar5
+    ;
+    uVar7 = 6;
   }
-  pdVar6 = DCONST_DVARBOOL_r_draw_frustum;
-  dpvsGlob.views[param_2][0].frustumPlaneCount = uVar8;
-  if (pdVar6 == (dvar_t *)0x0) {
+  dvar = DCONST_DVARBOOL_r_draw_frustum;
+  dpvsGlob.views[viewInfoIndex][0].frustumPlaneCount = uVar7;
+  if (dvar == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
-  Dvar_CheckFrontendServerThread(pdVar6);
-  if ((pdVar6->current).enabled != false) {
-    R_AddDebugFrustum(&frontEndDataOut->debugGlobals,param_1);
+  Dvar_CheckFrontendServerThread(dvar);
+  if ((dvar->current).enabled != false) {
+    R_AddDebugFrustum(&frontEndDataOut->debugGlobals,viewParms);
   }
   return;
 }
@@ -8129,7 +8152,7 @@ void __cdecl R_SetupWorldSurfacesDpvs(GfxViewParms *param_1,int param_2)
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 /* WARNING: Enum "D3D12_RESOURCE_STATES": Some values do not have unique names */
 
-void __cdecl R_SetViewFrustumPlanes(GfxViewInfo *param_1,int param_2)
+void __cdecl R_SetViewFrustumPlanes(GfxViewInfo *viewInfo,int viewInfoIndex)
 
 {
   uint *puVar1;
@@ -8137,7 +8160,7 @@ void __cdecl R_SetViewFrustumPlanes(GfxViewInfo *param_1,int param_2)
   longlong lVar3;
   longlong lVar4;
   
-  puVar1 = &dpvsGlob.views[param_2][0].frustumPlaneCount;
+  puVar1 = &dpvsGlob.views[viewInfoIndex][0].frustumPlaneCount;
   if (6 < *puVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x1274,
@@ -8145,8 +8168,8 @@ void __cdecl R_SetViewFrustumPlanes(GfxViewInfo *param_1,int param_2)
                        "(dpvsView->frustumPlaneCount <= ( sizeof( *array_counter( viewInfo->frustumPlanes ) ) + 0 ))"
                        ,"%s");
   }
-  pfVar2 = &param_1->frustumPlanes[0]._s_1.y;
-  lVar4 = ((longlong)param_2 * 0x1f74 + 0x152650a14) - (longlong)param_1;
+  pfVar2 = &viewInfo->frustumPlanes[0]._s_1.y;
+  lVar4 = ((longlong)viewInfoIndex * 0x1f74 + 0x152650a14) - (longlong)viewInfo;
   lVar3 = 6;
   do {
     ((vec4_t_s_1 *)(pfVar2 + -1))->x = *(float *)(lVar4 + -0xa24 + (longlong)pfVar2);
@@ -8156,7 +8179,7 @@ void __cdecl R_SetViewFrustumPlanes(GfxViewInfo *param_1,int param_2)
     pfVar2 = pfVar2 + 4;
     lVar3 = lVar3 + -1;
   } while (lVar3 != 0);
-  param_1->frustumPlaneCount = *puVar1;
+  viewInfo->frustumPlaneCount = *puVar1;
   return;
 }
 
@@ -8204,22 +8227,22 @@ void __cdecl R_SetViewFrustumPlanes(GfxViewInfo *param_1,int param_2)
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "WorkerCmdType": Some values do not have unique names */
 
-void __cdecl R_AddWorldSurfacesDpvs(GfxViewParms *param_1,GfxViewInfo *param_2)
+void __cdecl R_AddWorldSurfacesDpvs(GfxViewParms *viewParms,GfxViewInfo *viewInfo)
 
 {
-  uint uVar1;
-  LocalClientNum_t LVar2;
-  GfxBackEndData *pGVar3;
-  undefined1 auVar4 [16];
+  uint viewInfoIndex;
+  LocalClientNum_t LVar1;
+  GfxBackEndData *pGVar2;
+  undefined1 auVar3 [16];
+  dvar_t *pdVar4;
   dvar_t *pdVar5;
-  dvar_t *pdVar6;
+  bool bVar6;
   bool bVar7;
-  bool bVar8;
-  tmat44_t<vec4_t> *ptVar9;
+  tmat44_t<vec4_t> *src;
+  float fVar8;
+  float fVar9;
   float fVar10;
-  float fVar11;
-  float fVar12;
-  undefined1 auVar13 [64];
+  undefined1 auVar11 [64];
   undefined1 auStackY_128 [32];
   float local_e8;
   float local_e4;
@@ -8237,8 +8260,8 @@ void __cdecl R_AddWorldSurfacesDpvs(GfxViewParms *param_1,GfxViewInfo *param_2)
   ulonglong local_78;
   
   local_78 = __security_cookie ^ (ulonglong)auStackY_128;
-  bVar7 = Sys_IsMainThread();
-  if (!bVar7) {
+  bVar6 = Sys_IsMainThread();
+  if (!bVar6) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x1280,
                        ASSERT_TYPE_ASSERT,"(Sys_IsMainThread())","%s");
@@ -8248,87 +8271,87 @@ void __cdecl R_AddWorldSurfacesDpvs(GfxViewParms *param_1,GfxViewInfo *param_2)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x1281,
                        ASSERT_TYPE_ASSERT,"(rgp.world)","%s");
   }
-  if (param_1 == (GfxViewParms *)0x0) {
+  if (viewParms == (GfxViewParms *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x1282,
                        ASSERT_TYPE_ASSERT,"(viewParms)","%s");
   }
-  if (param_2 == (GfxViewInfo *)0x0) {
+  if (viewInfo == (GfxViewInfo *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x1283,
                        ASSERT_TYPE_ASSERT,"(viewInfo)","%s");
   }
-  uVar1 = param_2->viewInfoIndex;
-  rg.debugViewParms = param_1;
-  if (5 < uVar1) {
+  viewInfoIndex = viewInfo->viewInfoIndex;
+  rg.debugViewParms = viewParms;
+  if (5 < viewInfoIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x1287,
                        ASSERT_TYPE_ASSERT,"(unsigned)( viewInfoIndex ) < (unsigned)( 6 )",
                        "viewInfoIndex doesn\'t index GFX_MAX_CLIENT_VIEWINFOS\n\t%i not in [0, %i)")
     ;
   }
-  LVar2 = param_2->clientIndex;
-  if (LOCAL_CLIENT_1 < LVar2) {
+  LVar1 = viewInfo->clientIndex;
+  if (LOCAL_CLIENT_1 < LVar1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x128b,
                        ASSERT_TYPE_ASSERT,"(unsigned)( clientIndex ) < (unsigned)( 2 )",
                        "clientIndex doesn\'t index STATIC_MAX_LOCAL_CLIENTS\n\t%i not in [0, %i)");
   }
-  ptVar9 = &(param_1->viewProjectionMatrix).m;
-  bVar7 = true;
-  bVar8 = CL_IsRenderingSplitScreen();
-  pdVar5 = DCONST_DVARFLT_r_splitscreenAUOUForceUpdateOffsetThreshold;
-  if (!bVar8) {
+  src = &(viewParms->viewProjectionMatrix).m;
+  bVar6 = true;
+  bVar7 = CL_IsRenderingSplitScreen();
+  pdVar4 = DCONST_DVARFLT_r_splitscreenAUOUForceUpdateOffsetThreshold;
+  if (!bVar7) {
     rg.splitscreenAUOUValid[0] = false;
     rg.splitscreenAUOUValid[1] = false;
     goto LAB_1422387b2;
   }
-  if ((uVar1 == 1) && (LVar2 == LOCAL_CLIENT_0)) {
+  if ((viewInfoIndex == 1) && (LVar1 == LOCAL_CLIENT_0)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x1297,
                        ASSERT_TYPE_ASSERT,"(!( viewInfoIndex == 1 && clientIndex == 0 ))","%s");
   }
-  fVar10 = (param_2->sceneDef).viewOffsetPrev.v[0] - (param_2->sceneDef).viewOffset.v[0];
-  fVar11 = (param_2->sceneDef).viewOffsetPrev.v[1] - (param_2->sceneDef).viewOffset.v[1];
-  fVar12 = (param_2->sceneDef).viewOffsetPrev.v[2] - (param_2->sceneDef).viewOffset.v[2];
-  fVar10 = fVar10 * fVar10 + fVar11 * fVar11 + fVar12 * fVar12;
-  auVar4 = vminss_avx(ZEXT416((uint)(*(float *)((longlong)&param_2->field0_0x0 + 0x14) *
-                                     *(float *)((longlong)&param_2->field0_0x0 + 0x194) +
-                                     *(float *)((longlong)&param_2->field0_0x0 + 0x10) *
-                                     *(float *)((longlong)&param_2->field0_0x0 + 400) +
-                                    *(float *)((longlong)&param_2->field0_0x0 + 0x18) *
-                                    *(float *)((longlong)&param_2->field0_0x0 + 0x198))),
-                      ZEXT416((uint)(*(float *)((longlong)&param_2->field0_0x0 + 0x184) *
-                                     *(float *)((longlong)&param_2->field0_0x0 + 4) +
-                                     *(float *)&param_2->field0_0x0 *
-                                     *(float *)((longlong)&param_2->field0_0x0 + 0x180) +
-                                    *(float *)((longlong)&param_2->field0_0x0 + 0x188) *
-                                    *(float *)((longlong)&param_2->field0_0x0 + 8))));
-  auVar4 = vminss_avx(auVar4,ZEXT416((uint)(*(float *)((longlong)&param_2->field0_0x0 + 0x24) *
-                                            *(float *)((longlong)&param_2->field0_0x0 + 0x1a4) +
-                                            *(float *)((longlong)&param_2->field0_0x0 + 0x20) *
-                                            *(float *)((longlong)&param_2->field0_0x0 + 0x1a0) +
-                                           *(float *)((longlong)&param_2->field0_0x0 + 0x28) *
-                                           *(float *)((longlong)&param_2->field0_0x0 + 0x1a8))));
-  auVar13 = ZEXT1664(auVar4);
+  fVar8 = (viewInfo->sceneDef).viewOffsetPrev.v[0] - (viewInfo->sceneDef).viewOffset.v[0];
+  fVar9 = (viewInfo->sceneDef).viewOffsetPrev.v[1] - (viewInfo->sceneDef).viewOffset.v[1];
+  fVar10 = (viewInfo->sceneDef).viewOffsetPrev.v[2] - (viewInfo->sceneDef).viewOffset.v[2];
+  fVar8 = fVar8 * fVar8 + fVar9 * fVar9 + fVar10 * fVar10;
+  auVar3 = vminss_avx(ZEXT416((uint)(*(float *)((longlong)&viewInfo->field0_0x0 + 0x14) *
+                                     *(float *)((longlong)&viewInfo->field0_0x0 + 0x194) +
+                                     *(float *)((longlong)&viewInfo->field0_0x0 + 0x10) *
+                                     *(float *)((longlong)&viewInfo->field0_0x0 + 400) +
+                                    *(float *)((longlong)&viewInfo->field0_0x0 + 0x18) *
+                                    *(float *)((longlong)&viewInfo->field0_0x0 + 0x198))),
+                      ZEXT416((uint)(*(float *)((longlong)&viewInfo->field0_0x0 + 0x184) *
+                                     *(float *)((longlong)&viewInfo->field0_0x0 + 4) +
+                                     *(float *)&viewInfo->field0_0x0 *
+                                     *(float *)((longlong)&viewInfo->field0_0x0 + 0x180) +
+                                    *(float *)((longlong)&viewInfo->field0_0x0 + 0x188) *
+                                    *(float *)((longlong)&viewInfo->field0_0x0 + 8))));
+  auVar3 = vminss_avx(auVar3,ZEXT416((uint)(*(float *)((longlong)&viewInfo->field0_0x0 + 0x24) *
+                                            *(float *)((longlong)&viewInfo->field0_0x0 + 0x1a4) +
+                                            *(float *)((longlong)&viewInfo->field0_0x0 + 0x20) *
+                                            *(float *)((longlong)&viewInfo->field0_0x0 + 0x1a0) +
+                                           *(float *)((longlong)&viewInfo->field0_0x0 + 0x28) *
+                                           *(float *)((longlong)&viewInfo->field0_0x0 + 0x1a8))));
+  auVar11 = ZEXT1664(auVar3);
   if (DCONST_DVARFLT_r_splitscreenAUOUForceUpdateOffsetThreshold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_r_splitscreenAUOUForceUpdateOffsetThreshold);
-  pdVar6 = DCONST_DVARFLT_r_splitscreenAUOUForceUpdateOffsetThreshold;
-  fVar11 = (pdVar5->current).value;
+  pdVar5 = DCONST_DVARFLT_r_splitscreenAUOUForceUpdateOffsetThreshold;
+  fVar9 = (pdVar4->current).value;
   if (DCONST_DVARFLT_r_splitscreenAUOUForceUpdateOffsetThreshold == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_r_splitscreenAUOUForceUpdateOffsetThreshold);
-  pdVar5 = DCONST_DVARFLT_r_splitscreenAUOUForceUpdateDotThreshold;
-  if (fVar11 * (pdVar6->current).value < fVar10) {
+  pdVar4 = DCONST_DVARFLT_r_splitscreenAUOUForceUpdateDotThreshold;
+  if (fVar9 * (pdVar5->current).value < fVar8) {
 LAB_142238376:
-    bVar7 = true;
+    bVar6 = true;
   }
   else {
     if (DCONST_DVARFLT_r_splitscreenAUOUForceUpdateDotThreshold == (dvar_t *)0x0) {
@@ -8337,83 +8360,75 @@ LAB_142238376:
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_r_splitscreenAUOUForceUpdateDotThreshold);
-    if (auVar13._0_4_ < (pdVar5->current).value) goto LAB_142238376;
-    bVar7 = false;
+    if (auVar11._0_4_ < (pdVar4->current).value) goto LAB_142238376;
+    bVar6 = false;
   }
-  pdVar5 = DCONST_DVARFLT_r_splitscreenAUOUScaleXDotThresholdMin;
+  pdVar4 = DCONST_DVARFLT_r_splitscreenAUOUScaleXDotThresholdMin;
   if (DCONST_DVARFLT_r_splitscreenAUOUScaleXDotThresholdMin == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_r_splitscreenAUOUScaleXDotThresholdMin);
-  pdVar6 = DCONST_DVARFLT_r_splitscreenAUOUScaleXDotThresholdMax;
-  fVar10 = (pdVar5->current).value;
+  pdVar5 = DCONST_DVARFLT_r_splitscreenAUOUScaleXDotThresholdMax;
+  fVar8 = (pdVar4->current).value;
   if (DCONST_DVARFLT_r_splitscreenAUOUScaleXDotThresholdMax == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_r_splitscreenAUOUScaleXDotThresholdMax);
-  pdVar5 = DCONST_DVARFLT_r_splitscreenAUOUScaleXDotThresholdMin;
-  fVar10 = fVar10 - (pdVar6->current).value;
+  pdVar4 = DCONST_DVARFLT_r_splitscreenAUOUScaleXDotThresholdMin;
+  fVar8 = fVar8 - (pdVar5->current).value;
   if (DCONST_DVARFLT_r_splitscreenAUOUScaleXDotThresholdMin == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_r_splitscreenAUOUScaleXDotThresholdMin);
-  fVar11 = 1.0;
-  fVar10 = I_fclamp(((1.0 - auVar13._0_4_) - (1.0 - (pdVar5->current).value)) / fVar10,0.0,1.0);
-  pdVar5 = DCONST_DVARFLT_r_splitscreenAUOUScaleXMax;
+  fVar9 = 1.0;
+  fVar8 = I_fclamp(((1.0 - auVar11._0_4_) - (1.0 - (pdVar4->current).value)) / fVar8,0.0,1.0);
+  pdVar4 = DCONST_DVARFLT_r_splitscreenAUOUScaleXMax;
   if (DCONST_DVARFLT_r_splitscreenAUOUScaleXMax == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_r_splitscreenAUOUScaleXMax);
-  pdVar6 = DCONST_DVARFLT_r_splitscreenAUOUScaleXMin;
-  fVar12 = (pdVar5->current).value;
+  pdVar5 = DCONST_DVARFLT_r_splitscreenAUOUScaleXMin;
+  fVar10 = (pdVar4->current).value;
   if (DCONST_DVARFLT_r_splitscreenAUOUScaleXMin == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARFLT_r_splitscreenAUOUScaleXMin);
-  fVar10 = (fVar11 - fVar10) * (pdVar6->current).value + fVar10 * fVar12;
-  if (((param_2->teleported != false) || (bVar7)) || (rg.splitscreenAUOUValid[(int)uVar1] == false))
-  {
+  fVar8 = (fVar9 - fVar8) * (pdVar5->current).value + fVar8 * fVar10;
+  if (((viewInfo->teleported != false) || (bVar6)) ||
+     (rg.splitscreenAUOUValid[(int)viewInfoIndex] == false)) {
 LAB_1422385d0:
-    bVar7 = true;
+    bVar6 = true;
   }
   else {
-    bVar8 = Dvar_GetBool_Internal_DebugName
+    bVar7 = Dvar_GetBool_Internal_DebugName
                       (DCONST_DVARBOOL_r_splitscreenAUOUDisabled,"r_splitscreenAUOUDisabled");
-    bVar7 = false;
-    if (bVar8) goto LAB_1422385d0;
+    bVar6 = false;
+    if (bVar7) goto LAB_1422385d0;
   }
-  rg.splitscreenAUOUValid[(int)uVar1] = true;
-  pdVar5 = DCONST_DVARBOOL_r_splitscreenAUOUDisabled;
+  rg.splitscreenAUOUValid[(int)viewInfoIndex] = true;
+  pdVar4 = DCONST_DVARBOOL_r_splitscreenAUOUDisabled;
   if (DCONST_DVARBOOL_r_splitscreenAUOUDisabled == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2b4,
                        ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
   }
   Dvar_CheckFrontendServerThread(DCONST_DVARBOOL_r_splitscreenAUOUDisabled);
-  if ((pdVar5->current).enabled == false) {
-    MatrixCopy44(ptVar9,&local_b8);
-    pdVar5 = DCONST_DVARFLT_r_splitscreenAUOUScaleY;
-    local_b8._0_4_ = fVar10 * (float)local_b8._0_4_;
-    local_b8._16_4_ = fVar10 * (float)local_b8._16_4_;
-    local_b8._32_4_ = fVar10 * (float)local_b8._32_4_;
-    if (DCONST_DVARFLT_r_splitscreenAUOUScaleY == (dvar_t *)0x0) {
-                    /* WARNING: Subroutine does not return */
-      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
-                         ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
-    }
-    Dvar_CheckFrontendServerThread(DCONST_DVARFLT_r_splitscreenAUOUScaleY);
-    pdVar6 = DCONST_DVARFLT_r_splitscreenAUOUScaleY;
-    local_b8._4_4_ = (float)local_b8._4_4_ * (pdVar5->current).value;
+  if ((pdVar4->current).enabled == false) {
+    MatrixCopy44(src,&local_b8);
+    pdVar4 = DCONST_DVARFLT_r_splitscreenAUOUScaleY;
+    local_b8._0_4_ = fVar8 * (float)local_b8._0_4_;
+    local_b8._16_4_ = fVar8 * (float)local_b8._16_4_;
+    local_b8._32_4_ = fVar8 * (float)local_b8._32_4_;
     if (DCONST_DVARFLT_r_splitscreenAUOUScaleY == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
@@ -8421,25 +8436,34 @@ LAB_1422385d0:
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_r_splitscreenAUOUScaleY);
     pdVar5 = DCONST_DVARFLT_r_splitscreenAUOUScaleY;
-    local_b8._20_4_ = (float)local_b8._20_4_ * (pdVar6->current).value;
+    local_b8._4_4_ = (float)local_b8._4_4_ * (pdVar4->current).value;
     if (DCONST_DVARFLT_r_splitscreenAUOUScaleY == (dvar_t *)0x0) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
                          ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
     }
     Dvar_CheckFrontendServerThread(DCONST_DVARFLT_r_splitscreenAUOUScaleY);
-    local_b8._36_4_ = (float)local_b8._36_4_ * (pdVar5->current).value;
-    ptVar9 = &local_b8;
+    pdVar4 = DCONST_DVARFLT_r_splitscreenAUOUScaleY;
+    local_b8._20_4_ = (float)local_b8._20_4_ * (pdVar5->current).value;
+    if (DCONST_DVARFLT_r_splitscreenAUOUScaleY == (dvar_t *)0x0) {
+                    /* WARNING: Subroutine does not return */
+      CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\dvar.h",0x2d0,
+                         ASSERT_TYPE_ASSERT,"(dvar)","%s\n\tDvar %s accessed after deregistration");
+    }
+    Dvar_CheckFrontendServerThread(DCONST_DVARFLT_r_splitscreenAUOUScaleY);
+    local_b8._36_4_ = (float)local_b8._36_4_ * (pdVar4->current).value;
+    src = &local_b8;
   }
 LAB_1422387b2:
-  pGVar3 = (param_2->input).data;
+  pGVar2 = (viewInfo->input).data;
   R_Umbra_QueryStaticCamera
-            (param_1,(GfxMatrix *)&ptVar9->_s_1,(param_2->displayViewport).width,
-             (param_2->displayViewport).height,pGVar3->smpFrame,pGVar3->frameCount,uVar1,bVar7);
-  local_e8 = (param_1->camera).origin.v[0];
-  local_e4 = (param_1->camera).origin.v[1];
-  local_e0 = (param_1->camera).origin.v[2];
-  local_dc = uVar1;
+            (viewParms,(GfxMatrix *)&src->_s_1,(viewInfo->displayViewport).width,
+             (viewInfo->displayViewport).height,pGVar2->smpFrame,pGVar2->frameCount,viewInfoIndex,
+             bVar6);
+  local_e8 = (viewParms->camera).origin.v[0];
+  local_e4 = (viewParms->camera).origin.v[1];
+  local_e0 = (viewParms->camera).origin.v[2];
+  local_dc = viewInfoIndex;
   if ((r_umbraDynamicDpvsSMP->current).enabled == false) {
     FX_AddGlassSurfacesInUmbraFrustumCmd(&local_e8);
   }
@@ -8450,10 +8474,10 @@ LAB_1422387b2:
   local_c0 = 0;
   local_cc = 0x30;
   local_bc = 0xf;
-  local_d8 = LVar2;
-  local_d4 = uVar1;
-  local_c8 = LVar2;
-  local_c4 = uVar1;
+  local_d8 = LVar1;
+  local_d4 = viewInfoIndex;
+  local_c8 = LVar1;
+  local_c4 = viewInfoIndex;
   if ((r_umbraDynamicDpvsSMP->current).enabled == false) {
     R_Umbra_CullSceneEnts(&local_d8);
     R_Umbra_CullSceneEnts(&local_c8);
@@ -8486,17 +8510,17 @@ LAB_1422387b2:
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_ClearDpvsCellVisibility(int param_1)
+void __cdecl R_ClearDpvsCellVisibility(int viewInfoIndex)
 
 {
-  if (5 < (uint)param_1) {
+  if (5 < (uint)viewInfoIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x12ec,
                        ASSERT_TYPE_ASSERT,"(unsigned)( viewInfoIndex ) < (unsigned)( 6 )",
                        "viewInfoIndex doesn\'t index GFX_MAX_CLIENT_VIEWINFOS\n\t%i not in [0, %i)")
     ;
   }
-  memset(dpvsGlob.cellVisibleBits + param_1,0,
+  memset(dpvsGlob.cellVisibleBits + viewInfoIndex,0,
          (ulonglong)(((rgp.world)->dpvsPlanes).cellCount + 0x1f >> 5) << 2);
   return;
 }
@@ -8531,7 +8555,7 @@ void __cdecl R_ClearDpvsCellVisibility(int param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_SetupSunShadowSurfacesDpvs(GfxViewInfo *param_1,GfxSunShadow *param_2)
+void __cdecl R_SetupSunShadowSurfacesDpvs(GfxViewInfo *viewInfo,GfxSunShadow *sunShadow)
 
 {
   uint *puVar1;
@@ -8551,12 +8575,12 @@ void __cdecl R_SetupSunShadowSurfacesDpvs(GfxViewInfo *param_1,GfxSunShadow *par
   uint uVar15;
   longlong lVar16;
   uint uVar17;
-  GfxSunShadow *pGVar18;
-  uint uVar20;
-  DpvsView *pDVar21;
-  DpvsPlane *pDVar22;
+  GfxSunShadow *sunShadow_00;
+  uint partitionIndex;
+  DpvsView *pDVar19;
+  DpvsPlane *pDVar20;
   longlong local_res18;
-  ulonglong uVar19;
+  ulonglong uVar18;
   
   bVar12 = Sys_IsMainThread();
   if (!bVar12) {
@@ -8569,68 +8593,69 @@ void __cdecl R_SetupSunShadowSurfacesDpvs(GfxViewInfo *param_1,GfxSunShadow *par
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x12f4,
                        ASSERT_TYPE_ASSERT,"(rgp.world)","%s");
   }
-  uVar20 = 0;
-  pDVar22 = param_2->partition[0].frustumSidePlanes;
+  partitionIndex = 0;
+  pDVar20 = sunShadow->partition[0].frustumSidePlanes;
   local_res18 = 1;
   do {
-    lVar13 = (longlong)param_1->viewInfoIndex;
-    pDVar21 = dpvsGlob.views[lVar13] + local_res18;
-    pDVar21->sceneEntRenderFlagsMask = 0x28;
+    lVar13 = (longlong)viewInfo->viewInfoIndex;
+    pDVar19 = dpvsGlob.views[lVar13] + local_res18;
+    pDVar19->sceneEntRenderFlagsMask = 0x28;
     dpvsGlob.views[lVar13][local_res18].sceneEntRenderFlags = 0x28;
     dpvsGlob.views[lVar13][local_res18].dynEntRenderFlagsMask = 8;
     dpvsGlob.views[lVar13][local_res18].dynEntRenderFlags = 8;
     dpvsGlob.views[lVar13][local_res18].frustumPlaneCount = 0;
-    memcpy(dpvsGlob.views[lVar13][local_res18].frustumPlanes,param_2->cameraPlanes,
-           (ulonglong)param_2->cameraPlaneCount << 4);
+    memcpy(dpvsGlob.views[lVar13][local_res18].frustumPlanes,sunShadow->cameraPlanes,
+           (ulonglong)sunShadow->cameraPlaneCount << 4);
     puVar1 = &dpvsGlob.views[lVar13][local_res18].frustumPlaneCount;
-    *puVar1 = *puVar1 + param_2->cameraPlaneCount;
+    *puVar1 = *puVar1 + sunShadow->cameraPlaneCount;
     uVar14 = (ulonglong)dpvsGlob.views[lVar13][local_res18].frustumPlaneCount;
-    uVar8 = *(undefined8 *)((longlong)&pDVar22->coeffs + 8);
-    uVar9 = *(undefined8 *)&pDVar22[1].coeffs;
-    uVar10 = *(undefined8 *)((longlong)&pDVar22[1].coeffs + 8);
-    pDVar2 = pDVar21->frustumPlanes + uVar14;
-    *(undefined8 *)&pDVar2->coeffs = *(undefined8 *)&pDVar22->coeffs;
+    uVar8 = *(undefined8 *)((longlong)&pDVar20->coeffs + 8);
+    uVar9 = *(undefined8 *)&pDVar20[1].coeffs;
+    uVar10 = *(undefined8 *)((longlong)&pDVar20[1].coeffs + 8);
+    pDVar2 = pDVar19->frustumPlanes + uVar14;
+    *(undefined8 *)&pDVar2->coeffs = *(undefined8 *)&pDVar20->coeffs;
     *(undefined8 *)((longlong)&pDVar2->coeffs + 8) = uVar8;
     *(undefined8 *)&pDVar2[1].coeffs = uVar9;
     *(undefined8 *)((longlong)&pDVar2[1].coeffs + 8) = uVar10;
-    uVar8 = *(undefined8 *)((longlong)&pDVar22[2].coeffs + 8);
-    uVar9 = *(undefined8 *)&pDVar22[3].coeffs;
-    uVar10 = *(undefined8 *)((longlong)&pDVar22[3].coeffs + 8);
+    uVar8 = *(undefined8 *)((longlong)&pDVar20[2].coeffs + 8);
+    uVar9 = *(undefined8 *)&pDVar20[3].coeffs;
+    uVar10 = *(undefined8 *)((longlong)&pDVar20[3].coeffs + 8);
     puVar3 = (undefined8 *)
              (lVar13 * 0x1f74 + local_res18 * 0xf4 + 0x152650a34 + (uVar14 + 1) * 0x10);
-    *puVar3 = *(undefined8 *)&pDVar22[2].coeffs;
+    *puVar3 = *(undefined8 *)&pDVar20[2].coeffs;
     puVar3[1] = uVar8;
     puVar3[2] = uVar9;
     puVar3[3] = uVar10;
     puVar1 = &dpvsGlob.views[lVar13][local_res18].frustumPlaneCount;
     *puVar1 = *puVar1 + 4;
     pGVar11 = frontEndDataOut;
-    if ((param_2->firstCachedSunShadowPartition <= uVar20) &&
-       (uVar20 <= param_2->lastCachedSunShadowPartition)) {
-      pGVar18 = &frontEndDataOut->sunShadow;
-      if (pGVar18 == (GfxSunShadow *)0x0) {
+    if ((sunShadow->firstCachedSunShadowPartition <= partitionIndex) &&
+       (partitionIndex <= sunShadow->lastCachedSunShadowPartition)) {
+      sunShadow_00 = &frontEndDataOut->sunShadow;
+      if (sunShadow_00 == (GfxSunShadow *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.h",0x17f,
                            ASSERT_TYPE_ASSERT,"(sunShadow)","%s");
       }
-      bVar12 = R_IsCachedSunShadowPartition(pGVar18,uVar20);
+      bVar12 = R_IsCachedSunShadowPartition(sunShadow_00,partitionIndex);
       if (!bVar12) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.h",0x180,
                            ASSERT_TYPE_ASSERT,
                            "(R_IsCachedSunShadowPartition( sunShadow, partitionIndex ))","%s");
       }
-      uVar15 = uVar20 - (pGVar11->sunShadow).firstCachedSunShadowPartition;
-      uVar19 = 0;
-      uVar14 = uVar19;
-      if (pGVar18->partitionCache[uVar15].gfxCachedSunShadowOverlapCount != 0) {
+      uVar15 = partitionIndex - (pGVar11->sunShadow).firstCachedSunShadowPartition;
+      uVar18 = 0;
+      uVar14 = uVar18;
+      if (sunShadow_00->partitionCache[uVar15].gfxCachedSunShadowOverlapCount != 0) {
         do {
           uVar17 = (int)uVar14 + 1;
-          uVar19 = (ulonglong)uVar17;
-          iVar4 = param_1->viewInfoIndex;
-          GVar5 = pGVar18->partitionCache[uVar15].gfxCachedSunShadowOverlap[uVar14].sceneViewType;
+          uVar18 = (ulonglong)uVar17;
+          iVar4 = viewInfo->viewInfoIndex;
+          GVar5 = sunShadow_00->partitionCache[uVar15].gfxCachedSunShadowOverlap[uVar14].
+                  sceneViewType;
           dpvsGlob.views[iVar4][(int)GVar5].sceneEntRenderFlagsMask =
-               pDVar21->sceneEntRenderFlagsMask;
+               pDVar19->sceneEntRenderFlagsMask;
           dpvsGlob.views[iVar4][(int)GVar5].sceneEntRenderFlags =
                dpvsGlob.views[lVar13][local_res18].sceneEntRenderFlags;
           dpvsGlob.views[iVar4][(int)GVar5].dynEntRenderFlagsMask =
@@ -8638,7 +8663,8 @@ void __cdecl R_SetupSunShadowSurfacesDpvs(GfxViewInfo *param_1,GfxSunShadow *par
           uVar6 = dpvsGlob.views[lVar13][local_res18].dynEntRenderFlags;
           dpvsGlob.views[iVar4][(int)GVar5].frustumPlaneCount = 0;
           dpvsGlob.views[iVar4][(int)GVar5].dynEntRenderFlags = uVar6;
-          pGVar7 = pGVar18->partitionCache[uVar15].gfxCachedSunShadowOverlap[uVar14].staticEntry;
+          pGVar7 = sunShadow_00->partitionCache[uVar15].gfxCachedSunShadowOverlap[uVar14].
+                   staticEntry;
           uVar8 = *(undefined8 *)((longlong)&pGVar7->planes[0].coeffs + 8);
           uVar9 = *(undefined8 *)&pGVar7->planes[1].coeffs;
           uVar10 = *(undefined8 *)((longlong)&pGVar7->planes[1].coeffs + 8);
@@ -8660,23 +8686,24 @@ void __cdecl R_SetupSunShadowSurfacesDpvs(GfxViewInfo *param_1,GfxSunShadow *par
           *(undefined8 *)((longlong)&dpvsGlob.views[iVar4][(int)GVar5].frustumPlanes[3].coeffs + 8)
                = uVar10;
           dpvsGlob.views[iVar4][(int)GVar5].frustumPlaneCount = 4;
-          uVar14 = uVar19;
-        } while (uVar17 < pGVar18->partitionCache[uVar15].gfxCachedSunShadowOverlapCount);
+          uVar14 = uVar18;
+        } while (uVar17 < sunShadow_00->partitionCache[uVar15].gfxCachedSunShadowOverlapCount);
         if (9 < uVar17) goto LAB_142242b9f;
       }
       do {
-        lVar13 = (longlong)param_1->viewInfoIndex * 0x1f74 + 0x152650a14;
-        bVar12 = R_IsCachedSunShadowPartition(param_2,uVar20);
+        lVar13 = (longlong)viewInfo->viewInfoIndex * 0x1f74 + 0x152650a14;
+        bVar12 = R_IsCachedSunShadowPartition(sunShadow,partitionIndex);
         if (!bVar12) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_sunshadow.h",0x171,
                              ASSERT_TYPE_ASSERT,
                              "(R_IsCachedSunShadowPartition( sunShadow, partitionIndex ))","%s");
         }
-        iVar4 = (int)uVar19;
+        iVar4 = (int)uVar18;
         uVar15 = iVar4 + 1;
-        uVar19 = (ulonglong)uVar15;
-        lVar16 = (ulonglong)(iVar4 + 0xc + (uVar20 - param_2->firstCachedSunShadowPartition) * 10) *
+        uVar18 = (ulonglong)uVar15;
+        lVar16 = (ulonglong)
+                 (iVar4 + 0xc + (partitionIndex - sunShadow->firstCachedSunShadowPartition) * 10) *
                  0xf4;
         *(undefined8 *)(lVar16 + lVar13) = 0;
         *(undefined8 *)(lVar16 + 8 + lVar13) = 0;
@@ -8685,9 +8712,9 @@ void __cdecl R_SetupSunShadowSurfacesDpvs(GfxViewInfo *param_1,GfxSunShadow *par
     }
 LAB_142242b9f:
     local_res18 = local_res18 + 1;
-    pDVar22 = pDVar22 + 0x22;
-    uVar20 = uVar20 + 1;
-    if (3 < uVar20) {
+    pDVar20 = pDVar20 + 0x22;
+    partitionIndex = partitionIndex + 1;
+    if (3 < partitionIndex) {
       return;
     }
   } while( true );
@@ -8726,7 +8753,7 @@ float __cdecl R_GetDpvsCullDist(void)
 // 142242390  R_SetCullDist  (gfx_d3d/r_dpvs.cpp:4927)
 // global dpvsGlob 152648a10 HighGlobal float (4)
 
-void __cdecl R_SetCullDist(float param_1)
+void __cdecl R_SetCullDist(float dist)
 
 {
   undefined1 in_register_00001204 [60];
@@ -8734,7 +8761,7 @@ void __cdecl R_SetCullDist(float param_1)
   undefined1 auVar2 [16];
   
   auVar1._4_60_ = in_register_00001204;
-  auVar1._0_4_ = param_1;
+  auVar1._0_4_ = dist;
   auVar2._0_12_ = ZEXT812(0);
   auVar2._12_4_ = 0;
   auVar2 = vmaxss_avx(auVar1._0_16_,auVar2);
@@ -8745,24 +8772,24 @@ void __cdecl R_SetCullDist(float param_1)
 
 // 142241C30  R_IsCellVisible  (gfx_d3d/r_dpvs.cpp:4936)
 
-int __cdecl R_IsCellVisible(int param_1,int param_2)
+int __cdecl R_IsCellVisible(int cellIndex,int viewInfoIndex)
 
 {
-  if (0x3ff < (uint)param_1) {
+  if (0x3ff < (uint)cellIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x1349,
                        ASSERT_TYPE_ASSERT,"(unsigned)( cellIndex ) < (unsigned)( (1024) )",
                        "cellIndex doesn\'t index MAX_MAP_CELLS\n\t%i not in [0, %i)");
   }
-  if (5 < (uint)param_2) {
+  if (5 < (uint)viewInfoIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x134a,
                        ASSERT_TYPE_ASSERT,"(unsigned)( viewInfoIndex ) < (unsigned)( 6 )",
                        "viewInfoIndex doesn\'t index GFX_MAX_CLIENT_VIEWINFOS\n\t%i not in [0, %i)")
     ;
   }
-  return (int)((dpvsGlob.cellVisibleBits[param_2][(longlong)param_1 >> 5] &
-               0x80000000U >> ((byte)param_1 & 0x1f)) != 0);
+  return (int)((dpvsGlob.cellVisibleBits[viewInfoIndex][(longlong)cellIndex >> 5] &
+               0x80000000U >> ((byte)cellIndex & 0x1f)) != 0);
 }
 
 
@@ -8787,16 +8814,16 @@ int __cdecl R_IsCellVisible(int param_1,int param_2)
 /* WARNING: Enum "ObjectiveFlags": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-bool __cdecl R_IsEntInScene(uint param_1)
+bool __cdecl R_IsEntInScene(uint entnum)
 
 {
-  if (gfxCfg.entCount <= param_1) {
+  if (gfxCfg.entCount <= entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x1352,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entnum ) < (unsigned)( gfxCfg.entCount )",
                        "entnum doesn\'t index gfxCfg.entCount\n\t%i not in [0, %i)");
   }
-  return scene.dpvs.sceneDObjIndex[param_1] != 0xffff;
+  return scene.dpvs.sceneDObjIndex[entnum] != 0xffff;
 }
 
 
@@ -8844,7 +8871,7 @@ bool __cdecl R_IsEntInScene(uint param_1)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl R_SetAllVisDataForScene(uint param_1)
+void __cdecl R_SetAllVisDataForScene(uint sceneViewType)
 
 {
   uint *puVar1;
@@ -8852,34 +8879,34 @@ void __cdecl R_SetAllVisDataForScene(uint param_1)
   uint uVar3;
   uint uVar4;
   
-  if (0x20 < param_1) {
+  if (0x20 < sceneViewType) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\gfx_d3d\\r_dpvs.cpp",0x1359,
                        ASSERT_TYPE_ASSERT,
                        "(unsigned)( sceneViewType ) < (unsigned)( SCENE_VIEW_COUNT )",
                        "sceneViewType doesn\'t index SCENE_VIEW_COUNT\n\t%i not in [0, %i)");
   }
-  puVar1 = ((rgp.world)->dpvs).surfaceVisData[param_1];
+  puVar1 = ((rgp.world)->dpvs).surfaceVisData[sceneViewType];
   uVar3 = ((rgp.world)->dpvs).surfaceVisDataCount;
   uVar4 = ((rgp.world)->dpvs).smodelVisDataCount;
   if (puVar1 != (uint *)0x0) {
     memset(puVar1,0xff,(ulonglong)uVar3 << 2);
     uVar2 = (rgp.world)->models->surfaceCount & 0x1f;
     if (uVar2 != 0) {
-      puVar1 = ((rgp.world)->dpvs).surfaceVisData[param_1] + (uVar3 - 1);
+      puVar1 = ((rgp.world)->dpvs).surfaceVisData[sceneViewType] + (uVar3 - 1);
       *puVar1 = *puVar1 & ~(0xffffffffU >> (sbyte)uVar2);
     }
   }
-  puVar1 = ((rgp.world)->dpvs).smodelVisData[param_1];
+  puVar1 = ((rgp.world)->dpvs).smodelVisData[sceneViewType];
   if (puVar1 != (uint *)0x0) {
     memset(puVar1,0xff,(ulonglong)uVar4 << 2);
     uVar3 = ((rgp.world)->smodels).collectionCount & 0x1f;
     if (uVar3 != 0) {
-      puVar1 = ((rgp.world)->dpvs).smodelVisData[param_1] + (uVar4 - 1);
+      puVar1 = ((rgp.world)->dpvs).smodelVisData[sceneViewType] + (uVar4 - 1);
       *puVar1 = *puVar1 & ~(0xffffffffU >> (sbyte)uVar3);
     }
   }
-  if (param_1 == 0) {
+  if (sceneViewType == 0) {
     puVar1 = ((rgp.world)->dpvs).primaryLightVisData;
     if (puVar1 != (uint *)0x0) {
       uVar3 = g_worldDpvs->primaryLightVisDataCount;

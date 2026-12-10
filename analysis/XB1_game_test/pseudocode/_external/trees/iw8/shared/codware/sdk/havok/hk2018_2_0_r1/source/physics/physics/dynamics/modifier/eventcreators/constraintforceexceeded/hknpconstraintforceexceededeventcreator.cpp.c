@@ -15,8 +15,8 @@ hknpConstraintForceExceededEventCreator::getEnabledFunctions
 
 void __thiscall
 hknpConstraintForceExceededEventCreator::postConstraintExport
-          (hknpConstraintForceExceededEventCreator *this,hknpSimulationThreadContext *param_1,
-          ConstraintSolverCallbackInput *param_2,hkpSolverResults *param_3)
+          (hknpConstraintForceExceededEventCreator *this,hknpSimulationThreadContext *tl,
+          ConstraintSolverCallbackInput *input,hkpSolverResults *solverResults)
 
 {
   byte bVar1;
@@ -45,13 +45,13 @@ hknpConstraintForceExceededEventCreator::postConstraintExport
   ulonglong uVar11;
   
   fVar13 = 0.0;
-  lVar5 = (longlong)(int)(param_2->m_constraintId).m_value;
-  lVar2 = *(longlong *)(*(longlong *)&param_1->m_world->field_0x4a8 + 8);
+  lVar5 = (longlong)(int)(input->m_constraintId).m_value;
+  lVar2 = *(longlong *)(*(longlong *)&tl->m_world->field_0x4a8 + 8);
   uVar8 = 0;
   bVar1 = *(byte *)(lVar2 + 0x34 + lVar5 * 0x48);
   uVar10 = 0;
   if (7 < bVar1) {
-    phVar6 = param_3 + 2;
+    phVar6 = solverResults + 2;
     fVar13 = 0.0;
     fVar14 = 0.0;
     fVar15 = 0.0;
@@ -102,7 +102,7 @@ hknpConstraintForceExceededEventCreator::postConstraintExport
       lVar4 = lVar9 + 2;
       lVar7 = (((ulonglong)bVar1 - lVar9) - 4 >> 2) + 1;
       lVar9 = lVar9 + lVar7 * 4;
-      phVar6 = param_3 + lVar4;
+      phVar6 = solverResults + lVar4;
       do {
         fVar13 = fVar13 + phVar6[-2].m_impulseApplied * phVar6[-2].m_impulseApplied +
                  phVar6[-1].m_impulseApplied * phVar6[-1].m_impulseApplied +
@@ -113,7 +113,8 @@ hknpConstraintForceExceededEventCreator::postConstraintExport
       } while (lVar7 != 0);
     }
     for (; lVar9 < (longlong)uVar8; lVar9 = lVar9 + 1) {
-      fVar13 = fVar13 + param_3[lVar9].m_impulseApplied * param_3[lVar9].m_impulseApplied;
+      fVar13 = fVar13 + solverResults[lVar9].m_impulseApplied *
+                        solverResults[lVar9].m_impulseApplied;
     }
   }
   fVar14 = hknpBreakableConstraintData::getBreakingThreshold
@@ -121,8 +122,8 @@ hknpConstraintForceExceededEventCreator::postConstraintExport
   if (fVar14 * fVar14 < fVar13) {
     local_26 = 0x1b0400;
     local_28 = 0x10;
-    local_20 = (param_2->m_constraintId).m_value;
-    (**(code **)(param_1->m_commandWriter->_padding_ + 0x18))(param_1->m_commandWriter,&local_28);
+    local_20 = (input->m_constraintId).m_value;
+    (**(code **)(tl->m_commandWriter->_padding_ + 0x18))(tl->m_commandWriter,&local_28);
   }
   return;
 }

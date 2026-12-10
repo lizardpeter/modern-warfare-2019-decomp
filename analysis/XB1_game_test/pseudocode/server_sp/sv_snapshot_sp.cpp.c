@@ -37,7 +37,7 @@ int __cdecl SV_ServerSnapshotCache_GetAllocationSize(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl SV_AllocServerSnapshotCache(HunkUser *param_1)
+void __cdecl SV_AllocServerSnapshotCache(HunkUser *hunkUser)
 
 {
   uint uVar1;
@@ -58,7 +58,7 @@ void __cdecl SV_AllocServerSnapshotCache(HunkUser *param_1)
                        ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
   }
   if (BgWeaponMap::ms_runtimeSize < 0x100) {
-    pSVar3 = Mem_HunkUser_AllocInternal(param_1,0xa7e20,8,"SV_AllocServerSnapshotCache");
+    pSVar3 = Mem_HunkUser_AllocInternal(hunkUser,0xa7e20,8,"SV_AllocServerSnapshotCache");
     s_svSnapshot_cache = pSVar3;
     memset(pSVar3,0,0xa7e20);
     if (pSVar3 == (ServerSnapshotCache *)0x0) {
@@ -68,7 +68,7 @@ void __cdecl SV_AllocServerSnapshotCache(HunkUser *param_1)
     }
     uVar1 = ScriptableSv_GetReplicatedInstanceLimit();
     pSVar4 = Mem_HunkUser_AllocInternal
-                       (param_1,(ulonglong)(uVar1 << 5),0x10,"SV_SnapshotSP_InitScriptableWorld");
+                       (hunkUser,(ulonglong)(uVar1 << 5),0x10,"SV_SnapshotSP_InitScriptableWorld");
     uVar1 = 0;
     lVar5 = 0x94610;
     s_svSnapshot_cache->scriptableActiveRpInstances = pSVar4;
@@ -82,7 +82,7 @@ void __cdecl SV_AllocServerSnapshotCache(HunkUser *param_1)
                            "%s\n\t( replicatedPartLimit ) = %i");
       }
       _Dst = Mem_HunkUser_AllocInternal
-                       (param_1,(ulonglong)uVar2,0x10,"SV_SnapshotSP_InitScriptableWorld");
+                       (hunkUser,(ulonglong)uVar2,0x10,"SV_SnapshotSP_InitScriptableWorld");
       *(void **)((longlong)pSVar3->entityNums + lVar5 + -4) = _Dst;
       memset(_Dst,0,(ulonglong)uVar2);
       uVar1 = uVar1 + 1;
@@ -129,7 +129,7 @@ void __cdecl SV_FreeServerSnapshotCache(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl SV_GetSnapshotEntities(ushort *param_1)
+int __cdecl SV_GetSnapshotEntities(ushort *entityNums)
 
 {
   ServerSnapshotCache *pSVar1;
@@ -140,7 +140,7 @@ int __cdecl SV_GetSnapshotEntities(ushort *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",0xb0,
                        ASSERT_TYPE_ASSERT,"(s_svSnapshot_cache)","%s");
   }
-  memcpy(param_1,s_svSnapshot_cache->entityNums,(longlong)s_svSnapshot_cache->entityCount * 2);
+  memcpy(entityNums,s_svSnapshot_cache->entityNums,(longlong)s_svSnapshot_cache->entityCount * 2);
   return pSVar1->entityCount;
 }
 
@@ -153,7 +153,7 @@ int __cdecl SV_GetSnapshotEntities(ushort *param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl SV_GetSnapshotFxEntities(ushort *param_1)
+int __cdecl SV_GetSnapshotFxEntities(ushort *fxEntityNums)
 
 {
   ServerSnapshotCache *pSVar1;
@@ -164,7 +164,7 @@ int __cdecl SV_GetSnapshotFxEntities(ushort *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",0xb8,
                        ASSERT_TYPE_ASSERT,"(s_svSnapshot_cache)","%s");
   }
-  memcpy(param_1,s_svSnapshot_cache->fxEntNums,(longlong)s_svSnapshot_cache->fxEntCount * 2);
+  memcpy(fxEntityNums,s_svSnapshot_cache->fxEntNums,(longlong)s_svSnapshot_cache->fxEntCount * 2);
   return pSVar1->fxEntCount;
 }
 
@@ -177,7 +177,7 @@ int __cdecl SV_GetSnapshotFxEntities(ushort *param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl SV_GetSnapshotSoundInfos(ushort *param_1)
+int __cdecl SV_GetSnapshotSoundInfos(ushort *soundInfos)
 
 {
   ServerSnapshotCache *pSVar1;
@@ -197,8 +197,8 @@ int __cdecl SV_GetSnapshotSoundInfos(ushort *param_1)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::SOUND_SERVER_CULL ))",
                        "%s");
   }
-  memcpy(param_1,s_svSnapshot_cache->soundInfoNums,(longlong)s_svSnapshot_cache->soundInfoCount * 2)
-  ;
+  memcpy(soundInfos,s_svSnapshot_cache->soundInfoNums,
+         (longlong)s_svSnapshot_cache->soundInfoCount * 2);
   return pSVar1->soundInfoCount;
 }
 
@@ -211,7 +211,7 @@ int __cdecl SV_GetSnapshotSoundInfos(ushort *param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-int __cdecl SV_GetSnapshotWeapons(ushort *param_1)
+int __cdecl SV_GetSnapshotWeapons(ushort *weaponNums)
 
 {
   ServerSnapshotCache *pSVar1;
@@ -222,12 +222,12 @@ int __cdecl SV_GetSnapshotWeapons(ushort *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",0xc9,
                        ASSERT_TYPE_ASSERT,"(s_svSnapshot_cache)","%s");
   }
-  if (param_1 == (ushort *)0x0) {
+  if (weaponNums == (ushort *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",0xca,
                        ASSERT_TYPE_ASSERT,"(weaponNums)","%s");
   }
-  memcpy(param_1,s_svSnapshot_cache->weaponNums,(longlong)s_svSnapshot_cache->weaponCount * 2);
+  memcpy(weaponNums,s_svSnapshot_cache->weaponNums,(longlong)s_svSnapshot_cache->weaponCount * 2);
   return pSVar1->weaponCount;
 }
 
@@ -296,7 +296,7 @@ uint __cdecl SV_GetSnapshotScriptableActiveRpInstanceCount(void)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl SV_GetSnapshotOmnvars(OmnvarGameData *param_1)
+void __cdecl SV_GetSnapshotOmnvars(OmnvarGameData *gameOmnvars)
 
 {
   uint uVar1;
@@ -307,7 +307,7 @@ void __cdecl SV_GetSnapshotOmnvars(OmnvarGameData *param_1)
                        ASSERT_TYPE_ASSERT,"(s_svSnapshot_cache)","%s");
   }
   uVar1 = BG_Omnvar_PerGameCount();
-  memcpy(param_1,&s_svSnapshot_cache->gameOmnvars,(ulonglong)uVar1 << 3);
+  memcpy(gameOmnvars,&s_svSnapshot_cache->gameOmnvars,(ulonglong)uVar1 << 3);
   return;
 }
 
@@ -319,7 +319,7 @@ void __cdecl SV_GetSnapshotOmnvars(OmnvarGameData *param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-void __cdecl SV_GetSnapshotHudElems(hudelem_t *param_1)
+void __cdecl SV_GetSnapshotHudElems(hudelem_t *outHudElems)
 
 {
   if (s_svSnapshot_cache == (ServerSnapshotCache *)0x0) {
@@ -327,12 +327,12 @@ void __cdecl SV_GetSnapshotHudElems(hudelem_t *param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",0xee,
                        ASSERT_TYPE_ASSERT,"(s_svSnapshot_cache)","%s");
   }
-  if (param_1 == (hudelem_t *)0x0) {
+  if (outHudElems == (hudelem_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",0xef,
                        ASSERT_TYPE_ASSERT,"(outHudElems)","%s");
   }
-  memcpy(param_1,s_svSnapshot_cache->m_hudElems,0xb800);
+  memcpy(outHudElems,s_svSnapshot_cache->m_hudElems,0xb800);
   return;
 }
 
@@ -431,7 +431,7 @@ bitarray<384> * __cdecl SV_GetSnapshotUmbraGateStates(bitarray<384> *__return_st
 /* WARNING: Enum "AttachmentSlot": Some values do not have unique names */
 /* WARNING: Enum "SuitAnimType": Some values do not have unique names */
 
-void __cdecl SV_WriteSnapshot(msg_t *param_1)
+void __cdecl SV_WriteSnapshot(msg_t *msg)
 
 {
   ScriptableReplicatedInstance **ppSVar1;
@@ -472,61 +472,61 @@ void __cdecl SV_WriteSnapshot(msg_t *param_1)
   ushort uVar36;
   bool bVar37;
   GameModeType GVar38;
-  LocalClientNum_t LVar39;
-  int iVar40;
-  SvClient *pSVar41;
-  playerState_s *ppVar42;
-  SvGameGlobals *pSVar43;
-  FxEntity *pFVar44;
-  serverSoundInfo_s *psVar45;
+  LocalClientNum_t clientNum;
+  int iVar39;
+  SvClient *pSVar40;
+  playerState_s *ps;
+  SvGameGlobals *pSVar41;
+  FxEntity *pFVar42;
+  serverSoundInfo_s *psVar43;
   GWeaponMap *this;
-  WeaponMapEntry *pWVar46;
+  WeaponMapEntry *pWVar44;
   ScriptableReplicatedInstance *_Src;
-  ScriptablePartWorldGroupState *pSVar47;
-  gentity_s *pgVar48;
-  uint uVar49;
-  uint uVar50;
-  longlong lVar51;
-  ServerSnapshotCache *pSVar52;
+  ScriptablePartWorldGroupState *pSVar45;
+  gentity_s *pgVar46;
+  uint uVar47;
+  uint uVar48;
+  longlong lVar49;
+  ServerSnapshotCache *pSVar50;
   
-  LVar39 = CL_GetOnlyLocalClientNum();
+  clientNum = CL_GetOnlyLocalClientNum();
   if (s_svSnapshot_cache == (ServerSnapshotCache *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",0x10c,
                        ASSERT_TYPE_ASSERT,"(s_svSnapshot_cache)","%s");
   }
-  lVar51 = 4;
-  MSG_WriteBits(param_1,0,4);
-  iVar40 = G_Main_GetTime();
-  MSG_WriteLong(param_1,iVar40);
+  lVar49 = 4;
+  MSG_WriteBits(msg,0,4);
+  iVar39 = G_Main_GetTime();
+  MSG_WriteLong(msg,iVar39);
   if (SvClient::ms_allocatedType != SP) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_client_sp.h",0x53,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  pSVar41 = SvClient::GetCommonClient(LVar39);
-  if (pSVar41->gentity == (gentity_s *)0x0) {
+  pSVar40 = SvClient::GetCommonClient(clientNum);
+  if (pSVar40->gentity == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",0x115,
                        ASSERT_TYPE_ASSERT,"( SV_Client_GetSpClient( localClientNum )->gentity )",
                        "%s");
   }
-  pSVar41 = SvClient::GetCommonClient(LVar39);
-  if (pSVar41->state != CS_ACTIVE) {
+  pSVar40 = SvClient::GetCommonClient(clientNum);
+  if (pSVar40->state != CS_ACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",0x116,
                        ASSERT_TYPE_ASSERT,
                        "( SvClient::GetConnectionState( localClientNum ) == SvClientConnectionState::CS_ACTIVE )"
                        ,"%s");
   }
-  ppVar42 = SV_Game_GetPlayerstateForClientNum(LVar39);
-  if (ppVar42->clientNum != LVar39) {
+  ps = SV_Game_GetPlayerstateForClientNum(clientNum);
+  if (ps->clientNum != clientNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",0x11c,
                        ASSERT_TYPE_ASSERT,"(ps->clientNum == localClientNum)","%s");
   }
-  CL_ParseSP_TransferPlayerstate(LVar39,ppVar42);
-  uVar49 = 0;
+  CL_ParseSP_TransferPlayerstate(clientNum,ps);
+  uVar47 = 0;
   if ((s_svSnapshot_cache->entityCount < 0) || (0x800 < (uint)s_svSnapshot_cache->entityCount)) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",0x120,
@@ -536,31 +536,31 @@ void __cdecl SV_WriteSnapshot(msg_t *param_1)
                        "s_svSnapshot_cache->entityCount not in [0, SV_MAX_SNAPSHOT_ENTITIES_SP]\n\t%i not in [%i, %i]"
                       );
   }
-  pSVar52 = s_svSnapshot_cache;
-  uVar50 = uVar49;
+  pSVar50 = s_svSnapshot_cache;
+  uVar48 = uVar47;
   if (0 < s_svSnapshot_cache->entityCount) {
     do {
-      uVar7 = *(ushort *)((longlong)pSVar52->entityNums + lVar51 + -4);
+      uVar7 = *(ushort *)((longlong)pSVar50->entityNums + lVar49 + -4);
       if (0x7ff < uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",
                            0x124,ASSERT_TYPE_ASSERT,"(unsigned)( entnum ) < (unsigned)( ( 2048 ) )",
                            "entnum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
       }
-      pSVar43 = SvGameGlobals::GetSvGameGlobalsCommon();
-      pSVar52 = s_svSnapshot_cache;
-      uVar50 = uVar50 + 1;
-      lVar51 = lVar51 + 2;
-      pgVar48 = pSVar43->gentities + uVar7;
-      sVar17 = (pgVar48->s).otherEntityNum;
-      sVar18 = (pgVar48->s).attackerEntityNum;
-      sVar19 = (pgVar48->s).groundEntityNum;
-      eVar20 = (pgVar48->s).eType;
-      uVar21 = (pgVar48->s).surfType;
-      bVar37 = (pgVar48->s).inAltWeaponMode;
-      GVar22.m_flags[0] = (pgVar48->s).lerp.eFlags.m_flags[0];
+      pSVar41 = SvGameGlobals::GetSvGameGlobalsCommon();
+      pSVar50 = s_svSnapshot_cache;
+      uVar48 = uVar48 + 1;
+      lVar49 = lVar49 + 2;
+      pgVar46 = pSVar41->gentities + uVar7;
+      sVar17 = (pgVar46->s).otherEntityNum;
+      sVar18 = (pgVar46->s).attackerEntityNum;
+      sVar19 = (pgVar46->s).groundEntityNum;
+      eVar20 = (pgVar46->s).eType;
+      uVar21 = (pgVar46->s).surfType;
+      bVar37 = (pgVar46->s).inAltWeaponMode;
+      GVar22.m_flags[0] = (pgVar46->s).lerp.eFlags.m_flags[0];
       peVar2 = s_svSnapshot_cache->entityStates + uVar7;
-      peVar2->number = (pgVar48->s).number;
+      peVar2->number = (pgVar46->s).number;
       peVar2->otherEntityNum = sVar17;
       peVar2->attackerEntityNum = sVar18;
       peVar2->groundEntityNum = sVar19;
@@ -570,77 +570,77 @@ void __cdecl SV_WriteSnapshot(msg_t *param_1)
       (peVar2->lerp).eFlags =
            (GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32>)
            GVar22.m_flags[0];
-      uVar23 = *(undefined3 *)&(pgVar48->s).lerp.pos.field_0x1;
-      iVar40 = (pgVar48->s).lerp.pos.trTime;
-      uVar6 = *(undefined8 *)&(pgVar48->s).lerp.pos.trDuration;
-      (peVar2->lerp).pos.trType = (pgVar48->s).lerp.pos.trType;
+      uVar23 = *(undefined3 *)&(pgVar46->s).lerp.pos.field_0x1;
+      iVar39 = (pgVar46->s).lerp.pos.trTime;
+      uVar6 = *(undefined8 *)&(pgVar46->s).lerp.pos.trDuration;
+      (peVar2->lerp).pos.trType = (pgVar46->s).lerp.pos.trType;
       *(undefined3 *)&(peVar2->lerp).pos.field_0x1 = uVar23;
-      (peVar2->lerp).pos.trTime = iVar40;
+      (peVar2->lerp).pos.trTime = iVar39;
       *(undefined8 *)&(peVar2->lerp).pos.trDuration = uVar6;
-      uVar6 = *(undefined8 *)&(pgVar48->s).lerp.pos.trDelta;
+      uVar6 = *(undefined8 *)&(pgVar46->s).lerp.pos.trDelta;
       *(undefined8 *)((longlong)&(peVar2->lerp).pos.trBase + 4) =
-           *(undefined8 *)((longlong)&(pgVar48->s).lerp.pos.trBase + 4);
+           *(undefined8 *)((longlong)&(pgVar46->s).lerp.pos.trBase + 4);
       *(undefined8 *)&(peVar2->lerp).pos.trDelta = uVar6;
-      uVar6 = *(undefined8 *)&(pgVar48->s).lerp.apos.field_0x4;
+      uVar6 = *(undefined8 *)&(pgVar46->s).lerp.apos.field_0x4;
       *(undefined8 *)((longlong)&(peVar2->lerp).pos.trDelta + 8) =
-           *(undefined8 *)((longlong)&(pgVar48->s).lerp.pos.trDelta + 8);
+           *(undefined8 *)((longlong)&(pgVar46->s).lerp.pos.trDelta + 8);
       *(undefined8 *)&(peVar2->lerp).apos.field_0x4 = uVar6;
-      uVar6 = *(undefined8 *)&(pgVar48->s).lerp.apos.field_0x14;
+      uVar6 = *(undefined8 *)&(pgVar46->s).lerp.apos.field_0x14;
       *(undefined8 *)&(peVar2->lerp).apos.field_0xc =
-           *(undefined8 *)&(pgVar48->s).lerp.apos.field_0xc;
+           *(undefined8 *)&(pgVar46->s).lerp.apos.field_0xc;
       *(undefined8 *)&(peVar2->lerp).apos.field_0x14 = uVar6;
-      LVar9 = (pgVar48->s).lerp.u.loopFx;
+      LVar9 = (pgVar46->s).lerp.u.loopFx;
       *(undefined8 *)&(peVar2->lerp).apos.field_0x1c =
-           *(undefined8 *)&(pgVar48->s).lerp.apos.field_0x1c;
+           *(undefined8 *)&(pgVar46->s).lerp.apos.field_0x1c;
       (peVar2->lerp).u.loopFx = LVar9;
-      uVar6 = *(undefined8 *)((longlong)&(pgVar48->s).lerp.u + 0x10);
+      uVar6 = *(undefined8 *)((longlong)&(pgVar46->s).lerp.u + 0x10);
       *(undefined8 *)((longlong)&(peVar2->lerp).u + 8) =
-           *(undefined8 *)((longlong)&(pgVar48->s).lerp.u + 8);
+           *(undefined8 *)((longlong)&(pgVar46->s).lerp.u + 8);
       *(undefined8 *)((longlong)&(peVar2->lerp).u + 0x10) = uVar6;
-      uVar6 = *(undefined8 *)((longlong)&(pgVar48->s).lerp.u + 0x20);
+      uVar6 = *(undefined8 *)((longlong)&(pgVar46->s).lerp.u + 0x20);
       *(undefined8 *)((longlong)&(peVar2->lerp).u + 0x18) =
-           *(undefined8 *)((longlong)&(pgVar48->s).lerp.u + 0x18);
+           *(undefined8 *)((longlong)&(pgVar46->s).lerp.u + 0x18);
       *(undefined8 *)((longlong)&(peVar2->lerp).u + 0x20) = uVar6;
-      iVar40 = (pgVar48->s).time2;
-      iVar24 = (pgVar48->s).loopSound;
+      iVar39 = (pgVar46->s).time2;
+      iVar24 = (pgVar46->s).loopSound;
       *(undefined8 *)((longlong)&peVar2->staticState + 4) =
-           *(undefined8 *)((longlong)&(pgVar48->s).staticState + 4);
-      peVar2->time2 = iVar40;
+           *(undefined8 *)((longlong)&(pgVar46->s).staticState + 4);
+      peVar2->time2 = iVar39;
       peVar2->loopSound = iVar24;
-      HVar25 = (pgVar48->s).hudData;
-      EVar26 = (pgVar48->s).eventSequence;
-      uVar27 = (pgVar48->s).eventParm;
-      peVar2->clientNum = (pgVar48->s).clientNum;
+      HVar25 = (pgVar46->s).hudData;
+      EVar26 = (pgVar46->s).eventSequence;
+      uVar27 = (pgVar46->s).eventParm;
+      peVar2->clientNum = (pgVar46->s).clientNum;
       peVar2->hudData = HVar25;
       peVar2->eventSequence = EVar26;
       peVar2->eventParm = uVar27;
-      EVar10 = (pgVar48->s).events[1];
-      peVar2->events[0] = (pgVar48->s).events[0];
+      EVar10 = (pgVar46->s).events[1];
+      peVar2->events[0] = (pgVar46->s).events[0];
       peVar2->events[1] = EVar10;
-      EVar10 = (pgVar48->s).events[3];
-      peVar2->events[2] = (pgVar48->s).events[2];
+      EVar10 = (pgVar46->s).events[3];
+      peVar2->events[2] = (pgVar46->s).events[2];
       peVar2->events[3] = EVar10;
-      uVar27 = (pgVar48->s).eventParm2;
-      uVar28 = (pgVar48->s).un;
-      iVar40 = (pgVar48->s).animInfo.animTime;
-      peVar2->index = (pgVar48->s).index;
+      uVar27 = (pgVar46->s).eventParm2;
+      uVar28 = (pgVar46->s).un;
+      iVar39 = (pgVar46->s).animInfo.animTime;
+      peVar2->index = (pgVar46->s).index;
       peVar2->eventParm2 = uVar27;
       peVar2->un = uVar28;
-      (peVar2->animInfo).animTime = iVar40;
-      uVar6 = *(undefined8 *)&(pgVar48->s).partBits;
+      (peVar2->animInfo).animTime = iVar39;
+      uVar6 = *(undefined8 *)&(pgVar46->s).partBits;
       *(undefined8 *)&(peVar2->animInfo).field1_0x4 =
-           *(undefined8 *)&(pgVar48->s).animInfo.field1_0x4;
+           *(undefined8 *)&(pgVar46->s).animInfo.field1_0x4;
       *(undefined8 *)&peVar2->partBits = uVar6;
-      uVar6 = *(undefined8 *)&(pgVar48->s).partBits.field_0x10;
-      *(undefined8 *)&(peVar2->partBits).field_0x8 = *(undefined8 *)&(pgVar48->s).partBits.field_0x8
+      uVar6 = *(undefined8 *)&(pgVar46->s).partBits.field_0x10;
+      *(undefined8 *)&(peVar2->partBits).field_0x8 = *(undefined8 *)&(pgVar46->s).partBits.field_0x8
       ;
       *(undefined8 *)&(peVar2->partBits).field_0x10 = uVar6;
       *(undefined8 *)&(peVar2->partBits).field_0x18 =
-           *(undefined8 *)&(pgVar48->s).partBits.field_0x18;
-      pSVar52->entityUseCounts[uVar7] = pgVar48->useCount;
-    } while ((int)uVar50 < pSVar52->entityCount);
+           *(undefined8 *)&(pgVar46->s).partBits.field_0x18;
+      pSVar50->entityUseCounts[uVar7] = pgVar46->useCount;
+    } while ((int)uVar48 < pSVar50->entityCount);
   }
-  if (0x500 < (uint)pSVar52->fxEntCount) {
+  if (0x500 < (uint)pSVar50->fxEntCount) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",299,
                        ASSERT_TYPE_ASSERT,
@@ -649,39 +649,39 @@ void __cdecl SV_WriteSnapshot(msg_t *param_1)
                        "s_svSnapshot_cache->fxEntCount not in [0, FX_ENTITY_MAX]\n\t%i not in [%i, %i]"
                       );
   }
-  if (0 < pSVar52->fxEntCount) {
-    lVar51 = 0x7f008;
-    uVar50 = uVar49;
+  if (0 < pSVar50->fxEntCount) {
+    lVar49 = 0x7f008;
+    uVar48 = uVar47;
     do {
-      uVar7 = *(ushort *)((longlong)pSVar52->entityNums + lVar51 + -4);
+      uVar7 = *(ushort *)((longlong)pSVar50->entityNums + lVar49 + -4);
       if (0x7ff < uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",
                            0x12f,ASSERT_TYPE_ASSERT,"(unsigned)( entnum ) < (unsigned)( ( 2048 ) )",
                            "entnum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
       }
-      pFVar44 = SV_GetFXEntity((uint)uVar7);
-      pSVar52 = s_svSnapshot_cache;
-      uVar50 = uVar50 + 1;
-      lVar51 = lVar51 + 2;
-      uVar6 = *(undefined8 *)((longlong)&pFVar44->origin + 8);
-      uVar11 = *(undefined8 *)((longlong)&pFVar44->angles + 4);
-      fVar29 = pFVar44->loopingCullDist;
-      <Var30 = pFVar44->un1;
-      uVar31 = pFVar44->fxId;
-      uVar21 = pFVar44->flags;
-      uVar32 = pFVar44->pad[0];
+      pFVar42 = SV_GetFXEntity((uint)uVar7);
+      pSVar50 = s_svSnapshot_cache;
+      uVar48 = uVar48 + 1;
+      lVar49 = lVar49 + 2;
+      uVar6 = *(undefined8 *)((longlong)&pFVar42->origin + 8);
+      uVar11 = *(undefined8 *)((longlong)&pFVar42->angles + 4);
+      fVar29 = pFVar42->loopingCullDist;
+      <Var30 = pFVar42->un1;
+      uVar31 = pFVar42->fxId;
+      uVar21 = pFVar42->flags;
+      uVar32 = pFVar42->pad[0];
       pFVar3 = s_svSnapshot_cache->fxEntities + uVar7;
-      *(undefined8 *)&pFVar3->origin = *(undefined8 *)&pFVar44->origin;
+      *(undefined8 *)&pFVar3->origin = *(undefined8 *)&pFVar42->origin;
       *(undefined8 *)((longlong)&pFVar3->origin + 8) = uVar6;
       *(undefined8 *)((longlong)&pFVar3->angles + 4) = uVar11;
       pFVar3->loopingCullDist = fVar29;
       pFVar3->un1 = <Var30;
-      pFVar3 = pSVar52->fxEntities + uVar7;
+      pFVar3 = pSVar50->fxEntities + uVar7;
       pFVar3->fxId = uVar31;
       pFVar3->flags = uVar21;
       pFVar3->pad[0] = uVar32;
-    } while ((int)uVar50 < pSVar52->fxEntCount);
+    } while ((int)uVar48 < pSVar50->fxEntCount);
   }
   bVar37 = Com_GameMode_SupportsFeature(SOUND_SERVER_CULL);
   if (!bVar37) {
@@ -700,52 +700,52 @@ void __cdecl SV_WriteSnapshot(msg_t *param_1)
                        "s_svSnapshot_cache->soundInfoCount not in [0, MAX_SERVER_CULLED_SOUNDS]\n\t%i not in [%i, %i]"
                       );
   }
-  pSVar52 = s_svSnapshot_cache;
+  pSVar50 = s_svSnapshot_cache;
   if (0 < s_svSnapshot_cache->soundInfoCount) {
-    lVar51 = 0x8ae0c;
-    uVar50 = uVar49;
+    lVar49 = 0x8ae0c;
+    uVar48 = uVar47;
     do {
-      uVar7 = *(ushort *)((longlong)pSVar52->entityNums + lVar51 + -4);
+      uVar7 = *(ushort *)((longlong)pSVar50->entityNums + lVar49 + -4);
       if (0x3ff < uVar7) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",
                            0x139,ASSERT_TYPE_ASSERT,"(unsigned)( soundnum ) < (unsigned)( 1024 )",
                            "soundnum doesn\'t index MAX_SERVER_CULLED_SOUNDS\n\t%i not in [0, %i)");
       }
-      psVar45 = SV_ServerCulledSoundsSP_GetServerSoundInfo((uint)uVar7);
-      pSVar52 = s_svSnapshot_cache;
-      uVar50 = uVar50 + 1;
-      lVar51 = lVar51 + 2;
-      uVar6 = *(undefined8 *)((longlong)&psVar45->soundOrigin + 8);
-      uVar11 = *(undefined8 *)((longlong)&psVar45->soundAngles + 4);
-      fVar29 = psVar45->minDistSq;
-      fVar33 = psVar45->maxDistSq;
-      uVar31 = psVar45->loopSound;
-      uVar34 = *(undefined2 *)&psVar45->field_0x22;
+      psVar43 = SV_ServerCulledSoundsSP_GetServerSoundInfo((uint)uVar7);
+      pSVar50 = s_svSnapshot_cache;
+      uVar48 = uVar48 + 1;
+      lVar49 = lVar49 + 2;
+      uVar6 = *(undefined8 *)((longlong)&psVar43->soundOrigin + 8);
+      uVar11 = *(undefined8 *)((longlong)&psVar43->soundAngles + 4);
+      fVar29 = psVar43->minDistSq;
+      fVar33 = psVar43->maxDistSq;
+      uVar31 = psVar43->loopSound;
+      uVar34 = *(undefined2 *)&psVar43->field_0x22;
       psVar4 = s_svSnapshot_cache->soundInfos + uVar7;
-      *(undefined8 *)&psVar4->soundOrigin = *(undefined8 *)&psVar45->soundOrigin;
+      *(undefined8 *)&psVar4->soundOrigin = *(undefined8 *)&psVar43->soundOrigin;
       *(undefined8 *)((longlong)&psVar4->soundOrigin + 8) = uVar6;
       *(undefined8 *)((longlong)&psVar4->soundAngles + 4) = uVar11;
       psVar4->minDistSq = fVar29;
       psVar4->maxDistSq = fVar33;
-      pSVar52->soundInfos[uVar7].loopSound = uVar31;
-      *(undefined2 *)&pSVar52->soundInfos[uVar7].field_0x22 = uVar34;
-    } while ((int)uVar50 < pSVar52->soundInfoCount);
+      pSVar50->soundInfos[uVar7].loopSound = uVar31;
+      *(undefined2 *)&pSVar50->soundInfos[uVar7].field_0x22 = uVar34;
+    } while ((int)uVar48 < pSVar50->soundInfoCount);
   }
-  if (-1 < pSVar52->weaponCount) {
+  if (-1 < pSVar50->weaponCount) {
     if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
       CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                          ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
     }
-    if (pSVar52->weaponCount <= (int)(uint)BgWeaponMap::ms_runtimeSize) {
+    if (pSVar50->weaponCount <= (int)(uint)BgWeaponMap::ms_runtimeSize) {
       this = GWeaponMap::GetInstance();
       if (0 < s_svSnapshot_cache->weaponCount) {
-        lVar51 = 0x98630;
-        pSVar52 = s_svSnapshot_cache;
-        uVar50 = uVar49;
+        lVar49 = 0x98630;
+        pSVar50 = s_svSnapshot_cache;
+        uVar48 = uVar47;
         do {
-          uVar7 = *(ushort *)((longlong)pSVar52->entityNums + lVar51 + -4);
+          uVar7 = *(ushort *)((longlong)pSVar50->entityNums + lVar49 + -4);
           if (BgWeaponMap::ms_runtimeSizeInitialized == false) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
@@ -765,66 +765,66 @@ void __cdecl SV_WriteSnapshot(msg_t *param_1)
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                                ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
           }
-          pWVar46 = BgWeaponMap::GetWeaponEntry((BgWeaponMap *)this,(uint)uVar7);
-          pSVar52 = s_svSnapshot_cache;
-          uVar50 = uVar50 + 1;
-          uVar31 = (pWVar46->weapon).weaponIdx;
-          uVar35 = (pWVar46->weapon).stickerIndices[0];
-          uVar36 = (pWVar46->weapon).stickerIndices[1];
-          uVar13 = *(undefined8 *)((pWVar46->weapon).stickerIndices + 2);
-          uVar14 = *(undefined8 *)(pWVar46->weapon).weaponAttachments;
-          uVar15 = *(undefined8 *)((pWVar46->weapon).weaponAttachments + 8);
-          uVar11 = *(undefined8 *)((pWVar46->weapon).attachmentVariationIndices + 3);
-          uVar12 = *(undefined8 *)((pWVar46->weapon).attachmentVariationIndices + 0xb);
-          uVar6 = *(undefined8 *)((pWVar46->weapon).attachmentVariationIndices + 0x13);
-          uVar8 = *(undefined4 *)((pWVar46->weapon).attachmentVariationIndices + 0x1b);
-          lVar51 = lVar51 + 2;
-          uVar21 = (pWVar46->weapon).scopeVariation;
-          uVar32 = (pWVar46->weapon).visualAttachmentHighAddr;
+          pWVar44 = BgWeaponMap::GetWeaponEntry((BgWeaponMap *)this,(uint)uVar7);
+          pSVar50 = s_svSnapshot_cache;
+          uVar48 = uVar48 + 1;
+          uVar31 = (pWVar44->weapon).weaponIdx;
+          uVar35 = (pWVar44->weapon).stickerIndices[0];
+          uVar36 = (pWVar44->weapon).stickerIndices[1];
+          uVar13 = *(undefined8 *)((pWVar44->weapon).stickerIndices + 2);
+          uVar14 = *(undefined8 *)(pWVar44->weapon).weaponAttachments;
+          uVar15 = *(undefined8 *)((pWVar44->weapon).weaponAttachments + 8);
+          uVar11 = *(undefined8 *)((pWVar44->weapon).attachmentVariationIndices + 3);
+          uVar12 = *(undefined8 *)((pWVar44->weapon).attachmentVariationIndices + 0xb);
+          uVar6 = *(undefined8 *)((pWVar44->weapon).attachmentVariationIndices + 0x13);
+          uVar8 = *(undefined4 *)((pWVar44->weapon).attachmentVariationIndices + 0x1b);
+          lVar49 = lVar49 + 2;
+          uVar21 = (pWVar44->weapon).scopeVariation;
+          uVar32 = (pWVar44->weapon).visualAttachmentHighAddr;
           pWVar5 = s_svSnapshot_cache->weaponEntries + uVar7;
-          pWVar5->index = pWVar46->index;
+          pWVar5->index = pWVar44->index;
           (pWVar5->weapon).weaponIdx = uVar31;
           (pWVar5->weapon).stickerIndices[0] = uVar35;
           (pWVar5->weapon).stickerIndices[1] = uVar36;
           *(undefined8 *)((pWVar5->weapon).stickerIndices + 2) = uVar13;
           *(undefined8 *)(pWVar5->weapon).weaponAttachments = uVar14;
           *(undefined8 *)((pWVar5->weapon).weaponAttachments + 8) = uVar15;
-          pWVar16 = &pSVar52->weaponEntries[uVar7].weapon;
+          pWVar16 = &pSVar50->weaponEntries[uVar7].weapon;
           *(undefined8 *)(pWVar16->attachmentVariationIndices + 3) = uVar11;
           *(undefined8 *)(pWVar16->attachmentVariationIndices + 0xb) = uVar12;
-          *(undefined8 *)(pSVar52->weaponEntries[uVar7].weapon.attachmentVariationIndices + 0x13) =
+          *(undefined8 *)(pSVar50->weaponEntries[uVar7].weapon.attachmentVariationIndices + 0x13) =
                uVar6;
-          *(undefined4 *)(pSVar52->weaponEntries[uVar7].weapon.attachmentVariationIndices + 0x1b) =
+          *(undefined4 *)(pSVar50->weaponEntries[uVar7].weapon.attachmentVariationIndices + 0x1b) =
                uVar8;
-          pSVar52->weaponEntries[uVar7].weapon.scopeVariation = uVar21;
-          pSVar52->weaponEntries[uVar7].weapon.visualAttachmentHighAddr = uVar32;
-        } while ((int)uVar50 < pSVar52->weaponCount);
+          pSVar50->weaponEntries[uVar7].weapon.scopeVariation = uVar21;
+          pSVar50->weaponEntries[uVar7].weapon.visualAttachmentHighAddr = uVar32;
+        } while ((int)uVar48 < pSVar50->weaponCount);
       }
-      iVar40 = G_MainSP_GetPreviousTime();
-      G_Glass_WriteChanges((SnapshotInfo *)0x0,param_1,iVar40);
+      iVar39 = G_MainSP_GetPreviousTime();
+      G_Glass_WriteChanges((SnapshotInfo *)0x0,msg,iVar39);
       if (s_svSnapshot_cache == (ServerSnapshotCache *)0x0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",
                            0x5b,ASSERT_TYPE_ASSERT,"( s_svSnapshot_cache )","%s");
       }
       _Src = ScriptableSv_GetReplicatedInstances();
-      uVar50 = ScriptableSv_GetReplicatedInstanceLimit();
-      pSVar47 = ScriptableSv_GetPartWorldState()->groups;
-      pSVar52 = s_svSnapshot_cache;
+      uVar48 = ScriptableSv_GetReplicatedInstanceLimit();
+      pSVar45 = ScriptableSv_GetPartWorldState()->groups;
+      pSVar50 = s_svSnapshot_cache;
       ppSVar1 = &s_svSnapshot_cache->scriptableActiveRpInstances;
-      s_svSnapshot_cache->scriptableActiveRpInstanceCount = uVar50;
-      memcpy(*ppSVar1,_Src,(ulonglong)uVar50 << 5);
-      lVar51 = 0x94610 - (longlong)pSVar47;
+      s_svSnapshot_cache->scriptableActiveRpInstanceCount = uVar48;
+      memcpy(*ppSVar1,_Src,(ulonglong)uVar48 << 5);
+      lVar49 = 0x94610 - (longlong)pSVar45;
       do {
-        uVar50 = ScriptableSv_GetReplicatedPartLimitForWorld(uVar49);
-        memcpy(*(void **)(lVar51 + (longlong)pSVar47 + (longlong)pSVar52),
-               ((ScriptablePartWorldGroupState *)&pSVar47->partData)->partData,(ulonglong)uVar50);
-        uVar49 = uVar49 + 1;
-        pSVar47 = pSVar47 + 1;
-        pSVar52 = s_svSnapshot_cache;
-      } while (uVar49 < 2);
-      uVar49 = BG_Omnvar_PerGameCount();
-      memcpy(&s_svSnapshot_cache->gameOmnvars,level.gameOmnvars,(ulonglong)uVar49 << 3);
+        uVar48 = ScriptableSv_GetReplicatedPartLimitForWorld(uVar47);
+        memcpy(*(void **)(lVar49 + (longlong)pSVar45 + (longlong)pSVar50),
+               ((ScriptablePartWorldGroupState *)&pSVar45->partData)->partData,(ulonglong)uVar48);
+        uVar47 = uVar47 + 1;
+        pSVar45 = pSVar45 + 1;
+        pSVar50 = s_svSnapshot_cache;
+      } while (uVar47 < 2);
+      uVar47 = BG_Omnvar_PerGameCount();
+      memcpy(&s_svSnapshot_cache->gameOmnvars,level.gameOmnvars,(ulonglong)uVar47 << 3);
       GVar38 = Com_GameMode_GetActiveGameMode();
       if (GVar38 != SP) {
                     /* WARNING: Subroutine does not return */
@@ -840,7 +840,7 @@ void __cdecl SV_WriteSnapshot(msg_t *param_1)
                            "%s\n\tShould not use this function when more than one client is possible."
                           );
       }
-      if (LVar39 != LOCAL_CLIENT_0) {
+      if (clientNum != LOCAL_CLIENT_0) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",
                            0x14e,ASSERT_TYPE_ASSERT,
@@ -852,108 +852,108 @@ void __cdecl SV_WriteSnapshot(msg_t *param_1)
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_client_sp.h",0x53,
                            ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
       }
-      pSVar41 = SvClient::GetCommonClient(0);
-      if (pSVar41 != (SvClient *)0x0) {
+      pSVar40 = SvClient::GetCommonClient(0);
+      if (pSVar40 != (SvClient *)0x0) {
         memcpy(s_svSnapshot_cache->m_hudElems,
-               pSVar41[0x1f].lastUsercmd.weapon.weaponAttachments + 10,0xb800);
-        pSVar43 = SvGameGlobals::GetSvGameGlobalsCommon();
-        pSVar52 = s_svSnapshot_cache;
-        pgVar48 = pSVar43->gentities;
-        sVar17 = (pgVar48->s).otherEntityNum;
-        sVar18 = (pgVar48->s).attackerEntityNum;
-        sVar19 = (pgVar48->s).groundEntityNum;
-        eVar20 = (pgVar48->s).eType;
-        uVar21 = (pgVar48->s).surfType;
-        bVar37 = (pgVar48->s).inAltWeaponMode;
-        GVar22.m_flags[0] = (pgVar48->s).lerp.eFlags.m_flags[0];
-        pSVar52->entityStates[0].number = (pgVar48->s).number;
-        pSVar52->entityStates[0].otherEntityNum = sVar17;
-        pSVar52->entityStates[0].attackerEntityNum = sVar18;
-        pSVar52->entityStates[0].groundEntityNum = sVar19;
-        pSVar52->entityStates[0].eType = eVar20;
-        pSVar52->entityStates[0].surfType = uVar21;
-        pSVar52->entityStates[0].inAltWeaponMode = bVar37;
-        pSVar52->entityStates[0].lerp.eFlags =
+               pSVar40[0x1f].lastUsercmd.weapon.weaponAttachments + 10,0xb800);
+        pSVar41 = SvGameGlobals::GetSvGameGlobalsCommon();
+        pSVar50 = s_svSnapshot_cache;
+        pgVar46 = pSVar41->gentities;
+        sVar17 = (pgVar46->s).otherEntityNum;
+        sVar18 = (pgVar46->s).attackerEntityNum;
+        sVar19 = (pgVar46->s).groundEntityNum;
+        eVar20 = (pgVar46->s).eType;
+        uVar21 = (pgVar46->s).surfType;
+        bVar37 = (pgVar46->s).inAltWeaponMode;
+        GVar22.m_flags[0] = (pgVar46->s).lerp.eFlags.m_flags[0];
+        pSVar50->entityStates[0].number = (pgVar46->s).number;
+        pSVar50->entityStates[0].otherEntityNum = sVar17;
+        pSVar50->entityStates[0].attackerEntityNum = sVar18;
+        pSVar50->entityStates[0].groundEntityNum = sVar19;
+        pSVar50->entityStates[0].eType = eVar20;
+        pSVar50->entityStates[0].surfType = uVar21;
+        pSVar50->entityStates[0].inAltWeaponMode = bVar37;
+        pSVar50->entityStates[0].lerp.eFlags =
              (GameModeFlagContainer<EntityStateFlagsCommon,EntityStateFlagsSP,EntityStateFlagsMP,32>
              )GVar22.m_flags[0];
-        uVar23 = *(undefined3 *)&(pgVar48->s).lerp.pos.field_0x1;
-        iVar40 = (pgVar48->s).lerp.pos.trTime;
-        uVar6 = *(undefined8 *)&(pgVar48->s).lerp.pos.trDuration;
-        pSVar52->entityStates[0].lerp.pos.trType = (pgVar48->s).lerp.pos.trType;
-        *(undefined3 *)&pSVar52->entityStates[0].lerp.pos.field_0x1 = uVar23;
-        pSVar52->entityStates[0].lerp.pos.trTime = iVar40;
-        *(undefined8 *)&pSVar52->entityStates[0].lerp.pos.trDuration = uVar6;
-        uVar6 = *(undefined8 *)&(pgVar48->s).lerp.pos.trDelta;
-        *(undefined8 *)((longlong)&pSVar52->entityStates[0].lerp.pos.trBase + 4) =
-             *(undefined8 *)((longlong)&(pgVar48->s).lerp.pos.trBase + 4);
-        *(undefined8 *)&pSVar52->entityStates[0].lerp.pos.trDelta = uVar6;
-        uVar6 = *(undefined8 *)&(pgVar48->s).lerp.apos.field_0x4;
-        *(undefined8 *)((longlong)&pSVar52->entityStates[0].lerp.pos.trDelta + 8) =
-             *(undefined8 *)((longlong)&(pgVar48->s).lerp.pos.trDelta + 8);
-        *(undefined8 *)&pSVar52->entityStates[0].lerp.apos.field_0x4 = uVar6;
-        uVar6 = *(undefined8 *)&(pgVar48->s).lerp.apos.field_0x14;
-        *(undefined8 *)&pSVar52->entityStates[0].lerp.apos.field_0xc =
-             *(undefined8 *)&(pgVar48->s).lerp.apos.field_0xc;
-        *(undefined8 *)&pSVar52->entityStates[0].lerp.apos.field_0x14 = uVar6;
-        LVar9 = (pgVar48->s).lerp.u.loopFx;
-        *(undefined8 *)&pSVar52->entityStates[0].lerp.apos.field_0x1c =
-             *(undefined8 *)&(pgVar48->s).lerp.apos.field_0x1c;
-        pSVar52->entityStates[0].lerp.u.loopFx = LVar9;
-        uVar6 = *(undefined8 *)((longlong)&(pgVar48->s).lerp.u + 0x10);
-        *(undefined8 *)((longlong)&pSVar52->entityStates[0].lerp.u + 8) =
-             *(undefined8 *)((longlong)&(pgVar48->s).lerp.u + 8);
-        *(undefined8 *)((longlong)&pSVar52->entityStates[0].lerp.u + 0x10) = uVar6;
-        uVar6 = *(undefined8 *)((longlong)&(pgVar48->s).lerp.u + 0x20);
-        *(undefined8 *)((longlong)&pSVar52->entityStates[0].lerp.u + 0x18) =
-             *(undefined8 *)((longlong)&(pgVar48->s).lerp.u + 0x18);
-        *(undefined8 *)((longlong)&pSVar52->entityStates[0].lerp.u + 0x20) = uVar6;
-        iVar40 = (pgVar48->s).time2;
-        iVar24 = (pgVar48->s).loopSound;
-        *(undefined8 *)((longlong)&pSVar52->entityStates[0].staticState + 4) =
-             *(undefined8 *)((longlong)&(pgVar48->s).staticState + 4);
-        pSVar52->entityStates[0].time2 = iVar40;
-        pSVar52->entityStates[0].loopSound = iVar24;
-        HVar25 = (pgVar48->s).hudData;
-        EVar26 = (pgVar48->s).eventSequence;
-        uVar49 = (pgVar48->s).eventParm;
-        pSVar52->entityStates[0].clientNum = (pgVar48->s).clientNum;
-        pSVar52->entityStates[0].hudData = HVar25;
-        pSVar52->entityStates[0].eventSequence = EVar26;
-        pSVar52->entityStates[0].eventParm = uVar49;
-        EVar10 = (pgVar48->s).events[1];
-        pSVar52->entityStates[0].events[0] = (pgVar48->s).events[0];
-        pSVar52->entityStates[0].events[1] = EVar10;
-        EVar10 = (pgVar48->s).events[3];
-        pSVar52->entityStates[0].events[2] = (pgVar48->s).events[2];
-        pSVar52->entityStates[0].events[3] = EVar10;
-        uVar49 = (pgVar48->s).eventParm2;
-        uVar28 = (pgVar48->s).un;
-        iVar40 = (pgVar48->s).animInfo.animTime;
-        pSVar52->entityStates[0].index = (pgVar48->s).index;
-        pSVar52->entityStates[0].eventParm2 = uVar49;
-        pSVar52->entityStates[0].un = uVar28;
-        pSVar52->entityStates[0].animInfo.animTime = iVar40;
-        uVar6 = *(undefined8 *)&(pgVar48->s).partBits;
-        *(undefined8 *)&pSVar52->entityStates[0].animInfo.field1_0x4 =
-             *(undefined8 *)&(pgVar48->s).animInfo.field1_0x4;
-        *(undefined8 *)&pSVar52->entityStates[0].partBits = uVar6;
-        uVar6 = *(undefined8 *)&(pgVar48->s).partBits.field_0x10;
-        *(undefined8 *)&pSVar52->entityStates[0].partBits.field_0x8 =
-             *(undefined8 *)&(pgVar48->s).partBits.field_0x8;
-        *(undefined8 *)&pSVar52->entityStates[0].partBits.field_0x10 = uVar6;
-        *(undefined8 *)&pSVar52->entityStates[0].partBits.field_0x18 =
-             *(undefined8 *)&(pgVar48->s).partBits.field_0x18;
-        pSVar52->entityUseCounts[0] = pgVar48->useCount;
+        uVar23 = *(undefined3 *)&(pgVar46->s).lerp.pos.field_0x1;
+        iVar39 = (pgVar46->s).lerp.pos.trTime;
+        uVar6 = *(undefined8 *)&(pgVar46->s).lerp.pos.trDuration;
+        pSVar50->entityStates[0].lerp.pos.trType = (pgVar46->s).lerp.pos.trType;
+        *(undefined3 *)&pSVar50->entityStates[0].lerp.pos.field_0x1 = uVar23;
+        pSVar50->entityStates[0].lerp.pos.trTime = iVar39;
+        *(undefined8 *)&pSVar50->entityStates[0].lerp.pos.trDuration = uVar6;
+        uVar6 = *(undefined8 *)&(pgVar46->s).lerp.pos.trDelta;
+        *(undefined8 *)((longlong)&pSVar50->entityStates[0].lerp.pos.trBase + 4) =
+             *(undefined8 *)((longlong)&(pgVar46->s).lerp.pos.trBase + 4);
+        *(undefined8 *)&pSVar50->entityStates[0].lerp.pos.trDelta = uVar6;
+        uVar6 = *(undefined8 *)&(pgVar46->s).lerp.apos.field_0x4;
+        *(undefined8 *)((longlong)&pSVar50->entityStates[0].lerp.pos.trDelta + 8) =
+             *(undefined8 *)((longlong)&(pgVar46->s).lerp.pos.trDelta + 8);
+        *(undefined8 *)&pSVar50->entityStates[0].lerp.apos.field_0x4 = uVar6;
+        uVar6 = *(undefined8 *)&(pgVar46->s).lerp.apos.field_0x14;
+        *(undefined8 *)&pSVar50->entityStates[0].lerp.apos.field_0xc =
+             *(undefined8 *)&(pgVar46->s).lerp.apos.field_0xc;
+        *(undefined8 *)&pSVar50->entityStates[0].lerp.apos.field_0x14 = uVar6;
+        LVar9 = (pgVar46->s).lerp.u.loopFx;
+        *(undefined8 *)&pSVar50->entityStates[0].lerp.apos.field_0x1c =
+             *(undefined8 *)&(pgVar46->s).lerp.apos.field_0x1c;
+        pSVar50->entityStates[0].lerp.u.loopFx = LVar9;
+        uVar6 = *(undefined8 *)((longlong)&(pgVar46->s).lerp.u + 0x10);
+        *(undefined8 *)((longlong)&pSVar50->entityStates[0].lerp.u + 8) =
+             *(undefined8 *)((longlong)&(pgVar46->s).lerp.u + 8);
+        *(undefined8 *)((longlong)&pSVar50->entityStates[0].lerp.u + 0x10) = uVar6;
+        uVar6 = *(undefined8 *)((longlong)&(pgVar46->s).lerp.u + 0x20);
+        *(undefined8 *)((longlong)&pSVar50->entityStates[0].lerp.u + 0x18) =
+             *(undefined8 *)((longlong)&(pgVar46->s).lerp.u + 0x18);
+        *(undefined8 *)((longlong)&pSVar50->entityStates[0].lerp.u + 0x20) = uVar6;
+        iVar39 = (pgVar46->s).time2;
+        iVar24 = (pgVar46->s).loopSound;
+        *(undefined8 *)((longlong)&pSVar50->entityStates[0].staticState + 4) =
+             *(undefined8 *)((longlong)&(pgVar46->s).staticState + 4);
+        pSVar50->entityStates[0].time2 = iVar39;
+        pSVar50->entityStates[0].loopSound = iVar24;
+        HVar25 = (pgVar46->s).hudData;
+        EVar26 = (pgVar46->s).eventSequence;
+        uVar47 = (pgVar46->s).eventParm;
+        pSVar50->entityStates[0].clientNum = (pgVar46->s).clientNum;
+        pSVar50->entityStates[0].hudData = HVar25;
+        pSVar50->entityStates[0].eventSequence = EVar26;
+        pSVar50->entityStates[0].eventParm = uVar47;
+        EVar10 = (pgVar46->s).events[1];
+        pSVar50->entityStates[0].events[0] = (pgVar46->s).events[0];
+        pSVar50->entityStates[0].events[1] = EVar10;
+        EVar10 = (pgVar46->s).events[3];
+        pSVar50->entityStates[0].events[2] = (pgVar46->s).events[2];
+        pSVar50->entityStates[0].events[3] = EVar10;
+        uVar47 = (pgVar46->s).eventParm2;
+        uVar28 = (pgVar46->s).un;
+        iVar39 = (pgVar46->s).animInfo.animTime;
+        pSVar50->entityStates[0].index = (pgVar46->s).index;
+        pSVar50->entityStates[0].eventParm2 = uVar47;
+        pSVar50->entityStates[0].un = uVar28;
+        pSVar50->entityStates[0].animInfo.animTime = iVar39;
+        uVar6 = *(undefined8 *)&(pgVar46->s).partBits;
+        *(undefined8 *)&pSVar50->entityStates[0].animInfo.field1_0x4 =
+             *(undefined8 *)&(pgVar46->s).animInfo.field1_0x4;
+        *(undefined8 *)&pSVar50->entityStates[0].partBits = uVar6;
+        uVar6 = *(undefined8 *)&(pgVar46->s).partBits.field_0x10;
+        *(undefined8 *)&pSVar50->entityStates[0].partBits.field_0x8 =
+             *(undefined8 *)&(pgVar46->s).partBits.field_0x8;
+        *(undefined8 *)&pSVar50->entityStates[0].partBits.field_0x10 = uVar6;
+        *(undefined8 *)&pSVar50->entityStates[0].partBits.field_0x18 =
+             *(undefined8 *)&(pgVar46->s).partBits.field_0x18;
+        pSVar50->entityUseCounts[0] = pgVar46->useCount;
         uVar12 = level.umbraGateStates.array._24_8_;
         uVar11 = level.umbraGateStates.array._16_8_;
         uVar6 = level.umbraGateStates.array._8_8_;
-        *(undefined8 *)(pSVar52->umbraGateStates).array = level.umbraGateStates.array._0_8_;
-        *(undefined8 *)((pSVar52->umbraGateStates).array + 2) = uVar6;
-        *(undefined8 *)((pSVar52->umbraGateStates).array + 4) = uVar11;
-        *(undefined8 *)((pSVar52->umbraGateStates).array + 6) = uVar12;
+        *(undefined8 *)(pSVar50->umbraGateStates).array = level.umbraGateStates.array._0_8_;
+        *(undefined8 *)((pSVar50->umbraGateStates).array + 2) = uVar6;
+        *(undefined8 *)((pSVar50->umbraGateStates).array + 4) = uVar11;
+        *(undefined8 *)((pSVar50->umbraGateStates).array + 6) = uVar12;
         uVar6 = level.umbraGateStates.array._40_8_;
-        *(undefined8 *)((pSVar52->umbraGateStates).array + 8) = level.umbraGateStates.array._32_8_;
-        *(undefined8 *)((pSVar52->umbraGateStates).array + 10) = uVar6;
+        *(undefined8 *)((pSVar50->umbraGateStates).array + 8) = level.umbraGateStates.array._32_8_;
+        *(undefined8 *)((pSVar50->umbraGateStates).array + 10) = uVar6;
         return;
       }
                     /* WARNING: Subroutine does not return */
@@ -983,7 +983,7 @@ void __cdecl SV_WriteSnapshot(msg_t *param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-entityState_t * __cdecl CG_GetSnapshotEntityState(int param_1)
+entityState_t * __cdecl CG_GetSnapshotEntityState(int entnum)
 
 {
   if (s_svSnapshot_cache == (ServerSnapshotCache *)0x0) {
@@ -991,13 +991,13 @@ entityState_t * __cdecl CG_GetSnapshotEntityState(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",0x15f,
                        ASSERT_TYPE_ASSERT,"(s_svSnapshot_cache)","%s");
   }
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",0x160,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entnum ) < (unsigned)( ( 2048 ) )",
                        "entnum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  return s_svSnapshot_cache->entityStates + param_1;
+  return s_svSnapshot_cache->entityStates + entnum;
 }
 
 
@@ -1008,7 +1008,7 @@ entityState_t * __cdecl CG_GetSnapshotEntityState(int param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-uint __cdecl CG_GetSnapshotEntityUseCount(int param_1)
+uint __cdecl CG_GetSnapshotEntityUseCount(int entnum)
 
 {
   if (s_svSnapshot_cache == (ServerSnapshotCache *)0x0) {
@@ -1016,13 +1016,13 @@ uint __cdecl CG_GetSnapshotEntityUseCount(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",0x167,
                        ASSERT_TYPE_ASSERT,"(s_svSnapshot_cache)","%s");
   }
-  if (0x7ff < (uint)param_1) {
+  if (0x7ff < (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",0x168,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entnum ) < (unsigned)( ( 2048 ) )",
                        "entnum doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  return s_svSnapshot_cache->entityUseCounts[param_1];
+  return s_svSnapshot_cache->entityUseCounts[entnum];
 }
 
 
@@ -1033,7 +1033,7 @@ uint __cdecl CG_GetSnapshotEntityUseCount(int param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-FxEntity * __cdecl CG_FXEntitiesGetSnapshotFXEnt(int param_1)
+FxEntity * __cdecl CG_FXEntitiesGetSnapshotFXEnt(int entnum)
 
 {
   if (s_svSnapshot_cache == (ServerSnapshotCache *)0x0) {
@@ -1041,13 +1041,13 @@ FxEntity * __cdecl CG_FXEntitiesGetSnapshotFXEnt(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",0x16f,
                        ASSERT_TYPE_ASSERT,"(s_svSnapshot_cache)","%s");
   }
-  if (0x4ff < (uint)param_1) {
+  if (0x4ff < (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",0x170,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entnum ) < (unsigned)( 1280 )",
                        "entnum doesn\'t index FX_ENTITY_MAX\n\t%i not in [0, %i)");
   }
-  return s_svSnapshot_cache->fxEntities + param_1;
+  return s_svSnapshot_cache->fxEntities + entnum;
 }
 
 
@@ -1058,7 +1058,7 @@ FxEntity * __cdecl CG_FXEntitiesGetSnapshotFXEnt(int param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-serverSoundInfo_s * __cdecl CG_GetSnapshotSoundInfo(int param_1)
+serverSoundInfo_s * __cdecl CG_GetSnapshotSoundInfo(int entnum)
 
 {
   bool bVar1;
@@ -1076,13 +1076,13 @@ serverSoundInfo_s * __cdecl CG_GetSnapshotSoundInfo(int param_1)
                        "(Com_GameMode_SupportsFeature( Com_GameMode_Feature::SOUND_SERVER_CULL ))",
                        "%s");
   }
-  if (0x3ff < (uint)param_1) {
+  if (0x3ff < (uint)entnum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",0x179,
                        ASSERT_TYPE_ASSERT,"(unsigned)( entnum ) < (unsigned)( 1024 )",
                        "entnum doesn\'t index MAX_SERVER_CULLED_SOUNDS\n\t%i not in [0, %i)");
   }
-  return s_svSnapshot_cache->soundInfos + param_1;
+  return s_svSnapshot_cache->soundInfos + entnum;
 }
 
 
@@ -1095,7 +1095,7 @@ serverSoundInfo_s * __cdecl CG_GetSnapshotSoundInfo(int param_1)
 /* WARNING: Enum "entityType_s": Some values do not have unique names */
 /* WARNING: Enum "trType_t": Some values do not have unique names */
 
-WeaponMapEntry * __cdecl CG_GetSnapshotWeaponEntry(int param_1)
+WeaponMapEntry * __cdecl CG_GetSnapshotWeaponEntry(int weaponNum)
 
 {
   if (s_svSnapshot_cache == (ServerSnapshotCache *)0x0) {
@@ -1108,8 +1108,8 @@ WeaponMapEntry * __cdecl CG_GetSnapshotWeaponEntry(int param_1)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\bgame\\bg_weapon_map.h",0xe4,
                        ASSERT_TYPE_ASSERT,"(ms_runtimeSizeInitialized)","%s");
   }
-  if ((uint)param_1 < (uint)BgWeaponMap::ms_runtimeSize) {
-    return s_svSnapshot_cache->weaponEntries + param_1;
+  if ((uint)weaponNum < (uint)BgWeaponMap::ms_runtimeSize) {
+    return s_svSnapshot_cache->weaponEntries + weaponNum;
   }
   if (!BgWeaponMap::ms_runtimeSizeInitialized) {
                     /* WARNING: Subroutine does not return */
@@ -1167,14 +1167,14 @@ void __cdecl SV_AddSoundInfos(void)
   serverSoundInfo_s *psVar8;
   uint uVar9;
   longlong lVar10;
-  uint uVar11;
-  float *pfVar12;
-  int iVar13;
+  uint clientNum;
+  float *pfVar11;
+  int soundInfoIndex;
+  float fVar12;
+  float fVar13;
   float fVar14;
-  float fVar15;
-  float fVar16;
-  undefined1 auVar17 [64];
-  undefined1 auVar18 [64];
+  undefined1 auVar15 [64];
+  undefined1 auVar16 [64];
   undefined1 auStackY_a8 [32];
   float local_60 [2];
   ulonglong local_58;
@@ -1204,44 +1204,44 @@ void __cdecl SV_AddSoundInfos(void)
                        ASSERT_TYPE_ASSERT,"( SvClient::GetClientCount() ) <= ( 1 )",
                        "SvClient::GetClientCount() <= MAX_CLIENTS_SP\n\t%i, %i");
   }
-  uVar11 = 0;
+  clientNum = 0;
   if (0 < (int)SvClient::ms_clientCount) {
-    pfVar12 = local_60;
+    pfVar11 = local_60;
     do {
-      pSVar6 = SvClient::GetCommonClient(uVar11);
+      pSVar6 = SvClient::GetCommonClient(clientNum);
       if (pSVar6->state == CS_ACTIVE) {
-        ppVar7 = SV_Game_GetPlayerstateForClientNum(uVar11);
+        ppVar7 = SV_Game_GetPlayerstateForClientNum(clientNum);
         bVar4 = GameModeFlagContainer<enum_POtherFlagsCommon,enum_POtherFlagsSP,enum_POtherFlagsMP,64>
                 ::TestFlagInternal(&ppVar7->otherFlags,ACTIVE,1);
         if (bVar4) {
-          fVar14 = (ppVar7->vehicleState).origin.v[2];
-          fVar15 = (ppVar7->vehicleState).origin.v[1];
-          fVar16 = (ppVar7->vehicleState).origin.v[0];
+          fVar12 = (ppVar7->vehicleState).origin.v[2];
+          fVar13 = (ppVar7->vehicleState).origin.v[1];
+          fVar14 = (ppVar7->vehicleState).origin.v[0];
         }
         else if ((((ppVar7->linkFlags).m_flags[0] >> 2 & 1) == 0) ||
                 (sVar1 = ppVar7->linkEnt, sVar1 == 0x7ff)) {
-          fVar14 = (ppVar7->origin).v[2];
-          fVar15 = (ppVar7->origin).v[1];
-          fVar16 = (ppVar7->origin).v[0];
-          *pfVar12 = fVar14;
-          fVar14 = fVar14 + ppVar7->viewHeightCurrent;
+          fVar12 = (ppVar7->origin).v[2];
+          fVar13 = (ppVar7->origin).v[1];
+          fVar14 = (ppVar7->origin).v[0];
+          *pfVar11 = fVar12;
+          fVar12 = fVar12 + ppVar7->viewHeightCurrent;
         }
         else {
-          fVar14 = g_entities[sVar1].r.currentOrigin.v[2];
-          fVar15 = g_entities[sVar1].r.currentOrigin.v[1];
-          fVar16 = g_entities[sVar1].r.currentOrigin.v[0];
+          fVar12 = g_entities[sVar1].r.currentOrigin.v[2];
+          fVar13 = g_entities[sVar1].r.currentOrigin.v[1];
+          fVar14 = g_entities[sVar1].r.currentOrigin.v[0];
         }
-        pfVar12[-2] = fVar16;
-        pfVar12[-1] = fVar15;
+        pfVar11[-2] = fVar14;
+        pfVar11[-1] = fVar13;
         uVar9 = uVar9 + 1;
-        *pfVar12 = fVar14;
-        pfVar12 = pfVar12 + 3;
+        *pfVar11 = fVar12;
+        pfVar11 = pfVar11 + 3;
       }
-      uVar11 = uVar11 + 1;
-    } while ((int)uVar11 < (int)SvClient::ms_clientCount);
+      clientNum = clientNum + 1;
+    } while ((int)clientNum < (int)SvClient::ms_clientCount);
     if (uVar9 != 0) {
       iVar5 = SV_ServerCulledSoundsSP_GetMaxSoundInfo();
-      iVar13 = 0;
+      soundInfoIndex = 0;
       if (iVar5 < 1) {
         return;
       }
@@ -1249,13 +1249,13 @@ void __cdecl SV_AddSoundInfos(void)
       if ((int)uVar9 < 0) {
         uVar9 = (uVar9 - 1 | 0xfffffffe) + 1;
       }
-      auVar18 = ZEXT464(0x7149f2ca);
+      auVar16 = ZEXT464(0x7149f2ca);
       do {
-        psVar8 = SV_ServerCulledSoundsSP_GetServerSoundInfo(iVar13);
+        psVar8 = SV_ServerCulledSoundsSP_GetServerSoundInfo(soundInfoIndex);
         bVar4 = false;
-        auVar17 = ZEXT1664(auVar18._0_16_);
+        auVar15 = ZEXT1664(auVar16._0_16_);
         if (0 < (longlong)(int)uVar9) {
-          pfVar12 = local_60;
+          pfVar11 = local_60;
           lVar10 = (longlong)(int)uVar9;
           do {
             if (bVar4) {
@@ -1267,18 +1267,18 @@ void __cdecl SV_AddSoundInfos(void)
                                  "listenerIndex doesn\'t index ARRAY_COUNT( listenerOrigin )\n\t%i not in [0, %i)"
                                 );
             }
-            fVar14 = pfVar12[-2] - (psVar8->soundOrigin).v[0];
-            fVar15 = pfVar12[-1] - (psVar8->soundOrigin).v[1];
-            fVar16 = *pfVar12 - (psVar8->soundOrigin).v[2];
+            fVar12 = pfVar11[-2] - (psVar8->soundOrigin).v[0];
+            fVar13 = pfVar11[-1] - (psVar8->soundOrigin).v[1];
+            fVar14 = *pfVar11 - (psVar8->soundOrigin).v[2];
             bVar4 = true;
-            pfVar12 = pfVar12 + 3;
-            auVar2 = vminss_avx(ZEXT416((uint)(fVar15 * fVar15 + fVar14 * fVar14 + fVar16 * fVar16))
-                                ,auVar17._0_16_);
-            auVar17 = ZEXT1664(auVar2);
+            pfVar11 = pfVar11 + 3;
+            auVar2 = vminss_avx(ZEXT416((uint)(fVar13 * fVar13 + fVar12 * fVar12 + fVar14 * fVar14))
+                                ,auVar15._0_16_);
+            auVar15 = ZEXT1664(auVar2);
             lVar10 = lVar10 + -1;
           } while (lVar10 != 0);
         }
-        if (auVar17._0_4_ <= psVar8->maxDistSq) {
+        if (auVar15._0_4_ <= psVar8->maxDistSq) {
           if (s_svSnapshot_cache == (ServerSnapshotCache *)0x0) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp"
@@ -1299,16 +1299,17 @@ void __cdecl SV_AddSoundInfos(void)
                                ,0x1cc,ASSERT_TYPE_ASSERT,
                                "(s_svSnapshot_cache->soundInfoCount < 1024)","%s");
           }
-          if (0xfffe < iVar13) {
+          if (0xfffe < soundInfoIndex) {
                     /* WARNING: Subroutine does not return */
             CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp"
                                ,0x1cd,ASSERT_TYPE_ASSERT,"(soundIndex < 0xFFFF)","%s");
           }
-          s_svSnapshot_cache->soundInfoNums[s_svSnapshot_cache->soundInfoCount] = (ushort)iVar13;
+          s_svSnapshot_cache->soundInfoNums[s_svSnapshot_cache->soundInfoCount] =
+               (ushort)soundInfoIndex;
           pSVar3->soundInfoCount = pSVar3->soundInfoCount + 1;
         }
-        iVar13 = iVar13 + 1;
-        if (iVar5 <= iVar13) {
+        soundInfoIndex = soundInfoIndex + 1;
+        if (iVar5 <= soundInfoIndex) {
           return;
         }
       } while( true );
@@ -1408,15 +1409,15 @@ void __cdecl SV_AddWeapons(void)
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-bool __cdecl SV_SnapshotSP_CanClientSeeEntity(gentity_s *param_1)
+bool __cdecl SV_SnapshotSP_CanClientSeeEntity(gentity_s *ent)
 
 {
-  if (param_1 == (gentity_s *)0x0) {
+  if (ent == (gentity_s *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",0x259,
                        ASSERT_TYPE_ASSERT,"( ent )","%s");
   }
-  if (((param_1->r).isLinked != '\0') && (((param_1->r).svFlags & 1) == 0)) {
+  if (((ent->r).isLinked != '\0') && (((ent->r).svFlags & 1) == 0)) {
     return true;
   }
   return false;
@@ -1529,10 +1530,10 @@ void __cdecl SV_AddEntities(void)
 void __cdecl SV_SnapshotSP_BuildAndSendClientSnapshot(void)
 
 {
-  int iVar1;
-  ServerSnapshotCache *pSVar2;
-  FxEntity *pFVar3;
-  uint uVar4;
+  int serverMessageSequence;
+  ServerSnapshotCache *pSVar1;
+  FxEntity *pFVar2;
+  uint entnum;
   undefined1 auStackY_4088 [32];
   msg_t local_4058;
   uchar local_4018 [16384];
@@ -1547,13 +1548,13 @@ void __cdecl SV_SnapshotSP_BuildAndSendClientSnapshot(void)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",0x1b6,
                        ASSERT_TYPE_ASSERT,"(s_svSnapshot_cache)","%s");
   }
-  uVar4 = 0;
+  entnum = 0;
   s_svSnapshot_cache->fxEntCount = 0;
   if (SvStaticGlobals::ms_svStaticGlobals.state != SS_DEAD) {
     do {
-      pFVar3 = SV_GetFXEntity(uVar4);
-      pSVar2 = s_svSnapshot_cache;
-      if ((pFVar3->flags & 0x10) != 0) {
+      pFVar2 = SV_GetFXEntity(entnum);
+      pSVar1 = s_svSnapshot_cache;
+      if ((pFVar2->flags & 0x10) != 0) {
         if (s_svSnapshot_cache == (ServerSnapshotCache *)0x0) {
                     /* WARNING: Subroutine does not return */
           CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",
@@ -1565,11 +1566,11 @@ void __cdecl SV_SnapshotSP_BuildAndSendClientSnapshot(void)
                              0x1ab,ASSERT_TYPE_ASSERT,"(s_svSnapshot_cache->fxEntCount != 1280)",
                              "%s");
         }
-        s_svSnapshot_cache->fxEntNums[s_svSnapshot_cache->fxEntCount] = (ushort)uVar4;
-        pSVar2->fxEntCount = pSVar2->fxEntCount + 1;
+        s_svSnapshot_cache->fxEntNums[s_svSnapshot_cache->fxEntCount] = (ushort)entnum;
+        pSVar1->fxEntCount = pSVar1->fxEntCount + 1;
       }
-      uVar4 = uVar4 + 1;
-    } while ((int)uVar4 < 0x500);
+      entnum = entnum + 1;
+    } while ((int)entnum < 0x500);
   }
   SV_AddSoundInfos();
   SV_AddWeapons();
@@ -1591,9 +1592,9 @@ void __cdecl SV_SnapshotSP_BuildAndSendClientSnapshot(void)
                        "%s\n\tAttempting to access server static data outside of an active server context"
                       );
   }
-  iVar1 = (int)SvPersistentGlobals::ms_svPersistent[1]._padding_;
-  *(int *)&SvPersistentGlobals::ms_svPersistent[1]._padding_ = iVar1 + 1;
-  CL_MainSP_LocalPacketEvent(&local_4058,iVar1);
+  serverMessageSequence = (int)SvPersistentGlobals::ms_svPersistent[1]._padding_;
+  *(int *)&SvPersistentGlobals::ms_svPersistent[1]._padding_ = serverMessageSequence + 1;
+  CL_MainSP_LocalPacketEvent(&local_4058,serverMessageSequence);
   return;
 }
 
@@ -1628,9 +1629,9 @@ void __cdecl SV_SnapshotSP_SendClientMessages(void)
   undefined8 uVar3;
   bool bVar4;
   LocalClientNum_t LVar5;
-  ThreadContext TVar6;
-  SvClient *pSVar7;
-  void *pvVar8;
+  ThreadContext threadContext;
+  SvClient *pSVar6;
+  void *pvVar7;
   
   G_MainSP_SendClientMessages();
   LVar5 = CL_GetOnlyLocalClientNum();
@@ -1659,8 +1660,8 @@ void __cdecl SV_SnapshotSP_SendClientMessages(void)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",0x18b,
                        ASSERT_TYPE_ASSERT,"(clientNum == CL_GetOnlyLocalClientNum())","%s");
   }
-  pSVar7 = SvClient::GetCommonClient(0);
-  if (pSVar7->state != CS_ACTIVE) {
+  pSVar6 = SvClient::GetCommonClient(0);
+  if (pSVar6->state != CS_ACTIVE) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_snapshot_sp.cpp",0x18c,
                        ASSERT_TYPE_ASSERT,
@@ -1672,12 +1673,12 @@ void __cdecl SV_SnapshotSP_SendClientMessages(void)
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\server_sp\\sv_client_sp.h",0x53,
                        ASSERT_TYPE_ASSERT,"( ms_allocatedType == ALLOCATION_TYPE )","%s");
   }
-  pSVar7 = SvClient::GetCommonClient(0);
-  CL_ParseSP_ParseCommandString(LOCAL_CLIENT_0,(ServerCommandsSP *)(pSVar7 + 1));
-  *(undefined4 *)&pSVar7[1].state = *(undefined4 *)((longlong)&pSVar7[1]._padding_ + 4);
-  *(undefined4 *)&pSVar7[1]._padding_ = 0;
-  pvVar8 = Sys_GetValue(0);
-  puVar1 = (uint *)((longlong)pvVar8 + 0xab0);
+  pSVar6 = SvClient::GetCommonClient(0);
+  CL_ParseSP_ParseCommandString(LOCAL_CLIENT_0,(ServerCommandsSP *)(pSVar6 + 1));
+  *(undefined4 *)&pSVar6[1].state = *(undefined4 *)((longlong)&pSVar6[1]._padding_ + 4);
+  *(undefined4 *)&pSVar6[1]._padding_ = 0;
+  pvVar7 = Sys_GetValue(0);
+  puVar1 = (uint *)((longlong)pvVar7 + 0xab0);
   if (2 < *puVar1 + 1) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x5f,
@@ -1697,8 +1698,8 @@ void __cdecl SV_SnapshotSP_SendClientMessages(void)
                        "p->write.nesting doesn\'t index ARRAY_COUNT( p->write.start )\n\t%i not in [0, %i)"
                       );
   }
-  puVar2 = (ulonglong *)((longlong)pvVar8 + 0x828);
-  if (*puVar2 < (longlong)pvVar8 + 0x28U) {
+  puVar2 = (ulonglong *)((longlong)pvVar7 + 0x828);
+  if (*puVar2 < (longlong)pvVar7 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",99,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack >= prof_stack->prof_pStack )",
@@ -1712,22 +1713,22 @@ void __cdecl SV_SnapshotSP_SendClientMessages(void)
                        "( prof_stack->prof_ppStack < prof_stack->prof_pStack + 256 )","%s");
   }
   *(uint **)*puVar2 = puVar1;
-  if (*puVar2 <= (longlong)pvVar8 + 0x28U) {
+  if (*puVar2 <= (longlong)pvVar7 + 0x28U) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\universal\\profile.h",0x67,
                        ASSERT_TYPE_ASSERT,"( prof_stack->prof_ppStack > prof_stack->prof_pStack )",
                        "%s");
   }
   uVar3 = rdtsc();
-  *(int *)((longlong)pvVar8 + (longlong)(int)*puVar1 * 4 + 0xab8) = (int)uVar3;
+  *(int *)((longlong)pvVar7 + (longlong)(int)*puVar1 * 4 + 0xab8) = (int)uVar3;
   bVar4 = Sys_HasValidCurrentThreadContext();
   if (bVar4) {
-    TVar6 = Sys_GetCurrentThreadContext();
+    threadContext = Sys_GetCurrentThreadContext();
   }
   else {
-    TVar6 = THREAD_CONTEXT_COUNT;
+    threadContext = THREAD_CONTEXT_COUNT;
   }
-  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,TVar6,0x10,(char *)0x0,0);
+  CPUTimelineProfiler::BeginSample(&g_cpuProfiler,threadContext,0x10,(char *)0x0,0);
   SV_SnapshotSP_BuildAndSendClientSnapshot();
   Profile_EndInternal((double *)0x0);
   return;

@@ -94,7 +94,7 @@ void __thiscall hknpBodyData::computeMassProperties(hknpBodyData *this)
 
 // 142FD3850  getBodyCinfo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/physicsdata/hknpphysicsdata.cpp:64)
 
-void __thiscall hknpBodyData::getBodyCinfo(hknpBodyData *this,hknpBodyCinfo *param_1)
+void __thiscall hknpBodyData::getBodyCinfo(hknpBodyData *this,hknpBodyCinfo *bodyCinfo)
 
 {
   hknpShape *phVar1;
@@ -104,29 +104,30 @@ void __thiscall hknpBodyData::getBodyCinfo(hknpBodyData *this,hknpBodyCinfo *par
   if (phVar1 != (hknpShape *)0x0) {
     hkReferencedObject::addReference((hkReferencedObject *)phVar1);
   }
-  phVar1 = (param_1->m_shape).m_ptr;
+  phVar1 = (bodyCinfo->m_shape).m_ptr;
   if (phVar1 != (hknpShape *)0x0) {
     hkReferencedObject::removeReference((hkReferencedObject *)phVar1);
   }
-  (param_1->m_shape).m_ptr = (this->m_shape).m_ptr;
+  (bodyCinfo->m_shape).m_ptr = (this->m_shape).m_ptr;
   uVar2 = (this->m_initialPosition).m_quad.m128_u64[1];
-  (param_1->m_position).m_quad.m128_u64[0] = (this->m_initialPosition).m_quad.m128_u64[0];
-  (param_1->m_position).m_quad.m128_u64[1] = uVar2;
+  (bodyCinfo->m_position).m_quad.m128_u64[0] = (this->m_initialPosition).m_quad.m128_u64[0];
+  (bodyCinfo->m_position).m_quad.m128_u64[1] = uVar2;
   uVar2 = (this->m_initialOrientation).m_vec.m_quad.m128_u64[1];
-  (param_1->m_orientation).m_vec.m_quad.m128_u64[0] =
+  (bodyCinfo->m_orientation).m_vec.m_quad.m128_u64[0] =
        (this->m_initialOrientation).m_vec.m_quad.m128_u64[0];
-  (param_1->m_orientation).m_vec.m_quad.m128_u64[1] = uVar2;
+  (bodyCinfo->m_orientation).m_vec.m_quad.m128_u64[1] = uVar2;
   return;
 }
 
 
 // 142FD38C0  getMotionCinfo  (<external>/trees/iw8/shared/codware/sdk/havok/hk2018_2_0_r1/source/physics/physics/extensions/physicsdata/hknpphysicsdata.cpp:71)
 
-void __thiscall hknpBodyData::getMotionCinfo(hknpBodyData *this,hknpMotionCinfo *param_1)
+void __thiscall hknpBodyData::getMotionCinfo(hknpBodyData *this,hknpMotionCinfo *motionCinfo)
 
 {
   getMotionCinfoHelper
-            (param_1,&this->m_massProperties,&this->m_initialPosition,&this->m_initialOrientation);
+            (motionCinfo,&this->m_massProperties,&this->m_initialPosition,
+             &this->m_initialOrientation);
   return;
 }
 
@@ -136,7 +137,8 @@ void __thiscall hknpBodyData::getMotionCinfo(hknpBodyData *this,hknpMotionCinfo 
 
 /* WARNING: Function: __security_check_cookie replaced with injection: security_check_cookie */
 
-void __cdecl hknpBodyData::computeMassPropertiesHelper(hkMassProperties *param_1,hknpShape *param_2)
+void __cdecl
+hknpBodyData::computeMassPropertiesHelper(hkMassProperties *massPropertiesOut,hknpShape *shape)
 
 {
   hkRefCountedProperties *this;
@@ -151,22 +153,22 @@ void __cdecl hknpBodyData::computeMassPropertiesHelper(hkMassProperties *param_1
   ulonglong local_18;
   
   local_18 = __security_cookie ^ (ulonglong)auStack_a8;
-  if (param_2 == (hknpShape *)0x0) {
-    param_1->m_volume = 0.0;
-    param_1->m_mass = 0.0;
+  if (shape == (hknpShape *)0x0) {
+    massPropertiesOut->m_volume = 0.0;
+    massPropertiesOut->m_mass = 0.0;
     auVar2 = ZEXT1232(ZEXT812(0));
-    param_1->m_centerOfMass = (hkVector4f)auVar2._0_16_;
-    (param_1->m_inertiaTensor).m_col0 = (hkVector4f)auVar2._16_16_;
-    (param_1->m_inertiaTensor).m_col1 = (hkVector4f)auVar2._0_16_;
-    (param_1->m_inertiaTensor).m_col2 = (hkVector4f)auVar2._16_16_;
+    massPropertiesOut->m_centerOfMass = (hkVector4f)auVar2._0_16_;
+    (massPropertiesOut->m_inertiaTensor).m_col0 = (hkVector4f)auVar2._16_16_;
+    (massPropertiesOut->m_inertiaTensor).m_col1 = (hkVector4f)auVar2._0_16_;
+    (massPropertiesOut->m_inertiaTensor).m_col2 = (hkVector4f)auVar2._16_16_;
   }
   else {
-    this = (param_2->m_properties).m_ptr;
+    this = (shape->m_properties).m_ptr;
     if ((this != (hkRefCountedProperties *)0x0) &&
        (phVar1 = hkRefCountedProperties::accessProperty(this,0xf100),
        phVar1 != (hkReferencedObject *)0x0)) {
       hkCompressedMassProperties::unpack((hkCompressedMassProperties *)(phVar1 + 1),&local_58);
-      hkDiagonalizedMassProperties::unpack(&local_58,param_1);
+      hkDiagonalizedMassProperties::unpack(&local_58,massPropertiesOut);
       return;
     }
     local_88.m_memSizeAndFlags = 0xffff;
@@ -176,9 +178,9 @@ void __cdecl hknpBodyData::computeMassPropertiesHelper(hkMassProperties *param_1
     local_88._padding_ = (longlong)hknpShape::MassConfig::vftable;
     local_68 = 0xc47a0000;
     local_6c = 0x3fc00000;
-    (**(code **)(param_2->_padding_ + 0xe0))(param_2,&local_88,&local_58);
+    (**(code **)(shape->_padding_ + 0xe0))(shape,&local_88,&local_58);
     hkReferencedObject::~hkReferencedObject(&local_88);
-    hkDiagonalizedMassProperties::unpack(&local_58,param_1);
+    hkDiagonalizedMassProperties::unpack(&local_58,massPropertiesOut);
   }
   return;
 }
@@ -196,8 +198,8 @@ void __cdecl hknpBodyData::computeMassPropertiesHelper(hkMassProperties *param_1
 
 void __cdecl
 hknpBodyData::getMotionCinfoHelper
-          (hknpMotionCinfo *param_1,hkMassProperties *param_2,hkVector4f *param_3,
-          hkQuaternionf *param_4)
+          (hknpMotionCinfo *motionCinfo,hkMassProperties *massProperties,hkVector4f *initialPosition
+          ,hkQuaternionf *initialOrientation)
 
 {
   float fVar1;
@@ -224,9 +226,9 @@ hknpBodyData::getMotionCinfoHelper
   ulonglong local_68;
   
   local_68 = __security_cookie ^ (ulonglong)auStack_118;
-  param_1->m_inverseMass = 1.0 / param_2->m_mass;
+  motionCinfo->m_inverseMass = 1.0 / massProperties->m_mass;
   hkMatrix3Impl<float>::diagonalizeSymmetricApproximation
-            (&param_2->m_inertiaTensor,&local_98,(hkVector4f *)&local_e8,10);
+            (&massProperties->m_inertiaTensor,&local_98,(hkVector4f *)&local_e8,10);
   auVar7 = vrcpps_avx((undefined1  [16])local_e8);
   auVar10._0_4_ = local_e8.m128_f32[0] * auVar7._0_4_;
   auVar10._4_4_ = local_e8.m128_f32[1] * auVar7._4_4_;
@@ -242,10 +244,10 @@ hknpBodyData::getMotionCinfoHelper
   auVar14._12_4_ = auVar10._12_4_ * auVar7._12_4_;
   auVar8 = vblendvps_avx(auVar14,___xmm_5f7ffff05f7ffff05f7ffff05f7ffff0,auVar8);
   _Var2.m128_f32 = (float  [4])vblendps_avx(auVar8,g_vectorfConstants[6].m128_f32,8);
-  (param_1->m_inverseInertiaLocal).m_quad = _Var2;
+  (motionCinfo->m_inverseInertiaLocal).m_quad = _Var2;
   hkQuaternionf::set((hkQuaternionf *)&local_f8,&local_98);
-  auVar8 = *(undefined1 (*) [16])(param_4->m_vec).m_quad.m128_f32;
-  fVar1 = (param_4->m_vec).m_quad.m128_f32[3];
+  auVar8 = *(undefined1 (*) [16])(initialOrientation->m_vec).m_quad.m128_f32;
+  fVar1 = (initialOrientation->m_vec).m_quad.m128_f32[3];
   auVar7 = vdpps_avx((undefined1  [16])local_f8,(undefined1  [16])local_f8,0xff);
   auVar10 = vrsqrtps_avx(auVar7);
   fVar3 = auVar10._0_4_;
@@ -285,12 +287,13 @@ hknpBodyData::getMotionCinfoHelper
   auVar13._8_4_ = auVar10._8_4_ + _Var16._8_4_ * fVar1 + auVar8._8_4_ * auVar11._8_4_;
   auVar13._12_4_ = auVar10._12_4_ + _Var16._12_4_ * fVar1 + auVar8._12_4_ * auVar11._12_4_;
   _Var2 = (__m128)vblendps_avx(auVar13,auVar7,8);
-  (param_1->m_orientation).m_vec.m_quad = _Var2;
+  (motionCinfo->m_orientation).m_vec.m_quad = _Var2;
   local_f8 = _Var16;
-  hkRotationImpl<float>::set(&local_d8.m_rotation,param_4);
-  local_d8.m_translation.m_quad.m128_u64[0] = (param_3->m_quad).m128_u64[0];
-  local_d8.m_translation.m_quad.m128_u64[1] = (param_3->m_quad).m128_u64[1];
-  hkVector4f::setTransformedPos(&param_1->m_centerOfMassWorld,&local_d8,&param_2->m_centerOfMass);
+  hkRotationImpl<float>::set(&local_d8.m_rotation,initialOrientation);
+  local_d8.m_translation.m_quad.m128_u64[0] = (initialPosition->m_quad).m128_u64[0];
+  local_d8.m_translation.m_quad.m128_u64[1] = (initialPosition->m_quad).m128_u64[1];
+  hkVector4f::setTransformedPos
+            (&motionCinfo->m_centerOfMassWorld,&local_d8,&massProperties->m_centerOfMass);
   return;
 }
 

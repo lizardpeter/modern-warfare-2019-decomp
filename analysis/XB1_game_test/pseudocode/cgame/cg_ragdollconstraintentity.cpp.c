@@ -8,35 +8,35 @@
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_RagdollConstraintEntity_Update(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_RagdollConstraintEntity_Update(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   bool bVar1;
   centity_t *pcVar2;
-  uint uVar3;
+  uint entityIndex;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ragdollconstraintentity.cpp"
                        ,9,ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->pose).eType != '\x19') {
+  if ((cent->pose).eType != '\x19') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ragdollconstraintentity.cpp"
                        ,10,ASSERT_TYPE_ASSERT,"(cent->pose.eType == ET_RAGDOLL_CONSTRAINT)","%s");
   }
-  uVar3 = (uint)(param_2->nextState).otherEntityNum;
-  if (0x7ff < uVar3) {
+  entityIndex = (uint)(cent->nextState).otherEntityNum;
+  if (0x7ff < entityIndex) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ragdollconstraintentity.cpp"
                        ,0xd,ASSERT_TYPE_ASSERT,"(unsigned)( corpseEntId ) < (unsigned)( ( 2048 ) )",
                        "corpseEntId doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pcVar2 = CG_GetEntity(param_1,uVar3);
+  pcVar2 = CG_GetEntity(localClientNum,entityIndex);
   if ((pcVar2 != (centity_t *)0x0) && ((pcVar2->flags & 1) != 0)) {
     bVar1 = BG_IsCorpseEntity(&pcVar2->nextState);
     if (bVar1) {
-      if (((pcVar2->typeData).flightDurationMs != (int)(param_2->nextState).number) &&
+      if (((pcVar2->typeData).flightDurationMs != (int)(cent->nextState).number) &&
          ((pcVar2->typeData).flightDurationMs != 0x7ff)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ragdollconstraintentity.cpp"
@@ -44,7 +44,7 @@ void __cdecl CG_RagdollConstraintEntity_Update(LocalClientNum_t param_1,centity_
                            "(corpseEnt->typeData.ragdollConstraintEnt == cent->nextState.number || corpseEnt->typeData.ragdollConstraintEnt == ENTITYNUM_NONE)"
                            ,"%s");
       }
-      pcVar2->typeData = (PerTypeData)(int)(param_2->nextState).number;
+      pcVar2->typeData = (PerTypeData)(int)(cent->nextState).number;
     }
   }
   return;
@@ -59,33 +59,33 @@ void __cdecl CG_RagdollConstraintEntity_Update(LocalClientNum_t param_1,centity_
 /* WARNING: Enum "XAnimNodeTypeID": Some values do not have unique names */
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 
-void __cdecl CG_RagdollConstraintEntity_Destroy(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_RagdollConstraintEntity_Destroy(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   bool bVar1;
   centity_t *pcVar2;
   
-  if (param_2 == (centity_t *)0x0) {
+  if (cent == (centity_t *)0x0) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ragdollconstraintentity.cpp"
                        ,0x1a,ASSERT_TYPE_ASSERT,"(cent)","%s");
   }
-  if ((param_2->pose).eType != '\x19') {
+  if ((cent->pose).eType != '\x19') {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ragdollconstraintentity.cpp"
                        ,0x1b,ASSERT_TYPE_ASSERT,"(cent->pose.eType == ET_RAGDOLL_CONSTRAINT)","%s");
   }
-  if (0x7ff < (uint)param_2->prevOtherEntityNum) {
+  if (0x7ff < (uint)cent->prevOtherEntityNum) {
                     /* WARNING: Subroutine does not return */
     CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ragdollconstraintentity.cpp"
                        ,0x1e,ASSERT_TYPE_ASSERT,"(unsigned)( corpseEntId ) < (unsigned)( ( 2048 ) )"
                        ,"corpseEntId doesn\'t index MAX_GENTITIES\n\t%i not in [0, %i)");
   }
-  pcVar2 = CG_GetEntity(param_1,param_2->prevOtherEntityNum);
+  pcVar2 = CG_GetEntity(localClientNum,cent->prevOtherEntityNum);
   if ((pcVar2 != (centity_t *)0x0) && ((pcVar2->flags & 1) != 0)) {
     bVar1 = BG_IsCorpseEntity(&pcVar2->nextState);
     if (bVar1) {
-      if (((pcVar2->typeData).flightDurationMs != (int)(param_2->nextState).number) &&
+      if (((pcVar2->typeData).flightDurationMs != (int)(cent->nextState).number) &&
          ((pcVar2->typeData).flightDurationMs != 0x7ff)) {
                     /* WARNING: Subroutine does not return */
         CoreAssert_Handler("c:\\workspace\\iw8\\code_source\\src\\cgame\\cg_ragdollconstraintentity.cpp"
@@ -122,7 +122,7 @@ void __cdecl _dynamic_initializer_for__VFX_RAY_CAST_REST_VELOCITY_SQ_FLOAT4__(vo
 /* WARNING: Enum "XAnimSyncGroupID": Some values do not have unique names */
 /* WARNING: Enum "LocalClientNum_t": Some values do not have unique names */
 
-void __cdecl CG_RagdollConstraintEntity_Reset(LocalClientNum_t param_1,centity_t *param_2)
+void __cdecl CG_RagdollConstraintEntity_Reset(LocalClientNum_t localClientNum,centity_t *cent)
 
 {
   return;
